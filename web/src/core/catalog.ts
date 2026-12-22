@@ -150,6 +150,10 @@ export const FONTS = [
   { id: 'Geist', name: 'Geist' }, { id: 'Poppins', name: 'Poppins' }, { id: 'Anton', name: 'Anton' }, { id: 'Bebas Neue', name: 'Bebas' },
   { id: 'Playfair Display', name: 'Playfair' }, { id: 'Pacifico', name: 'Pacifico' }, { id: 'Permanent Marker', name: 'Marker' },
   { id: 'Baloo Tamma 2', name: 'Baloo ಕನ್ನಡ' }, { id: 'Noto Sans Kannada', name: 'Noto ಕನ್ನಡ' },
+  { id: 'Oswald', name: 'Oswald' }, { id: 'Montserrat', name: 'Montserrat' }, { id: 'Archivo Black', name: 'Archivo' }, { id: 'Unbounded', name: 'Unbounded' },
+  { id: 'Lilita One', name: 'Lilita' }, { id: 'Bangers', name: 'Bangers' }, { id: 'DM Serif Display', name: 'DM Serif' }, { id: 'Lora', name: 'Lora' }, { id: 'Cinzel', name: 'Cinzel' },
+  { id: 'Dancing Script', name: 'Dancing' }, { id: 'Great Vibes', name: 'Vibes' }, { id: 'Caveat', name: 'Caveat' }, { id: 'JetBrains Mono', name: 'Mono' },
+  { id: 'Noto Sans Tamil', name: 'Noto தமிழ்' }, { id: 'Noto Sans Telugu', name: 'Noto తెలుగు' }, { id: 'Noto Sans Malayalam', name: 'Noto മലയാളം' },
 ];
 
 const X = (o: Partial<TextStyle>): Partial<TextStyle> => ({ ...DEFAULT_TEXT, ...o });

@@ -1,0 +1,34 @@
+// What the text reader takes and gives back.
+import type { TextStyle } from '../../core/model.ts';
+
+/** One text seen in a video, ready to become a text clip. Places are shares of the frame. */
+export interface FoundText {
+  text: string;
+  start: number; end: number; // seconds in the video
+  x: number; y: number; // the clip's place: x - 0.5 and y - 0.5 are the clip's own x and y
+  w: number; h: number; // size of the letters themselves, outline included, before turning
+  rot: number; // degrees
+  style: Partial<TextStyle>; // sizes are for a project as wide as `TextOptions.width`
+  animIn: string; animInDur: number; animOut: string; animOutDur: number; animLoop: string;
+  confidence: number; // 0 to 1, how sure the words are
+  note?: string;
+}
+
+export type Picture = OffscreenCanvas | ImageData;
+
+export interface TextOptions {
+  /** Where the app's own files are, for the fonts, the reader and its languages. */
+  base: string;
+  /** Length of the video in seconds. */
+  duration: number;
+  /** Size of the project the texts are for. */
+  width?: number; height?: number;
+  /** Fetches the frame at a moment, about `width` pixels wide. Mostly asked for in rising order of time. Without it, moves and small letters are read less well. */
+  more?: (t: number, width: number) => Promise<Picture | null>;
+  /** Moments where the picture cuts, if known. Helps to tell overlaid words from signs in the scene. */
+  cuts?: number[];
+  /** Two-letter codes of languages to prefer when a script is unclear, best first. */
+  languages?: string[];
+  /** Notes for developers. */
+  log?: (what: string, data?: unknown) => void;
+}

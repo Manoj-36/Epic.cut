@@ -9,7 +9,7 @@ import { Proxies } from './proxy.ts';
 import { Mixer, RATE } from './mixer.ts';
 import { Peaks } from './analyze.ts';
 import { Cutout } from './cutout.ts';
-import { loadFonts } from './fonts.ts';
+import { allFonts, loadFonts } from './fonts.ts';
 import { exportProject } from './export.ts';
 import { frameSize } from './sizes.ts';
 import { makeDemo } from './demo.ts';
@@ -525,7 +525,7 @@ self.onmessage = async (ev: MessageEvent<ToWorker>) => {
         eng.comp.blurMax = tune.limits.blur;
         eng.comp.onRestore = () => { eng.restored(); if (!playing) void still(); };
         post({ type: 'ready' });
-        void loadFonts(m.base).then(() => { eng.comp.fontEpoch++; void still(); });
+        for (const f of [loadFonts, allFonts]) void f(m.base).then(() => { eng.comp.fontEpoch++; void still(); });
         if (!eng.exporting) {
           setTimeout(compile, 400);
           if (!m.device?.draw || Date.now() - m.device.at > 14 * 864e5) void measure();
