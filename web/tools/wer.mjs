@@ -20,6 +20,8 @@ if (!m) { console.error(`No model "${id}". There are: ${manifest.models.map((x) 
 
 const RATE = 16000, read = async (f) => new Uint8Array(Buffer.concat(m.files[f].parts.map((p) => fs.readFileSync(path.join(dir, p.path)))));
 const wave = (f) => { const b = execFileSync('ffmpeg', ['-v', 'error', '-i', f, '-map', '0:a:0', '-ac', '1', '-ar', String(RATE), '-f', 'f32le', '-'], { maxBuffer: 2e9 }); return new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + (b.length & ~3))); };
+// The engine's own memory never shrinks, so its size at the end is its most.
+let heap = null; const M = WebAssembly.Memory; WebAssembly.Memory = class extends M { constructor(d) { super(d); heap = this; } };
 ort.env.wasm.numThreads = 1; ort.env.logLevel = 'error';
 const t0 = performance.now(), h = await hearing(m, new Graphs(ort, m, read, false, true), read, lang);
 const lines = fs.readFileSync(list, 'utf8').split(/\r?\n/).filter((l) => l.includes('\t')).slice(0, +(flags.max ?? Infinity)), pairs = [];
@@ -32,5 +34,5 @@ for (const l of lines) {
 }
 const s = score(pairs), pct = (v) => `${(v * 100).toFixed(1)}%`;
 console.log(`${m.id}, ${lang}: WER ${pct(s.wer)}, CER ${pct(s.cer)} over ${s.clips} clips, ${s.words} words, ${heard.toFixed(0)} s of sound`);
-console.log(`${(heard / spent).toFixed(1)} times as fast as the sound, opened and done in ${((performance.now() - t0) / 1000).toFixed(1)} s, most memory of this process ${Math.round(process.resourceUsage().maxRSS / 1024)} MB, files ${(sizeOf(m, lang) / 1e6).toFixed(1)} MB`);
+console.log(`${(heard / spent).toFixed(1)} times as fast as the sound, opened and done in ${((performance.now() - t0) / 1000).toFixed(1)} s, memory of the engine ${heap ? Math.round(heap.buffer.byteLength / 1e6) : '?'} MB, files ${(sizeOf(m, lang) / 1e6).toFixed(1)} MB`);
 if (flags.save) { (m.scores ??= {})[lang] = { wer: +s.wer.toFixed(4), cer: +s.cer.toFixed(4), clips: s.clips, ...(flags.save === true ? {} : { set: flags.save }) }; fs.writeFileSync(file, `${JSON.stringify(manifest, null, 2)}\n`); console.log('Saved in the manifest.'); }

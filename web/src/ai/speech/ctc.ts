@@ -131,6 +131,8 @@ export class Ctc implements Hearing {
       }
       if (tail) fresh = true;
     });
+    // Marks alone are no words. A full stop belongs to the word before; an apostrophe out of nowhere, as sound without speech brings, to none.
+    for (let i = ws.length - 1; i >= 0; i--) if (!/[\p{L}\p{N}]/u.test(ws[i].text)) { if (i && /^[.,?!।]+$/.test(ws[i].text)) ws[i - 1].text += ws[i].text; ws.splice(i, 1); }
     // CTC marks the moment a letter is certain, not how long it lasts, so a word is given time by its length, up to the next.
     const out = ws.map((w): Word => ({ text: w.text.normalize('NFC'), start: w.from * ctc.frame, end: Math.max(w.to * ctc.frame, w.from * ctc.frame + 0.07 * letters(w.text).length), p: Math.exp(w.lp / w.n) }));
     return snap(out.map((w, i) => ({ ...w, end: Math.min(w.end, out[i + 1]?.start ?? p.x.length / RATE) })), p.runs);

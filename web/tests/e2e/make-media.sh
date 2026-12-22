@@ -58,6 +58,8 @@ mk anim.gif -f lavfi -i "testsrc2=s=200x200:r=10:d=2"
 mk big.jpg -f lavfi -i "testsrc2=s=6000x4000" -frames:v 1
 # Talk for the stand-in speech models: whistles instead of a voice, 6 s and 2.5 minutes
 for n in talk talks; do [ -s $n.mp4 ] || { node "$here/whistle.mjs" $n.wav $([ $n = talks ] && echo long); ffmpeg -v error -y -f lavfi -i "color=c=0x305070:s=360x640:r=30" -i $n.wav -shortest -c:v libx264 -pix_fmt yuv420p -g 30 -c:a aac -b:a 128k $n.mp4; rm $n.wav; }; done
+# A computer voice, for real speech models. Only where ffmpeg has it.
+ffmpeg -hide_banner -filters 2>/dev/null | grep -q flite && mk say.mp4 -f lavfi -i "color=c=0x305070:s=360x640:r=30" -f lavfi -i "flite=voice=slt:text='Today we are going to visit the palace in the middle of the city. After lunch we will walk to the market.'" -shortest -c:v libx264 -pix_fmt yuv420p -c:a aac
 # Broken files
 [ -s cut.mp4 ] || head -c 90000 hd.mp4 > cut.mp4                                  # download stopped part way: no index
 [ -s noise.mp4 ] || head -c 200000 /dev/urandom > noise.mp4                        # not a video at all

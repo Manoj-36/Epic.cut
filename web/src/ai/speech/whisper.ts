@@ -64,7 +64,7 @@ export class Whisper implements Hearing {
 
   private async write(dec: Graph, enc: { t: Float32Array; dims: readonly number[] }, p: Piece, lang: string, careful: boolean, stop?: () => boolean): Promise<Heard> {
     const w = this.m.whisper ?? {}, tok = this.tok, name = w.languageToken?.[lang] ?? lang;
-    const sot = tok.id('<|startoftranscript|>'), l = tok.id(`<|${name}|>`), task = tok.id('<|transcribe|>'), no = tok.id('<|notimestamps|>');
+    const sot = tok.id('<|startoftranscript|>'), l = w.plain ? undefined : tok.id(`<|${name}|>`), task = tok.id('<|transcribe|>'), no = tok.id('<|notimestamps|>');
     if (sot === undefined || no === undefined) throw new Error('The vocabulary of this speech model is not one of the Whisper family.');
     // English-only models have neither languages nor tasks.
     const prompt = [sot, ...(l !== undefined ? [l] : []), ...(l !== undefined && task !== undefined ? [task] : []), no], e = dec.tensor('encoder_hidden_states', enc.t, [...enc.dims]);

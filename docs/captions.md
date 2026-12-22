@@ -2,7 +2,22 @@
 
 Pick a language, press Generate, get captions timed word by word, tap a word to correct it. Kannada first, then Tamil, Telugu, Malayalam, Hindi and English. The sound never leaves the device.
 
-**What is in the app today:** everything around the speech model. No model is included yet (`web/public/models/speech/manifest.json` is empty), so each language says "Not in this version" and the panel offers typing along, empty captions where people speak, and subtitle files. All of it was tested with tiny stand-in models that understand whistles instead of words. They prove the way from the sound to the timeline. They say nothing about how well a real model hears people.
+**The models** (chosen and measured in `epic-cut-models/README.md`) are not in git, because they are large. Without them the app says "Not in this version" for each language and offers typing along, empty captions where people speak, and subtitle files. To put them in:
+
+```
+cd web
+node tools/speech-pack.mjs tools/speech/indic-300m.json  --from=/path/to/epic-cut-models/captions
+node tools/speech-pack.mjs tools/speech/english-base.json --from=/path/to/epic-cut-models/captions
+```
+
+| Model | Languages | Download, with the 15 MB runtime (29 MB with WebGPU) | Wrong words / letters |
+| --- | --- | --- | --- |
+| Omnilingual ASR CTC 300M v2, shrunk, with spelling files from AI4Bharat Sangraha | Kannada, Tamil, Telugu, Malayalam, Hindi | about 270 MB + runtime | kn 21.8 / 4.3 %, ta 39.4 / 12.3, te 29.0 / 6.2, ml 22.1 / 3.8, hi 20.6 / 7.9 |
+| Whisper base.en | English | 79 MB + runtime | 9.4 / 5.2 % |
+
+Those errors are the README's (FLEURS, clean read speech, native engine), not measured again with this code: there is no recorded speech in an Indian language on the test machine. Real videos will be worse. Both models are Apache 2.0; the spelling files need the credit to AI4Bharat Sangraha (CC BY 4.0), which stands under "About this model". The larger 1B model is more accurate, but it is a 627 MB download and three times slower, so it has no recipe.
+
+What was checked here with the real models, on a computer voice speaking English: Whisper wrote 91 of 92 words right (1.1 % wrong). The 300M model, not yet held to Indian letters, wrote the English sentence with one wrong word. Its spelling search gives the same result as the delivered script.
 
 ## Add a model
 
@@ -11,7 +26,7 @@ Pick a language, press Generate, get captions timed word by word, tap a word to 
    - `whisper`: `encoder` and one merged `decoder` with `use_cache_branch`, as Optimum exports it.
 2. Check that its licence allows use in a free public app, and write it down in step 3. Meta's MMS and Seamless are non-commercial.
 3. Write a recipe next to the files (examples below).
-4. `cd web && node tools/speech-pack.mjs path/to/recipe.json`. This cuts the files into parts of 20 MB, fingerprints them, and writes the manifest. `--remove=ID` takes a model out again.
+4. `cd web && node tools/speech-pack.mjs path/to/recipe.json [--from=folder of the files]`. This cuts the files into parts of 20 MB, fingerprints them, and writes the manifest. `--remove=ID` takes a model out again.
 5. Measure it on real recordings: `node tools/wer.mjs ID kn clips.tsv --show --save="FLEURS, 100 clips"`. The list has one line per clip, `path<tab>what is said`. The tool runs the app's own code, prints word and letter errors, speed and memory. With `--save` the panel tells people the measured error. Without a score it says "has not been measured".
 6. Put the measured memory into the recipe's `memoryMB` and pack again. Scores stay while the files are the same.
 7. `npx vitest run`, `node tests/e2e/run.mjs '^45-captions'`, `npx vite build`. Then try a real video on a real phone.
@@ -46,8 +61,7 @@ Fields that are easy to get wrong:
 | `ctc.even` | `false` if the wave must not be brought to mean 0 and deviation 1 |
 | `spelling.kn` | letter statistics of one language (format on top of `spelling.ts`). Only the chosen language's file is downloaded |
 | `whisper.alignmentHeads` | from the model's generation config. Without them, or without attention outputs, word times are estimates |
-
-**The delivery folder** `epic-cut-models/captions` held, when it was last looked at, a vocabulary of 443 letters and spelling files for all six languages, but neither the speech model nor a README. The first example above is written for that kind. The spelling files load, and give exactly the same chances as the delivered script; on made-up confusions in one sentence per language they repaired every wrong letter. Their source and licence still have to be stated.
+| `whisper.plain` | `true` for English-only Whisper models: they are not told a language |
 
 ## How it works
 
@@ -71,8 +85,10 @@ Everything is in `web/src/ai/speech`, starts when the Captions panel opens, and 
 
 ## Limits
 
-- Accuracy, speed and memory with real speech are unknown until a model is measured.
-- WebGPU and real iPhones were not tried. The test machine has neither.
+- WebGPU and real iPhones were not tried. The test machine has neither. If the graphics chip fails before the first word, the processor takes over.
+- Memory: the engine held 554 MB for the 300M model with a 7 s piece and 350 MB for Whisper base.en; the model file is in memory once more while it opens. The app lets iPhones try (limit 1000 MB) and refuses devices it classes as low (limit 500 MB). The first test on a real iPhone decides whether that is right.
+- Speed: the README measured 1.6 s of work per second of sound for the 300M model with one thread. A one-minute video then takes over a minute and a half on a computer, longer on a phone without WebGPU.
+- In Indian languages only that language's own letters are written. English words inside Kannada come out in Kannada letters or badly, and a video that is all English needs English chosen.
 - One processor thread, unless the host sends the headers for an isolated page.
 - Reversed clips are skipped. Two people at once, singing and loud music will be written badly by any model of this size.
 - Tamil, Telugu, Malayalam and Hindi captions use the device's own letters where the chosen style's font has none; Kannada has its own fonts in the app.

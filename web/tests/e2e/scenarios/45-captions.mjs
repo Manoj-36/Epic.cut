@@ -9,15 +9,18 @@ import { skip, sleep } from '../lib.mjs';
 const web = path.resolve(import.meta.dirname, '../../..'), HOME = '/models/speech/';
 
 /** Serves a stand-in model as if it came with the app. */
-const serve = (t, ...recipes) => {
+const serve = async (t, ...recipes) => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'epic-sp-'));
   for (const r of recipes) execFileSync(process.execPath, [path.join(web, 'tools/speech-pack.mjs'), path.join(web, `tests/fixtures/speech/${r}.json`), `--dir=${d}`]);
   t.front.fake = {};
   for (const f of fs.readdirSync(d, { recursive: true })) if (fs.statSync(path.join(d, f)).isFile()) t.front.fake[HOME + f] = fs.readFileSync(path.join(d, f));
   fs.rmSync(d, { recursive: true });
+  await list(t);
 };
+/** In the built app the service worker already keeps the app's own, empty list. */
+const list = (t) => t.ev(async (m) => { await Promise.race([navigator.serviceWorker?.ready, new Promise((ok) => setTimeout(ok, 1500))]); const u = new URL('models/speech/manifest.json', document.baseURI).href; for (const k of await caches.keys()) { const c = await caches.open(k); if (await c.match(u)) await c.put(u, new Response(m)); } }, t.front.fake[`${HOME}manifest.json`].toString());
 const show = async (t) => { await t.ev(() => epic.set({ sel: [], panel: 'captions', sheet: 'captions' })); await sleep(300); };
-const ready = async (t, file, ...recipes) => { serve(t, ...recipes); t.front.offline = false; const [a] = await imp(t, file); await t.ev((x) => epic.addAssets([x]), a); await show(t); await t.page.waitForFunction(() => /once|Ready/.test(document.querySelector('.px-langs')?.textContent ?? ''), { timeout: 15000 }); };
+const ready = async (t, file, ...recipes) => { if (recipes.length) await serve(t, ...recipes); t.front.offline = false; const [a] = await imp(t, file); await t.ev((x) => epic.addAssets([x]), a); await show(t); await t.page.waitForFunction(() => /once|Ready/.test(document.querySelector('.px-langs')?.textContent ?? ''), { timeout: 15000 }); };
 const caps = (t) => t.ev(() => epic.get().project.tracks.flatMap((x) => x.clips).filter((c) => c.caption).sort((a, b) => a.start - b.start).map((c) => ({ id: c.id, start: c.start, dur: c.dur, text: c.text.text, words: (c.words ?? []).map((w) => ({ text: w.text, at: c.start + w.start, p: w.p })) })));
 const pick = (t, name) => t.ui.press(new RegExp(name), '[role=radio]');
 const make = async (t, wait = 40000) => { await t.ui.press(/generate/i); await t.page.waitForFunction(() => !document.querySelector('.px-live'), { timeout: wait, polling: 100 }); await sleep(200); };
@@ -51,8 +54,6 @@ export default {
     // Only the built app has the service worker that answers without a network.
     const sw = await t.ev(async () => { const r = await Promise.race([navigator.serviceWorker?.ready, new Promise((ok) => setTimeout(ok, 6000))]); return !!r; }); if (!sw) skip('only in the built app (vite preview)');
     await t.page.waitForFunction(() => navigator.serviceWorker.controller, { timeout: 20000 });
-    // The service worker already keeps the app's own, empty list of models.
-    serve(t, 'recipe'); await t.ev(async (m) => { for (const k of await caches.keys()) { const c = await caches.open(k), u = new URL('models/speech/manifest.json', document.baseURI).href; if (await c.match(u)) await c.put(u, new Response(m)); } }, t.front.fake[`${HOME}manifest.json`].toString());
     await ready(t, 'talk.mp4', 'recipe'); await pick(t, 'ಕನ್ನಡ'); await make(t); t.check('makes captions behind the policy', (await caps(t)).map((x) => x.text).join(' ') === SAID);
     t.front.offline = true; await t.page.reload({ waitUntil: 'load' }); await t.page.waitForFunction(() => window.epic, { timeout: 30000 }); await t.ev(() => epic.player.ready);
     await t.ev(async () => { epic.set({ view: 'editor' }); const [a] = await epic.importFiles([new File([await (await fetch('/__media/talk.mp4')).blob()], 'talk.mp4', { type: 'video/mp4' })]); epic.addAssets([a]); epic.set({ sel: [], panel: 'captions', sheet: 'captions' }); globalThis.T = { flush: () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))) }; });
@@ -90,6 +91,15 @@ export default {
     await t.ev(() => epic.set({ toasts: [] })); await sleep(100); if (process.env.SHOTS) await t.page.screenshot({ path: `${process.env.SHOTS}-bad.png` });
     t.front.offline = true; await said('Check the connection'); t.front.offline = false; t.check('a cut connection is said plainly', true);
     t.front.fake[k] = good; await t.ev(() => epic.set({ toasts: [] })); await sleep(100); await make(t); t.check('the next try works', (await caps(t)).map((x) => x.text).join(' ') === SAID, await t.ev(() => T.toasts()));
+  },
+  /** Real models and a computer voice: EPIC_MODELS=folder that speech-pack.mjs wrote to, EPIC_SPEAK=en or kn. */
+  async realModel(t) {
+    const d = process.env.EPIC_MODELS; if (!d) skip('set EPIC_MODELS to try real models');
+    t.front.fake = {}; for (const f of fs.readdirSync(d, { recursive: true })) if (fs.statSync(path.join(d, f)).isFile()) t.front.fake[HOME + f] = fs.readFileSync(path.join(d, f));
+    await list(t); await ready(t, 'say.mp4'); const kn = process.env.EPIC_SPEAK === 'kn'; await pick(t, kn ? 'ಕನ್ನಡ' : 'English'); const t0 = Date.now(); await t.ui.press(/generate/i); await t.long(); let hear = 0;
+    while (await t.ev(() => !!document.querySelector('.px-live'))) { if (!hear && await t.ev(() => /Listening/.test(document.body.textContent))) hear = Date.now(); await sleep(200); }
+    const c = await caps(t); t.measure('downloadAndOpen', (hear - t0) / 1000); t.measure('hear', (Date.now() - hear) / 1000); t.measure('longestTaskMs', Math.max(0, ...(await t.long()).map((l) => l.ms))); t.measure('text', c.map((x) => x.text).join(' | ')); t.measure('toasts', await t.ev(() => epic.get().toasts.map((x) => x.text)));
+    if (!kn) t.check('writes the sentence', /visit the palace in the middle of the city/i.test(c.map((x) => x.text).join(' ')));
   },
   async pictures(t) {
     if (!process.env.SHOTS) return; const f = (n) => t.page.screenshot({ path: `${process.env.SHOTS}-${t.env.device}-${n}.png` });

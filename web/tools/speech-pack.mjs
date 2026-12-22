@@ -1,7 +1,7 @@
 // Puts a speech model into the app: cuts its files into parts, notes size and fingerprint of each, and writes the manifest.
-//   node tools/speech-pack.mjs RECIPE.json [--dir=public/models/speech]      adds or replaces the model
+//   node tools/speech-pack.mjs RECIPE.json [--from=FOLDER] [--dir=public/models/speech]      adds or replaces the model
 //   node tools/speech-pack.mjs --remove=ID
-// The recipe is the model's entry in the manifest, with plain paths (from the recipe's folder) in place of parts:
+// The recipe is the model's entry in the manifest, with plain paths (from FOLDER, else the recipe's own) in place of parts:
 //   "files": { "model": "model.onnx", "model.data": { "path": "model.onnx.data", "external": "model.onnx.data" }, "vocab": "vocab.json", "spelling.kn": "kn.eclm" }
 // docs/captions.md has whole examples.
 import { createHash } from 'node:crypto';
@@ -11,7 +11,7 @@ import { readManifest, sizeOf } from '../src/ai/speech/manifest.ts';
 
 const PART = 20e6; // small enough for every host, and a broken download loses little
 const flags = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith('--')).map((a) => { const [k, ...v] = a.slice(2).split('='); return [k, v.join('=')]; })), from = process.argv.slice(2).find((a) => !a.startsWith('--'));
-if (!from && !flags.remove) { console.error('node tools/speech-pack.mjs RECIPE.json | --remove=ID'); process.exit(2); }
+if (!from && !flags.remove) { console.error('node tools/speech-pack.mjs RECIPE.json [--from=FOLDER] | --remove=ID'); process.exit(2); }
 const dir = path.resolve(flags.dir ?? path.join(import.meta.dirname, '../public/models/speech')), file = path.join(dir, 'manifest.json');
 const manifest = fs.existsSync(file) ? readManifest(JSON.parse(fs.readFileSync(file, 'utf8'))) : { v: 1, models: [] };
 const recipe = from ? JSON.parse(fs.readFileSync(from, 'utf8')) : null, id = recipe?.id ?? flags.remove;
@@ -19,7 +19,7 @@ if (!/^[\w.-]+$/.test(id ?? '') || /^\.+$/.test(id)) { console.error('A model ne
 
 const files = {}, chunks = [];
 for (const [k, v] of Object.entries(recipe?.files ?? {})) {
-  const data = fs.readFileSync(path.resolve(path.dirname(from), typeof v === 'string' ? v : v.path)), parts = [];
+  const data = fs.readFileSync(path.resolve(flags.from ?? path.dirname(from), typeof v === 'string' ? v : v.path)), parts = [];
   for (let at = 0; at < data.length; at += PART) { const b = data.subarray(at, at + PART), p = `${id}/${k}.${parts.length}.bin`; parts.push({ path: p, size: b.length, sha256: createHash('sha256').update(b).digest('hex') }); chunks.push([p, b]); }
   files[k] = { parts, ...(v.external ? { external: v.external } : {}) };
 }

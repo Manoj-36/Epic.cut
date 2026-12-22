@@ -16,6 +16,8 @@ const FILES = { cpu: cpuFile, gpu: gpuFile };
 const post = (m: FromSpeech) => self.postMessage(m);
 let shelf!: Shelf, list: Manifest = { v: 1, models: [] }, reach = { webgpu: false, memoryMB: 600 }, tight = true;
 let ready: Promise<void> = Promise.resolve();
+/** Models that failed on this graphics chip. */
+const noChip = new Set<string>();
 let kept: { key: string; graphs: Graphs } | null = null;
 
 const useGpu = (m: SpeechModel) => reach.webgpu && m.webgpu !== 'no';
@@ -66,17 +68,26 @@ const start = async (m: Extract<ToSpeech, { type: 'start' }>) => {
   const before = got; let rt = 0;
   const ort = await load(gpu, (n) => { rt += n; step(before + rt); });
   post({ type: 'stage', id: m.id, stage: 'open', done: 0, total: 1 });
-  const read = (f: string) => shelf.read(model.files[f]), key = `${model.id}|${gpu}`;
-  if (kept?.key !== key) { await kept?.graphs.close(); kept = { key, graphs: new Graphs(ort, model, read, gpu, tight) }; }
-  const h = await hearing(model, kept.graphs, read, m.lang), total = m.stretches.reduce((n, s) => n + s.to - s.from, 0);
-  let done = 0;
-  post({ type: 'stage', id: m.id, stage: 'hear', done, total });
-  for (const [i, s] of m.stretches.entries()) {
-    for await (const b of listen(h, { from: s.from, to: s.to, lang: m.lang, longest: longest(model, m.lang), careful: m.careful, sound: (a, z) => sound(s.asset, a, z) })) {
-      if (b.words.length) post({ type: 'words', id: m.id, stretch: i, words: b.words });
-      post({ type: 'stage', id: m.id, stage: 'hear', done: done + b.upTo - s.from, total });
+  const read = (f: string) => shelf.read(model.files[f]), total = m.stretches.reduce((n, s) => n + s.to - s.from, 0);
+  let written = false;
+  const hear = async (chip: boolean) => {
+    const key = `${model.id}|${chip}`;
+    if (kept?.key !== key) { await kept?.graphs.close(); kept = { key, graphs: new Graphs(ort, model, read, chip, tight) }; }
+    const h = await hearing(model, kept.graphs, read, m.lang);
+    let done = 0;
+    post({ type: 'stage', id: m.id, stage: 'hear', done, total });
+    for (const [i, s] of m.stretches.entries()) {
+      for await (const b of listen(h, { from: s.from, to: s.to, lang: m.lang, longest: longest(model, m.lang), careful: m.careful, sound: (a, z) => sound(s.asset, a, z) })) {
+        if (b.words.length) { written = true; post({ type: 'words', id: m.id, stretch: i, words: b.words }); }
+        post({ type: 'stage', id: m.id, stage: 'hear', done: done + b.upTo - s.from, total });
+      }
+      done += s.to - s.from;
     }
-    done += s.to - s.from;
+  };
+  try { await hear(gpu && !noChip.has(model.id)); } catch (e) {
+    // Some graphics chips open a model and then fail in the middle of it. The processor is slower and always works.
+    if (!kept?.graphs.gpu || written || model.webgpu === 'needed') throw e;
+    console.warn('speech: the graphics chip failed, using the processor', e); noChip.add(model.id); await hear(false);
   }
 };
 

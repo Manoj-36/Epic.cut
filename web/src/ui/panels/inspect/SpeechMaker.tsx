@@ -80,9 +80,13 @@ export const SpeechMaker = ({ made }: { made: () => void }) => {
 const Working = () => {
   const { job } = useSpeech(), end = useRef<HTMLDivElement>(null), n = job?.lines.length ?? 0;
   useEffect(() => { const e = end.current; if (e) e.scrollTop = e.scrollHeight; }, [n]);
+  // How long it still takes, once there is enough to go by.
+  const began = useRef(0);
   if (!job) return null;
   const { stage, done, total, lines } = job, k = total ? Math.min(1, done / total) : 0;
-  const say = stage === 'fetch' ? `Downloading the speech model: ${mb(done)} of ${mb(total)}` : stage === 'open' ? 'Getting the speech model ready' : `Listening: ${fmtTime(done)} of ${fmtTime(total)}`;
+  if (stage === 'hear' && !began.current) began.current = Date.now();
+  const spent = (Date.now() - began.current) / 1000, left = stage === 'hear' && done > 0 && spent > 8 ? (spent * (total - done)) / done : 0, wait = left > 90 ? `, about ${Math.round(left / 60)} min left` : left > 20 ? ', about a minute left' : '';
+  const say = stage === 'fetch' ? `Downloading the speech model: ${mb(done)} of ${mb(total)}` : stage === 'open' ? 'Getting the speech model ready' : `Listening: ${fmtTime(done)} of ${fmtTime(total)}${wait}`;
   return (
     <Section title={`Captions in ${langOf(job.lang).name}`} right={<Btn small icon="close" onClick={stopSpeech}>Stop</Btn>}>
       <p className="px-num" role="status">{say}</p>

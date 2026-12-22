@@ -28,6 +28,7 @@ export interface WhisperModel extends Base {
   mel: MelRecipe;
   whisper?: {
     languageToken?: Record<string, string>; // when a fine-tuned model reuses another language's token
+    plain?: boolean; // English-only models: they are not told a language or a task
     suppress?: number[]; beginSuppress?: number[];
     alignmentHeads?: [number, number][]; // [layer, head], from the model's generation config
     beam?: number;
