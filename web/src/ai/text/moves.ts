@@ -7,7 +7,7 @@ import type { Yuv } from './look.ts';
 import { type Frame, median } from './pixels.ts';
 import { TextPainter, canvas } from './render.ts';
 
-export interface Ink { colours: Yuv[]; tall: number } // tall: height of the letters as a share of the frame's width
+export interface Ink { colours: Yuv[]; tall: number; edge?: Yuv | null } // tall: height of the letters as a share of the frame's width; edge: outline colour, when letters and outline are watched as one
 /** How much each place of the frame shows the letters' colour, 0..1, on a small map. */
 export interface Seen { t: number; w: number; h: number; d: Float32Array }
 export const MAP = 240;
@@ -24,15 +24,16 @@ export const seenIn = (f: Frame, ink: Ink, w = MAP): Seen => {
       sy[dn] = sy[up] + ry; su[dn] = su[up] + ru; sv[dn] = sv[up] + rv;
     }
   }
-  const R = Math.max(3, Math.round(ink.tall * w * 0.9)), d = new Float32Array(n), cs = ink.colours, nc = cs.length;
+  const R = Math.max(3, Math.round(ink.tall * w * 0.9)), d = new Float32Array(n), cs = ink.colours, nc = cs.length, E = ink.edge;
+  // How far a colour is from the letters', squared. With an outline: from any mix of the two, because small letters blur into their outline.
+  const off = (y: number, u: number, v: number) => { let m = 1e12; for (let q = 0; q < nc; q++) { const c = cs[q]; let p = y - c[0], r = (u - c[1]) * 1.5, s = (v - c[2]) * 1.5; if (E) { const a = E[0] - c[0], b = (E[1] - c[1]) * 1.5, d = (E[2] - c[2]) * 1.5, k = Math.max(0, Math.min(1, (p * a + r * b + s * d) / (a * a + b * b + d * d + 1))); p -= k * a; r -= k * b; s -= k * d; } const g = p * p + r * r + s * s; if (g < m) m = g; } return m; };
   for (let y = 0, i = 0; y < h; y++) {
     const b = Math.max(0, y - R) * W2, e = Math.min(h, y + R + 1) * W2, rows = (e - b) / W2;
     for (let x = 0; x < w; x++, i++) {
-      let near = 1e12, base = 1e12; const Y = py[i], U = pu[i], V = pv[i];
-      for (let q = 0; q < nc; q++) { const c = cs[q], p = Y - c[0], r = (U - c[1]) * 1.5, s = (V - c[2]) * 1.5, m = p * p + r * r + s * s; if (m < near) near = m; }
+      const near = off(py[i], pu[i], pv[i]);
       if (near > 40000) continue;
       const a = x > R ? x - R : 0, c = x + R + 1 < w ? x + R + 1 : w, m = (c - a) * rows, By = (sy[e + c] - sy[b + c] - sy[e + a] + sy[b + a]) / m, Bu = (su[e + c] - su[b + c] - su[e + a] + su[b + a]) / m, Bv = (sv[e + c] - sv[b + c] - sv[e + a] + sv[b + a]) / m;
-      for (let q = 0; q < nc; q++) { const z = cs[q], p = By - z[0], r = (Bu - z[1]) * 1.5, s = (Bv - z[2]) * 1.5, g = p * p + r * r + s * s; if (g < base) base = g; }
+      const base = off(By, Bu, Bv);
       const v = 1.06 - Math.sqrt(near) / Math.max(30, Math.sqrt(base) * 1.25); if (v > 0) d[i] = v > 1 ? 1 : v;
     }
   }
@@ -41,7 +42,7 @@ export const seenIn = (f: Frame, ink: Ink, w = MAP): Seen => {
 const half = (s: Seen): Seen => { const w = s.w >> 1, h = s.h >> 1, d = new Float32Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * 2 * s.w + x * 2; d[y * w + x] = (s.d[i] + s.d[i + 1] + s.d[i + s.w] + s.d[i + s.w + 1]) / 4; } return { t: s.t, w, h, d }; };
 
 /** The clip with everything but the letters' own shape made invisible. */
-const bare = (st: TextStyle): TextStyle => ({ ...st, color: st.color.length > 7 && st.color.endsWith('00') ? '#ffffff00' : '#ffffff', gradient: '', strokeColor: st.color.endsWith('00') && st.color.length > 7 ? '#ffffff' : '#00000000', shadowColor: '#00000000', bg: '#00000000', highlight: '#00000000' });
+const bare = (st: TextStyle, body: boolean): TextStyle => ({ ...st, color: st.color.length > 7 && st.color.endsWith('00') ? '#ffffff00' : '#ffffff', gradient: '', strokeColor: body || (st.color.endsWith('00') && st.color.length > 7) ? '#ffffff' : '#00000000', shadowColor: '#00000000', bg: '#00000000', highlight: '#00000000' });
 /** Alpha of the drawn letters inside the smallest upright area that holds them. */
 interface Drawn { a: Uint8ClampedArray; x: number; y: number; w: number; h: number }
 const NOTHING: Drawn = { a: new Uint8ClampedArray(0), x: 0, y: 0, w: 0, h: 0 };
@@ -79,8 +80,10 @@ const odd = (id: string) => (id === 'fade' ? 0 : RARE.has(id) ? 0.022 : COMMON.h
 export class Mover {
   /** For developers: hears how close the best guesses were. */
   static note: ((x: unknown) => void) | null = null;
-  private big: Stage; private small: Stage;
-  constructor(private PW: number, private PH: number, h: number) { this.big = new Stage(MAP, PW, PH, h); this.small = new Stage(MAP >> 1, PW, PH, h >> 1); }
+  /** Letters and outline watched as one shape. */
+  body = false;
+  private big: Stage; private small: Stage; private tiny: Stage;
+  constructor(private PW: number, private PH: number, h: number) { this.big = new Stage(MAP, PW, PH, h); this.small = new Stage(MAP >> 1, PW, PH, h >> 1); this.tiny = new Stage(MAP >> 2, PW, PH, h >> 2); }
   private clip(base: Clip, o: Partial<Clip>): Clip { return { ...base, ...o }; }
 
   /**
@@ -88,43 +91,46 @@ export class Mover {
    * `base` stands still at the right place. `rest`: how far maps differ from the still text while it stands.
    */
   edge(base: Clip, fs: Seen[], out: boolean, rest: number): Move {
-    const still = this.clip(base, { text: bare(base.text!), start: -1e4, dur: 2e4, animIn: '', animOut: '', animLoop: '' }), A = this.big.draw(still, 0), full = Math.max(1, size(A)), seq = out ? [...fs].reverse() : fs, dt = median(seq.slice(1).map((s, i) => Math.abs(s.t - seq[i].t))) || 1 / 30, sign = out ? -1 : 1;
+    const still = this.clip(base, { text: bare(base.text!, this.body), start: -1e4, dur: 2e4, animIn: '', animOut: '', animLoop: '' }), A = this.big.draw(still, 0), full = Math.max(1, size(A)), seq = out ? [...fs].reverse() : fs, dt = median(seq.slice(1).map((s, i) => Math.abs(s.t - seq[i].t))) || 1 / 30, sign = out ? -1 : 1;
     // Only what lies under the resting letters says when the text is there; the rest of the picture may change as it likes.
     const q = seq.map((f) => under(f, A) / full), empty = median(q.slice(0, Math.max(1, Math.min(4, q.length >> 2)))), calm = Math.max(rest, median(q.slice(-3)));
     if (empty < calm + 0.12) return { id: '', dur: 0.5, edge: NaN, gain: 0 }; // too busy to tell
     let b = q.length - 1; while (b > 0 && q[b - 1] <= calm + (empty - calm) * 0.14) b--;
-    let a = b; while (a > 0 && !(q[a - 1] >= empty - (empty - calm) * 0.12 && (a < 2 || q[a - 2] >= empty - (empty - calm) * 0.2))) a--;
+    // The first moment anything happens there: a swinging text may pass through its place more than once.
+    let a = 0; while (a < b && !(q[a] < empty - (empty - calm) * 0.2 && (a + 1 >= b || q[a + 1] < empty - (empty - calm) * 0.05))) a++;
     const T1 = seq[b].t, T0 = seq[Math.max(0, a - 1)].t, cutAt = seq[b].t + (out ? dt : 0);
     const none = { id: '', dur: 0.5, edge: cutAt, gain: 0 };
     // `a - 1` is the last empty moment and `b` the first complete one. Next to each other: it simply appears.
     if (b - a < 1) return none;
-    const span = Math.abs(T1 - T0), lo = Math.max(0, a - Math.round(0.45 / dt)), hi = Math.min(seq.length, b + 3), win = seq.slice(lo, hi), pick = win.length <= 9 ? win : Array.from({ length: 9 }, (_, i) => win[Math.round((i * (win.length - 1)) / 8)]), less = pick.map(half), base0 = this.clip(base, { text: still.text, animIn: '', animOut: '', animLoop: '' });
+    const span = Math.abs(T1 - T0), lo = Math.max(0, a - Math.round(0.45 / dt)), hi = Math.min(seq.length, b + 3), win = seq.slice(lo, hi), pick = win.length <= 9 ? win : Array.from({ length: 9 }, (_, i) => win[Math.round((i * (win.length - 1)) / 8)]), less = pick.map(half), least = less.map(half), base0 = this.clip(base, { text: still.text, animIn: '', animOut: '', animLoop: '' });
     const make = (id: string, dur: number, e: number) => (out ? this.clip(base0, { start: e - 60, dur: 60, animOut: id, animOutDur: dur }) : this.clip(base0, { start: e, dur: 60, animIn: id, animInDur: dur }));
-    const slack = (e: number) => Math.max(0, ((T0 - e) * sign) / dt - 1) * 0.02; // time claimed before anything shows
+    const slack = (e: number) => Math.max(0, ((T0 - e) * sign) / dt - 2) * 0.01; // time claimed before anything shows
     const cost = (st: Stage, fs2: Seen[], c: Clip) => { let s = 0; for (const f of fs2) s += miss(f, st.draw(c, f.t)); return s; };
     const steps = seq.slice(Math.max(0, a - 1), b + 1).map((s) => s.t + (out ? dt : 0));
-        const small = this.small.draw(still, 0), S = Math.max(1, between(NOTHING, small)), tries: { id: string; dur: number; e: number; c: number }[] = [];
-    let best0 = Infinity; const lines = base.text!.text.includes('\n');
+        // First on tiny maps, where words are smudges: a smudge in roughly the right place already counts, so a loose grid of lengths and times is enough.
+    interface Try { id: string; dur: number; e: number; c: number }
+    const S = Math.max(1, between(NOTHING, A)), Z = Math.max(1, size(this.tiny.draw(still, 0))), lines = base.text!.text.includes('\n'); let tries: Try[] = [];
     for (const { id } of ANIM_IN) {
       if (id === 'rows' && !lines) continue;
-      // When this move first shows and when it is as good as over, as shares of its own length.
-      const N = 9, ks = Array.from({ length: N }, (_, i) => (i + 0.5) / N), v = ks.map((k) => between(this.small.draw(make(id, 1, 0), out ? -k : k), small) / S);
-      let i0 = 0; while (i0 < N - 1 && v[i0 + 1] > 0.88) i0++; let i1 = N - 1; while (i1 > 0 && v[i1 - 1] < 0.14) i1--;
-      const v0 = i0 / N, v1 = Math.max(v0 + 0.12, (i1 + 0.5) / N), dur = Math.min(2, Math.max(0.1, span / (v1 - v0)));
-      let best = { id, dur, e: 0, c: Infinity };
-      outer: for (const g of [1, 0.75, 1.3]) for (const s of [0, 1]) { const d = dur * g, e = s ? T1 - sign * v1 * d : T0 - sign * v0 * d + (sign * dt) / 2, c = cost(this.small, less, make(id, d, e)) + slack(e) * S; if (c < best.c) best = { id, dur: d, e, c }; if (s && g === 1 && best.c > best0 * 0.5) break outer; }
-      best0 = Math.min(best0, best.c); tries.push({ ...best, c: best.c + odd(id) * S * less.length });
+      // When this move is as good as over, as a share of its own length.
+      const N = 16, v = Array.from({ length: N }, (_, i) => between(this.big.draw(make(id, 1, 0), out ? -(i + 0.5) / N : (i + 0.5) / N), A) / S);
+      let i1 = N - 1; while (i1 > 0 && v[i1 - 1] < 0.14) i1--; const v1 = Math.max(0.12, (i1 + 0.5) / N); let best: Try = { id, dur: 0.5, e: 0, c: Infinity };
+      for (const d of [0.15, 0.22, 0.3, 0.4, 0.5, 0.6, 0.72, 0.86, 1.05, 1.3]) if (v1 * d < span * 2.2 + 0.25) for (const s of [0, -1.5, 1.5]) { const e = T1 - sign * v1 * d + s * dt, c = cost(this.tiny, least, make(id, d, e)) / Z + slack(e); if (c < best.c) best = { id, dur: d, e, c }; }
+      tries.push({ ...best, c: best.c + odd(id) * least.length });
     }
+    const climb = (st: Stage, fs2: Seen[], o: Try, full2: number, steps2: [number, number][]) => {
+      const plus = odd(o.id) * fs2.length; let cur = { ...o, c: cost(st, fs2, make(o.id, o.dur, o.e)) / full2 + plus + slack(o.e) };
+      for (const [gd, ge] of steps2) for (let go = true, n = 0; go && n < 5; n++) { go = false; for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, -1], [-1, 1]]) { const d = Math.max(0.08, cur.dur * (1 + x * gd)), e = cur.e + y * ge * dt, c = cost(st, fs2, make(o.id, d, e)) / full2 + plus + slack(e); if (c < cur.c - 0.0005) { cur = { id: o.id, dur: d, e, c }; go = true; } } }
+      return cur;
+    };
     tries.sort((p, r) => p.c - r.c);
+    const mid = Math.max(1, size(this.small.draw(still, 0)));
+    tries = tries.slice(0, 14).map((o) => climb(this.small, less, o, mid, [[0.16, 1], [0.08, 0.5]])).sort((p, r) => p.c - r.c);
     // The closest few again, sharper and with finer times.
     const use = win.length <= 16 ? win : win.filter((_, i) => i % 2 === 0); let top = { id: '', dur: 0.5, e: cutAt, c: Infinity }, plain = Infinity;
-    for (const t of steps) { const c = cost(this.big, use, make('', 0.5, t)); if (c < plain) { plain = c; top = { id: '', dur: 0.5, e: t, c: c - (0.06 + (0.006 + 0.08 * calm) * use.length) * full }; } }
+    for (const t of steps) { const c = cost(this.big, use, make('', 0.5, t)); if (c < plain) { plain = c; top = { id: '', dur: 0.5, e: t, c: c - (0.05 + (0.004 + 0.03 * calm) * use.length) * full }; } }
     const flat = top, sharpened: typeof tries = [];
-    for (const o of tries.slice(0, 9)) {
-      const rare = odd(o.id) * full * use.length; let cur = { ...o, c: cost(this.big, use, make(o.id, o.dur, o.e)) + rare + slack(o.e) * full };
-      for (const [gd, ge] of [[0.18, 1], [0.09, 0.5]]) for (let go = true, n = 0; go && n < 4; n++) { go = false; for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, -1], [-1, 1]]) { const d = Math.max(0.08, cur.dur * (1 + x * gd)), e = cur.e + y * ge * dt, c = cost(this.big, use, make(o.id, d, e)) + rare + slack(e) * full; if (c < cur.c - 0.0005 * full) { cur = { id: o.id, dur: d, e, c }; go = true; } } }
-      sharpened.push(cur); if (cur.c < top.c) top = cur;
-    }
+    for (const o of tries.slice(0, 6)) { const cur = climb(this.big, use, o, full, [[0.06, 0.5]]); cur.c *= full; sharpened.push(cur); if (cur.c < top.c) top = cur; }
     if (Mover.note) Mover.note({ out, calm: +calm.toFixed(2), empty: +empty.toFixed(2), T0: +T0.toFixed(2), T1: +T1.toFixed(2), n: use.length, q: q.map((v) => +v.toFixed(2)).join(' '), none: [flat.e.toFixed(2), (flat.c / full).toFixed(2)], best: sharpened.sort((p, r) => p.c - r.c).slice(0, 6).map((o) => `${o.id} ${o.e.toFixed(2)}+${o.dur.toFixed(2)} ${(o.c / full).toFixed(2)}`) });
     if (!top.id) return { ...none, edge: flat.e };
     return { id: top.id, dur: +top.dur.toFixed(2), edge: top.e, gain: (flat.c - top.c) / full / use.length };
@@ -132,7 +138,7 @@ export class Mover {
 
   /** What it does while it stands. `fs`: maps from that time; `ref`: the moment its place and size were measured. */
   loop(base: Clip, fs: Seen[], ref: number, rest: number): { id: string; clip: Clip } {
-    const text = bare(base.text!), at0 = this.clip(base, { text, animIn: '', animOut: '', animLoop: '' }), less = fs.map(half);
+    const text = bare(base.text!, this.body), at0 = this.clip(base, { text, animIn: '', animOut: '', animLoop: '' }), less = fs.map(half);
     const run = (c: Clip, st: Stage, g: Seen[]) => { let s = 0; for (const f of g) s += miss(f, st.draw(c, f.t)); return s; };
     const all: { id: string; c: Clip; v: number }[] = [];
     for (const { id } of ANIM_LOOP) {
@@ -150,6 +156,6 @@ export class Mover {
     return { id: top.id, clip: { ...base, animLoop: top.id, scale: top.c.scale, x: top.c.x, y: top.c.y, rotation: top.c.rotation } };
   }
   /** Mean difference between maps and the still text, as a share of the text. */
-  rest(base: Clip, fs: Seen[]) { const c = this.clip(base, { text: bare(base.text!), animIn: '', animOut: '', animLoop: '', start: -1e4, dur: 2e4 }), a = this.big.draw(c, 0), full = Math.max(1, size(a)); return median(fs.map((s) => under(s, a) / full)); }
+  rest(base: Clip, fs: Seen[]) { const c = this.clip(base, { text: bare(base.text!, this.body), animIn: '', animOut: '', animLoop: '', start: -1e4, dur: 2e4 }), a = this.big.draw(c, 0), full = Math.max(1, size(a)); return median(fs.map((s) => under(s, a) / full)); }
 }
 export const clipOf = (text: TextStyle, o: Partial<Clip>) => newClip('text', { ...o, text });

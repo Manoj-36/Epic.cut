@@ -52,7 +52,7 @@ const judge = (m: Uint8Array, w: number, h: number, pad: number): Trial => {
     good += s.n; ok.push(s); keep[s.id] = 1;
   }
   // Shapes wholly above or below where the others stand.
-  { const main = ok.filter((s) => s.y1 - s.y0 > tallOf(ok) * 0.6), t0 = median(main.map((s) => s.y0), 0.15), t1 = median(main.map((s) => s.y1), 0.85); if (main.length > 2) for (let k = ok.length - 1; k >= 0; k--) { const s = ok[k], my = (s.y0 + s.y1) / 2; if (my < t0 - H * 0.08 || my > t1 + H * 0.08) { good -= s.n; bad += s.n * 0.3; keep[s.id] = 0; ok.splice(k, 1); } } }
+  { const main = ok.filter((s) => s.y1 - s.y0 > tallOf(ok) * 0.6), t0 = median(main.map((s) => s.y0), 0.15), t1 = median(main.map((s) => s.y1), 0.85); if (main.length > 2) for (let k = ok.length - 1; k >= 0; k--) { const s = ok[k], my = (s.y0 + s.y1) / 2; if (my < t0 - H * 0.28 || my > t1 + H * 0.28) { good -= s.n; bad += s.n * 0.3; keep[s.id] = 0; ok.splice(k, 1); } } }
   // Bits of the line above or below, and specks past the ends, are not part of this line.
   const big = median(ok.map((s) => s.n), 0.6);
   for (let k = ok.length - 1; k >= 0; k--) {
@@ -107,11 +107,12 @@ export const lookOf = (ps: Patch[], pad: number, known?: Yuv): Look[] => {
     return best;
   };
   // Words in two colours, or words that change colour as they are sung: each colour alone leaves gaps in the line, both together fill it.
-  { const one = tries.filter((t) => !t.c2).sort((a, b) => b.score - a.score).slice(0, 3); let best: (typeof tries)[number] | null = null;
-    for (const a of one) { let own: ReturnType<typeof outlineOf> | undefined; for (const { c } of cols.slice(0, 6)) {
-      if (gap(a.c, c) < 60 || a.sx > 0.93 || (own === undefined ? (own = outlineOf(a)) : own)?.c === c) continue;
+  { const mid = Array.from({ length: (h - 2 * pad) * (w - 2 * pad) }, (_, i) => (pad + ((i / (w - 2 * pad)) | 0)) * w + pad + (i % (w - 2 * pad))), more = [...cols.slice(0, 6).map((q) => q.c), ...ps.slice(0, 3).flatMap((p) => palette(p.d, n, mid, 6)).map((q) => q.c)].filter((c, i, all) => all.findIndex((o) => gap(o, c) < 25) === i);
+    const one = tries.filter((t) => !t.c2).sort((a, b) => b.score - a.score).slice(0, 3); let best: (typeof tries)[number] | null = null;
+    for (const a of one) { let own: ReturnType<typeof outlineOf> | undefined; for (const c of more) {
+      if (gap(a.c, c) < 60 || (own === undefined ? (own = outlineOf(a)) : own)?.c === c) continue;
       const m = new Uint8Array(n), ta = tolOf(a.c), tb = tolOf(c); for (let i = 0; i < n; i++) { let on = 1; for (const p of ps) if (far(p.d, n, i, a.c) >= ta && far(p.d, n, i, c) >= tb) { on = 0; break; } m[i] = on; }
-      const j = judge(m, w, h, pad); if (j.score > a.score * 1.12 && j.sx > a.sx * 1.12 && j.score > 0.45 && j.score > (best?.score ?? 0)) best = { c: a.c, c2: null, also: c, ...j };
+      const j = judge(m, w, h, pad); if ((j.score > a.score * 1.12 && j.sx > a.sx * 1.12 || (j.score > a.score * 0.97 && area(j.m) > area(a.m) * 1.15)) && j.score > 0.45 && j.score > (best?.score ?? 0)) best = { c: a.c, c2: null, also: c, ...j };
     } }
     if (best) { tries.push(best); tries.sort((a, b) => b.score - a.score); } }
   /** What an outline encloses, in one colour or two, if that is more than the holes of plain letters. */
