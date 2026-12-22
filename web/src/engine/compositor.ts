@@ -72,7 +72,7 @@ export class Compositor {
     for (const [n, f] of [['layer', LAYER], ['copy', COPY], ['grad', GRAD]] as const) this.prog(n, f);
   }
 
-  private reset() { this.screen = null; this.progs.clear(); this.fbos.clear(); this.texs.clear(); this.pbo = null; this.glow = false; this.canvas.width = 1; }
+  private reset() { this.screen = null; this.fence = null; this.progs.clear(); this.fbos.clear(); this.texs.clear(); this.pbo = null; this.glow = false; this.canvas.width = 1; }
 
   /** Compiles the big shaders ahead of time so the first transition or effect does not hitch. */
   warm() { this.prog('fx', FX); this.prog('trans', TRANS); this.prog('down', DOWN); this.prog('up', UP); }
@@ -386,6 +386,16 @@ export class Compositor {
   private target: Fbo | null = null;
   fontEpoch = 0;
 
+  private fence: { s: WebGLSync; at: number } | null = null;
+  /** False while the graphics chip is still at work on the last picture. Drawing more then only builds up a delay. */
+  get free() {
+    if (!this.fence || this.lost) return true;
+    const gl = this.gl, s = gl.clientWaitSync(this.fence.s, 0, 0);
+    if (s === gl.TIMEOUT_EXPIRED && performance.now() - this.fence.at < 700) return false;
+    gl.deleteSync(this.fence.s); this.fence = null;
+    return true;
+  }
+
   private screen: WebGLTexture | null = null;
   private pbo: WebGLBuffer | null = null;
   private glow = false;
@@ -510,6 +520,8 @@ export class Compositor {
     const cp = this.prog('copy', COPY);
     this.into(null); gl.disable(gl.BLEND); gl.useProgram(cp.p); this.bind(0, screen.t); gl.uniform1i(cp.u.u_tex, 0); gl.uniform1f(cp.u.u_dim, 1);
     this.draw(cp, FLIP);
+    if (this.fence) gl.deleteSync(this.fence.s);
+    this.fence = { s: gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)!, at: performance.now() };
     if (this.frame - this.swept >= 60 || this.texs.size > 24) this.sweep(p);
     return missing;
   }

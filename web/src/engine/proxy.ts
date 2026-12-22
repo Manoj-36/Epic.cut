@@ -30,13 +30,13 @@ export class Proxies {
   }
 
   /** Picks up a copy made earlier, or queues one if this file needs it. */
-  async consider(m: Media, only = false) {
+  async consider(m: Media, force = false) {
     if (m.proxy || !m.packets || this.queue.includes(m)) return;
     try {
       const f = await (await (await folder()).getFileHandle(`${m.info.id}.mp4`)).getFile();
       if (f.size > 0) { await this.attach(m, f); return; }
     } catch { /* none yet, unfinished, or no private storage */ }
-    if (only || !(await this.worth(m)) || this.stopped.has(m)) return;
+    if (this.stopped.has(m) || (!force && !(await this.worth(m)))) return;
     this.queue.push(m);
     void this.run();
   }

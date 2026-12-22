@@ -243,7 +243,7 @@ const still = async () => {
       while (!ready || stop()) {
         if (playing) break;
         const n = performance.now();
-        if (n - drawnAt > 30 && eng.project && eng.closer(p, t)) { drawnAt = n; eng.loose = true; try { draw(t, dragging ? pace.q : 1); } finally { eng.loose = false; } }
+        if (n - drawnAt > 30 && eng.comp.free && eng.project && eng.closer(p, t)) { drawnAt = n; eng.loose = true; try { draw(t, dragging ? pace.q : 1); } finally { eng.loose = false; } }
         if (stop()) break;
         await Promise.race([job, frame()]);
       }
@@ -336,7 +336,7 @@ const play = async (t: number, id: number) => {
       if (T >= end) { playing = 0; now = end; post({ type: 'ended' }); void still(); return; }
       // Draw once per picture of the project, at the very moments the export uses. Drawing more often only heats the phone.
       const k = Math.floor(T * q.fps + 1e-4);
-      if (k !== shown) {
+      if (k !== shown && eng.comp.free) {
         const jump = shown < 0 || k < shown ? 1 : k - shown;
         shown = k;
         const at = (k + 0.02) / q.fps;
@@ -447,6 +447,8 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
     eng.comp.render(p, t, eng.pics, w, h, 0, 0);
     return eng.comp.read(w, h);
   }),
+  /** Makes a light copy even if this device could do without. */
+  lighten: async (_id, aid: string) => { const m = eng.medias.get(aid); if (m) void proxies.consider(m, true); return !!m; },
   /** For tests: what is open and how much of it. */
   inside: async () => ({ device, limits: tune.limits, scale: pace.q, sources: eng.sources.size, proxies: [...eng.medias.values()].filter((m) => m.proxy).map((m) => m.info.id), medias: [...eng.medias.values()].map((m) => ({ id: m.info.id, gop: m.gop, speed: Math.round(m.speed), lag: m.lag, base: m.base, first: m.first })) }),
   /** For tests: throws the graphics context away and brings it back, as phones do. */

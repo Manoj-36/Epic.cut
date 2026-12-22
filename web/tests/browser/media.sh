@@ -23,3 +23,4 @@ f -f lavfi -i "${V/r=30:d=6/r=60:d=4}" $X -g 60 f-60.mp4
 f $B -c:v libx265 -tag:v hvc1 -pix_fmt yuv420p -x265-params log-level=error -c:a aac f-hevc.mov
 head -c 200000 code.mp4 > f-cut.mp4; echo "not a video" > f-text.mp4
 ls -la f-*
+[ -f f-heavy.mp4 ] || f -i f-base.mkv -vf "scale=1920:1080:flags=neighbor" $X -g 180 -bf 2 -c:a aac f-heavy.mp4   # 1080p, a single keyframe

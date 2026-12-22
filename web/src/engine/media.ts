@@ -15,14 +15,16 @@ export type PageDecoder = (file: ArrayBuffer, rate: number) => Promise<{ l: Floa
 let pageDecode: PageDecoder | null = null;
 export const setPageDecoder = (f: PageDecoder) => { pageDecode = f; };
 
-/** Small copy of a picture. Not every Safari can resize a VideoFrame through createImageBitmap, so there is a second way. */
-let direct = true;
-export const shrink = async (src: VideoFrame | ImageBitmap, max: number): Promise<ImageBitmap> => {
+/** Small copy of a picture. Through a canvas, because createImageBitmap with a size is several times slower for video
+ *  frames in Chrome, holds on to more memory, and is missing for them in some Safari versions. */
+let pad: OffscreenCanvas | null = null, pen: OffscreenCanvasRenderingContext2D | null = null;
+export const shrink = (src: VideoFrame | ImageBitmap, max: number): ImageBitmap => {
   const w0 = src instanceof ImageBitmap ? src.width : src.displayWidth, h0 = src instanceof ImageBitmap ? src.height : src.displayHeight, s = Math.min(1, max / Math.max(w0, h0));
   const w = Math.max(1, Math.round(w0 * s)), h = Math.max(1, Math.round(h0 * s));
-  if (direct) try { return await createImageBitmap(src, { resizeWidth: w, resizeHeight: h }); } catch { direct = false; }
-  const c = new OffscreenCanvas(w, h); c.getContext('2d')!.drawImage(src, 0, 0, w, h);
-  return c.transferToImageBitmap();
+  if (!pad || !pen) { pad = new OffscreenCanvas(w, h); pen = pad.getContext('2d', { alpha: false })!; }
+  if (pad.width !== w || pad.height !== h) { pad.width = w; pad.height = h; }
+  pen.drawImage(src, 0, 0, w, h);
+  return pad.transferToImageBitmap();
 };
 
 export class Media {
@@ -132,6 +134,7 @@ class Strip {
   private bytes = 0;
   static all = new Set<Strip>();
   static size = 0;
+  static cost = 0; // milliseconds one small copy takes, on average
   private at(ts: number) { let lo = 0, hi = this.pics.length; while (lo < hi) { const m = (lo + hi) >> 1; if (this.pics[m].ts < ts) lo = m + 1; else hi = m; } return lo; }
   near(ts: number): { ts: number; img: ImageBitmap } | null { const i = this.at(ts), a = this.pics[i - 1], b = this.pics[i]; return !a ? b ?? null : !b ? a : ts - a.ts <= b.ts - ts ? a : b; }
   add(ts: number, img: ImageBitmap) {
@@ -232,8 +235,15 @@ export class FrameSource implements Source {
     this.low = Math.max(this.low, f[0].timestamp / 1e6);
   }
   private drop(f: VideoFrame) {
-    const ts = f.timestamp / 1e6, gap = this.target - ts < 0.5 ? 0.03 : 0.25;
-    if (this.trail && Math.abs(ts - this.lastStrip) >= gap - EPS) { this.lastStrip = ts; const at = ts - this.m.base; shrink(f, 360).then((i) => { if (this.closed && !this.m.input) i.close(); else this.m.strip.add(at, i); }, () => {}).finally(() => f.close()); } else f.close();
+    // Dense just before the target, where the finger is likely to go next, sparse elsewhere, sparser when copies are slow.
+    const ts = f.timestamp / 1e6, gap = (this.target - ts < 0.5 ? 0.03 : 0.25) * Math.max(1, Strip.cost / 8);
+    if (this.trail && Math.abs(ts - this.lastStrip) >= gap - EPS) {
+      this.lastStrip = ts;
+      const t0 = performance.now();
+      try { this.m.strip.add(ts - this.m.base, shrink(f, 360)); } catch { this.trail = false; }
+      Strip.cost = Strip.cost * 0.8 + (performance.now() - t0) * 0.2;
+    }
+    f.close();
   }
 
   private pick(t: number) { let hit: VideoFrame | null = null; for (const f of this.frames) if (!hit || f.timestamp / 1e6 <= t + EPS) hit = f; else break; return hit; }
@@ -348,10 +358,10 @@ export class FrameSource implements Source {
   }
 
   private room() {
-    if (this.dec!.decodeQueueSize > 3) return false;
-    const have = this.frames.length;
+    const have = this.frames.length, small = this.m.info.width * this.m.info.height < 2.3e6;
+    if (this.dec!.decodeQueueSize > (small && this.fed <= this.target ? 10 : 3)) return false;
     // On the way to the target nothing is kept, so only the queue limits how much goes in.
-    if (!have || this.fed <= this.target) return this.due.length < this.m.lag + 6 || this.starve();
+    if (!have || this.fed <= this.target) return this.due.length < this.m.lag + (small ? 14 : 6) || this.starve();
     return have + this.due.length <= this.ahead + this.m.lag || (have <= this.ahead && this.starve());
   }
   /** Nothing comes out although the decoder has all it may have: it wants more before giving the first picture. */
@@ -441,7 +451,7 @@ export class ReverseSource implements Source {
     const from = Math.max(this.m.first, i * ReverseSource.LEN), to = (i + 1) * ReverseSource.LEN, out: Shot[] = [];
     for await (const { f, ts } of this.src.all(from)) {
       if (ts >= to - EPS || stop()) break;
-      const img = await shrink(f, this.maxSide);
+      const img = shrink(f, this.maxSide);
       out.push({ ts, img, key: `r${this.m.info.id}:${Math.round(ts * 1e6)}` });
     }
     if (stop()) { for (const o of out) (o.img as ImageBitmap).close(); return; }
