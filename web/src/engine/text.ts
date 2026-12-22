@@ -10,7 +10,7 @@ export interface TextLayout { w: number; h: number; pad: number; lines: { s: str
 let measure: Ctx | null = null;
 const mctx = () => (measure ??= typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(8, 8).getContext('2d')! : document.createElement('canvas').getContext('2d')!);
 
-const fontOf = (s: TextStyle, px: number) => `${s.italic ? 'italic ' : ''}${s.weight} ${px}px "${s.font}", "Geist", "Noto Sans Kannada", "Noto Sans", system-ui, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+const fontOf = (s: TextStyle, px: number) => `${s.italic ? 'italic ' : ''}${s.weight} ${px}px "${s.font}", "Geist", "Noto Sans Kannada", "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Malayalam", "Noto Sans", system-ui, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
 const complex = /[\u0600-\u06ff\u0900-\u0dff\u0e00-\u0eff\u1000-\u109f]/;
 const seg = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null;
 const graphemes = (s: string) => (seg ? [...seg.segment(s)].map((x) => x.segment) : [...s]);
@@ -69,7 +69,7 @@ export const layoutText = (st: TextStyle, W: number, k = 1): TextLayout => {
 
 const rr = (c: Ctx, x: number, y: number, w: number, h: number, r: number) => { c.beginPath(); c.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2)); };
 
-export const needsFrames = (c: Clip, p: Pose) => !!p.letters || ['wave', 'karaoke', 'wordpop', 'jitter', 'rainbow'].includes(c.animLoop);
+export const needsFrames = (c: Clip, p: Pose) => !!p.letters || ['wave', 'karaoke', 'sing', 'wordpop', 'jitter', 'rainbow'].includes(c.animLoop);
 
 export const drawText = (ctx: Ctx, L: TextLayout, st: TextStyle, clip: Clip, p: Pose, local: number) => {
   const { pad, em } = L;
@@ -111,10 +111,12 @@ export const drawText = (ctx: Ctx, L: TextLayout, st: TextStyle, clip: Clip, p: 
     let color = fill;
     if (p.letters) {
       const { mode, k } = p.letters;
-      const byWord = mode === 'words';
-      const at = byWord ? q.word / Math.max(1, L.words) : q.i / n;
+      const byWord = mode === 'words' || mode === 'wfade' || mode === 'wrise';
+      const at = mode === 'rows' ? q.line / L.lines.length : byWord ? q.word / Math.max(1, L.words) : q.i / n;
       const kk = clamp((k - at * 0.65) / 0.35, 0, 1), e = 1 - Math.pow(1 - kk, 3);
       if (mode === 'type') a = k >= at ? 1 : 0;
+      else if (mode === 'wrise' || mode === 'rows') { dy = (1 - e) * em * 0.5; a = kk; }
+      else if (mode === 'wfade') a = ease(kk);
       else if (mode === 'lrise') { dy = (1 - e) * em * 0.7; a = kk; }
       else if (mode === 'ldrop') { dy = -(1 - e) * em * 0.9; a = kk; }
       else if (mode === 'lpop' || byWord) { s = kk ? Math.max(0, 1 + 2.7 * Math.pow(kk - 1, 3) + 1.7 * Math.pow(kk - 1, 2)) : 0; a = kk ? 1 : 0; }
@@ -124,6 +126,7 @@ export const drawText = (ctx: Ctx, L: TextLayout, st: TextStyle, clip: Clip, p: 
     if (loop === 'wave') dy += Math.sin(local * 6 - q.i * 0.55) * em * 0.12;
     else if (loop === 'jitter') { const z = Math.floor(local * 12) + q.i * 7.3; dx += Math.sin(z * 12.9) * em * 0.03; dy += Math.sin(z * 78.2) * em * 0.03; r += Math.sin(z * 3.7) * 0.05; }
     else if (loop === 'karaoke') { if (q.word === wordAt) color = st.highlight; }
+    else if (loop === 'sing') { if (q.word <= wordAt) color = st.highlight; }
     else if (loop === 'wordpop') { if (q.word === wordAt) { color = st.highlight; const f = (local / clip.dur) * L.words - wordAt; s *= 1 + 0.14 * Math.sin(Math.min(1, f * 2.5) * Math.PI); } else if (q.word > wordAt) a = 0; }
     else if (loop === 'rainbow') color = `hsl(${(local * 140 + q.i * 26) % 360} 95% 66%)`;
     if (a <= 0 || s <= 0) continue;

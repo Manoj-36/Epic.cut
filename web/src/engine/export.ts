@@ -1,7 +1,7 @@
 // Export: draws every frame, encodes with the device's own encoder, writes MP4 or WebM.
 import { AudioSample, AudioSampleSource, BufferTarget, Mp4OutputFormat, Output, StreamTarget, type StreamTargetChunk, VideoSample, VideoSampleSource, WavOutputFormat, WebMOutputFormat, canEncodeAudio, canEncodeVideo, type AudioCodec, type VideoCodec } from 'mediabunny';
 import { projectDuration } from '../core/model.ts';
-import { loadFonts } from './fonts.ts';
+import { allFonts } from './fonts.ts';
 import { Mixer, RATE, audible } from './mixer.ts';
 import type { ExportOptions } from './protocol.ts';
 import { AUDIO_RATE, bitrateFor, frameSize } from './sizes.ts';
@@ -12,7 +12,7 @@ export interface ExportResult { blob: Blob | null; path: string | null; name: st
 
 export const exportProject = async (eng: Engine, o: ExportOptions, toDisk: boolean, progress: (v: { done: number; fps: number }) => void, cancelled: () => boolean): Promise<ExportResult> => {
   const p = eng.project!;
-  await loadFonts(eng.base);
+  await allFonts(eng.base);
   const from = o.from ?? 0, to = Math.min(o.to ?? Infinity, projectDuration(p)), dur = to - from;
   if (dur <= 0) throw new Error('There is nothing on the timeline to export.');
   const [W, H] = frameSize(p.width, p.height, o.height);

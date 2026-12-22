@@ -10,15 +10,13 @@ import { describe } from './describe.ts';
 import { D, type Bars, type Cut, type Detail, type Feat, S, barsOf, feat, wordsOf } from './shots.ts';
 import { AudioSampleSink, type EncodedPacket } from 'mediabunny';
 import { type Study, beatShare } from '../core/template.ts';
-import type { FoundText, TextOptions, TextStudyLike } from '../ai/text/types.ts';
+import type { FoundText } from '../ai/text/types.ts';
+import { moreOf } from '../ai/text/more.ts';
 
 export const STUDY_MAX = 180; // seconds; longer videos are studied up to here
 const BIG = 480; // width of the larger looks, and of the pictures the reader of words gets
 type Img = VideoFrame | ImageBitmap;
 type Ctx = OffscreenCanvasRenderingContext2D;
-
-/** The part that reads words. When it is not in this build, words are only found by their place. */
-const reader = Object.values(import.meta.glob('../ai/text/index.ts'))[0] as (() => Promise<{ TextStudy: new (o: TextOptions) => TextStudyLike }>) | undefined;
 
 /** Draws a frame upright into a box, leaving out the bars. */
 const put = (x: Ctx, img: Img, rotation: number, X: number, Y: number, W: number, H: number, bars: Bars) => {
@@ -83,7 +81,7 @@ export const studyVideo = async (m: Media, base: string, progress: (v: number) =
   const bars = barsOf(looks);
   progress(0.04);
 
-  const text = reader ? await reader().then((r) => new r.TextStudy({ width, height, duration: dur, fps: m.info.fps, base }), () => null) : null;
+  const more = moreOf(m), text = await import('../ai/text/index.ts').then((r) => new r.TextStudy({ width, height, duration: dur, fps: m.info.fps, base, more }), () => null);
   const wide = width * (1 - 2 * bars.left), high = height * (1 - 2 * bars.top), z = smallSize(wide / high), bh = Math.max(64, Math.round((BIG * high) / wide / 2) * 2), th = Math.max(64, Math.round((BIG * height) / width / 2) * 2);
   const f: Moment[] = [], big: Big[] = [], ds: Detail[] = [], step = 1 / 31;
   const small = new Sheet(z.w, z.h, 1, 12, (d, t) => f.push(moment(d, z, t, f[f.length - 1]))), large = new Sheet(BIG, bh, 1, 1, (d, t) => { big.push(bigOf(greys(d, BIG, bh), BIG, bh, t)); }), words = text ? null : new Sheet(D, D, 4, 2, (d, t) => ds.push({ t, g: greys(d, D, D) }));
@@ -118,7 +116,7 @@ export const studyVideo = async (m: Media, base: string, progress: (v: number) =
   const o = describe({ f, big, z, width, height, duration: dur, bars });
   progress(past + 0.06);
   let texts: FoundText[] | undefined;
-  if (text) texts = await text.finish((v) => progress(past + 0.06 + v * (0.94 - past)), cancelled).catch((e: Error) => { if (e.message === 'cancelled') throw e; return undefined; });
+  try { if (text) texts = await text.finish((v: number) => progress(past + 0.06 + v * (0.94 - past)), cancelled).catch((e: Error) => { if (e.message === 'cancelled') throw e; return undefined; }); } finally { more.close(); }
   stop();
   const joins: Cut[] = []; let at = 0; for (const [i, q] of o.shots.entries()) { if (i) joins.push({ at, id: q.trans, dur: q.transDur, a: 0, b: 0 }); at += q.dur; }
   const all = { ...o, full: duration, bpm, beats, ...(texts ? { texts } : { words: wordsOf(ds, joins, width / height) }) };

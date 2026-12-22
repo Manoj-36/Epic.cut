@@ -12,6 +12,8 @@ const POLICY = [
   "manifest-src 'self'", "base-uri 'none'", "form-action 'none'", "frame-src 'self'", "object-src 'none'",
 ].join('; ');
 
+/** Big files that only the text reader needs. Fetched when a video is studied, not in advance. */
+const LATER = /ort-wasm-.*\.wasm$|tesseract-core-.*\.wasm$|\.traineddata.*\.gz$|PP-OCR.*\.onnx$|ppocr_keys.*\.txt$/;
 const walk = (d: string): string[] => readdirSync(d).flatMap((n) => { const f = join(d, n); return statSync(f).isDirectory() ? walk(f) : [f]; });
 
 /** Adds the policy to the page and writes the service worker with the list of every built file. */
@@ -25,7 +27,7 @@ const offline = (): Plugin => {
       order: 'post',
       handler(_o, bundle) {
         const hash = createHash('sha256'), own = walk(pub).map((f) => ({ name: relative(pub, f).replaceAll('\\', '/'), data: readFileSync(f) }));
-        const built = Object.values(bundle).filter((b) => !b.fileName.endsWith('.map'));
+        const built = Object.values(bundle).filter((b) => !b.fileName.endsWith('.map') && !LATER.test(b.fileName));
         for (const b of built.sort((x, y) => (x.fileName < y.fileName ? -1 : 1))) hash.update(b.fileName).update(b.type === 'chunk' ? b.code : b.source);
         for (const f of own) hash.update(f.name).update(f.data);
         const sw = readFileSync(join(import.meta.dirname, 'sw.js'), 'utf8'); hash.update(sw);

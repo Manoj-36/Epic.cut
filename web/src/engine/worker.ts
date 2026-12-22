@@ -10,7 +10,7 @@ import { Proxies } from './proxy.ts';
 import { calm, cover } from './hidden.ts';
 import { Mixer, RATE } from './mixer.ts';
 import { Cutout } from './cutout.ts';
-import { loadFonts, loadOwnFont } from './fonts.ts';
+import { allFonts, loadFonts, loadOwnFont } from './fonts.ts';
 import { readCube } from '../core/grade.ts';
 import { standIn } from './standin.ts';
 import { exportProject } from './export.ts';
@@ -558,7 +558,7 @@ self.onmessage = async (ev: MessageEvent<ToWorker>) => {
         eng.comp.blurMax = tune.limits.blur; eng.comp.room = tune.limits.textures;
         eng.comp.onRestore = () => { eng.restored(); if (!playing) void still(); };
         post({ type: 'ready' });
-        void loadFonts(m.base).then(() => { eng.comp.fontEpoch++; void still(); });
+        for (const f of [loadFonts, allFonts]) void f(m.base).then(() => { eng.comp.fontEpoch++; void still(); });
         if (!eng.exporting) {
           setTimeout(compile, 400);
           if (!m.device?.draw || Date.now() - m.device.at > 14 * 864e5) void measure();
