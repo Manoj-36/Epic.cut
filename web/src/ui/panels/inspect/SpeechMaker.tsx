@@ -48,7 +48,7 @@ export const SpeechMaker = ({ made }: { made: () => void }) => {
       const r = await generate({ lang, scope, fit: FITS[fit], replace });
       const n = `${r.made} ${r.made === 1 ? 'caption' : 'captions'}`;
       // With the panel open the finished list says it all, and a message would lie over the words to be read.
-      if (r.made) { if (!r.finished || !top.current) toast(r.finished ? `Made ${n}. Tap a word to correct it.` : `Stopped. Kept the ${n} made so far.`, { action: { label: 'Undo', run: undo } }); made(); } else if (r.finished) toast(r.heard ? 'Those moments already have captions.' : 'No speech was found.');
+      if (r.made) { if (!r.finished || !top.current) toast(r.finished ? `Made ${n}. Tap a word to correct it.` : `Stopped. Kept the ${n} made so far.`, { action: { label: 'Undo', run: undo } }); made(); } else if (r.finished) toast(r.heard ? 'Those moments already have captions.' : `No ${L.name} was heard. Check that the right language is chosen.`);
     } catch (e) { toast((e as Error).message, { bad: true }); if (capsOf(get().project).length > caps) made(); }
   };
   // The screen changes its height when work begins and ends. Without this, progress or the button could end up scrolled out of sight.
