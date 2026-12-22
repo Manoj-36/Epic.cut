@@ -25,6 +25,7 @@ export default {
     if (!t.d.touch) { await t.page.keyboard.press('Delete'); await t.ev(() => T.flush()); k = await clip(t); t.check('Delete takes the keys and not the clip', k.kf.x.length === 2 && k.kf.scale.length === 1, k.kf); await t.page.keyboard.down('Control'); await t.page.keyboard.press('z'); await t.page.keyboard.up('Control'); await t.ev(() => T.flush()); }
     await t.ui.press(/^undo/i); k = await clip(t); t.check('one undo brings them back', times(k, 'x').join() === '0.5,1.5,2.5' && times(k, 'scale').join() === '0.5,2.5', [k.kf, past]);
     if (t.d.touch) { await seek(t, 1.5); await t.ev(() => T.flush()); q = await spot(t, c.id, 0.5); await t.ev((id) => { epic.select(null); epic.select(id); }, c.id); await sleep(100); const was = await t.ev(() => epic.player.now()); await t.ui.drag(q.x, q.y, q.x + 60, q.y); await sleep(600); k = await clip(t); t.check('a swipe that starts on a key that is not chosen scrolls', k.kf.x[0].t === 0.5 && (await t.ev(() => epic.player.now())) < was - 0.2, k.kf.x); }
+    if (phone(t)) { q = await spot(t, c.id, 0.5); await t.ev(() => T.flush()); await t.ev(() => epic.player.seek(0.7)); await sleep(150); q = await spot(t, c.id, 0.5); await t.ui.tap(q.x, q.y); await sleep(300); await t.ui.press(/^delete keys$/i); k = await clip(t); t.check('the toolbar deletes the chosen keys', k?.kf.x.length === 2 && k.kf.scale.length === 1, k?.kf); }
     const near = await t.ui.box(/^delete the chosen/i); t.check('no keys panel in the way', !near || !phone(t));
   },
   async panel(t) {

@@ -19,7 +19,7 @@ A key is a value at a moment of a clip, in seconds from the clip's start, and th
 
 **Keyboard.** `K` key here, `Shift K` keys by themselves, `[` `]` key before and next. While keys are chosen, Delete, Ctrl C, Ctrl X, Alt and the arrows work on them and not on the clip. Ctrl V pastes keys when keys were copied last.
 
-**Edits of the clip.** Splitting or trimming inside a movement keeps it exactly: the key then holds `part` (from where to where in the shape) and `of` (between which values the whole went). Reversing mirrors the shapes. After a change of speed every key stays with its picture. Keys outside a trimmed clip are kept, so that pulling the end out again brings them back.
+**Edits of the clip.** Splitting or trimming inside a movement keeps it exactly: the key then holds `part` (from where to where in the shape) and `of` (between which values the whole went). Reversing mirrors the shapes. After a change of speed every key stays with its picture. Keys after an end that was trimmed are kept, so that pulling it out again brings them back; those before a trimmed start are cut off.
 
 **A new property.** Add it to `KfProp` and `PROPS`, to `hasProp` if only some clips have it, and to `WHAT` in `props.ts`. Use `KeySlider` or `KeySwatch` for its control: a plain slider would change a value the keys then hide. `everythingMoves` in `26-keys.mjs` checks that it moves the picture.
 

@@ -45,3 +45,5 @@
   .phone .sheet { inset: calc(44px + var(--sat)) var(--sar) 0 calc(43% + var(--sal)); height: auto; border-radius: 16px 0 0 0; }
 }
 .desk .transport { container-type: inline-size; } @container (max-width: 660px) { .tp-keys > .btn:not(:nth-last-child(1):nth-child(1)):is(:first-child, :last-child) { display: none; } .tp-side.end { gap: 0; } }
+/* A dot on the key button while every change sets a key by itself. */
+.tp-keys .auto { position: relative; } .tp-keys .auto::after { content: ''; position: absolute; right: 6px; top: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--hot); }

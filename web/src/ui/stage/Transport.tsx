@@ -6,6 +6,7 @@ import { Icon } from '../icons.tsx';
 import { usePhone } from '../phone.ts';
 import { get, player, primary, redo, undo, usePlaying, useStore } from '../store.ts';
 import { canKey, jump, jumpKey, keyAt, toggleKey } from '../timeline/actions.ts';
+import { useKeySel } from '../keysel.ts';
 import { CanvasPanel } from './CanvasSheet.tsx';
 import { ModeBar } from './ModeBar.tsx';
 import { clock, short, useHead } from './ticker.ts';
@@ -20,13 +21,14 @@ const Time = ({ phone }: { phone: boolean }) => {
 
 /** Adds or removes a keyframe at the playhead; filled when one is there. */
 const Keys = ({ phone }: { phone: boolean }) => {
+  const { auto } = useKeySel();
   const [at, setAt] = useState(''); // off | none | some | here
   useHead((t) => { const c = primary(), n = !c || !canKey(c) || t < c.start - 0.01 || t > clipEnd(c) + 0.01 ? 'off' : keyAt(c, t) !== undefined ? 'here' : Object.keys(c.kf).length ? 'some' : 'none'; setAt((o) => (player.playing && o ? o : n)); });
   const keyed = useStore((s) => { const c = findClip(s.project, s.sel.at(-1))?.clip; return !!c && Object.keys(c.kf).length > 0; });
   return (
     <span className="tp-keys">
       {!phone && keyed && <Btn icon="back" title="Previous keyframe" onClick={() => jumpKey(-1)} />}
-      <button type="button" className={`btn plain square${at === 'here' ? ' here' : ''}`} disabled={at === 'off' || !at} title={at === 'here' ? 'Remove this keyframe' : 'Add a keyframe'} aria-label={at === 'here' ? 'Remove this keyframe' : 'Add a keyframe'} onClick={toggleKey}><Icon n={at === 'here' ? 'key' : 'keyAdd'} s={20} /></button>
+      <button type="button" className={`btn plain square${at === 'here' ? ' here' : ''}${auto ? ' auto' : ''}`} disabled={at === 'off' || !at} title={at === 'here' ? 'Remove this keyframe' : 'Add a keyframe'} aria-label={at === 'here' ? 'Remove this keyframe' : 'Add a keyframe'} onClick={toggleKey}><Icon n={at === 'here' ? 'key' : 'keyAdd'} s={20} /></button>
       {!phone && keyed && <Btn icon="next" title="Next keyframe" onClick={() => jumpKey(1)} />}
     </span>
   );

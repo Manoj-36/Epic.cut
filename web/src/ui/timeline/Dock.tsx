@@ -7,6 +7,7 @@ import { act, askLook, copyLook, editClip, get, primary, set, splitScenes, toast
 import { CanvasSheet } from '../stage/CanvasSheet.tsx';
 import { ModeBar } from '../stage/ModeBar.tsx';
 import { addMedia, canKey, hasPicture, openTab, replaceClip, seekInto, selectNear, soundOf, toggleKey, toggleMarker } from './actions.ts';
+import { chosenOf, deleteChosen, useKeySel } from '../keysel.ts';
 import './timeline.css';
 
 type Item = [id: string, icon: string, name: string, run: () => void, bad?: boolean];
@@ -21,6 +22,7 @@ export const Dock = () => {
   // Only what the buttons depend on, as one string: dragging a clip edits it every frame and must not redraw this.
   useStore((s) => { const c = findClip(s.project, s.sel.at(-1))?.clip; return c ? `${c.id}${c.kind}${c.assetId}${+c.still}${+c.reverse}${+c.muted}${c.effect}${+!!c.off}${c.group ?? ''}` : ''; });
   const clip = primary(), on = useStore((s) => s.sheet), mode = useStore((s) => s.mode), many = useStore((s) => s.sel.length), looks = useStore((s) => s.looks), adding = useStore((s) => s.adding), row = useRef<HTMLDivElement>(null);
+  useKeySel(); const picked = chosenOf(clip).length;
   const main = useStore((s) => findClip(s.project, s.sel.at(-1))?.track.kind === 'main');
   const kind = many > 1 || adding ? 'many' : clip?.kind ?? '';
   useEffect(() => { row.current?.scrollTo({ left: 0 }); }, [kind]);
@@ -34,6 +36,7 @@ export const Dock = () => {
       looks > 0 && ['paste', 'replace', 'Paste look', askLook], c.kind === 'video' || c.kind === 'image' || c.kind === 'fx' ? ['adjust', 'adjust', 'Adjust', tab('adjust')] : false, c.kind === 'text' && ['text', 'edit', 'Text style', tab('text')],
       ['off', c.off ? 'eye' : 'eyeOff', c.off ? 'Switch on' : 'Switch off', act.toggleOff], ['dup', 'duplicate', 'Duplicate', act.duplicate], ['del', 'trash', 'Delete', act.remove, true],
     ] : [
+      picked > 0 && ['unkey', 'trash', picked > 1 ? 'Delete keys' : 'Delete key', () => deleteChosen(primary()!), true],
       c.kind === 'text' && ['text', 'edit', 'Edit text', tab('text')],
       ['split', 'split', 'Split', act.split],
       c.kind === 'fx' && !!c.effect && ['effect', 'effects', 'Effect', tab('effect')],
