@@ -4,7 +4,7 @@ Numbers for `web/src/ai/text/`, measured on videos whose texts are known. "Befor
 
 ## The videos
 
-`node web/tests/text/cases.mjs` lists them; the same list comes out every time. 210 videos of 4 to 5 seconds, half for tuning, half (`--set=held`) only for these numbers. Most are drawn by our own text engine over moving pictures, with every font, preset and move; about a quarter are drawn by ffmpeg and libass with fonts we do not have; some hold no text. The colours are picked at random, so a few are close to unreadable for people too (black letters with a black outline).
+`node web/tests/text/cases.mjs` lists them; the same list comes out every time. 210 videos of 4 to 5 seconds, half for tuning, half (`--set=held`) only for these numbers. Most are drawn by our own text engine over moving pictures, with every font, preset and move; one in seven is drawn by ffmpeg and libass with fonts we do not have; some hold no text. The colours are picked at random, so a few are close to unreadable for people too (black letters with a black outline).
 
 ```
 node tests/text/score.mjs CASES --set=held --url=http://127.0.0.1:5213/ --save=out.jsonl
@@ -14,11 +14,11 @@ node tests/text/score.mjs CASES --set=held --url=http://127.0.0.1:5213/ --save=o
 
 | Script | Texts in the held half | Wrong letters before | Wrong letters now |
 | --- | --- | --- | --- |
-| English | 126, about 1590 letters | 9.2% | 7.5% |
-| Kannada | 3, 36 letters | 2.8% | 2.8% (one gap between words lost) |
+| English | 123, about 1590 letters | 9.2% | 7.5% |
+| Kannada | 4, 36 letters | 2.8% | 2.8% (one gap between words lost) |
 | Malayalam | 2, 29 letters | 0% | 0% |
 | Telugu | 1, 13 letters | 0% | 0% |
-| Hindi | 2, 31 letters | 45% | one read without a mistake, one not found |
+| Hindi | 3, 31 letters | 45%: two without a mistake, one all wrong | two without a mistake, that one is no longer found |
 | Tamil | 2, 26 letters | 65% | 65%: one without a mistake, one all wrong |
 
 The Hindi and the Tamil failure are both near-black letters with a black outline. The samples of the Indian scripts are small and all in our own fonts, so these numbers say "it works", not "it is this good on real reels". Other scripts (Bengali, Gujarati, Arabic and so on) are not read at all.

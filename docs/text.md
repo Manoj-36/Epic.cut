@@ -25,7 +25,7 @@ A new move: one entry in `PIECE_IN` or `PIECE_LOOP` and one `case` in `entering`
 
 ## Fonts
 
-Bengali, Punjabi, Gujarati, Odia, Sinhala, Arabic, Hebrew, Thai, Lao, Khmer, Burmese, Cyrillic, Greek, Vietnamese and further Latin letters each have a Noto font (12 to 168 KB, `@fontsource-variable/noto-sans-*`, OFL-1.1). It is fetched when a text first needs it and kept by the service worker (`LATER` in `vite.config.ts`); without a network before that, the device's own font stands in. Kannada, Hindi, Tamil, Telugu and Malayalam come with the app. Chinese, Japanese and Korean use the device's font, because theirs are many megabytes.
+Bengali, Punjabi, Gujarati, Odia, Sinhala, Arabic, Hebrew, Thai, Lao, Khmer, Burmese, Cyrillic, Greek, Vietnamese and further Latin letters each have a Noto font (12 to 168 KB, `@fontsource-variable/noto-sans-*`, OFL-1.1). It is fetched when a text first needs it and kept by the service worker (`LATER` in `vite.config.ts`); without a network before that, the device's own font stands in. (Checked with the built app: used once, then reloaded without a network.) Kannada, Hindi, Tamil, Telugu and Malayalam come with the app. Chinese, Japanese and Korean use the device's font, because theirs are many megabytes.
 
 Own fonts: TTF, OTF, WOFF and WOFF2. Broken, cut-off, zipped, PostScript and collection files are refused with the reason. The panel says when a font lacks letters of the text, or is gone from the device, and offers to choose the file again for every text that uses it.
 
