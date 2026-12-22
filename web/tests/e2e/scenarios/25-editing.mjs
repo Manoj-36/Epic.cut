@@ -106,6 +106,39 @@ export default {
     t.check('the later one is in front', (await pixel(t))[2] > 240);
     await t.ev((id) => { epic.set({ sel: [id] }); epic.act.restack('up'); }, a.id); t.check('brought forwards', (await pixel(t))[0] > 240); void b;
   },
+  /** Every new look at once: each frame of the finished file is the same frame, with the same colours, as in the preview. */
+  async sameInFile(t) {
+    const { p, cs } = await base(t); await load(t, p); const table = await t.ev(async (s) => (await epic.addExtra('lut', new File([s], 'warm.cube'))).id, cube((r, g, b) => [Math.min(1, r * 1.1), g, b * 0.8]));
+    await t.ev((ids, table, zero) => epic.edit((q) => {
+      const c = ids.map((id) => q.tracks[0].clips.find((x) => x.id === id)), line = (a, b) => [{ t: 0, v: a, e: 'linear' }, { t: 2, v: b, e: 'linear' }];
+      q.gaps = true; c[2].start = 4.5; q.bg.color = '#204060';
+      Object.assign(c[0], { grade: { curves: { m: [[0, 0.05], [0.5, 0.65], [1, 1]] }, lut: { id: table, amount: 0.7 } }, adjust: { ...zero, contrast: 0.6 }, kf: { adjustAmount: line(0, 1) } });
+      Object.assign(c[1], { grade: { hsl: Array.from({ length: 8 }, () => [0.3, -0.4, 0.1]) }, mask: { ...c[1].mask, shape: 'circle', w: 0.8, h: 0.8 }, kf: { maskX: line(-0.3, 0.3) } });
+      Object.assign(c[2], { filter: 'golden', kf: { filterAmount: line(1, 0) } });
+    }), cs.map((c) => c.id), table, model.ZERO_ADJUST);
+    await t.ev((c) => epic.edit((q) => { epic.ops.place(q, c); }), { ...add(project([]), 'sticker', { sticker: 'shape:circle:#40a0ff', scale: 2, start: 1, dur: 4 }), blend: 'overlay', kf: { x: [{ t: 0, v: -0.3, e: 'linear' }, { t: 4, v: 0.3, e: 'linear' }] } });
+    const r = await exportTo(t, null, { ...O, quality: 1 }, 'looks.mp4'), { execFileSync } = await import('node:child_process'), W = 64, H = 36, n = W * H * 3;
+    const all = execFileSync('ffmpeg', ['-v', 'error', '-i', r.file, '-vf', `scale=${W}:${H}:flags=area`, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { maxBuffer: 1e9 });
+    t.check('195 frames', all.length === n * 195, all.length / n);
+    const out = [];
+    for (const f of [0, 17, 45, 59, 60, 88, 119, 125, 136, 160, 194]) {
+      const d = await t.ev(async (f, W, H) => { const g = []; for (const k of [f - 1, f, f + 1]) g.push(k < 0 || k > 194 ? null : [...(await T.pixels((k + 0.5) / 30, 640, 360))]); void W; void H; return g.map((x) => { if (!x) return null; const o = []; for (let y = 0; y < 36; y++) for (let q = 0; q < 64; q++) for (let c = 0; c < 3; c++) { let s = 0; for (let b = 0; b < 10; b++) for (let a = 0; a < 10; a++) s += x[((y * 10 + b) * 640 + q * 10 + a) * 4 + c]; o.push(s / 100); } return o; }); }, f, W, H);
+      const off = d.map((x) => { if (!x) return Infinity; let s = 0; for (let i = 0; i < n; i++) s += Math.abs(x[i] - all[f * n + i]); return +(s / n).toFixed(2); }); out.push({ f, off });
+    }
+    t.measure('difference to the frame before, the same, the next', out);
+    t.check('the same frame fits best everywhere', out.every(({ off }) => off[1] <= Math.min(off[0], off[2]) + 0.02), out); t.check('and its colours are the same but for what the video format loses (2.5 of 255 without any look)', out.every(({ off }) => off[1] < 4.5), out);
+  },
+  /** A project saved before any of this existed opens, looks the same and can be edited. */
+  async oldProject(t) {
+    const { p, cs } = await base(t), x = text(p, 'old words', { start: 2.5, dur: 1 });
+    for (const k of ['files', 'linked', 'gaps', 'markers']) delete p[k]; for (const k of p.tracks) for (const c of k.clips) for (const f of ['group', 'off', 'grade', 'adjustAmount', 'crop', 'chroma', 'keepPitch']) delete c[f];
+    const r = await t.ev(async (p) => {
+      const st = await import('/src/ui/home/storage.ts'), body = new TextEncoder().encode(JSON.stringify({ project: p, files: [] })), top = new Uint8Array(12); top.set(new TextEncoder().encode('EPICCUT1')); new DataView(top.buffer).setUint32(8, body.length, true);
+      await st.openBackup(new File([top, body], 'old.epiccut')); const q = epic.get().project; return { files: q.files, linked: q.linked, gaps: q.gaps, n: q.tracks[0].clips.length, said: T.toasts() };
+    }, p);
+    t.check('it opens with everything filled in', r.n === 3 && r.linked === true && r.gaps === false && Array.isArray(r.files), r);
+    await t.ev((id) => epic.edit((q) => { epic.ops.trim(q, id, 'r', -1); }), cs[0].id); const s = await starts(t); t.check('and can be edited', s[x.id] === 1.5, s);
+  },
   /** On the real screens: choose two clips, group them, move the group by dragging one of them, trim it, take it apart. */
   async groupOnScreen(t) {
     const { p, a } = await base(t), x = text(p, 'one', { start: 1, dur: 1 }), y = text(p, 'two', { start: 2.5, dur: 1 }); void a; await load(t, p);
