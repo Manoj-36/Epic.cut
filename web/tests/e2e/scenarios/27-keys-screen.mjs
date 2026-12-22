@@ -6,12 +6,12 @@ import { OUT, exportTo, sleep } from '../lib.mjs';
 const phone = (t) => t.d.w <= 860;
 const shot = async (t, n) => { if (process.env.EPIC_SHOT) { await sleep(350); await t.page.screenshot({ path: path.join(OUT, `keys-${t.d.w}-${n}.png`) }); } };
 const clip = (t, i = 0) => t.ev((i) => epic.get().project.tracks[0].clips[i], i), sel = (t, id) => t.ev((x) => { epic.select(x); return T.flush(); }, id), seek = async (t, s) => { await t.ev((x) => { epic.player.seek(x); return T.flush(); }, s); await sleep(80); };
-const open = async (t, id) => { await sel(t, id); await t.ev((p) => { epic.set(p ? { sheet: 'i:kf', inspect: 'kf' } : { inspect: 'kf' }); return T.flush(); }, phone(t)); await sleep(150); };
+const open = async (t, id) => { await sel(t, id); await t.ev((p) => { epic.set(p ? { sheet: 'i:kf', inspect: 'kf' } : { inspect: 'kf' }); return T.flush(); }, phone(t)); await sleep(phone(t) ? 600 : 150); };
 const part = async (t, n) => { if (phone(t)) await t.ui.press(new RegExp(`^${n}$`, 'i')); }, times = (c, p) => (c.kf[p] ?? []).map((k) => +k.t.toFixed(3));
 const ready = async (t, kf = {}, n = 2) => { const [a] = await imp(t, 'pic.jpg', 'code.mp4'), p = project([a], 1080, 1920), cs = Array.from({ length: n }, () => put(p, a, { dur: 3, kf: structuredClone(kf) })); await load(t, p); await sel(t, cs[0].id); await sleep(200); return cs; };
 const MOVE = { x: [{ t: 0.5, v: -0.2, e: 'ease' }, { t: 1.5, v: 0.2, e: 'linear' }, { t: 2.5, v: 0, e: 'linear' }], scale: [{ t: 0.5, v: 0.5, e: 'ease' }, { t: 2.5, v: 1, e: 'linear' }] };
-/** Where a key is on the timeline, in the page. */
-const spot = (t, id, at) => t.ev((id, at) => { const v = epic.timeline, r = v.rect(id), b = document.querySelector('.tl').getBoundingClientRect(); return { x: b.x + r.x + at * v.zoom, y: b.y + r.y + r.h / 2, zoom: v.zoom }; }, id, at);
+/** Where a key is on the timeline, in the page, once it has come to rest. */
+const spot = (t, id, at) => t.ev(async (id, at) => { const v = epic.timeline; let r = v.rect(id); for (let i = 0; i < 20; i++) { await new Promise((ok) => setTimeout(ok, 60)); await T.flush(); const q = v.rect(id); if (q.x === r.x) break; r = q; } const b = document.querySelector('.tl').getBoundingClientRect(); return { x: b.x + r.x + at * v.zoom, y: b.y + r.y + r.h / 2, zoom: v.zoom }; }, id, at);
 const lane = (t, row, at) => t.ev((row, at) => { document.querySelector('.kf-track').scrollIntoView({ block: innerWidth < 861 ? 'start' : 'nearest' }); const b = document.querySelector('.kf-track canvas').getBoundingClientRect(), n = document.querySelectorAll('.kf-names button').length; return { x: b.x + 14 + (at / 3) * (b.width - 28), y: b.y + ((row + 0.45) * b.height) / n, per: (b.width - 28) / 3 }; }, row, at);
 
 export default {
@@ -57,7 +57,7 @@ export default {
   },
   async speedGraph(t) {
     const [a] = await imp(t, 'code.mp4'), p = project([a], 1080, 1920), c = put(p, a, { span: 4 }); c.kf = { x: [{ t: 1, v: 0, e: 'linear' }, { t: 3, v: 0.3, e: 'linear' }] }; await load(t, p); await sel(t, c.id); const src = [1, 3].map((x) => model.sourceTime(c, x));
-    await t.ev((ph) => { epic.set(ph ? { sheet: 'i:speed' } : { inspect: 'speed' }); return T.flush(); }, phone(t)); await t.ui.press(/^curve$/i); await sleep(500); await t.ui.press(/^big moment/i); await sleep(200); await shot(t, '9-speed');
+    await t.ev((ph) => { epic.set(ph ? { sheet: 'i:speed' } : { inspect: 'speed' }); return T.flush(); }, phone(t)); await sleep(600); await t.ui.press(/^curve$/i); await sleep(500); await t.ui.press(/^big moment/i); await sleep(200); await shot(t, '9-speed');
     let k = await clip(t); const near = (k) => k.kf.x.every((q, i) => Math.abs(model.sourceTime(k, k.start + q.t) - src[i]) < 0.02); t.check('keys stay with their picture', k.curve && near(k), k.kf.x); const n = k.curve.length;
     const g = await t.ev(() => { const e = document.querySelector('.px-curve'); e.scrollIntoView({ block: 'center' }); const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; }), X = (u) => g.x + ((10 + u * 260) / 280) * g.w, Y = (s) => g.y + ((122 - ((Math.log2(s) - Math.log2(0.1)) / Math.log2(100)) * 112) / 132) * g.h;
     await t.ui.drag(X(0.5), Y(0.35), X(0.44), Y(1.6)); await sleep(150); k = await clip(t); t.check('a point follows the finger', k.curve.length === n && Math.abs(k.curve[2][0] - 0.44) < 0.03 && Math.abs(k.curve[2][1] - 1.6) < 0.25, k.curve); t.check('keys still with their picture', near(k), k.kf.x);

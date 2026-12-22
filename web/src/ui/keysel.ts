@@ -74,7 +74,7 @@ export const dragKeys = (g: KeyDrag, d: number, tol: number): number => {
 export const dropKeys = (g: KeyDrag, keep = true) => {
   if (!keep && g.d) { editClip(g.id, (q) => { q.kf = structuredClone(g.kf); }, 'keymove'); setKeySel({ clip: g.id, picks: g.picks }); }
   settle();
-  const c = findClip(get().project, g.id)?.clip; if (keep && g.d && c) player.seek(c.start + g.at + g.d); // what was moved stays in view
+  const c = findClip(get().project, g.id)?.clip; if (keep && c) player.seek(c.start + g.at + g.d); // what was moved, or held without moving, is what one looks at
 };
 export const nudge = (c: Clip, frames: number) => { const g = grabKeys(c, chosenOf(c)[0].t); if (g) { dragKeys(g, frames / get().project.fps, 0); dropKeys(g); } };
 
