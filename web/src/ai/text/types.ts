@@ -29,6 +29,8 @@ export interface TextOptions {
   cuts?: number[];
   /** Two-letter codes of languages to prefer when a script is unclear, best first. */
   languages?: string[];
+  /** Width frames are searched at. Left out, slow devices use less than the whole frame. */
+  side?: number;
   /** Notes for developers. */
   log?: (what: string, data?: unknown) => void;
 }

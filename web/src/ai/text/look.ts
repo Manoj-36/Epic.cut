@@ -49,6 +49,13 @@ const judge = (m: Uint8Array, w: number, h: number, pad: number): Trial => {
     if (touch || sh > H * 1.25 || (sh < H * 0.12 && sw < H * 0.12 && s.n < 9) || (s.n > sh * sw * 0.93 && sh > H * 0.55 && sw > H * 0.5)) { bad += s.n; continue; }
     good += s.n; ok.push(s); keep[s.id] = 1;
   }
+  // Bits of the line above or below, and specks past the ends, are not part of this line.
+  const big = median(ok.map((s) => s.n), 0.6);
+  for (let k = ok.length - 1; k >= 0; k--) {
+    const s = ok[k], my = (s.y0 + s.y1) / 2, small = s.n < big * 0.3; let gapX = Infinity;
+    if (small) for (const o of ok) if (o !== s && o.n >= big * 0.3) gapX = Math.min(gapX, Math.max(o.x0 - s.x1, s.x0 - o.x1, 0));
+    if (my < pad - H * 0.1 || my > h - pad + H * 0.1 || (small && ok.length > 2 && gapX > H * 0.55)) { good -= s.n; bad += s.n * 0.3; keep[s.id] = 0; ok.splice(k, 1); }
+  }
   if (!ok.length) return { m, score: 0, rim, good: ok, sx: 0 };
   const x0 = Math.min(...ok.map((s) => s.x0)), x1 = Math.max(...ok.map((s) => s.x1)), tall = median(ok.map((s) => s.y1 - s.y0), 0.8), used = Math.max(...ok.map((s) => s.y1)) - Math.min(...ok.map((s) => s.y0));
   const own = new Uint8Array(m.length); for (let i = 0; i < own.length; i++) own[i] = keep[label[i]];
@@ -71,10 +78,10 @@ export const lookOf = (ps: Patch[], pad: number): Look[] => {
   const tolOf = (c: Yuv, but: Yuv[] = []) => { let g = 90; for (const o of cols) if (o.n > inner.length * 0.03 && !but.includes(o.c)) { const q = gap(o.c, c); if (q > 1) g = Math.min(g, q); } return Math.max(16, Math.min(44, g * 0.5)); };
   const tries = cols.slice(0, 6).map(({ c }) => ({ c, c2: null as Yuv | null, ...judge(maskOf(() => c, tolOf(c)), w, h, pad) }));
   // A colour that runs from top to bottom shows up as two or more colours, one above the other.
-  const y0 = pad, y1 = h - pad;
+  const y0 = pad, y1 = h - pad, mids = new Map(cols.slice(0, 6).map((c) => [c, heart(maskOf(() => c.c, 26), w, h)]));
   for (const a of cols.slice(0, 6)) for (const b of cols.slice(0, 6)) {
     if (a === b || gap(a.c, b.c) > 190) continue;
-    const ya = heart(maskOf(() => a.c, 26), w, h), yb = heart(maskOf(() => b.c, 26), w, h);
+    const ya = mids.get(a)!, yb = mids.get(b)!;
     if (!(yb - ya > (y1 - y0) * 0.22)) continue;
     const at = (y: number) => lerp(a.c, b.c, Math.max(-0.35, Math.min(1.35, (y - ya) / (yb - ya)))), j = judge(maskOf(at, 30), w, h, pad);
     const one = Math.max(...tries.filter((t) => t.c === a.c || t.c === b.c).map((t) => t.score));

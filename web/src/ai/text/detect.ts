@@ -12,7 +12,7 @@ export class Detector {
   static async open(ort: Ort, file: ArrayBuffer) { return new Detector(ort, await ort.InferenceSession.create(file, { graphOptimizationLevel: 'all' })); }
 
   /** Boxes in pixels of the frame. `side` is the width the frame is looked at. */
-  async find(f: Frame, side = f.w): Promise<Line[]> {
+  async find(f: Frame, side: number = f.w): Promise<Line[]> {
     const k = side / f.w, W = Math.round(side / 32) * 32, H = Math.max(32, Math.round((f.h * k) / 32) * 32), n = W * H, x = new Float32Array(n * 3);
     for (let j = 0, i = 0; j < H; j++) {
       const sy = Math.min(f.h - 1, ((j + 0.5) * f.h) / H | 0), sy2 = Math.min(f.h - 1, sy + 1);

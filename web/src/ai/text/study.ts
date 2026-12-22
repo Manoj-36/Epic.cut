@@ -9,7 +9,7 @@ import { type Clip, DEFAULT_TEXT, type TextStyle } from '../../core/model.ts';
 import { MAP, Mover, type Seen as Shown, clipOf, seenIn } from './moves.ts';
 import { type Box, type Frame, type Patch, cut, frameOf, hex, median } from './pixels.ts';
 import { Reader, type Reading, inkBox } from './read.ts';
-import { type FontFit, fontsOf, inkOf, slantOf, styleOf } from './style.ts';
+import { type FontFit, inkOf, matchOf, styleOf } from './style.ts';
 import type { FoundText, Picture, TextOptions } from './types.ts';
 
 const RATE = 6, KEEP = 150; // frames a second, frames kept
@@ -39,10 +39,8 @@ export class TextStudy {
     if (!F.length) return [];
     const reader = new Reader(ort, this.o.base, this.o.languages ?? ['kn']);
     try {
-      const every = Math.max(1, Math.round(0.34 / this.gap)), found = new Map<number, Line[]>();
-      for (let i = 0; i < F.length; i += every) { stop(); found.set(i, await det.find(F[i])); progress((i / F.length) * 0.4); }
-      log('found', { ms: performance.now() - t0, looks: found.size });
-      const tracks = follow(F, found);
+      let side = this.o.side; const { tracks, looks } = await follow(F, async (f) => { stop(); const t = performance.now(), l = await det.find(f, side); if (!side && performance.now() - t > 900) side = Math.round(f.w * 0.8); return l; }, (v) => progress(v * 0.4));
+      log('found', { ms: Math.round(performance.now() - t0), frames: F.length, looks });
       log('tracks', tracks.map((t) => [F[t.from].t, F[t.to].t, t.hits.length, Math.round(t.box.cx), Math.round(t.box.cy), Math.round(t.box.w), Math.round(t.box.h)].map((x) => +x.toFixed(2)).join(' ')));
       const seen: Seen[] = [];
       for (const [k, t] of tracks.entries()) { stop(); const s = await this.understand(t, reader); if (s) seen.push(s); progress(0.4 + ((k + 1) / tracks.length) * 0.3); }
@@ -55,7 +53,7 @@ export class TextStudy {
     } finally { det.close(); await reader.close(); this.frames = []; }
   }
 
-  private big = new Map<string, Frame>();
+  private big = new Map<string, Frame>(); 
   private async frameAt(t: number, width: number): Promise<Frame | null> {
     const key = `${t.toFixed(3)}|${width}`, had = this.big.get(key); if (had) return had;
     const p = await this.o.more?.(t, width); if (!p) return null;
@@ -67,23 +65,28 @@ export class TextStudy {
   private async understand(t: Track, reader: Reader): Promise<Seen | null> {
     const F = this.frames, W = F[0].w, wide = Math.max(...t.hits.map((h) => h.b.w)), full = t.hits.filter((h) => h.b.w > wide * 0.93), ref = full[full.length >> 1], box: Box = { ...ref.b };
     // Several moments spread over the time it stands, sharper frames when the letters are small.
-    const at = [...new Set([0, 0.25, 0.5, 0.75, 1].map((k) => full[Math.round(k * (full.length - 1))].i))].slice(0, 5), need = box.h < 44 ? Math.min(1080, Math.ceil((W * 50) / box.h / 120) * 120) : W;
+    const need = box.h < 40 ? Math.min(box.h < 20 ? 1080 : 720, Math.ceil((W * 50) / box.h / 120) * 120) : W, sharp = need > W * 1.15 && !!this.o.more;
+    const span = t.to - t.from, at = [...new Set([ref.i, ...(sharp ? [0.12, 0.88] : [0.08, 0.3, 0.7, 0.92]).map((k) => Math.round(t.from + k * span))])];
     const outer = 1 + (2 * PAD) / ROWS, h = ROWS + 2 * PAD, k = ROWS / box.h, w = Math.min(1100, Math.round(box.w * k) + 2 * PAD), b: Box = { ...box, w: w / k, h: box.h * outer }, ps: Patch[] = [];
     const base = cut(F[ref.i], b, w, h, false);
     for (const i of at) {
       if (i !== ref.i && likeness(base, cut(F[i], b, w, h, false)) < 0.6) continue;
-      const f = need > W * 1.15 ? (await this.frameAt(F[i].t, need)) ?? F[i] : F[i], s = f.w / W, p = cut(f, { cx: b.cx * s, cy: b.cy * s, w: b.w * s, h: b.h * s, a: b.a }, w, h);
+      const f = sharp ? (await this.frameAt(F[i].t, need)) ?? F[i] : F[i], s = f.w / W, p = cut(f, { cx: b.cx * s, cy: b.cy * s, w: b.w * s, h: b.h * s, a: b.a }, w, h);
       if (i === ref.i) ps.unshift(p); else ps.push(p);
     }
-    const looks = lookOf(ps, PAD); let best: { look: Look; read: Reading; font: FontFit; v: number } | null = null;
+    const looks = lookOf(ps, PAD); let best: { look: Look; read: Reading; font: FontFit; v: number; part: boolean } | null = null;
     for (const look of looks.slice(0, 2)) {
       const read = await reader.line(look, ps[0], PAD); if (!read.text) continue;
-      const font = fontsOf(read.text, look, read.script, slantOf(look))[0]; if (!font) continue;
-      const v = read.conf + font.fit + look.score * 0.3; if (!best || v > best.v) best = { look, read, font, v };
+      // Where part of the letters melts into the picture, the font is judged by the part that shows.
+      const ib = inkBox(look.letters, w, h, 0.5), part = !!read.shown && !!ib && ib[2] - ib[0] < (w - 2 * PAD) * 0.8 && read.shown.length < read.text.length, hit = part ? matchOf(read.shown!, [], look, read.script) : matchOf(read.text, read.others ?? [], look, read.script); if (!hit) continue;
+      const font = hit.font; if (!part) read.text = hit.text;
+      const v = read.conf + font.fit + look.score * 0.3; if (!best || v > best.v) best = { look, read, font, v, part };
       if (read.conf > 0.93 && font.fit > 0.6) break;
     }
+    this.o.log?.('cut', { ps, look: best?.look ?? looks[0] });
     if (!best) return null;
-    const { look, read, font } = best, ib = inkBox(look.solid, look.w, look.h, 0.5) ?? [PAD, PAD, w - PAD, h - PAD], c = Math.cos(b.a), s = Math.sin(b.a), dx = ((ib[0] + ib[2]) / 2 - w / 2) / k, dy = ((ib[1] + ib[3]) / 2 - h / 2) / k;
+    const { look, read, font } = best, ib = inkBox(look.solid, look.w, look.h, 0.5) ?? [PAD, PAD, w - PAD, h - PAD]; if (best.part) { ib[0] = Math.min(ib[0], PAD + 6); ib[2] = Math.max(ib[2], w - PAD - 6); }
+    const c = Math.cos(b.a), s = Math.sin(b.a), dx = ((ib[0] + ib[2]) / 2 - w / 2) / k, dy = ((ib[1] + ib[3]) / 2 - h / 2) / k;
     return { track: t, look, read, font, px: 1 / k, start: F[t.from].t, end: F[t.to].t + this.gap / 2, ink: { cx: b.cx + dx * c - dy * s, cy: b.cy + dx * s + dy * c, w: (ib[2] - ib[0]) / k, h: (ib[3] - ib[1]) / k }, base: (font.base - h / 2) / k, early: F[t.from].t };
   }
 
@@ -160,21 +163,21 @@ const kin = (a: string, b: string) => { const p = plain(a), q = plain(b); if (!p
 
 /** Throws out what is not writing, and joins half-finished sightings of a line (while it flies in or is typed) with the finished one. */
 const tidy = (ls: Seen[]): Seen[] => {
-  const worth = (s: Seen) => s.read.conf * s.font.fit * Math.min(1, s.look.score * 1.5) * Math.min(1, 0.4 + s.track.hits.length * 0.3), gone = new Set<Seen>(), by = [...ls].sort((a, b) => worth(b) * plain(b.read.text).length - worth(a) * plain(a.read.text).length);
+  const worth = (s: Seen) => s.read.conf * s.font.fit * Math.min(1, s.look.score * 1.5) * Math.min(1, 0.5 + (s.track.to - s.track.from) * 0.2), gone = new Set<Seen>(), by = [...ls].sort((a, b) => worth(b) * plain(b.read.text).length - worth(a) * plain(a.read.text).length);
   for (const [k, s] of by.entries()) {
     if (gone.has(s)) continue;
     for (const o of by.slice(k + 1)) {
       if (gone.has(o)) continue;
       const before = s.start - o.end, after = o.start - s.end, close = Math.max(before, after) < 0.4, inRow = Math.abs(o.ink.cy - s.ink.cy) < Math.max(s.ink.h, o.ink.h) * 0.8 && Math.abs(o.ink.cx - s.ink.cx) < (s.ink.w + o.ink.w) / 2;
       if (!close) continue;
-      const k2 = kin(o.read.text, s.read.text), short = o.track.hits.length <= 2, whole = plain(o.read.text) === plain(s.read.text), sizes = Math.abs(Math.log((o.font.em * o.px) / (s.font.em * s.px)));
+      const k2 = kin(o.read.text, s.read.text), short = o.track.to - o.track.from <= 4, whole = plain(o.read.text) === plain(s.read.text), sizes = Math.abs(Math.log((o.font.em * o.px) / (s.font.em * s.px)));
       if (whole && inRow && sizes < 0.06 && gapOf(o.look.fill, s.look.fill) < 40 && (o.font.font === s.font.font || Math.abs(o.font.fit - s.font.fit) < 0.12)) { s.track = { ...s.track, from: Math.min(s.track.from, o.track.from), to: Math.max(s.track.to, o.track.to), hits: [...s.track.hits, ...o.track.hits] }; s.start = Math.min(s.start, o.start); s.end = Math.max(s.end, o.end); gone.add(o); continue; }
       // Part of the same words, or a poor reading of something in the same place just before or after.
       const lap = Math.min(s.end, o.end) - Math.max(s.start, o.start) > 0.2;
       if (!lap && short && (k2 > 0.75 && plain(o.read.text).length < plain(s.read.text).length + 2 && (inRow || !whole || short) || (inRow && worth(o) < 0.3))) { if (before > -0.35) s.early = Math.min(s.early, o.start); gone.add(o); }
     }
   }
-  return ls.filter((s) => !gone.has(s) && (worth(s) > 0.3 || (worth(s) > 0.16 && s.track.hits.length > 2 && s.read.text.length > 2)) && plain(s.read.text).length > 0);
+  return ls.filter((s) => !gone.has(s) && (worth(s) > 0.3 || (worth(s) > 0.16 && s.track.to - s.track.from > 3 && s.read.text.length > 2)) && plain(s.read.text).length > 0);
 };
 
 /** How alike the edges of two cut-outs are, from -1 to 1, whatever colour lies behind the letters. Tries small shifts. */
@@ -193,26 +196,47 @@ export const likeness = (a: Patch, b: Patch, reach = 2, from = 0, to = 1): numbe
 /** The two frames' content under one box, small enough to compare quickly. */
 const same = (a: Frame, b: Frame, x: Box, y: Box = x) => { const h = 20, w = Math.max(12, Math.min(200, Math.round((x.w / x.h) * h))); return likeness(cut(a, x, w, h, false), cut(b, { ...x, cx: y.cx, cy: y.cy }, w, h, false)); };
 
-/** Joins the boxes of single frames into lines that stay. */
-const follow = (F: Frame[], found: Map<number, Line[]>): Track[] => {
-  const tracks: { hits: { i: number; b: Line }[] }[] = [], order = [...found.keys()].sort((a, b) => a - b), step = order.length > 1 ? order[1] - order[0] : 1;
-  for (const i of order) {
-    const pairs: { t: (typeof tracks)[number]; b: Line; v: number }[] = [];
-    for (const b of found.get(i)!) for (const t of tracks) {
-      const l = t.hits[t.hits.length - 1], q = l.b;
-      if (l.i === i || i - l.i > step * 2 || Math.abs(q.a - b.a) > 0.14 || Math.abs(q.cy - b.cy) > Math.min(q.h, b.h) * 0.7 || Math.max(q.h, b.h) > Math.min(q.h, b.h) * 1.7) continue;
-      const lap = Math.min(q.cx + q.w / 2, b.cx + b.w / 2) - Math.max(q.cx - q.w / 2, b.cx - b.w / 2); if (lap < Math.min(q.w, b.w) * 0.6) continue;
-      const thin = q.w < b.w ? q : b, alike = Math.abs(q.w - b.w) < Math.min(q.w, b.w) * 0.25 ? Math.max(same(F[l.i], F[i], q, b), same(F[l.i], F[i], thin)) : same(F[l.i], F[i], thin);
-      if (alike > 0.45) pairs.push({ t, b, v: alike });
-    }
-    const used = new Set<unknown>();
-    for (const p of pairs.sort((a, b) => b.v - a.v)) if (!used.has(p.t) && !used.has(p.b)) { used.add(p.t); used.add(p.b); p.t.hits.push({ i, b: p.b }); }
-    for (const b of found.get(i)!) if (!used.has(b)) tracks.push({ hits: [{ i, b }] });
+/** Edges of a frame on a coarse map, to notice cheaply when something new has come to stay. */
+const edgesOf = (f: Frame) => {
+  const w = f.w >> 1, h = f.h >> 1, d = new Int16Array(w * h * 2);
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = (y * f.w + x) * 2, j = (y * w + x) * 2; d[j] = f.y[i + 2] - f.y[i - 2]; d[j + 1] = f.y[i + 2 * f.w] - f.y[i - 2 * f.w]; }
+  return { w, h, d };
+};
+type Edges = ReturnType<typeof edgesOf>;
+/** How many small areas hold many strong edges that stay from `a` to `b` and were not there at `old`: letters do that, moving pictures hardly ever. */
+const fresh = (a: Edges, b: Edges, old: Edges) => {
+  const A = a.d, B = b.d, O = old.d, C = 16, cw = Math.ceil(a.w / C), cell = new Uint16Array(cw * Math.ceil(a.h / C)); let n = 0;
+  for (let i = 0; i < A.length; i += 2) {
+    const p = A[i], q = A[i + 1], s = p * p + q * q; if (s < 3600) continue;
+    const r = B[i] - p, t = B[i + 1] - q; if (r * r + t * t > s * 0.05) continue;
+    const u = O[i] - p, v = O[i + 1] - q; if (u * u + v * v > s * 0.6) { const k = i >> 1, j = ((((k / a.w) | 0) / C) | 0) * cw + (((k % a.w) / C) | 0); if (++cell[j] === 23) n++; }
   }
-  return tracks.map(({ hits }) => {
-    const wide = Math.max(...hits.map((h) => h.b.w)), full = hits.filter((h) => h.b.w > wide * 0.93), ref = full[full.length >> 1]; let from = hits[0].i, to = hits[hits.length - 1].i;
-    while (from > 0 && same(F[full[0].i], F[from - 1], full[0].b) > 0.5) from--;
-    while (to < F.length - 1 && same(F[full[full.length - 1].i], F[to + 1], full[full.length - 1].b) > 0.5) to++;
-    return { hits, box: ref.b, ref: ref.i, from, to };
-  });
+  return n;
+};
+
+/** Walks through the frames, looks for writing where something new stays in place, and follows each line for as long as it is there. */
+const follow = async (F: Frame[], find: (f: Frame) => Promise<Line[]>, progress: (v: number) => void): Promise<{ tracks: Track[]; looks: number }> => {
+  interface Live { hits: { i: number; b: Line }[]; from: number; to: number; gone: number }
+  const all: Live[] = [], alive = new Set<Live>(); let last = -1, looks = 0, here = edgesOf(F[0]); const past: Edges[] = [];
+  for (let i = 0; i < F.length; i++) {
+    const next = i + 1 < F.length ? edgesOf(F[i + 1]) : here;
+    for (const t of [...alive]) { const h = t.hits[t.hits.length - 1]; if (same(F[h.i], F[i], h.b) > 0.5) { t.to = i; t.gone = 0; } else if (++t.gone > 1) alive.delete(t); }
+    const need = last < 0 || F[i].t - F[last].t > 1.1 || i === F.length - 1 || fresh(here, next, past[0]) > 1;
+    if (need) {
+      const lines = await find(F[i]), pairs: { t: Live; b: Line; v: number }[] = []; looks++;
+      for (const b of lines) for (const t of alive) {
+        const l = t.hits[t.hits.length - 1], q = l.b;
+        if (Math.abs(q.a - b.a) > 0.14 || Math.abs(q.cy - b.cy) > Math.min(q.h, b.h) * 0.7 || Math.max(q.h, b.h) > Math.min(q.h, b.h) * 1.7) continue;
+        const lap = Math.min(q.cx + q.w / 2, b.cx + b.w / 2) - Math.max(q.cx - q.w / 2, b.cx - b.w / 2); if (lap < Math.min(q.w, b.w) * 0.6) continue;
+        const thin = q.w < b.w ? q : b, v = Math.abs(q.w - b.w) < Math.min(q.w, b.w) * 0.25 ? Math.max(same(F[l.i], F[i], q, b), same(F[l.i], F[i], thin)) : same(F[l.i], F[i], thin);
+        if (v > 0.45) pairs.push({ t, b, v });
+      }
+      const used = new Set<unknown>();
+      for (const p of pairs.sort((x, y) => y.v - x.v)) if (!used.has(p.t) && !used.has(p.b)) { used.add(p.t); used.add(p.b); p.t.hits.push({ i, b: p.b }); p.t.to = i; p.t.gone = 0; }
+      for (const b of lines) if (!used.has(b)) { let from = i; while (from > 0 && same(F[i], F[from - 1], b) > 0.5) from--; const t = { hits: [{ i, b }], from, to: i, gone: 0 }; all.push(t); alive.add(t); }
+      last = i;
+    }
+    past.push(here); if (past.length > 2) past.shift(); here = next; progress((i + 1) / F.length);
+  }
+  return { looks, tracks: all.map(({ hits, from, to }) => { const wide = Math.max(...hits.map((h) => h.b.w)), full = hits.filter((h) => h.b.w > wide * 0.93), ref = full[full.length >> 1]; return { hits, box: ref.b, ref: ref.i, from, to }; }) };
 };

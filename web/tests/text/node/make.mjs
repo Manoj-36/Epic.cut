@@ -13,7 +13,7 @@ const MEDIA = path.join(import.meta.dirname, '../../media');
 const a = process.argv.slice(2), [dir, re = '.', part = '1/1'] = a.filter((x) => !x.startsWith('--')), [n, of] = part.split('/').map(Number);
 fs.mkdirSync(dir, { recursive: true });
 const ff = (...x) => execFileSync('ffmpeg', ['-v', 'error', '-y', ...x]);
-const enc = (c) => ['-t', String(c.dur), '-an', '-c:v', 'libx264', '-preset', 'medium', '-b:v', `${c.kbit}k`, '-maxrate', `${c.kbit * 1.5}k`, '-bufsize', `${c.kbit * 2}k`, '-pix_fmt', 'yuv420p', '-r', String(c.fps)];
+const enc = (c) => ['-t', String(c.dur), '-an', '-c:v', 'libx264', '-preset', 'medium', '-g', '60', '-b:v', `${c.kbit}k`, '-maxrate', `${c.kbit * 1.5}k`, '-bufsize', `${c.kbit * 2}k`, '-pix_fmt', 'yuv420p', '-r', String(c.fps)];
 const all = cases({ ...catalog, DEFAULT_TEXT: model.DEFAULT_TEXT }).filter((c) => new RegExp(re).test(c.id) && !fs.existsSync(path.join(dir, `${c.id}.json`))).filter((_, i) => i % of === n - 1);
 console.log(all.length, 'to make');
 const t0 = Date.now(), limit = +(process.env.LIMIT ?? 540) * 1000;

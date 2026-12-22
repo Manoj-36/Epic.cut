@@ -1,7 +1,7 @@
 // Turns the clean letters of a line into settings of our own text engine: font, weight, slant, size, spacing, colours.
 import { DEFAULT_TEXT, type TextStyle, newClip } from '../../core/model.ts';
 import type { Look } from './look.ts';
-import { hex } from './pixels.ts';
+import { hex, median } from './pixels.ts';
 import { inkBox } from './read.ts';
 import { TextPainter, canvas } from './render.ts';
 import type { Script } from './script.ts';
@@ -33,8 +33,22 @@ let x: OffscreenCanvasRenderingContext2D | null = null;
 /** Fonts from the closest to the least close. `text` as it is written, in capitals if it is. */
 export const fontsOf = (text: string, look: Look, script: Script, slant = 0, only?: [string, number, boolean][]): FontFit[] => {
   // An outline drawn over the letters eats into them, so the inside is compared on its own.
-  const m = look.letters, box = inkBox(m, look.w, look.h, 0.5);
-  if (!box) return [];
+  const m = look.letters, whole = inkBox(m, look.w, look.h, 0.5);
+  if (!whole) return [];
+  const a = fitAll(text, look, whole, script, slant, only); if ((a[0]?.fit ?? 0) > 0.8) return a;
+  // A speck or streak stuck to a letter makes the area too big. Leave out rows and columns that hold next to nothing.
+  const t = trimmed(m, look.w, whole); if (t.every((v, i) => v === whole[i])) return a;
+  const b = fitAll(text, look, t, script, slant, only); return (b[0]?.fit ?? 0) > (a[0]?.fit ?? 0) + 0.03 ? b : a;
+};
+const trimmed = (m: Float32Array, w: number, b: [number, number, number, number]): [number, number, number, number] => {
+  const row = (y: number) => { let s = 0; for (let x = b[0]; x < b[2]; x++) s += m[y * w + x]; return s; }, col = (x: number) => { let s = 0; for (let y = b[1]; y < b[3]; y++) s += m[y * w + x]; return s; };
+  const rows = Array.from({ length: b[3] - b[1] }, (_, i) => row(b[1] + i)), few = median(rows) * 0.12, o: typeof b = [...b], most = (b[3] - b[1]) * 0.3;
+  while (row(o[1]) < few && o[1] - b[1] < most) o[1]++; while (row(o[3] - 1) < few && b[3] - o[3] < most) o[3]--;
+  while (col(o[0]) < 2.5 && o[0] - b[0] < most) o[0]++; while (col(o[2] - 1) < 2.5 && b[2] - o[2] < most) o[2]--;
+  return o;
+};
+const fitAll = (text: string, look: Look, box: [number, number, number, number], script: Script, slant: number, only?: [string, number, boolean][]): FontFit[] => {
+  const m = look.letters;
   const bw = box[2] - box[0], bh = box[3] - box[1], nh = 32, nw = Math.max(8, Math.min(420, Math.round((bw / bh) * nh))), want = norm(m, look.w, look.h, box, nw, nh), n = [...text.replace(/\s/g, '')].length + (text.match(/\s/g)?.length ?? 0), out: FontFit[] = [];
   x ??= canvas(1600, 220, true);
   for (const [f, w, it] of only ?? (script === 'latin' ? LATIN : OTHER[script])) {
@@ -53,6 +67,32 @@ export const fontsOf = (text: string, look: Look, script: Script, slant = 0, onl
     }
   }
   return out.sort((p, q) => q.fit - p.fit);
+};
+
+const TWINS: Record<string, string> = { '&': 'ES', '0': 'O', O: '0', '1': 'Il', l: 'I', I: 'l', '5': 'S', S: '5E', '8': 'B', '|': 'Il', '6': 'G', '€': 'E', $: 'S', '£': 'E', '@': 'a', A: '4', Q: 'O', D: 'O' };
+/** The reading and font that together look most like the letters. Tries other readings, signs that are easily mixed up, and spaces. */
+export const matchOf = (text: string, others: string[], look: Look, script: Script): { text: string; font: FontFit } | null => {
+  const lean = slantOf(look); let best = fontsOf(text, look, script, lean)[0], out = text; if (!best) return null;
+  for (const o of others) { const f = fontsOf(o, look, script, lean)[0]; if (f && f.fit > best.fit + 0.03) { best = f; out = o; } }
+  if (script !== 'latin') return { text: out, font: best };
+  const attempt = (q: string, more: number) => { const f = fontsOf(q, look, script, 0, [[best.font, best.weight, best.italic]])[0]; if (!f || f.fit <= best.fit + more) return false; best = f; out = q; return true; };
+  // Spaces: a missing or extra one pushes all letters after it out of place. The change that helps most goes first.
+  const start = out, one = (q: string) => fontsOf(q, look, script, 0, [[best.font, best.weight, best.italic]])[0];
+  for (let round = 0; round < 4; round++) {
+    let top: { q: string; f: FontFit; v: number } | null = null;
+    for (let i = 1; i < out.length; i++) {
+      const cut = out[i] === ' ', q = cut ? out.slice(0, i) + out.slice(i + 1) : `${out.slice(0, i)} ${out.slice(i)}`; if (!cut && out[i - 1] === ' ') continue;
+      const f = one(q), v = f ? f.fit - best.fit - (cut ? 0.01 : 0.02) : -1; if (v > 0 && v > (top?.v ?? 0)) top = { q, f, v };
+    }
+    if (!top) break; best = top.f; out = top.q;
+  }
+  for (const q of [out.replace(/[\s.,'"`*•-]+$/, ''), out.replace(/^[\s.,'"`*•-]+/, '')]) if (q !== out && q.length > 1) attempt(q, 0);
+  if (out !== start) { const f = fontsOf(out, look, script, lean)[0]; if (f.fit > best.fit) best = f; }
+  if (best.fit < 0.97 && best.fit > 0.4) for (let i = 0; i < out.length; i++) {
+    const c = out[i], p = out[i - 1] ?? ' ', n = out[i + 1] ?? ' ', low = /[a-z]/.test(p) || /[a-z]/.test(n), num = /\d/.test(p) || /\d/.test(n), word = /[a-z]/i.test(p) || /[a-z]/i.test(n), letter = /[a-z]/i.test(c);
+    for (const t of TWINS[c] ?? '') { if (/\d/.test(t) ? !num : t === 'l' ? !low || (p === ' ' && !low) : !word) continue; if (attempt(out.slice(0, i) + t + out.slice(i + 1), letter ? 0.012 : /\d/.test(c) ? 0 : -0.03)) break; }
+  }
+  return { text: out, font: best };
 };
 
 /** How far the letters lean, as the shear that makes their upright strokes stand up best. */

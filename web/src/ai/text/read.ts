@@ -6,7 +6,7 @@ import type { Look } from './look.ts';
 import type { Patch } from './pixels.ts';
 import { type Script, scriptsOf } from './script.ts';
 
-export interface Reading { text: string; conf: number; script: Script; at?: number[] } // at: middle of each letter, 0..1 along the line
+export interface Reading { text: string; conf: number; script: Script; at?: number[]; others?: string[]; shown?: string } // at: middle of each letter, 0..1 along the line; others: second opinions; shown: what the clean letters alone say
 type Ort = { InferenceSession: typeof InferenceSession; Tensor: typeof Tensor };
 const EXTRA = '’‘“”…•–—₹€£©°é';
 
@@ -112,6 +112,7 @@ export class Reader {
       const at = r.at.map((q) => (box[0] + (q * m.w - 5) / k) / w);
       all.push({ text: spaced(r.text, at, look.letters, w, h, box), conf: r.conf, script: 'latin', at });
     }
+    const shown = all[0]?.conf > 0.5 ? all[0].text.trim() : undefined;
     if (!(all[0]?.conf > 0.97)) {
       const n = w * h, b: [number, number, number, number] = [pad * 0.5, pad * 0.6, w - pad * 0.5, h - pad * 0.6], [Y, U, V] = [0, 1, 2].map((q) => resize(raw.d.subarray(q * n, q * n + n), w, h, b, 48, 0, q ? 128 : 0)), z = (i: number, a: number, c: number) => (Y.d[i] + a * (U.d[i] - 128) + c * (V.d[i] - 128)) / 127.5 - 1;
       const r = await run([Y.d.map((_, i) => z(i, 1.772, 0)), Y.d.map((_, i) => z(i, -0.344, -0.714)), Y.d.map((_, i) => z(i, 0, 1.402))], Y.w), at = r.at.map((q) => (b[0] + q * (b[2] - b[0])) / w);
@@ -133,7 +134,8 @@ export class Reader {
       }
     }
     const best = all[0] ?? { text: '', conf: 0, script: 'latin' as Script };
-    return { ...best, text: best.text.trim(), conf: Math.min(1, best.conf) };
+    const text = best.text.trim();
+    return { ...best, text, conf: Math.min(1, best.conf), others: [...new Set(all.slice(1).filter((r) => r.script === best.script && r.conf > 0.55).map((r) => r.text.trim()))].filter((q) => q && q !== text), shown };
   }
   async close() { (await this.tess)?.close(); }
 }
