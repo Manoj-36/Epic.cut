@@ -1,5 +1,5 @@
 // The page's side of the engine: starts the worker, keeps sound and picture on one clock.
-import type { Asset, Project } from '../core/model.ts';
+import type { Asset, Clip, Project } from '../core/model.ts';
 import type { ExportOptions, FromWorker, Stats, ToWorker } from '../engine/protocol.ts';
 import type { ExportResult } from '../engine/export.ts';
 import type { Device } from '../engine/device.ts';
@@ -115,7 +115,16 @@ export class Player {
   subscribe = (f: Listener) => { this.ls.add(f); return () => { this.ls.delete(f); }; };
   emit() { for (const f of this.ls) f(); }
 
-  setProject(p: Project, duration: number) { this.duration = duration; this.remote.send({ type: 'project', project: p }); }
+  private sent = new Map<string, Clip>();
+  /** Sends the project. Clips the engine already has, unchanged, go as their id only. */
+  setProject(p: Project, duration: number) {
+    this.duration = duration;
+    const now = new Map<string, Clip>();
+    const tracks = p.tracks.map((t) => ({ ...t, clips: t.clips.map((c) => { now.set(c.id, c); return this.sent.get(c.id) === c ? c.id : c; }) }));
+    this.sent = now;
+    this.remote.send({ type: 'project', project: { ...p, tracks } as unknown as Project });
+    if (!this.playing && this.time > duration) { this.time = duration; this.remote.send({ type: 'seek', t: duration }); this.emit(); }
+  }
   resize(w: number, h: number) { this.remote.send({ type: 'size', w: Math.round(w), h: Math.round(h) }); }
 
   /** Silences the speakers without touching the edit, so a voice-over does not record the timeline. */

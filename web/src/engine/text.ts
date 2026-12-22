@@ -15,6 +15,14 @@ const complex = /[\u0600-\u06ff\u0900-\u0dff\u0e00-\u0eff\u1000-\u109f]/;
 const seg = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null;
 const graphemes = (s: string) => (seg ? [...seg.segment(s)].map((x) => x.segment) : [...s]);
 
+const cutter = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.Segmenter(undefined, { granularity: 'word' }) : null;
+/** Pieces a line may break between: words, and parts of anything too long to fit on a line by itself. */
+const words = (s: string, fits: (s: string) => boolean): string[] => s.split(/(?<=\s)/).flatMap((w) => {
+  if (fits(w)) return [w];
+  const parts = cutter ? [...cutter.segment(w)].map((x) => x.segment) : [w];
+  return parts.flatMap((q) => (fits(q) ? [q] : graphemes(q)));
+});
+
 /** Lays the text out in canvas pixels. `k` is the render scale (1 at project size). */
 export const layoutText = (st: TextStyle, W: number, k = 1): TextLayout => {
   const c = mctx();
@@ -27,7 +35,7 @@ export const layoutText = (st: TextStyle, W: number, k = 1): TextLayout => {
   const out: string[] = [];
   for (const para of raw.split('\n')) {
     let line = '';
-    for (const word of para.split(/(?<=\s)/)) {
+    for (const word of words(para, (s) => c.measureText(s.trimEnd()).width <= maxW)) {
       if (line && c.measureText((line + word).trimEnd()).width > maxW) { out.push(line.trimEnd()); line = word; } else line += word;
     }
     out.push(line.trimEnd());

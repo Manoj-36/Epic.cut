@@ -58,7 +58,7 @@ export const KeyBar = ({ c }: { c: Clip }) => {
       <span>{here ? `Key ${ts.findIndex((t) => Math.abs(t - l) < NEAR) + 1} of ${ts.length}` : `${ts.length} ${ts.length > 1 ? 'keys' : 'key'}`}</span>
       <Btn small icon="next" title="Next key" disabled={next === undefined} onClick={() => player.seek(c.start + next!)} />
       <span className="grow" />
-      {here && <select aria-label="Movement after this key" value={e!} onChange={(ev) => { const v = ev.target.value as 'ease'; once((q) => { const at = localOf(q); for (const ks of Object.values(q.kf)) for (const k of ks) if (Math.abs(k.t - at) < NEAR) k.e = v; }); }}><option value="ease">Smooth</option><option value="linear">Even</option><option value="hold">Hold</option></select>}
+      {here && <select aria-label="Movement after this key" value={e!} onChange={(ev) => { const v = ev.target.value as 'ease'; once((q) => { const at = localOf(q); for (const ks of Object.values(q.kf)) for (const k of ks) if (Math.abs(k.t - at) < NEAR) { k.e = v; delete k.part; } }); }}><option value="ease">Smooth</option><option value="linear">Even</option><option value="hold">Hold</option></select>}
       {here && <Btn small icon="trash" title="Remove this key" onClick={() => once((q) => ops.removeKeysAt(q, localOf(q)))} />}
     </div>
   );

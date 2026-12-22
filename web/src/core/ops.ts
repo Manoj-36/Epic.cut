@@ -1,7 +1,7 @@
 // Edits. Each one changes a draft project in place; the store clones before calling.
 import {
-  type Asset, type Clip, type Key, type KfProp, type Project, type Track, type TrackKind,
-  clamp, clipEnd, findClip, isTimed, keyed, KF_PROPS, mainTrack, newClip, newTrack, retime, spanFraction, stretch, uid,
+  type Asset, type Clip, type KfProp, type Project, type Track, type TrackKind,
+  clamp, clipEnd, cutKeys, findClip, isTimed, KF_PROPS, mainTrack, newClip, newTrack, retime, spanFraction, stretch, uid,
 } from './model.ts';
 
 export const MIN = 0.1;
@@ -10,11 +10,14 @@ export const MIN = 0.1;
 export const normalize = (p: Project) => {
   const main = mainTrack(p);
   let t = 0;
-  for (const c of main.clips) { c.start = t; t += c.dur; }
-  if (main.clips[0]) main.clips[0].trans = null;
+  // Changed clips are replaced, never written to: the others may be shared with an older version of the project.
+  main.clips = main.clips.map((c) => { const at = t; t += c.dur; return c.start === at ? c : { ...c, start: at }; });
+  if (main.clips[0]?.trans) main.clips[0] = { ...main.clips[0], trans: null };
   for (let i = 1; i < main.clips.length; i++) {
     const c = main.clips[i];
-    if (c.trans) c.trans.dur = clamp(c.trans.dur, 0.1, Math.min(main.clips[i - 1].dur, c.dur) * 0.9);
+    if (!c.trans) continue;
+    const dur = clamp(c.trans.dur, 0.1, Math.min(main.clips[i - 1].dur, c.dur) * 0.9);
+    if (dur !== c.trans.dur) main.clips[i] = { ...c, trans: { ...c.trans, dur } };
   }
   p.tracks = p.tracks.filter((x) => x.kind === 'main' || x.clips.length);
   for (const x of p.tracks) if (x.kind !== 'main') x.clips.sort((a, b) => a.start - b.start);
@@ -59,8 +62,6 @@ export const addAsset = (p: Project, a: Asset, at: number, to: 'main' | 'overlay
   return c.id;
 };
 
-const remapKeys = (ks: Key[], f: (k: Key) => Key | null) => ks.map(f).filter((k): k is Key => !!k);
-
 /** Splits at a timeline time. Returns the id of the right-hand piece. */
 export const split = (p: Project, id: string, t: number): string | null => {
   const f = findClip(p, id);
@@ -92,16 +93,15 @@ export const split = (p: Project, id: string, t: number): string | null => {
     }
     a.span = left; b.span = right;
     retime(a); retime(b);
+    // With a speed curve each half works out its own length. A hair of speed makes the two add up again.
+    if (a.curve) { a.speed *= a.dur / local; b.speed *= b.dur / (total - local); a.dur = local; b.dur = total - local; }
   } else {
     a.dur = local; b.dur = total - local;
   }
   for (const prop of KF_PROPS) {
     const ks = a.kf[prop];
     if (!ks?.length) continue;
-    const v = keyed(a, prop, local);
-    const e = [...ks].reverse().find((k) => k.t <= local)?.e ?? 'linear';
-    b.kf[prop] = [{ t: 0, v, e }, ...remapKeys(ks, (k) => (k.t > local ? { ...k, t: k.t - local } : null))];
-    a.kf[prop] = [...ks.filter((k) => k.t < local), { t: local, v, e: 'linear' }];
+    [a.kf[prop], b.kf[prop]] = cutKeys(ks, local);
   }
   a.animOut = ''; a.fadeOut = 0;
   b.animIn = ''; b.fadeIn = 0; b.trans = null;
@@ -131,7 +131,7 @@ export const trim = (p: Project, id: string, edge: 'l' | 'r', d: number): number
     // Which side of the source this edge eats into depends on the direction of play.
     const head = (edge === 'l') !== c.reverse;
     let ds = (edge === 'l' ? d : -d) / k; // source seconds removed
-    ds = Math.min(ds, c.span - MIN / k);
+    ds = Math.min(ds, Math.max(0, c.span - MIN / k));
     ds = head ? Math.max(ds, -c.in) : Math.max(ds, -(len - c.in - c.span));
     c.span -= ds;
     if (head) c.in += ds;
@@ -139,12 +139,15 @@ export const trim = (p: Project, id: string, edge: 'l' | 'r', d: number): number
     retime(c);
     d = edge === 'l' ? before - c.dur : c.dur - before;
   } else {
-    d = edge === 'l' ? Math.min(d, c.dur - MIN) : Math.max(d, MIN - c.dur);
+    d = edge === 'l' ? Math.min(d, Math.max(0, c.dur - MIN)) : Math.max(d, Math.min(0, MIN - c.dur));
     c.dur += edge === 'l' ? -d : d;
   }
   if (edge === 'l') {
     if (!main) c.start += d;
-    for (const prop of KF_PROPS) if (c.kf[prop]) c.kf[prop] = c.kf[prop]!.map((k) => ({ ...k, t: k.t - d })).filter((k) => k.t >= -1e-6);
+    for (const prop of KF_PROPS) {
+      const ks = c.kf[prop];
+      if (ks?.length) c.kf[prop] = d > 1e-9 && ks[0].t < d ? cutKeys(ks, d)[1] : ks.map((k) => ({ ...k, t: k.t - d }));
+    }
   }
   return d;
 };
@@ -196,7 +199,12 @@ export const freeze = (p: Project, id: string, t: number, src: number) => {
   const i = at.clips.findIndex((c) => c.id === (right ?? id));
   const still = { ...base, id: uid(), still: true, in: src, span: 0, dur: 2, speed: 1, curve: null, reverse: false, kf: {}, trans: null, animIn: '', animOut: '', muted: true, start: t };
   if (f.track.kind === 'main') at.clips.splice(right || t > base.start + base.dur / 2 ? (right ? i : i + 1) : i, 0, still);
-  else { for (const c of at.clips) if (c.start >= t - 1e-3) c.start += 2; at.clips.push(still); }
+  else {
+    // Too close to an end to cut: the still goes before or after the whole clip.
+    if (!right) still.start = t > base.start + base.dur / 2 ? clipEnd(base) : base.start;
+    for (const c of at.clips) if (c.start >= still.start - 1e-3) c.start += 2;
+    at.clips.push(still);
+  }
   return still.id;
 };
 
@@ -305,7 +313,7 @@ export const parseSrt = (s: string) => {
 };
 
 export const toSrt = (p: Project) => {
-  const f = (t: number) => `${String(Math.floor(t / 3600)).padStart(2, '0')}:${String(Math.floor(t / 60) % 60).padStart(2, '0')}:${String(Math.floor(t) % 60).padStart(2, '0')},${String(Math.round((t % 1) * 1000)).padStart(3, '0')}`;
+  const f = (t: number) => { const ms = Math.round(t * 1000), z = (n: number, w = 2) => String(Math.floor(n)).padStart(w, '0'); return `${z(ms / 3600000)}:${z((ms / 60000) % 60)}:${z((ms / 1000) % 60)},${z(ms % 1000, 3)}`; };
   return p.tracks.flatMap((t) => t.clips).filter((c) => c.kind === 'text').sort((a, b) => a.start - b.start)
     .map((c, i) => `${i + 1}\n${f(c.start)} --> ${f(clipEnd(c))}\n${c.text!.text}\n`).join('\n');
 };

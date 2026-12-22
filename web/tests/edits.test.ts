@@ -4,7 +4,6 @@ import { type Asset, type Clip, type Project, clipEnd, findClip, isTimed, keyed,
 import * as ops from '../src/core/ops.ts';
 import { SPEED_CURVES, TRANSITIONS } from '../src/core/catalog.ts';
 import { applyTemplate, templateOf } from '../src/core/template.ts';
-import { bug } from './known.ts';
 
 const asset = (id: string, duration = 10, kind: Asset['kind'] = 'video'): Asset => ({ id, kind, name: id, size: 1, duration, width: 1920, height: 1080, rotation: 0, fps: 30, hasAudio: true, codec: 'avc' });
 const one = (dur = 10) => { const p = newProject(); const id = ops.addAsset(p, asset('a', dur), 0); ops.normalize(p); return { p, id, c: findClip(p, id)!.clip }; };
@@ -65,19 +64,19 @@ const tally = (leave: string[] = [], tiny = false) => { const out: string[] = []
 
 describe('random edits keep the project sound', () => {
   it('400 runs of 60 edits', () => { expect(tally(['freeze'])).toEqual([]); });
-  bug('B-TRIM-SHORT', 'also when clips shorter than a tenth of a second are trimmed', () => { expect(tally(['freeze'], true)).toEqual([]); });
-  bug('B-FREEZE-EDGE', 'also when a frame is frozen close to the end of an overlay', () => { expect(tally()).toEqual([]); });
+  it('also when clips shorter than a tenth of a second are trimmed', () => { expect(tally(['freeze'], true)).toEqual([]); });
+  it('also when a frame is frozen close to the end of an overlay', () => { expect(tally()).toEqual([]); });
 });
 
 describe('keyframes under edits', () => {
-  bug('B-KEYS-TRIM', 'trimming the left edge keeps the motion', () => {
+  it('trimming the left edge keeps the motion', () => {
     const { p, id, c } = one();
     c.kf.x = [{ t: 0, v: 0, e: 'linear' }, { t: 10, v: 1, e: 'linear' }];
     ops.trim(p, id, 'l', 4);
     expect(keyed(c, 'x', 0)).toBeCloseTo(0.4);
     expect(keyed(c, 'x', 3)).toBeCloseTo(0.7);
   });
-  bug('B-KEYS-SPLIT', 'splitting between eased keyframes keeps the motion', () => {
+  it('splitting between eased keyframes keeps the motion', () => {
     const { p, id, c } = one();
     c.kf.x = [{ t: 0, v: 0, e: 'ease' }, { t: 10, v: 1, e: 'ease' }];
     const before = [1, 2.5, 4, 6, 8].map((t) => keyed(c, 'x', t));
@@ -88,7 +87,7 @@ describe('keyframes under edits', () => {
 });
 
 describe('subtitles', () => {
-  bug('B-SRT-ROUND', 'never writes 1000 milliseconds', () => {
+  it('never writes 1000 milliseconds', () => {
     const p = newProject();
     ops.place(p, newClip('text', { start: 1.9997, dur: 1, text: { text: 'a' } as never }));
     expect(ops.toSrt(p)).not.toMatch(/,\d{4}/);

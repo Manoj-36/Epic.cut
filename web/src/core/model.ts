@@ -21,7 +21,8 @@ export interface Asset {
 export type ClipKind = 'video' | 'image' | 'audio' | 'text' | 'sticker' | 'fx';
 export type TrackKind = 'main' | 'overlay' | 'text' | 'fx' | 'audio';
 
-export interface Key { t: number; v: number; e: 'linear' | 'ease' | 'hold' }
+/** `part`: which stretch of the ease the segment after this key covers, when a cut took the rest. */
+export interface Key { t: number; v: number; e: 'linear' | 'ease' | 'hold'; part?: [number, number] }
 export type KfProp = 'x' | 'y' | 'scale' | 'rotation' | 'opacity' | 'volume';
 export const KF_PROPS: KfProp[] = ['x', 'y', 'scale', 'rotation', 'opacity', 'volume'];
 
@@ -232,6 +233,23 @@ export const speedAt = (c: Clip, local: number) => (c.curve ? curveSpeed(c.curve
 
 export const ease = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
 
+/** How far the value has gone, 0..1, when `k` of the time between two keys has passed. */
+const along = (a: Key, k: number) => {
+  if (a.e !== 'ease') return k;
+  if (!a.part) return ease(k);
+  const [x, y] = a.part, from = ease(x), to = ease(y);
+  return to - from < 1e-9 ? k : (ease(x + (y - x) * k) - from) / (to - from);
+};
+/** Cuts keys at a time so that both sides keep moving exactly as before. */
+export const cutKeys = (ks: Key[], t: number): [Key[], Key[]] => {
+  const i = ks.findIndex((k) => k.t > t + 1e-9), a = ks[(i < 0 ? ks.length : i) - 1], b = ks[i];
+  if (!a) return [[{ t, v: ks[0].v, e: 'linear' }], [{ t: 0, v: ks[0].v, e: 'linear' }, ...ks.map((k) => ({ ...k, t: k.t - t }))]];
+  if (!b) return [ks.filter((k) => k.t <= t), [{ ...a, t: 0 }]];
+  const k = (t - a.t) / (b.t - a.t), v = a.e === 'hold' ? a.v : a.v + (b.v - a.v) * along(a, k), [x, y] = a.part ?? [0, 1], m = x + (y - x) * k;
+  const l = a.e === 'ease' ? { part: [x, m] as [number, number] } : {}, r = a.e === 'ease' ? { part: [m, y] as [number, number] } : {};
+  return [k < 1e-6 ? ks.slice(0, i) : [...ks.slice(0, i - 1), { ...a, ...l }, { t, v, e: 'linear' }], [{ t: 0, v, e: a.e, ...r }, ...ks.slice(i).map((q) => ({ ...q, t: q.t - t }))]];
+};
+
 export const keyed = (c: Clip, prop: KfProp, local: number): number => {
   const ks = c.kf[prop];
   if (!ks || !ks.length) return c[prop];
@@ -242,7 +260,7 @@ export const keyed = (c: Clip, prop: KfProp, local: number): number => {
       const a = ks[i - 1];
       if (a.e === 'hold') return a.v;
       const k = (local - a.t) / (b.t - a.t || 1);
-      return a.v + (b.v - a.v) * (a.e === 'ease' ? ease(k) : k);
+      return a.v + (b.v - a.v) * along(a, k);
     }
   }
   return ks[ks.length - 1].v;

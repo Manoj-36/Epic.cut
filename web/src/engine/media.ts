@@ -269,13 +269,16 @@ export class FrameSource implements Source {
     this.aim(x);
     const p = this.m.packets!, want = (await p.getPacket(x + EPS / 2, META)) ?? (await p.getKeyPacket(x, META)) ?? (await p.getFirstPacket(META));
     const us = want ? want.microsecondTimestamp : 0;
+    this.heard = performance.now();
     while (!this.closed && !stop?.() && this.target === x) {
       if (this.errors > 3) return;
+      if (performance.now() - this.heard > 6000) return; // nothing came back for six seconds: the nearest picture stands in
       if (this.seek === null && !this.turning && this.settled(x, us, want?.sequenceNumber ?? 0)) return;
       await this.wait();
       this.pump();
     }
   }
+  private heard = 0; // when the decoder last gave a picture
   private settled(x: number, us: number, no: number) {
     const f = this.pick(x);
     if (f && Math.abs(f.timestamp - us) <= 400) return true;
@@ -302,6 +305,7 @@ export class FrameSource implements Source {
   }
 
   private out(f: VideoFrame) {
+    this.heard = performance.now();
     const us = f.timestamp, i = this.due.findIndex((d) => Math.abs(d.us - us) <= 1);
     if (i < 0) { f.close(); return; } // left over from before a reset
     const n = this.due[i].n;
@@ -368,7 +372,18 @@ export class FrameSource implements Source {
   }
   /** Nothing comes out although the decoder has all it may have: it wants more before giving the first picture. */
   private starve() {
-    if (this.m.lag < 24) this.stall ||= setTimeout(() => { this.stall = 0; if (this.closed || !this.due.length) return; this.m.lag = Math.min(24, this.m.lag + 3); this.pump(); }, 60);
+    if (this.m.lag >= 24) {
+      // As much as any decoder needs has gone in and nothing came out: this stretch is damaged. Go on at the next keyframe.
+      this.stall ||= setTimeout(() => {
+        this.stall = 0;
+        if (this.closed || !this.due.length || this.busy || !this.dec) return;
+        const g = this.gen, from = this.next;
+        this.m.lag = 4; this.due.length = 0;
+        if (!from) return;
+        this.busy = true;
+        this.m.packets!.getNextKeyPacket(from).then((k) => { if (g !== this.gen) return; this.busy = false; this.next = k; if (!k) this.eof = true; this.notify(); this.pump(); }, () => { if (g === this.gen) { this.busy = false; this.eof = true; this.next = null; this.pump(); } });
+      }, 400);
+    } else this.stall ||= setTimeout(() => { this.stall = 0; if (this.closed || !this.due.length) return; this.m.lag = Math.min(24, this.m.lag + 3); this.pump(); }, 60);
     return false;
   }
 

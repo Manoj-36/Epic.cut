@@ -334,12 +334,15 @@ const play = async (t: number, id: number) => {
   if (playing !== id) return;
   draw(t, pace.q);
   post({ type: 'primed', id });
+  let ahead = 0.7, before = performance.now(); // seconds of sound in hand: more once this device has shown a stall
   let since = performance.now(), frames = 0, skipped = 0, shown = -1, sinceGlow = 0;
   eng.late = 0;
   pace.start();
   const step = () => {
     if (playing !== id || !eng.project) return;
     const a = performance.now();
+    if (a - before > 350 && a - before < 5000) ahead = Math.min(2, ahead + 0.4);
+    before = a;
     if (running && !hidden) try {
       const q = eng.project, T = clockNow(), end = projectDuration(q);
       now = Math.min(T, end);
@@ -360,7 +363,7 @@ const play = async (t: number, id: number) => {
           frames = skipped = 0; since = a; eng.late = 0;
         }
       }
-      void feed(id, 0.7);
+      void feed(id, ahead);
     } catch (e) { grumble(e); }
     raf(step);
   };
@@ -462,6 +465,13 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
       return cv.transferToImageBitmap();
     } finally { src?.close(); }
   },
+  /** The same as a small JPEG. Packing it here keeps the page free. */
+  poster: async (id, aid: string, t: number, side: number) => {
+    const b = (await calls.frame(id, ...([aid, t, side] as never[]))) as ImageBitmap | null;
+    if (!b) return null;
+    const cv = new OffscreenCanvas(b.width, b.height); cv.getContext('2d')!.drawImage(b, 0, 0); b.close();
+    return cv.convertToBlob({ type: 'image/jpeg', quality: 0.8 });
+  },
   /** A still of any moment and size: PNG when large, JPEG when small. The picture on screen is not touched. */
   snapshot: (_id, t: number, height: number) => alone(() => stillAt(t, height)),
   /** Small JPEG of the moment the playhead is at, for the project list. */
@@ -522,7 +532,11 @@ self.onmessage = async (ev: MessageEvent<ToWorker>) => {
         }
       } catch (e) { post({ type: 'fatal', message: String((e as Error).message ?? e) }); }
       break;
-    case 'project': eng.project = m.project; compile(); if (m.project.tracks.some((k) => k.clips.some((c) => c.cutout))) void eng.needCutout()?.then(() => { if (!playing) void still(); }); if (!playing) void still(); break;
+    case 'project': {
+      // The page sends clips it has not changed as their id. Keep the ones we have.
+      const have = new Map(eng.project?.tracks.flatMap((t) => t.clips.map((c) => [c.id, c] as const)));
+      for (const t of m.project.tracks) t.clips = (t.clips as (Clip | string)[]).flatMap((c) => (typeof c === 'string' ? have.get(c) ?? [] : c));
+      eng.project = m.project; compile(); if (m.project.tracks.some((k) => k.clips.some((c) => c.cutout))) void eng.needCutout()?.then(() => { if (!playing) void still(); }); if (!playing) void still(); break; }
     case 'size': view = { w: m.w, h: m.h }; if (!playing && eng.project) void still(); break;
     case 'seek': now = m.t; touched = performance.now(); if (!playing) void still(); break;
     case 'play': touched = performance.now(); if (eng.project) void play(m.t, m.id); break;

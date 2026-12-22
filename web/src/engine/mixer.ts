@@ -11,6 +11,15 @@ interface State { grains: Map<number, { l: Float32Array; r: Float32Array; pos: n
 
 export const audible = (p: Project) => p.tracks.flatMap((t) => (t.muted ? [] : t.clips.filter((c) => (c.kind === 'audio' || c.kind === 'video') && !c.muted && !c.still && c.volume + (c.kf.volume?.length ? 1 : 0) > 0)));
 
+/** Plays the file as it is, so a cut in the middle can be joined without a trace. */
+const plain = (c: Clip) => !c.curve && Math.abs(c.speed - 1) < 1e-3 && !c.voice && !c.muted && !c.still;
+const carriesOn = (a: Clip, b: Clip) => a.assetId === b.assetId && a.reverse === b.reverse && plain(a) && plain(b) && !a.fadeOut && !b.fadeIn && Math.abs(clipEnd(a) - b.start) < 2e-5 && Math.abs(sourceTime(a, clipEnd(a)) - sourceTime(b, b.start)) < 2e-5;
+/** Whether the sound runs on from the clip before, and into the clip after. */
+const joins = (p: Project, c: Clip): [boolean, boolean] => {
+  const cs = p.tracks.find((t) => t.clips.includes(c))?.clips ?? [], i = cs.indexOf(c);
+  return [i > 0 && carriesOn(cs[i - 1], c), i >= 0 && i < cs.length - 1 && carriesOn(c, cs[i + 1])];
+};
+
 export class Mixer {
   private st = new Map<string, State>();
   constructor(private reader: (assetId: string) => AudioReader | null) {}
@@ -32,7 +41,6 @@ export class Mixer {
 
   mix(p: Project, frame: number, n: number): [Float32Array, Float32Array] {
     const L = new Float32Array(n), R = new Float32Array(n);
-    const t0 = frame / RATE, t1 = (frame + n) / RATE;
     for (const c of audible(p)) {
       const cs = Math.round(c.start * RATE), ce = Math.round(clipEnd(c) * RATE);
       if (ce <= frame || cs >= frame + n) continue;
@@ -42,22 +50,23 @@ export class Mixer {
       const l = new Float32Array(m), rr = new Float32Array(m);
       this.voice(c, r, at, m, l, rr);
       // Gain follows fades and volume keyframes.
-      let g0 = this.gain(c, at / RATE);
+      const j = joins(p, c);
+      let g0 = this.gain(c, at / RATE, j);
       for (let i = 0; i < m; i += 128) {
-        const e = Math.min(m, i + 128), g1 = this.gain(c, (at + e) / RATE), d = (g1 - g0) / (e - i);
-        for (let j = i; j < e; j++) { const g = g0 + d * (j - i); L[a + j] += l[j] * g; R[a + j] += rr[j] * g; }
+        const e = Math.min(m, i + 128), g1 = this.gain(c, (at + e) / RATE, j), d = (g1 - g0) / (e - i);
+        for (let q = i; q < e; q++) { const g = g0 + d * (q - i); L[a + q] += l[q] * g; R[a + q] += rr[q] * g; }
         g0 = g1;
       }
     }
     for (const x of [L, R]) for (let i = 0; i < n; i++) { const v = x[i], q = Math.abs(v); if (q > 0.85) x[i] = Math.sign(v) * (0.85 + 0.15 * Math.tanh((q - 0.85) / 0.15)); }
-    void t0; void t1;
     return [L, R];
   }
 
-  private gain(c: Clip, l: number) {
+  private gain(c: Clip, l: number, [before, after]: [boolean, boolean]) {
     let g = keyed(c, 'volume', l);
     // A few milliseconds at each end keep cuts from clicking.
-    g *= clamp(l / Math.max(0.004, c.fadeIn), 0, 1) * clamp((c.dur - l) / Math.max(0.004, c.fadeOut), 0, 1);
+    if (!before) g *= clamp(l / Math.max(0.004, c.fadeIn), 0, 1);
+    if (!after) g *= clamp((c.dur - l) / Math.max(0.004, c.fadeOut), 0, 1);
     return g;
   }
 

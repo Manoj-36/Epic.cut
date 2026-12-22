@@ -57,9 +57,9 @@ export const showPreview = push;
 
 let lastMerge = '', lastAt = 0, held = false;
 /** Changes the project. Calls with the same `merge` key in quick succession become one undo step. */
-export const edit = (fn: (p: Project) => void, merge = '') => {
-  const next = structuredClone(state.project);
-  fn(next);
+/** Return `false` from `fn` when nothing could be done: the project and the undo steps stay as they are. */
+export const edit = (fn: (p: Project) => void | false, merge = '') => { const next = structuredClone(state.project); if (fn(next) !== false) commit(next, merge); };
+const commit = (next: Project, merge: string) => {
   ops.normalize(next);
   next.modified = Date.now();
   const now = performance.now(), join = merge !== '' && merge === lastMerge && (held || now - lastAt < 1200);
@@ -75,7 +75,14 @@ export const settle = () => { lastMerge = ''; held = false; };
 export const hold = () => { lastMerge = ''; held = true; };
 
 /** Changes the primary selected clip, or the given one. */
-export const editClip = (id: string, fn: (c: Clip, p: Project) => void, merge = '') => edit((p) => { const f = findClip(p, id); if (f) fn(f.clip, p); }, merge && `${merge}:${id}`);
+export const editClip = (id: string, fn: (c: Clip) => void, merge = '') => {
+  // Copies only this clip and the lists around it, so a slider stays instant in a project with hundreds of clips.
+  const f = findClip(state.project, id);
+  if (!f) return;
+  const clip = structuredClone(f.clip);
+  fn(clip);
+  commit({ ...state.project, tracks: state.project.tracks.map((t) => (t.id === f.track.id ? { ...t, clips: t.clips.map((c) => (c.id === id ? clip : c)) } : { ...t, clips: [...t.clips] })) }, merge && `${merge}:${id}`);
+};
 
 export const load = (p: Project, view: State['view'] = 'editor') => { lastMerge = ''; set({ project: p, past: [], future: [], sel: [], view, sheet: null, mode: 'none' }); push(); player.pause(); player.time = 0; player.remote.send({ type: 'seek', t: 0 }); player.emit(); };
 const swap = (p: Project, past: Project[], future: Project[]) => { lastMerge = ''; const ids = new Set(p.tracks.flatMap((t) => t.clips.map((c) => c.id))); set({ project: p, past, future, sel: state.sel.filter((x) => ids.has(x)) }); push(); for (const f of onProject) f(p); };
@@ -112,7 +119,7 @@ export const importFiles = async (files: (File | { blob: Blob; name: string; bui
       const a = await player.importFile(uid('a'), blob, name);
       if (!(f instanceof File) && f.builtin) a.builtin = true;
       const p = structuredClone(state.project); p.assets.push(a); // not an undo step: the library stays when edits are undone
-      set({ project: p, past: state.past.map((q) => ({ ...q, assets: [...q.assets, a] })) });
+      set({ project: p, past: state.past.map((q) => ({ ...q, assets: [...q.assets, a] })), future: state.future.map((q) => ({ ...q, assets: [...q.assets, a] })) });
       push();
       for (const g of onProject) g(p);
       for (const g of onAsset) g(a, blob);
@@ -142,10 +149,10 @@ const targets = () => {
   return c ? [c.id] : [];
 };
 export const act = {
-  split: () => { const t = player.now(), ids = targets(); let made: string | null = null; edit((p) => { for (const id of ids) made = ops.split(p, id, t) ?? made; }); if (made) select(made); else { undo(); toast('Move the playhead over a clip to split it.'); } },
+  split: () => { const t = player.now(), ids = targets(); let made: string | null = null; edit((p) => { for (const id of ids) made = ops.split(p, id, t) ?? made; return made ? undefined : false; }); if (made) select(made); else { toast('Move the playhead over a clip to split it.'); } },
   remove: () => { const ids = targets(); if (ids.length) edit((p) => ops.remove(p, ids)); },
-  duplicate: () => { let n: string | null = null; const ids = targets(); edit((p) => { for (const id of ids) n = ops.duplicate(p, id); }); if (n) select(n); },
-  trimToHead: (edge: 'l' | 'r') => { const t = player.now(); edit((p) => { for (const id of targets()) { const f = findClip(p, id); if (f && t > f.clip.start && t < clipEnd(f.clip)) ops.trim(p, id, edge, edge === 'l' ? t - f.clip.start : t - clipEnd(f.clip)); } }); },
+  duplicate: () => { let n: string | null = null; const ids = targets(); if (ids.length) edit((p) => { for (const id of ids) n = ops.duplicate(p, id); }); if (n) select(n); },
+  trimToHead: (edge: 'l' | 'r') => { const t = player.now(), ids = targets(); edit((p) => { let did = false; for (const id of ids) { const f = findClip(p, id); if (f && t > f.clip.start && t < clipEnd(f.clip)) { ops.trim(p, id, edge, edge === 'l' ? t - f.clip.start : t - clipEnd(f.clip)); did = true; } } return did ? undefined : false; }); },
   freeze: () => { const c = primary() ?? findClip(state.project, targets()[0])?.clip; if (!c || c.kind !== 'video') return toast('Select a video clip to freeze a frame.'); const t = Math.min(Math.max(player.now(), c.start), clipEnd(c) - 0.01), a = assetOf(state.project, c); let n: string | null = null; edit((p) => { n = ops.freeze(p, c.id, t, Math.min(sourceTime(c, t), (a?.duration ?? 1e9) - 0.02)); }); if (n) select(n); },
   reverse: () => { for (const id of targets()) editClip(id, (c) => { c.reverse = !c.reverse; }); },
   detach: () => { const c = primary(); let n: string | null = null; if (c) edit((p) => { n = ops.detachAudio(p, c.id); }); if (n) select(n); },

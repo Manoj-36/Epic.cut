@@ -27,6 +27,7 @@ const useKeys = () => useEffect(() => {
   const f = (e: KeyboardEvent) => {
     const el = e.target as HTMLElement;
     if (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && (el as HTMLInputElement).type !== 'range' || get().view !== 'editor' || get().exportOpen) return;
+    if (e.key === ' ' && el.matches('button:focus-visible, [role=button]:focus-visible, input:focus-visible')) return; // Space presses what the keyboard is on
     const m = e.metaKey || e.ctrlKey, k = e.key.toLowerCase(), fps = get().project.fps;
     const run: Record<string, () => void> = {
       ' ': () => player.toggle(), arrowleft: () => player.seek(player.now() - (e.shiftKey ? 1 : 1 / fps)), arrowright: () => player.seek(player.now() + (e.shiftKey ? 1 : 1 / fps)),
