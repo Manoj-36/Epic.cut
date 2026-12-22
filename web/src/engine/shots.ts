@@ -508,9 +508,9 @@ export const motionOf = (all: Feat[], from: number, to: number, asp = 1): Motion
     const e: number[] = []; for (let i = 1; i < n; i++) { let s = 0; const a = soft(f[i - 1]), b = soft(f[i]); for (let k = 0; k < N; k += 3) s += Math.abs(a[k] - b[k]); e.push(lit.has(i) || lit.has(i - 1) ? -1 : (s / (N / 3)) / (f[i].sd + 8)); }
     const bins = Array.from({ length: 16 }, (_, k) => { const v = e.slice(Math.floor((k * e.length) / 16), Math.max(Math.floor((k * e.length) / 16) + 1, Math.floor(((k + 1) * e.length) / 16))).filter((q) => q >= 0); return v.length ? v.reduce((p, q) => p + q, 0) / v.length : 0; });
     const sm = bins.map((v, i) => ((bins[i - 1] ?? v) + 2 * v + (bins[i + 1] ?? v)) / 4), so = [...sm].sort((p, q) => p - q), lo = so[2], hi = so[13];
-    if (hi > 0.03 && hi > lo * 5) {
+    if (hi > 0.03 && hi > lo * 5 && hi < lo * 16) { // no curve of ours goes further; beyond that something in the picture stopped moving
       const v = sm.map((q) => Math.log(q + hi * 0.04));
-      let best = 0.86; for (const r of RAMPS) { const c = corr(v, r.v); if (c > best) { best = c; o.ramp = r.id; } }
+      let best = 0.86; for (const r of RAMPS) { const c = corr(v, r.v); if (c > best) { best = c; o.ramp = r.id; } } if (o.ramp) trace?.('ramp', from, to, o.ramp, best, hi / (lo + 1e-6), hi);
     }
   }
   return o;
