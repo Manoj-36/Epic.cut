@@ -129,7 +129,7 @@ export class Mover {
     tries = tries.slice(0, 14).map((o) => climb(this.small, less, o, mid, [[0.16, 1], [0.08, 0.5]])).sort((p, r) => p.c - r.c);
     // The closest few again, sharper and with finer times.
     const use = win.length <= 16 ? win : win.filter((_, i) => i % 2 === 0); let top = { id: '', dur: 0.5, e: cutAt, c: Infinity }, plain = Infinity;
-    for (const t of steps) { const c = cost(this.big, use, make('', 0.5, t)); if (c < plain) { plain = c; top = { id: '', dur: 0.5, e: t, c: c - (0.2 + (0.005 + 0.05 * calm) * use.length) * full }; } }
+    for (const t of steps) { const c = cost(this.big, use, make('', 0.5, t)); if (c < plain) { plain = c; top = { id: '', dur: 0.5, e: t, c: c - (0.1 + (0.005 + 0.03 * calm) * use.length) * full }; } }
     const flat = top, sharpened: typeof tries = [];
     for (const o of tries.slice(0, 6)) { const cur = climb(this.big, use, o, full, [[0.06, 0.5]]); cur.c *= full; sharpened.push(cur); if (cur.c < top.c) top = cur; }
     if (Mover.note) Mover.note({ out, calm: +calm.toFixed(2), empty: +empty.toFixed(2), T0: +T0.toFixed(2), T1: +T1.toFixed(2), n: use.length, q: q.map((v) => +v.toFixed(2)).join(' '), none: [flat.e.toFixed(2), (flat.c / full).toFixed(2)], best: sharpened.sort((p, r) => p.c - r.c).slice(0, 6).map((o) => `${o.id} ${o.e.toFixed(2)}+${o.dur.toFixed(2)} ${(o.c / full).toFixed(2)}`) });

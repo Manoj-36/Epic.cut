@@ -10,7 +10,7 @@ import { type Clip, DEFAULT_TEXT, type TextStyle } from '../../core/model.ts';
 import { type Ink, MAP, Mover, type Seen as Shown, clipOf, seenIn } from './moves.ts';
 import { type Box, type Frame, type Patch, cut, distance, frameOf, hex, inkBox, median } from './pixels.ts';
 import { Reader, type Reading } from './read.ts';
-import { type FontFit, inkOf, matchOf, styleOf } from './style.ts';
+import { type FontFit, fontsOf, inkOf, matchOf, styleOf } from './style.ts';
 import { kin, plain } from './words.ts';
 import type { FoundText, Picture, TextOptions } from './types.ts';
 
@@ -101,7 +101,7 @@ export class TextStudy {
       for (let y = Math.max(0, Math.floor(cy - half)); y < Math.min(h, cy + half); y++) if (v < 0 ? y < PAD + 4 : y > h - PAD - 4) for (let x = Math.max(0, Math.floor(cx - wide2)); x < Math.min(w, cx + wide2); x++) skip[y * w + x] = 1;
     }
     const looks = lookOf(ps, PAD, undefined, skip); let best: { look: Look; read: Reading; font: FontFit; v: number; part: boolean } | null = null;
-    for (const [k, look] of looks.slice(0, 2).entries()) {
+    for (const [k, look] of looks.slice(0, 3).entries()) {
       if (look.score < 0.3 && (k || (t.to - t.from < 6 && box.w < W * 0.25))) continue; // hardly letters
       const read = await reader.line(look, ps[0], PAD); if (!read.text) continue;
       // Where part of the letters melts into the picture, the font is judged by the part that shows.
@@ -149,10 +149,15 @@ if (dims.length && best.look.shadow < 1) { const d = median(dims); best.look = {
   /** Lines that stand under each other in the same look, for the same time, are one text. */
   private blocks(ls: Seen[]): Seen[][] {
     const out: Seen[][] = [], left = new Set([...ls].sort((a, b) => a.ink.cy - b.ink.cy)), near = (a: Seen, b: Seen) => {
+      // Two lines of one text may have been matched with two similar fonts: does the other's font do as well?
+      if (a.font.font !== b.font.font && a.read.script === b.read.script) {
+        const [good, poor] = a.font.fit * a.read.text.length > b.font.fit * b.read.text.length ? [a, b] : [b, a], f = fontsOf(poor.read.text, poor.look, poor.read.script, 0, [[good.font.font, good.font.weight, good.font.italic]])[0];
+        if (f && f.fit > poor.font.fit - 0.12 && f.fit > 0.4) poor.font = f;
+      }
       const ea = a.font.em * a.px, eb = b.font.em * b.px, down = across(b) - across(a);
       const typed = b.start > a.start && b.start - a.start < 1.2 && Math.abs(a.end - b.end) < 0.2; // the next line of something typed starts later
       if ((Math.abs(a.start - b.start) > 0.36 && !typed) || Math.abs(a.end - b.end) > 0.36 || Math.abs(a.track.box.a - b.track.box.a) > 0.05 || Math.abs(Math.log(ea / eb)) > 0.13 || down < ea * 0.75 || down > ea * 2.1) return false;
-      if (gapOf(a.look.fill, b.look.fill) > 45 || (!!a.look.edge !== !!b.look.edge && a.font.font !== b.font.font) || !!a.look.box !== !!b.look.box || (a.font.font !== b.font.font && Math.max(...[a, b].map((q) => q.font.fit)) > 0.86 && Math.min(...[a, b].map((q) => q.font.fit)) > 0.75) || a.read.script !== b.read.script) return false;
+      if (gapOf(a.look.fill, b.look.fill) > 45 || (!!a.look.edge !== !!b.look.edge && a.font.font !== b.font.font) || !!a.look.box !== !!b.look.box || a.font.font !== b.font.font || a.read.script !== b.read.script) return false;
       const A = side(a), B = side(b), tol = ea * 0.35; return Math.abs(A[0] - B[0]) < tol || Math.abs(A[1] - B[1]) < tol || Math.abs(A[0] + A[1] - B[0] - B[1]) < tol * 2;
     };
     while (left.size) { const g = [left.values().next().value!]; left.delete(g[0]); for (let go = true; go;) { go = false; for (const s of left) if (near(g[g.length - 1], s)) { g.push(s); left.delete(s); go = true; break; } } out.push(g); }

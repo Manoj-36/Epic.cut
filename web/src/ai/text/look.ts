@@ -133,10 +133,10 @@ export const lookOf = (ps: Patch[], pad: number, known?: Yuv, skip?: Uint8Array)
   for (const t of tries.slice(0, 3)) {
     if (t.score < 0.12) continue;
     // The colour wrapped around this one, if there is one: then this is the inside and that is the outline.
-    let fill: typeof t = t, edge = outlineOf(t); const hollow = false;
-    if (!edge && !t.c2 && !t.also) { const o = insideOf(t); if (o) { fill = o; edge = { c: t.c, m: t.m }; } }
-    if (out.some((q) => gap(q.fill, fill.c) < 12 && !q.accent === !fill.also)) continue;
-    out.push(finish(ps, mean, move, fill, edge, hollow, pad));
+    const add = (fill: typeof t, edge: { c: Yuv; m: Uint8Array } | null) => { if (!out.some((q) => gap(q.fill, fill.c) < 12 && !q.accent === !fill.also)) out.push(finish(ps, mean, move, fill, edge, false, pad)); };
+    // What looks like letters may be the outline of the real ones. Both go on; reading them tells.
+    const o = t.c2 || t.also ? null : insideOf(t); if (o) add(o, { c: t.c, m: t.m });
+    add(t, outlineOf(t));
   }
   return out;
 };
