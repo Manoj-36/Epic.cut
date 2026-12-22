@@ -26,6 +26,7 @@ export const toneOf = (f: Moment, z: Size, r: Rect, skip: Rect[] = [], loose = f
   const along = p.map((c) => (c[0] - m[0]) * v[0] + (c[1] - m[1]) * v[1] + (c[2] - m[2]) * v[2]).sort((a, b) => a - b), sign = v[1] >= 0 ? 1 : -1, end = (q: number) => { const t = along[Math.floor((n - 1) * q)]; return m.map((c, i) => c + v[i] * t); };
   const a = end(sign > 0 ? 0.02 : 0.98), b = end(sign > 0 ? 0.98 : 0.02), sat = Math.max(...[0.1, 0.5, 0.9].map((q) => { const e = end(q); return Math.max(...e) - Math.min(...e); }));
   if (sat < 9 || loose ? off > (loose ? 4 : 3) : off > 2.4 || off / len > 0.09) return { ...none, off };
+  if (sat >= 9 && sat < 20) return { ...none, off }; // a picture of grey things, not one that was tinted
   return { kind: sat < 9 ? 'mono' : 'duo', dark: hex(a), light: hex(b), off };
 };
 

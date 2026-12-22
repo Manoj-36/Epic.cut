@@ -251,7 +251,7 @@ export const setTrace = (f: typeof trace) => { trace = f; };
 /** How far the picture is plain black in from each edge: left, top, right, bottom, as shares. A few bright words do not matter. */
 const blank = (f: Feat): [number, number, number, number] => {
   const g = f.g, row = (y: number) => { let n = 0; for (let x = 0; x < S; x++) if (g[y * S + x] < 22) n++; return n / S; }, col = (x: number) => { let n = 0; for (let y = 0; y < S; y++) if (g[y * S + x] < 22) n++; return n / S; };
-  const from = (line: (k: number) => number, back: boolean) => { let miss = 0, m = 0; for (let k = 0; k < S; k++) { const v = line(back ? S - 1 - k : k); if (v < 0.55 || (v < 0.9 && ++miss > S * 0.3)) break; m = k + 1; } return m / S; };
+  const from = (line: (k: number) => number, back: boolean) => { let miss = 0, words = 0, m = 0; for (let k = 0; k < S; k++) { const v = line(back ? S - 1 - k : k); if (v < 0.55) { if (++words > S * 0.12 || k < S * 0.1) break; continue; } if (v < 0.9 && ++miss > S * 0.3) break; m = k + 1; } return m / S; };
   return [from(col, false), from(row, false), from(col, true), from(row, true)];
 };
 interface Entry { cut: number; end: number; anim: string }
@@ -259,11 +259,11 @@ interface Entry { cut: number; end: number; anim: string }
 const entries = (f: Feat[], d: Float32Array, frames: (s: number) => number): Entry[] => {
   const n = f.length, out: Entry[] = [], memo = new Map<number, [number, number, number, number]>(), at = (i: number) => { let b = memo.get(i); if (!b) memo.set(i, (b = blank(f[i]))); return b; };
   for (let i = 1; i < n - 2; i++) {
-    if (d[i] < 0.28 || f[i].black < 0.3 || f[i].black < f[i - 1].black + 0.12) continue;
+    if (d[i] < 0.28 || f[i].black < 0.24 || f[i].black < f[i - 1].black + 0.12) continue;
     const reach = Math.min(n - 1, i + frames(0.5));
     let best: Entry | null = null;
     for (const [side, anim] of [[3, 'fromtop'], [1, 'frombottom'], [0, 'left'], [2, 'right']] as const) {
-      const m = (k: number) => at(k)[side]; if (m(i) < 0.25 || (i > 0 && m(i - 1) > m(i) - 0.2)) continue;
+      const m = (k: number) => at(k)[side]; if (m(i) < 0.22 || (i > 0 && m(i - 1) > m(i) - 0.2)) continue;
       let k = i, end = -1, rest = 0; while (k < reach) { if (m(k + 1) > m(k) + 0.03 || (m(k) < 0.95 && m(k + 1) > m(k) - 0.02 && ++rest > 1)) break; k++; if (m(k) < 0.05) { end = k; break; } }
       if (end < 0 || (end - i < 2 && m(i) > 0.85)) continue;
       // What can be seen is as bright as it will be; in a fade everything is dark at first.
@@ -426,6 +426,8 @@ export const findShots = (f: Feat[], asp = 1): Cut[] => {
     const c = refine(make(s.a, s.b, 'soft', true));
     if (/^(white|flash|flare)/.test(c.id) && D2(c.a, c.b) < 0.14) continue;
     if (s.turn && c.id === 'mix') continue;
+    // Several hard jumps in a row are quick cuts, not one slow change.
+    if (/^(black|white|mix|flash)$/.test(c.id)) { let jumps = 0; for (let i = c.a + 1; i <= c.b; i++) if (d[i] > 0.4) jumps++; if (jumps > 2) continue; }
     // A vague match needs a clearly different scene on the other side, and room for that scene to be seen.
     const h = histDiff(f[c.a], f[c.b]), t2 = D2(c.a, c.b);
     trace?.('soft', c.id, c.err, c.at, c.dur, h, t2);
@@ -446,7 +448,7 @@ export const findShots = (f: Feat[], asp = 1): Cut[] => {
     const u = make(Math.min(l.a, c.a), Math.max(l.b, c.b), 'burst'), firm = l.kind === 'cut' ? l : c.kind === 'cut' ? c : null;
     if (u.dur < 0.8 && moving.test(u.id)) kept[kept.length - 1] = u;
     else if (firm) { const s = firm === l ? c : l; kept[kept.length - 1] = s.kind === 'soft' && s.err < 0.3 && D2(s.a, s.b) > 1.2 * d[firm.b] ? s : firm; }
-    else if (l.kind === 'soft' && c.kind === 'soft') kept[kept.length - 1] = u.dur < 1.7 ? { ...u, kind: 'soft' } : D2(c.a, c.b) > D2(l.a, l.b) ? c : l;
+    else if (l.kind === 'soft' && c.kind === 'soft') kept[kept.length - 1] = u.dur < 1.7 && (u.err < 0.3 || u.dur < 0.6) ? { ...u, kind: 'soft' } : D2(c.a, c.b) > D2(l.a, l.b) ? c : l;
     else kept[kept.length - 1] = l.kind === 'burst' ? l : c;
   }
   const lit = kept.map((c) => (c.id ? (c.id === 'flare' && c.dur < 0.22 ? { ...c, id: 'flashcut' } : c) : glowAt(f, c, frames, kept) ?? c));

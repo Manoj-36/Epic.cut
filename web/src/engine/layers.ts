@@ -307,9 +307,11 @@ export const findLayers = (f: Moment[], big: Big[], z: Size, cuts: { a: number; 
   for (const s of steps) {
     if (s.i < last || (s.kind === 'all' && drop.has(s.i))) continue;
     if (s.maybe) {
-      const g0 = live.find((l) => alike(l.r, s.r) > 0.8 && s.i - l.settled > 1); if (g0) { const a = outline(f, z, g0.r, s.i, Math.min(n - 1, s.i + 2)), b = outline(f, z, g0.r, Math.max(0, s.i - 3), s.i - 1); if (a < b * 0.6 && b > 0.6) { finish(g0, s.i, 'gone'); drop.add(s.i); continue; } }
       // Not clear by itself. If a picture stands in the same place already, look for the same shape at another size.
-      const l = live.find((q) => inside(q.r, s.r) > 0.9 && s.i - q.settled > 1), g = l && grown(f, z, l.r, s.i); if (!l || !g) continue;
+      const l = live.find((q) => inside(q.r, s.r) > 0.9 && s.i - q.settled > 1), g = l && grown(f, z, l.r, s.i); if (!l || !g) {
+        const g0 = live.find((l) => alike(l.r, s.r) > 0.8 && s.i - l.settled > 1); if (g0) { const a = outline(f, z, g0.r, s.i, Math.min(n - 1, s.i + 2)), b = outline(f, z, g0.r, Math.max(0, s.i - 3), s.i - 1); if (a < b * 0.6 && b > 0.6) { finish(g0, s.i, 'gone'); drop.add(s.i); continue; } }
+        continue;
+      }
       finish(l, s.i, 'covered'); start(g, s.i, { ...s, r: g }); drop.add(s.i); trace?.('grown', f[s.i].t, boxOf(g, z)); continue;
     }
     if (s.kind === 'all') {
@@ -320,7 +322,7 @@ export const findLayers = (f: Moment[], big: Big[], z: Size, cuts: { a: number; 
     if (s.kind === 'box' && [s.r.x0 < 2, s.r.y0 < 2, s.r.x1 > z.w - 2, s.r.y1 > z.h - 2].filter(Boolean).length === 3) {
       // Along one side of the picture, and a blink later everywhere: a whole new picture on its way in.
       const dark = (k: number) => { let v = 0, c = 0; for (let y = 0; y < z.h; y += 2) for (let x = 0; x < z.w; x += 2) if (x < s.r.x0 - 2 || x > s.r.x1 + 2 || y < s.r.y0 - 2 || y > s.r.y1 + 2) { v += f[k].m[y * z.w + x]; c++; } return v / Math.max(1, c) < 24; };
-      if (dark(s.i) && Array.from({ length: Math.max(2, Math.round(fps * 0.09)) }, (_, k) => Math.min(n - 1, s.settled + 1 + k)).some((k) => !dark(k) && change(f, z, s.from, k, () => 3)?.full)) { trace?.('on its way', f[s.i].t); continue; }
+      if (dark(s.i) && Array.from({ length: Math.max(2, Math.round(fps * 0.09)) }, (_, k) => Math.min(n - 1, s.settled + 1 + k)).some((k) => !dark(k) && change(f, z, s.from, k, () => 3)?.full)) { trace?.('on its way', f[s.i].t); drop.delete(s.i); for (const l of [...live]) finish(l, s.i, 'cut'); continue; }
     }
     const same = live.find((l) => alike(l.r, s.r) > 0.8);
     if (s.kind === 'hole') {
