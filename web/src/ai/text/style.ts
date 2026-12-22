@@ -12,6 +12,8 @@ const LATIN: [string, number, boolean][] = [
   ...['Anton', 'Bebas Neue', 'Pacifico', 'Permanent Marker', 'Archivo Black', 'Unbounded', 'Lilita One', 'Bangers', 'DM Serif Display', 'Cinzel', 'Dancing Script', 'Great Vibes', 'Caveat'].flatMap((f) => W(f, 400)),
   ...W('Playfair Display', 700), ['Playfair Display', 700, true], ...W('Baloo Tamma 2', 800),
 ];
+/** For letters that change their font every moment: there a rough match in character says more than a safe one. */
+export const EVERY = [...W('Geist', 300, 500, 700), ...LATIN.filter((f) => f[0] !== 'Geist')];
 const OTHER: Record<Exclude<Script, 'latin'>, [string, number, boolean][]> = {
   kn: [...W('Noto Sans Kannada', 400, 600, 800), ...W('Baloo Tamma 2', 800)], hi: W('Poppins', 600, 800), ta: W('Noto Sans Tamil', 700), te: W('Noto Sans Telugu', 700), ml: W('Noto Sans Malayalam', 700),
 };
@@ -33,7 +35,7 @@ const PLAIN = new Set(['Geist', 'Poppins', 'Montserrat']);
 /** A font with a character of its own has to earn its place: when it is hardly closer than a plain one, the plain one it is. A wrong plain font is hardly noticed, a wrong marker pen is. */
 const calm = (all: FontFit[]): FontFit[] => {
   const top = all[0], g = all.find((f) => f.font === 'Geist'); if (!top || !g || top === g) return all;
-  const out = top.fit > 0.78 || top.fit > g.fit + (PLAIN.has(top.font) ? 0.05 : 0.1) && top.fit > 0.6 ? top : g; return out === top ? all : [out, ...all.filter((f) => f !== out)];
+  const out = top.fit > 0.8 || (top.fit > 0.7 && top.fit > g.fit + 0.14) || (PLAIN.has(top.font) && top.fit > 0.65 && top.fit > g.fit + 0.08) ? top : g; return out === top ? all : [out, ...all.filter((f) => f !== out)];
 };
 const mean = (a: Float32Array) => { let v = 0; for (const q of a) v += q; return v / a.length; };
 /** Fonts from the closest to the least close. `text` as it is written, in capitals if it is. */
@@ -51,7 +53,7 @@ export const fontsOf = (text: string, look: Look, script: Script, slant = 0, onl
   const a = top(whole); if (!a.length || a[0].fit > 0.8) return a;
   // A speck or streak stuck to a letter makes the area too big. Leave out rows and columns that hold next to nothing.
   const t = trimmed(m, look.w, whole); if (t.every((v, i) => v === whole[i])) return a;
-  const b = fitAll(text, look, t, script, slant, a.slice(0, 5).map((f) => [f.font, f.weight, f.italic])); return (b[0]?.fit ?? 0) > a[0].fit + 0.03 ? b : a;
+  const b = fitAll(text, look, t, script, slant, a.slice(0, script === 'latin' ? 1 : 5).map((f) => [f.font, f.weight, f.italic])); return (b[0]?.fit ?? 0) > a[0].fit + 0.03 ? b : a;
 };
 const trimmed = (m: Float32Array, w: number, b: [number, number, number, number]): [number, number, number, number] => {
   const row = (y: number) => { let s = 0; for (let x = b[0]; x < b[2]; x++) s += m[y * w + x]; return s; }, col = (x: number) => { let s = 0; for (let y = b[1]; y < b[3]; y++) s += m[y * w + x]; return s; };
@@ -65,7 +67,7 @@ const fitAll = (text: string, look: Look, box: [number, number, number, number],
   const bw = box[2] - box[0], bh = box[3] - box[1], nh = 28, nw = Math.max(8, Math.min(340, Math.round((bw / bh) * nh))), want = norm(m, look.w, look.h, box, nw, nh), full = Math.max(1e-3, mean(want)), n = [...text.replace(/\s/g, '')].length + (text.match(/\s/g)?.length ?? 0), out: FontFit[] = [];
   x ??= canvas(1200, 160, true);
   for (const [f, w, it] of only ?? (script === 'latin' ? LATIN : OTHER[script])) {
-    for (const tilt of it || script !== 'latin' ? [it] : slant ? [false, true] : [false]) {
+    for (const tilt of it || script !== 'latin' ? [it] : slant ? (PLAIN.has(f) ? [true] : [false, true]) : [false]) {
       const px = 44; x.setTransform(1, 0, 0, 1, 0, 0); x.font = css(f, w, tilt, px); (x as { letterSpacing?: string }).letterSpacing = '0px';
       const t = x.measureText(text), ih = t.actualBoundingBoxAscent + t.actualBoundingBoxDescent, iw = t.actualBoundingBoxLeft + t.actualBoundingBoxRight;
       if (!(ih > 2) || !(iw > 2)) continue;
@@ -86,7 +88,7 @@ const TWINS: Record<string, string> = { '&': 'ES', '0': 'O', O: '0C', C: 'O', '1
 /** The reading and font that together look most like the letters. Tries other readings, signs that are easily mixed up (`maybe`: a word that is likely by itself), and, unless they are `settled`, spaces. */
 export const matchOf = (text: string, others: string[], look: Look, script: Script, settled = false, maybe = ''): { text: string; font: FontFit } | null => {
   const lean = slantOf(look); let all = fontsOf(text, look, script, lean), best = all[0], out = text; if (!best) return null;
-  if (maybe) { const f = fontsOf(maybe, look, script, lean); if (f[0] && f[0].fit > best.fit) { best = f[0]; all = f; out = maybe; } }
+  if (maybe) { const f = fontsOf(maybe, look, script, lean); if (f[0] && f[0].fit > best.fit - 0.03) { best = f[0]; all = f; out = maybe; } }
   for (const o of others) { if (!fontsOf(o, look, script, 0, [[best.font, best.weight, best.italic]]).some((f) => f.fit > best.fit - 0.05)) continue; const f = fontsOf(o, look, script, lean); if (f[0] && f[0].fit > best.fit + 0.03) { best = f[0]; all = f; out = o; } }
   if (script !== 'latin') return { text: out, font: best };
   const attempt = (q: string, more: number) => { const f = fontsOf(q, look, script, 0, [[best.font, best.weight, best.italic]])[0]; if (!f || f.fit <= best.fit + more) return false; best = f; out = q; return true; };
@@ -128,7 +130,7 @@ export const slantOf = (look: Look): number => {
     const col = new Float32Array(look.w * 2); for (let y = b[1]; y < b[3]; y++) for (let q = b[0]; q < b[2]; q++) { const v = look.letters[y * look.w + q]; if (v > 0.3) col[Math.max(0, Math.round(q + (y - my) * s + hh))] += v; }
     let e = 0; for (const v of col) e += v * v; if (Math.abs(s) < 0.01) zero = e; if (e > top) { top = e; best = s; }
   }
-  return top > zero * 1.08 && best > 0.08 ? best : 0;
+  return top > zero * 1.05 && best > 0.08 ? best : 0;
 };
 
 const shade = (c: [number, number, number]) => hex(...c);

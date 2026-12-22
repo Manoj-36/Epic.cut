@@ -26,8 +26,8 @@ export class Lexicon {
     const t = this.list.get(w); if (t !== undefined) return 1.2 + t * 0.4 + (t && w.length < 3 ? 1 : 0) + (t === 2 && w.length < 4 ? 0.7 : 0);
     return 3 + 0.45 * w.length;
   }
-  /** Share of the letters of a text that belong to words of the list. */
-  known(text: string): number { let k = 0, n = 0; for (const w of text.split(/\s+/)) { const b = bare(w).length; n += b; if (this.has(w) && (b > 1 || /^[ai\d]$/i.test(bare(w)))) k += b; } return n ? k / n : 0; }
+  /** Share of the letters of a text that belong to words of the list. Numbers are neither here nor there: patterns look like them. */
+  known(text: string): number { let k = 0, n = 0; for (const w of text.split(/\s+/)) { const c = bare(w), b = /^\d+$/.test(c) ? c.length / 2 : c.length; n += c.length; if (this.has(w) && (c.length > 1 || /^[ai\d]$/i.test(c))) k += b; } return n ? k / n : 0; }
 
   /** A word of the list that differs only in letters which look alike and were not read surely. Null when there is none, or more than one. */
   private mend(s: Sign[]): string | null {
