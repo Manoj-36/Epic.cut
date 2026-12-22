@@ -47,7 +47,7 @@ const readerOf = async (t: InputAudioTrack, base: number) => {
 export interface OpenSound { reader: AudioReader; close(): void }
 /** Opens only the sound of a file, on the same clock as `Media.open`. */
 export const openSound = async (blob: Blob): Promise<OpenSound | null> => {
-  const input = new Input({ source: new BlobSource(blob, { maxCacheSize: 4 * MB }), formats: ALL_FORMATS });
+  const input = new Input({ source: new BlobSource(blob, { maxCacheSize: Math.min(4, tune.limits.file / 2) * MB }), formats: ALL_FORMATS });
   const audio = await input.getPrimaryAudioTrack(), reader = audio && (await readerOf(audio, (await clockOf(await input.getPrimaryVideoTrack(), audio))[0]));
   if (!reader) { input.dispose(); return null; }
   return { reader, close: () => { reader.close(); input.dispose(); } };
@@ -95,7 +95,7 @@ export class Media {
       m.info = known ?? { id, kind: 'image', name, size: blob.size, duration: 0, width: w, height: h, rotation: 0, fps: 0, hasAudio: false, codec: blob.type };
       return m;
     }
-    const input = new Input({ source: new BlobSource(blob, { maxCacheSize: 16 * MB }), formats: ALL_FORMATS });
+    const input = new Input({ source: new BlobSource(blob, { maxCacheSize: tune.limits.file * MB }), formats: ALL_FORMATS });
     m.input = input;
     try { m.video = await input.getPrimaryVideoTrack(); m.audio = await input.getPrimaryAudioTrack(); } catch { throw new Error(`Epic Cut could not read "${name}". Try an MP4, MOV or WebM file.`); }
     if (m.video) {

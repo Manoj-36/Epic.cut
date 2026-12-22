@@ -68,11 +68,21 @@ const all = {
     for (let i = 0; i < 30; i++) { await t.ev(async (i) => { const as = await T.imp(i % 2 ? 'code.mp4' : 'hd.mp4'); epic.addAssets(as, 'main', epic.player.duration); await T.flush(); epic.player.seek(epic.player.duration - 0.5); await new Promise((r) => setTimeout(r, 250)); }, i); if (i % 10 === 9) { await sleep(1500); seen.push(await MB(t)); } }
     return { seen };
   },
+  /** Files as big as a phone's own, played one after the other. Needs tests/media/big20.mp4 (20 s, 1080p, 24 Mbit/s). */
+  async bigFiles(t) {
+    const seen = [await MB(t)], sound = async () => { const w = t.page.workers()[1]; return Math.round((await w.client.send('Runtime.getHeapUsage').then((x) => x.usedSize + (x.embedderHeapUsedSize ?? 0) + (x.backingStorageSize ?? 0), () => 0)) / 2 ** 20); };
+    // One step at a time: Chrome drops the answer to a long one when it tidies its memory in the middle.
+    const f = await t.ev(async () => { globalThis.__big = await T.file('big20.mp4'); globalThis.__as = []; return __big.size / 2 ** 20; });
+    for (let i = 0; i < 10; i++) await t.ev(async (i) => { __as.push(...await epic.importFiles([new File([__big], `v${i}.mp4`, { type: 'video/mp4' })])); }, i);
+    await t.ev(() => { epic.addAssets(__as, 'main', 0); });
+    for (let i = 0; i < 10; i++) { await t.ev(async (i) => { epic.player.play(i * 20 + 2); await new Promise((r) => setTimeout(r, 1500)); epic.player.pause(); for (const k of [6, 12, 17]) { epic.player.seek(i * 20 + k); await new Promise((r) => setTimeout(r, 350)); } }, i); if (i % 3 === 0) seen.push({ ...(await MB(t)), sound: await sound() }); }
+    return { fileMB: Math.round(f), seen };
+  },
   async exports(t) {
     const [a] = await imp(t, 'code.mp4'), p = project([a]); put(p, a, { span: 1, filter: catalog.FILTERS[3].id }); await load(t, p); await sleep(500); const seen = [await MB(t)], ms = [];
     for (let i = 0; i < 10; i++) { const n = Date.now(); await exportTo(t, null, { height: 360, fps: 30, format: 'mp4', codec: 'avc', quality: 0.5 }, 'pace.mp4'); ms.push(Date.now() - n); if (i === 0 || i === 9) { await sleep(600); seen.push(await MB(t)); } }
     return { seen, ms, workers: t.page.workers().length };
   },
 };
-for (const [n, f] of Object.entries(all)) if (filter.test(n)) { const t = await open(env); try { console.log(`${device} ${n} ${JSON.stringify(await f(t))}${t.errors.length ? ` console: ${t.errors.slice(0, 2).join(' | ').slice(0, 300)}` : ''}`); } catch (e) { console.log(`${device} ${n} failed: ${String(e.message).slice(0, 300)}`); } await t.close(); }
+for (const [n, f] of Object.entries(all)) if (filter.test(n)) { const t = await open(env); try { console.log(`${device} ${n} ${JSON.stringify(await f(t))}${t.errors.length ? ` console: ${t.errors.slice(0, 2).join(' | ').slice(0, 300)}` : ''}`); } catch (e) { console.log(`${device} ${n} failed: ${String(e.stack).slice(0, 300)}`); } await t.close(); }
 await env.stop();
