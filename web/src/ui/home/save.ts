@@ -14,7 +14,9 @@ export const nativeSave = async (blob: Blob, name: string, progress?: (v: number
 
 export const saveFile = async (blob: Blob, name: string, progress?: (v: number) => void): Promise<'app' | 'viewer' | 'download'> => {
   if (window.EpicNative) { await nativeSave(blob, name, progress); return 'app'; }
-  if (typeof window.claude?.use === 'function') try { const d = await window.claude.use('downloads'); if (d) { await d.save({ filename: name, data: blob }); return 'viewer'; } } catch (e) { console.warn('viewer download', e); }
+  const d = typeof window.claude?.use === 'function' ? await Promise.race([window.claude.use('downloads').catch(() => null), new Promise<null>((r) => setTimeout(r, 8000, null))]) : null;
+  // Inside a claude.ai page an ordinary download is ignored without a word, so a refusal must be said out loud.
+  if (d) try { await d.save({ filename: name, data: blob }); return 'viewer'; } catch (e) { console.warn('viewer download', e); throw new Error(`Not saved yet. ${/declin|denied|cancel|abort/i.test(String((e as { code?: string }).code ?? e)) ? 'Press Save again and allow the download.' : 'This page could not hand over the file. Try a smaller size, or Share if it is offered.'}`); }
   const url = URL.createObjectURL(blob), a = document.createElement('a');
   a.href = url; a.download = name; a.rel = 'noopener'; a.style.display = 'none';
   document.body.append(a); a.click(); a.remove();

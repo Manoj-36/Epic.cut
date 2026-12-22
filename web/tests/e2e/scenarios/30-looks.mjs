@@ -24,7 +24,7 @@ const transitions = async (t, list) => {
       if (r.a < 2 || r.b < 2) bad.push(`${x.id}: the middle equals one side`);
       if (r.start > 14) bad.push(`${x.id}: jumps when it starts (${r.start.toFixed(1)})`);
       if (r.end > 14) bad.push(`${x.id}: jumps when it ends (${r.end.toFixed(1)})`);
-      if (!['black', 'white', 'flip'].includes(x.id) && r.sd[2] < 4) bad.push(`${x.id}: blank in the middle`);
+      if (!['black', 'white', 'flip', 'flipU', 'screenoff'].includes(x.id) && r.sd[2] < 4) bad.push(`${x.id}: blank in the middle`);
     }
     t.check(`${list.length} transitions`, !bad.length, bad); await clean(t, 'transitions');
   };
