@@ -35,10 +35,17 @@ const offline = (): Plugin => {
   };
 };
 
+const ABOUT = 'A video editor that runs entirely on the viewer\'s own device: a preview, a timeline with several tracks, cuts, trims, transitions, effects, filters, text, stickers, music, templates, background removal and export to MP4. Dark, touch-friendly screens for phones and computers. Also known as a mobile-style video editor, clip maker or reel maker.';
+/** For claude.ai pages: words the page can be found by, and none of the files that only an installed app needs. */
+const page = (): Plugin => ({
+  name: 'epic-page', apply: 'build', enforce: 'post',
+  transformIndexHtml: { order: 'post', handler: (html) => html.replace('</title>', `</title>\n<meta name="claude:search" content="${ABOUT}">`).replace(/<link rel="(manifest|apple-touch-icon)"[^>]*>\n?/g, '') },
+});
+
 // `vite build --mode page` leaves out the policy and the service worker, for hosts that bring their own.
 export default defineConfig(({ mode }) => ({
   base: './',
-  plugins: [react(), ...(mode === 'page' ? [] : [offline()])],
+  plugins: [react(), ...(mode === 'page' ? [page()] : [offline()])],
   worker: { format: 'es' },
   build: { target: 'es2022', assetsInlineLimit: 0, chunkSizeWarningLimit: 1200 },
   server: { host: '127.0.0.1', port: 5173 },
