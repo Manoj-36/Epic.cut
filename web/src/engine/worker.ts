@@ -1,6 +1,7 @@
 /// <reference lib="webworker" />
 // The engine. Everything heavy happens here, off the page's own thread: reading files, decoding,
 // drawing, mixing sound, thumbnails, analysis and export. The page only sends the project and the playhead.
+import { frameAt } from './moving.ts';
 import { type Clip, type Extra, type Project, clamp, clipEnd, mainTrack, projectDuration, sourceTime, spanFraction } from '../core/model.ts';
 import { FrameSource, Media, ReverseSource, type Shot, type Source, setPageDecoder, tune } from './media.ts';
 import { Compositor, type Picture } from './compositor.ts';
@@ -87,7 +88,7 @@ export class Engine {
   pics = (c: Clip, t: number): Picture | null => {
     const m = this.medias.get(c.assetId!);
     if (!m) return null;
-    if (m.info.kind === 'image') { m.used = performance.now(); if (!m.image) { void m.picture()?.then(() => { if (!playing) void still(); }); return this.held(m); } return this.photo(m); }
+    if (m.info.kind === 'image') { m.used = performance.now(); if (!m.image) { void m.picture()?.then(() => { if (!playing) void still(); }); return this.held(m); } return this.photo(m, t - c.start); }
     const e = this.source(c);
     if (!e) return null;
     const st = this.srcAt(c, t);
@@ -103,7 +104,11 @@ export class Engine {
     return p;
   };
   private photos = new WeakMap<Media, Picture>();
-  private photo(m: Media) { const i = m.image!, p: Picture = this.photos.get(m) ?? { img: i, w: i.width, h: i.height, rotation: 0, key: `image${m.info.id}` }; p.img = i; this.photos.set(m, p); return p; }
+  private photo(m: Media, t: number) {
+    // A moving picture gives a new object each time: two clips of it can stand at different places.
+    if (m.moving) { const k = frameAt(m.moving, t), i = m.moving.frames[k], p = { img: i, w: i.width, h: i.height, rotation: 0, key: `image${m.info.id}-${k}` }; this.photos.set(m, p); return p; }
+    const i = m.image!, p: Picture = this.photos.get(m) ?? { img: i, w: i.width, h: i.height, rotation: 0, key: `image${m.info.id}` }; p.img = i; this.photos.set(m, p); return p;
+  }
   private held(m: Media) { const p = this.photos.get(m); if (p) p.img = null; return p ?? null; }
 
   private spot: Shot = { img: null as never, key: '', ts: 0 };
@@ -162,12 +167,12 @@ export class Engine {
   /** Closes the photos not seen for longest when they take more memory than this device should give them. */
   private roomForPhotos() {
     let sum = 0;
-    for (const m of this.medias.values()) if (m.image) sum += m.image.width * m.image.height * 4;
+    for (const m of this.medias.values()) sum += m.held;
     while (sum > tune.limits.images * 2 ** 20) {
       let old: Media | null = null; const now = performance.now();
       for (const m of this.medias.values()) if (m.image && m.used < now - 1500 && (!old || m.used < old.used)) old = m;
       if (!old) return;
-      sum -= old.image!.width * old.image!.height * 4; old.dropImage();
+      sum -= old.held; old.dropImage();
     }
   }
 

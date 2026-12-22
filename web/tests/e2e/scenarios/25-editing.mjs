@@ -157,6 +157,24 @@ export default {
     }, a.id); t.check('the table came along', r.files.join() === 'swap' && r.lut, r);
     await t.ev(() => epic.edit((q) => { q.tracks[0].clips[0].in = 0; })); const two = await t.ev(() => T.look(1, 64, 36)); t.check('and colours the new clip the same way', two.cell.every((v, i) => Math.abs(v - one.cell[i]) < 4), [one.cell, two.cell]);
   },
+  /** Moving GIF and WebP: every picture at its time, see-through parts stay so, it starts over, and the file has it too. */
+  async movingPictures(t) {
+    const [g, m, w] = await imp(t, 'anim.gif', 'moves.gif', 'moves.webp'), { execFileSync } = await import('node:child_process'), dir = new URL('../../media/', import.meta.url).pathname;
+    const p = project([g, m, w], 640, 360), c = put(p, g, { dur: 5 }); p.bg.color = '#0000ff'; await load(t, p);
+    const want = execFileSync('ffmpeg', ['-v', 'error', '-i', dir + 'anim.gif', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { maxBuffer: 1e9 }), S = 200, F = S * S * 3, bad = [];
+    for (const [at, k] of [[0, 0], [0.35, 3], [1.05, 10], [1.95, 19], [2.15, 1], [4.55, 5]]) {
+      const got = await t.ev(async (at) => { const d = await T.pixels(at, 640, 360), o = []; for (let y = 0; y < 20; y++) for (let q = 0; q < 20; q++) { const i = (Math.floor((y + 0.5) * 18) * 640 + 140 + Math.floor((q + 0.5) * 18)) * 4; o.push(d[i], d[i + 1], d[i + 2]); } return o; }, at);
+      const off = (n) => { let s = 0, j = 0; for (let y = 0; y < 20; y++) for (let q = 0; q < 20; q++) for (let r = 0; r < 3; r++) s += Math.abs(got[j++] - want[n * F + (Math.floor((y + 0.5) * 10) * S + Math.floor((q + 0.5) * 10)) * 3 + r]); return s / j; };
+      const all = Array.from({ length: want.length / F }, (_, n) => off(n)), best = all.indexOf(Math.min(...all)); if (best !== k || all[k] > 14) bad.push({ at, k, best, off: all[k] });
+    }
+    t.check('each moment shows the right picture of the GIF', !bad.length, bad);
+    for (const a of [m, w]) {
+      const at = await t.ev(async (id, a) => { epic.edit((q) => { q.tracks[0].clips[0].assetId = a; }); const o = []; for (const s of [0.05, 0.55, 1.15, 1.75]) { const d = await T.pixels(s, 640, 360), red = []; let blue = 0; for (let x = 2; x < 640; x += 4) { const i = (160 * 640 + x) * 4; if (d[i] > 200 && d[i + 2] < 60) red.push(x); if (d[i + 2] > 200 && d[i] < 60) blue++; } o.push([red[0], red.at(-1), blue]); } return o; }, c.id, a.id);
+      t.check(`${a.name}: the square travels and leaves nothing behind`, at.every(([x, y, blue], i) => { const n = [0, 5, 11, 5][i]; return Math.abs(x - n * 40) < 7 && Math.abs(y - (n * 40 + 122)) < 9 && blue > 118; }), at);
+    }
+    const r = await exportTo(t, null, O, 'gif.mp4'), row = execFileSync('ffmpeg', ['-v', 'error', '-ss', '0.55', '-i', r.file, '-frames:v', '1', '-vf', 'scale=640:360', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-']), red = []; for (let x = 0; x < 640; x++) if (row[(160 * 640 + x) * 3] > 150) red.push(x);
+    t.check('and in the finished file', Math.abs(red[0] - 200) < 10, [red[0], red.at(-1)]);
+  },
   /** A project saved before any of this existed opens, looks the same and can be edited. */
   async oldProject(t) {
     const { p, cs } = await base(t), x = text(p, 'old words', { start: 2.5, dur: 1 });

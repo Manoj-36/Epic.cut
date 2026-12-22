@@ -55,6 +55,9 @@ mk pic.jpg -f lavfi -i "testsrc2=s=1600x1200" -frames:v 1
 mk alpha.png -f lavfi -i "color=c=red@0.0:s=400x400,format=rgba,drawbox=x=100:y=100:w=200:h=200:color=blue@1:t=fill:replace=1" -frames:v 1
 mk pic.webp -f lavfi -i "testsrc2=s=800x600" -frames:v 1 -c:v libwebp
 mk anim.gif -f lavfi -i "testsrc2=s=200x200:r=10:d=2"
+# See-through moving pictures: a red square that travels over nothing, 12 pictures of 0.1 s
+mk moves.gif -f lavfi -i "color=black@0:s=160x90:r=10:d=1.2,format=rgba,geq=r=255:g=0:b=0:a='if(between(X,N*10,N*10+30)*between(Y,20,60),255,0)'" -vf "split[a][b];[a]palettegen=reserve_transparent=1[p];[b][p]paletteuse"
+mk moves.webp -f lavfi -i "color=black@0:s=160x90:r=10:d=1.2,format=rgba,geq=r=255:g=0:b=0:a='if(between(X,N*10,N*10+30)*between(Y,20,60),255,0)'" -c:v libwebp_anim -lossless 0 -q:v 90 -loop 0
 mk big.jpg -f lavfi -i "testsrc2=s=6000x4000" -frames:v 1
 # Broken files
 # Four different pictures of 2 s each, with hard cuts at 2, 4 and 6 s.
