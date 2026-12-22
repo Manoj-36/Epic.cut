@@ -7,7 +7,6 @@ import { VideoReader } from '../../src/ai/text/source.ts';
 const read = async (file: Blob, note = false) => {
   const r = await VideoReader.open(file), t0 = performance.now(), log: unknown[] = []; let asked = 0;
   const s = new TextStudy({ base: location.href, duration: r.duration, width: r.w, height: r.h, more: (t, w) => { asked++; return r.frame(t, w); }, log: note ? (a, b) => { log.push([a, b]); if (/found|lines|done/.test(a)) console.log(a, JSON.stringify(b)); } : undefined });
-  (globalThis as any).NOTE = note ? (a: string, b: string) => log.push([a, b]) : undefined;
   await r.walk(480, (t) => s.wants(t), (c, t) => s.push(c, t));
   const walk = performance.now() - t0; if (note) console.log('walk', walk); const texts = await s.finish(), ms = performance.now() - t0; await r.close();
   return { texts, ms: Math.round(ms), walk: Math.round(walk), asked, log, seconds: r.duration };

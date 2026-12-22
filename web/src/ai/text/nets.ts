@@ -21,12 +21,14 @@ export type Ask = { id: number; do: 'open'; base: string } | { id: number; do: '
 
 /** Loads each part when it is first needed. The finder is needed at once. */
 export const netsHere = async (base: string): Promise<Nets> => {
-  const ort = await runtimeOf(base), det = await Detector.open(ort, await fetchFile(base, FILES.finder)); let latin: Promise<LatinReader> | null = null, tess: Promise<TessReader> | null = null;
+  const ort = await runtimeOf(base), det = await Detector.open(ort, await fetchFile(base, FILES.finder)); let latin: Promise<LatinReader> | null = null, tess: Promise<TessReader> | null = null, last: Promise<unknown> = Promise.resolve();
+  // Two lines may be read side by side; the nets take one question at a time.
+  const turn = <T>(f: () => Promise<T>): Promise<T> => { const p = last.then(f); last = p.catch(() => {}); return p; };
   return {
     beside: false,
     find: async (f, side, y0, y1) => { const t = performance.now(), lines = await det.find(f, side, y0, y1); return { lines, ms: performance.now() - t }; },
-    latin: async (rgb, w) => (await (latin ??= LatinReader.open(ort, base))).read(rgb, w),
-    indic: async (ink, w, h, script) => (await (tess ??= TessReader.open(base))).read(ink, w, h, script),
+    latin: (rgb, w) => turn(async () => (await (latin ??= LatinReader.open(ort, base))).read(rgb, w)),
+    indic: (ink, w, h, script) => turn(async () => (await (tess ??= TessReader.open(base))).read(ink, w, h, script)),
     close: () => { det.close(); void latin?.then((l) => l.close(), () => {}); void tess?.then((t) => t.close(), () => {}); },
   };
 };

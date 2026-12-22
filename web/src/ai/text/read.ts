@@ -100,14 +100,13 @@ export class Reader {
     }
     all.sort((a, b) => b.conf - a.conf);
     if (all.length > 1 && all[0].text.toLowerCase() === all[1].text.toLowerCase()) all[0].conf = Math.min(1, all[0].conf * 1.08);
-    if (look && box && !(all[0]?.conf > 0.9 && all[0].text.length > 2)) {
+    if (look && box && look.score > 0.42 && !(all[0]?.conf > 0.9 && all[0].text.length > 2)) {
       const rank = scriptsOf(look.letters, w, h), lat = rank.find((r) => r.s === 'latin')!.p;
       const tries = rank.filter((r) => r.s !== 'latin' && r.p > lat - 0.03).map((r) => ({ ...r, p: r.p + (this.prefer.includes(r.s) ? 0.01 : 0) })).sort((a, b) => b.p - a.p).slice(0, 2);
-      (globalThis as any).NOTE?.('scripts', `${all[0]?.text} ${all[0]?.conf.toFixed(2)} sc${look.score.toFixed(2)} lat${lat.toFixed(3)} ${tries.map((q) => q.s + q.p.toFixed(3)).join(' ')}`);
       if (tries.length) {
         for (const [i, r] of tries.entries()) {
           if (i && (r.p < tries[0].p - 0.025 || all[0]?.conf > 0.8)) break;
-          for (const rows of [64, 46]) { const m = resize(look.letters, w, h, box, rows, Math.round(rows * 0.19), 0), q = await this.nets.indic(m.d, m.w, rows, r.s as Exclude<Script, 'latin'>); (globalThis as any).NOTE?.('indic', `${r.s} ${rows} ${q.text} ${q.conf}`); if (q.text) all.push({ text: q.text, conf: q.conf * (i ? 0.95 : 1) + (rank[0].s === r.s ? 0.1 : 0) - (rows < 60 ? 0.02 : 0), script: r.s }); }
+          for (const rows of [64, 46]) { const m = resize(look.letters, w, h, box, rows, Math.round(rows * 0.19), 0), q = await this.nets.indic(m.d, m.w, rows, r.s as Exclude<Script, 'latin'>); if (q.text) all.push({ text: q.text, conf: q.conf * (i ? 0.95 : 1) + (rank[0].s === r.s ? 0.1 : 0) - (rows < 60 ? 0.02 : 0), script: r.s }); }
           all.sort((a, b) => b.conf - a.conf);
         }
       }
