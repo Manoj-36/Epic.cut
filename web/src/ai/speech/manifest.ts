@@ -1,0 +1,85 @@
+// The list of speech models that come with the app (public/models/speech/manifest.json) and the choice among them.
+// docs/captions.md explains every field; tools/speech-pack.mjs fills them in.
+import type { MelRecipe } from './dsp.ts';
+
+export interface Part { path: string; size: number; sha256: string }
+/** One file of a model, cut into parts so that no single download is large. `external`: the name under which the graph looks for its weights. */
+export interface ModelFile { parts: Part[]; external?: string }
+export interface Score { wer: number; cer?: number; set?: string; clips?: number }
+
+interface Base {
+  id: string;
+  name: string; // the original model, shown under "About this model"
+  languages: string[];
+  files: Record<string, ModelFile>;
+  sampleRate: 16000;
+  licence: string;
+  source?: string; // where the original comes from, as text
+  precision: string; // int8, q4, fp16 ...
+  /** `needed`: only runs on the graphics chip. `no`: must run on the processor, for example int8 graphs. */
+  webgpu: 'needed' | 'yes' | 'no';
+  memoryMB: number; // most memory in use while working, measured
+  maxSeconds?: number; // longest piece of sound to give at once, by default 28 (whisper) or 20 (ctc)
+  scores: Record<string, Score>; // measured on this very file set, by language
+}
+export interface WhisperModel extends Base {
+  type: 'whisper';
+  /** encoder, decoder, tokenizer (tokenizer.json or vocab.json), and one entry per external weight file. */
+  mel: MelRecipe;
+  whisper?: {
+    languageToken?: Record<string, string>; // when a fine-tuned model reuses another language's token
+    suppress?: number[]; beginSuppress?: number[];
+    alignmentHeads?: [number, number][]; // [layer, head], from the model's generation config
+    beam?: number;
+  };
+}
+export interface CtcModel extends Base {
+  type: 'ctc';
+  /** model (or encoder and head), and vocab. */
+  mel?: MelRecipe; // missing: the graph takes the wave itself
+  ctc: {
+    blank: number;
+    space: string; // what marks a new word: "▁" at its front, or "|" or " " between
+    frame: number; // seconds per output step
+    even?: boolean; // wave input is brought to mean 0 and deviation 1
+    columns?: Record<string, number[] | [number, number][]>; // which outputs belong to a language: [from, to) ranges
+    beam?: number;
+    drop?: string[]; // tokens that are not text, such as "<unk>"
+  };
+}
+export type SpeechModel = WhisperModel | CtcModel;
+export interface Manifest { v: 1; models: SpeechModel[] }
+
+export const sizeOf = (m: SpeechModel) => Object.values(m.files).reduce((n, f) => n + f.parts.reduce((k, p) => k + p.size, 0), 0);
+export const partsOf = (m: SpeechModel) => Object.values(m.files).flatMap((f) => f.parts);
+
+/** Refuses a list that would fail later in a way nobody could explain. */
+export const readManifest = (raw: unknown): Manifest => {
+  const m = raw as Manifest;
+  if (m?.v !== 1 || !Array.isArray(m.models)) throw new Error('The list of speech models cannot be read.');
+  for (const x of m.models) {
+    const bad = (why: string) => new Error(`Speech model "${x?.id ?? '?'}": ${why}`);
+    if (!x.id || !Array.isArray(x.languages) || !x.languages.length) throw bad('needs an id and languages');
+    if (x.type !== 'whisper' && x.type !== 'ctc') throw bad('unknown type');
+    const need = x.type === 'whisper' ? ['encoder', 'decoder', 'tokenizer'] : x.files?.model ? ['model', 'vocab'] : ['encoder', 'head', 'vocab'];
+    for (const f of need) if (!x.files?.[f]?.parts?.length) throw bad(`the file "${f}" is missing`);
+    for (const p of partsOf(x)) if (!/^[\w./-]+$/.test(p.path) || p.path.includes('..') || !(p.size > 0) || !/^[0-9a-f]{64}$/.test(p.sha256)) throw bad(`a part is not described properly: ${p.path}`);
+    if (x.type === 'whisper' ? !x.mel : typeof x.ctc?.blank !== 'number' || !(x.ctc.frame > 0) || !x.ctc.space) throw bad('its settings are not complete');
+    if (x.sampleRate !== 16000) throw bad('only 16 kHz models work');
+  }
+  return m;
+};
+
+export interface Reach { webgpu: boolean; memoryMB: number }
+export type Choice = { model: SpeechModel; why?: undefined } | { model: null; why: 'none' | 'webgpu' | 'memory' };
+/** The best measured model for a language that this device can run. A model without a score comes last. */
+export const pick = (m: Manifest, lang: string, dev: Reach): Choice => {
+  const all = m.models.filter((x) => x.languages.includes(lang));
+  if (!all.length) return { model: null, why: 'none' };
+  const chip = all.filter((x) => x.webgpu !== 'needed' || dev.webgpu);
+  if (!chip.length) return { model: null, why: 'webgpu' };
+  const fit = chip.filter((x) => x.memoryMB <= dev.memoryMB);
+  if (!fit.length) return { model: null, why: 'memory' };
+  const err = (x: SpeechModel) => { const s = x.scores?.[lang]; return s ? (s.cer ?? s.wer / 4) : 9; };
+  return { model: fit.sort((a, b) => err(a) - err(b) || sizeOf(a) - sizeOf(b))[0] };
+};
