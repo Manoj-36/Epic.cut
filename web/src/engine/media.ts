@@ -193,6 +193,7 @@ export class FrameSource implements Source {
   private flushed = false;
   private done = false; // every picture up to the end has come out
   private busy = false; // reading the next packet
+  private turning = false; // a restart is under way: the pictures still held belong to the old place
   private closed = false;
   private wake: (() => void)[] = [];
   private errors = 0;
@@ -269,7 +270,7 @@ export class FrameSource implements Source {
     const us = want ? want.microsecondTimestamp : 0;
     while (!this.closed && !stop?.() && this.target === x) {
       if (this.errors > 3) return;
-      if (this.seek === null && this.settled(x, us, want?.sequenceNumber ?? 0)) return;
+      if (this.seek === null && !this.turning && this.settled(x, us, want?.sequenceNumber ?? 0)) return;
       await this.wait();
       this.pump();
     }
@@ -329,7 +330,7 @@ export class FrameSource implements Source {
     this.good = 0;
     // A phone may take the decoder back when the page was hidden. That is not the file's fault.
     if ((e as DOMException)?.name !== 'QuotaExceededError') { this.errors++; if (this.errors === 2) this.soft = true; this.back += this.errors > 1 ? 1 : 0; }
-    this.dec = null; this.busy = false;
+    this.dec = null; this.busy = this.turning = false;
     this.seek = this.failedAt = this.target;
     this.notify();
     if (this.errors <= 3) setTimeout(() => this.pump(), 0);
@@ -338,13 +339,13 @@ export class FrameSource implements Source {
   private clear() { for (const f of this.frames) f.close(); this.frames.length = 0; this.due.length = 0; if (this.stall) { clearTimeout(this.stall); this.stall = 0; } }
 
   private async restart() {
-    this.busy = true;
+    this.busy = this.turning = true;
     const at = this.seek!, g = ++this.gen, p = this.m.packets!;
     this.seek = null; this.low = -Infinity;
     try {
       const key = (await p.getKeyPacket(Math.max(0, at - this.back))) ?? (await p.getFirstKeyPacket());
       if (g !== this.gen || this.closed) return;
-      this.clear();
+      this.clear(); this.turning = false;
       this.eof = this.flushed = this.done = false; this.fed = -Infinity; this.fedNo = -1; this.lastStrip = this.jump = -Infinity;
       if (this.dec && this.dec.state !== 'closed') this.dec.reset(); else this.open();
       this.dec!.configure(decoderConfig(this.m, this.soft));
