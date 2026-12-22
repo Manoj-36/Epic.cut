@@ -6,14 +6,14 @@ import { Btn } from '../kit.tsx';
 import { Icon } from '../icons.tsx';
 import { toast, useStore } from '../store.ts';
 import { MakerDialog } from '../panels/fx/Maker.tsx';
-import { openMaker, studyFile, takeShared } from '../panels/fx/make.ts';
+import { comeBack, openMaker, studyFile, takeShared } from '../panels/fx/make.ts';
 import { Menu } from './Menu.tsx';
 import { applyUpdate, install, installed, isApple, startOffline, useInstall, useOfflineReady, useUpdate } from './offline.ts';
 import { backup } from './ProjectMenu.tsx';
 import { type Card, MEDIA, createProject, deleteProject, duplicateProject, freeSpace, openBackup, openProject, openSample, pickFiles, renameProject, sizeText, useShelf } from './storage.ts';
 
 void startOffline();
-void takeShared();
+void takeShared(); comeBack();
 
 const ago = (t: number) => { const m = (Date.now() - t) / 6e4; return m < 1 ? 'Just now' : m < 60 ? `${Math.floor(m)} min ago` : m < 1440 ? `${Math.floor(m / 60)} h ago` : m < 10080 ? `${Math.floor(m / 1440)} day${m < 2880 ? '' : 's'} ago` : new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); };
 
