@@ -167,8 +167,13 @@ export const addAssets = (as: Asset[], to?: 'main' | 'overlay' | 'audio', at = p
   if (first) select(first);
   return first;
 };
-/** Puts a ready-made clip (text, sticker, effect layer) at the playhead. */
-export const addClip = (c: Clip) => { edit((p) => { c.start = Math.max(0, player.now()); ops.place(p, c); }); select(c.id); return c.id; };
+/** Puts a ready-made clip (text, sticker, effect layer) at the playhead. One that flies in cannot be seen in its first
+ *  moment, so the playhead goes on to where it has arrived. */
+export const addClip = (c: Clip) => {
+  edit((p) => { c.start = Math.max(0, player.now()); ops.place(p, c); }); select(c.id);
+  if (!player.playing && c.animIn) player.seek(c.start + Math.min(c.animInDur, c.dur / 2) + 1e-3);
+  return c.id;
+};
 
 // ---------- common edits, shared by buttons, keys and the phone toolbar ----------
 

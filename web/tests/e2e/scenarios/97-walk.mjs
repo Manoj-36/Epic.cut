@@ -1,0 +1,33 @@
+// Faults found by walking through the app by hand, so that they stay away.
+import { imp, load, project, put } from '../build.mjs';
+import { skip, sleep } from '../lib.mjs';
+const ready = async (t) => { const [a] = await imp(t, 'code.mp4'), p = project([a], 1080, 1920); put(p, a); await load(t, p); await t.ev(() => epic.player.seek(2)); await sleep(500); };
+const tool = async (t, n) => { await t.ev(() => epic.set({ sel: [], sheet: null })); await sleep(150); await t.ui.press(new RegExp(`^${n}$`, 'i')); await sleep(500); };
+export default {
+  /** A sticker or a title that flies in was not to be seen right after it was added, only its handles in one heap. */
+  async addedIsSeen(t) {
+    for (const [n, re] of [['Stickers', /^add curved arrow/i], ['Text', /^add headline/i]]) {
+      await ready(t); const before = await t.ev(() => T.pixels(epic.player.now(), 90, 160).then((d) => [...d]));
+      await tool(t, n); await t.ui.press(re); await sleep(700);
+      const r = await t.ev(async (was) => { const c = epic.get().project.tracks.flatMap((k) => k.clips).find((x) => x.kind !== 'video'), d = await T.pixels(epic.player.now(), 90, 160); return { diff: T.diff(d, was), now: epic.player.now(), start: c.start, end: c.start + c.dur }; }, before);
+      const still = await t.ev(async (x) => { const d = epic.get().project, bare = structuredClone(d); bare.tracks = bare.tracks.filter((k) => k.kind === 'main'); epic.load(bare); return T.diff(await T.pixels(x, 90, 160), await (epic.load(d), T.flush(), T.pixels(x, 90, 160))); }, r.now);
+      t.check(`${n}: what was added is on the picture`, still > 0.8, { ...r, still }); t.check(`${n}: the playhead is still on it`, r.now >= r.start && r.now < r.end, r);
+    }
+  },
+  async sidewaysBar(t) {
+    if (!t.d.touch) skip('phones only'); await ready(t); await t.page.setViewport({ width: Math.max(640, t.d.h), height: t.d.w, deviceScaleFactor: t.d.dpr, hasTouch: true, isMobile: true }); await sleep(700);
+    const over = await t.ev(() => { const box = (q) => document.querySelector(q)?.getBoundingClientRect(), a = box('.tp-time'), b = box('.tp-play'); return a && b ? a.right - b.left : null; }); t.check('the time stays clear of the play button', over !== null && over <= 0, over);
+  },
+  async leavingClosesThePanel(t) { if (!t.d.touch) skip('phones only'); await ready(t); await tool(t, 'Audio'); await t.ev(() => document.querySelector('[aria-label="All projects"]').click()); await sleep(300); t.check('no panel waits for the next visit', (await t.ev(() => epic.get().sheet)) === null); },
+  /** With no room left the file works, the sign says it is not kept, and it is kept once there is room. */
+  async noRoomLeft(t) {
+    const origin = new URL(t.front.url).origin, quota = (quotaSize) => t.cdp.send('Storage.overrideQuotaForOrigin', { origin, ...(quotaSize ? { quotaSize } : {}) }), sign = () => t.ev(() => document.querySelector('.pstate')?.textContent);
+    if (!(await t.ev(() => !!document.querySelector('.pstate')))) skip('no project bar'); await quota(900000);
+    try {
+      await t.ev(async () => { const as = await T.imp('hd.mp4', 'code.mp4'); epic.addAssets(as, 'main', 0); }); await t.page.waitForFunction(() => epic.get().toasts.some((x) => /keep|kept/.test(x.text)), { timeout: 15000 }); await sleep(500);
+      const said = await t.ev(() => epic.get().toasts.map((x) => [x.text, x.action?.label])); t.check('says so and offers to make room', said.some(([a, b]) => /Not enough space/.test(a) && b === 'Free up space'), said); t.check('the sign does not claim everything is kept', /could not be kept/.test(await sign()), await sign());
+      const l = await t.ev(() => T.look(1)); t.check('the clip can still be edited', l.sd > 4, l);
+      await quota(0); await t.ev(() => epic.get().toasts.find((x) => x.action)?.action.run()); await t.page.waitForFunction(() => document.querySelector('.pstate')?.textContent === 'Saved on this device', { timeout: 15000 }).catch(() => {}); t.check('with room again it is kept', (await sign()) === 'Saved on this device', await sign());
+    } finally { await quota(0); }
+  },
+};

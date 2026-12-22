@@ -40,7 +40,7 @@
 /* A phone on its side: picture on the left, timeline and panels on the right. */
 @media (max-height: 520px) and (orientation: landscape) {
   .phone { grid-template: "top top" 44px "mid time" minmax(0, 1fr) "bar time" 44px "dock dock" auto / minmax(0, 43%) minmax(0, 1fr); } .phone .top { height: 44px; } .phone .top .btn { height: 36px; }
-  .phone .transport { height: 44px; } .phone .dock { height: calc(56px + var(--sab)); } .phone .dock-row button { gap: 3px; }
+  .phone .transport { height: 44px; } .phone .tp-time small { display: none; } .phone .dock { height: calc(56px + var(--sab)); } .phone .dock-row button { gap: 3px; }
   .phone .sheet { inset: calc(44px + var(--sat)) var(--sar) 0 calc(43% + var(--sal)); height: auto; border-radius: 16px 0 0 0; }
 }
 .desk .transport { container-type: inline-size; } @container (max-width: 560px) { .tp-mid > .btn, .tp-shape > .btn > span { display: none; } .tp-shape > .btn { width: var(--tap); padding: 0; box-shadow: none; } .tp-side.end { gap: 0; } } @container (max-width: 660px) { .tp-keys > .btn:not(:nth-last-child(1):nth-child(1)):is(:first-child, :last-child) { display: none; } .tp-side.end { gap: 0; } }

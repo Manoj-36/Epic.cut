@@ -20,8 +20,10 @@ export interface Shelf {
   /** Assets of the open project whose file is not on this device. */
   missing: Asset[];
   opening: string | null;
+  /** Files that could not be stored: they work until the page is closed. */
+  loose: string[];
 }
-let shelf: Shelf = { ready: false, mode: 'memory', cards: [], usage: 0, quota: 0, saved: 'yes', copying: null, missing: [], opening: null };
+let shelf: Shelf = { ready: false, mode: 'memory', cards: [], usage: 0, quota: 0, saved: 'yes', copying: null, missing: [], opening: null, loose: [] };
 const subs = new Set<() => void>();
 const put = (p: Partial<Shelf>) => { shelf = { ...shelf, ...p }; for (const f of subs) f(); };
 export const useShelf = <T,>(f: (s: Shelf) => T): T => useSyncExternalStore((g) => { subs.add(g); return () => { subs.delete(g); }; }, () => f(shelf));
@@ -36,6 +38,7 @@ export const sizeText = mb;
 let filesOk = false; // private file system available
 let copier: Worker | null = null, jobs = 0;
 const open = new Map<number, { ok: () => void; no: (e: Error) => void; at?: (v: number) => void }>();
+const failed: typeof queue = []; // tried again once there is more room
 const disk = (path: string, blob: Blob | null, at?: (v: number) => void) => new Promise<void>((ok, no) => {
   if (!copier) {
     copier = new Worker(new URL('../../engine/files.worker.ts', import.meta.url), { type: 'module' });
@@ -62,7 +65,9 @@ const keepNext = async () => {
       else await write('blobs', a.id, b);
       await write('files', a.id, { id: a.id, name: a.name, type: b.type, size: b.size, where: filesOk ? 'opfs' : 'db' } satisfies FileRecord);
     } catch (e) {
-      const full = (e as Error).name === 'QuotaExceededError';
+      // Some browsers give a full disk another name, so the room that is left counts too.
+      const left = await navigator.storage?.estimate?.().then((q) => (q.quota ?? Infinity) - (q.usage ?? 0), () => Infinity) ?? Infinity, full = (e as Error).name === 'QuotaExceededError' || left < b.size * 1.02;
+      put({ loose: [...shelf.loose, a.id] }); failed.push({ a, b });
       toast(full ? `Not enough space to keep "${a.name}". You can edit with it now, but it will be missing next time.` : `"${a.name}" could not be kept on this device. It works until you close this page.`, { bad: true, action: full ? { label: 'Free up space', run: () => void freeSpace() } : undefined });
     }
   }
@@ -277,6 +282,7 @@ export const freeSpace = async () => {
     for (const f of await listDir('light')) if (!open.has(f.name.replace(/\.mp4$/, ''))) { freed += f.size; await disk(`light/${f.name}`, null).catch(() => {}); }
     if (!get().exportOpen) for (const f of await listDir('exports')) { freed += f.size; await disk(`exports/${f.name}`, null).catch(() => {}); }
   }
+  if (failed.length) { queue.push(...failed.splice(0)); put({ loose: [] }); await keepNext(); }
   await measure();
   toast(freed > 5e5 ? `Freed ${mb(freed)}` : 'Nothing to clean up. Deleting old projects frees the most.');
   return freed;

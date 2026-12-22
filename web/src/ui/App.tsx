@@ -51,7 +51,7 @@ const TopBar = ({ phone }: { phone: boolean }) => {
   const can = useStore((s) => (s.past.length ? 1 : 0) + (s.future.length ? 2 : 0));
   return (
     <header className="top">
-      <Btn icon={phone ? 'close' : 'home'} title="All projects" onClick={() => { player.pause(); set({ view: 'home' }); }} />
+      <Btn icon={phone ? 'close' : 'home'} title="All projects" onClick={() => { player.pause(); set({ view: 'home', sheet: null }); }} />
       <ProjectMenu />
       {!phone && <><Btn icon="undo" title="Undo" disabled={!(can & 1)} onClick={undo} /><Btn icon="redo" title="Redo" disabled={!(can & 2)} onClick={redo} /></>}
       <span className="grow" />
