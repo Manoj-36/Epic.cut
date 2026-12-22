@@ -1,10 +1,10 @@
 // WebGL2 compositor. Draws a project at a moment into a canvas, from pictures handed to it.
 import { type Clip, type Project, assetOf, clamp, clipEnd, mainTrack } from '../core/model.ts';
-import { EFFECTS, TRANSITIONS, lookOf } from '../core/catalog.ts';
+import { EFFECTS, lookOf } from '../core/catalog.ts';
 import { type Pose, fitted, pose } from '../core/geometry.ts';
 import { STICKER_PX, type TextLayout, drawSticker, drawText, layoutText, needsFrames } from './text.ts';
 import { Cutout } from './cutout.ts';
-import { COPY, DOWN, FX, GRAD, LAYER, QUAD, TRANS, UP } from './shaders.ts';
+import { COPY, DOWN, FX, GRAD, LAYER, QUAD, TRANS, UP, fxSource, transSource } from './shaders.ts';
 
 export type Img = VideoFrame | ImageBitmap | OffscreenCanvas | null; // null: keep the texture already uploaded
 export interface Picture { img: Img; w: number; h: number; rotation: number; key: string }
@@ -17,6 +17,8 @@ interface Prog { p: WebGLProgram; u: Record<string, WebGLUniformLocation | null>
 const hex = (s: string): [number, number, number] => { const v = parseInt(s.slice(1, 7), 16) || 0; return [(v >> 16) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255]; };
 const MASKS = ['none', 'linear', 'mirror', 'circle', 'rect', 'heart', 'star'];
 const FULL = new Float32Array([2, 0, 0, 0, 2, 0, -1, -1, 1]);
+/** Effects an animation borrows. */
+const needs = (c: Clip) => { const s = c.animIn + c.animOut + c.animLoop; return [...(/focus|whip|rush|soft/.test(s) ? ['blur'] : []), ...(/glitch/.test(s) ? ['glitch'] : [])]; };
 const FLIP = new Float32Array([2, 0, 0, 0, -2, 0, -1, 1, 1]);
 
 export class Compositor {
@@ -54,12 +56,30 @@ export class Compositor {
 
   private reset() { this.shown = null; this.glowing = false; this.progs.clear(); this.fbos.clear(); this.texs.clear(); }
 
-  /** Compiles the big shaders ahead of time so the first transition or effect does not hitch. */
-  warm() { this.prog('fx', FX); this.prog('trans', TRANS); this.prog('down', DOWN); this.prog('up', UP); }
+  private fx(id: string) { return this.prog('fx:' + id, () => fxSource(id)); }
+  private trans(id: string) { const k = TRANS[id] ? id : 'mix'; return this.prog('tr:' + k, () => transSource(k)); }
 
-  private prog(name: string, src: string): Prog {
+  /** Names of the effect and transition programs a project uses that are not compiled yet. */
+  private *cold(p: Project | null) {
+    for (const [n, s] of [['down', DOWN], ['up', UP]] as const) if (!this.progs.has(n)) yield () => this.prog(n, s);
+    if (p) for (const t of p.tracks) for (const c of t.clips) {
+      if (c.trans && !this.progs.has('tr:' + (TRANS[c.trans.id] ? c.trans.id : 'mix'))) { const id = c.trans.id; yield () => this.trans(id); }
+      for (const id of [c.effect, ...needs(c)]) if (FX[id] && !this.progs.has('fx:' + id)) yield () => this.fx(id);
+    }
+  }
+  /** Compiles one shader the project will need, so the first transition or effect does not hitch. True when more are left. */
+  warm(p: Project | null = null): boolean {
+    if (this.lost) return false;
+    const it = this.cold(p), a = it.next();
+    if (a.done) return false;
+    a.value();
+    return true;
+  }
+
+  private prog(name: string, source: string | (() => string)): Prog {
     const hit = this.progs.get(name);
     if (hit) return hit;
+    const src = typeof source === 'string' ? source : source();
     const gl = this.gl, p = gl.createProgram()!;
     for (const [type, code] of [[gl.VERTEX_SHADER, QUAD], [gl.FRAGMENT_SHADER, src]] as const) {
       const s = gl.createShader(type)!;
@@ -165,14 +185,14 @@ export class Compositor {
     const e = EFFECTS.find((x) => x.id === id);
     if (!e || amount <= 0) return src;
     const gl = this.gl;
-    const b = e.blur ? this.blur(src.t, src.w, src.h, e.id === 'glow' ? 0.6 : amount, tag + 'b') : null;
-    const f = this.fbo(tag + 'fx', src.w, src.h), p = this.prog('fx', FX);
+    const b = e.blur ? this.blur(src.t, src.w, src.h, e.blur === true ? amount : e.blur, tag + 'b') : null;
+    const f = this.fbo(tag + 'fx', src.w, src.h), p = this.fx(id);
     gl.disable(gl.BLEND);
     gl.useProgram(p.p);
     this.into(f);
     this.bind(0, src.t); this.bind(1, b?.t ?? src.t);
     gl.uniform1i(p.u.u_tex, 0); gl.uniform1i(p.u.u_blur, 1);
-    gl.uniform1i(p.u.u_n, e.n); gl.uniform1f(p.u.k, amount); gl.uniform1f(p.u.t, time);
+    gl.uniform1f(p.u.k, amount); gl.uniform1f(p.u.t, time);
     gl.uniform2f(p.u.u_res, src.w, src.h);
     this.draw(p, FULL);
     return f;
@@ -193,7 +213,7 @@ export class Compositor {
   }
 
   /** Draws one quad with the layer shader. Sizes and centre in target pixels. */
-  private layer(tex: Tex, c: Clip, po: Pose, w: number, h: number, W: number, H: number, time: number, o: { rotation?: number; cut?: { t: WebGLTexture } | null; plain?: boolean; full?: boolean }) {
+  private layer(tex: Tex, c: Clip, po: Pose, w: number, h: number, W: number, H: number, time: number, o: { rotation?: number; cut?: { t: WebGLTexture } | null; plain?: boolean; full?: boolean; lift?: boolean }) {
     const gl = this.gl, p = this.prog('layer', LAYER), u = p.u;
     gl.useProgram(p.p);
     this.bind(0, tex.t);
@@ -211,7 +231,7 @@ export class Compositor {
     gl.uniform4f(u.u_b, k.tint, k.highlights, k.shadows, k.fade);
     gl.uniform4f(u.u_c, k.vignette, k.sharpen, k.grain, k.mono);
     gl.uniform3fv(u.u_sh, k.sh); gl.uniform3fv(u.u_hi, k.hi);
-    gl.uniform1i(u.u_vigCanvas, 0);
+    gl.uniform1i(u.u_vigCanvas, 0); gl.uniform1f(u.u_lift, o.lift ? 1 : 0);
     gl.uniform1i(u.u_keyOn, c.chroma.on && !o.plain ? 1 : 0);
     if (c.chroma.on) { gl.uniform4f(u.u_key, ...hex(c.chroma.color), c.chroma.similarity); gl.uniform1f(u.u_keyS, c.chroma.smooth); }
     const m = o.full ? 0 : MASKS.indexOf(c.mask.shape);
@@ -265,7 +285,7 @@ export class Compositor {
     }
     this.into(this.target!);
     this.blend(c.blend);
-    this.layer(tex, clip, po, w, h, W, H, time, { rotation, cut: usedCut });
+    this.layer(tex, clip, po, w, h, W, H, time, { rotation, cut: usedCut, lift: c.blend === 'darken' });
   }
 
   private textLayer(c: Clip, t: number, W: number, H: number, k: number, project: Project) {
@@ -304,7 +324,7 @@ export class Compositor {
     if (po.glitch > 0) tex = this.effect('glitch', po.glitch, tex, time, c.id + ':c');
     this.into(this.target!);
     this.blend(c.blend);
-    this.layer(tex, c, po, w, h, W, H, time, { plain: true });
+    this.layer(tex, c, po, w, h, W, H, time, { plain: true, lift: c.blend === 'darken' });
   }
 
   private target: Fbo | null = null;
@@ -356,11 +376,10 @@ export class Compositor {
     if (A && B) {
       const fa = this.fbo('ta', W, H), fb = this.fbo('tb', W, H);
       scene(A, fa); scene(B, fb);
-      const tr = this.prog('trans', TRANS);
+      const tr = this.trans(trans);
       this.into(screen); gl.disable(gl.BLEND); gl.useProgram(tr.p);
       this.bind(0, fa.t); this.bind(1, fb.t);
       gl.uniform1i(tr.u.A, 0); gl.uniform1i(tr.u.B, 1);
-      gl.uniform1i(tr.u.u_n, TRANSITIONS.find((x) => x.id === trans)?.n ?? 1);
       gl.uniform1f(tr.u.p, clamp(prog, 0, 1)); gl.uniform2f(tr.u.u_res, W, H);
       this.draw(tr, FULL);
     } else scene(A, screen);

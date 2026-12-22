@@ -1,164 +1,144 @@
-// Studies a finished video on the device and describes how it was cut: where the shots change,
-// what kind of transition joins them, how the camera moves, the colour grade, flashes and beats.
-// It is plain image analysis written for this app; no cloud service and no outside model.
+// Studies a finished video on the device and describes how it was cut. This file walks through the
+// video as fast as it decodes and keeps tiny copies of the frames; shots.ts makes sense of them.
+// Nothing leaves the device and no outside model is used.
 import type { Media } from './media.ts';
 import { FrameSource } from './media.ts';
 import { Peaks } from './analyze.ts';
-import { AudioSampleSink } from 'mediabunny';
+import { D, type Bars, type Detail, type Feat, S, barsOf, feat, findShots, gradeOf, motionOf, nearestLook, wordsOf } from './shots.ts';
+import { AudioSampleSink, type EncodedPacket } from 'mediabunny';
 import type { Study, StudyShot } from '../core/template.ts';
 
-const W = 48, H = 48, N = W * H;
-interface Feat { t: number; g: Uint8Array; hist: Float32Array; mean: [number, number, number]; luma: number; sharp: number; sd: number; sat: number }
+export const STUDY_MAX = 180; // seconds; longer videos are studied up to here
+type Img = VideoFrame | ImageBitmap;
+type Ctx = OffscreenCanvasRenderingContext2D;
 
-const feat = (d: Uint8ClampedArray, t: number): Feat => {
-  const g = new Uint8Array(N), hist = new Float32Array(48);
-  let r = 0, gr = 0, b = 0, l = 0, l2 = 0, sat = 0, sharp = 0;
-  for (let i = 0; i < N; i++) {
-    const R = d[i * 4], G = d[i * 4 + 1], B = d[i * 4 + 2], y = (R * 54 + G * 183 + B * 19) >> 8;
-    g[i] = y; r += R; gr += G; b += B; l += y; l2 += y * y;
-    sat += Math.max(R, G, B) - Math.min(R, G, B);
-    hist[R >> 4]++; hist[16 + (G >> 4)]++; hist[32 + (B >> 4)]++;
-  }
-  for (let y = 1; y < H; y++) for (let x = 1; x < W; x++) { const i = y * W + x; sharp += Math.abs(g[i] - g[i - 1]) + Math.abs(g[i] - g[i - W]); }
-  const m = l / N;
-  return { t, g, hist: hist.map((v) => v / N), mean: [r / N, gr / N, b / N], luma: m, sharp: sharp / N, sd: Math.sqrt(Math.max(0, l2 / N - m * m)), sat: sat / N };
+/** Draws a frame upright into a square, leaving out the bars. */
+const put = (x: Ctx, img: Img, rotation: number, X: number, Y: number, side: number, bars: Bars) => {
+  const w = side / (1 - 2 * bars.left), h = side / (1 - 2 * bars.top);
+  x.save();
+  x.beginPath(); x.rect(X, Y, side, side); x.clip();
+  x.translate(X + side / 2, Y + side / 2); x.rotate((rotation * Math.PI) / 180);
+  if (rotation % 180) x.drawImage(img, -h / 2, -w / 2, h, w); else x.drawImage(img, -w / 2, -h / 2, w, h);
+  x.restore();
 };
-const histDiff = (a: Feat, b: Feat) => { let s = 0; for (let i = 0; i < 48; i++) s += Math.abs(a.hist[i] - b.hist[i]); return s / 6; };
-const pixDiff = (a: Feat, b: Feat) => { let s = 0; for (let i = 0; i < N; i++) s += Math.abs(a.g[i] - b.g[i]); return s / N / 255; };
+/** Small copies are collected on one sheet and read back together, because each read makes the graphics chip wait. */
+class Sheet {
+  private x: Ctx; private ts: number[] = [];
+  constructor(private side: number, private cols: number, private rows: number, private out: (d: Uint8ClampedArray, t: number) => void) {
+    this.x = new OffscreenCanvas(side * cols, side * rows).getContext('2d', { alpha: false })!;
+    this.x.imageSmoothingQuality = 'medium';
+  }
+  add(img: Img, rotation: number, t: number, bars: Bars) { const i = this.ts.length; put(this.x, img, rotation, (i % this.cols) * this.side, Math.floor(i / this.cols) * this.side, this.side, bars); this.ts.push(t); if (this.ts.length === this.cols * this.rows) this.read(); }
+  read() {
+    if (!this.ts.length) return;
+    const W = this.side * this.cols, d = this.x.getImageData(0, 0, W, this.side * Math.ceil(this.ts.length / this.cols)).data, one = new Uint8ClampedArray(this.side * this.side * 4);
+    this.ts.forEach((t, i) => { const X = (i % this.cols) * this.side, Y = Math.floor(i / this.cols) * this.side; for (let y = 0; y < this.side; y++) one.set(d.subarray(((Y + y) * W + X) * 4, ((Y + y) * W + X + this.side) * 4), y * this.side * 4); this.out(one, t); });
+    this.ts = [];
+  }
+}
+const NONE: Bars = { kind: 'none', top: 0, left: 0 };
+const grey = (d: Uint8ClampedArray) => { const g = new Uint8Array(D * D); for (let i = 0; i < g.length; i++) g[i] = (d[i * 4] * 54 + d[i * 4 + 1] * 183 + d[i * 4 + 2] * 19) >> 8; return g; };
 
-/** Best shift and zoom taking frame a to frame b. dx, dy as a fraction of the frame per step. */
-const motion = (a: Feat, b: Feat) => {
-  let best = Infinity, bx = 0, by = 0, bz = 1;
-  const cost = (dx: number, dy: number, z: number) => {
-    let s = 0, n = 0;
-    for (let y = 3; y < H - 3; y += 2) for (let x = 3; x < W - 3; x += 2) {
-      const X = Math.round((x - 23.5) / z + 23.5 - dx), Y = Math.round((y - 23.5) / z + 23.5 - dy);
-      if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
-      s += Math.abs(b.g[y * W + x] - a.g[Y * W + X]); n++;
+/** Plays every packet through the decoder once, in order. */
+const walk = async (m: Media, end: number, each: (f: VideoFrame, t: number) => void, cancelled: () => boolean) => {
+  let bad: Error | null = null, wake: (() => void) | null = null, done = false;
+  const dec = new VideoDecoder({
+    output: (f) => { try { const t = f.timestamp / 1e6; if (t < end) each(f, t); else done = true; } catch (e) { bad = e as Error; } finally { f.close(); wake?.(); } },
+    error: (e) => { bad = e; wake?.(); },
+  });
+  dec.ondequeue = () => wake?.();
+  try {
+    dec.configure({ ...m.config!, hardwareAcceleration: 'no-preference' });
+    let pk: EncodedPacket | null = await m.packets!.getFirstKeyPacket(), extra = 0;
+    while (pk && !done && !bad && extra < 20) {
+      if (cancelled()) throw new Error('cancelled');
+      if (dec.decodeQueueSize > 12) { await new Promise<void>((r) => { wake = r; setTimeout(r, 100); }); continue; }
+      dec.decode(pk.toEncodedVideoChunk());
+      if (pk.timestamp > end) extra++;
+      pk = await m.packets!.getNextPacket(pk);
     }
-    return n > 120 ? s / n : 1e9;
-  };
-  const base = cost(0, 0, 1);
-  for (const z of [0.88, 0.94, 1, 1.06, 1.12]) for (let dy = -10; dy <= 10; dy += 2) for (let dx = -10; dx <= 10; dx += 2) { const c = cost(dx, dy, z) + (Math.abs(dx) + Math.abs(dy)) * 0.02 + Math.abs(z - 1) * 1.5; if (c < best) { best = c; bx = dx; by = dy; bz = z; } }
-  for (let dy = by - 1; dy <= by + 1; dy++) for (let dx = bx - 1; dx <= bx + 1; dx++) { const c = cost(dx, dy, bz) + (Math.abs(dx) + Math.abs(dy)) * 0.02 + Math.abs(bz - 1) * 1.5; if (c < best) { best = c; bx = dx; by = dy; } }
-  return { dx: bx / W, dy: by / H, z: bz, gain: base - best, cost: best };
+    if (!bad && !done) await dec.flush();
+    if (bad) throw new Error('This video could not be read to the end.');
+  } finally { if (dec.state !== 'closed') dec.close(); }
 };
-
-/** What joins two shots, from the frames around the change. */
-const classify = (f: Feat[], a: number, b: number): { id: string; dur: number } => {
-  const dur = Math.max(0, f[b].t - f[a].t);
-  const inside = f.slice(a, b + 1);
-  if (b - a <= 1) return { id: '', dur: 0 };
-  const lum = inside.map((x) => x.luma), ends = Math.min(f[a].luma, f[b].luma), top = Math.max(f[a].luma, f[b].luma);
-  const lo = Math.min(...lum), hi = Math.max(...lum);
-  if (lo < 14 && lo < ends * 0.45) return { id: 'black', dur };
-  if (hi > 225 && hi > top + 35) return { id: 'white', dur };
-  if (hi > top + 38) return { id: 'flare', dur };
-  // Movement through the change: whips and slides keep a steady direction.
-  let dx = 0, dy = 0, z = 0, n = 0;
-  for (let i = a + 1; i <= b; i++) { const m = motion(f[i - 1], f[i]); if (m.gain > 1.5) { dx += m.dx; dy += m.dy; z += m.z - 1; n++; } }
-  const soft = Math.min(...inside.map((x) => x.sharp)) < Math.min(f[a].sharp, f[b].sharp) * 0.62;
-  if (n) { dx /= n; dy /= n; z /= n; }
-  if (n >= (b - a) * 0.4) {
-    if (Math.abs(z) > 0.05) return { id: z > 0 ? 'zoomin' : 'zoomout', dur };
-    if (Math.abs(dx) > 0.045 && Math.abs(dx) > Math.abs(dy)) return { id: soft ? 'whipL' : dx < 0 ? 'slideL' : 'slideR', dur };
-    if (Math.abs(dy) > 0.045) return { id: soft ? 'whipU' : dy < 0 ? 'slideU' : 'slideD', dur };
-  }
-  // A mix lands between its two ends at the middle; a wipe replaces the picture area by area.
-  const A = f[a].g, B = f[b].g, M = f[(a + b) >> 1].g;
-  let mixErr = 0, sideErr = 0, cnt = 0;
-  for (let i = 0; i < N; i++) { const d = Math.abs(A[i] - B[i]); if (d < 24) continue; cnt++; mixErr += Math.abs(M[i] - (A[i] + B[i]) / 2) / d; sideErr += Math.min(Math.abs(M[i] - A[i]), Math.abs(M[i] - B[i])) / d; }
-  if (cnt > 100) { if (sideErr / cnt < 0.13 && mixErr / cnt > 0.36) return { id: 'wipe', dur }; if (soft) return { id: 'blurmix', dur }; return { id: 'mix', dur }; }
-  return { id: soft ? 'blurmix' : 'mix', dur };
-};
-
-/** Finds shot changes in a list of frame features. Exported for the tests. */
-export const findShots = (f: Feat[]): { at: number; id: string; dur: number }[] => {
-  const n = f.length, d: number[] = [0];
-  for (let i = 1; i < n; i++) d.push(0.55 * histDiff(f[i - 1], f[i]) + 1.6 * pixDiff(f[i - 1], f[i]));
-  const out: { a: number; b: number }[] = [];
-  const med = (i: number) => { const w = d.slice(Math.max(1, i - 12), i).concat(d.slice(i + 1, i + 13)).sort((x, y) => x - y); return w[w.length >> 1] ?? 0; };
-  for (let i = 1; i < n; i++) if (d[i] > 0.16 && d[i] > med(i) * 3.2 && d[i] >= (d[i - 1] ?? 0) && d[i] >= (d[i + 1] ?? 0)) {
-    const back = f[Math.max(0, i - 3)], fwd = f[Math.min(n - 1, i + 3)];
-    // A flash returns to the same picture; a cut does not.
-    if (0.55 * histDiff(back, fwd) + 1.6 * pixDiff(back, fwd) > 0.13) out.push({ a: i - 1, b: i });
-  }
-  // Gradual changes: the picture keeps changing for several frames and ends up somewhere new.
-  for (let i = 1; i < n; i++) {
-    const base = Math.max(0.018, med(i) * 1.6);
-    if (d[i] < base) continue;
-    let j = i, gap = 0;
-    while (j + 1 < n && (d[j + 1] >= base || gap < 1)) { gap = d[j + 1] >= base ? 0 : gap + 1; j++; if (f[j].t - f[i].t > 1.6) break; }
-    j -= gap;
-    const a = i - 1, len = f[j].t - f[a].t;
-    if (len > 0.12 && len < 1.6) {
-      const far = 0.55 * histDiff(f[a], f[j]) + 1.6 * pixDiff(f[a], f[j]);
-      let sum = 0; for (let q = i; q <= j; q++) sum += d[q];
-      if (far > 0.2 && far > Math.max(...d.slice(i, j + 1)) * 1.25 && sum > 0.24) out.push({ a, b: j });
-    }
-    i = Math.max(i, j);
-  }
-  out.sort((x, y) => x.a - y.a);
-  // A sharp cut inside a gradual change belongs to it.
-  const merged: { a: number; b: number }[] = [];
-  for (const c of out) { const l = merged[merged.length - 1]; if (l && c.a <= l.b + 1) { l.a = Math.min(l.a, c.a); l.b = Math.max(l.b, c.b); } else merged.push({ ...c }); }
-  return merged.map(({ a, b }) => { const c = classify(f, a, b); return { at: (f[a].t + f[b].t) / 2, id: c.id, dur: c.dur }; });
-};
-export { feat };
-export type { Feat };
 
 export const studyVideo = async (m: Media, progress: (v: number) => void, cancelled: () => boolean): Promise<Study> => {
   if (!m.packets) throw new Error('Choose a video to study.');
-  const dur = Math.min(m.info.duration, 180), step = 1 / Math.min(30, Math.max(12, m.info.fps || 30));
-  const src = new FrameSource(m, 2), cv = new OffscreenCanvas(W, H), x = cv.getContext('2d', { willReadFrequently: true })!;
-  x.imageSmoothingQuality = 'medium';
-  const f: Feat[] = [];
-  try {
-    let last = '';
-    for (let t = 0; t < dur; t += step) {
-      if (cancelled()) throw new Error('cancelled');
-      await src.exact(t);
-      const b = src.best(t);
-      if (!b || b.key === last) continue;
-      last = b.key;
-      x.save(); x.translate(W / 2, H / 2); x.rotate((m.info.rotation * Math.PI) / 180); x.drawImage(b.img, -W / 2, -H / 2, W, H); x.restore();
-      f.push(feat(x.getImageData(0, 0, W, H).data, t));
-      if (f.length % 15 === 0) { progress((t / dur) * 0.85); await new Promise((r) => setTimeout(r)); }
-    }
-  } finally { src.close(); }
-  if (f.length < 4) throw new Error('This video is too short to study.');
-  const cuts = findShots(f);
-  const edges = [0, ...cuts.map((c) => c.at), dur];
-  const shots: StudyShot[] = [];
+  const { duration, rotation, width, height } = m.info, dur = Math.min(duration, STUDY_MAX);
+  if (dur < 1) throw new Error('This video is too short to study.');
+
+  // A first look at a few moments finds black bars or a blurred frame round the picture.
+  const looks: Uint8Array[] = [], src = new FrameSource(m, 1), first = new Sheet(D, 4, 2, (d) => looks.push(grey(d)));
+  try { for (let i = 0; i < 8; i++) { if (cancelled()) throw new Error('cancelled'); const t = (dur * (i + 0.5)) / 8; await src.exact(t); const b = src.best(t); if (b) first.add(b.img, rotation, t, NONE); } } finally { src.close(); }
+  first.read();
+  const bars = barsOf(looks);
+  progress(0.05);
+
+  const f: Feat[] = [], ds: Detail[] = [], step = 1 / 31, small = new Sheet(S, 8, 4, (d, t) => f.push(feat(d, t))), big = new Sheet(D, 4, 2, (d, t) => ds.push({ t, g: grey(d) }));
+  let next = -1, nextBig = -1, told = 0;
+  await walk(m, dur, (img, t) => {
+    if (t < next) return;
+    next = Math.max(t, next < 0 ? t : next) + step * 0.98 - 0.002;
+    small.add(img, rotation, t, bars);
+    if (t >= nextBig) { nextBig = t + 0.19; big.add(img, rotation, t, NONE); }
+    if (t - told > 0.4) { told = t; progress(0.05 + (t / dur) * 0.75); }
+  }, cancelled);
+  small.read(); big.read();
+  if (f.length < 8) throw new Error('This video is too short to study.');
+
+  const asp = (width * (1 - 2 * bars.left)) / (height * (1 - 2 * bars.top)), cuts = findShots(f, asp);
+  progress(0.86);
+  const edges = [0, ...cuts.map((c) => c.at), dur], shots: StudyShot[] = [];
   for (let s = 0; s + 1 < edges.length; s++) {
-    const a = edges[s] + (s ? cuts[s - 1].dur / 2 : 0), b = edges[s + 1] - (s < cuts.length ? cuts[s].dur / 2 : 0);
-    const fs = f.filter((q) => q.t >= a && q.t <= b);
-    let dx = 0, dy = 0, z = 1, shake = 0, moves = 0, still = 0, px = 0;
-    const hop = Math.max(1, Math.round(fs.length / 12));
-    for (let i = hop; i < fs.length; i += hop) {
-      const q = motion(fs[i - hop], fs[i]);
-      if (pixDiff(fs[i - hop], fs[i]) < 0.004) still++;
-      moves++;
-      if (q.gain > 0.8) { dx += q.dx; dy += q.dy; z *= q.z; if (Math.sign(q.dx) !== Math.sign(px) && Math.abs(q.dx) > 0.02) shake++; px = q.dx; }
-    }
-    // Brief bright frames that fall back again are flashes laid over the shot.
-    let flashes = 0;
-    for (let i = 2; i < fs.length - 2; i++) if (fs[i].luma > fs[i - 2].luma + 40 && fs[i].luma > fs[i + 2].luma + 40) { flashes++; i += 2; }
-    const avg = (k: (q: Feat) => number) => fs.reduce((v, q) => v + k(q), 0) / Math.max(1, fs.length);
-    shots.push({
-      dur: edges[s + 1] - edges[s], trans: s ? cuts[s - 1].id : '', transDur: s ? cuts[s - 1].dur : 0,
-      zoom: z, dx, dy, shaky: moves > 4 && shake / moves > 0.45, still: moves > 2 && still / moves > 0.8, flashes,
-      luma: avg((q) => q.luma) / 255, contrast: avg((q) => q.sd) / 255, sat: avg((q) => q.sat) / 255, warm: avg((q) => q.mean[0] - q.mean[2]) / 255, tint: avg((q) => (q.mean[0] + q.mean[2]) / 2 - q.mean[1]) / 255,
-    });
+    if (cancelled()) throw new Error('cancelled');
+    const pre = s ? cuts[s - 1] : null, post = cuts[s];
+    const a = edges[s] + (pre ? pre.dur / 2 : 0), b = edges[s + 1] - (post ? post.dur / 2 + 0.02 : 0), q = motionOf(f, a, b, asp);
+    const px = f.filter((x) => x.t >= a && x.t <= b), hop = Math.max(1, Math.floor(px.length / 6)), g = gradeOf((px.length ? px : [f[0]]).filter((_, i) => i % hop === 0).map((x) => x.rgb));
+    shots.push({ dur: edges[s + 1] - edges[s], trans: pre?.id ?? '', transDur: pre?.dur ?? 0, zoom: q.zoom, dx: q.dx, dy: q.dy, shaky: q.shaky, still: q.still, flashes: q.flashes.length, flashAt: q.flashes.map((t) => t + a - edges[s]), ramp: q.ramp, luma: g.luma, contrast: g.sd, sat: g.sat, warm: g.warm, tint: g.tint });
+    if (s % 6 === 5) await new Promise((r) => setTimeout(r));
   }
+  const grade = nearestLook(gradeOf(f.filter((_, i) => i % Math.max(1, Math.floor(f.length / 120)) === 0).map((x) => x.rgb)));
+  progress(0.92);
+  const words = wordsOf(ds, cuts, width / height);
+  progress(0.95);
+
   let bpm = 0, beats: number[] = [];
   if (m.audio && (await m.audio.canDecode().catch(() => false))) {
     const pk = new Peaks(await m.audio.getSampleRate());
+    let n = 0;
     for await (const s of new AudioSampleSink(m.audio).samples(0, dur)) {
       const l = new Float32Array(s.numberOfFrames); s.copyTo(l, { planeIndex: 0, format: 'f32-planar' }); s.close(); pk.push(l, l);
+      if (++n % 200 === 0) { if (cancelled()) throw new Error('cancelled'); await new Promise((r) => setTimeout(r)); }
     }
     ({ bpm, beats } = pk.beats());
   }
   progress(1);
-  return { duration: dur, width: m.info.width, height: m.info.height, shots, bpm, beats };
+  return { duration: dur, full: duration, width, height, shots, bpm, beats, bars, words, look: grade };
+};
+
+export interface Scan { t: number[]; sharp: number[]; motion: number[]; luma: number[]; people: number[]; cx: number[]; cy: number[] }
+/** A quick look through a clip for the automatic tools: about two moments a second, fewer in long videos. */
+export const scanClip = async (m: Media, look: ((c: OffscreenCanvas) => { share: number; cx: number; cy: number }) | null, progress: (v: number) => void, cancelled: () => boolean): Promise<Scan> => {
+  const o: Scan = { t: [], sharp: [], motion: [], luma: [], people: [], cx: [], cy: [] }, side = 256, cv = new OffscreenCanvas(side, side), x = cv.getContext('2d', { alpha: false })!, tiny = new OffscreenCanvas(S, S).getContext('2d', { alpha: false, willReadFrequently: true })!;
+  x.imageSmoothingQuality = 'medium'; tiny.imageSmoothingQuality = 'medium';
+  const dur = m.info.duration, gap = Math.max(0.4, dur / 240);
+  let last: Feat | null = null, shot = 0;
+  const see = (img: Img, t: number) => {
+    put(x, img, m.image ? 0 : m.info.rotation, 0, 0, side, NONE);
+    tiny.drawImage(cv, 0, 0, S, S);
+    const f = feat(tiny.getImageData(0, 0, S, S).data, t), p = look?.(cv) ?? { share: 0, cx: 0.5, cy: 0.5 };
+    let d = 0; if (last) for (let i = 0; i < f.g.length; i++) d += Math.abs(f.g[i] - last.g[i]);
+    o.t.push(t); o.sharp.push((f.gx + f.gy) / (f.sd + 12)); o.motion.push(last ? d / f.g.length / 255 / Math.max(0.2, t - last.t) : 0); o.luma.push(f.luma / 255); o.people.push(p.share); o.cx.push(p.cx); o.cy.push(p.cy);
+    if (o.motion.length === 2) o.motion[0] = o.motion[1];
+    last = f; progress(Math.min(1, t / Math.max(0.1, dur)));
+  };
+  if (m.image) { see(m.image, 0); return o; }
+  if (!m.packets) return o;
+  if (dur <= 40) { await walk(m, dur, (f, t) => { if (t >= shot) { shot = t + gap; see(f, t); } }, cancelled); return o; }
+  // Long files: only the frames that can be decoded on their own, so most of the file is skipped.
+  const keys: EncodedPacket[] = [];
+  for (let t = 0; t < dur; t += gap) { const k = await m.packets.getKeyPacket(t); if (k && keys[keys.length - 1]?.timestamp !== k.timestamp) keys.push(k); if (keys.length % 20 === 0 && cancelled()) throw new Error('cancelled'); }
+  const dec = new VideoDecoder({ output: (f) => { see(f, f.timestamp / 1e6); f.close(); }, error: () => {} });
+  try { dec.configure({ ...m.config!, hardwareAcceleration: 'no-preference' }); for (const k of keys) { if (cancelled()) throw new Error('cancelled'); dec.decode(k.toEncodedVideoChunk()); while (dec.decodeQueueSize > 4) await new Promise<void>((r) => { dec.ondequeue = () => r(); setTimeout(r, 60); }); } await dec.flush(); } finally { if (dec.state !== 'closed') dec.close(); }
+  return o;
 };

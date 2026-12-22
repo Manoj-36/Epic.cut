@@ -10,7 +10,7 @@ import { Cutout } from './cutout.ts';
 import { loadFonts } from './fonts.ts';
 import { exportProject } from './export.ts';
 import { makeDemo } from './demo.ts';
-import { studyVideo } from './study.ts';
+import { scanClip, studyVideo } from './study.ts';
 import type { FromWorker, ToWorker } from './protocol.ts';
 import { AudioSampleSink } from 'mediabunny';
 
@@ -148,6 +148,16 @@ const still = async () => {
 
 // Read back from the compositor, never from the canvas: taking a picture of a WebGL canvas makes Chrome drop the frame it was about to show.
 const ambient = () => { if (!eng.exporting) eng.comp.glow((d) => void createImageBitmap(new ImageData(d, 24, 24)).then((img) => post({ type: 'ambient', img }, [img]))); };
+
+// Compiles the shaders this project uses one at a time between other work, so no first use hitches.
+let compiling = false;
+const compile = () => {
+  if (compiling) return;
+  compiling = true;
+  const step = () => { if (!playing && !busy && !eng.exporting && !eng.comp.warm(eng.project)) { compiling = false; return; } setTimeout(step, playing || eng.exporting ? 300 : 12); };
+  setTimeout(step, 60);
+};
+
 
 // ---- playing ----
 const BLOCK = 9600; // 0.2 s
@@ -287,6 +297,21 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
     draw(at);
     return b;
   }),
+  /** One upright picture from a file, for the pickers' tiles and the auto tools. */
+  frame: async (_id, aid: string, t: number, side: number) => {
+    const m = eng.medias.get(aid);
+    if (!m || (!m.image && !m.packets)) return null;
+    const k = Math.min(1, side / Math.min(m.info.width, m.info.height)), w = Math.max(1, Math.round(m.info.width * k)), h = Math.max(1, Math.round(m.info.height * k));
+    const cv = new OffscreenCanvas(w, h), x = cv.getContext('2d')!, src = m.image ? null : new FrameSource(m, 1);
+    try {
+      await src?.exact(Math.min(t, Math.max(0, m.info.duration - 0.05)));
+      const img = m.image ?? src?.best(t)?.img;
+      if (!img) return null;
+      const r = m.info.rotation, turned = r % 180 !== 0, W = turned ? h : w, H = turned ? w : h;
+      x.translate(w / 2, h / 2); x.rotate((r * Math.PI) / 180); x.drawImage(img, -W / 2, -H / 2, W, H);
+      return cv.transferToImageBitmap();
+    } finally { src?.close(); }
+  },
   /** Small JPEG of whatever the preview shows, for the project list. */
   cover: () => alone(async () => {
     const t = Math.min(now, Math.max(0, projectDuration(eng.project!) - 1e-4));
@@ -316,6 +341,7 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
   export: async (id, o: never, toDisk: never) => { eng.exporting = true; return exportProject(eng, o, toDisk, (v) => self.postMessage({ type: 'progress', id, value: v }), () => cancels.has(id)); },
   cancel: async (_id, other: number) => { cancels.add(other); return true; },
   demo: async (id) => makeDemo((v) => self.postMessage({ type: 'progress', id, value: v })),
+  scan: async (id, aid: string) => { await eng.needCutout(); const cut = eng.comp.cutout; return scanClip(eng.medias.get(aid)!, cut && ((c) => cut.look(c)), (v) => self.postMessage({ type: 'progress', id, value: v }), () => cancels.has(id)); },
   study: async (id, aid: string) => studyVideo(eng.medias.get(aid)!, (v) => self.postMessage({ type: 'progress', id, value: v }), () => cancels.has(id)),
 };
 
@@ -328,10 +354,10 @@ self.onmessage = async (ev: MessageEvent<ToWorker>) => {
         eng.comp = new Compositor(m.canvas);
         post({ type: 'ready' });
         void loadFonts(m.base).then(() => { eng.comp.fontEpoch++; void still(); });
-        setTimeout(() => { if (!playing) eng.comp.warm(); }, 400);
+        setTimeout(compile, 400);
       } catch (e) { post({ type: 'fatal', message: String((e as Error).message ?? e) }); }
       break;
-    case 'project': eng.project = m.project; if (m.project.tracks.some((k) => k.clips.some((c) => c.cutout))) void eng.needCutout()?.then(() => { if (!playing) void still(); }); if (!playing) void still(); break;
+    case 'project': eng.project = m.project; compile(); if (m.project.tracks.some((k) => k.clips.some((c) => c.cutout))) void eng.needCutout()?.then(() => { if (!playing) void still(); }); if (!playing) void still(); break;
     case 'size': view = { w: m.w, h: m.h }; if (!playing && eng.project) void still(); break;
     case 'seek': now = m.t; if (!playing) void still(); break;
     case 'play': if (eng.project) void play(m.t, m.id); break;

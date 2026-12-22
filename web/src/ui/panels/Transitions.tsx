@@ -1,1 +1,31 @@
-export const Transitions = () => <div />;
+// Transitions: go on the cut before the selected clip, or on the cut nearest the playhead.
+import { TRANSITIONS } from '../../core/catalog.ts';
+import { fmtTime, mainTrack } from '../../core/model.ts';
+import { Btn, Empty, Slider } from '../kit.tsx';
+import { edit, editClip, player, select, toast, useStore, useTime } from '../store.ts';
+import { Grid } from './fx/Grid.tsx';
+
+let stop = 0;
+/** Plays just the change, so the choice can be seen at once. */
+const show = (at: number, dur: number) => { clearTimeout(stop); const was = at - dur / 2 - 0.25; player.pause(); player.seek(Math.max(0, was)); requestAnimationFrame(() => { player.play(Math.max(0, was)); stop = window.setTimeout(() => { if (player.playing) player.pause(); }, (dur + 0.7) * 1000); }); };
+
+export const Transitions = () => {
+  useTime();
+  const cs = useStore((s) => mainTrack(s.project).clips), sel = useStore((s) => s.sel.at(-1));
+  if (cs.length < 2) return <Empty icon="transitions">A transition joins two clips. Add another clip, or split this one, and choose how one becomes the next.</Empty>;
+  let i = cs.findIndex((c) => c.id === sel);
+  if (i < 1) { const t = i === 0 ? cs[1].start : player.now(); i = 1; for (let k = 2; k < cs.length; k++) if (Math.abs(cs[k].start - t) < Math.abs(cs[i].start - t)) i = k; }
+  const c = cs[i], dur = c.trans?.dur ?? 0.6, max = Math.min(3, Math.min(cs[i - 1].dur, c.dur) * 0.9);
+  const pick = (id: string) => { editClip(c.id, (x) => { x.trans = id ? { id, dur: Math.min(dur, max) } : null; }); if (id) show(c.start, Math.min(dur, max)); };
+  const go = (d: number) => { const k = Math.min(cs.length - 1, Math.max(1, i + d)); select(cs[k].id); player.seek(cs[k].start); };
+  const all = () => { const q = c.trans; edit((p) => { mainTrack(p).clips.forEach((x, k) => { if (k) x.trans = q && { ...q }; }); }); toast(q ? 'Every cut now has this transition.' : 'All transitions removed.'); };
+  return (
+    <>
+      <div className="fx-where"><span>Cut {i} of {cs.length - 1} at <b>{fmtTime(c.start)}</b></span><Btn icon="back" title="Cut before" disabled={i <= 1} onClick={() => go(-1)} /><Btn icon="next" title="Next cut" disabled={i >= cs.length - 1} onClick={() => go(1)} /></div>
+      <Grid kind="transition" items={TRANSITIONS} value={c.trans?.id ?? ''} none onPick={pick}>
+        {c.trans && <Slider label="Length" value={dur} min={0.1} max={Math.max(0.2, max)} step={0.05} reset={0.6} fmt={(v) => `${v.toFixed(2)}s`} parse={parseFloat} onChange={(v) => editClip(c.id, (x) => { if (x.trans) x.trans.dur = v; }, 'trans')} />}
+      </Grid>
+      <div className="fx-acts"><Btn icon="copy" onClick={all}>{c.trans ? 'Use on all cuts' : 'Remove from all cuts'}</Btn></div>
+    </>
+  );
+};
