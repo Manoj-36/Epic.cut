@@ -64,10 +64,11 @@ const keepNext = async () => {
       if (filesOk) await disk(`media/${a.id}`, b, (at) => put({ copying: { name: a.name, at } }));
       else await write('blobs', a.id, b);
       await write('files', a.id, { id: a.id, name: a.name, type: b.type, size: b.size, where: filesOk ? 'opfs' : 'db' } satisfies FileRecord);
+      if (shelf.loose.includes(a.id)) put({ loose: shelf.loose.filter((x) => x !== a.id) });
     } catch (e) {
       // Some browsers give a full disk another name, so the room that is left counts too.
       const left = await navigator.storage?.estimate?.().then((q) => (q.quota ?? Infinity) - (q.usage ?? 0), () => Infinity) ?? Infinity, full = (e as Error).name === 'QuotaExceededError' || left < b.size * 1.02;
-      put({ loose: [...shelf.loose, a.id] }); failed.push({ a, b });
+      put({ loose: [...new Set([...shelf.loose, a.id])] }); failed.push({ a, b });
       toast(full ? `Not enough space to keep "${a.name}". You can edit with it now, but it will be missing next time.` : `"${a.name}" could not be kept on this device. It works until you close this page.`, { bad: true, action: full ? { label: 'Free up space', run: () => void freeSpace() } : undefined });
     }
   }
@@ -282,7 +283,7 @@ export const freeSpace = async () => {
     for (const f of await listDir('light')) if (!open.has(f.name.replace(/\.mp4$/, ''))) { freed += f.size; await disk(`light/${f.name}`, null).catch(() => {}); }
     if (!get().exportOpen) for (const f of await listDir('exports')) { freed += f.size; await disk(`exports/${f.name}`, null).catch(() => {}); }
   }
-  if (failed.length) { queue.push(...failed.splice(0)); put({ loose: [] }); await keepNext(); }
+  if (failed.length) { queue.push(...failed.splice(0)); await keepNext(); }
   await measure();
   toast(freed > 5e5 ? `Freed ${mb(freed)}` : 'Nothing to clean up. Deleting old projects frees the most.');
   return freed;

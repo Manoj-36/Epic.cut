@@ -429,7 +429,12 @@ export class TimelineView {
       if (g.hit.k === 'key' && (!coarse || (this.isChosen(g.hit) && Math.abs(dx) > Math.abs(dy)))) { this.beginKeys(g.hit, pt.x0); this.wake(); return; }
       if (coarse) { const h = Math.hypot(dx, dy) / 7; this.pan(pt.x0 + dx / h, pt.y0 + dy / h, Math.abs(dx) >= Math.abs(dy) || !this.maxSy ? 1 : 0); return; }
       if (g.hit.k === 'clip') { if (g.add) select(g.hit.id, true); this.beginMove(g.hit.id, pt.x0, pt.y0); } else if (g.hit.k === 'empty') this.g = { m: 'marquee', t0: this.T(pt.x0), y0: pt.y0 + this.sy, keep: g.add ? get().sel : [] };
-      else return;
+      else if (g.hit.k === 'cut') { // the button on a cut lies over both clips' edges: a click opens it, a drag trims
+        const id = g.hit.id, cs = mainTrack(get().project).clips, i = cs.findIndex((c) => c.id === id), sel = get().sel.at(-1);
+        if (i < 1 || this.rows.find((r) => r.kind === 'main')?.track.locked) return;
+        const left = sel === cs[i - 1].id || (sel !== id && pt.x0 < this.X(cs[i].start));
+        this.beginTrim(left ? cs[i - 1].id : id, left ? 'r' : 'l', pt.x0);
+      } else return;
     }
     if (this.g) this.wake();
   };
