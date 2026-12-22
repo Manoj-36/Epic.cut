@@ -78,13 +78,15 @@ export const usePreview = (ref: RefObject<HTMLCanvasElement | null>, kind: Kind,
       const t0 = performance.now(), quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const step = async () => {
         if (!on) return;
-        const s = (performance.now() - t0) / 1000;
+        // The real preview comes first: tiles rest while it plays.
+        if (player.playing || document.hidden) { playing = window.setTimeout(() => void step(), 250); return; }
+        const was = performance.now(), s = (was - t0) / 1000;
         const b = await ask(kind, id, kind === 'transition' ? Math.min(0.999, Math.max(0, (s % LOOP) / LOOP * 1.4 - 0.2)) : kind === 'template' ? s : s + 0.05, { w, h, template });
         show(b); b?.close();
-        if (on && b) playing = requestAnimationFrame(() => void step());
+        if (on && b) playing = window.setTimeout(() => void step(), Math.max(4, 33 - (performance.now() - was)));
       };
       if (quiet) void poster(); else void step();
-      return () => { on = false; cancelAnimationFrame(playing); };
+      return () => { on = false; clearTimeout(playing); };
     }
     if (shown.current) { void poster(); return () => { on = false; }; }
     const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { shown.current = true; io.disconnect(); void poster(); } }, { rootMargin: '80px' });

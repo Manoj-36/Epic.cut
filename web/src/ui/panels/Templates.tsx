@@ -1,7 +1,7 @@
 // Templates: study a finished video and keep its edit, use a ready-made one, or save your own.
 import { useEffect, useRef, useState } from 'react';
 import { FILTERS, TRANSITIONS } from '../../core/catalog.ts';
-import { type Asset, fmtTime } from '../../core/model.ts';
+import { type Asset, fmtTime, mainTrack } from '../../core/model.ts';
 import { type Study, type Template, applyTemplate, readTemplate, templateFrom, templateOf } from '../../core/template.ts';
 import { Btn, Chips, Section } from '../kit.tsx';
 import { Icon } from '../icons.tsx';
@@ -69,7 +69,8 @@ export const Templates = () => {
   const [work, setWork] = useState<{ name: string; at: number; id: number } | null>(null), [found, setFound] = useState<{ s: Study; t: Template } | null>(null);
   const [group, setGroup] = useState('all'), [open, setOpen] = useState<Template | null>(null), [use, setUse] = useState<Template | null>(null);
   const top = useRef<HTMLDivElement>(null);
-  useEffect(() => { void takeSample(); }, []);
+  const from = useStore((s) => mainTrack(s.project).clips.map((c) => c.assetId).join());
+  useEffect(() => { void takeSample(); }, [from]);
   const study = async (a: Asset) => {
     player.pause(); setFound(null);
     const name = a.name.replace(/\.\w+$/, ''), job = player.remote.call<Study>('study', [a.id], ((at: number) => setWork((w) => w && { ...w, at })) as never);

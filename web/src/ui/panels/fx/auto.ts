@@ -1,7 +1,7 @@
 // The automatic tools: cut to the beat, make a reel, fix colours, follow the person into a new shape.
 // The number work is in small pure functions, so it can be tested without a browser.
-import { type Adjust, type Asset, type Clip, type Key, type Project, RATIOS, clamp, clipEnd, findClip, isTimed, mainTrack, newTrack, retime, sourceTime } from '../../../core/model.ts';
-import { clipFromAsset, cutToBeats, normalize } from '../../../core/ops.ts';
+import { type Adjust, type Asset, type Clip, type Key, type Project, RATIOS, clamp, clipEnd, findClip, isTimed, mainTrack, newTrack, retime, sourceTime, stretch } from '../../../core/model.ts';
+import { clipFromAsset, normalize } from '../../../core/ops.ts';
 import { fitted } from '../../../core/geometry.ts';
 import { type Sound, edit, get, player } from '../../store.ts';
 
@@ -18,12 +18,25 @@ export const timelineBeats = (p: Project, sound: Record<string, Sound>): number[
   if (!c || c.curve || c.reverse) return [];
   return sound[c.assetId!].beats.map((b) => c.start + (b - c.in) / c.speed).filter((t) => t >= c.start - 1e-3 && t <= clipEnd(c) + 1e-3);
 };
+/** Moves the end of each clip to the nearest of the given beats, without running past the end of its file. */
+export const snapCuts = (p: Project, beats: number[], every: number) => {
+  const pts = beats.filter((_, i) => i % every === 0), cs = mainTrack(p).clips;
+  let t = 0;
+  cs.forEach((c, i) => {
+    if (i < cs.length - 1) {
+      const k = isTimed(c) ? stretch(c) : 1, len = p.assets.find((a) => a.id === c.assetId)?.duration ?? c.in + c.span, most = isTimed(c) ? (c.reverse ? c.in + c.span : len - c.in) * k : Infinity;
+      const to = pts.filter((b) => b > t + 0.3 && b <= t + most + 1e-3).sort((a, b) => Math.abs(a - t - c.dur) - Math.abs(b - t - c.dur))[0];
+      if (to !== undefined) { if (isTimed(c)) { const span = Math.min((to - t) / k, most / k); if (c.reverse) c.in += c.span - span; c.span = span; retime(c); } else c.dur = to - t; }
+    }
+    t += c.dur;
+  });
+};
 /** Moves every cut on the main track to a beat. Returns how many cuts moved, or a reason why not. */
 export const autoBeat = (every = 2): number | string => {
   const s = get(), beats = timelineBeats(s.project, s.sound), cs = mainTrack(s.project).clips;
   if (cs.length < 2) return 'Add at least two clips first.';
   if (!beats.length) return Object.values(s.sound).some((x) => !x.peaks.length) ? 'Still listening to the music. Try again in a moment.' : 'Add a song with a clear beat first.';
-  edit((p) => cutToBeats(p, beats, every));
+  edit((p) => snapCuts(p, beats, every));
   const now = mainTrack(get().project).clips; return now.filter((c, i) => i && beats.some((b) => Math.abs(b - c.start) < 0.04)).length;
 };
 

@@ -8,7 +8,7 @@ export interface Study {
   duration: number; full?: number; width: number; height: number; shots: StudyShot[]; bpm: number; beats: number[];
   bars?: { kind: 'none' | 'color' | 'blur'; top: number; left: number };
   words?: { start: number; end: number; x: number; y: number; w: number; h: number }[];
-  look?: { filter: string; adjust: Partial<typeof ZERO_ADJUST> };
+  look?: { filter: string; adjust: Partial<typeof ZERO_ADJUST>; amount?: number };
 }
 
 export interface Slot {
@@ -60,7 +60,7 @@ export const templateFrom = (s: Study, name: string, id: string): Template => {
     style: { font: 'Poppins', weight: 800, stroke: 0.06, size: Math.round(clamp(w.h * ratio.h * 0.62, 44, 190)) },
   }));
   return {
-    v: 1, id, name, ratio: ratio.id, duration, bpm: s.bpm, filter: s.look?.filter ?? '', adjust: { ...ZERO_ADJUST, ...s.look?.adjust }, slots, clipCount: slots.length, filterAmount: 0.85,
+    v: 1, id, name, ratio: ratio.id, duration, bpm: s.bpm, filter: s.look?.filter ?? '', adjust: { ...ZERO_ADJUST, ...s.look?.adjust }, slots, clipCount: slots.length, filterAmount: s.look?.amount ?? 0.85,
     ...(texts.length ? { texts } : {}), ...(fx.length ? { fx } : {}), ...(bars?.kind === 'blur' ? { bg: { type: 'blur', color: '#000000', color2: '#30343c' } as Background, fit: 'contain' as const } : {}), made: Date.now(),
   };
 };

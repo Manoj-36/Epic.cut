@@ -452,6 +452,7 @@ export const barsOf = (ds: Uint8Array[]): Bars => {
 };
 
 export interface Words { start: number; end: number; x: number; y: number; w: number; h: number } // place and size as shares of the frame, x and y at the middle
+const cx0 = (a: number, b: number) => (a + b) / 2 / D;
 const C = 16, CELL = D / C;
 /** Finds words or stickers laid over the picture: sharp, still shapes that appear, stay and go apart from what is behind them. */
 export const wordsOf = (ds: Detail[], cuts: Cut[], asp = 1): Words[] => {
@@ -459,54 +460,48 @@ export const wordsOf = (ds: Detail[], cuts: Cut[], asp = 1): Words[] => {
   if (n < 4) return [];
   const grad = ds.map(({ g }) => { const o = new Uint8Array(D * D); for (let y = 1; y < D - 1; y++) for (let x = 1; x < D - 1; x++) { const i = y * D + x; o[i] = Math.min(255, Math.abs(g[i + 1] - g[i - 1]) + Math.abs(g[i + D] - g[i - D])); } return o; });
   const joined = (k: number) => cuts.some((c) => c.at > ds[k].t - 1e-3 && c.at <= ds[k + 1].t + 1e-3 || (c.dur > 0 && c.at - c.dur / 2 < ds[k + 1].t && c.at + c.dur / 2 > ds[k].t));
-  const cell = (k: number, j: number, c: number) => { // strong pixels in the cell at sample k, and how much they moved to sample j
-    let s = 0, m = 0; const cx = (c % C) * CELL, cy = ((c / C) | 0) * CELL;
-    for (let y = cy; y < cy + CELL; y++) for (let x = cx; x < cx + CELL; x++) { const i = y * D + x; if (grad[k][i] > 70) { s++; m += Math.abs(ds[k].g[i] - ds[j].g[i]); } }
-    return { s, m: s ? m / s : 255 };
-  };
   const found: Words[] = [];
-  const track = (k: number, cells: number[]): [number, number] => {
-    const px: number[] = [];
-    for (const c of cells) for (let y = 0; y < CELL; y++) for (let x = 0; x < CELL; x++) { const i = (((c / C) | 0) * CELL + y) * D + (c % C) * CELL + x; if (grad[k][i] > 70) px.push(i); }
-    const same = (j: number) => { let bad = 0; for (const i of px) if (Math.abs(ds[j].g[i] - ds[k].g[i]) > 42) bad++; return bad < px.length * 0.3; };
+  const track = (k: number, px: number[]): [number, number] => {
+    const same = (j: number) => { let bad = 0; for (const i of px) if (Math.abs(ds[j].g[i] - ds[k].g[i]) > 42) bad++; return bad < px.length * 0.32; };
     let a = k, b = k;
     while (a > 0 && (same(a - 1) || (a > 1 && same(a - 2)))) a--;
     while (b < n - 1 && (same(b + 1) || (b < n - 2 && same(b + 2)))) b++;
     return [a, b];
   };
-  const take = (k: number, cells: Set<number>, solid: boolean) => {
+  /** px: the points that carry the shape at sample k. solid: seen on both sides of a cut, not arriving inside a shot. */
+  const take = (k: number, px: number[], solid: boolean) => {
+    const by = new Map<number, number[]>();
+    for (const i of px) { const c = ((i / D / CELL) | 0) * C + (((i % D) / CELL) | 0); const l = by.get(c); if (l) l.push(i); else by.set(c, [i]); }
+    const cells = new Set([...by].filter(([, l]) => l.length >= 6).map(([c]) => c));
+    if (cells.size > C * C * 0.4) return;
     // Groups of neighbouring cells, wider than tall, are lines of words.
     while (cells.size) {
       const q = [cells.values().next().value as number], g: number[] = []; cells.delete(q[0]);
       while (q.length) { const c = q.pop()!; g.push(c); for (const dy of [-1, 0, 1]) for (const dx of [-2, -1, 0, 1, 2]) { const X = (c % C) + dx, Y = ((c / C) | 0) + dy, z = Y * C + X; if (X >= 0 && X < C && Y >= 0 && Y < C && cells.has(z)) { cells.delete(z); q.push(z); } } }
-      const xs = g.map((c) => c % C), ys = g.map((c) => (c / C) | 0), x0 = Math.min(...xs), x1 = Math.max(...xs) + 1, y0 = Math.min(...ys), y1 = Math.max(...ys) + 1;
-      const w = (x1 - x0) / C, h = (y1 - y0) / C;
-      if (g.length < 3 || w < 0.17 || h > 0.4 || w > 0.95 || w * asp < h * 0.9 || g.length < (x1 - x0) * (y1 - y0) * 0.4) continue;
-      const [a, b] = track(k, g), start = a === 0 ? 0 : (ds[a - 1].t + ds[a].t) / 2, end = b === n - 1 ? ds[b].t : (ds[b].t + ds[b + 1].t) / 2;
+      const pts = g.flatMap((c) => by.get(c)!), xs = pts.map((i) => i % D).sort((a, b) => a - b), ys = pts.map((i) => (i / D) | 0).sort((a, b) => a - b), at = (v: number[], p: number) => v[Math.floor((v.length - 1) * p)];
+      const x0 = at(xs, 0.01), x1 = at(xs, 0.99) + 1, y0 = at(ys, 0.02), y1 = at(ys, 0.98) + 1, w = (x1 - x0) / D, h = (y1 - y0) / D;
+      if (pts.length < 40 || w < 0.12 || h > 0.3 || w > 0.95 || w * asp < h * 0.9 || h < 0.02) continue;
+      // Letters are filled with one light colour and stand against something darker.
+      const val = pts.map((i) => ds[k].g[i]).sort((a, b) => a - b), V = at(val, 0.9), fill = pts.filter((i) => ds[k].g[i] > V - 24).length / pts.length, dark = pts.filter((i) => ds[k].g[i] < V - 70).length / pts.length;
+      if (V < 165 || fill < 0.22 || dark < 0.12) continue;
+      // A row through a line of letters goes light and dark many times; an object does so once or twice.
+      let turns = 0, rows = 0; for (let y = Math.max(1, y0); y < y1; y++) { let c = 0, was = ds[k].g[y * D + x0] > V - 40; for (let x = x0 + 1; x < x1; x++) { const on = ds[k].g[y * D + x] > V - 40; if (on !== was) c++; was = on; } if (y + 2 < y1) turns = Math.max(turns, c); if (c >= 6) rows++; }
+      trace?.('words', solid, ds[k].t, cx0(x0, x1), cx0(y0, y1), w, h, turns, fill, dark);
+      if (turns < 8 || turns < (x1 - x0) / 9 || rows < (y1 - y0) * (h > 0.15 ? 0.62 : 0.4)) continue;
+      const [a, b] = track(k, pts), start = a === 0 ? 0 : (ds[a - 1].t + ds[a].t) / 2, end = b === n - 1 ? ds[b].t : (ds[b].t + ds[b + 1].t) / 2;
       if (end - start < 0.45) continue;
-      // Letters are filled with one light colour that was not there before.
-      const inside: number[] = []; for (let y = y0 * CELL; y < y1 * CELL; y++) for (let x = x0 * CELL; x < x1 * CELL; x++) inside.push(y * D + x);
-      const V = inside.map((i) => ds[k].g[i]).sort((p, q) => p - q)[Math.floor(inside.length * 0.965)], fill = inside.filter((i) => ds[k].g[i] > V - 26), rest = inside.filter((i) => ds[k].g[i] <= V - 26);
-      const share = (j: number) => fill.filter((i) => Math.abs(ds[j].g[i] - V) < 30).length / fill.length, mean = rest.reduce((p, i) => p + ds[k].g[i], 0) / Math.max(1, rest.length);
-      if (V < 165 || fill.length < inside.length * 0.06 || fill.length > inside.length * 0.55 || mean > V - 62) continue;
-      if (share(Math.min(n - 1, k + 1)) < 0.8 || (!solid && share(k - 1) > 0.45) || (solid && share(k - 1) < 0.75)) continue;
       // Something fixed in the scene goes when the shot goes. Only words that outlast a cut, or arrive inside a shot, count.
       if (solid && !cuts.some((c) => c.at - c.dur / 2 > ds[a].t && c.at + c.dur / 2 < ds[b].t)) continue;
-      const hit = found.find((f) => f.start < end - 0.15 && f.end > start + 0.15 && Math.abs(f.y - (y0 + y1) / 2 / C) < Math.max(h, f.h) * 0.8 && Math.abs(f.x - (x0 + x1) / 2 / C) < 0.35);
+      const cx = (x0 + x1) / 2 / D, cy = (y0 + y1) / 2 / D;
+      const hit = found.find((f) => f.start < end - 0.15 && f.end > start + 0.15 && Math.abs(f.y - cy) < Math.max(h, f.h) * 0.9 + 0.02 && Math.abs(f.x - cx) < 0.4);
       if (hit) { hit.start = Math.min(hit.start, start); hit.end = Math.max(hit.end, end); continue; }
-      found.push({ start, end, x: (x0 + x1) / 2 / C, y: (y0 + y1) / 2 / C, w, h });
+      found.push({ start, end, x: cx, y: cy, w, h });
     }
   };
   for (let k = 0; k + 2 < n; k++) {
-    const cells = new Set<number>();
-    if (joined(k)) {
-      for (let c = 0; c < C * C; c++) { const q = cell(k + 1, k, c); if (q.s >= 7 && q.m < 22) cells.add(c); }
-      if (cells.size < C * C * 0.45) take(k + 1, cells, true);
-    } else if (!joined(k + 1)) {
-      let moved = 0;
-      for (let c = 0; c < C * C; c++) { const q = cell(k + 1, k + 2, c), p = cell(k + 1, k, c); if (q.s >= 7 && p.m > 45) moved++; if (q.s >= 7 && q.m < 22 && p.m > 45 && cell(k, k + 1, c).s < q.s * 1.6) cells.add(c); }
-      if (moved < C * C * 0.3) take(k + 1, cells, false);
-    }
+    const p = ds[k].g, q = ds[k + 1].g, r = ds[k + 2].g, u = ds[Math.min(n - 1, k + 3)].g, px: number[] = [];
+    if (joined(k)) { for (let i = D; i < D * D - D; i++) if (grad[k][i] > 70 && grad[k + 1][i] > 70 && Math.abs(p[i] - q[i]) < 14 && Math.abs(q[i] - r[i]) < 20) px.push(i); take(k + 1, px, true); }
+    else if (!joined(k + 1)) { let moved = 0; for (let i = D; i < D * D - D; i++) if (Math.abs(p[i] - q[i]) > 34) { moved++; if (Math.abs(q[i] - r[i]) < 16 && Math.abs(q[i] - u[i]) < 22) px.push(i); } if (moved < D * D * 0.35) take(k + 1, px, false); }
   }
   return found.sort((a, b) => a.start - b.start);
 };
@@ -546,14 +541,14 @@ const PLAIN: [number, number, number][] = [[0.78, 0.6, 0.5], [0.55, 0.39, 0.3], 
 const gap = (a: Grade, b: Grade) => Math.hypot((a.warm - b.warm) * 1.5, (a.tint - b.tint) * 3, (a.sat - b.sat) * 1.1, (a.sd - b.sd) * 1.2, (a.luma - b.luma) * 0.4, (a.lift - b.lift) * 1.6, (a.sh[0] - b.sh[0]) * 0.7, (a.sh[1] - b.sh[1]) * 1.4, (a.hi[0] - b.hi[0]) * 0.8, (a.hi[1] - b.hi[1]) * 1.6);
 let looks: { id: string; g: Grade }[] | null = null;
 /** The filter whose effect on everyday colours comes closest to this grade, or '' when plain footage is as close. */
-export const nearestLook = (g: Grade): { filter: string; adjust: Partial<typeof ZERO_ADJUST> } => {
+export const nearestLook = (g: Grade): { filter: string; adjust: Partial<typeof ZERO_ADJUST>; amount?: number } => {
   const of = (look: Look, id: string) => gradeOf([PLAIN.flatMap((c) => gradePixel(c, lookOf({ ...ZERO_ADJUST, ...pick(look) }, id, 1)).map((v) => v * 255))]);
   looks ??= [{ id: '', g: of({}, '') }, ...FILTERS.map((f) => ({ id: f.id, g: of({}, f.id) }))];
   const plain = looks[0], base = gap(g, plain.g);
   const mono = g.sat < 0.05;
-  let best = { id: '', d: mono ? 9 : base * 0.72 };
+  let best = { id: '', d: mono ? 9 : base < 0.2 ? 0 : base * 0.72 };
   for (const l of looks.slice(1)) { if (mono !== l.g.sat < 0.06 && l.id !== 'sepia') continue; const d = gap(g, l.g); if (d < best.d) best = { id: l.id, d }; }
-  if (best.id) return { filter: best.id, adjust: {} };
+  if (best.id) return { filter: best.id, adjust: {}, amount: mono ? 1 : Math.round(clamp(0.35 + (base - 0.2) * 1.8, 0.35, 0.95) * 100) / 100 }; // a faint grade is copied faintly
   if (base < 0.16) return { filter: '', adjust: {} };
   const r = (v: number) => Math.round(clamp(v, -0.5, 0.5) * 100) / 100;
   return { filter: '', adjust: { temp: r((g.warm - plain.g.warm) * 1.4), tint: r((g.tint - plain.g.tint) * 3), saturation: r((g.sat - plain.g.sat) * 2.2), contrast: r((g.sd - plain.g.sd) * 2), fade: Math.max(0, r((g.lift - plain.g.lift) * 4)) } };

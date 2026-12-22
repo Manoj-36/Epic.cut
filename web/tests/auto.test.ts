@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('../src/ui/store.ts', () => ({ get: () => ({}), edit: () => {}, player: {} }));
-import { bestMoments, calmPath, colourFor, reelTimes, reframeClip, timelineBeats } from '../src/ui/panels/fx/auto.ts';
-import { type Asset, keyed, newClip, newProject, newTrack } from '../src/core/model.ts';
+import { bestMoments, calmPath, colourFor, reelTimes, reframeClip, snapCuts, timelineBeats } from '../src/ui/panels/fx/auto.ts';
+import { type Asset, keyed, newClip, mainTrack, newProject, newTrack } from '../src/core/model.ts';
 
 const flat = (r: number, g: number, b: number) => { const o: number[] = []; for (let i = 0; i < 400; i++) { const k = 0.3 + (i / 400) * 1.2; o.push(r * k, g * k, b * k, 255); } return o; };
 describe('auto tools', () => {
@@ -20,5 +20,6 @@ describe('auto tools', () => {
     const room = ((1920 * (1920 / 1080)) / 1080 - 1) / 2; for (const x of [0, 2, 4, 6, 8]) expect(Math.abs(keyed(c, 'x', x))).toBeLessThanOrEqual(room + 1e-6); expect(keyed(c, 'x', 0.2)).toBeGreaterThan(0.5); expect(keyed(c, 'x', 7.8)).toBeLessThan(-0.5);
     expect(calmPath([0, 1, 2], [0.5, 0.505, 0.5]).length).toBe(1);
   });
+  it('moves each cut to its nearest beat, within the file', () => { const p = newProject(); p.assets = [{ id: 'a', duration: 10 } as Asset]; mainTrack(p).clips = [4.2, 2.9, 3].map((d) => newClip('video', { assetId: 'a', dur: d, span: d })); snapCuts(p, Array.from({ length: 40 }, (_, i) => i * 0.5), 2); expect(mainTrack(p).clips.map((c) => c.dur)).toEqual([4, 3, 3]); });
   it('maps the beats of a song to the timeline', () => { const p = newProject(), k = newTrack('audio'); k.clips.push(newClip('audio', { assetId: 'm', start: 2, in: 1, span: 4, dur: 4 })); p.tracks.push(k); expect(timelineBeats(p, { m: { peaks: new Uint8Array(1), bpm: 60, beats: [0, 1, 2, 3, 4, 5, 6] } })).toEqual([2, 3, 4, 5, 6]); });
 });

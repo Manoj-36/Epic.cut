@@ -20,7 +20,7 @@
 @media (max-width: 860px) {
   /* The sheet is short: keep the controls to one line each so the pictures get the room. */
   .fx { gap: 8px; } .fx-chips { display: flex; align-items: center; gap: 2px; margin-left: -8px; } .fx-chips > .chips { flex: 1; } .fx-chips > .btn { flex: none; width: 40px; }
-  .fx-find { padding-right: 0; } .fx-grid { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); }
+  .fx-find { padding-right: 0; } .fx-find input::-webkit-search-cancel-button { display: none; } .fx-grid { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); }
   .fx-bar { display: flex; align-items: center; gap: 4px; } .fx-bar-top { min-height: 0; } .fx-bar-top b { display: none; } .fx-fav { margin: 0 0 0 -10px; } .fx-bar .slider { flex: 1; padding: 0; }
   .fx-bar .slider { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; } .fx-bar .slider-top { display: contents; } .fx-bar .slider-top label { order: 0; } .fx-bar .slider input[type=range] { order: 1; } .fx-bar .slider .num { order: 2; }
   .fx-use .fx-bar { display: block; } .fx-where { margin-bottom: 2px; } .fx-seg { margin-bottom: 8px; }

@@ -3,6 +3,8 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { Btn, Chips } from '../../kit.tsx';
 import { Icon } from '../../icons.tsx';
 import { usePhone } from '../../phone.ts';
+import { mainTrack } from '../../../core/model.ts';
+import { useStore } from '../../store.ts';
 import { takeSample, usePreview } from './preview.ts';
 import type { Kind } from './preview.worker.ts';
 import '../fx.css';
@@ -29,7 +31,8 @@ const FxTile = ({ kind, item, on, star, onPick }: { kind: Kind; item: Item; on: 
 
 export const Grid = ({ kind, items, value, onPick, none, children }: { kind: Kind; items: Item[]; value: string; onPick: (id: string) => void; none?: boolean; children?: ReactNode }) => {
   const [group, setGroup] = useState('all'), [q, setQ] = useState(''), { stars, toggle } = useStars(kind), phone = usePhone(), [looking, setLooking] = useState(false), box = !phone || looking;
-  useEffect(() => { void takeSample(); }, []);
+  const from = useStore((s) => `${mainTrack(s.project).clips.map((c) => c.assetId).join()}|${s.sel.at(-1)}`);
+  useEffect(() => { void takeSample(); }, [from]);
   const groups = useMemo(() => [...new Set(items.map((i) => i.group))], [items]), find = q.trim().toLowerCase();
   const list = find ? items.filter((i) => `${i.name} ${i.group}`.toLowerCase().includes(find)) : group === 'stars' ? stars.map((s) => items.find((i) => i.id === s)).filter((i): i is Item => !!i) : group === 'all' ? items : items.filter((i) => i.group === group);
   return (
