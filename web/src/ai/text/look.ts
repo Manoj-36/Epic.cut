@@ -122,9 +122,9 @@ export const lookOf = (ps: Patch[], pad: number, known?: Yuv): Look[] => {
     if (holes.length < area(t.m) * 0.45) return null;
     // Its own colours, away from the soft rims, at the first and the last moment.
     const rimOff = distance(t.m, w, h), core = holes.filter((i) => rimOff[i] >= 2); if (core.length < 40) return null;
-    const cs = [...new Set([ps[0], ps[ps.length - 1]])].flatMap((p) => palette(p.d, n, core, 4)).filter((q) => q.n > 8 && gap(q.c, t.c) > 45).map((q) => q.c).slice(0, 7), fits = (i: number, a: Yuv, b: Yuv) => { for (const p of ps) if (far(p.d, n, i, a) > 42 && far(p.d, n, i, b) > 42) return false; return true; }, some = core.filter((_, i) => i % Math.max(1, core.length >> 9) === 0), share = (a: Yuv, b: Yuv) => some.reduce((k, i) => k + (fits(i, a, b) ? 1 : 0), 0) / some.length;
+    const cs = [...new Set([ps[0], ps[ps.length - 1]])].flatMap((p) => palette(p.d, n, core, 4)).filter((q) => q.n > 8 && gap(q.c, t.c) > 45).map((q) => q.c).slice(0, 7), fits = (i: number, a: Yuv, b: Yuv) => { for (const p of ps) if (far(p.d, n, i, a) > 58 && far(p.d, n, i, b) > 58) return false; return true; }, some = core.filter((_, i) => i % Math.max(1, core.length >> 9) === 0), share = (a: Yuv, b: Yuv) => some.reduce((k, i) => k + (fits(i, a, b) ? 1 : 0), 0) / some.length;
     let one: Yuv | null = null, two: Yuv | undefined, top = 0; for (const c of cs) { const k = share(c, c); if (k > top) { top = k; one = c; } }
-    if (!one) return null; let pair = top + 0.14; for (const a of cs) for (const b of cs) if (a !== b && gap(a, b) > 50) { const k = share(a, b); if (k > pair) { pair = k; one = a; two = b; } }
+    if (!one) return null; let pair = top + 0.05; for (const a of cs) for (const b of cs) if (a !== b && gap(a, b) > 50) { const k = share(a, b); if (k > pair) { pair = k; one = a; two = b; } }
     if ((two ? pair : top) < 0.6) return null;
     const m = new Uint8Array(n); for (const i of holes) m[i] = fits(i, one, two ?? one) ? 1 : 0;
     const j = judge(m, w, h, pad); return j.sx > 0.6 && j.score > t.score * 0.3 ? { c: one, c2: null, ...(two ? { also: two } : {}), ...j } : null;
@@ -173,6 +173,9 @@ const finish = (ps: Patch[], mean: Float32Array, move: Float32Array, t: Trial & 
   }
   const lo = new Uint8Array(n); for (let i = 0; i < n; i++) lo[i] = solid[i] > 0.4 ? 1 : 0;
   const box = boxOf(mean, move, lo, w, h, pad), sh = shadowOf(ps, lo, w, h, H, !!box);
+  // With two colours, each one's own pixels at one moment.
+  const pure = (c: Yuv, o: Yuv) => { const d = ps[0].d, m = new Uint8Array(n); for (let i = 0; i < n; i++) m[i] = t.m[i] && far(d, n, i, c) < Math.min(70, far(d, n, i, o)) ? 1 : 0; return colourOf(d, m, near, w, h, c); };
+  if (t.also) { const a = pure(t.c, t.also), b = pure(t.also, t.c); t = { ...t, c: a, also: b }; }
   const c1 = t.c2 || t.also ? t.c : colourOf(mean, t.m, near, w, h, t.c);
   return { w, h, letters, solid, fill: c1, fill2: t.c2, accent: t.also ?? null, hollow, edge: e ? e.c : null, edgeW, box, ...sh, score: t.score };
 };

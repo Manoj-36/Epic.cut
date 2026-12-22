@@ -4,7 +4,8 @@
 import { allFonts } from '../../engine/fonts.ts';
 import { Detector, type Line } from './detect.ts';
 import { FILES, fetchFile, runtimeOf } from './files.ts';
-import { type Look, lookOf } from './look.ts';
+import { type Look, type Yuv, lookOf } from './look.ts';
+import { layoutText } from '../../engine/text.ts';
 import { type Clip, DEFAULT_TEXT, type TextStyle } from '../../core/model.ts';
 import { MAP, Mover, type Seen as Shown, clipOf, seenIn } from './moves.ts';
 import { type Box, type Frame, type Patch, cut, distance, frameOf, hex, inkBox, median } from './pixels.ts';
@@ -84,7 +85,7 @@ export class TextStudy {
     const F = this.frames, W = F[0].w, wide = Math.max(...t.hits.map((h) => h.b.w)), full = t.hits.filter((h) => h.b.w > wide * 0.93), ref = when ? { i: when[0], b: { ...t.box, score: 1 } } : full[full.length >> 1], box: Box = { ...ref.b };
     // Several moments spread over the time it stands, sharper frames when the letters are small.
     const need = box.h < 40 ? Math.min(box.h < 20 ? 1080 : 720, Math.ceil((W * 50) / box.h / 120) * 120) : W, sharp = need > W * 1.15 && !!this.o.more;
-    const span = t.to - t.from, at = when?.slice(0, sharp ? 3 : 4) ?? [...new Set([ref.i, ...(sharp ? [0.12, 0.88] : [0.08, 0.3, 0.7, 0.92]).map((k) => Math.round(t.from + k * span))])];
+    const a0 = full[0] === t.hits[0] ? t.from : full[0].i, z0 = full[full.length - 1] === t.hits[t.hits.length - 1] ? t.to : full[full.length - 1].i, span = z0 - a0, at = when?.slice(0, sharp ? 3 : 4) ?? [...new Set([ref.i, ...(sharp ? [0.12, 0.88] : [0.08, 0.3, 0.7, 0.92]).map((k) => Math.round(a0 + k * span))])];
     const outer = 1 + (2 * PAD) / ROWS, h = ROWS + 2 * PAD, k = ROWS / box.h, w = Math.min(1100, Math.round(box.w * k) + 2 * PAD), b: Box = { ...box, w: w / k, h: box.h * outer }, ps: Patch[] = [];
     const base = cut(F[ref.i], b, w, h, false);
     for (const i of at) {
@@ -200,6 +201,27 @@ export class TextStudy {
     piece(from, f.end); const last = out[out.length - 1]; last.animOut = f.animOut; return out;
   }
 
+  /** Words in two colours: whether they light up one after the other, by looking at every word at every moment. */
+  private sung(ls: Seen[], c: Clip): { id: string; plain: Yuv; lit: Yuv } | null {
+    const l0 = ls.find((l) => l.look.accent)!, A = l0.look.fill, B = l0.look.accent!, F = this.frames, state: { t: number; w: number; s: number }[] = []; let words = 0;
+    for (const l of ls) {
+      const { w, h, letters } = l.look, ib = inkBox(letters, w, h, 0.5), ws = l.read.text.split(/\s+/), box = { ...l.track.box, w: w * l.px, h: h * l.px }; if (!ib) return null;
+      const L = layoutText({ ...DEFAULT_TEXT, ...c.text!, text: l.read.text, size: 40, bgOn: false }, 1e5), x0 = L.pieces[0]?.x ?? 0, x1 = Math.max(...L.pieces.map((p) => p.x + p.w)), own: number[][] = ws.map(() => []), k = (ib[2] - ib[0]) / Math.max(1, x1 - x0);
+      for (let y = 0; y < h; y++) for (let x = ib[0]; x < ib[2]; x++) { const i = y * w + x; if (letters[i] < 0.9) continue; const u = (x + 0.5 - ib[0]) / k + x0, q = L.pieces.find((p) => u >= p.x && u < p.x + p.w); if (q && own[q.word]) own[q.word].push(i); }
+      for (let i = l.track.from; i <= l.track.to; i++) {
+        if (F[i].t < c.start || F[i].t > c.start + c.dur) continue; const p = cut(F[i], box, w, h), n = w * h;
+        own.forEach((o, q) => { let a = 0, b = 0; for (const j of o) { const v: Yuv = [p.d[j], p.d[n + j], p.d[2 * n + j]], d = gapOf(v, A), e = gapOf(v, B); if (d < e && d < 70) a++; else if (e < 70) b++; } if (o.length > 6) state.push({ t: F[i].t, w: words + q, s: a + b < o.length * 0.45 ? 2 : b > a ? 1 : 0 }); });
+      }
+      words += ws.length;
+    }
+    if (words < 2 || state.length < words * 3) return null;
+    const at = (t: number) => Math.min(words - 1, Math.floor(((t - c.start) / c.dur) * words)), ways: [string, (w: number, k: number) => number][] = [['karaoke', (w, k) => (w === k ? 1 : 0)], ['sing', (w, k) => (w <= k ? 1 : 0)], ['wordpop', (w, k) => (w < k ? 0 : w === k ? 1 : 2)]];
+    let best = { id: '', v: 0, swap: false }; for (const [id, f] of ways) for (const swap of [false, true]) { let ok = 0; for (const q of state) { const s = swap && q.s < 2 ? 1 - q.s : q.s; if (s === f(q.w, at(q.t))) ok++; } if (ok / state.length > best.v) best = { id, v: ok / state.length, swap }; }
+    let calm = 0; for (let w = 0; w < words; w++) { const m = state.filter((q) => q.w === w), n = [0, 1, 2].map((v) => m.filter((q) => q.s === v).length); calm += Math.max(...n); }
+    this.o.log?.('sung', { ...best, calm: calm / state.length });
+    return best.v > 0.72 && best.v > calm / state.length + 0.08 ? { id: best.id, plain: best.swap ? B : A, lit: best.swap ? A : B } : null;
+  }
+
   /** Watches the text closely around its first and last moment, and loosely in between. */
   private async moves(base: Clip, ls: Seen[], all: Seen[][], PW: number, PH: number): Promise<{ clip: Clip }> {
     const F = this.frames, W = F[0].w, a = ls[0], look = a.look, H = Math.round((MAP * F[0].h) / W), m = new Mover(PW, PH, H), ink = { colours: look.hollow ? [look.edge!] : look.fill2 ? [look.fill, look.fill2, mix(look.fill, look.fill2)] : look.accent ? [look.fill, look.accent] : [look.fill], tall: Math.min(0.2, a.track.box.h / W) };
@@ -229,11 +251,7 @@ export class TextStudy {
     // The time in between, away from both ends.
     const t0 = clip.start + (clip.animIn ? clip.animInDur : 0), t1 = stop - (clip.animOut ? clip.animOutDur : 0), mid = F.map((f, i) => ({ i, t: f.t })).filter((q) => q.t > t0 + 0.02 && q.t < t1 - 0.02);
     if (mid.length > 3) { const use = Array.from({ length: Math.min(14, mid.length) }, (_, k) => mid[Math.round((k * (mid.length - 1)) / Math.max(1, Math.min(14, mid.length) - 1))].i), still = { ...clip, animIn: '', animOut: '' };
-      if (look.accent) {
-        // Two colours: which words have which, and when? Seen by either colour alone.
-        const [p, q] = [look.fill, look.accent].map((c) => use.map((i) => seenIn(F[i], { ...ink, colours: [c] }))), a1 = m.sung(still, p), b1 = m.sung(still, q), win = a1.v < b1.v ? a1 : b1;
-        if (win.id) { clip.animLoop = win.id; const [c, d] = win === a1 ? [look.fill, look.accent] : [look.accent, look.fill]; clip.text = { ...clip.text!, color: hex(...c), highlight: hex(...d) }; return { clip }; }
-      }
+      if (ls.some((l) => l.look.accent)) { const w = this.sung(ls, still); if (w) { clip.animLoop = w.id; clip.text = { ...clip.text!, color: hex(...w.plain), highlight: hex(...w.lit) }; } return { clip }; }
       const r = m.loop(still, use.map(map), F[ref].t, rest); if (r.id) Object.assign(clip, { animLoop: r.id, scale: r.clip.scale, x: r.clip.x, y: r.clip.y, rotation: r.clip.rotation }); }
     return { clip };
   }

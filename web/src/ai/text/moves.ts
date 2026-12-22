@@ -149,12 +149,6 @@ export class Mover {
     if (!top.id || plain - top.v < F * fs.length * (0.03 + 0.16 * rest + (['breathe', 'flicker', 'blink', 'soft', 'glitch', 'wordpop'].includes(top.id) ? 0.06 : 0))) return { id: '', clip: base };
     return { id: top.id, clip: { ...base, animLoop: top.id, scale: top.c.scale, x: top.c.x, y: top.c.y, rotation: top.c.rotation } };
   }
-  /** Whether words light up one after the other. `fs` are maps of the colour of the words that are not lit. */
-  sung(base: Clip, fs: Seen[]): { id: string; v: number } {
-    const at0 = this.clip(base, { text: bare(base.text!), animLoop: '' }), F = Math.max(1, size(this.big.draw(at0, fs[0].t))) * fs.length, run = (id: string) => { let s = 0; const c = this.clip(at0, { animLoop: id }); for (const f of fs) s += miss(f, this.big.draw(c, f.t)); return s / F; };
-    const plain = run(''), best = ['karaoke', 'sing', 'wordpop'].map((id) => ({ id, v: run(id) })).sort((a, b) => a.v - b.v)[0];
-    return best.v < plain - 0.08 && best.v < -0.25 ? best : { id: '', v: 0 };
-  }
   /** Mean difference between maps and the still text, as a share of the text. */
   rest(base: Clip, fs: Seen[]) { const c = this.clip(base, { text: bare(base.text!), animIn: '', animOut: '', animLoop: '', start: -1e4, dur: 2e4 }), a = this.big.draw(c, 0), full = Math.max(1, size(a)); return median(fs.map((s) => under(s, a) / full)); }
 }
