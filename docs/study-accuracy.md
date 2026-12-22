@@ -1,59 +1,106 @@
 # How well the study works
 
-"Copy the edit of a video" finds the cuts, transitions, moves, words and colours of a finished video on the device. The code is `web/src/engine/study.ts` (walks through the file) and `web/src/engine/shots.ts` (makes sense of the frames). No outside model, no network.
+How it is built: [template-from-video.md](template-from-video.md). Measured on 22 December 2026.
 
 ## How it was measured
 
-Two kinds of test video with known edits, never kept in the repo:
+Test videos with known edits, never kept in the repo. Two makers, so that the study cannot only be good at our own style:
 
-- **Made with ffmpeg.** 8 to 13 shots each from 14 photos (still, zooming, panning, drifting, shaking) and 7 real clips (hand-held faces, animated film, street, fireworks). Plain cuts and ffmpeg's own fades, dissolves, wipes, slides, circles and pixels; whips, punches and spins made in Python; 24, 25 and 30 frames a second; random colour grades, words, flashes, speed ramps, black bars, click tracks; H.264 at quality 24.
-- **Made with Epic Cut.** Our exporter at 270 lines, 9 shots each, going through all 83 of our transitions, some with a filter.
+- **Our exporter:** recipes for quick cuts, beats, split screens, growing pictures on top, looks, moves and all transitions, exported by the app in headless Chrome.
+- **A separate program** (`tests/study/other.py`) that shares no code with the app.
 
-The rules were tuned on 26 ffmpeg videos and 26 of our own. The numbers in the next table come from 26 further videos (16 and 10) that were made afterwards, seeds 21, 22 and 3. A plain cut counts when it is found within 2 frames. A gradual change counts when it is placed inside the change, give or take 2 frames.
+Both then go through ffmpeg: 540 or 720 wide, 1 to 3 Mbit or crf 25 to 26, 24 to 60 frames a second, 6 to 20 seconds. The clips are real footage and photos.
 
-## Cuts and transitions, held-out videos
+| Set | Videos | Use |
+| --- | --- | --- |
+| Tuning | 32 | rules were adjusted on these |
+| Seen | 42 + 27 | were held out at first. Their first scores showed the weak spots below, which were then fixed, so they no longer count as held out |
+| **New** | 28 | made after the last change to the rules, scored once |
 
-| | ffmpeg set | Epic Cut set | Both |
+A cut counts when it is within 2 frames. A layer counts when its place, size and time fit. The scorer is `tests/study/score.mjs`.
+
+## Results
+
+| Found | Tuning, 32 videos | **New, 28 videos** | New, in Chrome |
 | --- | --- | --- | --- |
-| Plain cuts found | 97.2% of 72 | 100% of 23 | **97.9% of 95** |
-| Reported plain cuts that are real | 98.7% | 100% | **99.0%** |
-| Gradual changes found | 86.1% of 79 | 96.5% of 57 | **90.4% of 136** |
-| All reported changes that are real | 89.6% | 97.5% | 92.3% |
-| Right family (cut, mix, black, white, wipe, slide, whip, zoom, spin, digital, turn) | 88.4% | 80.8% | **85.6%** |
-| Exactly the same transition | 84.8% | 48.7% | 71.8% |
+| Cuts | 99.5% of 208 | 98.1% of 207 | 98.1% of 207 |
+| Cuts between shots under 0.3 s | 96.9% of 161 | 95.5% of 157 | 94.9% of 157 |
+| Transitions | 92.2% of 51 | 95.1% of 41 | 95.1% of 41 |
+| Split screen panels | 90.2% of 51 | 83.8% of 68 | 82.4% of 68 |
+| Pictures on top | 96.5% of 85 | 85.4% of 82 | 84.1% of 82 |
+| Printed dots | 90.0% of 10, 1 wrong | 69.2% of 13, 4 wrong | 76.9% of 13, 4 wrong |
+| Two-tone colours | 83.3% of 12, 1 wrong | 87.5% of 8, 2 wrong | 87.5% of 8, 2 wrong |
+| Blur | 81.8% of 11, 5 wrong | 71.4% of 14, 3 wrong | 71.4% of 14, 9 wrong |
+| Black and white | 100.0% of 2, 3 wrong | 100.0% of 5, 1 wrong | 100.0% of 5, 1 wrong |
+| Fades from and to black | 100.0% of 18, 1 wrong | 81.8% of 22, 0 wrong | 81.8% of 22, 0 wrong |
+| Speed changes | 0.0% of 1, 0 wrong | none in the set, 3 wrong | none in the set, 3 wrong |
+| Frozen pictures | 66.7% of 3, 0 wrong | none in the set, 1 wrong | none in the set, 1 wrong |
 
-"Exactly the same" is low for our own set because many of the 83 look alike in motion: a honeycomb or a checker is reported as the nearest wipe or as Mosaic. The template then uses that one.
+| | Tuning | **New** | New, in Chrome |
+| --- | --- | --- | --- |
+| Reported cuts and transitions that are real | 98.8% of 415 | 94.9% of 413 | 95.8% of 408 |
+| Right kind of transition | 83.0% of 47 | 87.2% of 39 | 84.6% of 39 |
+| Exactly the same transition | 59.6% of 47 | 79.5% of 39 | 79.5% of 39 |
+| Reported layers that are real | 92.1% of 139 | 88.8% of 143 | 89.3% of 140 |
+| Error of a cut in time (middle), ms | 2 | 2 | 2 |
+| Error of a layer edge (middle), % of the picture | 0.35 | 0.26 | 0.24 |
+| Error of the corner rounding (0 to 1) | 0.071 | 0.041 | 0.042 |
 
-The whole pipeline in the browser (decode, shrink, study) was run on 18 of these: all 69 plain cuts and 77 of 83 gradual changes, 8 false. It took 2 to 5 seconds for videos of 8 to 27 seconds, on a busy 4-core machine with no video chip. All 8 click tracks got the right tempo.
+The first two columns read the frames with ffmpeg and run our code in Node. The last one is the whole path in the app: Chrome's decoder, canvas and worker.
 
-## Everything else
+The first score of the 42 videos, before the fixes: pictures on top 74.7%, reported layers that are real 78.7%, quick cuts 92.5%. Of the 27: panels 74.6%, pictures on top 78.8%, layers that are real 68.2%.
 
-Measured on all 42 ffmpeg videos with the true shot edges given. 26 of them were used for tuning, so unlike the table above these are not held-out numbers, and new footage may do worse. Two rows need more care: the words rule was adjusted once after looking at the last 16 videos, and the filter threshold was picked from eight settings by comparing them on the same 36 Epic Cut videos reported here. A stricter setting left more plain videos alone (10 to 12 of 12) but named the filter right only 5 or 6 times of 24; the one in use sits between.
+## What this means
 
-| | Result |
-| --- | --- |
-| Zoom over a shot | right direction 63 of 71, average error 0.02 |
-| Pan over a shot | right direction 33 of 34, average error 0.01 of the frame |
-| Camera shake | 28 of 28, 1 false |
-| Flashes | 24 of 25, 2 false |
-| Black bars | 7 of 7, none false |
-| Words on the picture | 23 of 31 with start, end and height right, 10 false |
-| Speed ramps | 14 of 38, 8 false |
-| Filter (Epic Cut sets, 24 graded videos) | the very same of our 42 filters 9 times, the same group 13 times |
-| No filter (12 plain videos) | left alone 7 times, 5 times given a look they did not have, at reduced strength |
+- **Good:** cuts, quick cuts, that there is a transition, and when. Layers that are found sit within half a percent of the right place.
+- **Fairly good:** split screens, pictures on top, fades and two-tone colours: about 5 of 6 are found, and about 1 in 10 reported layers is not real.
+- **Fair:** the exact transition. Many of our transitions look alike in motion, so the nearest is taken, and the app says when it was not close.
+- **Weak:** blur (soft footage is taken for a blur effect and the other way round), printed dots with a picture on top, and speed changes. A clip that slows down by itself looks the same as a speed ramp. The numbers for zoom, pan, shake, beat and freeze rest on fewer than 10 cases each.
+
+## A real reel
+
+A 22.5 second reel at 720 × 1280 and 60 frames a second, supplied for testing, was compared by eye with what the app writes down. It is not in the repo. The rules were improved while looking at it, so this is no held-out result.
+
+- **Found:** black start, four strips and two halves building up, a tinted picture growing from the middle, seven quick shots rushing in, all later cuts, the flash cut, the light leak, a two-tone dotted background with its two colours, seven rounded pictures growing from 33% to 91% of the width, the fade to black.
+- **Close, not the same:** a red film burn became a flash. The shape and colour of the leak are ours. A camera turn in one shot is copied as a pan.
+- **Missed:** a faint patch of dots over part of the sky in one shot.
+- **Words** are the job of the text reader and are not judged here.
+
+## Speed
+
+Study of that reel (1,350 frames), headless Chrome without a graphics chip, on a 4-core machine that other work kept busy (load about 25):
+
+| | Time | Processor time |
+| --- | --- | --- |
+| Computer profile, with the Rust kernel | 28 s | 18.4 s |
+| Computer profile, without it | 26 s | 19.4 s |
+| `low` profile (slowed down 4 times) | 64 s | 53.5 s |
+
+So faster than real time on the `low` profile was **not** reached in this test. It has not been tried on a real phone. A phone decodes video in hardware, which this machine does in software.
+
+The number kernel, alone, best of 5:
+
+| | TypeScript | Rust, WebAssembly |
+| --- | --- | --- |
+| Motion between two frames | 0.92 ms | 0.29 ms |
+| The same with a wide search | 4.4 ms | 3.3 ms |
+| Straight seams in a larger look | about 10 ms | about 2 ms |
+| Download | 0 | 9.1 kB, 4.4 kB packed |
+
+The results are identical. Over the whole study it saves about a second of processor time out of 19, so it is a small gain for a small file, not a big one.
 
 ## Known limits
 
 - Two crops of the same picture joined by a slow change read as one moving shot.
 - A slow change between two nearly black shots cannot be seen.
-- Footage played at 4 times speed can look like a transition when the whole scene swings past.
-- Speed ramps are only a guess: a person who starts to move looks the same as a clip that speeds up.
-- Words must be light, still for about half a second, and stand on something darker. Dark letters and letters that never stop moving are missed. The words themselves are not read.
+- A clip that has a cut of its own gets two places.
+- Rarer transitions made of tiles, folds or patterns are read as the nearest slide, whip or zoom.
+- Pictures on top of printed dots, or partly under big words, can be missed or get the wrong size.
 - Only the first 3 minutes of a long video are studied.
 
-## The regression test
+## The regression tests
 
-`web/tests/study.test.ts` draws its own small scenes in code and checks plain cuts to the frame, five kinds of gradual change by name and time, flashes, fast pans, zooms, shake, bars, words and looks. It runs in about 4 seconds with `npx vitest run`.
+`web/tests/study.test.ts`, `layers.test.ts`, `template.test.ts` and `kernel.test.ts` draw their own small scenes and run with `npx vitest run`. `node tests/e2e/run.mjs '^85-template'` goes through the whole flow in a browser.
 
 ## Adding to the library
 
