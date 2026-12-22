@@ -110,11 +110,11 @@ export default {
   },
   ...parts('clipAnimations', [...catalog.ANIM_IN.filter((x) => !x.text).flatMap((a) => [['animIn', a.id], ['animOut', a.id]]), ...catalog.ANIM_LOOP.filter((x) => !x.text).map((a) => ['animLoop', a.id])], 24, async (t, list) => {
     const { p } = await setup(t), bad = [];
-    await t.ev(async () => { globalThis.__base = {}; for (const x of [0.13, 0.15, 0.3, 0.6, 1.5, 1.6, 2.6, 2.8]) __base[x] = await T.pixels(x, 160, 90); });
+    await t.ev(async () => { globalThis.__base = {}; for (const x of [0.13, 0.15, 0.3, 0.6, 0.84, 1.5, 1.6, 1.91, 2.6, 2.8]) __base[x] = await T.pixels(x, 160, 90); });
     for (const [key, id] of list) {
       const q = structuredClone(p); Object.assign(first(q), { [key]: id, animInDur: 1, animOutDur: 1 }); await load(t, q);
-      const r = await t.ev(async (at) => { const o = []; for (const x of at) o.push(T.diff(await T.pixels(x, 160, 90), __base[x])); return o; }, key === 'animOut' ? [2.6, 2.8, 1.5] : key === 'animIn' ? [0.15, 0.3, 1.5] : [0.13, 0.6, 1.6]);
-      if (Math.max(r[0], r[1]) < 0.5) bad.push(`${key} ${id}: no visible change`); if (key !== 'animLoop' && r[2] > 0.5) bad.push(`${key} ${id}: not back to normal after it (${r[2].toFixed(1)})`);
+      const r = await t.ev(async (at) => { const o = []; for (const x of at) o.push(T.diff(await T.pixels(x, 160, 90), __base[x])); return o; }, key === 'animOut' ? [2.6, 2.8, 1.5] : key === 'animIn' ? [0.15, 0.3, 1.5] : [0.13, 0.6, 0.84, 1.6, 1.91]); // loops rest at some moments
+      if (Math.max(...(key === 'animLoop' ? r : r.slice(0, 2))) < 0.5) bad.push(`${key} ${id}: no visible change`); if (key !== 'animLoop' && r[2] > 0.5) bad.push(`${key} ${id}: not back to normal after it (${r[2].toFixed(1)})`);
     }
     t.check('clip animations', !bad.length, bad); await clean(t, 'animations');
   }),
