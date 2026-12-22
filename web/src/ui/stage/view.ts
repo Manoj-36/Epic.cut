@@ -1,0 +1,325 @@
+// Handles over the preview. The picture itself is drawn by the engine; this file places a box over it,
+// turns fingers into edits (one per frame at most) and shows guides. No React in here.
+import { type Clip, type Mask, type Project, clamp, clipEnd, findClip, keyed, mainTrack } from '../../core/model.ts';
+import * as ops from '../../core/ops.ts';
+import { fitted } from '../../core/geometry.ts';
+import { assetOf } from '../../core/model.ts';
+import { edit, editClip, get, hold, player, previewAs, primary, select, set, settle, showPreview, subscribe } from '../store.ts';
+import { isPhone, tick } from '../phone.ts';
+import { type Box, boxAt, extent, forgetText, inside, pickAt } from './shape.ts';
+import { setStageUi, stageUi } from './ui.ts';
+
+export interface Parts { host: HTMLElement; frame: HTMLElement; glow: HTMLCanvasElement; layer: HTMLElement; box: HTMLElement; dots: HTMLElement[]; rot: HTMLElement; gx: HTMLElement; gy: HTMLElement; tip: HTMLElement; mask: HTMLElement; maskDots: HTMLElement[]; crop: HTMLElement; cropBox: HTMLElement; loupe: HTMLElement }
+interface Pt { x: number; y: number; x0: number; y0: number; touch: boolean }
+type G =
+  | { m: 'press'; hit: string | null; ed: string | null; time: number }
+  | { m: 'drag'; id: string; b: Box; x: number; y: number; ax: number; ay: number; sx: number | null; sy: number | null }
+  | { m: 'scale' | 'rotate'; id: string; b: Box; v: number; d0: number; a0: number; stuck: boolean }
+  | { m: 'pinch'; id: string; b: Box; x: number; y: number; s: number; r: number; d0: number; a0: number; mx: number; my: number; stuck: boolean }
+  | { m: 'mask'; id: string; how: string; k: Mask; b: Box; sx: number; sy: number }
+  | { m: 'crop'; id: string; how: string; r: [number, number, number, number] }
+  | { m: 'pick' };
+
+const CROP_SCALE = 0.9;
+const solo = (p: Project, c: Clip, over: Partial<Clip>): Project => ({ ...p, bg: { ...p.bg, type: 'color', color: '#0b0c0e' }, tracks: [{ ...mainTrack(p), hidden: false, clips: [{ ...c, trans: null, effect: '', animIn: '', animOut: '', animLoop: '', ...over }] }] });
+
+export class StageView {
+  private W = 0; private H = 0; private fx = 0; private fy = 0; private fw = 1; private fh = 1;
+  private g: G | null = null; private pts = new Map<number, Pt>();
+  private raf = 0; private todo: (() => void) | null = null; private offs: (() => void)[] = [];
+  private seen = get(); private lastTap = { t: 0, id: '' }; private sizeTimer = 0; private sized = '';
+  private pix: { d: Uint8Array; w: number; h: number } | null = null; private pixKey = ''; private mode = 'none';
+  private glow: CanvasRenderingContext2D;
+
+  constructor(private el: Parts, private editText: (id: string) => void) {
+    const h = el.host;
+    const on = <K extends keyof HTMLElementEventMap>(k: K, f: (e: HTMLElementEventMap[K]) => void, o?: AddEventListenerOptions) => { h.addEventListener(k, f as EventListener, o); this.offs.push(() => h.removeEventListener(k, f as EventListener)); };
+    on('pointerdown', this.down); on('pointermove', this.moved); on('pointerup', this.up); on('pointercancel', this.lost); on('wheel', this.wheel, { passive: false });
+    for (const k of ['gesturestart', 'gesturechange']) { const f = (e: Event) => e.preventDefault(); h.addEventListener(k, f, { passive: false }); this.offs.push(() => h.removeEventListener(k, f)); }
+    this.glow = el.glow.getContext('2d')!;
+    player.onAmbient = (img) => { this.glow.globalAlpha = player.playing ? 0.4 : 1; this.glow.drawImage(img, 0, 0, 24, 24); img.close(); };
+    const ro = new ResizeObserver(() => this.layout()); ro.observe(h); this.offs.push(() => ro.disconnect());
+    this.offs.push(subscribe(this.onStore), player.subscribe(() => this.wake()));
+    void document.fonts?.ready.then(() => { forgetText(); this.wake(); });
+    this.layout(); this.enter();
+  }
+  close() { cancelAnimationFrame(this.raf); clearTimeout(this.sizeTimer); for (const f of this.offs) f(); player.onAmbient = (i) => i.close(); if (previewAs.f) { previewAs.f = null; showPreview(); } }
+
+  private onStore = () => {
+    const s = get(), o = this.seen; this.seen = s;
+    if (s.project.width !== o.project.width || s.project.height !== o.project.height) this.layout();
+    if (s.mode !== o.mode || (s.mode !== 'none' && s.sel !== o.sel)) this.enter();
+    if (s.project !== o.project || s.sel !== o.sel || s.mode !== o.mode) this.wake();
+  };
+  private wake() { if (!this.raf) this.raf = requestAnimationFrame(this.frame); }
+  private frame = () => { this.raf = 0; const f = this.todo; this.todo = null; if (f) f(); this.place(); };
+  /** Runs once in the next frame; a newer move replaces it. */
+  private soon(f: () => void) { this.todo = f; this.wake(); }
+
+  /** Fits the project's shape into the space there is. */
+  private layout() {
+    const r = this.el.host.getBoundingClientRect(), p = get().project; if (!r.width || !r.height) return;
+    this.W = r.width; this.H = r.height;
+    const pad = stageUi().full ? 0 : isPhone() ? 5 : 14, k = Math.min((this.W - pad * 2) / p.width, (this.H - pad * 2) / p.height);
+    this.fw = Math.max(1, Math.round(p.width * k)); this.fh = Math.max(1, Math.round(p.height * k));
+    this.fx = Math.round((this.W - this.fw) / 2); this.fy = Math.round((this.H - this.fh) / 2);
+    for (const e of [this.el.frame, this.el.glow]) { const s = e.style; s.left = `${this.fx}px`; s.top = `${this.fy}px`; s.width = `${this.fw}px`; s.height = `${this.fh}px`; }
+    const send = () => {
+      const d = Math.min(isPhone() ? 2 : 3, devicePixelRatio || 1), q = Math.min(1, 1920 / Math.max(this.fw * d, this.fh * d)), w = this.fw * d * q, h = this.fh * d * q, key = `${Math.round(w)}x${Math.round(h)}`;
+      if (key !== this.sized) { this.sized = key; player.resize(w, h); }
+    };
+    clearTimeout(this.sizeTimer);
+    if (!this.sized) send(); else this.sizeTimer = window.setTimeout(send, 140);
+    this.wake();
+  }
+
+  // ---------- drawing the handles ----------
+  private px(v: number) { return (v * this.fw) / get().project.width; } // project pixels to screen
+  private put(e: HTMLElement, x: number, y: number, w: number, h: number, rot = 0) { const s = e.style; s.width = `${w.toFixed(1)}px`; s.height = `${h.toFixed(1)}px`; s.transform = `translate(${(x - w / 2).toFixed(1)}px,${(y - h / 2).toFixed(1)}px) rotate(${rot.toFixed(2)}deg)`; }
+  private spot(e: HTMLElement, x: number, y: number) { e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; }
+  /** The furthest point from (x,y) towards (dx,dy), at most that far, that is still on the stage. */
+  private reach(x: number, y: number, dx: number, dy: number, m = 15): [number, number] {
+    let k = 1;
+    if (x + dx < m) k = Math.min(k, (m - x) / dx); if (x + dx > this.W - m) k = Math.min(k, (this.W - m - x) / dx);
+    if (y + dy < m) k = Math.min(k, (m - y) / dy); if (y + dy > this.H - m) k = Math.min(k, (this.H - m - y) / dy);
+    k = clamp(k, 0, 1); return [x + dx * k, y + dy * k];
+  }
+  private target() {
+    const s = get(); if (s.sel.length !== 1 || stageUi().full) return null;
+    const f = findClip(s.project, s.sel[0]);
+    return f && !f.track.hidden ? f : null;
+  }
+  private boxNow(): { c: Clip; b: Box; locked: boolean } | null { const f = this.target(); const b = f && boxAt(get().project, f.clip, player.time); return f && b ? { c: f.clip, b, locked: f.track.locked } : null; }
+
+  private place() {
+    const { el } = this, { mode, project: p } = get(), q = player.playing ? null : this.boxNow();
+    const show = !!q && mode !== 'crop' && mode !== 'pick';
+    el.box.classList.toggle('show', show); el.box.classList.toggle('soft', mode === 'mask');
+    const free = show && mode === 'none' && !q!.locked;
+    for (const d of el.dots) d.classList.toggle('show', free); el.rot.classList.toggle('show', free);
+    if (show) {
+      const { b } = q!, x = this.fx + this.px(b.cx), y = this.fy + this.px(b.cy), w = this.px(b.w), h = this.px(b.h), a = (b.rot * Math.PI) / 180, co = Math.cos(a), si = Math.sin(a);
+      this.put(el.box, x, y, w, h, b.rot);
+      if (free) {
+        [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([i, j], n) => { const u = (i * w) / 2, v = (j * h) / 2, z = this.reach(x, y, u * co - v * si, u * si + v * co, 7); this.spot(el.dots[n], z[0], z[1]); });
+        const d = h / 2 + 30, z = this.reach(x, y, -si * d, co * d, 22); this.spot(el.rot, z[0], z[1]);
+      }
+      if (mode === 'mask') this.placeMask(q!.c, w, h);
+    }
+    el.mask.classList.toggle('show', show && mode === 'mask' && q!.c.mask.shape !== 'none');
+    const c = mode === 'crop' ? this.target()?.clip : null;
+    el.crop.classList.toggle('show', !!c);
+    if (c) {
+      const [x, y, w, h] = this.picture(p, c), [l, t, r, b] = this.cropRect(c);
+      this.put(el.crop, x + w / 2, y + h / 2, w, h);
+      const s = el.cropBox.style; s.left = `${l * 100}%`; s.top = `${t * 100}%`; s.right = `${(1 - r) * 100}%`; s.bottom = `${(1 - b) * 100}%`;
+    }
+    const g = this.g, gx = g?.m === 'drag' ? g.sx : null, gy = g?.m === 'drag' ? g.sy : null;
+    el.gx.classList.toggle('show', gx !== null); el.gy.classList.toggle('show', gy !== null);
+    if (gx !== null) el.gx.style.transform = `translateX(${clamp(this.px(gx), 0, this.fw - 1)}px)`;
+    if (gy !== null) el.gy.style.transform = `translateY(${clamp(this.px(gy), 0, this.fh - 1)}px)`;
+  }
+  private say(s: string) { const t = this.el.tip; if (t.textContent !== s) t.textContent = s; t.classList.toggle('show', !!s); }
+
+  // ---------- modes ----------
+  private enter() {
+    const { mode } = get(), c = primary(), pic = c && (c.kind === 'video' || c.kind === 'image');
+    this.el.host.dataset.mode = mode; this.pix = null; this.pixKey = '';
+    if (mode !== 'none' && !pic) { set({ mode: 'none' }); return; }
+    if (pic && mode !== 'none' && (player.time < c.start || player.time >= clipEnd(c))) player.seek(clamp(player.time, c.start + 0.001, clipEnd(c) - 0.02));
+    if (mode !== 'none' && player.playing) player.pause();
+    // Cropping shows the whole picture; colour picking shows it before anything was keyed out.
+    const id = c?.id, f = mode === 'crop' ? (p: Project) => { const k = findClip(p, id)?.clip; return k ? solo(p, k, { kf: {}, x: 0, y: 0, scale: CROP_SCALE, rotation: 0, opacity: 1, blend: 'normal', fit: 'contain', crop: { l: 0, t: 0, r: 0, b: 0 }, mask: { ...k.mask, shape: 'none' } }) : p; }
+      : mode === 'pick' ? (p: Project) => { const k = findClip(p, id)?.clip; return k ? solo(p, k, { blend: 'normal', chroma: { ...k.chroma, on: false }, cutout: false }) : p; } : null;
+    if (f || previewAs.f) { previewAs.f = f; showPreview(); }
+    if (mode === 'crop' && this.mode !== 'crop') setStageUi({ ratio: 0 });
+    if (mode === 'mask' && c && c.mask.shape === 'none') editClip(c.id, (k) => { k.mask.shape = 'circle'; });
+    if (mode === 'pick') { this.el.loupe.classList.remove('show'); requestAnimationFrame(() => requestAnimationFrame(() => void this.grab())); }
+    this.mode = mode; this.wake();
+  }
+  private async grab() {
+    const p = get().project, k = 420 / Math.max(p.width, p.height), w = Math.round((p.width * k) / 2) * 2, h = Math.round((p.height * k) / 2) * 2, key = `${player.time}`;
+    if (this.pixKey === key) return;
+    this.pixKey = key;
+    try { const d = await player.remote.call<Uint8Array>('pixels', [player.time, w, h]); if (get().mode === 'pick' && this.pixKey === key) this.pix = { d, w, h }; } catch { this.pixKey = ''; }
+  }
+
+  /** Where the whole picture sits while cropping, on screen. */
+  private picture(p: Project, c: Clip): [number, number, number, number] {
+    const a = assetOf(p, c), [w, h] = fitted({ ...c, fit: 'contain', crop: { l: 0, t: 0, r: 0, b: 0 } }, a?.width || 16, a?.height || 9, p.width, p.height);
+    const W = this.px(w * CROP_SCALE), H = this.px(h * CROP_SCALE);
+    return [this.fx + (this.fw - W) / 2, this.fy + (this.fh - H) / 2, W, H];
+  }
+  private cropRect(c: Clip): [number, number, number, number] { const q = c.crop, l = c.flipH ? q.r : q.l, r = c.flipH ? q.l : q.r, t = c.flipV ? q.b : q.t, b = c.flipV ? q.t : q.b; return [l, t, 1 - r, 1 - b]; }
+
+  private placeMask(c: Clip, w: number, h: number) {
+    const m = c.mask, { mask } = this.el; if (m.shape === 'none') return;
+    const line = m.shape === 'linear' || m.shape === 'mirror', far = Math.hypot(w, h) * 1.2, mw = line ? far : m.w * w, mh = m.shape === 'linear' ? 0 : m.h * h;
+    mask.dataset.shape = m.shape;
+    this.put(mask, w / 2 + m.x * w, h / 2 + m.y * h, mw, mh, m.rotation);
+    const [size, rot] = this.el.maskDots;
+    this.spot(size, line ? mw / 2 : mw, mh); size.classList.toggle('show', m.shape !== 'linear');
+    this.spot(rot, mw / 2, Math.max(-Math.max(26, 0), -26)); rot.classList.toggle('show', m.shape !== 'circle' || Math.abs(m.w * w - m.h * h) > 1);
+  }
+
+  // ---------- pointers ----------
+  private at(e: { clientX: number; clientY: number }) { const r = this.el.host.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  private inProject(x: number, y: number): [number, number] { const k = get().project.width / this.fw; return [(x - this.fx) * k, (y - this.fy) * k]; }
+  private angle(b: Box, x: number, y: number) { const [u, v] = this.inProject(x, y); return (Math.atan2(v - b.cy, u - b.cx) * 180) / Math.PI; }
+  private dist(b: Box, x: number, y: number) { const [u, v] = this.inProject(x, y); return Math.hypot(u - b.cx, v - b.cy); }
+
+  private down = (e: PointerEvent) => {
+    if (e.button !== 0 || (e.target as HTMLElement).closest('button, input, textarea')) return;
+    const { x, y } = this.at(e), touch = e.pointerType === 'touch', s = get();
+    try { this.el.host.setPointerCapture(e.pointerId); } catch { /* the pointer already left */ }
+    this.pts.set(e.pointerId, { x, y, x0: x, y0: y, touch });
+    if (s.mode === 'pick') { this.g = { m: 'pick' }; void this.grab(); this.aim(x, y); return; }
+    const h = (e.target as HTMLElement).closest<HTMLElement>('[data-h]')?.dataset.h, now = this.boxNow();
+    if (this.pts.size === 2) {
+      if (s.mode !== 'none' || !now || now.locked || (this.g && this.g.m !== 'press' && this.g.m !== 'drag')) return;
+      const [a, b] = [...this.pts.values()], c = now.c, l = player.time - c.start;
+      if (this.g?.m !== 'drag') hold();
+      this.g = { m: 'pinch', id: c.id, b: now.b, x: keyed(c, 'x', l), y: keyed(c, 'y', l), s: keyed(c, 'scale', l), r: keyed(c, 'rotation', l), d0: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), a0: Math.atan2(b.y - a.y, b.x - a.x), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, stuck: false };
+      this.wake();
+      return;
+    }
+    if (this.pts.size > 2) return;
+    if (s.mode === 'crop') { const c = this.target()?.clip; if (c && h) { hold(); this.g = { m: 'crop', id: c.id, how: h, r: this.cropRect(c) }; } return; }
+    if (s.mode === 'mask') {
+      if (!now) return;
+      const k = now.c.mask, m = this.maskAt(now.b, x, y); hold();
+      this.g = { m: 'mask', id: now.c.id, how: h ?? 'move', k: { ...k }, b: now.b, sx: m[0], sy: m[1] };
+      return;
+    }
+    if (h && now && !now.locked) {
+      const l = player.time - now.c.start, m = h === 'rot' ? 'rotate' : 'scale'; hold();
+      this.g = { m, id: now.c.id, b: now.b, v: keyed(now.c, m === 'scale' ? 'scale' : 'rotation', l), d0: Math.max(4, this.dist(now.b, x, y)), a0: this.angle(now.b, x, y), stuck: false };
+      return;
+    }
+    const [u, v] = this.inProject(x, y), k = get().project.width / this.fw;
+    const hit = stageUi().full ? null : pickAt(s.project, player.time, u, v, touch ? 14 * k : 4 * k);
+    this.g = { m: 'press', hit: hit?.id ?? null, ed: now && !now.locked && (touch || inside(now.b, u, v, 4 * k)) ? now.c.id : null, time: performance.now() };
+  };
+
+  private moved = (e: PointerEvent) => {
+    const { x, y } = this.at(e), pt = this.pts.get(e.pointerId);
+    if (!pt) { if (get().mode === 'pick') this.aim(x, y); return; }
+    pt.x = x; pt.y = y;
+    const g = this.g; if (!g) return;
+    if (g.m === 'press') {
+      if (Math.hypot(x - pt.x0, y - pt.y0) < (pt.touch ? 6 : 3) || player.playing || stageUi().full) return;
+      let id = g.ed; // a finger anywhere moves the selected clip
+      if (!id) { const f = findClip(get().project, g.hit); if (!f || (pt.touch && f.track.kind === 'main')) return; id = f.clip.id; select(id); }
+      const c = findClip(get().project, id)!.clip, b = boxAt(get().project, c, player.time); if (!b) return;
+      const l = player.time - c.start; hold();
+      this.g = { m: 'drag', id, b, x: keyed(c, 'x', l), y: keyed(c, 'y', l), ax: pt.x0, ay: pt.y0, sx: null, sy: null };
+    }
+    if (g.m === 'pick') { this.aim(x, y); return; }
+    this.soon(() => this.step());
+  };
+
+  private step() {
+    const g = this.g, pt = this.pts.values().next().value as Pt | undefined; if (!g || !pt) return;
+    const p = get().project, k = p.width / this.fw;
+    const put = (id: string, v: Partial<Record<'x' | 'y' | 'scale' | 'rotation', number>>) => editClip(id, (c) => { const l = player.time - c.start; for (const n in v) ops.setProp(c, n as 'x', v[n as 'x']!, l); }, 'stage');
+    if (g.m === 'drag') {
+      let dx = (pt.x - g.ax) * k, dy = (pt.y - g.ay) * k; const tol = 7 * k, [ex, ey] = extent(g.b), was = [g.sx, g.sy];
+      const stick = (c: number, half: number, size: number): [number, number | null] => { // [shift, guide]
+        const at: [number, number][] = [[size / 2 - c, size / 2]];
+        // A picture as large as the canvas only sticks to the centre; its edges mean nothing until it is smaller.
+        if (Math.abs(half * 2 - size) > 2) at.push([half - c, 0], [size - half - c, size]);
+        let best: [number, number | null] = [0, null], d = tol;
+        for (const [s, line] of at) if (Math.abs(s) < d) { d = Math.abs(s); best = [s, line]; }
+        return best;
+      };
+      g.sx = g.sy = null;
+      if (get().snap) { const [a, lx] = stick(g.b.cx + dx, ex, p.width), [b, ly] = stick(g.b.cy + dy, ey, p.height); dx += a; dy += b; g.sx = lx; g.sy = ly; }
+      if ((g.sx !== null && g.sx !== was[0]) || (g.sy !== null && g.sy !== was[1])) tick();
+      put(g.id, { x: g.x + dx / p.width, y: g.y + dy / p.height });
+    } else if (g.m === 'scale') {
+      let v = clamp((g.v * this.dist(g.b, pt.x, pt.y)) / g.d0, 0.05, 12); const on = Math.abs(v - 1) < 0.025; if (on) v = 1; if (on && !g.stuck) tick(); g.stuck = on;
+      put(g.id, { scale: v }); this.say(`${Math.round(v * 100)}%`);
+    } else if (g.m === 'rotate') { const v = this.turn(g, g.v + this.angle(g.b, pt.x, pt.y) - g.a0); put(g.id, { rotation: v }); this.say(`${Math.round(v)}\u00b0`); } else if (g.m === 'pinch') {
+      const [a, b] = [...this.pts.values()]; if (!b) return;
+      let s = clamp((g.s * Math.hypot(a.x - b.x, a.y - b.y)) / g.d0, 0.05, 12); if (Math.abs(s - 1) < 0.02) s = 1;
+      let r = ((Math.atan2(b.y - a.y, b.x - a.x) - g.a0) * 180) / Math.PI; r = ((r + 540) % 360) - 180;
+      if (Math.abs(r) < 4 && !g.stuck && g.r % 45 === 0) r = 0; // ignore the small twist of an ordinary pinch
+      const turn = this.turn(g, g.r + r);
+      put(g.id, { scale: s, rotation: turn, x: g.x + (((a.x + b.x) / 2 - g.mx) * k) / p.width, y: g.y + (((a.y + b.y) / 2 - g.my) * k) / p.height });
+      this.say(turn !== g.r ? `${Math.round(s * 100)}%  ${Math.round(turn)}\u00b0` : `${Math.round(s * 100)}%`);
+    } else if (g.m === 'mask') this.stepMask(g, pt); else if (g.m === 'crop') this.stepCrop(g, pt);
+  }
+  /** Rotation that rests at each eighth of a turn. */
+  private turn(g: { stuck: boolean }, v: number) {
+    v = ((v % 360) + 540) % 360 - 180;
+    const n = Math.round(v / 45) * 45, on = Math.abs(v - n) < 3.5; if (on && !g.stuck) tick(); g.stuck = on;
+    return on ? (n === -180 ? 180 : n) : v;
+  }
+
+  /** A screen point in the clip's own upright pixels, from its centre. */
+  private maskAt(b: Box, x: number, y: number): [number, number] { const [u, v] = this.inProject(x, y), a = (-b.rot * Math.PI) / 180, dx = u - b.cx, dy = v - b.cy; return [dx * Math.cos(a) - dy * Math.sin(a), dx * Math.sin(a) + dy * Math.cos(a)]; }
+  private stepMask(g: Extract<G, { m: 'mask' }>, pt: Pt) {
+    const [x, y] = this.maskAt(g.b, pt.x, pt.y), { k, b } = g, n: Partial<Mask> = {}, mx = k.x * b.w, my = k.y * b.h;
+    if (g.how === 'mrot') { const a0 = Math.atan2(g.sy - my, g.sx - mx), a = Math.atan2(y - my, x - mx); n.rotation = this.turn({ stuck: true }, k.rotation + ((a - a0) * 180) / Math.PI); this.say(`${Math.round(n.rotation)}\u00b0`); } else if (g.how === 'msize') {
+      const a = (-k.rotation * Math.PI) / 180, u = Math.abs((x - mx) * Math.cos(a) - (y - my) * Math.sin(a)) * 2, v = Math.abs((x - mx) * Math.sin(a) + (y - my) * Math.cos(a)) * 2;
+      if (k.shape !== 'mirror') n.w = clamp(u / b.w, 0.04, 3); n.h = clamp(v / b.h, 0.04, 3);
+      if (k.shape === 'heart' || k.shape === 'star' || k.shape === 'circle') { const r = Math.max(u / (k.w * b.w), v / (k.h * b.h)); n.w = clamp(k.w * r, 0.04, 3); n.h = clamp(k.h * r, 0.04, 3); }
+    } else { n.x = clamp(k.x + (x - g.sx) / b.w, -1, 1); n.y = clamp(k.y + (y - g.sy) / b.h, -1, 1); if (Math.abs(n.x * b.w) < b.w * 0.012) n.x = 0; if (Math.abs(n.y * b.h) < b.h * 0.012) n.y = 0; }
+    editClip(g.id, (c) => Object.assign(c.mask, n), 'mask');
+  }
+
+  private stepCrop(g: Extract<G, { m: 'crop' }>, pt: Pt) {
+    const p = get().project, c = findClip(p, g.id)?.clip; if (!c) return;
+    const [, , w, h] = this.picture(p, c), dx = (pt.x - pt.x0) / w, dy = (pt.y - pt.y0) / h, MIN = 0.06;
+    let [l, t, r, b] = g.r; const ratio = stageUi().ratio;
+    if (g.how === 'cmove') { const x = clamp(dx, -l, 1 - r), y = clamp(dy, -t, 1 - b); l += x; r += x; t += y; b += y; } else {
+      const H = g.how.slice(1); // a mix of l t r b
+      if (H.includes('l')) l = clamp(l + dx, 0, r - MIN); if (H.includes('r')) r = clamp(r + dx, l + MIN, 1);
+      if (H.includes('t')) t = clamp(t + dy, 0, b - MIN); if (H.includes('b')) b = clamp(b + dy, t + MIN, 1);
+      if (ratio) {
+        const f = (ratio * h) / w; // width per height in picture fractions
+        let nw = r - l, nh = b - t; if (H === 't' || H === 'b' || (H.length === 2 && nh * f > nw)) nw = nh * f; else nh = nw / f;
+        const left = H.includes('l'), up = H.includes('t'), maxW = left ? r : 1 - l, maxH = up ? b : 1 - t, z = Math.min(1, maxW / nw, maxH / nh); nw *= z; nh *= z;
+        if (left) l = r - nw; else r = l + nw; if (up) t = b - nh; else b = t + nh;
+      }
+    }
+    setCrop(g.id, [l, t, r, b]);
+  }
+
+  private colour(x: number, y: number) { const q = this.pix; if (!q) return null; const i = clamp(Math.floor(((x - this.fx) / this.fw) * q.w), 1, q.w - 2), j = clamp(Math.floor(((y - this.fy) / this.fh) * q.h), 1, q.h - 2); let r = 0, g = 0, b = 0; for (let v = -1; v < 2; v++) for (let u = -1; u < 2; u++) { const o = ((j + v) * q.w + i + u) * 4; r += q.d[o]; g += q.d[o + 1]; b += q.d[o + 2]; } return `#${[r, g, b].map((n) => Math.round(n / 9).toString(16).padStart(2, '0')).join('')}`; }
+  private aim(x: number, y: number) {
+    const e = this.el.loupe, c = this.colour(x, y), ok = x >= this.fx && x <= this.fx + this.fw && y >= this.fy && y <= this.fy + this.fh;
+    e.classList.toggle('show', !!c && ok); if (c) e.style.setProperty('--c', c); this.spot(e, x, y);
+  }
+
+  private up = (e: PointerEvent) => {
+    const pt = this.pts.get(e.pointerId); if (!pt) return;
+    if (this.todo) { const f = this.todo; this.todo = null; f(); }
+    this.pts.delete(e.pointerId);
+    const g = this.g; if (!g) return;
+    if (g.m === 'pinch') { if (this.pts.size) return; this.end(); return; }
+    if (this.pts.size) return;
+    if (g.m === 'pick') { const { x, y } = this.at(e), c = this.colour(x, y), k = primary(); this.g = null; this.el.loupe.classList.remove('show'); if (c && k) { tick(); editClip(k.id, (q) => { q.chroma.on = true; q.chroma.color = c; }); settle(); set({ mode: 'none' }); } return; }
+    if (g.m !== 'press') { this.end(); return; }
+    this.g = null;
+    if (Math.hypot(pt.x - pt.x0, pt.y - pt.y0) > 12) return;
+    if (player.playing || stageUi().full) { player.toggle(); return; }
+    const now = performance.now(), twice = !!g.hit && this.lastTap.id === g.hit && now - this.lastTap.t < 350;
+    this.lastTap = { t: now, id: g.hit ?? '' };
+    if (g.hit) { if (get().sel.length !== 1 || get().sel[0] !== g.hit) select(g.hit); if (twice && findClip(get().project, g.hit)?.clip.kind === 'text') this.editText(g.hit); } else if (get().sel.length) { const s = get().sheet; set({ sel: [], sheet: s?.startsWith('i:') ? null : s }); }
+  };
+  private lost = (e: PointerEvent) => { this.pts.delete(e.pointerId); if (!this.pts.size && this.g) this.end(); };
+  private end() { this.g = null; settle(); this.say(''); this.wake(); }
+
+  /** Ctrl and wheel, or a trackpad pinch, scales the selected clip. */
+  private wheel = (e: WheelEvent) => {
+    e.preventDefault(); const n = this.boxNow(); if (!e.ctrlKey || !n || n.locked || get().mode !== 'none') return;
+    const l = player.time - n.c.start, v = clamp(keyed(n.c, 'scale', l) * Math.exp(-clamp(e.deltaY, -50, 50) * 0.008), 0.05, 12);
+    editClip(n.c.id, (c) => ops.setProp(c, 'scale', v, l), 'wheel');
+  };
+  relayout() { this.layout(); }
+}
+
+/** Sets the crop from the rectangle as seen on screen, which a mirrored clip stores the other way round. */
+export const setCrop = (id: string, [l, t, r, b]: [number, number, number, number]) => editClip(id, (c) => { c.crop = { l: c.flipH ? 1 - r : l, r: c.flipH ? l : 1 - r, t: c.flipV ? 1 - b : t, b: c.flipV ? t : 1 - b }; }, 'crop');
+export { edit };

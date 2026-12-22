@@ -1,0 +1,72 @@
+// Edits shared by the timeline toolbar, the phone dock, the transport and the keyboard.
+import { type Asset, type Clip, type KfProp, assetOf, clamp, clipEnd, findClip, keyed, mainTrack, projectDuration, retime } from '../../core/model.ts';
+import * as ops from '../../core/ops.ts';
+import { addAssets, edit, editClip, get, importFiles, player, primary, select, set, settle, toast } from '../store.ts';
+
+/** Opens the system file picker. Resolves with nothing when the person closes it. */
+export const pickFiles = (accept: string, multiple = true): Promise<File[]> => new Promise((ok) => {
+  const i = document.createElement('input');
+  i.type = 'file'; i.accept = accept; i.multiple = multiple; i.style.display = 'none';
+  i.onchange = () => { ok([...(i.files ?? [])]); i.remove(); };
+  i.addEventListener('cancel', () => { ok([]); i.remove(); });
+  document.body.append(i); // iPhone drops the answer of an input that is not in the page
+  i.click();
+});
+export const MEDIA = 'video/*,image/*,audio/*,.mkv,.mov,.m4a';
+export const addMedia = async (to?: 'main' | 'overlay' | 'audio', accept = MEDIA) => {
+  const at = player.now(), fs = await pickFiles(accept);
+  if (!fs.length) return;
+  const as = await importFiles(fs);
+  if (as.length) addAssets(as, to, at);
+};
+export const replaceClip = async (c: Clip) => {
+  const [f] = await pickFiles('video/*,image/*', false);
+  if (!f) return;
+  const [a] = await importFiles([f]);
+  if (a) swapMedia(c.id, a);
+};
+/** Puts other media into a clip and keeps its place, length and look. */
+export const swapMedia = (id: string, a: Asset) => {
+  if (a.kind === 'audio') return toast('Choose a video or a photo to replace this clip.');
+  edit((p) => {
+    const f = findClip(p, id); if (!f) return;
+    const c = f.clip, dur = c.dur;
+    c.assetId = a.id; c.kind = a.kind; c.still = false; c.in = 0; c.crop = { l: 0, t: 0, r: 0, b: 0 };
+    if (a.kind === 'image') { c.span = 0; c.speed = 1; c.curve = null; c.reverse = false; c.dur = dur; } else { c.span = c.curve ? Math.min(a.duration, c.span || dur) : Math.min(a.duration, dur * c.speed); retime(c); }
+  });
+};
+
+export const underHead = (): Clip | null => {
+  const t = player.now(), cs = mainTrack(get().project).clips;
+  return cs.find((c) => t >= c.start && t < clipEnd(c)) ?? (cs.length && t >= clipEnd(cs[cs.length - 1]) ? cs[cs.length - 1] : null);
+};
+
+/** Every cut and marker, for jumping between edit points. */
+const points = () => { const p = get().project, s = new Set<number>([0, projectDuration(p), ...p.markers]); for (const t of p.tracks) for (const c of t.clips) { s.add(c.start); s.add(clipEnd(c)); } return [...s].sort((a, b) => a - b); };
+export const jump = (dir: 1 | -1) => { const t = player.now(), ps = points(), q = dir > 0 ? ps.find((x) => x > t + 0.02) : ps.filter((x) => x < t - 0.02).at(-1); if (q !== undefined) player.seek(q); };
+
+export const toggleMarker = () => {
+  const t = Math.round(player.now() * 1000) / 1000;
+  edit((p) => { const i = p.markers.findIndex((m) => Math.abs(m - t) < 0.05); if (i >= 0) p.markers.splice(i, 1); else { p.markers.push(t); p.markers.sort((a, b) => a - b); } });
+};
+
+// ---------- keyframes ----------
+export const canKey = (c: Clip | null) => !!c && c.kind !== 'fx';
+const propsOf = (c: Clip): KfProp[] => (c.kind === 'audio' ? ['volume'] : ['x', 'y', 'scale', 'rotation', 'opacity']);
+export const keyAt = (c: Clip, t: number) => ops.keyTimes(c).find((k) => Math.abs(c.start + k - t) < 0.05);
+export const toggleKey = () => {
+  const c = primary(), t = player.now();
+  if (!c || !canKey(c)) return toast('Select a clip to add a keyframe.');
+  if (t < c.start - 0.01 || t > clipEnd(c) + 0.01) return toast('Move the playhead over the selected clip first.');
+  const local = clamp(t - c.start, 0, c.dur), hit = keyAt(c, t);
+  editClip(c.id, (q) => { if (hit !== undefined) ops.removeKeysAt(q, hit); else for (const k of propsOf(q)) ops.setKey(q, k, local, keyed(q, k, local)); });
+  settle();
+};
+export const jumpKey = (dir: 1 | -1) => { const c = primary(); if (!c) return; const t = player.now() - c.start, ks = ops.keyTimes(c), k = dir > 0 ? ks.find((x) => x > t + 0.01) : ks.filter((x) => x < t - 0.01).at(-1); if (k !== undefined) player.seek(c.start + k); };
+
+export const selectNear = () => { const c = underHead(); if (c) select(c.id); else toast('Add a clip first.'); };
+/** Opens an inspector tab as a sheet. The prefix keeps it apart from a library panel with the same name. */
+export const openTab = (id: string) => set({ sheet: `i:${id}`, inspect: id });
+export const seekInto = (c: Clip) => { const t = player.now(); if (t < c.start || t >= clipEnd(c)) player.seek(clamp(t, c.start + 0.001, Math.max(c.start, clipEnd(c) - 0.02))); };
+export const hasPicture = (c: Clip | null) => !!c && (c.kind === 'video' || c.kind === 'image');
+export const soundOf = (c: Clip) => c.kind === 'audio' || (c.kind === 'video' && !!assetOf(get().project, c)?.hasAudio && !c.still);

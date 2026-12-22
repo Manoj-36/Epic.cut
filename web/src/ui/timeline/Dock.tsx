@@ -1,1 +1,63 @@
-export const Dock = () => <div className="dock" />;
+// The phone's bottom toolbar: tools when nothing is selected, actions for the clip when one is.
+import { useEffect, useRef } from 'react';
+import { findClip } from '../../core/model.ts';
+import { Icon } from '../icons.tsx';
+import { act, editClip, primary, set, useStore } from '../store.ts';
+import { CanvasSheet } from '../stage/CanvasSheet.tsx';
+import { ModeBar } from '../stage/ModeBar.tsx';
+import { addMedia, hasPicture, openTab, replaceClip, seekInto, selectNear, soundOf, toggleKey, toggleMarker } from './actions.ts';
+import './timeline.css';
+
+type Item = [id: string, icon: string, name: string, run: () => void, bad?: boolean];
+const sheet = (id: string) => () => set({ sheet: id, panel: id });
+const TOOLS: Item[] = [
+  ['edit', 'split', 'Edit', selectNear], ['audio', 'audio', 'Audio', sheet('audio')], ['text', 'text', 'Text', sheet('text')], ['overlay', 'overlay', 'Overlay', () => void addMedia('overlay', 'video/*,image/*')],
+  ['stickers', 'stickers', 'Stickers', sheet('stickers')], ['effects', 'effects', 'Effects', sheet('effects')], ['filters', 'filters', 'Filters', sheet('filters')], ['transitions', 'transitions', 'Transitions', sheet('transitions')],
+  ['captions', 'captions', 'Captions', sheet('captions')], ['adjust', 'adjust', 'Adjust', sheet('adjust')], ['canvas', 'ratio', 'Canvas', () => set({ sheet: 'canvas' })], ['templates', 'templates', 'Templates', sheet('templates')], ['marker', 'key', 'Marker', toggleMarker],
+];
+
+export const Dock = () => {
+  // Only what the buttons depend on, as one string: dragging a clip edits it every frame and must not redraw this.
+  useStore((s) => { const c = findClip(s.project, s.sel.at(-1))?.clip; return c ? `${c.id}${c.kind}${c.assetId}${+c.still}${+c.reverse}${+c.muted}${c.effect}` : ''; });
+  const clip = primary(), on = useStore((s) => s.sheet), mode = useStore((s) => s.mode), many = useStore((s) => s.sel.length), row = useRef<HTMLDivElement>(null);
+  const main = useStore((s) => findClip(s.project, s.sel.at(-1))?.track.kind === 'main');
+  const kind = many > 1 ? 'many' : clip?.kind ?? '';
+  useEffect(() => { row.current?.scrollTo({ left: 0 }); }, [kind]);
+  let items = TOOLS;
+  if (clip) {
+    const c = clip, pic = hasPicture(c), video = c.kind === 'video', moves = video && !c.still, snd = soundOf(c), tab = (id: string) => () => openTab(id);
+    const with_ = (m: 'crop' | 'mask', id?: string) => () => { seekInto(primary() ?? c); set({ mode: m, sheet: id ? `i:${id}` : null, ...(id ? { inspect: id } : {}) }); };
+    const all: (Item | false)[] = many > 1 ? [['dup', 'duplicate', 'Duplicate', act.duplicate], ['del', 'trash', 'Delete', act.remove, true]] : [
+      c.kind === 'text' && ['text', 'edit', 'Edit text', tab('text')],
+      ['split', 'split', 'Split', act.split],
+      c.kind === 'fx' && !!c.effect && ['effect', 'effects', 'Effect', tab('effect')],
+      c.kind === 'fx' && ['filter', 'filters', 'Filter', tab('filter')],
+      c.kind === 'fx' && ['adjust', 'adjust', 'Adjust', tab('adjust')],
+      (moves || c.kind === 'audio') && ['speed', 'speed', 'Speed', tab('speed')],
+      snd && ['audio', 'volume', 'Volume', tab('audio')],
+      (pic || c.kind === 'text' || c.kind === 'sticker') && ['anim', 'anim', 'Animation', tab('anim')],
+      pic && ['effect', 'effects', 'Effects', tab('effect')], pic && ['filter', 'filters', 'Filters', tab('filter')], pic && ['adjust', 'adjust', 'Adjust', tab('adjust')],
+      pic && ['cutout', 'cutout', 'Cutout', tab('cutout')], pic && ['crop', 'crop', 'Crop', with_('crop')], pic && ['mask', 'mask', 'Mask', with_('mask', 'mask')], pic && ['chroma', 'chroma', 'Chroma', tab('chroma')],
+      c.kind !== 'audio' && c.kind !== 'fx' && ['basic', 'opacity', 'Opacity', tab('basic')],
+      pic && ['replace', 'replace', 'Replace', () => void replaceClip(c)],
+      moves && ['reverse', 'reverse', c.reverse ? 'Forwards' : 'Reverse', act.reverse], video && ['freeze', 'freeze', 'Freeze', act.freeze],
+      video && snd && !c.muted && ['detach', 'detach', 'Detach audio', act.detach],
+      video && snd && ['mute', c.muted ? 'mute' : 'volume', c.muted ? 'Unmute' : 'Mute', () => editClip(c.id, (q) => { q.muted = !q.muted; })],
+      pic && ['over', 'overlay', main ? 'To overlay' : 'To main', act.toOverlay],
+      c.kind !== 'fx' && ['key', 'keyAdd', 'Keyframe', toggleKey],
+      ['dup', 'duplicate', 'Duplicate', act.duplicate], ['del', 'trash', 'Delete', act.remove, true],
+    ];
+    items = all.filter((x): x is Item => !!x);
+  }
+  return (
+    <>
+      {mode !== 'none' && !on ? <div className="dock"><ModeBar /></div> : (
+        <nav className={`dock${clip ? ' has' : ''}`} aria-label={clip ? 'Clip tools' : 'Tools'}>
+          {clip && <button type="button" className="dock-back" aria-label="Back to all tools" onClick={() => set({ sel: [], sheet: null, mode: 'none' })}><Icon n="back" s={22} /></button>}
+          <div className="dock-row" ref={row}>{items.map(([id, icon, name, run, bad]) => <button type="button" key={id} className={`${on === id || on === `i:${id}` ? 'on' : ''}${bad ? ' bad' : ''}`} onClick={run}><Icon n={icon} s={23} /><span>{name}</span></button>)}</div>
+        </nav>
+      )}
+      {on === 'canvas' && <CanvasSheet />}
+    </>
+  );
+};

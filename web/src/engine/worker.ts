@@ -230,7 +230,7 @@ const thumbs = async () => {
       const H = 96;
       if (m.image) { const img = await createImageBitmap(m.image, { resizeHeight: H, resizeWidth: Math.max(1, Math.round((m.image.width / m.image.height) * H)) }); post({ type: 'thumb', asset, step, i, img }, [img]); continue; }
       if (!m.packets) continue;
-      if (open !== asset) { src?.close(); src = new FrameSource(m, 0); open = asset; }
+      if (open !== asset) { src?.close(); src = new FrameSource(m, 1); open = asset; }
       const t = Math.min(i * step, Math.max(0, m.info.duration - 0.05));
       await src!.exact(t, () => !!playing || busy);
       const b = src!.best(t);

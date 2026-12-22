@@ -1,1 +1,106 @@
-export const Timeline = () => <div className="timeline" />;
+// The React side of the timeline: the elements the canvas is drawn into, track headers, and the menu.
+import { useEffect, useRef, useState } from 'react';
+import { findClip } from '../../core/model.ts';
+import { Icon } from '../icons.tsx';
+import { usePhone } from '../phone.ts';
+import { act, addAssets, copy, edit, get, importFiles, paste, player, select, set, useStore } from '../store.ts';
+import { addMedia, jump, soundOf, toggleMarker } from './actions.ts';
+import { rowsOf } from './layout.ts';
+import { clipName, secs } from './paint.ts';
+import { type MenuAt, TimelineView, live } from './view.ts';
+import './timeline.css';
+
+const KIND: Record<string, [string, string]> = { main: ['media', 'Main video'], overlay: ['overlay', 'Overlay'], text: ['text', 'Text'], fx: ['effects', 'Effects'], audio: ['audio', 'Sound'] };
+
+const Heads = ({ box }: { box: React.RefObject<HTMLDivElement | null> }) => {
+  // A string of what matters, so dragging a clip does not redraw this.
+  const sig = useStore((s) => s.project.tracks.map((t) => `${t.id}:${+t.muted}${+t.hidden}${+t.locked}${t.clips.length ? 1 : 0}`).join());
+  void sig;
+  const rows = rowsOf(get().project, false);
+  const flip = (id: string, k: 'muted' | 'hidden' | 'locked') => edit((p) => { const t = p.tracks.find((q) => q.id === id)!; t[k] = !t[k]; });
+  return (
+    <div className="tl-heads"><div ref={box}>{rows.map(({ id, kind, y, h, track: t }) => {
+      const name = KIND[kind][1], b = (k: 'muted' | 'hidden' | 'locked', on: string, off: string, a: string, z: string) => <button type="button" className={t[k] ? 'on' : ''} aria-pressed={t[k]} aria-label={`${t[k] ? z : a} ${name.toLowerCase()} track`} title={t[k] ? z : a} onClick={() => flip(id, k)}><Icon n={t[k] ? on : off} s={16} /></button>;
+      return <div key={id} className={`tl-headrow ${kind}`} style={{ top: y, height: h }} title={name}><Icon n={KIND[kind][0]} s={17} /><span className="grow" />{(kind === 'main' || kind === 'overlay' || kind === 'audio') && b('muted', 'mute', 'volume', 'Mute', 'Unmute')}{kind !== 'audio' && b('hidden', 'eyeOff', 'eye', 'Hide', 'Show')}{b('locked', 'lock', 'lock', 'Lock', 'Unlock')}</div>;
+    })}</div></div>
+  );
+};
+
+const Menu = ({ at, close }: { at: MenuAt; close: () => void }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current!, r = el.getBoundingClientRect();
+    el.style.left = `${Math.max(6, Math.min(at.x, innerWidth - r.width - 8))}px`; el.style.top = `${Math.max(6, Math.min(at.y, innerHeight - r.height - 8))}px`; el.style.visibility = 'visible';
+    (el.querySelector('button:not(:disabled)') as HTMLElement | null)?.focus();
+    const off = (e: PointerEvent) => { if (!el.contains(e.target as Node)) close(); };
+    addEventListener('pointerdown', off, true); addEventListener('blur', close); addEventListener('resize', close);
+    return () => { removeEventListener('pointerdown', off, true); removeEventListener('blur', close); removeEventListener('resize', close); };
+  }, [at, close]);
+  const f = findClip(get().project, at.id), c = f?.clip;
+  type Item = [string, string, () => void, string?, boolean?] | null;
+  const items: Item[] = c ? [
+    ['Split', 'split', act.split, 'S'], ['Duplicate', 'duplicate', act.duplicate, 'Ctrl D'], ['Copy', 'copy', copy, 'Ctrl C'], null,
+    ['Trim start to playhead', 'trimL', () => act.trimToHead('l'), 'Q'], ['Trim end to playhead', 'trimR', () => act.trimToHead('r'), 'W'], null,
+    ...(c.kind === 'video' ? [['Freeze this frame', 'freeze', act.freeze], [c.reverse ? 'Play forwards' : 'Reverse', 'reverse', act.reverse]] as Item[] : []),
+    ...(c.kind === 'video' && soundOf(c) && !c.muted ? [['Detach sound', 'detach', act.detach]] as Item[] : []),
+    ...(c.kind === 'video' || c.kind === 'image' ? [[f!.track.kind === 'main' ? 'Move to an overlay' : 'Move to main track', 'overlay', act.toOverlay]] as Item[] : []),
+    null, ['Delete', 'trash', act.remove, 'Del', true],
+  ] : [
+    ['Paste', 'copy', () => { player.seek(at.t); paste(); }, 'Ctrl V'],
+    at.marker !== null ? ['Remove marker', 'close', () => edit((p) => { p.markers.splice(at.marker!, 1); })] : ['Add a marker here', 'key', () => edit((p) => { p.markers.push(at.t); p.markers.sort((a, b) => a - b); }), 'M'],
+    ['Add media here', 'plus', () => { player.seek(at.t); void addMedia(); }], null,
+    ['Fit to window', 'fit', () => live.view?.fit(), 'Shift Z'],
+  ];
+  return (
+    <div className="tl-menu" ref={ref} role="menu" onContextMenu={(e) => e.preventDefault()} onKeyDown={(e) => {
+      const bs = [...ref.current!.querySelectorAll('button')], i = bs.indexOf(document.activeElement as HTMLButtonElement);
+      if (e.key === 'Escape') close(); else if (e.key === 'ArrowDown') bs[(i + 1) % bs.length].focus(); else if (e.key === 'ArrowUp') bs[(i - 1 + bs.length) % bs.length].focus(); else if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Tab') return;
+      e.stopPropagation(); if (e.key.startsWith('Arrow')) e.preventDefault();
+    }}>{items.map((m, i) => m ? <button type="button" role="menuitem" key={m[0]} className={m[4] ? 'bad' : ''} onClick={() => { close(); m[2](); }}><Icon n={m[1]} s={17} /><span>{m[0]}</span>{m[3] && <kbd>{m[3]}</kbd>}</button> : <hr key={i} />)}</div>
+  );
+};
+
+/** Tells a screen reader what is selected, since the clips themselves are only a drawing. */
+const Said = () => <p className="tl-said" role="status">{useStore((s) => { const f = findClip(s.project, s.sel.at(-1)); return !f ? '' : s.sel.length > 1 ? `${s.sel.length} clips selected` : `${clipName(s.project, f.clip)}, ${KIND[f.track.kind][1]} clip ${f.index + 1} of ${f.track.clips.length}, ${secs(f.clip.dur)}`; })}</p>;
+
+const useKeys = () => useEffect(() => {
+  const f = (e: KeyboardEvent) => {
+    const el = e.target as HTMLElement;
+    if (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || e.metaKey || e.ctrlKey || e.altKey || get().view !== 'editor' || get().exportOpen || document.querySelector('.tl-menu')) return;
+    const k = e.key.toLowerCase();
+    const run = k === 'm' ? toggleMarker : k === 'z' && e.shiftKey ? () => live.view?.fit() : k === 'arrowup' ? () => jump(-1) : k === 'arrowdown' ? () => jump(1) : k === ',' || k === '.' ? () => step(k === '.' ? 1 : -1) : null;
+    if (run) { e.preventDefault(); run(); }
+  };
+  addEventListener('keydown', f);
+  return () => removeEventListener('keydown', f);
+}, []);
+/** Selects the clip after or before the selected one. */
+const step = (d: 1 | -1) => { const all = rowsOf(get().project, false).flatMap((r) => r.track.clips), i = all.findIndex((c) => c.id === get().sel.at(-1)), c = all[(i + d + all.length) % all.length]; if (c) { select(c.id); player.seek(c.start + 0.001); } };
+
+export const Timeline = () => {
+  const phone = usePhone(), host = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), head = useRef<HTMLDivElement>(null), tip = useRef<HTMLDivElement>(null), add = useRef<HTMLButtonElement>(null), heads = useRef<HTMLDivElement>(null);
+  const [menu, setMenu] = useState<MenuAt | null>(null), busy = useStore((s) => s.importing.length > 0);
+  const [close] = useState(() => () => setMenu(null));
+  useKeys();
+  useEffect(() => {
+    const v = new TimelineView({ host: host.current!, canvas: canvas.current!, head: head.current!, tip: tip.current!, add: add.current, heads: heads.current }, phone, { menu: setMenu, addMedia: () => void addMedia() });
+    v.onFiles = (fs, t, main) => { void importFiles(fs).then((as) => { if (as.length) addAssets(as, main ? undefined : as[0].kind === 'audio' ? 'audio' : 'overlay', t); }); };
+    v.onAsset = (id, t, main) => { const a = get().project.assets.find((q) => q.id === id); if (a) addAssets([a], a.kind === 'audio' ? 'audio' : main ? 'main' : 'overlay', t); };
+    live.view = v;
+    return () => { live.view = null; v.close(); };
+  }, [phone]);
+  return (
+    <div className={`timeline${phone ? ' fixed' : ''}`}>
+      {!phone && <Heads box={heads} />}
+      <div className="tl" ref={host} tabIndex={0} role="application" aria-label="Timeline. Comma and full stop choose a clip, up and down arrows jump between cuts, S splits.">
+        <canvas ref={canvas} aria-hidden="true" />
+        <div className="tl-head" ref={head} />
+        <div className="tl-tip" ref={tip} />
+        {phone && <button type="button" className={`tl-add${busy ? ' busy' : ''}`} ref={add} aria-label="Add videos or photos" onClick={() => void addMedia()}><Icon n="plus" s={24} /></button>}
+      </div>
+      <Said />
+      {menu && <Menu at={menu} close={close} />}
+    </div>
+  );
+};
+export { set };

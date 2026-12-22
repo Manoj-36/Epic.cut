@@ -47,19 +47,22 @@ export const onProject = new Set<(p: Project) => void>();
 export const onAsset = new Set<(a: Asset, b: Blob) => void>();
 
 let sending = 0;
+/** While the stage crops, masks or picks a colour it shows a variant of the project. Set `f`, then call showPreview(). */
+export const previewAs: { f: ((p: Project) => Project) | null } = { f: null };
 const push = () => {
   if (sending) return;
-  sending = requestAnimationFrame(() => { sending = 0; player.setProject(state.project, projectDuration(state.project)); });
+  sending = requestAnimationFrame(() => { sending = 0; player.setProject(previewAs.f?.(state.project) ?? state.project, projectDuration(state.project)); });
 };
+export const showPreview = push;
 
-let lastMerge = '', lastAt = 0;
+let lastMerge = '', lastAt = 0, held = false;
 /** Changes the project. Calls with the same `merge` key in quick succession become one undo step. */
 export const edit = (fn: (p: Project) => void, merge = '') => {
   const next = structuredClone(state.project);
   fn(next);
   ops.normalize(next);
   next.modified = Date.now();
-  const now = performance.now(), join = merge !== '' && merge === lastMerge && now - lastAt < 1200;
+  const now = performance.now(), join = merge !== '' && merge === lastMerge && (held || now - lastAt < 1200);
   lastMerge = merge; lastAt = now;
   const ids = new Set(next.tracks.flatMap((t) => t.clips.map((c) => c.id)));
   set({ project: next, past: join ? state.past : [...state.past.slice(-99), state.project], future: [], sel: state.sel.filter((x) => ids.has(x)) });
@@ -67,7 +70,9 @@ export const edit = (fn: (p: Project) => void, merge = '') => {
   for (const f of onProject) f(next);
 };
 /** Ends a gesture so the next edit starts a new undo step. */
-export const settle = () => { lastMerge = ''; };
+export const settle = () => { lastMerge = ''; held = false; };
+/** Starts a gesture: until settle(), edits with the same merge key stay one undo step however long the finger rests. */
+export const hold = () => { lastMerge = ''; held = true; };
 
 /** Changes the primary selected clip, or the given one. */
 export const editClip = (id: string, fn: (c: Clip, p: Project) => void, merge = '') => edit((p) => { const f = findClip(p, id); if (f) fn(f.clip, p); }, merge && `${merge}:${id}`);

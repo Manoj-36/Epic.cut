@@ -1,0 +1,269 @@
+// Draws clips and the ruler on the timeline canvas. Nothing here keeps state between frames except small
+// caches; every function takes screen coordinates in CSS pixels.
+import { type Clip, type Project, clamp, clipEnd, spanFraction } from '../../core/model.ts';
+import { EFFECTS, FILTERS, TRANSITIONS } from '../../core/catalog.ts';
+import { drawSticker } from '../../engine/text.ts';
+import { iconPath } from '../icons.tsx';
+import type { Sound } from '../store.ts';
+import { type Row, beatsOf, keysOf, pxPerSource, rulerStep } from './layout.ts';
+import { MAX_LEVEL, MIN_LEVEL, type Thumbs } from './thumbs.ts';
+
+export type Ctx = CanvasRenderingContext2D;
+export interface Paint {
+  c: Ctx; dpr: number; zoom: number; phone: boolean; project: Project; sound: Record<string, Sound>; thumbs: Thumbs;
+  x0: number; x1: number; // painted range
+}
+export const C = {
+  bg: '#141619', row: '#1b1e23', rowMain: '#20242a', ink: '#eef0f3', dim: '#a0a7b1', faint: '#6d747e', line: 'rgba(255,255,255,.09)', hot: '#ff6a4d', hotInk: '#240a03',
+  text: '#d9962f', textInk: '#231503', audio: '#1d5a5e', wave: '#7fd4d6', fx: '#6f55cf', sticker: '#b04176', media: '#2a2f36', mark: '#ffd05c',
+};
+const FONT = '"Geist Variable", Geist, system-ui, sans-serif';
+export const font = (px: number, w = 500) => `${w} ${px}px ${FONT}`;
+const F10 = font(10, 560), F11 = font(11, 520), F115 = font(11.5, 560), F12 = font(12.5, 560);
+
+const paths = new Map<string, Path2D>();
+export const icon = (c: Ctx, name: string, x: number, y: number, s: number, color: string, w = 1.7) => {
+  let p = paths.get(name);
+  if (!p) paths.set(name, (p = new Path2D(iconPath(name))));
+  c.save();
+  c.translate(x, y); c.scale(s / 24, s / 24);
+  c.strokeStyle = color; c.lineWidth = w; c.lineCap = c.lineJoin = 'round';
+  c.stroke(p);
+  c.restore();
+};
+
+const widths = new Map<string, number>();
+/** Text width, remembered: measuring is slow on phones. */
+export const wide = (c: Ctx, s: string, f: string) => {
+  const k = f + s;
+  let w = widths.get(k);
+  if (w === undefined) { if (widths.size > 1500) widths.clear(); c.font = f; w = c.measureText(s).width; widths.set(k, w); }
+  return w;
+};
+
+const box = (c: Ctx, x: number, y: number, w: number, h: number, r: number) => { c.beginPath(); c.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2)); };
+
+const pill = (c: Ctx, x: number, y: number, s: string, bg: string, ink: string, ic?: string) => {
+  const w = (s ? wide(c, s, F10) + 8 : 4) + (ic ? 13 : 0);
+  c.fillStyle = bg; box(c, x, y, w, 15, 4); c.fill();
+  if (ic) icon(c, ic, x + 3, y + 1.5, 12, ink, 2.2);
+  if (s) { c.font = F10; c.fillStyle = ink; c.textBaseline = 'middle'; c.fillText(s, x + (ic ? 16 : 4), y + 8); }
+  return w + 3;
+};
+
+const fmt = (n: number) => (n >= 10 ? n.toFixed(0) : n.toFixed(1).replace(/\.0$/, ''));
+export const secs = (n: number) => (n < 60 ? `${n.toFixed(1)}s` : `${Math.floor(n / 60)}:${String(Math.floor(n % 60)).padStart(2, '0')}`);
+
+/** Filmstrip: one picture per cell, cells fixed to source time so they glide with the clip instead of swimming. */
+const film = (p: Paint, k: Clip, x: number, y: number, w: number, h: number) => {
+  const { c } = p, a = p.project.assets.find((q) => q.id === k.assetId);
+  if (!a) return;
+  const asp = clamp((a.width || 16) / (a.height || 9), 0.4, 2.6), tw = Math.max(24, h * asp);
+  const l = Math.max(x, p.x0), r = Math.min(x + w, p.x1);
+  if (r <= l) return;
+  const cell = (img: ImageBitmap | null, cx: number, cw: number) => {
+    if (!img) return;
+    const ia = img.width / img.height, ca = cw / h;
+    let sx = 0, sy = 0, sw = img.width, sh = img.height;
+    if (ca > ia) { sh = sw / ca; sy = (img.height - sh) / 2; } else { sw = sh * ca; sx = (img.width - sw) / 2; }
+    const d = p.dpr, X = Math.round(cx * d) / d, X2 = Math.round((cx + cw) * d) / d;
+    c.drawImage(img, sx, sy, sw, sh, X, y, X2 - X, h);
+  };
+  if (k.kind === 'image' || k.still || !k.span) {
+    const lv = k.kind === 'image' ? 0 : -2, i = k.kind === 'image' ? 0 : Math.round(k.in * 4), img = p.thumbs.get(a.id, lv, i);
+    if (img) for (let j = Math.floor((l - x) / tw); x + j * tw < r; j++) cell(img, x + j * tw, tw);
+    return;
+  }
+  const pps = pxPerSource(k, p.zoom);
+  const lv = clamp(Math.round(Math.log2(tw / pps)), MIN_LEVEL, MAX_LEVEL), step = 2 ** lv, last = Math.floor(Math.max(0, a.duration - 0.05) / step);
+  if (k.curve) {
+    for (let j = Math.floor((l - x) / tw); x + j * tw < r; j++) {
+      let u = clamp(spanFraction(k, ((j + 0.5) * tw) / p.zoom), 0, 1); if (k.reverse) u = 1 - u;
+      cell(p.thumbs.get(a.id, lv, Math.min(last, Math.round((k.in + u * k.span) / step))), x + j * tw, tw);
+    }
+    return;
+  }
+  const cw = step * pps, end = k.in + k.span;
+  const sa = k.reverse ? end - (r - x) / pps : k.in + (l - x) / pps, sb = k.reverse ? end - (l - x) / pps : k.in + (r - x) / pps;
+  for (let i = Math.floor(sa / step + 1e-6); i * step < sb - 1e-6; i++) {
+    if (i < 0) continue;
+    cell(p.thumbs.get(a.id, lv, Math.min(i, last)), k.reverse ? x + (end - (i + 1) * step) * pps : x + (i * step - k.in) * pps, cw);
+  }
+};
+
+/** Bars every 3 px, anchored to the clip so they do not flicker while scrolling. */
+const wave = (p: Paint, k: Clip, peaks: Uint8Array, x: number, y: number, w: number, h: number, color: string, mid: boolean) => {
+  if (!peaks.length || !k.span) return;
+  const { c } = p, l = Math.max(x, p.x0), r = Math.min(x + w, p.x1), pps = pxPerSource(k, p.zoom), end = k.in + k.span;
+  const gain = Math.min(1.4, k.volume);
+  const at = (px: number) => {
+    if (k.curve) { let u = clamp(spanFraction(k, px / p.zoom), 0, 1); if (k.reverse) u = 1 - u; return k.in + u * k.span; }
+    return k.reverse ? end - px / pps : k.in + px / pps;
+  };
+  c.fillStyle = color; c.beginPath();
+  for (let j = Math.floor((l - x) / 3); x + j * 3 < r; j++) {
+    let a = at(j * 3) * 50, b = at(j * 3 + 3) * 50;
+    if (a > b) { const t = a; a = b; b = t; }
+    let m = 0;
+    for (let i = Math.max(0, Math.floor(a)), n = Math.min(peaks.length, Math.max(i + 1, Math.ceil(b))), q = Math.max(1, (n - i) >> 4); i < n; i += q) if (peaks[i] > m) m = peaks[i];
+    const v = Math.max(1, Math.min(h, Math.pow(m / 255, 0.75) * h * gain));
+    c.rect(x + j * 3 + 0.5, mid ? y + (h - v) / 2 : y + h - v, 2, v);
+  }
+  c.fill();
+};
+
+const stickers = new Map<string, HTMLCanvasElement>();
+const stickerPic = (id: string) => {
+  let e = stickers.get(id);
+  if (!e) { e = document.createElement('canvas'); e.width = e.height = 64; drawSticker(e.getContext('2d')!, id, 64); stickers.set(id, e); }
+  return e;
+};
+export const fxName = (k: Clip) => (k.effect && EFFECTS.find((e) => e.id === k.effect)?.name) || (k.filter && FILTERS.find((e) => e.id === k.filter)?.name) || 'Adjustment';
+export const clipName = (p: Project, k: Clip) => (k.kind === 'text' ? k.text!.text.replace(/\s+/g, ' ') : k.kind === 'fx' ? fxName(k) : k.kind === 'sticker' ? (k.sticker!.startsWith('shape:') ? k.sticker!.split(':')[1] : 'Sticker') : p.assets.find((a) => a.id === k.assetId)?.name ?? 'Missing file');
+
+const FILL: Record<string, string> = { text: C.text, sticker: C.sticker, fx: C.fx, audio: C.audio, video: C.media, image: C.media };
+
+/** One clip. `x`,`w` may lie far outside the canvas; only the part in range is drawn. */
+export const clip = (p: Paint, k: Clip, x: number, y: number, w: number, h: number, o: { sel?: boolean; off?: boolean; locked?: boolean; bare?: boolean } = {}) => {
+  const { c } = p;
+  const gap = w > 4 ? 1 : 0; x += gap / 2; w -= gap;
+  if (x > p.x1 || x + w < p.x0) return;
+  // A clip can be hundreds of thousands of pixels wide; keep path coordinates near the view.
+  const L = Math.max(x, p.x0 - 20), R = Math.min(x + w, p.x1 + 20), rad = p.phone ? 7 : 6;
+  c.globalAlpha = o.off ? 0.38 : 1;
+  c.fillStyle = FILL[k.kind];
+  if (w < 5) { c.fillRect(L, y, Math.max(1, R - L), h); c.globalAlpha = 1; if (o.sel) { c.fillStyle = C.hot; c.fillRect(L, y, Math.max(1, R - L), 2); } return; }
+  c.save();
+  box(c, L, y, R - L, h, rad); c.fill(); c.clip();
+  const snd = k.assetId ? p.sound[k.assetId] : undefined, picture = k.kind === 'video' || k.kind === 'image';
+  let tx = L > x ? L + 26 : x + 7; // labels stay in view while a long clip scrolls past
+  if (picture) {
+    film(p, k, x, y, w, h);
+    if (!o.bare && k.kind === 'video' && !k.still && snd?.peaks.length) {
+      const sh = p.phone ? 13 : 15;
+      c.fillStyle = 'rgba(9,18,20,.66)'; c.fillRect(L, y + h - sh, R - L, sh);
+      wave(p, k, snd.peaks, x, y + h - sh + 1, w, sh - 2, k.muted ? 'rgba(255,255,255,.22)' : C.wave, false);
+    }
+  } else if (k.kind === 'audio') {
+    if (snd) wave(p, k, snd.peaks, x, y + 15, w, h - 18, k.muted ? 'rgba(255,255,255,.25)' : C.wave, true);
+    const bs = beatsOf(k, snd);
+    if (bs.length) {
+      const every = Math.ceil(5 / Math.max(0.01, (w / bs.length)));
+      c.fillStyle = C.mark; c.beginPath();
+      for (let i = 0; i < bs.length; i += every) { const bx = x + bs[i] * p.zoom; if (bx > L - 3 && bx < R + 3) { c.moveTo(bx + 1.7, y + h - 4); c.arc(bx, y + h - 4, 1.7, 0, 7); } }
+      c.fill();
+    }
+  }
+  if (!o.bare) {
+    // Sound fades as dark wedges.
+    if (k.fadeIn > 0 || k.fadeOut > 0) {
+      const a = k.fadeIn * p.zoom, b = k.fadeOut * p.zoom, base = k.kind === 'video' ? y + h - 15 : y;
+      c.fillStyle = 'rgba(0,0,0,.45)'; c.beginPath();
+      if (a > 1) { c.moveTo(x, base); c.lineTo(x + a, base); c.lineTo(x, y + h); }
+      if (b > 1) { c.moveTo(x + w, base); c.lineTo(x + w - b, base); c.lineTo(x + w, y + h); }
+      c.fill();
+    }
+    // Entrance and exit animations as light bars along the bottom.
+    if ((k.animIn || k.animOut || k.animLoop) && w > 20) {
+      c.fillStyle = 'rgba(255,255,255,.85)'; c.beginPath();
+      if (k.animIn) c.rect(x, y + h - 3, Math.min(k.animInDur, k.dur) * p.zoom, 2.5);
+      if (k.animOut) { const q = Math.min(k.animOutDur, k.dur) * p.zoom; c.rect(x + w - q, y + h - 3, q, 2.5); }
+      if (k.animLoop && !k.animIn && !k.animOut) for (let q = Math.max(x + 3, L); q < Math.min(x + w, R); q += 7) c.rect(q, y + h - 3, 4, 2);
+      c.fill();
+    }
+    if (w > 22) {
+      c.textBaseline = 'middle'; c.textAlign = 'left';
+      if (k.kind === 'text') { icon(c, 'text', tx - 1, y + h / 2 - 7, 14, C.textInk, 2); c.font = F115; c.fillStyle = C.textInk; c.fillText(clipName(p.project, k), tx + 17, y + h / 2 + 0.5); }
+      else if (k.kind === 'sticker') { c.drawImage(stickerPic(k.sticker!), tx - 2, y + (h - 24) / 2, 24, 24); }
+      else if (k.kind === 'fx') { icon(c, k.effect ? 'effects' : k.filter ? 'filters' : 'adjust', tx - 1, y + h / 2 - 7, 14, '#fff', 2); c.font = F115; c.fillStyle = '#fff'; c.fillText(fxName(k), tx + 17, y + h / 2 + 0.5); }
+      else if (k.kind === 'audio') { c.font = F11; c.fillStyle = '#d8f3f3'; c.fillText(clipName(p.project, k), tx, y + 9); }
+      if (picture && w > 34) {
+        let bx = tx - 3; const by = y + 4;
+        if (k.curve) bx += pill(c, bx, by, 'Curve', 'rgba(8,10,12,.72)', '#fff', 'speed');
+        else if (Math.abs(k.speed - 1) > 0.005) bx += pill(c, bx, by, `${fmt(k.speed)}x`, 'rgba(8,10,12,.72)', '#fff');
+        if (k.reverse) bx += pill(c, bx, by, '', 'rgba(8,10,12,.72)', '#fff', 'reverse');
+        if (k.still) bx += pill(c, bx, by, '', 'rgba(8,10,12,.72)', '#fff', 'freeze');
+        if (k.muted && k.kind === 'video' && !k.still) bx += pill(c, bx, by, '', 'rgba(8,10,12,.72)', '#fff', 'mute');
+        if (k.effect) bx += pill(c, bx, by, '', 'rgba(111,85,207,.92)', '#fff', 'effects');
+        if (k.cutout) bx += pill(c, bx, by, '', 'rgba(8,10,12,.72)', '#fff', 'cutout');
+        if (!p.phone && w > 90) { const s = clipName(p.project, k), a = Math.min(wide(c, s, F11) + 10, R - bx - 6); if (a > 34) { c.fillStyle = 'rgba(8,10,12,.62)'; box(c, bx, by, a, 15, 4); c.fill(); c.save(); c.beginPath(); c.rect(bx, by, a - 4, 15); c.clip(); c.font = F11; c.fillStyle = '#e9ecef'; c.fillText(s, bx + 5, by + 8); c.restore(); } }
+        if (o.sel) { const s = secs(k.dur), q = wide(c, s, F10) + 8; if (R - L > q + 40 && x + w <= p.x1 + 20) pill(c, x + w - q - 4, by, s, 'rgba(8,10,12,.72)', '#fff'); }
+      } else if (k.kind === 'audio' && w > 80 && (k.curve || Math.abs(k.speed - 1) > 0.005)) pill(c, tx + Math.min(w - 50, wide(c, clipName(p.project, k), F11) + 6), y + 2, k.curve ? 'Curve' : `${fmt(k.speed)}x`, 'rgba(0,0,0,.4)', '#fff');
+    }
+    const ks = keysOf(k);
+    if (ks.length) {
+      const ky = y + (k.kind === 'video' ? h * 0.52 : h / 2);
+      c.fillStyle = '#fff'; c.strokeStyle = 'rgba(0,0,0,.6)'; c.lineWidth = 1.5; c.beginPath();
+      for (const t of ks) { const q = x + t * p.zoom; if (q < L - 8 || q > R + 8) continue; c.moveTo(q, ky - 5.5); c.lineTo(q + 5.5, ky); c.lineTo(q, ky + 5.5); c.lineTo(q - 5.5, ky); c.closePath(); }
+      c.stroke(); c.fill();
+    }
+    if (o.locked) { c.strokeStyle = 'rgba(0,0,0,.28)'; c.lineWidth = 3; c.beginPath(); for (let q = Math.floor(L / 12) * 12 - h; q < R; q += 12) { c.moveTo(q, y + h); c.lineTo(q + h, y); } c.stroke(); }
+  }
+  c.restore();
+  c.globalAlpha = 1;
+  if (o.sel) { c.strokeStyle = C.hot; c.lineWidth = 2; box(c, L + 0.5, y + 0.5, R - L - 1, h - 1, rad); c.stroke(); }
+};
+
+/** Trim handles. On phones they sit outside the clip so they never cover its first and last frame. */
+export const handles = (p: Paint, x: number, y: number, w: number, h: number, active: 'l' | 'r' | null) => {
+  const { c } = p, s = p.phone ? 15 : 9;
+  for (const e of ['l', 'r'] as const) {
+    const hx = p.phone ? (e === 'l' ? x - s + 1 : x + w - 1) : e === 'l' ? x : x + w - s;
+    if (hx > p.x1 || hx + s < p.x0) continue;
+    c.fillStyle = active === e ? '#ff8d75' : C.hot;
+    c.beginPath(); c.roundRect(hx, y, s, h, e === 'l' ? [7, 0, 0, 7] : [0, 7, 7, 0]); c.fill();
+    c.fillStyle = C.hotInk; c.beginPath(); c.roundRect(hx + s / 2 - 1, y + h / 2 - (p.phone ? 8 : 7), 2, p.phone ? 16 : 14, 1); c.fill();
+  }
+};
+
+/** The button on a main-track cut. */
+export const cut = (p: Paint, k: Clip, x: number, y: number, h: number, on: boolean) => {
+  const { c } = p, set = !!k.trans, s = p.phone ? 26 : 22, cy = y + h / 2;
+  if (x < p.x0 - 200 || x > p.x1 + 200) return;
+  if (set) {
+    const d = k.trans!.dur * p.zoom;
+    c.fillStyle = 'rgba(255,106,77,.32)'; c.beginPath(); c.moveTo(x - d / 2, y); c.lineTo(x + d / 2, y); c.lineTo(x + d / 2, y + h); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(12,13,15,.4)'; c.beginPath(); c.moveTo(x - d / 2, y); c.lineTo(x + d / 2, y + h); c.lineTo(x - d / 2, y + h); c.closePath(); c.fill();
+  }
+  c.fillStyle = set ? C.hot : on ? '#fff' : '#e4e7ea';
+  c.strokeStyle = 'rgba(12,13,15,.85)'; c.lineWidth = 2.5;
+  box(c, x - s / 2, cy - s / 2, s, s, 7); c.stroke(); c.fill();
+  if (set) icon(c, 'transitions', x - s * 0.36, cy - s * 0.36, s * 0.72, C.hotInk, 2);
+  else { c.fillStyle = '#17191d'; c.beginPath(); c.roundRect(x - 1, cy - 5, 2, 10, 1); c.fill(); }
+};
+export const transName = (id: string) => TRANSITIONS.find((t) => t.id === id)?.name ?? 'Transition';
+
+const label = (t: number, step: number, fps: number) => {
+  const m = Math.floor(t / 60 + 1e-9), s = t - m * 60;
+  if (step >= 1) { const q = Math.round(s); return m >= 60 ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}:${String(q).padStart(2, '0')}` : `${String(m).padStart(2, '0')}:${String(q).padStart(2, '0')}`; }
+  const f = Math.round((s % 1) * fps);
+  return f % fps === 0 ? `${String(m).padStart(2, '0')}:${String(Math.round(s)).padStart(2, '0')}` : `${f}f`;
+};
+/** Time marks along the top. `X` turns seconds into pixels. */
+export const ruler = (p: Paint, X: (t: number) => number, T: (x: number) => number, h: number, end: number) => {
+  const { c } = p, [step, n] = rulerStep(p.zoom, p.project.fps), small = step / n;
+  c.fillStyle = C.bg; c.fillRect(p.x0, 0, p.x1 - p.x0, h);
+  const a = Math.max(0, Math.floor(T(p.x0 - 40) / small)), b = Math.ceil(T(p.x1) / small);
+  c.font = F10; c.textBaseline = 'middle'; c.textAlign = 'left';
+  c.fillStyle = C.faint; c.beginPath();
+  for (let i = a; i <= b; i++) { const x = X(i * small), big = i % n === 0; c.rect(Math.round(x * p.dpr) / p.dpr, big ? h - 9 : h - 5, 1, big ? 6 : 2.5); }
+  c.fill();
+  for (let i = Math.ceil(a / n) * n; i <= b; i += n) { const t = i * small; c.fillStyle = t <= end + 0.01 ? C.dim : C.faint; c.fillText(label(t, step, p.project.fps), X(t) + 4, h / 2 - 1.5); }
+};
+
+export const marker = (c: Ctx, x: number, y: number) => { c.fillStyle = C.mark; c.beginPath(); c.moveTo(x - 5, y); c.lineTo(x + 5, y); c.lineTo(x + 5, y + 6); c.lineTo(x, y + 11); c.lineTo(x - 5, y + 6); c.closePath(); c.fill(); };
+
+export const rowChip = (c: Ctx, name: string, x: number, y: number, on: boolean) => {
+  c.fillStyle = on ? 'rgba(255,106,77,.2)' : '#262a31'; box(c, x, y, 32, 32, 9); c.fill();
+  icon(c, name, x + 7, y + 7, 18, on ? C.hot : C.dim, 1.8);
+};
+export const rowState = (r: Row) => ({ off: r.track.hidden || (r.kind === 'audio' && r.track.muted), locked: r.track.locked });
+export const emptyMain = (p: Paint, x: number, y: number, w: number, h: number) => {
+  const { c } = p;
+  c.fillStyle = C.rowMain; box(c, x, y, w, h, 8); c.fill();
+  c.strokeStyle = 'rgba(255,255,255,.22)'; c.lineWidth = 1.2; c.setLineDash([5, 5]); box(c, x + 0.6, y + 0.6, w - 1.2, h - 1.2, 8); c.stroke(); c.setLineDash([]);
+  icon(c, 'plus', x + 14, y + h / 2 - 9, 18, C.ink);
+  c.font = F12; c.fillStyle = C.ink; c.textBaseline = 'middle'; c.textAlign = 'left';
+  c.fillText(p.phone ? 'Add videos or photos' : 'Drop videos here, or click to choose', x + 42, y + h / 2 + 0.5);
+};
+export const endOf = clipEnd;

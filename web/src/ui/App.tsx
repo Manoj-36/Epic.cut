@@ -75,7 +75,9 @@ const Desktop = () => {
 
 const Phone = () => {
   const sheet = useStore((s) => s.sheet), clip = useClip();
-  const lib = LIBRARY.find((t) => t.id === sheet), tab = clip && tabsFor(clip).find((t) => t.id === sheet);
+  // Some ids name both a library and an inspector tab ("text", "audio", "adjust"); "i:text" always means the inspector.
+  const own = sheet?.startsWith('i:'), id = own ? sheet!.slice(2) : sheet;
+  const lib = !own && LIBRARY.find((t) => t.id === id), tab = clip && tabsFor(clip).find((t) => t.id === id);
   const open = lib || tab;
   return (
     <div className={`phone${open ? ' open' : ''}`}>

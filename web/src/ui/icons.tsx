@@ -28,6 +28,8 @@ const P: Record<string, string> = {
   edit: 'M4.500 19.500l1-4L16 5l3.500 3.500L9 19zM13.500 7.500 17 11', replace: 'M4 9h13l-3-3.500M20 15H7l3 3.500', more: 'M6 12v.1M12 12v.1M18 12v.1', search: 'M10.500 4.500a6 6 0 1 1 0 12 6 6 0 0 1 0-12zM15 15l4.500 4.500', star: 'M12 4.200l2.300 4.900 5.200.7-3.800 3.700 1 5.300-4.700-2.600-4.700 2.600 1-5.300L4.500 9.800l5.200-.7z', upload: 'M12 16V6M8 9.500 12 5.500l4 4M5 19h14',
   trimL: 'M5 5v14M9 7h10.500v10H9zM13 10l-2 2 2 2', trimR: 'M19 5v14M4.500 7H15v10H4.500zM11 10l2 2-2 2', loop: 'M7 7h9a4 4 0 0 1 0 10H8a4 4 0 0 1-3.500-6M10 4 7 7l3 3', settings: 'M12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM12 4v2.500M12 17.500V20M4 12h2.500M17.500 12H20M6.300 6.300l1.800 1.800M15.900 15.900l1.800 1.800M17.700 6.300l-1.800 1.800M8.100 15.900l-1.800 1.800', info: 'M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM12 11v5M12 8v.1', camera: 'M4 8h3.500L9 5.500h6L16.500 8H20v11H4zM12 10a3.200 3.200 0 1 1 0 6.400A3.200 3.200 0 0 1 12 10z', folder: 'M4 6h6l2 2.500h8V18H4z',
 };
+/** Path data, for drawing an icon on a canvas. */
+export const iconPath = (n: string) => P[n] ?? P.star;
 export type IconName = keyof typeof P;
 const SOLID = new Set(['play']);
 export const Icon = ({ n, s = 22 }: { n: string; s?: number }) => (
