@@ -5,5 +5,5 @@ export const KEYS: { name: string; keys: [string, string][] }[] = [
   { name: 'Clips', keys: [['Ctrl C', 'Copy'], ['Ctrl X', 'Cut'], ['Ctrl V', 'Paste'], ['Ctrl D', 'Duplicate'], ['Ctrl A', 'Select everything'], ['Ctrl G', 'Group'], ['Ctrl Shift G', 'Ungroup'], ['Ctrl Alt C', 'Copy the look'], ['Ctrl Alt V', 'Paste the look'], [',', 'Clip before'], ['.', 'Next clip'], ['Esc', 'Select nothing']] },
   { name: 'Keys', keys: [['K', 'Add or remove a key at the playhead'], ['Shift K', 'Set keys by themselves, on or off'], ['[', 'Key before'], [']', 'Next key'], ['Ctrl C', 'Copy the chosen keys'], ['Ctrl V', 'Paste them at the playhead'], ['Del', 'Delete the chosen keys'], ['Alt →', 'Move them one picture on']] },
   { name: 'Timeline', keys: [['L', 'Linked clips on or off'], ['P', 'Close gaps on or off'], ['N', 'Snapping on or off'], ['=', 'Zoom in'], ['-', 'Zoom out'], ['Shift Z', 'Fit everything']] },
-  { name: 'Project', keys: [['Ctrl Z', 'Undo'], ['Ctrl Shift Z', 'Redo'], ['Ctrl E', 'Export'], ['?', 'This list']] },
+  { name: 'Project', keys: [['Ctrl Z', 'Undo'], ['Ctrl Shift Z', 'Redo'], ['Ctrl E', 'Export'], ['Ctrl K', 'Type an edit'], ['?', 'This list']] },
 ];

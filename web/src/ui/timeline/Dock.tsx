@@ -68,6 +68,7 @@ export const Dock = () => {
         <nav className={`dock${clip ? ' has' : ''}`} aria-label={clip ? 'Clip tools' : 'Tools'}>
           {clip && <button type="button" className="dock-back" aria-label="Back to all tools" onClick={() => set({ sel: [], sheet: null, mode: 'none', adding: false })}><Icon n="back" s={22} /></button>}
           <div className="dock-row" ref={row}>{items.map(([id, icon, name, run, bad]) => <button type="button" key={id} className={`${on === id || on === `i:${id}` ? 'on' : ''}${bad ? ' bad' : ''}`} onClick={run}><Icon n={icon} s={23} /><span>{name}</span></button>)}</div>
+          <button type="button" className="dock-type" aria-label="Type an edit" onClick={() => set({ sheet: 'type' })}><Icon n="typed" s={23} /><span>Type</span></button>
         </nav>
       )}
       {on === 'canvas' && <CanvasSheet />}

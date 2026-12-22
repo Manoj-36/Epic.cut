@@ -53,7 +53,7 @@ const pieces = (p: Project, cs: Clip[], a: number, b: number): Clip[] => {
   return out;
 };
 /** A short sound or song that ran to the end of the video still ends with it. */
-const endTogether = (p: Project, was: number) => {
+export const endTogether = (p: Project, was: number) => {
   const now = length(p); if (now > was - 0.05 || !mainTrack(p).clips.length) return;
   for (const t of p.tracks) if (t.kind === 'audio' && !t.locked) t.clips = t.clips.filter((c) => {
     if (!isMusic(p, c) || clipEnd(c) > was + 0.3 || clipEnd(c) <= now + 0.05) return true;

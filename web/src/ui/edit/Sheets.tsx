@@ -1,6 +1,6 @@
 // Small windows of the editor: which parts of a look to paste, the timeline's switches, and the list of keys.
 // On the phone they slide over the timeline like every other sheet; on a computer they stand in the middle.
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ReactNode, Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { LOOK_PARTS, type LookPart, partsFor } from '../../core/look.ts';
 import { Btn, Toggle } from '../kit.tsx';
 import { usePhone } from '../phone.ts';
@@ -9,6 +9,8 @@ import { flipProject } from './switches.ts';
 import { KEYS } from './keys.ts';
 import './edit.css';
 
+/** Its word list is only loaded when somebody types an edit. */
+const TypeEdit = lazy(() => import('../type/TypeEdit.tsx').then((m) => ({ default: m.TypeEdit })));
 const close = () => set({ sheet: null });
 export const Panel = ({ title, children }: { title: string; children: ReactNode }) => {
   const phone = usePhone(), box = useRef<HTMLDivElement>(null);
@@ -59,5 +61,5 @@ const Work = () => {
   const w = useStore((s) => s.work); if (!w) return null;
   return <div className="ed-work" role="status"><div><span>{w.name}</span><b>{Math.round(w.at * 100)}%</b></div><i><i style={{ transform: `scaleX(${Math.max(0.02, w.at)})` }} /></i><Btn small onClick={w.stop}>Stop</Btn></div>;
 };
-const Sheet = () => { const s = useStore((q) => q.sheet); return s === 'look' ? <LookSheet /> : s === 'rows' ? <RowsSheet /> : s === 'keys' ? <KeysSheet /> : null; };
+const Sheet = () => { const s = useStore((q) => q.sheet); return s === 'look' ? <LookSheet /> : s === 'rows' ? <RowsSheet /> : s === 'keys' ? <KeysSheet /> : s === 'type' ? <Suspense><TypeEdit /></Suspense> : null; };
 export const EditSheets = () => <><Sheet /><Work /></>;

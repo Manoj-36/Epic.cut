@@ -67,14 +67,17 @@ let lastMerge = '', lastAt = 0, held = false;
 /** Changes the project. Calls with the same `merge` key in quick succession become one undo step. */
 /** Return `false` from `fn` when nothing could be done: the project and the undo steps stay as they are. */
 export const edit = (fn: (p: Project) => void | false, merge = '') => { const next = twin(state.project); if (fn(next) !== false) commit(next, merge); };
+/** While one typed sentence is carried out, all its edits become one step to undo. */
+let one: { any: boolean } | null = null;
+export const asOne = async <T,>(fn: () => Promise<T>): Promise<T> => { const mine = (one = { any: false }); lastMerge = ''; try { return await fn(); } finally { if (one === mine) one = null; lastMerge = ''; } };
 const commit = (next: Project, merge: string) => {
   ops.normalize(next);
-  const now = performance.now(), join = merge !== '' && merge === lastMerge && (held || now - lastAt < 1200);
+  const more = !!one?.any, now = performance.now(), join = merge !== '' && merge === lastMerge && (held || now - lastAt < 1200);
   if (relink((join && state.past.at(-1)) || state.project, state.project, next)) ops.normalize(next);
   next.modified = Date.now();
-  lastMerge = merge; lastAt = now;
+  lastMerge = merge; lastAt = now; if (one) one.any = true;
   const ids = new Set(next.tracks.flatMap((t) => t.clips.map((c) => c.id)));
-  set({ project: next, past: join ? state.past : [...state.past.slice(-99), state.project], future: [], sel: state.sel.filter((x) => ids.has(x)) });
+  set({ project: next, past: join || more ? state.past : [...state.past.slice(-99), state.project], future: [], sel: state.sel.filter((x) => ids.has(x)) });
   push();
   for (const f of onProject) f(next);
 };
@@ -97,7 +100,7 @@ export const editClip = (id: string, fn: (c: Clip) => void, merge = '') => {
 };
 
 export const load = (p: Project, view: State['view'] = 'editor') => { lastMerge = ''; set({ project: p, past: [], future: [], sel: [], view, sheet: null, mode: 'none' }); push(); player.pause(); player.time = 0; player.remote.send({ type: 'seek', t: 0 }); player.emit(); };
-const swap = (p: Project, past: Project[], future: Project[]) => { lastMerge = ''; const ids = new Set(p.tracks.flatMap((t) => t.clips.map((c) => c.id))); set({ project: p, past, future, sel: state.sel.filter((x) => ids.has(x)) }); push(); for (const f of onProject) f(p); };
+const swap = (p: Project, past: Project[], future: Project[]) => { lastMerge = ''; if (one) one.any = false; const ids = new Set(p.tracks.flatMap((t) => t.clips.map((c) => c.id))); set({ project: p, past, future, sel: state.sel.filter((x) => ids.has(x)) }); push(); for (const f of onProject) f(p); };
 export const undo = () => { const p = state.past.at(-1); if (p) swap(p, state.past.slice(0, -1), [state.project, ...state.future]); };
 export const redo = () => { const p = state.future[0]; if (p) swap(p, [...state.past, state.project], state.future.slice(1)); };
 

@@ -28,6 +28,9 @@ type Choice = Partial<{ height: number; quality: number; kind: Kind; fps: number
 let chosen: Choice | null = null; // also holds them where the browser refuses to store anything
 /** The last export choices. The size can also be set from the editor's top bar. */
 const saved = (): Choice => { if (!chosen) { try { chosen = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Choice; } catch { chosen = {}; } } return chosen; };
+/** Settings for the next time the window opens; `what` is only for that one time. */
+export const nextExport: { what: What } = { what: 'video' };
+export const keepExport = (c: { height?: number }) => keep(c);
 const keep = (c: Choice) => { chosen = { ...saved(), ...c }; try { localStorage.setItem(KEY, JSON.stringify(chosen)); } catch { /* blocked */ } };
 
 export const SizeMenu = () => {
@@ -57,7 +60,7 @@ const stayAwake = () => {
 
 export const ExportDialog = () => {
   const [p] = useState<Project>(() => get().project), total = projectDuration(p), was = useMemo(saved, []);
-  const [what, setWhat] = useState<What>('video');
+  const [what, setWhat] = useState<What>(() => { const w = nextExport.what; nextExport.what = 'video'; return w; });
   const [height, setHeight] = useState(was.height ?? 1080), [fps, setFps] = useState(was.fps ?? p.fps), [quality, setQuality] = useState(was.quality ?? 0.5), [kind, setKind] = useState<Kind>(was.kind ?? 'avc');
   const [part, setPart] = useState(false), [from, setFrom] = useState(0), [to, setTo] = useState(total);
   const [can, setCan] = useState<Record<string, boolean> | null>(null);

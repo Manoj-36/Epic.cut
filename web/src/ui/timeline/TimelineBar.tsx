@@ -25,9 +25,11 @@ const ZoomBar = () => {
 export const TimelineBar = () => {
   // Only what the buttons depend on, as one string, so drags do not redraw the bar.
   const [any, kind, sound] = useStore((s) => { const c = findClip(s.project, s.sel.at(-1))?.clip; return `${s.sel.length ? 1 : 0}|${c?.kind ?? ''}|${c && c.kind === 'video' && soundOf(c) && !c.muted ? 1 : 0}`; }).split('|');
-  const snap = useStore((s) => s.snap), linked = useStore((s) => s.project.linked), gaps = useStore((s) => s.project.gaps), looks = useStore((s) => s.looks), video = kind === 'video';
+  const typing = useStore((s) => s.sheet === 'type'), snap = useStore((s) => s.snap), linked = useStore((s) => s.project.linked), gaps = useStore((s) => s.project.gaps), looks = useStore((s) => s.looks), video = kind === 'video';
   return (
     <div className="tbar" role="toolbar" aria-label="Edit">
+      <Btn small icon="typed" title="Type an edit (Ctrl K)" on={typing} onClick={() => set({ sheet: typing ? null : 'type' })}>Type an edit</Btn>
+      <i />
       <Btn small icon="split" title="Split at the playhead (S)" onClick={act.split} />
       <Btn small icon="trimL" title="Delete left of the playhead (Q)" onClick={() => act.trimToHead('l')} />
       <Btn small icon="trimR" title="Delete right of the playhead (W)" onClick={() => act.trimToHead('r')} />

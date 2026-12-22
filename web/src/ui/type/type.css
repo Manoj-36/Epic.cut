@@ -1,0 +1,22 @@
+/* "Type an edit". Everything starts with .ty- so nothing leaks out. */
+.ty-card { position: fixed; left: 50%; bottom: 14px; z-index: 28; width: min(560px, calc(100vw - 32px)); max-height: min(520px, calc(100vh - 90px)); transform: translateX(-50%); display: grid; grid-template-rows: auto minmax(0, 1fr); border-radius: var(--r4); background: var(--pop); box-shadow: 0 18px 60px #000b, inset 0 0 0 1px var(--line2); animation: ty-in var(--calm) var(--ease); }
+@keyframes ty-in { from { opacity: 0; transform: translate(-50%, 10px); } }
+.ty-card > header { display: flex; align-items: center; gap: 10px; padding: 8px 8px 0 18px; } .ty-card kbd { padding: 2px 7px; border-radius: var(--r1); background: var(--hover); color: var(--dim); font: inherit; font-size: var(--f1); }
+.ty-body { overflow-y: auto; padding: 4px 18px 14px; }
+.ty-sheet { height: calc(46% + var(--sab)); }
+.ty-line { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 4px; margin: 4px 0 8px; padding: 4px 4px 4px 14px; border-radius: var(--r); background: var(--raised); box-shadow: inset 0 0 0 1px var(--line2); } .ty-card .ty-line { background: var(--bg); }
+.ty-line:focus-within { box-shadow: inset 0 0 0 2px var(--dim); }
+.ty-line input { flex: 1; min-width: 0; height: 44px; border: 0; outline: 0; background: none; font-size: 16px; -webkit-user-select: text; user-select: text; } .ty-line input::placeholder { color: var(--faint); }
+.ty-line .btn { flex: none; width: 44px; height: 44px; } .ty-line .btn.primary { background: var(--paper); color: var(--on-paper); border-radius: var(--r2); }
+.ty-answer { padding: 10px 14px; margin-bottom: 8px; border-radius: var(--r); background: var(--raised); } .ty-card .ty-answer { background: var(--hover); }
+.ty-said { color: var(--faint); font-size: var(--f2); margin-bottom: 3px; overflow-wrap: anywhere; } .ty-text { font-weight: 540; overflow-wrap: anywhere; } .ty-answer.no .ty-text { color: var(--warn); }
+.ty-row { display: flex; align-items: center; gap: 10px; } .ty-row .ty-text { flex: 1; } .ty-row .btn { height: 44px; background: var(--panel); }
+.ty-offers { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; } .ty-offers button { min-height: 44px; padding: 8px 14px; border-radius: 22px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line2); font-weight: 540; text-align: start; } .ty-offers button:hover { background: var(--raised); }
+.ty-list { list-style: none; margin: 0; padding: 0; } .ty-list button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 6px 12px; border-radius: var(--r2); color: var(--dim); text-align: start; } .ty-list button:hover, .ty-list button.on { background: var(--hover); color: var(--ink); } .ty-list span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ty-busy { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 14px; padding: 12px 14px; margin-bottom: 8px; border-radius: var(--r); background: var(--raised); } .ty-card .ty-busy { background: var(--hover); }
+.ty-busy > div { display: flex; justify-content: space-between; gap: 10px; } .ty-busy b { font-variant-numeric: tabular-nums; } .ty-busy > i { grid-column: 1; height: 4px; border-radius: 4px; background: var(--fill); overflow: hidden; } .ty-busy > i > i { display: block; height: 100%; background: var(--paper); transform-origin: left; } .ty-busy .btn { grid-area: 1 / 2 / 3 / 3; height: 44px; background: var(--panel); }
+.ty-busy .any { width: 35%; animation: ty-any 1.2s linear infinite; } @keyframes ty-any { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
+.ty-check { outline: none; } .ty-check ul { list-style: none; margin: 8px 0 0; padding: 0; } .ty-check li { display: flex; align-items: center; border-top: 1px solid var(--line); } .ty-check li .btn { width: 44px; height: 44px; }
+.ty-check label { flex: 1; display: flex; align-items: center; gap: 12px; min-height: 44px; } .ty-check input { width: 20px; height: 20px; accent-color: var(--paper); } .ty-check b { font-weight: 540; overflow-wrap: anywhere; } .ty-check small { color: var(--faint); font-variant-numeric: tabular-nums; }
+.ty-hint { color: var(--faint); padding: 8px 0; } .ty-go { position: sticky; bottom: calc(-14px - var(--sab)); display: flex; gap: 8px; padding: 12px 0; background: var(--panel); } .ty-card .ty-go { bottom: -14px; background: var(--pop); } .ty-go .btn { flex: 1; min-height: 44px; }
+@media (prefers-reduced-motion: reduce) { .ty-card, .ty-busy .any { animation: none; } }
