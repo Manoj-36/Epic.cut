@@ -18,11 +18,12 @@ const useCut = <T,>(f: (s: S) => T): T => useSyncExternalStore((g) => { subs.add
 export const cutState = () => s;
 
 const tier = () => player.device?.tier ?? 'mid';
-const size = (): CutSize => (tier() === 'high' ? 512 : 256), every = () => (tier() === 'high' ? 2 : tier() === 'mid' ? 3 : 4);
+/** A single picture can take the time for the finer model on all but the weakest devices. */
+const size = (c: Clip): CutSize => (tier() === 'high' || (c.kind === 'image' && tier() === 'mid') ? 512 : 256), every = () => (tier() === 'high' ? 2 : tier() === 'mid' ? 3 : 4);
 const now = (c: Clip) => (c.kind === 'image' ? 0 : fileTime(c)), same = (a: number, b: number) => Math.abs(a - b) < 1e-3;
-const guess = (c: Clip) => { const ms = paces()[`cut${size()}`], a = assetOf(get().project, c); return ms && a && c.kind === 'video' ? (Math.min(a.fps || 30, 31) / every()) * c.span * ms / 1000 : null; };
+const guess = (c: Clip) => { const ms = paces()[`cut${size(c)}`], a = assetOf(get().project, c); return ms && a && c.kind === 'video' ? (Math.min(a.fps || 30, 31) / every()) * c.span * ms / 1000 : null; };
 
-export const startCut = (c: Clip) => { player.pause(); if (player.time < c.start || player.time >= clipEnd(c)) player.seek(clamp(player.time, c.start + 0.001, clipEnd(c) - 0.02)); if (c.cutout) { editClip(c.id, (q) => { q.cutout = false; }); settle(); } say({ id: c.id, marks: [], seen: null, busy: false, keep: 1, size: size() }); };
+export const startCut = (c: Clip) => { player.pause(); if (player.time < c.start || player.time >= clipEnd(c)) player.seek(clamp(player.time, c.start + 0.001, clipEnd(c) - 0.02)); if (c.cutout) { editClip(c.id, (q) => { q.cutout = false; }); settle(); } say({ id: c.id, marks: [], seen: null, busy: false, keep: 1, size: size(c) }); };
 export const stopCut = () => { if (s.id) { if (s.busy) quit(); say({ id: null, marks: [], seen: null, busy: false, fetch: null }); } };
 /** Shows what the taps on this picture pick. While one look runs, only the last wish waits. */
 const look = async (c: Clip) => {
@@ -40,8 +41,13 @@ const look = async (c: Clip) => {
 const tap = (c: Clip, p: Tap) => {
   const t = now(c), old = s.marks.find((m) => same(m.t, t)); if (!old && !p[2]) return toast('Tap the object first, then what does not belong to it.');
   // A tap on an earlier one takes it back.
-  const a = assetOf(get().project, c)!, r = Math.max(a.width, a.height) * 0.025, hit = old?.taps.findIndex((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < r) ?? -1, taps = hit >= 0 ? old!.taps.filter((_, i) => i !== hit) : [...(old?.taps ?? []), p], rest = s.marks.filter((m) => m !== old);
+  const a = assetOf(get().project, c)!, r = Math.max(a.width, a.height) * 0.025, hit = old?.taps.findIndex((q) => q[2] < 2 && Math.hypot(q[0] - p[0], q[1] - p[1]) < r) ?? -1, taps = hit >= 0 ? old!.taps.filter((_, i) => i !== hit) : [...(old?.taps ?? []), p], rest = s.marks.filter((m) => m !== old);
   tick(); say({ marks: taps.some((q) => q[2]) ? [...rest, { t, taps }] : rest, ...(taps.length ? {} : { seen: null }) }); void look(c);
+};
+/** A frame drawn around the object. It takes the place of the one before; taps stay. */
+const frame = (c: Clip, x0: number, y0: number, x1: number, y1: number) => {
+  const t = now(c), old = s.marks.find((m) => same(m.t, t)), a = assetOf(get().project, c)!, X = (v: number) => clamp(v, 0, a.width), Y = (v: number) => clamp(v, 0, a.height);
+  tick(); say({ marks: [...s.marks.filter((m) => m !== old), { t, taps: [[X(Math.min(x0, x1)), Y(Math.min(y0, y1)), 2], [X(Math.max(x0, x1)), Y(Math.max(y0, y1)), 3], ...(old?.taps ?? []).filter((q) => q[2] < 2)] }] }); void look(c);
 };
 const run = async (c: Clip) => {
   const a = assetOf(get().project, c), marks = s.marks; if (!a || !marks.length) return; if (trackState().job) return void toast('One thing at a time. Wait for the other job or stop it.');
@@ -63,13 +69,13 @@ export const CutObject = ({ c }: { c: Clip }) => {
   void time;
   if (!on) return (
     <Section title="Any object">
-      <Hint>{c.cutout && c.matte ? 'An object you chose is cut out.' : 'Tap anything in the picture, a car, a pet or a cup, and keep only that.'}{tier() === 'low' ? ' On this device it takes a while. For people, the switch above is much faster.' : ''}</Hint>
+      <Hint>{c.cutout && c.matte ? 'An object you chose is cut out.' : 'Draw a frame around anything in the picture, a car, a pet or a cup, and keep only that.'}{tier() === 'low' ? ' On this device it takes a while. For people, the switch above is much faster.' : ''}</Hint>
       <div className="tk-row"><Btn icon="cutout" onClick={() => startCut(c)}>{c.matte ? 'Choose again' : 'Choose an object'}</Btn>{c.matte && <Btn kind="ghost" onClick={() => { editClip(c.id, (q) => { delete q.matte; }); settle(); }}>Back to people</Btn>}</div>
     </Section>
   );
   return (
     <Section title="Any object">
-      <Hint>{fetch !== null ? `Getting the tool, only this once: ${Math.round(fetch * 100)}%` : busy ? 'Looking…' : !here ? (marks.length ? 'Tap it here too if it was lost by now, or go on.' : 'Tap the object on the picture.') : seen && seen.share < 0.0005 ? 'Nothing was found there. Tap the middle of the object.' : 'The coloured part is kept. Tap more to add, or switch to Leave out. Tap a dot to take it back.'}</Hint>
+      <Hint>{fetch !== null ? `Getting the tool, only this once: ${Math.round(fetch * 100)}%` : busy ? 'Looking…' : !here ? (marks.length ? 'Tap it here too if it was lost by now, or go on.' : 'Draw a frame around the object on the picture, or tap it.') : seen && seen.share < 0.0005 ? 'Nothing was found there. Draw a frame around the object.' : 'What stays bright is kept. Part of it missing? Draw a frame around all of it, or tap to add. Too much? Switch to Leave out and tap that. Tap a dot to take it back.'}</Hint>
       <Chips items={[{ id: '1', name: 'Keep' }, { id: '0', name: 'Leave out' }]} value={String(keep)} onChange={(v) => say({ keep: v === '1' ? 1 : 0 })} />
       <div className="tk-row px-gap"><Btn kind="primary" icon="cutout" disabled={!marks.length || busy} onClick={() => void run(c)}>{c.kind === 'image' ? 'Cut it out' : 'Cut out through the clip'}</Btn><Btn kind="ghost" onClick={stopCut}>Cancel</Btn></div>
       {left !== null && left > 2 && <Hint>Takes about {secs(left)} on this device.</Hint>}
@@ -81,24 +87,31 @@ export const CutObject = ({ c }: { c: Clip }) => {
 /** Taps and the kept part, over the preview. */
 export const CutMarks = ({ host }: { host: RefObject<HTMLDivElement | null> }) => { const id = useCut((q) => q.id), busy = useTrack((q) => !!q.job), c = clipNow(id); return c && !busy ? <Layer key={id} host={host} c={c} /> : null; };
 const Layer = ({ host, c }: { host: RefObject<HTMLDivElement | null>; c: Clip }) => {
-  const ref = useRef<HTMLDivElement>(null), pic = useRef<HTMLCanvasElement>(null), [w, setW] = useState(0), W = useStore((q) => q.project.width), p = useStore((q) => q.project), t = useTime(), { marks, seen } = useCut((q) => q), k = w / W, at = now(c), here = marks.find((m) => same(m.t, at)), a = assetOf(p, c)!;
+  const ref = useRef<HTMLDivElement>(null), pic = useRef<HTMLCanvasElement>(null), box = useRef<HTMLDivElement>(null), [w, setW] = useState(0), W = useStore((q) => q.project.width), p = useStore((q) => q.project), t = useTime(), { marks, seen } = useCut((q) => q), k = w / W, at = now(c), here = marks.find((m) => same(m.t, at)), a = assetOf(p, c)!;
   useEffect(() => { const f = host.current?.querySelector<HTMLElement>('.st-frame'), e = ref.current; if (!f || !e) return; const fit = () => { for (const q of ['left', 'top', 'width', 'height'] as const) e.style[q] = f.style[q]; setW(f.clientWidth); }; fit(); const o = new ResizeObserver(fit); o.observe(f); return () => o.disconnect(); }, [host]);
   useEffect(() => {
-    const e = pic.current; if (!e || !seen) return; e.width = e.height = seen.side; const x = e.getContext('2d')!, d = x.createImageData(seen.side, seen.side), v = getComputedStyle(e).color.match(/\d+/g)!.map(Number);
-    for (let i = 0; i < seen.side * seen.side; i++) { const q = (seen.cells[i >> 1] >> (i & 1 ? 4 : 0)) & 15; d.data.set([v[0], v[1], v[2], q > 7 ? 150 : 0], i * 4); } x.putImageData(d, 0, 0);
+    const e = pic.current; if (!e || !seen) return; e.width = e.height = seen.side; const x = e.getContext('2d')!, d = x.createImageData(seen.side, seen.side);
+    for (let i = 0; i < seen.side * seen.side; i++) { const q = (seen.cells[i >> 1] >> (i & 1 ? 4 : 0)) & 15; d.data[i * 4 + 3] = q > 7 ? 0 : 165; } x.putImageData(d, 0, 0);
   }, [seen, w]);
   useEffect(() => {
-    const e = ref.current; if (!e || !k) return; let from: [number, number] | null = null; const stop = (v: Event) => v.stopPropagation();
-    const down = (v: PointerEvent) => { v.stopPropagation(); from = v.button === 0 ? [v.clientX, v.clientY] : null; };
-    const up = (v: PointerEvent) => { v.stopPropagation(); if (!from || Math.hypot(v.clientX - from[0], v.clientY - from[1]) > 12) return; from = null; const r = e.getBoundingClientRect(), q = clipNow(c.id); if (!q) return; const [x, y] = inPicture(get().project, q, [(v.clientX - r.left) / k, (v.clientY - r.top) / k, 1, 1, 0], player.time)!; if (x >= 0 && y >= 0 && x < a.width && y < a.height) tap(q, [x, y, s.keep]); };
-    e.addEventListener('pointerdown', down); e.addEventListener('pointermove', stop); e.addEventListener('pointerup', up); e.addEventListener('wheel', stop);
-    return () => { e.removeEventListener('pointerdown', down); e.removeEventListener('pointermove', stop); e.removeEventListener('pointerup', up); e.removeEventListener('wheel', stop); };
+    const e = ref.current; if (!e || !k) return; let from: [number, number] | null = null;
+    const at = (v: { clientX: number; clientY: number }) => { const r = e.getBoundingClientRect(); return inPicture(get().project, clipNow(c.id)!, [(v.clientX - r.left) / k, (v.clientY - r.top) / k, 1, 1, 0], player.time)!; }, stop = (v: Event) => v.stopPropagation();
+    const move = (v: PointerEvent) => { v.stopPropagation(); const b = box.current; if (!from || !b) return; const r = e.getBoundingClientRect(), far = Math.hypot(v.clientX - from[0], v.clientY - from[1]) > 12; Object.assign(b.style, { display: far ? 'block' : 'none', left: `${Math.min(v.clientX, from[0]) - r.left}px`, top: `${Math.min(v.clientY, from[1]) - r.top}px`, width: `${Math.abs(v.clientX - from[0])}px`, height: `${Math.abs(v.clientY - from[1])}px` }); };
+    const down = (v: PointerEvent) => { v.stopPropagation(); from = v.button === 0 ? [v.clientX, v.clientY] : null; if (from) try { e.setPointerCapture(v.pointerId); } catch { /* the pointer already left */ } };
+    const up = (v: PointerEvent) => {
+      v.stopPropagation(); if (box.current) box.current.style.display = 'none'; const f = from; from = null; const q = clipNow(c.id); if (!f || !q || v.type === 'pointercancel') return;
+      const [x, y] = at(v); if (Math.hypot(v.clientX - f[0], v.clientY - f[1]) > 12) { const o = at({ clientX: f[0], clientY: f[1] }); frame(q, o[0], o[1], x, y); } else if (x >= 0 && y >= 0 && x < a.width && y < a.height) tap(q, [x, y, s.keep]);
+    };
+    e.addEventListener('pointerdown', down); e.addEventListener('pointermove', move); e.addEventListener('pointerup', up); e.addEventListener('pointercancel', up); e.addEventListener('wheel', stop);
+    return () => { e.removeEventListener('pointerdown', down); e.removeEventListener('pointermove', move); e.removeEventListener('pointerup', up); e.removeEventListener('pointercancel', up); e.removeEventListener('wheel', stop); };
   }, [k, c.id, a]);
-  const put1 = (q: Spot) => onCanvas(p, c, q, clamp(t, c.start, clipEnd(c) - 1e-3)), all = put1([a.width / 2, a.height / 2, a.width, a.height, 0]);
+  const put1 = (q: Spot) => onCanvas(p, c, q, clamp(t, c.start, clipEnd(c) - 1e-3)), all = put1([a.width / 2, a.height / 2, a.width, a.height, 0]), two = here?.taps.filter((q) => q[2] > 1), edge = two?.length === 2 ? put1([(two[0][0] + two[1][0]) / 2, (two[0][1] + two[1][1]) / 2, two[1][0] - two[0][0], two[1][1] - two[0][1], 0]) : null;
   return (
     <div ref={ref} className="tk-layer on" role="group" aria-label="Tap the object to cut out">
       {!!k && all && seen && here && same(seen.t, at) && <canvas ref={pic} className="tk-kept" style={{ width: all[2] * k, height: all[3] * k, transform: `translate(${(all[0] - all[2] / 2) * k}px,${(all[1] - all[3] / 2) * k}px) rotate(${all[4] - (c.flipV ? 180 : 0)}deg) scale(${c.flipH ? -1 : 1},${c.flipV ? -1 : 1})` }} />}
-      {!!k && here?.taps.map((q, i) => { const z = put1([q[0], q[1], 1, 1, 0])!; return <i key={i} className={`tk-dot${q[2] ? '' : ' off'}`} style={{ transform: `translate(${z[0] * k}px,${z[1] * k}px)` }} />; })}
+      <div ref={box} className="tk-box" />
+      {!!k && edge && <div className="tk-frame" style={{ width: edge[2] * k, height: edge[3] * k, borderRadius: 3, transform: `translate(${(edge[0] - edge[2] / 2) * k}px,${(edge[1] - edge[3] / 2) * k}px) rotate(${edge[4] - (c.flipV ? 180 : 0)}deg)` }} />}
+      {!!k && here?.taps.map((q, i) => { if (q[2] > 1) return null; const z = put1([q[0], q[1], 1, 1, 0])!; return <i key={i} className={`tk-dot${q[2] ? '' : ' off'}`} style={{ transform: `translate(${z[0] * k}px,${z[1] * k}px)` }} />; })}
     </div>
   );
 };

@@ -12,7 +12,7 @@ import { FaceTracker } from './lib/face-track.js';
 import { ObjectTracker, type Seen, joinTracks } from './lib/object-track.js';
 import type { Box, Frame } from './lib/track-common.js';
 import type { CutSize, Footage, FromTrack, Taps, ToTrack } from './protocol.ts';
-import { cellsOf, packMatte } from '../../engine/matte.ts';
+import { cellsOf, packMatte, solid } from '../../engine/matte.ts';
 import { CutoutTracker } from './lib/cutout-track.js';
 import { type Stretch, Reader, plan } from './reader.ts';
 import { bodySpots, faceSpots, steady } from './spots.ts';
@@ -165,13 +165,13 @@ const square = async (f: Footage, t: number, size: number): Promise<Frame> => {
   if (!pic) throw new Error('This picture could not be read.'); still = { key, pic }; return pic;
 };
 const begin = (k: CutoutTracker, p: Frame, f: Footage, m: Taps) => k.start(p.data as Uint8ClampedArray, m.taps.map(([x, y]) => [(x / f.info.width) * k.size, (y / f.info.height) * k.size]), m.taps.map((q) => q[2]));
-const peek = async (m: Extract<ToTrack, { type: 'peek' }>) => { const p = await square(m.from, m.at.t, m.size), k = await cutter(m.size, m.id), r = await begin(k, p, m.from, m.at); let n = 0; for (const v of r.mask) if (v > 0) n++; return { side: r.side, cells: cellsOf(r.mask), share: n / r.mask.length }; };
+const peek = async (m: Extract<ToTrack, { type: 'peek' }>) => { const p = await square(m.from, m.at.t, m.size), k = await cutter(m.size, m.id), r = await begin(k, p, m.from, m.at); let n = 0; for (const v of r.mask) if (v > 0) n++; return { side: r.side, cells: cellsOf(solid(r.mask, r.side)), share: n / r.mask.length }; };
 const cut = async (m: Extract<ToTrack, { type: 'cut' }>) => {
   const k = await cutter(m.size, m.id), marks = [...m.marks].sort((a, b) => a.t - b.t); still = null;
-  if (m.from.info.kind === 'image') { const r = await begin(k, await square(m.from, 0, m.size), m.from, marks[0]); return { matte: await packMatte({ side: r.side, t: Float32Array.of(0), cells: cellsOf(r.mask) }), ms: 0, gone: r.visible ? 0 : 1, looked: 1 }; }
+  if (m.from.info.kind === 'image') { const r = await begin(k, await square(m.from, 0, m.size), m.from, marks[0]); return { matte: await packMatte({ side: r.side, t: Float32Array.of(0), cells: cellsOf(solid(r.mask, r.side)) }), ms: 0, gone: r.visible ? 0 : 1, looked: 1 }; }
   const v = await media(m.from), s = await plan(v, m.a, m.b, m.every), r = new Reader(v, s, m.size, true), at = (t: number) => { let i = 0; for (const u of s.use) if (Math.abs(s.t[u] - t) < Math.abs(s.t[i] - t)) i = u; return i; }, from = new Map(marks.map((q) => [at(q.t), q])), first = Math.min(...from.keys()), out = new Map<number, Uint8Array>();
   let done = 0, t0 = 0, side = 0, gone = 0;
-  const put = (i: number, x: Awaited<ReturnType<CutoutTracker['next']>>) => { side = x.side; if (!x.visible) { gone++; x.mask.fill(-12); } out.set(i, cellsOf(x.mask)); if (++done === 1) t0 = performance.now(); post({ type: 'stage', id: m.id, stage: 'track', done, total: s.use.length, ms: done > 2 ? (performance.now() - t0) / (done - 1) : undefined }); };
+  const put = (i: number, x: Awaited<ReturnType<CutoutTracker['next']>>) => { side = x.side; if (!x.visible) { gone++; x.mask.fill(-12); } out.set(i, cellsOf(solid(x.mask, x.side))); if (++done === 1) t0 = performance.now(); post({ type: 'stage', id: m.id, stage: 'track', done, total: s.use.length, ms: done > 2 ? (performance.now() - t0) / (done - 1) : undefined }); };
   // The model remembers the object, so it also finds it again after a cut or behind something. Every further mark starts it afresh.
   let start: Frame | null = null;
   for await (const p of r.forward(first, s.t.length - 1)) { const q = from.get(p.i); if (p.i === first) start = p; put(p.i, q ? await begin(k, p, m.from, q) : await k.next(p.data as Uint8ClampedArray)); }

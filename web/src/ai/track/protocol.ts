@@ -6,8 +6,8 @@ import type { Found, Mark, What } from '../../core/follow.ts';
 export interface Footage { id: string; file: Blob; info: Asset }
 /** How hard to work: every n-th picture, and the longer side of the copy that is looked at. */
 export interface Effort { every: number; side: number }
-/** Taps on one picture: 1 belongs to the object, 0 does not. */
-export type Tap = [x: number, y: number, keep: 0 | 1];
+/** Taps on one picture: 1 belongs to the object, 0 does not. A frame around it is its upper left (2) and lower right corner (3), before all taps. */
+export type Tap = [x: number, y: number, keep: 0 | 1 | 2 | 3];
 export interface Taps { t: number; taps: Tap[] }
 /** Which of the two cut-out models: 256 is about four times as fast, 512 has finer edges. */
 export type CutSize = 256 | 512;

@@ -3,8 +3,19 @@
 // side and count as 32-bit numbers, the times, then the squares, each as what changed since the last, packed with deflate.
 export interface Matte { side: number; t: Float32Array; cells: Uint8Array } // cells: two to a byte, t.length squares
 
-/** The model's scores (0 is the edge) as such steps. */
-export const cellsOf = (score: ArrayLike<number>): Uint8Array => { const out = new Uint8Array(score.length >> 1), q = (v: number) => Math.max(0, Math.min(15, Math.round((v / 12 + 0.5) * 15))); for (let i = 0; i < out.length; i++) out[i] = q(score[2 * i]) | (q(score[2 * i + 1]) << 4); return out; };
+/** The model's scores (0 is the edge) as such steps. Steep, because inside a thing the model is often only a little sure and it must still be solid. */
+export const cellsOf = (score: ArrayLike<number>): Uint8Array => { const out = new Uint8Array(score.length >> 1), q = (v: number) => Math.max(0, Math.min(15, Math.round((v / 3 + 0.5) * 15))); for (let i = 0; i < out.length; i++) out[i] = q(score[2 * i]) | (q(score[2 * i + 1]) << 4); return out; };
+/** Fills small holes that the model was only a little unsure about: dark or shiny spots inside a thing. */
+export const solid = (score: Float32Array, side: number): Float32Array => {
+  const seen = new Uint8Array(score.length), todo: number[] = [];
+  for (let s = 0; s < score.length; s++) {
+    if (seen[s] || score[s] > 0) continue;
+    const hole = [s]; let open = false, deep = 0; seen[s] = 1; todo.push(s);
+    while (todo.length) { const i = todo.pop()!, x = i % side; if (!x || x === side - 1 || i < side || i >= score.length - side) open = true; if (score[i] < deep) deep = score[i]; for (const j of [x ? i - 1 : -1, x < side - 1 ? i + 1 : -1, i - side, i + side]) if (j >= 0 && j < score.length && !seen[j] && score[j] <= 0) { seen[j] = 1; todo.push(j); hole.push(j); } }
+    if (!open && deep > -4 && hole.length < score.length * 0.01) for (const i of hole) score[i] = 1.5;
+  }
+  return score;
+};
 const through = async (b: Uint8Array<ArrayBuffer>, s: CompressionStream | DecompressionStream) => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(s)).arrayBuffer());
 
 export const packMatte = async (m: Matte): Promise<Blob> => {
