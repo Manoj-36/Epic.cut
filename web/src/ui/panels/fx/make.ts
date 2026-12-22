@@ -6,7 +6,7 @@ import { type Study, type Template, applyTemplate, templateFrom } from '../../..
 import { createProject } from '../../home/storage.ts';
 import { isPhone } from '../../phone.ts';
 import { appBase } from '../../player.ts';
-import { edit, get, player, set, toast, undo } from '../../store.ts';
+import { edit, get, player, set, toast } from '../../store.ts';
 
 export type Make =
   | { step: 'idle' }
@@ -116,5 +116,4 @@ export const layOut = async (t: Template) => {
   edit((p) => { applyTemplate(p, t, []); p.template = t; });
   player.seek(0); run++; put({ step: 'idle' }); open = false; tell();
   set(isPhone() ? { sheet: 'templates' } : { panel: 'templates' });
-  toast(`${t.name} is laid out. Now fill its ${t.clipCount} place${t.clipCount === 1 ? '' : 's'}.`, { action: { label: 'Undo', run: undo } });
 };

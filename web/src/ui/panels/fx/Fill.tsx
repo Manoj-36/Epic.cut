@@ -24,10 +24,9 @@ export const Fill = () => {
     if (got.length) put(got, n);
   };
   const put = (as: Asset[], n = 0) => {
-    const room = open.length;
     if (n) { edit((p) => fillPlace(p, n, as[0])); const next = all.find((r) => r.n > n && !r.assetId) ?? all.find((r) => r.n !== n && !r.assetId); setOn(next?.n ?? 0); return; }
     let used = 0; edit((p) => { used = fillPlaces(p, as); });
-    const left = room - used; toast(left > 0 ? `${many(used, 'place')} filled, ${left} still open.` : as.length > used ? `Every place is filled. ${many(as.length - used, 'clip')} left over, in Media.` : 'Every place is filled.', { action: { label: 'Undo', run: undo } });
+    if (as.length > used) toast(`${many(used, 'place')} filled. ${many(as.length - used, 'clip')} left over, in Media.`);
   };
   const show = (r: PlaceRow) => { setOn(on === r.n ? 0 : r.n); const c = get().project.tracks.flatMap((t) => t.clips).find((x) => x.id === r.ids[0]); if (c) { player.pause(); player.seek(Math.min(c.start + 0.05 + (c.animIn ? c.animInDur : 0), clipEnd(c) - 0.02)); select(c.id); } };
   /** Lays the template out again on the beats of a song, with the files that are already chosen. */
