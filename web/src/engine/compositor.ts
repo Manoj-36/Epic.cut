@@ -596,12 +596,12 @@ export class Compositor {
       let e = this.texts.get(c.id);
       const L = e && (e as { base?: string }).base === base ? e.L : layoutText(st, project.width, q), moving = needsFrames(c, po);
       // Words whose style moves get a canvas in steps of 64 pixels, so that not every picture needs a new one, and stand exactly in its middle.
-      const extra = moving || c.effect || c.mask.shape !== 'none' ? roomOf(c, L) : [0, 0], free = st !== still || extra[0] > 0 || extra[1] > 0, room = (v: number) => Math.min(4096, free ? Math.ceil(v / 64) * 64 : Math.ceil(v)), cw = room(L.w + (L.pad + extra[0]) * 2), ch = room(L.h + (L.pad + extra[1]) * 2);
+      const extra = moving || c.effect || c.mask.shape !== 'none' ? roomOf(c, L).map((v) => Math.ceil(v / 32) * 32) : [0, 0], free = st !== still, room = (v: number) => Math.min(4096, free ? Math.ceil(v / 64) * 64 : Math.ceil(v)), cw = Math.min(4096, room(L.w + L.pad * 2) + extra[0] * 2), ch = Math.min(4096, room(L.h + L.pad * 2) + extra[1] * 2);
       if (!e || e.canvas.width !== cw || e.canvas.height !== ch) e = { L, canvas: new OffscreenCanvas(cw, ch), used: 0 };
       e.L = L; e.used = this.frame;
       key = moving ? `${base}|${t.toFixed(3)}|${c.animLoop}|${c.animIn}${c.animInDur}|${c.animOut}${c.animOutDur}|${c.pieces ? JSON.stringify(c.pieces) : ''}` : base;
       const m = e as typeof e & { base?: string; drawn?: string };
-      const mid: [number, number] | undefined = free ? [(cw - L.w) / 2, (ch - L.h) / 2] : undefined, ink = e.canvas.getContext('2d')!;
+      const mid: [number, number] = free || cw === 4096 || ch === 4096 ? [(cw - L.w) / 2, (ch - L.h) / 2] : [L.pad + extra[0], L.pad + extra[1]], ink = e.canvas.getContext('2d')!;
       // Letters that fly in by themselves are drawn at several moments of the open shutter and mixed.
       const n = c.motion && po.letters && !/^(type|lfade|wfade|p-(cursor|guess|sparks|slit|fill|line|flash|haze))$/.test(po.letters.mode) ? CARE[this.care].letters : 0, cv = e.canvas;
       if (n) letters = this.average(c.id + ':letters', n, cw, ch, (i) => { const x = t + ((i + 0.5) / n - 0.5) * shutter(c.motion!, this.fps); drawText(ink, L, st, c, pose(c, x), clamp(x - c.start, 0, c.dur), mid); return this.upload(c.id, cv, `${key}/${i}`, cw, ch).t; });

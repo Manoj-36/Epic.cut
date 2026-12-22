@@ -5,7 +5,7 @@ import type { Pose } from '../core/geometry.ts';
 import { type By, type Look, OLD_LETTERS, along, entering, isPieceMove, partOf, reachOf, setOf, standing, turns } from '../core/pieces.ts';
 import { fromRight, hasRight, joined, letters, levels, shapes, visual } from '../core/script.ts';
 import { spokenAt, wordsOf } from '../core/words.ts';
-import { STAND_INS, wantFonts } from './standins.ts';
+import { STAND_INS, arrived, wantFonts } from './standins.ts';
 
 type Ctx = OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D;
 /** A letter, word or line to be drawn by itself: what to draw, where it starts, and which line, word and spoken word it belongs to. */
@@ -14,10 +14,13 @@ interface Piece { s: string; raw: string; x: number; w: number; line: number; wo
 interface Unit { x: number; y: number; foot: number; l: number; r: number; turn: number; i: number }
 export interface TextLayout { w: number; h: number; pad: number; lines: { s: string; x: number; w: number; y: number; rtl: boolean }[]; readonly pieces: Piece[]; readonly words: number; em: number; asc: number; tall: number; cut(by: By): Piece[]; units(by: By, order: string): { of: number[]; all: Unit[]; last: number } }
 
+/** Widths in proportion to the size. Without this, Windows and Linux round each letter to whole pixels, and a small preview breaks lines differently from the file. */
+const exact = (c: Ctx) => { if ('textRendering' in c) (c as { textRendering: string }).textRendering = 'geometricPrecision'; };
 let measure: Ctx | null = null;
 const mctx = () => (measure ??= typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(8, 8).getContext('2d')! : document.createElement('canvas').getContext('2d')!);
 
-const fontOf = (s: TextStyle, px: number) => `${s.italic ? 'italic ' : ''}${s.weight} ${px}px "${s.font}", "Geist", "Noto Sans Kannada", "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Malayalam", ${STAND_INS}, "Noto Sans", system-ui, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+// The last name is of no font. A canvas remembers what it found for a list of names, also when one of them has arrived since; a new list makes it look again.
+const fontOf = (s: TextStyle, px: number) => `${s.italic ? 'italic ' : ''}${s.weight} ${px}px "${s.font}", "Geist", "Noto Sans Kannada", "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Malayalam", ${STAND_INS}, "Noto Sans", system-ui, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif, "as of ${arrived.n}"`;
 /** Writing without gaps between words. */
 const NOSPACE = /[\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff\u3040-\u30ff\u3400-\u9fff]/;
 const cutter = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.Segmenter(undefined, { granularity: 'word' }) : null;
@@ -36,7 +39,7 @@ const words = (s: string, fits: (s: string) => boolean): string[] => s.split(/(?
 export const layoutText = (st: TextStyle, W: number, k = 1): TextLayout => {
   const c = mctx();
   const em = st.size * k;
-  c.font = fontOf(st, em);
+  exact(c); c.font = fontOf(st, em);
   const raw = (st.upper ? st.text.toLocaleUpperCase() : st.text) || ' ', sp = joined(raw) ? 0 : st.spacing * em; // joined writing is never pulled apart
   wantFonts(raw);
   if ('letterSpacing' in c) (c as { letterSpacing: string }).letterSpacing = `${sp}px`;
@@ -60,10 +63,10 @@ export const layoutText = (st: TextStyle, W: number, k = 1): TextLayout => {
   const w = inner + bp * 2, h = lh * out.length + bp * (st.bgOn ? 1.2 : 1);
   const lines = out.map((s, i) => ({ s, w: ws[i], x: st.align === 'left' ? bp : st.align === 'right' ? w - bp - ws[i] : (w - ws[i]) / 2, y: h / 2 - (lh * out.length) / 2 + lh * (i + 0.5), rtl: right[i] }));
   // Cut into pieces only when something moves by itself.
-  let pieces: Piece[] | null = null, count = 0; const cuts = new Map<By, Piece[]>(), sets = new Map<string, ReturnType<TextLayout['units']>>(), font = c.font;
+  let pieces: Piece[] | null = null, count = 0; const cuts = new Map<By, Piece[]>(), sets = new Map<string, ReturnType<TextLayout['units']>>(), font = fontOf(st, em);
   const cutUp = (): Piece[] => {
     if (pieces) return pieces;
-    pieces = []; c.font = font; if ('letterSpacing' in c) (c as { letterSpacing: string }).letterSpacing = `${sp}px`;
+    pieces = []; exact(c); c.font = font; if ('letterSpacing' in c) (c as { letterSpacing: string }).letterSpacing = `${sp}px`;
     let word = -1, i = 0; const all = pieces, wide = (q: string, rtl = false) => { c.direction = rtl ? 'rtl' : 'ltr'; return c.measureText(q).width; };
     lines.forEach((l, li) => {
       let tok = first[li] - 1; const ps: { s: string; raw: string; word: number; tok: number }[] = [];
@@ -130,7 +133,7 @@ export const drawText = (ctx: Ctx, L: TextLayout, st: TextStyle, clip: Clip, p: 
     rr(ctx, 0, 0, L.w, L.h, st.bgRadius * em * 2); ctx.fill();
     ctx.globalAlpha = 1;
   }
-  ctx.font = fontOf(st, em);
+  exact(ctx); ctx.font = fontOf(st, em);
   if ('letterSpacing' in ctx) (ctx as { letterSpacing: string }).letterSpacing = `${joined(st.text) ? 0 : st.spacing * em}px`;
   let fill: string | CanvasGradient = st.color;
   if (st.gradient) { const g = ctx.createLinearGradient(0, L.h * 0.15, 0, L.h * 0.85); g.addColorStop(0, st.color); g.addColorStop(1, st.gradient); fill = g; }

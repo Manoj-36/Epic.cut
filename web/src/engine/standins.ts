@@ -38,6 +38,8 @@ export const STAND_INS = `${LIST.map(([f]) => `"${f}"`).join(', ')}, "Poppins"`;
 const has = LIST.map(([, , u]) => { const shared = /^(?:200C|25CC|0951|0964|20B9)/; return new RegExp(`[${u.split(' ').filter((r) => !shared.test(r)).map((r) => r.split('-').map((h) => `\\u${h}`).join('-')).join('')}]`); });
 const PLAIN = /^[\u0000-\u00ff\u2000-\u206f\u0c80-\u0cff]*$/;
 
+/** Goes up with every font that arrives. */
+export const arrived = { n: 0 };
 let base = '', told: () => void = () => {}, busy: Promise<void> = Promise.resolve(); const state: (undefined | 'on its way' | 'here')[] = [], missed = new Map<number, number>(), waiting = new Set<number>();
 const fetchFont = async (i: number) => {
   const [name, url, u] = LIST[i]; state[i] = 'on its way';

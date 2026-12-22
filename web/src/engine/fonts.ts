@@ -37,7 +37,7 @@ import notoTe from '@fontsource/noto-sans-telugu/files/noto-sans-telugu-telugu-7
 import notoMl from '@fontsource/noto-sans-malayalam/files/noto-sans-malayalam-malayalam-700-normal.woff2?url';
 
 import { fontProblem } from './fontfile.ts';
-import { standInsFrom } from './standins.ts';
+import { arrived, standInsFrom } from './standins.ts';
 
 const LATIN = 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD';
 const KN = 'U+0951-0952,U+0964-0965,U+0C80-0CF3,U+1CD0,U+1CD2-1CD3,U+1CDA,U+1CF2,U+1CF4,U+200C-200D,U+20B9,U+25CC,U+A830-A835';
@@ -72,7 +72,7 @@ const load = (base: string, faces: Face[]) => Promise.all(faces.map(async ([name
     if (typeof document !== 'undefined') document.fonts.add(f);
   } catch (e) { console.warn('font', name, e); }
 })).then(() => {});
-const heard = new Set<() => void>(), tell = () => { for (const f of heard) f(); };
+const heard = new Set<() => void>(), tell = () => { arrived.n++; for (const f of heard) f(); };
 /** Calls back whenever another font can be used here, so that text is measured and drawn again. */
 export const onFonts = (f: () => void) => { heard.add(f); return () => { heard.delete(f); }; };
 let all: Promise<void> | null = null, more: Promise<void> | null = null;
