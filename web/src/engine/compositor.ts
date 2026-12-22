@@ -122,7 +122,9 @@ export class Compositor {
     if (this.lost) return false;
     for (const [name, c] of this.coming) if (!this.aside || this.gl.getProgramParameter(c.p, this.aside.COMPLETION_STATUS_KHR)) {
       const g = this.finish(name, c), gl = this.gl, blank = this.fbo('blank', 1, 1), f = this.fbo('time', 1, 1);
-      this.into(f); this.bind(0, blank.t); gl.disable(gl.BLEND); gl.useProgram(g.p); this.draw(g, FULL);
+      this.into(f); this.bind(0, blank.t); gl.disable(gl.BLEND); gl.useProgram(g.p);
+      if (g.u.u_lut) gl.uniform1i(g.u.u_lut, 2); // a colour table may not share a unit with a picture
+      this.draw(g, FULL);
       return true;
     }
     if (this.coming.size > 2) return true;
