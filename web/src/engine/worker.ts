@@ -484,6 +484,19 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
   lighten: async (_id, aid: string) => { const m = eng.medias.get(aid); if (m) void proxies.consider(m, true); return !!m; },
   /** For tests: what is open and how much of it. */
   inside: async () => ({ device, limits: tune.limits, scale: pace.q, sources: eng.sources.size, proxies: [...eng.medias.values()].filter((m) => m.proxy).map((m) => m.info.id), medias: [...eng.medias.values()].map((m) => ({ id: m.info.id, gop: m.gop, speed: Math.round(m.speed), lag: m.lag, base: m.base, first: m.first })) }),
+  /** For tests: draws n frames of the project from t on as playing does, at size q, each as soon as its pictures are there. Says how many were drawn. */
+  steps: (_id, t: number, n: number, q: number) => alone(async () => {
+    const p = eng.project!, px = new Uint8Array(4), gl = eng.comp.gl; let drawn = 0;
+    eng.full = false; eng.last = '';
+    for (let i = 0; i < n; i++) {
+      const at = t + (i + 0.02) / p.fps;
+      eng.warm(p, at, true); await eng.exact(p, at);
+      if (eng.same(p, at, q)) continue;
+      draw(at, q, false); drawn++;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    }
+    return drawn;
+  }),
   /** For tests: throws the graphics context away and brings it back, as phones do. */
   loseContext: async () => { const x = eng.comp.gl.getExtension('WEBGL_lose_context'); x?.loseContext(); await sleep(150); x?.restoreContext(); await sleep(150); return !!x; },
   mixdown: async (_id, t: number, dur: number) => {
