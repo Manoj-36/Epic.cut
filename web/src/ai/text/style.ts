@@ -81,7 +81,7 @@ export const matchOf = (text: string, others: string[], look: Look, script: Scri
     let top: { q: string; f: FontFit; v: number } | null = null;
     for (let i = 1; i < out.length; i++) {
       const cut = out[i] === ' ', q = cut ? out.slice(0, i) + out.slice(i + 1) : `${out.slice(0, i)} ${out.slice(i)}`; if (!cut && out[i - 1] === ' ') continue;
-      const f = one(q), v = f ? f.fit - best.fit - (cut ? 0.01 : 0.02) : -1; if (v > 0 && v > (top?.v ?? 0)) top = { q, f, v };
+      const f = one(q), v = f ? f.fit - best.fit - (cut ? 0.004 : 0.006) : -1; if (v > 0 && v > (top?.v ?? 0)) top = { q, f, v };
     }
     if (!top) break; best = top.f; out = top.q;
   }

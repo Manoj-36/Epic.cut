@@ -212,8 +212,10 @@ export class TextStudy {
     const off = (i: number) => m.rest(base, [map(i)]), early = Math.min(...ls.map((l) => l.early));
     let i1 = from; while (i1 < Math.min(ref, from + 8) && off(i1) > rest + 0.12) i1++;
     let i0 = Math.max(floor, from - 1); while (i0 > floor && i0 > i1 - 10 && (F[i0].t > early - 0.2 || off(i0) < off(i0 - 1) - 0.06)) i0--;
+    i0 = Math.max(floor, Math.min(i0, from - Math.round(0.5 / this.gap)));
     let j1 = to; while (j1 > Math.max(ref, to - 8) && off(j1) > rest + 0.12) j1--;
     let j0 = Math.min(ceil, to + 1); while (j0 < ceil && j0 < j1 + 10 && off(j0) < off(j0 + 1) - 0.06) j0++;
+    j0 = Math.min(ceil, Math.max(j0, to + Math.round(0.5 / this.gap)));
     const dense = async (t0: number, t1: number) => { const o: Shown[] = []; for (let t = Math.max(0, t0); t <= t1 + 1e-3; t += 1 / 30) { const f = await this.frameAt(t, W); if (f) o.push(seenIn(f, ink)); } return o; };
     const end = this.o.duration || F[last].t, A = this.o.more ? await dense(F[i0].t, F[Math.min(last, i1 + 1)].t) : Array.from({ length: i1 + 2 - i0 }, (_, k) => map(Math.min(last, i0 + k)));
     this.o.log?.('ends', { text: ls[0].read.text, from: F[from].t, to: F[to].t, rest: +rest.toFixed(2), in: [i0, i1].map((i) => F[i].t), out: [j1, j0].map((i) => F[i].t), off: Array.from({ length: i1 - i0 + 1 }, (_, k) => +off(i0 + k).toFixed(2)) });

@@ -98,14 +98,15 @@ export class Mover {
     const none = { id: '', dur: 0.5, edge: cutAt, gain: 0 };
     // `a - 1` is the last empty moment and `b` the first complete one. Next to each other: it simply appears.
     if (b - a < 1) return none;
-    const span = Math.abs(T1 - T0), lo = Math.max(0, a - 3), hi = Math.min(seq.length, b + 3), win = seq.slice(lo, hi), pick = win.length <= 9 ? win : Array.from({ length: 9 }, (_, i) => win[Math.round((i * (win.length - 1)) / 8)]), less = pick.map(half), base0 = this.clip(base, { text: still.text, animIn: '', animOut: '', animLoop: '' });
+    const span = Math.abs(T1 - T0), lo = Math.max(0, a - Math.round(0.45 / dt)), hi = Math.min(seq.length, b + 3), win = seq.slice(lo, hi), pick = win.length <= 9 ? win : Array.from({ length: 9 }, (_, i) => win[Math.round((i * (win.length - 1)) / 8)]), less = pick.map(half), base0 = this.clip(base, { text: still.text, animIn: '', animOut: '', animLoop: '' });
     const make = (id: string, dur: number, e: number) => (out ? this.clip(base0, { start: e - 60, dur: 60, animOut: id, animOutDur: dur }) : this.clip(base0, { start: e, dur: 60, animIn: id, animInDur: dur }));
     const slack = (e: number) => Math.max(0, ((T0 - e) * sign) / dt - 1) * 0.02; // time claimed before anything shows
     const cost = (st: Stage, fs2: Seen[], c: Clip) => { let s = 0; for (const f of fs2) s += miss(f, st.draw(c, f.t)); return s; };
     const steps = seq.slice(Math.max(0, a - 1), b + 1).map((s) => s.t + (out ? dt : 0));
         const small = this.small.draw(still, 0), S = Math.max(1, between(NOTHING, small)), tries: { id: string; dur: number; e: number; c: number }[] = [];
-    let best0 = Infinity;
+    let best0 = Infinity; const lines = base.text!.text.includes('\n');
     for (const { id } of ANIM_IN) {
+      if (id === 'rows' && !lines) continue;
       // When this move first shows and when it is as good as over, as shares of its own length.
       const N = 9, ks = Array.from({ length: N }, (_, i) => (i + 0.5) / N), v = ks.map((k) => between(this.small.draw(make(id, 1, 0), out ? -k : k), small) / S);
       let i0 = 0; while (i0 < N - 1 && v[i0 + 1] > 0.88) i0++; let i1 = N - 1; while (i1 > 0 && v[i1 - 1] < 0.14) i1--;
@@ -144,7 +145,8 @@ export class Mover {
     const plain = run(at0, this.big, fs), F = Math.max(1, size(this.big.draw(at0, ref)));
     let top = { id: '', c: at0, v: plain }; for (const o of all.slice(0, 5)) { const v = run(o.c, this.big, fs); if (v < top.v) top = { ...o, v }; }
     Mover.note?.({ loop: top.id, plain: +(plain / F).toFixed(2), n: fs.length, rest: +rest.toFixed(2), best: all.slice(0, 5).map((o) => `${o.id} ${(run(o.c, this.big, fs) / F).toFixed(2)}`) });
-    if (!top.id || plain - top.v < F * fs.length * (0.03 + 0.16 * rest)) return { id: '', clip: base };
+    // A change of strength alone is easily the picture's doing.
+    if (!top.id || plain - top.v < F * fs.length * (0.03 + 0.16 * rest + (['breathe', 'flicker', 'blink', 'soft', 'glitch', 'wordpop'].includes(top.id) ? 0.06 : 0))) return { id: '', clip: base };
     return { id: top.id, clip: { ...base, animLoop: top.id, scale: top.c.scale, x: top.c.x, y: top.c.y, rotation: top.c.rotation } };
   }
   /** Whether words light up one after the other. `fs` are maps of the colour of the words that are not lit. */

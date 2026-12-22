@@ -102,11 +102,10 @@ export class Reader {
       const rank = scriptsOf(look.letters, w, h), lat = rank.find((r) => r.s === 'latin')!.p;
       const tries = rank.filter((r) => r.s !== 'latin' && r.p > lat - 0.03).map((r) => ({ ...r, p: r.p + (this.prefer.includes(r.s) ? 0.01 : 0) })).sort((a, b) => b.p - a.p).slice(0, 2);
       if (tries.length) {
-        const m = resize(look.letters, w, h, box, 64, 12, 0), tess = await (this.tess ??= TessReader.open(this.base));
+        const tess = await (this.tess ??= TessReader.open(this.base));
         for (const [i, r] of tries.entries()) {
           if (i && (r.p < tries[0].p - 0.025 || all[0]?.conf > 0.8)) break;
-          const q = await tess.read(m.d, m.w, 64, r.s as Exclude<Script, 'latin'>);
-          if (q.text) all.push({ text: q.text, conf: q.conf * (i ? 0.95 : 1) + (rank[0].s === r.s ? 0.1 : 0), script: r.s });
+          for (const rows of [64, 46]) { const m = resize(look.letters, w, h, box, rows, Math.round(rows * 0.19), 0), q = await tess.read(m.d, m.w, rows, r.s as Exclude<Script, 'latin'>); if (q.text) all.push({ text: q.text, conf: q.conf * (i ? 0.95 : 1) + (rank[0].s === r.s ? 0.1 : 0) - (rows < 60 ? 0.02 : 0), script: r.s }); }
           all.sort((a, b) => b.conf - a.conf);
         }
       }

@@ -92,14 +92,6 @@ export const lookOf = (ps: Patch[], pad: number, known?: Yuv): Look[] => {
     const one = Math.max(...tries.filter((t) => t.c === a.c || t.c === b.c).map((t) => t.score));
     if (j.score > one * 1.12 + 0.03) tries.push({ c: at(y0), c2: at(y1), ...j });
   }
-  // Words in two colours, or words that change colour as they are sung: each colour alone leaves gaps in the line, both together fill it.
-  { const one = tries.filter((t) => !t.c2).sort((a, b) => b.score - a.score).slice(0, 3); let best: (typeof tries)[number] | null = null;
-    for (const a of one) for (const { c } of cols.slice(0, 6)) {
-      if (gap(a.c, c) < 60 || a.sx > 0.93) continue;
-      const m = new Uint8Array(n), ta = tolOf(a.c), tb = tolOf(c); for (let i = 0; i < n; i++) { let on = 1; for (const p of ps) if (far(p.d, n, i, a.c) >= ta && far(p.d, n, i, c) >= tb) { on = 0; break; } m[i] = on; }
-      const j = judge(m, w, h, pad); if (j.score > a.score * 1.12 && j.sx > a.sx * 1.12 && j.score > 0.45 && j.score > (best?.score ?? 0)) best = { c: a.c, c2: null, also: c, ...j };
-    }
-    if (best) tries.push(best); }
   tries.sort((a, b) => b.score - a.score);
   const out: Look[] = [];
   const area = (m: Uint8Array) => { let k = 0; for (const v of m) k += v; return k; }, masks = new Map<Yuv, Uint8Array>(), plainMask = (c: Yuv) => { let m = masks.get(c); if (!m) masks.set(c, (m = maskOf(() => c, Math.max(30, tolOf(c))))); return m; }, H = h - 2 * pad;
@@ -114,27 +106,40 @@ export const lookOf = (ps: Patch[], pad: number, known?: Yuv): Look[] => {
     }
     return best;
   };
+  // Words in two colours, or words that change colour as they are sung: each colour alone leaves gaps in the line, both together fill it.
+  { const one = tries.filter((t) => !t.c2).sort((a, b) => b.score - a.score).slice(0, 3); let best: (typeof tries)[number] | null = null;
+    for (const a of one) { let own: ReturnType<typeof outlineOf> | undefined; for (const { c } of cols.slice(0, 6)) {
+      if (gap(a.c, c) < 60 || a.sx > 0.93 || (own === undefined ? (own = outlineOf(a)) : own)?.c === c) continue;
+      const m = new Uint8Array(n), ta = tolOf(a.c), tb = tolOf(c); for (let i = 0; i < n; i++) { let on = 1; for (const p of ps) if (far(p.d, n, i, a.c) >= ta && far(p.d, n, i, c) >= tb) { on = 0; break; } m[i] = on; }
+      const j = judge(m, w, h, pad); if (j.score > a.score * 1.12 && j.sx > a.sx * 1.12 && j.score > 0.45 && j.score > (best?.score ?? 0)) best = { c: a.c, c2: null, also: c, ...j };
+    } }
+    if (best) { tries.push(best); tries.sort((a, b) => b.score - a.score); } }
+  /** What an outline encloses, in one colour or two, if that is more than the holes of plain letters. */
+  const insideOf = (t: Trial & { c: Yuv }): (typeof tries)[number] | null => {
+    const out = new Uint8Array(n), st: number[] = []; for (let x = 0; x < w; x++) st.push(x, (h - 1) * w + x); for (let y = 0; y < h; y++) st.push(y * w, y * w + w - 1);
+    while (st.length) { const i = st.pop()!; if (out[i] || t.m[i]) continue; out[i] = 1; const x = i % w; if (x) st.push(i - 1); if (x < w - 1) st.push(i + 1); if (i >= w) st.push(i - w); if (i < n - w) st.push(i + w); }
+    const holes: number[] = []; for (let i = 0; i < n; i++) if (!out[i] && !t.m[i]) holes.push(i);
+    if (holes.length < area(t.m) * 0.45) return null;
+    // Its own colours, away from the soft rims, at the first and the last moment.
+    const rimOff = distance(t.m, w, h), core = holes.filter((i) => rimOff[i] >= 2); if (core.length < 40) return null;
+    const cs = [...new Set([ps[0], ps[ps.length - 1]])].flatMap((p) => palette(p.d, n, core, 4)).filter((q) => q.n > 8 && gap(q.c, t.c) > 45).map((q) => q.c).slice(0, 7), fits = (i: number, a: Yuv, b: Yuv) => { for (const p of ps) if (far(p.d, n, i, a) > 42 && far(p.d, n, i, b) > 42) return false; return true; }, some = core.filter((_, i) => i % Math.max(1, core.length >> 9) === 0), share = (a: Yuv, b: Yuv) => some.reduce((k, i) => k + (fits(i, a, b) ? 1 : 0), 0) / some.length;
+    let one: Yuv | null = null, two: Yuv | undefined, top = 0; for (const c of cs) { const k = share(c, c); if (k > top) { top = k; one = c; } }
+    if (!one) return null; let pair = top + 0.14; for (const a of cs) for (const b of cs) if (a !== b && gap(a, b) > 50) { const k = share(a, b); if (k > pair) { pair = k; one = a; two = b; } }
+    if ((two ? pair : top) < 0.6) return null;
+    const m = new Uint8Array(n); for (const i of holes) m[i] = fits(i, one, two ?? one) ? 1 : 0;
+    const j = judge(m, w, h, pad); return j.sx > 0.6 && j.score > t.score * 0.3 ? { c: one, c2: null, ...(two ? { also: two } : {}), ...j } : null;
+  };
   for (const t of tries.slice(0, 3)) {
     if (t.score < 0.12) continue;
     // The colour wrapped around this one, if there is one: then this is the inside and that is the outline.
-    let fill = t, edge = outlineOf(t); const hollow = false;
-    if (!edge && !t.c2) for (const o of tries) if (o !== t && !o.c2 && o.rim < 0.12 && o.sx > 0.6 && o.score > t.score * 0.35 && area(o.m) > area(t.m) * 0.3 && wraps(o.m, t.m, w, h) > 0.8) { fill = o; edge = { c: t.c, m: t.m }; }
+    let fill: typeof t = t, edge = outlineOf(t); const hollow = false;
+    if (!edge && !t.c2 && !t.also) { const o = insideOf(t); if (o) { fill = o; edge = { c: t.c, m: t.m }; } }
     if (out.some((q) => gap(q.fill, fill.c) < 3)) continue;
     out.push(finish(ps, mean, move, fill, edge, hollow, pad));
   }
   return out;
 };
 const heart = (m: Uint8Array, w: number, h: number) => { let s = 0, k = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (m[y * w + x]) { s += y; k++; } return k > 8 ? s / k : NaN; };
-/** Share of the edge of `a` that lies against `b`, looking a little outwards past the soft pixels between them. */
-const wraps = (a: Uint8Array, b: Uint8Array, w: number, h: number) => {
-  let hit = 0, all = 0; const R = Math.max(2, Math.round(h / 28));
-  for (let y = R; y < h - R; y++) for (let x = R; x < w - R; x++) {
-    const i = y * w + x; if (!a[i]) continue;
-    for (const s of [1, -1, w, -w]) if (!a[i + s]) { all++; for (let r = 1; r <= R; r++) { if (b[i + s * r]) { hit++; break; } if (r > 1 && a[i + s * r]) break; } }
-  }
-  return all ? hit / all : 0;
-};
-
 const finish = (ps: Patch[], mean: Float32Array, move: Float32Array, t: Trial & { c: Yuv; c2: Yuv | null; also?: Yuv }, e: { c: Yuv; m: Uint8Array } | null, hollow: boolean, pad: number): Look => {
   const { w, h } = ps[0], n = w * h, H = h - 2 * pad, near = distance(t.m, w, h);
   const at = (i: number): Yuv => (t.c2 ? lerp(t.c, t.c2, Math.max(0, Math.min(1, ((i / w | 0) - pad) / H))) : t.c);
