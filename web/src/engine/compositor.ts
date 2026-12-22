@@ -514,13 +514,19 @@ export class Compositor {
     if (deep) { this.into(this.target!); this.blend(c.blend); this.layer(into, { ...this.empty, blend: c.blend }, FLAT, W, H, W, H, time, { plain: true, full: true, lift: c.blend === 'darken', mix: true }); }
   }
   private empty = newClip('image');
+  /** Makes ready to draw number i of several pictures over the ones before it, so that all count the same in the end. */
+  private share(f: Fbo, i: number) {
+    const gl = this.gl;
+    if (!i) { this.into(f); gl.disable(gl.BLEND); return; }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, f.f); this.up = 1; gl.viewport(0, 0, f.w, f.h);
+    gl.enable(gl.BLEND); gl.blendEquation(gl.FUNC_ADD); gl.blendColor(0, 0, 0, 1 / (i + 1)); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA);
+  }
   /** The even mix of several pictures. `each` draws or uploads number i and says which texture holds it. */
   private average(name: string, n: number, w: number, h: number, each: (i: number) => WebGLTexture): Fbo {
     const gl = this.gl, f = this.fbo(name, w, h);
     for (let i = 0; i < n; i++) {
       const t = each(i), p = this.prog('copy', COPY);
-      if (i) { gl.bindFramebuffer(gl.FRAMEBUFFER, f.f); this.up = 1; gl.viewport(0, 0, f.w, f.h); gl.enable(gl.BLEND); gl.blendEquation(gl.FUNC_ADD); gl.blendColor(0, 0, 0, 1 / (i + 1)); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA); } else { this.into(f); gl.disable(gl.BLEND); }
-      gl.useProgram(p.p); this.bind(0, t); gl.uniform1i(p.u.u_tex, 0); gl.uniform1f(p.u.u_dim, 1); this.draw(p, FULL);
+      this.share(f, i); gl.useProgram(p.p); this.bind(0, t); gl.uniform1i(p.u.u_tex, 0); gl.uniform1f(p.u.u_dim, 1); this.draw(p, FULL);
     }
     gl.disable(gl.BLEND);
     return f;
@@ -719,15 +725,11 @@ export class Compositor {
       const fa = this.fbo('ta', W, H), fb = this.fbo('tb', W, H);
       scene(seen(A), fa); scene(seen(B), fb);
       const tr = this.trans(trans);
-      const pass = (f: Fbo, at: number) => {
-        this.into(f); gl.disable(gl.BLEND); gl.useProgram(tr.p);
-        this.bind(0, fa.t); this.bind(1, fb.t);
-        gl.uniform1i(tr.u.A, 0); gl.uniform1i(tr.u.B, 1);
-        gl.uniform1f(tr.u.p, clamp(at, 0, 1)); gl.uniform2f(tr.u.u_res, W, H);
-        this.draw(tr, FULL);
-      };
-      const open = B.trans?.blur ? shutter(B.trans.blur, p.fps) / B.trans.dur : 0, n = CARE[this.care].passes;
-      if (open) screen = this.average('main', n, W, H, (i) => { const f = this.fbo('step', W, H); pass(f, prog + ((i + 0.5) / n - 0.5) * open); return f.t; }); else pass(screen, prog);
+      const open = B.trans?.blur ? shutter(B.trans.blur, p.fps) / B.trans.dur : 0, n = open ? CARE[this.care].passes : 1;
+      gl.useProgram(tr.p); this.bind(0, fa.t); this.bind(1, fb.t);
+      gl.uniform1i(tr.u.A, 0); gl.uniform1i(tr.u.B, 1); gl.uniform2f(tr.u.u_res, W, H);
+      for (let i = 0; i < n; i++) { this.share(screen, i); gl.uniform1f(tr.u.p, clamp(prog + ((i + 0.5) / n - 0.5) * open, 0, 1)); this.draw(tr, FULL); }
+      gl.disable(gl.BLEND);
     } else scene(seen(A), screen);
 
     for (const tk of p.tracks) {

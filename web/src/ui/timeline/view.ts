@@ -10,7 +10,7 @@ import * as ops from '../../core/ops.ts';
 import * as groups from '../../core/groups.ts';
 import { edit, get, hold, player, select, set, settle, subscribe, tapSelect } from '../store.ts';
 import { tick } from '../phone.ts';
-import { headTime } from './clock.ts';
+import { headTime, slow } from './clock.ts';
 import { GAP, RULER, type Row, keysOf, nearest, pxPerSource, rowsHeight, rowsOf, slotOn, snapPoints } from './layout.ts';
 import { C, type Paint, clip as drawClip, cut, emptyMain, handles, icon, keyX, marker, rowChip, rowState, ruler, screen, secs } from './paint.ts';
 import { Thumbs } from './thumbs.ts';
@@ -48,7 +48,7 @@ export class TimelineView {
   private c: CanvasRenderingContext2D;
   private sx = 0; private sy = 0; private ox = 0; private spare = 0;
   private syTo: number | null = null; private sxTo: number | null = null;
-  private dirty = true; private raf = 0; private last = 0;
+  private dirty = true; private raf = 0; private last = 0; private odd = false;
   private rows: Row[] = []; private rowFor: unknown = null;
   private cur = new Map<string, number>(); private aim: Map<string, number> | null = null; private easing = false;
   private g: Gesture | null = null; private pts = new Map<number, Pt>();
@@ -162,6 +162,7 @@ export class TimelineView {
   // ---------- the frame ----------
   private frame = () => {
     this.raf = 0;
+    if (player.playing && !this.g && !this.dirty && slow() && (this.odd = !this.odd)) { this.wake(); return; }
     const now = performance.now(), dt = clamp(now - this.last, 4, 50); this.last = now;
     let more = false;
     if (this.g) more = this.step(dt);

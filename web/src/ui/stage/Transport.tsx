@@ -16,14 +16,14 @@ import './stage.css';
 const Time = ({ phone }: { phone: boolean }) => {
   const a = useRef<HTMLSpanElement>(null), dur = useStore((s) => projectDuration(s.project)), fps = useStore((s) => s.project.fps);
   useHead((t) => { const s = clock(t, fps); if (a.current && a.current.textContent !== s) a.current.textContent = s; }, [fps]);
-  return <span className="tp-time"><span ref={a}>00:00.00</span><small>{phone ? short(dur) : clock(dur, fps)}</small></span>;
+  return <span className="tp-time"><span ref={a} style={{ width: `${dur >= 3600 ? 9 : 7.2}ch` }}>00:00.00</span><small>{phone ? short(dur) : clock(dur, fps)}</small></span>;
 };
 
 /** Adds or removes a keyframe at the playhead; filled when one is there. */
 const Keys = ({ phone }: { phone: boolean }) => {
   const { auto } = useKeySel();
-  const [at, setAt] = useState(''); // off | none | some | here
-  useHead((t) => { const c = primary(), n = !c || !canKey(c) || t < c.start - 0.01 || t > clipEnd(c) + 0.01 ? 'off' : keyAt(c, t) !== undefined ? 'here' : Object.keys(c.kf).length ? 'some' : 'none'; setAt((o) => (player.playing && o ? o : n)); });
+  const was = useRef(''), [at, setAt] = useState(''); // off | none | some | here
+  useHead((t) => { const c = primary(), n = !c || !canKey(c) || t < c.start - 0.01 || t > clipEnd(c) + 0.01 ? 'off' : keyAt(c, t) !== undefined ? 'here' : Object.keys(c.kf).length ? 'some' : 'none'; const o = was.current; if (n !== o && !(player.playing && o)) setAt((was.current = n)); });
   const keyed = useStore((s) => { const c = findClip(s.project, s.sel.at(-1))?.clip; return !!c && Object.keys(c.kf).length > 0; });
   return (
     <span className="tp-keys">
@@ -48,8 +48,8 @@ const Shape = () => {
 
 /** Says so when the device could not keep up and the preview was made smaller. The export is not affected. */
 const Quality = () => {
-  const [n, setN] = useState(100);
-  useHead(() => { const q = player.playing && player.stats ? Math.round(player.stats.scale * 100) : 100; setN(q >= 99 ? 100 : q); });
+  const was = useRef(100), [n, setN] = useState(100);
+  useHead(() => { const r = player.playing && player.stats ? Math.round(player.stats.scale * 100) : 100, q = r >= 99 ? 100 : r; if (q !== was.current) setN((was.current = q)); });
   return n < 100 ? <span className="tp-note" title="Playing at a smaller size to stay smooth. Exports are always full quality.">Preview {n}%</span> : null;
 };
 

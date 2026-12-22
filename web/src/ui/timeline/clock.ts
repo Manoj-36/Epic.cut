@@ -2,6 +2,9 @@
 // scrolling timeline shiver, so between readings the time is carried by the page's own clock.
 import { player } from '../store.ts';
 
+/** On a weak device the page moves at half the screen's pace while playing: what that saves goes to decoding and drawing the video. */
+export const slow = () => player.device?.tier === 'low';
+
 let est = 0, at = 0, real0 = 0, moved = 0, on = false;
 export const headTime = () => {
   const real = player.now();

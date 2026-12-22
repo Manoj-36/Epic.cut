@@ -1,11 +1,11 @@
 import { useEffect } from 'react';
-import { headTime } from '../timeline/clock.ts';
+import { headTime, slow } from '../timeline/clock.ts';
 import { player, subscribe } from '../store.ts';
 
 /** Calls `f` with the playhead time every frame while playing and on every change otherwise, without React. */
 export const useHead = (f: (t: number) => void, deps: unknown[] = []) => useEffect(() => {
-  let raf = 0;
-  const run = () => { raf = 0; f(headTime()); if (player.playing) raf = requestAnimationFrame(run); };
+  let raf = 0, odd = false;
+  const run = () => { raf = 0; if (!(player.playing && slow() && (odd = !odd))) f(headTime()); if (player.playing) raf = requestAnimationFrame(run); };
   const wake = () => { if (!raf) raf = requestAnimationFrame(run); };
   const a = player.subscribe(wake), b = subscribe(wake); wake();
   return () => { a(); b(); cancelAnimationFrame(raf); };
