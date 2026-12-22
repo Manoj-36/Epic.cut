@@ -205,14 +205,16 @@ export const classify = (f: Feat[], a: number, b: number, asp = 1, dbg?: Record<
 };
 
 /** Coloured light, or a flash, laid over a plain cut: what the pictures near the cut have on top of the calm ones further off. */
-const glowAt = (f: Feat[], c: Cut, frames: (s: number) => number): Cut | null => {
-  const n = f.length, w = frames(0.3), one = c.a - w, two = c.b + w; if (one < 0 || two >= n || c.lead) return null;
+const glowAt = (f: Feat[], c: Cut, frames: (s: number) => number, all: Cut[]): Cut | null => {
+  const n = f.length, w = frames(0.3), one = c.a - w, two = c.b + w; if (one < 0 || two >= n || c.lead || all.some((q) => q !== c && q.b > one - 1 && q.a < two + 1)) return null;
   const more = (k: number, r: number) => { const s = [0, 0, 0]; for (let i = 0; i < 768; i++) s[i % 3] += Math.max(0, f[k].rgb[i] - f[r].rgb[i]); return s.map((v) => v / 256); };
   let top = [0, 0, 0], sum = 0; const lit: { k: number; v: number }[] = [];
   for (let k = one + 1; k < two; k++) { const e = more(k, k <= c.a ? one : two), v = Math.max(...e); lit.push({ k, v }); if (v > sum) { sum = v; top = e; } }
   if (sum < 20) return null;
+  // Light only ever adds. Where parts got darker as well, the picture itself changed.
+  const at = lit.find((q) => q.v === sum)!.k, side = at <= c.a ? one : two; let less = 0; for (let i = 0; i < 768; i++) less += Math.max(0, f[side].rgb[i] - f[at].rgb[i]); if (less / 256 > (top[0] + top[1] + top[2]) * 0.22) return null;
   // Footage that moves differs further out as well; light is strongest at the cut and gone at both ends.
-  const rest = median(lit.filter((q) => q.k < one + w * 0.4 || q.k > two - w * 0.4).map((q) => q.v)), peak = lit.find((q) => q.v === sum)!.k; if (sum < rest * 3 + 12 || Math.abs(peak - c.b) > w * 0.6) return null;
+  const rest = median(lit.filter((q) => q.k < one + w * 0.4 || q.k > two - w * 0.4).map((q) => q.v)); if (sum < rest * 3 + 12 || Math.abs(at - c.b) > w * 0.6) return null;
   const on = lit.filter((q) => q.v > sum * 0.3), a = Math.min(c.a, on[0].k - 1), b = Math.max(c.b, on[on.length - 1].k + 1), warm = top[0] > top[2] * 1.45;
   if (b - a < 3) return null;
   return { ...c, id: warm ? 'leak' : 'flashcut', dur: f[b].t - f[a].t, at: f[c.b].t };
@@ -412,7 +414,7 @@ export const findShots = (f: Feat[], asp = 1): Cut[] => {
     else if (l.kind === 'soft' && c.kind === 'soft') kept[kept.length - 1] = u.dur < 1.7 ? { ...u, kind: 'soft' } : D2(c.a, c.b) > D2(l.a, l.b) ? c : l;
     else kept[kept.length - 1] = l.kind === 'burst' ? l : c;
   }
-  return kept.map((c) => (c.id ? (c.id === 'flare' && c.dur < 0.22 ? { ...c, id: 'flashcut' } : c) : glowAt(f, c, frames) ?? c));
+  return kept.map((c) => (c.id ? (c.id === 'flare' && c.dur < 0.22 ? { ...c, id: 'flashcut' } : c) : glowAt(f, c, frames, kept) ?? c));
 };
 
 // ---------- what happens inside a shot ----------

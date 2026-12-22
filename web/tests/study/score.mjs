@@ -16,7 +16,7 @@ export const studyFile = async (file) => { const r = read(file), s = describe({ 
 export const compare = (t, s, n, say = () => {}, own = { cuts: [], grey: [] }) => {
   const add = (k, v = 1) => { n[k] = (n[k] ?? 0) + v; }, list = (k, v) => { (n[k] ??= []).push(v); };
   // Cuts and transitions.
-  const T = []; let at = 0; t.slots.forEach((q, i) => { if (i) T.push({ at, id: q.trans?.id ?? '', dur: q.trans?.dur ?? 0, quick: q.dur < 0.2 || t.slots[i - 1].dur < 0.2 }); at += q.dur; });
+  const T = []; let at = 0; t.slots.forEach((q, i) => { if (i && !(q.solid && q.solid === t.slots[i - 1].solid)) T.push({ at, id: q.trans?.id ?? '', dur: q.trans?.dur ?? 0, quick: q.dur < 0.2 || t.slots[i - 1].dur < 0.2 }); at += q.dur; });
   const F = []; at = 0; s.shots.forEach((q, i) => { if (i && q.same === undefined) F.push({ at, id: q.trans, dur: q.transDur }); at += q.dur; });
   for (const c of T) {
     const kind = c.quick ? 'quick cut' : c.id ? 'transition' : 'cut', room = c.id ? c.dur / 2 + 0.07 : 0.07, hit = F.filter((x) => !x.used && Math.abs(x.at - c.at) <= room).sort((p, q) => Math.abs(p.at - c.at) - Math.abs(q.at - c.at))[0];

@@ -6,7 +6,7 @@ import { type Layer, type Rect, areaOf, boxOf, findLayers, overlap } from './lay
 import { type Tone, crispOf, dotsIn, fadeOf, sameShapes, toneOf } from './looks.ts';
 import { type Bars, type Cut, dist, findShots, gradeOf, motionOf, nearestLook } from './shots.ts';
 
-export interface Seen { f: Moment[]; big: Big[]; z: Size; width: number; height: number; duration: number; bars: Bars }
+export interface Seen { f: Moment[]; big: Big[]; z: Size; width: number; height: number; duration: number; bars: Bars; soft?: number } // soft: below this a picture counts as blurred, worked out here
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 const median = (v: number[]) => { const w = [...v].sort((a, b) => a - b); return w[w.length >> 1] ?? 0; };
 const hex = (c: number[]) => '#' + c.map((v) => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, '0')).join('');
@@ -17,11 +17,12 @@ interface Skin { effect?: string; effectAmount?: number; tones?: [string, string
 /** The look of a stretch, from the colours and the surface. */
 const skinOf = (s: Seen, a: number, b: number, r: Rect, skip: { r: Rect; on: (k: number) => boolean }[], whole: boolean): Skin => {
   const { f, z, big } = s, ks = [0.2, 0.5, 0.8].map((k) => Math.min(f.length - 1, a + Math.floor((b - a) * k))), dots = whole ? dotsIn(big, f[a].t, f[Math.min(f.length - 1, b)].t) : 0, ts: Tone[] = [...new Set(ks)].map((k) => toneOf(f[k], z, r, skip.filter((q) => q.on(k)).map((q) => q.r), dots > 0.5)), kind = median(ts.map((t) => (t.kind === 'duo' ? 2 : t.kind === 'mono' ? 1 : 0))), t = ts.find((q) => q.kind === (kind === 2 ? 'duo' : 'mono')) ?? ts[0];
-  const soft = areaOf(r) > z.w * z.h * 0.1 ? median(ks.map((k) => crispOf(f[k], z, r))) : 1;
+  const soft = areaOf(r) > z.w * z.h * 0.1 ? median(ks.map((k) => crispOf(f[k], z, r, skip.filter((q) => q.on(k)).map((q) => q.r)))) : 1;
+  if (whole && f[Math.min(f.length - 1, b)].t - f[a].t < 0.25) return { name: '' }; // a glimpse says little about its colours
   const tones: [string, string] = [t.dark, t.light];
   if (dots > 0.55) return { effect: 'halftone', effectAmount: 0.9, ...(kind === 2 ? { tones } : {}), name: 'dots' + (kind === 2 ? tones.join() : '') };
   if (kind === 2) return { effect: 'duotone', effectAmount: 0.9, tones, name: 'duo' };
-  if (soft < 0.33) return { effect: 'blur', effectAmount: Math.round(clamp(0.95 - soft, 0.5, 0.9) * 100) / 100, name: 'blur', ...(kind === 1 ? { look: { filter: 'ink', adjust: {}, amount: 1 } } : {}) };
+  if (soft < s.soft!) return { effect: 'blur', effectAmount: Math.round(clamp(0.98 - soft, 0.5, 0.9) * 100) / 100, name: 'blur', ...(kind === 1 ? { look: { filter: 'ink', adjust: {}, amount: 1 } } : {}) };
   if (kind === 1) return { look: { filter: 'charcoal', adjust: {}, amount: 1 }, name: 'mono' };
   return { name: '' };
 };
@@ -47,14 +48,19 @@ const samePicture = (s: Seen, a: number, r: Rect, b: number, q: Rect) => {
 export const describe = (s: Seen, trace?: (...x: unknown[]) => void): Omit<Study, 'bpm' | 'beats' | 'full'> => {
   const { f, z, bars } = s, n = f.length, asp = z.w / z.h, whole: Rect = { x0: 0, y0: 0, x1: z.w, y1: z.h }, fps = (n - 1) / Math.max(1e-3, f[n - 1].t - f[0].t), notes: string[] = [], spans: FxSlot[] = [];
   const tAt = (i: number) => (i >= n ? s.duration : i <= 0 ? 0 : f[i].t);
+  // A video that is crisp elsewhere makes it easier to say that a part of it was blurred on purpose.
+  s.soft = median(f.filter((_, i) => i % 15 === 7).map((q) => crispOf(q, z, whole))) > 0.85 ? 0.4 : 0.33;
   const inn = fadeOf(f, false), out = fadeOf(f, true);
-  let cuts = findShots(f, asp).filter((c) => !(inn && c.at <= f[inn.b].t + 0.05) && !(out && c.b > out.a + 1));
+  let cuts = findShots(f, asp).filter((c) => !(inn && c.at <= f[inn.b].t + 0.05) && !(out && c.b > out.a + 1 && (c.b - c.a > 1 || c.b >= out.b || dist(f[c.a], f[c.b]) < 0.3)));
 
   // A picture that only changes its look is still the same shot.
   const looks: number[] = [];
   cuts = cuts.filter((c) => {
     if (c.lead) return true;
-    const a = f[Math.max(0, c.a)], b = f[Math.min(n - 1, c.b)], q = sameShapes(a, b, z);
+    const a = f[Math.max(0, c.a)], b = f[Math.min(n - 1, c.b)];
+    // Words that appear change some of the picture, a new shot changes most of what can be seen.
+    if (moved(a, b) < 0.4) return false;
+    const q = sameShapes(a, b, z);
     if (q < 0.55) return true;
     const ta = toneOf(a, z, whole), tb = toneOf(b, z, whole), other = ta.kind !== tb.kind || Math.abs(crispOf(a, z, whole) - crispOf(b, z, whole)) > 0.5 || Math.abs(dotsIn(s.big, a.t - 0.3, a.t) - dotsIn(s.big, b.t, b.t + 0.3)) > 0.4;
     trace?.('same shapes', b.t, q, other); if (other) looks.push(c.b);
@@ -137,6 +143,9 @@ export const describe = (s: Seen, trace?: (...x: unknown[]) => void): Omit<Study
   if (bars.kind === 'color' && (bars.top > 0 || bars.left > 0)) for (const l of layers) for (const b of [l.box, ...(l.keys ?? []).map((k) => k.box)]) { const kx = 1 - 2 * bars.left, ky = 1 - 2 * bars.top; b.x = bars.left + b.x * kx; b.w *= kx; b.y = bars.top + b.y * ky; b.h *= ky; }
   return { duration: s.duration, width: s.width, height: s.height, shots, layers, spans, bars, look: grade, notes };
 };
+
+/** Share of the cells that differ, leaving out those that are black in both. */
+const moved = (a: Moment, b: Moment) => { let n = 0, on = 0; for (let i = 0; i < a.hue.length; i += 3) { const m = Math.max(a.hue[i], a.hue[i + 1], a.hue[i + 2], b.hue[i], b.hue[i + 1], b.hue[i + 2]); if (m < 20) continue; n++; if (Math.max(Math.abs(a.hue[i] - b.hue[i]), Math.abs(a.hue[i + 1] - b.hue[i + 1]), Math.abs(a.hue[i + 2] - b.hue[i + 2])) > 6) on++; } return n ? on / n : 0; };
 
 /** Where the picture stops moving for good before the shot ends. */
 const freezeOf = (f: Moment[], a: number, b: number): number | null => {

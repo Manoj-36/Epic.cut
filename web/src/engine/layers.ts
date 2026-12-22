@@ -213,7 +213,7 @@ export const findLayers = (f: Moment[], big: Big[], z: Size, cuts: { a: number; 
     const { mark } = marks(f, z, c.a, c.b, usual(f, c.b)); let out = 0, hot = 0; for (let k = 0; k < mark.length; k++) { const x = (k % z.cols) * CELL + 2, y = ((k / z.cols) | 0) * CELL + 2; if (x < p.x0 - 3 || x > p.x1 + 3 || y < p.y0 - 3 || y > p.y1 + 3) { out++; if (mark[k] === 1) hot++; } }
     if (out < mark.length * 0.12 || hot > out * 0.35) return true;
     found.set(c.b, p); drop.add(c.b); return false; });
-  interface Step { i: number; from: number; r: Rect; kind: 'box' | 'hole' | 'all'; anim: string; settled: number }
+  interface Step { sure?: boolean; i: number; from: number; r: Rect; kind: 'box' | 'hole' | 'all'; anim: string; settled: number }
   const steps: Step[] = [];
   const soft = mine.filter((c) => c.soft), inSoft = (i: number) => soft.find((c) => i > c.a && i <= c.b);
   // A layer that slides or grows into place changes the picture for several moments in a row.
@@ -248,7 +248,7 @@ export const findLayers = (f: Moment[], big: Big[], z: Size, cuts: { a: number; 
     if (used.has(e.i)) continue;
     if (e.full) { if (mine.some((c) => !c.soft && c.b === e.i)) steps.push({ i: e.i, from: e.i - 1, r: e.r, kind: 'all', anim: '', settled: e.i }); continue; }
     if (e.hole) { steps.push({ i: e.i, from: e.i - 1, r: e.r, kind: 'hole', anim: '', settled: e.i }); continue; }
-    if (good(e)) steps.push({ i: e.i, from: e.i - 1, r: e.r, kind: 'box', anim: '', settled: e.i });
+    if (good(e)) steps.push({ sure: e.sharp >= 5 && e.fill > 0.95 && e.solid > 0.8 && e.out < 0.02, i: e.i, from: e.i - 1, r: e.r, kind: 'box', anim: '', settled: e.i });
   }
   for (const c of mine) if (c.soft) steps.push({ i: c.b, from: c.a, r: { x0: 0, y0: 0, x1: z.w, y1: z.h }, kind: 'all', anim: '', settled: c.b }); else if (!steps.some((s) => s.i === c.b)) steps.push({ i: c.b, from: c.a, r: { x0: 0, y0: 0, x1: z.w, y1: z.h }, kind: 'all', anim: '', settled: c.b });
   steps.sort((a, b) => a.i - b.i);
@@ -283,9 +283,9 @@ export const findLayers = (f: Moment[], big: Big[], z: Size, cuts: { a: number; 
     trace?.('box', f[s.i].t.toFixed(3), s.anim, boxOf(s.r, z), 'after', after.toFixed(2), 'before', before.toFixed(2), same ? 'same' : '');
     if (same && after < Math.max(0.5, before * 0.68)) { finish(same, s.i, 'gone'); drop.add(s.i); continue; }
     const need = live.some((l) => inside(l.r, s.r) > 0.85 || inside(s.r, l.r) > 0.85) ? 0.66 : 0.72;
-    if (after < need) continue;
+    if (after < (s.sure ? 0.35 : need)) continue; // over a busy surface the outline is hard to see, but the change itself was a clean box
     // Words on a plain box are not a picture.
-    const flat = flatness(f[Math.min(n - 1, s.settled + 1)], z, s.r); if (flat.range < 10) { if (same) { finish(same, s.i, 'gone'); drop.add(s.i); } continue; }
+    const flat = flatness(f[Math.min(n - 1, s.settled + 1)], z, s.r); if (flat.range < 16) { if (same) { finish(same, s.i, 'gone'); drop.add(s.i); } continue; }
     if (inSoft(s.i) && !s.anim) { const c = inSoft(s.i)!; if (ev.filter((e) => e.i > c.a && e.i <= c.b && good(e) && outline(f, z, e.r, e.i, e.i + 1) > 0.72).length < 1) continue; }
     if (areaOf(s.r) > W * 0.95) { for (const l of [...live]) finish(l, s.i, 'cut'); continue; }
     if (same) finish(same, s.i, 'covered');
@@ -296,6 +296,8 @@ export const findLayers = (f: Moment[], big: Big[], z: Size, cuts: { a: number; 
   for (const l of layers) {
     if (l.b - l.settled >= 5) { const k = follow(f, z, l.r, l.settled, l.b); if (k) { const e = k[k.length - 1].r; if (Math.abs(e.x0 - l.r.x0) + Math.abs(e.x1 - l.r.x1) + Math.abs(e.y0 - l.r.y0) + Math.abs(e.y1 - l.r.y1) > 7) l.keys = k; } }
   }
+  // Too short to be meant, or nearly the whole picture with a rest along one edge: words or the scene, not a layer.
+  for (let i = layers.length - 1; i >= 0; i--) { const l = layers[i], r = l.r, touch = [r.x0 < 2, r.y0 < 2, r.x1 > z.w - 2, r.y1 > z.h - 2].filter(Boolean).length; if ((l.b - l.a) / fps < 0.09 || (touch >= 3 && areaOf(r) > W * 0.8)) layers.splice(i, 1); }
   // The picture behind a large layer can change while only a rim of it shows.
   for (const l of layers) {
     if (areaOf(l.r) < W * 0.4 || areaOf(l.r) > W * 0.96 || l.b - l.a < 4) continue;

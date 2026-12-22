@@ -98,7 +98,7 @@ export const start = async ({ url, device = 'high' }) => {
   const cores = d.cores && d.cores < os.cpus().length ? `0-${d.cores - 1}` : null;
   let bin = CHROME;
   if (cores) { bin = path.join(os.tmpdir(), `epic-chrome-${d.cores}.sh`); fs.writeFileSync(bin, `#!/bin/bash\nexec taskset -c ${cores} ${JSON.stringify(CHROME)} "$@"\n`, { mode: 0o755 }); }
-  const browser = await puppeteer.launch({ executablePath: bin, args, handleSIGTERM: false, handleSIGINT: false, protocolTimeout: 170000 });
+  const browser = await puppeteer.launch({ executablePath: bin, args, handleSIGTERM: false, handleSIGINT: false, protocolTimeout: +(process.env.EPIC_WAIT || 170000) });
   return { browser, front, device, d, url, stop: async () => { await browser.close().catch(() => {}); front.stop(); } };
 };
 

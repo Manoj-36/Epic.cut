@@ -37,9 +37,9 @@ export const sameShapes = (a: Moment, b: Moment, z: Size) => {
 };
 
 /** Crispness of a small copy: near 0.3 when it is blurred, 1 and more for sharp footage. */
-export const crispOf = (f: Moment, z: Size, r: Rect) => {
+export const crispOf = (f: Moment, z: Size, r: Rect, skip: Rect[] = []) => {
   let a = 0, b = 0;
-  for (let y = Math.max(1, r.y0 + 1); y < Math.min(z.h - 1, r.y1 - 1); y++) for (let x = Math.max(1, r.x0 + 1); x < Math.min(z.w - 1, r.x1 - 1); x++) { const i = y * z.w + x, m = f.m, d = Math.abs(m[i] - m[i - 1]) + Math.abs(m[i] - m[i - z.w]); if (d < 3) continue; a += Math.abs(2 * m[i] - m[i - 1] - m[i + 1]) + Math.abs(2 * m[i] - m[i - z.w] - m[i + z.w]); b += d; }
+  for (let y = Math.max(1, r.y0 + 1); y < Math.min(z.h - 1, r.y1 - 1); y++) for (let x = Math.max(1, r.x0 + 1); x < Math.min(z.w - 1, r.x1 - 1); x++) { if (skip.some((s) => x > s.x0 - 3 && x < s.x1 + 3 && y > s.y0 - 3 && y < s.y1 + 3)) continue; const i = y * z.w + x, m = f.m, d = Math.abs(m[i] - m[i - 1]) + Math.abs(m[i] - m[i - z.w]); if (d < 3) continue; a += Math.abs(2 * m[i] - m[i - 1] - m[i + 1]) + Math.abs(2 * m[i] - m[i - z.w] - m[i + z.w]); b += d; }
   return b < (r.x1 - r.x0) * (r.y1 - r.y0) * 0.15 ? 1 : a / b; // too little to see to say anything
 };
 export const dotsIn = (big: Big[], from: number, to: number) => { const v = big.filter((b) => b.t >= from - 0.01 && b.t < to - 0.01).map((b) => b.dots).sort((a, b) => a - b); return v.length ? v[Math.floor(v.length * 0.7)] : 0; };

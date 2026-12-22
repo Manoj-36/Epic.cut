@@ -8,7 +8,7 @@ const [out, set, list] = process.argv.slice(2), pool = fs.readdirSync(process.en
 fs.mkdirSync(out, { recursive: true });
 const env = await start({ url: process.env.EPIC_URL || 'http://127.0.0.1:5186/' });
 try {
-  const t = await open(env), have = set === 'held' ? pool.slice(8) : pool.slice(0, 18); // the held-out set has pictures the tuning never saw
+  const t = await open(env, { editor: false }), have = set === 'held' ? pool.slice(8) : pool.slice(0, 18); // the held-out set has pictures the tuning never saw
   const as = await t.ev((x) => T.imp(...x), have);
   for (const item of list.split(',')) {
     const [kind, s] = item.split(':'), seed = +s, name = `${set}-${kind}-${seed}`, r = rng(seed * 977 + kind.length), done = path.join(out, `${name}.mp4`);
@@ -19,7 +19,7 @@ try {
     template.applyTemplate(p, tpl, order); p.fps = 30;
     const fps = r() < 0.35 ? 60 : 30, t0 = Date.now();
     await load(t, p);
-    const x = await exportTo(t, null, { height: 480, fps, format: 'mp4', codec: 'avc', quality: 0.8 }, `raw-${name}.mp4`);
+    const x = await exportTo(t, null, { height: 400, fps, format: 'mp4', codec: 'avc', quality: 0.8 }, `raw-${name}.mp4`);
     const rate = (1 + r() * 2).toFixed(2), short = [540, 720, 720][Math.floor(r() * 3)], wide = p.width > p.height, crf = r() < 0.2;
     const sound = tpl.bpm ? ['-f', 'lavfi', '-i', `aevalsrc='0.8*sin(2*PI*150*mod(t,${60 / tpl.bpm}))*exp(-28*mod(t,${60 / tpl.bpm}))+0.03*sin(2*PI*330*t)':s=44100:d=${tpl.duration}`, '-c:a', 'aac'] : [];
     execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', x.file, ...sound, '-vf', `scale=${wide ? -2 : short}:${wide ? short : -2}`, '-c:v', 'libx264', '-preset', 'veryfast', ...(crf ? ['-crf', '26'] : ['-b:v', `${rate}M`, '-maxrate', `${rate * 1.5}M`, '-bufsize', `${rate * 2}M`]), '-pix_fmt', 'yuv420p', '-g', '250', done]);
