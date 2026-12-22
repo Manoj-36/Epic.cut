@@ -1,0 +1,36 @@
+# Text in the editor
+
+| File | What it does |
+| --- | --- |
+| `web/src/engine/text.ts` | lays text out, cuts it into pieces, draws it |
+| `web/src/core/pieces.ts` | the moves of pieces: names, timing, order, shape of each move |
+| `web/src/core/script.ts` | letters of every script, Arabic joins, mixed directions |
+| `web/src/engine/standins.ts` | a font for each script the app's own fonts lack, fetched on first use |
+| `web/src/engine/fonts.ts`, `fontfile.ts` | the app's fonts, fonts from the device, what is wrong with a font file |
+| `web/src/ui/panels/inspect/Anim.tsx`, `Words.tsx` | the panels |
+
+## Moves
+
+32 ways in (each played backwards is a way out) and 13 loops, besides the older ones in `core/catalog.ts`. All are plain functions of time, so preview and export agree. A clip keeps the id in `animIn`, `animOut` or `animLoop`. Under **Fine-tune** a person can change what moves (letters, words, lines, all at once), the order (start to end, end to start, from the middle, from both ends, mixed), the delay between pieces and the strength. Only then does the clip get `pieces: { in, out, loop }`; it travels with copied looks and templates. "Mixed" is always the same for the same text.
+
+A new move: one entry in `PIECE_IN` or `PIECE_LOOP` and one `case` in `entering` or `standing`; its room outside the block goes into `reachOf`. At `k` = 1 it must be at rest. `tests/pieces.test.ts` and `41-letters` pick it up by themselves. The text reader does not look for these moves.
+
+## Letters stay whole
+
+- Text is cut only between letters as readers see them: aksharas with their joined consonants and signs, emoji with all their parts, stacked Khmer and Burmese.
+- Arabic letters are drawn with invisible joiners, so each keeps the shape it has inside the word. Lam-alef stays one shape. Letter spacing is off for joined writing.
+- Words and lines that move as one are drawn in one go.
+- Lines with both directions follow a short form of the Unicode rules (`levels`, `visual`). Marks that force a direction are not supported. A paragraph starts at the side of its first letter.
+- `41-letters/whole` draws 16 scripts cut and uncut and compares the pictures.
+
+## Fonts
+
+Bengali, Punjabi, Gujarati, Odia, Sinhala, Arabic, Hebrew, Thai, Lao, Khmer, Burmese, Cyrillic, Greek, Vietnamese and further Latin letters each have a Noto font (12 to 168 KB, `@fontsource-variable/noto-sans-*`, OFL-1.1). It is fetched when a text first needs it and kept by the service worker (`LATER` in `vite.config.ts`); without a network before that, the device's own font stands in. Kannada, Hindi, Tamil, Telugu and Malayalam come with the app. Chinese, Japanese and Korean use the device's font, because theirs are many megabytes.
+
+Own fonts: TTF, OTF, WOFF and WOFF2. Broken, cut-off, zipped, PostScript and collection files are refused with the reason. The panel says when a font lacks letters of the text, or is gone from the device, and offers to choose the file again for every text that uses it.
+
+## Limits
+
+- Letters of a script font (Great Vibes) can lie a hair differently while they move one by one.
+- Text on a curve and in columns is not there.
+- Checked in Chrome only, also with its iPhone profile. Not on a real iPhone.
