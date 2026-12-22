@@ -5,6 +5,7 @@ import * as ops from '../src/core/ops.ts';
 import { SPEED_CURVES, TRANSITIONS } from '../src/core/catalog.ts';
 import { attached, relink } from '../src/core/link.ts';
 import * as groups from '../src/core/groups.ts';
+import { duck, speech } from '../src/core/duck.ts';
 import { partsFor, pasteLook } from '../src/core/look.ts';
 import { applyTemplate, readTemplate, templateOf } from '../src/core/template.ts';
 
@@ -183,6 +184,25 @@ describe('groups', () => {
     const { p, ids, g, a } = setup(); let made: string[] = []; const q = doing(p, (d) => { made = groups.duplicateAll(d, g); });
     expect(made.length).toBe(3); const m = findClip(q, made[0])!.clip.group; expect(m).not.toBe(findClip(q, a)!.clip.group); expect(made.every((id) => findClip(q, id)!.clip.group === m)).toBe(true);
     expect(startOf(q, ids[2])).toBe(15); expect(made.map((id) => startOf(q, id)).sort((x, y) => x! - y!)).toEqual([10, 10.5, 12]);
+  });
+});
+
+describe('music under speech', () => {
+  const setup = () => { const { p } = three(), m = lay(p, 0, 15, { kind: 'audio', assetId: 'm', span: 15, volume: 0.8 }); return { p, m, c: findClip(p, m)!.clip }; };
+  it('goes down in time, stays down over short pauses, and comes back up', () => {
+    const { p, m, c } = setup(), v = Array.from({ length: 1500 }, (_, i) => { const t = i / 50; return (t >= 2 && t < 3) || (t >= 3.4 && t < 4) || (t > 4.5 && t < 4.54) ? 200 : 3; });
+    const parts = speech(p, m, (a) => (a === 'a' ? v : undefined)); expect(parts.map((x) => x.map((y) => +y.toFixed(1)))).toEqual([[2, 4]]); // the clips show seconds 0-5, 10-15 and 20-25
+    expect(duck(p, m, parts, 0.25)).toBe(1);
+    expect([1.5, 2, 3.2, 4, 5].map((t) => +keyed(c, 'volume', t).toFixed(3))).toEqual([0.8, 0.2, 0.2, 0.2, 0.8]); expect(c.volume).toBe(0.8);
+    duck(p, m, parts, 0.5); expect(keyed(c, 'volume', 3)).toBeCloseTo(0.4); duck(p, m, parts, 1); expect(c.kf.volume).toBeUndefined();
+  });
+  it('goes by the captions when there are any, and copes with speech at both ends', () => {
+    const { p, m, c } = setup(); lay(p, 0, 1, { caption: true }); lay(p, 1.5, 1, { caption: true }); lay(p, 14, 1, { caption: true });
+    const parts = speech(p, m, () => undefined); expect(parts).toEqual([[0, 2.5], [14, 15]]); duck(p, m, parts, 0.5);
+    expect([0, 1.2, 2.5, 8, 14, 15].map((t) => +keyed(c, 'volume', t).toFixed(3))).toEqual([0.4, 0.4, 0.4, 0.8, 0.4, 0.4]); expect(problems(p)).toEqual([]);
+  });
+  it('keeps keyframes in order for any speech', () => {
+    const r = rng(5); for (let k = 0; k < 300; k++) { const { p, m, c } = setup(); let t = -1; const parts: [number, number][] = []; while (t < 16) { t += r() * 1.2; const e = t + r() * 2; parts.push([t, e]); t = e; } duck(p, m, parts, 0.3); expect(problems(p)).toEqual([]); for (const [a, b] of parts) for (const q of [a, (a + b) / 2, b]) if (q >= 0 && q <= c.dur) expect(keyed(c, 'volume', q)).toBeLessThan(0.25); for (const q of c.kf.volume ?? []) { expect(q.t).toBeGreaterThanOrEqual(0); expect(q.t).toBeLessThanOrEqual(c.dur); } }
   });
 });
 

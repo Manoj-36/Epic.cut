@@ -42,7 +42,7 @@ export const findings = (s: Study, t: Template): { icon: string; text: string }[
 /** The colour tables of the open project that a template of it needs. */
 const packed = () => Promise.all(tablesIn(get().project).flatMap((id) => { const b = player.blobs.get(id), x = get().project.files.find((f) => f.id === id); return b && x ? [b.text().then((s) => packTable(id, x.name, readCube(s)))] : []; }));
 /** Adds the tables a template brings to this project, unless they are there already. */
-const bringTables = async (t: Template) => {
+export const bringTables = async (t: Template) => {
   const to = new Map<string, string>();
   for (const x of t.tables ?? []) { if (get().project.files.some((f) => f.id === x.id)) continue; const made = await addExtra('lut', new File([cubeOf(x)], `${x.name}.cube`)); if (made) to.set(x.id, made.id); }
   return to;

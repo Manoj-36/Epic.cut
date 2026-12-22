@@ -128,6 +128,35 @@ export default {
     t.measure('difference to the frame before, the same, the next', out);
     t.check('the same frame fits best everywhere', out.every(({ off }) => off[1] <= Math.min(off[0], off[2]) + 0.02), out); t.check('and its colours are the same but for what the video format loses (2.5 of 255 without any look)', out.every(({ off }) => off[1] < 4.5), out);
   },
+  /** Music goes down while the video on the main track is loud, and back up after it. */
+  async musicUnderSpeech(t) {
+    const [a, m] = await imp(t, 'sync.mp4', 'tone.mp3'), p = project([a, m]); put(p, a, { span: 3 }); const c = put(p, m, { span: 6 }, 'audio', 0); p.linked = false; await load(t, p);
+    const rms = (at, len) => t.ev(async (at, len) => { const x = await epic.player.remote.call('mixdown', [at, len]); return T.rms(x.l); }, at, len);
+    await t.ev((id) => epic.edit((q) => { for (const [i, at] of [1, 2.5].entries()) epic.ops.place(q, { ...structuredClone(q.tracks[0].clips[0]), id: 'cap' + i, kind: 'text', caption: true, start: at, dur: 1, text: null, trans: null, muted: true, assetId: undefined }); q.tracks[0].clips[0].muted = true; void id; }), c.id);
+    const before = [await rms(0.2, 0.4), await rms(1.6, 0.4), await rms(4.6, 0.4)];
+    await t.ev((id) => { epic.select(id); epic.set(matchMedia('(max-width: 860px)').matches ? { sheet: 'i:sound', inspect: 'sound' } : { inspect: 'sound' }); }, c.id); await sleep(900); await t.ui.press(/^Lower under speech$/); await t.ui.press(/^Turn down in 1 place$/); await t.ev(() => T.flush());
+    const after = [await rms(0.2, 0.4), await rms(1.6, 0.4), await rms(4.6, 0.4)]; t.measure('level', { before, after });
+    t.check('down to 30% under the words and the same elsewhere', Math.abs(after[1] / before[1] - 0.3) < 0.03 && Math.abs(after[0] / before[0] - 1) < 0.02 && Math.abs(after[2] / before[2] - 1) < 0.02, { before, after });
+  },
+  /** A font file from the device draws the words, in the engine and after a wrong file was tried. */
+  async ownFont(t) {
+    const p = project([]), x = text(p, 'WWWW', { start: 0, dur: 2 }); await load(t, p); const wide = () => t.ev(async () => { const d = await T.pixels(1, 640, 360); let a = 640, b = 0; for (let y = 0; y < 360; y++) for (let q = 0; q < 640; q++) if (d[(y * 640 + q) * 4] > 128) { a = Math.min(a, q); b = Math.max(b, q); } return b - a; });
+    const was = await wide(), bytes = [...fs.readFileSync(new URL('../../../node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2', import.meta.url))];
+    const r = await t.ev(async (b, id) => { const y = await epic.addExtra('font', new File([new Uint8Array(b)], 'Mine.woff2')); epic.editClip(id, (q) => { q.text.font = `own-${y.id}`; }); await T.flush(); return y.name; }, bytes, x.id), now = await wide();
+    await t.ev((id) => epic.editClip(id, (q) => { q.text.font = 'Anton'; }), x.id); const same = await wide(); t.check('the words are drawn in it', r === 'Mine' && Math.abs(now - was) > 8 && Math.abs(now - same) < 6, { was, now, same });
+    const bad = await t.ev(async () => [await epic.addExtra('font', new File(['nope'], 'x.ttf')), T.toasts()]); t.check('a wrong file is refused in words', bad[0] === null && bad[1].some((q) => /font/.test(q)), bad);
+  },
+  /** Saving an edit as a template on the screen and using it in a new project brings the colour table along. */
+  async templateWithTable(t) {
+    const { p, a, cs } = await base(t); await load(t, p);
+    await t.ev(async (s, id) => { const x = await epic.addExtra('lut', new File([s], 'swap.cube')); epic.editClip(id, (q) => { q.grade = { lut: { id: x.id, amount: 1 } }; }); }, cube((r, g, b) => [b, g, r]), cs[0].id); const one = await t.ev(() => T.look(1, 64, 36));
+    const r = await t.ev(async (a) => {
+      const T1 = await import('/src/ui/panels/Templates.tsx'), core = await import('/src/core/template.ts'), t = core.readTemplate(JSON.stringify(await T1.saveEdit()));
+      const q = { ...structuredClone(epic.get().project), id: 'other', files: [] }; q.tracks[0].clips = []; epic.load(q); const as = [q.assets.find((x) => x.id === a)]; const tables = await T1.bringTables(t); epic.edit((d) => core.applyTemplate(d, t, as, { tables })); await T.flush();
+      const c = epic.get().project; return { files: c.files.map((f) => f.name), lut: c.tracks[0].clips[0].grade?.lut.id === c.files[0]?.id, at: c.tracks[0].clips[0].in };
+    }, a.id); t.check('the table came along', r.files.join() === 'swap' && r.lut, r);
+    await t.ev(() => epic.edit((q) => { q.tracks[0].clips[0].in = 0; })); const two = await t.ev(() => T.look(1, 64, 36)); t.check('and colours the new clip the same way', two.cell.every((v, i) => Math.abs(v - one.cell[i]) < 4), [one.cell, two.cell]);
+  },
   /** A project saved before any of this existed opens, looks the same and can be edited. */
   async oldProject(t) {
     const { p, cs } = await base(t), x = text(p, 'old words', { start: 2.5, dur: 1 });

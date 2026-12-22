@@ -3,7 +3,9 @@ import { useState } from 'react';
 import { type Clip, type TextStyle } from '../../../core/model.ts';
 import { FONTS, TEXT_PRESETS } from '../../../core/catalog.ts';
 import { Btn, Chips, Slider, Swatch, Toggle } from '../../kit.tsx';
-import { settle } from '../../store.ts';
+import { addExtra, settle, useStore } from '../../store.ts';
+import { ownFont } from '../../../engine/fonts.ts';
+import { FilePick } from './FilePick.tsx';
 import { GBtn, change, once } from './shared.tsx';
 import { TextPreview } from './TextPreview.tsx';
 
@@ -22,6 +24,8 @@ export const applyPreset = (q: Clip, id: string) => {
 
 type Part = 'style' | 'font' | 'colour' | 'space';
 export const Words = ({ c }: { c: Clip }) => {
+  const files = useStore((q) => q.project.files), own = files.filter((x) => x.kind === 'font');
+  const bringFont = async (fs: File[]) => { let last = ''; for (const f of fs) { const x = await addExtra('font', f); if (x) last = x.id; } if (last) setText({ font: ownFont(last) }); };
   const t = c.text!, [part, setPart] = useState<Part>('style');
   const sung = c.animLoop === 'karaoke' || c.animLoop === 'wordpop', hollow = /^#[0-9a-f]{6}00$/i.test(t.color);
   return (
@@ -36,7 +40,8 @@ export const Words = ({ c }: { c: Clip }) => {
           <span className="grow" />
           {(['left', 'center', 'right'] as const).map((a) => <GBtn key={a} n={`align${a}`} title={`Line up ${a === 'center' ? 'in the middle' : a}`} on={t.align === a} onClick={() => setText({ align: a })} />)}
         </div>
-        <div className="px-fonts">{FONTS.map((f) => <button type="button" key={f.id} className={t.font === f.id ? 'on' : ''} aria-pressed={t.font === f.id} style={{ fontFamily: `"${f.id}"`, fontWeight: 700 }} onClick={() => setText({ font: f.id })}>{f.name}</button>)}</div>
+        <div className="px-fonts">{[...own.map((x) => ({ id: ownFont(x.id), name: x.name })), ...FONTS].map((f) => <button type="button" key={f.id} className={t.font === f.id ? 'on' : ''} aria-pressed={t.font === f.id} style={{ fontFamily: `"${f.id}"`, fontWeight: 700 }} onClick={() => setText({ font: f.id })}>{f.name}</button>)}</div>
+        <div className="px-line"><FilePick icon="plus" small accept=".ttf,.otf,.woff,.woff2,font/*" multiple onFiles={(f) => void bringFont(f)}>Add a font file</FilePick></div>
         <Slider label="Size" value={t.size} min={16} max={400} step={1} reset={88} fmt={(v) => String(Math.round(v))} parse={parseFloat} onChange={(v) => setText({ size: v }, 'size')} />
         <Slider label="Weight" value={t.weight} min={100} max={900} step={100} reset={700} fmt={String} parse={(v) => Math.round(parseFloat(v) / 100) * 100} onChange={(v) => setText({ weight: v }, 'weight')} />
       </>}

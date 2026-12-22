@@ -6,6 +6,7 @@ import { MUSIC } from '../../../core/sounds.ts';
 import { Btn, Chips, Section, Slider, Toggle } from '../../kit.tsx';
 import { act, edit, get, listen, settle, toast, useStore } from '../../store.ts';
 import { Hint, KeyBar, KeySlider, change, once, secs } from './shared.tsx';
+import { duck, speech, voices } from '../../../core/duck.ts';
 import { beatsOf, silenceIn } from './timing.ts';
 
 const VOICES: { id: Voice; name: string }[] = [{ id: 'none', name: 'Natural' }, { id: 'deep', name: 'Deep' }, { id: 'high', name: 'High' }, { id: 'echo', name: 'Echo' }, { id: 'robot', name: 'Robot' }, { id: 'radio', name: 'Radio' }];
@@ -52,12 +53,27 @@ const Quiet = ({ c }: { c: Clip }) => {
   );
 };
 
+/** Turns this clip down while somebody speaks in the others. */
+const Under = ({ c }: { c: Clip }) => {
+  const project = useStore((s) => s.project), sound = useStore((s) => s.sound), [to, setTo] = useState(0.3);
+  const parts = useMemo(() => speech(project, c.id, (a) => sound[a]?.peaks), [project, sound, c.id]), said = project.tracks.some((t) => t.clips.some((x) => x.caption));
+  const wait = !said && voices(project, c.id).some((x) => !sound[x.assetId!]?.peaks.length), n = parts.filter(([a, b]) => b > c.start && a < c.start + c.dur).length;
+  const run = (v: number) => { edit((p) => { duck(p, c.id, parts, v); }); settle(); toast(v < 1 ? `Turned down in ${n} ${n === 1 ? 'place' : 'places'}` : 'The volume is even again'); };
+  return (
+    <>
+      <Slider label="Down to" value={to} min={0} max={0.9} step={0.05} reset={0.3} onChange={setTo} fmt={(v) => `${Math.round(v * 100)}%`} />
+      <div className="px-stack"><Btn icon="voice" disabled={wait || !n} onClick={() => run(to)}>{wait ? 'Listening to the other clips' : n ? `Turn down in ${n} ${n === 1 ? 'place' : 'places'}` : 'No speech found'}</Btn>{!!c.kf.volume?.length && <Btn kind="ghost" onClick={() => run(1)}>Even volume again</Btn>}</div>
+      <Hint>{said ? 'Goes by your captions.' : 'Goes by how loud the other clips are, so loud noise counts as speech too. With captions it goes by the words.'} It sets volume keyframes, which you can change.</Hint>
+    </>
+  );
+};
+
 export const Sound = ({ c }: { c: Clip }) => {
-  const a = useStore((s) => assetOf(s.project, c)), [tool, setTool] = useState<'' | 'beats' | 'quiet'>('');
+  const a = useStore((s) => assetOf(s.project, c)), [tool, setTool] = useState<'' | 'beats' | 'quiet' | 'under'>('');
   const max = clamp(c.dur, 0.1, 10), s = (v: number) => `${v.toFixed(1)} s`;
   if (!a?.hasAudio && a?.kind !== 'audio') return <Hint>This clip has no sound.</Hint>;
   if (c.still) return <Hint>A frozen frame is silent.</Hint>;
-  const open = (t: 'beats' | 'quiet') => { listen(a); setTool(tool === t ? '' : t); };
+  const open = (t: 'beats' | 'quiet' | 'under') => { listen(a); if (t === 'under') for (const x of voices(get().project, c.id)) { const f = assetOf(get().project, x); if (f) listen(f); } setTool(tool === t ? '' : t); };
   return (
     <>
       <KeyBar c={c} />
@@ -71,6 +87,8 @@ export const Sound = ({ c }: { c: Clip }) => {
           {c.kind === 'video' && <Btn icon="detach" disabled={c.muted} onClick={act.detach}>Separate the sound</Btn>}
           <Btn icon="beats" on={tool === 'beats'} onClick={() => open('beats')}>Find beats</Btn>
           {tool === 'beats' && <div className="px-box"><Beats c={c} /></div>}
+          {c.kind === 'audio' && <Btn icon="voice" on={tool === 'under'} onClick={() => open('under')}>Lower under speech</Btn>}
+          {tool === 'under' && c.kind === 'audio' && <div className="px-box"><Under c={c} /></div>}
           <Btn icon="silence" on={tool === 'quiet'} onClick={() => open('quiet')}>Remove silences</Btn>
           {tool === 'quiet' && <div className="px-box"><Quiet c={c} /></div>}
         </div>
