@@ -1,7 +1,8 @@
 // Pieces shared by the inspector tabs and the library panels in this folder.
 import { type ReactNode, useEffect, useRef } from 'react';
-import { type Clip, type KfProp, type Project, clamp, findClip, keyed, putBase } from '../../../core/model.ts';
+import { type Clip, type KfProp, type Project, clamp, findClip, keyed } from '../../../core/model.ts';
 import * as ops from '../../../core/ops.ts';
+import { NEAR, dropKey, keyOf } from '../../../core/keys.ts';
 import { Btn, Slider } from '../../kit.tsx';
 import { isPhone, tick } from '../../phone.ts';
 import { edit, get, player, set, settle, useTime } from '../../store.ts';
@@ -25,19 +26,10 @@ export const secs = (s: number) => (s >= 60 ? `${Math.floor(s / 60)}:${String(Ma
 
 // ---------- keyframes ----------
 
-const NEAR = 0.05;
-export const keyAt = (c: Clip, prop: KfProp, l: number) => c.kf[prop]?.find((k) => Math.abs(k.t - l) < NEAR);
-export const dropKey = (c: Clip, prop: KfProp, l: number) => {
-  const ks = c.kf[prop], hit = keyAt(c, prop, l);
-  if (!ks || !hit) return;
-  const left = ks.filter((k) => k !== hit);
-  if (left.length) c.kf[prop] = left; else { putBase(c, prop, hit.v); delete c.kf[prop]; }
-};
-
 const Diamond = ({ c, prop, label }: { c: Clip; prop: KfProp; label: string }) => {
-  const l = useLocal(c), on = !!keyAt(c, prop, l), some = !!c.kf[prop]?.length;
+  const l = useLocal(c), on = !!keyOf(c, prop, l), some = !!c.kf[prop]?.length;
   const say = on ? `Remove the ${label.toLowerCase()} key here` : `Add a ${label.toLowerCase()} key here`;
-  return <button type="button" className={`px-key${on ? ' on' : some ? ' some' : ''}`} title={say} aria-label={say} aria-pressed={on} onClick={() => { tick(); once((q) => { const at = localOf(q); if (on) dropKey(q, prop, at); else ops.setKey(q, prop, at, keyed(q, prop, at), NEAR); }); }}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.800 14.200 8 8 14.200 1.800 8z" /></svg></button>;
+  return <button type="button" className={`px-key${on ? ' on' : some ? ' some' : ''}`} title={say} aria-label={say} aria-pressed={on} onClick={() => { tick(); once((q) => { const at = localOf(q); if (on) dropKey(q, prop, at); else ops.setKey(q, prop, at, keyed(q, prop, at)); }); }}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.800 14.200 8 8 14.200 1.800 8z" /></svg></button>;
 };
 
 /** A slider whose value can change over time. It shows the value at the playhead. */

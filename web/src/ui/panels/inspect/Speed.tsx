@@ -71,7 +71,7 @@ export const Speed = ({ c }: { c: Clip }) => {
       )}
       <Section>
         <Toggle label="Keep the voice natural" hint="Off, faster sound gets higher." value={c.keepPitch} onChange={(v) => once((q) => { q.keepPitch = v; }, isTimed)} />
-        <Toggle label="Play backwards" value={c.reverse} onChange={(v) => { once((q) => { q.reverse = v; }, isTimed); player.seek(player.now()); }} />
+        <Toggle label="Play backwards" value={c.reverse} onChange={(v) => { once((q, p) => { if (q.reverse !== v) ops.reverse(p, q.id); }, isTimed); player.seek(player.now()); }} />
       </Section>
     </>
   );
