@@ -84,7 +84,7 @@ const BackPicker = ({ c, done }: { c: Clip; done: () => void }) => {
       b.fit = 'cover'; b.muted = true;
       if (a.kind === 'image') b.dur = under.dur;
       else { b.span = Math.min(a.duration, under.dur); b.speed = Math.max(0.1, b.span / under.dur); retime(b); b.dur = under.dur; }
-      top.muted = under.muted;
+      top.muted = under.muted; if (top.effect === 'blur') top.effect = ''; // left over from Blur the background
       swap(b);
     });
     done();
