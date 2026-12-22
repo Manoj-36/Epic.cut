@@ -1,0 +1,5 @@
+{
+  "id": "stand-in-w", "type": "whisper", "name": "Stand-in of the Whisper kind", "languages": ["kn", "en"], "licence": "none", "precision": "fp32", "webgpu": "no", "memoryMB": 60,
+  "files": { "encoder": "whisper-enc.onnx", "decoder": "whisper-dec.onnx", "tokenizer": "tokenizer.json" },
+  "mel": {"kind": "whisper", "mels": 80, "fft": 400, "window": 400, "hop": 160}, "whisper": { "alignmentHeads": [[0, 1]] }
+}

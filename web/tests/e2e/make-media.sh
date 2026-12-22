@@ -1,7 +1,7 @@
 #!/bin/bash
 # Makes every test file into web/tests/media (git-ignored). Needs ffmpeg. Safe to run again: existing files are kept.
 # Use FORCE=1 to rebuild.
-set -u
+set -u; here="$(cd "$(dirname "$0")" && pwd)"
 cd "$(dirname "$0")/../media" 2>/dev/null || { mkdir -p "$(dirname "$0")/../media"; cd "$(dirname "$0")/../media"; }
 X264="-c:v libx264 -preset veryfast -pix_fmt yuv420p"
 mk() { # mk name ffmpeg-args...

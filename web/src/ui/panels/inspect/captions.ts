@@ -31,6 +31,9 @@ const styled = (p: Project, like?: Clip): Clip => {
   return newClip('text', { caption: true, y: 0.3, text: { ...DEFAULT_TEXT, ...s.style, size: Math.round((s.style.size ?? 60) * k) } });
 };
 
+/** Kannada needs a font that has it; the other styles' fonts do not. */
+const suit = (t: TextStyle) => { if (/[\u0c80-\u0cff]/.test(t.text) && !/Kannada|Baloo/.test(t.font)) t.font = t.weight > 600 ? 'Baloo Tamma 2' : 'Noto Sans Kannada'; };
+
 /** Adds captions on their own track, in the style of the ones already there. Lines never overlap. */
 export const addCaps = (p: Project, lines: Line[]): string[] => {
   const have = capsOf(p), like = have[0], ids: string[] = [];
@@ -42,7 +45,7 @@ export const addCaps = (p: Project, lines: Line[]): string[] => {
     for (const c of t.clips) if (c.start < b - 1e-4 && clipEnd(c) > a + 1e-4) { if (c.start <= a) a = Math.max(a, clipEnd(c)); else b = Math.min(b, c.start); }
     if (b - a < 0.1) return;
     const c = styled(p, like);
-    c.id = newClip('text').id; c.start = a; c.dur = b - a; c.text!.text = l.text;
+    c.id = newClip('text').id; c.start = a; c.dur = b - a; c.text!.text = l.text; suit(c.text!);
     delete c.words; if (l.words?.length) c.words = shiftWords(l.words, -a);
     c.animInDur = Math.min(c.animInDur, c.dur / 2); c.animOutDur = Math.min(c.animOutDur, c.dur / 2);
     t.clips.push(c); ids.push(c.id);
@@ -100,9 +103,9 @@ export const styleCaps = (p: Project, id: string) => {
   const s = CAP_STYLES.find((x) => x.id === id), k = Math.min(p.width, p.height) / 1080;
   if (!s) return;
   for (const c of capsOf(p)) {
-    const text = c.text!.text, indic = /[\u0c80-\u0cff]/.test(text);
+    const text = c.text!.text;
     c.text = { ...DEFAULT_TEXT, ...s.style, text, size: Math.round((s.style.size ?? 60) * k) };
-    if (indic && !/Kannada|Baloo/.test(c.text.font)) c.text.font = c.text.weight > 600 ? 'Baloo Tamma 2' : 'Noto Sans Kannada';
+    suit(c.text);
     c.animIn = s.animIn ?? ''; c.animLoop = s.animLoop ?? ''; c.animInDur = Math.min(0.4, c.dur / 2);
   }
 };

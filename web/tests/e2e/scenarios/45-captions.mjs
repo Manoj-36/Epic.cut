@@ -1,0 +1,85 @@
+// Captions from speech, from the button to the timeline, with the stand-in models that understand whistles. They prove
+// the way from the sound of a video to timed words, not how well a real model hears people.
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { imp } from '../build.mjs';
+import { sleep } from '../lib.mjs';
+const web = path.resolve(import.meta.dirname, '../../..'), HOME = '/models/speech/';
+
+/** Serves a stand-in model as if it came with the app. */
+const serve = (t, ...recipes) => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'epic-sp-'));
+  for (const r of recipes) execFileSync(process.execPath, [path.join(web, 'tools/speech-pack.mjs'), path.join(web, `tests/fixtures/speech/${r}.json`), `--dir=${d}`]);
+  t.front.fake = {};
+  for (const f of fs.readdirSync(d, { recursive: true })) if (fs.statSync(path.join(d, f)).isFile()) t.front.fake[HOME + f] = fs.readFileSync(path.join(d, f));
+  fs.rmSync(d, { recursive: true });
+};
+const show = async (t) => { await t.ev(() => epic.set({ sel: [], panel: 'captions', sheet: 'captions' })); await sleep(300); };
+const ready = async (t, file, ...recipes) => { serve(t, ...recipes); t.front.offline = false; const [a] = await imp(t, file); await t.ev((x) => epic.addAssets([x]), a); await show(t); await t.page.waitForFunction(() => /once|Ready/.test(document.querySelector('.px-langs')?.textContent ?? ''), { timeout: 15000 }); };
+const caps = (t) => t.ev(() => epic.get().project.tracks.flatMap((x) => x.clips).filter((c) => c.caption).sort((a, b) => a.start - b.start).map((c) => ({ id: c.id, start: c.start, dur: c.dur, text: c.text.text, words: (c.words ?? []).map((w) => ({ text: w.text, at: c.start + w.start, p: w.p })) })));
+const pick = (t, name) => t.ui.press(new RegExp(name), '[role=radio]');
+const make = async (t, wait = 40000) => { await t.ui.press(/generate/i); await t.page.waitForFunction(() => !document.querySelector('.px-live'), { timeout: wait, polling: 100 }); await sleep(200); };
+const SAID = 'ನಮಸ್ಕಾರ ಮೈಸೂರು ನೀರು ಕನ್ನಡ', AT = [0.5, 1.5, 2.5, 4.2];
+
+export default {
+  async withoutModel(t) {
+    t.front.fake = { [`${HOME}manifest.json`]: Buffer.from('{"v":1,"models":[]}') };
+    const [a] = await imp(t, 'talk.mp4'); await t.ev((x) => epic.addAssets([x]), a);
+    t.check('nothing for captions is loaded before they are opened', !t.front.log.some((u) => /models\/speech|ort-/.test(u)));
+    await show(t); await t.page.waitForFunction(() => /Not in this version/.test(document.querySelector('.px-langs')?.textContent ?? ''), { timeout: 15000 });
+    const s = await t.ev(() => ({ langs: [...document.querySelectorAll('.px-langs b')].map((b) => b.lang), note: document.querySelector('.px-note')?.textContent ?? '', go: [...document.querySelectorAll('button')].some((b) => /generate/i.test(b.textContent)) }));
+    t.check('Kannada comes first, then its neighbours, Hindi and English', s.langs.join() === 'kn,ta,te,ml,hi,en', s.langs);
+    t.check('says plainly that there is no model and offers no button', /no speech model/.test(s.note) && !s.go, s);
+    t.check('the runtime stays away', !t.front.log.some((u) => /ort-wasm.*\.wasm(?!.*url)/.test(u)));
+  },
+  async makeAndCorrect(t) {
+    await ready(t, 'talk.mp4', 'recipe'); await pick(t, 'ಕನ್ನಡ'); const t0 = Date.now(); await make(t); t.measure('seconds', (Date.now() - t0) / 1000);
+    let c = await caps(t); const ws = c.flatMap((x) => x.words);
+    t.check('writes what was said', c.map((x) => x.text).join(' ') === SAID, c); t.check('each word at its moment', ws.length === 4 && ws.every((w, i) => Math.abs(w.at - AT[i]) < 0.08), ws);
+    t.check('asks no other site', !t.outside.length, t.outside); await t.page.waitForSelector('.px-word');
+    await t.ui.press(/^ಮೈಸೂರು/); await t.page.keyboard.type('ಬೆಂಗಳೂರು'); await t.page.keyboard.press('Enter'); await sleep(400);
+    c = await caps(t); const w = c.flatMap((x) => x.words); t.check('a tapped word is corrected and keeps its time', w[1]?.text === 'ಬೆಂಗಳೂರು' && w[1].at === ws[1].at && w[1].p === undefined && c.map((x) => x.text).join(' ').includes('ಬೆಂಗಳೂರು'), w);
+    t.check('and the next word is open', await t.ev(() => document.activeElement?.getAttribute('aria-label')?.includes('ನೀರು')), await t.ev(() => document.activeElement?.outerHTML.slice(0, 200))); await t.page.keyboard.press('Escape');
+    await t.ui.press(/^undo/i); await sleep(100); t.check('undo brings the word back', (await caps(t)).map((x) => x.text).join(' ') === SAID); await t.ui.press(/^undo/i); await sleep(100); t.check('undo once more takes all captions away', !(await caps(t)).length);
+    // The model is on the device now.
+    t.front.log.length = 0; await show(t); await t.page.waitForFunction(() => /Generate captions/.test(document.body.textContent), { timeout: 15000 }); await make(t);
+    t.check('works again without downloading anything', (await caps(t)).map((x) => x.text).join(' ') === SAID && !t.front.log.some((u) => /\.bin|\.wasm(?!.*url)/.test(u)), t.front.log.slice(0, 5));
+  },
+  async speedAndCuts(t) {
+    await ready(t, 'talk.mp4', 'recipe');
+    await t.ev(() => { const c = epic.get().project.tracks.flatMap((x) => x.clips)[0]; epic.edit((p) => { epic.ops.split(p, c.id, 3.4); const [, b] = p.tracks.find((x) => x.clips.some((q) => q.id === c.id)).clips; epic.ops.remove(p, [c.id]); void b; }); });
+    await show(t); await pick(t, 'ಕನ್ನಡ'); await make(t); const c = await caps(t), start = await t.ev(() => epic.get().project.tracks.flatMap((x) => x.clips).find((x) => !x.caption).in);
+    t.check('only what is left of the video is written, where it plays now', c.length === 1 && c[0].text === 'ಕನ್ನಡ' && Math.abs(c[0].words[0].at - (4.2 - start)) < 0.1, { c, start });
+  },
+  async longAndStop(t) {
+    await ready(t, 'talks.mp4', 'recipe'); await pick(t, 'ಕನ್ನಡ'); await t.ui.press(/generate/i);
+    await t.page.waitForFunction(() => document.querySelectorAll('.px-live p').length >= 4, { timeout: 60000, polling: 50 }); t.check('lines arrive while it listens', true);
+    const at = await t.ev(() => document.querySelector('[role=status].px-num')?.textContent); await t.ui.press(/^stop$/i); await sleep(400);
+    const c = await caps(t); t.check('what was heard before Stop is kept', c.length >= 4 && c.at(-1).start < 140, { n: c.length, at });
+    await t.ui.press(/^undo/i); await show(t); await t.page.waitForFunction(() => /Generate captions/.test(document.body.textContent), { timeout: 15000 });
+    await t.long(); const t0 = Date.now(); await make(t, 100000); const all = (await caps(t)).flatMap((x) => x.words); t.measure('secondsFor144', (Date.now() - t0) / 1000); t.measure('longestTaskMs', Math.max(0, ...(await t.long()).map((l) => l.ms)));
+    const want = Array.from({ length: 24 }, (_, i) => AT.map((x) => x + i * 6)).flat(); t.check('nothing is lost or doubled in two and a half minutes', all.length === 96 && all.every((w, i) => Math.abs(w.at - want[i]) < 0.12), { n: all.length, off: all.findIndex((w, i) => Math.abs(w.at - want[i]) >= 0.12) });
+  },
+  async whisperKind(t) {
+    await ready(t, 'talk.mp4', 'recipe-whisper'); await pick(t, 'ಕನ್ನಡ'); await make(t, 60000);
+    const c = await caps(t), ws = c.flatMap((x) => x.words); t.check('words with times from where it listened', ws.length > 2 && ws.every((w, i) => !i || w.at >= ws[i - 1].at) && /ಕನ್ನಡ/.test(c.map((x) => x.text).join(' ')), ws);
+  },
+  async oneLineAgain(t) {
+    await ready(t, 'talk.mp4', 'recipe'); await pick(t, 'ಕನ್ನಡ'); await make(t);
+    await t.ev(() => { const c = epic.get().project.tracks.flatMap((x) => x.clips).filter((x) => x.caption)[0]; epic.edit((p) => { const q = p.tracks.flatMap((x) => x.clips).find((x) => x.id === c.id); q.text.text = 'wrong words'; delete q.words; }); epic.set({ sel: [c.id] }); }); await sleep(300);
+    const was = (await caps(t))[0]; await t.ui.press(/^listen to this caption again/i); await t.page.waitForFunction(() => epic.get().toasts.some((x) => /Heard/.test(x.text)), { timeout: 30000 });
+    const c = (await caps(t))[0]; t.check('the line is heard anew and stays where it was', c.text !== 'wrong words' && SAID.startsWith(c.text) && c.words.length > 0 && c.start === was.start && c.dur === was.dur, c);
+  },
+  async badDownloads(t) {
+    await ready(t, 'talk.mp4', 'recipe'); await pick(t, 'ಕನ್ನಡ'); const k = Object.keys(t.front.fake).find((x) => /model\.0/.test(x)), good = t.front.fake[k], said = async (re) => { await t.ev(() => epic.set({ toasts: [] })); await sleep(100); await t.ui.press(/generate/i); await t.page.waitForFunction((r) => epic.get().toasts.some((x) => new RegExp(r).test(x.text)), { timeout: 20000 }, re); await sleep(200); };
+    t.front.fake[k] = Buffer.concat([good.subarray(0, -1), Buffer.from([good.at(-1) ^ 1])]); await said('damaged'); t.check('a damaged part is refused', !(await caps(t)).length);
+    t.front.offline = true; await said('Check the connection'); t.front.offline = false; t.check('a cut connection is said plainly', true);
+    t.front.fake[k] = good; await t.ev(() => epic.set({ toasts: [] })); await sleep(100); await make(t); t.check('the next try works', (await caps(t)).map((x) => x.text).join(' ') === SAID, await t.ev(() => T.toasts()));
+  },
+  async pictures(t) {
+    if (!process.env.SHOTS) return; const f = (n) => t.page.screenshot({ path: `${process.env.SHOTS}-${t.env.device}-${n}.png` });
+    await ready(t, 'talk.mp4', 'recipe'); await pick(t, 'ಕನ್ನಡ'); await f('make'); await make(t); await t.page.waitForSelector('.px-word'); await t.ui.press(/^ಮೈಸೂರು/); await f('lines');
+  },
+};
