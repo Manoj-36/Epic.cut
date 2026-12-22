@@ -12,12 +12,7 @@ Checked on 22 December 2026. Only functions and where they sit are compared. Nam
 
 **Musts that nobody has started or finished**
 
-1. Joining across tracks: when the main track is cut or moved, texts, stickers, overlays and sounds above it stay where they were. CapCut can keep them attached.
-2. Turning the "no gaps on the main track" rule off.
-3. Several clips handled as one: group, move and trim together. Selecting many and deleting them works.
-4. Copying the whole look of one clip and pasting it on others. ("Use on all clips" for filters and adjustments is coming.)
-5. Colour curves and per-colour (HSL) adjustment.
-6. Automatic captions. The panel and the place for a model are there. The model is not.
+1. Automatic captions. The panel and the place for a model are there. The model is not.
 
 **The biggest thing CapCut has and we do not:** its large online library of music, templates and stickers, and its cloud AI. Those need a server, licences or big models. They do not fit "nothing leaves the device" as it stands.
 
@@ -31,7 +26,7 @@ Checked on 22 December 2026. Only functions and where they sit are compared. Nam
 | MP4, MOV, WebM, MKV, MP3, M4A, WAV, JPG, PNG, WebP | Import | engine, all tested | must | - |
 | HEVC from iPhones | Import | engine where the browser can decode it; clear message where not | must | - |
 | HEIC photos | Import | engine only where the browser reads HEIC (Safari) | should | - |
-| Moving GIF and WebP | Import, stickers | missing, only the first picture is used | should | - |
+| Moving GIF and WebP | Import, stickers | done, tested (`editing`) | should | - |
 | Sound taken from another video | Phone: Audio, Extract. Computer: right-click | branch `panels` | must | 1, 8 |
 | Voice recording on the timeline | Phone: Audio, Record. Computer: microphone above the timeline | branch `panels` | must | 1, 3, 8 |
 | Camera and screen recording | Computer, phone home screen | missing; camera is possible, screen only on computers | later | 5 |
@@ -43,9 +38,9 @@ Checked on 22 December 2026. Only functions and where they sit are compared. Nam
 | Function | Where in CapCut | Epic Cut | Weight | Src |
 | --- | --- | --- | --- | --- |
 | Main track plus many tracks of overlay, text, effect and sound | Bottom of the screen | engine, `timeline` | must | 1, 10 |
-| Main track closes gaps, can be switched off | Computer: magnet button, P | engine, always on; **switch missing** | must | 1, 3 |
+| Main track closes gaps, can be switched off | Computer: magnet button, P | done, with the switch, tested (`editing`) | must | 1, 3 |
 | Snapping, can be switched off | Computer: N | branch `timeline` | must | 1, 3 |
-| Clips stay attached when the main track changes (linkage) | Computer: button above the timeline, ~ key | **missing** | must | 1, 3 |
+| Clips stay attached when the main track changes (linkage) | Computer: button above the timeline, ~ key | done, tested (`editing`) | must | 1, 3 |
 | Lock, hide, mute a track | Left of each track | engine, `timeline` | must | 1, 3, 10 |
 | Undo and redo | Phone: above the timeline. Computer: toolbar | engine, 100 steps | must | 3, 7 |
 | Hold and drag to reorder | Phone | branch `timeline`, tested | must | 11 |
@@ -53,13 +48,13 @@ Checked on 22 December 2026. Only functions and where they sit are compared. Nam
 | Pictures and waveforms on clips | Both | engine; see bugs 2 and 6 | must | 1 |
 | Markers | Computer: toolbar | engine, `timeline` | should | 1, 3 |
 | Select many, by box or key | Computer | branch `timeline` | must | 4 |
-| Group and ungroup | Computer: right-click, Ctrl G | **missing** | must | 4, 10 |
+| Group and ungroup | Computer: right-click, Ctrl G | done, tested (`editing`) | must | 4, 10 |
 | Compound clip: several clips folded into one | Computer: right-click, Alt G | missing | should | 4, 10 |
 | Preview under the mouse without moving the playhead | Computer: S | missing | later | 3, 4 |
 | Cover picture for the project | Phone: start of the timeline. Computer: export window | missing as a choice | should | 2 |
 | Copy and paste clips | Computer keys | engine | must | 1 |
-| Copy the look of a clip, paste it on others | Clip menu | **missing** | must | - |
-| Switch a clip off without deleting it | Computer: V | missing | should | 4 |
+| Copy the look of a clip, paste it on others | Clip menu | done, with a choice of parts, tested (`editing`) | must | - |
+| Switch a clip off without deleting it | Computer: V | done, V key, tested (`editing`) | should | 4 |
 | Keyboard shortcuts, list of them, changing them | Computer: top right | most keys in place; list and changing missing | should | 1, 4 |
 
 ## Cutting
@@ -74,7 +69,7 @@ Checked on 22 December 2026. Only functions and where they sit are compared. Nam
 | Replace a clip, keep its edits | Phone: Replace | branch `timeline` | must | 6 |
 | Freeze a frame | Phone: Freeze. Computer: toolbar | engine, tested | must | 2, 8 |
 | Reverse | Phone: Reverse. Computer: toolbar | engine, frame-exact, no waiting | must | 2, 7 |
-| Split a video at its scene changes | Computer: toolbar | the shot finder is in the engine (`study.ts`); no button seen | should | 3, 10 |
+| Split a video at its scene changes | Computer: toolbar | done, tested on hard cuts (`editing`) | should | 3, 10 |
 | Remove pauses and filler words | Transcript editing | pauses: engine. Words need speech recognition: missing | should | 1 |
 | Edit by the spoken text | Computer: Menu, Layout | missing, needs speech recognition | later | 1 |
 
@@ -92,16 +87,16 @@ Checked on 22 December 2026. Only functions and where they sit are compared. Nam
 | Function | Where in CapCut | Epic Cut | Weight | Src |
 | --- | --- | --- | --- | --- |
 | Shapes 9:16, 16:9, 1:1 and others | Phone: Format or Aspect ratio. Computer: under the player | engine: 7 shapes | must | 3, 6, 8 |
-| Background colour, blur or picture | Phone: Canvas | colour, gradient and blur: engine. Picture: missing | must | 6 |
+| Background colour, blur or picture | Phone: Canvas | colour, gradient, blur and picture, tested (`editing`) | must | 6 |
 | Move, scale, rotate with fingers or mouse | On the picture | branch `timeline` | must | 1 |
 | Exact numbers, reset | Computer: Video, Basic | branch `panels` | must | 1, 3 |
 | Crop, rotate by quarter turns, mirror | Phone: Edit. Computer: toolbar | engine, `timeline`, `panels` | must | 2, 3, 6 |
 | Line up and space out several layers | Computer: top of the panel | line up on `panels`; space out missing | should | 3 |
 | Opacity | Clip tool | engine | must | 1 |
-| Blend modes | Clip tool on overlays | engine: 6 modes. Overlay, soft light, colour burn and others missing. See bug 9 | must | 2 |
+| Blend modes | Clip tool on overlays | 12 modes, checked against their formulas (`editing`) | must | 2 |
 | Steady a shaky video | Computer: right panel | missing; possible on the device, slow on phones | should | 2, 12 |
 | Turn a wide video into a tall one that follows the subject | Computer: Video settings | branch `effects` (auto reframe) | should | 1, 2 |
-| Order of layers | Clip menu | by track order; no button seen | should | - |
+| Order of layers | Clip menu | done: forwards, backwards, front, back (`editing`) | should | - |
 
 ## Keyframes
 
@@ -109,7 +104,7 @@ Checked on 22 December 2026. Only functions and where they sit are compared. Nam
 | --- | --- | --- | --- | --- |
 | Diamond adds or removes a key | Phone: beside Play. Computer: next to each value | engine, `timeline`, `panels` | must | 1, 6 |
 | Position, size, rotation, opacity, volume | Same | engine. See bugs 13 and 19 | must | 1 |
-| Keys for filters, effects, masks, colour, text | "All settings" on the App Store page | missing | should | 12 |
+| Keys for filters, effects, masks, colour, text | "All settings" on the App Store page | filter, effect, adjustment strength and masks done (`editing`). Colour and text style missing | should | 12 |
 | Easing between keys | Keyframe graph | engine: steady, eased, hold. Free curves missing | should | - |
 | Jump between keys | Computer: Alt J, Alt L | branch `timeline` | should | 1 |
 
@@ -121,7 +116,7 @@ Checked on 22 December 2026. Only functions and where they sit are compared. Nam
 | Ready-made styles | Text, Effects | engine: 12 | must, more styles needed | 6 |
 | Text templates with several parts | Text, Text template | missing | should | 7 |
 | Animations in, out and looping, letter by letter | Text, Animation | engine: 23 in or out, 13 loops; more on `effects` | must | 8 |
-| Own fonts | Font list | missing; possible with files from the device | should | 12 |
+| Own fonts | Font list | done: TTF, OTF, WOFF and WOFF2 from the device, tested with WOFF2 (`editing`) | should | 12 |
 | Indian scripts | Fonts | engine: Kannada, two fonts. Others fall back to the phone's own | must | - |
 | Curved text, bubbles | Text, Bubble | missing | later | 6 |
 | Text behind a person | Cut-out copy over the text | possible by hand in the engine; one tap on `panels` | should | 6 |
@@ -144,7 +139,7 @@ Checked on 22 December 2026. Only functions and where they sit are compared. Nam
 | Voice changers | Voice effects | engine: 5. CapCut has many more | should | 6 |
 | Less background noise | Reduce noise | branch `panels` | should | 1, 8 |
 | Even loudness | Audio, Basic | missing | should | 1, 2 |
-| Music gets quieter under speech | Audio | missing | should | - |
+| Music gets quieter under speech | Audio | done, as volume keyframes, by captions or loudness (`editing`) | should | - |
 | Split voice from music | Isolate voice | missing; models are 20 MB and up, slow | later | 2, 15 |
 | Text read aloud | Text to speech | **no** for export: a page may speak but cannot record the browser's voice. A small own voice model is possible | later | 9, 15 |
 | Voice copies | Custom voices | **no**: big models, and consent questions | later | 15 |
@@ -160,8 +155,8 @@ Checked on 22 December 2026. Only functions and where they sit are compared. Nam
 | Filters with strength | Filters | engine: 24; 42 on `effects` | must | 8 |
 | Apply to all | Filters, transitions | branch `effects` for filters, `panels` for adjustments | must | 11 |
 | Brightness, contrast, colour, warmth, shadows, grain, vignette | Adjust | engine: 11 sliders | must | 3 |
-| Colour curves, HSL | Computer: Adjustment | **missing** | must | 2 |
-| Colour wheels, LUT files | Computer: Adjustment | missing; LUT files are easy on the graphics chip | should | - |
+| Colour curves, HSL | Computer: Adjustment | done, tested (`editing`) | must | 2 |
+| Colour wheels, LUT files | Computer: Adjustment | LUT files (.cube) done, tested (`editing`). Wheels missing | should | - |
 | Automatic colour, match two clips | Adjustment | automatic colour on `effects`; matching missing | later | 6 |
 | Transitions by tapping between two clips, with length | The square between clips | engine: 32; 83 on `effects`; the square on `timeline` | must | 8, 11 |
 | Apply a transition everywhere | Transitions | not seen | should | - |
@@ -243,7 +238,7 @@ Two suggestions. Put Beats and Fade on the sound row, since people look for them
 | Middle | Picture; under it time, Play, shape, full screen | same |
 | Right | With a clip: Video (Basic, Remove BG, Mask, Retouch), Audio, Speed, Animation, Tracking, Adjustment. With none: project settings | tabs Basic, Speed, Animate, Sound, Adjust, Filter, Effect, Cut out, Mask, Chroma |
 | Above the timeline, left | Pointer or blade, undo, redo, split, delete left, delete right, delete, marker, freeze, reverse, mirror, rotate, crop | same without blade, mirror, rotate and crop |
-| Above the timeline, right | Microphone, magnet, snapping, linkage, preview under the mouse, zoom, fit | snapping, zoom, fit |
+| Above the timeline, right | Microphone, magnet, snapping, linkage, preview under the mouse, zoom, fit | linkage, close gaps, snapping, zoom, fit |
 | Top right | Layout, shortcuts, share, Export | Export |
 
 The right panel's sub-tabs come from several pages that disagree in places, so treat them as a guide.
