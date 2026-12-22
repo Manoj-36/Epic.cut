@@ -176,7 +176,8 @@ export const newClip = (kind: ClipKind, o: Partial<Clip> = {}): Clip => ({
 export const twin = <T>(v: T): T => {
   if (Array.isArray(v)) { const o = new Array(v.length); for (let i = 0; i < v.length; i++) o[i] = twin(v[i]); return o as T; }
   if (!v || typeof v !== 'object' || Object.getPrototypeOf(v) !== Object.prototype) return v;
-  const o: Record<string, unknown> = {}; for (const k in v) o[k] = twin(v[k]);
+  const o = { ...v } as Record<string, unknown>; // copying in one go keeps the shape and is far faster than field by field
+  for (const k in o) { const x = o[k]; if (typeof x === 'object' && x) o[k] = twin(x); }
   return o as T;
 };
 
