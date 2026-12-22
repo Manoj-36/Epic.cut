@@ -55,7 +55,7 @@ const TopBar = ({ phone }: { phone: boolean }) => {
       {!phone && <><Btn icon="undo" title="Undo" disabled={!(can & 1)} onClick={undo} /><Btn icon="redo" title="Redo" disabled={!(can & 2)} onClick={redo} /></>}
       <span className="grow" />
       <span className="onlyhere" title="Your videos stay on this device. Nothing is uploaded."><Icon n="shield" s={17} />{!phone && 'On this device only'}</span>
-      <Btn kind="primary" icon="export" onClick={() => set({ exportOpen: true })}>Export</Btn>
+      <Btn kind="accent" icon="export" onClick={() => set({ exportOpen: true })}>Export</Btn>
     </header>
   );
 };

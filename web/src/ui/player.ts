@@ -84,7 +84,6 @@ export class Player {
   private lastCt = -1;
   private broken = false; // the sound output has to be made anew at the next tap
   onThumb: (a: string, step: number, i: number, img: ImageBitmap) => void = () => {};
-  onAmbient: (img: ImageBitmap) => void = (i) => i.close();
   onNote: (key: string, msg: string) => void = () => {};
   ready: Promise<void>;
 
@@ -100,7 +99,6 @@ export class Player {
         case 'primed': if (m.id === this.playId) { this.primed.picture = true; this.maybe(); } break;
         case 'ended': this.stop(); this.sound.send({ type: 'pause', t: this.time }); if (this.loop) this.play(0); else { this.time = this.duration; this.emit(); } break;
         case 'thumb': this.onThumb(m.asset, m.step, m.i, m.img); break;
-        case 'ambient': this.onAmbient(m.img); break;
         case 'needPcm': void decodePiece(this.remote, m); break;
         case 'device': this.device = m.device; this.sound.send(m); try { localStorage.setItem(DEVICE, JSON.stringify(m.device)); } catch { /* private window */ } break;
         case 'proxy': if (m.done < 0) this.light.delete(m.asset); else this.light.set(m.asset, m.done); if (m.done === 1 || m.done < 0) this.emit(); break;

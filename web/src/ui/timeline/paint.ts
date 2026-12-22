@@ -13,9 +13,10 @@ export interface Paint {
   c: Ctx; dpr: number; zoom: number; phone: boolean; project: Project; sound: Record<string, Sound>; thumbs: Thumbs;
   x0: number; x1: number; // painted range
 }
+/** The same colours as in theme.css: a canvas cannot read them from there cheaply. */
 export const C = {
-  bg: '#141619', row: '#1b1e23', rowMain: '#20242a', ink: '#eef0f3', dim: '#a0a7b1', faint: '#6d747e', line: 'rgba(255,255,255,.09)', hot: '#ff6a4d', hotInk: '#240a03',
-  text: '#d9962f', textInk: '#231503', audio: '#1d5a5e', wave: '#7fd4d6', fx: '#6f55cf', sticker: '#b04176', media: '#2a2f36', mark: '#ffd05c',
+  bg: '#171717', row: '#1e1e1e', rowMain: '#232323', ink: '#f2f2f2', dim: '#b5b5b5', faint: '#979797', line: 'rgba(255,255,255,.09)', hot: '#ff6a3d', hotInk: '#1f0a03', hotSoft: 'rgba(255,106,61,.16)',
+  text: '#75511d', textInk: '#ffecca', audio: '#1f5b55', wave: '#7fcabd', fx: '#55489a', sticker: '#83395f', media: '#34495e', mark: '#f5cd6b', chip: '#2a2a2a', shade: 'rgba(12,12,12,.72)',
 };
 const FONT = '"Geist Variable", Geist, system-ui, sans-serif';
 export const font = (px: number, w = 500) => `${w} ${px}px ${FONT}`;
@@ -163,7 +164,7 @@ export const clip = (p: Paint, k: Clip, x: number, y: number, w: number, h: numb
     film(p, k, x, y, w, h);
     if (!o.bare && k.kind === 'video' && !k.still && snd?.peaks.length) {
       const sh = p.phone ? 13 : 15;
-      c.fillStyle = 'rgba(9,18,20,.66)'; c.fillRect(L, y + h - sh, R - L, sh);
+      c.fillStyle = 'rgba(12,20,19,.66)'; c.fillRect(L, y + h - sh, R - L, sh);
       wave(p, k, snd.peaks, x, y + h - sh + 1, w, sh - 2, k.muted ? 'rgba(255,255,255,.22)' : C.wave, false);
     }
   } else if (k.kind === 'audio') {
@@ -198,18 +199,18 @@ export const clip = (p: Paint, k: Clip, x: number, y: number, w: number, h: numb
       if (k.kind === 'text') { icon(c, 'text', tx - 1, y + h / 2 - 7, 14, C.textInk, 2); c.font = F115; c.fillStyle = C.textInk; c.fillText(clipName(p.project, k), tx + 17, y + h / 2 + 0.5); }
       else if (k.kind === 'sticker') { c.drawImage(stickerPic(k.sticker!), tx - 2, y + (h - 24) / 2, 24, 24); }
       else if (k.kind === 'fx') { icon(c, k.effect ? 'effects' : k.filter ? 'filters' : 'adjust', tx - 1, y + h / 2 - 7, 14, '#fff', 2); c.font = F115; c.fillStyle = '#fff'; c.fillText(fxName(k), tx + 17, y + h / 2 + 0.5); }
-      else if (k.kind === 'audio') { c.font = F11; c.fillStyle = '#d8f3f3'; c.fillText(clipName(p.project, k), tx, y + 9); }
+      else if (k.kind === 'audio') { c.font = F11; c.fillStyle = '#dcf5f0'; c.fillText(clipName(p.project, k), tx, y + 9); }
       if (picture && w > 34) {
         let bx = tx - 3; const by = y + 4;
-        if (k.curve) bx += pill(c, bx, by, 'Curve', 'rgba(8,10,12,.72)', '#fff', 'speed');
-        else if (Math.abs(k.speed - 1) > 0.005) bx += pill(c, bx, by, `${fmt(k.speed)}x`, 'rgba(8,10,12,.72)', '#fff');
-        if (k.reverse) bx += pill(c, bx, by, '', 'rgba(8,10,12,.72)', '#fff', 'reverse');
-        if (k.still) bx += pill(c, bx, by, '', 'rgba(8,10,12,.72)', '#fff', 'freeze');
-        if (k.muted && k.kind === 'video' && !k.still) bx += pill(c, bx, by, '', 'rgba(8,10,12,.72)', '#fff', 'mute');
-        if (k.effect) bx += pill(c, bx, by, '', 'rgba(111,85,207,.92)', '#fff', 'effects');
-        if (k.cutout) bx += pill(c, bx, by, '', 'rgba(8,10,12,.72)', '#fff', 'cutout');
-        if (!p.phone && w > 90) { const s = clipName(p.project, k), a = Math.min(wide(c, s, F11) + 10, R - bx - 6 - lip); if (a > 34) { c.fillStyle = 'rgba(8,10,12,.62)'; box(c, bx, by, a, 15, 4); c.fill(); c.save(); c.beginPath(); c.rect(bx, by, a - 4, 15); c.clip(); c.font = F11; c.fillStyle = '#e9ecef'; c.fillText(s, bx + 5, by + 8); c.restore(); } }
-        if (o.sel) { const s = secs(k.dur), q = wide(c, s, F10) + 8; if (R - L > q + 40 && x + w <= p.x1 + 20) pill(c, x + w - q - 4 - lip, by, s, 'rgba(8,10,12,.72)', '#fff'); }
+        if (k.curve) bx += pill(c, bx, by, 'Curve', C.shade, '#fff', 'speed');
+        else if (Math.abs(k.speed - 1) > 0.005) bx += pill(c, bx, by, `${fmt(k.speed)}x`, C.shade, '#fff');
+        if (k.reverse) bx += pill(c, bx, by, '', C.shade, '#fff', 'reverse');
+        if (k.still) bx += pill(c, bx, by, '', C.shade, '#fff', 'freeze');
+        if (k.muted && k.kind === 'video' && !k.still) bx += pill(c, bx, by, '', C.shade, '#fff', 'mute');
+        if (k.effect) bx += pill(c, bx, by, '', C.fx, '#fff', 'effects');
+        if (k.cutout) bx += pill(c, bx, by, '', C.shade, '#fff', 'cutout');
+        if (!p.phone && w > 90) { const s = clipName(p.project, k), a = Math.min(wide(c, s, F11) + 10, R - bx - 6 - lip); if (a > 34) { c.fillStyle = C.shade; box(c, bx, by, a, 15, 4); c.fill(); c.save(); c.beginPath(); c.rect(bx, by, a - 4, 15); c.clip(); c.font = F11; c.fillStyle = '#e9ecef'; c.fillText(s, bx + 5, by + 8); c.restore(); } }
+        if (o.sel) { const s = secs(k.dur), q = wide(c, s, F10) + 8; if (R - L > q + 40 && x + w <= p.x1 + 20) pill(c, x + w - q - 4 - lip, by, s, C.shade, '#fff'); }
       } else if (k.kind === 'audio' && w > 80 && (k.curve || Math.abs(k.speed - 1) > 0.005)) pill(c, tx + Math.min(w - 50, wide(c, clipName(p.project, k), F11) + 6), y + 2, k.curve ? 'Curve' : `${fmt(k.speed)}x`, 'rgba(0,0,0,.4)', '#fff');
     }
     const ks = keysOf(k);
@@ -237,7 +238,7 @@ export const handles = (p: Paint, x: number, y: number, w: number, h: number, ac
     if (only && e !== only) continue;
     const hx = p.phone ? (e === 'l' ? x - s + 1 : x + w - 1) : e === 'l' ? x : x + w - s;
     if (hx > p.x1 || hx + s < p.x0) continue;
-    c.fillStyle = active === e ? '#ff8d75' : C.hot;
+    c.fillStyle = active === e ? '#ff8560' : C.hot;
     c.beginPath(); c.roundRect(hx, y, s, h, e === 'l' ? [7, 0, 0, 7] : [0, 7, 7, 0]); c.fill();
     c.fillStyle = C.hotInk; c.beginPath(); c.roundRect(hx + s / 2 - 1, y + h / 2 - (p.phone ? 8 : 7), 2, p.phone ? 16 : 14, 1); c.fill();
   }
@@ -249,14 +250,14 @@ export const cut = (p: Paint, k: Clip, x: number, y: number, h: number, on: bool
   if (x < p.x0 - 200 || x > p.x1 + 200) return;
   if (set) {
     const d = k.trans!.dur * p.zoom;
-    c.fillStyle = 'rgba(255,106,77,.32)'; c.beginPath(); c.moveTo(x - d / 2, y); c.lineTo(x + d / 2, y); c.lineTo(x + d / 2, y + h); c.closePath(); c.fill();
-    c.fillStyle = 'rgba(12,13,15,.4)'; c.beginPath(); c.moveTo(x - d / 2, y); c.lineTo(x + d / 2, y + h); c.lineTo(x - d / 2, y + h); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(255,106,61,.32)'; c.beginPath(); c.moveTo(x - d / 2, y); c.lineTo(x + d / 2, y); c.lineTo(x + d / 2, y + h); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(12,12,12,.4)'; c.beginPath(); c.moveTo(x - d / 2, y); c.lineTo(x + d / 2, y + h); c.lineTo(x - d / 2, y + h); c.closePath(); c.fill();
   }
-  c.fillStyle = set ? C.hot : on ? '#fff' : '#e4e7ea';
-  c.strokeStyle = 'rgba(12,13,15,.85)'; c.lineWidth = 2.5;
+  c.fillStyle = set ? C.hot : on ? '#fff' : '#e4e4e4';
+  c.strokeStyle = 'rgba(12,12,12,.85)'; c.lineWidth = 2.5;
   box(c, x - s / 2, cy - s / 2, s, s, 7); c.stroke(); c.fill();
   if (set) icon(c, 'transitions', x - s * 0.36, cy - s * 0.36, s * 0.72, C.hotInk, 2);
-  else { c.fillStyle = '#17191d'; c.beginPath(); c.roundRect(x - 1, cy - 5, 2, 10, 1); c.fill(); }
+  else { c.fillStyle = '#171717'; c.beginPath(); c.roundRect(x - 1, cy - 5, 2, 10, 1); c.fill(); }
 };
 export const transName = (id: string) => TRANSITIONS.find((t) => t.id === id)?.name ?? 'Transition';
 
@@ -280,8 +281,8 @@ export const ruler = (p: Paint, X: (t: number) => number, T: (x: number) => numb
 export const marker = (c: Ctx, x: number, y: number) => { c.fillStyle = C.mark; c.beginPath(); c.moveTo(x - 5, y); c.lineTo(x + 5, y); c.lineTo(x + 5, y + 6); c.lineTo(x, y + 11); c.lineTo(x - 5, y + 6); c.closePath(); c.fill(); };
 
 export const rowChip = (c: Ctx, name: string, x: number, y: number, on: boolean) => {
-  c.fillStyle = on ? 'rgba(255,106,77,.2)' : '#262a31'; box(c, x, y, 32, 32, 9); c.fill();
-  icon(c, name, x + 7, y + 7, 18, on ? C.hot : C.dim, 1.8);
+  c.fillStyle = on ? '#3a3a3a' : C.chip; box(c, x, y, 32, 32, 9); c.fill();
+  icon(c, name, x + 7, y + 7, 18, on ? C.ink : C.dim, 1.8);
 };
 export const rowState = (r: Row) => ({ off: r.track.hidden || (r.kind === 'audio' && r.track.muted), locked: r.track.locked });
 export const emptyMain = (p: Paint, x: number, y: number, w: number, h: number) => {

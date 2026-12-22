@@ -142,7 +142,7 @@ export const ExportDialog = () => {
             </div>
             {error && <p className="xerr" role="alert">{error}</p>}
             <div className="xgo">
-              <Btn kind="primary" icon={what === 'picture' ? 'camera' : 'export'} disabled={total <= 0 || (what === 'video' && !!can && !sizes.length)} onClick={() => void start()}>{what === 'picture' ? 'Make the picture' : 'Export'}</Btn>
+              <Btn kind="accent" icon={what === 'picture' ? 'camera' : 'export'} disabled={total <= 0 || (what === 'video' && !!can && !sizes.length)} onClick={() => void start()}>{what === 'picture' ? 'Make the picture' : 'Export'}</Btn>
               <span className="xfacts">{total <= 0 ? 'Add a clip first.' : what === 'video' && can && !kinds.length ? 'This browser cannot make videos. Try Chrome, Edge or Safari.' : what === 'picture' ? `${w} by ${h}` : `${fmtTime(secs)}, about ${sizeText(bytes)}`}</span>
             </div>
           </div>

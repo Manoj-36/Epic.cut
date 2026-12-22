@@ -287,14 +287,14 @@ const still = async () => {
       if (again) { await Promise.race([job, frame()]); continue; }
       const light = eng.visible(p, t).some((c) => eng.medias.get(c.assetId!)?.proxy);
       draw(t); drawnAt = performance.now();
-      if (!light) { post({ type: 'drawn', t }); ambient(); }
+      if (!light) { post({ type: 'drawn', t }); }
       else {
         // Playing and dragging use the light copy. Once the finger rests, bring in the original.
         for (let i = 0; i < 6 && !stop(); i++) await sleep(25);
         if (stop()) continue;
         eng.full = true;
         await eng.exact(p, t, stop);
-        if (!stop()) { draw(t); post({ type: 'drawn', t }); ambient(); }
+        if (!stop()) { draw(t); post({ type: 'drawn', t }); }
         eng.full = false;
       }
     } while (again && !playing);
@@ -310,8 +310,6 @@ const compile = () => {
   setTimeout(step, 60);
 };
 
-/** A tiny copy of the picture for the glow around the player, read back without making the graphics chip wait. */
-const ambient = () => { if (!eng.exporting) eng.comp.tiny((px) => { void createImageBitmap(new ImageData(px, 24, 24)).then((img) => post({ type: 'ambient', img }, [img]), () => {}); }); };
 
 
 // ---- playing ----
@@ -364,7 +362,7 @@ const play = async (t: number, id: number) => {
   if (playing !== id) return;
   draw(t, pace.q);
   post({ type: 'primed', id });
-  let since = performance.now(), frames = 0, skipped = 0, shown = -1, sinceGlow = 0;
+  let since = performance.now(), frames = 0, skipped = 0, shown = -1;
   eng.late = 0; eng.last = '';
   pace.start();
   const step = () => {
@@ -381,11 +379,9 @@ const play = async (t: number, id: number) => {
         shown = k;
         const at = (k + 0.02) / q.fps;
         eng.warm(q, at, true);
-        const glow = ++sinceGlow >= tune.limits.ambient;
-        if (glow || !eng.same(q, at, pace.q)) draw(at, pace.q, glow);
+        if (!eng.same(q, at, pace.q)) draw(at, pace.q, false);
         frames++; skipped += jump - 1;
         pace.tick(jump, a);
-        if (glow) { sinceGlow = 0; ambient(); }
         if (a - since > 1000) {
           post({ type: 'stats', stats: { fps: (frames * 1000) / (a - since), late: skipped + eng.late, frames, scale: pace.q } });
           frames = skipped = 0; since = a; eng.late = 0;

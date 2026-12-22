@@ -15,7 +15,7 @@ const write = (f: (g: Grade) => void) => (c: Clip) => { const g = structuredClon
 // ---------- curves ----------
 type Pts = [number, number][];
 const LINE: Pts = [[0, 0], [1, 1]];
-const CH: { id: CurveId; name: string; color: string }[] = [{ id: 'm', name: 'All', color: '#eef0f3' }, { id: 'r', name: 'Red', color: '#ff6b6b' }, { id: 'g', name: 'Green', color: '#5fd38a' }, { id: 'b', name: 'Blue', color: '#6b9bff' }];
+const CH: { id: CurveId; name: string; color: string }[] = [{ id: 'm', name: 'All', color: '#f2f2f2' }, { id: 'r', name: 'Red', color: '#ff6b6b' }, { id: 'g', name: 'Green', color: '#5fd38a' }, { id: 'b', name: 'Blue', color: '#6b9bff' }];
 const SHAPES: { name: string; pts: Pts }[] = [
   { name: 'Soft contrast', pts: [[0, 0], [0.25, 0.2], [0.75, 0.8], [1, 1]] }, { name: 'Strong', pts: [[0, 0], [0.25, 0.14], [0.75, 0.86], [1, 1]] },
   { name: 'Lifted', pts: [[0, 0.1], [0.3, 0.3], [1, 0.97]] }, { name: 'Brighter', pts: [[0, 0], [0.45, 0.58], [1, 1]] }, { name: 'Darker', pts: [[0, 0], [0.55, 0.43], [1, 1]] },

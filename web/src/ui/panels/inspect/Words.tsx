@@ -49,7 +49,7 @@ export const Words = ({ c }: { c: Clip }) => {
         <Swatch label="Colour" value={t.color} onChange={(v) => setText({ color: v }, 'color')} />
         {hollow && <Btn small kind="ghost" onClick={() => setText({ color: t.color.slice(0, 7) === '#000000' ? '#ffffff' : t.color.slice(0, 7) })}>Fill the letters</Btn>}
         {sung && <Swatch label="Spoken word" value={t.highlight} onChange={(v) => setText({ highlight: v }, 'hi')} />}
-        <Toggle label="Two colours" value={!!t.gradient} onChange={(v) => setText({ gradient: v ? '#ff6a4d' : '' })} />
+        <Toggle label="Two colours" value={!!t.gradient} onChange={(v) => setText({ gradient: v ? '#ff6a3d' : '' })} />
         {t.gradient && <Swatch label="Lower colour" value={t.gradient} onChange={(v) => setText({ gradient: v }, 'grad')} />}
         <Slider label="Outline" value={t.stroke} min={0} max={0.4} step={0.005} reset={0} fmt={(v) => String(Math.round(v * 250))} parse={(s) => parseFloat(s) / 250} onChange={(v) => setText({ stroke: v }, 'stroke')} />
         {t.stroke > 0 && <Swatch label="Outline colour" value={t.strokeColor} onChange={(v) => setText({ strokeColor: v }, 'strokec')} />}

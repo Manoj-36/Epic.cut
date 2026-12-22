@@ -94,7 +94,7 @@ export class Compositor {
     this.prog('plain', PLAIN, PLAIN_V); this.ahead = false;
   }
 
-  private reset() { this.screen = null; this.fences = []; this.progs.clear(); this.coming.clear(); this.fbos.clear(); this.texs.clear(); this.grades.clear(); this.pbo = null; this.glow = false; this.canvas.width = 1; }
+  private reset() { this.screen = null; this.fences = []; this.progs.clear(); this.coming.clear(); this.fbos.clear(); this.texs.clear(); this.grades.clear(); this.canvas.width = 1; }
 
   private layerProg(table: boolean, back: boolean) { return this.prog(table ? (back ? 'layerTB' : 'layerT') : back ? 'layerB' : 'layer', () => layerSource(table, back)); }
   private fx(id: string) { return this.prog('fx:' + id, () => fxSource(id)); }
@@ -538,34 +538,6 @@ export class Compositor {
   }
 
   private screen: WebGLTexture | null = null;
-  private pbo: WebGLBuffer | null = null;
-  private glow = false;
-  /** Hands over a 24 by 24 copy of the last picture. Reads it back through a buffer a moment later, so nothing waits. */
-  tiny(done: (px: Uint8ClampedArray<ArrayBuffer>) => void) {
-    const gl = this.gl;
-    if (this.glow || !this.screen || this.lost) return;
-    this.glow = true;
-    const f = this.fbo('tiny', 24, 24), cp = this.prog('copy', COPY);
-    this.into(f); gl.disable(gl.BLEND); gl.useProgram(cp.p); this.bind(0, this.screen); gl.uniform1i(cp.u.u_tex, 0); gl.uniform1f(cp.u.u_dim, 1); this.draw(cp, FULL);
-    this.pbo ??= gl.createBuffer();
-    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, this.pbo); gl.bufferData(gl.PIXEL_PACK_BUFFER, 2304, gl.STREAM_READ);
-    gl.readPixels(0, 0, 24, 24, gl.RGBA, gl.UNSIGNED_BYTE, 0);
-    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
-    const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)!, pbo = this.pbo;
-    gl.flush();
-    let tries = 0;
-    const look = () => {
-      if (this.lost || this.pbo !== pbo) return;
-      const s = gl.clientWaitSync(sync, 0, 0);
-      if (s === gl.TIMEOUT_EXPIRED && ++tries < 60) { setTimeout(look, 12); return; }
-      gl.deleteSync(sync); this.glow = false;
-      if (s === gl.TIMEOUT_EXPIRED || s === gl.WAIT_FAILED) return;
-      const px = new Uint8ClampedArray(2304);
-      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, pbo); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, px); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
-      done(px);
-    };
-    setTimeout(look, 12);
-  }
 
   /** Reads the last picture back, top row first, without touching the canvas on screen. */
   read(w: number, h: number): Uint8ClampedArray<ArrayBuffer> {
@@ -579,7 +551,7 @@ export class Compositor {
 
   /**
    * Draws the project at time t. Returns ids of clips whose picture was not ready.
-   * Without `keep` a plain scene goes straight onto the canvas, which saves a copy but leaves nothing for read() and tiny().
+   * Without `keep` a plain scene goes straight onto the canvas, which saves a copy but leaves nothing for read().
    * W and H are the size it is drawn at, outW and outH the size of the canvas (0: leave the canvas alone, for read()). Keeping the canvas and stretching a
    * smaller drawing avoids new canvas memory each time the preview quality changes, which iPhones are slow to free.
    */
