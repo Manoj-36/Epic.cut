@@ -91,7 +91,7 @@ export class Mover {
     const still = this.clip(base, { text: bare(base.text!), start: -1e4, dur: 2e4, animIn: '', animOut: '', animLoop: '' }), A = this.big.draw(still, 0), full = Math.max(1, size(A)), seq = out ? [...fs].reverse() : fs, dt = median(seq.slice(1).map((s, i) => Math.abs(s.t - seq[i].t))) || 1 / 30, sign = out ? -1 : 1;
     // Only what lies under the resting letters says when the text is there; the rest of the picture may change as it likes.
     const q = seq.map((f) => under(f, A) / full), empty = median(q.slice(0, Math.max(1, Math.min(4, q.length >> 2)))), calm = Math.max(rest, median(q.slice(-3)));
-    if (empty < calm + 0.12) return { id: '', dur: 0.5, edge: seq[0].t, gain: 0 };
+    if (empty < calm + 0.12) return { id: '', dur: 0.5, edge: NaN, gain: 0 }; // too busy to tell
     let b = q.length - 1; while (b > 0 && q[b - 1] <= calm + (empty - calm) * 0.14) b--;
     let a = b; while (a > 0 && !(q[a - 1] >= empty - (empty - calm) * 0.12 && (a < 2 || q[a - 2] >= empty - (empty - calm) * 0.2))) a--;
     const T1 = seq[b].t, T0 = seq[Math.max(0, a - 1)].t, cutAt = seq[b].t + (out ? dt : 0);

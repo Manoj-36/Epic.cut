@@ -100,8 +100,8 @@ export class TextStudy {
       // Where part of the letters melts into the picture, the font is judged by the part that shows.
       const ib = inkBox(look.letters, w, h, 0.5), part = !!read.shown && !!ib && ib[2] - ib[0] < (w - 2 * PAD) * 0.8 && read.shown.length < read.text.length, hit = part ? matchOf(read.shown!, [], look, read.script) : matchOf(read.text, read.others ?? [], look, read.script); if (!hit) continue;
       const font = hit.font; if (!part) read.text = hit.text;
-      const v = read.conf + font.fit + look.score * 0.3; if (!best || v > best.v) best = { look, read, font, v, part };
-      if (read.conf > 0.93 && font.fit > 0.6) break;
+      const v = read.conf + font.fit + look.score * 0.3 + (ib ? Math.min(1, (ib[2] - ib[0]) / (w - 2 * PAD) / 0.9) : 0); if (!best || v > best.v) best = { look, read, font, v, part };
+      if (read.conf > 0.93 && font.fit > 0.6 && ib && ib[2] - ib[0] > (w - 2 * PAD) * 0.78) break;
     }
     this.o.log?.('cut', { ps, look: best?.look ?? looks[0] });
     if (!best) return null;
@@ -201,6 +201,15 @@ export class TextStudy {
     piece(from, f.end); const last = out[out.length - 1]; last.animOut = f.animOut; return out;
   }
 
+  /** The moment between two frames where the first words show up, or the last ones are gone. */
+  private async turn(ls: Seen[], a: number, b: number, end: boolean): Promise<number> {
+    const l = ls[0], { w, h, letters, fill, accent } = l.look, box = { ...l.track.box, w: w * l.px, h: h * l.px }, own: number[] = []; letters.forEach((v, i) => { if (v > 0.9) own.push(i); });
+    const count = (f: Frame) => { const p = cut(f, box, w, h), n = w * h; let k = 0; for (const j of own) { const v = [p.d[j], p.d[n + j], p.d[2 * n + j]]; if (Math.min(gapOf(v, fill), accent ? gapOf(v, accent) : 1e9) < 50) k++; } return k; };
+    const A = await this.frameAt(a, this.frames[0].w), B = await this.frameAt(b, this.frames[0].w); if (!A || !B) return (a + b) / 2;
+    const p = count(A), q = count(B); for (let t = a + 1 / 30; t < b; t += 1 / 30) { const f = await this.frameAt(t, this.frames[0].w); if (f && (end ? count(f) < (p + q) / 2 : count(f) > (p + q) / 2)) return t; }
+    return b;
+  }
+
   /** Words in two colours: whether they light up one after the other, by looking at every word at every moment. */
   private sung(ls: Seen[], c: Clip): { id: string; plain: Yuv; lit: Yuv } | null {
     const l0 = ls.find((l) => l.look.accent)!, A = l0.look.fill, B = l0.look.accent!, F = this.frames, state: { t: number; w: number; s: number }[] = []; let words = 0;
@@ -242,16 +251,22 @@ export class TextStudy {
     const end = this.o.duration || F[last].t, A = this.o.more ? await dense(F[i0].t, F[Math.min(last, i1 + 1)].t) : Array.from({ length: i1 + 2 - i0 }, (_, k) => map(Math.min(last, i0 + k)));
     this.o.log?.('ends', { text: ls[0].read.text, from: F[from].t, to: F[to].t, rest: +rest.toFixed(2), in: [i0, i1].map((i) => F[i].t), out: [j1, j0].map((i) => F[i].t), off: Array.from({ length: i1 - i0 + 1 }, (_, k) => +off(i0 + k).toFixed(2)) });
     const clip: Clip = { ...base }; let stop = clip.start + clip.dur;
-    if (from === 0) clip.start = 0; else { const e = m.edge(base, A, false, rest); clip.start = Math.max(0, e.edge); clip.animIn = e.id; clip.animInDur = e.dur; }
+    // Words that light up in turn are told first: words that come one by one would otherwise look like a way in.
+    const g = this.gap / 2, sung = ls.some((l) => l.look.accent) ? this.sung(ls, { ...base, start: from ? F[from].t - g : 0, dur: F[to].t + g - (from ? F[from].t - g : 0) }) : null;
+    if (sung) {
+      Object.assign(clip, { animLoop: sung.id, text: { ...clip.text!, color: hex(...sung.plain), highlight: hex(...sung.lit) } });
+      if (sung.id === 'wordpop') { clip.start = from ? await this.turn(ls, F[from - 1].t, F[from].t, false) : 0; stop = to >= last ? this.o.duration || F[last].t : await this.turn(ls, F[to].t, F[to + 1].t, true); clip.dur = Math.max(0.1, stop - clip.start); return { clip }; }
+    }
+    if (from === 0) clip.start = 0; else { const e = m.edge(base, A, false, rest); clip.start = Number.isNaN(e.edge) ? await this.turn(ls, F[from - 1].t, F[from].t, false) : Math.max(0, e.edge); clip.animIn = e.id; clip.animInDur = e.dur; }
     if (to >= last) stop = end; else {
       const B = this.o.more ? await dense(F[Math.max(0, j1 - 1)].t, F[j0].t) : Array.from({ length: j0 - j1 + 2 }, (_, k) => map(Math.max(0, j1 - 1 + k)));
-      const e = m.edge(base, B, true, rest); stop = Math.min(end, e.edge); clip.animOut = e.id; clip.animOutDur = e.dur;
+      const e = m.edge(base, B, true, rest); stop = Number.isNaN(e.edge) ? await this.turn(ls, F[to].t, F[to + 1].t, true) : Math.min(end, e.edge); clip.animOut = e.id; clip.animOutDur = e.dur;
     }
     clip.dur = Math.max(0.05, stop - clip.start); clip.animInDur = Math.min(clip.animInDur, clip.dur); clip.animOutDur = Math.min(clip.animOutDur, clip.dur);
     // The time in between, away from both ends.
     const t0 = clip.start + (clip.animIn ? clip.animInDur : 0), t1 = stop - (clip.animOut ? clip.animOutDur : 0), mid = F.map((f, i) => ({ i, t: f.t })).filter((q) => q.t > t0 + 0.02 && q.t < t1 - 0.02);
     if (mid.length > 3) { const use = Array.from({ length: Math.min(14, mid.length) }, (_, k) => mid[Math.round((k * (mid.length - 1)) / Math.max(1, Math.min(14, mid.length) - 1))].i), still = { ...clip, animIn: '', animOut: '' };
-      if (ls.some((l) => l.look.accent)) { const w = this.sung(ls, still); if (w) { clip.animLoop = w.id; clip.text = { ...clip.text!, color: hex(...w.plain), highlight: hex(...w.lit) }; } return { clip }; }
+      if (sung) return { clip };
       const r = m.loop(still, use.map(map), F[ref].t, rest); if (r.id) Object.assign(clip, { animLoop: r.id, scale: r.clip.scale, x: r.clip.x, y: r.clip.y, rotation: r.clip.rotation }); }
     return { clip };
   }

@@ -23,7 +23,7 @@ export const judge = (c, found) => {
     const s = t.style ?? { font: '', color: t.color, stroke: t.border ? 0.08 : 0, bgOn: !!t.box, shadow: 0, size: (t.size * 1080) / 720 }, g = f.style;
     Object.assign(row, { got: f.text.replace(/\n/g, ' '), wrong: Math.min(row.chars, edits(plain(f.text.replace(/\n/g, ' ')), plain(shown))), pieces, dx: Math.abs(f.x - (t.cx ?? t.x)), dy: Math.abs(f.y - (t.cy ?? t.y)), ds: Math.max(Math.abs(f.start - t.start), Math.abs(f.end - t.end)), start: f.start - t.start, end: f.end - t.end, sure: f.confidence });
     if (t.h) row.size = Math.abs(Math.log(f.h / t.h));
-    row.colour = /^#.{6}00$/.test(s.color) ? null : off(g.color, s.color);
+    row.colour = /^#.{6}00$/.test(s.color) ? null : off(t.animLoop === 'sing' ? g.highlight ?? g.color : g.color, s.color);
     row.stroke = (g.stroke > 0) === (s.stroke > 0) ? 1 : 0; row.box = !!g.bgOn === !!s.bgOn ? 1 : 0; row.shadow = s.bgOn ? null : (g.shadow > 0.1) === (s.shadow >= 0.2) ? 1 : 0; row.rot = Math.abs((f.rot ?? 0) - (t.rot ?? 0));
     const kind = s.font ? kindOf(s.font) : [OUTSIDE[t.family ?? t.file?.replace(/-.*|Bold.*/g, '')] ?? 'sans']; row.font = s.font ? (g.font === s.font ? 1 : 0) : null; row.kind = kindOf(g.font).some((k) => kind.includes(k)) || g.font === s.font ? 1 : 0; row.gotFont = `${g.font} ${g.weight}`;
     for (const k of ['animIn', 'animOut', 'animLoop']) { row[k] = f[k] === (t[k] ?? '') ? 1 : 0; row[`${k}Kin`] = kin(f[k], t[k] ?? '') ? 1 : 0; row[`${k}Got`] = f[k]; row[`${k}Want`] = t[k] ?? ''; }

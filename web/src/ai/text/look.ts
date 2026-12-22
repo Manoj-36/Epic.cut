@@ -124,7 +124,7 @@ export const lookOf = (ps: Patch[], pad: number, known?: Yuv): Look[] => {
     const rimOff = distance(t.m, w, h), core = holes.filter((i) => rimOff[i] >= 2); if (core.length < 40) return null;
     const cs = [...new Set([ps[0], ps[ps.length - 1]])].flatMap((p) => palette(p.d, n, core, 4)).filter((q) => q.n > 8 && gap(q.c, t.c) > 45).map((q) => q.c).slice(0, 7), fits = (i: number, a: Yuv, b: Yuv) => { for (const p of ps) if (far(p.d, n, i, a) > 58 && far(p.d, n, i, b) > 58) return false; return true; }, some = core.filter((_, i) => i % Math.max(1, core.length >> 9) === 0), share = (a: Yuv, b: Yuv) => some.reduce((k, i) => k + (fits(i, a, b) ? 1 : 0), 0) / some.length;
     let one: Yuv | null = null, two: Yuv | undefined, top = 0; for (const c of cs) { const k = share(c, c); if (k > top) { top = k; one = c; } }
-    if (!one) return null; let pair = top + 0.05; for (const a of cs) for (const b of cs) if (a !== b && gap(a, b) > 50) { const k = share(a, b); if (k > pair) { pair = k; one = a; two = b; } }
+    if (!one) return null; let pair = top + 0.08; for (const a of cs) for (const b of cs) if (a !== b && gap(a, b) > 50) { const k = share(a, b) + Math.min(0.1, gap(a, b) / 2500); if (k > pair) { pair = k; one = a; two = b; } }
     if ((two ? pair : top) < 0.6) return null;
     const m = new Uint8Array(n); for (const i of holes) m[i] = fits(i, one, two ?? one) ? 1 : 0;
     const j = judge(m, w, h, pad); return j.sx > 0.6 && j.score > t.score * 0.3 ? { c: one, c2: null, ...(two ? { also: two } : {}), ...j } : null;
@@ -134,7 +134,7 @@ export const lookOf = (ps: Patch[], pad: number, known?: Yuv): Look[] => {
     // The colour wrapped around this one, if there is one: then this is the inside and that is the outline.
     let fill: typeof t = t, edge = outlineOf(t); const hollow = false;
     if (!edge && !t.c2 && !t.also) { const o = insideOf(t); if (o) { fill = o; edge = { c: t.c, m: t.m }; } }
-    if (out.some((q) => gap(q.fill, fill.c) < 3)) continue;
+    if (out.some((q) => gap(q.fill, fill.c) < 12 && !q.accent === !fill.also)) continue;
     out.push(finish(ps, mean, move, fill, edge, hollow, pad));
   }
   return out;
