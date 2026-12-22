@@ -2,12 +2,13 @@
 // The engine. Everything heavy happens here, off the page's own thread: reading files, decoding,
 // drawing, mixing sound, thumbnails, analysis and export. The page only sends the project and the playhead.
 import { frameAt } from './moving.ts';
-import { type Clip, type Extra, type Project, clamp, clipEnd, mainTrack, projectDuration, sourceTime, spanFraction } from '../core/model.ts';
+import { type Clip, type Extra, type Project, clamp, clipEnd, mainTrack, projectDuration, sourceTime, spanFraction, speedAt } from '../core/model.ts';
 import { FrameSource, Media, ReverseSource, type Shot, type Source, askPage, tune } from './media.ts';
 import { Compositor, type Picture } from './compositor.ts';
 import { type Device, EXPORT_LIMITS, LIMITS, guess, measureDraw, update } from './device.ts';
 import { Proxies } from './proxy.ts';
 import { calm, cover } from './hidden.ts';
+import { CARE, shutter } from './smear.ts';
 import { Mixer, RATE } from './mixer.ts';
 import { Cutout } from './cutout.ts';
 import { allFonts, loadFonts, loadOwnFont } from './fonts.ts';
@@ -100,10 +101,18 @@ export class Engine {
     // Nothing decoded yet: keep showing the texture from last time rather than a black flash.
     if (!b) { if (e.pic) e.pic.img = null; return e.pic; }
     const p = (e.pic ??= { img: null, w: 0, h: 0, rotation: 0, key: '' });
+    const to = this.loose ? null : this.rushTo(c, t, st);
+    p.more = to === null ? undefined : e.s.between(st, to, CARE[this.comp.care].pictures);
     p.img = b.img; p.key = b.key; p.rotation = m.info.rotation; e.shown = b.ts;
     if (b.img instanceof ImageBitmap) { p.w = b.img.width; p.h = b.img.height; } else { p.w = b.img.displayWidth; p.h = b.img.displayHeight; }
     return p;
   };
+  /** Sped-up footage with motion blur shows every picture that went by while the shutter was open. Up to which one, or null. */
+  private rushTo(c: Clip, t: number, st: number): number | null {
+    if (!c.motion || !this.project || c.still) return null;
+    const fps = this.medias.get(c.assetId!)?.info.fps || 30, d = speedAt(c, clamp(t - c.start, 0, c.dur)) * shutter(c.motion, this.project.fps);
+    return d * fps < 1.2 ? null : c.reverse ? Math.max(0, st - d) : st + d;
+  }
   private photos = new WeakMap<Media, Picture>();
   private photo(m: Media, t: number) {
     // A moving picture gives a new object each time: two clips of it can stand at different places.
@@ -185,7 +194,12 @@ export class Engine {
   async exact(p: Project, t: number, stop?: () => boolean) {
     for (const k of p.tracks) if (k.clips.some((c) => c.cutout)) { await this.needCutout(); break; }
     if (p.bg.type === 'image' && p.bg.assetId) await this.medias.get(p.bg.assetId)?.picture();
-    await Promise.all(this.visible(p, t).map((c) => (c.kind === 'image' ? this.medias.get(c.assetId!)?.picture() : this.source(c)?.s.exact(this.srcAt(c, t), stop))));
+    await Promise.all(this.visible(p, t).map((c) => (c.kind === 'image' ? this.medias.get(c.assetId!)?.picture() : this.close(c, t, stop))));
+  }
+  private async close(c: Clip, t: number, stop?: () => boolean) {
+    const e = this.source(c), st = this.srcAt(c, t), to = this.rushTo(c, t, st);
+    await e?.s.exact(st, stop);
+    if (to !== null && this.comp.care === 2) await e?.s.ahead(to, stop);
   }
   last = ''; // what the canvas shows, empty when that is not known
   private lastOf: Project | null = null;
@@ -253,7 +267,7 @@ const outSize = (p: Project): [number, number] => {
   const s = Math.min(1, view.w / p.width, view.h / p.height, tune.limits.side / Math.min(p.width, p.height));
   return [Math.max(2, Math.round((p.width * s) / 2) * 2), Math.max(2, Math.round((p.height * s) / 2) * 2)];
 };
-const draw = (t: number, q = 1, keep = true) => { const p = eng.project!, [w, h] = outSize(p); return eng.comp.render(p, t, eng.pics, Math.max(2, Math.round((w * q) / 2) * 2), Math.max(2, Math.round((h * q) / 2) * 2), w, h, keep); };
+const draw = (t: number, q = 1, keep = true, quick = !!playing) => { eng.comp.care = !quick && q === 1 && !eng.loose ? 2 : device.tier === 'low' || q < 0.7 ? 0 : 1; const p = eng.project!, [w, h] = outSize(p); return eng.comp.render(p, t, eng.pics, Math.max(2, Math.round((w * q) / 2) * 2), Math.max(2, Math.round((h * q) / 2) * 2), w, h, keep); };
 
 // ---- paused and scrubbing ----
 let busy = false, again = false;
@@ -273,6 +287,7 @@ const still = async () => {
       eng.warm(p, t, false);
       eng.trail(dragging);
       let ready = false;
+      eng.comp.care = 2;
       const job = eng.exact(p, t, stop).then(() => { ready = true; }, (e) => { ready = true; console.warn('seek', e); });
       // Until the exact picture is there, show whatever comes closest: something under the finger within a frame or two.
       await Promise.race([job, sleep(4)]);
@@ -358,7 +373,7 @@ const play = async (t: number, id: number) => {
   eng.poke();
   while (busy) { await sleep(3); if (playing !== id) return; }
   eng.full = false;
-  eng.trail(false);
+  eng.trail(false); eng.comp.care = 1;
   eng.warm(p, t, true);
   await Promise.race([eng.exact(p, t, () => playing !== id), sleep(1200)]);
   if (playing !== id) return;
@@ -442,7 +457,7 @@ const thumbs = async () => {
 /** Runs a one-off drawing job when the preview is not drawing, so the two never pull the decoders apart. */
 const alone = async <T>(f: () => Promise<T>): Promise<T> => {
   while (busy) await sleep(4);
-  busy = true; eng.full = true;
+  busy = true; eng.full = true; eng.comp.care = 2;
   try { return await f(); } finally { eng.full = false; busy = false; if (again) void still(); else if (!playing) void thumbs(); }
 };
 
@@ -510,9 +525,9 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
     eng.full = false; eng.last = '';
     for (let i = 0; i < n; i++) {
       const at = t + (i + 0.02) / p.fps;
-      eng.warm(p, at, true); await eng.exact(p, at);
+      eng.comp.care = device.tier === 'low' ? 0 : 1; eng.warm(p, at, true); await eng.exact(p, at);
       if (eng.same(p, at, q)) continue;
-      draw(at, q, false); drawn++;
+      draw(at, q, false, true); drawn++;
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
     }
     return drawn;

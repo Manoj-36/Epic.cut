@@ -6,10 +6,11 @@ import { SIZE, type Table, bake, graded } from '../core/grade.ts';
 import { STICKER_PX, type TextLayout, drawSticker, drawText, layoutText, needsFrames } from './text.ts';
 import { Cutout } from './cutout.ts';
 import { cover, fills } from './hidden.ts';
+import { CARE, type Care, SLIDE, SMEAR, SMEAR_V, type Way, shutter, slide, wayOf } from './smear.ts';
 import { COPY, DOWN, FX, GRAD, QUAD, TRANS, UP, fxSource, layerSource, transSource } from './shaders.ts';
 
 export type Img = VideoFrame | ImageBitmap | OffscreenCanvas | null; // null: keep the texture already uploaded
-export interface Picture { img: Img; w: number; h: number; rotation: number; key: string }
+export interface Picture { img: Img; w: number; h: number; rotation: number; key: string; more?: { img: NonNullable<Img>; key: string }[] } // more: the next pictures of a sped-up clip, to be blended in
 export type Pictures = (c: Clip, t: number) => Picture | null;
 
 interface Tex { t: WebGLTexture; w: number; h: number; key: string }
@@ -66,6 +67,9 @@ export class Compositor {
   onRestore: () => void = () => {};
   /** Longest side of the first blur step, out of 720. Lower on weak devices. */
   blurMax = 720;
+  /** How carefully movement is blurred. */
+  care: Care = 2;
+  private fps = 30;
   /** MB of pictures kept on the graphics chip. */
   room = 320;
 
@@ -104,6 +108,7 @@ export class Compositor {
   private *cold(p: Project | null) {
     for (const [n, s] of [['down', DOWN], ['up', UP]] as const) if (!this.progs.has(n)) yield () => this.prog(n, s);
     if (p) for (const t of p.tracks) for (const c of t.clips) {
+      if (c.motion && !this.progs.has('smear')) { yield () => this.prog('smear', SMEAR, SMEAR_V); yield () => this.prog('slide', SLIDE); }
       if (graded(c.grade) && !this.progs.has('layerT')) yield () => this.layerProg(true, false);
       if (graded(c.grade) && !this.progs.has('plainT')) yield () => this.prog('plainT', PLAIN_T, PLAIN_V);
       if (DEEP.includes(c.blend) && !this.progs.has(graded(c.grade) ? 'layerTB' : 'layerB')) yield () => this.layerProg(graded(c.grade), true);
@@ -439,6 +444,49 @@ export class Compositor {
     this.draw(p, this.box(po, w, h, W, H));
   }
 
+  /** Draws a layer smeared along its way. `tex` holds what the layer shows, upright, unless `raw` says how to get there. */
+  private smear(tex: Tex, c: Clip, po: Pose, g: Way, w: number, h: number, W: number, H: number, time: number, o: { rotation?: number; cut?: { t: WebGLTexture } | null; plain?: boolean }) {
+    const gl = this.gl, q = CARE[this.care], cw = Math.abs(w * po.sx), ch = Math.abs(h * po.sy), s = Math.min(1, Math.max(1920, W, H) / Math.max(cw, ch)), fw = Math.max(2, cw * s), fh = Math.max(2, ch * s);
+    const bare = !o.rotation && !c.flipH && !c.flipV && !graded(c.grade) && (o.plain || !(c.crop.l || c.crop.t || c.crop.r || c.crop.b)) && this.simple({ ...c, blend: 'normal' }, po, o);
+    // Few long steps look like copies side by side. A first short smear between two steps joins them.
+    const taps = Math.round(clamp(g.length / 3 / q.fine, 3, q.taps)), first = g.length / taps > 1.5;
+    if (!bare) {
+      const f = this.fbo(c.id + ':flat', fw, fh);
+      this.into(f, [0, 0, 0, 0]); gl.disable(gl.BLEND);
+      this.layer(tex, { ...c, blend: 'normal' }, { ...po, cx: 0.5, cy: 0.5, sx: 1, sy: 1, rot: 0, opacity: 1 }, f.w, f.h, f.w, f.h, time, { ...o });
+      tex = f;
+    }
+    if (first) {
+      const f = this.fbo(c.id + ':slide', fw, fh), p = this.prog('slide', SLIDE), { m, d } = slide(g, taps);
+      this.into(f); gl.disable(gl.BLEND); gl.useProgram(p.p); this.bind(0, tex.t);
+      gl.uniform1i(p.u.u_tex, 0); gl.uniform4f(p.u.u_s, ...m); gl.uniform2f(p.u.u_d, ...d); gl.uniform1i(p.u.u_n, q.fine);
+      this.draw(p, FULL);
+      tex = f;
+    }
+    // Blends that must see what is underneath get the finished smear as one picture of the whole canvas.
+    const deep = c.blend === 'darken' || DEEP.includes(c.blend), into = deep ? this.fbo('smear', W, H) : this.target!;
+    this.into(into, deep ? [0, 0, 0, 0] : undefined);
+    if (deep) gl.disable(gl.BLEND); else this.blend(c.blend);
+    const p = this.prog('smear', SMEAR, SMEAR_V), [x0, y0, x1, y1] = g.box;
+    gl.useProgram(p.p); this.bind(0, tex.t);
+    gl.uniform1i(p.u.u_tex, 0); gl.uniform1i(p.u.u_n, taps); gl.uniform1f(p.u.u_op, po.opacity); gl.uniform4f(p.u.u_box, x0, y0, x1, y1);
+    gl.uniform4fv(p.u['u_a[0]'], g.a); gl.uniform2fv(p.u['u_c[0]'], g.c);
+    this.draw(p, this.box({ ...FLAT, cx: (x0 + x1) / 2 / W, cy: (y0 + y1) / 2 / H }, x1 - x0, y1 - y0, W, H));
+    if (deep) { this.into(this.target!); this.blend(c.blend); this.layer(into, { ...this.empty, blend: c.blend }, FLAT, W, H, W, H, time, { plain: true, full: true, lift: c.blend === 'darken', mix: true }); }
+  }
+  private empty = newClip('image');
+  /** The even mix of several pictures. `each` draws or uploads number i and says which texture holds it. */
+  private average(name: string, n: number, w: number, h: number, each: (i: number) => WebGLTexture): Fbo {
+    const gl = this.gl, f = this.fbo(name, w, h);
+    for (let i = 0; i < n; i++) {
+      const t = each(i), p = this.prog('copy', COPY);
+      if (i) { gl.bindFramebuffer(gl.FRAMEBUFFER, f.f); this.up = 1; gl.viewport(0, 0, f.w, f.h); gl.enable(gl.BLEND); gl.blendEquation(gl.FUNC_ADD); gl.blendColor(0, 0, 0, 1 / (i + 1)); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA); } else { this.into(f); gl.disable(gl.BLEND); }
+      gl.useProgram(p.p); this.bind(0, t); gl.uniform1i(p.u.u_tex, 0); gl.uniform1f(p.u.u_dim, 1); this.draw(p, FULL);
+    }
+    gl.disable(gl.BLEND);
+    return f;
+  }
+
   cutout: Cutout | null = null;
   /** Person mask for the picture now in `tex`, in upright coordinates. */
   private segment(c: Clip, tex: Tex, pic: Picture, t: number) {
@@ -462,6 +510,11 @@ export class Compositor {
     const [fw, fh] = fitted(c, dw, dh, W / k, H / k);
     const w = fw * k, h = fh * k;
     const time = t - c.start;
+    if (pic.more?.length) {
+      const more = pic.more, base = tex, s = Math.min(1, Math.max(1920, W, H) / Math.max(pic.w, pic.h), Math.max(Math.abs(w * po.sx), Math.abs(h * po.sy)) / (Math.max(pic.w, pic.h) * Math.max(0.05, 1 - Math.max(c.crop.l + c.crop.r, c.crop.t + c.crop.b))));
+      tex = this.average(c.id + ':mix', more.length + 1, Math.max(2, pic.w * s), Math.max(2, pic.h * s), (i) => (i ? this.upload(`${c.id}~${i}`, more[i - 1].img, more[i - 1].key, pic.w, pic.h).t : base.t));
+    }
+    const way = c.motion && !forcePose ? wayOf(c, t, shutter(c.motion, this.fps), w, h, W, H) : null;
     const fx = c.effect && c.effectAmount > 0, extra = po.blur > 0 || po.glitch > 0;
     let clip = c, usedCut = cut;
     if (fx || extra) {
@@ -478,15 +531,18 @@ export class Compositor {
       if (po.glitch > 0) tex = this.effect('glitch', po.glitch, tex, time, c.id + ':c');
       clip = { ...c, crop: { l: 0, t: 0, r: 0, b: 0 }, flipH: false, flipV: false, chroma: { ...c.chroma, on: false } };
     }
+    if (way) { this.smear(tex, clip, po, way, w, h, W, H, time, { rotation, cut: usedCut }); return; }
     this.into(this.target!);
     this.blend(c.blend);
     this.layer(tex, clip, po, w, h, W, H, time, { rotation, cut: usedCut, lift: c.blend === 'darken', mix: true });
   }
 
   private textLayer(c: Clip, t: number, W: number, H: number, k: number, project: Project) {
+    const still = c.text;
     c = live(c, clamp(t - c.start, 0, c.dur));
     const po = pose(c, t);
     if (po.opacity <= 0) return;
+    let letters: Fbo | null = null;
     let canvas: OffscreenCanvas, key: string, w: number, h: number;
     if (c.kind === 'sticker') {
       key = c.sticker!;
@@ -501,23 +557,29 @@ export class Compositor {
       const base = `${c.id}|${styleKey(st)}|${q.toFixed(3)}|${this.fontEpoch}`;
       let e = this.texts.get(c.id);
       const L = e && (e as { base?: string }).base === base ? e.L : layoutText(st, project.width, q);
-      const cw = Math.min(4096, Math.ceil(L.w + L.pad * 2)), ch = Math.min(4096, Math.ceil(L.h + L.pad * 2));
+      // Words whose style moves get a canvas in steps of 64 pixels, so that not every picture needs a new one, and stand exactly in its middle.
+      const free = st !== still, room = (v: number) => Math.min(4096, free ? Math.ceil(v / 64) * 64 : Math.ceil(v)), cw = room(L.w + L.pad * 2), ch = room(L.h + L.pad * 2);
       if (!e || e.canvas.width !== cw || e.canvas.height !== ch) e = { L, canvas: new OffscreenCanvas(cw, ch), used: 0 };
       e.L = L; e.used = this.frame;
       const moving = needsFrames(c, po);
       key = moving ? `${base}|${t.toFixed(3)}|${c.animLoop}` : base;
       const m = e as typeof e & { base?: string; drawn?: string };
-      if (m.drawn !== key) { drawText(e.canvas.getContext('2d')!, L, st, c, po, clamp(t - c.start, 0, c.dur)); m.drawn = key; }
+      const mid: [number, number] | undefined = free ? [(cw - L.w) / 2, (ch - L.h) / 2] : undefined, ink = e.canvas.getContext('2d')!;
+      // Letters that fly in by themselves are drawn at several moments of the open shutter and mixed.
+      const n = c.motion && po.letters && !/^(type|lfade|wfade)$/.test(po.letters.mode) ? CARE[this.care].letters : 0, cv = e.canvas;
+      if (n) letters = this.average(c.id + ':letters', n, cw, ch, (i) => { const x = t + ((i + 0.5) / n - 0.5) * shutter(c.motion!, this.fps); drawText(ink, L, st, c, pose(c, x), clamp(x - c.start, 0, c.dur), mid); return this.upload(c.id, cv, `${key}/${i}`, cw, ch).t; });
+      if (n) m.drawn = ''; else if (m.drawn !== key) { drawText(ink, L, st, c, po, clamp(t - c.start, 0, c.dur), mid); m.drawn = key; }
       m.base = base;
       this.texts.set(c.id, e);
       canvas = e.canvas; w = (cw * k) / q; h = (ch * k) / q;
     }
     const pic: Picture = { img: canvas, w: canvas.width, h: canvas.height, rotation: 0, key };
-    let tex: Tex = this.upload(c.id, pic.img, key, pic.w, pic.h);
-    const time = t - c.start;
+    let tex: Tex = letters ?? this.upload(c.id, pic.img, key, pic.w, pic.h);
+    const time = t - c.start, way = c.motion ? wayOf(c, t, shutter(c.motion, this.fps), w, h, W, H) : null;
     if (c.effect && c.effectAmount > 0) tex = this.effect(c.effect, c.effectAmount, tex, time, c.id + ':a');
     if (po.blur > 0) tex = this.effect('blur', po.blur, tex, time, c.id + ':b');
     if (po.glitch > 0) tex = this.effect('glitch', po.glitch, tex, time, c.id + ':c');
+    if (way) { this.smear(tex, c, po, way, w, h, W, H, time, { plain: true }); return; }
     this.into(this.target!);
     this.blend(c.blend);
     this.layer(tex, c, po, w, h, W, H, time, { plain: true, lift: c.blend === 'darken', mix: true });
@@ -589,7 +651,7 @@ export class Compositor {
     this.frame++;
     this.target = null;
     if (outW && (this.canvas.width !== outW || this.canvas.height !== outH)) { this.canvas.width = outW; this.canvas.height = outH; }
-    this.W = W; this.H = H;
+    this.W = W; this.H = H; this.fps = p.fps;
     const k = W / p.width;
     const missing: string[] = [];
     const bg = p.bg;
@@ -641,11 +703,15 @@ export class Compositor {
       const fa = this.fbo('ta', W, H), fb = this.fbo('tb', W, H);
       scene(seen(A), fa); scene(seen(B), fb);
       const tr = this.trans(trans);
-      this.into(screen); gl.disable(gl.BLEND); gl.useProgram(tr.p);
-      this.bind(0, fa.t); this.bind(1, fb.t);
-      gl.uniform1i(tr.u.A, 0); gl.uniform1i(tr.u.B, 1);
-      gl.uniform1f(tr.u.p, clamp(prog, 0, 1)); gl.uniform2f(tr.u.u_res, W, H);
-      this.draw(tr, FULL);
+      const pass = (f: Fbo, at: number) => {
+        this.into(f); gl.disable(gl.BLEND); gl.useProgram(tr.p);
+        this.bind(0, fa.t); this.bind(1, fb.t);
+        gl.uniform1i(tr.u.A, 0); gl.uniform1i(tr.u.B, 1);
+        gl.uniform1f(tr.u.p, clamp(at, 0, 1)); gl.uniform2f(tr.u.u_res, W, H);
+        this.draw(tr, FULL);
+      };
+      const open = B.trans?.blur ? shutter(B.trans.blur, p.fps) / B.trans.dur : 0, n = CARE[this.care].passes;
+      if (open) screen = this.average('main', n, W, H, (i) => { const f = this.fbo('step', W, H); pass(f, prog + ((i + 0.5) / n - 0.5) * open); return f.t; }); else pass(screen, prog);
     } else scene(seen(A), screen);
 
     for (const tk of p.tracks) {

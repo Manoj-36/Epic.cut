@@ -111,7 +111,7 @@ export class StageView {
     const c = mode === 'crop' ? this.target()?.clip : null;
     el.crop.classList.toggle('show', !!c);
     if (c) {
-      const [x, y, w, h] = this.picture(p, c), [l, t, r, b] = this.cropRect(c);
+      const [x, y, w, h] = this.picture(p, c), [l, t, r, b] = this.cropRect(live(c, player.time - c.start));
       this.put(el.crop, x + w / 2, y + h / 2, w, h);
       const s = el.cropBox.style; s.left = `${l * 100}%`; s.top = `${t * 100}%`; s.right = `${(1 - r) * 100}%`; s.bottom = `${(1 - b) * 100}%`;
     }
@@ -185,7 +185,7 @@ export class StageView {
       return;
     }
     if (this.pts.size > 2) return;
-    if (s.mode === 'crop') { const c = this.target()?.clip; if (c && h) { hold(); this.g = { m: 'crop', id: c.id, how: h, r: this.cropRect(c) }; } return; }
+    if (s.mode === 'crop') { const c = this.target()?.clip; if (c && h) { hold(); this.g = { m: 'crop', id: c.id, how: h, r: this.cropRect(live(c, player.time - c.start)) }; } return; }
     if (s.mode === 'mask') {
       if (!now) return;
       const k = live(now.c, player.time - now.c.start).mask, m = this.maskAt(now.b, x, y); hold();
@@ -324,5 +324,5 @@ export class StageView {
 }
 
 /** Sets the crop from the rectangle as seen on screen, which a mirrored clip stores the other way round. */
-export const setCrop = (id: string, [l, t, r, b]: [number, number, number, number]) => editClip(id, (c) => { c.crop = { l: c.flipH ? 1 - r : l, r: c.flipH ? l : 1 - r, t: c.flipV ? 1 - b : t, b: c.flipV ? t : 1 - b }; }, 'crop');
+export const setCrop = (id: string, [l, t, r, b]: [number, number, number, number]) => editClip(id, (c) => { const at = player.time - c.start; for (const [k, v] of [['cropL', c.flipH ? 1 - r : l], ['cropR', c.flipH ? l : 1 - r], ['cropT', c.flipV ? 1 - b : t], ['cropB', c.flipV ? t : 1 - b]] as const) ops.setProp(c, k, v, at); }, 'crop');
 export { edit };

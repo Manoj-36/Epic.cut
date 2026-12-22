@@ -181,12 +181,17 @@ class Strip {
 const EPS = 0.0008;
 const decoderConfig = (m: Media, soft: boolean): VideoDecoderConfig => ({ ...m.config!, hardwareAcceleration: soft ? 'prefer-software' : 'no-preference' });
 
+const spread = <T>(l: T[], n: number): T[] => (l.length <= n ? l : Array.from({ length: n }, (_, i) => l[Math.round(((i + 1) * l.length) / n) - 1]));
 export interface Shot { img: VideoFrame | ImageBitmap; key: string; ts: number }
 export interface Source {
   /** Says which moment is needed next, so decoding can run ahead. */
   want(t: number): void;
   /** Closest picture available right now. */
   best(t: number): Shot | null;
+  /** Pictures between two moments that are ready, without the one shown at the first of them: at most `n`, spread evenly. */
+  between(from: number, to: number, n: number): Shot[];
+  /** Waits, after exact(), until the pictures up to `to` are there, or as many of them as are ever kept. */
+  ahead(to: number, stop?: () => boolean): Promise<void>;
   /** Waits for the exact picture. */
   exact(t: number, stop?: () => boolean): Promise<void>;
   /** True when a newer picture than best() should already be on screen. */
@@ -238,7 +243,7 @@ export class FrameSource implements Source {
   /** Keep small copies of pictures passed on the way to the target. Set while scrubbing. */
   trail = false;
   private ended: Promise<null>; private end!: () => void;
-  constructor(readonly m: Media, public ahead = 3) { this.ended = new Promise((r) => { this.end = () => r(null); }); if (m.closed) this.close(); else m.readers.add(this); }
+  constructor(readonly m: Media, public depth = 3) { this.ended = new Promise((r) => { this.end = () => r(null); }); if (m.closed) this.close(); else m.readers.add(this); }
 
   private notify() { if (!this.wake.length) return; const w = this.wake; this.wake = []; for (const f of w) f(); }
   poke() { this.notify(); }
@@ -286,6 +291,17 @@ export class FrameSource implements Source {
     const ts = f.timestamp / 1e6 - this.m.base, s = this.shot;
     if (s.img !== f) { s.img = f; s.ts = ts; s.key = `${this.m.info.id}${this.m.base}:${f.timestamp}`; }
     return s;
+  }
+  between(from: number, to: number, n: number): Shot[] {
+    const a = this.at(from), b = this.at(to), base = this.pick(a);
+    return spread(this.frames.filter((f) => f !== base && f.timestamp / 1e6 > a + EPS && f.timestamp / 1e6 <= b + EPS), n).map((f) => ({ img: f, ts: f.timestamp / 1e6 - this.m.base, key: `${this.m.info.id}${this.m.base}:${f.timestamp}` }));
+  }
+  async ahead(to: number, stop?: () => boolean) {
+    const x = this.target, end = this.at(to), t0 = performance.now();
+    while (!this.closed && !stop?.() && this.target === x && !this.done && this.errors <= 3 && this.frames.length <= this.depth && performance.now() - t0 < 1500) {
+      const f = this.frames[this.frames.length - 1]; if (f && f.timestamp / 1e6 >= end - EPS) return;
+      this.pump(); await this.wait();
+    }
   }
   late(t: number) {
     const x = this.at(t), f = this.pick(x);
@@ -400,7 +416,7 @@ export class FrameSource implements Source {
     if (this.dec!.decodeQueueSize > (this.fed <= this.target ? rush : 3)) return false;
     // On the way to the target nothing is kept, so only the queue limits how much goes in.
     if (!have || this.fed <= this.target) return this.due.length < this.m.lag + 3 + rush || this.starve();
-    return have + this.due.length <= this.ahead + this.m.lag || (have <= this.ahead && this.starve());
+    return have + this.due.length <= this.depth + this.m.lag || (have <= this.depth && this.starve());
   }
   /** Nothing comes out although the decoder has all it may have: it wants more before giving the first picture. */
   private starve() {
@@ -520,6 +536,12 @@ export class ReverseSource implements Source {
     }
     return null;
   }
+  between(from: number, to: number, n: number): Shot[] {
+    const base = this.best(from), out: Shot[] = [];
+    for (let i = this.idx(to); i <= this.idx(from); i++) { const w = this.wins.get(i); if (Array.isArray(w)) for (const o of w) if (o !== base && o.ts >= to - EPS && o.ts < from + EPS) out.push(o); }
+    return spread(out.reverse(), n);
+  }
+  async ahead(to: number, stop?: () => boolean) { if (this.idx(to) >= 0 && !stop?.()) await this.load(this.idx(to)); }
   late(t: number) { return !Array.isArray(this.wins.get(this.idx(t))); }
   async exact(t: number, stop?: () => boolean) { this.want(t); const i = this.idx(t); await Promise.race([this.load(i), new Promise<void>((r) => { const k = setInterval(() => { if (this.closed || stop?.() || Array.isArray(this.wins.get(i))) { clearInterval(k); r(); } }, 40); })]); }
   poke() { this.src.poke(); }
