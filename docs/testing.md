@@ -8,7 +8,7 @@ Three layers, all run from `web/`:
 | Edits, model, subtitles, templates | `npx vitest run` | - |
 | The real app in a real browser | `node tests/e2e/run.mjs` | Chrome, puppeteer-core, ffmpeg, a running server |
 
-`EPIC_BUGS=1 npx vitest run` also runs the tests of bugs that are written up in `docs/bugs.md` and not fixed yet. They fail until the bug is fixed. Then change `bug('B-…', ` to `it(` so the test guards the fix.
+`EPIC_BUGS=1 npx vitest run` also runs tests marked as bugs that are not fixed yet. They fail until the bug is fixed. Then change `bug('B-…', ` to `it(` so the test guards the fix.
 
 ## The browser tests
 
@@ -85,7 +85,9 @@ Two helpers for looking by eye: `node tests/e2e/sheet.mjs effects` (or `filters`
 - **Slow workers.** Chrome only slows the page's thread. The engine's worker is held back by the two cores alone.
 - **Memory limits, heat, battery saving, phone calls.**
 
-Numbers from runs with other work on the machine are not comparable. `70-play` prints the machine's load beside each result.
+Numbers from runs with other work on the machine are not comparable. `70-play` prints the machine's load beside each result and allows that much more time.
+
+`90-robust/offline` needs the built app (`--url` of `vite preview`), because the dev server has no service worker. `tests/browser/page.mjs` checks the page build inside a sandboxed frame.
 
 ## By hand on a real iPhone (Safari)
 

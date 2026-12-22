@@ -156,6 +156,43 @@ Playing the sample project in the built app gave no page task over 50 ms in six 
 
 Other timings on the same machine: a two-hour file is added in 0.3 seconds, jumps inside it took 30 to 60 ms after the first (640 by 360, a keyframe every 4 seconds), and its waveform took 60 seconds in the background.
 
+### Second round, 22 December 2026 (branch `smooth`)
+
+"Before" is commit 578f698. Other jobs kept the same 4 cores busy all day (load 5 to 30), so times on the clock swing by a factor of two or more. The first table therefore counts **processor time** of the whole browser, old and new taking turns: that hardly depends on the load. The range is over the runs.
+
+| Processor ms per project frame, drawing included | before | after |
+| --- | ---: | ---: |
+| `high`: one clip | 28 to 31 | 24 to 28 |
+| `high`: video under a full-screen overlay, blurred background, title | 75 to 82 | 19 to 24 |
+| `high`: photos with a title | 9 to 10 | 0.2 to 1.2 |
+| `high`: 30 fps film in a 60 fps project, title | 22 to 25 | 14 to 17 |
+| `low`: one clip | 96 to 148 | 34 to 118 |
+| `low`: video under a full-screen overlay | 96 to 180 | 38 to 88 |
+| `low`: photos with a title | 13 to 31 | 1.8 to 2.7 |
+| `high`: one repaint of the timeline, 60 clips and 80 captions | 252 to 269 | 197 to 214 |
+
+About 50 ms of a timeline repaint is Chrome putting the page together without a graphics chip. The page's own work for a repaint is 1 ms on `high`, 1.5 on `iphone`, 5 on `low` (8.6 before). While dragging, frames still take about 90 to 150 ms here: only a device with a graphics chip can show the real pace.
+
+| Playing, `70-play`, four scenes, two runs each on `high` and `low` | before | after |
+| --- | ---: | ---: |
+| Runs with a gap in the sound | 11 of 16 | 0 of 16 |
+| New pictures a second, middle: `high` (load 5 to 11) | 10.5 | 10.8 |
+| The same, `low` (load 11 to 16) | 7.0 | 10.2 |
+| Size factor it settled at | mostly 0.4 | mostly 0.6 |
+
+So the picture is as fluent as before or better, with more than twice the pixels, and the sound holds. Where a scene is limited by the graphics chip alone, the size still goes down to 0.4.
+
+| First import on `mid`, built app, load 6 to 8, ms after choosing the file | before | after |
+| --- | ---: | ---: |
+| 1080p: first picture | 501, 523 | 426, 468 |
+| 1080p: all thumbnails on screen | 694, 702 | 640, 711 |
+| 640 by 360: first picture | 89, 308 | 199, 209 |
+| 640 by 360: all thumbnails | 463, 557 | 327, 452 |
+
+At a load over 20 the same took 1 to 4.5 seconds, before and after.
+
+Memory, nine rounds of import, play and delete: the engine levels off at 24 MB (39 before, most of it sound that now lives in its own worker). On slow machines each round used to leave a video decoder open for good; none stays now.
+
 ## 4. Tests in the browser
 
 `bash web/tests/browser/media.sh` makes the test files. Then, with a dev server on `URL` (default `http://127.0.0.1:5186`) and `PUPPETEER` and `CHROME` set:
@@ -168,6 +205,7 @@ Other timings on the same machine: a two-hour file is added in 0.3 seconds, jump
 | `sound.mjs [without]` | Speed, pitch, voices, export with sound, stopping an export |
 | `light.mjs` | Light copies: made, interrupted, used, found again, removed |
 | `home.mjs` | Saving, crash, copy, delete and undo, backup, no storage |
+| `page.mjs` | The page build in a sandboxed frame with a strict host: import, edit, background removal, export, saving; `PHONE=1` for a phone screen |
 | `offline.mjs` | The built app without a network; `QUERY` adds an address suffix |
 
 `without` is a list such as `AudioDecoder,AudioEncoder`; the same works in the app's address as `?without=AudioDecoder`.
