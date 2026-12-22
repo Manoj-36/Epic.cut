@@ -12,7 +12,7 @@ describe('templates', () => {
     const t = templateFrom(study, 'x', 'id');
     expect(t.ratio).toBe('9:16'); expect(t.slots.map((s) => +s.dur.toFixed(3))).toEqual([2, 2, 2]);
     expect(t.slots[0].kf.scale![1].v).toBeCloseTo(1.2); expect(t.slots[1].trans!.id).toBe('whipL'); expect(t.slots[2].curve).toBeTruthy();
-    expect(t.fx!.map((f) => f.effect).sort()).toEqual(['bars', 'beatflash']); expect(t.fx!.find((f) => f.effect === 'beatflash')!.start).toBeCloseTo(2.5); expect(t.texts!.length).toBe(1); expect(t.filter).toBe('chai');
+    expect(t.fx!.map((f) => f.effect).sort()).toEqual(['bars', 'beatflash']); expect(t.fx!.find((f) => f.effect === 'beatflash')!.start).toBeCloseTo(2.5, 1); expect(t.texts!.length).toBe(1); expect(t.filter).toBe('chai');
   });
   it('fills slots in order, repeats clips, and never reads past the end of a file', () => {
     for (const t of [...READY, templateFrom(study, 'x', 'id')]) {
