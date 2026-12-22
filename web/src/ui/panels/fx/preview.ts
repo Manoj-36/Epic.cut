@@ -65,7 +65,7 @@ export const usePreview = (ref: RefObject<HTMLCanvasElement | null>, kind: Kind,
     const cv = ref.current;
     if (!cv || !id) return;
     let on = true, playing = 0;
-    const w = PX, h = template ? Math.round((PX * 16) / 9) : PX;
+    const [rw, rh] = template ? template.ratio.split(':').map(Number) : [1, 1], wide = Math.min(1.5, Math.max(1, rw / rh)), w = Math.round(PX * wide), h = Math.round((w * rh) / rw);
     const show = (b: ImageBitmap | null) => { if (!b || !on) return; if (cv.width !== b.width || cv.height !== b.height) { cv.width = b.width; cv.height = b.height; } cv.getContext('2d')!.drawImage(b, 0, 0); cv.dataset.ok = '1'; };
     const key = `${kind}|${id}`, still = kind === 'transition' ? 0.46 : kind === 'template' ? Math.min(template!.duration * 0.42, 1.2) : MOMENT[id] ?? 1.3;
     const poster = async () => {

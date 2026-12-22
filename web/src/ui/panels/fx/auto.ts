@@ -96,7 +96,7 @@ export const colourFor = (px: ArrayLike<number>): Partial<Adjust> => {
     const R = px[i] / 255, G = px[i + 1] / 255, B = px[i + 2] / 255, y = R * 0.2126 + G * 0.7152 + B * 0.0722, s = Math.max(R, G, B) - Math.min(R, G, B);
     ys.push(y); sat += s; n++;
     // Greys and near-greys tell what colour the light was.
-    if (y > 0.12 && y < 0.95) { const k = Math.max(0, 1 - s / Math.max(0.12, y * 0.42)) ** 2; r += R * k; g += G * k; b += B * k; w += k; }
+    if (y > 0.12 && y < 0.95) { const k = Math.max(0, 1 - s / Math.max(0.12, y * 0.6)) ** 2; r += R * k; g += G * k; b += B * k; w += k; }
   }
   if (!n) return {};
   ys.sort((a, c) => a - c);
@@ -142,7 +142,7 @@ export const calmPath = (t: number[], v: number[], dead = 0.035): Key[] => {
   const keep = new Set([0, t.length - 1]);
   const cut = (a: number, b: number) => { let m = 0, at = -1; for (let i = a + 1; i < b; i++) { const e = Math.abs(path[i] - (path[a] + ((path[b] - path[a]) * (t[i] - t[a])) / (t[b] - t[a]))); if (e > m) { m = e; at = i; } } if (m > 0.008) { keep.add(at); cut(a, at); cut(at, b); } };
   if (t.length > 2) cut(0, t.length - 1);
-  const ks = [...keep].sort((a, b) => a - b).map((i): Key => ({ t: t[i], v: Math.round(path[i] * 1e4) / 1e4, e: 'ease' }));
+  const ks = [...keep].sort((a, b) => a - b).map((i): Key => ({ t: t[i], v: Math.round(path[i] * 1e4) / 1e4, e: 'linear' }));
   return ks.every((k) => Math.abs(k.v - ks[0].v) < 0.004) ? [ks[0]] : ks;
 };
 /** Keyframes that keep the person in the middle of a frame of another shape. */

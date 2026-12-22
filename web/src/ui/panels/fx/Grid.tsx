@@ -1,7 +1,8 @@
 // The picker used for effects, filters and transitions: groups, search, favourites and living tiles.
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
-import { Chips } from '../../kit.tsx';
+import { Btn, Chips } from '../../kit.tsx';
 import { Icon } from '../../icons.tsx';
+import { usePhone } from '../../phone.ts';
 import { takeSample, usePreview } from './preview.ts';
 import type { Kind } from './preview.worker.ts';
 import '../fx.css';
@@ -27,14 +28,14 @@ const FxTile = ({ kind, item, on, star, onPick }: { kind: Kind; item: Item; on: 
 };
 
 export const Grid = ({ kind, items, value, onPick, none, children }: { kind: Kind; items: Item[]; value: string; onPick: (id: string) => void; none?: boolean; children?: ReactNode }) => {
-  const [group, setGroup] = useState('all'), [q, setQ] = useState(''), { stars, toggle } = useStars(kind);
+  const [group, setGroup] = useState('all'), [q, setQ] = useState(''), { stars, toggle } = useStars(kind), phone = usePhone(), [looking, setLooking] = useState(false), box = !phone || looking;
   useEffect(() => { void takeSample(); }, []);
   const groups = useMemo(() => [...new Set(items.map((i) => i.group))], [items]), find = q.trim().toLowerCase();
   const list = find ? items.filter((i) => `${i.name} ${i.group}`.toLowerCase().includes(find)) : group === 'stars' ? stars.map((s) => items.find((i) => i.id === s)).filter((i): i is Item => !!i) : group === 'all' ? items : items.filter((i) => i.group === group);
   return (
     <div className="fx">
-      <label className="fx-find"><Icon n="search" s={18} /><input type="search" placeholder={`Search ${items.length} ${kind === 'effect' ? 'effects' : kind === 'filter' ? 'filters' : 'transitions'}`} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.stopPropagation()} aria-label="Search" /></label>
-      {!find && <div className="fx-chips"><Chips value={group} onChange={setGroup} items={[{ id: 'all', name: 'All' }, { id: 'stars', name: 'Favourites' }, ...groups.map((g) => ({ id: g, name: g }))]} /></div>}
+      {box && <label className="fx-find"><Icon n="search" s={18} /><input type="search" autoFocus={looking} placeholder={`Search ${items.length} ${kind === 'effect' ? 'effects' : kind === 'filter' ? 'filters' : 'transitions'}`} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.stopPropagation()} aria-label="Search" />{looking && <Btn icon="close" title="Close search" onClick={() => { setLooking(false); setQ(''); }} />}</label>}
+      {!find && !(phone && looking) && <div className="fx-chips">{phone && <Btn icon="search" title="Search" onClick={() => setLooking(true)} />}<Chips value={group} onChange={setGroup} items={[{ id: 'all', name: 'All' }, { id: 'stars', name: 'Favourites' }, ...groups.map((g) => ({ id: g, name: g }))]} /></div>}
       <div className="grid fx-grid">
         {none && !find && group !== 'stars' && <button type="button" className={`tile${value ? '' : ' on'}`} aria-pressed={!value} onClick={() => onPick('')}><span className="tile-pic fx-none"><Icon n="close" s={24} /></span><span className="tile-name">None</span></button>}
         {list.map((i) => <FxTile key={i.id} kind={kind} item={i} on={i.id === value} star={stars.includes(i.id)} onPick={() => onPick(i.id)} />)}

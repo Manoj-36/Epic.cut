@@ -23,7 +23,7 @@ export const Transitions = () => {
     <>
       <div className="fx-where"><span>Cut {i} of {cs.length - 1} at <b>{fmtTime(c.start)}</b></span><Btn icon="back" title="Cut before" disabled={i <= 1} onClick={() => go(-1)} /><Btn icon="next" title="Next cut" disabled={i >= cs.length - 1} onClick={() => go(1)} /></div>
       <Grid kind="transition" items={TRANSITIONS} value={c.trans?.id ?? ''} none onPick={pick}>
-        {c.trans && <Slider label="Length" value={dur} min={0.1} max={Math.max(0.2, max)} step={0.05} reset={0.6} fmt={(v) => `${v.toFixed(2)} s`} parse={parseFloat} onChange={(v) => editClip(c.id, (x) => { if (x.trans) x.trans.dur = v; }, 'trans')} />}
+        {c.trans && <Slider label="Length" value={dur} min={0.1} max={Math.max(0.2, max)} step={0.05} reset={0.6} fmt={(v) => `${v.toFixed(2)}s`} parse={parseFloat} onChange={(v) => editClip(c.id, (x) => { if (x.trans) x.trans.dur = v; }, 'trans')} />}
       </Grid>
       <div className="fx-acts"><Btn icon="copy" onClick={all}>{c.trans ? 'Use on all cuts' : 'Remove from all cuts'}</Btn></div>
     </>
