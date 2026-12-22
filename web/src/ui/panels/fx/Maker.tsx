@@ -7,7 +7,7 @@ import { Icon } from '../../icons.tsx';
 import { Btn } from '../../kit.tsx';
 import { toast, useStore } from '../../store.ts';
 import { FileBtn, Pic } from './PickMedia.tsx';
-import { closeMaker, layOut, rename, stopMaking, studyAsset, studyFile, studyLink, useMake, useMakeOpen } from './make.ts';
+import { closeMaker, goAway, layOut, rename, stopMaking, studyAsset, studyFile, studyLink, useMake, useMakeOpen } from './make.ts';
 import { usePreview } from './preview.ts';
 import { saveTemplate } from './saved.ts';
 import '../fx.css';
@@ -43,6 +43,22 @@ export const gaps = (s: Study): string[] => [...(s.notes ?? []), ...(s.texts ?? 
 
 const Screen = ({ t }: { t: Template }) => { const r = useRef<HTMLCanvasElement>(null); usePreview(r, 'template', t.id || 'new', true, t); return <div className="fx-screen" style={{ aspectRatio: t.ratio.replace(':', '/') }}><canvas ref={r} width={8} height={8} aria-label="The template with stand-in pictures" /></div>; };
 
+/** A pasted reel: open it in its own app, save it there, come back with the file. */
+const Away = ({ site, href, went }: { site: string; href: string; went: boolean }) => {
+  const [back, setBack] = useState(went);
+  useEffect(() => { if (!went) return; const f = () => { if (document.visibilityState === 'visible') setBack(true); }; document.addEventListener('visibilitychange', f); addEventListener('focus', f); return () => { document.removeEventListener('visibilitychange', f); removeEventListener('focus', f); }; }, [went]);
+  return (
+    <div className="fx-make fx-away">
+      <h3>{back ? 'Saved it? Choose it here' : `Save the reel in ${site} first`}</h3>
+      <ol><li>Open the reel in {site}.</li><li>Tap <b>Share</b>, then <b>Download</b>.</li><li>Come back here and choose the saved video.</li></ol>
+      <a className={`btn ${back ? 'plain' : 'primary'}`} href={href} target="_blank" rel="noopener noreferrer" onClick={() => goAway(site, href)}><Icon n="link" s={18} />{back ? `Open it again` : `Open in ${site}`}</a>
+      <FileBtn accept="video/*,.mp4,.mov,.webm,.mkv,.m4v" icon="upload" kind={back ? 'primary' : 'plain'} onFiles={(f) => studyFile(f[0])}>Choose the saved video</FileBtn>
+      <Btn kind="ghost" onClick={stopMaking}>Back</Btn>
+      <p className="fx-small">No Download button? It shows only on public reels whose maker allows it. You can choose any other saved video instead.</p>
+    </div>
+  );
+};
+
 export const Maker = () => {
   const m = useMake(), [link, setLink] = useState(''), videos = useStore((s) => (s.view === 'editor' ? s.project.assets : null))?.filter((a) => a.kind === 'video') ?? [];
   const keep = (t: Template) => { const r = saveTemplate(t); if (!r.kept) toast('This browser will not keep the template after the page closes. Save it as a file too.'); return r.t; };
@@ -60,12 +76,13 @@ export const Maker = () => {
       <p className="fx-small">The template holds only the edit. The video was not kept. Grain, glow and dark corners cannot be told from the footage itself, so they are left out.</p>
     </div>
   ); }
+  if (m.step === 'away') return <Away site={m.site} href={m.href} went={m.went} />;
   return (
     <div className="fx-make">
       {m.step === 'stopped' && <div className="fx-stopped" role="alert"><b>{m.title}</b><p>{m.text}</p></div>}
       <FileBtn accept="video/*,.mp4,.mov,.webm,.mkv,.m4v" icon="upload" kind="primary" onFiles={(f) => studyFile(f[0])}>{m.step === 'stopped' ? 'Choose the saved video' : 'Choose a video'}</FileBtn>
       {videos.length > 0 && <><p className="fx-small">Or one from this project:</p><div className="fx-strip">{videos.map((a) => <button type="button" key={a.id} title={a.name} aria-label={`Study ${a.name}`} onClick={() => studyAsset(a)}><Pic a={a} /></button>)}</div></>}
-      <form className="fx-link" onSubmit={(e) => { e.preventDefault(); if (link.trim()) { void studyLink(link); setLink(''); } }}><Icon n="link" s={18} /><input type="url" inputMode="url" autoComplete="off" placeholder="Or paste a link to a video file" aria-label="Link to a video file" value={link} onKeyDown={(e) => e.stopPropagation()} onChange={(e) => setLink(e.target.value)} /><button type="submit" disabled={!link.trim()}>Read it</button></form>
+      <form className="fx-link" onSubmit={(e) => { e.preventDefault(); if (link.trim()) { void studyLink(link); setLink(''); } }}><Icon n="link" s={18} /><input type="url" inputMode="url" autoComplete="off" placeholder="Or paste the link of a reel" aria-label="Link to a reel or a video file" value={link} onKeyDown={(e) => e.stopPropagation()} onChange={(e) => setLink(e.target.value)} /><button type="submit" disabled={!link.trim()}>Read it</button></form>
       <p className="fx-small">Copy the style of an edit, not somebody's footage, music or words.</p>
     </div>
   );

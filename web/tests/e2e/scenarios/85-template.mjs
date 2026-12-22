@@ -61,11 +61,21 @@ export default {
     await t.ev(() => epic.set({ view: 'editor', panel: 'templates', sheet: 'templates' })); await sleep(400);
     const paste = async (u) => { await t.ev((v) => { const i = document.querySelector('.fx-link input'), set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, v); i.dispatchEvent(new Event('input', { bubbles: true })); }, u); await sleep(150); await t.ui.press(/^Read it/); };
     const n = t.outside.length, seen = t.front.log.length;
-    await paste('https://www.instagram.com/reel/abc123/'); await until(t, () => document.querySelector('.fx-stopped')); const ig = await t.ev(() => document.querySelector('.fx-stopped').innerText); t.measure('instagram', ig);
-    t.check('says to save the video first', /Save the video to your phone first/.test(ig), ig); t.check('asks the network for nothing', t.outside.length === n && !t.front.log.slice(seen).some((x) => /link\.html/.test(x)));
+    await paste('https://www.instagram.com/reels/abc123/?igsh=who_shared_it'); await until(t, () => document.querySelector('.fx-away')); const ig = await t.ev(() => ({ text: document.querySelector('.fx-away').innerText, href: document.querySelector('.fx-away a').href, rel: document.querySelector('.fx-away a').rel, tall: [...document.querySelectorAll('.fx-away .btn')].map((x) => x.offsetHeight) })); if (process.env.SHOTS) await t.page.screenshot({ path: `${process.env.SHOTS}-${t.env.device}-reel.png` });
+    t.check('opens the reel in its own app, without who shared it', ig.href === 'https://www.instagram.com/reel/abc123/' && /noreferrer/.test(ig.rel) && /Share, then Download/.test(ig.text) && ig.tall.every((h) => h >= 44), ig); t.check('asks the network for nothing', t.outside.length === n && !t.front.log.slice(seen).some((x) => /link\.html/.test(x)));
+    await t.ui.press(/^Back/); await sleep(200);
+    await paste('https://youtu.be/abc12345'); await until(t, () => document.querySelector('.fx-stopped')); t.check('other sites say to save it first', /Save the video to your phone first/.test(await t.ev(() => document.querySelector('.fx-stopped').innerText)));
     await paste(`${t.front.url}__media/reel.mp4`); await until(t, () => document.querySelector('.fx-found, .fx-stopped') && !document.querySelector('.fx-work')); t.check('a link to a video file is read and studied', await t.ev(() => !!document.querySelector('.fx-found')), await t.ev(() => document.querySelector('.fx-stopped')?.innerText)); await t.ui.press(/^Discard/);
     await paste(`${t.front.url}index.html`); await until(t, () => document.querySelector('.fx-stopped')); t.measure('page link', await t.ev(() => document.querySelector('.fx-stopped').innerText));
     t.check('the frame is gone', !(await t.ev(() => !!document.querySelector('iframe'))));
+  },
+  async reloadWhileAway(t) { // phones may drop the page while the person is in the other app
+    await t.ev(() => epic.set({ view: 'editor', panel: 'templates', sheet: 'templates' })); await sleep(400);
+    await t.ev(() => { const i = document.querySelector('.fx-link input'), set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, 'https://www.instagram.com/reel/abc123/'); i.dispatchEvent(new Event('input', { bubbles: true })); }); await sleep(150); await t.ui.press(/^Read it/); await until(t, () => document.querySelector('.fx-away'));
+    await t.ev(() => { const a = document.querySelector('.fx-away a'); a.addEventListener('click', (e) => e.preventDefault()); a.click(); }); await t.page.reload({ waitUntil: 'load' }); await until(t, () => document.querySelector('.fx-over .fx-away')); await sleep(500);
+    if (process.env.SHOTS) await t.page.screenshot({ path: `${process.env.SHOTS}-${t.env.device}-back.png` });
+    t.check('the same screen is back, one tap from choosing', await t.ev(() => /^Saved it/.test(document.querySelector('.fx-away h3').innerText) && document.querySelector('.fx-away .btn.primary').innerText.trim() === 'Choose the saved video'));
+    await t.ev(() => document.querySelector('.fx-away .btn.ghost').click()); await sleep(200); await t.page.reload({ waitUntil: 'load' }); await sleep(1200); t.check('and it does not come back again', !(await t.ev(() => !!document.querySelector('.fx-away'))));
   },
   shared: Object.assign(async (t) => {
     // The service worker only runs in the built app, so what it leaves is put there by hand (tests/browser/offline.mjs covers the worker).
