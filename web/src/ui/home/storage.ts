@@ -1,1 +1,369 @@
-export const startStorage = async () => {};
+// Everything is kept on this device. Projects, covers and waveforms go to IndexedDB; the video, photo and sound
+// files go to the browser's private file system, copied in the background so editing never waits for them.
+import { useSyncExternalStore } from 'react';
+import { type Asset, type Clip, type Project, RATIOS, newClip, newProject, projectDuration, uid } from '../../core/model.ts';
+import { type Sound, addAssets, get, importFiles, listen, load, onAsset, onProject, player, set, subscribe, toast } from '../store.ts';
+import { erase, openDb, read, readAll, write } from './db.ts';
+
+/** What Home shows of a project without opening it. */
+export interface Card { id: string; name: string; created: number; modified: number; duration: number; width: number; height: number; clips: number; bytes: number; cover: Blob | null; assets: string[]; deleted?: number }
+interface FileRecord { id: string; name: string; type: string; size: number; where: 'opfs' | 'db' }
+export interface Shelf {
+  ready: boolean;
+  /** 'device': kept between visits. 'memory': gone when the tab closes. */
+  mode: 'device' | 'memory';
+  cards: Card[];
+  usage: number; quota: number;
+  saved: 'yes' | 'saving' | 'no';
+  copying: { name: string; at: number } | null;
+  /** Assets of the open project whose file is not on this device. */
+  missing: Asset[];
+  opening: string | null;
+}
+let shelf: Shelf = { ready: false, mode: 'memory', cards: [], usage: 0, quota: 0, saved: 'yes', copying: null, missing: [], opening: null };
+const subs = new Set<() => void>();
+const put = (p: Partial<Shelf>) => { shelf = { ...shelf, ...p }; for (const f of subs) f(); };
+export const useShelf = <T,>(f: (s: Shelf) => T): T => useSyncExternalStore((g) => { subs.add(g); return () => { subs.delete(g); }; }, () => f(shelf));
+export const getShelf = () => shelf;
+
+const OPEN = 'epic.open', TRY = 'epic.opening';
+const local = { get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k: string, v: string | null) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* blocked */ } } };
+const mb = (n: number) => (n >= 1e9 ? `${(n / 1e9).toFixed(1)} GB` : n >= 1e6 ? `${Math.round(n / 1e6)} MB` : `${Math.max(1, Math.round(n / 1e3))} KB`);
+export const sizeText = mb;
+
+// ---- files ----
+let filesOk = false; // private file system available
+let copier: Worker | null = null, jobs = 0;
+const open = new Map<number, { ok: () => void; no: (e: Error) => void; at?: (v: number) => void }>();
+const disk = (path: string, blob: Blob | null, at?: (v: number) => void) => new Promise<void>((ok, no) => {
+  if (!copier) {
+    copier = new Worker(new URL('../../engine/files.worker.ts', import.meta.url), { type: 'module' });
+    copier.onmessage = (e: MessageEvent<{ id: number; ok?: boolean; at?: number; name?: string; message?: string }>) => { const m = e.data, j = open.get(m.id); if (m.at !== undefined) { j?.at?.(m.at); return; } open.delete(m.id); if (m.ok) j?.ok(); else { const x = new Error(m.message); x.name = m.name ?? 'Error'; j?.no(x); } };
+    copier.onerror = () => { for (const j of open.values()) j.no(new Error('The copy stopped.')); open.clear(); copier = null; };
+  }
+  const id = ++jobs; open.set(id, { ok, no, at }); copier.postMessage({ id, path, blob });
+});
+const root = () => navigator.storage.getDirectory();
+const dir = async (name: string) => { try { return await (await root()).getDirectoryHandle(name); } catch { return null; } };
+const listDir = async (name: string) => { const d = await dir(name), out: { name: string; size: number }[] = []; if (d) for await (const [n, h] of (d as unknown as { entries(): AsyncIterable<[string, FileSystemHandle]> }).entries()) if (h.kind === 'file') out.push({ name: n, size: (await (h as FileSystemFileHandle).getFile()).size }); return out; };
+
+const queue: { a: Asset; b: Blob }[] = [];
+let copying = false;
+const keepNext = async () => {
+  if (copying || shelf.mode !== 'device') return;
+  copying = true;
+  while (queue.length) {
+    const { a, b } = queue.shift()!;
+    try {
+      if (await read('files', a.id)) continue;
+      put({ copying: { name: a.name, at: 0 } });
+      if (filesOk) await disk(`media/${a.id}`, b, (at) => put({ copying: { name: a.name, at } }));
+      else await write('blobs', a.id, b);
+      await write('files', a.id, { id: a.id, name: a.name, type: b.type, size: b.size, where: filesOk ? 'opfs' : 'db' } satisfies FileRecord);
+    } catch (e) {
+      const full = (e as Error).name === 'QuotaExceededError';
+      toast(full ? `Not enough space to keep "${a.name}". You can edit with it now, but it will be missing next time.` : `"${a.name}" could not be kept on this device. It works until you close this page.`, { bad: true, action: full ? { label: 'Free up space', run: () => void freeSpace() } : undefined });
+    }
+  }
+  copying = false;
+  put({ copying: null });
+  void measure();
+};
+
+const fileOf = async (id: string): Promise<Blob | null> => {
+  const held = player.blobs.get(id);
+  if (held) return held;
+  const r = await read<FileRecord>('files', id).catch(() => undefined);
+  if (!r) return null;
+  try {
+    const b = r.where === 'db' ? await read<Blob>('blobs', id) : await (await (await dir('media'))!.getFileHandle(id)).getFile();
+    return b && b.size === r.size ? new File([b], r.name, { type: r.type }) : null;
+  } catch { return null; }
+};
+
+const measure = async () => { try { const e = await navigator.storage.estimate(); put({ usage: e.usage ?? 0, quota: e.quota ?? 0 }); } catch { /* not told */ } };
+
+// ---- saving ----
+let dirty: Project | null = null, timer = 0, writing: Promise<void> = Promise.resolve();
+const cardOf = (p: Project, cover: Blob | null): Card => {
+  return { id: p.id, name: p.name, created: p.created, modified: p.modified, duration: projectDuration(p), width: p.width, height: p.height, clips: p.tracks.reduce((n, t) => n + t.clips.length, 0), bytes: p.assets.reduce((n, a) => n + a.size, 0), cover, assets: p.assets.map((a) => a.id) };
+};
+/** Writes the latest state now. Edits in between are gathered for a moment so dragging a slider is one save. */
+export const flush = () => {
+  clearTimeout(timer); timer = 0;
+  const p = dirty; dirty = null;
+  if (!p) return writing;
+  const card = cardOf(p, shelf.cards.find((c) => c.id === p.id)?.cover ?? null);
+  put({ cards: [card, ...shelf.cards.filter((c) => c.id !== p.id)] });
+  if (shelf.mode !== 'device') { memory.set(p.id, p); put({ saved: 'yes' }); return writing; }
+  writing = writing.then(async () => {
+    try { await write('projects', p.id, p); await write('cards', p.id, card); if (!dirty) put({ saved: 'yes' }); } catch (e) { put({ saved: 'no' }); toast((e as Error).name === 'QuotaExceededError' ? 'This device is out of space, so the last changes are not saved.' : 'The last changes could not be saved.', { bad: true }); dirty ??= p; timer = window.setTimeout(flush, 5000); }
+  });
+  return writing;
+};
+const memory = new Map<string, Project>();
+const changed = (p: Project) => { dirty = p; if (shelf.saved !== 'saving') put({ saved: 'saving' }); clearTimeout(timer); timer = window.setTimeout(flush, 500); };
+
+const saveCover = async () => {
+  const p = get().project, card = shelf.cards.find((c) => c.id === p.id);
+  if (!card || !projectDuration(p)) return;
+  try {
+    const cover = await player.remote.call<Blob>('cover'), now = shelf.cards.find((c) => c.id === p.id);
+    if (!now || get().project.id !== p.id) return;
+    const next = { ...now, cover };
+    put({ cards: shelf.cards.map((c) => (c.id === p.id ? next : c)) });
+    if (shelf.mode === 'device') await write('cards', p.id, next);
+  } catch { /* keeps the old cover */ }
+};
+
+// ---- waveforms, so reopening a project does not listen to every file again ----
+let sounds: Record<string, Sound> = {};
+const keepSounds = () => {
+  const now = get().sound;
+  if (now === sounds || shelf.mode !== 'device') return;
+  const was = sounds; sounds = now;
+  for (const a of get().project.assets) { const s = now[a.id]; if (s && s !== was[a.id] && s.peaks.length >= a.duration * 50 * 0.96 - 5) void write('sounds', a.id, s).catch(() => {}); }
+};
+
+// ---- opening ----
+/** Fills in whatever a project saved by an older version does not have yet. */
+const upgrade = (p: Project): Project => {
+  const base = newProject(), out: Project = { ...base, ...p, bg: { ...base.bg, ...p.bg }, assets: p.assets ?? [], markers: p.markers ?? [] };
+  out.tracks = (p.tracks ?? base.tracks).map((t) => ({ ...t, clips: t.clips.map((c): Clip => { const d = newClip(c.kind); return { ...d, ...c, adjust: { ...d.adjust, ...c.adjust }, mask: { ...d.mask, ...c.mask }, chroma: { ...d.chroma, ...c.chroma }, crop: { ...d.crop, ...c.crop }, kf: c.kf ?? {} }; }) }));
+  if (!out.tracks.some((t) => t.kind === 'main')) out.tracks.unshift(base.tracks[0]);
+  return out;
+};
+
+let lock: (() => void) | null = null;
+/** Two tabs saving the same project would overwrite each other, so say so. */
+const claim = async (id: string) => {
+  lock?.(); lock = null;
+  if (!navigator.locks) return;
+  await new Promise<void>((go) => { navigator.locks.request(`epic-project-${id}`, { ifAvailable: true }, (l) => { go(); if (!l) { toast('This project is open in another tab too. Close one of them, or changes will be lost.', { bad: true }); return; } return new Promise<void>((free) => { lock = free; }); }).catch(() => go()); });
+};
+
+const enter = async (p: Project) => {
+  local.set(OPEN, p.id);
+  void claim(p.id);
+  put({ missing: [], opening: p.id, saved: 'yes' });
+  await player.clear();
+  set({ sound: {} }); sounds = get().sound;
+  load(p);
+};
+
+export const createProject = async (ratio: string, files: File[] = []) => {
+  await flush();
+  const n = shelf.cards.filter((c) => !c.deleted).length + 1, p = newProject(`Project ${n}`, ratio);
+  await enter(p);
+  put({ opening: null });
+  void navigator.storage?.persist?.().catch(() => false);
+  if (!files.length) return p;
+  const as = await importFiles(files), v = as.find((a) => a.kind !== 'audio');
+  if (ratio === 'auto' && v) { const r = RATIOS.reduce((x, y) => (Math.abs(Math.log((y.w / y.h) * (v.height / v.width))) < Math.abs(Math.log((x.w / x.h) * (v.height / v.width))) ? y : x)); set({ project: { ...get().project, width: r.w, height: r.h } }); }
+  if (as.length) addAssets(as, undefined, 0);
+  return p;
+};
+
+export const openProject = async (id: string) => {
+  if (get().project.id === id && player.blobs.size) { local.set(OPEN, id); set({ view: 'editor' }); return; }
+  await flush();
+  const raw = shelf.mode === 'device' ? await read<Project>('projects', id) : memory.get(id);
+  if (!raw) { toast('That project could not be found on this device.', { bad: true }); return; }
+  const p = upgrade(raw);
+  local.set(TRY, id); // if opening it brings the tab down, the next visit starts at Home instead of trying again
+  await enter(p);
+  const used = new Set(p.tracks.flatMap((t) => t.clips.map((c) => c.assetId)));
+  // What is on the timeline first, so there is a picture as soon as possible.
+  const order = [...p.assets].sort((a, b) => +used.has(b.id) - +used.has(a.id)), missing: Asset[] = [];
+  for (const a of order) {
+    if (get().project.id !== id) return;
+    const b = await fileOf(a.id);
+    if (!b) { missing.push(a); continue; }
+    try { await player.restore(a, b); } catch { missing.push(a); player.blobs.delete(a.id); }
+  }
+  put({ missing, opening: null });
+  local.set(TRY, null);
+  if (missing.length) toast(missing.length > 1 ? `${missing.length} files of this project are not on this device.` : `"${missing[0].name}" is not on this device any more.`, { bad: true, action: { label: 'Find', run: findMissing } });
+  for (const a of p.assets) { if (get().project.id !== id) return; if (missing.includes(a) || (!a.hasAudio && a.kind !== 'audio')) continue; const s = await read<Sound>('sounds', a.id).catch(() => undefined); if (s) { sounds = { ...get().sound, [a.id]: s }; set({ sound: sounds }); } else listen(a); }
+};
+
+export const pickFiles = (accept: string, many = true) => new Promise<File[]>((ok) => {
+  const i = document.createElement('input'); i.type = 'file'; i.accept = accept; i.multiple = many; i.style.display = 'none';
+  // iPhone only reports the choice when the field is part of the page.
+  document.body.append(i);
+  const end = (f: File[]) => { i.remove(); ok(f); };
+  i.onchange = () => end([...(i.files ?? [])]); i.addEventListener('cancel', () => end([]));
+  i.click();
+});
+export const MEDIA = 'video/*,image/*,audio/*,.mov,.mp4,.m4v,.webm,.mkv,.mp3,.m4a,.wav,.aac,.flac,.ogg,.heic';
+
+/** Lets the person point at files that were moved or cleaned away. Matched by name, then by size. */
+export const findMissing = async () => {
+  const files = await pickFiles(MEDIA), left: Asset[] = [];
+  if (!files.length) return;
+  for (const a of shelf.missing) {
+    const f = files.find((x) => x.name === a.name && x.size === a.size) ?? files.find((x) => x.size === a.size) ?? files.find((x) => x.name === a.name) ?? (files.length === 1 && shelf.missing.length === 1 ? files[0] : undefined);
+    if (!f) { left.push(a); continue; }
+    try { await player.restore(a, f); queue.push({ a, b: f }); void keepNext(); listen(a); } catch { left.push(a); }
+  }
+  put({ missing: left });
+  toast(left.length ? `${left.length} still missing.` : 'All files are back.', { bad: !!left.length });
+};
+
+// ---- the shelf ----
+export const renameProject = async (id: string, name: string) => {
+  name = name.trim().slice(0, 80) || 'Untitled';
+  if (get().project.id === id) { const p = { ...get().project, name, modified: Date.now() }; set({ project: p }); changed(p); await flush(); return; }
+  const p = shelf.mode === 'device' ? await read<Project>('projects', id) : memory.get(id), card = shelf.cards.find((c) => c.id === id);
+  if (!p || !card) return;
+  const next = { ...card, name };
+  put({ cards: shelf.cards.map((c) => (c.id === id ? next : c)) });
+  if (shelf.mode === 'device') { await write('projects', id, { ...p, name }); await write('cards', id, next); } else memory.set(id, { ...p, name });
+};
+
+export const duplicateProject = async (id: string) => {
+  await flush();
+  const p = get().project.id === id ? get().project : shelf.mode === 'device' ? await read<Project>('projects', id) : memory.get(id), card = shelf.cards.find((c) => c.id === id);
+  if (!p) return;
+  const q: Project = { ...structuredClone(p), id: uid('p'), name: `${p.name} copy`, created: Date.now(), modified: Date.now() }, next = cardOf(q, card?.cover ?? null);
+  put({ cards: [next, ...shelf.cards] });
+  if (shelf.mode === 'device') { await write('projects', q.id, q); await write('cards', q.id, next); } else memory.set(q.id, q);
+  toast(`Made "${q.name}"`);
+  return q.id;
+};
+
+export const deleteProject = async (id: string) => {
+  const card = shelf.cards.find((c) => c.id === id);
+  if (!card) return;
+  if (dirty?.id === id) await flush();
+  if (get().project.id === id) { player.pause(); set({ view: 'home' }); local.set(OPEN, null); }
+  const mark = async (deleted?: number) => { const c = { ...shelf.cards.find((x) => x.id === id)!, deleted }; put({ cards: shelf.cards.map((x) => (x.id === id ? c : x)) }); if (shelf.mode === 'device') await write('cards', id, c); };
+  await mark(Date.now());
+  const last = window.setTimeout(() => void purge(id), 9000);
+  toast(`Deleted "${card.name}"`, { action: { label: 'Undo', run: () => { clearTimeout(last); void mark(undefined); } } });
+};
+const purge = async (id: string) => {
+  put({ cards: shelf.cards.filter((c) => c.id !== id) });
+  memory.delete(id);
+  if (get().project.id === id) { await player.clear(); set({ project: newProject(), past: [], future: [], sel: [], sound: {} }); }
+  if (shelf.mode !== 'device') return;
+  await erase('projects', id); await erase('cards', id);
+  await sweep();
+  void measure();
+};
+
+/** Removes files no project uses. Returns how many bytes that gave back. */
+const sweep = async () => {
+  const used = new Set(shelf.cards.flatMap((c) => c.assets)); for (const a of get().project.assets) used.add(a.id); for (const q of queue) used.add(q.a.id);
+  let freed = 0;
+  for (const r of await readAll<FileRecord>('files')) if (!used.has(r.id)) { freed += r.size; await erase('files', r.id); await erase('sounds', r.id); if (r.where === 'db') await erase('blobs', r.id); else await disk(`media/${r.id}`, null).catch(() => {}); }
+  if (filesOk && !copying) {
+    const known = new Set((await readAll<FileRecord>('files')).map((r) => r.id));
+    for (const f of await listDir('media')) if (!known.has(f.name)) { freed += f.size; await disk(`media/${f.name}`, null).catch(() => {}); } // left by a copy that was cut short
+    for (const f of await listDir('light')) if (!used.has(f.name.replace(/\.mp4$/, ''))) { freed += f.size; await disk(`light/${f.name}`, null).catch(() => {}); }
+  }
+  return freed;
+};
+
+/** Everything that can be made again, or that nothing uses. Projects and their files stay. */
+export const freeSpace = async () => {
+  if (shelf.mode !== 'device') return 0;
+  let freed = await sweep();
+  if (filesOk) {
+    const open = new Set(player.light.keys());
+    for (const f of await listDir('light')) if (!open.has(f.name.replace(/\.mp4$/, ''))) { freed += f.size; await disk(`light/${f.name}`, null).catch(() => {}); }
+    if (!get().exportOpen) for (const f of await listDir('exports')) { freed += f.size; await disk(`exports/${f.name}`, null).catch(() => {}); }
+  }
+  await measure();
+  toast(freed > 5e5 ? `Freed ${mb(freed)}` : 'Nothing to clean up. Deleting old projects frees the most.');
+  return freed;
+};
+
+// ---- one-file backup ----
+// "EPICCUT1", length of the description in 4 bytes, the description as JSON, then every file one after the other.
+const MAGIC = 'EPICCUT1';
+export const makeBackup = async (id: string): Promise<File | null> => {
+  await flush();
+  const p = get().project.id === id ? get().project : shelf.mode === 'device' ? await read<Project>('projects', id) : memory.get(id);
+  if (!p) return null;
+  const files: { id: string; size: number; type: string; name: string }[] = [], parts: Blob[] = [];
+  for (const a of p.assets) { const b = await fileOf(a.id); if (b) { files.push({ id: a.id, size: b.size, type: b.type, name: a.name }); parts.push(b); } }
+  const head = new TextEncoder().encode(JSON.stringify({ project: p, files })), len = new DataView(new ArrayBuffer(4)); len.setUint32(0, head.length, true);
+  // The files are only referred to, not read, so even a very large backup needs hardly any memory.
+  return new File([MAGIC, len.buffer, head, ...parts], `${p.name.replace(/[^\p{L}\p{N} _-]+/gu, '').trim() || 'Project'}.epiccut`, { type: 'application/octet-stream' });
+};
+export const openBackup = async (f: File) => {
+  try {
+    const top = new Uint8Array(await f.slice(0, 12).arrayBuffer());
+    if (new TextDecoder().decode(top.subarray(0, 8)) !== MAGIC) throw new Error('This is not an Epic Cut backup.');
+    const n = new DataView(top.buffer).getUint32(8, true);
+    if (n > 64 * 2 ** 20 || 12 + n > f.size) throw new Error('This backup is damaged.');
+    const { project, files } = JSON.parse(await f.slice(12, 12 + n).text()) as { project: Project; files: { id: string; size: number; type: string; name: string }[] };
+    if (project?.v !== 1 || !Array.isArray(project.tracks) || !Array.isArray(files)) throw new Error('This backup comes from a newer Epic Cut. Update the app first.');
+    const p = upgrade(project), swap = new Map<string, string>();
+    p.id = uid('p'); p.modified = Date.now();
+    if (shelf.cards.some((c) => c.name === p.name)) p.name += ' (backup)';
+    // New ids throughout, so a backup can sit next to the project it was made from.
+    for (const a of p.assets) { const id = uid('a'); swap.set(a.id, id); a.id = id; }
+    for (const t of p.tracks) for (const c of t.clips) if (c.assetId) c.assetId = swap.get(c.assetId) ?? c.assetId;
+    await flush();
+    await enter(p);
+    let at = 12 + n; const missing = new Set(p.assets);
+    for (const r of files) {
+      const b = f.slice(at, at + r.size, r.type); at += r.size;
+      const a = p.assets.find((x) => x.id === swap.get(r.id));
+      if (!a || b.size !== r.size) continue;
+      const file = new File([b], a.name, { type: r.type });
+      await player.restore(a, file); missing.delete(a); queue.push({ a, b: file }); listen(a);
+    }
+    put({ missing: [...missing], opening: null });
+    dirty = p; await flush(); void keepNext();
+    toast(`Opened "${p.name}"`);
+  } catch (e) { put({ opening: null }); toast((e as Error).message, { bad: true }); }
+};
+
+// ---- sample ----
+export const openSample = async (progress: (v: number) => void) => {
+  const made = await player.remote.call<{ name: string; blob: Blob }[]>('demo', [], progress as never);
+  await flush();
+  const p = newProject('Sample project', '9:16');
+  await enter(p); put({ opening: null });
+  const as = await importFiles(made.map((m) => ({ ...m, builtin: true })));
+  addAssets(as, 'main', 0);
+  player.seek(0);
+};
+
+// ---- start ----
+let started: Promise<void> | null = null;
+export const startStorage = () => (started ??= start());
+const start = async () => {
+  try {
+    await openDb();
+    try { await (await root()).getDirectoryHandle('media', { create: true }); filesOk = true; } catch { filesOk = false; }
+    shelf = { ...shelf, mode: 'device' };
+  } catch { put({ ready: true, mode: 'memory' }); hook(); return; }
+  set({ stored: true });
+  hook();
+  const cards = await readAll<Card>('cards').catch(() => [] as Card[]);
+  put({ cards: cards.sort((a, b) => b.modified - a.modified) });
+  const last = local.get(OPEN), tried = local.get(TRY);
+  if (tried && tried === last) { local.set(OPEN, null); local.set(TRY, null); toast('Epic Cut closed while opening the last project. It is still here.', {}); }
+  else if (last && get().view === 'home' && cards.some((c) => c.id === last && !c.deleted)) await openProject(last).catch(() => put({ opening: null }));
+  put({ ready: true });
+  void measure();
+  setTimeout(() => { void (async () => { for (const c of shelf.cards.filter((x) => x.deleted && Date.now() - x.deleted > 15000)) await purge(c.id); if (filesOk) for (const f of await listDir('exports')) await disk(`exports/${f.name}`, null).catch(() => {}); await sweep(); await measure(); })().catch(() => {}); }, 6000);
+};
+const hook = () => {
+  onProject.add(changed);
+  onAsset.add((a, b) => { queue.push({ a, b }); void keepNext(); });
+  let view = get().view, sound = get().sound;
+  subscribe(() => {
+    const s = get();
+    if (s.sound !== sound) { sound = s.sound; keepSounds(); }
+    if (s.view !== view) { const was = view; view = s.view; if (was === 'editor') { local.set(OPEN, null); void flush(); void saveCover(); } else local.set(OPEN, s.project.id); }
+  });
+  // Phones may close a hidden tab without warning, so everything is written the moment it is left.
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { void flush(); } });
+  addEventListener('pagehide', () => void flush());
+  setInterval(() => { if (get().view === 'editor' && !player.playing && shelf.cards.find((c) => c.id === get().project.id)?.cover === null) void saveCover(); }, 8000);
+};

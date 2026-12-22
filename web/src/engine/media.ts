@@ -1,7 +1,31 @@
 // Reading media files: picture decoding for playback, scrubbing and reverse, and audio samples.
 // Files are read from disk in pieces through a Blob; nothing is ever loaded whole or sent anywhere.
-import { ALL_FORMATS, AudioSampleSink, BlobSource, EncodedPacketSink, Input, type EncodedPacket, type InputAudioTrack, type InputVideoTrack } from 'mediabunny';
+import { ALL_FORMATS, AdtsOutputFormat, AudioSampleSink, BlobSource, BufferTarget, EncodedAudioPacketSource, EncodedPacketSink, Input, Mp3OutputFormat, Mp4OutputFormat, Output, type AudioCodec, type EncodedPacket, type InputAudioTrack, type InputVideoTrack } from 'mediabunny';
 import { type Asset, uid } from '../core/model.ts';
+import { LIMITS, type Limits } from './device.ts';
+import { stereo } from './sound.ts';
+
+/** Shared settings, changed by the worker once it knows the device. */
+export const tune: { limits: Limits } = { limits: LIMITS.mid };
+const META = { metadataOnly: true } as const;
+const MB = 2 ** 20;
+
+/** Decodes a short piece of compressed sound on the page, for browsers whose workers have no AudioDecoder. */
+export type PageDecoder = (file: ArrayBuffer, rate: number) => Promise<{ l: Float32Array; r: Float32Array; rate: number }>;
+let pageDecode: PageDecoder | null = null;
+export const setPageDecoder = (f: PageDecoder) => { pageDecode = f; };
+
+/** Small copy of a picture. Through a canvas, because createImageBitmap with a size is several times slower for video
+ *  frames in Chrome, holds on to more memory, and is missing for them in some Safari versions. */
+let pad: OffscreenCanvas | null = null, pen: OffscreenCanvasRenderingContext2D | null = null;
+export const shrink = (src: VideoFrame | ImageBitmap, max: number): ImageBitmap => {
+  const w0 = src instanceof ImageBitmap ? src.width : src.displayWidth, h0 = src instanceof ImageBitmap ? src.height : src.displayHeight, s = Math.min(1, max / Math.max(w0, h0));
+  const w = Math.max(1, Math.round(w0 * s)), h = Math.max(1, Math.round(h0 * s));
+  if (!pad || !pen) { pad = new OffscreenCanvas(w, h); pen = pad.getContext('2d', { alpha: false })!; }
+  if (pad.width !== w || pad.height !== h) { pad.width = w; pad.height = h; }
+  pen.drawImage(src, 0, 0, w, h);
+  return pad.transferToImageBitmap();
+};
 
 export class Media {
   input: Input | null = null;
@@ -9,38 +33,61 @@ export class Media {
   audio: InputAudioTrack | null = null;
   packets: EncodedPacketSink | null = null;
   config: VideoDecoderConfig | null = null;
+  /** Photos stay decoded only while there is room; `picture()` brings one back. */
   image: ImageBitmap | null = null;
+  /** First moment with a picture, in clip time. */
   first = 0;
+  /** File time of clip time zero: some recorders start their clocks far from zero. */
+  base = 0;
   audioReader: AudioReader | null = null;
   info!: Asset;
+  /** Typical seconds between keyframes. 0 until looked up. */
+  gop = 0;
+  /** Pictures decoded per second when running flat out. 0 until seen. */
+  speed = 0;
+  /** Pictures the decoder swallows before the first one comes out, learned while decoding. */
+  lag = 4;
+  strip = new Strip();
+  /** Small copy where every picture is a keyframe. Preview only. */
+  proxy: Media | null = null;
+  used = 0;
+  private blob!: Blob;
+  private loading: Promise<void> | null = null;
+  private closed = false;
 
   static async open(blob: Blob, name: string, id = uid('a'), known?: Asset): Promise<Media> {
     const m = new Media();
-    const isImage = blob.type.startsWith('image/') || known?.kind === 'image';
+    m.blob = blob;
+    const isImage = blob.type.startsWith('image/') || known?.kind === 'image' || /\.(jpe?g|png|webp|gif|avif|heic|heif|bmp|svg)$/i.test(name);
+    if (isImage && known) { m.info = known; return m; } // decoded when first needed, so a project full of photos opens in little memory
     if (isImage) {
-      let bmp = await createImageBitmap(blob, { premultiplyAlpha: 'premultiply' });
-      const s = Math.min(1, 4096 / Math.max(bmp.width, bmp.height));
-      if (s < 1) { const b = await createImageBitmap(bmp, { resizeWidth: Math.round(bmp.width * s), resizeHeight: Math.round(bmp.height * s), resizeQuality: 'high' }); bmp.close(); bmp = b; }
-      m.image = bmp;
-      m.info = known ?? { id, kind: 'image', name, size: blob.size, duration: 0, width: bmp.width, height: bmp.height, rotation: 0, fps: 0, hasAudio: false, codec: blob.type };
+      const [w, h] = await m.loadImage().catch(() => { throw new Error(`This browser cannot open the picture "${name}". Save it as JPG or PNG and add it again.`); });
+      m.info = known ?? { id, kind: 'image', name, size: blob.size, duration: 0, width: w, height: h, rotation: 0, fps: 0, hasAudio: false, codec: blob.type };
       return m;
     }
-    const input = new Input({ source: new BlobSource(blob, { maxCacheSize: 24 * 2 ** 20 }), formats: ALL_FORMATS });
+    const input = new Input({ source: new BlobSource(blob, { maxCacheSize: 16 * MB }), formats: ALL_FORMATS });
     m.input = input;
     try { m.video = await input.getPrimaryVideoTrack(); m.audio = await input.getPrimaryAudioTrack(); } catch { throw new Error(`Epic Cut could not read "${name}". Try an MP4, MOV or WebM file.`); }
+    let v0 = Infinity, a0 = Infinity;
     if (m.video) {
       m.config = await m.video.getDecoderConfig();
       if (!m.config || !(await m.video.canDecode())) {
-        const c = (await m.video.getCodec()) ?? 'unknown';
-        if (!m.audio) throw new Error(`This browser cannot play the ${c.toUpperCase()} video in "${name}".`);
-        throw new Error(`This browser cannot play the ${c.toUpperCase()} video in "${name}". Export it as H.264 and add it again.`);
+        const c = ((await m.video.getCodec()) ?? 'unknown').toUpperCase(), nice = { AVC: 'H.264', HEVC: 'HEVC (H.265)', UNKNOWN: 'format of the' }[c] ?? c;
+        throw new Error(`This browser cannot play the ${nice} video in "${name}". Save it as H.264 MP4 and add it again.`);
       }
+      // The compositor turns the picture itself, so the decoder must not.
+      const plain = { ...m.config } as VideoDecoderConfig & { rotation?: number; flip?: boolean }; delete plain.rotation; delete plain.flip; m.config = plain;
       m.packets = new EncodedPacketSink(m.video);
-      m.first = Math.max(0, await m.video.getFirstTimestamp());
+      v0 = await m.video.getFirstTimestamp();
     }
+    if (m.audio) a0 = await m.audio.getFirstTimestamp().catch(() => 0);
+    const start = Math.min(v0, a0);
+    m.base = Number.isFinite(start) && start > 0.25 ? start : 0;
+    m.first = m.video ? Math.max(0, v0 - m.base) : 0;
     if (m.audio) {
-      const decodable = await m.audio.canDecode().catch(() => false);
-      if (decodable) m.audioReader = new AudioReader(new TrackPcm(m.audio), await m.audio.getSampleRate());
+      const rate = await m.audio.getSampleRate();
+      if (await m.audio.canDecode().catch(() => false)) m.audioReader = new AudioReader(new TrackPcm(m.audio, m.base), rate);
+      else if (pageDecode && typeof AudioDecoder === 'undefined' && (await m.audio.getCodec())) m.audioReader = new AudioReader(new PagePcm(m.audio, (await m.audio.getCodec())!, m.base, rate), rate);
     }
     if (known) { m.info = known; return m; }
     if (!m.video && !m.audio) throw new Error(`"${name}" has no video or sound in it.`);
@@ -48,7 +95,7 @@ export class Media {
     if (m.video) duration = Math.min(duration, await m.video.computeDuration());
     const stats = m.video ? await m.video.computePacketStats(60) : null;
     m.info = {
-      id, kind: m.video ? 'video' : 'audio', name, size: blob.size, duration,
+      id, kind: m.video ? 'video' : 'audio', name, size: blob.size, duration: Math.max(0.03, duration - m.base),
       width: m.video ? await m.video.getDisplayWidth() : 0, height: m.video ? await m.video.getDisplayHeight() : 0,
       rotation: m.video ? await m.video.getRotation() : 0, fps: stats ? Math.round(stats.averagePacketRate * 100) / 100 : 0,
       hasAudio: !!m.audio, codec: (await (m.video ?? m.audio)!.getCodec()) ?? '',
@@ -56,247 +103,462 @@ export class Media {
     return m;
   }
 
-  close() { this.image?.close(); this.input?.dispose(); }
+  private async loadImage(): Promise<[number, number]> {
+    let bmp = await createImageBitmap(this.blob, { premultiplyAlpha: 'premultiply' });
+    const w = bmp.width, h = bmp.height, s = Math.min(1, tune.limits.still / Math.max(w, h));
+    if (s < 1) { const b = await createImageBitmap(bmp, { resizeWidth: Math.round(w * s), resizeHeight: Math.round(h * s), resizeQuality: 'high' }); bmp.close(); bmp = b; }
+    if (this.closed) { bmp.close(); return [w, h]; }
+    this.image?.close(); this.image = bmp; this.used = performance.now();
+    const k = Math.min(1, 4096 / Math.max(w, h));
+    return [Math.round(w * k), Math.round(h * k)];
+  }
+  /** Makes sure a photo is decoded. */
+  picture() { this.used = performance.now(); return this.image ? null : (this.loading ??= this.loadImage().then(() => {}, () => {}).finally(() => { this.loading = null; })); }
+  dropImage() { this.image?.close(); this.image = null; }
+
+  /** Looks at the first keyframes to learn how far apart they are. Reads only the file's index. */
+  async measure() {
+    if (this.gop || !this.packets) return this.gop;
+    let k = await this.packets.getFirstKeyPacket(META), n = 0;
+    const t0 = k?.timestamp ?? 0; let t = t0;
+    const by = performance.now() + 400;
+    while (k && n < 5 && performance.now() < by) { k = await this.packets.getNextKeyPacket(k, META); if (k) { t = k.timestamp; n++; } }
+    return (this.gop = n ? (t - t0) / n : Math.max(0.1, this.info.duration));
+  }
+
+  close() { this.closed = true; this.dropImage(); this.strip.clear(); this.proxy?.close(); this.proxy = null; this.input?.dispose(); }
+}
+
+/** Small pictures from passes the decoder already made, so scrubbing back over them shows something at once. */
+class Strip {
+  private pics: { ts: number; img: ImageBitmap }[] = []; // in time order
+  private bytes = 0;
+  static all = new Set<Strip>();
+  static size = 0;
+  static cost = 0; // milliseconds one small copy takes, on average
+  private at(ts: number) { let lo = 0, hi = this.pics.length; while (lo < hi) { const m = (lo + hi) >> 1; if (this.pics[m].ts < ts) lo = m + 1; else hi = m; } return lo; }
+  near(ts: number): { ts: number; img: ImageBitmap } | null { const i = this.at(ts), a = this.pics[i - 1], b = this.pics[i]; return !a ? b ?? null : !b ? a : ts - a.ts <= b.ts - ts ? a : b; }
+  add(ts: number, img: ImageBitmap) {
+    const i = this.at(ts);
+    if (Math.abs((this.pics[i]?.ts ?? Infinity) - ts) < 0.002) { img.close(); return; }
+    this.pics.splice(i, 0, { ts, img }); Strip.all.add(this);
+    const b = img.width * img.height * 4; this.bytes += b; Strip.size += b;
+    // Over budget: thin out the longest strip, one picture in two, so coverage stays even.
+    while (Strip.size > tune.limits.strip * MB) { let big: Strip = this; for (const s of Strip.all) if (s.bytes > big.bytes) big = s; if (big.pics.length < 4) { big.clear(); continue; } const keep: typeof this.pics = []; big.pics.forEach((p, k) => { if (k % 2) big.drop(p); else keep.push(p); }); big.pics = keep; }
+  }
+  private drop(p: { img: ImageBitmap }) { const b = p.img.width * p.img.height * 4; this.bytes -= b; Strip.size -= b; p.img.close(); }
+  clear() { for (const p of this.pics) this.drop(p); this.pics = []; Strip.all.delete(this); }
 }
 
 const EPS = 0.0008;
 const decoderConfig = (m: Media, soft: boolean): VideoDecoderConfig => ({ ...m.config!, hardwareAcceleration: soft ? 'prefer-software' : 'no-preference' });
 
+export interface Shot { img: VideoFrame | ImageBitmap; key: string; ts: number }
 export interface Source {
   /** Says which moment is needed next, so decoding can run ahead. */
   want(t: number): void;
   /** Closest picture available right now. */
-  best(t: number): { img: VideoFrame | ImageBitmap; key: string } | null;
+  best(t: number): Shot | null;
   /** Waits for the exact picture. */
   exact(t: number, stop?: () => boolean): Promise<void>;
+  /** True when a newer picture than best() should already be on screen. */
+  late(t: number): boolean;
   close(): void;
+  /** Wakes anyone waiting in exact(), so it can notice that it should stop. */
+  poke(): void;
 }
 
-/** Decodes forward from a moving target, keeping only a few pictures. Seeks by keyframe. */
+/**
+ * Decodes forward from a moving target, keeping only a few pictures. Seeks by keyframe.
+ *
+ * Rules that keep it right whatever the timing:
+ *  - `gen` changes on every restart; anything that comes back from an older one is thrown away.
+ *  - Pictures are kept sorted by time, because Safari before 26.4 can hand out H.264 pictures in decode order.
+ *  - exact() asks the file's index which picture belongs at that time and waits for that very one.
+ *  - A decoder is never fed without a limit, because its own queue length reads 0 in some browsers.
+ */
 export class FrameSource implements Source {
   private dec: VideoDecoder | null = null;
-  private frames: VideoFrame[] = [];
+  private frames: VideoFrame[] = []; // by time
+  private due: { us: number; n: number }[] = []; // given to the decoder, not back yet
   private next: EncodedPacket | null = null;
-  private target = 0;
-  private fed = -1; // timestamp of the last packet given to the decoder
-  private floor = Infinity; // pictures before this were already dropped
-  private seek: number | null = null;
+  private target = 0; // all times in here are file times
+  private low = Infinity; // earliest picture still reachable without going back to a keyframe
+  private seek: number | null = 0;
+  private started = false;
+  private fed = -Infinity; // latest picture time given to the decoder
+  private fedNo = -1; // decode-order number of the last packet given
+  private n = 0;
   private gen = 0;
+  private eof = false;
   private flushed = false;
   private done = false; // every picture up to the end has come out
-  private pumping = false;
+  private busy = false; // reading the next packet
+  private turning = false; // a restart is under way: the pictures still held belong to the old place
   private closed = false;
   private wake: (() => void)[] = [];
   private errors = 0;
+  private good = 0; // pictures since the last error
+  private failedAt = 0;
+  private back = 0; // seconds to start earlier after a keyframe that turned out not to be one
   private soft = false;
-  private started = false;
-  constructor(private m: Media, private ahead = 4) {}
+  private jump = -Infinity; // target for which a later keyframe was last looked up
+  private stall: ReturnType<typeof setTimeout> | 0 = 0;
+  private runAt = 0; private runN = 0; // speed measurement
+  private lastStrip = -Infinity;
+  /** Keep small copies of pictures passed on the way to the target. Set while scrubbing. */
+  trail = false;
+  constructor(readonly m: Media, public ahead = 3) {}
 
-  private notify() { const w = this.wake; this.wake = []; for (const f of w) f(); }
-  private wait() { return new Promise<void>((r) => { this.wake.push(r); setTimeout(r, 250); }); }
-  private ts(f: VideoFrame) { return f.timestamp / 1e6; }
+  private notify() { if (!this.wake.length) return; const w = this.wake; this.wake = []; for (const f of w) f(); }
+  poke() { this.notify(); }
+  private wait() { return new Promise<void>((r) => { const k = setTimeout(r, 500); this.wake.push(() => { clearTimeout(k); r(); }); }); }
+  private at(t: number) { return Math.max(this.m.first, t) + this.m.base; }
 
-  want(t: number) {
-    t = Math.max(this.m.first, t);
+  want(t: number) { this.aim(this.at(t)); }
+  private aim(t: number) {
+    if (this.closed) return;
+    const back = t < this.low - EPS;
     this.target = t;
-    if (!this.started) { this.started = true; this.seek = t; }
-    else if (t < Math.min(this.floor, this.frames.length ? this.ts(this.frames[0]) : Infinity) - EPS && this.floor !== Infinity) this.seek = t;
+    if (!this.started) { this.started = true; this.seek = t; } else if (this.seek !== null) this.seek = t;
+    else if (back && this.low !== Infinity) this.seek = t;
+    if (this.errors > 3 && Math.abs(t - this.failedAt) > 0.5) { this.errors = 0; this.back = 0; this.seek = t; } // a new place in the file gets a new chance
     this.trim();
-    void this.pump();
+    this.pump();
   }
 
   private trim() {
-    while (this.frames.length > 1 && this.ts(this.frames[1]) <= this.target + EPS) { this.floor = this.ts(this.frames[1]); this.frames.shift()!.close(); }
-    if (this.frames.length && this.floor === Infinity) this.floor = this.ts(this.frames[0]);
-  }
-
-  private ready(t = this.target) {
     const f = this.frames;
-    if (!f.length) return this.done;
-    if (this.ts(f[0]) > t + EPS) return this.floor <= t + EPS ? false : true;
-    return f.length > 1 || this.done;
+    let k = 0;
+    while (k + 1 < f.length && f[k + 1].timestamp / 1e6 <= this.target + EPS) k++;
+    if (!k) return;
+    for (let i = 0; i < k; i++) this.drop(f[i]);
+    f.splice(0, k);
+    this.low = Math.max(this.low, f[0].timestamp / 1e6);
+  }
+  private drop(f: VideoFrame) {
+    // Dense just before the target, where the finger is likely to go next, sparse elsewhere, sparser when copies are slow.
+    const ts = f.timestamp / 1e6, gap = (this.target - ts < 0.5 ? 0.03 : 0.25) * Math.max(1, Strip.cost / 8);
+    if (this.trail && Math.abs(ts - this.lastStrip) >= gap - EPS) {
+      this.lastStrip = ts;
+      const t0 = performance.now();
+      try { this.m.strip.add(ts - this.m.base, shrink(f, 360)); } catch { this.trail = false; }
+      Strip.cost = Strip.cost * 0.8 + (performance.now() - t0) * 0.2;
+    }
+    f.close();
   }
 
+  private pick(t: number) { let hit: VideoFrame | null = null; for (const f of this.frames) if (!hit || f.timestamp / 1e6 <= t + EPS) hit = f; else break; return hit; }
+  private shot: Shot = { img: null as never, key: '', ts: 0 };
   best(t: number) {
-    let hit: VideoFrame | null = null;
-    for (const f of this.frames) if (!hit || this.ts(f) <= t + EPS) hit = f; else break;
-    return hit ? { img: hit, key: `${this.gen}:${hit.timestamp}` } : null;
+    const f = this.pick(this.at(t));
+    if (!f) return null;
+    const ts = f.timestamp / 1e6 - this.m.base, s = this.shot;
+    if (s.img !== f) { s.img = f; s.ts = ts; s.key = `${this.m.info.id}${this.m.base}:${f.timestamp}`; }
+    return s;
+  }
+  late(t: number) {
+    const x = this.at(t), f = this.pick(x);
+    if (!f) return !this.done;
+    if (this.done || f !== this.frames[this.frames.length - 1]) return f.timestamp / 1e6 > x + EPS;
+    return f.timestamp / 1e6 + (f.duration ? f.duration / 1e6 : 1 / (this.m.info.fps || 30)) * 1.05 < x;
   }
 
   async exact(t: number, stop?: () => boolean) {
-    this.want(t);
-    for (let i = 0; !this.closed && !stop?.() && !(this.seek === null && this.ready(Math.max(this.m.first, t))) && i < 400; i++) { if (this.errors > 3) return; await this.wait(); void this.pump(); }
+    const x = this.at(t);
+    this.aim(x);
+    const p = this.m.packets!, want = (await p.getPacket(x + EPS / 2, META)) ?? (await p.getKeyPacket(x, META)) ?? (await p.getFirstPacket(META));
+    const us = want ? want.microsecondTimestamp : 0;
+    while (!this.closed && !stop?.() && this.target === x) {
+      if (this.errors > 3) return;
+      if (this.seek === null && !this.turning && this.settled(x, us, want?.sequenceNumber ?? 0)) return;
+      await this.wait();
+      this.pump();
+    }
+  }
+  private settled(x: number, us: number, no: number) {
+    const f = this.pick(x);
+    if (f && Math.abs(f.timestamp - us) <= 400) return true;
+    if (this.done) return true;
+    // Given to the decoder, never came back, and later ones did: the picture is broken, so the nearest one stands in.
+    return !!f && this.fedNo >= no && !this.due.some((d) => Math.abs(d.us - us) <= 400) && this.frames[this.frames.length - 1].timestamp > us;
+  }
+
+  /** Cost of going to t from here, in seconds of decoding. */
+  async cost(t: number) {
+    const x = this.at(t), key = await this.m.packets!.getKeyPacket(x, META);
+    if (!key) return 0;
+    const from = this.low <= x + EPS && this.fed >= key.timestamp ? Math.min(this.fed, x) : key.timestamp;
+    return ((x - from) * (this.m.info.fps || 30)) / (this.m.speed || 90);
   }
 
   private open() {
-    const g = this.gen;
-    this.dec = new VideoDecoder({
-      output: (f) => {
-        if (g !== this.gen || this.closed) { f.close(); return; }
-        // Pictures come out in display order.
-        this.frames.push(f);
-        this.trim();
-        this.notify();
-      },
-      error: () => { if (g !== this.gen) return; this.errors++; if (this.errors > 1) this.soft = true; if (this.errors <= 3) this.seek = this.target; this.notify(); void this.pump(); },
+    const dec: VideoDecoder = new VideoDecoder({
+      output: (f) => { if (dec !== this.dec || this.closed) f.close(); else this.out(f); },
+      error: (e) => { if (dec === this.dec) this.fail(e); },
     });
-    this.dec.configure(decoderConfig(this.m, this.soft));
-    this.dec.ondequeue = () => this.notify();
+    dec.ondequeue = () => this.pump();
+    this.dec = dec;
   }
 
-  private clear() { for (const f of this.frames) f.close(); this.frames = []; this.floor = Infinity; }
+  private out(f: VideoFrame) {
+    const us = f.timestamp, i = this.due.findIndex((d) => Math.abs(d.us - us) <= 1);
+    if (i < 0) { f.close(); return; } // left over from before a reset
+    const n = this.due[i].n;
+    this.due.splice(i, 1);
+    // Some packets never give a picture. Forget them once enough later ones have.
+    for (let k = this.due.length - 1; k >= 0; k--) if (this.due[k].n < n - 20) this.due.splice(k, 1);
+    if (this.stall) { clearTimeout(this.stall); this.stall = 0; }
+    if (++this.good === 12) { this.errors = 0; this.back = 0; }
+    this.runN++;
+    const ts = us / 1e6;
+    if (ts < this.low - EPS) f.close();
+    else {
+      let k = this.frames.length;
+      while (k && this.frames[k - 1].timestamp > us) k--;
+      this.frames.splice(k, 0, f);
+      if (ts <= this.target + EPS) this.trim();
+      else if (this.runN > 10 && this.runAt) { const s = (this.runN * 1000) / Math.max(1, performance.now() - this.runAt); this.m.speed = this.m.speed ? this.m.speed * 0.6 + s * 0.4 : s; this.runAt = 0; }
+      else this.runAt = 0;
+    }
+    this.notify();
+    this.pump();
+  }
 
-  private async pump() {
-    if (this.pumping || this.closed) return;
-    this.pumping = true;
+  private fail(e: unknown) {
+    if (this.closed) return;
+    this.gen++;
+    this.good = 0;
+    // A phone may take the decoder back when the page was hidden. That is not the file's fault.
+    if ((e as DOMException)?.name !== 'QuotaExceededError') { this.errors++; if (this.errors === 2) this.soft = true; this.back += this.errors > 1 ? 1 : 0; }
+    this.dec = null; this.busy = this.turning = false;
+    this.seek = this.failedAt = this.target;
+    this.notify();
+    if (this.errors <= 3) setTimeout(() => this.pump(), 0);
+  }
+
+  private clear() { for (const f of this.frames) f.close(); this.frames.length = 0; this.due.length = 0; if (this.stall) { clearTimeout(this.stall); this.stall = 0; } }
+
+  private async restart() {
+    this.busy = this.turning = true;
+    const at = this.seek!, g = ++this.gen, p = this.m.packets!;
+    this.seek = null; this.low = -Infinity;
     try {
-      while (!this.closed && this.errors <= 3) {
-        if (this.seek !== null) {
-          const at = this.seek; this.seek = null;
-          this.gen++;
-          this.flushed = this.done = false; this.fed = -1; this.next = null;
-          this.clear();
-          if (this.dec && this.dec.state !== 'closed') { if (this.errors) { this.dec.close(); this.open(); } else { this.dec.reset(); this.dec.close(); this.open(); } } else this.open();
-          this.next = (await this.m.packets!.getKeyPacket(at)) ?? (await this.m.packets!.getFirstKeyPacket());
-          continue;
-        }
-        const enough = this.frames.length > this.ahead && this.ts(this.frames[0]) <= this.target + EPS;
-        if (enough || this.done) break;
-        // A jump past the next keyframe starts there instead of decoding everything between.
-        if (this.fed >= 0 && this.target > this.fed + 0.6 && this.next) {
-          const key = await this.m.packets!.getKeyPacket(this.target);
-          if (this.seek === null && key && key.timestamp > this.fed + 0.01 && key.sequenceNumber > this.next.sequenceNumber) { this.seek = this.target; continue; }
-        }
-        const dec = this.dec!;
-        if (dec.state === 'closed') { this.seek = this.target; continue; }
-        if (dec.decodeQueueSize > 4 || this.frames.length > this.ahead + 3) { await this.wait(); continue; }
-        if (this.next) {
-          const g = this.gen, pk = this.next;
-          dec.decode(pk.toEncodedVideoChunk());
-          this.fed = Math.max(this.fed, pk.timestamp);
-          const nx = await this.m.packets!.getNextPacket(pk);
-          if (g === this.gen) this.next = nx;
-        } else if (!this.flushed) {
-          this.flushed = true;
-          const g = this.gen;
-          await dec.flush().catch(() => {});
-          if (g === this.gen) { this.done = true; this.notify(); }
-        } else break;
-      }
-    } catch (e) { if (!this.closed) { this.errors++; console.warn('decode', e); this.seek = this.target; } } finally { this.pumping = false; this.notify(); }
+      const key = (await p.getKeyPacket(Math.max(0, at - this.back))) ?? (await p.getFirstKeyPacket());
+      if (g !== this.gen || this.closed) return;
+      this.clear(); this.turning = false;
+      this.eof = this.flushed = this.done = false; this.fed = -Infinity; this.fedNo = -1; this.lastStrip = this.jump = -Infinity;
+      if (this.dec && this.dec.state !== 'closed') this.dec.reset(); else this.open();
+      this.dec!.configure(decoderConfig(this.m, this.soft));
+      this.next = key;
+      this.low = key ? key.timestamp : -Infinity;
+      if (key && this.target < key.timestamp - EPS && this.target > this.m.first + this.m.base + EPS && this.target < at) this.seek = this.target; // moved back meanwhile
+      if (!key) { this.eof = this.done = true; this.notify(); }
+      this.runAt = performance.now(); this.runN = 0;
+    } catch (e) { if (g === this.gen) { this.busy = false; this.fail(e); } return; } finally { if (g === this.gen) this.busy = false; }
+    this.pump();
   }
 
-  close() { this.closed = true; this.gen++; this.clear(); if (this.dec && this.dec.state !== 'closed') this.dec.close(); this.notify(); }
+  private room() {
+    const have = this.frames.length, rush = this.m.info.width * this.m.info.height > 2.3e6 ? 3 : tune.limits.rush; // big pictures fill memory fast
+    if (this.dec!.decodeQueueSize > (this.fed <= this.target ? rush : 3)) return false;
+    // On the way to the target nothing is kept, so only the queue limits how much goes in.
+    if (!have || this.fed <= this.target) return this.due.length < this.m.lag + 3 + rush || this.starve();
+    return have + this.due.length <= this.ahead + this.m.lag || (have <= this.ahead && this.starve());
+  }
+  /** Nothing comes out although the decoder has all it may have: it wants more before giving the first picture. */
+  private starve() {
+    if (this.m.lag < 24) this.stall ||= setTimeout(() => { this.stall = 0; if (this.closed || !this.due.length) return; this.m.lag = Math.min(24, this.m.lag + 3); this.pump(); }, 60);
+    return false;
+  }
+
+  private pump() {
+    if (this.busy || this.closed || !this.started || this.errors > 3) return;
+    if (this.seek !== null) { void this.restart(); return; }
+    const dec = this.dec, pk = this.next;
+    if (!dec) return;
+    if (dec.state === 'closed') { this.seek = this.target; void this.restart(); return; }
+    if (this.done) return;
+    if (!pk) {
+      if (this.eof && !this.flushed) {
+        this.flushed = true;
+        const g = this.gen;
+        dec.flush().then(() => { if (g === this.gen) { this.done = true; this.due.length = 0; this.notify(); } }, () => {});
+      }
+      return;
+    }
+    // A jump past a later keyframe starts there instead of decoding everything between.
+    if (this.target > this.fed + 0.4 && this.target > this.jump + 0.2 && this.fed > -Infinity) {
+      this.jump = this.target; this.busy = true;
+      const g = this.gen;
+      this.m.packets!.getKeyPacket(this.target, META).then((k) => { if (g !== this.gen) return; this.busy = false; if (this.seek === null && k && k.sequenceNumber > pk.sequenceNumber && k.timestamp > this.fed) this.seek = this.target; this.pump(); }, () => { if (g === this.gen) { this.busy = false; this.pump(); } });
+      return;
+    }
+    if (!this.room()) return;
+    const g = this.gen;
+    this.busy = true;
+    try {
+      this.due.push({ us: pk.microsecondTimestamp, n: this.n++ });
+      dec.decode(pk.toEncodedVideoChunk());
+    } catch (e) { this.busy = false; this.fail(e); return; }
+    this.fed = Math.max(this.fed, pk.timestamp); this.fedNo = pk.sequenceNumber;
+    this.m.packets!.getNextPacket(pk).then((nx) => {
+      if (g !== this.gen) return;
+      this.busy = false; this.next = nx; if (!nx) this.eof = true;
+      this.pump();
+    }, (e) => { if (g === this.gen) { this.busy = false; this.fail(e); } });
+  }
+
+  /** Every picture in order, for making a light copy. */
+  async *all(from = 0): AsyncGenerator<{ f: VideoFrame; ts: number }> {
+    let t = from;
+    for (;;) {
+      await this.exact(t);
+      const f = this.pick(this.at(t));
+      if (!f || this.closed || this.errors > 3) return;
+      yield { f, ts: f.timestamp / 1e6 - this.m.base };
+      if (this.closed) return;
+      while (this.frames[this.frames.length - 1] === f && !this.done && !this.closed && this.errors <= 3) { await this.wait(); this.pump(); }
+      const nx = this.frames[this.frames.indexOf(f) + 1];
+      if (!nx) return;
+      t = nx.timestamp / 1e6 - this.m.base;
+    }
+  }
+
+  close() { if (this.closed) return; this.closed = true; this.gen++; this.clear(); if (this.dec && this.dec.state !== 'closed') this.dec.close(); this.dec = null; this.notify(); }
 }
 
 /** For reversed clips: decodes short windows and keeps their pictures as bitmaps. */
 export class ReverseSource implements Source {
-  private wins = new Map<number, { ts: number; img: ImageBitmap }[] | Promise<void>>();
+  private wins = new Map<number, Shot[] | Promise<void>>();
   private closed = false;
   private chain: Promise<void> = Promise.resolve();
+  private src: FrameSource;
   static LEN = 0.4;
-  constructor(private m: Media, private maxSide = 1280) {}
+  constructor(readonly m: Media, private maxSide = 1280, private keep = 3) { this.src = new FrameSource(m, 2); }
   private idx(t: number) { return Math.floor(Math.max(this.m.first, t) / ReverseSource.LEN); }
 
   private load(i: number): Promise<void> {
     const w = this.wins.get(i);
     if (Array.isArray(w)) return Promise.resolve();
     if (w) return w;
-    const p = this.chain.then(() => (this.closed ? undefined : this.decode(i)));
-    this.chain = p.catch(() => {});
+    // The promise doubles as a ticket: once the window is dropped or asked for anew, the old job does nothing.
+    const p: Promise<void> = this.chain.then(() => (this.closed || this.wins.get(i) !== p ? undefined : this.decode(i, () => this.closed || this.wins.get(i) !== p))).catch(() => { if (this.wins.get(i) === p) this.wins.delete(i); });
+    this.chain = p;
     this.wins.set(i, p);
     return p;
   }
 
-  private async decode(i: number) {
-    const from = i * ReverseSource.LEN, to = from + ReverseSource.LEN;
-    const out: { ts: number; img: ImageBitmap }[] = [];
-    const jobs: Promise<void>[] = [];
-    let before: VideoFrame | null = null;
-    const c = this.m.config!, W = c.codedWidth!, H = c.codedHeight!, s = Math.min(1, this.maxSide / Math.max(W, H));
-    const keep = (f: VideoFrame) => { const ts = f.timestamp / 1e6; jobs.push(createImageBitmap(f, { resizeWidth: Math.round(W * s), resizeHeight: Math.round(H * s) }).then((img) => { out.push({ ts, img }); f.close(); })); };
-    const dec = new VideoDecoder({
-      output: (f) => {
-        const ts = f.timestamp / 1e6;
-        if (ts < from + EPS) { before?.close(); before = f; } else if (ts < to + EPS) keep(f); else f.close();
-      },
-      error: (e) => console.warn('reverse', e),
-    });
-    dec.configure(decoderConfig(this.m, false));
-    let pk = (await this.m.packets!.getKeyPacket(Math.max(from, this.m.first))) ?? (await this.m.packets!.getFirstKeyPacket());
-    let past = 0;
-    while (pk && !this.closed && past < 8) {
-      if (dec.decodeQueueSize > 8) { await new Promise<void>((r) => { dec.ondequeue = () => r(); setTimeout(r, 50); }); continue; }
-      dec.decode(pk.toEncodedVideoChunk());
-      if (pk.timestamp >= to) past++;
-      pk = await this.m.packets!.getNextPacket(pk);
+  private async decode(i: number, stop: () => boolean) {
+    const from = Math.max(this.m.first, i * ReverseSource.LEN), to = (i + 1) * ReverseSource.LEN, out: Shot[] = [];
+    for await (const { f, ts } of this.src.all(from)) {
+      if (ts >= to - EPS || stop()) break;
+      const img = shrink(f, this.maxSide);
+      out.push({ ts, img, key: `r${this.m.info.id}:${Math.round(ts * 1e6)}` });
     }
-    await dec.flush().catch(() => {});
-    dec.close();
-    if (before) keep(before);
-    await Promise.all(jobs);
-    out.sort((a, b) => a.ts - b.ts);
-    if (this.closed) { for (const o of out) o.img.close(); return; }
+    if (stop()) { for (const o of out) (o.img as ImageBitmap).close(); return; }
     this.wins.set(i, out);
   }
 
   want(t: number) {
     const i = this.idx(t);
-    void this.load(i);
-    if (i > 0) void this.load(i - 1);
-    if (i > 1) void this.load(i - 2);
-    for (const [k, w] of this.wins) if (Array.isArray(w) && (k > i + 1 || k < i - 3)) { for (const o of w) o.img.close(); this.wins.delete(k); }
+    // Forget what fell out of reach first, waiting windows included, so a jump does not wait for old work.
+    for (const [k, w] of this.wins) if (k > i + 1 || k <= i - this.keep) { if (Array.isArray(w)) for (const o of w) o.img.close(); this.wins.delete(k); }
+    for (let k = i; k > i - this.keep && k >= 0; k--) void this.load(k);
   }
   best(t: number) {
     for (const i of [this.idx(t), this.idx(t) + 1, this.idx(t) - 1]) {
       const w = this.wins.get(i);
-      if (Array.isArray(w) && w.length) { let hit = w[0]; for (const o of w) if (o.ts <= t + EPS) hit = o; return { img: hit.img, key: `r${hit.ts}` }; }
+      if (Array.isArray(w) && w.length) { let hit = w[0]; for (const o of w) if (o.ts <= t + EPS) hit = o; return hit; }
     }
     return null;
   }
-  async exact(t: number) { this.want(t); await this.load(this.idx(t)); }
-  close() { this.closed = true; for (const w of this.wins.values()) if (Array.isArray(w)) for (const o of w) o.img.close(); this.wins.clear(); }
+  late(t: number) { return !Array.isArray(this.wins.get(this.idx(t))); }
+  async exact(t: number, stop?: () => boolean) { this.want(t); const i = this.idx(t); await Promise.race([this.load(i), new Promise<void>((r) => { const k = setInterval(() => { if (this.closed || stop?.() || Array.isArray(this.wins.get(i))) { clearInterval(k); r(); } }, 40); })]); }
+  poke() { this.src.poke(); }
+  close() { this.closed = true; this.src.close(); for (const w of this.wins.values()) if (Array.isArray(w)) for (const o of w) o.img.close(); this.wins.clear(); }
 }
 
 // ---------- audio ----------
 
-interface Pcm { read(from: number, to: number): Promise<{ at: number; l: Float32Array; r: Float32Array }[]> }
+type Piece = { at: number; l: Float32Array; r: Float32Array };
+interface Pcm { read(from: number, to: number): Promise<Piece[]> }
 
 class TrackPcm implements Pcm {
   private sink: AudioSampleSink;
-  constructor(t: InputAudioTrack) { this.sink = new AudioSampleSink(t); }
+  constructor(t: InputAudioTrack, private base: number) { this.sink = new AudioSampleSink(t); }
   async read(from: number, to: number) {
-    const out: { at: number; l: Float32Array; r: Float32Array }[] = [];
-    for await (const s of this.sink.samples(Math.max(0, from), to)) {
-      const l = new Float32Array(s.numberOfFrames);
-      s.copyTo(l, { planeIndex: 0, format: 'f32-planar' });
-      let r = l;
-      if (s.numberOfChannels > 1) { r = new Float32Array(s.numberOfFrames); s.copyTo(r, { planeIndex: 1, format: 'f32-planar' }); }
-      out.push({ at: s.timestamp, l, r });
+    const out: Piece[] = [];
+    for await (const s of this.sink.samples(from + this.base, to + this.base)) {
+      const [l, r] = stereo(s.numberOfChannels, s.numberOfFrames, (planeIndex, into) => s.copyTo(into, { planeIndex, format: 'f32-planar' }));
+      out.push({ at: s.timestamp - this.base, l, r });
       s.close();
     }
     return out;
   }
 }
 
-/** Whole-file audio decoded elsewhere, for browsers without an audio decoder in workers. */
+/** Cuts the wanted seconds of compressed sound into a tiny file of its own and lets the page decode that. */
+class PagePcm implements Pcm {
+  private sink: EncodedPacketSink;
+  private mp4 = false;
+  constructor(private t: InputAudioTrack, private codec: AudioCodec, private base: number, private rate: number) { this.sink = new EncodedPacketSink(t); }
+
+  async read(from: number, to: number): Promise<Piece[]> {
+    const list: EncodedPacket[] = [];
+    let pk = (await this.sink.getPacket(Math.max(0, from + this.base - 0.06))) ?? (await this.sink.getFirstPacket());
+    while (pk && pk.timestamp < to + this.base) { list.push(pk); pk = await this.sink.getNextPacket(pk); }
+    if (!list.length) return [];
+    const last = list[list.length - 1], secs = last.timestamp + last.duration - list[0].timestamp;
+    for (const mp4 of this.mp4 ? [true] : [false, true]) try {
+      const { l, r, rate } = await pageDecode!(await this.wrap(list, mp4), this.rate);
+      this.mp4 = mp4;
+      // Decoders may swallow the start of a stream. What is missing went missing at the front.
+      const lost = Math.max(0, secs - l.length / rate);
+      return [{ at: list[0].timestamp - this.base + (lost > 0.002 ? lost : 0), l: rate === this.rate ? l : resample(l, rate, this.rate), r: rate === this.rate ? r : resample(r, rate, this.rate) }];
+    } catch (e) { if (mp4) { console.warn('sound', e); return []; } }
+    return [];
+  }
+
+  private async wrap(list: EncodedPacket[], mp4: boolean) {
+    const target = new BufferTarget(), format = !mp4 && this.codec === 'aac' ? new AdtsOutputFormat() : !mp4 && this.codec === 'mp3' ? new Mp3OutputFormat({ xingHeader: false }) : new Mp4OutputFormat({ fastStart: 'in-memory' });
+    const out = new Output({ format, target }), src = new EncodedAudioPacketSource(this.codec), t0 = list[0].timestamp;
+    let decoderConfig = (await this.t.getDecoderConfig())!;
+    if (this.codec === 'opus' && decoderConfig.description) {
+      // The header says how much to skip at the start of the recording. This piece starts elsewhere, so skip nothing.
+      const d = decoderConfig.description as ArrayBuffer | ArrayBufferView, h = (ArrayBuffer.isView(d) ? new Uint8Array(d.buffer, d.byteOffset, d.byteLength) : new Uint8Array(d)).slice(); h[10] = h[11] = 0;
+      decoderConfig = { ...decoderConfig, description: h };
+    }
+    out.addAudioTrack(src);
+    await out.start();
+    let first = true;
+    for (const p of list) { await src.add(p.clone({ timestamp: p.timestamp - t0 }), first ? { decoderConfig } : undefined); first = false; }
+    await out.finalize();
+    return target.buffer!;
+  }
+}
+const resample = (x: Float32Array, from: number, to: number) => { const n = Math.round((x.length * to) / from), o = new Float32Array(n), k = from / to; for (let i = 0; i < n; i++) { const p = i * k, j = Math.floor(p), f = p - j; o[i] = x[j] + ((x[j + 1] ?? x[j]) - x[j]) * f; } return o; };
+
+/** Whole-file sound decoded elsewhere. */
 export class BufferPcm implements Pcm {
   constructor(private l: Float32Array, private r: Float32Array, private rate: number) {}
   async read(from: number, to: number) { const a = Math.max(0, Math.floor(from * this.rate)), b = Math.min(this.l.length, Math.ceil(to * this.rate)); return b > a ? [{ at: a / this.rate, l: this.l.subarray(a, b), r: this.r.subarray(a, b) }] : []; }
 }
 
 const CHUNK = 2; // seconds
-/** Random access to decoded sound through a small cache of two-second chunks. */
+/** Random access to decoded sound through a small cache of two-second chunks, shared by all files. */
 export class AudioReader {
   private chunks = new Map<number, { l: Float32Array; r: Float32Array; used: number }>();
   private loading = new Map<number, Promise<void>>();
-  private tick = 0;
+  private static all = new Set<AudioReader>();
+  private static bytes = 0;
+  private static tick = 0;
   constructor(private pcm: Pcm, public rate: number) {}
 
   async ensure(from: number, to: number) {
-    const jobs: Promise<void>[] = [];
-    for (let i = Math.max(0, Math.floor(from / CHUNK)); i <= Math.floor(Math.max(0, to) / CHUNK); i++) if (!this.chunks.has(i)) jobs.push(this.load(i));
-    if (jobs.length) await Promise.all(jobs);
+    let jobs: Promise<void>[] | null = null;
+    for (let i = Math.max(0, Math.floor(from / CHUNK)); i <= Math.floor(Math.max(0, to) / CHUNK); i++) { const c = this.chunks.get(i); if (c) c.used = ++AudioReader.tick; else (jobs ??= []).push(this.load(i)); }
+    if (jobs) await Promise.all(jobs);
   }
 
   private load(i: number) {
@@ -310,30 +572,55 @@ export class AudioReader {
           const a = Math.max(0, -off), b = Math.min(s.l.length, n - off);
           if (b > a) { l.set(s.l.subarray(a, b), off + a); r.set(s.r.subarray(a, b), off + a); }
         }
-        this.chunks.set(i, { l, r, used: this.tick });
-        if (this.chunks.size > 14) { let old = -1, u = Infinity; for (const [k, c] of this.chunks) if (c.used < u && k !== i) { u = c.used; old = k; } this.chunks.delete(old); }
+        this.chunks.set(i, { l, r, used: ++AudioReader.tick });
+        AudioReader.all.add(this); AudioReader.bytes += n * 8;
+        AudioReader.evict();
       })().finally(() => this.loading.delete(i));
       this.loading.set(i, p);
     }
     return p;
   }
+  private static evict() {
+    while (this.bytes > tune.limits.sound * MB) {
+      let who: AudioReader | null = null, at = -1, old = this.tick - 24; // never the ones in use for the block being mixed
+      for (const a of this.all) for (const [k, c] of a.chunks) if (c.used < old) { old = c.used; who = a; at = k; }
+      if (!who) return;
+      this.bytes -= who.chunks.get(at)!.l.length * 8; who.chunks.delete(at);
+    }
+  }
+  close() { for (const c of this.chunks.values()) AudioReader.bytes -= c.l.length * 8; this.chunks.clear(); AudioReader.all.delete(this); }
 
   /** Copies samples `from + i * step` (seconds) into out, with cubic interpolation. */
   sample(from: number, step: number, n: number, L: Float32Array, R: Float32Array, off = 0) {
-    this.tick++;
-    const N = Math.round(CHUNK * this.rate), sr = this.rate;
-    let ci = -1, c: { l: Float32Array; r: Float32Array; used: number } | undefined;
-    const get = (i: number, ch: 0 | 1) => { const k = Math.floor(i / N); if (k !== ci) { ci = k; c = this.chunks.get(k); if (c) c.used = this.tick; } return c ? (ch ? c.r : c.l)[i - k * N] : 0; };
-    for (let i = 0; i < n; i++) {
-      const x = (from + i * step) * sr;
-      if (x < 0) { L[off + i] = R[off + i] = 0; continue; }
-      const j = Math.floor(x), f = x - j;
-      for (const ch of [0, 1] as const) {
-        const b = get(j, ch);
-        let v = b;
-        if (f > 1e-4) { const a = j > 0 ? get(j - 1, ch) : b, q = get(j + 1, ch), d = get(j + 2, ch); v = b + 0.5 * f * (q - a + f * (2 * a - 5 * b + 4 * q - d + f * (3 * (b - q) + d - a))); }
-        (ch ? R : L)[off + i] = v;
+    const N = Math.round(CHUNK * this.rate), sr = this.rate, dx = step * sr, x0 = from * sr;
+    let i = 0;
+    while (i < n) {
+      const x = x0 + i * dx;
+      if (x < 0) { L[off + i] = R[off + i] = 0; i++; continue; }
+      const j = Math.floor(x + 1e-6), k = Math.floor(j / N), o = j - k * N, c = this.chunks.get(k);
+      // How many samples can be read before leaving this chunk? Those need no checks.
+      const run = dx > 0 ? Math.min(n - i, Math.floor((N - 4 - o) / dx)) : dx < 0 ? Math.min(n - i, Math.floor((o - 2) / -dx)) : n - i;
+      if (run > 0 && o >= 2 && o < N - 3) {
+        if (!c) { L.fill(0, off + i, off + i + run); R.fill(0, off + i, off + i + run); i += run; continue; }
+        c.used = AudioReader.tick;
+        const l = c.l, r = c.r, y = x - k * N;
+        if (Math.abs(dx - 1) < 1e-9 && Math.abs(y - o) < 1e-3) { L.set(l.subarray(o, o + run), off + i); if (R !== L) R.set(r.subarray(o, o + run), off + i); } else for (let q = 0; q < run; q++) {
+          const p = y + q * dx, a = Math.floor(p), f = p - a, h = 0.5 * f;
+          let e0 = l[a - 1], e1 = l[a], e2 = l[a + 1], e3 = l[a + 2];
+          L[off + i + q] = e1 + h * (e2 - e0 + f * (2 * e0 - 5 * e1 + 4 * e2 - e3 + f * (3 * (e1 - e2) + e3 - e0)));
+          e0 = r[a - 1]; e1 = r[a]; e2 = r[a + 1]; e3 = r[a + 2];
+          R[off + i + q] = e1 + h * (e2 - e0 + f * (2 * e0 - 5 * e1 + 4 * e2 - e3 + f * (3 * (e1 - e2) + e3 - e0)));
+        }
+        i += run; continue;
       }
+      // At the seam between two chunks: one sample at a time.
+      const f = Math.max(0, x - j);
+      for (const ch of [0, 1] as const) {
+        const g = (z: number) => { if (z < 0) z = 0; const q = this.chunks.get(Math.floor(z / N)); return q ? (ch ? q.r : q.l)[z - Math.floor(z / N) * N] : 0; };
+        const a = g(j - 1), b = g(j), q = g(j + 1), d = g(j + 2);
+        (ch ? R : L)[off + i] = b + 0.5 * f * (q - a + f * (2 * a - 5 * b + 4 * q - d + f * (3 * (b - q) + d - a)));
+      }
+      i++;
     }
   }
 }

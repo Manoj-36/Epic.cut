@@ -3,9 +3,9 @@ import { BufferTarget, Mp4OutputFormat, Output, VideoSample, VideoSampleSource, 
 import { QUAD } from './shaders.ts';
 
 const FRAG = `#version 300 es
-precision highp float; in vec2 uv; out vec4 o; uniform float t; uniform int s;
+precision highp float; in vec2 uv; out vec4 o; uniform float t; uniform int s; uniform sampler2D z;
 float h(vec2 p){ p=fract(p*vec2(123.3,456.2)); p+=dot(p,p+45.3); return fract(p.x*p.y); }
-float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
+float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return texture(z,(i+f+.5)/256.).r; } // smooth noise from a table: one read instead of four sums
 float fb(vec2 p){ float r=0.,a=.5; for(int i=0;i<5;i++){ r+=a*n(p); p=p*2.03+7.; a*=.5; } return r; }
 void main(){
   vec2 p=vec2(uv.x-.5,(1.-uv.y)-.5)*vec2(9./16.,1.); vec3 c;
@@ -27,14 +27,16 @@ void main(){
   c*=1.-.35*dot(uv-.5,uv-.5)*2.; o=vec4(pow(clamp(c,0.,1.),vec3(.95)),1.);
 }`;
 
-export const makeDemo = async (progress: (v: number) => void) => {
-  const W = 720, H = 1280, FPS = 30, SECS = 4;
+export const makeDemo = async (progress: (v: number) => void, light = false) => {
+  const W = light ? 540 : 720, H = light ? 960 : 1280, FPS = light ? 24 : 30, SECS = light ? 3 : 4; // a weak phone draws these for half as long
   const cv = new OffscreenCanvas(W, H), gl = cv.getContext('webgl2', { alpha: false })!;
   const p = gl.createProgram()!;
   for (const [ty, src] of [[gl.VERTEX_SHADER, QUAD], [gl.FRAGMENT_SHADER, FRAG]] as const) { const s = gl.createShader(ty)!; gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? ''); gl.attachShader(p, s); }
   gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); gl.useProgram(p);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const table = Uint8Array.from({ length: 65536 }, (_, i) => { const x = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return (x - Math.floor(x)) * 255; });
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 256, 256, 0, gl.RED, gl.UNSIGNED_BYTE, table); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.uniformMatrix3fv(gl.getUniformLocation(p, 'u_m'), false, [2, 0, 0, 0, -2, 0, -1, 1, 1]);
   const avc = await canEncodeVideo('avc', { width: W, height: H });
   const names = ['Sunrise hills', 'Night drive', 'Shoreline'], out: { name: string; blob: Blob }[] = [];

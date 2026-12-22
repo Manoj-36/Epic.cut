@@ -2,152 +2,268 @@
 // The engine. Everything heavy happens here, off the page's own thread: reading files, decoding,
 // drawing, mixing sound, thumbnails, analysis and export. The page only sends the project and the playhead.
 import { type Clip, type Project, clamp, clipEnd, mainTrack, projectDuration, sourceTime, spanFraction } from '../core/model.ts';
-import { AudioReader, BufferPcm, FrameSource, Media, ReverseSource, type Source } from './media.ts';
+import { FrameSource, Media, ReverseSource, type Shot, type Source, setPageDecoder, tune } from './media.ts';
 import { Compositor, type Picture } from './compositor.ts';
+import { type Device, EXPORT_LIMITS, LIMITS, guess, measureDraw, update } from './device.ts';
+import { Proxies } from './proxy.ts';
 import { Mixer, RATE } from './mixer.ts';
 import { Peaks } from './analyze.ts';
 import { Cutout } from './cutout.ts';
 import { loadFonts } from './fonts.ts';
 import { exportProject } from './export.ts';
+import { frameSize } from './sizes.ts';
 import { makeDemo } from './demo.ts';
 import { scanClip, studyVideo } from './study.ts';
 import type { FromWorker, ToWorker } from './protocol.ts';
-import { AudioSampleSink } from 'mediabunny';
 
 declare const self: DedicatedWorkerGlobalScope;
 const post = (m: FromWorker, tr: Transferable[] = []) => self.postMessage(m, tr);
+let grumbled = -1e9;
+/** Tells the page that drawing failed, but not sixty times a second. */
+const grumble = (e: unknown) => { console.error(e); const n = performance.now(); if (n - grumbled > 15000) { grumbled = n; post({ type: 'note', key: 'draw', message: String((e as Error).message ?? e) }); } };
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+/** One open decoder and what it last showed. Two clips that follow each other without a gap share one. */
+interface Entry { s: Source; m: Media; key: string; used: number; pic: Picture | null; shown: number }
 
 export class Engine {
   comp!: Compositor;
   medias = new Map<string, Media>();
   project: Project | null = null;
-  sources = new Map<string, { s: Source; key: string; used: number; last: Picture | null }>();
+  sources = new Map<string, Entry>();
   mixer = new Mixer((id) => this.medias.get(id)?.audioReader ?? null);
   base = '';
   exporting = false;
+  /** Paused and settled: use originals even where a light copy exists. */
+  full = false;
+  /** Scrubbing: small stand-in pictures are welcome while the exact one is on its way. */
+  loose = false;
   private cutoutLoad: Promise<void> | null = null;
+  private near = new Set<string>();
 
   /** Source time to show, held inside the file so transitions can borrow or freeze frames past a cut. */
   srcAt(c: Clip, t: number) {
     const m = this.medias.get(c.assetId!);
     return clamp(sourceTime(c, t), 0, Math.max(0, (m?.info.duration ?? 1e9) - 0.001));
   }
+  /** The file to read for a clip: the light copy while things move, the original otherwise. */
+  private view(m: Media) { return this.full || !m.proxy ? m : m.proxy; }
 
-  source(c: Clip): { s: Source; key: string; used: number; last: Picture | null } | null {
-    const m = this.medias.get(c.assetId!);
-    if (!m?.packets) return null;
-    const key = `${c.assetId}|${c.reverse && !c.still}`;
-    let e = this.sources.get(c.id);
-    if (!e || e.key !== key) {
-      e?.s.close();
-      e = { s: c.reverse && !c.still ? new ReverseSource(m, this.exporting ? 4096 : 1280) : new FrameSource(m, this.exporting ? 6 : 4), key, used: 0, last: null };
-      this.sources.set(c.id, e);
+  source(c: Clip): Entry | null {
+    const o = this.medias.get(c.assetId!);
+    if (!o?.packets) return null;
+    const m = this.view(o), back = c.reverse && !c.still, id = m === o && o.proxy ? `${c.id}#` : c.id, key = `${m.info.id}|${back}`;
+    let e = this.sources.get(id);
+    if (!e || e.key !== key || e.m !== m) {
+      if (e) { this.sources.delete(id); this.release(e); }
+      e = (back ? null : this.follow(c, key) ?? this.spare(key)) ?? { s: back ? new ReverseSource(m, tune.limits.reverse, this.exporting ? 2 : 3) : new FrameSource(m, tune.limits.ahead), m, key, used: 0, pic: null, shown: -1 };
+      this.sources.set(id, e);
     }
     e.used = performance.now();
     return e;
   }
+  /** A cut inside one take needs no second decoder: the one already running simply carries on. */
+  private follow(c: Clip, key: string): Entry | null {
+    if (c.trans || !this.project) return null;
+    for (const tk of this.project.tracks) {
+      const i = tk.clips.indexOf(c), p = tk.clips[i - 1];
+      if (i <= 0 || p.assetId !== c.assetId || p.reverse || Math.abs(clipEnd(p) - c.start) > 1e-3) continue;
+      const e = this.sources.get(p.id);
+      return e && e.key === key && Math.abs(sourceTime(p, clipEnd(p) - 1e-6) - sourceTime(c, c.start)) < 0.05 ? e : null;
+    }
+    return null;
+  }
+  /** Reuses a decoder of the same file that no visible clip needs any more. */
+  private spare(key: string): Entry | null {
+    for (const [id, e] of this.sources) if (e.key === key && !this.near.has(id.replace('#', '')) && !this.shared(e, id)) { this.sources.delete(id); return e; }
+    return null;
+  }
+  private shared(e: Entry, id: string) { for (const [k, x] of this.sources) if (x === e && k !== id) return true; return false; }
+  private release(e: Entry) { for (const x of this.sources.values()) if (x === e) return; e.s.close(); }
 
   late = 0;
   pics = (c: Clip, t: number): Picture | null => {
     const m = this.medias.get(c.assetId!);
     if (!m) return null;
-    if (m.image) return { img: m.image, w: m.image.width, h: m.image.height, rotation: 0, key: 'image' };
+    if (m.info.kind === 'image') { m.used = performance.now(); if (!m.image) { void m.picture()?.then(() => { if (!playing) void still(); }); return this.held(m); } return this.photo(m); }
     const e = this.source(c);
     if (!e) return null;
     const st = this.srcAt(c, t);
     e.s.want(st);
-    const b = e.s.best(st);
+    let b: Shot | null = e.s.best(st);
+    if (this.loose) b = this.stand(e, b, st);
+    if (e.s.late(st)) this.late++;
     // Nothing decoded yet: keep showing the texture from last time rather than a black flash.
-    if (!b) { this.late++; return e.last && { ...e.last, img: null }; }
-    const cfg = m.config!;
-    e.last = { img: b.img, w: b.img instanceof ImageBitmap ? b.img.width : b.img.displayWidth, h: b.img instanceof ImageBitmap ? b.img.height : b.img.displayHeight, rotation: m.info.rotation, key: `${e.key}${b.key}` };
-    void cfg;
-    return e.last;
+    if (!b) { if (e.pic) e.pic.img = null; return e.pic; }
+    const p = (e.pic ??= { img: null, w: 0, h: 0, rotation: 0, key: '' });
+    p.img = b.img; p.key = b.key; p.rotation = m.info.rotation; e.shown = b.ts;
+    if (b.img instanceof ImageBitmap) { p.w = b.img.width; p.h = b.img.height; } else { p.w = b.img.displayWidth; p.h = b.img.displayHeight; }
+    return p;
   };
+  private photos = new WeakMap<Media, Picture>();
+  private photo(m: Media) { const i = m.image!, p: Picture = this.photos.get(m) ?? { img: i, w: i.width, h: i.height, rotation: 0, key: `image${m.info.id}` }; p.img = i; this.photos.set(m, p); return p; }
+  private held(m: Media) { const p = this.photos.get(m); if (p) p.img = null; return p ?? null; }
 
-  /** Clips whose picture is on screen at t, counting both sides of a transition. */
+  private spot: Shot = { img: null as never, key: '', ts: 0 };
+  /** While scrubbing: whichever is closest of the decoded picture, a small kept one, and what is already on screen. */
+  private stand(e: Entry, b: Shot | null, st: number): Shot | null {
+    const near = e.m.strip.near(st), half = 0.5 / (e.m.info.fps || 30);
+    let d = e.pic && e.shown >= 0 ? Math.abs(e.shown - st) - half : Infinity, out: Shot | null = null;
+    if (b && Math.abs(b.ts - st) <= Math.min(d, 1e9)) { d = Math.abs(b.ts - st); out = b; }
+    if (near && Math.abs(near.ts - st) < d - half) { const s = this.spot; s.img = near.img; s.ts = near.ts; s.key = `s${e.m.info.id}:${near.ts}`; out = s; }
+    return out;
+  }
+  /** True when drawing now would bring some clip closer to its right picture. */
+  closer(p: Project, t: number) { for (const c of this.visible(p, t)) { const e = this.source(c); if (e) { const st = this.srcAt(c, t); if (this.stand(e, e.s.best(st), st)) return true; } } return false; }
+
+  private seen: Clip[] = [];
+  /** Clips with a file whose picture is on screen at t, counting both sides of a transition. */
   visible(p: Project, t: number): Clip[] {
-    const out: Clip[] = [];
+    const out = this.seen; out.length = 0;
     for (const tk of p.tracks) {
       if (tk.kind === 'audio' || tk.hidden) continue;
-      tk.clips.forEach((c, i) => {
-        if (c.kind !== 'video') return;
+      for (let i = 0; i < tk.clips.length; i++) {
+        const c = tk.clips[i];
+        if (c.kind !== 'video' && c.kind !== 'image') continue;
         const nx = tk.kind === 'main' ? tk.clips[i + 1]?.trans : null;
         const a = c.start - (tk.kind === 'main' && c.trans ? c.trans.dur / 2 : 0), b = clipEnd(c) + (nx ? nx.dur / 2 : 0);
         if (t >= a - 1e-6 && t < b) out.push(c);
-      });
+      }
     }
     return out;
   }
 
   /** Opens decoders for clips about to start, and closes those left behind. */
-  warm(p: Project, t: number, playing: boolean) {
-    const near = new Set(this.visible(p, t).map((c) => c.id));
-    if (playing) for (const tk of p.tracks) if (tk.kind !== 'audio' && !tk.hidden) for (const c of tk.clips) {
-      if (c.kind !== 'video') continue;
+  warm(p: Project, t: number, moving: boolean) {
+    const near = this.near; near.clear();
+    for (const c of this.visible(p, t)) near.add(c.id);
+    const busyWith = near.size;
+    if (moving) for (const tk of p.tracks) if (tk.kind !== 'audio' && !tk.hidden) for (const c of tk.clips) {
+      if (c.start > t + 2) break;
+      if ((c.kind !== 'video' && c.kind !== 'image') || near.has(c.id)) continue;
       const at = c.start - (c.trans ? c.trans.dur / 2 : 0);
-      if (at > t && at < t + 1.3) { near.add(c.id); const e = this.source(c); e?.s.want(this.srcAt(c, at)); }
+      if (at <= t || at > t + 1.3) continue;
+      const m = this.medias.get(c.assetId!);
+      if (c.kind === 'image') { void m?.picture(); near.add(c.id); continue; }
+      if (busyWith && near.size >= tune.limits.decoders && !this.sources.has(c.id)) continue;
+      near.add(c.id);
+      const e = this.source(c);
+      if (e && !this.shared(e, c.id)) e.s.want(this.srcAt(c, at));
     }
-    const spare = [...this.sources].filter(([id]) => !near.has(id)).sort((a, b) => b[1].used - a[1].used);
-    for (const [id, e] of spare.slice(playing ? 0 : 2)) { e.s.close(); this.sources.delete(id); }
+    if (this.sources.size > near.size) {
+      const keep = moving ? 0 : Math.max(0, tune.limits.decoders - near.size);
+      const spare = [...this.sources].filter(([id]) => !near.has(id.replace('#', '')) || (id.endsWith('#') && !this.full)).sort((a, b) => b[1].used - a[1].used);
+      for (const [id, e] of spare.slice(keep)) { this.sources.delete(id); this.release(e); }
+    }
+    this.roomForPhotos();
+  }
+  /** Closes the photos not seen for longest when they take more memory than this device should give them. */
+  private roomForPhotos() {
+    let sum = 0;
+    for (const m of this.medias.values()) if (m.image) sum += m.image.width * m.image.height * 4;
+    while (sum > tune.limits.images * 2 ** 20) {
+      let old: Media | null = null; const now = performance.now();
+      for (const m of this.medias.values()) if (m.image && m.used < now - 1500 && (!old || m.used < old.used)) old = m;
+      if (!old) return;
+      sum -= old.image!.width * old.image!.height * 4; old.dropImage();
+    }
   }
 
   async exact(p: Project, t: number, stop?: () => boolean) {
-    if (p.tracks.some((k) => k.clips.some((c) => c.cutout))) await this.needCutout();
-    await Promise.all(this.visible(p, t).map((c) => this.source(c)?.s.exact(this.srcAt(c, t), stop)));
+    for (const k of p.tracks) if (k.clips.some((c) => c.cutout)) { await this.needCutout(); break; }
+    await Promise.all(this.visible(p, t).map((c) => (c.kind === 'image' ? this.medias.get(c.assetId!)?.picture() : this.source(c)?.s.exact(this.srcAt(c, t), stop))));
   }
+  poke() { for (const e of this.sources.values()) e.s.poke(); }
+  /** While scrubbing, decoders leave small copies of what they pass. */
+  trail(on: boolean) { for (const e of this.sources.values()) if (e.s instanceof FrameSource) e.s.trail = on && !e.m.info.id.startsWith('light-') && e.m.gop > 0.7; }
 
   needCutout() {
     return (this.cutoutLoad ??= Cutout.load(this.comp.gl, new URL('models/segmenter.bin', this.base).href).then((c) => { this.comp.cutout = c; }, (e) => post({ type: 'note', key: 'cutout', message: String(e.message ?? e) })));
   }
+  /** The graphics chip was reset (common on phones after a while in the background): everything on it is gone. */
+  restored() { this.cutoutLoad = null; this.comp.cutout = null; }
 
   async add(id: string, blob: Blob, name: string, known?: Media['info']) {
     const m = await Media.open(blob, name, id, known);
+    this.medias.get(id)?.close();
     this.medias.set(id, m);
-    if (m.info.hasAudio && !m.audioReader) post({ type: 'needPcm', asset: id });
     return m.info;
+  }
+  forget(id: string) {
+    const m = this.medias.get(id);
+    if (!m) return;
+    for (const [k, e] of this.sources) if (e.m === m || e.m === m.proxy) { this.sources.delete(k); this.release(e); }
+    m.audioReader?.close(); m.close(); this.medias.delete(id);
   }
 }
 
 const eng = new Engine();
+let device: Device = guess();
+tune.limits = LIMITS[device.tier];
+const learn = (o: Partial<Device>) => { const was = device.tier; device = update(device, o); if (!eng.exporting) tune.limits = LIMITS[device.tier]; if (eng.comp) eng.comp.blurMax = tune.limits.blur; post({ type: 'device', device }); if (was !== device.tier && !playing) void still(); };
 let view = { w: 540, h: 960 };
-let quality = 1; // lowered automatically when the device cannot keep up
 let now = 0;
 let playing = 0; // id of the current play request, 0 when paused
 let clock = { t: 0, at: 0 };
+let hidden = false;
+let touched = 0; // when the person last did something that moved the picture
 const wall = () => performance.timeOrigin + performance.now();
 const raf = (f: () => void) => (typeof self.requestAnimationFrame === 'function' ? self.requestAnimationFrame(f) : setTimeout(f, 1000 / 60));
+const frame = () => new Promise<void>((r) => { let k = false; const f = () => { if (!k) { k = true; r(); } }; raf(f); setTimeout(f, 50); });
+const proxies = new Proxies(() => !playing && !busy && !thumbing && !hidden && !eng.exporting && performance.now() - touched > 2500, () => device, (asset, done) => { post({ type: 'proxy', asset, done }); if (done === 1 && !playing) void still(); });
 
-const size = (p: Project, q = 1): [number, number] => {
-  const s = Math.min(1, view.w / p.width, view.h / p.height) * q;
+/** Size of the canvas on screen. It stays the same while playing; a slow device draws smaller and stretches the result. */
+const outSize = (p: Project): [number, number] => {
+  const s = Math.min(1, view.w / p.width, view.h / p.height, tune.limits.side / Math.min(p.width, p.height));
   return [Math.max(2, Math.round((p.width * s) / 2) * 2), Math.max(2, Math.round((p.height * s) / 2) * 2)];
 };
-const draw = (t: number, q = 1) => { const p = eng.project!; const [w, h] = size(p, q); return eng.comp.render(p, t, eng.pics, w, h); };
+const draw = (t: number, q = 1) => { const p = eng.project!, [w, h] = outSize(p); return eng.comp.render(p, t, eng.pics, Math.max(2, Math.round((w * q) / 2) * 2), Math.max(2, Math.round((h * q) / 2) * 2), w, h); };
 
 // ---- paused and scrubbing ----
 let busy = false, again = false;
 const still = async () => {
-  if (busy) { again = true; return; }
+  if (hidden && !eng.exporting) { again = false; return; }
+  if (busy) { again = true; eng.poke(); return; }
   busy = true;
   try {
+    let drawnAt = 0;
     do {
       again = false;
       const p = eng.project;
       if (!p || playing) break;
-      const t = Math.min(now, Math.max(0, projectDuration(p) - 1e-4));
+      const t = Math.min(now, Math.max(0, projectDuration(p) - 1e-4)), stop = () => again || !!playing;
+      const dragging = performance.now() - touched < 250;
+      eng.full = false;
       eng.warm(p, t, false);
-      await eng.exact(p, t, () => again || !!playing);
+      eng.trail(dragging);
+      let ready = false;
+      const job = eng.exact(p, t, stop).then(() => { ready = true; }, (e) => { ready = true; console.warn('seek', e); });
+      // Until the exact picture is there, show whatever comes closest: something under the finger within a frame or two.
+      await Promise.race([job, sleep(4)]);
+      while (!ready || stop()) {
+        if (playing) break;
+        const n = performance.now();
+        if (n - drawnAt > 30 && eng.comp.free && eng.project && eng.closer(p, t)) { drawnAt = n; eng.loose = true; try { draw(t, dragging ? pace.q : 1); } finally { eng.loose = false; } }
+        if (stop()) break;
+        await Promise.race([job, frame()]);
+      }
       if (playing) break;
-      draw(t);
-      post({ type: 'drawn', t });
-      ambient();
-      if (again) await new Promise<void>((r) => raf(() => r()));
-    } while (again);
-  } catch (e) { console.error(e); post({ type: 'note', key: 'draw', message: String((e as Error).message ?? e) }); } finally { busy = false; if (again && !playing) void still(); else if (!playing) void thumbs(); }
+      if (again) { await Promise.race([job, frame()]); continue; }
+      const light = eng.visible(p, t).some((c) => eng.medias.get(c.assetId!)?.proxy);
+      draw(t); drawnAt = performance.now();
+      if (!light) { post({ type: 'drawn', t }); ambient(); }
+      else {
+        // Playing and dragging use the light copy. Once the finger rests, bring in the original.
+        for (let i = 0; i < 6 && !stop(); i++) await sleep(25);
+        if (stop()) continue;
+        eng.full = true;
+        await eng.exact(p, t, stop);
+        if (!stop()) { draw(t); post({ type: 'drawn', t }); ambient(); }
+        eng.full = false;
+      }
+    } while (again && !playing);
+  } catch (e) { grumble(e); } finally { eng.full = false; busy = false; if (again && !playing) { again = false; void still(); } else if (!playing) void thumbs(); }
 };
-
-// Read back from the compositor, never from the canvas: taking a picture of a WebGL canvas makes Chrome drop the frame it was about to show.
-const ambient = () => { if (!eng.exporting) eng.comp.glow((d) => void createImageBitmap(new ImageData(d, 24, 24)).then((img) => post({ type: 'ambient', img }, [img]))); };
 
 // Compiles the shaders this project uses one at a time between other work, so no first use hitches.
 let compiling = false;
@@ -157,6 +273,9 @@ const compile = () => {
   const step = () => { if (!playing && !busy && !eng.exporting && !eng.comp.warm(eng.project)) { compiling = false; return; } setTimeout(step, playing || eng.exporting ? 300 : 12); };
   setTimeout(step, 60);
 };
+
+/** A tiny copy of the picture for the glow around the player, read back without making the graphics chip wait. */
+const ambient = () => { if (!eng.exporting) eng.comp.tiny((px) => { void createImageBitmap(new ImageData(px, 24, 24)).then((img) => post({ type: 'ambient', img }, [img]), () => {}); }); };
 
 
 // ---- playing ----
@@ -178,129 +297,160 @@ const feed = async (id: number, lead: number) => {
 };
 let running = false; // false until the page's audio clock has started
 const clockNow = () => (running ? clock.t + (wall() - clock.at) / 1000 : clock.t);
+/** Follows the page's sound clock. Small differences are taken up slowly, so motion stays even; big ones at once. */
+const sync = (t: number, at: number) => {
+  const err = t + (wall() - at) / 1000 - clockNow();
+  if (!running || Math.abs(err) > 0.06) clock = { t, at }; else clock.t += err * 0.25;
+  running = true;
+};
+
+/** Picture size while playing. Drops within half a second when pictures get skipped, and returns only after a calm
+ *  stretch that grows each time going back up turned out too much, so it does not swing back and forth. */
+const pace = {
+  q: 1, due: 0, missed: 0, calm: 0, wait: 3, upAt: -1e9, checked: 0,
+  start() { this.due = this.missed = 0; this.calm = 0; this.checked = performance.now(); },
+  tick(step: number, n: number) {
+    this.due += step; this.missed += step - 1;
+    if (n - this.checked < 500) return;
+    const secs = (n - this.checked) / 1000, bad = this.missed / Math.max(1, this.due), was = this.q;
+    this.checked = n; this.due = this.missed = 0;
+    if (bad > 0.12) { this.q = Math.max(0.4, this.q * (bad > 0.45 ? 0.65 : 0.82)); this.calm = 0; if (n - this.upAt < 4000) this.wait = Math.min(60, this.wait * 2); }
+    else if (bad < 0.03) { this.calm += secs; if (this.calm > this.wait && this.q < 1) { this.q = Math.min(1, this.q * 1.18); this.calm = 0; this.upAt = n; } } else this.calm = 0;
+    if (was !== this.q) eng.comp.blurMax = tune.limits.blur * Math.max(0.6, this.q);
+  },
+};
 
 const play = async (t: number, id: number) => {
   playing = id; running = false; now = t; clock = { t, at: wall() };
   const p = eng.project!;
+  eng.poke();
   eng.mixer.reset();
   audioAt = Math.round(t * RATE);
-  while (audioBusy) await new Promise((r) => setTimeout(r, 4));
-  if (playing !== id) return;
+  while (audioBusy || busy) { await sleep(3); if (playing !== id) return; }
+  eng.full = false;
+  eng.trail(false);
   eng.warm(p, t, true);
-  await Promise.all([Promise.race([eng.exact(p, t, () => playing !== id), new Promise((r) => setTimeout(r, 1500))]), feed(id, 0.4)]);
+  await Promise.all([Promise.race([eng.exact(p, t, () => playing !== id), sleep(1200)]), feed(id, 0.4)]);
   if (playing !== id) return;
-  draw(t, quality);
+  draw(t, pace.q);
   post({ type: 'primed', id });
-  let last = performance.now(), frames = 0, since = last, slow = 0, n = 0;
+  let since = performance.now(), frames = 0, skipped = 0, shown = -1, sinceGlow = 0;
   eng.late = 0;
+  pace.start();
   const step = () => {
     if (playing !== id || !eng.project) return;
     const a = performance.now();
-    if (running) {
+    if (running && !hidden) try {
       const q = eng.project, T = clockNow(), end = projectDuration(q);
       now = Math.min(T, end);
       if (T >= end) { playing = 0; now = end; post({ type: 'ended' }); void still(); return; }
-      eng.warm(q, T, true);
-      draw(T, quality);
-      frames++;
-      if (++n % 12 === 0) ambient();
-      if (a - last > 24) slow++;
-      if (a - since > 1000) {
-        const fps = (frames * 1000) / (a - since);
-        post({ type: 'stats', stats: { fps, late: eng.late, frames, scale: quality } });
-        // Under 45 frames a second twice in a row: draw smaller. The picture recovers when paused.
-        if (fps < 45 && quality > 0.45) quality *= 0.82;
-        else if (fps > 57 && slow < 2 && quality < 1) quality = Math.min(1, quality * 1.08);
-        frames = 0; since = a; eng.late = 0; slow = 0;
+      // Draw once per picture of the project, at the very moments the export uses. Drawing more often only heats the phone.
+      const k = Math.floor(T * q.fps + 1e-4);
+      if (k !== shown && eng.comp.free) {
+        const jump = shown < 0 || k < shown ? 1 : k - shown;
+        shown = k;
+        const at = (k + 0.02) / q.fps;
+        eng.warm(q, at, true);
+        draw(at, pace.q);
+        frames++; skipped += jump - 1;
+        pace.tick(jump, a);
+        if (++sinceGlow >= tune.limits.ambient) { sinceGlow = 0; ambient(); }
+        if (a - since > 1000) {
+          post({ type: 'stats', stats: { fps: (frames * 1000) / (a - since), late: skipped + eng.late, frames, scale: pace.q } });
+          frames = skipped = 0; since = a; eng.late = 0;
+        }
       }
       void feed(id, 0.7);
-    }
-    last = a;
+    } catch (e) { grumble(e); }
     raf(step);
   };
   raf(step);
+};
+
+/** What decoding showed about this device, passed on when it changes the picture. */
+const learnSpeed = () => {
+  let best = 0;
+  for (const m of eng.medias.values()) if (m.speed && m.info.codec === 'avc') best = Math.max(best, (m.speed * m.info.width * m.info.height) / 2073600);
+  if (best && (!device.decode || best > device.decode * 1.3 || best < device.decode * 0.6)) learn({ decode: Math.round(best) });
 };
 
 // ---- thumbnails ----
 let wanted: { asset: string; step: number; i: number }[] = [];
 let thumbing = false;
 const thumbs = async () => {
-  if (thumbing || playing || eng.exporting) return;
+  if (thumbing || playing || busy || hidden || eng.exporting) return;
   thumbing = true;
-  let src: FrameSource | null = null, open = '';
+  let src: FrameSource | null = null, open: Media | null = null;
+  const stop = () => !!playing || busy || hidden;
   try {
-    while (wanted.length && !playing && !busy) {
+    while (wanted.length && !stop()) {
       const { asset, step, i } = wanted.shift()!;
       const m = eng.medias.get(asset);
       if (!m) continue;
-      const H = 96;
-      if (m.image) { const img = await createImageBitmap(m.image, { resizeHeight: H, resizeWidth: Math.max(1, Math.round((m.image.width / m.image.height) * H)) }); post({ type: 'thumb', asset, step, i, img }, [img]); continue; }
+      const H = tune.limits.thumb;
+      if (m.info.kind === 'image') { await m.picture(); if (!m.image) continue; const img = await createImageBitmap(m.image, { resizeHeight: H, resizeWidth: Math.max(1, Math.round((m.image.width / m.image.height) * H)) }); post({ type: 'thumb', asset, step, i, img }, [img]); continue; }
       if (!m.packets) continue;
-      if (open !== asset) { src?.close(); src = new FrameSource(m, 1); open = asset; }
-      const t = Math.min(i * step, Math.max(0, m.info.duration - 0.05));
-      await src!.exact(t, () => !!playing || busy);
+      const from = m.proxy ?? m;
+      if (open !== from) { src?.close(); src = new FrameSource(from, 1); open = from; }
+      let t = Math.min(i * step, Math.max(0, m.info.duration - 0.05));
+      // Zoomed out, the nearest keyframe says the same and costs one picture instead of hundreds.
+      if (from === m && step > 0.8 && (await m.measure()) > 0.5) { const k = await m.packets.getKeyPacket(t + m.base, { metadataOnly: true }); if (k && t - (k.timestamp - m.base) < Math.max(step, m.gop) * 0.75) t = Math.max(0, k.timestamp - m.base); }
+      await src!.exact(t, stop);
       const b = src!.best(t);
-      if (playing || busy) { wanted.unshift({ asset, step, i }); break; }
+      if (stop()) { wanted.unshift({ asset, step, i }); break; }
       if (!b) continue;
-      const f = b.img as VideoFrame, turned = m.info.rotation % 180 !== 0;
-      const w = Math.max(1, Math.round((m.info.width / m.info.height) * H));
+      const turned = m.info.rotation % 180 !== 0, w = Math.max(1, Math.round((m.info.width / m.info.height) * H));
       const cv = new OffscreenCanvas(w, H), x = cv.getContext('2d')!;
       x.translate(w / 2, H / 2); x.rotate((m.info.rotation * Math.PI) / 180);
-      x.drawImage(f, turned ? -H / 2 : -w / 2, turned ? -w / 2 : -H / 2, turned ? H : w, turned ? w : H);
+      x.drawImage(b.img, turned ? -H / 2 : -w / 2, turned ? -w / 2 : -H / 2, turned ? H : w, turned ? w : H);
       const img = cv.transferToImageBitmap();
       post({ type: 'thumb', asset, step, i, img }, [img]);
     }
-  } catch (e) { console.warn('thumbs', e); } finally { src?.close(); thumbing = false; }
+  } catch (e) { console.warn('thumbs', e); } finally { src?.close(); thumbing = false; learnSpeed(); if (wanted.length && !stop()) void thumbs(); }
 };
 
 /** Runs a one-off drawing job when the preview is not drawing, so the two never pull the decoders apart. */
 const alone = async <T>(f: () => Promise<T>): Promise<T> => {
-  while (busy) await new Promise((r) => setTimeout(r, 4));
-  busy = true;
-  try { return await f(); } finally { busy = false; if (again) void still(); }
+  while (busy) await sleep(4);
+  busy = true; eng.full = true;
+  try { return await f(); } finally { eng.full = false; busy = false; if (again) void still(); else if (!playing) void thumbs(); }
+};
+
+const stillAt = async (t: number, height: number) => {
+  const p = eng.project!, [w, h] = frameSize(p.width, p.height, height), at = Math.min(t, Math.max(0, projectDuration(p) - 1e-4));
+  await eng.exact(p, at);
+  eng.comp.render(p, at, eng.pics, w, h, 0, 0);
+  const c = new OffscreenCanvas(w, h); c.getContext('2d')!.putImageData(new ImageData(eng.comp.read(w, h), w, h), 0, 0);
+  return c.convertToBlob({ type: height > 400 ? 'image/png' : 'image/jpeg', quality: 0.8 });
 };
 
 // ---- calls with an answer ----
 const cancels = new Set<number>();
 const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
-  import: async (_id, aid: string, blob: Blob, name: string) => { const i = await eng.add(aid, blob, name); return i; },
-  restore: async (_id, aid: string, blob: Blob, name: string, info: Media['info']) => { await eng.add(aid, blob, name, info); void still(); return true; },
-  forget: async (_id, aid: string) => { eng.medias.get(aid)?.close(); eng.medias.delete(aid); return true; },
+  import: async (_id, aid: string, blob: Blob, name: string) => { const i = await eng.add(aid, blob, name); void eng.medias.get(aid)?.measure().then(() => proxies.consider(eng.medias.get(aid)!)); return i; },
+  restore: async (_id, aid: string, blob: Blob, name: string, info: Media['info']) => { await eng.add(aid, blob, name, info); if (!eng.exporting) { void still(); void eng.medias.get(aid)?.measure().then(() => proxies.consider(eng.medias.get(aid)!)); } return true; },
+  forget: async (_id, aid: string) => { const m = eng.medias.get(aid); eng.forget(aid); if (m) await proxies.drop(m); return true; },
+  /** Lets go of every file, when another project is opened. Light copies on disk stay. */
+  clear: async () => { eng.project = null; for (const id of [...eng.medias.keys()]) eng.forget(id); wanted = []; return true; },
   peaks: async (id, aid: string) => {
     const m = eng.medias.get(aid);
     if (!m?.audioReader) return { peaks: new Uint8Array(0), bpm: 0, beats: [] };
     const pk = new Peaks(m.audioReader.rate);
     let last = performance.now();
-    const step = async (l: Float32Array, r: Float32Array) => { pk.push(l, r); if (performance.now() - last > 400) { last = performance.now(); self.postMessage({ type: 'progress', id, value: Uint8Array.from(pk.peaks) }); while (playing) await new Promise((q) => setTimeout(q, 120)); } };
-    if (m.audio && (await m.audio.canDecode())) {
-      let at = 0;
-      for await (const s of new AudioSampleSink(m.audio).samples()) {
-        const l = new Float32Array(s.numberOfFrames), r = new Float32Array(s.numberOfFrames);
-        s.copyTo(l, { planeIndex: 0, format: 'f32-planar' }); if (s.numberOfChannels > 1) s.copyTo(r, { planeIndex: 1, format: 'f32-planar' }); else r.set(l);
-        const gap = Math.round((s.timestamp - at) * s.sampleRate);
-        if (gap > 16 && at === 0) { const z = new Float32Array(gap); await step(z, z); }
-        at = s.timestamp + s.duration; s.close();
-        await step(l, r);
-      }
-    } else {
-      const n = m.audioReader.rate * 2, l = new Float32Array(n), r = new Float32Array(n);
-      for (let t = 0; t < m.info.duration; t += 2) { await m.audioReader.ensure(t, t + 1.99); m.audioReader.sample(t, 1 / m.audioReader.rate, n, l, r); await step(l, r); }
+    const step = async (l: Float32Array, r: Float32Array) => { pk.push(l, r); if (performance.now() - last > 400) { last = performance.now(); self.postMessage({ type: 'progress', id, value: Uint8Array.from(pk.peaks) }); while (playing) await sleep(120); } };
+    // Two seconds at a time through the same reader that playback uses, so every kind of file and browser takes one path.
+    const rd = m.audioReader, n = rd.rate * 2, l = new Float32Array(n), r = new Float32Array(n);
+    for (let t = 0; t < m.info.duration; t += 2) {
+      const k = Math.min(n, Math.max(1, Math.round((m.info.duration - t) * rd.rate)));
+      await rd.ensure(t, t + 1.99); rd.sample(t, 1 / rd.rate, k, l, r); await step(l.subarray(0, k), r.subarray(0, k));
     }
     return { peaks: Uint8Array.from(pk.peaks), ...pk.beats() };
   },
-  snapshot: (_id, t: number, height: number) => alone(async () => {
-    const p = eng.project!, k = height / Math.min(p.width, p.height), w = Math.round((p.width * k) / 2) * 2, h = Math.round((p.height * k) / 2) * 2;
-    const at = Math.min(t, Math.max(0, projectDuration(p) - 1e-4));
-    await eng.exact(p, at);
-    eng.comp.render(p, at, eng.pics, w, h);
-    const b = await eng.comp.canvas.convertToBlob({ type: height > 400 ? 'image/png' : 'image/jpeg', quality: 0.8 });
-    draw(at);
-    return b;
-  }),
   /** One upright picture from a file, for the pickers' tiles and the auto tools. */
   frame: async (_id, aid: string, t: number, side: number) => {
     const m = eng.medias.get(aid);
-    if (!m || (!m.image && !m.packets)) return null;
+    if (!m) return null;
+    if (m.info.kind === 'image') await m.picture(); else if (!m.packets) return null;
     const k = Math.min(1, side / Math.min(m.info.width, m.info.height)), w = Math.max(1, Math.round(m.info.width * k)), h = Math.max(1, Math.round(m.info.height * k));
     const cv = new OffscreenCanvas(w, h), x = cv.getContext('2d')!, src = m.image ? null : new FrameSource(m, 1);
     try {
@@ -312,27 +462,23 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
       return cv.transferToImageBitmap();
     } finally { src?.close(); }
   },
-  /** Small JPEG of whatever the preview shows, for the project list. */
-  cover: () => alone(async () => {
-    const t = Math.min(now, Math.max(0, projectDuration(eng.project!) - 1e-4));
-    draw(t);
-    const c = eng.comp.canvas, k = 320 / Math.max(c.width, c.height), b = await createImageBitmap(c, { resizeWidth: Math.max(1, Math.round(c.width * k)), resizeHeight: Math.max(1, Math.round(c.height * k)) });
-    if (!playing) draw(t); // the picture just taken is not shown, so put it back
-    const o = new OffscreenCanvas(b.width, b.height); o.getContext('2d')!.drawImage(b, 0, 0); b.close();
-    return o.convertToBlob({ type: 'image/jpeg', quality: 0.7 });
-  }),
-  /** Reads back the picture as RGBA, for tests and for the colour picker. */
+  /** A still of any moment and size: PNG when large, JPEG when small. The picture on screen is not touched. */
+  snapshot: (_id, t: number, height: number) => alone(() => stillAt(t, height)),
+  /** Small JPEG of the moment the playhead is at, for the project list. */
+  cover: () => alone(() => stillAt(now, 240)),
+  /** The picture at a moment as RGBA, for tests and for the colour picker. */
   pixels: (_id, t: number, w: number, h: number) => alone(async () => {
     const p = eng.project!;
     await eng.exact(p, t);
-    eng.comp.render(p, t, eng.pics, w, h);
-    const g = eng.comp.gl, d = new Uint8Array(w * h * 4);
-    g.readPixels(0, 0, w, h, g.RGBA, g.UNSIGNED_BYTE, d);
-    const out = new Uint8Array(d.length);
-    for (let y = 0; y < h; y++) out.set(d.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4);
-    draw(t);
-    return out;
+    eng.comp.render(p, t, eng.pics, w, h, 0, 0);
+    return eng.comp.read(w, h);
   }),
+  /** Makes a light copy even if this device could do without. */
+  lighten: async (_id, aid: string) => { const m = eng.medias.get(aid); if (m) void proxies.consider(m, true); return !!m; },
+  /** For tests: what is open and how much of it. */
+  inside: async () => ({ device, limits: tune.limits, scale: pace.q, sources: eng.sources.size, proxies: [...eng.medias.values()].filter((m) => m.proxy).map((m) => m.info.id), medias: [...eng.medias.values()].map((m) => ({ id: m.info.id, gop: m.gop, speed: Math.round(m.speed), lag: m.lag, base: m.base, first: m.first })) }),
+  /** For tests: throws the graphics context away and brings it back, as phones do. */
+  loseContext: async () => { const x = eng.comp.gl.getExtension('WEBGL_lose_context'); x?.loseContext(); await sleep(150); x?.restoreContext(); await sleep(150); return !!x; },
   mixdown: async (_id, t: number, dur: number) => {
     const m = new Mixer((a) => eng.medias.get(a)?.audioReader ?? null), n = Math.round(dur * RATE), L = new Float32Array(n), R = new Float32Array(n), f0 = Math.round(t * RATE);
     for (let o = 0; o < n; o += BLOCK) { const k = Math.min(BLOCK, n - o); await m.prepare(eng.project!, (f0 + o) / RATE, k / RATE); const [l, r] = m.mix(eng.project!, f0 + o, k); L.set(l, o); R.set(r, o); }
@@ -340,9 +486,17 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
   },
   export: async (id, o: never, toDisk: never) => { eng.exporting = true; return exportProject(eng, o, toDisk, (v) => self.postMessage({ type: 'progress', id, value: v }), () => cancels.has(id)); },
   cancel: async (_id, other: number) => { cancels.add(other); return true; },
-  demo: async (id) => makeDemo((v) => self.postMessage({ type: 'progress', id, value: v })),
+  demo: async (id) => makeDemo((v) => self.postMessage({ type: 'progress', id, value: v }), device.tier === 'low' || (!device.draw && device.tier === 'mid')),
   scan: async (id, aid: string) => { await eng.needCutout(); const cut = eng.comp.cutout; return scanClip(eng.medias.get(aid)!, cut && ((c) => cut.look(c)), (v) => self.postMessage({ type: 'progress', id, value: v }), () => cancels.has(id)); },
   study: async (id, aid: string) => studyVideo(eng.medias.get(aid)!, (v) => self.postMessage({ type: 'progress', id, value: v }), () => cancels.has(id)),
+};
+
+const waiting = new Map<number, (v: { l: Float32Array; r: Float32Array; rate: number } | null) => void>();
+let asks = 0;
+const measure = async () => {
+  await sleep(500);
+  while (playing || busy) await sleep(200);
+  if (!eng.comp.lost) learn({ draw: measureDraw(eng.comp.gl) });
 };
 
 self.onmessage = async (ev: MessageEvent<ToWorker>) => {
@@ -350,21 +504,33 @@ self.onmessage = async (ev: MessageEvent<ToWorker>) => {
   switch (m.type) {
     case 'init':
       try {
+        // Lets tests and curious people see how the app does without a feature, for example ?without=AudioDecoder.
+        for (const k of m.without ?? []) delete (self as unknown as Record<string, unknown>)[k];
+        setPageDecoder((file, rate) => new Promise((ok, no) => { const id = ++asks; waiting.set(id, (v) => { if (v) ok(v); else no(new Error('The sound could not be decoded.')); }); post({ type: 'needPcm', id, file, rate }, [file]); }));
         eng.base = m.base;
+        eng.exporting = m.role === 'export';
+        if (m.device) device = { ...m.device };
+        tune.limits = eng.exporting ? EXPORT_LIMITS(device.tier) : LIMITS[device.tier];
         eng.comp = new Compositor(m.canvas);
+        eng.comp.blurMax = tune.limits.blur;
+        eng.comp.onRestore = () => { eng.restored(); if (!playing) void still(); };
         post({ type: 'ready' });
         void loadFonts(m.base).then(() => { eng.comp.fontEpoch++; void still(); });
-        setTimeout(compile, 400);
+        if (!eng.exporting) {
+          setTimeout(compile, 400);
+          if (!m.device?.draw || Date.now() - m.device.at > 14 * 864e5) void measure();
+        }
       } catch (e) { post({ type: 'fatal', message: String((e as Error).message ?? e) }); }
       break;
     case 'project': eng.project = m.project; compile(); if (m.project.tracks.some((k) => k.clips.some((c) => c.cutout))) void eng.needCutout()?.then(() => { if (!playing) void still(); }); if (!playing) void still(); break;
     case 'size': view = { w: m.w, h: m.h }; if (!playing && eng.project) void still(); break;
-    case 'seek': now = m.t; if (!playing) void still(); break;
-    case 'play': if (eng.project) void play(m.t, m.id); break;
-    case 'sync': clock = { t: m.t, at: m.at }; running = true; break;
-    case 'pause': playing = 0; running = false; now = m.t; void still(); break;
+    case 'seek': now = m.t; touched = performance.now(); if (!playing) void still(); break;
+    case 'play': touched = performance.now(); if (eng.project) void play(m.t, m.id); break;
+    case 'sync': if (playing) sync(m.t, m.at); break;
+    case 'pause': playing = 0; running = false; now = m.t; touched = performance.now(); void still(); break;
+    case 'hidden': hidden = m.hidden; if (!hidden && !playing) void still(); break;
     case 'thumbs': wanted = m.want.sort((a, b) => (a.asset < b.asset ? -1 : a.asset > b.asset ? 1 : a.i * a.step - b.i * b.step)); if (!busy) void thumbs(); break;
-    case 'pcm': { const x = eng.medias.get(m.asset); if (x) x.audioReader = new AudioReader(new BufferPcm(m.l, m.r, m.rate), m.rate); break; }
+    case 'pcm': { const f = waiting.get(m.id); waiting.delete(m.id); f?.(m.l && m.r ? { l: m.l, r: m.r, rate: m.rate } : null); break; }
     case 'rpc':
       try { post({ type: 'reply', id: m.id, ok: true, value: await calls[m.call](m.id, ...(m.args as never[])) }); } catch (e) { post({ type: 'reply', id: m.id, ok: false, value: String((e as Error).message ?? e) }); }
       break;

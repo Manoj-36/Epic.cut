@@ -21,6 +21,21 @@ const FULL = new Float32Array([2, 0, 0, 0, 2, 0, -1, -1, 1]);
 const needs = (c: Clip) => { const s = c.animIn + c.animOut + c.animLoop; return [...(/focus|whip|rush|soft/.test(s) ? ['blur'] : []), ...(/glitch/.test(s) ? ['glitch'] : [])]; };
 const FLIP = new Float32Array([2, 0, 0, 0, -2, 0, -1, 1, 1]);
 
+/** For layers without colour work, key, mask or cut-out: one texture read, places worked out per corner. Most pictures
+ *  of most projects are only this, and on a weak graphics chip it costs a fraction of the full layer shader. */
+const PLAIN_V = `#version 300 es
+in vec2 a; uniform mat3 u_m; uniform vec4 u_crop; uniform vec2 u_flip; uniform float u_rot; out vec2 q;
+void main(){ vec2 c=mix(a,1.-a,u_flip); c=vec2(mix(u_crop.x,u_crop.z,c.x),mix(u_crop.y,u_crop.w,c.y));
+ q=u_rot<.5?c:u_rot<1.5?vec2(c.y,1.-c.x):u_rot<2.5?1.-c:vec2(1.-c.y,c.x); vec3 p=u_m*vec3(a,1.); gl_Position=vec4(p.xy,0.,1.); }`;
+const PLAIN = `#version 300 es
+precision highp float; in vec2 q; out vec4 o; uniform sampler2D u_tex; uniform float u_op;
+void main(){ o=texture(u_tex,q)*u_op; }`;
+const COLOR = [36064]; // COLOR_ATTACHMENT0
+const M = new Float32Array(9); // the matrix being set, reused for every layer
+const jsons = new WeakMap<object, string>();
+/** A style object never changes once drawn, so its text form is worked out once. */
+const styleKey = (o: object) => { let k = jsons.get(o); if (k === undefined) { k = JSON.stringify(o); jsons.set(o, k); } return k; };
+
 export class Compositor {
   gl: WebGL2RenderingContext;
   private progs = new Map<string, Prog>();
@@ -28,16 +43,21 @@ export class Compositor {
   private texs = new Map<string, Tex & { used: number }>();
   private texts = new Map<string, { L: TextLayout; canvas: OffscreenCanvas; used: number }>();
   private frame = 0;
+  private swept = 0;
   private W = 0;
   private H = 0;
   lost = false;
+  /** Called after the graphics chip came back and everything on it has to be made again. */
+  onRestore: () => void = () => {};
+  /** Longest side of the first blur step, out of 720. Lower on weak devices. */
+  blurMax = 720;
 
   constructor(public canvas: OffscreenCanvas) {
     const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: true, powerPreference: 'high-performance', desynchronized: false });
     if (!gl) throw new Error('This browser cannot start WebGL 2, which Epic Cut needs to draw video.');
     this.gl = gl;
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lost = true; });
-    canvas.addEventListener('webglcontextrestored', () => { this.lost = false; this.reset(); this.init(); });
+    canvas.addEventListener('webglcontextrestored', () => { this.lost = false; this.reset(); this.init(); this.onRestore(); });
     this.init();
   }
 
@@ -54,7 +74,7 @@ export class Compositor {
     for (const [n, f] of [['layer', LAYER], ['copy', COPY], ['grad', GRAD]] as const) this.prog(n, f);
   }
 
-  private reset() { this.shown = null; this.glowing = false; this.progs.clear(); this.fbos.clear(); this.texs.clear(); }
+  private reset() { this.screen = null; this.fences = []; this.progs.clear(); this.fbos.clear(); this.texs.clear(); this.pbo = null; this.glow = false; this.canvas.width = 1; }
 
   private fx(id: string) { return this.prog('fx:' + id, () => fxSource(id)); }
   private trans(id: string) { const k = TRANS[id] ? id : 'mix'; return this.prog('tr:' + k, () => transSource(k)); }
@@ -76,12 +96,12 @@ export class Compositor {
     return true;
   }
 
-  private prog(name: string, source: string | (() => string)): Prog {
+  private prog(name: string, source: string | (() => string), vert = QUAD): Prog {
     const hit = this.progs.get(name);
     if (hit) return hit;
     const src = typeof source === 'string' ? source : source();
     const gl = this.gl, p = gl.createProgram()!;
-    for (const [type, code] of [[gl.VERTEX_SHADER, QUAD], [gl.FRAGMENT_SHADER, src]] as const) {
+    for (const [type, code] of [[gl.VERTEX_SHADER, vert], [gl.FRAGMENT_SHADER, src]] as const) {
       const s = gl.createShader(type)!;
       gl.shaderSource(s, code); gl.compileShader(s);
       gl.attachShader(p, s);
@@ -130,6 +150,8 @@ export class Compositor {
     gl.bindFramebuffer(gl.FRAMEBUFFER, f?.f ?? null);
     gl.viewport(0, 0, f?.w ?? this.canvas.width, f?.h ?? this.canvas.height);
     if (clear) { gl.clearColor(...clear); gl.clear(gl.COLOR_BUFFER_BIT); }
+    // Everything will be drawn over: telling a phone's tiled chip so saves it loading the old picture first.
+    else if (f && f !== this.target) gl.invalidateFramebuffer(gl.FRAMEBUFFER, COLOR);
   }
 
   private bind(unit: number, t: WebGLTexture) { const gl = this.gl; gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); }
@@ -144,40 +166,74 @@ export class Compositor {
     t.used = this.frame;
     if (t.key !== key && img) {
       this.bind(0, t.t);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img as TexImageSource);
+      if (t.w === w && t.h === h && this.partly(t.t, img, w, h)) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, img as TexImageSource);
+      else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img as TexImageSource);
       t.w = w; t.h = h; t.key = key;
     }
     return t;
   }
 
+  private ways = new Map<string, boolean>();
+  /**
+   * Whether to refill a texture with texSubImage2D rather than texImage2D. For pictures and text that always wins.
+   * For video frames it depends on where the browser keeps them: a frame from the video chip is copied fastest by
+   * texImage2D, one decoded by the processor can be five times faster through texSubImage2D. So each kind of frame
+   * is timed once, the first time a second one of its size comes along.
+   */
+  private partly(t: WebGLTexture, img: NonNullable<Img>, w: number, h: number): boolean {
+    if (typeof VideoFrame === 'undefined' || !(img instanceof VideoFrame)) return true;
+    const kind = `${img.format}|${w}|${h}`, known = this.ways.get(kind);
+    if (known !== undefined) return known;
+    const gl = this.gl, px = new Uint8Array(4), f = this.fbo('time', 1, 1);
+    this.bind(0, t);
+    const time = (part: boolean) => {
+      let best = Infinity;
+      for (let i = 0; i < 2; i++) {
+        const a = performance.now();
+        if (part) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, img); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, f.f); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        best = Math.min(best, performance.now() - a);
+      }
+      return best;
+    };
+    const whole = time(false), part = time(true), r = part < whole * 0.8;
+    this.ways.set(kind, r);
+    return r;
+  }
+
+  /**
+   * Blurs by shrinking step by step and growing back. The steps are fractions of a picture 720 pixels long whatever
+   * the real size is, so a small preview, a big export and a weak phone all show the same blur. The largest steps
+   * hardly change the look but cost the most, so they are left out as far as `blurMax` asks.
+   */
   private blur(src: WebGLTexture, w: number, h: number, amount: number, tag: string): Fbo {
     const gl = this.gl;
     const levels = clamp(Math.round(2 + amount * 4), 2, 6);
     const down = this.prog('down', DOWN), up = this.prog('up', UP);
     gl.disable(gl.BLEND);
-    const base = Math.min(1, 720 / Math.max(w, h));
-    const chain: Fbo[] = [];
-    let t = src, tw = w, th = h;
+    const base = 720 / Math.max(w, h);
+    let from = 1;
+    while (720 / 2 ** from > Math.min(this.blurMax, Math.max(w, h)) && from < 3) from++;
+    from = Math.min(from, levels - 2);
+    let t = src, f!: Fbo;
     gl.useProgram(down.p); gl.uniform1i(down.u.u_tex, 0);
-    for (let i = 0; i < levels; i++) {
-      const f = this.fbo(`${tag}${i}`, (w * base) / 2 ** i, (h * base) / 2 ** i);
+    for (let i = from; i < levels; i++) {
+      f = this.fbo(`${tag}${i}`, (w * base) / 2 ** i, (h * base) / 2 ** i);
       this.into(f); this.bind(0, t);
       gl.uniform2f(down.u.u_px, 0.5 / f.w, 0.5 / f.h);
       this.draw(down, FULL);
-      chain.push(f); t = f.t; tw = f.w; th = f.h;
+      t = f.t;
     }
-    void tw; void th;
     gl.useProgram(up.p); gl.uniform1i(up.u.u_tex, 0);
     const spread = 0.6 + amount;
-    for (let i = levels - 2; i >= 0; i--) {
-      const f = this.fbo(`${tag}u${i}`, chain[i].w, chain[i].h);
+    for (let i = levels - 2; i >= from; i--) {
+      f = this.fbo(`${tag}u${i}`, (w * base) / 2 ** i, (h * base) / 2 ** i);
       this.into(f); this.bind(0, t);
       gl.uniform2f(up.u.u_px, (0.5 * spread) / f.w, (0.5 * spread) / f.h);
       this.draw(up, FULL);
       t = f.t;
-      if (i === 0) return f;
     }
-    return chain[0];
+    return f;
   }
 
   /** Runs a named effect over a texture and returns the result. */
@@ -214,7 +270,9 @@ export class Compositor {
 
   /** Draws one quad with the layer shader. Sizes and centre in target pixels. */
   private layer(tex: Tex, c: Clip, po: Pose, w: number, h: number, W: number, H: number, time: number, o: { rotation?: number; cut?: { t: WebGLTexture } | null; plain?: boolean; full?: boolean; lift?: boolean }) {
-    const gl = this.gl, p = this.prog('layer', LAYER), u = p.u;
+    const gl = this.gl;
+    if (this.simple(c, po, o)) { this.plain(tex, c, po, w, h, W, H, o); return; }
+    const p = this.prog('layer', LAYER), u = p.u;
     gl.useProgram(p.p);
     this.bind(0, tex.t);
     gl.uniform1i(u.u_tex, 0);
@@ -238,11 +296,35 @@ export class Compositor {
     gl.uniform1i(u.u_mask, m);
     if (m > 0) { gl.uniform4f(u.u_mbox, c.mask.x, c.mask.y, c.mask.w, c.mask.h); gl.uniform3f(u.u_mopt, c.mask.rotation, c.mask.feather, c.mask.invert ? 1 : 0); gl.uniform1f(u.u_asp, w / h); }
     gl.uniform4f(u.u_reveal, po.reveal[0] ? po.reveal[0] : -0.1, po.reveal[1] ? po.reveal[1] : -0.1, po.reveal[2] < 1 ? po.reveal[2] : 1.1, po.reveal[3] < 1 ? po.reveal[3] : 1.1);
+    this.draw(p, this.box(po, w, h, W, H));
+  }
+
+  /** unit square -> centred box -> rotate -> move -> clip space */
+  private box(po: Pose, w: number, h: number, W: number, H: number) {
     const sx = w * po.sx, sy = h * po.sy, a = (po.rot * Math.PI) / 180, co = Math.cos(a), si = Math.sin(a);
     const X = po.cx * W, Y = po.cy * H;
-    // unit square -> centred box -> rotate -> move -> clip space
     const ax = (co * sx * 2) / W, ay = (si * sx * 2) / H, bx = (-si * sy * 2) / W, by = (co * sy * 2) / H;
-    this.draw(p, new Float32Array([ax, ay, 0, bx, by, 0, (X * 2) / W - 1 - (ax + bx) / 2, (Y * 2) / H - 1 - (ay + by) / 2, 1]));
+    M[0] = ax; M[1] = ay; M[2] = 0; M[3] = bx; M[4] = by; M[5] = 0; M[6] = (X * 2) / W - 1 - (ax + bx) / 2; M[7] = (Y * 2) / H - 1 - (ay + by) / 2; M[8] = 1;
+    return M;
+  }
+
+  private simple(c: Clip, po: Pose, o: { cut?: { t: WebGLTexture } | null; plain?: boolean; full?: boolean }) {
+    if (c.blend === 'darken') return false;
+    if (o.cut || (c.filter && c.filterAmount > 0) || (c.chroma.on && !o.plain) || (c.mask.shape !== 'none' && !o.full)) return false;
+    if (po.reveal[0] || po.reveal[1] || po.reveal[2] < 1 || po.reveal[3] < 1) return false;
+    for (const k in c.adjust) if (c.adjust[k as keyof typeof c.adjust]) return false;
+    return true;
+  }
+  private plain(tex: Tex, c: Clip, po: Pose, w: number, h: number, W: number, H: number, o: { rotation?: number; plain?: boolean; full?: boolean }) {
+    const gl = this.gl, p = this.prog('plain', PLAIN, PLAIN_V), u = p.u;
+    gl.useProgram(p.p);
+    this.bind(0, tex.t);
+    gl.uniform1i(u.u_tex, 0);
+    if (o.plain) gl.uniform4f(u.u_crop, 0, 0, 1, 1); else gl.uniform4f(u.u_crop, c.crop.l, c.crop.t, 1 - c.crop.r, 1 - c.crop.b);
+    gl.uniform2f(u.u_flip, c.flipH && !o.full ? 1 : 0, c.flipV && !o.full ? 1 : 0);
+    gl.uniform1f(u.u_rot, (o.rotation ?? 0) / 90);
+    gl.uniform1f(u.u_op, po.opacity);
+    this.draw(p, this.box(po, w, h, W, H));
   }
 
   cutout: Cutout | null = null;
@@ -302,7 +384,7 @@ export class Compositor {
       const st = c.text!;
       // Draw at the size shown, within reason, so scaled-up text stays sharp.
       const q = Math.min(2, Math.max(0.5, Math.ceil(Math.max(po.sx, c.scale) * 2) / 2)) * k;
-      const base = `${c.id}|${JSON.stringify(st)}|${q.toFixed(3)}|${this.fontEpoch}`;
+      const base = `${c.id}|${styleKey(st)}|${q.toFixed(3)}|${this.fontEpoch}`;
       let e = this.texts.get(c.id);
       const L = e && (e as { base?: string }).base === base ? e.L : layoutText(st, project.width, q);
       const cw = Math.min(4096, Math.ceil(L.w + L.pad * 2)), ch = Math.min(4096, Math.ceil(L.h + L.pad * 2));
@@ -330,12 +412,67 @@ export class Compositor {
   private target: Fbo | null = null;
   fontEpoch = 0;
 
-  /** Draws the project at time t. Returns ids of clips whose picture was not ready. */
-  render(p: Project, t: number, pics: Pictures, W: number, H: number): string[] {
+  private fences: { s: WebGLSync; at: number }[] = [];
+  /** False while the graphics chip is two pictures behind. Drawing more then only builds up a delay. One picture may
+   *  wait while the next is prepared, and the check gives up quickly: some drivers report fences late. */
+  get free() {
+    const gl = this.gl, f = this.fences;
+    if (this.lost) { this.fences = []; return true; }
+    while (f.length && (gl.clientWaitSync(f[0].s, 0, 0) !== gl.TIMEOUT_EXPIRED || performance.now() - f[0].at > 40)) gl.deleteSync(f.shift()!.s);
+    return f.length < 2;
+  }
+
+  private screen: WebGLTexture | null = null;
+  private pbo: WebGLBuffer | null = null;
+  private glow = false;
+  /** Hands over a 24 by 24 copy of the last picture. Reads it back through a buffer a moment later, so nothing waits. */
+  tiny(done: (px: Uint8ClampedArray<ArrayBuffer>) => void) {
+    const gl = this.gl;
+    if (this.glow || !this.screen || this.lost) return;
+    this.glow = true;
+    const f = this.fbo('tiny', 24, 24), cp = this.prog('copy', COPY);
+    this.into(f); gl.disable(gl.BLEND); gl.useProgram(cp.p); this.bind(0, this.screen); gl.uniform1i(cp.u.u_tex, 0); gl.uniform1f(cp.u.u_dim, 1); this.draw(cp, FULL);
+    this.pbo ??= gl.createBuffer();
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, this.pbo); gl.bufferData(gl.PIXEL_PACK_BUFFER, 2304, gl.STREAM_READ);
+    gl.readPixels(0, 0, 24, 24, gl.RGBA, gl.UNSIGNED_BYTE, 0);
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+    const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)!, pbo = this.pbo;
+    gl.flush();
+    let tries = 0;
+    const look = () => {
+      if (this.lost || this.pbo !== pbo) return;
+      const s = gl.clientWaitSync(sync, 0, 0);
+      if (s === gl.TIMEOUT_EXPIRED && ++tries < 60) { setTimeout(look, 12); return; }
+      gl.deleteSync(sync); this.glow = false;
+      if (s === gl.TIMEOUT_EXPIRED || s === gl.WAIT_FAILED) return;
+      const px = new Uint8ClampedArray(2304);
+      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, pbo); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, px); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+      done(px);
+    };
+    setTimeout(look, 12);
+  }
+
+  /** Reads the last picture back, top row first, without touching the canvas on screen. */
+  read(w: number, h: number): Uint8ClampedArray<ArrayBuffer> {
+    const gl = this.gl, d = new Uint8ClampedArray(w * h * 4), f = [...this.fbos.values()].find((x) => x.t === this.screen);
+    if (!f) return d;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, f.f);
+    gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, d);
+    const v = new Uint32Array(d.buffer); for (let i = 0; i < v.length; i++) v[i] |= 0xff000000; // opaque, as on screen
+    return d;
+  }
+
+  /**
+   * Draws the project at time t. Returns ids of clips whose picture was not ready.
+   * W and H are the size it is drawn at, outW and outH the size of the canvas (0: leave the canvas alone, for read()). Keeping the canvas and stretching a
+   * smaller drawing avoids new canvas memory each time the preview quality changes, which iPhones are slow to free.
+   */
+  render(p: Project, t: number, pics: Pictures, W: number, H: number, outW = W, outH = H): string[] {
     const gl = this.gl;
     if (this.lost || gl.isContextLost()) return [];
     this.frame++;
-    if (this.canvas.width !== W || this.canvas.height !== H) { this.canvas.width = W; this.canvas.height = H; }
+    this.target = null;
+    if (outW && (this.canvas.width !== outW || this.canvas.height !== outH)) { this.canvas.width = outW; this.canvas.height = outH; }
     this.W = W; this.H = H;
     const k = W / p.width;
     const missing: string[] = [];
@@ -367,7 +504,7 @@ export class Compositor {
         const cov: Clip = { ...c, fit: 'cover', effect: '', mask: { ...c.mask, shape: 'none' }, chroma: { ...c.chroma, on: false } };
         const [w, h] = fitted(cov, turned ? pic.h : pic.w, turned ? pic.w : pic.h, small.w, small.h);
         this.layer(src, cov, { cx: 0.5, cy: 0.5, sx: 1.1, sy: 1.1, rot: 0, opacity: 1, blur: 0, glitch: 0, reveal: [0, 0, 1, 1], letters: null }, w, h, small.w, small.h, 0, { rotation: pic.rotation });
-        const b = this.blur(small.t, small.w, small.h, 0.35, 'bg');
+        const b = this.blur(small.t, small.w, small.h, 0.7, 'bg');
         const cp = this.prog('copy', COPY);
         this.into(f); gl.disable(gl.BLEND); gl.useProgram(cp.p); this.bind(0, b.t); gl.uniform1i(cp.u.u_tex, 0); gl.uniform1f(cp.u.u_dim, 0.72); this.draw(cp, FULL);
       }
@@ -403,48 +540,25 @@ export class Compositor {
         }
       }
     }
-    this.shown = screen.t;
+    this.screen = screen.t;
+    if (!outW) return missing; // only wanted for read()
     const cp = this.prog('copy', COPY);
     this.into(null); gl.disable(gl.BLEND); gl.useProgram(cp.p); this.bind(0, screen.t); gl.uniform1i(cp.u.u_tex, 0); gl.uniform1f(cp.u.u_dim, 1);
     this.draw(cp, FLIP);
-    if (this.frame % 120 === 0) this.sweep(p);
+    this.fences.push({ s: gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)!, at: performance.now() });
+    if (this.fences.length > 4) gl.deleteSync(this.fences.shift()!.s);
+    if (this.frame - this.swept >= 60 || this.texs.size > 24) this.sweep(p);
     return missing;
-  }
-
-  private shown: WebGLTexture | null = null;
-  private glowing = false;
-  /** Hands over a 24 by 24 copy of the last picture, read back without making the graphics chip wait. */
-  glow(done: (d: Uint8ClampedArray<ArrayBuffer>) => void) {
-    const gl = this.gl;
-    if (this.glowing || !this.shown || gl.isContextLost()) return;
-    this.glowing = true;
-    const cp = this.prog('copy', COPY), mid = this.fbo('glowmid', 96, 96), f = this.fbo('glow', 24, 24);
-    gl.disable(gl.BLEND); gl.useProgram(cp.p); gl.uniform1i(cp.u.u_tex, 0); gl.uniform1f(cp.u.u_dim, 1);
-    this.into(mid); this.bind(0, this.shown); this.draw(cp, FULL);
-    this.into(f); this.bind(0, mid.t); this.draw(cp, FULL);
-    const buf = gl.createBuffer();
-    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buf); gl.bufferData(gl.PIXEL_PACK_BUFFER, 24 * 24 * 4, gl.STREAM_READ);
-    gl.readPixels(0, 0, 24, 24, gl.RGBA, gl.UNSIGNED_BYTE, 0);
-    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)!; gl.flush();
-    let n = 0;
-    const poll = () => {
-      if (gl.isContextLost()) { this.glowing = false; return; }
-      if (gl.getSyncParameter(sync, gl.SYNC_STATUS) !== gl.SIGNALED && ++n < 60) { setTimeout(poll, 16); return; }
-      const d = new Uint8ClampedArray(24 * 24 * 4);
-      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buf); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, d); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
-      gl.deleteBuffer(buf); gl.deleteSync(sync); this.glowing = false;
-      done(d);
-    };
-    setTimeout(poll, 16);
   }
 
   /** Frees textures of clips that have not been drawn for a while. */
   private sweep(p: Project) {
     const gl = this.gl;
+    this.swept = this.frame;
     const live = new Set(p.tracks.flatMap((t) => t.clips.map((c) => c.id)));
+    const old = this.texs.size > 24 ? 8 : 240; // many layers at once: let go sooner
     this.cutout?.drop(live);
-    for (const [k, t] of this.texs) if (this.frame - t.used > 240) { gl.deleteTexture(t.t); this.texs.delete(k); }
+    for (const [k, t] of this.texs) if (this.frame - t.used > old) { gl.deleteTexture(t.t); this.texs.delete(k); }
     for (const [k, t] of this.texts) if (this.frame - t.used > 240) this.texts.delete(k);
     for (const [k, f] of this.fbos) { const id = k.split(':')[0]; if (k.includes(':') && (!live.has(id) || !this.texs.has(id))) { gl.deleteTexture(f.t); gl.deleteFramebuffer(f.f); this.fbos.delete(k); } }
   }
