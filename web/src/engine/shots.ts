@@ -1,0 +1,560 @@
+// Works out how a finished video was edited, from small copies of its frames: cuts, transitions, camera
+// moves, flashes, speed changes, words laid over the picture, bars and the colour grade.
+// Plain image analysis written for this app. No browser APIs, so the tests run it in Node.
+import { FILTERS, SPEED_CURVES, type Look, lookOf } from '../core/catalog.ts';
+import { ZERO_ADJUST, curveSpeed } from '../core/model.ts';
+
+export const S = 48; // side of the small square copy of each frame
+export const D = 128; // side of the grey detail copy, taken a few times a second
+const N = S * S;
+export interface Feat { t: number; g: Float32Array; hist: Float32Array; rgb: Uint8Array; luma: number; sd: number; gx: number; gy: number; flat: number; black: number; white: number }
+export interface Detail { t: number; g: Uint8Array }
+export interface Cut { at: number; id: string; dur: number; a: number; b: number } // a, b: last frame before and first frame after
+
+const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
+const median = (v: number[]) => { if (!v.length) return 0; const w = [...v].sort((a, b) => a - b); return w[w.length >> 1]; };
+
+/** Numbers kept for one frame. `d` is RGBA, S by S. */
+export const feat = (d: ArrayLike<number>, t: number): Feat => {
+  const g = new Float32Array(N), hist = new Float32Array(48), rgb = new Uint8Array(16 * 16 * 3);
+  let l = 0, l2 = 0, gx = 0, gy = 0, flat = 0, black = 0, white = 0;
+  for (let i = 0; i < N; i++) {
+    const R = d[i * 4], G = d[i * 4 + 1], B = d[i * 4 + 2], y = R * 0.2126 + G * 0.7152 + B * 0.0722;
+    g[i] = y; l += y; l2 += y * y; if (y < 24) black++; else if (y > 222) white++;
+    hist[R >> 4]++; hist[16 + (G >> 4)]++; hist[32 + (B >> 4)]++;
+  }
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) for (let c = 0; c < 3; c++) {
+    let s = 0;
+    for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) s += d[((y * 3 + j) * S + x * 3 + i) * 4 + c];
+    rgb[(y * 16 + x) * 3 + c] = s / 9;
+  }
+  for (let y = 1; y < S; y++) for (let x = 1; x < S; x++) { const i = y * S + x, a = Math.abs(g[i] - g[i - 1]), b = Math.abs(g[i] - g[i - S]); gx += a; gy += b; if (a < 1.5) flat++; if (b < 1.5) flat++; }
+  const m = l / N;
+  for (let i = 0; i < 48; i++) hist[i] /= N;
+  return { t, g, hist, rgb, luma: m, sd: Math.sqrt(Math.max(0, l2 / N - m * m)), gx: gx / N, gy: gy / N, flat: flat / N / 2, black: black / N, white: white / N };
+};
+
+const histDiff = (a: Feat, b: Feat) => {
+  // Compared as running totals, so a small change of light is a small difference.
+  let s = 0;
+  for (let c = 0; c < 3; c++) { let p = 0; for (let i = 0; i < 16; i++) { const k = c * 16 + i; p += a.hist[k] - b.hist[k]; s += Math.abs(p); } }
+  return s / 24;
+};
+const pixDiff = (a: Feat, b: Feat) => { let s = 0; for (let i = 0; i < 768; i++) s += Math.abs(a.rgb[i] - b.rgb[i]); return s / 768 / 255; };
+/** Share of the picture that changed. Words appearing over a shot change little of it. */
+const spread = (a: Feat, b: Feat) => { let n = 0; for (let i = 0; i < 768; i += 3) if (Math.abs(a.rgb[i] - b.rgb[i]) + Math.abs(a.rgb[i + 1] - b.rgb[i + 1]) + Math.abs(a.rgb[i + 2] - b.rgb[i + 2]) > 14) n++; return n / 256; };
+/** 0 for the same shapes, about 1 for unrelated pictures, whatever their brightness. */
+const shapeDiff = (a: Feat, b: Feat) => { let s = 0; for (let i = 0; i < N; i++) s += (a.g[i] - a.luma) * (b.g[i] - b.luma); return 1 - (s / N + 25) / (a.sd * b.sd + 25); };
+/** How different two frames are; about 0.03 for neighbours in a moving shot, 0.3 and up for unrelated shots. */
+export const dist = (a: Feat, b: Feat) => 0.5 * histDiff(a, b) + 0.9 * pixDiff(a, b) + 0.3 * shapeDiff(a, b);
+
+export interface Move { x: number; y: number; z: number; r: number; err: number; base: number }
+const at = (g: Float32Array, x: number, y: number) => { const X = x < 0 ? 0 : x > S - 1.001 ? S - 1.001 : x, Y = y < 0 ? 0 : y > S - 1.001 ? S - 1.001 : y, i = X | 0, j = Y | 0, u = X - i, v = Y - j, k = j * S + i; return (g[k] * (1 - u) + g[k + 1] * u) * (1 - v) + (g[k + S] * (1 - u) + g[k + S + 1] * u) * v; };
+const soften = (g: Float32Array) => { const o = new Float32Array(N), q = new Float32Array(N); for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const i = y * S + x; q[i] = (g[x ? i - 1 : i] + 2 * g[i] + g[x < S - 1 ? i + 1 : i]) / 4; } for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const i = y * S + x; o[i] = (q[y ? i - S : i] + 2 * q[i] + q[y < S - 1 ? i + S : i]) / 4; } return o; };
+const softOf = new WeakMap<Feat, Float32Array>();
+const soft = (f: Feat) => { let s = softOf.get(f); if (!s) softOf.set(f, (s = soften(soften(f.g)))); return s; };
+
+/** Camera move that turns frame a into frame b: shift (fraction of the frame), zoom, turn (radians). `asp` is width over height. */
+export const align = (a: Feat, b: Feat, asp = 1, wide = false): Move => {
+  const A = soft(a), B = soft(b), c = (S - 1) / 2;
+  const p = [0, 0, 0, 0, b.luma - a.luma]; // x, y, shrink, turn, light
+  const cost = (q: number[]) => { let s = 0, n = 0; for (let y = 2; y < S - 2; y += 2) for (let x = 2; x < S - 2; x += 2) { const X = x + q[0] + q[2] * (x - c) - (q[3] * (y - c)) / asp, Y = y + q[1] + q[2] * (y - c) + q[3] * (x - c) * asp; if (X < 0 || Y < 0 || X > S - 1 || Y > S - 1) continue; s += Math.min(60, Math.abs(B[y * S + x] - at(A, X, Y) - q[4])); n++; } return n > 90 ? s / n : 99; };
+  const base = cost(p);
+  if (wide) {
+    let best = base * 0.92, bx = 0, by = 0, bz = 0;
+    for (const z of [0, -0.12, 0.14]) for (let dy = -15; dy <= 15; dy += 3) for (let dx = -15; dx <= 15; dx += 3) { const v = cost([dx, dy, z, 0, p[4]]) + (Math.abs(dx) + Math.abs(dy)) * 0.03; if (v < best) { best = v; bx = dx; by = dy; bz = z; } }
+    p[0] = bx; p[1] = by; p[2] = bz;
+  }
+  const M = new Float64Array(25), V = new Float64Array(5), J = new Float64Array(5);
+  for (let it = 0; it < 8; it++) {
+    M.fill(0); V.fill(0);
+    for (let y = 1; y < S - 1; y += 1) for (let x = 1 + (y & 1); x < S - 1; x += 2) {
+      const u = x - c, v = y - c, X = x + p[0] + p[2] * u - (p[3] * v) / asp, Y = y + p[1] + p[2] * v + p[3] * u * asp;
+      if (X < 1 || Y < 1 || X > S - 2 || Y > S - 2) continue;
+      const e = B[y * S + x] - at(A, X, Y) - p[4], w = 1 / Math.max(6, Math.abs(e));
+      const gx = (at(A, X + 1, Y) - at(A, X - 1, Y)) / 2, gy = (at(A, X, Y + 1) - at(A, X, Y - 1)) / 2;
+      J[0] = gx; J[1] = gy; J[2] = gx * u + gy * v; J[3] = (-gx * v) / asp + gy * u * asp; J[4] = 1;
+      for (let i = 0; i < 5; i++) { V[i] += w * J[i] * e; for (let j = 0; j <= i; j++) M[i * 5 + j] += w * J[i] * J[j]; }
+    }
+    M[0] += 1; M[6] += 1; M[12] += 400; M[18] += 400; M[24] += 0.1;
+    for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) M[i * 5 + j] = M[j * 5 + i];
+    const d = solve(M, V);
+    if (!d) break;
+    for (let i = 0; i < 5; i++) p[i] += d[i];
+    if (Math.abs(p[0]) > 24 || Math.abs(p[1]) > 24 || Math.abs(p[2]) > 0.6 || Math.abs(p[3]) > 1) { p[0] = p[1] = p[2] = p[3] = 0; break; }
+    if (Math.abs(d[0]) + Math.abs(d[1]) + 24 * (Math.abs(d[2]) + Math.abs(d[3])) < 0.03) break;
+  }
+  const err = cost(p);
+  if (err > base) return { x: 0, y: 0, z: 1, r: 0, err: base, base };
+  return { x: -p[0] / S, y: -p[1] / S, z: 1 / (1 + p[2]), r: -p[3], err, base };
+};
+const solve = (M: Float64Array, V: Float64Array) => {
+  const n = 5, a = Array.from({ length: n }, (_, i) => [...M.subarray(i * n, i * n + n), V[i]]);
+  for (let i = 0; i < n; i++) {
+    let k = i; for (let j = i + 1; j < n; j++) if (Math.abs(a[j][i]) > Math.abs(a[k][i])) k = j;
+    if (Math.abs(a[k][i]) < 1e-9) return null;
+    [a[i], a[k]] = [a[k], a[i]];
+    for (let j = 0; j < n; j++) if (j !== i) { const q = a[j][i] / a[i][i]; for (let x = i; x <= n; x++) a[j][x] -= q * a[i][x]; }
+  }
+  return a.map((r, i) => r[n] / r[i]);
+};
+
+// ---------- what joins two shots ----------
+
+/** Order in which each part of the picture changes over, for the wipes that can be told apart. */
+const FIELDS: [string, (x: number, y: number, asp: number) => number][] = [
+  ['wipe', (x) => -x], ['wipeR', (x) => x], ['wipeU', (_x, y) => -y], ['wipeD', (_x, y) => y],
+  ['diag', (x, y) => -x - y], ['iris', (x, y, k) => Math.hypot(x * k, y)], ['irisclose', (x, y, k) => -Math.hypot(x * k, y)],
+  ['clock', (x, y, k) => (Math.atan2(x * k, -y) / 6.2832 + 1) % 1], ['doors', (x) => Math.abs(x)], ['fan', (x, y, k) => Math.abs(Math.atan2(x * k, 0.5 - y))],
+];
+const corr = (a: number[], b: number[]) => { const n = a.length, ma = a.reduce((s, v) => s + v, 0) / n, mb = b.reduce((s, v) => s + v, 0) / n; let u = 0, p = 0, q = 0; for (let i = 0; i < n; i++) { u += (a[i] - ma) * (b[i] - mb); p += (a[i] - ma) ** 2; q += (b[i] - mb) ** 2; } return u / Math.sqrt(p * q + 1e-9); };
+
+/** Names the transition between frames a (last clean one before) and b (first clean one after). */
+export interface Fit { id: string; err: number } // err: 0 for a perfect match with the named transition, 0.5 for a guess
+export const classify = (f: Feat[], a: number, b: number, asp = 1, dbg?: Record<string, unknown>, quick = false): Fit => {
+  const is = (id: string, err: number): Fit => ({ id, err });
+  const A = f[a], B = f[b], n = b - a;
+  if (n <= 1) return is('', 0);
+  const mid = f.slice(a + 1, b), lum = mid.map((q) => q.luma), hi = Math.max(...lum);
+  const light = Math.max(A.luma, B.luma);
+  if (Math.max(...mid.map((q) => q.black)) > 0.78 && Math.max(A.black, B.black) < 0.6) return is('black', 0.05);
+  if (n >= 5 && Math.max(...mid.slice(1, -1).map((q) => q.white)) > 0.78 && Math.max(A.white, B.white) < 0.6) return is('white', 0.05);
+  const bright = mid[lum.indexOf(hi)], glare = hi > light + 18 && (bright.sd < 0.5 * Math.max(A.sd, B.sd) || hi > 225);
+  if (glare && bright.sd < 22 && hi > 190) return n >= 5 && Math.abs(lum.indexOf(hi) / Math.max(1, mid.length - 1) - 0.5) < 0.3 ? is('white', 0.1) : is('flashcut', 0.1);
+
+  // Per-pixel story: how far along from A to B is each place in each frame?
+  const pts: number[] = [], AB = new Float32Array(N);
+  for (let i = 0; i < N; i++) { AB[i] = B.g[i] - A.g[i]; if (Math.abs(AB[i]) > 26) pts.push(i); }
+  const picks = mid.length <= (quick ? 6 : 12) ? mid : Array.from({ length: quick ? 6 : 12 }, (_, i, m = quick ? 5 : 11) => mid[Math.round((i * (mid.length - 1)) / m)]);
+  let mixE = 0, sideE = 0, cnt = 0;
+  const prog: number[] = [];
+  if (pts.length > 60) for (const F of picks) {
+    let s = 0, w = 0;
+    for (const i of pts) { s += (F.g[i] - A.g[i]) * AB[i]; w += AB[i] * AB[i]; }
+    const k = clamp(s / w, 0, 1); prog.push(k);
+    if (k < 0.12 || k > 0.88) continue;
+    for (const i of pts) { const q = (F.g[i] - A.g[i]) / AB[i]; mixE += Math.min(1, Math.abs(q - k)); sideE += Math.min(1, Math.min(Math.abs(q), Math.abs(q - 1))); cnt++; }
+  }
+  if (cnt) { mixE /= cnt; sideE /= cnt; } else mixE = sideE = 1;
+
+  // Sharpness by direction: whips smear one way, zooms and spins smear both.
+  const mn = (k: (q: Feat) => number) => { const v = mid.map(k).sort((p, q) => p - q); return v[Math.min(v.length - 1, Math.floor(v.length * 0.2))]; };
+  const sx = mn((q) => q.gx) / (Math.min(A.gx, B.gx) + 0.6), sy = mn((q) => q.gy) / (Math.min(A.gy, B.gy) + 0.6);
+  const flat = Math.max(...mid.map((q) => q.flat)) - Math.max(A.flat, B.flat);
+
+  // Slides: the new picture pushes, or covers, the old one.
+  let slide = '', slideE = 9;
+  const steps = quick ? 14 : 24;
+  for (const [id, hx, hy] of [['slideL', -1, 0], ['slideR', 1, 0], ['slideU', 0, -1], ['slideD', 0, 1]] as const) for (const still of [false, true]) {
+    let e = 0, last = 0, bad = 0, used = 0;
+    for (const F of picks) {
+      let be = 1e9, bs = 0;
+      for (let s = 1; s < steps; s++) {
+        const o = (s / steps) * S; let v = 0, c = 0;
+        for (let y = 1; y < S; y += 3) for (let x = 1; x < S; x += 3) {
+          const along = hx < 0 ? S - x : hx > 0 ? x : hy < 0 ? S - y : y;
+          const inB = along < o;
+          const px = hx ? (inB ? x + hx * (S - o) : still ? x : x - hx * o) : x, py = hy ? (inB ? y + hy * (S - o) : still ? y : y - hy * o) : y;
+          v += Math.min(70, Math.abs(F.g[y * S + x] - at((inB ? B : A).g, px, py))); c++;
+        }
+        v /= c;
+        if (v < be) { be = v; bs = s / steps; }
+      }
+      if (bs > 0.1 && bs < 0.9) { e += be; used++; }
+      if (bs < last - 0.09) bad++;
+      last = Math.max(last, bs);
+    }
+    if (!used || bad > picks.length * 0.25) continue;
+    e = e / used / (median(pts.map((i) => Math.abs(AB[i]))) + 12) + (still ? 0.02 : 0);
+    if (e < slideE) { slideE = e; slide = still ? (id === 'slideL' ? 'coverL' : id === 'slideU' ? 'coverU' : id) : id; }
+  }
+
+  // When did each place switch? A wipe switches in an order; a mix changes everywhere at once.
+  let wipe = '', wipeC = 0;
+  if (pts.length > 60 && picks.length > 2) {
+    const when = pts.map((i) => { let k = 0; for (const F of picks) if ((F.g[i] - A.g[i]) / AB[i] < 0.5) k++; return k; });
+    for (const [id, fn] of FIELDS) { const c = corr(when, pts.map((i) => fn((i % S) / S - 0.5, ((i / S) | 0) / S - 0.5, asp))); if (c > wipeC) { wipeC = c; wipe = id; } }
+  }
+
+  if (dbg) Object.assign(dbg, { mixE, sideE, slide, slideE, wipe, wipeC, sx, sy, flat, pts: pts.length });
+  if (slideE < 0.2 && slideE < mixE * 0.9 && (slideE < sideE * 1.1 || wipeC < 0.75)) return is(slide, slideE);
+  if (wipeC > 0.72 && sideE < mixE * 1.05 && sideE < 0.24) return is(wipe, sideE);
+  if (glare) return is(n >= 7 ? 'flare' : 'flashcut', 0.25);
+  if (hi > light + 45 && mixE > 0.2) return is('flare', 0.3);
+  if (Math.min(sx, sy) < 0.85 && (mixE > 0.3 || (mixE > 0.13 && Math.min(sx, sy) < 0.6))) {
+    // Direction comes from how the first frames start to move and the last ones settle.
+    let x = 0, y = 0, z = 0, r = 0;
+    const k = Math.min(3, Math.floor(n / 2));
+    for (let i = 0; i < k; i++) for (const [p, q] of [[a + i, a + i + 1], [b - i - 1, b - i]]) { if (p < a || q > b) continue; const m = align(f[p], f[q], asp, true); if (m.err < m.base * 0.85) { const w = 1 - i * 0.2; x += m.x * w; y += m.y * w; z += Math.log(m.z) * w; r += m.r * w; } }
+    const ratio = sx / (sy + 1e-3);
+    if (ratio < 0.8 || (Math.abs(x) > 0.12 && Math.abs(x) > 1.7 * Math.abs(y) && ratio < 0.95)) return is(x > 0 ? 'whipR' : 'whipL', 0.3);
+    if (ratio > 1.25 || (Math.abs(y) > 0.12 && Math.abs(y) > 1.7 * Math.abs(x) && ratio > 1.05)) return is(y > 0 ? 'whipD' : 'whipU', 0.3);
+    if (Math.abs(r) > 0.16 && Math.abs(r) > Math.abs(z) * 0.8) return is('spin', 0.35);
+    if (Math.abs(z) > 0.07) return is(z > 0 ? 'zoomin' : 'zoomout', 0.35);
+    if (flat > 0.12) return is('pixelate', 0.3);
+    return mixE < 0.3 ? is('blurmix', mixE) : is('zoomin', 0.45);
+  }
+  if (flat > 0.14 && mixE > 0.12) return is('pixelate', 0.3);
+  if (mixE < 0.24 && mixE <= sideE * 1.3) return is('mix', mixE);
+  if (wipeC > 0.6 && sideE < 0.3) return is(wipe, sideE + 0.06);
+  if (slideE < 0.32 && slideE < mixE) return is(slide, slideE + 0.04);
+  if (sideE < mixE * 0.75 && sideE < 0.24) return is('mosaic', sideE + 0.15);
+  if (mixE > 0.36 && n >= 3) return is('glitch', 0.5);
+  return is('mix', Math.max(0.3, mixE));
+};
+
+/** Set by the test scripts to see why something was turned down. */
+let trace: ((...a: unknown[]) => void) | null = null;
+export const setTrace = (f: typeof trace) => { trace = f; };
+
+/** Finds shot changes in a list of frames. */
+export const findShots = (f: Feat[], asp = 1): Cut[] => {
+  const n = f.length;
+  if (n < 3) return [];
+  const fps = (n - 1) / Math.max(1e-3, f[n - 1].t - f[0].t), frames = (s: number) => Math.max(1, Math.round(s * fps));
+  const d = new Float32Array(n);
+  for (let i = 1; i < n; i++) d[i] = dist(f[i - 1], f[i]);
+  const D2 = (i: number, j: number) => dist(f[clamp(i, 0, n - 1)], f[clamp(j, 0, n - 1)]);
+  const around = (i: number, w: number) => { const v: number[] = []; for (let k = Math.max(1, i - w); k <= Math.min(n - 1, i + w); k++) if (Math.abs(k - i) > 0) v.push(d[k]); return v; };
+
+  // Through black or white: the picture empties and a new one appears. Words left on top do not matter.
+  const holes: { a: number; b: number }[] = [];
+  for (const key of ['black', 'white'] as const) for (let i = 1; i < n - 1; i++) {
+    const v = f[i][key];
+    if (v < 0.78 || v < f[i - 1][key] || v < f[i + 1][key]) continue;
+    const reach = frames(0.85), edge = (dir: 1 | -1) => {
+      let b = i;
+      for (let k = 1; k <= reach; k++) { const q = i + dir * k; if (q < 0 || q >= n || f[q][key] > f[b][key] + 0.12) break; if (f[q][key] < f[b][key] - 0.004) b = q; else if (k - Math.abs(b - i) > frames(0.12)) break; }
+      // Brightness keeps changing a little after the last black or white patch has gone.
+      const lum = (q: number) => (key === 'black' ? f[q].luma : -f[q].luma);
+      for (let k = 0; k < frames(0.3); k++) { const q = b + dir; if (q < 0 || q >= n || Math.abs(q - i) > reach || lum(q) < lum(b) + 1.2 || d[dir > 0 ? q : b] < 0.02 || d[dir > 0 ? q : b] > 0.35) break; b = q; }
+      return b;
+    };
+    const a = edge(-1), b = edge(1);
+    if (Math.max(f[a][key], f[b][key]) > v - 0.3 || b - a < 3) continue;
+    if (holes.some((h) => a < h.b && b > h.a)) continue;
+    if (Math.min(D2(a, b), D2(a - 2, b), D2(a, b + 2)) < 0.12) continue; // the same picture came back: a blink, not a new shot
+    holes.push({ a, b });
+  }
+  holes.sort((x, y) => x.a - y.a);
+  const inHole = (i: number) => holes.some((h) => i > h.a - 1 && i <= h.b + 1);
+
+  // Sudden changes.
+  const hard: number[] = [];
+  for (let i = 1; i < n; i++) {
+    if (inHole(i) || d[i] < 0.055 || d[i] < d[i - 1] || (i + 1 < n && d[i] < d[i + 1])) continue;
+    const near = around(i, 6).sort((a, b) => b - a), base = median(around(i, 12));
+    const second = near[1] ?? 0;
+    if (d[i] < base * 3 + 0.03 || d[i] < second * 1.45 || spread(f[i - 1], f[i]) < 0.25) continue;
+    // A flash or a dropped frame returns to the same picture; a cut does not.
+    const back = Math.min(D2(i - 1, i + 1), D2(i - 1, i + 2), D2(i - 1, i + frames(0.12)), D2(i - 1, i + frames(0.24)), D2(i - 2, i + 3));
+    if (back < 0.5 * d[i] && back < 0.12) continue;
+    const back2 = Math.min(D2(i, i - 2), D2(i, i - 1 - frames(0.12)), D2(i, i - 1 - frames(0.24)));
+    if (back2 < 0.5 * d[i] && back2 < 0.12) continue;
+    // A fast pan moves the same picture; look for it before calling this a new shot.
+    const calm = base < 0.006 && second < d[i] * 0.2;
+    if (d[i] < 0.3 && !calm) { const m = align(f[i - 1], f[i], asp, true); if (m.err < 7 && m.err < m.base * 0.42 && histDiff(f[i - 1], f[i]) < 0.08) continue; }
+    if (hard.length && i - hard[hard.length - 1] < frames(0.12)) { if (d[i] > d[hard[hard.length - 1]]) hard[hard.length - 1] = i; continue; }
+    hard.push(i);
+  }
+
+
+  // Gradual changes: before and after differ far more than the picture was already drifting.
+  const wall = (i: number, dir: 1 | -1) => { let k = dir > 0 ? n - 1 : 0; for (const h of hard) { if (dir > 0 && h > i) { k = h - 1; break; } if (dir < 0 && h <= i) k = h; } for (const h of holes) { if (dir > 0 && h.a >= i) k = Math.min(k, h.a); if (dir < 0 && h.b <= i) k = Math.max(k, h.b); } return k; };
+  interface Span { a: number; b: number; s: number }
+  const spans: Span[] = [];
+  for (const sec of [0.12, 0.2, 0.32, 0.5, 0.75]) {
+    const L = Math.max(2, frames(sec));
+    for (let i = 1; i < n - 1; i++) {
+      if (inHole(i)) continue;
+      const lo = wall(i, -1), hi = wall(i, 1), a = i - L, b = i + L;
+      if (a < lo || b > hi) continue;
+      const g = D2(a, b);
+      if (g < 0.13) continue;
+      const pa = Math.max(lo, a - 2 * L), pb = Math.min(hi, b + 2 * L);
+      const da = a - pa >= 2 ? (D2(pa, a) * 2 * L) / Math.max(L, a - pa) : 0, db = pb - b >= 2 ? (D2(b, pb) * 2 * L) / Math.max(L, pb - b) : 0;
+      const drift = Math.max(da, db), s = g - 1.25 * drift - 0.02;
+      if (s > 0.075 && g > 1.6 * drift) spans.push({ a, b, s: s - sec * 0.1 });
+    }
+  }
+  spans.sort((x, y) => y.s - x.s);
+  const soft: Span[] = [];
+  for (const s of spans) if (!soft.some((q) => s.a <= q.b + 1 && s.b >= q.a - 1)) {
+    // Tighten to where the change really happens.
+    const tot = D2(s.a, s.b);
+    let a = s.a, b = s.b;
+    while (b - a > 2 && D2(s.a, a + 1) < 0.1 * tot && d[a + 1] < 0.16 * tot) a++;
+    while (b - a > 2 && D2(b - 1, s.b) < 0.1 * tot && d[b] < 0.16 * tot) b--;
+    // The same scene, moved, is not a new shot. Nor is one that looks alike a moment earlier and later.
+    const m = align(f[a], f[b], asp, true);
+    if (m.err < 14 && m.err < m.base * 0.5) { trace?.('same scene', a, b, m); continue; }
+    let near = tot;
+    for (const p of [0, 2, 5]) for (const q of [0, 2, 5]) if (a - p >= wall(a, -1) && b + q <= wall(b - 1, 1)) near = Math.min(near, D2(a - p, b + q));
+    if (near < 0.55 * tot || near < 0.11) { trace?.('near', a, b, near, tot); continue; }
+    soft.push({ a, b, s: s.s });
+  }
+
+  type Found = Cut & { kind: 'cut' | 'burst' | 'hole' | 'soft'; err: number };
+  const out: Found[] = [];
+  const make = (a: number, b: number, kind: Found['kind'], quick = false): Found => {
+    const { id, err } = classify(f, a, b, asp, undefined, quick);
+    return { a, b, kind, id, err, dur: id ? f[b].t - f[a].t : 0, at: id ? (f[a].t + f[b].t) / 2 : f[b].t };
+  };
+  const refine = (c: Found): Found => {
+    // Find the edges that make the best sense of the change.
+    const s = c, tot = D2(s.a, s.b);
+    for (let step = Math.max(1, Math.round((s.b - s.a) / 6)); step >= 1 && c.err > 0.06; step = step > 1 ? step >> 1 : 0) for (let go = 0; go < 3; go++) {
+      const tries = (c.err > 0.28 ? [[step, 0], [0, -step], [step, -step], [-step, 0], [0, step], [-step, step]] : [[step, 0], [0, -step], [step, -step]]).map(([p, q]) => [c.a + p, c.b + q]).filter(([a, b]) => b - a >= 3 && a >= wall(s.a, -1) && b <= wall(s.b - 1, 1) && b - a < frames(1.6) && D2(a, b) > 0.75 * tot).map(([a, b]) => make(a, b, s.kind, true));
+      const best = tries.sort((x, y) => x.err - y.err)[0];
+      if (!best || best.err > c.err - 0.012) break;
+      c = best;
+    }
+    return make(c.a, c.b, c.kind);
+  };
+  for (const i of hard) {
+    // Whips, punches and glitches have a sudden change in the middle of a short burst of movement.
+    const rest = (dir: 1 | -1) => { const v: number[] = [], e = wall(dir > 0 ? i : i - 1, dir); for (const from of [frames(0.33), 2]) { for (let k = from; k < from + frames(0.6); k++) { const q = dir > 0 ? i + k : i - k; if (dir > 0 ? q > e : q <= e) break; v.push(d[q]); } if (v.length >= 4) break; } return median(v); };
+    const before = rest(-1), after = rest(1);
+    let a = i - 1, b = i;
+    const lo = Math.max(1, wall(i - 1, -1) + 1, i - frames(0.55)), hi = Math.min(n - 1, wall(i, 1), i + frames(0.55));
+    let miss = 0;
+    for (let k = i - 1; k >= lo; k--) { if (d[k] > before * 2.2 + 0.028) { a = k - 1; miss = 0; } else if (++miss > 1) break; }
+    miss = 0;
+    for (let k = i + 1; k <= hi; k++) { if (d[k] > after * 2.2 + 0.028) { b = k; miss = 0; } else if (++miss > 1) break; }
+    const u = b - a >= 3 && b - a <= frames(0.8) ? refine(make(a, b, 'burst', true)) : null;
+    const ok = u && (/^(white|flash|flare)/.test(u.id) || (i - u.a >= 2 && u.b - i >= 1 && /^(whip|zoom|spin|glitch|pixel)/.test(u.id)) || (u.err < 0.25 && d[i] < 0.8 * D2(u.a, u.b)));
+    // A flash over one shot: bright for a moment, then the same scene again.
+    if (u && /^(white|flash|flare)/.test(u.id)) { const m = align(f[u.a], f[u.b], asp); if (D2(u.a, u.b) < 0.14 || (m.err < 12 && histDiff(f[u.a], f[u.b]) < 0.06)) continue; }
+    out.push(ok ? u : make(i - 1, i, 'cut'));
+  }
+  for (const h of holes) out.push(make(h.a, h.b, 'hole'));
+  for (const s of soft) {
+    const c = refine(make(s.a, s.b, 'soft', true));
+    if (/^(white|flash|flare)/.test(c.id) && D2(c.a, c.b) < 0.14) continue;
+    // A vague match needs a clearly different scene on the other side, and room for that scene to be seen.
+    const h = histDiff(f[c.a], f[c.b]), t2 = D2(c.a, c.b);
+    trace?.('soft', c.id, c.err, c.at, c.dur, h, t2);
+    if (h < 0.025 && c.err > 0.1) continue;
+    if (c.err > 0.3 && (h < 0.12 || t2 < 0.35 || c.b > n - frames(0.25) || c.a < frames(0.2))) continue;
+    out.push(c);
+  }
+  out.sort((x, y) => x.a - y.a);
+  for (const c of out) trace?.('found', c.kind, c.id, c.at, c.dur);
+  // Two findings that touch are one change. A plain cut wins over movement seen beside it, unless together they read as a whip or a punch.
+  const kept: Found[] = [];
+  const moving = /^(whip|zoom|spin)/;
+  for (const c of out) {
+    const l = kept[kept.length - 1];
+    if (!l || c.a - l.b >= frames(0.13)) { kept.push(c); continue; }
+    if (l.kind === 'hole' && c.kind === 'hole') { kept.push(c); continue; }
+    if (l.kind === 'hole' || c.kind === 'hole') { if (c.kind === 'hole') kept[kept.length - 1] = c; continue; }
+    const u = make(Math.min(l.a, c.a), Math.max(l.b, c.b), 'burst'), firm = l.kind === 'cut' ? l : c.kind === 'cut' ? c : null;
+    if (u.dur < 0.8 && moving.test(u.id)) kept[kept.length - 1] = u;
+    else if (firm) { const s = firm === l ? c : l; kept[kept.length - 1] = s.kind === 'soft' && s.err < 0.3 && D2(s.a, s.b) > 1.2 * d[firm.b] ? s : firm; }
+    else if (l.kind === 'soft' && c.kind === 'soft') kept[kept.length - 1] = u.dur < 1.7 ? { ...u, kind: 'soft' } : D2(c.a, c.b) > D2(l.a, l.b) ? c : l;
+    else kept[kept.length - 1] = l.kind === 'burst' ? l : c;
+  }
+  return kept;
+};
+
+// ---------- what happens inside a shot ----------
+
+export interface Motion { zoom: number; dx: number; dy: number; shaky: boolean; still: boolean; flashes: number[]; ramp: string }
+
+const RAMPS = SPEED_CURVES.map((c) => {
+  // Speed seen at 16 even steps of the finished clip.
+  const t: number[] = [0]; for (let i = 0; i < 200; i++) t.push(t[i] + 1 / Math.max(0.05, curveSpeed(c.pts, (i + 0.5) / 200)));
+  return { id: c.id, v: Array.from({ length: 16 }, (_, k) => { const w = ((k + 0.5) / 16) * t[200]; let i = 0; while (i < 199 && t[i + 1] < w) i++; return Math.log(curveSpeed(c.pts, (i + 0.5) / 200)); }) };
+});
+
+/** Camera move, shake, flashes and speed changes between two moments. */
+export const motionOf = (all: Feat[], from: number, to: number, asp = 1): Motion => {
+  const f = all.filter((q) => q.t >= from && q.t <= to), n = f.length;
+  const o: Motion = { zoom: 1, dx: 0, dy: 0, shaky: false, still: false, flashes: [], ramp: '' };
+  if (n < 4) return o;
+  const fps = (n - 1) / Math.max(1e-3, f[n - 1].t - f[0].t);
+  // Flashes: a moment much brighter than what comes before and after it.
+  const w = Math.max(2, Math.round(fps * 0.24)), lit = new Set<number>();
+  for (let i = 1; i < n - 1; i++) {
+    const l = Math.min(...f.slice(Math.max(0, i - w), i).map((q) => q.luma)), r = Math.min(...f.slice(i + 1, i + 1 + w).map((q) => q.luma));
+    if (f[i].luma > l + 28 && f[i].luma > r + 28) { lit.add(i); const last = o.flashes[o.flashes.length - 1]; if (last === undefined || f[i].t - from - last > 0.3) o.flashes.push(f[i].t - from); }
+  }
+  // The move over the whole shot, added up from short steps so that each one is easy to follow.
+  const hop = Math.max(1, Math.round(Math.min(fps * 0.25, n / 5)));
+  let quiet = 0, steps = 0, sure = 0;
+  for (let i = hop; i < n; i += hop) {
+    if (lit.has(i) || lit.has(i - hop)) continue;
+    const m = align(f[i - hop], f[i], asp); steps++;
+    if (m.base < 0.7) { quiet++; sure++; continue; }
+    if (m.err < m.base * 0.8) { o.dx += m.x; o.dy += m.y; o.zoom *= m.z; sure++; }
+  }
+  const scale = (n - 1) / Math.max(1, steps * hop);
+  if (sure < steps * 0.4) { o.zoom = 1; o.dx = o.dy = 0; } else { o.zoom = Math.pow(o.zoom, scale); o.dx *= scale; o.dy *= scale; }
+  o.still = steps > 2 && quiet / steps > 0.8;
+  // Shake: the frame jitters to and fro, faster than a hand-held drift.
+  const px: number[] = [], py: number[] = [], len = Math.min(n - 1, 45), s0 = (n - 1 - len) >> 1;
+  let ok = 0;
+  for (let i = s0 + 1; i <= s0 + len; i++) { if (lit.has(i) || lit.has(i - 1)) continue; const m = align(f[i - 1], f[i], asp); if (m.err < m.base * 0.85) ok++; px.push(m.x); py.push(m.y); }
+  const jitter = (v: number[]) => { let s = 0, c = 0; for (let i = 1; i < v.length; i++) { if (v[i] * v[i - 1] < 0) { c++; s += Math.min(Math.abs(v[i]), Math.abs(v[i - 1])); } } return { s: s / Math.max(1, v.length), c: c / Math.max(1, v.length) }; };
+  const jx = jitter(px), jy = jitter(py);
+  o.shaky = px.length > 8 && ok > px.length * 0.4 && ((jx.s > 0.0028 && jx.c > 0.3) || (jy.s > 0.0028 && jy.c > 0.3));
+  // Speed changes: the amount of movement jumps between fast and slow stretches.
+  if (n > fps * 0.8 && !o.shaky) {
+    const e: number[] = []; for (let i = 1; i < n; i++) { let s = 0; const a = soft(f[i - 1]), b = soft(f[i]); for (let k = 0; k < N; k += 3) s += Math.abs(a[k] - b[k]); e.push(lit.has(i) || lit.has(i - 1) ? -1 : (s / (N / 3)) / (f[i].sd + 8)); }
+    const bins = Array.from({ length: 16 }, (_, k) => { const v = e.slice(Math.floor((k * e.length) / 16), Math.max(Math.floor((k * e.length) / 16) + 1, Math.floor(((k + 1) * e.length) / 16))).filter((q) => q >= 0); return v.length ? v.reduce((p, q) => p + q, 0) / v.length : 0; });
+    const sm = bins.map((v, i) => ((bins[i - 1] ?? v) + 2 * v + (bins[i + 1] ?? v)) / 4), so = [...sm].sort((p, q) => p - q), lo = so[2], hi = so[13];
+    if (hi > 0.02 && hi > lo * 3.6) {
+      const v = sm.map((q) => Math.log(q + hi * 0.04));
+      let best = 0.72; for (const r of RAMPS) { const c = corr(v, r.v); if (c > best) { best = c; o.ramp = r.id; } }
+    }
+  }
+  return o;
+};
+
+// ---------- bars, words, colour ----------
+
+export interface Bars { kind: 'none' | 'color' | 'blur'; top: number; left: number } // size of the empty edge, as a share of the frame
+/** Finds black bars or a blurred frame round the real picture, the same in every sample. */
+export const barsOf = (ds: Uint8Array[]): Bars => {
+  const none: Bars = { kind: 'none', top: 0, left: 0 };
+  if (!ds.length) return none;
+  const line = (d: Uint8Array, i: number, k: number, row: boolean) => (row ? d[i * D + k] : d[k * D + i]);
+  for (const row of [true, false]) {
+    const bar = new Uint8Array(D).fill(1), lo = new Float32Array(D).fill(999), hi = new Float32Array(D), v = new Float32Array(D), sharp = new Float32Array(D), edge = new Float32Array(D);
+    for (const d of ds) for (let i = 0; i < D; i++) {
+      let g = 0, e = 0, near = 0;
+      for (let k = 1; k < D; k++) { v[k] = line(d, i, k, row); g += Math.abs(v[k] - line(d, i, k - 1, row)); if (i) e += Math.abs(v[k] - line(d, i - 1, k, row)); }
+      // One flat dark colour, the same all along, though words may sit on it.
+      const m = [...v].sort((p, q) => p - q)[D >> 2];
+      for (let k = 1; k < D; k++) if (Math.abs(v[k] - m) < 7) near++;
+      lo[i] = Math.min(lo[i], m); hi[i] = Math.max(hi[i], m);
+      if (near < D * 0.5 || m > 48) bar[i] = 0;
+      sharp[i] += g / D / ds.length; edge[i] += e / D / ds.length;
+    }
+    let a = 0, b = 0;
+    // The very edge can hold a line of leftover picture.
+    while (a < 3 && !bar[a]) a++; while (b < 3 && !bar[D - 1 - b]) b++;
+    while (a < D / 2 && bar[a] && hi[a] - lo[a] < 9) a++;
+    while (b < D / 2 && bar[D - 1 - b] && hi[D - 1 - b] - lo[D - 1 - b] < 9) b++;
+    const put = (kind: Bars['kind'], v: number): Bars => ({ kind, top: row ? v : 0, left: row ? 0 : v });
+    if (a > 4 && b > 4 && a < D * 0.42 && Math.abs(a - b) <= 4 && ds.length > 2) return put('color', Math.min(a, b) / D);
+    // A blurred border has almost no detail of its own and meets the picture in a straight line.
+    let best = 0, at = 0;
+    for (let i = 8; i < D * 0.42; i++) { const v = Math.max(edge[i - 1], edge[i], edge[i + 1]), u = Math.max(edge[D - i - 1], edge[D - i], edge[D - i + 1] ?? 0); if (Math.min(u, v) > best) { best = Math.min(u, v); at = i; } }
+    if (at) {
+      const avg = (x: number, y: number) => { let s = 0; for (let i = x; i < y; i++) s += sharp[i]; return s / Math.max(1, y - x); };
+      const out = Math.max(avg(1, at - 2), avg(D - at + 3, D - 1)), inner = avg(at + 2, D - at - 2);
+      if (out < inner * 0.32 && inner > 2.2 && best > 3 * out + 3) return put('blur', at / D);
+    }
+  }
+  return none;
+};
+
+export interface Words { start: number; end: number; x: number; y: number; w: number; h: number } // place and size as shares of the frame, x and y at the middle
+const C = 16, CELL = D / C;
+/** Finds words or stickers laid over the picture: sharp, still shapes that appear, stay and go apart from what is behind them. */
+export const wordsOf = (ds: Detail[], cuts: Cut[], asp = 1): Words[] => {
+  const n = ds.length;
+  if (n < 4) return [];
+  const grad = ds.map(({ g }) => { const o = new Uint8Array(D * D); for (let y = 1; y < D - 1; y++) for (let x = 1; x < D - 1; x++) { const i = y * D + x; o[i] = Math.min(255, Math.abs(g[i + 1] - g[i - 1]) + Math.abs(g[i + D] - g[i - D])); } return o; });
+  const joined = (k: number) => cuts.some((c) => c.at > ds[k].t - 1e-3 && c.at <= ds[k + 1].t + 1e-3 || (c.dur > 0 && c.at - c.dur / 2 < ds[k + 1].t && c.at + c.dur / 2 > ds[k].t));
+  const cell = (k: number, j: number, c: number) => { // strong pixels in the cell at sample k, and how much they moved to sample j
+    let s = 0, m = 0; const cx = (c % C) * CELL, cy = ((c / C) | 0) * CELL;
+    for (let y = cy; y < cy + CELL; y++) for (let x = cx; x < cx + CELL; x++) { const i = y * D + x; if (grad[k][i] > 70) { s++; m += Math.abs(ds[k].g[i] - ds[j].g[i]); } }
+    return { s, m: s ? m / s : 255 };
+  };
+  const found: Words[] = [];
+  const track = (k: number, cells: number[]): [number, number] => {
+    const px: number[] = [];
+    for (const c of cells) for (let y = 0; y < CELL; y++) for (let x = 0; x < CELL; x++) { const i = (((c / C) | 0) * CELL + y) * D + (c % C) * CELL + x; if (grad[k][i] > 70) px.push(i); }
+    const same = (j: number) => { let bad = 0; for (const i of px) if (Math.abs(ds[j].g[i] - ds[k].g[i]) > 42) bad++; return bad < px.length * 0.3; };
+    let a = k, b = k;
+    while (a > 0 && (same(a - 1) || (a > 1 && same(a - 2)))) a--;
+    while (b < n - 1 && (same(b + 1) || (b < n - 2 && same(b + 2)))) b++;
+    return [a, b];
+  };
+  const take = (k: number, cells: Set<number>, solid: boolean) => {
+    // Groups of neighbouring cells, wider than tall, are lines of words.
+    while (cells.size) {
+      const q = [cells.values().next().value as number], g: number[] = []; cells.delete(q[0]);
+      while (q.length) { const c = q.pop()!; g.push(c); for (const dy of [-1, 0, 1]) for (const dx of [-2, -1, 0, 1, 2]) { const X = (c % C) + dx, Y = ((c / C) | 0) + dy, z = Y * C + X; if (X >= 0 && X < C && Y >= 0 && Y < C && cells.has(z)) { cells.delete(z); q.push(z); } } }
+      const xs = g.map((c) => c % C), ys = g.map((c) => (c / C) | 0), x0 = Math.min(...xs), x1 = Math.max(...xs) + 1, y0 = Math.min(...ys), y1 = Math.max(...ys) + 1;
+      const w = (x1 - x0) / C, h = (y1 - y0) / C;
+      if (g.length < 3 || w < 0.17 || h > 0.4 || w > 0.95 || w * asp < h * 0.9 || g.length < (x1 - x0) * (y1 - y0) * 0.4) continue;
+      const [a, b] = track(k, g), start = a === 0 ? 0 : (ds[a - 1].t + ds[a].t) / 2, end = b === n - 1 ? ds[b].t : (ds[b].t + ds[b + 1].t) / 2;
+      if (end - start < 0.45) continue;
+      // Letters are filled with one light colour that was not there before.
+      const inside: number[] = []; for (let y = y0 * CELL; y < y1 * CELL; y++) for (let x = x0 * CELL; x < x1 * CELL; x++) inside.push(y * D + x);
+      const V = inside.map((i) => ds[k].g[i]).sort((p, q) => p - q)[Math.floor(inside.length * 0.965)], fill = inside.filter((i) => ds[k].g[i] > V - 26), rest = inside.filter((i) => ds[k].g[i] <= V - 26);
+      const share = (j: number) => fill.filter((i) => Math.abs(ds[j].g[i] - V) < 30).length / fill.length, mean = rest.reduce((p, i) => p + ds[k].g[i], 0) / Math.max(1, rest.length);
+      if (V < 165 || fill.length < inside.length * 0.06 || fill.length > inside.length * 0.55 || mean > V - 62) continue;
+      if (share(Math.min(n - 1, k + 1)) < 0.8 || (!solid && share(k - 1) > 0.45) || (solid && share(k - 1) < 0.75)) continue;
+      // Something fixed in the scene goes when the shot goes. Only words that outlast a cut, or arrive inside a shot, count.
+      if (solid && !cuts.some((c) => c.at - c.dur / 2 > ds[a].t && c.at + c.dur / 2 < ds[b].t)) continue;
+      const hit = found.find((f) => f.start < end - 0.15 && f.end > start + 0.15 && Math.abs(f.y - (y0 + y1) / 2 / C) < Math.max(h, f.h) * 0.8 && Math.abs(f.x - (x0 + x1) / 2 / C) < 0.35);
+      if (hit) { hit.start = Math.min(hit.start, start); hit.end = Math.max(hit.end, end); continue; }
+      found.push({ start, end, x: (x0 + x1) / 2 / C, y: (y0 + y1) / 2 / C, w, h });
+    }
+  };
+  for (let k = 0; k + 2 < n; k++) {
+    const cells = new Set<number>();
+    if (joined(k)) {
+      for (let c = 0; c < C * C; c++) { const q = cell(k + 1, k, c); if (q.s >= 7 && q.m < 22) cells.add(c); }
+      if (cells.size < C * C * 0.45) take(k + 1, cells, true);
+    } else if (!joined(k + 1)) {
+      let moved = 0;
+      for (let c = 0; c < C * C; c++) { const q = cell(k + 1, k + 2, c), p = cell(k + 1, k, c); if (q.s >= 7 && p.m > 45) moved++; if (q.s >= 7 && q.m < 22 && p.m > 45 && cell(k, k + 1, c).s < q.s * 1.6) cells.add(c); }
+      if (moved < C * C * 0.3) take(k + 1, cells, false);
+    }
+  }
+  return found.sort((a, b) => a.start - b.start);
+};
+
+export interface Grade { luma: number; sd: number; sat: number; warm: number; tint: number; sh: [number, number]; hi: [number, number]; lift: number }
+/** The colour of a set of pictures in a few numbers: warm and tint overall, in dark parts and in bright parts. */
+export const gradeOf = (px: ArrayLike<number>[], step = 3): Grade => {
+  let n = 0, l = 0, l2 = 0, sat = 0, w = 0, t = 0; const s = [0, 0, 0], h = [0, 0, 0], low: number[] = [];
+  for (const p of px) for (let i = 0; i + 2 < p.length; i += step) {
+    const r = p[i] / 255, g = p[i + 1] / 255, b = p[i + 2] / 255, y = r * 0.2126 + g * 0.7152 + b * 0.0722;
+    n++; l += y; l2 += y * y; sat += Math.max(r, g, b) - Math.min(r, g, b); w += r - b; t += (r + b) / 2 - g; low.push(y);
+    if (y < 0.28) { s[0] += r - b; s[1] += (r + b) / 2 - g; s[2]++; } else if (y > 0.62) { h[0] += r - b; h[1] += (r + b) / 2 - g; h[2]++; }
+  }
+  n ||= 1; low.sort((a, b) => a - b);
+  const m = l / n;
+  return { luma: m, sd: Math.sqrt(Math.max(0, l2 / n - m * m)), sat: sat / n, warm: w / n, tint: t / n, sh: [s[0] / (s[2] || 1), s[1] / (s[2] || 1)], hi: [h[0] / (h[2] || 1), h[1] / (h[2] || 1)], lift: low[Math.floor(low.length * 0.03)] ?? 0 };
+};
+
+/** The layer shader's colour maths, for one colour. Kept in step with LAYER in shaders.ts. */
+export const gradePixel = (rgb: [number, number, number], k: ReturnType<typeof lookOf>): [number, number, number] => {
+  const ss = (a: number, b: number, x: number) => { const v = clamp((x - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, Y = (c: number[]) => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
+  const ex = Math.pow(2, k.exposure * 1.6);
+  let c = [rgb[0] * ex * (1 + k.temp * 0.22) * (1 + k.tint * 0.1), rgb[1] * ex * (1 + k.temp * 0.02) * (1 - k.tint * 0.12), rgb[2] * ex * (1 - k.temp * 0.24) * (1 + k.tint * 0.1)];
+  let l = Y(c);
+  c = c.map((v) => v + v * k.highlights * 0.55 * ss(0.45, 1, l) * (k.highlights > 0 ? 1 - l * 0.6 : 1));
+  c = c.map((v) => v + (k.shadows > 0 ? (0.3 + v) * 0.5 : v) * k.shadows * 0.8 * (1 - ss(0, 0.55, l)));
+  const ct = k.contrast > 0 ? 1 + k.contrast * 1.3 : 1 + k.contrast * 0.8, pk = (ex * (1 + Math.max(0, k.highlights) * 0.22) - 0.5) * ct + 0.5;
+  c = c.map((v) => { const q = (v - 0.5) * ct + 0.5; return pk > 1.01 && q > 0.55 ? 1 - 0.45 * Math.pow(Math.max(0, 1 - (q - 0.55) / (pk - 0.55)), (pk - 0.55) / 0.45) : q; });
+  l = Y(c);
+  const sat = Math.max(0, 1 + k.saturation * (1 - k.mono) - k.mono);
+  c = c.map((v, i) => clamp((l + (v - l) * sat + k.sh[i] * (1 - ss(0, 0.85, l)) * 1.2 + k.hi[i] * ss(0.12, 0.95, l) * 1.2) * (1 - k.fade * 0.28) + k.fade * 0.11, 0, 1));
+  return c as [number, number, number];
+};
+
+/** Everyday colours (skin, sky, leaves, stone, wood, night) that stand in for ungraded footage. */
+const PLAIN: [number, number, number][] = [[0.78, 0.6, 0.5], [0.55, 0.39, 0.3], [0.34, 0.24, 0.19], [0.5, 0.65, 0.82], [0.72, 0.8, 0.88], [0.93, 0.93, 0.92], [0.3, 0.4, 0.2], [0.17, 0.25, 0.12], [0.5, 0.5, 0.48], [0.33, 0.33, 0.34], [0.14, 0.14, 0.15], [0.05, 0.05, 0.06], [0.63, 0.55, 0.44], [0.42, 0.33, 0.25], [0.7, 0.24, 0.2], [0.2, 0.3, 0.46], [0.84, 0.77, 0.62], [0.08, 0.1, 0.14]];
+const gap = (a: Grade, b: Grade) => Math.hypot((a.warm - b.warm) * 1.5, (a.tint - b.tint) * 3, (a.sat - b.sat) * 1.1, (a.sd - b.sd) * 1.2, (a.luma - b.luma) * 0.4, (a.lift - b.lift) * 1.6, (a.sh[0] - b.sh[0]) * 0.7, (a.sh[1] - b.sh[1]) * 1.4, (a.hi[0] - b.hi[0]) * 0.8, (a.hi[1] - b.hi[1]) * 1.6);
+let looks: { id: string; g: Grade }[] | null = null;
+/** The filter whose effect on everyday colours comes closest to this grade, or '' when plain footage is as close. */
+export const nearestLook = (g: Grade): { filter: string; adjust: Partial<typeof ZERO_ADJUST> } => {
+  const of = (look: Look, id: string) => gradeOf([PLAIN.flatMap((c) => gradePixel(c, lookOf({ ...ZERO_ADJUST, ...pick(look) }, id, 1)).map((v) => v * 255))]);
+  looks ??= [{ id: '', g: of({}, '') }, ...FILTERS.map((f) => ({ id: f.id, g: of({}, f.id) }))];
+  const plain = looks[0], base = gap(g, plain.g);
+  const mono = g.sat < 0.05;
+  let best = { id: '', d: mono ? 9 : base * 0.72 };
+  for (const l of looks.slice(1)) { if (mono !== l.g.sat < 0.06 && l.id !== 'sepia') continue; const d = gap(g, l.g); if (d < best.d) best = { id: l.id, d }; }
+  if (best.id) return { filter: best.id, adjust: {} };
+  if (base < 0.16) return { filter: '', adjust: {} };
+  const r = (v: number) => Math.round(clamp(v, -0.5, 0.5) * 100) / 100;
+  return { filter: '', adjust: { temp: r((g.warm - plain.g.warm) * 1.4), tint: r((g.tint - plain.g.tint) * 3), saturation: r((g.sat - plain.g.sat) * 2.2), contrast: r((g.sd - plain.g.sd) * 2), fade: Math.max(0, r((g.lift - plain.g.lift) * 4)) } };
+};
+const pick = (l: Look): Partial<typeof ZERO_ADJUST> => l;

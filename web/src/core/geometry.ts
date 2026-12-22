@@ -61,7 +61,7 @@ const enter = (p: Pose, id: string, k: number, leaving: boolean, isText: boolean
     case 'stomp': { const q = Math.min(1, k / 0.45), z = 1 + Math.pow(1 - q, 2) * 2.2, r = k > 0.45 ? Math.sin((k - 0.45) * 70) * Math.pow(1 - k, 2) * 0.05 : 0; p.sx *= z; p.sy *= z; p.cy += r; p.opacity *= clamp(q * 2, 0, 1); break; }
     case 'squash': { const q = Math.min(1, k / 0.5), z = k < 0.5 ? 0 : Math.sin(((k - 0.5) / 0.5) * Math.PI * 2.5) * Math.pow(1 - k, 1.2) * 0.9; p.cy -= (1 - q * q) * 0.9 - z * 0.1; p.sx *= 1 + z * 0.6; p.sy *= 1 - z * 0.6; break; }
     case 'stretch': p.sx *= 1 + m * 2.6; p.sy *= 1 - m * 0.75; p.opacity *= op; break;
-    case 'tv': { const a = clamp(k / 0.4, 0, 1), b = clamp((k - 0.4) / 0.6, 0, 1); p.sx *= out3(a); p.sy *= 0.012 + 0.988 * out5(b); break; }
+    case 'tv': { const a = clamp(k / 0.4, 0, 1), b = clamp((k - 0.4) / 0.6, 0, 1); p.sx *= out3(a); p.sy *= 0.03 + 0.97 * out5(b); break; }
     case 'spinzoom': { const z = 1 + m * 2.5; p.rot += m * 160 * dir; p.sx *= z; p.sy *= z; p.opacity *= op; break; }
     case 'roll': p.cx -= m * 0.95 * dir; p.rot -= m * 360 * dir; p.opacity *= op; break;
     case 'pendulum': { const a = Math.cos(k * 10) * Math.pow(1 - k, 1.4) * 0.7; p.rot += a * 57.3; p.cx -= Math.sin(a) * 0.45; p.cy -= (1 - Math.cos(a)) * 0.45; p.opacity *= clamp(k * 5, 0, 1); break; }
@@ -76,7 +76,7 @@ const enter = (p: Pose, id: string, k: number, leaving: boolean, isText: boolean
     case 'whip': p.cx += (1 - out5(k)) * 1.3 * dir; p.blur = Math.max(p.blur, Math.pow(1 - k, 2) * 0.7); break;
     case 'rush': { const z = 1 + Math.pow(1 - k, 3) * 4; p.sx *= z; p.sy *= z; p.blur = Math.max(p.blur, Math.pow(1 - k, 2)); p.opacity *= clamp(k * 3, 0, 1); break; }
     case 'flicker': p.opacity *= k > 0.8 ? 1 : [0, 0.9, 0.15, 0, 0.7, 0.1, 1, 0.4][Math.floor(k * 10)] ?? 1; break;
-    case 'glitch': p.glitch = Math.max(p.glitch, 1 - k); p.opacity *= k > 0.15 && Math.sin(k * 60) > -0.4 ? 1 : 0.25; break;
+    case 'glitch': p.glitch = Math.max(p.glitch, 1 - k); p.opacity *= k > 0.15 && Math.sin(k * 60) > -0.4 ? 1 : 0.5; break;
   }
 };
 
