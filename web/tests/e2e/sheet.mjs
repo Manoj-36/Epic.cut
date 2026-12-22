@@ -1,0 +1,23 @@
+// Contact sheets to look over by eye: node tests/e2e/sheet.mjs effects|filters|transitions|text|stickers [--url=…]
+// Writes scratch/out/sheet-<name>.png, in catalogue order, left to right.
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { OUT, open, start } from './lib.mjs';
+import { add, catalog, imp, model, project, put, text } from './build.mjs';
+const what = process.argv[2] ?? 'effects', url = process.argv.find((a) => a.startsWith('--url='))?.slice(6) ?? 'http://127.0.0.1:5190/';
+const env = await start({ url }), t = await open(env), [a, b] = await imp(t, 'astro.png', 'pic.jpg');
+const W = 200, H = 200, shots = [];
+await t.ev(() => epic.player.resize(100, 100));
+const shot = async (p, at) => shots.push(await t.ev(async (q, x, w, h) => { epic.load(q); await T.flush(); const d = await T.pixels(x, w, h); let s = ''; for (let i = 0; i < d.length; i += 8192) s += String.fromCharCode(...d.subarray(i, i + 8192)); return btoa(s); }, p, at, W, H));
+const still = () => { const p = project([a, b], 600, 600); return [p, put(p, a, { dur: 4, fit: 'cover' })]; };
+if (what === 'effects') for (const e of catalog.EFFECTS) { const [p, c] = still(); Object.assign(c, { effect: e.id, effectAmount: 0.6 }); await shot(p, 1.3); }
+if (what === 'filters') for (const e of catalog.FILTERS) { const [p, c] = still(); c.filter = e.id; await shot(p, 1); }
+if (what === 'transitions') for (const e of catalog.TRANSITIONS) { const [p] = still(); put(p, b, { dur: 4, fit: 'cover', trans: { id: e.id, dur: 1 } }); await shot(p, 3.9); }
+if (what === 'text') for (const e of catalog.TEXT_PRESETS) { const p = project([], 600, 600); p.bg.color = '#406080'; text(p, e.id === 'kannada' ? 'ನಮಸ್ಕಾರ ಮೈಸೂರು' : 'Epic Cut 2026 🎬', { dur: 4, animLoop: e.animLoop ?? '' }, { ...e.style, size: e.style.size * 0.55, text: e.id === 'kannada' ? 'ನಮಸ್ಕಾರ ಮೈಸೂರು' : 'Epic Cut two words 🎬' }); await shot(p, 2.2); }
+if (what === 'stickers') for (const e of [...catalog.STICKERS.slice(0, 14), ...catalog.SHAPES.map((s) => `shape:${s}:#ffcc00`)]) { const p = project([], 600, 600); p.bg.color = '#406080'; add(p, 'sticker', { sticker: e, scale: 2, dur: 4 }); await shot(p, 1); }
+fs.mkdirSync(OUT, { recursive: true });
+const raw = path.join(OUT, 'sheet.rgba'), out = path.join(OUT, `sheet-${what}.png`);
+fs.writeFileSync(raw, Buffer.concat(shots.map((s) => Buffer.from(s, 'base64'))));
+execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${W}x${H}`, '-r', '1', '-i', raw, '-vf', `tile=8x${Math.ceil(shots.length / 8)}:padding=4`, '-frames:v', '1', out]);
+fs.rmSync(raw); console.log(out, t.errors.join('\n')); await env.stop(); void model;
