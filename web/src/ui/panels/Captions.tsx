@@ -30,17 +30,23 @@ const focusLine = (id: string, end = true, tries = 12): void => {
 const go = (c: Clip) => { select(c.id); player.seek(c.start + 0.01); };
 
 const Row = memo(({ c, next, now, on }: { c: Clip; next: string | null; now: boolean; on: boolean }) => {
-  const area = useRef<HTMLTextAreaElement>(null), text = c.text!.text, r = useRef<HTMLDivElement>(null), stop = useRef(0);
+  // Typing shows at once and reaches the project a moment later, so a long list never holds up the keyboard.
+  const [draft, setDraft] = useState<string | null>(null), typed = useRef<string | null>(null), timer = useRef(0);
+  const flush = () => { clearTimeout(timer.current); const v = typed.current; typed.current = null; if (v !== null) { editClip(c.id, (q) => { q.text!.text = v; }, 'cap'); setDraft(null); } };
+  const type = (v: string) => { typed.current = v; setDraft(v); clearTimeout(timer.current); timer.current = window.setTimeout(flush, 160); };
+  const last = useRef(flush); last.current = flush;
+  useEffect(() => () => last.current(), []);
+  const area = useRef<HTMLTextAreaElement>(null), text = draft ?? c.text!.text, r = useRef<HTMLDivElement>(null), stop = useRef(0);
   useEffect(() => { const a = area.current!; a.style.height = '0'; a.style.height = `${a.scrollHeight}px`; }, [text]);
   useEffect(() => { if (now && player.playing) r.current!.scrollIntoView({ block: 'nearest' }); }, [now]);
   useEffect(() => () => cancelAnimationFrame(stop.current), []);
-  const cut = (at?: number) => { let id: string | null = null; edit((p) => { id = splitCap(p, c.id, at); }); settle(); if (id) focusLine(id, false); else toast('This caption is too short to split.'); };
+  const cut = (at?: number) => { flush(); let id: string | null = null; edit((p) => { id = splitCap(p, c.id, at); }); settle(); if (id) focusLine(id, false); else toast('This caption is too short to split.'); };
   const listenTo = () => { player.play(c.start); const w = () => { if (!player.playing) return; if (player.now() >= clipEnd(c)) player.pause(); else stop.current = requestAnimationFrame(w); }; stop.current = requestAnimationFrame(w); };
   return (
     <div ref={r} className={`px-cap${now ? ' now' : ''}${on ? ' on' : ''}`}>
       <button type="button" className="px-time" onClick={() => go(c)} aria-label={`Go to ${clock(c.start)}`}>{clock(c.start)}<small>{clock(clipEnd(c))}</small></button>
-      <textarea id={`cap-${c.id}`} ref={area} rows={1} dir="auto" value={text} placeholder="Type what is said" aria-label={`Caption at ${clock(c.start)}`} onFocus={() => { if (!player.playing && !get().sel.includes(c.id)) go(c); }} onBlur={settle}
-        onChange={(e) => { const v = e.target.value; editClip(c.id, (q) => { q.text!.text = v; }, 'cap'); }}
+      <textarea id={`cap-${c.id}`} ref={area} rows={1} dir="auto" value={text} placeholder="Type what is said" aria-label={`Caption at ${clock(c.start)}`} onFocus={() => { if (!player.playing && !get().sel.includes(c.id)) go(c); }} onBlur={() => { flush(); settle(); }}
+        onChange={(e) => type(e.target.value)}
         onKeyDown={(e) => {
           if (e.nativeEvent.isComposing) return;
           const el = e.currentTarget, at = el.selectionStart;
@@ -53,7 +59,7 @@ const Row = memo(({ c, next, now, on }: { c: Clip; next: string | null; now: boo
         <GBtn n="clockout" title="End at the playhead" onClick={() => { edit((p) => setEdge(p, c.id, 'end', player.now())); settle(); }} />
         <span className="grow" />
         <Btn small icon="split" title="Split in two" onClick={() => { const el = area.current!; cut(el.selectionStart === text.length ? undefined : el.selectionStart); }} />
-        <GBtn n="merge" title="Join with the next caption" disabled={!next} onClick={() => { edit((p) => { mergeCap(p, c.id); }); settle(); }} />
+        <GBtn n="merge" title="Join with the next caption" disabled={!next} onClick={() => { flush(); edit((p) => { mergeCap(p, c.id); }); settle(); }} />
         <Btn small icon="trash" title="Delete this caption" onClick={() => { edit((p) => remove(p, [c.id])); settle(); }} />
       </div>}
     </div>

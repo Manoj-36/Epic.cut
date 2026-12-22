@@ -19,7 +19,7 @@ export const localOf = (c: Clip, t = player.now()) => clamp(t - c.start, 0, c.du
 export const useLocal = (c: Clip) => localOf(c, useTime());
 
 /** Opens an inspector tab: beside the picture on a computer, as a sheet on a phone. */
-export const openTab = (id: string) => (isPhone() ? set({ sheet: `clip:${id}`, inspect: id }) : set({ inspect: id }));
+export const openTab = (id: string) => (isPhone() ? set({ sheet: `i:${id}`, inspect: id }) : set({ inspect: id }));
 
 export const secs = (s: number) => (s >= 60 ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : `${s < 10 ? s.toFixed(1) : Math.round(s)} s`);
 
