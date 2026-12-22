@@ -64,7 +64,8 @@ animate: animate|animation|animations|animated
 follow: follow the person|follow me|track the person|reframe|auto reframe|autoreframe|keep the person in view|keep me in view|follow the subject|keep the subject|keep the person|keep me in frame|follow the face|keep me in the middle|keep the person in the middle|follow
 marker: marker|bookmark|mark this|mark here|drop a marker
 silence: silence|silent|silences|pause parts|pauses|quiet parts|silent parts|silent part|silent bits|dead air|dead space|gaps|gap|awkward pauses|empty parts|quiet part|quiet bits|nobody talks|no one talks|no one is talking|nobody is talking|nobody speaks|no talking|no speech|not talking|blank parts|breaths|quiet moments|silent gaps|where i dont talk|where i don't talk|where im not talking|jump cut|jump cuts|jumpcut|jumpcuts|silent section|silent sections|tighten|tighten it|tighten it up|tighter
-filler: filler|fillers|filler words|ums|umms|uhs|um|uh|umm|uhh|ums and uhs|stutters|stammering
+filler: filler|fillers|filler words|filler sounds|filler word|ums|umms|uhs|um|uh|umm|uhh|erm|ehm|ums and uhs|uhs and ums|um and uh|ums and ahs
+repeats: repeated words|repeated word|repeating words|repeat words|repeats|repetition|repetitions|repeated parts|double words|duplicate words|duplicated words|words said twice|words i say twice|words i said twice|stutters|stutter|stuttering|stammering|stammer
 boring: boring|boring parts|useless parts|bad parts|bad takes|mistakes|unwanted parts|unnecessary parts|bad part|worst parts|bloopers|boring bits
 best: best parts|best moments|highlights|highlight|best bits|good parts|best shots|best part|best clips
 noise: noise|noisy|noises|noisy parts|noisy part|loud noise|loud noises|background noise|hiss|hum|humming|static noise|wind noise|traffic|traffic noise|wind sound|fan noise|fan sound|noisy bits|disturbance|noisy sections|noisy section|background noises|buzzing|buzz|denoise|noise reduction|noise removal|remove noise|clean the audio|clean audio|clean up the audio|clean up the sound|noisey
@@ -91,6 +92,7 @@ effect: effect|effects|fx|vfx|video effect|video effects|visual effect|visual ef
 transition: transition|transitions|between clips|between the clips|between every clip|between all clips|between each clip|between scenes|between shots|between cuts|between them
 background: background|backdrop|behind me|back ground|behind the person|behind us|bg|surroundings|backround|backgroud
 person: person|people|me|myself|subject|face|us
+face_: face|faces|my face|his face|her face|the face|the faces|everyones face|heads
 bright: bright|brighter|brightness|brighten|lighter|exposure|light|lighten|brighten up|light up|lighting|illuminate
 dark: dark|darker|darken|darkness
 contrast: contrast|contrasty|punchy|punchier
@@ -181,7 +183,7 @@ beauty: beauty|smooth skin|skin smoothing|slim|slimmer|makeup|face lift|retouch|
 camera_: record|camera|record my screen|screen record|take a video|film me|record me|record my voice|record a voice over|record voice|record a voiceover|record voiceover
 scenecut: scene changes|scene change|every scene|each scene|by scene|by scenes|at every scene|scene detection|detect scenes|at scene changes|shot changes
 separate: separate vocals|vocals from the music|isolate vocals|isolate voice|remove vocals|karaoke version|isolate my voice|only my voice|separate the vocals|voice from the music|remove the vocals|voice from music
-ducking: under my voice|under the voice|when i talk|when i speak|while i talk|while i speak|under speech|when someone speaks|when people talk|duck|ducking|when im talking|under my talking
+ducking: while speaking|while talking|during speech|when speaking|when talking|while someone talks|while someone speaks|when somebody speaks|when somebody talks|while somebody speaks|when there is speech|under the talking|when i am talking|when i am speaking|under my voice|under the voice|when i talk|when i speak|while i talk|while i speak|under speech|when someone speaks|when people talk|duck|ducking|when im talking|under my talking
 speak: speech|talk|talking|speak|speaking|spoken
 `;
 
@@ -235,6 +237,8 @@ all: सब|सभी|पूरा|पूरी|पूरे|सारे|sab|sa
 vertical: वर्टिकल|खड़ा|रील|khada|reel ke liye|reels ke liye|reel jaisa
 wide: यूट्यूब|youtube ke liye
 split: बांट|बाँट|baanto|baant do|banto|bant do|दो टुकड़े|दो भाग|दो हिस्से|स्प्लिट|do tukde|do hisse|do bhaag|split karo
+only: सिर्फ|केवल|बस|sirf|bas|keval
+face_: चेहरा|चेहरे|मुंह|chehra|chehre|chehero
 blur: धुंधला|ब्लर|धुंधली|dhundhla|dhundla|blur karo
 mute: म्यूट|बंद|mute karo|awaaz band|awaz band|awaaz band karo
 half: आधा|आधी|aadha|adha|aadhi
@@ -300,6 +304,8 @@ all: ಎಲ್ಲ|ಪೂರ್ತಿ|ಸಂಪೂರ್ಣ|ಇಡೀ|ella|ellaa|
 vertical: ಲಂಬ|ವರ್ಟಿಕಲ್|ರೀಲ್ಸ್|ಉದ್ದ|lamba|reels ge|reelsge
 wide: ಅಡ್ಡ|ಯೂಟ್ಯೂಬ್|adda
 split: ಎರಡು ಭಾಗ|ವಿಭಜಿಸ|ಎರಡು ಭಾಗವಾಗಿ|ಸ್ಪ್ಲಿಟ್|eradu bhaaga|eradu bhaga|vibhajisu*|vibhajisi*|split maadi
+only: ಮಾತ್ರ|maatra|matra
+face_: ಮುಖ|mukha|mukhada|mukhavannu
 blur: ಮಸುಕು|ಬ್ಲರ್|masuku|blur maadi
 mute: ಮ್ಯೂಟ್|mute maadi|mute madi
 half: ಅರ್ಧ|ardha
@@ -525,7 +531,7 @@ export const COLOURS: Record<string, string> = {
 /** Words that carry nothing for a command. They never count as "not understood". */
 export const FILLER = new Set(('a an the of my our your in on with for by as so if is are was be been being am im i we me you he she they do does did done there here\'s its it\'s thing things stuff some any same new nice good great cool please thanks thank kind sort type way time times amount level levels too very bit '
   + 'into onto off over under again back out up down which who what when where why how this that these those then than from to at and or but while whole mode style quality size look looks looking feel version have has had having want wanted wants need needs needed like liked kinda sorta gonna wanna gotta really quite pretty more most less least much many few lot lots right left just even still yet already also only own other another each every both either neither can could will would shall should may might must '
-  + 'every kindly app using mp4 file files screen cozy use used via little small big large huge tiny effect them their his her us ones one\'s im\' ve re ll whenever wherever because since during across along around near next actually basically simply everything anything something nothing sir madam bro dude man yo hey hi hello hii heyy namaskara namaskar vanakkam x degree degrees deg order track tracks mode number exactly sync synchronise synchronize earlier later sooner forward free about position gradient clockwise anticlockwise counterclockwise').split(' '));
+  + 'every kindly app using mp4 file files screen use used via little small big large huge tiny effect them their his her us ones one\'s im\' ve re ll whenever wherever because since during across along around near next actually basically simply everything anything something nothing sir madam bro dude man yo hey hi hello hii heyy namaskara namaskar vanakkam x degree degrees deg order track tracks mode number exactly sync synchronise synchronize earlier later sooner forward free about position gradient clockwise anticlockwise counterclockwise').split(' '));
 
 export type Lang = 'en' | 'hi' | 'kn' | 'ta' | 'te' | 'ml';
 export interface Entry { c: Set<string>; weak: Set<string>; langs: Set<Lang> }

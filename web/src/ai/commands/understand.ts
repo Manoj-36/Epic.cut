@@ -2,7 +2,7 @@
 // How it goes: read.ts turns words into ideas, the sentence is parted at "and", "then" and commas, and each part is held
 // against the rules below from the most special to the most general. A part that fits nothing is reported, never guessed.
 import type { Adjust, Blend, Voice } from '../../core/model.ts';
-import type { At, Choice, Clear, Facts, Kind, Mood, Op, Place, Plan, Step, Understander, Which } from './plan.ts';
+import type { At, Choice, Clear, Facts, Kind, Mood, Op, Place, Plan, Side, Step, Stuck, Understander, Which } from './plan.ts';
 import { type Tok, type When, amounts, colourOf, hasAny, read, when, which } from './read.ts';
 import { type Name, type NameKind, findName, namesOf } from './names.ts';
 import { FILLER, PHRASES } from './words.ts';
@@ -17,6 +17,10 @@ const dull = (t: Tok) => FILLER.has(t.w) || hasAny(t, 'left', 'right', 'top', 'b
 class Part {
   has: (...c: string[]) => boolean;
   constructor(public ts: Tok[], public text: string, public f: Facts, public verbs: Set<string> = new Set()) { this.has = (...c) => c.some((x) => verbs.has(x) || ts.some((t) => t.c.has(x))); }
+  /** The words of this part as typed, for the few rules that go by the order of words. */
+  get raw() { const q = this.ts.filter((t) => t.b > t.a); return q.length ? this.text.slice(q[0].a, q.at(-1)!.b).toLowerCase() : ''; }
+  /** A rule that has read the whole part itself says so. */
+  known() { void this.when; for (const t of this.ts) { t.unknown = false; t.used = true; } }
   own(...c: string[]) { return c.some((x) => this.ts.some((t) => t.c.has(x))); }
   word(re: RegExp) { return this.ts.some((t) => re.test(t.w)); }
   private w: When | null = null;
@@ -110,6 +114,64 @@ const nounKind = (p: Part): Kind | null => (p.own('caption') ? 'caption' : p.own
 /** Is the clause about words: named, or "it" while a text is selected. */
 const aboutText = (p: Part) => p.own('text', 'font') || (!nounKind(p) && !p.own('clip', 'video', 'all') && !!p.f.sel && TEXTY.has(p.f.sel));
 
+/** Everyday words for a part of a person that something can stick to. */
+const PARTS: [RegExp, Stuck][] = [[/\beyes?\b/, 'eyes'], [/\b(forehead|above (my|the|his|her) (head|face))\b/, 'forehead'], [/\b(mouth|lips)\b/, 'mouth'], [/\bleft hand\b/, 'left'], [/\b(right )?hand\b/, 'right'], [/\bhead\b/, 'forehead'], [/\bface\b/, 'face'], [/\b(body|person|me|him|her|man|woman|dancer)\b/, 'body']];
+/** Where these stickers sit on a face, whatever part was named. */
+const SITS: Record<string, Stuck> = { '🕶️': 'eyes', '👓': 'eyes', '👑': 'forehead', '🎩': 'forehead', '🎓': 'forehead', '🧢': 'forehead', '💋': 'mouth', '🥸': 'face', '😎': 'face' };
+const WORN: [RegExp, string, string][] = [[/\b(sunglasses|shades|goggles)\b/, '🕶️', 'sunglasses'], [/\b(glasses|spectacles|specs)\b/, '👓', 'glasses'], [/\bhat\b/, '🎩', 'hat'], [/\bcap\b/, '🧢', 'cap'], [/\b(moustache|mustache|disguise)\b/, '🥸', 'disguise']];
+const sideOf = (w: string): Side => (/^(top|up)$/.test(w) ? 'top' : /^(bottom|down)$/.test(w) ? 'bottom' : w as Side);
+/** Orders that came with newer tools of the editor. They go by the words themselves, so they stand before the general rules. */
+const NEWER: Rule[] = [
+  (p) => p.own('filler', 'repeats') && (p.has('cut', 'remove', 'trim', 'no', 'fix') || p.ts.length < 3) && { do: 'cutWords', what: p.own('filler') && p.own('repeats') ? 'both' : p.own('repeats') ? 'repeats' : 'fillers' },
+  (p) => {
+    // The word that was said is taken as typed. "the word X" needs a verb that looks for something.
+    const m = /^(.*?)\b(?:(where|when|whenever|every ?time|each time|the moment)\s+(?:i|he|she|they|we|you|it|someone|somebody|the person)\s+(?:say|says|said|mention|mentions|mentioned|speak of|talk about|talks about|talked about)|(?:the |every |each |all the )?(?:spoken )?(?:word|phrase|sentence))\s+(?:the words?\s+|about\s+)?["“'']?(.+?)["”'']?[.!?]*$/iu.exec(p.raw); if (!m || !m[3].trim()) return null;
+    const v = m[1], act = /\b(mute|bleep|beep|silence)\b/i.test(v) ? 'mute' : /\b(split)\b/i.test(v) ? 'split' : /\b(mark|marker|bookmark)\b/i.test(v) ? 'mark' : /\b(cut|remove|delete|take out|erase|trim|cut out|get rid)\b/i.test(v) ? (m[2] && /\b(part|bit|sentence|line|section|clip|scene)\b/i.test(v) ? 'line' : 'cut') : /\b(go|jump|find|search|seek|show|take me|play|skip)\b/i.test(v) ? 'go' : null;
+    if (!act || (!m[2] && /^(bigger|smaller|bold|to|in|at|red|blue|white|yellow)\b/i.test(m[3]))) return null;
+    p.known(); return { do: 'word', word: m[3].trim(), act } as Op;
+  },
+  (p) => p.own('ducking') && !p.own('cut', 'caption') && (p.own('music', 'soft', 'down', 'sound', 'ducking', 'mute')) && (() => {
+    if (p.word(/^(stop|undo|disable|cancel|remove|no)/) && !p.own('down', 'soft')) return { do: 'duck', to: 1 } as Op;
+    const q = p.amount('percent'); p.known(); return { do: 'duck', ...(q ? { to: /\bby\b/.test(p.raw) ? 1 - q.v / 100 : q.v / 100 } : p.own('mute') ? { to: 0 } : p.own('bit') ? { to: 0.5 } : p.own('lot') ? { to: 0.12 } : {}) } as Op;
+  })(),
+  // faces
+  (p) => p.own('face_') && !/\bbehind\b/.test(p.raw) && !p.own('background', 'zoom', 'sticker', 'genai', 'beauty') && (() => {
+    const off = p.off && p.own('blur') || /\b(unblur|show (my|the|his|her) face|uncover)\b/.test(p.raw), pixel = /\b(pixel\w*|mosaic|censor\w*)\b/.test(p.raw);
+    if (off) { p.known(); return { do: 'clear', what: 'patches', on: { who: 'all' } } as Op; }
+    if (!p.own('blur') && !pixel && !/\b(hide|cover|anonymi[sz]e|mask)\b/.test(p.raw)) return null;
+    const all = /\bfaces\b/.test(p.raw) || p.own('all'); p.known(); return { do: 'hideFace', how: pixel ? 'pixel' : 'blur', ...(all ? { all: true } : {}) } as Op;
+  })(),
+  (p) => /\bspot ?light\b/.test(p.raw) && (p.own('person', 'face_') || /\bon (him|her)\b/.test(p.raw)) && (p.known(), { do: 'spotlight' } as Op),
+  (p) => {
+    const part = PARTS.find(([re]) => re.test(p.raw))?.[1]; if (!part || p.own('background', 'blur', 'write', 'camera_')) return null;
+    const thing: Kind | undefined = p.own('text') ? 'text' : p.own('sticker') ? 'sticker' : undefined;
+    if (/\b(follow\w*|attach|stick|pin|glue|track|tie|lock|stay on|stays on|move with|moves with|fix)\b/.test(p.raw) && (thing || (p.f.sel && ['text', 'sticker'].includes(p.f.sel) && p.own('it', 'this')))) { p.known(); return { do: 'stick', on: thing ? { ...p.on(), kind: thing } : { who: 'this' }, part } as Op; }
+    if (!p.has('add') || !/\b(on|over|onto|above|to)\b/.test(p.raw) || !/\b(my|his|her|the|their|a|person'?s?)\b/.test(p.raw)) return null;
+    const e = p.ts.find((t) => t.emoji)?.emoji, worn = WORN.find(([re]) => re.test(p.raw)), n = e ? { id: e, name: e } : worn ? { id: worn[1], name: worn[2] } : p.name(['sticker'], 1); if (!n || thing === 'text') return null;
+    p.known(); return { do: 'stick', on: { who: 'it' }, part: SITS[n.id] ?? part, sticker: n.id, name: n.name } as Op;
+  },
+  (p) => /\bmotion[- ]?blur\b/.test(p.raw) && (() => { const q = p.amount('percent'), o = p.on(false); p.known(); return { do: 'motionBlur', on: o, amount: p.off ? 0 : q ? Math.min(1, q.v / 100) : p.own('bit') ? 0.3 : p.own('lot') ? 0.9 : 0.6 } as Op; })(),
+  // layers, switching off, groups, gaps
+  (p) => /\b(to|in|at) (the )?(very )?(front|back)\b(?! of the (video|movie|film|timeline))|\b(bring|send|move)\b.*\b(forwards?|backwards?)\b|\bbehind (everything|the (others?|other layers|text|sticker))\b|\bon top of (everything|the others?|all)\b|\b(one|a) layer (up|down|higher|lower)\b|\blayer (up|down)\b/.test(p.raw) && !p.own('background', 'blur', 'play', 'reverse', 'go') && !(p.own('clip', 'video') && !p.own('overlay_') && !/\b(bring|send)\b/.test(p.raw)) && (() => {
+    const down = /\b(back|backwards?|behind|down|lower)\b/.test(p.raw), one = /\b(forwards?|backwards?|layer)\b/.test(p.raw), o = p.on(); p.known(); return { do: 'layer', on: o, to: down ? (one ? 'down' : 'bottom') : one ? 'up' : 'top' } as Op;
+  })(),
+  (p) => /\b(ungroup|un group|un-group)\b/.test(p.raw) && (p.known(), { do: 'group', off: true } as Op),
+  (p) => /^(please )?(group|join|tie) (these|the|this|them|all|selected)?\b/.test(p.raw) && /\bgroup\b/.test(p.raw) && (p.known(), { do: 'group' } as Op),
+  (p) => /\b(gaps?|empty (space|spaces|parts))\b/.test(p.raw) && (/\bclose\b/.test(p.raw) || /\bgaps? (between|on|in) (the )?(clips?|timeline|track)\b/.test(p.raw)) && (p.known(), { do: 'gaps' } as Op),
+  (p) => /\bmark(ers?)?\b.*\bbeats?\b/.test(p.raw) && (p.known(), { do: 'markBeats' } as Op),
+  (p) => /^(please )?(hide|switch off|turn off|disable|unhide|switch on|turn on|enable|show)\b/.test(p.raw) && (p.own('clip', 'caption', 'text', 'sticker', 'pip', 'overlay_') || (p.own('this', 'it', 'all') && p.ts.length < 6)) && !p.own('effect', 'filter', 'transition', 'background', 'bars', 'music', 'sound', 'face_', 'marker') && (() => {
+    const show = /^(please )?(unhide|switch on|turn on|enable|show)\b/.test(p.raw); if (show && /\bshow\b/.test(p.raw) && !/\bagain|back|hidden\b/.test(p.raw)) return null;
+    const o = p.on(); p.known(); return { do: 'show', on: o.kind === 'caption' || o.kind === 'text' && o.who === 'it' && /\btexts|titles\b/.test(p.raw) ? { ...o, who: 'all' } : o, off: !show } as Op;
+  })(),
+  (p) => (/\b(this|same|that|the) (look|style|colou?rs?|filter|effect|grade|grading)\b.*\b(all|every|each|other|others|whole|everything)\b/.test(p.raw) || /\b(all|every|other)\b.*\b(look|looks) (like this|the same|like the (first|selected))\b/.test(p.raw)) && !p.own('text', 'caption') && !p.name(['filter', 'effect'], 2) && (p.known(), { do: 'lookAll' } as Op),
+  // movement
+  (p) => /\bscreen ?shot|\bsnap ?shot\b/.test(p.raw) && (p.known(), { do: 'export', what: 'picture' } as Op),
+  (p) => p.own('zoom') && !p.own('out_', 'transition', 'effect') && p.own('person', 'face_') && !p.own('background') && (p.known(), { do: 'reframe', zoom: p.own('bit') ? 1.2 : p.own('lot') ? 2 : 1.5 } as Op),
+  (p) => { const m = /\bfrom (?:the )?(left|right|top|bottom)(?: side)? (?:to|till|towards) (?:the )?(left|right|top|bottom)\b/.exec(p.raw) ?? /\b(?:from )?(left|right|top|bottom) to (left|right|top|bottom)\b/.exec(p.raw); if (!m || m[1] === m[2] || p.own('flip', 'transition', 'wide')) return null; const o = p.on(); p.known(); return { do: 'travel', on: o, from: sideOf(m[1]), to: sideOf(m[2]) } as Op; },
+  (p) => /\b(pan|slide|move) (it |the \w+ |this )?across\b/.test(p.raw) && (p.known(), { do: 'travel', on: p.on(), from: 'left', to: 'right' } as Op),
+  (p) => /\bkey ?frames?\b/.test(p.raw) && (p.off ? { do: 'clear', what: 'keyframes', on: p.on() } : (() => { const o = p.on(false); p.known(); return { do: 'key', on: o } as Op; })()),
+];
+
 const HONEST: Rule[] = [
   (p) => p.own('tts') && cannot('Epic Cut cannot read text aloud. You can record your own voice instead.', 'record my voice'),
   (p) => p.own('genai') && cannot('Epic Cut does not make new pictures, faces or voices. It edits what you add.', 'remove the background', 'make a reel'),
@@ -118,16 +180,14 @@ const HONEST: Rule[] = [
   (p) => p.own('stab') && !p.own('effect', 'add') && p.own('fix', 'make', 'remove', 'stab', 'down') && !p.peek(['effect'], 3) && !p.word(/^shaky$/) && cannot('Epic Cut cannot steady a shaky video. Slowing it down hides some of the shake.', 'make it half speed', 'cut the start by 1 second'),
   (p) => p.own('stab') && p.word(/^shaky$/) && (p.has('fix', 'remove', 'down', 'no') || p.own('too') || !p.own('add', 'make', 'effect')) && cannot('Epic Cut cannot steady a shaky video. Slowing it down hides some of the shake.', 'make it half speed'),
   (p) => p.own('watermark') && (p.has('remove', 'no', 'fix') || p.word(/^(remove|erase) /)) && cannot('Epic Cut cannot take things out of the picture. You can cut the edge off or cover the spot with a sticker.', 'crop the top by 10%', 'crop the bottom by 10%', 'add a square sticker'),
-  (p) => p.own('beauty') && cannot('Epic Cut has no face retouching. A soft filter and gentle light come closest.', 'add the soft skin filter', 'make it a bit brighter'),
+  (p) => p.own('beauty') && cannot('Epic Cut does not reshape or retouch faces. A soft look comes closest.', 'add the smooth skin effect', 'add the soft skin filter'),
   (p) => p.own('post') && !p.own('add') && cannot('Epic Cut has no account anywhere, so it cannot post for you. Export the video, then share it from your device.', 'export in 1080p'),
   (p) => p.own('download_') && (!p.own('export') || p.word(/^download$/)) && cannot('Epic Cut works on this device only and fetches nothing from the internet. Add a file from this device, or use the music and sounds it brings.', 'add happy music', 'open media'),
   (p) => p.word(/^(voice ?over|narration)$/) && p.own('add', 'make') && { do: 'open', panel: 'record' },
   (p) => p.own('camera_') && !(p.word(/^camera$/) && p.peek(['sfx', 'effect'], 2)) && (p.own('voice') || p.word(/voice/) ? { ops: [{ do: 'open', panel: 'record' }] } : cannot('Epic Cut does not use the camera or record the screen. Film with your camera app, then add the video.', 'open media')),
-  (p) => p.own('filler') && p.has('cut', 'remove', 'trim', 'no') && cannot('Epic Cut cannot hear which words are "um" yet. Taking out the pauses often removes many of them.', 'cut the silent parts'),
-  (p) => p.own('ducking') && p.own('music', 'soft', 'down', 'sound', 'ducking') && cannot('Epic Cut cannot lower the music only while someone speaks. It can lower the music all the way through.', 'set the music to 25%'),
-  (p) => p.own('where') && p.has('remove', 'cut', 'keep', 'trim', 'split', 'go') && !p.own('silence', 'noise') && cannot('Epic Cut cannot find a moment by what happens in it. Tell it the times, for example "cut from 0:10 to 0:15", or move the playhead there first.', 'split here', 'delete everything before the playhead', 'delete everything after the playhead'),
+  (p) => p.own('where') && p.has('remove', 'cut', 'keep', 'trim', 'split', 'go') && !p.own('silence', 'noise') && cannot('Epic Cut cannot find a moment by what is seen in it. It can find words that are said. Or tell it the times, for example "cut from 0:10 to 0:15", or move the playhead there first.', 'split here', 'delete everything before the playhead', 'delete everything after the playhead'),
   (p) => p.own('upscale') && !p.own('export') && !p.word(/^(hd|full hd|make it 4k)$/) && cannot('Epic Cut cannot add detail that is not in the video. Sharpening makes edges look clearer, and you can choose a larger size when you export.', 'make it sharper', 'export in 4K'),
-  (p) => p.own('boring') && ask('Epic Cut cannot judge what is boring, but it can do one of these.', say('cut the silent parts', 'make a reel', 'cut the noisy parts')),
+  (p) => p.own('boring') && ask('Epic Cut cannot judge what is boring, but it can do one of these.', say('cut the silent parts', 'remove the ums and repeated words', 'make a reel')),
   (p) => p.word(/^gif$/) && p.own('make', 'export') && !p.own('add') && cannot('Epic Cut does not write GIF files. A short MP4 plays everywhere a GIF does and looks better.', 'export in 480p'),
   (p) => p.own('mask') && { do: 'open', panel: 'mask' },
 ];
@@ -184,7 +244,7 @@ const SOUND: Rule[] = [
     if (p.own('cut')) return { do: 'clear', what: 'music', on: { who: 'all' } } as Op;
     if (p.word(/^(lyrics|lyric)$/)) return null;
     const w = p.when, n = p.name(['song'], 1), quiet = p.own('soft') && n?.id !== 'stillwater';
-    const odd = p.ts.filter((t) => t.unknown || t.quote !== undefined || (!n && t.c.size && !hasAny(t, 'add', 'make', 'music', 'sound', 'background', 'all', 'here', 'bit', 'soft', 'it', 'this', 'video', 'clip', 'under', 'end_', 'start_', 'please', 'at', 'to', 'from', 'here', 'sec', 'min', 'fill', 'full', 'long', 'fit', 'no', 'write'))); // a song by its title
+    const odd = p.ts.filter((t) => t.unknown || t.quote !== undefined || (!n && t.c.size && !hasAny(t, 'how', 'add', 'make', 'music', 'sound', 'background', 'all', 'here', 'bit', 'soft', 'it', 'this', 'video', 'clip', 'under', 'end_', 'start_', 'please', 'at', 'to', 'from', 'here', 'sec', 'min', 'fill', 'full', 'long', 'fit', 'no', 'write'))); // a song by its title
     if ((odd.length && !n) || p.word(/^(copyright|bollywood|kpop|spotify)$/)) return cannot('Epic Cut brings its own music and cannot fetch a song by name. Pick a mood, or add a song file from this device.', 'add happy music', 'add epic music', 'add indian music');
     return { do: 'music', ...(n ? (n.w === 3 ? { id: n.id } : { mood: n.name && n.id }) : {}), ...(w.at !== undefined && w.at !== 'middle' ? { at: w.at } : {}), ...(quiet ? { quiet: true } : {}), ...(p.own('swap') || p.word(/^(change|switch|another|different)$/) ? { swap: true } : {}) } as Op;
   })(),
@@ -212,13 +272,13 @@ const volume = (p: Part): Hit | Op | null => {
 const TOP: Rule[] = [
   (p) => p.own('caption') && p.off && !p.own('background') && { do: 'clear', what: 'captions', on: { who: 'all' } },
   (p) => p.own('caption') && (() => {
-    const lang = Object.keys(LANGS).find((l) => p.ts.some((t) => t.w === l)), x = textMods(p, p.ts.filter((t) => !t.c.has('all'))), change = !!(x.color || x.place || x.big || p.own('up', 'down', 'move') || x.style || x.anim);
+    const lang = Object.keys(LANGS).find((l) => p.ts.some((t) => t.w === l)), x = textMods(p, p.ts.filter((t) => !t.c.has('all'))), change = !!(x.color || x.place || x.big || p.own('up', 'down', 'move') || x.style || x.anim || x.upper);
     for (const t of p.ts) if (t.w in LANGS) t.unknown = false;
     if (lang && ['mr', 'bn', 'gu', 'pa', 'ur'].includes(LANGS[lang])) return { ops: [{ do: 'captions', language: LANGS[lang] }], sure: 0.7 };
     const st = p.peek(['style', 'loop', 'in']), style = st && ['karaoke', 'wordpop', 'words'].includes(st.id) ? `c-${st.id === 'wordpop' ? 'pop' : st.id}` : p.own('box') ? 'c-bar' : undefined; if (st) p.name(['style', 'loop', 'in']);
     if (p.own('add', 'write') || (!change && !style) || (style && !p.f.captions)) return { do: 'captions', ...(lang ? { language: LANGS[lang] } : {}), ...(style ? { style } : {}) } as Op;
     const big = x.big ?? (p.own('up') ? 1.25 : p.own('down') ? 0.8 : undefined);
-    return { do: 'captionStyle', ...(style ? { style } : {}), ...(x.color ? { color: x.color } : {}), ...(x.place ? { place: x.place } : big ? { big } : {}), ...(big && x.place && x.big ? { big } : {}) } as Op;
+    return { do: 'captionStyle', ...(style ? { style } : {}), ...(x.color ? { color: x.color } : {}), ...(x.upper ? { upper: true } : {}), ...(x.place ? { place: x.place } : big ? { big } : {}), ...(big && x.place && x.big ? { big } : {}) } as Op;
   })(),
   (p) => p.own('transition') && (p.has('remove', 'no') && !p.own('add') ? { do: 'clear', what: 'transitions', on: { who: 'all' } } : (() => {
     const w = p.when, n = p.name(['transition'], 2) ?? (p.word(/^(random|different|mixed|various|variety)$/) ? { id: 'mixed' } : p.word(/^(cool|fancy|nice|dynamic|modern|trendy)$/) ? { id: 'whipL' } : null), o = p.on(false);
@@ -338,8 +398,9 @@ const looks = (p: Part): Hit | Op | null => {
   const q = p.amount('percent', ''), set = q && (p.word(/^(to|at|set)$/) || !(p.has('up', 'down') || p.ts.some((t) => /er$|en$/.test(t.w) && LOOKS.some(([c]) => t.c.has(c))))), v = q ? Math.min(1, q.v / 100) : 0.2 * p.much, o = p.on();
   const down = (p.ts.some((t) => t.c.has('down')) || p.verbs.has('down')) !== (p.own('too') && !p.word(/^not enough$/)) || soSo;
   const by: Partial<Adjust> = {}; for (const [, key, s] of found) { const w = s * (down ? -1 : 1) * v; by[key] = Math.round(((by[key] ?? 0) + w) * 100) / 100; }
+  const slowly = p.own('slowly') ? { slowly: true } : {};
   if (set) return { do: 'adjust', on: o, to: Object.fromEntries(Object.entries(by).map(([k, x]) => [k, Math.abs(x!)])) };
-  return { do: 'adjust', on: o, by };
+  return { do: 'adjust', on: o, by, ...slowly };
 };
 
 const CUT: Rule[] = [
@@ -447,7 +508,7 @@ const NAMES: Rule[] = [
   (p) => p.own('add') && (p.own('photo', 'video', 'watermark') || p.word(/^(clip|clips|files?)$/)) && !p.off && p.when.dur === undefined && { do: 'open', panel: 'media' },
   (p) => p.own('overlay_') && p.own('make', 'move', 'add') && { do: 'pip', on: p.on(false) },
 ];
-const RULES: Rule[] = [...HONEST, ...WHOLE, ...SOUND, ...TOP, ...PICTURE, ...TIME, ...COLOUR, ...CUT, ...NAMES];
+const RULES: Rule[] = [...NEWER, ...HONEST, ...WHOLE, ...SOUND, ...TOP, ...PICTURE, ...TIME, ...COLOUR, ...CUT, ...NAMES];
 
 // ---------- whole sentences ----------
 
@@ -475,10 +536,12 @@ const run = (p: Part): { hit: Hit; sure: number } | null => {
 };
 
 const isBreak = (ts: Tok[], i: number) => {
-  const t = ts[i]; if (!(t.c.has('and') || (t.stop && /^[,;.\n।&+!?]$/.test(t.stop)))) return false;
+  const t = ts[i]; if (i === ts.length - 1 && !t.stop && t.w === 'next') return false; if (!(t.c.has('and') || (t.stop && /^[,;.\n।&+!?]$/.test(t.stop)))) return false;
   const a = ts[i - 1], b = ts[i + 1]; if (!a || !b) return true;
   const num = (x: Tok) => x.n !== undefined || x.ord !== undefined || !!x.time, nn = b.w === 'the' ? ts[i + 2] ?? b : b;
   if (num(a) && num(nn) && !(b.time && ts[i + 2] && !ts[i + 2].c.has('and'))) return false;
+  // "when he says next", "where I say salt and pepper": the words said may be any words, until another order begins.
+  if (!t.stop && /\b(where|when|whenever|time|moment) \S+ (say|says|said|mentions?|mentioned)\b/.test(ts.slice(0, i).map((x) => x.w).join(' ')) && !VERBS.some((v) => b.c.has(v))) return false;
   if (t.c.has('and') && namesOf(`${a.w} ${t.w} ${b.w}`).length) return false; // teal and orange
   if ((hasAny(a, 'clip') || unit(a)) && num(nn) && (ts.slice(0, i).some((x) => x.w === 'between') || (t.c.has('and') && ts.slice(0, i).some((x) => hasAny(x, 'swap', 'split')) && (nn.ord !== undefined || nn.n !== undefined)))) return false;
   if (ts.slice(0, i).some((x) => x.w === 'between') && !ts.slice(0, i).some((x) => x.c.has('and')) && hasAny(nn, 'end_', 'here', 'middle')) return false;

@@ -9,9 +9,11 @@ export interface Which { who: 'it' | 'this' | 'all' | 'nth' | 'next' | 'prev'; k
 export type At = number | 'start' | 'end' | 'middle' | 'head' | { back: number };
 export interface Span { from: At; to: At }
 export type Place = 'top' | 'bottom' | 'middle' | 'left' | 'right' | 'topleft' | 'topright' | 'bottomleft' | 'bottomright';
-export type Clear = 'effects' | 'filters' | 'transitions' | 'animations' | 'text' | 'captions' | 'stickers' | 'music' | 'overlays' | 'keyframes' | 'colours' | 'cutout' | 'voice' | 'markers' | 'speed' | 'crop' | 'look' | 'fades';
+export type Side = 'left' | 'right' | 'top' | 'bottom';
+export type Stuck = 'face' | 'eyes' | 'forehead' | 'mouth' | 'head' | 'left' | 'right' | 'body';
+export type Clear = 'effects' | 'filters' | 'transitions' | 'animations' | 'text' | 'captions' | 'stickers' | 'music' | 'overlays' | 'keyframes' | 'colours' | 'cutout' | 'voice' | 'markers' | 'speed' | 'crop' | 'look' | 'fades' | 'patches' | 'motionblur';
 /** A finished look by its everyday name; do.ts knows what it is made of. */
-export type Mood = 'cinematic' | 'vintage' | 'oldfilm' | 'vhs' | 'horror' | 'romantic' | 'dreamy' | 'sunset' | 'noir' | 'moody' | 'clean' | 'cold' | 'neon' | 'vivid' | 'summer' | 'soft' | 'sad' | 'glitchy';
+export type Mood = 'cinematic' | 'vintage' | 'oldfilm' | 'vhs' | 'horror' | 'romantic' | 'dreamy' | 'sunset' | 'noir' | 'moody' | 'clean' | 'cold' | 'neon' | 'vivid' | 'summer' | 'soft' | 'sad' | 'glitchy' | 'night';
 
 export type Op =
   // cutting
@@ -41,19 +43,29 @@ export type Op =
   | { do: 'beatCut'; every?: number }
   | { do: 'voice'; on: Which; voice: Voice }
   | { do: 'detach'; on: Which }
+  | { do: 'duck'; to?: number } // music goes down while somebody speaks; 1 makes it even again
+  // spoken words, found through the captions
+  | { do: 'cutWords'; what: 'fillers' | 'repeats' | 'both' }
+  | { do: 'word'; word: string; act: 'go' | 'cut' | 'line' | 'split' | 'mark' | 'mute' } // `line` cuts the whole caption it is said in
+  // people in the picture
+  | { do: 'hideFace'; how: 'blur' | 'pixel'; all?: boolean }
+  | { do: 'spotlight' }
+  | { do: 'stick'; on: Which; part: Stuck; sticker?: string; name?: string } // makes a text or sticker follow; `sticker` puts a new one there
   // words and pictures on top
   | { do: 'text'; text: string; style?: string; color?: string; big?: number; place?: Place; at?: At; dur?: number; until?: At; anim?: string }
   | { do: 'textEdit'; on: Which; text?: string; color?: string; big?: number; font?: string; style?: string; bold?: boolean; italic?: boolean; upper?: boolean; box?: string; align?: 'left' | 'center' | 'right' }
   | { do: 'captions'; language?: string; style?: string }
-  | { do: 'captionStyle'; style?: string; color?: string; big?: number; place?: Place }
+  | { do: 'captionStyle'; style?: string; color?: string; big?: number; place?: Place; upper?: boolean }
   | { do: 'sticker'; sticker: string; name: string; place?: Place; at?: At; dur?: number; big?: number }
   // looks
   | { do: 'filter'; on: Which; id: string; amount?: number }
   | { do: 'effect'; on: Which; id: string; amount?: number; span?: Span; layer?: boolean }
   | { do: 'transition'; id: string; dur?: number; at?: number[] }
-  | { do: 'adjust'; on: Which; by?: Partial<Adjust>; to?: Partial<Adjust> }
+  | { do: 'adjust'; on: Which; by?: Partial<Adjust>; to?: Partial<Adjust>; slowly?: boolean }
   | { do: 'mono'; on: Which }
-  | { do: 'mood'; on: Which; mood: Mood }
+  | { do: 'mood'; on: Which; mood: Mood; amount?: number }
+  | { do: 'lookAll' }
+  | { do: 'motionBlur'; on: Which; amount: number }
   | { do: 'fixColour'; on: Which }
   | { do: 'cutout'; on: Which; behind?: 'blur' | string }
   | { do: 'chroma'; on: Which; color?: 'green' | 'blue' }
@@ -68,13 +80,20 @@ export type Op =
   | { do: 'flip'; on: Which; axis: 'h' | 'v' }
   | { do: 'fill'; on: Which; fit: 'cover' | 'contain' }
   | { do: 'shape'; ratio: string }
-  | { do: 'reframe'; ratio?: string }
+  | { do: 'reframe'; ratio?: string; zoom?: number } // `zoom`: closer, and stays on the person of one clip
   | { do: 'pip'; on: Which; place?: Place }
   | { do: 'toMain'; on: Which }
   | { do: 'blend'; on: Which; mode: Blend }
   | { do: 'opacity'; on: Which; to?: number; times?: number }
   | { do: 'anim'; on: Which; slot: 'in' | 'out' | 'loop'; id: string }
+  | { do: 'travel'; on: Which; from: Side; to: Side }
+  | { do: 'key'; on: Which }
+  | { do: 'layer'; on: Which; to: 'up' | 'down' | 'top' | 'bottom' }
+  | { do: 'show'; on: Which; off: boolean } // switches clips off without taking them out
+  | { do: 'group'; off?: boolean }
   // whole project
+  | { do: 'gaps' }
+  | { do: 'markBeats' }
   | { do: 'fps'; fps: number }
   | { do: 'name'; name: string }
   | { do: 'template'; name?: string }
@@ -97,6 +116,8 @@ export interface Plan {
   steps: Step[];
   /** Parts of the sentence that made no sense. */
   left: string[];
+  /** The last typed order is taken back first: this is the same one, changed. */
+  instead?: boolean;
   /** Set when a person has to choose or add something first. Nothing is done then. `fill` is put into the field. */
   ask?: { question: string; choices: Choice[]; fill?: string };
 }
