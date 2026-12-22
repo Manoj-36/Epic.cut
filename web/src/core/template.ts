@@ -1,116 +1,298 @@
 // A template is the edit without the footage: slots with lengths, moves, looks and transitions, plus words and effects.
-import { type Asset, type Background, type Clip, type Project, type TextStyle, DEFAULT_TEXT, clamp, clipEnd, isTimed, mainTrack, newClip, newTrack, projectDuration, retime, stretch, RATIOS, ZERO_ADJUST } from './model.ts';
+import type { FoundText } from '../ai/text/types.ts';
+import { type Adjust, type Asset, type Background, type Clip, type Mask, type Project, type TextStyle, DEFAULT_TEXT, clamp, clipEnd, mainTrack, newClip, newTrack, projectDuration, retime, stretch, RATIOS, ZERO_ADJUST } from './model.ts';
 import { SPEED_CURVES, TEXT_PRESETS } from './catalog.ts';
+import { fitted } from './geometry.ts';
 import { clipFromAsset, normalize, place } from './ops.ts';
 
-export interface StudyShot { dur: number; trans: string; transDur: number; zoom: number; dx: number; dy: number; shaky: boolean; still: boolean; flashes: number; flashAt?: number[]; ramp?: string; luma: number; contrast: number; sat: number; warm: number; tint: number }
+/** Middle and size as shares of the picture. */
+export interface Box { x: number; y: number; w: number; h: number }
+export interface Grading { filter: string; adjust: Partial<Adjust>; amount?: number }
+/** What one picture of a studied video does while it is on screen. */
+export interface StudyShot {
+  dur: number; trans: string; transDur: number; zoom: number; dx: number; dy: number; shaky: boolean; still: boolean; flashes: number; flashAt?: number[]; ramp?: string; luma: number; contrast: number; sat: number; warm: number; tint: number;
+  look?: Grading; solid?: string; freeze?: number; // solid: a plain colour and no picture; freeze: seconds the picture stands still at the end
+  animIn?: string; animInDur?: number; animOut?: string; animOutDur?: number;
+  effect?: string; effectAmount?: number; tones?: [string, string];
+  id?: number; same?: number; // same: the id of an earlier shot or layer that shows the same picture
+}
+/** A picture on top of the main one: a panel of a split screen, or a picture in the picture. Keys count from its start. */
+export interface StudyLayer extends StudyShot { start: number; box: Box; round: number; keys?: { t: number; box: Box }[] }
 export interface Study {
   duration: number; full?: number; width: number; height: number; shots: StudyShot[]; bpm: number; beats: number[];
   bars?: { kind: 'none' | 'color' | 'blur'; top: number; left: number };
   words?: { start: number; end: number; x: number; y: number; w: number; h: number }[];
-  look?: { filter: string; adjust: Partial<typeof ZERO_ADJUST>; amount?: number };
+  texts?: FoundText[]; // read words; they take the place of `words`
+  look?: Grading;
+  layers?: StudyLayer[];
+  spans?: FxSlot[]; // looks that come and go, over everything
+  beatLock?: number; // share of the cuts that sit on beats, 0 when there is no beat
+  notes?: string[]; // what had no match, in plain words
 }
 
 export interface Slot {
   dur: number; trans: Clip['trans']; kf: Clip['kf']; effect: string; effectAmount: number; animLoop: string; flash: boolean;
   curve?: [number, number][] | null; animIn?: string; animOut?: string;
+  // Added later. `pic` ties places together that show the same file.
+  animInDur?: number; animOutDur?: number; look?: Grading; solid?: string; tones?: [string, string]; freeze?: number; pic?: number;
 }
+/** A place above the main track. In `kf`, x and y are steps away from the box and scale is a factor on its size. */
+export interface LayerSlot extends Slot { start: number; box: Box; round?: number; rot?: number; opacity?: number; mask?: Mask }
 /** Words to fill in. x and y are the middle, as shares of the picture. */
-export interface TextSlot { start: number; end: number; x: number; y: number; text: string; style?: Partial<TextStyle>; animIn?: string; animOut?: string; animLoop?: string }
-export interface FxSlot { start: number; dur: number; effect: string; amount: number }
+export interface TextSlot { start: number; end: number; x: number; y: number; text: string; rot?: number; style?: Partial<TextStyle>; animIn?: string; animInDur?: number; animOut?: string; animOutDur?: number; animLoop?: string }
+/** keys: strength over time, as shares of `amount`. */
+export interface FxSlot { start: number; dur: number; effect: string; amount: number; keys?: { t: number; v: number }[]; tones?: [string, string] }
 export interface Template {
   v: 1; id: string; name: string; ratio: string; duration: number; bpm: number; filter: string; adjust: typeof ZERO_ADJUST; slots: Slot[]; clipCount: number;
   // Added later; templates saved before simply lack them.
   filterAmount?: number; texts?: TextSlot[]; fx?: FxSlot[]; bg?: Background; fit?: 'cover' | 'contain'; group?: string; about?: string; made?: number;
+  layers?: LayerSlot[]; beats?: number[]; notes?: string[]; // beats: kept only when the cuts follow them
 }
 
 const near = (w: number, h: number) => [...RATIOS].sort((a, b) => Math.abs(Math.log(a.w / a.h / (w / h))) - Math.abs(Math.log(b.w / b.h / (w / h))))[0];
 /** Our transitions ease in and out, so the part that is seen is shorter than the whole. */
 const EASED = /^(slide|cover|uncover|wipe|diag|iris|doors|fan|zoom|spin|whip|twist|heart|diamond|star|cube|flip|curl|fold)/;
 
+/** A copy of `xs` with times moved by `f`. */
+const along = (from: number[], to: number[]) => (t: number) => {
+  if (!from.length) return t;
+  let i = from.findIndex((x) => x > t); if (i < 0) i = from.length;
+  if (i === 0) return Math.max(0, t + to[0] - from[0]);
+  if (i === from.length) return t + to[i - 1] - from[i - 1];
+  return to[i - 1] + ((t - from[i - 1]) / Math.max(1e-6, from[i] - from[i - 1])) * (to[i] - to[i - 1]);
+};
+const scaleKeys = (kf: Clip['kf'], k: number): Clip['kf'] => Object.fromEntries(Object.entries(kf).map(([p, v]) => [p, v?.map((q) => ({ ...q, t: q.t * k }))]));
+/** The same template with every time moved by `f`, which must only ever go forward. */
+export const moveTimes = (t: Template, f: (t: number) => number): Template => {
+  let at = 0;
+  const slots = t.slots.map((s) => { const a = f(at), b = f((at += s.dur)), dur = Math.max(1 / 30, b - a); return { ...s, dur, kf: scaleKeys(s.kf, dur / s.dur), ...(s.freeze ? { freeze: (s.freeze * dur) / s.dur } : {}) }; });
+  const span = (s: number, d: number) => ({ start: f(s), dur: Math.max(1 / 30, f(s + d) - f(s)) });
+  return {
+    ...t, slots, duration: slots.reduce((a, s) => a + s.dur, 0), ...(t.beats ? { beats: t.beats.map(f) } : {}),
+    ...(t.layers ? { layers: t.layers.map((l) => { const n = span(l.start, l.dur); return { ...l, ...n, kf: scaleKeys(l.kf, n.dur / l.dur) }; }) } : {}),
+    ...(t.fx ? { fx: t.fx.map((x) => { const n = span(x.start, x.dur); return { ...x, ...n, ...(x.keys ? { keys: x.keys.map((k) => ({ t: (k.t * n.dur) / x.dur, v: k.v })) } : {}) }; }) } : {}),
+    ...(t.texts ? { texts: t.texts.map((w) => ({ ...w, start: f(w.start), end: f(w.end) })) } : {}),
+  };
+};
+/** Moves the cuts of a template that follows its music onto the beats of another song. */
+export const refit = (t: Template, beats: number[], bpm = 0): Template => {
+  const from = t.beats ?? [];
+  if (from.length < 4 || beats.length < 4) return t;
+  const gap = (b: number[]) => { const d = b.slice(1).map((x, i) => x - b[i]).sort((p, q) => p - q); return d[d.length >> 1]; };
+  // A song counted twice as fast, or half as fast, keeps the edit closest to its own pace.
+  let to = beats; const g = gap(from);
+  if (gap(to) < g * 0.7) to = to.filter((_, i) => i % 2 === 0); else if (gap(to) > g * 1.42) to = to.flatMap((x, i) => (i + 1 < to.length ? [x, (x + to[i + 1]) / 2] : [x]));
+  const k = gap(to); while (to.length < from.length) to = [...to, to[to.length - 1] + k];
+  const lead = Math.max(0, to.findIndex((x) => x >= from[0] - k / 2)); // keep the time before the first beat about the same
+  const goal = to.slice(lead, lead + from.length); while (goal.length < from.length) goal.push(goal[goal.length - 1] + k);
+  return { ...moveTimes(t, along(from, goal)), bpm: bpm || Math.round(60 / k) };
+};
+
+type Order = { s: Slot; start: number; box?: Box };
+/** Numbers the places to fill in the order they appear, top to bottom. Places with the same `pic` share a number. */
+export const numberPlaces = (t: Template) => {
+  const all: Order[] = []; let at = 0;
+  for (const s of t.slots) { if (!s.solid) all.push({ s, start: at }); at += s.dur; }
+  for (const l of t.layers ?? []) if (!l.solid) all.push({ s: l, start: l.start, box: l.box });
+  all.sort((a, b) => (Math.abs(a.start - b.start) > 0.02 ? a.start - b.start : (a.box?.y ?? 0) - (b.box?.y ?? 0) || (a.box?.x ?? 0) - (b.box?.x ?? 0)));
+  const of = new Map<Slot, number>(), pics = new Map<number, number>(); let n = 0;
+  for (const { s } of all) { const had = s.pic === undefined ? undefined : pics.get(s.pic), k = had ?? ++n; if (s.pic !== undefined && !had) pics.set(s.pic, k); of.set(s, k); }
+  return { of, count: n };
+};
+
+const moveKeys = (q: StudyShot, dur: number): Clip['kf'] => {
+  const kf: Clip['kf'] = {};
+  // Footage usually moves by itself, so only a clear push, pull or pan over the shot is recreated.
+  const z = clamp(q.zoom, 0.6, 1.6), slow = q.ramp ? 9 : 1;
+  if (Math.abs(z - 1) > 0.055 * slow) kf.scale = z > 1 ? [{ t: 0, v: 1, e: 'linear' }, { t: dur, v: z, e: 'linear' }] : [{ t: 0, v: 1 / z, e: 'linear' }, { t: dur, v: 1, e: 'linear' }];
+  const pan = clamp(q.dx, -0.22, 0.22), tilt = clamp(q.dy, -0.22, 0.22), m = Math.max(Math.abs(pan), Math.abs(tilt));
+  if (!kf.scale && !q.shaky && m > 0.06 * slow) {
+    kf.scale = [{ t: 0, v: 1 + m, e: 'linear' }];
+    if (Math.abs(pan) > 0.04) kf.x = [{ t: 0, v: -pan / 2, e: 'linear' }, { t: dur, v: pan / 2, e: 'linear' }];
+    if (Math.abs(tilt) > 0.04) kf.y = [{ t: 0, v: -tilt / 2, e: 'linear' }, { t: dur, v: tilt / 2, e: 'linear' }];
+  }
+  return kf;
+};
+const slotFrom = (q: StudyShot, dur: number, moves: boolean): Slot => {
+  const curve = SPEED_CURVES.find((c) => c.id === q.ramp)?.pts;
+  return {
+    dur, trans: q.trans ? { id: q.trans, dur: clamp(q.transDur * (EASED.test(q.trans) ? 1.4 : 1.05), 0.1, 1.5) } : null, kf: moves && !q.solid ? moveKeys(q, dur) : {},
+    effect: q.effect || (q.shaky ? 'shake' : ''), effectAmount: q.effect ? q.effectAmount ?? 0.7 : 0.4, animLoop: q.shaky && q.effect ? 'shake' : '', flash: false,
+    ...(curve ? { curve } : {}), ...(q.animIn ? { animIn: q.animIn, animInDur: q.animInDur } : {}), ...(q.animOut ? { animOut: q.animOut, animOutDur: q.animOutDur } : {}),
+    ...(q.look ? { look: q.look } : {}), ...(q.solid ? { solid: q.solid } : {}), ...(q.tones ? { tones: q.tones } : {}), ...(q.freeze ? { freeze: Math.min(q.freeze, dur * 0.9) } : {}),
+  };
+};
+
+/** Share of the cuts that sit on a beat. Too few cuts say nothing. */
+export const beatShare = (s: Pick<Study, 'shots' | 'beats'>) => {
+  let at = 0, on = 0; const cuts = s.shots.slice(0, -1).map((q) => (at += q.dur));
+  if (cuts.length < 2 || s.beats.length < 4) return 0;
+  for (const c of cuts) if (s.beats.some((b) => Math.abs(b - c) < 0.07)) on++;
+  return on / cuts.length;
+};
+
 /** Turns what the study saw into something that can be filled with new clips. */
 export const templateFrom = (s: Study, name: string, id: string): Template => {
-  const ratio = near(s.width, s.height);
-  // Land each cut on the nearest beat when it was already close to one.
-  const snap = (t: number) => { let b = t, d = 0.07; for (const x of s.beats) if (Math.abs(x - t) < d) { d = Math.abs(x - t); b = x; } return b; };
-  const fx: FxSlot[] = [];
-  let t = 0, prev = 0;
-  const slots = s.shots.map((q, i): Slot => {
-    t += q.dur;
-    const start = prev, end = i === s.shots.length - 1 ? t : snap(t), dur = Math.max(0.15, end - prev);
-    prev = start + dur;
-    const kf: Clip['kf'] = {};
-    // Footage usually moves by itself, so only a clear push, pull or pan over the shot is recreated.
-    const z = clamp(q.zoom, 0.6, 1.6), slow = q.ramp ? 9 : 1;
-    if (Math.abs(z - 1) > 0.055 * slow) kf.scale = z > 1 ? [{ t: 0, v: 1, e: 'linear' }, { t: dur, v: z, e: 'linear' }] : [{ t: 0, v: 1 / z, e: 'linear' }, { t: dur, v: 1, e: 'linear' }];
-    const pan = clamp(q.dx, -0.22, 0.22), tilt = clamp(q.dy, -0.22, 0.22), m = Math.max(Math.abs(pan), Math.abs(tilt));
-    if (!kf.scale && !q.shaky && m > 0.06 * slow) {
-      kf.scale = [{ t: 0, v: 1 + m, e: 'linear' }];
-      if (Math.abs(pan) > 0.04) kf.x = [{ t: 0, v: -pan / 2, e: 'linear' }, { t: dur, v: pan / 2, e: 'linear' }];
-      if (Math.abs(tilt) > 0.04) kf.y = [{ t: 0, v: -tilt / 2, e: 'linear' }, { t: dur, v: tilt / 2, e: 'linear' }];
-    }
-    for (const at of (q.flashAt ?? []).slice(0, 6)) fx.push({ start: start + Math.min(at, dur - 0.1), dur: Math.min(0.42, dur), effect: 'beatflash', amount: 0.75 });
-    const curve = SPEED_CURVES.find((c) => c.id === q.ramp)?.pts;
-    return { dur, trans: q.trans ? { id: q.trans, dur: clamp(q.transDur * (EASED.test(q.trans) ? 1.4 : 1.05), 0.15, 1.5) } : null, kf, effect: q.shaky ? 'shake' : '', effectAmount: 0.4, animLoop: '', flash: false, ...(curve ? { curve } : {}) };
+  const ratio = near(s.width, s.height), fx: FxSlot[] = [], locked = (s.beatLock ?? beatShare(s)) >= 0.6;
+  let at = 0;
+  const slots = s.shots.map((q): Slot => {
+    const start = at, dur = Math.max(0.05, q.dur); at += dur;
+    for (const f of (q.flashAt ?? []).slice(0, 6)) fx.push({ start: start + Math.min(f, dur - 0.1), dur: Math.min(0.42, dur), effect: 'beatflash', amount: 0.75 });
+    return slotFrom(q, dur, true);
   });
-  const duration = slots.reduce((a, q) => a + q.dur, 0), bars = s.bars;
+  const layers = (s.layers ?? []).map((l): LayerSlot => {
+    const dur = Math.max(0.05, l.dur), o: LayerSlot = { ...slotFrom({ ...l, trans: '' }, dur, false), start: l.start, box: l.box, ...(l.round > 0.02 ? { round: l.round } : {}) };
+    if (l.keys && l.keys.length > 1) {
+      const key = (f: (b: Box) => number) => l.keys!.map((k) => ({ t: k.t, v: f(k.box), e: 'linear' as const })), moved = (ks: { v: number }[], d: number) => Math.max(...ks.map((k) => k.v)) - Math.min(...ks.map((k) => k.v)) > d;
+      const x = key((b) => b.x - l.box.x), y = key((b) => b.y - l.box.y), z = key((b) => Math.sqrt((b.w * b.h) / (l.box.w * l.box.h)));
+      o.kf = { ...(moved(x, 0.01) ? { x } : {}), ...(moved(y, 0.01) ? { y } : {}), ...(moved(z, 0.03) ? { scale: z } : {}) };
+    }
+    return o;
+  });
+  // The same picture seen twice is one place to fill.
+  const list: [StudyShot, Slot][] = [...s.shots.map((q, i): [StudyShot, Slot] => [q, slots[i]]), ...(s.layers ?? []).map((q, i): [StudyShot, Slot] => [q, layers[i]])];
+  for (const [q, o] of list) if (q.same !== undefined) { const f = list.find(([p]) => p.id === q.same); if (f && !f[1].solid) { f[1].pic ??= q.same; o.pic = f[1].pic; } }
+  const duration = at, bars = s.bars;
   if (bars?.kind === 'color' && bars.top > 0.02) fx.push({ start: 0, dur: duration, effect: 'bars', amount: clamp(bars.top / 0.17, 0.05, 1) });
-  const texts = (s.words ?? []).slice(0, 24).map((w): TextSlot => ({
-    start: w.start, end: Math.min(duration, w.end), x: clamp(w.x, 0.1, 0.9), y: clamp(w.y, 0.05, 0.95), text: 'Your words', animIn: w.start > 0.1 ? 'pop' : '',
-    style: { font: 'Poppins', weight: 800, stroke: 0.06, size: Math.round(clamp(w.h * ratio.h * 0.62, 44, 190)) },
-  }));
-  return {
-    v: 1, id, name, ratio: ratio.id, duration, bpm: s.bpm, filter: s.look?.filter ?? '', adjust: { ...ZERO_ADJUST, ...s.look?.adjust }, slots, clipCount: slots.length, filterAmount: s.look?.amount ?? 0.85,
-    ...(texts.length ? { texts } : {}), ...(fx.length ? { fx } : {}), ...(bars?.kind === 'blur' ? { bg: { type: 'blur', color: '#000000', color2: '#30343c' } as Background, fit: 'contain' as const } : {}), made: Date.now(),
+  fx.push(...(s.spans ?? []));
+  const texts = s.texts ? s.texts.slice(0, 120).map((w): TextSlot => ({ start: w.start, end: Math.min(duration, w.end), x: w.x, y: w.y, text: w.text, rot: w.rot, style: w.style, animIn: w.animIn, animInDur: w.animInDur, animOut: w.animOut, animOutDur: w.animOutDur, animLoop: w.animLoop }))
+    : (s.words ?? []).slice(0, 24).map((w): TextSlot => ({
+      start: w.start, end: Math.min(duration, w.end), x: clamp(w.x, 0.1, 0.9), y: clamp(w.y, 0.05, 0.95), text: 'Your words', animIn: w.start > 0.1 ? 'pop' : '',
+      style: { font: 'Poppins', weight: 800, stroke: 0.06, size: Math.round(clamp(w.h * ratio.h * 0.62, 44, 190)) },
+    }));
+  let t: Template = {
+    v: 1, id, name, ratio: ratio.id, duration, bpm: s.bpm, filter: s.look?.filter ?? '', adjust: { ...ZERO_ADJUST, ...s.look?.adjust }, slots, clipCount: 0, filterAmount: s.look?.amount ?? 0.85,
+    ...(layers.length ? { layers } : {}), ...(texts.length ? { texts } : {}), ...(fx.length ? { fx } : {}), ...(bars?.kind === 'blur' ? { bg: { type: 'blur', color: '#000000', color2: '#30343c' } as Background, fit: 'contain' as const } : {}),
+    ...(locked ? { beats: s.beats.filter((b) => b < duration + 1) } : {}), ...(s.notes?.length ? { notes: s.notes } : {}), made: Date.now(),
   };
+  t.clipCount = numberPlaces(t).count;
+  if (locked) {
+    // Cuts already close to a beat land on it; everything else moves along, so nothing changes order.
+    const from: number[] = [0], to: number[] = [0]; let c = 0;
+    for (const q of slots.slice(0, -1)) { c += q.dur; const b = s.beats.reduce((p, x) => (Math.abs(x - c) < Math.abs(p - c) ? x : p), 1e9); if (Math.abs(b - c) < 0.07 && b > to[to.length - 1] + 0.25 && c > from[from.length - 1] + 0.25) { from.push(c); to.push(b); } }
+    from.push(duration); to.push(duration);
+    const beats = t.beats; t = { ...moveTimes(t, along(from, to)), beats };
+  }
+  return t;
 };
 
 /** Saves the current edit's structure as a template. */
 export const templateOf = (p: Project, name: string, id: string): Template => {
   const cs = mainTrack(p).clips, first = cs[0], duration = cs.reduce((a, c) => a + c.dur, 0);
-  const all = p.tracks.filter((t) => !t.hidden).flatMap((t) => t.clips);
-  return {
-    v: 1, id, name, ratio: near(p.width, p.height).id, duration, bpm: 0, filter: first?.filter ?? '', filterAmount: first?.filterAmount ?? 1, adjust: { ...(first?.adjust ?? ZERO_ADJUST) }, clipCount: cs.length,
-    slots: cs.map((c) => ({ dur: c.dur, trans: c.trans && { ...c.trans }, kf: structuredClone({ scale: c.kf.scale, x: c.kf.x, y: c.kf.y, rotation: c.kf.rotation, opacity: c.kf.opacity }), effect: c.effect, effectAmount: c.effectAmount, animLoop: c.animLoop, flash: false, curve: c.curve && structuredClone(c.curve), animIn: c.animIn, animOut: c.animOut })),
-    texts: all.filter((c) => c.kind === 'text' && c.start < duration).map((c) => ({ start: c.start, end: Math.min(duration, clipEnd(c)), x: 0.5 + c.x, y: 0.5 + c.y, text: c.text!.text, style: { ...c.text }, animIn: c.animIn, animOut: c.animOut, animLoop: c.animLoop })),
-    fx: all.filter((c) => c.kind === 'fx' && c.effect && c.start < duration).map((c) => ({ start: c.start, dur: Math.min(c.dur, duration - c.start), effect: c.effect, amount: c.effectAmount })),
+  const all = p.tracks.filter((t) => !t.hidden).flatMap((t) => t.clips), pics = [...new Set(all.map((c) => c.assetId).filter(Boolean))];
+  const look = (c: Clip): Grading => ({ filter: c.filter, amount: c.filterAmount, adjust: Object.fromEntries(Object.entries(c.adjust).filter(([, v]) => v)) });
+  const slot = (c: Clip): Slot => ({
+    dur: c.dur, trans: c.trans && { ...c.trans }, kf: structuredClone({ scale: c.kf.scale, x: c.kf.x, y: c.kf.y, rotation: c.kf.rotation, opacity: c.kf.opacity }), effect: c.effect, effectAmount: c.effectAmount, animLoop: c.animLoop, flash: false,
+    curve: c.curve && structuredClone(c.curve), animIn: c.animIn, animOut: c.animOut, animInDur: c.animInDur, animOutDur: c.animOutDur, look: look(c), ...(c.solid ? { solid: c.solid } : {}), ...(c.tones ? { tones: c.tones } : {}),
+    ...(all.filter((q) => q.assetId && q.assetId === c.assetId).length > 1 && c.kind === 'image' ? { pic: pics.indexOf(c.assetId) } : {}),
+  });
+  const layers = all.filter((c) => (c.kind === 'video' || c.kind === 'image') && !cs.includes(c) && c.start < duration).map((c): LayerSlot => {
+    const a = p.assets.find((x) => x.id === c.assetId), [w, h] = fitted(c, a?.width || (c.place?.aspect ?? 1) * 100, a?.height || 100, p.width, p.height), s = slot(c), z = c.scale || 1;
+    return {
+      ...s, kf: { ...s.kf, scale: s.kf.scale?.map((k) => ({ ...k, v: k.v / z })), x: s.kf.x?.map((k) => ({ ...k, v: k.v - c.x })), y: s.kf.y?.map((k) => ({ ...k, v: k.v - c.y })) }, start: c.start, dur: Math.min(c.dur, duration - c.start),
+      box: { x: 0.5 + c.x, y: 0.5 + c.y, w: (w * c.scale) / p.width, h: (h * c.scale) / p.height }, ...(c.rotation ? { rot: c.rotation } : {}), ...(c.opacity < 1 ? { opacity: c.opacity } : {}), ...(c.mask.shape !== 'none' ? { mask: { ...c.mask } } : {}),
+    };
+  });
+  const t: Template = {
+    v: 1, id, name, ratio: near(p.width, p.height).id, duration, bpm: 0, filter: first?.filter ?? '', filterAmount: first?.filterAmount ?? 1, adjust: { ...(first?.adjust ?? ZERO_ADJUST) }, clipCount: cs.length, slots: cs.map(slot), ...(layers.length ? { layers } : {}),
+    texts: all.filter((c) => c.kind === 'text' && c.start < duration).map((c) => ({ start: c.start, end: Math.min(duration, clipEnd(c)), x: 0.5 + c.x, y: 0.5 + c.y, rot: c.rotation, text: c.text!.text, style: { ...c.text }, animIn: c.animIn, animInDur: c.animInDur, animOut: c.animOut, animOutDur: c.animOutDur, animLoop: c.animLoop })),
+    fx: all.filter((c) => c.kind === 'fx' && c.effect && c.start < duration).map((c) => ({ start: c.start, dur: Math.min(c.dur, duration - c.start), effect: c.effect, amount: c.effectAmount, ...(c.kf.opacity?.length ? { keys: c.kf.opacity.map((k) => ({ t: k.t, v: k.v })) } : {}), ...(c.tones ? { tones: c.tones } : {}) })),
     bg: { ...p.bg }, fit: first?.fit ?? 'cover', made: Date.now(),
   };
+  t.clipCount = numberPlaces(t).count;
+  return t;
 };
 
-/** Fills a template with the person's own pictures and videos, repeating them when there are too few. */
-export const applyTemplate = (p: Project, t: Template, assets: Asset[], o: { music?: Asset | null } = {}) => {
-  const usable = assets.filter((a) => a.kind !== 'audio');
-  if (!usable.length || !t.slots.length) return;
+// ---------- filling places ----------
+
+export interface PlaceRow { n: number; dur: number; start: number; ids: string[]; assetId?: string; box: boolean }
+/** The places of the template in this project, by number, filled or not. */
+export const placesOf = (p: Project): PlaceRow[] => {
+  const m = new Map<number, PlaceRow>();
+  for (const t of p.tracks) for (const c of t.clips) if (c.place) {
+    const r = m.get(c.place.n);
+    if (r) { r.ids.push(c.id); r.dur = Math.max(r.dur, c.dur); r.start = Math.min(r.start, c.start); r.assetId ??= c.assetId; } else m.set(c.place.n, { n: c.place.n, dur: c.dur, start: c.start, ids: [c.id], assetId: c.assetId, box: !!c.place.aspect });
+  }
+  return [...m.values()].sort((a, b) => a.n - b.n);
+};
+/** Cuts the sides, or top and bottom, off a file so that it has the shape of its place. */
+const cropTo = (c: Clip, a: Asset) => {
+  const want = c.place?.aspect; if (!want || !a.width || !a.height) return;
+  const has = a.width / a.height, cut = has > want ? (1 - want / has) / 2 : (1 - has / want) / 2;
+  c.crop = has > want ? { l: cut, r: cut, t: 0, b: 0 } : { l: 0, r: 0, t: cut, b: cut };
+};
+/** Puts a file into a clip and keeps everything else about the clip: its time, place, look and moves. */
+const putFile = (p: Project, c: Clip, a: Asset) => {
+  const dur = c.dur, own = clipFromAsset(a);
+  // A file used more than once goes on where it was left, so the same moment is not seen twice.
+  let from = Math.min(0.2, a.duration / 20);
+  for (const t of p.tracks) for (const q of t.clips) if (q !== c && q.assetId === a.id && q.start <= c.start + 1e-6 && !q.still && q.place?.n !== c.place?.n) from = Math.max(from, q.in + q.span);
+  Object.assign(c, { kind: own.kind, assetId: a.id, in: 0, span: own.span, speed: 1, curve: null, reverse: false });
+  delete c.solid;
+  cropTo(c, a);
+  if (a.kind !== 'video' || c.still) { if (c.still) { const mate = p.tracks.flatMap((t) => t.clips).find((q) => q !== c && q.place?.n === c.place?.n && q.assetId === a.id && Math.abs(clipEnd(q) - c.start) < 0.02); c.in = mate ? Math.max(0, mate.in + mate.span - 0.04) : 0; c.span = 0; } c.dur = dur; return; }
+  if (c.place?.curve) c.curve = structuredClone(c.place.curve);
+  let need = dur / stretch(c); // source seconds this place uses
+  if (need > a.duration && c.curve) { c.curve = null; need = dur; }
+  c.in = from + need <= a.duration + 1e-3 ? from : Math.max(0, Math.min(0.2, (a.duration - need) / 4));
+  c.span = Math.min(need, a.duration);
+  if (c.span < need) c.speed = clamp(c.span / dur, 0.1, 1);
+  retime(c); c.dur = dur;
+};
+export const fillPlace = (p: Project, n: number, a: Asset) => {
+  if (a.kind === 'audio') return;
+  const cs = p.tracks.flatMap((t) => t.clips).filter((c) => c.place?.n === n).sort((x, y) => x.start - y.start);
+  for (const c of cs) putFile(p, c, a);
+};
+/** Puts files into the open places in order. Returns how many were used. */
+export const fillPlaces = (p: Project, as: Asset[], repeat = false) => {
+  const use = as.filter((a) => a.kind !== 'audio'), open = placesOf(p).filter((r) => !r.assetId);
+  if (!use.length) return 0;
+  open.slice(0, repeat ? undefined : use.length).forEach((r, i) => fillPlace(p, r.n, use[i % use.length]));
+  return Math.min(use.length, open.length);
+};
+export const emptyPlace = (p: Project, n: number) => { for (const t of p.tracks) for (const c of t.clips) if (c.place?.n === n) { const { dur, still } = c; Object.assign(c, { kind: 'image', in: 0, span: 0, speed: 1, curve: null, reverse: false, crop: { l: 0, t: 0, r: 0, b: 0 }, dur, still }); delete c.assetId; } };
+
+/** Lays a template out in the project. Places without a file stay open and show their number. */
+export const applyTemplate = (p: Project, was: Template, assets: Asset[], o: { music?: Asset | null; beats?: number[]; bpm?: number; repeat?: boolean } = {}) => {
+  if (!was.slots.length) return;
+  const t = o.music && o.beats && was.beats ? refit(was, o.beats, o.bpm) : was;
   const r = RATIOS.find((x) => x.id === t.ratio);
   if (r) { p.width = r.w; p.height = r.h; }
   if (t.bg) p.bg = { ...t.bg };
-  for (const a of [...usable, ...(o.music ? [o.music] : [])]) if (!p.assets.some((x) => x.id === a.id)) p.assets.push(a);
-  const main = mainTrack(p), used = new Map<string, number>();
-  main.clips = t.slots.map((s, i) => {
-    const a = usable[i % usable.length], c = clipFromAsset(a);
-    Object.assign(c, { fit: t.fit ?? 'cover', kf: structuredClone(s.kf), trans: s.trans && { ...s.trans }, effect: s.effect, effectAmount: s.effectAmount, animLoop: s.animLoop, animIn: s.animIn ?? '', animOut: s.animOut ?? '', filter: t.filter, filterAmount: t.filterAmount ?? 1, adjust: { ...t.adjust }, muted: true });
+  for (const a of [...assets, ...(o.music ? [o.music] : [])]) if (!p.assets.some((x) => x.id === a.id)) p.assets.push(a);
+  const { of } = numberPlaces(t), W = p.width, H = p.height;
+  const clip = (s: Slot, dur: number): Clip => {
+    const g = s.look, c = newClip('image', {
+      dur, fit: t.fit ?? 'cover', kf: structuredClone(s.kf), trans: s.trans && { ...s.trans }, effect: s.effect, effectAmount: s.effectAmount, animLoop: s.animLoop, animIn: s.animIn ?? '', animOut: s.animOut ?? '', animInDur: s.animInDur ?? 0.5, animOutDur: s.animOutDur ?? 0.5,
+      filter: g ? g.filter : t.filter, filterAmount: g ? g.amount ?? 1 : t.filterAmount ?? 1, adjust: g ? { ...ZERO_ADJUST, ...g.adjust } : { ...t.adjust }, muted: true,
+      ...(s.tones ? { tones: s.tones } : {}), ...(s.solid ? { solid: s.solid, filter: '', adjust: { ...ZERO_ADJUST } } : { place: { n: of.get(s)!, dur: s.dur, ...(s.curve ? { curve: s.curve } : {}) } }),
+    });
     for (const k of Object.keys(c.kf) as (keyof Clip['kf'])[]) if (!c.kf[k]?.length) delete c.kf[k];
-    if (isTimed(c)) {
-      if (s.curve) c.curve = structuredClone(s.curve);
-      let need = s.dur / stretch(c); // source seconds this slot uses
-      if (need > a.duration && c.curve) { c.curve = null; need = s.dur; }
-      const from = used.get(a.id) ?? Math.min(0.2, Math.max(0, a.duration - need) / 4), left = a.duration - from;
-      c.in = left >= need ? from : Math.max(0, a.duration - need);
-      c.span = Math.min(need, a.duration);
-      if (c.span < need) c.speed = clamp(c.span / s.dur, 0.1, 1);
-      used.set(a.id, left >= need * 2 ? from + need : 0);
-      retime(c);
-      c.dur = s.dur;
-    } else c.dur = s.dur;
     return c;
+  };
+  const main = mainTrack(p);
+  main.clips = t.slots.flatMap((s) => {
+    if (!s.freeze || s.solid) return [clip(s, s.dur)];
+    const a = clip(s, s.dur - s.freeze), b = clip({ ...s, trans: null, kf: {}, animIn: '' }, s.freeze); b.still = true; a.animOut = ''; b.place = a.place;
+    return [a, b];
   });
-  p.tracks = p.tracks.filter((k) => k.kind !== 'fx' && k.kind !== 'text');
+  p.tracks = p.tracks.filter((k) => k.kind === 'main' || k.kind === 'audio');
   normalize(p);
   const end = projectDuration({ ...p, tracks: [main] });
-  const old = main.clips.filter((_, i) => t.slots[i].flash).map((c): FxSlot => ({ start: c.start, dur: Math.min(0.42, c.dur), effect: 'beatflash', amount: 0.7 })); // templates saved by the first version
-  for (const f of [...(t.fx ?? []), ...old]) if (f.start < end - 0.05) place(p, newClip('fx', { start: f.start, dur: Math.max(0.1, Math.min(f.dur, end - f.start)), effect: f.effect, effectAmount: f.amount }));
-  for (const w of t.texts ?? []) if (w.start < end - 0.1) place(p, newClip('text', { start: w.start, dur: Math.max(0.3, Math.min(w.end, end) - w.start), x: w.x - 0.5, y: w.y - 0.5, text: { ...DEFAULT_TEXT, ...w.style, text: w.text }, animIn: w.animIn ?? '', animOut: w.animOut ?? '', animLoop: w.animLoop ?? '' }));
+  for (const l of [...(t.layers ?? [])].sort((a, b) => a.start - b.start)) if (l.start < end - 0.02) {
+    const c = clip(l, Math.max(1 / 30, Math.min(l.dur, end - l.start))), aspect = (l.box.w * W) / (l.box.h * H), s = (l.box.w * W) / Math.max(W, H * aspect), x = l.box.x - 0.5, y = l.box.y - 0.5;
+    Object.assign(c, { start: l.start, fit: 'cover', x, y, scale: s, trans: null, rotation: l.rot ?? 0, opacity: l.opacity ?? 1 });
+    if (c.place) c.place.aspect = aspect;
+    if (l.mask) c.mask = { ...l.mask }; else if (l.round) c.mask = { ...c.mask, shape: 'rect', x: 0, y: 0, w: 1, h: 1, feather: 0, round: l.round };
+    if (c.kf.scale) c.kf.scale = c.kf.scale.map((k) => ({ ...k, v: k.v * s }));
+    if (c.kf.x) c.kf.x = c.kf.x.map((k) => ({ ...k, v: k.v + x }));
+    if (c.kf.y) c.kf.y = c.kf.y.map((k) => ({ ...k, v: k.v + y }));
+    over(p, c);
+  }
+  const old = main.clips.filter((_, i) => t.slots[i]?.flash).map((c): FxSlot => ({ start: c.start, dur: Math.min(0.42, c.dur), effect: 'beatflash', amount: 0.7 })); // templates saved by the first version
+  for (const f of [...(t.fx ?? []), ...old]) if (f.start < end - 0.05) place(p, newClip('fx', { start: f.start, dur: Math.max(1 / 30, Math.min(f.dur, end - f.start)), effect: f.effect, effectAmount: f.amount, ...(f.keys?.length ? { kf: { opacity: f.keys.map((k) => ({ t: k.t, v: k.v, e: 'linear' as const })) } } : {}), ...(f.tones ? { tones: f.tones } : {}) }));
+  for (const w of t.texts ?? []) if (w.start < end - 0.05) place(p, newClip('text', { start: w.start, dur: Math.max(1 / 15, Math.min(w.end, end) - w.start), x: w.x - 0.5, y: w.y - 0.5, rotation: w.rot ?? 0, text: { ...DEFAULT_TEXT, ...w.style, text: w.text }, animIn: w.animIn ?? '', animInDur: w.animInDur || 0.5, animOut: w.animOut ?? '', animOutDur: w.animOutDur || 0.5, animLoop: w.animLoop ?? '' }));
   if (o.music) {
     p.tracks = p.tracks.filter((k) => k.kind !== 'audio');
     const m = clipFromAsset(o.music); m.kind = 'audio';
@@ -118,21 +300,42 @@ export const applyTemplate = (p: Project, t: Template, assets: Asset[], o: { mus
     const tr = newTrack('audio'); tr.clips.push(m); p.tracks.push(tr);
   }
   normalize(p);
+  if (assets.length) fillPlaces(p, assets, o.repeat ?? true);
+};
+/** Later layers go above every layer they meet, so a picture that came last is seen. */
+const over = (p: Project, c: Clip) => {
+  const ts = p.tracks.filter((k) => k.kind === 'overlay' && !k.locked), meets = (k: { clips: Clip[] }) => k.clips.some((q) => q.start < clipEnd(c) - 1e-4 && clipEnd(q) > c.start + 1e-4);
+  let i = ts.length; while (i > 0 && !meets(ts[i - 1])) i--;
+  if (i < ts.length) ts[i].clips.push(c); else { const n = newTrack('overlay'); n.clips.push(c); p.tracks.push(n); }
 };
 
 /** Reads a template from a file someone shared. Unknown or broken parts are refused rather than guessed. */
 export const readTemplate = (s: string): Template => {
   let t: Template;
   try { t = JSON.parse(s); } catch { throw new Error('This is not a template file.'); }
-  const num = (v: unknown, a: number, b: number) => typeof v === 'number' && Number.isFinite(v) && v >= a && v <= b;
-  if (!t || t.v !== 1 || !Array.isArray(t.slots) || !t.slots.length || t.slots.length > 400 || !t.slots.every((q) => q && num(q.dur, 0.05, 600))) throw new Error('This file does not hold an Epic Cut template.');
-  return {
+  if (!t || t.v !== 1 || !Array.isArray(t.slots) || !t.slots.length || t.slots.length > 400 || !t.slots.every((q) => q && num(q.dur, 0.01, 600))) throw new Error('This file does not hold an Epic Cut template.');
+  const r: Template = {
     v: 1, id: '', name: String(t.name ?? 'Template').slice(0, 60), ratio: RATIOS.some((r) => r.id === t.ratio) ? t.ratio : '9:16', duration: t.slots.reduce((a, q) => a + q.dur, 0), bpm: num(t.bpm, 0, 400) ? t.bpm : 0,
-    filter: String(t.filter ?? ''), filterAmount: num(t.filterAmount, 0, 1) ? t.filterAmount : 1, adjust: { ...ZERO_ADJUST, ...Object.fromEntries(Object.entries(t.adjust ?? {}).filter(([k, v]) => k in ZERO_ADJUST && num(v, -1, 1))) }, clipCount: t.slots.length,
-    slots: t.slots.map((q) => ({ dur: q.dur, trans: q.trans && typeof q.trans.id === 'string' && num(q.trans.dur, 0.05, 5) ? { id: q.trans.id, dur: q.trans.dur } : null, kf: cleanKeys(q.kf), effect: String(q.effect ?? ''), effectAmount: num(q.effectAmount, 0, 1) ? q.effectAmount : 0.6, animLoop: String(q.animLoop ?? ''), animIn: String(q.animIn ?? ''), animOut: String(q.animOut ?? ''), flash: !!q.flash, curve: Array.isArray(q.curve) && q.curve.length > 1 && q.curve.length < 60 && q.curve.every((c) => Array.isArray(c) && num(c[0], 0, 1) && num(c[1], 0.05, 16)) ? q.curve : null })),
+    filter: String(t.filter ?? ''), filterAmount: num(t.filterAmount, 0, 1) ? t.filterAmount : 1, adjust: { ...ZERO_ADJUST, ...Object.fromEntries(Object.entries(t.adjust ?? {}).filter(([k, v]) => k in ZERO_ADJUST && num(v, -1, 1))) }, clipCount: 0,
+    slots: t.slots.map(cleanSlot),
+    ...(Array.isArray(t.layers) && t.layers.length ? { layers: t.layers.slice(0, 400).filter((l) => l && num(l.dur, 0.01, 600) && num(l.start, 0, 7200) && l.box && num(l.box.x, -2, 3) && num(l.box.y, -2, 3) && num(l.box.w, 0.01, 6) && num(l.box.h, 0.01, 6)).map((l): LayerSlot => ({ ...cleanSlot(l), start: l.start, box: { x: l.box.x, y: l.box.y, w: l.box.w, h: l.box.h }, ...(num(l.round, 0, 1) ? { round: l.round } : {}), ...(num(l.rot, -360, 360) ? { rot: l.rot } : {}), ...(num(l.opacity, 0, 1) ? { opacity: l.opacity } : {}), ...(l.mask && Object.entries(l.mask).every(([k, v]) => (k === 'shape' ? typeof v === 'string' : k === 'invert' ? typeof v === 'boolean' : Number.isFinite(v))) ? { mask: l.mask } : {}) })) } : {}),
+    ...(Array.isArray(t.beats) && t.beats.length < 5000 && t.beats.every((b) => num(b, 0, 7200)) ? { beats: t.beats } : {}),
     texts: (Array.isArray(t.texts) ? t.texts : []).slice(0, 200).filter((w) => w && num(w.start, 0, 7200) && num(w.end, 0, 7200) && num(w.x, -1, 2) && num(w.y, -1, 2)).map((w) => ({ ...w, text: String(w.text ?? '').slice(0, 400) })),
-    fx: (Array.isArray(t.fx) ? t.fx : []).slice(0, 400).filter((f) => f && num(f.start, 0, 7200) && num(f.dur, 0, 7200) && num(f.amount, 0, 1) && typeof f.effect === 'string'),
+    fx: (Array.isArray(t.fx) ? t.fx : []).slice(0, 400).filter((f) => f && num(f.start, 0, 7200) && num(f.dur, 0, 7200) && num(f.amount, 0, 1) && typeof f.effect === 'string' && (!f.keys || (Array.isArray(f.keys) && f.keys.every((k) => k && num(k.t, 0, 7200) && num(k.v, 0, 1)))) && (!f.tones || colours(f.tones))),
     ...(t.bg && /^(color|blur|gradient)$/.test(t.bg.type) ? { bg: t.bg } : {}), fit: t.fit === 'contain' ? 'contain' : 'cover', made: Date.now(),
+  };
+  r.clipCount = numberPlaces(r).count;
+  return r;
+};
+const num = (v: unknown, a: number, b: number): v is number => typeof v === 'number' && Number.isFinite(v) && v >= a && v <= b;
+const colours = (v: unknown): v is [string, string] => Array.isArray(v) && v.length === 2 && v.every((c) => /^#[0-9a-f]{6}$/i.test(c));
+const cleanLook = (g: Grading | undefined): Grading | undefined => (g && typeof g.filter === 'string' ? { filter: g.filter, amount: num(g.amount, 0, 1) ? g.amount : 1, adjust: Object.fromEntries(Object.entries(g.adjust ?? {}).filter(([k, v]) => k in ZERO_ADJUST && num(v, -1, 1))) } : undefined);
+const cleanSlot = (q: Slot): Slot => {
+  const look = cleanLook(q.look);
+  return {
+    dur: q.dur, trans: q.trans && typeof q.trans.id === 'string' && num(q.trans.dur, 0.05, 5) ? { id: q.trans.id, dur: q.trans.dur } : null, kf: cleanKeys(q.kf), effect: String(q.effect ?? ''), effectAmount: num(q.effectAmount, 0, 1) ? q.effectAmount : 0.6, animLoop: String(q.animLoop ?? ''), animIn: String(q.animIn ?? ''), animOut: String(q.animOut ?? ''), flash: !!q.flash,
+    curve: Array.isArray(q.curve) && q.curve.length > 1 && q.curve.length < 60 && q.curve.every((c) => Array.isArray(c) && num(c[0], 0, 1) && num(c[1], 0.05, 16)) ? q.curve : null,
+    ...(num(q.animInDur, 0, 30) ? { animInDur: q.animInDur } : {}), ...(num(q.animOutDur, 0, 30) ? { animOutDur: q.animOutDur } : {}), ...(look ? { look } : {}), ...(/^#[0-9a-f]{6}$/i.test(q.solid ?? '') ? { solid: q.solid } : {}), ...(colours(q.tones) ? { tones: q.tones } : {}), ...(num(q.freeze, 0, 600) ? { freeze: q.freeze } : {}), ...(num(q.pic, 0, 1e6) ? { pic: q.pic } : {}),
   };
 };
 const cleanKeys = (kf: Clip['kf'] | undefined): Clip['kf'] => Object.fromEntries(Object.entries(kf ?? {}).filter(([k, v]) => ['x', 'y', 'scale', 'rotation', 'opacity'].includes(k) && Array.isArray(v) && v.every((q) => Number.isFinite(q?.t) && Number.isFinite(q?.v))));

@@ -9,6 +9,7 @@ import { Proxies } from './proxy.ts';
 import { Mixer, RATE } from './mixer.ts';
 import { Peaks } from './analyze.ts';
 import { Cutout } from './cutout.ts';
+import { standIn } from './standin.ts';
 import { loadFonts } from './fonts.ts';
 import { exportProject } from './export.ts';
 import { frameSize } from './sizes.ts';
@@ -83,7 +84,8 @@ export class Engine {
 
   late = 0;
   pics = (c: Clip, t: number): Picture | null => {
-    const m = this.medias.get(c.assetId!);
+    if (!c.assetId) return standIn(c);
+    const m = this.medias.get(c.assetId);
     if (!m) return null;
     if (m.info.kind === 'image') { m.used = performance.now(); if (!m.image) { void m.picture()?.then(() => { if (!playing) void still(); }); return this.held(m); } return this.photo(m); }
     const e = this.source(c);

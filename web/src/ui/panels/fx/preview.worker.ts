@@ -5,6 +5,7 @@ import { type Clip, type Project, newClip, newProject, projectDuration } from '.
 import { type Template, applyTemplate } from '../../../core/template.ts';
 import { Compositor, type Picture } from '../../../engine/compositor.ts';
 import { loadFonts } from '../../../engine/fonts.ts';
+import { standIn } from '../../../engine/standin.ts';
 
 declare const self: DedicatedWorkerGlobalScope;
 export type Kind = 'effect' | 'filter' | 'transition' | 'template';
@@ -40,7 +41,7 @@ const paint = (n: number) => {
   return c.transferToImageBitmap();
 };
 const pictures = () => { if (imgs.length > 1) return imgs; if (!art.length) art = [0, 1, 2, 3].map(paint); return imgs.length ? [imgs[0], ...art.slice(1)] : art; };
-const pics = (c: Clip): Picture => { const l = pictures(), i = +c.assetId! % l.length, b = l[i]; return { img: b, w: b.width, h: b.height, rotation: 0, key: `${key}${i}` }; };
+const pics = (c: Clip): Picture | null => { if (!c.assetId) return standIn(c); const l = pictures(), i = +c.assetId % l.length, b = l[i]; return { img: b, w: b.width, h: b.height, rotation: 0, key: `${key}${i}` }; };
 const pic = (n: number, dur: number, o: Partial<Clip> = {}) => newClip('image', { id: `p${n}`, assetId: String(n), dur, fit: 'cover', ...o });
 
 const project = (m: Extract<Ask, { type: 'draw' }>): [Project, number] => {

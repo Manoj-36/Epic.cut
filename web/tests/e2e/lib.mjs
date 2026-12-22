@@ -9,7 +9,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-export const MEDIA = path.join(here, '..', 'media');
+export const MEDIA = process.env.EPIC_MEDIA || path.join(here, '..', 'media');
 export const OUT = process.env.EPIC_OUT || path.join(here, '..', '..', 'scratch', 'out');
 const CHROME = process.env.EPIC_CHROME || '/root/browser/chrome-headless-shell-linux64/chrome-headless-shell';
 const MODULES = process.env.EPIC_PUPPETEER || '/root/work/node_modules';

@@ -38,5 +38,5 @@ describe('templates', () => {
     expect(p.tracks.find((t) => t.kind === 'fx')!.clips[0].effect).toBe('beatflash');
     for (const s of ['nope', '{}', '{"v":1,"slots":[]}', '{"v":1,"slots":[{"dur":-1}]}', '{"v":1,"slots":[null]}']) expect(() => readTemplate(s)).toThrow();
   });
-  it('leaves an empty choice alone', () => { const p = newProject(); mainTrack(p).clips.push(newClip('image')); applyTemplate(p, READY[0], []); expect(mainTrack(p).clips.length).toBe(1); });
+  it('leaves numbered places open when nothing is chosen', () => { const p = newProject(); mainTrack(p).clips.push(newClip('image')); applyTemplate(p, READY[0], []); expect(mainTrack(p).clips.length).toBe(READY[0].slots.length); expect(mainTrack(p).clips.every((c) => c.place && !c.assetId)).toBe(true); });
 });

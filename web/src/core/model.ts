@@ -36,7 +36,7 @@ export const ZERO_ADJUST: Adjust = {
 };
 
 export type MaskShape = 'none' | 'linear' | 'mirror' | 'circle' | 'rect' | 'heart' | 'star';
-export interface Mask { shape: MaskShape; x: number; y: number; w: number; h: number; rotation: number; feather: number; invert: boolean }
+export interface Mask { shape: MaskShape; x: number; y: number; w: number; h: number; rotation: number; feather: number; invert: boolean; round?: number } // round: corners of `rect`, 0 to 1
 
 export interface Chroma { on: boolean; color: string; similarity: number; smooth: number }
 
@@ -53,6 +53,9 @@ export interface TextStyle {
   highlight: string; // colour of the spoken word in karaoke animation
   upper: boolean; italic: boolean;
 }
+
+/** A place a template left open. Clips with the same number show the same file. */
+export interface Place { n: number; dur: number; aspect?: number; curve?: [number, number][] | null } // aspect: width over height of the place, when it is not the whole picture
 
 export interface Clip {
   id: string;
@@ -85,6 +88,9 @@ export interface Clip {
   text?: TextStyle;
   caption?: boolean; // made in the captions panel, so all captions can be styled together
   sticker?: string; // emoji, or "shape:<name>:<colour>"
+  place?: Place; // from a template; without assetId it is still waiting for a file
+  solid?: string; // a plain colour instead of a file
+  tones?: [string, string]; // dark and light colour of the two-tone effects
 }
 
 export interface Track { id: string; kind: TrackKind; muted: boolean; hidden: boolean; locked: boolean; clips: Clip[] }

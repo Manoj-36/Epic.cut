@@ -52,6 +52,7 @@ const enter = (p: Pose, id: string, k: number, leaving: boolean, isText: boolean
     case 'unfold': { const h = ease(k) / 2; p.reveal[1] = 0.5 - h; p.reveal[3] = 0.5 + h; break; }
     case 'focus': p.blur = Math.max(p.blur, m); p.opacity *= ease(k); break;
     case 'fromtop': p.cy -= (1 - out5(k)) * 1.1; break;
+    case 'rushtop': p.cy -= (1 - out3(k)) * 1.02; p.blur = Math.max(p.blur, Math.pow(1 - k, 1.5) * 0.55); break;
     case 'frombottom': p.cy += (1 - out5(k)) * 1.1; break;
     case 'cornerTL': p.cx -= (1 - out5(k)) * 0.9; p.cy -= (1 - out5(k)) * 0.9; p.opacity *= op; break;
     case 'cornerTR': p.cx += (1 - out5(k)) * 0.9; p.cy -= (1 - out5(k)) * 0.9; p.opacity *= op; break;
