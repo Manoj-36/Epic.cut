@@ -11,9 +11,16 @@ export class TextPainter {
   readonly L: TextLayout;
   private x: Ctx; private work: Ctx | null = null; private still = false;
   /** `k`: canvas pixels for each project pixel. */
-  constructor(readonly clip: Clip, readonly PW: number, readonly PH: number, readonly k: number) {
+  constructor(public clip: Clip, readonly PW: number, readonly PH: number, readonly k: number) {
     this.L = layoutText(clip.text!, PW, k);
     this.x = canvas(this.L.w + this.L.pad * 2, this.L.h + this.L.pad * 2);
+  }
+  /** The upright area the text covers on the canvas, or null when nothing shows. */
+  bounds(t: number, w: number, h: number, po: Pose = pose(this.clip, t)): [number, number, number, number] | null {
+    const l = t - this.clip.start; if (l < 0 || l >= this.clip.dur || po.opacity <= 0.003) return null;
+    const a = (po.rot * Math.PI) / 180, W = Math.abs(this.x.canvas.width * po.sx), H = Math.abs(this.x.canvas.height * po.sy), c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a)), hw = (W * c + H * s) / 2 + 1, hh = (W * s + H * c) / 2 + 1, x = po.cx * this.PW * this.k, y = po.cy * this.PH * this.k;
+    const o: [number, number, number, number] = [Math.max(0, Math.floor(x - hw)), Math.max(0, Math.floor(y - hh)), Math.min(w, Math.ceil(x + hw)), Math.min(h, Math.ceil(y + hh))];
+    return o[2] > o[0] && o[3] > o[1] ? o : null;
   }
   /** Adds the text to `to` as it looks at time `t`. `ox, oy` is the canvas place of the picture's top left corner. */
   draw(to: Ctx, t: number, ox = 0, oy = 0, po: Pose = pose(this.clip, t)) {

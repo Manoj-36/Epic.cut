@@ -1,32 +1,30 @@
-// Makes the text reader's test videos and their truth. node tests/text/make.mjs OUTDIR [REGEX] [PART/PARTS] --url=…
+// Makes the text reader's test videos and their truth. 
+// node --import ./tests/text/node/setup.mjs tests/text/node/make.mjs OUTDIR [REGEX] [PART/PARTS]. Backgrounds: b_*.mp4 in tests/media, 720 by 1280, see docs/text-accuracy.md.
 import { execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
 import fs from 'node:fs';
-import http from 'node:http';
 import path from 'node:path';
-import { MEDIA, start } from '../e2e/lib.mjs';
-import { model, catalog } from '../e2e/build.mjs';
-import { cases } from './cases.mjs';
+import { pathToFileURL } from 'node:url';
+import { cases } from '../cases.mjs';
+const model = await import('../../../src/core/model.ts'), catalog = await import('../../../src/core/catalog.ts'), { draw } = await import('../draw.ts'), { allFonts } = await import('../../../src/engine/fonts.ts');
+await allFonts(pathToFileURL(`${process.cwd()}/`).href);
+const MEDIA = path.join(import.meta.dirname, '../../media');
 
-const a = process.argv.slice(2), url = a.find((x) => x.startsWith('--url='))?.slice(6), [dir, re = '.', part = '1/1'] = a.filter((x) => !x.startsWith('--')), [n, of] = part.split('/').map(Number);
+const a = process.argv.slice(2), [dir, re = '.', part = '1/1'] = a.filter((x) => !x.startsWith('--')), [n, of] = part.split('/').map(Number);
 fs.mkdirSync(dir, { recursive: true });
 const ff = (...x) => execFileSync('ffmpeg', ['-v', 'error', '-y', ...x]);
 const enc = (c) => ['-t', String(c.dur), '-an', '-c:v', 'libx264', '-preset', 'medium', '-b:v', `${c.kbit}k`, '-maxrate', `${c.kbit * 1.5}k`, '-bufsize', `${c.kbit * 2}k`, '-pix_fmt', 'yuv420p', '-r', String(c.fps)];
 const all = cases({ ...catalog, DEFAULT_TEXT: model.DEFAULT_TEXT }).filter((c) => new RegExp(re).test(c.id) && !fs.existsSync(path.join(dir, `${c.id}.json`))).filter((_, i) => i % of === n - 1);
 console.log(all.length, 'to make');
-let env, t; const t0 = Date.now(), limit = +(process.env.LIMIT ?? 540) * 1000;
+const t0 = Date.now(), limit = +(process.env.LIMIT ?? 540) * 1000;
 for (const c of all) {
   if (Date.now() - t0 > limit) break;
   const out = path.join(dir, `${c.id}.mp4`), bg = path.join(MEDIA, `${c.bg}.mp4`);
   try {
     if (c.kind === 'engine') {
-      if (!env) { env = await start({ url }); t = await env.browser.newPage(); await t.goto(`${url}tests/text/draw.html`); await t.waitForFunction('window.ready', { timeout: 60000 }); }
-      // The page draws the words, ffmpeg lays them over the moving picture.
+      // The words are drawn here, ffmpeg lays them over the moving picture.
       const f = spawn('ffmpeg', ['-v', 'error', '-y', '-ss', String(c.at), '-i', bg, '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', '720x1280', '-r', String(c.fps), '-i', '-', '-filter_complex', `[0:v]fps=${c.fps}[b];[b][1:v]overlay=format=auto`, ...enc(c), out], { stdio: ['pipe', 'inherit', 'inherit'] });
-      const s = http.createServer((q, r) => { q.on('data', (d) => f.stdin.write(d)); q.on('end', () => { const go = () => r.writeHead(204).end(); if (f.stdin.writableNeedDrain) f.stdin.once('drain', go); else go(); }); }).listen(0, '127.0.0.1');
-      await once(s, 'listening');
-      const ink = await t.evaluate((q, to) => window.draw(q, to), c, `http://127.0.0.1:${s.address().port}/`);
-      s.closeAllConnections(); s.close(); f.stdin.end(); await once(f, 'close');
+      const ink = await draw(c, async (d) => { if (!f.stdin.write(d)) await once(f.stdin, 'drain'); }); f.stdin.end(); await once(f, 'close');
       c.truth = c.texts.map((x, i) => ({ ...x, ...ink[i], end: x.start + x.dur, cx: x.x + 0.5, cy: x.y + 0.5 }));
     } else if (c.kind === 'ffmpeg') {
       const x = c.texts[0], font = x && execFileSync('fc-list', [':', 'file']).toString().split('\n').map((q) => q.replace(/:.*$/, '')).find((q) => path.basename(q).startsWith(`${x.file}.`));
@@ -42,7 +40,7 @@ for (const c of all) {
       c.truth = [{ ...x, end: x.start + x.dur, x: 0.5, y: 0.5 + x.y, animIn: { fade: 'fade', pop: 'pop', up: 'up' }[x.move] ?? '', animOut: x.move === 'fade' ? 'fade' : '', animLoop: x.move === 'karaoke' ? 'karaoke' : '' }];
     }
     fs.writeFileSync(path.join(dir, `${c.id}.json`), JSON.stringify(c));
-  } catch (e) { console.log(c.id, String(e.message ?? e).slice(0, 300)); if (c.kind === 'engine') { await env?.stop(); env = null; } }
+  } catch (e) { console.log(c.id, String(e.message ?? e).slice(0, 300)) }
 }
-await env?.stop();
 console.log('left', all.filter((c) => !fs.existsSync(path.join(dir, `${c.id}.json`))).length);
+process.exit(0);
