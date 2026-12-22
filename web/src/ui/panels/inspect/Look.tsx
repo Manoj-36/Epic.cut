@@ -5,7 +5,7 @@ import { clipFromAsset, setProp } from '../../../core/ops.ts';
 import { Btn, Section, Slider, Swatch, Toggle } from '../../kit.tsx';
 import { edit, select, set, settle, toast, useStore } from '../../store.ts';
 import { Glyph, Hint, KeyBar, KeySlider, change, localOf, once, useLocal } from './shared.tsx';
-import { Colours, Curves, type GradeTab, GradeTabs, Tables } from '../../edit/Grade.tsx';
+import { Colours, Curves, type GradeTab, GradeTabs, Tables, Wheels } from '../../edit/Grade.tsx';
 import { AssetPic } from './AssetPic.tsx';
 
 const ADJ: { id: keyof Adjust; name: string; one?: boolean }[] = [
@@ -21,7 +21,7 @@ export const AdjustTab = ({ c }: { c: Clip }) => {
     <>
       <div className="px-line"><Btn small disabled={!some} onClick={() => once((q) => { q.adjust = { ...ZERO_ADJUST }; delete q.grade; delete q.adjustAmount; delete q.kf.adjustAmount; }, seen)}>Reset</Btn><span className="grow" />{c.kind !== 'fx' && <Btn small icon="copy" onClick={all}>Apply to all clips</Btn>}</div>
       <GradeTabs value={tab} onChange={(t) => { lastTab = t; setTab(t); }} />
-      {tab === 'curves' && <Curves c={c} />}{tab === 'colours' && <Colours c={c} />}{tab === 'table' && <Tables c={c} />}
+      {tab === 'wheels' && <Wheels c={c} />}{tab === 'curves' && <Curves c={c} />}{tab === 'colours' && <Colours c={c} />}{tab === 'table' && <Tables c={c} />}
       {tab === 'basic' && ADJ.map((a) => <Slider key={a.id} label={a.name} value={c.adjust[a.id]} min={a.one ? 0 : -1} max={1} reset={0} onChange={(v) => change((q) => { q.adjust[a.id] = Math.abs(v) < 0.015 ? 0 : v; }, a.id, seen)} />)}
       {some && <><KeyBar c={c} /><KeySlider c={c} prop="adjustAmount" label="Strength of all of this" min={0} max={1} reset={1} /></>}
     </>

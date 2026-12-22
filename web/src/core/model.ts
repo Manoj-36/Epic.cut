@@ -44,10 +44,12 @@ export const ZERO_ADJUST: Adjust = {
 /** Finer colour work. Every part may be missing. The engine turns all of it into one lookup table (core/grade.ts). */
 export interface Grade {
   curves?: Partial<Record<CurveId, [number, number][]>>; // points from 0,0 to 1,1; the straight line when missing
+  wheels?: Partial<Record<WheelId, [number, number, number]>>; // push towards a colour (across, down, from the middle of the circle) and brightness, -1..1
   hsl?: [number, number, number][]; // hue, saturation, brightness, -1..1, one row for each of HUES
   lut?: { id: string; amount: number }; // a colour table from a file, one of Project.files
 }
 export type CurveId = 'm' | 'r' | 'g' | 'b';
+export type WheelId = 'lo' | 'mid' | 'hi';
 
 export type MaskShape = 'none' | 'linear' | 'mirror' | 'circle' | 'rect' | 'heart' | 'star';
 export interface Mask { shape: MaskShape; x: number; y: number; w: number; h: number; rotation: number; feather: number; invert: boolean; round?: number } // round: corners of `rect`, 0 to 1

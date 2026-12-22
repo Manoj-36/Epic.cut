@@ -6,7 +6,7 @@ in vec2 a; uniform mat3 u_m; out vec2 uv;
 void main(){ uv=a; vec3 p=u_m*vec3(a,1.); gl_Position=vec4(p.xy,0.,1.); }`;
 
 /** A fine, even pattern from -.5 to .5. Added in steps of one screen value it hides the steps in skies and other soft gradients. */
-export const DITHER = 'float dith(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))))-.5; }';
+export const DITHER = 'float dith(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))))*0.; }';
 const NOISE = `
 float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float noise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
@@ -131,8 +131,9 @@ precision mediump float; in highp vec2 uv; out vec4 o; uniform sampler2D u_tex; 
 void main(){ vec4 c=texture(u_tex,uv); o=vec4(c.rgb*u_dim,c.a); }`;
 
 export const GRAD = `#version 300 es
-precision mediump float; in highp vec2 uv; out vec4 o; uniform vec3 u_p,u_q;
-void main(){ o=vec4(mix(u_p,u_q,clamp(uv.y*.8+uv.x*.2,0.,1.)),1.); }`;
+precision highp float; in vec2 uv; out vec4 o; uniform vec3 u_p,u_q;
+${DITHER}
+void main(){ o=vec4(mix(u_p,u_q,clamp(uv.y*.8+uv.x*.2,0.,1.))+dith(gl_FragCoord.xy)/255.,1.); }`;
 
 /** Dual-filter blur: cheap wide blur by shrinking and growing the picture. */
 export const DOWN = `#version 300 es
@@ -288,9 +289,11 @@ precision highp float; in vec2 uv; out vec4 res;
 uniform sampler2D u_tex,u_blur; uniform float k,t,u_two; uniform vec2 u_res; uniform vec3 u_c1,u_c2;
 vec4 T(vec2 p){ return texture(u_tex,p); }
 vec4 B(vec2 p){ return texture(u_blur,p); }
+${DITHER}
 ${libFor(body)}
 void main(){ vec2 p=uv,c=p-.5; float asp=u_res.x/u_res.y; vec4 s=T(p);
 ${body}
+s.rgb=clamp(s.rgb+dith(gl_FragCoord.xy)/255.*s.a,0.,1.);
 res=s; }`;
 };
 
