@@ -5,7 +5,8 @@ export class Peaks {
   peaks: number[] = [];
   private flux: number[] = [];
   private acc = 0; private lp = 0; private e = 0; private eh = 0; private n = 0; private prev = 0; private prevH = 0;
-  constructor(private rate: number) {}
+  private rate: number;
+  constructor(rate: number) { this.rate = rate; }
   push(l: Float32Array, r: Float32Array) {
     const size = this.rate / PEAK_RATE, a = 1 - Math.exp((-2 * Math.PI * 160) / this.rate);
     for (let i = 0; i < l.length; i++) {

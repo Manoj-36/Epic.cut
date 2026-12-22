@@ -35,16 +35,18 @@ const sides = (diff: Uint8Array, z: Size, r: Rect): { r: Rect; sharp: number } =
   const o = { ...r }; let sharp = 9;
   const side = (key: keyof Rect) => {
     const across = key === 'x0' || key === 'x1', dir = key === 'x0' || key === 'y0' ? 1 : -1, end = across ? z.w : z.h, from = r[key];
-    if (key === 'x0' || key === 'y0' ? from <= 0 : from >= end) return;
     const a = across ? r.y0 : r.x0, b = across ? r.y1 : r.x1, cut = Math.max(1, Math.round((b - a) * 0.12)), line = (p: number) => { let s = 0, n = 0; for (let q = a + cut; q < b - cut; q++) { s += Math.min(40, across ? at(p, q) : at(q, p)); n++; } return s / Math.max(1, n); };
     let best = -1, pos = from;
     for (let p = from - CELL - 1; p <= from + CELL + 1; p++) {
       if (p < 0 || p > end) continue;
       const inn = (dir > 0 ? [p, p + 1, p + 2] : [p - 1, p - 2, p - 3]).filter((q) => q >= 0 && q < end), out = (dir > 0 ? [p - 1, p - 2, p - 3] : [p, p + 1, p + 2]).filter((q) => q >= 0 && q < end);
       const i = inn.reduce((s, q) => s + line(q), 0) / Math.max(1, inn.length), u = out.length ? out.reduce((s, q) => s + line(q), 0) / out.length : 0, v = i - u;
-      if (v > best) { best = v; pos = p; if (out.length) { /* kept below */ } }
+      if (v > best) { best = v; pos = p; }
     }
     const inn = line(clamp(pos + (dir > 0 ? 2 : -3), 0, end - 1)), out = pos <= 0 || pos >= end ? 0 : line(clamp(pos + (dir > 0 ? -3 : 2), 0, end - 1));
+    // At the rim of the picture a side only counts when what lies beyond it clearly stayed the same.
+    const rim = key === 'x0' || key === 'y0' ? from <= 0 : from >= end;
+    if (rim && (Math.abs(pos - from) < 3 || inn < 8 || inn / (out + 1.5) < 2.5)) return;
     o[key] = pos; if (pos > 0 && pos < end) sharp = Math.min(sharp, inn / (out + 1.5));
   };
   side('x0'); side('x1'); side('y0'); side('y1');
@@ -78,8 +80,12 @@ const change = (f: Moment[], z: Size, i: number, j: number, base: (c: number) =>
     return { r: { x0: r.x0 * CELL, y0: r.y0 * CELL, x1: r.x1 * CELL, y1: r.y1 * CELL }, fill: has / Math.max(1, size), out: spill / Math.max(1, N - size), size: size / N };
   };
   const a = look(false), all: Event = { i: j, r: whole, fill: on, out: 0, sharp: 0, solid: on, full: true };
-  if (a.size > 0.93 || on > 0.88) return all;
   const diff = new Uint8Array(z.w * z.h), p = f[i].m, q = f[j].m; for (let k = 0; k < diff.length; k++) diff[k] = Math.abs(p[k] - q[k]);
+  if (a.size > 0.95 || on > 0.95) {
+    // A picture that leaves only a thin rim free touches every cell.
+    const s = sides(diff, z, whole); if (s.sharp < 9 && s.sharp > 2.5 && s.r.x0 > 0 && s.r.y0 > 0 && s.r.x1 < z.w && s.r.y1 < z.h) return { i: j, r: s.r, fill: on, out: 0, sharp: s.sharp, solid: on, full: false };
+    return all;
+  }
   if (a.fill > 0.55 && a.out < 0.13 && a.size > 0.03) {
     const s = sides(diff, z, a.r); let n = 0, m = 0; for (let y = s.r.y0; y < s.r.y1; y++) for (let x = s.r.x0; x < s.r.x1; x++) { m++; if (diff[y * z.w + x] > 7) n++; }
     return { i: j, r: s.r, fill: a.fill, out: a.out, sharp: s.sharp, solid: n / Math.max(1, m), full: false };
@@ -197,11 +203,19 @@ export const findLayers = (f: Moment[], big: Big[], z: Size, cuts: { a: number; 
   const n = f.length, fps = (n - 1) / Math.max(1e-3, f[n - 1].t - f[0].t), W = z.w * z.h, ev = boxEvents(f, z), by = new Map(ev.map((e) => [e.i, e]));
   const layers: Layer[] = [], under: Stack['cuts'] = [], drop = new Set<number>(); let live: Layer[] = [];
   const large = (r: Rect) => areaOf(r) > W * 0.035 && r.x1 - r.x0 >= z.w * 0.16 && r.y1 - r.y0 >= z.h * 0.1;
-  const mine = cuts.filter((c) => { const e = change(f, z, c.a, c.b, c.b === c.a + 1 ? usual(f, c.b) : () => 3); const box = !!e && !e.full && !e.hole && e.sharp > 2.6 && e.solid > 0.5 && large(e.r) && outline(f, z, e.r, c.b, Math.min(n - 1, c.b + 2)) > 0.7; if (box) drop.add(c.b); return !box; });
+  const good = (e: Event) => !e.full && large(e.r) && e.solid > 0.5 && ((e.sharp > 2.6 && e.fill > 0.6) || (e.sharp > 1.3 && e.fill > 0.85 && e.out < 0.05 && outline(f, z, e.r, e.i, Math.min(n - 1, e.i + 2)) > 0.85));
+  const found = new Map<number, Rect>();
+  const mine = cuts.filter((c) => { const e = change(f, z, c.a, c.b, c.b === c.a + 1 ? usual(f, c.b) : () => 3); const box = !!e && !e.full && !e.hole && good(e) && outline(f, z, e.r, c.b, Math.min(n - 1, c.b + 2)) > 0.7; if (box) { drop.add(c.b); return false; }
+    // A busy picture behind can hide the box in the numbers, but its frame can still be seen, and around it nothing new.
+    if (e && !e.full) return true;
+    const bs = during(big, f[c.b].t, f[Math.min(n - 1, c.b + Math.round(fps * 0.25))].t), p = bs.length ? framed(z, bs) : null;
+    if (!p || !large(p) || outline(f, z, p, c.b, Math.min(n - 1, c.b + 2)) < 0.8 || outline(f, z, p, Math.max(0, c.a - 2), c.a) > 0.6) return true;
+    const { mark } = marks(f, z, c.a, c.b, usual(f, c.b)); let out = 0, hot = 0; for (let k = 0; k < mark.length; k++) { const x = (k % z.cols) * CELL + 2, y = ((k / z.cols) | 0) * CELL + 2; if (x < p.x0 - 3 || x > p.x1 + 3 || y < p.y0 - 3 || y > p.y1 + 3) { out++; if (mark[k] === 1) hot++; } }
+    if (out < mark.length * 0.12 || hot > out * 0.35) return true;
+    found.set(c.b, p); drop.add(c.b); return false; });
   interface Step { i: number; from: number; r: Rect; kind: 'box' | 'hole' | 'all'; anim: string; settled: number }
   const steps: Step[] = [];
   const soft = mine.filter((c) => c.soft), inSoft = (i: number) => soft.find((c) => i > c.a && i <= c.b);
-  const good = (e: Event) => !e.full && e.sharp > 2.6 && e.solid > 0.5 && large(e.r) && e.fill > 0.6;
   // A layer that slides or grows into place changes the picture for several moments in a row.
   const used = new Set<number>();
   for (let k = 0; k < ev.length; k++) {
@@ -229,6 +243,7 @@ export const findLayers = (f: Moment[], big: Big[], z: Size, cuts: { a: number; 
     }
     k = q;
   }
+  for (const [i, r] of found) { steps.push({ i, from: i - 1, r, kind: 'box', anim: '', settled: i }); used.add(i); }
   for (const e of ev) {
     if (used.has(e.i)) continue;
     if (e.full) { if (mine.some((c) => !c.soft && c.b === e.i)) steps.push({ i: e.i, from: e.i - 1, r: e.r, kind: 'all', anim: '', settled: e.i }); continue; }
@@ -243,7 +258,7 @@ export const findLayers = (f: Moment[], big: Big[], z: Size, cuts: { a: number; 
   /** Panels or a frame that were there from the start of a stretch, found by their seams. */
   const scan = (a: number, b: number) => {
     const next = steps.find((s) => s.i > a && s.kind === 'box' && s.i < b)?.i ?? b, end = Math.min(next, b, n - 1), bs = during(big, f[a].t, f[end].t);
-    if (!bs.length) return;
+    if (bs.length < 2 || f[end].t - f[a].t < 0.24) return; // too short to be sure that a line stands still
     const ps = panels(f, z, bs, (a + end) >> 1);
     trace?.('scan', f[a].t, f[end].t, bs.length, ps.length);
     if (ps.length > 1) { for (const r of ps) if (flatness(f[a], z, r).range >= 10 || flatness(f[(a + end) >> 1], z, r).range >= 10) start(r, a, null); return; }
@@ -266,7 +281,7 @@ export const findLayers = (f: Moment[], big: Big[], z: Size, cuts: { a: number; 
       continue;
     }
     trace?.('box', f[s.i].t.toFixed(3), s.anim, boxOf(s.r, z), 'after', after.toFixed(2), 'before', before.toFixed(2), same ? 'same' : '');
-    if (same && after < 0.5) { finish(same, s.i, 'gone'); drop.add(s.i); continue; }
+    if (same && after < Math.max(0.5, before * 0.68)) { finish(same, s.i, 'gone'); drop.add(s.i); continue; }
     const need = live.some((l) => inside(l.r, s.r) > 0.85 || inside(s.r, l.r) > 0.85) ? 0.66 : 0.72;
     if (after < need) continue;
     // Words on a plain box are not a picture.
@@ -280,6 +295,13 @@ export const findLayers = (f: Moment[], big: Big[], z: Size, cuts: { a: number; 
   for (const l of [...live]) finish(l, n, 'cut');
   for (const l of layers) {
     if (l.b - l.settled >= 5) { const k = follow(f, z, l.r, l.settled, l.b); if (k) { const e = k[k.length - 1].r; if (Math.abs(e.x0 - l.r.x0) + Math.abs(e.x1 - l.r.x1) + Math.abs(e.y0 - l.r.y0) + Math.abs(e.y1 - l.r.y1) > 7) l.keys = k; } }
+  }
+  // The picture behind a large layer can change while only a rim of it shows.
+  for (const l of layers) {
+    if (areaOf(l.r) < W * 0.4 || areaOf(l.r) > W * 0.96 || l.b - l.a < 4) continue;
+    const out: number[] = [], inn: number[] = [];
+    for (let i = l.a + 1; i < l.b; i++) { let o = 0, c = 0, p = 0, q = 0; const a = f[i - 1].m, b = f[i].m; for (let y = 0; y < z.h; y += 2) for (let x = 0; x < z.w; x++) { const d = Math.abs(a[y * z.w + x] - b[y * z.w + x]), on = x > l.r.x0 + 1 && x < l.r.x1 - 2 && y > l.r.y0 + 1 && y < l.r.y1 - 2; if (on) { p += d; q++; } else if (x < l.r.x0 - 1 || x > l.r.x1 || y < l.r.y0 - 1 || y > l.r.y1) { o += d; c++; } } out.push(o / Math.max(1, c)); inn.push(p / Math.max(1, q)); }
+    out.forEach((v, k) => { const i = l.a + 1 + k; if (v > 10 && v > 4 * median(out) + 3 && inn[k] < v * 0.3 && i - l.a > 1 && l.b - i > 1 && !under.some((u) => Math.abs(u.i - i) < 3) && !layers.some((q) => q !== l && (Math.abs(q.a - i) < 2 || Math.abs(q.b - i) < 2))) under.push({ i, why: 'under' }); });
   }
   layers.sort((a, b) => a.a - b.a || a.r.y0 - b.r.y0 || a.r.x0 - b.r.x0);
   // Behind the layers there may be nothing but a colour.

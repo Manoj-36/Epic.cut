@@ -41,7 +41,12 @@ export const moment = (d: ArrayLike<number>, z: Size, t: number, last: Moment | 
 
 export const BLOCKS = 24;
 /** A larger look at one moment, a few times a second: where straight seams run, and what the surface looks like. */
-export interface Big { t: number; w: number; h: number; rows: Uint8Array; cols: Uint8Array } // for each line of points and each of 24 parts of it: how much of it is a sharp step, 0..255
+export interface Big {
+  t: number; w: number; h: number;
+  rows: Uint8Array; cols: Uint8Array; // for each line of points and each of 24 parts of it: how much of it is a sharp step, 0..255
+  fine: number; rim: number; // how crisp the middle and the outer part are, about 1 for sharp footage, under 0.3 when blurred
+  dots: number; // how much the surface is an even pattern of dots, 0..1
+}
 
 /** Greys of an RGBA picture. */
 export const greys = (d: ArrayLike<number>, w: number, h: number) => { const g = new Uint8Array(w * h); for (let i = 0, k = 0; i < g.length; i++, k += 4) g[i] = (d[k] * 54 + d[k + 1] * 183 + d[k + 2] * 19 + 128) >> 8; return g; };
@@ -59,5 +64,35 @@ export const bigOf = (g: Uint8Array, w: number, h: number, t: number): Big => {
     for (let y = y0; y < y1; y += 2, c++) { const o = y * w; for (let x = 3; x < w - 3; x++) { const i = o + x, p = g[i + 1], q = g[i - 2], s = abs(p - q); if (s > 10 && s > 2 * (abs(g[i + 2] - p) + abs(q - g[i - 3]))) m[x]++; } }
     for (let x = 0; x < w; x++) cols[x * BLOCKS + b] = Math.min(255, (m[x] * 255) / c);
   }
-  return { t, w, h, rows, cols };
+  return { t, w, h, rows, cols, ...crisp(g, w, h), dots: dots(g, w, h) };
 };
+const crisp = (g: Uint8Array, w: number, h: number) => {
+  const a = [0, 0], b = [0, 0];
+  for (let y = 4; y < h - 4; y += 4) for (let x = 4; x < w - 4; x += 3) { const i = y * w + x, d1 = Math.abs(g[i] - g[i - 1]) + Math.abs(g[i] - g[i - w]); if (d1 < 2) continue; const c = Math.hypot(x / w - 0.5, y / h - 0.5) < 0.3 ? 0 : 1; a[c] += Math.abs(2 * g[i] - g[i - 1] - g[i + 1]) + Math.abs(2 * g[i] - g[i - w] - g[i + w]); b[c] += d1; }
+  return { fine: a[0] / (b[0] + 1), rim: a[1] / (b[1] + 1) };
+};
+/** Compares patches of the picture with shifted copies of themselves. Printed dots line up again at every step of their grid. */
+const dots = (g: Uint8Array, w: number, h: number) => {
+  const N = 44, R = 20, got: number[] = [];
+  for (const [u, v] of [[0.3, 0.3], [0.7, 0.35], [0.5, 0.5], [0.3, 0.7], [0.7, 0.72]]) {
+    const X = Math.round(u * w - N / 2), Y = Math.round(v * h - N / 2), M = N + 2 * R; if (X - R < 2 || Y - R < 2 || X + N + R > w - 2 || Y + N + R > h - 2) continue;
+    // Take the slow changes out first, so only the surface is compared.
+    const p = new Float32Array(M * M); let e = 0;
+    for (let y = 0; y < M; y++) for (let x = 0; x < M; x++) { const i = (Y - R + y) * w + X - R + x; let s = 0; for (const [dx, dy] of RING) s += g[clampI(i + dy * w + dx, g.length)]; p[y * M + x] = g[i] - s / RING.length; }
+    for (let y = R; y < R + N; y += 2) for (let x = R; x < R + N; x += 2) e += p[y * M + x] ** 2;
+    if (e / (N * N / 4) < 30) continue;
+    // A straight edge matches itself all along its length; dots match again only after a gap.
+    const r = new Float32Array((2 * R + 1) * (R + 1)), at = (dx: number, dy: number) => r[(dy < 0 ? -dy : dy) * (2 * R + 1) + (dy < 0 ? -dx : dx) + R];
+    for (let dy = 0; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { let s = 0, q = 0; for (let y = R; y < R + N; y += 2) for (let x = R; x < R + N; x += 2) { const b = p[(y + dy) * M + x + dx]; s += p[y * M + x] * b; q += b * b; } r[dy * (2 * R + 1) + dx + R] = s / Math.sqrt(e * q + 1); }
+    let top = 0, ax = 0, ay = 0, two = 0;
+    const gain = (dx: number, dy: number) => at(dx, dy) - Math.max(0, at(Math.round(dx / 2), Math.round(dy / 2)));
+    for (let dy = 0; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { if (dx * dx + dy * dy < 25) continue; const v = gain(dx, dy); if (v > top) { top = v; ax = dx; ay = dy; } }
+    for (let dy = 0; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { if (dx * dx + dy * dy < 25 || Math.abs(dx * ay - dy * ax) < 0.5 * Math.hypot(dx, dy) * Math.hypot(ax, ay)) continue; two = Math.max(two, gain(dx, dy)); }
+    top = Math.min(top, two);
+    got.push(top);
+  }
+  got.sort((a, b) => b - a);
+  return got[1] ?? 0; // two places must agree
+};
+const RING = [[-6, 0], [6, 0], [0, -6], [0, 6], [-4, -4], [4, -4], [-4, 4], [4, 4], [-9, 0], [9, 0], [0, -9], [0, 9]];
+const clampI = (i: number, n: number) => (i < 0 ? 0 : i >= n ? n - 1 : i);
