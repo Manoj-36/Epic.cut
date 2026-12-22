@@ -4,7 +4,7 @@ import type { Adjust, Blend, Voice } from '../../core/model.ts';
 
 export type Kind = 'clip' | 'video' | 'photo' | 'text' | 'caption' | 'sticker' | 'effect' | 'overlay' | 'music' | 'sound';
 /** Which clips. `it` is the selected clip, or what fits best when nothing is selected. Numbers count from 0; negative ones from the end. */
-export interface Which { who: 'it' | 'this' | 'all' | 'nth' | 'next' | 'prev'; kind?: Kind; n?: number[] }
+export interface Which { who: 'it' | 'this' | 'all' | 'nth' | 'next' | 'prev'; kind?: Kind; n?: number[]; /** with `all`: every one but these */ but?: number[] | 'this' }
 /** A moment: seconds from the start, or a named place. `back` counts seconds from the end. */
 export type At = number | 'start' | 'end' | 'middle' | 'head' | { back: number };
 export interface Span { from: At; to: At }

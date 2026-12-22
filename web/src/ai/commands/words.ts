@@ -16,8 +16,8 @@ without: without|with no
 no: no|not|dont|don't|do not|never|doesnt|cant
 except: except|except for|but not|other than|apart from|besides
 only: only|just|nothing but
-add: add|import|insert|put|place|apply|give|include|attach|throw in|drop in|overlay|bring in|i need|i want|set up|superimpose|paste
-remove: remove|delete|erase|get rid of|take out|take away|take off|drop|clear|eliminate|strip|throw away|discard|lose|kill|hide|cancel|turn off|switch off|disable|rid|omit|exclude|wipe out|cut out|edit out|chop out|chop off|cut off|cut away|rip out|scrap
+add: add|stick|slap|plop|stick on|lay|bring me|i would like some|import|insert|put|place|apply|give|include|attach|throw in|drop in|overlay|bring in|i need|i want|set up|superimpose|paste
+remove: remove|delete|throw out|throw|clean out|weed out|cut loose|dont need|don't need|do not need|dont want|don't want|toss|toss out|ditch|trash|bin|chuck|chuck out|wipe|dump|axe|do away with|snip out|leave out|erase|get rid of|take out|take away|take off|drop|clear|eliminate|strip|throw away|discard|lose|kill|hide|cancel|turn off|switch off|disable|rid|omit|exclude|wipe out|cut out|edit out|chop out|chop off|cut off|cut away|rip out|scrap
 cut: cut|chop|slice|snip|tighten|tighten it|tighten it up|tighter
 make: make|set|change|turn|turn into|convert|switch|adjust|do|create|get|generate|let|become|transform|put in|update|modify|edit
 up: increase|raise|boost|turn up|higher|up|more|bump up|crank up|bigger|larger|enlarge|grow|amplify|add more|strengthen|stronger
@@ -28,14 +28,14 @@ too: too|overly|not enough
 full: maximum|max|full|fully|completely|totally
 split: split|divide|separate into|break|slit|cut in half|cut in two|cut in 2|break up|break apart
 trim: trim|shorten|crop the time|clip off|shave|shave off|trim off|trim down
-keep: keep|retain|leave|preserve
+keep: keep|save only|only save|i only want|only want|i just want|just want|only need|leave only|retain|leave|preserve
 move: move|shift|bring|take|reorder|rearrange|drag|send|reposition
 swap: swap|exchange|switch places|trade places|switch the order|interchange
 copy: duplicate|copy|repeat|clone|again|replicate|double up
 loop: loop|loop it|play again
 order_: order|sequence
 shuffle: shuffle|mix up|random order|randomize|randomise|jumble
-undo: undo|go back|take back|revert|undo that|undo last|step back|oops|ctrl z|put it back|bring it back|that was wrong|roll back
+undo: undo|take that back|take it back|take this back|never mind|nevermind|forget that|change it back|go back|take back|revert|undo that|undo last|step back|oops|ctrl z|put it back|bring it back|that was wrong|roll back
 redo: redo|do it again|put back again|ctrl y|redo that
 play: play|preview|watch|start playing|play back|playback|run
 pause: pause|stop|stop playing|halt
@@ -49,7 +49,7 @@ flip: flip|mirror|flipped|mirrored|flip it|mirror image
 vert: upside down|vertically|top to bottom|up and down
 hori: horizontally|left to right|side to side|sideways
 reverse: reverse|reversed|backwards|backward|play backwards|play in reverse|rewind|in reverse
-freeze: freeze|freeze frame|still frame|hold the frame|pause the picture|freezeframe
+freeze: freeze|hold this frame|hold this picture|hold the picture|hold this shot|hold the image|hold on this frame|stand still|freeze frame|still frame|hold the frame|pause the picture|freezeframe
 detach: detach|extract|separate|unlink|pull out|split off
 mute: mute|silence it|no sound|without sound|turn off the sound|make silent|shut up|silent video
 unmute: unmute|turn the sound back on|sound on|turn on the sound|sound back
@@ -65,7 +65,7 @@ follow: follow the person|follow me|track the person|reframe|auto reframe|autore
 marker: marker|bookmark|mark this|mark here|drop a marker
 silence: silence|silent|silences|pause parts|pauses|quiet parts|silent parts|silent part|silent bits|dead air|dead space|gaps|gap|awkward pauses|empty parts|quiet part|quiet bits|nobody talks|no one talks|no one is talking|nobody is talking|nobody speaks|no talking|no speech|not talking|blank parts|breaths|quiet moments|silent gaps|where i dont talk|where i don't talk|where im not talking|jump cut|jump cuts|jumpcut|jumpcuts|silent section|silent sections|tighten|tighten it|tighten it up|tighter
 filler: filler|fillers|filler words|filler sounds|filler word|ums|umms|uhs|um|uh|umm|uhh|erm|ehm|ums and uhs|uhs and ums|um and uh|ums and ahs
-repeats: repeated words|repeated word|repeating words|repeat words|repeats|repetition|repetitions|repeated parts|double words|duplicate words|duplicated words|words said twice|words i say twice|words i said twice|stutters|stutter|stuttering|stammering|stammer
+repeats: words i repeated|words i repeat|words i keep repeating|what i said twice|things i said twice|repeated words|repeated word|repeating words|repeat words|repeats|repetition|repetitions|repeated parts|double words|duplicate words|duplicated words|words said twice|words i say twice|words i said twice|stutters|stutter|stuttering|stammering|stammer
 boring: boring|boring parts|useless parts|bad parts|bad takes|mistakes|unwanted parts|unnecessary parts|bad part|worst parts|bloopers|boring bits
 best: best parts|best moments|highlights|highlight|best bits|good parts|best shots|best part|best clips
 noise: noise|noisy|noises|noisy parts|noisy part|loud noise|loud noises|background noise|hiss|hum|humming|static noise|wind noise|traffic|traffic noise|wind sound|fan noise|fan sound|noisy bits|disturbance|noisy sections|noisy section|background noises|buzzing|buzz|denoise|noise reduction|noise removal|remove noise|clean the audio|clean audio|clean up the audio|clean up the sound|noisey
@@ -74,7 +74,7 @@ music: music|song|songs|tune|soundtrack|background music|bgm|background song|bg 
 sound: sound|audio|volume|sounds|loudness|sound level|audio level|original sound|original audio|audio track
 sfx: sound effect|sound effects|sfx|sound fx|audio effect
 voice: voice|voiceover|voice over|my voice|speech|vocal|vocals|talking|speaking|narration
-vofx: voice changer|voice effect|voice effects|change my voice|change the voice
+vofx: make me sound|make me sound like|sound like a|sounds like a|voice changer|voice effect|voice effects|change my voice|change the voice
 loud: louder|loud|make louder|too quiet|too soft|cant hear|can't hear|hard to hear
 soft: quieter|softer|quiet|soft|too loud|less loud
 clip: clip|clips|segment|part|parts|piece|pieces|scene|scenes|shot|shots|section|bit|one
@@ -96,7 +96,7 @@ face_: face|faces|my face|his face|her face|the face|the faces|everyones face|he
 bright: bright|brighter|brightness|brighten|lighter|exposure|light|lighten|brighten up|light up|lighting|illuminate
 dark: dark|darker|darken|darkness
 contrast: contrast|contrasty|punchy|punchier
-saturate: saturation|saturated|vibrant|vibrance|colourful|colorful|colour strength|vivid colours|vivid colors|more colour|more color|richer colours|richer colors|colours pop|colors pop|make the colours pop|make the colors pop|vivider
+saturate: saturation|bring out the colours|bring out the colors|bring the colours out|bring the colors out|richer|saturated|vibrant|vibrance|colourful|colorful|colour strength|vivid colours|vivid colors|more colour|more color|richer colours|richer colors|colours pop|colors pop|make the colours pop|make the colors pop|vivider
 desaturate: desaturate|muted colours|muted colors|less colour|less color|dull|faded colours|faded colors|washed out|wash out
 colour: colour|color|colours|colors|grading|colour grading|color grading|colour grade|color grade|colour correction|color correction|tones
 warm: warm|warmer|warmth|yellowish|temperature|orange tint
@@ -117,7 +117,7 @@ pip: picture in picture|pip|corner video|small in the corner|facecam|face cam|re
 blend: blend|blending|blend mode|screen mode|multiply|double exposure
 opacity: opacity|transparent|transparency|see through|see-through|translucent|opaque|half transparent|semi transparent
 zoom: zoom|zooming|zoom in|zoom out|punch in|ken burns|zooms|push in|zoomed|closeup|close up
-slowly: slowly|slow zoom|gradually|smoothly|over time|steadily|slow
+slowly: slowly|bit by bit|little by little|step by step|over the clip|over the whole clip|slow zoom|gradually|smoothly|over time|steadily|slow
 in_: zoom in|punch in|push in|closer|in
 out_: zoom out|out|pull out|zoom back|further away|wider
 speed: speed|pace|tempo|playback speed|speed rate
@@ -135,7 +135,7 @@ threefour: 3 by 4|3x4
 ultra: 21 by 9|21x9|ultrawide|ultra wide|cinemascope|cinema screen|cinema size
 bars: black bars|bars|empty space|black space|empty sides|sides|black borders|borders|black sides|empty area
 fade: fade|fade in|fade out|fading|fade-in|fade-out|fadein|fadeout|fades|fade to black|fade from black|fade up
-beat: beat|beats|rhythm|on the beat|to the beat|beat sync|sync to the music|sync to music|match the music|in time with the music|sync with the music|with the music|beatsync|match the beat|to the music|sync the cuts|to the rhythm|synced to the music
+beat: beat|cuts to the song|cuts to the music|cuts match the music|cuts match the song|match the song|to the song|with the song|on the music|beats|rhythm|on the beat|to the beat|beat sync|sync to the music|sync to music|match the music|in time with the music|sync with the music|with the music|beatsync|match the beat|to the music|sync the cuts|to the rhythm|synced to the music
 template: template|templates|reuse this edit|as a template|save the style
 reel: automatic reel|auto reel|make a reel|make me a reel|create a reel|highlight reel|montage|auto edit|autoedit|edit it for me|edit this for me|edit my video for me|edit automatically|automatic edit|make a short|make an edit|make a video from my clips|make a montage|do the edit|edit for me|make a highlight reel|make a trailer|trailer|a reel
 frame: frame|frames|this frame
@@ -183,7 +183,7 @@ beauty: beauty|smooth skin|skin smoothing|slim|slimmer|makeup|face lift|retouch|
 camera_: record|camera|record my screen|screen record|take a video|film me|record me|record my voice|record a voice over|record voice|record a voiceover|record voiceover
 scenecut: scene changes|scene change|every scene|each scene|by scene|by scenes|at every scene|scene detection|detect scenes|at scene changes|shot changes
 separate: separate vocals|vocals from the music|isolate vocals|isolate voice|remove vocals|karaoke version|isolate my voice|only my voice|separate the vocals|voice from the music|remove the vocals|voice from music
-ducking: while speaking|while talking|during speech|when speaking|when talking|while someone talks|while someone speaks|when somebody speaks|when somebody talks|while somebody speaks|when there is speech|under the talking|when i am talking|when i am speaking|under my voice|under the voice|when i talk|when i speak|while i talk|while i speak|under speech|when someone speaks|when people talk|duck|ducking|when im talking|under my talking
+ducking: while people talk|when people speak|while people speak|while people are talking|when people are talking|while there is speech|during talking|when there is talking|under the speech|whenever i talk|whenever i speak|whenever someone speaks|whenever someone talks|under my speech|while speaking|while talking|during speech|when speaking|when talking|while someone talks|while someone speaks|when somebody speaks|when somebody talks|while somebody speaks|when there is speech|under the talking|when i am talking|when i am speaking|under my voice|under the voice|when i talk|when i speak|while i talk|while i speak|under speech|when someone speaks|when people talk|duck|ducking|when im talking|under my talking
 speak: speech|talk|talking|speak|speaking|spoken
 `;
 
@@ -531,7 +531,7 @@ export const COLOURS: Record<string, string> = {
 /** Words that carry nothing for a command. They never count as "not understood". */
 export const FILLER = new Set(('a an the of my our your in on with for by as so if is are was be been being am im i we me you he she they do does did done there here\'s its it\'s thing things stuff some any same new nice good great cool please thanks thank kind sort type way time times amount level levels too very bit '
   + 'into onto off over under again back out up down which who what when where why how this that these those then than from to at and or but while whole mode style quality size look looks looking feel version have has had having want wanted wants need needs needed like liked kinda sorta gonna wanna gotta really quite pretty more most less least much many few lot lots right left just even still yet already also only own other another each every both either neither can could will would shall should may might must '
-  + 'every kindly app using mp4 file files screen use used via little small big large huge tiny effect them their his her us ones one\'s im\' ve re ll whenever wherever because since during across along around near next actually basically simply everything anything something nothing sir madam bro dude man yo hey hi hello hii heyy namaskara namaskar vanakkam x degree degrees deg order track tracks mode number exactly sync synchronise synchronize earlier later sooner forward free about position gradient clockwise anticlockwise counterclockwise').split(' '));
+  + 'every kindly app using mp4 file files screen use used via little small big large huge tiny effect them their his her us ones one\'s im\' ve re ll whenever wherever because since during across along around near next actually basically simply everything anything something nothing sir madam bro dude man yo hey hi hello hii heyy namaskara namaskar vanakkam x degree degrees deg order track tracks mode number exactly sync synchronise synchronize earlier later sooner forward onward onwards free about position gradient clockwise anticlockwise counterclockwise').split(' '));
 
 export type Lang = 'en' | 'hi' | 'kn' | 'ta' | 'te' | 'ml';
 export interface Entry { c: Set<string>; weak: Set<string>; langs: Set<Lang> }

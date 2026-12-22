@@ -40,6 +40,7 @@ export const pick = (p: Project, w: Which, e: Env, it: 'one' | 'all' = 'one', fi
     const at = w.n!.map((n) => pool[n < 0 ? pool.length + n : n]); if (at.some((c) => !c)) throw new No(pool.length === 1 ? `There is only one ${noun(w.kind)}.` : `There are only ${pool.length} ${noun(w.kind)}s.`);
     return only([...new Set(at)]);
   }
+  if (w.who === 'all' && w.but) { const now = chosen.at(-1) ?? under(p, e.head, pool), away = w.but === 'this' ? [now] : w.but.map((n) => pool[n < 0 ? pool.length + n : n]); return only(pool.filter((c) => !away.includes(c))); }
   if (w.who === 'all') return only(pool);
   if (w.who === 'next' || w.who === 'prev') { const now = chosen.at(-1) ?? under(p, e.head, pool), i = now ? pool.indexOf(now) : -1, c = pool[i + (w.who === 'next' ? 1 : -1)]; if (!c) throw new No(w.who === 'next' ? 'There is no clip after this one.' : 'There is no clip before this one.'); return only([c]); }
   const good = only(chosen); if (good.length) return good;

@@ -18,6 +18,7 @@ export const EXAMPLES: Example[] = [
     split at the scene changes
     delete this clip
     delete everything after the playhead
+    trim 2 seconds from the start
     remove pauses longer than 1 second`, { for: ['clip', 'video'] }),
   ...G('Cut', `delete the last clip
     keep only this clip
@@ -140,7 +141,7 @@ export const suggest = (typed: string, f: Facts, most = 6, recent: string[] = []
     const start = f.sel && f.sel !== 'clip' && f.sel !== 'video' ? table().filter(({ e }) => suits(e, f) && fits(e, f)).map(({ e }) => e.say) : [f.sound && 'cut the silent parts', f.sound && !f.captions && 'add captions', !f.music && 'add happy music', f.music && 'cut to the beat', f.captions && 'remove the ums and repeated words', !f.tall && 'make it vertical', f.bars && 'fill the screen', f.clips > 1 && !f.transitions && 'add smooth transitions everywhere', 'make it cinematic', 'add text "Hello" at the top', 'make a 15 second reel'].filter((x): x is string => !!x);
     return start.slice(0, most);
   }
-  const last = words.at(-1)!, whole = new Set(words.slice(0, -1)), idea = ideasOf(read(text).toks); for (const d of DULL) idea.delete(d);
+  const last = words.at(-1)!, whole = new Set(words.slice(0, -1)), toks = read(text).toks, idea = ideasOf(toks.at(-1)?.fixed ? toks.slice(0, -1) : toks); for (const d of DULL) idea.delete(d);
   const old = recent.filter((r) => norm(r).startsWith(text) && norm(r) !== text).slice(0, 2);
   const list = table().filter(({ e }) => fits(e, f)).map(({ e, ideas, words: ws }) => {
     let s = 0, n = 0; for (const w of whole) if (ws.includes(w)) { s += DULL.has(w) || FILLER.has(w) ? 0.4 : 2; n++; }
@@ -148,7 +149,7 @@ export const suggest = (typed: string, f: Facts, most = 6, recent: string[] = []
     if (norm(e.say).startsWith(text)) s += 3;
     for (const i of idea) if (ideas.has(i)) { s += i[0] === '=' ? 0.6 : 1.4; n++; }
     return { say: e.say, s: n ? s + suits(e, f) * 0.5 : 0 };
-  }).filter((x) => x.s >= 1.2 && norm(x.say) !== text).sort((a, b) => b.s - a.s).map((x) => x.say);
+  }).filter((x) => x.s >= 1.2 && norm(x.say) !== text).sort((a, b) => b.s - a.s).filter((x, _i, a) => x.s >= a[0].s * 0.45).map((x) => x.say);
   return [...new Set([...old, ...list])].slice(0, most);
 };
 /** The two or three sentences that come closest to one that was not understood. */
