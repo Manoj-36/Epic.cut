@@ -7,7 +7,7 @@ import type { Frame } from './pixels.ts';
 import { LatinReader, TessReader } from './read.ts';
 import type { Script } from './script.ts';
 
-export interface Read { text: string; conf: number; at: number[] }
+export interface Read { text: string; conf: number; at: number[]; each: number[] }
 export interface Nets {
   /** Lines of writing between the rows `y0` and `y1` of a frame, and how long that took. */
   find(f: Frame, side: number, y0: number, y1: number): Promise<{ lines: Line[]; ms: number }>;

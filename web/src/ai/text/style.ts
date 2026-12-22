@@ -8,7 +8,7 @@ import type { Script } from './script.ts';
 export interface FontFit { font: string; weight: number; italic: boolean; spacing: number; em: number; base: number; fit: number } // em, base (from the top of the mask) in mask pixels
 const W = (font: string, ...w: number[]) => w.map((weight): [string, number, boolean] => [font, weight, false]);
 const LATIN: [string, number, boolean][] = [
-  ...W('Geist', 300, 500, 700, 900), ...W('Poppins', 400, 600, 800), ...W('Montserrat', 500, 700, 900), ...W('Oswald', 400, 700), ...W('Lora', 400, 700), ['Lora', 400, true], ...W('JetBrains Mono', 500, 700),
+  ...W('Geist', 200, 300, 400, 500, 600, 700, 800, 900), ...W('Poppins', 400, 600, 800), ...W('Montserrat', 500, 700, 900), ...W('Oswald', 400, 700), ...W('Lora', 400, 700), ['Lora', 400, true], ...W('JetBrains Mono', 500, 700),
   ...['Anton', 'Bebas Neue', 'Pacifico', 'Permanent Marker', 'Archivo Black', 'Unbounded', 'Lilita One', 'Bangers', 'DM Serif Display', 'Cinzel', 'Dancing Script', 'Great Vibes', 'Caveat'].flatMap((f) => W(f, 400)),
   ...W('Playfair Display', 700), ['Playfair Display', 700, true], ...W('Baloo Tamma 2', 800),
 ];
@@ -29,6 +29,13 @@ const norm = (m: ArrayLike<number>, w: number, h: number, b: [number, number, nu
 const overlap = (a: Float32Array, b: Float32Array) => { let lo = 0, hi = 0; for (let i = 0; i < a.length; i++) { const p = a[i], q = b[i]; if (p < q) { lo += p; hi += q; } else { lo += q; hi += p; } } return hi ? lo / hi : 0; };
 
 let x: OffscreenCanvasRenderingContext2D | null = null;
+const PLAIN = new Set(['Geist', 'Poppins', 'Montserrat']);
+/** A font with a character of its own has to earn its place: when it is hardly closer than a plain one, the plain one it is. A wrong plain font is hardly noticed, a wrong marker pen is. */
+const calm = (all: FontFit[]): FontFit[] => {
+  const top = all[0], p = all.find((f) => PLAIN.has(f.font)); if (!top || !p) return all;
+  const g = all.find((f) => f.font === 'Geist')!, plain = PLAIN.has(top.font), out = plain ? (top.fit < 0.7 && g.fit > top.fit - 0.03 ? g : top) : top.fit > p.fit + 0.05 && top.fit > 0.5 ? top : p.font !== 'Geist' && g.fit > p.fit - 0.03 ? g : p;
+  return out === top ? all : [out, ...all.filter((f) => f !== out)];
+};
 /** Fonts from the closest to the least close. `text` as it is written, in capitals if it is. */
 export const fontsOf = (text: string, look: Look, script: Script, slant = 0, only?: [string, number, boolean][]): FontFit[] => {
   // An outline drawn over the letters eats into them, so the inside is compared on its own.
@@ -65,12 +72,12 @@ const fitAll = (text: string, look: Look, box: [number, number, number, number],
       out.push({ font: f, weight: w, italic: tilt, spacing: Math.abs(sp) < 0.012 ? 0 : sp, em: px * k, base: box[1] + t.actualBoundingBoxAscent * k, fit });
     }
   }
-  return out.sort((p, q) => q.fit - p.fit);
+  out.sort((p, q) => q.fit - p.fit); return only || script !== 'latin' ? out : calm(out);
 };
 
 const TWINS: Record<string, string> = { '&': 'ES', '0': 'O', O: '0C', C: 'O', '1': 'Il', l: 'I', I: 'l', '5': 'S', S: '5E', '8': 'B', '|': 'Il', '6': 'G', '€': 'E', $: 'S', '£': 'E', '@': 'a' };
-/** The reading and font that together look most like the letters. Tries other readings, signs that are easily mixed up, and spaces. */
-export const matchOf = (text: string, others: string[], look: Look, script: Script): { text: string; font: FontFit } | null => {
+/** The reading and font that together look most like the letters. Tries other readings, signs that are easily mixed up, and, unless they are `settled`, spaces. */
+export const matchOf = (text: string, others: string[], look: Look, script: Script, settled = false): { text: string; font: FontFit } | null => {
   const lean = slantOf(look); let all = fontsOf(text, look, script, lean), best = all[0], out = text; if (!best) return null;
   for (const o of others) { const f = fontsOf(o, look, script, lean); if (f[0] && f[0].fit > best.fit + 0.03) { best = f[0]; all = f; out = o; } }
   if (script !== 'latin') return { text: out, font: best };
@@ -95,10 +102,10 @@ export const matchOf = (text: string, others: string[], look: Look, script: Scri
     }
     return { q: q0, f: f1 };
   };
-  const doubt = all.filter((f, i) => all.findIndex((o) => o.font === f.font) === i).slice(0, best.fit > 0.75 || out.length < 6 ? 1 : 4).map(fix).sort((a, b) => b.f.fit - a.f.fit)[0]; best = doubt.f; out = doubt.q;
+  if (!settled) { const doubt = all.filter((f, i) => all.findIndex((o) => o.font === f.font) === i).slice(0, best.fit > 0.75 || out.length < 6 ? 1 : 3).map(fix).sort((a, b) => b.f.fit - a.f.fit)[0]; best = doubt.f; out = doubt.q; }
   for (const q of [out.replace(/[\s.,'"`*•-]+$/, ''), out.replace(/^[\s.,'"`*•-]+/, '')]) if (q !== out && q.length > 1) attempt(q, 0);
   if (out !== start) { const f = fontsOf(out, look, script, lean)[0]; if (f.fit > best.fit) best = f; }
-  if (best.fit < 0.97 && best.fit > 0.33) for (let i = 0; i < out.length; i++) {
+  if (best.fit < 0.97 && best.fit > 0.33 && !(settled && out === text)) for (let i = 0; i < out.length; i++) {
     const c = out[i], p = out[i - 1] ?? ' ', n = out[i + 1] ?? ' ', low = /[a-z]/.test(p) || /[a-z]/.test(n), num = /\d/.test(p) || /\d/.test(n), word = /[a-z]/i.test(p) || /[a-z]/i.test(n), letter = /[a-z]/i.test(c);
     for (const t of TWINS[c] ?? '') { if (/\d/.test(t) ? !num : t === 'l' ? !low || (p === ' ' && !low) : !word) continue; if (attempt(out.slice(0, i) + t + out.slice(i + 1), letter ? 0.012 : /\d/.test(c) ? 0 : -0.03)) break; }
   }

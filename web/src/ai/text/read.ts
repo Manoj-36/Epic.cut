@@ -6,9 +6,10 @@ import { FILES, LANGS, fetchFile } from './files.ts';
 import type { Look } from './look.ts';
 import { type Patch, inkBox } from './pixels.ts';
 import { type Script, scriptsOf } from './script.ts';
-import { caps, plain, spaced } from './words.ts';
+import type { Lexicon } from './lexicon.ts';
+import { caps, plain, signsOf } from './words.ts';
 
-export interface Reading { text: string; conf: number; script: Script; at?: number[]; others?: string[]; shown?: string } // at: middle of each letter, 0..1 along the line; others: second opinions; shown: what the clean letters alone say
+export interface Reading { text: string; conf: number; script: Script; at?: number[]; others?: string[]; shown?: string; spaces?: number[]; known: number; sure?: boolean } // at: middle of each letter, 0..1 along the line; others: second opinions; shown: what the clean letters alone say; spaces, known, sure: see lexicon.ts
 type Ort = { InferenceSession: typeof InferenceSession; Tensor: typeof Tensor };
 const EXTRA = '’‘“”…•–—₹€£©°é';
 
@@ -21,18 +22,18 @@ export class LatinReader {
     return new LatinReader(ort, await ort.InferenceSession.create(m, { graphOptimizationLevel: 'all' }), ['', ...new TextDecoder().decode(k).replace(/\r/g, '').replace(/\n$/, '').split('\n'), ' ']);
   }
   /** `rgb`: three planes, 48 rows, values from -1 to 1. */
-  async read(rgb: Float32Array, w: number): Promise<{ text: string; conf: number; at: number[] }> {
+  async read(rgb: Float32Array, w: number): Promise<{ text: string; conf: number; at: number[]; each: number[] }> {
     const r = await this.net.run({ [this.net.inputNames[0]]: new this.ort.Tensor('float32', rgb, [1, 3, 48, w]) }), o = r[this.net.outputNames[0]], p = o.data as Float32Array, [, T, C] = o.dims;
-    let text = '', sum = 0, k = 0, last = 0; const at: number[] = [];
+    let text = '', sum = 0, k = 0, last = 0; const at: number[] = [], each: number[] = [];
     for (let t = 0; t < T; t++) {
       let b = 0, v = p[t * C]; for (const i of this.keep) if (p[t * C + i] > v) { v = p[t * C + i]; b = i; }
       let other = 0; for (let i = 1; i < C; i++) if (p[t * C + i] > other) other = p[t * C + i];
       if (!b && other > 0.5) { sum += 0; k++; last = 0; continue; } // sure of a letter we cannot use
-      if (b && b !== last) { text += this.keys[b]; at.push((t + 0.5) / T); sum += v; k++; }
+      if (b && b !== last) { text += this.keys[b]; at.push((t + 0.5) / T); each.push(v); sum += v; k++; }
       last = b;
     }
     o.dispose?.();
-    return { text, conf: k ? sum / k : 0, at };
+    return { text, conf: k ? sum / k : 0, at, each };
   }
   close() { void this.net.release(); }
 }
@@ -80,25 +81,27 @@ const resize = (src: Float32Array, w: number, h: number, box: [number, number, n
   return { d, w: W };
 };
 export class Reader {
-  constructor(private nets: Pick<Nets, 'latin' | 'indic'>, private prefer: string[] = []) {}
+  constructor(private nets: Pick<Nets, 'latin' | 'indic'>, private words: Lexicon, private prefer: string[] = []) {}
   /** Best reading of one line out of its clean letters and, as a second opinion, the plain picture. */
   async line(look: Look | null, raw: Patch, pad: number): Promise<Reading> {
     const { w, h } = raw, box = look && inkBox(look.letters, w, h);
     const all: Reading[] = [];
+    /** Latin letters with their spaces put right. `clear`: the gaps in the mask can be trusted. */
+    const latin = (r: { text: string; at: number[]; each: number[] }, at: number[], conf: number, clear: boolean): Reading => { const q = this.words.spell(signsOf(r.text, at, r.each, clear && look && box ? { m: look.letters, w, h, box } : null)); return { text: q.text, conf, script: 'latin', at, spaces: q.spaces, known: q.known, sure: q.sure }; };
     const run = async (planes: Float32Array[], W: number) => { const x = new Float32Array(W * 48 * 3); planes.forEach((p, i) => x.set(p, i * W * 48)); return this.nets.latin(x, W); };
     if (look && box) {
       const m = resize(look.letters, w, h, box, 48, 5, 0), v = m.d.map((q) => 1 - 2 * Math.min(1, q)), r = await run([v, v, v], m.w), k = 38 / (box[3] - box[1]);
       const at = r.at.map((q) => (box[0] + (q * m.w - 5) / k) / w);
-      all.push({ text: spaced(r.text, at, look.letters, w, h, box), conf: r.conf, script: 'latin', at });
+      all.push(latin(r, at, r.conf, true));
     }
     const shown = all[0]?.conf > 0.5 ? all[0].text.trim() : undefined;
     if (!(all[0]?.conf > 0.92) && !(look && look.score < 0.5 && all[0]?.conf < 0.5)) { // hardly letters, and hardly read: a second reading will not help
       const n = w * h, b: [number, number, number, number] = [pad * 0.5, pad * 0.6, w - pad * 0.5, h - pad * 0.6], [Y, U, V] = [0, 1, 2].map((q) => resize(raw.d.subarray(q * n, q * n + n), w, h, b, 48, 0, q ? 128 : 0)), z = (i: number, a: number, c: number) => (Y.d[i] + a * (U.d[i] - 128) + c * (V.d[i] - 128)) / 127.5 - 1;
       const r = await run([Y.d.map((_, i) => z(i, 1.772, 0)), Y.d.map((_, i) => z(i, -0.344, -0.714)), Y.d.map((_, i) => z(i, 0, 1.402))], Y.w), at = r.at.map((q) => (b[0] + q * (b[2] - b[0])) / w);
       const whole = !shown || plain(shown).length >= plain(r.text).length * 0.9; // else some letters melt into the picture, and gaps say nothing
-      all.push({ text: look && box && whole ? spaced(r.text, at, look.letters, w, h, box) : r.text, conf: r.conf * 0.98, script: 'latin', at });
+      all.push(latin(r, at, r.conf * 0.98, whole));
     }
-    all.sort((a, b) => b.conf - a.conf);
+    all.sort((a, b) => b.conf + b.known * 0.12 - a.conf - a.known * 0.12); // two readings about equally sure: the one that makes words
     if (all.length > 1 && all[0].text.toLowerCase() === all[1].text.toLowerCase()) all[0].conf = Math.min(1, all[0].conf * 1.08);
     if (look && box && look.score > 0.42 && !(all[0]?.conf > 0.9 && all[0].text.length > 2)) {
       const rank = scriptsOf(look.letters, w, h), lat = rank.find((r) => r.s === 'latin')!.p;
@@ -106,12 +109,12 @@ export class Reader {
       if (tries.length) {
         for (const [i, r] of tries.entries()) {
           if (i && (r.p < tries[0].p - 0.025 || all[0]?.conf > 0.8)) break;
-          for (const rows of [64, 46]) { const m = resize(look.letters, w, h, box, rows, Math.round(rows * 0.19), 0), q = await this.nets.indic(m.d, m.w, rows, r.s as Exclude<Script, 'latin'>); if (q.text) all.push({ text: q.text, conf: q.conf * (i ? 0.95 : 1) + (rank[0].s === r.s ? 0.1 : 0) - (rows < 60 ? 0.02 : 0), script: r.s }); }
+          for (const rows of [64, 46]) { const m = resize(look.letters, w, h, box, rows, Math.round(rows * 0.19), 0), q = await this.nets.indic(m.d, m.w, rows, r.s as Exclude<Script, 'latin'>); if (q.text) all.push({ text: q.text, conf: q.conf * (i ? 0.95 : 1) + (rank[0].s === r.s ? 0.1 : 0) - (rows < 60 ? 0.02 : 0), script: r.s, known: 0 }); }
           all.sort((a, b) => b.conf - a.conf);
         }
       }
     }
-    const best = all[0] ?? { text: '', conf: 0, script: 'latin' as Script };
+    const best = all[0] ?? { text: '', conf: 0, script: 'latin' as Script, known: 0 };
     for (const q of all) if (q.script === 'latin') q.text = caps(q.text);
     const text = best.text.trim();
     return { ...best, text, conf: Math.min(1, best.conf), others: [...new Set(all.slice(1).filter((r) => r.script === best.script && r.conf > 0.55).map((r) => r.text.trim()))].filter((q) => q && q !== text), shown };

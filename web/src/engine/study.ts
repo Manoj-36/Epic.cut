@@ -119,6 +119,7 @@ const studied = async (m: Media, base: string, progress: (v: number) => void, ca
   if (text) texts = await text.finish((v: number) => progress(past + 0.06 + v * (0.94 - past)), cancelled).catch((e: Error) => { if (e.message === 'cancelled') throw e; return undefined; });
   stop();
   const joins: Cut[] = []; let at = 0; for (const [i, q] of o.shots.entries()) { if (i) joins.push({ at, id: q.trans, dur: q.transDur, a: 0, b: 0 }); at += q.dur; }
+  if (text && texts) o.notes = [...(o.notes ?? []), ...text.notes];
   const all = { ...o, full: duration, bpm, beats, ...(texts ? { texts } : { words: wordsOf(ds, joins, width / height) }) };
   progress(1);
   return { ...all, beatLock: beatShare(all) };

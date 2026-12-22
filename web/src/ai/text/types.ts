@@ -12,6 +12,7 @@ export interface FoundText {
   animIn: string; animInDur: number; animOut: string; animOutDur: number; animLoop: string;
   confidence: number; // 0 to 1, how sure the words are
   note?: string;
+  row?: number; // the same for the pieces of one line that was set in several styles
 }
 
 export type Picture = OffscreenCanvas | ImageData;

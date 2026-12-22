@@ -1,18 +1,17 @@
-// Small helpers for words: spaces, capitals, likeness.
-/** Puts spaces where the letters stand clearly further apart than their neighbours. */
-export const spaced = (text: string, at: number[], m: ArrayLike<number>, w: number, h: number, box: [number, number, number, number]): string => {
-  const H = box[3] - box[1], cols: { x: number; g: number }[] = []; let run = 0;
-  for (let x = box[0]; x < box[2]; x++) { let on = 0; for (let y = box[1]; y < box[3]; y++) if (m[y * w + x] > 0.4) { on = 1; break; } if (!on) run++; else { if (run) cols.push({ x: x - run / 2, g: run }); run = 0; } }
-  void h; if (!cols.length) return text;
-  const gs = cols.map((c) => c.g).sort((a, b) => a - b), base = gs[Math.floor(gs.length * 0.4)], letters = [...text], out: string[] = [];
-  // Every wide gap goes to the pair of letters it lies nearest to: the reader's own idea of where a letter is may be off by half a letter.
-  const real = letters.map((c, i) => ({ c, i })).filter((q) => q.c !== ' '), between = real.slice(1).map((q, j) => ({ j, x: ((at[real[j].i] + at[q.i]) / 2) * w, g: 0, said: q.i - real[j].i > 1 }));
-  for (const q of cols) { let b = between[0]; for (const o of between) if (Math.abs(o.x - q.x) < Math.abs(b.x - q.x)) b = o; if (b && Math.abs(b.x - q.x) < H * 0.5) b.g = Math.max(b.g, q.g); }
-  real.forEach((q, i) => {
-    if (i) { const { g, said } = between[i - 1]; if (g > base + H * (said ? 0.07 : 0.2) || (said && g > base * 1.6) || (g > base * 2.3 && g > H * 0.1)) out.push(' '); }
-    out.push(q.c);
-  });
-  return out.join('');
+// Small helpers for words: gaps between letters, capitals, likeness.
+import type { Sign } from './lexicon.ts';
+
+/** The letters of a reading with the empty space before each, measured in the clean letters `in` (a mask and the area they fill). Leaning letters are stood up first. */
+export const signsOf = (text: string, at: number[], each: number[], on: { m: ArrayLike<number>; w: number; h: number; box: [number, number, number, number] } | null): Sign[] => {
+  const letters = [...text], real = letters.map((c, i) => ({ c, i })).filter((q) => q.c !== ' '), s: Sign[] = real.map((q, k) => ({ c: q.c, sure: each[q.i] ?? 1, gap: 0, said: k > 0 && q.i - real[k - 1].i > 1, x: k ? ((at[real[k - 1].i] + at[q.i]) / 2) * (on?.w ?? 1) : 0 }));
+  if (!on) { for (const q of s) q.gap = q.said ? 0.4 : 0; return s; }
+  const { m, w, box } = on, H = box[3] - box[1], mid = (box[1] + box[3]) / 2, wide = box[2] - box[0] + H;
+  // The lean at which the most columns are empty.
+  const gapsAt = (lean: number) => { const col = new Uint8Array(Math.ceil(wide)), off = H / 2 - box[0]; for (let y = box[1]; y < box[3]; y++) for (let x = box[0]; x < box[2]; x++) if (m[y * w + x] > 0.4) col[Math.max(0, Math.min(col.length - 1, Math.round(x + off + (y - mid) * lean)))] = 1; const a = col.indexOf(1), z = col.lastIndexOf(1), o: { x: number; g: number }[] = []; let run = 0, sum = 0; for (let x = a; x <= z; x++) if (!col[x]) run++; else { if (run) { o.push({ x: x - run / 2 - off, g: run }); sum += run; } run = 0; } return { o, sum }; };
+  const up = gapsAt(0), lean = gapsAt(0.2), gaps = lean.sum > up.sum * 1.25 + H * 0.1 ? lean.o : up.o;
+  // Every gap goes to the pair of letters it lies nearest to: the reader's own idea of where a letter is may be off by half a letter.
+  for (const q of gaps.sort((p, r) => r.g - p.g)) { let b = 0; for (let k = 1; k < s.length; k++) if (!b || Math.abs(s[k].x - q.x) - (s[k].gap ? -H * 0.15 : 0) < Math.abs(s[b].x - q.x) - (s[b].gap ? -H * 0.15 : 0)) b = k; if (b && !s[b].gap && Math.abs(s[b].x - q.x) < H * 0.5) { s[b].gap = q.g / H; if (q.g > H * 0.1) s[b].x = q.x; } }
+  return s;
 };
 
 /** The reader mixes up small and capital letters of the same shape. A word mostly in capitals is all capitals, and a nought between letters is an O. */

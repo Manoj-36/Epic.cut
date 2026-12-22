@@ -76,6 +76,9 @@ export interface Move { id: string; dur: number; edge: number; gain: number } //
 /** What a move has to do better than a plain fade before it is believed, in shares of the text for every frame: rare moves more than common ones. */
 const RARE = new Set(['cornerTL', 'cornerTR', 'cornerBL', 'cornerBR', 'squash', 'stretch', 'tv', 'spinzoom', 'roll', 'pendulum', 'tilt', 'flipv', 'spiral', 'box', 'unfoldH', 'flicker', 'glitch', 'whip', 'rush', 'lspin', 'swing', 'spin']), COMMON = new Set(['up', 'down', 'left', 'right', 'grow', 'shrink', 'pop', 'type', 'words', 'lfade', 'wipe']);
 const FAR = new Set(['up', 'down', 'left', 'right', 'fromtop', 'frombottom', 'cornerTL', 'cornerTR', 'cornerBL', 'cornerBR', 'stomp', 'bounce', 'squash', 'roll', 'whip', 'rush', 'spinzoom', 'stretch']);
+/** What nearly all fast words do: they are tried first, and when one of them explains what is seen, the rest is left alone. */
+const USUAL = new Set(['fade', 'focus', 'pop', 'up', 'down', 'left', 'right', 'nudgeU', 'nudgeD', 'grow', 'shrink', 'softgrow', 'type', 'words', 'wfade', 'wipe', 'lfade']);
+const READY = new Map<string, number>(); // when a way in is as good as over, as a share of its length
 const odd = (id: string) => (id === 'fade' ? 0 : RARE.has(id) ? 0.022 : COMMON.has(id) ? 0.006 : 0.011);
 
 export class Mover {
@@ -114,17 +117,20 @@ export class Mover {
     // First on tiny maps, where words are smudges: a smudge in roughly the right place already counts, so a loose grid of lengths and times is enough.
     interface Try { id: string; dur: number; e: number; c: number }
     const S = Math.max(1, between(NOTHING, A)), Z = Math.max(1, size(this.tiny.draw(still, 0))), lines = base.text!.text.includes('\n'); let tries: Try[] = [];
-    for (const { id } of ANIM_IN) {
+    const tryAll = (ids: string[]) => { for (const id of ids) {
       if ((id === 'rows' && !lines) || (sudden && !FAR.has(id))) continue;
       // When this move is as good as over, as a share of its own length.
-      const N = 16, v = Array.from({ length: N }, (_, i) => between(this.big.draw(make(id, 1, 0), out ? -(i + 0.5) / N : (i + 0.5) / N), A) / S);
-      let i1 = N - 1; while (i1 > 0 && v[i1 - 1] < 0.14) i1--; const v1 = Math.max(0.12, (i1 + 0.5) / N); const seen2: Try[] = [], wild = FAR.has(id) || RARE.has(id);
+      const N = 16, key = `${id}|${Math.min(3, base.text!.text.split(/\s+/).length)}|${lines}`; let v1 = READY.get(key)!;
+      if (!v1) { const v = Array.from({ length: N }, (_, i) => between(this.big.draw(make(id, 1, 0), out ? -(i + 0.5) / N : (i + 0.5) / N), A) / S); let i1 = N - 1; while (i1 > 0 && v[i1 - 1] < 0.14) i1--; READY.set(key, (v1 = Math.max(0.12, (i1 + 0.5) / N))); }
+      const seen2: Try[] = [], wild = FAR.has(id) || RARE.has(id);
       for (const d of [0.15, 0.24, 0.38, 0.58, 0.85, 1.25]) if (v1 * d < span * 2.2 + 0.25) for (const s of wild ? [-3, -2.2, -1.5, -0.8, 0, 0.8, 1.5] : [-1.5, 0, 1.5]) { const e = T1 - sign * v1 * d + s * dt, c = cost(this.tiny, least, make(id, d, e)) / Z + slack(e); seen2.push({ id, dur: d, e, c: c + odd(id) * least.length }); }
       // More than one starting point for moves that cross the picture or turn, because a near miss can look worse than something quite different.
       seen2.sort((p, r) => p.c - r.c); const took: Try[] = [];
       for (const t of seen2) { if (took.length >= (wild ? 3 : 1)) break; if (took.every((o) => Math.abs(Math.log(t.dur / o.dur)) > 0.15 || Math.abs(t.e - o.e) > dt * 2)) took.push(t); }
       tries.push(...took);
-    }
+    } };
+    const usual = ANIM_IN.map((q) => q.id).filter((id) => USUAL.has(id)), rest2 = ANIM_IN.map((q) => q.id).filter((id) => !USUAL.has(id));
+    tryAll(usual); if (!brief || sudden) tryAll(rest2);
     const climb = (st: Stage, fs2: Seen[], o: Try, full2: number, steps2: [number, number][]) => {
       const plus = odd(o.id) * fs2.length; let cur = { ...o, c: cost(st, fs2, make(o.id, o.dur, o.e)) / full2 + plus + slack(o.e) };
       for (const [gd, ge] of steps2) for (let go = true, n = 0; go && n < 5; n++) { go = false; for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, -1], [-1, 1]]) { const d = Math.max(0.08, cur.dur * (1 + x * gd)), e = cur.e + y * ge * dt, c = cost(st, fs2, make(o.id, d, e)) / full2 + plus + slack(e); if (c < cur.c - 0.0005) { cur = { id: o.id, dur: d, e, c }; go = true; } } }
