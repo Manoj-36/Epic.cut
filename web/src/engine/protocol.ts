@@ -1,10 +1,12 @@
 import type { Asset, Project } from '../core/model.ts';
+import type { Device } from './device.ts';
 
 export interface ExportOptions { height: number; fps: number; format: 'mp4' | 'webm'; codec: 'avc' | 'hevc' | 'av1' | 'vp9'; quality: number; from?: number; to?: number; audioOnly?: boolean }
+/** Measured over the last second of playback: pictures drawn, pictures skipped or shown late, and the preview's size factor. */
 export interface Stats { fps: number; late: number; frames: number; scale: number }
 
 export type ToWorker =
-  | { type: 'init'; canvas: OffscreenCanvas; base: string }
+  | { type: 'init'; canvas: OffscreenCanvas; base: string; device?: Device | null; role?: 'preview' | 'export'; without?: string[] }
   | { type: 'project'; project: Project }
   | { type: 'size'; w: number; h: number }
   | { type: 'seek'; t: number }
@@ -12,7 +14,8 @@ export type ToWorker =
   | { type: 'sync'; t: number; at: number }
   | { type: 'pause'; t: number }
   | { type: 'thumbs'; want: { asset: string; step: number; i: number }[] }
-  | { type: 'pcm'; asset: string; l: Float32Array; r: Float32Array; rate: number }
+  | { type: 'pcm'; id: number; l: Float32Array | null; r: Float32Array | null; rate: number }
+  | { type: 'hidden'; hidden: boolean }
   | { type: 'rpc'; id: number; call: string; args: unknown[] };
 
 export type FromWorker =
@@ -25,7 +28,9 @@ export type FromWorker =
   | { type: 'ended' }
   | { type: 'thumb'; asset: string; step: number; i: number; img: ImageBitmap }
   | { type: 'ambient'; img: ImageBitmap }
-  | { type: 'needPcm'; asset: string }
+  | { type: 'needPcm'; id: number; file: ArrayBuffer; rate: number }
+  | { type: 'device'; device: Device }
+  | { type: 'proxy'; asset: string; done: number } // 0..1 while a light copy is being made, 1 when in use, -1 when given up
   | { type: 'note'; key: string; message: string }
   | { type: 'drawn'; t: number }
   | { type: 'stats'; stats: Stats };

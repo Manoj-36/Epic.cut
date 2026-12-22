@@ -1,0 +1,78 @@
+// How strong this device is, and what the engine allows itself because of it.
+// A first guess comes from what the browser reports; short measurements then correct it, and the page remembers them.
+
+export type Tier = 'low' | 'mid' | 'high';
+export interface Device {
+  tier: Tier;
+  cores: number;
+  memory: number | null; // GB, where the browser says
+  draw: number; // milliseconds for the drawing test, 0 when not measured yet
+  decode: number; // 1080p frames decoded per second, 0 when not measured yet
+  at: number; // when it was measured
+}
+
+export interface Limits {
+  side: number; // longest the short side of the preview gets, in pixels
+  ahead: number; // decoded pictures kept ready past the playhead
+  decoders: number; // decoders kept open, counting ones waiting for a clip to start
+  thumb: number; // thumbnail height
+  blur: number; // longest side of the first blur step
+  images: number; // MB of decoded photos
+  strip: number; // MB of small pictures kept for scrubbing
+  sound: number; // MB of decoded sound
+  still: number; // longest side of a decoded photo
+  reverse: number; // longest side of pictures kept for reversed clips
+  ambient: number; // drawn frames between two updates of the glow around the player
+  proxy: number; // short side of light copies
+}
+
+export const LIMITS: Record<Tier, Limits> = {
+  low: { side: 480, ahead: 2, decoders: 2, thumb: 64, blur: 256, images: 64, strip: 10, sound: 12, still: 1600, reverse: 480, ambient: 45, proxy: 360 },
+  mid: { side: 720, ahead: 3, decoders: 3, thumb: 96, blur: 400, images: 160, strip: 24, sound: 24, still: 2400, reverse: 720, ambient: 20, proxy: 480 },
+  high: { side: 1080, ahead: 4, decoders: 6, thumb: 96, blur: 640, images: 400, strip: 48, sound: 48, still: 4096, reverse: 960, ambient: 12, proxy: 540 },
+};
+/** Exports never trade quality for speed; they only watch memory. */
+export const EXPORT_LIMITS = (t: Tier): Limits => ({ ...LIMITS[t], side: 4320, ahead: t === 'low' ? 3 : 5, decoders: t === 'low' ? 2 : 6, blur: 720, still: 4096, images: t === 'low' ? 128 : 400, reverse: t === 'high' ? 4096 : 1920 });
+
+const apple = () => typeof navigator !== 'undefined' && /iPhone|iPad|iPod/.test(navigator.userAgent) || (typeof navigator !== 'undefined' && /Macintosh/.test(navigator.userAgent) && (navigator.maxTouchPoints ?? 0) > 1);
+
+export const classify = (d: Omit<Device, 'tier'>): Tier => {
+  let score = 2; // 0 low, 1 mid, 2 high
+  if (d.cores <= 2) score = 0; else if (d.cores <= 4) score = Math.min(score, 1);
+  if (d.memory !== null) { if (d.memory <= 2) score = 0; else if (d.memory <= 4) score = Math.min(score, 1); }
+  if (d.draw) { if (d.draw > 10) score = 0; else if (d.draw > 3) score = Math.min(score, 1); }
+  if (d.decode) { if (d.decode < 50) score = 0; else if (d.decode < 130) score = Math.min(score, 1); }
+  // iPhone tabs are closed by the system at a fixed amount of memory however fast the chip is.
+  if (d.memory === null && apple()) score = Math.min(score, 1);
+  return (['low', 'mid', 'high'] as const)[score];
+};
+
+export const guess = (): Device => {
+  const n = navigator as Navigator & { deviceMemory?: number };
+  const d = { cores: n.hardwareConcurrency || 4, memory: n.deviceMemory ?? null, draw: 0, decode: 0, at: 0 };
+  return { ...d, tier: classify(d) };
+};
+export const update = (d: Device, o: Partial<Device>): Device => { const n = { ...d, ...o, at: Date.now() }; return { ...n, tier: classify(n) }; };
+
+const VS = `#version 300 es
+void main(){ vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1); gl_Position=vec4(p*2.-1.,0.,1.); }`;
+const FS = `#version 300 es
+precision highp float; uniform sampler2D t; uniform float s; out vec4 o;
+void main(){ vec2 u=gl_FragCoord.xy/vec2(640.,360.); vec4 c=vec4(0.); for(int i=0;i<12;i++){ float a=float(i)*.52+s; c+=texture(t,u+vec2(cos(a),sin(a))*.01*float(i)); } o=c/12.; }`;
+
+/** Times a few 640 by 360 passes of twelve texture reads each, about what a transition with a blur costs. */
+export const measureDraw = (gl: WebGL2RenderingContext): number => {
+  const p = gl.createProgram()!, sh: WebGLShader[] = [];
+  for (const [k, src] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]] as const) { const s = gl.createShader(k)!; gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s); sh.push(s); }
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return 0;
+  const tex = [0, 1].map(() => { const t = gl.createTexture()!; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, 640, 360); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); return t; });
+  const fb = gl.createFramebuffer()!, px = new Uint8Array(4);
+  gl.useProgram(p); gl.disable(gl.BLEND); gl.viewport(0, 0, 640, 360); gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+  const s = gl.getUniformLocation(p, 's');
+  const pass = (n: number) => { for (let i = 0; i < n; i++) { gl.bindTexture(gl.TEXTURE_2D, tex[i & 1]); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex[(i + 1) & 1], 0); gl.uniform1f(s, i); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); };
+  pass(1); // the first use pays for compiling and for clearing the textures
+  const a = performance.now(); pass(3); const ms = performance.now() - a;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); for (const t of tex) gl.deleteTexture(t); for (const x of sh) gl.deleteShader(x); gl.deleteProgram(p);
+  return Math.max(0.1, Math.round(ms * 10) / 10);
+};
