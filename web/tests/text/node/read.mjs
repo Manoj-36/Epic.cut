@@ -5,7 +5,6 @@ import { pathToFileURL } from 'node:url';
 import { judge, table } from '../truth.mjs';
 import { openVideo } from './video.mjs';
 const { TextStudy } = await import('../../../src/ai/text/index.ts');
-globalThis.DEBUG = !!process.env.DEBUG;
 const a = process.argv.slice(2), opt = Object.fromEntries(a.filter((x) => x.startsWith('--')).map((x) => { const [k, v = '1'] = x.slice(2).split('='); return [k, v]; })), [dir, re = '.'] = a.filter((x) => !x.startsWith('--')), base = pathToFileURL(`${process.cwd()}/`).href;
 export const readFile = async (file, v) => {
   const m = openVideo(file); await m.load; const t0 = performance.now(), log = []; let asked = 0;

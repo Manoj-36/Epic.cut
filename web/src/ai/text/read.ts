@@ -134,6 +134,9 @@ export class Reader {
       }
     }
     const best = all[0] ?? { text: '', conf: 0, script: 'latin' as Script };
+    // The reader mixes up small and capital letters of the same shape. A word mostly in capitals is all capitals.
+    const caps = (t: string) => t.split(' ').map((q) => { const l = q.replace(/[^a-z]/gi, ''), up = l.replace(/[a-z]/g, '').length; return l.length > 2 && up / l.length > 0.55 ? q.toUpperCase() : q; }).join(' ');
+    for (const q of all) if (q.script === 'latin') q.text = caps(q.text);
     const text = best.text.trim();
     return { ...best, text, conf: Math.min(1, best.conf), others: [...new Set(all.slice(1).filter((r) => r.script === best.script && r.conf > 0.55).map((r) => r.text.trim()))].filter((q) => q && q !== text), shown };
   }

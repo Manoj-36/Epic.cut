@@ -106,7 +106,7 @@ export class TextStudy {
 
   /** Follows each line by the colour of its letters against what is right beside them. Unlike its edges, that survives cuts behind it. */
   private hold(ls: Seen[]) {
-    const F = this.frames;
+    const F = this.frames, spans = new Map(ls.map((s) => [s, [s.track.from, s.track.to]]));
     for (const s of ls) {
       const { w, h, letters, fill, fill2, edge, hollow } = s.look, near = distance(letters.map((v) => (v > 0.6 ? 1 : 0)), w, h), own: number[] = [], ring: number[] = [], far = s.look.edgeW + 2.5, k = s.px, box = { ...s.track.box, w: w * k, h: h * k }, F0 = hollow && edge ? edge : fill, step = Math.max(1, Math.round((w * h) / 24000));
       for (let i = 0; i < near.length; i += step) { if (near[i] === 0) own.push(i); else if (near[i] > far && near[i] < far + 4) ring.push(i); }
@@ -117,8 +117,10 @@ export class TextStudy {
       };
       const usual = median(s.track.hits.map((q) => by(q.i))), t = s.track; if (usual < 0.25) continue;
       const v = new Map<number, number>(), val = (i: number) => { let q = v.get(i); if (q === undefined) v.set(i, (q = by(i))); return q; };
+      // Other words that were seen in this place have their own time.
+      const taken = ls.filter((o) => o !== s && o.read.conf > 0.85 && o.font.fit > 0.5 && kin(o.read.text, s.read.text) < 0.7 && Math.abs(o.ink.cy - s.ink.cy) < (o.ink.h + s.ink.h) * 0.35 && Math.abs(o.ink.cx - s.ink.cx) < (o.ink.w + s.ink.w) * 0.4).map((o) => spans.get(o)!), busy = (i: number) => taken.some(([a, b]) => i >= a && i <= b);
       // Goes on over a short time without the line only if it comes back.
-      const go = (d: 1 | -1) => { let i = d < 0 ? t.from : t.to, miss = 0, last = i; while (i + d >= 0 && i + d < F.length && miss < 5) { i += d; if (val(i) > usual * (miss > 2 ? 0.7 : 0.5)) { last = i; miss = 0; } else miss++; } return last; };
+      const go = (d: 1 | -1) => { let i = d < 0 ? t.from : t.to, miss = 0, last = i; while (i + d >= 0 && i + d < F.length && miss < 5 && !busy(i + d)) { i += d; if (val(i) > usual * (miss > 2 ? 0.75 : 0.58)) { last = i; miss = 0; } else miss++; } return last; };
       s.track = { ...t, from: go(-1), to: go(1) }; s.start = F[s.track.from].t; s.end = F[s.track.to].t + this.gap / 2; s.early = Math.min(s.early, s.start);
       for (let i = s.track.from; i <= s.track.to; i++) s.clear.push([i, val(i) / usual]);
     }
@@ -180,8 +182,9 @@ export class TextStudy {
         const mass = p.m.reduce((x, y) => x + y, 0) / full, z = k + 1 < parts.length ? parts[k + 1].a : p.z + 1 / 30;
         if (agree(p.m, usual) > 0.84 || (p.k < 2 && mass > 0.3)) continue; // as always, or a single passing frame
         if (mass < 0.25) { if (z - p.a > 0.1) { piece(from, p.a); from = z; } continue; } // gone for a moment
-        const look = lookOf(p.ps, PAD).filter((l) => gapOf(l.fill, s.look.fill) < 60).sort((x, y) => y.score - x.score)[0], hit = look && matchOf(f.text, [], look, s.read.script); if (!hit || hit.font.fit < 0.35) continue;
-        const up = (this.o.width ?? 1080) / W, st: TextStyle = { ...DEFAULT_TEXT, ...f.style, ...styleOf(look, hit.font, (b.h / h) * up, !!f.style.upper), text: f.text, color: f.style.color! }, ib = inkBox(look.letters, w, h, 0.5)!, PW = this.o.width ?? 1080, PH = this.o.height ?? Math.round((PW * F[0].h) / W), ink = inkOf(st, PW, PH);
+        const look = lookOf(p.ps, PAD, s.look.fill)[0], hit = look && matchOf(f.text, [], look, s.read.script); this.o.log?.('part', { a: +p.a.toFixed(2), z: +z.toFixed(2), mass: +mass.toFixed(2), font: hit?.font }); if (this.o.log && look) this.o.log('cut', { ps: p.ps, look });
+        if (!hit || hit.font.fit < 0.35) continue;
+        const up = (this.o.width ?? 1080) / W, st: TextStyle = { ...DEFAULT_TEXT, ...f.style, ...styleOf(look, hit.font, (b.h / h) * up, !!f.style.upper), text: f.text, color: f.style.color!, shadow: f.style.shadow!, shadowColor: f.style.shadowColor! }, ib = inkBox(look.letters, w, h, 0.5)!, PW = this.o.width ?? 1080, PH = this.o.height ?? Math.round((PW * F[0].h) / W), ink = inkOf(st, PW, PH);
         piece(from, p.a); const cx = b.cx + (((ib[0] + ib[2]) / 2 - w / 2) * b.w) / w, cy = b.cy + (((ib[1] + ib[3]) / 2 - h / 2) * b.h) / h;
         piece(p.a, z, { style: st, x: (cx * up - ink.dx) / PW, y: (cy * up - ink.dy) / PH, w: ((ib[2] - ib[0]) * b.w * up) / w / PW, h: ((ib[3] - ib[1]) * b.h * up) / h / PH }); from = z;
       }
@@ -295,11 +298,11 @@ const fresh = (a: Edges, b: Edges, old: Edges) => {
 /** Walks through the frames, looks for writing where something new stays in place, and follows each line for as long as it is there. */
 const follow = async (F: Frame[], find: (f: Frame) => Promise<Line[]>, progress: (v: number) => void): Promise<{ tracks: Track[]; looks: number }> => {
   interface Live { hits: { i: number; b: Line }[]; from: number; to: number; gone: number }
-  const all: Live[] = [], alive = new Set<Live>(); let last = -1, looks = 0, here = edgesOf(F[0]); const past: Edges[] = [];
+  const all: Live[] = [], alive = new Set<Live>(); let last = -1, looks = 0, lost = -9, here = edgesOf(F[0]); const past: Edges[] = [];
   for (let i = 0; i < F.length; i++) {
     const next = i + 1 < F.length ? edgesOf(F[i + 1]) : here;
-    for (const t of [...alive]) { const h = t.hits[t.hits.length - 1]; if (same(F[h.i], F[i], h.b) > 0.5) { t.to = i; t.gone = 0; } else if (++t.gone > 1) alive.delete(t); }
-    const need = last < 0 || F[i].t - F[last].t > 1.1 || i === F.length - 1 || fresh(here, next, past[0]) > 1;
+    for (const t of [...alive]) { const h = t.hits[t.hits.length - 1]; if (same(F[h.i], F[i], h.b) > 0.5) { t.to = i; t.gone = 0; } else { lost = i; if (++t.gone > 1) alive.delete(t); } }
+    const need = last < 0 || i - lost < 2 || F[i].t - F[last].t > 1.1 || i === F.length - 1 || fresh(here, next, past[0]) > 1;
     if (need) {
       const lines = await find(F[i]), pairs: { t: Live; b: Line; v: number }[] = []; looks++;
       for (const b of lines) for (const t of alive) {

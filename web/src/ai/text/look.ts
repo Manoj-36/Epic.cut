@@ -69,8 +69,8 @@ const judge = (m: Uint8Array, w: number, h: number, pad: number): Trial => {
   return { m: own, score, rim, good: ok, sx: span };
 };
 
-/** `ps`: the same line at several moments, all the same size, with `pad` pixels of surroundings. */
-export const lookOf = (ps: Patch[], pad: number): Look[] => {
+/** `ps`: the same line at several moments, all the same size, with `pad` pixels of surroundings. `known`: the letters' colour, if it is. */
+export const lookOf = (ps: Patch[], pad: number, known?: Yuv): Look[] => {
   const { w, h } = ps[0], n = w * h, mean = new Float32Array(n * 3), move = new Float32Array(n);
   for (const p of ps) for (let i = 0; i < mean.length; i++) mean[i] += p.d[i] / ps.length;
   for (const p of ps) for (let i = 0; i < n; i++) move[i] = Math.max(move[i], far(p.d, n, i, [mean[i], mean[n + i], mean[2 * n + i]]));
@@ -80,6 +80,7 @@ export const lookOf = (ps: Patch[], pad: number): Look[] => {
   const maskOf = (c: (y: number) => Yuv, tol: number) => { const m = new Uint8Array(n), row = Array.from({ length: h }, (_, y) => c(y)); for (let i = 0; i < n; i++) { const k = row[(i / w) | 0]; let q = 0; for (const p of ps) { const v = far(p.d, n, i, k); if (v > q) q = v; } m[i] = q < tol ? 1 : 0; } return m; };
   const tolOf = (c: Yuv, but: Yuv[] = []) => { let g = 90; for (const o of cols) if (o.n > inner.length * 0.03 && !but.includes(o.c)) { const q = gap(o.c, c); if (q > 1) g = Math.min(g, q); } return Math.max(16, Math.min(44, g * 0.5)); };
   const tries = cols.slice(0, 6).map(({ c }) => ({ c, c2: null as Yuv | null, ...judge(maskOf(() => c, tolOf(c)), w, h, pad) }));
+  if (known) { const j = judge(maskOf(() => known, 38), w, h, pad); return j.good.length ? [finish(ps, mean, move, { c: known, c2: null, ...j }, null, false, pad)] : []; }
   // A colour that runs from top to bottom shows up as two or more colours, one above the other.
   const y0 = pad, y1 = h - pad, mids = new Map(cols.slice(0, 6).map((c) => [c, heart(maskOf(() => c.c, 26), w, h)]));
   for (const a of cols.slice(0, 6)) for (const b of cols.slice(0, 6)) {
@@ -90,7 +91,7 @@ export const lookOf = (ps: Patch[], pad: number): Look[] => {
     const one = Math.max(...tries.filter((t) => t.c === a.c || t.c === b.c).map((t) => t.score));
     if (j.score > one * 1.12 + 0.03) tries.push({ c: at(y0), c2: at(y1), ...j });
   }
-  tries.sort((a, b) => b.score - a.score); if ((globalThis as { DEBUG?: boolean }).DEBUG) console.log(tries.map((t) => `${hexx(t.c)} ${t.score.toFixed(2)} rim${t.rim.toFixed(2)} n${t.good.length} sx${t.sx.toFixed(2)}`).join(' | '), cols.map((c) => hexx(c.c) + ':' + c.n).join(' '));
+  tries.sort((a, b) => b.score - a.score);
   const out: Look[] = [];
   const area = (m: Uint8Array) => { let k = 0; for (const v of m) k += v; return k; }, masks = new Map<Yuv, Uint8Array>(), plainMask = (c: Yuv) => { let m = masks.get(c); if (!m) masks.set(c, (m = maskOf(() => c, Math.max(30, tolOf(c))))); return m; }, H = h - 2 * pad;
   /** An outline is one colour all the way around the letters, a little way out, and not simply what lies behind them. */
@@ -190,8 +191,9 @@ const boxOf = (mean: Float32Array, move: Float32Array, text: Uint8Array, w: numb
   const { shapes, label } = shapesOf(m, w, h, false), s = shapes.reduce((a, b) => (b.n > a.n ? b : a), shapes[0]);
   if (!s || s.x0 < 1 || s.y0 < 1 || s.x1 > w - 1 || s.y1 > h - 1) return null;
   const area = (s.x1 - s.x0) * (s.y1 - s.y0);
-  let ty0 = h, ty1 = 0; for (let i = 0; i < n; i++) if (text[i]) { const y = (i / w) | 0; if (y < ty0) ty0 = y; if (y >= ty1) ty1 = y + 1; }
-  if (s.n < area * 0.86 || s.y0 > ty0 - 1 || s.y1 < ty1 + 1) return null;
+  let ty0 = h, ty1 = 0, tx0 = w, tx1 = 0; for (let i = 0; i < n; i++) if (text[i]) { const y = (i / w) | 0, x = i % w; if (y < ty0) ty0 = y; if (y >= ty1) ty1 = y + 1; if (x < tx0) tx0 = x; if (x >= tx1) tx1 = x + 1; }
+  // An outline also lies all around the letters, but only just.
+  if (Math.min(tx0 - s.x0, s.x1 - tx1) < (ty1 - ty0) * 0.19 || s.n < area * 0.86 || s.y0 > ty0 - 1 || s.y1 < ty1 + 1) return null;
   // Corner radius from the area missing at the corners: (4 - pi) r^2 for four of them.
   let miss = 0; const q = Math.floor((s.y1 - s.y0) / 2);
   for (let y = s.y0; y < s.y1; y++) for (let x = s.x0; x < s.x1; x++) if ((x < s.x0 + q || x >= s.x1 - q) && label[y * w + x] !== s.id && Math.min(x - s.x0, s.x1 - 1 - x) + Math.min(y - s.y0, s.y1 - 1 - y) < q) miss++;
@@ -211,4 +213,3 @@ const shadowOf = (ps: Patch[], text: Uint8Array, w: number, h: number, H: number
   if (dark < 0.1) return none;
   return { shadow: Math.max(0.2, Math.min(1, dark * 0.9 + Math.max(0, wide) * 0.9)), shadowColour: [0, 128, 128] };
 };
-const hexx=(c:Yuv)=>c.map((x)=>x|0).join(',');
