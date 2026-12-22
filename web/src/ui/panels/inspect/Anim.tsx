@@ -34,7 +34,7 @@ const paint = (cv: HTMLCanvasElement, c: Clip, t: number) => {
     else {
       x.beginPath(); x.roundRect(-w / 2, -h / 2, w, h, D * 0.05); x.clip();
       x.fillStyle = '#dcdcdc'; x.fillRect(-w / 2, -h / 2, w, h);
-      x.fillStyle = '#ff6a3d'; x.beginPath(); x.arc(w * 0.2, -h * 0.16, h * 0.15, 0, 7); x.fill();
+      x.fillStyle = '#8c8c8c'; x.beginPath(); x.arc(w * 0.2, -h * 0.16, h * 0.15, 0, 7); x.fill();
       x.fillStyle = '#757575'; x.beginPath(); x.moveTo(-w / 2, h / 2); x.lineTo(-w * 0.14, -h * 0.1); x.lineTo(w * 0.16, h / 2); x.fill();
       x.fillStyle = '#424242'; x.beginPath(); x.moveTo(-w * 0.1, h / 2); x.lineTo(w * 0.22, h * 0.06); x.lineTo(w / 2, h * 0.36); x.lineTo(w / 2, h / 2); x.fill();
     }

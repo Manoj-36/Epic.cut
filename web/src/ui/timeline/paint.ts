@@ -137,7 +137,7 @@ const stickerPic = (id: string) => {
   return e;
 };
 export const fxName = (k: Clip) => (k.effect && EFFECTS.find((e) => e.id === k.effect)?.name) || (k.filter && FILTERS.find((e) => e.id === k.filter)?.name) || 'Adjustment';
-export const clipName = (p: Project, k: Clip) => (k.kind === 'text' ? k.text!.text.replace(/\s+/g, ' ') : k.kind === 'fx' ? fxName(k) : k.kind === 'sticker' ? (k.sticker!.startsWith('shape:') ? k.sticker!.split(':')[1] : 'Sticker') : k.place && !k.assetId ? `Place ${k.place.n}` : k.solid ? 'Colour' : p.assets.find((a) => a.id === k.assetId)?.name ?? 'Missing file');
+export const clipName = (p: Project, k: Clip) => (k.kind === 'text' ? k.text!.text.replace(/\s+/g, ' ') : k.kind === 'fx' ? fxName(k) : k.kind === 'sticker' ? (k.sticker!.startsWith('shape:') ? k.sticker!.split(':')[1] : 'Sticker') : k.place && !k.assetId ? `Place ${k.place.n}` : k.solid ? 'Colour' : p.assets.find((a) => a.id === k.assetId)?.name.replace(/(?<=.)\.\w{2,4}$/, '') ?? 'Missing file');
 
 const GROUPS = ['#7fd4ff', '#c3f07a', '#ffb3d1', '#ffd05c', '#b9a5ff', '#7ff0c8'], marks = new Map<string, string>();
 const groupColor = (g: string) => { let v = marks.get(g); if (!v) { if (marks.size > 200) marks.clear(); marks.set(g, (v = GROUPS[marks.size % GROUPS.length])); } return v; };
@@ -244,19 +244,19 @@ export const handles = (p: Paint, x: number, y: number, w: number, h: number, ac
   }
 };
 
-/** The button on a main-track cut. */
-export const cut = (p: Paint, k: Clip, x: number, y: number, h: number, on: boolean) => {
+/** The button on a main-track cut, and the overlap of its transition unless a clip beside it is selected: that one shows its handles. */
+export const cut = (p: Paint, k: Clip, x: number, y: number, h: number, on: boolean, beside: boolean) => {
   const { c } = p, set = !!k.trans, s = p.phone ? 26 : 22, cy = y + h / 2;
   if (x < p.x0 - 200 || x > p.x1 + 200) return;
-  if (set) {
+  if (set && !beside) {
     const d = k.trans!.dur * p.zoom;
-    c.fillStyle = 'rgba(255,106,61,.32)'; c.beginPath(); c.moveTo(x - d / 2, y); c.lineTo(x + d / 2, y); c.lineTo(x + d / 2, y + h); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.26)'; c.beginPath(); c.moveTo(x - d / 2, y); c.lineTo(x + d / 2, y); c.lineTo(x + d / 2, y + h); c.closePath(); c.fill();
     c.fillStyle = 'rgba(12,12,12,.4)'; c.beginPath(); c.moveTo(x - d / 2, y); c.lineTo(x + d / 2, y + h); c.lineTo(x - d / 2, y + h); c.closePath(); c.fill();
   }
-  c.fillStyle = set ? C.hot : on ? '#fff' : '#e4e4e4';
+  c.fillStyle = on ? '#fff' : '#e4e4e4';
   c.strokeStyle = 'rgba(12,12,12,.85)'; c.lineWidth = 2.5;
   box(c, x - s / 2, cy - s / 2, s, s, 7); c.stroke(); c.fill();
-  if (set) icon(c, 'transitions', x - s * 0.36, cy - s * 0.36, s * 0.72, C.hotInk, 2);
+  if (set) icon(c, 'transitions', x - s * 0.36, cy - s * 0.36, s * 0.72, '#171717', 2);
   else { c.fillStyle = '#171717'; c.beginPath(); c.roundRect(x - 1, cy - 5, 2, 10, 1); c.fill(); }
 };
 export const transName = (id: string) => TRANSITIONS.find((t) => t.id === id)?.name ?? 'Transition';

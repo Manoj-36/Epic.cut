@@ -19,13 +19,13 @@
 
 .note { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 12px 16px; border-radius: 12px; background: var(--warn-bg); color: #f0dfbd; font-size: 13.5px; } .note span { flex: 1; }
 
-.shelf { padding: 34px 0 30px; flex: 1; } .shelf > header { display: flex; align-items: center; margin-bottom: 14px; } .shelf h2 { font-size: 18px; letter-spacing: -.01em; } .shelf > header .btn { background: none; color: var(--dim); } .shelf > header .btn:hover { color: var(--ink); background: var(--panel); }
+.shelf { padding: 34px 0 30px; flex: 1; } .shelf > header { display: flex; align-items: center; margin-bottom: 14px; } .shelf h2 { font-size: 18px; letter-spacing: -.01em; } .shelf > header .btn { margin-inline-end: -14px; background: none; color: var(--dim); } .shelf > header .btn:hover { color: var(--ink); background: var(--panel); }
 .cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 22px 18px; }
 .card { position: relative; } .card-open { position: relative; display: block; width: 100%; border-radius: 13px; overflow: hidden; }
-.cover { display: grid; place-items: center; aspect-ratio: 4 / 3; background: var(--panel); color: var(--faint); transition: background .15s; } .card-open:hover .cover { background: var(--raised); }
-.cover { position: relative; } .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+.cover { display: grid; place-items: center; aspect-ratio: 1; background: var(--panel); color: var(--faint); transition: background .15s; } .card-open:hover .cover { background: var(--raised); }
+.cover { position: relative; } .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .card-open > b { position: absolute; right: 9px; bottom: 9px; padding: 2px 7px; border-radius: 6px; background: #000a; font-size: 12px; font-weight: 560; font-variant-numeric: tabular-nums; }
-.card-foot { display: flex; align-items: center; gap: 4px; padding: 8px 0 0 4px; } .card-foot > span { flex: 1; } .card-foot strong { display: block; font-weight: 570; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .card-foot small { color: var(--dim); font-size: 12.5px; }
+.card-foot { display: flex; align-items: center; gap: 4px; padding: 8px 0 0; } .card-foot > span { flex: 1; } .card-foot strong { display: block; font-weight: 570; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .card-foot small { color: var(--dim); font-size: 12.5px; }
 .card-foot input { flex: 1; height: 36px; padding: 0 9px; border: 0; border-radius: 8px; background: var(--raised); -webkit-user-select: text; user-select: text; }
 .card.busy .cover { opacity: .5; }
 .spin { position: absolute; inset: 0; margin: auto; width: 30px; height: 30px; border-radius: 50%; border: 3px solid #ffffff30; border-top-color: var(--hot); animation: turn .8s linear infinite; } @keyframes turn { to { transform: rotate(1turn); } }
@@ -52,7 +52,7 @@
 .xsound { display: grid; justify-items: center; gap: 22px; color: var(--dim); width: 100%; } .xsound audio { width: 100%; }
 .xside { grid-area: side; display: flex; flex-direction: column; min-height: 0; padding: 0 24px 20px; } .xside .tabs { margin: 0 -8px; }
 .xopts { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 2px 6px; scrollbar-width: thin; scrollbar-color: #ffffff26 transparent; } .xrow { padding: 4px 0 9px; } .xrow h3 { color: var(--dim); font-weight: 450; margin-bottom: 6px; } .xrow .chips { flex-wrap: wrap; } .xrow .chips button { height: 36px; border-radius: 18px; padding: 0 14px; }
-.xnote { color: var(--dim); font-size: 13px; } .xerr { margin-top: 8px; color: var(--bad); font-size: 13.5px; } .xname { font-size: 16px; font-weight: 580; overflow-wrap: anywhere; } .xfacts { color: var(--dim); font-variant-numeric: tabular-nums; }
+.xnote { color: var(--dim); font-size: 13px; } .xopts > .xnote { margin-bottom: 8px; } .xerr { margin-top: 8px; color: var(--bad); font-size: 13.5px; } .xname { font-size: 16px; font-weight: 580; overflow-wrap: anywhere; } .xfacts { color: var(--dim); font-variant-numeric: tabular-nums; }
 .xgo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding-top: 14px; } .xgo .btn { height: 44px; padding: 0 20px; border-radius: 11px; }
 .xside > .xbar { height: 8px; margin: 22px 0 16px; border-radius: 4px; background: var(--fill); overflow: hidden; } .xbar i { display: block; height: 100%; background: var(--paper); transform-origin: left; transition: transform .15s linear; } .xside > .xname + .xnote { margin-top: 4px; } .xport.is-done .xside { padding-top: 14px; }
 

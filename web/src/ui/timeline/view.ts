@@ -264,7 +264,7 @@ export class TimelineView {
       if (hx && hx[2] === y && this.packed === 0 && !mv) handles(q, hx[1], hx[2], hx[3], hx[4], g?.m === 'trim' ? g.edge : null);
       if (main && !mv && g?.m !== 'trim' && this.packed === 0) for (let i = Math.max(1, lo); i < cs.length; i++) {
         const x = this.X(this.shown(cs[i])); if (x > x1 + 60) break;
-        if (this.cutShown(cs, i)) cut(q, cs[i], x, y, r.h, this.hover?.k === 'cut' && this.hover.id === cs[i].id);
+        if (this.cutShown(cs, i)) cut(q, cs[i], x, y, r.h, this.hover?.k === 'cut' && this.hover.id === cs[i].id, sel.has(cs[i].id) || sel.has(cs[i - 1].id));
       }
     }
     if (mv) this.paintMove(q, mv);

@@ -92,8 +92,8 @@ export const Maker = () => {
 
 /** The same steps over the home screen. */
 export const MakerDialog = () => {
-  const open = useMakeOpen(), box = useRef<HTMLDivElement>(null);
+  const open = useMakeOpen(), { step } = useMake(), box = useRef<HTMLDivElement>(null);
   useEffect(() => { if (!open) return; const was = document.activeElement as HTMLElement | null; box.current?.focus(); const k = (e: KeyboardEvent) => { if (e.key === 'Escape') closeMaker(); }; addEventListener('keydown', k); return () => { removeEventListener('keydown', k); was?.focus?.(); }; }, [open]);
   if (!open) return null;
-  return <div className="xback" onPointerDown={(e) => { if (e.target === e.currentTarget) closeMaker(); }}><div className="fx-over" role="dialog" aria-modal="true" aria-labelledby="mk-h" tabIndex={-1} ref={box}><header><h2 id="mk-h">Make a template from a video</h2><Btn icon="close" title="Close" onClick={closeMaker} /></header><div className="fx-over-in"><p className="fx-small">Epic Cut finds the cuts, transitions, layers, looks, texts and beats of a finished video, and makes an edit you can fill with your own clips.</p><Maker /></div></div></div>;
+  return <div className="xback" onPointerDown={(e) => { if (e.target === e.currentTarget) closeMaker(); }}><div className="fx-over" role="dialog" aria-modal="true" aria-labelledby="mk-h" tabIndex={-1} ref={box}><header><h2 id="mk-h">Make a template from a video</h2><Btn icon="close" title="Close" onClick={closeMaker} /></header><div className="fx-over-in">{step !== 'away' && <p className="fx-small">Epic Cut finds the cuts, transitions, layers, looks, texts and beats of a finished video, and makes an edit you can fill with your own clips.</p>}<Maker /></div></div></div>;
 };

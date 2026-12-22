@@ -1,6 +1,6 @@
 /* Library panels and inspector tabs. Everything sits under .px so nothing leaks into the rest of the app. */
 .px > h2 { margin-bottom: 8px; }
-.px-line { display: flex; align-items: center; gap: 8px; min-height: 40px; } .px-first { margin-bottom: 10px; flex-wrap: wrap; } .px-wide .btn { flex: 1; } .px-gap { margin-top: 10px; }
+.px-line { display: flex; align-items: center; gap: 8px; min-height: 40px; } .px-first { margin-bottom: 10px; flex-wrap: wrap; } .px-first > .btn { padding: 0 11px; } .px-line:has(+ .slider) { margin-bottom: 4px; } .px-wide .btn { flex: 1; } .px-gap { margin-top: 10px; }
 .px-line .chips { flex: 0 1 auto; }
 .px-stack { display: grid; gap: 8px; } .px-stack > .btn { justify-content: flex-start; width: 100%; }
 .px-hint { color: var(--dim); font-size: 12.5px; padding: 6px 0; line-height: 1.45; text-wrap: pretty; } .px-dim { color: var(--dim); } .px-num { font-variant-numeric: tabular-nums; }

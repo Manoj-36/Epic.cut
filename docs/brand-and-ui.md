@@ -29,7 +29,7 @@ Video editors judge colour by eye, so the room around the picture must have none
 | `--hot` `--hot-ink` | `#ff6a3d` `#1f0a03` | the accent |
 | `--bad` `--warn` `--good` `--star` | | delete and errors, notes, level meter, favourites |
 
-**The accent means two things:** this is selected (clip, tile, keyframe), or this is the one last step (Export, starting a project). Use `kind="accent"` for the second, `kind="primary"` (white) for the main button of a panel. Never two accent buttons on one screen.
+**The accent means two things:** this is selected (clip, tile, keyframe; a cut with a transition is not selected, so its button is white), or this is the one last step (Export, starting a project). Use `kind="accent"` for the second, `kind="primary"` (white) for the main button of a panel. Never two accent buttons on one screen.
 
 **Clips** have one depth and different hues, with light text: video slate, sound green, text ochre, effect violet, sticker plum (`--c-*`). `--i-*` are the light versions for small icons. The canvas cannot read CSS cheaply, so `timeline/paint.ts` repeats the values in `C`; change both.
 
@@ -43,7 +43,7 @@ Video editors judge colour by eye, so the room around the picture must have none
 
 ## Layout
 
-**Phone** (up to 860 px, or a phone on its side), top to bottom: close, project name, export size, Export; picture; full screen, time, play, keyframe, undo, redo; timeline with the playhead in the middle; tools that scroll sideways. When a clip is selected its own tools take their place, with a back button that stays put. A panel is a sheet as tall as timeline and tools together, so the picture never moves or gets covered. On its side the picture stands left and the timeline right.
+**Phone** (up to 860 px, or a phone on its side), top to bottom: close, project name, export size, Export; picture; full screen, time, play, keyframe, undo, redo; timeline with the playhead in the middle; tools that scroll sideways. When a clip is selected its own tools take their place, with a back button that stays put. A panel is a sheet as tall as timeline and tools together, so the picture never moves or gets covered. In a picker the groups stay on top while the tiles scroll, and it opens at the tile in use. On its side the picture stands left and the timeline right.
 
 **Computer and tablet:** tools down the left edge, library, picture, settings, timeline across the bottom. The gaps between panes can be dragged (`Grip.tsx`), or focused and moved with the arrow keys; a double click resets. Sizes are kept on the device; the picture keeps at least 340 px.
 
@@ -54,6 +54,10 @@ Video editors judge colour by eye, so the room around the picture must have none
 ## Words
 
 Say what happens, in plain words: "Choose clips", "Open a sample", "Everything stays on this device". No exclamation marks, no "oops".
+
+## Pictures of the screens
+
+`web/tests/e2e/shots.mjs` takes the main screens on every device profile. Look at them after each change to a shared colour or control: home, a selected clip, a picker with its strength bar, export, 360 px wide, and a phone on its side.
 
 ## Limits
 
