@@ -1,6 +1,8 @@
 // The project document. Plain JSON, no classes: it is saved to IndexedDB, sent to
 // the engine worker, and read by the phone apps exactly as it is.
 
+import type { Word } from './words.ts';
+
 export type AssetKind = 'video' | 'image' | 'audio';
 
 export interface Asset {
@@ -84,6 +86,7 @@ export interface Clip {
   kf: Partial<Record<KfProp, Key[]>>;
   text?: TextStyle;
   caption?: boolean; // made in the captions panel, so all captions can be styled together
+  words?: Word[]; // when each word of the text is spoken, in seconds from the clip's start; read them with wordsOf()
   sticker?: string; // emoji, or "shape:<name>:<colour>"
 }
 

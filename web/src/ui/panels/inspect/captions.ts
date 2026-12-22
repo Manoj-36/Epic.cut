@@ -2,8 +2,9 @@
 import { type Clip, type Project, type TextStyle, DEFAULT_TEXT, clamp, clipEnd, findClip, newClip, newTrack } from '../../../core/model.ts';
 import { TEXT_PRESETS } from '../../../core/catalog.ts';
 import { toSrt } from '../../../core/ops.ts';
+import { type Line, type Word, offsets, shiftWords, spread, tokens, wordsOf } from '../../../core/words.ts';
 
-export interface Line { start: number; end: number; text: string }
+export type { Line };
 export const SHORT = 0.3;
 
 const from = (id: string, o: Partial<TextStyle> = {}) => ({ ...TEXT_PRESETS.find((p) => p.id === id)?.style, ...o });
@@ -42,6 +43,7 @@ export const addCaps = (p: Project, lines: Line[]): string[] => {
     if (b - a < 0.1) return;
     const c = styled(p, like);
     c.id = newClip('text').id; c.start = a; c.dur = b - a; c.text!.text = l.text;
+    delete c.words; if (l.words?.length) c.words = shiftWords(l.words, -a);
     c.animInDur = Math.min(c.animInDur, c.dur / 2); c.animOutDur = Math.min(c.animOutDur, c.dur / 2);
     t.clips.push(c); ids.push(c.id);
   });
@@ -54,18 +56,26 @@ export const setEdge = (p: Project, id: string, edge: 'start' | 'end', at: numbe
   if (!f) return;
   const { clip: c, track } = f, end = clipEnd(c);
   const lo = Math.max(0, ...track.clips.filter((x) => x.id !== id && x.start < c.start).map(clipEnd)), hi = Math.min(Infinity, ...track.clips.filter((x) => x.start > c.start).map((x) => x.start));
-  if (edge === 'start') { const s = clamp(at, lo, end - SHORT); c.start = s; c.dur = end - s; } else c.dur = clamp(at, c.start + SHORT, hi) - c.start;
+  if (edge === 'start') { const s = clamp(at, lo, end - SHORT); if (c.words) c.words = shiftWords(c.words, c.start - s); c.start = s; c.dur = end - s; } else c.dur = clamp(at, c.start + SHORT, hi) - c.start;
 };
 
-/** Splits a caption at a place in its words. Time is shared by the length of each half. */
+/** Splits a caption at a place in its words. The cut falls where the next word is spoken, or by the length of each half when nobody knows. */
 export const splitCap = (p: Project, id: string, at?: number): string | null => {
   const f = findClip(p, id);
   if (!f || f.clip.dur < SHORT * 2) return null;
   const c = f.clip, text = c.text!.text;
   if (at === undefined || at <= 0 || at >= text.length) { const m = text.length / 2, gaps = [...text.matchAll(/\s+/g)].map((x) => x.index); at = gaps.length ? gaps.reduce((a, b) => (Math.abs(b - m) < Math.abs(a - m) ? b : a)) : text.length; }
   const left = text.slice(0, at).trimEnd(), right = text.slice(at).trimStart();
-  const k = text.length ? clamp(at / text.length, 0.15, 0.85) : 0.5, cut = clamp(c.dur * (right ? k : 0.5), SHORT, c.dur - SHORT);
+  const k = text.length ? clamp(at / text.length, 0.15, 0.85) : 0.5, ws = wordsOf(c), first = offsets(text).filter((o) => o < at!).length;
+  // A cut inside a word leaves half of it, with half of its time, on each side.
+  const inside = !!right && at > 0 && /\S/.test(text[at - 1]) && /\S/.test(text[at]), half = ws && right ? (inside ? ws[first - 1] : ws[first]) : null;
+  const cut = clamp(half ? (inside ? (half.start + half.end) / 2 : half.start) : c.dur * (right ? k : 0.5), SHORT, c.dur - SHORT);
   const b: Clip = structuredClone(c);
+  if (ws) {
+    const mine: Word[] = ws.slice(0, first), rest: Word[] = ws.slice(first);
+    if (inside && half) { mine[first - 1] = { ...half, text: tokens(left).at(-1)!, end: cut }; rest.unshift({ ...half, text: tokens(right)[0], start: cut }); }
+    c.words = mine; b.words = shiftWords(rest, -cut);
+  }
   b.id = newClip('text').id; b.start = c.start + cut; b.dur = c.dur - cut; b.text!.text = right; b.kf = {};
   c.dur = cut; c.text!.text = left;
   f.track.clips.splice(f.index + 1, 0, b);
@@ -76,6 +86,10 @@ export const splitCap = (p: Project, id: string, at?: number): string | null => 
 export const mergeCap = (p: Project, id: string): boolean => {
   const caps = capsOf(p), i = caps.findIndex((c) => c.id === id), a = caps[i], b = caps[i + 1];
   if (!a || !b) return false;
+  if (a.words || b.words) {
+    const all = (c: Clip) => shiftWords(wordsOf(c) ?? spread(tokens(c.text!.text), 0, c.dur), c.start - a.start);
+    a.words = [...all(a), ...all(b)];
+  }
   a.dur = clipEnd(b) - a.start;
   a.text!.text = [a.text!.text, b.text!.text].filter((x) => x.trim()).join(' ');
   for (const t of p.tracks) t.clips = t.clips.filter((c) => c.id !== b.id);
@@ -93,5 +107,19 @@ export const styleCaps = (p: Project, id: string) => {
   }
 };
 
+/** Corrects one word. Its time stays. Several words share it, and nothing at all removes it. */
+export const setWord = (c: Clip, i: number, to: string) => {
+  const ws = wordsOf(c), text = c.text!.text, at = offsets(text)[i], old = ws?.[i];
+  if (!ws || !old || at === undefined) return;
+  const ts = tokens(to), next = text.slice(at + old.text.length);
+  c.text!.text = ts.length ? text.slice(0, at) + ts.join(' ') + next : (text.slice(0, at).trimEnd() + (at && next.trim() ? (/^\s*\n/.test(next) ? '\n' : ' ') : '') + next.trimStart());
+  // A person has read it now, so the model's doubt no longer counts.
+  c.words = [...ws.slice(0, i), ...spread(ts, old.start, old.end), ...ws.slice(i + 1)];
+};
+
+const written = (p: Project) => capsOf(p).filter((c) => c.text!.text.trim());
 /** Only the captions with words in them, as a subtitle file. */
-export const srtOf = (p: Project) => toSrt({ ...p, tracks: [{ ...newTrack('text'), clips: capsOf(p).filter((c) => c.text!.text.trim()) }] });
+export const srtOf = (p: Project) => toSrt({ ...p, tracks: [{ ...newTrack('text'), clips: written(p) }] });
+export const vttOf = (p: Project) => `WEBVTT\n\n${srtOf(p).replace(/(\d\d:\d\d:\d\d),(\d{3})/g, '$1.$2')}`;
+/** Just the words, with an empty line where nobody speaks for a while. */
+export const txtOf = (p: Project) => `${written(p).map((c, i, all) => (i && c.start - clipEnd(all[i - 1]) > 2 ? '\n' : '') + c.text!.text.replace(/\s*\n\s*/g, ' ')).join('\n')}\n`;

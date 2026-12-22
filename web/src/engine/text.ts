@@ -2,9 +2,11 @@
 import type { Clip, TextStyle } from '../core/model.ts';
 import { clamp, ease } from '../core/model.ts';
 import type { Pose } from '../core/geometry.ts';
+import { letters } from '../core/script.ts';
+import { spokenAt, wordsOf } from '../core/words.ts';
 
 type Ctx = OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D;
-interface Piece { s: string; x: number; w: number; line: number; word: number; i: number }
+interface Piece { s: string; x: number; w: number; line: number; word: number; tok: number; i: number }
 export interface TextLayout { w: number; h: number; pad: number; lines: { s: string; x: number; w: number; y: number }[]; pieces: Piece[]; words: number; em: number; asc: number }
 
 let measure: Ctx | null = null;
@@ -12,15 +14,13 @@ const mctx = () => (measure ??= typeof OffscreenCanvas !== 'undefined' ? new Off
 
 const fontOf = (s: TextStyle, px: number) => `${s.italic ? 'italic ' : ''}${s.weight} ${px}px "${s.font}", "Geist", "Noto Sans Kannada", "Noto Sans", system-ui, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
 const complex = /[\u0600-\u06ff\u0900-\u0dff\u0e00-\u0eff\u1000-\u109f]/;
-const seg = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null;
-const graphemes = (s: string) => (seg ? [...seg.segment(s)].map((x) => x.segment) : [...s]);
 
 const cutter = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.Segmenter(undefined, { granularity: 'word' }) : null;
 /** Pieces a line may break between: words, and parts of anything too long to fit on a line by itself. */
 const words = (s: string, fits: (s: string) => boolean): string[] => s.split(/(?<=\s)/).flatMap((w) => {
   if (fits(w)) return [w];
   const parts = cutter ? [...cutter.segment(w)].map((x) => x.segment) : [w];
-  return parts.flatMap((q) => (fits(q) ? [q] : graphemes(q)));
+  return parts.flatMap((q) => (fits(q) ? [q] : letters(q)));
 });
 
 /** Lays the text out in canvas pixels. `k` is the render scale (1 at project size). */
@@ -33,13 +33,17 @@ export const layoutText = (st: TextStyle, W: number, k = 1): TextLayout => {
   const bp = st.bgOn ? em * 0.32 : em * 0.08;
   const maxW = Math.max(em, W * k * 0.92 - (st.bgOn ? bp * 2 : 0));
   const raw = (st.upper ? st.text.toLocaleUpperCase() : st.text) || ' ';
-  const out: string[] = [];
+  const out: string[] = [], first: number[] = []; // `first`: which word of the text each line begins with
+  let tok = -1;
   for (const para of raw.split('\n')) {
-    let line = '';
+    let line = '', open = false, f = -1;
+    const push = () => { out.push(line.trimEnd()); first.push(f); f = -1; };
     for (const word of words(para, (s) => c.measureText(s.trimEnd()).width <= maxW)) {
-      if (line && c.measureText((line + word).trimEnd()).width > maxW) { out.push(line.trimEnd()); line = word; } else line += word;
+      if (word.trim() && !open) tok++;
+      if (line && c.measureText((line + word).trimEnd()).width > maxW) { push(); line = word; } else line += word;
+      if (word.trim()) { if (f < 0) f = tok; open = !/\s$/.test(word); } else open = false;
     }
-    out.push(line.trimEnd());
+    push();
   }
   const lh = em * st.lineHeight;
   const ws = out.map((l) => c.measureText(l).width);
@@ -49,16 +53,16 @@ export const layoutText = (st: TextStyle, W: number, k = 1): TextLayout => {
   const pieces: Piece[] = [];
   let word = -1, i = 0;
   lines.forEach((l, li) => {
-    let at = 0;
+    let at = 0, tok = first[li] - 1;
     for (const wd of l.s.split(/(?<=\s)/)) {
-      word++;
-      const units = complex.test(wd) ? [wd] : graphemes(wd);
+      word++; if (wd.trim()) tok++;
+      const units = complex.test(wd) ? [wd] : letters(wd);
       let pre = '';
       for (const u of units) {
         const x0 = c.measureText(l.s.slice(0, at) + pre).width;
         pre += u;
         const x1 = c.measureText(l.s.slice(0, at) + pre).width;
-        if (u.trim()) pieces.push({ s: u, x: l.x + x0, w: x1 - x0, line: li, word, i: i++ });
+        if (u.trim()) pieces.push({ s: u, x: l.x + x0, w: x1 - x0, line: li, word, tok, i: i++ });
       }
       at += wd.length;
     }
@@ -105,7 +109,10 @@ export const drawText = (ctx: Ctx, L: TextLayout, st: TextStyle, clip: Clip, p: 
   }
   const n = L.pieces.length || 1;
   const loop = clip.animLoop;
-  const wordAt = Math.min(L.words - 1, Math.floor((local / clip.dur) * L.words));
+  // Captions made from speech know when each word is said. Other text spreads its words evenly.
+  const timed = loop === 'karaoke' || loop === 'wordpop' ? wordsOf(clip) : null;
+  const wordAt = timed ? spokenAt(timed, local) : Math.min(L.words - 1, Math.floor((local / clip.dur) * L.words));
+  const since = timed ? (local - (timed[wordAt]?.start ?? 0)) * 6 : ((local / clip.dur) * L.words - wordAt) * 2.5;
   for (const pass of [0, 1] as const) for (const q of L.pieces) {
     let dx = 0, dy = 0, s = 1, r = 0, a = 1;
     let color = fill;
@@ -123,8 +130,8 @@ export const drawText = (ctx: Ctx, L: TextLayout, st: TextStyle, clip: Clip, p: 
     }
     if (loop === 'wave') dy += Math.sin(local * 6 - q.i * 0.55) * em * 0.12;
     else if (loop === 'jitter') { const z = Math.floor(local * 12) + q.i * 7.3; dx += Math.sin(z * 12.9) * em * 0.03; dy += Math.sin(z * 78.2) * em * 0.03; r += Math.sin(z * 3.7) * 0.05; }
-    else if (loop === 'karaoke') { if (q.word === wordAt) color = st.highlight; }
-    else if (loop === 'wordpop') { if (q.word === wordAt) { color = st.highlight; const f = (local / clip.dur) * L.words - wordAt; s *= 1 + 0.14 * Math.sin(Math.min(1, f * 2.5) * Math.PI); } else if (q.word > wordAt) a = 0; }
+    else if (loop === 'karaoke') { if ((timed ? q.tok : q.word) === wordAt) color = st.highlight; }
+    else if (loop === 'wordpop') { const w = timed ? q.tok : q.word; if (w === wordAt) { color = st.highlight; s *= 1 + 0.14 * Math.sin(Math.min(1, since) * Math.PI); } else if (w > wordAt) a = 0; }
     else if (loop === 'rainbow') color = `hsl(${(local * 140 + q.i * 26) % 360} 95% 66%)`;
     if (a <= 0 || s <= 0) continue;
     // Words scale around their own middle, letters around theirs.
