@@ -88,6 +88,7 @@ export class TimelineView {
   private get maxSy() { return Math.max(0, rowsHeight(this.rows) + 16 - this.room); }
   private rowY(r: Row) { return this.top + r.y - this.sy; }
   private get maxSx() { return Math.max(0, this.dur * this.zoom - this.W * 0.4); }
+  private get emptyW() { return this.phone ? this.W / 2 - 14 : 300; }
   minZoom() { return Math.min(4, Math.max(0.15, (this.W - 40) / Math.max(1, this.dur) * 0.8)); }
   /** Where a clip is on screen, for tests and for the pointer. */
   rect(id: string) { const f = findClip(get().project, id), r = f && this.rows.find((q) => q.id === f.track.id); return f && r ? { x: this.X(f.clip.start), y: this.rowY(r), w: f.clip.dur * this.zoom, h: r.h } : null; }
@@ -238,7 +239,7 @@ export class TimelineView {
         rowChip(c, snd ? (on ? 'mute' : 'volume') : on ? 'eyeOff' : 'eye', begin - 40, y + r.h / 2 - 16, on);
         rowChip(c, 'lock', begin - 78, y + r.h / 2 - 16, r.track.locked);
       }
-      if (main && !r.track.clips.length) { if (!mv) emptyMain(q, begin, y, Math.min(300, W * 0.72), r.h); continue; }
+      if (main && !r.track.clips.length) { if (!mv) emptyMain(q, begin, y, this.emptyW, r.h); continue; }
       if (main && srt && this.packed > 0) { c.globalAlpha = 1; this.paintSort(q, srt, r, y); continue; }
       const cs = r.track.clips;
       // Clips are in time order: skip ahead to the first one on screen.
@@ -273,7 +274,7 @@ export class TimelineView {
     if (this.el.heads) this.el.heads.style.transform = `translateY(${this.top - this.sy}px)`;
     if (this.el.add) { const m = this.rows.find((r) => r.kind === 'main'); if (m) { const y = clamp(this.rowY(m) + m.h / 2, this.rh + 22, H - 24); this.el.add.style.transform = `translateY(${y - 22}px)`;
       // Out of the way while a clip is held, and when it would cover the selected clip's end handle.
-      const end = hx && hx[2] === this.rowY(m) ? hx[1] + hx[3] : -99, hide = !!live || (end > W - 72 && end < W + 6);
+      const end = hx && hx[2] === this.rowY(m) ? hx[1] + hx[3] : -99, hide = !!live || !m.track.clips.length || (end > W - 72 && end < W + 24);
       if (hide !== this.addHidden) { this.addHidden = hide; this.el.add.classList.toggle('away', hide); } } }
   }
 
@@ -339,7 +340,7 @@ export class TimelineView {
     const row = this.rows.find((r) => { const q = this.rowY(r); return y >= q - GAP / 2 && y < q + r.h + GAP / 2; }) ?? null;
     if (!row) return { k: 'empty', row };
     const cs = row.track.clips, y0 = this.rowY(row);
-    if (row.kind === 'main' && !cs.length) return x > this.X(0) && x < this.X(0) + 300 ? { k: 'start' } : { k: 'empty', row };
+    if (row.kind === 'main' && !cs.length) return x > this.X(0) && x < this.X(0) + this.emptyW ? { k: 'start' } : { k: 'empty', row };
     if (this.phone && cs.length && x < this.X(0) - 4 && x > this.X(0) - 82) return { k: 'chip', row, what: x > this.X(0) - 43 ? 'on' : 'lock' };
     if (row.kind === 'main') for (let i = 1; i < cs.length; i++) if (Math.abs(this.X(cs[i].start) - x) < (coarse ? 20 : 12) && Math.abs(y - y0 - row.h / 2) < (coarse ? 26 : 12) && this.cutShown(cs, i)) return { k: 'cut', id: cs[i].id };
     for (const k of cs) {

@@ -37,3 +37,11 @@
 .modebar { display: flex; align-items: center; gap: 8px; width: 100%; padding: 0 10px; } .modebar .chips, .modebar p { flex: 1; } .modebar p { color: var(--dim); } .modebar .chips { overflow-x: auto; } .phone .modebar .chips button { height: 40px; border-radius: 12px; min-width: 48px; }
 .ratios { display: grid; grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 6px; } .ratios button { display: grid; justify-items: center; align-content: end; gap: 2px; height: 78px; padding: 8px 2px 7px; border-radius: 10px; background: var(--raised); } .ratios button.on { box-shadow: inset 0 0 0 2px var(--hot); } .ratios i { align-self: center; margin: auto; border: 1.5px solid var(--dim); border-radius: 3px; } .ratios .on i { border-color: var(--hot); } .ratios b { font-weight: 600; font-size: 12.5px; line-height: 16px; } .ratios small { font-size: 10.5px; line-height: 13px; color: var(--faint); white-space: nowrap; }
 .dabs { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 0 4px; } .dabs button { width: 34px; height: 34px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line2); } .phone .dabs button { width: 40px; height: 40px; } .dabs button.on { outline: 2px solid var(--hot); outline-offset: 2px; } .hint { padding: 10px 0; color: var(--dim); }
+
+/* A phone on its side: picture on the left, timeline and panels on the right. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .phone { grid-template: "top top" 44px "mid time" minmax(0, 1fr) "bar time" 44px "dock dock" auto / minmax(0, 43%) minmax(0, 1fr); } .phone .top { height: 44px; } .phone .top .btn { height: 36px; }
+  .phone .transport { height: 44px; } .phone .dock { height: calc(56px + var(--sab)); } .phone .dock-row button { gap: 3px; }
+  .phone .sheet { inset: calc(44px + var(--sat)) var(--sar) 0 calc(43% + var(--sal)); height: auto; border-radius: 16px 0 0 0; }
+}
+.desk .transport { container-type: inline-size; } @container (max-width: 660px) { .tp-keys > .btn:not(:nth-last-child(1):nth-child(1)):is(:first-child, :last-child) { display: none; } .tp-side.end { gap: 0; } }

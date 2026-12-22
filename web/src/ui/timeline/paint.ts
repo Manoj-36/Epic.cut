@@ -265,6 +265,6 @@ export const emptyMain = (p: Paint, x: number, y: number, w: number, h: number) 
   c.strokeStyle = 'rgba(255,255,255,.22)'; c.lineWidth = 1.2; c.setLineDash([5, 5]); box(c, x + 0.6, y + 0.6, w - 1.2, h - 1.2, 8); c.stroke(); c.setLineDash([]);
   icon(c, 'plus', x + 14, y + h / 2 - 9, 18, C.ink);
   c.font = F12; c.fillStyle = C.ink; c.textBaseline = 'middle'; c.textAlign = 'left';
-  c.fillText(p.phone ? 'Add videos or photos' : 'Drop videos here, or click to choose', x + 42, y + h / 2 + 0.5);
+  c.fillText(p.phone ? 'Add videos' : 'Drop videos here, or click to choose', x + 42, y + h / 2 + 0.5);
 };
 export const endOf = clipEnd;
