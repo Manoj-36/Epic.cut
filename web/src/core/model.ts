@@ -103,7 +103,8 @@ export interface Clip {
   grade?: Grade; // curves, single colours and a colour table
 }
 
-export interface Track { id: string; kind: TrackKind; muted: boolean; hidden: boolean; locked: boolean; clips: Clip[] }
+/** `level`: where a picture track stands among the others when it was moved up or down; its kind decides when missing. */
+export interface Track { id: string; kind: TrackKind; level?: number; muted: boolean; hidden: boolean; locked: boolean; clips: Clip[] }
 
 export interface Background { type: 'color' | 'blur' | 'gradient' | 'image'; color: string; color2: string; assetId?: string }
 

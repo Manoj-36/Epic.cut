@@ -1,5 +1,5 @@
 // WebGL2 compositor. Draws a project at a moment into a canvas, from pictures handed to it.
-import { type Clip, type Grade, type Project, assetOf, clamp, clipEnd, live, mainTrack } from '../core/model.ts';
+import { type Clip, type Grade, type Project, assetOf, clamp, clipEnd, live, mainTrack, newClip } from '../core/model.ts';
 import { EFFECTS, lookOf } from '../core/catalog.ts';
 import { type Pose, fitted, pose } from '../core/geometry.ts';
 import { SIZE, type Table, bake, graded } from '../core/grade.ts';
@@ -464,6 +464,7 @@ export class Compositor {
   }
 
   private target: Fbo | null = null;
+  private back: Clip | null = null; // the background picture, as a clip
   fontEpoch = 0;
 
   private fences: { s: WebGLSync; at: number }[] = [];
@@ -549,6 +550,11 @@ export class Compositor {
       this.into(f, [...base, 1]);
       const pic = c && pics(c, t);
       if (c && !pic) missing.push(c.id);
+      if (bg.type === 'image' && bg.assetId) {
+        if (this.back?.assetId !== bg.assetId) this.back = newClip('image', { id: 'bg', assetId: bg.assetId, fit: 'cover' });
+        const b = pics(this.back!, t);
+        if (b) { const src = this.upload('bg', b.img, b.key, b.w, b.h), turned = b.rotation % 180 !== 0, [w, h] = fitted(this.back!, turned ? b.h : b.w, turned ? b.w : b.h, W, H); gl.disable(gl.BLEND); this.layer(src, this.back!, FLAT, w, h, W, H, 0, { rotation: b.rotation }); }
+      }
       if (bg.type === 'gradient') { const g = this.prog('grad', GRAD); gl.disable(gl.BLEND); gl.useProgram(g.p); gl.uniform3fv(g.u.u_p, base); gl.uniform3fv(g.u.u_q, hex(bg.color2)); this.draw(g, FULL); }
       if (!c || !pic) return;
       if (bg.type === 'blur') {
@@ -619,5 +625,6 @@ export class Compositor {
     for (const [k, f] of this.fbos) { const id = k.split(':')[0]; if (k.includes(':') && (!live.has(id) || !this.texs.has(id))) { gl.deleteTexture(f.t); gl.deleteFramebuffer(f.f); this.fbos.delete(k); } }
   }
 }
+const FLAT: Pose = { cx: 0.5, cy: 0.5, sx: 1, sy: 1, rot: 0, opacity: 1, blur: 0, glitch: 0, reveal: [0, 0, 1, 1], letters: null };
 const ZERO = { exposure: 0, contrast: 0, saturation: 0, temp: 0, tint: 0, highlights: 0, shadows: 0, fade: 0, vignette: 0, sharpen: 0, grain: 0 };
 export { assetOf };

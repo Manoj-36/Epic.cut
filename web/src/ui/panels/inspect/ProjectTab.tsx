@@ -1,6 +1,7 @@
 // Settings of the whole edit, shown when no clip is selected.
 import { RATIOS } from '../../../core/model.ts';
 import { Chips, Section, Swatch } from '../../kit.tsx';
+import { BackPicture } from '../../edit/BackPicture.tsx';
 import { edit, settle, useStore } from '../../store.ts';
 import { Hint } from './shared.tsx';
 
@@ -15,8 +16,8 @@ export const ProjectTab = () => {
       </Section>
       <Section title="Frames a second"><Chips items={[24, 25, 30, 50, 60].map((f) => ({ id: String(f), name: String(f) }))} value={String(fps)} onChange={(v) => { edit((p) => { p.fps = +v; }); settle(); }} /></Section>
       <Section title="Background">
-        <Chips items={[{ id: 'color', name: 'Colour' }, { id: 'blur', name: 'Blur' }, { id: 'gradient', name: 'Two colours' }]} value={bg.type} onChange={(v) => { edit((p) => { p.bg.type = v; }); settle(); }} />
-        {bg.type === 'blur' ? <Hint>Fills the empty space with a soft copy of the clip.</Hint> : <Swatch label={bg.type === 'gradient' ? 'First colour' : 'Colour'} value={bg.color} onChange={(v) => edit((p) => { p.bg.color = v; }, 'bg1')} />}
+        <Chips items={[{ id: 'color', name: 'Colour' }, { id: 'blur', name: 'Blur' }, { id: 'gradient', name: 'Two colours' }, { id: 'image', name: 'Picture' }]} value={bg.type} onChange={(v) => { edit((p) => { p.bg.type = v; }); settle(); }} />
+        {bg.type === 'image' ? <BackPicture bg={bg} use={(assetId) => { edit((p) => { p.bg.assetId = assetId; }); settle(); }} /> : bg.type === 'blur' ? <Hint>Fills the empty space with a soft copy of the clip.</Hint> : <Swatch label={bg.type === 'gradient' ? 'First colour' : 'Colour'} value={bg.color} onChange={(v) => edit((p) => { p.bg.color = v; }, 'bg1')} />}
         {bg.type === 'gradient' && <Swatch label="Second colour" value={bg.color2} onChange={(v) => edit((p) => { p.bg.color2 = v; }, 'bg2')} />}
       </Section>
     </>

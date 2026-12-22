@@ -1,5 +1,6 @@
 // The page's side of the engine: starts the worker, keeps sound and picture on one clock.
-import type { Asset, Clip, Project } from '../core/model.ts';
+import type { Asset, Clip, Extra, Project } from '../core/model.ts';
+import { loadOwnFont } from '../engine/fonts.ts';
 import type { ExportOptions, FromWorker, Stats, ToWorker } from '../engine/protocol.ts';
 import type { ExportResult } from '../engine/export.ts';
 import type { Device } from '../engine/device.ts';
@@ -219,6 +220,8 @@ export class Player {
   forget(id: string) { this.blobs.delete(id); this.light.delete(id); return this.remote.call('forget', [id]); }
   /** Empties the engine before another project is opened. */
   clear() { this.pause(); this.blobs.clear(); this.light.clear(); return this.remote.call('clear'); }
+  /** Hands a colour table or font to the engine; fonts are needed on the page too, to measure text. */
+  async giveExtra(x: Extra, blob: Blob) { if (x.kind === 'font') await loadOwnFont(x.id, blob); await this.remote.call('extra', [x, blob]); this.blobs.set(x.id, blob); }
   restore(a: Asset, blob: Blob) { this.blobs.set(a.id, blob); return this.remote.call('restore', [a.id, blob, a.name, a]); }
 
   /** Exports in a second engine, so the preview stays free and a crash cannot take the edit with it. */
@@ -231,8 +234,9 @@ export class Player {
     const run = async () => {
       const cv = new OffscreenCanvas(16, 16);
       r.send({ type: 'init', canvas: cv, base: appBase(), role: 'export', device: this.device, without: without() }, [cv]);
-      const used = new Set(project.tracks.flatMap((t) => t.clips.map((c) => c.assetId)));
+      const used = new Set([project.bg.assetId, ...project.tracks.flatMap((t) => t.clips.map((c) => c.assetId))]);
       for (const a of project.assets) { const b = this.blobs.get(a.id); if (b && used.has(a.id)) await r.call('restore', [a.id, b, a.name, a]); }
+      for (const x of project.files ?? []) { const b = this.blobs.get(x.id); if (b) await r.call('extra', [x, b]).catch(() => {}); }
       r.send({ type: 'project', project });
       const q = r.call<ExportResult>('export', [o, toDisk], progress as never);
       job = q.id;

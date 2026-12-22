@@ -1,15 +1,16 @@
 // Position, size, turn, see-through, fit, blend.
-import { type Blend, type Clip } from '../../../core/model.ts';
+import { type Blend, type Clip, findClip } from '../../../core/model.ts';
 import { Btn, Chips, Section, Swatch } from '../../kit.tsx';
-import { set, useStore } from '../../store.ts';
+import { act, set, useStore } from '../../store.ts';
 import { KeyBar, KeySlider, change, once } from './shared.tsx';
 
-const BLENDS: { id: Blend; name: string }[] = [{ id: 'normal', name: 'Normal' }, { id: 'screen', name: 'Screen' }, { id: 'add', name: 'Add' }, { id: 'multiply', name: 'Multiply' }, { id: 'lighten', name: 'Lighten' }, { id: 'darken', name: 'Darken' }];
+const BLENDS: { id: Blend; name: string }[] = [{ id: 'normal', name: 'Normal' }, { id: 'screen', name: 'Screen' }, { id: 'add', name: 'Add' }, { id: 'multiply', name: 'Multiply' }, { id: 'lighten', name: 'Lighten' }, { id: 'darken', name: 'Darken' }, { id: 'overlay', name: 'Overlay' }, { id: 'softlight', name: 'Soft light' }, { id: 'hardlight', name: 'Hard light' }, { id: 'dodge', name: 'Colour dodge' }, { id: 'burn', name: 'Colour burn' }, { id: 'difference', name: 'Difference' }];
 const media = (c: Clip) => c.kind === 'video' || c.kind === 'image';
 const deg = (v: number) => `${Math.round(v)}°`;
 
 export const Basic = ({ c }: { c: Clip }) => {
   const cropping = useStore((s) => s.mode === 'crop');
+  const layer = useStore((s) => { const k = findClip(s.project, c.id)?.track.kind; return !!k && k !== 'main' && k !== 'audio'; });
   const cropped = c.crop.l + c.crop.t + c.crop.r + c.crop.b > 0.001;
   const shape = c.kind === 'sticker' && c.sticker!.startsWith('shape:');
   return (
@@ -29,6 +30,7 @@ export const Basic = ({ c }: { c: Clip }) => {
         <span className="grow" />
         <Btn kind="ghost" onClick={() => once((q) => { for (const k of ['x', 'y', 'scale', 'rotation', 'opacity'] as const) delete q.kf[k]; q.x = q.y = q.rotation = 0; q.scale = q.opacity = 1; q.flipH = q.flipV = false; q.crop = { l: 0, t: 0, r: 0, b: 0 }; q.blend = 'normal'; })}>Reset</Btn>
       </div>
+      {layer && <Section title="Layer"><div className="ed-four"><Btn onClick={() => act.restack('top')}>To front</Btn><Btn onClick={() => act.restack('up')}>Forwards</Btn><Btn onClick={() => act.restack('down')}>Backwards</Btn><Btn onClick={() => act.restack('bottom')}>To back</Btn></div></Section>}
       <Section title="Blend"><div className="px-wrap"><Chips items={BLENDS} value={c.blend} onChange={(v) => once((q) => { q.blend = v; })} /></div></Section>
     </>
   );

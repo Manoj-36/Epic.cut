@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { findClip } from '../../core/model.ts';
 import { Icon } from '../icons.tsx';
 import { usePhone } from '../phone.ts';
-import { act, addAssets, copy, edit, get, importFiles, paste, player, select, set, useStore } from '../store.ts';
+import { groupOf } from '../../core/groups.ts';
+import { act, addAssets, askLook, copiedLook, copy, copyLook, edit, get, importFiles, paste, player, select, set, splitScenes, useStore } from '../store.ts';
 import { addMedia, jump, soundOf, toggleMarker } from './actions.ts';
 import { rowsOf } from './layout.ts';
 import { clipName, secs } from './paint.ts';
@@ -41,10 +42,14 @@ const Menu = ({ at, close }: { at: MenuAt; close: () => void }) => {
   type Item = [string, string, () => void, string?, boolean?] | null;
   const items: Item[] = c ? [
     ['Split', 'split', act.split, 'S'], ['Duplicate', 'duplicate', act.duplicate, 'Ctrl D'], ['Copy', 'copy', copy, 'Ctrl C'], null,
+    ['Copy look', 'brush', copyLook, 'Ctrl Alt C'], ...(copiedLook() ? [['Paste look', 'replace', askLook, 'Ctrl Alt V']] as Item[] : []),
+    ...(get().sel.length > 1 && !groupOf(get().project, get().sel) ? [['Group', 'group', act.group, 'Ctrl G']] as Item[] : []), ...(c.group ? [['Ungroup', 'ungroup', act.ungroup, 'Ctrl Shift G']] as Item[] : []),
+    [c.off ? 'Switch on' : 'Switch off', c.off ? 'eye' : 'eyeOff', act.toggleOff, 'V'], null,
     ['Trim start to playhead', 'trimL', () => act.trimToHead('l'), 'Q'], ['Trim end to playhead', 'trimR', () => act.trimToHead('r'), 'W'], null,
-    ...(c.kind === 'video' ? [['Freeze this frame', 'freeze', act.freeze], [c.reverse ? 'Play forwards' : 'Reverse', 'reverse', act.reverse]] as Item[] : []),
+    ...(c.kind === 'video' ? [['Freeze this frame', 'freeze', act.freeze], ...(c.still ? [] : [['Split at scene changes', 'wand', () => void splitScenes()]] as Item[]), [c.reverse ? 'Play forwards' : 'Reverse', 'reverse', act.reverse]] as Item[] : []),
     ...(c.kind === 'video' && soundOf(c) && !c.muted ? [['Detach sound', 'detach', act.detach]] as Item[] : []),
     ...(c.kind === 'video' || c.kind === 'image' ? [[f!.track.kind === 'main' ? 'Move to an overlay' : 'Move to main track', 'overlay', act.toOverlay]] as Item[] : []),
+    ...(f!.track.kind !== 'main' && f!.track.kind !== 'audio' ? [['Bring forwards', 'raise', () => act.restack('up')], ['Send backwards', 'down', () => act.restack('down')]] as Item[] : []),
     null, ['Delete', 'trash', act.remove, 'Del', true],
   ] : [
     ['Paste', 'copy', () => { player.seek(at.t); paste(); }, 'Ctrl V'],
@@ -57,7 +62,7 @@ const Menu = ({ at, close }: { at: MenuAt; close: () => void }) => {
       const bs = [...ref.current!.querySelectorAll('button')], i = bs.indexOf(document.activeElement as HTMLButtonElement);
       if (e.key === 'Escape') close(); else if (e.key === 'ArrowDown') bs[(i + 1) % bs.length].focus(); else if (e.key === 'ArrowUp') bs[(i - 1 + bs.length) % bs.length].focus(); else if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Tab') return;
       e.stopPropagation(); if (e.key.startsWith('Arrow')) e.preventDefault();
-    }}>{items.map((m, i) => m ? <button type="button" role="menuitem" key={m[0]} className={m[4] ? 'bad' : ''} onClick={() => { close(); m[2](); }}><Icon n={m[1]} s={17} /><span>{m[0]}</span>{m[3] && <kbd>{MAC ? m[3].replace('Ctrl ', '⌘') : m[3]}</kbd>}</button> : <hr key={i} />)}</div>
+    }}>{items.map((m, i) => m ? <button type="button" role="menuitem" key={m[0]} className={m[4] ? 'bad' : ''} onClick={() => { close(); m[2](); }}><Icon n={m[1]} s={17} /><span>{m[0]}</span>{m[3] && <kbd>{MAC ? m[3].replace('Ctrl ', '⌘').replace('Alt ', '⌥') : m[3]}</kbd>}</button> : <hr key={i} />)}</div>
   );
 };
 

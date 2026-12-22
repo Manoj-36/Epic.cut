@@ -7,6 +7,9 @@ import { attached } from './link.ts';
 
 export const MIN = 0.1;
 
+/** Which kinds of track stand in front of which, unless a track was moved by hand. */
+const order: Record<TrackKind, number> = { main: 0, overlay: 1, fx: 2, text: 3, audio: 4 };
+
 /** Whether the main track closes up by itself. With the switch off it behaves like any other track. */
 const packs = (p: Project, t: Track) => t.kind === 'main' && !p.gaps;
 
@@ -28,8 +31,7 @@ export const normalize = (p: Project) => {
   p.tracks = p.tracks.filter((x) => x.kind === 'main' || x.clips.length);
   lonely(p);
   for (const x of p.tracks) if (x.kind !== 'main') x.clips.sort((a, b) => a.start - b.start);
-  const order: Record<TrackKind, number> = { main: 0, overlay: 1, fx: 2, text: 3, audio: 4 };
-  p.tracks = p.tracks.map((x, i) => ({ x, i })).sort((a, b) => order[a.x.kind] - order[b.x.kind] || a.i - b.i).map((o) => o.x);
+  p.tracks = p.tracks.map((x, i) => ({ x, i })).sort((a, b) => (a.x.level ?? order[a.x.kind]) - (b.x.level ?? order[b.x.kind]) || a.i - b.i).map((o) => o.x);
   return p;
 };
 
@@ -180,7 +182,7 @@ export const move = (p: Project, id: string, start: number, trackId?: string | '
   const f = findClip(p, id);
   if (!f) return;
   const { clip: c, track } = f;
-  if (trackId === 'main' || (track.kind === 'main' && (trackId === undefined || trackId === track.id))) {
+  if (trackId === 'main' || trackId === mainTrack(p).id || (track.kind === 'main' && trackId === undefined)) {
     if (c.kind !== 'video' && c.kind !== 'image') return;
     track.clips.splice(f.index, 1);
     const cs = mainTrack(p).clips;
@@ -340,4 +342,31 @@ export const toSrt = (p: Project) => {
   const f = (t: number) => { const ms = Math.round(t * 1000), z = (n: number, w = 2) => String(Math.floor(n)).padStart(w, '0'); return `${z(ms / 3600000)}:${z((ms / 60000) % 60)}:${z((ms / 1000) % 60)},${z(ms % 1000, 3)}`; };
   return p.tracks.flatMap((t) => t.clips).filter((c) => c.kind === 'text').sort((a, b) => a.start - b.start)
     .map((c, i) => `${i + 1}\n${f(c.start)} --> ${f(clipEnd(c))}\n${c.text!.text}\n`).join('\n');
+};
+
+/**
+ * Moves a clip one layer forwards or backwards, or all the way. A clip that shares its track gets one of its own,
+ * unless everything on the track is meant. Returns false when it is already there.
+ */
+export const restack = (p: Project, id: string, to: 'up' | 'down' | 'top' | 'bottom'): boolean => {
+  const f = findClip(p, id);
+  if (!f || f.track.kind === 'main' || f.track.kind === 'audio') return false;
+  const near = (t: Track) => t.clips.some((c) => c.start < clipEnd(f.clip) && clipEnd(c) > f.clip.start); // only layers it meets count
+  const up = to === 'up' || to === 'top', all = p.tracks.filter((t) => t.kind !== 'main' && t.kind !== 'audio'), at = all.indexOf(f.track);
+  const beyond = (up ? all.slice(at + 1) : all.slice(0, at).reverse()).filter(near);
+  if (!beyond.length) return false;
+  const past = to === 'up' || to === 'down' ? beyond[0] : beyond[beyond.length - 1];
+  let t = f.track;
+  if (t.clips.length > 1 && !t.clips.every((c) => c.caption)) { t.clips.splice(f.index, 1); t = { ...newTrack(t.kind), muted: t.muted, hidden: t.hidden, clips: [f.clip] }; } else p.tracks.splice(p.tracks.indexOf(t), 1);
+  const i = p.tracks.indexOf(past);
+  t.level = past.level ?? order[past.kind];
+  p.tracks.splice(up ? i + 1 : i, 0, t);
+  return true;
+};
+
+/** Cuts a clip at several timeline times, for scene changes. Returns how many cuts were made. */
+export const splitAt = (p: Project, id: string, times: number[]): number => {
+  let n = 0;
+  for (const t of [...times].sort((a, b) => b - a)) if (split(p, id, t)) n++;
+  return n;
 };

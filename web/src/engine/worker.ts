@@ -1,7 +1,7 @@
 /// <reference lib="webworker" />
 // The engine. Everything heavy happens here, off the page's own thread: reading files, decoding,
 // drawing, mixing sound, thumbnails, analysis and export. The page only sends the project and the playhead.
-import { type Clip, type Project, clamp, clipEnd, mainTrack, projectDuration, sourceTime, spanFraction } from '../core/model.ts';
+import { type Clip, type Extra, type Project, clamp, clipEnd, mainTrack, projectDuration, sourceTime, spanFraction } from '../core/model.ts';
 import { FrameSource, Media, ReverseSource, type Shot, type Source, setPageDecoder, tune } from './media.ts';
 import { Compositor, type Picture } from './compositor.ts';
 import { type Device, EXPORT_LIMITS, LIMITS, guess, measureDraw, update } from './device.ts';
@@ -9,11 +9,13 @@ import { Proxies } from './proxy.ts';
 import { Mixer, RATE } from './mixer.ts';
 import { Peaks } from './analyze.ts';
 import { Cutout } from './cutout.ts';
-import { loadFonts } from './fonts.ts';
+import { loadFonts, loadOwnFont } from './fonts.ts';
+import { readCube } from '../core/grade.ts';
 import { exportProject } from './export.ts';
 import { frameSize } from './sizes.ts';
 import { makeDemo } from './demo.ts';
 import { scanClip, studyVideo } from './study.ts';
+import { cutsIn } from './scenes.ts';
 import type { FromWorker, ToWorker } from './protocol.ts';
 
 declare const self: DedicatedWorkerGlobalScope;
@@ -171,6 +173,7 @@ export class Engine {
 
   async exact(p: Project, t: number, stop?: () => boolean) {
     for (const k of p.tracks) if (k.clips.some((c) => c.cutout)) { await this.needCutout(); break; }
+    if (p.bg.type === 'image' && p.bg.assetId) await this.medias.get(p.bg.assetId)?.picture();
     await Promise.all(this.visible(p, t).map((c) => (c.kind === 'image' ? this.medias.get(c.assetId!)?.picture() : this.source(c)?.s.exact(this.srcAt(c, t), stop))));
   }
   poke() { for (const e of this.sources.values()) e.s.poke(); }
@@ -432,6 +435,8 @@ const cancels = new Set<number>();
 const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
   import: async (_id, aid: string, blob: Blob, name: string) => { const i = await eng.add(aid, blob, name); void eng.medias.get(aid)?.measure().then(() => proxies.consider(eng.medias.get(aid)!)); return i; },
   restore: async (_id, aid: string, blob: Blob, name: string, info: Media['info']) => { await eng.add(aid, blob, name, info); if (!eng.exporting) { void still(); void eng.medias.get(aid)?.measure().then(() => proxies.consider(eng.medias.get(aid)!)); } return true; },
+  /** A colour table or a font from the device. */
+  extra: async (_id, x: Extra, b: Blob) => { if (x.kind === 'lut') eng.comp.tables.set(x.id, readCube(await b.text())); else { await loadOwnFont(x.id, b); eng.comp.fontEpoch++; } if (!playing && !eng.exporting) void still(); return true; },
   forget: async (_id, aid: string) => { const m = eng.medias.get(aid); eng.forget(aid); if (m) await proxies.drop(m); return true; },
   /** Lets go of every file, when another project is opened. Light copies on disk stay. */
   clear: async () => { eng.project = null; for (const id of [...eng.medias.keys()]) eng.forget(id); wanted = []; return true; },
@@ -498,6 +503,8 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
   cancel: async (_id, other: number) => { cancels.add(other); return true; },
   demo: async (id) => makeDemo((v) => self.postMessage({ type: 'progress', id, value: v }), device.tier === 'low' || (!device.draw && device.tier === 'mid')),
   scan: async (id, aid: string) => { await eng.needCutout(); const cut = eng.comp.cutout; return scanClip(eng.medias.get(aid)!, cut && ((c) => cut.look(c)), (v) => self.postMessage({ type: 'progress', id, value: v }), () => cancels.has(id)); },
+  /** Source times between two moments of a file where the picture jumps to another shot. */
+  cuts: async (id, aid: string, from: number, to: number) => cutsIn(eng.medias.get(aid)!, from, to, (v) => self.postMessage({ type: 'progress', id, value: v }), () => cancels.has(id)),
   study: async (id, aid: string) => studyVideo(eng.medias.get(aid)!, (v) => self.postMessage({ type: 'progress', id, value: v }), () => cancels.has(id)),
 };
 

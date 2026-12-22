@@ -1,6 +1,7 @@
 // Project shape, background and frame rate. A sheet on the phone, a popover on the desktop.
 import { assetOf, mainTrack, RATIOS, type Background } from '../../core/model.ts';
 import { Btn, Chips, Section, Swatch } from '../kit.tsx';
+import { BackPicture } from '../edit/BackPicture.tsx';
 import { edit, set, settle, useStore } from '../store.ts';
 
 const COLOURS = ['#000000', '#ffffff', '#15171a', '#30343c', '#f2efe9', '#e8d9c5', '#c9472f', '#d9962f', '#3f7d58', '#2b8c91', '#2f5fb3', '#6f55cf', '#b04176'];
@@ -20,9 +21,10 @@ export const CanvasPanel = () => {
         <div className="ratios">{all.map((r) => { const z = 26 / Math.max(r.w, r.h); return <button type="button" key={r.id} className={r.id === at ? 'on' : ''} aria-pressed={r.id === at} onClick={() => { edit((p) => { p.width = r.w; p.height = r.h; }); settle(); }}><i style={{ width: r.w * z, height: r.h * z }} /><b>{r.id}</b><small>{r.hint}</small></button>; })}</div>
       </Section>
       <Section title="Background">
-        <Chips items={[{ id: 'color', name: 'Colour' }, { id: 'blur', name: 'Blurred video' }, { id: 'gradient', name: 'Gradient' }]} value={bg.type} onChange={(type) => setBg({ type })} />
+        <Chips items={[{ id: 'color', name: 'Colour' }, { id: 'blur', name: 'Blurred video' }, { id: 'gradient', name: 'Gradient' }, { id: 'image', name: 'Picture' }]} value={bg.type} onChange={(type) => setBg({ type })} />
         {bg.type === 'color' && <><div className="dabs">{COLOURS.map((c) => <button type="button" key={c} aria-label={`Background ${c}`} aria-pressed={bg.color === c} className={bg.color === c ? 'on' : ''} style={{ background: c }} onClick={() => setBg({ color: c })} />)}</div><Swatch label="Any colour" value={bg.color} onChange={(color) => setBg({ color }, 'bg')} /></>}
         {bg.type === 'gradient' && <><div className="dabs">{PAIRS.map(([a, b]) => <button type="button" key={a} aria-label={`Gradient ${a} to ${b}`} aria-pressed={bg.color === a && bg.color2 === b} className={bg.color === a && bg.color2 === b ? 'on' : ''} style={{ background: `linear-gradient(${a}, ${b})` }} onClick={() => setBg({ color: a, color2: b })} />)}</div><Swatch label="Top" value={bg.color} onChange={(color) => setBg({ color }, 'bg')} /><Swatch label="Bottom" value={bg.color2} onChange={(color2) => setBg({ color2 }, 'bg')} /></>}
+        {bg.type === 'image' && <BackPicture bg={bg} use={(assetId) => setBg({ assetId })} />}
         {bg.type === 'blur' && <p className="hint">The space around each clip shows a soft copy of it.</p>}
       </Section>
       <Section title="Frame rate"><Chips items={[24, 25, 30, 50, 60].map((n) => ({ id: String(n), name: `${n} fps` }))} value={String(fps)} onChange={(v) => { edit((p) => { p.fps = +v; }); settle(); }} /></Section>

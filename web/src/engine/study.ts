@@ -22,7 +22,7 @@ const put = (x: Ctx, img: Img, rotation: number, X: number, Y: number, side: num
   x.restore();
 };
 /** Small copies are collected on one sheet and read back together, because each read makes the graphics chip wait. */
-class Sheet {
+export class Sheet {
   private x: Ctx; private ts: number[] = [];
   constructor(private side: number, private cols: number, private rows: number, private out: (d: Uint8ClampedArray, t: number) => void) {
     this.x = new OffscreenCanvas(side * cols, side * rows).getContext('2d', { alpha: false })!;
@@ -36,11 +36,11 @@ class Sheet {
     this.ts = [];
   }
 }
-const NONE: Bars = { kind: 'none', top: 0, left: 0 };
+export const NONE: Bars = { kind: 'none', top: 0, left: 0 };
 const grey = (d: Uint8ClampedArray) => { const g = new Uint8Array(D * D); for (let i = 0; i < g.length; i++) g[i] = (d[i * 4] * 54 + d[i * 4 + 1] * 183 + d[i * 4 + 2] * 19) >> 8; return g; };
 
 /** Plays every packet through the decoder once, in order. */
-const walk = async (m: Media, end: number, each: (f: VideoFrame, t: number) => void, cancelled: () => boolean) => {
+export const walk = async (m: Media, end: number, each: (f: VideoFrame, t: number) => void, cancelled: () => boolean, from = 0) => {
   let bad: Error | null = null, wake: (() => void) | null = null, done = false;
   const dec = new VideoDecoder({
     output: (f) => { try { const t = f.timestamp / 1e6; if (t < end) each(f, t); else done = true; } catch (e) { bad = e as Error; } finally { f.close(); wake?.(); } },
@@ -49,7 +49,7 @@ const walk = async (m: Media, end: number, each: (f: VideoFrame, t: number) => v
   dec.ondequeue = () => wake?.();
   try {
     dec.configure({ ...m.config!, hardwareAcceleration: 'no-preference' });
-    let pk: EncodedPacket | null = await m.packets!.getFirstKeyPacket(), extra = 0;
+    let pk: EncodedPacket | null = (from > 0 ? await m.packets!.getKeyPacket(from) : null) ?? await m.packets!.getFirstKeyPacket(), extra = 0;
     while (pk && !done && !bad && extra < 20) {
       if (cancelled()) throw new Error('cancelled');
       if (dec.decodeQueueSize > 12) { await new Promise<void>((r) => { wake = r; setTimeout(r, 100); }); continue; }

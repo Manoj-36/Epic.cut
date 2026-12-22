@@ -1,10 +1,11 @@
 // Handles over the preview. The picture itself is drawn by the engine; this file places a box over it,
 // turns fingers into edits (one per frame at most) and shows guides. No React in here.
-import { type Clip, type Mask, type Project, clamp, clipEnd, findClip, keyed, mainTrack } from '../../core/model.ts';
+import { type Clip, type Mask, type Project, clamp, clipEnd, findClip, keyed, live, mainTrack } from '../../core/model.ts';
 import * as ops from '../../core/ops.ts';
 import { fitted } from '../../core/geometry.ts';
+import { groupOf } from '../../core/groups.ts';
 import { assetOf } from '../../core/model.ts';
-import { edit, editClip, get, hold, player, previewAs, primary, select, set, settle, showPreview, subscribe } from '../store.ts';
+import { edit, editClip, get, hold, player, previewAs, primary, select, set, settle, showPreview, subscribe, tapSelect } from '../store.ts';
 import { isPhone, tick } from '../phone.ts';
 import { type Box, boxAt, extent, forgetText, inside, pickAt } from './shape.ts';
 import { setStageUi, stageUi } from './ui.ts';
@@ -13,7 +14,7 @@ export interface Parts { host: HTMLElement; frame: HTMLElement; glow: HTMLCanvas
 interface Pt { x: number; y: number; x0: number; y0: number; touch: boolean }
 type G =
   | { m: 'press'; hit: string | null; ed: string | null; time: number }
-  | { m: 'drag'; id: string; b: Box; x: number; y: number; ax: number; ay: number; sx: number | null; sy: number | null }
+  | { m: 'drag'; id: string; mates: { id: string; x: number; y: number }[]; b: Box; x: number; y: number; ax: number; ay: number; sx: number | null; sy: number | null }
   | { m: 'scale' | 'rotate'; id: string; b: Box; v: number; d0: number; a0: number; stuck: boolean }
   | { m: 'pinch'; id: string; b: Box; x: number; y: number; s: number; r: number; d0: number; a0: number; mx: number; my: number; stuck: boolean }
   | { m: 'mask'; id: string; how: string; k: Mask; b: Box; sx: number; sy: number }
@@ -104,7 +105,7 @@ export class StageView {
         [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([i, j], n) => { const u = (i * w) / 2, v = (j * h) / 2, z = this.reach(x, y, u * co - v * si, u * si + v * co, 7); this.spot(el.dots[n], z[0], z[1]); });
         const d = h / 2 + 30, z = this.reach(x, y, -si * d, co * d, 22); this.spot(el.rot, z[0], z[1]);
       }
-      if (mode === 'mask') this.placeMask(q!.c, w, h);
+      if (mode === 'mask') this.placeMask(live(q!.c, player.time - q!.c.start), w, h);
     }
     el.mask.classList.toggle('show', show && mode === 'mask' && q!.c.mask.shape !== 'none');
     const c = mode === 'crop' ? this.target()?.clip : null;
@@ -187,7 +188,7 @@ export class StageView {
     if (s.mode === 'crop') { const c = this.target()?.clip; if (c && h) { hold(); this.g = { m: 'crop', id: c.id, how: h, r: this.cropRect(c) }; } return; }
     if (s.mode === 'mask') {
       if (!now) return;
-      const k = now.c.mask, m = this.maskAt(now.b, x, y); hold();
+      const k = live(now.c, player.time - now.c.start).mask, m = this.maskAt(now.b, x, y); hold();
       this.g = { m: 'mask', id: now.c.id, how: h ?? 'move', k: { ...k }, b: now.b, sx: m[0], sy: m[1] };
       return;
     }
@@ -209,10 +210,11 @@ export class StageView {
     if (g.m === 'press') {
       if (Math.hypot(x - pt.x0, y - pt.y0) < (pt.touch ? 6 : 3) || player.playing || stageUi().full) return;
       let id = g.ed; // a finger anywhere moves the selected clip
-      if (!id) { const f = findClip(get().project, g.hit); if (!f || (pt.touch && f.track.kind === 'main')) return; id = f.clip.id; select(id); }
+      if (!id) { const f = findClip(get().project, g.hit); if (!f || (pt.touch && f.track.kind === 'main')) return; id = f.clip.id; if (!get().sel.includes(id)) select(id); }
       const c = findClip(get().project, id)!.clip, b = boxAt(get().project, c, player.time); if (!b) return;
       const l = player.time - c.start; hold();
-      this.g = { m: 'drag', id, b, x: keyed(c, 'x', l), y: keyed(c, 'y', l), ax: pt.x0, ay: pt.y0, sx: null, sy: null };
+      const p = get().project, main = id, mates = groupOf(p, get().sel) ? get().sel.map((q) => findClip(p, q)!).filter((q) => q.clip.id !== main && q.track.kind !== 'main' && q.track.kind !== 'audio' && q.track.kind !== 'fx').map(({ clip: q }) => ({ id: q.id, x: keyed(q, 'x', player.time - q.start), y: keyed(q, 'y', player.time - q.start) })) : [];
+      this.g = { m: 'drag', id, mates, b, x: keyed(c, 'x', l), y: keyed(c, 'y', l), ax: pt.x0, ay: pt.y0, sx: null, sy: null };
     }
     if (g.m === 'pick') { this.aim(x, y); return; }
     this.soon(() => this.step());
@@ -235,7 +237,8 @@ export class StageView {
       g.sx = g.sy = null;
       if (get().snap) { const [a, lx] = stick(g.b.cx + dx, ex, p.width), [b, ly] = stick(g.b.cy + dy, ey, p.height); dx += a; dy += b; g.sx = lx; g.sy = ly; }
       if ((g.sx !== null && g.sx !== was[0]) || (g.sy !== null && g.sy !== was[1])) tick();
-      put(g.id, { x: g.x + dx / p.width, y: g.y + dy / p.height });
+      if (!g.mates.length) put(g.id, { x: g.x + dx / p.width, y: g.y + dy / p.height });
+      else edit((d) => { for (const q of [g, ...g.mates]) { const c = findClip(d, q.id)?.clip; if (c) for (const [n, v] of [['x', q.x + dx / p.width], ['y', q.y + dy / p.height]] as const) ops.setProp(c, n, Math.round(v * 1e5) / 1e5, player.time - c.start); } }, 'stage');
     } else if (g.m === 'scale') {
       let v = clamp((g.v * this.dist(g.b, pt.x, pt.y)) / g.d0, 0.05, 12); const on = Math.abs(v - 1) < 0.025; if (on) v = 1; if (on && !g.stuck) tick(); g.stuck = on;
       put(g.id, { scale: v }); this.say(`${Math.round(v * 100)}%`);
@@ -265,7 +268,7 @@ export class StageView {
       if (k.shape !== 'mirror') n.w = clamp(u / b.w, 0.04, 3); n.h = clamp(v / b.h, 0.04, 3);
       if (k.shape === 'heart' || k.shape === 'star' || k.shape === 'circle') { const r = Math.max(u / (k.w * b.w), v / (k.h * b.h)); n.w = clamp(k.w * r, 0.04, 3); n.h = clamp(k.h * r, 0.04, 3); }
     } else { n.x = clamp(k.x + (x - g.sx) / b.w, -1, 1); n.y = clamp(k.y + (y - g.sy) / b.h, -1, 1); if (Math.abs(n.x * b.w) < b.w * 0.012) n.x = 0; if (Math.abs(n.y * b.h) < b.h * 0.012) n.y = 0; }
-    editClip(g.id, (c) => Object.assign(c.mask, n), 'mask');
+    editClip(g.id, (c) => { const l = player.time - c.start; for (const [p, v] of [['maskX', n.x], ['maskY', n.y], ['maskW', n.w], ['maskH', n.h], ['maskR', n.rotation]] as const) if (v !== undefined) ops.setProp(c, p, v, l); }, 'mask');
   }
 
   private stepCrop(g: Extract<G, { m: 'crop' }>, pt: Pt) {
@@ -306,7 +309,7 @@ export class StageView {
     if (player.playing || stageUi().full) { player.toggle(); return; }
     const now = performance.now(), twice = !!g.hit && this.lastTap.id === g.hit && now - this.lastTap.t < 350;
     this.lastTap = { t: now, id: g.hit ?? '' };
-    if (g.hit) { if (get().sel.length !== 1 || get().sel[0] !== g.hit) select(g.hit); if (twice && findClip(get().project, g.hit)?.clip.kind === 'text') this.editText(g.hit); } else if (get().sel.length) { const s = get().sheet; set({ sel: [], sheet: s?.startsWith('i:') ? null : s }); }
+    if (g.hit) { if (get().sel.length !== 1 || get().sel[0] !== g.hit) tapSelect(g.hit); if (twice && findClip(get().project, g.hit)?.clip.kind === 'text') this.editText(g.hit); } else if (get().sel.length) { const s = get().sheet; set({ sel: [], sheet: s?.startsWith('i:') ? null : s }); }
   };
   private lost = (e: PointerEvent) => { this.pts.delete(e.pointerId); if (!this.pts.size && this.g) this.end(); };
   private end() { this.g = null; settle(); this.say(''); this.wake(); }

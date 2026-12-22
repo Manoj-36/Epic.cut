@@ -1,0 +1,110 @@
+import fs from 'node:fs';
+import { add, imp, load, model, ops, project, put, text } from '../build.mjs';
+import { codesOf, exportTo, probeFile } from '../lib.mjs';
+
+const O = { height: 360, fps: 30, format: 'mp4', codec: 'avc', quality: 0.5 };
+const starts = (t) => t.ev(() => Object.fromEntries(epic.get().project.tracks.flatMap((k) => k.clips.map((c) => [c.id, +c.start.toFixed(3)]))));
+const base = async (t, n = 3) => { const [a] = await imp(t, 'code.mp4'); const p = project([a]); const cs = Array.from({ length: n }, (_, i) => put(p, a, { in: i * 2, span: 2 })); return { p, a, cs }; };
+const cube = (f, n = 9) => { let s = `TITLE "test"\nLUT_3D_SIZE ${n}\n`; for (let b = 0; b < n; b++) for (let g = 0; g < n; g++) for (let r = 0; r < n; r++) s += f(r / (n - 1), g / (n - 1), b / (n - 1)).map((v) => v.toFixed(5)).join(' ') + '\n'; return s; };
+/** A clip of one flat colour, drawn from a shape so no video decoder blurs the numbers. */
+const flat = (p, color, o = {}) => add(p, 'sticker', { sticker: `shape:square:${color}`, scale: 8, start: 0, dur: 3, ...o });
+const pixel = (t, at = 1) => t.ev(async (a) => { const d = await T.pixels(a, 64, 36), i = (18 * 64 + 32) * 4; return [d[i], d[i + 1], d[i + 2]]; }, at);
+
+export default {
+  /** Texts follow the picture under them through the real store, undo puts all of it back in one step. */
+  async linked(t) {
+    const { p, cs } = await base(t), a = text(p, 'over two', { start: 2.5, dur: 1 }), b = text(p, 'over three', { start: 4.5, dur: 1 }); await load(t, p);
+    await t.ev((id) => epic.edit((q) => { epic.ops.trim(q, id, 'r', -1); }), cs[0].id);
+    let s = await starts(t); t.check('both texts moved with their clips', s[a.id] === 1.5 && s[b.id] === 3.5, s);
+    await t.ev(() => dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true }))); s = await starts(t);
+    t.check('one undo puts everything back', s[a.id] === 2.5 && s[b.id] === 4.5, s);
+    const r = await t.ev((id) => { epic.set({ sel: [id] }); epic.act.remove(); return epic.get().toasts.map((x) => x.text); }, cs[1].id); s = await starts(t);
+    t.check('deleting a clip takes its text along and says so', s[a.id] === undefined && s[b.id] === 2.5 && r.some((x) => /linked/.test(x)), { s, r });
+    await t.ev(() => dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true })));
+    await t.ev((id) => { epic.edit((q) => { q.linked = false; }); epic.edit((q) => { epic.ops.trim(q, id, 'r', -1); }); }, cs[0].id); s = await starts(t);
+    t.check('with the switch off they stay', s[a.id] === 2.5 && s[b.id] === 4.5, s);
+  },
+  /** A gap shows the background, in the preview and in the finished file, and the right frame comes after it. */
+  async gaps(t) {
+    const { p, cs } = await base(t); p.gaps = true; ops.remove(p, [cs[1].id]); ops.normalize(p); p.bg.color = '#204060'; await load(t, p);
+    const px = await pixel(t, 3); t.check('the gap shows the background colour', Math.abs(px[0] - 32) < 3 && Math.abs(px[1] - 64) < 3 && Math.abs(px[2] - 96) < 3, px);
+    const code = await t.ev(async () => T.code(await T.pixels(4.51, 640, 360))); t.check('the clip after the gap is in the right place', code === 135, code);
+    const r = await exportTo(t, null, O, 'gaps-edit.mp4'), k = codesOf(r.file), i = probeFile(r.file);
+    t.check('180 frames', k.length === 180, k.length); t.check('frames before and after are right', k[0] === 0 && k[59] === 59 && k[120] === 120 && k[179] === 179, [k[0], k[59], k[120], k[179]]); void i;
+  },
+  async offClips(t) {
+    const { p, cs } = await base(t), s = flat(p, '#ff0000'); model.findClip(p, cs[1].id).clip.off = true; await load(t, p);
+    t.check('the sticker shows', (await pixel(t, 1))[0] > 240);
+    await t.ev((id) => { epic.set({ sel: [id] }); dispatchEvent(new KeyboardEvent('keydown', { key: 'v' })); }, s.id);
+    const code = await t.ev(async () => T.code(await T.pixels(1.01, 640, 360))); t.check('switched off it is gone and the video shows', code === 30, code);
+    const l = await t.ev(async () => { const d = await T.pixels(3, 64, 36); return T.stat(d, 64, 36).mean; }); t.check('a main clip that is off is a stretch of background', l < 2, l);
+    const r = await t.ev(async () => { const m = await epic.player.remote.call('mixdown', [2.2, 1]); return T.rms(m.l); }); t.check('and silent', r < 1e-4, r);
+  },
+  /** Numbers, not looks: each colour must come out where the maths says, in the picture and in the file. */
+  async curvesAndColours(t) {
+    const p = project([]), c = flat(p, '#808080'); await load(t, p);
+    const set = (g) => t.ev((id, x) => epic.editClip(id, (q) => { q.grade = x ?? undefined; }), c.id, g), near = (a, b, d = 3) => a.every((v, i) => Math.abs(v - b[i]) <= d);
+    t.check('plain grey', near(await pixel(t), [128, 128, 128], 2), await pixel(t));
+    await set({ curves: { m: [[0, 0], [0.5, 0.75], [1, 1]] } }); let x = await pixel(t); t.check('master curve lifts the middle to 75%', near(x, [191, 191, 191], 4), x);
+    await set({ curves: { r: [[0, 0], [0.5, 0.25], [1, 1]] } }); x = await pixel(t); t.check('the red curve changes red alone', near(x, [64, 128, 128], 4), x);
+    await t.ev((id) => epic.edit((q) => { const k = epic.groups && q.tracks.flatMap((z) => z.clips).find((z) => z.id === id); k.sticker = 'shape:square:#e02020'; }), c.id);
+    const rows = (i, v) => Array.from({ length: 8 }, (_, j) => (j === i ? v : [0, 0, 0]));
+    await set({ hsl: rows(0, [0, -1, 0]) }); x = await pixel(t); t.check('red without strength is grey', Math.max(...x) - Math.min(...x) < 6, x);
+    await set({ hsl: rows(4, [0.5, -1, 1]) }); x = await pixel(t); t.check('the aqua sliders leave red alone', near(x, [224, 32, 32]), x);
+    const q = await t.probe(); t.check('no WebGL errors', !q.glErrors.length, q.glErrors);
+  },
+  async colourTable(t) {
+    const p = project([]), c = flat(p, '#c08040'); await load(t, p);
+    const swap = cube((r, g, b) => [b, g, r]);
+    const r = await t.ev(async (s, id) => { const input = document.createElement('input'); void input; const x = await epic.addExtra('lut', new File([s], 'swap.cube')); epic.editClip(id, (q) => { q.grade = { lut: { id: x.id, amount: 1 } }; }); await T.flush(); return { name: x.name, files: epic.get().project.files.length }; }, swap, c.id);
+    t.check('the file is in the project', r.name === 'swap' && r.files === 1, r);
+    let x = await pixel(t); t.check('red and blue change places', Math.abs(x[0] - 64) < 4 && Math.abs(x[2] - 192) < 4, x);
+    await t.ev((id) => epic.editClip(id, (q) => { q.grade.lut.amount = 0.5; }), c.id); x = await pixel(t); t.check('half strength is half way', Math.abs(x[0] - 128) < 4 && Math.abs(x[2] - 128) < 4, x);
+    await t.ev((id) => { epic.editClip(id, (q) => { q.grade.lut.amount = 1; }); epic.edit((q) => { q.tracks.flatMap((z) => z.clips).find((z) => z.id === id).dur = 0.5; }); }, c.id);
+    const f = await exportTo(t, null, { ...O, format: 'mp4' }, 'table.mp4'), { execFileSync } = await import('node:child_process'), b = execFileSync('ffmpeg', ['-v', 'error', '-i', f.file, '-frames:v', '1', '-vf', 'scale=1:1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-']);
+    t.check('the finished file has it too', Math.abs(b[0] - 64) < 12 && Math.abs(b[2] - 192) < 12, [...b]);
+    const bad = await t.ev(async () => { const y = await epic.addExtra('lut', new File(['hello'], 'x.cube')); return { y, said: T.toasts() }; }); t.check('a wrong file is refused in words', bad.y === null && bad.said.some((s) => /colour table/.test(s)), bad);
+  },
+  /** The six blends that read what is under them, against the usual formulas. */
+  async deepBlends(t) {
+    const under = [0x60, 0xa0, 0xc0].map((v) => v / 255), over = [0xc0, 0x50, 0x90].map((v) => v / 255), p = project([]); flat(p, '#60a0c0'); const c = flat(p, '#c05090'); await load(t, p);
+    const F = { overlay: (b, s) => (b < 0.5 ? 2 * b * s : 1 - 2 * (1 - b) * (1 - s)), hardlight: (b, s) => (s < 0.5 ? 2 * b * s : 1 - 2 * (1 - b) * (1 - s)), softlight: (b, s) => { const d = b <= 0.25 ? ((16 * b - 12) * b + 4) * b : Math.sqrt(b); return s <= 0.5 ? b - (1 - 2 * s) * b * (1 - b) : b + (2 * s - 1) * (d - b); }, dodge: (b, s) => Math.min(1, b / (1 - s)), burn: (b, s) => 1 - Math.min(1, (1 - b) / s), difference: (b, s) => Math.abs(b - s) };
+    const bad = [];
+    for (const [m, f] of Object.entries(F)) for (const op of [1, 0.5]) {
+      await t.ev((id, b, o) => epic.editClip(id, (q) => { q.blend = b; q.opacity = o; }), c.id, m, op);
+      const x = await pixel(t), want = under.map((b, i) => Math.round(255 * (b + (f(b, over[i]) - b) * op))); if (x.some((v, i) => Math.abs(v - want[i]) > 3)) bad.push({ m, op, got: x, want });
+    }
+    t.check('all six match', !bad.length, bad); const q = await t.probe(); t.check('no WebGL errors', !q.glErrors.length, q.glErrors);
+  },
+  /** Strength of an effect, a filter, all adjustments and a mask moving over time. */
+  async movingStrengths(t) {
+    const p = project([]), c = flat(p, '#404040', { dur: 2 }); await load(t, p);
+    const look = (o) => t.ev(async (id, x) => { epic.editClip(id, (q) => { Object.assign(q, { kf: {}, adjustAmount: undefined }, x); }); }, c.id, o);
+    await look({ adjust: { ...model.ZERO_ADJUST, exposure: 1 }, kf: { adjustAmount: [{ t: 0, v: 0, e: 'linear' }, { t: 2, v: 1, e: 'linear' }] } });
+    const a = await pixel(t, 0), b = await pixel(t, 1), d = await pixel(t, 1.99); t.check('adjustments fade in', Math.abs(a[0] - 64) < 3 && b[0] > a[0] + 15 && d[0] > b[0] + 20, [a, b, d]);
+    await look({ adjust: { ...model.ZERO_ADJUST }, mask: { shape: 'linear', x: 0, y: 0, w: 0.6, h: 0.6, rotation: 0, feather: 0, invert: false }, kf: { maskY: [{ t: 0, v: -0.4, e: 'linear' }, { t: 2, v: 0.4, e: 'linear' }] } });
+    const m = [await pixel(t, 0.1), await pixel(t, 1.9)]; t.check('a mask moves over the middle', (m[0][0] < 10) !== (m[1][0] < 10), m);
+  },
+  async backgroundPicture(t) {
+    const [a, b] = await imp(t, 'code.mp4', 'astro.png'), p = project([a, b], 360, 640); put(p, a, { span: 1 }); await load(t, p);
+    const one = await t.ev(() => T.look(0.5, 90, 160)); await t.ev((id) => epic.edit((q) => { q.bg = { ...q.bg, type: 'image', assetId: id }; }), b.id);
+    const two = await t.ev(() => T.look(0.5, 90, 160)); t.check('the picture fills the space round the video', one.cell[1] < 3 && two.sd > one.sd && Math.max(two.cell[1], two.cell[4], two.cell[7], two.cell[19]) > 20, [one.cell, two.cell]);
+    const r = await exportTo(t, null, O, 'backpic.mp4'); t.check('it is in the file', r.size > 20000, r.size);
+  },
+  async scenes(t) {
+    const [a] = await imp(t, 'cut.mp4'), p = project([a]); const c = put(p, a); await load(t, p);
+    const r = await t.ev(async (id) => { epic.set({ sel: [id] }); await epic.splitScenes(); return { n: epic.get().project.tracks[0].clips.map((x) => +x.start.toFixed(2)), said: T.toasts(), work: epic.get().work }; }, c.id);
+    t.measure('cuts', r); t.check('the clip is split at its scene changes', r.n.length > 1 && r.work === null, r);
+  },
+  async copyLook(t) {
+    const { p, cs } = await base(t); Object.assign(model.findClip(p, cs[0].id).clip, { filter: 'golden', effect: 'glow', scale: 0.7, animIn: 'pop', volume: 0.3 }); await load(t, p);
+    const r = await t.ev((ids) => { epic.set({ sel: [ids[0]] }); epic.look.copyLook(); epic.look.applyLook([ids[1], ids[2]], ['colour', 'motion']); return epic.get().project.tracks[0].clips.map((c) => [c.filter, c.effect, c.scale, c.animIn, c.volume]); }, cs.map((c) => c.id));
+    t.check('only the chosen parts went over', JSON.stringify(r[1]) === JSON.stringify(['golden', '', 1, 'pop', 1]) && JSON.stringify(r[1]) === JSON.stringify(r[2]), r);
+  },
+  async order(t) {
+    const p = project([]), a = flat(p, '#ff0000'), b = flat(p, '#0000ff'); await load(t, p);
+    t.check('the later one is in front', (await pixel(t))[2] > 240);
+    await t.ev((id) => { epic.set({ sel: [id] }); epic.act.restack('up'); }, a.id); t.check('brought forwards', (await pixel(t))[0] > 240); void b;
+  },
+};
+void fs;

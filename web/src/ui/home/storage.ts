@@ -1,8 +1,9 @@
 // Everything is kept on this device. Projects, covers and waveforms go to IndexedDB; the video, photo and sound
 // files go to the browser's private file system, copied in the background so editing never waits for them.
 import { useSyncExternalStore } from 'react';
-import { type Asset, type Clip, type Project, RATIOS, newClip, newProject, projectDuration, uid } from '../../core/model.ts';
-import { type Sound, addAssets, get, importFiles, listen, load, onAsset, onProject, player, set, subscribe, toast } from '../store.ts';
+import { type Asset, type Clip, type Extra, type Project, RATIOS, newClip, newProject, projectDuration, uid } from '../../core/model.ts';
+import { type Sound, addAssets, get, importFiles, listen, load, onAsset, onExtra, onProject, player, set, subscribe, toast } from '../store.ts';
+import { fontId, ownFont } from '../../engine/fonts.ts';
 import { erase, openDb, read, readAll, write } from './db.ts';
 
 /** What Home shows of a project without opening it. */
@@ -47,7 +48,7 @@ const root = () => navigator.storage.getDirectory();
 const dir = async (name: string) => { try { return await (await root()).getDirectoryHandle(name); } catch { return null; } };
 const listDir = async (name: string) => { const d = await dir(name), out: { name: string; size: number }[] = []; if (d) for await (const [n, h] of (d as unknown as { entries(): AsyncIterable<[string, FileSystemHandle]> }).entries()) if (h.kind === 'file') out.push({ name: n, size: (await (h as FileSystemFileHandle).getFile()).size }); return out; };
 
-const queue: { a: Asset; b: Blob }[] = [];
+const queue: { a: { id: string; name: string }; b: Blob }[] = [];
 let copying = false;
 const keepNext = async () => {
   if (copying || shelf.mode !== 'device') return;
@@ -86,7 +87,7 @@ const measure = async () => { try { const e = await navigator.storage.estimate()
 // ---- saving ----
 let dirty: Project | null = null, timer = 0, writing: Promise<void> = Promise.resolve();
 const cardOf = (p: Project, cover: Blob | null): Card => {
-  return { id: p.id, name: p.name, created: p.created, modified: p.modified, duration: projectDuration(p), width: p.width, height: p.height, clips: p.tracks.reduce((n, t) => n + t.clips.length, 0), bytes: p.assets.reduce((n, a) => n + a.size, 0), cover, assets: p.assets.map((a) => a.id) };
+  return { id: p.id, name: p.name, created: p.created, modified: p.modified, duration: projectDuration(p), width: p.width, height: p.height, clips: p.tracks.reduce((n, t) => n + t.clips.length, 0), bytes: p.assets.reduce((n, a) => n + a.size, 0), cover, assets: [...p.assets, ...p.files].map((a) => a.id) };
 };
 /** Writes the latest state now. Edits in between are gathered for a moment so dragging a slider is one save. */
 export const flush = () => {
@@ -128,7 +129,7 @@ const keepSounds = () => {
 // ---- opening ----
 /** Fills in whatever a project saved by an older version does not have yet. */
 const upgrade = (p: Project): Project => {
-  const base = newProject(), out: Project = { ...base, ...p, bg: { ...base.bg, ...p.bg }, assets: p.assets ?? [], markers: p.markers ?? [] };
+  const base = newProject(), out: Project = { ...base, ...p, bg: { ...base.bg, ...p.bg }, assets: p.assets ?? [], files: p.files ?? [], markers: p.markers ?? [] };
   out.tracks = (p.tracks ?? base.tracks).map((t) => ({ ...t, clips: t.clips.map((c): Clip => { const d = newClip(c.kind); return { ...d, ...c, adjust: { ...d.adjust, ...c.adjust }, mask: { ...d.mask, ...c.mask }, chroma: { ...d.chroma, ...c.chroma }, crop: { ...d.crop, ...c.crop }, kf: c.kf ?? {} }; }) }));
   if (!out.tracks.some((t) => t.kind === 'main')) out.tracks.unshift(base.tracks[0]);
   return out;
@@ -172,6 +173,7 @@ export const openProject = async (id: string) => {
   const p = upgrade(raw);
   local.set(TRY, id); // if opening it brings the tab down, the next visit starts at Home instead of trying again
   await enter(p);
+  for (const x of p.files) { const b = await fileOf(x.id); if (b) await player.giveExtra(x, b).catch(() => {}); }
   const used = new Set(p.tracks.flatMap((t) => t.clips.map((c) => c.assetId)));
   // What is on the timeline first, so there is a picture as soon as possible.
   const order = [...p.assets].sort((a, b) => +used.has(b.id) - +used.has(a.id)), missing: Asset[] = [];
@@ -254,7 +256,7 @@ const purge = async (id: string) => {
 
 /** Removes files no project uses. Returns how many bytes that gave back. */
 const sweep = async () => {
-  const used = new Set(shelf.cards.flatMap((c) => c.assets)); for (const a of get().project.assets) used.add(a.id); for (const q of queue) used.add(q.a.id);
+  const used = new Set(shelf.cards.flatMap((c) => c.assets)); for (const a of [...get().project.assets, ...get().project.files]) used.add(a.id); for (const q of queue) used.add(q.a.id);
   let freed = 0;
   for (const r of await readAll<FileRecord>('files')) if (!used.has(r.id)) { freed += r.size; await erase('files', r.id); await erase('sounds', r.id); if (r.where === 'db') await erase('blobs', r.id); else await disk(`media/${r.id}`, null).catch(() => {}); }
   if (filesOk && !copying) {
@@ -287,7 +289,7 @@ export const makeBackup = async (id: string): Promise<File | null> => {
   const p = get().project.id === id ? get().project : shelf.mode === 'device' ? await read<Project>('projects', id) : memory.get(id);
   if (!p) return null;
   const files: { id: string; size: number; type: string; name: string }[] = [], parts: Blob[] = [];
-  for (const a of p.assets) { const b = await fileOf(a.id); if (b) { files.push({ id: a.id, size: b.size, type: b.type, name: a.name }); parts.push(b); } }
+  for (const a of [...p.assets, ...(p.files ?? [])]) { const b = await fileOf(a.id); if (b) { files.push({ id: a.id, size: b.size, type: b.type, name: a.name }); parts.push(b); } }
   const head = new TextEncoder().encode(JSON.stringify({ project: p, files })), len = new DataView(new ArrayBuffer(4)); len.setUint32(0, head.length, true);
   // The files are only referred to, not read, so even a very large backup needs hardly any memory.
   return new File([MAGIC, len.buffer, head, ...parts], `${p.name.replace(/[^\p{L}\p{N} _-]+/gu, '').trim() || 'Project'}.epiccut`, { type: 'application/octet-stream' });
@@ -305,13 +307,18 @@ export const openBackup = async (f: File) => {
     if (shelf.cards.some((c) => c.name === p.name)) p.name += ' (backup)';
     // New ids throughout, so a backup can sit next to the project it was made from.
     for (const a of p.assets) { const id = uid('a'); swap.set(a.id, id); a.id = id; }
-    for (const t of p.tracks) for (const c of t.clips) if (c.assetId) c.assetId = swap.get(c.assetId) ?? c.assetId;
+    for (const x of p.files) { const id = uid('x'); swap.set(x.id, id); x.id = id; }
+    const own = (id?: string) => (id ? swap.get(id) ?? id : id);
+    p.bg.assetId = own(p.bg.assetId);
+    for (const t of p.tracks) for (const c of t.clips) { if (c.assetId) c.assetId = own(c.assetId); if (c.grade?.lut) c.grade.lut.id = own(c.grade.lut.id)!; if (c.text) c.text.font = ownFont(own(fontId(c.text.font)), c.text.font); }
     await flush();
     await enter(p);
     let at = 12 + n; const missing = new Set(p.assets);
     for (const r of files) {
       const b = f.slice(at, at + r.size, r.type); at += r.size;
       const a = p.assets.find((x) => x.id === swap.get(r.id));
+      const x: Extra | undefined = p.files.find((q) => q.id === swap.get(r.id));
+      if (x && b.size === r.size) { const file = new File([b], x.name, { type: r.type }); await player.giveExtra(x, file).catch(() => {}); queue.push({ a: x, b: file }); }
       if (!a || b.size !== r.size) continue;
       const file = new File([b], a.name, { type: r.type });
       await player.restore(a, file); missing.delete(a); queue.push({ a, b: file }); listen(a);
@@ -356,6 +363,7 @@ const start = async () => {
 const hook = () => {
   onProject.add(changed);
   onAsset.add((a, b) => { queue.push({ a, b }); void keepNext(); });
+  onExtra.add((a, b) => { queue.push({ a, b }); void keepNext(); });
   let view = get().view, sound = get().sound;
   subscribe(() => {
     const s = get();
