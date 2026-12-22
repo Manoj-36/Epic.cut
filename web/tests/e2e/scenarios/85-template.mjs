@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { imp, template } from '../build.mjs';
 import { MEDIA, OUT, sleep } from '../lib.mjs';
+import { mkdirSync } from 'node:fs';
 /** Every name in every storage of the page, and how many bytes the private files take. */
 const stored = (t) => t.ev(async () => {
   const out = { files: [], bytes: 0, caches: [], records: {}, local: Object.keys(localStorage).filter((k) => k !== 'epic.device') };
@@ -12,6 +13,7 @@ const stored = (t) => t.ev(async () => {
 });
 const choose = async (t, press, file) => { const [c] = await Promise.all([t.page.waitForFileChooser({ timeout: 20000 }), press()]); await c.accept([path.join(MEDIA, file)]); };
 const until = (t, f, ms = 60000, ...a) => t.page.waitForFunction(f, { timeout: ms, polling: 200 }, ...a);
+mkdirSync(OUT, { recursive: true });
 const shot = (t, n) => t.page.screenshot({ path: path.join(OUT, `tpl-${t.d.w}-${n}.png`) });
 const settled = async (t) => { await sleep(1200); return stored(t); };
 
