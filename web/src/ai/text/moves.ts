@@ -98,7 +98,7 @@ export class Mover {
     if (empty < calm + 0.12) return { id: '', dur: 0.5, edge: NaN, gain: 0 }; // too busy to tell
     let b = q.length - 1; while (b > 0 && q[b - 1] <= calm + (empty - calm) * 0.14) b--;
     // The first moment anything happens there: a swinging text may pass through its place more than once.
-    let a = 0; while (a < b && !(q[a] < empty - (empty - calm) * 0.2 && (a + 1 >= b || q[a + 1] < empty - (empty - calm) * 0.05))) a++;
+    let a = 0; while (a < b && !(q[a] < empty - (empty - calm) * 0.2 && (a + 1 >= b || Math.abs(q[a + 1] - empty) > (empty - calm) * 0.05))) a++;
     const T1 = seq[b].t, T0 = seq[Math.max(0, a - 1)].t, cutAt = seq[b].t + (out ? dt : 0);
     const none = { id: '', dur: 0.5, edge: cutAt, gain: 0 };
     // `a - 1` is the last empty moment and `b` the first complete one. Next to each other: it simply appears, or it shoots in from far away.
@@ -109,26 +109,28 @@ export class Mover {
     const slack = (e: number) => Math.max(0, ((T0 - e) * sign) / dt - 2) * 0.01; // time claimed before anything shows
     const cost = (st: Stage, fs2: Seen[], c: Clip) => { let s = 0; for (const f of fs2) s += miss(f, st.draw(c, f.t)); return s; };
     const steps = seq.slice(Math.max(0, a - 1), b + 1).map((s) => s.t + (out ? dt : 0));
-        // First on tiny maps, where words are smudges: a smudge in roughly the right place already counts, so a loose grid of lengths and times is enough.
+    // First on tiny maps, where words are smudges: a smudge in roughly the right place already counts, so a loose grid of lengths and times is enough.
     interface Try { id: string; dur: number; e: number; c: number }
     const S = Math.max(1, between(NOTHING, A)), Z = Math.max(1, size(this.tiny.draw(still, 0))), lines = base.text!.text.includes('\n'); let tries: Try[] = [];
     for (const { id } of ANIM_IN) {
       if ((id === 'rows' && !lines) || (sudden && !FAR.has(id))) continue;
       // When this move is as good as over, as a share of its own length.
       const N = 16, v = Array.from({ length: N }, (_, i) => between(this.big.draw(make(id, 1, 0), out ? -(i + 0.5) / N : (i + 0.5) / N), A) / S);
-      let i1 = N - 1; while (i1 > 0 && v[i1 - 1] < 0.14) i1--; const v1 = Math.max(0.12, (i1 + 0.5) / N); const seen2: Try[] = [];
-      for (const d of [0.15, 0.22, 0.3, 0.4, 0.5, 0.6, 0.72, 0.86, 1.05, 1.3]) if (v1 * d < span * 2.2 + 0.25) for (const s of [0, -1.5, 1.5]) { const e = T1 - sign * v1 * d + s * dt, c = cost(this.tiny, least, make(id, d, e)) / Z + slack(e); seen2.push({ id, dur: d, e, c: c + odd(id) * least.length }); }
-      // Two starting points, because fast moves have more than one near miss.
-      seen2.sort((p, r) => p.c - r.c); const one = seen2[0], two = seen2.find((t) => Math.abs(Math.log(t.dur / one.dur)) > 0.15 || Math.abs(t.e - one.e) > dt * 2); if (one) tries.push(one); if (two && FAR.has(id)) tries.push(two);
+      let i1 = N - 1; while (i1 > 0 && v[i1 - 1] < 0.14) i1--; const v1 = Math.max(0.12, (i1 + 0.5) / N); const seen2: Try[] = [], wild = FAR.has(id) || RARE.has(id);
+      for (const d of [0.15, 0.22, 0.3, 0.4, 0.5, 0.6, 0.72, 0.86, 1.05, 1.3]) if (v1 * d < span * 2.2 + 0.25) for (const s of wild ? [-3, -2.2, -1.5, -0.8, 0, 0.8, 1.5] : [-1.5, 0, 1.5]) { const e = T1 - sign * v1 * d + s * dt, c = cost(this.tiny, least, make(id, d, e)) / Z + slack(e); seen2.push({ id, dur: d, e, c: c + odd(id) * least.length }); }
+      // More than one starting point for moves that cross the picture or turn, because a near miss can look worse than something quite different.
+      seen2.sort((p, r) => p.c - r.c); const took: Try[] = [];
+      for (const t of seen2) { if (took.length >= (wild ? 3 : 1)) break; if (took.every((o) => Math.abs(Math.log(t.dur / o.dur)) > 0.15 || Math.abs(t.e - o.e) > dt * 2)) took.push(t); }
+      tries.push(...took);
     }
     const climb = (st: Stage, fs2: Seen[], o: Try, full2: number, steps2: [number, number][]) => {
       const plus = odd(o.id) * fs2.length; let cur = { ...o, c: cost(st, fs2, make(o.id, o.dur, o.e)) / full2 + plus + slack(o.e) };
       for (const [gd, ge] of steps2) for (let go = true, n = 0; go && n < 5; n++) { go = false; for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, -1], [-1, 1]]) { const d = Math.max(0.08, cur.dur * (1 + x * gd)), e = cur.e + y * ge * dt, c = cost(st, fs2, make(o.id, d, e)) / full2 + plus + slack(e); if (c < cur.c - 0.0005) { cur = { id: o.id, dur: d, e, c }; go = true; } } }
       return cur;
     };
-    tries.sort((p, r) => p.c - r.c);
     const mid = Math.max(1, size(this.small.draw(still, 0)));
-    tries = tries.slice(0, 18).map((o) => climb(this.small, less, o, mid, [[0.25, 2], [0.12, 1], [0.06, 0.5]])).sort((p, r) => p.c - r.c);
+    // Every move first finds its own best length and time, still on the tiny maps; only then are they compared.
+    tries = tries.map((o) => climb(this.tiny, least, o, Z, [[0.3, 3], [0.15, 1.5]])).sort((p, r) => p.c - r.c).filter((o, i, all) => !all.slice(0, i).some((t) => t.id === o.id && Math.abs(t.e - o.e) < dt * 2 && Math.abs(Math.log(t.dur / o.dur)) < 0.2)).slice(0, 18).map((o) => climb(this.small, less, o, mid, [[0.25, 2], [0.12, 1], [0.06, 0.5]])).sort((p, r) => p.c - r.c);
     // The closest few again, sharper and with finer times.
     const use = win.length <= 16 ? win : win.filter((_, i) => i % 2 === 0); let top = { id: '', dur: 0.5, e: cutAt, c: Infinity }, plain = Infinity;
     for (const t of steps) { const c = cost(this.big, use, make('', 0.5, t)); if (c < plain) { plain = c; top = { id: '', dur: 0.5, e: t, c: c - ((half2 >= 3 ? 0.02 : half2 === 2 ? 0.12 : 0.35) + (0.005 + 0.03 * calm) * use.length) * full }; } }
