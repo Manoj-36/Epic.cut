@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Reads one video file from a link for the app. Runs in a closed frame without access to the app or its files. Its own rules: it may only fetch. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1lVpaKI393qVxwSMo8/PcogtT4GxOV5EWBVYr7KrG0M='; connect-src https: http:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Link</title>
+</head>
+<body><script>
+const say = (m) => parent.postMessage(m, '*');
+let began = false;
+document.addEventListener('securitypolicyviolation', () => say({ why: 'host' }));
+addEventListener('message', async (e) => {
+  if (e.source !== parent || began || typeof e.data?.url !== 'string') return;
+  began = true;
+  const { url, limit } = e.data;
+  try {
+    const r = await fetch(url, { mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' }), type = (r.headers.get('content-type') || '').split(';')[0], size = +r.headers.get('content-length') || 0;
+    if (!r.ok) return say({ why: 'closed' });
+    const file = /\.(mp4|m4v|mov|webm|mkv)$/i.test(new URL(r.url || url).pathname);
+    if (!type.startsWith('video/') && !(file && !type.startsWith('text/'))) { r.body?.cancel(); return say({ why: 'page' }); }
+    if (size > limit) { r.body?.cancel(); return say({ why: 'big' }); }
+    const parts = [], from = r.body.getReader(); let got = 0;
+    for (;;) { const { done, value } = await from.read(); if (done) break; parts.push(value); got += value.length; if (got > limit) { from.cancel(); return say({ why: 'big' }); } say({ at: size ? got / size : 0 }); }
+    say({ blob: new Blob(parts, { type: type.startsWith('video/') ? type : 'video/mp4' }) });
+  } catch { say({ why: 'closed' }); }
+});
+say({ ready: true });
+</script></body>
+</html>

@@ -61,7 +61,7 @@ export const describe = (s: Seen, trace?: (...x: unknown[]) => void): Omit<Study
     // Words that appear change some of the picture, a new shot changes most of what can be seen.
     if (moved(a, b) < 0.4) return false;
     const q = sameShapes(a, b, z);
-    if (q < 0.55) return true;
+    if (q < 0.68) return true;
     const ta = toneOf(a, z, whole), tb = toneOf(b, z, whole), other = ta.kind !== tb.kind || Math.abs(crispOf(a, z, whole) - crispOf(b, z, whole)) > 0.5 || Math.abs(dotsIn(s.big, a.t - 0.3, a.t) - dotsIn(s.big, b.t, b.t + 0.3)) > 0.4;
     trace?.('same shapes', b.t, q, other); if (other) looks.push(c.b);
     return !other && dist(a, b) > 0.22 && c.b - c.a < 3;

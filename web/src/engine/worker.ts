@@ -500,7 +500,9 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
   cancel: async (_id, other: number) => { cancels.add(other); return true; },
   demo: async (id) => makeDemo((v) => self.postMessage({ type: 'progress', id, value: v }), device.tier === 'low' || (!device.draw && device.tier === 'mid')),
   scan: async (id, aid: string) => { await eng.needCutout(); const cut = eng.comp.cutout; return scanClip(eng.medias.get(aid)!, cut && ((c) => cut.look(c)), (v) => self.postMessage({ type: 'progress', id, value: v }), () => cancels.has(id)); },
-  study: async (id, aid: string) => studyVideo(eng.medias.get(aid)!, (v) => self.postMessage({ type: 'progress', id, value: v }), () => cancels.has(id)),
+  study: async (id, aid: string, base: string) => studyVideo(eng.medias.get(aid)!, base, (v) => self.postMessage({ type: 'progress', id, value: v }), () => cancels.has(id)),
+  /** Studies a file that never becomes part of the project: it is read where it lies, and nothing of it is kept. */
+  studyFile: async (id, blob: Blob, name: string, base: string) => { const m = await Media.open(blob, name); try { return await studyVideo(m, base, (v) => self.postMessage({ type: 'progress', id, value: v }), () => cancels.has(id)); } finally { m.close(); } },
 };
 
 const waiting = new Map<number, (v: { l: Float32Array; r: Float32Array; rate: number } | null) => void>();

@@ -226,7 +226,7 @@ export const findLayers = (f: Moment[], big: Big[], z: Size, cuts: { a: number; 
     const parts = run.filter((e) => good(e) && outline(f, z, e.r, e.i, e.i + 1) > 0.72);
     if (parts.length === run.length && run.every((e, i) => !i || overlap(e.r, run[i - 1].r) < areaOf(e.r) * 0.1)) continue;
     for (let s = 0; s < run.length - 1; s++) {
-      let done = false;
+      let done = false; if (inSoft(run[s].i) || inSoft(run[s].i + 1)) continue; // a wipe or a slide of the whole picture
       for (let e = Math.min(run.length - 1, s + Math.round(fps * 0.8)); e >= s + 2; e--) {
         const a = run[s].i - 1, b = Math.min(n - 1, run[e].i), c = change(f, z, a, b, () => 3);
         if (!c || c.full || c.hole || !large(c.r) || c.sharp < 3 || c.solid < 0.62 || c.fill < 0.7 || c.out > 0.06) continue;
@@ -248,7 +248,7 @@ export const findLayers = (f: Moment[], big: Big[], z: Size, cuts: { a: number; 
     if (used.has(e.i)) continue;
     if (e.full) { if (mine.some((c) => !c.soft && c.b === e.i)) steps.push({ i: e.i, from: e.i - 1, r: e.r, kind: 'all', anim: '', settled: e.i }); continue; }
     if (e.hole) { steps.push({ i: e.i, from: e.i - 1, r: e.r, kind: 'hole', anim: '', settled: e.i }); continue; }
-    if (good(e)) steps.push({ sure: e.sharp >= 5 && e.fill > 0.95 && e.solid > 0.8 && e.out < 0.02, i: e.i, from: e.i - 1, r: e.r, kind: 'box', anim: '', settled: e.i });
+    if (good(e)) steps.push({ sure: e.sharp >= 4 && e.fill > 0.95 && e.solid > 0.75 && e.out < 0.02, i: e.i, from: e.i - 1, r: e.r, kind: 'box', anim: '', settled: e.i });
   }
   for (const c of mine) if (c.soft) steps.push({ i: c.b, from: c.a, r: { x0: 0, y0: 0, x1: z.w, y1: z.h }, kind: 'all', anim: '', settled: c.b }); else if (!steps.some((s) => s.i === c.b)) steps.push({ i: c.b, from: c.a, r: { x0: 0, y0: 0, x1: z.w, y1: z.h }, kind: 'all', anim: '', settled: c.b });
   steps.sort((a, b) => a.i - b.i);
@@ -311,7 +311,8 @@ export const findLayers = (f: Moment[], big: Big[], z: Size, cuts: { a: number; 
   for (let i = 0; i <= n; i++) {
     let plain = false, luma = 0;
     if (i < n) {
-      const on = layers.filter((l) => i >= l.a && i < l.b), m = f[i].m; let lo = 255, hi = 0, c = 0, s = 0, odd = 0; const h = new Uint32Array(256);
+      const on = layers.filter((l) => i >= l.a && i < l.b), m = f[i].m; if (from >= 0 && on.some((l) => i < l.settled)) { sum += sum / Math.max(1, i - from); continue; } // while a layer is on its way in, what is behind it stays as it was
+      let lo = 255, hi = 0, c = 0, s = 0, odd = 0; const h = new Uint32Array(256);
       for (let y = 1; y < z.h; y += 3) for (let x = 1; x < z.w; x += 3) { if (on.some((l) => x >= l.r.x0 - 2 && x < l.r.x1 + 2 && y >= l.r.y0 - 2 && y < l.r.y1 + 2)) continue; const v = m[y * z.w + x]; h[v]++; c++; s += v; }
       if (c > 6) { let q = 0; for (let v = 0; v < 256; v++) { q += h[v]; if (q > c * 0.06 && lo === 255) lo = v; if (q >= c * 0.94) { hi = v; break; } } plain = hi - lo < 9; luma = s / c; void odd; } else if (on.length) { plain = true; luma = from >= 0 ? sum / Math.max(1, i - from) : 0; }
     }

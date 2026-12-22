@@ -77,7 +77,7 @@ export const typeOf = (n) => TYPES[n.split('.').pop()] ?? '';
 const startFront = (target) => new Promise((ok) => {
   const front = { log: [], offline: false };
   const s = http.createServer((q, r) => {
-    if (q.url.startsWith('/__media/')) { const f = path.join(MEDIA, path.basename(decodeURIComponent(q.url))); if (!fs.existsSync(f)) { r.writeHead(404).end(); return; } r.writeHead(200, { 'content-type': typeOf(f) || 'application/octet-stream', 'content-length': fs.statSync(f).size }); fs.createReadStream(f).pipe(r); return; }
+    if (q.url.startsWith('/__media/')) { const f = path.join(MEDIA, path.basename(decodeURIComponent(q.url))); if (!fs.existsSync(f)) { r.writeHead(404).end(); return; } r.writeHead(200, { 'access-control-allow-origin': '*', 'content-type': typeOf(f) || 'application/octet-stream', 'content-length': fs.statSync(f).size }); fs.createReadStream(f).pipe(r); return; }
     front.log.push(q.url);
     if (front.offline) { q.socket.destroy(); return; }
     const t = new URL(q.url, target);

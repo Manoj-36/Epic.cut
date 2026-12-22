@@ -1,6 +1,8 @@
 // The project document. Plain JSON, no classes: it is saved to IndexedDB, sent to
 // the engine worker, and read by the phone apps exactly as it is.
 
+import type { Template } from './template.ts';
+
 export type AssetKind = 'video' | 'image' | 'audio';
 
 export interface Asset {
@@ -109,6 +111,7 @@ export interface Project {
   tracks: Track[]; // back to front for visual tracks; audio tracks after them
   markers: number[];
   thumb?: string;
+  template?: Template; // what the open places came from, so it can be fitted to other music
 }
 
 let n = 0;

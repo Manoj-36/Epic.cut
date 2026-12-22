@@ -26,13 +26,25 @@ self.addEventListener('activate', (e) => e.waitUntil((async () => {
 
 self.addEventListener('message', (e) => { if (e.data === 'update') self.skipWaiting(); });
 
+const shared = async (r) => {
+  try {
+    const d = await r.formData(), f = d.get('video'), text = [d.get('url'), d.get('text')].filter((x) => typeof x === 'string' && x).join(' ').match(/https?:\/\/\S+/)?.[0] ?? '';
+    await caches.delete('epic-share');
+    const c = await caches.open('epic-share'), file = f instanceof File && f.size ? f : new Blob([]);
+    await c.put(`${HOME}shared-video`, new Response(file, { headers: { 'content-type': file.type || 'video/mp4', 'x-name': encodeURIComponent(f?.name || 'video.mp4'), 'x-text': encodeURIComponent(text) } }));
+  } catch { /* the app then opens without it */ }
+  return Response.redirect(`${HOME}?shared`, 303);
+};
+
 self.addEventListener('fetch', (e) => {
   const r = e.request, url = new URL(r.url);
   if (url.protocol === 'blob:' || url.protocol === 'data:') return;
+  // A video shared to the installed app from another one. It stays on the device: put down for a moment, then the app picks it up and removes it.
+  if (r.method === 'POST' && r.mode === 'navigate' && url.href === `${HOME}share`) { e.respondWith(shared(e.request)); return; }
   if (r.method !== 'GET' || url.origin !== self.location.origin) { e.respondWith(Response.error()); return; }
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    const hit = await cache.match(r.mode === 'navigate' ? HOME : url.origin + url.pathname);
+    const hit = await cache.match(r.mode === 'navigate' && r.destination !== 'iframe' ? HOME : url.origin + url.pathname);
     if (hit) return hit;
     // Only the app's own folder, and only without anything added to the address.
     if (!url.href.startsWith(HOME) || url.search) return Response.error();

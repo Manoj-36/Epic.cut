@@ -5,10 +5,11 @@ import { type Plugin, defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
 // What the built page may do. No address outside the app is allowed, so even a mistake in the code cannot send a file away.
+// The one frame it may open is its own link.html, which reads a video from a pasted link and has no access to the app.
 const POLICY = [
   "default-src 'none'", "script-src 'self' 'wasm-unsafe-eval' blob:", "worker-src 'self' blob:", "connect-src 'self' blob: data:",
   "img-src 'self' blob: data:", "media-src 'self' blob: data:", "font-src 'self' data:", "style-src 'self' 'unsafe-inline'",
-  "manifest-src 'self'", "base-uri 'none'", "form-action 'none'", "frame-src 'none'", "object-src 'none'",
+  "manifest-src 'self'", "base-uri 'none'", "form-action 'none'", "frame-src 'self'", "object-src 'none'",
 ].join('; ');
 
 const walk = (d: string): string[] => readdirSync(d).flatMap((n) => { const f = join(d, n); return statSync(f).isDirectory() ? walk(f) : [f]; });

@@ -240,7 +240,7 @@ const entries = (f: Feat[], d: Float32Array, frames: (s: number) => number): Ent
     let best: Entry | null = null;
     for (const [side, anim] of [[3, 'fromtop'], [1, 'frombottom'], [0, 'left'], [2, 'right']] as const) {
       const m = (k: number) => at(k)[side]; if (m(i) < 0.25 || (i > 0 && m(i - 1) > m(i) - 0.2)) continue;
-      let k = i, end = -1; while (k < reach) { if (m(k + 1) > m(k) + 0.03) break; k++; if (m(k) < 0.05) { end = k; break; } }
+      let k = i, end = -1, rest = 0; while (k < reach) { if (m(k + 1) > m(k) + 0.03 || (m(k) < 0.95 && m(k + 1) > m(k) - 0.02 && ++rest > 1)) break; k++; if (m(k) < 0.05) { end = k; break; } }
       if (end < 0 || (end - i < 2 && m(i) > 0.85)) continue;
       // What can be seen is as bright as it will be; in a fade everything is dark at first.
       const p = Array.from({ length: end - i }, (_, q) => i + q).find((q) => m(q) < 0.8 && m(q) > 0.1); if (p === undefined) continue;

@@ -1,0 +1,79 @@
+import path from 'node:path';
+import { imp, template } from '../build.mjs';
+import { MEDIA, OUT, sleep } from '../lib.mjs';
+/** Every name in every storage of the page, and how many bytes the private files take. */
+const stored = (t) => t.ev(async () => {
+  const out = { files: [], bytes: 0, caches: [], records: {}, local: Object.keys(localStorage) };
+  const walk = async (d, p) => { for await (const [n, h] of d.entries()) if (h.kind === 'directory') await walk(h, `${p}${n}/`); else { const f = await h.getFile(); out.files.push(p + n); out.bytes += f.size; } };
+  try { await walk(await navigator.storage.getDirectory(), ''); } catch { /* none here */ }
+  for (const k of await caches.keys()) if (!k.startsWith('epic-cut-')) out.caches.push(k);
+  for (const { name } of await indexedDB.databases()) { const db = await new Promise((r) => { const q = indexedDB.open(name); q.onsuccess = () => r(q.result); }); for (const s of db.objectStoreNames) out.records[`${name}/${s}`] = await new Promise((r) => { const q = db.transaction(s).objectStore(s).getAllKeys(); q.onsuccess = () => r(q.result.map(String)); }); db.close(); }
+  return out;
+});
+const choose = async (t, press, file) => { const [c] = await Promise.all([t.page.waitForFileChooser({ timeout: 20000 }), press()]); await c.accept([path.join(MEDIA, file)]); };
+const until = (t, f, ms = 60000, ...a) => t.page.waitForFunction(f, { timeout: ms, polling: 200 }, ...a);
+const shot = (t, n) => t.page.screenshot({ path: path.join(OUT, `tpl-${t.d.w}-${n}.png`) });
+const settled = async (t) => { await sleep(1200); return stored(t); };
+
+const fromHome = async (t) => {
+  await until(t, () => /Pick a video/.test(document.body.textContent));
+  const before = await settled(t); await shot(t, '1-home');
+  await choose(t, () => t.ui.press(/^Pick a video/), 'reel.mp4');
+  await until(t, () => document.querySelector('.fx-found, .fx-stopped')); await sleep(600);
+  const said = await t.ev(() => document.querySelector('.fx-found, .fx-stopped').innerText); t.measure('found', said.split('\n').filter(Boolean).slice(0, 12)); await shot(t, '2-found');
+  t.check('says what was found', /4 shots|3 shots/.test(said) && /2 panels/.test(said) && /1 picture on top/.test(said), said);
+  t.check('nothing of the video is stored after the study', JSON.stringify(await settled(t)) === JSON.stringify(before), { before, now: await stored(t) });
+  t.check('the project has no such file', (await t.ev(() => epic.get().project.assets.length)) === 0);
+  return before;
+};
+const useIt = async (t) => { await t.ui.press(/^Use it now/); await until(t, () => window.epic.get().view === 'editor' && window.epic.get().project.tracks.some((k) => k.clips.some((c) => c.place))); await sleep(900); };
+
+export default {
+  fromHome: Object.assign(fromHome, { open: { editor: false } }),
+  fill: Object.assign(async (t) => {
+    await fromHome(t); await useIt(t); await shot(t, '3-places');
+    const p = await t.ev(() => epic.get().project), rows = template.placesOf(p); t.measure('places', rows.map((r) => [r.n, +r.dur.toFixed(2), r.box]));
+    t.check('six places', rows.length === 6, rows.length);
+    const px = await t.ev(async (at) => { const o = []; for (const x of at) o.push((await T.look(x, 90, 160))); return o; }, [0.5, 2.2, 3.5]); t.check('open places are drawn', px.every((q) => q.sd > 3), px.map((q) => q.sd));
+    const txt = JSON.stringify(p.template); t.check('the template holds numbers and names only', !/data:|blob:/.test(txt) && txt.length < 20000, txt.length);
+    // Too few files, then the rest, then one place on its own.
+    await choose(t, () => t.ui.press(/^Choose clips/), 'astro.png'); await until(t, () => epic.get().project.tracks.flatMap((k) => k.clips).some((c) => c.place && c.assetId)); await sleep(700);
+    let r = template.placesOf(await t.ev(() => epic.get().project)); t.check('one file goes into the first place', r[0].assetId && r.slice(1).every((x) => !x.assetId), r);
+    await t.ui.press(/^Repeat mine/); await sleep(400); r = template.placesOf(await t.ev(() => epic.get().project)); t.check('repeat fills the rest', r.every((x) => x.assetId), r); await shot(t, '4-filled');
+    await t.ev(() => epic.act && document.querySelector('[aria-label^="Place 3"]').click()); await sleep(300);
+    await choose(t, () => t.ui.press(/^From this device/), 'hd.mp4'); await until(t, () => { const c = epic.get().project.tracks.flatMap((k) => k.clips).find((x) => x.place?.n === 3); return c && epic.get().project.assets.find((a) => a.id === c.assetId)?.name === 'hd.mp4'; });
+    const c = (await t.ev(() => epic.get().project)).tracks.flatMap((k) => k.clips).find((x) => x.place?.n === 3), a = (await t.ev(() => epic.get().project)).assets.find((x) => x.name === 'hd.mp4'), w = a.width * (1 - c.crop.l - c.crop.r), h = a.height * (1 - c.crop.t - c.crop.b);
+    t.check('the file is cropped to the shape of its place', Math.abs(w / h - c.place.aspect) < 0.01, [w / h, c.place.aspect]); t.check('it keeps its time', Math.abs(c.dur - rows[2].dur) < 0.01, c.dur);
+    await shot(t, '5-one'); t.check('no complaints', !(await t.ev(() => T.toasts())).some((x) => /could not|failed/i.test(x)), await t.ev(() => T.toasts()));
+  }, { open: { editor: false } }),
+  async stopAndErrors(t) {
+    await t.ev(() => epic.set({ view: 'editor', panel: 'templates', sheet: 'templates' })); await sleep(500); const before = await settled(t);
+    await choose(t, () => t.ui.press(/^Choose a video/), 'long.mp4'); await until(t, () => document.querySelector('.fx-work')); await sleep(700); await t.ui.press(/^Stop$/); await sleep(1500);
+    t.check('stops', !(await t.ev(() => !!document.querySelector('.fx-work')))); t.check('nothing left after stopping', JSON.stringify(await settled(t)) === JSON.stringify(before));
+    await choose(t, () => t.ui.press(/^Choose a video/), 'noise.mp4'); await until(t, () => document.querySelector('.fx-stopped')); t.measure('broken file', await t.ev(() => document.querySelector('.fx-stopped').innerText)); t.check('nothing left after an error', JSON.stringify(await settled(t)) === JSON.stringify(before));
+  },
+  async ownVideoStays(t) {
+    const [a] = await imp(t, 'reel.mp4'); await t.ev(() => epic.set({ view: 'editor', panel: 'templates', sheet: 'templates' })); await sleep(2500); const before = await settled(t);
+    await t.ui.press(/^Study reel/); await until(t, () => document.querySelector('.fx-found')); await t.ui.press(/^Discard/); const now = await settled(t);
+    t.check('the person\'s own copy is untouched', JSON.stringify(now) === JSON.stringify(before) && (await t.ev((id) => epic.get().project.assets.some((x) => x.id === id), a.id)), { before, now });
+  },
+  async links(t) {
+    await t.ev(() => epic.set({ view: 'editor', panel: 'templates', sheet: 'templates' })); await sleep(400);
+    const paste = async (u) => { await t.ev((v) => { const i = document.querySelector('.fx-link input'), set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, v); i.dispatchEvent(new Event('input', { bubbles: true })); }, u); await sleep(150); await t.ui.press(/^Read it/); };
+    const n = t.outside.length, seen = t.front.log.length;
+    await paste('https://www.instagram.com/reel/abc123/'); await until(t, () => document.querySelector('.fx-stopped')); const ig = await t.ev(() => document.querySelector('.fx-stopped').innerText); t.measure('instagram', ig);
+    t.check('says to save the video first', /Save the video to your phone first/.test(ig), ig); t.check('asks the network for nothing', t.outside.length === n && !t.front.log.slice(seen).some((x) => /link\.html/.test(x)));
+    await paste(`${t.front.url}__media/reel.mp4`); await until(t, () => document.querySelector('.fx-found, .fx-stopped') && !document.querySelector('.fx-work')); t.check('a link to a video file is read and studied', await t.ev(() => !!document.querySelector('.fx-found')), await t.ev(() => document.querySelector('.fx-stopped')?.innerText)); await t.ui.press(/^Discard/);
+    await paste(`${t.front.url}index.html`); await until(t, () => document.querySelector('.fx-stopped')); t.measure('page link', await t.ev(() => document.querySelector('.fx-stopped').innerText));
+    t.check('the frame is gone', !(await t.ev(() => !!document.querySelector('iframe'))));
+  },
+  shared: Object.assign(async (t) => {
+    // The service worker only runs in the built app, so what it leaves is put there by hand (tests/browser/offline.mjs covers the worker).
+    const before = await settled(t);
+    await t.ev(async () => { const b = await (await fetch('/__media/reel.mp4')).blob(), c = await caches.open('epic-share'); await c.put(new URL('shared-video', document.baseURI).href, new Response(b, { headers: { 'content-type': 'video/mp4', 'x-name': 'my%20reel.mp4', 'x-text': '' } })); });
+    await t.page.goto(`${t.front.url}?shared`, { waitUntil: 'load' }); await until(t, () => document.querySelector('.fx-work, .fx-found')); t.check('the shared copy is gone as soon as the study starts', !(await t.ev(() => caches.has('epic-share'))));
+    await until(t, () => document.querySelector('.fx-found')); await t.page.keyboard.press('Escape'); t.check('nothing left', JSON.stringify(await settled(t)) === JSON.stringify(before), await stored(t));
+    // A page closed in between leaves the copy behind; the next start clears it.
+    await t.ev(async () => { const c = await caches.open('epic-share'); await c.put(new URL('shared-video', document.baseURI).href, new Response('x')); }); await t.page.goto(t.front.url, { waitUntil: 'load' }); await sleep(1500); t.check('the next start clears a left copy', !(await t.ev(() => caches.has('epic-share'))));
+  }, { open: { editor: false } }),
+};
