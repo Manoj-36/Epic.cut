@@ -8,7 +8,7 @@ import { type Look, type Yuv, dimOf, lookOf } from './look.ts';
 import { layoutText } from '../../engine/text.ts';
 import { type Clip, DEFAULT_TEXT, type TextStyle } from '../../core/model.ts';
 import { type Ink, MAP, Mover, type Seen as Shown, clipOf, seenIn } from './moves.ts';
-import { type Nets, openNets } from './nets.ts';
+import { type Nets, helpers, openNets } from './nets.ts';
 import { type Box, type Frame, type Patch, cut, distance, frameOf, hex, inkBox, median } from './pixels.ts';
 import { Reader, type Reading } from './read.ts';
 import { type FontFit, fontsOf, inkOf, matchOf, styleOf } from './style.ts';
@@ -23,9 +23,9 @@ export interface Track { hits: { i: number; b: Line }[]; box: Box; from: number;
 export interface Seen { track: Track; look: Look; read: Reading; font: FontFit; px: number; start: number; end: number; ink: { cx: number; cy: number; w: number; h: number }; base: number; early: number; twins: Look[]; clear: [number, number][]; votes: { text: string; v: number }[] } // px: frame pixels for each mask pixel; ink in frame pixels along the line; base: baseline across the line; early: first sign of it; twins: other looks at the same line; clear: how plainly the letters stand out, by frame; votes: every reading of this line
 
 /** Does the jobs in their order, but begins the next one while the one before it waits for the nets or for frames. */
-const inTurn = async (jobs: (() => Promise<void>)[], told: (v: number) => void) => {
+const inTurn = async (jobs: (() => Promise<void>)[], told: (v: number) => void, many = 2) => {
   let n = 0, done = 0; const one = async () => { while (n < jobs.length) { await jobs[n++](); told(++done / jobs.length); } };
-  await Promise.all([one(), one()]);
+  await Promise.all(Array.from({ length: many }, one));
 };
 
 export class TextStudy {
@@ -48,11 +48,11 @@ export class TextStudy {
   /** Lets go of everything, at any time. */
   close() { this.closed = this.ended = true; this.wake?.(); this.ready.then((n) => n.close(), () => {}); this.frames = []; }
   private search(nets: Nets) {
-    const F = this.frames; let side = this.o.side ?? F[0].w;
+    const F = this.frames; let side = this.o.side ?? F[0].w, wholes = 0; // the first looks include the time the net needs to get going
     return (this.walk ??= follow(F, async (i) => { while (F.length <= i && !this.ended) await new Promise<void>((r) => { this.wake = r; }); if (this.closed) throw new Error('cancelled'); return F.length > i; }, async (f, y0, y1, whole) => {
       const { lines, ms } = await nets.find(f, Math.min(side, whole ? 9999 : f.w * (this.slow ? 0.67 : 0.8)), y0, y1);
       // A slow device looks at smaller pictures: very small letters may be missed there, but it is done in a third of the time.
-      if (!this.o.side && !this.slow && whole && ms > 800) { this.slow = true; side = Math.round(f.w * 0.8); } return lines;
+      if (whole && ++wholes > 2 && !this.o.side && !this.slow && ms > 800) { this.slow = true; side = Math.round(f.w * 0.8); } return lines;
     }, () => this.slow, (i) => { this.at = i; this.told?.(); }));
   }
   private told: (() => void) | null = null;
@@ -61,7 +61,7 @@ export class TextStudy {
     const F = this.frames, log = this.o.log ?? (() => {}), stop = () => { if (cancelled()) throw new Error('cancelled'); }, t0 = performance.now();
     this.ended = true; this.wake?.(); if (!F.length) { this.close(); return []; }
     Mover.note = this.o.log ? (x) => log('edge', x) : null;
-    const nets = await this.ready, reader = new Reader(nets, this.o.languages ?? ['kn']);
+    const nets = await this.ready, pair = helpers(nets, this.o.base), reader = new Reader(pair, this.o.languages ?? ['kn']);
     try {
       const from = this.at; this.told = () => { progress(((this.at - from) / Math.max(1, F.length - from)) * 0.3); if (cancelled()) this.close(); };
       const { tracks, looks, area } = (await this.early) ?? (await this.search(nets)), slow = this.slow; this.told = null; stop();
@@ -80,7 +80,7 @@ export class TextStudy {
       for (const [k, t] of order.entries()) {
         stop(); let s = this.again(t, read);
         // While the nets and the decoder work on this line, the next one is begun. If it turns out to be known, that was for nothing.
-        if (!s) { const p = begin(t), next = order.slice(k + 1, k + 5).find((q) => !this.again(q, read)); if (next) void begin(next); s = await p; }
+        if (!s) { const p = begin(t), next = order.slice(k + 1, k + 8).filter((q) => !this.again(q, read)); for (const q of next.slice(0, pair.many)) void begin(q); s = await p; }
         begun.delete(t); if (s) { s.early = Math.min(s.early, firsts.get(t) ?? 1e9); read.push(s); }
         progress(0.3 + ((k + 1) / worth.length) * 0.35);
       }
@@ -89,12 +89,12 @@ export class TextStudy {
       // Doubtful lines get a second look, at the moments where their letters stood out best; and lines that turned out to stand much longer, at
       // moments spread over all of it, because a picture that rests behind them can pass for an outline or a shadow.
       await inTurn([...seen.entries()].map(([k, s]) => async () => {
-        stop(); const plainly = s.clear.filter((c) => c[1] > 0.7), longer = s.track.to - s.track.from + 1 > was.get(s.look)! * 2 && plainly.length > 5 && s.read.conf > 0.85 && (!slow || !!s.look.edge); if ((s.read.conf > 0.9 && s.font.fit > 0.6 && !longer) || s.clear.length < 4 || s.read.conf * s.look.score < 0.15) return;
+        stop(); const plainly = s.clear.filter((c) => c[1] > 0.7), longer = s.track.to - s.track.from + 1 > was.get(s.look)! * 2 && plainly.length > 5 && s.read.conf > 0.85 && (!slow || !!s.look.edge); if ((s.read.conf > 0.9 && (s.font.fit > 0.6 || (s.read.conf > 0.93 && s.track.box.h < F[0].w * 0.045)) && !longer) || s.clear.length < 4 || s.read.conf * s.look.score < 0.15) return;
         const best = [...s.clear].sort((a, b) => b[1] - a[1]), pick: number[] = longer ? [0.4, 0.05, 0.95, 0.7].map((q) => plainly[Math.round(q * (plainly.length - 1))][0]) : []; for (const [i] of best) if (pick.length < 4 && pick.every((q) => Math.abs(q - i) > 1)) pick.push(i);
         const t = await this.understand({ ...s.track, ref: pick[0] }, reader, worth.filter((o) => o.ref !== s.track.ref || o.box !== s.track.box), pick); if (t && (longer && plain(t.read.text) === plain(s.read.text) ? t.font.fit > s.font.fit - 0.15 : t.read.conf + t.font.fit > s.read.conf + s.font.fit + 0.03)) seen[k] = { ...t, track: s.track, start: s.start, end: s.end, early: s.early, clear: s.clear, votes: [...t.votes, ...s.votes] };
         // What looked like an outline over one picture and is gone over several was the picture.
         else if (t && longer && s.look.edge && !s.look.hollow && !t.look.edge && t.look.score > 0.6 && plain(t.read.text) === plain(s.read.text)) s.look = { ...s.look, edge: t.look.edge, edgeW: t.look.edgeW, fill: t.look.fill };
-      }), (v) => progress(0.65 + v * 0.05));
+      }), (v) => progress(0.65 + v * 0.05), pair.many + 1);
       log('time', { twice: Math.round(performance.now() - t0) }); log('lines', seen.map((s) => [s.read.text, s.read.conf.toFixed(2), s.font.font, s.font.weight, s.font.fit.toFixed(2), s.look.score.toFixed(2)].join(' | ')));
       const blocks = this.blocks(seen), out: FoundText[] = [], whole: { ls: Seen[]; f: FoundText }[] = [];
       const sure = blocks.filter((b) => !b.every((l) => l.read.conf < 0.62 && (l.read.script === 'latin' ? plain(l.read.text).length < 6 : false))); // a few doubtful signs are more likely part of the picture
@@ -109,7 +109,7 @@ export class TextStudy {
       log('done', { ms: performance.now() - t0 });
       progress(1);
       return settle(out);
-    } finally { this.close(); this.big.clear(); }
+    } finally { this.close(); pair.close(); this.big.clear(); }
   }
 
   /** Size of the project these texts are for. */

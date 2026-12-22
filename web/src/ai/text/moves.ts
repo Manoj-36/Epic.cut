@@ -119,7 +119,7 @@ export class Mover {
       // When this move is as good as over, as a share of its own length.
       const N = 16, v = Array.from({ length: N }, (_, i) => between(this.big.draw(make(id, 1, 0), out ? -(i + 0.5) / N : (i + 0.5) / N), A) / S);
       let i1 = N - 1; while (i1 > 0 && v[i1 - 1] < 0.14) i1--; const v1 = Math.max(0.12, (i1 + 0.5) / N); const seen2: Try[] = [], wild = FAR.has(id) || RARE.has(id);
-      for (const d of [0.15, 0.22, 0.3, 0.4, 0.5, 0.6, 0.72, 0.86, 1.05, 1.3]) if (v1 * d < span * 2.2 + 0.25) for (const s of wild ? [-3, -2.2, -1.5, -0.8, 0, 0.8, 1.5] : [-1.5, 0, 1.5]) { const e = T1 - sign * v1 * d + s * dt, c = cost(this.tiny, least, make(id, d, e)) / Z + slack(e); seen2.push({ id, dur: d, e, c: c + odd(id) * least.length }); }
+      for (const d of [0.15, 0.24, 0.38, 0.58, 0.85, 1.25]) if (v1 * d < span * 2.2 + 0.25) for (const s of wild ? [-3, -2.2, -1.5, -0.8, 0, 0.8, 1.5] : [-1.5, 0, 1.5]) { const e = T1 - sign * v1 * d + s * dt, c = cost(this.tiny, least, make(id, d, e)) / Z + slack(e); seen2.push({ id, dur: d, e, c: c + odd(id) * least.length }); }
       // More than one starting point for moves that cross the picture or turn, because a near miss can look worse than something quite different.
       seen2.sort((p, r) => p.c - r.c); const took: Try[] = [];
       for (const t of seen2) { if (took.length >= (wild ? 3 : 1)) break; if (took.every((o) => Math.abs(Math.log(t.dur / o.dur)) > 0.15 || Math.abs(t.e - o.e) > dt * 2)) took.push(t); }

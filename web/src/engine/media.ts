@@ -247,7 +247,7 @@ export class FrameSource implements Source {
 
   private notify() { if (!this.wake.length) return; const w = this.wake; this.wake = []; for (const f of w) f(); }
   poke() { this.notify(); }
-  private wait() { return new Promise<void>((r) => { const k = setTimeout(r, 500); this.wake.push(() => { clearTimeout(k); r(); }); }); }
+  private wait(ms = 500) { return new Promise<void>((r) => { const k = setTimeout(r, ms); this.wake.push(() => { clearTimeout(k); r(); }); }); }
   private at(t: number) { return Math.max(this.m.first, t) + this.m.base; }
 
   want(t: number) { this.aim(this.at(t)); }
@@ -321,17 +321,23 @@ export class FrameSource implements Source {
       if (this.errors > 3) return;
       if (performance.now() - this.heard > 6000) return; // nothing came back for six seconds: the nearest picture stands in
       if (this.seek === null && !this.turning && this.settled(x, us, want?.sequenceNumber ?? 0)) return;
-      await this.wait();
+      await this.wait(this.passed(us) ? 40 : 500);
       this.pump();
     }
   }
+  /** Later pictures are out, this one is not. Some files hold pictures that a decoder swallows. */
+  private passed(us: number) { const f = this.frames; return f.length > 1 && f[f.length - 1].timestamp > us + 400; }
+  private outOfOrder = false; private lastOut = -Infinity;
   private heard = 0; // when the decoder last gave a picture
   private settled(x: number, us: number, no: number) {
     const f = this.pick(x);
     if (f && Math.abs(f.timestamp - us) <= 400) return true;
     if (this.done) return true;
     // Given to the decoder, never came back, and later ones did: the picture is broken, so the nearest one stands in.
-    return !!f && this.fedNo >= no && !this.due.some((d) => Math.abs(d.us - us) <= 400) && this.frames[this.frames.length - 1].timestamp > us;
+    if (!f || this.fedNo < no || !this.passed(us)) return false;
+    // Or it is still listed as on its way, but the decoder, which gives pictures in their order, has rested since a later one. Where it gives them
+    // in the order of the file, a longer rest is needed to be sure. (Without this, such a picture held everything up for six seconds.)
+    return !this.due.some((d) => Math.abs(d.us - us) <= 400) || performance.now() - this.heard > (this.outOfOrder ? 400 : 70);
   }
 
   /** Cost of going to t from here, in seconds of decoding. */
@@ -355,6 +361,7 @@ export class FrameSource implements Source {
     this.heard = performance.now();
     const us = f.timestamp, i = this.due.findIndex((d) => Math.abs(d.us - us) <= 1);
     if (i < 0) { f.close(); return; } // left over from before a reset
+    if (us < this.lastOut) this.outOfOrder = true; this.lastOut = us;
     const n = this.due[i].n;
     this.due.splice(i, 1);
     // Some packets never give a picture. Forget them once enough later ones have.
@@ -397,7 +404,7 @@ export class FrameSource implements Source {
     try {
       const key = (await p.getKeyPacket(Math.max(0, at - this.back))) ?? (await p.getFirstKeyPacket());
       if (g !== this.gen || this.closed) return;
-      this.clear(); this.turning = false;
+      this.clear(); this.turning = false; this.lastOut = -Infinity;
       this.eof = this.flushed = this.done = false; this.fed = -Infinity; this.fedNo = -1; this.lastStrip = -Infinity;
       this.jump = this.back ? at : -Infinity; // starting early on purpose: do not hop back to the bad keyframe
       if (this.dec && this.dec.state !== 'closed') this.dec.reset(); else this.open();

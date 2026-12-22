@@ -68,7 +68,7 @@ const fitAll = (text: string, look: Look, box: [number, number, number, number],
   return out.sort((p, q) => q.fit - p.fit);
 };
 
-const TWINS: Record<string, string> = { '&': 'ES', '0': 'O', O: '0', '1': 'Il', l: 'I', I: 'l', '5': 'S', S: '5E', '8': 'B', '|': 'Il', '6': 'G', '€': 'E', $: 'S', '£': 'E', '@': 'a' };
+const TWINS: Record<string, string> = { '&': 'ES', '0': 'O', O: '0C', C: 'O', '1': 'Il', l: 'I', I: 'l', '5': 'S', S: '5E', '8': 'B', '|': 'Il', '6': 'G', '€': 'E', $: 'S', '£': 'E', '@': 'a' };
 /** The reading and font that together look most like the letters. Tries other readings, signs that are easily mixed up, and spaces. */
 export const matchOf = (text: string, others: string[], look: Look, script: Script): { text: string; font: FontFit } | null => {
   const lean = slantOf(look); let all = fontsOf(text, look, script, lean), best = all[0], out = text; if (!best) return null;
@@ -98,7 +98,7 @@ export const matchOf = (text: string, others: string[], look: Look, script: Scri
   const doubt = all.filter((f, i) => all.findIndex((o) => o.font === f.font) === i).slice(0, best.fit > 0.75 || out.length < 6 ? 1 : 4).map(fix).sort((a, b) => b.f.fit - a.f.fit)[0]; best = doubt.f; out = doubt.q;
   for (const q of [out.replace(/[\s.,'"`*•-]+$/, ''), out.replace(/^[\s.,'"`*•-]+/, '')]) if (q !== out && q.length > 1) attempt(q, 0);
   if (out !== start) { const f = fontsOf(out, look, script, lean)[0]; if (f.fit > best.fit) best = f; }
-  if (best.fit < 0.97 && best.fit > 0.4) for (let i = 0; i < out.length; i++) {
+  if (best.fit < 0.97 && best.fit > 0.33) for (let i = 0; i < out.length; i++) {
     const c = out[i], p = out[i - 1] ?? ' ', n = out[i + 1] ?? ' ', low = /[a-z]/.test(p) || /[a-z]/.test(n), num = /\d/.test(p) || /\d/.test(n), word = /[a-z]/i.test(p) || /[a-z]/i.test(n), letter = /[a-z]/i.test(c);
     for (const t of TWINS[c] ?? '') { if (/\d/.test(t) ? !num : t === 'l' ? !low || (p === ' ' && !low) : !word) continue; if (attempt(out.slice(0, i) + t + out.slice(i + 1), letter ? 0.012 : /\d/.test(c) ? 0 : -0.03)) break; }
   }
