@@ -31,10 +31,11 @@ try {
   }
   if (want('thing')) {
     const { p, c } = await clip(t, 'track-thing.mp4'), b = (at) => { const [x, y, s] = paths.thing(at), z = 216 * s * 0.5; return { t: at, box: [(0.5 + x) * W - z, (0.5 + y) * H - z * 0.8, (0.5 + x) * W + z, (0.5 + y) * H + z * 0.8] }; };
-    for (const marks of [[b(0.5)], [b(0.5), b(3.5)]]) { const { r, ms, all } = await run(t, c, 'object', marks), path = F.pathOf(r.found, r.picks, 'object'); console.log('object', marks.length, 'marks', { ms, all, gaps: F.gaps(path), weak: r.found.weak?.length }, JSON.stringify(against(p, c, path, paths.thing, 0, 3.95))); }
+    // The ground changes at 2.5 s, which is a cut: an object has to be marked again after one.
+    for (const marks of [[b(0.5)], [b(0.5), b(3.5)]]) { const { r, ms, all } = await run(t, c, 'object', marks), path = F.pathOf(r.found, r.picks, 'object'); console.log('object', marks.length, 'marks', { ms, all, gaps: F.gaps(path), weak: r.found.weak?.length }, JSON.stringify(against(p, c, path, paths.thing, 0, marks.length > 1 ? 3.95 : 2.45))); }
   }
   if (want('body')) {
-    const { c } = await clip(t, 'talk.mp4'), { r, ms, all } = await run(t, c, 'body'), path = F.pathOf(r.found, r.picks, 'body'); console.log('body on talk.mp4', { ms, all, seen: path.s.filter(Boolean).length, of: path.t.length, first: path.s.find(Boolean)?.map(Math.round) });
+const { p, c } = await clip(t, 'track-face.mp4'), { r, ms, all } = await run(t, c, 'body'); console.log('body (a half figure)', { ms, all, seen: r.found.people[0].parts.body.filter(Boolean).length }); for (const part of ['body', 'head']) console.log(' ', part, JSON.stringify(against(p, c, F.pathOf(r.found, r.picks, part), paths.one, 0, 5)));
   }
   const mem = await t.page.evaluate(async () => { const m = performance.measureUserAgentSpecificMemory; return m && crossOriginIsolated ? (await m.call(performance)).bytes / 1e6 : null; }).catch(() => null); console.log('memory', mem, 'errors', t.errors.slice(0, 4), 'outside', t.outside.length);
 } finally { await env.stop(); }

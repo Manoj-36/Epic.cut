@@ -45,7 +45,7 @@ const Layer = ({ host, c, marking }: { host: RefObject<HTMLDivElement | null>; c
         if (hit) { tick(); put({ mark: { t: s.boxes!.t, box: hit } }); } return;
       }
       try { e.setPointerCapture(v.pointerId); } catch { /* the pointer already left */ }
-      const b = here ? s.mark?.box ?? null : null, reach = 26 / k, corner = b && [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]].findIndex(([u, q]) => Math.hypot(u - x, q - y) < Math.min(reach, Math.max(10 / k, (b[2] - b[0]) * 0.45)));
+      const b = s.mark && Math.abs(s.mark.t - fileTime(clipNow(c.id)!)) < 1e-3 ? s.mark.box : null, reach = 26 / k, corner = b && [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]].findIndex(([u, q]) => Math.hypot(u - x, q - y) < Math.min(reach, Math.max(10 / k, (b[2] - b[0]) * 0.45)));
       from = { x, y, box: b, how: b && corner !== null && corner >= 0 ? `c${corner}` : b && x > b[0] && x < b[2] && y > b[1] && y < b[3] ? 'move' : 'new' };
     };
     const move = (v: PointerEvent) => {
@@ -62,7 +62,7 @@ const Layer = ({ host, c, marking }: { host: RefObject<HTMLDivElement | null>; c
     const stop = (v: Event) => v.stopPropagation();
     e.addEventListener('pointerdown', down); e.addEventListener('pointermove', move); e.addEventListener('pointerup', up); e.addEventListener('pointercancel', up); e.addEventListener('wheel', stop);
     return () => { e.removeEventListener('pointerdown', down); e.removeEventListener('pointermove', move); e.removeEventListener('pointerup', up); e.removeEventListener('pointercancel', up); e.removeEventListener('wheel', stop); };
-  }, [marking, k, c.id, c.assetId, here]);
+  }, [marking, k, c.id, c.assetId]);
   const now = marking || player.playing ? null : spotNow(c, part);
   return (
     <div ref={ref} className={`tk-layer${marking ? ' on' : ''}`} role={marking ? 'group' : undefined} aria-label={marking ? 'Choose what to follow' : undefined} aria-hidden={!marking}>

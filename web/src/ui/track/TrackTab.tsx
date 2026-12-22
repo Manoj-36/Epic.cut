@@ -43,7 +43,7 @@ const wear = (c: Clip, made: Clip, part: string, wide: number, up: number, o: Pa
 const lines = (c: Clip, part: string, all: boolean): Path[] => { const r = resultOf(c); if (!r) return []; return all ? everyone(r.found).map((k) => pathOf(r.found, k, part)) : [pathOf(r.found, r.picks, part)]; };
 const putPatch = (c: Clip, kind: Patch, all: boolean, effect?: string) => {
   const st = trackState(), made: string[] = [];
-  edit((p) => { for (const l of lines(c, st.part, all && kind !== 'spot')) { const v = live(p, c.id), fx = patch(p, v, l, how(), kind); if (!fx) continue; if (effect) Object.assign(fx, { effect, effectAmount: 0.8 }); if (all) { const ts = fx.kf.maskX!, a = ts[0].t, e = ts[ts.length - 1].t; fx.follow = undefined; ops.trim(p, fx.id, 'l', Math.max(0, a - 0.5)); ops.trim(p, fx.id, 'r', Math.min(0, e + 0.5 - v.dur)); delete fx.follow; } made.push(fx.id); } return made.length ? undefined : false; });
+  edit((p) => { for (const l of lines(c, st.part, all && kind !== 'spot')) { const v = live(p, c.id), fx = patch(p, v, l, how(), kind); if (!fx) continue; if (effect) Object.assign(fx, { effect, effectAmount: 0.8 }); if (all) { const ts = fx.kf.maskX!, a = ts[0].t, e = ts[ts.length - 1].t; ops.trim(p, fx.id, 'l', Math.max(0, a - 0.5)); ops.trim(p, fx.id, 'r', Math.min(0, e + 0.5 - v.dur)); } made.push(fx.id); } return made.length ? undefined : false; });
   settle(); if (!made.length) return toast('It is not seen in this clip.');
   select(made[0]); if (effect) openTab('effect'); else toast(made.length > 1 ? `${made.length} patches placed. Play it once and check every face.` : kind === 'spot' ? 'Spotlight placed.' : 'Placed. Play it once to check that nothing shows.');
 };
@@ -74,11 +74,11 @@ const Point = ({ v, done, again }: { v: Clip; done: (r: Result) => void; again?:
 const Course = ({ v, r }: { v: Clip; r: Result }) => {
   const t = useTime(), path = pathFor(v); if (!path) return null;
   const at = (s: number) => clamp((onTimeline(v, s) - v.start) / v.dur, 0, 1) * 100, miss = gaps(path).filter(([a, b]) => b > v.in && a < v.in + v.span && b - a > 0.12), ask = r.unsure.map((k) => r.found.t[r.found.shots[k]]).filter((s) => s >= v.in && s < v.in + v.span), weak = r.found.weak?.length ? r.found.t[r.found.weak[0]] : null;
-  const go = (s: number) => player.seek(onTimeline(v, s + 0.02));
+  const go = (s: number) => player.seek(onTimeline(v, s + 0.02)), lone = r.found.what === 'object' && r.found.shots.some((i, k) => r.found.t[i] >= v.in && r.found.t[i] < v.in + v.span && !r.found.people.some((q) => q.shot === k));
   return (
     <>
       <div className="tk-bar" role="group" aria-label="Where it is seen"><i />{miss.map(([a, b]) => { const x = at(a), y = at(b); return <button type="button" key={a} style={{ left: `${Math.min(x, y)}%`, width: `${Math.abs(y - x)}%` }} aria-label={`Not seen from ${secs(onTimeline(v, a))}`} onClick={() => go(a)} />; })}{[...ask, ...(weak !== null ? [weak] : [])].map((s) => <button type="button" className="ask" key={`a${s}`} style={{ left: `${at(s)}%`, width: 8 }} aria-label={`Check at ${secs(onTimeline(v, s))}`} onClick={() => go(s)} />)}<b style={{ left: `${clamp((t - v.start) / v.dur, 0, 1) * 100}%` }} /></div>
-      <Hint>{miss.length ? `Not seen ${miss.length > 1 ? `in ${miss.length} places, first` : ''} from ${secs(onTimeline(v, miss[0][0]) - v.start)} to ${secs(onTimeline(v, miss[0][1]) - v.start)}. Tap a grey part to go there.` : 'Seen all the way through.'}{ask.length ? <span className="tk-warn"> After a cut there are several people. Check the yellow marks and choose again if it is the wrong one.</span> : null}{weak !== null ? <span className="tk-warn"> It was hard to tell at the yellow mark. Mark it there too.</span> : null}</Hint>
+      <Hint>{miss.length ? `Not seen ${miss.length > 1 ? `in ${miss.length} places, first` : ''} from ${secs(onTimeline(v, miss[0][0]) - v.start)} to ${secs(onTimeline(v, miss[0][1]) - v.start)}. Tap a grey part to go there.` : 'Seen all the way through.'}{lone ? ' After a cut an object has to be marked again: go there and press Mark again.' : ''}{ask.length ? <span className="tk-warn"> After a cut there are several people. Check the yellow marks and choose again if it is the wrong one.</span> : null}{weak !== null ? <span className="tk-warn"> It was hard to tell at the yellow mark. Mark it there too.</span> : null}</Hint>
     </>
   );
 };
