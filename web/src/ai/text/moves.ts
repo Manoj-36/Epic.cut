@@ -136,7 +136,7 @@ export class Mover {
     tryAll(usual); if ((!brief || sudden) && calm < 0.3) tryAll(rest2);
     const climb = (st: Stage, fs2: Seen[], o: Try, full2: number, steps2: [number, number][]) => {
       const plus = odd(o.id) * fs2.length; let cur = { ...o, c: cost(st, fs2, make(o.id, o.dur, o.e)) / full2 + plus + slack(o.e) };
-      for (const [gd, ge] of steps2) for (let go = true, n = 0; go && n < 5; n++) { go = false; for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, -1], [-1, 1]]) { const d = Math.max(0.08, cur.dur * (1 + x * gd)), e = cur.e + y * ge * dt, c = cost(st, fs2, make(o.id, d, e)) / full2 + plus + slack(e); if (c < cur.c - 0.0005) { cur = { id: o.id, dur: d, e, c }; go = true; } } }
+      for (const [gd, ge] of steps2) for (let go = true, n = 0; go && n < 5; n++) { go = false; for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, -1], [-1, 1]]) { const d = Math.max(0.08, Math.min(1.4, cur.dur * (1 + x * gd))), e = cur.e + y * ge * dt, c = cost(st, fs2, make(o.id, d, e)) / full2 + plus + slack(e); if (c < cur.c - 0.0005) { cur = { id: o.id, dur: d, e, c }; go = true; } } }
       return cur;
     };
     const mid = Math.max(1, size(this.small.draw(still, 0)));

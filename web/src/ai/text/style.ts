@@ -88,7 +88,7 @@ const TWINS: Record<string, string> = { '&': 'ES', '0': 'O', O: '0C', C: 'O', '1
 /** The reading and font that together look most like the letters. Tries other readings, signs that are easily mixed up (`maybe`: a word that is likely by itself), and, unless they are `settled`, spaces. */
 export const matchOf = (text: string, others: string[], look: Look, script: Script, settled = false, maybe = ''): { text: string; font: FontFit } | null => {
   const lean = slantOf(look); let all = fontsOf(text, look, script, lean), best = all[0], out = text; if (!best) return null;
-  if (maybe) { const f = fontsOf(maybe, look, script, lean); if (f[0] && f[0].fit > best.fit - 0.03) { best = f[0]; all = f; out = maybe; } }
+  if (maybe) { const f = fontsOf(maybe, look, script, lean); if (f[0] && f[0].fit > best.fit - 0.06) { best = f[0]; all = f; out = maybe; } }
   for (const o of others) { if (!fontsOf(o, look, script, 0, [[best.font, best.weight, best.italic]]).some((f) => f.fit > best.fit - 0.05)) continue; const f = fontsOf(o, look, script, lean); if (f[0] && f[0].fit > best.fit + 0.03) { best = f[0]; all = f; out = o; } }
   if (script !== 'latin') return { text: out, font: best };
   const attempt = (q: string, more: number) => { const f = fontsOf(q, look, script, 0, [[best.font, best.weight, best.italic]])[0]; if (!f || f.fit <= best.fit + more) return false; best = f; out = q; return true; };

@@ -50,6 +50,7 @@ export class Lexicon {
       for (let i = 0; i <= w.length; i++) {
         if (i) for (const c of THIN) go([...w.slice(0, i), c, ...w.slice(i)], [...sure.slice(0, i), 1, ...sure.slice(i)], left - 1, cost + 1);
         if (i < w.length && (sure[i] < 0.8 || !/[a-z]/.test(w[i]) || w[i] === w[i - 1] || (THIN.includes(w[i]) && sure[i] < 0.95))) go([...w.slice(0, i), ...w.slice(i + 1)], [...sure.slice(0, i), ...sure.slice(i + 1)], left - 1, cost + 1);
+        if (w[i] === 'm') go([...w.slice(0, i), 'r', 'n', ...w.slice(i + 1)], [...sure.slice(0, i), 1, 1, ...sure.slice(i + 1)], left - 1, cost + 1); // set tightly, r and n look like an m
         if (i < w.length && (sure[i] < 0.8 || w[i] === 'l' || !/[a-z]/.test(w[i]))) for (const c of /[a-z]/.test(w[i]) ? TWIN[w[i]] ?? '' : THIN) go([...w.slice(0, i), c, ...w.slice(i + 1)], sure, left - 1, cost + 1);
       }
     };
