@@ -64,7 +64,7 @@ const LANGS: Record<string, string> = { kannada: 'kn', hindi: 'hi', tamil: 'ta',
 const shapeOf = (t: Tok): string => (/^at the /.test(t.w) && hasAny(t, 'top', 'bottom', 'start_', 'end_') ? 'h' : t.n !== undefined && !t.c.has('clip') ? 'n' : t.quote !== undefined || t.emoji ? 'o' : /^(in|at|on|of|with|to|for|from|until|till|after|over|across|using|and)$/.test(t.w) ? 'p' : /^(the|a|an|my|very|whole)$/.test(t.w) ? 'd' : hasAny(t, 'top', 'bottom', 'left', 'right', 'middle', 'start_', 'end_', 'position') || t.w === 'side' ? 'l'
   : hasAny(t, 'bold', 'italic', 'upper', 'box') ? 'b' : /^(big|bigger|large|larger|small|smaller|huge|tiny|giant|medium|little)$/.test(t.w) ? 's' : colourOf(t) ? 'c' : hasAny(t, 'sec', 'min', 'ms') || t.w === 'second' ? 'u' : t.ord !== undefined ? 'f' : hasAny(t, 'here') || /^(please|pls|plz)$/.test(t.w) || (hasAny(t, 'add', 'make', 'write', 'please') && !PHRASES.get(t.w)?.langs.has('en')) ? 'h'
   : hasAny(t, 'animate', 'font', 'text', 'colour', 'effect', 'video') || /^(style|screen|corner|size|colour|color|letters|frame|entire|time|duration)$/.test(t.w) ? 'm' : findName([t.w], ['style', 'in', 'loop', 'font']) ? 'y' : 'o');
-const TAILS = [/pd*(?:l+m?|s?b?c+m?|f?n?u(?:pn?u?)?|nu?p?(?:nu?)?|[sb]+m?|y+m+|m)$/, /[sb]m?$/, /h$/, /pd*nu?pd*(?:nu?|l)$/];
+const TAILS = [/hl+m?$/, /pd*(?:l+m?|s?b?c+m?|f?n?u(?:pn?u?)?|nu?p?(?:nu?)?|[sb]+m?|y+m+|m)$/, /[sb]m?$/, /h$/, /pd*nu?pd*(?:nu?|l)$/];
 const words = (p: Part): { text: string; mods: Tok[] } | null => {
   const { ts } = p, q = ts.findIndex((t) => t.quote !== undefined);
   if (q >= 0) return { text: ts[q].quote!, mods: ts.filter((_, i) => i !== q) };
@@ -132,7 +132,7 @@ const NEWER: Rule[] = [
   },
   (p) => p.own('ducking') && !p.own('cut', 'caption') && (p.own('music', 'soft', 'down', 'sound', 'ducking', 'mute')) && (() => {
     if (p.word(/^(stop|undo|disable|cancel|remove|no)/) && !p.own('down', 'soft')) return { do: 'duck', to: 1 } as Op;
-    const q = p.amount('percent'); p.known(); return { do: 'duck', ...(q ? { to: /\bby\b/.test(p.raw) ? 1 - q.v / 100 : q.v / 100 } : p.own('mute') ? { to: 0 } : p.own('bit') ? { to: 0.5 } : p.own('lot') ? { to: 0.12 } : {}) } as Op;
+    const q = p.amount('percent'); p.known(); return { do: 'duck', ...(q ? { to: /\bby\b/.test(p.raw) ? 1 - q.v / 100 : q.v / 100 } : p.own('half') ? { to: 0.5 } : p.own('mute') ? { to: 0 } : p.own('bit') ? { to: 0.5 } : p.own('lot') ? { to: 0.12 } : {}) } as Op;
   })(),
   // faces
   (p) => p.own('face_') && !/\bbehind (my|his|her|the|their)\b/.test(p.raw) && !p.own('background', 'zoom', 'sticker', 'genai', 'beauty') && (() => {
@@ -159,6 +159,8 @@ const NEWER: Rule[] = [
   // "too blue" asks for the other side of the colour, "dull" for more of it
   (p) => { const m = /\btoo (blue|cold|yellow|orange|red|green|pink|purple|magenta)\b/.exec(p.raw); if (!m || p.own('text', 'background')) return null; const o = p.on(); p.known(); const by: Partial<Adjust> = /blue|cold/.test(m[1]) ? { temp: 0.2 } : /yellow|orange|red/.test(m[1]) ? { temp: -0.2 } : m[1] === 'green' ? { tint: 0.2 } : { tint: -0.2 }; return { do: 'adjust', on: o, by } as Op; },
   (p) => /\b(look|looks|is|are|too|so|bit|very|seem|seems) (\w+ )?(dull|washed out|flat|lifeless|pale|boring colou?rs?)\b/.test(p.raw) && !p.own('sound', 'music') && !/\bmake it (look )?(dull|flat|pale|washed out)\b/.test(p.raw) && (() => { const o = p.on(); p.known(); return { do: 'adjust', on: o, by: { saturation: 0.2 } } as Op; })(),
+  // "switch the first two clips"
+  (p) => /^(please )?(switch|exchange|trade) (the )?((first|last) two|clips? \d+ (and|with)|\w+ and \w+) ?(clips?)?/.test(p.raw) && (() => { const o = p.on(); if (o.who !== 'nth' || o.n!.length !== 2) return null; const [a, b] = o.n![0] < 0 ? [...o.n!].reverse() : o.n!; p.known(); return { do: 'swap', a, b } as Op; })(),
   // layers, switching off, groups, gaps
   (p) => /\b(to|in|at) (the )?(very )?(front|back)\b(?! of the (video|movie|film|timeline))|\b(bring|send|move)\b.*\b(forwards?|backwards?)\b|\bbehind (everything|the (others?|other layers|text|sticker))\b|\bon top of (everything|the others?|all)\b|\b(one|a) layer (up|down|higher|lower)\b|\blayer (up|down)\b/.test(p.raw) && !p.own('background', 'blur', 'play', 'reverse', 'go') && !(p.own('clip', 'video') && !p.own('overlay_') && (!p.f.overlays || !/\b(bring|send)\b/.test(p.raw))) && (() => {
     const down = /\b(back|backwards?|behind|down|lower)\b/.test(p.raw), one = /\b(forwards?|backwards?|layer)\b/.test(p.raw), o = p.on(); p.known(); return { do: 'layer', on: o, to: down ? (one ? 'down' : 'bottom') : one ? 'up' : 'top' } as Op;
@@ -254,7 +256,7 @@ const SOUND: Rule[] = [
     const w = p.when, n = p.name(['song'], 1), quiet = p.own('soft') && n?.id !== 'stillwater';
     const odd = p.ts.filter((t) => t.unknown || t.quote !== undefined || (!n && t.c.size && !hasAny(t, 'how', 'add', 'make', 'music', 'sound', 'background', 'all', 'here', 'bit', 'soft', 'it', 'this', 'video', 'clip', 'under', 'end_', 'start_', 'please', 'at', 'to', 'from', 'here', 'sec', 'min', 'fill', 'full', 'long', 'fit', 'no', 'write'))); // a song by its title
     if ((odd.length && !n) || p.word(/^(copyright|bollywood|kpop|spotify)$/)) return cannot('Epic Cut brings its own music and cannot fetch a song by name. Pick a mood, or add a song file from this device.', 'add happy music', 'add epic music', 'add indian music');
-    return { do: 'music', ...(n ? (n.w === 3 ? { id: n.id } : { mood: n.name && n.id }) : {}), ...(w.at !== undefined && w.at !== 'middle' ? { at: w.at } : {}), ...(quiet ? { quiet: true } : {}), ...(p.own('swap') || p.word(/^(change|switch|another|different)$/) ? { swap: true } : {}) } as Op;
+    return { do: 'music', ...(n ? (n.w === 3 ? { id: n.id } : { mood: n.name && n.id }) : {}), ...(w.at !== undefined && w.at !== 'middle' ? { at: w.at } : {}), ...(quiet ? { quiet: true } : {}), ...(p.own('swap') || p.word(/^(change|switch|another|different)$/) || /\breplace\b/.test(p.raw) ? { swap: true } : {}) } as Op;
   })(),
 ];
 const noKind = (w: Which): Which => ({ who: w.who, ...(w.n ? { n: w.n } : {}) });
@@ -331,7 +333,7 @@ const PICTURE: Rule[] = [
     if (p.word(/gradient/)) { for (const t of p.ts) if (t.w === 'gradient') t.unknown = false; return { do: 'canvas', type: 'gradient' } as Op; }
     if (white && (p.off || p.own('person') || p.word(/behind/))) return { do: 'cutout', on: noKind(p.on(false)), behind: c } as Op;
     if (white) return p.f.bars ? ({ do: 'canvas', type: 'color', color: c } as Op) : ask('Which background?', [{ label: 'Take out what is behind the person and use this colour', say: `remove the background and put ${c} behind me` }, { label: 'Only the empty space around the picture', say: `fill the black bars with ${c}` }]);
-    if (p.off || p.own('cut')) return { do: 'cutout', on: noKind(p.on(false)) } as Op;
+    if (p.off || p.own('cut') || /\bget (rid of )?the background out\b|\bout of (the|my) background\b/.test(p.raw)) return { do: 'cutout', on: noKind(p.on(false)) } as Op;
     if (p.own('make', 'add', 'photo', 'swap')) return { ops: [{ do: 'open', panel: 'cutout' }], sure: 0.8 };
     return null;
   })(),
@@ -423,7 +425,7 @@ const CUT: Rule[] = [
   (p) => p.own('reset') && !p.own('undo') && { do: 'clear', what: 'look', on: p.on() },
   (p) => p.own('swap') && (() => { const o = p.on(false); if (o.who === 'nth' && o.n!.length === 2) return { do: 'swap', a: o.n![0], b: o.n![1] } as Op; return p.f.clips === 2 && (p.own('clip', 'it', 'video')) ? ({ do: 'swap', a: 0, b: 1 } as Op) : ask('Which two clips?', say('swap clip 1 and 2', 'swap the first and last clips')); })(),
   (p) => p.own('loop') && !p.own('music') && (() => { const n = p.ts.find((t) => t.n !== undefined && !t.time)?.n ?? p.amount('x')?.v ?? 2; for (const t of p.ts) if (t.n !== undefined) t.used = true; return { do: 'duplicate', on: p.on(), times: Math.max(1, Math.min(50, Math.round(n) - 1)) } as Op; })(),
-  (p) => p.own('copy') && (() => { const q = p.amount('x'), o = p.on(); return { do: 'duplicate', on: o, ...(q && q.v > 1 ? { times: Math.min(50, Math.round(q.v)) } : {}) } as Op; })(),
+  (p) => p.own('copy') && (() => { const k = p.ts.findIndex((t) => /^cop(y|ies)$/.test(t.w)), few = k > 0 && !p.ts[k - 1].c.has('clip') ? p.ts[k - 1] : undefined; if (few?.n && few.n < 51) few.used = true; const q = few?.n ? { v: few.n } : p.amount('x'), o = p.on(); return { do: 'duplicate', on: o, ...(q && q.v > 1 ? { times: Math.min(50, Math.round(q.v)) } : {}) } as Op; })(),
   (p) => moveIt(p),
   (p) => p.own('split') && (() => {
     const w = p.when; if (p.own('scenecut')) return { do: 'split', on: noKind(p.on(false)), scenes: true } as Op;
@@ -560,6 +562,7 @@ const isBreak = (ts: Tok[], i: number) => {
   if (num(a) && num(nn) && !(b.time && ts[i + 2] && !ts[i + 2].c.has('and'))) return false;
   // "when he says next", "where I say salt and pepper": the words said may be any words, until another order begins.
   if (!t.stop && /\b(where|when|whenever|time|moment) \S+ (say|says|said|mentions?|mentioned)\b/.test(ts.slice(0, i).map((x) => x.w).join(' ')) && !VERBS.some((v) => b.c.has(v))) return false;
+  if (/^(aur|और)$/.test(t.w) && a.c.has('bit')) return false; // thoda aur: a little more
   if (t.c.has('and') && namesOf(`${a.w} ${t.w} ${b.w}`).length) return false; // teal and orange
   if ((hasAny(a, 'clip') || unit(a)) && num(nn) && (ts.slice(0, i).some((x) => x.w === 'between') || (t.c.has('and') && ts.slice(0, i).some((x) => hasAny(x, 'swap', 'split')) && (nn.ord !== undefined || nn.n !== undefined)))) return false;
   if (ts.slice(0, i).some((x) => x.w === 'between') && !ts.slice(0, i).some((x) => x.c.has('and')) && hasAny(nn, 'end_', 'here', 'middle')) return false;

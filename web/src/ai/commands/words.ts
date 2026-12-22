@@ -44,7 +44,7 @@ export: export|save|download|render|share|save the video|save video|export video
 open: open|show|bring up|go into
 write: write|type|says|saying|that says|which says|say|reading|reads|called|titled|named|with the words|with the word|with text|with the text|labelled|labeled
 crop: crop|crop out|crop off|cut the edges
-rotate: rotate|rotated|turn around|turn it|tilt|spin it|turn sideways|quarter turn
+rotate: rotate|turn the video sideways|turn the clip sideways|on its side|rotated|turn around|turn it|tilt|spin it|turn sideways|quarter turn
 flip: flip|mirror|flipped|mirrored|flip it|mirror image
 vert: upside down|vertically|top to bottom|up and down
 hori: horizontally|left to right|side to side|sideways
@@ -100,7 +100,7 @@ saturate: saturation|bring out the colours|bring out the colors|bring the colour
 desaturate: desaturate|muted colours|muted colors|less colour|less color|dull|faded colours|faded colors|washed out|wash out
 colour: colour|color|colours|colors|grading|colour grading|color grading|colour grade|color grade|colour correction|color correction|tones
 warm: warm|warmer|warmth|yellowish|temperature|orange tint
-cool: cooler|cold|colder|bluish|cool tone|cool tones|cooler tones|blue tint|cool colours|cool colors
+cool: cool down|cool it down|cooler|cold|colder|bluish|cool tone|cool tones|cooler tones|blue tint|cool colours|cool colors
 tint: tint|pinkish|greenish
 highlights: bright areas|highlight level|light areas|the highlights
 shadows: shadows|shadow|dark areas
@@ -155,7 +155,7 @@ other: other|others|every other|remaining|other clips
 first: first|1st|opening clip|initial
 last: last|final|latest
 nextc: next clip|clip after this one|clip after this|following clip|the next one
-prevc: previous clip|clip before this one|clip before this|clip before|the previous one|previous one|last one before
+prevc: previous clip|clip before this one|clip before this|the previous one|previous one|last one before
 half: half|halves|in half|half of
 double: double|twice|2x|two times|doubled
 triple: triple|thrice|three times|3x
@@ -200,7 +200,7 @@ up: बढ़ा|ज्यादा|अधिक|badhao|badha do|badhado|zyada|j
 down: घटा|कम|ghatao|ghata do|kam karo|kam kar do|kam
 bit: थोड़|thoda|thodi|thoda sa|zara
 lot: बहुत|bahut|bohot
-silence: खामोशी|चुप्पी|सन्नाटा|मौन|साइलेंस|khamoshi|chuppi|sannata|maun|khali hissa|silence wala|chup wale
+silence: खामोशी|चुप्पी|सन्नाटा|मौन|साइलेंस|khamoshi|shaant|shant|shaanti|chuppi|sannata|maun|khali hissa|silence wala|chup wale
 noise: शोर|नॉइज|shor|shor sharaba
 caption: कैप्शन|सबटाइटल|उपशीर्षक|caption|upshirshak
 music: संगीत|म्यूजिक|म्यूज़िक|गाना|गाने|sangeet|gaana|gana|gane|gaane
@@ -531,7 +531,7 @@ export const COLOURS: Record<string, string> = {
 /** Words that carry nothing for a command. They never count as "not understood". */
 export const FILLER = new Set(('a an the of my our your in on with for by as so if is are was be been being am im i we me you he she they do does did done there here\'s its it\'s thing things stuff some any same new nice good great cool please thanks thank kind sort type way time times amount level levels too very bit '
   + 'into onto off over under again back out up down which who what when where why how this that these those then than from to at and or but while whole mode style quality size look looks looking feel version have has had having want wanted wants need needs needed like liked kinda sorta gonna wanna gotta really quite pretty more most less least much many few lot lots right left just even still yet already also only own other another each every both either neither can could will would shall should may might must '
-  + 'every kindly app using mp4 file files screen use used via little small big large huge tiny effect them their his her us ones one\'s im\' ve re ll whenever wherever because since during across along around near next actually basically simply everything anything something nothing sir madam bro dude man yo hey hi hello hii heyy namaskara namaskar vanakkam x degree degrees deg order track tracks mode number exactly sync synchronise synchronize earlier later sooner forward onward onwards free about position gradient clockwise anticlockwise counterclockwise').split(' '));
+  + 'every kindly app using mp4 file files screen use used via little small big large huge tiny effect them their his her us ones one\'s im\' ve re ll whenever wherever because since during across along around near next actually basically simply everything anything something nothing sir madam bro dude man yo hey hi hello hii heyy namaskara namaskar vanakkam x degree degrees deg order track tracks mode number exactly sync synchronise synchronize earlier later sooner forward onward onwards kannada hindi tamil telugu malayalam english marathi bengali gujarati punjabi urdu free about position gradient clockwise anticlockwise counterclockwise').split(' '));
 
 export type Lang = 'en' | 'hi' | 'kn' | 'ta' | 'te' | 'ml';
 export interface Entry { c: Set<string>; weak: Set<string>; langs: Set<Lang> }
