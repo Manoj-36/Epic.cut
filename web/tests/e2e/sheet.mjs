@@ -15,7 +15,7 @@ if (what === 'effects') for (const e of catalog.EFFECTS) { const [p, c] = still(
 if (what === 'filters') for (const e of catalog.FILTERS) { const [p, c] = still(); c.filter = e.id; await shot(p, 1); }
 if (what === 'transitions') for (const e of catalog.TRANSITIONS) { const [p] = still(); put(p, b, { dur: 4, fit: 'cover', trans: { id: e.id, dur: 1 } }); await shot(p, 3.9); }
 if (what === 'text') for (const e of catalog.TEXT_PRESETS) { const p = project([], 600, 600); p.bg.color = '#406080'; text(p, e.id === 'kannada' ? 'ನಮಸ್ಕಾರ ಮೈಸೂರು' : 'Epic Cut 2026 🎬', { dur: 4, animLoop: e.animLoop ?? '' }, { ...e.style, size: e.style.size * 0.55, text: e.id === 'kannada' ? 'ನಮಸ್ಕಾರ ಮೈಸೂರು' : 'Epic Cut two words 🎬' }); await shot(p, 2.2); }
-if (what === 'stickers') for (const e of [...catalog.STICKERS.slice(0, 14), ...catalog.SHAPES.map((s) => `shape:${s}:#ffcc00`)]) { const p = project([], 600, 600); p.bg.color = '#406080'; add(p, 'sticker', { sticker: e, scale: 2, dur: 4 }); await shot(p, 1); }
+if (what === 'stickers') for (const e of [...catalog.STICKERS.flatMap((g) => g.items.slice(0, 2).map((x) => x[0])), ...catalog.SHAPES.map((s) => `shape:${s.id}:#ffcc00`)]) { const p = project([], 600, 600); p.bg.color = '#406080'; add(p, 'sticker', { sticker: e, scale: 2, dur: 4 }); await shot(p, 1); }
 fs.mkdirSync(OUT, { recursive: true });
 const raw = path.join(OUT, 'sheet.rgba'), out = path.join(OUT, `sheet-${what}.png`);
 fs.writeFileSync(raw, Buffer.concat(shots.map((s) => Buffer.from(s, 'base64'))));

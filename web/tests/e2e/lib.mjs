@@ -223,7 +223,7 @@ export const exportTo = async (t, project, o, name, { toDisk = false } = {}) => 
     const E = window.epic, job = E.player.export(p ?? E.get().project, opt, disk, (v) => { globalThis.__prog = v; });
     const x = await job.done;
     let blob = x.blob;
-    if (!blob && x.path) blob = await (await (await navigator.storage.getDirectory()).getFileHandle(x.path)).getFile();
+    if (!blob && x.path) blob = await (async () => { const n = x.path.split('/'), f = n.pop(); let d = await navigator.storage.getDirectory(); for (const q of n) d = await d.getDirectoryHandle(q); return (await d.getFileHandle(f)).getFile(); })();
     globalThis.__file = blob;
     return { ...x, blob: undefined, size: blob.size };
   }, project, o, toDisk);

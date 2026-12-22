@@ -85,7 +85,7 @@ export default {
     for (let i = 0; i < 60; i++) put(p, a, { in: i % 8, span: 1.5 });
     for (let i = 0; i < 400; i++) text(p, `Caption line number ${i}`, { start: i * 0.22, dur: 0.2 });
     await load(t, p);
-    const r = await t.ev(async () => { const ts = []; for (let i = 0; i < 30; i++) { const t0 = performance.now(); epic.edit((q) => { q.tracks[0].clips[3].scale = 1 + i / 100; }, 's'); ts.push(performance.now() - t0); await new Promise(requestAnimationFrame); } ts.sort((x, y) => x - y); return { median: +ts[15].toFixed(1), worst: +ts[29].toFixed(1) }; });
+    const r = await t.ev(async () => { const ts = []; for (let i = 0; i < 30; i++) { const t0 = performance.now(); epic.editClip(epic.get().project.tracks[0].clips[3].id, (c) => { c.scale = 1 + i / 100; }, 's'); ts.push(performance.now() - t0); await new Promise(requestAnimationFrame); } ts.sort((x, y) => x - y); return { median: +ts[15].toFixed(1), worst: +ts[29].toFixed(1) }; });
     t.measure('msPerEdit', r);
     t.check('one slider step costs under 8 ms of page time', r.median < 8, r);
   },

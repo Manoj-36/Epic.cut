@@ -30,7 +30,8 @@ export const layoutText = (st: TextStyle, W: number, k = 1): TextLayout => {
   c.font = fontOf(st, em);
   const sp = st.spacing * em;
   if ('letterSpacing' in c) (c as { letterSpacing: string }).letterSpacing = `${sp}px`;
-  const maxW = W * k * 0.92;
+  const bp = st.bgOn ? em * 0.32 : em * 0.08;
+  const maxW = Math.max(em, W * k * 0.92 - (st.bgOn ? bp * 2 : 0));
   const raw = (st.upper ? st.text.toLocaleUpperCase() : st.text) || ' ';
   const out: string[] = [];
   for (const para of raw.split('\n')) {
@@ -43,7 +44,6 @@ export const layoutText = (st: TextStyle, W: number, k = 1): TextLayout => {
   const lh = em * st.lineHeight;
   const ws = out.map((l) => c.measureText(l).width);
   const inner = Math.max(em * 0.5, ...ws);
-  const bp = st.bgOn ? em * 0.32 : em * 0.08;
   const w = inner + bp * 2, h = lh * out.length + bp * (st.bgOn ? 1.2 : 1);
   const lines = out.map((s, i) => ({ s, w: ws[i], x: st.align === 'left' ? bp : st.align === 'right' ? w - bp - ws[i] : (w - ws[i]) / 2, y: h / 2 - (lh * out.length) / 2 + lh * (i + 0.5) }));
   const pieces: Piece[] = [];

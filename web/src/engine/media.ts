@@ -200,6 +200,7 @@ export class FrameSource implements Source {
   private errors = 0;
   private good = 0; // pictures since the last error
   private failedAt = 0;
+  private broke = -Infinity; // how far into the file the decoder was when it gave up
   private back = 0; // seconds to start earlier after a keyframe that turned out not to be one
   private soft = false;
   private jump = -Infinity; // target for which a later keyframe was last looked up
@@ -313,7 +314,7 @@ export class FrameSource implements Source {
     // Some packets never give a picture. Forget them once enough later ones have.
     for (let k = this.due.length - 1; k >= 0; k--) if (this.due[k].n < n - 20) this.due.splice(k, 1);
     if (this.stall) { clearTimeout(this.stall); this.stall = 0; }
-    if (++this.good === 12) { this.errors = 0; this.back = 0; }
+    if (++this.good >= 12 && this.errors && us / 1e6 > this.broke) { this.errors = 0; this.back = 0; } // got past the bad spot
     this.runN++;
     const ts = us / 1e6;
     if (ts < this.low - EPS) f.close();
@@ -332,7 +333,7 @@ export class FrameSource implements Source {
   private fail(e: unknown) {
     if (this.closed) return;
     this.gen++;
-    this.good = 0;
+    this.good = 0; this.broke = Math.max(this.fed, this.frames.length ? this.frames[this.frames.length - 1].timestamp / 1e6 : 0);
     // A phone may take the decoder back when the page was hidden. That is not the file's fault.
     if ((e as DOMException)?.name !== 'QuotaExceededError') { this.errors++; if (this.errors === 2) this.soft = true; this.back += this.errors > 1 ? 1 : 0; }
     this.dec = null; this.busy = this.turning = false;
@@ -351,7 +352,8 @@ export class FrameSource implements Source {
       const key = (await p.getKeyPacket(Math.max(0, at - this.back))) ?? (await p.getFirstKeyPacket());
       if (g !== this.gen || this.closed) return;
       this.clear(); this.turning = false;
-      this.eof = this.flushed = this.done = false; this.fed = -Infinity; this.fedNo = -1; this.lastStrip = this.jump = -Infinity;
+      this.eof = this.flushed = this.done = false; this.fed = -Infinity; this.fedNo = -1; this.lastStrip = -Infinity;
+      this.jump = this.back ? at : -Infinity; // starting early on purpose: do not hop back to the bad keyframe
       if (this.dec && this.dec.state !== 'closed') this.dec.reset(); else this.open();
       this.dec!.configure(decoderConfig(this.m, this.soft));
       this.next = key;

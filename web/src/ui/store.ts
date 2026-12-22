@@ -164,4 +164,4 @@ export const copy = () => { clipboard = structuredClone(state.sel.map((id) => fi
 export const paste = () => { if (!clipboard.length) return; const t = player.now(), base = Math.min(...clipboard.map((c) => c.start)); let last = ''; edit((p) => { for (const c of structuredClone(clipboard)) { c.id = uid(); c.start = t + c.start - base; c.trans = null; ops.place(p, c); last = c.id; } }); select(last); };
 
 declare global { interface Window { epic: unknown } }
-window.epic = { get, set, edit, player, importFiles, addAssets, ops, act, load };
+window.epic = { get, set, edit, editClip, player, importFiles, addAssets, ops, act, load };
