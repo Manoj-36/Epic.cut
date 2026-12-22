@@ -1,0 +1,127 @@
+// The page's side of following: which clip is looked at, what was marked on it, the one job that may run, and what came
+// out. Results live here until the page closes. What stays in the project are the keys made from them.
+import { useSyncExternalStore } from 'react';
+import { type Asset, type Clip, type Project, assetOf, clamp, clipEnd, findClip, isTimed, mainTrack, sourceTime, timelineTime } from '../../core/model.ts';
+import { type Found, type Mark, type Path, type Pick, type What, choose, nearest, pathOf } from '../../core/follow.ts';
+import type { Effort, FromTrack, ToTrack } from '../../ai/track/protocol.ts';
+import { isApple } from '../home/offline.ts';
+import { appBase } from '../player.ts';
+import { get, player, toast } from '../store.ts';
+
+type Box = [number, number, number, number];
+export interface Job { name: string; at: number; left: number | null; stop: () => void } // left: seconds, null while that is not known
+export interface Result { found: Found; marks: Mark[]; picks: Pick[]; unsure: number[] }
+interface S {
+  what: What; part: string;
+  marking: string | null; // the clip on which something is being pointed out on the stage
+  boxes: { t: number; list: Box[]; looking: boolean } | null; // what was found at a moment of the file
+  mark: Mark | null; // the one chosen or drawn
+  job: Job | null;
+  n: number; // goes up with each result
+}
+let s: S = { what: 'face', part: 'face', marking: null, boxes: null, mark: null, job: null, n: 0 };
+const subs = new Set<() => void>();
+export const put = (p: Partial<S>) => { s = { ...s, ...p }; for (const f of subs) f(); };
+export const useTrack = <T,>(f: (s: S) => T): T => useSyncExternalStore((g) => { subs.add(g); return () => { subs.delete(g); }; }, () => f(s));
+export const trackState = () => s;
+
+const results = new Map<string, Result>();
+const keyOf = (a: string, w: What) => `${a}|${w}`;
+export const resultOf = (c: Clip | null, w = s.what) => (c?.assetId ? results.get(keyOf(c.assetId, w)) ?? null : null);
+export const pathFor = (c: Clip, part = s.part, w = s.what): Path | null => { const r = resultOf(c, w); return r && pathOf(r.found, r.picks, part); };
+/** The result covers the whole clip, so nothing has to be looked at again. */
+export const covers = (c: Clip, w = s.what) => { const t = resultOf(c, w)?.found.t; return !!t && t.length > 0 && c.in > t[0] - 0.2 && c.in + c.span < t[t.length - 1] + 0.2; };
+
+export const canFollow = (c: Clip | null | undefined): c is Clip => !!c && c.kind === 'video' && isTimed(c) && !!c.assetId;
+/** The video under a text, a sticker or a patch at a moment. */
+export const under = (p: Project, t: number, not?: string, asset?: string): Clip | null => {
+  const at = (c: Clip) => canFollow(c) && c.id !== not && t >= c.start - 1e-3 && t < clipEnd(c) + 1e-3 && !c.off && (!asset || c.assetId === asset);
+  return mainTrack(p).clips.find(at) ?? p.tracks.flatMap((k) => (k.kind === 'overlay' && !k.hidden ? k.clips : [])).find(at) ?? null;
+};
+export const fileTime = (c: Clip, t = player.time) => sourceTime(c, clamp(t, c.start, clipEnd(c) - 1e-3));
+
+// ---------- the worker ----------
+
+let w: Worker | null = null, bye = 0, n = 0, wait: { id: number; ok: (m: FromTrack) => void; no: (e: Error) => void; stage?: (m: Extract<FromTrack, { type: 'stage' }>) => void } | null = null;
+const quit = () => { clearTimeout(bye); w?.terminate(); w = null; const q = wait; wait = null; q?.no(new Error('cancelled')); };
+const wake = () => {
+  clearTimeout(bye); if (w) return;
+  w = new Worker(new URL('../../ai/track/worker.ts', import.meta.url), { type: 'module' });
+  w.onmessage = (e: MessageEvent<FromTrack>) => { const m = e.data; if (!wait || m.id !== wait.id) return; if (m.type === 'stage') { wait.stage?.(m); return; } const q = wait; wait = null; if (m.type === 'failed') q.no(new Error(m.message)); else q.ok(m); rest(); };
+  w.onerror = (e) => { const q = wait; wait = null; quit(); q?.no(new Error(`This tool stopped: ${e.message || 'unknown error'}`)); };
+  w.postMessage({ type: 'look', base: appBase() } satisfies ToTrack);
+};
+/** The memory of a model only comes back when its worker ends. */
+const rest = () => { clearTimeout(bye); bye = window.setTimeout(() => { if (!wait) quit(); }, isApple() || player.device?.tier === 'low' ? 8000 : 60000); };
+type Ask = Extract<ToTrack, { id: number }>;
+const ask = (m: Ask extends infer A ? (A extends Ask ? Omit<A, 'id'> : never) : never, stage?: NonNullable<typeof wait>['stage']) => new Promise<FromTrack>((ok, no) => { if (wait) { no(new Error('busy')); return; } wake(); wait = { id: ++n, ok, no, stage }; w!.postMessage({ ...m, id: n }); });
+
+const footage = (a: Asset) => { const file = player.blobs.get(a.id); if (!file) throw new Error(`"${a.name}" is not on this device any more.`); return { id: a.id, file, info: a }; };
+/** Weak phones look at every second picture of a smaller copy; what lies between is filled in evenly. */
+export const effort = (what: What): Effort => { const tier = player.device?.tier ?? 'mid'; return tier === 'low' ? { every: 2, side: 480 } : tier === 'mid' ? { every: what === 'body' ? 2 : 1, side: 640 } : { every: 1, side: 720 }; };
+const PACE = 'epic.track';
+const paces = (): Partial<Record<What, number>> => { try { return JSON.parse(localStorage.getItem(PACE) ?? '{}') as Partial<Record<What, number>>; } catch { return {}; } };
+/** Seconds a run over this clip will take, from the last run on this device. Null before the first. */
+export const guessOf = (c: Clip, what: What) => { const ms = paces()[what], a = assetOf(get().project, c); return ms && a ? (Math.min(a.fps || 30, 31) / effort(what).every) * c.span * ms / 1000 : null; };
+
+// ---------- pointing at something ----------
+
+let finding = '';
+/** Looks for faces or people in the picture at the playhead, so that one can be tapped. */
+export const lookHere = async (c: Clip) => {
+  const what = s.what, a = assetOf(get().project, c), t = fileTime(c), key = `${c.id}|${what}|${t.toFixed(3)}`;
+  if (!a || what === 'object' || s.job || finding === key) return;
+  if (wait) quit(); // an older look nobody needs any more
+  finding = key; put({ boxes: { t, list: [], looking: true }, mark: null });
+  try {
+    const r = await ask({ type: 'find', from: footage(a), what, t, side: 640 });
+    if (finding !== key || r.type !== 'found') return;
+    const list = r.boxes.sort((x, y) => (y[2] - y[0]) * (y[3] - y[1]) - (x[2] - x[0]) * (x[3] - x[1])).slice(0, 12);
+    put({ boxes: { t, list, looking: false }, mark: list.length === 1 ? { t, box: list[0] } : null });
+  } catch (e) { if (finding === key) { put({ boxes: { t, list: [], looking: false } }); if ((e as Error).message !== 'cancelled') toast((e as Error).message, { bad: true }); } } finally { if (finding === key) finding = ''; }
+};
+export const startMarking = (c: Clip) => {
+  player.pause(); if (player.time < c.start || player.time >= clipEnd(c)) player.seek(clamp(player.time, c.start + 0.001, clipEnd(c) - 0.02));
+  put({ marking: c.id, boxes: null, mark: null }); void lookHere(c);
+};
+export const stopMarking = () => { finding = ''; if (s.marking) put({ marking: null, boxes: null, mark: null }); };
+
+// ---------- the run ----------
+
+const cutsOf = new Map<string, number[]>();
+/** Follows what was marked through the clip, or through a part of it (`range`, in seconds of the file), which then is not kept as the clip's result. */
+export const follow = async (c: Clip, marks: Mark[], o: { what?: What; range?: [number, number] } = {}): Promise<Result | null> => {
+  const what = o.what ?? s.what, a = assetOf(get().project, c); if (!a || s.job) { if (s.job) toast('One thing at a time. Wait for the other job or stop it.'); return null; }
+  let stopped = false, cutJob = 0; const say = (at: number, left: number | null, name = 'Following') => { if (!stopped) put({ job: { name, at, left, stop } }); };
+  const stop = () => { stopped = true; if (cutJob) void player.remote.call('cancel', [cutJob]); quit(); put({ job: null }); };
+  if (wait) quit();
+  say(0, guessOf(c, what)); stopMarking(); player.pause();
+  try {
+    const from = footage(a), key = `${a.id}|${c.in.toFixed(2)}|${c.span.toFixed(2)}`, b = c.in + c.span;
+    let cuts = cutsOf.get(key);
+    if (!cuts) {
+      const j = player.remote.call<number[]>('cuts', [a.id, c.in, b], ((v: number) => say(v * 0.12, null, 'Looking for cuts')) as never); cutJob = j.id;
+      cuts = await j.catch((e: Error) => { if (stopped) throw e; return []; }); cutJob = 0; cutsOf.set(key, cuts);
+    }
+    if (stopped) return null;
+    const r = await ask({ type: 'track', from, what, a: o.range?.[0] ?? c.in, b: o.range?.[1] ?? b, cuts, marks, effort: effort(what) }, (m) => {
+      if (m.stage === 'fetch') say(0.12, null, 'Getting the tool ready'); else if (m.stage === 'track') say(0.12 + 0.88 * (m.done / Math.max(1, m.total)), m.ms ? ((m.total - m.done) * m.ms) / 1000 : null);
+    });
+    if (r.type !== 'done' || stopped) return null;
+    if (r.ms) try { localStorage.setItem(PACE, JSON.stringify({ ...paces(), [what]: Math.round(r.ms * 10) / 10 })); } catch { /* private window */ }
+    const out: Result = { found: r.found, marks, ...choose(r.found, marks) };
+    if (!out.picks.length) throw new Error(what === 'face' ? 'No face was found in this clip.' : what === 'body' ? 'Nobody was found in this clip.' : 'It could not be followed.');
+    if (!o.range) { results.set(keyOf(a.id, what), out); put({ n: s.n + 1 }); }
+    return out;
+  } catch (e) { const m = (e as Error).message; if (!stopped && m !== 'cancelled') toast(m, { bad: true }); return null; } finally { if (!stopped) put({ job: null }); }
+};
+/** Another person is meant from this moment on, or the thing was lost and is marked again. Faces need no new run. */
+export const markAgain = async (c: Clip, m: Mark): Promise<Result | null> => {
+  const r = resultOf(c), what = s.what, marks = [...(r?.marks ?? []).filter((q) => Math.abs(q.t - m.t) > 0.02), m].sort((a, b) => a.t - b.t);
+  if (!r || what !== 'face') return follow(c, marks);
+  const out = { ...r, marks, ...choose(r.found, marks) }; results.set(keyOf(c.assetId!, what), out); stopMarking(); put({ n: s.n + 1 }); return out;
+};
+/** Where the thing is at the playhead. */
+export const spotNow = (c: Clip, part = s.part) => { const p = pathFor(c, part); if (!p?.t.length) return null; const t = fileTime(c), i = nearest(p.t, t); return Math.abs(p.t[i] - t) < 0.2 ? p.s[i] : null; };
+export const onTimeline = (c: Clip, t: number) => clamp(timelineTime(c, t), c.start, clipEnd(c) - 0.01);
+export const clipNow = (id: string | null) => findClip(get().project, id)?.clip ?? null;

@@ -403,7 +403,7 @@ export class Compositor {
     gl.uniform1i(u.u_vigCanvas, 0); gl.uniform1f(u.u_lift, o.lift ? 1 : 0);
     gl.uniform1i(u.u_keyOn, c.chroma.on && !o.plain ? 1 : 0);
     if (c.chroma.on) { gl.uniform4f(u.u_key, ...hex(c.chroma.color), c.chroma.similarity); gl.uniform1f(u.u_keyS, c.chroma.smooth); }
-    const m = o.full ? 0 : MASKS.indexOf(c.mask.shape);
+    const m = MASKS.indexOf(c.mask.shape);
     gl.uniform1i(u.u_mask, m);
     if (m > 0) { gl.uniform4f(u.u_mbox, c.mask.x, c.mask.y, c.mask.w, c.mask.h); gl.uniform3f(u.u_mopt, c.mask.rotation, c.mask.feather, c.mask.invert ? 1 : 0); gl.uniform1f(u.u_asp, w / h); gl.uniform1f(u.u_round, c.mask.round ?? 0); }
     gl.uniform4f(u.u_reveal, po.reveal[0] ? po.reveal[0] : -0.1, po.reveal[1] ? po.reveal[1] : -0.1, po.reveal[2] < 1 ? po.reveal[2] : 1.1, po.reveal[3] < 1 ? po.reveal[3] : 1.1);
@@ -421,7 +421,7 @@ export class Compositor {
 
   private simple(c: Clip, po: Pose, o: { cut?: { t: WebGLTexture } | null; plain?: boolean; full?: boolean }) {
     if (c.blend === 'darken' || DEEP.includes(c.blend)) return false;
-    if (o.cut || (c.filter && c.filterAmount > 0) || (c.chroma.on && !o.plain) || (c.mask.shape !== 'none' && !o.full)) return false;
+    if (o.cut || (c.filter && c.filterAmount > 0) || (c.chroma.on && !o.plain) || c.mask.shape !== 'none') return false;
     if (po.reveal[0] || po.reveal[1] || po.reveal[2] < 1 || po.reveal[3] < 1) return false;
     for (const k in c.adjust) if (c.adjust[k as keyof typeof c.adjust]) return false;
     return true;
@@ -658,10 +658,12 @@ export class Compositor {
         else if (c.kind === 'fx') {
           c = live(c, t - c.start);
           let tex: Tex = screen;
-          if (c.effect) tex = this.effect(c.effect, c.effectAmount * pose(c, t).opacity, tex, t - c.start, 'layer', c.tones);
-          const out = this.fbo(screen.key === 'main' ? 'alt' : 'main', W, H);
+          if (c.effect) tex = this.effect(c.effect, c.effectAmount * (c.mask.shape === 'none' ? pose(c, t).opacity : 1), tex, t - c.start, 'layer', c.tones);
+          const out = this.fbo(screen.key === 'main' ? 'alt' : 'main', W, H), part = c.mask.shape !== 'none';
           this.into(out); gl.disable(gl.BLEND);
-          this.layer(tex, c, { cx: 0.5, cy: 0.5, sx: 1, sy: 1, rot: 0, opacity: 1, blur: 0, glitch: 0, reveal: [0, 0, 1, 1], letters: null }, W, H, W, H, t, { plain: true, full: true });
+          // An effect on a part of the picture: first the picture as it is, then the changed one through the mask.
+          if (part) { const cp = this.prog('copy', COPY); gl.useProgram(cp.p); this.bind(0, screen.t); gl.uniform1i(cp.u.u_tex, 0); gl.uniform1f(cp.u.u_dim, 1); this.draw(cp, FULL); this.blend('normal'); }
+          this.layer(tex, c, { ...FLAT, opacity: part ? pose(c, t).opacity : 1 }, W, H, W, H, t, { plain: true, full: true });
           screen = out;
         } else {
           const pic = c === top ? high : pics(c, t);

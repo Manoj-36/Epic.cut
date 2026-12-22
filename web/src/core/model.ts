@@ -1,6 +1,7 @@
 // The project document. Plain JSON, no classes: it is saved to IndexedDB, sent to
 // the engine worker, and read by the phone apps exactly as it is.
 
+import type { Follow } from './follow.ts';
 import type { Template } from './template.ts';
 import type { Word } from './words.ts';
 
@@ -110,6 +111,7 @@ export interface Clip {
   grade?: Grade; // curves, single colours and a colour table
   place?: Place; // from a template; without assetId it is still waiting for a file
   solid?: string; // a plain colour instead of a file
+  follow?: Follow; // what its keys were made from, so that they can be made again from a moment on
   tones?: [string, string]; // dark and light colour of the two-tone effects
 }
 

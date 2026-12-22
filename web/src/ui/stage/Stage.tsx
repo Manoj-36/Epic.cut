@@ -7,6 +7,7 @@ import { editClip, player, set, settle, useStore } from '../store.ts';
 import { FullBar } from './FullBar.tsx';
 import { useStageUi } from './ui.ts';
 import { StageView } from './view.ts';
+import { Marks } from '../track/Marks.tsx';
 import './stage.css';
 
 const CORNERS = ['tl', 'tr', 'br', 'bl'], EDGES = ['clt', 'ct', 'crt', 'cr', 'crb', 'cb', 'clb', 'cl'];
@@ -43,6 +44,7 @@ export const Stage = () => {
         <div className="st-crop"><div className="st-cropbox" data-h="cmove"><b /><b />{EDGES.map((c) => <i key={c} className={c} data-h={c} />)}</div></div>
         <i className="st-loupe" />
       </div>
+      <Marks host={root} />
       <span className="st-tip" />
       {typing && <Inline id={typing} close={stop} />}
       {full && <FullBar />}
