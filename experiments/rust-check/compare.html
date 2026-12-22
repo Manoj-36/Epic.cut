@@ -1,0 +1,42 @@
+<!doctype html><meta charset="utf-8"><title>Rust against TypeScript</title><script type="module">
+import { Mixer, RATE } from '../src/engine/mixer.ts';
+import { AudioReader, BufferPcm } from '../src/engine/media.ts';
+import { newClip, newProject, retime } from '../src/core/model.ts';
+import * as ops from '../src/core/ops.ts';
+import { QUAD } from '../src/engine/shaders.ts';
+import init, * as R from '../scratch-rust/rust_check.js';
+const med = (a) => a.sort((x, y) => x - y)[a.length >> 1];
+const time = async (f, n = 5) => { const o = []; for (let i = 0; i < n; i++) { const t = performance.now(); await f(); o.push(performance.now() - t); } return +med(o).toFixed(2); };
+window.run = async () => {
+  const out = {}; const t0 = performance.now(); await init(); out.wasmStartMs = +(performance.now() - t0).toFixed(1);
+  const SR = 44100, N = SR * 30, l = new Float32Array(N), r = new Float32Array(N);
+  for (let i = 0; i < N; i++) { l[i] = Math.sin(i * 0.05) * 0.2 + Math.sin(i * 0.0131) * 0.2; r[i] = l[i] * 0.9; }
+  for (const speed of [1, 1.5]) {
+    const p = newProject(); p.assets.push({ id: 'a', kind: 'audio', duration: 30 });
+    for (let i = 0; i < 6; i++) { const c = newClip('audio', { assetId: 'a', in: i * 0.37, span: 20, speed, start: 0, volume: 0.5 }); retime(c); ops.place(p, c); }
+    const rd = new AudioReader(new BufferPcm(l, r, SR), SR);
+    const go = async () => { const m = new Mixer(() => rd); let s = 0; for (let f = 0; f < 5 * RATE; f += 9600) { await m.prepare(p, f / RATE, 0.2); s += m.mix(p, f, 9600)[0][100]; } return s; };
+    await go();
+    out[`mix 6 sounds, 5 s, ${speed}x`] = { ts: await time(go), rust: await time(() => R.mix(l, r, SR, 6, speed, 5)) };
+  }
+  const a = new Uint8Array(2304).map((_, i) => (i * 7) % 251), b = new Uint8Array(2304).map((_, i) => (i * 7 + 90) % 251);
+  const H = 48, W = 48; const cost = (dx, dy, z) => { let s = 0, n = 0; for (let y = 3; y < H - 3; y += 2) for (let x = 3; x < W - 3; x += 2) { const X = Math.round((x - 23.5) / z + 23.5 - dx), Y = Math.round((y - 23.5) / z + 23.5 - dy); if (X < 0 || Y < 0 || X >= W || Y >= H) continue; s += Math.abs(b[y * W + x] - a[Y * W + X]); n++; } return n > 120 ? s / n : 1e9; };
+  const mo = () => { let q = 1e9; for (let k = 0; k < 40; k++) for (const z of [0.88, 0.94, 1, 1.06, 1.12]) for (let dy = -10; dy <= 10; dy += 2) for (let dx = -10; dx <= 10; dx += 2) q = Math.min(q, cost(dx, dy, z)); return q; }; mo();
+  out['motion search, 40 pairs'] = { ts: await time(mo), rust: await time(() => R.motion(a, b, 40)) };
+  const big = newProject(); for (let i = 0; i < 460; i++) ops.place(big, newClip('text', { start: i * 2, dur: 1.9, text: { text: 'Line ' + i } })); const js = () => structuredClone(big);
+  out['hand over a 460-clip project'] = { ts: await time(js, 15), rust: await time(() => JSON.parse(R.project_round_trip(JSON.stringify(big))), 15) };
+  const cv = new OffscreenCanvas(64, 64), gl = cv.getContext('webgl2'), p = gl.createProgram();
+  for (const [t, s] of [[gl.VERTEX_SHADER, QUAD], [gl.FRAGMENT_SHADER, `#version 300 es
+precision mediump float; in vec2 uv; out vec4 o; uniform sampler2D u_tex; uniform vec4 u_a,u_b,u_c,u_crop; uniform float u_op; void main(){ o=(texture(u_tex,uv)+u_a+u_b+u_c+u_crop)*u_op; }`]]) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); gl.attachShader(p, x); }
+  gl.linkProgram(p); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const u = Object.fromEntries(['u_m', 'u_a', 'u_b', 'u_c', 'u_crop', 'u_op', 'u_tex'].map((n) => [n, gl.getUniformLocation(p, n)])), M = new Float32Array(9);
+  const fr = (n, t) => { gl.useProgram(p); for (let i = 0; i < n; i++) { const k = t + i; gl.uniform1i(u.u_tex, 0); gl.uniform4f(u.u_a, k, .1, .2, .3); gl.uniform4f(u.u_b, k, .1, .2, .3); gl.uniform4f(u.u_c, k, .1, .2, .3); gl.uniform4f(u.u_crop, 0, 0, 1, 1); gl.uniform1f(u.u_op, .5); const c = Math.cos(k) * .01, s = Math.sin(k) * .01; M[0] = c; M[1] = s; M[3] = -s; M[4] = c; M[8] = 1; gl.uniformMatrix3fv(u.u_m, false, M); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } };
+  const D = new R.Draws(gl, p); const go2 = (f) => () => { for (let i = 0; i < 60; i++) f(20, i); }; go2(fr)(); go2((n, t) => D.frame(n, t))(); gl.finish();
+  out['draw calls, 20 layers x 60 frames'] = { ts: await time(async () => { go2(fr)(); }, 9), rust: await time(async () => { go2((n, t) => D.frame(n, t))(); }, 9) };
+  // Bringing a 1080p picture into WebAssembly memory and back out, against handing it straight to the graphics chip.
+  const f = new VideoFrame(new Uint8Array(1920 * 1080 * 1.5), { format: 'I420', codedWidth: 1920, codedHeight: 1080, timestamp: 0 }), mem = new Uint8Array(f.allocationSize());
+  out['copy one 1080p picture to memory'] = { rust: await time(() => f.copyTo(mem), 9) }; f.close();
+  return out;
+};
+window.ok = true;
+</script>
