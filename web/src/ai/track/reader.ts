@@ -40,7 +40,7 @@ export class Reader {
   async *forward(a: number, b: number): AsyncGenerator<Pic> {
     const { m, s: { t, use } } = this, want = use.filter((i) => i >= a && i <= b); if (!want.length) return;
     const ready: Pic[] = []; let next = 0, bad: Error | null = null, wake: (() => void) | null = null;
-    const half = t.length > 1 ? ((t[t.length - 1] - t[0]) / (t.length - 1)) * 0.5 : 1;
+    const half = t.length > 1 ? ((t[t.length - 1] - t[0]) / (t.length - 1)) * 0.5 : 0.003; // one picture alone: exactly that one, not the first that can be read
     const dec = new VideoDecoder({
       output: (f) => {
         try { const at = f.timestamp / 1e6 - m.base; while (next < want.length && t[want[next]] < at - half) next++; if (next < want.length && Math.abs(t[want[next]] - at) < half) ready.push({ ...this.copy(f), i: want[next++] }); } catch (e) { bad = e as Error; } finally { f.close(); wake?.(); }

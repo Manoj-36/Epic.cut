@@ -11,8 +11,8 @@ import { addExtra, editClip, get, player, settle, toast, useStore, useTime } fro
 import { ask, clipNow, fileTime, footage, notePace, paces, put, quit, trackState, useTrack } from './track.ts';
 import './track.css';
 
-interface S { id: string | null; marks: Taps[]; seen: { t: number; side: number; cells: Uint8Array; share: number } | null; busy: boolean; fetch: number | null; keep: 0 | 1 }
-let s: S = { id: null, marks: [], seen: null, busy: false, fetch: null, keep: 1 };
+interface S { id: string | null; marks: Taps[]; seen: { t: number; side: number; cells: Uint8Array; share: number } | null; busy: boolean; fetch: number | null; keep: 0 | 1; size: CutSize }
+let s: S = { id: null, marks: [], seen: null, busy: false, fetch: null, keep: 1, size: 256 };
 const subs = new Set<() => void>(), say = (p: Partial<S>) => { s = { ...s, ...p }; for (const f of subs) f(); };
 const useCut = <T,>(f: (s: S) => T): T => useSyncExternalStore((g) => { subs.add(g); return () => { subs.delete(g); }; }, () => f(s));
 export const cutState = () => s;
@@ -22,7 +22,7 @@ const size = (): CutSize => (tier() === 'high' ? 512 : 256), every = () => (tier
 const now = (c: Clip) => (c.kind === 'image' ? 0 : fileTime(c)), same = (a: number, b: number) => Math.abs(a - b) < 1e-3;
 const guess = (c: Clip) => { const ms = paces()[`cut${size()}`], a = assetOf(get().project, c); return ms && a && c.kind === 'video' ? (Math.min(a.fps || 30, 31) / every()) * c.span * ms / 1000 : null; };
 
-export const startCut = (c: Clip) => { player.pause(); if (player.time < c.start || player.time >= clipEnd(c)) player.seek(clamp(player.time, c.start + 0.001, clipEnd(c) - 0.02)); if (c.cutout) { editClip(c.id, (q) => { q.cutout = false; }); settle(); } say({ id: c.id, marks: [], seen: null, busy: false, keep: 1 }); };
+export const startCut = (c: Clip) => { player.pause(); if (player.time < c.start || player.time >= clipEnd(c)) player.seek(clamp(player.time, c.start + 0.001, clipEnd(c) - 0.02)); if (c.cutout) { editClip(c.id, (q) => { q.cutout = false; }); settle(); } say({ id: c.id, marks: [], seen: null, busy: false, keep: 1, size: size() }); };
 export const stopCut = () => { if (s.id) { if (s.busy) quit(); say({ id: null, marks: [], seen: null, busy: false, fetch: null }); } };
 /** Shows what the taps on this picture pick. While one look runs, only the last wish waits. */
 const look = async (c: Clip) => {
@@ -31,7 +31,7 @@ const look = async (c: Clip) => {
   try {
     for (;;) {
       const at = s.marks.find((m) => same(m.t, now(clipNow(c.id) ?? c))); if (!at) { say({ seen: null }); break; }
-      const r = await ask({ type: 'peek', from: footage(a), at, size: size() }, (m) => { if (m.stage === 'fetch') say({ fetch: m.done / m.total }); });
+      const r = await ask({ type: 'peek', from: footage(a), at, size: s.size }, (m) => { if (m.stage === 'fetch') say({ fetch: m.done / m.total }); });
       if (s.id !== c.id) return; if (r.type === 'peeked') say({ seen: { t: at.t, side: r.side, cells: r.cells, share: r.share }, fetch: null });
       if (s.marks.includes(at)) break;
     }
@@ -48,8 +48,8 @@ const run = async (c: Clip) => {
   let stopped = false; const stop = () => { stopped = true; quit(); put({ job: null }); }, tell = (at: number, left: number | null, name = 'Cutting out') => { if (!stopped) put({ job: { name, at, left, stop } }); };
   tell(0, guess(c), 'Cutting out');
   try {
-    const r = await ask({ type: 'cut', from: footage(a), a: c.in, b: c.in + c.span, marks, size: size(), every: every() }, (m) => { if (m.stage === 'fetch') tell(m.done / m.total, null, 'Getting the tool ready'); else if (m.stage === 'track') tell(m.done / m.total, m.ms ? ((m.total - m.done) * m.ms) / 1000 : null); });
-    if (r.type !== 'cut' || stopped) return; notePace(`cut${size()}`, r.ms);
+    const r = await ask({ type: 'cut', from: footage(a), a: c.in, b: c.in + c.span, marks, size: s.size, every: every() }, (m) => { if (m.stage === 'fetch') tell(m.done / m.total, null, 'Getting the tool ready'); else if (m.stage === 'track') tell(m.done / m.total, m.ms ? ((m.total - m.done) * m.ms) / 1000 : null); });
+    if (r.type !== 'cut' || stopped) return; notePace(`cut${s.size}`, r.ms);
     const x = await addExtra('matte', new File([r.matte], `Cut-out of ${a.name}`)); if (!x) return;
     stopCut(); editClip(c.id, (q) => { q.cutout = true; q.matte = x.id; }); settle();
     toast(r.gone > r.looked * 0.02 ? 'Cut out. In some pictures it was not seen and is empty there. Play it once to check.' : 'Cut out. Play it once to check the edges.');
@@ -73,6 +73,7 @@ export const CutObject = ({ c }: { c: Clip }) => {
       <Chips items={[{ id: '1', name: 'Keep' }, { id: '0', name: 'Leave out' }]} value={String(keep)} onChange={(v) => say({ keep: v === '1' ? 1 : 0 })} />
       <div className="tk-row px-gap"><Btn kind="primary" icon="cutout" disabled={!marks.length || busy} onClick={() => void run(c)}>{c.kind === 'image' ? 'Cut it out' : 'Cut out through the clip'}</Btn><Btn kind="ghost" onClick={stopCut}>Cancel</Btn></div>
       {left !== null && left > 2 && <Hint>Takes about {secs(left)} on this device.</Hint>}
+      <p className="tk-by">Works with EdgeTAM by Meta (Apache 2.0).</p>
     </Section>
   );
 };
