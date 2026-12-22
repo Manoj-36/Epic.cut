@@ -1,6 +1,7 @@
 // Keeps model files on the device. They come from the app's own folder, part by part, are checked, and stay until a
 // newer version of the app no longer lists them. A broken download goes on where it stopped.
 import { type Manifest, type ModelFile, type Part, partsOf } from './manifest.ts';
+import { unwrap } from './wrap.ts';
 
 const NAME = 'epic-speech-1'; // not "epic-cut-…", or the service worker would clear it with each new version
 const hex = (b: ArrayBuffer) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
@@ -26,7 +27,7 @@ export class Shelf {
   }
   private async load(url: string, got: (bytes: number) => void): Promise<Blob> {
     let r: Response;
-    try { r = await fetch(url, { credentials: 'omit' }); } catch { throw new NoNetwork(); }
+    try { r = await fetch(url, { credentials: 'same-origin' }); } catch { throw new NoNetwork(); }
     if (!r.ok || !r.body) throw new NoNetwork();
     const rd = r.body.getReader(), bits: Uint8Array<ArrayBuffer>[] = [];
     try { for (;;) { const { done, value } = await rd.read(); if (done) break; bits.push(value); got(value.length); } } catch { throw new NoNetwork(); }
@@ -36,8 +37,9 @@ export class Shelf {
   async fetch(parts: Part[], progress: (bytes: number) => void) {
     let done = 0;
     for (const p of await this.missing(parts)) {
-      let part = 0;
-      const b = await this.load(new URL(`models/speech/${p.path}`, this.base).href, (n) => { part += n; progress(done + part); });
+      let part = 0; const w = p.wrapped;
+      let b = await this.load(new URL(w ? w.url : `models/speech/${p.path}`, this.base).href, (n) => { part += n; progress(done + (w ? Math.min(1, part / w.size) * p.size : part)); });
+      if (w) b = await unwrap(b).catch(() => { throw new NoNetwork(); });
       if (b.size !== p.size) throw new NoNetwork();
       if (globalThis.crypto?.subtle && hex(await crypto.subtle.digest('SHA-256', await b.arrayBuffer())) !== p.sha256) throw new Error('A part of the speech model arrived damaged. Try again.');
       await this.keep(p.sha256, b); done += p.size;

@@ -2,7 +2,8 @@
 // docs/captions.md explains every field; tools/speech-pack.mjs fills them in.
 import type { MelRecipe } from './dsp.ts';
 
-export interface Part { path: string; size: number; sha256: string }
+/** `wrapped`: the part is served elsewhere on the app's own host, as text (wrap.ts). `size` and `sha256` are always those of the part itself. */
+export interface Part { path: string; size: number; sha256: string; wrapped?: { url: string; size: number } }
 /** One file of a model, cut into parts so that no single download is large. `external`: the name under which the graph looks for its weights. */
 export interface ModelFile { parts: Part[]; external?: string }
 export interface Score { wer: number; cer?: number; set?: string; clips?: number }
@@ -67,7 +68,7 @@ export const readManifest = (raw: unknown): Manifest => {
     if (x.type !== 'whisper' && x.type !== 'ctc') throw bad('unknown type');
     const need = x.type === 'whisper' ? ['encoder', 'decoder', 'tokenizer'] : x.files?.model ? ['model', 'vocab'] : ['encoder', 'head', 'vocab'];
     for (const f of need) if (!x.files?.[f]?.parts?.length) throw bad(`the file "${f}" is missing`);
-    for (const p of partsOf(x)) if (!/^[\w./-]+$/.test(p.path) || p.path.includes('..') || !(p.size > 0) || !/^[0-9a-f]{64}$/.test(p.sha256)) throw bad(`a part is not described properly: ${p.path}`);
+    for (const p of partsOf(x)) if (!/^[\w./-]+$/.test(p.path) || p.path.includes('..') || !(p.size > 0) || !/^[0-9a-f]{64}$/.test(p.sha256) || (p.wrapped && (!/^\/[\w-][\w./-]*$/.test(p.wrapped.url) || !(p.wrapped.size > 0)))) throw bad(`a part is not described properly: ${p.path}`);
     if (x.type === 'whisper' ? !x.mel : typeof x.ctc?.blank !== 'number' || !(x.ctc.frame > 0) || typeof x.ctc.space !== 'string' || !x.ctc.space) throw bad('its settings are not complete');
     if (x.sampleRate !== 16000) throw bad('only 16 kHz models work');
   }

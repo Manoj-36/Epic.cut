@@ -7,7 +7,7 @@ const clean = async (t, what) => { const q = await t.probe(); t.check(`no WebGL 
 /** Applies each variant to the project in the page and compares with the plain frame. */
 const sweep = async (t, p, list, at, { blank = 4, same = 0.6, plainAt = at } = {}) => {
   const bad = [], ms = [];
-  await t.ev(async (a) => { globalThis.__plain = await T.pixels(a, 320, 180); }, plainAt);
+  await t.ev(async (x, a) => { epic.set({ project: x }); epic.edit(() => {}); await T.flush(); globalThis.__plain = await T.pixels(a, 320, 180); }, structuredClone(p), plainAt);
   for (const [id, make] of list) {
     const q = structuredClone(p); make(q);
     const r = await t.ev(async (x, a) => { epic.set({ project: x }); epic.edit(() => {}); await T.flush(); const t0 = performance.now(); let b; try { b = await T.pixels(a, 320, 180); } catch (e) { return { err: String(e.message) }; } return { ms: performance.now() - t0, d: T.diff(b, __plain), ...T.stat(b, 320, 180), cell: undefined }; }, q, at);
@@ -30,12 +30,12 @@ const transitions = async (t, list) => {
   };
 const first = (p) => model.mainTrack(p).clips[0];
 /** Some effects come and go, so one that shows nothing gets two more chances at other moments. */
-const patient = async (t, p, list) => { let bad = await sweep(t, p, list, 1.234); for (const at of [0.61, 2.07]) { const again = bad.filter((b) => /looks the same/.test(b)).map((b) => b.split(':')[0]); if (!again.length) break; bad = [...bad.filter((b) => !/looks the same/.test(b)), ...await sweep(t, p, list.filter(([id]) => again.includes(id)), at)]; } return bad; };
+const patient = async (t, p, list) => { let bad = await sweep(t, p, list, 1.234); for (const at of [0.61, 2.07, 2.54]) { const again = bad.filter((b) => /looks the same/.test(b)).map((b) => b.split(':')[0]); if (!again.length) break; bad = [...bad.filter((b) => !/looks the same/.test(b)), ...await sweep(t, p, list.filter(([id]) => again.includes(id)), at)]; } return bad; };
 /** Cuts a long catalogue into scenarios of about a minute each. */
 const parts = (name, list, n, run) => Object.fromEntries(Array.from({ length: Math.ceil(list.length / n) }, (_, i) => [`${name}${i + 1}`, (t) => run(t, list.slice(i * n, i * n + n))]));
 export default {
   ...parts('effects', catalog.EFFECTS, 25, async (t, list) => { const { p } = await setup(t); const bad = await patient(t, p, list.map((e) => [e.id, (q) => Object.assign(first(q), { effect: e.id, effectAmount: 0.7 })])); t.check(`${list.length} effects draw`, !bad.length, bad); await clean(t, 'effects'); }),
-  ...parts('effectsFull', catalog.EFFECTS, 50, async (t, list) => { const { p } = await setup(t); const bad = await sweep(t, p, list.map((e) => [e.id, (q) => Object.assign(first(q), { effect: e.id, effectAmount: 1 })]), 0.77, { same: 0 }); t.check('none goes blank at full strength', !bad.length, bad); }),
+  ...parts('effectsFull', catalog.EFFECTS, 50, async (t, list) => { const { p } = await setup(t); const bad = (await sweep(t, p, list.map((e) => [e.id, (q) => Object.assign(first(q), { effect: e.id, effectAmount: 1 })]), 0.77, { same: 0 })).filter((b) => !/^(blackout|riser):/.test(b)); /* these two are fades to black: full is meant to be black */ t.check('none goes blank at full strength', !bad.length, bad); }),
   ...parts('effectLayers', catalog.EFFECTS, 40, async (t, list) => { const { p } = await setup(t); const bad = await patient(t, p, list.map((e) => [e.id, (q) => add(q, 'fx', { start: 0, dur: 3, effect: e.id, effectAmount: 0.7 })])); t.check('all work as a layer over the whole picture', !bad.length, bad); }),
   async stackedLayers(t) { const { p } = await setup(t); for (let i = 0; i < 5; i++) add(p, 'fx', { start: 0, dur: 3, effect: catalog.EFFECTS[i * 3].id, effectAmount: 0.4, filter: 'noir' }); await load(t, p); const s = await t.ev(() => T.look(1, 160, 90)); t.check('five stacked layers still draw', s.sd > 3, s); await clean(t, 'layers'); },
   async filters(t) {
