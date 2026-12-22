@@ -2,11 +2,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { FILTERS, TRANSITIONS } from '../../core/catalog.ts';
 import { type Asset, fmtTime, mainTrack } from '../../core/model.ts';
+import { cubeOf, packTable, tablesIn } from '../../core/carry.ts';
+import { readCube } from '../../core/grade.ts';
 import { type Study, type Template, applyTemplate, readTemplate, templateFrom, templateOf } from '../../core/template.ts';
 import { Btn, Chips, Section } from '../kit.tsx';
 import { Icon } from '../icons.tsx';
 import { isPhone } from '../phone.ts';
-import { edit, get, importFiles, player, set, toast, undo, useStore } from '../store.ts';
+import { addExtra, edit, get, importFiles, player, set, toast, undo, useStore } from '../store.ts';
 import { AutoTools } from './fx/AutoTools.tsx';
 import { FileBtn, Pic, PickMedia } from './fx/PickMedia.tsx';
 import { READY } from './fx/builtin.ts';
@@ -37,12 +39,23 @@ export const findings = (s: Study, t: Template): { icon: string; text: string }[
   return out;
 };
 
+/** The colour tables of the open project that a template of it needs. */
+const packed = () => Promise.all(tablesIn(get().project).flatMap((id) => { const b = player.blobs.get(id), x = get().project.files.find((f) => f.id === id); return b && x ? [b.text().then((s) => packTable(id, x.name, readCube(s)))] : []; }));
+/** Adds the tables a template brings to this project, unless they are there already. */
+const bringTables = async (t: Template) => {
+  const to = new Map<string, string>();
+  for (const x of t.tables ?? []) { if (get().project.files.some((f) => f.id === x.id)) continue; const made = await addExtra('lut', new File([cubeOf(x)], `${x.name}.cube`)); if (made) to.set(x.id, made.id); }
+  return to;
+};
+export const saveEdit = async () => templateOf(get().project, `${get().project.name} style`, '', await packed());
+
 const Use = ({ t, onBack, onDone }: { t: Template; onBack: () => void; onDone: () => void }) => {
   const songs = useStore((s) => s.project.assets).filter((a) => a.kind === 'audio'), has = useStore((s) => s.project.tracks.some((k) => k.clips.length));
   const [picked, setPicked] = useState<Asset[]>([]), [song, setSong] = useState('');
-  const go = () => {
+  const go = async () => {
     player.pause();
-    edit((p) => applyTemplate(p, t, picked, { music: songs.find((a) => a.id === song) ?? null }));
+    const tables = await bringTables(t);
+    edit((p) => applyTemplate(p, t, picked, { music: songs.find((a) => a.id === song) ?? null, tables }));
     player.seek(0); toast(`${t.name} is on the timeline. Change anything you like.`, { action: { label: 'Undo', run: undo } });
     if (isPhone()) set({ sheet: null }); onDone();
   };
@@ -110,7 +123,7 @@ export const Templates = () => {
         {open && <Detail key={open.id} t={open} own={mine.some((t) => t.id === open.id)} onUse={() => setUse(open)} onClose={() => setOpen(null)} />}
         <div className="grid fx-grid-tpl">{list.map((t) => <Card key={t.id} t={t} on={t.id === open?.id} onClick={() => setOpen(t.id === open?.id ? null : t)} />)}</div>
         {!list.length && <p className="fx-note">Nothing here yet. Study a video, or save the edit you are working on.</p>}
-        <div className="fx-acts"><Btn icon="star" disabled={!edited} onClick={() => { keep(templateOf(get().project, `${get().project.name} style`, '')); setGroup('mine'); }}>Save this edit</Btn><FileBtn accept=".json,application/json" icon="upload" onFiles={(f) => void load(f)}>Open a template file</FileBtn></div>
+        <div className="fx-acts"><Btn icon="star" disabled={!edited} onClick={() => void saveEdit().then((t) => { keep(t); setGroup('mine'); })}>Save this edit</Btn><FileBtn accept=".json,application/json" icon="upload" onFiles={(f) => void load(f)}>Open a template file</FileBtn></div>
       </Section>
       <AutoTools />
     </div>

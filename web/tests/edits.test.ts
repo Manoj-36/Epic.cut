@@ -1,11 +1,12 @@
 // Harder tests of the edit functions: random edit sequences that must keep the project sound, and exact edge cases.
 import { describe, expect, it } from 'vitest';
-import { type Asset, type Clip, type Project, clipEnd, findClip, isTimed, keyed, mainTrack, newClip, newProject, projectDuration, sourceTime } from '../src/core/model.ts';
+import { DEFAULT_TEXT, type Asset, type Clip, type Project, clipEnd, findClip, isTimed, keyed, mainTrack, newClip, newProject, projectDuration, sourceTime } from '../src/core/model.ts';
 import * as ops from '../src/core/ops.ts';
 import { SPEED_CURVES, TRANSITIONS } from '../src/core/catalog.ts';
 import { attached, relink } from '../src/core/link.ts';
 import * as groups from '../src/core/groups.ts';
-import { applyTemplate, templateOf } from '../src/core/template.ts';
+import { partsFor, pasteLook } from '../src/core/look.ts';
+import { applyTemplate, readTemplate, templateOf } from '../src/core/template.ts';
 
 const asset = (id: string, duration = 10, kind: Asset['kind'] = 'video'): Asset => ({ id, kind, name: id, size: 1, duration, width: 1920, height: 1080, rotation: 0, fps: 30, hasAudio: true, codec: 'avc' });
 const one = (dur = 10) => { const p = newProject(); const id = ops.addAsset(p, asset('a', dur), 0); ops.normalize(p); return { p, id, c: findClip(p, id)!.clip }; };
@@ -17,7 +18,7 @@ const problems = (p: Project): string[] => {
   for (const t of p.tracks) {
     let end = 0;
     if (t.kind !== 'main' && !t.clips.length) out.push('empty track kept');
-    for (const c of t.clips) {
+    for (const [i, c] of t.clips.entries()) {
       if (ids.has(c.id)) out.push(`id used twice ${c.id}`); ids.add(c.id);
       for (const [k, v] of Object.entries({ start: c.start, dur: c.dur, in: c.in, span: c.span, speed: c.speed })) if (!Number.isFinite(v)) out.push(`${k} is ${v}`);
       if (c.dur <= 0) out.push(`length ${c.dur}`);
@@ -27,6 +28,8 @@ const problems = (p: Project): string[] => {
       end = clipEnd(c);
       const a = p.assets.find((x) => x.id === c.assetId);
       if (a && isTimed(c)) { if (c.in < -1e-3) out.push(`starts before the file: ${c.in}`); if (c.in + c.span > a.duration + 1e-3) out.push(`runs past the file by ${(c.in + c.span - a.duration).toFixed(4)}`); }
+      if (i && c.trans && t.kind === 'main' && (c.trans.dur > Math.max(0.1, Math.min(c.dur, t.clips[i - 1].dur)) + 1e-3 || c.start - clipEnd(t.clips[i - 1]) > 2e-3)) out.push('transition longer than its clips, or out of nothing');
+      if (c.group && p.tracks.every((x) => x.clips.every((y) => y === c || y.group !== c.group))) out.push('a group of one');
       for (const ks of Object.values(c.kf)) for (let i = 1; i < ks.length; i++) if (ks[i].t < ks[i - 1].t) out.push('keyframes out of order');
     }
   }
@@ -42,7 +45,7 @@ const fuzz = (seed: number, n = 60, leave: string[] = [], tiny = false) => {
   const log: string[] = [], any = () => { const cs = p.tracks.flatMap((t) => t.clips); return cs.length ? cs[Math.floor(r() * cs.length)] : null; };
   const does: Record<string, () => void> = {
     add: () => { const a = lib[Math.floor(r() * lib.length)]; ops.addAsset(p, a, r() * 12, a.kind === 'audio' ? 'audio' : r() < 0.5 ? 'main' : 'overlay'); },
-    text: () => ops.place(p, newClip('text', { start: r() * 8, dur: 0.2 + r() * 3 })),
+    text: () => ops.place(p, newClip('text', { start: r() * 8, dur: 0.2 + r() * 3, text: { ...DEFAULT_TEXT } })),
     split: () => { const c = any(); if (c) ops.split(p, c.id, c.start + r() * c.dur); },
     trim: () => { const c = any(); if (c && (tiny || c.dur >= ops.MIN)) ops.trim(p, c.id, r() < 0.5 ? 'l' : 'r', (r() - 0.5) * 8); },
     move: () => { const c = any(); if (c) ops.move(p, c.id, r() * 15 - 1, r() < 0.2 ? 'new' : r() < 0.3 ? 'main' : undefined); },
@@ -60,8 +63,14 @@ const fuzz = (seed: number, n = 60, leave: string[] = [], tiny = false) => {
     orderGroup: () => { const c = any(); if (c) groups.reorder(p, groups.withGroups(p, [c.id]), Math.floor(r() * 5)); },
     dupMany: () => { groups.duplicateAll(p, some().slice(0, 2)); },
     gaps: () => { if (r() < 0.3) p.gaps = !p.gaps; },
-    caption: () => ops.place(p, newClip('text', { start: r() * 8, dur: 0.2 + r(), caption: true })),
-    key: () => { const c = any(); if (c) ops.setKey(c, 'x', r() * c.dur, r()); },
+    caption: () => ops.place(p, newClip('text', { start: r() * 8, dur: 0.2 + r(), caption: true, text: { ...DEFAULT_TEXT } })),
+    key: () => { const c = any(); if (c) ops.setKey(c, (['x', 'effectAmount', 'adjustAmount', 'maskX', 'maskF'] as const)[Math.floor(r() * 5)], r() * c.dur, r()); },
+    off: () => { const c = any(); if (c) { if (c.off) delete c.off; else c.off = true; } },
+    restack: () => { const c = any(); if (c) ops.restack(p, c.id, (['up', 'down', 'top', 'bottom'] as const)[Math.floor(r() * 4)]); },
+    scenes: () => { const c = any(); if (c) ops.splitAt(p, c.id, [r(), r(), r()].map((x) => c.start + x * c.dur)); },
+    look: () => { const a = any(); if (a) { a.grade = { curves: { m: [[0, 0], [r(), r()], [1, 1]] } }; a.adjustAmount = r(); const from = structuredClone(a); for (const id of some()) { const c = findClip(p, id)?.clip; if (c && c.id !== a.id) pasteLook(from, c, partsFor(from, [c])); } } },
+    allCuts: () => { const q = { id: TRANSITIONS[Math.floor(r() * TRANSITIONS.length)].id, dur: r() * 2 }; mainTrack(p).clips.forEach((x, i) => { if (i) x.trans = { ...q }; }); },
+    template: () => { if (r() < 0.15) { const t = templateOf(p, 'x', 'x'); if (t.slots.length) applyTemplate(p, readTemplate(JSON.stringify(t)), [lib[0], lib[4]]); } },
   };
   const names = Object.keys(does).filter((k) => !leave.includes(k));
   for (let i = 0; i < n; i++) {
