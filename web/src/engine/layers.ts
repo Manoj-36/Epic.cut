@@ -189,7 +189,7 @@ const framed = (z: Size, bs: Big[]): Rect | null => {
 
 export interface Layer { r: Rect; a: number; b: number; round: number; anim: string; settled: number; keys?: { i: number; r: Rect }[]; end: 'cut' | 'covered' | 'gone' } // a, b: first moment and the one after the last
 /** What the layers say about the picture behind them: when it changes, and when it is nothing but a colour. */
-export interface Stack { layers: Layer[]; cuts: { i: number; why: 'all' | 'under' }[]; drop: Set<number>; solid: { a: number; b: number; luma: number }[] }
+export interface Stack { layers: Layer[]; cuts: { i: number; why: 'all' | 'under' }[]; drop: Set<number>; solid: { a: number; b: number; luma: number }[]; joined: { a: number; b: number }[] }
 
 /** Follows a box over time by its outline, for pictures that drift or keep growing. */
 const follow = (f: Moment[], z: Size, r0: Rect, a: number, b: number) => {
@@ -319,6 +319,16 @@ export const findLayers = (f: Moment[], big: Big[], z: Size, cuts: { a: number; 
     out.forEach((v, k) => { const i = l.a + 1 + k; if (v > 10 && v > 4 * median(out) + 3 && inn[k] < v * 0.3 && i - l.a > 1 && l.b - i > 1 && !under.some((u) => Math.abs(u.i - i) < 3) && !layers.some((q) => q !== l && (Math.abs(q.a - i) < 2 || Math.abs(q.b - i) < 2))) under.push({ i, why: 'under' }); });
   }
   layers.sort((a, b) => a.a - b.a || a.r.y0 - b.r.y0 || a.r.x0 - b.r.x0);
+  // Parts that arrive almost together, fill the frame and show no seam between them are one new picture.
+  const joined: Stack['joined'] = [];
+  for (const up of [true, false]) for (let i = 0; i < layers.length; i++) {
+    const lo = (r: Rect) => (up ? r.x0 : r.y0), hi = (r: Rect) => (up ? r.x1 : r.y1), L = up ? z.w : z.h, g = layers.filter((l) => l.a >= layers[i].a && l.a - layers[i].a <= Math.round(fps * 0.1) && Math.abs(l.b - layers[i].b) < 2 && (up ? l.r.y1 - l.r.y0 > z.h * 0.96 : l.r.x1 - l.r.x0 > z.w * 0.96)).sort((p, q) => lo(p.r) - lo(q.r));
+    if (g.length < 2 || !g.includes(layers[i]) || lo(g[0].r) > L * 0.04 || hi(g[g.length - 1].r) < L * 0.96 || g.some((l, k) => k && Math.abs(lo(l.r) - hi(g[k - 1].r)) > 3)) continue;
+    const from = Math.max(...g.map((l) => l.settled)), bs = during(big, f[from].t, f[Math.min(n - 1, g[0].b - 1)].t); if (bs.length < 3) continue;
+    const l = lines(bs, up), seam = Math.max(...g.slice(1).map((q) => { let v = 0; const at = Math.round((lo(q.r) / L) * l.L), d = Math.ceil(l.L / 40); for (let p = Math.max(0, at - d); p <= Math.min(l.L - 1, at + d); p++) v = Math.max(v, part(l, p, 0, 1)); return v; }));
+    trace?.('seam', f[layers[i].a].t, seam); if (seam > 0.4) continue;
+    const a = Math.min(...g.map((q) => q.a)) - 1, b = Math.max(...g.map((q) => q.a)); joined.push({ a, b }); drop.delete(b); for (const q of g) layers.splice(layers.indexOf(q), 1); i = -1;
+  }
   // Behind the layers there may be nothing but a colour.
   const solid: Stack['solid'] = []; let from = -1, sum = 0;
   for (let i = 0; i <= n; i++) {
@@ -333,7 +343,7 @@ export const findLayers = (f: Moment[], big: Big[], z: Size, cuts: { a: number; 
     if (plain) sum += luma;
     if (!plain && from >= 0) { if (i - from >= 2) solid.push({ a: from, b: i, luma: sum / (i - from) }); from = -1; }
   }
-  return { layers, cuts: under, drop, solid };
+  return { layers, cuts: under, drop, solid, joined };
 };
 /** The box around the same middle, with the same shape, whose outline shows best at moment i. */
 const grown = (f: Moment[], z: Size, r: Rect, i: number): Rect | null => {

@@ -67,6 +67,18 @@ export const describe = (s: Seen, trace?: (...x: unknown[]) => void): Omit<Study
     return !other && dist(a, b) > 0.22 && c.b - c.a < 3;
   });
   const st = findLayers(f, s.big, z, cuts.map((c) => ({ a: c.a, b: c.b, soft: c.b - c.a > 1 })), trace);
+  for (const { a, b } of st.joined) if (!cuts.some((c) => Math.abs(c.b - b) < 3)) cuts = [...cuts, { a, b, at: f[b].t, dur: 0, id: '' }].sort((p, q) => p.a - q.a); else for (const c of cuts) if (Math.abs(c.b - b) < 3) st.drop.delete(c.b);
+  // Strips that follow each other within a blink and fill the frame in order are one wipe, not panels.
+  for (const up of [true, false]) {
+    const strips = st.layers.filter((l) => !l.anim && (up ? l.r.x1 - l.r.x0 > z.w * 0.96 : l.r.y1 - l.r.y0 > z.h * 0.96)), lo = (l: { r: Rect }) => (up ? l.r.y0 : l.r.x0), side = (l: { r: Rect }) => (up ? l.r.y1 - l.r.y0 : l.r.x1 - l.r.x0);
+    for (let i = 0; i < strips.length; i++) {
+      const run = [strips[i]]; while (i + 1 < strips.length && strips[i + 1].a > strips[i].a && (strips[i + 1].a - strips[i].a) / fps < 0.09) run.push(strips[++i]);
+      const way = Math.sign(lo(run[run.length - 1]) - lo(run[0]));
+      if (run.length < 3 || run.some((l, k) => k && Math.sign(lo(l) - lo(run[k - 1])) !== way) || Math.max(...run.map((l) => lo(l) + side(l))) - Math.min(...run.map(lo)) < (up ? z.h : z.w) * 0.7) continue;
+      const a = run[0].a - 1, b = run[run.length - 1].a; st.layers = st.layers.filter((l) => !run.includes(l)); trace?.('wipe', f[a].t, f[b].t);
+      cuts = [...cuts.filter((c) => c.b <= a || c.a >= b), { a, b, at: (f[a].t + f[b].t) / 2, dur: f[b].t - f[a].t, id: up ? (way > 0 ? 'wipeD' : 'wipeU') : way > 0 ? 'wipeR' : 'wipeL' }].sort((p, q) => p.a - q.a); st.drop.delete(b);
+    }
+  }
   if (out) { st.layers = st.layers.filter((l) => l.a < out.b - 1); for (const l of st.layers) if (l.b > out.a) l.b = Math.max(l.b, n); }
 
   // The track behind the layers.
@@ -93,7 +105,7 @@ export const describe = (s: Seen, trace?: (...x: unknown[]) => void): Omit<Study
 
   const grade = nearestLook(gradeOf(f.filter((q, i) => i % Math.max(1, Math.floor(n / 120)) === 0 && q.luma > 12).map((q) => q.rgb)));
   const shots: StudyShot[] = [], ids: { id: number; a: number; b: number; r: Rect }[] = [];
-  let id = 1, vague = 0;
+  let id = 1, vague = 0, light = 0;
   base.forEach((q, i) => {
     const next = base[i + 1], start = q.at, end = next ? next.at : s.duration, pre = q.cut, post = next?.cut;
     const a = Math.max(q.lead ?? q.a, pre?.id ? pre.b : 0), b = Math.min(n, post?.id ? post.a + 1 : q.b), ta = tAt(a), tb = tAt(b - 1);
@@ -119,7 +131,8 @@ export const describe = (s: Seen, trace?: (...x: unknown[]) => void): Omit<Study
       }
     } else for (const p of parts) { const x = p.skin; if (x.effect) spans.push({ start: p.a === a ? start : tAt(p.a), dur: (p.b === b ? end : tAt(p.b)) - (p.a === a ? start : tAt(p.a)), effect: x.effect, amount: x.effectAmount ?? 0.8, ...(x.tones ? { tones: x.tones } : {}) }); else if (x.look) o.look = x.look; }
     ids.push({ id: o.id!, a, b, r: whole });
-    if (pre?.id && /^(mosaic|glitch)$/.test(pre.id)) vague++;
+    if (pre?.id && (/^(mosaic|glitch)$/.test(pre.id) || (pre.err ?? 0) > 0.25)) vague++;
+    if (pre?.id === 'leak' || (pre?.id === 'flashcut' && pre.dur > 0.12)) light++;
   });
 
   // Layers, with the picture they show, their look and how they come in.
@@ -139,6 +152,7 @@ export const describe = (s: Seen, trace?: (...x: unknown[]) => void): Omit<Study
   if (inn) spans.push({ start: 0, dur: f[inn.b].t, effect: 'blackout', amount: 1, keys: [{ t: 0, v: 1 }, ...(inn.a > 1 ? [{ t: f[inn.a].t, v: 1 }] : []), { t: f[inn.b].t, v: 0 }] });
   if (out) { const a = f[out.a].t, b = f[out.b].t; spans.push({ start: a, dur: s.duration - a, effect: 'blackout', amount: 1, keys: [{ t: 0, v: 0 }, { t: b - a, v: 1 }, ...(s.duration - b > 0.05 ? [{ t: s.duration - a, v: 1 }] : [])] }); }
   if (vague) notes.push(`${vague === 1 ? 'One transition was' : `${vague} transitions were`} not quite like any of ours. The closest one was used.`);
+  if (light) notes.push(`${light === 1 ? 'Light over a cut has' : `Light over ${light} cuts has`} a colour and shape of its own. Our own light is used instead.`);
   // Boxes were measured inside the bars; put them back into the whole picture.
   if (bars.kind === 'color' && (bars.top > 0 || bars.left > 0)) for (const l of layers) for (const b of [l.box, ...(l.keys ?? []).map((k) => k.box)]) { const kx = 1 - 2 * bars.left, ky = 1 - 2 * bars.top; b.x = bars.left + b.x * kx; b.w *= kx; b.y = bars.top + b.y * ky; b.h *= ky; }
   return { duration: s.duration, width: s.width, height: s.height, shots, layers, spans, bars, look: grade, notes };

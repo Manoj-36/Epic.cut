@@ -9,7 +9,7 @@ export const D = 128; // side of the grey detail copy, taken a few times a secon
 const N = S * S;
 export interface Feat { t: number; g: Uint8Array; hist: Float32Array; rgb: Uint8Array; luma: number; sd: number; gx: number; gy: number; flat: number; black: number; white: number }
 export interface Detail { t: number; g: Uint8Array }
-export interface Cut { at: number; id: string; dur: number; a: number; b: number; lead?: number; anim?: string } // a, b: last frame before and first frame after; lead: the frame at which a shot that starts from black has fully arrived; anim: how it came in
+export interface Cut { at: number; id: string; dur: number; a: number; b: number; lead?: number; anim?: string; err?: number } // a, b: last frame before and first frame after; lead: the frame at which a shot that starts from black has fully arrived; anim: how it came in
 
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 const median = (v: number[]) => { if (!v.length) return 0; const w = [...v].sort((a, b) => a - b); return w[w.length >> 1]; };
@@ -347,7 +347,7 @@ export const findShots = (f: Feat[], asp = 1): Cut[] => {
 
   // Gradual changes: before and after differ far more than the picture was already drifting.
   const wall = (i: number, dir: 1 | -1) => { let k = dir > 0 ? n - 1 : 0; for (const h of hard) { if (dir > 0 && h > i) { k = h - 1; break; } if (dir < 0 && h <= i) k = h; } for (const h of holes) { if (dir > 0 && h.a >= i) k = Math.min(k, h.a); if (dir < 0 && h.b <= i) k = Math.max(k, h.b); } return k; };
-  interface Span { a: number; b: number; s: number }
+  interface Span { a: number; b: number; s: number; turn?: boolean }
   const spans: Span[] = [];
   for (const sec of [0.12, 0.2, 0.32, 0.5, 0.75]) {
     const L = Math.max(2, frames(sec));
@@ -376,8 +376,11 @@ export const findShots = (f: Feat[], asp = 1): Cut[] => {
     if (m.err < 14 && m.err < m.base * 0.5) { trace?.('same scene', a, b, m); continue; }
     let near = tot;
     for (const p of [0, 2, 5]) for (const q of [0, 2, 5]) if (a - p >= wall(a, -1) && b + q <= wall(b - 1, 1)) near = Math.min(near, D2(a - p, b + q));
+    // Step by step the same picture, only moved a little each time: the camera turned.
+    let left = 0, all = 0; const hop = Math.max(1, Math.round((b - a) / 6)); for (let k = a; k < b; k += hop) { const w = align(f[k], f[Math.min(b, k + hop)], asp); left += w.err; all += w.base; }
+    trace?.('steps', f[a].t, f[b].t, (left / Math.max(1, all)).toFixed(2), all.toFixed(1));
     if (near < 0.55 * tot || near < 0.11) { trace?.('near', a, b, near, tot); continue; }
-    soft.push({ a, b, s: s.s });
+    soft.push({ a, b, s: s.s, turn: left < all * 0.55 });
   }
 
   type Found = Cut & { kind: 'cut' | 'burst' | 'hole' | 'soft'; err: number };
@@ -422,6 +425,7 @@ export const findShots = (f: Feat[], asp = 1): Cut[] => {
   for (const s of soft) {
     const c = refine(make(s.a, s.b, 'soft', true));
     if (/^(white|flash|flare)/.test(c.id) && D2(c.a, c.b) < 0.14) continue;
+    if (s.turn && c.id === 'mix') continue;
     // A vague match needs a clearly different scene on the other side, and room for that scene to be seen.
     const h = histDiff(f[c.a], f[c.b]), t2 = D2(c.a, c.b);
     trace?.('soft', c.id, c.err, c.at, c.dur, h, t2);
@@ -461,6 +465,8 @@ const RAMPS = SPEED_CURVES.map((c) => {
 });
 
 /** Camera move, shake, flashes and speed changes between two moments. */
+/** How uneven a move is: 0 for one that runs smoothly from step to step, 1 for one that goes anywhere. */
+const rough = (w: { x: number; y: number; z: number }[]) => { let j = 0, a = 0; for (let i = 0; i < w.length; i++) { a += Math.hypot(w[i].x, w[i].y, w[i].z); if (i) j += Math.hypot(w[i].x - w[i - 1].x, w[i].y - w[i - 1].y, w[i].z - w[i - 1].z); } return j / (a + 1e-6); };
 export const motionOf = (all: Feat[], from: number, to: number, asp = 1): Motion => {
   const f = all.filter((q) => q.t >= from && q.t <= to), n = f.length;
   const o: Motion = { zoom: 1, dx: 0, dy: 0, shaky: false, still: false, flashes: [], ramp: '' };
@@ -474,15 +480,16 @@ export const motionOf = (all: Feat[], from: number, to: number, asp = 1): Motion
   }
   // The move over the whole shot, added up from short steps so that each one is easy to follow.
   const hop = Math.max(1, Math.round(Math.min(fps * 0.25, n / 5)));
-  let quiet = 0, steps = 0, sure = 0;
+  let quiet = 0, steps = 0, sure = 0; const rest: number[] = [], way: { x: number; y: number; z: number }[] = [];
   for (let i = hop; i < n; i += hop) {
     if (lit.has(i) || lit.has(i - hop)) continue;
     const m = align(f[i - hop], f[i], asp); steps++;
     if (m.base < 0.7) { quiet++; sure++; continue; }
-    if (m.err < m.base * 0.8) { o.dx += m.x; o.dy += m.y; o.zoom *= m.z; sure++; }
+    if (m.err < m.base * 0.8) { o.dx += m.x; o.dy += m.y; o.zoom *= m.z; sure++; rest.push(m.err / m.base); way.push({ x: m.x, y: m.y, z: Math.log(m.z) * 2 }); }
   }
+  trace?.('move', from, to, o.zoom, o.dx, o.dy, median(rest), rough(way));
   const scale = (n - 1) / Math.max(1, steps * hop);
-  if (sure < steps * 0.4) { o.zoom = 1; o.dx = o.dy = 0; } else { o.zoom = Math.pow(o.zoom, scale); o.dx *= scale; o.dy *= scale; }
+  if (sure < steps * 0.4 || (median(rest) > 0.55 && rough(way) > 0.5)) { o.zoom = 1; o.dx = o.dy = 0; } else { o.zoom = Math.pow(o.zoom, scale); o.dx *= scale; o.dy *= scale; }
   o.still = steps > 2 && quiet / steps > 0.8;
   // Shake: the frame jitters to and fro, faster than a hand-held drift.
   const px: number[] = [], py: number[] = [], len = Math.min(n - 1, 45), s0 = (n - 1 - len) >> 1;

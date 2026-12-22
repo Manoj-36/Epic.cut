@@ -119,7 +119,7 @@ const stickerPic = (id: string) => {
   return e;
 };
 export const fxName = (k: Clip) => (k.effect && EFFECTS.find((e) => e.id === k.effect)?.name) || (k.filter && FILTERS.find((e) => e.id === k.filter)?.name) || 'Adjustment';
-export const clipName = (p: Project, k: Clip) => (k.kind === 'text' ? k.text!.text.replace(/\s+/g, ' ') : k.kind === 'fx' ? fxName(k) : k.kind === 'sticker' ? (k.sticker!.startsWith('shape:') ? k.sticker!.split(':')[1] : 'Sticker') : p.assets.find((a) => a.id === k.assetId)?.name ?? 'Missing file');
+export const clipName = (p: Project, k: Clip) => (k.kind === 'text' ? k.text!.text.replace(/\s+/g, ' ') : k.kind === 'fx' ? fxName(k) : k.kind === 'sticker' ? (k.sticker!.startsWith('shape:') ? k.sticker!.split(':')[1] : 'Sticker') : k.place && !k.assetId ? `Place ${k.place.n}` : k.solid ? 'Colour' : p.assets.find((a) => a.id === k.assetId)?.name ?? 'Missing file');
 
 const FILL: Record<string, string> = { text: C.text, sticker: C.sticker, fx: C.fx, audio: C.audio, video: C.media, image: C.media };
 
