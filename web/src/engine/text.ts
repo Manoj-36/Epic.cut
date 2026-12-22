@@ -75,12 +75,12 @@ const rr = (c: Ctx, x: number, y: number, w: number, h: number, r: number) => { 
 
 export const needsFrames = (c: Clip, p: Pose) => !!p.letters || ['wave', 'karaoke', 'sing', 'wordpop', 'jitter', 'rainbow'].includes(c.animLoop);
 
-export const drawText = (ctx: Ctx, L: TextLayout, st: TextStyle, clip: Clip, p: Pose, local: number) => {
-  const { pad, em } = L;
+export const drawText = (ctx: Ctx, L: TextLayout, st: TextStyle, clip: Clip, p: Pose, local: number, at: [number, number] = [L.pad, L.pad]) => {
+  const { em } = L;
   const cw = ctx.canvas.width, ch = ctx.canvas.height;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, cw, ch);
-  ctx.translate(pad, pad);
+  ctx.translate(...at);
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
   ctx.lineJoin = 'round';

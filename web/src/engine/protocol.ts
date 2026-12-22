@@ -28,7 +28,6 @@ export type FromWorker =
   | { type: 'audio'; id: number; frame: number; l: Float32Array; r: Float32Array }
   | { type: 'ended' }
   | { type: 'thumb'; asset: string; step: number; i: number; img: ImageBitmap }
-  | { type: 'ambient'; img: ImageBitmap }
   | { type: 'needPcm'; id: number; file: ArrayBuffer; rate: number }
   | { type: 'device'; device: Device }
   | { type: 'proxy'; asset: string; done: number } // 0..1 while a light copy is being made, 1 when in use, -1 when given up

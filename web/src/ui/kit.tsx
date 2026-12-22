@@ -3,7 +3,7 @@ import { type CSSProperties, type ReactNode, useEffect, useRef } from 'react';
 import { Icon } from './icons.tsx';
 import { hold, settle } from './store.ts';
 
-export const Btn = ({ icon, children, onClick, kind = 'plain', on, disabled, title, small }: { icon?: string; children?: ReactNode; onClick?: () => void; kind?: 'plain' | 'primary' | 'ghost' | 'danger'; on?: boolean; disabled?: boolean; title?: string; small?: boolean }) => (
+export const Btn = ({ icon, children, onClick, kind = 'plain', on, disabled, title, small }: { icon?: string; children?: ReactNode; onClick?: () => void; kind?: 'plain' | 'primary' | 'accent' | 'ghost' | 'danger'; on?: boolean; disabled?: boolean; title?: string; small?: boolean }) => (
   <button type="button" className={`btn ${kind}${on ? ' on' : ''}${small ? ' small' : ''}${children ? '' : ' square'}`} onClick={onClick} disabled={disabled} title={title} aria-label={children ? undefined : title} aria-pressed={on}>
     {icon && <Icon n={icon} s={small ? 18 : 20} />}{children && <span>{children}</span>}
   </button>

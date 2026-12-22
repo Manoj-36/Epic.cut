@@ -60,7 +60,7 @@ export const Media = () => {
     <div className={`px px-drop${over ? ' over' : ''}`} onDragEnter={(e) => { if (files(e)) { e.preventDefault(); setOver((n) => n + 1); } }} onDragOver={(e) => { if (files(e)) e.preventDefault(); }} onDragLeave={(e) => { if (files(e)) setOver((n) => Math.max(0, n - 1)); }} onDrop={(e) => { if (files(e)) { e.preventDefault(); setOver(0); void bring([...e.dataTransfer.files]); } }}>
       <div className="px-line px-first">
         <FilePick kind="primary" icon="plus" accept="video/*,image/*,audio/*" multiple onFiles={(fs) => void bring(fs)}>Add files</FilePick>
-        <Btn icon="wand" disabled={demo !== null} onClick={() => void sample()}>{demo === null ? 'Try sample clips' : `Making clips ${Math.round(demo * 100)}%`}</Btn>
+        <Btn icon="wand" disabled={demo !== null} onClick={() => void sample()}>{demo === null ? (assets.length ? 'Samples' : 'Try sample clips') : `Making clips ${Math.round(demo * 100)}%`}</Btn>
       </div>
       {demo !== null && <div className="px-bar"><i style={{ transform: `scaleX(${demo})` }} /></div>}
       {rows.map((r, i) => <div className="px-row" key={i}><span className="px-spin" /><span className="px-cut">{r.name}</span><span className="px-dim">Reading</span></div>)}

@@ -1,9 +1,11 @@
 // Edits. Each one changes a draft project in place; the store clones before calling.
 import {
-  type Asset, type Clip, type KfProp, type Project, type Track, type TrackKind,
-  clamp, clipEnd, cutKeys, findClip, isTimed, KF_PROPS, mainTrack, newClip, newTrack, projectDuration, putBase, retime, spanFraction, stretch, uid,
+  type Asset, type Clip, type Project, type Track, type TrackKind,
+  clamp, clipEnd, cutKeys, findClip, isTimed, KF_PROPS, mainTrack, newClip, newTrack, projectDuration, retime, spanFraction, stretch, uid,
 } from './model.ts';
 import { attached } from './link.ts';
+import { followPicture, settleAt, sliceKeys } from './keys.ts';
+export { keyTimes, removeKeysAt, setKey, setProp } from './keys.ts';
 import { divide, shiftWords } from './words.ts';
 
 export const MIN = 0.1;
@@ -126,7 +128,7 @@ export const split = (p: Project, id: string, t: number): string | null => {
   for (const prop of KF_PROPS) {
     const ks = a.kf[prop];
     if (!ks?.length) continue;
-    [a.kf[prop], b.kf[prop]] = cutKeys(ks, local);
+    [a.kf[prop], b.kf[prop]] = cutKeys(ks, local, prop);
   }
   a.animOut = ''; a.fadeOut = 0;
   b.animIn = ''; b.fadeIn = 0; b.trans = null;
@@ -144,7 +146,7 @@ export const remove = (p: Project, ids: string[]) => {
 export const trim = (p: Project, id: string, edge: 'l' | 'r', d: number): number => {
   const f = findClip(p, id);
   if (!f) return 0;
-  const { clip: c, track } = f;
+  const { clip: c, track } = f, was = structuredClone(c);
   const main = packs(p, track);
   const sorted = track.clips.filter((x) => x.id !== id);
   if (!main) {
@@ -172,10 +174,13 @@ export const trim = (p: Project, id: string, edge: 'l' | 'r', d: number): number
   if (edge === 'l') {
     if (!main) c.start += d;
     if (c.words) c.words = shiftWords(c.words, -d);
-    for (const prop of KF_PROPS) {
-      const ks = c.kf[prop];
-      if (ks?.length) c.kf[prop] = d > 1e-9 && ks[0].t < d ? cutKeys(ks, d)[1] : ks.map((k) => ({ ...k, t: k.t - d }));
-    }
+  }
+  // A speed curve is stretched over what is left, so every picture has a new time and its keys go along.
+  const bent = !!c.curve && isTimed(c), from = bent || edge === 'r' ? 0 : d;
+  if (bent) followPicture(was, c);
+  if (bent || edge === 'l') for (const prop of KF_PROPS) {
+    const ks = c.kf[prop];
+    if (ks?.length) c.kf[prop] = from >= 0 && ks[0].t < from - 1e-9 ? cutKeys(ks, from, prop)[1] : ks.map((k) => ({ ...k, t: k.t - from }));
   }
   return d;
 };
@@ -226,7 +231,8 @@ export const freeze = (p: Project, id: string, t: number, src: number) => {
   const right = split(p, id, t);
   const at = p.tracks.find((x) => x.id === f.track.id)!;
   const i = at.clips.findIndex((c) => c.id === (right ?? id));
-  const still = { ...base, id: uid(), still: true, in: src, span: 0, dur: 2, speed: 1, curve: null, reverse: false, kf: {}, trans: null, animIn: '', animOut: '', muted: true, start: !right && t <= base.start + base.dur / 2 ? base.start : t };
+  const still = { ...base, id: uid(), still: true, in: src, span: 0, dur: 2, speed: 1, curve: null, reverse: false, trans: null, animIn: '', animOut: '', muted: true, start: !right && t <= base.start + base.dur / 2 ? base.start : t };
+  settleAt(still, clamp(t - base.start, 0, base.dur));
   if (f.track.kind === 'main') at.clips.splice(right || t > base.start + base.dur / 2 ? (right ? i : i + 1) : i, 0, still);
   else {
     // Too close to an end to cut: the still goes before or after the whole clip.
@@ -240,13 +246,20 @@ export const freeze = (p: Project, id: string, t: number, src: number) => {
 export const setSpeed = (p: Project, id: string, speed: number, curve: [number, number][] | null = null) => {
   const f = findClip(p, id);
   if (!f || !isTimed(f.clip)) return;
-  const before = f.clip.dur;
+  const was = structuredClone(f.clip);
   f.clip.speed = clamp(speed, 0.1, 16);
   f.clip.curve = curve;
   retime(f.clip);
-  const k = f.clip.dur / before;
-  for (const prop of KF_PROPS) f.clip.kf[prop]?.forEach((q) => { q.t *= k; });
+  followPicture(was, f.clip);
   fixOverlap(f.track, f.clip);
+};
+/** Plays a clip the other way round. What moves over it stays with the pictures it was made for. */
+export const reverse = (p: Project, id: string) => {
+  const c = findClip(p, id)?.clip;
+  if (!c || !isTimed(c)) return;
+  const was = structuredClone(c);
+  c.reverse = !c.reverse;
+  followPicture(was, c);
 };
 
 /** Pushes later clips right when one grew. */
@@ -264,30 +277,6 @@ export const detachAudio = (p: Project, id: string) => {
   f.clip.muted = true;
   place(p, c);
   return c.id;
-};
-
-export const setKey = (c: Clip, prop: KfProp, local: number, v: number, tol = 0.02) => {
-  const ks = (c.kf[prop] ??= []);
-  const hit = ks.find((k) => Math.abs(k.t - local) < tol);
-  if (hit) hit.v = v;
-  else { ks.push({ t: local, v, e: 'ease' }); ks.sort((a, b) => a.t - b.t); }
-};
-
-export const removeKeysAt = (c: Clip, local: number, tol = 0.05) => {
-  for (const prop of KF_PROPS) {
-    const ks = c.kf[prop];
-    if (!ks) continue;
-    const left = ks.filter((k) => Math.abs(k.t - local) >= tol);
-    if (left.length) c.kf[prop] = left;
-    else { if (left.length !== ks.length) putBase(c, prop, ks[0].v); delete c.kf[prop]; }
-  }
-};
-
-export const keyTimes = (c: Clip) => [...new Set(KF_PROPS.flatMap((k) => c.kf[k]?.map((q) => Math.round(q.t * 1000) / 1000) ?? []))].sort((a, b) => a - b);
-
-/** Sets a property: writes a keyframe when the property is already animated, else the plain value. */
-export const setProp = (c: Clip, prop: KfProp, v: number, local: number) => {
-  if (c.kf[prop]?.length) setKey(c, prop, clamp(local, 0, c.dur), v); else putBase(c, prop, v);
 };
 
 /** Cuts main-track clips so every cut lands on a beat. */
@@ -323,7 +312,7 @@ export const removeSilence = (p: Project, id: string, peaks: ArrayLike<number>, 
   const ranges = keep.map(([x, y]) => [Math.max(c.in, x - pad), Math.min(c.in + c.span, y + pad)] as const).filter(([x, y]) => y - x > 0.12);
   if (!ranges.length || (ranges.length === 1 && ranges[0][1] - ranges[0][0] > c.span - 0.05)) return 0;
   const before = c.dur;
-  const pieces = ranges.map(([x, y]) => retime({ ...structuredClone(c), id: uid(), in: x, span: y - x, trans: null, kf: {} }));
+  const pieces = ranges.map(([x, y]) => retime({ ...structuredClone(c), id: uid(), in: x, span: y - x, trans: null, kf: sliceKeys(c.kf, (x - c.in) / c.speed, (y - c.in) / c.speed) }));
   let t = c.start;
   for (const q of pieces) { q.start = t; t += q.dur; }
   f.track.clips.splice(f.index, 1, ...pieces);

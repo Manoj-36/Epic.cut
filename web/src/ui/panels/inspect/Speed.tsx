@@ -62,16 +62,16 @@ export const Speed = ({ c }: { c: Clip }) => {
         </>
       ) : (
         <>
+          <Curve c={c} />
           <div className="px-strip">
             {SPEED_CURVES.map((k) => <button type="button" key={k.id} className={same(c.curve, k.pts) ? 'on' : ''} aria-pressed={same(c.curve, k.pts)} onClick={() => once((q, p) => ops.setSpeed(p, q.id, 1, k.pts.map(([a, b]) => [a, b])), isTimed)}><svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true"><path className="curve" d={line(k.pts)} /></svg>{k.name}</button>)}
             {custom && <button type="button" className="on" aria-pressed><svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true"><path className="curve" d={line(c.curve)} /></svg>Yours</button>}
           </div>
-          <Curve c={c} />
         </>
       )}
       <Section>
         <Toggle label="Keep the voice natural" hint="Off, faster sound gets higher." value={c.keepPitch} onChange={(v) => once((q) => { q.keepPitch = v; }, isTimed)} />
-        <Toggle label="Play backwards" value={c.reverse} onChange={(v) => { once((q) => { q.reverse = v; }, isTimed); player.seek(player.now()); }} />
+        <Toggle label="Play backwards" value={c.reverse} onChange={(v) => { once((q, p) => { if (q.reverse !== v) ops.reverse(p, q.id); }, isTimed); player.seek(player.now()); }} />
       </Section>
     </>
   );

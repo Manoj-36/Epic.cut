@@ -455,7 +455,7 @@ export const findShots = (f: Feat[], asp = 1): Cut[] => {
 
 export interface Motion { zoom: number; dx: number; dy: number; shaky: boolean; still: boolean; flashes: number[]; ramp: string }
 
-const RAMPS = SPEED_CURVES.map((c) => {
+const RAMPS = SPEED_CURVES.slice(0, 10).map((c) => {
   // Speed seen at 16 even steps of the finished clip.
   const t: number[] = [0]; for (let i = 0; i < 200; i++) t.push(t[i] + 1 / Math.max(0.05, curveSpeed(c.pts, (i + 0.5) / 200)));
   return { id: c.id, v: Array.from({ length: 16 }, (_, k) => { const w = ((k + 0.5) / 16) * t[200]; let i = 0; while (i < 199 && t[i + 1] < w) i++; return Math.log(curveSpeed(c.pts, (i + 0.5) / 200)); }) };
@@ -642,7 +642,7 @@ let looks: { id: string; g: Grade }[] | null = null;
 /** The filter whose effect on everyday colours comes closest to this grade, or '' when plain footage is as close. */
 export const nearestLook = (g: Grade): { filter: string; adjust: Partial<typeof ZERO_ADJUST>; amount?: number } => {
   const of = (look: Look, id: string) => gradeOf([PLAIN.flatMap((c) => gradePixel(c, lookOf({ ...ZERO_ADJUST, ...pick(look) }, id, 1)).map((v) => v * 255))]);
-  looks ??= [{ id: '', g: of({}, '') }, ...FILTERS.map((f) => ({ id: f.id, g: of({}, f.id) }))];
+  looks ??= [{ id: '', g: of({}, '') }, ...FILTERS.filter((f) => !f.cook).map((f) => ({ id: f.id, g: of({}, f.id) }))];
   const plain = looks[0], base = gap(g, plain.g);
   const mono = g.sat < 0.05;
   let best = { id: '', d: mono ? 9 : base < 0.2 ? 0 : base * 0.72 };

@@ -4,8 +4,9 @@ import { findClip } from '../../core/model.ts';
 import { Icon } from '../icons.tsx';
 import { usePhone } from '../phone.ts';
 import { groupOf } from '../../core/groups.ts';
-import { act, addAssets, askLook, copiedLook, copy, copyLook, edit, get, importFiles, paste, player, select, set, splitScenes, useStore } from '../store.ts';
-import { addMedia, jump, soundOf, toggleMarker } from './actions.ts';
+import { act, addAssets, askLook, copiedLook, copy, copyLook, edit, get, importFiles, paste, player, select, set, splitScenes, toast, useStore } from '../store.ts';
+import { addMedia, jump, soundOf, toggleKey, toggleMarker } from './actions.ts';
+import { keySel, setKeySel } from '../keysel.ts';
 import { rowsOf } from './layout.ts';
 import { clipName, secs } from './paint.ts';
 import { type MenuAt, TimelineView, live } from './view.ts';
@@ -42,7 +43,7 @@ const Menu = ({ at, close }: { at: MenuAt; close: () => void }) => {
   type Item = [string, string, () => void, string?, boolean?] | null;
   const items: Item[] = c ? [
     ['Split', 'split', act.split, 'S'], ['Duplicate', 'duplicate', act.duplicate, 'Ctrl D'], ['Copy', 'copy', copy, 'Ctrl C'], null,
-    ['Copy look', 'brush', copyLook, 'Ctrl Alt C'], ...(copiedLook() ? [['Paste look', 'replace', askLook, 'Ctrl Alt V']] as Item[] : []),
+    ['Copy look', 'brush', copyLook, 'Ctrl Alt C'], ...(copiedLook() ? [['Paste look', 'lookOn', askLook, 'Ctrl Alt V']] as Item[] : []),
     ...(get().sel.length > 1 && !groupOf(get().project, get().sel) ? [['Group', 'group', act.group, 'Ctrl G']] as Item[] : []), ...(c.group ? [['Ungroup', 'ungroup', act.ungroup, 'Ctrl Shift G']] as Item[] : []),
     [c.off ? 'Switch on' : 'Switch off', c.off ? 'eye' : 'eyeOff', act.toggleOff, 'V'], null,
     ['Trim start to playhead', 'trimL', () => act.trimToHead('l'), 'Q'], ['Trim end to playhead', 'trimR', () => act.trimToHead('r'), 'W'], null,
@@ -53,7 +54,7 @@ const Menu = ({ at, close }: { at: MenuAt; close: () => void }) => {
     null, ['Delete', 'trash', act.remove, 'Del', true],
   ] : [
     ['Paste', 'copy', () => { player.seek(at.t); paste(); }, 'Ctrl V'],
-    at.marker !== null ? ['Remove marker', 'close', () => edit((p) => { p.markers.splice(at.marker!, 1); })] : ['Add a marker here', 'key', () => edit((p) => { p.markers.push(at.t); p.markers.sort((a, b) => a - b); }), 'M'],
+    at.marker !== null ? ['Remove marker', 'close', () => edit((p) => { p.markers.splice(at.marker!, 1); })] : ['Add a marker here', 'marker', () => edit((p) => { p.markers.push(at.t); p.markers.sort((a, b) => a - b); }), 'M'],
     ['Add media here', 'plus', () => { player.seek(at.t); void addMedia(); }], null,
     ['Fit to window', 'fit', () => live.view?.fit(), 'Shift Z'],
   ];
@@ -74,7 +75,7 @@ const useKeys = () => useEffect(() => {
     const el = e.target as HTMLElement;
     if (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || e.metaKey || e.ctrlKey || e.altKey || get().view !== 'editor' || get().exportOpen || document.querySelector('.tl-menu')) return;
     const k = e.key.toLowerCase();
-    const run = k === 'm' ? toggleMarker : k === 'z' && e.shiftKey ? () => live.view?.fit() : k === 'arrowup' ? () => jump(-1) : k === 'arrowdown' ? () => jump(1) : k === ',' || k === '.' ? () => step(k === '.' ? 1 : -1) : null;
+    const run = k === 'm' ? toggleMarker : k === 'k' ? (e.shiftKey ? () => { setKeySel({ auto: !keySel().auto }); toast(keySel().auto ? 'Every change now sets a key.' : 'Changes no longer set keys by themselves.'); } : toggleKey) : k === 'z' && e.shiftKey ? () => live.view?.fit() : k === 'arrowup' ? () => jump(-1) : k === 'arrowdown' ? () => jump(1) : k === ',' || k === '.' ? () => step(k === '.' ? 1 : -1) : null;
     if (run) { e.preventDefault(); run(); }
   };
   addEventListener('keydown', f);

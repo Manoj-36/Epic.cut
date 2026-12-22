@@ -1,12 +1,12 @@
 // Everything about a text clip: the words, ready styles, font, colours and spacing.
 import { useState } from 'react';
-import { type Clip, type TextStyle } from '../../../core/model.ts';
+import { type Clip, type KfProp, type TextStyle } from '../../../core/model.ts';
 import { FONTS, TEXT_PRESETS } from '../../../core/catalog.ts';
 import { Btn, Chips, Slider, Swatch, Toggle } from '../../kit.tsx';
 import { addExtra, settle, useStore } from '../../store.ts';
 import { ownFont } from '../../../engine/fonts.ts';
 import { FilePick } from './FilePick.tsx';
-import { GBtn, change, once } from './shared.tsx';
+import { GBtn, KeyBar, KeySlider, KeySwatch, change, once } from './shared.tsx';
 import { TextPreview } from './TextPreview.tsx';
 
 const only = (c: Clip) => c.kind === 'text';
@@ -18,6 +18,7 @@ export const applyPreset = (q: Clip, id: string) => {
   if (!p || !q.text) return;
   const { text, font } = q.text;
   Object.assign(q.text, p.style, { text });
+  for (const k of Object.keys(q.kf)) if (k.startsWith('text.')) delete q.kf[k as KfProp];
   if (/[\u0c80-\u0cff]/.test(text) && !/Kannada|Baloo/.test(q.text.font)) q.text.font = /Kannada|Baloo/.test(font) ? font : 'Baloo Tamma 2';
   q.animIn = p.animIn ?? ''; q.animLoop = p.animLoop ?? '';
 };
@@ -42,25 +43,26 @@ export const Words = ({ c }: { c: Clip }) => {
         </div>
         <div className="px-fonts">{[...own.map((x) => ({ id: ownFont(x.id), name: x.name })), ...FONTS].map((f) => <button type="button" key={f.id} className={t.font === f.id ? 'on' : ''} aria-pressed={t.font === f.id} style={{ fontFamily: `"${f.id}"`, fontWeight: 700 }} onClick={() => setText({ font: f.id })}>{f.name}</button>)}</div>
         <div className="px-line"><FilePick icon="plus" small accept=".ttf,.otf,.woff,.woff2,font/*" multiple onFiles={(f) => void bringFont(f)}>Add a font file</FilePick></div>
-        <Slider label="Size" value={t.size} min={16} max={400} step={1} reset={88} fmt={(v) => String(Math.round(v))} parse={parseFloat} onChange={(v) => setText({ size: v }, 'size')} />
+        <KeySlider c={c} prop="text.size" label="Size" min={16} max={400} step={1} reset={88} fmt={(v) => String(Math.round(v))} parse={parseFloat} />
         <Slider label="Weight" value={t.weight} min={100} max={900} step={100} reset={700} fmt={String} parse={(v) => Math.round(parseFloat(v) / 100) * 100} onChange={(v) => setText({ weight: v }, 'weight')} />
       </>}
+      {part !== 'style' && <KeyBar c={c} />}
       {part === 'colour' && <>
-        <Swatch label="Colour" value={t.color} onChange={(v) => setText({ color: v }, 'color')} />
+        {hollow ? <Swatch label="Colour" value={t.color} onChange={(v) => setText({ color: v }, 'color')} /> : <KeySwatch c={c} prop="text.color" label="Colour" />}
         {hollow && <Btn small kind="ghost" onClick={() => setText({ color: t.color.slice(0, 7) === '#000000' ? '#ffffff' : t.color.slice(0, 7) })}>Fill the letters</Btn>}
         {sung && <Swatch label="Spoken word" value={t.highlight} onChange={(v) => setText({ highlight: v }, 'hi')} />}
-        <Toggle label="Two colours" value={!!t.gradient} onChange={(v) => setText({ gradient: v ? '#ff6a4d' : '' })} />
-        {t.gradient && <Swatch label="Lower colour" value={t.gradient} onChange={(v) => setText({ gradient: v }, 'grad')} />}
-        <Slider label="Outline" value={t.stroke} min={0} max={0.4} step={0.005} reset={0} fmt={(v) => String(Math.round(v * 250))} parse={(s) => parseFloat(s) / 250} onChange={(v) => setText({ stroke: v }, 'stroke')} />
-        {t.stroke > 0 && <Swatch label="Outline colour" value={t.strokeColor} onChange={(v) => setText({ strokeColor: v }, 'strokec')} />}
-        <Slider label="Shadow" value={t.shadow} min={0} max={1} reset={0.35} onChange={(v) => setText({ shadow: v }, 'shadow')} />
-        {t.shadow > 0 && <Swatch label="Shadow colour" value={t.shadowColor} onChange={(v) => setText({ shadowColor: v }, 'shadowc')} />}
+        <Toggle label="Two colours" value={!!t.gradient} onChange={(v) => setText({ gradient: v ? '#ff6a3d' : '' })} />
+        {t.gradient && <KeySwatch c={c} prop="text.gradient" label="Lower colour" />}
+        <KeySlider c={c} prop="text.stroke" label="Outline" min={0} max={0.4} step={0.005} reset={0} fmt={(v) => String(Math.round(v * 250))} parse={(s) => parseFloat(s) / 250} />
+        {(t.stroke > 0 || c.kf['text.stroke']) && <KeySwatch c={c} prop="text.strokeColor" label="Outline colour" />}
+        <KeySlider c={c} prop="text.shadow" label="Shadow" min={0} max={1} reset={0.35} />
+        {(t.shadow > 0 || c.kf['text.shadow']) && <Swatch label="Shadow colour" value={t.shadowColor} onChange={(v) => setText({ shadowColor: v }, 'shadowc')} />}
         <Toggle label="Box behind the text" value={t.bgOn} onChange={(v) => setText({ bgOn: v })} />
-        {t.bgOn && <><Swatch label="Box colour" value={t.bg} onChange={(v) => setText({ bg: v }, 'bg')} /><Slider label="Round corners" value={t.bgRadius} min={0} max={1} reset={0.25} onChange={(v) => setText({ bgRadius: v }, 'bgr')} /></>}
+        {t.bgOn && <><KeySwatch c={c} prop="text.bg" label="Box colour" /><Slider label="Round corners" value={t.bgRadius} min={0} max={1} reset={0.25} onChange={(v) => setText({ bgRadius: v }, 'bgr')} /></>}
       </>}
       {part === 'space' && <>
-        <Slider label="Letter spacing" value={t.spacing} min={-0.1} max={0.6} step={0.005} reset={0} onChange={(v) => setText({ spacing: v }, 'sp')} />
-        <Slider label="Line height" value={t.lineHeight} min={0.7} max={2.2} step={0.01} reset={1.15} fmt={(v) => v.toFixed(2)} parse={parseFloat} onChange={(v) => setText({ lineHeight: v }, 'lh')} />
+        <KeySlider c={c} prop="text.spacing" label="Letter spacing" min={-0.1} max={0.6} step={0.005} reset={0} />
+        <KeySlider c={c} prop="text.lineHeight" label="Line height" min={0.7} max={2.2} step={0.01} reset={1.15} fmt={(v) => v.toFixed(2)} parse={parseFloat} />
       </>}
     </>
   );

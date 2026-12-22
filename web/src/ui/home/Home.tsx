@@ -3,10 +3,11 @@ import './home.css';
 import { type CSSProperties, useEffect, useState } from 'react';
 import { RATIOS, fmtTime } from '../../core/model.ts';
 import { Btn } from '../kit.tsx';
+import { Brand } from '../Brand.tsx';
 import { Icon } from '../icons.tsx';
-import { toast, useStore } from '../store.ts';
+import { set, toast, useStore } from '../store.ts';
 import { MakerDialog } from '../panels/fx/Maker.tsx';
-import { comeBack, openMaker, studyFile, takeShared } from '../panels/fx/make.ts';
+import { comeBack, openMaker, takeShared } from '../panels/fx/make.ts';
 import { Menu } from './Menu.tsx';
 import { applyUpdate, install, installed, isApple, startOffline, useInstall, useOfflineReady, useUpdate } from './offline.ts';
 import { backup } from './ProjectMenu.tsx';
@@ -16,8 +17,6 @@ void startOffline();
 void takeShared(); comeBack();
 
 const ago = (t: number) => { const m = (Date.now() - t) / 6e4; return m < 1 ? 'Just now' : m < 60 ? `${Math.floor(m)} min ago` : m < 1440 ? `${Math.floor(m / 60)} h ago` : m < 10080 ? `${Math.floor(m / 1440)} day${m < 2880 ? '' : 's'} ago` : new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); };
-
-export const Mark = ({ s = 30 }: { s?: number }) => <svg width={s} height={s} viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="116" fill="var(--raised)" /><path d="M172 136v240l90-53V189z" fill="var(--hot)" /><path d="M286 203v106l90-53z" fill="var(--ink)" /></svg>;
 
 const Cover = ({ c }: { c: Card }) => {
   const [url, setUrl] = useState('');
@@ -51,44 +50,44 @@ export const Home = () => {
   const canInstall = useInstall(), offline = useOfflineReady(), update = useUpdate();
   const cards = all.filter((c) => !c.deleted), busy = !!opening || importing > 0;
   const start = async () => { const f = await pickFiles(MEDIA); if (f.length) await createProject(ratio, f); };
+  /** Captions start with a video to listen to. */
+  const captions = async () => { const [f] = await pickFiles('video/*,audio/*,.mp4,.mov,.webm,.mkv,.m4v,.m4a', false); if (f) { await createProject('auto', [f]); set({ panel: 'captions', sheet: 'captions' }); } };
   const demo = async () => { setSample(0); try { await openSample(setSample); } catch (e) { toast(`The sample could not be made here. ${(e as Error).message}`, { bad: true }); } setSample(-1); };
   const drop = (e: React.DragEvent) => { e.preventDefault(); setOver(false); const f = [...e.dataTransfer.files]; if (f.length === 1 && f[0].name.endsWith('.epiccut')) void openBackup(f[0]); else if (f.length) void createProject(ratio, f); };
   return (
     <div className="home" onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={(e) => { if (e.currentTarget === e.target) setOver(false); }} onDrop={drop}>
       <div className="home-in">
-        <header className="home-top"><Mark /><h1>Epic Cut</h1><span className="grow" /><span className="onlyhere"><Icon n="shield" s={17} />Everything stays on this device</span></header>
+        <header className="home-top"><Brand tag="h1" /><span className="grow" /><span className="onlyhere"><Icon n="shield" s={17} />Everything stays on this device</span></header>
 
-        <section className={`start${over ? ' over' : ''}`} aria-labelledby="new-h">
-          <div className="start-text"><h2 id="new-h">New project</h2><p>{over ? 'Let go to start with these files.' : 'Pick the shape you will post, then your clips. You can change both later.'}</p></div>
-          <div className="frames" role="radiogroup" aria-label="Shape of the video">
-            {SIZES.map((r) => { const k = 1 / Math.max(r.w, r.h); return (
-              <button type="button" key={r.id} role="radio" aria-checked={r.id === ratio} className={r.id === ratio ? 'on' : ''} onClick={() => setRatio(r.id)}>
-                <span className="frame"><i className={r.id === 'auto' ? 'auto' : ''} style={{ '--w': r.w * k, '--h': r.h * k } as CSSProperties}>{r.id === 'auto' && <Icon n="fit" s={18} />}</i></span><b>{r.id === 'auto' ? 'Auto' : r.id}</b><small>{r.hint}</small>
-              </button>); })}
-          </div>
-          <div className="start-go">
-            <Btn kind="primary" icon="plus" disabled={busy} onClick={() => void start()}>Choose videos and photos</Btn>
-            <Btn kind="ghost" disabled={busy} onClick={() => void createProject(ratio)}>Start empty</Btn>
-          </div>
-        </section>
-
-        <section className="like" aria-labelledby="like-h">
-          <div><h2 id="like-h">Make a template from a video</h2><p>Seen an edit you like? Pick the saved video. Its cuts, layers, looks, texts and beats become places for your own clips.</p></div>
-          <div className="like-go"><Btn kind="primary" icon="templates" disabled={busy} onClick={() => void pickFiles('video/*,.mp4,.mov,.webm,.mkv,.m4v', false).then((f) => { if (f[0]) { openMaker(); studyFile(f[0]); } })}>Pick a video</Btn><Btn kind="ghost" onClick={openMaker}>I have a link</Btn></div>
-        </section>
+        <div className="begin">
+          <section className={`start${over ? ' over' : ''}`} aria-labelledby="new-h">
+            <div className="start-text"><h2 id="new-h">New project</h2><p>{over ? 'Let go to start with these files.' : 'Pick a shape. You can change it later.'}</p></div>
+            <div className="frames" role="radiogroup" aria-label="Shape of the video">
+              {SIZES.map((r) => { const k = 1 / Math.max(r.w, r.h); return (
+                <button type="button" key={r.id} role="radio" aria-checked={r.id === ratio} className={r.id === ratio ? 'on' : ''} onClick={() => setRatio(r.id)}>
+                  <span className="frame"><i className={r.id === 'auto' ? 'auto' : ''} style={{ '--w': r.w * k, '--h': r.h * k } as CSSProperties} /></span><b>{r.id === 'auto' ? 'Auto' : r.id}</b><small>{r.hint}</small>
+                </button>); })}
+            </div>
+            <div className="start-go">
+              <Btn kind="accent" icon="plus" disabled={busy} onClick={() => void start()}>Choose clips</Btn>
+              <Btn kind="ghost" disabled={busy} onClick={() => void createProject(ratio)}>Start empty</Btn>
+            </div>
+          </section>
+          <button type="button" className="way" disabled={busy} onClick={openMaker}><span className="way-pic"><Icon n="templates" s={24} /></span><strong>Make a template from a video</strong><small>Its cuts, texts and timing, filled with your own clips</small></button>
+          <button type="button" className="way" disabled={busy} onClick={() => void captions()}><span className="way-pic"><Icon n="captions" s={24} /></span><strong>Captions</strong><small>Speech becomes text you can style, on this device</small></button>
+        </div>
 
         {mode === 'memory' && ready && <p className="note"><Icon n="info" s={18} />This browser window does not let Epic Cut keep files. Your work lasts until you close it, so save a backup or export before you leave.</p>}
         {update && <p className="note"><Icon n="info" s={18} /><span>A new version of Epic Cut is ready.</span><Btn small onClick={applyUpdate}>Update</Btn></p>}
 
         <section className="shelf" aria-labelledby="yours-h">
           <header><h2 id="yours-h">Your projects</h2><span className="grow" /><Btn icon="folder" onClick={() => void pickFiles('.epiccut,application/octet-stream', false).then((f) => f[0] && openBackup(f[0]))}>Open a backup</Btn></header>
-          <ul className="cards">
-            {cards.map((c) => <ProjectCard key={c.id} c={c} />)}
-            {!cards.some((c) => c.name === 'Sample project') && ready && (
-              <li className={`card sample${sample >= 0 ? ' busy' : ''}`}><button type="button" className="card-open" disabled={sample >= 0 || busy} onClick={() => void demo()}>
-                <span className="cover"><i className="hills" /></span>{sample >= 0 ? <b>{Math.round(sample * 100)}%</b> : <span className="try"><Icon n="play" s={20} /></span>}</button>
-                <div className="card-foot"><span><strong>Sample project</strong><small>{sample >= 0 ? 'Drawing three short clips' : 'Three clips to try things on'}</small></span></div></li>)}
-          </ul>
+          {cards.length > 0 ? <ul className="cards">{cards.map((c) => <ProjectCard key={c.id} c={c} />)}</ul> : ready && (
+            <div className="none">
+              <span className="cover"><i className="hills" /></span>
+              <div><strong>No projects yet</strong><p>What you make is kept here, on this device. To look around first, open a sample with three short clips.</p>
+                <Btn disabled={sample >= 0 || busy} onClick={() => void demo()}>{sample >= 0 ? `Drawing the clips ${Math.round(sample * 100)}%` : 'Open a sample'}</Btn></div>
+            </div>)}
         </section>
 
         <footer className="home-foot">

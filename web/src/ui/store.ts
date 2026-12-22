@@ -207,7 +207,7 @@ export const act = {
   /** Switches clips off without taking them out, or on again. */
   toggleOff: () => { const ids = targets(), on = ids.every((id) => findClip(state.project, id)?.clip.off); if (ids.length) edit((p) => { for (const id of ids) { const c = findClip(p, id)?.clip; if (c) { if (on) delete c.off; else c.off = true; } } }); },
   freeze: () => { const c = primary() ?? findClip(state.project, targets()[0])?.clip; if (!c || c.kind !== 'video') return toast('Select a video clip to freeze a frame.'); const t = Math.min(Math.max(player.now(), c.start), clipEnd(c) - 0.01), a = assetOf(state.project, c); let n: string | null = null; edit((p) => { n = ops.freeze(p, c.id, t, Math.min(sourceTime(c, t), (a?.duration ?? 1e9) - 0.02)); }); if (n) select(n); },
-  reverse: () => { for (const id of targets()) editClip(id, (c) => { c.reverse = !c.reverse; }); },
+  reverse: () => { const ids = targets(); if (ids.length) edit((p) => { for (const id of ids) ops.reverse(p, id); }); },
   detach: () => { const c = primary(); let n: string | null = null; if (c) edit((p) => { n = ops.detachAudio(p, c.id); }); if (n) select(n); },
   toOverlay: () => { const c = primary(); if (c) edit((p) => { const f = findClip(p, c.id)!; if (f.track.kind === 'main') ops.move(p, c.id, c.start, 'new'); else ops.move(p, c.id, c.start, 'main'); }); },
 };

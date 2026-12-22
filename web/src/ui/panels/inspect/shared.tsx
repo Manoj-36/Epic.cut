@@ -1,8 +1,10 @@
 // Pieces shared by the inspector tabs and the library panels in this folder.
 import { type ReactNode, useEffect, useRef } from 'react';
-import { type Clip, type KfProp, type Project, clamp, findClip, keyed, putBase } from '../../../core/model.ts';
+import { type Clip, type KfProp, type Project, clamp, findClip, hasProp, keyed } from '../../../core/model.ts';
 import * as ops from '../../../core/ops.ts';
-import { Btn, Slider } from '../../kit.tsx';
+import { NEAR, dropKey, keyOf } from '../../../core/keys.ts';
+import { EASES } from '../../../core/ease.ts';
+import { Btn, Slider, Swatch } from '../../kit.tsx';
 import { isPhone, tick } from '../../phone.ts';
 import { edit, get, player, set, settle, useTime } from '../../store.ts';
 import '../panels.css';
@@ -25,26 +27,31 @@ export const secs = (s: number) => (s >= 60 ? `${Math.floor(s / 60)}:${String(Ma
 
 // ---------- keyframes ----------
 
-const NEAR = 0.05;
-export const keyAt = (c: Clip, prop: KfProp, l: number) => c.kf[prop]?.find((k) => Math.abs(k.t - l) < NEAR);
-export const dropKey = (c: Clip, prop: KfProp, l: number) => {
-  const ks = c.kf[prop], hit = keyAt(c, prop, l);
-  if (!ks || !hit) return;
-  const left = ks.filter((k) => k !== hit);
-  if (left.length) c.kf[prop] = left; else { putBase(c, prop, hit.v); delete c.kf[prop]; }
-};
-
 const Diamond = ({ c, prop, label }: { c: Clip; prop: KfProp; label: string }) => {
-  const l = useLocal(c), on = !!keyAt(c, prop, l), some = !!c.kf[prop]?.length;
+  const l = useLocal(c), on = !!keyOf(c, prop, l), some = !!c.kf[prop]?.length;
   const say = on ? `Remove the ${label.toLowerCase()} key here` : `Add a ${label.toLowerCase()} key here`;
-  return <button type="button" className={`px-key${on ? ' on' : some ? ' some' : ''}`} title={say} aria-label={say} aria-pressed={on} onClick={() => { tick(); once((q) => { const at = localOf(q); if (on) dropKey(q, prop, at); else ops.setKey(q, prop, at, keyed(q, prop, at), NEAR); }); }}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.800 14.200 8 8 14.200 1.800 8z" /></svg></button>;
+  return <button type="button" className={`px-key${on ? ' on' : some ? ' some' : ''}`} title={say} aria-label={say} aria-pressed={on} onClick={() => { tick(); once((q) => { const at = localOf(q); if (on) dropKey(q, prop, at); else ops.setKey(q, prop, at, keyed(q, prop, at)); }); }}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.800 14.200 8 8 14.200 1.800 8z" /></svg></button>;
 };
 
-/** A slider whose value can change over time. It shows the value at the playhead. */
-export const KeySlider = ({ c, prop, label, ...o }: { c: Clip; prop: KfProp; label: string; min: number; max: number; step?: number; reset: number; fmt?: (v: number) => string; parse?: (s: string) => number }) => {
+/** A slider whose value can change over time. It shows the value at the playhead. Values nearer to 0 than `still` are 0. */
+export const KeySlider = ({ c, prop, label, still = 0, ...o }: { c: Clip; prop: KfProp; label: string; still?: number; min: number; max: number; step?: number; reset: number; fmt?: (v: number) => string; parse?: (s: string) => number }) => {
   const l = useLocal(c);
-  return <Slider label={label} value={keyed(c, prop, l)} {...o} extra={<Diamond c={c} prop={prop} label={label} />} onChange={(v) => change((q) => ops.setProp(q, prop, v, localOf(q)), prop)} />;
+  return <Slider label={label} value={keyed(c, prop, l)} {...o} extra={<Diamond c={c} prop={prop} label={label} />} onChange={(v) => change((q) => ops.setProp(q, prop, Math.abs(v) < still ? 0 : v, localOf(q)), prop, (q) => hasProp(q, prop))} />;
 };
+
+/** A colour that can change over time. */
+export const KeySwatch = ({ c, prop, label }: { c: Clip; prop: KfProp; label: string }) => {
+  const l = useLocal(c);
+  return <div className="px-keyed"><Swatch label={label} value={`#${Math.round(keyed(c, prop, l)).toString(16).padStart(6, '0')}`} onChange={(v) => change((q) => ops.setProp(q, prop, parseInt(v.slice(1), 16), localOf(q)), prop, (q) => hasProp(q, prop))} /><Diamond c={c} prop={prop} label={label} /></div>;
+};
+
+/** Motion blur of everything that makes the clip move. */
+export const Blur = ({ c }: { c: Clip }) => (
+  <>
+    <Slider label="Motion blur" value={c.motion ?? 0} min={0} max={1} reset={0} onChange={(v) => change((q) => { if (v < 0.01) delete q.motion; else q.motion = v; }, 'motion', (q) => q.kind !== 'audio' && q.kind !== 'fx')} />
+    <Hint>Softens fast movement the way a camera does: keys, ways in and out, loops, and video that plays faster. What stands still stays sharp.</Hint>
+  </>
+);
 
 /** Steps between keys, and how the picture moves on from the key under the playhead. */
 export const KeyBar = ({ c }: { c: Clip }) => {
@@ -58,7 +65,7 @@ export const KeyBar = ({ c }: { c: Clip }) => {
       <span>{here ? `Key ${ts.findIndex((t) => Math.abs(t - l) < NEAR) + 1} of ${ts.length}` : `${ts.length} ${ts.length > 1 ? 'keys' : 'key'}`}</span>
       <Btn small icon="next" title="Next key" disabled={next === undefined} onClick={() => player.seek(c.start + next!)} />
       <span className="grow" />
-      {here && <select aria-label="Movement after this key" value={e!} onChange={(ev) => { const v = ev.target.value as 'ease'; once((q) => { const at = localOf(q); for (const ks of Object.values(q.kf)) for (const k of ks) if (Math.abs(k.t - at) < NEAR) { k.e = v; delete k.part; } }); }}><option value="ease">Smooth</option><option value="linear">Even</option><option value="hold">Hold</option></select>}
+      <Btn small title="All keys and how they move" onClick={() => openTab('kf')}>{e ? EASES.find((q) => q.id === e)!.name : 'All keys'}</Btn>
       {here && <Btn small icon="trash" title="Remove this key" onClick={() => once((q) => ops.removeKeysAt(q, localOf(q)))} />}
     </div>
   );

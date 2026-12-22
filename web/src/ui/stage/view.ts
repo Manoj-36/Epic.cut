@@ -10,7 +10,7 @@ import { isPhone, tick } from '../phone.ts';
 import { type Box, boxAt, extent, forgetText, inside, pickAt } from './shape.ts';
 import { setStageUi, stageUi } from './ui.ts';
 
-export interface Parts { host: HTMLElement; frame: HTMLElement; glow: HTMLCanvasElement; layer: HTMLElement; box: HTMLElement; dots: HTMLElement[]; rot: HTMLElement; gx: HTMLElement; gy: HTMLElement; tip: HTMLElement; mask: HTMLElement; maskDots: HTMLElement[]; crop: HTMLElement; cropBox: HTMLElement; loupe: HTMLElement }
+export interface Parts { host: HTMLElement; frame: HTMLElement; layer: HTMLElement; box: HTMLElement; dots: HTMLElement[]; rot: HTMLElement; gx: HTMLElement; gy: HTMLElement; tip: HTMLElement; mask: HTMLElement; maskDots: HTMLElement[]; crop: HTMLElement; cropBox: HTMLElement; loupe: HTMLElement }
 interface Pt { x: number; y: number; x0: number; y0: number; touch: boolean }
 type G =
   | { m: 'press'; hit: string | null; ed: string | null; time: number }
@@ -22,7 +22,7 @@ type G =
   | { m: 'pick' };
 
 const CROP_SCALE = 0.9;
-const solo = (p: Project, c: Clip, over: Partial<Clip>): Project => ({ ...p, bg: { ...p.bg, type: 'color', color: '#0b0c0e' }, tracks: [{ ...mainTrack(p), hidden: false, clips: [{ ...c, trans: null, effect: '', animIn: '', animOut: '', animLoop: '', ...over }] }] });
+const solo = (p: Project, c: Clip, over: Partial<Clip>): Project => ({ ...p, bg: { ...p.bg, type: 'color', color: '#0d0d0d' }, tracks: [{ ...mainTrack(p), hidden: false, clips: [{ ...c, trans: null, effect: '', animIn: '', animOut: '', animLoop: '', ...over }] }] });
 
 export class StageView {
   private W = 0; private H = 0; private fx = 0; private fy = 0; private fw = 1; private fh = 1;
@@ -30,21 +30,18 @@ export class StageView {
   private raf = 0; private todo: (() => void) | null = null; private offs: (() => void)[] = [];
   private seen = get(); private lastTap = { t: 0, id: '' }; private sizeTimer = 0; private sized = '';
   private pix: { d: Uint8Array; w: number; h: number } | null = null; private pixKey = ''; private mode = 'none';
-  private glow: CanvasRenderingContext2D;
 
   constructor(private el: Parts, private editText: (id: string) => void) {
     const h = el.host;
     const on = <K extends keyof HTMLElementEventMap>(k: K, f: (e: HTMLElementEventMap[K]) => void, o?: AddEventListenerOptions) => { h.addEventListener(k, f as EventListener, o); this.offs.push(() => h.removeEventListener(k, f as EventListener)); };
     on('pointerdown', this.down); on('pointermove', this.moved); on('pointerup', this.up); on('pointercancel', this.lost); on('wheel', this.wheel, { passive: false });
     for (const k of ['gesturestart', 'gesturechange']) { const f = (e: Event) => e.preventDefault(); h.addEventListener(k, f, { passive: false }); this.offs.push(() => h.removeEventListener(k, f)); }
-    this.glow = el.glow.getContext('2d')!;
-    player.onAmbient = (img) => { this.glow.globalAlpha = player.playing ? 0.4 : 1; this.glow.drawImage(img, 0, 0, 24, 24); img.close(); };
     const ro = new ResizeObserver(() => this.layout()); ro.observe(h); this.offs.push(() => ro.disconnect());
     this.offs.push(subscribe(this.onStore), player.subscribe(() => this.wake()));
     void document.fonts?.ready.then(() => { forgetText(); this.wake(); });
     this.layout(); this.enter();
   }
-  close() { cancelAnimationFrame(this.raf); clearTimeout(this.sizeTimer); for (const f of this.offs) f(); player.onAmbient = (i) => i.close(); if (previewAs.f) { previewAs.f = null; showPreview(); } }
+  close() { cancelAnimationFrame(this.raf); clearTimeout(this.sizeTimer); for (const f of this.offs) f(); if (previewAs.f) { previewAs.f = null; showPreview(); } }
 
   private onStore = () => {
     const s = get(), o = this.seen; this.seen = s;
@@ -64,7 +61,7 @@ export class StageView {
     const pad = stageUi().full ? 0 : isPhone() ? 5 : 14, k = Math.min((this.W - pad * 2) / p.width, (this.H - pad * 2) / p.height);
     this.fw = Math.max(1, Math.round(p.width * k)); this.fh = Math.max(1, Math.round(p.height * k));
     this.fx = Math.round((this.W - this.fw) / 2); this.fy = Math.round((this.H - this.fh) / 2);
-    for (const e of [this.el.frame, this.el.glow]) { const s = e.style; s.left = `${this.fx}px`; s.top = `${this.fy}px`; s.width = `${this.fw}px`; s.height = `${this.fh}px`; }
+    { const s = this.el.frame.style; s.left = `${this.fx}px`; s.top = `${this.fy}px`; s.width = `${this.fw}px`; s.height = `${this.fh}px`; }
     const send = () => {
       const d = Math.min(isPhone() ? 2 : 3, devicePixelRatio || 1), q = Math.min(1, 1920 / Math.max(this.fw * d, this.fh * d)), w = this.fw * d * q, h = this.fh * d * q, key = `${Math.round(w)}x${Math.round(h)}`;
       if (key !== this.sized) { this.sized = key; player.resize(w, h); }
@@ -111,7 +108,7 @@ export class StageView {
     const c = mode === 'crop' ? this.target()?.clip : null;
     el.crop.classList.toggle('show', !!c);
     if (c) {
-      const [x, y, w, h] = this.picture(p, c), [l, t, r, b] = this.cropRect(c);
+      const [x, y, w, h] = this.picture(p, c), [l, t, r, b] = this.cropRect(live(c, player.time - c.start));
       this.put(el.crop, x + w / 2, y + h / 2, w, h);
       const s = el.cropBox.style; s.left = `${l * 100}%`; s.top = `${t * 100}%`; s.right = `${(1 - r) * 100}%`; s.bottom = `${(1 - b) * 100}%`;
     }
@@ -185,7 +182,7 @@ export class StageView {
       return;
     }
     if (this.pts.size > 2) return;
-    if (s.mode === 'crop') { const c = this.target()?.clip; if (c && h) { hold(); this.g = { m: 'crop', id: c.id, how: h, r: this.cropRect(c) }; } return; }
+    if (s.mode === 'crop') { const c = this.target()?.clip; if (c && h) { hold(); this.g = { m: 'crop', id: c.id, how: h, r: this.cropRect(live(c, player.time - c.start)) }; } return; }
     if (s.mode === 'mask') {
       if (!now) return;
       const k = live(now.c, player.time - now.c.start).mask, m = this.maskAt(now.b, x, y); hold();
@@ -324,5 +321,5 @@ export class StageView {
 }
 
 /** Sets the crop from the rectangle as seen on screen, which a mirrored clip stores the other way round. */
-export const setCrop = (id: string, [l, t, r, b]: [number, number, number, number]) => editClip(id, (c) => { c.crop = { l: c.flipH ? 1 - r : l, r: c.flipH ? l : 1 - r, t: c.flipV ? 1 - b : t, b: c.flipV ? t : 1 - b }; }, 'crop');
+export const setCrop = (id: string, [l, t, r, b]: [number, number, number, number]) => editClip(id, (c) => { const at = player.time - c.start; for (const [k, v] of [['cropL', c.flipH ? 1 - r : l], ['cropR', c.flipH ? l : 1 - r], ['cropT', c.flipV ? 1 - b : t], ['cropB', c.flipV ? t : 1 - b]] as const) ops.setProp(c, k, v, at); }, 'crop');
 export { edit };

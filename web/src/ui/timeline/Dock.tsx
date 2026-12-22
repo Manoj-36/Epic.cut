@@ -6,21 +6,23 @@ import { groupOf } from '../../core/groups.ts';
 import { act, askLook, copyLook, editClip, get, primary, set, splitScenes, toast, useStore } from '../store.ts';
 import { CanvasSheet } from '../stage/CanvasSheet.tsx';
 import { ModeBar } from '../stage/ModeBar.tsx';
-import { addMedia, hasPicture, openTab, replaceClip, seekInto, selectNear, soundOf, toggleKey, toggleMarker } from './actions.ts';
+import { addMedia, canKey, hasPicture, openTab, replaceClip, seekInto, selectNear, soundOf, toggleKey, toggleMarker } from './actions.ts';
+import { chosenOf, deleteChosen, useKeySel } from '../keysel.ts';
 import './timeline.css';
 
 type Item = [id: string, icon: string, name: string, run: () => void, bad?: boolean];
 const sheet = (id: string) => () => set({ sheet: id, panel: id });
 const TOOLS: Item[] = [
-  ['edit', 'split', 'Edit', selectNear], ['audio', 'audio', 'Audio', sheet('audio')], ['text', 'text', 'Text', sheet('text')], ['overlay', 'overlay', 'Overlay', () => void addMedia('overlay', 'video/*,image/*')],
+  ['edit', 'clip', 'Edit', selectNear], ['audio', 'audio', 'Audio', sheet('audio')], ['text', 'text', 'Text', sheet('text')], ['overlay', 'overlay', 'Overlay', () => void addMedia('overlay', 'video/*,image/*')],
   ['stickers', 'stickers', 'Stickers', sheet('stickers')], ['effects', 'effects', 'Effects', sheet('effects')], ['filters', 'filters', 'Filters', sheet('filters')], ['transitions', 'transitions', 'Transitions', sheet('transitions')],
-  ['captions', 'captions', 'Captions', sheet('captions')], ['adjust', 'adjust', 'Adjust', sheet('adjust')], ['canvas', 'ratio', 'Canvas', () => set({ sheet: 'canvas' })], ['templates', 'templates', 'Templates', sheet('templates')], ['marker', 'key', 'Marker', toggleMarker], ['rows', 'rows', 'Timeline', () => set({ sheet: 'rows' })],
+  ['captions', 'captions', 'Captions', sheet('captions')], ['adjust', 'adjust', 'Adjust', sheet('adjust')], ['canvas', 'ratio', 'Canvas', () => set({ sheet: 'canvas' })], ['templates', 'templates', 'Templates', sheet('templates')], ['marker', 'marker', 'Marker', toggleMarker], ['rows', 'rows', 'Timeline', () => set({ sheet: 'rows' })],
 ];
 
 export const Dock = () => {
   // Only what the buttons depend on, as one string: dragging a clip edits it every frame and must not redraw this.
   useStore((s) => { const c = findClip(s.project, s.sel.at(-1))?.clip; return c ? `${c.id}${c.kind}${c.assetId}${+c.still}${+c.reverse}${+c.muted}${c.effect}${+!!c.off}${c.group ?? ''}` : ''; });
   const clip = primary(), on = useStore((s) => s.sheet), mode = useStore((s) => s.mode), many = useStore((s) => s.sel.length), looks = useStore((s) => s.looks), adding = useStore((s) => s.adding), row = useRef<HTMLDivElement>(null);
+  useKeySel(); const picked = chosenOf(clip).length;
   const main = useStore((s) => findClip(s.project, s.sel.at(-1))?.track.kind === 'main');
   const kind = many > 1 || adding ? 'many' : clip?.kind ?? '';
   useEffect(() => { row.current?.scrollTo({ left: 0 }); }, [kind]);
@@ -31,9 +33,10 @@ export const Dock = () => {
     const all: (Item | false)[] = many > 1 || adding ? [
       ['more', adding ? 'check' : 'plus', adding ? `Done, ${many}` : 'Select more', () => set({ adding: !adding })],
       ['split', 'split', 'Split', act.split], groupOf(get().project, get().sel) ? ['ungroup', 'ungroup', 'Ungroup', act.ungroup] : ['group', 'group', 'Group', act.group],
-      looks > 0 && ['paste', 'replace', 'Paste look', askLook], c.kind === 'video' || c.kind === 'image' || c.kind === 'fx' ? ['adjust', 'adjust', 'Adjust', tab('adjust')] : false, c.kind === 'text' && ['text', 'edit', 'Text style', tab('text')],
+      looks > 0 && ['paste', 'lookOn', 'Paste look', askLook], c.kind === 'video' || c.kind === 'image' || c.kind === 'fx' ? ['adjust', 'adjust', 'Adjust', tab('adjust')] : false, c.kind === 'text' && ['text', 'edit', 'Text style', tab('text')],
       ['off', c.off ? 'eye' : 'eyeOff', c.off ? 'Switch on' : 'Switch off', act.toggleOff], ['dup', 'duplicate', 'Duplicate', act.duplicate], ['del', 'trash', 'Delete', act.remove, true],
     ] : [
+      picked > 0 && ['unkey', 'trash', picked > 1 ? 'Delete keys' : 'Delete key', () => deleteChosen(primary()!), true],
       c.kind === 'text' && ['text', 'edit', 'Edit text', tab('text')],
       ['split', 'split', 'Split', act.split],
       c.kind === 'fx' && !!c.effect && ['effect', 'effects', 'Effect', tab('effect')],
@@ -52,8 +55,8 @@ export const Dock = () => {
       video && snd && !c.muted && ['detach', 'detach', 'Detach audio', act.detach],
       video && snd && ['mute', c.muted ? 'mute' : 'volume', c.muted ? 'Unmute' : 'Mute', () => editClip(c.id, (q) => { q.muted = !q.muted; })],
       pic && ['over', 'overlay', main ? 'To overlay' : 'To main', act.toOverlay],
-      c.kind !== 'fx' && ['key', 'keyAdd', 'Keyframe', toggleKey],
-      ['look', 'brush', 'Copy look', copyLook], looks > 0 && ['paste', 'replace', 'Paste look', askLook],
+      canKey(c) && ['kf', 'key', 'Keys', tab('kf')], canKey(c) && ['key', 'keyAdd', 'Keyframe', toggleKey],
+      ['look', 'brush', 'Copy look', copyLook], looks > 0 && ['paste', 'lookOn', 'Paste look', askLook],
       ['many', 'group', 'Select more', () => { set({ adding: true }); toast('Tap more clips to choose them too.'); }], ['off', c.off ? 'eye' : 'eyeOff', c.off ? 'Switch on' : 'Switch off', act.toggleOff],
       ['dup', 'duplicate', 'Duplicate', act.duplicate], ['del', 'trash', 'Delete', act.remove, true],
     ];

@@ -4,6 +4,7 @@
 import type { Follow } from './follow.ts';
 import type { Template } from './template.ts';
 import type { Word } from './words.ts';
+import { type EaseId, type Handles, shape } from './ease.ts';
 
 export type AssetKind = 'video' | 'image' | 'audio';
 
@@ -25,13 +26,35 @@ export interface Asset {
 export type ClipKind = 'video' | 'image' | 'audio' | 'text' | 'sticker' | 'fx';
 export type TrackKind = 'main' | 'overlay' | 'text' | 'fx' | 'audio';
 
-/** `part`: which stretch of the ease the segment after this key covers, when a cut took the rest. */
-export interface Key { t: number; v: number; e: 'linear' | 'ease' | 'hold'; part?: [number, number] }
-export type KfProp = 'x' | 'y' | 'scale' | 'rotation' | 'opacity' | 'volume' | 'filterAmount' | 'effectAmount' | 'adjustAmount' | MaskProp;
-export type MaskProp = 'maskX' | 'maskY' | 'maskW' | 'maskH' | 'maskR' | 'maskF';
-/** Strengths and masks that change over time. `live` works them out before a clip is drawn. */
-export const LIVE_PROPS: KfProp[] = ['filterAmount', 'effectAmount', 'adjustAmount', 'maskX', 'maskY', 'maskW', 'maskH', 'maskR', 'maskF'];
-export const KF_PROPS: KfProp[] = ['x', 'y', 'scale', 'rotation', 'opacity', 'volume', ...LIVE_PROPS];
+/**
+ * A value at a moment of a clip, in seconds from its start, and how it moves on from there (core/ease.ts, `b` for a free curve).
+ * A cut or a reversed clip can leave only a stretch of a movement: `part` says from where to where in it, `of` between which
+ * two values the whole movement went. The values of the keys themselves always win, so they can still be changed.
+ */
+export interface Key { t: number; v: number; e: EaseId; b?: Handles; part?: [number, number]; of?: [number, number] }
+export type KfProp =
+  | 'x' | 'y' | 'scale' | 'rotation' | 'opacity' | 'volume' | 'filterAmount' | 'effectAmount' | 'adjustAmount'
+  | 'maskX' | 'maskY' | 'maskW' | 'maskH' | 'maskR' | 'maskF'
+  | 'cropL' | 'cropT' | 'cropR' | 'cropB' | `adjust.${keyof Adjust}` | 'chroma.similarity' | 'chroma.smooth'
+  | 'text.size' | 'text.spacing' | 'text.lineHeight' | 'text.stroke' | 'text.shadow' | 'text.color' | 'text.gradient' | 'text.strokeColor' | 'text.bg';
+type Part = 'crop' | 'mask' | 'adjust' | 'chroma' | 'text';
+/** `on`: the part of the clip that holds the value, '' for the clip itself. Colours are kept in keys as one number, 0xrrggbb. */
+interface Prop { on: Part | ''; k: string; min: number; max: number; colour?: boolean }
+const P = (on: Prop['on'], k: string, min = -Infinity, max = Infinity): Prop => ({ on, k, min, max }), INK = (k: string): Prop => ({ on: 'text', k, min: 0, max: 0xffffff, colour: true });
+export const PROPS: Record<KfProp, Prop> = {
+  x: P('', 'x'), y: P('', 'y'), scale: P('', 'scale', 0), rotation: P('', 'rotation'), opacity: P('', 'opacity', 0, 1), volume: P('', 'volume', 0, 8),
+  filterAmount: P('', 'filterAmount', 0, 1), effectAmount: P('', 'effectAmount', 0, 1), adjustAmount: P('', 'adjustAmount', 0, 1),
+  maskX: P('mask', 'x'), maskY: P('mask', 'y'), maskW: P('mask', 'w', 0.001), maskH: P('mask', 'h', 0.001), maskR: P('mask', 'rotation'), maskF: P('mask', 'feather', 0, 1),
+  cropL: P('crop', 'l', 0, 0.98), cropT: P('crop', 't', 0, 0.98), cropR: P('crop', 'r', 0, 0.98), cropB: P('crop', 'b', 0, 0.98),
+  'adjust.exposure': P('adjust', 'exposure', -1, 1), 'adjust.contrast': P('adjust', 'contrast', -1, 1), 'adjust.saturation': P('adjust', 'saturation', -1, 1), 'adjust.temp': P('adjust', 'temp', -1, 1), 'adjust.tint': P('adjust', 'tint', -1, 1),
+  'adjust.highlights': P('adjust', 'highlights', -1, 1), 'adjust.shadows': P('adjust', 'shadows', -1, 1), 'adjust.fade': P('adjust', 'fade', 0, 1), 'adjust.vignette': P('adjust', 'vignette', 0, 1), 'adjust.sharpen': P('adjust', 'sharpen', 0, 1), 'adjust.grain': P('adjust', 'grain', 0, 1),
+  'chroma.similarity': P('chroma', 'similarity', 0, 1), 'chroma.smooth': P('chroma', 'smooth', 0, 1),
+  'text.size': P('text', 'size', 4, 1000), 'text.spacing': P('text', 'spacing', -0.5, 3), 'text.lineHeight': P('text', 'lineHeight', 0.3, 5), 'text.stroke': P('text', 'stroke', 0, 1), 'text.shadow': P('text', 'shadow', 0, 1),
+  'text.color': INK('color'), 'text.gradient': INK('gradient'), 'text.strokeColor': INK('strokeColor'), 'text.bg': INK('bg'),
+};
+export const KF_PROPS = Object.keys(PROPS) as KfProp[];
+/** Worked out by `pose` and the mixer. `live` works out all others before a clip is drawn. */
+const POSED = new Set<string>(['x', 'y', 'scale', 'rotation', 'opacity', 'volume']);
 
 export interface Adjust {
   exposure: number; contrast: number; saturation: number; temp: number; tint: number;
@@ -45,10 +68,12 @@ export const ZERO_ADJUST: Adjust = {
 /** Finer colour work. Every part may be missing. The engine turns all of it into one lookup table (core/grade.ts). */
 export interface Grade {
   curves?: Partial<Record<CurveId, [number, number][]>>; // points from 0,0 to 1,1; the straight line when missing
+  wheels?: Partial<Record<WheelId, [number, number, number]>>; // push towards a colour (across, down, from the middle of the circle) and brightness, -1..1
   hsl?: [number, number, number][]; // hue, saturation, brightness, -1..1, one row for each of HUES
   lut?: { id: string; amount: number }; // a colour table from a file, one of Project.files
 }
 export type CurveId = 'm' | 'r' | 'g' | 'b';
+export type WheelId = 'lo' | 'mid' | 'hi';
 
 export type MaskShape = 'none' | 'linear' | 'mirror' | 'circle' | 'rect' | 'heart' | 'star';
 export interface Mask { shape: MaskShape; x: number; y: number; w: number; h: number; rotation: number; feather: number; invert: boolean; round?: number } // round: corners of `rect`, 0 to 1
@@ -98,7 +123,7 @@ export interface Clip {
   chroma: Chroma;
   cutout: boolean; // remove the background around people
   animIn: string; animInDur: number; animOut: string; animOutDur: number; animLoop: string;
-  trans: { id: string; dur: number } | null; // transition from the previous main-track clip
+  trans: { id: string; dur: number; blur?: number } | null; // transition from the previous main-track clip; blur: motion blur of the change itself, 0 to 1
   kf: Partial<Record<KfProp, Key[]>>;
   text?: TextStyle;
   caption?: boolean; // made in the captions panel, so all captions can be styled together
@@ -109,10 +134,12 @@ export interface Clip {
   off?: boolean; // stays on the timeline but is neither seen nor heard
   adjustAmount?: number; // strength of all adjustments together, 1 when missing
   grade?: Grade; // curves, single colours and a colour table
+  motion?: number; // motion blur, 0 to 1, for everything that makes the clip move
   place?: Place; // from a template; without assetId it is still waiting for a file
   solid?: string; // a plain colour instead of a file
   follow?: Follow; // what its keys were made from, so that they can be made again from a moment on
   tones?: [string, string]; // dark and light colour of the two-tone effects
+  effectSpeed?: number; effectSize?: number; // further settings of the effect, as a multiple, 1 when missing
 }
 
 /** `level`: where a picture track stands among the others when it was moved up or down; its kind decides when missing. */
@@ -286,52 +313,85 @@ export const speedAt = (c: Clip, local: number) => (c.curve ? curveSpeed(c.curve
 
 // ---------- keyframes ----------
 
-export const ease = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+export const ease = (k: number) => shape('ease', k);
 
-/** How far the value has gone, 0..1, when `k` of the time between two keys has passed. */
-const along = (a: Key, k: number) => {
-  if (a.e !== 'ease') return k;
-  if (!a.part) return ease(k);
-  const [x, y] = a.part, from = ease(x), to = ease(y);
-  return to - from < 1e-9 ? k : (ease(x + (y - x) * k) - from) / (to - from);
+/** The value when `k` of the time between two keys has passed. */
+const between = (a: Key, b: Key, k: number): number => {
+  if (a.e === 'hold') return a.part && a.part[0] > a.part[1] ? (k > 0 ? b.v : a.v) : a.v; // played backwards, the jump comes first
+  if (a.e === 'linear' || !a.part) return a.v + (b.v - a.v) * (a.e === 'linear' ? k : shape(a.e, k, a.b));
+  const [x, y] = a.part, f = (u: number) => shape(a.e, x + (y - x) * u, a.b);
+  if (!a.of) { const from = f(0), to = f(1); return a.v + (b.v - a.v) * (Math.abs(to - from) < 1e-9 ? k : (f(k) - from) / (to - from)); }
+  // The movement as it was, bent so that it still starts and ends on the values the keys have now.
+  const [p, q] = a.of, at = (u: number) => p + (q - p) * f(u);
+  return at(k) + (a.v - at(0)) * (1 - k) + (b.v - at(1)) * k;
+};
+const ink = (n: number, s: number) => (Math.round(n) >> s) & 255;
+/** The same for colours: red, green and blue each go their own way. */
+const mixed = (a: Key, b: Key, k: number) => {
+  const one = (s: number) => clamp(Math.round(between({ ...a, v: ink(a.v, s), of: a.of && [ink(a.of[0], s), ink(a.of[1], s)] }, { ...b, v: ink(b.v, s) }, k)), 0, 255);
+  return one(16) * 65536 + one(8) * 256 + one(0);
+};
+const step = (prop: KfProp | undefined, a: Key, b: Key, k: number) => (prop && PROPS[prop].colour ? mixed(a, b, k) : between(a, b, k));
+/** The key at or before a moment, -1 when there is none. */
+const before = (ks: Key[], t: number) => {
+  let lo = 0, hi = ks.length;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (ks[m].t <= t) lo = m + 1; else hi = m; }
+  return lo - 1;
 };
 /** Cuts keys at a time so that both sides keep moving exactly as before. */
-export const cutKeys = (ks: Key[], t: number): [Key[], Key[]] => {
-  const i = ks.findIndex((k) => k.t > t + 1e-9), a = ks[(i < 0 ? ks.length : i) - 1], b = ks[i];
+export const cutKeys = (ks: Key[], t: number, prop?: KfProp): [Key[], Key[]] => {
+  const i = before(ks, t + 1e-9) + 1, a = ks[i - 1], b = ks[i];
   if (!a) return [[{ t, v: ks[0].v, e: 'linear' }], [{ t: 0, v: ks[0].v, e: 'linear' }, ...ks.map((k) => ({ ...k, t: k.t - t }))]];
   if (!b) return [ks.filter((k) => k.t <= t), [{ ...a, t: 0 }]];
-  const k = (t - a.t) / (b.t - a.t), v = a.e === 'hold' ? a.v : a.v + (b.v - a.v) * along(a, k), [x, y] = a.part ?? [0, 1], m = x + (y - x) * k;
-  const l = a.e === 'ease' ? { part: [x, m] as [number, number] } : {}, r = a.e === 'ease' ? { part: [m, y] as [number, number] } : {};
-  return [k < 1e-6 ? ks.slice(0, i) : [...ks.slice(0, i - 1), { ...a, ...l }, { t, v, e: 'linear' }], [{ t: 0, v, e: a.e, ...r }, ...ks.slice(i).map((q) => ({ ...q, t: q.t - t }))]];
+  const k = (t - a.t) / (b.t - a.t), v = step(prop, a, b, k), later = ks.slice(i).map((q) => ({ ...q, t: q.t - t }));
+  if (k < 1e-6) return [ks.slice(0, i), [{ ...a, t: 0 }, ...later]];
+  if (a.e === 'linear' || (a.e === 'hold' && !a.part)) return [[...ks.slice(0, i), { t, v, e: 'linear' }], [{ t: 0, v, e: a.e }, ...later]];
+  const [x, y] = a.part ?? [0, 1], m = x + (y - x) * k, of = a.of ?? (a.part ? undefined : [a.v, b.v] as [number, number]), piece = (p: [number, number]) => ({ e: a.e, ...(a.b ? { b: a.b } : {}), part: p, ...(of ? { of } : {}) });
+  return [[...ks.slice(0, i - 1), { t: a.t, v: a.v, ...piece([x, m]) }, { t, v, e: 'linear' }], [{ t: 0, v, ...piece([m, y]) }, ...later]];
 };
 
-const MASK: Record<MaskProp, 'x' | 'y' | 'w' | 'h' | 'rotation' | 'feather'> = { maskX: 'x', maskY: 'y', maskW: 'w', maskH: 'h', maskR: 'rotation', maskF: 'feather' };
-const isMask = (k: KfProp): k is MaskProp => k in MASK;
+const toInk = (s: string) => parseInt(s.slice(1, 7), 16) || 0;
 /** The plain value of something that can have keys, and a way to set it. */
-export const baseOf = (c: Clip, prop: KfProp): number => (isMask(prop) ? c.mask[MASK[prop]] : prop === 'adjustAmount' ? c.adjustAmount ?? 1 : c[prop]);
-export const putBase = (c: Clip, prop: KfProp, v: number) => { if (isMask(prop)) c.mask[MASK[prop]] = v; else c[prop] = v; };
+export const baseOf = (c: Clip, prop: KfProp): number => {
+  const p = PROPS[prop], o = (p.on ? c[p.on] : c) as unknown as Record<string, unknown> | undefined, v = o?.[p.k];
+  return p.colour ? toInk((v as string) || '#ffffff') : (v as number | undefined) ?? (prop === 'adjustAmount' ? 1 : 0);
+};
+export const putBase = (c: Clip, prop: KfProp, v: number) => {
+  const p = PROPS[prop], o = (p.on ? c[p.on] : c) as unknown as Record<string, unknown> | undefined;
+  if (o) o[p.k] = p.colour ? `#${Math.round(v).toString(16).padStart(6, '0')}${String(o[p.k] ?? '').slice(7)}` : v;
+};
+/** Whether a clip has the thing a property belongs to, so that keys for it mean something. */
+export const hasProp = (c: Clip, prop: KfProp): boolean => {
+  const { on } = PROPS[prop], pic = c.kind === 'video' || c.kind === 'image';
+  if (prop === 'volume') return c.kind === 'audio' || (c.kind === 'video' && !c.still);
+  if (c.kind === 'audio') return false;
+  if (on === 'text') return !!c.text && (prop !== 'text.gradient' || !!c.text.gradient) && (prop !== 'text.bg' || c.text.bgOn);
+  if (on === 'crop' || on === 'chroma') return pic;
+  if (on === 'mask') return (pic || c.kind === 'fx') && c.mask.shape !== 'none';
+  if (on === 'adjust' || prop === 'adjustAmount' || prop === 'filterAmount') return pic || c.kind === 'fx';
+  return c.kind !== 'fx' || prop === 'effectAmount' || prop === 'opacity';
+};
 
-/** The clip as it is at a moment, with moving strengths and masks worked out. The clip itself when nothing of it moves. */
+/** The clip as it is at a moment, with everything worked out that moves but its place and volume. The clip itself when nothing does. */
 export const live = (c: Clip, local: number): Clip => {
   let o: Clip | null = null;
-  for (const k of LIVE_PROPS) if (c.kf[k]?.length) { o ??= { ...c, mask: { ...c.mask } }; putBase(o, k, keyed(c, k, local)); }
+  for (const k in c.kf) {
+    if (POSED.has(k) || !c.kf[k as KfProp]?.length || !PROPS[k as KfProp]) continue;
+    const { on } = PROPS[k as KfProp];
+    o ??= { ...c };
+    if (on) { if (!c[on]) continue; if (o[on] === c[on]) (o as unknown as Record<string, unknown>)[on] = { ...c[on] }; }
+    putBase(o, k as KfProp, keyed(c, k as KfProp, local));
+  }
   return o ?? c;
 };
 
 export const keyed = (c: Clip, prop: KfProp, local: number): number => {
   const ks = c.kf[prop];
   if (!ks || !ks.length) return baseOf(c, prop);
-  if (local <= ks[0].t) return ks[0].v;
-  for (let i = 1; i < ks.length; i++) {
-    const b = ks[i];
-    if (local < b.t) {
-      const a = ks[i - 1];
-      if (a.e === 'hold') return a.v;
-      const k = (local - a.t) / (b.t - a.t || 1);
-      return a.v + (b.v - a.v) * along(a, k);
-    }
-  }
-  return ks[ks.length - 1].v;
+  const i = before(ks, local), a = ks[i], b = ks[i + 1];
+  if (!a || !b) return (a ?? b).v;
+  const { min, max } = PROPS[prop];
+  return clamp(step(prop, a, b, (local - a.t) / (b.t - a.t || 1)), min, max);
 };
 
 export const fmtTime = (s: number, fps = 0) => {
