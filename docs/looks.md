@@ -1,6 +1,6 @@
 # Filters, colour and effects
 
-78 filters in ten groups, 115 effects in seven, colour tables from files, wheels, curves and single colours. All names, recipes and shaders are our own; nothing was taken from another app or preset pack, so there is no licence to keep.
+78 filters in eleven groups, 115 effects in eight, colour tables from files, wheels, curves and single colours. All names, recipes and shaders are our own; nothing was taken from another app or preset pack, so there is no licence to keep.
 
 ## Where things are
 
@@ -24,7 +24,7 @@ However much colour work a clip has, the chip reads one table for the filter and
 
 ## Settings
 
-Every effect has a strength. The ones that move have a speed (0.25 to 3 times), 45 have a size, width or border, and three take two colours. They are the clip's `effectSpeed`, `effectSize` and `tones`, missing when untouched, and they travel with templates and copied looks.
+Every effect has a strength. The ones that move have a speed (0.25 to 3 times), 42 have a size, width or border, and three take two colours. They are the clip's `effectSpeed`, `effectSize` and `tones`, missing when untouched, and they travel with templates and copied looks.
 
 ## Steps in soft gradients
 
@@ -60,11 +60,30 @@ Tests  1 passed | 11 skipped (12)
 
 ## Colour tables (.cube)
 
-Tables of 2 to 65 steps and more, one-dimensional files, other line ends and scientific numbers are read; 17, 33 and 65 steps give the same colours within 1.2 of 255. Broken, cut-off and wrong files are refused in words. The file is saved with the project and goes along in the backup file (tested by closing the page and by opening a backup).
+Tables of 2 to 129 steps, one-dimensional files, other line ends and scientific numbers are read; 17, 33 and 65 steps give the same colours within 1.2 of 255. Broken, cut-off and wrong files are refused in words. The file is saved with the project and goes along in the backup file (tested by closing the page and by opening a backup).
 
 ## Cost
 
-@COST@
+`node tests/e2e/cost.mjs effects|filters --device=low` prints what each adds to a plain 1280 by 720 picture. The graphics chip is played by the processor here, so these are milliseconds of processor time across all cores: good for comparing with each other, not a forecast for a phone. A plain picture is about 95 ms. The middle effect adds 228, the middle filter 265; filters that are only a table add 20 to 90. No WebGL errors in any run.
+
+Heavy effects, in full (exports, stills) and as the preview of a weak device draws them:
+
+| Effect | Full | Preview |
+| --- | --- | --- |
+| `bokeh` | 2516 | 430 |
+| `oil` | 1666 | 439 |
+| `spinblur` | 1134 | 635 |
+| `glints` | 1075 | 339 |
+| `streak` | 971 | 365 |
+| `zoomblur` | 834 | 398 |
+| `anamorphic` | 650 | 224 |
+| `rays` | 523 | 199 |
+| `smoothskin` | 164 | 93 |
+
+All, full size, dearest first (differences under about 50 are noise):
+
+- Effects: bokeh 2516, oil 1666, spinblur 1134, glints 1075, streak 971, zoomblur 834, anamorphic 650, bubbles 561, rays 523, comic 511, glow 499, beams 478, confetti 459, petals 439, sparkle 438, glasspanes 426, hearts 419, nested 416, drops 391, filmburn 390, shards 389, aurora 383, fog 381, snow 373, embers 370, lights 365, echo 355, glitch 350, digicam 350, torn 345, dust 345, frost 336, neon 331, fireflies 330, blur 311, undersea 299, focusring 296, loupe 294, pocket 293, relief 289, dream 284, riso 283, static 270, lightning 269, sketch 269, rain 268, crisp 266, ribbed 264, quake 258, halftone 253, tiltshift 249, flare 248, hologram 240, split 238, datamosh 238, scan 230, swirl 230, handheld 228, news 225, halation 220, letters 220, leak 220, double 216, splitshake 213, printframe 210, rainbow 210, night 209, bits 205, infra 204, tear 195, grain 195, shake 195, fringe 194, solar 194, disco 193, invert 191, drip 190, bars 190, vertigo 190, poster 188, viewfinder 185, thermal 184, onecolour 184, tape 183, pulsezoom 183, fisheye 181, pixel 180, super8 180, wave 180, engrave 176, eyelids 174, code 173, duotone 169, quadmirror 166, smoothskin 164, kaleido 161, strobe 160, leds 159, riser 155, beatflash 155, blackout 153, spotlight 153, oldfilm 150, jelly 150, crt 145, water 136, focuslines 131, flicker 129, mirror 126, slip 119, duo 114, tri 111, negflash 106, wall 99, tiles 89
+- Filters: freshair 519, oldgold 473, studioday 401, bronze 391, meadow 381, tadka 374, diya 373, clearsky 369, slate 363, overcast 360, fresh 356, contact 355, duskface 354, clean 346, bleach 346, firecracker 346, lampglow 341, polaroid 340, lantern 340, monsoon 334, silver 328, duskblue 325, skin 324, dune 323, expired 318, matinee 315, mist 314, chai 313, volt 311, daybreak 306, hush 301, reelone 300, charcoal 294, forest 293, streetlamp 286, tealfire 278, cassette 275, marigold 271, rosewater 265, terracotta 265, sandal 263, linen 261, attic 260, sepia 253, noir 251, ember 248, thriller 248, highsun 246, nightdrive 244, film90 240, postcard 238, ink 235, citrus 231, neonrain 221, ultraviolet 201, golden 200, bluenote 199, candy 176, platinum 174, lagoon 161, ice 161, mango 91, lullaby 86, haldi 83, laterite 79, silk 75, bakery 71, ghatroad 66, coppersea 65, kindlight 64, cotton 61, harbour 61, afterglow 56, paleshore 54, powder 49, backwater 49, mandap 38, softlead 21
 
 ## Limits
 
