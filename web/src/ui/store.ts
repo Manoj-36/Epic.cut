@@ -152,6 +152,7 @@ export const act = {
   toOverlay: () => { const c = primary(); if (c) edit((p) => { const f = findClip(p, c.id)!; if (f.track.kind === 'main') ops.move(p, c.id, c.start, 'new'); else ops.move(p, c.id, c.start, 'main'); }); },
 };
 let clipboard: Clip[] = [];
+export const hasCopy = () => clipboard.length > 0;
 export const copy = () => { clipboard = structuredClone(state.sel.map((id) => findClip(state.project, id)?.clip).filter((c): c is Clip => !!c)); if (clipboard.length) toast(clipboard.length > 1 ? `Copied ${clipboard.length} clips` : 'Copied'); };
 export const paste = () => { if (!clipboard.length) return; const t = player.now(), base = Math.min(...clipboard.map((c) => c.start)); let last = ''; edit((p) => { for (const c of structuredClone(clipboard)) { c.id = uid(); c.start = t + c.start - base; c.trans = null; ops.place(p, c); last = c.id; } }); select(last); };
 

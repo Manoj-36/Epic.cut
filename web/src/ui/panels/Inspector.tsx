@@ -1,3 +1,47 @@
+// Controls for the selected clip. A column on desktop; on the phone each tab opens as its own sheet.
 import type { Clip } from '../../core/model.ts';
-export const tabsFor = (_c: Clip): { id: string; name: string; icon: string }[] => [];
-export const Inspector = (_p: { only?: string }) => <div />;
+import { Icon } from '../icons.tsx';
+import { set, useClip, useStore } from '../store.ts';
+import { Basic } from './inspect/Basic.tsx';
+import { Speed } from './inspect/Speed.tsx';
+import { Animate } from './inspect/Anim.tsx';
+import { AdjustTab, ChromaTab, CutoutTab, MaskTab } from './inspect/Look.tsx';
+import { Sound } from './inspect/Sound.tsx';
+import { Words } from './inspect/Words.tsx';
+import { ProjectTab } from './inspect/ProjectTab.tsx';
+import { EffectPicker, FilterPicker } from './inspect/pickers.tsx';
+import { change, once } from './inspect/shared.tsx';
+
+const seen = (c: Clip) => c.kind !== 'audio';
+const FilterTab = ({ c }: { c: Clip }) => <FilterPicker value={c.filter} amount={c.filterAmount} onChange={(id, k) => { const f = (q: Clip) => { q.filter = id; q.filterAmount = k; }; if (id === c.filter) change(f, 'filter', seen); else once(f, seen); }} />;
+const EffectTab = ({ c }: { c: Clip }) => <EffectPicker value={c.effect} amount={c.effectAmount} onChange={(id, k) => { const f = (q: Clip) => { q.effect = id; q.effectAmount = k; }; if (id === c.effect) change(f, 'effect', seen); else once(f, seen); }} />;
+
+const TABS: Record<string, { name: string; icon: string; view: (p: { c: Clip }) => React.JSX.Element | null }> = {
+  text: { name: 'Text', icon: 'text', view: Words }, basic: { name: 'Basic', icon: 'canvas', view: Basic }, speed: { name: 'Speed', icon: 'speed', view: Speed }, anim: { name: 'Animate', icon: 'anim', view: Animate },
+  audio: { name: 'Sound', icon: 'volume', view: Sound }, adjust: { name: 'Adjust', icon: 'adjust', view: AdjustTab }, filter: { name: 'Filter', icon: 'filters', view: FilterTab }, effect: { name: 'Effect', icon: 'effects', view: EffectTab },
+  cutout: { name: 'Cut out', icon: 'cutout', view: CutoutTab }, mask: { name: 'Mask', icon: 'mask', view: MaskTab }, chroma: { name: 'Chroma', icon: 'chroma', view: ChromaTab },
+};
+const FOR: Record<Clip['kind'], string[]> = {
+  video: ['basic', 'speed', 'anim', 'audio', 'adjust', 'filter', 'effect', 'cutout', 'mask', 'chroma'],
+  image: ['basic', 'anim', 'adjust', 'filter', 'effect', 'cutout', 'mask', 'chroma'],
+  audio: ['audio', 'speed'], text: ['text', 'basic', 'anim', 'effect'], sticker: ['basic', 'anim', 'effect'], fx: ['effect', 'filter', 'adjust'],
+};
+const lists = new Map<Clip['kind'], { id: string; name: string; icon: string }[]>();
+export const tabsFor = (c: Clip): { id: string; name: string; icon: string }[] => {
+  let l = lists.get(c.kind);
+  if (!l) lists.set(c.kind, (l = FOR[c.kind].map((id) => ({ id, name: TABS[id].name, icon: TABS[id].icon }))));
+  return l;
+};
+
+export const Inspector = ({ only }: { only?: string }) => {
+  const c = useClip(), want = useStore((s) => s.inspect), many = useStore((s) => s.sel.length);
+  if (!c) return only ? null : <div className="px"><h2>Project</h2><ProjectTab /></div>;
+  const tabs = tabsFor(c), id = only ?? (tabs.some((t) => t.id === want) ? want : tabs[0].id), V = TABS[id]?.view;
+  return (
+    <div className="px">
+      {!only && <div className="px-tabs" role="tablist">{tabs.map((t) => <button type="button" key={t.id} role="tab" aria-selected={t.id === id} className={t.id === id ? 'on' : ''} onClick={() => set({ inspect: t.id, mode: 'none' })}><Icon n={t.icon} s={19} /><span>{t.name}</span></button>)}</div>}
+      {many > 1 && <p className="px-many">{many} clips selected. Changes go to all of them.</p>}
+      {V && <V key={c.id} c={c} />}
+    </div>
+  );
+};

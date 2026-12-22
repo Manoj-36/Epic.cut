@@ -158,6 +158,20 @@ export const drawSticker = (ctx: Ctx, id: string, S: number) => {
     case 'burst': star(14, 90, 66); ctx.fill(); break;
     case 'line': ctx.moveTo(-84, 0); ctx.lineTo(84, 0); ctx.stroke(); break;
     case 'bubble': ctx.roundRect(-86, -70, 172, 112, 34); ctx.fill(); ctx.beginPath(); ctx.moveTo(-40, 34); ctx.lineTo(-56, 82); ctx.lineTo(0, 36); ctx.fill(); break;
+    case 'straight': ctx.moveTo(-82, 0); ctx.lineTo(80, 0); ctx.moveTo(38, -42); ctx.lineTo(82, 0); ctx.lineTo(38, 42); ctx.stroke(); break;
+    case 'frame': ctx.roundRect(-80, -80, 160, 160, 10); ctx.stroke(); break;
+    case 'corners': for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { ctx.moveTo(x * 82, y * 40); ctx.lineTo(x * 82, y * 82); ctx.lineTo(x * 40, y * 82); } ctx.stroke(); break;
+    case 'pill': ctx.roundRect(-90, -26, 180, 52, 26); ctx.fill(); break;
+    case 'triangle': ctx.moveTo(-58, -76); ctx.lineTo(78, 0); ctx.lineTo(-58, 76); ctx.closePath(); ctx.fill(); break;
+    case 'hexagon': for (let i = 0; i < 6; i++) ctx.lineTo(Math.cos((i * Math.PI) / 3) * 88, Math.sin((i * Math.PI) / 3) * 88); ctx.closePath(); ctx.fill(); break;
+    case 'spark': ctx.moveTo(0, -90); for (const [x, y] of [[90, 0], [0, 90], [-90, 0], [0, -90]]) ctx.quadraticCurveTo(x * 0.1 + (y ? 0 : Math.sign(x) * 4), y * 0.1, x, y); ctx.fill(); break;
+    case 'tick': ctx.lineWidth = 24; ctx.moveTo(-68, 6); ctx.lineTo(-20, 54); ctx.lineTo(70, -50); ctx.stroke(); break;
+    case 'cross': ctx.lineWidth = 24; ctx.moveTo(-56, -56); ctx.lineTo(56, 56); ctx.moveTo(56, -56); ctx.lineTo(-56, 56); ctx.stroke(); break;
+    case 'plus': ctx.lineWidth = 24; ctx.moveTo(-68, 0); ctx.lineTo(68, 0); ctx.moveTo(0, -68); ctx.lineTo(0, 68); ctx.stroke(); break;
+    case 'rays': for (let i = 0; i < 12; i++) { const a = (i * Math.PI) / 6, r = i % 2 ? 78 : 88; ctx.moveTo(Math.cos(a) * 48, Math.sin(a) * 48); ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.lineWidth = 12; ctx.stroke(); break;
+    case 'bolt': ctx.moveTo(18, -90); ctx.lineTo(-54, 14); ctx.lineTo(-6, 14); ctx.lineTo(-18, 90); ctx.lineTo(56, -20); ctx.lineTo(6, -20); ctx.closePath(); ctx.fill(); break;
+    case 'drop': ctx.moveTo(0, -88); ctx.bezierCurveTo(20, -40, 62, -8, 62, 30); ctx.arc(0, 30, 62, 0, Math.PI); ctx.bezierCurveTo(-62, -8, -20, -40, 0, -88); ctx.fill(); break;
+    case 'kolam': ctx.lineWidth = 7; for (const r of [0, Math.PI / 4]) { ctx.save(); ctx.rotate(r); ctx.beginPath(); for (let i = 0; i <= 160; i++) { const a = (i / 160) * Math.PI * 2; ctx.lineTo((Math.cos(a) * 50 + Math.cos(3 * a) * 32) * (r ? 0.72 : 1), (Math.sin(a) * 50 - Math.sin(3 * a) * 32) * (r ? 0.72 : 1)); } ctx.closePath(); ctx.stroke(); ctx.restore(); } for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(i ? Math.cos((i * Math.PI) / 2) * 64 : 0, i ? Math.sin((i * Math.PI) / 2) * 64 : 0, 6, 0, 7); ctx.fill(); } break;
     default: ctx.lineWidth = 10; ctx.moveTo(-86, 18); for (let i = 0; i < 9; i++) ctx.quadraticCurveTo(-76 + i * 19, i % 2 ? 40 : -40, -66 + i * 19, i % 2 ? -10 : 14); ctx.stroke();
   }
 };

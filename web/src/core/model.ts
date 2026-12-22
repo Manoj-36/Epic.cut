@@ -82,6 +82,7 @@ export interface Clip {
   trans: { id: string; dur: number } | null; // transition from the previous main-track clip
   kf: Partial<Record<KfProp, Key[]>>;
   text?: TextStyle;
+  caption?: boolean; // made in the captions panel, so all captions can be styled together
   sticker?: string; // emoji, or "shape:<name>:<colour>"
 }
 

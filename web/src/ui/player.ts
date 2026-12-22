@@ -93,6 +93,9 @@ export class Player {
   setProject(p: Project, duration: number) { this.duration = duration; this.remote.send({ type: 'project', project: p }); }
   resize(w: number, h: number) { this.remote.send({ type: 'size', w: Math.round(w), h: Math.round(h) }); }
 
+  /** Silences the speakers without touching the edit, so a voice-over does not record the timeline. */
+  hush(on: boolean) { this.unlock(); this.master!.gain.value = on ? 0 : 1; }
+
   /** Call from a tap once, so the phone lets the page make sound. */
   unlock() {
     if (!this.ctx) {
