@@ -10,7 +10,7 @@ const blank = (w = 540, h = 960) => { const p = project([], w, h); p.bg.color = 
 const FONTS = path.join(import.meta.dirname, '..', '..', '..', 'node_modules', '@fontsource');
 const SAY = { Kannada: 'ಕ್ಷಮಿಸಿ ಸ್ತ್ರೀ', Hindi: 'प्रार्थना क्षत्रिय', Tamil: 'வணக்கம் ஸ்ரீ', Telugu: 'నమస్కారం స్త్రీ', Malayalam: 'നമസ്കാരം ക്ഷേത്രം', Bengali: 'ক্ষমা বাংলা', Gujarati: 'ગુજરાતી ક્ષમા', Punjabi: 'ਪੰਜਾਬੀ ਸ੍ਰੀ', Odia: 'ଓଡ଼ିଆ କ୍ଷମା', Sinhala: 'ශ්‍රී ලංකා', Arabic: 'السلام iPhone 15 (لا)', Urdu: 'خوش آمدید 25%', Hebrew: 'שלום (טוב) 12:30', Thai: 'สวัสดีครับ', Russian: 'Привет, мир', emoji: '👨‍👩‍👧‍👦🇮🇳 Wow' };
 const moves = (key, list) => async (t) => {
-  const p0 = blank(), c = text(p0, 'Moving words\nಮೈಸೂರು ದಸರಾ', { dur: 3 }), bad = []; await load(t, p0); await t.ev(async () => { globalThis.__r = await T.pixels(1.5, 180, 320); });
+  const p0 = blank(), c = text(p0, 'Moving words\nಮೈಸೂರು ದಸರಾ', { dur: 3 }), bad = []; await load(t, p0); await t.ev(async () => { /* the fonts may still be on their way */ for (let n = 0, was = null; n < 40; n++) { globalThis.__r = await T.pixels(1.5, 180, 320); if (was && T.diff(was, __r) === 0 && n > 5) break; was = __r; await new Promise((r) => setTimeout(r, 150)); } });
   for (const m of list) {
     const p = structuredClone(p0); Object.assign(model.findClip(p, c.id).clip, { [key]: m.id, animInDur: 1, animOutDur: 1 }); await load(t, p);
     const d = await t.ev(async (at, rest) => { const o = []; for (const x of at) o.push(T.diff(await T.pixels(x, 180, 320), __r)); return { most: Math.max(...o), rest: rest === null ? 0 : T.diff(await T.pixels(rest, 180, 320), __r) }; }, key === 'animIn' ? [0.15, 0.35, 0.6] : key === 'animOut' ? [2.4, 2.65, 2.85] : [0.3, 0.7, 1.1, 1.6], key === 'animLoop' ? null : 1.5);
