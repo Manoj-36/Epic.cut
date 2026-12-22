@@ -120,12 +120,12 @@ export interface Anim { id: string; name: string; text?: boolean }
 const A = (list: string, text = false): Anim[] => list.split('|').map((x) => { const [id, name] = x.split(':'); return text ? { id, name, text } : { id, name }; });
 /** Ways in; each one played backwards is the matching way out. The moves themselves are in geometry.ts, letters in engine/text.ts. */
 export const ANIM_IN: Anim[] = [
-  ...A('fade:Fade|up:Rise|down:Drop|left:From right|right:From left|fromtop:Slide down|frombottom:Slide up|cornerTL:From top left|cornerTR:From top right|cornerBL:From bottom left|cornerBR:From bottom right'),
+  ...A('fade:Fade|nudgeU:Soft rise|nudgeD:Soft drop|nudgeL:Soft from right|nudgeR:Soft from left|softgrow:Soft grow|up:Rise|down:Drop|left:From right|right:From left|fromtop:Slide down|frombottom:Slide up|cornerTL:From top left|cornerTR:From top right|cornerBL:From bottom left|cornerBR:From bottom right'),
   ...A('grow:Grow|shrink:Shrink|pop:Pop|elastic:Elastic|stomp:Stomp|bounce:Bounce|squash:Squash|stretch:Stretch|tv:Screen on'),
   ...A('spin:Spin|spinzoom:Spin zoom|roll:Roll in|swing:Swing|pendulum:Pendulum|tilt:Tilt up|flip:Flip|flipv:Flip over|spiral:Spiral'),
   ...A('wipe:Wipe|wipeR:Wipe right|wipeU:Wipe up|wipeD:Wipe down|unfold:Unfold|unfoldH:Open wide|box:Open box'),
   ...A('focus:Focus|whip:Whip in|rush:Rush in|glitch:Glitch|flicker:Flicker'),
-  ...A('type:Typewriter|lrise:Letters rise|lpop:Letters pop|lfade:Letters fade|ldrop:Letters fall|lspin:Letters spin|words:Word by word', true),
+  ...A('type:Typewriter|lrise:Letters rise|lpop:Letters pop|lfade:Letters fade|ldrop:Letters fall|lspin:Letters spin|words:Word by word|wfade:Words fade|wrise:Words rise|rows:Line by line', true),
 ];
 export const ANIM_LOOP: Anim[] = [
   ...A('pulse:Pulse|float:Float|shake:Shake|sway:Sway|turn:Turn|blink:Blink|heart:Heartbeat|drift:Slow zoom in|driftout:Slow zoom out|panL:Slow pan left|panR:Slow pan right'),

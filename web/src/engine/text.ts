@@ -111,10 +111,12 @@ export const drawText = (ctx: Ctx, L: TextLayout, st: TextStyle, clip: Clip, p: 
     let color = fill;
     if (p.letters) {
       const { mode, k } = p.letters;
-      const byWord = mode === 'words';
-      const at = byWord ? q.word / Math.max(1, L.words) : q.i / n;
+      const byWord = mode === 'words' || mode === 'wfade' || mode === 'wrise';
+      const at = mode === 'rows' ? q.line / L.lines.length : byWord ? q.word / Math.max(1, L.words) : q.i / n;
       const kk = clamp((k - at * 0.65) / 0.35, 0, 1), e = 1 - Math.pow(1 - kk, 3);
       if (mode === 'type') a = k >= at ? 1 : 0;
+      else if (mode === 'wrise' || mode === 'rows') { dy = (1 - e) * em * 0.5; a = kk; }
+      else if (mode === 'wfade') a = ease(kk);
       else if (mode === 'lrise') { dy = (1 - e) * em * 0.7; a = kk; }
       else if (mode === 'ldrop') { dy = -(1 - e) * em * 0.9; a = kk; }
       else if (mode === 'lpop' || byWord) { s = kk ? Math.max(0, 1 + 2.7 * Math.pow(kk - 1, 3) + 1.7 * Math.pow(kk - 1, 2)) : 0; a = kk ? 1 : 0; }

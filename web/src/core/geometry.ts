@@ -24,7 +24,7 @@ const bounce = (x: number): number => {
 const springy = (k: number) => (k <= 0 ? 0 : 1 - Math.pow(2, -9 * k) * Math.cos(k * 14));
 const out5 = (k: number) => 1 - Math.pow(1 - k, 5);
 const out3 = (k: number) => 1 - Math.pow(1 - k, 3);
-export const LETTER_ANIMS = new Set(['type', 'lrise', 'lpop', 'lfade', 'ldrop', 'lspin', 'words']);
+export const LETTER_ANIMS = new Set(['type', 'lrise', 'lpop', 'lfade', 'ldrop', 'lspin', 'words', 'wfade', 'wrise', 'rows']);
 
 /** k goes 0 (gone) to 1 (in place). */
 const enter = (p: Pose, id: string, k: number, leaving: boolean, isText: boolean) => {
@@ -41,6 +41,11 @@ const enter = (p: Pose, id: string, k: number, leaving: boolean, isText: boolean
     case 'down': p.cy -= m * 0.25 * dir; p.opacity *= op; break;
     case 'left': p.cx += m * 0.9 * dir; p.opacity *= op; break;
     case 'right': p.cx -= m * 0.9 * dir; p.opacity *= op; break;
+    case 'nudgeU': p.cy += m * 0.035 * dir; p.opacity *= ease(k); break;
+    case 'nudgeD': p.cy -= m * 0.035 * dir; p.opacity *= ease(k); break;
+    case 'nudgeL': p.cx += m * 0.07 * dir; p.opacity *= ease(k); break;
+    case 'nudgeR': p.cx -= m * 0.07 * dir; p.opacity *= ease(k); break;
+    case 'softgrow': p.sx *= 0.82 + 0.18 * e; p.sy *= 0.82 + 0.18 * e; p.opacity *= ease(k); break;
     case 'grow': p.sx *= e; p.sy *= e; p.opacity *= op; break;
     case 'shrink': p.sx *= 1 + m * 1.2; p.sy *= 1 + m * 1.2; p.opacity *= ease(k); break;
     case 'pop': { const s = Math.max(0, back(k)); p.sx *= s; p.sy *= s; p.opacity *= clamp(k * 4, 0, 1); break; }
