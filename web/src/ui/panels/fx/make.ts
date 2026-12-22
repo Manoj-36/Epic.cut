@@ -4,6 +4,7 @@ import { useSyncExternalStore } from 'react';
 import type { Asset } from '../../../core/model.ts';
 import { type Study, type Template, applyTemplate, templateFrom } from '../../../core/template.ts';
 import { cubeOf } from '../../../core/carry.ts';
+import { reelOf } from '../../../core/reel.ts';
 import { createProject } from '../../home/storage.ts';
 import { isPhone } from '../../phone.ts';
 import { appBase } from '../../player.ts';
@@ -13,10 +14,16 @@ export type Make =
   | { step: 'idle' }
   | { step: 'work'; name: string; at: number; how: 'study' | 'fetch' }
   | { step: 'found'; s: Study; t: Template }
+  | { step: 'away'; site: string; href: string; went: boolean } // the video has to be saved in its own app first
   | { step: 'stopped'; title: string; text: string; pick: boolean }; // pick: choosing a file is the way on
 let state: Make = { step: 'idle' }, open = false, run = 0, stopNow: (() => void) | null = null;
 const subs = new Set<() => void>(), tell = () => { for (const f of subs) f(); }, sub = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
-const put = (m: Make) => { state = m; tell(); };
+const AWAY = 'epic-away', forget = () => { try { sessionStorage.removeItem(AWAY); } catch { /* no storage, nothing to forget */ } };
+const put = (m: Make) => { if (state.step === 'away' && m.step !== 'away') forget(); state = m; tell(); };
+/** Leaves for another app. A phone may close this page meanwhile, so where the person was is noted until they are back. */
+export const goAway = (site: string, href: string, went = true) => { if (went) try { sessionStorage.setItem(AWAY, JSON.stringify({ site, href, at: Date.now() })); } catch { /* the page may still be there */ } put({ step: 'away', site, href, went }); };
+/** After a reload: opens the same screen again, one tap from choosing the saved video. */
+export const comeBack = () => { try { const x = JSON.parse(sessionStorage.getItem(AWAY) ?? 'null') as { site: string; href: string; at: number } | null; if (!x) return; if (Date.now() - x.at > 36e5 || !/^https:\/\/www\.instagram\.com\//.test(x.href)) { forget(); return; } put({ step: 'away', site: x.site, href: x.href, went: true }); openMaker(); } catch { /* nothing noted */ } };
 export const useMake = () => useSyncExternalStore(sub, () => state);
 /** The same flow shown over the home screen. */
 export const useMakeOpen = () => useSyncExternalStore(sub, () => open);
@@ -53,11 +60,12 @@ export const studyAsset = (a: Asset) => void study(bare(a.name), (p) => player.r
 
 /** Sites that show videos but do not hand the file to other pages. For these nothing is asked of the network. */
 const SITES: [RegExp, string][] = [[/(^|\.)instagram\.com$/, 'Instagram'], [/(^|\.)(youtube\.com|youtu\.be)$/, 'YouTube'], [/(^|\.)tiktok\.com$/, 'TikTok'], [/(^|\.)(facebook\.com|fb\.watch)$/, 'Facebook'], [/(^|\.)(x\.com|twitter\.com)$/, 'X'], [/(^|\.)snapchat\.com$/, 'Snapchat'], [/(^|\.)vimeo\.com$/, 'Vimeo'], [/(^|\.)(sharechat\.com|mojapp\.in)$/, 'ShareChat'], [/(^|\.)pinterest\.\w+$|(^|\.)pin\.it$/, 'Pinterest']];
-const SAVE = 'Save the video to your phone first, with the app\'s own save or download button or a screen recording. Then choose the file here.';
+const SAVE = 'Save the video to your phone first, with the app\'s own save or download button. Then choose the file here.';
 const LIMIT = 400 * 2 ** 20;
 /** Reads a pasted link. Only a link straight to a video file can be fetched, and only when its site lets web pages read it. */
 export const studyLink = async (text: string) => {
   let url: URL; try { url = new URL(/^[a-z]+:\/\//i.test(text.trim()) ? text.trim() : `https://${text.trim()}`); if (!/^https?:$/.test(url.protocol) || !url.hostname.includes('.')) throw 0; } catch { put({ step: 'stopped', title: 'That is not a link', text: 'Paste a whole address, or choose a file.', pick: true }); return; }
+  const reel = reelOf(url); if (reel) { goAway('Instagram', reel, false); return; }
   const site = SITES.find(([r]) => r.test(url.hostname))?.[1];
   if (site) { put({ step: 'stopped', title: `${site} does not hand its videos to other apps`, text: SAVE, pick: true }); return; }
   stopNow?.(); const mine = ++run; put({ step: 'work', name: url.hostname, at: 0, how: 'fetch' });
