@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { add, imp, load, model, ops, project, put, text } from '../build.mjs';
-import { codesOf, exportTo, probeFile } from '../lib.mjs';
+import { codesOf, exportTo, probeFile, sleep } from '../lib.mjs';
 
 const O = { height: 360, fps: 30, format: 'mp4', codec: 'avc', quality: 0.5 };
 const starts = (t) => t.ev(() => Object.fromEntries(epic.get().project.tracks.flatMap((k) => k.clips.map((c) => [c.id, +c.start.toFixed(3)]))));
@@ -92,9 +92,9 @@ export default {
     const r = await exportTo(t, null, O, 'backpic.mp4'); t.check('it is in the file', r.size > 20000, r.size);
   },
   async scenes(t) {
-    const [a] = await imp(t, 'cut.mp4'), p = project([a]); const c = put(p, a); await load(t, p);
+    const [a] = await imp(t, 'scenes.mp4'), p = project([a]); const c = put(p, a); await load(t, p);
     const r = await t.ev(async (id) => { epic.set({ sel: [id] }); await epic.splitScenes(); return { n: epic.get().project.tracks[0].clips.map((x) => +x.start.toFixed(2)), said: T.toasts(), work: epic.get().work }; }, c.id);
-    t.measure('cuts', r); t.check('the clip is split at its scene changes', r.n.length > 1 && r.work === null, r);
+    t.measure('cuts', r); t.check('the clip is split at its scene changes', JSON.stringify(r.n) === '[0,2,4,6]' && r.work === null, r);
   },
   async copyLook(t) {
     const { p, cs } = await base(t); Object.assign(model.findClip(p, cs[0].id).clip, { filter: 'golden', effect: 'glow', scale: 0.7, animIn: 'pop', volume: 0.3 }); await load(t, p);
@@ -105,6 +105,23 @@ export default {
     const p = project([]), a = flat(p, '#ff0000'), b = flat(p, '#0000ff'); await load(t, p);
     t.check('the later one is in front', (await pixel(t))[2] > 240);
     await t.ev((id) => { epic.set({ sel: [id] }); epic.act.restack('up'); }, a.id); t.check('brought forwards', (await pixel(t))[0] > 240); void b;
+  },
+  /** On the real screens: choose two clips, group them, move the group by dragging one of them, trim it, take it apart. */
+  async groupOnScreen(t) {
+    const { p, a } = await base(t), x = text(p, 'one', { start: 1, dur: 1 }), y = text(p, 'two', { start: 2.5, dur: 1 }); void a; await load(t, p);
+    await t.ev(() => { epic.set({ zoom: 60 }); epic.player.seek(1.5); }); await sleep(900); const slow = t.d.cpu > 2 ? 2.5 : 1;
+    const at = async (id) => { const [r, h] = await t.ev((i) => { const b = document.querySelector('.tl').getBoundingClientRect(); return [epic.timeline.rect(i), { x: b.x, y: b.y }]; }, id); return { x: h.x + r.x, y: h.y + r.y, w: r.w, h: r.h }; };
+    const tapOn = async (id, keys) => { const r = await at(id); if (keys) await t.page.keyboard.down('Shift'); await t.ui.tap(r.x + r.w * 0.6, r.y + r.h / 2); if (keys) await t.page.keyboard.up('Shift'); await sleep(slow * 450); };
+    await tapOn(x.id);
+    if (t.d.touch) { await t.ui.press(/^Select more$/); await tapOn(y.id); await t.ui.press(/^Group$/); } else { await tapOn(y.id, true); await t.page.keyboard.down('Control'); await t.page.keyboard.press('g'); await t.page.keyboard.up('Control'); }
+    let s = await t.ev(() => ({ sel: epic.get().sel, g: epic.get().project.tracks.flatMap((k) => k.clips).filter((c) => c.group).map((c) => c.id), adding: epic.get().adding })); t.check('both are grouped and selected', s.g.length === 2 && s.sel.length === 2 && !s.adding, s);
+    await t.ev(() => epic.set({ sel: [] })); await tapOn(y.id); s = await t.ev(() => epic.get().sel.length); t.check('tapping one selects both', s === 2, s);
+    const r = await at(x.id); await t.ui.drag(r.x + r.w * 0.6, r.y + r.h / 2, r.x + r.w * 0.6 + 60, r.y + r.h / 2, { hold: t.d.touch ? 650 : 0, steps: 20 }); await sleep(300);
+    let st = await starts(t); t.check('dragging one moves both', st[x.id] > 1.6 && Math.abs(st[y.id] - st[x.id] - 1.5) < 0.01, st);
+    await t.ev((s) => epic.player.seek(s), st[y.id]); await sleep(slow * 500);
+    const e = await at(y.id), was = st; await t.ui.drag(e.x + e.w + (t.d.touch ? 8 : -3), e.y + e.h / 2, e.x + e.w - 30, e.y + e.h / 2, { steps: 15 }); await sleep(300);
+    const d = await t.ev((i) => epic.get().project.tracks.flatMap((k) => k.clips).find((c) => c.id === i).dur, y.id); st = await starts(t); t.check('the end of the group can be trimmed', d < 0.75 && st[x.id] === was[x.id], { d, st });
+    await tapOn(x.id); s = await t.ev(() => epic.get().sel.length); t.check('another tap chooses just that clip', s === 1, s);
   },
 };
 void fs;

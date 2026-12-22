@@ -49,6 +49,7 @@ export const Curves = ({ c }: { c: Clip }) => {
   };
   return (
     <>
+      <div className="ed-cv">
       <div className="ed-ch" role="group" aria-label="Which colour">{CH.map((x) => <button type="button" key={x.id} className={ch === x.id ? 'on' : ''} aria-pressed={ch === x.id} onClick={() => { setCh(x.id); setAt(-1); }}><i style={{ background: x.color }} />{x.name}{all[x.id] ? <b aria-label="changed" /> : null}</button>)}</div>
       <svg ref={box} className="ed-curve" viewBox={`0 0 ${S} ${S}`} role="group" aria-label={`${CH.find((x) => x.id === ch)!.name} curve. Tap the line to add a point.`} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
         <path className="grid" d={[1, 2, 3].map((i) => `M${(i * S) / 4} 0V${S}M0 ${(i * S) / 4}H${S}`).join('')} /><path className="grid" d={`M0 ${S}L${S} 0`} />
@@ -56,6 +57,7 @@ export const Curves = ({ c }: { c: Clip }) => {
         <path className="line" d={path(pts)} stroke={tint} />
         {pts.map(([x, y], i) => <g key={i} tabIndex={0} role="slider" aria-label={`Point ${i + 1} of ${pts.length}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(y * 100)} aria-valuetext={`from ${Math.round(x * 100)} to ${Math.round(y * 100)}`} onKeyDown={(e) => key(e, i)} onFocus={() => setAt(i)}><circle cx={x * S} cy={Y(y)} r={7.5} fill={i === on ? tint : '#141619'} stroke={tint} /></g>)}
       </svg>
+      </div>
       <div className="px-line"><Btn small disabled={on <= 0 || on >= pts.length - 1} onClick={() => drop(on)}>Remove point</Btn><span className="grow" /><Btn small disabled={!all[ch]} onClick={() => { put(LINE); setAt(-1); }}>Reset this</Btn><Btn small disabled={!hasCurves(c.grade)} onClick={() => { once(write((g) => { delete g.curves; }), seen); setAt(-1); }}>Reset all</Btn></div>
       <div className="px-wrap"><div className="chips">{SHAPES.map((s) => <button type="button" key={s.name} onClick={() => { put(structuredClone(s.pts)); setAt(-1); }}>{s.name}</button>)}</div></div>
     </>
