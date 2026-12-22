@@ -88,5 +88,17 @@ export default {
     a = await order(t, 'delete the frobnicated second clip'); t.check('a half-read order that deletes is asked first', (await look(t)).tracks === was.tracks && a.tone === 'ask' && a.offers.length > 0, a);
     a = await order(t, 'remove the watermark'); t.check('says what it cannot do', /cannot/.test(a.text) && a.offers.length > 0, a); a = await order(t, 'delete the ninth clip'); t.check('says why not', /only 3 clips/.test(a.text), a); t.check('and nothing was changed', (await look(t)).tracks === was.tracks);
   },
+  /** Speech, three seconds of hiss, speech: only the hiss is found. */
+  async noise(t) {
+    const [a] = await imp(t, 'noisy.mp4'), p = project([a], 360, 640); put(p, a); await load(t, p); const was = await look(t); await enter(t, 'cut the noisy parts'); await t.page.waitForSelector('.ty-check', { timeout: 30000 });
+    const rows = await t.ev(() => [...document.querySelectorAll('.ty-check li b')].map((b) => b.textContent)); t.check('one noisy part is shown', rows.length === 1, rows); await t.ev(() => document.querySelector('.ty-go .primary').click()); await sleep(600);
+    const m = await look(t); t.measure('cut', +(D(was) - D(m)).toFixed(2)); t.check('about the three seconds go', Math.abs(D(was) - D(m) - 3) < 0.5, m.main); t.check('at the right place', Math.abs(m.main[0].dur - 5) < 0.4, m.main);
+  },
+  /** How long the page is busy with one letter and with one sentence. */
+  async quick(t) {
+    await base(t); await open(t); await t.page.keyboard.type('m'); await sleep(400);
+    const r = await t.ev(async () => { const i = document.querySelector('.ty-line input'), set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set, ms = []; for (const x of 'ake it brighter and add snow') { const t0 = performance.now(); set.call(i, i.value + x); i.dispatchEvent(new Event('input', { bubbles: true })); await new Promise((ok) => setTimeout(ok)); ms.push(performance.now() - t0); } ms.sort((a, b) => a - b); return { middle: ms[ms.length >> 1], worst: ms.at(-1) }; });
+    t.measure('letterMs', +r.middle.toFixed(1)); t.measure('worstLetterMs', +r.worst.toFixed(1)); t.check('a letter never holds up the page', r.middle < 80, r);
+  },
   async stops(t) { const [a] = await imp(t, 'track-face.mp4'), p = project([a], 640, 360); put(p, a); await load(t, p); const was = await look(t); await enter(t, 'blur my face and make it vertical'); await t.page.waitForSelector('.ty-busy .btn', { timeout: 10000 }); await sleep(500); await t.ev(() => document.querySelector('.ty-busy .btn')?.click()); await settled(t, 'blur my face and make it vertical', 15000); await sleep(300); const m = await look(t), r = await answer(t); t.check('Stop ends it and nothing after it is done', m.tracks === was.tracks && m.w === was.w && /Stopped/.test(r.text), r); },
 };

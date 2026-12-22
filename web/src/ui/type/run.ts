@@ -2,7 +2,7 @@
 // Here is what needs more: listening, captions, music, following a face, export, and the question before a large cut.
 // Every sentence is one step to undo, however many orders are in it.
 import { useSyncExternalStore } from 'react';
-import { type Clip, type Project, RATIOS, assetOf, clamp, clipEnd, findClip, mainTrack, newClip } from '../../core/model.ts';
+import { type Clip, type Project, RATIOS, assetOf, clamp, clipEnd, findClip, mainTrack, newClip, twin } from '../../core/model.ts';
 import { attach, everyone, keepMiddle, patch, pathOf, rowsOf } from '../../core/follow.ts';
 import { MUSIC, SOUNDS, type SoundInfo, render, wav } from '../../core/sounds.ts';
 import * as ops from '../../core/ops.ts';
@@ -35,6 +35,8 @@ const subs = new Set<() => void>();
 export const put = (p: Partial<S>) => { s = { ...s, ...p }; for (const f of subs) f(); };
 export const useTyped = () => useSyncExternalStore((f) => { subs.add(f); return () => { subs.delete(f); }; }, () => s);
 export const typed = () => s;
+/** Keeps the letters for when the field is opened again. Nobody is told. */
+export const draftWas = (draft: string) => { s = { ...s, draft }; };
 const remember = (x: string) => { const recent = [x, ...s.recent.filter((r) => r.toLowerCase() !== x.toLowerCase())].slice(0, 12); put({ recent }); try { localStorage.setItem(RECENT, JSON.stringify(recent)); } catch { /* private window */ } };
 
 // ---------- stopping and asking ----------
@@ -178,7 +180,7 @@ const step = async (x: Step): Promise<Done> => {
     case 'captionStyle': if (o.style) { if (!CAP_STYLES.some((q) => q.id === o.style)) break; return change((q) => { doOp(q, { do: 'captionStyle' }, env()); styleCaps(q, o.style!); return doOp(q, { ...o, style: undefined }, env()); }); } break;
     case 'template': { busy('Making the template'); const [{ saveEdit }, { saveTemplate }] = await Promise.all([import('../panels/Templates.tsx'), import('../panels/fx/saved.ts')]); if (!mainTrack(p).clips.length) throw new No('Add some clips first.', ['open media']); const r = saveTemplate(await saveEdit()); return { say: r.kept ? `“${r.t.name}” is saved in Templates, under Mine` : 'This browser will not keep the template after the page closes. Save it as a file in Templates' }; }
     case 'export': if (!p.tracks.some((t) => t.clips.length)) throw new No('There is nothing to export yet.', ['open media']); if (o.height) keepExport({ height: o.height }); nextExport.what = o.what ?? 'video'; set({ exportOpen: true, sheet: null }); return { say: '' };
-    case 'undo': { const n = Math.min(o.times ?? 1, get().past.length); if (!n) throw new No('There is nothing to undo.'); for (let i = 0; i < n; i++) undo(); return { say: n > 1 ? `Took back ${n} steps` : 'Took the last change back' }; }
+    case 'undo': { const n = Math.min(o.times ?? 1, get().past.length); if (!n) throw new No('There is nothing to undo.'); const chosen = n === 1 && canUndo() ? last!.chosen : null; for (let i = 0; i < n; i++) undo(); if (chosen) set({ sel: chosen.filter((id) => findClip(get().project, id)) }); return { say: n > 1 ? `Took back ${n} steps` : 'Took the last change back' }; }
     case 'redo': { if (!get().future.length) throw new No('There is nothing to do again.'); for (let i = 0; i < (o.times ?? 1); i++) redo(); return { say: 'Done again' }; }
     case 'goto': { const t = moment(p, o.at, env()); player.pause(); player.seek(Math.min(t, length(p))); return { say: `At ${say(Math.min(t, length(p)))}` }; }
     case 'play': player.play(o.from !== undefined ? moment(p, o.from, env()) : undefined); return { say: 'Playing' }; case 'pause': player.pause(); return { say: 'Paused' };
@@ -190,15 +192,16 @@ const step = async (x: Step): Promise<Done> => {
 
 // ---------- one sentence ----------
 
-let last: { steps: Step[]; past: number; modified: number; sel: string[] } | null = null;
+/** The last typed edit, and what was chosen before it: Undo brings both back. */
+let last: { steps: Step[]; past: number; modified: number; chosen: string[] } | null = null;
 const HEAVY = new Set<Op['do']>(['delete', 'keep', 'trim', 'length', 'fit', 'order', 'reel', 'clear', 'cutSilence', 'cutNoise', 'cutWords']);
 const cap = (x: string) => (x ? x[0].toUpperCase() + x.slice(1) : x);
 export const canUndo = () => !!last && !!get().past.length && get().past.length === last.past && get().project.modified === last.modified;
 
 const carry = async (steps: Step[], said: string, instead: boolean, left: string[]) => {
   stopped = false; halt = null; put({ answer: null, busy: { name: 'Working', at: null } }); player.pause(); settle();
-  const before = get().past.length, id0 = get().project.modified, out: string[] = []; let bad: No | null = null, cancelled = false;
-  if (instead) undo();
+  const chosen = instead && last ? last.chosen : get().sel, id0 = get().project.modified, out: string[] = []; let bad: No | null = null, cancelled = false;
+  if (instead) { undo(); set({ sel: chosen }); }
   await asOne(async () => {
     for (const x of steps) try { const d = await step(x); if (d.say) out.push(d.say); if (stopped) { cancelled = true; break; } } catch (e) {
       if (e instanceof Stopped) cancelled = true; else bad = e instanceof No ? e : new No((e as Error).message || 'That did not work.'); break;
@@ -207,19 +210,20 @@ const carry = async (steps: Step[], said: string, instead: boolean, left: string
   const changed = get().project.modified !== id0 && steps.some((x) => !FREE.has(x.op.do)) && !(instead && !out.length), no = bad as No | null;
   if (instead && !out.length) redo(); // the changed order did not work, so the first one stays
   halt = null;
-  if (changed && out.length) last = { steps, past: get().past.length, modified: get().project.modified, sel: get().sel }; else if (!no && steps.some((x) => x.op.do === 'undo')) last = null;
-  void before;
+  if (changed && out.length) last = { steps, past: get().past.length, modified: get().project.modified, chosen }; else if (!no && steps.some((x) => x.op.do === 'undo')) last = null;
   const text = [...out, ...(no ? [no.message] : []), ...(cancelled ? [out.length ? 'Stopped there' : 'Stopped. Nothing was changed'] : []), ...(left.length ? [`Did not understand “${left.join('”, “')}”`] : [])].map((t) => t.replace(/[.\s]+$/, '')).join('. ') + (out.length || no || cancelled || left.length ? '.' : '');
-  const offers: Offer[] = no ? no.near : out.length && changed && /on all \d+ clips/.test(out.at(-1)!) ? [{ label: 'Only on this clip', say: 'only on this clip' }] : [];
+  const offers: Offer[] = no ? no.near : out.length && changed && /on all \d+ clips/.test(out.at(-1)!) ? [{ label: 'Only on this clip', say: 'only on this clip' }] : out.length === 1 && changed && steps.length === 1 && / on (the \w+ clip|clip \d+)/.test(out[0]) && 'on' in steps[0].op && steps[0].op.on?.who === 'it' ? [{ label: 'On all clips', say: 'on all clips' }] : [];
   put({ busy: null, check: null, answer: text ? { said, text, tone: no && !out.length ? 'no' : 'done', offers, undo: changed && out.length > 0 } : null });
   // Panels and windows take over; the field steps aside.
   if (steps.some((x) => ['open', 'export'].includes(x.op.do)) && !no && !isPhone()) set({ sheet: null });
 };
+/** What steps would do, tried on a copy of the project; the words typed when that cannot be told without the engine. */
+const wouldBe = (steps: Step[], p: Project) => { const out: string[] = [], q = twin(p); for (const x of steps) try { out.push(doOp(q, x.op, env(), x.part).say); ops.normalize(q); } catch { return `“${steps.map((y) => y.said).filter((y, i, a) => a.indexOf(y) === i).join(', ')}”`; } return `Result: ${out.join('. ')}`; };
 /** Reads a sentence and does it, or says what is missing. */
 export const run = async (sentence: string, go?: Step[]) => {
   const said = sentence.trim(); if (!said || s.busy || s.check) return;
   const p = get().project, facts = factsOf(p, get().sel); if (get().work || speechState().job || trackState().job) return put({ answer: { said, text: 'Another job is still running. Wait for it or stop it first.', tone: 'no', offers: [] } });
-  remember(said); put({ draft: '' });
+  remember(said);
   if (go) return carry(go, said, false, []);
   const after = last ? followUp(said, last.steps, facts) : null;
   if (after?.instead && !canUndo()) { return put({ answer: { said, text: 'The video was changed since your last typed edit. Type the whole order.', tone: 'no', offers: nearest(last!.steps[0].said, facts, 2) } }); }
@@ -230,9 +234,9 @@ export const run = async (sentence: string, go?: Step[]) => {
   // One doubtful or half-read order stops the sentence before anything is changed.
   const unsure = plan.steps.some((x) => x.sure < SURE), risky = plan.left.length > 0 && plan.steps.some((x) => HEAVY.has(x.op.do));
   if (unsure || risky) {
-    const offers: Offer[] = [], known = plan.steps.filter((x) => x.sure >= 0.45); if (known.length) offers.push({ label: `Do it: ${cap(known.map((x) => x.said).filter((x, i, a) => a.indexOf(x) === i).join(', '))}`, say: said, go: known });
+    const offers: Offer[] = [], known = plan.steps.filter((x) => x.sure >= 0.45); if (known.length) offers.push({ label: `Do it. ${wouldBe(known, p)}`, say: said, go: known });
     return put({ answer: { said, text: risky ? `Did not understand “${plan.left.join('”, “')}”, so nothing was changed.` : `Not sure what is meant by “${plan.steps.find((x) => x.sure < SURE)!.said}”.`, tone: 'ask', offers: [...offers, ...nearest(risky ? plan.left[0] : said, facts, 2)] } });
   }
   await carry(plan.steps, said, !!plan.instead, plan.left);
 };
-export const takeBack = () => { if (!canUndo()) return; undo(); last = null; put({ answer: { said: '', text: 'Taken back.', tone: 'done', offers: [] } }); };
+export const takeBack = () => { if (!canUndo()) return; const { chosen } = last!; undo(); set({ sel: chosen.filter((id) => findClip(get().project, id)) }); last = null; put({ answer: { said: '', text: 'Taken back.', tone: 'done', offers: [] } }); };

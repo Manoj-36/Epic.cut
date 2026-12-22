@@ -64,7 +64,7 @@ Also: marker, group and ungroup, bring to front, hide and show, keyframe, blend,
 
 ## Tests
 
-- `tests/typed/table.ts`: 750 sentences with their meaning, read by hand. `tests/commands.test.ts` also runs 60 orders on a project, 60 chains of 12 orders at random, and checks that each suggestion is understood.
+- `tests/typed/table.ts`: more than 740 sentences with their meaning, read by hand. `tests/commands.test.ts` also runs 60 orders on a project, 60 chains of 12 orders at random, and checks that each suggestion is understood.
 - Unseen sentences, 60 at a time, written after the rules were finished: 40, then 44, then 47 of 60 exactly right on the first run. After each run the misses were mended and moved to the table, so only these first runs say how well new sentences do. They were written by the maker of the rules, not by real users.
 - `tests/e2e/scenarios/47-typed.mjs`: sentences typed into the real screen.
 
