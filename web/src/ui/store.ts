@@ -82,6 +82,9 @@ const commit = (next: Project, merge: string) => {
 export const settle = () => { lastMerge = ''; held = false; };
 /** Starts a gesture: until settle(), edits with the same merge key stay one undo step however long the finger rests. */
 export const hold = () => { lastMerge = ''; held = true; };
+// Sliders everywhere: one drag is one undo step, however slow the device or the finger.
+addEventListener('pointerdown', (e) => { if ((e.target as Element).matches?.('input[type=range]')) hold(); }, true);
+for (const k of ['pointerup', 'pointercancel']) addEventListener(k, (e) => { if (held && (e.target as Element).matches?.('input[type=range]')) { held = false; lastAt = performance.now(); } }, true);
 
 /** Changes the primary selected clip, or the given one. */
 export const editClip = (id: string, fn: (c: Clip) => void, merge = '') => {
