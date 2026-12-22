@@ -47,6 +47,16 @@ export default {
     c.effect = 'wave'; await draw(null); if (await draw({ effectSpeed: 2 }) < 1) bad.push('speed');
     t.check('every size and colour setting shows', !bad.length, bad); const q = await t.probe(); t.check('no WebGL errors', !q.glErrors.length, q.glErrors);
   },
+  /** A colour table from a file is still there after the page was closed, and on a copy of the project opened from its backup file. Only with the development server. */
+  async tableKept(t) {
+    const cube = ['TITLE "swap"', 'LUT_3D_SIZE 2', ...Array.from({ length: 8 }, (_, i) => `${i >> 2} ${(i >> 1) & 1} ${i & 1}`)].join('\n'); // red and blue change places
+    const px = () => t.ev(async () => { const d = await T.pixels(1, 64, 36), i = (18 * 64 + 32) * 4; return [d[i], d[i + 1], d[i + 2]]; }), swapped = (x) => Math.abs(x[0] - 64) < 5 && Math.abs(x[2] - 192) < 5;
+    const id = await t.ev(async (c, text) => { const S = await import('/src/ui/home/storage.ts'), p = await S.createProject('16:9'), x = await epic.addExtra('lut', new File([text], 'swap.cube')); epic.edit((q) => { q.bg.color = '#c08040'; c.grade = { lut: { id: x.id, amount: 1 } }; q.tracks.push({ id: 'fx1', kind: 'fx', muted: false, hidden: false, locked: false, clips: [c] }); }); await T.flush(); await new Promise((r) => setTimeout(r, 2500)); await S.flush(); return p.id; }, model.newClip('fx', { start: 0, dur: 3 }), cube);
+    t.check('the table works', swapped(await px()), await px());
+    const again = (how) => t.ev(async ({ id, how }) => { const S = await import('/src/ui/home/storage.ts'); if (how === 'backup') { const f = await S.makeBackup(id); await S.openBackup(f); } else await S.openProject(id); await new Promise((r) => setTimeout(r, 1200)); const d = await epic.player.remote.call('pixels', [1, 64, 36]), i = (18 * 64 + 32) * 4; return [d[i], d[i + 1], d[i + 2]]; }, { id, how });
+    await t.page.reload({ waitUntil: 'load' }); await t.page.waitForFunction('window.epic'); await t.ev(() => epic.player.ready);
+    let x = await again('open'); t.check('and after closing and opening the page', swapped(x), x); x = await again('backup'); t.check('and on a copy from the backup file', swapped(x), x);
+  },
   /** Smooth skin works on the face and leaves the rest of the picture alone. */
   async skin(t) {
     const [a] = await imp(t, 'astro.png'), p = project([a], 512, 512), c = put(p, a, { dur: 3 }); await load(t, p); await t.ev(async () => { globalThis.__one = await T.pixels(1, 512, 512); });
