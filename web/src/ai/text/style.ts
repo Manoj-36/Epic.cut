@@ -76,18 +76,20 @@ export const matchOf = (text: string, others: string[], look: Look, script: Scri
   if (script !== 'latin') return { text: out, font: best };
   const attempt = (q: string, more: number) => { const f = fontsOf(q, look, script, 0, [[best.font, best.weight, best.italic]])[0]; if (!f || f.fit <= best.fit + more) return false; best = f; out = q; return true; };
   // Spaces: a missing or extra one pushes all letters after it out of place, and may even favour the wrong font. The change that helps most goes first.
-  const start = out, fix = (f0: FontFit): { q: string; f: FontFit } => {
+  // A letter standing alone is rarely a word.
+  const alone = (t: string) => t.split(' ').filter((q) => /^[b-hj-z]$/i.test(q)).length, lone = (a: string, b: string) => (alone(b) - alone(a)) * 0.05;
+  const start = out, fix = (f0: FontFit, nth: number): { q: string; f: FontFit } => {
     let q0 = out, f1 = f0; const one = (q: string) => fontsOf(q, look, script, 0, [[f0.font, f0.weight, f0.italic]])[0];
     for (let round = 0; round < 5; round++) {
       let top: { q: string; f: FontFit; v: number } | null = null;
       for (let i = 1; i < q0.length; i++) {
         const cut = q0[i] === ' ', q = cut ? q0.slice(0, i) + q0.slice(i + 1) : `${q0.slice(0, i)} ${q0.slice(i)}`; if (!cut && q0[i - 1] === ' ') continue;
-        const f = one(q), v = f ? f.fit - f1.fit - (cut ? 0.004 : 0.006) : -1; if (v > 0 && v > (top?.v ?? 0)) top = { q, f, v };
+        const f = one(q), v = f ? f.fit - f1.fit - (cut ? 0.004 : 0.006) - lone(q0, q) : -1; if (v > 0 && v > (top?.v ?? 0)) top = { q, f, v };
       }
-      if (!top && f1.fit < 0.75 && q0.length < 26) {
+      if (!top && !nth && f1.fit < 0.75 && q0.length < 26) {
         // Two wrong at once can hide each other.
         const flip = (t: string, i: number) => (t[i] === ' ' ? t.slice(0, i) + t.slice(i + 1) : `${t.slice(0, i)} ${t.slice(i)}`);
-        for (let j = 2; j < q0.length; j++) { const u = flip(q0, j); for (let i = 1; i < j; i++) { const q = flip(u, i); if (/ {2}| $|^ /.test(q)) continue; const f = one(q), v = f ? f.fit - f1.fit - 0.03 : -1; if (v > 0 && v > (top?.v ?? 0)) top = { q, f, v }; } }
+        for (let j = 2; j < q0.length; j++) { const u = flip(q0, j); for (let i = 1; i < j; i++) { const q = flip(u, i); if (/ {2}| $|^ /.test(q)) continue; const f = one(q), v = f ? f.fit - f1.fit - 0.03 - lone(q0, q) : -1; if (v > 0 && v > (top?.v ?? 0)) top = { q, f, v }; } }
       }
       if (!top) break; f1 = top.f; q0 = top.q;
     }

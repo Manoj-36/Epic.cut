@@ -13,7 +13,7 @@ export class TextPainter {
   /** `k`: canvas pixels for each project pixel. */
   constructor(public clip: Clip, readonly PW: number, readonly PH: number, readonly k: number) {
     this.L = layoutText(clip.text!, PW, k);
-    this.x = canvas(this.L.w + this.L.pad * 2, this.L.h + this.L.pad * 2);
+    this.x = canvas(this.L.w + this.L.pad * 2, this.L.h + this.L.pad * 2, true);
   }
   /** The upright area the text covers on the canvas, or null when nothing shows. */
   bounds(t: number, w: number, h: number, po: Pose = pose(this.clip, t)): [number, number, number, number] | null {
@@ -41,7 +41,7 @@ export class TextPainter {
     if (po.blur > 0.01) {
       // A small copy scaled up again is a soft blur everywhere, also where canvas filters are missing.
       const side = Math.max(w, h), q = Math.max(1, (2 ** (2 + 4 * po.blur) * 0.5 * (0.6 + po.blur) * side) / 720), sw = Math.max(1, Math.round(w / q)), sh = Math.max(1, Math.round(h / q));
-      const s = (this.work ??= canvas(w, h)); s.setTransform(1, 0, 0, 1, 0, 0); s.clearRect(0, 0, w, h); s.imageSmoothingQuality = 'high'; s.drawImage(cv, 0, 0, sw, sh);
+      const s = (this.work ??= canvas(w, h, true)); s.setTransform(1, 0, 0, 1, 0, 0); s.clearRect(0, 0, w, h); s.imageSmoothingQuality = 'high'; s.drawImage(cv, 0, 0, sw, sh);
       to.imageSmoothingQuality = 'high'; to.drawImage(s.canvas, 0, 0, sw, sh, -w / 2, -h / 2, w, h);
     } else if (po.glitch > 0.01) {
       const n = 24, z = Math.floor(l * 14), h1 = (i: number, j: number) => { const q = Math.sin(i * 12.9 + j * 78.2) * 43758.5; return q - Math.floor(q); };
