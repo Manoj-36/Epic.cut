@@ -4,6 +4,7 @@ import { EFFECTS, lookOf } from '../core/catalog.ts';
 import { type Pose, fitted, pose } from '../core/geometry.ts';
 import { STICKER_PX, type TextLayout, drawSticker, drawText, layoutText, needsFrames } from './text.ts';
 import { Cutout } from './cutout.ts';
+import { cover, fills } from './hidden.ts';
 import { COPY, DOWN, FX, GRAD, LAYER, QUAD, TRANS, UP, fxSource, transSource } from './shaders.ts';
 
 export type Img = VideoFrame | ImageBitmap | OffscreenCanvas | null; // null: keep the texture already uploaded
@@ -11,15 +12,16 @@ export interface Picture { img: Img; w: number; h: number; rotation: number; key
 export type Pictures = (c: Clip, t: number) => Picture | null;
 
 interface Tex { t: WebGLTexture; w: number; h: number; key: string }
-interface Fbo extends Tex { f: WebGLFramebuffer }
+interface Fbo extends Tex { f: WebGLFramebuffer | null } // null: the canvas itself
 interface Prog { p: WebGLProgram; u: Record<string, WebGLUniformLocation | null> }
+interface Coming { p: WebGLProgram; parts: WebGLShader[] }
 
 const hex = (s: string): [number, number, number] => { const v = parseInt(s.slice(1, 7), 16) || 0; return [(v >> 16) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255]; };
 const MASKS = ['none', 'linear', 'mirror', 'circle', 'rect', 'heart', 'star'];
 const FULL = new Float32Array([2, 0, 0, 0, 2, 0, -1, -1, 1]);
 /** Effects an animation borrows. */
 const needs = (c: Clip) => { const s = c.animIn + c.animOut + c.animLoop; return [...(/focus|whip|rush|soft/.test(s) ? ['blur'] : []), ...(/glitch/.test(s) ? ['glitch'] : [])]; };
-const FLIP = new Float32Array([2, 0, 0, 0, -2, 0, -1, 1, 1]);
+const F = new Float32Array(9); // a matrix turned over
 
 /** For layers without colour work, key, mask or cut-out: one texture read, places worked out per corner. Most pictures
  *  of most projects are only this, and on a weak graphics chip it costs a fraction of the full layer shader. */
@@ -39,6 +41,9 @@ const styleKey = (o: object) => { let k = jsons.get(o); if (k === undefined) { k
 export class Compositor {
   gl: WebGL2RenderingContext;
   private progs = new Map<string, Prog>();
+  private coming = new Map<string, Coming>(); // handed to the driver, not asked for yet
+  private ahead = false; // only hand over, do not wait
+  private aside: { COMPLETION_STATUS_KHR: number } | null = null; // the driver compiles beside other work
   private fbos = new Map<string, Fbo>();
   private texs = new Map<string, Tex & { used: number }>();
   private texts = new Map<string, { L: TextLayout; canvas: OffscreenCanvas; used: number }>();
@@ -71,10 +76,13 @@ export class Compositor {
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
     gl.disable(gl.DEPTH_TEST);
-    for (const [n, f] of [['layer', LAYER], ['copy', COPY], ['grad', GRAD]] as const) this.prog(n, f);
+    this.aside = gl.getExtension('KHR_parallel_shader_compile');
+    this.ahead = true;
+    for (const [n, f] of [['copy', COPY], ['layer', LAYER], ['grad', GRAD]] as const) this.prog(n, f);
+    this.prog('plain', PLAIN, PLAIN_V); this.ahead = false;
   }
 
-  private reset() { this.screen = null; this.fences = []; this.progs.clear(); this.fbos.clear(); this.texs.clear(); this.pbo = null; this.glow = false; this.canvas.width = 1; }
+  private reset() { this.screen = null; this.fences = []; this.progs.clear(); this.coming.clear(); this.fbos.clear(); this.texs.clear(); this.pbo = null; this.glow = false; this.canvas.width = 1; }
 
   private fx(id: string) { return this.prog('fx:' + id, () => fxSource(id)); }
   private trans(id: string) { const k = TRANS[id] ? id : 'mix'; return this.prog('tr:' + k, () => transSource(k)); }
@@ -87,29 +95,48 @@ export class Compositor {
       for (const id of [c.effect, ...needs(c)]) if (FX[id] && !this.progs.has('fx:' + id)) yield () => this.fx(id);
     }
   }
-  /** Compiles one shader the project will need, so the first transition or effect does not hitch. True when more are left. */
+  /** True when shaders can be made ready while playing without holding anything up. */
+  get eager() { return !!this.aside; }
+  /**
+   * Gets the shaders a project will need ready, so the first transition or effect does not hitch. The driver gets up
+   * to three at a time and is asked for them later, once it says they are done. Each is then used once on a single
+   * pixel, because phones finish a shader only at its first use. Does at most one of these steps. True when more are left.
+   */
   warm(p: Project | null = null): boolean {
     if (this.lost) return false;
-    const it = this.cold(p), a = it.next();
-    if (a.done) return false;
-    a.value();
-    return true;
+    for (const [name, c] of this.coming) if (!this.aside || this.gl.getProgramParameter(c.p, this.aside.COMPLETION_STATUS_KHR)) {
+      const g = this.finish(name, c), gl = this.gl, blank = this.fbo('blank', 1, 1), f = this.fbo('time', 1, 1);
+      this.into(f); this.bind(0, blank.t); gl.disable(gl.BLEND); gl.useProgram(g.p); this.draw(g, FULL);
+      return true;
+    }
+    if (this.coming.size > 2) return true;
+    this.ahead = true;
+    try { for (const a of this.cold(p)) { const n = this.coming.size; a(); if (this.coming.size > n) return true; } } finally { this.ahead = false; }
+    return this.coming.size > 0;
   }
 
   private prog(name: string, source: string | (() => string), vert = QUAD): Prog {
     const hit = this.progs.get(name);
     if (hit) return hit;
-    const src = typeof source === 'string' ? source : source();
-    const gl = this.gl, p = gl.createProgram()!;
-    for (const [type, code] of [[gl.VERTEX_SHADER, vert], [gl.FRAGMENT_SHADER, src]] as const) {
-      const s = gl.createShader(type)!;
-      gl.shaderSource(s, code); gl.compileShader(s);
-      gl.attachShader(p, s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(`Shader ${name}: ${gl.getShaderInfoLog(s)}`);
+    let c = this.coming.get(name);
+    if (!c) {
+      const gl = this.gl, p = gl.createProgram()!, parts: WebGLShader[] = [];
+      for (const [type, code] of [[gl.VERTEX_SHADER, vert], [gl.FRAGMENT_SHADER, typeof source === 'string' ? source : source()]] as const) {
+        const s = gl.createShader(type)!;
+        gl.shaderSource(s, code); gl.compileShader(s); gl.attachShader(p, s); parts.push(s);
+      }
+      gl.bindAttribLocation(p, 0, 'a');
+      gl.linkProgram(p);
+      this.coming.set(name, (c = { p, parts }));
     }
-    gl.bindAttribLocation(p, 0, 'a');
-    gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(`Link ${name}: ${gl.getProgramInfoLog(p)}`);
+    return this.ahead ? { p: c.p, u: {} } : this.finish(name, c);
+  }
+  /** Any question about a program makes the page wait for the driver, so they are all asked here. */
+  private finish(name: string, { p, parts }: Coming): Prog {
+    const gl = this.gl;
+    this.coming.delete(name);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(`Shader ${name}: ${parts.map((s) => gl.getShaderInfoLog(s)).join(' ')} ${gl.getProgramInfoLog(p)}`);
+    for (const s of parts) gl.deleteShader(s);
     const u: Prog['u'] = {};
     const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) as number;
     for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i)!; u[a.name] = gl.getUniformLocation(p, a.name); }
@@ -148,6 +175,7 @@ export class Compositor {
   private into(f: Fbo | null, clear?: [number, number, number, number]) {
     const gl = this.gl;
     gl.bindFramebuffer(gl.FRAMEBUFFER, f?.f ?? null);
+    this.up = f && f.f ? 1 : -1;
     gl.viewport(0, 0, f?.w ?? this.canvas.width, f?.h ?? this.canvas.height);
     if (clear) { gl.clearColor(...clear); gl.clear(gl.COLOR_BUFFER_BIT); }
     // Everything will be drawn over: telling a phone's tiled chip so saves it loading the old picture first.
@@ -156,7 +184,9 @@ export class Compositor {
 
   private bind(unit: number, t: WebGLTexture) { const gl = this.gl; gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); }
 
-  private draw(p: Prog, m: Float32Array) { const gl = this.gl; gl.uniformMatrix3fv(p.u.u_m, false, m); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+  /** The canvas has its first row at the bottom, textures here at the top: -1 turns a drawing over. */
+  private up = 1;
+  private draw(p: Prog, m: Float32Array) { const gl = this.gl; if (this.up < 0) { F.set(m); F[1] *= -1; F[4] *= -1; F[7] *= -1; m = F; } gl.uniformMatrix3fv(p.u.u_m, false, m); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
 
   /** Uploads a picture once per key; the same key keeps its texture. */
   private upload(slot: string, img: Img, key: string, w: number, h: number): Tex {
@@ -464,10 +494,11 @@ export class Compositor {
 
   /**
    * Draws the project at time t. Returns ids of clips whose picture was not ready.
+   * Without `keep` a plain scene goes straight onto the canvas, which saves a copy but leaves nothing for read() and tiny().
    * W and H are the size it is drawn at, outW and outH the size of the canvas (0: leave the canvas alone, for read()). Keeping the canvas and stretching a
    * smaller drawing avoids new canvas memory each time the preview quality changes, which iPhones are slow to free.
    */
-  render(p: Project, t: number, pics: Pictures, W: number, H: number, outW = W, outH = H): string[] {
+  render(p: Project, t: number, pics: Pictures, W: number, H: number, outW = W, outH = H, keep = true): string[] {
     const gl = this.gl;
     if (this.lost || gl.isContextLost()) return [];
     this.frame++;
@@ -476,7 +507,6 @@ export class Compositor {
     this.W = W; this.H = H;
     const k = W / p.width;
     const missing: string[] = [];
-    let screen = this.fbo('main', W, H);
     const bg = p.bg;
     const base = hex(bg.color);
 
@@ -489,14 +519,19 @@ export class Compositor {
       if (c.trans && i > 0 && t >= c.start - c.trans.dur / 2 && t < c.start + c.trans.dur / 2) { A = cs[i - 1]; B = c; prog = (t - c.start) / c.trans.dur + 0.5; trans = c.trans.id; break; }
       if (t >= c.start && t < clipEnd(c)) A = c;
     }
+    // Under a picture that fills the frame nothing is drawn. If that picture is still on its way, everything is, as a stand-in.
+    const over = cover(p, t), high = over && pics(over.c, t), top = high?.w ? over!.c : null;
+    const straight = !keep && !!outW && W === outW && H === outH && !(A && B && !top) && this.direct(p, t);
+    let screen: Fbo = straight ? { f: null, t: null as never, w: W, h: H, key: 'canvas' } : this.fbo('main', W, H);
     const scene = (c: Clip | null, f: Fbo) => {
       this.target = f;
       this.into(f, [...base, 1]);
       const pic = c && pics(c, t);
       if (c && !pic) missing.push(c.id);
-      if (bg.type === 'gradient') { const g = this.prog('grad', GRAD); gl.disable(gl.BLEND); gl.useProgram(g.p); gl.uniform3fv(g.u.u_p, base); gl.uniform3fv(g.u.u_q, hex(bg.color2)); this.draw(g, FULL); }
+      const back = !(c && pic && calmFill(p, c, t));
+      if (back && bg.type === 'gradient') { const g = this.prog('grad', GRAD); gl.disable(gl.BLEND); gl.useProgram(g.p); gl.uniform3fv(g.u.u_p, base); gl.uniform3fv(g.u.u_q, hex(bg.color2)); this.draw(g, FULL); }
       if (!c || !pic) return;
-      if (bg.type === 'blur') {
+      if (back && bg.type === 'blur') {
         const src = this.upload(c.id, pic.img, pic.key, pic.w, pic.h);
         const small = this.fbo('bgsrc', W / 6, H / 6);
         this.into(small, [0, 0, 0, 1]); gl.disable(gl.BLEND);
@@ -510,7 +545,8 @@ export class Compositor {
       }
       this.media(c, pic, t, W, H, k);
     };
-    if (A && B) {
+    let on = !top;
+    if (top) { this.target = screen; this.into(screen, [...base, 1]); } else if (A && B) {
       const fa = this.fbo('ta', W, H), fb = this.fbo('tb', W, H);
       scene(A, fa); scene(B, fb);
       const tr = this.trans(trans);
@@ -524,7 +560,8 @@ export class Compositor {
     for (const tk of p.tracks) {
       if (tk.kind === 'main' || tk.kind === 'audio' || tk.hidden) continue;
       for (const c of tk.clips) {
-        if (t < c.start || t >= clipEnd(c)) continue;
+        if (c === top) on = true;
+        if (!on || t < c.start || t >= clipEnd(c)) continue;
         this.target = screen;
         if (c.kind === 'text' || c.kind === 'sticker') this.textLayer(c, t, W, H, k, p);
         else if (c.kind === 'fx') {
@@ -535,20 +572,28 @@ export class Compositor {
           this.layer(tex, c, { cx: 0.5, cy: 0.5, sx: 1, sy: 1, rot: 0, opacity: 1, blur: 0, glitch: 0, reveal: [0, 0, 1, 1], letters: null }, W, H, W, H, t, { plain: true, full: true });
           screen = out;
         } else {
-          const pic = pics(c, t);
+          const pic = c === top ? high : pics(c, t);
           if (pic) this.media(c, pic, t, W, H, k); else missing.push(c.id);
         }
       }
     }
-    this.screen = screen.t;
+    this.screen = straight ? null : screen.t;
     if (!outW) return missing; // only wanted for read()
+    if (!straight) {
     const cp = this.prog('copy', COPY);
     this.into(null); gl.disable(gl.BLEND); gl.useProgram(cp.p); this.bind(0, screen.t); gl.uniform1i(cp.u.u_tex, 0); gl.uniform1f(cp.u.u_dim, 1);
-    this.draw(cp, FLIP);
+    this.draw(cp, FULL);
+    }
     this.fences.push({ s: gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)!, at: performance.now() });
     if (this.fences.length > 4) gl.deleteSync(this.fences.shift()!.s);
     if (this.frame - this.swept >= 60 || this.texs.size > 24) this.sweep(p);
     return missing;
+  }
+
+  /** Whether every layer can go straight onto the canvas: none of them needs to read what lies under it. */
+  private direct(p: Project, t: number) {
+    for (const tk of p.tracks) if (tk.kind !== 'audio' && !tk.hidden) for (const c of tk.clips) if (t >= c.start && t < clipEnd(c) && (c.kind === 'fx' || !OVER.has(c.blend))) return false;
+    return true;
   }
 
   /** Frees textures of clips that have not been drawn for a while. */
@@ -563,5 +608,9 @@ export class Compositor {
     for (const [k, f] of this.fbos) { const id = k.split(':')[0]; if (k.includes(':') && (!live.has(id) || !this.texs.has(id))) { gl.deleteTexture(f.t); gl.deleteFramebuffer(f.f); this.fbos.delete(k); } }
   }
 }
+/** Blends the graphics chip does by itself. */
+const OVER = new Set<Clip['blend']>(['normal', 'screen', 'add', 'multiply', 'lighten', 'darken']);
+/** The background behind a main clip cannot be seen. */
+const calmFill = (p: Project, c: Clip, t: number) => t >= c.start + (c.animIn ? c.animInDur : 0) && t < clipEnd(c) - (c.animOut ? c.animOutDur : 0) && fills(p, c);
 const ZERO = { exposure: 0, contrast: 0, saturation: 0, temp: 0, tint: 0, highlights: 0, shadows: 0, fade: 0, vignette: 0, sharpen: 0, grain: 0 };
 export { assetOf };

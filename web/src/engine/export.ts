@@ -80,7 +80,7 @@ export const exportProject = async (eng: Engine, o: ExportOptions, toDisk: boole
       eng.warm(p, t, true);
       await eng.exact(p, t);
       await audioTo(i / o.fps + 0.6);
-      eng.comp.render(p, t, eng.pics, W, H);
+      eng.comp.render(p, t, eng.pics, W, H, W, H, false);
       const s = new VideoSample(eng.comp.canvas, { timestamp: i / o.fps, duration: 1 / o.fps });
       await vs!.add(s); s.close();
       const n = performance.now();

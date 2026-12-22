@@ -6,6 +6,7 @@ import { FrameSource, Media, ReverseSource, type Shot, type Source, askPage, tun
 import { Compositor, type Picture } from './compositor.ts';
 import { type Device, EXPORT_LIMITS, LIMITS, guess, measureDraw, update } from './device.ts';
 import { Proxies } from './proxy.ts';
+import { calm, cover } from './hidden.ts';
 import { Mixer, RATE } from './mixer.ts';
 import { Cutout } from './cutout.ts';
 import { loadFonts } from './fonts.ts';
@@ -115,14 +116,16 @@ export class Engine {
   closer(p: Project, t: number) { for (const c of this.visible(p, t)) { const e = this.source(c); if (e) { const st = this.srcAt(c, t); if (this.stand(e, e.s.best(st), st)) return true; } } return false; }
 
   private seen: Clip[] = [];
-  /** Clips with a file whose picture is on screen at t, counting both sides of a transition. */
+  /** Clips with a file whose picture is on screen at t, counting both sides of a transition and leaving out what lies hidden. */
   visible(p: Project, t: number): Clip[] {
-    const out = this.seen; out.length = 0;
+    const out = this.seen, top = cover(p, t)?.c; out.length = 0;
+    let on = !top;
     for (const tk of p.tracks) {
-      if (tk.kind === 'audio' || tk.hidden) continue;
+      if (tk.kind === 'audio' || tk.hidden || (top && tk.kind === 'main')) continue;
       for (let i = 0; i < tk.clips.length; i++) {
         const c = tk.clips[i];
-        if (c.kind !== 'video' && c.kind !== 'image') continue;
+        if (c === top) on = true;
+        if (!on || (c.kind !== 'video' && c.kind !== 'image')) continue;
         const nx = tk.kind === 'main' ? tk.clips[i + 1]?.trans : null;
         const a = c.start - (tk.kind === 'main' && c.trans ? c.trans.dur / 2 : 0), b = clipEnd(c) + (nx ? nx.dur / 2 : 0);
         if (t >= a - 1e-6 && t < b) out.push(c);
@@ -148,6 +151,9 @@ export class Engine {
       const e = this.source(c);
       if (e && !this.shared(e, c.id)) e.s.want(this.srcAt(c, at));
     }
+    const top = moving ? cover(p, t) : null;
+    // What a full picture hides comes back when that ends: have it ready by then.
+    if (top && top.until < t + 1.3) for (const c of this.visible(p, top.until + 1e-3)) if (!near.has(c.id)) { near.add(c.id); if (c.kind === 'image') void this.medias.get(c.assetId!)?.picture(); else this.source(c)?.s.want(this.srcAt(c, top.until)); }
     if (this.sources.size > near.size) {
       const keep = moving ? 0 : Math.max(0, tune.limits.decoders - near.size);
       const spare = [...this.sources].filter(([id]) => !near.has(id.replace('#', '')) || (id.endsWith('#') && !this.full)).sort((a, b) => b[1].used - a[1].used);
@@ -170,6 +176,22 @@ export class Engine {
   async exact(p: Project, t: number, stop?: () => boolean) {
     for (const k of p.tracks) if (k.clips.some((c) => c.cutout)) { await this.needCutout(); break; }
     await Promise.all(this.visible(p, t).map((c) => (c.kind === 'image' ? this.medias.get(c.assetId!)?.picture() : this.source(c)?.s.exact(this.srcAt(c, t), stop))));
+  }
+  last = ''; // what the canvas shows, empty when that is not known
+  private lastOf: Project | null = null;
+  /** True when the frame at t would come out exactly like the last one: nothing moves and no video has a new picture. */
+  same(p: Project, t: number, q: number): boolean {
+    const still = calm(p, t, cover(p, t)?.c ?? null);
+    const late = this.late;
+    let k = still ? `${q}|${this.comp.fontEpoch}` : '';
+    if (still) for (const c of still) {
+      k += `|${c.id}`;
+      if (c.kind === 'video' || c.kind === 'image') { const x = this.pics(c, t); if (!x) { k = ''; break; } k += x.key; }
+    }
+    const r = !!k && k === this.last && p === this.lastOf;
+    this.last = k; this.lastOf = p;
+    if (!r) this.late = late; // drawing asks again
+    return r;
   }
   poke() { for (const e of this.sources.values()) e.s.poke(); }
   /** While scrubbing, decoders leave small copies of what they pass. */
@@ -215,7 +237,7 @@ const outSize = (p: Project): [number, number] => {
   const s = Math.min(1, view.w / p.width, view.h / p.height, tune.limits.side / Math.min(p.width, p.height));
   return [Math.max(2, Math.round((p.width * s) / 2) * 2), Math.max(2, Math.round((p.height * s) / 2) * 2)];
 };
-const draw = (t: number, q = 1) => { const p = eng.project!, [w, h] = outSize(p); return eng.comp.render(p, t, eng.pics, Math.max(2, Math.round((w * q) / 2) * 2), Math.max(2, Math.round((h * q) / 2) * 2), w, h); };
+const draw = (t: number, q = 1, keep = true) => { const p = eng.project!, [w, h] = outSize(p); return eng.comp.render(p, t, eng.pics, Math.max(2, Math.round((w * q) / 2) * 2), Math.max(2, Math.round((h * q) / 2) * 2), w, h, keep); };
 
 // ---- paused and scrubbing ----
 let busy = false, again = false;
@@ -268,7 +290,7 @@ let compiling = false;
 const compile = () => {
   if (compiling) return;
   compiling = true;
-  const step = () => { if (!playing && !busy && !eng.exporting && !eng.comp.warm(eng.project)) { compiling = false; return; } setTimeout(step, playing || eng.exporting ? 300 : 12); };
+  const step = () => { const now = !busy && !eng.exporting && (!playing || eng.comp.eager); if (now && !eng.comp.warm(eng.project)) { compiling = false; return; } setTimeout(step, playing || !now ? 60 : 12); };
   setTimeout(step, 60);
 };
 
@@ -286,18 +308,30 @@ const sync = (t: number, at: number) => {
   running = true;
 };
 
-/** Picture size while playing. Drops within half a second when pictures get skipped, and returns only after a calm
+/** Picture size while playing. Drops in proportion to the pictures lost, goes back when that did not help because the
+ *  delay lies elsewhere, and returns only after a calm
  *  stretch that grows each time going back up turned out too much, so it does not swing back and forth. */
 const pace = {
   q: 1, due: 0, missed: 0, calm: 0, wait: 3, upAt: -1e9, checked: 0,
+  from: null as { q: number; got: number } | null, vain: 0, rest: 0, // before the last drop, drops that brought nothing, no drops until
   start() { this.due = this.missed = 0; this.calm = 0; this.checked = performance.now(); },
+  /** `step`: how many project frames went by since the last picture. Every one more than one was lost. */
   tick(step: number, n: number) {
     this.due += step; this.missed += step - 1;
-    if (n - this.checked < 500) return;
-    const secs = (n - this.checked) / 1000, bad = this.missed / Math.max(1, this.due), was = this.q;
+    const ms = n - this.checked, got = 1 - this.missed / Math.max(1, this.due), was = this.q;
+    if (ms < (got < 0.6 ? 250 : 500) || this.due < 6) return;
     this.checked = n; this.due = this.missed = 0;
-    if (bad > 0.12) { this.q = Math.max(0.4, this.q * (bad > 0.45 ? 0.65 : 0.82)); this.calm = 0; if (n - this.upAt < 4000) this.wait = Math.min(60, this.wait * 2); }
-    else if (bad < 0.03) { this.calm += secs; if (this.calm > this.wait && this.q < 1) { this.q = Math.min(1, this.q * 1.18); this.calm = 0; this.upAt = n; } } else this.calm = 0;
+    if (got < 0.88) {
+      this.calm = 0;
+      if (n < this.rest) return;
+      if (n - this.upAt < 4000) this.wait = Math.min(60, this.wait * 2);
+      // The work grows with the number of pixels, so each side shrinks by the root of what is missing.
+      if (this.from && got < this.from.got * 1.05) { if (++this.vain > 1) { this.q = this.from.q; this.rest = n + 15000; this.from = null; this.vain = 0; } } else { this.from = { q: this.q, got }; this.vain = 0; }
+      if (n >= this.rest) this.q = Math.max(0.4, this.q * clamp(Math.sqrt(got), 0.6, 0.92));
+    } else {
+      this.from = null; this.vain = 0;
+      if (got > 0.97) { this.calm += ms / 1000; if (this.calm > this.wait && this.q < 1) { this.q = Math.min(1, this.q * 1.18); this.calm = 0; this.upAt = n; } } else this.calm = 0;
+    }
     if (was !== this.q) eng.comp.blurMax = tune.limits.blur * Math.max(0.6, this.q);
   },
 };
@@ -315,7 +349,7 @@ const play = async (t: number, id: number) => {
   draw(t, pace.q);
   post({ type: 'primed', id });
   let since = performance.now(), frames = 0, skipped = 0, shown = -1, sinceGlow = 0;
-  eng.late = 0;
+  eng.late = 0; eng.last = '';
   pace.start();
   const step = () => {
     if (playing !== id || !eng.project) return;
@@ -331,10 +365,11 @@ const play = async (t: number, id: number) => {
         shown = k;
         const at = (k + 0.02) / q.fps;
         eng.warm(q, at, true);
-        draw(at, pace.q);
+        const glow = ++sinceGlow >= tune.limits.ambient;
+        if (glow || !eng.same(q, at, pace.q)) draw(at, pace.q, glow);
         frames++; skipped += jump - 1;
         pace.tick(jump, a);
-        if (++sinceGlow >= tune.limits.ambient) { sinceGlow = 0; ambient(); }
+        if (glow) { sinceGlow = 0; ambient(); }
         if (a - since > 1000) {
           post({ type: 'stats', stats: { fps: (frames * 1000) / (a - since), late: skipped + eng.late, frames, scale: pace.q } });
           frames = skipped = 0; since = a; eng.late = 0;
