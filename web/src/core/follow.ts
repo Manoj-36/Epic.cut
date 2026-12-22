@@ -156,6 +156,9 @@ const hide = (c: Clip, rows: Row[], from: number) => {
   if (old.length || made.length) c.kf.opacity = [...old, ...made]; else delete c.kf.opacity;
 };
 
+/** Whether `hide` may write opacity: a fade somebody set by hand stays as it is. */
+const mayHide = (c: Clip, how: How) => how.hide && (!c.kf.opacity?.length || !!c.follow?.hide);
+
 /** Off by this share of the canvas's shorter side is not seen. */
 const TOL = 0.0025;
 const sizeOf = (s: Spot) => Math.sqrt(s[2] * s[3]);
@@ -176,9 +179,9 @@ export const attach = (p: Project, item: Clip, c: Clip, path: Path, how: How, at
     if (how.size) v.push(clamp(off[2] * k, 0.02, 12)); if (how.turn) v.push(r.s[4] + off[3]);
     return { t: r.t, v, cut: r.cut };
   });
-  const n = writeKeys(item, props, lines, slack, from);
-  if (how.hide) hide(item, rows, from); else if (from < 0) delete item.kf.opacity;
-  item.follow = { asset: c.assetId!, ...how, off, shape: [s[2] / z, s[3] / z] };
+  const n = writeKeys(item, props, lines, slack, from), veil = mayHide(item, how);
+  if (veil) hide(item, rows, from); else if (item.follow?.hide && from < 0) delete item.kf.opacity;
+  item.follow = { asset: c.assetId!, ...how, hide: veil, off, shape: [s[2] / z, s[3] / z] };
   return n;
 };
 
@@ -188,8 +191,8 @@ export const attachRegion = (p: Project, fx: Clip, c: Clip, path: Path, how: How
   const m = Math.min(p.width, p.height) * TOL * 1.5, props: KfProp[] = ['maskX', 'maskY', 'maskW', 'maskH'], slack = [m / p.width, m / p.height, (2 * m) / p.width, (2 * m) / p.height];
   if (how.turn) { props.push('maskR'); slack.push((m * 2) / sizeOf(s) / RAD); }
   const n = writeKeys(fx, props, rows.map((r) => ({ t: r.t, cut: r.cut, v: r.s && [r.s[0] / p.width - 0.5, r.s[1] / p.height - 0.5, clamp((r.s[2] * grow) / p.width, 0.01, 3), clamp((r.s[3] * grow) / p.height, 0.01, 3), ...(how.turn ? [r.s[4]] : [])] })), slack, from);
-  if (how.hide) hide(fx, rows, from); else if (from < 0) delete fx.kf.opacity;
-  fx.follow = { asset: c.assetId!, ...how, off: [0, 0, grow, 0], shape: [s[2] / sizeOf(s), s[3] / sizeOf(s)] };
+  const veil = mayHide(fx, how); if (veil) hide(fx, rows, from);
+  fx.follow = { asset: c.assetId!, ...how, hide: veil, off: [0, 0, grow, 0], shape: [s[2] / sizeOf(s), s[3] / sizeOf(s)] };
   return n;
 };
 /** Makes the clip's own mask follow something in its own picture. */
@@ -215,7 +218,7 @@ export const keepMiddle = (p: Project, c: Clip, path: Path, zoom: number, calm: 
     let last = known.find(Boolean)!; const full = known.map((q) => (last = q ?? last)), L = full.length;
     for (let j = 0; j < L; j++) { let x = 0, y = 0, w = 0; for (let d = -R; d <= R; d++) { const q = full[clamp(j + d, 0, L - 1)], g = Math.exp(-4.5 * (d / R) ** 2); x += q[0] * g; y += q[1] * g; w += g; } lines[a + j].v = [clamp(x / w, -mx, mx), clamp(y / w, -my, my)]; }
   }
-  return writeKeys(c, ['x', 'y'], lines, [TOL * 1.2, TOL * 1.2]);
+  return writeKeys(c, ['x', 'y'], lines, [TOL * 1.8, TOL * 1.8]);
 };
 
 // ---------- ready-made layers ----------

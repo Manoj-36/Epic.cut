@@ -12,8 +12,8 @@ const POLICY = [
   "manifest-src 'self'", "base-uri 'none'", "form-action 'none'", "frame-src 'self'", "object-src 'none'",
 ].join('; ');
 
-/** Big files that only captions and the text reader need. Fetched when someone uses them, not in advance. */
-const LATER = /^models\/speech\/(?!manifest\.json$)|ort-wasm-.*\.wasm$|tesseract-core-.*\.wasm$|\.traineddata.*\.gz$|PP-OCR.*\.onnx$|ppocr_keys.*\.txt$/;
+/** Big files that only captions, the text reader and following need. Fetched when someone uses them, not in advance. */
+const LATER = /^models\/speech\/(?!manifest\.json$)|^models\/tracking\/.*\.onnx$|ort-wasm-.*\.wasm$|tesseract-core-.*\.wasm$|\.traineddata.*\.gz$|PP-OCR.*\.onnx$|ppocr_keys.*\.txt$/;
 /** The script side of the runtime they share. The service worker keeps it from its first use on. */
 const GLUE = /\/ort\.[^/]*\.js$/;
 const walk = (d: string): string[] => readdirSync(d).flatMap((n) => { const f = join(d, n); return statSync(f).isDirectory() ? walk(f) : [f]; });
@@ -34,7 +34,7 @@ const offline = (): Plugin => {
         for (const f of own) hash.update(f.name).update(f.data);
         const sw = readFileSync(join(import.meta.dirname, 'sw.js'), 'utf8'); hash.update(sw);
         const files = ['./', ...built.map((b) => b.fileName).filter((n) => n !== 'index.html' && !GLUE.test(n)), ...own.map((f) => f.name)];
-        this.emitFile({ type: 'asset', fileName: 'sw.js', source: sw.replace('__VERSION__', hash.digest('hex').slice(0, 12)).replace('__LATER__', JSON.stringify(Object.values(bundle).map((b) => b.fileName).filter((n) => GLUE.test(n) || LATER.test(n)))).replace('__FILES__', JSON.stringify([...new Set(files)])) });
+        this.emitFile({ type: 'asset', fileName: 'sw.js', source: sw.replace('__VERSION__', hash.digest('hex').slice(0, 12)).replace('__LATER__', JSON.stringify([...Object.values(bundle).map((b) => b.fileName), ...walk(pub).map((f) => relative(pub, f).replaceAll('\\', '/')).filter((n) => n.startsWith('models/tracking/'))].filter((n) => GLUE.test(n) || LATER.test(n)))).replace('__FILES__', JSON.stringify([...new Set(files)])) });
       },
     },
   };
