@@ -1,0 +1,61 @@
+# Brand and screens
+
+## Brand
+
+**Mark.** The letter E built from three clips on a timeline, with one slanted cut through all of them. What lies behind the cut is "selected", so it carries the accent. The paths live in `web/src/ui/Brand.tsx`. `node tools/brand.mjs` (from `web/`) makes every other file from them:
+
+| File | For |
+| --- | --- |
+| `web/public/icons/icon.svg`, `icon-16` to `icon-512.png` | browser tab, installed app |
+| `web/public/icons/apple-180.png` | iPhone home screen (iOS rounds the corners) |
+| `web/public/icons/maskable-192.png`, `-512.png` | Android, mark inside the safe circle |
+| `docs/brand/icon-1024.png` | app stores |
+| `docs/brand/mark.svg`, `mark-one-colour.svg` | print, stamps, engraving |
+| `docs/brand/wordmark-on-dark.svg`, `-on-light.svg`, `.png` | mark and name (Geist, weight 680, inside the file) |
+
+Leave a third of the mark's height free around it. Smallest size 16 px. Do not tilt it, outline it, or recolour the cut part. The one-colour version is for places without colour.
+
+The mark was compared with the marks of the well-known video editors as we know them, plus one web search for app logos. That is not a trademark search; do one before the stores.
+
+## Colour
+
+Video editors judge colour by eye, so the room around the picture must have none. All greys have equal red, green and blue. There is no coloured glow around the preview any more (it also cost a read-back from the graphics chip).
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `--bg` `--panel` `--raised` `--hover` `--pop` | `#0d0d0d` `#171717` `#242424` `#303030` `#2a2a2a` | surfaces, back to front; `--pop` for menus |
+| `--ink` `--dim` `--faint` | `#f2f2f2` `#b5b5b5` `#979797` | text; at least 4.5:1 on every surface |
+| `--paper` `--on-paper` | `#ededed` `#141414` | main button of a panel, chosen chip, switch that is on |
+| `--hot` `--hot-ink` | `#ff6a3d` `#1f0a03` | the accent |
+| `--bad` `--warn` `--good` `--star` | | delete and errors, notes, level meter, favourites |
+
+**The accent means two things:** this is selected (clip, tile, keyframe), or this is the one last step (Export, starting a project). Use `kind="accent"` for the second, `kind="primary"` (white) for the main button of a panel. Never two accent buttons on one screen.
+
+**Clips** have one depth and different hues, with light text: video slate, sound green, text ochre, effect violet, sticker plum (`--c-*`). `--i-*` are the light versions for small icons. The canvas cannot read CSS cheaply, so `timeline/paint.ts` repeats the values in `C`; change both.
+
+## Type, space, corners, motion
+
+- Geist. Sizes `--f1` 11.5 (labels under icons), `--f2` 12.5 (notes), `--f3` 13.5 (14 on phones, body), `--f4` 15 (titles in a panel), `--f5` 18, `--f6` 24. Fields are 16 px on phones, or iOS zooms in.
+- Steps of 2 and 4 px. Panes 8 px apart, panel edge 14 px, phone edge 16 px.
+- Corners: `--r1` 6 fields, `--r2` 8 buttons, `--r` 12 panes, `--r4` 18 sheets and cards.
+- Motion: `--quick` .12s for a press, `--calm` .2s for something arriving. Only `transform` and `opacity` move. With "reduce motion" nothing does.
+- The focus ring is white, 2 px, on keyboard use only.
+
+## Layout
+
+**Phone** (up to 860 px, or a phone on its side), top to bottom: close, project name, export size, Export; picture; full screen, time, play, keyframe, undo, redo; timeline with the playhead in the middle; tools that scroll sideways. When a clip is selected its own tools take their place, with a back button that stays put. A panel is a sheet as tall as timeline and tools together, so the picture never moves or gets covered. On its side the picture stands left and the timeline right.
+
+**Computer and tablet:** tools down the left edge, library, picture, settings, timeline across the bottom. The gaps between panes can be dragged (`Grip.tsx`), or focused and moved with the arrow keys; a double click resets. Sizes are kept on the device; the picture keeps at least 340 px.
+
+**Fingers:** `--tap` is 44 px on touch screens. Chips and small buttons look 40 px and answer to 44 px through an unseen edge.
+
+**Icons** (`icons.tsx`): 24-unit grid, one line weight, round ends, square frames, nothing filled but Play. The line is a little heavier in its own grid at small sizes, so it looks the same everywhere. One icon, one meaning: a diamond is always a keyframe, a pin is always a marker.
+
+## Words
+
+Say what happens, in plain words: "Choose clips", "Open a sample", "Everything stays on this device". No exclamation marks, no "oops".
+
+## Limits
+
+- Tested in Chrome with an iPhone's size and missing features, not in Safari on a real iPhone.
+- The export size in the top bar lists every size. The export window drops the ones this device cannot make.

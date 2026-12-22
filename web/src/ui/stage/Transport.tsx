@@ -41,7 +41,7 @@ const Shape = () => {
     addEventListener('pointerdown', off, true); addEventListener('keydown', off as EventListener, true);
     return () => { removeEventListener('pointerdown', off, true); removeEventListener('keydown', off as EventListener, true); };
   }, [open]);
-  return <div className="tp-shape" ref={ref}><button type="button" className="btn ghost" aria-expanded={open} title="Shape and background" onClick={() => setOpen(!open)}><Icon n="ratio" s={18} />{name}</button>{open && <div className="tp-pop" role="dialog" aria-label="Canvas"><CanvasPanel /></div>}</div>;
+  return <div className="tp-shape" ref={ref}><button type="button" className="btn ghost" aria-expanded={open} title={`Shape and background, ${name}`} onClick={() => setOpen(!open)}><Icon n="ratio" s={18} /><span>{name}</span></button>{open && <div className="tp-pop" role="dialog" aria-label="Canvas"><CanvasPanel /></div>}</div>;
 };
 
 /** Says so when the device could not keep up and the preview was made smaller. The export is not affected. */
