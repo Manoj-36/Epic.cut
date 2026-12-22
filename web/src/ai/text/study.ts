@@ -53,13 +53,13 @@ export class TextStudy {
         if (m && t.from < m.from) firsts.set(m, Math.min(firsts.get(m) ?? 1e9, F[t.from].t)); return !m;
       });
       const seen: Seen[] = [];
-      for (const [k, t] of worth.entries()) { stop(); const s = await this.understand(t, reader); if (s) { s.early = Math.min(s.early, firsts.get(t) ?? 1e9); seen.push(s); } progress(0.4 + ((k + 1) / worth.length) * 0.3); }
+      for (const [k, t] of worth.entries()) { stop(); const s = await this.understand(t, reader, worth); if (s) { s.early = Math.min(s.early, firsts.get(t) ?? 1e9); seen.push(s); } progress(0.4 + ((k + 1) / worth.length) * 0.3); }
       this.hold(seen);
       // Doubtful lines get a second look, at the moments where their letters stood out best.
       for (const [k, s] of seen.entries()) {
         stop(); if ((s.read.conf > 0.9 && s.font.fit > 0.6) || s.clear.length < 4 || s.read.conf * s.look.score < 0.15) continue;
         const best = [...s.clear].sort((a, b) => b[1] - a[1]), pick: number[] = []; for (const [i] of best) if (pick.length < 4 && pick.every((q) => Math.abs(q - i) > 1)) pick.push(i);
-        const t = await this.understand({ ...s.track, ref: pick[0] }, reader, pick); if (t && t.read.conf + t.font.fit > s.read.conf + s.font.fit + 0.03) seen[k] = { ...t, track: s.track, start: s.start, end: s.end, early: s.early, clear: s.clear, votes: [...t.votes, ...s.votes] };
+        const t = await this.understand({ ...s.track, ref: pick[0] }, reader, worth.filter((o) => o.ref !== s.track.ref || o.box !== s.track.box), pick); if (t && t.read.conf + t.font.fit > s.read.conf + s.font.fit + 0.03) seen[k] = { ...t, track: s.track, start: s.start, end: s.end, early: s.early, clear: s.clear, votes: [...t.votes, ...s.votes] };
       }
       log('lines', seen.map((s) => [s.read.text, s.read.conf.toFixed(2), s.font.font, s.font.weight, s.font.fit.toFixed(2), s.look.score.toFixed(2)].join(' | ')));
       const blocks = this.blocks(tidy(seen)), out: FoundText[] = [];
@@ -81,7 +81,7 @@ export class TextStudy {
   }
 
   /** Letters, words, font and colours of one tracked line. */
-  private async understand(t: Track, reader: Reader, when?: number[]): Promise<Seen | null> {
+  private async understand(t: Track, reader: Reader, all: Track[], when?: number[]): Promise<Seen | null> {
     const F = this.frames, W = F[0].w, wide = Math.max(...t.hits.map((h) => h.b.w)), full = t.hits.filter((h) => h.b.w > wide * 0.93), ref = when ? { i: when[0], b: { ...t.box, score: 1 } } : full[full.length >> 1], box: Box = { ...ref.b };
     // Several moments spread over the time it stands, sharper frames when the letters are small.
     const need = box.h < 40 ? Math.min(box.h < 20 ? 1080 : 720, Math.ceil((W * 50) / box.h / 120) * 120) : W, sharp = need > W * 1.15 && !!this.o.more;
@@ -93,7 +93,14 @@ export class TextStudy {
       const f = sharp ? (await this.frameAt(F[i].t, need)) ?? F[i] : F[i], s = f.w / W, p = cut(f, { cx: b.cx * s, cy: b.cy * s, w: b.w * s, h: b.h * s, a: b.a }, w, h);
       if (i === ref.i) ps.unshift(p); else ps.push(p);
     }
-    const looks = lookOf(ps, PAD); let best: { look: Look; read: Reading; font: FontFit; v: number; part: boolean } | null = null;
+    // Lines above and below reach into the cut-out; their places are left out.
+    const skip = new Uint8Array(w * h), ca = Math.cos(b.a), sa = Math.sin(b.a);
+    for (const o of all) if (o !== t && ref.i >= o.from && ref.i <= o.to && o.box.w > box.h) {
+      const dx = o.box.cx - b.cx, dy = o.box.cy - b.cy, v = -dx * sa + dy * ca, u = dx * ca + dy * sa; if (Math.abs(v) < (box.h + o.box.h) * 0.3 || Math.abs(v) > (b.h + o.box.h) / 2 || Math.abs(u) > (b.w + o.box.w) / 2) continue;
+      const cy = v * k + h / 2, half = o.box.h * k * 0.52, cx = u * k + w / 2, wide2 = o.box.w * k * 0.52;
+      for (let y = Math.max(0, Math.floor(cy - half)); y < Math.min(h, cy + half); y++) if (v < 0 ? y < PAD + 4 : y > h - PAD - 4) for (let x = Math.max(0, Math.floor(cx - wide2)); x < Math.min(w, cx + wide2); x++) skip[y * w + x] = 1;
+    }
+    const looks = lookOf(ps, PAD, undefined, skip); let best: { look: Look; read: Reading; font: FontFit; v: number; part: boolean } | null = null;
     for (const [k, look] of looks.slice(0, 2).entries()) {
       if (look.score < 0.3 && (k || (t.to - t.from < 6 && box.w < W * 0.25))) continue; // hardly letters
       const read = await reader.line(look, ps[0], PAD); if (!read.text) continue;
@@ -137,8 +144,9 @@ export class TextStudy {
   private blocks(ls: Seen[]): Seen[][] {
     const out: Seen[][] = [], left = new Set([...ls].sort((a, b) => a.ink.cy - b.ink.cy)), near = (a: Seen, b: Seen) => {
       const ea = a.font.em * a.px, eb = b.font.em * b.px, down = across(b) - across(a);
-      if (Math.abs(a.start - b.start) > 0.36 || Math.abs(a.end - b.end) > 0.36 || Math.abs(a.track.box.a - b.track.box.a) > 0.05 || Math.abs(Math.log(ea / eb)) > 0.13 || down < ea * 0.75 || down > ea * 2.1) return false;
-      if (gapOf(a.look.fill, b.look.fill) > 45 || !!a.look.edge !== !!b.look.edge || !!a.look.box !== !!b.look.box || (a.font.font !== b.font.font && Math.max(...[a, b].map((q) => q.font.fit)) > 0.86 && Math.min(...[a, b].map((q) => q.font.fit)) > 0.75) || a.read.script !== b.read.script) return false;
+      const typed = b.start > a.start && b.start - a.start < 1.2 && Math.abs(a.end - b.end) < 0.2; // the next line of something typed starts later
+      if ((Math.abs(a.start - b.start) > 0.36 && !typed) || Math.abs(a.end - b.end) > 0.36 || Math.abs(a.track.box.a - b.track.box.a) > 0.05 || Math.abs(Math.log(ea / eb)) > 0.13 || down < ea * 0.75 || down > ea * 2.1) return false;
+      if (gapOf(a.look.fill, b.look.fill) > 45 || (!!a.look.edge !== !!b.look.edge && a.font.font !== b.font.font) || !!a.look.box !== !!b.look.box || (a.font.font !== b.font.font && Math.max(...[a, b].map((q) => q.font.fit)) > 0.86 && Math.min(...[a, b].map((q) => q.font.fit)) > 0.75) || a.read.script !== b.read.script) return false;
       const A = side(a), B = side(b), tol = ea * 0.35; return Math.abs(A[0] - B[0]) < tol || Math.abs(A[1] - B[1]) < tol || Math.abs(A[0] + A[1] - B[0] - B[1]) < tol * 2;
     };
     while (left.size) { const g = [left.values().next().value!]; left.delete(g[0]); for (let go = true; go;) { go = false; for (const s of left) if (near(g[g.length - 1], s)) { g.push(s); left.delete(s); go = true; break; } } out.push(g); }
@@ -148,6 +156,7 @@ export class TextStudy {
   /** One text clip out of the lines of a block, with its first and last moment and its moves. */
   private async finishText(ls: Seen[], all: Seen[][]): Promise<FoundText> {
     const F = this.frames, f0 = F[0], [PW, PH] = this.page(), up = PW / f0.w, a = ls.reduce((p, q) => (q.font.fit * q.read.text.length > p.font.fit * p.read.text.length ? q : p)), text = ls.map((l) => l.read.text).join('\n');
+    if (ls.length > 1 && !a.look.edge) { const e = ls.filter((l) => l.look.edge); if (e.length * 2 >= ls.length) a.look = { ...a.look, edge: e[0].look.edge, edgeW: (e[0].look.edgeW * a.look.h) / e[0].look.h }; }
     const letters = text.replace(/[^\p{L}]/gu, ''), upper = a.read.script === 'latin' && letters.length > 1 && letters === letters.toUpperCase(), style: TextStyle = { ...DEFAULT_TEXT, ...styleOf(a.look, a.font, 1, upper), text };
     const em = median(ls.map((l) => l.font.em * l.px)) * up; style.size = Math.max(8, Math.round(em)); style.spacing = +median(ls.map((l) => l.font.spacing)).toFixed(3);
     if (ls.length > 1) {
@@ -251,17 +260,17 @@ export class TextStudy {
     const dense = async (t0: number, t1: number) => { const o: Shown[] = []; for (let t = Math.max(0, t0); t <= t1 + 1e-3; t += 1 / 30) { const f = await this.frameAt(t, W); if (f) o.push(seenIn(f, ink)); } return o; };
     const end = this.o.duration || F[last].t, A = this.o.more ? await dense(F[i0].t, F[Math.min(last, i1 + 1)].t) : Array.from({ length: i1 + 2 - i0 }, (_, k) => map(Math.min(last, i0 + k)));
     this.o.log?.('ends', { text: ls[0].read.text, from: F[from].t, to: F[to].t, rest: +rest.toFixed(2), in: [i0, i1].map((i) => F[i].t), out: [j1, j0].map((i) => F[i].t), off: Array.from({ length: i1 - i0 + 1 }, (_, k) => +off(i0 + k).toFixed(2)) });
-    const clip: Clip = { ...base }; let stop = clip.start + clip.dur;
+    const clip: Clip = { ...base }, brief = F[to].t - F[from].t < 0.75; let stop = clip.start + clip.dur;
     // Words that light up in turn are told first: words that come one by one would otherwise look like a way in.
     const g = this.gap / 2, sung = ls.some((l) => l.look.accent) ? this.sung(ls, { ...base, start: from ? F[from].t - g : 0, dur: F[to].t + g - (from ? F[from].t - g : 0) }) : null;
     if (sung) {
       Object.assign(clip, { animLoop: sung.id, text: { ...clip.text!, color: hex(...sung.plain), highlight: hex(...sung.lit) } });
       if (sung.id === 'wordpop') { clip.start = from ? await this.turn(ls, F[from - 1].t, F[from].t, false) : 0; stop = to >= last ? this.o.duration || F[last].t : await this.turn(ls, F[to].t, F[to + 1].t, true); clip.dur = Math.max(0.1, stop - clip.start); return { clip }; }
     }
-    if (from === 0) clip.start = 0; else { const e = m.edge(base, A, false, rest); clip.start = Number.isNaN(e.edge) ? await this.turn(ls, F[from - 1].t, F[from].t, false) : Math.max(0, e.edge); clip.animIn = e.id; clip.animInDur = e.dur; }
+    if (from === 0) clip.start = 0; else { const e = m.edge(base, A, false, rest, brief); clip.start = Number.isNaN(e.edge) ? await this.turn(ls, F[from - 1].t, F[from].t, false) : Math.max(0, e.edge); clip.animIn = e.id; clip.animInDur = e.dur; }
     if (to >= last) stop = end; else {
       const B = this.o.more ? await dense(F[Math.max(0, j1 - 1)].t, F[j0].t) : Array.from({ length: j0 - j1 + 2 }, (_, k) => map(Math.max(0, j1 - 1 + k)));
-      const e = m.edge(base, B, true, rest); stop = Number.isNaN(e.edge) ? await this.turn(ls, F[to].t, F[to + 1].t, true) : Math.min(end, e.edge); clip.animOut = e.id; clip.animOutDur = e.dur;
+      const e = m.edge(base, B, true, rest, brief); stop = Number.isNaN(e.edge) ? await this.turn(ls, F[to].t, F[to + 1].t, true) : Math.min(end, e.edge); clip.animOut = e.id; clip.animOutDur = e.dur;
     }
     clip.dur = Math.max(0.05, stop - clip.start); clip.animInDur = Math.min(clip.animInDur, clip.dur); clip.animOutDur = Math.min(clip.animOutDur, clip.dur);
     // The time in between, away from both ends.

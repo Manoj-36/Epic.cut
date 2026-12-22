@@ -5,14 +5,12 @@ export const spaced = (text: string, at: number[], m: ArrayLike<number>, w: numb
   for (let x = box[0]; x < box[2]; x++) { let on = 0; for (let y = box[1]; y < box[3]; y++) if (m[y * w + x] > 0.4) { on = 1; break; } if (!on) run++; else { if (run) cols.push({ x: x - run / 2, g: run }); run = 0; } }
   void h; if (!cols.length) return text;
   const gs = cols.map((c) => c.g).sort((a, b) => a - b), base = gs[Math.floor(gs.length * 0.4)], letters = [...text], out: string[] = [];
-  letters.forEach((c, i) => {
-    if (c === ' ') return;
-    if (out.length) {
-      let j = i - 1, said = false; while (letters[j] === ' ') { said = true; j--; }
-      const a = at[j] * w, b = at[i] * w, g = Math.max(0, ...cols.filter((q) => q.x > a && q.x < b).map((q) => q.g));
-      if (g > base + H * (said ? 0.07 : 0.2) || (said && g > base * 1.6) || (g > base * 2.3 && g > H * 0.1)) out.push(' ');
-    }
-    out.push(c);
+  // Every wide gap goes to the pair of letters it lies nearest to: the reader's own idea of where a letter is may be off by half a letter.
+  const real = letters.map((c, i) => ({ c, i })).filter((q) => q.c !== ' '), between = real.slice(1).map((q, j) => ({ j, x: ((at[real[j].i] + at[q.i]) / 2) * w, g: 0, said: q.i - real[j].i > 1 }));
+  for (const q of cols) { let b = between[0]; for (const o of between) if (Math.abs(o.x - q.x) < Math.abs(b.x - q.x)) b = o; if (b && Math.abs(b.x - q.x) < H * 0.5) b.g = Math.max(b.g, q.g); }
+  real.forEach((q, i) => {
+    if (i) { const { g, said } = between[i - 1]; if (g > base + H * (said ? 0.07 : 0.2) || (said && g > base * 1.6) || (g > base * 2.3 && g > H * 0.1)) out.push(' '); }
+    out.push(q.c);
   });
   return out.join('');
 };

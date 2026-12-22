@@ -75,6 +75,7 @@ export interface Move { id: string; dur: number; edge: number; gain: number } //
 
 /** What a move has to do better than a plain fade before it is believed, in shares of the text for every frame: rare moves more than common ones. */
 const RARE = new Set(['cornerTL', 'cornerTR', 'cornerBL', 'cornerBR', 'squash', 'stretch', 'tv', 'spinzoom', 'roll', 'pendulum', 'tilt', 'flipv', 'spiral', 'box', 'unfoldH', 'flicker', 'glitch', 'whip', 'rush', 'lspin', 'swing', 'spin']), COMMON = new Set(['up', 'down', 'left', 'right', 'grow', 'shrink', 'pop', 'type', 'words', 'lfade', 'wipe']);
+const FAR = new Set(['up', 'down', 'left', 'right', 'fromtop', 'frombottom', 'cornerTL', 'cornerTR', 'cornerBL', 'cornerBR', 'stomp', 'bounce', 'squash', 'roll', 'whip', 'rush', 'spinzoom', 'stretch']);
 const odd = (id: string) => (id === 'fade' ? 0 : RARE.has(id) ? 0.022 : COMMON.has(id) ? 0.006 : 0.011);
 
 export class Mover {
@@ -88,9 +89,9 @@ export class Mover {
 
   /**
    * The way in (or out, with `out`). `fs`: maps in rising time from well before the first sign to well after it stands.
-   * `base` stands still at the right place. `rest`: how far maps differ from the still text while it stands.
+   * `base` stands still at the right place. `rest`: how far maps differ from the still text while it stands. `brief`: a quick caption, not worth a long look.
    */
-  edge(base: Clip, fs: Seen[], out: boolean, rest: number): Move {
+  edge(base: Clip, fs: Seen[], out: boolean, rest: number, brief: boolean): Move {
     const still = this.clip(base, { text: bare(base.text!, this.body), start: -1e4, dur: 2e4, animIn: '', animOut: '', animLoop: '' }), A = this.big.draw(still, 0), full = Math.max(1, size(A)), seq = out ? [...fs].reverse() : fs, dt = median(seq.slice(1).map((s, i) => Math.abs(s.t - seq[i].t))) || 1 / 30, sign = out ? -1 : 1;
     // Only what lies under the resting letters says when the text is there; the rest of the picture may change as it likes.
     const q = seq.map((f) => under(f, A) / full), empty = median(q.slice(0, Math.max(1, Math.min(4, q.length >> 2)))), calm = Math.max(rest, median(q.slice(-3)));
@@ -100,8 +101,8 @@ export class Mover {
     let a = 0; while (a < b && !(q[a] < empty - (empty - calm) * 0.2 && (a + 1 >= b || q[a + 1] < empty - (empty - calm) * 0.05))) a++;
     const T1 = seq[b].t, T0 = seq[Math.max(0, a - 1)].t, cutAt = seq[b].t + (out ? dt : 0);
     const none = { id: '', dur: 0.5, edge: cutAt, gain: 0 };
-    // `a - 1` is the last empty moment and `b` the first complete one. Next to each other: it simply appears.
-    if (b - a < 1) return none;
+    // `a - 1` is the last empty moment and `b` the first complete one. Next to each other: it simply appears, or it shoots in from far away.
+    const sudden = b - a < 1; if (sudden && brief) return none;
     const span = Math.abs(T1 - T0), lo = Math.max(0, a - Math.round(0.45 / dt)), hi = Math.min(seq.length, b + 3), win = seq.slice(lo, hi), pick = win.length <= 9 ? win : Array.from({ length: 9 }, (_, i) => win[Math.round((i * (win.length - 1)) / 8)]), less = pick.map(half), least = less.map(half), base0 = this.clip(base, { text: still.text, animIn: '', animOut: '', animLoop: '' });
     const make = (id: string, dur: number, e: number) => (out ? this.clip(base0, { start: e - 60, dur: 60, animOut: id, animOutDur: dur }) : this.clip(base0, { start: e, dur: 60, animIn: id, animInDur: dur }));
     const slack = (e: number) => Math.max(0, ((T0 - e) * sign) / dt - 2) * 0.01; // time claimed before anything shows
@@ -111,7 +112,7 @@ export class Mover {
     interface Try { id: string; dur: number; e: number; c: number }
     const S = Math.max(1, between(NOTHING, A)), Z = Math.max(1, size(this.tiny.draw(still, 0))), lines = base.text!.text.includes('\n'); let tries: Try[] = [];
     for (const { id } of ANIM_IN) {
-      if (id === 'rows' && !lines) continue;
+      if ((id === 'rows' && !lines) || (sudden && !FAR.has(id))) continue;
       // When this move is as good as over, as a share of its own length.
       const N = 16, v = Array.from({ length: N }, (_, i) => between(this.big.draw(make(id, 1, 0), out ? -(i + 0.5) / N : (i + 0.5) / N), A) / S);
       let i1 = N - 1; while (i1 > 0 && v[i1 - 1] < 0.14) i1--; const v1 = Math.max(0.12, (i1 + 0.5) / N); let best: Try = { id, dur: 0.5, e: 0, c: Infinity };

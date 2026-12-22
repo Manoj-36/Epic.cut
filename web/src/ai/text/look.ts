@@ -70,15 +70,15 @@ const judge = (m: Uint8Array, w: number, h: number, pad: number): Trial => {
   return { m: own, score, rim, good: ok, sx: span };
 };
 
-/** `ps`: the same line at several moments, all the same size, with `pad` pixels of surroundings. `known`: the letters' colour, if it is. */
-export const lookOf = (ps: Patch[], pad: number, known?: Yuv): Look[] => {
+/** `ps`: the same line at several moments, all the same size, with `pad` pixels of surroundings. `known`: the letters' colour, if it is. `skip`: marks places that belong to other lines. */
+export const lookOf = (ps: Patch[], pad: number, known?: Yuv, skip?: Uint8Array): Look[] => {
   const { w, h } = ps[0], n = w * h, mean = new Float32Array(n * 3), move = new Float32Array(n);
   for (const p of ps) for (let i = 0; i < mean.length; i++) mean[i] += p.d[i] / ps.length;
   for (const p of ps) for (let i = 0; i < n; i++) move[i] = Math.max(move[i], far(p.d, n, i, [mean[i], mean[n + i], mean[2 * n + i]]));
   const inner: number[] = [];
-  for (let y = pad; y < h - pad; y++) for (let x = pad; x < w - pad; x++) { const i = y * w + x; if (move[i] < 26) inner.push(i); }
+  for (let y = pad; y < h - pad; y++) for (let x = pad; x < w - pad; x++) { const i = y * w + x; if (move[i] < 26 && !skip?.[i]) inner.push(i); }
   const cols = palette(mean, n, inner);
-  const maskOf = (c: (y: number) => Yuv, tol: number) => { const m = new Uint8Array(n), row = Array.from({ length: h }, (_, y) => c(y)); for (let i = 0; i < n; i++) { const k = row[(i / w) | 0]; let q = 0; for (const p of ps) { const v = far(p.d, n, i, k); if (v > q) q = v; } m[i] = q < tol ? 1 : 0; } return m; };
+  const maskOf = (c: (y: number) => Yuv, tol: number) => { const m = new Uint8Array(n), row = Array.from({ length: h }, (_, y) => c(y)); for (let i = 0; i < n; i++) { const k = row[(i / w) | 0]; let q = 0; for (const p of ps) { const v = far(p.d, n, i, k); if (v > q) q = v; } m[i] = q < tol && !skip?.[i] ? 1 : 0; } return m; };
   const tolOf = (c: Yuv, but: Yuv[] = []) => { let g = 90; for (const o of cols) if (o.n > inner.length * 0.03 && !but.includes(o.c)) { const q = gap(o.c, c); if (q > 1) g = Math.min(g, q); } return Math.max(16, Math.min(44, g * 0.5)); };
   const tries: (Trial & { c: Yuv; c2: Yuv | null; also?: Yuv })[] = cols.slice(0, 6).map(({ c }) => ({ c, c2: null, ...judge(maskOf(() => c, tolOf(c)), w, h, pad) }));
   if (known) { const j = judge(maskOf(() => known, 38), w, h, pad); return j.good.length ? [finish(ps, mean, move, { c: known, c2: null, ...j }, null, false, pad)] : []; }
@@ -97,12 +97,12 @@ export const lookOf = (ps: Patch[], pad: number, known?: Yuv): Look[] => {
   const area = (m: Uint8Array) => { let k = 0; for (const v of m) k += v; return k; }, masks = new Map<Yuv, Uint8Array>(), plainMask = (c: Yuv) => { let m = masks.get(c); if (!m) masks.set(c, (m = maskOf(() => c, Math.max(30, tolOf(c))))); return m; }, H = h - 2 * pad;
   /** An outline is one colour all the way around the letters, a little way out, and not simply what lies behind them. */
   const outlineOf = (t: Trial & { c: Yuv }): { c: Yuv; m: Uint8Array } | null => {
-    const near = distance(t.m, w, h); let best: { c: Yuv; m: Uint8Array } | null = null, top = 0.72;
+    const near = distance(t.m, w, h); let best: { c: Yuv; m: Uint8Array } | null = null, top = 0.42;
     for (const { c } of cols) {
       if (gap(c, t.c) < 45) continue;
       const m = plainMask(c), a = [0, 0, 0], an = [1, 1, 1]; let b = 0, bn = 0;
       for (let i = 0; i < n; i++) { const d = near[i]; for (let q = 0; q < 3; q++) if (d >= 1.6 + q * 0.7 && d < 2.7 + q * 0.75) { an[q]++; a[q] += m[i]; } if (d > H * 0.24 && d < H * 0.34) { bn++; b += m[i]; } }
-      const share = Math.max(...a.map((v, q) => v / an[q])); if (share > top && b / Math.max(1, bn) < share * 0.55) { top = share; best = { c, m }; }
+      const share = Math.max(...a.map((v, q) => v / an[q])); const beyond = b / Math.max(1, bn), sure = share > 0.72 ? beyond < share * 0.55 : beyond < share * 0.15; if (share > top && sure) { top = share; best = { c, m }; }
     }
     return best;
   };

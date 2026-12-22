@@ -5,7 +5,7 @@ import { FILES, LANGS, fetchFile } from './files.ts';
 import type { Look } from './look.ts';
 import { type Patch, inkBox } from './pixels.ts';
 import { type Script, scriptsOf } from './script.ts';
-import { caps, spaced } from './words.ts';
+import { caps, plain, spaced } from './words.ts';
 
 export interface Reading { text: string; conf: number; script: Script; at?: number[]; others?: string[]; shown?: string } // at: middle of each letter, 0..1 along the line; others: second opinions; shown: what the clean letters alone say
 type Ort = { InferenceSession: typeof InferenceSession; Tensor: typeof Tensor };
@@ -94,7 +94,8 @@ export class Reader {
     if (!(all[0]?.conf > 0.92)) {
       const n = w * h, b: [number, number, number, number] = [pad * 0.5, pad * 0.6, w - pad * 0.5, h - pad * 0.6], [Y, U, V] = [0, 1, 2].map((q) => resize(raw.d.subarray(q * n, q * n + n), w, h, b, 48, 0, q ? 128 : 0)), z = (i: number, a: number, c: number) => (Y.d[i] + a * (U.d[i] - 128) + c * (V.d[i] - 128)) / 127.5 - 1;
       const r = await run([Y.d.map((_, i) => z(i, 1.772, 0)), Y.d.map((_, i) => z(i, -0.344, -0.714)), Y.d.map((_, i) => z(i, 0, 1.402))], Y.w), at = r.at.map((q) => (b[0] + q * (b[2] - b[0])) / w);
-      all.push({ text: look && box ? spaced(r.text, at, look.letters, w, h, box) : r.text, conf: r.conf * 0.98, script: 'latin', at });
+      const whole = !shown || plain(shown).length >= plain(r.text).length * 0.9; // else some letters melt into the picture, and gaps say nothing
+      all.push({ text: look && box && whole ? spaced(r.text, at, look.letters, w, h, box) : r.text, conf: r.conf * 0.98, script: 'latin', at });
     }
     all.sort((a, b) => b.conf - a.conf);
     if (all.length > 1 && all[0].text.toLowerCase() === all[1].text.toLowerCase()) all[0].conf = Math.min(1, all[0].conf * 1.08);
