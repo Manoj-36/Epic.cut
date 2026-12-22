@@ -153,7 +153,7 @@ export const importFiles = async (files: (File | { blob: Blob; name: string; bui
 /** Adds a colour table or a font from a file to the project. Like footage it stays when edits are undone. */
 export const addExtra = async (kind: Extra['kind'], file: File): Promise<Extra | null> => {
   const x: Extra = { id: uid('x'), kind, name: file.name.replace(/\.\w{2,5}$/, '').slice(0, 60), size: file.size }, more = (p: Project) => ({ ...p, files: [...p.files, x] });
-  try { await player.giveExtra(x, file); } catch (e) { toast(`${file.name}: ${(e as Error).message}`, { bad: true }); return null; }
+  try { await player.giveExtra(x, file); } catch (e) { toast(kind === 'font' ? `${file.name}: ${(e as Error).message}` : (e as Error).message, { bad: true }); return null; }
   set({ project: more(state.project), past: state.past.map(more), future: state.future.map(more) }); push();
   for (const g of onProject) g(state.project);
   for (const g of onExtra) g(x, file);

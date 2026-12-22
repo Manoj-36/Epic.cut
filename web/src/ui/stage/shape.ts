@@ -24,6 +24,7 @@ export const baseSize = (p: Project, c: Clip): [number, number] | null => {
 };
 export const boxAt = (p: Project, c: Clip, t: number): Box | null => {
   if (t < c.start - 1e-3 || t > clipEnd(c) + 1e-3) return null;
+  if (c.kind === 'fx') return c.mask.shape === 'none' ? null : { cx: p.width / 2, cy: p.height / 2, w: p.width, h: p.height, rot: 0 }; // its mask lies on the whole canvas
   const s = baseSize(p, live(c, t - c.start)); if (!s) return null;
   const q = pose(c, t);
   return { cx: q.cx * p.width, cy: q.cy * p.height, w: Math.abs(s[0] * q.sx), h: Math.abs(s[1] * q.sy), rot: q.rot };

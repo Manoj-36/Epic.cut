@@ -2,6 +2,7 @@
 // the engine worker, and read by the phone apps exactly as it is.
 
 import type { PieceSets } from './pieces.ts';
+import type { Follow } from './follow.ts';
 import type { Template } from './template.ts';
 import type { Word } from './words.ts';
 import { type EaseId, type Handles, shape } from './ease.ts';
@@ -122,6 +123,7 @@ export interface Clip {
   mask: Mask;
   chroma: Chroma;
   cutout: boolean; // remove the background around people
+  matte?: string; // with cutout: the outline of a chosen object instead, one of Project.files
   animIn: string; animInDur: number; animOut: string; animOutDur: number; animLoop: string;
   pieces?: PieceSets; // how a text's moves run through its lines, words or letters, where it differs from how they were made
   trans: { id: string; dur: number; blur?: number } | null; // transition from the previous main-track clip; blur: motion blur of the change itself, 0 to 1
@@ -138,6 +140,7 @@ export interface Clip {
   motion?: number; // motion blur, 0 to 1, for everything that makes the clip move
   place?: Place; // from a template; without assetId it is still waiting for a file
   solid?: string; // a plain colour instead of a file
+  follow?: Follow; // what its keys were made from, so that they can be made again from a moment on
   tones?: [string, string]; // dark and light colour of the two-tone effects
   effectSpeed?: number; effectSize?: number; // further settings of the effect, as a multiple, 1 when missing
 }
@@ -147,8 +150,8 @@ export interface Track { id: string; kind: TrackKind; level?: number; muted: boo
 
 export interface Background { type: 'color' | 'blur' | 'gradient' | 'image'; color: string; color2: string; assetId?: string }
 
-/** Small files that are not footage: colour tables and fonts. Kept next to the media, by id. */
-export interface Extra { id: string; kind: 'lut' | 'font'; name: string; size: number }
+/** Small files that are not footage: colour tables, fonts and outlines of things that were cut out. Kept next to the media, by id. */
+export interface Extra { id: string; kind: 'lut' | 'font' | 'matte'; name: string; size: number }
 
 export interface Project {
   v: 1;
@@ -367,7 +370,7 @@ export const hasProp = (c: Clip, prop: KfProp): boolean => {
   if (c.kind === 'audio') return false;
   if (on === 'text') return !!c.text && (prop !== 'text.gradient' || !!c.text.gradient) && (prop !== 'text.bg' || c.text.bgOn);
   if (on === 'crop' || on === 'chroma') return pic;
-  if (on === 'mask') return pic && c.mask.shape !== 'none';
+  if (on === 'mask') return (pic || c.kind === 'fx') && c.mask.shape !== 'none';
   if (on === 'adjust' || prop === 'adjustAmount' || prop === 'filterAmount') return pic || c.kind === 'fx';
   return c.kind !== 'fx' || prop === 'effectAmount' || prop === 'opacity';
 };

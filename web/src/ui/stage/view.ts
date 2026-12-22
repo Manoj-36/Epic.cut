@@ -88,7 +88,7 @@ export class StageView {
     const f = findClip(s.project, s.sel[0]);
     return f && !f.track.hidden ? f : null;
   }
-  private boxNow(): { c: Clip; b: Box; locked: boolean } | null { const f = this.target(); const b = f && boxAt(get().project, f.clip, player.time); return f && b ? { c: f.clip, b, locked: f.track.locked } : null; }
+  private boxNow(): { c: Clip; b: Box; locked: boolean } | null { const f = this.target(); const b = f && (f.clip.kind !== 'fx' || get().mode === 'mask') && boxAt(get().project, f.clip, player.time); return f && b ? { c: f.clip, b, locked: f.track.locked } : null; }
 
   private place() {
     const { el } = this, { mode, project: p } = get(), q = player.playing ? null : this.boxNow();
@@ -124,8 +124,8 @@ export class StageView {
   private enter() {
     const { mode } = get(), c = primary(), pic = c && (c.kind === 'video' || c.kind === 'image');
     this.el.host.dataset.mode = mode; this.pix = null; this.pixKey = '';
-    if (mode !== 'none' && !pic) { set({ mode: 'none' }); return; }
-    if (pic && mode !== 'none' && (player.time < c.start || player.time >= clipEnd(c))) player.seek(clamp(player.time, c.start + 0.001, clipEnd(c) - 0.02));
+    if (mode !== 'none' && !pic && !(mode === 'mask' && c?.kind === 'fx')) { set({ mode: 'none' }); return; }
+    if (c && mode !== 'none' && (player.time < c.start || player.time >= clipEnd(c))) player.seek(clamp(player.time, c.start + 0.001, clipEnd(c) - 0.02));
     if (mode !== 'none' && player.playing) player.pause();
     // Cropping shows the whole picture; colour picking shows it before anything was keyed out.
     const id = c?.id, f = mode === 'crop' ? (p: Project) => { const k = findClip(p, id)?.clip; return k ? solo(p, k, { kf: {}, x: 0, y: 0, scale: CROP_SCALE, rotation: 0, opacity: 1, blend: 'normal', fit: 'contain', crop: { l: 0, t: 0, r: 0, b: 0 }, mask: { ...k.mask, shape: 'none' } }) : p; }
