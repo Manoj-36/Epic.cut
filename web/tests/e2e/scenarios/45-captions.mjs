@@ -75,11 +75,12 @@ export default {
   async badDownloads(t) {
     await ready(t, 'talk.mp4', 'recipe'); await pick(t, 'ಕನ್ನಡ'); const k = Object.keys(t.front.fake).find((x) => /model\.0/.test(x)), good = t.front.fake[k], said = async (re) => { await t.ev(() => epic.set({ toasts: [] })); await sleep(100); await t.ui.press(/generate/i); await t.page.waitForFunction((r) => epic.get().toasts.some((x) => new RegExp(r).test(x.text)), { timeout: 20000 }, re); await sleep(200); };
     t.front.fake[k] = Buffer.concat([good.subarray(0, -1), Buffer.from([good.at(-1) ^ 1])]); await said('damaged'); t.check('a damaged part is refused', !(await caps(t)).length);
+    await t.ev(() => epic.set({ toasts: [] })); await sleep(100); if (process.env.SHOTS) await t.page.screenshot({ path: `${process.env.SHOTS}-bad.png` });
     t.front.offline = true; await said('Check the connection'); t.front.offline = false; t.check('a cut connection is said plainly', true);
     t.front.fake[k] = good; await t.ev(() => epic.set({ toasts: [] })); await sleep(100); await make(t); t.check('the next try works', (await caps(t)).map((x) => x.text).join(' ') === SAID, await t.ev(() => T.toasts()));
   },
   async pictures(t) {
     if (!process.env.SHOTS) return; const f = (n) => t.page.screenshot({ path: `${process.env.SHOTS}-${t.env.device}-${n}.png` });
-    await ready(t, 'talk.mp4', 'recipe'); await pick(t, 'ಕನ್ನಡ'); await f('make'); await make(t); await t.page.waitForSelector('.px-word'); await t.ui.press(/^ಮೈಸೂರು/); await f('lines');
+    await ready(t, 'talk.mp4', 'recipe'); await pick(t, 'ಕನ್ನಡ'); await f('make'); await make(t); await t.page.waitForSelector('.px-word'); await t.ui.press(/^ಮೈಸೂರು/); await sleep(2500); await f('lines');
   },
 };

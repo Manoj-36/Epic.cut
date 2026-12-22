@@ -182,14 +182,14 @@ const ui = (page, d) => {
     const e = hits[n]; if (!e) return null;
     e.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     const b = e.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2, top = document.elementFromPoint(x, y);
-    return { x, y, w: b.width, h: b.height, left: b.x, top: b.y, name: name(e), disabled: !!e.disabled || e.getAttribute('aria-disabled') === 'true', covered: !(top && (e.contains(top) || top.contains(e))), count: hits.length };
+    return { x, y, w: b.width, h: b.height, left: b.x, top: b.y, name: name(e), disabled: !!e.disabled || e.getAttribute('aria-disabled') === 'true', covered: !(top && (e.contains(top) || top.contains(e))), by: top ? `${top.tagName}.${top.className?.baseVal ?? top.className}`.slice(0, 60) : 'nothing', count: hits.length };
   }, re.source, re.flags, ROLES[role] ?? role, NAME, nth);
   const need = async (re, role, nth) => { const b = await box(re, role, nth); if (!b) skip(`no ${role ?? 'button'} named ${re} on this screen yet`); return b; };
   const tap = (x, y) => (d.touch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
   return {
     box, need, tap,
     names: (role = 'button') => page.evaluate((s, nm) => { const name = eval(nm); return [...document.querySelectorAll(s)].filter((e) => e.getBoundingClientRect().width > 0).map(name); }, ROLES[role] ?? role, NAME),
-    press: async (re, role = 'button', nth = 0) => { const b = await need(re, role, nth); if (b.covered) throw new Error(`"${b.name}" is covered by something else`); if (b.disabled) throw new Error(`"${b.name}" is switched off`); await tap(b.x, b.y); await page.evaluate(() => T.flush()); return b; },
+    press: async (re, role = 'button', nth = 0) => { const b = await need(re, role, nth); if (b.covered) throw new Error(`"${b.name}" is covered by ${b.by}`); if (b.disabled) throw new Error(`"${b.name}" is switched off`); await tap(b.x, b.y); await page.evaluate(() => T.flush()); return b; },
     /** One finger or mouse drag in small steps. */
     drag: async (x0, y0, x1, y1, { steps = 12, hold = 0, wait = 8 } = {}) => {
       const at = (i) => [x0 + ((x1 - x0) * i) / steps, y0 + ((y1 - y0) * i) / steps];

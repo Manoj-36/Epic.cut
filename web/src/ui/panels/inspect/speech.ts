@@ -99,7 +99,8 @@ const run = (lang: string, st: Stretch[], careful: boolean, one: string | null, 
     else if (m.type === 'end') { end(); ok(true); } else if (m.type === 'failed') { end(); no(new Error(m.message)); }
   };
   // A model in the middle of a step hears nothing, so stopping means ending the worker. Downloaded parts are kept.
-  stopJob = () => { quit(); end(); ok(false); };
+  // The new one looks at once how much is still to be downloaded.
+  stopJob = () => { quit(); end(); wake(); ok(false); };
   send({ type: 'start', id, lang, stretches: st, careful });
 });
 let stopJob: (() => void) | null = null;

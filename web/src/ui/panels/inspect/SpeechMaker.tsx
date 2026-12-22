@@ -47,11 +47,14 @@ export const SpeechMaker = ({ made }: { made: () => void }) => {
     try {
       const r = await generate({ lang, scope, fit: FITS[fit], replace });
       const n = `${r.made} ${r.made === 1 ? 'caption' : 'captions'}`;
-      if (r.made) { toast(r.finished ? `Made ${n}. Tap a word to correct it.` : `Stopped. Kept the ${n} made so far.`, { action: { label: 'Undo', run: undo } }); made(); } else if (r.finished) toast(r.heard ? 'Those moments already have captions.' : 'No speech was found.');
+      // With the panel open the finished list says it all, and a message would lie over the words to be read.
+      if (r.made) { if (!r.finished || !top.current) toast(r.finished ? `Made ${n}. Tap a word to correct it.` : `Stopped. Kept the ${n} made so far.`, { action: { label: 'Undo', run: undo } }); made(); } else if (r.finished) toast(r.heard ? 'Those moments already have captions.' : 'No speech was found.');
     } catch (e) { toast((e as Error).message, { bad: true }); if (capsOf(get().project).length > caps) made(); }
   };
-  if (job && !job.one) return <Working />;
-  return (
+  // The screen changes its height when work begins and ends. Without this, progress or the button could end up scrolled out of sight.
+  const top = useRef<HTMLDivElement>(null), busy = !!job && !job.one, was = useRef(busy);
+  useEffect(() => { if (was.current !== busy) top.current?.scrollIntoView({ block: 'start' }); was.current = busy; }, [busy]);
+  return <div ref={top} className="px-from">{busy ? <Working /> : (
     <Section title="Captions from speech">
       <div className="px-langs" role="radiogroup" aria-label="Language spoken in the video">
         {shown.map((l) => { const s = langs?.find((x) => x.lang === l.id); return (
@@ -71,7 +74,7 @@ export const SpeechMaker = ({ made }: { made: () => void }) => {
         <details className="px-about"><summary>About this model</summary><p>{state.model.name}, {mb(state.model.size)}, {state.model.precision}. Licence: {state.model.licence}. It runs on this device; your sound goes nowhere.</p>{!state.model.left && <Btn small kind="ghost" onClick={() => forgetModel(state.model!.id)}>Remove it from this device</Btn>}</details>
       </>}
     </Section>
-  );
+  )}</div>;
 };
 
 const Working = () => {

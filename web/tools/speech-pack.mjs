@@ -23,7 +23,9 @@ for (const [k, v] of Object.entries(recipe?.files ?? {})) {
   for (let at = 0; at < data.length; at += PART) { const b = data.subarray(at, at + PART), p = `${id}/${k}.${parts.length}.bin`; parts.push({ path: p, size: b.length, sha256: createHash('sha256').update(b).digest('hex') }); chunks.push([p, b]); }
   files[k] = { parts, ...(v.external ? { external: v.external } : {}) };
 }
-const entry = recipe && { sampleRate: 16000, scores: {}, ...recipe, files };
+// What was measured stays true as long as the files are the same.
+const before = manifest.models.find((m) => m.id === id), same = before && JSON.stringify(before.files) === JSON.stringify(files);
+const entry = recipe && { sampleRate: 16000, scores: same ? before.scores : {}, ...recipe, files };
 // Everything is checked before anything on the disk changes.
 const next = { v: 1, models: [...manifest.models.filter((m) => m.id !== id), ...(entry ? [entry] : [])] };
 readManifest(next);
