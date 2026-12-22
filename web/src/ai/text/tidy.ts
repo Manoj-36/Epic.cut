@@ -36,8 +36,13 @@ export const tidy = (found: FoundText[]): FoundText[] => {
     if (x.start < first && first - x.start < 0.4) x.start = first;
     const hues = block.map((q) => hue(q.style.color)), h0 = hue(big.style.color);
     if (h0 !== null && hues.every((h) => h !== null && near(h, h0)) && hue(x.style.color) !== null && x.h < big.h * 0.62) x.style = { ...x.style, color: big.style.color };
+    // Letters this small do not show their font: it is that of the line that stands longest.
+    const lead = block.reduce((p, q) => (q.end - q.start > p.end - p.start ? q : p), block[0]);
+    if (lead && x.h < 0.02 && x.style.font !== lead.style.font && /^[\x20-\x7e]*$/.test(x.text + lead.text)) x.style = { ...x.style, font: lead.style.font, weight: Math.min(lead.style.weight ?? 400, 600), italic: lead.style.italic };
     if (x.animLoop === 'flicker' && block.every((q) => !q.animLoop)) x.animLoop = '';
   }
+  // One line of a title with a coloured outline while the line beside it has none: that is the picture shining through.
+  for (const x of out) { const e = x.style; if (e.stroke && hue(e.strokeColor) !== null && out.some((q) => beside(x, q) && !q.style.stroke && q.h > x.h * 0.8)) x.style = { ...e, stroke: 0 }; }
   // A short, doubtful reading that stands alone is far more often a pattern in the picture than a word.
   out = out.filter((x) => x.end - x.start > 0.03 && !(x.confidence < 0.72 && [...x.text.replace(/\s/g, '')].length <= 3 && !out.some((q) => beside(x, q))));
   return out.sort((a, b) => a.start - b.start || a.y - b.y);
