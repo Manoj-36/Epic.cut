@@ -4,7 +4,7 @@
 import { allFonts } from '../../engine/fonts.ts';
 import { Detector, type Line } from './detect.ts';
 import { FILES, fetchFile, runtimeOf } from './files.ts';
-import { type Look, type Yuv, lookOf } from './look.ts';
+import { type Look, type Yuv, dimOf, lookOf } from './look.ts';
 import { layoutText } from '../../engine/text.ts';
 import { type Clip, DEFAULT_TEXT, type TextStyle } from '../../core/model.ts';
 import { type Ink, MAP, Mover, type Seen as Shown, clipOf, seenIn } from './moves.ts';
@@ -109,6 +109,12 @@ export class TextStudy {
       const font = hit.font; if (!part) read.text = hit.text;
       const v = read.conf + font.fit + look.score * 0.3 + (ib ? Math.min(1, (ib[2] - ib[0]) / (w - 2 * PAD) / 0.9) : 0); if (!best || v > best.v) best = { look, read, font, v, part };
       if (read.conf > 0.93 && font.fit > 0.6 && ib && ib[2] - ib[0] > (w - 2 * PAD) * 0.78) break;
+    }
+    if (best && !best.look.box) {
+      // Shadow: compared with the same place just before the text came, or just after it went.
+      const dims: number[] = [], fr = async (i: number) => { const f = sharp ? (await this.frameAt(F[i].t, need)) ?? F[i] : F[i], s = f.w / W; return cut(f, { cx: b.cx * s, cy: b.cy * s, w: b.w * s, h: b.h * s, a: b.a }, w, h, false); };
+      for (const [i, j] of [[t.from - 2, t.from + 2], [t.to + 2, t.to - 2]]) if (i >= 0 && i < F.length && j >= t.from && j <= t.to) { const d = dimOf(best.look, await fr(j), await fr(i), PAD); if (!Number.isNaN(d)) dims.push(d); }
+if (dims.length && best.look.shadow < 1) { const d = median(dims); best.look = { ...best.look, shadow: d > 0.05 ? Math.min(0.9, 0.12 + d * 2.6) : 0 }; }
     }
     this.o.log?.('cut', { ps, look: best?.look ?? looks[0] });
     if (!best) return null;

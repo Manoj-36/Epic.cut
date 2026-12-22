@@ -97,12 +97,12 @@ export const lookOf = (ps: Patch[], pad: number, known?: Yuv, skip?: Uint8Array)
   const area = (m: Uint8Array) => { let k = 0; for (const v of m) k += v; return k; }, masks = new Map<Yuv, Uint8Array>(), plainMask = (c: Yuv) => { let m = masks.get(c); if (!m) masks.set(c, (m = maskOf(() => c, Math.max(30, tolOf(c))))); return m; }, H = h - 2 * pad;
   /** An outline is one colour all the way around the letters, a little way out, and not simply what lies behind them. */
   const outlineOf = (t: Trial & { c: Yuv }): { c: Yuv; m: Uint8Array } | null => {
-    const near = distance(t.m, w, h); let best: { c: Yuv; m: Uint8Array } | null = null, top = 0.42;
+    const near = distance(t.m, w, h); let best: { c: Yuv; m: Uint8Array } | null = null, top = 0.5;
     for (const { c } of cols) {
       if (gap(c, t.c) < 45) continue;
       const m = plainMask(c), a = [0, 0, 0], an = [1, 1, 1]; let b = 0, bn = 0;
       for (let i = 0; i < n; i++) { const d = near[i]; for (let q = 0; q < 3; q++) if (d >= 1.6 + q * 0.7 && d < 2.7 + q * 0.75) { an[q]++; a[q] += m[i]; } if (d > H * 0.24 && d < H * 0.34) { bn++; b += m[i]; } }
-      const share = Math.max(...a.map((v, q) => v / an[q])); const beyond = b / Math.max(1, bn), sure = share > 0.72 ? beyond < share * 0.55 : beyond < share * 0.15; if (share > top && sure) { top = share; best = { c, m }; }
+      const share = Math.max(...a.map((v, q) => v / an[q])); const beyond = b / Math.max(1, bn), sure = share > 0.72 ? beyond < share * 0.55 : share > 0.5 && beyond < share * 0.08; if (share > top && sure) { top = share; best = { c, m }; }
     }
     return best;
   };
@@ -219,6 +219,14 @@ const boxOf = (mean: Float32Array, move: Float32Array, text: Uint8Array, w: numb
   return { colour: c, x0: s.x0, y0: s.y0, x1: s.x1, y1: s.y1, round: Math.min(q, Math.sqrt(Math.max(0, miss - 4) / 0.858)) };
 };
 
+/** The same place with and without the text: how much light is missing close around the letters, against a little further out. NaN if the picture changed too much to say. */
+export const dimOf = (l: Look, on: Patch, off: Patch, pad: number): number => {
+  const { w, h } = l, n = w * h, H = h - 2 * pad, lo = new Uint8Array(n); for (let i = 0; i < n; i++) lo[i] = l.solid[i] > 0.4 ? 1 : 0;
+  const near = distance(lo, w, h), s = [0, 0, 0, 0], k = [0, 0]; let rough = 0;
+  for (let i = 0; i < n; i++) { const d = near[i] / H, q = d > 0.08 && d < 0.17 ? 0 : d > 0.4 ? 1 : -1; if (q < 0) continue; s[q * 2] += on.d[i]; s[q * 2 + 1] += off.d[i]; k[q]++; if (q) rough += Math.abs(on.d[i] - off.d[i]); }
+  if (k[0] < 30 || k[1] < 30 || s[1] / k[0] < 18 || rough / k[1] > 38) return NaN;
+  return 1 - s[0] / s[1] / (s[2] / Math.max(1, s[3]));
+};
 /** Darker (or coloured) light close around the letters than further out. */
 const shadowOf = (ps: Patch[], text: Uint8Array, w: number, h: number, H: number, boxed: boolean): { shadow: number; shadowColour: Yuv } => {
   const none = { shadow: 0, shadowColour: [0, 128, 128] as Yuv };
@@ -228,7 +236,9 @@ const shadowOf = (ps: Patch[], text: Uint8Array, w: number, h: number, H: number
   if (a[3] < 20 || b[3] < 20) return none;
   const A = a.map((x) => x / a[3]), B = b.map((x) => x / b[3]), M = mid.map((x) => x / Math.max(1, mid[3]));
   const dark = 1 - A[0] / Math.max(8, B[0]), tint = Math.hypot(A[1] - B[1], A[2] - B[2]), wide = 1 - M[0] / Math.max(8, B[0]);
-  if (tint > 14 || (A[0] > B[0] + 22 && B[0] < 200)) { const k = 1.9; return { shadow: 1, shadowColour: [Math.min(235, Math.max(20, B[0] + (A[0] - B[0]) * k)), 128 + Math.max(-110, Math.min(110, (B[1] - 128) + (A[1] - B[1]) * k)), 128 + Math.max(-110, Math.min(110, (B[2] - 128) + (A[2] - B[2]) * k))] }; }
-  if (dark < 0.1) return none;
+  // A coloured glow is the same colour all the way around; a coloured picture is not.
+  let vu = 0, vv = 0; for (const p of ps) for (let i = 0; i < n; i++) { const d = near[i] / H; if (d > 0.05 && d < 0.13) { vu += (p.d[n + i] - A[1]) ** 2; vv += (p.d[2 * n + i] - A[2]) ** 2; } } const even = Math.sqrt((vu + vv) / a[3]) < Math.max(12, tint * 0.5);
+  if (even && tint > 14 && Math.hypot(M[1] - B[1], M[2] - B[2]) > tint * 0.25) { const k = 1.9; return { shadow: 1, shadowColour: [Math.min(235, Math.max(20, B[0] + (A[0] - B[0]) * k)), 128 + Math.max(-110, Math.min(110, (B[1] - 128) + (A[1] - B[1]) * k)), 128 + Math.max(-110, Math.min(110, (B[2] - 128) + (A[2] - B[2]) * k))] }; }
+  if (dark < 0.2) return none; // less could be anything
   return { shadow: Math.max(0.2, Math.min(1, dark * 0.9 + Math.max(0, wide) * 0.9)), shadowColour: [0, 128, 128] };
 };
