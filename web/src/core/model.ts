@@ -1,6 +1,7 @@
 // The project document. Plain JSON, no classes: it is saved to IndexedDB, sent to
 // the engine worker, and read by the phone apps exactly as it is.
 
+import type { PieceSets } from './pieces.ts';
 import type { Template } from './template.ts';
 import type { Word } from './words.ts';
 import { type EaseId, type Handles, shape } from './ease.ts';
@@ -122,6 +123,7 @@ export interface Clip {
   chroma: Chroma;
   cutout: boolean; // remove the background around people
   animIn: string; animInDur: number; animOut: string; animOutDur: number; animLoop: string;
+  pieces?: PieceSets; // how a text's moves run through its lines, words or letters, where it differs from how they were made
   trans: { id: string; dur: number; blur?: number } | null; // transition from the previous main-track clip; blur: motion blur of the change itself, 0 to 1
   kf: Partial<Record<KfProp, Key[]>>;
   text?: TextStyle;

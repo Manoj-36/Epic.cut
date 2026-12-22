@@ -1,11 +1,12 @@
 // What a template keeps of a clip besides its length, move and transition: colour work, mask, place, moving strengths,
 // groups and layers. Only what differs from a plain clip is written down, so most templates stay as small as before.
+import type { PieceSets } from './pieces.ts';
 import { DEFAULT_TEXT, type Clip, type Grade, type Key, type KfProp, type Project, PROPS, newClip } from './model.ts';
 import { isEase } from './ease.ts';
 import { type Table, SIZE, bake } from './grade.ts';
 
 /** Fields of a clip that say how it looks and not what it shows. */
-const KEEP = ['x', 'y', 'scale', 'rotation', 'opacity', 'flipH', 'flipV', 'blend', 'mask', 'grade', 'adjust', 'adjustAmount', 'filter', 'filterAmount', 'animInDur', 'animOutDur', 'effectSpeed', 'effectSize', 'off', 'group', 'motion'] as const;
+const KEEP = ['x', 'y', 'scale', 'rotation', 'opacity', 'flipH', 'flipV', 'blend', 'mask', 'grade', 'adjust', 'adjustAmount', 'filter', 'filterAmount', 'animInDur', 'animOutDur', 'effectSpeed', 'effectSize', 'off', 'group', 'motion', 'pieces'] as const;
 export type More = Partial<Pick<Clip, (typeof KEEP)[number]>>;
 /** A colour table that travels inside a template: 33 steps a side, three bytes a colour, as text. */
 export interface Packed { id: string; name: string; rgb: string }
@@ -39,6 +40,14 @@ const cleanGrade = (g: Grade | undefined): Grade | undefined => {
   return Object.keys(o).length ? o : undefined;
 };
 const RANGE: Partial<Record<keyof More, [number, number]>> = { x: [-10, 10], y: [-10, 10], scale: [0, 50], rotation: [-36000, 36000], opacity: [0, 1], adjustAmount: [0, 1], filterAmount: [0, 1], animInDur: [0, 60], animOutDur: [0, 60], motion: [0, 1], effectSpeed: [0.05, 10], effectSize: [0.1, 10] };
+const cleanPieces = (v: unknown): PieceSets | undefined => {
+  const o: PieceSets = {}; if (!v || typeof v !== 'object') return undefined;
+  for (const k of ['in', 'out', 'loop'] as const) {
+    const q = (v as PieceSets)[k]; if (!q || typeof q !== 'object') continue;
+    o[k] = { ...(['block', 'line', 'word', 'letter'].includes(q.by!) ? { by: q.by } : {}), ...(['forward', 'backward', 'middle', 'ends', 'mixed'].includes(q.order!) ? { order: q.order } : {}), ...(num(q.delay, 0, 1) ? { delay: q.delay } : {}), ...(num(q.strength, 0, 4) ? { strength: q.strength } : {}) };
+  }
+  return Object.keys(o).length ? o : undefined;
+};
 export const cleanMore = (m: unknown): More | undefined => {
   if (!m || typeof m !== 'object') return undefined;
   const o: Record<string, unknown> = {}, plain = newClip('video') as unknown as Record<string, unknown>;
@@ -47,6 +56,7 @@ export const cleanMore = (m: unknown): More | undefined => {
     if (v === undefined) continue;
     if (r) { if (num(v, r[0], r[1])) o[k] = v; }
     else if (k === 'flipH' || k === 'flipV' || k === 'off') { if (v === true) o[k] = true; }
+    else if (k === 'pieces') { const g = cleanPieces(v); if (g) o.pieces = g; }
     else if (k === 'grade') { const g = cleanGrade(v as Grade); if (g) o.grade = g; }
     else if (k === 'mask' || k === 'adjust') { const d = plain[k] as Record<string, unknown>; if (v && typeof v === 'object') o[k] = { ...d, ...Object.fromEntries(Object.entries(v).filter(([q, z]) => q in d && typeof z === typeof d[q] && (typeof z === 'number' ? num(z, -1000, 1000) : typeof z === 'string' ? word(z) : true))) }; }
     else if (word(v) || (k === 'filter' && v === '')) o[k] = v;

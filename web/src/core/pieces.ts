@@ -1,0 +1,134 @@
+// Text that moves in pieces: the whole block, lines, words or letters, one after the other. This file says when each piece
+// moves and how; cutting the text up and drawing it is in engine/text.ts. Everything here is a plain function of time, so
+// the preview, the tiles and the export always agree.
+import { clamp, ease } from './model.ts';
+
+export type By = 'block' | 'line' | 'word' | 'letter';
+export type Order = 'forward' | 'backward' | 'middle' | 'ends' | 'mixed';
+/** Settings of one move. Left out means: as the move was made. */
+export interface PieceSet { by?: By; order?: Order; delay?: number; strength?: number } // delay: 0 all together, 1 strictly one after the other; strength: 1 as made
+export interface PieceSets { in?: PieceSet; out?: PieceSet; loop?: PieceSet }
+export interface PieceMove { id: string; name: string; by: By; order: Order; delay: number }
+
+const M = (list: string): PieceMove[] => list.split('|').map((x) => { const [id, name, by, order, delay] = x.split(':'); return { id, name, by: by as By, order: order as Order, delay: +delay }; });
+/** Ways in, and played backwards ways out. */
+export const PIECE_IN = M(['p-hem:From the hem:word:forward:.25|p-ledge:Off the ledge:word:forward:.25|p-reel:Slot reel:letter:forward:.14|p-zip:Zipper:letter:forward:.12|p-lanes:Lanes:line:forward:.3',
+  'p-glide:Side glide:letter:forward:.12|p-gather:Gather:letter:middle:.05|p-swarm:Swarm:letter:mixed:.1|p-tide:Tide:letter:forward:.12|p-whirl:Whirl:letter:forward:.12',
+  'p-swell:Swell:letter:forward:.12|p-land:Touch down:letter:forward:.12|p-spring:Springs:letter:forward:.1|p-ball:Rubber ball:letter:forward:.12|p-press:Heavy press:word:forward:.45|p-tall:Long legs:letter:middle:.1|p-wide:Wide load:word:forward:.3',
+  'p-swivel:Swivel:letter:forward:.14|p-doors:Little doors:letter:forward:.14|p-lids:Lids:line:forward:.3|p-lean:Lean in:word:forward:.25|p-tumble:Tumble:letter:mixed:.1',
+  'p-haze:Out of the haze:letter:forward:.1|p-trail:Trails:word:forward:.25|p-sparks:Sparks:letter:mixed:.15|p-dawn:Dawn:letter:middle:.12|p-slit:Slide open:word:forward:.35|p-fill:Fill up:letter:forward:.12|p-line:Lines first:letter:forward:.12',
+  'p-flash:Colour flash:letter:forward:.14|p-cursor:Typing hand:letter:forward:1|p-guess:Guessing:letter:forward:.35'].join('|'));
+/** What a text does while it stands. The delay is how far each piece lags behind the one before it. */
+export const PIECE_LOOP = M('p-ripple:Ripple:letter:forward:.12|p-rock:Rocking:letter:forward:.15|p-dance:Dance:word:forward:.5|p-shine:Passing light:letter:forward:.08|p-colours:Colour tide:letter:forward:.12|p-lights:Little lights:letter:mixed:.4|p-hang:Hanging signs:word:forward:.3|p-raft:Rafts:word:mixed:.4|p-knock:Knocking:letter:forward:.12|p-tiles:Turning tiles:letter:forward:.1|p-lungs:Deep breath:line:forward:.25|p-taffy:Taffy:letter:forward:.12|p-shiver:Shiver:letter:mixed:.3'.split('\n').join(''));
+const byId = new Map([...PIECE_IN, ...PIECE_LOOP].map((m) => [m.id, m]));
+/** The older letter moves, for their settings: they keep their own timing until someone changes it. */
+const OLD: Record<string, By> = { type: 'letter', lrise: 'letter', lpop: 'letter', lfade: 'letter', ldrop: 'letter', lspin: 'letter', words: 'word', wfade: 'word', wrise: 'word', rows: 'line' };
+export const OLD_LETTERS = new Set(Object.keys(OLD));
+export const isPieceMove = (id: string) => byId.has(id);
+/** Whether a way in or out works on the pieces of a text. */
+export const inPieces = (id: string) => byId.has(id) || OLD_LETTERS.has(id);
+/** How a move is set: its own settings with the clip's on top. */
+export const setOf = (id: string, own?: PieceSet): Required<PieceSet> => { const m = byId.get(id); return { by: own?.by ?? m?.by ?? OLD[id] ?? 'letter', order: own?.order ?? m?.order ?? 'forward', delay: own?.delay ?? m?.delay ?? 0.2, strength: own?.strength ?? 1 }; };
+
+/** A number from 0 to 1 that looks random but is always the same for the same piece. */
+export const luck = (i: number, salt = 0) => { let t = (Math.imul(i + 1, 0x9e3779b1) ^ Math.imul(salt + 7, 0x85ebca6b)) | 0; t = Math.imul(t ^ (t >>> 15), 0x2c1b3c6d); t = Math.imul(t ^ (t >>> 12), 0x297a2d39); return ((t ^ (t >>> 15)) >>> 0) / 4294967296; };
+/** The turn of each of `n` pieces, from 0. Pieces with the same turn move together. */
+export const turns = (n: number, order: Order): number[] => {
+  const i = Array.from({ length: n }, (_, k) => k), mid = (n - 1) / 2;
+  if (order === 'backward') return i.map((k) => n - 1 - k);
+  if (order === 'middle') return i.map((k) => Math.floor(Math.abs(k - mid)));
+  if (order === 'ends') return i.map((k) => Math.floor(mid) - Math.floor(Math.abs(k - mid)));
+  if (order === 'mixed') { const o: number[] = []; [...i].sort((a, b) => luck(a, 3) - luck(b, 3) || a - b).forEach((k, r) => { o[k] = r; }); return o; }
+  return i;
+};
+/** Share of the whole move that one piece takes, when `last` is the highest turn. */
+export const partOf = (last: number, delay: number) => 1 / (1 + clamp(delay, 0, 1) * last);
+/** How far along a piece is, 0 to 1, when the whole move is at `k`. Leaving pieces go in the same order as they came. */
+export const along = (k: number, turn: number, last: number, delay: number, out: boolean) => { const w = partOf(last, delay), at = clamp(delay, 0, 1) * w * (out ? last - turn : turn); return clamp((k - at) / w, 0, 1); };
+
+/** Where a piece is, relative to its place. Lengths are in letter heights. */
+export interface Look { dx: number; dy: number; sx: number; sy: number; rot: number; skew: number; a: number; haze: number; mask: boolean; fill: number; open: number; tint: number; ghost: number; foot: boolean; reel: number; swap: number; caret: boolean; light: number }
+// haze: soft edges, as a distance; mask: only seen within its line; fill: share filled from below, the rest is outline; open: share seen from the
+// start; tint: share of the highlight colour; ghost: copies left behind; foot: turns and grows from its foot; reel: rows of other letters passing;
+// swap: which other letter shows instead, -1 for none; caret: a cursor stands behind it; light: share of white
+export const still = (): Look => ({ dx: 0, dy: 0, sx: 1, sy: 1, rot: 0, skew: 0, a: 1, haze: 0, mask: false, fill: 1, open: 1, tint: 0, ghost: 0, foot: false, reel: 0, swap: -1, caret: false, light: 0 });
+
+/** Room a move needs beside the block, in letter heights: to the sides, and above and below. */
+export const reachOf = (id: string, z: number, wide: number): [number, number] => {
+  if (!byId.has(id)) return [0, 0];
+  const [x, y] = ({ 'p-lanes': [3, 0], 'p-glide': [1.4, 0], 'p-gather': [wide * 0.25, 0], 'p-swarm': [2.6, 2.6], 'p-trail': [3.5, 0], 'p-whirl': [1.2, 1.6], 'p-ball': [0, 1.7], 'p-tumble': [0.5, 2], 'p-zip': [0, 1], 'p-press': [1.6, 0.8], 'p-land': [0.8, 0.6], 'p-wide': [2.2, 0], 'p-tall': [0, 1.4], 'p-lean': [1.4, 0], 'p-swivel': [0.7, 0.5], 'p-haze': [0.4, 0.4], 'p-tide': [0, 0.7] } as Record<string, [number, number]>)[id] ?? [0.3, 0.35];
+  return [x * Math.max(1, z), y * Math.max(1, z)];
+};
+
+const out3 = (k: number) => 1 - Math.pow(1 - k, 3), out5 = (k: number) => 1 - Math.pow(1 - k, 5);
+const spring = (k: number) => (k <= 0 ? 0 : k >= 1 ? 1 : 1 - Math.pow(2, -9 * k) * Math.cos(k * 14));
+const ball = (x: number): number => { const n = 7.5625, d = 2.75; if (x < 1 / d) return n * x * x; if (x < 2 / d) return n * (x -= 1.5 / d) * x + 0.75; if (x < 2.5 / d) return n * (x -= 2.25 / d) * x + 0.9375; return n * (x -= 2.625 / d) * x + 0.984375; };
+const beyond = (k: number) => 1 + 2.7 * Math.pow(k - 1, 3) + 1.7 * Math.pow(k - 1, 2);
+
+/** `i`: which piece, `side`: how far left or right of the middle of the block it stands, in letter heights, `z`: strength. At `k` = 1 every move is at rest. */
+export const entering = (id: string, k: number, i: number, side: number, z: number, out: boolean): Look => {
+  const q = still(); if (k >= 1) return q; if (k <= 0) { q.a = 0; if (id !== 'p-cursor') return q; }
+  const m = 1 - out3(k), far = 1 - out5(k), dir = out ? -1 : 1, soft = clamp(k * 2.5, 0, 1), turnTo = i % 2 ? 1 : -1;
+  switch (id) {
+    case 'p-hem': q.mask = true; q.dy = far * 1.45 * dir; break;
+    case 'p-ledge': q.mask = true; q.dy = -far * 1.45 * dir; q.rot = far * 0.12 * z; break;
+    case 'p-reel': q.mask = true; q.reel = (1 - out3(k)) * Math.max(1, Math.round(3 * z)); break;
+    case 'p-zip': q.dy = m * 1.1 * z * turnTo; q.a = ease(k); break;
+    case 'p-lanes': q.dx = far * 3 * z * turnTo; q.a = soft; break;
+    case 'p-glide': q.dx = m * 1.4 * z * dir; q.a = ease(k); break;
+    case 'p-gather': q.dx = side * m * 0.5 * z; q.a = ease(k); break;
+    case 'p-swarm': { const t = luck(i, 1) * Math.PI * 2, r = (1 + luck(i, 2) * 1.6) * z * m; q.dx = Math.cos(t) * r; q.dy = Math.sin(t) * r; q.rot = (luck(i, 4) - 0.5) * 3 * m * z; q.a = soft; break; }
+    case 'p-tide': q.dy = Math.sin(k * Math.PI * 1.5 + Math.PI / 2) * (1 - k) * 0.9 * z; q.rot = Math.cos(k * Math.PI * 1.5) * (1 - k) * 0.25 * z; q.a = soft; break;
+    case 'p-whirl': { const t = m * 4.2; q.dx = Math.sin(t) * m * 1.8 * z; q.dy = -(1 - Math.cos(t)) * m * 1.1 * z; q.rot = -t * dir; q.sx = q.sy = 0.3 + 0.7 * out3(k); q.a = soft; break; }
+    case 'p-swell': q.sx = q.sy = Math.max(0, 1 - 0.75 * z * m); q.a = ease(k); break;
+    case 'p-land': q.sx = q.sy = 1 + 1.6 * z * m; q.a = ease(k); break;
+    case 'p-spring': { const s = spring(k); q.sx = q.sy = k < 0.112 ? s : Math.max(0, 1 + (s - 1) * z); // passes its size at 0.112 for the first time
+      q.a = clamp(k * 6, 0, 1); break; }
+    case 'p-ball': q.dy = -(1 - ball(k)) * 1.7 * z; q.a = clamp(k * 5, 0, 1); break;
+    case 'p-press': { const p = Math.min(1, k / 0.45), hit = k > 0.45 ? Math.sin(((k - 0.45) / 0.55) * Math.PI * 2) * (1 - k) * 0.35 * z : 0; q.sx = 1 + Math.pow(1 - p, 2) * 1.8 * z + hit; q.sy = 1 + Math.pow(1 - p, 2) * 1.8 * z - hit; q.a = clamp(p * 2, 0, 1); q.foot = true; break; }
+    case 'p-tall': q.foot = true; q.sy = 1 + (beyond(k) - 1) * -2.2 * z; q.sy = Math.max(0.05, q.sy); q.sx = 1 - 0.35 * m; q.a = soft; break;
+    case 'p-wide': q.sx = 1 + 1.7 * z * m; q.sy = 1 - 0.5 * m; q.a = ease(k); break;
+    case 'p-swivel': q.foot = true; q.rot = (1 - beyond(k)) * 1.4 * z * dir; q.a = clamp(k * 4, 0, 1); break;
+    case 'p-doors': q.sx = Math.max(0.02, Math.cos((1 - out3(k)) * Math.PI * 0.5)); q.skew = m * 0.4 * z; q.a = clamp(k * 5, 0, 1); break;
+    case 'p-lids': q.foot = true; q.sy = Math.max(0.02, beyond(k)); q.a = clamp(k * 5, 0, 1); break;
+    case 'p-lean': q.skew = -m * 0.9 * z * dir; q.dx = m * 1.1 * z * dir; q.a = ease(k); break;
+    case 'p-tumble': q.dy = -m * 2 * z; q.rot = (luck(i, 5) - 0.5) * 6 * m * z; q.a = soft; break;
+    case 'p-haze': q.haze = m * 0.3 * z; q.sx = q.sy = 1 + 0.12 * m * z; q.a = ease(k); break;
+    case 'p-trail': q.dx = far * 2 * z * dir; q.ghost = 0.7 * z * dir * far; q.a = soft; break;
+    case 'p-sparks': q.a = k > 0.85 ? 1 : luck(i, 10 + Math.floor(k * 9)) < 0.3 + 0.4 * k ? 1 : 0.08; q.light = k > 0.85 ? 0 : 0.5 * z; break;
+    case 'p-dawn': q.a = ease(k); q.dy = m * 0.18 * z; q.light = (1 - k) * Math.min(1, z); break;
+    case 'p-slit': q.open = ease(k); break;
+    case 'p-fill': q.fill = ease(k); q.a = clamp(k * 6, 0, 1); break;
+    case 'p-line': q.fill = 0; q.a = clamp(k * 5, 0, 1); q.light = 0; if (k > 0.5) q.fill = -((k - 0.5) * 2); break; // a negative share fades in instead of rising
+    case 'p-flash': q.tint = k < 0.35 ? 1 : 1 - (k - 0.35) / 0.65; q.sx = q.sy = 1 + 0.25 * z * Math.sin(clamp(k * 1.6, 0, 1) * Math.PI) * (1 - k); q.a = clamp(k * 6, 0, 1); break;
+    case 'p-cursor': q.a = k > 0 ? 1 : 0; q.caret = k > 0; break;
+    case 'p-guess': q.swap = k > 0.8 ? -1 : Math.floor(k * 9 * Math.max(0.3, z)) * 7 + i * 3 + 1; q.a = k > 0.8 ? 1 : 0.75; break;
+    default: {
+      // The older letter moves with new settings.
+      if (id === 'type') break;
+      if (id === 'wrise' || id === 'rows') { q.dy = m * 0.5 * z; q.a = k; } else if (id === 'lrise') { q.dy = m * 0.7 * z; q.a = k; } else if (id === 'ldrop') { q.dy = -m * 0.9 * z; q.a = k; }
+      else if (id === 'lpop' || id === 'words') q.sx = q.sy = Math.max(0, 1 + (beyond(k) - 1) * Math.max(1, z)); else if (id === 'lspin') { q.rot = -m * Math.PI * z; q.sx = q.sy = 1 - m; q.a = k; } else q.a = ease(k);
+    }
+  }
+  return q;
+};
+/** `lag`: how many turns this piece comes after the first, times the delay. */
+export const standing = (id: string, t: number, lag: number, i: number, z: number): Look => {
+  const q = still(), p = t * 3.4 - lag * 5, wave = Math.sin(p);
+  switch (id) {
+    case 'p-ripple': { const s = 1 + Math.pow(Math.max(0, wave), 3) * 0.26 * z; q.sx = q.sy = s; q.dy = -(s - 1) * 0.4; break; }
+    case 'p-rock': q.rot = wave * 0.16 * z; q.foot = true; break;
+    case 'p-dance': { const b = Math.abs(Math.sin(t * 4.4 - lag * Math.PI)); q.dy = -b * 0.28 * z; q.sx = 1 + Math.max(0, 0.25 - b) * 0.45 * z; q.sy = 2 - q.sx; q.foot = true; break; }
+    case 'p-shine': { const d = ((t * 0.55 - lag * 0.55) % 1.3 + 1.3) % 1.3; q.light = Math.exp(-Math.pow((d - 0.3) * 9, 2)) * Math.min(1, 0.85 * z); q.a = 1 - 0.42 * Math.min(1, z) * (1 - q.light); break; } // the rest is a little dimmer, or it would not show on white
+    case 'p-colours': q.tint = (0.5 + 0.5 * wave) * Math.min(1, z); break;
+    case 'p-lights': { const n = Math.sin(t * (2.2 + luck(i, 6) * 2.4) + luck(i, 7) * 6.3 - lag * 0.2); q.a = 1 - Math.pow(Math.max(0, n), 4) * Math.min(1, 0.8 * z); break; }
+    case 'p-hang': { const r = Math.sin(t * 2.7 - lag * 2.4) * 0.13 * z; q.rot = r; q.dx = Math.sin(r) * -0.7; q.dy = (1 - Math.cos(r)) * -0.7; break; }
+    case 'p-raft': { const a = luck(i, 8) * 6.3, s = 0.7 + luck(i, 9) * 0.6; q.dy = Math.sin(t * 1.9 * s + a) * 0.13 * z; q.dx = Math.sin(t * 1.1 * s + a * 2) * 0.09 * z; q.rot = Math.sin(t * 1.4 * s + a) * 0.05 * z; break; }
+    case 'p-knock': { const d = (((t * 1.1 - lag * 0.8) % 1.6) + 1.6) % 1.6, h = d < 0.3 ? Math.sin((d / 0.3) * Math.PI) : 0; q.dy = -h * 0.26 * z; q.rot = h * 0.1 * z; break; }
+    case 'p-tiles': { const d = (((t * 0.8 - lag * 0.5) % 2.2) + 2.2) % 2.2; q.sx = d < 0.55 ? Math.cos((d / 0.55) * Math.PI * 2) : 1; if (Math.abs(q.sx) < 0.03) q.sx = 0.03; q.sx = Math.abs(q.sx); break; }
+    case 'p-lungs': { const s = Math.sin(t * 1.9 - lag * 2); q.sx = q.sy = 1 + 0.05 * s * z; q.a = 1 - Math.max(0, -s) * Math.min(0.6, 0.3 * z); break; }
+    case 'p-taffy': q.foot = true; q.sy = 1 + wave * 0.2 * z; q.sx = 1 - wave * 0.08 * z; break;
+    case 'p-shiver': { const n = Math.floor(t * 14) + i * 31; q.dx = (luck(n, 11) - 0.5) * 0.07 * z; q.dy = (luck(n, 12) - 0.5) * 0.07 * z; q.rot = (luck(n, 13) - 0.5) * 0.12 * z; break; }
+  }
+  return q;
+};

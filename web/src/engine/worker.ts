@@ -11,7 +11,7 @@ import { calm, cover } from './hidden.ts';
 import { CARE, shutter } from './smear.ts';
 import { Mixer, RATE } from './mixer.ts';
 import { Cutout } from './cutout.ts';
-import { allFonts, loadFonts, loadOwnFont } from './fonts.ts';
+import { allFonts, onFonts, loadOwnFont } from './fonts.ts';
 import { readCube } from '../core/grade.ts';
 import { standIn } from './standin.ts';
 import { exportProject } from './export.ts';
@@ -569,7 +569,7 @@ self.onmessage = async (ev: MessageEvent<ToWorker>) => {
         eng.comp.blurMax = tune.limits.blur; eng.comp.room = tune.limits.textures; eng.comp.lite = () => (eng.exporting || eng.full ? 1 : tune.limits.lite);
         eng.comp.onRestore = () => { eng.restored(); if (!playing) void still(); };
         post({ type: 'ready' });
-        for (const f of [loadFonts, allFonts]) void f(m.base).then(() => { eng.comp.fontEpoch++; void still(); });
+        onFonts(() => { eng.comp.fontEpoch++; if (!playing) void still(); }); void allFonts(m.base);
         if (!eng.exporting) {
           setTimeout(compile, 400);
           if (!m.device?.draw || Date.now() - m.device.at > 14 * 864e5) void measure();

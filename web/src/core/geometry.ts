@@ -1,6 +1,7 @@
 // Where a layer sits on the canvas at a moment, including keyframes and animations.
 // Used by the renderer and by the handles drawn over the preview, so they always agree.
 import { type Clip, clamp, ease, keyed } from './model.ts';
+import { inPieces } from './pieces.ts';
 
 export interface Pose {
   cx: number; cy: number; // canvas units, 0..1
@@ -24,12 +25,11 @@ const bounce = (x: number): number => {
 const springy = (k: number) => (k <= 0 ? 0 : 1 - Math.pow(2, -9 * k) * Math.cos(k * 14));
 const out5 = (k: number) => 1 - Math.pow(1 - k, 5);
 const out3 = (k: number) => 1 - Math.pow(1 - k, 3);
-export const LETTER_ANIMS = new Set(['type', 'lrise', 'lpop', 'lfade', 'ldrop', 'lspin', 'words', 'wfade', 'wrise', 'rows']);
 
 /** k goes 0 (gone) to 1 (in place). */
 const enter = (p: Pose, id: string, k: number, leaving: boolean, isText: boolean) => {
   if (k >= 1 || !id) return;
-  if (LETTER_ANIMS.has(id)) {
+  if (inPieces(id)) {
     if (isText) p.letters = { mode: id, k, out: leaving }; else p.opacity *= k;
     return;
   }
