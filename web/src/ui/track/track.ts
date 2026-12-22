@@ -77,10 +77,10 @@ export const lookHere = async (c: Clip) => {
   finding = key; put({ boxes: { t, list: [], looking: true }, mark: null });
   try {
     const r = await ask({ type: 'find', from: footage(a), what, t, side: 640 });
-    if (finding !== key || r.type !== 'found') return;
+    if (finding !== key || s.what !== what || r.type !== 'found') return; // meanwhile something else may have been drawn
     const list = r.boxes.sort((x, y) => (y[2] - y[0]) * (y[3] - y[1]) - (x[2] - x[0]) * (x[3] - x[1])).slice(0, 12);
     put({ boxes: { t, list, looking: false }, mark: list.length === 1 ? { t, box: list[0] } : null });
-  } catch (e) { if (finding === key) { put({ boxes: { t, list: [], looking: false } }); if ((e as Error).message !== 'cancelled') toast((e as Error).message, { bad: true }); } } finally { if (finding === key) finding = ''; }
+  } catch (e) { if (finding === key && s.what === what) { put({ boxes: { t, list: [], looking: false } }); if ((e as Error).message !== 'cancelled') toast((e as Error).message, { bad: true }); } } finally { if (finding === key) finding = ''; }
 };
 let kept: { id: string; mark: Mark } | null = null; // what was drawn before a run that was stopped
 export const startMarking = (c: Clip) => {
