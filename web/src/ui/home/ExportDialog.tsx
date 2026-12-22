@@ -84,7 +84,7 @@ export const ExportDialog = () => {
     } finally { sleep(); document.removeEventListener('visibilitychange', hid); job.current = null; setRun(null); }
   };
   const cancel = () => { job.current?.cancel(); };
-  const save = async () => { if (!done) return; setSaving('Saving'); try { const how = await saveFile(done.file, done.file.name, (v) => setSaving(`Saving ${Math.round(v * 100)}%`)); setSaving(how === 'app' ? 'Saved' : how === 'viewer' ? 'Saved' : isApple() ? 'Saved to Files, in Downloads' : 'Saved to your downloads'); } catch (e) { setSaving(''); setError((e as Error).message); } };
+  const save = async () => { if (!done) return; setSaving('Saving'); try { const how = await saveFile(done.file, done.file.name, (v) => setSaving(`Saving ${Math.round(v * 100)}%`)); setSaving(how === 'app' ? 'Saved' : how === 'viewer' ? 'Saved' : how === 'asked' ? 'Look in your downloads. Nothing there? Hold or right-click the video and choose Save.' : isApple() ? 'Saved to Files, in Downloads' : 'Saved to your downloads'); } catch (e) { setSaving(''); setError((e as Error).message); } };
   const share = async () => { if (!done) return; try { if (await shareFile(done.file)) setSaving('Shared'); } catch { setError('This browser could not open the share sheet. Use Save instead.'); } };
 
   useEffect(() => { const was = document.activeElement as HTMLElement | null; box.current?.focus(); const k = (e: KeyboardEvent) => { if (e.key === 'Escape' && !job.current) close(); }; addEventListener('keydown', k); return () => { removeEventListener('keydown', k); was?.focus?.(); }; }); // eslint-disable-line

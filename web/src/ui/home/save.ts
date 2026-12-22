@@ -12,7 +12,7 @@ export const nativeSave = async (blob: Blob, name: string, progress?: (v: number
   await n.end();
 };
 
-export const saveFile = async (blob: Blob, name: string, progress?: (v: number) => void): Promise<'app' | 'viewer' | 'download'> => {
+export const saveFile = async (blob: Blob, name: string, progress?: (v: number) => void): Promise<'app' | 'viewer' | 'download' | 'asked'> => {
   if (window.EpicNative) { await nativeSave(blob, name, progress); return 'app'; }
   const d = typeof window.claude?.use === 'function' ? await Promise.race([window.claude.use('downloads').catch(() => null), new Promise<null>((r) => setTimeout(r, 8000, null))]) : null;
   // Inside a claude.ai page an ordinary download is ignored without a word, so a refusal must be said out loud.
@@ -21,7 +21,7 @@ export const saveFile = async (blob: Blob, name: string, progress?: (v: number) 
   a.href = url; a.download = name; a.rel = 'noopener'; a.style.display = 'none';
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 120000);
-  return 'download';
+  return window.top === window ? 'download' : 'asked'; // a page around this one may refuse downloads, and nobody tells us
 };
 
 export const canShare = (f: File) => { try { return !!navigator.canShare?.({ files: [f] }); } catch { return false; } };
