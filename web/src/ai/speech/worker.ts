@@ -7,12 +7,12 @@ import { to16k } from './dsp.ts';
 import { Graphs, type Ort } from './graphs.ts';
 import { LANGS } from './languages.ts';
 import { hearing, listen, longest } from './listen.ts';
-import { type Manifest, type SpeechModel, partsOf, pick, readManifest, sizeOf } from './manifest.ts';
+import { type Manifest, RUNTIME, type SpeechModel, partsOf, pick, readManifest, sizeOf } from './manifest.ts';
 import type { FromSpeech, LangState, ToSpeech } from './protocol.ts';
 import { NoNetwork, NoRoom, Shelf } from './shelf.ts';
 declare const self: DedicatedWorkerGlobalScope;
 
-const RUNTIME = { cpu: { url: cpuFile, size: 14848852 }, gpu: { url: gpuFile, size: 28747738 } };
+const FILES = { cpu: cpuFile, gpu: gpuFile };
 const post = (m: FromSpeech) => self.postMessage(m);
 let shelf!: Shelf, list: Manifest = { v: 1, models: [] }, reach = { webgpu: false, memoryMB: 600 }, tight = true;
 let ready: Promise<void> = Promise.resolve();
@@ -22,7 +22,7 @@ const useGpu = (m: SpeechModel) => reach.webgpu && m.webgpu !== 'no';
 const state = async (lang: string): Promise<LangState> => {
   const c = pick(list, lang, reach);
   if (!c.model) return { lang, why: c.why };
-  const m = c.model, rt = RUNTIME[useGpu(m) ? 'gpu' : 'cpu'], left = (await shelf.missing(partsOf(m, lang))).reduce((n, p) => n + p.size, 0) + ((await shelf.has(rt.url.split('/').pop()!)) ? 0 : rt.size);
+  const m = c.model, rt = useGpu(m) ? 'gpu' : 'cpu', left = (await shelf.missing(partsOf(m, lang))).reduce((n, p) => n + p.size, 0) + ((await shelf.has(FILES[rt].split('/').pop()!)) ? 0 : RUNTIME[rt]);
   return { lang, model: { id: m.id, name: m.name, licence: m.licence, precision: m.precision, size: sizeOf(m, lang), left, score: m.scores?.[lang] } };
 };
 const tell = async () => post({ type: 'seen', gpu: reach.webgpu, langs: await Promise.all([...new Set([...LANGS.map((l) => l.id), ...list.models.flatMap((m) => m.languages)])].map(state)) });
@@ -38,7 +38,7 @@ const look = async (base: string, memoryMB: number, small: boolean) => {
 
 let runtime: Promise<Ort> | null = null;
 const load = (gpu: boolean, got: (n: number) => void) => (runtime ??= (async () => {
-  const f = RUNTIME[gpu ? 'gpu' : 'cpu'], bytes = await shelf.file(f.url, got);
+  const bytes = await shelf.file(FILES[gpu ? 'gpu' : 'cpu'], got);
   const ort = (gpu ? await import('onnxruntime-web/webgpu') : await import('onnxruntime-web/wasm')) as unknown as Ort;
   ort.env.logLevel = 'error';
   ort.env.wasm.wasmBinary = bytes.buffer as ArrayBuffer;

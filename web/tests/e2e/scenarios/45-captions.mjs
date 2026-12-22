@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { imp } from '../build.mjs';
-import { sleep } from '../lib.mjs';
+import { skip, sleep } from '../lib.mjs';
 const web = path.resolve(import.meta.dirname, '../../..'), HOME = '/models/speech/';
 
 /** Serves a stand-in model as if it came with the app. */
@@ -27,7 +27,7 @@ export default {
   async withoutModel(t) {
     t.front.fake = { [`${HOME}manifest.json`]: Buffer.from('{"v":1,"models":[]}') };
     const [a] = await imp(t, 'talk.mp4'); await t.ev((x) => epic.addAssets([x]), a);
-    t.check('nothing for captions is loaded before they are opened', !t.front.log.some((u) => /models\/speech|ort-/.test(u)));
+    t.check('nothing for captions is loaded before they are opened', !t.front.log.some((u) => /speech\/.*\.bin|\/ort\.|ort-wasm/.test(u)));
     await show(t); await t.page.waitForFunction(() => /Not in this version/.test(document.querySelector('.px-langs')?.textContent ?? ''), { timeout: 15000 });
     const s = await t.ev(() => ({ langs: [...document.querySelectorAll('.px-langs b')].map((b) => b.lang), note: document.querySelector('.px-note')?.textContent ?? '', go: [...document.querySelectorAll('button')].some((b) => /generate/i.test(b.textContent)) }));
     t.check('Kannada comes first, then its neighbours, Hindi and English', s.langs.join() === 'kn,ta,te,ml,hi,en', s.langs);
@@ -46,6 +46,18 @@ export default {
     // The model is on the device now.
     t.front.log.length = 0; await show(t); await t.page.waitForFunction(() => /Generate captions/.test(document.body.textContent), { timeout: 15000 }); await make(t);
     t.check('works again without downloading anything', (await caps(t)).map((x) => x.text).join(' ') === SAID && !t.front.log.some((u) => /\.bin|\.wasm(?!.*url)/.test(u)), t.front.log.slice(0, 5));
+  },
+  async offlineBuilt(t) {
+    // Only the built app has the service worker that answers without a network.
+    const sw = await t.ev(async () => { const r = await Promise.race([navigator.serviceWorker?.ready, new Promise((ok) => setTimeout(ok, 6000))]); return !!r; }); if (!sw) skip('only in the built app (vite preview)');
+    await t.page.waitForFunction(() => navigator.serviceWorker.controller, { timeout: 20000 });
+    // The service worker already keeps the app's own, empty list of models.
+    serve(t, 'recipe'); await t.ev(async (m) => { for (const k of await caches.keys()) { const c = await caches.open(k), u = new URL('models/speech/manifest.json', document.baseURI).href; if (await c.match(u)) await c.put(u, new Response(m)); } }, t.front.fake[`${HOME}manifest.json`].toString());
+    await ready(t, 'talk.mp4', 'recipe'); await pick(t, 'ಕನ್ನಡ'); await make(t); t.check('makes captions behind the policy', (await caps(t)).map((x) => x.text).join(' ') === SAID);
+    t.front.offline = true; await t.page.reload({ waitUntil: 'load' }); await t.page.waitForFunction(() => window.epic, { timeout: 30000 }); await t.ev(() => epic.player.ready);
+    await t.ev(async () => { epic.set({ view: 'editor' }); const [a] = await epic.importFiles([new File([await (await fetch('/__media/talk.mp4')).blob()], 'talk.mp4', { type: 'video/mp4' })]); epic.addAssets([a]); epic.set({ sel: [], panel: 'captions', sheet: 'captions' }); globalThis.T = { flush: () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))) }; });
+    await t.page.waitForFunction(() => /Generate captions/.test(document.body.textContent), { timeout: 20000 }); await make(t); t.front.offline = false;
+    t.check('and again after a restart without a network', (await caps(t)).map((x) => x.text).join(' ') === `${SAID} ${SAID}`, await t.ev(() => epic.get().toasts.map((x) => x.text))); // the project from before the restart, with a second clip
   },
   async speedAndCuts(t) {
     await ready(t, 'talk.mp4', 'recipe');

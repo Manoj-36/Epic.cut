@@ -13,6 +13,8 @@ const POLICY = [
 
 /** Big files that only captions need: speech models and the runtime that runs them. Fetched and kept when someone asks for captions. */
 const LATER = /^models\/speech\/(?!manifest\.json$)|ort-wasm-.*\.wasm$/;
+/** The script side of that runtime. The service worker keeps it from its first use on. */
+const GLUE = /\/ort\.[^/]*\.js$/;
 const walk = (d: string): string[] => readdirSync(d).flatMap((n) => { const f = join(d, n); return statSync(f).isDirectory() ? walk(f) : [f]; });
 
 /** Adds the policy to the page and writes the service worker with the list of every built file. */
@@ -30,8 +32,8 @@ const offline = (): Plugin => {
         for (const b of built.sort((x, y) => (x.fileName < y.fileName ? -1 : 1))) hash.update(b.fileName).update(b.type === 'chunk' ? b.code : b.source);
         for (const f of own) hash.update(f.name).update(f.data);
         const sw = readFileSync(join(import.meta.dirname, 'sw.js'), 'utf8'); hash.update(sw);
-        const files = ['./', ...built.map((b) => b.fileName).filter((n) => n !== 'index.html'), ...own.map((f) => f.name)];
-        this.emitFile({ type: 'asset', fileName: 'sw.js', source: sw.replace('__VERSION__', hash.digest('hex').slice(0, 12)).replace('__FILES__', JSON.stringify([...new Set(files)])) });
+        const files = ['./', ...built.map((b) => b.fileName).filter((n) => n !== 'index.html' && !GLUE.test(n)), ...own.map((f) => f.name)];
+        this.emitFile({ type: 'asset', fileName: 'sw.js', source: sw.replace('__VERSION__', hash.digest('hex').slice(0, 12)).replace('__LATER__', JSON.stringify(built.map((b) => b.fileName).filter((n) => GLUE.test(n)))).replace('__FILES__', JSON.stringify([...new Set(files)])) });
       },
     },
   };

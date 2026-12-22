@@ -86,3 +86,6 @@ export const pick = (m: Manifest, lang: string, dev: Reach): Choice => {
   const err = (x: SpeechModel) => { const s = x.scores?.[lang]; return s ? (s.cer ?? s.wer / 4) : 9; };
   return { model: fit.sort((a, b) => err(a) - err(b) || sizeOf(a, lang) - sizeOf(b, lang))[0] };
 };
+
+/** Bytes of the runtime, processor and graphics chip kind, to say what is still to be downloaded. A test compares them with the installed package. */
+export const RUNTIME = { cpu: 14848852, gpu: 28747738 };

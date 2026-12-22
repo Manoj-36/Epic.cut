@@ -3,6 +3,9 @@ import { describe, expect, it } from 'vitest';
 import type { Word } from '../src/core/words.ts';
 import { RATE } from '../src/ai/speech/dsp.ts';
 import { listen } from '../src/ai/speech/listen.ts';
+import { type Manifest, RUNTIME, pick, readManifest, sizeOf } from '../src/ai/speech/manifest.ts';
+// @ts-expect-error the tests run in Node, whose types the app does not install
+import { stat } from 'node:fs/promises';
 import { CONFORMER, CTC, type Said, WHISPER, rig, whistle } from './standins.ts';
 
 const all = async (r: Awaited<ReturnType<typeof rig>>, x: Float32Array, lang: string, longest = 20, o: { from?: number; careful?: boolean } = {}) => {
@@ -66,4 +69,13 @@ describe('long sound', () => {
     expect(await all(r, new Float32Array(10 * RATE), 'kn')).toEqual([]); expect(await all(r, noise(0.002), 'kn')).toEqual([]); expect(await all(r, noise(0.3), 'kn')).toEqual([]);
     expect(await all(r, Float32Array.from({ length: 10 * RATE }, (_, i) => 0.1 * Math.sin((2 * Math.PI * 50 * i) / RATE)), 'kn')).toEqual([]);
   });
+});
+
+describe('the list of models', () => {
+  const part = (path: string, size = 5) => ({ parts: [{ path, size, sha256: 'a'.repeat(64) }] }), two = { v: 1, models: [{ ...CTC, id: 'big', memoryMB: 900, scores: { kn: { wer: 0.2, cer: 0.04 } } }, { ...CTC, id: 'small', scores: { kn: { wer: 0.3, cer: 0.08 } } }, { ...CTC, id: 'chip', languages: ['ta'], webgpu: 'needed' }] } as Manifest;
+  const choose = (lang: string, webgpu: boolean, memoryMB: number) => { const c = pick(two, lang, { webgpu, memoryMB }); return c.model?.id ?? c.why; };
+  it('chooses the best that fits the device and says why there is none', () => expect([choose('kn', false, 1000), choose('kn', false, 500), choose('kn', false, 5), choose('ta', false, 500), choose('ta', true, 500), choose('ml', true, 500)]).toEqual(['big', 'small', 'memory', 'webgpu', 'chip', 'none']));
+  it('refuses entries that would fail later', () => { expect(() => readManifest(two)).not.toThrow(); for (const bad of [{ files: {} }, { type: 'rnn' }, { languages: [] }, { ctc: { blank: 0 } }, { files: { ...CTC.files, vocab: part('../x') } }]) expect(() => readManifest({ v: 1, models: [{ ...CTC, ...bad }] })).toThrow(); });
+  it('counts only the spelling of the chosen language', () => expect(sizeOf({ ...CTC, files: { model: part('m'), vocab: part('v'), 'spelling.kn': part('k', 7), 'spelling.ta': part('t', 9) } }, 'kn')).toBe(17));
+  it('knows the size of the runtime', async () => { for (const [k, f] of [['cpu', 'ort-wasm-simd-threaded.wasm'], ['gpu', 'ort-wasm-simd-threaded.asyncify.wasm']] as const) expect((await stat(new URL(`../node_modules/onnxruntime-web/dist/${f}`, import.meta.url))).size).toBe(RUNTIME[k]); });
 });
