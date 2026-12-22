@@ -7,7 +7,7 @@ import { fetchFile } from './files.ts';
 
 /** One letter as it was read: how sure, and how wide the empty space before it is, as a share of the line's height. `said`: the reader saw a space there; `x`: where the space lies. */
 export interface Sign { c: string; sure: number; gap: number; said: boolean; x: number }
-export interface Spelt { text: string; spaces: number[]; known: number; sure: boolean } // spaces: `x` of each space; known: share of the letters that are in words of the list; sure: no gap was a close call
+export interface Spelt { text: string; spaces: number[]; known: number; sure: boolean; maybe: string } // spaces: `x` of each space; known: share of the letters that are in words of the list; sure: no gap was a close call; maybe: the same with lost or doubled letters mended, to be checked against the picture, or nothing
 
 const TWIN: Record<string, string> = { I: 'l', l: 'i', i: 'lj', '1': 'li', '0': 'o', '5': 's', '|': 'li', '!': 'il', c: 'oe', o: 'ce', e: 'co', u: 'v', v: 'u', n: 'hr', h: 'nb', t: 'f', f: 't', a: 'o', g: 'q', q: 'g', r: 'n', j: 'i' };
 const HARD = 'Il1|0!5';
@@ -41,21 +41,38 @@ export class Lexicon {
     };
     go(0, Math.min(2, Math.max(1, hard)), ''); if (found.size !== 1) return null; const w = [...found][0]; return bare(w).length < 2 ? null : w;
   }
+  /** Thin letters get lost or doubled in tight setting. One commoner word that is right but for that, and there is no other, is worth a try. */
+  private near(s: Sign[]): string | null {
+    if (s.length < 3 || s.filter((q) => !/[a-z]/i.test(q.c)).length > 1) return null; const upper = s.every((q) => q.c !== q.c.toLowerCase());
+    const word = s.map((q) => q.c.toLowerCase()), many = s.length > 4 ? 2 : 1, found = new Map<string, number>(), THIN = 'iltfrj';
+    const go = (w: string[], sure: number[], left: number, cost: number) => {
+      const t = this.list.get(w.join('')); if (t !== undefined && t <= (w.length > 7 ? 2 : w.length > 4 ? 1 : 0) && cost && cost <= (found.get(w.join('')) ?? 9)) found.set(w.join(''), cost); if (!left) return;
+      for (let i = 0; i <= w.length; i++) {
+        if (i) for (const c of THIN) go([...w.slice(0, i), c, ...w.slice(i)], [...sure.slice(0, i), 1, ...sure.slice(i)], left - 1, cost + 1);
+        if (i < w.length && (sure[i] < 0.8 || !/[a-z]/.test(w[i]) || w[i] === w[i - 1] || (THIN.includes(w[i]) && sure[i] < 0.95))) go([...w.slice(0, i), ...w.slice(i + 1)], [...sure.slice(0, i), ...sure.slice(i + 1)], left - 1, cost + 1);
+        if (i < w.length && (sure[i] < 0.8 || w[i] === 'l' || !/[a-z]/.test(w[i]))) for (const c of /[a-z]/.test(w[i]) ? TWIN[w[i]] ?? '' : THIN) go([...w.slice(0, i), c, ...w.slice(i + 1)], sure, left - 1, cost + 1);
+      }
+    };
+    go(word, s.map((q) => q.sure), many, 0); const least = Math.min(...found.values()), top = [...found].filter(([, c]) => c === least); if (top.length !== 1) return null;
+    return upper ? top[0][0].toUpperCase() : s[0].c === s[0].c.toUpperCase() ? top[0][0][0].toUpperCase() + top[0][0].slice(1) : top[0][0];
+  }
 
   /** The most likely words in a row of letters. */
   spell(s: Sign[]): Spelt {
-    const n = s.length; if (!n) return { text: '', spaces: [], known: 0, sure: true };
+    const n = s.length; if (!n) return { text: '', spaces: [], known: 0, sure: true, maybe: '' };
     const gs = s.slice(1).map((q) => Math.max(0, q.gap)).sort((a, b) => a - b), base = gs.length ? gs[Math.floor(gs.length * 0.4)] : 0, line = base * 1.25 + 0.12;
     // How strongly each gap speaks for a space: 0 is a coin toss.
     const says = s.map((q, i) => (i ? Math.max(-7, Math.min(7, (q.gap - line) / 0.032)) + (q.said ? 1.6 : -0.6) : 0));
+    // Where letters clearly stand close no word can end; only a very long row without any gap is cut anyway.
+    const may = says.map((v) => v > -4); for (let k = 1, last = 0; k < n; k++) if (may[k]) last = k; else if (k - last > 20) { may[k] = true; last = k; }
     const best = new Float64Array(n + 1).fill(Infinity), from = new Int32Array(n + 1), word: string[] = []; best[0] = 0;
-    for (let j = 1; j <= n; j++) for (let i = Math.max(0, j - 24); i < j; i++) {
+    for (let j = 1; j <= n; j++) if (j === n || may[j]) for (let i = Math.max(0, j - 24); i < j; i++) {
       if (best[i] === Infinity) continue; const part = s.slice(i, j), raw = part.map((q) => q.c).join(''); let v = this.price(raw), w = raw;
       if (v >= 3 && part.length < 16) { const m = this.mend(part); if (m) { v = this.price(m) + 1.1; w = m; } }
       let gaps = i ? -says[i] / 2 : 0; for (let k = i + 1; k < j; k++) gaps += says[k] / 2;
       const all = best[i] + v + gaps; if (all < best[j]) { best[j] = all; from[j] = i; word[j] = w; }
     }
-    const words: string[] = [], spaces: number[] = []; for (let j = n; j > 0; j = from[j]) { words.unshift(word[j]); if (from[j]) spaces.unshift(s[from[j]].x); }
-    const text = words.join(' '); return { text, spaces, known: this.known(text), sure: says.every((v, i) => !i || Math.abs(v) > 1.8) };
+    const words: string[] = [], perhaps: string[] = [], spaces: number[] = []; for (let j = n; j > 0; j = from[j]) { words.unshift(word[j]); { const e = s.slice(from[j], j), tail = /[.,!?]$/.test(e[e.length - 1].c) ? e.pop()!.c : '', m = this.has(word[j]) ? null : this.near(e); perhaps.unshift(m ? m + tail : word[j]); } if (from[j]) spaces.unshift(s[from[j]].x); }
+    const text = words.join(' '); return { text, spaces, known: this.known(text), sure: says.every((v, i) => !i || Math.abs(v) > 1.8), maybe: perhaps.join(' ') === text ? '' : perhaps.join(' ') };
   }
 }

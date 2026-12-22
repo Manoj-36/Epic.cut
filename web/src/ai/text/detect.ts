@@ -3,7 +3,7 @@
 import type { InferenceSession, Tensor } from 'onnxruntime-web';
 import { type Box, type Frame, shapesOf } from './pixels.ts';
 
-export interface Line extends Box { score: number }
+export interface Line extends Box { score: number; rough?: boolean } // rough: seen on a small copy of the frame
 type Ort = { InferenceSession: typeof InferenceSession; Tensor: typeof Tensor };
 const MEAN = [0.485, 0.456, 0.406], SD = [0.229, 0.224, 0.225];
 

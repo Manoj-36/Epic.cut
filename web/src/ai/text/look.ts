@@ -8,6 +8,7 @@ export interface Look {
   letters: Float32Array; // 0..1, the fill of the letters
   solid: Float32Array; // letters with their outline
   fill: Yuv; fill2: Yuv | null; // second colour of a top to bottom gradient
+  tint: Yuv; // the colour the letters were given: thin ones never quite show it, because they mix with what lies behind
   accent: Yuv | null; // another colour that some of the words have, or have at times
   hollow: boolean; // only an outline, see-through inside
   edge: Yuv | null; edgeW: number; // outline colour and width in pixels
@@ -77,6 +78,7 @@ export const lookOf = (ps: Patch[], pad: number, known?: Yuv, skip?: Uint8Array)
   for (const p of ps) for (let i = 0; i < n; i++) move[i] = Math.max(move[i], far(p.d, n, i, [mean[i], mean[n + i], mean[2 * n + i]]));
   const inner: number[] = [];
   for (let y = pad; y < h - pad; y++) for (let x = pad; x < w - pad; x++) { const i = y * w + x; if (move[i] < 26 && !skip?.[i]) inner.push(i); }
+  const card = known ? null : onCard(ps, mean, w, h, pad, skip); if (card) return [card];
   const cols = palette(mean, n, inner);
   const maskOf = (c: (y: number) => Yuv, tol: number) => { const m = new Uint8Array(n), row = Array.from({ length: h }, (_, y) => c(y)); for (let i = 0; i < n; i++) { const k = row[(i / w) | 0]; let q = 0; for (const p of ps) { const v = far(p.d, n, i, k); if (v > q) q = v; } m[i] = q < tol && !skip?.[i] ? 1 : 0; } return m; };
   const tolOf = (c: Yuv, but: Yuv[] = []) => { let g = 90; for (const o of cols) if (o.n > inner.length * 0.03 && !but.includes(o.c)) { const q = gap(o.c, c); if (q > 1) g = Math.min(g, q); } return Math.max(16, Math.min(44, g * 0.5)); };
@@ -107,7 +109,9 @@ export const lookOf = (ps: Patch[], pad: number, known?: Yuv, skip?: Uint8Array)
     return best;
   };
   // Words in two colours, or words that change colour as they are sung: each colour alone leaves gaps in the line, both together fill it.
-  { const mid = Array.from({ length: (h - 2 * pad) * (w - 2 * pad) }, (_, i) => (pad + ((i / (w - 2 * pad)) | 0)) * w + pad + (i % (w - 2 * pad))), more = [...cols.slice(0, 6).map((q) => q.c), ...ps.slice(0, 3).flatMap((p) => palette(p.d, n, mid, 6)).map((q) => q.c)].filter((c, i, all) => all.findIndex((o) => gap(o, c) < 25) === i);
+  // Where one colour fills the line without a hole as wide as a word, there is no second one to look for.
+  const hole = (t: Trial) => { const s = [...t.good].sort((a, b) => a.x0 - b.x0); let x = s[0]?.x1 ?? 0, g = 0; for (const q of s) { g = Math.max(g, q.x0 - x); x = Math.max(x, q.x1); } return g; };
+  if (!(tries[0] && tries[0].score > 0.8 && tries[0].sx > 0.95 && hole(tries[0]) < H * 0.5)) { const mid = Array.from({ length: (h - 2 * pad) * (w - 2 * pad) }, (_, i) => (pad + ((i / (w - 2 * pad)) | 0)) * w + pad + (i % (w - 2 * pad))), more = [...cols.slice(0, 6).map((q) => q.c), ...ps.slice(0, 3).flatMap((p) => palette(p.d, n, mid, 6)).map((q) => q.c)].filter((c, i, all) => all.findIndex((o) => gap(o, c) < 25) === i);
     const one = tries.filter((t) => !t.c2).sort((a, b) => b.score - a.score).slice(0, 3); let best: (typeof tries)[number] | null = null;
     for (const a of one) { let own: ReturnType<typeof outlineOf> | undefined; for (const c of more) {
       if (gap(a.c, c) < 60 || (own === undefined ? (own = outlineOf(a)) : own)?.c === c) continue;
@@ -139,6 +143,26 @@ export const lookOf = (ps: Patch[], pad: number, known?: Yuv, skip?: Uint8Array)
     add(t, outlineOf(t));
   }
   return out;
+};
+/** Letters on a plain or lightly textured ground: everything that is not the ground is a letter, whatever its colour, however thin or faint. Null when the ground is not plain, or when it is more than letters that stand on it. */
+const onCard = (ps: Patch[], mean: Float32Array, w: number, h: number, pad: number, skip?: Uint8Array): Look | null => {
+  const n = w * h, H = h - 2 * pad, all: number[] = []; for (let i = 0; i < n; i += 3) if (!skip?.[i]) all.push(i);
+  const top = palette(mean, n, all, 4)[0]; if (!top || top.n < all.length / Math.max(1, Math.floor(all.length / 2500)) * 0.5) return null;
+  const B = top.c, off = new Float32Array(n); for (let i = 0; i < n; i++) { let q = Infinity; for (const p of ps) q = Math.min(q, far(p.d, n, i, B)); off[i] = q; }
+  const calm = all.map((i) => off[i]).filter((v) => v < 60), rough = median(calm), line = Math.max(15, rough * 3.2); if (rough > 14) return null;
+  const m = new Uint8Array(n); let rim = 0, rims = 0; for (let i = 0; i < n; i++) { const on = off[i] > line && !skip?.[i]; if (on) m[i] = 1; const x = i % w, y = (i / w) | 0; if (y < 4 || y >= h - 4 || x < 4 || x >= w - 4) { rims++; if (on) rim++; } } if (rim > rims * 0.12) return null;
+  const j = judge(m, w, h, pad); if (j.score < 0.45 || !j.good.length) return null;
+  // Each shape by its own strength; one that holds two colours is a letter with an outline, which is another matter.
+  const { shapes, label } = shapesOf(j.m, w, h), letters = new Float32Array(n), of = shapes.map((): number[] => []); for (let i = 0; i < n; i++) if (label[i]) of[label[i] - 1].push(i);
+  const tall = of.map((is) => median(is.map((i) => off[i]), 0.85)), deep = distance(j.m.map((v) => 1 - v), w, h); let mixed = 0, sum = 0;
+  const near = distance(j.m, w, h), usual = median(tall), P = (i: number): Yuv => [mean[i], mean[n + i], mean[2 * n + i]];
+  const hue = of.map((is) => { const most = median(is.map((i) => deep[i]), 0.7), core = is.filter((i) => deep[i] >= most); return [0, 1, 2].map((q) => median(core.map((i) => mean[q * n + i]))) as Yuv; });
+  of.forEach((is, k) => { let odd = 0, on = 0; for (const i of is) if (deep[i] > 1.5) { on++; const c = P(i), u = lerp(B, hue[k], 1); if (gap(c, u) > 70 && off[i] > tall[k] * 0.6) odd++; } sum += is.length; if (on > 8 && odd > on * 0.25) mixed += is.length; }); if (mixed > sum * 0.25) return null;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (near[i] > 1.6) continue; let k = label[i]; if (!k) for (const q of [i - 1, i + 1, i - w, i + w]) if (q >= 0 && q < n && label[q]) k = label[q]; if (k) letters[i] = Math.min(1, off[i] / Math.max(line, tall[k - 1], usual * 0.35)); }
+  // The colour most letters have.
+  const big = hue.map((c, k) => ({ c, n: of[k].length })), main = big.map((a) => ({ c: a.c, n: big.reduce((q, b) => q + (gap(a.c, b.c) < 45 ? b.n : 0), 0) })).sort((a, b) => b.n - a.n)[0].c, fill = [0, 1, 2].map((q) => median(big.filter((b) => gap(b.c, main) < 45).map((b) => b.c[q]))) as Yuv;
+  const other = big.filter((b) => gap(b.c, fill) > 70), accent = other.reduce((q, b) => q + b.n, 0) > sum * 0.08 ? other.sort((a, b) => b.n - a.n)[0].c : null;
+  return { w, h, letters, solid: letters.slice(), fill, fill2: null, tint: tintOf(mean, j.m, near, w, h, H, fill), accent, hollow: false, edge: null, edgeW: 0, box: null, shadow: 0, shadowColour: [0, 128, 128], score: j.score };
 };
 const heart = (m: Uint8Array, w: number, h: number) => { let s = 0, k = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (m[y * w + x]) { s += y; k++; } return k > 8 ? s / k : NaN; };
 const finish = (ps: Patch[], mean: Float32Array, move: Float32Array, t: Trial & { c: Yuv; c2: Yuv | null; also?: Yuv }, e: { c: Yuv; m: Uint8Array } | null, hollow: boolean, pad: number): Look => {
@@ -181,7 +205,8 @@ const finish = (ps: Patch[], mean: Float32Array, move: Float32Array, t: Trial & 
   const pure = (c: Yuv, o: Yuv) => { const d = ps[0].d, m = new Uint8Array(n); for (let i = 0; i < n; i++) m[i] = t.m[i] && far(d, n, i, c) < Math.min(70, far(d, n, i, o)) ? 1 : 0; return colourOf(d, m, near, w, h, c); };
   if (t.also) { const a = pure(t.c, t.also), b = pure(t.also, t.c); t = { ...t, c: a, also: b }; }
   const c1 = t.c2 || t.also ? t.c : colourOf(mean, t.m, near, w, h, t.c);
-  return { w, h, letters, solid, fill: c1, fill2: t.c2, accent: t.also ?? null, hollow, edge: e ? e.c : null, edgeW, box, ...sh, score: t.score };
+  const tint = t.c2 || t.also || hollow ? c1 : tintOf(mean, t.m, near, w, h, H, c1);
+  return { w, h, letters, solid, fill: c1, tint, fill2: t.c2, accent: t.also ?? null, hollow, edge: e ? e.c : null, edgeW, box, ...sh, score: t.score };
 };
 /** Colour deep inside the letters, away from their soft rims. */
 const colourOf = (mean: Float32Array, m: Uint8Array, _near: Float32Array, w: number, h: number, c: Yuv): Yuv => {
@@ -189,6 +214,15 @@ const colourOf = (mean: Float32Array, m: Uint8Array, _near: Float32Array, w: num
   const d = distance(inv, w, h), top = median(Array.from(d).filter((x) => x > 0), 0.75), a: number[][] = [[], [], []];
   for (let i = 0; i < n; i++) if (d[i] >= top && d[i] > 0) for (let q = 0; q < 3; q++) a[q].push(mean[q * n + i]);
   return a[0].length > 6 ? (a.map((x) => median(x)) as Yuv) : c;
+};
+/** Letters that are close to white or black, but for what shows through at their rims, are white or black. */
+const tintOf = (mean: Float32Array, m: Uint8Array, near: Float32Array, w: number, h: number, H: number, c: Yuv): Yuv => {
+  const n = w * h, back: number[] = []; let area = 0, rim = 0; for (let i = w; i < n - w; i++) { if (m[i]) { area++; for (const j of [i - 1, i + 1, i - w, i + w]) if (!m[j]) rim++; } else if (near[i] > 3 && near[i] < H * 0.3) back.push(i); }
+  if (area < 20 || back.length < 20) return c; const B = [0, 1, 2].map((q) => median(back.map((i) => mean[q * n + i]))) as Yuv, up = c[0] > B[0], thin = area / Math.max(1, rim) < H * 0.05, most = thin ? 1.9 : 1.2;
+  // The purest tenth of the letters.
+  const lum: number[] = []; for (let i = 0; i < n; i++) if (m[i]) lum.push(mean[i]); const y = median(lum, up ? 0.9 : 0.1), line = lum.length ? [...Array(n).keys()].filter((i) => m[i] && (up ? mean[i] >= y : mean[i] <= y)) : [], C = [0, 1, 2].map((q) => median(line.map((i) => mean[q * n + i]))) as Yuv;
+  if (Math.abs(C[0] - B[0]) < 25) return c; const k = ((up ? 250 : 14) - B[0]) / (C[0] - B[0]), u = B[1] + (C[1] - B[1]) * k - 128, v = B[2] + (C[2] - B[2]) * k - 128;
+  if (k < most && Math.hypot(u, v) < 26) return up ? [250, 128, 128] : [14, 128, 128]; return thin ? C : c;
 };
 /** Mean colour of the pixels away from the letters, spread over the whole patch. */
 const blurOut = (mean: Float32Array, near: Float32Array, w: number, h: number, R: number) => {

@@ -12,10 +12,12 @@ export interface Ink { colours: Yuv[]; tall: number; edge?: Yuv | null } // tall
 export interface Seen { t: number; w: number; h: number; d: Float32Array }
 export const MAP = 240;
 
-export const seenIn = (f: Frame, ink: Ink, w = MAP): Seen => {
+/** `rows`: the only part worth looking at, as shares of the height. */
+export const seenIn = (f: Frame, ink: Ink, w = MAP, rows: [number, number] = [0, 1]): Seen => {
   const h = Math.round((w * f.h) / f.w), n = w * h, py = new Float32Array(n), pu = new Float32Array(n), pv = new Float32Array(n), k = f.w / w, W2 = w + 1, sy = new Float32Array(W2 * (h + 1)), su = new Float32Array(W2 * (h + 1)), sv = new Float32Array(W2 * (h + 1)), uh = f.u.length / f.uw;
   const X0 = new Int32Array(w), X1 = new Int32Array(w), XC = new Int32Array(w); for (let x = 0; x < w; x++) { X0[x] = Math.min(f.w - 1, (x * k) | 0); X1[x] = Math.min(f.w, Math.max(X0[x] + 1, ((x + 1) * k) | 0)); XC[x] = Math.min(f.uw - 1, ((x + 0.5) * k) >> 1); }
-  for (let y = 0, i = 0; y < h; y++) {
+  const R = Math.max(3, Math.round(ink.tall * w * 0.9)), a0 = Math.max(0, Math.floor(rows[0] * h)), a1 = Math.min(h, Math.ceil(rows[1] * h)), b0 = Math.max(0, a0 - R), b1 = Math.min(h, a1 + R + 1);
+  for (let y = b0, i = b0 * w; y < b1; y++) {
     const y0 = Math.min(f.h - 1, (y * k) | 0), y1 = Math.min(f.h, Math.max(y0 + 1, ((y + 1) * k) | 0)), cr = Math.min(uh - 1, ((y + 0.5) * k) >> 1) * f.uw; let ry = 0, ru = 0, rv = 0;
     for (let x = 0; x < w; x++, i++) {
       const x0 = X0[x], x1 = X1[x]; let s = 0; for (let q = y0; q < y1; q++) for (let p = q * f.w + x0, e = q * f.w + x1; p < e; p++) s += f.y[p];
@@ -24,10 +26,10 @@ export const seenIn = (f: Frame, ink: Ink, w = MAP): Seen => {
       sy[dn] = sy[up] + ry; su[dn] = su[up] + ru; sv[dn] = sv[up] + rv;
     }
   }
-  const R = Math.max(3, Math.round(ink.tall * w * 0.9)), d = new Float32Array(n), cs = ink.colours, nc = cs.length, E = ink.edge;
+  const d = new Float32Array(n), cs = ink.colours, nc = cs.length, E = ink.edge;
   // How far a colour is from the letters', squared. With an outline: from any mix of the two, because small letters blur into their outline.
   const off = (y: number, u: number, v: number) => { let m = 1e12; for (let q = 0; q < nc; q++) { const c = cs[q]; let p = y - c[0], r = (u - c[1]) * 1.5, s = (v - c[2]) * 1.5; if (E) { const a = E[0] - c[0], b = (E[1] - c[1]) * 1.5, d = (E[2] - c[2]) * 1.5, k = Math.max(0, Math.min(1, (p * a + r * b + s * d) / (a * a + b * b + d * d + 1))); p -= k * a; r -= k * b; s -= k * d; } const g = p * p + r * r + s * s; if (g < m) m = g; } return m; };
-  for (let y = 0, i = 0; y < h; y++) {
+  for (let y = a0, i = a0 * w; y < a1; y++) {
     const b = Math.max(0, y - R) * W2, e = Math.min(h, y + R + 1) * W2, rows = (e - b) / W2;
     for (let x = 0; x < w; x++, i++) {
       const near = off(py[i], pu[i], pv[i]);
@@ -138,12 +140,12 @@ export class Mover {
     };
     const mid = Math.max(1, size(this.small.draw(still, 0)));
     // Every move first finds its own best length and time, still on the tiny maps; only then are they compared.
-    tries = tries.map((o) => climb(this.tiny, least, o, Z, [[0.3, 3], [0.15, 1.5]])).sort((p, r) => p.c - r.c).filter((o, i, all) => !all.slice(0, i).some((t) => t.id === o.id && Math.abs(t.e - o.e) < dt * 2 && Math.abs(Math.log(t.dur / o.dur)) < 0.2)).slice(0, 18).map((o) => climb(this.small, less, o, mid, [[0.25, 2], [0.12, 1], [0.06, 0.5]])).sort((p, r) => p.c - r.c);
+    tries = tries.map((o) => climb(this.tiny, least, o, Z, [[0.3, 3], [0.15, 1.5]])).sort((p, r) => p.c - r.c).filter((o, i, all) => !all.slice(0, i).some((t) => t.id === o.id && Math.abs(t.e - o.e) < dt * 2 && Math.abs(Math.log(t.dur / o.dur)) < 0.2)).slice(0, brief ? 4 : 12).map((o) => climb(this.small, less, o, mid, [[0.25, 2], [0.12, 1], [0.06, 0.5]])).sort((p, r) => p.c - r.c);
     // The closest few again, sharper and with finer times.
     const use = win.length <= 16 ? win : win.filter((_, i) => i % 2 === 0); let top = { id: '', dur: 0.5, e: cutAt, c: Infinity }, plain = Infinity;
     for (const t of steps) { const c = cost(this.big, use, make('', 0.5, t)); if (c < plain) { plain = c; top = { id: '', dur: 0.5, e: t, c: c - (still0 + (0.005 + 0.03 * calm) * use.length) * full }; } }
     const flat = top, sharpened: typeof tries = [];
-    for (const o of tries.filter((t, i, all) => all.findIndex((u) => u.id === t.id) === i).slice(0, 6)) { const cur = climb(this.big, use, o, full, [[0.06, 0.5]]); cur.c *= full; sharpened.push(cur); if (cur.c < top.c && cur.dur > 0.13) top = cur; }
+    for (const o of tries.filter((t, i, all) => all.findIndex((u) => u.id === t.id) === i).slice(0, brief ? 2 : 5)) { const cur = climb(this.big, use, o, full, [[0.06, 0.5]]); cur.c *= full; sharpened.push(cur); if (cur.c < top.c && cur.dur > 0.13) top = cur; }
     if (Mover.note) Mover.note({ out, calm: +calm.toFixed(2), empty: +empty.toFixed(2), T0: +T0.toFixed(2), T1: +T1.toFixed(2), n: use.length, q: q.map((v) => +v.toFixed(2)).join(' '), none: [flat.e.toFixed(2), (flat.c / full).toFixed(2)], best: sharpened.sort((p, r) => p.c - r.c).slice(0, 6).map((o) => `${o.id} ${o.e.toFixed(2)}+${o.dur.toFixed(2)} ${(o.c / full).toFixed(2)}`) });
     if (!top.id) return { ...none, edge: flat.e };
     return { id: top.id, dur: +top.dur.toFixed(2), edge: top.e, gain: (flat.c - top.c) / full / use.length };
