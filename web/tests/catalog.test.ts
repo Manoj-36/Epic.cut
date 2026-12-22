@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ANIM_IN, ANIM_LOOP, EFFECTS, FILTERS, SPEED_CURVES, TRANSITIONS } from '../src/core/catalog.ts';
-import { LETTER_ANIMS, pose } from '../src/core/geometry.ts';
+import { pose } from '../src/core/geometry.ts';
+import { inPieces } from '../src/core/pieces.ts';
 import { newClip } from '../src/core/model.ts';
 import { FX, TRANS, fxSource, transSource } from '../src/engine/shaders.ts';
 import { READY } from '../src/ui/panels/fx/builtin.ts';
@@ -26,7 +27,7 @@ describe('catalog', () => {
       const c = newClip('image', { animIn: a.id, animInDur: 1, dur: 3, animOut: a.id, animOutDur: 1 }), rest = pose(newClip('image', { dur: 3 }), 1.5);
       expect(pose(c, 1.5), a.id).toEqual(rest);
       const near = pose(c, 0.997); expect(Math.abs(near.cx - 0.5) + Math.abs(near.cy - 0.5) + Math.abs(near.sx - 1) + Math.abs(near.rot) / 90, a.id).toBeLessThan(0.05);
-      if (!LETTER_ANIMS.has(a.id)) expect(JSON.stringify(pose(c, 0.1)), a.id).not.toBe(JSON.stringify({ ...rest }));
+      if (!inPieces(a.id)) expect(JSON.stringify(pose(c, 0.1)), a.id).not.toBe(JSON.stringify({ ...rest }));
     }
   });
   it('uses only things that exist in the ready-made templates', () => {

@@ -7,6 +7,7 @@ import { groupOf } from '../../core/groups.ts';
 import { assetOf } from '../../core/model.ts';
 import { edit, editClip, get, hold, player, previewAs, primary, select, set, settle, showPreview, subscribe, tapSelect } from '../store.ts';
 import { isPhone, tick } from '../phone.ts';
+import { onFonts } from '../../engine/fonts.ts';
 import { type Box, boxAt, extent, forgetText, inside, pickAt } from './shape.ts';
 import { setStageUi, stageUi } from './ui.ts';
 
@@ -38,7 +39,7 @@ export class StageView {
     for (const k of ['gesturestart', 'gesturechange']) { const f = (e: Event) => e.preventDefault(); h.addEventListener(k, f, { passive: false }); this.offs.push(() => h.removeEventListener(k, f)); }
     const ro = new ResizeObserver(() => this.layout()); ro.observe(h); this.offs.push(() => ro.disconnect());
     this.offs.push(subscribe(this.onStore), player.subscribe(() => this.wake()));
-    void document.fonts?.ready.then(() => { forgetText(); this.wake(); });
+    onFonts(() => { forgetText(); this.wake(); });
     this.layout(); this.enter();
   }
   close() { cancelAnimationFrame(this.raf); clearTimeout(this.sizeTimer); for (const f of this.offs) f(); if (previewAs.f) { previewAs.f = null; showPreview(); } }

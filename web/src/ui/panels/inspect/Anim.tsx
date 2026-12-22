@@ -1,10 +1,11 @@
 // How a clip arrives, leaves, and moves while it is there. Each choice plays itself in its tile.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { type Clip, type ClipKind, clamp, newClip, DEFAULT_TEXT } from '../../../core/model.ts';
 import { type Anim, ANIM_IN, ANIM_LOOP } from '../../../core/catalog.ts';
 import { pose } from '../../../core/geometry.ts';
-import { drawText, layoutText } from '../../../engine/text.ts';
-import { Chips, Slider } from '../../kit.tsx';
+import { type By, type Order, type PieceSet, PIECE_IN, PIECE_LOOP, inPieces, isPieceMove, setOf, partOf } from '../../../core/pieces.ts';
+import { drawText, layoutText, roomOf } from '../../../engine/text.ts';
+import { Btn, Chips, Slider } from '../../kit.tsx';
 import { player } from '../../store.ts';
 import { Blur, DPR, calm, change, onTick, once, useSeen } from './shared.tsx';
 
@@ -19,8 +20,8 @@ const paint = (cv: HTMLCanvasElement, c: Clip, t: number) => {
   let w = D * 0.62, h = w * 0.72, pic: HTMLCanvasElement | null = null;
   if (c.kind === 'text') {
     const L = layoutText({ ...c.text!, size: D * 0.27 }, D * 1.1);
-    pic = shared ??= document.createElement('canvas'); pic.width = Math.ceil(L.w + L.pad * 2); pic.height = Math.ceil(L.h + L.pad * 2);
-    drawText(pic.getContext('2d')!, L, c.text!, c, p, t - c.start); w = pic.width; h = pic.height;
+    const [rx, ry] = roomOf(c, L); pic = shared ??= document.createElement('canvas'); pic.width = Math.ceil(L.w + (L.pad + rx) * 2); pic.height = Math.ceil(L.h + (L.pad + ry) * 2);
+    drawText(pic.getContext('2d')!, L, c.text!, c, p, t - c.start, [L.pad + rx, L.pad + ry]); w = pic.width; h = pic.height;
   }
   const n = p.glitch > 0.03 ? 3 : p.blur > 0.03 ? 4 : 1;
   for (let i = 0; i < n; i++) {
@@ -47,7 +48,7 @@ const AnimTile = ({ a, slot, kind, on, onClick }: { a: Anim | null; slot: Slot; 
   const r = useSeen((seen) => {
     stop.current?.(); stop.current = null;
     if (!seen || !r.current) return;
-    const text = kind === 'text', two = a && ['words', 'karaoke', 'wordpop'].includes(a.id);
+    const text = kind === 'text', two = a && (['words', 'karaoke', 'wordpop'].includes(a.id) || (isPieceMove(a.id) && setOf(a.id).by !== 'letter'));
     const c = newClip(text ? 'text' : 'image', { dur: slot === 'loop' ? 3 : 1.7, animInDur: 0.8, animOutDur: 0.8, animIn: slot === 'in' ? (a?.id ?? '') : '', animOut: slot === 'out' ? (a?.id ?? '') : '', animLoop: slot === 'loop' ? (a?.id ?? '') : '' });
     if (text) c.text = { ...DEFAULT_TEXT, text: two ? 'Go big' : 'Text', shadow: 0, weight: 800 };
     const show = (t: number) => { if (r.current) paint(r.current, c, t); };
@@ -60,21 +61,42 @@ const AnimTile = ({ a, slot, kind, on, onClick }: { a: Anim | null; slot: Slot; 
   return <button type="button" className={`tile${on ? ' on' : ''}`} aria-pressed={on} onClick={onClick}><span className="tile-pic"><canvas ref={r} width={S * DPR()} height={S * DPR()} aria-hidden="true" /></span><span className="tile-name">{a?.name ?? 'None'}</span></button>;
 };
 
+const BY: { id: By; name: string }[] = [{ id: 'letter', name: 'Letters' }, { id: 'word', name: 'Words' }, { id: 'line', name: 'Lines' }, { id: 'block', name: 'All at once' }];
+const ORDER: { id: Order; name: string }[] = [{ id: 'forward', name: 'Start to end' }, { id: 'backward', name: 'End to start' }, { id: 'middle', name: 'From the middle' }, { id: 'ends', name: 'From both ends' }, { id: 'mixed', name: 'Mixed' }];
+/** How a move runs through the lines, words or letters of a text. */
+const Pieces = ({ c, slot, id }: { c: Clip; slot: Slot; id: string }) => {
+  const [open, setOpen] = useState(false), s = setOf(id, c.pieces?.[slot]), tune = (o: PieceSet, live = false) => (live ? (f: (q: Clip) => void) => change(f, `pieces-${slot}`) : once)((q: Clip) => { q.pieces = { ...q.pieces, [slot]: { ...setOf(id, q.pieces?.[slot]), ...o } }; });
+  const last = useMemo(() => layoutText(c.text!, 1080).units(s.by, s.order).last, [c.text, s.by, s.order]), len = slot === 'in' ? c.animInDur : c.animOutDur;
+  if (!open) return <div className="px-line"><Btn small icon="adjust" onClick={() => setOpen(true)}>Fine-tune</Btn></div>;
+  return (
+    <>
+      <div className="px-line" role="group" aria-label="Moves by"><Chips items={BY} value={s.by} onChange={(v) => tune({ by: v as By })} /></div>
+      {s.by !== 'block' && <div className="px-line" role="group" aria-label="Order"><Chips items={ORDER} value={s.order} onChange={(v) => tune({ order: v as Order })} /></div>}
+      {s.by !== 'block' && <Slider label="Delay between pieces" value={s.delay} min={0} max={1} step={0.01} reset={setOf(id).delay} fmt={(v) => (slot === 'loop' ? `${Math.round(v * 100)}%` : `${(v * partOf(last, v) * len).toFixed(2)} s`)} onChange={(v) => tune({ delay: v }, true)} />}
+      {!STEADY.test(id) && <Slider label="Strength" value={s.strength} min={0.2} max={2} step={0.05} reset={1} fmt={(v) => `${Math.round(v * 100)}%`} parse={(q) => parseFloat(q) / 100} onChange={(v) => tune({ strength: v }, true)} />}
+      {c.pieces?.[slot] && <Btn small kind="ghost" onClick={() => once((q) => { const o = { ...q.pieces }; delete o[slot]; if (Object.keys(o).length) q.pieces = o; else delete q.pieces; })}>As it was made</Btn>}
+    </>
+  );
+};
+/** Moves that only come and go: there is nothing to make stronger. */
+const STEADY = /^(type|lfade|wfade|p-(cursor|slit|fill|line))$/;
+
 export const Animate = ({ c }: { c: Clip }) => {
   const [slot, setSlot] = useState<Slot>('in');
-  const isText = c.kind === 'text', list = (slot === 'loop' ? ANIM_LOOP : ANIM_IN).filter((a) => isText || !a.text);
+  const isText = c.kind === 'text', list: Anim[] = (slot === 'loop' ? ANIM_LOOP : ANIM_IN).filter((a) => isText || !a.text);
   const cur = slot === 'in' ? c.animIn : slot === 'out' ? c.animOut : c.animLoop;
   const max = clamp(c.dur, 0.1, 5);
   const pick = (id: string) => {
-    once((q) => { if (slot === 'in') q.animIn = id; else if (slot === 'out') q.animOut = id; else q.animLoop = id; });
+    once((q) => { if (slot === 'in') q.animIn = id; else if (slot === 'out') q.animOut = id; else q.animLoop = id; if (q.pieces?.[slot]) { const o = { ...q.pieces }; delete o[slot]; q.pieces = o; } });
     // Play the part that just changed.
     if (id) { const at = slot === 'out' ? Math.max(c.start, c.start + c.dur - c.animOutDur - 0.3) : c.start; setTimeout(() => player.play(at), 60); }
   };
-  const ordered = isText ? [...list.filter((a) => a.text), ...list.filter((a) => !a.text)] : list;
+  const ordered = isText ? [...(slot === 'loop' ? PIECE_LOOP : PIECE_IN), ...list.filter((a) => a.text), ...list.filter((a) => !a.text)] : list;
   return (
     <>
       <div className="px-stick"><Chips items={[{ id: 'in', name: `In${c.animIn ? ' ·' : ''}` }, { id: 'out', name: `Out${c.animOut ? ' ·' : ''}` }, { id: 'loop', name: `Loop${c.animLoop ? ' ·' : ''}` }]} value={slot} onChange={(v) => setSlot(v as Slot)} /></div>
       {cur && slot !== 'loop' && <Slider label="Length" value={slot === 'in' ? c.animInDur : c.animOutDur} min={0.1} max={max} step={0.05} reset={0.5} fmt={(v) => `${v.toFixed(2)} s`} parse={parseFloat} onChange={(v) => change((q) => { if (slot === 'in') q.animInDur = v; else q.animOutDur = v; }, 'animdur')} />}
+      {isText && cur && inPieces(cur) && <Pieces c={c} slot={slot} id={cur} />}
       <div className="grid px-anims" key={`${slot}${isText}`}>
         <AnimTile a={null} slot={slot} kind={c.kind} on={!cur} onClick={() => pick('')} />
         {ordered.map((a) => <AnimTile key={a.id} a={a} slot={slot} kind={c.kind} on={cur === a.id} onClick={() => pick(a.id)} />)}

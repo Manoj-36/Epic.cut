@@ -2,20 +2,32 @@
 import type { Clip, TextStyle } from '../core/model.ts';
 import { clamp, ease } from '../core/model.ts';
 import type { Pose } from '../core/geometry.ts';
-import { letters } from '../core/script.ts';
+import { type By, type Look, OLD_LETTERS, along, entering, isPieceMove, partOf, reachOf, setOf, standing, turns } from '../core/pieces.ts';
+import { fromRight, hasRight, joined, letters, levels, shapes, visual } from '../core/script.ts';
 import { spokenAt, wordsOf } from '../core/words.ts';
+import { STAND_INS, arrived, wantFonts } from './standins.ts';
 
 type Ctx = OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D;
-interface Piece { s: string; x: number; w: number; line: number; word: number; tok: number; i: number }
-export interface TextLayout { w: number; h: number; pad: number; lines: { s: string; x: number; w: number; y: number }[]; pieces: Piece[]; words: number; em: number; asc: number }
+/** A letter, word or line to be drawn by itself: what to draw, where it starts, and which line, word and spoken word it belongs to. */
+interface Piece { s: string; raw: string; x: number; w: number; line: number; word: number; tok: number; i: number; rtl: boolean }
+/** Pieces that move as one, with their middle and the line under their letters. */
+interface Unit { x: number; y: number; foot: number; l: number; r: number; turn: number; i: number }
+export interface TextLayout { w: number; h: number; pad: number; lines: { s: string; x: number; w: number; y: number; rtl: boolean }[]; readonly pieces: Piece[]; readonly words: number; em: number; asc: number; tall: number; cut(by: By): Piece[]; units(by: By, order: string): { of: number[]; all: Unit[]; last: number } }
 
+/** Widths in proportion to the size. Without this, Windows and Linux round each letter to whole pixels, and a small preview breaks lines differently from the file. */
+const exact = (c: Ctx) => { if ('textRendering' in c) (c as { textRendering: string }).textRendering = 'geometricPrecision'; };
 let measure: Ctx | null = null;
 const mctx = () => (measure ??= typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(8, 8).getContext('2d')! : document.createElement('canvas').getContext('2d')!);
 
-const fontOf = (s: TextStyle, px: number) => `${s.italic ? 'italic ' : ''}${s.weight} ${px}px "${s.font}", "Geist", "Noto Sans Kannada", "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Malayalam", "Noto Sans", system-ui, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
-const complex = /[\u0600-\u06ff\u0900-\u0dff\u0e00-\u0eff\u1000-\u109f]/;
-
+// The last name is of no font. A canvas remembers what it found for a list of names, also when one of them has arrived since; a new list makes it look again.
+const fontOf = (s: TextStyle, px: number) => `${s.italic ? 'italic ' : ''}${s.weight} ${px}px "${s.font}", "Geist", "Noto Sans Kannada", "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Malayalam", ${STAND_INS}, "Noto Sans", system-ui, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif, "as of ${arrived.n}"`;
+/** Writing without gaps between words. */
+const NOSPACE = /[\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff\u3040-\u30ff\u3400-\u9fff]/;
 const cutter = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.Segmenter(undefined, { granularity: 'word' }) : null;
+/** Letters that some fonts draw as one shape. */
+const LIGA = /^(?:f+[fijlt]|Th|tt)$/;
+/** Words of writing without gaps. A stack of consonants stays whole. */
+const wordsIn = (s: string) => { const o: string[] = []; for (const { segment: w } of cutter!.segment(s)) { if (o.length && (/[\u17d2\u1039]$/.test(o[o.length - 1]) || /^\p{M}/u.test(w))) o[o.length - 1] += w; else o.push(w); } return o; };
 /** Pieces a line may break between: words, and parts of anything too long to fit on a line by itself. */
 const words = (s: string, fits: (s: string) => boolean): string[] => s.split(/(?<=\s)/).flatMap((w) => {
   if (fits(w)) return [w];
@@ -27,17 +39,17 @@ const words = (s: string, fits: (s: string) => boolean): string[] => s.split(/(?
 export const layoutText = (st: TextStyle, W: number, k = 1): TextLayout => {
   const c = mctx();
   const em = st.size * k;
-  c.font = fontOf(st, em);
-  const sp = st.spacing * em;
+  exact(c); c.font = fontOf(st, em);
+  const raw = (st.upper ? st.text.toLocaleUpperCase() : st.text) || ' ', sp = joined(raw) ? 0 : st.spacing * em; // joined writing is never pulled apart
+  wantFonts(raw);
   if ('letterSpacing' in c) (c as { letterSpacing: string }).letterSpacing = `${sp}px`;
   const bp = st.bgOn ? em * 0.32 : em * 0.08;
   const maxW = Math.max(em, W * k * 0.92 - (st.bgOn ? bp * 2 : 0));
-  const raw = (st.upper ? st.text.toLocaleUpperCase() : st.text) || ' ';
-  const out: string[] = [], first: number[] = []; // `first`: which word of the text each line begins with
+  const out: string[] = [], first: number[] = [], right: boolean[] = []; // `first`: which word of the text each line begins with
   let tok = -1;
   for (const para of raw.split('\n')) {
-    let line = '', open = false, f = -1;
-    const push = () => { out.push(line.trimEnd()); first.push(f); f = -1; };
+    let line = '', open = false, f = -1; const rtl = fromRight(para);
+    const push = () => { out.push(line.trimEnd()); first.push(f); right.push(rtl); f = -1; };
     for (const word of words(para, (s) => c.measureText(s.trimEnd()).width <= maxW)) {
       if (word.trim() && !open) tok++;
       if (line && c.measureText((line + word).trimEnd()).width > maxW) { push(); line = word; } else line += word;
@@ -49,31 +61,62 @@ export const layoutText = (st: TextStyle, W: number, k = 1): TextLayout => {
   const ws = out.map((l) => c.measureText(l).width);
   const inner = Math.max(em * 0.5, ...ws);
   const w = inner + bp * 2, h = lh * out.length + bp * (st.bgOn ? 1.2 : 1);
-  const lines = out.map((s, i) => ({ s, w: ws[i], x: st.align === 'left' ? bp : st.align === 'right' ? w - bp - ws[i] : (w - ws[i]) / 2, y: h / 2 - (lh * out.length) / 2 + lh * (i + 0.5) }));
-  const pieces: Piece[] = [];
-  let word = -1, i = 0;
-  lines.forEach((l, li) => {
-    let at = 0, tok = first[li] - 1;
-    for (const wd of l.s.split(/(?<=\s)/)) {
-      word++; if (wd.trim()) tok++;
-      const units = complex.test(wd) ? [wd] : letters(wd);
-      let pre = '';
-      for (const u of units) {
-        const x0 = c.measureText(l.s.slice(0, at) + pre).width;
-        pre += u;
-        const x1 = c.measureText(l.s.slice(0, at) + pre).width;
-        if (u.trim()) pieces.push({ s: u, x: l.x + x0, w: x1 - x0, line: li, word, tok, i: i++ });
+  const lines = out.map((s, i) => ({ s, w: ws[i], x: st.align === 'left' ? bp : st.align === 'right' ? w - bp - ws[i] : (w - ws[i]) / 2, y: h / 2 - (lh * out.length) / 2 + lh * (i + 0.5), rtl: right[i] }));
+  // Cut into pieces only when something moves by itself.
+  let pieces: Piece[] | null = null, count = 0; const cuts = new Map<By, Piece[]>(), sets = new Map<string, ReturnType<TextLayout['units']>>(), font = fontOf(st, em);
+  const cutUp = (): Piece[] => {
+    if (pieces) return pieces;
+    pieces = []; exact(c); c.font = font; if ('letterSpacing' in c) (c as { letterSpacing: string }).letterSpacing = `${sp}px`;
+    let word = -1, i = 0; const all = pieces, wide = (q: string, rtl = false) => { c.direction = rtl ? 'rtl' : 'ltr'; return c.measureText(q).width; };
+    lines.forEach((l, li) => {
+      let tok = first[li] - 1; const ps: { s: string; raw: string; word: number; tok: number }[] = [];
+      for (const chunk of l.s.split(/(?<=\s)/)) { if (chunk.trim()) tok++; for (const wd of NOSPACE.test(chunk) && cutter ? wordsIn(chunk) : [chunk]) { word++; for (const q of shapes(wd)) { const l = ps[ps.length - 1]; if (l && l.word === word && LIGA.test(l.raw + q.raw) && Math.abs(wide(l.raw + q.raw) - wide(l.raw) - wide(q.raw)) > em * 0.015) { l.raw += q.raw; l.s = l.raw; } else ps.push({ ...q, word, tok }); } } }
+      const put = (q: (typeof ps)[number], x: number, w: number, rtl: boolean) => { if (q.raw.trim()) all.push({ ...q, x: l.x + x, w, line: li, i: 0, rtl }); };
+      if (!hasRight(l.s)) { let pre = ''; for (const q of ps) { pre += q.raw; const w = wide(q.s); put(q, wide(pre) - w, w, false); } } else {
+        // Mixed directions: runs as they stand on the screen, and inside each run the letters from its own side.
+        let x = 0; const start = all.length; const at = new Map<Piece, number>();
+        for (const [a, b, level] of visual(levels(ps.map((q) => q.raw), l.rtl))) {
+          const rtl = level % 2 === 1, W = wide(ps.slice(a, b).map((q) => q.raw).join(''), rtl); let pre = '';
+          for (let k = a; k < b; k++) { pre += ps[k].raw; const x1 = k + 1 === b ? W : wide(pre + (ps[k].s.endsWith('\u200d') ? '\u200d' : ''), rtl), w = wide(ps[k].s, rtl), n = all.length; put(ps[k], x + (rtl ? W - x1 : x1 - w), w, rtl); if (all.length > n) at.set(all[n], k); }
+          x += W;
+        }
+        all.push(...all.splice(start).sort((p, q) => at.get(p)! - at.get(q)!));
       }
-      at += wd.length;
-    }
-  });
-  const m = c.measureText('Hg');
-  return { w, h, pad: Math.ceil(em * (0.45 + st.stroke + st.shadow * 0.5)), lines, pieces, words: word + 1, em, asc: (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2 };
+    });
+    for (const q of all) q.i = i++;
+    count = word + 1; return all;
+  };
+  const cut = (by: By): Piece[] => {
+    let o = cuts.get(by); if (o) return o;
+    const ps = cutUp();
+    if (by === 'letter') o = ps;
+    else if (by === 'word') {
+      // A word is drawn in one go, so its letters join and overlap as they do at rest. A word in two directions is drawn in parts.
+      o = []; const src = new Map<Piece, number>(); let last: Piece | null = null;
+      for (const p of ps) { const l = o[o.length - 1]; if (l && last && l.word === p.word && l.line === p.line && l.rtl === p.rtl && last.i + 1 === p.i) { l.raw += p.raw; l.s = l.raw; const x = Math.min(l.x, p.x); l.w = Math.max(l.x + l.w, p.x + p.w) - x; l.x = x; } else { const q = { ...p, s: p.raw, i: o.length }; src.set(q, p.i); o.push(q); } last = p; }
+    } else o = lines.map((l, i) => ({ s: l.s, raw: l.s, x: l.x, w: l.w, line: i, word: i, tok: i, i, rtl: l.rtl })).filter((l) => l.s.trim());
+    cuts.set(by, o); return o;
+  };
+  const units: TextLayout['units'] = (by, order) => {
+    const key = `${by}${order}`, had = sets.get(key); if (had) return had;
+    const ps = cut('letter'), ids = new Map<number, number>(), of = ps.map((p) => { const k = by === 'block' ? 0 : by === 'line' ? p.line : by === 'word' ? p.word : p.i; if (!ids.has(k)) ids.set(k, ids.size); return ids.get(k)!; }), all = [...ids.values()].map((i): Unit => ({ x: 0, y: 0, foot: 0, l: 1e9, r: -1e9, turn: 0, i })), t = turns(all.length, order as 'forward'), top = all.map(() => 1e9), low = all.map(() => -1e9);
+    ps.forEach((p, k) => { const u = all[of[k]], y = lines[p.line].y; u.l = Math.min(u.l, p.x); u.r = Math.max(u.r, p.x + p.w); top[u.i] = Math.min(top[u.i], y); low[u.i] = Math.max(low[u.i], y); });
+    for (const u of all) { u.x = (u.l + u.r) / 2; u.y = (top[u.i] + low[u.i]) / 2; u.foot = low[u.i]; u.turn = t[u.i]; }
+    const o = { of, all, last: Math.max(0, ...t) }; sets.set(key, o); return o;
+  };
+  c.direction = 'ltr'; const m = c.measureText('Hg');
+  return { w, h, pad: Math.ceil(em * (0.45 + st.stroke + st.shadow * 0.5)), lines, get pieces() { return cutUp(); }, get words() { cutUp(); return count; }, cut, units, em, tall: lh, asc: (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2 };
 };
 
 const rr = (c: Ctx, x: number, y: number, w: number, h: number, r: number) => { c.beginPath(); c.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2)); };
 
-export const needsFrames = (c: Clip, p: Pose) => !!p.letters || ['wave', 'karaoke', 'sing', 'wordpop', 'jitter', 'rainbow'].includes(c.animLoop);
+export const needsFrames = (c: Clip, p: Pose) => !!p.letters || isPieceMove(c.animLoop) || ['wave', 'karaoke', 'sing', 'wordpop', 'jitter', 'rainbow'].includes(c.animLoop);
+/** Extra room around a text, in canvas pixels, for pieces that fly outside its block. */
+export const roomOf = (c: Clip, L: TextLayout): [number, number] => {
+  const o: [number, number] = [0, 0], wide = L.w / L.em;
+  for (const [id, own] of [[c.animIn, c.pieces?.in], [c.animOut, c.pieces?.out], [c.animLoop, c.pieces?.loop]] as const) if (id) { const [x, y] = reachOf(id, own?.strength ?? 1, wide); o[0] = Math.max(o[0], x * L.em); o[1] = Math.max(o[1], y * L.em); }
+  return o;
+};
 
 export const drawText = (ctx: Ctx, L: TextLayout, st: TextStyle, clip: Clip, p: Pose, local: number, at: [number, number] = [L.pad, L.pad]) => {
   const { em } = L;
@@ -90,8 +133,8 @@ export const drawText = (ctx: Ctx, L: TextLayout, st: TextStyle, clip: Clip, p: 
     rr(ctx, 0, 0, L.w, L.h, st.bgRadius * em * 2); ctx.fill();
     ctx.globalAlpha = 1;
   }
-  ctx.font = fontOf(st, em);
-  if ('letterSpacing' in ctx) (ctx as { letterSpacing: string }).letterSpacing = `${st.spacing * em}px`;
+  exact(ctx); ctx.font = fontOf(st, em);
+  if ('letterSpacing' in ctx) (ctx as { letterSpacing: string }).letterSpacing = `${joined(st.text) ? 0 : st.spacing * em}px`;
   let fill: string | CanvasGradient = st.color;
   if (st.gradient) { const g = ctx.createLinearGradient(0, L.h * 0.15, 0, L.h * 0.85); g.addColorStop(0, st.color); g.addColorStop(1, st.gradient); fill = g; }
   const clear = /^#[0-9a-f]{6}00$/i.test(st.color);
@@ -104,48 +147,86 @@ export const drawText = (ctx: Ctx, L: TextLayout, st: TextStyle, clip: Clip, p: 
     } else if (!clear) { ctx.fillStyle = color; ctx.fillText(s, x, y); }
   };
   if (!needsFrames(clip, p)) {
-    for (const pass of [0, 1] as const) for (const l of L.lines) put(l.s, l.x, l.y + L.asc, fill, pass);
+    for (const pass of [0, 1] as const) for (const l of L.lines) { ctx.direction = l.rtl ? 'rtl' : 'ltr'; put(l.s, l.x, l.y + L.asc, fill, pass); }
     return;
   }
-  const n = L.pieces.length || 1;
-  const loop = clip.animLoop;
+  const loop = clip.animLoop, move = p.letters, own = move?.out ? clip.pieces?.out : clip.pieces?.in, old = !!move && !own && OLD_LETTERS.has(move.mode), how = move && setOf(move.mode, own), swing = isPieceMove(loop) ? setOf(loop, clip.pieces?.loop) : null;
+  // Drawn in the largest pieces that all moves allow: whole lines and words keep every join and overlap.
+  const sizes: By[] = [...(how ? [how.by] : []), ...(swing ? [swing.by] : []), ...(['wave', 'jitter', 'rainbow'].includes(loop) ? ['letter' as const] : ['karaoke', 'sing', 'wordpop'].includes(loop) ? ['word' as const] : [])], fine: By = (['letter', 'word', 'line'] as const).find((q) => sizes.includes(q)) ?? 'line';
+  const pieces = L.cut(fine), n = L.pieces.length || 1, sample = (q: Piece) => { if (fine !== 'line') return q.i; return L.pieces.findIndex((x) => x.line === q.line); }, index = (q: Piece) => (fine === 'letter' ? q.i : fine === 'word' ? L.pieces.findIndex((x) => x.word === q.word) : sample(q));
+  const A = how && L.units(how.by, how.order), B = swing && L.units(swing.by, swing.order), mid = L.w / 2, words = L.words;
   // Captions made from speech know when each word is said. Other text spreads its words evenly.
   const timed = loop === 'karaoke' || loop === 'sing' || loop === 'wordpop' ? wordsOf(clip) : null;
-  const wordAt = timed ? spokenAt(timed, local) : Math.min(L.words - 1, Math.floor((local / clip.dur) * L.words));
-  const since = timed ? (local - (timed[wordAt]?.start ?? 0)) * 6 : ((local / clip.dur) * L.words - wordAt) * 2.5;
-  for (const pass of [0, 1] as const) for (const q of L.pieces) {
-    let dx = 0, dy = 0, s = 1, r = 0, a = 1;
-    let color = fill;
-    if (p.letters) {
-      const { mode, k } = p.letters;
-      const byWord = mode === 'words' || mode === 'wfade' || mode === 'wrise';
-      const at = mode === 'rows' ? q.line / L.lines.length : byWord ? q.word / Math.max(1, L.words) : q.i / n;
-      const kk = clamp((k - at * 0.65) / 0.35, 0, 1), e = 1 - Math.pow(1 - kk, 3);
-      if (mode === 'type') a = k >= at ? 1 : 0;
-      else if (mode === 'wrise' || mode === 'rows') { dy = (1 - e) * em * 0.5; a = kk; }
-      else if (mode === 'wfade') a = ease(kk);
-      else if (mode === 'lrise') { dy = (1 - e) * em * 0.7; a = kk; }
-      else if (mode === 'ldrop') { dy = -(1 - e) * em * 0.9; a = kk; }
-      else if (mode === 'lpop' || byWord) { s = kk ? Math.max(0, 1 + 2.7 * Math.pow(kk - 1, 3) + 1.7 * Math.pow(kk - 1, 2)) : 0; a = kk ? 1 : 0; }
-      else if (mode === 'lfade') a = ease(kk);
-      else if (mode === 'lspin') { r = (1 - e) * -Math.PI; s = e; a = kk; }
+  const wordAt = timed ? spokenAt(timed, local) : Math.min(words - 1, Math.floor((local / clip.dur) * words));
+  const since = timed ? (local - (timed[wordAt]?.start ?? 0)) * 6 : ((local / clip.dur) * words - wordAt) * 2.5;
+  const parts = pieces.map((q) => {
+    const k = index(q), uA = A?.all[A.of[k]], uB = B?.all[B.of[k]]; let a: Look | null = null, b: Look | null = null, going = 1;
+    if (move && how && uA) {
+      const at = old ? (how.by === 'line' ? q.line / L.lines.length : how.by === 'word' ? q.word / Math.max(1, words) : q.i / n) : 0;
+      going = old ? clamp((move.k - at * 0.65) / 0.35, 0, 1) : along(move.k, uA.turn, A!.last, how.delay, move.out);
+      a = entering(move.mode, going, uA.i, (uA.x - mid) / em, how.strength, move.out);
+      if (move.mode === 'type') a.a = (old ? move.k >= at : going > 0) ? 1 : 0;
     }
+    if (swing && uB) b = standing(loop, local, uB.turn * swing.delay, uB.i, swing.strength);
+    return { q, uA, uB, a, b, going };
+  });
+  // The writing hand stands behind the last letter that has come.
+  const hand = parts.reduce<(typeof parts)[number] | null>((x, y) => (y.a?.caret && (!x || y.uA!.turn >= x.uA!.turn) ? y : x), null) ?? (move?.mode === 'p-cursor' ? parts[0] : null);
+  const enter = (u: Unit, m: Look, line: number) => {
+    const oy = m.foot ? L.lines[line].y + L.asc : u.y;
+    ctx.translate(u.x + m.dx * em, oy + m.dy * em); if (m.rot) ctx.rotate(m.rot); if (m.skew) ctx.transform(1, 0, m.skew, 1, 0, 0); ctx.scale(m.sx, m.sy); ctx.translate(-u.x, -oy);
+  };
+  for (const pass of [0, 1] as const) for (const { q, uA, uB, a: m1, b: m2, going } of parts) {
+    let dx = 0, dy = 0, s = 1, r = 0, a = (m1?.a ?? 1) * (m2?.a ?? 1), color = fill;
     if (loop === 'wave') dy += Math.sin(local * 6 - q.i * 0.55) * em * 0.12;
     else if (loop === 'jitter') { const z = Math.floor(local * 12) + q.i * 7.3; dx += Math.sin(z * 12.9) * em * 0.03; dy += Math.sin(z * 78.2) * em * 0.03; r += Math.sin(z * 3.7) * 0.05; }
     else if (loop === 'karaoke') { if ((timed ? q.tok : q.word) === wordAt) color = st.highlight; }
     else if (loop === 'sing') { if ((timed ? q.tok : q.word) <= wordAt) color = st.highlight; }
-    else if (loop === 'wordpop') { const w = timed ? q.tok : q.word; if (w === wordAt) { color = st.highlight; s *= 1 + 0.14 * Math.sin(Math.min(1, since) * Math.PI); } else if (w > wordAt) a = 0; }
+    else if (loop === 'wordpop') { const w = timed ? q.tok : q.word; if (w === wordAt) { color = st.highlight; s = 1 + 0.14 * Math.sin(Math.min(1, since) * Math.PI); } else if (w > wordAt) a = 0; }
     else if (loop === 'rainbow') color = `hsl(${(local * 140 + q.i * 26) % 360} 95% 66%)`;
-    if (a <= 0 || s <= 0) continue;
-    // Words scale around their own middle, letters around theirs.
-    let ox = q.x + q.w / 2;
-    if (loop === 'wordpop' || p.letters?.mode === 'words') { const ws = L.pieces.filter((x) => x.word === q.word); ox = (ws[0].x + ws[ws.length - 1].x + ws[ws.length - 1].w) / 2; }
-    const oy = L.lines[q.line].y;
-    ctx.save();
-    ctx.globalAlpha = a;
-    ctx.translate(ox + dx, oy + dy); ctx.rotate(r); ctx.scale(s, s);
-    put(q.s, q.x - ox, L.asc, color, pass);
+    if (a <= 0.004 || m1?.sx === 0 || m1?.sy === 0) continue;
+    const line = L.lines[q.line], y = line.y + L.asc;
+    ctx.save(); ctx.direction = q.rtl ? 'rtl' : 'ltr';
+    if (m1?.mask && going < 1) { const half = Math.max(L.tall / 2, em * 0.72); ctx.beginPath(); ctx.rect(-1e4, line.y - half, 2e4, half * 2); ctx.clip(); }
+    if (dx || dy || r || s !== 1) {
+      // Words scale around their own middle, letters around theirs.
+      let ox = q.x + q.w / 2; if (loop === 'wordpop' && fine === 'letter') { const ws = pieces.filter((x) => x.word === q.word); ox = (Math.min(...ws.map((x) => x.x)) + Math.max(...ws.map((x) => x.x + x.w))) / 2; }
+      ctx.translate(ox + dx, line.y + dy); ctx.rotate(r); ctx.scale(s, s); ctx.translate(-ox, -line.y);
+    }
+    if (m2 && uB) enter(uB, m2, q.line);
+    if (m1 && uA) enter(uA, m1, q.line);
+    if (m1 && m1.open < 1 && uA) { const w = uA.r - uA.l + em * 0.3, x = uA.l - em * 0.15; ctx.beginPath(); ctx.rect(q.rtl !== !!move?.out ? x + w * (1 - m1.open) : x, -1e4, w * m1.open, 2e4); ctx.clip(); }
+    const other = m1 && m1.swap >= 0 && fine !== 'line' ? pieces[(q.i + m1.swap) % pieces.length] : null, text = other?.s ?? q.s, x = other ? q.x + (q.w - other.w) / 2 : q.x;
+    if (other) ctx.direction = other.rtl ? 'rtl' : 'ltr';
+    const show = (alpha: number, ex = 0, ey = 0) => {
+      const f = m1 && m1.fill < 1 ? m1.fill : 1;
+      ctx.globalAlpha = alpha;
+      if (f === 1 || clear) { put(text, x + ex, y + ey, color, pass); if (clear) return; } else if (pass) {
+        // Lines first, then colour: rising from the foot, or fading in.
+        ctx.globalAlpha = alpha * (f < 0 ? Math.min(1, 1.6 + 1.6 * f) : 1); ctx.strokeStyle = color; ctx.lineWidth = Math.max(1, em * 0.022); ctx.strokeText(text, x, y);
+        if (f < 0) { ctx.globalAlpha = alpha * -f; ctx.fillStyle = color; ctx.fillText(text, x, y); } else if (f > 0) { const h2 = Math.max(L.tall, em * 1.5); ctx.save(); ctx.beginPath(); ctx.rect(-1e4, line.y + h2 / 2 - h2 * f, 2e4, h2); ctx.clip(); ctx.globalAlpha = alpha; ctx.fillStyle = color; ctx.fillText(text, x, y); ctx.restore(); }
+      }
+      const tint = Math.max(m1?.tint ?? 0, m2?.tint ?? 0), light = Math.max(m1?.light ?? 0, m2?.light ?? 0);
+      if (pass && tint > 0.01) { ctx.globalAlpha = alpha * tint; ctx.fillStyle = st.highlight; ctx.fillText(text, x + ex, y + ey); }
+      if (pass && light > 0.01) { ctx.globalAlpha = alpha * light; ctx.fillStyle = '#ffffff'; ctx.fillText(text, x + ex, y + ey); }
+    };
+    if (m1 && m1.haze > 0.012) {
+      // Soft edges from faint copies all around: canvas filters are missing in some browsers.
+      const at: [number, number, number][] = [[0, 0, 0.22]]; for (let i = 0; i < 12; i++) { const t = (i / 12) * Math.PI * 2, d = i % 2 ? 1 : 0.55; at.push([Math.cos(t) * d, Math.sin(t) * d, 0.13]); }
+      for (const [ex, ey, w] of at) show(a * w, ex * m1.haze * em, ey * m1.haze * em);
+    } else if (m1 && m1.reel > 0.003) {
+      const N = Math.ceil(m1.reel);
+      show(a, 0, m1.reel * em * 1.45);
+      for (let j = 1; j <= N; j++) { const off = m1.reel - j; if (Math.abs(off) < 1.05) { const o = pieces[(q.i + j * 5 + 1) % pieces.length]; if (o.raw && fine !== 'line') { ctx.globalAlpha = a; put(o.s, q.x + (q.w - o.w) / 2, y + off * em * 1.45, color, pass); } } }
+    } else {
+      if (m1 && Math.abs(m1.ghost) > 0.02) for (const [d, w] of [[2, 0.14], [1, 0.3]]) show(a * w, m1.ghost * em * d, 0);
+      show(a);
+    }
     ctx.restore();
+  }
+  if (move && hand && move.k < 1) {
+    const { q, a } = hand, l = L.lines[q.line], w = Math.max(1.5, em * 0.055), x = a?.caret ? (q.rtl ? q.x - w * 1.8 : q.x + q.w + w * 0.8) : q.rtl ? q.x + q.w - w : q.x;
+    ctx.globalAlpha = 1; ctx.fillStyle = clear ? st.strokeColor : fill; ctx.fillRect(x, l.y - em * 0.46, w, em * 0.92);
   }
 };
 

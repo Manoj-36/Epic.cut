@@ -12,8 +12,8 @@ const POLICY = [
   "manifest-src 'self'", "base-uri 'none'", "form-action 'none'", "frame-src 'self'", "object-src 'none'",
 ].join('; ');
 
-/** Big files that only captions and the text reader need. Fetched when someone uses them, not in advance. */
-const LATER = /^models\/speech\/(?!manifest\.json$)|ort-wasm-.*\.wasm$|tesseract-core-.*\.wasm$|\.traineddata.*\.gz$|PP-OCR.*\.onnx$|ppocr_keys.*\.txt$/;
+/** Big files that only captions and the text reader need, and fonts for scripts beyond the app's own. Fetched when someone uses them, not in advance. */
+const LATER = /^models\/speech\/(?!manifest\.json$)|ort-wasm-.*\.wasm$|tesseract-core-.*\.wasm$|\.traineddata.*\.gz$|PP-OCR.*\.onnx$|ppocr_keys.*\.txt$|noto-sans-(?!kannada|tamil|telugu|malayalam)[a-z-]+-wght-normal.*\.woff2$/;
 /** The script side of the runtime they share. The service worker keeps it from its first use on. */
 const GLUE = /\/ort\.[^/]*\.js$/;
 const walk = (d: string): string[] => readdirSync(d).flatMap((n) => { const f = join(d, n); return statSync(f).isDirectory() ? walk(f) : [f]; });

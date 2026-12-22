@@ -26,6 +26,13 @@ export const tidy = (found: FoundText[]): FoundText[] => {
     if (y) { y.start = Math.min(y.start, x.start); y.end = Math.max(y.end, x.end); x.confidence = 0; }
     return !y;
   });
+  // Half of a line, read a moment before or after the whole of it, is that line.
+  const bare = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+  out = out.filter((x) => {
+    const s = bare(x.text), y = s.length > 1 && out.find((q) => q !== x && q.confidence >= x.confidence && bare(q.text).length > s.length && bare(q.text).includes(s) && Math.abs(q.y - x.y) < q.h * 0.6 && Math.abs(Math.log(q.h / x.h)) < 0.5 && Math.abs(q.x - x.x) < (q.w - x.w) / 2 + 0.03 && shared(q, x) > -0.5 && !out.some((o) => o !== q && o !== x && Math.abs(o.y - x.y) < q.h * 0.6 && Math.abs(o.x - x.x) < (o.w + x.w) / 2 && o.start >= Math.min(x.end, q.end) - 0.05 && o.end <= Math.max(x.start, q.start) + 0.05));
+    if (y) { y.start = Math.min(y.start, x.start); y.end = Math.max(y.end, x.end); }
+    return !y;
+  });
   const tall = Math.max(0, ...out.map((x) => x.h));
   for (const x of out) {
     const by = out.filter((q) => beside(x, q)); if (!by.length || x.h > tall * 0.6) continue;

@@ -4,7 +4,7 @@
 import { type Clip, type Project, newClip, newProject, projectDuration } from '../../../core/model.ts';
 import { type Template, applyTemplate } from '../../../core/template.ts';
 import { Compositor, type Picture } from '../../../engine/compositor.ts';
-import { loadFonts } from '../../../engine/fonts.ts';
+import { loadFonts, onFonts } from '../../../engine/fonts.ts';
 import { standIn } from '../../../engine/standin.ts';
 
 declare const self: DedicatedWorkerGlobalScope;
@@ -63,9 +63,10 @@ const project = (m: Extract<Ask, { type: 'draw' }>): [Project, number] => {
   return [p, m.t];
 };
 
+onFonts(() => { if (comp) comp.fontEpoch++; });
 self.onmessage = (e: MessageEvent<Ask>) => {
   const m = e.data;
-  if (m.type === 'pictures') { for (const b of imgs) b.close(); imgs = m.imgs; key = m.key; made.clear(); if (m.base) void loadFonts(m.base).then(() => { if (comp) comp.fontEpoch++; }, () => {}); return; }
+  if (m.type === 'pictures') { for (const b of imgs) b.close(); imgs = m.imgs; key = m.key; made.clear(); if (m.base) void loadFonts(m.base); return; }
   let img: ImageBitmap | null = null;
   try {
     if (!comp) { comp = new Compositor(new OffscreenCanvas(m.w, m.h)); comp.small = true; }

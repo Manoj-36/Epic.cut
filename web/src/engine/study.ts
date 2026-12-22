@@ -68,7 +68,7 @@ export const walk = async (m: Media, end: number, each: (f: VideoFrame, t: numbe
   } finally { if (dec.state !== 'closed') dec.close(); }
 };
 
-export const studyVideo = async (m: Media, base: string, progress: (v: number) => void, cancelled: () => boolean): Promise<Study> => {
+const studied = async (m: Media, base: string, progress: (v: number) => void, cancelled: () => boolean, open: { close(): void }[]): Promise<Study> => {
   if (!m.packets) throw new Error('Choose a video to study.');
   const { duration, rotation, width, height } = m.info, dur = Math.min(duration, STUDY_MAX);
   if (dur < 1) throw new Error('This video is too short to study.');
@@ -81,7 +81,7 @@ export const studyVideo = async (m: Media, base: string, progress: (v: number) =
   const bars = barsOf(looks);
   progress(0.04);
 
-  const more = moreOf(m), text = await import('../ai/text/index.ts').then((r) => new r.TextStudy({ width, height, duration: dur, fps: m.info.fps, base, more }), () => null);
+  const more = moreOf(m), text = await import('../ai/text/index.ts').then((r) => new r.TextStudy({ width, height, duration: dur, fps: m.info.fps, base, more }), () => null); open.push(more); if (text) open.push(text);
   const wide = width * (1 - 2 * bars.left), high = height * (1 - 2 * bars.top), z = smallSize(wide / high), bh = Math.max(64, Math.round((BIG * high) / wide / 2) * 2), th = Math.max(64, Math.round((BIG * height) / width / 2) * 2);
   const f: Moment[] = [], big: Big[] = [], ds: Detail[] = [], step = 1 / 31;
   const small = new Sheet(z.w, z.h, 1, 12, (d, t) => f.push(moment(d, z, t, f[f.length - 1]))), large = new Sheet(BIG, bh, 1, 1, (d, t) => { big.push(bigOf(greys(d, BIG, bh), BIG, bh, t)); }), words = text ? null : new Sheet(D, D, 4, 2, (d, t) => ds.push({ t, g: greys(d, D, D) }));
@@ -116,12 +116,15 @@ export const studyVideo = async (m: Media, base: string, progress: (v: number) =
   const o = describe({ f, big, z, width, height, duration: dur, bars });
   progress(past + 0.06);
   let texts: FoundText[] | undefined;
-  try { if (text) texts = await text.finish((v: number) => progress(past + 0.06 + v * (0.94 - past)), cancelled).catch((e: Error) => { if (e.message === 'cancelled') throw e; return undefined; }); } finally { more.close(); }
+  if (text) texts = await text.finish((v: number) => progress(past + 0.06 + v * (0.94 - past)), cancelled).catch((e: Error) => { if (e.message === 'cancelled') throw e; return undefined; });
   stop();
   const joins: Cut[] = []; let at = 0; for (const [i, q] of o.shots.entries()) { if (i) joins.push({ at, id: q.trans, dur: q.transDur, a: 0, b: 0 }); at += q.dur; }
   const all = { ...o, full: duration, bpm, beats, ...(texts ? { texts } : { words: wordsOf(ds, joins, width / height) }) };
   progress(1);
   return { ...all, beatLock: beatShare(all) };
+};
+export const studyVideo = async (m: Media, base: string, progress: (v: number) => void, cancelled: () => boolean): Promise<Study> => {
+  const open: { close(): void }[] = []; try { return await studied(m, base, progress, cancelled, open); } finally { for (const o of open) o.close(); }
 };
 
 export interface Scan { t: number[]; sharp: number[]; motion: number[]; luma: number[]; people: number[]; cx: number[]; cy: number[] }

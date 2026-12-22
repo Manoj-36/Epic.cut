@@ -3,12 +3,12 @@
 // frame to frame; its letters are cut out over several moments, read, and matched with our fonts, colours and moves.
 import { tidy as settle } from './tidy.ts';
 import { allFonts } from '../../engine/fonts.ts';
-import { Detector, type Line } from './detect.ts';
-import { FILES, fetchFile, runtimeOf } from './files.ts';
+import type { Line } from './detect.ts';
 import { type Look, type Yuv, dimOf, lookOf } from './look.ts';
 import { layoutText } from '../../engine/text.ts';
 import { type Clip, DEFAULT_TEXT, type TextStyle } from '../../core/model.ts';
 import { type Ink, MAP, Mover, type Seen as Shown, clipOf, seenIn } from './moves.ts';
+import { type Nets, helpers, openNets } from './nets.ts';
 import { type Box, type Frame, type Patch, cut, distance, frameOf, hex, inkBox, median } from './pixels.ts';
 import { Reader, type Reading } from './read.ts';
 import { type FontFit, fontsOf, inkOf, matchOf, styleOf } from './style.ts';
@@ -22,32 +22,50 @@ export interface Track { hits: { i: number; b: Line }[]; box: Box; from: number;
 /** One line of one text, understood. */
 export interface Seen { track: Track; look: Look; read: Reading; font: FontFit; px: number; start: number; end: number; ink: { cx: number; cy: number; w: number; h: number }; base: number; early: number; twins: Look[]; clear: [number, number][]; votes: { text: string; v: number }[] } // px: frame pixels for each mask pixel; ink in frame pixels along the line; base: baseline across the line; early: first sign of it; twins: other looks at the same line; clear: how plainly the letters stand out, by frame; votes: every reading of this line
 
+/** Does the jobs in their order, but begins the next one while the one before it waits for the nets or for frames. */
+const inTurn = async (jobs: (() => Promise<void>)[], told: (v: number) => void, many = 2) => {
+  let n = 0, done = 0; const one = async () => { while (n < jobs.length) { await jobs[n++](); told(++done / jobs.length); } };
+  await Promise.all(Array.from({ length: many }, one));
+};
+
 export class TextStudy {
-  private frames: Frame[] = []; private gap = 1 / RATE; private next = 0; private ready: Promise<[Awaited<ReturnType<typeof runtimeOf>>, Detector, void]>;
+  private frames: Frame[] = []; private gap: number; private next = 0; private ready: Promise<Nets>; private walk: ReturnType<typeof follow> | null = null; private slow = false; private closed = false; private at = 0;
+  private ended = false; private wake: (() => void) | null = null;
   constructor(private o: TextOptions) {
-    this.ready = (async () => { const ort = await runtimeOf(o.base); return [ort, await Detector.open(ort, await fetchFile(o.base, FILES.finder)), await allFonts(o.base)] as [never, Detector, void]; })();
+    this.gap = Math.max(1 / RATE, o.duration / KEEP);
+    this.ready = Promise.all([openNets(o.base), allFonts(o.base)]).then(([n]) => { if (this.closed) n.close(); return n; });
     this.ready.catch(() => {});
   }
   /** Whether a frame at this moment is of use. */
   wants(t: number) { return t >= this.next - 1e-3; }
   push(frame: Picture, t: number) {
     if (!this.wants(t)) return;
-    this.frames.push(frameOf(frame, t)); this.next = t + this.gap;
-    // Long videos: every second frame goes, and new ones come half as often. Missing moments are asked for again later.
-    if (this.frames.length > KEEP) { this.frames = this.frames.filter((_, i) => i % 2 === 0); this.gap *= 2; }
+    this.frames.push(frameOf(frame, t)); this.next = t + this.gap; this.wake?.();
+    // The search follows the video while it is still being walked through, if it has a worker to itself.
+    if (this.frames.length === 1) { const w = this.ready.then((n) => (n.beside ? this.search(n) : null)); w.catch(() => {}); this.early = w; }
   }
+  private early: Promise<Awaited<ReturnType<typeof follow>> | null> | null = null;
+  /** Lets go of everything, at any time. */
+  close() { this.closed = this.ended = true; this.wake?.(); this.ready.then((n) => n.close(), () => {}); this.frames = []; }
+  private search(nets: Nets) {
+    const F = this.frames; let side = this.o.side ?? F[0].w, wholes = 0; // the first looks include the time the net needs to get going
+    return (this.walk ??= follow(F, async (i) => { while (F.length <= i && !this.ended) await new Promise<void>((r) => { this.wake = r; }); if (this.closed) throw new Error('cancelled'); return F.length > i; }, async (f, y0, y1, whole) => {
+      const { lines, ms } = await nets.find(f, Math.min(side, whole ? 9999 : f.w * (this.slow ? 0.67 : 0.8)), y0, y1);
+      // A slow device looks at smaller pictures: very small letters may be missed there, but it is done in a third of the time.
+      if (whole && ++wholes > 2 && !this.o.side && !this.slow && ms > 800) { this.slow = true; side = Math.round(f.w * 0.8); } return lines;
+    }, () => this.slow, (i) => { this.at = i; this.told?.(); }));
+  }
+  private told: (() => void) | null = null;
 
   async finish(progress: (v: number) => void = () => {}, cancelled: () => boolean = () => false): Promise<FoundText[]> {
-    const [ort, det] = await this.ready, F = this.frames, log = this.o.log ?? (() => {}), stop = () => { if (cancelled()) throw new Error('cancelled'); }, t0 = performance.now();
-    if (!F.length) return [];
+    const F = this.frames, log = this.o.log ?? (() => {}), stop = () => { if (cancelled()) throw new Error('cancelled'); }, t0 = performance.now();
+    this.ended = true; this.wake?.(); if (!F.length) { this.close(); return []; }
     Mover.note = this.o.log ? (x) => log('edge', x) : null;
-    const reader = new Reader(ort, this.o.base, this.o.languages ?? ['kn']);
+    const nets = await this.ready, pair = helpers(nets, this.o.base), reader = new Reader(pair, this.o.languages ?? ['kn']);
     try {
-      let side = this.o.side ?? F[0].w, slow = false; const { tracks, looks } = await follow(F, async (f, whole) => {
-        stop(); const t = performance.now(), l = await det.find(f, Math.min(side, whole ? 9999 : f.w * (slow ? 0.67 : 0.8)));
-        // A slow device looks at smaller pictures: very small letters may be missed there, but it is done in a third of the time.
-        if (!this.o.side && !slow && whole && performance.now() - t > 800) { slow = true; side = Math.round(f.w * 0.8); } return l; }, () => slow, (v) => progress(v * 0.4));
-      log('found', { ms: Math.round(performance.now() - t0), frames: F.length, looks });
+      const from = this.at; this.told = () => { progress(((this.at - from) / Math.max(1, F.length - from)) * 0.3); if (cancelled()) this.close(); };
+      const { tracks, looks, area } = (await this.early) ?? (await this.search(nets)), slow = this.slow; this.told = null; stop();
+      log('found', { ms: Math.round(performance.now() - t0), frames: F.length, looks, area: +area.toFixed(1) });
       log('tracks', tracks.map((t) => [F[t.from].t, F[t.to].t, t.hits.length, Math.round(t.box.cx), Math.round(t.box.cy), Math.round(t.box.w), Math.round(t.box.h)].map((x) => +x.toFixed(2)).join(' ')));
       // Short glimpses right beside a longer line in the same place are that line on its way in or out: no need to read them.
       const long = (t: Track) => t.to - t.from, firsts = new Map<Track, number>(), worth = tracks.filter((t) => {
@@ -58,27 +76,32 @@ export class TextStudy {
       });
       // The longest lines first: a later or earlier sighting of the same letters in the same place needs no reading of its own.
       const read: Seen[] = [];
-      for (const [k, t] of [...worth].sort((a, b) => b.hits.length - a.hits.length || long(b) - long(a) || b.box.h - a.box.h).entries()) { stop(); const s = this.again(t, read) ?? await this.understand(t, reader, worth); if (s) { s.early = Math.min(s.early, firsts.get(t) ?? 1e9); read.push(s); } progress(0.4 + ((k + 1) / worth.length) * 0.3); }
+      const order = [...worth].sort((a, b) => b.hits.length - a.hits.length || long(b) - long(a) || b.box.h - a.box.h), begun = new Map<Track, Promise<Seen | null>>(), begin = (t: Track) => { let p = begun.get(t); if (!p) { begun.set(t, (p = this.understand(t, reader, worth))); p.catch(() => {}); } return p; };
+      for (const [k, t] of order.entries()) {
+        stop(); let s = this.again(t, read);
+        // While the nets and the decoder work on this line, the next one is begun. If it turns out to be known, that was for nothing.
+        if (!s) { const p = begin(t), next = order.slice(k + 1, k + 8).filter((q) => !this.again(q, read)); for (const q of next.slice(0, pair.many)) void begin(q); s = await p; }
+        begun.delete(t); if (s) { s.early = Math.min(s.early, firsts.get(t) ?? 1e9); read.push(s); }
+        progress(0.3 + ((k + 1) / worth.length) * 0.35);
+      }
       log('time', { read: Math.round(performance.now() - t0) });
       const was = new Map(read.map((s) => [s.look, s.track.to - s.track.from + 1])); this.hold(read); const seen = tidy(read.sort((a, b) => a.track.from - b.track.from));
       // Doubtful lines get a second look, at the moments where their letters stood out best; and lines that turned out to stand much longer, at
       // moments spread over all of it, because a picture that rests behind them can pass for an outline or a shadow.
-      for (const [k, s] of seen.entries()) {
-        stop(); const plainly = s.clear.filter((c) => c[1] > 0.7), longer = s.track.to - s.track.from + 1 > was.get(s.look)! * 2 && plainly.length > 5 && s.read.conf > 0.85 && (!slow || !!s.look.edge); if ((s.read.conf > 0.9 && s.font.fit > 0.6 && !longer) || s.clear.length < 4 || s.read.conf * s.look.score < 0.15) continue;
+      await inTurn([...seen.entries()].map(([k, s]) => async () => {
+        stop(); const plainly = s.clear.filter((c) => c[1] > 0.7), longer = s.track.to - s.track.from + 1 > was.get(s.look)! * 2 && plainly.length > 5 && s.read.conf > 0.85 && (!slow || !!s.look.edge); if ((s.read.conf > 0.9 && (s.font.fit > 0.6 || (s.read.conf > 0.93 && s.track.box.h < F[0].w * 0.045)) && !longer) || s.clear.length < 4 || s.read.conf * s.look.score < 0.15) return;
         const best = [...s.clear].sort((a, b) => b[1] - a[1]), pick: number[] = longer ? [0.4, 0.05, 0.95, 0.7].map((q) => plainly[Math.round(q * (plainly.length - 1))][0]) : []; for (const [i] of best) if (pick.length < 4 && pick.every((q) => Math.abs(q - i) > 1)) pick.push(i);
         const t = await this.understand({ ...s.track, ref: pick[0] }, reader, worth.filter((o) => o.ref !== s.track.ref || o.box !== s.track.box), pick); if (t && (longer && plain(t.read.text) === plain(s.read.text) ? t.font.fit > s.font.fit - 0.15 : t.read.conf + t.font.fit > s.read.conf + s.font.fit + 0.03)) seen[k] = { ...t, track: s.track, start: s.start, end: s.end, early: s.early, clear: s.clear, votes: [...t.votes, ...s.votes] };
         // What looked like an outline over one picture and is gone over several was the picture.
         else if (t && longer && s.look.edge && !s.look.hollow && !t.look.edge && t.look.score > 0.6 && plain(t.read.text) === plain(s.read.text)) s.look = { ...s.look, edge: t.look.edge, edgeW: t.look.edgeW, fill: t.look.fill };
-      }
+      }), (v) => progress(0.65 + v * 0.05), pair.many + 1);
       log('time', { twice: Math.round(performance.now() - t0) }); log('lines', seen.map((s) => [s.read.text, s.read.conf.toFixed(2), s.font.font, s.font.weight, s.font.fit.toFixed(2), s.look.score.toFixed(2)].join(' | ')));
       const blocks = this.blocks(seen), out: FoundText[] = [], whole: { ls: Seen[]; f: FoundText }[] = [];
-      for (const [k, b] of blocks.entries()) {
-        stop(); if (b.every((l) => l.read.conf < 0.62 && (l.read.script === 'latin' ? plain(l.read.text).length < 6 : false))) continue; // a few doubtful signs are more likely part of the picture
-        whole.push({ ls: b, f: await this.finishText(b, blocks) }); progress(0.7 + ((k + 1) / blocks.length) * 0.2);
-      }
+      const sure = blocks.filter((b) => !b.every((l) => l.read.conf < 0.62 && (l.read.script === 'latin' ? plain(l.read.text).length < 6 : false))); // a few doubtful signs are more likely part of the picture
+      await inTurn(sure.map((b, k) => async () => { stop(); whole[k] = { ls: b, f: await this.finishText(b, blocks) }; }), (v) => progress(0.7 + v * 0.2));
       log('time', { moves: Math.round(performance.now() - t0) });
       // A small line that was read but could not be followed belongs to the title it stands right above or below, and has its time.
-      for (const { ls: [l, more], f } of whole) if (!more && !l.clear.length && l.track.hits.length < 4) {
+      for (const { ls: [l, more], f } of whole) if (!more && l.track.hits.length < 4 && (!l.clear.length || f.end - f.start < 0.4)) {
         const near = whole.map((o) => o.f).filter((o) => o !== f && o.h > f.h && Math.abs(o.y - f.y) < (o.h + f.h) * 0.5 + f.h * 2.5 && Math.abs(o.x - f.x) < o.w / 2 && Math.min(o.end, f.end) > Math.max(o.start, f.start) && o.end - o.start > f.end - f.start).sort((p, q) => q.end - q.start - (p.end - p.start))[0];
         if (near) Object.assign(f, { start: near.start, end: near.end, animIn: '', animOut: '', animLoop: '', confidence: Math.min(f.confidence, 0.7), note: 'Its first and last moment are a guess.' });
       }
@@ -86,16 +109,21 @@ export class TextStudy {
       log('done', { ms: performance.now() - t0 });
       progress(1);
       return settle(out);
-    } finally { det.close(); await reader.close(); this.frames = []; }
+    } finally { this.close(); pair.close(); this.big.clear(); }
   }
 
   /** Size of the project these texts are for. */
   private page(): [number, number] { const w = this.o.width ?? this.frames[0].w, h = this.o.height ?? this.frames[0].h, k = 1080 / Math.min(w, h); return [Math.round(w * k), Math.round(h * k)]; }
   private big = new Map<string, Frame>(); 
+  private held: Promise<unknown> = Promise.resolve();
+  /** One reader of single frames at a time: two of them would send the decoder back and forth. */
+  private alone<T>(f: () => Promise<T>): Promise<T> { const p = this.held.then(f); this.held = p.catch(() => {}); return p; }
   private async frameAt(t: number, width: number): Promise<Frame | null> {
     const key = `${t.toFixed(3)}|${width}`, had = this.big.get(key); if (had) return had;
     const p = await this.o.more?.(t, width); if (!p) return null;
-    const f = frameOf(p, t); this.big.set(key, f); if (this.big.size > 6) this.big.delete(this.big.keys().next().value!);
+    const f = frameOf(p, t); this.big.set(key, f);
+    // Texts that come together ask for the same moments: small frames are kept for a while, sharp ones only for a moment.
+    const few = width > this.frames[0].w ? 8 : 60, own = [...this.big].filter(([, q]) => q.w === f.w); if (own.length > few) this.big.delete(own[0][0]);
     return f;
   }
 
@@ -107,11 +135,11 @@ export class TextStudy {
     const a0 = full[0] === t.hits[0] ? t.from : full[0].i, z0 = full[full.length - 1] === t.hits[t.hits.length - 1] ? t.to : full[full.length - 1].i, span = z0 - a0, at = when?.slice(0, sharp ? 3 : 4) ?? [...new Set([ref.i, ...(sharp ? [0.12, 0.88] : [0.08, 0.3, 0.7, 0.92]).map((k) => Math.round(a0 + k * span))])];
     const outer = 1 + (2 * PAD) / ROWS, h = ROWS + 2 * PAD, k = ROWS / box.h, w = Math.min(1100, Math.round(box.w * k) + 2 * PAD), b: Box = { ...box, w: w / k, h: box.h * outer }, ps: Patch[] = [];
     const base = cut(F[ref.i], b, w, h, false);
-    for (const i of at) {
+    await this.alone(async () => { for (const i of at) {
       if (i !== ref.i && likeness(base, cut(F[i], b, w, h, false)) < 0.6) continue;
       const f = sharp ? (await this.frameAt(F[i].t, need)) ?? F[i] : F[i], s = f.w / W, p = cut(f, { cx: b.cx * s, cy: b.cy * s, w: b.w * s, h: b.h * s, a: b.a }, w, h);
       if (i === ref.i) ps.unshift(p); else ps.push(p);
-    }
+    } });
     // Lines above and below reach into the cut-out; their places are left out.
     const skip = new Uint8Array(w * h), ca = Math.cos(b.a), sa = Math.sin(b.a);
     for (const o of all) if (o !== t && ref.i >= o.from && ref.i <= o.to && o.box.w > box.h) {
@@ -132,8 +160,8 @@ export class TextStudy {
     if (best && !best.look.box) {
       // Shadow: compared with the same place just before the text came, or just after it went.
       const dims: number[] = [], fr = async (i: number) => { const f = sharp ? (await this.frameAt(F[i].t, need)) ?? F[i] : F[i], s = f.w / W; return cut(f, { cx: b.cx * s, cy: b.cy * s, w: b.w * s, h: b.h * s, a: b.a }, w, h, false); };
-      for (const [i, j] of [[t.from - 2, t.from + 2], [t.to + 2, t.to - 2]]) if (i >= 0 && i < F.length && j >= t.from && j <= t.to) { const d = dimOf(best.look, await fr(j), await fr(i), PAD); if (!Number.isNaN(d)) dims.push(d); }
-if (dims.length && best.look.shadow < 1) { const d = median(dims); best.look = { ...best.look, shadow: d > 0.05 ? Math.min(0.9, 0.12 + d * 2.6) : 0 }; }
+      await this.alone(async () => { for (const [i, j] of [[t.from - 2, t.from + 2], [t.to + 2, t.to - 2]]) if (i >= 0 && i < F.length && j >= t.from && j <= t.to) { const d = dimOf(best.look, await fr(j), await fr(i), PAD); if (!Number.isNaN(d)) dims.push(d); } });
+      if (dims.length && best.look.shadow < 1) { const d = median(dims); best.look = { ...best.look, shadow: d > 0.05 ? Math.min(0.9, 0.12 + d * 2.6) : 0 }; }
     }
     this.o.log?.('cut', { ps, look: best?.look ?? looks[0] });
     if (!best) return null;
@@ -159,7 +187,7 @@ if (dims.length && best.look.shadow < 1) { const d = median(dims); best.look = {
   private again(t: Track, read: Seen[]): Seen | null {
     const i = t.hits[t.hits.length >> 1].i;
     for (const s of read) {
-      const b = s.track.box; if (s.read.conf < 0.9 || s.font.fit < 0.45 || s.look.score < 0.6 || Math.abs(b.cy - t.box.cy) > b.h * 0.25 || Math.abs(b.cx - t.box.cx) > b.h * 0.5 || Math.abs(b.w - t.box.w) > b.w * 0.12 || Math.abs(b.a - t.box.a) > 0.05) continue;
+      const b = s.track.box; if (s.read.conf < 0.9 || s.font.fit < 0.38 || s.look.score < 0.6 || Math.abs(b.cy - t.box.cy) > b.h * 0.25 || Math.abs(b.cx - t.box.cx) > b.h * 0.5 || Math.abs(b.w - t.box.w) > b.w * 0.12 || Math.abs(b.a - t.box.a) > 0.05) continue;
       const eye = this.watch(s), usual = eye ? median(s.track.hits.map((q) => eye.plainly(q.i))) : 0;
       if (eye && usual > 0.35 && eye.plainly(i) > usual * 0.78) return { ...s, track: { ...t, box: b }, start: this.frames[t.from].t, end: this.frames[t.to].t + this.gap / 2, early: this.frames[t.from].t, twins: [], clear: [], votes: [] };
     }
@@ -311,7 +339,7 @@ if (dims.length && best.look.shadow < 1) { const d = median(dims); best.look = {
     let j1 = to; while (j1 > Math.max(ref, to - 8) && (off(j1) > rest + 0.12 || (j1 > ref && off(j1 - 1) > rest + 0.12))) j1--;
     let j0 = Math.min(ceil, to + 1); while (j0 < ceil && j0 < j1 + 10 && off(j0) < off(j0 + 1) - 0.06) j0++;
     j0 = Math.min(ceil, Math.max(j0, to + Math.round(0.5 / this.gap)));
-    const dense = async (t0: number, t1: number) => { const o: Shown[] = []; for (let t = Math.max(0, t0); t <= t1 + 1e-3; t += 1 / 30) { const f = await this.frameAt(t, W); if (f) o.push(seenIn(f, ink)); } return o; };
+    const dense = (t0: number, t1: number) => this.alone(async () => { const o: Shown[] = []; for (let t = Math.max(0, t0); t <= t1 + 1e-3; t += 1 / 30) { const f = await this.frameAt(t, W); if (f) o.push(seenIn(f, ink)); } return o; });
     const end = this.o.duration || F[last].t, A = this.o.more ? await dense(F[i0].t, F[Math.min(last, i1 + 2)].t) : Array.from({ length: i1 + 2 - i0 }, (_, k) => map(Math.min(last, i0 + k)));
     this.o.log?.('ends', { text: ls[0].read.text, from: F[from].t, to: F[to].t, rest: +rest.toFixed(2), in: [i0, i1].map((i) => F[i].t), out: [j1, j0].map((i) => F[i].t), off: Array.from({ length: i1 - i0 + 1 }, (_, k) => +off(i0 + k).toFixed(2)) });
     const clip: Clip = { ...base }, brief = F[to].t - F[from].t < 0.75; let stop = clip.start + clip.dur;
@@ -393,28 +421,35 @@ const edgesOf = (f: Frame) => {
   return { w, h, d };
 };
 type Edges = ReturnType<typeof edgesOf>;
-/** How many small areas hold many strong edges that stay from `a` to `b` and were not there at `old`: letters do that, moving pictures hardly ever. */
-const fresh = (a: Edges, b: Edges, old: Edges) => {
-  const A = a.d, B = b.d, O = old.d, C = 16, cw = Math.ceil(a.w / C), cell = new Uint16Array(cw * Math.ceil(a.h / C)); let n = 0;
+const CELL = 16;
+/** Small areas that hold many strong edges which stay from `a` to `b` and were not there at `old`, as the row each begins at: letters do that, moving pictures hardly ever. */
+const fresh = (a: Edges, b: Edges, old: Edges): number[] => {
+  const A = a.d, B = b.d, O = old.d, C = CELL, cw = Math.ceil(a.w / C), cell = new Uint16Array(cw * Math.ceil(a.h / C)), out: number[] = [];
   for (let i = 0; i < A.length; i += 2) {
     const p = A[i], q = A[i + 1], s = p * p + q * q; if (s < 3600) continue;
     const r = B[i] - p, t = B[i + 1] - q; if (r * r + t * t > s * 0.05) continue;
-    const u = O[i] - p, v = O[i + 1] - q; if (u * u + v * v > s * 0.6) { const k = i >> 1, j = ((((k / a.w) | 0) / C) | 0) * cw + (((k % a.w) / C) | 0); if (++cell[j] === 23) n++; }
+    const u = O[i] - p, v = O[i + 1] - q; if (u * u + v * v > s * 0.6) { const k = i >> 1, j = ((((k / a.w) | 0) / C) | 0) * cw + (((k % a.w) / C) | 0); if (++cell[j] === 23) out.push(((j / cw) | 0) * C * 2); }
   }
-  return n;
+  return out;
 };
 
-/** Walks through the frames, looks for writing where something new stays in place, and follows each line for as long as it is there. */
-const follow = async (F: Frame[], find: (f: Frame, whole: boolean) => Promise<Line[]>, slow: () => boolean, progress: (v: number) => void): Promise<{ tracks: Track[]; looks: number }> => {
+/**
+ * Walks through the frames, looks for writing where something new stays in place, and follows each line for as long as it is there.
+ * `has` waits for a frame and says whether there is one: the end of the video may still be on its way.
+ */
+const follow = async (F: Frame[], has: (i: number) => Promise<boolean>, find: (f: Frame, y0: number, y1: number, whole: boolean) => Promise<Line[]>, slow: () => boolean, told: (i: number) => void): Promise<{ tracks: Track[]; looks: number; area: number }> => {
   interface Live { hits: { i: number; b: Line }[]; from: number; to: number; gone: number }
-  const all: Live[] = [], alive = new Set<Live>(); let last = -1, whole0 = 0, looks = 0, lost = -9, here = edgesOf(F[0]); const past: Edges[] = [];
+  const all: Live[] = [], alive = new Set<Live>(); let last = -1, whole0 = 0, looks = 0, area = 0, lost: { i: number; y0: number; y1: number }[] = [], here = edgesOf(F[0]); const past: Edges[] = [];
   for (let i = 0; i < F.length; i++) {
-    const next = i + 1 < F.length ? edgesOf(F[i + 1]) : here;
-    for (const t of [...alive]) { const h = t.hits[t.hits.length - 1]; if (same(F[h.i], F[i], h.b) > 0.5) { t.to = i; t.gone = 0; } else { lost = i; if (++t.gone > 1) alive.delete(t); } }
-    const whole = last < 0 || F[i].t - F[whole0].t > 1.1 || i === F.length - 1, need = whole || i - lost < (slow() ? 1 : 2) || fresh(here, next, past[0]) > (slow() ? 1.6 : 1);
-    if (need) {
+    const more = await has(i + 1), next = more ? edgesOf(F[i + 1]) : here, H = F[i].h;
+    for (const t of [...alive]) { const b = t.hits[t.hits.length - 1].b, h = t.hits[t.hits.length - 1]; if (same(F[h.i], F[i], h.b) > 0.5) { t.to = i; t.gone = 0; } else { const r = (Math.abs(Math.sin(b.a)) * b.w + b.h) / 2; lost.push({ i, y0: b.cy - r, y1: b.cy + r }); if (++t.gone > 1) alive.delete(t); } }
+    lost = lost.filter((l) => i - l.i < (slow() ? 1 : 2));
+    const whole = last < 0 || F[i].t - F[whole0].t > 1.1 || !more, news = whole ? [] : fresh(here, next, past[0]);
+    if (whole || lost.length || news.length > (slow() ? 1.6 : 1)) {
+      // Between two looks at the whole frame, only the rows where something changed are searched.
+      let y0 = 0, y1 = H; if (!whole) { const m = Math.round(H * 0.07); y0 = Math.max(0, Math.floor(Math.min(...lost.map((l) => l.y0), ...news) - m)); y1 = Math.min(H, Math.ceil(Math.max(...lost.map((l) => l.y1), ...news.map((y) => y + CELL * 2)) + m)); if (y1 - y0 > H * 0.8) { y0 = 0; y1 = H; } }
       if (whole) whole0 = i;
-      const lines = await find(F[i], whole), pairs: { t: Live; b: Line; v: number }[] = []; looks++;
+      const lines = await find(F[i], y0, y1, whole), pairs: { t: Live; b: Line; v: number }[] = []; looks++; area += (y1 - y0) / H;
       for (const b of lines) for (const t of alive) {
         const l = t.hits[t.hits.length - 1], q = l.b;
         if (Math.abs(q.a - b.a) > 0.14 || Math.abs(q.cy - b.cy) > Math.min(q.h, b.h) * 0.7 || Math.max(q.h, b.h) > Math.min(q.h, b.h) * 1.7) continue;
@@ -427,7 +462,7 @@ const follow = async (F: Frame[], find: (f: Frame, whole: boolean) => Promise<Li
       for (const b of lines) if (!used.has(b)) { let from = i; while (from > 0 && same(F[i], F[from - 1], b) > 0.5) from--; const t = { hits: [{ i, b }], from, to: i, gone: 0 }; all.push(t); alive.add(t); }
       last = i;
     }
-    past.push(here); if (past.length > 2) past.shift(); here = next; progress((i + 1) / F.length);
+    past.push(here); if (past.length > 2) past.shift(); here = next; told(i);
   }
-  return { looks, tracks: all.map(({ hits, from, to }) => { const wide = Math.max(...hits.map((h) => h.b.w)), full = hits.filter((h) => h.b.w > wide * 0.93), ref = full[full.length >> 1]; return { hits, box: ref.b, ref: ref.i, from, to }; }) };
+  return { looks, area, tracks: all.map(({ hits, from, to }) => { const wide = Math.max(...hits.map((h) => h.b.w)), full = hits.filter((h) => h.b.w > wide * 0.93), ref = full[full.length >> 1]; return { hits, box: ref.b, ref: ref.i, from, to }; }) };
 };

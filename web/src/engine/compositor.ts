@@ -4,7 +4,7 @@ import { EFFECTS, effectSets, FILTERS, lookOf } from '../core/catalog.ts';
 import { type Pose, fitted, pose } from '../core/geometry.ts';
 import { SIZE, type Table, bake, graded } from '../core/grade.ts';
 import { cook } from '../core/recipes.ts';
-import { STICKER_PX, type TextLayout, drawSticker, drawText, layoutText, needsFrames } from './text.ts';
+import { STICKER_PX, type TextLayout, drawSticker, drawText, layoutText, needsFrames, roomOf } from './text.ts';
 import { Cutout } from './cutout.ts';
 import { cover, fills } from './hidden.ts';
 import { CARE, type Care, SLIDE, SMEAR, SMEAR_V, type Way, shutter, slide, wayOf } from './smear.ts';
@@ -594,17 +594,16 @@ export class Compositor {
       const q = Math.min(2, Math.max(0.5, Math.ceil(Math.max(po.sx, c.scale) * 2) / 2)) * k;
       const base = `${c.id}|${styleKey(st)}|${q.toFixed(3)}|${this.fontEpoch}`;
       let e = this.texts.get(c.id);
-      const L = e && (e as { base?: string }).base === base ? e.L : layoutText(st, project.width, q);
+      const L = e && (e as { base?: string }).base === base ? e.L : layoutText(st, project.width, q), moving = needsFrames(c, po);
       // Words whose style moves get a canvas in steps of 64 pixels, so that not every picture needs a new one, and stand exactly in its middle.
-      const free = st !== still, room = (v: number) => Math.min(4096, free ? Math.ceil(v / 64) * 64 : Math.ceil(v)), cw = room(L.w + L.pad * 2), ch = room(L.h + L.pad * 2);
+      const extra = moving || c.effect || c.mask.shape !== 'none' ? roomOf(c, L).map((v) => Math.ceil(v / 32) * 32) : [0, 0], free = st !== still, room = (v: number) => Math.min(4096, free ? Math.ceil(v / 64) * 64 : Math.ceil(v)), cw = Math.min(4096, room(L.w + L.pad * 2) + extra[0] * 2), ch = Math.min(4096, room(L.h + L.pad * 2) + extra[1] * 2);
       if (!e || e.canvas.width !== cw || e.canvas.height !== ch) e = { L, canvas: new OffscreenCanvas(cw, ch), used: 0 };
       e.L = L; e.used = this.frame;
-      const moving = needsFrames(c, po);
-      key = moving ? `${base}|${t.toFixed(3)}|${c.animLoop}` : base;
+      key = moving ? `${base}|${t.toFixed(3)}|${c.animLoop}|${c.animIn}${c.animInDur}|${c.animOut}${c.animOutDur}|${c.pieces ? JSON.stringify(c.pieces) : ''}` : base;
       const m = e as typeof e & { base?: string; drawn?: string };
-      const mid: [number, number] | undefined = free ? [(cw - L.w) / 2, (ch - L.h) / 2] : undefined, ink = e.canvas.getContext('2d')!;
+      const mid: [number, number] = free || cw === 4096 || ch === 4096 ? [(cw - L.w) / 2, (ch - L.h) / 2] : [L.pad + extra[0], L.pad + extra[1]], ink = e.canvas.getContext('2d')!;
       // Letters that fly in by themselves are drawn at several moments of the open shutter and mixed.
-      const n = c.motion && po.letters && !/^(type|lfade|wfade)$/.test(po.letters.mode) ? CARE[this.care].letters : 0, cv = e.canvas;
+      const n = c.motion && po.letters && !/^(type|lfade|wfade|p-(cursor|guess|sparks|slit|fill|line|flash|haze))$/.test(po.letters.mode) ? CARE[this.care].letters : 0, cv = e.canvas;
       if (n) letters = this.average(c.id + ':letters', n, cw, ch, (i) => { const x = t + ((i + 0.5) / n - 0.5) * shutter(c.motion!, this.fps); drawText(ink, L, st, c, pose(c, x), clamp(x - c.start, 0, c.dur), mid); return this.upload(c.id, cv, `${key}/${i}`, cw, ch).t; });
       if (n) m.drawn = ''; else if (m.drawn !== key) { drawText(ink, L, st, c, po, clamp(t - c.start, 0, c.dur), mid); m.drawn = key; }
       m.base = base;

@@ -11,7 +11,8 @@ import { calm, cover } from './hidden.ts';
 import { CARE, shutter } from './smear.ts';
 import { Mixer, RATE } from './mixer.ts';
 import { Cutout } from './cutout.ts';
-import { allFonts, loadFonts, loadOwnFont } from './fonts.ts';
+import { allFonts, onFonts, loadOwnFont } from './fonts.ts';
+import { wantFonts } from './standins.ts';
 import { readCube } from '../core/grade.ts';
 import { standIn } from './standin.ts';
 import { exportProject } from './export.ts';
@@ -569,7 +570,7 @@ self.onmessage = async (ev: MessageEvent<ToWorker>) => {
         eng.comp.blurMax = tune.limits.blur; eng.comp.room = tune.limits.textures; eng.comp.lite = () => (eng.exporting || eng.full ? 1 : tune.limits.lite);
         eng.comp.onRestore = () => { eng.restored(); if (!playing) void still(); };
         post({ type: 'ready' });
-        for (const f of [loadFonts, allFonts]) void f(m.base).then(() => { eng.comp.fontEpoch++; void still(); });
+        onFonts(() => { eng.comp.fontEpoch++; if (!playing) void still(); }); void allFonts(m.base);
         if (!eng.exporting) {
           setTimeout(compile, 400);
           if (!m.device?.draw || Date.now() - m.device.at > 14 * 864e5) void measure();
@@ -580,7 +581,8 @@ self.onmessage = async (ev: MessageEvent<ToWorker>) => {
       // The page sends clips it has not changed as their id. Keep the ones we have.
       const have = new Map(eng.project?.tracks.flatMap((t) => t.clips.map((c) => [c.id, c] as const)));
       for (const t of m.project.tracks) t.clips = (t.clips as (Clip | string)[]).flatMap((c) => (typeof c === 'string' ? have.get(c) ?? [] : c));
-      eng.project = m.project; compile(); if (m.project.tracks.some((k) => k.clips.some((c) => c.cutout))) void eng.needCutout()?.then(() => { if (!playing) void still(); }); if (!playing) void still(); break; }
+      eng.project = m.project; compile(); for (const t of m.project.tracks) for (const c of t.clips) if (c.text) wantFonts(c.text.text); // before they are first seen
+      if (m.project.tracks.some((k) => k.clips.some((c) => c.cutout))) void eng.needCutout()?.then(() => { if (!playing) void still(); }); if (!playing) void still(); break; }
     case 'size': view = { w: m.w, h: m.h }; if (!playing && eng.project) void still(); break;
     case 'seek': now = m.t; touched = performance.now(); if (!playing) void still(); break;
     case 'play': touched = performance.now(); if (eng.project) void play(m.t, m.id); break;
