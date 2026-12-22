@@ -49,7 +49,7 @@ export const describe = (s: Seen, trace?: (...x: unknown[]) => void): Omit<Study
   const { f, z, bars } = s, n = f.length, asp = z.w / z.h, whole: Rect = { x0: 0, y0: 0, x1: z.w, y1: z.h }, fps = (n - 1) / Math.max(1e-3, f[n - 1].t - f[0].t), notes: string[] = [], spans: FxSlot[] = [];
   const tAt = (i: number) => (i >= n ? s.duration : i <= 0 ? 0 : f[i].t);
   // A video that is crisp elsewhere makes it easier to say that a part of it was blurred on purpose.
-  s.soft = median(f.filter((_, i) => i % 15 === 7).map((q) => crispOf(q, z, whole))) > 0.85 ? 0.4 : 0.33;
+  s.soft = median(f.filter((_, i) => i % 15 === 7).map((q) => crispOf(q, z, whole))) > 0.85 ? 0.42 : 0.33;
   const inn = fadeOf(f, false), out = fadeOf(f, true);
   let cuts = findShots(f, asp).filter((c) => !(inn && c.at <= f[inn.b].t + 0.05) && !(out && c.b > out.a + 1 && (c.b - c.a > 1 || c.b >= out.b || dist(f[c.a], f[c.b]) < 0.3)));
 
