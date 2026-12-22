@@ -1,0 +1,64 @@
+// Following a face, a person or an object the way somebody does it: point at it, let it run, put things on it. The
+// videos have paths that are known exactly (tests/track/known.mjs), so every place is checked in pixels.
+import path from 'node:path';
+import { imp, load, model, project, put, text } from '../build.mjs';
+import { OUT, sleep } from '../lib.mjs';
+import { H, W, paths, toPicture } from '../../track/known.mjs';
+const phone = (t) => t.d.w <= 860;
+const shot = async (t, n) => { if (process.env.EPIC_SHOT) { await sleep(400); await t.page.screenshot({ path: path.join(OUT, `follow-${t.d.w}-${n}.png`) }); } };
+const seek = async (t, s) => { await t.ev((x) => { epic.player.seek(x); return T.flush(); }, s); await sleep(120); };
+const proj = (t) => t.ev(() => epic.get().project), sel = (t) => t.ev(() => epic.get().sel.at(-1)), byId = (p, id) => model.findClip(p, id)?.clip;
+const panel = async (t, id) => { await t.ev((x, p) => { epic.select(x); epic.set(p ? { sheet: 'i:track', inspect: 'track' } : { inspect: 'track' }); return T.flush(); }, id, phone(t)); await sleep(phone(t) ? 700 : 250); };
+const until = async (t, f, ms, what, ...a) => { const t0 = Date.now(); while (!(await t.ev(f, ...a))) { if (Date.now() - t0 > ms) throw new Error(`waited too long for ${what}: ${JSON.stringify(await t.ev(() => [T.toasts(), document.querySelector('.tk-job')?.textContent, [...document.querySelectorAll('.hint')].map((e) => e.textContent.slice(0, 60))]))}`); await sleep(120); } return Date.now() - t0; };
+const says = (t, s, ms = 60000) => until(t, (x) => document.body.textContent.includes(x), ms, s, s);
+const ran = async (t) => { await sleep(150); const ms = await until(t, () => !document.querySelector('.tk-job'), 150000, 'the run'); await sleep(200); return ms; };
+/** A video over the whole canvas, its Follow panel open at a moment. */
+const film = async (t, name, at = 0.5) => { const [a] = await imp(t, name), p = project([a], W, H), c = put(p, a, { fit: 'cover' }); await load(t, p); await seek(t, at); await panel(t, c.id); return c; };
+/** Where a place of the canvas is on the screen. */
+const spot = (t, x, y) => t.ev((x, y, W, H) => { const b = document.querySelector('.st-frame').getBoundingClientRect(); return { x: b.x + (x / W) * b.width, y: b.y + (y / H) * b.height }; }, x, y, W, H);
+/** How far something drifts on the moving picture it was put on: pixels of the 720 x 1280 canvas, typical and worst. */
+const drift = (q, truth, from, to, mask) => {
+  const [kx, ky] = mask ? ['maskX', 'maskY'] : ['x', 'y'], at = (t) => toPicture(truth, t, (model.keyed(q, kx, t - q.start) + 0.5) * W, (model.keyed(q, ky, t - q.start) + 0.5) * H), all = []; for (let k = Math.ceil(from * 30); k < to * 30; k++) all.push(at(k / 30));
+  const mid = [0, 1].map((i) => all.map((v) => v[i]).sort((a, b) => a - b)[all.length >> 1]), off = all.map((v, i) => Math.hypot(v[0] - mid[0], v[1] - mid[1]) * (W / 512) * truth((Math.ceil(from * 30) + i) / 30)[2]).sort((a, b) => a - b);
+  return { typical: +off[off.length >> 1].toFixed(1), worst: +off.at(-1).toFixed(1), on: mid.map(Math.round) };
+};
+export default {
+  async face(t) {
+    const c = await film(t, 'track-face.mp4'); await says(t, 'Found one face'); await shot(t, '1-found');
+    await t.ui.press(/^follow through the clip/i); await sleep(500); await shot(t, '2-running'); t.measure('ms for 5 s of video, all in', await ran(t)); await says(t, 'Seen all the way through'); await shot(t, '3-tools');
+    await t.ui.press(/^sunglasses/i); await sleep(300); const id = await sel(t), p = await proj(t), q = byId(p, id); await shot(t, '4-glasses');
+    const d = drift(q, paths.one, 0, 5); t.measure('sunglasses', { ...d, keys: q.kf.x.length }); t.check('the sunglasses stay on the eyes', d.typical < 5 && d.worst < 22, d); t.check('as few ordinary keys', q.kf.x.length > 4 && q.kf.x.length < 110 && q.kf.scale.length === q.kf.x.length, q.kf.x.length);
+    t.check('they sit between the eyes', Math.hypot(d.on[0] - 224, d.on[1] - 113) < 14, d.on);
+    await t.ui.press(/^undo/i); t.check('one undo takes them away', !byId(await proj(t), id)); await t.ui.press(/^redo/i); t.check('nothing went out', !t.outside.length, t.outside);
+    await panel(t, c.id); await t.ui.press(/^keep in the middle/i); await sleep(200); const v = byId(await proj(t), c.id); t.check('the clip itself gets keys', v.kf.x.length > 1 && v.kf.x.length < 60, v.kf.x?.length);
+    t.check('no errors', !t.errors.length, t.errors.slice(0, 3));
+  },
+  /** Two faces, a cut, and one that leaves and comes back. */
+  async several(t) {
+    const c = await film(t, 'track-two.mp4', 1); await says(t, 'Tap the one to follow'); const [x, y, s] = paths.right(1), at = await spot(t, (0.5 + x) * W, (0.5 + y - 0.12 * s) * H); await shot(t, '5-two');
+    await t.ui.tap(at.x, at.y); await sleep(150); await t.ui.press(/^follow through the clip/i); await ran(t); await says(t, 'Not seen'); await shot(t, '6-gap');
+    await t.ui.press(/^sunglasses/i); await sleep(300); const q = byId(await proj(t), await sel(t)), d = drift(q, paths.right, 0, 2.45), e = drift(q, paths.gone, 2.55, 2.95); t.measure('the tapped face, then after the cut', { d, e, keys: q.kf.x.length });
+    t.check('it is on the face that was tapped', d.typical < 5 && d.worst < 16, d); t.check('and on the one after the cut', e.typical < 5, e); t.check('hidden while nobody is there', model.keyed(q, 'opacity', 3.6) === 0 && model.keyed(q, 'opacity', 1) === 1 && model.keyed(q, 'opacity', 4.7) === 1, q.kf.opacity);
+    await panel(t, c.id); const p0 = await proj(t); await t.ui.press(/^every face/i, 'switch'); await t.ui.press(/^pixels/i); await sleep(400); const p = await proj(t), fx = p.tracks.flatMap((k) => k.clips).filter((k) => k.kind === 'fx'); t.check('a patch for each person', fx.length >= 3 && fx.length <= 5, fx.length); await shot(t, '7-patches');
+    // The faces are changed, the ground is not.
+    const diff = await t.ev(async (a, b, W, H) => { const q = epic.get().project, out = []; for (const at of [0.4, 1.3, 2.3, 2.7, 4.6]) { T.load(b); const x = await T.pixels(at, 180, 320); T.load(q); const y = await T.pixels(at, 180, 320); let n = 0; for (let i = 0; i < x.length; i += 4) if (Math.abs(x[i] - y[i]) + Math.abs(x[i + 1] - y[i + 1]) + Math.abs(x[i + 2] - y[i + 2]) > 45) n++; out.push([at, +((n / (180 * 320)) * 100).toFixed(1)]); } return out; }, 0, p0, W, H);
+    t.check('every face is covered in every part', diff.every(([, v]) => v > 1.2 && v < 40), diff); t.check('no errors', !t.errors.length, t.errors.slice(0, 3));
+  },
+  /** Drawn by hand, stopped, started again, corrected, and followed on from there. */
+  async object(t) {
+    await film(t, 'track-thing.mp4', 0.5); await t.ui.press(/^object$/i); const [x, y, s] = paths.thing(0.5), z = 108 * s, a = await spot(t, (0.5 + x) * W - z, (0.5 + y) * H - z * 0.8), b = await spot(t, (0.5 + x) * W + z, (0.5 + y) * H + z * 0.8);
+    await t.ui.drag(a.x, a.y, b.x, b.y); await sleep(200); await shot(t, '8-drawn');
+    await t.ui.press(/^follow through the clip/i); await sleep(700); if (await t.ui.box(/^stop$/i)) { await t.ui.press(/^stop$/i); await sleep(200); t.check('Stop ends it', !(await t.ev(() => !!document.querySelector('.tk-job')))); await t.ui.press(/^show on the picture/i).catch(() => {}); await sleep(200); await t.ui.drag(a.x, a.y, b.x, b.y); await sleep(200); await t.ui.press(/^follow through the clip/i); }
+    await ran(t); await t.ui.press(/^a star/i); await sleep(300); const id = await sel(t); let q = byId(await proj(t), id), d = drift(q, paths.thing, 0, 3.9); t.measure('star on the car', { ...d, keys: q.kf.x.length }); t.check('the star stays on the car', d.typical < 9 && d.worst < 40, d);
+    // Moved by hand at 2 s, it goes on from there with the new place and the keys before stay.
+    const was = q.kf.x.filter((k) => k.t < 1.9); await seek(t, 2); await panel(t, id); await shot(t, '9-item'); await t.ui.press(/^follow again from here/i); await ran(t); q = byId(await proj(t), id); const e = drift(q, paths.thing, 2.05, 3.9); t.measure('after following again from 2 s', e);
+    t.check('keys before stay', JSON.stringify(q.kf.x.filter((k) => k.t < 1.9)) === JSON.stringify(was)); t.check('and it still stays on', e.typical < 9 && e.worst < 40, e); t.check('no errors', !t.errors.length, t.errors.slice(0, 3));
+  },
+  /** From the text's own panel: it keeps its place against the face. */
+  async textFollows(t) {
+    const [a] = await imp(t, 'track-face.mp4'), p = project([a], W, H); put(p, a, { fit: 'cover' }); const w = text(p, 'HELLO', { start: 1, dur: 3, y: -0.3, x: 0 }, { size: 60 }); await load(t, p); await seek(t, 1.5); await panel(t, w.id); await says(t, 'Found one face'); await shot(t, '10-text');
+    await t.ui.press(/^follow through the clip/i); await ran(t); const q = byId(await proj(t), w.id), d = drift(q, paths.one, 1, 4); t.measure('text', { ...d, keys: q.kf.x?.length }); t.check('the text stays above the face', q.kf.x?.length > 3 && d.typical < 9 && d.worst < 35, d);
+    t.check('it stands where it was put', Math.abs(model.keyed(q, 'y', 0.5) + 0.3) < 0.006 && Math.abs(model.keyed(q, 'x', 0.5)) < 0.01, [model.keyed(q, 'x', 0.5), model.keyed(q, 'y', 0.5)]);
+    await t.ui.press(/^stop following/i); const z = byId(await proj(t), w.id); t.check('Stop following leaves it in place', !z.kf.x && !z.follow, z.kf); t.check('no errors', !t.errors.length, t.errors.slice(0, 3));
+  },
+};

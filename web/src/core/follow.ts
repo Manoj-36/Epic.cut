@@ -185,9 +185,20 @@ export const attach = (p: Project, item: Clip, c: Clip, path: Path, how: How, at
   return n;
 };
 
+/** Fills what was not seen, shot by shot: evenly between two sightings, else the nearest one. A face that is hidden must not show for the moment it takes to find it again. */
+export const bridge = (rows: Row[]): Row[] => {
+  const out = rows.map((r) => ({ ...r }));
+  for (let i = 0; i < out.length; i++) {
+    if (out[i].s) continue;
+    let a = i, b = i; while (a > 0 && !out[a].cut && !out[a].s) a--; while (b < out.length - 1 && !out[b + 1].cut && !out[b].s) b++;
+    const l = out[a].s, r = out[b].s; if (l || r) out[i].s = l && r ? (l.map((v, k) => v + ((r[k] - v) * (out[i].t - out[a].t)) / (out[b].t - out[a].t)) as Spot) : l ?? r;
+  }
+  return out;
+};
+
 /** Makes the mask of an effect layer follow, `grow` times as large as the thing. */
 export const attachRegion = (p: Project, fx: Clip, c: Clip, path: Path, how: How, grow: number, from = -1): number => {
-  const rows = rowsOf(p, c, path, fx.start + Math.max(0, from), clipEnd(fx)), s = rows.find((r) => r.s)?.s; if (!s) return 0;
+  const seenRows = rowsOf(p, c, path, fx.start + Math.max(0, from), clipEnd(fx)), rows = how.hide ? seenRows : bridge(seenRows), s = rows.find((r) => r.s)?.s; if (!s) return 0;
   const m = Math.min(p.width, p.height) * TOL * 1.5, props: KfProp[] = ['maskX', 'maskY', 'maskW', 'maskH'], slack = [m / p.width, m / p.height, (2 * m) / p.width, (2 * m) / p.height];
   if (how.turn) { props.push('maskR'); slack.push((m * 2) / sizeOf(s) / RAD); }
   const n = writeKeys(fx, props, rows.map((r) => ({ t: r.t, cut: r.cut, v: r.s && [r.s[0] / p.width - 0.5, r.s[1] / p.height - 0.5, clamp((r.s[2] * grow) / p.width, 0.01, 3), clamp((r.s[3] * grow) / p.height, 0.01, 3), ...(how.turn ? [r.s[4]] : [])] })), slack, from);

@@ -62,6 +62,8 @@ const find = async (m: Extract<ToTrack, { type: 'find' }>) => {
   return out.map((b) => b.map((x) => x / r.k) as Box);
 };
 
+/** The first pictures of a shot can be too rough to find anything in. Up to three at its start and end take the place next to them. */
+const edges = (l: (Spot | null)[]) => { const a = l.findIndex(Boolean), b = l.findLastIndex(Boolean); if (a > 0 && a <= 3) l.fill(l[a], 0, a); if (b >= 0 && l.length - 1 - b <= 3) l.fill(l[b], b + 1); return l; };
 /** Samples where each shot begins. */
 const shotsOf = (t: number[], cuts: number[]) => { const half = t.length > 1 ? (t[t.length - 1] - t[0]) / (t.length - 1) / 2 : 0, out = [0]; for (const c of cuts) { const i = t.findIndex((x) => x > c - half); if (i > out[out.length - 1] && i < t.length) out.push(i); } return out; };
 
@@ -72,7 +74,7 @@ const track = async (m: Extract<ToTrack, { type: 'track' }>): Promise<{ found: F
   let total = s.use.length, done = 0, t0 = 0, n0 = 0, told = 0;
   const tick = () => { const now = performance.now(); done++; if (done === 4) { t0 = now; n0 = done; } if (now - told > 120) { told = now; post({ type: 'stage', id: m.id, stage: 'track', done, total, ms: done > n0 + 3 && t0 ? (now - t0) / (done - n0) : undefined }); } };
   const last = (k: number) => (shots[k + 1] ?? s.t.length) - 1, inShot = (k: number) => marks.filter((q) => q.i >= shots[k] && q.i <= last(k));
-  const add = (shot: number, from: number, parts: Record<string, (Spot | null)[]>) => { for (const k in parts) parts[k] = steady(parts[k]); people.push({ shot, from, parts }); };
+  const add = (shot: number, from: number, parts: Record<string, (Spot | null)[]>) => { for (const k in parts) parts[k] = edges(steady(parts[k])); people.push({ shot, from, parts }); };
   const scaled = (q: Spot, k: number): Spot => [q[0] / k, q[1] / k, q[2] / k, q[3] / k, q[4]];
 
   if (m.what === 'face') {

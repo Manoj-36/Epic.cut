@@ -44,7 +44,11 @@ describe('following', () => {
   });
   it('covers the face with a patch all the time, also while it is not seen', () => {
     const { p, c } = film(), fx = F.patch(p, c, pathOf(at, 6, [0], [2, 3]), HOW, 'blur')!; expect(fx.kf.opacity).toBeUndefined(); expect(fx.follow!.hide).toBe(false);
-    for (let k = 0; k < 170; k++) { const t = k / FPS; if (t >= 2 && t < 3) continue; const s = F.onCanvas(p, c, at(t), t)!; expect(Math.abs((keyed(fx, 'maskX', t) + 0.5) * W - s[0])).toBeLessThan(4); expect(keyed(fx, 'maskW', t) * W).toBeGreaterThan(s[2] * 1.35); }
+    for (let k = 0; k < 170; k++) { const t = k / FPS; if (t >= 2 && t < 3) { expect(keyed(fx, 'maskX', t)).toBeGreaterThan(-0.9); continue; } const s = F.onCanvas(p, c, at(t), t)!; expect(Math.abs((keyed(fx, 'maskX', t) + 0.5) * W - s[0])).toBeLessThan(4); expect(keyed(fx, 'maskW', t) * W).toBeGreaterThan(s[2] * 1.35); }
+  });
+  it('has the patch in place from the first picture after a cut', () => {
+    const f = (t: number): F.Spot => (t < 3 - 1e-6 ? [500, 300, 100, 100, 0] : [800, 400, 100, 100, 0]), { p, c } = film(), fx = F.patch(p, c, pathOf(f, 6, [0, 90], [3, 3.4]), HOW, 'pixel')!, s = F.onCanvas(p, c, f(4), 4)!;
+    expect(Math.abs((keyed(fx, 'maskX', 3.001) + 0.5) * W - s[0])).toBeLessThan(2); expect((keyed(fx, 'maskX', 2.99) + 0.5) * W).toBeLessThan(s[0] - 150);
   });
   it('keeps the thing in the middle without a bare edge', () => {
     const { p, c } = film(); F.keepMiddle(p, c, pathOf(), 1.2, 0.2); const w = (1280 / 720) * H * 1.2; let far = 0;
