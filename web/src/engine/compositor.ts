@@ -1,10 +1,11 @@
 // WebGL2 compositor. Draws a project at a moment into a canvas, from pictures handed to it.
-import { type Clip, type Project, assetOf, clamp, clipEnd, mainTrack } from '../core/model.ts';
+import { type Clip, type Grade, type Project, assetOf, clamp, clipEnd, live, mainTrack } from '../core/model.ts';
 import { EFFECTS, lookOf } from '../core/catalog.ts';
 import { type Pose, fitted, pose } from '../core/geometry.ts';
+import { SIZE, type Table, bake, graded } from '../core/grade.ts';
 import { STICKER_PX, type TextLayout, drawSticker, drawText, layoutText, needsFrames } from './text.ts';
 import { Cutout } from './cutout.ts';
-import { COPY, DOWN, FX, GRAD, LAYER, QUAD, TRANS, UP, fxSource, transSource } from './shaders.ts';
+import { COPY, DOWN, FX, GRAD, QUAD, TRANS, UP, fxSource, layerSource, transSource } from './shaders.ts';
 
 export type Img = VideoFrame | ImageBitmap | OffscreenCanvas | null; // null: keep the texture already uploaded
 export interface Picture { img: Img; w: number; h: number; rotation: number; key: string }
@@ -16,6 +17,8 @@ interface Prog { p: WebGLProgram; u: Record<string, WebGLUniformLocation | null>
 
 const hex = (s: string): [number, number, number] => { const v = parseInt(s.slice(1, 7), 16) || 0; return [(v >> 16) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255]; };
 const MASKS = ['none', 'linear', 'mirror', 'circle', 'rect', 'heart', 'star'];
+/** Blends that need to read the picture underneath, in the order the shader numbers them. */
+const DEEP: Clip['blend'][] = ['overlay', 'softlight', 'hardlight', 'dodge', 'burn', 'difference'];
 const FULL = new Float32Array([2, 0, 0, 0, 2, 0, -1, -1, 1]);
 /** Effects an animation borrows. */
 const needs = (c: Clip) => { const s = c.animIn + c.animOut + c.animLoop; return [...(/focus|whip|rush|soft/.test(s) ? ['blur'] : []), ...(/glitch/.test(s) ? ['glitch'] : [])]; };
@@ -30,6 +33,10 @@ void main(){ vec2 c=mix(a,1.-a,u_flip); c=vec2(mix(u_crop.x,u_crop.z,c.x),mix(u_
 const PLAIN = `#version 300 es
 precision highp float; in vec2 q; out vec4 o; uniform sampler2D u_tex; uniform float u_op;
 void main(){ o=texture(u_tex,q)*u_op; }`;
+/** The same with one colour lookup, for clips whose only colour work is a grade. */
+const PLAIN_T = `#version 300 es
+precision highp float; in vec2 q; out vec4 o; uniform sampler2D u_tex; uniform highp sampler3D u_lut; uniform float u_op,u_lutK;
+void main(){ vec4 s=texture(u_tex,q); vec3 c=s.a>0.?s.rgb/s.a:vec3(0); c=mix(c,texture(u_lut,c*(32./33.)+.5/33.).rgb,u_lutK); o=vec4(c*s.a,s.a)*u_op; }`;
 const COLOR = [36064]; // COLOR_ATTACHMENT0
 const M = new Float32Array(9); // the matrix being set, reused for every layer
 const jsons = new WeakMap<object, string>();
@@ -42,6 +49,9 @@ export class Compositor {
   private fbos = new Map<string, Fbo>();
   private texs = new Map<string, Tex & { used: number }>();
   private texts = new Map<string, { L: TextLayout; canvas: OffscreenCanvas; used: number }>();
+  private grades = new Map<string, { t: WebGLTexture; used: number }>();
+  /** Colour tables from files, by id. */
+  tables = new Map<string, Table>();
   private frame = 0;
   private swept = 0;
   private W = 0;
@@ -71,11 +81,12 @@ export class Compositor {
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
     gl.disable(gl.DEPTH_TEST);
-    for (const [n, f] of [['layer', LAYER], ['copy', COPY], ['grad', GRAD]] as const) this.prog(n, f);
+    this.layerProg(false, false); this.prog('copy', COPY); this.prog('grad', GRAD);
   }
 
-  private reset() { this.screen = null; this.fences = []; this.progs.clear(); this.fbos.clear(); this.texs.clear(); this.pbo = null; this.glow = false; this.canvas.width = 1; }
+  private reset() { this.screen = null; this.fences = []; this.progs.clear(); this.fbos.clear(); this.texs.clear(); this.grades.clear(); this.pbo = null; this.glow = false; this.canvas.width = 1; }
 
+  private layerProg(table: boolean, back: boolean) { return this.prog(table ? (back ? 'layerTB' : 'layerT') : back ? 'layerB' : 'layer', () => layerSource(table, back)); }
   private fx(id: string) { return this.prog('fx:' + id, () => fxSource(id)); }
   private trans(id: string) { const k = TRANS[id] ? id : 'mix'; return this.prog('tr:' + k, () => transSource(k)); }
 
@@ -83,6 +94,9 @@ export class Compositor {
   private *cold(p: Project | null) {
     for (const [n, s] of [['down', DOWN], ['up', UP]] as const) if (!this.progs.has(n)) yield () => this.prog(n, s);
     if (p) for (const t of p.tracks) for (const c of t.clips) {
+      if (graded(c.grade) && !this.progs.has('layerT')) yield () => this.layerProg(true, false);
+      if (graded(c.grade) && !this.progs.has('plainT')) yield () => this.prog('plainT', PLAIN_T, PLAIN_V);
+      if (DEEP.includes(c.blend) && !this.progs.has(graded(c.grade) ? 'layerTB' : 'layerB')) yield () => this.layerProg(graded(c.grade), true);
       if (c.trans && !this.progs.has('tr:' + (TRANS[c.trans.id] ? c.trans.id : 'mix'))) { const id = c.trans.id; yield () => this.trans(id); }
       for (const id of [c.effect, ...needs(c)]) if (FX[id] && !this.progs.has('fx:' + id)) yield () => this.fx(id);
     }
@@ -254,6 +268,34 @@ export class Compositor {
     return f;
   }
 
+  /** The baked colour table of a grade. Clips with the same grade share one, and nothing is made anew while it stays the same. */
+  private table(g: Grade): WebGLTexture {
+    const gl = this.gl, id = g.lut?.id, file = id ? this.tables.get(id) ?? null : null, key = file ? styleKey(g) : `${styleKey(g)}-`;
+    let e = this.grades.get(key);
+    if (!e) {
+      let old = ''; // the one unused for longest makes room
+      if (this.grades.size >= 8) for (const [k, x] of this.grades) if (x.used < this.frame && (!old || x.used < this.grades.get(old)!.used)) old = k;
+      gl.activeTexture(gl.TEXTURE2);
+      if (old) { e = this.grades.get(old)!; this.grades.delete(old); gl.bindTexture(gl.TEXTURE_3D, e.t); } else {
+        e = { t: gl.createTexture()!, used: 0 };
+        gl.bindTexture(gl.TEXTURE_3D, e.t); gl.texStorage3D(gl.TEXTURE_3D, 1, gl.RGBA8, SIZE, SIZE, SIZE);
+        for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_R, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_3D, k, v);
+      }
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.texSubImage3D(gl.TEXTURE_3D, 0, 0, 0, 0, SIZE, SIZE, SIZE, gl.RGBA, gl.UNSIGNED_BYTE, bake(g, file, (this.baked ??= new Uint8Array(SIZE ** 3 * 4))));
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+      this.grades.set(key, e);
+    }
+    e.used = this.frame;
+    return e.t;
+  }
+  private baked: Uint8Array<ArrayBuffer> | null = null;
+  private bindTable(p: Prog, c: Clip) {
+    const gl = this.gl, t = this.table(c.grade!);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_3D, t);
+    gl.uniform1i(p.u.u_lut, 2); gl.uniform1f(p.u.u_lutK, c.adjustAmount ?? 1);
+  }
+
   private blend(mode: Clip['blend']) {
     const gl = this.gl;
     gl.enable(gl.BLEND);
@@ -269,11 +311,20 @@ export class Compositor {
   }
 
   /** Draws one quad with the layer shader. Sizes and centre in target pixels. */
-  private layer(tex: Tex, c: Clip, po: Pose, w: number, h: number, W: number, H: number, time: number, o: { rotation?: number; cut?: { t: WebGLTexture } | null; plain?: boolean; full?: boolean; lift?: boolean }) {
+  private layer(tex: Tex, c: Clip, po: Pose, w: number, h: number, W: number, H: number, time: number, o: { rotation?: number; cut?: { t: WebGLTexture } | null; plain?: boolean; full?: boolean; lift?: boolean; mix?: boolean }) {
     const gl = this.gl;
     if (this.simple(c, po, o)) { this.plain(tex, c, po, w, h, W, H, o); return; }
-    const p = this.prog('layer', LAYER), u = p.u;
+    const tab = graded(c.grade), deep = o.mix ? DEEP.indexOf(c.blend) : -1;
+    if (deep >= 0) { // a copy of what is underneath, since a shader cannot read what it draws on
+      const from = this.target!, f = this.fbo('back', from.w, from.h);
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, from.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, f.f);
+      gl.disable(gl.BLEND); gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+      this.into(from); gl.enable(gl.BLEND);
+    }
+    const p = this.layerProg(tab, deep >= 0), u = p.u;
     gl.useProgram(p.p);
+    if (tab) this.bindTable(p, c);
+    if (deep >= 0) { this.bind(3, this.fbos.get('back')!.t); gl.uniform1i(u.u_back, 3); gl.uniform1i(u.u_mode, deep); }
     this.bind(0, tex.t);
     gl.uniform1i(u.u_tex, 0);
     this.bind(1, o.cut?.t ?? tex.t); gl.uniform1i(u.u_cut, 1); gl.uniform1i(u.u_cutOn, o.cut ? 1 : 0);
@@ -282,7 +333,7 @@ export class Compositor {
     gl.uniform2f(u.u_flip, c.flipH && !o.full ? 1 : 0, c.flipV && !o.full ? 1 : 0);
     gl.uniform1f(u.u_rot, (o.rotation ?? 0) / 90);
     gl.uniform1f(u.u_op, po.opacity); gl.uniform1f(u.u_time, time);
-    const k = lookOf(c.adjust, c.filter, c.filterAmount);
+    const k = lookOf(c.adjust, c.filter, c.filterAmount, c.adjustAmount);
     const on = k.mono || k.sh.some(Boolean) || k.hi.some(Boolean) || k.exposure || k.contrast || k.saturation || k.temp || k.tint || k.highlights || k.shadows || k.fade || k.vignette || k.sharpen || k.grain;
     gl.uniform1i(u.u_adj, on ? 1 : 0);
     gl.uniform4f(u.u_a, k.exposure, k.contrast, k.saturation, k.temp);
@@ -309,15 +360,16 @@ export class Compositor {
   }
 
   private simple(c: Clip, po: Pose, o: { cut?: { t: WebGLTexture } | null; plain?: boolean; full?: boolean }) {
-    if (c.blend === 'darken') return false;
+    if (c.blend === 'darken' || DEEP.includes(c.blend)) return false;
     if (o.cut || (c.filter && c.filterAmount > 0) || (c.chroma.on && !o.plain) || (c.mask.shape !== 'none' && !o.full)) return false;
     if (po.reveal[0] || po.reveal[1] || po.reveal[2] < 1 || po.reveal[3] < 1) return false;
     for (const k in c.adjust) if (c.adjust[k as keyof typeof c.adjust]) return false;
     return true;
   }
   private plain(tex: Tex, c: Clip, po: Pose, w: number, h: number, W: number, H: number, o: { rotation?: number; plain?: boolean; full?: boolean }) {
-    const gl = this.gl, p = this.prog('plain', PLAIN, PLAIN_V), u = p.u;
+    const gl = this.gl, tab = graded(c.grade), p = tab ? this.prog('plainT', PLAIN_T, PLAIN_V) : this.prog('plain', PLAIN, PLAIN_V), u = p.u;
     gl.useProgram(p.p);
+    if (tab) this.bindTable(p, c);
     this.bind(0, tex.t);
     gl.uniform1i(u.u_tex, 0);
     if (o.plain) gl.uniform4f(u.u_crop, 0, 0, 1, 1); else gl.uniform4f(u.u_crop, c.crop.l, c.crop.t, 1 - c.crop.r, 1 - c.crop.b);
@@ -333,12 +385,13 @@ export class Compositor {
     const gl = this.gl, [w, h] = this.cutout!.size;
     const f = this.fbo('seg', w, h);
     this.into(f, [0, 0, 0, 1]); gl.disable(gl.BLEND);
-    const bare: Clip = { ...c, adjust: ZERO, filter: '', flipH: false, flipV: false, mask: { ...c.mask, shape: 'none' }, chroma: { ...c.chroma, on: false } };
+    const bare: Clip = { ...c, adjust: ZERO, grade: undefined, blend: 'normal', filter: '', flipH: false, flipV: false, mask: { ...c.mask, shape: 'none' }, chroma: { ...c.chroma, on: false } };
     this.layer(tex, bare, { cx: 0.5, cy: 0.5, sx: 1, sy: 1, rot: 0, opacity: 1, blur: 0, glitch: 0, reveal: [0, 0, 1, 1], letters: null }, w, h, w, h, 0, { rotation: pic.rotation, plain: true });
     return { t: this.cutout!.mask(c.id, pic.key, t, f.t) };
   }
 
   private media(c: Clip, pic: Picture, t: number, W: number, H: number, k: number, forcePose?: Pose) {
+    c = live(c, clamp(t - c.start, 0, c.dur));
     const po = forcePose ?? pose(c, t);
     if (po.opacity <= 0 || !po.sx || !po.sy) return;
     let tex: Tex = this.upload(c.id, pic.img, pic.key, pic.w, pic.h);
@@ -357,7 +410,7 @@ export class Compositor {
       const f = this.fbo(c.id + ':pre', Math.max(2, Math.abs(w * po.sx * s)), Math.max(2, Math.abs(h * po.sy * s)));
       this.into(f, [0, 0, 0, 0]);
       this.gl.disable(this.gl.BLEND);
-      const bare = { ...c, adjust: ZERO, filter: '', mask: { ...c.mask, shape: 'none' as const } };
+      const bare = { ...c, adjust: ZERO, grade: undefined, blend: 'normal' as const, filter: '', mask: { ...c.mask, shape: 'none' as const } };
       this.layer(tex, bare, { ...po, cx: 0.5, cy: 0.5, sx: 1, sy: 1, rot: 0, opacity: 1, reveal: [0, 0, 1, 1] }, f.w, f.h, f.w, f.h, time, { rotation, cut });
       tex = f; rotation = 0; usedCut = null;
       if (fx) tex = this.effect(c.effect, c.effectAmount, tex, time, c.id + ':a');
@@ -367,10 +420,11 @@ export class Compositor {
     }
     this.into(this.target!);
     this.blend(c.blend);
-    this.layer(tex, clip, po, w, h, W, H, time, { rotation, cut: usedCut, lift: c.blend === 'darken' });
+    this.layer(tex, clip, po, w, h, W, H, time, { rotation, cut: usedCut, lift: c.blend === 'darken', mix: true });
   }
 
   private textLayer(c: Clip, t: number, W: number, H: number, k: number, project: Project) {
+    c = live(c, clamp(t - c.start, 0, c.dur));
     const po = pose(c, t);
     if (po.opacity <= 0) return;
     let canvas: OffscreenCanvas, key: string, w: number, h: number;
@@ -406,7 +460,7 @@ export class Compositor {
     if (po.glitch > 0) tex = this.effect('glitch', po.glitch, tex, time, c.id + ':c');
     this.into(this.target!);
     this.blend(c.blend);
-    this.layer(tex, c, po, w, h, W, H, time, { plain: true, lift: c.blend === 'darken' });
+    this.layer(tex, c, po, w, h, W, H, time, { plain: true, lift: c.blend === 'darken', mix: true });
   }
 
   private target: Fbo | null = null;
@@ -484,6 +538,7 @@ export class Compositor {
     const cs = main.hidden ? [] : main.clips;
     // A transition spans the cut, half on each side.
     let A: Clip | null = null, B: Clip | null = null, prog = 0, trans = '';
+    const seen = (c: Clip | null) => (c?.off ? null : c);
     for (let i = 0; i < cs.length; i++) {
       const c = cs[i];
       if (c.trans && i > 0 && t >= c.start - c.trans.dur / 2 && t < c.start + c.trans.dur / 2) { A = cs[i - 1]; B = c; prog = (t - c.start) / c.trans.dur + 0.5; trans = c.trans.id; break; }
@@ -501,7 +556,7 @@ export class Compositor {
         const small = this.fbo('bgsrc', W / 6, H / 6);
         this.into(small, [0, 0, 0, 1]); gl.disable(gl.BLEND);
         const turned = pic.rotation % 180 !== 0;
-        const cov: Clip = { ...c, fit: 'cover', effect: '', mask: { ...c.mask, shape: 'none' }, chroma: { ...c.chroma, on: false } };
+        const cov: Clip = { ...c, fit: 'cover', effect: '', blend: 'normal', mask: { ...c.mask, shape: 'none' }, chroma: { ...c.chroma, on: false } };
         const [w, h] = fitted(cov, turned ? pic.h : pic.w, turned ? pic.w : pic.h, small.w, small.h);
         this.layer(src, cov, { cx: 0.5, cy: 0.5, sx: 1.1, sy: 1.1, rot: 0, opacity: 1, blur: 0, glitch: 0, reveal: [0, 0, 1, 1], letters: null }, w, h, small.w, small.h, 0, { rotation: pic.rotation });
         const b = this.blur(small.t, small.w, small.h, 0.7, 'bg');
@@ -512,22 +567,23 @@ export class Compositor {
     };
     if (A && B) {
       const fa = this.fbo('ta', W, H), fb = this.fbo('tb', W, H);
-      scene(A, fa); scene(B, fb);
+      scene(seen(A), fa); scene(seen(B), fb);
       const tr = this.trans(trans);
       this.into(screen); gl.disable(gl.BLEND); gl.useProgram(tr.p);
       this.bind(0, fa.t); this.bind(1, fb.t);
       gl.uniform1i(tr.u.A, 0); gl.uniform1i(tr.u.B, 1);
       gl.uniform1f(tr.u.p, clamp(prog, 0, 1)); gl.uniform2f(tr.u.u_res, W, H);
       this.draw(tr, FULL);
-    } else scene(A, screen);
+    } else scene(seen(A), screen);
 
     for (const tk of p.tracks) {
       if (tk.kind === 'main' || tk.kind === 'audio' || tk.hidden) continue;
-      for (const c of tk.clips) {
-        if (t < c.start || t >= clipEnd(c)) continue;
+      for (let c of tk.clips) {
+        if (t < c.start || t >= clipEnd(c) || c.off) continue;
         this.target = screen;
         if (c.kind === 'text' || c.kind === 'sticker') this.textLayer(c, t, W, H, k, p);
         else if (c.kind === 'fx') {
+          c = live(c, t - c.start);
           let tex: Tex = screen;
           if (c.effect) tex = this.effect(c.effect, c.effectAmount * pose(c, t).opacity, tex, t - c.start, 'layer');
           const out = this.fbo(screen.key === 'main' ? 'alt' : 'main', W, H);

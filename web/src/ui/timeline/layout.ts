@@ -1,5 +1,5 @@
 // Where things sit on the timeline: rows, snap points, free slots. Pure functions over the project.
-import { type Clip, type Project, type Track, type TrackKind, clipEnd, isTimed, KF_PROPS, spanFraction, stretch } from '../../core/model.ts';
+import { type Clip, type Project, type Track, type TrackKind, clipEnd, isTimed, KF_PROPS, stretch, timelineTime } from '../../core/model.ts';
 import type { Sound } from '../store.ts';
 
 export interface Row { id: string; kind: TrackKind; y: number; h: number; track: Track }
@@ -20,16 +20,6 @@ export const rowsOf = (p: Project, phone: boolean): Row[] => {
   return out;
 };
 export const rowsHeight = (rows: Row[]) => (rows.length ? rows[rows.length - 1].y + rows[rows.length - 1].h : 0);
-
-/** Timeline time at which a clip shows source second `s`. */
-export const timelineTime = (c: Clip, s: number) => {
-  let u = (s - c.in) / (c.span || 1);
-  if (c.reverse) u = 1 - u;
-  if (!c.curve) return c.start + u * c.dur;
-  let lo = 0, hi = c.dur;
-  for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2; if (spanFraction(c, m) < u) lo = m; else hi = m; }
-  return c.start + lo;
-};
 
 const none: number[] = [];
 const beatCache = new WeakMap<Clip, { from: number[]; at: number[] }>();

@@ -1,29 +1,43 @@
 // Edits. Each one changes a draft project in place; the store clones before calling.
 import {
   type Asset, type Clip, type KfProp, type Project, type Track, type TrackKind,
-  clamp, clipEnd, cutKeys, findClip, isTimed, KF_PROPS, mainTrack, newClip, newTrack, retime, spanFraction, stretch, uid,
+  clamp, clipEnd, cutKeys, findClip, isTimed, KF_PROPS, mainTrack, newClip, newTrack, projectDuration, putBase, retime, spanFraction, stretch, uid,
 } from './model.ts';
+import { attached } from './link.ts';
 
 export const MIN = 0.1;
 
-/** The main track has no gaps: clips always sit end to end. Empty extra tracks are dropped. */
+/** Whether the main track closes up by itself. With the switch off it behaves like any other track. */
+const packs = (p: Project, t: Track) => t.kind === 'main' && !p.gaps;
+
+/** Main clips sit end to end, or only never overlap when gaps are allowed. Empty extra tracks are dropped. */
 export const normalize = (p: Project) => {
   const main = mainTrack(p);
+  if (p.gaps) main.clips = [...main.clips].sort((a, b) => a.start - b.start);
   let t = 0;
   // Changed clips are replaced, never written to: the others may be shared with an older version of the project.
-  main.clips = main.clips.map((c) => { const at = t; t += c.dur; return c.start === at ? c : { ...c, start: at }; });
+  main.clips = main.clips.map((c) => { const at = p.gaps ? Math.max(t, c.start) : t; t = at + c.dur; return c.start === at ? c : { ...c, start: at }; });
   if (main.clips[0]?.trans) main.clips[0] = { ...main.clips[0], trans: null };
   for (let i = 1; i < main.clips.length; i++) {
     const c = main.clips[i];
     if (!c.trans) continue;
+    if (c.start - clipEnd(main.clips[i - 1]) > 1e-3) { main.clips[i] = { ...c, trans: null }; continue; } // nothing to come from
     const dur = clamp(c.trans.dur, 0.1, Math.min(main.clips[i - 1].dur, c.dur) * 0.9);
     if (dur !== c.trans.dur) main.clips[i] = { ...c, trans: { ...c.trans, dur } };
   }
   p.tracks = p.tracks.filter((x) => x.kind === 'main' || x.clips.length);
+  lonely(p);
   for (const x of p.tracks) if (x.kind !== 'main') x.clips.sort((a, b) => a.start - b.start);
   const order: Record<TrackKind, number> = { main: 0, overlay: 1, fx: 2, text: 3, audio: 4 };
   p.tracks = p.tracks.map((x, i) => ({ x, i })).sort((a, b) => order[a.x.kind] - order[b.x.kind] || a.i - b.i).map((o) => o.x);
   return p;
+};
+
+/** A group of one is no group. */
+const lonely = (p: Project) => {
+  let n: Map<string, number> | null = null;
+  for (const t of p.tracks) for (const c of t.clips) if (c.group) { n ??= new Map(); n.set(c.group, (n.get(c.group) ?? 0) + 1); }
+  if (n) for (const t of p.tracks) for (let i = 0; i < t.clips.length; i++) { const c = t.clips[i]; if (c.group && n.get(c.group) === 1) { const { group: _, ...rest } = c; t.clips[i] = rest; } }
 };
 
 export const trackKindFor = (c: Clip): TrackKind =>
@@ -54,10 +68,17 @@ export const insertIndexAt = (p: Project, t: number) => {
   return i;
 };
 
+/** Puts a clip into the main track before clip number `i`. Where gaps are allowed it starts at `at` if it can. */
+const putMain = (p: Project, c: Clip, i: number, at: number) => {
+  const cs = mainTrack(p).clips, from = i > 0 && cs.length ? clipEnd(cs[Math.min(i, cs.length) - 1]) : 0;
+  if (p.gaps) c.start = clamp(at, from, cs[i]?.start ?? Infinity);
+  cs.splice(i, 0, c);
+};
+
 export const addAsset = (p: Project, a: Asset, at: number, to: 'main' | 'overlay' | 'audio' = a.kind === 'audio' ? 'audio' : 'main', index?: number) => {
   if (!p.assets.some((x) => x.id === a.id)) p.assets.push(a);
   const c = clipFromAsset(a);
-  if (to === 'main' && a.kind !== 'audio') mainTrack(p).clips.splice(index ?? insertIndexAt(p, at), 0, c);
+  if (to === 'main' && a.kind !== 'audio') putMain(p, c, index ?? insertIndexAt(p, at), Math.min(at, projectDuration(p)));
   else { c.start = at; if (to === 'overlay') c.scale = 0.5; place(p, c); }
   return c.id;
 };
@@ -109,7 +130,9 @@ export const split = (p: Project, id: string, t: number): string | null => {
   return b.id;
 };
 
+/** Takes clips out, and with them what lies wholly over the main ones when clips are linked. */
 export const remove = (p: Project, ids: string[]) => {
+  ids = [...ids, ...attached(p, ids)];
   for (const t of p.tracks) t.clips = t.clips.filter((c) => !ids.includes(c.id));
 };
 
@@ -118,7 +141,7 @@ export const trim = (p: Project, id: string, edge: 'l' | 'r', d: number): number
   const f = findClip(p, id);
   if (!f) return 0;
   const { clip: c, track } = f;
-  const main = track.kind === 'main';
+  const main = packs(p, track);
   const sorted = track.clips.filter((x) => x.id !== id);
   if (!main) {
     const prev = Math.max(0, ...sorted.filter((x) => clipEnd(x) <= c.start + 1e-3).map(clipEnd));
@@ -157,14 +180,15 @@ export const move = (p: Project, id: string, start: number, trackId?: string | '
   const f = findClip(p, id);
   if (!f) return;
   const { clip: c, track } = f;
-  if (trackId === 'main' || (track.kind === 'main' && trackId === undefined)) {
+  if (trackId === 'main' || (track.kind === 'main' && (trackId === undefined || trackId === track.id))) {
     if (c.kind !== 'video' && c.kind !== 'image') return;
     track.clips.splice(f.index, 1);
     const cs = mainTrack(p).clips;
     let i = index;
-    if (i === undefined) { i = 0; let t = 0; while (i < cs.length && start + c.dur / 2 > t + cs[i].dur / 2) { t += cs[i].dur; i++; } }
+    if (i === undefined) i = p.gaps ? insertIndexAt(p, start + c.dur / 2) : 0;
+    if (index === undefined && !p.gaps) { let t = 0; while (i < cs.length && start + c.dur / 2 > t + cs[i].dur / 2) { t += cs[i].dur; i++; } }
     if (track.kind !== 'main') c.scale = c.scale === 0.5 ? 1 : c.scale;
-    cs.splice(i, 0, c);
+    putMain(p, c, i, start);
     return;
   }
   start = Math.max(0, start);
@@ -185,7 +209,7 @@ export const duplicate = (p: Project, id: string) => {
   if (!f) return null;
   const c: Clip = structuredClone(f.clip);
   c.id = uid(); c.trans = null;
-  if (f.track.kind === 'main') f.track.clips.splice(f.index + 1, 0, c);
+  if (f.track.kind === 'main') { c.start = clipEnd(f.clip); f.track.clips.splice(f.index + 1, 0, c); }
   else { c.start = clipEnd(f.clip); place(p, c, f.track.id); }
   return c.id;
 };
@@ -197,7 +221,7 @@ export const freeze = (p: Project, id: string, t: number, src: number) => {
   const right = split(p, id, t);
   const at = p.tracks.find((x) => x.id === f.track.id)!;
   const i = at.clips.findIndex((c) => c.id === (right ?? id));
-  const still = { ...base, id: uid(), still: true, in: src, span: 0, dur: 2, speed: 1, curve: null, reverse: false, kf: {}, trans: null, animIn: '', animOut: '', muted: true, start: t };
+  const still = { ...base, id: uid(), still: true, in: src, span: 0, dur: 2, speed: 1, curve: null, reverse: false, kf: {}, trans: null, animIn: '', animOut: '', muted: true, start: !right && t <= base.start + base.dur / 2 ? base.start : t };
   if (f.track.kind === 'main') at.clips.splice(right || t > base.start + base.dur / 2 ? (right ? i : i + 1) : i, 0, still);
   else {
     // Too close to an end to cut: the still goes before or after the whole clip.
@@ -250,7 +274,7 @@ export const removeKeysAt = (c: Clip, local: number, tol = 0.05) => {
     if (!ks) continue;
     const left = ks.filter((k) => Math.abs(k.t - local) >= tol);
     if (left.length) c.kf[prop] = left;
-    else { if (left.length !== ks.length) c[prop] = ks[0].v; delete c.kf[prop]; }
+    else { if (left.length !== ks.length) putBase(c, prop, ks[0].v); delete c.kf[prop]; }
   }
 };
 
@@ -258,7 +282,7 @@ export const keyTimes = (c: Clip) => [...new Set(KF_PROPS.flatMap((k) => c.kf[k]
 
 /** Sets a property: writes a keyframe when the property is already animated, else the plain value. */
 export const setProp = (c: Clip, prop: KfProp, v: number, local: number) => {
-  if (c.kf[prop]?.length) setKey(c, prop, clamp(local, 0, c.dur), v); else c[prop] = v;
+  if (c.kf[prop]?.length) setKey(c, prop, clamp(local, 0, c.dur), v); else putBase(c, prop, v);
 };
 
 /** Cuts main-track clips so every cut lands on a beat. */
@@ -275,7 +299,7 @@ export const cutToBeats = (p: Project, beats: number[], every = 2) => {
       const span = Math.min(target / k, len - c.in);
       c.span = span; retime(c);
     } else c.dur = target;
-    t += c.dur;
+    c.start = t; t += c.dur;
   }
 };
 

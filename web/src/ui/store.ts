@@ -3,6 +3,8 @@
 import { useSyncExternalStore } from 'react';
 import { type Asset, type Clip, type Project, assetOf, clipEnd, findClip, mainTrack, newProject, projectDuration, sourceTime, uid } from '../core/model.ts';
 import * as ops from '../core/ops.ts';
+import { attached, relink } from '../core/link.ts';
+import * as groups from '../core/groups.ts';
 import { Player } from './player.ts';
 
 export interface Sound { peaks: Uint8Array; bpm: number; beats: number[] }
@@ -61,8 +63,9 @@ let lastMerge = '', lastAt = 0, held = false;
 export const edit = (fn: (p: Project) => void | false, merge = '') => { const next = structuredClone(state.project); if (fn(next) !== false) commit(next, merge); };
 const commit = (next: Project, merge: string) => {
   ops.normalize(next);
-  next.modified = Date.now();
   const now = performance.now(), join = merge !== '' && merge === lastMerge && (held || now - lastAt < 1200);
+  if (relink((join && state.past.at(-1)) || state.project, state.project, next)) ops.normalize(next);
+  next.modified = Date.now();
   lastMerge = merge; lastAt = now;
   const ids = new Set(next.tracks.flatMap((t) => t.clips.map((c) => c.id)));
   set({ project: next, past: join ? state.past : [...state.past.slice(-99), state.project], future: [], sel: state.sel.filter((x) => ids.has(x)) });
@@ -93,7 +96,14 @@ let tn = 1;
 export const toast = (text: string, o: { bad?: boolean; action?: Toast['action'] } = {}) => { const id = tn++; set({ toasts: [...state.toasts.slice(-2), { id, text, ...o }] }); setTimeout(() => set({ toasts: state.toasts.filter((t) => t.id !== id) }), o.bad || o.action ? 7000 : 3200); };
 player.onNote = (_k, m) => toast(m, { bad: true });
 
-export const select = (id: string | null, add = false) => set({ sel: id === null ? [] : add ? (state.sel.includes(id) ? state.sel.filter((x) => x !== id) : [...state.sel, id]) : [id] });
+/** Selects a clip and everything grouped with it. */
+export const select = (id: string | null, add = false) => {
+  if (id === null) { set({ sel: [] }); return; }
+  const ids = groups.withGroups(state.project, [id]);
+  set({ sel: !add ? ids : state.sel.includes(id) ? state.sel.filter((x) => !ids.includes(x)) : [...state.sel.filter((x) => !ids.includes(x)), ...ids] });
+};
+/** A tap: first the whole group, then the one clip in it, then the group again. */
+export const tapSelect = (id: string) => { if (state.sel.length > 1 && state.sel.includes(id) && groups.groupOf(state.project, state.sel)) set({ sel: [id] }); else select(id); };
 export const primary = (s: State = state) => findClip(s.project, s.sel.at(-1))?.clip ?? null;
 export const useClip = () => useStore((s) => findClip(s.project, s.sel.at(-1))?.clip ?? null);
 
@@ -149,10 +159,32 @@ const targets = () => {
   return c ? [c.id] : [];
 };
 export const act = {
-  split: () => { const t = player.now(), ids = targets(); let made: string | null = null; edit((p) => { for (const id of ids) made = ops.split(p, id, t) ?? made; return made ? undefined : false; }); if (made) select(made); else { toast('Move the playhead over a clip to split it.'); } },
-  remove: () => { const ids = targets(); if (ids.length) edit((p) => ops.remove(p, ids)); },
-  duplicate: () => { let n: string | null = null; const ids = targets(); if (ids.length) edit((p) => { for (const id of ids) n = ops.duplicate(p, id); }); if (n) select(n); },
-  trimToHead: (edge: 'l' | 'r') => { const t = player.now(), ids = targets(); edit((p) => { let did = false; for (const id of ids) { const f = findClip(p, id); if (f && t > f.clip.start && t < clipEnd(f.clip)) { ops.trim(p, id, edge, edge === 'l' ? t - f.clip.start : t - clipEnd(f.clip)); did = true; } } return did ? undefined : false; }); },
+  split: () => {
+    const t = player.now(), ids = targets(), made: string[] = [];
+    edit((p) => { for (const id of ids) { const n = ops.split(p, id, t); if (n) made.push(n); } if (!made.length) return false; groups.remark(made.map((id) => findClip(p, id)!.clip)); });
+    if (made.length) select(made.at(-1)!); else toast('Move the playhead over a clip to split it.');
+  },
+  remove: () => {
+    const ids = targets(), more = attached(state.project, ids).length; if (!ids.length) return;
+    edit((p) => ops.remove(p, ids));
+    if (more) toast(more > 1 ? `Also removed ${more} linked clips that were over it` : 'Also removed the linked clip that was over it', { action: { label: 'Undo', run: undo } });
+  },
+  duplicate: () => {
+    const ids = targets(); let made: string[] = []; if (!ids.length) return;
+    edit((p) => { if (ids.length > 1) made = groups.duplicateAll(p, ids); else { const n = ops.duplicate(p, ids[0]); if (n) { made = [n]; delete findClip(p, n)!.clip.group; } } });
+    if (made.length) set({ sel: made });
+  },
+  trimToHead: (edge: 'l' | 'r') => {
+    const t = player.now(), ids = targets(), whole = groups.groupOf(state.project, ids);
+    edit((p) => {
+      if (whole) { const cs = ids.map((id) => findClip(p, id)!.clip), a = Math.min(...cs.map((c) => c.start)), b = Math.max(...cs.map(clipEnd)); if (t <= a || t >= b) return false; groups.trimAll(p, ids, edge, edge === 'l' ? t - a : t - b); return; }
+      let did = false; for (const id of ids) { const f = findClip(p, id); if (f && t > f.clip.start && t < clipEnd(f.clip)) { ops.trim(p, id, edge, edge === 'l' ? t - f.clip.start : t - clipEnd(f.clip)); did = true; } } return did ? undefined : false;
+    });
+  },
+  group: () => { const ids = state.sel; edit((p) => groups.group(p, ids)); if (ids.length > 1) toast('Grouped. Tap a clip again to choose just that one.'); },
+  ungroup: () => { const ids = state.sel; edit((p) => groups.ungroup(p, ids)); },
+  /** Switches clips off without taking them out, or on again. */
+  toggleOff: () => { const ids = targets(), on = ids.every((id) => findClip(state.project, id)?.clip.off); if (ids.length) edit((p) => { for (const id of ids) { const c = findClip(p, id)?.clip; if (c) { if (on) delete c.off; else c.off = true; } } }); },
   freeze: () => { const c = primary() ?? findClip(state.project, targets()[0])?.clip; if (!c || c.kind !== 'video') return toast('Select a video clip to freeze a frame.'); const t = Math.min(Math.max(player.now(), c.start), clipEnd(c) - 0.01), a = assetOf(state.project, c); let n: string | null = null; edit((p) => { n = ops.freeze(p, c.id, t, Math.min(sourceTime(c, t), (a?.duration ?? 1e9) - 0.02)); }); if (n) select(n); },
   reverse: () => { for (const id of targets()) editClip(id, (c) => { c.reverse = !c.reverse; }); },
   detach: () => { const c = primary(); let n: string | null = null; if (c) edit((p) => { n = ops.detachAudio(p, c.id); }); if (n) select(n); },
@@ -161,7 +193,8 @@ export const act = {
 let clipboard: Clip[] = [];
 export const hasCopy = () => clipboard.length > 0;
 export const copy = () => { clipboard = structuredClone(state.sel.map((id) => findClip(state.project, id)?.clip).filter((c): c is Clip => !!c)); if (clipboard.length) toast(clipboard.length > 1 ? `Copied ${clipboard.length} clips` : 'Copied'); };
-export const paste = () => { if (!clipboard.length) return; const t = player.now(), base = Math.min(...clipboard.map((c) => c.start)); let last = ''; edit((p) => { for (const c of structuredClone(clipboard)) { c.id = uid(); c.start = t + c.start - base; c.trans = null; ops.place(p, c); last = c.id; } }); select(last); };
+export const paste = () => { if (!clipboard.length) return; const t = player.now(), base = Math.min(...clipboard.map((c) => c.start)); const made = structuredClone(clipboard); groups.remark(made); edit((p) => { for (const c of made) { c.id = uid(); c.start = t + c.start - base; c.trans = null; ops.place(p, c); } }); set({ sel: made.map((c) => c.id) }); };
+export const cutOut = () => { const more = attached(state.project, state.sel); if (more.length) set({ sel: [...more, ...state.sel] }); copy(); const ids = state.sel; if (ids.length) edit((p) => ops.remove(p, ids)); };
 
 declare global { interface Window { epic: unknown } }
-window.epic = { get, set, edit, editClip, player, importFiles, addAssets, ops, act, load };
+window.epic = { get, set, edit, editClip, player, importFiles, addAssets, ops, groups, act, load, select };

@@ -1,6 +1,6 @@
 // Pieces shared by the inspector tabs and the library panels in this folder.
 import { type ReactNode, useEffect, useRef } from 'react';
-import { type Clip, type KfProp, type Project, clamp, findClip, keyed } from '../../../core/model.ts';
+import { type Clip, type KfProp, type Project, clamp, findClip, keyed, putBase } from '../../../core/model.ts';
 import * as ops from '../../../core/ops.ts';
 import { Btn, Slider } from '../../kit.tsx';
 import { isPhone, tick } from '../../phone.ts';
@@ -31,7 +31,7 @@ export const dropKey = (c: Clip, prop: KfProp, l: number) => {
   const ks = c.kf[prop], hit = keyAt(c, prop, l);
   if (!ks || !hit) return;
   const left = ks.filter((k) => k !== hit);
-  if (left.length) c.kf[prop] = left; else { c[prop] = hit.v; delete c.kf[prop]; }
+  if (left.length) c.kf[prop] = left; else { putBase(c, prop, hit.v); delete c.kf[prop]; }
 };
 
 const Diamond = ({ c, prop, label }: { c: Clip; prop: KfProp; label: string }) => {

@@ -14,7 +14,8 @@ vec2 mir(vec2 u){ return abs(mod(u+1.,2.)-1.); }
 vec3 hue(float h){ return clamp(abs(mod(h*6.+vec3(0,4,2),6.)-3.)-1.,0.,1.); }
 float luma(vec3 c){ return dot(c,vec3(.2126,.7152,.0722)); }`;
 
-/** Draws one layer: crop, flip, colour, key, cut-out, mask, opacity. */
+/** Draws one layer: crop, flip, colour, key, cut-out, mask, opacity. Two parts are only compiled in when asked for:
+ *  TABLE looks every colour up in a baked table (core/grade.ts), BACK mixes with a copy of the picture underneath. */
 export const LAYER = `#version 300 es
 precision highp float;
 in vec2 uv; out vec4 o;
@@ -27,6 +28,20 @@ uniform bool u_adj, u_cutOn, u_keyOn, u_vigCanvas;
 uniform vec4 u_key; uniform float u_keyS; // rgb + similarity
 uniform int u_mask; uniform vec4 u_mbox; uniform vec3 u_mopt; uniform float u_asp; // centre+size | rotation feather invert
 uniform vec4 u_reveal; uniform float u_lift; // 1 for the darken blend, where clear must act as white
+#ifdef TABLE
+uniform highp sampler3D u_lut; uniform float u_lutK;
+#endif
+#ifdef BACK
+uniform sampler2D u_back; uniform int u_mode;
+vec3 over(vec3 b,vec3 s){
+  if(u_mode==0) return mix(2.*b*s,1.-2.*(1.-b)*(1.-s),step(.5,b));
+  if(u_mode==1){ vec3 d=mix(((16.*b-12.)*b+4.)*b,sqrt(b),step(.25,b)); return mix(b-(1.-2.*s)*b*(1.-b),b+(2.*s-1.)*(d-b),step(.5,s)); }
+  if(u_mode==2) return mix(2.*b*s,1.-2.*(1.-b)*(1.-s),step(.5,s));
+  if(u_mode==3) return min(vec3(1),b/max(1.-s,1e-3));
+  if(u_mode==4) return 1.-min(vec3(1),(1.-b)/max(s,1e-3));
+  return abs(b-s);
+}
+#endif
 ${NOISE}
 vec2 chroma(vec3 c){ return vec2(-.169*c.r-.331*c.g+.5*c.b, .5*c.r-.419*c.g-.081*c.b); }
 vec2 R(vec2 q){ return u_rot<.5?q:u_rot<1.5?vec2(q.y,1.-q.x):u_rot<2.5?1.-q:vec2(1.-q.y,q.x); }
@@ -77,6 +92,9 @@ void main(){
     if(u_c.z>0.) c+=(hash(floor(gl_FragCoord.xy*.7)+fract(u_time*7.13)*91.)-.5)*u_c.z*.3;
     c=clamp(c,0.,1.);
   }
+#ifdef TABLE
+  c=mix(c,texture(u_lut,clamp(c,0.,1.)*(32./33.)+.5/33.).rgb,u_lutK);
+#endif
   if(u_mask>0){
     vec2 p=(uv-.5-u_mbox.xy)*vec2(u_asp,1.); p=p*rot(radians(u_mopt.x));
     vec2 b=u_mbox.zw*vec2(u_asp,1.)*.5; float d;
@@ -89,8 +107,12 @@ void main(){
   }
   vec2 e0=smoothstep(u_reveal.xy-.02,u_reveal.xy+.001,uv), e1=1.-smoothstep(u_reveal.zw-.001,u_reveal.zw+.02,uv);
   al*=e0.x*e0.y*e1.x*e1.y;
+#ifdef BACK
+  c=over(texelFetch(u_back,ivec2(gl_FragCoord.xy),0).rgb,clamp(c,0.,1.));
+#endif
   o=vec4(c,1.)*al*u_op; o.rgb+=u_lift*(1.-o.a);
 }`;
+export const layerSource = (table: boolean, back: boolean) => LAYER.replace('precision highp float;', `precision highp float;${table ? '\n#define TABLE' : ''}${back ? '\n#define BACK' : ''}`);
 
 export const COPY = `#version 300 es
 precision mediump float; in highp vec2 uv; out vec4 o; uniform sampler2D u_tex; uniform float u_dim;

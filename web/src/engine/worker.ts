@@ -124,7 +124,7 @@ export class Engine {
       if (tk.kind === 'audio' || tk.hidden) continue;
       for (let i = 0; i < tk.clips.length; i++) {
         const c = tk.clips[i];
-        if (c.kind !== 'video' && c.kind !== 'image') continue;
+        if ((c.kind !== 'video' && c.kind !== 'image') || c.off) continue;
         const nx = tk.kind === 'main' ? tk.clips[i + 1]?.trans : null;
         const a = c.start - (tk.kind === 'main' && c.trans ? c.trans.dur / 2 : 0), b = clipEnd(c) + (nx ? nx.dur / 2 : 0);
         if (t >= a - 1e-6 && t < b) out.push(c);
@@ -140,7 +140,7 @@ export class Engine {
     const busyWith = near.size;
     if (moving) for (const tk of p.tracks) if (tk.kind !== 'audio' && !tk.hidden) for (const c of tk.clips) {
       if (c.start > t + 2) break;
-      if ((c.kind !== 'video' && c.kind !== 'image') || near.has(c.id)) continue;
+      if ((c.kind !== 'video' && c.kind !== 'image') || c.off || near.has(c.id)) continue;
       const at = c.start - (c.trans ? c.trans.dur / 2 : 0);
       if (at <= t || at > t + 1.3) continue;
       const m = this.medias.get(c.assetId!);
