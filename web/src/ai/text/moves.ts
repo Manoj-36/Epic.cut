@@ -58,7 +58,13 @@ class Stage {
   }
 }
 /** Sum of squared differences between what is seen and what is drawn, over the whole picture, less what an empty drawing would give: below 0 when the drawing explains something. */
-const miss = (s: Seen, { a, x, y, w, h }: Drawn) => { let e = 0; for (let r = 0, j = 3; r < h; r++) for (let i = (y + r) * s.w + x, z = i + w; i < z; i++, j += 4) { const k = a[j]; if (k) { const v = k / 255; e += v * (v - 2 * s.d[i]); } } return e; };
+const miss = (s: Seen, { a, x, y, w, h }: Drawn) => {
+  // What also shows just above and below the drawn letters is not letters: it is taken off everywhere, and such a frame counts for less.
+  let e = 0, vd = 0, v1 = 0, off = 0, k0 = 0; const rim = Math.max(1, h * 0.14);
+  for (let r = 0, j = 3; r < h; r++) { const edge = r < rim || r >= h - rim; for (let i = (y + r) * s.w + x, z = i + w; i < z; i++, j += 4) { const k = a[j]; if (k > 12) { const v = k / 255; e += v * v; vd += v * s.d[i]; v1 += v; } else if (edge) { off += s.d[i]; k0++; } } }
+  const b = Math.min(0.8, k0 ? off / k0 : 0);
+  return (1 - b) * e - 2 * (vd - b * v1);
+};
 const size = (d: Drawn) => { let e = 0; for (let j = 3; j < d.a.length; j += 4) e += d.a[j] * d.a[j]; return e / 65025; };
 /** The same, only where the resting letters `f` are solid. */
 const under = (s: Seen, f: Drawn, d: Drawn = f) => { let e = 0; for (let r = 0, j = 3; r < f.h; r++) for (let i = (f.y + r) * s.w + f.x, z = i + f.w; i < z; i++, j += 4) if (f.a[j] > 90) { const v = s.d[i] - d.a[j] / 255; e += v * v; } return e; };
@@ -66,10 +72,13 @@ const between = (d: Drawn, f: Drawn) => { let e = 0; for (let r = 0, j = 3; r < 
 
 export interface Move { id: string; dur: number; edge: number; gain: number } // edge: first (or last) moment of the clip
 
-/** Rarer moves have to fit better before they are believed. */
-const RARE = new Set(['cornerTL', 'cornerTR', 'cornerBL', 'cornerBR', 'squash', 'stretch', 'tv', 'spinzoom', 'roll', 'pendulum', 'tilt', 'flipv', 'spiral', 'box', 'unfoldH', 'flicker', 'glitch', 'whip', 'rush', 'lspin', 'swing', 'spin']);
+/** What a move has to do better than a plain fade before it is believed, in shares of the text for every frame: rare moves more than common ones. */
+const RARE = new Set(['cornerTL', 'cornerTR', 'cornerBL', 'cornerBR', 'squash', 'stretch', 'tv', 'spinzoom', 'roll', 'pendulum', 'tilt', 'flipv', 'spiral', 'box', 'unfoldH', 'flicker', 'glitch', 'whip', 'rush', 'lspin', 'swing', 'spin']), COMMON = new Set(['up', 'down', 'left', 'right', 'grow', 'shrink', 'pop', 'type', 'words', 'lfade', 'wipe']);
+const odd = (id: string) => (id === 'fade' ? 0 : RARE.has(id) ? 0.022 : COMMON.has(id) ? 0.006 : 0.011);
 
 export class Mover {
+  /** For developers: hears how close the best guesses were. */
+  static note: ((x: unknown) => void) | null = null;
   private big: Stage; private small: Stage;
   constructor(private PW: number, private PH: number, h: number) { this.big = new Stage(MAP, PW, PH, h); this.small = new Stage(MAP >> 1, PW, PH, h >> 1); }
   private clip(base: Clip, o: Partial<Clip>): Clip { return { ...base, ...o }; }
@@ -102,18 +111,19 @@ export class Mover {
       const v0 = i0 / 13, v1 = Math.max(v0 + 0.12, (i1 + 0.5) / 13), dur = Math.min(2, Math.max(0.1, span / (v1 - v0)));
       let best = { id, dur, e: 0, c: Infinity };
       for (const g of [0.75, 1, 1.3]) for (const s of [0, 1]) { const d = dur * g, e = s ? T1 - sign * v1 * d : T0 - sign * v0 * d + (sign * dt) / 2, c = cost(this.small, less, make(id, d, e)) + slack(e) * S; if (c < best.c) best = { id, dur: d, e, c }; }
-      tries.push({ ...best, c: best.c + (RARE.has(id) ? 0.05 * S * less.length : 0) });
+      tries.push({ ...best, c: best.c + odd(id) * S * less.length });
     }
     tries.sort((p, r) => p.c - r.c);
     // The closest few again, sharper and with finer times.
     const use = win.length <= 16 ? win : win.filter((_, i) => i % 2 === 0); let top = { id: '', dur: 0.5, e: cutAt, c: Infinity }, plain = Infinity;
     for (const t of steps) { const c = cost(this.big, use, make('', 0.5, t)); if (c < plain) { plain = c; top = { id: '', dur: 0.5, e: t, c: c - (0.06 + (0.006 + 0.08 * calm) * use.length) * full }; } }
-    const flat = top;
-    for (const o of tries.slice(0, 7)) {
-      const rare = RARE.has(o.id) ? 0.025 * full * use.length : 0; let cur = { ...o, c: cost(this.big, use, make(o.id, o.dur, o.e)) + rare + slack(o.e) * full };
+    const flat = top, sharpened: typeof tries = [];
+    for (const o of tries.slice(0, 9)) {
+      const rare = odd(o.id) * full * use.length; let cur = { ...o, c: cost(this.big, use, make(o.id, o.dur, o.e)) + rare + slack(o.e) * full };
       for (const [gd, ge] of [[0.18, 1], [0.09, 0.5]]) for (let go = true, n = 0; go && n < 4; n++) { go = false; for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, -1], [-1, 1]]) { const d = Math.max(0.08, cur.dur * (1 + x * gd)), e = cur.e + y * ge * dt, c = cost(this.big, use, make(o.id, d, e)) + rare + slack(e) * full; if (c < cur.c - 0.0005 * full) { cur = { id: o.id, dur: d, e, c }; go = true; } } }
-      if (cur.c < top.c) top = cur;
+      sharpened.push(cur); if (cur.c < top.c) top = cur;
     }
+    if (Mover.note) Mover.note({ out, calm: +calm.toFixed(2), empty: +empty.toFixed(2), T0: +T0.toFixed(2), T1: +T1.toFixed(2), n: use.length, q: q.map((v) => +v.toFixed(2)).join(' '), none: [flat.e.toFixed(2), (flat.c / full).toFixed(2)], best: sharpened.sort((p, r) => p.c - r.c).slice(0, 6).map((o) => `${o.id} ${o.e.toFixed(2)}+${o.dur.toFixed(2)} ${(o.c / full).toFixed(2)}`) });
     if (!top.id) return { ...none, edge: flat.e };
     return { id: top.id, dur: +top.dur.toFixed(2), edge: top.e, gain: (flat.c - top.c) / full / use.length };
   }
@@ -124,6 +134,7 @@ export class Mover {
     const run = (c: Clip, st: Stage, g: Seen[]) => { let s = 0; for (const f of g) s += miss(f, st.draw(c, f.t)); return s; };
     const all: { id: string; c: Clip; v: number }[] = [];
     for (const { id } of ANIM_LOOP) {
+      if (id === 'rainbow') continue; // told by its colours, not by its shape
       const c = this.clip(at0, { animLoop: id }), p = pose({ ...c, x: 0, y: 0, rotation: 0 }, ref), k = Math.max(0.4, Math.sqrt(Math.abs(p.sx * p.sy)) || 1);
       Object.assign(c, { scale: base.scale / k, x: base.x - (p.cx - 0.5), y: base.y - (p.cy - 0.5), rotation: base.rotation - p.rot });
       all.push({ id, c, v: run(c, this.small, less) });
@@ -131,6 +142,7 @@ export class Mover {
     all.sort((a, b) => a.v - b.v);
     const plain = run(at0, this.big, fs), F = Math.max(1, size(this.big.draw(at0, ref)));
     let top = { id: '', c: at0, v: plain }; for (const o of all.slice(0, 5)) { const v = run(o.c, this.big, fs); if (v < top.v) top = { ...o, v }; }
+    Mover.note?.({ loop: top.id, plain: +(plain / F).toFixed(2), n: fs.length, rest: +rest.toFixed(2), best: all.slice(0, 5).map((o) => `${o.id} ${(run(o.c, this.big, fs) / F).toFixed(2)}`) });
     if (!top.id || plain - top.v < F * fs.length * (0.03 + 0.16 * rest)) return { id: '', clip: base };
     return { id: top.id, clip: { ...base, animLoop: top.id, scale: top.c.scale, x: top.c.x, y: top.c.y, rotation: top.c.rotation } };
   }

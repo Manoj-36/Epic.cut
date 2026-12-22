@@ -99,9 +99,9 @@ export const lookOf = (ps: Patch[], pad: number, known?: Yuv): Look[] => {
     const near = distance(t.m, w, h); let best: { c: Yuv; m: Uint8Array } | null = null, top = 0.72;
     for (const { c } of cols) {
       if (gap(c, t.c) < 45) continue;
-      const m = plainMask(c); let a = 0, an = 0, b = 0, bn = 0;
-      for (let i = 0; i < n; i++) { const d = near[i]; if (d >= 1.6 && d < 2.7) { an++; a += m[i]; } else if (d > H * 0.24 && d < H * 0.34) { bn++; b += m[i]; } }
-      const share = a / Math.max(1, an); if (share > top && b / Math.max(1, bn) < share * 0.55) { top = share; best = { c, m }; }
+      const m = plainMask(c), a = [0, 0, 0], an = [1, 1, 1]; let b = 0, bn = 0;
+      for (let i = 0; i < n; i++) { const d = near[i]; for (let q = 0; q < 3; q++) if (d >= 1.6 + q * 0.7 && d < 2.7 + q * 0.75) { an[q]++; a[q] += m[i]; } if (d > H * 0.24 && d < H * 0.34) { bn++; b += m[i]; } }
+      const share = Math.max(...a.map((v, q) => v / an[q])); if (share > top && b / Math.max(1, bn) < share * 0.55) { top = share; best = { c, m }; }
     }
     return best;
   };

@@ -8,7 +8,7 @@ export interface FoundText {
   x: number; y: number; // the clip's place: x - 0.5 and y - 0.5 are the clip's own x and y
   w: number; h: number; // size of the letters themselves, outline included, before turning
   rot: number; // degrees
-  style: Partial<TextStyle>; // sizes are for a project as wide as `TextOptions.width`
+  style: Partial<TextStyle>; // sizes are for a project whose shorter side is 1080, as all of ours are
   animIn: string; animInDur: number; animOut: string; animOutDur: number; animLoop: string;
   confidence: number; // 0 to 1, how sure the words are
   note?: string;
@@ -21,8 +21,8 @@ export interface TextOptions {
   base: string;
   /** Length of the video in seconds. */
   duration: number;
-  /** Size of the project the texts are for. */
-  width?: number; height?: number;
+  /** Size of the video. Only its shape matters. */
+  width?: number; height?: number; fps?: number;
   /** Fetches the frame at a moment, about `width` pixels wide. Mostly asked for in rising order of time. Without it, moves and small letters are read less well. */
   more?: (t: number, width: number) => Promise<Picture | null>;
   /** Moments where the picture cuts, if known. Helps to tell overlaid words from signs in the scene. */
