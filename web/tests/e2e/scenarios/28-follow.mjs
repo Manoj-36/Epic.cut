@@ -30,6 +30,7 @@ export default {
     const d = drift(q, paths.one, 0, 5); t.measure('sunglasses', { ...d, keys: q.kf.x.length }); t.check('the sunglasses stay on the eyes', d.typical < 5 && d.worst < 22, d); t.check('as few ordinary keys', q.kf.x.length > 4 && q.kf.x.length < 110 && q.kf.scale.length === q.kf.x.length, q.kf.x.length);
     t.check('they sit between the eyes', Math.hypot(d.on[0] - 224, d.on[1] - 113) < 14, d.on);
     await t.ui.press(/^undo/i); t.check('one undo takes them away', !byId(await proj(t), id)); await t.ui.press(/^redo/i); t.check('nothing went out', !t.outside.length, t.outside);
+    await panel(t, c.id); await t.ui.press(/^spotlight/i); await sleep(300); const lit = await t.ev(async () => { const d = await T.pixels(1, 180, 320); let s = 0; for (let i = 0; i < 180 * 40 * 4; i += 4) s += d[i + 1]; const now = epic.get().project; return { top: s / 7200, fx: now.tracks.flatMap((k) => k.clips).find((k) => k.kind === 'fx')?.follow }; }); await t.ui.press(/^undo/i); const plain = await t.ev(async () => { const d = await T.pixels(1, 180, 320); let s = 0; for (let i = 0; i < 180 * 40 * 4; i += 4) s += d[i + 1]; return s / 7200; }); t.check('the spotlight darkens what is around', lit.top < plain * 0.8 && !!lit.fx, [lit, plain]);
     await panel(t, c.id); await t.ui.press(/^keep in the middle/i); await sleep(200); const v = byId(await proj(t), c.id); t.check('the clip itself gets keys', v.kf.x.length > 1 && v.kf.x.length < 60, v.kf.x?.length);
     t.check('no errors', !t.errors.length, t.errors.slice(0, 3));
   },

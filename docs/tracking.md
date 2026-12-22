@@ -42,7 +42,23 @@ copies them to `web/public/models/cutout` and checks them against `manifest.json
 
 `npx vitest run tests/follow.test.ts tests/matte.test.ts`; `tests/e2e/run.mjs '^2[89]'`; `tests/track/make.mjs` draws the test videos with known paths, `tests/track/measure.mjs` prints the errors in pixels.
 
-MEASURED
+Measured on the build computer (4 cores shared with other work, software graphics), 720 x 1280 videos of 5 seconds, in pixels of that size:
+
+| | typical | 95% | worst | keys for 5 s |
+| --- | --- | --- | --- | --- |
+| face | 1.7 | 3.4 | 5.3 | 57 |
+| eyes | 1.3 | 2.6 | 3.0 | 58 |
+| object, one mark, up to a cut | 4.0 | 8.2 | 8.5 | 18 (2.5 s) |
+| object, two marks, 4 s | 8.1 | 16.7 | 22.2 | 32 |
+| head of a half figure (Body) | 5.4 | 13.7 | 15.7 | 64 |
+| middle of a half figure (Body) | 33 | 79 | 84 | 61 |
+
+| Milliseconds per picture | high profile |
+| --- | --- |
+| face / object / body | 57 / 35 to 42 / 69 to 79 |
+| cut-out 256 / 512 | 650 to 820 / 1640 |
+
+All in, 5 seconds of face take 7 to 11 s on the high profile, 13 s as an iPhone, 24 s on the low one. The outline of a car over 1.2 s is about 1 kB. Of the car's red 85 to 99% was kept. Memory of these runs was not measured in the browser; the model folder's own figures are about 300 MB for faces and objects and 500 to 650 MB for the cut-out.
 
 ## Limits
 

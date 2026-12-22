@@ -28,4 +28,12 @@ export default {
     const e = await exportTo(t, null, { height: 640, fps: 30, format: 'mp4', codec: 'avc', quality: 0.6 }, `cut-${t.d.w}.mp4`).catch((x) => ({ error: String(x) })); t.check('it exports', !e.error, e.error);
     t.check('nothing went out, no errors', !t.outside.length && !t.errors.length, [t.outside, t.errors.slice(0, 3)]);
   },
+  async picture(t) {
+    if (!(await t.ev(async () => { const r = await fetch('models/cutout/256/constants.json'); return r.ok && (r.headers.get('content-type') ?? '').includes('json'); }))) skip('no cut-out files here');
+    const [a] = await imp(t, 'astro.png'), p = project([a], W, H), c = put(p, a, { fit: 'contain', dur: 3, flipH: true }); p.bg = { ...p.bg, type: 'color', color: '#00ff00' }; await load(t, p); await panel(t, c.id); await t.ui.press(/^choose an object/i); await sleep(300);
+    for (const [u, v] of [[224, 110], [230, 330]]) { const at = await spot(t, (1 - u / 512) * W, H / 2 + (v / 512 - 0.5) * W); await t.ui.tap(at.x, at.y); await until(t, () => !!document.querySelector('.tk-kept') && !document.body.textContent.includes('Looking…'), 90000, 'the outline'); await sleep(200); }
+    await shot(t, '3-picture'); await t.ui.press(/^cut it out/i); await sleep(300); await until(t, () => !document.querySelector('.tk-job'), 60000, 'the cut-out'); await sleep(400); await shot(t, '4-picture-done');
+    const g = await t.ev(async () => { const d = await T.pixels(1, 360, 640), at = (u, v) => { const x = Math.round((1 - u / 512) * 360), y = Math.round(320 + (v / 512 - 0.5) * 360), i = (y * 360 + x) * 4; return d[i + 1] > 200 && d[i] < 60; }; return { face: at(224, 110), suit: at(230, 330), wall: at(330, 60), flag: at(60, 60) }; });
+    t.check('the person stays, the wall and the flag go', !g.face && !g.suit && g.wall && g.flag, g); t.check('no errors', !t.errors.length, t.errors.slice(0, 3));
+  },
 };
