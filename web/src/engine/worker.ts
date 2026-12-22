@@ -247,6 +247,13 @@ const thumbs = async () => {
   } catch (e) { console.warn('thumbs', e); } finally { src?.close(); thumbing = false; }
 };
 
+/** Runs a one-off drawing job when the preview is not drawing, so the two never pull the decoders apart. */
+const alone = async <T>(f: () => Promise<T>): Promise<T> => {
+  while (busy) await new Promise((r) => setTimeout(r, 4));
+  busy = true;
+  try { return await f(); } finally { busy = false; if (again) void still(); }
+};
+
 // ---- calls with an answer ----
 const cancels = new Set<number>();
 const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
@@ -275,7 +282,7 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
     }
     return { peaks: Uint8Array.from(pk.peaks), ...pk.beats() };
   },
-  snapshot: async (_id, t: number, height: number) => {
+  snapshot: (_id, t: number, height: number) => alone(async () => {
     const p = eng.project!, k = height / Math.min(p.width, p.height), w = Math.round((p.width * k) / 2) * 2, h = Math.round((p.height * k) / 2) * 2;
     const at = Math.min(t, Math.max(0, projectDuration(p) - 1e-4));
     await eng.exact(p, at);
@@ -283,7 +290,7 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
     const b = await eng.comp.canvas.convertToBlob({ type: height > 400 ? 'image/png' : 'image/jpeg', quality: 0.8 });
     draw(at);
     return b;
-  },
+  }),
   /** Small JPEG of whatever the preview shows, for the project list. */
   cover: async () => {
     const c = eng.comp.canvas, k = 320 / Math.max(c.width, c.height), b = await createImageBitmap(c, { resizeWidth: Math.max(1, Math.round(c.width * k)), resizeHeight: Math.max(1, Math.round(c.height * k)) });
@@ -291,7 +298,7 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
     return o.convertToBlob({ type: 'image/jpeg', quality: 0.7 });
   },
   /** Reads back the picture as RGBA, for tests and for the colour picker. */
-  pixels: async (_id, t: number, w: number, h: number) => {
+  pixels: (_id, t: number, w: number, h: number) => alone(async () => {
     const p = eng.project!;
     await eng.exact(p, t);
     eng.comp.render(p, t, eng.pics, w, h);
@@ -301,7 +308,7 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
     for (let y = 0; y < h; y++) out.set(d.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4);
     draw(t);
     return out;
-  },
+  }),
   mixdown: async (_id, t: number, dur: number) => {
     const m = new Mixer((a) => eng.medias.get(a)?.audioReader ?? null), n = Math.round(dur * RATE), L = new Float32Array(n), R = new Float32Array(n), f0 = Math.round(t * RATE);
     for (let o = 0; o < n; o += BLOCK) { const k = Math.min(BLOCK, n - o); await m.prepare(eng.project!, (f0 + o) / RATE, k / RATE); const [l, r] = m.mix(eng.project!, f0 + o, k); L.set(l, o); R.set(r, o); }

@@ -1,0 +1,99 @@
+// The shell. Desktop: tool tabs and library on the left, player in the middle, inspector on the right,
+// timeline across the bottom. Phone: player on top, timeline under it, tools along the bottom edge,
+// and panels that slide over the timeline so the picture is always in view.
+import { type ReactNode, useEffect, useSyncExternalStore } from 'react';
+import { Btn } from './kit.tsx';
+import { Icon } from './icons.tsx';
+import { usePhone } from './phone.ts';
+import { act, copy, get, paste, player, redo, select, set, undo, useClip, useStore } from './store.ts';
+import { Stage } from './stage/Stage.tsx';
+import { Transport } from './stage/Transport.tsx';
+import { Timeline } from './timeline/Timeline.tsx';
+import { TimelineBar } from './timeline/TimelineBar.tsx';
+import { Dock } from './timeline/Dock.tsx';
+import { LIBRARY, Library } from './panels/Library.tsx';
+import { Inspector, tabsFor } from './panels/Inspector.tsx';
+import { Home } from './home/Home.tsx';
+import { ExportDialog } from './home/ExportDialog.tsx';
+import { ProjectMenu } from './home/ProjectMenu.tsx';
+import { startStorage } from './home/storage.ts';
+
+const Toasts = () => {
+  const ts = useStore((s) => s.toasts);
+  return <div className="toasts" role="status">{ts.map((t) => <div key={t.id} className={`toast${t.bad ? ' bad' : ''}`}>{t.bad && <Icon n="info" s={18} />}<span>{t.text}</span>{t.action && <button type="button" onClick={t.action.run}>{t.action.label}</button>}</div>)}</div>;
+};
+
+const useKeys = () => useEffect(() => {
+  const f = (e: KeyboardEvent) => {
+    const el = e.target as HTMLElement;
+    if (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && (el as HTMLInputElement).type !== 'range' || get().view !== 'editor' || get().exportOpen) return;
+    const m = e.metaKey || e.ctrlKey, k = e.key.toLowerCase(), fps = get().project.fps;
+    const run: Record<string, () => void> = {
+      ' ': () => player.toggle(), arrowleft: () => player.seek(player.now() - (e.shiftKey ? 1 : 1 / fps)), arrowright: () => player.seek(player.now() + (e.shiftKey ? 1 : 1 / fps)),
+      home: () => player.seek(0), end: () => player.seek(player.duration), s: act.split, b: act.split, delete: act.remove, backspace: act.remove, q: () => act.trimToHead('l'), w: () => act.trimToHead('r'),
+      escape: () => { if (get().mode !== 'none') set({ mode: 'none' }); else select(null); }, '=': () => set({ zoom: Math.min(600, get().zoom * 1.3) }), '-': () => set({ zoom: Math.max(4, get().zoom / 1.3) }), n: () => set({ snap: !get().snap }),
+    };
+    const meta: Record<string, () => void> = { z: () => (e.shiftKey ? redo() : undo()), y: redo, c: copy, v: paste, d: act.duplicate, x: () => { copy(); act.remove(); }, a: () => set({ sel: get().project.tracks.flatMap((t) => t.clips.map((c) => c.id)) }), e: () => set({ exportOpen: true }), b: act.split };
+    const g = (m ? meta : run)[k];
+    if (g) { e.preventDefault(); g(); }
+  };
+  addEventListener('keydown', f);
+  return () => removeEventListener('keydown', f);
+}, []);
+
+const TopBar = ({ phone }: { phone: boolean }) => {
+  const can = useStore((s) => (s.past.length ? 1 : 0) + (s.future.length ? 2 : 0));
+  return (
+    <header className="top">
+      <Btn icon="home" title="All projects" onClick={() => { player.pause(); set({ view: 'home' }); }} />
+      <ProjectMenu />
+      {!phone && <><Btn icon="undo" title="Undo" disabled={!(can & 1)} onClick={undo} /><Btn icon="redo" title="Redo" disabled={!(can & 2)} onClick={redo} /></>}
+      <span className="grow" />
+      <span className="onlyhere" title="Your videos stay on this device. Nothing is uploaded."><Icon n="shield" s={17} />{!phone && 'On this device only'}</span>
+      <Btn kind="primary" icon="export" onClick={() => set({ exportOpen: true })}>Export</Btn>
+    </header>
+  );
+};
+
+const Sheet = ({ title, children }: { title: string; children: ReactNode }) => (
+  <div className="sheet"><header><h2>{title}</h2><Btn icon="check" title="Done" onClick={() => set({ sheet: null, mode: 'none' })} /></header><div className="sheet-body">{children}</div></div>
+);
+
+const Desktop = () => {
+  const panel = useStore((s) => s.panel);
+  return (
+    <div className="desk">
+      <TopBar phone={false} />
+      <nav className="rail">{LIBRARY.map((t) => <button type="button" key={t.id} className={t.id === panel ? 'on' : ''} aria-pressed={t.id === panel} onClick={() => set({ panel: t.id })}><Icon n={t.icon} /><span>{t.name}</span></button>)}</nav>
+      <aside className="lib"><Library id={panel} /></aside>
+      <main className="mid"><Stage /><Transport /></main>
+      <aside className="insp"><Inspector /></aside>
+      <section className="time"><TimelineBar /><Timeline /></section>
+    </div>
+  );
+};
+
+const Phone = () => {
+  const sheet = useStore((s) => s.sheet), clip = useClip();
+  const lib = LIBRARY.find((t) => t.id === sheet), tab = clip && tabsFor(clip).find((t) => t.id === sheet);
+  const open = lib || tab;
+  return (
+    <div className={`phone${open ? ' open' : ''}`}>
+      <TopBar phone />
+      <main className="mid"><Stage /></main>
+      <Transport />
+      <section className="time"><Timeline /></section>
+      <Dock />
+      {open && <Sheet title={open.name}>{lib ? <Library id={lib.id} /> : <Inspector only={tab!.id} />}</Sheet>}
+    </div>
+  );
+};
+
+export const App = () => {
+  const phone = usePhone(), view = useStore((s) => s.view), exp = useStore((s) => s.exportOpen);
+  const fatal = useSyncExternalStore(player.subscribe, () => player.fatal);
+  useKeys();
+  useEffect(() => { void startStorage(); }, []);
+  if (fatal) return <div className="fatal"><Icon n="info" s={34} /><h1>Epic Cut can't start here</h1><p>{fatal}</p></div>;
+  return <>{view === 'home' ? <Home /> : phone ? <Phone /> : <Desktop />}{exp && <ExportDialog />}<Toasts /></>;
+};

@@ -154,10 +154,10 @@ export class FrameSource implements Source {
         if (this.seek !== null) {
           const at = this.seek; this.seek = null;
           this.gen++;
+          this.flushed = this.done = false; this.fed = -1; this.next = null;
           this.clear();
           if (this.dec && this.dec.state !== 'closed') { if (this.errors) { this.dec.close(); this.open(); } else { this.dec.reset(); this.dec.close(); this.open(); } } else this.open();
           this.next = (await this.m.packets!.getKeyPacket(at)) ?? (await this.m.packets!.getFirstKeyPacket());
-          this.flushed = this.done = false; this.fed = -1;
           continue;
         }
         const enough = this.frames.length > this.ahead && this.ts(this.frames[0]) <= this.target + EPS;
