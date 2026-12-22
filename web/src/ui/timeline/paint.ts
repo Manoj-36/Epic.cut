@@ -21,15 +21,33 @@ const FONT = '"Geist Variable", Geist, system-ui, sans-serif';
 export const font = (px: number, w = 500) => `${w} ${px}px ${FONT}`;
 const F10 = font(10, 560), F11 = font(11, 520), F115 = font(11.5, 560), F12 = font(12.5, 560);
 
+// Small things that repeat are drawn once onto a sheet and copied from there. Copies of one sheet go to the graphics
+// chip as a single cheap step; fine curves and clipping to round shapes were most of the cost of a repaint.
+const CELL = 64, SHEET = 1024;
+/** Canvas pixels in a CSS pixel, set at the start of each repaint. */
+export const screen = { dpr: 2 };
+let sheet: { cv: HTMLCanvasElement; x: CanvasRenderingContext2D; at: Map<string, number> } | null = null;
+const sprite = (c: Ctx, key: string, x: number, y: number, s: number, make: (q: CanvasRenderingContext2D, s: number) => void) => {
+  if (!sheet || sheet.at.size >= (SHEET / CELL) ** 2) { const cv = document.createElement('canvas'); cv.width = cv.height = SHEET; sheet = { cv, x: cv.getContext('2d')!, at: new Map() }; }
+  const dpr = screen.dpr, px = Math.min(CELL - 2, Math.round(s * dpr)), k = `${key}|${px}`;
+  let i = sheet.at.get(k);
+  const X = (n: number) => (n % (SHEET / CELL)) * CELL + 1, Y = (n: number) => Math.floor(n / (SHEET / CELL)) * CELL + 1;
+  if (i === undefined) { i = sheet.at.size; sheet.at.set(k, i); const q = sheet.x; q.save(); q.translate(X(i), Y(i)); q.scale(px / s, px / s); make(q, s); q.restore(); }
+  c.drawImage(sheet.cv, X(i), Y(i), px, px, Math.round(x * dpr) / dpr, Math.round(y * dpr) / dpr, px / dpr, px / dpr);
+};
 const paths = new Map<string, Path2D>();
-export const icon = (c: Ctx, name: string, x: number, y: number, s: number, color: string, w = 1.7) => {
+export const icon = (c: Ctx, name: string, x: number, y: number, s: number, color: string, w = 1.7) => sprite(c, `${name}|${color}|${w}`, x, y, s, (q) => {
   let p = paths.get(name);
   if (!p) paths.set(name, (p = new Path2D(iconPath(name))));
-  c.save();
-  c.translate(x, y); c.scale(s / 24, s / 24);
-  c.strokeStyle = color; c.lineWidth = w; c.lineCap = c.lineJoin = 'round';
-  c.stroke(p);
-  c.restore();
+  q.scale(s / 24, s / 24);
+  q.strokeStyle = color; q.lineWidth = w; q.lineCap = q.lineJoin = 'round';
+  q.stroke(p);
+});
+/** Rounds the corners of something already drawn by covering them with the colour behind it. */
+const corners = (p: Paint, x: number, y: number, w: number, h: number, r: number, bg: string) => {
+  const d = p.dpr, l = Math.round(x * d) / d, t = Math.round(y * d) / d, z = Math.round((x + w) * d) / d, b = Math.round((y + h) * d) / d;
+  const at = (n: number, X: number, Y: number) => { if (X > p.x0 - r && X < p.x1) sprite(p.c, `corner${n}${bg}${r}`, X, Y, r, (q) => { q.fillStyle = bg; q.beginPath(); q.rect(0, 0, r, r); q.arc(n & 1 ? 0 : r, n & 2 ? 0 : r, r, 0, 7); q.fill('evenodd'); }); };
+  at(0, l, t); at(1, z - r, t); at(2, l, b - r); at(3, z - r, b - r);
 };
 
 const widths = new Map<string, number>();
@@ -100,16 +118,15 @@ const wave = (p: Paint, k: Clip, peaks: Uint8Array, x: number, y: number, w: num
     if (k.curve) { let u = clamp(spanFraction(k, px / p.zoom), 0, 1); if (k.reverse) u = 1 - u; return k.in + u * k.span; }
     return k.reverse ? end - px / pps : k.in + px / pps;
   };
-  c.fillStyle = color; c.beginPath();
+  c.fillStyle = color;
   for (let j = Math.floor((l - x) / 3); x + j * 3 < r; j++) {
     let a = at(j * 3) * 50, b = at(j * 3 + 3) * 50;
     if (a > b) { const t = a; a = b; b = t; }
     let m = 0;
     for (let i = Math.max(0, Math.floor(a)), n = Math.min(peaks.length, Math.max(i + 1, Math.ceil(b))), q = Math.max(1, (n - i) >> 4); i < n; i += q) if (peaks[i] > m) m = peaks[i];
     const v = Math.max(1, Math.min(h, Math.pow(m / 255, 0.75) * h * gain));
-    c.rect(x + j * 3 + 0.5, mid ? y + (h - v) / 2 : y + h - v, 2, v);
+    c.fillRect(x + j * 3 + 0.5, mid ? y + (h - v) / 2 : y + h - v, 2, v);
   }
-  c.fill();
 };
 
 const stickers = new Map<string, HTMLCanvasElement>();
@@ -123,8 +140,8 @@ export const clipName = (p: Project, k: Clip) => (k.kind === 'text' ? k.text!.te
 
 const FILL: Record<string, string> = { text: C.text, sticker: C.sticker, fx: C.fx, audio: C.audio, video: C.media, image: C.media };
 
-/** One clip. `x`,`w` may lie far outside the canvas; only the part in range is drawn. */
-export const clip = (p: Paint, k: Clip, x: number, y: number, w: number, h: number, o: { sel?: boolean; off?: boolean; locked?: boolean; bare?: boolean } = {}) => {
+/** One clip. `x`,`w` may lie far outside the canvas; only the part in range is drawn. `behind` is the plain colour it lies on, if it lies on one. */
+export const clip = (p: Paint, k: Clip, x: number, y: number, w: number, h: number, o: { sel?: boolean; off?: boolean; locked?: boolean; bare?: boolean; behind?: string } = {}) => {
   const { c } = p;
   const gap = w > 4 ? 1 : 0; x += gap / 2; w -= gap;
   if (x > p.x1 || x + w < p.x0) return;
@@ -133,9 +150,11 @@ export const clip = (p: Paint, k: Clip, x: number, y: number, w: number, h: numb
   c.globalAlpha = o.off ? 0.38 : 1;
   c.fillStyle = FILL[k.kind];
   if (w < 5) { c.fillRect(L, y, Math.max(1, R - L), h); c.globalAlpha = 1; if (o.sel) { c.fillStyle = C.hot; c.fillRect(L, y, Math.max(1, R - L), 2); } return; }
-  c.save();
-  box(c, L, y, R - L, h, rad); c.fill(); c.clip();
-  const snd = k.assetId ? p.sound[k.assetId] : undefined, picture = k.kind === 'video' || k.kind === 'image';
+  const picture = k.kind === 'video' || k.kind === 'image', d = p.dpr, X0 = Math.round(L * d) / d, X1 = Math.round(R * d) / d;
+  const cover = picture && !!o.behind; // round corners by covering them, where the colour behind is known
+  if (cover) c.fillRect(X0, y, X1 - X0, h); else { box(c, X0, y, X1 - X0, h, rad); c.fill(); }
+  c.save(); if (cover || !picture) { c.beginPath(); c.rect(X0, y, X1 - X0, h); } c.clip(); // a plain box on whole pixels: the cheapest kind of clipping
+  const snd = k.assetId ? p.sound[k.assetId] : undefined;
   const lip = o.sel && !p.phone ? 9 : 0; // the trim handles sit inside the clip on the desktop
   const tx = (L > x ? L + 26 : x + 7) + lip; // labels stay in view while a long clip scrolls past
   if (picture) {
@@ -202,6 +221,7 @@ export const clip = (p: Paint, k: Clip, x: number, y: number, w: number, h: numb
   }
   c.restore();
   c.globalAlpha = 1;
+  if (cover) corners(p, X0, y, X1 - X0, h, rad, o.behind!);
   if (o.sel) { c.strokeStyle = C.hot; c.lineWidth = 2; box(c, L + 0.5, y + 0.5, R - L - 1, h - 1, rad); c.stroke(); }
 };
 
@@ -246,9 +266,8 @@ export const ruler = (p: Paint, X: (t: number) => number, T: (x: number) => numb
   c.fillStyle = C.bg; c.fillRect(p.x0, 0, p.x1 - p.x0, h);
   const a = Math.max(0, Math.floor(T(p.x0 - 40) / small)), b = Math.ceil(T(p.x1) / small);
   c.font = F10; c.textBaseline = 'middle'; c.textAlign = 'left';
-  c.fillStyle = C.faint; c.beginPath();
-  for (let i = a; i <= b; i++) { const x = X(i * small), big = i % n === 0; c.rect(Math.round(x * p.dpr) / p.dpr, big ? h - 9 : h - 5, 1, big ? 6 : 2.5); }
-  c.fill();
+  c.fillStyle = C.faint;
+  for (let i = a; i <= b; i++) { const x = X(i * small), big = i % n === 0; c.fillRect(Math.round(x * p.dpr) / p.dpr, big ? h - 9 : h - 5, 1, big ? 6 : 2.5); }
   for (let i = Math.ceil(a / n) * n; i <= b; i += n) { const t = i * small; c.fillStyle = t <= end + 0.01 ? C.dim : C.faint; c.fillText(label(t, step, p.project.fps), X(t) + 4, h / 2 - 1.5); }
 };
 

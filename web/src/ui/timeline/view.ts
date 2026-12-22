@@ -11,7 +11,7 @@ import { edit, get, hold, player, select, set, settle, subscribe } from '../stor
 import { tick } from '../phone.ts';
 import { headTime } from './clock.ts';
 import { GAP, RULER, type Row, keysOf, nearest, pxPerSource, rowsHeight, rowsOf, slotOn, snapPoints } from './layout.ts';
-import { C, type Paint, clip as drawClip, cut, emptyMain, handles, icon, marker, rowChip, rowState, ruler, secs } from './paint.ts';
+import { C, type Paint, clip as drawClip, cut, emptyMain, handles, icon, marker, rowChip, rowState, ruler, screen, secs } from './paint.ts';
 import { Thumbs } from './thumbs.ts';
 
 export interface Parts { host: HTMLElement; canvas: HTMLCanvasElement; head: HTMLElement; tip: HTMLElement; add: HTMLElement | null; heads: HTMLElement | null }
@@ -209,7 +209,7 @@ export class TimelineView {
   // ---------- drawing ----------
   private paint() {
     if (!this.W) return;
-    this.paintCount++;
+    this.paintCount++; screen.dpr = this.dpr;
     const { c, dpr, H, W, phone, g } = this, s = get(), p = s.project, d = dpr;
     // During a gesture every frame redraws, so the spare margin is not worth filling.
     const live = g && g.m !== 'press' && g.m !== 'pan';
@@ -251,7 +251,7 @@ export class TimelineView {
         if (mv && mv.skip.has(k.id)) { if (mv.to.k !== 'main' || !main) { c.globalAlpha = 0.25; c.fillStyle = '#fff'; c.beginPath(); c.roundRect(x, y, k.dur * this.zoom, r.h, 7); if (!main) c.fill(); c.globalAlpha = 1; } continue; }
         const w = k.dur * this.zoom, on = sel.has(k.id);
         c.globalAlpha = fade;
-        drawClip(q, k, x, y, w, r.h, { sel: on, ...st, off: st.off || (main ? false : fade < 0.9) });
+        drawClip(q, k, x, y, w, r.h, { sel: on, ...st, off: st.off || (main ? false : fade < 0.9), behind: main ? C.rowMain : fade === 1 ? C.row : undefined });
         if (on && k.id === prim && s.sel.length === 1 && !st.locked) hx = [k, x, y, w, r.h];
       }
       c.globalAlpha = 1;
@@ -313,7 +313,7 @@ export class TimelineView {
       this.tile.set(k.id, Math.abs(now - slot) < 0.4 ? slot : now);
       const x = this.X(this.shown(k)), w = k.dur * this.zoom;
       const X = x + (now - x) * e, W = w + (SLOT - w) * e;
-      if (X < q.x1 && X + W > q.x0) drawClip(q, k, X, y, W, r.h, { bare: u > 0.4 });
+      if (X < q.x1 && X + W > q.x0) drawClip(q, k, X, y, W, r.h, { bare: u > 0.4, behind: C.rowMain });
     }
     if (!lifted) return;
     const x = this.X(this.shown(lifted)), w = lifted.dur * this.zoom, live = this.g === g, tx = live ? g.x - SLOT / 2 : order.indexOf(g.id) * (SLOT + SGAP) - g.scroll;
