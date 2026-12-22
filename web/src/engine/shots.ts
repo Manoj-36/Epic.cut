@@ -9,7 +9,7 @@ export const D = 128; // side of the grey detail copy, taken a few times a secon
 const N = S * S;
 export interface Feat { t: number; g: Uint8Array; hist: Float32Array; rgb: Uint8Array; luma: number; sd: number; gx: number; gy: number; flat: number; black: number; white: number }
 export interface Detail { t: number; g: Uint8Array }
-export interface Cut { at: number; id: string; dur: number; a: number; b: number } // a, b: last frame before and first frame after
+export interface Cut { at: number; id: string; dur: number; a: number; b: number; lead?: number; anim?: string } // a, b: last frame before and first frame after; lead: the frame at which a shot that starts from black has fully arrived; anim: how it came in
 
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 const median = (v: number[]) => { if (!v.length) return 0; const w = [...v].sort((a, b) => a - b); return w[w.length >> 1]; };
@@ -208,6 +208,41 @@ export const classify = (f: Feat[], a: number, b: number, asp = 1, dbg?: Record<
 let trace: ((...a: unknown[]) => void) | null = null;
 export const setTrace = (f: typeof trace) => { trace = f; };
 
+/** How far the picture is plain black in from each edge: left, top, right, bottom, as shares. A few bright words do not matter. */
+const blank = (f: Feat): [number, number, number, number] => {
+  const g = f.g, row = (y: number) => { let n = 0; for (let x = 0; x < S; x++) if (g[y * S + x] < 22) n++; return n / S; }, col = (x: number) => { let n = 0; for (let y = 0; y < S; y++) if (g[y * S + x] < 22) n++; return n / S; };
+  const from = (line: (k: number) => number, back: boolean) => { let miss = 0, m = 0; for (let k = 0; k < S; k++) { const v = line(back ? S - 1 - k : k); if (v < 0.55 || (v < 0.9 && ++miss > S * 0.3)) break; m = k + 1; } return m / S; };
+  return [from(col, false), from(row, false), from(col, true), from(row, true)];
+};
+interface Entry { cut: number; end: number; anim: string }
+/** Shots that begin on black and rush in from an edge, or grow from the middle. */
+const entries = (f: Feat[], d: Float32Array, frames: (s: number) => number): Entry[] => {
+  const n = f.length, out: Entry[] = [], memo = new Map<number, [number, number, number, number]>(), at = (i: number) => { let b = memo.get(i); if (!b) memo.set(i, (b = blank(f[i]))); return b; };
+  for (let i = 1; i < n - 2; i++) {
+    if (d[i] < 0.28 || f[i].black < 0.3 || f[i].black < f[i - 1].black + 0.12) continue;
+    const reach = Math.min(n - 1, i + frames(0.5));
+    let best: Entry | null = null;
+    for (const [side, anim] of [[3, 'fromtop'], [1, 'frombottom'], [0, 'left'], [2, 'right']] as const) {
+      const m = (k: number) => at(k)[side]; if (m(i) < 0.25 || (i > 0 && m(i - 1) > m(i) - 0.2)) continue;
+      let k = i, end = -1; while (k < reach) { if (m(k + 1) > m(k) + 0.03) break; k++; if (m(k) < 0.05) { end = k; break; } }
+      if (end < 0 || (end - i < 2 && m(i) > 0.85)) continue;
+      // What can be seen is as bright as it will be; in a fade everything is dark at first.
+      const p = Array.from({ length: end - i }, (_, q) => i + q).find((q) => m(q) < 0.8 && m(q) > 0.1); if (p === undefined) continue;
+      const lit = (q: Feat, w: number) => { let s = 0, c = 0; for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const v = side === 3 ? y / S < 1 - w : side === 1 ? y / S > w : side === 0 ? x / S > w : x / S < 1 - w; if (v) { s += q.g[y * S + x]; c++; } } return s / Math.max(1, c); };
+      if (lit(f[p], m(p)) < 0.55 * f[Math.min(n - 1, end + 1)].luma) continue;
+      if (d.subarray(i + 1, end + 1).reduce((q, v) => q + v, 0) < 0.15) continue;
+      if (!best || end > best.end) best = { cut: i, end, anim };
+    }
+    if (best) {
+      // Smeared along the way: a rush rather than a slide.
+      const mid = f[(best.cut + best.end) >> 1], done = f[Math.min(n - 1, best.end + 1)], sharp = (q: Feat) => q.gy / (q.gx + 0.3);
+      if (best.anim === 'fromtop' && sharp(mid) < 0.85 * sharp(done)) best.anim = 'rushtop';
+      out.push(best); i = best.end;
+    }
+  }
+  return out;
+};
+
 /** Finds shot changes in a list of frames. */
 export const findShots = (f: Feat[], asp = 1): Cut[] => {
   const n = f.length;
@@ -219,9 +254,12 @@ export const findShots = (f: Feat[], asp = 1): Cut[] => {
   const around = (i: number, w: number) => { const v: number[] = []; for (let k = Math.max(1, i - w); k <= Math.min(n - 1, i + w); k++) if (Math.abs(k - i) > 0) v.push(d[k]); return v; };
 
   // Through black or white: the picture empties and a new one appears. Words left on top do not matter.
-  const holes: { a: number; b: number }[] = [];
+  const holes: { a: number; b: number; cut?: number; anim?: string }[] = []; // cut: the frame where the picture jumped to black or white from one frame to the next
+  const rushes = entries(f, d, frames);
+  for (const r of rushes) holes.push({ a: r.cut - 1, b: r.end, cut: r.cut, anim: r.anim });
   for (const key of ['black', 'white'] as const) for (let i = 1; i < n - 1; i++) {
     const v = f[i][key];
+    if (rushes.some((r) => i >= r.cut - 1 && i <= r.end + 1)) continue;
     if (v < 0.78 || v < f[i - 1][key] || v < f[i + 1][key]) continue;
     const reach = frames(0.85), edge = (dir: 1 | -1) => {
       let b = i;
@@ -235,7 +273,11 @@ export const findShots = (f: Feat[], asp = 1): Cut[] => {
     if (Math.max(f[a][key], f[b][key]) > v - 0.3 || b - a < 3) continue;
     if (holes.some((h) => a < h.b && b > h.a)) continue;
     if (Math.min(D2(a, b), D2(a - 2, b), D2(a, b + 2)) < 0.12) continue; // the same picture came back: a blink, not a new shot
-    holes.push({ a, b });
+    // Going black from one frame to the next is a cut, not a fade.
+    const jump = (from: number, to: number, dir: 1 | -1) => { let best = 0, k = from; for (let q = from + 1; q <= to; q++) { const s = (f[q][key] - f[q - 1][key]) * dir; if (s > best) { best = s; k = q; } } return best > 0.8 * Math.abs(f[to][key] - f[from][key]) && d[k] > 0.2 ? k : undefined; };
+    const cut = jump(a, i, 1), end = jump(i, b, -1);
+    if (end !== undefined && cut !== undefined && end - cut > frames(0.09)) { holes.push({ a: cut - 1, b: cut, cut }, { a: end - 1, b: end, cut: end }); continue; }
+    holes.push({ a, b, cut: end === undefined ? cut : undefined });
   }
   holes.sort((x, y) => x.a - y.a);
   const inHole = (i: number) => holes.some((h) => i > h.a - 1 && i <= h.b + 1);
@@ -246,7 +288,8 @@ export const findShots = (f: Feat[], asp = 1): Cut[] => {
     if (inHole(i) || d[i] < 0.055 || d[i] < d[i - 1] || (i + 1 < n && d[i] < d[i + 1])) continue;
     const near = around(i, 6).sort((a, b) => b - a), base = median(around(i, 12));
     const second = near[1] ?? 0;
-    if (d[i] < base * 3 + 0.03 || d[i] < second * 1.45 || spread(f[i - 1], f[i]) < 0.25) continue;
+    const lone = Math.max(d[i - 1], d[i + 1] ?? 0) < d[i] * 0.35 && base < d[i] * 0.2; // quick cuts follow each other closely, with calm between them
+    if (d[i] < base * 3 + 0.03 || (d[i] < second * 1.45 && !lone) || spread(f[i - 1], f[i]) < 0.25) continue;
     // A flash or a dropped frame returns to the same picture; a cut does not.
     const back = Math.min(D2(i - 1, i + 1), D2(i - 1, i + 2), D2(i - 1, i + frames(0.12)), D2(i - 1, i + frames(0.24)), D2(i - 2, i + 3));
     if (back < 0.5 * d[i] && back < 0.12) continue;
@@ -328,7 +371,7 @@ export const findShots = (f: Feat[], asp = 1): Cut[] => {
     if (u && /^(white|flash|flare)/.test(u.id)) { const m = align(f[u.a], f[u.b], asp); if (D2(u.a, u.b) < 0.14 || (m.err < 12 && histDiff(f[u.a], f[u.b]) < 0.06)) continue; }
     out.push(ok ? u : make(i - 1, i, 'cut'));
   }
-  for (const h of holes) out.push(make(h.a, h.b, 'hole'));
+  for (const h of holes) { if (h.cut === undefined) out.push(make(h.a, h.b, 'hole')); else out.push({ ...make(h.cut - 1, h.cut, 'cut'), ...(h.b > h.cut ? { lead: h.b } : {}), ...(h.anim ? { anim: h.anim } : {}) }); }
   for (const s of soft) {
     const c = refine(make(s.a, s.b, 'soft', true));
     if (/^(white|flash|flare)/.test(c.id) && D2(c.a, c.b) < 0.14) continue;
@@ -346,7 +389,7 @@ export const findShots = (f: Feat[], asp = 1): Cut[] => {
   const moving = /^(whip|zoom|spin)/;
   for (const c of out) {
     const l = kept[kept.length - 1];
-    if (!l || c.a - l.b >= frames(0.13)) { kept.push(c); continue; }
+    if (!l || c.a - l.b >= frames(0.13) || (l.kind === 'cut' && c.kind === 'cut' && c.b - l.b >= frames(0.12))) { kept.push(c); continue; }
     if (l.kind === 'hole' && c.kind === 'hole') { kept.push(c); continue; }
     if (l.kind === 'hole' || c.kind === 'hole') { if (c.kind === 'hole') kept[kept.length - 1] = c; continue; }
     const u = make(Math.min(l.a, c.a), Math.max(l.b, c.b), 'burst'), firm = l.kind === 'cut' ? l : c.kind === 'cut' ? c : null;
