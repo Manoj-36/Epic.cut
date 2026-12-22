@@ -55,6 +55,8 @@ export interface Template {
 
 const near = (w: number, h: number) => [...RATIOS].sort((a, b) => Math.abs(Math.log(a.w / a.h / (w / h))) - Math.abs(Math.log(b.w / b.h / (w / h))))[0];
 /** Our transitions ease in and out, so the part that is seen is shorter than the whole. */
+/** Changes that throw the picture across the screen. When one is over in a third of a second, a camera would have blurred it. */
+const FAST = /^(slide|cover|uncover|zoom|spin|whip|twist|flip|cube)/;
 const EASED = /^(slide|cover|uncover|wipe|diag|iris|doors|fan|zoom|spin|whip|twist|heart|diamond|star|cube|flip|curl|fold)/;
 
 /** A copy of `xs` with times moved by `f`. */
@@ -121,7 +123,7 @@ const moveKeys = (q: StudyShot, dur: number): Clip['kf'] => {
 const slotFrom = (q: StudyShot, dur: number, moves: boolean): Slot => {
   const curve = SPEED_CURVES.find((c) => c.id === q.ramp)?.pts;
   return {
-    dur, trans: q.trans ? { id: q.trans, dur: clamp(q.transDur * (EASED.test(q.trans) ? 1.4 : 1.05), 0.1, 1.5) } : null, kf: moves && !q.solid ? moveKeys(q, dur) : {},
+    dur, trans: q.trans ? { id: q.trans, dur: clamp(q.transDur * (EASED.test(q.trans) ? 1.4 : 1.05), 0.1, 1.5), ...(FAST.test(q.trans) && q.transDur < 0.34 ? { blur: 0.6 } : {}) } : null, kf: moves && !q.solid ? moveKeys(q, dur) : {},
     effect: q.effect || (q.shaky ? 'shake' : ''), effectAmount: q.effect ? q.effectAmount ?? 0.7 : 0.4, animLoop: q.shaky && q.effect ? 'shake' : '', flash: false,
     ...(curve ? { curve } : {}), ...(q.animIn ? { animIn: q.animIn, animInDur: q.animInDur } : {}), ...(q.animOut ? { animOut: q.animOut, animOutDur: q.animOutDur } : {}),
     ...(q.look ? { look: q.look } : {}), ...(q.solid ? { solid: q.solid } : {}), ...(q.tones ? { tones: q.tones } : {}), ...(q.freeze ? { freeze: Math.min(q.freeze, dur * 0.9) } : {}),
@@ -355,7 +357,7 @@ const cleanLook = (g: Grading | undefined): Grading | undefined => (g && typeof 
 const cleanSlot = (q: Slot): Slot => {
   const look = cleanLook(q.look), more = cleanMore(q.more);
   return {
-    dur: q.dur, trans: q.trans && typeof q.trans.id === 'string' && num(q.trans.dur, 0.05, 5) ? { id: q.trans.id, dur: q.trans.dur } : null, kf: cleanKeys(q.kf), effect: String(q.effect ?? ''), effectAmount: num(q.effectAmount, 0, 1) ? q.effectAmount : 0.6, animLoop: String(q.animLoop ?? ''), animIn: String(q.animIn ?? ''), animOut: String(q.animOut ?? ''), flash: !!q.flash,
+    dur: q.dur, trans: q.trans && typeof q.trans.id === 'string' && num(q.trans.dur, 0.05, 5) ? { id: q.trans.id, dur: q.trans.dur, ...(num(q.trans.blur, 0, 1) ? { blur: q.trans.blur } : {}) } : null, kf: cleanKeys(q.kf), effect: String(q.effect ?? ''), effectAmount: num(q.effectAmount, 0, 1) ? q.effectAmount : 0.6, animLoop: String(q.animLoop ?? ''), animIn: String(q.animIn ?? ''), animOut: String(q.animOut ?? ''), flash: !!q.flash,
     curve: Array.isArray(q.curve) && q.curve.length > 1 && q.curve.length < 60 && q.curve.every((c) => Array.isArray(c) && num(c[0], 0, 1) && num(c[1], 0.05, 16)) ? q.curve : null,
     ...(num(q.animInDur, 0, 30) ? { animInDur: q.animInDur } : {}), ...(num(q.animOutDur, 0, 30) ? { animOutDur: q.animOutDur } : {}), ...(look ? { look } : {}), ...(more ? { more } : {}), ...(/^#[0-9a-f]{6}$/i.test(q.solid ?? '') ? { solid: q.solid } : {}), ...(colours(q.tones) ? { tones: q.tones } : {}), ...(num(q.freeze, 0, 600) ? { freeze: q.freeze } : {}), ...(num(q.pic, 0, 1e6) ? { pic: q.pic } : {}),
   };

@@ -18,6 +18,12 @@ export const useStars = (kind: Kind) => {
   return { stars: v, toggle: (id: string) => { const next = v.includes(id) ? v.filter((x) => x !== id) : [id, ...v]; memory.set(k, next); write(k, next); set(next); } };
 };
 
+/** The last ones used, newest first. */
+const useRecent = (kind: Kind) => {
+  const k = `epic-recent-${kind}`, [v, set] = useState(() => memory.get(k) ?? read(k));
+  return { recent: v, used: (id: string) => { const next = [id, ...v.filter((x) => x !== id)].slice(0, 12); memory.set(k, next); write(k, next); set(next); } };
+};
+
 const FxTile = ({ kind, item, on, star, onPick }: { kind: Kind; item: Item; on: boolean; star: boolean; onPick: () => void }) => {
   const cv = useRef<HTMLCanvasElement>(null), [over, setOver] = useState(false);
   usePreview(cv, kind, item.id, over || on);
@@ -30,18 +36,19 @@ const FxTile = ({ kind, item, on, star, onPick }: { kind: Kind; item: Item; on: 
 };
 
 export const Grid = ({ kind, items, value, onPick, none, children }: { kind: Kind; items: Item[]; value: string; onPick: (id: string) => void; none?: boolean; children?: ReactNode }) => {
-  const [group, setGroup] = useState('all'), [q, setQ] = useState(''), { stars, toggle } = useStars(kind), phone = usePhone(), [looking, setLooking] = useState(false), box = !phone || looking;
+  const [group, setGroup] = useState('all'), [q, setQ] = useState(''), { stars, toggle } = useStars(kind), { recent, used } = useRecent(kind), phone = usePhone(), [looking, setLooking] = useState(false), [shown, setShown] = useState(recent) /* stands still while choosing from it */, box = !phone || looking;
   const from = useStore((s) => `${mainTrack(s.project).clips.map((c) => c.assetId).join()}|${s.sel.at(-1)}`);
   useEffect(() => { void takeSample(); }, [from]);
+  const grid = useRef<HTMLDivElement>(null); useEffect(() => { if (value) grid.current?.querySelector('.tile.on')?.scrollIntoView({ block: 'center' }); }, []);
   const groups = useMemo(() => [...new Set(items.map((i) => i.group))], [items]), find = q.trim().toLowerCase();
-  const list = find ? items.filter((i) => `${i.name} ${i.group}`.toLowerCase().includes(find)) : group === 'stars' ? stars.map((s) => items.find((i) => i.id === s)).filter((i): i is Item => !!i) : group === 'all' ? items : items.filter((i) => i.group === group);
+  const list = find ? items.filter((i) => `${i.name} ${i.group}`.toLowerCase().includes(find)) : group === 'stars' || group === 'recent' ? (group === 'stars' ? stars : shown).map((s) => items.find((i) => i.id === s)).filter((i): i is Item => !!i) : group === 'all' ? items : items.filter((i) => i.group === group);
   return (
     <div className="fx">
       {box && <label className="fx-find"><Icon n="search" s={18} /><input type="search" autoFocus={looking} placeholder={`Search ${items.length} ${kind === 'effect' ? 'effects' : kind === 'filter' ? 'filters' : 'transitions'}`} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.stopPropagation()} aria-label="Search" />{looking && <Btn icon="close" title="Close search" onClick={() => { setLooking(false); setQ(''); }} />}</label>}
-      {!find && !(phone && looking) && <div className="fx-chips">{phone && <Btn icon="search" title="Search" onClick={() => setLooking(true)} />}<Chips value={group} onChange={setGroup} items={[{ id: 'all', name: 'All' }, { id: 'stars', name: 'Favourites' }, ...groups.map((g) => ({ id: g, name: g }))]} /></div>}
-      <div className="grid fx-grid">
-        {none && !find && group !== 'stars' && <button type="button" className={`tile${value ? '' : ' on'}`} aria-pressed={!value} onClick={() => onPick('')}><span className="tile-pic fx-none"><Icon n="close" s={24} /></span><span className="tile-name">None</span></button>}
-        {list.map((i) => <FxTile key={i.id} kind={kind} item={i} on={i.id === value} star={stars.includes(i.id)} onPick={() => onPick(i.id)} />)}
+      {!find && !(phone && looking) && <div className="fx-chips">{phone && <Btn icon="search" title="Search" onClick={() => setLooking(true)} />}<Chips value={group} onChange={(g) => { setGroup(g); setShown(recent); }} items={[{ id: 'all', name: 'All' }, { id: 'stars', name: 'Favourites' }, ...(recent.length ? [{ id: 'recent', name: 'Recent' }] : []), ...groups.map((g) => ({ id: g, name: g }))]} /></div>}
+      <div className="grid fx-grid" ref={grid}>
+        {none && !find && group !== 'stars' && group !== 'recent' && <button type="button" className={`tile${value ? '' : ' on'}`} aria-pressed={!value} onClick={() => onPick('')}><span className="tile-pic fx-none"><Icon n="close" s={24} /></span><span className="tile-name">None</span></button>}
+        {list.map((i) => <FxTile key={i.id} kind={kind} item={i} on={i.id === value} star={stars.includes(i.id)} onPick={() => { if (i.id !== value) used(i.id); onPick(i.id); }} />)}
       </div>
       {!list.length && <p className="fx-note">{find ? 'Nothing by that name.' : 'Choose one you like, then tap the star to keep it here.'}</p>}
       {(value || children) && <div className="fx-bar">{value && <div className="fx-bar-top"><b>{items.find((i) => i.id === value)?.name ?? ''}</b><button type="button" className={`fx-fav${stars.includes(value) ? ' on' : ''}`} aria-pressed={stars.includes(value)} title={stars.includes(value) ? 'Remove from favourites' : 'Add to favourites'} aria-label="Favourite" onClick={() => toggle(value)}><Icon n="star" s={20} /></button></div>}{children}</div>}

@@ -12,7 +12,7 @@ export const fills = (p: Project, c: Clip): boolean => {
   const a = c.kind === 'video' || c.kind === 'image' ? assetOf(p, c) : null;
   if (!a || !SOLID.has(a.codec) || c.cutout || c.chroma.on || c.mask.shape !== 'none' || (c.effect && c.effectAmount > 0)) return false;
   if (c.blend !== 'normal' || c.opacity < 1 || c.rotation % 360 || c.animLoop) return false;
-  for (const k in c.kf) if (c.kf[k as keyof typeof c.kf]?.length) return false;
+  for (const k in c.kf) if (k !== 'volume' && c.kf[k as keyof typeof c.kf]?.length) return false;
   const [w, h] = fitted(c, a.width, a.height, p.width, p.height), s = Math.abs(c.scale);
   return w * s >= p.width * (1 + 2 * Math.abs(c.x)) - 0.01 && h * s >= p.height * (1 + 2 * Math.abs(c.y)) - 0.01;
 };
@@ -45,7 +45,7 @@ export const calm = (p: Project, t: number, top: Clip | null): Clip[] | null => 
       const l = t - c.start;
       if (c.kind === 'fx' || c.cutout || (c.effect && c.effectAmount > 0) || c.animLoop) return null;
       if ((c.animIn && l < c.animInDur) || (c.animOut && l > c.dur - c.animOutDur)) return null;
-      for (const k in c.kf) if (c.kf[k as keyof typeof c.kf]?.length) return null;
+      for (const k in c.kf) if (k !== 'volume' && c.kf[k as keyof typeof c.kf]?.length) return null;
       if (c.kind === 'text' ? needsFrames(c, pose(c, t)) : lookOf(c.adjust, c.filter, c.filterAmount).grain) return null;
       out.push(c);
     }

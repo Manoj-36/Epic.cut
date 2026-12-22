@@ -6,7 +6,7 @@ import { pose } from '../../../core/geometry.ts';
 import { drawText, layoutText } from '../../../engine/text.ts';
 import { Chips, Slider } from '../../kit.tsx';
 import { player } from '../../store.ts';
-import { DPR, calm, change, onTick, once, useSeen } from './shared.tsx';
+import { Blur, DPR, calm, change, onTick, once, useSeen } from './shared.tsx';
 
 type Slot = 'in' | 'out' | 'loop';
 const S = 68;
@@ -33,10 +33,10 @@ const paint = (cv: HTMLCanvasElement, c: Clip, t: number) => {
     if (pic) x.drawImage(pic, -w / 2, -h / 2);
     else {
       x.beginPath(); x.roundRect(-w / 2, -h / 2, w, h, D * 0.05); x.clip();
-      x.fillStyle = '#d9dde3'; x.fillRect(-w / 2, -h / 2, w, h);
-      x.fillStyle = '#ff6a4d'; x.beginPath(); x.arc(w * 0.2, -h * 0.16, h * 0.15, 0, 7); x.fill();
-      x.fillStyle = '#6d747e'; x.beginPath(); x.moveTo(-w / 2, h / 2); x.lineTo(-w * 0.14, -h * 0.1); x.lineTo(w * 0.16, h / 2); x.fill();
-      x.fillStyle = '#3b4149'; x.beginPath(); x.moveTo(-w * 0.1, h / 2); x.lineTo(w * 0.22, h * 0.06); x.lineTo(w / 2, h * 0.36); x.lineTo(w / 2, h / 2); x.fill();
+      x.fillStyle = '#dcdcdc'; x.fillRect(-w / 2, -h / 2, w, h);
+      x.fillStyle = '#8c8c8c'; x.beginPath(); x.arc(w * 0.2, -h * 0.16, h * 0.15, 0, 7); x.fill();
+      x.fillStyle = '#757575'; x.beginPath(); x.moveTo(-w / 2, h / 2); x.lineTo(-w * 0.14, -h * 0.1); x.lineTo(w * 0.16, h / 2); x.fill();
+      x.fillStyle = '#424242'; x.beginPath(); x.moveTo(-w * 0.1, h / 2); x.lineTo(w * 0.22, h * 0.06); x.lineTo(w / 2, h * 0.36); x.lineTo(w / 2, h / 2); x.fill();
     }
     x.restore();
   }
@@ -79,6 +79,7 @@ export const Animate = ({ c }: { c: Clip }) => {
         <AnimTile a={null} slot={slot} kind={c.kind} on={!cur} onClick={() => pick('')} />
         {ordered.map((a) => <AnimTile key={a.id} a={a} slot={slot} kind={c.kind} on={cur === a.id} onClick={() => pick(a.id)} />)}
       </div>
+      <Blur c={c} />
     </>
   );
 };

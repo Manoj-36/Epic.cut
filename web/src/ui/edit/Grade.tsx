@@ -1,7 +1,7 @@
 // Finer colour: curves, single colours and colour tables from files. Shown inside the Adjust tab.
 import { useRef, useState } from 'react';
-import { type Clip, type CurveId, type Grade, clamp } from '../../core/model.ts';
-import { HUES, curveValues, hasCurves, hasHsl, tidy } from '../../core/grade.ts';
+import { type Clip, type CurveId, type Grade, type WheelId, clamp } from '../../core/model.ts';
+import { HUES, curveValues, hasCurves, hasHsl, hasWheels, tidy } from '../../core/grade.ts';
 import { Btn, Chips, Slider } from '../kit.tsx';
 import { addExtra, hold, player, settle, useStore } from '../store.ts';
 import { tick } from '../phone.ts';
@@ -15,7 +15,7 @@ const write = (f: (g: Grade) => void) => (c: Clip) => { const g = structuredClon
 // ---------- curves ----------
 type Pts = [number, number][];
 const LINE: Pts = [[0, 0], [1, 1]];
-const CH: { id: CurveId; name: string; color: string }[] = [{ id: 'm', name: 'All', color: '#eef0f3' }, { id: 'r', name: 'Red', color: '#ff6b6b' }, { id: 'g', name: 'Green', color: '#5fd38a' }, { id: 'b', name: 'Blue', color: '#6b9bff' }];
+const CH: { id: CurveId; name: string; color: string }[] = [{ id: 'm', name: 'All', color: '#f2f2f2' }, { id: 'r', name: 'Red', color: '#ff6b6b' }, { id: 'g', name: 'Green', color: '#5fd38a' }, { id: 'b', name: 'Blue', color: '#6b9bff' }];
 const SHAPES: { name: string; pts: Pts }[] = [
   { name: 'Soft contrast', pts: [[0, 0], [0.25, 0.2], [0.75, 0.8], [1, 1]] }, { name: 'Strong', pts: [[0, 0], [0.25, 0.14], [0.75, 0.86], [1, 1]] },
   { name: 'Lifted', pts: [[0, 0.1], [0.3, 0.3], [1, 0.97]] }, { name: 'Brighter', pts: [[0, 0], [0.45, 0.58], [1, 1]] }, { name: 'Darker', pts: [[0, 0], [0.55, 0.43], [1, 1]] },
@@ -64,6 +64,37 @@ export const Curves = ({ c }: { c: Clip }) => {
   );
 };
 
+// ---------- colour wheels ----------
+const WHEELS: { id: WheelId; name: string }[] = [{ id: 'lo', name: 'Shadows' }, { id: 'mid', name: 'Middle' }, { id: 'hi', name: 'Highlights' }];
+let lastWheel: WheelId = 'mid';
+export const Wheels = ({ c }: { c: Clip }) => {
+  const [on, setOn] = useState(lastWheel), all = c.grade?.wheels ?? {}, now = all[on] ?? [0, 0, 0], name = WHEELS.find((w) => w.id === on)!.name;
+  const pick = (id: WheelId) => { lastWheel = id; setOn(id); };
+  const put = (id: WheelId, v: [number, number, number]) => change(write((g) => { const far = Math.hypot(v[0], v[1]), k = far > 1 ? 1 / far : far < 0.04 ? 0 : 1; g.wheels = { ...g.wheels, [id]: [v[0] * k, v[1] * k, Math.abs(v[2]) < 0.015 ? 0 : v[2]] }; }), `wheel${id}`, seen);
+  const spot = (e: React.PointerEvent, id: WheelId) => { const r = e.currentTarget.getBoundingClientRect(); put(id, [((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1, all[id]?.[2] ?? 0]); };
+  const key = (e: React.KeyboardEvent, id: WheelId) => {
+    const s = e.shiftKey ? 0.2 : 0.05, d = ({ ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s] } as Record<string, [number, number]>)[e.key], v = all[id] ?? [0, 0, 0];
+    if (!d) return;
+    put(id, [v[0] + d[0], v[1] + d[1], v[2]]); e.preventDefault(); e.stopPropagation();
+  };
+  return (
+    <>
+      <div className="ed-wheels">{WHEELS.map((w) => { const v = all[w.id] ?? [0, 0, 0]; return (
+        <div key={w.id} className={on === w.id ? 'on' : ''}>
+          <div className="ed-wheel" tabIndex={0} role="slider" aria-label={`${w.name}: colour`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(Math.hypot(v[0], v[1]) * 100)} aria-valuetext={v[0] || v[1] ? `${Math.round(Math.hypot(v[0], v[1]) * 100)} percent towards ${HUES.reduce((b, h) => { const d = (x: number) => Math.abs(((x - (Math.atan2(v[1], v[0]) * 180) / Math.PI + 900) % 360) - 180); return d(h.at) < d(b.at) ? h : b; }).name.toLowerCase()}` : 'no change'}
+            onFocus={() => pick(w.id)} onKeyDown={(e) => key(e, w.id)} onDoubleClick={() => put(w.id, [0, 0, v[2]])}
+            onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); pick(w.id); hold(); }} onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) spot(e, w.id); }} onPointerUp={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) settle(); }} onPointerCancel={settle}>
+            <i style={{ left: `${50 + v[0] * 50}%`, top: `${50 + v[1] * 50}%` }} />
+          </div>
+          <button type="button" aria-pressed={on === w.id} onClick={() => pick(w.id)}>{w.name}{v.some(Boolean) ? <b aria-label="changed" /> : null}</button>
+        </div>); })}</div>
+      <Slider label={`${name}: brightness`} value={now[2]} min={-1} max={1} reset={0} onChange={(v) => put(on, [now[0], now[1], v])} />
+      <div className="px-line"><Btn small disabled={!now.some(Boolean)} onClick={() => once(write((g) => { if (g.wheels) delete g.wheels[on]; }), seen)}>Reset {name.toLowerCase()}</Btn><span className="grow" /><Btn small disabled={!hasWheels(c.grade)} onClick={() => once(write((g) => { delete g.wheels; }), seen)}>Reset all</Btn></div>
+      <Hint>Drag from the middle towards a colour. The further out, the stronger.</Hint>
+    </>
+  );
+};
+
 // ---------- single colours ----------
 let lastHue = 0;
 export const Colours = ({ c }: { c: Clip }) => {
@@ -97,6 +128,6 @@ export const Tables = ({ c }: { c: Clip }) => {
   );
 };
 
-export type GradeTab = 'basic' | 'curves' | 'colours' | 'table';
-export const GRADE_TABS: { id: GradeTab; name: string }[] = [{ id: 'basic', name: 'Basic' }, { id: 'curves', name: 'Curves' }, { id: 'colours', name: 'Single colours' }, { id: 'table', name: 'LUT' }];
+export type GradeTab = 'basic' | 'wheels' | 'curves' | 'colours' | 'table';
+export const GRADE_TABS: { id: GradeTab; name: string }[] = [{ id: 'basic', name: 'Basic' }, { id: 'wheels', name: 'Wheels' }, { id: 'curves', name: 'Curves' }, { id: 'colours', name: 'Single colours' }, { id: 'table', name: 'LUT' }];
 export const GradeTabs = ({ value, onChange }: { value: GradeTab; onChange: (t: GradeTab) => void }) => <Chips items={GRADE_TABS} value={value} onChange={onChange} />;

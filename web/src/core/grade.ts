@@ -1,6 +1,6 @@
-// Curves, single colours and colour tables. All of it is baked into one 33 x 33 x 33 table of colours, so the graphics
+// Curves, colour wheels, single colours and colour tables. All of it is baked into one 33 x 33 x 33 table of colours, so the graphics
 // chip reads one value per pixel however much is set, and nothing at all when nothing is set.
-import { type CurveId, type Grade } from './model.ts';
+import { type CurveId, type Grade, type WheelId } from './model.ts';
 
 export const SIZE = 33;
 /** The eight colours of the single-colour sliders and where they sit on the colour circle, in degrees. */
@@ -13,14 +13,17 @@ const line = (c?: [number, number][]) => !c || (c.length === 2 && c[0][0] === 0 
 const CURVES: CurveId[] = ['m', 'r', 'g', 'b'];
 export const hasCurves = (g?: Grade) => !!g?.curves && CURVES.some((k) => !line(g.curves![k]));
 export const hasHsl = (g?: Grade) => !!g?.hsl?.some((r) => r.some(Boolean));
+const WHEELS: WheelId[] = ['lo', 'mid', 'hi'];
+export const hasWheels = (g?: Grade) => !!g?.wheels && WHEELS.some((k) => g.wheels![k]?.some(Boolean));
 export const hasTable = (g?: Grade) => !!g?.lut && g.lut.amount > 0;
 /** Whether the grade changes anything. */
-export const graded = (g?: Grade): g is Grade => !!g && (hasCurves(g) || hasHsl(g) || hasTable(g));
+export const graded = (g?: Grade): g is Grade => !!g && (hasCurves(g) || hasHsl(g) || hasWheels(g) || hasTable(g));
 /** Drops the parts that do nothing, so an untouched clip has no grade at all. */
 export const tidy = (g: Grade): Grade | undefined => {
   const o: Grade = {};
   if (hasCurves(g)) o.curves = Object.fromEntries(CURVES.filter((k) => !line(g.curves![k])).map((k) => [k, g.curves![k]]));
   if (hasHsl(g)) o.hsl = g.hsl;
+  if (hasWheels(g)) o.wheels = Object.fromEntries(WHEELS.filter((k) => g.wheels![k]?.some(Boolean)).map((k) => [k, g.wheels![k]]));
   if (g.lut) o.lut = g.lut;
   return Object.keys(o).length ? o : undefined;
 };
@@ -63,10 +66,16 @@ const read = (t: Table, r: number, g: number, b: number) => {
   }
 };
 
+/** The colour a place on a wheel stands for, as a push of red, green and blue that hardly changes the brightness. */
+export const pushOf = (x: number, y: number): [number, number, number] => {
+  const h = ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360, far = Math.min(1, Math.hypot(x, y)), f = (n: number) => { const k = (n + h / 60) % 6; return 1 - Math.max(0, Math.min(1, k, 4 - k)); }, c = [f(5), f(3), f(1)], m = c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
+  return c.map((v) => (v - m) * far) as [number, number, number];
+};
+
 const FINE = 1024;
 /** Works out the table the graphics chip uses: RGBA bytes, red fastest. */
 export const bake = (g: Grade, table: Table | null = null, out: Uint8Array<ArrayBuffer> = new Uint8Array(SIZE ** 3 * 4)): Uint8Array<ArrayBuffer> => {
-  const cv = CURVES.map((k) => { const c = g.curves?.[k]; return c && !line(c) ? curveValues(c, FINE) : null; }), hsl = hasHsl(g) ? g.hsl! : null, amt = table && g.lut ? g.lut.amount : 0;
+  const cv = CURVES.map((k) => { const c = g.curves?.[k]; return c && !line(c) ? curveValues(c, FINE) : null; }), hsl = hasHsl(g) ? g.hsl! : null, wh = hasWheels(g) ? WHEELS.map((k) => { const v = g.wheels![k] ?? [0, 0, 0]; return { c: pushOf(v[0], v[1]), l: v[2] }; }) : null, amt = table && g.lut ? g.lut.amount : 0;
   const run = (c: Float32Array | null, v: number) => { if (!c) return v; const x = (v < 0 ? 0 : v > 1 ? 1 : v) * (FINE - 1), i = x | 0; return i >= FINE - 1 ? c[FINE - 1] : c[i] + (c[i + 1] - c[i]) * (x - i); };
   let o = 0;
   for (let z = 0; z < SIZE; z++) for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) {
@@ -89,6 +98,11 @@ export const bake = (g: Grade, table: Table | null = null, out: Uint8Array<Array
         }
       }
     }
+    if (wh) {
+      const l = r * 0.2126 + gr * 0.7152 + b * 0.0722, ss = (e: number, f: number) => { const q = Math.min(1, Math.max(0, (l - e) / (f - e))); return q * q * (3 - 2 * q); };
+      const lo = 1 - ss(0, 0.62), hi = ss(0.38, 1), mid = 4 * l * (1 - l), k = [lo * 0.16, mid * 0.16, hi * 0.16], up = wh[0].l * lo * 0.16 + wh[1].l * mid * 0.17 + wh[2].l * hi * 0.2;
+      r += up + wh[0].c[0] * k[0] + wh[1].c[0] * k[1] + wh[2].c[0] * k[2]; gr += up + wh[0].c[1] * k[0] + wh[1].c[1] * k[1] + wh[2].c[1] * k[2]; b += up + wh[0].c[2] * k[0] + wh[1].c[2] * k[1] + wh[2].c[2] * k[2];
+    }
     r = run(cv[0], run(cv[1], r)); gr = run(cv[0], run(cv[2], gr)); b = run(cv[0], run(cv[3], b));
     if (amt) { read(table!, r, gr, b); r += (px[0] - r) * amt; gr += (px[1] - gr) * amt; b += (px[2] - b) * amt; }
     out[o] = r <= 0 ? 0 : r >= 1 ? 255 : r * 255 + 0.5; out[o + 1] = gr <= 0 ? 0 : gr >= 1 ? 255 : gr * 255 + 0.5; out[o + 2] = b <= 0 ? 0 : b >= 1 ? 255 : b * 255 + 0.5; out[o + 3] = 255; o += 4;
@@ -100,7 +114,7 @@ export const bake = (g: Grade, table: Table | null = null, out: Uint8Array<Array
 export const readCube = (s: string): Table => {
   let size = 0, flat = 0; const min: Table['min'] = [0, 0, 0], max: Table['max'] = [1, 1, 1], v: number[] = [];
   const three = (l: string, o: number[]) => { const n = l.trim().split(/\s+/).slice(1).map(Number); if (n.length > 2 && n.every(Number.isFinite)) for (let i = 0; i < 3; i++) o[i] = n[i]; };
-  for (const raw of s.split(/\r?\n/)) {
+  for (const raw of s.split(/\r\n?|\n/)) {
     const l = raw.trim();
     if (!l || l[0] === '#') continue;
     if (/^LUT_3D_SIZE/i.test(l)) size = parseInt(l.split(/\s+/)[1]); else if (/^LUT_1D_SIZE/i.test(l)) flat = parseInt(l.split(/\s+/)[1]);

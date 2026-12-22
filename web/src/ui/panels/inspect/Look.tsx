@@ -1,11 +1,13 @@
 // Colour adjustments, masks, colour key and background removal.
 import { useState } from 'react';
-import { type Adjust, type Asset, type Clip, type MaskShape, ZERO_ADJUST, assetOf, clamp, findClip, keyed, newTrack, retime, uid } from '../../../core/model.ts';
+import { type Adjust, type Asset, type Clip, type KfProp, type MaskShape, ZERO_ADJUST, assetOf, clamp, findClip, keyed, newTrack, retime, uid } from '../../../core/model.ts';
 import { clipFromAsset, setProp } from '../../../core/ops.ts';
+import { pasteLook } from '../../../core/look.ts';
 import { Btn, Section, Slider, Swatch, Toggle } from '../../kit.tsx';
 import { edit, select, set, settle, toast, useStore } from '../../store.ts';
 import { Glyph, Hint, KeyBar, KeySlider, change, localOf, once, useLocal } from './shared.tsx';
-import { Colours, Curves, type GradeTab, GradeTabs, Tables } from '../../edit/Grade.tsx';
+import { Colours, Curves, type GradeTab, GradeTabs, Tables, Wheels } from '../../edit/Grade.tsx';
+import { Compare } from '../fx/Compare.tsx';
 import { AssetPic } from './AssetPic.tsx';
 
 const ADJ: { id: keyof Adjust; name: string; one?: boolean }[] = [
@@ -15,15 +17,16 @@ const ADJ: { id: keyof Adjust; name: string; one?: boolean }[] = [
 const seen = (c: Clip) => c.kind !== 'audio';
 let lastTab: GradeTab = 'basic';
 export const AdjustTab = ({ c }: { c: Clip }) => {
-  const [tab, setTab] = useState(lastTab), dirty = Object.values(c.adjust).some(Boolean), some = dirty || !!c.grade;
-  const all = () => { let n = 0; edit((p) => { for (const t of p.tracks) for (const q of t.clips) if (q.kind === 'video' || q.kind === 'image') { q.adjust = { ...c.adjust }; if (c.grade) q.grade = structuredClone(c.grade); else delete q.grade; n++; } }); settle(); toast(n === 1 ? 'Applied to 1 clip' : `Applied to ${n} clips`); };
+  const [tab, setTab] = useState(lastTab), dirty = Object.values(c.adjust).some(Boolean) || Object.keys(c.kf).some((k) => k.startsWith('adjust')), some = dirty || !!c.grade;
+  const all = () => { let n = 0; edit((p) => { for (const t of p.tracks) for (const q of t.clips) if (q.kind === 'video' || q.kind === 'image') { if (q.id !== c.id) { const { filter, filterAmount } = q, keys = q.kf.filterAmount; pasteLook(c, q, ['colour']); q.filter = filter; q.filterAmount = filterAmount; if (keys) q.kf.filterAmount = keys; else delete q.kf.filterAmount; } n++; } }); settle(); toast(n === 1 ? 'Applied to 1 clip' : `Applied to ${n} clips`); };
   return (
     <>
-      <div className="px-line"><Btn small disabled={!some} onClick={() => once((q) => { q.adjust = { ...ZERO_ADJUST }; delete q.grade; delete q.adjustAmount; delete q.kf.adjustAmount; }, seen)}>Reset</Btn><span className="grow" />{c.kind !== 'fx' && <Btn small icon="copy" onClick={all}>Apply to all clips</Btn>}</div>
+      <div className="px-line"><Btn small disabled={!some} onClick={() => once((q) => { q.adjust = { ...ZERO_ADJUST }; delete q.grade; delete q.adjustAmount; for (const k of Object.keys(q.kf)) if (k.startsWith('adjust')) delete q.kf[k as KfProp]; }, seen)}>Reset</Btn><span className="grow" />{some && <Compare id={c.id} part="colour" />}{c.kind !== 'fx' && <Btn small icon="copy" onClick={all}>Apply to all clips</Btn>}</div>
       <GradeTabs value={tab} onChange={(t) => { lastTab = t; setTab(t); }} />
-      {tab === 'curves' && <Curves c={c} />}{tab === 'colours' && <Colours c={c} />}{tab === 'table' && <Tables c={c} />}
-      {tab === 'basic' && ADJ.map((a) => <Slider key={a.id} label={a.name} value={c.adjust[a.id]} min={a.one ? 0 : -1} max={1} reset={0} onChange={(v) => change((q) => { q.adjust[a.id] = Math.abs(v) < 0.015 ? 0 : v; }, a.id, seen)} />)}
-      {some && <><KeyBar c={c} /><KeySlider c={c} prop="adjustAmount" label="Strength of all of this" min={0} max={1} reset={1} /></>}
+      {tab === 'wheels' && <Wheels c={c} />}{tab === 'curves' && <Curves c={c} />}{tab === 'colours' && <Colours c={c} />}{tab === 'table' && <Tables c={c} />}
+      <KeyBar c={c} />
+      {tab === 'basic' && ADJ.map((a) => <KeySlider key={a.id} c={c} prop={`adjust.${a.id}`} label={a.name} min={a.one ? 0 : -1} max={1} reset={0} still={0.015} />)}
+      {some && <><KeySlider c={c} prop="adjustAmount" label="Strength of all of this" min={0} max={1} reset={1} /></>}
     </>
   );
 };
@@ -59,8 +62,8 @@ export const ChromaTab = ({ c }: { c: Clip }) => {
       {k.on && <>
         <div className="px-line"><Btn icon="chroma" on={picking} onClick={() => set({ mode: picking ? 'none' : 'pick' })}>{picking ? 'Tap the picture' : 'Pick from picture'}</Btn><span className="grow" />{[['#00ff00', 'Green'], ['#0047ff', 'Blue']].map(([v, n]) => <button type="button" key={v} className={`px-dot${k.color === v ? ' on' : ''}`} style={{ background: v }} aria-label={n} title={n} aria-pressed={k.color === v} onClick={() => once((q) => { q.chroma.color = v; })} />)}</div>
         <Swatch label="Colour to remove" value={k.color} onChange={(v) => change((q) => { q.chroma.color = v; }, 'key')} />
-        <Slider label="Strength" value={k.similarity} min={0.02} max={1} reset={0.35} onChange={(v) => change((q) => { q.chroma.similarity = v; }, 'sim')} />
-        <Slider label="Soft edge" value={k.smooth} min={0} max={1} reset={0.1} onChange={(v) => change((q) => { q.chroma.smooth = v; }, 'smooth')} />
+        <KeySlider c={c} prop="chroma.similarity" label="Strength" min={0.02} max={1} reset={0.35} />
+        <KeySlider c={c} prop="chroma.smooth" label="Soft edge" min={0} max={1} reset={0.1} />
         <Hint>Put this clip over another one to see through it.</Hint>
       </>}
     </>

@@ -1,5 +1,5 @@
 // The box a clip covers on the canvas at a moment, in project pixels. Same maths as the renderer.
-import { type Clip, type Project, assetOf, clipEnd } from '../../core/model.ts';
+import { type Clip, type Project, assetOf, clipEnd, live } from '../../core/model.ts';
 import { fitted, pose } from '../../core/geometry.ts';
 import { type TextLayout, layoutText } from '../../engine/text.ts';
 
@@ -24,7 +24,7 @@ export const baseSize = (p: Project, c: Clip): [number, number] | null => {
 };
 export const boxAt = (p: Project, c: Clip, t: number): Box | null => {
   if (t < c.start - 1e-3 || t > clipEnd(c) + 1e-3) return null;
-  const s = baseSize(p, c); if (!s) return null;
+  const s = baseSize(p, live(c, t - c.start)); if (!s) return null;
   const q = pose(c, t);
   return { cx: q.cx * p.width, cy: q.cy * p.height, w: Math.abs(s[0] * q.sx), h: Math.abs(s[1] * q.sy), rot: q.rot };
 };

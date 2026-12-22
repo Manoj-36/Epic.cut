@@ -4,6 +4,7 @@ import { Icon } from '../icons.tsx';
 import { set, useClip, useStore } from '../store.ts';
 import { Basic } from './inspect/Basic.tsx';
 import { Speed } from './inspect/Speed.tsx';
+import { Keys } from './inspect/Keys.tsx';
 import { Animate } from './inspect/Anim.tsx';
 import { AdjustTab, ChromaTab, CutoutTab, MaskTab } from './inspect/Look.tsx';
 import { Sound } from './inspect/Sound.tsx';
@@ -11,20 +12,22 @@ import { Words } from './inspect/Words.tsx';
 import { ProjectTab } from './inspect/ProjectTab.tsx';
 import { EffectPicker, FilterPicker } from './inspect/pickers.tsx';
 import { KeySlider, change, once } from './inspect/shared.tsx';
+import { Compare } from './fx/Compare.tsx';
+import { EffectMore, setEffect } from './fx/More.tsx';
 
 const seen = (c: Clip) => c.kind !== 'audio';
-const FilterTab = ({ c }: { c: Clip }) => <FilterPicker strength={<KeySlider c={c} prop="filterAmount" label="Strength" min={0} max={1} reset={1} />} value={c.filter} amount={c.filterAmount} onChange={(id, k) => { const f = (q: Clip) => { q.filter = id; q.filterAmount = k; }; if (id === c.filter) change(f, 'filter', seen); else once(f, seen); }} />;
-const EffectTab = ({ c }: { c: Clip }) => <EffectPicker strength={<KeySlider c={c} prop="effectAmount" label="Strength" min={0} max={1} reset={0.6} />} value={c.effect} amount={c.effectAmount} onChange={(id, k) => { const f = (q: Clip) => { q.effect = id; q.effectAmount = k; }; if (id === c.effect) change(f, 'effect', seen); else once(f, seen); }} />;
+const FilterTab = ({ c }: { c: Clip }) => <FilterPicker strength={<KeySlider c={c} prop="filterAmount" label="Strength" min={0} max={1} reset={1} />} more={<Compare id={c.id} part="filter" />} value={c.filter} amount={c.filterAmount} onChange={(id, k) => { const f = (q: Clip) => { q.filter = id; q.filterAmount = k; }; if (id === c.filter) change(f, 'filter', seen); else once(f, seen); }} />;
+const EffectTab = ({ c }: { c: Clip }) => <EffectPicker strength={<KeySlider c={c} prop="effectAmount" label="Strength" min={0} max={1} reset={0.6} />} more={<EffectMore c={c} />} value={c.effect} amount={c.effectAmount} onChange={(id, k) => { const f = (q: Clip) => setEffect(q, id, k); if (id === c.effect) change(f, 'effect', seen); else once(f, seen); }} />;
 
 const TABS: Record<string, { name: string; icon: string; view: (p: { c: Clip }) => React.JSX.Element | null }> = {
   text: { name: 'Text', icon: 'text', view: Words }, basic: { name: 'Basic', icon: 'canvas', view: Basic }, speed: { name: 'Speed', icon: 'speed', view: Speed }, anim: { name: 'Animate', icon: 'anim', view: Animate },
   audio: { name: 'Sound', icon: 'volume', view: Sound }, adjust: { name: 'Adjust', icon: 'adjust', view: AdjustTab }, filter: { name: 'Filter', icon: 'filters', view: FilterTab }, effect: { name: 'Effect', icon: 'effects', view: EffectTab },
-  cutout: { name: 'Cut out', icon: 'cutout', view: CutoutTab }, mask: { name: 'Mask', icon: 'mask', view: MaskTab }, chroma: { name: 'Chroma', icon: 'chroma', view: ChromaTab },
+  kf: { name: 'Keys', icon: 'key', view: Keys }, cutout: { name: 'Cut out', icon: 'cutout', view: CutoutTab }, mask: { name: 'Mask', icon: 'mask', view: MaskTab }, chroma: { name: 'Chroma', icon: 'chroma', view: ChromaTab },
 };
 const FOR: Record<Clip['kind'], string[]> = {
-  video: ['basic', 'speed', 'anim', 'audio', 'adjust', 'filter', 'effect', 'cutout', 'mask', 'chroma'],
-  image: ['basic', 'anim', 'adjust', 'filter', 'effect', 'cutout', 'mask', 'chroma'],
-  audio: ['audio', 'speed'], text: ['text', 'basic', 'anim', 'effect'], sticker: ['basic', 'anim', 'effect'], fx: ['effect', 'filter', 'adjust'],
+  video: ['basic', 'kf', 'speed', 'anim', 'audio', 'adjust', 'filter', 'effect', 'cutout', 'mask', 'chroma'],
+  image: ['basic', 'kf', 'anim', 'adjust', 'filter', 'effect', 'cutout', 'mask', 'chroma'],
+  audio: ['audio', 'kf', 'speed'], text: ['text', 'basic', 'kf', 'anim', 'effect'], sticker: ['basic', 'kf', 'anim', 'effect'], fx: ['effect', 'filter', 'adjust', 'kf'],
 };
 const lists = new Map<Clip['kind'], { id: string; name: string; icon: string }[]>();
 export const tabsFor = (c: Clip): { id: string; name: string; icon: string }[] => {

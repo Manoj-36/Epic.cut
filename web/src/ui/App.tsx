@@ -1,8 +1,9 @@
-// The shell. Desktop: tool tabs and library on the left, player in the middle, inspector on the right,
-// timeline across the bottom. Phone: player on top, timeline under it, tools along the bottom edge,
+// The shell. Desktop: tools down the left edge, library, player in the middle, inspector on the right, timeline
+// across the bottom, with lines between the panes that can be dragged. Phone: player on top, timeline under it, tools along the bottom edge,
 // and panels that slide over the timeline so the picture is always in view.
-import { type ReactNode, useEffect, useSyncExternalStore } from 'react';
+import { type ReactNode, useEffect, useRef, useSyncExternalStore } from 'react';
 import { Btn } from './kit.tsx';
+import { Grip, usePanes } from './Grip.tsx';
 import { Icon } from './icons.tsx';
 import { usePhone } from './phone.ts';
 import { flipProject } from './edit/switches.ts';
@@ -15,7 +16,7 @@ import { Dock } from './timeline/Dock.tsx';
 import { LIBRARY, Library } from './panels/Library.tsx';
 import { Inspector, tabsFor } from './panels/Inspector.tsx';
 import { Home } from './home/Home.tsx';
-import { ExportDialog } from './home/ExportDialog.tsx';
+import { ExportDialog, SizeMenu } from './home/ExportDialog.tsx';
 import { ProjectMenu } from './home/ProjectMenu.tsx';
 import { EditSheets } from './edit/Sheets.tsx';
 import { startStorage } from './home/storage.ts';
@@ -50,12 +51,13 @@ const TopBar = ({ phone }: { phone: boolean }) => {
   const can = useStore((s) => (s.past.length ? 1 : 0) + (s.future.length ? 2 : 0));
   return (
     <header className="top">
-      <Btn icon="home" title="All projects" onClick={() => { player.pause(); set({ view: 'home' }); }} />
+      <Btn icon={phone ? 'close' : 'home'} title="All projects" onClick={() => { player.pause(); set({ view: 'home' }); }} />
       <ProjectMenu />
       {!phone && <><Btn icon="undo" title="Undo" disabled={!(can & 1)} onClick={undo} /><Btn icon="redo" title="Redo" disabled={!(can & 2)} onClick={redo} /></>}
       <span className="grow" />
-      <span className="onlyhere" title="Your videos stay on this device. Nothing is uploaded."><Icon n="shield" s={17} />{!phone && 'On this device only'}</span>
-      <Btn kind="primary" icon="export" onClick={() => set({ exportOpen: true })}>Export</Btn>
+      {!phone && <span className="onlyhere" title="Your videos stay on this device. Nothing is uploaded."><Icon n="shield" s={17} />On this device only</span>}
+      <SizeMenu />
+      <Btn kind="accent" icon={phone ? undefined : 'export'} onClick={() => set({ exportOpen: true })}>Export</Btn>
     </header>
   );
 };
@@ -65,14 +67,16 @@ const Sheet = ({ title, children }: { title: string; children: ReactNode }) => (
 );
 
 const Desktop = () => {
-  const panel = useStore((s) => s.panel);
+  const panel = useStore((s) => s.panel), box = useRef<HTMLDivElement>(null);
+  usePanes(box);
   return (
-    <div className="desk">
+    <div className="desk" ref={box}>
       <TopBar phone={false} />
       <nav className="rail">{LIBRARY.map((t) => <button type="button" key={t.id} className={t.id === panel ? 'on' : ''} aria-pressed={t.id === panel} onClick={() => set({ panel: t.id })}><Icon n={t.icon} /><span>{t.name}</span></button>)}</nav>
       <aside className="lib"><Library id={panel} /></aside>
       <main className="mid"><Stage /><Transport /></main>
       <aside className="insp"><Inspector /></aside>
+      <Grip box={box} pane="lib" label="Width of the library" /><Grip box={box} pane="insp" label="Width of the settings" /><Grip box={box} pane="time" label="Height of the timeline" />
       <section className="time"><TimelineBar /><Timeline /></section>
     </div>
   );

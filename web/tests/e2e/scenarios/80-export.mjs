@@ -11,7 +11,7 @@ const onsets = (f) => {
 const synced = (t, name, f, limit = 0.045) => { const { flash, beep } = onsets(f), off = flash.map((x) => { const b = beep.reduce((q, z) => (Math.abs(z - x) < Math.abs(q - x) ? z : q), 1e9); return +(b - x).toFixed(3); }); t.measure(`${name}: sound minus picture, s`, off); t.check(`${name}: flashes and beeps found`, flash.length > 1 && beep.length === flash.length, { flash, beep }); t.check(`${name}: in sync within ${limit * 1000} ms`, off.every((x) => Math.abs(x) <= limit), off); };
 const syncs = async (t, part) => {
     const [a] = await imp(t, 'sync.mp4');
-    for (const [name, o] of [['plain', {}], ['trimmed', { in: 0.55, span: 5 }], ['2x', { speed: 2 }], ['half', { speed: 0.5, span: 2.9 }]].slice(...part)) { const p = project([a]); put(p, a, o); await load(t, p); const r = await exportTo(t, null, O, `sync-${name}.mp4`); synced(t, name, r.file, name === 'half' ? 0.08 : 0.045); }
+    for (const [name, o] of [['plain', {}], ['trimmed', { in: 0.55, span: 5 }], ['2x', { speed: 2 }], ['half', { speed: 0.5, span: 2.9 }], ['curve', { curve: [[0, 0.7], [0.45, 0.7], [0.6, 2], [1, 2]] }]].slice(...part)) { const p = project([a]); put(p, a, o); await load(t, p); const r = await exportTo(t, null, O, `sync-${name}.mp4`); synced(t, name, r.file, name === 'half' ? 0.08 : 0.045); }
 };
 export default {
   async mp4(t) {
@@ -26,6 +26,7 @@ export default {
   async wav(t) { const [a] = await imp(t, 'code.mp4'); const p = project([a]); put(p, a, { span: 3 }); await load(t, p); const r = await exportTo(t, null, { ...O, audioOnly: true }, 'a.wav'), i = probeFile(r.file); t.check('3 s of 48 kHz stereo', i.streams.length === 1 && aud(i).codec_name.startsWith('pcm') && aud(i).channels === 2 && Math.abs(+i.format.duration - 3) < 0.01, i); const x = soundOf(r.file); let s = 0; for (const q of x) s += q * q; t.check('it is not silent', Math.sqrt(s / x.length) > 0.02); },
   async syncA(t) { await syncs(t, [0, 2]); },
   async syncB(t) { await syncs(t, [2, 4]); },
+  async syncCurve(t) { await syncs(t, [4, 5]); },
   async syncBackwards(t) { const [a] = await imp(t, 'sync.mp4'); const p = project([a]); put(p, a, { reverse: true, in: 0.5, span: 4 }); await load(t, p); const r = await exportTo(t, null, O, 'sync-back.mp4'); const { flash, beep } = onsets(r.file); t.check('flashes and beeps in the same places', flash.length === beep.length && flash.every((x, i) => Math.abs(x - beep[i]) < 0.045), { flash, beep }); },
   async syncAcrossCuts(t) { const [a] = await imp(t, 'sync.mp4'); const p = project([a]); for (let i = 0; i < 5; i++) put(p, a, { in: 0.8 + i, span: 0.7333 }); await load(t, p); const r = await exportTo(t, null, O, 'sync-cuts.mp4'); synced(t, 'five cuts', r.file); },
   /** A video with sound from another video laid over a muted picture, and a clip whose picture starts late in its file. */
