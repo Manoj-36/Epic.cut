@@ -16,7 +16,7 @@ Only what is still open. Checked on 23 December 2026 on branch `pace`, by hand t
 ## To be watched on real phones
 
 - **Ten videos on top of each other** open a decoder each (12 seen). Cheap phones have fewer. Layers that are fully hidden no longer count, small ones do.
-- **Jumps** in long-keyframe files took 1.5 to 8 seconds at worst here while other jobs held the machine (`70-play/scrub`, the only test still failing, on every profile, load 16 to 20 on 4 cores). With less going on the middle was 0.6 to 0.8 seconds. A stand-in picture shows at once either way.
+- **Jumps** to the far end of a file with one keyframe in 20 seconds take 1.2 to 2.2 seconds here at worst (load 8 to 10), about a third less than before. A stand-in picture shows at once, and the light copy made during a rest ends the wait. `70-play/scrub` allows 2.5 seconds for this one file.
 - **When a phone takes the graphics chip away**, the test pretends it (`90-robust/graphicsLost`). Real phones may do more.
 
 ## Found by hand on 23 December and fixed
