@@ -50,7 +50,9 @@ export interface Big {
 
 /** Greys of an RGBA picture. */
 export const greys = (d: ArrayLike<number>, w: number, h: number) => { const g = new Uint8Array(w * h); for (let i = 0, k = 0; i < g.length; i++, k += 4) g[i] = (d[k] * 54 + d[k + 1] * 183 + d[k + 2] * 19 + 128) >> 8; return g; };
-export const bigOf = (g: Uint8Array, w: number, h: number, t: number): Big => {
+export const bigOf = (g: Uint8Array, w: number, h: number, t: number, had?: { rows: Uint8Array; cols: Uint8Array }): Big => ({ t, w, h, ...(had ?? seamsOf(g, w, h)), ...crisp(g, w, h), dots: dots(g, w, h) });
+/** For every line of points: how much of each of its 24 parts is a sharp step. The same is in kernel/src/lib.rs, `lines`. */
+export const seamsOf = (g: Uint8Array, w: number, h: number) => {
   const rows = new Uint8Array(h * BLOCKS), cols = new Uint8Array(w * BLOCKS), n = new Uint16Array(BLOCKS), abs = Math.abs;
   // Every second point along a line is enough.
   for (let y = 3; y < h - 3; y++) {
@@ -64,7 +66,7 @@ export const bigOf = (g: Uint8Array, w: number, h: number, t: number): Big => {
     for (let y = y0; y < y1; y += 2, c++) { const o = y * w; for (let x = 3; x < w - 3; x++) { const i = o + x, p = g[i + 1], q = g[i - 2], s = abs(p - q); if (s > 10 && s > 2 * (abs(g[i + 2] - p) + abs(q - g[i - 3]))) m[x]++; } }
     for (let x = 0; x < w; x++) cols[x * BLOCKS + b] = Math.min(255, (m[x] * 255) / c);
   }
-  return { t, w, h, rows, cols, ...crisp(g, w, h), dots: dots(g, w, h) };
+  return { rows, cols };
 };
 const crisp = (g: Uint8Array, w: number, h: number) => {
   const a = [0, 0], b = [0, 0];

@@ -98,7 +98,11 @@ const change = (f: Moment[], z: Size, i: number, j: number, base: (c: number) =>
   return null;
 };
 /** What each cell does anyway at this moment, because the camera or the scene moves. */
-const usual = (f: Moment[], i: number) => (c: number) => { const v: number[] = []; for (let k = 1; k <= 5; k++) { if (i - k > 0) v.push(f[i - k].ch[c]); if (i + k < f.length) v.push(f[i + k].ch[c]); } return median(v); };
+const usual = (f: Moment[], i: number) => {
+  const near: Uint8Array[] = []; for (let k = 1; k <= 5; k++) { if (i - k > 0) near.push(f[i - k].ch); if (i + k < f.length) near.push(f[i + k].ch); }
+  const v = new Uint8Array(near.length), n = near.length;
+  return (c: number) => { for (let j = 0; j < n; j++) { const x = near[j][c]; let q = j - 1; while (q >= 0 && v[q] > x) { v[q + 1] = v[q]; q--; } v[q + 1] = x; } return n ? v[n >> 1] : 0; };
+};
 
 /** Moments at which a box of the picture changes and the rest does not. `full` ones change everywhere. */
 export const boxEvents = (f: Moment[], z: Size): Event[] => {
@@ -139,8 +143,11 @@ const flatness = (f: Moment, z: Size, r: Rect) => { let lo = 255, hi = 0, s = 0,
 
 /** Straight steps along a line of the picture that are there in every one of these looks. 0..1 for each of 24 parts. */
 const lines = (bs: Big[], up: boolean) => {
-  const L = up ? bs[0].w : bs[0].h, o = new Float32Array(L * BLOCKS), v: number[] = [];
-  for (let i = 0; i < o.length; i++) { v.length = 0; for (const b of bs) v.push((up ? b.cols : b.rows)[i]); v.sort((p, q) => p - q); o[i] = v[v.length >> 2] / 255; }
+  const L = up ? bs[0].w : bs[0].h, o = new Float32Array(L * BLOCKS), n = bs.length, src = bs.map((b) => (up ? b.cols : b.rows)), v = new Uint8Array(n), k = n >> 2;
+  for (let i = 0; i < o.length; i++) {
+    for (let j = 0; j < n; j++) { const x = src[j][i]; let q = j - 1; while (q >= 0 && v[q] > x) { v[q + 1] = v[q]; q--; } v[q + 1] = x; }
+    o[i] = v[k] / 255;
+  }
   return { L, o };
 };
 /** Average over a part of a line, given as shares of its length. */

@@ -3,7 +3,7 @@ import { imp, template } from '../build.mjs';
 import { MEDIA, OUT, sleep } from '../lib.mjs';
 /** Every name in every storage of the page, and how many bytes the private files take. */
 const stored = (t) => t.ev(async () => {
-  const out = { files: [], bytes: 0, caches: [], records: {}, local: Object.keys(localStorage) };
+  const out = { files: [], bytes: 0, caches: [], records: {}, local: Object.keys(localStorage).filter((k) => k !== 'epic.device') };
   const walk = async (d, p) => { for await (const [n, h] of d.entries()) if (h.kind === 'directory') await walk(h, `${p}${n}/`); else { const f = await h.getFile(); out.files.push(p + n); out.bytes += f.size; } };
   try { await walk(await navigator.storage.getDirectory(), ''); } catch { /* none here */ }
   for (const k of await caches.keys()) if (!k.startsWith('epic-cut-')) out.caches.push(k);

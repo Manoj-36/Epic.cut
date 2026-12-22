@@ -55,9 +55,15 @@ const soften = (g: ArrayLike<number>) => { const o = new Float32Array(N), q = ne
 const softOf = new Map<Feat, Float32Array>();
 const soft = (f: Feat) => { let s = softOf.get(f); if (!s) { if (softOf.size > 90) softOf.delete(softOf.keys().next().value as Feat); softOf.set(f, (s = soften(soften(f.g)))); } return s; };
 
+export type Align = (a: Float32Array, b: Float32Array, light: number, asp: number, wide: boolean) => Move;
+/** Set to the WebAssembly version while a study runs (kernel.ts). */
+let fast: Align | null = null;
+export const alignWith = (f: Align | null) => { fast = f; };
+
 /** Camera move that turns frame a into frame b: shift (fraction of the frame), zoom, turn (radians). `asp` is width over height. */
 export const align = (a: Feat, b: Feat, asp = 1, wide = false): Move => {
   const A = soft(a), B = soft(b), c = (S - 1) / 2;
+  if (fast) return fast(A, B, b.luma - a.luma, asp, wide);
   const p = [0, 0, 0, 0, b.luma - a.luma]; // x, y, shrink, turn, light
   const cost = (q: number[]) => { let s = 0, n = 0; for (let y = 2; y < S - 2; y += 2) for (let x = 2; x < S - 2; x += 2) { const X = x + q[0] + q[2] * (x - c) - (q[3] * (y - c)) / asp, Y = y + q[1] + q[2] * (y - c) + q[3] * (x - c) * asp; if (X < 0 || Y < 0 || X > S - 1 || Y > S - 1) continue; s += Math.min(60, Math.abs(B[y * S + x] - at(A, X, Y) - q[4])); n++; } return n > 90 ? s / n : 99; };
   const base = cost(p);
