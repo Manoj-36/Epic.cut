@@ -68,17 +68,18 @@ A 22.5 second reel at 720 × 1280 and 60 frames a second, supplied for testing, 
 
 ## Speed
 
-Study of that reel (1,350 frames), headless Chrome without a graphics chip, on a 4-core machine that other work kept busy (load about 25):
+Study of that reel (1,350 frames, 22.5 seconds), headless Chrome without a graphics chip, on 4 cores with some other work running (load 6 to 9):
 
-| | Time | Processor time |
-| --- | --- | --- |
-| Computer profile, with the Rust kernel | 28 s | 18.4 s |
-| Computer profile, without it | 26 s | 19.4 s |
-| `low` profile (slowed down 4 times) | 64 s | 53.5 s |
+| | Time | Against real time | Processor time |
+| --- | --- | --- | --- |
+| Computer profile, as it is now | 20.3 s | 1.1 times faster | 16.5 s |
+| Computer profile, with a Rust kernel | 17.0 s | 1.3 times faster | 16.7 s |
+| `low` profile (slowed down 4 times), with the Rust kernel | 23.7 and 26.3 s | 0.9 times | 32.1 and 35.8 s |
+| `low` profile, without the kernel | 25.9 s | 0.9 times | 34.6 s |
 
-So faster than real time on the `low` profile was **not** reached in this test. It has not been tried on a real phone. A phone decodes video in hardware, which this machine does in software.
+So the `low` profile came close to real time and was **not** faster. With the machine fully loaded (load 25) everything took 2 to 3 times as long. It has not been tried on a real phone. A phone decodes video in hardware, which this machine does in software. Videos with 30 frames a second have half as much to decode.
 
-The number kernel, alone, best of 5:
+The two heaviest calculations were also tried in Rust. Alone, best of 5:
 
 | | TypeScript | Rust, WebAssembly |
 | --- | --- | --- |
@@ -87,7 +88,7 @@ The number kernel, alone, best of 5:
 | Straight seams in a larger look | about 10 ms | about 2 ms |
 | Download | 0 | 9.1 kB, 4.4 kB packed |
 
-The results are identical. Over the whole study it saves about a second of processor time out of 19, so it is a small gain for a small file, not a big one.
+The results were identical. Over a whole study the gain is lost in the noise, because decoding and drawing the frames take most of the time. So the Rust part was taken out again.
 
 ## Known limits
 
@@ -100,7 +101,7 @@ The results are identical. Over the whole study it saves about a second of proce
 
 ## The regression tests
 
-`web/tests/study.test.ts`, `layers.test.ts`, `template.test.ts` and `kernel.test.ts` draw their own small scenes and run with `npx vitest run`. `node tests/e2e/run.mjs '^85-template'` goes through the whole flow in a browser.
+`web/tests/study.test.ts`, `layers.test.ts` and `template.test.ts` draw their own small scenes and run with `npx vitest run`. `node tests/e2e/run.mjs '^85-template'` goes through the whole flow in a browser.
 
 ## Adding to the library
 

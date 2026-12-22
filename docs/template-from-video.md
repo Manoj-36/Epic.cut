@@ -10,7 +10,7 @@ How well it works, with numbers: [study-accuracy.md](study-accuracy.md).
 | --- | --- |
 | Pick a file, a video of the project, a shared video, or a link | `web/src/ui/panels/fx/make.ts` (state), `Maker.tsx` (screens) |
 | Walk through the video in the worker, at reduced size | `web/src/engine/study.ts` |
-| Small copies (90 × 160, about 31 a second) and larger looks (480 wide, about 8 a second) | `frames.ts`, number kernel in `kernel.ts` |
+| Small copies (90 × 160, about 31 a second) and larger looks (480 wide, about 8 a second) | `frames.ts` |
 | Cuts, transitions, moves, shake, speed, light | `shots.ts` |
 | Pictures on top, split screens, what lies behind them | `layers.ts` |
 | Two-tone, printed dots, blur, black and white, fades | `looks.ts` |
@@ -45,9 +45,9 @@ How well it works, with numbers: [study-accuracy.md](study-accuracy.md).
 
 The study reads the file directly. It is not copied into the project or into any storage. The template holds times, boxes, numbers and colours, and any words it found. After the end, a stop, an error, and at the next start, `epic-share` is removed. The browser test `85-template` lists IndexedDB, the private file system, caches and local storage before and after. A video that belongs to one of the user's projects stays where it is.
 
-## The number kernel
+## Why there is no Rust in it
 
-`web/kernel` is Rust without its standard library, built to WebAssembly with SIMD. It has two functions: finding how a picture moved (`align`) and looking for straight seams (`lines`). `build.sh` writes `web/src/engine/study.wasm`, which is checked in, so nobody needs Rust to build the app. Without WebAssembly the same work is done in TypeScript with the same results (`tests/kernel.test.ts`). The numbers are in study-accuracy.md.
+The two heaviest calculations were written in Rust, built to WebAssembly (4.4 kB packed) and measured. Alone they were faster, over a whole study it made no difference, so they were left out. The numbers are in study-accuracy.md, the code is in the history (commit `abbb6a2`, `web/kernel`).
 
 ## Limits
 

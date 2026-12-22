@@ -1,13 +1,12 @@
 // Runs the study in the real app over a folder of videos and writes what it found, for score.mjs, and how long it took.
-// EPIC_MEDIA=folder node browse.mjs OUT.json DEVICE name,name,… [--plain]   (--plain: without the WebAssembly kernel)
+// EPIC_MEDIA=folder node browse.mjs OUT.json DEVICE name,name,…
 import fs from 'node:fs';
 import { open, start } from '../e2e/lib.mjs';
-const [out, device, list] = process.argv.slice(2), plain = process.argv.includes('--plain'), all = fs.existsSync(out) ? JSON.parse(fs.readFileSync(out)) : {};
+const [out, device, list] = process.argv.slice(2), all = fs.existsSync(out) ? JSON.parse(fs.readFileSync(out)) : {};
 // Processor time of the whole browser: wall time says little on a machine that is busy with other things.
 const used = () => { const kids = new Map(); let sum = 0; for (const p of fs.readdirSync('/proc').filter((x) => /^\d+$/.test(x))) try { const a = fs.readFileSync(`/proc/${p}/stat`, 'utf8').split(') ')[1].split(' '); kids.set(+p, { up: +a[1], cpu: (+a[11] + +a[12]) / 100 }); } catch { /* it ended */ } const mine = (p) => { for (let k = p, n = 0; k > 1 && n < 20; n++) { if (k === process.pid) return true; k = kids.get(k)?.up ?? 0; } return false; }; for (const [p, k] of kids) if (p !== process.pid && mine(p)) sum += k.cpu; return sum; };
 const env = await start({ url: process.env.EPIC_URL || 'http://127.0.0.1:5186/', device });
 try {
-  if (plain) env.front.block = /study\.wasm/;
   const t = await open(env, { editor: false });
   for (const n of list.split(',')) {
     if (all[n] && !process.argv.includes('--again')) continue;

@@ -51,7 +51,7 @@ export interface Big {
 /** Greys of an RGBA picture. */
 export const greys = (d: ArrayLike<number>, w: number, h: number) => { const g = new Uint8Array(w * h); for (let i = 0, k = 0; i < g.length; i++, k += 4) g[i] = (d[k] * 54 + d[k + 1] * 183 + d[k + 2] * 19 + 128) >> 8; return g; };
 export const bigOf = (g: Uint8Array, w: number, h: number, t: number, had?: { rows: Uint8Array; cols: Uint8Array }): Big => ({ t, w, h, ...(had ?? seamsOf(g, w, h)), ...crisp(g, w, h), dots: dots(g, w, h) });
-/** For every line of points: how much of each of its 24 parts is a sharp step. The same is in kernel/src/lib.rs, `lines`. */
+/** For every line of points: how much of each of its 24 parts is a sharp step. */
 export const seamsOf = (g: Uint8Array, w: number, h: number) => {
   const rows = new Uint8Array(h * BLOCKS), cols = new Uint8Array(w * BLOCKS), n = new Uint16Array(BLOCKS), abs = Math.abs;
   // Every second point along a line is enough.

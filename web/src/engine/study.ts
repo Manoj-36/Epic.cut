@@ -7,8 +7,7 @@ import { FrameSource } from './media.ts';
 import { Peaks } from './analyze.ts';
 import { type Big, type Moment, bigOf, greys, moment, smallSize } from './frames.ts';
 import { describe } from './describe.ts';
-import { loadKernel } from './kernel.ts';
-import { D, type Bars, type Cut, type Detail, type Feat, S, alignWith, barsOf, feat, wordsOf } from './shots.ts';
+import { D, type Bars, type Cut, type Detail, type Feat, S, barsOf, feat, wordsOf } from './shots.ts';
 import { AudioSampleSink, type EncodedPacket } from 'mediabunny';
 import { type Study, beatShare } from '../core/template.ts';
 import type { FoundText, TextOptions, TextStudyLike } from '../ai/text/types.ts';
@@ -84,11 +83,10 @@ export const studyVideo = async (m: Media, base: string, progress: (v: number) =
   const bars = barsOf(looks);
   progress(0.04);
 
-  const kernel = await loadKernel(); alignWith(kernel?.align ?? null);
   const text = reader ? await reader().then((r) => new r.TextStudy({ width, height, duration: dur, fps: m.info.fps, base }), () => null) : null;
   const wide = width * (1 - 2 * bars.left), high = height * (1 - 2 * bars.top), z = smallSize(wide / high), bh = Math.max(64, Math.round((BIG * high) / wide / 2) * 2), th = Math.max(64, Math.round((BIG * height) / width / 2) * 2);
   const f: Moment[] = [], big: Big[] = [], ds: Detail[] = [], step = 1 / 31;
-  const small = new Sheet(z.w, z.h, 1, 12, (d, t) => f.push(moment(d, z, t, f[f.length - 1]))), large = new Sheet(BIG, bh, 1, 1, (d, t) => { const k = kernel?.lines(d, BIG, bh); big.push(bigOf(k?.g ?? greys(d, BIG, bh), BIG, bh, t, k)); }), words = text ? null : new Sheet(D, D, 4, 2, (d, t) => ds.push({ t, g: greys(d, D, D) }));
+  const small = new Sheet(z.w, z.h, 1, 12, (d, t) => f.push(moment(d, z, t, f[f.length - 1]))), large = new Sheet(BIG, bh, 1, 1, (d, t) => { big.push(bigOf(greys(d, BIG, bh), BIG, bh, t)); }), words = text ? null : new Sheet(D, D, 4, 2, (d, t) => ds.push({ t, g: greys(d, D, D) }));
   const page = text ? new OffscreenCanvas(BIG, th) : null, px = page?.getContext('2d', { alpha: false, willReadFrequently: true });
   let next = -1, nextBig = -1, nextWords = -1, told = 0;
   await walk(m, dur, (img, t) => {
