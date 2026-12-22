@@ -42,7 +42,7 @@ const Menu = ({ at, close }: { at: MenuAt; close: () => void }) => {
   type Item = [string, string, () => void, string?, boolean?] | null;
   const items: Item[] = c ? [
     ['Split', 'split', act.split, 'S'], ['Duplicate', 'duplicate', act.duplicate, 'Ctrl D'], ['Copy', 'copy', copy, 'Ctrl C'], null,
-    ['Copy look', 'brush', copyLook, 'Ctrl Alt C'], ...(copiedLook() ? [['Paste look', 'replace', askLook, 'Ctrl Alt V']] as Item[] : []),
+    ['Copy look', 'brush', copyLook, 'Ctrl Alt C'], ...(copiedLook() ? [['Paste look', 'lookOn', askLook, 'Ctrl Alt V']] as Item[] : []),
     ...(get().sel.length > 1 && !groupOf(get().project, get().sel) ? [['Group', 'group', act.group, 'Ctrl G']] as Item[] : []), ...(c.group ? [['Ungroup', 'ungroup', act.ungroup, 'Ctrl Shift G']] as Item[] : []),
     [c.off ? 'Switch on' : 'Switch off', c.off ? 'eye' : 'eyeOff', act.toggleOff, 'V'], null,
     ['Trim start to playhead', 'trimL', () => act.trimToHead('l'), 'Q'], ['Trim end to playhead', 'trimR', () => act.trimToHead('r'), 'W'], null,
@@ -53,7 +53,7 @@ const Menu = ({ at, close }: { at: MenuAt; close: () => void }) => {
     null, ['Delete', 'trash', act.remove, 'Del', true],
   ] : [
     ['Paste', 'copy', () => { player.seek(at.t); paste(); }, 'Ctrl V'],
-    at.marker !== null ? ['Remove marker', 'close', () => edit((p) => { p.markers.splice(at.marker!, 1); })] : ['Add a marker here', 'key', () => edit((p) => { p.markers.push(at.t); p.markers.sort((a, b) => a - b); }), 'M'],
+    at.marker !== null ? ['Remove marker', 'close', () => edit((p) => { p.markers.splice(at.marker!, 1); })] : ['Add a marker here', 'marker', () => edit((p) => { p.markers.push(at.t); p.markers.sort((a, b) => a - b); }), 'M'],
     ['Add media here', 'plus', () => { player.seek(at.t); void addMedia(); }], null,
     ['Fit to window', 'fit', () => live.view?.fit(), 'Shift Z'],
   ];

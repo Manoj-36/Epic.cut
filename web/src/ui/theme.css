@@ -73,7 +73,6 @@ input[type=range]::-moz-range-thumb { width: 17px; height: 17px; border: 0; bord
 /* ---------- top bar ---------- */
 .top { grid-area: top; display: flex; align-items: center; gap: 6px; padding: 0 10px; }
 .onlyhere { display: inline-flex; align-items: center; gap: 6px; color: var(--dim); font-size: var(--f2); margin-inline-end: 8px; white-space: nowrap; }
-.top .size { gap: 5px; padding: 0 8px 0 11px; font-variant-numeric: tabular-nums; } .top .size .i { color: var(--dim); }
 
 /* ---------- desktop: tools down the left edge, three panes, timeline. The lines between panes can be dragged. ---------- */
 .desk { --lib: clamp(248px, 21vw, 340px); --insp: clamp(256px, 20vw, 330px); --time: 38%; position: relative; height: 100%; display: grid; padding: 0 8px 8px 0; grid-template: "top top top top top top" 52px "rail lib v1 mid v2 insp" minmax(0, 1fr) "rail hz hz hz hz hz" 8px "rail time time time time time" minmax(180px, var(--time)) / 72px var(--lib) 8px minmax(0, 1fr) 8px var(--insp); }
@@ -87,10 +86,12 @@ input[type=range]::-moz-range-thumb { width: 17px; height: 17px; border: 0; bord
 
 /* ---------- phone: picture, time line, timeline, tools. Panels slide over the timeline, never over the picture. ---------- */
 .phone { --th: clamp(190px, 33%, 330px); height: 100%; position: relative; display: grid; grid-template: "top" 52px "mid" minmax(0, 1fr) "bar" 48px "time" var(--th) "dock" auto / minmax(0, 1fr); padding: var(--sat) var(--sar) 0 var(--sal); }
-.phone .top { gap: 2px; padding: 0 8px 0 4px; } .phone .top .btn.accent, .phone .top .size { height: 36px; } .phone .top .btn.accent { padding: 0 13px; margin-left: 6px; } .phone .top .btn::before { content: ''; position: absolute; inset: -4px 0; } .phone .top .btn { position: relative; }
+.phone .top { gap: 2px; padding: 0 8px 0 4px; } .phone .top .btn.accent { height: 36px; } .phone .top .btn.accent { padding: 0 13px; margin-left: 6px; } .phone .top .btn::before { content: ''; position: absolute; inset: -4px 0; } .phone .top .btn { position: relative; }
 .phone .mid { display: block; } .phone .time { border-radius: 0; grid-template-rows: minmax(0, 1fr); }
 .sheet { position: absolute; inset: auto 0 0; height: calc(33% + 64px + var(--sab)); min-height: calc(254px + var(--sab)); background: var(--panel); border-radius: var(--r4) var(--r4) 0 0; display: grid; grid-template-rows: auto minmax(0, 1fr); box-shadow: 0 -1px 0 var(--line), 0 -12px 40px #0007; animation: rise var(--calm) var(--ease); z-index: 5; }
 .sheet > header { display: flex; align-items: center; justify-content: space-between; padding: 4px 6px 0 16px; } .sheet > header .btn { color: var(--ink); } .sheet-body { overflow-y: auto; padding: 0 16px calc(14px + var(--sab)); overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+/* Nothing of the timeline peeks out behind the round corners once the sheet stands. */
+.phone:has(> .sheet) .time { visibility: hidden; transition: visibility 0s var(--calm); }
 @keyframes rise { from { transform: translateY(40%); opacity: 0; } }
 @media (max-width: 860px), (pointer: coarse) { .num { height: 32px; font-size: 16px; } input[type=range] { height: 34px; } input[type=range]::-webkit-slider-thumb { width: 22px; height: 22px; margin-top: -9px; } .chips button { height: 40px; padding: 0 15px; } .toggle, .swatch { min-height: 44px; } input, textarea, select { font-size: 16px; } }
 

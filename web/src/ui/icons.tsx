@@ -30,12 +30,15 @@ const P: Record<string, string> = {
   trimL: 'M5 5v14M9 7h10.500v10H9zM13 10l-2 2 2 2', trimR: 'M19 5v14M4.500 7H15v10H4.500zM11 10l2 2-2 2', loop: 'M7 7h9a4 4 0 0 1 0 10H8a4 4 0 0 1-3.500-6M10 4 7 7l3 3', settings: 'M12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM12 4v2.500M12 17.500V20M4 12h2.500M17.500 12H20M6.300 6.300l1.800 1.800M15.900 15.900l1.800 1.800M17.700 6.300l-1.800 1.800M8.100 15.900l-1.800 1.800', info: 'M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM12 11v5M12 8v.1', pack: 'M4 5v14M20 5v14M10.500 12H4.500M8 9.500l2.500 2.500L8 14.500M13.500 12h6M16 9.500 13.500 12l2.500 2.500',
   group: 'M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4M7.500 7.500h6v6h-6zM10.500 10.500h6v6h-6z', ungroup: 'M4 5h8v8H4zM12 16v3h8v-8h-3', brush: 'M14 4.500 19.500 10l-7 7L7 11.500zM7 11.500 5 13.500c-1.500 1.500.5 3-.5 5.500 3 .5 4.500 0 6-1.500l2-2',
   rows: 'M4 6.500h10v4H4zM8 13.500h12v4H8zM17 6.500h3M4 15.500h1', curve: 'M4.500 19.500h15M4.500 19.500v-15M6 18c6 0 5-11 13-12', raise: 'M12 4.500 20 9l-8 4.500L4 9zM5.500 13.500 12 17l6.500-3.500M12 21v.1', keys: 'M3.500 7h17v10h-17zM7 10.500v.1M10.500 10.500v.1M14 10.500v.1M17 10.500v.1M8.500 13.800h7',
-  camera: 'M4 8h3.500L9 5.500h6L16.500 8H20v11H4zM12 10a3.200 3.200 0 1 1 0 6.400A3.200 3.200 0 0 1 12 10z', folder: 'M4 6h6l2 2.500h8V18H4z',
+  clip: 'M8 6h8v12H8zM4.500 8.500v7M19.500 8.500v7', marker: 'M7 4.500h10v9L12 19l-5-5.500z', lookOn: 'M13 4 18.500 9.500l-6 6L7 10zM7 10l-1.500 1.500c-1.300 1.300.3 2.600-.5 4.800 2.500.4 3.900 0 5.200-1.300l1.500-1.500M18 15v5M15.500 17.500h5',
+  none: '', camera: 'M4 8h3.500L9 5.500h6L16.500 8H20v11H4zM12 10a3.200 3.200 0 1 1 0 6.400A3.200 3.200 0 0 1 12 10z', folder: 'M4 6h6l2 2.500h8V18H4z',
 };
 /** Path data, for drawing an icon on a canvas. */
 export const iconPath = (n: string) => P[n] ?? P.star;
 export type IconName = keyof typeof P;
 const SOLID = new Set(['play']);
+/** Small icons get a slightly heavier line in their own grid, so the line looks the same everywhere: about 1.4 px at 16, 1.6 px at 24. */
+const weight = (s: number) => Math.round(1.6 * (24 / s) ** 0.6 * 100) / 100;
 export const Icon = ({ n, s = 22 }: { n: string; s?: number }) => (
-  <svg className="i" width={s} height={s} viewBox="0 0 24 24" fill={SOLID.has(n) ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={P[n] ?? P.star} /></svg>
+  <svg className="i" width={s} height={s} viewBox="0 0 24 24" fill={SOLID.has(n) ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={weight(s)} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={P[n] ?? P.star} /></svg>
 );

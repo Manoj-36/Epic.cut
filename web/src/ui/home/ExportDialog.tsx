@@ -6,7 +6,8 @@ import type { ExportResult } from '../../engine/export.ts';
 import { AUDIO_RATE, bitrateFor, canEncode, frameSize } from '../../engine/sizes.ts';
 import { Icon } from '../icons.tsx';
 import { Btn, Chips, Slider, Tabs, Toggle } from '../kit.tsx';
-import { get, player, set } from '../store.ts';
+import { get, player, set, useStore } from '../store.ts';
+import { Menu } from './Menu.tsx';
 import { isApple } from './offline.ts';
 import { canShare, saveFile, shareFile } from './save.ts';
 import { sizeText } from './storage.ts';
@@ -20,9 +21,20 @@ const KINDS: { id: Kind; name: string; hint: string }[] = [
   { id: 'vp9', name: 'WebM', hint: 'For websites and Android. iPhones may not play it.' },
 ];
 const SHORT = [{ v: 480, name: '480p' }, { v: 720, name: '720p' }, { v: 1080, name: '1080p' }, { v: 1440, name: '2K' }, { v: 2160, name: '4K' }];
+const SIZE_HINT: Record<number, string> = { 480: 'Smallest file', 720: 'Quick to send', 1080: 'Best for social', 1440: 'Sharper', 2160: 'Largest file' };
 const RATES = [24, 25, 30, 50, 60];
 const KEY = 'epic.export';
-const saved = (): Partial<{ height: number; quality: number; kind: Kind; fps: number }> => { try { return JSON.parse(localStorage.getItem(KEY) ?? '{}'); } catch { return {}; } };
+type Choice = Partial<{ height: number; quality: number; kind: Kind; fps: number }>;
+let chosen: Choice | null = null; // also holds them where the browser refuses to store anything
+/** The last export choices. The size can also be set from the editor's top bar. */
+const saved = (): Choice => { if (!chosen) { try { chosen = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Choice; } catch { chosen = {}; } } return chosen; };
+const keep = (c: Choice) => { chosen = { ...saved(), ...c }; try { localStorage.setItem(KEY, JSON.stringify(chosen)); } catch { /* blocked */ } };
+
+export const SizeMenu = () => {
+  const [v, setV] = useState(() => saved().height ?? 1080), open = useStore((s) => s.exportOpen);
+  useEffect(() => { if (!open) setV(saved().height ?? 1080); }, [open]);
+  return <Menu label="Export size" className="size" items={SHORT.map((s) => ({ name: s.name, hint: SIZE_HINT[s.v], icon: s.v === v ? 'check' : 'none', on: s.v === v, run: () => { keep({ height: s.v }); setV(s.v); } }))}><span>{SHORT.find((s) => s.v === v)?.name ?? `${v}p`}</span><Icon n="down" s={14} /></Menu>;
+};
 const left = (s: number) => (s < 5 ? 'A few seconds left' : s < 55 ? `About ${Math.ceil(s / 5) * 5} seconds left` : s < 90 ? 'About a minute left' : `About ${Math.round(s / 60)} minutes left`);
 
 /** The finished file, wherever the engine put it. */
@@ -71,7 +83,7 @@ export const ExportDialog = () => {
       try { const b = await player.remote.call<Blob>('snapshot', [player.time, Math.max(480, height)]), f = new File([b], `${p.name.replace(/[^\p{L}\p{N} _-]+/gu, '').trim() || 'Epic Cut'} ${fmtTime(player.time, p.fps).replace(/[:.]/g, '-')}.png`, { type: 'image/png' }); setDone({ file: f, url: URL.createObjectURL(f), r: null }); } catch (e) { setError((e as Error).message); }
       setRun(null); return;
     }
-    try { localStorage.setItem(KEY, JSON.stringify({ height, quality, kind, fps })); } catch { /* blocked */ }
+    keep({ height, quality, kind, fps });
     const o: ExportOptions = { height, fps, format: kind === 'vp9' ? 'webm' : 'mp4', codec: kind, quality, audioOnly: what === 'sound', ...(part ? { from, to } : {}) };
     const began = performance.now(), sleep = stayAwake(), hid = () => { if (document.hidden) setSlept(true); };
     document.addEventListener('visibilitychange', hid);
