@@ -52,6 +52,7 @@ Several copies of the project that share one `node_modules` must not share Vite'
 | `20-edit` | split, trim, move, duplicate, delete, undo, empty projects, cost of an edit |
 | `25-editing` | linked clips, gaps, groups, looks, curves, colour tables, blends, moving strengths, scenes, fonts, music under speech, moving pictures, old projects |
 | `26-keys`, `27-keys-screen` | shapes, every moving property, motion blur; keys and speed graph by hand, export against preview, a long project |
+| `35-grading` | steps in gradients, wheels, colour tables kept, effect settings, compare, last used, smooth skin |
 | `30-looks` | every effect, filter, transition, mask, blend, clip animation, green screen, background removal |
 | `40-text` | styles, animations, long and huge text, Kannada, emoji, Arabic, stickers |
 | `50-time` | the right frame at the right time: speeds, curves, reverse, freeze, odd frame rates, tiny clips |

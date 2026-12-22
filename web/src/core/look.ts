@@ -4,7 +4,7 @@ import { sliceKeys } from './keys.ts';
 
 export type LookPart = 'colour' | 'effect' | 'motion' | 'place' | 'cut' | 'text' | 'sound';
 export const LOOK_PARTS: { id: LookPart; name: string; hint: string }[] = [
-  { id: 'colour', name: 'Colour', hint: 'Filter, adjustments, curves and colour table' }, { id: 'effect', name: 'Effect', hint: 'The effect on the clip and its strength' },
+  { id: 'colour', name: 'Colour', hint: 'Filter, adjustments, curves and colour table' }, { id: 'effect', name: 'Effect', hint: 'The effect on the clip and its settings' },
   { id: 'motion', name: 'Animation', hint: 'In, out, looping and motion blur' }, { id: 'place', name: 'Size and place', hint: 'Position, size, turn, crop, opacity, blend and their keyframes' },
   { id: 'cut', name: 'Mask and cut-out', hint: 'Mask, removed background, removed colour' }, { id: 'text', name: 'Text style', hint: 'Font, colours and outline, not the words' }, { id: 'sound', name: 'Sound', hint: 'Volume, fades and voice' },
 ];
@@ -24,7 +24,7 @@ const of = (part: string) => KF_PROPS.filter((k) => k.startsWith(part));
 
 const does: Record<LookPart, (a: Clip, b: Clip) => void> = {
   colour: (a, b) => { take(a, b, ['adjust', 'adjustAmount', 'grade', 'filter', 'filterAmount']); keys(a, b, ['filterAmount', 'adjustAmount', ...of('adjust.')]); },
-  effect: (a, b) => { take(a, b, ['effect', 'effectAmount']); keys(a, b, ['effectAmount']); },
+  effect: (a, b) => { take(a, b, ['effect', 'effectAmount', 'effectSpeed', 'effectSize', 'tones']); keys(a, b, ['effectAmount']); },
   motion: (a, b) => take(a, b, ['animIn', 'animInDur', 'animOut', 'animOutDur', 'animLoop', 'motion']),
   place: (a, b) => { take(a, b, ['x', 'y', 'scale', 'rotation', 'opacity', 'flipH', 'flipV', 'blend']); if (picture(a) && picture(b)) { take(a, b, ['fit', 'crop']); keys(a, b, of('crop')); } keys(a, b, ['x', 'y', 'scale', 'rotation', 'opacity']); },
   cut: (a, b) => { take(a, b, ['mask', 'chroma', 'cutout']); keys(a, b, [...of('mask'), ...of('chroma.')]); },

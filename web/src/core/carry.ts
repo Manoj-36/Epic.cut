@@ -5,7 +5,7 @@ import { isEase } from './ease.ts';
 import { type Table, SIZE, bake } from './grade.ts';
 
 /** Fields of a clip that say how it looks and not what it shows. */
-const KEEP = ['x', 'y', 'scale', 'rotation', 'opacity', 'flipH', 'flipV', 'blend', 'mask', 'grade', 'adjust', 'adjustAmount', 'filter', 'filterAmount', 'animInDur', 'animOutDur', 'off', 'group', 'motion'] as const;
+const KEEP = ['x', 'y', 'scale', 'rotation', 'opacity', 'flipH', 'flipV', 'blend', 'mask', 'grade', 'adjust', 'adjustAmount', 'filter', 'filterAmount', 'animInDur', 'animOutDur', 'effectSpeed', 'effectSize', 'off', 'group', 'motion'] as const;
 export type More = Partial<Pick<Clip, (typeof KEEP)[number]>>;
 /** A colour table that travels inside a template: 33 steps a side, three bytes a colour, as text. */
 export interface Packed { id: string; name: string; rgb: string }
@@ -34,10 +34,11 @@ const cleanGrade = (g: Grade | undefined): Grade | undefined => {
   const o: Grade = {};
   if (g?.curves && typeof g.curves === 'object') { const c = Object.entries(g.curves).filter(([k, v]) => 'mrgb'.includes(k) && Array.isArray(v) && v.length > 1 && v.length <= 32 && v.every(pair) && v.every((q, i) => !i || q[0] > v[i - 1][0])); if (c.length) o.curves = Object.fromEntries(c); }
   if (Array.isArray(g?.hsl) && g.hsl.length === 8 && g.hsl.every((r) => Array.isArray(r) && r.length === 3 && r.every((v) => num(v, -1, 1)))) o.hsl = g.hsl;
+  if (g?.wheels && typeof g.wheels === 'object') { const w = Object.entries(g.wheels).filter(([k, v]) => ['lo', 'mid', 'hi'].includes(k) && Array.isArray(v) && v.length === 3 && v.every((q) => num(q, -1, 1))); if (w.length) o.wheels = Object.fromEntries(w); }
   if (g?.lut && word(g.lut.id) && num(g.lut.amount, 0, 1)) o.lut = { id: g.lut.id, amount: g.lut.amount };
   return Object.keys(o).length ? o : undefined;
 };
-const RANGE: Partial<Record<keyof More, [number, number]>> = { x: [-10, 10], y: [-10, 10], scale: [0, 50], rotation: [-36000, 36000], opacity: [0, 1], adjustAmount: [0, 1], filterAmount: [0, 1], animInDur: [0, 60], animOutDur: [0, 60], motion: [0, 1] };
+const RANGE: Partial<Record<keyof More, [number, number]>> = { x: [-10, 10], y: [-10, 10], scale: [0, 50], rotation: [-36000, 36000], opacity: [0, 1], adjustAmount: [0, 1], filterAmount: [0, 1], animInDur: [0, 60], animOutDur: [0, 60], motion: [0, 1], effectSpeed: [0.05, 10], effectSize: [0.1, 10] };
 export const cleanMore = (m: unknown): More | undefined => {
   if (!m || typeof m !== 'object') return undefined;
   const o: Record<string, unknown> = {}, plain = newClip('video') as unknown as Record<string, unknown>;

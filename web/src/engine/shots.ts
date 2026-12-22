@@ -642,7 +642,7 @@ let looks: { id: string; g: Grade }[] | null = null;
 /** The filter whose effect on everyday colours comes closest to this grade, or '' when plain footage is as close. */
 export const nearestLook = (g: Grade): { filter: string; adjust: Partial<typeof ZERO_ADJUST>; amount?: number } => {
   const of = (look: Look, id: string) => gradeOf([PLAIN.flatMap((c) => gradePixel(c, lookOf({ ...ZERO_ADJUST, ...pick(look) }, id, 1)).map((v) => v * 255))]);
-  looks ??= [{ id: '', g: of({}, '') }, ...FILTERS.map((f) => ({ id: f.id, g: of({}, f.id) }))];
+  looks ??= [{ id: '', g: of({}, '') }, ...FILTERS.filter((f) => !f.cook).map((f) => ({ id: f.id, g: of({}, f.id) }))];
   const plain = looks[0], base = gap(g, plain.g);
   const mono = g.sat < 0.05;
   let best = { id: '', d: mono ? 9 : base < 0.2 ? 0 : base * 0.72 };

@@ -1,53 +1,92 @@
 // Every look, effect, transition and animation the editor offers. Original names and maths.
 import { type Adjust, type TextStyle, DEFAULT_TEXT } from './model.ts';
+import type { Recipe } from './recipes.ts';
 
 export interface Look extends Partial<Adjust> { mono?: number; sh?: [number, number, number]; hi?: [number, number, number] }
-export interface Filter { id: string; name: string; group: string; look: Look }
+/** `look` is worked out by the layer shader. Newer filters have a recipe for their colours instead (core/recipes.ts) and use `look` only for dark edges, grain and sharpness. */
+export interface Filter { id: string; name: string; group: string; look: Look; cook?: Recipe }
 
 const F = (id: string, name: string, group: string, look: Look): Filter => ({ id, name, group, look });
+const C = (id: string, name: string, group: string, cook: Recipe, look: Look = {}): Filter => ({ id, name, group, look, cook });
 export const FILTERS: Filter[] = [
-  F('daybreak', 'Daybreak', 'Natural', { exposure: 0.12, contrast: 0.08, saturation: 0.12, temp: 0.14, shadows: 0.15 }),
-  F('clean', 'Clean', 'Natural', { exposure: 0.1, contrast: 0.12, saturation: 0.05, highlights: -0.15, sharpen: 0.2 }),
-  F('skin', 'Soft skin', 'Natural', { exposure: 0.08, contrast: -0.08, saturation: -0.04, temp: 0.08, tint: 0.06, highlights: -0.1, shadows: 0.2 }),
-  F('monsoon', 'Monsoon', 'Natural', { contrast: 0.1, saturation: 0.18, temp: -0.12, tint: -0.08, shadows: 0.1, fade: 0.08 }),
-  F('linen', 'Linen', 'Natural', { exposure: 0.16, contrast: -0.12, saturation: -0.16, temp: 0.06, shadows: 0.18, fade: 0.1 }),
-  F('meadow', 'Meadow', 'Natural', { exposure: 0.06, contrast: 0.1, saturation: 0.26, tint: -0.1, temp: 0.08, shadows: 0.12 }),
-  F('lagoon', 'Lagoon', 'Natural', { exposure: 0.06, contrast: 0.14, saturation: 0.24, temp: -0.16, tint: -0.06, hi: [0.02, 0.02, 0] }),
-  F('chai', 'Chai', 'Warm', { contrast: 0.06, saturation: -0.05, temp: 0.32, fade: 0.18, sh: [0.05, 0.02, -0.02], hi: [0.05, 0.03, -0.03] }),
-  F('golden', 'Golden hour', 'Warm', { exposure: 0.06, contrast: 0.12, saturation: 0.2, temp: 0.38, vignette: 0.2, hi: [0.07, 0.04, -0.05] }),
-  F('sandal', 'Sandalwood', 'Warm', { contrast: 0.02, saturation: -0.22, temp: 0.24, fade: 0.25, hi: [0.05, 0.03, 0] }),
-  F('ember', 'Ember', 'Warm', { contrast: 0.28, saturation: 0.1, temp: 0.3, shadows: -0.15, vignette: 0.35, sh: [0.03, -0.01, -0.03] }),
-  F('terracotta', 'Terracotta', 'Warm', { contrast: 0.14, saturation: -0.08, temp: 0.26, tint: 0.1, fade: 0.1, sh: [0.05, 0, -0.01], hi: [0.04, 0.02, -0.02] }),
-  F('marigold', 'Marigold', 'Warm', { exposure: 0.08, contrast: 0.16, saturation: 0.34, temp: 0.24, sh: [0.03, 0, -0.03], hi: [0.05, 0.05, -0.05] }),
+  F('daybreak', 'Daybreak', 'Everyday', { exposure: 0.12, contrast: 0.08, saturation: 0.12, temp: 0.14, shadows: 0.15 }),
+  F('clean', 'Clean', 'Everyday', { exposure: 0.1, contrast: 0.12, saturation: 0.05, highlights: -0.15, sharpen: 0.2 }),
+  F('monsoon', 'Monsoon', 'Everyday', { contrast: 0.1, saturation: 0.18, temp: -0.12, tint: -0.08, shadows: 0.1, fade: 0.08 }),
+  F('meadow', 'Meadow', 'Everyday', { exposure: 0.06, contrast: 0.1, saturation: 0.26, tint: -0.1, temp: 0.08, shadows: 0.12 }),
+  C('freshair', 'Fresh air', 'Everyday', { ev: 0.12, punch: 0.14, vib: 0.22, warm: -0.05, black: 0.01, skin: 0.6, only: [[250, 45, 0, 1.12, 0]] }, { sharpen: 0.12 }),
+  C('kindlight', 'Kind light', 'Portrait', { ev: 0.34, punch: 0.06, curve: [[0, 0.02], [0.3, 0.33], [0.7, 0.74], [1, 0.985]], sat: 0.94, warm: 0.05, skin: 0.8, only: [[140, 45, 0, 0.75, 0], [250, 50, 0, 0.8, 0.01]] }),
+  C('lampglow', 'Lamp glow', 'Portrait', { ev: 0.1, punch: 0.14, warm: 0.18, vib: 0.1, lo: [40, 0.01], hi: [80, 0.014], skin: 0.65 }, { vignette: 0.14 }),
+  C('studioday', 'Studio day', 'Portrait', { ev: 0.14, punch: 0.24, at: 0.5, sat: 0.96, warm: -0.03, skin: 0.85, only: [[250, 50, 0, 0.85, 0]] }, { sharpen: 0.18 }),
+  C('duskface', 'Dusk portrait', 'Portrait', { punch: 0.2, sat: 0.88, lo: [262, 0.04], mid: [290, 0.012], hi: [55, 0.016], skin: 0.88 }, { vignette: 0.2 }),
+  C('bronze', 'Bronze', 'Portrait', { ev: -0.05, punch: 0.3, sat: 0.92, warm: 0.12, lo: [35, 0.016], hi: [75, 0.014], skin: 0.7, only: [[140, 50, -14, 0.65, -0.02], [250, 55, -12, 0.6, 0]] }, { vignette: 0.18 }),
+  F('skin', 'Soft skin', 'Soft', { exposure: 0.08, contrast: -0.08, saturation: -0.04, temp: 0.08, tint: 0.06, highlights: -0.1, shadows: 0.2 }),
+  F('linen', 'Linen', 'Soft', { exposure: 0.16, contrast: -0.12, saturation: -0.16, temp: 0.06, shadows: 0.18, fade: 0.1 }),
+  C('cotton', 'Cotton', 'Soft', { ev: 0.5, punch: -0.1, black: 0.05, sat: 0.86, warm: 0.03, hi: [40, 0.008], skin: 0.75 }),
+  C('powder', 'Powder', 'Soft', { ev: 0.4, punch: -0.06, black: 0.06, sat: 0.82, lo: [330, 0.018], mid: [350, 0.012], hi: [10, 0.018], skin: 0.92, only: [[140, 50, 12, 0.7, 0.02]] }),
+  C('paleshore', 'Pale shore', 'Soft', { ev: 0.36, punch: -0.04, black: 0.04, sat: 0.84, lo: [215, 0.024], mid: [205, 0.012], hi: [90, 0.014], skin: 0.95, only: [[250, 50, -18, 0.85, 0.02], [140, 45, 14, 0.7, 0.01]] }),
+  C('lullaby', 'Lullaby', 'Soft', { ev: 0.12, punch: -0.14, black: 0.07, white: 0.97, sat: 0.8, warm: 0.12, lo: [45, 0.02], mid: [70, 0.01], hi: [80, 0.022], skin: 0.65 }),
+  C('tadka', 'Tadka', 'Food', { ev: 0.12, punch: 0.26, warm: 0.12, vib: 0.12, skin: 0.78, only: [[35, 28, 0, 1, 0.01], [90, 30, -4, 1.15, 0.01], [135, 35, -4, 1.1, 0]] }, { sharpen: 0.2 }),
+  C('fresh', 'Fresh cut', 'Food', { ev: 0.28, punch: 0.16, warm: -0.02, vib: 0.18, skin: 0.75, only: [[130, 45, 4, 1.25, 0.02], [28, 24, 0, 1.12, 0]] }, { sharpen: 0.22 }),
+  C('bakery', 'Bakery', 'Food', { ev: 0.26, punch: 0.08, black: 0.025, sat: 0.95, warm: 0.2, lo: [55, 0.014], mid: [75, 0.01], hi: [82, 0.026], skin: 0.65, only: [[250, 55, 0, 0.6, 0]] }),
+  C('mango', 'Mango season', 'Food', { ev: 0.18, punch: 0.18, warm: 0.1, vib: 0.15, skin: 0.8, only: [[85, 36, -4, 1.28, 0.02], [140, 40, -10, 1.1, 0]] }),
+  C('ghatroad', 'Ghat road', 'Travel', { ev: 0.04, punch: 0.2, black: 0.02, sat: 0.96, lo: [195, 0.034], mid: [170, 0.008], hi: [95, 0.01], skin: 0.88, only: [[130, 45, 12, 1.1, -0.02], [250, 45, -8, 0.9, 0]] }),
+  C('harbour', 'Blue harbour', 'Travel', { ev: 0.08, punch: 0.18, vib: 0.12, lo: [240, 0.03], hi: [75, 0.008], skin: 0.8, only: [[250, 50, -8, 1.25, -0.01], [200, 35, 4, 1.15, 0]] }),
+  C('laterite', 'Red earth', 'Travel', { punch: 0.2, warm: 0.12, sat: 1, lo: [30, 0.024], mid: [50, 0.008], hi: [72, 0.022], skin: 0.65, only: [[45, 26, 0, 1.12, 0], [130, 45, -8, 0.85, 0], [250, 50, -14, 0.9, 0]] }),
+  C('clearsky', 'Clear sky', 'Travel', { ev: 0.16, punch: 0.2, vib: 0.28, skin: 0.8, only: [[255, 45, -6, 1.2, -0.02], [130, 45, 4, 1.12, 0.01]] }, { sharpen: 0.15 }),
+  C('backwater', 'Backwater', 'Travel', { ev: 0.05, punch: 0.1, black: 0.03, sat: 0.92, lo: [190, 0.03], mid: [165, 0.012], hi: [105, 0.018], skin: 0.95, only: [[130, 45, 10, 1, -0.01]] }),
+  F('nightdrive', 'Night drive', 'Night', { exposure: -0.1, contrast: 0.25, saturation: 0.12, temp: -0.2, sh: [-0.02, 0, 0.1], hi: [0.05, -0.02, 0.06], vignette: 0.3 }),
+  F('ultraviolet', 'Ultraviolet', 'Night', { contrast: 0.2, saturation: 0.15, tint: 0.3, temp: -0.18, sh: [0.06, -0.04, 0.14] }),
+  F('neonrain', 'Neon rain', 'Night', { exposure: -0.05, contrast: 0.3, saturation: 0.35, temp: -0.12, tint: 0.14, sh: [-0.05, 0, 0.12], hi: [0.09, -0.03, 0.05], vignette: 0.25 }),
+  C('streetlamp', 'Street lamp', 'Night', { ev: 0.16, punch: 0.26, at: 0.32, lo: [255, 0.05], mid: [62, 0.016], hi: [72, 0.036], vib: 0.1, skin: 0.45 }, { vignette: 0.18 }),
+  C('hush', 'City hush', 'Night', { ev: 0.1, punch: 0.2, at: 0.34, sat: 0.7, lo: [240, 0.05], mid: [225, 0.026], hi: [90, 0.012], black: 0.015, skin: 0.35 }, { vignette: 0.2 }),
+  C('afterglow', 'Afterglow', 'Night', { ev: 0.14, punch: 0.18, at: 0.35, lo: [295, 0.075], mid: [335, 0.034], hi: [45, 0.034], vib: 0.15, skin: 0.3 }),
+  F('marigold', 'Marigold', 'Festival', { exposure: 0.08, contrast: 0.16, saturation: 0.34, temp: 0.24, sh: [0.03, 0, -0.03], hi: [0.05, 0.05, -0.05] }),
+  F('rosewater', 'Rosewater', 'Festival', { exposure: 0.12, contrast: -0.02, saturation: 0.08, tint: 0.24, temp: 0.08, fade: 0.14, hi: [0.05, 0, 0.02] }),
+  C('haldi', 'Haldi', 'Festival', { ev: 0.28, punch: 0.12, warm: 0.2, vib: 0.14, lo: [70, 0.022], mid: [88, 0.018], hi: [95, 0.04], skin: 0.5, only: [[90, 34, 0, 1.2, 0.01], [135, 40, -8, 1.05, 0]] }),
+  C('silk', 'Silk and gold', 'Festival', { ev: 0.06, punch: 0.26, warm: 0.08, vib: 0.1, lo: [10, 0.03], hi: [85, 0.03], skin: 0.6, only: [[25, 30, 0, 1.16, -0.01], [85, 34, -4, 1.18, 0.01], [330, 40, 8, 1.1, 0]] }),
+  C('diya', 'Diya light', 'Festival', { ev: 0.06, punch: 0.24, at: 0.35, warm: 0.3, lo: [30, 0.04], mid: [62, 0.024], hi: [80, 0.045], skin: 0.4 }, { vignette: 0.28 }),
+  C('mandap', 'Mandap', 'Festival', { ev: 0.42, punch: 0.04, black: 0.03, sat: 0.94, hi: [65, 0.02], lo: [350, 0.016], skin: 0.75, only: [[25, 28, 0, 1.12, 0], [140, 45, 8, 0.85, 0.01]] }),
+  F('golden', 'Golden hour', 'Cinema', { exposure: 0.06, contrast: 0.12, saturation: 0.2, temp: 0.38, vignette: 0.2, hi: [0.07, 0.04, -0.05] }),
+  F('ember', 'Ember', 'Cinema', { contrast: 0.28, saturation: 0.1, temp: 0.3, shadows: -0.15, vignette: 0.35, sh: [0.03, -0.01, -0.03] }),
   F('tealfire', 'Teal and fire', 'Cinema', { contrast: 0.22, saturation: 0.08, sh: [-0.07, 0.02, 0.08], hi: [0.09, 0.03, -0.07] }),
-  F('nightdrive', 'Night drive', 'Cinema', { exposure: -0.1, contrast: 0.25, saturation: 0.12, temp: -0.2, sh: [-0.02, 0, 0.1], hi: [0.05, -0.02, 0.06], vignette: 0.3 }),
   F('silver', 'Silver screen', 'Cinema', { contrast: 0.32, saturation: -0.45, highlights: 0.1, shadows: -0.1, grain: 0.15 }),
   F('forest', 'Deep forest', 'Cinema', { contrast: 0.15, saturation: -0.1, tint: -0.22, temp: 0.06, shadows: -0.1, sh: [-0.02, 0.03, 0] }),
   F('dune', 'Dune', 'Cinema', { contrast: 0.12, saturation: -0.3, temp: 0.3, highlights: -0.1, fade: 0.1, hi: [0.06, 0.03, -0.04] }),
   F('slate', 'Slate', 'Cinema', { exposure: -0.04, contrast: 0.2, saturation: -0.32, temp: -0.14, sh: [-0.02, 0.01, 0.05], vignette: 0.2 }),
   F('duskblue', 'Blue dusk', 'Cinema', { exposure: -0.12, contrast: 0.12, saturation: -0.06, temp: -0.34, tint: 0.06, sh: [-0.02, 0, 0.09], hi: [0.05, 0.01, -0.02] }),
   F('thriller', 'Thriller', 'Cinema', { exposure: -0.06, contrast: 0.34, saturation: -0.2, tint: -0.14, sh: [-0.04, 0.03, 0.03], hi: [0.03, 0.03, -0.04], vignette: 0.35 }),
-  F('film90', 'Film 90', 'Retro', { contrast: 0.05, saturation: 0.05, temp: 0.12, fade: 0.32, grain: 0.35, sh: [0.02, 0.01, 0.05], hi: [0.04, 0.03, -0.03] }),
-  F('polaroid', 'Instant print', 'Retro', { exposure: 0.12, contrast: -0.1, saturation: -0.1, temp: 0.1, fade: 0.38, sh: [0, 0.03, 0.06], hi: [0.05, 0.04, -0.02], vignette: 0.15 }),
-  F('cassette', 'Cassette', 'Retro', { contrast: 0.18, saturation: 0.35, tint: 0.14, fade: 0.2, grain: 0.3, sh: [0.05, -0.02, 0.07] }),
-  F('sepia', 'Sepia', 'Retro', { mono: 1, contrast: 0.05, fade: 0.16, sh: [0.1, 0.04, -0.04], hi: [0.1, 0.03, -0.12], grain: 0.2 }),
-  F('postcard', 'Postcard', 'Retro', { exposure: 0.06, contrast: 0.14, saturation: 0.18, fade: 0.24, temp: 0.1, tint: -0.06, sh: [0, 0.03, 0.05], hi: [0.05, 0.02, -0.05], grain: 0.12 }),
-  F('attic', 'Attic', 'Retro', { contrast: -0.06, saturation: -0.34, temp: 0.2, fade: 0.42, grain: 0.25, vignette: 0.25, sh: [0.03, 0.02, 0] }),
-  F('expired', 'Expired roll', 'Retro', { contrast: 0.12, saturation: 0.08, fade: 0.26, tint: 0.16, grain: 0.3, sh: [0.06, 0, 0.05], hi: [-0.01, 0.05, -0.05] }),
-  F('ink', 'Ink', 'Mono', { mono: 1, contrast: 0.45, shadows: -0.1 }),
-  F('mist', 'Mist', 'Mono', { mono: 1, contrast: -0.12, fade: 0.3, exposure: 0.08 }),
-  F('noir', 'Noir', 'Mono', { mono: 1, exposure: -0.1, contrast: 0.6, vignette: 0.55, grain: 0.25 }),
-  F('charcoal', 'Charcoal', 'Mono', { mono: 1, exposure: -0.05, contrast: 0.2, fade: 0.12, grain: 0.15, sharpen: 0.3 }),
-  F('platinum', 'Platinum', 'Mono', { mono: 1, exposure: 0.1, contrast: 0.15, highlights: -0.1, sh: [0.02, 0.015, 0.01], hi: [0.03, 0.02, 0] }),
-  F('bluenote', 'Blue note', 'Mono', { mono: 1, contrast: 0.24, sh: [-0.02, 0.01, 0.12], hi: [-0.01, 0.01, 0.04], vignette: 0.2 }),
+  C('coppersea', 'Copper and sea', 'Cinema', { punch: 0.26, at: 0.44, sat: 0.94, lo: [215, 0.042], mid: [200, 0.006], hi: [62, 0.03], skin: 0.35, only: [[250, 55, -40, 0.9, 0], [130, 45, 26, 0.7, 0]] }),
+  C('overcast', 'Overcast', 'Cinema', { ev: -0.06, punch: 0.18, sat: 0.66, lo: [230, 0.034], mid: [225, 0.012], hi: [215, 0.012], black: 0.02, skin: 0.3 }, { vignette: 0.15 }),
+  C('oldgold', 'Old gold', 'Cinema', { punch: 0.22, sat: 0.74, warm: 0.16, lo: [110, 0.014], mid: [90, 0.022], hi: [88, 0.042], black: 0.015, skin: 0.2 }, { vignette: 0.24 }),
+  F('chai', 'Chai', 'Film', { contrast: 0.06, saturation: -0.05, temp: 0.32, fade: 0.18, sh: [0.05, 0.02, -0.02], hi: [0.05, 0.03, -0.03] }),
+  F('sandal', 'Sandalwood', 'Film', { contrast: 0.02, saturation: -0.22, temp: 0.24, fade: 0.25, hi: [0.05, 0.03, 0] }),
+  F('terracotta', 'Terracotta', 'Film', { contrast: 0.14, saturation: -0.08, temp: 0.26, tint: 0.1, fade: 0.1, sh: [0.05, 0, -0.01], hi: [0.04, 0.02, -0.02] }),
+  F('film90', 'Film 90', 'Film', { contrast: 0.05, saturation: 0.05, temp: 0.12, fade: 0.32, grain: 0.35, sh: [0.02, 0.01, 0.05], hi: [0.04, 0.03, -0.03] }),
+  F('polaroid', 'Instant print', 'Film', { exposure: 0.12, contrast: -0.1, saturation: -0.1, temp: 0.1, fade: 0.38, sh: [0, 0.03, 0.06], hi: [0.05, 0.04, -0.02], vignette: 0.15 }),
+  F('cassette', 'Cassette', 'Film', { contrast: 0.18, saturation: 0.35, tint: 0.14, fade: 0.2, grain: 0.3, sh: [0.05, -0.02, 0.07] }),
+  F('sepia', 'Sepia', 'Film', { mono: 1, contrast: 0.05, fade: 0.16, sh: [0.1, 0.04, -0.04], hi: [0.1, 0.03, -0.12], grain: 0.2 }),
+  F('postcard', 'Postcard', 'Film', { exposure: 0.06, contrast: 0.14, saturation: 0.18, fade: 0.24, temp: 0.1, tint: -0.06, sh: [0, 0.03, 0.05], hi: [0.05, 0.02, -0.05], grain: 0.12 }),
+  F('attic', 'Attic', 'Film', { contrast: -0.06, saturation: -0.34, temp: 0.2, fade: 0.42, grain: 0.25, vignette: 0.25, sh: [0.03, 0.02, 0] }),
+  F('expired', 'Expired roll', 'Film', { contrast: 0.12, saturation: 0.08, fade: 0.26, tint: 0.16, grain: 0.3, sh: [0.06, 0, 0.05], hi: [-0.01, 0.05, -0.05] }),
+  C('reelone', 'Reel one', 'Film', { ev: 0.08, punch: 0.16, curve: [[0, 0.045], [0.22, 0.2], [0.72, 0.77], [1, 0.965]], sat: 0.9, lo: [200, 0.034], hi: [78, 0.022], skin: 0.4, only: [[135, 45, 10, 0.8, 0], [250, 50, -14, 0.9, 0]] }, { grain: 0.1 }),
+  C('lantern', 'Lantern slide', 'Film', { punch: 0.42, at: 0.46, vib: 0.12, sat: 1.06, lo: [285, 0.012], hi: [70, 0.008], skin: 0.3, only: [[250, 45, 6, 1.12, -0.03], [28, 24, 0, 1.1, -0.01]] }, { grain: 0.06 }),
+  C('matinee', 'Matinee', 'Film', { ev: 0.1, punch: 0.08, black: 0.06, white: 0.96, sat: 0.84, warm: 0.08, lo: [175, 0.036], mid: [60, 0.012], hi: [62, 0.034], skin: 0.35 }, { grain: 0.14 }),
+  C('contact', 'Contact print', 'Film', { ev: 0.05, punch: 0.3, black: 0.05, white: 0.98, sat: 0.72, lo: [245, 0.04], hi: [98, 0.03], skin: 0.35 }, { grain: 0.16, vignette: 0.1 }),
+  F('ink', 'Ink', 'Black and white', { mono: 1, contrast: 0.45, shadows: -0.1 }),
+  F('mist', 'Mist', 'Black and white', { mono: 1, contrast: -0.12, fade: 0.3, exposure: 0.08 }),
+  F('noir', 'Noir', 'Black and white', { mono: 1, exposure: -0.1, contrast: 0.6, vignette: 0.55, grain: 0.25 }),
+  F('charcoal', 'Charcoal', 'Black and white', { mono: 1, exposure: -0.05, contrast: 0.2, fade: 0.12, grain: 0.15, sharpen: 0.3 }),
+  F('platinum', 'Platinum', 'Black and white', { mono: 1, exposure: 0.1, contrast: 0.15, highlights: -0.1, sh: [0.02, 0.015, 0.01], hi: [0.03, 0.02, 0] }),
+  F('bluenote', 'Blue note', 'Black and white', { mono: 1, contrast: 0.24, sh: [-0.02, 0.01, 0.12], hi: [-0.01, 0.01, 0.04], vignette: 0.2 }),
+  C('highsun', 'High sun', 'Black and white', { mono: [0.78, 0.28, -0.06], punch: 0.42, at: 0.45 }, { grain: 0.06 }),
+  C('softlead', 'Soft lead', 'Black and white', { mono: [0.42, 0.46, 0.12], ev: 0.16, punch: 0.06, black: 0.04, white: 0.985, hi: [80, 0.004] }),
+  F('lagoon', 'Lagoon', 'Bold', { exposure: 0.06, contrast: 0.14, saturation: 0.24, temp: -0.16, tint: -0.06, hi: [0.02, 0.02, 0] }),
   F('ice', 'Ice', 'Bold', { exposure: 0.1, contrast: 0.15, saturation: -0.15, temp: -0.4, hi: [-0.03, 0.02, 0.06] }),
   F('candy', 'Candy', 'Bold', { exposure: 0.1, saturation: 0.5, tint: 0.18, contrast: 0.05, hi: [0.05, -0.02, 0.05] }),
   F('volt', 'Volt', 'Bold', { contrast: 0.35, saturation: 0.6, sharpen: 0.3 }),
-  F('ultraviolet', 'Ultraviolet', 'Bold', { contrast: 0.2, saturation: 0.15, tint: 0.3, temp: -0.18, sh: [0.06, -0.04, 0.14] }),
   F('citrus', 'Citrus', 'Bold', { exposure: 0.08, contrast: 0.2, saturation: 0.42, tint: -0.18, temp: 0.2, sh: [-0.02, 0.03, 0.02] }),
-  F('rosewater', 'Rosewater', 'Bold', { exposure: 0.12, contrast: -0.02, saturation: 0.08, tint: 0.24, temp: 0.08, fade: 0.14, hi: [0.05, 0, 0.02] }),
   F('bleach', 'Bleached', 'Bold', { exposure: 0.14, contrast: 0.42, saturation: -0.5, highlights: 0.15, sharpen: 0.25 }),
-  F('neonrain', 'Neon rain', 'Bold', { exposure: -0.05, contrast: 0.3, saturation: 0.35, temp: -0.12, tint: 0.14, sh: [-0.05, 0, 0.12], hi: [0.09, -0.03, 0.05], vignette: 0.25 }),
+  C('firecracker', 'Firecracker', 'Bold', { ev: 0.06, punch: 0.4, vib: 0.4, sat: 1.12, lo: [280, 0.02], hi: [70, 0.012], skin: 0.35 }, { sharpen: 0.2 }),
 ];
 
 /** Filter plus the person's own adjustments, as one set of shader values. */
@@ -63,33 +102,45 @@ export const lookOf = (a: Adjust, filter: string, amount: number, own = 1) => {
 };
 
 /** The id names the shader body in engine/shaders.ts. `blur` asks for a blurred copy of the picture: true follows the amount, a number is a fixed width. */
-export interface Effect { id: string; name: string; group: string; blur?: boolean | number }
-const E = (id: string, name: string, group: string, blur: boolean | number = false): Effect => ({ id, name, group, blur });
+export interface Effect { id: string; name: string; group: string; blur?: boolean | number; heavy?: boolean }
+/** The ones that read the picture many times. In the preview of a weaker device they are worked out at part of the size. */
+const HEAVY = new Set('bokeh glints spinblur zoomblur streak anamorphic smoothskin oil rays'.split(' '));
+const E = (id: string, name: string, group: string, blur: boolean | number = false): Effect => ({ id, name, group, blur, heavy: HEAVY.has(id) });
 export const EFFECTS: Effect[] = [
   E('blur', 'Blur', 'Lens', true), E('glow', 'Glow', 'Lens', 0.6), E('dream', 'Dreamy', 'Lens', 0.7), E('tiltshift', 'Tilt shift', 'Lens', 0.6), E('focusring', 'Focus ring', 'Lens', 0.6),
   E('bokeh', 'Night bokeh', 'Lens'), E('zoomblur', 'Zoom rush', 'Lens'), E('spinblur', 'Spin blur', 'Lens'), E('streak', 'Speed streaks', 'Lens'), E('fisheye', 'Fisheye', 'Lens'),
   E('fringe', 'Lens fringe', 'Lens'), E('double', 'Double vision', 'Lens'), E('loupe', 'Magnifier', 'Lens'),
+  E('crisp', 'Crisp detail', 'Lens', 0.3), E('smoothskin', 'Smooth skin', 'Lens'), E('halation', 'Red halo', 'Lens', 0.45), E('anamorphic', 'Blue streaks', 'Lens', 0.2), E('glints', 'Star glints', 'Lens'),
   E('split', 'Colour split', 'Glitch'), E('glitch', 'Signal glitch', 'Glitch'), E('pixel', 'Pixels', 'Glitch'), E('datamosh', 'Block shift', 'Glitch'), E('tear', 'Line tear', 'Glitch'),
   E('static', 'Bad signal', 'Glitch'), E('bits', 'Crushed bits', 'Glitch'), E('drip', 'Pixel drip', 'Glitch'), E('crt', 'Tube screen', 'Glitch'), E('code', 'Code fall', 'Glitch'),
-  E('hologram', 'Hologram', 'Glitch'),
+  E('hologram', 'Hologram', 'Glitch'), E('letters', 'Letter art', 'Glitch'), E('splitshake', 'Colour shake', 'Glitch'),
   E('tape', 'VHS tape', 'Retro'), E('oldfilm', 'Old film', 'Retro'), E('super8', 'Home movie', 'Retro'), E('grain', 'Film grain', 'Retro'), E('halftone', 'Halftone', 'Retro'),
   E('news', 'Newsprint', 'Retro'), E('riso', 'Two-ink print', 'Retro'), E('pocket', 'Pocket game', 'Retro'), E('poster', 'Poster', 'Retro'), E('scan', 'Scan lines', 'Retro'),
-  E('filmburn', 'Film burn', 'Retro'), E('bars', 'Cinema bars', 'Retro'), E('blackout', 'Fade to black', 'Light'), E('riser', 'Rising black', 'Motion'),
+  E('filmburn', 'Film burn', 'Retro'), E('bars', 'Cinema bars', 'Retro'), E('digicam', 'Pocket camera', 'Retro'), E('viewfinder', 'Viewfinder', 'Retro'), E('printframe', 'Print frame', 'Retro'), E('torn', 'Torn paper', 'Retro'), E('blackout', 'Fade to black', 'Light'), E('riser', 'Rising black', 'Motion'),
   E('shake', 'Camera shake', 'Motion'), E('handheld', 'Handheld', 'Motion'), E('quake', 'Quake hits', 'Motion'), E('pulsezoom', 'Beat zoom', 'Motion'), E('beatflash', 'Beat flash', 'Motion'),
   E('strobe', 'Strobe', 'Motion'), E('vertigo', 'Vertigo', 'Motion'), E('wave', 'Heat wave', 'Motion'), E('jelly', 'Jelly', 'Motion'), E('swirl', 'Swirl', 'Motion'),
-  E('echo', 'Ghost trail', 'Motion'), E('slip', 'Film slip', 'Motion'),
+  E('echo', 'Ghost trail', 'Motion'), E('slip', 'Film slip', 'Motion'), E('negflash', 'Negative flash', 'Motion'), E('flicker', 'Faulty bulb', 'Motion'), E('eyelids', 'Waking up', 'Motion', 0.5), E('focuslines', 'Focus lines', 'Motion'),
   E('mirror', 'Mirror', 'Split'), E('quadmirror', 'Four mirrors', 'Split'), E('water', 'Water mirror', 'Split'), E('tiles', 'Four up', 'Split'), E('wall', 'Photo wall', 'Split'),
   E('tri', 'Three strips', 'Split'), E('duo', 'Two tone twins', 'Split'), E('kaleido', 'Kaleidoscope', 'Split'), E('nested', 'Frame in frame', 'Split'), E('shards', 'Broken glass', 'Split'),
   E('leak', 'Light leak', 'Light'), E('rainbow', 'Prism', 'Light'), E('rays', 'Sun rays', 'Light', 0.35), E('flare', 'Sun flare', 'Light'), E('lights', 'Floating lights', 'Light'),
   E('sparkle', 'Sparkle', 'Light'), E('dust', 'Golden dust', 'Light'), E('beams', 'Stage beams', 'Light'), E('aurora', 'Northern lights', 'Light'), E('fireflies', 'Fireflies', 'Light'),
-  E('embers', 'Embers', 'Light'),
+  E('embers', 'Embers', 'Light'), E('spotlight', 'Spotlight', 'Light'), E('disco', 'Colour cycle', 'Light'),
   E('snow', 'Snow', 'Nature'), E('rain', 'Rain', 'Nature'), E('drops', 'Wet window', 'Nature', 0.45), E('fog', 'Fog', 'Nature'), E('lightning', 'Lightning', 'Nature'),
-  E('petals', 'Petals', 'Nature'), E('bubbles', 'Bubbles', 'Nature'), E('confetti', 'Confetti', 'Nature'), E('hearts', 'Floating hearts', 'Nature'),
-  E('neon', 'Neon edges', 'Art'), E('comic', 'Comic', 'Art', 0.05), E('sketch', 'Pencil', 'Art'), E('engrave', 'Engraving', 'Art'), E('oil', 'Oil paint', 'Art'),
+  E('petals', 'Petals', 'Nature'), E('bubbles', 'Bubbles', 'Nature'), E('confetti', 'Confetti', 'Nature'), E('hearts', 'Floating hearts', 'Nature'), E('undersea', 'Under water', 'Nature'),
+  E('neon', 'Neon edges', 'Art'), E('comic', 'Comic', 'Art', 0.05), E('sketch', 'Pencil', 'Art', 0.25), E('engrave', 'Engraving', 'Art'), E('oil', 'Oil paint', 'Art'),
   E('glasspanes', 'Stained glass', 'Art'), E('ribbed', 'Ribbed glass', 'Art'), E('frost', 'Frosted glass', 'Art'), E('leds', 'Light board', 'Art'), E('relief', 'Relief', 'Art'),
   E('duotone', 'Duotone', 'Art'), E('thermal', 'Thermal', 'Art'), E('infra', 'Pink leaves', 'Art'), E('night', 'Night vision', 'Art'), E('solar', 'Solarise', 'Art'),
   E('invert', 'Negative', 'Art'), E('onecolour', 'Only red', 'Art'),
 ];
+
+/** What else can be set besides the strength. Everything that moves by itself has a speed (`still` lists the rest), `size` names what the size changes. */
+const still = new Set('crt blur glow dream tiltshift focusring bokeh zoomblur spinblur streak fisheye fringe crisp smoothskin halation anamorphic pixel bits letters halftone news riso pocket poster blackout riser bars printframe torn mirror quadmirror tiles duo sketch comic oil relief engrave thermal infra invert glasspanes ribbed frost leds onecolour'.split(' '));
+const size: Record<string, string> = Object.fromEntries(([['Width', 'glow dream halation'], ['Clear area', 'tiltshift focusring focuslines spotlight'], ['Length', 'anamorphic glints'], ['Dot size', 'halftone riso leds comic bits pixel pocket'], ['Line width', 'news engrave ribbed'], ['Border', 'printframe torn'], ['Piece size', 'shards glasspanes'],
+  ['Size', 'loupe grain letters code lights sparkle snow embers fireflies confetti petals hearts dust bubbles rain drops wave undersea'], ['Smoothness', 'smoothskin']] as const).flatMap(([n, l]) => l.split(' ').map((id) => [id, n])));
+const twoTone = new Set(['halftone', 'duotone', 'letters']);
+export const effectSets = (id: string) => ({ speed: !!id && !still.has(id), size: size[id] as string | undefined, tones: twoTone.has(id) });
+/** The least and most the speed and size settings take, as a multiple. */
+export const FX_SPEED = [0.25, 3] as const, FX_SIZE = [0.5, 2] as const;
 
 export interface Transition { id: string; name: string; group: string }
 const T = (id: string, name: string, group: string): Transition => ({ id, name, group });

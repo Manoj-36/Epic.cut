@@ -13,6 +13,7 @@
 .sheet .fx-bar { margin: 0 -16px calc(-14px - var(--sab)); bottom: calc(-14px - var(--sab)); padding: 6px 16px calc(12px + var(--sab)); }
 .fx-bar-top { display: flex; align-items: center; justify-content: space-between; min-height: 40px; } .fx-bar-top b { font-weight: 600; }
 .fx-fav { width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--r2); color: var(--faint); margin-right: -8px; } .fx-fav:hover { background: var(--raised); } .fx-fav.on { color: #ffd36b; } .fx-fav.on .i { fill: currentColor; }
+.fx-compare { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; min-height: 40px; } .fx-bar > .fx-compare, .fx-bar > .btn.square { position: absolute; top: 8px; right: 50px; width: 40px; height: 40px; min-height: 0; padding: 0; justify-content: center; } .fx-bar > .btn.square { right: 94px; } .fx-bar > .fx-compare span { display: none; } .fx-sets { display: grid; gap: 2px; padding-top: 4px; }
 .fx-acts { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 6px; } .fx-acts .btn { flex: 1 1 auto; min-height: 40px; }
 .fx-where { display: flex; align-items: center; gap: 4px; min-height: 40px; margin-bottom: 8px; } .fx-where > span { flex: 1; color: var(--dim); } .fx-where > span b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 .fx-where .btn.square { width: 40px; height: 40px; }
@@ -21,8 +22,8 @@
   /* The sheet is short: keep the controls to one line each so the pictures get the room. */
   .fx { gap: 8px; } .fx-chips { display: flex; align-items: center; gap: 2px; margin-left: -8px; } .fx-chips > .chips { flex: 1; } .fx-chips > .btn { flex: none; width: 40px; }
   .fx-find { padding-right: 0; } .fx-find input::-webkit-search-cancel-button { display: none; } .fx-grid { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); }
-  .fx-bar { display: flex; align-items: center; gap: 4px; } .fx-bar-top { min-height: 0; } .fx-bar-top b { display: none; } .fx-fav { margin: 0 0 0 -10px; } .fx-bar .slider { flex: 1; padding: 0; }
-  .fx-bar .slider { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; } .fx-bar .slider-top { display: contents; } .fx-bar .slider-top label { order: 0; } .fx-bar .slider input[type=range] { order: 1; } .fx-bar .slider .num { order: 2; }
+  .fx-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; } .fx-bar > .fx-compare, .fx-bar > .btn.square { position: static; width: 44px; height: 44px; } .fx-sets { flex: 1 0 100%; order: 9; grid-template-columns: 1fr 1fr; gap: 2px 14px; } .fx-sets .slider { grid-column: 1 / -1; } .fx-bar-top { min-height: 0; } .fx-bar-top b { display: none; } .fx-fav { margin: 0 0 0 -10px; } .fx-bar .slider { flex: 1; padding: 0; }
+  .fx-bar .slider { display: flex; align-items: center; gap: 8px; min-width: 0; } .fx-bar .slider input[type=range] { flex: 1; min-width: 60px; width: 0; } .fx-bar .slider .num { flex: none; width: 58px; } .fx-bar .slider-top { display: contents; } .fx-bar .slider-top label { order: 0; } .fx-bar .slider input[type=range] { order: 1; } .fx-bar .slider .num { order: 2; }
   .fx-use .fx-bar { display: block; } .fx-where { margin-bottom: 2px; } .fx-seg { margin-bottom: 8px; }
   .fx-seg button { min-height: 40px; } .fx-chips .chips button { height: 38px; border-radius: 19px; } }
 

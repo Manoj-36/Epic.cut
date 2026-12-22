@@ -5,7 +5,7 @@ import { Chips, Slider } from '../../kit.tsx';
 import * as Filters from '../Filters.tsx';
 import * as Effects from '../Effects.tsx';
 
-export type Picker = FC<{ value: string; amount: number; onChange: (id: string, amount: number) => void; strength?: ReactNode }>;
+export type Picker = FC<{ value: string; amount: number; onChange: (id: string, amount: number) => void; strength?: ReactNode; more?: ReactNode }>;
 const plain = (list: { id: string; name: string }[]): Picker => ({ value, amount, onChange, strength }) => (
   <>
     {value && (strength ?? <Slider label="Strength" value={amount} min={0} max={1} reset={1} onChange={(v) => onChange(value, v)} />)}
