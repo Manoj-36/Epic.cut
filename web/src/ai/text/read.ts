@@ -1,6 +1,7 @@
 // Reads one line of letters. Latin letters go through PP-OCRv4's small line reader (Apache-2.0), Kannada, Hindi, Tamil,
 // Telugu and Malayalam through Tesseract (Apache-2.0). Both run on the device, and each is loaded only when a video needs it.
 import type { InferenceSession, Tensor } from 'onnxruntime-web';
+import type { Nets } from './nets.ts';
 import { FILES, LANGS, fetchFile } from './files.ts';
 import type { Look } from './look.ts';
 import { type Patch, inkBox } from './pixels.ts';
@@ -12,7 +13,7 @@ type Ort = { InferenceSession: typeof InferenceSession; Tensor: typeof Tensor };
 const EXTRA = '’‘“”…•–—₹€£©°é';
 
 /** Reads Latin letters, digits and signs. The net also knows Chinese; those outputs are left out, but count against the certainty. */
-class LatinReader {
+export class LatinReader {
   private keep: number[] = [];
   private constructor(private ort: Ort, private net: InferenceSession, private keys: string[]) { keys.forEach((k, i) => { if ((k.length === 1 && k >= ' ' && k <= '~') || EXTRA.includes(k)) this.keep.push(i); }); }
   static async open(ort: Ort, base: string) {
@@ -33,10 +34,11 @@ class LatinReader {
     o.dispose?.();
     return { text, conf: k ? sum / k : 0, at };
   }
+  close() { void this.net.release(); }
 }
 
 interface Tess { FS: { writeFile(n: string, d: Uint8Array): void; unlink(n: string): void }; TessBaseAPI: new () => { Init(p: string | null, l: string, oem: number): number; SetVariable(a: string, b: string): void; SetPageSegMode(m: number): void; SetImageFile(exif?: number, angle?: number): number; Recognize(m: null): number; GetUTF8Text(): string; MeanTextConf(): number; End(): void } }
-class TessReader {
+export class TessReader {
   private lang = ''; private api: InstanceType<Tess['TessBaseAPI']> | null = null;
   private constructor(private m: Tess, private base: string) {}
   static async open(base: string) {
@@ -78,13 +80,12 @@ const resize = (src: Float32Array, w: number, h: number, box: [number, number, n
   return { d, w: W };
 };
 export class Reader {
-  private latin: Promise<LatinReader> | null = null; private tess: Promise<TessReader> | null = null;
-  constructor(private ort: Ort, private base: string, private prefer: string[] = []) {}
+  constructor(private nets: Nets, private prefer: string[] = []) {}
   /** Best reading of one line out of its clean letters and, as a second opinion, the plain picture. */
   async line(look: Look | null, raw: Patch, pad: number): Promise<Reading> {
     const { w, h } = raw, box = look && inkBox(look.letters, w, h);
-    const latin = await (this.latin ??= LatinReader.open(this.ort, this.base)), all: Reading[] = [];
-    const run = async (planes: Float32Array[], W: number) => { const x = new Float32Array(W * 48 * 3); planes.forEach((p, i) => x.set(p, i * W * 48)); return latin.read(x, W); };
+    const all: Reading[] = [];
+    const run = async (planes: Float32Array[], W: number) => { const x = new Float32Array(W * 48 * 3); planes.forEach((p, i) => x.set(p, i * W * 48)); return this.nets.latin(x, W); };
     if (look && box) {
       const m = resize(look.letters, w, h, box, 48, 5, 0), v = m.d.map((q) => 1 - 2 * Math.min(1, q)), r = await run([v, v, v], m.w), k = 38 / (box[3] - box[1]);
       const at = r.at.map((q) => (box[0] + (q * m.w - 5) / k) / w);
@@ -102,11 +103,11 @@ export class Reader {
     if (look && box && !(all[0]?.conf > 0.9 && all[0].text.length > 2)) {
       const rank = scriptsOf(look.letters, w, h), lat = rank.find((r) => r.s === 'latin')!.p;
       const tries = rank.filter((r) => r.s !== 'latin' && r.p > lat - 0.03).map((r) => ({ ...r, p: r.p + (this.prefer.includes(r.s) ? 0.01 : 0) })).sort((a, b) => b.p - a.p).slice(0, 2);
+      (globalThis as any).NOTE?.('scripts', `${all[0]?.text} ${all[0]?.conf.toFixed(2)} sc${look.score.toFixed(2)} lat${lat.toFixed(3)} ${tries.map((q) => q.s + q.p.toFixed(3)).join(' ')}`);
       if (tries.length) {
-        const tess = await (this.tess ??= TessReader.open(this.base));
         for (const [i, r] of tries.entries()) {
           if (i && (r.p < tries[0].p - 0.025 || all[0]?.conf > 0.8)) break;
-          for (const rows of [64, 46]) { const m = resize(look.letters, w, h, box, rows, Math.round(rows * 0.19), 0), q = await tess.read(m.d, m.w, rows, r.s as Exclude<Script, 'latin'>); if (q.text) all.push({ text: q.text, conf: q.conf * (i ? 0.95 : 1) + (rank[0].s === r.s ? 0.1 : 0) - (rows < 60 ? 0.02 : 0), script: r.s }); }
+          for (const rows of [64, 46]) { const m = resize(look.letters, w, h, box, rows, Math.round(rows * 0.19), 0), q = await this.nets.indic(m.d, m.w, rows, r.s as Exclude<Script, 'latin'>); (globalThis as any).NOTE?.('indic', `${r.s} ${rows} ${q.text} ${q.conf}`); if (q.text) all.push({ text: q.text, conf: q.conf * (i ? 0.95 : 1) + (rank[0].s === r.s ? 0.1 : 0) - (rows < 60 ? 0.02 : 0), script: r.s }); }
           all.sort((a, b) => b.conf - a.conf);
         }
       }
@@ -116,5 +117,4 @@ export class Reader {
     const text = best.text.trim();
     return { ...best, text, conf: Math.min(1, best.conf), others: [...new Set(all.slice(1).filter((r) => r.script === best.script && r.conf > 0.55).map((r) => r.text.trim()))].filter((q) => q && q !== text), shown };
   }
-  async close() { (await this.tess)?.close(); }
 }
