@@ -460,7 +460,7 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
   },
   export: async (id, o: never, toDisk: never) => { eng.exporting = true; return exportProject(eng, o, toDisk, (v) => self.postMessage({ type: 'progress', id, value: v }), () => cancels.has(id)); },
   cancel: async (_id, other: number) => { cancels.add(other); return true; },
-  demo: async (id) => makeDemo((v) => self.postMessage({ type: 'progress', id, value: v })),
+  demo: async (id) => makeDemo((v) => self.postMessage({ type: 'progress', id, value: v }), device.tier === 'low' || (!device.draw && device.tier === 'mid')),
   study: async (id, aid: string) => studyVideo(eng.medias.get(aid)!, (v) => self.postMessage({ type: 'progress', id, value: v }), () => cancels.has(id)),
 };
 

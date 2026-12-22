@@ -20,19 +20,20 @@ addEventListener('appinstalled', () => { ask = null; tell(); });
 let fresh: ServiceWorker | null = null; // a newer version, waiting
 export const useUpdate = () => useSyncExternalStore(sub, () => fresh);
 /** Saves, then lets the waiting version take over. The page reloads by itself. */
-export const applyUpdate = () => { player.pause(); void flush().then(() => fresh?.postMessage('update')); };
+export const applyUpdate = () => { player.pause(); void flush().finally(() => fresh?.postMessage('update')); };
 const offer = (w: ServiceWorker) => { if (fresh === w) return; fresh = w; tell(); toast('A new version of Epic Cut is ready.', { action: { label: 'Update', run: applyUpdate } }); };
 
 export const startOffline = async () => {
   // Not while developing, and not where the page is shown inside a frame that forbids it.
   if (!import.meta.env.PROD || import.meta.env.MODE === 'page' || !('serviceWorker' in navigator)) return;
   try {
-    const sw = navigator.serviceWorker, had = !!sw.controller;
+    const sw = navigator.serviceWorker; let had = !!sw.controller;
     const reg = await sw.register(new URL('sw.js', document.baseURI), { updateViaCache: 'none' });
-    if (reg.waiting && had) offer(reg.waiting);
+    if (reg.waiting && sw.controller) offer(reg.waiting);
     reg.addEventListener('updatefound', () => { const w = reg.installing; w?.addEventListener('statechange', () => { if (w.state === 'installed' && sw.controller) offer(w); }); });
-    let once = false;
-    sw.addEventListener('controllerchange', () => { if (had && !once) { once = true; location.reload(); } });
+    // The first worker taking charge of a first visit changes nothing. Any later change means the files are new, in other
+    // open tabs too, so save and load again.
+    sw.addEventListener('controllerchange', () => { if (had) void flush().finally(() => location.reload()); had = true; });
     await sw.ready;
     ready = true; tell();
     // Look for a new version when the app comes back after a while, never in the middle of work.

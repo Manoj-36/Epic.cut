@@ -1,0 +1,141 @@
+# How Epic Cut stays smooth on weak devices
+
+What we learned from the public web, what the app does with it, and how to measure it. Research date: December 2026.
+
+## 1. What we found
+
+### Decoding with WebCodecs
+
+| Finding | Source | What Epic Cut does |
+| --- | --- | --- |
+| Decoding can only start at a keyframe; everything between it and the wanted picture has to be decoded and thrown away. | [Kapwing case study](https://web.dev/case-studies/kapwing?hl=en) | Seeks by keyframe, shows a stand-in at once, makes all-keyframe copies of files where this takes too long. |
+| Every `VideoFrame` must be closed early. Hardware decoders have a fixed pool of pictures and stop when it is empty. | [Chrome's WebCodecs guide](https://developer.chrome.com/docs/web-platform/best-practices/webcodecs) | At most `ahead` + the decoder's own delay are held, usually 6 to 9. Pictures passed on the way to a target are closed as they come out. |
+| `decodeQueueSize` read 0 at all times in WebKit's sound decoder until December 2024, so "feed until the queue is full" never stops. | [WebKit 284448](https://bugs.webkit.org/show_bug.cgi?id=284448) | Counts what went in and what came out itself, for video too. |
+| Safari before 26.4 can hand out H.264 pictures in decode order instead of display order. | [WebKit 287516](https://bugs.webkit.org/show_bug.cgi?id=287516), [302714](https://bugs.webkit.org/show_bug.cgi?id=302714), [Safari 26.4 notes](https://developer.apple.com/documentation/safari-release-notes/safari-26_4-release-notes.md) | Keeps pictures sorted by time and asks the file's index which one belongs at a moment, so order does not matter. `tests/browser/safari.mjs` acts this bug out. |
+| Reading packets with `metadataOnly` touches only the file's index. | [Mediabunny, media sinks](https://mediabunny.dev/guide/media-sinks) | Used for every "which picture", "which keyframe" and "how far apart are keyframes" question. |
+| A list of known browser faults: Chrome on Android draws a frame only once, Safari shifts the first 1024 AAC samples, and more. | [Remotion's list](https://www.remotion.dev/docs/mediabunny/webcodecs-bugs) | Each frame is uploaded once to a texture and drawn from there. |
+
+### iPhone and iPad
+
+| Finding | Source | What Epic Cut does |
+| --- | --- | --- |
+| `AudioDecoder` and `AudioEncoder` arrive in Safari 26. | [WebKit, Safari 26](https://webkit.org/blog/17333/webkit-features-in-safari-26-0/) | Before that, short pieces of compressed sound are wrapped as tiny files and decoded by the page with `decodeAudioData`; AAC is encoded by Mediabunny's WebAssembly add-on, loaded only then. |
+| WebGL in a worker's `OffscreenCanvas` works from Safari 17. | [WebKit 253431](https://bugs.webkit.org/show_bug.cgi?id=253431) | iOS 17 is the oldest version supported. |
+| A tab is ended by the system at a fixed budget, about 2 GB on a recent phone in one report, with no warning and no context-lost event first. | [three.js forum](https://discourse.threejs.org/t/memory-limit-crash-on-ios-26/86978), [WebKit 300782](https://bugs.webkit.org/show_bug.cgi?id=300782) | Fixed budgets for photos, sound and scrub pictures; saves within half a second of an edit; reopens the project after a crash. |
+| Resizing a WebGL canvas on screen leaks memory. | [Apple forum 668999](https://developer.apple.com/forums/thread/668999) | The canvas keeps its size while playing. A slow device draws into a smaller texture and stretches it. |
+| Sound can stay dead after a call or the background although the context says "running"; `resume()` may never answer. | [WebKit 276016](https://bugs.webkit.org/show_bug.cgi?id=276016), [281566](https://bugs.webkit.org/show_bug.cgi?id=281566) | Pauses when interrupted, makes a new audio context at the next tap, and never waits for `resume()`. If the sound clock stands still, the page's clock takes over. |
+| `outputLatency` (Bluetooth) exists from Safari 18.4. | [web.dev](https://web.dev/articles/audio-output-latency.md.txt) | Picture follows what is heard: clock minus output latency, smoothed. Older Safari uses `baseLatency`, so Bluetooth can be off by its delay there. |
+| `createWritable` arrives in Safari 26; sync access handles work earlier, only in workers. | [caniuse](https://caniuse.com/mdn-api_filesystemfilehandle_createwritable), [MDN on OPFS](https://developer.mozilla.org/en-US/docs/Web/API/File_System_API/Origin_private_file_system) | All file writing happens in workers through sync access handles. |
+| A site may use up to 60% of the disk. Data may be evicted unless storage is persistent, and WebKit decides that by signs such as being opened from the Home Screen. | [WebKit storage policy](https://webkit.org/?p=14403) | Asks for persistence, and Home suggests adding the app to the Home Screen. |
+| Photos picked from the library may be converted by iOS before the page sees them. Files picked through "Browse" are not. | [Apple forum 731042](https://developer.apple.com/forums/thread/731042) | Nothing a page can change. Both kinds are handled. |
+
+### Drawing
+
+| Finding | Source | What Epic Cut does |
+| --- | --- | --- |
+| `texSubImage2D` avoids new storage but can be slower than `texImage2D` for video. | [MDN, WebGL best practices](https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices) | Times both ways once per kind of frame and keeps the faster. Here, with frames decoded by the processor, the sub-image call won five to one (30 ms against 163 ms for 1080p on a busy software GPU). |
+| Phones draw in tiles. Loading an old picture that will be covered anyway, or coming back to a target later, wastes memory traffic. | [Arm, framebuffers](https://developer.arm.com/community/arm-community-blogs/b/mobile-graphics-and-gaming-blog/posts/mali-performance-2-how-to-correctly-handle-framebuffers) | Clears or invalidates a target before drawing over it. |
+| Drawing smaller and stretching is the simplest way to trade sharpness for speed; reading pixels back makes everything wait. | [MDN](https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices) | Preview quality follows measured pace. The glow colour is read through a buffer with a fence. |
+| `createImageBitmap(frame, {resizeWidth})` was five times slower than drawing into a 2D canvas, and held about 300 MB more. | Measured here | Small copies go through one reused canvas. |
+
+### How other open editors do it
+
+- [omniclip](https://github.com/omni-media/omniclip), [OpenReel](https://github.com/Augani/openreel-video) and [OpenCut](https://github.com/OpenCut-app/OpenCut) (all MIT) decode with WebCodecs and keep media on the device. OpenCut is being rewritten.
+- [FreeCut](https://www.greptile.com/grepository/walterlow/freecut/docs/preview-and-export) lowers scrub quality when drawing is over budget, prewarms decoders in a worker, and makes proxies of up to 960 by 540, one at a time, keeping the original for export.
+- [MasterSelects](https://raw.githubusercontent.com/Sportinger/MasterSelects/master/docs/Features/Proxy-System.md) stores proxies as JPEG pictures, 1280 wide.
+
+Epic Cut takes ideas from these, not code. Its copies are H.264 with only keyframes, so one file holds them and the video chip decodes them.
+
+## 2. How it works
+
+### Device tiers (`web/src/engine/device.ts`)
+
+`low`, `mid` or `high`, from cores, `deviceMemory` where told, a drawing test of a few milliseconds shortly after the start, and the decoding speed seen in real use. The result is kept in `localStorage` for two weeks. iPhones never go above `mid`, because their limit is memory, not speed.
+
+| | low | mid | high |
+| --- | --- | --- | --- |
+| Preview, short side | 480 | 720 | 1080 |
+| Pictures decoded ahead | 2 | 3 | 4 |
+| Decoders open | 2 | 3 | 6 |
+| Thumbnail height | 64 | 96 | 96 |
+| Budget for photos, scrub pictures, sound (MB) | 64, 10, 12 | 160, 24, 24 | 400, 48, 48 |
+| Light copy, short side | 360 | 480 | 540 |
+
+A clip that is on screen always gets a decoder. The limit is for clips that are about to start.
+
+### Decoding (`FrameSource` in `media.ts`)
+
+- Every restart gets a number. Whatever returns from an older one is dropped.
+- `exact(t)` looks up the picture's own time in the file's index and waits for that very picture, or for proof that it is broken. That makes changing frame rates, late clocks, edit lists and Safari's order one and the same case.
+- How many pictures a decoder swallows before giving the first is learned per file (`lag`).
+- A target beyond the next keyframe jumps there.
+- Errors: the first retry starts again, the second uses the software decoder and an earlier keyframe, after the third the last picture stays until the person moves elsewhere. A decoder taken back by the system (`QuotaExceededError`) does not count as an error.
+- Two clips that continue each other, as after a split, share one decoder, so a cut costs nothing.
+
+### Seeking and scrubbing (`still` in `worker.ts`)
+
+1. The nearest picture there is, from the decoder or from the strip of small pictures left by earlier passes, is drawn at once, if it is closer than the one on screen.
+2. The exact picture follows. A newer position stops the wait.
+3. Where a light copy exists, dragging uses it and the original replaces it 150 ms after the finger rests.
+
+### Playing
+
+- Draws once per project frame, at the very moments the export uses, not at every screen refresh.
+- A fence after each picture tells whether the graphics chip is done. If not, the picture is skipped, so no delay builds up.
+- Size factor: down to 40% within half a second when more than 12% of pictures are skipped. Back up after 3 calm seconds; that wait doubles each time going up proved too much.
+- Clips without colour work, key, mask or cut-out use a one-read shader (`PLAIN` in `compositor.ts`).
+- Blur steps are fractions of a fixed 720 pixel picture, so preview, export and every tier show the same blur.
+
+### Light copies (`proxy.ts`)
+
+Made for a file when a full seek would take over half a second, when it decodes at less than 1.8 times its frame rate, or when it is above 1440p on a low or mid device. Only after 2.5 seconds without playing or dragging, one at a time, given up at once when the person comes back and continued later. Kept in private storage under `light/`, removed with the file or by "Free up space". Never used for exports or paused pictures. Not made for files over 20 minutes.
+
+### Sound
+
+Two-second pieces, one budget for all files. Reading at normal speed is a plain copy; other speeds use cubic interpolation without a check per sample. Three to eight channels are mixed down to two.
+
+### Storage
+
+IndexedDB holds projects, covers and waveforms; private files hold media (`media/`), light copies (`light/`) and exports (`exports/`, emptied at the next start). A file counts as kept only once its copy is complete and noted. Without storage the app works from memory and says so.
+
+### Offline and privacy
+
+`web/sw.js` stores every built file and refuses anything that is not a plain read of the app's own files. The built page carries a Content-Security-Policy with no outside address in it. `tests/browser/offline.mjs` stops the server after the first load, then reloads, imports, edits, reloads and exports, and checks that nothing was sent. `vite build --mode page` leaves both out for hosts that bring their own.
+
+## 3. Measuring
+
+```bash
+cd web
+PUPPETEER=/path/to/node_modules/puppeteer-core CHROME=/path/to/chrome npm run bench
+```
+
+puppeteer-core is not a dependency of the project. Options are listed at the top of `web/tests/bench/bench.mjs`. The test film is 1080p with a keyframe every 8 seconds, on purpose: phones and screen recorders make such files. "Heavy" adds a transition, a filter, a full-screen blur and a title.
+
+As root on Linux with cgroup v1 the whole browser is held to a share of the machine (1x: all 4 cores, 4x: 1 core, 6x: 0.67 of a core). Elsewhere only the page's thread is slowed.
+
+**These numbers are for comparing versions, not for judging a phone.** They come from headless Chrome with a software graphics chip on a server that other jobs were using at the same time. A phone's own chips are many times faster at exactly the parts that are slowest here. No real iPhone or Android phone was measured yet.
+
+RESULTS
+
+## 4. Tests in the browser
+
+`bash web/tests/browser/media.sh` makes the test files. Then, with a dev server on `URL` (default `http://127.0.0.1:5186`) and `PUPPETEER` and `CHROME` set:
+
+| Script | Checks |
+| --- | --- |
+| `frames.mjs [seed]` | The frame number drawn into the picture, after random seeks, steps, reversed and sped-up pieces, cuts, mixes, a reset graphics chip |
+| `formats.mjs [without]` | Changing frame rate, late clocks, edit list, odd size, 10-bit, HDR, 60 fps, mono, 5.1, 22 kHz, broken files; sound to 3 ms |
+| `safari.mjs` | Pictures in decode order, decoders that fail or are taken away |
+| `sound.mjs [without]` | Speed, pitch, voices, export with sound, stopping an export |
+| `light.mjs` | Light copies: made, interrupted, used, found again, removed |
+| `home.mjs` | Saving, crash, copy, delete and undo, backup, no storage |
+| `offline.mjs` | The built app without a network; `QUERY` adds an address suffix |
+
+`without` is a list such as `AudioDecoder,AudioEncoder`; the same works in the app's address as `?without=AudioDecoder`.
+
+## 5. Known limits
+
+- 10-bit HDR video is shown as the browser converts it; there is no tone mapping of our own.
+- Before Safari 18.4 Bluetooth delay is unknown, so picture and sound can be apart.
+- iPhone stops an export when the app leaves the screen. The export window says so.
+- HEVC plays only where the browser has it. Desktop Firefox and some Linux builds do not.
