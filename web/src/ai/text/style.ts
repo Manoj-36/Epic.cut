@@ -49,14 +49,14 @@ const trimmed = (m: Float32Array, w: number, b: [number, number, number, number]
 const fitAll = (text: string, look: Look, box: [number, number, number, number], script: Script, slant: number, only?: [string, number, boolean][]): FontFit[] => {
   const m = look.letters;
   const bw = box[2] - box[0], bh = box[3] - box[1], nh = 28, nw = Math.max(8, Math.min(340, Math.round((bw / bh) * nh))), want = norm(m, look.w, look.h, box, nw, nh), n = [...text.replace(/\s/g, '')].length + (text.match(/\s/g)?.length ?? 0), out: FontFit[] = [];
-  x ??= canvas(1600, 220, true);
+  x ??= canvas(1200, 160, true);
   for (const [f, w, it] of only ?? (script === 'latin' ? LATIN : OTHER[script])) {
     for (const tilt of it || script !== 'latin' ? [it] : slant ? [false, true] : [false]) {
-      const px = 64; x.setTransform(1, 0, 0, 1, 0, 0); x.font = css(f, w, tilt, px); (x as { letterSpacing?: string }).letterSpacing = '0px';
+      const px = 44; x.setTransform(1, 0, 0, 1, 0, 0); x.font = css(f, w, tilt, px); (x as { letterSpacing?: string }).letterSpacing = '0px';
       const t = x.measureText(text), ih = t.actualBoundingBoxAscent + t.actualBoundingBoxDescent, iw = t.actualBoundingBoxLeft + t.actualBoundingBoxRight;
       if (!(ih > 2) || !(iw > 2)) continue;
       const k = bh / ih, space = n > 1 ? (bw / k - iw) / (n - 1) / px : 0, sp = script === 'latin' ? Math.max(-0.12, Math.min(0.9, space)) : 0;
-      const cw = iw + sp * px * (n - 1), s = Math.min(1, 1590 / (cw + 8)), H = Math.ceil(ih * s) + 4, CW = Math.min(1600, Math.ceil(cw * s) + 6);
+      const cw = iw + sp * px * (n - 1), s = Math.min(1, 1190 / (cw + 8)), H = Math.ceil(ih * s) + 4, CW = Math.min(1200, Math.ceil(cw * s) + 6);
       if ('letterSpacing' in x) (x as { letterSpacing: string }).letterSpacing = `${sp * px}px`; else if (Math.abs(sp) > 0.01) { /* drawn without spacing; the stretch below makes up for it */ }
       x.clearRect(0, 0, CW, H); x.fillStyle = '#fff'; x.setTransform(s, 0, 0, s, 0, 0); x.fillText(text, t.actualBoundingBoxLeft + 2 / s, t.actualBoundingBoxAscent + 2 / s); x.setTransform(1, 0, 0, 1, 0, 0);
       const d = x.getImageData(0, 0, CW, H).data, a = new Float32Array(CW * H); for (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3] / 255;

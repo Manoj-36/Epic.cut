@@ -41,7 +41,7 @@ export class TextStudy {
     Mover.note = this.o.log ? (x) => log('edge', x) : null;
     const reader = new Reader(ort, this.o.base, this.o.languages ?? ['kn']);
     try {
-      let side = this.o.side; const { tracks, looks } = await follow(F, async (f) => { stop(); const t = performance.now(), l = await det.find(f, side); if (!side && performance.now() - t > 900) side = Math.round(f.w * 0.8); return l; }, (v) => progress(v * 0.4));
+      let side = this.o.side ?? F[0].w; const { tracks, looks } = await follow(F, async (f, whole) => { stop(); const t = performance.now(), l = await det.find(f, Math.min(side, whole ? 9999 : f.w * 0.8)); if (!this.o.side && whole && performance.now() - t > 1100) side = Math.round(f.w * 0.8); return l; }, (v) => progress(v * 0.4));
       log('found', { ms: Math.round(performance.now() - t0), frames: F.length, looks });
       log('tracks', tracks.map((t) => [F[t.from].t, F[t.to].t, t.hits.length, Math.round(t.box.cx), Math.round(t.box.cy), Math.round(t.box.w), Math.round(t.box.h)].map((x) => +x.toFixed(2)).join(' ')));
       // Short glimpses right beside a longer line in the same place are that line on its way in or out: no need to read them.
@@ -56,7 +56,7 @@ export class TextStudy {
       this.hold(seen);
       // Doubtful lines get a second look, at the moments where their letters stood out best.
       for (const [k, s] of seen.entries()) {
-        stop(); if ((s.read.conf > 0.93 && s.font.fit > 0.72) || s.clear.length < 4) continue;
+        stop(); if ((s.read.conf > 0.9 && s.font.fit > 0.6) || s.clear.length < 4 || s.read.conf * s.look.score < 0.15) continue;
         const best = [...s.clear].sort((a, b) => b[1] - a[1]), pick: number[] = []; for (const [i] of best) if (pick.length < 4 && pick.every((q) => Math.abs(q - i) > 1)) pick.push(i);
         const t = await this.understand({ ...s.track, ref: pick[0] }, reader, pick); if (t && t.read.conf + t.font.fit > s.read.conf + s.font.fit + 0.03) seen[k] = { ...t, track: s.track, start: s.start, end: s.end, early: s.early, clear: s.clear, votes: [...t.votes, ...s.votes] };
       }
@@ -93,7 +93,8 @@ export class TextStudy {
       if (i === ref.i) ps.unshift(p); else ps.push(p);
     }
     const looks = lookOf(ps, PAD); let best: { look: Look; read: Reading; font: FontFit; v: number; part: boolean } | null = null;
-    for (const look of looks.slice(0, 2)) {
+    for (const [k, look] of looks.slice(0, 2).entries()) {
+      if (look.score < 0.3 && (k || (t.to - t.from < 6 && box.w < W * 0.25))) continue; // hardly letters
       const read = await reader.line(look, ps[0], PAD); if (!read.text) continue;
       // Where part of the letters melts into the picture, the font is judged by the part that shows.
       const ib = inkBox(look.letters, w, h, 0.5), part = !!read.shown && !!ib && ib[2] - ib[0] < (w - 2 * PAD) * 0.8 && read.shown.length < read.text.length, hit = part ? matchOf(read.shown!, [], look, read.script) : matchOf(read.text, read.others ?? [], look, read.script); if (!hit) continue;
@@ -304,15 +305,16 @@ const fresh = (a: Edges, b: Edges, old: Edges) => {
 };
 
 /** Walks through the frames, looks for writing where something new stays in place, and follows each line for as long as it is there. */
-const follow = async (F: Frame[], find: (f: Frame) => Promise<Line[]>, progress: (v: number) => void): Promise<{ tracks: Track[]; looks: number }> => {
+const follow = async (F: Frame[], find: (f: Frame, whole: boolean) => Promise<Line[]>, progress: (v: number) => void): Promise<{ tracks: Track[]; looks: number }> => {
   interface Live { hits: { i: number; b: Line }[]; from: number; to: number; gone: number }
-  const all: Live[] = [], alive = new Set<Live>(); let last = -1, looks = 0, lost = -9, here = edgesOf(F[0]); const past: Edges[] = [];
+  const all: Live[] = [], alive = new Set<Live>(); let last = -1, whole0 = 0, looks = 0, lost = -9, here = edgesOf(F[0]); const past: Edges[] = [];
   for (let i = 0; i < F.length; i++) {
     const next = i + 1 < F.length ? edgesOf(F[i + 1]) : here;
     for (const t of [...alive]) { const h = t.hits[t.hits.length - 1]; if (same(F[h.i], F[i], h.b) > 0.5) { t.to = i; t.gone = 0; } else { lost = i; if (++t.gone > 1) alive.delete(t); } }
-    const need = last < 0 || i - lost < 2 || F[i].t - F[last].t > 1.1 || i === F.length - 1 || fresh(here, next, past[0]) > 1;
+    const whole = last < 0 || F[i].t - F[whole0].t > 1.1 || i === F.length - 1, need = whole || i - lost < 2 || fresh(here, next, past[0]) > 1;
     if (need) {
-      const lines = await find(F[i]), pairs: { t: Live; b: Line; v: number }[] = []; looks++;
+      if (whole) whole0 = i;
+      const lines = await find(F[i], whole), pairs: { t: Live; b: Line; v: number }[] = []; looks++;
       for (const b of lines) for (const t of alive) {
         const l = t.hits[t.hits.length - 1], q = l.b;
         if (Math.abs(q.a - b.a) > 0.14 || Math.abs(q.cy - b.cy) > Math.min(q.h, b.h) * 0.7 || Math.max(q.h, b.h) > Math.min(q.h, b.h) * 1.7) continue;

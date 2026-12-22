@@ -63,10 +63,10 @@ const judge = (m: Uint8Array, w: number, h: number, pad: number): Trial => {
   if (!ok.length) return { m, score: 0, rim, good: ok, sx: 0 };
   const x0 = Math.min(...ok.map((s) => s.x0)), x1 = Math.max(...ok.map((s) => s.x1)), tall = median(ok.map((s) => s.y1 - s.y0), 0.8), used = Math.max(...ok.map((s) => s.y1)) - Math.min(...ok.map((s) => s.y0));
   const own = new Uint8Array(m.length); for (let i = 0; i < own.length; i++) own[i] = keep[label[i]];
-  // Letters are thin everywhere: compare their area with their outline.
-  let thick = 0; { const inv = new Uint8Array(own.length); for (let i = 0; i < inv.length; i++) inv[i] = own[i] ? 0 : 1; const d = distance(inv, w, h); for (let i = 0; i < d.length; i++) if (own[i] && d[i] > thick) thick = d[i]; }
-  const span = Math.min(1, (x1 - x0) / (W * 0.85)), cover = good / (W * H);
-  const score = span * Math.min(1, used / (H * 0.6)) * Math.min(1, tall / (H * 0.35)) * (good / (good + bad)) * Math.max(0, 1 - rim * 4) * (thick > H * 0.24 ? 0.5 : 1) * Math.min(1, cover / 0.08) * (cover > 0.7 ? 0.4 : 1);
+  const span = Math.min(1, (x1 - x0) / (W * 0.85)), cover = good / (W * H), first = span * Math.min(1, used / (H * 0.6)) * Math.min(1, tall / (H * 0.35)) * (good / (good + bad)) * Math.max(0, 1 - rim * 4) * Math.min(1, cover / 0.08) * (cover > 0.7 ? 0.4 : 1);
+  // Letters are thin everywhere.
+  let thick = 0; if (first > 0.12) { const inv = new Uint8Array(own.length); for (let i = 0; i < inv.length; i++) inv[i] = own[i] ? 0 : 1; const d = distance(inv, w, h); for (let i = 0; i < d.length; i++) if (own[i] && d[i] > thick) thick = d[i]; }
+  const score = first * (thick > H * 0.24 ? 0.5 : 1);
   return { m: own, score, rim, good: ok, sx: span };
 };
 

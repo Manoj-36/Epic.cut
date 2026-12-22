@@ -104,14 +104,15 @@ export class Mover {
     const cost = (st: Stage, fs2: Seen[], c: Clip) => { let s = 0; for (const f of fs2) s += miss(f, st.draw(c, f.t)); return s; };
     const steps = seq.slice(Math.max(0, a - 1), b + 1).map((s) => s.t + (out ? dt : 0));
         const small = this.small.draw(still, 0), S = Math.max(1, between(NOTHING, small)), tries: { id: string; dur: number; e: number; c: number }[] = [];
+    let best0 = Infinity;
     for (const { id } of ANIM_IN) {
       // When this move first shows and when it is as good as over, as shares of its own length.
-      const ks = Array.from({ length: 13 }, (_, i) => (i + 0.5) / 13), v = ks.map((k) => between(this.small.draw(make(id, 1, 0), out ? -k : k), small) / S);
-      let i0 = 0; while (i0 < 12 && v[i0 + 1] > 0.88) i0++; let i1 = 12; while (i1 > 0 && v[i1 - 1] < 0.14) i1--;
-      const v0 = i0 / 13, v1 = Math.max(v0 + 0.12, (i1 + 0.5) / 13), dur = Math.min(2, Math.max(0.1, span / (v1 - v0)));
+      const N = 9, ks = Array.from({ length: N }, (_, i) => (i + 0.5) / N), v = ks.map((k) => between(this.small.draw(make(id, 1, 0), out ? -k : k), small) / S);
+      let i0 = 0; while (i0 < N - 1 && v[i0 + 1] > 0.88) i0++; let i1 = N - 1; while (i1 > 0 && v[i1 - 1] < 0.14) i1--;
+      const v0 = i0 / N, v1 = Math.max(v0 + 0.12, (i1 + 0.5) / N), dur = Math.min(2, Math.max(0.1, span / (v1 - v0)));
       let best = { id, dur, e: 0, c: Infinity };
-      for (const g of [0.75, 1, 1.3]) for (const s of [0, 1]) { const d = dur * g, e = s ? T1 - sign * v1 * d : T0 - sign * v0 * d + (sign * dt) / 2, c = cost(this.small, less, make(id, d, e)) + slack(e) * S; if (c < best.c) best = { id, dur: d, e, c }; }
-      tries.push({ ...best, c: best.c + odd(id) * S * less.length });
+      outer: for (const g of [1, 0.75, 1.3]) for (const s of [0, 1]) { const d = dur * g, e = s ? T1 - sign * v1 * d : T0 - sign * v0 * d + (sign * dt) / 2, c = cost(this.small, less, make(id, d, e)) + slack(e) * S; if (c < best.c) best = { id, dur: d, e, c }; if (s && g === 1 && best.c > best0 * 0.5) break outer; }
+      best0 = Math.min(best0, best.c); tries.push({ ...best, c: best.c + odd(id) * S * less.length });
     }
     tries.sort((p, r) => p.c - r.c);
     // The closest few again, sharper and with finer times.
