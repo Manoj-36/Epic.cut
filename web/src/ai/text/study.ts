@@ -1,6 +1,7 @@
 // Finds every text on a video, reads it, and describes it in the terms of our own text clips.
 // How: frames six times a second are kept small; a net marks lines of writing on some of them; the same line is followed from
 // frame to frame; its letters are cut out over several moments, read, and matched with our fonts, colours and moves.
+import { tidy as settle } from './tidy.ts';
 import { allFonts } from '../../engine/fonts.ts';
 import { Detector, type Line } from './detect.ts';
 import { FILES, fetchFile, runtimeOf } from './files.ts';
@@ -84,7 +85,7 @@ export class TextStudy {
       for (const [k, { ls, f }] of whole.entries()) { stop(); out.push(...await this.changes(ls, f, blocks.flat())); progress(0.9 + ((k + 1) / whole.length) * 0.1); }
       log('done', { ms: performance.now() - t0 });
       progress(1);
-      return out.sort((a, b) => a.start - b.start || a.y - b.y);
+      return settle(out);
     } finally { det.close(); await reader.close(); this.frames = []; }
   }
 
