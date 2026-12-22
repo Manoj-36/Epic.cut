@@ -59,6 +59,7 @@ export class Media {
     const m = new Media();
     m.blob = blob;
     const isImage = blob.type.startsWith('image/') || known?.kind === 'image' || /\.(jpe?g|png|webp|gif|avif|heic|heif|bmp|svg)$/i.test(name);
+    if (isImage && known) { m.info = known; return m; } // decoded when first needed, so a project full of photos opens in little memory
     if (isImage) {
       const [w, h] = await m.loadImage().catch(() => { throw new Error(`This browser cannot open the picture "${name}". Save it as JPG or PNG and add it again.`); });
       m.info = known ?? { id, kind: 'image', name, size: blob.size, duration: 0, width: w, height: h, rotation: 0, fps: 0, hasAudio: false, codec: blob.type };

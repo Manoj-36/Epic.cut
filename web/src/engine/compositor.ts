@@ -47,7 +47,7 @@ export class Compositor {
   lost = false;
   /** Called after the graphics chip came back and everything on it has to be made again. */
   onRestore: () => void = () => {};
-  /** Longest side of the first blur step. Lower on weak devices. */
+  /** Longest side of the first blur step, out of 720. Lower on weak devices. */
   blurMax = 720;
 
   constructor(public canvas: OffscreenCanvas) {
@@ -181,34 +181,39 @@ export class Compositor {
     return r;
   }
 
+  /**
+   * Blurs by shrinking step by step and growing back. The steps are fractions of a picture 720 pixels long whatever
+   * the real size is, so a small preview, a big export and a weak phone all show the same blur. The largest steps
+   * hardly change the look but cost the most, so they are left out as far as `blurMax` asks.
+   */
   private blur(src: WebGLTexture, w: number, h: number, amount: number, tag: string): Fbo {
     const gl = this.gl;
     const levels = clamp(Math.round(2 + amount * 4), 2, 6);
     const down = this.prog('down', DOWN), up = this.prog('up', UP);
     gl.disable(gl.BLEND);
-    const base = Math.min(1, this.blurMax / Math.max(w, h));
-    const chain: Fbo[] = [];
-    let t = src, tw = w, th = h;
+    const base = 720 / Math.max(w, h);
+    let from = 1;
+    while (720 / 2 ** from > Math.min(this.blurMax, Math.max(w, h)) && from < 3) from++;
+    from = Math.min(from, levels - 2);
+    let t = src, f!: Fbo;
     gl.useProgram(down.p); gl.uniform1i(down.u.u_tex, 0);
-    for (let i = 0; i < levels; i++) {
-      const f = this.fbo(`${tag}${i}`, (w * base) / 2 ** i, (h * base) / 2 ** i);
+    for (let i = from; i < levels; i++) {
+      f = this.fbo(`${tag}${i}`, (w * base) / 2 ** i, (h * base) / 2 ** i);
       this.into(f); this.bind(0, t);
       gl.uniform2f(down.u.u_px, 0.5 / f.w, 0.5 / f.h);
       this.draw(down, FULL);
-      chain.push(f); t = f.t; tw = f.w; th = f.h;
+      t = f.t;
     }
-    void tw; void th;
     gl.useProgram(up.p); gl.uniform1i(up.u.u_tex, 0);
     const spread = 0.6 + amount;
-    for (let i = levels - 2; i >= 0; i--) {
-      const f = this.fbo(`${tag}u${i}`, chain[i].w, chain[i].h);
+    for (let i = levels - 2; i >= from; i--) {
+      f = this.fbo(`${tag}u${i}`, (w * base) / 2 ** i, (h * base) / 2 ** i);
       this.into(f); this.bind(0, t);
       gl.uniform2f(up.u.u_px, (0.5 * spread) / f.w, (0.5 * spread) / f.h);
       this.draw(up, FULL);
       t = f.t;
-      if (i === 0) return f;
     }
-    return chain[0];
+    return f;
   }
 
   /** Runs a named effect over a texture and returns the result. */
@@ -478,7 +483,7 @@ export class Compositor {
         const cov: Clip = { ...c, fit: 'cover', effect: '', mask: { ...c.mask, shape: 'none' }, chroma: { ...c.chroma, on: false } };
         const [w, h] = fitted(cov, turned ? pic.h : pic.w, turned ? pic.w : pic.h, small.w, small.h);
         this.layer(src, cov, { cx: 0.5, cy: 0.5, sx: 1.1, sy: 1.1, rot: 0, opacity: 1, blur: 0, glitch: 0, reveal: [0, 0, 1, 1], letters: null }, w, h, small.w, small.h, 0, { rotation: pic.rotation });
-        const b = this.blur(small.t, small.w, small.h, 0.35, 'bg');
+        const b = this.blur(small.t, small.w, small.h, 0.7, 'bg');
         const cp = this.prog('copy', COPY);
         this.into(f); gl.disable(gl.BLEND); gl.useProgram(cp.p); this.bind(0, b.t); gl.uniform1i(cp.u.u_tex, 0); gl.uniform1f(cp.u.u_dim, 0.72); this.draw(cp, FULL);
       }

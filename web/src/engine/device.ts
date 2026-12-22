@@ -16,7 +16,7 @@ export interface Limits {
   ahead: number; // decoded pictures kept ready past the playhead
   decoders: number; // decoders kept open, counting ones waiting for a clip to start
   thumb: number; // thumbnail height
-  blur: number; // longest side of the first blur step
+  blur: number; // longest side of the first blur step, out of 720
   images: number; // MB of decoded photos
   strip: number; // MB of small pictures kept for scrubbing
   sound: number; // MB of decoded sound
@@ -27,7 +27,7 @@ export interface Limits {
 }
 
 export const LIMITS: Record<Tier, Limits> = {
-  low: { side: 480, ahead: 2, decoders: 2, thumb: 64, blur: 256, images: 64, strip: 10, sound: 12, still: 1600, reverse: 480, ambient: 45, proxy: 360 },
+  low: { side: 480, ahead: 2, decoders: 2, thumb: 64, blur: 200, images: 64, strip: 10, sound: 12, still: 1600, reverse: 480, ambient: 45, proxy: 360 },
   mid: { side: 720, ahead: 3, decoders: 3, thumb: 96, blur: 400, images: 160, strip: 24, sound: 24, still: 2400, reverse: 720, ambient: 20, proxy: 480 },
   high: { side: 1080, ahead: 4, decoders: 6, thumb: 96, blur: 640, images: 400, strip: 48, sound: 48, still: 4096, reverse: 960, ambient: 12, proxy: 540 },
 };
