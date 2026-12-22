@@ -76,7 +76,8 @@ export const relink = (base: Project, cur: Project, next: Project): boolean => {
     if (bt.kind === 'main' || bt.locked) continue;
     for (const b of bt.clips) {
       const i = at(was, b.start + 1e-6); if (i < 0) { plan.set(b.id, { t: b.start, dur: b.dur }); continue; }
-      const w = wide(b, was);
+      // Most clips cover no whole main clip, which is quickly seen.
+      const w = !(b.start > was[i].start + 0.05 && (i + 1 >= was.length || clipEnd(b) < clipEnd(was[i + 1]) - 0.05)) && wide(b, was);
       if (w && (b.start < 0.05 || q.mixed)) { plan.set(b.id, { t: b.start, dur: b.dur }); continue; }
       const f = follow(q, i, b.start);
       let t = f.t, dur = b.dur;

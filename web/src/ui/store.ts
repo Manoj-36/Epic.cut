@@ -1,7 +1,7 @@
 // One small store. The project is immutable from the outside: every edit clones it, changes the copy,
 // tidies it and pushes the old one onto the undo stack.
 import { useSyncExternalStore } from 'react';
-import { type Asset, type Clip, type Extra, type Project, assetOf, clipEnd, findClip, mainTrack, newProject, projectDuration, sourceTime, timelineTime, uid } from '../core/model.ts';
+import { type Asset, type Clip, type Extra, type Project, assetOf, clipEnd, findClip, mainTrack, newProject, projectDuration, sourceTime, timelineTime, twin, uid } from '../core/model.ts';
 import * as ops from '../core/ops.ts';
 import { attached, relink } from '../core/link.ts';
 import * as groups from '../core/groups.ts';
@@ -66,7 +66,7 @@ export const showPreview = push;
 let lastMerge = '', lastAt = 0, held = false;
 /** Changes the project. Calls with the same `merge` key in quick succession become one undo step. */
 /** Return `false` from `fn` when nothing could be done: the project and the undo steps stay as they are. */
-export const edit = (fn: (p: Project) => void | false, merge = '') => { const next = structuredClone(state.project); if (fn(next) !== false) commit(next, merge); };
+export const edit = (fn: (p: Project) => void | false, merge = '') => { const next = twin(state.project); if (fn(next) !== false) commit(next, merge); };
 const commit = (next: Project, merge: string) => {
   ops.normalize(next);
   const now = performance.now(), join = merge !== '' && merge === lastMerge && (held || now - lastAt < 1200);

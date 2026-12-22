@@ -172,6 +172,14 @@ export const newClip = (kind: ClipKind, o: Partial<Clip> = {}): Clip => ({
   trans: null, kf: {}, ...o,
 });
 
+/** A deep copy of plain data, several times faster than structuredClone. Anything that is not a plain object is shared. */
+export const twin = <T>(v: T): T => {
+  if (Array.isArray(v)) { const o = new Array(v.length); for (let i = 0; i < v.length; i++) o[i] = twin(v[i]); return o as T; }
+  if (!v || typeof v !== 'object' || Object.getPrototypeOf(v) !== Object.prototype) return v;
+  const o: Record<string, unknown> = {}; for (const k in v) o[k] = twin(v[k]);
+  return o as T;
+};
+
 export const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 export const isVisual = (k: TrackKind) => k !== 'audio';
 export const isTimed = (c: Clip) => (c.kind === 'video' || c.kind === 'audio') && !c.still;

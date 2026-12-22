@@ -175,6 +175,12 @@ export default {
     const r = await exportTo(t, null, O, 'gif.mp4'), row = execFileSync('ffmpeg', ['-v', 'error', '-ss', '0.55', '-i', r.file, '-frames:v', '1', '-vf', 'scale=640:360', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-']), red = []; for (let x = 0; x < 640; x++) if (row[(160 * 640 + x) * 3] > 150) red.push(x);
     t.check('and in the finished file', Math.abs(red[0] - 200) < 10, [red[0], red.at(-1)]);
   },
+  /** The dearest edit there is: trimming the first of 60 clips moves all the others and 400 captions over them. */
+  async linkedCost(t) {
+    const [a] = await imp(t, 'code.mp4'), p = project([a]); for (let i = 0; i < 60; i++) put(p, a, { in: i % 8, span: 1.5 }); for (let i = 0; i < 400; i++) text(p, `Caption line number ${i}`, { start: i * 0.22, dur: 0.2, caption: true }); await load(t, p);
+    const r = await t.ev(async () => { const ts = [], id = epic.get().project.tracks[0].clips[0].id; for (let i = 0; i < 40; i++) { const t0 = performance.now(); epic.edit((q) => { epic.ops.trim(q, id, 'r', i % 2 ? 0.03 : -0.03); }, 'c'); ts.push(performance.now() - t0); await new Promise((r) => requestAnimationFrame(r)); } ts.sort((x, y) => x - y); return { median: +ts[20].toFixed(2), worst: +ts.at(-1).toFixed(1) }; });
+    t.measure('msPerLinkedTrim', r); t.check('under 8 ms', r.median < 8, r);
+  },
   /** A project saved before any of this existed opens, looks the same and can be edited. */
   async oldProject(t) {
     const { p, cs } = await base(t), x = text(p, 'old words', { start: 2.5, dur: 1 });
