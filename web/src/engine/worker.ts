@@ -492,8 +492,8 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
   /** Small JPEG of the moment the playhead is at, for the project list. */
   cover: () => alone(() => stillAt(now, 240)),
   /** The picture at a moment as RGBA, for tests and for the colour picker. */
-  pixels: (_id, t: number, w: number, h: number) => alone(async () => {
-    const p = eng.project!;
+  pixels: (_id, t: number, w: number, h: number, asPreview = false) => alone(async () => {
+    const p = eng.project!; eng.full = !asPreview;
     await eng.exact(p, t);
     eng.comp.render(p, t, eng.pics, w, h, 0, 0);
     return eng.comp.read(w, h);
@@ -555,7 +555,7 @@ self.onmessage = async (ev: MessageEvent<ToWorker>) => {
         if (m.device) device = { ...m.device };
         tune.limits = eng.exporting ? EXPORT_LIMITS(device.tier) : LIMITS[device.tier];
         eng.comp = new Compositor(m.canvas!);
-        eng.comp.blurMax = tune.limits.blur; eng.comp.room = tune.limits.textures;
+        eng.comp.blurMax = tune.limits.blur; eng.comp.room = tune.limits.textures; eng.comp.lite = () => (eng.exporting || eng.full ? 1 : tune.limits.lite);
         eng.comp.onRestore = () => { eng.restored(); if (!playing) void still(); };
         post({ type: 'ready' });
         for (const f of [loadFonts, allFonts]) void f(m.base).then(() => { eng.comp.fontEpoch++; void still(); });

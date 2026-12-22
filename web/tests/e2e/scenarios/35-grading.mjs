@@ -39,4 +39,28 @@ export default {
     t.check('one filter looks the same whichever program draws it', !bad.length, bad);
     const q = await t.probe(); t.check('no WebGL errors', !q.glErrors.length, q.glErrors);
   },
+  /** Speed, size and colours of an effect, each compared with the untouched one. */
+  async settings(t) {
+    const [a] = await imp(t, 'pic.jpg'), p = project([a], 640, 360), c = put(p, a, { dur: 3, fit: 'cover' }), bad = [];
+    const draw = async (o) => { for (const k of ['effectSpeed', 'effectSize', 'tones']) delete c[k]; Object.assign(c, o); await load(t, p); return t.ev(async (first) => { const d = await T.pixels(1.3, 320, 180); if (first) { globalThis.__one = d; return 0; } return T.diff(d, __one); }, !o); };
+    for (const e of catalog.EFFECTS) { const s = catalog.effectSets(e.id); if (!s.size && !s.tones) continue; Object.assign(c, { effect: e.id, effectAmount: 0.7 }); await draw(null); if (s.size && e.id !== 'smoothskin' /* no face in this picture */ && await draw({ effectSize: 2 }) < 0.25) bad.push(`${e.id}: size`); if (s.tones && await draw({ tones: ['#ff0000', '#00ff00'] }) < 5) bad.push(`${e.id}: colours`); }
+    c.effect = 'wave'; await draw(null); if (await draw({ effectSpeed: 2 }) < 1) bad.push('speed');
+    t.check('every size and colour setting shows', !bad.length, bad); const q = await t.probe(); t.check('no WebGL errors', !q.glErrors.length, q.glErrors);
+  },
+  /** The panels as a person uses them: pick, compare while holding, more settings, last used, favourites. */
+  async panels(t) {
+    const [a] = await imp(t, 'pic.jpg'), p = project([a], 360, 640), c = put(p, a, { dur: 3, fit: 'cover' }); await load(t, p); const phone = t.d.w < 700;
+    const inspect = (id) => t.ev(({ id, tab, phone }) => epic.set(phone ? { sel: [id], sheet: `i:${tab}`, inspect: tab } : { sel: [id], inspect: tab }), { id: c.id, tab: id, phone });
+    const press = (name) => t.ev((n) => { const b = [...document.querySelectorAll('.fx button')].find((x) => (x.getAttribute('aria-label') ?? x.title ?? '') === n || x.title === n || x.textContent.trim() === n); if (!b) return false; b.click(); return true; }, name);
+    const clip = () => t.ev((id) => structuredClone(epic.get().project.tracks[0].clips.find((x) => x.id === id)), c.id), seen = () => t.ev(async () => { await T.flush(); await new Promise((r) => setTimeout(r, 120)); return T.stat(await T.pixels(1, 90, 160), 90, 160).mean; });
+    const before = await seen(); await inspect('filter'); await t.page.waitForSelector('.fx-tile'); t.check('a filter is picked', await press('Noir') && (await clip()).filter === 'noir'); const dark = await seen();
+    const cmp = await t.page.$('.fx-compare'), box = await cmp.boundingBox(); await t.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await t.page.mouse.down(); const held = await seen(); await t.page.mouse.up(); const after = await seen();
+    t.check('holding Compare shows the picture without it, letting go brings it back', Math.abs(held - before) < 1.5 && Math.abs(after - dark) < 1.5 && Math.abs(dark - before) > 5, { before, dark, held, after }); t.check('comparing changes nothing', (await clip()).filter === 'noir');
+    t.check('the last used are kept', await press('Recent') && await t.ev(() => document.querySelectorAll('.fx-tile').length === 1)); t.check('favourites', await press('Favourite') && await press('Favourites') && await t.ev(() => document.querySelectorAll('.fx-tile').length === 1));
+    await t.page.screenshot({ path: `scratch/out/looks-filter-${t.d.name ?? (phone ? 'phone' : 'desk')}.png` });
+    await inspect('effect'); await t.page.waitForFunction(() => [...document.querySelectorAll('.fx-tile')].some((x) => x.title === 'Halftone')); await press('Halftone'); await press('More settings'); await t.ev(() => T.flush());
+    const labels = await t.ev(() => [...document.querySelectorAll('.fx-sets label')].map((x) => x.textContent.trim())); t.check('an effect shows its own settings', labels.some((x) => /Dot size/.test(x)) && labels.some((x) => /Dark colour/.test(x)), labels);
+    await t.page.screenshot({ path: `scratch/out/looks-effect-${phone ? 'phone' : 'desk'}.png` }); for (const tab of ['wheels', 'curves']) { await inspect('adjust'); await t.page.waitForSelector('.px .chips, .sheet .chips'); await t.ev((n) => [...document.querySelectorAll('.chips button')].find((x) => x.textContent.trim().toLowerCase() === n)?.click(), tab); await t.ev(() => T.flush()); await t.page.screenshot({ path: `scratch/out/looks-${tab}-${phone ? 'phone' : 'desk'}.png` }); }
+    await t.ev((id) => { epic.editClip(id, (q) => { q.effectSize = 1.7; }); }, c.id); await inspect('effect'); await t.page.waitForFunction(() => [...document.querySelectorAll('.fx-tile')].some((x) => x.title === 'Snow')); await press('Snow'); const n = await clip(); t.check('another effect starts with its own settings', n.effect === 'snow' && n.effectSize === undefined, n.effectSize);
+  },
 };

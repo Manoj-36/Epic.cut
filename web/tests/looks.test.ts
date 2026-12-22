@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { FILTERS, type Filter, lookOf } from '../src/core/catalog.ts';
+import { EFFECTS, FILTERS, type Filter, effectSets, lookOf } from '../src/core/catalog.ts';
+import { pasteLook } from '../src/core/look.ts';
+import { FX } from '../src/engine/shaders.ts';
 import { cleanMore } from '../src/core/carry.ts';
 import { SIZE, bake, graded, readCube, tidy } from '../src/core/grade.ts';
-import { type Grade, ZERO_ADJUST } from '../src/core/model.ts';
+import { type Grade, ZERO_ADJUST, newClip } from '../src/core/model.ts';
 import { cook, taste, toLab } from '../src/core/recipes.ts';
 import { gradePixel } from '../src/engine/shots.ts';
 
@@ -84,5 +86,25 @@ describe('colour wheels', () => {
   it('disappear when back in the middle, and stay in a template', () => {
     expect(tidy({ wheels: { lo: [0, 0, 0] } })).toBeUndefined(); expect(tidy({ wheels: { lo: [0, 0, 0], hi: [0.1, 0, 0] } })).toEqual({ wheels: { hi: [0.1, 0, 0] } });
     expect(cleanMore({ grade: { wheels: { lo: [0.2, 0, 0], hi: [9, 0, 0], x: [0, 0, 0] } } })).toEqual({ grade: { wheels: { lo: [0.2, 0, 0] } } });
+  });
+});
+
+/** Every effect and filter up to now. Add new ones at the end, never take one out. */
+const IDS = 'blur glow dream tiltshift focusring bokeh zoomblur spinblur streak fisheye fringe double loupe crisp smoothskin halation anamorphic glints split glitch pixel datamosh tear static bits drip crt code hologram letters splitshake tape oldfilm super8 grain halftone news riso pocket poster scan filmburn bars digicam viewfinder printframe torn blackout riser shake handheld quake pulsezoom beatflash strobe vertigo wave jelly swirl echo slip negflash flicker eyelids focuslines mirror quadmirror water tiles wall tri duo kaleido nested shards leak rainbow rays flare lights sparkle dust beams aurora fireflies embers spotlight disco snow rain drops fog lightning petals bubbles confetti hearts undersea neon comic sketch engrave oil glasspanes ribbed frost leds relief duotone thermal infra night solar invert onecolour daybreak clean monsoon meadow freshair kindlight lampglow studioday duskface bronze skin linen cotton powder paleshore lullaby tadka fresh bakery mango ghatroad harbour laterite clearsky backwater nightdrive ultraviolet neonrain streetlamp hush afterglow marigold rosewater haldi silk diya mandap golden ember tealfire silver forest dune slate duskblue thriller coppersea overcast oldgold chai sandal terracotta film90 polaroid cassette sepia postcard attic expired reelone lantern matinee contact ink mist noir charcoal platinum bluenote highsun softlead lagoon ice candy volt citrus bleach firecracker';
+describe('effects', () => {
+  it('offers a setting exactly where the shader uses it', () => {
+    const uses = (b: string, n: string) => new RegExp(`\\b${n}\\b`).test(b);
+    for (const e of EFFECTS) {
+      const b = FX[e.id], s = effectSets(e.id); expect(b, e.id).toBeTruthy();
+      expect(s.speed, `${e.id}: speed`).toBe(uses(b, 't')); expect(!!s.size, `${e.id}: size`).toBe(uses(b, 'u_sz') || s.size === 'Width'); expect(s.tones, `${e.id}: colours`).toBe(uses(b, 'u_two'));
+      expect(!!e.blur, `${e.id}: blurred copy`).toBe(uses(b, 'B'));
+    }
+    expect(Object.keys(FX).sort()).toEqual(EFFECTS.map((e) => e.id).sort());
+  });
+  it('never loses an id that a saved project may hold', () => { const now = new Set([...EFFECTS, ...FILTERS].map((x) => x.id)); expect(IDS.split(' ').filter((x) => !now.has(x))).toEqual([]); });
+  it('takes speed, size and colours along in templates and copied looks', () => {
+    expect(cleanMore({ effectSpeed: 2, effectSize: 0.5 })).toEqual({ effectSpeed: 2, effectSize: 0.5 }); expect(cleanMore({ effectSpeed: 'x', effectSize: 99 })).toBeUndefined();
+    const a = newClip('fx', { effect: 'halftone', effectSize: 1.5, tones: ['#000000', '#ffffff'] }), b = newClip('fx', { effect: 'snow', effectSpeed: 2 });
+    pasteLook(a, b, ['effect']); expect([b.effect, b.effectSize, b.effectSpeed, b.tones]).toEqual(['halftone', 1.5, undefined, ['#000000', '#ffffff']]);
   });
 });

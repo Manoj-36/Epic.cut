@@ -77,6 +77,8 @@ export class Compositor {
   blurMax = 720;
   /** Set where only little pictures are drawn, so filters need not be exact. */
   small = false;
+  /** How much of its size a heavy effect is worked out at, 1 for all of it. Less in the preview of weaker devices, never for an export or a still. */
+  lite: () => number = () => 1;
   /** MB of pictures kept on the graphics chip. */
   room = 320;
 
@@ -329,7 +331,7 @@ export class Compositor {
     if (!e || amount <= 0) return src;
     const gl = this.gl, tones = c?.tones, size = c?.effectSize ?? 1;
     const b = e.blur ? this.blur(src.t, src.w, src.h, e.blur === true ? amount : effectSets(id).size === 'Width' ? clamp(e.blur * size, 0, 1) : e.blur, tag + 'b') : null;
-    const f = this.fbo(tag + 'fx', src.w, src.h), p = this.fx(id);
+    const q = e.heavy ? this.lite() : 1, f = this.fbo(tag + 'fx', src.w * q, src.h * q), p = this.fx(id);
     gl.disable(gl.BLEND);
     gl.useProgram(p.p);
     this.into(f);

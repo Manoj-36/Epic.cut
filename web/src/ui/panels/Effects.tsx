@@ -5,10 +5,11 @@ import { newClip } from '../../core/model.ts';
 import { Btn, Slider } from '../kit.tsx';
 import { act, addClip, editClip, useClip } from '../store.ts';
 import { Grid } from './fx/Grid.tsx';
+import { EffectMore, setEffect } from './fx/More.tsx';
 
-export const EffectPicker = ({ value, amount, onChange, strength }: { value: string; amount: number; strength?: ReactNode; onChange: (id: string, amount: number) => void }) => (
+export const EffectPicker = ({ value, amount, onChange, strength, more }: { value: string; amount: number; strength?: ReactNode; more?: ReactNode; onChange: (id: string, amount: number) => void }) => (
   <Grid kind="effect" items={EFFECTS} value={value} none onPick={(id) => onChange(id, amount || 0.6)}>
-    {value && (strength ?? <Slider label="Strength" value={amount} min={0} max={1} reset={0.6} onChange={(v) => onChange(value, v)} />)}
+    {value && (strength ?? <Slider label="Strength" value={amount} min={0} max={1} reset={0.6} onChange={(v) => onChange(value, v)} />)}{value && more}
   </Grid>
 );
 
@@ -16,7 +17,7 @@ export const Effects = () => {
   const c = useClip(), layer = c?.kind === 'fx', own = c && !layer && c.kind !== 'audio';
   const [onClip, setOnClip] = useState(false), clip = onClip && own, target = layer || clip ? c : null;
   const pick = (id: string, amount: number) => {
-    if (target) { if (layer && !id) act.remove(); else editClip(target.id, (x) => { x.effect = id; x.effectAmount = amount; }, id === target.effect ? 'effect' : ''); } else if (id) addClip(newClip('fx', { dur: 3, effect: id, effectAmount: amount }));
+    if (target) { if (layer && !id) act.remove(); else editClip(target.id, (x) => setEffect(x, id, amount), id === target.effect ? 'effect' : ''); } else if (id) addClip(newClip('fx', { dur: 3, effect: id, effectAmount: amount }));
   };
   return (
     <>
@@ -24,7 +25,7 @@ export const Effects = () => {
         <button type="button" className={clip ? '' : 'on'} aria-pressed={!clip} onClick={() => setOnClip(false)}>Over everything</button>
         <button type="button" className={clip ? 'on' : ''} aria-pressed={!!clip} disabled={!own} onClick={() => setOnClip(true)}>Selected clip</button>
       </div>
-      <EffectPicker value={target?.effect ?? ''} amount={target?.effectAmount ?? 0.6} onChange={pick} />
+      <EffectPicker value={target?.effect ?? ''} amount={target?.effectAmount ?? 0.6} onChange={pick} more={target && <EffectMore c={target} />} />
       {layer && <div className="fx-acts"><Btn icon="trash" onClick={act.remove}>Remove this layer</Btn></div>}
     </>
   );

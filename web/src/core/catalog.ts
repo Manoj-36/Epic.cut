@@ -102,8 +102,10 @@ export const lookOf = (a: Adjust, filter: string, amount: number, own = 1) => {
 };
 
 /** The id names the shader body in engine/shaders.ts. `blur` asks for a blurred copy of the picture: true follows the amount, a number is a fixed width. */
-export interface Effect { id: string; name: string; group: string; blur?: boolean | number }
-const E = (id: string, name: string, group: string, blur: boolean | number = false): Effect => ({ id, name, group, blur });
+export interface Effect { id: string; name: string; group: string; blur?: boolean | number; heavy?: boolean }
+/** The ones that read the picture many times. In the preview of a weaker device they are worked out at part of the size. */
+const HEAVY = new Set('bokeh glints spinblur zoomblur streak anamorphic smoothskin oil rays'.split(' '));
+const E = (id: string, name: string, group: string, blur: boolean | number = false): Effect => ({ id, name, group, blur, heavy: HEAVY.has(id) });
 export const EFFECTS: Effect[] = [
   E('blur', 'Blur', 'Lens', true), E('glow', 'Glow', 'Lens', 0.6), E('dream', 'Dreamy', 'Lens', 0.7), E('tiltshift', 'Tilt shift', 'Lens', 0.6), E('focusring', 'Focus ring', 'Lens', 0.6),
   E('bokeh', 'Night bokeh', 'Lens'), E('zoomblur', 'Zoom rush', 'Lens'), E('spinblur', 'Spin blur', 'Lens'), E('streak', 'Speed streaks', 'Lens'), E('fisheye', 'Fisheye', 'Lens'),
@@ -132,7 +134,7 @@ export const EFFECTS: Effect[] = [
 ];
 
 /** What else can be set besides the strength. Everything that moves by itself has a speed (`still` lists the rest), `size` names what the size changes. */
-const still = new Set('blur glow dream tiltshift focusring bokeh zoomblur spinblur streak fisheye fringe crisp smoothskin halation anamorphic pixel bits letters halftone news riso pocket poster blackout riser bars printframe torn mirror quadmirror tiles duo sketch comic oil relief engrave thermal infra invert glasspanes ribbed frost leds onecolour'.split(' '));
+const still = new Set('crt blur glow dream tiltshift focusring bokeh zoomblur spinblur streak fisheye fringe crisp smoothskin halation anamorphic pixel bits letters halftone news riso pocket poster blackout riser bars printframe torn mirror quadmirror tiles duo sketch comic oil relief engrave thermal infra invert glasspanes ribbed frost leds onecolour'.split(' '));
 const size: Record<string, string> = Object.fromEntries(([['Width', 'glow dream halation'], ['Clear area', 'tiltshift focusring focuslines spotlight'], ['Length', 'anamorphic glints'], ['Dot size', 'halftone riso leds comic bits pixel pocket'], ['Line width', 'news engrave ribbed'], ['Border', 'printframe torn'], ['Piece size', 'shards glasspanes'],
   ['Size', 'loupe grain letters code lights sparkle snow embers fireflies confetti petals hearts dust bubbles rain drops wave undersea'], ['Smoothness', 'smoothskin']] as const).flatMap(([n, l]) => l.split(' ').map((id) => [id, n])));
 const twoTone = new Set(['halftone', 'duotone', 'letters']);
