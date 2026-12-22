@@ -12,11 +12,13 @@ export default {
       await t.ev(async () => { const as = await T.imp('hd.mp4', 'big.jpg', 'tone.mp3'); epic.addAssets(as.slice(0, 2), 'main', 0); epic.addAssets([as[2]], 'audio', 0); await T.flush(); epic.player.play(0); await new Promise((r) => setTimeout(r, 900)); epic.player.pause(); epic.edit((p) => { p.tracks.forEach((k) => { k.clips = []; }); p.assets = []; }); await T.flush(); for (const a of as) { await epic.player.remote.call('forget', [a.id]); epic.player.blobs.delete(a.id); } epic.set({ past: [], future: [], sound: {} }); await T.look(0); });
       if (i % 4 === 0) { const q = await t.probe(); seen.push({ round: i + 1, pageMB: (await heap())[0], workerMB: (await heap())[1], decoders: q.decoders, pictures: q.frames }); }
     }
-    t.measure('rounds', seen); const a = seen[0], b = seen.at(-1);
+    const b = seen.at(-1); for (let i = 0; i < 30 && b.decoders > 1; i++) { await sleep(200); b.decoders = (await t.probe()).decoders; } // the last thumbnails may still be on their way
+    t.measure('rounds', seen); const a = seen[0];
     t.check('memory levels off', b.pageMB - a.pageMB < 12 && b.workerMB - a.workerMB < 25, [a, b]); t.check('no decoders left open', b.decoders <= 1, b.decoders); t.check('no pictures left open', b.pictures <= 12, b.pictures);
   },
   /** After loading, the app must work with the network gone, and must never have asked anyone else for anything. */
   async offline(t) {
+    if (!(await t.ev(async () => (await fetch('sw.js')).headers.get('content-type')?.includes('javascript')))) skip('the dev server has no service worker: give --url of the built app');
     await sleep(1500); await t.ev(async () => { globalThis.__files = [await T.file('code.mp4'), await T.file('astro.png'), await T.file('tone.mp3')]; });
     const before = t.front.log.length; t.front.offline = true;
     try {

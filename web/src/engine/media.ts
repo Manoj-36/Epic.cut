@@ -73,12 +73,14 @@ export class Media {
   /** Pictures the decoder swallows before the first one comes out, learned while decoding. */
   lag = 4;
   strip = new Strip();
+  /** Everything reading this file's pictures. A file that goes away closes them, so no decoder waits for an answer that never comes. */
+  readers = new Set<FrameSource>();
   /** Small copy where every picture is a keyframe. Preview only. */
   proxy: Media | null = null;
   used = 0;
   private blob!: Blob;
   private loading: Promise<void> | null = null;
-  private closed = false;
+  closed = false;
 
   static async open(blob: Blob, name: string, id = uid('a'), known?: Asset): Promise<Media> {
     const m = new Media();
@@ -146,7 +148,7 @@ export class Media {
 
   /** Gives back all that can be read from the file again. */
   rest() { this.dropImage(); this.strip.clear(); }
-  close() { this.closed = true; this.rest(); this.proxy?.close(); this.proxy = null; this.input?.dispose(); }
+  close() { this.closed = true; for (const r of [...this.readers]) r.close(); this.rest(); this.proxy?.close(); this.proxy = null; this.input?.dispose(); }
 }
 
 /** Small pictures from passes the decoder already made, so scrubbing back over them shows something at once. */
@@ -229,7 +231,8 @@ export class FrameSource implements Source {
   private lastStrip = -Infinity;
   /** Keep small copies of pictures passed on the way to the target. Set while scrubbing. */
   trail = false;
-  constructor(readonly m: Media, public ahead = 3) {}
+  private ended: Promise<null>; private end!: () => void;
+  constructor(readonly m: Media, public ahead = 3) { this.ended = new Promise((r) => { this.end = () => r(null); }); if (m.closed) this.close(); else m.readers.add(this); }
 
   private notify() { if (!this.wake.length) return; const w = this.wake; this.wake = []; for (const f of w) f(); }
   poke() { this.notify(); }
@@ -288,7 +291,8 @@ export class FrameSource implements Source {
   async exact(t: number, stop?: () => boolean) {
     const x = this.at(t);
     this.aim(x);
-    const p = this.m.packets!, want = (await p.getPacket(x + EPS / 2, META)) ?? (await p.getKeyPacket(x, META)) ?? (await p.getFirstPacket(META));
+    const p = this.m.packets!, look = async () => (await p.getPacket(x + EPS / 2, META)) ?? (await p.getKeyPacket(x, META)) ?? (await p.getFirstPacket(META));
+    const want = await Promise.race([look().catch((e) => { if (this.closed) return null; throw e; }), this.ended]);
     const us = want ? want.microsecondTimestamp : 0;
     this.heard = performance.now();
     while (!this.closed && !stop?.() && this.target === x) {
@@ -462,7 +466,7 @@ export class FrameSource implements Source {
     }
   }
 
-  close() { if (this.closed) return; this.closed = true; this.gen++; this.clear(); if (this.dec && this.dec.state !== 'closed') this.dec.close(); this.dec = null; this.notify(); }
+  close() { if (this.closed) return; this.closed = true; this.m.readers.delete(this); this.end(); this.gen++; this.clear(); if (this.dec && this.dec.state !== 'closed') this.dec.close(); this.dec = null; this.notify(); }
 }
 
 /** For reversed clips: decodes short windows and keeps their pictures as bitmaps. */

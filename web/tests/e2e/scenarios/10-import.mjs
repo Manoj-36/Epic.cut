@@ -46,6 +46,7 @@ export default {
     const { r, toasts } = await timed(t, 'damaged.mp4');
     if (!t.check('imports', r !== 'hang' && r.length, toasts.at(-1))) return;
     const p = project(r); put(p, r[0]); await load(t, p);
+    await t.ev(() => T.look(0.2, 160, 90)); // the first picture also pays for the shaders
     const waits = [];
     for (const at of [1, 4.9, 5.2, 6.5, 9]) { const q = await t.ev(async (x) => { const t0 = performance.now(); const s = await Promise.race([T.look(x, 160, 90), new Promise((ok) => setTimeout(() => ok(null), 20000))]); return { ms: Math.round(performance.now() - t0), sd: s?.sd ?? null }; }, at); waits.push([at, q.ms, q.sd && Math.round(q.sd)]); if (q.ms >= 20000) break; }
     t.measure('at,ms,spread', waits);
