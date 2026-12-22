@@ -59,6 +59,7 @@ Epic Cut takes ideas from these, not code. Its copies are H.264 with only keyfra
 | Decoders open | 2 | 3 | 6 |
 | Thumbnail height | 64 | 96 | 96 |
 | Budget for photos, scrub pictures, sound (MB) | 64, 10, 12 | 160, 24, 24 | 400, 48, 48 |
+| Budget for pictures on the graphics chip (MB) | 48 | 120 | 320 |
 | Light copy, short side | 360 | 480 | 540 |
 
 A clip that is on screen always gets a decoder. The limit is for clips that are about to start.
@@ -81,8 +82,12 @@ A clip that is on screen always gets a decoder. The limit is for clips that are 
 ### Playing
 
 - Draws once per project frame, at the very moments the export uses, not at every screen refresh.
-- A fence after each picture tells whether the graphics chip is done. If not, the picture is skipped, so no delay builds up.
-- Size factor: down to 40% within half a second when more than 12% of pictures are skipped. Back up after 3 calm seconds; that wait doubles each time going up proved too much.
+- A frame that would look exactly like the last one is not drawn (`calm` in `hidden.ts`, `same` in `worker.ts`): photos, freeze frames, 30 fps film in a 60 fps project. Anything that moves or changes by itself makes the frame count as new.
+- Layers under a picture that fills the whole frame are neither decoded nor drawn (`cover` in `hidden.ts`). Files that can be see-through, moving, masked, keyed or blended layers never count as filling. What lies below is made ready 1.3 seconds before it shows again. **A new kind of look that can leave holes in a picture must be added to `fills`.**
+- A scene without effect layers and transitions, at full size, is drawn straight onto the canvas instead of into a texture that is then copied. Exports do the same.
+- A fence after each picture tells whether the graphics chip is done. If two are waiting, the next picture is skipped, so no delay builds up.
+- Size factor: down to 40%. The number of pixels shrinks by the share of pictures that got lost, within a quarter to half a second. If two drops in a row bring nothing, the delay is not in the drawing: the size goes back and stays for 15 seconds. Back up after 3 calm seconds; that wait doubles each time going up proved too much.
+- Shaders of a project are handed to the driver up to three at a time, asked for once it says they are done (`KHR_parallel_shader_compile`), and used once on a single pixel. Where the driver can do that beside other work it goes on while playing.
 - Clips without colour work, key, mask or cut-out use a one-read shader (`PLAIN` in `compositor.ts`).
 - Blur steps are fractions of a fixed 720 pixel picture, so preview, export and every tier show the same blur.
 
@@ -90,9 +95,21 @@ A clip that is on screen always gets a decoder. The limit is for clips that are 
 
 Made for a file when a full seek would take over half a second, when it decodes at less than 1.8 times its frame rate, or when it is above 1440p on a low or mid device. Only after 2.5 seconds without playing or dragging, one at a time, given up at once when the person comes back and continued later. Kept in private storage under `light/`, removed with the file or by "Free up space". Never used for exports or paused pictures. Not made for files over 20 minutes.
 
+### Memory
+
+- Every kind of picture and sound has a budget (table above). The oldest unused goes first; what is on screen stays.
+- A clip that comes on screen takes over the texture of one that left, so sixty short clips need no more than two or three.
+- Phones: before an export the preview gives back all decoders, photos, scrub pictures and textures (`rest`), so the file is written with the whole allowance. The same happens 1.5 seconds after the page goes into the background, because phones close the biggest pages there first.
+
 ### Sound
 
+Playing has a worker of its own (`sound.worker.ts`), so a slow picture cannot break it. It keeps 2.5 seconds mixed ahead. The clock starts when the first picture is drawn and 0.6 seconds of sound are in hand. After an edit it mixes again from just past the playhead and joins the two over 10 ms. If the sound in hand ever runs out, playing stands still for a moment instead of skipping.
+
 Two-second pieces, one budget for all files. Reading at normal speed is a plain copy; other speeds use cubic interpolation without a check per sample. Three to eight channels are mixed down to two.
+
+### Timeline
+
+One canvas. Scrolling only moves it; it is painted again when something on it changed. Icons, round corners and the buttons on cuts are drawn once onto a sheet and copied from there, clips are cut off with plain boxes on whole pixels, and round corners are made by covering them with the colour behind.
 
 ### Storage
 
