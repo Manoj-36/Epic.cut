@@ -63,9 +63,9 @@ Every entry names the test that shows it: `node tests/e2e/run.mjs <name>` from `
 
 ## 3a. `speed` only: waiting for the graphics chip slows playback to a crawl
 
-`70-play`, and seen by eye in the timing: one picture about every half second, even for a 640 by 360 file.
+`70-play`: one picture about every half second, even for a 640 by 360 file.
 
-- **Cause:** `compositor.ts:396` on `speed` (`get free`) holds back the next picture until a fence reports the last one finished, for up to 700 ms. Inside the worker that report comes long after the drawing is done: waits of 250 to 535 ms were seen while the same machine draws 20 pictures a second without the wait.
+- **Cause:** `compositor.ts:396` on `speed` (`get free`) holds back the next picture until a fence reports the last one finished, for up to 700 ms. Inside the worker that report comes long after the drawing is done: waits of up to 535 ms were seen while the same machine draws 20 pictures a second without the wait.
 - **Proof:** same code, same minute, only the limit changed. The 640 by 360 file played at 3 fps with 700 ms, 10 with 100 ms, 18 with 40 ms and 26 with no wait.
 - **Not proven:** this was on Chrome's software drawing. A real graphics chip may report sooner. Measure on a phone before shipping.
 - **Fix:** allow two pictures in flight and cap the wait at about two frames (40 ms). `SYNC_FLUSH_COMMANDS_BIT` or an extra `gl.flush()` did not help.
