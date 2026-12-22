@@ -36,7 +36,7 @@ const prelude = (d) => {
   if (d.mem) Object.defineProperty(N.prototype, 'deviceMemory', { get: () => d.mem, configurable: true }); else delete N.prototype.deviceMemory;
   if (d.noVibrate) delete N.prototype.vibrate;
   // Open decoders and pictures, to find leaks. Real phones allow only a few decoders at once.
-  const c = (g.__count = { decoders: 0, maxDecoders: 0, frames: 0, maxFrames: 0, bitmaps: 0, gl: [], decodeErrors: 0 });
+  const c = (g.__count = { decoders: 0, maxDecoders: 0, frames: 0, maxFrames: 0, decodeErrors: 0 });
   if (g.VideoDecoder) {
     const D = g.VideoDecoder;
     g.VideoDecoder = class extends D {
@@ -47,7 +47,9 @@ const prelude = (d) => {
     const fc = VideoFrame.prototype.close;
     VideoFrame.prototype.close = function () { if (this.format !== null || this.codedWidth) c.frames--; return fc.call(this); };
   }
-  if (g.OffscreenCanvas) { const get = OffscreenCanvas.prototype.getContext; OffscreenCanvas.prototype.getContext = function (t, ...a) { const x = get.call(this, t, ...a); if (x && t === 'webgl2' && !g.__gl) { g.__gl = x; const bf = x.bindFramebuffer; x.bindFramebuffer = function (k, f) { if (f === null && g.__shown) g.__shown.push(performance.now()); return bf.call(this, k, f); }; } return x; }; }
+  if (g.OffscreenCanvas) { const get = OffscreenCanvas.prototype.getContext; OffscreenCanvas.prototype.getContext = function (t, ...a) { const x = get.call(this, t, ...a); if (x && t === 'webgl2' && !g.__gl) { g.__gl = x; let home = true; const bf = x.bindFramebuffer, da = x.drawArrays; x.bindFramebuffer = function (k, f) { home = f === null; return bf.call(this, k, f); }; x.drawArrays = function (...q) { if (home && g.__shown) g.__shown.push(performance.now()); return da.apply(this, q); }; } return x; }; }
+  // Uncompressed pictures still held. Closed or handed-over ones report a width of 0.
+  if (g.createImageBitmap) { const mk = g.createImageBitmap.bind(g), refs = []; g.createImageBitmap = async (...a) => { const b = await mk(...a); refs.push(new WeakRef(b)); return b; }; g.__heldMB = () => refs.reduce((s, r) => { const b = r.deref(); return s + (b ? b.width * b.height * 4 : 0); }, 0) / 2 ** 20; }
   g.__shown = null; // set to [] to note when each finished picture is drawn
 };
 const pageOnly = () => {
@@ -96,7 +98,7 @@ export const start = async ({ url, device = 'high' }) => {
   const cores = d.cores && d.cores < os.cpus().length ? `0-${d.cores - 1}` : null;
   let bin = CHROME;
   if (cores) { bin = path.join(os.tmpdir(), `epic-chrome-${d.cores}.sh`); fs.writeFileSync(bin, `#!/bin/bash\nexec taskset -c ${cores} ${JSON.stringify(CHROME)} "$@"\n`, { mode: 0o755 }); }
-  const browser = await puppeteer.launch({ executablePath: bin, args, protocolTimeout: 170000 });
+  const browser = await puppeteer.launch({ executablePath: bin, args, handleSIGTERM: false, handleSIGINT: false, protocolTimeout: 170000 });
   return { browser, front, device, d, url, stop: async () => { await browser.close().catch(() => {}); front.stop(); } };
 };
 
@@ -148,7 +150,7 @@ export const open = async (env, { path: at = '', editor = true } = {}) => {
     page, cdp, errors, outside, boot, front, d, env,
     ev: (f, ...a) => page.evaluate(f, ...a),
     /** Counters and WebGL state inside the first engine worker. */
-    probe: async (n = 0) => { const w = page.workers()[n]; return w ? w.evaluate(() => { const e = []; const g = globalThis.__gl; for (let i = 0; g && i < 8; i++) { const x = g.getError(); if (!x) break; e.push(x); } return { ...globalThis.__count, glErrors: e, lost: g?.isContextLost() ?? null }; }) : null; },
+    probe: async (n = 0) => { const w = page.workers()[n]; return w ? w.evaluate(() => { const e = []; const g = globalThis.__gl; for (let i = 0; g && i < 8; i++) { const x = g.getError(); if (!x) break; e.push(x); } return { ...globalThis.__count, heldMB: Math.round(globalThis.__heldMB?.() ?? 0), glErrors: e, lost: g?.isContextLost() ?? null }; }) : null; },
     worker: engine,
     /** Plays for a while and reports what a viewer would notice. `during` runs in Node while it plays. */
     watch: async (from, ms, during) => {

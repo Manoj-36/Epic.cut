@@ -52,12 +52,11 @@ export default {
     t.check('no frame takes over 3 s', waits.every((w) => w[1] < 3000), waits);
     t.check('the good part after the damage shows', waits.at(-1)[0] === 9 && waits.at(-1)[2] > 4, waits.at(-1));
   },
-  /** Many big photos: each is kept as an uncompressed picture. */
+  /** Many big photos on the timeline: how much uncompressed picture does the engine hold? */
   async manyPhotos(t) {
-    const r = await t.ev(async () => { const f = await T.file('big.jpg'); const a = await epic.importFiles(Array.from({ length: 12 }, (_, i) => new File([f], `p${i}.jpg`, { type: f.type }))); return a.map((x) => [x.width, x.height]); });
-    const mb = r.reduce((s, [w, h]) => s + (w * h * 4) / 2 ** 20, 0);
-    t.measure('photos', r.length); t.measure('uncompressedMB', Math.round(mb));
-    t.check('12 photos stay under 200 MB uncompressed', mb < 200, `${Math.round(mb)} MB`);
+    const as = await t.ev(async () => { const f = await T.file('big.jpg'); return epic.importFiles(Array.from({ length: 12 }, (_, i) => new File([f], `p${i}.jpg`, { type: f.type }))); });
+    const p = project(as); for (const a of as) put(p, a, { dur: 1 }); await load(t, p); await t.ev(async () => { for (let i = 0; i < 12; i++) await T.look(i + 0.5, 160, 90); });
+    const q = await t.probe(); t.measure('photos', as.length); t.measure('heldMB', q.heldMB); t.check('12 photos stay under 200 MB uncompressed', as.length === 12 && q.heldMB < 200, `${q.heldMB} MB`);
   },
 };
 void imp;

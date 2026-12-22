@@ -29,24 +29,15 @@ const transitions = async (t, list) => {
     t.check(`${list.length} transitions`, !bad.length, bad); await clean(t, 'transitions');
   };
 const first = (p) => model.mainTrack(p).clips[0];
+/** Some effects come and go, so one that shows nothing gets two more chances at other moments. */
+const patient = async (t, p, list) => { let bad = await sweep(t, p, list, 1.234); for (const at of [0.61, 2.07]) { const again = bad.filter((b) => /looks the same/.test(b)).map((b) => b.split(':')[0]); if (!again.length) break; bad = [...bad.filter((b) => !/looks the same/.test(b)), ...await sweep(t, p, list.filter(([id]) => again.includes(id)), at)]; } return bad; };
+/** Cuts a long catalogue into scenarios of about a minute each. */
+const parts = (name, list, n, run) => Object.fromEntries(Array.from({ length: Math.ceil(list.length / n) }, (_, i) => [`${name}${i + 1}`, (t) => run(t, list.slice(i * n, i * n + n))]));
 export default {
-  async effects(t) {
-    const { p } = await setup(t);
-    const bad = await sweep(t, p, catalog.EFFECTS.map((e) => [e.id, (q) => Object.assign(first(q), { effect: e.id, effectAmount: 0.7 })]), 1.234);
-    t.check(`${catalog.EFFECTS.length} effects draw`, !bad.length, bad); await clean(t, 'effects');
-  },
-  async effectsAtFullAndNone(t) {
-    const { p } = await setup(t);
-    const bad = await sweep(t, p, catalog.EFFECTS.map((e) => [e.id, (q) => Object.assign(first(q), { effect: e.id, effectAmount: 1 })]), 0.77, { same: 0 });
-    t.check('none goes blank at full strength', !bad.length, bad);
-  },
-  async effectLayers(t) {
-    const { p } = await setup(t);
-    const bad = await sweep(t, p, catalog.EFFECTS.map((e) => [e.id, (q) => add(q, 'fx', { start: 0, dur: 3, effect: e.id, effectAmount: 0.7 })]), 1.234);
-    t.check('all work as a layer over the whole picture', !bad.length, bad);
-    const q = structuredClone(p); for (let i = 0; i < 5; i++) add(q, 'fx', { start: 0, dur: 3, effect: catalog.EFFECTS[i * 3].id, effectAmount: 0.4, filter: 'noir' }); await load(t, q);
-    const s = await t.ev(() => T.look(1, 160, 90)); t.check('five stacked layers still draw', s.sd > 3, s); await clean(t, 'layers');
-  },
+  ...parts('effects', catalog.EFFECTS, 25, async (t, list) => { const { p } = await setup(t); const bad = await patient(t, p, list.map((e) => [e.id, (q) => Object.assign(first(q), { effect: e.id, effectAmount: 0.7 })])); t.check(`${list.length} effects draw`, !bad.length, bad); await clean(t, 'effects'); }),
+  ...parts('effectsFull', catalog.EFFECTS, 50, async (t, list) => { const { p } = await setup(t); const bad = await sweep(t, p, list.map((e) => [e.id, (q) => Object.assign(first(q), { effect: e.id, effectAmount: 1 })]), 0.77, { same: 0 }); t.check('none goes blank at full strength', !bad.length, bad); }),
+  ...parts('effectLayers', catalog.EFFECTS, 40, async (t, list) => { const { p } = await setup(t); const bad = await patient(t, p, list.map((e) => [e.id, (q) => add(q, 'fx', { start: 0, dur: 3, effect: e.id, effectAmount: 0.7 })])); t.check('all work as a layer over the whole picture', !bad.length, bad); }),
+  async stackedLayers(t) { const { p } = await setup(t); for (let i = 0; i < 5; i++) add(p, 'fx', { start: 0, dur: 3, effect: catalog.EFFECTS[i * 3].id, effectAmount: 0.4, filter: 'noir' }); await load(t, p); const s = await t.ev(() => T.look(1, 160, 90)); t.check('five stacked layers still draw', s.sd > 3, s); await clean(t, 'layers'); },
   async filters(t) {
     const { p } = await setup(t);
     const bad = await sweep(t, p, catalog.FILTERS.map((f) => [f.id, (q) => Object.assign(first(q), { filter: f.id, filterAmount: 1 })]), 1);
@@ -88,8 +79,7 @@ export default {
     }
     t.check('a nearly invisible layer hardly changes the picture', !bad.length, bad);
   },
-  async transitionsA(t) { await transitions(t, catalog.TRANSITIONS.slice(0, 16)); },
-  async transitionsB(t) { await transitions(t, catalog.TRANSITIONS.slice(16)); },
+  ...parts('transitions', catalog.TRANSITIONS, 18, (t, list) => transitions(t, list)),
   /** Two transitions on one short clip, longer than the clip between them. */
   async overlappingTransitions(t) {
     const [a, b] = await imp(t, 'hd.mp4', 'pic.jpg'); const p = project([a, b]);
@@ -118,16 +108,16 @@ export default {
     t.check('part of the picture became background', px > 0.1 && px < 0.8, { px, toasts: r.toasts }); t.check('the person is still there', Math.abs(r.s.cell[13] - plain.cell[13]) < 12, [r.s.cell.slice(12, 15), plain.cell.slice(12, 15)]);
     await clean(t, 'cut-out');
   },
-  async clipAnimations(t) {
+  ...parts('clipAnimations', [...catalog.ANIM_IN.filter((x) => !x.text).flatMap((a) => [['animIn', a.id], ['animOut', a.id]]), ...catalog.ANIM_LOOP.filter((x) => !x.text).map((a) => ['animLoop', a.id])], 24, async (t, list) => {
     const { p } = await setup(t), bad = [];
     await t.ev(async () => { globalThis.__base = {}; for (const x of [0.13, 0.15, 0.3, 0.6, 1.5, 1.6, 2.6, 2.8]) __base[x] = await T.pixels(x, 160, 90); });
-    for (const [k, key] of [[catalog.ANIM_IN, 'animIn'], [catalog.ANIM_IN, 'animOut'], [catalog.ANIM_LOOP, 'animLoop']]) for (const a of k.filter((x) => !x.text)) {
-      const q = structuredClone(p); Object.assign(first(q), { [key]: a.id, animInDur: 1, animOutDur: 1 }); await load(t, q);
+    for (const [key, id] of list) {
+      const q = structuredClone(p); Object.assign(first(q), { [key]: id, animInDur: 1, animOutDur: 1 }); await load(t, q);
       const r = await t.ev(async (at) => { const o = []; for (const x of at) o.push(T.diff(await T.pixels(x, 160, 90), __base[x])); return o; }, key === 'animOut' ? [2.6, 2.8, 1.5] : key === 'animIn' ? [0.15, 0.3, 1.5] : [0.13, 0.6, 1.6]);
-      if (Math.max(r[0], r[1]) < 0.5) bad.push(`${key} ${a.id}: no visible change`); if (key !== 'animLoop' && r[2] > 0.5) bad.push(`${key} ${a.id}: not back to normal after it (${r[2].toFixed(1)})`);
+      if (Math.max(r[0], r[1]) < 0.5) bad.push(`${key} ${id}: no visible change`); if (key !== 'animLoop' && r[2] > 0.5) bad.push(`${key} ${id}: not back to normal after it (${r[2].toFixed(1)})`);
     }
     t.check('clip animations', !bad.length, bad); await clean(t, 'animations');
-  },
+  }),
   async backgrounds(t) {
     const [a] = await imp(t, 'hd.mp4'); const p = project([a], 360, 640); put(p, a, { span: 3 }); const got = {};
     for (const bg of [{ type: 'color', color: '#ff0000' }, { type: 'gradient', color: '#ff0000', color2: '#0000ff' }, { type: 'blur', color: '#000000' }]) { p.bg = { color2: '#000000', ...bg }; await load(t, p); got[bg.type] = (await t.ev(() => T.look(1, 90, 160))).cell; }

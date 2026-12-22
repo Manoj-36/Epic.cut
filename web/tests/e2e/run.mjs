@@ -17,6 +17,7 @@ if (!todo.length) { console.error(`Nothing matches "${filter}".`); process.exit(
 
 const env = await start({ url, device });
 const results = [];
+for (const g of ['SIGTERM', 'SIGINT']) process.on(g, () => { console.log(`\nStopped before the end: ${results.length} of ${todo.length} ran. Give it more time or a narrower filter.`); process.exit(124); });
 for (const s of todo) {
   const r = { id: s.id, device, checks: [], measures: {}, state: 'pass' }, t0 = Date.now();
   let t = null;
