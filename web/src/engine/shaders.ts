@@ -6,7 +6,7 @@ in vec2 a; uniform mat3 u_m; out vec2 uv;
 void main(){ uv=a; vec3 p=u_m*vec3(a,1.); gl_Position=vec4(p.xy,0.,1.); }`;
 
 /** A fine, even pattern from -.5 to .5. Added in steps of one screen value it hides the steps in skies and other soft gradients. */
-export const DITHER = 'float dith(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))))*0.; }';
+export const DITHER = 'float dith(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))))-.5; }';
 const NOISE = `
 float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float noise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }

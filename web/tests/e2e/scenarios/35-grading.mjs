@@ -3,13 +3,13 @@ import { add, catalog, imp, load, model, project, put } from '../build.mjs';
 
 /** A dark evening sky, where steps show first, with a filter or grade laid over it. */
 const sky = (o) => { const p = project([], 640, 360); Object.assign(p.bg, { type: 'gradient', color: '#0c1220', color2: '#41506a' }); if (o) add(p, 'fx', { start: 0, dur: 3, effect: '', ...o }); return p; };
-/** How far soft areas stray from a smooth run, in steps of 1/255: averages of 24 x 3 pixels against a straight line through their neighbours. The longest flat run is in pixels. */
+/** How far soft areas stray from a smooth run, in steps of 1/255: averages of 24 x 3 pixels against a straight line through their neighbours. The longest flat run is in pixels. Parts pushed all the way to black are left out: they are meant to be flat. */
 const steps = (t) => t.ev(async () => {
   const W = 640, H = 360, d = await T.pixels(1, W, H), out = []; let flat = 0;
   for (let c = 0; c < 3; c++) for (const x0 of [40, 300, 560]) {
     const v = Array.from({ length: 120 }, (_, k) => { let s = 0; for (let y = k * 3; y < k * 3 + 3; y++) for (let x = x0; x < x0 + 24; x++) s += d[(y * W + x) * 4 + c]; return s / 72; });
-    for (let k = 5; k < 115; k++) { let m = 0; for (let q = -5; q <= 5; q++) m += v[k + q]; out.push(Math.abs(v[k] - m / 11)); }
-    let run = 1; for (let k = 1; k < 120; k++) { run = Math.abs(v[k] - v[k - 1]) < 0.02 ? run + 1 : 1; flat = Math.max(flat, run * 3); }
+    for (let k = 5; k < 115; k++) { let m = 0; if (Math.min(...v.slice(k - 5, k + 6)) < 1) continue; for (let q = -5; q <= 5; q++) m += v[k + q]; out.push(Math.abs(v[k] - m / 11)); }
+    let run = 1; for (let k = 1; k < 120; k++) { run = v[k] >= 1 && Math.abs(v[k] - v[k - 1]) < 0.02 ? run + 1 : 1; flat = Math.max(flat, run * 3); }
   }
   out.sort((a, b) => a - b); return { mean: +(out.reduce((a, b) => a + b, 0) / out.length).toFixed(3), worst: +out.at(-1).toFixed(3), flat };
 });
