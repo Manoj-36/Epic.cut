@@ -51,7 +51,7 @@ const Row = memo(({ c, next, now, on }: { c: Clip; next: string | null; now: boo
           if (e.nativeEvent.isComposing) return;
           const el = e.currentTarget, at = el.selectionStart;
           if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (at > 0 && at < text.length) cut(at); else if (next) focusLine(next); else el.blur(); }
-          else if (e.key === 'Backspace' && !text) { e.preventDefault(); edit((p) => remove(p, [c.id])); settle(); }
+          else if (e.key === 'Backspace' && !text) { e.preventDefault(); typed.current = null; edit((p) => remove(p, [c.id])); settle(); }
         }} />
       {on && <div className="px-capbar">
         <Btn small icon="play" title="Play this caption" onClick={listenTo} />
@@ -60,7 +60,7 @@ const Row = memo(({ c, next, now, on }: { c: Clip; next: string | null; now: boo
         <span className="grow" />
         <Btn small icon="split" title="Split in two" onClick={() => { const el = area.current!; cut(el.selectionStart === text.length ? undefined : el.selectionStart); }} />
         <GBtn n="merge" title="Join with the next caption" disabled={!next} onClick={() => { flush(); edit((p) => { mergeCap(p, c.id); }); settle(); }} />
-        <Btn small icon="trash" title="Delete this caption" onClick={() => { edit((p) => remove(p, [c.id])); settle(); }} />
+        <Btn small icon="trash" title="Delete this caption" onClick={() => { typed.current = null; edit((p) => remove(p, [c.id])); settle(); }} />
       </div>}
     </div>
   );
