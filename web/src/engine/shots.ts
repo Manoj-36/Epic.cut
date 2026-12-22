@@ -151,7 +151,7 @@ export const classify = (f: Feat[], a: number, b: number, asp = 1, dbg?: Record<
 
   // Slides: the new picture pushes, or covers, the old one.
   let slide = '', slideE = 9;
-  const steps = quick ? 14 : 24;
+  const steps = quick ? 14 : 24, amp = median(pts.map((i) => Math.abs(AB[i]))) + 12;
   for (const [id, hx, hy] of [['slideL', -1, 0], ['slideR', 1, 0], ['slideU', 0, -1], ['slideD', 0, 1]] as const) for (const still of [false, true]) {
     let e = 0, last = 0, bad = 0, used = 0;
     for (const F of picks) {
@@ -172,7 +172,7 @@ export const classify = (f: Feat[], a: number, b: number, asp = 1, dbg?: Record<
       last = Math.max(last, bs);
     }
     if (!used || bad > picks.length * 0.25) continue;
-    e = e / used / (median(pts.map((i) => Math.abs(AB[i]))) + 12) + (still ? 0.02 : 0);
+    e = e / used / amp + (still ? 0.02 : 0);
     if (e < slideE) { slideE = e; slide = still ? (id === 'slideL' ? 'coverL' : id === 'slideU' ? 'coverU' : id) : id; }
   }
 
@@ -226,9 +226,11 @@ const rushAt = (f: Feat[], i: number, frames: (s: number) => number, lo: number,
   return { id, err: 0.3, a: Math.min(s, i - 2), b: Math.max(e, i + 1) };
 };
 
+/** A lesser change close to a cut, such as light coming and going. */
+const weak = (f: Feat[], q: Cut, c: Cut) => !q.id && !q.lead && dist(f[q.a], f[q.b]) < 0.55 * dist(f[c.a], f[c.b]) && Math.abs(q.b - c.b) > 1;
 /** Coloured light, or a flash, laid over a plain cut: what the pictures near the cut have on top of the calm ones further off. */
 const glowAt = (f: Feat[], c: Cut, frames: (s: number) => number, all: Cut[]): Cut | null => {
-  const n = f.length, w = frames(0.3), one = c.a - w, two = c.b + w; if (one < 0 || two >= n || c.lead || all.some((q) => q !== c && q.b > one - 1 && q.a < two + 1)) return null;
+  const n = f.length, w = frames(0.3), one = c.a - w, two = c.b + w; if (one < 0 || two >= n || c.lead || all.some((q) => q !== c && q.b > one - 1 && q.a < two + 1 && !weak(f, q, c))) return null;
   const more = (k: number, r: number) => { const s = [0, 0, 0]; for (let i = 0; i < 768; i++) s[i % 3] += Math.max(0, f[k].rgb[i] - f[r].rgb[i]); return s.map((v) => v / 256); };
   let top = [0, 0, 0], sum = 0; const lit: { k: number; v: number }[] = [];
   for (let k = one + 1; k < two; k++) { const e = more(k, k <= c.a ? one : two), v = Math.max(...e); lit.push({ k, v }); if (v > sum) { sum = v; top = e; } }
@@ -380,8 +382,9 @@ export const findShots = (f: Feat[], asp = 1): Cut[] => {
 
   type Found = Cut & { kind: 'cut' | 'burst' | 'hole' | 'soft'; err: number };
   const out: Found[] = [];
+  const known = new Map<number, Fit>(); // the search for the best edges comes past the same ones many times
   const make = (a: number, b: number, kind: Found['kind'], quick = false): Found => {
-    const { id, err } = classify(f, a, b, asp, undefined, quick);
+    const key = (a * n + b) * 2 + +quick, had = known.get(key), { id, err } = had ?? classify(f, a, b, asp, undefined, quick); if (!had) known.set(key, { id, err });
     return { a, b, kind, id, err, dur: id ? f[b].t - f[a].t : 0, at: id ? (f[a].t + f[b].t) / 2 : f[b].t };
   };
   const refine = (c: Found): Found => {
@@ -410,9 +413,10 @@ export const findShots = (f: Feat[], asp = 1): Cut[] => {
     const ok = u && (/^(white|flash|flare)/.test(u.id) || (i - u.a >= 2 && u.b - i >= 1 && /^(whip|zoom|spin|glitch|pixel)/.test(u.id)) || (u.err < 0.25 && d[i] < 0.8 * D2(u.a, u.b)));
     // A flash over one shot: bright for a moment, then the same scene again.
     if (u && /^(white|flash|flare)/.test(u.id)) { const m = align(f[u.a], f[u.b], asp); if (D2(u.a, u.b) < 0.14 || (m.err < 12 && histDiff(f[u.a], f[u.b]) < 0.06)) continue; }
-    const rush = ok && u.err < 0.25 ? null : rushAt(f, i, frames, Math.max(0, wall(i - 1, -1)), Math.min(n - 1, wall(i, 1)), asp);
+    const quickSlide = u && /^(slide|cover)/.test(u.id) && u.b - u.a < 4 && u.err > 0.05; // three pictures are too few to tell a push from light or movement
+    const rush = (ok && u.err < 0.25 && !quickSlide) || (u && /^(white|flash|flare)/.test(u.id)) ? null : rushAt(f, i, frames, Math.max(0, wall(i - 1, -1)), Math.min(n - 1, wall(i, 1)), asp);
     if (rush) out.push({ a: rush.a, b: rush.b, kind: 'burst', id: rush.id, err: rush.err, dur: f[rush.b].t - f[rush.a].t, at: f[i].t });
-    else out.push(ok || (u && u.err < 0.27 && /^(slide|cover)/.test(u.id)) ? u! : make(i - 1, i, 'cut'));
+    else out.push(!quickSlide && (ok || (u && u.err < 0.27 && /^(slide|cover)/.test(u.id))) ? u! : make(i - 1, i, 'cut'));
   }
   for (const h of holes) { if (h.cut === undefined) out.push(make(h.a, h.b, 'hole')); else out.push({ ...make(h.cut - 1, h.cut, 'cut'), ...(h.b > h.cut ? { lead: h.b } : {}), ...(h.anim ? { anim: h.anim } : {}) }); }
   for (const s of soft) {
@@ -441,7 +445,9 @@ export const findShots = (f: Feat[], asp = 1): Cut[] => {
     else if (l.kind === 'soft' && c.kind === 'soft') kept[kept.length - 1] = u.dur < 1.7 ? { ...u, kind: 'soft' } : D2(c.a, c.b) > D2(l.a, l.b) ? c : l;
     else kept[kept.length - 1] = l.kind === 'burst' ? l : c;
   }
-  return kept.map((c) => (c.id ? (c.id === 'flare' && c.dur < 0.22 ? { ...c, id: 'flashcut' } : c) : glowAt(f, c, frames, kept) ?? c));
+  const lit = kept.map((c) => (c.id ? (c.id === 'flare' && c.dur < 0.22 ? { ...c, id: 'flashcut' } : c) : glowAt(f, c, frames, kept) ?? c));
+  // What the light did beside its cut is not a cut of its own.
+  return lit.filter((c, k) => !lit.some((q, j) => j !== k && kept[j].id === '' && q.id !== '' && Math.abs(q.b - c.b) <= frames(0.3) && weak(f, kept[k], kept[j])));
 };
 
 // ---------- what happens inside a shot ----------

@@ -220,7 +220,7 @@ export const findLayers = (f: Moment[], big: Big[], z: Size, cuts: { a: number; 
     const { mark } = marks(f, z, c.a, c.b, usual(f, c.b)); let out = 0, hot = 0; for (let k = 0; k < mark.length; k++) { const x = (k % z.cols) * CELL + 2, y = ((k / z.cols) | 0) * CELL + 2; if (x < p.x0 - 3 || x > p.x1 + 3 || y < p.y0 - 3 || y > p.y1 + 3) { out++; if (mark[k] === 1) hot++; } }
     if (out < mark.length * 0.12 || hot > out * 0.35) return true;
     found.set(c.b, p); drop.add(c.b); return false; });
-  interface Step { sure?: boolean; i: number; from: number; r: Rect; kind: 'box' | 'hole' | 'all'; anim: string; settled: number }
+  interface Step { sure?: boolean; maybe?: boolean; i: number; from: number; r: Rect; kind: 'box' | 'hole' | 'all'; anim: string; settled: number }
   const steps: Step[] = [];
   const soft = mine.filter((c) => c.soft), inSoft = (i: number) => soft.find((c) => i > c.a && i <= c.b);
   // A layer that slides or grows into place changes the picture for several moments in a row.
@@ -256,9 +256,10 @@ export const findLayers = (f: Moment[], big: Big[], z: Size, cuts: { a: number; 
     if (e.full) { if (mine.some((c) => !c.soft && c.b === e.i)) steps.push({ i: e.i, from: e.i - 1, r: e.r, kind: 'all', anim: '', settled: e.i }); continue; }
     if (e.hole) { steps.push({ i: e.i, from: e.i - 1, r: e.r, kind: 'hole', anim: '', settled: e.i }); continue; }
     if (good(e)) steps.push({ sure: e.sharp >= 4 && e.fill > 0.95 && e.solid > 0.75 && e.out < 0.02, i: e.i, from: e.i - 1, r: e.r, kind: 'box', anim: '', settled: e.i });
+    else if (e.fill > 0.6 && e.solid > 0.5 && large(e.r)) steps.push({ maybe: true, i: e.i, from: e.i - 1, r: e.r, kind: 'box', anim: '', settled: e.i });
   }
   for (const c of mine) if (c.soft) steps.push({ i: c.b, from: c.a, r: { x0: 0, y0: 0, x1: z.w, y1: z.h }, kind: 'all', anim: '', settled: c.b }); else if (!steps.some((s) => s.i === c.b)) steps.push({ i: c.b, from: c.a, r: { x0: 0, y0: 0, x1: z.w, y1: z.h }, kind: 'all', anim: '', settled: c.b });
-  steps.sort((a, b) => a.i - b.i);
+  steps.sort((a, b) => a.i - b.i || +(a.kind === 'all') - +(b.kind === 'all'));
   const finish = (l: Layer, i: number, end: Layer['end']) => { l.b = i; l.end = end; live = live.filter((q) => q !== l); if (l.b > l.a) layers.push(l); };
   const start = (r: Rect, i: number, s: Step | null): Layer => { const l: Layer = { r, a: i, b: n, round: s ? roundOf(f, z, r, s.settled) : 0, anim: s?.anim ?? '', settled: s?.settled ?? i, end: 'cut' }; live.push(l); return l; };
   let last = 0;
@@ -274,7 +275,12 @@ export const findLayers = (f: Moment[], big: Big[], z: Size, cuts: { a: number; 
   const nextAll = (i: number) => steps.find((s) => s.i > i && s.kind === 'all')?.from ?? n - 1;
   scan(0, nextAll(0) + 1);
   for (const s of steps) {
-    if (s.i < last) continue;
+    if (s.i < last || (s.kind === 'all' && drop.has(s.i))) continue;
+    if (s.maybe) {
+      // Not clear by itself. If a picture stands in the same place already, look for the same shape at another size.
+      const l = live.find((q) => inside(q.r, s.r) > 0.9 && s.i - q.settled > 1), g = l && grown(f, z, l.r, s.i); if (!l || !g) continue;
+      finish(l, s.i, 'covered'); start(g, s.i, { ...s, r: g }); drop.add(s.i); trace?.('grown', f[s.i].t, boxOf(g, z)); continue;
+    }
     if (s.kind === 'all') {
       for (const l of [...live]) finish(l, s.from + 1, 'cut');
       last = s.i; scan(s.i, nextAll(s.i) + 1); continue;
@@ -328,6 +334,12 @@ export const findLayers = (f: Moment[], big: Big[], z: Size, cuts: { a: number; 
     if (!plain && from >= 0) { if (i - from >= 2) solid.push({ a: from, b: i, luma: sum / (i - from) }); from = -1; }
   }
   return { layers, cuts: under, drop, solid };
+};
+/** The box around the same middle, with the same shape, whose outline shows best at moment i. */
+const grown = (f: Moment[], z: Size, r: Rect, i: number): Rect | null => {
+  const cx = (r.x0 + r.x1) / 2, cy = (r.y0 + r.y1) / 2, w = (r.x1 - r.x0) / 2, h = (r.y1 - r.y0) / 2; let best = 0, out: Rect | null = null;
+  for (let k = 1.05; k < 2.2; k += 0.02) { const q = { x0: Math.round(cx - w * k), y0: Math.round(cy - h * k), x1: Math.round(cx + w * k), y1: Math.round(cy + h * k) }; if (q.x0 < 1 || q.y0 < 1 || q.x1 > z.w - 1 || q.y1 > z.h - 1) break; const v = outline(f, z, q, i, Math.min(f.length - 1, i + 2)) - outline(f, z, q, Math.max(0, i - 3), i - 1) * 0.3; if (v > best) { best = v; out = q; } }
+  return best > 0.6 ? out : null;
 };
 /** The way a layer came in, from its first box to its last. */
 const arrival = (a: Rect, b: Rect, z: Size): string => {
