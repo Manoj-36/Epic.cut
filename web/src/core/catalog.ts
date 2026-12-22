@@ -10,26 +10,44 @@ export const FILTERS: Filter[] = [
   F('clean', 'Clean', 'Natural', { exposure: 0.1, contrast: 0.12, saturation: 0.05, highlights: -0.15, sharpen: 0.2 }),
   F('skin', 'Soft skin', 'Natural', { exposure: 0.08, contrast: -0.08, saturation: -0.04, temp: 0.08, tint: 0.06, highlights: -0.1, shadows: 0.2 }),
   F('monsoon', 'Monsoon', 'Natural', { contrast: 0.1, saturation: 0.18, temp: -0.12, tint: -0.08, shadows: 0.1, fade: 0.08 }),
+  F('linen', 'Linen', 'Natural', { exposure: 0.16, contrast: -0.12, saturation: -0.16, temp: 0.06, shadows: 0.18, fade: 0.1 }),
+  F('meadow', 'Meadow', 'Natural', { exposure: 0.06, contrast: 0.1, saturation: 0.26, tint: -0.1, temp: 0.08, shadows: 0.12 }),
+  F('lagoon', 'Lagoon', 'Natural', { exposure: 0.06, contrast: 0.14, saturation: 0.24, temp: -0.16, tint: -0.06, hi: [0.02, 0.02, 0] }),
   F('chai', 'Chai', 'Warm', { contrast: 0.06, saturation: -0.05, temp: 0.32, fade: 0.18, sh: [0.05, 0.02, -0.02], hi: [0.05, 0.03, -0.03] }),
   F('golden', 'Golden hour', 'Warm', { exposure: 0.06, contrast: 0.12, saturation: 0.2, temp: 0.38, vignette: 0.2, hi: [0.07, 0.04, -0.05] }),
   F('sandal', 'Sandalwood', 'Warm', { contrast: 0.02, saturation: -0.22, temp: 0.24, fade: 0.25, hi: [0.05, 0.03, 0] }),
   F('ember', 'Ember', 'Warm', { contrast: 0.28, saturation: 0.1, temp: 0.3, shadows: -0.15, vignette: 0.35, sh: [0.03, -0.01, -0.03] }),
+  F('terracotta', 'Terracotta', 'Warm', { contrast: 0.14, saturation: -0.08, temp: 0.26, tint: 0.1, fade: 0.1, sh: [0.05, 0, -0.01], hi: [0.04, 0.02, -0.02] }),
+  F('marigold', 'Marigold', 'Warm', { exposure: 0.08, contrast: 0.16, saturation: 0.34, temp: 0.24, sh: [0.03, 0, -0.03], hi: [0.05, 0.05, -0.05] }),
   F('tealfire', 'Teal and fire', 'Cinema', { contrast: 0.22, saturation: 0.08, sh: [-0.07, 0.02, 0.08], hi: [0.09, 0.03, -0.07] }),
   F('nightdrive', 'Night drive', 'Cinema', { exposure: -0.1, contrast: 0.25, saturation: 0.12, temp: -0.2, sh: [-0.02, 0, 0.1], hi: [0.05, -0.02, 0.06], vignette: 0.3 }),
   F('silver', 'Silver screen', 'Cinema', { contrast: 0.32, saturation: -0.45, highlights: 0.1, shadows: -0.1, grain: 0.15 }),
   F('forest', 'Deep forest', 'Cinema', { contrast: 0.15, saturation: -0.1, tint: -0.22, temp: 0.06, shadows: -0.1, sh: [-0.02, 0.03, 0] }),
   F('dune', 'Dune', 'Cinema', { contrast: 0.12, saturation: -0.3, temp: 0.3, highlights: -0.1, fade: 0.1, hi: [0.06, 0.03, -0.04] }),
+  F('slate', 'Slate', 'Cinema', { exposure: -0.04, contrast: 0.2, saturation: -0.32, temp: -0.14, sh: [-0.02, 0.01, 0.05], vignette: 0.2 }),
+  F('duskblue', 'Blue dusk', 'Cinema', { exposure: -0.12, contrast: 0.12, saturation: -0.06, temp: -0.34, tint: 0.06, sh: [-0.02, 0, 0.09], hi: [0.05, 0.01, -0.02] }),
+  F('thriller', 'Thriller', 'Cinema', { exposure: -0.06, contrast: 0.34, saturation: -0.2, tint: -0.14, sh: [-0.04, 0.03, 0.03], hi: [0.03, 0.03, -0.04], vignette: 0.35 }),
   F('film90', 'Film 90', 'Retro', { contrast: 0.05, saturation: 0.05, temp: 0.12, fade: 0.32, grain: 0.35, sh: [0.02, 0.01, 0.05], hi: [0.04, 0.03, -0.03] }),
   F('polaroid', 'Instant print', 'Retro', { exposure: 0.12, contrast: -0.1, saturation: -0.1, temp: 0.1, fade: 0.38, sh: [0, 0.03, 0.06], hi: [0.05, 0.04, -0.02], vignette: 0.15 }),
   F('cassette', 'Cassette', 'Retro', { contrast: 0.18, saturation: 0.35, tint: 0.14, fade: 0.2, grain: 0.3, sh: [0.05, -0.02, 0.07] }),
-  F('sepia', 'Sepia', 'Retro', { mono: 1, contrast: 0.05, fade: 0.2, sh: [0.06, 0.03, -0.02], hi: [0.08, 0.04, -0.06], grain: 0.2 }),
+  F('sepia', 'Sepia', 'Retro', { mono: 1, contrast: 0.05, fade: 0.16, sh: [0.1, 0.04, -0.04], hi: [0.1, 0.03, -0.12], grain: 0.2 }),
+  F('postcard', 'Postcard', 'Retro', { exposure: 0.06, contrast: 0.14, saturation: 0.18, fade: 0.24, temp: 0.1, tint: -0.06, sh: [0, 0.03, 0.05], hi: [0.05, 0.02, -0.05], grain: 0.12 }),
+  F('attic', 'Attic', 'Retro', { contrast: -0.06, saturation: -0.34, temp: 0.2, fade: 0.42, grain: 0.25, vignette: 0.25, sh: [0.03, 0.02, 0] }),
+  F('expired', 'Expired roll', 'Retro', { contrast: 0.12, saturation: 0.08, fade: 0.26, tint: 0.16, grain: 0.3, sh: [0.06, 0, 0.05], hi: [-0.01, 0.05, -0.05] }),
   F('ink', 'Ink', 'Mono', { mono: 1, contrast: 0.45, shadows: -0.1 }),
   F('mist', 'Mist', 'Mono', { mono: 1, contrast: -0.12, fade: 0.3, exposure: 0.08 }),
   F('noir', 'Noir', 'Mono', { mono: 1, exposure: -0.1, contrast: 0.6, vignette: 0.55, grain: 0.25 }),
+  F('charcoal', 'Charcoal', 'Mono', { mono: 1, exposure: -0.05, contrast: 0.2, fade: 0.12, grain: 0.15, sharpen: 0.3 }),
+  F('platinum', 'Platinum', 'Mono', { mono: 1, exposure: 0.1, contrast: 0.15, highlights: -0.1, sh: [0.02, 0.015, 0.01], hi: [0.03, 0.02, 0] }),
+  F('bluenote', 'Blue note', 'Mono', { mono: 1, contrast: 0.24, sh: [-0.02, 0.01, 0.12], hi: [-0.01, 0.01, 0.04], vignette: 0.2 }),
   F('ice', 'Ice', 'Bold', { exposure: 0.1, contrast: 0.15, saturation: -0.15, temp: -0.4, hi: [-0.03, 0.02, 0.06] }),
   F('candy', 'Candy', 'Bold', { exposure: 0.1, saturation: 0.5, tint: 0.18, contrast: 0.05, hi: [0.05, -0.02, 0.05] }),
   F('volt', 'Volt', 'Bold', { contrast: 0.35, saturation: 0.6, sharpen: 0.3 }),
   F('ultraviolet', 'Ultraviolet', 'Bold', { contrast: 0.2, saturation: 0.15, tint: 0.3, temp: -0.18, sh: [0.06, -0.04, 0.14] }),
+  F('citrus', 'Citrus', 'Bold', { exposure: 0.08, contrast: 0.2, saturation: 0.42, tint: -0.18, temp: 0.2, sh: [-0.02, 0.03, 0.02] }),
+  F('rosewater', 'Rosewater', 'Bold', { exposure: 0.12, contrast: -0.02, saturation: 0.08, tint: 0.24, temp: 0.08, fade: 0.14, hi: [0.05, 0, 0.02] }),
+  F('bleach', 'Bleached', 'Bold', { exposure: 0.14, contrast: 0.42, saturation: -0.5, highlights: 0.15, sharpen: 0.25 }),
+  F('neonrain', 'Neon rain', 'Bold', { exposure: -0.05, contrast: 0.3, saturation: 0.35, temp: -0.12, tint: 0.14, sh: [-0.05, 0, 0.12], hi: [0.09, -0.03, 0.05], vignette: 0.25 }),
 ];
 
 /** Filter plus the person's own adjustments, as one set of shader values. */
@@ -44,45 +62,75 @@ export const lookOf = (a: Adjust, filter: string, amount: number) => {
   };
 };
 
-/** `n` is the case number in the effect shader; `blur` asks for a blurred copy of the picture. */
-export interface Effect { id: string; name: string; group: string; n: number; blur?: boolean }
-const E = (n: number, id: string, name: string, group: string, blur = false): Effect => ({ id, name, group, n, blur });
+/** The id names the shader body in engine/shaders.ts. `blur` asks for a blurred copy of the picture: true follows the amount, a number is a fixed width. */
+export interface Effect { id: string; name: string; group: string; blur?: boolean | number }
+const E = (id: string, name: string, group: string, blur: boolean | number = false): Effect => ({ id, name, group, blur });
 export const EFFECTS: Effect[] = [
-  E(1, 'blur', 'Blur', 'Lens', true), E(17, 'glow', 'Glow', 'Lens', true), E(25, 'tiltshift', 'Tilt shift', 'Lens', true), E(5, 'zoomblur', 'Zoom rush', 'Lens'),
-  E(18, 'fisheye', 'Fisheye', 'Lens'), E(2, 'split', 'Colour split', 'Glitch'), E(3, 'glitch', 'Signal glitch', 'Glitch'), E(4, 'pixel', 'Pixels', 'Glitch'),
-  E(26, 'datamosh', 'Block shift', 'Glitch'), E(7, 'tape', 'VHS tape', 'Retro'), E(6, 'oldfilm', 'Old film', 'Retro'), E(14, 'halftone', 'Halftone', 'Retro'),
-  E(20, 'poster', 'Poster', 'Retro'), E(27, 'scan', 'Scan lines', 'Retro'), E(8, 'shake', 'Camera shake', 'Motion'), E(28, 'pulsezoom', 'Beat zoom', 'Motion'),
-  E(9, 'strobe', 'Strobe', 'Motion'), E(12, 'wave', 'Heat wave', 'Motion'), E(21, 'swirl', 'Swirl', 'Motion'), E(10, 'mirror', 'Mirror', 'Split'),
-  E(19, 'tiles', 'Four up', 'Split'), E(22, 'tri', 'Three strips', 'Split'), E(11, 'kaleido', 'Kaleidoscope', 'Split'), E(13, 'leak', 'Light leak', 'Light'),
-  E(23, 'rainbow', 'Prism', 'Light'), E(24, 'sparkle', 'Sparkle', 'Light'), E(29, 'snow', 'Snow', 'Light'), E(30, 'rain', 'Rain', 'Light'),
-  E(15, 'neon', 'Neon edges', 'Art'), E(16, 'invert', 'Negative', 'Art'), E(31, 'thermal', 'Thermal', 'Art'), E(32, 'sketch', 'Pencil', 'Art'),
+  E('blur', 'Blur', 'Lens', true), E('glow', 'Glow', 'Lens', 0.6), E('dream', 'Dreamy', 'Lens', 0.7), E('tiltshift', 'Tilt shift', 'Lens', 0.6), E('focusring', 'Focus ring', 'Lens', 0.6),
+  E('bokeh', 'Night bokeh', 'Lens'), E('zoomblur', 'Zoom rush', 'Lens'), E('spinblur', 'Spin blur', 'Lens'), E('streak', 'Speed streaks', 'Lens'), E('fisheye', 'Fisheye', 'Lens'),
+  E('fringe', 'Lens fringe', 'Lens'), E('double', 'Double vision', 'Lens'), E('loupe', 'Magnifier', 'Lens'),
+  E('split', 'Colour split', 'Glitch'), E('glitch', 'Signal glitch', 'Glitch'), E('pixel', 'Pixels', 'Glitch'), E('datamosh', 'Block shift', 'Glitch'), E('tear', 'Line tear', 'Glitch'),
+  E('static', 'Bad signal', 'Glitch'), E('bits', 'Crushed bits', 'Glitch'), E('drip', 'Pixel drip', 'Glitch'), E('crt', 'Tube screen', 'Glitch'), E('code', 'Code fall', 'Glitch'),
+  E('hologram', 'Hologram', 'Glitch'),
+  E('tape', 'VHS tape', 'Retro'), E('oldfilm', 'Old film', 'Retro'), E('super8', 'Home movie', 'Retro'), E('grain', 'Film grain', 'Retro'), E('halftone', 'Halftone', 'Retro'),
+  E('news', 'Newsprint', 'Retro'), E('riso', 'Two-ink print', 'Retro'), E('pocket', 'Pocket game', 'Retro'), E('poster', 'Poster', 'Retro'), E('scan', 'Scan lines', 'Retro'),
+  E('filmburn', 'Film burn', 'Retro'), E('bars', 'Cinema bars', 'Retro'),
+  E('shake', 'Camera shake', 'Motion'), E('handheld', 'Handheld', 'Motion'), E('quake', 'Quake hits', 'Motion'), E('pulsezoom', 'Beat zoom', 'Motion'), E('beatflash', 'Beat flash', 'Motion'),
+  E('strobe', 'Strobe', 'Motion'), E('vertigo', 'Vertigo', 'Motion'), E('wave', 'Heat wave', 'Motion'), E('jelly', 'Jelly', 'Motion'), E('swirl', 'Swirl', 'Motion'),
+  E('echo', 'Ghost trail', 'Motion'), E('slip', 'Film slip', 'Motion'),
+  E('mirror', 'Mirror', 'Split'), E('quadmirror', 'Four mirrors', 'Split'), E('water', 'Water mirror', 'Split'), E('tiles', 'Four up', 'Split'), E('wall', 'Photo wall', 'Split'),
+  E('tri', 'Three strips', 'Split'), E('duo', 'Two tone twins', 'Split'), E('kaleido', 'Kaleidoscope', 'Split'), E('nested', 'Frame in frame', 'Split'), E('shards', 'Broken glass', 'Split'),
+  E('leak', 'Light leak', 'Light'), E('rainbow', 'Prism', 'Light'), E('rays', 'Sun rays', 'Light', 0.35), E('flare', 'Sun flare', 'Light'), E('lights', 'Floating lights', 'Light'),
+  E('sparkle', 'Sparkle', 'Light'), E('dust', 'Golden dust', 'Light'), E('beams', 'Stage beams', 'Light'), E('aurora', 'Northern lights', 'Light'), E('fireflies', 'Fireflies', 'Light'),
+  E('embers', 'Embers', 'Light'),
+  E('snow', 'Snow', 'Nature'), E('rain', 'Rain', 'Nature'), E('drops', 'Wet window', 'Nature', 0.45), E('fog', 'Fog', 'Nature'), E('lightning', 'Lightning', 'Nature'),
+  E('petals', 'Petals', 'Nature'), E('bubbles', 'Bubbles', 'Nature'), E('confetti', 'Confetti', 'Nature'), E('hearts', 'Floating hearts', 'Nature'),
+  E('neon', 'Neon edges', 'Art'), E('comic', 'Comic', 'Art', 0.05), E('sketch', 'Pencil', 'Art'), E('engrave', 'Engraving', 'Art'), E('oil', 'Oil paint', 'Art'),
+  E('glasspanes', 'Stained glass', 'Art'), E('ribbed', 'Ribbed glass', 'Art'), E('frost', 'Frosted glass', 'Art'), E('leds', 'Light board', 'Art'), E('relief', 'Relief', 'Art'),
+  E('duotone', 'Duotone', 'Art'), E('thermal', 'Thermal', 'Art'), E('infra', 'Pink leaves', 'Art'), E('night', 'Night vision', 'Art'), E('solar', 'Solarise', 'Art'),
+  E('invert', 'Negative', 'Art'), E('onecolour', 'Only red', 'Art'),
 ];
 
-export interface Transition { id: string; name: string; group: string; n: number }
-const T = (n: number, id: string, name: string, group: string): Transition => ({ id, name, group, n });
+export interface Transition { id: string; name: string; group: string }
+const T = (id: string, name: string, group: string): Transition => ({ id, name, group });
 export const TRANSITIONS: Transition[] = [
-  T(1, 'mix', 'Mix', 'Basic'), T(2, 'black', 'Through black', 'Basic'), T(3, 'white', 'Through white', 'Basic'), T(24, 'blurmix', 'Soft focus', 'Basic'),
-  T(4, 'slideL', 'Slide left', 'Slide'), T(5, 'slideR', 'Slide right', 'Slide'), T(6, 'slideU', 'Slide up', 'Slide'), T(7, 'slideD', 'Slide down', 'Slide'),
-  T(8, 'coverL', 'Cover', 'Slide'), T(9, 'whipL', 'Whip left', 'Camera'), T(10, 'whipU', 'Whip up', 'Camera'), T(11, 'zoomin', 'Punch in', 'Camera'),
-  T(12, 'zoomout', 'Pull out', 'Camera'), T(13, 'spin', 'Spin', 'Camera'), T(25, 'shakecut', 'Impact', 'Camera'), T(14, 'wipe', 'Wipe', 'Shape'),
-  T(15, 'clock', 'Clock', 'Shape'), T(16, 'iris', 'Iris', 'Shape'), T(17, 'doors', 'Doors', 'Shape'), T(18, 'blinds', 'Blinds', 'Shape'),
-  T(26, 'heart', 'Heart', 'Shape'), T(27, 'diag', 'Diagonal', 'Shape'), T(28, 'mosaic', 'Mosaic', 'Shape'), T(19, 'glitch', 'Glitch', 'Digital'),
-  T(20, 'pixelate', 'Pixel melt', 'Digital'), T(21, 'burn', 'Burn', 'Organic'), T(22, 'ripple', 'Ripple', 'Organic'), T(23, 'ink', 'Ink bleed', 'Organic'),
-  T(29, 'flare', 'Light flash', 'Organic'), T(30, 'cube', 'Cube', '3D'), T(31, 'flip', 'Page flip', '3D'), T(32, 'swap', 'Swap', '3D'),
+  T('mix', 'Mix', 'Basic'), T('black', 'Through black', 'Basic'), T('white', 'Through white', 'Basic'), T('blurmix', 'Soft focus', 'Basic'), T('bright', 'Bright first', 'Basic'),
+  T('grainmix', 'Grain', 'Basic'), T('flashcut', 'Flash cut', 'Basic'),
+  T('slideL', 'Slide left', 'Slide'), T('slideR', 'Slide right', 'Slide'), T('slideU', 'Slide up', 'Slide'), T('slideD', 'Slide down', 'Slide'), T('coverL', 'Cover left', 'Slide'),
+  T('coverU', 'Cover up', 'Slide'), T('uncover', 'Uncover', 'Slide'), T('halves', 'Two halves', 'Slide'), T('strips', 'Strips', 'Slide'), T('cornerslide', 'Corner', 'Slide'),
+  T('elastic', 'Elastic push', 'Slide'), T('bouncein', 'Bounce in', 'Slide'),
+  T('whipL', 'Whip left', 'Camera'), T('whipR', 'Whip right', 'Camera'), T('whipU', 'Whip up', 'Camera'), T('whipD', 'Whip down', 'Camera'), T('whipdiag', 'Whip corner', 'Camera'),
+  T('zoomin', 'Punch in', 'Camera'), T('zoomout', 'Pull out', 'Camera'), T('passthrough', 'Zoom through', 'Camera'), T('spin', 'Spin', 'Camera'), T('twist', 'Twist zoom', 'Camera'),
+  T('quarter', 'Quarter turn', 'Camera'), T('fishpop', 'Fisheye pop', 'Camera'), T('shakecut', 'Impact', 'Camera'),
+  T('wipe', 'Wipe left', 'Shape'), T('wipeR', 'Wipe right', 'Shape'), T('wipeU', 'Wipe up', 'Shape'), T('wipeD', 'Wipe down', 'Shape'), T('diag', 'Diagonal', 'Shape'),
+  T('clock', 'Clock', 'Shape'), T('fan', 'Fan', 'Shape'), T('iris', 'Iris open', 'Shape'), T('irisclose', 'Iris close', 'Shape'), T('diamond', 'Diamond', 'Shape'),
+  T('star', 'Star', 'Shape'), T('heart', 'Heart', 'Shape'), T('cross', 'Cross', 'Shape'), T('doors', 'Doors', 'Shape'), T('curtain', 'Curtain', 'Shape'),
+  T('blinds', 'Blinds', 'Shape'), T('shutters', 'Shutters', 'Shape'), T('zigzag', 'Zigzag', 'Shape'), T('checker', 'Checkers', 'Shape'), T('honeycomb', 'Honeycomb', 'Shape'),
+  T('spiral', 'Spiral', 'Shape'), T('mosaic', 'Mosaic', 'Shape'),
+  T('glitch', 'Glitch', 'Digital'), T('colourtear', 'Colour tear', 'Digital'), T('signal', 'Signal loss', 'Digital'), T('pixelate', 'Pixel melt', 'Digital'), T('blocks', 'Data blocks', 'Digital'),
+  T('screenoff', 'Screen off', 'Digital'), T('columns', 'Column drop', 'Digital'),
+  T('burn', 'Burn', 'Organic'), T('ink', 'Ink bleed', 'Organic'), T('smoke', 'Smoke', 'Organic'), T('liquid', 'Liquid', 'Organic'), T('ripple', 'Ripple', 'Organic'),
+  T('daydream', 'Daydream', 'Organic'), T('flare', 'Light flash', 'Organic'), T('leak', 'Light leak', 'Organic'), T('brush', 'Brush stroke', 'Organic'), T('torn', 'Torn paper', 'Organic'),
+  T('shatter', 'Shatter', 'Organic'), T('kaleido', 'Kaleidoscope', 'Organic'),
+  T('cube', 'Cube', '3D'), T('cubeU', 'Cube up', '3D'), T('flip', 'Flip', '3D'), T('flipU', 'Flip over', '3D'), T('swap', 'Swap', '3D'),
+  T('fold', 'Paper fold', '3D'), T('curl', 'Page curl', '3D'), T('tunnel', 'Fly through', '3D'), T('carousel', 'Carousel', '3D'), T('slats', 'Turning slats', '3D'),
 ];
 
 export interface Anim { id: string; name: string; text?: boolean }
+const A = (list: string, text = false): Anim[] => list.split('|').map((x) => { const [id, name] = x.split(':'); return text ? { id, name, text } : { id, name }; });
+/** Ways in; each one played backwards is the matching way out. The moves themselves are in geometry.ts, letters in engine/text.ts. */
 export const ANIM_IN: Anim[] = [
-  { id: 'fade', name: 'Fade' }, { id: 'up', name: 'Rise' }, { id: 'down', name: 'Drop' }, { id: 'left', name: 'From right' }, { id: 'right', name: 'From left' },
-  { id: 'grow', name: 'Grow' }, { id: 'shrink', name: 'Shrink' }, { id: 'pop', name: 'Pop' }, { id: 'bounce', name: 'Bounce' }, { id: 'spin', name: 'Spin' },
-  { id: 'swing', name: 'Swing' }, { id: 'flip', name: 'Flip' }, { id: 'wipe', name: 'Wipe' }, { id: 'unfold', name: 'Unfold' }, { id: 'focus', name: 'Focus' }, { id: 'glitch', name: 'Glitch' },
-  { id: 'type', name: 'Typewriter', text: true }, { id: 'lrise', name: 'Letters rise', text: true }, { id: 'lpop', name: 'Letters pop', text: true },
-  { id: 'lfade', name: 'Letters fade', text: true }, { id: 'ldrop', name: 'Letters fall', text: true }, { id: 'lspin', name: 'Letters spin', text: true }, { id: 'words', name: 'Word by word', text: true },
+  ...A('fade:Fade|up:Rise|down:Drop|left:From right|right:From left|fromtop:Slide down|frombottom:Slide up|cornerTL:From top left|cornerTR:From top right|cornerBL:From bottom left|cornerBR:From bottom right'),
+  ...A('grow:Grow|shrink:Shrink|pop:Pop|elastic:Elastic|stomp:Stomp|bounce:Bounce|squash:Squash|stretch:Stretch|tv:Screen on'),
+  ...A('spin:Spin|spinzoom:Spin zoom|roll:Roll in|swing:Swing|pendulum:Pendulum|tilt:Tilt up|flip:Flip|flipv:Flip over|spiral:Spiral'),
+  ...A('wipe:Wipe|wipeR:Wipe right|wipeU:Wipe up|wipeD:Wipe down|unfold:Unfold|unfoldH:Open wide|box:Open box'),
+  ...A('focus:Focus|whip:Whip in|rush:Rush in|glitch:Glitch|flicker:Flicker'),
+  ...A('type:Typewriter|lrise:Letters rise|lpop:Letters pop|lfade:Letters fade|ldrop:Letters fall|lspin:Letters spin|words:Word by word', true),
 ];
 export const ANIM_LOOP: Anim[] = [
-  { id: 'pulse', name: 'Pulse' }, { id: 'float', name: 'Float' }, { id: 'shake', name: 'Shake' }, { id: 'sway', name: 'Sway' }, { id: 'turn', name: 'Turn' },
-  { id: 'blink', name: 'Blink' }, { id: 'heart', name: 'Heartbeat' }, { id: 'drift', name: 'Slow zoom' },
-  { id: 'wave', name: 'Wave', text: true }, { id: 'karaoke', name: 'Karaoke', text: true }, { id: 'wordpop', name: 'Word pop', text: true }, { id: 'jitter', name: 'Jitter', text: true }, { id: 'rainbow', name: 'Rainbow', text: true },
+  ...A('pulse:Pulse|float:Float|shake:Shake|sway:Sway|turn:Turn|blink:Blink|heart:Heartbeat|drift:Slow zoom in|driftout:Slow zoom out|panL:Slow pan left|panR:Slow pan right'),
+  ...A('hop:Hop|swing:Swing|wiggle:Wiggle|jelly:Jelly|orbit:Orbit|coin:Coin turn|sail:Sail|breathe:Breathe|flicker:Flicker|tada:Ta-da|beat:Beat zoom|glitch:Glitch bursts|soft:In and out of focus'),
+  ...A('wave:Wave|karaoke:Karaoke|wordpop:Word pop|jitter:Jitter|rainbow:Rainbow', true),
 ];
 
 export const SPEED_CURVES: { id: string; name: string; pts: [number, number][] }[] = [
@@ -92,6 +140,10 @@ export const SPEED_CURVES: { id: string; name: string; pts: [number, number][] }
   { id: 'jumpcut', name: 'Jump', pts: [[0, 0.7], [0.45, 0.7], [0.5, 6], [0.55, 6], [0.6, 0.7], [1, 0.7]] },
   { id: 'rampin', name: 'Ramp in', pts: [[0, 5], [0.5, 1], [1, 0.8]] },
   { id: 'rampout', name: 'Ramp out', pts: [[0, 0.8], [0.5, 1], [1, 5]] },
+  { id: 'pulse', name: 'Pulse', pts: [[0, 2.5], [0.17, 0.6], [0.34, 2.5], [0.5, 0.6], [0.67, 2.5], [0.84, 0.6], [1, 2.5]] },
+  { id: 'whoosh', name: 'Whoosh', pts: [[0, 0.6], [0.35, 0.6], [0.5, 8], [0.65, 0.6], [1, 0.6]] },
+  { id: 'settle', name: 'Settle', pts: [[0, 6], [0.3, 2], [0.6, 0.9], [1, 0.45]] },
+  { id: 'hold', name: 'Hold the moment', pts: [[0, 1.6], [0.4, 1.6], [0.5, 0.25], [0.6, 0.25], [0.7, 1.6], [1, 1.6]] },
 ];
 
 export const FONTS = [

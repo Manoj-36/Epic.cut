@@ -146,6 +146,15 @@ const still = async () => {
   } catch (e) { console.error(e); post({ type: 'note', key: 'draw', message: String((e as Error).message ?? e) }); } finally { busy = false; if (again && !playing) void still(); else if (!playing) void thumbs(); }
 };
 
+// Compiles the shaders this project uses one at a time between other work, so no first use hitches.
+let compiling = false;
+const compile = () => {
+  if (compiling) return;
+  compiling = true;
+  const step = () => { if (!playing && !busy && !eng.exporting && !eng.comp.warm(eng.project)) { compiling = false; return; } setTimeout(step, playing || eng.exporting ? 300 : 12); };
+  setTimeout(step, 60);
+};
+
 let ambientBusy = false;
 const ambient = () => {
   if (ambientBusy || eng.exporting) return;
@@ -329,10 +338,10 @@ self.onmessage = async (ev: MessageEvent<ToWorker>) => {
         eng.comp = new Compositor(m.canvas);
         post({ type: 'ready' });
         void loadFonts(m.base).then(() => { eng.comp.fontEpoch++; void still(); });
-        setTimeout(() => { if (!playing) eng.comp.warm(); }, 400);
+        setTimeout(compile, 400);
       } catch (e) { post({ type: 'fatal', message: String((e as Error).message ?? e) }); }
       break;
-    case 'project': eng.project = m.project; if (m.project.tracks.some((k) => k.clips.some((c) => c.cutout))) void eng.needCutout()?.then(() => { if (!playing) void still(); }); if (!playing) void still(); break;
+    case 'project': eng.project = m.project; compile(); if (m.project.tracks.some((k) => k.clips.some((c) => c.cutout))) void eng.needCutout()?.then(() => { if (!playing) void still(); }); if (!playing) void still(); break;
     case 'size': view = { w: m.w, h: m.h }; if (!playing && eng.project) void still(); break;
     case 'seek': now = m.t; if (!playing) void still(); break;
     case 'play': if (eng.project) void play(m.t, m.id); break;
