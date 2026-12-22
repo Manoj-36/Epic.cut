@@ -134,7 +134,7 @@ export default {
     const rms = (at, len) => t.ev(async (at, len) => { const x = await epic.player.remote.call('mixdown', [at, len]); return T.rms(x.l); }, at, len);
     await t.ev((id) => epic.edit((q) => { for (const [i, at] of [1, 2.5].entries()) epic.ops.place(q, { ...structuredClone(q.tracks[0].clips[0]), id: 'cap' + i, kind: 'text', caption: true, start: at, dur: 1, text: null, trans: null, muted: true, assetId: undefined }); q.tracks[0].clips[0].muted = true; void id; }), c.id);
     const before = [await rms(0.2, 0.4), await rms(1.6, 0.4), await rms(4.6, 0.4)];
-    await t.ev((id) => { epic.select(id); epic.set(matchMedia('(max-width: 860px)').matches ? { sheet: 'i:sound', inspect: 'sound' } : { inspect: 'sound' }); }, c.id); await sleep(900); await t.ui.press(/^Lower under speech$/); await t.ui.press(/^Turn down in 1 place$/); await t.ev(() => T.flush());
+    await t.ev((id) => { epic.select(id); epic.set(matchMedia('(max-width: 860px)').matches ? { sheet: 'i:audio', inspect: 'audio' } : { inspect: 'audio' }); }, c.id); await sleep(1500); await t.ui.press(/^Lower under speech$/); await t.ui.press(/^Turn down in 1 place$/); await t.ev(() => T.flush());
     const after = [await rms(0.2, 0.4), await rms(1.6, 0.4), await rms(4.6, 0.4)]; t.measure('level', { before, after });
     t.check('down to 30% under the words and the same elsewhere', Math.abs(after[1] / before[1] - 0.3) < 0.03 && Math.abs(after[0] / before[0] - 1) < 0.02 && Math.abs(after[2] / before[2] - 1) < 0.02, { before, after });
   },
