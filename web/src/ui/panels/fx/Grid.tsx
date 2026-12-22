@@ -1,0 +1,46 @@
+// The picker used for effects, filters and transitions: groups, search, favourites and living tiles.
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { Chips } from '../../kit.tsx';
+import { Icon } from '../../icons.tsx';
+import { takeSample, usePreview } from './preview.ts';
+import type { Kind } from './preview.worker.ts';
+import '../fx.css';
+
+export interface Item { id: string; name: string; group: string }
+const read = (k: string): string[] => { try { const v = JSON.parse(localStorage.getItem(k) ?? '[]'); return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []; } catch { return []; } };
+const write = (k: string, v: string[]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage is off: kept until the page closes */ } };
+const memory = new Map<string, string[]>();
+export const useStars = (kind: Kind) => {
+  const k = `epic-stars-${kind}`, [v, set] = useState(() => memory.get(k) ?? read(k));
+  return { stars: v, toggle: (id: string) => { const next = v.includes(id) ? v.filter((x) => x !== id) : [id, ...v]; memory.set(k, next); write(k, next); set(next); } };
+};
+
+const FxTile = ({ kind, item, on, star, onPick }: { kind: Kind; item: Item; on: boolean; star: boolean; onPick: () => void }) => {
+  const cv = useRef<HTMLCanvasElement>(null), [over, setOver] = useState(false);
+  usePreview(cv, kind, item.id, over || on);
+  return (
+    <button type="button" className={`tile fx-tile${on ? ' on' : ''}`} aria-pressed={on} onClick={onPick} title={item.name}
+      onPointerEnter={(e) => { if (e.pointerType === 'mouse') setOver(true); }} onPointerLeave={() => setOver(false)}>
+      <span className="tile-pic"><canvas ref={cv} width={8} height={8} />{star && <i className="fx-star"><Icon n="star" s={13} /></i>}</span><span className="tile-name">{item.name}</span>
+    </button>
+  );
+};
+
+export const Grid = ({ kind, items, value, onPick, none, children }: { kind: Kind; items: Item[]; value: string; onPick: (id: string) => void; none?: boolean; children?: ReactNode }) => {
+  const [group, setGroup] = useState('all'), [q, setQ] = useState(''), { stars, toggle } = useStars(kind);
+  useEffect(() => { void takeSample(); }, []);
+  const groups = useMemo(() => [...new Set(items.map((i) => i.group))], [items]), find = q.trim().toLowerCase();
+  const list = find ? items.filter((i) => `${i.name} ${i.group}`.toLowerCase().includes(find)) : group === 'stars' ? stars.map((s) => items.find((i) => i.id === s)).filter((i): i is Item => !!i) : group === 'all' ? items : items.filter((i) => i.group === group);
+  return (
+    <div className="fx">
+      <label className="fx-find"><Icon n="search" s={18} /><input type="search" placeholder={`Search ${items.length} ${kind === 'effect' ? 'effects' : kind === 'filter' ? 'filters' : 'transitions'}`} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.stopPropagation()} aria-label="Search" /></label>
+      {!find && <div className="fx-chips"><Chips value={group} onChange={setGroup} items={[{ id: 'all', name: 'All' }, { id: 'stars', name: 'Favourites' }, ...groups.map((g) => ({ id: g, name: g }))]} /></div>}
+      <div className="grid fx-grid">
+        {none && !find && group !== 'stars' && <button type="button" className={`tile${value ? '' : ' on'}`} aria-pressed={!value} onClick={() => onPick('')}><span className="tile-pic fx-none"><Icon n="close" s={24} /></span><span className="tile-name">None</span></button>}
+        {list.map((i) => <FxTile key={i.id} kind={kind} item={i} on={i.id === value} star={stars.includes(i.id)} onPick={() => onPick(i.id)} />)}
+      </div>
+      {!list.length && <p className="fx-note">{find ? 'Nothing by that name.' : 'Choose one you like, then tap the star to keep it here.'}</p>}
+      {(value || children) && <div className="fx-bar">{value && <div className="fx-bar-top"><b>{items.find((i) => i.id === value)?.name ?? ''}</b><button type="button" className={`fx-fav${stars.includes(value) ? ' on' : ''}`} aria-pressed={stars.includes(value)} title={stars.includes(value) ? 'Remove from favourites' : 'Add to favourites'} aria-label="Favourite" onClick={() => toggle(value)}><Icon n="star" s={20} /></button></div>}{children}</div>}
+    </div>
+  );
+};

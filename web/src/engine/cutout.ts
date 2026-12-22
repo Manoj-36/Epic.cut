@@ -151,5 +151,21 @@ export class Cutout {
     return m.t[m.k];
   }
 
+  private eye: { t: WebGLTexture; f: WebGLFramebuffer } | null = null;
+  /** Finds the people in one small upright picture: their share of it and the middle of them. For the automatic tools. */
+  look(img: OffscreenCanvas): { share: number; cx: number; cy: number } {
+    const gl = this.gl, [W, H] = this.size;
+    this.eye ??= { t: this.tex(W, H, gl.RGBA8), f: gl.createFramebuffer()! };
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.eye.t);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    const id = 'eye:look', m = this.mask(id, `${performance.now()}`, -9, this.eye.t), d = new Uint8Array(W * H * 4);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.eye.f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, m, 0);
+    gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, d);
+    let n = 0, x = 0, y = 0;
+    for (let j = 0; j < H; j += 2) for (let i = 0; i < W; i += 2) { const v = d[(j * W + i) * 4]; if (v > 140) { n++; x += i; y += j; } }
+    const all = (W * H) / 4;
+    return { share: n / all, cx: n ? x / n / W : 0.5, cy: n ? y / n / H : 0.5 };
+  }
+
   drop(live: Set<string>) { for (const [k, m] of this.masks) if (!live.has(k)) { for (const t of m.t) this.gl.deleteTexture(t); this.masks.delete(k); } }
 }

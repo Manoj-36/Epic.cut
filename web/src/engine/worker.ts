@@ -10,7 +10,7 @@ import { Cutout } from './cutout.ts';
 import { loadFonts } from './fonts.ts';
 import { exportProject } from './export.ts';
 import { makeDemo } from './demo.ts';
-import { studyVideo } from './study.ts';
+import { scanClip, studyVideo } from './study.ts';
 import type { FromWorker, ToWorker } from './protocol.ts';
 import { AudioSampleSink } from 'mediabunny';
 
@@ -300,6 +300,21 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
     draw(at);
     return b;
   }),
+  /** One upright picture from a file, for the pickers' tiles and the auto tools. */
+  frame: async (_id, aid: string, t: number, side: number) => {
+    const m = eng.medias.get(aid);
+    if (!m || (!m.image && !m.packets)) return null;
+    const k = Math.min(1, side / Math.min(m.info.width, m.info.height)), w = Math.max(1, Math.round(m.info.width * k)), h = Math.max(1, Math.round(m.info.height * k));
+    const cv = new OffscreenCanvas(w, h), x = cv.getContext('2d')!, src = m.image ? null : new FrameSource(m, 1);
+    try {
+      await src?.exact(Math.min(t, Math.max(0, m.info.duration - 0.05)));
+      const img = m.image ?? src?.best(t)?.img;
+      if (!img) return null;
+      const r = m.info.rotation, turned = r % 180 !== 0, W = turned ? h : w, H = turned ? w : h;
+      x.translate(w / 2, h / 2); x.rotate((r * Math.PI) / 180); x.drawImage(img, -W / 2, -H / 2, W, H);
+      return cv.transferToImageBitmap();
+    } finally { src?.close(); }
+  },
   /** Small JPEG of whatever the preview shows, for the project list. */
   cover: async () => {
     const c = eng.comp.canvas, k = 320 / Math.max(c.width, c.height), b = await createImageBitmap(c, { resizeWidth: Math.max(1, Math.round(c.width * k)), resizeHeight: Math.max(1, Math.round(c.height * k)) });
@@ -326,6 +341,7 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
   export: async (id, o: never, toDisk: never) => { eng.exporting = true; return exportProject(eng, o, toDisk, (v) => self.postMessage({ type: 'progress', id, value: v }), () => cancels.has(id)); },
   cancel: async (_id, other: number) => { cancels.add(other); return true; },
   demo: async (id) => makeDemo((v) => self.postMessage({ type: 'progress', id, value: v })),
+  scan: async (id, aid: string) => { await eng.needCutout(); const cut = eng.comp.cutout; return scanClip(eng.medias.get(aid)!, cut && ((c) => cut.look(c)), (v) => self.postMessage({ type: 'progress', id, value: v }), () => cancels.has(id)); },
   study: async (id, aid: string) => studyVideo(eng.medias.get(aid)!, (v) => self.postMessage({ type: 'progress', id, value: v }), () => cancels.has(id)),
 };
 

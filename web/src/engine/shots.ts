@@ -7,7 +7,7 @@ import { ZERO_ADJUST, curveSpeed } from '../core/model.ts';
 export const S = 48; // side of the small square copy of each frame
 export const D = 128; // side of the grey detail copy, taken a few times a second
 const N = S * S;
-export interface Feat { t: number; g: Float32Array; hist: Float32Array; rgb: Uint8Array; luma: number; sd: number; gx: number; gy: number; flat: number; black: number; white: number }
+export interface Feat { t: number; g: Uint8Array; hist: Float32Array; rgb: Uint8Array; luma: number; sd: number; gx: number; gy: number; flat: number; black: number; white: number }
 export interface Detail { t: number; g: Uint8Array }
 export interface Cut { at: number; id: string; dur: number; a: number; b: number } // a, b: last frame before and first frame after
 
@@ -16,11 +16,11 @@ const median = (v: number[]) => { if (!v.length) return 0; const w = [...v].sort
 
 /** Numbers kept for one frame. `d` is RGBA, S by S. */
 export const feat = (d: ArrayLike<number>, t: number): Feat => {
-  const g = new Float32Array(N), hist = new Float32Array(48), rgb = new Uint8Array(16 * 16 * 3);
+  const g = new Uint8Array(N), hist = new Float32Array(48), rgb = new Uint8Array(16 * 16 * 3);
   let l = 0, l2 = 0, gx = 0, gy = 0, flat = 0, black = 0, white = 0;
   for (let i = 0; i < N; i++) {
     const R = d[i * 4], G = d[i * 4 + 1], B = d[i * 4 + 2], y = R * 0.2126 + G * 0.7152 + B * 0.0722;
-    g[i] = y; l += y; l2 += y * y; if (y < 24) black++; else if (y > 222) white++;
+    g[i] = y + 0.5; l += y; l2 += y * y; if (y < 24) black++; else if (y > 222) white++;
     hist[R >> 4]++; hist[16 + (G >> 4)]++; hist[32 + (B >> 4)]++;
   }
   for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) for (let c = 0; c < 3; c++) {
@@ -49,10 +49,11 @@ const shapeDiff = (a: Feat, b: Feat) => { let s = 0; for (let i = 0; i < N; i++)
 export const dist = (a: Feat, b: Feat) => 0.5 * histDiff(a, b) + 0.9 * pixDiff(a, b) + 0.3 * shapeDiff(a, b);
 
 export interface Move { x: number; y: number; z: number; r: number; err: number; base: number }
-const at = (g: Float32Array, x: number, y: number) => { const X = x < 0 ? 0 : x > S - 1.001 ? S - 1.001 : x, Y = y < 0 ? 0 : y > S - 1.001 ? S - 1.001 : y, i = X | 0, j = Y | 0, u = X - i, v = Y - j, k = j * S + i; return (g[k] * (1 - u) + g[k + 1] * u) * (1 - v) + (g[k + S] * (1 - u) + g[k + S + 1] * u) * v; };
-const soften = (g: Float32Array) => { const o = new Float32Array(N), q = new Float32Array(N); for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const i = y * S + x; q[i] = (g[x ? i - 1 : i] + 2 * g[i] + g[x < S - 1 ? i + 1 : i]) / 4; } for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const i = y * S + x; o[i] = (q[y ? i - S : i] + 2 * q[i] + q[y < S - 1 ? i + S : i]) / 4; } return o; };
-const softOf = new WeakMap<Feat, Float32Array>();
-const soft = (f: Feat) => { let s = softOf.get(f); if (!s) softOf.set(f, (s = soften(soften(f.g)))); return s; };
+const at = (g: ArrayLike<number>, x: number, y: number) => { const X = x < 0 ? 0 : x > S - 1.001 ? S - 1.001 : x, Y = y < 0 ? 0 : y > S - 1.001 ? S - 1.001 : y, i = X | 0, j = Y | 0, u = X - i, v = Y - j, k = j * S + i; return (g[k] * (1 - u) + g[k + 1] * u) * (1 - v) + (g[k + S] * (1 - u) + g[k + S + 1] * u) * v; };
+const soften = (g: ArrayLike<number>) => { const o = new Float32Array(N), q = new Float32Array(N); for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const i = y * S + x; q[i] = (g[x ? i - 1 : i] + 2 * g[i] + g[x < S - 1 ? i + 1 : i]) / 4; } for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const i = y * S + x; o[i] = (q[y ? i - S : i] + 2 * q[i] + q[y < S - 1 ? i + S : i]) / 4; } return o; };
+// Only recent frames keep their softened copy, so a long video stays small in memory.
+const softOf = new Map<Feat, Float32Array>();
+const soft = (f: Feat) => { let s = softOf.get(f); if (!s) { if (softOf.size > 90) softOf.delete(softOf.keys().next().value as Feat); softOf.set(f, (s = soften(soften(f.g)))); } return s; };
 
 /** Camera move that turns frame a into frame b: shift (fraction of the frame), zoom, turn (radians). `asp` is width over height. */
 export const align = (a: Feat, b: Feat, asp = 1, wide = false): Move => {
