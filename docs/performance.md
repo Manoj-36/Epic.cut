@@ -115,7 +115,29 @@ As root on Linux with cgroup v1 the whole browser is held to a share of the mach
 
 **These numbers are for comparing versions, not for judging a phone.** They come from headless Chrome with a software graphics chip on a server that other jobs were using at the same time. A phone's own chips are many times faster at exactly the parts that are slowest here. No real iPhone or Android phone was measured yet.
 
-RESULTS
+Phone screen (390 by 844, twice the pixels), 22 December 2026. "Before" is commit 6905849, the first engine.
+
+| | 1x before | 1x after | 4x before | 4x after | 6x before | 6x after |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| New pictures a second, playing (30 is all) | 1 | 27.6 | 0.8 | 6.9 | 0.7 | 3.5 |
+| The same with blur, filter, mix and title | 0.4 | 17 | 0.5 | 3.7 | 0.5 | 1.8 |
+| Frames behind the sound, worst 5% | 340 | 4 | 364 | 34 | 350 | 71 |
+| Longest page stall, ms, reading pixels included | 2445 | 222 | 1881 | 640 | 3361 | 1320 |
+| Jump to first picture, middle, ms | over 3000 | 28 | over 3000 | 80 | over 3000 | 127 |
+| Jump to first picture, worst 5%, ms | over 3000 | 353 | over 3000 | 231 | over 3000 | 1276 |
+| Jump to exact picture, middle, ms | over 3000 | 864 | over 3000 | 2689 | over 3000 | over 3000 |
+| Jump to exact picture, worst 5%, ms | over 3000 | 1482 | over 3000 | over 3000 | over 3000 | over 3000 |
+| New pictures a second while dragging | 0.3 | 15 | 0.3 | 6 | 0.3 | 4 |
+| Export of the heavy part, frames a second | 2.5 | 4.5 | 0.7 | 1.1 | 0.4 | 0.7 |
+| Memory of all browser processes, MB | 1014 | 1415 | 955 | 1369 | 937 | 1311 |
+
+A jump was given up after 3 seconds. The biggest single gain here is the faster way to refill a texture, which matters most when the processor decodes the video. On a phone, expect the gains to come more from the stand-in pictures, light copies, shared decoders and fewer drawings.
+
+Memory went up by about 40%. Most of it is Chrome's own pool for decoded 1080p pictures, which the old engine was too slow to fill. Five rounds of jumping and playing showed no steady growth (`renderer` stayed near 780 MB).
+
+Playing the sample project in the built app gave no page task over 50 ms in six seconds.
+
+Other timings on the same machine: a two-hour file is added in 0.3 seconds, jumps inside it took 30 to 60 ms after the first (640 by 360, a keyframe every 4 seconds), and its waveform took 60 seconds in the background.
 
 ## 4. Tests in the browser
 
