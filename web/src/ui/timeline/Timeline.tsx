@@ -26,6 +26,7 @@ const Heads = ({ box }: { box: React.RefObject<HTMLDivElement | null> }) => {
   );
 };
 
+const MAC = /Mac|iPhone|iPad/.test(navigator.platform);
 const Menu = ({ at, close }: { at: MenuAt; close: () => void }) => {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -56,7 +57,7 @@ const Menu = ({ at, close }: { at: MenuAt; close: () => void }) => {
       const bs = [...ref.current!.querySelectorAll('button')], i = bs.indexOf(document.activeElement as HTMLButtonElement);
       if (e.key === 'Escape') close(); else if (e.key === 'ArrowDown') bs[(i + 1) % bs.length].focus(); else if (e.key === 'ArrowUp') bs[(i - 1 + bs.length) % bs.length].focus(); else if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Tab') return;
       e.stopPropagation(); if (e.key.startsWith('Arrow')) e.preventDefault();
-    }}>{items.map((m, i) => m ? <button type="button" role="menuitem" key={m[0]} className={m[4] ? 'bad' : ''} onClick={() => { close(); m[2](); }}><Icon n={m[1]} s={17} /><span>{m[0]}</span>{m[3] && <kbd>{m[3]}</kbd>}</button> : <hr key={i} />)}</div>
+    }}>{items.map((m, i) => m ? <button type="button" role="menuitem" key={m[0]} className={m[4] ? 'bad' : ''} onClick={() => { close(); m[2](); }}><Icon n={m[1]} s={17} /><span>{m[0]}</span>{m[3] && <kbd>{MAC ? m[3].replace('Ctrl ', '⌘') : m[3]}</kbd>}</button> : <hr key={i} />)}</div>
   );
 };
 
@@ -87,6 +88,7 @@ export const Timeline = () => {
     v.onFiles = (fs, t, main) => { void importFiles(fs).then((as) => { if (as.length) addAssets(as, main ? undefined : as[0].kind === 'audio' ? 'audio' : 'overlay', t); }); };
     v.onAsset = (id, t, main) => { const a = get().project.assets.find((q) => q.id === id); if (a) addAssets([a], a.kind === 'audio' ? 'audio' : main ? 'main' : 'overlay', t); };
     live.view = v;
+    (window.epic as { timeline?: TimelineView }).timeline = v; // for tests
     return () => { live.view = null; v.close(); };
   }, [phone]);
   return (

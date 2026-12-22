@@ -136,7 +136,8 @@ export const clip = (p: Paint, k: Clip, x: number, y: number, w: number, h: numb
   c.save();
   box(c, L, y, R - L, h, rad); c.fill(); c.clip();
   const snd = k.assetId ? p.sound[k.assetId] : undefined, picture = k.kind === 'video' || k.kind === 'image';
-  let tx = L > x ? L + 26 : x + 7; // labels stay in view while a long clip scrolls past
+  const lip = o.sel && !p.phone ? 9 : 0; // the trim handles sit inside the clip on the desktop
+  const tx = (L > x ? L + 26 : x + 7) + lip; // labels stay in view while a long clip scrolls past
   if (picture) {
     film(p, k, x, y, w, h);
     if (!o.bare && k.kind === 'video' && !k.still && snd?.peaks.length) {
@@ -186,8 +187,8 @@ export const clip = (p: Paint, k: Clip, x: number, y: number, w: number, h: numb
         if (k.muted && k.kind === 'video' && !k.still) bx += pill(c, bx, by, '', 'rgba(8,10,12,.72)', '#fff', 'mute');
         if (k.effect) bx += pill(c, bx, by, '', 'rgba(111,85,207,.92)', '#fff', 'effects');
         if (k.cutout) bx += pill(c, bx, by, '', 'rgba(8,10,12,.72)', '#fff', 'cutout');
-        if (!p.phone && w > 90) { const s = clipName(p.project, k), a = Math.min(wide(c, s, F11) + 10, R - bx - 6); if (a > 34) { c.fillStyle = 'rgba(8,10,12,.62)'; box(c, bx, by, a, 15, 4); c.fill(); c.save(); c.beginPath(); c.rect(bx, by, a - 4, 15); c.clip(); c.font = F11; c.fillStyle = '#e9ecef'; c.fillText(s, bx + 5, by + 8); c.restore(); } }
-        if (o.sel) { const s = secs(k.dur), q = wide(c, s, F10) + 8; if (R - L > q + 40 && x + w <= p.x1 + 20) pill(c, x + w - q - 4, by, s, 'rgba(8,10,12,.72)', '#fff'); }
+        if (!p.phone && w > 90) { const s = clipName(p.project, k), a = Math.min(wide(c, s, F11) + 10, R - bx - 6 - lip); if (a > 34) { c.fillStyle = 'rgba(8,10,12,.62)'; box(c, bx, by, a, 15, 4); c.fill(); c.save(); c.beginPath(); c.rect(bx, by, a - 4, 15); c.clip(); c.font = F11; c.fillStyle = '#e9ecef'; c.fillText(s, bx + 5, by + 8); c.restore(); } }
+        if (o.sel) { const s = secs(k.dur), q = wide(c, s, F10) + 8; if (R - L > q + 40 && x + w <= p.x1 + 20) pill(c, x + w - q - 4 - lip, by, s, 'rgba(8,10,12,.72)', '#fff'); }
       } else if (k.kind === 'audio' && w > 80 && (k.curve || Math.abs(k.speed - 1) > 0.005)) pill(c, tx + Math.min(w - 50, wide(c, clipName(p.project, k), F11) + 6), y + 2, k.curve ? 'Curve' : `${fmt(k.speed)}x`, 'rgba(0,0,0,.4)', '#fff');
     }
     const ks = keysOf(k);

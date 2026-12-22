@@ -146,12 +146,8 @@ const still = async () => {
   } catch (e) { console.error(e); post({ type: 'note', key: 'draw', message: String((e as Error).message ?? e) }); } finally { busy = false; if (again && !playing) void still(); else if (!playing) void thumbs(); }
 };
 
-let ambientBusy = false;
-const ambient = () => {
-  if (ambientBusy || eng.exporting) return;
-  ambientBusy = true;
-  createImageBitmap(eng.comp.canvas, { resizeWidth: 24, resizeHeight: 24, resizeQuality: 'low' }).then((img) => post({ type: 'ambient', img }, [img]), () => {}).finally(() => { ambientBusy = false; });
-};
+// Read back from the compositor, never from the canvas: taking a picture of a WebGL canvas makes Chrome drop the frame it was about to show.
+const ambient = () => { if (!eng.exporting) eng.comp.glow((d) => void createImageBitmap(new ImageData(d, 24, 24)).then((img) => post({ type: 'ambient', img }, [img]))); };
 
 // ---- playing ----
 const BLOCK = 9600; // 0.2 s
@@ -292,11 +288,14 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
     return b;
   }),
   /** Small JPEG of whatever the preview shows, for the project list. */
-  cover: async () => {
+  cover: () => alone(async () => {
+    const t = Math.min(now, Math.max(0, projectDuration(eng.project!) - 1e-4));
+    draw(t);
     const c = eng.comp.canvas, k = 320 / Math.max(c.width, c.height), b = await createImageBitmap(c, { resizeWidth: Math.max(1, Math.round(c.width * k)), resizeHeight: Math.max(1, Math.round(c.height * k)) });
+    if (!playing) draw(t); // the picture just taken is not shown, so put it back
     const o = new OffscreenCanvas(b.width, b.height); o.getContext('2d')!.drawImage(b, 0, 0); b.close();
     return o.convertToBlob({ type: 'image/jpeg', quality: 0.7 });
-  },
+  }),
   /** Reads back the picture as RGBA, for tests and for the colour picker. */
   pixels: (_id, t: number, w: number, h: number) => alone(async () => {
     const p = eng.project!;

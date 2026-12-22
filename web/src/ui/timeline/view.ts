@@ -39,6 +39,7 @@ const ORDER = { text: 0, fx: 1, overlay: 2, main: 3, audio: 4 };
 
 export class TimelineView {
   W = 0; H = 0; dpr = 1; zoom: number;
+  pressMs = 330; // how long a finger rests before a clip lifts
   private c: CanvasRenderingContext2D;
   private sx = 0; private sy = 0; private ox = 0; private spare = 0;
   private syTo: number | null = null; private sxTo: number | null = null;
@@ -51,7 +52,7 @@ export class TimelineView {
   private seen = get(); private offs: (() => void)[] = [];
   private thumbs: Thumbs; private lastTap = { t: 0, id: '' }; private ours = false; private hover: Hit | null = null;
   private dur = 0; private pid = ''; private drop: { t: number; main: boolean } | null = null;
-  private paintCount = 0;
+  private paintCount = 0; private played = false; private addHidden = false;
 
   constructor(private el: Parts, readonly phone: boolean, private hooks: Hooks) {
     this.c = el.canvas.getContext('2d', { alpha: false })!;
@@ -127,8 +128,10 @@ export class TimelineView {
     this.invalidate();
   };
   private onPlayer = () => {
+    if (!this.ours) this.fling = 0; // something else moved the playhead
     if (!player.playing && !this.phone && !this.ours && !this.g) { const x = this.X(player.time); if (x < 4 || x > this.W - 4) this.sxTo = clamp(player.time * this.zoom - this.W * 0.4, 0, Math.max(0, this.dur * this.zoom)); }
-    if (!player.playing) this.dirty = true; // thumbnails skipped while playing are asked for now
+    if (this.played && !player.playing) this.dirty = true; // thumbnails skipped while playing are asked for now
+    this.played = player.playing;
     this.wake();
   };
   private layout() {
@@ -251,12 +254,12 @@ export class TimelineView {
         if (on && k.id === prim && s.sel.length === 1 && !st.locked) hx = [k, x, y, w, r.h];
       }
       c.globalAlpha = 1;
-      if (main && !mv && this.packed === 0) for (let i = Math.max(1, lo); i < cs.length; i++) {
+      if (hx && hx[2] === y && this.packed === 0 && !mv) handles(q, hx[1], hx[2], hx[3], hx[4], g?.m === 'trim' ? g.edge : null);
+      if (main && !mv && g?.m !== 'trim' && this.packed === 0) for (let i = Math.max(1, lo); i < cs.length; i++) {
         const x = this.X(this.shown(cs[i])); if (x > x1 + 60) break;
         if (this.cutShown(cs, i)) cut(q, cs[i], x, y, r.h, this.hover?.k === 'cut' && this.hover.id === cs[i].id);
       }
     }
-    if (hx && this.packed === 0 && !mv) handles(q, hx[1], hx[2], hx[3], hx[4], g?.m === 'trim' ? g.edge : null);
     if (mv) this.paintMove(q, mv);
     if (this.drop) { const m = this.rows.find((r) => r.kind === 'main')!, x = this.X(this.drop.t); c.fillStyle = C.hot; if (this.drop.main) { const y = this.rowY(m); c.fillRect(x - 1.5, y - 4, 3, m.h + 8); } else c.fillRect(x - 1, this.rh, 2, H); }
     if (g?.m === 'marquee') { const pt = this.first()!, xa = this.X(g.t0), ya = g.y0 - this.sy; c.fillStyle = 'rgba(255,106,77,.12)'; c.strokeStyle = C.hot; c.lineWidth = 1; c.beginPath(); c.rect(Math.min(xa, pt.x), Math.min(ya, pt.y), Math.abs(pt.x - xa), Math.abs(pt.y - ya)); c.fill(); c.stroke(); }
@@ -268,7 +271,10 @@ export class TimelineView {
     this.sx = keep;
     if (!live) this.thumbs.end(g ? 60 : 90); else this.thumbs.end(160);
     if (this.el.heads) this.el.heads.style.transform = `translateY(${this.top - this.sy}px)`;
-    if (this.el.add) { const m = this.rows.find((r) => r.kind === 'main'); if (m) { const y = clamp(this.rowY(m) + m.h / 2, this.rh + 22, H - 24); this.el.add.style.transform = `translateY(${y - 22}px)`; } }
+    if (this.el.add) { const m = this.rows.find((r) => r.kind === 'main'); if (m) { const y = clamp(this.rowY(m) + m.h / 2, this.rh + 22, H - 24); this.el.add.style.transform = `translateY(${y - 22}px)`;
+      // Out of the way while a clip is held, and when it would cover the selected clip's end handle.
+      const end = hx && hx[2] === this.rowY(m) ? hx[1] + hx[3] : -99, hide = !!live || (end > W - 72 && end < W + 6);
+      if (hide !== this.addHidden) { this.addHidden = hide; this.el.add.classList.toggle('away', hide); } } }
   }
 
   private cutShown(cs: Clip[], i: number) {
@@ -366,7 +372,7 @@ export class TimelineView {
     }
     if (this.pts.size > 2) return;
     const stopped = this.fling !== 0; this.fling = 0; this.sxTo = this.syTo = null;
-    this.track = [{ t: performance.now(), x }];
+    this.track = [{ t: e.timeStamp, x }];
     if (e.button === 1) { this.pan(x, y, Math.abs(1)); return; }
     const hit = this.hit(x, y, touch), was = hit.k === 'clip' && get().sel.includes(hit.id);
     if (hit.k === 'handle' && !stopped) { this.beginTrim(hit.id, hit.edge, x); return; }
@@ -374,7 +380,7 @@ export class TimelineView {
     const add = e.shiftKey || e.metaKey || e.ctrlKey;
     if (!coarse && hit.k === 'clip' && !was && !add) select(hit.id);
     const press: Press = { m: 'press', hit, timer: 0, stopped, add, was };
-    if (coarse && hit.k === 'clip') press.timer = window.setTimeout(() => this.lift(), 340);
+    if (coarse && hit.k === 'clip') press.timer = window.setTimeout(() => requestAnimationFrame(() => setTimeout(() => { if (this.g === press) this.lift(); })), this.pressMs); // the extra turn lets a late move cancel it
     this.g = press;
   };
 
@@ -387,13 +393,13 @@ export class TimelineView {
       return;
     }
     pt.x = x; pt.y = y;
-    if (this.pts.size === 1) { this.track.push({ t: performance.now(), x }); if (this.track.length > 12) this.track.shift(); }
+    if (this.pts.size === 1) { this.track.push({ t: e.timeStamp, x }); if (this.track.length > 12) this.track.shift(); }
     const g = this.g;
     if (g?.m === 'press') {
       const dx = x - pt.x0, dy = y - pt.y0, coarse = pt.touch || this.phone;
       if (Math.hypot(dx, dy) < (coarse ? 7 : 4)) return;
       clearTimeout(g.timer);
-      if (coarse) { this.pan(x, y, Math.abs(dx) >= Math.abs(dy) || !this.maxSy ? 1 : 0); return; }
+      if (coarse) { const h = Math.hypot(dx, dy) / 7; this.pan(pt.x0 + dx / h, pt.y0 + dy / h, Math.abs(dx) >= Math.abs(dy) || !this.maxSy ? 1 : 0); return; }
       if (g.hit.k === 'clip') { if (g.add) select(g.hit.id, true); this.beginMove(g.hit.id, pt.x0, pt.y0); } else if (g.hit.k === 'empty') this.g = { m: 'marquee', t0: this.T(pt.x0), y0: pt.y0 + this.sy, keep: g.add ? get().sel : [] };
       else return;
     }
@@ -419,7 +425,7 @@ export class TimelineView {
     this.g = null;
     if (g.m === 'press') { clearTimeout(g.timer); if (!g.stopped) this.tap(g, x, y, pt.touch || this.phone, e.pointerType !== 'touch' && !this.phone); }
     else if (g.m === 'pan') {
-      const now = performance.now(), r = this.track.filter((q) => now - q.t < 90);
+      const r = this.track.filter((q) => e.timeStamp - q.t < 90);
       if (g.axis === 'x' && r.length > 1) { const v = (r[r.length - 1].x - r[0].x) / Math.max(8, r[r.length - 1].t - r[0].t); if (Math.abs(v) > 0.12 && !this.over) this.fling = clamp(v, -5, 5); }
     } else if (g.m === 'trim') this.endTrim(g);
     else if (g.m === 'move') this.endMove(g);
@@ -568,7 +574,7 @@ export class TimelineView {
     this.free = false; this.easing = true;
     this.seek(clamp(t, 0, projectDuration(p)));
   }
-  private tipAt(s: string, x: number, y?: number) { const e = this.el.tip; if (e.textContent !== s) e.textContent = s; e.style.opacity = '1'; e.style.transform = `translate3d(${x}px,${y ?? this.rh + 3}px,0) translateX(-50%)`; }
+  private tipAt(s: string, x: number, y?: number) { const e = this.el.tip; if (e.textContent !== s) e.textContent = s; e.style.opacity = '1'; e.style.transform = `translate3d(${x}px,${y ?? 1}px,0) translateX(-50%)`; }
 
   // ---------- moving ----------
   private lift() {
@@ -609,12 +615,14 @@ export class TimelineView {
       t = Math.max(t, k.start - least); to = { k: 'shift', dt: t - k.start };
     } else if (picture && (over?.kind === 'main' && !over.track.locked || g.ids.length > 1)) {
       const rest = mainTrack(p).clips.filter((c) => !g.skip.has(c.id)), px = this.T(pt.x);
-      let i = 0, at = 0; while (i < rest.length && px > at + rest[i].dur / 2) at += rest[i++].dur;
-      // Hold still while the pointer is over the gap itself, so clips do not flutter.
+      // Judged against the clips as they stand now, gap included, so they do not flutter around the pointer.
+      let i = 0; while (i < rest.length && px > (this.aim?.get(rest[i].id) ?? rest[i].start) + rest[i].dur / 2) i++;
       to = { k: 'main', index: i }; snap = null; t = this.T(pt.x) - g.grab;
     } else {
       t = Math.max(0, t);
-      const same = over && over.kind === kind && !over.track.locked ? over : null;
+      // The very edge of another row means "a new track here".
+      const lip = over ? Math.min(7, over.h * 0.16) : 0, oy = over ? pt.y - this.rowY(over) : 0;
+      const same = over && over.kind === kind && !over.track.locked && (over.track.clips.some((c) => g.skip.has(c.id)) || (oy > lip && oy < over.h - lip)) ? over : null;
       const s = same ? slotOn(same.track, t, dur, g.skip, Math.max(46 / this.zoom, 0.05)) : null;
       if (same && s !== null) { if (Math.abs(s - t) > 1e-4) snap = s > t ? s : s + dur; to = { k: 'track', id: same.id, start: s }; t = s; y += (this.rowY(same) - y) * 0.75; } else {
         const mine = this.rows.filter((r) => r.kind === kind);

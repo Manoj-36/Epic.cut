@@ -52,7 +52,7 @@ export class Compositor {
     for (const [n, f] of [['layer', LAYER], ['copy', COPY], ['grad', GRAD]] as const) this.prog(n, f);
   }
 
-  private reset() { this.progs.clear(); this.fbos.clear(); this.texs.clear(); }
+  private reset() { this.shown = null; this.glowing = false; this.progs.clear(); this.fbos.clear(); this.texs.clear(); }
 
   /** Compiles the big shaders ahead of time so the first transition or effect does not hitch. */
   warm() { this.prog('fx', FX); this.prog('trans', TRANS); this.prog('down', DOWN); this.prog('up', UP); }
@@ -384,11 +384,40 @@ export class Compositor {
         }
       }
     }
+    this.shown = screen.t;
     const cp = this.prog('copy', COPY);
     this.into(null); gl.disable(gl.BLEND); gl.useProgram(cp.p); this.bind(0, screen.t); gl.uniform1i(cp.u.u_tex, 0); gl.uniform1f(cp.u.u_dim, 1);
     this.draw(cp, FLIP);
     if (this.frame % 120 === 0) this.sweep(p);
     return missing;
+  }
+
+  private shown: WebGLTexture | null = null;
+  private glowing = false;
+  /** Hands over a 24 by 24 copy of the last picture, read back without making the graphics chip wait. */
+  glow(done: (d: Uint8ClampedArray<ArrayBuffer>) => void) {
+    const gl = this.gl;
+    if (this.glowing || !this.shown || gl.isContextLost()) return;
+    this.glowing = true;
+    const cp = this.prog('copy', COPY), mid = this.fbo('glowmid', 96, 96), f = this.fbo('glow', 24, 24);
+    gl.disable(gl.BLEND); gl.useProgram(cp.p); gl.uniform1i(cp.u.u_tex, 0); gl.uniform1f(cp.u.u_dim, 1);
+    this.into(mid); this.bind(0, this.shown); this.draw(cp, FULL);
+    this.into(f); this.bind(0, mid.t); this.draw(cp, FULL);
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buf); gl.bufferData(gl.PIXEL_PACK_BUFFER, 24 * 24 * 4, gl.STREAM_READ);
+    gl.readPixels(0, 0, 24, 24, gl.RGBA, gl.UNSIGNED_BYTE, 0);
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)!; gl.flush();
+    let n = 0;
+    const poll = () => {
+      if (gl.isContextLost()) { this.glowing = false; return; }
+      if (gl.getSyncParameter(sync, gl.SYNC_STATUS) !== gl.SIGNALED && ++n < 60) { setTimeout(poll, 16); return; }
+      const d = new Uint8ClampedArray(24 * 24 * 4);
+      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buf); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, d); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+      gl.deleteBuffer(buf); gl.deleteSync(sync); this.glowing = false;
+      done(d);
+    };
+    setTimeout(poll, 16);
   }
 
   /** Frees textures of clips that have not been drawn for a while. */

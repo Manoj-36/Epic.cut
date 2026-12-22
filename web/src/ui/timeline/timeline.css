@@ -8,7 +8,7 @@
 .tl-head::before { content: ''; position: absolute; left: -5px; top: 0; width: 12px; height: 15px; background: #fff; border-radius: 3px 3px 6px 6px; clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%); }
 .fixed .tl-head { left: 50%; border-radius: 2px; top: 3px; bottom: 3px; } .fixed .tl-head::before { display: none; }
 .tl-tip { position: absolute; left: 0; top: 0; padding: 2px 8px; border-radius: 6px; background: #f3f4f6; color: #15171a; font: 600 11.5px/18px 'Geist Variable', system-ui, sans-serif; font-variant-numeric: tabular-nums; white-space: pre; pointer-events: none; opacity: 0; transition: opacity .12s; }
-.tl-add { position: absolute; right: 10px; top: 0; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: #f3f4f6; color: #15171a; box-shadow: 0 2px 14px #000a; } .tl-add:active { background: #d9dce0; }
+.tl-add { position: absolute; right: 10px; top: 0; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: #f3f4f6; color: #15171a; box-shadow: 0 2px 14px #000a; } .tl-add { transition: opacity .14s; } .tl-add.away { opacity: 0; pointer-events: none; } .tl-add:active { background: #d9dce0; }
 .tl-add.busy .i { animation: tlspin 1s linear infinite; } @keyframes tlspin { to { transform: rotate(360deg); } }
 .tl-said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 

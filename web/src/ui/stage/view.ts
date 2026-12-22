@@ -221,7 +221,7 @@ export class StageView {
   private step() {
     const g = this.g, pt = this.pts.values().next().value as Pt | undefined; if (!g || !pt) return;
     const p = get().project, k = p.width / this.fw;
-    const put = (id: string, v: Partial<Record<'x' | 'y' | 'scale' | 'rotation', number>>) => editClip(id, (c) => { const l = player.time - c.start; for (const n in v) ops.setProp(c, n as 'x', v[n as 'x']!, l); }, 'stage');
+    const put = (id: string, v: Partial<Record<'x' | 'y' | 'scale' | 'rotation', number>>) => editClip(id, (c) => { const l = player.time - c.start; for (const n in v) ops.setProp(c, n as 'x', Math.round(v[n as 'x']! * 1e5) / 1e5, l); }, 'stage');
     if (g.m === 'drag') {
       let dx = (pt.x - g.ax) * k, dy = (pt.y - g.ay) * k; const tol = 7 * k, [ex, ey] = extent(g.b), was = [g.sx, g.sy];
       const stick = (c: number, half: number, size: number): [number, number | null] => { // [shift, guide]
