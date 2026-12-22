@@ -20,7 +20,8 @@ const spoken = (p: Project): Clip[] => {
   return sel.length ? sel : all;
 };
 
-const focusLine = (id: string, end = true) => requestAnimationFrame(() => { const el = document.getElementById(`cap-${id}`) as HTMLTextAreaElement | null; if (el) { el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'nearest' }); const n = end ? el.value.length : 0; el.setSelectionRange(n, n); } });
+/** Puts the cursor in a line, waiting a moment for a line that is still being drawn. */
+const focusLine = (id: string, end = true, tries = 12): number => requestAnimationFrame(() => { const el = document.getElementById(`cap-${id}`) as HTMLTextAreaElement | null; if (!el) { if (tries) focusLine(id, end, tries - 1); } else { el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'nearest' }); const n = end ? el.value.length : 0; el.setSelectionRange(n, n); } });
 const go = (c: Clip) => { select(c.id); player.seek(c.start + 0.01); };
 
 const Row = memo(({ c, next, now, on }: { c: Clip; next: string | null; now: boolean; on: boolean }) => {
@@ -95,7 +96,7 @@ const TypeAlong = () => {
   );
 };
 
-const Auto = () => {
+const Auto = ({ made }: { made: () => void }) => {
   const n = useStore((s) => spoken(s.project).length), [busy, setBusy] = useState(false);
   const slots = async () => {
     setBusy(true);
@@ -110,7 +111,7 @@ const Auto = () => {
     let ids: string[] = [];
     if (out.length) { edit((p) => { ids = addCaps(p, out); }); settle(); }
     setBusy(false);
-    if (ids.length) { toast(`Found ${ids.length} stretches of speech. Now type the words.`); focusLine(ids[0]); } else toast(out.length ? 'Those moments already have captions.' : 'No speech was found.');
+    if (ids.length) { toast(`Found ${ids.length} stretches of speech. Now type the words.`); made(); focusLine(ids[0]); } else toast(out.length ? 'Those moments already have captions.' : 'No speech was found.');
   };
   const words = async () => {
     setBusy(true);
@@ -157,10 +158,10 @@ export const Captions = () => {
   const add = () => { const t = player.now(); let id: string | undefined; edit((q) => { [id] = addCaps(q, [{ start: t, end: t + 2, text: '' }]); }); settle(); if (id) { select(id); setView('lines'); focusLine(id); } else toast('There is already a caption here.'); };
   return (
     <div className="px">
-      <div className="px-top px-line"><Chips items={[{ id: 'make', name: 'Make' }, ...(caps.length ? [{ id: 'lines' as const, name: `Lines ${caps.length}` }, { id: 'style' as const, name: 'Style' }] : [])]} value={view} onChange={(v) => setView(v as 'lines')} /><span className="grow" /><Btn small icon="plus" title="New caption at the playhead" onClick={add} /></div>
+      <div className="px-top px-line">{caps.length ? <><Chips items={[{ id: 'make', name: 'Make' }, { id: 'lines', name: `Lines ${caps.length}` }, { id: 'style', name: 'Style' }]} value={view} onChange={(v) => setView(v as 'lines')} /><span className="grow" /><Btn small icon="plus" title="New caption at the playhead" onClick={add} /></> : <Btn icon="plus" onClick={add}>New caption here</Btn>}</div>
       {view === 'make' && <>
         <TypeAlong />
-        <Auto />
+        <Auto made={() => setView('lines')} />
         <Section title="Subtitle file"><div className="row"><FilePick icon="upload" accept=".srt,.vtt,text/vtt,application/x-subrip,text/plain" onFiles={(f) => void load(f)}>Open a file</FilePick>{caps.length > 0 && <Btn icon="download" onClick={save}>Save as SRT</Btn>}</div></Section>
       </>}
       {view === 'lines' && <>

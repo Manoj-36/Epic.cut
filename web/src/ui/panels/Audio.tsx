@@ -29,7 +29,7 @@ const Shelf = ({ list, find }: { list: SoundInfo[]; find: string }) => {
     <>
       <label className="px-find"><Icon n="search" s={18} /><input type="search" value={q} placeholder={find} aria-label={find} onChange={(e) => setQ(e.target.value)} /></label>
       {!words.length && <Chips items={groups.map((x) => ({ id: x, name: x }))} value={g} onChange={setG} />}
-      <div className="px-list">{show.map((s) => <Row key={s.id} id={s.id} name={s.name} sub={`${s.group}, ${secs(s.dur)}${s.bpm ? `, ${s.bpm} beats a minute` : ''}`} onHear={() => void hear(s)} onAdd={() => void placeSound(s)} />)}</div>
+      <div className="px-list">{show.map((s) => <Row key={s.id} id={s.id} name={s.name} sub={`${s.group}, ${secs(s.dur)}${s.bpm ? `, ${s.bpm} BPM` : ''}`} onHear={() => void hear(s)} onAdd={() => void placeSound(s)} />)}</div>
       {!show.length && <Empty icon="search">Nothing matches. Try another word, such as rain, click or drums.</Empty>}
     </>
   );
@@ -83,7 +83,7 @@ export const Audio = () => {
   useEffect(() => () => quiet(), []);
   return (
     <div className="px">
-      <div className="px-top"><Tabs items={[{ id: 'music', name: 'Music' }, { id: 'sounds', name: 'Sounds' }, { id: 'record', name: 'Record' }, { id: 'files', name: 'Your files' }]} value={part} onChange={(v) => { quiet(); lastPart = v; setPart(v); }} /></div>
+      <div className="px-top"><Tabs items={[{ id: 'music', name: 'Music' }, { id: 'sounds', name: 'Sounds' }, { id: 'record', name: 'Record' }, { id: 'files', name: 'Yours' }]} value={part} onChange={(v) => { quiet(); lastPart = v; setPart(v); }} /></div>
       {part === 'music' ? <Shelf key="m" list={MUSIC} find="Find music" /> : part === 'sounds' ? <Shelf key="s" list={SOUNDS} find="Find a sound" /> : part === 'record' ? <Record /> : <Mine />}
       {part !== 'record' && part !== 'files' && <Hint>Made by Epic Cut on this device, free to use in any video.</Hint>}
     </div>

@@ -12,18 +12,19 @@ const loud = (c: Clip) => c.kind === 'audio' || c.kind === 'video';
 
 const Beats = ({ c }: { c: Clip }) => {
   const snd = useStore((s) => s.sound[c.assetId!]), marks = useStore((s) => s.project.markers.length), many = useStore((s) => (s.project.tracks.find((t) => t.kind === 'main')?.clips.length ?? 0) > 1);
-  const [every, setEvery] = useState('1');
+  const [every, setEvery] = useState('4');
   const on = beatsOf(c, snd?.beats ?? []), n = +every;
   if (!snd || (!snd.beats.length && !snd.peaks.length)) return <Hint>Still listening to this file.</Hint>;
   if (!snd.beats.length) return <Hint>No steady beat was found in this sound.</Hint>;
   return (
     <>
-      <div className="px-line"><span className="px-dim">{snd.bpm} beats a minute</span><span className="grow" /><Chips items={[{ id: '1', name: 'Every' }, { id: '2', name: '2nd' }, { id: '4', name: '4th' }]} value={every} onChange={setEvery} /></div>
+      <div className="px-line"><span className="px-dim">{snd.bpm} BPM</span><span className="grow" /><Chips items={[{ id: '1', name: 'All' }, { id: '2', name: '2nd' }, { id: '4', name: '4th' }]} value={every} onChange={setEvery} /></div>
       <div className="px-stack">
         <Btn icon="beats" onClick={() => { const add = on.filter((_, i) => i % n === 0); edit((p) => { p.markers = add; }); settle(); toast(`Marked ${add.length} beats on the timeline`); }}>Mark beats</Btn>
         <Btn icon="split" disabled={!many} onClick={() => { edit((p) => ops.cutToBeats(p, on, n)); settle(); toast('Every cut now lands on a beat'); }}>Cut clips to the beat</Btn>
         {marks > 0 && <Btn kind="ghost" onClick={() => { edit((p) => { p.markers = []; }); settle(); }}>Clear beat marks</Btn>}
       </div>
+      {many && <Hint>Cutting shortens each clip so the next one starts on the {n === 1 ? 'next' : n === 2 ? 'second' : 'fourth'} beat, about every {secs((n * 60) / snd.bpm)}.</Hint>}
       {!many && <Hint>Put two or more clips on the main track to cut them to the beat.</Hint>}
     </>
   );

@@ -19,7 +19,7 @@ const EffectTab = ({ c }: { c: Clip }) => <EffectPicker value={c.effect} amount=
 const TABS: Record<string, { name: string; icon: string; view: (p: { c: Clip }) => React.JSX.Element | null }> = {
   text: { name: 'Text', icon: 'text', view: Words }, basic: { name: 'Basic', icon: 'canvas', view: Basic }, speed: { name: 'Speed', icon: 'speed', view: Speed }, anim: { name: 'Animate', icon: 'anim', view: Animate },
   audio: { name: 'Sound', icon: 'volume', view: Sound }, adjust: { name: 'Adjust', icon: 'adjust', view: AdjustTab }, filter: { name: 'Filter', icon: 'filters', view: FilterTab }, effect: { name: 'Effect', icon: 'effects', view: EffectTab },
-  cutout: { name: 'Cut out', icon: 'cutout', view: CutoutTab }, mask: { name: 'Mask', icon: 'mask', view: MaskTab }, chroma: { name: 'Key', icon: 'chroma', view: ChromaTab },
+  cutout: { name: 'Cut out', icon: 'cutout', view: CutoutTab }, mask: { name: 'Mask', icon: 'mask', view: MaskTab }, chroma: { name: 'Chroma', icon: 'chroma', view: ChromaTab },
 };
 const FOR: Record<Clip['kind'], string[]> = {
   video: ['basic', 'speed', 'anim', 'audio', 'adjust', 'filter', 'effect', 'cutout', 'mask', 'chroma'],

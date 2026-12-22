@@ -9,7 +9,7 @@ import { DPR, useSeen } from './shared.tsx';
 
 let work: HTMLCanvasElement | null = null;
 /** Paints styled text centred in a canvas, as large as fits. */
-export const paintText = (cv: HTMLCanvasElement, st: TextStyle, loop = '', local = 1.2, W = 1080) => {
+export const paintText = (cv: HTMLCanvasElement, st: TextStyle, loop = '', local = loop === 'wordpop' ? 2.9 : 1.2, W = 1080) => {
   const w = cv.width, h = cv.height, x = cv.getContext('2d')!;
   const L1 = layoutText({ ...st, size: 100 }, W), k = Math.min((w * 0.98) / (L1.w + L1.pad), (h * 0.96) / (L1.h + L1.pad), (h * 0.5) / 100);
   const L = layoutText({ ...st, size: 100 }, W, k), c = newClip('text', { text: st, animLoop: loop, dur: 3 });
