@@ -64,8 +64,9 @@ export const placeWords = (cs: Clip[], heard: { asset: string; words: Word[] }[]
 
 let w: Worker | null = null, bye = 0, jobs = 0, on: ((m: FromSpeech) => void) | null = null;
 const send = (m: ToSpeech, tr: Transferable[] = []) => w?.postMessage(m, tr);
-/** Memory a browser tab can be expected to give a model on this device. A guess by class; browsers do not tell. */
-const memory = () => { const t = player.device?.tier ?? 'mid', mb = { low: 500, mid: 1200, high: 4000 }[t]; return isApple() ? Math.min(mb, 1000) : mb; };
+/** Memory a browser tab can be expected to give a model on this device. A guess: iPhones tell nothing and close tabs that take
+ *  too much, others tell their memory roughly, and for the rest the device class has to do. */
+const memory = () => { const d = player.device, gb = d?.memory ?? { low: 2, mid: 4, high: 8 }[d?.tier ?? 'mid']; return isApple() ? 1000 : gb <= 2 ? 500 : gb <= 4 ? 1200 : 4000; };
 const wake = () => {
   clearTimeout(bye);
   if (w) return;

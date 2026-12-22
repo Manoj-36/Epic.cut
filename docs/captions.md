@@ -17,7 +17,7 @@ node tools/speech-pack.mjs tools/speech/english-base.json --from=/path/to/epic-c
 
 Those errors are the README's (FLEURS, clean read speech, native engine), not measured again with this code: there is no recorded speech in an Indian language on the test machine. Real videos will be worse. Both models are Apache 2.0; the spelling files need the credit to AI4Bharat Sangraha (CC BY 4.0), which stands under "About this model". The larger 1B model is more accurate, but it is a 627 MB download and three times slower, so it has no recipe.
 
-What was checked here with the real models, on a computer voice speaking English: Whisper wrote 91 of 92 words right (1.1 % wrong). The 300M model, not yet held to Indian letters, wrote the English sentence with one wrong word. Its spelling search gives the same result as the delivered script.
+What was checked here with the real models, on a computer voice speaking English: Whisper wrote 91 of 92 words right (1.1 % wrong). The 300M model, not yet held to Indian letters, wrote the English sentence with one wrong word. Its spelling search gives the same result as the delivered script. In the browser, with the strict policy, English captions came out right from a video.
 
 ## Add a model
 
@@ -86,7 +86,7 @@ Everything is in `web/src/ai/speech`, starts when the Captions panel opens, and 
 ## Limits
 
 - WebGPU and real iPhones were not tried. The test machine has neither. If the graphics chip fails before the first word, the processor takes over.
-- Memory: the engine held 554 MB for the 300M model with a 7 s piece and 350 MB for Whisper base.en; the model file is in memory once more while it opens. The app lets iPhones try (limit 1000 MB) and refuses devices it classes as low (limit 500 MB). The first test on a real iPhone decides whether that is right.
+- Memory: the engine held 554 MB for the 300M model with pieces of up to 14 s and 350 MB for Whisper base.en; the model file is in memory once more while it opens. The app lets iPhones try (limit 1000 MB) and refuses the 300M model on phones that report 2 GB or less (limit 500 MB). The first test on a real iPhone decides whether that is right.
 - Speed: the README measured 1.6 s of work per second of sound for the 300M model with one thread. A one-minute video then takes over a minute and a half on a computer, longer on a phone without WebGPU.
 - In Indian languages only that language's own letters are written. English words inside Kannada come out in Kannada letters or badly, and a video that is all English needs English chosen.
 - One processor thread, unless the host sends the headers for an isolated page.
