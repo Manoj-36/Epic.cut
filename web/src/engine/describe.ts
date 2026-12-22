@@ -70,9 +70,10 @@ export const describe = (s: Seen, trace?: (...x: unknown[]) => void): Omit<Study
   for (const { a, b } of st.joined) if (!cuts.some((c) => Math.abs(c.b - b) < 3)) cuts = [...cuts, { a, b, at: f[b].t, dur: 0, id: '' }].sort((p, q) => p.a - q.a); else for (const c of cuts) if (Math.abs(c.b - b) < 3) st.drop.delete(c.b);
   // Strips that follow each other within a blink and fill the frame in order are one wipe, not panels.
   for (const up of [true, false]) {
-    const strips = st.layers.filter((l) => !l.anim && (up ? l.r.x1 - l.r.x0 > z.w * 0.96 : l.r.y1 - l.r.y0 > z.h * 0.96)), lo = (l: { r: Rect }) => (up ? l.r.y0 : l.r.x0), side = (l: { r: Rect }) => (up ? l.r.y1 - l.r.y0 : l.r.x1 - l.r.x0);
+    const strips = st.layers.filter((l) => (up ? l.r.x1 - l.r.x0 > z.w * 0.96 : l.r.y1 - l.r.y0 > z.h * 0.96)), lo = (l: { r: Rect }) => (up ? l.r.y0 : l.r.x0), side = (l: { r: Rect }) => (up ? l.r.y1 - l.r.y0 : l.r.x1 - l.r.x0);
     for (let i = 0; i < strips.length; i++) {
-      const run = [strips[i]]; while (i + 1 < strips.length && strips[i + 1].a > strips[i].a && (strips[i + 1].a - strips[i].a) / fps < 0.09) run.push(strips[++i]);
+      const run = [strips[i]]; while (i + 1 < strips.length && strips[i + 1].a > strips[i].a && (strips[i + 1].a - strips[i].a) / fps < 0.14) run.push(strips[++i]);
+      if (run.length > 2 && median(run.slice(1).map((l, k) => l.a - run[k].a)) / fps >= 0.09) continue;
       const way = Math.sign(lo(run[run.length - 1]) - lo(run[0]));
       if (run.length < 3 || run.some((l, k) => k && Math.sign(lo(l) - lo(run[k - 1])) !== way) || Math.max(...run.map((l) => lo(l) + side(l))) - Math.min(...run.map(lo)) < (up ? z.h : z.w) * 0.7) continue;
       const a = run[0].a - 1, b = run[run.length - 1].a; st.layers = st.layers.filter((l) => !run.includes(l)); trace?.('wipe', f[a].t, f[b].t);
