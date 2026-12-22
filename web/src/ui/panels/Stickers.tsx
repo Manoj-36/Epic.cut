@@ -15,7 +15,7 @@ const Shape = ({ id, color }: { id: string; color: string }) => {
   useEffect(() => { if (!on || !r.current) return; const S = 160, w = document.createElement('canvas'); w.width = w.height = S; drawSticker(w.getContext('2d')!, `shape:${id}:${color}`, S); const x = r.current.getContext('2d')!; x.clearRect(0, 0, r.current.width, r.current.height); x.drawImage(w, 0, 0, r.current.width, r.current.height); }, [on, id, color]);
   return <canvas ref={r} width={46 * DPR()} height={46 * DPR()} aria-hidden="true" />;
 };
-const COLORS = ['#ffffff', '#141414', '#ff6a4d', '#ffd23f', '#3fcf8e', '#4d8be0', '#c64c84'];
+const COLORS = ['#ffffff', '#141414', '#ff6a3d', '#ffd23f', '#3fcf8e', '#4d8be0', '#c64c84'];
 let lastColor = COLORS[0], lastCat = 'shapes';
 
 export const Stickers = () => {

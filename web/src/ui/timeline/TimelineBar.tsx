@@ -37,10 +37,10 @@ export const TimelineBar = () => {
       <Btn small icon="freeze" title="Freeze the frame under the playhead" disabled={any === '1' && !video} onClick={act.freeze} />
       <Btn small icon="reverse" title="Reverse" disabled={!video} onClick={act.reverse} />
       <Btn small icon="detach" title="Detach sound from the video" disabled={sound === '0'} onClick={act.detach} />
-      <Btn small icon="key" title="Marker at the playhead (M)" onClick={toggleMarker} />
+      <Btn small icon="marker" title="Marker at the playhead (M)" onClick={toggleMarker} />
       <i />
       <Btn small icon="brush" title="Copy the look of the clip (Ctrl Alt C)" disabled={any === '0'} onClick={copyLook} />
-      <Btn small icon="replace" title="Paste the look on the selected clips (Ctrl Alt V)" disabled={any === '0' || !looks} onClick={askLook} />
+      <Btn small icon="lookOn" title="Paste the look on the selected clips (Ctrl Alt V)" disabled={any === '0' || !looks} onClick={askLook} />
       <span className="grow" />
       <Btn small icon="link" title={`Linked clips are ${linked ? 'on: texts, sounds and overlays follow the main clip under them' : 'off'} (L)`} on={linked} onClick={() => flipProject('linked')} />
       <Btn small icon="pack" title={`The main track ${gaps ? 'may have gaps' : 'closes its gaps'} (P)`} on={!gaps} onClick={() => flipProject('gaps')} />

@@ -1,4 +1,4 @@
-// The preview: the engine's canvas fitted to the project's shape, a soft glow behind it, and the handles on top.
+// The preview: the engine's canvas fitted to the project's shape, and the handles on top.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { findClip } from '../../core/model.ts';
 import { Icon } from '../icons.tsx';
@@ -26,7 +26,7 @@ export const Stage = () => {
   useEffect(() => {
     const h = root.current!, q = <T extends HTMLElement = HTMLElement>(s: string) => h.querySelector<T>(s)!, all = (s: string) => [...h.querySelectorAll<HTMLElement>(s)];
     q('.st-frame').prepend(player.canvas);
-    const v = new StageView({ host: h, frame: q('.st-frame'), glow: q<HTMLCanvasElement>('.st-glow'), layer: q('.st-layer'), box: q('.st-box'), dots: CORNERS.map((c) => q(`.st-dot.d-${c}`)), rot: q('.st-rot'), gx: q('.st-gx'), gy: q('.st-gy'), tip: q('.st-tip'), mask: q('.st-mask'), maskDots: all('.st-mdot'), crop: q('.st-crop'), cropBox: q('.st-cropbox'), loupe: q('.st-loupe') },
+    const v = new StageView({ host: h, frame: q('.st-frame'), layer: q('.st-layer'), box: q('.st-box'), dots: CORNERS.map((c) => q(`.st-dot.d-${c}`)), rot: q('.st-rot'), gx: q('.st-gx'), gy: q('.st-gy'), tip: q('.st-tip'), mask: q('.st-mask'), maskDots: all('.st-mdot'), crop: q('.st-crop'), cropBox: q('.st-cropbox'), loupe: q('.st-loupe') },
       (id) => { if (isPhone()) set({ sheet: 'i:text', inspect: 'text' }); else { set({ inspect: 'text' }); setTyping(id); } });
     view.current = v;
     return () => { v.close(); view.current = null; };
@@ -34,7 +34,6 @@ export const Stage = () => {
   useLayoutEffect(() => { view.current?.relayout(); }, [full]);
   return (
     <div className={`stage${full ? ' full' : ''}${blank ? ' blank' : ''}`} ref={root}>
-      <canvas className="st-glow" width={24} height={24} aria-hidden="true" />
       <div className="st-frame"><i className="st-gx" /><i className="st-gy" /></div>
       <div className="st-layer">
         <div className="st-box"><div className="st-mask"><i className="st-mdot" data-h="msize" /><i className="st-mdot rot" data-h="mrot"><Icon n="rotate" s={15} /></i></div></div>

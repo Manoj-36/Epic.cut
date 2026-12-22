@@ -267,12 +267,12 @@ export class TimelineView {
       if (hx && hx[2] === y && this.packed === 0 && !mv) handles(q, hx[1], hx[2], hx[3], hx[4], g?.m === 'trim' ? g.edge : null);
       if (main && !mv && g?.m !== 'trim' && this.packed === 0) for (let i = Math.max(1, lo); i < cs.length; i++) {
         const x = this.X(this.shown(cs[i])); if (x > x1 + 60) break;
-        if (this.cutShown(cs, i)) cut(q, cs[i], x, y, r.h, this.hover?.k === 'cut' && this.hover.id === cs[i].id);
+        if (this.cutShown(cs, i)) cut(q, cs[i], x, y, r.h, this.hover?.k === 'cut' && this.hover.id === cs[i].id, sel.has(cs[i].id) || sel.has(cs[i - 1].id));
       }
     }
     if (mv) this.paintMove(q, mv);
     if (this.drop) { const m = this.rows.find((r) => r.kind === 'main')!, x = this.X(this.drop.t); c.fillStyle = C.hot; if (this.drop.main) { const y = this.rowY(m); c.fillRect(x - 1.5, y - 4, 3, m.h + 8); } else c.fillRect(x - 1, this.rh, 2, H); }
-    if (g?.m === 'marquee') { const pt = this.first()!, xa = this.X(g.t0), ya = g.y0 - this.sy; c.fillStyle = 'rgba(255,106,77,.12)'; c.strokeStyle = C.hot; c.lineWidth = 1; c.beginPath(); c.rect(Math.min(xa, pt.x), Math.min(ya, pt.y), Math.abs(pt.x - xa), Math.abs(pt.y - ya)); c.fill(); c.stroke(); }
+    if (g?.m === 'marquee') { const pt = this.first()!, xa = this.X(g.t0), ya = g.y0 - this.sy; c.fillStyle = C.hotSoft; c.strokeStyle = C.hot; c.lineWidth = 1; c.beginPath(); c.rect(Math.min(xa, pt.x), Math.min(ya, pt.y), Math.abs(pt.x - xa), Math.abs(pt.y - ya)); c.fill(); c.stroke(); }
     c.restore();
     ruler(q, (t) => this.X(t), (x) => this.T(x), this.rh, this.dur);
     for (const t of p.markers) { const x = this.X(t); if (x > x0 - 8 && x < x1 + 8) { marker(c, x, this.rh - 11); } }
@@ -305,7 +305,7 @@ export class TimelineView {
       for (const r of this.rows) for (const k of r.track.clips) if (g.skip.has(k.id)) ghost(k, k.start + g.to.dt, this.rowY(r) - 2, r.h);
       return;
     }
-    if (g.to.k === 'main') { const m = this.rows.find((r) => r.kind === 'main')!, y = this.rowY(m), t = this.aimGap; c.fillStyle = 'rgba(255,106,77,.16)'; c.strokeStyle = C.hot; c.lineWidth = 1.5; c.beginPath(); c.roundRect(this.X(t), y, Math.max(3, g.clip.dur * this.zoom), m.h, 7); c.fill(); c.stroke(); }
+    if (g.to.k === 'main') { const m = this.rows.find((r) => r.kind === 'main')!, y = this.rowY(m), t = this.aimGap; c.fillStyle = C.hotSoft; c.strokeStyle = C.hot; c.lineWidth = 1.5; c.beginPath(); c.roundRect(this.X(t), y, Math.max(3, g.clip.dur * this.zoom), m.h, 7); c.fill(); c.stroke(); }
     if (g.to.k === 'new') { c.fillStyle = C.hot; c.beginPath(); c.roundRect(Math.max(q.x0, this.X(0)), g.to.y - 1.5, q.x1, 3, 1.5); c.fill(); }
     const h = this.rows.find((r) => r.track.clips.some((k) => k.id === g.id))!.h;
     ghost(findClip(p, g.id)!.clip, g.at, g.y, h);
