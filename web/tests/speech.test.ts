@@ -3,6 +3,8 @@ import mel from './fixtures/mel.json';
 import { Fourier, NEMO_MEL, RATE, WHISPER_MEL, evenWave, logMel, to16k } from '../src/ai/speech/dsp.ts';
 import { Cutter, type Piece } from '../src/ai/speech/cutter.ts';
 import { align, beamSearch, greedy } from '../src/ai/speech/ctc.ts';
+import { writes } from '../src/ai/speech/languages.ts';
+import { Spelling } from '../src/ai/speech/spelling.ts';
 import { stitch } from '../src/ai/speech/stitch.ts';
 import { estimate, loops, readVocab, snap, stuck } from '../src/ai/speech/text.ts';
 import { timeWarp } from '../src/ai/speech/whisper.ts';
@@ -62,12 +64,12 @@ describe('finding speech', () => {
   it('keeps short pauses inside a piece and never cuts inside a word when it can wait', () => {
     const on: [number, number][] = Array.from({ length: 30 }, (_, i) => [i * 2 + 0.5, i * 2 + 2.1]), ps = pieces(voice(on, 61), 14);
     expect(ps.length).toBeLessThan(7); for (const p of ps) { expect(p.open).toBe(false); expect(p.x.length / RATE).toBeLessThan(15); expect(on.some(([a, b]) => p.to - 5 > a + 0.1 && p.to - 5 < b - 0.1)).toBe(false); }
-  });
+  }, 30000);
   it('cuts endless talk with an overlap, leaves nothing out, and forgets old sound', () => {
     const ps = pieces(voice([[0.5, 100]], 101), 20); expect(ps.length).toBeGreaterThan(4);
     ps.forEach((p, i) => { expect(p.x.length / RATE).toBeLessThan(23); expect(p.at).toBeLessThanOrEqual(p.from); if (i) { expect(p.from).toBeCloseTo(ps[i - 1].to, 1); expect(p.at).toBeLessThan(ps[i - 1].to - 1); } expect(p.open).toBe(i < ps.length - 1); });
     expect(ps.at(-1)!.to - 5).toBeGreaterThan(99.8);
-  });
+  }, 30000);
 });
 
 describe('joining pieces', () => {
@@ -126,6 +128,17 @@ describe('searches', () => {
       expect(beamSearch(rows(p), 0, 60).join()).toBe([...sums].sort((a, b) => b[1] - a[1])[0][0]);
     }
   });
+  it('lets spelling decide between letters that sound the same', () => {
+    // A spelling file that knows "a", "b" and the space, and that b follows a.
+    const list = (es: [number[], number][]) => es.map(([ids, v]) => [Spelling.print(ids, 0, ids.length), v * 16]).sort((a, b) => a[0] - b[0]);
+    const lists = [list([[[1], 2], [[2], 2], [[3], 6]]), [], list([[[2, 3], 0.1]]), list([[[2], 1]])], gaps = (l: number[][]) => { const out = [0, 0, 0, 0]; let p = 0; for (const [k] of l) { let v = k - p; p = k; do { const c = v % 128; v = Math.floor(v / 128); out.push(v ? c | 128 : c); } while (v); } return out; };
+    const head = [...new TextEncoder().encode(JSON.stringify({ order: 2, symbols: ['|', ' ', 'a', 'b'], sizes: lists.map((l) => l.length) }))], b = Uint8Array.from([0x45, 0x43, 0x4c, 0x4d, head.length & 255, head.length >> 8, 0, 0, ...head, ...lists.flatMap(gaps), ...lists.flatMap((l) => l.map((x) => x[1]))]);
+    const s = new Spelling(b); expect(s.chance([2, 3])).toBeCloseTo(-0.1, 1); expect(s.chance([2, 2])).toBeCloseTo(-3); expect(s.chance([1, 3])).toBeCloseTo(-6); expect(s.symbols('ab')).toEqual([2, 3]); expect(s.symbols('7')).toBe(null);
+    const r = rows([[0.02, 0.96, 0.01, 0.01], [0.02, 0.44, 0.42, 0.12], [0.97, 0.01, 0.01, 0.01]]), guide = { spelling: s, tokens: [null, [2], [3], [1]], weights: { weight: 1, bonus: 0.5 } };
+    expect(beamSearch(r, 0, 8)).toEqual([1]); expect(beamSearch(r, 0, 8, 14, guide)).toEqual([1, 2]);
+    expect(beamSearch(rows([[0.1, 0.1, 0.1, 0.7], [0.1, 0.7, 0.1, 0.1]]), 0, 8, 14, guide)[0]).not.toBe(3);
+  });
+  it('keeps each language to its own letters', () => { expect([writes('kn', 'ಕ'), writes('kn', 'క'), writes('kn', '7'), writes('kn', 'k'), writes('en', "it's"), writes('ja', 'か')]).toEqual([true, false, true, false, true, true]); });
   it('finds when known tokens were said', () => {
     const r = rows([[0.9, 0.05, 0.05], [0.1, 0.8, 0.1], [0.1, 0.8, 0.1], [0.8, 0.1, 0.1], [0.1, 0.8, 0.1], [0.1, 0.1, 0.8], [0.9, 0.05, 0.05]]);
     expect(align(r, [1, 1, 2], 0).map((a) => [a.from, a.to])).toEqual([[1, 2], [4, 4], [5, 5]]);

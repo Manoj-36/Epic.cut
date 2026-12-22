@@ -17,3 +17,7 @@ export const MORE: Lang[] = [
   { id: 'id', own: 'Bahasa Indonesia', name: 'Indonesian' }, { id: 'ja', own: '日本語', name: 'Japanese' }, { id: 'ko', own: '한국어', name: 'Korean' }, { id: 'zh', own: '中文', name: 'Chinese' }, { id: 'ru', own: 'Русский', name: 'Russian' },
 ];
 export const langOf = (id: string): Lang => [...LANGS, ...MORE].find((l) => l.id === id) ?? { id, own: id, name: id };
+
+/** Where each language's letters are, for models with one alphabet for all: a Kannada caption must not get a Telugu letter because it sounds the same. */
+const LETTERS: Record<string, string> = { kn: '\u0c80-\u0cff', ta: '\u0b80-\u0bff', te: '\u0c00-\u0c7f', ml: '\u0d00-\u0d7f', hi: '\u0900-\u097f', mr: '\u0900-\u097f', bn: '\u0980-\u09ff', gu: '\u0a80-\u0aff', pa: '\u0a00-\u0a7f', or: '\u0b00-\u0b7f', en: 'a-zA-Z' };
+export const writes = (lang: string, s: string) => !LETTERS[lang] || new RegExp(`^[${LETTERS[lang]}।.,?!%0-9'-]+$`, 'u').test(s);

@@ -6,7 +6,9 @@ import { letters } from '../../core/script.ts';
 import type { Piece } from './cutter.ts';
 import { RATE, evenWave, logMel } from './dsp.ts';
 import { type Graph, type Graphs, floats, logSoftmax, topK } from './graphs.ts';
+import { writes } from './languages.ts';
 import type { CtcModel } from './manifest.ts';
+import { type Spelling, SPACE, type Weights } from './spelling.ts';
 import { snap } from './text.ts';
 import type { Heard, Hearing } from './whisper.ts';
 
@@ -19,26 +21,35 @@ export const greedy = (rows: Float32Array[], blank: number): number[] => {
   return out;
 };
 
+/** Judges texts by their spelling while they are searched for. `tokens`: what each column writes, null for what it does not know. */
+export interface Guide { spelling: Spelling; tokens: (number[] | null)[]; weights: Weights }
+interface Text { id: number; up: Text | null; next: Map<number, Text>; ctx: number[]; extra: number; b: number; n: number; nb: number; nn: number } // b, n: chance of ending in a blank, or in the last token
 /** Adds up all the ways of saying the same text before choosing, which now and then beats the most likely single way. */
-export const beamSearch = (rows: Float32Array[], blank: number, width: number, choices = 14): number[] => {
-  interface B { ids: number[]; b: number; n: number } // chance of ending in a blank, or in the last token
-  let beams = new Map<string, B>([['', { ids: [], b: 0, n: -Infinity }]]);
+export const beamSearch = (rows: Float32Array[], blank: number, width: number, choices = 14, guide?: Guide): number[] => {
+  const none = -Infinity, text = (id: number, up: Text | null, ctx: number[], extra: number): Text => ({ id, up, next: new Map(), ctx, extra, b: none, n: none, nb: none, nn: none });
+  const longer = (x: Text, c: number) => { let y = x.next.get(c); if (!y) { const g = guide?.spelling.add(x.ctx, guide.tokens[c], guide.weights); y = text(c, x, g?.after ?? x.ctx, x.extra + (g?.score ?? 0)); x.next.set(c, y); } return y; };
+  const space = (c: number) => { const t = guide?.tokens[c]; return !!t && t.length === 1 && t[0] === SPACE; }, worth = (x: Text) => add(x.b, x.n) + x.extra, root = text(-1, null, [SPACE], 0);
+  root.b = 0;
+  let beams = [root];
   for (const r of rows) {
-    const next = new Map<string, B>(), at = (key: string, ids: () => number[]) => { let x = next.get(key); if (!x) { x = { ids: ids(), b: -Infinity, n: -Infinity }; next.set(key, x); } return x; };
-    const top = topK(r, choices).filter(([, v], i) => i < 2 || v > -9);
-    if (!top.some(([i]) => i === blank)) top.push([blank, r[blank]]);
-    for (const [key, x] of beams) {
-      const all = add(x.b, x.n), last = x.ids[x.ids.length - 1];
+    const top = topK(r, choices).filter(([, v], i) => i < 2 || v > -9), next = new Set<Text>();
+    for (const x of beams) {
+      const all = add(x.b, x.n);
+      x.nb = add(x.nb, all + r[blank]); next.add(x);
       for (const [c, v] of top) {
-        if (c === blank) { const s = at(key, () => x.ids); s.b = add(s.b, all + v); continue; }
-        if (c === last) { const s = at(key, () => x.ids); s.n = add(s.n, x.n + v); }
-        const from = c === last ? x.b : all;
-        if (from > -Infinity) { const s = at(`${key},${c}`, () => [...x.ids, c]); s.n = add(s.n, from + v); }
+        if (c === blank || (space(c) && (!x.up || space(x.id)))) continue; // never two spaces, nor one at the front
+        if (c === x.id) x.nn = add(x.nn, x.n + v);
+        const from = c === x.id ? x.b : all;
+        if (from > none) { const y = longer(x, c); y.nn = add(y.nn, from + v); next.add(y); }
       }
     }
-    beams = new Map([...next].sort((a, b) => add(b[1].b, b[1].n) - add(a[1].b, a[1].n)).slice(0, width));
+    beams = [...next];
+    for (const x of beams) { x.b = x.nb; x.n = x.nn; x.nb = x.nn = none; }
+    if (beams.length > width) { beams.sort((a, b) => worth(b) - worth(a)); for (const x of beams.splice(width)) x.b = x.n = none; }
   }
-  return [...beams.values()][0].ids;
+  const out: number[] = [];
+  for (let x: Text | null = beams.reduce((a, b) => (worth(b) > worth(a) ? b : a)); x?.up; x = x.up) out.unshift(x.id);
+  return out;
 };
 
 /** When a known row of tokens was said: the best path through the moments. Returns [first, last] frame of each, and how sure. */
@@ -65,8 +76,15 @@ export const align = (rows: Float32Array[], ids: number[], blank: number): { fro
 
 export class Ctc implements Hearing {
   batch: number;
-  private g: Graphs; private m: CtcModel; private vocab: Map<number, string>;
-  constructor(g: Graphs, m: CtcModel, vocab: Map<number, string>) { this.g = g; this.m = m; this.vocab = vocab; this.batch = g.tight && m.files.head ? 6 : 1; }
+  private g: Graphs; private m: CtcModel; private vocab: Map<number, string>; private guide?: Guide;
+  /** Columns a language may not use, when all languages share one alphabet. */
+  private never: number[] = [];
+  constructor(g: Graphs, m: CtcModel, vocab: Map<number, string>, lang: string, spelling?: Spelling) {
+    this.g = g; this.m = m; this.vocab = vocab; const { ctc } = m;
+    if (ctc.own) this.never = [...vocab].filter(([i, s]) => i !== ctc.blank && s !== ctc.space && !writes(lang, s.split(ctc.space).join(''))).map(([i]) => i);
+    if (spelling) this.guide = { spelling, tokens: Array.from({ length: Math.max(...vocab.keys()) + 1 }, (_, i) => spelling.symbols((vocab.get(i) ?? '').split(ctc.space).join(' '))), weights: ctc.spelling ?? { weight: 0.2, bonus: 0.4 } };
+    this.batch = g.tight && m.files.head ? 6 : 1;
+  }
 
   private feeds(g: Graph, p: Piece): Record<string, Tensor> {
     const { mel, ctc } = this.m, names = [...g.inputs.keys()], length = names.find((n) => /length|_len/.test(n)), mask = names.find((n) => /mask/.test(n)), main = names.find((n) => n !== length && n !== mask)!;
@@ -96,8 +114,8 @@ export class Ctc implements Hearing {
   /** From the table of guesses to timed words. */
   read(t: Float32Array, dims: readonly number[], p: Piece, lang: string, careful: boolean): Word[] {
     const { ctc } = this.m, V = dims[dims.length - 1], T = Math.min(dims[dims.length - 2], Math.ceil(p.x.length / RATE / ctc.frame) + 1), only = ctc.columns?.[lang]?.flatMap((c) => (Array.isArray(c) ? Array.from({ length: c[1] - c[0] }, (_, i) => c[0] + i) : [c]));
-    const rows = Array.from({ length: T }, (_, i) => logSoftmax(only ? Float32Array.from(only, (c) => t[i * V + c]) : t.subarray(i * V, (i + 1) * V)));
-    const width = careful ? 24 : ctc.beam ?? 8, ids = width > 1 ? beamSearch(rows, ctc.blank, width) : greedy(rows, ctc.blank), when = align(rows, ids, ctc.blank);
+    const rows = Array.from({ length: T }, (_, i) => { const r = only ? Float32Array.from(only, (c) => t[i * V + c]) : t.slice(i * V, (i + 1) * V); for (const c of this.never) r[c] = -Infinity; return logSoftmax(r); });
+    const width = careful ? 32 : ctc.beam ?? (this.guide ? 16 : 8), ids = width > 1 || this.guide ? beamSearch(rows, ctc.blank, width, 14, this.guide) : greedy(rows, ctc.blank), when = align(rows, ids, ctc.blank);
     const ws: { text: string; from: number; to: number; lp: number; n: number }[] = [], drop = new Set(ctc.drop ?? ['<unk>', '[UNK]', '<s>', '</s>', '<pad>', '[PAD]']);
     let fresh = true;
     ids.forEach((id, i) => {

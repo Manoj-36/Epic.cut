@@ -35,7 +35,7 @@ export interface WhisperModel extends Base {
 }
 export interface CtcModel extends Base {
   type: 'ctc';
-  /** model (or encoder and head), and vocab. */
+  /** model (or encoder and head), vocab, and if there is one a spelling file per language, "spelling.kn". */
   mel?: MelRecipe; // missing: the graph takes the wave itself
   ctc: {
     blank: number;
@@ -43,6 +43,8 @@ export interface CtcModel extends Base {
     frame: number; // seconds per output step
     even?: boolean; // wave input is brought to mean 0 and deviation 1
     columns?: Record<string, number[] | [number, number][]>; // which outputs belong to a language: [from, to) ranges
+    own?: boolean; // one alphabet for all languages: only the letters of the chosen one may be written
+    spelling?: { weight: number; bonus: number }; // how much the spelling file counts, by default 0.2 and 0.4
     beam?: number;
     drop?: string[]; // tokens that are not text, such as "<unk>"
   };
@@ -50,8 +52,9 @@ export interface CtcModel extends Base {
 export type SpeechModel = WhisperModel | CtcModel;
 export interface Manifest { v: 1; models: SpeechModel[] }
 
-export const sizeOf = (m: SpeechModel) => Object.values(m.files).reduce((n, f) => n + f.parts.reduce((k, p) => k + p.size, 0), 0);
-export const partsOf = (m: SpeechModel) => Object.values(m.files).flatMap((f) => f.parts);
+/** Every part of a model, or only what one language of it needs: spelling files of other languages are left out. */
+export const partsOf = (m: SpeechModel, lang?: string) => Object.entries(m.files).filter(([k]) => !lang || !k.startsWith('spelling.') || k === `spelling.${lang}`).flatMap(([, f]) => f.parts);
+export const sizeOf = (m: SpeechModel, lang?: string) => partsOf(m, lang).reduce((n, p) => n + p.size, 0);
 
 /** Refuses a list that would fail later in a way nobody could explain. */
 export const readManifest = (raw: unknown): Manifest => {
@@ -64,7 +67,7 @@ export const readManifest = (raw: unknown): Manifest => {
     const need = x.type === 'whisper' ? ['encoder', 'decoder', 'tokenizer'] : x.files?.model ? ['model', 'vocab'] : ['encoder', 'head', 'vocab'];
     for (const f of need) if (!x.files?.[f]?.parts?.length) throw bad(`the file "${f}" is missing`);
     for (const p of partsOf(x)) if (!/^[\w./-]+$/.test(p.path) || p.path.includes('..') || !(p.size > 0) || !/^[0-9a-f]{64}$/.test(p.sha256)) throw bad(`a part is not described properly: ${p.path}`);
-    if (x.type === 'whisper' ? !x.mel : typeof x.ctc?.blank !== 'number' || !(x.ctc.frame > 0) || !x.ctc.space) throw bad('its settings are not complete');
+    if (x.type === 'whisper' ? !x.mel : typeof x.ctc?.blank !== 'number' || !(x.ctc.frame > 0) || typeof x.ctc.space !== 'string' || !x.ctc.space) throw bad('its settings are not complete');
     if (x.sampleRate !== 16000) throw bad('only 16 kHz models work');
   }
   return m;
@@ -81,5 +84,5 @@ export const pick = (m: Manifest, lang: string, dev: Reach): Choice => {
   const fit = chip.filter((x) => x.memoryMB <= dev.memoryMB);
   if (!fit.length) return { model: null, why: 'memory' };
   const err = (x: SpeechModel) => { const s = x.scores?.[lang]; return s ? (s.cer ?? s.wer / 4) : 9; };
-  return { model: fit.sort((a, b) => err(a) - err(b) || sizeOf(a) - sizeOf(b))[0] };
+  return { model: fit.sort((a, b) => err(a) - err(b) || sizeOf(a, lang) - sizeOf(b, lang))[0] };
 };

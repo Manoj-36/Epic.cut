@@ -22,8 +22,8 @@ const useGpu = (m: SpeechModel) => reach.webgpu && m.webgpu !== 'no';
 const state = async (lang: string): Promise<LangState> => {
   const c = pick(list, lang, reach);
   if (!c.model) return { lang, why: c.why };
-  const m = c.model, rt = RUNTIME[useGpu(m) ? 'gpu' : 'cpu'], left = (await shelf.missing(partsOf(m))).reduce((n, p) => n + p.size, 0) + ((await shelf.has(rt.url.split('/').pop()!)) ? 0 : rt.size);
-  return { lang, model: { id: m.id, name: m.name, licence: m.licence, precision: m.precision, size: sizeOf(m), left, score: m.scores?.[lang] } };
+  const m = c.model, rt = RUNTIME[useGpu(m) ? 'gpu' : 'cpu'], left = (await shelf.missing(partsOf(m, lang))).reduce((n, p) => n + p.size, 0) + ((await shelf.has(rt.url.split('/').pop()!)) ? 0 : rt.size);
+  return { lang, model: { id: m.id, name: m.name, licence: m.licence, precision: m.precision, size: sizeOf(m, lang), left, score: m.scores?.[lang] } };
 };
 const tell = async () => post({ type: 'seen', gpu: reach.webgpu, langs: await Promise.all([...new Set([...LANGS.map((l) => l.id), ...list.models.flatMap((m) => m.languages)])].map(state)) });
 
@@ -62,7 +62,7 @@ const start = async (m: Extract<ToSpeech, { type: 'start' }>) => {
   let got = 0, said = 0;
   const step = (n: number) => { got = n; if (performance.now() - said > 120) { said = performance.now(); post({ type: 'stage', id: m.id, stage: 'fetch', done: got, total: all }); } };
   if (all) post({ type: 'stage', id: m.id, stage: 'fetch', done: 0, total: all });
-  await shelf.fetch(partsOf(model), step);
+  await shelf.fetch(partsOf(model, m.lang), step);
   const before = got; let rt = 0;
   const ort = await load(gpu, (n) => { rt += n; step(before + rt); });
   post({ type: 'stage', id: m.id, stage: 'open', done: 0, total: 1 });
