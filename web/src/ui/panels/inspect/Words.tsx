@@ -53,8 +53,8 @@ export const Words = ({ c }: { c: Clip }) => {
           <span className="grow" />
           {(['left', 'center', 'right'] as const).map((a) => <GBtn key={a} n={`align${a}`} title={`Line up ${a === 'center' ? 'in the middle' : a}`} on={t.align === a} onClick={() => setText({ align: a })} />)}
         </div>
-        <div className="px-fonts">{[...own.map((x) => ({ id: ownFont(x.id), name: x.name })), ...FONTS].map((f) => <button type="button" key={f.id} className={t.font === f.id ? 'on' : ''} aria-pressed={t.font === f.id} style={{ fontFamily: `"${f.id}"`, fontWeight: 700 }} onClick={() => setText({ font: f.id })}>{f.name}{fontId(f.id) && <small style={{ display: 'block', fontWeight: 400, overflow: 'hidden', whiteSpace: 'nowrap' }} aria-hidden="true">{t.text.trim().slice(0, 14)}</small>}</button>)}</div>
         <FontNote font={t.font} text={t.text} own={own} />
+        <div className="px-fonts">{[...own.map((x) => ({ id: ownFont(x.id), name: x.name })), ...FONTS].map((f) => <button type="button" key={f.id} className={t.font === f.id ? 'on' : ''} aria-pressed={t.font === f.id} style={{ fontFamily: `"${f.id}"`, fontWeight: 700 }} onClick={() => setText({ font: f.id })}>{f.name}{fontId(f.id) && <small style={{ display: 'block', fontWeight: 400, overflow: 'hidden', whiteSpace: 'nowrap' }} aria-hidden="true">{t.text.trim().slice(0, 14)}</small>}</button>)}</div>
         <div className="px-line"><FilePick icon="plus" small accept=".ttf,.otf,.woff,.woff2,font/*" multiple onFiles={(f) => void bringFont(f)}>Add a font file</FilePick></div>
         <KeySlider c={c} prop="text.size" label="Size" min={16} max={400} step={1} reset={88} fmt={(v) => String(Math.round(v))} parse={parseFloat} />
         <Slider label="Weight" value={t.weight} min={100} max={900} step={100} reset={700} fmt={String} parse={(v) => Math.round(parseFloat(v) / 100) * 100} onChange={(v) => setText({ weight: v }, 'weight')} />

@@ -65,8 +65,9 @@ const BY: { id: By; name: string }[] = [{ id: 'letter', name: 'Letters' }, { id:
 const ORDER: { id: Order; name: string }[] = [{ id: 'forward', name: 'Start to end' }, { id: 'backward', name: 'End to start' }, { id: 'middle', name: 'From the middle' }, { id: 'ends', name: 'From both ends' }, { id: 'mixed', name: 'Mixed' }];
 /** How a move runs through the lines, words or letters of a text. */
 const Pieces = ({ c, slot, id }: { c: Clip; slot: Slot; id: string }) => {
-  const s = setOf(id, c.pieces?.[slot]), tune = (o: PieceSet, live = false) => (live ? (f: (q: Clip) => void) => change(f, `pieces-${slot}`) : once)((q: Clip) => { q.pieces = { ...q.pieces, [slot]: { ...setOf(id, q.pieces?.[slot]), ...o } }; });
+  const [open, setOpen] = useState(false), s = setOf(id, c.pieces?.[slot]), tune = (o: PieceSet, live = false) => (live ? (f: (q: Clip) => void) => change(f, `pieces-${slot}`) : once)((q: Clip) => { q.pieces = { ...q.pieces, [slot]: { ...setOf(id, q.pieces?.[slot]), ...o } }; });
   const last = useMemo(() => layoutText(c.text!, 1080).units(s.by, s.order).last, [c.text, s.by, s.order]), len = slot === 'in' ? c.animInDur : c.animOutDur;
+  if (!open) return <div className="px-line"><Btn small icon="adjust" onClick={() => setOpen(true)}>Fine-tune</Btn></div>;
   return (
     <>
       <div className="px-line" role="group" aria-label="Moves by"><Chips items={BY} value={s.by} onChange={(v) => tune({ by: v as By })} /></div>
