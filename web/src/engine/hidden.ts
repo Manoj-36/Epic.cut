@@ -26,7 +26,7 @@ export const cover = (p: Project, t: number): Cover | null => {
     for (const c of tk.clips) {
       if (c.start > t) break;
       const until = clipEnd(c) - (c.animOut ? Math.min(c.animOutDur, c.dur) : 0);
-      if (t < until && t >= c.start + (c.animIn ? Math.min(c.animInDur, c.dur) : 0) && !(c as Clip & { off?: boolean }).off && fills(p, c)) return { c, until };
+      if (t < until && t >= c.start + (c.animIn ? Math.min(c.animInDur, c.dur) : 0) && !c.off && fills(p, c)) return { c, until };
     }
   }
   return null;
@@ -41,7 +41,7 @@ export const calm = (p: Project, t: number, top: Clip | null): Clip[] | null => 
     if (tk.kind === 'audio' || tk.hidden) continue;
     for (const c of tk.clips) {
       if (c === top) on = true;
-      if (!on || t < c.start || t >= clipEnd(c)) continue;
+      if (!on || t < c.start || t >= clipEnd(c) || c.off) continue;
       const l = t - c.start;
       if (c.kind === 'fx' || c.cutout || (c.effect && c.effectAmount > 0) || c.animLoop) return null;
       if ((c.animIn && l < c.animInDur) || (c.animOut && l > c.dur - c.animOutDur)) return null;

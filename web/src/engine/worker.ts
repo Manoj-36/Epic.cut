@@ -1,7 +1,8 @@
 /// <reference lib="webworker" />
 // The engine. Everything heavy happens here, off the page's own thread: reading files, decoding,
 // drawing, mixing sound, thumbnails, analysis and export. The page only sends the project and the playhead.
-import { type Clip, type Project, clamp, clipEnd, mainTrack, projectDuration, sourceTime, spanFraction } from '../core/model.ts';
+import { frameAt } from './moving.ts';
+import { type Clip, type Extra, type Project, clamp, clipEnd, mainTrack, projectDuration, sourceTime, spanFraction } from '../core/model.ts';
 import { FrameSource, Media, ReverseSource, type Shot, type Source, askPage, tune } from './media.ts';
 import { Compositor, type Picture } from './compositor.ts';
 import { type Device, EXPORT_LIMITS, LIMITS, guess, measureDraw, update } from './device.ts';
@@ -9,11 +10,13 @@ import { Proxies } from './proxy.ts';
 import { calm, cover } from './hidden.ts';
 import { Mixer, RATE } from './mixer.ts';
 import { Cutout } from './cutout.ts';
-import { loadFonts } from './fonts.ts';
+import { loadFonts, loadOwnFont } from './fonts.ts';
+import { readCube } from '../core/grade.ts';
 import { exportProject } from './export.ts';
 import { frameSize } from './sizes.ts';
 import { makeDemo } from './demo.ts';
 import { scanClip, studyVideo } from './study.ts';
+import { cutsIn } from './scenes.ts';
 import type { FromWorker, ToWorker } from './protocol.ts';
 
 declare const self: DedicatedWorkerGlobalScope;
@@ -84,7 +87,7 @@ export class Engine {
   pics = (c: Clip, t: number): Picture | null => {
     const m = this.medias.get(c.assetId!);
     if (!m) return null;
-    if (m.info.kind === 'image') { m.used = performance.now(); if (!m.image) { void m.picture()?.then(() => { if (!playing) void still(); }); return this.held(m); } return this.photo(m); }
+    if (m.info.kind === 'image') { m.used = performance.now(); if (!m.image) { void m.picture()?.then(() => { if (!playing) void still(); }); return this.held(m); } return this.photo(m, t - c.start); }
     const e = this.source(c);
     if (!e) return null;
     const st = this.srcAt(c, t);
@@ -100,7 +103,11 @@ export class Engine {
     return p;
   };
   private photos = new WeakMap<Media, Picture>();
-  private photo(m: Media) { const i = m.image!, p: Picture = this.photos.get(m) ?? { img: i, w: i.width, h: i.height, rotation: 0, key: `image${m.info.id}` }; p.img = i; this.photos.set(m, p); return p; }
+  private photo(m: Media, t: number) {
+    // A moving picture gives a new object each time: two clips of it can stand at different places.
+    if (m.moving) { const k = frameAt(m.moving, t), i = m.moving.frames[k], p = { img: i, w: i.width, h: i.height, rotation: 0, key: `image${m.info.id}-${k}` }; this.photos.set(m, p); return p; }
+    const i = m.image!, p: Picture = this.photos.get(m) ?? { img: i, w: i.width, h: i.height, rotation: 0, key: `image${m.info.id}` }; p.img = i; this.photos.set(m, p); return p;
+  }
   private held(m: Media) { const p = this.photos.get(m); if (p) p.img = null; return p ?? null; }
 
   private spot: Shot = { img: null as never, key: '', ts: 0 };
@@ -125,7 +132,7 @@ export class Engine {
       for (let i = 0; i < tk.clips.length; i++) {
         const c = tk.clips[i];
         if (c === top) on = true;
-        if (!on || (c.kind !== 'video' && c.kind !== 'image')) continue;
+        if (!on || (c.kind !== 'video' && c.kind !== 'image') || c.off) continue;
         const nx = tk.kind === 'main' ? tk.clips[i + 1]?.trans : null;
         const a = c.start - (tk.kind === 'main' && c.trans ? c.trans.dur / 2 : 0), b = clipEnd(c) + (nx ? nx.dur / 2 : 0);
         if (t >= a - 1e-6 && t < b) out.push(c);
@@ -141,7 +148,7 @@ export class Engine {
     const busyWith = near.size;
     if (moving) for (const tk of p.tracks) if (tk.kind !== 'audio' && !tk.hidden) for (const c of tk.clips) {
       if (c.start > t + 2) break;
-      if ((c.kind !== 'video' && c.kind !== 'image') || near.has(c.id)) continue;
+      if ((c.kind !== 'video' && c.kind !== 'image') || c.off || near.has(c.id)) continue;
       const at = c.start - (c.trans ? c.trans.dur / 2 : 0);
       if (at <= t || at > t + 1.3) continue;
       const m = this.medias.get(c.assetId!);
@@ -164,17 +171,18 @@ export class Engine {
   /** Closes the photos not seen for longest when they take more memory than this device should give them. */
   private roomForPhotos() {
     let sum = 0;
-    for (const m of this.medias.values()) if (m.image) sum += m.image.width * m.image.height * 4;
+    for (const m of this.medias.values()) sum += m.held;
     while (sum > tune.limits.images * 2 ** 20) {
       let old: Media | null = null; const now = performance.now();
       for (const m of this.medias.values()) if (m.image && m.used < now - 1500 && (!old || m.used < old.used)) old = m;
       if (!old) return;
-      sum -= old.image!.width * old.image!.height * 4; old.dropImage();
+      sum -= old.held; old.dropImage();
     }
   }
 
   async exact(p: Project, t: number, stop?: () => boolean) {
     for (const k of p.tracks) if (k.clips.some((c) => c.cutout)) { await this.needCutout(); break; }
+    if (p.bg.type === 'image' && p.bg.assetId) await this.medias.get(p.bg.assetId)?.picture();
     await Promise.all(this.visible(p, t).map((c) => (c.kind === 'image' ? this.medias.get(c.assetId!)?.picture() : this.source(c)?.s.exact(this.srcAt(c, t), stop))));
   }
   last = ''; // what the canvas shows, empty when that is not known
@@ -449,6 +457,8 @@ const cancels = new Set<number>();
 const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
   import: async (_id, aid: string, blob: Blob, name: string) => { const i = await eng.add(aid, blob, name); void eng.medias.get(aid)?.measure().then(() => proxies.consider(eng.medias.get(aid)!)); return i; },
   restore: async (_id, aid: string, blob: Blob, name: string, info: Media['info']) => { await eng.add(aid, blob, name, info); if (!eng.exporting) { void still(); void eng.medias.get(aid)?.measure().then(() => proxies.consider(eng.medias.get(aid)!)); } return true; },
+  /** A colour table or a font from the device. */
+  extra: async (_id, x: Extra, b: Blob) => { if (x.kind === 'lut') eng.comp.tables.set(x.id, readCube(await b.text())); else { await loadOwnFont(x.id, b); eng.comp.fontEpoch++; } if (!playing && !eng.exporting) void still(); return true; },
   forget: async (_id, aid: string) => { const m = eng.medias.get(aid); eng.forget(aid); if (m) await proxies.drop(m); return true; },
   /** Lets go of every file, when another project is opened. Light copies on disk stay. */
   clear: async () => { eng.project = null; for (const id of [...eng.medias.keys()]) eng.forget(id); wanted = []; return true; },
@@ -516,6 +526,8 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
   cancel: async (_id, other: number) => { cancels.add(other); return true; },
   demo: async (id) => makeDemo((v) => self.postMessage({ type: 'progress', id, value: v }), device.tier === 'low' || (!device.draw && device.tier === 'mid')),
   scan: async (id, aid: string) => { await eng.needCutout(); const cut = eng.comp.cutout; return scanClip(eng.medias.get(aid)!, cut && ((c) => cut.look(c)), (v) => self.postMessage({ type: 'progress', id, value: v }), () => cancels.has(id)); },
+  /** Source times between two moments of a file where the picture jumps to another shot. */
+  cuts: async (id, aid: string, from: number, to: number) => cutsIn(eng.medias.get(aid)!, from, to, (v) => self.postMessage({ type: 'progress', id, value: v }), () => cancels.has(id)),
   study: async (id, aid: string) => studyVideo(eng.medias.get(aid)!, (v) => self.postMessage({ type: 'progress', id, value: v }), () => cancels.has(id)),
 };
 

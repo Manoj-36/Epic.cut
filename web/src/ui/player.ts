@@ -1,5 +1,6 @@
 // The page's side of the engine: starts its two workers, one for pictures and one for sound, and keeps both on one clock.
-import type { Asset, Clip, Project } from '../core/model.ts';
+import type { Asset, Clip, Extra, Project } from '../core/model.ts';
+import { loadOwnFont } from '../engine/fonts.ts';
 import type { ExportOptions, FromWorker, Stats, ToWorker } from '../engine/protocol.ts';
 import type { ExportResult } from '../engine/export.ts';
 import type { Device } from '../engine/device.ts';
@@ -252,6 +253,8 @@ export class Player {
   forget(id: string) { this.blobs.delete(id); this.light.delete(id); void this.sound.call('forget', [id]); return this.remote.call('forget', [id]); }
   /** Empties the engine before another project is opened. */
   clear() { this.pause(); this.blobs.clear(); this.light.clear(); void this.sound.call('clear'); return this.remote.call('clear'); }
+  /** Hands a colour table or font to the engine; fonts are needed on the page too, to measure text. */
+  async giveExtra(x: Extra, blob: Blob) { if (x.kind === 'font') await loadOwnFont(x.id, blob); await this.remote.call('extra', [x, blob]); this.blobs.set(x.id, blob); }
   restore(a: Asset, blob: Blob) { this.blobs.set(a.id, blob); if (a.hasAudio) void this.sound.call('add', [a.id, blob]); return this.remote.call('restore', [a.id, blob, a.name, a]); }
   /** Waveform, tempo and beats of a file. `progress` gets the waveform as far as it is known. */
   peaks<T>(a: Asset, progress: (v: Uint8Array) => void) { return this.sound.call<T>('peaks', [a.id, a.duration], progress as never); }
@@ -267,8 +270,9 @@ export class Player {
       if (this.device?.tier !== 'high') await this.remote.call('rest');
       const cv = new OffscreenCanvas(16, 16);
       r.send({ type: 'init', canvas: cv, base: appBase(), role: 'export', device: this.device, without: without() }, [cv]);
-      const used = new Set(project.tracks.flatMap((t) => t.clips.map((c) => c.assetId)));
+      const used = new Set([project.bg.assetId, ...project.tracks.flatMap((t) => t.clips.map((c) => c.assetId))]);
       for (const a of project.assets) { const b = this.blobs.get(a.id); if (b && used.has(a.id)) await r.call('restore', [a.id, b, a.name, a]); }
+      for (const x of project.files ?? []) { const b = this.blobs.get(x.id); if (b) await r.call('extra', [x, b]).catch(() => {}); }
       r.send({ type: 'project', project });
       const q = r.call<ExportResult>('export', [o, toDisk], progress as never);
       job = q.id;

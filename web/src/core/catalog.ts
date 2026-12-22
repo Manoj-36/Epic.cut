@@ -51,9 +51,9 @@ export const FILTERS: Filter[] = [
 ];
 
 /** Filter plus the person's own adjustments, as one set of shader values. */
-export const lookOf = (a: Adjust, filter: string, amount: number) => {
+export const lookOf = (a: Adjust, filter: string, amount: number, own = 1) => {
   const f = FILTERS.find((x) => x.id === filter)?.look ?? {};
-  const v = (k: keyof Adjust) => a[k] + (f[k] ?? 0) * amount;
+  const v = (k: keyof Adjust) => a[k] * own + (f[k] ?? 0) * amount;
   const z = (c?: [number, number, number]) => (c ?? [0, 0, 0]).map((x) => x * amount) as [number, number, number];
   return {
     exposure: v('exposure'), contrast: v('contrast'), saturation: v('saturation'), temp: v('temp'), tint: v('tint'),

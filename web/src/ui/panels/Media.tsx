@@ -31,7 +31,7 @@ export const Media = () => {
   const assets = useStore((s) => s.project.assets), tracks = useStore((s) => s.project.tracks), rows = useStore((s) => s.importing), phone = usePhone();
   const [over, setOver] = useState(0), [demo, setDemo] = useState<number | null>(null), [, bump] = useState(0);
   const lost = useRef<HTMLInputElement>(null), want = useRef<Asset | null>(null);
-  const used = new Set(tracks.flatMap((t) => t.clips.map((c) => c.assetId)));
+  const back = useStore((s) => s.project.bg.assetId), used = new Set([back, ...tracks.flatMap((t) => t.clips.map((c) => c.assetId))]);
   const spare = assets.filter((a) => !used.has(a.id)).length, gone = assets.filter((a) => !player.blobs.has(a.id)).length;
 
   useEffect(() => {
@@ -67,7 +67,7 @@ export const Media = () => {
       {gone > 0 && <p className="px-hint">{gone === 1 ? 'One file is' : `${gone} files are`} missing on this device. Tap it to choose the file again.</p>}
       {assets.length > 0 ? <div className="px-assets">{assets.map((a) => <Tile key={a.id} a={a} used={used.has(a.id)} missing={!player.blobs.has(a.id)} relink={relink} />)}</div>
         : !rows.length && demo === null && <Empty icon="media">{phone ? 'Add videos, pictures or sound from this phone. They stay on it.' : 'Drop videos, pictures or sound here, paste them, or add files. They stay on this device.'}</Empty>}
-      {spare > 0 && <div className="px-line px-gap"><Btn small kind="ghost" onClick={() => { edit((p) => { const u = new Set(p.tracks.flatMap((t) => t.clips.map((c) => c.assetId))); p.assets = p.assets.filter((a) => u.has(a.id)); }); settle(); toast(spare === 1 ? 'Removed 1 file from this project' : `Removed ${spare} files from this project`); }}>Remove {spare} unused</Btn></div>}
+      {spare > 0 && <div className="px-line px-gap"><Btn small kind="ghost" onClick={() => { edit((p) => { const u = new Set([p.bg.assetId, ...p.tracks.flatMap((t) => t.clips.map((c) => c.assetId))]); p.assets = p.assets.filter((a) => u.has(a.id)); }); settle(); toast(spare === 1 ? 'Removed 1 file from this project' : `Removed ${spare} files from this project`); }}>Remove {spare} unused</Btn></div>}
       <input ref={lost} type="file" hidden accept="video/*,image/*,audio/*" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void found(f); }} />
     </div>
   );

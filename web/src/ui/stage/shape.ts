@@ -38,7 +38,7 @@ export const pickAt = (p: Project, t: number, x: number, y: number, slack: numbe
     const k = p.tracks[i];
     if (k.kind === 'audio' || k.kind === 'fx' || k.hidden || k.locked) continue;
     for (const c of k.clips) {
-      if (t < c.start || t >= clipEnd(c)) continue;
+      if (c.off || t < c.start || t >= clipEnd(c)) continue;
       const b = boxAt(p, c, t);
       if (b && inside(b, x, y, k.kind === 'main' ? 0 : slack)) return c;
     }

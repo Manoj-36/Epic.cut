@@ -1,14 +1,14 @@
 // Effects: laid over everything as a layer of their own, or put on one clip.
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { EFFECTS } from '../../core/catalog.ts';
 import { newClip } from '../../core/model.ts';
 import { Btn, Slider } from '../kit.tsx';
 import { act, addClip, editClip, useClip } from '../store.ts';
 import { Grid } from './fx/Grid.tsx';
 
-export const EffectPicker = ({ value, amount, onChange }: { value: string; amount: number; onChange: (id: string, amount: number) => void }) => (
+export const EffectPicker = ({ value, amount, onChange, strength }: { value: string; amount: number; strength?: ReactNode; onChange: (id: string, amount: number) => void }) => (
   <Grid kind="effect" items={EFFECTS} value={value} none onPick={(id) => onChange(id, amount || 0.6)}>
-    {value && <Slider label="Strength" value={amount} min={0} max={1} reset={0.6} onChange={(v) => onChange(value, v)} />}
+    {value && (strength ?? <Slider label="Strength" value={amount} min={0} max={1} reset={0.6} onChange={(v) => onChange(value, v)} />)}
   </Grid>
 );
 

@@ -1,13 +1,14 @@
 // Filters: a colour look for one clip or for all of them.
+import type { ReactNode } from 'react';
 import { FILTERS } from '../../core/catalog.ts';
 import { type Clip, clipEnd, mainTrack } from '../../core/model.ts';
 import { Btn, Empty, Slider } from '../kit.tsx';
 import { edit, editClip, player, toast, useClip, useStore, useTime } from '../store.ts';
 import { Grid } from './fx/Grid.tsx';
 
-export const FilterPicker = ({ value, amount, onChange }: { value: string; amount: number; onChange: (id: string, amount: number) => void }) => (
+export const FilterPicker = ({ value, amount, onChange, strength }: { value: string; amount: number; strength?: ReactNode; onChange: (id: string, amount: number) => void }) => (
   <Grid kind="filter" items={FILTERS} value={value} none onPick={(id) => onChange(id, amount || 1)}>
-    {value && <Slider label="Strength" value={amount} min={0} max={1} reset={1} onChange={(v) => onChange(value, v)} />}
+    {value && (strength ?? <Slider label="Strength" value={amount} min={0} max={1} reset={1} onChange={(v) => onChange(value, v)} />)}
   </Grid>
 );
 const picture = (c: Clip | null | undefined) => (c && (c.kind === 'video' || c.kind === 'image' || c.kind === 'fx') ? c : null);

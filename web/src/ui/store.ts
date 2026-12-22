@@ -1,8 +1,11 @@
 // One small store. The project is immutable from the outside: every edit clones it, changes the copy,
 // tidies it and pushes the old one onto the undo stack.
 import { useSyncExternalStore } from 'react';
-import { type Asset, type Clip, type Project, assetOf, clipEnd, findClip, mainTrack, newProject, projectDuration, sourceTime, uid } from '../core/model.ts';
+import { type Asset, type Clip, type Extra, type Project, assetOf, clipEnd, findClip, mainTrack, newProject, projectDuration, sourceTime, timelineTime, twin, uid } from '../core/model.ts';
 import * as ops from '../core/ops.ts';
+import { attached, relink } from '../core/link.ts';
+import * as groups from '../core/groups.ts';
+import { type LookPart, partsFor, pasteLook } from '../core/look.ts';
 import { Player } from './player.ts';
 
 export interface Sound { peaks: Uint8Array; bpm: number; beats: number[] }
@@ -22,16 +25,19 @@ export interface State {
   toasts: Toast[];
   mode: 'none' | 'crop' | 'mask' | 'pick'; // what the stage handles do
   exportOpen: boolean;
+  work: { name: string; at: number; stop: () => void } | null; // a longer job of the engine
+  adding: boolean; // phone: taps add clips to the selection
+  looks: number; // goes up when a look is copied
   stored: boolean; // project and media are kept on this device between visits
 }
 
 let state: State = {
   view: 'home', project: newProject(), past: [], future: [], sel: [], panel: 'media', inspect: 'basic', sheet: null, zoom: 60, snap: true,
-  sound: {}, importing: [], toasts: [], mode: 'none', exportOpen: false, stored: false,
+  sound: {}, importing: [], toasts: [], mode: 'none', exportOpen: false, work: null, adding: false, looks: 0, stored: false,
 };
 const subs = new Set<() => void>();
 export const get = () => state;
-export const set = (p: Partial<State>) => { state = { ...state, ...p }; for (const f of subs) f(); };
+export const set = (p: Partial<State>) => { state = { ...state, ...p }; if (state.adding && !state.sel.length) state.adding = false; for (const f of subs) f(); };
 export const subscribe = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 /** Selector must return a stable value (a primitive or something already in the state). */
 export const useStore = <T,>(f: (s: State) => T): T => useSyncExternalStore(subscribe, () => f(state));
@@ -45,6 +51,8 @@ export const useTime = () => useSyncExternalStore(player.subscribe, () => player
 export const onProject = new Set<(p: Project) => void>();
 /** Told about every new asset with its file; storage hooks in here to keep it. */
 export const onAsset = new Set<(a: Asset, b: Blob) => void>();
+/** The same for colour tables and fonts. */
+export const onExtra = new Set<(x: Extra, b: Blob) => void>();
 
 let sending = 0;
 /** While the stage crops, masks or picks a colour it shows a variant of the project. Set `f`, then call showPreview(). */
@@ -58,11 +66,12 @@ export const showPreview = push;
 let lastMerge = '', lastAt = 0, held = false;
 /** Changes the project. Calls with the same `merge` key in quick succession become one undo step. */
 /** Return `false` from `fn` when nothing could be done: the project and the undo steps stay as they are. */
-export const edit = (fn: (p: Project) => void | false, merge = '') => { const next = structuredClone(state.project); if (fn(next) !== false) commit(next, merge); };
+export const edit = (fn: (p: Project) => void | false, merge = '') => { const next = twin(state.project); if (fn(next) !== false) commit(next, merge); };
 const commit = (next: Project, merge: string) => {
   ops.normalize(next);
-  next.modified = Date.now();
   const now = performance.now(), join = merge !== '' && merge === lastMerge && (held || now - lastAt < 1200);
+  if (relink((join && state.past.at(-1)) || state.project, state.project, next)) ops.normalize(next);
+  next.modified = Date.now();
   lastMerge = merge; lastAt = now;
   const ids = new Set(next.tracks.flatMap((t) => t.clips.map((c) => c.id)));
   set({ project: next, past: join ? state.past : [...state.past.slice(-99), state.project], future: [], sel: state.sel.filter((x) => ids.has(x)) });
@@ -73,6 +82,9 @@ const commit = (next: Project, merge: string) => {
 export const settle = () => { lastMerge = ''; held = false; };
 /** Starts a gesture: until settle(), edits with the same merge key stay one undo step however long the finger rests. */
 export const hold = () => { lastMerge = ''; held = true; };
+// Sliders everywhere: one drag is one undo step, however slow the device or the finger.
+addEventListener('pointerdown', (e) => { if ((e.target as Element).matches?.('input[type=range]')) hold(); }, true);
+for (const k of ['pointerup', 'pointercancel']) addEventListener(k, (e) => { if (held && (e.target as Element).matches?.('input[type=range]')) { held = false; lastAt = performance.now(); } }, true);
 
 /** Changes the primary selected clip, or the given one. */
 export const editClip = (id: string, fn: (c: Clip) => void, merge = '') => {
@@ -93,7 +105,14 @@ let tn = 1;
 export const toast = (text: string, o: { bad?: boolean; action?: Toast['action'] } = {}) => { const id = tn++; set({ toasts: [...state.toasts.slice(-2), { id, text, ...o }] }); setTimeout(() => set({ toasts: state.toasts.filter((t) => t.id !== id) }), o.bad || o.action ? 7000 : 3200); };
 player.onNote = (_k, m) => toast(m, { bad: true });
 
-export const select = (id: string | null, add = false) => set({ sel: id === null ? [] : add ? (state.sel.includes(id) ? state.sel.filter((x) => x !== id) : [...state.sel, id]) : [id] });
+/** Selects a clip and everything grouped with it. */
+export const select = (id: string | null, add = false) => {
+  if (id === null) { set({ sel: [] }); return; }
+  const ids = groups.withGroups(state.project, [id]);
+  set({ sel: !add ? ids : state.sel.includes(id) ? state.sel.filter((x) => !ids.includes(x)) : [...state.sel.filter((x) => !ids.includes(x)), ...ids] });
+};
+/** A tap: first the whole group, then the one clip in it, then the group again. */
+export const tapSelect = (id: string) => { if (state.sel.length > 1 && state.sel.includes(id) && groups.groupOf(state.project, state.sel)) set({ sel: [id] }); else select(id); };
 export const primary = (s: State = state) => findClip(s.project, s.sel.at(-1))?.clip ?? null;
 export const useClip = () => useStore((s) => findClip(s.project, s.sel.at(-1))?.clip ?? null);
 
@@ -131,6 +150,16 @@ export const importFiles = async (files: (File | { blob: Blob; name: string; bui
   return out;
 };
 
+/** Adds a colour table or a font from a file to the project. Like footage it stays when edits are undone. */
+export const addExtra = async (kind: Extra['kind'], file: File): Promise<Extra | null> => {
+  const x: Extra = { id: uid('x'), kind, name: file.name.replace(/\.\w{2,5}$/, '').slice(0, 60), size: file.size }, more = (p: Project) => ({ ...p, files: [...p.files, x] });
+  try { await player.giveExtra(x, file); } catch (e) { toast(kind === 'lut' ? (e as Error).message : 'This browser cannot read that font. TTF, OTF and WOFF2 files work best.', { bad: true }); return null; }
+  set({ project: more(state.project), past: state.past.map(more), future: state.future.map(more) }); push();
+  for (const g of onProject) g(state.project);
+  for (const g of onExtra) g(x, file);
+  return x;
+};
+
 /** Puts assets on the timeline at the playhead and selects the first. */
 export const addAssets = (as: Asset[], to?: 'main' | 'overlay' | 'audio', at = player.now()) => {
   let first: string | null = null;
@@ -149,19 +178,73 @@ const targets = () => {
   return c ? [c.id] : [];
 };
 export const act = {
-  split: () => { const t = player.now(), ids = targets(); let made: string | null = null; edit((p) => { for (const id of ids) made = ops.split(p, id, t) ?? made; return made ? undefined : false; }); if (made) select(made); else { toast('Move the playhead over a clip to split it.'); } },
-  remove: () => { const ids = targets(); if (ids.length) edit((p) => ops.remove(p, ids)); },
-  duplicate: () => { let n: string | null = null; const ids = targets(); if (ids.length) edit((p) => { for (const id of ids) n = ops.duplicate(p, id); }); if (n) select(n); },
-  trimToHead: (edge: 'l' | 'r') => { const t = player.now(), ids = targets(); edit((p) => { let did = false; for (const id of ids) { const f = findClip(p, id); if (f && t > f.clip.start && t < clipEnd(f.clip)) { ops.trim(p, id, edge, edge === 'l' ? t - f.clip.start : t - clipEnd(f.clip)); did = true; } } return did ? undefined : false; }); },
+  split: () => {
+    const t = player.now(), ids = targets(), made: string[] = [];
+    edit((p) => { for (const id of ids) { const n = ops.split(p, id, t); if (n) made.push(n); } if (!made.length) return false; groups.remark(made.map((id) => findClip(p, id)!.clip)); });
+    if (made.length) select(made.at(-1)!); else toast('Move the playhead over a clip to split it.');
+  },
+  remove: () => {
+    const ids = targets(), more = attached(state.project, ids).length; if (!ids.length) return;
+    edit((p) => ops.remove(p, ids));
+    if (more) toast(more > 1 ? `Also removed ${more} linked clips that were over it` : 'Also removed the linked clip that was over it', { action: { label: 'Undo', run: undo } });
+  },
+  duplicate: () => {
+    const ids = targets(); let made: string[] = []; if (!ids.length) return;
+    edit((p) => { if (ids.length > 1) made = groups.duplicateAll(p, ids); else { const n = ops.duplicate(p, ids[0]); if (n) { made = [n]; delete findClip(p, n)!.clip.group; } } });
+    if (made.length) set({ sel: made });
+  },
+  trimToHead: (edge: 'l' | 'r') => {
+    const t = player.now(), ids = targets(), whole = groups.groupOf(state.project, ids);
+    edit((p) => {
+      if (whole) { const cs = ids.map((id) => findClip(p, id)!.clip), a = Math.min(...cs.map((c) => c.start)), b = Math.max(...cs.map(clipEnd)); if (t <= a || t >= b) return false; groups.trimAll(p, ids, edge, edge === 'l' ? t - a : t - b); return; }
+      let did = false; for (const id of ids) { const f = findClip(p, id); if (f && t > f.clip.start && t < clipEnd(f.clip)) { ops.trim(p, id, edge, edge === 'l' ? t - f.clip.start : t - clipEnd(f.clip)); did = true; } } return did ? undefined : false;
+    });
+  },
+  group: () => { const ids = state.sel; if (ids.length < 2) return toast('Choose two or more clips to group them.'); set({ adding: false }); edit((p) => groups.group(p, ids)); toast('Grouped. Tap a clip again to choose just that one.'); },
+  ungroup: () => { const ids = state.sel; if (ids.length < 2) return toast('Choose two or more clips to group them.'); set({ adding: false }); edit((p) => groups.ungroup(p, ids)); },
+  /** Moves the selected clips in front of or behind the other layers. */
+  restack: (to: 'up' | 'down' | 'top' | 'bottom') => { const ids = to === 'up' || to === 'top' ? state.sel : [...state.sel].reverse(); let n = 0; edit((p) => { for (const id of ids) if (ops.restack(p, id, to)) n++; return n ? undefined : false; }); settle(); if (!n) toast(to === 'up' || to === 'top' ? 'It is already in front.' : 'It is already behind the other layers.'); },
+  /** Switches clips off without taking them out, or on again. */
+  toggleOff: () => { const ids = targets(), on = ids.every((id) => findClip(state.project, id)?.clip.off); if (ids.length) edit((p) => { for (const id of ids) { const c = findClip(p, id)?.clip; if (c) { if (on) delete c.off; else c.off = true; } } }); },
   freeze: () => { const c = primary() ?? findClip(state.project, targets()[0])?.clip; if (!c || c.kind !== 'video') return toast('Select a video clip to freeze a frame.'); const t = Math.min(Math.max(player.now(), c.start), clipEnd(c) - 0.01), a = assetOf(state.project, c); let n: string | null = null; edit((p) => { n = ops.freeze(p, c.id, t, Math.min(sourceTime(c, t), (a?.duration ?? 1e9) - 0.02)); }); if (n) select(n); },
   reverse: () => { for (const id of targets()) editClip(id, (c) => { c.reverse = !c.reverse; }); },
   detach: () => { const c = primary(); let n: string | null = null; if (c) edit((p) => { n = ops.detachAudio(p, c.id); }); if (n) select(n); },
   toOverlay: () => { const c = primary(); if (c) edit((p) => { const f = findClip(p, c.id)!; if (f.track.kind === 'main') ops.move(p, c.id, c.start, 'new'); else ops.move(p, c.id, c.start, 'main'); }); },
 };
+// ---------- longer jobs of the engine ----------
+/** Runs an engine call with a progress line and a Stop button. Nothing comes back when it was stopped or failed. */
+export const working = async <T,>(name: string, call: string, args: unknown[]): Promise<T | null> => {
+  if (state.work) { toast('One thing at a time. Wait for the other job or stop it.'); return null; }
+  player.pause();
+  const job = player.remote.call<T>(call, args, ((at: number) => { if (state.work) set({ work: { ...state.work, at } }); }) as never);
+  set({ work: { name, at: 0, stop: () => void player.remote.call('cancel', [job.id]) } });
+  try { return await job; } catch (e) { const m = (e as Error).message; if (m !== 'cancelled') toast(m, { bad: true }); return null; } finally { set({ work: null }); }
+};
+export const splitScenes = async () => {
+  const c = primary(); if (!c || c.kind !== 'video' || c.still || !c.assetId) return toast('Select a video clip to split it at its scene changes.');
+  const cuts = await working<number[]>('Looking for scene changes', 'cuts', [c.assetId, c.in, c.in + c.span]); if (!cuts) return;
+  let n = 0; edit((p) => { const now = findClip(p, c.id)?.clip; if (now) n = ops.splitAt(p, c.id, cuts.filter((s) => s > now.in + 0.1 && s < now.in + now.span - 0.1).map((s) => timelineTime(now, s))); return n ? undefined : false; });
+  settle(); toast(n ? `Split into ${n + 1} clips` : 'No scene change was found in this clip.');
+};
+
+// ---------- the look of a clip ----------
+let look: Clip | null = null;
+export const copiedLook = () => look;
+export const copyLook = () => { const c = primary(); if (!c) return; look = structuredClone(c); toast('Look copied. Select other clips and paste it.'); set({ looks: state.looks + 1 }); };
+/** Clips a look can go to: the ones selected now, or every clip it fits. */
+export const lookTargets = (all: boolean): Clip[] => (all ? state.project.tracks.filter((t) => !t.locked).flatMap((t) => t.clips) : state.sel.map((id) => findClip(state.project, id)?.clip).filter((c): c is Clip => !!c)).filter((c) => !!look && c.id !== look.id && partsFor(look, [c]).length > 0);
+export const applyLook = (ids: string[], parts: LookPart[]) => {
+  let n = 0; const from = look; if (!from) return;
+  edit((p) => { for (const id of ids) { const c = findClip(p, id)?.clip; if (c && pasteLook(from, c, parts)) n++; } return n ? undefined : false; });
+  settle(); if (n) toast(n === 1 ? 'Look pasted on 1 clip' : `Look pasted on ${n} clips`);
+};
+export const askLook = () => { if (!look) toast('Copy the look of a clip first.'); else if (!lookTargets(false).length) toast('Select the clips that should get this look.'); else set({ sheet: 'look' }); };
+
 let clipboard: Clip[] = [];
 export const hasCopy = () => clipboard.length > 0;
 export const copy = () => { clipboard = structuredClone(state.sel.map((id) => findClip(state.project, id)?.clip).filter((c): c is Clip => !!c)); if (clipboard.length) toast(clipboard.length > 1 ? `Copied ${clipboard.length} clips` : 'Copied'); };
-export const paste = () => { if (!clipboard.length) return; const t = player.now(), base = Math.min(...clipboard.map((c) => c.start)); let last = ''; edit((p) => { for (const c of structuredClone(clipboard)) { c.id = uid(); c.start = t + c.start - base; c.trans = null; ops.place(p, c); last = c.id; } }); select(last); };
+export const paste = () => { if (!clipboard.length) return; const t = player.now(), base = Math.min(...clipboard.map((c) => c.start)); const made = structuredClone(clipboard); groups.remark(made); edit((p) => { for (const c of made) { c.id = uid(); c.start = t + c.start - base; c.trans = null; ops.place(p, c); } }); set({ sel: made.map((c) => c.id) }); };
+export const cutOut = () => { const more = attached(state.project, state.sel); if (more.length) set({ sel: [...more, ...state.sel] }); copy(); const ids = state.sel; if (ids.length) edit((p) => ops.remove(p, ids)); };
 
 declare global { interface Window { epic: unknown } }
-window.epic = { get, set, edit, editClip, player, importFiles, addAssets, ops, act, load };
+window.epic = { get, set, edit, editClip, player, importFiles, addAssets, ops, groups, act, load, select, addExtra, splitScenes, look: { copyLook, applyLook } };

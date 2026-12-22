@@ -138,6 +138,8 @@ const stickerPic = (id: string) => {
 export const fxName = (k: Clip) => (k.effect && EFFECTS.find((e) => e.id === k.effect)?.name) || (k.filter && FILTERS.find((e) => e.id === k.filter)?.name) || 'Adjustment';
 export const clipName = (p: Project, k: Clip) => (k.kind === 'text' ? k.text!.text.replace(/\s+/g, ' ') : k.kind === 'fx' ? fxName(k) : k.kind === 'sticker' ? (k.sticker!.startsWith('shape:') ? k.sticker!.split(':')[1] : 'Sticker') : p.assets.find((a) => a.id === k.assetId)?.name ?? 'Missing file');
 
+const GROUPS = ['#7fd4ff', '#c3f07a', '#ffb3d1', '#ffd05c', '#b9a5ff', '#7ff0c8'], marks = new Map<string, string>();
+const groupColor = (g: string) => { let v = marks.get(g); if (!v) { if (marks.size > 200) marks.clear(); marks.set(g, (v = GROUPS[marks.size % GROUPS.length])); } return v; };
 const FILL: Record<string, string> = { text: C.text, sticker: C.sticker, fx: C.fx, audio: C.audio, video: C.media, image: C.media };
 
 /** One clip. `x`,`w` may lie far outside the canvas; only the part in range is drawn. `behind` is the plain colour it lies on, if it lies on one. */
@@ -147,7 +149,7 @@ export const clip = (p: Paint, k: Clip, x: number, y: number, w: number, h: numb
   if (x > p.x1 || x + w < p.x0) return;
   // A clip can be hundreds of thousands of pixels wide; keep path coordinates near the view.
   const L = Math.max(x, p.x0 - 20), R = Math.min(x + w, p.x1 + 20), rad = p.phone ? 7 : 6;
-  c.globalAlpha = o.off ? 0.38 : 1;
+  c.globalAlpha = o.off || k.off ? 0.38 : 1;
   c.fillStyle = FILL[k.kind];
   if (w < 5) { c.fillRect(L, y, Math.max(1, R - L), h); c.globalAlpha = 1; if (o.sel) { c.fillStyle = C.hot; c.fillRect(L, y, Math.max(1, R - L), 2); } return; }
   const picture = k.kind === 'video' || k.kind === 'image', d = p.dpr, X0 = Math.round(L * d) / d, X1 = Math.round(R * d) / d;
@@ -219,16 +221,20 @@ export const clip = (p: Paint, k: Clip, x: number, y: number, w: number, h: numb
     }
     if (o.locked) { c.strokeStyle = 'rgba(0,0,0,.28)'; c.lineWidth = 3; c.beginPath(); for (let q = Math.floor(L / 12) * 12 - h; q < R; q += 12) { c.moveTo(q, y + h); c.lineTo(q + h, y); } c.stroke(); }
   }
+  // Grouped clips carry a line in the colour of their group along the top.
+  if (k.group && !o.bare) { c.fillStyle = groupColor(k.group); c.fillRect(L, y, R - L, 3); }
   c.restore();
   c.globalAlpha = 1;
   if (cover) corners(p, X0, y, X1 - X0, h, rad, o.behind!);
+  if (k.off && w > 26) icon(c, 'eyeOff', Math.max(L, x) + (R - L) / 2 - 9, y + h / 2 - 9, 18, '#fff', 2);
   if (o.sel) { c.strokeStyle = C.hot; c.lineWidth = 2; box(c, L + 0.5, y + 0.5, R - L - 1, h - 1, rad); c.stroke(); }
 };
 
 /** Trim handles. On phones they sit outside the clip so they never cover its first and last frame. */
-export const handles = (p: Paint, x: number, y: number, w: number, h: number, active: 'l' | 'r' | null) => {
+export const handles = (p: Paint, x: number, y: number, w: number, h: number, active: 'l' | 'r' | null, only?: 'l' | 'r') => {
   const { c } = p, s = p.phone ? 15 : 9;
   for (const e of ['l', 'r'] as const) {
+    if (only && e !== only) continue;
     const hx = p.phone ? (e === 'l' ? x - s + 1 : x + w - 1) : e === 'l' ? x : x + w - s;
     if (hx > p.x1 || hx + s < p.x0) continue;
     c.fillStyle = active === e ? '#ff8d75' : C.hot;

@@ -1,5 +1,5 @@
 // Edits shared by the timeline toolbar, the phone dock, the transport and the keyboard.
-import { type Asset, type Clip, type KfProp, assetOf, clamp, clipEnd, findClip, keyed, mainTrack, projectDuration, retime } from '../../core/model.ts';
+import { type Asset, type Clip, type KfProp, LIVE_PROPS, assetOf, clamp, clipEnd, findClip, keyed, mainTrack, projectDuration, retime } from '../../core/model.ts';
 import * as ops from '../../core/ops.ts';
 import { addAssets, edit, editClip, get, importFiles, player, primary, select, set, settle, toast } from '../store.ts';
 
@@ -52,7 +52,7 @@ export const toggleMarker = () => {
 
 // ---------- keyframes ----------
 export const canKey = (c: Clip | null) => !!c && c.kind !== 'fx';
-const propsOf = (c: Clip): KfProp[] => (c.kind === 'audio' ? ['volume'] : ['x', 'y', 'scale', 'rotation', 'opacity']);
+const propsOf = (c: Clip): KfProp[] => (c.kind === 'audio' ? ['volume'] : ['x', 'y', 'scale', 'rotation', 'opacity', ...LIVE_PROPS.filter((k) => c.kf[k]?.length)]);
 export const keyAt = (c: Clip, t: number) => ops.keyTimes(c).find((k) => Math.abs(c.start + k - t) < 0.05);
 export const toggleKey = () => {
   const c = primary(), t = player.now();

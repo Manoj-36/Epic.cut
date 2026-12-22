@@ -1,10 +1,11 @@
 // Colour adjustments, masks, colour key and background removal.
 import { useState } from 'react';
-import { type Adjust, type Asset, type Clip, type MaskShape, ZERO_ADJUST, assetOf, clamp, findClip, newTrack, retime, uid } from '../../../core/model.ts';
-import { clipFromAsset } from '../../../core/ops.ts';
+import { type Adjust, type Asset, type Clip, type MaskShape, ZERO_ADJUST, assetOf, clamp, findClip, keyed, newTrack, retime, uid } from '../../../core/model.ts';
+import { clipFromAsset, setProp } from '../../../core/ops.ts';
 import { Btn, Section, Slider, Swatch, Toggle } from '../../kit.tsx';
 import { edit, select, set, settle, toast, useStore } from '../../store.ts';
-import { Glyph, Hint, change, once } from './shared.tsx';
+import { Glyph, Hint, KeyBar, KeySlider, change, localOf, once, useLocal } from './shared.tsx';
+import { Colours, Curves, type GradeTab, GradeTabs, Tables } from '../../edit/Grade.tsx';
 import { AssetPic } from './AssetPic.tsx';
 
 const ADJ: { id: keyof Adjust; name: string; one?: boolean }[] = [
@@ -12,31 +13,38 @@ const ADJ: { id: keyof Adjust; name: string; one?: boolean }[] = [
   { id: 'highlights', name: 'Highlights' }, { id: 'shadows', name: 'Shadows' }, { id: 'fade', name: 'Fade', one: true }, { id: 'vignette', name: 'Dark edges', one: true }, { id: 'sharpen', name: 'Sharpen', one: true }, { id: 'grain', name: 'Grain', one: true },
 ];
 const seen = (c: Clip) => c.kind !== 'audio';
+let lastTab: GradeTab = 'basic';
 export const AdjustTab = ({ c }: { c: Clip }) => {
-  const dirty = Object.values(c.adjust).some(Boolean);
-  const all = () => { let n = 0; edit((p) => { for (const t of p.tracks) for (const q of t.clips) if (q.kind === 'video' || q.kind === 'image') { q.adjust = { ...c.adjust }; n++; } }); settle(); toast(n === 1 ? 'Applied to 1 clip' : `Applied to ${n} clips`); };
+  const [tab, setTab] = useState(lastTab), dirty = Object.values(c.adjust).some(Boolean), some = dirty || !!c.grade;
+  const all = () => { let n = 0; edit((p) => { for (const t of p.tracks) for (const q of t.clips) if (q.kind === 'video' || q.kind === 'image') { q.adjust = { ...c.adjust }; if (c.grade) q.grade = structuredClone(c.grade); else delete q.grade; n++; } }); settle(); toast(n === 1 ? 'Applied to 1 clip' : `Applied to ${n} clips`); };
   return (
     <>
-      <div className="px-line"><Btn small disabled={!dirty} onClick={() => once((q) => { q.adjust = { ...ZERO_ADJUST }; })}>Reset</Btn><span className="grow" />{c.kind !== 'fx' && <Btn small icon="copy" onClick={all}>Apply to all clips</Btn>}</div>
-      {ADJ.map((a) => <Slider key={a.id} label={a.name} value={c.adjust[a.id]} min={a.one ? 0 : -1} max={1} reset={0} onChange={(v) => change((q) => { q.adjust[a.id] = Math.abs(v) < 0.015 ? 0 : v; }, a.id, seen)} />)}
+      <div className="px-line"><Btn small disabled={!some} onClick={() => once((q) => { q.adjust = { ...ZERO_ADJUST }; delete q.grade; delete q.adjustAmount; delete q.kf.adjustAmount; }, seen)}>Reset</Btn><span className="grow" />{c.kind !== 'fx' && <Btn small icon="copy" onClick={all}>Apply to all clips</Btn>}</div>
+      <GradeTabs value={tab} onChange={(t) => { lastTab = t; setTab(t); }} />
+      {tab === 'curves' && <Curves c={c} />}{tab === 'colours' && <Colours c={c} />}{tab === 'table' && <Tables c={c} />}
+      {tab === 'basic' && ADJ.map((a) => <Slider key={a.id} label={a.name} value={c.adjust[a.id]} min={a.one ? 0 : -1} max={1} reset={0} onChange={(v) => change((q) => { q.adjust[a.id] = Math.abs(v) < 0.015 ? 0 : v; }, a.id, seen)} />)}
+      {some && <><KeyBar c={c} /><KeySlider c={c} prop="adjustAmount" label="Strength of all of this" min={0} max={1} reset={1} /></>}
     </>
   );
 };
 
 const SHAPES: { id: MaskShape; name: string }[] = [{ id: 'none', name: 'None' }, { id: 'linear', name: 'Split' }, { id: 'mirror', name: 'Band' }, { id: 'circle', name: 'Circle' }, { id: 'rect', name: 'Box' }, { id: 'heart', name: 'Heart' }, { id: 'star', name: 'Star' }];
 export const MaskTab = ({ c }: { c: Clip }) => {
-  const editing = useStore((s) => s.mode === 'mask'), m = c.mask, on = m.shape !== 'none', box = !['none', 'linear'].includes(m.shape);
+  const editing = useStore((s) => s.mode === 'mask'), m = c.mask, on = m.shape !== 'none', box = !['none', 'linear'].includes(m.shape), at = useLocal(c), mw = keyed(c, 'maskW', at), mh = keyed(c, 'maskH', at);
   return (
     <>
       <div className="px-shapes">{SHAPES.map((s) => <button type="button" key={s.id} className={m.shape === s.id ? 'on' : ''} aria-pressed={m.shape === s.id} onClick={() => { once((q) => { q.mask.shape = s.id; }); set({ mode: s.id === 'none' ? 'none' : 'mask' }); }}><Glyph n={`m_${s.id}`} s={26} /><span>{s.name}</span></button>)}</div>
       {!on && <Hint>Show only part of the picture. Pick a shape, then drag it on the picture.</Hint>}
       {on && <>
-        <div className="px-line"><Btn icon={editing ? 'check' : 'mask'} on={editing} onClick={() => set({ mode: editing ? 'none' : 'mask' })}>{editing ? 'Done moving' : 'Move on picture'}</Btn><span className="grow" /><Btn kind="ghost" onClick={() => once((q) => { Object.assign(q.mask, { x: 0, y: 0, w: 0.6, h: 0.6, rotation: 0, feather: 0.05, invert: false }); })}>Reset</Btn></div>
-        <Slider label="Soft edge" value={m.feather} min={0} max={1} reset={0.05} onChange={(v) => change((q) => { q.mask.feather = v; }, 'feather')} />
-        {box && <Slider label="Size" value={m.shape === 'mirror' ? m.h : Math.max(m.w, m.h)} min={0.05} max={2} reset={0.6} onChange={(v) => change((q) => { const k = v / Math.max(0.01, q.mask.shape === 'mirror' ? q.mask.h : Math.max(q.mask.w, q.mask.h)); q.mask.w = clamp(q.mask.w * k, 0.02, 3); q.mask.h = clamp(q.mask.h * k, 0.02, 3); }, 'msize')} />}
-        {box && m.shape !== 'mirror' && <Slider label="Width" value={m.w} min={0.05} max={2} reset={0.6} onChange={(v) => change((q) => { q.mask.w = v; }, 'mw')} />}
-        {box && m.shape !== 'mirror' && <Slider label="Height" value={m.h} min={0.05} max={2} reset={0.6} onChange={(v) => change((q) => { q.mask.h = v; }, 'mh')} />}
-        <Slider label="Rotation" value={m.rotation} min={-180} max={180} step={1} reset={0} fmt={(v) => `${Math.round(v)}°`} parse={parseFloat} onChange={(v) => change((q) => { q.mask.rotation = v; }, 'mrot')} />
+        <div className="px-line"><Btn icon={editing ? 'check' : 'mask'} on={editing} onClick={() => set({ mode: editing ? 'none' : 'mask' })}>{editing ? 'Done moving' : 'Move on picture'}</Btn><span className="grow" /><Btn kind="ghost" onClick={() => once((q) => { Object.assign(q.mask, { x: 0, y: 0, w: 0.6, h: 0.6, rotation: 0, feather: 0.05, invert: false }); for (const k of ['maskX', 'maskY', 'maskW', 'maskH', 'maskR', 'maskF'] as const) delete q.kf[k]; })}>Reset</Btn></div>
+        <KeyBar c={c} />
+        <KeySlider c={c} prop="maskX" label="Left to right" min={-1} max={1} reset={0} />
+        <KeySlider c={c} prop="maskY" label="Up and down" min={-1} max={1} reset={0} />
+        <KeySlider c={c} prop="maskF" label="Soft edge" min={0} max={1} reset={0.05} />
+        {box && <Slider label="Size" value={m.shape === 'mirror' ? mh : Math.max(mw, mh)} min={0.05} max={2} reset={0.6} onChange={(v) => change((q) => { const l = localOf(q), w = keyed(q, 'maskW', l), h = keyed(q, 'maskH', l), k = v / Math.max(0.01, q.mask.shape === 'mirror' ? h : Math.max(w, h)); setProp(q, 'maskW', clamp(w * k, 0.02, 3), l); setProp(q, 'maskH', clamp(h * k, 0.02, 3), l); }, 'msize')} />}
+        {box && m.shape !== 'mirror' && <KeySlider c={c} prop="maskW" label="Width" min={0.05} max={2} reset={0.6} />}
+        {box && m.shape !== 'mirror' && <KeySlider c={c} prop="maskH" label="Height" min={0.05} max={2} reset={0.6} />}
+        <KeySlider c={c} prop="maskR" label="Rotation" min={-180} max={180} step={1} reset={0} fmt={(v) => `${Math.round(v)}°`} parse={parseFloat} />
         <Toggle label="Invert" hint="Hide the inside instead." value={m.invert} onChange={(v) => once((q) => { q.mask.invert = v; })} />
       </>}
     </>

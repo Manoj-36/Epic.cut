@@ -2,7 +2,8 @@
 import { type CSSProperties } from 'react';
 import { findClip } from '../../core/model.ts';
 import { Btn } from '../kit.tsx';
-import { act, get, set, useStore } from '../store.ts';
+import { act, askLook, copyLook, get, set, useStore } from '../store.ts';
+import { flipProject } from '../edit/switches.ts';
 import { soundOf, toggleMarker } from './actions.ts';
 import { live } from './view.ts';
 import './timeline.css';
@@ -24,7 +25,7 @@ const ZoomBar = () => {
 export const TimelineBar = () => {
   // Only what the buttons depend on, as one string, so drags do not redraw the bar.
   const [any, kind, sound] = useStore((s) => { const c = findClip(s.project, s.sel.at(-1))?.clip; return `${s.sel.length ? 1 : 0}|${c?.kind ?? ''}|${c && c.kind === 'video' && soundOf(c) && !c.muted ? 1 : 0}`; }).split('|');
-  const snap = useStore((s) => s.snap), video = kind === 'video';
+  const snap = useStore((s) => s.snap), linked = useStore((s) => s.project.linked), gaps = useStore((s) => s.project.gaps), looks = useStore((s) => s.looks), video = kind === 'video';
   return (
     <div className="tbar" role="toolbar" aria-label="Edit">
       <Btn small icon="split" title="Split at the playhead (S)" onClick={act.split} />
@@ -37,10 +38,16 @@ export const TimelineBar = () => {
       <Btn small icon="reverse" title="Reverse" disabled={!video} onClick={act.reverse} />
       <Btn small icon="detach" title="Detach sound from the video" disabled={sound === '0'} onClick={act.detach} />
       <Btn small icon="key" title="Marker at the playhead (M)" onClick={toggleMarker} />
+      <i />
+      <Btn small icon="brush" title="Copy the look of the clip (Ctrl Alt C)" disabled={any === '0'} onClick={copyLook} />
+      <Btn small icon="replace" title="Paste the look on the selected clips (Ctrl Alt V)" disabled={any === '0' || !looks} onClick={askLook} />
       <span className="grow" />
+      <Btn small icon="link" title={`Linked clips are ${linked ? 'on: texts, sounds and overlays follow the main clip under them' : 'off'} (L)`} on={linked} onClick={() => flipProject('linked')} />
+      <Btn small icon="pack" title={`The main track ${gaps ? 'may have gaps' : 'closes its gaps'} (P)`} on={!gaps} onClick={() => flipProject('gaps')} />
       <Btn small icon="magnet" title={`Snapping is ${snap ? 'on' : 'off'} (N)`} on={snap} onClick={() => set({ snap: !snap })} />
       <i />
       <ZoomBar />
+      <Btn small icon="keys" title="Keyboard shortcuts (?)" onClick={() => set({ sheet: 'keys' })} />
     </div>
   );
 };

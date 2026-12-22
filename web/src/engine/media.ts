@@ -4,6 +4,7 @@ import { ALL_FORMATS, AdtsOutputFormat, AudioSampleSink, BlobSource, BufferTarge
 import { type Asset, uid } from '../core/model.ts';
 import { LIMITS, type Limits } from './device.ts';
 import { stereo } from './sound.ts';
+import { type Moving, loadMoving } from './moving.ts';
 
 /** Shared settings, changed by the worker once it knows the device. */
 export const tune: { limits: Limits } = { limits: LIMITS.mid };
@@ -60,6 +61,8 @@ export class Media {
   config: VideoDecoderConfig | null = null;
   /** Photos stay decoded only while there is room; `picture()` brings one back. */
   image: ImageBitmap | null = null;
+  /** The pictures of a moving GIF or WebP. */
+  moving: Moving | null = null;
   /** First moment with a picture, in clip time. */
   first = 0;
   /** File time of clip time zero: some recorders start their clocks far from zero. */
@@ -127,14 +130,17 @@ export class Media {
     let bmp = await createImageBitmap(this.blob, { premultiplyAlpha: 'premultiply' });
     const w = bmp.width, h = bmp.height, s = Math.min(1, tune.limits.still / Math.max(w, h));
     if (s < 1) { const b = await createImageBitmap(bmp, { resizeWidth: Math.round(w * s), resizeHeight: Math.round(h * s), resizeQuality: 'high' }); bmp.close(); bmp = b; }
-    if (this.closed) { bmp.close(); return [w, h]; }
-    this.image?.close(); this.image = bmp; this.used = performance.now();
+    const mv = await loadMoving(this.blob, Math.min(64, tune.limits.images / 3) * 2 ** 20);
+    if (this.closed) { bmp.close(); for (const f of mv?.frames ?? []) f.close(); return [w, h]; }
+    this.dropImage(); this.image = bmp; this.moving = mv; this.used = performance.now();
     const k = Math.min(1, 4096 / Math.max(w, h));
     return [Math.round(w * k), Math.round(h * k)];
   }
   /** Makes sure a photo is decoded. */
   picture() { this.used = performance.now(); return this.image ? null : (this.loading ??= this.loadImage().then(() => {}, () => {}).finally(() => { this.loading = null; })); }
-  dropImage() { this.image?.close(); this.image = null; }
+  dropImage() { this.image?.close(); this.image = null; for (const f of this.moving?.frames ?? []) f.close(); this.moving = null; }
+  /** Bytes its decoded pictures take. */
+  get held() { return (this.image ? this.image.width * this.image.height * 4 : 0) + (this.moving?.bytes ?? 0); }
 
   /** Looks at the first keyframes to learn how far apart they are. Reads only the file's index. */
   async measure() {

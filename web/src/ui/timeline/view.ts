@@ -7,7 +7,8 @@
 // until it is dropped.
 import { type Clip, type Project, clamp, clipEnd, findClip, mainTrack, projectDuration } from '../../core/model.ts';
 import * as ops from '../../core/ops.ts';
-import { edit, get, hold, player, select, set, settle, subscribe } from '../store.ts';
+import * as groups from '../../core/groups.ts';
+import { edit, get, hold, player, select, set, settle, subscribe, tapSelect } from '../store.ts';
 import { tick } from '../phone.ts';
 import { headTime } from './clock.ts';
 import { GAP, RULER, type Row, keysOf, nearest, pxPerSource, rowsHeight, rowsOf, slotOn, snapPoints } from './layout.ts';
@@ -24,7 +25,8 @@ type Hit =
 type Target = { k: 'main'; index: number } | { k: 'track'; id: string; start: number } | { k: 'new'; start: number; y: number; before: string | null } | { k: 'shift'; dt: number };
 
 interface Pt { x: number; y: number; x0: number; y0: number; t0: number; touch: boolean }
-interface Trim { m: 'trim'; id: string; edge: 'l' | 'r'; base: Clip; next: Clip['trans']; main: boolean; index: number; x0: number; sx0: number; pts: number[]; d: number; want: number; snap: number | null; back: number }
+/** `ids`: the whole group when its outer end is dragged. `was`: where clips on other tracks stood before. */
+interface Trim { m: 'trim'; id: string; ids: string[]; bases: Clip[]; from: number; was: Map<string, number>; edge: 'l' | 'r'; base: Clip; next: Clip['trans']; main: boolean; index: number; x0: number; sx0: number; pts: number[]; d: number; want: number; snap: number | null; back: number }
 interface Move { m: 'move'; id: string; ids: string[]; skip: Set<string>; clip: Clip; main: boolean; grab: number; gy: number; w0: number; pts: number[]; to: Target; at: number; y: number; snap: number | null }
 interface Sort { m: 'sort'; id: string; from: number; to: number; scroll: number; x: number }
 interface Pan { m: 'pan'; x0: number; y0: number; t0: number; sx0: number; sy0: number; axis: 'x' | 'y' }
@@ -123,7 +125,7 @@ export class TimelineView {
   private onStore = () => {
     const s = get(), o = this.seen; this.seen = s;
     if (s.zoom !== this.zoom) this.anchorZoom(s.zoom);
-    if (s.project === o.project && s.sel === o.sel && s.zoom === o.zoom && s.sound === o.sound) return;
+    if (s.project === o.project && s.sel === o.sel && s.adding === o.adding && s.zoom === o.zoom && s.sound === o.sound) return;
     if (s.project !== o.project) { this.layout(); this.easing = true; }
     if (s.sel !== o.sel && !this.g) this.reveal();
     this.invalidate();
@@ -196,7 +198,7 @@ export class TimelineView {
     let busy = false;
     for (const r of this.rows) r.track.clips.forEach((c, i) => {
       const to = this.aim?.get(c.id) ?? c.start;
-      if (tr) { this.cur.set(c.id, to + (tr.main && tr.edge === 'l' && r.kind === 'main' && i >= tr.index ? tr.d : 0)); return; }
+      if (tr) { this.cur.set(c.id, to + (tr.main && tr.edge === 'l' && (r.kind === 'main' ? i >= tr.index : this.pulled(tr, c)) ? tr.d : 0)); return; }
       const at = this.cur.get(c.id);
       if (at === undefined || Math.abs(at - to) * this.zoom < 0.4) { this.cur.set(c.id, to); return; }
       this.cur.set(c.id, at + (to - at) * k); busy = true;
@@ -204,6 +206,8 @@ export class TimelineView {
     if (!busy) { this.easing = false; if (this.cur.size > 600) { const p = get().project; for (const id of [...this.cur.keys()]) if (!findClip(p, id)) this.cur.delete(id); } }
     return busy;
   }
+  /** Whether a clip on another track went along when the main track closed up during a trim. */
+  private pulled(g: Trim, c: Clip) { const w = g.was.get(c.id); return w !== undefined && Math.abs(w - c.start) > 1e-6; }
   private shown(c: Clip) { return this.cur.get(c.id) ?? c.start; }
 
   // ---------- drawing ----------
@@ -226,6 +230,7 @@ export class TimelineView {
     const srt = this.lastSort, fade = 1 - this.packed * 0.65;
     c.save(); c.beginPath(); c.rect(x0, this.rh, x1 - x0, H - this.rh); c.clip();
     let hx: [Clip, number, number, number, number] | null = null;
+    const ends = this.ends();
     for (const r of this.rows) {
       const y = this.rowY(r);
       if (y > H || y + r.h < this.rh) continue;
@@ -253,6 +258,7 @@ export class TimelineView {
         c.globalAlpha = fade;
         drawClip(q, k, x, y, w, r.h, { sel: on, ...st, off: st.off || (main ? false : fade < 0.9), behind: main ? C.rowMain : fade === 1 ? C.row : undefined });
         if (on && k.id === prim && s.sel.length === 1 && !st.locked) hx = [k, x, y, w, r.h];
+        else if (ends && !mv && !st.locked && this.packed === 0) for (const e of ['l', 'r'] as const) if (ends[e].id === k.id) handles(q, x, y, w, r.h, g?.m === 'trim' ? g.edge : null, e);
       }
       c.globalAlpha = 1;
       if (hx && hx[2] === y && this.packed === 0 && !mv) handles(q, hx[1], hx[2], hx[3], hx[4], g?.m === 'trim' ? g.edge : null);
@@ -279,6 +285,7 @@ export class TimelineView {
   }
 
   private cutShown(cs: Clip[], i: number) {
+    if (cs[i].start - clipEnd(cs[i - 1]) > 1e-3) return false;
     const a = cs[i - 1].dur * this.zoom, b = cs[i].dur * this.zoom, id = get().sel.at(-1);
     if (this.phone && get().sel.length === 1 && (id === cs[i].id || id === cs[i - 1].id)) return false;
     return Math.min(a, b) > (cs[i].trans ? 26 : 38);
@@ -324,6 +331,14 @@ export class TimelineView {
   }
   private tile = new Map<string, number>();
 
+  /** The first and last clip of the group that is selected as a whole. */
+  private ends(): { l: Clip; r: Clip; ids: string[] } | null {
+    const { sel, project: p } = get(); if (sel.length < 2 || !groups.groupOf(p, sel)) return null;
+    let l: Clip | null = null, r: Clip | null = null;
+    for (const id of sel) { const c = findClip(p, id)!.clip; if (!l || c.start < l.start - 1e-6) l = c; if (!r || clipEnd(c) > clipEnd(r) + 1e-6) r = c; }
+    return { l: l!, r: r!, ids: sel };
+  }
+
   // ---------- finding what is under the pointer ----------
   private hit(x: number, y: number, touch: boolean): Hit {
     const s = get(), p = s.project, coarse = touch || this.phone;
@@ -337,6 +352,8 @@ export class TimelineView {
         if (kt !== undefined && Math.abs(y - ky) < (coarse ? 16 : 8)) return { k: 'key', id: f.clip.id, t: f.clip.start + kt };
       }
     }
+    const e = coarse ? this.ends() : null;
+    if (e) for (const [k, edge] of [[e.l, 'l'], [e.r, 'r']] as const) { const r = this.rect(k.id); if (!r || y < r.y - 6 || y > r.y + r.h + 6) continue; const i = Math.min(9, r.w / 4), at = edge === 'l' ? r.x : r.x + r.w; if (edge === 'l' ? x > at - 26 && x < at + i : x > at - i && x < at + 26) return { k: 'handle', id: k.id, edge }; }
     const row = this.rows.find((r) => { const q = this.rowY(r); return y >= q - GAP / 2 && y < q + r.h + GAP / 2; }) ?? null;
     if (!row) return { k: 'empty', row };
     const cs = row.track.clips, y0 = this.rowY(row);
@@ -452,7 +469,7 @@ export class TimelineView {
     this.lastTap = { t: now, id: h.k === 'clip' ? h.id : '' };
     switch (h.k) {
       case 'clip': {
-        if (g.add) select(h.id, true); else if (coarse || get().sel.length > 1) select(h.id);
+        if (g.add || get().adding) select(h.id, true); else if (coarse || get().sel.length > 1) { if (g.was) tapSelect(h.id); else select(h.id); }
         const c = findClip(get().project, h.id)?.clip;
         if (twice && c?.kind === 'text') set(this.phone ? { sheet: 'i:text' } : { inspect: 'text' });
         break;
@@ -530,13 +547,26 @@ export class TimelineView {
   private beginTrim(id: string, edge: 'l' | 'r', x: number) {
     const f = findClip(get().project, id)!;
     if (player.playing) player.pause();
-    if (get().sel.length !== 1 || get().sel[0] !== id) select(id);
-    this.g = { m: 'trim', id, edge, base: structuredClone(f.clip), next: structuredClone(f.track.clips[f.index + 1]?.trans ?? null), main: f.track.kind === 'main', index: f.index, x0: x, sx0: this.sx, pts: snapPoints(get().project, get().sound, new Set([id]), player.now()), d: 0, want: 0, snap: null, back: player.now() };
+    const p = get().project, main = f.track.kind === 'main' && !p.gaps;
+    let ids: string[] = [];
+    if (f.clip.group && !(get().sel.length === 1 && get().sel[0] === id)) {
+      select(id); const e = this.ends();
+      if (e && Math.abs(edge === 'l' ? e.l.start - f.clip.start : clipEnd(e.r) - clipEnd(f.clip)) < 0.02) ids = [...e.ids];
+    }
+    if (!ids.length && (get().sel.length !== 1 || get().sel[0] !== id)) set({ sel: [id] });
+    const bases = ids.map((q) => structuredClone(findClip(p, q)!.clip)), mains = main || (!p.gaps && ids.some((q) => findClip(p, q)!.track.kind === 'main')), index = main && !ids.length ? f.index : Math.min(...ids.map((q) => { const o = findClip(p, q)!; return o.track.kind === 'main' ? o.index : Infinity; }), Infinity);
+    const was = new Map<string, number>(); if (mains && edge === 'l') for (const t of p.tracks) if (t.kind !== 'main') for (const c of t.clips) was.set(c.id, c.start);
+    this.g = { m: 'trim', id, ids, bases, from: edge === 'l' ? f.clip.start : clipEnd(f.clip), was, edge, base: structuredClone(f.clip), next: structuredClone(f.track.clips[f.index + 1]?.trans ?? null), main: mains, index, x0: x, sx0: this.sx, pts: snapPoints(p, get().sound, new Set([id, ...ids]), player.now()), d: 0, want: 0, snap: null, back: player.now() };
     this.free = true; hold(); tick();
     this.wake();
   }
   private trimTo(p: Project, g: Trim, d: number) {
     const f = findClip(p, g.id); if (!f) return;
+    if (g.ids.length) {
+      for (const b of g.bases) { const o = findClip(p, b.id); if (o) o.track.clips[o.index] = structuredClone(b); }
+      ops.normalize(p); g.d = d ? groups.trimAll(p, g.ids, g.edge, d) : 0;
+      return;
+    }
     f.track.clips[f.index] = structuredClone(g.base);
     const nx = f.track.clips[f.index + 1]; if (g.main && nx) nx.trans = structuredClone(g.next);
     if (d) g.d = ops.trim(p, g.id, g.edge, d); else g.d = 0;
@@ -544,7 +574,7 @@ export class TimelineView {
   private stepTrim(g: Trim, pt: Pt, dt: number) {
     const v = this.scrollAt(pt.x, dt);
     if (v) this.sx = clamp(this.sx + v, 0, Math.max(this.sx, this.dur * this.zoom + (this.phone ? 0 : 200)));
-    const from = g.edge === 'l' ? g.base.start : clipEnd(g.base);
+    const from = g.from;
     let to = from + (pt.x - g.x0 + this.sx - g.sx0) / this.zoom, snap: number | null = null;
     if (get().snap && Math.abs(pt.x - g.x0) > 2) snap = nearest(g.pts, to, 9 / this.zoom);
     if (snap !== null) to = snap;
@@ -566,11 +596,12 @@ export class TimelineView {
     let t = this.phone ? this.sx / this.zoom : g.back;
     const p = get().project, cs = mainTrack(p).clips;
     if (g.main && g.edge === 'l' && g.d) {
-      if (this.phone && t >= g.base.start + g.d - 0.01) {
+      if (this.phone && t >= g.from + g.d - 0.01) {
         // Keep the picture under the playhead still: earlier clips close the gap instead.
         t -= g.d;
         cs.forEach((c, i) => this.cur.set(c.id, i < g.index ? c.start - g.d : c.start));
-      } else cs.forEach((c, i) => this.cur.set(c.id, i < g.index ? c.start : c.start + g.d));
+        for (const k of p.tracks) if (k.kind !== 'main') for (const c of k.clips) this.cur.set(c.id, this.pulled(g, c) ? c.start : c.start - g.d);
+      } else { cs.forEach((c, i) => this.cur.set(c.id, i < g.index ? c.start : c.start + g.d)); for (const k of p.tracks) if (k.kind !== 'main') for (const c of k.clips) if (this.pulled(g, c)) this.cur.set(c.id, c.start + g.d); }
     }
     this.free = false; this.easing = true;
     this.seek(clamp(t, 0, projectDuration(p)));
@@ -583,7 +614,7 @@ export class TimelineView {
     if (g.hit.row.track.locked) return;
     const id = g.hit.id; tick();
     if (player.playing) player.pause();
-    if (g.hit.row.kind === 'main' && this.phone) {
+    if (g.hit.row.kind === 'main' && this.phone && !get().project.gaps) {
       select(id);
       const i = findClip(get().project, id)!.index;
       this.tile.clear();
@@ -592,10 +623,12 @@ export class TimelineView {
     this.invalidate();
   }
   private beginMove(id: string, x: number, y: number) {
-    const s = get(), f = findClip(s.project, id)!; if (f.track.locked) { this.g = null; return; }
+    const s = get(), packs = !s.project.gaps; let f = findClip(s.project, id)!; if (f.track.locked) { this.g = null; return; }
     if (player.playing) player.pause();
-    const main = f.track.kind === 'main', group = s.sel.includes(id) && s.sel.length > 1;
-    const ids = group ? s.sel.filter((q) => { const o = findClip(s.project, q); return o && !o.track.locked && (o.track.kind === 'main') === main; }) : [id];
+    // A group that holds main clips is carried by them: the main track only has an order, not free times.
+    if (packs && f.track.kind !== 'main' && s.sel.includes(id) && groups.groupOf(s.project, s.sel)) { const m = mainTrack(s.project).clips.find((c) => s.sel.includes(c.id)); if (m) { id = m.id; f = findClip(s.project, id)!; } }
+    const main = f.track.kind === 'main' && packs, group = s.sel.includes(id) && s.sel.length > 1;
+    const ids = group ? s.sel.filter((q) => { const o = findClip(s.project, q); return o && !o.track.locked && (o.track.kind === 'main' && packs) === main; }) : [id];
     const skip = new Set(ids), row = this.rows.find((r) => r.id === f.track.id)!;
     this.g = { m: 'move', id, ids, skip, clip: f.clip, main, grab: this.T(x) - f.clip.start, gy: y - this.rowY(row), w0: 0, pts: snapPoints(s.project, s.sound, skip, player.now()), to: main ? { k: 'main', index: f.index } : { k: 'track', id: f.track.id, start: f.clip.start }, at: f.clip.start, y: this.rowY(row), snap: null };
     this.wake();
@@ -614,7 +647,7 @@ export class TimelineView {
     if (g.ids.length > 1 && !g.main) {
       let least = Infinity; for (const id of g.ids) least = Math.min(least, findClip(p, id)!.clip.start);
       t = Math.max(t, k.start - least); to = { k: 'shift', dt: t - k.start };
-    } else if (picture && (over?.kind === 'main' && !over.track.locked || g.ids.length > 1)) {
+    } else if (picture && !p.gaps && (over?.kind === 'main' && !over.track.locked || g.ids.length > 1)) {
       const rest = mainTrack(p).clips.filter((c) => !g.skip.has(c.id)), px = this.T(pt.x);
       // Judged against the clips as they stand now, gap included, so they do not flutter around the pointer.
       let i = 0; while (i < rest.length && px > (this.aim?.get(rest[i].id) ?? rest[i].start) + rest[i].dur / 2) i++;
@@ -623,9 +656,13 @@ export class TimelineView {
       t = Math.max(0, t);
       // The very edge of another row means "a new track here".
       const lip = over ? Math.min(7, over.h * 0.16) : 0, oy = over ? pt.y - this.rowY(over) : 0;
-      const same = over && over.kind === kind && !over.track.locked && (over.track.clips.some((c) => g.skip.has(c.id)) || (oy > lip && oy < over.h - lip)) ? over : null;
+      const same = over && (over.kind === kind || (over.kind === 'main' && picture)) && !over.track.locked && (over.track.clips.some((c) => g.skip.has(c.id)) || (oy > lip && oy < over.h - lip)) ? over : null;
       const s = same ? slotOn(same.track, t, dur, g.skip, Math.max(46 / this.zoom, 0.05)) : null;
-      if (same && s !== null) { if (Math.abs(s - t) > 1e-4) snap = s > t ? s : s + dur; to = { k: 'track', id: same.id, start: s }; t = s; y += (this.rowY(same) - y) * 0.75; } else {
+      if (same && s !== null) { if (Math.abs(s - t) > 1e-4) snap = s > t ? s : s + dur; to = { k: 'track', id: same.id, start: s }; t = s; y += (this.rowY(same) - y) * 0.75; } else if (same?.kind === 'main') {
+        // No room for it here: it goes in at the nearest cut and the rest makes way.
+        const rest = same.track.clips.filter((c) => !g.skip.has(c.id)); let i = 0; while (i < rest.length && this.T(pt.x) > rest[i].start + rest[i].dur / 2) i++;
+        to = { k: 'main', index: i }; snap = null;
+      } else {
         const mine = this.rows.filter((r) => r.kind === kind);
         let before: string | null = null, ly: number;
         if (mine.length) { const n = mine.find((r) => pt.y < this.rowY(r) + r.h / 2); if (n) { before = n.id; ly = this.rowY(n) - GAP / 2; } else { const l = mine[mine.length - 1]; ly = this.rowY(l) + l.h + GAP / 2; } } else { const n = this.rows.find((r) => ORDER[r.kind] > ORDER[kind]); if (n) ly = this.rowY(n) - GAP / 2; else { const l = this.rows[this.rows.length - 1]; ly = this.rowY(l) + l.h + GAP / 2; } }
@@ -642,7 +679,8 @@ export class TimelineView {
   }
   /** Where main-track clips stand while one is held: closed up, with a gap where it would land. */
   private aimMain(g: Move) {
-    const m = mainTrack(get().project).clips, aim = new Map<string, number>(); let at = 0, i = 0;
+    const p = get().project, m = mainTrack(p).clips, aim = new Map<string, number>(); let at = 0, i = 0;
+    if (p.gaps) { const rest = m.filter((c) => !g.skip.has(c.id)); this.aimGap = g.to.k === 'main' && g.to.index ? clipEnd(rest[g.to.index - 1]) : 0; this.aim = null; return; }
     let gap = 0; for (const id of g.ids) gap += g.main ? findClip(get().project, id)!.clip.dur : g.clip.dur;
     for (const c of m) { if (g.skip.has(c.id)) continue; if (g.to.k === 'main' && g.to.index === i) { this.aimGap = at; at += gap; } aim.set(c.id, at); at += c.dur; i++; }
     if (g.to.k === 'main' && g.to.index >= i) this.aimGap = at;
@@ -654,13 +692,13 @@ export class TimelineView {
     const same = to.k === 'track' ? to.id === f.track.id && Math.abs(to.start - f.clip.start) < 1e-4 : to.k === 'shift' ? Math.abs(to.dt) < 1e-4 : to.k === 'main' && g.main && g.ids.length === 1 && to.index === f.index;
     if (same) return;
     settle();
+    const sel = get().sel, group = sel.includes(g.id) && !!groups.groupOf(get().project, sel);
     edit((p) => {
       if (to.k === 'main') {
-        if (g.main) { const m = mainTrack(p), held = m.clips.filter((c) => g.skip.has(c.id)); m.clips = m.clips.filter((c) => !g.skip.has(c.id)); m.clips.splice(to.index, 0, ...held); } else ops.move(p, g.id, 0, 'main', to.index);
+        if (g.main) groups.reorder(p, group ? sel : g.ids, to.index); else ops.move(p, g.id, 0, 'main', to.index);
       } else if (to.k === 'track') ops.move(p, g.id, to.start, to.id);
       else if (to.k === 'shift') {
-        const cs = g.ids.map((id) => findClip(p, id)!.clip).sort((a, b) => (to.dt > 0 ? b.start - a.start : a.start - b.start));
-        for (const c of cs) ops.move(p, c.id, c.start + to.dt);
+        groups.moveAll(p, g.ids, to.dt);
       } else {
         ops.move(p, g.id, to.start, 'new');
         const i = p.tracks.findIndex((t) => t.clips.some((c) => c.id === g.id)), [t] = p.tracks.splice(i, 1);
@@ -686,7 +724,8 @@ export class TimelineView {
   private endSort(g: Sort) {
     if (g.to === g.from) return;
     settle();
-    edit((p) => { const m = mainTrack(p), f = findClip(p, g.id)!; m.clips.splice(f.index, 1); m.clips.splice(g.to, 0, f.clip); });
+    const sel = get().sel, all = groups.groupOf(get().project, sel) ? sel : [g.id];
+    edit((p) => groups.reorder(p, all, Math.min(g.to, mainTrack(p).clips.filter((c) => !all.includes(c.id)).length)));
     settle();
     const c = findClip(get().project, g.id)!.clip;
     for (const k of mainTrack(get().project).clips) this.cur.set(k.id, k.start);

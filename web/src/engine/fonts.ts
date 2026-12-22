@@ -36,3 +36,18 @@ export const loadFonts = (base: string) => (all ??= Promise.all(FACES.map(async 
     if (typeof document !== 'undefined') document.fonts.add(f);
   } catch (e) { console.warn('font', name, e); }
 })).then(() => {}));
+
+// ---------- fonts from the device ----------
+/** The name under which a font from a file is known in a text style. */
+export const ownFont = (id: string | undefined, otherwise = '') => (id ? `own-${id}` : otherwise);
+/** The file behind a font name, for fonts that came from the device. */
+export const fontId = (name: string) => (name.startsWith('own-') ? name.slice(4) : undefined);
+const mine = new Set<string>();
+/** Loads a font file into this context (page or worker). Fails when the browser cannot read it. */
+export const loadOwnFont = async (id: string, file: Blob) => {
+  if (mine.has(id)) return;
+  const f = new FontFace(ownFont(id), await file.arrayBuffer(), { weight: '100 900' });
+  await f.load();
+  (typeof document !== 'undefined' ? document.fonts : (self as unknown as { fonts: FontFaceSet }).fonts).add(f);
+  mine.add(id);
+};

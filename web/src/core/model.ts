@@ -23,8 +23,11 @@ export type TrackKind = 'main' | 'overlay' | 'text' | 'fx' | 'audio';
 
 /** `part`: which stretch of the ease the segment after this key covers, when a cut took the rest. */
 export interface Key { t: number; v: number; e: 'linear' | 'ease' | 'hold'; part?: [number, number] }
-export type KfProp = 'x' | 'y' | 'scale' | 'rotation' | 'opacity' | 'volume';
-export const KF_PROPS: KfProp[] = ['x', 'y', 'scale', 'rotation', 'opacity', 'volume'];
+export type KfProp = 'x' | 'y' | 'scale' | 'rotation' | 'opacity' | 'volume' | 'filterAmount' | 'effectAmount' | 'adjustAmount' | MaskProp;
+export type MaskProp = 'maskX' | 'maskY' | 'maskW' | 'maskH' | 'maskR' | 'maskF';
+/** Strengths and masks that change over time. `live` works them out before a clip is drawn. */
+export const LIVE_PROPS: KfProp[] = ['filterAmount', 'effectAmount', 'adjustAmount', 'maskX', 'maskY', 'maskW', 'maskH', 'maskR', 'maskF'];
+export const KF_PROPS: KfProp[] = ['x', 'y', 'scale', 'rotation', 'opacity', 'volume', ...LIVE_PROPS];
 
 export interface Adjust {
   exposure: number; contrast: number; saturation: number; temp: number; tint: number;
@@ -35,12 +38,20 @@ export const ZERO_ADJUST: Adjust = {
   highlights: 0, shadows: 0, fade: 0, vignette: 0, sharpen: 0, grain: 0,
 };
 
+/** Finer colour work. Every part may be missing. The engine turns all of it into one lookup table (core/grade.ts). */
+export interface Grade {
+  curves?: Partial<Record<CurveId, [number, number][]>>; // points from 0,0 to 1,1; the straight line when missing
+  hsl?: [number, number, number][]; // hue, saturation, brightness, -1..1, one row for each of HUES
+  lut?: { id: string; amount: number }; // a colour table from a file, one of Project.files
+}
+export type CurveId = 'm' | 'r' | 'g' | 'b';
+
 export type MaskShape = 'none' | 'linear' | 'mirror' | 'circle' | 'rect' | 'heart' | 'star';
 export interface Mask { shape: MaskShape; x: number; y: number; w: number; h: number; rotation: number; feather: number; invert: boolean }
 
 export interface Chroma { on: boolean; color: string; similarity: number; smooth: number }
 
-export type Blend = 'normal' | 'screen' | 'add' | 'multiply' | 'lighten' | 'darken';
+export type Blend = 'normal' | 'screen' | 'add' | 'multiply' | 'lighten' | 'darken' | 'overlay' | 'softlight' | 'hardlight' | 'dodge' | 'burn' | 'difference';
 export type Voice = 'none' | 'deep' | 'high' | 'echo' | 'robot' | 'radio';
 
 export interface TextStyle {
@@ -85,11 +96,20 @@ export interface Clip {
   text?: TextStyle;
   caption?: boolean; // made in the captions panel, so all captions can be styled together
   sticker?: string; // emoji, or "shape:<name>:<colour>"
+  // Left out when not used, so big projects stay small.
+  group?: string; // clips with the same mark are chosen, moved, trimmed and deleted together
+  off?: boolean; // stays on the timeline but is neither seen nor heard
+  adjustAmount?: number; // strength of all adjustments together, 1 when missing
+  grade?: Grade; // curves, single colours and a colour table
 }
 
-export interface Track { id: string; kind: TrackKind; muted: boolean; hidden: boolean; locked: boolean; clips: Clip[] }
+/** `level`: where a picture track stands among the others when it was moved up or down; its kind decides when missing. */
+export interface Track { id: string; kind: TrackKind; level?: number; muted: boolean; hidden: boolean; locked: boolean; clips: Clip[] }
 
-export interface Background { type: 'color' | 'blur' | 'gradient'; color: string; color2: string }
+export interface Background { type: 'color' | 'blur' | 'gradient' | 'image'; color: string; color2: string; assetId?: string }
+
+/** Small files that are not footage: colour tables and fonts. Kept next to the media, by id. */
+export interface Extra { id: string; kind: 'lut' | 'font'; name: string; size: number }
 
 export interface Project {
   v: 1;
@@ -100,9 +120,12 @@ export interface Project {
   width: number; height: number; fps: number;
   bg: Background;
   assets: Asset[];
+  files: Extra[];
   tracks: Track[]; // back to front for visual tracks; audio tracks after them
   markers: number[];
   thumb?: string;
+  linked: boolean; // texts, sounds and overlays follow the main clip under them (core/link.ts)
+  gaps: boolean; // the main track may have empty stretches, which show the background
 }
 
 let n = 0;
@@ -126,7 +149,7 @@ export const newProject = (name = 'Untitled', ratio = '9:16'): Project => {
     v: 1, id: uid('p'), name, created: Date.now(), modified: Date.now(),
     width: r.w, height: r.h, fps: 30,
     bg: { type: 'color', color: '#000000', color2: '#30343c' },
-    assets: [], tracks: [newTrack('main')], markers: [],
+    assets: [], files: [], tracks: [newTrack('main')], markers: [], linked: true, gaps: false,
   };
 };
 
@@ -148,6 +171,15 @@ export const newClip = (kind: ClipKind, o: Partial<Clip> = {}): Clip => ({
   animIn: '', animInDur: 0.5, animOut: '', animOutDur: 0.5, animLoop: '',
   trans: null, kf: {}, ...o,
 });
+
+/** A deep copy of plain data, several times faster than structuredClone. Anything that is not a plain object is shared. */
+export const twin = <T>(v: T): T => {
+  if (Array.isArray(v)) { const o = new Array(v.length); for (let i = 0; i < v.length; i++) o[i] = twin(v[i]); return o as T; }
+  if (!v || typeof v !== 'object' || Object.getPrototypeOf(v) !== Object.prototype) return v;
+  const o = { ...v } as Record<string, unknown>; // copying in one go keeps the shape and is far faster than field by field
+  for (const k in o) { const x = o[k]; if (typeof x === 'object' && x) o[k] = twin(x); }
+  return o as T;
+};
 
 export const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 export const isVisual = (k: TrackKind) => k !== 'audio';
@@ -226,6 +258,16 @@ export const sourceTime = (c: Clip, t: number) => {
   return c.in + u * c.span;
 };
 
+/** Timeline time at which a clip shows source second `s`. */
+export const timelineTime = (c: Clip, s: number) => {
+  let u = (s - c.in) / (c.span || 1);
+  if (c.reverse) u = 1 - u;
+  if (!c.curve) return c.start + u * c.dur;
+  let lo = 0, hi = c.dur;
+  for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2; if (spanFraction(c, m) < u) lo = m; else hi = m; }
+  return c.start + lo;
+};
+
 /** Speed at a point of the clip, for pitch and for the speed badge. */
 export const speedAt = (c: Clip, local: number) => (c.curve ? curveSpeed(c.curve, clamp(spanFraction(c, local), 0, 1)) : c.speed);
 
@@ -250,9 +292,22 @@ export const cutKeys = (ks: Key[], t: number): [Key[], Key[]] => {
   return [k < 1e-6 ? ks.slice(0, i) : [...ks.slice(0, i - 1), { ...a, ...l }, { t, v, e: 'linear' }], [{ t: 0, v, e: a.e, ...r }, ...ks.slice(i).map((q) => ({ ...q, t: q.t - t }))]];
 };
 
+const MASK: Record<MaskProp, 'x' | 'y' | 'w' | 'h' | 'rotation' | 'feather'> = { maskX: 'x', maskY: 'y', maskW: 'w', maskH: 'h', maskR: 'rotation', maskF: 'feather' };
+const isMask = (k: KfProp): k is MaskProp => k in MASK;
+/** The plain value of something that can have keys, and a way to set it. */
+export const baseOf = (c: Clip, prop: KfProp): number => (isMask(prop) ? c.mask[MASK[prop]] : prop === 'adjustAmount' ? c.adjustAmount ?? 1 : c[prop]);
+export const putBase = (c: Clip, prop: KfProp, v: number) => { if (isMask(prop)) c.mask[MASK[prop]] = v; else c[prop] = v; };
+
+/** The clip as it is at a moment, with moving strengths and masks worked out. The clip itself when nothing of it moves. */
+export const live = (c: Clip, local: number): Clip => {
+  let o: Clip | null = null;
+  for (const k of LIVE_PROPS) if (c.kf[k]?.length) { o ??= { ...c, mask: { ...c.mask } }; putBase(o, k, keyed(c, k, local)); }
+  return o ?? c;
+};
+
 export const keyed = (c: Clip, prop: KfProp, local: number): number => {
   const ks = c.kf[prop];
-  if (!ks || !ks.length) return c[prop];
+  if (!ks || !ks.length) return baseOf(c, prop);
   if (local <= ks[0].t) return ks[0].v;
   for (let i = 1; i < ks.length; i++) {
     const b = ks[i];

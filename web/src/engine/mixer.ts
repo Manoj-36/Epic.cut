@@ -9,10 +9,10 @@ const hann = Float32Array.from({ length: WIN }, (_, i) => 0.5 - 0.5 * Math.cos((
 
 interface State { grains: Map<number, { l: Float32Array; r: Float32Array; pos: number }>; z: number[]; next: number }
 
-export const audible = (p: Project) => p.tracks.flatMap((t) => (t.muted ? [] : t.clips.filter((c) => (c.kind === 'audio' || c.kind === 'video') && !c.muted && !c.still && c.volume + (c.kf.volume?.length ? 1 : 0) > 0)));
+export const audible = (p: Project) => p.tracks.flatMap((t) => (t.muted ? [] : t.clips.filter((c) => (c.kind === 'audio' || c.kind === 'video') && !c.muted && !c.still && !c.off && c.volume + (c.kf.volume?.length ? 1 : 0) > 0)));
 
 /** Plays the file as it is, so a cut in the middle can be joined without a trace. */
-const plain = (c: Clip) => !c.curve && Math.abs(c.speed - 1) < 1e-3 && c.voice === 'none' && !c.muted && !c.still;
+const plain = (c: Clip) => !c.curve && Math.abs(c.speed - 1) < 1e-3 && c.voice === 'none' && !c.muted && !c.still && !c.off;
 const carriesOn = (a: Clip, b: Clip) => a.assetId === b.assetId && a.reverse === b.reverse && plain(a) && plain(b) && !a.fadeOut && !b.fadeIn && Math.abs(clipEnd(a) - b.start) < 2e-5 && Math.abs(sourceTime(a, clipEnd(a)) - sourceTime(b, b.start)) < 2e-5;
 /** Whether the sound runs on from the clip before, and into the clip after. */
 const joins = (p: Project, c: Clip): [boolean, boolean] => {
