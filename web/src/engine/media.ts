@@ -360,10 +360,10 @@ export class FrameSource implements Source {
   }
 
   private room() {
-    const have = this.frames.length, small = this.m.info.width * this.m.info.height < 2.3e6;
-    if (this.dec!.decodeQueueSize > (small && this.fed <= this.target ? 10 : 3)) return false;
+    const have = this.frames.length, rush = this.m.info.width * this.m.info.height > 2.3e6 ? 3 : tune.limits.rush; // big pictures fill memory fast
+    if (this.dec!.decodeQueueSize > (this.fed <= this.target ? rush : 3)) return false;
     // On the way to the target nothing is kept, so only the queue limits how much goes in.
-    if (!have || this.fed <= this.target) return this.due.length < this.m.lag + (small ? 14 : 6) || this.starve();
+    if (!have || this.fed <= this.target) return this.due.length < this.m.lag + 3 + rush || this.starve();
     return have + this.due.length <= this.ahead + this.m.lag || (have <= this.ahead && this.starve());
   }
   /** Nothing comes out although the decoder has all it may have: it wants more before giving the first picture. */

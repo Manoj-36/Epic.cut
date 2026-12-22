@@ -14,6 +14,7 @@ export interface Device {
 export interface Limits {
   side: number; // longest the short side of the preview gets, in pixels
   ahead: number; // decoded pictures kept ready past the playhead
+  rush: number; // packets queued at once on the way to a picture further on
   decoders: number; // decoders kept open, counting ones waiting for a clip to start
   thumb: number; // thumbnail height
   blur: number; // longest side of the first blur step, out of 720
@@ -27,9 +28,9 @@ export interface Limits {
 }
 
 export const LIMITS: Record<Tier, Limits> = {
-  low: { side: 480, ahead: 2, decoders: 2, thumb: 64, blur: 200, images: 64, strip: 10, sound: 12, still: 1600, reverse: 480, ambient: 45, proxy: 360 },
-  mid: { side: 720, ahead: 3, decoders: 3, thumb: 96, blur: 400, images: 160, strip: 24, sound: 24, still: 2400, reverse: 720, ambient: 20, proxy: 480 },
-  high: { side: 1080, ahead: 4, decoders: 6, thumb: 96, blur: 640, images: 400, strip: 48, sound: 48, still: 4096, reverse: 960, ambient: 12, proxy: 540 },
+  low: { side: 480, ahead: 2, rush: 5, decoders: 2, thumb: 64, blur: 200, images: 64, strip: 10, sound: 12, still: 1600, reverse: 480, ambient: 45, proxy: 360 },
+  mid: { side: 720, ahead: 3, rush: 6, decoders: 3, thumb: 96, blur: 400, images: 160, strip: 24, sound: 24, still: 2400, reverse: 720, ambient: 20, proxy: 480 },
+  high: { side: 1080, ahead: 4, rush: 10, decoders: 6, thumb: 96, blur: 640, images: 400, strip: 48, sound: 48, still: 4096, reverse: 960, ambient: 12, proxy: 540 },
 };
 /** Exports never trade quality for speed; they only watch memory. */
 export const EXPORT_LIMITS = (t: Tier): Limits => ({ ...LIMITS[t], side: 4320, ahead: t === 'low' ? 3 : 5, decoders: t === 'low' ? 2 : 6, blur: 720, still: 4096, images: t === 'low' ? 128 : 400, reverse: t === 'high' ? 4096 : 1920 });
