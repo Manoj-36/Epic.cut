@@ -1,0 +1,35 @@
+{
+  "name": "epic-cut-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/noto-sans-kannada": "^5.3.1",
+    "@fontsource/anton": "^5.3.1",
+    "@fontsource/baloo-tamma-2": "^5.3.1",
+    "@fontsource/bebas-neue": "^5.3.1",
+    "@fontsource/pacifico": "^5.3.1",
+    "@fontsource/permanent-marker": "^5.3.1",
+    "@fontsource/playfair-display": "^5.3.1",
+    "@fontsource/poppins": "^5.3.1",
+    "@mediabunny/aac-encoder": "^1.66.8",
+    "mediabunny": "^1.66.8",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><title>Engine harness</title><body><script type="module">
+import { Player } from '../src/ui/player.ts';
+import * as model from '../src/core/model.ts';
+import * as ops from '../src/core/ops.ts';
+import * as template from '../src/core/template.ts';
+import * as catalog from '../src/core/catalog.ts';
+const p = new Player(); document.body.append(p.canvas);
+Object.assign(window, { player: p, model, ops, template, catalog });
+p.ready.then(() => { window.ok = true; }, (e) => { window.failed = String(e); });
+</script>

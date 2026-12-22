@@ -1,0 +1,120 @@
+import { describe, expect, it } from 'vitest';
+import { type Asset, clipEnd, findClip, keyed, mainTrack, newClip, newProject, projectDuration, sourceTime } from '../src/core/model.ts';
+import * as ops from '../src/core/ops.ts';
+
+const asset = (id: string, duration = 10, kind: Asset['kind'] = 'video'): Asset => ({ id, kind, name: id, size: 1, duration, width: 1920, height: 1080, rotation: 0, fps: 30, hasAudio: true, codec: 'avc' });
+const setup = (n = 2) => {
+  const p = newProject();
+  const ids = Array.from({ length: n }, (_, i) => ops.addAsset(p, asset('a' + i), 1e9));
+  ops.normalize(p);
+  return { p, ids };
+};
+
+describe('main track', () => {
+  it('packs clips end to end', () => {
+    const { p, ids } = setup(3);
+    expect(mainTrack(p).clips.map((c) => c.start)).toEqual([0, 10, 20]);
+    ops.remove(p, [ids[1]]); ops.normalize(p);
+    expect(mainTrack(p).clips.map((c) => c.start)).toEqual([0, 10]);
+  });
+  it('reorders on move', () => {
+    const { p, ids } = setup(3);
+    ops.move(p, ids[2], 0); ops.normalize(p);
+    expect(mainTrack(p).clips.map((c) => c.id)).toEqual([ids[2], ids[0], ids[1]]);
+  });
+});
+
+describe('split', () => {
+  const check = (mut: (c: ReturnType<typeof newClip>) => void) => {
+    const { p, ids } = setup(1);
+    const c = findClip(p, ids[0])!.clip; mut(c); ops.normalize(p);
+    const total = c.dur, times = [0.1, 0.33, 0.62, 0.9].map((k) => k * total);
+    const before = times.map((t) => sourceTime(c, t));
+    ops.split(p, ids[0], total * 0.5); ops.normalize(p);
+    expect(projectDuration(p)).toBeCloseTo(total, 1);
+    times.forEach((t, i) => {
+      const q = mainTrack(p).clips.find((x) => t >= x.start && t < clipEnd(x))!;
+      expect(Math.abs(sourceTime(q, t) - before[i])).toBeLessThan(0.12);
+    });
+  };
+  it('keeps the same frames at the same times', () => check(() => {}));
+  it('works at 2x', () => check((c) => { c.speed = 2; c.dur = 5; }));
+  it('works in reverse', () => check((c) => { c.reverse = true; }));
+  it('works with a speed curve', () => {
+    const { p, ids } = setup(1);
+    ops.setSpeed(p, ids[0], 1, [[0, 1], [0.5, 4], [1, 0.5]]);
+    const c = findClip(p, ids[0])!.clip;
+    expect(sourceTime(c, c.start)).toBeCloseTo(0);
+    expect(sourceTime(c, clipEnd(c))).toBeCloseTo(10);
+    check((x) => { x.curve = c.curve; x.dur = c.dur; });
+  });
+  it('keeps keyframed values', () => {
+    const { p, ids } = setup(1);
+    const c = findClip(p, ids[0])!.clip;
+    c.kf.x = [{ t: 0, v: 0, e: 'linear' }, { t: 10, v: 1, e: 'linear' }];
+    const r = ops.split(p, ids[0], 4)!;
+    const b = findClip(p, r)!.clip;
+    expect(keyed(b, 'x', 0)).toBeCloseTo(0.4);
+    expect(keyed(b, 'x', 3)).toBeCloseTo(0.7);
+    expect(keyed(c, 'x', 2)).toBeCloseTo(0.2);
+  });
+});
+
+describe('trim', () => {
+  it('cannot go past the source', () => {
+    const { p, ids } = setup(1);
+    expect(ops.trim(p, ids[0], 'r', 5)).toBeCloseTo(0);
+    ops.trim(p, ids[0], 'l', 3);
+    const c = findClip(p, ids[0])!.clip;
+    expect([c.in, c.span, c.dur]).toEqual([3, 7, 7]);
+    ops.trim(p, ids[0], 'l', -99);
+    expect(c.in).toBeCloseTo(0);
+  });
+  it('trims the right side of the source when reversed', () => {
+    const { p, ids } = setup(1);
+    const c = findClip(p, ids[0])!.clip; c.reverse = true;
+    ops.trim(p, ids[0], 'l', 2);
+    expect(c.in).toBeCloseTo(0); expect(c.span).toBeCloseTo(8);
+  });
+  it('stops at a neighbour on free tracks', () => {
+    const p = newProject();
+    const a = newClip('text', { start: 0, dur: 2 }), b = newClip('text', { start: 3, dur: 2 });
+    ops.place(p, a); ops.place(p, b);
+    expect(p.tracks.filter((t) => t.kind === 'text').length).toBe(1);
+    expect(ops.trim(p, a.id, 'r', 5)).toBeCloseTo(1);
+  });
+});
+
+it('opens a new track when there is no room', () => {
+  const p = newProject();
+  ops.place(p, newClip('text', { start: 0, dur: 2 })); ops.place(p, newClip('text', { start: 1, dur: 2 }));
+  expect(p.tracks.filter((t) => t.kind === 'text').length).toBe(2);
+});
+
+it('freezes a frame in the middle', () => {
+  const { p, ids } = setup(1);
+  ops.freeze(p, ids[0], 4, 4); ops.normalize(p);
+  expect(mainTrack(p).clips.map((c) => [c.start, c.dur, c.still])).toEqual([[0, 4, false], [4, 2, true], [6, 6, false]]);
+});
+
+it('removes silence', () => {
+  const { p, ids } = setup(1);
+  const peaks = new Uint8Array(500).map((_, i) => ((i > 50 && i < 150) || (i > 300 && i < 400) ? 200 : 0));
+  const saved = ops.removeSilence(p, ids[0], peaks, 50); ops.normalize(p);
+  expect(mainTrack(p).clips.length).toBe(2);
+  expect(saved).toBeGreaterThan(5);
+});
+
+it('cuts to beats', () => {
+  const { p } = setup(3);
+  ops.cutToBeats(p, [0, 0.5, 1, 1.5, 2, 2.5, 3], 2); ops.normalize(p);
+  expect(mainTrack(p).clips.map((c) => +clipEnd(c).toFixed(3))).toEqual([1, 2, 3]);
+});
+
+it('round-trips subtitles', () => {
+  const r = ops.parseSrt('1\n00:00:01,500 --> 00:00:03,000\nHello\nthere\n\n2\n00:01:00,000 --> 00:01:02,250\nBye\n');
+  expect(r).toEqual([{ start: 1.5, end: 3, text: 'Hello\nthere' }, { start: 60, end: 62.25, text: 'Bye' }]);
+  const p = newProject();
+  r.forEach((x) => ops.place(p, newClip('text', { start: x.start, dur: x.end - x.start, text: { text: x.text } as never })));
+  expect(ops.parseSrt(ops.toSrt(p))).toEqual(r);
+});

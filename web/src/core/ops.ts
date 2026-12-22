@@ -1,0 +1,311 @@
+// Edits. Each one changes a draft project in place; the store clones before calling.
+import {
+  type Asset, type Clip, type Key, type KfProp, type Project, type Track, type TrackKind,
+  clamp, clipEnd, findClip, isTimed, keyed, KF_PROPS, mainTrack, newClip, newTrack, retime, spanFraction, stretch, uid,
+} from './model.ts';
+
+export const MIN = 0.1;
+
+/** The main track has no gaps: clips always sit end to end. Empty extra tracks are dropped. */
+export const normalize = (p: Project) => {
+  const main = mainTrack(p);
+  let t = 0;
+  for (const c of main.clips) { c.start = t; t += c.dur; }
+  if (main.clips[0]) main.clips[0].trans = null;
+  for (let i = 1; i < main.clips.length; i++) {
+    const c = main.clips[i];
+    if (c.trans) c.trans.dur = clamp(c.trans.dur, 0.1, Math.min(main.clips[i - 1].dur, c.dur) * 0.9);
+  }
+  p.tracks = p.tracks.filter((x) => x.kind === 'main' || x.clips.length);
+  for (const x of p.tracks) if (x.kind !== 'main') x.clips.sort((a, b) => a.start - b.start);
+  const order: Record<TrackKind, number> = { main: 0, overlay: 1, fx: 2, text: 3, audio: 4 };
+  p.tracks = p.tracks.map((x, i) => ({ x, i })).sort((a, b) => order[a.x.kind] - order[b.x.kind] || a.i - b.i).map((o) => o.x);
+  return p;
+};
+
+export const trackKindFor = (c: Clip): TrackKind =>
+  c.kind === 'audio' ? 'audio' : c.kind === 'fx' ? 'fx' : c.kind === 'text' || c.kind === 'sticker' ? 'text' : 'overlay';
+
+const free = (t: Track, start: number, dur: number, skip?: string) =>
+  t.clips.every((c) => c.id === skip || start >= clipEnd(c) - 1e-4 || start + dur <= c.start + 1e-4);
+
+/** Puts a clip on the first track of its kind with room, or on a new one. */
+export const place = (p: Project, c: Clip, prefer?: string) => {
+  const kind = trackKindFor(c);
+  const same = p.tracks.filter((t) => t.kind === kind && !t.locked);
+  const t = same.find((x) => x.id === prefer && free(x, c.start, c.dur)) ?? same.find((x) => free(x, c.start, c.dur));
+  if (t) t.clips.push(c);
+  else { const nt = newTrack(kind); nt.clips.push(c); p.tracks.push(nt); }
+};
+
+export const clipFromAsset = (a: Asset): Clip =>
+  a.kind === 'image'
+    ? newClip('image', { assetId: a.id, dur: 3 })
+    : newClip(a.kind, { assetId: a.id, dur: a.duration, span: a.duration });
+
+/** Where a new main-track clip goes: the cut nearest to the playhead. */
+export const insertIndexAt = (p: Project, t: number) => {
+  const cs = mainTrack(p).clips;
+  let i = 0;
+  while (i < cs.length && t > cs[i].start + cs[i].dur / 2) i++;
+  return i;
+};
+
+export const addAsset = (p: Project, a: Asset, at: number, to: 'main' | 'overlay' | 'audio' = a.kind === 'audio' ? 'audio' : 'main', index?: number) => {
+  if (!p.assets.some((x) => x.id === a.id)) p.assets.push(a);
+  const c = clipFromAsset(a);
+  if (to === 'main' && a.kind !== 'audio') mainTrack(p).clips.splice(index ?? insertIndexAt(p, at), 0, c);
+  else { c.start = at; if (to === 'overlay') c.scale = 0.5; place(p, c); }
+  return c.id;
+};
+
+const remapKeys = (ks: Key[], f: (k: Key) => Key | null) => ks.map(f).filter((k): k is Key => !!k);
+
+/** Splits at a timeline time. Returns the id of the right-hand piece. */
+export const split = (p: Project, id: string, t: number): string | null => {
+  const f = findClip(p, id);
+  if (!f) return null;
+  const { clip: a, track, index } = f;
+  const local = t - a.start;
+  if (local < 0.03 || local > a.dur - 0.03) return null;
+  const b: Clip = structuredClone(a);
+  b.id = uid();
+  b.start = t;
+  const total = a.dur;
+  if (isTimed(a)) {
+    const u = spanFraction(a, local);
+    const left = a.span * u, right = a.span - left;
+    if (a.reverse) { b.in = a.in; a.in = a.in + right; } else b.in = a.in + left;
+    if (a.curve) {
+      const cut = (from: number, to: number): [number, number][] => {
+        const src = f.clip.curve!;
+        const at = (x: number): number => { let v = src[0][1]; for (let i = 1; i < src.length; i++) if (x >= src[i - 1][0]) { const k = clamp((x - src[i - 1][0]) / (src[i][0] - src[i - 1][0] || 1), 0, 1); v = src[i - 1][1] + (src[i][1] - src[i - 1][1]) * k * k * (3 - 2 * k); } return v; };
+        // The curve eases between its points, so the cut segment gets extra points to keep its shape.
+        const xs = src.map(([x]) => x);
+        const i = xs.findIndex((x, j) => j > 0 && x >= u);
+        if (i > 0) for (let q = 1; q < 10; q++) xs.push(xs[i - 1] + ((src[i][0] - src[i - 1][0]) * q) / 10);
+        const mid = [...new Set(xs)].filter((x) => x > from + 1e-4 && x < to - 1e-4).sort((m, n) => m - n).map((x): [number, number] => [(x - from) / (to - from), at(x)]);
+        return [[0, at(from)], ...mid, [1, at(to)]];
+      };
+      const l = cut(0, u), r = cut(u, 1);
+      a.curve = l; b.curve = r;
+    }
+    a.span = left; b.span = right;
+    retime(a); retime(b);
+  } else {
+    a.dur = local; b.dur = total - local;
+  }
+  for (const prop of KF_PROPS) {
+    const ks = a.kf[prop];
+    if (!ks?.length) continue;
+    const v = keyed(a, prop, local);
+    const e = [...ks].reverse().find((k) => k.t <= local)?.e ?? 'linear';
+    b.kf[prop] = [{ t: 0, v, e }, ...remapKeys(ks, (k) => (k.t > local ? { ...k, t: k.t - local } : null))];
+    a.kf[prop] = [...ks.filter((k) => k.t < local), { t: local, v, e: 'linear' }];
+  }
+  a.animOut = ''; a.fadeOut = 0;
+  b.animIn = ''; b.fadeIn = 0; b.trans = null;
+  track.clips.splice(index + 1, 0, b);
+  return b.id;
+};
+
+export const remove = (p: Project, ids: string[]) => {
+  for (const t of p.tracks) t.clips = t.clips.filter((c) => !ids.includes(c.id));
+};
+
+/** Trims one edge by `d` timeline seconds (positive moves right). Returns the change applied. */
+export const trim = (p: Project, id: string, edge: 'l' | 'r', d: number): number => {
+  const f = findClip(p, id);
+  if (!f) return 0;
+  const { clip: c, track } = f;
+  const main = track.kind === 'main';
+  const sorted = track.clips.filter((x) => x.id !== id);
+  if (!main) {
+    const prev = Math.max(0, ...sorted.filter((x) => clipEnd(x) <= c.start + 1e-3).map(clipEnd));
+    const next = Math.min(Infinity, ...sorted.filter((x) => x.start >= clipEnd(c) - 1e-3).map((x) => x.start));
+    d = edge === 'l' ? Math.max(d, prev - c.start) : Math.min(d, next - clipEnd(c));
+  }
+  if (isTimed(c)) {
+    const k = stretch(c);
+    const len = p.assets.find((a) => a.id === c.assetId)?.duration ?? Infinity;
+    // Which side of the source this edge eats into depends on the direction of play.
+    const head = (edge === 'l') !== c.reverse;
+    let ds = (edge === 'l' ? d : -d) / k; // source seconds removed
+    ds = Math.min(ds, c.span - MIN / k);
+    ds = head ? Math.max(ds, -c.in) : Math.max(ds, -(len - c.in - c.span));
+    c.span -= ds;
+    if (head) c.in += ds;
+    const before = c.dur;
+    retime(c);
+    d = edge === 'l' ? before - c.dur : c.dur - before;
+  } else {
+    d = edge === 'l' ? Math.min(d, c.dur - MIN) : Math.max(d, MIN - c.dur);
+    c.dur += edge === 'l' ? -d : d;
+  }
+  if (edge === 'l') {
+    if (!main) c.start += d;
+    for (const prop of KF_PROPS) if (c.kf[prop]) c.kf[prop] = c.kf[prop]!.map((k) => ({ ...k, t: k.t - d })).filter((k) => k.t >= -1e-6);
+  }
+  return d;
+};
+
+/** Moves a clip to a new time, and to another track when asked. */
+export const move = (p: Project, id: string, start: number, trackId?: string | 'new' | 'main', index?: number) => {
+  const f = findClip(p, id);
+  if (!f) return;
+  const { clip: c, track } = f;
+  if (trackId === 'main' || (track.kind === 'main' && trackId === undefined)) {
+    if (c.kind !== 'video' && c.kind !== 'image') return;
+    track.clips.splice(f.index, 1);
+    const cs = mainTrack(p).clips;
+    let i = index;
+    if (i === undefined) { i = 0; let t = 0; while (i < cs.length && start + c.dur / 2 > t + cs[i].dur / 2) { t += cs[i].dur; i++; } }
+    if (track.kind !== 'main') c.scale = c.scale === 0.5 ? 1 : c.scale;
+    cs.splice(i, 0, c);
+    return;
+  }
+  start = Math.max(0, start);
+  const target = p.tracks.find((t) => t.id === trackId) ?? track;
+  if (target.kind === trackKindFor(c) && trackId !== 'new' && free(target, start, c.dur, id)) {
+    track.clips.splice(f.index, 1);
+    c.start = start; c.trans = null;
+    target.clips.push(c);
+    return;
+  }
+  track.clips.splice(f.index, 1);
+  c.start = start; c.trans = null;
+  if (trackId === 'new') { const nt = newTrack(trackKindFor(c)); nt.clips.push(c); p.tracks.push(nt); } else place(p, c, target.id);
+};
+
+export const duplicate = (p: Project, id: string) => {
+  const f = findClip(p, id);
+  if (!f) return null;
+  const c: Clip = structuredClone(f.clip);
+  c.id = uid(); c.trans = null;
+  if (f.track.kind === 'main') f.track.clips.splice(f.index + 1, 0, c);
+  else { c.start = clipEnd(f.clip); place(p, c, f.track.id); }
+  return c.id;
+};
+
+export const freeze = (p: Project, id: string, t: number, src: number) => {
+  const f = findClip(p, id);
+  if (!f || f.clip.kind !== 'video') return null;
+  const base: Clip = structuredClone(f.clip);
+  const right = split(p, id, t);
+  const at = p.tracks.find((x) => x.id === f.track.id)!;
+  const i = at.clips.findIndex((c) => c.id === (right ?? id));
+  const still = { ...base, id: uid(), still: true, in: src, span: 0, dur: 2, speed: 1, curve: null, reverse: false, kf: {}, trans: null, animIn: '', animOut: '', muted: true, start: t };
+  if (f.track.kind === 'main') at.clips.splice(right || t > base.start + base.dur / 2 ? (right ? i : i + 1) : i, 0, still);
+  else { for (const c of at.clips) if (c.start >= t - 1e-3) c.start += 2; at.clips.push(still); }
+  return still.id;
+};
+
+export const setSpeed = (p: Project, id: string, speed: number, curve: [number, number][] | null = null) => {
+  const f = findClip(p, id);
+  if (!f || !isTimed(f.clip)) return;
+  const before = f.clip.dur;
+  f.clip.speed = clamp(speed, 0.1, 16);
+  f.clip.curve = curve;
+  retime(f.clip);
+  const k = f.clip.dur / before;
+  for (const prop of KF_PROPS) f.clip.kf[prop]?.forEach((q) => { q.t *= k; });
+  fixOverlap(f.track, f.clip);
+};
+
+/** Pushes later clips right when one grew. */
+const fixOverlap = (t: Track, c: Clip) => {
+  if (t.kind === 'main') return;
+  const later = t.clips.filter((x) => x.id !== c.id && x.start > c.start).sort((a, b) => a.start - b.start);
+  let end = clipEnd(c);
+  for (const x of later) { if (x.start < end) x.start = end; end = clipEnd(x); }
+};
+
+export const detachAudio = (p: Project, id: string) => {
+  const f = findClip(p, id);
+  if (!f || f.clip.kind !== 'video') return null;
+  const c: Clip = { ...structuredClone(f.clip), id: uid(), kind: 'audio', trans: null, effect: '', filter: '', kf: f.clip.kf.volume ? { volume: structuredClone(f.clip.kf.volume) } : {} };
+  f.clip.muted = true;
+  place(p, c);
+  return c.id;
+};
+
+export const setKey = (c: Clip, prop: KfProp, local: number, v: number, tol = 0.02) => {
+  const ks = (c.kf[prop] ??= []);
+  const hit = ks.find((k) => Math.abs(k.t - local) < tol);
+  if (hit) hit.v = v;
+  else { ks.push({ t: local, v, e: 'ease' }); ks.sort((a, b) => a.t - b.t); }
+};
+
+export const removeKeysAt = (c: Clip, local: number, tol = 0.05) => {
+  for (const prop of KF_PROPS) {
+    const ks = c.kf[prop];
+    if (!ks) continue;
+    const left = ks.filter((k) => Math.abs(k.t - local) >= tol);
+    if (left.length) c.kf[prop] = left;
+    else { if (left.length !== ks.length) c[prop] = ks[0].v; delete c.kf[prop]; }
+  }
+};
+
+export const keyTimes = (c: Clip) => [...new Set(KF_PROPS.flatMap((k) => c.kf[k]?.map((q) => Math.round(q.t * 1000) / 1000) ?? []))].sort((a, b) => a - b);
+
+/** Sets a property: writes a keyframe when the property is already animated, else the plain value. */
+export const setProp = (c: Clip, prop: KfProp, v: number, local: number) => {
+  if (c.kf[prop]?.length) setKey(c, prop, clamp(local, 0, c.dur), v); else c[prop] = v;
+};
+
+/** Cuts main-track clips so every cut lands on a beat. */
+export const cutToBeats = (p: Project, beats: number[], every = 2) => {
+  const pts = beats.filter((_, i) => i % every === 0);
+  let t = 0;
+  for (const c of mainTrack(p).clips) {
+    const want = pts.find((b) => b > t + 0.35);
+    if (want === undefined) break;
+    const target = want - t;
+    if (isTimed(c)) {
+      const k = stretch(c);
+      const len = p.assets.find((a) => a.id === c.assetId)?.duration ?? c.in + c.span;
+      const span = Math.min(target / k, len - c.in);
+      c.span = span; retime(c);
+    } else c.dur = target;
+    t += c.dur;
+  }
+};
+
+/** Removes quiet stretches from a clip. `loud(src)` says whether the source is audible there. */
+export const removeSilence = (p: Project, id: string, peaks: ArrayLike<number>, rate: number, threshold = 0.05, minGap = 0.35, pad = 0.08) => {
+  const f = findClip(p, id);
+  if (!f || !isTimed(f.clip) || f.clip.reverse || f.clip.curve) return 0;
+  const c = f.clip;
+  const a = Math.floor(c.in * rate), b = Math.min(peaks.length, Math.ceil((c.in + c.span) * rate));
+  const keep: [number, number][] = [];
+  let s = -1, quiet = 0;
+  for (let i = a; i <= b; i++) {
+    const loud = i < b && peaks[i] / 255 > threshold;
+    if (loud) { if (s < 0) s = i; quiet = 0; } else if (s >= 0 && (++quiet > minGap * rate || i === b)) { keep.push([s / rate, (i - quiet + 1) / rate]); s = -1; quiet = 0; }
+  }
+  const ranges = keep.map(([x, y]) => [Math.max(c.in, x - pad), Math.min(c.in + c.span, y + pad)] as const).filter(([x, y]) => y - x > 0.12);
+  if (!ranges.length || (ranges.length === 1 && ranges[0][1] - ranges[0][0] > c.span - 0.05)) return 0;
+  const before = c.dur;
+  const pieces = ranges.map(([x, y]) => retime({ ...structuredClone(c), id: uid(), in: x, span: y - x, trans: null, kf: {} }));
+  let t = c.start;
+  for (const q of pieces) { q.start = t; t += q.dur; }
+  f.track.clips.splice(f.index, 1, ...pieces);
+  return before - pieces.reduce((q, x) => q + x.dur, 0);
+};
+
+export const parseSrt = (s: string) => {
+  const ts = (x: string) => { const m = x.match(/(?:(\d+):)?(\d+):(\d+)[,.](\d+)/); return m ? +(m[1] ?? 0) * 3600 + +m[2] * 60 + +m[3] + +m[4].padEnd(3, '0') / 1000 : 0; };
+  return s.replace(/\r/g, '').split(/\n\n+/).flatMap((b) => {
+    const ls = b.split('\n'), i = ls.findIndex((l) => l.includes('-->'));
+    if (i < 0) return [];
+    const [a, z] = ls[i].split('-->');
+    const text = ls.slice(i + 1).join('\n').replace(/<[^>]+>/g, '').trim();
+    return text ? [{ start: ts(a), end: ts(z), text }] : [];
+  });
+};
+
+export const toSrt = (p: Project) => {
+  const f = (t: number) => `${String(Math.floor(t / 3600)).padStart(2, '0')}:${String(Math.floor(t / 60) % 60).padStart(2, '0')}:${String(Math.floor(t) % 60).padStart(2, '0')},${String(Math.round((t % 1) * 1000)).padStart(3, '0')}`;
+  return p.tracks.flatMap((t) => t.clips).filter((c) => c.kind === 'text').sort((a, b) => a.start - b.start)
+    .map((c, i) => `${i + 1}\n${f(c.start)} --> ${f(clipEnd(c))}\n${c.text!.text}\n`).join('\n');
+};
