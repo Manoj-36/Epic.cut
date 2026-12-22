@@ -6,7 +6,7 @@ export interface ExportOptions { height: number; fps: number; format: 'mp4' | 'w
 export interface Stats { fps: number; late: number; frames: number; scale: number }
 
 export type ToWorker =
-  | { type: 'init'; canvas: OffscreenCanvas; base: string; device?: Device | null; role?: 'preview' | 'export'; without?: string[] }
+  | { type: 'init'; canvas?: OffscreenCanvas; base: string; device?: Device | null; role?: 'preview' | 'export'; without?: string[] }
   | { type: 'project'; project: Project }
   | { type: 'size'; w: number; h: number }
   | { type: 'seek'; t: number }
@@ -16,6 +16,7 @@ export type ToWorker =
   | { type: 'thumbs'; want: { asset: string; step: number; i: number }[] }
   | { type: 'pcm'; id: number; l: Float32Array | null; r: Float32Array | null; rate: number }
   | { type: 'hidden'; hidden: boolean }
+  | { type: 'device'; device: Device }
   | { type: 'rpc'; id: number; call: string; args: unknown[] };
 
 export type FromWorker =

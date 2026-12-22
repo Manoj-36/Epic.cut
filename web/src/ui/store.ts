@@ -105,7 +105,7 @@ export const listen = (a: Asset) => {
   if (state.sound[a.id]) return;
   const put = (s: Sound) => set({ sound: { ...state.sound, [a.id]: s } });
   put({ peaks: new Uint8Array(0), bpm: 0, beats: [] });
-  player.remote.call<Sound>('peaks', [a.id], ((v: Uint8Array) => put({ peaks: v, bpm: 0, beats: [] })) as never).then(put, () => {});
+  player.peaks<Sound>(a, (v) => put({ peaks: v, bpm: 0, beats: [] })).then(put, () => {});
 };
 
 /** Adds files to the project's library. Returns the assets that worked. */

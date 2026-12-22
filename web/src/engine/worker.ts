@@ -2,12 +2,11 @@
 // The engine. Everything heavy happens here, off the page's own thread: reading files, decoding,
 // drawing, mixing sound, thumbnails, analysis and export. The page only sends the project and the playhead.
 import { type Clip, type Project, clamp, clipEnd, mainTrack, projectDuration, sourceTime, spanFraction } from '../core/model.ts';
-import { FrameSource, Media, ReverseSource, type Shot, type Source, setPageDecoder, tune } from './media.ts';
+import { FrameSource, Media, ReverseSource, type Shot, type Source, askPage, tune } from './media.ts';
 import { Compositor, type Picture } from './compositor.ts';
 import { type Device, EXPORT_LIMITS, LIMITS, guess, measureDraw, update } from './device.ts';
 import { Proxies } from './proxy.ts';
 import { Mixer, RATE } from './mixer.ts';
-import { Peaks } from './analyze.ts';
 import { Cutout } from './cutout.ts';
 import { loadFonts } from './fonts.ts';
 import { exportProject } from './export.ts';
@@ -31,7 +30,6 @@ export class Engine {
   medias = new Map<string, Media>();
   project: Project | null = null;
   sources = new Map<string, Entry>();
-  mixer = new Mixer((id) => this.medias.get(id)?.audioReader ?? null);
   base = '';
   exporting = false;
   /** Paused and settled: use originals even where a light copy exists. */
@@ -279,22 +277,6 @@ const ambient = () => { if (!eng.exporting) eng.comp.tiny((px) => { void createI
 
 
 // ---- playing ----
-const BLOCK = 9600; // 0.2 s
-let audioAt = 0;
-let audioBusy = false;
-const feed = async (id: number, lead: number) => {
-  if (audioBusy) return;
-  audioBusy = true;
-  try {
-    while (playing === id && eng.project && audioAt / RATE < clockNow() + lead && audioAt / RATE < projectDuration(eng.project) + 0.2) {
-      const f = audioAt; audioAt += BLOCK;
-      await eng.mixer.prepare(eng.project, f / RATE, BLOCK / RATE);
-      if (playing !== id) break;
-      const [l, r] = eng.mixer.mix(eng.project, f, BLOCK);
-      post({ type: 'audio', id, frame: f, l, r }, [l.buffer, r.buffer]);
-    }
-  } catch (e) { console.warn('audio', e); } finally { audioBusy = false; }
-};
 let running = false; // false until the page's audio clock has started
 const clockNow = () => (running ? clock.t + (wall() - clock.at) / 1000 : clock.t);
 /** Follows the page's sound clock. Small differences are taken up slowly, so motion stays even; big ones at once. */
@@ -324,25 +306,20 @@ const play = async (t: number, id: number) => {
   playing = id; running = false; now = t; clock = { t, at: wall() };
   const p = eng.project!;
   eng.poke();
-  eng.mixer.reset();
-  audioAt = Math.round(t * RATE);
-  while (audioBusy || busy) { await sleep(3); if (playing !== id) return; }
+  while (busy) { await sleep(3); if (playing !== id) return; }
   eng.full = false;
   eng.trail(false);
   eng.warm(p, t, true);
-  await Promise.all([Promise.race([eng.exact(p, t, () => playing !== id), sleep(1200)]), feed(id, 0.4)]);
+  await Promise.race([eng.exact(p, t, () => playing !== id), sleep(1200)]);
   if (playing !== id) return;
   draw(t, pace.q);
   post({ type: 'primed', id });
-  let ahead = 0.7, before = performance.now(); // seconds of sound in hand: more once this device has shown a stall
   let since = performance.now(), frames = 0, skipped = 0, shown = -1, sinceGlow = 0;
   eng.late = 0;
   pace.start();
   const step = () => {
     if (playing !== id || !eng.project) return;
     const a = performance.now();
-    if (a - before > 350 && a - before < 5000) ahead = Math.min(2, ahead + 0.4);
-    before = a;
     if (running && !hidden) try {
       const q = eng.project, T = clockNow(), end = projectDuration(q);
       now = Math.min(T, end);
@@ -363,7 +340,6 @@ const play = async (t: number, id: number) => {
           frames = skipped = 0; since = a; eng.late = 0;
         }
       }
-      void feed(id, ahead);
     } catch (e) { grumble(e); }
     raf(step);
   };
@@ -435,20 +411,6 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
   forget: async (_id, aid: string) => { const m = eng.medias.get(aid); eng.forget(aid); if (m) await proxies.drop(m); return true; },
   /** Lets go of every file, when another project is opened. Light copies on disk stay. */
   clear: async () => { eng.project = null; for (const id of [...eng.medias.keys()]) eng.forget(id); wanted = []; return true; },
-  peaks: async (id, aid: string) => {
-    const m = eng.medias.get(aid);
-    if (!m?.audioReader) return { peaks: new Uint8Array(0), bpm: 0, beats: [] };
-    const pk = new Peaks(m.audioReader.rate);
-    let last = performance.now();
-    const step = async (l: Float32Array, r: Float32Array) => { pk.push(l, r); if (performance.now() - last > 400) { last = performance.now(); self.postMessage({ type: 'progress', id, value: Uint8Array.from(pk.peaks) }); while (playing) await sleep(120); } };
-    // Two seconds at a time through the same reader that playback uses, so every kind of file and browser takes one path.
-    const rd = m.audioReader, n = rd.rate * 2, l = new Float32Array(n), r = new Float32Array(n);
-    for (let t = 0; t < m.info.duration; t += 2) {
-      const k = Math.min(n, Math.max(1, Math.round((m.info.duration - t) * rd.rate)));
-      await rd.ensure(t, t + 1.99); rd.sample(t, 1 / rd.rate, k, l, r); await step(l.subarray(0, k), r.subarray(0, k));
-    }
-    return { peaks: Uint8Array.from(pk.peaks), ...pk.beats() };
-  },
   /** One upright picture from a file, for the pickers' tiles and the auto tools. */
   frame: async (_id, aid: string, t: number, side: number) => {
     const m = eng.medias.get(aid);
@@ -490,7 +452,7 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
   /** For tests: throws the graphics context away and brings it back, as phones do. */
   loseContext: async () => { const x = eng.comp.gl.getExtension('WEBGL_lose_context'); x?.loseContext(); await sleep(150); x?.restoreContext(); await sleep(150); return !!x; },
   mixdown: async (_id, t: number, dur: number) => {
-    const m = new Mixer((a) => eng.medias.get(a)?.audioReader ?? null), n = Math.round(dur * RATE), L = new Float32Array(n), R = new Float32Array(n), f0 = Math.round(t * RATE);
+    const m = new Mixer((a) => eng.medias.get(a)?.audioReader ?? null), n = Math.round(dur * RATE), L = new Float32Array(n), R = new Float32Array(n), f0 = Math.round(t * RATE), BLOCK = 9600;
     for (let o = 0; o < n; o += BLOCK) { const k = Math.min(BLOCK, n - o); await m.prepare(eng.project!, (f0 + o) / RATE, k / RATE); const [l, r] = m.mix(eng.project!, f0 + o, k); L.set(l, o); R.set(r, o); }
     return { l: L, r: R };
   },
@@ -501,8 +463,7 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
   study: async (id, aid: string) => studyVideo(eng.medias.get(aid)!, (v) => self.postMessage({ type: 'progress', id, value: v }), () => cancels.has(id)),
 };
 
-const waiting = new Map<number, (v: { l: Float32Array; r: Float32Array; rate: number } | null) => void>();
-let asks = 0;
+let answer: ReturnType<typeof askPage> | null = null;
 const measure = async () => {
   await sleep(500);
   while (playing || busy) await sleep(200);
@@ -516,12 +477,12 @@ self.onmessage = async (ev: MessageEvent<ToWorker>) => {
       try {
         // Lets tests and curious people see how the app does without a feature, for example ?without=AudioDecoder.
         for (const k of m.without ?? []) delete (self as unknown as Record<string, unknown>)[k];
-        setPageDecoder((file, rate) => new Promise((ok, no) => { const id = ++asks; waiting.set(id, (v) => { if (v) ok(v); else no(new Error('The sound could not be decoded.')); }); post({ type: 'needPcm', id, file, rate }, [file]); }));
+        answer = askPage((id, file, rate) => post({ type: 'needPcm', id, file, rate }, [file]));
         eng.base = m.base;
         eng.exporting = m.role === 'export';
         if (m.device) device = { ...m.device };
         tune.limits = eng.exporting ? EXPORT_LIMITS(device.tier) : LIMITS[device.tier];
-        eng.comp = new Compositor(m.canvas);
+        eng.comp = new Compositor(m.canvas!);
         eng.comp.blurMax = tune.limits.blur;
         eng.comp.onRestore = () => { eng.restored(); if (!playing) void still(); };
         post({ type: 'ready' });
@@ -544,7 +505,7 @@ self.onmessage = async (ev: MessageEvent<ToWorker>) => {
     case 'pause': playing = 0; running = false; now = m.t; touched = performance.now(); void still(); break;
     case 'hidden': hidden = m.hidden; if (!hidden && !playing) void still(); break;
     case 'thumbs': wanted = m.want.sort((a, b) => (a.asset < b.asset ? -1 : a.asset > b.asset ? 1 : a.i * a.step - b.i * b.step)); if (!busy) void thumbs(); break;
-    case 'pcm': { const f = waiting.get(m.id); waiting.delete(m.id); f?.(m.l && m.r ? { l: m.l, r: m.r, rate: m.rate } : null); break; }
+    case 'pcm': answer?.(m); break;
     case 'rpc':
       try { post({ type: 'reply', id: m.id, ok: true, value: await calls[m.call](m.id, ...(m.args as never[])) }); } catch (e) { post({ type: 'reply', id: m.id, ok: false, value: String((e as Error).message ?? e) }); }
       break;

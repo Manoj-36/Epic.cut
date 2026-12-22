@@ -15,7 +15,7 @@ await near('half speed, same pitch', 'c.speed=0.5; return hz(1,3)', 440);
 await near('double speed, higher pitch', 'c.speed=2; c.keepPitch=false; return hz(1,3)', 880);
 await near('deep voice', 'c.speed=1; c.keepPitch=true; c.voice="deep"; return hz(1,3)', 326);
 await near('backwards', 'c.voice="none"; c.reverse=true; return hz(1,3)', 440);
-await T('waveform and beats', async () => { const r = await player.remote.call('peaks', ['a']); return { n: r.peaks.length, v: r.peaks[100], bad: Math.abs(r.peaks.length - 500) <= 3 ? [] : [r.peaks.length] }; });
+await T('waveform and beats', async () => { const r = await player.sound.call('peaks', ['a', 10]); return { n: r.peaks.length, v: r.peaks[100], bad: Math.abs(r.peaks.length - 500) <= 3 ? [] : [r.peaks.length] }; });
 await T('export keeps the sound', async () => {
   c.reverse = false; show();
   const r = await player.export(q, { height: 360, fps: 30, format: 'mp4', codec: 'avc', quality: 0.5, to: 2 }, true, () => {}).done;

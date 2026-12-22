@@ -13,7 +13,13 @@ const MB = 2 ** 20;
 /** Decodes a short piece of compressed sound on the page, for browsers whose workers have no AudioDecoder. */
 export type PageDecoder = (file: ArrayBuffer, rate: number) => Promise<{ l: Float32Array; r: Float32Array; rate: number }>;
 let pageDecode: PageDecoder | null = null;
-export const setPageDecoder = (f: PageDecoder) => { pageDecode = f; };
+/** Sets that up for a worker. `ask` sends a piece to the page; hand what comes back to the function returned. */
+export const askPage = (ask: (id: number, file: ArrayBuffer, rate: number) => void) => {
+  const open = new Map<number, (v: { l: Float32Array | null; r: Float32Array | null; rate: number }) => void>();
+  let n = 0;
+  pageDecode = (file, rate) => new Promise((ok, no) => { const id = ++n; open.set(id, (v) => { if (v.l && v.r) ok({ l: v.l, r: v.r, rate: v.rate }); else no(new Error('The sound could not be decoded.')); }); ask(id, file, rate); });
+  return (m: { id: number; l: Float32Array | null; r: Float32Array | null; rate: number }) => { const f = open.get(m.id); open.delete(m.id); f?.(m); };
+};
 
 /** Small copy of a picture. Through a canvas, because createImageBitmap with a size is several times slower for video
  *  frames in Chrome, holds on to more memory, and is missing for them in some Safari versions. */
@@ -25,6 +31,25 @@ export const shrink = (src: VideoFrame | ImageBitmap, max: number): ImageBitmap 
   if (pad.width !== w || pad.height !== h) { pad.width = w; pad.height = h; }
   pen.drawImage(src, 0, 0, w, h);
   return pad.transferToImageBitmap();
+};
+
+/** Where a file's clip time begins, and when its first picture comes, both in file time. */
+const clockOf = async (video: InputVideoTrack | null, audio: InputAudioTrack | null): Promise<[number, number]> => {
+  const v0 = video ? await video.getFirstTimestamp() : Infinity, a0 = audio ? await audio.getFirstTimestamp().catch(() => 0) : Infinity, start = Math.min(v0, a0);
+  return [Number.isFinite(start) && start > 0.25 ? start : 0, v0];
+};
+const readerOf = async (t: InputAudioTrack, base: number) => {
+  const rate = await t.getSampleRate(), codec = await t.getCodec();
+  if (await t.canDecode().catch(() => false)) return new AudioReader(new TrackPcm(t, base), rate);
+  return pageDecode && typeof AudioDecoder === 'undefined' && codec ? new AudioReader(new PagePcm(t, codec, base, rate), rate) : null;
+};
+export interface OpenSound { reader: AudioReader; close(): void }
+/** Opens only the sound of a file, on the same clock as `Media.open`. */
+export const openSound = async (blob: Blob): Promise<OpenSound | null> => {
+  const input = new Input({ source: new BlobSource(blob, { maxCacheSize: 4 * MB }), formats: ALL_FORMATS });
+  const audio = await input.getPrimaryAudioTrack(), reader = audio && (await readerOf(audio, (await clockOf(await input.getPrimaryVideoTrack(), audio))[0]));
+  if (!reader) { input.dispose(); return null; }
+  return { reader, close: () => { reader.close(); input.dispose(); } };
 };
 
 export class Media {
@@ -68,7 +93,6 @@ export class Media {
     const input = new Input({ source: new BlobSource(blob, { maxCacheSize: 16 * MB }), formats: ALL_FORMATS });
     m.input = input;
     try { m.video = await input.getPrimaryVideoTrack(); m.audio = await input.getPrimaryAudioTrack(); } catch { throw new Error(`Epic Cut could not read "${name}". Try an MP4, MOV or WebM file.`); }
-    let v0 = Infinity, a0 = Infinity;
     if (m.video) {
       m.config = await m.video.getDecoderConfig();
       if (!m.config || !(await m.video.canDecode())) {
@@ -78,17 +102,11 @@ export class Media {
       // The compositor turns the picture itself, so the decoder must not.
       const plain = { ...m.config } as VideoDecoderConfig & { rotation?: number; flip?: boolean }; delete plain.rotation; delete plain.flip; m.config = plain;
       m.packets = new EncodedPacketSink(m.video);
-      v0 = await m.video.getFirstTimestamp();
     }
-    if (m.audio) a0 = await m.audio.getFirstTimestamp().catch(() => 0);
-    const start = Math.min(v0, a0);
-    m.base = Number.isFinite(start) && start > 0.25 ? start : 0;
-    m.first = m.video ? Math.max(0, v0 - m.base) : 0;
-    if (m.audio) {
-      const rate = await m.audio.getSampleRate();
-      if (await m.audio.canDecode().catch(() => false)) m.audioReader = new AudioReader(new TrackPcm(m.audio, m.base), rate);
-      else if (pageDecode && typeof AudioDecoder === 'undefined' && (await m.audio.getCodec())) m.audioReader = new AudioReader(new PagePcm(m.audio, (await m.audio.getCodec())!, m.base, rate), rate);
-    }
+    const [base, v0] = await clockOf(m.video, m.audio);
+    m.base = base;
+    m.first = m.video ? Math.max(0, v0 - base) : 0;
+    if (m.audio) m.audioReader = await readerOf(m.audio, base);
     if (known) { m.info = known; return m; }
     if (!m.video && !m.audio) throw new Error(`"${name}" has no video or sound in it.`);
     let duration = await input.computeDuration();

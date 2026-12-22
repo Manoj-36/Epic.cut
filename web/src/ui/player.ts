@@ -1,4 +1,4 @@
-// The page's side of the engine: starts the worker, keeps sound and picture on one clock.
+// The page's side of the engine: starts its two workers, one for pictures and one for sound, and keeps both on one clock.
 import type { Asset, Clip, Project } from '../core/model.ts';
 import type { ExportOptions, FromWorker, Stats, ToWorker } from '../engine/protocol.ts';
 import type { ExportResult } from '../engine/export.ts';
@@ -9,6 +9,7 @@ const RATE = 48000;
 type Listener = () => void;
 export const appBase = () => new URL('.', document.baseURI).href;
 export const spawn = () => new Worker(new URL('../engine/worker.ts', import.meta.url), { type: 'module' });
+const spawnSound = () => new Worker(new URL('../engine/sound.worker.ts', import.meta.url), { type: 'module' });
 
 /** Request/answer over a worker. */
 export class Remote {
@@ -46,6 +47,8 @@ const without = () => new URLSearchParams(location.search).get('without')?.split
 export class Player {
   canvas = document.createElement('canvas');
   remote: Remote;
+  /** The worker that decodes and mixes sound for playing, and makes waveforms. */
+  sound: Remote;
   time = 0;
   playing = false;
   loop = false;
@@ -59,11 +62,16 @@ export class Player {
   blobs = new Map<string, Blob>();
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
-  private nodes = new Set<AudioBufferSourceNode>();
+  /** Pieces of sound handed to the sound output, by their first sample. A piece that has not begun can still be replaced. */
+  private nodes = new Map<number, { n: AudioBufferSourceNode; at: number }>();
+  private upTo = 0; // output time at which the sound in hand ends
+  private held = false; // the clock is stopped until there is sound again
+  private primed = { picture: false, sound: false };
   private playId = 0;
   private t0 = 0; // timeline time at ctx time c0
   private c0 = 0;
   private queue: { frame: number; l: Float32Array; r: Float32Array }[] = [];
+  private patience = 0;
   private live = false;
   private ls = new Set<Listener>();
   private syncTimer = 0;
@@ -88,18 +96,23 @@ export class Player {
       switch (m.type) {
         case 'ready': ok(); break;
         case 'fatal': this.fatal = m.message; no(new Error(m.message)); this.emit(); break;
-        case 'primed': if (m.id === this.playId) this.begin(); break;
-        case 'audio': if (m.id === this.playId) { if (this.live) this.schedule(m.frame, m.l, m.r); else this.queue.push(m); } break;
-        case 'ended': this.stop(); if (this.loop) this.play(0); else { this.time = this.duration; this.emit(); } break;
+        case 'primed': if (m.id === this.playId) { this.primed.picture = true; this.maybe(); } break;
+        case 'ended': this.stop(); this.sound.send({ type: 'pause', t: this.time }); if (this.loop) this.play(0); else { this.time = this.duration; this.emit(); } break;
         case 'thumb': this.onThumb(m.asset, m.step, m.i, m.img); break;
         case 'ambient': this.onAmbient(m.img); break;
         case 'needPcm': void decodePiece(this.remote, m); break;
-        case 'device': this.device = m.device; try { localStorage.setItem(DEVICE, JSON.stringify(m.device)); } catch { /* private window */ } break;
+        case 'device': this.device = m.device; this.sound.send(m); try { localStorage.setItem(DEVICE, JSON.stringify(m.device)); } catch { /* private window */ } break;
         case 'proxy': if (m.done < 0) this.light.delete(m.asset); else this.light.set(m.asset, m.done); if (m.done === 1 || m.done < 0) this.emit(); break;
         case 'note': this.onNote(m.key, m.message); break;
         case 'stats': this.stats = m.stats; break;
       }
     });
+    this.sound = new Remote(spawnSound(), (m) => {
+      if (m.type === 'needPcm') void decodePiece(this.sound, m);
+      else if (m.type === 'primed') { if (m.id === this.playId) { this.primed.sound = true; this.maybe(); } } else if (m.type === 'audio' && m.id === this.playId) { if (this.live) this.schedule(m.frame, m.l, m.r); else this.queue.push(m); }
+    });
+    this.sound.w.addEventListener('error', (e) => console.error('sound', e.message));
+    this.sound.send({ type: 'init', base: appBase(), device: this.device, without: without() });
     let up = false; this.ready.then(() => { up = true; }, () => {});
     // Before it has started this means it never will. Later on it is one failed step, and the engine carries on.
     this.remote.w.addEventListener('error', (e) => { if (up) { console.error('engine', e.message); return; } this.fatal ||= `The editor engine stopped: ${e.message || 'unknown error'}`; no(new Error(this.fatal)); this.emit(); });
@@ -122,9 +135,10 @@ export class Player {
     const now = new Map<string, Clip>();
     const tracks = p.tracks.map((t) => ({ ...t, clips: t.clips.map((c) => { now.set(c.id, c); return this.sent.get(c.id) === c ? c.id : c; }) }));
     this.sent = now;
-    this.remote.send({ type: 'project', project: { ...p, tracks } as unknown as Project });
-    if (!this.playing && this.time > duration) { this.time = duration; this.remote.send({ type: 'seek', t: duration }); this.emit(); }
+    this.both({ type: 'project', project: { ...p, tracks } as unknown as Project });
+    if (!this.playing && this.time > duration) { this.time = duration; this.both({ type: 'seek', t: duration }); this.emit(); }
   }
+  private both(m: ToWorker) { this.remote.send(m); this.sound.send(m); }
   resize(w: number, h: number) { this.remote.send({ type: 'size', w: Math.round(w), h: Math.round(h) }); }
 
   /** Silences the speakers without touching the edit, so a voice-over does not record the timeline. */
@@ -139,7 +153,7 @@ export class Player {
       const c = new AudioContext({ sampleRate: RATE, latencyHint: 'interactive' });
       this.ctx = c; this.lat = 0;
       this.master = c.createGain(); this.master.connect(c.destination);
-      c.onstatechange = () => { if (c === this.ctx && this.playing && this.live && !this.silent && c.state !== 'running') this.pause(); };
+      c.onstatechange = () => { if (c === this.ctx && this.playing && this.live && !this.silent && !this.held && c.state !== 'running') this.pause(); };
       // iPhone: play even when the ring switch is on silent, as video apps do.
       const s = (navigator as unknown as { audioSession?: { type: string } }).audioSession; if (s) try { s.type = 'playback'; } catch { /* not allowed here */ }
     }
@@ -161,7 +175,7 @@ export class Player {
     if (this.playing) { this.play(t); return; }
     if (t === this.time) return;
     this.time = t;
-    this.remote.send({ type: 'seek', t });
+    this.both({ type: 'seek', t });
     this.emit();
   }
 
@@ -172,54 +186,73 @@ export class Player {
     this.stopNodes();
     this.playing = true; this.live = false; this.queue = [];
     this.time = from;
-    this.playId++;
-    this.remote.send({ type: 'play', t: from, id: this.playId });
+    const id = ++this.playId;
+    this.primed = { picture: false, sound: false };
+    clearTimeout(this.patience);
+    this.both({ type: 'play', t: from, id });
     this.emit();
+  }
+  /** The clock starts once the first picture is drawn and there is sound in hand. */
+  private maybe() {
+    if (!this.primed.picture) return;
+    if (this.primed.sound) { clearTimeout(this.patience); this.begin(); return; }
+    // A file whose sound cannot be read must not keep the picture from playing.
+    const id = this.playId;
+    this.patience = window.setTimeout(() => { if (id === this.playId && !this.live) { this.primed.sound = true; this.maybe(); } }, 4000);
   }
 
   private begin() {
     const c = this.ctx!;
-    this.t0 = this.shown = this.time; this.c0 = c.currentTime + 0.04; this.w0 = performance.now(); this.lastCt = c.currentTime; this.stuck = 0;
-    this.live = true; this.silent = false;
+    this.t0 = this.shown = this.time; this.c0 = Math.ceil((c.currentTime + 0.05) * RATE) / RATE; this.w0 = performance.now(); this.lastCt = c.currentTime; this.stuck = 0;
+    this.live = true; this.silent = this.held = false; this.upTo = this.c0;
     for (const q of this.queue) this.schedule(q.frame, q.l, q.r);
     this.queue = [];
     clearInterval(this.syncTimer);
     this.tell();
     this.syncTimer = window.setInterval(() => {
       // The sound clock stands still: no output, or the browser did not allow it. Go on without sound rather than freeze.
-      if (!this.silent) { if (c.currentTime === this.lastCt) this.stuck++; else this.stuck = 0; this.lastCt = c.currentTime; if (this.stuck >= 3) { this.t0 = this.shown; this.w0 = performance.now(); this.silent = this.broken = true; } }
+      if (!this.silent && !this.held) { if (c.currentTime === this.lastCt) this.stuck++; else this.stuck = 0; this.lastCt = c.currentTime; if (this.stuck >= 5) { this.t0 = this.shown; this.w0 = performance.now(); this.silent = this.broken = true; } }
+      // The sound in hand runs out before the end: stand still for a moment instead of playing a hole.
+      if (!this.silent && !this.held && this.upTo - c.currentTime < 0.14 && this.t0 + this.upTo - this.c0 < this.duration - 0.05 && c.state === 'running') { this.held = true; void c.suspend().catch(() => {}); }
       this.tell();
     }, 125);
   }
-  private tell() { if (this.playing && this.live) this.remote.send({ type: 'sync', t: this.now(), at: performance.timeOrigin + performance.now() }); }
+  private tell() { if (this.playing && this.live) this.both({ type: 'sync', t: this.now(), at: performance.timeOrigin + performance.now() }); }
 
   private schedule(frame: number, l: Float32Array, r: Float32Array) {
     if (this.silent) return;
-    const c = this.ctx!, b = c.createBuffer(2, l.length, RATE);
+    const c = this.ctx!, at = this.c0 + (frame - Math.round(this.t0 * RATE)) / RATE, old = this.nodes.get(frame);
+    // An edit sends pieces anew. One that has begun, or is about to, stays as it is.
+    if (old) { if (old.at < c.currentTime + 0.01) return; old.n.onended = null; old.n.stop(); old.n.disconnect(); }
+    const b = c.createBuffer(2, l.length, RATE);
     b.copyToChannel(l as Float32Array<ArrayBuffer>, 0); b.copyToChannel(r as Float32Array<ArrayBuffer>, 1);
-    const at = this.c0 + frame / RATE - this.t0, n = c.createBufferSource();
+    const n = c.createBufferSource();
     n.buffer = b; n.connect(this.master!);
-    if (at >= c.currentTime) n.start(at); else if (c.currentTime - at < b.duration) n.start(c.currentTime, c.currentTime - at); else return;
-    this.nodes.add(n); n.onended = () => this.nodes.delete(n);
+    if (at >= c.currentTime) n.start(at); else if (c.currentTime - at < b.duration) n.start(c.currentTime, c.currentTime - at); else { this.upTo = Math.max(this.upTo, at + b.duration); return; }
+    this.nodes.set(frame, { n, at }); n.onended = () => { if (this.nodes.get(frame)?.n === n) this.nodes.delete(frame); };
+    this.upTo = Math.max(this.upTo, at + b.duration);
+    if (this.held && this.upTo - c.currentTime > 0.5) { this.held = false; void c.resume().catch(() => {}); }
   }
 
-  private stopNodes() { for (const n of this.nodes) { n.onended = null; try { n.stop(); } catch { /* not started */ } n.disconnect(); } this.nodes.clear(); clearInterval(this.syncTimer); }
+  private stopNodes() { if (this.held) { this.held = false; void this.ctx?.resume().catch(() => {}); } for (const { n } of this.nodes.values()) { n.onended = null; try { n.stop(); } catch { /* not started */ } n.disconnect(); } this.nodes.clear(); clearInterval(this.syncTimer); }
   private stop() { this.time = this.now(); this.playing = false; this.live = false; this.silent = false; this.playId++; this.stopNodes(); }
 
   pause() {
     if (!this.playing) return;
     this.stop();
-    this.remote.send({ type: 'pause', t: this.time });
+    this.both({ type: 'pause', t: this.time });
     this.emit();
   }
   toggle() { if (this.playing) this.pause(); else this.play(); }
 
-  async importFile(id: string, blob: Blob, name: string) { this.blobs.set(id, blob); try { return await this.remote.call<Asset>('import', [id, blob, name]); } catch (e) { this.blobs.delete(id); throw e; } }
+  async importFile(id: string, blob: Blob, name: string) { this.blobs.set(id, blob); try { const a = await this.remote.call<Asset>('import', [id, blob, name]); if (a.hasAudio) void this.sound.call('add', [id, blob]); return a; } catch (e) { this.blobs.delete(id); throw e; } }
   /** Lets go of a file that no project uses any more. */
-  forget(id: string) { this.blobs.delete(id); this.light.delete(id); return this.remote.call('forget', [id]); }
+  forget(id: string) { this.blobs.delete(id); this.light.delete(id); void this.sound.call('forget', [id]); return this.remote.call('forget', [id]); }
   /** Empties the engine before another project is opened. */
-  clear() { this.pause(); this.blobs.clear(); this.light.clear(); return this.remote.call('clear'); }
-  restore(a: Asset, blob: Blob) { this.blobs.set(a.id, blob); return this.remote.call('restore', [a.id, blob, a.name, a]); }
+  clear() { this.pause(); this.blobs.clear(); this.light.clear(); void this.sound.call('clear'); return this.remote.call('clear'); }
+  restore(a: Asset, blob: Blob) { this.blobs.set(a.id, blob); if (a.hasAudio) void this.sound.call('add', [a.id, blob]); return this.remote.call('restore', [a.id, blob, a.name, a]); }
+  /** Waveform, tempo and beats of a file. `progress` gets the waveform as far as it is known. */
+  peaks<T>(a: Asset, progress: (v: Uint8Array) => void) { return this.sound.call<T>('peaks', [a.id, a.duration], progress as never); }
 
   /** Exports in a second engine, so the preview stays free and a crash cannot take the edit with it. */
   export(project: Project, o: ExportOptions, toDisk: boolean, progress: (v: { done: number; fps: number }) => void) {
