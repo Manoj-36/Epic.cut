@@ -361,7 +361,7 @@ const play = async (t: number, id: number) => {
     if (playing !== id || !eng.project) return;
     const a = performance.now();
     if (running && !hidden) try {
-      const q = eng.project, T = clockNow(), end = projectDuration(q);
+      const q = eng.project, T = Math.max(t, clockNow()), end = projectDuration(q);
       now = Math.min(T, end);
       if (T >= end) { playing = 0; now = end; post({ type: 'ended' }); void still(); return; }
       // Draw once per picture of the project, at the very moments the export uses. Drawing more often only heats the phone.

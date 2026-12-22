@@ -167,6 +167,7 @@ export class Player {
     const lat = Math.min(0.6, this.ctx.outputLatency || this.ctx.baseLatency || 0);
     this.lat = this.lat ? this.lat + (lat - this.lat) * 0.05 : lat;
     const t = this.t0 + this.ctx.currentTime - this.c0 - this.lat;
+    this.heard = t;
     return (this.shown = Math.min(this.duration, Math.max(this.t0, t, this.shown)));
   }
 
@@ -217,7 +218,8 @@ export class Player {
       this.tell();
     }, 125);
   }
-  private tell() { if (this.playing && this.live) this.both({ type: 'sync', t: this.now(), at: performance.timeOrigin + performance.now() }); }
+  private heard = 0; // the moment that sounds right now; a little before the start until the first sound is out
+  private tell() { if (!this.playing || !this.live) return; const t = this.now(); this.both({ type: 'sync', t: this.silent ? t : Math.min(t, this.heard), at: performance.timeOrigin + performance.now() }); }
 
   private schedule(frame: number, l: Float32Array, r: Float32Array) {
     if (this.silent) return;

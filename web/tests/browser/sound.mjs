@@ -5,7 +5,7 @@ const cut = process.argv[2] ?? '', { p, T, finish } = await open(cut ? `?without
 await p.evaluate(async () => {
   const f = await (await fetch('/tests/media/code.mp4')).blob(); window.A = await player.importFile('a', new File([f], 'a.mp4', { type: 'video/mp4' }), 'a.mp4');
   window.q = model.newProject('t', '16:9'); q.width = 640; q.height = 360; q.assets.push(A); window.c = ops.clipFromAsset(A); model.mainTrack(q).clips.push(c);
-  window.show = () => { model.retime(c); ops.normalize(q); player.setProject(q, model.projectDuration(q)); };
+  window.show = () => { const k = model.mainTrack(q).clips, i = k.indexOf(c); window.c = k[i] = structuredClone(c); /* a clip object that stays the same counts as unchanged */ model.retime(c); ops.normalize(q); player.setProject(q, model.projectDuration(q)); };
   window.hz = async (t, d) => { show(); const { l } = await player.remote.call('mixdown', [t, d]); let z = 0, pk = 0, jump = 0; for (let i = 1; i < l.length; i++) { if (l[i - 1] < 0 && l[i] >= 0) z++; pk = Math.max(pk, Math.abs(l[i])); jump = Math.max(jump, Math.abs(l[i] - l[i - 1])); } return { hz: +(z / d).toFixed(1), peak: +pk.toFixed(3), jump: +jump.toFixed(4) }; };
 });
 const near = (n, f, want, ...a) => T(n, async (f, want) => { const r = await new Function(`return (async()=>{${f}})()`)(); return { ...r, bad: Math.abs(r.hz - want) < 3 && r.jump < 0.02 ? [] : [want] }; }, f, want, ...a);
