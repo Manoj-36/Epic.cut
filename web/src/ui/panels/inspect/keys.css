@@ -14,3 +14,4 @@
 .kf-curve circle { fill: #0e1013; stroke: #ffffff8c; stroke-width: 2; } .kf-curve.own circle { fill: #fff; stroke: var(--hot); } .kf-curve circle.end { fill: var(--hot); stroke: none; }
 .px-keyed { display: flex; align-items: center; gap: 6px; } .px-keyed .swatch { flex: 1; }
 @media (pointer: coarse) { .kf-bar { margin-inline: -12px; gap: 0; } .kf-bar .btn.square { width: 44px; height: 44px; } .px .kf-more select { height: 44px; } }
+.kf-curve circle:focus { outline: none; } .kf-curve circle:focus-visible { stroke-width: 4; }

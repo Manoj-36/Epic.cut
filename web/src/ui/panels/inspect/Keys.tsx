@@ -19,7 +19,7 @@ const PAD = 14, named = (p: KfProp, v: number) => (PROPS[p].colour ? hex(v) : (W
 type Grip = { m: 'press'; x: number; y: number; row: number; hit: number | null; add: boolean } | { m: 'keys'; x: number; d: KeyDrag } | { m: 'scrub' } | { m: 'box'; x: number; y: number; keep: K.Pick[] };
 
 /** One row for all keys together and one for each thing that moves. The whole clip fits the width; `zoom` shows the part round the playhead larger. */
-const Lanes = ({ c, props, high, zoom }: { c: Clip; props: KfProp[]; high: number; zoom: number }) => {
+const Lanes = ({ c, props, high, zoom, said }: { c: Clip; props: KfProp[]; high: number; zoom: number; said: string }) => {
   const cv = useRef<HTMLCanvasElement>(null), head = useRef<HTMLElement>(null), g = useRef<Grip | null>(null), end = useRef({ x: 0, y: 0 }), [w, setW] = useState(0), l = useLocal(c), sel = useKeySel(), win = useRef<[number, number]>([0, 1]);
   const rows: (KfProp | '')[] = ['', ...props], h = rows.length * high, len = c.dur / zoom;
   if (!g.current) { const a = clamp(l - len / 2, 0, c.dur - len); win.current = [a, len]; } // the view rests while a finger is on it
@@ -75,7 +75,7 @@ const Lanes = ({ c, props, high, zoom }: { c: Clip; props: KfProp[]; high: numbe
   const cancel = () => { const s = g.current; g.current = null; if (s?.m === 'keys') dropKeys(s.d, false); draw(); };
   return (
     <div className="kf-lanes">
-      <div className="kf-names">{rows.map((p) => <button type="button" key={p} style={{ height: high }} className={sel.lane === p ? 'on' : ''} aria-pressed={sel.lane === p} onClick={() => setKeySel({ lane: p, clip: c.id, picks: [] })}><b>{p ? WHAT[p].name : 'All together'}</b>{p && <small>{PROPS[p].colour && <i style={{ background: hex(keyed(c, p, l)) }} />}{named(p, keyed(c, p, l))}</small>}</button>)}</div>
+      <div className="kf-names">{rows.map((p) => <button type="button" key={p} style={{ height: high }} className={sel.lane === p ? 'on' : ''} aria-pressed={sel.lane === p} onClick={() => setKeySel({ lane: p, clip: c.id, picks: [] })}><b>{p ? WHAT[p].name : 'All together'}</b>{!p && <small>{said}</small>}{p && <small>{PROPS[p].colour && <i style={{ background: hex(keyed(c, p, l)) }} />}{named(p, keyed(c, p, l))}</small>}</button>)}</div>
       <div className="kf-track" style={{ height: h, touchAction: sel.several ? 'none' : 'pan-y' }}><canvas ref={cv} aria-label="Keys along the clip. Tap one to go to it, drag to move it." role="img" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={cancel} /><em ref={head} /></div>
     </div>
   );
@@ -91,30 +91,31 @@ export const Keys = ({ c }: { c: Clip }) => {
   useEffect(() => () => { if (keySel().several) setKeySel({ several: false }); }, []);
   const lead = leading(c, l, lane), ks = lead.map((q) => K.keyOf(c, q.prop, q.t)!), one = ks.length > 0 && ks.every((k) => k.e === ks[0].e && k.b?.join() === ks[0].b?.join()) ? ks[0] : null;
   const left = KF_PROPS.filter((p) => hasProp(c, p) && !c.kf[p]?.length), show = (id: string) => !phone || part === id, move = c.kind !== 'audio' && c.kind !== 'fx';
+  const said = picks.length ? `${picks.length} chosen` : ts.length ? (here >= 0 ? `Key ${here + 1} of ${ts.length}` : `${ts.length} ${ts.length > 1 ? 'keys' : 'key'}`) : 'No keys yet';
   const put = () => { tick(); if (!lane) return toggleKey(); if (here >= 0) { chooseKeys(c, K.picksAt(c, ts[here], lane)); deleteChosen(c); } else addKey(c, lane); };
   return (
     <>
-      <div className="px-stick kf-bar">
+      <div className={`kf-bar${phone ? '' : ' px-stick'}`}>
         <Btn icon="back" title="Previous key" disabled={!prev} onClick={() => jumpKey(-1)} />
         <Btn icon={here >= 0 ? 'key' : 'keyAdd'} title={here >= 0 ? 'Remove the key here' : 'Add a key here'} on={here >= 0} disabled={!inside || many} onClick={put} />
         <Btn icon="next" title="Next key" disabled={!next} onClick={() => jumpKey(1)} />
-        <span className="px-cut px-num" role="status">{picks.length ? `${picks.length} chosen` : ts.length ? (here >= 0 ? `Key ${here + 1} of ${ts.length}` : `${ts.length} ${ts.length > 1 ? 'keys' : 'key'}`) : 'No keys yet'}</span>
+        <span className="px-cut px-num" role="status">{phone && said}</span>
         <Btn icon="copy" title="Copy the chosen keys" disabled={!picks.length} onClick={() => copyChosen(c)} />
         <Btn icon="replace" title="Paste keys at the playhead" disabled={!sel.copied} onClick={pasteChosen} />
         <Btn icon="trash" title="Delete the chosen keys" disabled={!picks.length} onClick={() => deleteChosen(c)} />
       </div>
       {phone && <div className="px-line"><Chips items={PARTS.slice(0, move ? 3 : 2)} value={part} onChange={(v) => { part0 = v; setPart(v); }} /></div>}
       {show('keys') && <>
-        {props.length > 0 ? <Lanes c={c} props={props} high={phone ? 40 : 32} zoom={zoom} /> : <Hint>Put the playhead where a movement should start and add a key. Go to where it should end and change the size, place or anything else: the clip moves in between.</Hint>}
+        {props.length > 0 ? <Lanes c={c} props={props} high={phone ? 40 : 32} zoom={zoom} said={said} /> : <Hint>Put the playhead where a movement should start and add a key. Go to where it should end and change the size, place or anything else: the clip moves in between.</Hint>}
         {props.length > 0 && <div className="kf-acts"><Btn small on={sel.several} onClick={() => setKeySel({ several: !sel.several })}>Choose several</Btn><Btn small onClick={() => chooseKeys(c, allOf(c, lane))}>Choose all</Btn><Btn small icon="zoomIn" onClick={() => setZoom(zoom >= 16 ? 1 : zoom * 4)}>{zoom > 1 ? `${zoom}x` : 'Closer'}</Btn></div>}
         {lane && (PROPS[lane].colour ? <KeySwatch c={c} prop={lane} label={WHAT[lane].name} /> : <KeySlider c={c} prop={lane} label={WHAT[lane].name} {...WHAT[lane]} />)}
-        {left.length > 0 && <label className="kf-more"><span>Move something else</span><select value="" disabled={!inside || many} onChange={(e) => { const p = e.target.value as KfProp; if (!p) return; addKey(c, p); setKeySel({ lane: p }); }}><option value="">Choose</option>{left.map((p) => <option key={p} value={p}>{WHAT[p].name}</option>)}</select></label>}
+        {left.length > 0 && <label className="kf-more"><span>Add a lane for</span><select value="" disabled={!inside || many} onChange={(e) => { const p = e.target.value as KfProp; if (!p) return; addKey(c, p); setKeySel({ lane: p }); }}><option value="">Choose</option>{left.map((p) => <option key={p} value={p}>{WHAT[p].name}</option>)}</select></label>}
         <Toggle label="Set keys by themselves" hint="Every change of a value adds a key at the playhead." value={sel.auto} onChange={(v) => setKeySel({ auto: v })} />
       </>}
       {show('shape') && <Section title={phone ? undefined : 'Movement'}>
         {ks.length > 0 ? <>
-          <div className="kf-say"><span>{picks.length ? `After ${picks.length > 1 ? `the ${picks.length} chosen keys` : 'the chosen key'}` : `After the key at ${secs(Math.max(0, ks[0].t))}`}, <b>{one ? EASES.find((q) => q.id === one.e)!.name : 'mixed'}</b></span><Btn small disabled={!one || !props.length} onClick={() => { shapeKeys(c, allOf(c, lane), one!.e, one!.b); tick(); }}>{lane ? 'Use on this lane' : 'Use on all'}</Btn></div>
           <Ease e={one ? one.e : null} b={one?.b} onChange={(e, b, merge) => { shapeKeys(c, lead, e, b, merge); }} />
+          <div className="kf-say"><span>{picks.length ? `After ${picks.length > 1 ? `the ${picks.length} chosen keys` : 'the chosen key'}` : `After the key at ${secs(Math.max(0, ks[0].t))}`}, <b>{one ? EASES.find((q) => q.id === one.e)!.name : 'mixed'}</b></span><Btn small disabled={!one || !props.length} onClick={() => { shapeKeys(c, allOf(c, lane), one!.e, one!.b); tick(); }}>{lane ? 'Use on this lane' : 'Use on all'}</Btn></div>
         </> : <Hint>{props.length ? 'Nothing moves after this point. Go back between two keys, or choose a key.' : 'Add two keys first. Then this shows how the clip gets from one to the other.'}</Hint>}
       </Section>}
       {show('blur') && move && <Section title={phone ? undefined : 'Motion blur'}><Blur c={c} /></Section>}

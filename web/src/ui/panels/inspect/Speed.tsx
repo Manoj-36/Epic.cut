@@ -62,11 +62,11 @@ export const Speed = ({ c }: { c: Clip }) => {
         </>
       ) : (
         <>
+          <Curve c={c} />
           <div className="px-strip">
             {SPEED_CURVES.map((k) => <button type="button" key={k.id} className={same(c.curve, k.pts) ? 'on' : ''} aria-pressed={same(c.curve, k.pts)} onClick={() => once((q, p) => ops.setSpeed(p, q.id, 1, k.pts.map(([a, b]) => [a, b])), isTimed)}><svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true"><path className="curve" d={line(k.pts)} /></svg>{k.name}</button>)}
             {custom && <button type="button" className="on" aria-pressed><svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true"><path className="curve" d={line(c.curve)} /></svg>Yours</button>}
           </div>
-          <Curve c={c} />
         </>
       )}
       <Section>

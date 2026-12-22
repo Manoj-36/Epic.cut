@@ -97,3 +97,4 @@ const pressed = (e: KeyboardEvent) => {
   if (run) { e.preventDefault(); e.stopImmediatePropagation(); run(); }
 };
 addEventListener('keydown', pressed);
+Object.assign(window.epic as object, { keys: keySel }); // for tests
