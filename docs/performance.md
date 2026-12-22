@@ -59,6 +59,7 @@ Epic Cut takes ideas from these, not code. Its copies are H.264 with only keyfra
 | Decoders open | 2 | 3 | 6 |
 | Thumbnail height | 64 | 96 | 96 |
 | Budget for photos, scrub pictures, sound (MB) | 64, 10, 12 | 160, 24, 24 | 400, 48, 48 |
+| Kept of each video file (MB) | 2 | 4 | 12 |
 | Budget for pictures on the graphics chip (MB) | 48 | 120 | 320 |
 | Light copy, short side | 360 | 480 | 540 |
 
@@ -86,7 +87,7 @@ A clip that is on screen always gets a decoder. The limit is for clips that are 
 - Layers under a picture that fills the whole frame are neither decoded nor drawn (`cover` in `hidden.ts`). Files that can be see-through, moving, masked, keyed or blended layers never count as filling. What lies below is made ready 1.3 seconds before it shows again. **A new kind of look that can leave holes in a picture must be added to `fills`.**
 - A scene without effect layers and transitions, at full size, is drawn straight onto the canvas instead of into a texture that is then copied. Exports do the same.
 - A fence after each picture tells whether the graphics chip is done. If two are waiting, the next picture is skipped, so no delay builds up.
-- Size factor: down to 40%. The number of pixels shrinks by the share of pictures that got lost, within a quarter to half a second. If two drops in a row bring nothing, the delay is not in the drawing: the size goes back and stays for 15 seconds. Back up after 3 calm seconds; that wait doubles each time going up proved too much.
+- Size factor: down to 40%. The number of pixels shrinks by the share of pictures that got lost, within a quarter to half a second; the first drop also makes motion blur cheaper. If three drops in a row bring nothing, the delay is not in the drawing: the size goes most of the way back and stays for 8 seconds. Back up after 3 calm seconds; that wait doubles each time going up proved too much.
 - Shaders of a project are handed to the driver up to three at a time, asked for once it says they are done (`KHR_parallel_shader_compile`), and used once on a single pixel. Where the driver can do that beside other work it goes on while playing.
 - Clips without colour work, key, mask or cut-out use a one-read shader (`PLAIN` in `compositor.ts`).
 - Blur steps are fractions of a fixed 720 pixel picture, so preview, export and every tier show the same blur.
@@ -192,6 +193,39 @@ So the picture is as fluent as before or better, with more than twice the pixels
 At a load over 20 the same took 1 to 4.5 seconds, before and after.
 
 Memory, nine rounds of import, play and delete: the engine levels off at 24 MB (39 before, most of it sound that now lives in its own worker). On slow machines each round used to leave a video decoder open for good; none stays now.
+
+### Third round, 23 December 2026 (branch `pace`)
+
+`node tests/bench/pace.mjs [filter] --device=low` measures what people notice, and prints processor time beside it (`THREADS=1` splits that by thread). Two servers with two versions, taking turns, give a fair comparison. The number of pictures a second counted before this round was too high when several layers went straight onto the canvas; the kit now counts finished pictures.
+
+What was wasted, and is not any more:
+
+| Waste | Now |
+| --- | --- |
+| The running time made the page lay itself out again 30 times a second, and React was asked twice per frame whether anything had changed | The time has a box of its own size; React is asked only when something did change |
+| On a weak phone the page moved the timeline 60 times a second beside a 30 fps video | Every second time while playing |
+| Footage at normal speed with motion blur decoded, uploaded and mixed a second picture for every one shown | Only for sped-up footage while playing. A still picture and the export are as before |
+| Each step of a blurred transition was drawn into a picture and then copied | Drawn into the mix directly |
+| After a jump, every picture the decoder passed was uploaded and drawn, up to 30 a second | One about every 160 ms, until the right one is there. A moving finger still gets all it can |
+| When quality had to go down it could jump back to full size too early, because a harder scene had come | Blur gets cheaper first, then the size goes down. It goes back only after three drops without any gain, and not all the way |
+| Every video file kept up to 16 MB in memory, its sound 4 MB, for as long as the project was open | 2, 4 or 12 MB by device, sound half of that and at most 4 |
+
+Before is commit fb7d670. Ranges are over three runs, other jobs on the same machine (load 5 to 12).
+
+| | before | after |
+| --- | ---: | ---: |
+| `low`: 36 clips with keys, pictures a second (30 is all) | 30, worst wait 44 to 80 ms | 30, worst wait 42 to 45 ms |
+| `low`: the same with motion blur | 23.7 to 28 | 24.5 to 29.5 |
+| `low`: filter, title and sticker over 1080p | 14.9 to 23.7 | 15.3 to 24.7 |
+| `iphone`: 36 clips with keys | 25 to 27.6 | 29.3 to 30.2 |
+| `iphone`: one 1080p clip, six turns each, middle | 17.4 | 22 |
+| `low`: jump to the exact picture, middle and worst, 1080p | 910, 1863 ms | 728, 1143 ms |
+| `low`: the same, one keyframe in 20 s | 1461, 3090 ms | 1219, 2059 ms |
+| `low`: page work while playing, unthrottled, ms a second | 158 | 115 |
+| `low`: engine memory after ten 58 MB videos, played and searched | 193 MB | 70 MB |
+| `iphone`: the same | 108 MB | 53 MB |
+
+Already good and left alone: dragging the timeline with 100 clips and 40 captions (middle frame 17 ms on `low`, no page task over 50 ms), pinching (20 ms), opening Effects, Filters, Text, Stickers and Transitions (100 to 300 ms on `low`, 50 to 160 on `iphone`), first picture 90 to 560 ms after choosing a file, all thumbnails within 0.9 s, ten exports in a row (no growth). With motion blur the `iphone` profile stays uneven (11 to 29 a second): there the processor has to play a graphics chip at a phone's full size.
 
 ## 4. Tests in the browser
 

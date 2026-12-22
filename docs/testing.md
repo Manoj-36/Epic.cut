@@ -63,6 +63,7 @@ Several copies of the project that share one `node_modules` must not share Vite'
 | `80-export` | MP4, WebM, WAV, sync, ranges, cancel, crash, right after import; checked with ffprobe |
 | `90-robust` | memory, no network, lost graphics chip, start-up, thumbnails |
 | `95-screen` | taps, drags, pinches and keys on the real screens, found by their spoken names |
+| `97-walk` | faults found by walking through the app by hand: what is added can be seen, a full disk, edges under the cut button, sideways |
 
 Two helpers for looking by eye: `node tests/e2e/sheet.mjs effects` (or `filters`, `transitions`, `text`, `stickers`) puts the whole catalogue on one picture, and `node tests/e2e/shots.mjs --device=iphone` takes pictures of the main screens.
 
