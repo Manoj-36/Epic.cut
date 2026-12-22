@@ -1,7 +1,7 @@
 // Shared controls. Every panel is made of these, so the app feels like one thing.
 import { type CSSProperties, type ReactNode, useEffect, useRef } from 'react';
 import { Icon } from './icons.tsx';
-import { settle } from './store.ts';
+import { hold, settle } from './store.ts';
 
 export const Btn = ({ icon, children, onClick, kind = 'plain', on, disabled, title, small }: { icon?: string; children?: ReactNode; onClick?: () => void; kind?: 'plain' | 'primary' | 'ghost' | 'danger'; on?: boolean; disabled?: boolean; title?: string; small?: boolean }) => (
   <button type="button" className={`btn ${kind}${on ? ' on' : ''}${small ? ' small' : ''}${children ? '' : ' square'}`} onClick={onClick} disabled={disabled} title={title} aria-label={children ? undefined : title} aria-pressed={on}>
@@ -19,7 +19,7 @@ export const Slider = ({ label, value, min, max, step = 0.01, reset, onChange, f
     <div className="slider">
       <div className="slider-top"><label onDoubleClick={() => reset !== undefined && (onChange(reset), settle())}>{label}</label>{extra}<input ref={input} className="num" inputMode="decimal" defaultValue={fmt(value)} aria-label={`${label} value`} onBlur={commit} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); e.stopPropagation(); }} /></div>
       <input type="range" aria-label={label} min={min} max={max} step={step} value={value} style={{ '--a': `${Math.min(zero, at) * 100}%`, '--b': `${Math.max(zero, at) * 100}%` } as CSSProperties}
-        onChange={(e) => onChange(+e.target.value)} onPointerUp={settle} onDoubleClick={() => { if (reset !== undefined) { onChange(reset); settle(); } }} />
+        onChange={(e) => onChange(+e.target.value)} onPointerDown={hold} onPointerUp={settle} onPointerCancel={settle} onDoubleClick={() => { if (reset !== undefined) { onChange(reset); settle(); } }} />
     </div>
   );
 };
