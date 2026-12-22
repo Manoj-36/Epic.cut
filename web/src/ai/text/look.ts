@@ -38,6 +38,7 @@ const palette = (d: Float32Array, n: number, at: number[], k = 6): { c: Yuv; n: 
 };
 
 interface Trial { m: Uint8Array; score: number; rim: number; good: Shape[]; sx: number }
+const tallOf = (ok: Shape[]) => median(ok.map((s) => s.y1 - s.y0), 0.8);
 /** How much a mask looks like one line of letters inside the patch, whose own margin is `pad` on every side. */
 const judge = (m: Uint8Array, w: number, h: number, pad: number): Trial => {
   const { shapes, label } = shapesOf(m, w, h), H = h - 2 * pad, W = w - 2 * pad, keep = new Uint8Array(shapes.length + 1);
@@ -49,6 +50,8 @@ const judge = (m: Uint8Array, w: number, h: number, pad: number): Trial => {
     if (touch || sh > H * 1.25 || (sh < H * 0.12 && sw < H * 0.12 && s.n < 9) || (s.n > sh * sw * 0.93 && sh > H * 0.55 && sw > H * 0.5)) { bad += s.n; continue; }
     good += s.n; ok.push(s); keep[s.id] = 1;
   }
+  // Shapes wholly above or below where the others stand.
+  { const main = ok.filter((s) => s.y1 - s.y0 > tallOf(ok) * 0.6), t0 = median(main.map((s) => s.y0), 0.15), t1 = median(main.map((s) => s.y1), 0.85); if (main.length > 2) for (let k = ok.length - 1; k >= 0; k--) { const s = ok[k], my = (s.y0 + s.y1) / 2; if (my < t0 - H * 0.08 || my > t1 + H * 0.08) { good -= s.n; bad += s.n * 0.3; keep[s.id] = 0; ok.splice(k, 1); } } }
   // Bits of the line above or below, and specks past the ends, are not part of this line.
   const big = median(ok.map((s) => s.n), 0.6);
   for (let k = ok.length - 1; k >= 0; k--) {
@@ -87,13 +90,25 @@ export const lookOf = (ps: Patch[], pad: number): Look[] => {
     const one = Math.max(...tries.filter((t) => t.c === a.c || t.c === b.c).map((t) => t.score));
     if (j.score > one * 1.12 + 0.03) tries.push({ c: at(y0), c2: at(y1), ...j });
   }
-  tries.sort((a, b) => b.score - a.score);
+  tries.sort((a, b) => b.score - a.score); if ((globalThis as { DEBUG?: boolean }).DEBUG) console.log(tries.map((t) => `${hexx(t.c)} ${t.score.toFixed(2)} rim${t.rim.toFixed(2)} n${t.good.length} sx${t.sx.toFixed(2)}`).join(' | '), cols.map((c) => hexx(c.c) + ':' + c.n).join(' '));
   const out: Look[] = [];
+  const area = (m: Uint8Array) => { let k = 0; for (const v of m) k += v; return k; }, masks = new Map<Yuv, Uint8Array>(), plainMask = (c: Yuv) => { let m = masks.get(c); if (!m) masks.set(c, (m = maskOf(() => c, Math.max(30, tolOf(c))))); return m; }, H = h - 2 * pad;
+  /** An outline is one colour all the way around the letters, a little way out, and not simply what lies behind them. */
+  const outlineOf = (t: Trial & { c: Yuv }): { c: Yuv; m: Uint8Array } | null => {
+    const near = distance(t.m, w, h); let best: { c: Yuv; m: Uint8Array } | null = null, top = 0.72;
+    for (const { c } of cols) {
+      if (gap(c, t.c) < 45) continue;
+      const m = plainMask(c); let a = 0, an = 0, b = 0, bn = 0;
+      for (let i = 0; i < n; i++) { const d = near[i]; if (d >= 1.6 && d < 2.7) { an++; a += m[i]; } else if (d > H * 0.24 && d < H * 0.34) { bn++; b += m[i]; } }
+      const share = a / Math.max(1, an); if (share > top && b / Math.max(1, bn) < share * 0.55) { top = share; best = { c, m }; }
+    }
+    return best;
+  };
   for (const t of tries.slice(0, 3)) {
     if (t.score < 0.12) continue;
     // The colour wrapped around this one, if there is one: then this is the inside and that is the outline.
-    let fill = t, edge: typeof t | null = null, hollow = false;
-    for (const o of tries) if (o !== t && !o.c2 && o.rim < 0.12) { if (wraps(t.m, o.m, w, h) > 0.62) edge = o; else if (!t.c2 && wraps(o.m, t.m, w, h) > 0.62 && o.score > t.score * 0.35 && o.sx > 0.6) { fill = o; edge = t; } }
+    let fill = t, edge = outlineOf(t); const hollow = false;
+    if (!edge && !t.c2) for (const o of tries) if (o !== t && !o.c2 && o.rim < 0.12 && o.sx > 0.6 && o.score > t.score * 0.35 && area(o.m) > area(t.m) * 0.3 && wraps(o.m, t.m, w, h) > 0.8) { fill = o; edge = { c: t.c, m: t.m }; }
     if (out.some((q) => gap(q.fill, fill.c) < 3)) continue;
     out.push(finish(ps, mean, move, fill, edge, hollow, pad));
   }
@@ -110,7 +125,7 @@ const wraps = (a: Uint8Array, b: Uint8Array, w: number, h: number) => {
   return all ? hit / all : 0;
 };
 
-const finish = (ps: Patch[], mean: Float32Array, move: Float32Array, t: Trial & { c: Yuv; c2: Yuv | null }, e: (Trial & { c: Yuv }) | null, hollow: boolean, pad: number): Look => {
+const finish = (ps: Patch[], mean: Float32Array, move: Float32Array, t: Trial & { c: Yuv; c2: Yuv | null }, e: { c: Yuv; m: Uint8Array } | null, hollow: boolean, pad: number): Look => {
   const { w, h } = ps[0], n = w * h, H = h - 2 * pad, near = distance(t.m, w, h);
   const at = (i: number): Yuv => (t.c2 ? lerp(t.c, t.c2, Math.max(0, Math.min(1, ((i / w | 0) - pad) / H))) : t.c);
   // What the letters stand on, close by: the outline if there is one, else the picture around each place.
@@ -119,8 +134,17 @@ const finish = (ps: Patch[], mean: Float32Array, move: Float32Array, t: Trial & 
   for (let i = 0; i < n; i++) {
     if (near[i] > 2.5) continue;
     const F = at(i), B: Yuv = e ? e.c : [around![i], around![n + i], around![2 * n + i]], D = Math.max(24, gap(F, B));
-    let a = 1; for (const p of ps) a = Math.min(a, 1.08 - far(p.d, n, i, F) / D);
-    letters[i] = t.m[i] ? Math.max(0.55, a) : Math.max(0, a);
+    // Brightness is sharper than colour in video, so it decides the rims wherever the two differ enough in it.
+    const lum = F[0] - B[0], bright = Math.abs(lum) > 55; let sum = 0, low = 1;
+    for (const p of ps) { const v = bright ? Math.max(0, Math.min(1, (p.d[i] - B[0]) / lum)) : Math.max(0, Math.min(1, 1.04 - far(p.d, n, i, F) / D)); sum += v; if (v < low) low = v; }
+    const a = Math.min(sum / ps.length, low + 0.3);
+    letters[i] = t.m[i] ? Math.max(0.55, a) : near[i] > 1.6 ? 0 : a;
+  }
+  // Something of the same colour that only passed by behind is fainter than the letters over all moments.
+  if (ps.length > 1) {
+    const { shapes, label } = shapesOf(t.m, w, h), sum = new Float32Array(shapes.length + 1); for (let i = 0; i < n; i++) if (label[i]) { let v = 0; const F = at(i); for (const p of ps) v += Math.min(1, far(p.d, n, i, F) / 60) / ps.length; sum[label[i]] += v; }
+    const mean1 = shapes.map((q) => sum[q.id] / q.n), usual = median(mean1.flatMap((v, k) => (shapes[k].n > 20 ? [v] : []))), bad = new Set(shapes.filter((q, k) => mean1[k] > usual + 0.14 && mean1[k] > usual * 1.8).map((q) => q.id));
+    if (bad.size && bad.size < shapes.length * 0.4) { for (let i = 0; i < n; i++) if (bad.has(label[i])) t.m[i] = 0; const d2 = distance(t.m, w, h); for (let i = 0; i < n; i++) { near[i] = d2[i]; if (d2[i] > 1.6) letters[i] = 0; } }
   }
   const solid = letters.slice(); let edgeW = 0;
   if (e) {
@@ -187,3 +211,4 @@ const shadowOf = (ps: Patch[], text: Uint8Array, w: number, h: number, H: number
   if (dark < 0.1) return none;
   return { shadow: Math.max(0.2, Math.min(1, dark * 0.9 + Math.max(0, wide) * 0.9)), shadowColour: [0, 128, 128] };
 };
+const hexx=(c:Yuv)=>c.map((x)=>x|0).join(',');

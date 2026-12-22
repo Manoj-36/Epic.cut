@@ -92,7 +92,7 @@ export const spaced = (text: string, at: number[], m: ArrayLike<number>, w: numb
     if (out.length) {
       let j = i - 1, said = false; while (letters[j] === ' ') { said = true; j--; }
       const a = at[j] * w, b = at[i] * w, g = Math.max(0, ...cols.filter((q) => q.x > a && q.x < b).map((q) => q.g));
-      if (g > base + H * (said ? 0.07 : 0.2) || (said && g > base * 1.6)) out.push(' ');
+      if (g > base + H * (said ? 0.07 : 0.2) || (said && g > base * 1.6) || (g > base * 2.3 && g > H * 0.1)) out.push(' ');
     }
     out.push(c);
   });
@@ -113,7 +113,7 @@ export class Reader {
       all.push({ text: spaced(r.text, at, look.letters, w, h, box), conf: r.conf, script: 'latin', at });
     }
     const shown = all[0]?.conf > 0.5 ? all[0].text.trim() : undefined;
-    if (!(all[0]?.conf > 0.97)) {
+    if (!(all[0]?.conf > 0.94)) {
       const n = w * h, b: [number, number, number, number] = [pad * 0.5, pad * 0.6, w - pad * 0.5, h - pad * 0.6], [Y, U, V] = [0, 1, 2].map((q) => resize(raw.d.subarray(q * n, q * n + n), w, h, b, 48, 0, q ? 128 : 0)), z = (i: number, a: number, c: number) => (Y.d[i] + a * (U.d[i] - 128) + c * (V.d[i] - 128)) / 127.5 - 1;
       const r = await run([Y.d.map((_, i) => z(i, 1.772, 0)), Y.d.map((_, i) => z(i, -0.344, -0.714)), Y.d.map((_, i) => z(i, 0, 1.402))], Y.w), at = r.at.map((q) => (b[0] + q * (b[2] - b[0])) / w);
       all.push({ text: look && box ? spaced(r.text, at, look.letters, w, h, box) : r.text, conf: r.conf * 0.98, script: 'latin', at });

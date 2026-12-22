@@ -19,11 +19,11 @@ const OTHER: Record<Exclude<Script, 'latin'>, [string, number, boolean][]> = {
 const css = (f: string, w: number, i: boolean, px: number) => `${i ? 'italic ' : ''}${w} ${px}px "${f}", "Geist"`;
 
 /** The mask squeezed or stretched to a common size, with a light blur so that a pixel more or less does not matter. */
-const norm = (m: ArrayLike<number>, w: number, h: number, b: [number, number, number, number], nw: number, nh: number, step = 1, off = 0): Float32Array => {
-  const o = new Float32Array(nw * nh), kx = (b[2] - b[0]) / nw, ky = (b[3] - b[1]) / nh; void h;
+const norm = (m: ArrayLike<number>, w: number, h: number, b: [number, number, number, number], nw: number, nh: number): Float32Array => {
+  const o = new Float32Array(nw * nh), kx = (b[2] - b[0]) / nw, ky = (b[3] - b[1]) / nh;
   for (let y = 0; y < nh; y++) for (let x = 0; x < nw; x++) {
-    let s = 0; for (const [p, q] of [[0.17, 0.17], [0.5, 0.5], [0.83, 0.83], [0.17, 0.83], [0.83, 0.17]]) s += m[(Math.min(h - 1, (b[1] + (y + q) * ky) | 0) * w + Math.min(w - 1, (b[0] + (x + p) * kx) | 0)) * step + off];
-    o[y * nw + x] = s / 5;
+    const at = (p: number, q: number) => m[Math.min(h - 1, (b[1] + (y + q) * ky) | 0) * w + Math.min(w - 1, (b[0] + (x + p) * kx) | 0)];
+    o[y * nw + x] = (at(0.25, 0.25) + at(0.75, 0.75)) / 2;
   }
   return o;
 };
@@ -49,7 +49,7 @@ const trimmed = (m: Float32Array, w: number, b: [number, number, number, number]
 };
 const fitAll = (text: string, look: Look, box: [number, number, number, number], script: Script, slant: number, only?: [string, number, boolean][]): FontFit[] => {
   const m = look.letters;
-  const bw = box[2] - box[0], bh = box[3] - box[1], nh = 32, nw = Math.max(8, Math.min(420, Math.round((bw / bh) * nh))), want = norm(m, look.w, look.h, box, nw, nh), n = [...text.replace(/\s/g, '')].length + (text.match(/\s/g)?.length ?? 0), out: FontFit[] = [];
+  const bw = box[2] - box[0], bh = box[3] - box[1], nh = 28, nw = Math.max(8, Math.min(340, Math.round((bw / bh) * nh))), want = norm(m, look.w, look.h, box, nw, nh), n = [...text.replace(/\s/g, '')].length + (text.match(/\s/g)?.length ?? 0), out: FontFit[] = [];
   x ??= canvas(1600, 220, true);
   for (const [f, w, it] of only ?? (script === 'latin' ? LATIN : OTHER[script])) {
     for (const tilt of it || script !== 'latin' ? [it] : slant ? [false, true] : [false]) {

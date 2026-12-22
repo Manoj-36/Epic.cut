@@ -9,7 +9,7 @@ import { TextPainter, canvas } from './render.ts';
 
 export interface Ink { colours: Yuv[]; tall: number } // tall: height of the letters as a share of the frame's width
 /** How much each place of the frame shows the letters' colour, 0..1, on a small map. */
-export interface Seen { t: number; w: number; h: number; d: Float32Array; all: number } // all: sum of the squares
+export interface Seen { t: number; w: number; h: number; d: Float32Array }
 export const MAP = 240;
 
 export const seenIn = (f: Frame, ink: Ink, w = MAP): Seen => {
@@ -24,7 +24,7 @@ export const seenIn = (f: Frame, ink: Ink, w = MAP): Seen => {
       sy[dn] = sy[up] + ry; su[dn] = su[up] + ru; sv[dn] = sv[up] + rv;
     }
   }
-  const R = Math.max(3, Math.round(ink.tall * w * 0.9)), d = new Float32Array(n), cs = ink.colours, nc = cs.length; let sum = 0;
+  const R = Math.max(3, Math.round(ink.tall * w * 0.9)), d = new Float32Array(n), cs = ink.colours, nc = cs.length;
   for (let y = 0, i = 0; y < h; y++) {
     const b = Math.max(0, y - R) * W2, e = Math.min(h, y + R + 1) * W2, rows = (e - b) / W2;
     for (let x = 0; x < w; x++, i++) {
@@ -33,12 +33,12 @@ export const seenIn = (f: Frame, ink: Ink, w = MAP): Seen => {
       if (near > 40000) continue;
       const a = x > R ? x - R : 0, c = x + R + 1 < w ? x + R + 1 : w, m = (c - a) * rows, By = (sy[e + c] - sy[b + c] - sy[e + a] + sy[b + a]) / m, Bu = (su[e + c] - su[b + c] - su[e + a] + su[b + a]) / m, Bv = (sv[e + c] - sv[b + c] - sv[e + a] + sv[b + a]) / m;
       for (let q = 0; q < nc; q++) { const z = cs[q], p = By - z[0], r = (Bu - z[1]) * 1.5, s = (Bv - z[2]) * 1.5, g = p * p + r * r + s * s; if (g < base) base = g; }
-      const v = 1.06 - Math.sqrt(near) / Math.max(30, Math.sqrt(base) * 1.25); if (v > 0) { d[i] = v > 1 ? 1 : v; sum += d[i] * d[i]; }
+      const v = 1.06 - Math.sqrt(near) / Math.max(30, Math.sqrt(base) * 1.25); if (v > 0) d[i] = v > 1 ? 1 : v;
     }
   }
-  return { t: f.t, w, h, d, all: sum };
+  return { t: f.t, w, h, d };
 };
-const half = (s: Seen): Seen => { const w = s.w >> 1, h = s.h >> 1, d = new Float32Array(w * h); let all = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * 2 * s.w + x * 2, v = (s.d[i] + s.d[i + 1] + s.d[i + s.w] + s.d[i + s.w + 1]) / 4; d[y * w + x] = v; all += v * v; } return { t: s.t, w, h, d, all }; };
+const half = (s: Seen): Seen => { const w = s.w >> 1, h = s.h >> 1, d = new Float32Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * 2 * s.w + x * 2; d[y * w + x] = (s.d[i] + s.d[i + 1] + s.d[i + s.w] + s.d[i + s.w + 1]) / 4; } return { t: s.t, w, h, d }; };
 
 /** The clip with everything but the letters' own shape made invisible. */
 const bare = (st: TextStyle): TextStyle => ({ ...st, color: st.color.length > 7 && st.color.endsWith('00') ? '#ffffff00' : '#ffffff', gradient: '', strokeColor: st.color.endsWith('00') && st.color.length > 7 ? '#ffffff' : '#00000000', shadowColor: '#00000000', bg: '#00000000', highlight: '#00000000' });
@@ -57,8 +57,8 @@ class Stage {
     return { a: this.x.getImageData(b[0], b[1], w, h).data, x: b[0], y: b[1], w, h };
   }
 }
-/** Sum of squared differences between what is seen and what is drawn, over the whole picture. */
-const miss = (s: Seen, { a, x, y, w, h }: Drawn) => { let e = s.all; for (let r = 0, j = 3; r < h; r++) for (let i = (y + r) * s.w + x, z = i + w; i < z; i++, j += 4) { const k = a[j]; if (k) { const v = k / 255; e += v * (v - 2 * s.d[i]); } } return e; };
+/** Sum of squared differences between what is seen and what is drawn, over the whole picture, less what an empty drawing would give: below 0 when the drawing explains something. */
+const miss = (s: Seen, { a, x, y, w, h }: Drawn) => { let e = 0; for (let r = 0, j = 3; r < h; r++) for (let i = (y + r) * s.w + x, z = i + w; i < z; i++, j += 4) { const k = a[j]; if (k) { const v = k / 255; e += v * (v - 2 * s.d[i]); } } return e; };
 const size = (d: Drawn) => { let e = 0; for (let j = 3; j < d.a.length; j += 4) e += d.a[j] * d.a[j]; return e / 65025; };
 /** The same, only where the resting letters `f` are solid. */
 const under = (s: Seen, f: Drawn, d: Drawn = f) => { let e = 0; for (let r = 0, j = 3; r < f.h; r++) for (let i = (f.y + r) * s.w + f.x, z = i + f.w; i < z; i++, j += 4) if (f.a[j] > 90) { const v = s.d[i] - d.a[j] / 255; e += v * v; } return e; };
@@ -91,28 +91,27 @@ export class Mover {
     if (b - a < 1) return none;
     const span = Math.abs(T1 - T0), lo = Math.max(0, a - 3), hi = Math.min(seq.length, b + 3), win = seq.slice(lo, hi), pick = win.length <= 9 ? win : Array.from({ length: 9 }, (_, i) => win[Math.round((i * (win.length - 1)) / 8)]), less = pick.map(half), base0 = this.clip(base, { text: still.text, animIn: '', animOut: '', animLoop: '' });
     const make = (id: string, dur: number, e: number) => (out ? this.clip(base0, { start: e - 60, dur: 60, animOut: id, animOutDur: dur }) : this.clip(base0, { start: e, dur: 60, animIn: id, animInDur: dur }));
-    const cost = (st: Stage, fs2: Seen[], c: Clip, cap = Infinity) => { let s = 0; for (const f of fs2) { s += miss(f, st.draw(c, f.t)); if (s > cap) return s; } return s; };
-    // The best plain appearance to compare with.
+    const slack = (e: number) => Math.max(0, ((T0 - e) * sign) / dt - 1) * 0.02; // time claimed before anything shows
+    const cost = (st: Stage, fs2: Seen[], c: Clip) => { let s = 0; for (const f of fs2) s += miss(f, st.draw(c, f.t)); return s; };
     const steps = seq.slice(Math.max(0, a - 1), b + 1).map((s) => s.t + (out ? dt : 0));
-    let zero = Infinity; for (const t of steps) { const c = cost(this.small, less, make('', 0.5, t), zero); if (c < zero) zero = c; }
-    const small = this.small.draw(still, 0), S = Math.max(1, between(NOTHING, small)), tries: { id: string; dur: number; e: number; c: number }[] = [];
+        const small = this.small.draw(still, 0), S = Math.max(1, between(NOTHING, small)), tries: { id: string; dur: number; e: number; c: number }[] = [];
     for (const { id } of ANIM_IN) {
       // When this move first shows and when it is as good as over, as shares of its own length.
       const ks = Array.from({ length: 13 }, (_, i) => (i + 0.5) / 13), v = ks.map((k) => between(this.small.draw(make(id, 1, 0), out ? -k : k), small) / S);
       let i0 = 0; while (i0 < 12 && v[i0 + 1] > 0.88) i0++; let i1 = 12; while (i1 > 0 && v[i1 - 1] < 0.14) i1--;
       const v0 = i0 / 13, v1 = Math.max(v0 + 0.12, (i1 + 0.5) / 13), dur = Math.min(2, Math.max(0.1, span / (v1 - v0)));
       let best = { id, dur, e: 0, c: Infinity };
-      for (const g of [0.75, 1, 1.3]) for (const s of [0, 1]) { const d = dur * g, e = s ? T1 - sign * v1 * d : T0 - sign * v0 * d + (sign * dt) / 2, c = cost(this.small, less, make(id, d, e), best.c); if (c < best.c) best = { id, dur: d, e, c }; }
-      tries.push({ ...best, c: best.c * (RARE.has(id) ? 1.05 : 1) });
+      for (const g of [0.75, 1, 1.3]) for (const s of [0, 1]) { const d = dur * g, e = s ? T1 - sign * v1 * d : T0 - sign * v0 * d + (sign * dt) / 2, c = cost(this.small, less, make(id, d, e)) + slack(e) * S; if (c < best.c) best = { id, dur: d, e, c }; }
+      tries.push({ ...best, c: best.c + (RARE.has(id) ? 0.05 * S * less.length : 0) });
     }
     tries.sort((p, r) => p.c - r.c);
     // The closest few again, sharper and with finer times.
     const use = win.length <= 16 ? win : win.filter((_, i) => i % 2 === 0); let top = { id: '', dur: 0.5, e: cutAt, c: Infinity }, plain = Infinity;
-    for (const t of steps) { const c = cost(this.big, use, make('', 0.5, t), plain); if (c < plain) { plain = c; top = { id: '', dur: 0.5, e: t, c: c * 0.94 - 0.03 * full }; } }
+    for (const t of steps) { const c = cost(this.big, use, make('', 0.5, t)); if (c < plain) { plain = c; top = { id: '', dur: 0.5, e: t, c: c - (0.06 + (0.006 + 0.08 * calm) * use.length) * full }; } }
     const flat = top;
     for (const o of tries.slice(0, 7)) {
-      const rare = RARE.has(o.id) ? 1.05 : 1; let cur = { ...o, c: cost(this.big, use, make(o.id, o.dur, o.e)) * rare };
-      for (const [gd, ge] of [[0.18, 1], [0.09, 0.5]]) for (let go = true, n = 0; go && n < 4; n++) { go = false; for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, -1], [-1, 1]]) { const d = Math.max(0.08, cur.dur * (1 + x * gd)), e = cur.e + y * ge * dt, c = cost(this.big, use, make(o.id, d, e), cur.c / rare) * rare; if (c < cur.c * 0.998) { cur = { id: o.id, dur: d, e, c }; go = true; } } }
+      const rare = RARE.has(o.id) ? 0.025 * full * use.length : 0; let cur = { ...o, c: cost(this.big, use, make(o.id, o.dur, o.e)) + rare + slack(o.e) * full };
+      for (const [gd, ge] of [[0.18, 1], [0.09, 0.5]]) for (let go = true, n = 0; go && n < 4; n++) { go = false; for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, -1], [-1, 1]]) { const d = Math.max(0.08, cur.dur * (1 + x * gd)), e = cur.e + y * ge * dt, c = cost(this.big, use, make(o.id, d, e)) + rare + slack(e) * full; if (c < cur.c - 0.0005 * full) { cur = { id: o.id, dur: d, e, c }; go = true; } } }
       if (cur.c < top.c) top = cur;
     }
     if (!top.id) return { ...none, edge: flat.e };
@@ -120,19 +119,19 @@ export class Mover {
   }
 
   /** What it does while it stands. `fs`: maps from that time; `ref`: the moment its place and size were measured. */
-  loop(base: Clip, fs: Seen[], ref: number): { id: string; clip: Clip } {
+  loop(base: Clip, fs: Seen[], ref: number, rest: number): { id: string; clip: Clip } {
     const text = bare(base.text!), at0 = this.clip(base, { text, animIn: '', animOut: '', animLoop: '' }), less = fs.map(half);
-    const run = (c: Clip, st: Stage, g: Seen[], cap = Infinity) => { let s = 0; for (const f of g) { s += miss(f, st.draw(c, f.t)); if (s > cap) break; } return s; };
-    const zero = run(at0, this.small, less), all: { id: string; c: Clip; v: number }[] = [];
+    const run = (c: Clip, st: Stage, g: Seen[]) => { let s = 0; for (const f of g) s += miss(f, st.draw(c, f.t)); return s; };
+    const all: { id: string; c: Clip; v: number }[] = [];
     for (const { id } of ANIM_LOOP) {
       const c = this.clip(at0, { animLoop: id }), p = pose({ ...c, x: 0, y: 0, rotation: 0 }, ref), k = Math.max(0.4, Math.sqrt(Math.abs(p.sx * p.sy)) || 1);
       Object.assign(c, { scale: base.scale / k, x: base.x - (p.cx - 0.5), y: base.y - (p.cy - 0.5), rotation: base.rotation - p.rot });
-      all.push({ id, c, v: run(c, this.small, less, zero) });
+      all.push({ id, c, v: run(c, this.small, less) });
     }
     all.sort((a, b) => a.v - b.v);
     const plain = run(at0, this.big, fs), F = Math.max(1, size(this.big.draw(at0, ref)));
-    let top = { id: '', c: at0, v: plain }; for (const o of all.slice(0, 5)) { const v = run(o.c, this.big, fs, top.v); if (v < top.v) top = { ...o, v }; }
-    if (!top.id || plain - top.v < F * fs.length * 0.035 || top.v > plain * 0.88) return { id: '', clip: base };
+    let top = { id: '', c: at0, v: plain }; for (const o of all.slice(0, 5)) { const v = run(o.c, this.big, fs); if (v < top.v) top = { ...o, v }; }
+    if (!top.id || plain - top.v < F * fs.length * (0.03 + 0.16 * rest)) return { id: '', clip: base };
     return { id: top.id, clip: { ...base, animLoop: top.id, scale: top.c.scale, x: top.c.x, y: top.c.y, rotation: top.c.rotation } };
   }
   /** Mean difference between maps and the still text, as a share of the text. */
