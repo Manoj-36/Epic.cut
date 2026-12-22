@@ -68,7 +68,7 @@ const fitAll = (text: string, look: Look, box: [number, number, number, number],
   return out.sort((p, q) => q.fit - p.fit);
 };
 
-const TWINS: Record<string, string> = { '&': 'ES', '0': 'O', O: '0', '1': 'Il', l: 'I', I: 'l', '5': 'S', S: '5E', '8': 'B', '|': 'Il', '6': 'G', '€': 'E', $: 'S', '£': 'E', '@': 'a', A: '4', Q: 'O', D: 'O' };
+const TWINS: Record<string, string> = { '&': 'ES', '0': 'O', O: '0', '1': 'Il', l: 'I', I: 'l', '5': 'S', S: '5E', '8': 'B', '|': 'Il', '6': 'G', '€': 'E', $: 'S', '£': 'E', '@': 'a' };
 /** The reading and font that together look most like the letters. Tries other readings, signs that are easily mixed up, and spaces. */
 export const matchOf = (text: string, others: string[], look: Look, script: Script): { text: string; font: FontFit } | null => {
   const lean = slantOf(look); let all = fontsOf(text, look, script, lean), best = all[0], out = text; if (!best) return null;

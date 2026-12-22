@@ -102,6 +102,7 @@ export class Mover {
     const T1 = seq[b].t, T0 = seq[Math.max(0, a - 1)].t, cutAt = seq[b].t + (out ? dt : 0);
     const none = { id: '', dur: 0.5, edge: cutAt, gain: 0 };
     // `a - 1` is the last empty moment and `b` the first complete one. Next to each other: it simply appears, or it shoots in from far away.
+    const half2 = q.slice(a, b).filter((v) => v > calm + (empty - calm) * 0.13 && v < empty - (empty - calm) * 0.13).length; // moments it is neither away nor there
     const sudden = b - a < 1; if (sudden && brief) return none;
     const span = Math.abs(T1 - T0), lo = Math.max(0, a - Math.round(0.45 / dt)), hi = Math.min(seq.length, b + 3), win = seq.slice(lo, hi), pick = win.length <= 9 ? win : Array.from({ length: 9 }, (_, i) => win[Math.round((i * (win.length - 1)) / 8)]), less = pick.map(half), least = less.map(half), base0 = this.clip(base, { text: still.text, animIn: '', animOut: '', animLoop: '' });
     const make = (id: string, dur: number, e: number) => (out ? this.clip(base0, { start: e - 60, dur: 60, animOut: id, animOutDur: dur }) : this.clip(base0, { start: e, dur: 60, animIn: id, animInDur: dur }));
@@ -115,9 +116,10 @@ export class Mover {
       if ((id === 'rows' && !lines) || (sudden && !FAR.has(id))) continue;
       // When this move is as good as over, as a share of its own length.
       const N = 16, v = Array.from({ length: N }, (_, i) => between(this.big.draw(make(id, 1, 0), out ? -(i + 0.5) / N : (i + 0.5) / N), A) / S);
-      let i1 = N - 1; while (i1 > 0 && v[i1 - 1] < 0.14) i1--; const v1 = Math.max(0.12, (i1 + 0.5) / N); let best: Try = { id, dur: 0.5, e: 0, c: Infinity };
-      for (const d of [0.15, 0.22, 0.3, 0.4, 0.5, 0.6, 0.72, 0.86, 1.05, 1.3]) if (v1 * d < span * 2.2 + 0.25) for (const s of [0, -1.5, 1.5]) { const e = T1 - sign * v1 * d + s * dt, c = cost(this.tiny, least, make(id, d, e)) / Z + slack(e); if (c < best.c) best = { id, dur: d, e, c }; }
-      tries.push({ ...best, c: best.c + odd(id) * least.length });
+      let i1 = N - 1; while (i1 > 0 && v[i1 - 1] < 0.14) i1--; const v1 = Math.max(0.12, (i1 + 0.5) / N); const seen2: Try[] = [];
+      for (const d of [0.15, 0.22, 0.3, 0.4, 0.5, 0.6, 0.72, 0.86, 1.05, 1.3]) if (v1 * d < span * 2.2 + 0.25) for (const s of [0, -1.5, 1.5]) { const e = T1 - sign * v1 * d + s * dt, c = cost(this.tiny, least, make(id, d, e)) / Z + slack(e); seen2.push({ id, dur: d, e, c: c + odd(id) * least.length }); }
+      // Two starting points, because fast moves have more than one near miss.
+      seen2.sort((p, r) => p.c - r.c); const one = seen2[0], two = seen2.find((t) => Math.abs(Math.log(t.dur / one.dur)) > 0.15 || Math.abs(t.e - one.e) > dt * 2); if (one) tries.push(one); if (two && FAR.has(id)) tries.push(two);
     }
     const climb = (st: Stage, fs2: Seen[], o: Try, full2: number, steps2: [number, number][]) => {
       const plus = odd(o.id) * fs2.length; let cur = { ...o, c: cost(st, fs2, make(o.id, o.dur, o.e)) / full2 + plus + slack(o.e) };
@@ -126,12 +128,12 @@ export class Mover {
     };
     tries.sort((p, r) => p.c - r.c);
     const mid = Math.max(1, size(this.small.draw(still, 0)));
-    tries = tries.slice(0, 14).map((o) => climb(this.small, less, o, mid, [[0.16, 1], [0.08, 0.5]])).sort((p, r) => p.c - r.c);
+    tries = tries.slice(0, 18).map((o) => climb(this.small, less, o, mid, [[0.25, 2], [0.12, 1], [0.06, 0.5]])).sort((p, r) => p.c - r.c);
     // The closest few again, sharper and with finer times.
     const use = win.length <= 16 ? win : win.filter((_, i) => i % 2 === 0); let top = { id: '', dur: 0.5, e: cutAt, c: Infinity }, plain = Infinity;
-    for (const t of steps) { const c = cost(this.big, use, make('', 0.5, t)); if (c < plain) { plain = c; top = { id: '', dur: 0.5, e: t, c: c - (0.1 + (0.005 + 0.03 * calm) * use.length) * full }; } }
+    for (const t of steps) { const c = cost(this.big, use, make('', 0.5, t)); if (c < plain) { plain = c; top = { id: '', dur: 0.5, e: t, c: c - ((half2 >= 3 ? 0.02 : half2 === 2 ? 0.12 : 0.35) + (0.005 + 0.03 * calm) * use.length) * full }; } }
     const flat = top, sharpened: typeof tries = [];
-    for (const o of tries.slice(0, 6)) { const cur = climb(this.big, use, o, full, [[0.06, 0.5]]); cur.c *= full; sharpened.push(cur); if (cur.c < top.c) top = cur; }
+    for (const o of tries.filter((t, i, all) => all.findIndex((u) => u.id === t.id) === i).slice(0, 6)) { const cur = climb(this.big, use, o, full, [[0.06, 0.5]]); cur.c *= full; sharpened.push(cur); if (cur.c < top.c && cur.dur > 0.13) top = cur; }
     if (Mover.note) Mover.note({ out, calm: +calm.toFixed(2), empty: +empty.toFixed(2), T0: +T0.toFixed(2), T1: +T1.toFixed(2), n: use.length, q: q.map((v) => +v.toFixed(2)).join(' '), none: [flat.e.toFixed(2), (flat.c / full).toFixed(2)], best: sharpened.sort((p, r) => p.c - r.c).slice(0, 6).map((o) => `${o.id} ${o.e.toFixed(2)}+${o.dur.toFixed(2)} ${(o.c / full).toFixed(2)}`) });
     if (!top.id) return { ...none, edge: flat.e };
     return { id: top.id, dur: +top.dur.toFixed(2), edge: top.e, gain: (flat.c - top.c) / full / use.length };
@@ -143,7 +145,7 @@ export class Mover {
     const run = (c: Clip, st: Stage, g: Seen[]) => { let s = 0; for (const f of g) s += miss(f, st.draw(c, f.t)); return s; };
     const all: { id: string; c: Clip; v: number }[] = [];
     for (const { id } of ANIM_LOOP) {
-      if (id === 'rainbow' || id === 'sing' || id === 'karaoke') continue; // told by their colours, not by their shape
+      if (['rainbow', 'sing', 'karaoke', 'wordpop'].includes(id)) continue; // told by their colours, not by their shape
       const c = this.clip(at0, { animLoop: id }), p = pose({ ...c, x: 0, y: 0, rotation: 0 }, ref), k = Math.max(0.4, Math.sqrt(Math.abs(p.sx * p.sy)) || 1);
       Object.assign(c, { scale: base.scale / k, x: base.x - (p.cx - 0.5), y: base.y - (p.cy - 0.5), rotation: base.rotation - p.rot });
       all.push({ id, c, v: run(c, this.small, less) });
@@ -153,7 +155,7 @@ export class Mover {
     let top = { id: '', c: at0, v: plain }; for (const o of all.slice(0, 5)) { const v = run(o.c, this.big, fs); if (v < top.v) top = { ...o, v }; }
     Mover.note?.({ loop: top.id, plain: +(plain / F).toFixed(2), n: fs.length, rest: +rest.toFixed(2), best: all.slice(0, 5).map((o) => `${o.id} ${(run(o.c, this.big, fs) / F).toFixed(2)}`) });
     // A change of strength alone is easily the picture's doing.
-    if (!top.id || plain - top.v < F * fs.length * (0.03 + 0.16 * rest + (['breathe', 'flicker', 'blink', 'soft', 'glitch', 'wordpop'].includes(top.id) ? 0.06 : 0))) return { id: '', clip: base };
+    if (!top.id || plain - top.v < F * fs.length * (0.03 + 0.16 * rest + (['breathe', 'flicker', 'soft', 'glitch', 'turn', 'coin', 'jitter'].includes(top.id) ? 0.06 : 0))) return { id: '', clip: base };
     return { id: top.id, clip: { ...base, animLoop: top.id, scale: top.c.scale, x: top.c.x, y: top.c.y, rotation: top.c.rotation } };
   }
   /** Mean difference between maps and the still text, as a share of the text. */

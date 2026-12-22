@@ -255,21 +255,23 @@ if (dims.length && best.look.shadow < 1) { const d = median(dims); best.look = {
   private async moves(base: Clip, ls: Seen[], all: Seen[][], PW: number, PH: number): Promise<{ clip: Clip }> {
     const F = this.frames, W = F[0].w, a = ls[0], look = a.look, H = Math.round((MAP * F[0].h) / W), m = new Mover(PW, PH, H), ink: Ink = { colours: look.hollow ? [look.edge!] : look.fill2 ? [look.fill, look.fill2, mix(look.fill, look.fill2)] : look.accent ? [look.fill, look.accent] : [look.fill], tall: Math.min(0.2, a.track.box.h / W) };
     const memo = new Map<number, Shown>(), map = (i: number) => { let q = memo.get(i); if (!q) memo.set(i, (q = seenIn(F[i], ink))); return q; };
-    const from = Math.min(...ls.map((l) => l.track.from)), to = Math.max(...ls.map((l) => l.track.to)), ref = a.track.ref, last = F.length - 1;
+    let from = Math.min(...ls.map((l) => l.track.from)), to = Math.max(...ls.map((l) => l.track.to)); const ref = a.track.ref, last = F.length - 1;
     const mids = [...new Set(Array.from({ length: 7 }, (_, k) => Math.round(from + ((to - from) * (k + 1)) / 8)))].filter((i) => i >= from && i <= to), fill = m.rest(base, mids.map(map)); let rest = fill;
     if (look.edge && !look.hollow) { m.body = true; ink.edge = look.edge; memo.clear(); rest = m.rest(base, mids.map(map)); if (rest > fill) { m.body = false; ink.edge = null; memo.clear(); rest = fill; } }
     // Other words in the same place before and after: their time is not ours.
     const others = all.filter((b) => b !== ls).flat().filter((l) => Math.abs(l.ink.cy - a.ink.cy) < (l.ink.h + a.ink.h) * 0.45 && Math.abs(l.ink.cx - a.ink.cx) < (l.ink.w + a.ink.w) / 2);
     const floor = Math.max(0, ...others.filter((l) => l.track.to <= from).map((l) => l.track.to)), ceil = Math.min(last, ...others.filter((l) => l.track.from >= to).map((l) => l.track.from));
     const off = (i: number) => m.rest(base, [map(i)]), early = Math.min(...ls.map((l) => l.early));
-    let i1 = from; while (i1 < Math.min(ref, from + 8) && off(i1) > rest + 0.12) i1++;
+    // Where the maps are clear they know better than the edges when nothing is there.
+    if (rest < 0.3) { while (from < ref && off(from) > rest + 0.33) from++; while (to > ref && off(to) > rest + 0.33) to--; }
+    let i1 = from; while (i1 < Math.min(ref, from + 8) && (off(i1) > rest + 0.12 || (i1 < ref && off(i1 + 1) > rest + 0.12))) i1++;
     let i0 = Math.max(floor, from - 1); while (i0 > floor && i0 > i1 - 10 && (F[i0].t > early - 0.2 || off(i0) < off(i0 - 1) - 0.06)) i0--;
     i0 = Math.max(floor, Math.min(i0, from - Math.round(0.5 / this.gap)));
-    let j1 = to; while (j1 > Math.max(ref, to - 8) && off(j1) > rest + 0.12) j1--;
+    let j1 = to; while (j1 > Math.max(ref, to - 8) && (off(j1) > rest + 0.12 || (j1 > ref && off(j1 - 1) > rest + 0.12))) j1--;
     let j0 = Math.min(ceil, to + 1); while (j0 < ceil && j0 < j1 + 10 && off(j0) < off(j0 + 1) - 0.06) j0++;
     j0 = Math.min(ceil, Math.max(j0, to + Math.round(0.5 / this.gap)));
     const dense = async (t0: number, t1: number) => { const o: Shown[] = []; for (let t = Math.max(0, t0); t <= t1 + 1e-3; t += 1 / 30) { const f = await this.frameAt(t, W); if (f) o.push(seenIn(f, ink)); } return o; };
-    const end = this.o.duration || F[last].t, A = this.o.more ? await dense(F[i0].t, F[Math.min(last, i1 + 1)].t) : Array.from({ length: i1 + 2 - i0 }, (_, k) => map(Math.min(last, i0 + k)));
+    const end = this.o.duration || F[last].t, A = this.o.more ? await dense(F[i0].t, F[Math.min(last, i1 + 2)].t) : Array.from({ length: i1 + 2 - i0 }, (_, k) => map(Math.min(last, i0 + k)));
     this.o.log?.('ends', { text: ls[0].read.text, from: F[from].t, to: F[to].t, rest: +rest.toFixed(2), in: [i0, i1].map((i) => F[i].t), out: [j1, j0].map((i) => F[i].t), off: Array.from({ length: i1 - i0 + 1 }, (_, k) => +off(i0 + k).toFixed(2)) });
     const clip: Clip = { ...base }, brief = F[to].t - F[from].t < 0.75; let stop = clip.start + clip.dur;
     // Words that light up in turn are told first: words that come one by one would otherwise look like a way in.
@@ -280,7 +282,7 @@ if (dims.length && best.look.shadow < 1) { const d = median(dims); best.look = {
     }
     if (from === 0) clip.start = 0; else { const e = m.edge(base, A, false, rest, brief); clip.start = Number.isNaN(e.edge) ? await this.turn(ls, F[from - 1].t, F[from].t, false) : Math.max(0, e.edge); clip.animIn = e.id; clip.animInDur = e.dur; }
     if (to >= last) stop = end; else {
-      const B = this.o.more ? await dense(F[Math.max(0, j1 - 1)].t, F[j0].t) : Array.from({ length: j0 - j1 + 2 }, (_, k) => map(Math.max(0, j1 - 1 + k)));
+      const B = this.o.more ? await dense(F[Math.max(0, j1 - 2)].t, F[j0].t) : Array.from({ length: j0 - j1 + 2 }, (_, k) => map(Math.max(0, j1 - 1 + k)));
       const e = m.edge(base, B, true, rest, brief); stop = Number.isNaN(e.edge) ? await this.turn(ls, F[to].t, F[to + 1].t, true) : Math.min(end, e.edge); clip.animOut = e.id; clip.animOutDur = e.dur;
     }
     clip.dur = Math.max(0.05, stop - clip.start); clip.animInDur = Math.min(clip.animInDur, clip.dur); clip.animOutDur = Math.min(clip.animOutDur, clip.dur);

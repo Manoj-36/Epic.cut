@@ -15,8 +15,8 @@ export const spaced = (text: string, at: number[], m: ArrayLike<number>, w: numb
   return out.join('');
 };
 
-/** The reader mixes up small and capital letters of the same shape. A word mostly in capitals is all capitals. */
-export const caps = (t: string) => t.split(' ').map((q) => { const l = q.replace(/[^a-z]/gi, ''), up = l.replace(/[a-z]/g, '').length; return l.length > 2 && up / l.length > 0.55 ? q.toUpperCase() : q; }).join(' ');
+/** The reader mixes up small and capital letters of the same shape. A word mostly in capitals is all capitals, and a nought between letters is an O. */
+export const caps = (t: string) => t.replace(/(?<![0-9.,])0(?=[A-Za-z])|(?<=[A-Za-z])0(?![0-9])/g, (_, i: number) => (/[a-z]/.test(t[i + 1] ?? '') || /[a-z]/.test(t[i - 1] ?? '') ? 'o' : 'O')).split(' ').map((q) => { const l = q.replace(/[^a-z]/gi, ''), up = l.replace(/[a-z]/g, '').length; return l.length > 2 && up / l.length > 0.55 ? q.toUpperCase() : q; }).join(' ');
 
 export const plain = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, '');
 /** Share of the shorter word's letters that appear in the same order in the other one. */

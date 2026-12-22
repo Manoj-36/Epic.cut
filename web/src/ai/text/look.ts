@@ -173,7 +173,10 @@ const finish = (ps: Patch[], mean: Float32Array, move: Float32Array, t: Trial & 
     for (let i = 0; i < n; i++) if (all[i] || (near[i] < edgeW)) solid[i] = Math.max(solid[i], near[i] < edgeW + 1 ? 1 : 0);
   }
   const lo = new Uint8Array(n); for (let i = 0; i < n; i++) lo[i] = solid[i] > 0.4 ? 1 : 0;
-  const box = boxOf(mean, move, lo, w, h, pad), sh = shadowOf(ps, lo, w, h, H, !!box);
+  let box = e ? boxOf(mean, move, t.m, w, h, pad) : null;
+  // A tight box around small letters is the same colour all around them too, but it is no outline.
+  if (box && e && gap(box.colour, e.c) < 40) { e = null; edgeW = 0; solid.set(letters); for (let i = 0; i < n; i++) lo[i] = solid[i] > 0.4 ? 1 : 0; } else box = boxOf(mean, move, lo, w, h, pad);
+  const sh = shadowOf(ps, lo, w, h, H, !!box);
   // With two colours, each one's own pixels at one moment.
   const pure = (c: Yuv, o: Yuv) => { const d = ps[0].d, m = new Uint8Array(n); for (let i = 0; i < n; i++) m[i] = t.m[i] && far(d, n, i, c) < Math.min(70, far(d, n, i, o)) ? 1 : 0; return colourOf(d, m, near, w, h, c); };
   if (t.also) { const a = pure(t.c, t.also), b = pure(t.also, t.c); t = { ...t, c: a, also: b }; }
