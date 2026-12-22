@@ -113,6 +113,7 @@ export interface Clip {
   place?: Place; // from a template; without assetId it is still waiting for a file
   solid?: string; // a plain colour instead of a file
   tones?: [string, string]; // dark and light colour of the two-tone effects
+  effectSpeed?: number; effectSize?: number; // further settings of the effect, as a multiple, 1 when missing
 }
 
 /** `level`: where a picture track stands among the others when it was moved up or down; its kind decides when missing. */

@@ -108,27 +108,37 @@ export const EFFECTS: Effect[] = [
   E('blur', 'Blur', 'Lens', true), E('glow', 'Glow', 'Lens', 0.6), E('dream', 'Dreamy', 'Lens', 0.7), E('tiltshift', 'Tilt shift', 'Lens', 0.6), E('focusring', 'Focus ring', 'Lens', 0.6),
   E('bokeh', 'Night bokeh', 'Lens'), E('zoomblur', 'Zoom rush', 'Lens'), E('spinblur', 'Spin blur', 'Lens'), E('streak', 'Speed streaks', 'Lens'), E('fisheye', 'Fisheye', 'Lens'),
   E('fringe', 'Lens fringe', 'Lens'), E('double', 'Double vision', 'Lens'), E('loupe', 'Magnifier', 'Lens'),
+  E('crisp', 'Crisp detail', 'Lens', 0.3), E('smoothskin', 'Smooth skin', 'Lens'), E('halation', 'Red halo', 'Lens', 0.45), E('anamorphic', 'Blue streaks', 'Lens', 0.2), E('glints', 'Star glints', 'Lens'),
   E('split', 'Colour split', 'Glitch'), E('glitch', 'Signal glitch', 'Glitch'), E('pixel', 'Pixels', 'Glitch'), E('datamosh', 'Block shift', 'Glitch'), E('tear', 'Line tear', 'Glitch'),
   E('static', 'Bad signal', 'Glitch'), E('bits', 'Crushed bits', 'Glitch'), E('drip', 'Pixel drip', 'Glitch'), E('crt', 'Tube screen', 'Glitch'), E('code', 'Code fall', 'Glitch'),
-  E('hologram', 'Hologram', 'Glitch'),
+  E('hologram', 'Hologram', 'Glitch'), E('letters', 'Letter art', 'Glitch'), E('splitshake', 'Colour shake', 'Glitch'),
   E('tape', 'VHS tape', 'Retro'), E('oldfilm', 'Old film', 'Retro'), E('super8', 'Home movie', 'Retro'), E('grain', 'Film grain', 'Retro'), E('halftone', 'Halftone', 'Retro'),
   E('news', 'Newsprint', 'Retro'), E('riso', 'Two-ink print', 'Retro'), E('pocket', 'Pocket game', 'Retro'), E('poster', 'Poster', 'Retro'), E('scan', 'Scan lines', 'Retro'),
-  E('filmburn', 'Film burn', 'Retro'), E('bars', 'Cinema bars', 'Retro'), E('blackout', 'Fade to black', 'Light'), E('riser', 'Rising black', 'Motion'),
+  E('filmburn', 'Film burn', 'Retro'), E('bars', 'Cinema bars', 'Retro'), E('digicam', 'Pocket camera', 'Retro'), E('viewfinder', 'Viewfinder', 'Retro'), E('printframe', 'Print frame', 'Retro'), E('torn', 'Torn paper', 'Retro'), E('blackout', 'Fade to black', 'Light'), E('riser', 'Rising black', 'Motion'),
   E('shake', 'Camera shake', 'Motion'), E('handheld', 'Handheld', 'Motion'), E('quake', 'Quake hits', 'Motion'), E('pulsezoom', 'Beat zoom', 'Motion'), E('beatflash', 'Beat flash', 'Motion'),
   E('strobe', 'Strobe', 'Motion'), E('vertigo', 'Vertigo', 'Motion'), E('wave', 'Heat wave', 'Motion'), E('jelly', 'Jelly', 'Motion'), E('swirl', 'Swirl', 'Motion'),
-  E('echo', 'Ghost trail', 'Motion'), E('slip', 'Film slip', 'Motion'),
+  E('echo', 'Ghost trail', 'Motion'), E('slip', 'Film slip', 'Motion'), E('negflash', 'Negative flash', 'Motion'), E('flicker', 'Faulty bulb', 'Motion'), E('eyelids', 'Waking up', 'Motion', 0.5), E('focuslines', 'Focus lines', 'Motion'),
   E('mirror', 'Mirror', 'Split'), E('quadmirror', 'Four mirrors', 'Split'), E('water', 'Water mirror', 'Split'), E('tiles', 'Four up', 'Split'), E('wall', 'Photo wall', 'Split'),
   E('tri', 'Three strips', 'Split'), E('duo', 'Two tone twins', 'Split'), E('kaleido', 'Kaleidoscope', 'Split'), E('nested', 'Frame in frame', 'Split'), E('shards', 'Broken glass', 'Split'),
   E('leak', 'Light leak', 'Light'), E('rainbow', 'Prism', 'Light'), E('rays', 'Sun rays', 'Light', 0.35), E('flare', 'Sun flare', 'Light'), E('lights', 'Floating lights', 'Light'),
   E('sparkle', 'Sparkle', 'Light'), E('dust', 'Golden dust', 'Light'), E('beams', 'Stage beams', 'Light'), E('aurora', 'Northern lights', 'Light'), E('fireflies', 'Fireflies', 'Light'),
-  E('embers', 'Embers', 'Light'),
+  E('embers', 'Embers', 'Light'), E('spotlight', 'Spotlight', 'Light'), E('disco', 'Colour cycle', 'Light'),
   E('snow', 'Snow', 'Nature'), E('rain', 'Rain', 'Nature'), E('drops', 'Wet window', 'Nature', 0.45), E('fog', 'Fog', 'Nature'), E('lightning', 'Lightning', 'Nature'),
-  E('petals', 'Petals', 'Nature'), E('bubbles', 'Bubbles', 'Nature'), E('confetti', 'Confetti', 'Nature'), E('hearts', 'Floating hearts', 'Nature'),
-  E('neon', 'Neon edges', 'Art'), E('comic', 'Comic', 'Art', 0.05), E('sketch', 'Pencil', 'Art'), E('engrave', 'Engraving', 'Art'), E('oil', 'Oil paint', 'Art'),
+  E('petals', 'Petals', 'Nature'), E('bubbles', 'Bubbles', 'Nature'), E('confetti', 'Confetti', 'Nature'), E('hearts', 'Floating hearts', 'Nature'), E('undersea', 'Under water', 'Nature'),
+  E('neon', 'Neon edges', 'Art'), E('comic', 'Comic', 'Art', 0.05), E('sketch', 'Pencil', 'Art', 0.25), E('engrave', 'Engraving', 'Art'), E('oil', 'Oil paint', 'Art'),
   E('glasspanes', 'Stained glass', 'Art'), E('ribbed', 'Ribbed glass', 'Art'), E('frost', 'Frosted glass', 'Art'), E('leds', 'Light board', 'Art'), E('relief', 'Relief', 'Art'),
   E('duotone', 'Duotone', 'Art'), E('thermal', 'Thermal', 'Art'), E('infra', 'Pink leaves', 'Art'), E('night', 'Night vision', 'Art'), E('solar', 'Solarise', 'Art'),
   E('invert', 'Negative', 'Art'), E('onecolour', 'Only red', 'Art'),
 ];
+
+/** What else can be set besides the strength. Everything that moves by itself has a speed (`still` lists the rest), `size` names what the size changes. */
+const still = new Set('blur glow dream tiltshift focusring bokeh zoomblur spinblur streak fisheye fringe crisp smoothskin halation anamorphic pixel bits letters halftone news riso pocket poster blackout riser bars printframe torn mirror quadmirror tiles duo sketch comic oil relief engrave thermal infra invert glasspanes ribbed frost leds onecolour'.split(' '));
+const size: Record<string, string> = Object.fromEntries(([['Width', 'glow dream halation'], ['Clear area', 'tiltshift focusring focuslines spotlight'], ['Length', 'anamorphic glints'], ['Dot size', 'halftone riso leds comic bits pixel pocket'], ['Line width', 'news engrave ribbed'], ['Border', 'printframe torn'], ['Piece size', 'shards glasspanes'],
+  ['Size', 'loupe grain letters code lights sparkle snow embers fireflies confetti petals hearts dust bubbles rain drops wave undersea'], ['Smoothness', 'smoothskin']] as const).flatMap(([n, l]) => l.split(' ').map((id) => [id, n])));
+const twoTone = new Set(['halftone', 'duotone', 'letters']);
+export const effectSets = (id: string) => ({ speed: !!id && !still.has(id), size: size[id] as string | undefined, tones: twoTone.has(id) });
+/** The least and most the speed and size settings take, as a multiple. */
+export const FX_SPEED = [0.25, 3] as const, FX_SIZE = [0.5, 2] as const;
 
 export interface Transition { id: string; name: string; group: string }
 const T = (id: string, name: string, group: string): Transition => ({ id, name, group });

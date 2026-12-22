@@ -1,6 +1,6 @@
 // WebGL2 compositor. Draws a project at a moment into a canvas, from pictures handed to it.
 import { type Clip, type Grade, type Project, assetOf, clamp, clipEnd, live, mainTrack, newClip } from '../core/model.ts';
-import { EFFECTS, FILTERS, lookOf } from '../core/catalog.ts';
+import { EFFECTS, effectSets, FILTERS, lookOf } from '../core/catalog.ts';
 import { type Pose, fitted, pose } from '../core/geometry.ts';
 import { SIZE, type Table, bake, graded } from '../core/grade.ts';
 import { cook } from '../core/recipes.ts';
@@ -324,18 +324,19 @@ export class Compositor {
   }
 
   /** Runs a named effect over a texture and returns the result. */
-  private effect(id: string, amount: number, src: Tex, time: number, tag: string, tones?: [string, string]): Tex {
+  private effect(id: string, amount: number, src: Tex, time: number, tag: string, c?: Clip): Tex {
     const e = EFFECTS.find((x) => x.id === id);
     if (!e || amount <= 0) return src;
-    const gl = this.gl;
-    const b = e.blur ? this.blur(src.t, src.w, src.h, e.blur === true ? amount : e.blur, tag + 'b') : null;
+    const gl = this.gl, tones = c?.tones, size = c?.effectSize ?? 1;
+    const b = e.blur ? this.blur(src.t, src.w, src.h, e.blur === true ? amount : effectSets(id).size === 'Width' ? clamp(e.blur * size, 0, 1) : e.blur, tag + 'b') : null;
     const f = this.fbo(tag + 'fx', src.w, src.h), p = this.fx(id);
     gl.disable(gl.BLEND);
     gl.useProgram(p.p);
     this.into(f);
     this.bind(0, src.t); this.bind(1, b?.t ?? src.t);
     gl.uniform1i(p.u.u_tex, 0); gl.uniform1i(p.u.u_blur, 1);
-    gl.uniform1f(p.u.k, amount); gl.uniform1f(p.u.t, time);
+    gl.uniform1f(p.u.k, amount); gl.uniform1f(p.u.t, time * (c?.effectSpeed ?? 1));
+    if (p.u.u_sz) gl.uniform1f(p.u.u_sz, size);
     gl.uniform2f(p.u.u_res, src.w, src.h);
     if (p.u.u_two) { gl.uniform1f(p.u.u_two, tones ? 1 : 0); if (tones) { gl.uniform3fv(p.u.u_c1, hex(tones[0])); gl.uniform3fv(p.u.u_c2, hex(tones[1])); } }
     this.draw(p, FULL);
@@ -508,7 +509,7 @@ export class Compositor {
       const bare = { ...c, adjust: ZERO, grade: undefined, blend: 'normal' as const, filter: '', mask: { ...c.mask, shape: 'none' as const } };
       this.layer(tex, bare, { ...po, cx: 0.5, cy: 0.5, sx: 1, sy: 1, rot: 0, opacity: 1, reveal: [0, 0, 1, 1] }, f.w, f.h, f.w, f.h, time, { rotation, cut });
       tex = f; rotation = 0; usedCut = null;
-      if (fx) tex = this.effect(c.effect, c.effectAmount, tex, time, c.id + ':a', c.tones);
+      if (fx) tex = this.effect(c.effect, c.effectAmount, tex, time, c.id + ':a', c);
       if (po.blur > 0) tex = this.effect('blur', po.blur, tex, time, c.id + ':b');
       if (po.glitch > 0) tex = this.effect('glitch', po.glitch, tex, time, c.id + ':c');
       clip = { ...c, crop: { l: 0, t: 0, r: 0, b: 0 }, flipH: false, flipV: false, chroma: { ...c.chroma, on: false } };
@@ -550,7 +551,7 @@ export class Compositor {
     const pic: Picture = { img: canvas, w: canvas.width, h: canvas.height, rotation: 0, key };
     let tex: Tex = this.upload(c.id, pic.img, key, pic.w, pic.h);
     const time = t - c.start;
-    if (c.effect && c.effectAmount > 0) tex = this.effect(c.effect, c.effectAmount, tex, time, c.id + ':a');
+    if (c.effect && c.effectAmount > 0) tex = this.effect(c.effect, c.effectAmount, tex, time, c.id + ':a', c);
     if (po.blur > 0) tex = this.effect('blur', po.blur, tex, time, c.id + ':b');
     if (po.glitch > 0) tex = this.effect('glitch', po.glitch, tex, time, c.id + ':c');
     this.into(this.target!);
@@ -693,7 +694,7 @@ export class Compositor {
         else if (c.kind === 'fx') {
           c = live(c, t - c.start);
           let tex: Tex = screen;
-          if (c.effect) tex = this.effect(c.effect, c.effectAmount * pose(c, t).opacity, tex, t - c.start, 'layer', c.tones);
+          if (c.effect) tex = this.effect(c.effect, c.effectAmount * pose(c, t).opacity, tex, t - c.start, 'layer', c);
           const out = this.fbo(screen.key === 'main' ? 'alt' : 'main', W, H);
           this.into(out); gl.disable(gl.BLEND);
           this.layer(tex, c, { cx: 0.5, cy: 0.5, sx: 1, sy: 1, rot: 0, opacity: 1, blur: 0, glitch: 0, reveal: [0, 0, 1, 1], letters: null }, W, H, W, H, t, { plain: true, full: true });

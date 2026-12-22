@@ -4,7 +4,7 @@ import { DEFAULT_TEXT, type Clip, type Grade, type Key, type KfProp, type Projec
 import { type Table, SIZE, bake } from './grade.ts';
 
 /** Fields of a clip that say how it looks and not what it shows. */
-const KEEP = ['x', 'y', 'scale', 'rotation', 'opacity', 'flipH', 'flipV', 'blend', 'mask', 'grade', 'adjust', 'adjustAmount', 'filter', 'filterAmount', 'animInDur', 'animOutDur', 'off', 'group'] as const;
+const KEEP = ['x', 'y', 'scale', 'rotation', 'opacity', 'flipH', 'flipV', 'blend', 'mask', 'grade', 'adjust', 'adjustAmount', 'filter', 'filterAmount', 'animInDur', 'animOutDur', 'effectSpeed', 'effectSize', 'off', 'group'] as const;
 export type More = Partial<Pick<Clip, (typeof KEEP)[number]>>;
 /** A colour table that travels inside a template: 33 steps a side, three bytes a colour, as text. */
 export interface Packed { id: string; name: string; rgb: string }
@@ -31,7 +31,7 @@ const cleanGrade = (g: Grade | undefined): Grade | undefined => {
   if (g?.lut && word(g.lut.id) && num(g.lut.amount, 0, 1)) o.lut = { id: g.lut.id, amount: g.lut.amount };
   return Object.keys(o).length ? o : undefined;
 };
-const RANGE: Partial<Record<keyof More, [number, number]>> = { x: [-10, 10], y: [-10, 10], scale: [0, 50], rotation: [-36000, 36000], opacity: [0, 1], adjustAmount: [0, 1], filterAmount: [0, 1], animInDur: [0, 60], animOutDur: [0, 60] };
+const RANGE: Partial<Record<keyof More, [number, number]>> = { x: [-10, 10], y: [-10, 10], scale: [0, 50], rotation: [-36000, 36000], opacity: [0, 1], adjustAmount: [0, 1], filterAmount: [0, 1], animInDur: [0, 60], animOutDur: [0, 60], effectSpeed: [0.05, 10], effectSize: [0.1, 10] };
 export const cleanMore = (m: unknown): More | undefined => {
   if (!m || typeof m !== 'object') return undefined;
   const o: Record<string, unknown> = {}, plain = newClip('video') as unknown as Record<string, unknown>;
