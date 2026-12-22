@@ -4,8 +4,9 @@ import { findClip } from '../../core/model.ts';
 import { Icon } from '../icons.tsx';
 import { usePhone } from '../phone.ts';
 import { groupOf } from '../../core/groups.ts';
-import { act, addAssets, askLook, copiedLook, copy, copyLook, edit, get, importFiles, paste, player, select, set, splitScenes, useStore } from '../store.ts';
-import { addMedia, jump, soundOf, toggleMarker } from './actions.ts';
+import { act, addAssets, askLook, copiedLook, copy, copyLook, edit, get, importFiles, paste, player, select, set, splitScenes, toast, useStore } from '../store.ts';
+import { addMedia, jump, soundOf, toggleKey, toggleMarker } from './actions.ts';
+import { keySel, setKeySel } from '../keysel.ts';
 import { rowsOf } from './layout.ts';
 import { clipName, secs } from './paint.ts';
 import { type MenuAt, TimelineView, live } from './view.ts';
@@ -74,7 +75,7 @@ const useKeys = () => useEffect(() => {
     const el = e.target as HTMLElement;
     if (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || e.metaKey || e.ctrlKey || e.altKey || get().view !== 'editor' || get().exportOpen || document.querySelector('.tl-menu')) return;
     const k = e.key.toLowerCase();
-    const run = k === 'm' ? toggleMarker : k === 'z' && e.shiftKey ? () => live.view?.fit() : k === 'arrowup' ? () => jump(-1) : k === 'arrowdown' ? () => jump(1) : k === ',' || k === '.' ? () => step(k === '.' ? 1 : -1) : null;
+    const run = k === 'm' ? toggleMarker : k === 'k' ? (e.shiftKey ? () => { setKeySel({ auto: !keySel().auto }); toast(keySel().auto ? 'Every change now sets a key.' : 'Changes no longer set keys by themselves.'); } : toggleKey) : k === 'z' && e.shiftKey ? () => live.view?.fit() : k === 'arrowup' ? () => jump(-1) : k === 'arrowdown' ? () => jump(1) : k === ',' || k === '.' ? () => step(k === '.' ? 1 : -1) : null;
     if (run) { e.preventDefault(); run(); }
   };
   addEventListener('keydown', f);

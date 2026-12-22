@@ -6,7 +6,7 @@ import { pose } from '../../../core/geometry.ts';
 import { drawText, layoutText } from '../../../engine/text.ts';
 import { Chips, Slider } from '../../kit.tsx';
 import { player } from '../../store.ts';
-import { DPR, calm, change, onTick, once, useSeen } from './shared.tsx';
+import { Blur, DPR, calm, change, onTick, once, useSeen } from './shared.tsx';
 
 type Slot = 'in' | 'out' | 'loop';
 const S = 68;
@@ -79,6 +79,7 @@ export const Animate = ({ c }: { c: Clip }) => {
         <AnimTile a={null} slot={slot} kind={c.kind} on={!cur} onClick={() => pick('')} />
         {ordered.map((a) => <AnimTile key={a.id} a={a} slot={slot} kind={c.kind} on={cur === a.id} onClick={() => pick(a.id)} />)}
       </div>
+      <Blur c={c} />
     </>
   );
 };

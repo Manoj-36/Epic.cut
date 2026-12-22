@@ -4,6 +4,7 @@ import { Icon } from '../icons.tsx';
 import { set, useClip, useStore } from '../store.ts';
 import { Basic } from './inspect/Basic.tsx';
 import { Speed } from './inspect/Speed.tsx';
+import { Keys } from './inspect/Keys.tsx';
 import { Animate } from './inspect/Anim.tsx';
 import { AdjustTab, ChromaTab, CutoutTab, MaskTab } from './inspect/Look.tsx';
 import { Sound } from './inspect/Sound.tsx';
@@ -19,12 +20,12 @@ const EffectTab = ({ c }: { c: Clip }) => <EffectPicker strength={<KeySlider c={
 const TABS: Record<string, { name: string; icon: string; view: (p: { c: Clip }) => React.JSX.Element | null }> = {
   text: { name: 'Text', icon: 'text', view: Words }, basic: { name: 'Basic', icon: 'canvas', view: Basic }, speed: { name: 'Speed', icon: 'speed', view: Speed }, anim: { name: 'Animate', icon: 'anim', view: Animate },
   audio: { name: 'Sound', icon: 'volume', view: Sound }, adjust: { name: 'Adjust', icon: 'adjust', view: AdjustTab }, filter: { name: 'Filter', icon: 'filters', view: FilterTab }, effect: { name: 'Effect', icon: 'effects', view: EffectTab },
-  cutout: { name: 'Cut out', icon: 'cutout', view: CutoutTab }, mask: { name: 'Mask', icon: 'mask', view: MaskTab }, chroma: { name: 'Chroma', icon: 'chroma', view: ChromaTab },
+  kf: { name: 'Keys', icon: 'key', view: Keys }, cutout: { name: 'Cut out', icon: 'cutout', view: CutoutTab }, mask: { name: 'Mask', icon: 'mask', view: MaskTab }, chroma: { name: 'Chroma', icon: 'chroma', view: ChromaTab },
 };
 const FOR: Record<Clip['kind'], string[]> = {
-  video: ['basic', 'speed', 'anim', 'audio', 'adjust', 'filter', 'effect', 'cutout', 'mask', 'chroma'],
-  image: ['basic', 'anim', 'adjust', 'filter', 'effect', 'cutout', 'mask', 'chroma'],
-  audio: ['audio', 'speed'], text: ['text', 'basic', 'anim', 'effect'], sticker: ['basic', 'anim', 'effect'], fx: ['effect', 'filter', 'adjust'],
+  video: ['basic', 'kf', 'speed', 'anim', 'audio', 'adjust', 'filter', 'effect', 'cutout', 'mask', 'chroma'],
+  image: ['basic', 'kf', 'anim', 'adjust', 'filter', 'effect', 'cutout', 'mask', 'chroma'],
+  audio: ['audio', 'kf', 'speed'], text: ['text', 'basic', 'kf', 'anim', 'effect'], sticker: ['basic', 'kf', 'anim', 'effect'], fx: ['effect', 'filter', 'adjust', 'kf'],
 };
 const lists = new Map<Clip['kind'], { id: string; name: string; icon: string }[]>();
 export const tabsFor = (c: Clip): { id: string; name: string; icon: string }[] => {

@@ -1,5 +1,6 @@
 // Where things sit on the timeline: rows, snap points, free slots. Pure functions over the project.
-import { type Clip, type Project, type Track, type TrackKind, clipEnd, isTimed, KF_PROPS, stretch, timelineTime } from '../../core/model.ts';
+import { type Clip, type Project, type Track, type TrackKind, clipEnd, isTimed, stretch, timelineTime } from '../../core/model.ts';
+import { keyTimes } from '../../core/keys.ts';
 import type { Sound } from '../store.ts';
 
 export interface Row { id: string; kind: TrackKind; y: number; h: number; track: Track }
@@ -39,9 +40,7 @@ const keyCache = new WeakMap<Clip, number[]>();
 export const keysOf = (c: Clip): number[] => {
   let k = keyCache.get(c);
   if (!k) {
-    const s = new Set<number>();
-    for (const p of KF_PROPS) { const ks = c.kf[p]; if (ks) for (const q of ks) s.add(Math.round(q.t * 1000) / 1000); }
-    k = s.size ? [...s].sort((a, b) => a - b) : none;
+    k = keyTimes(c); if (!k.length) k = none;
     keyCache.set(c, k);
   }
   return k;

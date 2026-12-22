@@ -133,17 +133,26 @@ export const ANIM_LOOP: Anim[] = [
   ...A('wave:Wave|karaoke:Karaoke|sing:Sing along|wordpop:Word pop|jitter:Jitter|rainbow:Rainbow', true),
 ];
 
+/** The first ten are also what the study of a video looks for (engine/shots.ts), so new ones go after them. */
 export const SPEED_CURVES: { id: string; name: string; pts: [number, number][] }[] = [
-  { id: 'montage', name: 'Montage', pts: [[0, 0.8], [0.25, 4], [0.5, 0.5], [0.75, 4], [1, 0.8]] },
-  { id: 'hero', name: 'Hero', pts: [[0, 4], [0.35, 4], [0.5, 0.35], [0.65, 0.35], [0.8, 4], [1, 4]] },
-  { id: 'bullet', name: 'Bullet', pts: [[0, 5], [0.42, 5], [0.48, 0.3], [0.62, 0.3], [0.68, 5], [1, 5]] },
-  { id: 'jumpcut', name: 'Jump', pts: [[0, 0.7], [0.45, 0.7], [0.5, 6], [0.55, 6], [0.6, 0.7], [1, 0.7]] },
-  { id: 'rampin', name: 'Ramp in', pts: [[0, 5], [0.5, 1], [1, 0.8]] },
-  { id: 'rampout', name: 'Ramp out', pts: [[0, 0.8], [0.5, 1], [1, 5]] },
-  { id: 'pulse', name: 'Pulse', pts: [[0, 2.5], [0.17, 0.6], [0.34, 2.5], [0.5, 0.6], [0.67, 2.5], [0.84, 0.6], [1, 2.5]] },
-  { id: 'whoosh', name: 'Whoosh', pts: [[0, 0.6], [0.35, 0.6], [0.5, 8], [0.65, 0.6], [1, 0.6]] },
-  { id: 'settle', name: 'Settle', pts: [[0, 6], [0.3, 2], [0.6, 0.9], [1, 0.45]] },
+  { id: 'montage', name: 'Two dashes', pts: [[0, 0.8], [0.25, 4], [0.5, 0.5], [0.75, 4], [1, 0.8]] },
+  { id: 'hero', name: 'Big moment', pts: [[0, 4], [0.35, 4], [0.5, 0.35], [0.65, 0.35], [0.8, 4], [1, 4]] },
+  { id: 'bullet', name: 'Time stop', pts: [[0, 5], [0.42, 5], [0.48, 0.3], [0.62, 0.3], [0.68, 5], [1, 5]] },
+  { id: 'jumpcut', name: 'Skip ahead', pts: [[0, 0.7], [0.45, 0.7], [0.5, 6], [0.55, 6], [0.6, 0.7], [1, 0.7]] },
+  { id: 'rampin', name: 'Rush in', pts: [[0, 5], [0.5, 1], [1, 0.8]] },
+  { id: 'rampout', name: 'Rush out', pts: [[0, 0.8], [0.5, 1], [1, 5]] },
+  { id: 'pulse', name: 'Heartbeat', pts: [[0, 2.5], [0.17, 0.6], [0.34, 2.5], [0.5, 0.6], [0.67, 2.5], [0.84, 0.6], [1, 2.5]] },
+  { id: 'whoosh', name: 'Fly by', pts: [[0, 0.6], [0.35, 0.6], [0.5, 8], [0.65, 0.6], [1, 0.6]] },
+  { id: 'settle', name: 'Touchdown', pts: [[0, 6], [0.3, 2], [0.6, 0.9], [1, 0.45]] },
   { id: 'hold', name: 'Hold the moment', pts: [[0, 1.6], [0.4, 1.6], [0.5, 0.25], [0.6, 0.25], [0.7, 1.6], [1, 1.6]] },
+  { id: 'liftoff', name: 'Lift-off', pts: [[0, 0.4], [0.35, 0.6], [0.7, 2], [1, 7]] },
+  { id: 'dreamy', name: 'Drift', pts: [[0, 1], [0.3, 0.45], [0.7, 0.45], [1, 1]] },
+  { id: 'steps', name: 'Three steps', pts: [[0, 0.5], [0.3, 0.5], [0.34, 1.5], [0.63, 1.5], [0.67, 4], [1, 4]] },
+  { id: 'dashstart', name: 'Quick start', pts: [[0, 8], [0.22, 8], [0.32, 1], [1, 1]] },
+  { id: 'dashend', name: 'Quick exit', pts: [[0, 1], [0.68, 1], [0.78, 8], [1, 8]] },
+  { id: 'bothends', name: 'Fast frame', pts: [[0, 7], [0.18, 7], [0.3, 1], [0.7, 1], [0.82, 7], [1, 7]] },
+  { id: 'swell', name: 'Wave', pts: [[0, 1], [0.25, 2], [0.5, 1], [0.75, 0.5], [1, 1]] },
+  { id: 'stutter', name: 'Stutter', pts: [[0, 3], [0.12, 0.3], [0.24, 3], [0.36, 0.3], [0.48, 3], [0.6, 0.3], [0.72, 3], [1, 1]] },
 ];
 
 export const FONTS = [

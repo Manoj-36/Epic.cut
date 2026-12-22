@@ -143,7 +143,7 @@ const groupColor = (g: string) => { let v = marks.get(g); if (!v) { if (marks.si
 const FILL: Record<string, string> = { text: C.text, sticker: C.sticker, fx: C.fx, audio: C.audio, video: C.media, image: C.media };
 
 /** One clip. `x`,`w` may lie far outside the canvas; only the part in range is drawn. `behind` is the plain colour it lies on, if it lies on one. */
-export const clip = (p: Paint, k: Clip, x: number, y: number, w: number, h: number, o: { sel?: boolean; off?: boolean; locked?: boolean; bare?: boolean; behind?: string } = {}) => {
+export const clip = (p: Paint, k: Clip, x: number, y: number, w: number, h: number, o: { sel?: boolean; off?: boolean; locked?: boolean; bare?: boolean; behind?: string; keys?: { t: number }[] } = {}) => {
   const { c } = p;
   const gap = w > 4 ? 1 : 0; x += gap / 2; w -= gap;
   if (x > p.x1 || x + w < p.x0) return;
@@ -216,8 +216,10 @@ export const clip = (p: Paint, k: Clip, x: number, y: number, w: number, h: numb
     if (ks.length) {
       const ky = y + (k.kind === 'video' ? h * 0.52 : h / 2);
       c.fillStyle = '#fff'; c.strokeStyle = 'rgba(0,0,0,.6)'; c.lineWidth = 1.5; c.beginPath();
-      for (const t of ks) { const q = x + t * p.zoom; if (q < L - 8 || q > R + 8) continue; c.moveTo(q, ky - 5.5); c.lineTo(q + 5.5, ky); c.lineTo(q, ky + 5.5); c.lineTo(q - 5.5, ky); c.closePath(); }
+      const dia = (t: number, s: number) => { const q = keyX(x, w, t * p.zoom); if (q < L - 8 || q > R + 8) return; c.moveTo(q, ky - s); c.lineTo(q + s, ky); c.lineTo(q, ky + s); c.lineTo(q - s, ky); c.closePath(); };
+      for (const t of ks) dia(t, 5.5);
       c.stroke(); c.fill();
+      if (o.keys?.length) { c.beginPath(); for (const q of o.keys) dia(q.t, 7.5); c.fillStyle = C.hot; c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.fill(); c.stroke(); }
     }
     if (o.locked) { c.strokeStyle = 'rgba(0,0,0,.28)'; c.lineWidth = 3; c.beginPath(); for (let q = Math.floor(L / 12) * 12 - h; q < R; q += 12) { c.moveTo(q, y + h); c.lineTo(q + h, y); } c.stroke(); }
   }
@@ -229,6 +231,9 @@ export const clip = (p: Paint, k: Clip, x: number, y: number, w: number, h: numb
   if (k.off && w > 26) icon(c, 'eyeOff', Math.max(L, x) + (R - L) / 2 - 9, y + h / 2 - 9, 18, '#fff', 2);
   if (o.sel) { c.strokeStyle = C.hot; c.lineWidth = 2; box(c, L + 0.5, y + 0.5, R - L - 1, h - 1, rad); c.stroke(); }
 };
+
+/** Where a key stands on a clip that starts at `x`: the ones at its very ends move in a little, so that they can be seen and touched. */
+export const keyX = (x: number, w: number, at: number) => (w < 24 ? x + at : Math.min(Math.max(x + at, x + 7), x + w - 7));
 
 /** Trim handles. On phones they sit outside the clip so they never cover its first and last frame. */
 export const handles = (p: Paint, x: number, y: number, w: number, h: number, active: 'l' | 'r' | null, only?: 'l' | 'r') => {

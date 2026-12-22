@@ -2,6 +2,7 @@
 import { type Asset, type Clip, type KfProp, assetOf, clamp, clipEnd, findClip, keyed, mainTrack, projectDuration, retime } from '../../core/model.ts';
 import * as ops from '../../core/ops.ts';
 import { NEAR, movingProps } from '../../core/keys.ts';
+import { clearKeys } from '../keysel.ts';
 import { addAssets, edit, editClip, get, importFiles, player, primary, select, set, settle, toast } from '../store.ts';
 
 /** Opens the system file picker. Resolves with nothing when the person closes it. */
@@ -52,8 +53,8 @@ export const toggleMarker = () => {
 };
 
 // ---------- keyframes ----------
-export const canKey = (c: Clip | null) => !!c && c.kind !== 'fx';
-const propsOf = (c: Clip): KfProp[] => (c.kind === 'audio' ? ['volume'] : ['x', 'y', 'scale', 'rotation', 'opacity', ...movingProps(c).filter((k) => !['x', 'y', 'scale', 'rotation', 'opacity', 'volume'].includes(k))]);
+export const canKey = (c: Clip | null) => !!c && (c.kind !== 'fx' || !!c.effect || !!c.filter || movingProps(c).length > 0);
+const propsOf = (c: Clip): KfProp[] => (c.kind === 'audio' ? ['volume'] : c.kind === 'fx' ? [...new Set<KfProp>([...(c.effect ? ['effectAmount' as const] : []), ...(c.filter ? ['filterAmount' as const] : []), ...movingProps(c)])] : ['x', 'y', 'scale', 'rotation', 'opacity', ...movingProps(c).filter((k) => !['x', 'y', 'scale', 'rotation', 'opacity', 'volume'].includes(k))]);
 export const keyAt = (c: Clip, t: number) => ops.keyTimes(c).find((k) => Math.abs(c.start + k - t) < NEAR);
 export const toggleKey = () => {
   const c = primary(), t = player.now();
@@ -61,9 +62,9 @@ export const toggleKey = () => {
   if (t < c.start - 0.01 || t > clipEnd(c) + 0.01) return toast('Move the playhead over the selected clip first.');
   const local = clamp(t - c.start, 0, c.dur), hit = keyAt(c, t);
   editClip(c.id, (q) => { if (hit !== undefined) ops.removeKeysAt(q, hit); else for (const k of propsOf(q)) ops.setKey(q, k, local, keyed(q, k, local)); });
-  settle();
+  settle(); clearKeys();
 };
-export const jumpKey = (dir: 1 | -1) => { const c = primary(); if (!c) return; const t = player.now() - c.start, ks = ops.keyTimes(c), k = dir > 0 ? ks.find((x) => x > t + 0.01) : ks.filter((x) => x < t - 0.01).at(-1); if (k !== undefined) player.seek(c.start + k); };
+export { jumpKey } from '../keysel.ts';
 
 export const selectNear = () => { const c = underHead(); if (c) select(c.id); else toast('Add a clip first.'); };
 /** Opens an inspector tab as a sheet. The prefix keeps it apart from a library panel with the same name. */

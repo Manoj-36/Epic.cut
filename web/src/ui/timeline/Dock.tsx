@@ -6,7 +6,7 @@ import { groupOf } from '../../core/groups.ts';
 import { act, askLook, copyLook, editClip, get, primary, set, splitScenes, toast, useStore } from '../store.ts';
 import { CanvasSheet } from '../stage/CanvasSheet.tsx';
 import { ModeBar } from '../stage/ModeBar.tsx';
-import { addMedia, hasPicture, openTab, replaceClip, seekInto, selectNear, soundOf, toggleKey, toggleMarker } from './actions.ts';
+import { addMedia, canKey, hasPicture, openTab, replaceClip, seekInto, selectNear, soundOf, toggleKey, toggleMarker } from './actions.ts';
 import './timeline.css';
 
 type Item = [id: string, icon: string, name: string, run: () => void, bad?: boolean];
@@ -51,7 +51,7 @@ export const Dock = () => {
       video && snd && !c.muted && ['detach', 'detach', 'Detach audio', act.detach],
       video && snd && ['mute', c.muted ? 'mute' : 'volume', c.muted ? 'Unmute' : 'Mute', () => editClip(c.id, (q) => { q.muted = !q.muted; })],
       pic && ['over', 'overlay', main ? 'To overlay' : 'To main', act.toOverlay],
-      c.kind !== 'fx' && ['key', 'keyAdd', 'Keyframe', toggleKey],
+      canKey(c) && ['kf', 'key', 'Keys', tab('kf')], canKey(c) && ['key', 'keyAdd', 'Keyframe', toggleKey],
       ['look', 'brush', 'Copy look', copyLook], looks > 0 && ['paste', 'replace', 'Paste look', askLook],
       ['many', 'group', 'Select more', () => { set({ adding: true }); toast('Tap more clips to choose them too.'); }], ['off', c.off ? 'eye' : 'eyeOff', c.off ? 'Switch on' : 'Switch off', act.toggleOff],
       ['dup', 'duplicate', 'Duplicate', act.duplicate], ['del', 'trash', 'Delete', act.remove, true],

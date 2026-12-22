@@ -455,7 +455,7 @@ export const findShots = (f: Feat[], asp = 1): Cut[] => {
 
 export interface Motion { zoom: number; dx: number; dy: number; shaky: boolean; still: boolean; flashes: number[]; ramp: string }
 
-const RAMPS = SPEED_CURVES.map((c) => {
+const RAMPS = SPEED_CURVES.slice(0, 10).map((c) => {
   // Speed seen at 16 even steps of the finished clip.
   const t: number[] = [0]; for (let i = 0; i < 200; i++) t.push(t[i] + 1 / Math.max(0.05, curveSpeed(c.pts, (i + 0.5) / 200)));
   return { id: c.id, v: Array.from({ length: 16 }, (_, k) => { const w = ((k + 0.5) / 16) * t[200]; let i = 0; while (i < 199 && t[i + 1] < w) i++; return Math.log(curveSpeed(c.pts, (i + 0.5) / 200)); }) };

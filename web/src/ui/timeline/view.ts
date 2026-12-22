@@ -12,8 +12,10 @@ import { edit, get, hold, player, select, set, settle, subscribe, tapSelect } fr
 import { tick } from '../phone.ts';
 import { headTime } from './clock.ts';
 import { GAP, RULER, type Row, keysOf, nearest, pxPerSource, rowsHeight, rowsOf, slotOn, snapPoints } from './layout.ts';
-import { C, type Paint, clip as drawClip, cut, emptyMain, handles, icon, marker, rowChip, rowState, ruler, screen, secs } from './paint.ts';
+import { C, type Paint, clip as drawClip, cut, emptyMain, handles, icon, keyX, marker, rowChip, rowState, ruler, screen, secs } from './paint.ts';
 import { Thumbs } from './thumbs.ts';
+import { picksAt } from '../../core/keys.ts';
+import { type KeyDrag, chooseKeys, chosenOf, clearKeys, dragKeys, dropKeys, grabKeys, keySel, onKeySel } from '../keysel.ts';
 
 export interface Parts { host: HTMLElement; canvas: HTMLCanvasElement; head: HTMLElement; tip: HTMLElement; add: HTMLElement | null; heads: HTMLElement | null }
 export interface MenuAt { x: number; y: number; id: string | null; marker: number | null; t: number }
@@ -32,8 +34,9 @@ interface Sort { m: 'sort'; id: string; from: number; to: number; scroll: number
 interface Pan { m: 'pan'; x0: number; y0: number; t0: number; sx0: number; sy0: number; axis: 'x' | 'y' }
 interface Press { m: 'press'; hit: Hit; timer: number; stopped: boolean; add: boolean; was: boolean }
 interface Pinch { m: 'pinch'; d0: number; z0: number }
+interface Keys { m: 'keys'; k: KeyDrag; x0: number; sx0: number; clip: Clip }
 interface Marquee { m: 'marquee'; t0: number; y0: number; keep: string[] }
-type Gesture = Trim | Move | Sort | Pan | Press | Pinch | Marquee | { m: 'scrub' };
+type Gesture = Trim | Move | Sort | Pan | Press | Pinch | Marquee | Keys | { m: 'scrub' };
 
 const SPARE = 180; // extra canvas on each side, CSS pixels
 const SLOT = 60, SGAP = 6; // tiles while reordering on a phone
@@ -72,7 +75,7 @@ export class TimelineView {
     }
     const ro = new ResizeObserver(() => this.resize());
     ro.observe(el.host); this.offs.push(() => ro.disconnect());
-    this.offs.push(subscribe(this.onStore), player.subscribe(this.onPlayer));
+    this.offs.push(subscribe(this.onStore), player.subscribe(this.onPlayer), onKeySel(() => this.invalidate()));
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape' && this.g && this.g.m !== 'press') { e.stopPropagation(); e.preventDefault(); this.abort(); } };
     addEventListener('keydown', esc, true); this.offs.push(() => removeEventListener('keydown', esc, true));
     void document.fonts?.ready.then(() => this.invalidate());
@@ -256,7 +259,7 @@ export class TimelineView {
         if (mv && mv.skip.has(k.id)) { if (mv.to.k !== 'main' || !main) { c.globalAlpha = 0.25; c.fillStyle = '#fff'; c.beginPath(); c.roundRect(x, y, k.dur * this.zoom, r.h, 7); if (!main) c.fill(); c.globalAlpha = 1; } continue; }
         const w = k.dur * this.zoom, on = sel.has(k.id);
         c.globalAlpha = fade;
-        drawClip(q, k, x, y, w, r.h, { sel: on, ...st, off: st.off || (main ? false : fade < 0.9), behind: main ? C.rowMain : fade === 1 ? C.row : undefined });
+        drawClip(q, k, x, y, w, r.h, { sel: on, ...st, off: st.off || (main ? false : fade < 0.9), behind: main ? C.rowMain : fade === 1 ? C.row : undefined, keys: on && k.id === prim ? chosenOf(k) : undefined });
         if (on && k.id === prim && s.sel.length === 1 && !st.locked) hx = [k, x, y, w, r.h];
         else if (ends && !mv && !st.locked && this.packed === 0) for (const e of ['l', 'r'] as const) if (ends[e].id === k.id) handles(q, x, y, w, r.h, g?.m === 'trim' ? g.edge : null, e);
       }
@@ -273,7 +276,7 @@ export class TimelineView {
     c.restore();
     ruler(q, (t) => this.X(t), (x) => this.T(x), this.rh, this.dur);
     for (const t of p.markers) { const x = this.X(t); if (x > x0 - 8 && x < x1 + 8) { marker(c, x, this.rh - 11); } }
-    const sn = g?.m === 'trim' || g?.m === 'move' ? g.snap : null;
+    const sn = g?.m === 'trim' || g?.m === 'move' ? g.snap : g?.m === 'keys' && g.k.snap !== null ? g.clip.start + g.k.snap : null;
     if (sn !== null) { const x = this.X(sn); c.strokeStyle = C.mark; c.lineWidth = 1.5; c.setLineDash([4, 3]); c.beginPath(); c.moveTo(x, this.rh); c.lineTo(x, H); c.stroke(); c.setLineDash([]); }
     this.sx = keep;
     if (!live) this.thumbs.end(g ? 60 : 90); else this.thumbs.end(160);
@@ -347,9 +350,13 @@ export class TimelineView {
     if (f && !f.track.locked) {
       const r = this.rect(f.clip.id)!;
       if (y > r.y - 6 && y < r.y + r.h + 6) {
+        // Keys come first inside the clip, so that one at its very start or end can be reached; the handles have the space outside.
+        const ky = r.y + (f.clip.kind === 'video' ? r.h * 0.52 : r.h / 2);
+        if (x >= r.x && x <= r.x + r.w && Math.abs(y - ky) < (coarse ? 18 : 8)) {
+          let kt: number | null = null, far = coarse ? 15 : 7; for (const t of keysOf(f.clip)) { const d = Math.abs(keyX(r.x, r.w, t * this.zoom) - x); if (d < far) { far = d; kt = t; } }
+          if (kt !== null) return { k: 'key', id: f.clip.id, t: f.clip.start + kt };
+        }
         if (coarse) { const i = Math.min(9, r.w / 4); if (x > r.x - 26 && x < r.x + i) return { k: 'handle', id: f.clip.id, edge: 'l' }; if (x > r.x + r.w - i && x < r.x + r.w + 26) return { k: 'handle', id: f.clip.id, edge: 'r' }; }
-        const ky = r.y + (f.clip.kind === 'video' ? r.h * 0.52 : r.h / 2), kt = keysOf(f.clip).find((t) => Math.abs(this.X(f.clip.start + t) - x) < (coarse ? 13 : 7));
-        if (kt !== undefined && Math.abs(y - ky) < (coarse ? 16 : 8)) return { k: 'key', id: f.clip.id, t: f.clip.start + kt };
       }
     }
     const e = coarse ? this.ends() : null;
@@ -398,7 +405,7 @@ export class TimelineView {
     const add = e.shiftKey || e.metaKey || e.ctrlKey;
     if (!coarse && hit.k === 'clip' && !was && !add) select(hit.id);
     const press: Press = { m: 'press', hit, timer: 0, stopped, add, was };
-    if (coarse && hit.k === 'clip') press.timer = window.setTimeout(() => requestAnimationFrame(() => setTimeout(() => { if (this.g === press) this.lift(); })), this.pressMs); // the extra turn lets a late move cancel it
+    if (coarse && (hit.k === 'clip' || hit.k === 'key')) press.timer = window.setTimeout(() => requestAnimationFrame(() => setTimeout(() => { if (this.g === press) this.lift(); })), this.pressMs); // the extra turn lets a late move cancel it
     this.g = press;
   };
 
@@ -417,6 +424,8 @@ export class TimelineView {
       const dx = x - pt.x0, dy = y - pt.y0, coarse = pt.touch || this.phone;
       if (Math.hypot(dx, dy) < (coarse ? 7 : 4)) return;
       clearTimeout(g.timer);
+      // A finger moves a key once it is chosen, so that a swipe that happens to start on one still scrolls.
+      if (g.hit.k === 'key' && (!coarse || (this.isChosen(g.hit) && Math.abs(dx) > Math.abs(dy)))) { this.beginKeys(g.hit, pt.x0); this.wake(); return; }
       if (coarse) { const h = Math.hypot(dx, dy) / 7; this.pan(pt.x0 + dx / h, pt.y0 + dy / h, Math.abs(dx) >= Math.abs(dy) || !this.maxSy ? 1 : 0); return; }
       if (g.hit.k === 'clip') { if (g.add) select(g.hit.id, true); this.beginMove(g.hit.id, pt.x0, pt.y0); } else if (g.hit.k === 'empty') this.g = { m: 'marquee', t0: this.T(pt.x0), y0: pt.y0 + this.sy, keep: g.add ? get().sel : [] };
       else return;
@@ -447,7 +456,7 @@ export class TimelineView {
       if (g.axis === 'x' && r.length > 1) { const v = (r[r.length - 1].x - r[0].x) / Math.max(8, r[r.length - 1].t - r[0].t); if (Math.abs(v) > 0.12 && !this.over) this.fling = clamp(v, -5, 5); }
     } else if (g.m === 'trim') this.endTrim(g);
     else if (g.m === 'move') this.endMove(g);
-    else if (g.m === 'sort') this.endSort(g);
+    else if (g.m === 'sort') this.endSort(g); else if (g.m === 'keys') dropKeys(g.k);
     this.el.tip.style.opacity = '0';
     this.invalidate();
   };
@@ -459,6 +468,7 @@ export class TimelineView {
     if (!g) return;
     if (g.m === 'press') clearTimeout(g.timer);
     if (g.m === 'trim') { edit((p) => this.trimTo(p, g, 0), 'trim'); g.d = 0; this.endTrim(g); }
+    if (g.m === 'keys') dropKeys(g.k, false);
     this.aim = null; this.easing = true; this.el.tip.style.opacity = '0';
     this.invalidate();
   }
@@ -467,6 +477,7 @@ export class TimelineView {
     const h = g.hit, now = performance.now();
     const twice = h.k === 'clip' && this.lastTap.id === h.id && now - this.lastTap.t < 330;
     this.lastTap = { t: now, id: h.k === 'clip' ? h.id : '' };
+    if (h.k !== 'key') clearKeys();
     switch (h.k) {
       case 'clip': {
         if (g.add || get().adding) select(h.id, true); else if (coarse || get().sel.length > 1) { if (g.was) tapSelect(h.id); else select(h.id); }
@@ -475,7 +486,12 @@ export class TimelineView {
         break;
       }
       case 'cut': select(h.id); set({ panel: 'transitions', sheet: this.phone ? 'transitions' : null }); break;
-      case 'key': this.seek(h.t); break;
+      case 'key': {
+        const add = g.add || keySel().several, two = this.lastKey.t === h.t && now - this.lastKey.at < 330; this.lastKey = { t: h.t, at: now };
+        chooseKeys(...this.keyAt(h), add); if (!add) this.seek(h.t);
+        if (two) set(this.phone ? { sheet: 'i:kf', inspect: 'kf' } : { inspect: 'kf' });
+        break;
+      }
       case 'marker': this.seek(get().project.markers[h.i]); break;
       case 'chip': { const { id, kind } = h.row, what = h.what; tick(); edit((p) => { const t = p.tracks.find((q) => q.id === id)!; if (what === 'lock') t.locked = !t.locked; else if (kind === 'main' || kind === 'audio') t.muted = !t.muted; else t.hidden = !t.hidden; }); break; }
       case 'start': this.hooks.addMedia(); break;
@@ -540,7 +556,23 @@ export class TimelineView {
       case 'trim': return this.stepTrim(g, pt, dt);
       case 'move': return this.stepMove(g, pt, dt);
       case 'sort': return this.stepSort(g, pt, dt);
+      case 'keys': {
+        const v = this.phone ? 0 : this.scrollAt(pt.x, dt), was = g.k.snap; if (v) this.sx = clamp(this.sx + v, 0, this.maxSx);
+        const t = dragKeys(g.k, (pt.x - g.x0 + this.sx - g.sx0) / this.zoom, 7 / this.zoom); if (g.k.snap !== null && g.k.snap !== was) tick();
+        this.tipAt(`${secs(t)}${g.k.picks.length > 1 ? `, ${g.k.picks.length} keys` : ''}`, clamp(this.X(g.clip.start + t), 40, this.W - 40)); this.dirty = true;
+        return v !== 0;
+      }
     }
+  }
+
+  // ---------- keys ----------
+  private lastKey = { t: -1, at: 0 };
+  private keyAt(h: { id: string; t: number }): [Clip, ReturnType<typeof picksAt>] { const c = findClip(get().project, h.id)!.clip; return [c, picksAt(c, h.t - c.start)]; }
+  private isChosen(h: { id: string; t: number }) { const [c, picks] = this.keyAt(h), all = chosenOf(c); return all.some((q) => picks.some((r) => r.prop === q.prop && r.t === q.t)); }
+  private beginKeys(h: { id: string; t: number }, x: number) {
+    if (!this.isChosen(h)) chooseKeys(...this.keyAt(h));
+    const c = findClip(get().project, h.id)!.clip, k = grabKeys(c, h.t - c.start); if (!k) { this.g = null; return; }
+    this.g = { m: 'keys', k, x0: x, sx0: this.sx, clip: c }; tick(); this.invalidate();
   }
 
   // ---------- trimming ----------
@@ -610,7 +642,8 @@ export class TimelineView {
 
   // ---------- moving ----------
   private lift() {
-    const g = this.g, pt = this.first(); if (g?.m !== 'press' || g.hit.k !== 'clip' || !pt) return;
+    const g = this.g, pt = this.first(); if (g?.m === 'press' && g.hit.k === 'key' && pt) { if (keySel().several) chooseKeys(...this.keyAt(g.hit)); this.beginKeys(g.hit, pt.x); return; }
+    if (g?.m !== 'press' || g.hit.k !== 'clip' || !pt) return;
     if (g.hit.row.track.locked) return;
     const id = g.hit.id; tick();
     if (player.playing) player.pause();
