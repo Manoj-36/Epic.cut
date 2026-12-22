@@ -2,7 +2,7 @@
 
 This guide is for anyone, person or AI, who picks this project up cold. It is updated with every push.
 
-**State right now:** the engine is written and starts in a real browser. The editor's screens come next.
+**State on 23 December 2026:** the browser version works end to end: editing, keyframes, speed curves, motion blur, text, looks, sound, captions, templates from any video, tracking, cut-outs, export. It has been tested in Chrome on a cloud computer under phone-like limits. On a real iPhone only parts of it have been tried so far. The phone apps, typed commands, the optional server engine and podcast mode are not built.
 
 ## The idea
 
@@ -26,16 +26,57 @@ Epic Cut is a CapCut-class editor with its own design. One rule sits above every
 - **Mediabunny** (MPL-2.0) reads and writes MP4, MOV and WebM. Its AAC encoder add-on is used only where the browser has none.
 - **No FFmpeg build.** It would run on the processor and be many times slower.
 
+## Start, build, test
+
+```bash
+cd web
+npm install
+npx vite                 # development, then open the address it prints
+npx tsc --noEmit && npx vitest run
+bash tests/e2e/make-media.sh                       # makes the test videos, once
+node tests/e2e/run.mjs --device=iphone --url=http://localhost:5173/   # browser tests, see docs/testing.md
+npx vite build           # dist/ is a complete app of plain files, any static https host will do
+```
+
+Big model files are not in git. Put them in place before building, or the app says that captions and object cut-out are not in this version:
+
+```bash
+node tools/speech-pack.mjs tools/speech/indic-300m.json tools/speech/english-base.json --from=FOLDER/captions
+node tools/cutout-pack.mjs --from=FOLDER/cutout
+```
+
+## Where each part is explained
+
+| Part | Read |
+| --- | --- |
+| Colours, spacing, icons, logo | `docs/brand-and-ui.md` |
+| Editing: tracks, links, groups, undo | `docs/editing.md` |
+| Keyframes, easing, speed curves, motion blur | `docs/keyframes.md` |
+| Text, animations, scripts, own fonts | `docs/text.md` |
+| Filters, effects, colour tables, grading | `docs/looks.md` |
+| A template from any video, and how exact it is | `docs/template-from-video.md`, `docs/study-accuracy.md` |
+| Reading the words in a video | `docs/text-reader.md`, `docs/text-accuracy.md` |
+| Captions | `docs/captions.md` |
+| Tracking, hiding faces, object cut-out | `docs/tracking.md` |
+| Speed on weak phones | `docs/performance.md`, `docs/rust-decision.md` |
+| Tests, known bugs, features next to CapCut's | `docs/testing.md`, `docs/bugs.md`, `docs/feature-parity.md` |
+| Podcast mode (plan) | `docs/podcast-mode.md` |
+
 ## AI models
 
-| Job | Model | Licence | Where it runs |
+All run on the device. Nothing identifies a person.
+
+| Job | Model | Licence | Size |
 | --- | --- | --- | --- |
-| Background removal | MediaPipe selfie segmenter, converted to `segmenter.bin` (220 KB) | Apache-2.0 | `web/src/engine/cutout.ts`, own WebGL2 runner |
-| Studying a video for a template | None: image and sound analysis written for this app | - | `web/src/engine/study.ts` |
+| Background removal, fast | MediaPipe selfie segmenter as `segmenter.bin`, own WebGL2 runner | Apache-2.0 | 0.2 MB |
+| Cut-out of any object | EdgeTAM by Meta, from the Segment Anything family | Apache-2.0 | 21 MB a device |
+| Captions in Kannada, Tamil, Telugu, Malayalam, Hindi | Omnilingual ASR CTC 300M by Meta, shrunk; spelling data from AI4Bharat Sangraha | Apache-2.0, CC BY 4.0 | about 270 MB |
+| Captions in English | Whisper base.en by OpenAI | Apache-2.0 | 79 MB |
+| Face, body and object tracking | YuNet, MediaPipe face and pose, VitTrack | MIT, Apache-2.0 | 9 MB |
+| Reading words in a video | PP-OCRv4, Tesseract | Apache-2.0 | 16 MB, and 1 to 3 MB a script |
+| Studying cuts, layers, looks | None: image and sound analysis written for this app | - | - |
 
-MediaPipe's own web runtime was rejected on purpose: it reports usage metrics to Google, which would break the privacy rule.
-
-To swap the background model, convert the new `.tflite` with `tools/convert_segmenter.py` and add any new layer type to `SRC` in `cutout.ts`.
+MediaPipe's own web runtime was rejected on purpose: it reports usage metrics to Google, which would break the privacy rule. To swap the background model, convert the new `.tflite` with `tools/convert_segmenter.py` and add any new layer type to `SRC` in `cutout.ts`.
 
 ## Speed, storage and offline
 
