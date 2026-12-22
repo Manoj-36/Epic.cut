@@ -510,7 +510,13 @@ class PagePcm implements Pcm {
 
   private async wrap(list: EncodedPacket[], mp4: boolean) {
     const target = new BufferTarget(), format = !mp4 && this.codec === 'aac' ? new AdtsOutputFormat() : !mp4 && this.codec === 'mp3' ? new Mp3OutputFormat({ xingHeader: false }) : new Mp4OutputFormat({ fastStart: 'in-memory' });
-    const out = new Output({ format, target }), src = new EncodedAudioPacketSource(this.codec), decoderConfig = (await this.t.getDecoderConfig())!, t0 = list[0].timestamp;
+    const out = new Output({ format, target }), src = new EncodedAudioPacketSource(this.codec), t0 = list[0].timestamp;
+    let decoderConfig = (await this.t.getDecoderConfig())!;
+    if (this.codec === 'opus' && decoderConfig.description) {
+      // The header says how much to skip at the start of the recording. This piece starts elsewhere, so skip nothing.
+      const d = decoderConfig.description as ArrayBuffer | ArrayBufferView, h = (ArrayBuffer.isView(d) ? new Uint8Array(d.buffer, d.byteOffset, d.byteLength) : new Uint8Array(d)).slice(); h[10] = h[11] = 0;
+      decoderConfig = { ...decoderConfig, description: h };
+    }
     out.addAudioTrack(src);
     await out.start();
     let first = true;

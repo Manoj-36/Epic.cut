@@ -13,11 +13,13 @@ import { loadFonts } from './fonts.ts';
 import { exportProject } from './export.ts';
 import { makeDemo } from './demo.ts';
 import { studyVideo } from './study.ts';
-import { keepFile } from './files.ts';
 import type { FromWorker, ToWorker } from './protocol.ts';
 
 declare const self: DedicatedWorkerGlobalScope;
 const post = (m: FromWorker, tr: Transferable[] = []) => self.postMessage(m, tr);
+let grumbled = -1e9;
+/** Tells the page that drawing failed, but not sixty times a second. */
+const grumble = (e: unknown) => { console.error(e); const n = performance.now(); if (n - grumbled > 15000) { grumbled = n; post({ type: 'note', key: 'draw', message: String((e as Error).message ?? e) }); } };
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 /** One open decoder and what it last showed. Two clips that follow each other without a gap share one. */
@@ -259,7 +261,7 @@ const still = async () => {
         eng.full = false;
       }
     } while (again && !playing);
-  } catch (e) { console.error(e); post({ type: 'note', key: 'draw', message: String((e as Error).message ?? e) }); } finally { eng.full = false; busy = false; if (again && !playing) { again = false; void still(); } else if (!playing) void thumbs(); }
+  } catch (e) { grumble(e); } finally { eng.full = false; busy = false; if (again && !playing) { again = false; void still(); } else if (!playing) void thumbs(); }
 };
 
 /** A tiny copy of the picture for the glow around the player, read back without making the graphics chip wait. */
@@ -348,7 +350,7 @@ const play = async (t: number, id: number) => {
         }
       }
       void feed(id, 0.7);
-    } catch (e) { console.error(e); post({ type: 'note', key: 'draw', message: String((e as Error).message ?? e) }); }
+    } catch (e) { grumble(e); }
     raf(step);
   };
   raf(step);
@@ -411,8 +413,6 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
   forget: async (_id, aid: string) => { const m = eng.medias.get(aid); eng.forget(aid); if (m) await proxies.drop(m); return true; },
   /** Lets go of every file, when another project is opened. Light copies on disk stay. */
   clear: async () => { eng.project = null; for (const id of [...eng.medias.keys()]) eng.forget(id); wanted = []; return true; },
-  /** Files in private storage, copied piece by piece so editing goes on meanwhile. */
-  keep: async (id, path: string, blob: Blob) => keepFile(path, blob, (v) => self.postMessage({ type: 'progress', id, value: v })),
   peaks: async (id, aid: string) => {
     const m = eng.medias.get(aid);
     if (!m?.audioReader) return { peaks: new Uint8Array(0), bpm: 0, beats: [] };
