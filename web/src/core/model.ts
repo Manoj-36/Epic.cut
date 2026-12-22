@@ -2,6 +2,7 @@
 // the engine worker, and read by the phone apps exactly as it is.
 
 import type { Template } from './template.ts';
+import type { Word } from './words.ts';
 
 export type AssetKind = 'video' | 'image' | 'audio';
 
@@ -100,6 +101,7 @@ export interface Clip {
   kf: Partial<Record<KfProp, Key[]>>;
   text?: TextStyle;
   caption?: boolean; // made in the captions panel, so all captions can be styled together
+  words?: Word[]; // when each word of the text is spoken, in seconds from the clip's start; read them with wordsOf()
   sticker?: string; // emoji, or "shape:<name>:<colour>"
   // Left out when not used, so big projects stay small.
   group?: string; // clips with the same mark are chosen, moved, trimmed and deleted together

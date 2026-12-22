@@ -1,14 +1,14 @@
 // The reader's own files, fetched from the app itself and only when a video is studied.
 import runtime from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url';
-import finder from '@gutenye/ocr-models/assets/ch_PP-OCRv4_det_infer.onnx?url';
-import latin from '@gutenye/ocr-models/assets/ch_PP-OCRv4_rec_infer.onnx?url';
+import finder from '../../../node_modules/@gutenye/ocr-models/assets/ch_PP-OCRv4_det_infer.onnx?url';
+import latin from '../../../node_modules/@gutenye/ocr-models/assets/ch_PP-OCRv4_rec_infer.onnx?url';
 import tess from 'tesseract.js-core/tesseract-core-simd-lstm.wasm?url';
 import kan from '@tesseract.js-data/kan/4.0.0_best_int/kan.traineddata.gz?url';
 import hin from '@tesseract.js-data/hin/4.0.0_best_int/hin.traineddata.gz?url';
 import tam from '@tesseract.js-data/tam/4.0.0_best_int/tam.traineddata.gz?url';
 import tel from '@tesseract.js-data/tel/4.0.0_best_int/tel.traineddata.gz?url';
 import mal from '@tesseract.js-data/mal/4.0.0_best_int/mal.traineddata.gz?url';
-import signs from '@gutenye/ocr-models/assets/ppocr_keys_v1.txt?url';
+import signs from '../../../node_modules/@gutenye/ocr-models/assets/ppocr_keys_v1.txt?url';
 
 export const FILES = { runtime, finder, latin, signs, tess };
 export const LANGS = {

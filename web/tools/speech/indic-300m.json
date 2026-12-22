@@ -1,0 +1,7 @@
+{
+  "id": "omni-ctc-300m-q4", "type": "ctc", "name": "Omnilingual ASR CTC 300M v2 by Meta, shrunk to five Indian languages. Spelling from AI4Bharat Sangraha (CC BY 4.0)",
+  "source": "huggingface.co/EmreAkgul/omniASR-CTC-300M-v2-ONNX", "licence": "Apache 2.0", "languages": ["kn", "ta", "te", "ml", "hi"], "precision": "4 and 8 bit", "webgpu": "yes", "memoryMB": 850, "maxSeconds": 20,
+  "scores": { "kn": { "wer": 0.218, "cer": 0.043, "clips": 100, "set": "FLEURS, read aloud" }, "ta": { "wer": 0.394, "cer": 0.123, "clips": 60, "set": "FLEURS, read aloud" }, "te": { "wer": 0.29, "cer": 0.062, "clips": 60, "set": "FLEURS, read aloud" }, "ml": { "wer": 0.221, "cer": 0.038, "clips": 60, "set": "FLEURS, read aloud" }, "hi": { "wer": 0.206, "cer": 0.079, "clips": 60, "set": "FLEURS, read aloud" } },
+  "files": { "model": "speech-300m-q4.onnx", "vocab": "vocab.json", "spelling.kn": "spelling/kn.eclm", "spelling.ta": "spelling/ta.eclm", "spelling.te": "spelling/te.eclm", "spelling.ml": "spelling/ml.eclm", "spelling.hi": "spelling/hi.eclm" },
+  "ctc": { "blank": 0, "space": " ", "frame": 0.02, "own": true, "spelling": { "weight": 0.2, "bonus": 0.4 }, "beam": 16 }
+}

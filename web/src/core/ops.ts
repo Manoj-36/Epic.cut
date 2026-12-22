@@ -4,6 +4,7 @@ import {
   clamp, clipEnd, cutKeys, findClip, isTimed, KF_PROPS, mainTrack, newClip, newTrack, projectDuration, putBase, retime, spanFraction, stretch, uid,
 } from './model.ts';
 import { attached } from './link.ts';
+import { divide, shiftWords } from './words.ts';
 
 export const MIN = 0.1;
 
@@ -120,6 +121,7 @@ export const split = (p: Project, id: string, t: number): string | null => {
     if (a.curve) { a.speed *= a.dur / local; b.speed *= b.dur / (total - local); a.dur = local; b.dur = total - local; }
   } else {
     a.dur = local; b.dur = total - local;
+    if (a.words) divide(a, b, local);
   }
   for (const prop of KF_PROPS) {
     const ks = a.kf[prop];
@@ -169,6 +171,7 @@ export const trim = (p: Project, id: string, edge: 'l' | 'r', d: number): number
   }
   if (edge === 'l') {
     if (!main) c.start += d;
+    if (c.words) c.words = shiftWords(c.words, -d);
     for (const prop of KF_PROPS) {
       const ks = c.kf[prop];
       if (ks?.length) c.kf[prop] = d > 1e-9 && ks[0].t < d ? cutKeys(ks, d)[1] : ks.map((k) => ({ ...k, t: k.t - d }));

@@ -1,0 +1,66 @@
+// Keeps model files on the device. They come from the app's own folder, part by part, are checked, and stay until a
+// newer version of the app no longer lists them. A broken download goes on where it stopped.
+import { type Manifest, type ModelFile, type Part, partsOf } from './manifest.ts';
+
+const NAME = 'epic-speech-1'; // not "epic-cut-…", or the service worker would clear it with each new version
+const hex = (b: ArrayBuffer) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
+export class NoRoom extends Error {}
+export class NoNetwork extends Error {}
+
+export class Shelf {
+  private cache: Promise<Cache | null>;
+  /** Where the browser gives no lasting storage, files live as long as this worker. */
+  private loose = new Map<string, Blob>();
+  private base: string;
+  constructor(base: string) { this.base = base; this.cache = (async () => { try { return await caches.open(NAME); } catch { return null; } })(); }
+  private key = (id: string) => new URL(`models/speech/kept/${id}`, this.base).href;
+
+  private async find(id: string): Promise<Blob | null> { const l = this.loose.get(id); if (l) return l; const r = await (await this.cache)?.match(this.key(id)); return r ? r.blob() : null; }
+  async has(id: string) { return this.loose.has(id) || !!(await (await this.cache)?.match(this.key(id))); }
+  async missing(parts: Part[]) { const out: Part[] = []; for (const p of parts) if (!(await this.has(p.sha256))) out.push(p); return out; }
+
+  private async keep(id: string, b: Blob) {
+    const c = await this.cache;
+    if (!c) { this.loose.set(id, b); return; }
+    try { await c.put(this.key(id), new Response(b)); } catch (e) { if ((e as Error).name === 'QuotaExceededError') throw new NoRoom(); this.loose.set(id, b); }
+  }
+  private async load(url: string, got: (bytes: number) => void): Promise<Blob> {
+    let r: Response;
+    try { r = await fetch(url, { credentials: 'omit' }); } catch { throw new NoNetwork(); }
+    if (!r.ok || !r.body) throw new NoNetwork();
+    const rd = r.body.getReader(), bits: Uint8Array<ArrayBuffer>[] = [];
+    try { for (;;) { const { done, value } = await rd.read(); if (done) break; bits.push(value); got(value.length); } } catch { throw new NoNetwork(); }
+    return new Blob(bits);
+  }
+  /** Brings in what is missing. `progress` gets the bytes that have arrived so far. */
+  async fetch(parts: Part[], progress: (bytes: number) => void) {
+    let done = 0;
+    for (const p of await this.missing(parts)) {
+      let part = 0;
+      const b = await this.load(new URL(`models/speech/${p.path}`, this.base).href, (n) => { part += n; progress(done + part); });
+      if (b.size !== p.size) throw new NoNetwork();
+      if (globalThis.crypto?.subtle && hex(await crypto.subtle.digest('SHA-256', await b.arrayBuffer())) !== p.sha256) throw new Error('A part of the speech model arrived damaged. Try again.');
+      await this.keep(p.sha256, b); done += p.size;
+    }
+  }
+  /** One of the app's own built files, kept under its fingerprinted name. */
+  async file(url: string, got: (bytes: number) => void): Promise<Uint8Array> {
+    const id = new URL(url, this.base).pathname.split('/').pop()!;
+    let b = await this.find(id);
+    if (!b) { b = await this.load(new URL(url, this.base).href, got); await this.keep(id, b); }
+    return new Uint8Array(await b.arrayBuffer());
+  }
+  /** A whole file, put together from its parts with only one part extra in memory. */
+  async read(f: ModelFile): Promise<Uint8Array> {
+    const out = new Uint8Array(f.parts.reduce((n, p) => n + p.size, 0)); let at = 0;
+    for (const p of f.parts) { const b = await this.find(p.sha256); if (!b || b.size !== p.size) throw new Error('A file of the speech model is gone. Try again to download it.'); out.set(new Uint8Array(await b.arrayBuffer()), at); at += p.size; }
+    return out;
+  }
+  async remove(ids: string[]) { const c = await this.cache; for (const i of ids) { this.loose.delete(i); await c?.delete(this.key(i)); } }
+  /** Throws out what no model of this version needs. */
+  async tidy(m: Manifest, own: string[]) {
+    const c = await this.cache; if (!c) return;
+    const want = new Set([...m.models.flatMap((x) => partsOf(x).map((p) => p.sha256)), ...own.map((u) => new URL(u, this.base).pathname.split('/').pop()!)].map(this.key));
+    for (const r of await c.keys()) if (!want.has(r.url)) await c.delete(r);
+  }
+}

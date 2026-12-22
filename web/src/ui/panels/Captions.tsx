@@ -1,4 +1,4 @@
-// Captions as a list: bring in a file, type along with the video, or fill in slots found from the speech.
+// Captions as a list: made from the speech, brought in from a file, or typed along with the video.
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { type Clip, type Project, clipEnd, findClip, fmtTime } from '../../core/model.ts';
 import { parseSrt, remove } from '../../core/ops.ts';
@@ -7,18 +7,17 @@ import { edit, editClip, get, listen, player, select, settle, toast, usePlaying,
 import { FilePick } from './inspect/FilePick.tsx';
 import { GBtn, Hint } from './inspect/shared.tsx';
 import { TextPreview } from './inspect/TextPreview.tsx';
-import { CAP_STYLES, type Line, addCaps, capsOf, mergeCap, setEdge, splitCap, srtOf, styleCaps } from './inspect/captions.ts';
+import { CAP_STYLES, type Line, addCaps, capsOf, mergeCap, setEdge, splitCap, srtOf, styleCaps, txtOf, vttOf } from './inspect/captions.ts';
+import { CapWords } from './inspect/CapWords.tsx';
+import { SpeechMaker, lastLang } from './inspect/SpeechMaker.tsx';
+import { again, lookUp, stopSpeech, talking, useSpeech } from './inspect/speech.ts';
 import { speechRuns, timelineOf } from './inspect/timing.ts';
-import { speech, transcribe } from './inspect/transcribe.ts';
+import { offsets, sameWords, spokenAt, wordsOf } from '../../core/words.ts';
 
 const clock = (t: number) => `${fmtTime(t)}.${Math.floor((t % 1) * 10)}`;
 
 /** Clips whose speech should be captioned: the selected one, or everything audible that is not library sound. */
-const spoken = (p: Project): Clip[] => {
-  const talks = (c: Clip) => { const a = p.assets.find((x) => x.id === c.assetId); return !!a && !a.builtin && (a.hasAudio || a.kind === 'audio') && !c.muted && !c.still && (c.kind === 'audio' || c.kind === 'video'); };
-  const all = p.tracks.flatMap((t) => (t.muted ? [] : t.clips.filter(talks))), sel = all.filter((c) => get().sel.includes(c.id));
-  return sel.length ? sel : all;
-};
+const spoken = (p: Project): Clip[] => { const sel = talking(p, 'sel', get().sel); return sel.length ? sel : talking(p, 'all', []); };
 
 /** Puts the cursor in a line, waiting a few frames for one that is still being drawn. */
 const focusLine = (id: string, end = true, tries = 12): void => {
@@ -29,42 +28,49 @@ const focusLine = (id: string, end = true, tries = 12): void => {
 };
 const go = (c: Clip) => { select(c.id); player.seek(c.start + 0.01); };
 
-const Row = memo(({ c, next, now, on }: { c: Clip; next: string | null; now: boolean; on: boolean }) => {
+const Row = memo(({ c, next, now, on, hear }: { c: Clip; next: string | null; now: boolean; on: boolean; hear: '' | 'can' | 'busy' }) => {
   // Typing shows at once and reaches the project a moment later, so a long list never holds up the keyboard.
   const [draft, setDraft] = useState<string | null>(null), typed = useRef<string | null>(null), timer = useRef(0);
   const flush = () => { clearTimeout(timer.current); const v = typed.current; typed.current = null; if (v !== null) { editClip(c.id, (q) => { q.text!.text = v; }, 'cap'); setDraft(null); } };
   const type = (v: string) => { typed.current = v; setDraft(v); clearTimeout(timer.current); timer.current = window.setTimeout(flush, 160); };
   const last = useRef(flush); last.current = flush;
   useEffect(() => () => last.current(), []);
+  // Words with times are shown one by one. The whole line can still be typed anew; the times then follow the words that stayed.
+  const [whole, setWhole] = useState(false), byWord = !whole && !!wordsOf(c)?.length;
   const area = useRef<HTMLTextAreaElement>(null), text = draft ?? c.text!.text, r = useRef<HTMLDivElement>(null), stop = useRef(0);
-  useEffect(() => { const a = area.current!; a.style.height = '0'; a.style.height = `${a.scrollHeight}px`; }, [text]);
+  useEffect(() => { const a = area.current; if (!a) return; a.style.height = '0'; a.style.height = `${a.scrollHeight}px`; }, [text, byWord]);
   useEffect(() => { if (now && player.playing) r.current!.scrollIntoView({ block: 'nearest' }); }, [now]);
   useEffect(() => () => cancelAnimationFrame(stop.current), []);
-  const cut = (at?: number) => { flush(); let id: string | null = null; edit((p) => { id = splitCap(p, c.id, at); }); settle(); if (id) focusLine(id, false); else toast('This caption is too short to split.'); };
+  const cut = (at?: number) => { flush(); let id: string | null = null; edit((p) => { id = splitCap(p, c.id, at); }); settle(); if (!id) toast('This caption is too short to split.'); else if (byWord) select(id); else focusLine(id, false); };
+  /** Where the split button cuts: at the cursor, or before the word at the playhead. */
+  const place = () => { if (!byWord) { const el = area.current!; return el.selectionStart === text.length ? undefined : el.selectionStart; } const t = player.now() - c.start, i = t < c.dur ? spokenAt(wordsOf(c)!, t) : 0; return i > 0 ? offsets(text)[i] : undefined; };
+  const hearAgain = async () => { try { const r = await again(c.id, lastLang()); if (r !== 'stopped') toast({ changed: 'Heard it again and changed the words.', same: 'Heard the same words again.', nothing: 'No words were heard here.' }[r]); } catch (e) { toast((e as Error).message, { bad: true }); } };
   const listenTo = () => { player.play(c.start); const w = () => { if (!player.playing) return; if (player.now() >= clipEnd(c)) player.pause(); else stop.current = requestAnimationFrame(w); }; stop.current = requestAnimationFrame(w); };
   return (
     <div ref={r} className={`px-cap${now ? ' now' : ''}${on ? ' on' : ''}`}>
       <button type="button" className="px-time" onClick={() => go(c)} aria-label={`Go to ${clock(c.start)}`}>{clock(c.start)}<small>{clock(clipEnd(c))}</small></button>
-      <textarea id={`cap-${c.id}`} ref={area} rows={1} dir="auto" value={text} placeholder="Type what is said" aria-label={`Caption at ${clock(c.start)}`} onFocus={() => { if (!player.playing && !get().sel.includes(c.id)) go(c); }} onBlur={() => { flush(); settle(); }}
+      {byWord ? <CapWords c={c} now={now} pick={() => { if (!get().sel.includes(c.id)) select(c.id); }} /> : <textarea id={`cap-${c.id}`} ref={area} rows={1} dir="auto" value={text} placeholder="Type what is said" aria-label={`Caption at ${clock(c.start)}`} onFocus={() => { if (!player.playing && !get().sel.includes(c.id)) go(c); }} onBlur={() => { flush(); settle(); setWhole(false); }}
         onChange={(e) => type(e.target.value)}
         onKeyDown={(e) => {
           if (e.nativeEvent.isComposing) return;
           const el = e.currentTarget, at = el.selectionStart;
-          if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (at > 0 && at < text.length) cut(at); else if (next) focusLine(next); else el.blur(); }
+          if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (at > 0 && at < text.length) cut(at); else if (next && document.getElementById(`cap-${next}`)) focusLine(next); else el.blur(); }
           else if (e.key === 'Backspace' && !text) { e.preventDefault(); typed.current = null; edit((p) => remove(p, [c.id])); settle(); }
-        }} />
+        }} />}
       {on && <div className="px-capbar">
         <Btn small icon="play" title="Play this caption" onClick={listenTo} />
         <GBtn n="clockin" title="Start at the playhead" onClick={() => { edit((p) => setEdge(p, c.id, 'start', player.now())); settle(); }} />
         <GBtn n="clockout" title="End at the playhead" onClick={() => { edit((p) => setEdge(p, c.id, 'end', player.now())); settle(); }} />
+        {byWord && <GBtn n="pen" title="Edit the whole line" onClick={() => { setWhole(true); focusLine(c.id); }} />}
+        {hear && <GBtn n="again" title="Listen to this caption again" disabled={hear === 'busy'} onClick={() => void hearAgain()} />}
         <span className="grow" />
-        <Btn small icon="split" title="Split in two" onClick={() => { const el = area.current!; cut(el.selectionStart === text.length ? undefined : el.selectionStart); }} />
+        <Btn small icon="split" title="Split in two" onClick={() => cut(place())} />
         <GBtn n="merge" title="Join with the next caption" disabled={!next} onClick={() => { flush(); edit((p) => { mergeCap(p, c.id); }); settle(); }} />
         <Btn small icon="trash" title="Delete this caption" onClick={() => { typed.current = null; edit((p) => remove(p, [c.id])); settle(); }} />
       </div>}
     </div>
   );
-}, (a, b) => a.now === b.now && a.on === b.on && a.next === b.next && a.c.id === b.c.id && a.c.start === b.c.start && a.c.dur === b.c.dur && a.c.text!.text === b.c.text!.text);
+}, (a, b) => a.now === b.now && a.on === b.on && a.next === b.next && a.c.id === b.c.id && a.c.start === b.c.start && a.c.dur === b.c.dur && a.c.text!.text === b.c.text!.text && sameWords(a.c.words, b.c.words) && a.hear === b.hear);
 
 /** The caption under the playhead. Watches closely while playing but only redraws when it changes. */
 const useNow = (caps: Clip[]) => {
@@ -124,18 +130,11 @@ const Auto = ({ made }: { made: () => void }) => {
     setBusy(false);
     if (ids.length) { toast(`Found ${ids.length} stretches of speech. Now type the words.`); made(); focusLine(ids[0]); } else toast(out.length ? 'Those moments already have captions.' : 'No speech was found.');
   };
-  const words = async () => {
-    setBusy(true);
-    try { for (const c of spoken(get().project)) { const ls = await transcribe(c.assetId!); edit((p) => { addCaps(p, ls.flatMap((l) => { const s = timelineOf(c, l.start), e = timelineOf(c, l.end); return s === null || e === null ? [] : [{ start: s, end: e, text: l.text }]; })); }); } settle(); } catch (e) { toast((e as Error).message, { bad: true }); }
-    setBusy(false);
-  };
   return (
-    <Section title="From the speech">
+    <Section title="Empty captions where people speak">
       <div className="px-stack">
         <Btn icon="voice" disabled={busy || !n} onClick={() => void slots()}>{busy ? 'Listening' : 'Find when people speak'}</Btn>
         <Hint>{n ? 'Makes an empty caption for each stretch of speech. You type the words.' : 'Add a clip with speech to the timeline first.'}</Hint>
-        <Btn icon="captions" disabled={busy || !n || !speech.ready} onClick={() => void words()}>Write the words for me</Btn>
-        {!speech.ready && <Hint>{speech.why}</Hint>}
       </div>
     </Section>
   );
@@ -158,27 +157,31 @@ const Styles = ({ caps }: { caps: Clip[] }) => {
 export const Captions = () => {
   const p = useStore((s) => s.project), sel = useStore((s) => s.sel), caps = useMemo(() => capsOf(p), [p]), now = useNow(caps);
   const [view, setView] = useState<'lines' | 'style' | 'make'>(caps.length ? 'lines' : 'make'), had = useRef(caps.length);
-  useEffect(() => { if (!had.current && caps.length > 1 && view === 'make' && !player.playing) setView('lines'); if (!caps.length) setView('make'); had.current = caps.length; }, [caps.length]);
+  const { langs, job } = useSpeech(), can = !!langs?.find((l) => l.lang === lastLang())?.model, one = !!job?.one, timed = caps.some((c) => c.words);
+  useEffect(() => { if (timed) lookUp(); }, [timed]);
+  useEffect(() => { if (!had.current && caps.length > 1 && view === 'make' && !player.playing && !job) setView('lines'); if (!caps.length) setView('make'); had.current = caps.length; }, [caps.length]);
   const load = async (fs: File[]) => {
     const lines = parseSrt((await fs[0].text()).replace(/^\ufeff/, ''));
     if (!lines.length) { toast('No captions were found in that file. Choose an SRT or VTT file.', { bad: true }); return; }
     let n = 0; edit((q) => { n = addCaps(q, lines).length; }); settle(); setView('lines');
     toast(n === lines.length ? `Added ${n} captions` : `Added ${n} of ${lines.length} captions. The rest overlap ones already here.`);
   };
-  const save = () => { const a = document.createElement('a'), u = URL.createObjectURL(new Blob([srtOf(get().project)], { type: 'application/x-subrip' })); a.href = u; a.download = `${p.name.replace(/[\\/:*?"<>|]/g, ' ').trim() || 'captions'}.srt`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); };
+  const save = (kind: 'srt' | 'vtt' | 'txt') => { const [make, type] = { srt: [srtOf, 'application/x-subrip'], vtt: [vttOf, 'text/vtt'], txt: [txtOf, 'text/plain'] }[kind] as [(p: Project) => string, string], a = document.createElement('a'), u = URL.createObjectURL(new Blob([make(get().project)], { type })); a.href = u; a.download = `${p.name.replace(/[\\/:*?"<>|]/g, ' ').trim() || 'captions'}.${kind}`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); };
   const add = () => { const t = player.now(); let id: string | undefined; edit((q) => { [id] = addCaps(q, [{ start: t, end: t + 2, text: '' }]); }); settle(); if (id) { select(id); setView('lines'); focusLine(id); } else toast('There is already a caption here.'); };
   return (
     <div className="px">
       <div className="px-top px-line">{caps.length ? <><Chips items={[{ id: 'make', name: 'Make' }, { id: 'lines', name: `Lines ${caps.length}` }, { id: 'style', name: 'Style' }]} value={view} onChange={(v) => setView(v as 'lines')} /><span className="grow" /><Btn small icon="plus" title="New caption at the playhead" onClick={add} /></> : <Btn icon="plus" onClick={add}>New caption here</Btn>}</div>
       {view === 'make' && <>
+        <SpeechMaker made={() => setView('lines')} />
         <TypeAlong />
         <Auto made={() => setView('lines')} />
-        <Section title="Subtitle file"><div className="row"><FilePick icon="upload" accept=".srt,.vtt,text/vtt,application/x-subrip,text/plain" onFiles={(f) => void load(f)}>Open a file</FilePick>{caps.length > 0 && <Btn icon="download" onClick={save}>Save as SRT</Btn>}</div></Section>
+        <Section title="Subtitle file"><div className="row"><FilePick icon="upload" accept=".srt,.vtt,text/vtt,application/x-subrip,text/plain" onFiles={(f) => void load(f)}>Open a file</FilePick></div></Section>
       </>}
       {view === 'lines' && <>
-        <div className="px-caps">{caps.map((c, i) => <Row key={c.id} c={c} next={caps[i + 1]?.id ?? null} now={now === c.id} on={sel.at(-1) === c.id} />)}</div>
-        <Hint>Enter splits a caption where you are typing, or goes to the next one at the end of a line.</Hint>
-        <div className="row"><Btn small icon="download" onClick={save}>Save as SRT</Btn><Btn small kind="ghost" onClick={() => { edit((q) => remove(q, capsOf(q).map((c) => c.id))); settle(); toast('Removed all captions. Undo brings them back.'); }}><>Remove all</></Btn></div>
+        {one && <p className="px-row" role="status"><i className="px-spin" /><span className="grow">Listening to one caption again</span><Btn small onClick={stopSpeech}>Stop</Btn></p>}
+        <div className="px-caps">{caps.map((c, i) => <Row key={c.id} c={c} next={caps[i + 1]?.id ?? null} now={now === c.id} on={sel.at(-1) === c.id} hear={!can ? '' : job ? 'busy' : 'can'} />)}</div>
+        <Hint>{timed ? 'Tap a word to correct it. Its time stays. Dotted words are ones the model was not sure about.' : 'Enter splits a caption where you are typing, or goes to the next one at the end of a line.'}</Hint>
+        <div className="row px-save"><span>Save as</span>{(['srt', 'vtt', 'txt'] as const).map((k) => <Btn small key={k} title={`Save the captions as ${k.toUpperCase()}`} onClick={() => save(k)}>{k.toUpperCase()}</Btn>)}<span className="grow" /><Btn small kind="ghost" onClick={() => { edit((q) => remove(q, capsOf(q).map((c) => c.id))); settle(); toast('Removed all captions. Undo brings them back.'); }}><>Remove all</></Btn></div>
       </>}
       {view === 'style' && caps[0] && <Styles caps={caps} />}
       {!caps.length && view !== 'make' && <Empty icon="captions">No captions yet.</Empty>}

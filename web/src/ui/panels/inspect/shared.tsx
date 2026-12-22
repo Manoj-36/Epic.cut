@@ -72,6 +72,7 @@ const G: Record<string, string> = {
   stop: 'M7 7h10v10H7z', rec: 'M12 6.500a5.500 5.500 0 1 1 0 11 5.500 5.500 0 0 1 0-11z',
   m_none: 'M12 4.500a7.500 7.500 0 1 1 0 15 7.500 7.500 0 0 1 0-15zM6.800 17.200 17.200 6.800', m_linear: 'M4 12h16M4 5h16v14H4z', m_mirror: 'M4 5h16v14H4zM4 9.500h16M4 14.500h16', m_circle: 'M12 5a7 7 0 1 1 0 14 7 7 0 0 1 0-14z',
   m_rect: 'M5.500 7h13v10h-13z', m_heart: 'M12 19C5 14 4 11 4 9a4 4 0 0 1 8-1.200A4 4 0 0 1 20 9c0 2-1 5-8 10z', m_star: 'M12 4.200l2.300 4.900 5.200.7-3.800 3.700 1 5.300-4.700-2.600-4.700 2.600 1-5.300L4.500 9.800l5.200-.7z',
+  again: 'M18.500 9A7 7 0 1 0 19 13M19 5v4.500h-4.500', pen: 'M5 19l.8-3.600L15.600 5.600a1.700 1.700 0 0 1 2.400 0l.4.4a1.700 1.700 0 0 1 0 2.400L8.600 18.200z',
   merge: 'M7 4v4c0 3 5 3 5 6v6M17 4v4c0 3-5 3-5 6', clockin: 'M5 5v14M9 12h10M13 8l-4 4 4 4', clockout: 'M19 5v14M15 12H5M11 8l4 4-4 4',
 };
 export const Glyph = ({ n, s = 20, solid }: { n: string; s?: number; solid?: boolean }) => <svg className="i" width={s} height={s} viewBox="0 0 24 24" fill={solid ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={G[n]} /></svg>;

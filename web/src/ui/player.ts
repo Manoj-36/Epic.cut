@@ -256,6 +256,8 @@ export class Player {
   /** Hands a colour table or font to the engine; fonts are needed on the page too, to measure text. */
   async giveExtra(x: Extra, blob: Blob) { if (x.kind === 'font') await loadOwnFont(x.id, blob); await this.remote.call('extra', [x, blob]); this.blobs.set(x.id, blob); }
   restore(a: Asset, blob: Blob) { this.blobs.set(a.id, blob); if (a.hasAudio) void this.sound.call('add', [a.id, blob]); return this.remote.call('restore', [a.id, blob, a.name, a]); }
+  /** A stretch of a file's sound for the speech worker. */
+  piece(id: string, from: number, to: number) { return this.sound.call<{ x: Float32Array; rate: number; skip: number } | null>('piece', [id, from, to]); }
   /** Waveform, tempo and beats of a file. `progress` gets the waveform as far as it is known. */
   peaks<T>(a: Asset, progress: (v: Uint8Array) => void) { return this.sound.call<T>('peaks', [a.id, a.duration], progress as never); }
 

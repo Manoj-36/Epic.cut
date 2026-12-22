@@ -12,8 +12,10 @@ const POLICY = [
   "manifest-src 'self'", "base-uri 'none'", "form-action 'none'", "frame-src 'self'", "object-src 'none'",
 ].join('; ');
 
-/** Big files that only the text reader needs. Fetched when a video is studied, not in advance. */
-const LATER = /ort-wasm-.*\.wasm$|tesseract-core-.*\.wasm$|\.traineddata.*\.gz$|PP-OCR.*\.onnx$|ppocr_keys.*\.txt$/;
+/** Big files that only captions and the text reader need. Fetched when someone uses them, not in advance. */
+const LATER = /^models\/speech\/(?!manifest\.json$)|ort-wasm-.*\.wasm$|tesseract-core-.*\.wasm$|\.traineddata.*\.gz$|PP-OCR.*\.onnx$|ppocr_keys.*\.txt$/;
+/** The script side of the runtime they share. The service worker keeps it from its first use on. */
+const GLUE = /\/ort\.[^/]*\.js$/;
 const walk = (d: string): string[] => readdirSync(d).flatMap((n) => { const f = join(d, n); return statSync(f).isDirectory() ? walk(f) : [f]; });
 
 /** Adds the policy to the page and writes the service worker with the list of every built file. */
@@ -26,13 +28,13 @@ const offline = (): Plugin => {
     generateBundle: {
       order: 'post',
       handler(_o, bundle) {
-        const hash = createHash('sha256'), own = walk(pub).map((f) => ({ name: relative(pub, f).replaceAll('\\', '/'), data: readFileSync(f) }));
+        const hash = createHash('sha256'), own = walk(pub).map((f) => relative(pub, f).replaceAll('\\', '/')).filter((name) => !LATER.test(name)).map((name) => ({ name, data: readFileSync(join(pub, name)) }));
         const built = Object.values(bundle).filter((b) => !b.fileName.endsWith('.map') && !LATER.test(b.fileName));
         for (const b of built.sort((x, y) => (x.fileName < y.fileName ? -1 : 1))) hash.update(b.fileName).update(b.type === 'chunk' ? b.code : b.source);
         for (const f of own) hash.update(f.name).update(f.data);
         const sw = readFileSync(join(import.meta.dirname, 'sw.js'), 'utf8'); hash.update(sw);
-        const files = ['./', ...built.map((b) => b.fileName).filter((n) => n !== 'index.html'), ...own.map((f) => f.name)];
-        this.emitFile({ type: 'asset', fileName: 'sw.js', source: sw.replace('__VERSION__', hash.digest('hex').slice(0, 12)).replace('__FILES__', JSON.stringify([...new Set(files)])) });
+        const files = ['./', ...built.map((b) => b.fileName).filter((n) => n !== 'index.html' && !GLUE.test(n)), ...own.map((f) => f.name)];
+        this.emitFile({ type: 'asset', fileName: 'sw.js', source: sw.replace('__VERSION__', hash.digest('hex').slice(0, 12)).replace('__LATER__', JSON.stringify(Object.values(bundle).map((b) => b.fileName).filter((n) => GLUE.test(n) || LATER.test(n)))).replace('__FILES__', JSON.stringify([...new Set(files)])) });
       },
     },
   };

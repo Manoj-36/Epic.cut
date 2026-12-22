@@ -1,7 +1,7 @@
 #!/bin/bash
 # Makes every test file into web/tests/media (git-ignored). Needs ffmpeg. Safe to run again: existing files are kept.
 # Use FORCE=1 to rebuild.
-set -u
+set -u; here="$(cd "$(dirname "$0")" && pwd)"
 cd "$(dirname "$0")/../media" 2>/dev/null || { mkdir -p "$(dirname "$0")/../media"; cd "$(dirname "$0")/../media"; }
 X264="-c:v libx264 -preset veryfast -pix_fmt yuv420p"
 mk() { # mk name ffmpeg-args...
@@ -59,6 +59,10 @@ mk anim.gif -f lavfi -i "testsrc2=s=200x200:r=10:d=2"
 mk moves.gif -f lavfi -i "color=black@0:s=160x90:r=10:d=1.2,format=rgba,geq=r=255:g=0:b=0:a='if(between(X,N*10,N*10+30)*between(Y,20,60),255,0)'" -vf "split[a][b];[a]palettegen=reserve_transparent=1[p];[b][p]paletteuse"
 mk moves.webp -f lavfi -i "color=black@0:s=160x90:r=10:d=1.2,format=rgba,geq=r=255:g=0:b=0:a='if(between(X,N*10,N*10+30)*between(Y,20,60),255,0)'" -c:v libwebp_anim -lossless 0 -q:v 90 -loop 0
 mk big.jpg -f lavfi -i "testsrc2=s=6000x4000" -frames:v 1
+# Talk for the stand-in speech models: whistles instead of a voice, 6 s and 2.5 minutes
+for n in talk talks; do [ -s $n.mp4 ] || { node "$here/whistle.mjs" $n.wav $([ $n = talks ] && echo long); ffmpeg -v error -y -f lavfi -i "color=c=0x305070:s=360x640:r=30" -i $n.wav -shortest -c:v libx264 -pix_fmt yuv420p -g 30 -c:a aac -b:a 128k $n.mp4; rm $n.wav; }; done
+# A computer voice, for real speech models. Only where ffmpeg has it.
+ffmpeg -hide_banner -filters 2>/dev/null | grep -q flite && mk say.mp4 -f lavfi -i "color=c=0x305070:s=360x640:r=30" -f lavfi -i "flite=voice=slt:text='Today we are going to visit the palace in the middle of the city. After lunch we will walk to the market.'" -shortest -c:v libx264 -pix_fmt yuv420p -c:a aac
 # Broken files
 # Four different pictures of 2 s each, with hard cuts at 2, 4 and 6 s.
 mk scenes.mp4 -f lavfi -i "mandelbrot=s=640x360:r=30:start_scale=2" -loop 1 -i pic.jpg -f lavfi -i "testsrc2=s=640x360:r=30" -loop 1 -i astro.png -filter_complex "[0]trim=0:2,setpts=PTS-STARTPTS,format=yuv420p[a];[1]zoompan=z='1+on/300':d=60:s=640x360:fps=30,trim=0:2,setpts=PTS-STARTPTS,format=yuv420p[b];[2]trim=0:2,setpts=PTS-STARTPTS,format=yuv420p[c];[3]crop=512:288,scale=640:360,fps=30,trim=0:2,setpts=PTS-STARTPTS,format=yuv420p[d];[a][b][c][d]concat=n=4:v=1[v]" -map "[v]" $X264 -g 60

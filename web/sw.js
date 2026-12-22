@@ -3,13 +3,16 @@
 // a request that is not a plain read of the app's own files is refused, whoever makes it.
 const VERSION = '__VERSION__';
 const FILES = __FILES__;
+const LATER = __LATER__; // only wanted once captions are made or a video is studied; kept from then on
 const CACHE = `epic-cut-${VERSION}`;
 const HOME = new URL('./', self.location).href;
 
 self.addEventListener('install', (e) => e.waitUntil((async () => {
   const cache = await caches.open(CACHE), old = (await caches.keys()).filter((k) => k.startsWith('epic-cut-') && k !== CACHE);
+  // Of the parts fetched on first use, only those already used here are brought up to date.
+  const plain = (u) => u.split('/').pop().replace(/-[\w-]{8}(?=\.)/, ''), had = new Set((await Promise.all(old.map(async (k) => (await (await caches.open(k)).keys()).map((r) => plain(r.url))))).flat());
   // Built files carry a fingerprint in their name, so an update takes over the ones that did not change.
-  await Promise.all(FILES.map(async (f) => {
+  await Promise.all([...FILES, ...LATER.filter((f) => had.has(plain(f)))].map(async (f) => {
     const url = new URL(f, HOME).href;
     if (/-[\w-]{8}\.\w+$/.test(f)) for (const k of old) { const hit = await (await caches.open(k)).match(url); if (hit) return cache.put(url, hit); }
     const r = await fetch(url, { cache: 'reload' });
@@ -48,6 +51,8 @@ self.addEventListener('fetch', (e) => {
     if (hit) return hit;
     // Only the app's own folder, and only without anything added to the address.
     if (!url.href.startsWith(HOME) || url.search) return Response.error();
-    return fetch(url.href, { credentials: 'omit' });
+    const got = await fetch(url.href, { credentials: 'omit' });
+    if (got.ok && LATER.some((f) => url.href === HOME + f)) await cache.put(url.href, got.clone()).catch(() => {});
+    return got;
   })());
 });
