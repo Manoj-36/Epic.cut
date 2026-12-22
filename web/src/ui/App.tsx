@@ -5,7 +5,7 @@ import { type ReactNode, useEffect, useSyncExternalStore } from 'react';
 import { Btn } from './kit.tsx';
 import { Icon } from './icons.tsx';
 import { usePhone } from './phone.ts';
-import { act, copy, get, paste, player, redo, select, set, undo, useClip, useStore } from './store.ts';
+import { act, copy, get, hasCopy, paste, player, redo, select, set, undo, useClip, useStore } from './store.ts';
 import { Stage } from './stage/Stage.tsx';
 import { Transport } from './stage/Transport.tsx';
 import { Timeline } from './timeline/Timeline.tsx';
@@ -34,6 +34,7 @@ const useKeys = () => useEffect(() => {
       escape: () => { if (get().mode !== 'none') set({ mode: 'none' }); else select(null); }, '=': () => set({ zoom: Math.min(600, get().zoom * 1.3) }), '-': () => set({ zoom: Math.max(4, get().zoom / 1.3) }), n: () => set({ snap: !get().snap }),
     };
     const meta: Record<string, () => void> = { z: () => (e.shiftKey ? redo() : undo()), y: redo, c: copy, v: paste, d: act.duplicate, x: () => { copy(); act.remove(); }, a: () => set({ sel: get().project.tracks.flatMap((t) => t.clips.map((c) => c.id)) }), e: () => set({ exportOpen: true }), b: act.split };
+    if (m && k === 'v' && !hasCopy()) return; // let the browser paste pictures and files into Media
     const g = (m ? meta : run)[k];
     if (g) { e.preventDefault(); g(); }
   };
@@ -75,7 +76,8 @@ const Desktop = () => {
 
 const Phone = () => {
   const sheet = useStore((s) => s.sheet), clip = useClip();
-  const lib = LIBRARY.find((t) => t.id === sheet), tab = clip && tabsFor(clip).find((t) => t.id === sheet);
+  // Clip tools may be opened as `clip:audio`, because Audio, Text and Adjust are also names of library panels.
+  const lib = LIBRARY.find((t) => t.id === sheet), tab = clip && tabsFor(clip).find((t) => t.id === sheet?.replace(/^clip:/, ''));
   const open = lib || tab;
   return (
     <div className={`phone${open ? ' open' : ''}`}>

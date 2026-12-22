@@ -1,0 +1,35 @@
+// Position, size, turn, see-through, fit, blend.
+import { type Blend, type Clip } from '../../../core/model.ts';
+import { Btn, Chips, Section, Swatch } from '../../kit.tsx';
+import { set, useStore } from '../../store.ts';
+import { KeyBar, KeySlider, change, once } from './shared.tsx';
+
+const BLENDS: { id: Blend; name: string }[] = [{ id: 'normal', name: 'Normal' }, { id: 'screen', name: 'Screen' }, { id: 'add', name: 'Add' }, { id: 'multiply', name: 'Multiply' }, { id: 'lighten', name: 'Lighten' }, { id: 'darken', name: 'Darken' }];
+const media = (c: Clip) => c.kind === 'video' || c.kind === 'image';
+const deg = (v: number) => `${Math.round(v)}°`;
+
+export const Basic = ({ c }: { c: Clip }) => {
+  const cropping = useStore((s) => s.mode === 'crop');
+  const cropped = c.crop.l + c.crop.t + c.crop.r + c.crop.b > 0.001;
+  const shape = c.kind === 'sticker' && c.sticker!.startsWith('shape:');
+  return (
+    <>
+      <KeyBar c={c} />
+      {media(c) && <div className="px-line"><Chips items={[{ id: 'contain', name: 'Fit' }, { id: 'cover', name: 'Fill' }]} value={c.fit} onChange={(v) => once((q) => { q.fit = v; }, media)} /><span className="grow" /><Btn icon="crop" on={cropping || cropped} onClick={() => set({ mode: cropping ? 'none' : 'crop' })}>{cropping ? 'Done' : 'Crop'}</Btn></div>}
+      {shape && <Swatch label="Colour" value={c.sticker!.split(':')[2] ?? '#ffffff'} onChange={(v) => change((q) => { q.sticker = `${q.sticker!.split(':').slice(0, 2).join(':')}:${v}`; }, 'shape', (q) => !!q.sticker?.startsWith('shape:'))} />}
+      <KeySlider c={c} prop="scale" label="Size" min={0.05} max={4} reset={1} />
+      <KeySlider c={c} prop="x" label="Left to right" min={-1} max={1} step={0.002} reset={0} />
+      <KeySlider c={c} prop="y" label="Up and down" min={-1} max={1} step={0.002} reset={0} />
+      <KeySlider c={c} prop="rotation" label="Rotation" min={-180} max={180} step={1} reset={0} fmt={deg} parse={parseFloat} />
+      <KeySlider c={c} prop="opacity" label="Opacity" min={0} max={1} reset={1} />
+      <div className="row px-gap">
+        <Btn icon="flipH" title="Flip left to right" on={c.flipH} onClick={() => once((q) => { q.flipH = !q.flipH; })} />
+        <Btn icon="flipV" title="Flip top to bottom" on={c.flipV} onClick={() => once((q) => { q.flipV = !q.flipV; })} />
+        <Btn icon="rotate" title="Turn a quarter" onClick={() => once((q) => { if (q.kf.rotation?.length) for (const k of q.kf.rotation) k.v += 90; else q.rotation = q.rotation + 90 > 180 ? q.rotation - 270 : q.rotation + 90; })} />
+        <span className="grow" />
+        <Btn kind="ghost" onClick={() => once((q) => { for (const k of ['x', 'y', 'scale', 'rotation', 'opacity'] as const) delete q.kf[k]; q.x = q.y = q.rotation = 0; q.scale = q.opacity = 1; q.flipH = q.flipV = false; q.crop = { l: 0, t: 0, r: 0, b: 0 }; q.blend = 'normal'; })}>Reset</Btn>
+      </div>
+      <Section title="Blend"><div className="px-wrap"><Chips items={BLENDS} value={c.blend} onChange={(v) => once((q) => { q.blend = v; })} /></div></Section>
+    </>
+  );
+};

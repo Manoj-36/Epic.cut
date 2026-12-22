@@ -1,1 +1,39 @@
-export const Text = () => <div />;
+// Text: one tap for plain words, ready styles, or a whole script at once.
+import { useState } from 'react';
+import { type Clip, DEFAULT_TEXT, newClip, newTrack, projectDuration } from '../../core/model.ts';
+import { TEXT_PRESETS } from '../../core/catalog.ts';
+import { Btn, Section } from '../kit.tsx';
+import { addClip, edit, player, select, settle, toast } from '../store.ts';
+import { Hint, openTab } from './inspect/shared.tsx';
+import { TextPreview } from './inspect/TextPreview.tsx';
+
+const make = (p?: (typeof TEXT_PRESETS)[number], o: Partial<Clip> = {}) => newClip('text', { text: { ...DEFAULT_TEXT, ...p?.style }, animIn: p?.animIn ?? '', animLoop: p?.animLoop ?? '', ...o });
+const add = (p?: (typeof TEXT_PRESETS)[number]) => { addClip(make(p)); openTab('text'); };
+
+const Bulk = () => {
+  const [v, setV] = useState(''), lines = v.split('\n').map((l) => l.trim()).filter(Boolean);
+  const go = () => {
+    let first = '';
+    edit((p) => {
+      // Lines share the time from the playhead to the end of the video, but stay long enough to read.
+      const from = player.now(), left = projectDuration(p) - from, each = Math.max(1.2, Math.min(4, left > 1 ? left / lines.length : 2.5)), t = newTrack('text');
+      lines.forEach((text, i) => { const c = make(undefined, { start: from + i * each, dur: each, animIn: 'fade', animInDur: 0.3 }); c.text!.text = text; t.clips.push(c); first ||= c.id; });
+      p.tracks.push(t);
+    });
+    settle(); select(first); setV(''); toast(`Added ${lines.length} text clips`);
+  };
+  return (
+    <Section title="Many lines at once">
+      <textarea className="px-area" rows={3} dir="auto" value={v} placeholder="One line for each text clip" aria-label="Lines of text" onChange={(e) => setV(e.target.value)} />
+      <Btn disabled={!lines.length} icon="plus" onClick={go}>{lines.length > 1 ? `Add ${lines.length} clips` : 'Add clips'}</Btn>
+      <Hint>Each line becomes its own clip, one after the other.</Hint>
+    </Section>
+  );
+};
+export const Text = () => (
+  <div className="px">
+    <div className="px-line px-first px-wide"><Btn kind="primary" icon="plus" onClick={() => add()}>Add text</Btn></div>
+    <div className="px-presets">{TEXT_PRESETS.slice(1).map((p) => <button type="button" className="tile" key={p.id} onClick={() => add(p)} aria-label={`Add ${p.name} text`}><span className="tile-pic"><TextPreview style={{ ...p.style, text: p.style.text === 'Add your words' ? p.name : p.style.text }} loop={p.animLoop} w={124} h={70} /></span></button>)}</div>
+    <Bulk />
+  </div>
+);
