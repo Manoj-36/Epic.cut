@@ -7,9 +7,10 @@ import { FILES, fetchFile, runtimeOf } from './files.ts';
 import { type Look, lookOf } from './look.ts';
 import { type Clip, DEFAULT_TEXT, type TextStyle } from '../../core/model.ts';
 import { MAP, Mover, type Seen as Shown, clipOf, seenIn } from './moves.ts';
-import { type Box, type Frame, type Patch, cut, distance, frameOf, median } from './pixels.ts';
-import { Reader, type Reading, inkBox } from './read.ts';
+import { type Box, type Frame, type Patch, cut, distance, frameOf, hex, inkBox, median } from './pixels.ts';
+import { Reader, type Reading } from './read.ts';
 import { type FontFit, inkOf, matchOf, styleOf } from './style.ts';
+import { kin, plain } from './words.ts';
 import type { FoundText, Picture, TextOptions } from './types.ts';
 
 const RATE = 6, KEEP = 150; // frames a second, frames kept
@@ -111,11 +112,11 @@ export class TextStudy {
   private hold(ls: Seen[]) {
     const F = this.frames, spans = new Map(ls.map((s) => [s, [s.track.from, s.track.to]]));
     for (const s of ls) {
-      const { w, h, letters, fill, fill2, edge, hollow } = s.look, near = distance(letters.map((v) => (v > 0.6 ? 1 : 0)), w, h), own: number[] = [], ring: number[] = [], far = s.look.edgeW + 2.5, k = s.px, box = { ...s.track.box, w: w * k, h: h * k }, F0 = hollow && edge ? edge : fill, step = Math.max(1, Math.round((w * h) / 24000));
+      const { w, h, letters, fill, fill2, edge, hollow, accent } = s.look, near = distance(letters.map((v) => (v > 0.6 ? 1 : 0)), w, h), own: number[] = [], ring: number[] = [], far = s.look.edgeW + 2.5, k = s.px, box = { ...s.track.box, w: w * k, h: h * k }, F0 = hollow && edge ? edge : fill, step = Math.max(1, Math.round((w * h) / 24000));
       for (let i = 0; i < near.length; i += step) { if (near[i] === 0) own.push(i); else if (near[i] > far && near[i] < far + 4) ring.push(i); }
       if (own.length < 12 || ring.length < 12) continue;
       const by = (i: number) => {
-        const p = cut(F[i], box, w, h), n = w * h, like = (j: number) => { const a = p.d[j], b = p.d[n + j], c = p.d[2 * n + j], g = Math.min(gapOf([a, b, c], F0), fill2 ? Math.min(gapOf([a, b, c], fill2), gapOf([a, b, c], mix(fill, fill2))) : 1e9); return Math.max(0, 1 - g / 70); };
+        const p = cut(F[i], box, w, h), n = w * h, like = (j: number) => { const a = p.d[j], b = p.d[n + j], c = p.d[2 * n + j], g = Math.min(gapOf([a, b, c], F0), accent ? gapOf([a, b, c], accent) : 1e9, fill2 ? Math.min(gapOf([a, b, c], fill2), gapOf([a, b, c], mix(fill, fill2))) : 1e9); return Math.max(0, 1 - g / 70); };
         let x = 0, y = 0; for (const j of own) x += like(j); for (const j of ring) y += like(j); return [x / own.length, y / ring.length];
       }, plainly = (i: number) => { const [x, y] = by(i); return x - y; };
       const usual = median(s.track.hits.map((q) => plainly(q.i))), usualIn = median(s.track.hits.map((q) => by(q.i)[0])), t = s.track; if (usual < 0.25) continue;
@@ -200,7 +201,7 @@ export class TextStudy {
 
   /** Watches the text closely around its first and last moment, and loosely in between. */
   private async moves(base: Clip, ls: Seen[], all: Seen[][], PW: number, PH: number): Promise<{ clip: Clip }> {
-    const F = this.frames, W = F[0].w, a = ls[0], look = a.look, H = Math.round((MAP * F[0].h) / W), m = new Mover(PW, PH, H), ink = { colours: look.hollow ? [look.edge!] : look.fill2 ? [look.fill, look.fill2, mix(look.fill, look.fill2)] : [look.fill], tall: Math.min(0.2, a.track.box.h / W) };
+    const F = this.frames, W = F[0].w, a = ls[0], look = a.look, H = Math.round((MAP * F[0].h) / W), m = new Mover(PW, PH, H), ink = { colours: look.hollow ? [look.edge!] : look.fill2 ? [look.fill, look.fill2, mix(look.fill, look.fill2)] : look.accent ? [look.fill, look.accent] : [look.fill], tall: Math.min(0.2, a.track.box.h / W) };
     const memo = new Map<number, Shown>(), map = (i: number) => { let q = memo.get(i); if (!q) memo.set(i, (q = seenIn(F[i], ink))); return q; };
     const from = Math.min(...ls.map((l) => l.track.from)), to = Math.max(...ls.map((l) => l.track.to)), ref = a.track.ref, last = F.length - 1;
     const mids = [...new Set(Array.from({ length: 7 }, (_, k) => Math.round(from + ((to - from) * (k + 1)) / 8)))].filter((i) => i >= from && i <= to), rest = m.rest(base, mids.map(map));
@@ -224,7 +225,13 @@ export class TextStudy {
     clip.dur = Math.max(0.05, stop - clip.start); clip.animInDur = Math.min(clip.animInDur, clip.dur); clip.animOutDur = Math.min(clip.animOutDur, clip.dur);
     // The time in between, away from both ends.
     const t0 = clip.start + (clip.animIn ? clip.animInDur : 0), t1 = stop - (clip.animOut ? clip.animOutDur : 0), mid = F.map((f, i) => ({ i, t: f.t })).filter((q) => q.t > t0 + 0.02 && q.t < t1 - 0.02);
-    if (mid.length > 3) { const use = Array.from({ length: Math.min(14, mid.length) }, (_, k) => mid[Math.round((k * (mid.length - 1)) / Math.max(1, Math.min(14, mid.length) - 1))].i), r = m.loop({ ...clip, animIn: '', animOut: '' }, use.map(map), F[ref].t, rest); if (r.id) Object.assign(clip, { animLoop: r.id, scale: r.clip.scale, x: r.clip.x, y: r.clip.y, rotation: r.clip.rotation }); }
+    if (mid.length > 3) { const use = Array.from({ length: Math.min(14, mid.length) }, (_, k) => mid[Math.round((k * (mid.length - 1)) / Math.max(1, Math.min(14, mid.length) - 1))].i), still = { ...clip, animIn: '', animOut: '' };
+      if (look.accent) {
+        // Two colours: which words have which, and when? Seen by either colour alone.
+        const [p, q] = [look.fill, look.accent].map((c) => use.map((i) => seenIn(F[i], { ...ink, colours: [c] }))), a1 = m.sung(still, p), b1 = m.sung(still, q), win = a1.v < b1.v ? a1 : b1;
+        if (win.id) { clip.animLoop = win.id; const [c, d] = win === a1 ? [look.fill, look.accent] : [look.accent, look.fill]; clip.text = { ...clip.text!, color: hex(...c), highlight: hex(...d) }; return { clip }; }
+      }
+      const r = m.loop(still, use.map(map), F[ref].t, rest); if (r.id) Object.assign(clip, { animLoop: r.id, scale: r.clip.scale, x: r.clip.x, y: r.clip.y, rotation: r.clip.rotation }); }
     return { clip };
   }
 }
@@ -234,10 +241,6 @@ const across = (l: Seen) => -l.ink.cx * Math.sin(l.track.box.a) + l.track.box.cy
 const side = (l: Seen): [number, number] => { const u = l.ink.cx * Math.cos(l.track.box.a) + l.ink.cy * Math.sin(l.track.box.a); return [u - l.ink.w / 2, u + l.ink.w / 2]; };
 const gapOf = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], (a[1] - b[1]) * 1.5, (a[2] - b[2]) * 1.5);
 const mix = (a: [number, number, number], b: [number, number, number]): [number, number, number] => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
-const plain = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, '');
-/** Share of the shorter word's letters that appear in the same order in the other one. */
-const kin = (a: string, b: string) => { const p = plain(a), q = plain(b); if (!p || !q) return 0; let r = new Uint16Array(q.length + 1); for (const x of p) { const n = new Uint16Array(q.length + 1); for (let j = 0; j < q.length; j++) n[j + 1] = x === q[j] ? r[j] + 1 : Math.max(r[j + 1], n[j]); r = n; } return r[q.length] / Math.min(p.length, q.length); };
-
 /** Throws out what is not writing, and joins half-finished sightings of a line (while it flies in or is typed) with the finished one. */
 const tidy = (ls: Seen[]): Seen[] => {
   const worth = (s: Seen) => s.read.conf * Math.max(s.font.fit, s.read.conf > 0.85 && plain(s.read.text).length > 3 && s.ink.w > s.ink.h * 4 ? 0.4 : 0) * Math.min(1, s.look.score * 1.5) * Math.min(1, 0.5 + (s.track.to - s.track.from) * 0.2), gone = new Set<Seen>(), by = [...ls].sort((a, b) => worth(b) * plain(b.read.text).length - worth(a) * plain(a.read.text).length);

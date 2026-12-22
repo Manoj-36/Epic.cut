@@ -69,7 +69,7 @@ export const layoutText = (st: TextStyle, W: number, k = 1): TextLayout => {
 
 const rr = (c: Ctx, x: number, y: number, w: number, h: number, r: number) => { c.beginPath(); c.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2)); };
 
-export const needsFrames = (c: Clip, p: Pose) => !!p.letters || ['wave', 'karaoke', 'wordpop', 'jitter', 'rainbow'].includes(c.animLoop);
+export const needsFrames = (c: Clip, p: Pose) => !!p.letters || ['wave', 'karaoke', 'sing', 'wordpop', 'jitter', 'rainbow'].includes(c.animLoop);
 
 export const drawText = (ctx: Ctx, L: TextLayout, st: TextStyle, clip: Clip, p: Pose, local: number) => {
   const { pad, em } = L;
@@ -126,6 +126,7 @@ export const drawText = (ctx: Ctx, L: TextLayout, st: TextStyle, clip: Clip, p: 
     if (loop === 'wave') dy += Math.sin(local * 6 - q.i * 0.55) * em * 0.12;
     else if (loop === 'jitter') { const z = Math.floor(local * 12) + q.i * 7.3; dx += Math.sin(z * 12.9) * em * 0.03; dy += Math.sin(z * 78.2) * em * 0.03; r += Math.sin(z * 3.7) * 0.05; }
     else if (loop === 'karaoke') { if (q.word === wordAt) color = st.highlight; }
+    else if (loop === 'sing') { if (q.word <= wordAt) color = st.highlight; }
     else if (loop === 'wordpop') { if (q.word === wordAt) { color = st.highlight; const f = (local / clip.dur) * L.words - wordAt; s *= 1 + 0.14 * Math.sin(Math.min(1, f * 2.5) * Math.PI); } else if (q.word > wordAt) a = 0; }
     else if (loop === 'rainbow') color = `hsl(${(local * 140 + q.i * 26) % 360} 95% 66%)`;
     if (a <= 0 || s <= 0) continue;

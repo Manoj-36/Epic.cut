@@ -71,3 +71,9 @@ export const distance = (m: ArrayLike<number>, w: number, h: number): Float32Arr
   return d;
 };
 export const median = (a: ArrayLike<number>, q = 0.5) => { if (!a.length) return 0; const s = Float32Array.from(a).sort(); return s[Math.min(s.length - 1, Math.floor(q * s.length))]; };
+
+/** Smallest upright area that holds everything stronger than `on`: left, top, right, bottom. */
+export const inkBox = (m: ArrayLike<number>, w: number, h: number, on = 0.35): [number, number, number, number] | null => {
+  let a = w, b = h, c = 0, d = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (m[y * w + x] > on) { if (x < a) a = x; if (x >= c) c = x + 1; if (y < b) b = y; if (y >= d) d = y + 1; }
+  return c > a ? [a, b, c, d] : null;
+};

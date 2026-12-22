@@ -37,7 +37,7 @@ for (const c of all) {
       const body = x.move === 'karaoke' ? ws.map((w) => `{\\k${Math.round((x.dur * 100) / ws.length)}}${w}`).join(' ') : x.text, sub = path.join(dir, `${c.id}.ass`);
       fs.writeFileSync(sub, `[Script Info]\nPlayResX: 720\nPlayResY: 1280\nWrapStyle: 0\n[V4+ Styles]\nFormat: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding\nStyle: A,${x.family},${x.size},${bgr(x.color)},&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,${x.border},0,5,20,20,20,1\n[Events]\nFormat: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text\nDialogue: 0,${tm(x.start)},${tm(x.start + x.dur)},A,,0,0,0,,{\\pos(360,${y})${tag}}${body}\n`);
       ff('-ss', String(c.at), '-i', bg, '-vf', `ass=${sub}`, ...enc(c), out);
-      c.truth = [{ ...x, end: x.start + x.dur, x: 0.5, y: 0.5 + x.y, animIn: { fade: 'fade', pop: 'pop', up: 'up' }[x.move] ?? '', animOut: x.move === 'fade' ? 'fade' : '', animLoop: x.move === 'karaoke' ? 'karaoke' : '' }];
+      c.truth = [{ ...x, end: x.start + x.dur, x: 0.5, y: 0.5 + x.y, animIn: { fade: 'fade', pop: 'pop', up: 'up' }[x.move] ?? '', animOut: x.move === 'fade' ? 'fade' : '', animLoop: x.move === 'karaoke' ? 'sing' : '' }];
     }
     fs.writeFileSync(path.join(dir, `${c.id}.json`), JSON.stringify(c));
   } catch (e) { console.log(c.id, String(e.message ?? e).slice(0, 300)) }

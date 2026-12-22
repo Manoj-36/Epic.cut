@@ -3,8 +3,9 @@
 import type { InferenceSession, Tensor } from 'onnxruntime-web';
 import { FILES, LANGS, fetchFile } from './files.ts';
 import type { Look } from './look.ts';
-import type { Patch } from './pixels.ts';
+import { type Patch, inkBox } from './pixels.ts';
 import { type Script, scriptsOf } from './script.ts';
+import { caps, spaced } from './words.ts';
 
 export interface Reading { text: string; conf: number; script: Script; at?: number[]; others?: string[]; shown?: string } // at: middle of each letter, 0..1 along the line; others: second opinions; shown: what the clean letters alone say
 type Ort = { InferenceSession: typeof InferenceSession; Tensor: typeof Tensor };
@@ -76,29 +77,6 @@ const resize = (src: Float32Array, w: number, h: number, box: [number, number, n
   }
   return { d, w: W };
 };
-export const inkBox = (m: ArrayLike<number>, w: number, h: number, on = 0.35): [number, number, number, number] | null => {
-  let a = w, b = h, c = 0, d = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (m[y * w + x] > on) { if (x < a) a = x; if (x >= c) c = x + 1; if (y < b) b = y; if (y >= d) d = y + 1; }
-  return c > a ? [a, b, c, d] : null;
-};
-
-/** Puts spaces where the letters stand clearly further apart than their neighbours. */
-export const spaced = (text: string, at: number[], m: ArrayLike<number>, w: number, h: number, box: [number, number, number, number]): string => {
-  const H = box[3] - box[1], cols: { x: number; g: number }[] = []; let run = 0;
-  for (let x = box[0]; x < box[2]; x++) { let on = 0; for (let y = box[1]; y < box[3]; y++) if (m[y * w + x] > 0.4) { on = 1; break; } if (!on) run++; else { if (run) cols.push({ x: x - run / 2, g: run }); run = 0; } }
-  void h; if (!cols.length) return text;
-  const gs = cols.map((c) => c.g).sort((a, b) => a - b), base = gs[Math.floor(gs.length * 0.4)], letters = [...text], out: string[] = [];
-  letters.forEach((c, i) => {
-    if (c === ' ') return;
-    if (out.length) {
-      let j = i - 1, said = false; while (letters[j] === ' ') { said = true; j--; }
-      const a = at[j] * w, b = at[i] * w, g = Math.max(0, ...cols.filter((q) => q.x > a && q.x < b).map((q) => q.g));
-      if (g > base + H * (said ? 0.07 : 0.2) || (said && g > base * 1.6) || (g > base * 2.3 && g > H * 0.1)) out.push(' ');
-    }
-    out.push(c);
-  });
-  return out.join('');
-};
-
 export class Reader {
   private latin: Promise<LatinReader> | null = null; private tess: Promise<TessReader> | null = null;
   constructor(private ort: Ort, private base: string, private prefer: string[] = []) {}
@@ -134,8 +112,6 @@ export class Reader {
       }
     }
     const best = all[0] ?? { text: '', conf: 0, script: 'latin' as Script };
-    // The reader mixes up small and capital letters of the same shape. A word mostly in capitals is all capitals.
-    const caps = (t: string) => t.split(' ').map((q) => { const l = q.replace(/[^a-z]/gi, ''), up = l.replace(/[a-z]/g, '').length; return l.length > 2 && up / l.length > 0.55 ? q.toUpperCase() : q; }).join(' ');
     for (const q of all) if (q.script === 'latin') q.text = caps(q.text);
     const text = best.text.trim();
     return { ...best, text, conf: Math.min(1, best.conf), others: [...new Set(all.slice(1).filter((r) => r.script === best.script && r.conf > 0.55).map((r) => r.text.trim()))].filter((q) => q && q !== text), shown };

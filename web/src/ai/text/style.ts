@@ -1,8 +1,7 @@
 // Turns the clean letters of a line into settings of our own text engine: font, weight, slant, size, spacing, colours.
 import { DEFAULT_TEXT, type TextStyle, newClip } from '../../core/model.ts';
 import type { Look } from './look.ts';
-import { hex, median } from './pixels.ts';
-import { inkBox } from './read.ts';
+import { hex, inkBox, median } from './pixels.ts';
 import { TextPainter, canvas } from './render.ts';
 import type { Script } from './script.ts';
 

@@ -130,7 +130,7 @@ export const ANIM_IN: Anim[] = [
 export const ANIM_LOOP: Anim[] = [
   ...A('pulse:Pulse|float:Float|shake:Shake|sway:Sway|turn:Turn|blink:Blink|heart:Heartbeat|drift:Slow zoom in|driftout:Slow zoom out|panL:Slow pan left|panR:Slow pan right'),
   ...A('hop:Hop|swing:Swing|wiggle:Wiggle|jelly:Jelly|orbit:Orbit|coin:Coin turn|sail:Sail|breathe:Breathe|flicker:Flicker|tada:Ta-da|beat:Beat zoom|glitch:Glitch bursts|soft:In and out of focus'),
-  ...A('wave:Wave|karaoke:Karaoke|wordpop:Word pop|jitter:Jitter|rainbow:Rainbow', true),
+  ...A('wave:Wave|karaoke:Karaoke|sing:Sing along|wordpop:Word pop|jitter:Jitter|rainbow:Rainbow', true),
 ];
 
 export const SPEED_CURVES: { id: string; name: string; pts: [number, number][] }[] = [

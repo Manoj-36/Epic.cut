@@ -134,7 +134,7 @@ export class Mover {
     const run = (c: Clip, st: Stage, g: Seen[]) => { let s = 0; for (const f of g) s += miss(f, st.draw(c, f.t)); return s; };
     const all: { id: string; c: Clip; v: number }[] = [];
     for (const { id } of ANIM_LOOP) {
-      if (id === 'rainbow') continue; // told by its colours, not by its shape
+      if (id === 'rainbow' || id === 'sing' || id === 'karaoke') continue; // told by their colours, not by their shape
       const c = this.clip(at0, { animLoop: id }), p = pose({ ...c, x: 0, y: 0, rotation: 0 }, ref), k = Math.max(0.4, Math.sqrt(Math.abs(p.sx * p.sy)) || 1);
       Object.assign(c, { scale: base.scale / k, x: base.x - (p.cx - 0.5), y: base.y - (p.cy - 0.5), rotation: base.rotation - p.rot });
       all.push({ id, c, v: run(c, this.small, less) });
@@ -145,6 +145,12 @@ export class Mover {
     Mover.note?.({ loop: top.id, plain: +(plain / F).toFixed(2), n: fs.length, rest: +rest.toFixed(2), best: all.slice(0, 5).map((o) => `${o.id} ${(run(o.c, this.big, fs) / F).toFixed(2)}`) });
     if (!top.id || plain - top.v < F * fs.length * (0.03 + 0.16 * rest)) return { id: '', clip: base };
     return { id: top.id, clip: { ...base, animLoop: top.id, scale: top.c.scale, x: top.c.x, y: top.c.y, rotation: top.c.rotation } };
+  }
+  /** Whether words light up one after the other. `fs` are maps of the colour of the words that are not lit. */
+  sung(base: Clip, fs: Seen[]): { id: string; v: number } {
+    const at0 = this.clip(base, { text: bare(base.text!), animLoop: '' }), F = Math.max(1, size(this.big.draw(at0, fs[0].t))) * fs.length, run = (id: string) => { let s = 0; const c = this.clip(at0, { animLoop: id }); for (const f of fs) s += miss(f, this.big.draw(c, f.t)); return s / F; };
+    const plain = run(''), best = ['karaoke', 'sing', 'wordpop'].map((id) => ({ id, v: run(id) })).sort((a, b) => a.v - b.v)[0];
+    return best.v < plain - 0.08 && best.v < -0.25 ? best : { id: '', v: 0 };
   }
   /** Mean difference between maps and the still text, as a share of the text. */
   rest(base: Clip, fs: Seen[]) { const c = this.clip(base, { text: bare(base.text!), animIn: '', animOut: '', animLoop: '', start: -1e4, dur: 2e4 }), a = this.big.draw(c, 0), full = Math.max(1, size(a)); return median(fs.map((s) => under(s, a) / full)); }
