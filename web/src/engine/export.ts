@@ -16,7 +16,10 @@ export const exportProject = async (eng: Engine, o: ExportOptions, toDisk: boole
   const from = o.from ?? 0, to = Math.min(o.to ?? Infinity, projectDuration(p)), dur = to - from;
   if (dur <= 0) throw new Error('There is nothing on the timeline to export.');
   const [W, H] = frameSize(p.width, p.height, o.height);
-  const webm = o.format === 'webm';
+  const stereo = { numberOfChannels: 2, sampleRate: RATE };
+  const sound = audible(p).some((c) => c.start < to && c.start + c.dur > from && eng.medias.get(c.assetId!)?.audioReader);
+  // WebM holds only Opus sound. Where the browser cannot write that (older iPhones), an MP4 with sound beats a silent WebM.
+  const webm = o.format === 'webm' && (!sound || (await canEncodeAudio('opus', stereo)));
 
   let codec: VideoCodec | null = null;
   if (!o.audioOnly) {
@@ -24,7 +27,6 @@ export const exportProject = async (eng: Engine, o: ExportOptions, toDisk: boole
     for (const c of order) if (await canEncodeVideo(c, { width: W, height: H, bitrate: bitrateFor(W, H, o.fps, c, o.quality) } as never)) { codec = c; break; }
     if (!codec) throw new Error(`This device cannot encode ${W} by ${H} video. Try a smaller size.`);
   }
-  const sound = audible(p).some((c) => c.start < to && c.start + c.dur > from && eng.medias.get(c.assetId!)?.audioReader);
   let ac: AudioCodec | null = null;
   if (o.audioOnly) ac = 'pcm-s16';
   else if (sound) {

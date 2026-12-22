@@ -286,7 +286,7 @@ export const TRANS: Record<string, string> = {
   halves: 'float d=q.y<.5?1.:-1.; float x=q.x*d+(d<0.?1.:0.); s=x<1.-e?a(q+vec2(e*d,0)):b(q-vec2((1.-e)*d,0));',
   strips: 'float i=floor(q.x*6.),l=clamp(p*1.6-hash(vec2(i,3.))*.6,0.,1.); l=ez(l); float d=mod(i,2.)<.5?1.:-1.; float y=d>0.?q.y:1.-q.y; s=y<1.-l?a(q+vec2(0,l*d)):b(q-vec2(0,(1.-l)*d));',
   cornerslide: 'float x=1.-e; vec2 r=q-x; float d=max(x-q.x,x-q.y); s=d<=0.?b(r):a(q+e*.12)*(1.-.45*min(1.,e*4.)*smoothstep(.25,0.,d)-.2*e);',
-  elastic: 'float x=p-1.; x=p>=1.?1.:p<=0.?0.:1.+3.4*x*x*x+2.4*x*x; s=q.x<1.-x?a(q+vec2(x,0)):b(mir(q-vec2(1.-x,0)));',
+  elastic: 'float x=p-1.; x=p>=1.?1.:p<=0.?0.:(1.+3.4*x*x*x+2.4*x*x)*smoothstep(0.,.22,p); s=q.x<1.-x?a(q+vec2(x,0)):b(mir(q-vec2(1.-x,0)));',
 
   whipL: 's=whip(vec2(1,0),q,p,e,m);',
   whipR: 's=whip(vec2(-1,0),q,p,e,m);',
