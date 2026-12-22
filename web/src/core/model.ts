@@ -1,6 +1,8 @@
 // The project document. Plain JSON, no classes: it is saved to IndexedDB, sent to
 // the engine worker, and read by the phone apps exactly as it is.
 
+import type { Template } from './template.ts';
+
 export type AssetKind = 'video' | 'image' | 'audio';
 
 export interface Asset {
@@ -47,7 +49,7 @@ export interface Grade {
 export type CurveId = 'm' | 'r' | 'g' | 'b';
 
 export type MaskShape = 'none' | 'linear' | 'mirror' | 'circle' | 'rect' | 'heart' | 'star';
-export interface Mask { shape: MaskShape; x: number; y: number; w: number; h: number; rotation: number; feather: number; invert: boolean }
+export interface Mask { shape: MaskShape; x: number; y: number; w: number; h: number; rotation: number; feather: number; invert: boolean; round?: number } // round: corners of `rect`, 0 to 1
 
 export interface Chroma { on: boolean; color: string; similarity: number; smooth: number }
 
@@ -64,6 +66,9 @@ export interface TextStyle {
   highlight: string; // colour of the spoken word in karaoke animation
   upper: boolean; italic: boolean;
 }
+
+/** A place a template left open. Clips with the same number show the same file. */
+export interface Place { n: number; dur: number; aspect?: number; curve?: [number, number][] | null } // aspect: width over height of the place, when it is not the whole picture
 
 export interface Clip {
   id: string;
@@ -101,6 +106,9 @@ export interface Clip {
   off?: boolean; // stays on the timeline but is neither seen nor heard
   adjustAmount?: number; // strength of all adjustments together, 1 when missing
   grade?: Grade; // curves, single colours and a colour table
+  place?: Place; // from a template; without assetId it is still waiting for a file
+  solid?: string; // a plain colour instead of a file
+  tones?: [string, string]; // dark and light colour of the two-tone effects
 }
 
 /** `level`: where a picture track stands among the others when it was moved up or down; its kind decides when missing. */
@@ -126,6 +134,7 @@ export interface Project {
   thumb?: string;
   linked: boolean; // texts, sounds and overlays follow the main clip under them (core/link.ts)
   gaps: boolean; // the main track may have empty stretches, which show the background
+  template?: Template; // what the open places came from, so it can be fitted to other music
 }
 
 let n = 0;

@@ -9,7 +9,7 @@ export const cutsIn = async (m: Media, from: number, to: number, progress: (v: n
   if (!m.packets || typeof VideoDecoder === 'undefined') throw new Error('This video cannot be looked through here.');
   const { rotation, width, height } = m.info, out: number[] = [], step = 1 / 31;
   let f: Feat[] = [], next = -1, told = 0;
-  const small = new Sheet(S, 8, 4, (d, t) => f.push(feat(d, t)));
+  const small = new Sheet(S, S, 8, 4, (d, t) => f.push(feat(d, t)));
   const read = (last: boolean) => {
     small.read();
     if (f.length < 8) return;

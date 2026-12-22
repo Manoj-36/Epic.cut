@@ -10,6 +10,10 @@
   "background_color": "#0b0c0e",
   "theme_color": "#0b0c0e",
   "categories": ["photo", "video", "productivity"],
+  "share_target": {
+    "action": "./share", "method": "POST", "enctype": "multipart/form-data",
+    "params": { "title": "title", "text": "text", "url": "url", "files": [{ "name": "video", "accept": ["video/*", ".mp4", ".mov", ".webm"] }] }
+  },
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },

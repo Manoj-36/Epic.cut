@@ -74,7 +74,7 @@ export const EFFECTS: Effect[] = [
   E('hologram', 'Hologram', 'Glitch'),
   E('tape', 'VHS tape', 'Retro'), E('oldfilm', 'Old film', 'Retro'), E('super8', 'Home movie', 'Retro'), E('grain', 'Film grain', 'Retro'), E('halftone', 'Halftone', 'Retro'),
   E('news', 'Newsprint', 'Retro'), E('riso', 'Two-ink print', 'Retro'), E('pocket', 'Pocket game', 'Retro'), E('poster', 'Poster', 'Retro'), E('scan', 'Scan lines', 'Retro'),
-  E('filmburn', 'Film burn', 'Retro'), E('bars', 'Cinema bars', 'Retro'),
+  E('filmburn', 'Film burn', 'Retro'), E('bars', 'Cinema bars', 'Retro'), E('blackout', 'Fade to black', 'Light'), E('riser', 'Rising black', 'Motion'),
   E('shake', 'Camera shake', 'Motion'), E('handheld', 'Handheld', 'Motion'), E('quake', 'Quake hits', 'Motion'), E('pulsezoom', 'Beat zoom', 'Motion'), E('beatflash', 'Beat flash', 'Motion'),
   E('strobe', 'Strobe', 'Motion'), E('vertigo', 'Vertigo', 'Motion'), E('wave', 'Heat wave', 'Motion'), E('jelly', 'Jelly', 'Motion'), E('swirl', 'Swirl', 'Motion'),
   E('echo', 'Ghost trail', 'Motion'), E('slip', 'Film slip', 'Motion'),
@@ -100,7 +100,7 @@ export const TRANSITIONS: Transition[] = [
   T('coverU', 'Cover up', 'Slide'), T('uncover', 'Uncover', 'Slide'), T('halves', 'Two halves', 'Slide'), T('strips', 'Strips', 'Slide'), T('cornerslide', 'Corner', 'Slide'),
   T('elastic', 'Elastic push', 'Slide'), T('bouncein', 'Bounce in', 'Slide'),
   T('whipL', 'Whip left', 'Camera'), T('whipR', 'Whip right', 'Camera'), T('whipU', 'Whip up', 'Camera'), T('whipD', 'Whip down', 'Camera'), T('whipdiag', 'Whip corner', 'Camera'),
-  T('zoomin', 'Punch in', 'Camera'), T('zoomout', 'Pull out', 'Camera'), T('passthrough', 'Zoom through', 'Camera'), T('spin', 'Spin', 'Camera'), T('twist', 'Twist zoom', 'Camera'),
+  T('zoomin', 'Punch in', 'Camera'), T('zoomout', 'Pull out', 'Camera'), T('growbox', 'Grow from the middle', 'Camera'), T('passthrough', 'Zoom through', 'Camera'), T('spin', 'Spin', 'Camera'), T('twist', 'Twist zoom', 'Camera'),
   T('quarter', 'Quarter turn', 'Camera'), T('fishpop', 'Fisheye pop', 'Camera'), T('shakecut', 'Impact', 'Camera'),
   T('wipe', 'Wipe left', 'Shape'), T('wipeR', 'Wipe right', 'Shape'), T('wipeU', 'Wipe up', 'Shape'), T('wipeD', 'Wipe down', 'Shape'), T('diag', 'Diagonal', 'Shape'),
   T('clock', 'Clock', 'Shape'), T('fan', 'Fan', 'Shape'), T('iris', 'Iris open', 'Shape'), T('irisclose', 'Iris close', 'Shape'), T('diamond', 'Diamond', 'Shape'),
@@ -120,7 +120,7 @@ export interface Anim { id: string; name: string; text?: boolean }
 const A = (list: string, text = false): Anim[] => list.split('|').map((x) => { const [id, name] = x.split(':'); return text ? { id, name, text } : { id, name }; });
 /** Ways in; each one played backwards is the matching way out. The moves themselves are in geometry.ts, letters in engine/text.ts. */
 export const ANIM_IN: Anim[] = [
-  ...A('fade:Fade|up:Rise|down:Drop|left:From right|right:From left|fromtop:Slide down|frombottom:Slide up|cornerTL:From top left|cornerTR:From top right|cornerBL:From bottom left|cornerBR:From bottom right'),
+  ...A('fade:Fade|up:Rise|down:Drop|left:From right|right:From left|fromtop:Slide down|rushtop:Rush down|frombottom:Slide up|cornerTL:From top left|cornerTR:From top right|cornerBL:From bottom left|cornerBR:From bottom right'),
   ...A('grow:Grow|shrink:Shrink|pop:Pop|elastic:Elastic|stomp:Stomp|bounce:Bounce|squash:Squash|stretch:Stretch|tv:Screen on'),
   ...A('spin:Spin|spinzoom:Spin zoom|roll:Roll in|swing:Swing|pendulum:Pendulum|tilt:Tilt up|flip:Flip|flipv:Flip over|spiral:Spiral'),
   ...A('wipe:Wipe|wipeR:Wipe right|wipeU:Wipe up|wipeD:Wipe down|unfold:Unfold|unfoldH:Open wide|box:Open box'),

@@ -9,7 +9,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-export const MEDIA = path.join(here, '..', 'media');
+export const MEDIA = process.env.EPIC_MEDIA || path.join(here, '..', 'media');
 export const OUT = process.env.EPIC_OUT || path.join(here, '..', '..', 'scratch', 'out');
 const CHROME = process.env.EPIC_CHROME || '/root/browser/chrome-headless-shell-linux64/chrome-headless-shell';
 const MODULES = process.env.EPIC_PUPPETEER || '/root/work/node_modules';
@@ -77,8 +77,8 @@ export const typeOf = (n) => TYPES[n.split('.').pop()] ?? '';
 const startFront = (target) => new Promise((ok) => {
   const front = { log: [], offline: false };
   const s = http.createServer((q, r) => {
-    if (q.url.startsWith('/__media/')) { const f = path.join(MEDIA, path.basename(decodeURIComponent(q.url))); if (!fs.existsSync(f)) { r.writeHead(404).end(); return; } r.writeHead(200, { 'content-type': typeOf(f) || 'application/octet-stream', 'content-length': fs.statSync(f).size }); fs.createReadStream(f).pipe(r); return; }
-    front.log.push(q.url);
+    if (q.url.startsWith('/__media/')) { const f = path.join(MEDIA, path.basename(decodeURIComponent(q.url))); if (!fs.existsSync(f)) { r.writeHead(404).end(); return; } r.writeHead(200, { 'access-control-allow-origin': '*', 'content-type': typeOf(f) || 'application/octet-stream', 'content-length': fs.statSync(f).size }); fs.createReadStream(f).pipe(r); return; }
+    front.log.push(q.url); if (front.block?.test(q.url)) { r.writeHead(404).end(); return; }
     if (front.offline) { q.socket.destroy(); return; }
     const t = new URL(q.url, target);
     const up = http.request(t, { method: q.method, headers: { ...q.headers, host: t.host } }, (a) => { r.writeHead(a.statusCode, a.headers); a.pipe(r); });
@@ -98,7 +98,7 @@ export const start = async ({ url, device = 'high' }) => {
   const cores = d.cores && d.cores < os.cpus().length ? `0-${d.cores - 1}` : null;
   let bin = CHROME;
   if (cores) { bin = path.join(os.tmpdir(), `epic-chrome-${d.cores}.sh`); fs.writeFileSync(bin, `#!/bin/bash\nexec taskset -c ${cores} ${JSON.stringify(CHROME)} "$@"\n`, { mode: 0o755 }); }
-  const browser = await puppeteer.launch({ executablePath: bin, args, handleSIGTERM: false, handleSIGINT: false, protocolTimeout: 170000 });
+  const browser = await puppeteer.launch({ executablePath: bin, args, handleSIGTERM: false, handleSIGINT: false, protocolTimeout: +(process.env.EPIC_WAIT || 170000) });
   return { browser, front, device, d, url, stop: async () => { await browser.close().catch(() => {}); front.stop(); } };
 };
 

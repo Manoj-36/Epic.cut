@@ -308,7 +308,7 @@ export class Compositor {
   }
 
   /** Runs a named effect over a texture and returns the result. */
-  private effect(id: string, amount: number, src: Tex, time: number, tag: string): Tex {
+  private effect(id: string, amount: number, src: Tex, time: number, tag: string, tones?: [string, string]): Tex {
     const e = EFFECTS.find((x) => x.id === id);
     if (!e || amount <= 0) return src;
     const gl = this.gl;
@@ -321,6 +321,7 @@ export class Compositor {
     gl.uniform1i(p.u.u_tex, 0); gl.uniform1i(p.u.u_blur, 1);
     gl.uniform1f(p.u.k, amount); gl.uniform1f(p.u.t, time);
     gl.uniform2f(p.u.u_res, src.w, src.h);
+    if (p.u.u_two) { gl.uniform1f(p.u.u_two, tones ? 1 : 0); if (tones) { gl.uniform3fv(p.u.u_c1, hex(tones[0])); gl.uniform3fv(p.u.u_c2, hex(tones[1])); } }
     this.draw(p, FULL);
     return f;
   }
@@ -402,7 +403,7 @@ export class Compositor {
     if (c.chroma.on) { gl.uniform4f(u.u_key, ...hex(c.chroma.color), c.chroma.similarity); gl.uniform1f(u.u_keyS, c.chroma.smooth); }
     const m = o.full ? 0 : MASKS.indexOf(c.mask.shape);
     gl.uniform1i(u.u_mask, m);
-    if (m > 0) { gl.uniform4f(u.u_mbox, c.mask.x, c.mask.y, c.mask.w, c.mask.h); gl.uniform3f(u.u_mopt, c.mask.rotation, c.mask.feather, c.mask.invert ? 1 : 0); gl.uniform1f(u.u_asp, w / h); }
+    if (m > 0) { gl.uniform4f(u.u_mbox, c.mask.x, c.mask.y, c.mask.w, c.mask.h); gl.uniform3f(u.u_mopt, c.mask.rotation, c.mask.feather, c.mask.invert ? 1 : 0); gl.uniform1f(u.u_asp, w / h); gl.uniform1f(u.u_round, c.mask.round ?? 0); }
     gl.uniform4f(u.u_reveal, po.reveal[0] ? po.reveal[0] : -0.1, po.reveal[1] ? po.reveal[1] : -0.1, po.reveal[2] < 1 ? po.reveal[2] : 1.1, po.reveal[3] < 1 ? po.reveal[3] : 1.1);
     this.draw(p, this.box(po, w, h, W, H));
   }
@@ -470,7 +471,7 @@ export class Compositor {
       const bare = { ...c, adjust: ZERO, grade: undefined, blend: 'normal' as const, filter: '', mask: { ...c.mask, shape: 'none' as const } };
       this.layer(tex, bare, { ...po, cx: 0.5, cy: 0.5, sx: 1, sy: 1, rot: 0, opacity: 1, reveal: [0, 0, 1, 1] }, f.w, f.h, f.w, f.h, time, { rotation, cut });
       tex = f; rotation = 0; usedCut = null;
-      if (fx) tex = this.effect(c.effect, c.effectAmount, tex, time, c.id + ':a');
+      if (fx) tex = this.effect(c.effect, c.effectAmount, tex, time, c.id + ':a', c.tones);
       if (po.blur > 0) tex = this.effect('blur', po.blur, tex, time, c.id + ':b');
       if (po.glitch > 0) tex = this.effect('glitch', po.glitch, tex, time, c.id + ':c');
       clip = { ...c, crop: { l: 0, t: 0, r: 0, b: 0 }, flipH: false, flipV: false, chroma: { ...c.chroma, on: false } };
@@ -655,7 +656,7 @@ export class Compositor {
         else if (c.kind === 'fx') {
           c = live(c, t - c.start);
           let tex: Tex = screen;
-          if (c.effect) tex = this.effect(c.effect, c.effectAmount * pose(c, t).opacity, tex, t - c.start, 'layer');
+          if (c.effect) tex = this.effect(c.effect, c.effectAmount * pose(c, t).opacity, tex, t - c.start, 'layer', c.tones);
           const out = this.fbo(screen.key === 'main' ? 'alt' : 'main', W, H);
           this.into(out); gl.disable(gl.BLEND);
           this.layer(tex, c, { cx: 0.5, cy: 0.5, sx: 1, sy: 1, rot: 0, opacity: 1, blur: 0, glitch: 0, reveal: [0, 0, 1, 1], letters: null }, W, H, W, H, t, { plain: true, full: true });

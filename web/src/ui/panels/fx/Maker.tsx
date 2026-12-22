@@ -1,0 +1,80 @@
+// "Make a template from a video": pick or link, wait, see what was found, use it. Shown in the Templates panel and over the home screen.
+import { useEffect, useRef, useState } from 'react';
+import { EFFECTS, FILTERS, TRANSITIONS } from '../../../core/catalog.ts';
+import { fmtTime } from '../../../core/model.ts';
+import type { Study, Template } from '../../../core/template.ts';
+import { Icon } from '../../icons.tsx';
+import { Btn } from '../../kit.tsx';
+import { toast, useStore } from '../../store.ts';
+import { FileBtn, Pic } from './PickMedia.tsx';
+import { closeMaker, layOut, rename, stopMaking, studyAsset, studyFile, studyLink, useMake, useMakeOpen } from './make.ts';
+import { usePreview } from './preview.ts';
+import { saveTemplate } from './saved.ts';
+import '../fx.css';
+
+export const many = (n: number, one: string, more = one + 's') => `${n} ${n === 1 ? one : more}`;
+const nameOf = (id: string) => TRANSITIONS.find((t) => t.id === id)?.name ?? id, fxName = (id: string) => EFFECTS.find((t) => t.id === id)?.name ?? id;
+const list = (v: string[]) => (v.length > 1 ? `${v.slice(0, -1).join(', ')} and ${v[v.length - 1]}` : v[0] ?? '');
+const tally = (v: string[]) => { const m = new Map<string, number>(); for (const x of v) m.set(x, (m.get(x) ?? 0) + 1); return [...m].sort((a, b) => b[1] - a[1]); };
+
+/** What the study found, in words a person would use. */
+export const findings = (s: Study, t: Template): { icon: string; text: string }[] => {
+  const out: { icon: string; text: string }[] = [], real = s.shots.filter((q) => !q.solid && q.same === undefined), cuts = s.shots.slice(1).filter((q) => q.same === undefined), layers = s.layers ?? [];
+  out.push({ icon: 'split', text: `${many(real.length, 'shot')} in ${fmtTime(s.duration)}, ${(real.reduce((a, q) => a + q.dur, 0) / Math.max(1, real.length)).toFixed(1)} seconds each on average` });
+  const kinds = tally(cuts.map((c) => c.trans)).map(([id, n]) => (id ? `${nameOf(id)}${n > 1 ? ` × ${n}` : ''}` : many(n, 'plain cut')));
+  if (kinds.length) out.push({ icon: 'transitions', text: kinds.slice(0, 6).join(', ') + (kinds.length > 6 ? ` and ${many(kinds.length - 6, 'more kind')}` : '') });
+  const rushes = s.shots.filter((q) => q.animIn && q.animIn !== 'fade').length; if (rushes) out.push({ icon: 'anim', text: `${many(rushes, 'shot')} sliding in from black` });
+  if (layers.length) {
+    // Panels fill the screen together; a picture that leaves room on every side stands on top.
+    const pip = layers.filter((l) => l.box.x - l.box.w / 2 > 0.02 && l.box.x + l.box.w / 2 < 0.98 && l.box.y - l.box.h / 2 > 0.02 && l.box.y + l.box.h / 2 < 0.98 && l.box.w * l.box.h < 0.92), panels = layers.length - pip.length, grows = pip.some((l, i) => i > 0 && l.box.w > pip[i - 1].box.w * 1.08);
+    out.push({ icon: 'overlay', text: list([...(panels ? [`Split screen with ${many(panels, 'panel')}`] : []), ...(pip.length ? [`${many(pip.length, 'picture')} on top of the main one${pip.some((l) => l.round > 0.05) ? ', with round corners' : ''}${grows ? ', growing from one to the next' : ''}`] : [])]) });
+  }
+  if (s.bpm) { const share = s.beatLock ?? 0; out.push({ icon: 'beats', text: `Music at ${s.bpm} beats a minute. ${share >= 0.6 ? 'The cuts follow the beat, so they can move to the beats of your song' : 'The cuts do not follow the beat'}` }); }
+  const moves = s.shots.filter((q) => Math.abs(q.zoom - 1) > 0.055 || Math.abs(q.dx) > 0.06 || Math.abs(q.dy) > 0.06).length, count = (f: (q: Study['shots'][0]) => unknown) => s.shots.filter(f).length, flash = s.shots.reduce((a, q) => a + q.flashes, 0);
+  const life = [moves && `${many(moves, 'shot')} with a zoom or pan`, count((q) => q.shaky) && many(count((q) => q.shaky), 'shaky shot'), count((q) => q.ramp) && many(count((q) => q.ramp), 'speed change'), count((q) => q.freeze) && many(count((q) => q.freeze), 'frozen picture'), flash && many(flash, 'flash', 'flashes')].filter((x): x is string => !!x); if (life.length) out.push({ icon: 'anim', text: list(life) });
+  const looks = tally([...s.shots, ...layers].flatMap((q) => [q.effect, q.look && 'mono']).concat((s.spans ?? []).map((x) => x.effect)).filter((x): x is string => !!x)).map(([id, n]) => `${id === 'mono' ? 'Black and white' : fxName(id)}${n > 1 ? ` × ${n}` : ''}`); if (looks.length) out.push({ icon: 'effects', text: `Looks: ${list(looks)}` });
+  const f = FILTERS.find((x) => x.id === t.filter); out.push({ icon: 'filters', text: f ? `Colours close to our filter ${f.name}` : Object.values(t.adjust).some(Boolean) ? 'A light colour change' : 'Natural colours' });
+  if (t.texts?.length) out.push({ icon: 'text', text: s.texts ? `${many(t.texts.length, 'text')}, with style and movement: ${list(t.texts.slice(0, 3).map((w) => `“${w.text.replace(/\s+/g, ' ').slice(0, 24)}”`))}${t.texts.length > 3 ? ' and more' : ''}` : `Words in ${many(t.texts.length, 'place')}, ready for yours` });
+  if (s.bars?.kind === 'color') out.push({ icon: 'crop', text: 'Bars along the edges' }); if (s.bars?.kind === 'blur') out.push({ icon: 'background', text: 'A blurred frame round the picture' });
+  return out;
+};
+/** What could not be copied, said plainly. */
+export const gaps = (s: Study): string[] => [...(s.notes ?? []), ...(s.texts ?? []).flatMap((x) => (x.note ? [`“${x.text.slice(0, 24)}”: ${x.note}`] : [])), ...((s.full ?? 0) > s.duration + 1 ? ['This video is long, so only the first 3 minutes were studied.'] : [])];
+
+const Screen = ({ t }: { t: Template }) => { const r = useRef<HTMLCanvasElement>(null); usePreview(r, 'template', t.id || 'new', true, t); return <div className="fx-screen" style={{ aspectRatio: t.ratio.replace(':', '/') }}><canvas ref={r} width={8} height={8} aria-label="The template with stand-in pictures" /></div>; };
+
+export const Maker = () => {
+  const m = useMake(), [link, setLink] = useState(''), videos = useStore((s) => (s.view === 'editor' ? s.project.assets : null))?.filter((a) => a.kind === 'video') ?? [];
+  const keep = (t: Template) => { const r = saveTemplate(t); if (!r.kept) toast('This browser will not keep the template after the page closes. Save it as a file too.'); return r.t; };
+  if (m.step === 'work') return (
+    <div className="fx-work" role="status"><p>{m.how === 'fetch' ? 'Reading the video from' : 'Studying'} <b>{m.name}</b></p><i className="fx-line"><i style={{ width: `${Math.max(3, m.at * 100)}%` }} /></i>
+      {m.how === 'study' && <p className="fx-small">{m.at < 0.6 ? 'Looking at every frame' : m.at < 0.9 ? 'Working out the edit' : 'Almost there'}. This happens on your device.</p>}<Btn onClick={stopMaking}>Stop</Btn></div>
+  );
+  if (m.step === 'found') { const no = gaps(m.s); return (
+    <div className="fx-found">
+      <Screen t={m.t} />
+      <input className="fx-name" value={m.t.name} aria-label="Template name" maxLength={60} onKeyDown={(e) => e.stopPropagation()} onChange={(e) => rename(e.target.value)} />
+      <ul>{findings(m.s, m.t).map((x) => <li key={x.text}><Icon n={x.icon} s={18} />{x.text}</li>)}</ul>
+      {no.length > 0 && <div className="fx-gaps"><h4>Not quite the same</h4><ul>{no.map((x) => <li key={x}><Icon n="info" s={18} />{x}</li>)}</ul></div>}
+      <div className="fx-acts"><Btn kind="primary" onClick={() => void layOut(keep(m.t))}>Use it now</Btn><Btn onClick={() => { const t = keep(m.t); toast(`${t.name} is saved under Mine.`); stopMaking(); }}>Save for later</Btn><Btn icon="close" title="Discard" onClick={stopMaking} /></div>
+      <p className="fx-small">The template holds only the edit. The video was not kept. Grain, glow and dark corners cannot be told from the footage itself, so they are left out.</p>
+    </div>
+  ); }
+  return (
+    <div className="fx-make">
+      {m.step === 'stopped' && <div className="fx-stopped" role="alert"><b>{m.title}</b><p>{m.text}</p></div>}
+      <FileBtn accept="video/*,.mp4,.mov,.webm,.mkv,.m4v" icon="upload" kind="primary" onFiles={(f) => studyFile(f[0])}>{m.step === 'stopped' ? 'Choose the saved video' : 'Choose a video'}</FileBtn>
+      {videos.length > 0 && <><p className="fx-small">Or one from this project:</p><div className="fx-strip">{videos.map((a) => <button type="button" key={a.id} title={a.name} aria-label={`Study ${a.name}`} onClick={() => studyAsset(a)}><Pic a={a} /></button>)}</div></>}
+      <form className="fx-link" onSubmit={(e) => { e.preventDefault(); if (link.trim()) { void studyLink(link); setLink(''); } }}><Icon n="link" s={18} /><input type="url" inputMode="url" autoComplete="off" placeholder="Or paste a link to a video file" aria-label="Link to a video file" value={link} onKeyDown={(e) => e.stopPropagation()} onChange={(e) => setLink(e.target.value)} /><button type="submit" disabled={!link.trim()}>Read it</button></form>
+      <p className="fx-small">Copy the style of an edit, not somebody's footage, music or words.</p>
+    </div>
+  );
+};
+
+/** The same steps over the home screen. */
+export const MakerDialog = () => {
+  const open = useMakeOpen(), box = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (!open) return; const was = document.activeElement as HTMLElement | null; box.current?.focus(); const k = (e: KeyboardEvent) => { if (e.key === 'Escape') closeMaker(); }; addEventListener('keydown', k); return () => { removeEventListener('keydown', k); was?.focus?.(); }; }, [open]);
+  if (!open) return null;
+  return <div className="xback" onPointerDown={(e) => { if (e.target === e.currentTarget) closeMaker(); }}><div className="fx-over" role="dialog" aria-modal="true" aria-labelledby="mk-h" tabIndex={-1} ref={box}><header><h2 id="mk-h">Make a template from a video</h2><Btn icon="close" title="Close" onClick={closeMaker} /></header><div className="fx-over-in"><p className="fx-small">Epic Cut finds the cuts, transitions, layers, looks, texts and beats of a finished video, and makes an edit you can fill with your own clips.</p><Maker /></div></div></div>;
+};

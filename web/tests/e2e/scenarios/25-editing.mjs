@@ -152,7 +152,7 @@ export default {
     await t.ev(async (s, id) => { const x = await epic.addExtra('lut', new File([s], 'swap.cube')); epic.editClip(id, (q) => { q.grade = { lut: { id: x.id, amount: 1 } }; }); }, cube((r, g, b) => [b, g, r]), cs[0].id); const one = await t.ev(() => T.look(1, 64, 36));
     const r = await t.ev(async (a) => {
       const T1 = await import('/src/ui/panels/Templates.tsx'), core = await import('/src/core/template.ts'), t = core.readTemplate(JSON.stringify(await T1.saveEdit()));
-      const q = { ...structuredClone(epic.get().project), id: 'other', files: [] }; q.tracks[0].clips = []; epic.load(q); const as = [q.assets.find((x) => x.id === a)]; const tables = await T1.bringTables(t); epic.edit((d) => core.applyTemplate(d, t, as, { tables })); await T.flush();
+      const q = { ...structuredClone(epic.get().project), id: 'other', files: [] }; q.tracks[0].clips = []; epic.load(q); const as = [q.assets.find((x) => x.id === a)]; const tables = await (await import('/src/ui/panels/fx/make.ts')).bringTables(t); epic.edit((d) => core.applyTemplate(d, t, as, { tables })); await T.flush();
       const c = epic.get().project; return { files: c.files.map((f) => f.name), lut: c.tracks[0].clips[0].grade?.lut.id === c.files[0]?.id, at: c.tracks[0].clips[0].in };
     }, a.id); t.check('the table came along', r.files.join() === 'swap' && r.lut, r);
     await t.ev(() => epic.edit((q) => { q.tracks[0].clips[0].in = 0; })); const two = await t.ev(() => T.look(1, 64, 36)); t.check('and colours the new clip the same way', two.cell.every((v, i) => Math.abs(v - one.cell[i]) < 4), [one.cell, two.cell]);

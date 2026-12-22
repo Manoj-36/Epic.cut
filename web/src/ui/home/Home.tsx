@@ -5,12 +5,15 @@ import { RATIOS, fmtTime } from '../../core/model.ts';
 import { Btn } from '../kit.tsx';
 import { Icon } from '../icons.tsx';
 import { toast, useStore } from '../store.ts';
+import { MakerDialog } from '../panels/fx/Maker.tsx';
+import { openMaker, studyFile, takeShared } from '../panels/fx/make.ts';
 import { Menu } from './Menu.tsx';
 import { applyUpdate, install, installed, isApple, startOffline, useInstall, useOfflineReady, useUpdate } from './offline.ts';
 import { backup } from './ProjectMenu.tsx';
 import { type Card, MEDIA, createProject, deleteProject, duplicateProject, freeSpace, openBackup, openProject, openSample, pickFiles, renameProject, sizeText, useShelf } from './storage.ts';
 
 void startOffline();
+void takeShared();
 
 const ago = (t: number) => { const m = (Date.now() - t) / 6e4; return m < 1 ? 'Just now' : m < 60 ? `${Math.floor(m)} min ago` : m < 1440 ? `${Math.floor(m / 60)} h ago` : m < 10080 ? `${Math.floor(m / 1440)} day${m < 2880 ? '' : 's'} ago` : new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); };
 
@@ -69,6 +72,11 @@ export const Home = () => {
           </div>
         </section>
 
+        <section className="like" aria-labelledby="like-h">
+          <div><h2 id="like-h">Make a template from a video</h2><p>Seen an edit you like? Pick the saved video. Its cuts, layers, looks, texts and beats become places for your own clips.</p></div>
+          <div className="like-go"><Btn kind="primary" icon="templates" disabled={busy} onClick={() => void pickFiles('video/*,.mp4,.mov,.webm,.mkv,.m4v', false).then((f) => { if (f[0]) { openMaker(); studyFile(f[0]); } })}>Pick a video</Btn><Btn kind="ghost" onClick={openMaker}>I have a link</Btn></div>
+        </section>
+
         {mode === 'memory' && ready && <p className="note"><Icon n="info" s={18} />This browser window does not let Epic Cut keep files. Your work lasts until you close it, so save a backup or export before you leave.</p>}
         {update && <p className="note"><Icon n="info" s={18} /><span>A new version of Epic Cut is ready.</span><Btn small onClick={applyUpdate}>Update</Btn></p>}
 
@@ -92,6 +100,7 @@ export const Home = () => {
           {tip && <p>In Safari, tap Share, then "Add to Home Screen". It opens full screen, works offline, and the iPhone keeps your projects longer.</p>}
         </footer>
       </div>
+      <MakerDialog />
     </div>
   );
 };

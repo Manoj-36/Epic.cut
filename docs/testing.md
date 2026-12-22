@@ -10,6 +10,8 @@ Three layers, all run from `web/`:
 
 `EPIC_BUGS=1 npx vitest run` also runs tests marked as bugs that are not fixed yet. They fail until the bug is fixed. Then change `bug('B-…', ` to `it(` so the test guards the fix.
 
+`node tests/browser/share.mjs VIDEO.mp4` sends a video into the built app through its share target. The test videos and scores of "Make a template from a video" are described in [template-from-video.md](template-from-video.md).
+
 ## The browser tests
 
 Once:

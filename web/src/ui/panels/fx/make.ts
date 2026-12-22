@@ -1,0 +1,127 @@
+// The way from a finished video to a template: pick, share or link a video, study it, keep only the edit.
+// The video is read where it lies. It never joins the project, is never copied to storage, and is let go when the study ends.
+import { useSyncExternalStore } from 'react';
+import type { Asset } from '../../../core/model.ts';
+import { type Study, type Template, applyTemplate, templateFrom } from '../../../core/template.ts';
+import { cubeOf } from '../../../core/carry.ts';
+import { createProject } from '../../home/storage.ts';
+import { isPhone } from '../../phone.ts';
+import { appBase } from '../../player.ts';
+import { addExtra, edit, get, player, set, toast } from '../../store.ts';
+
+export type Make =
+  | { step: 'idle' }
+  | { step: 'work'; name: string; at: number; how: 'study' | 'fetch' }
+  | { step: 'found'; s: Study; t: Template }
+  | { step: 'stopped'; title: string; text: string; pick: boolean }; // pick: choosing a file is the way on
+let state: Make = { step: 'idle' }, open = false, run = 0, stopNow: (() => void) | null = null;
+const subs = new Set<() => void>(), tell = () => { for (const f of subs) f(); }, sub = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
+const put = (m: Make) => { state = m; tell(); };
+export const useMake = () => useSyncExternalStore(sub, () => state);
+/** The same flow shown over the home screen. */
+export const useMakeOpen = () => useSyncExternalStore(sub, () => open);
+export const openMaker = () => { open = true; tell(); };
+export const closeMaker = () => { stopMaking(); open = false; tell(); };
+export const stopMaking = () => { run++; stopNow?.(); stopNow = null; put({ step: 'idle' }); };
+export const rename = (name: string) => { if (state.step === 'found') put({ ...state, t: { ...state.t, name } }); };
+
+const study = async (name: string, start: (progress: (at: number) => void) => Promise<Study> & { id: number }) => {
+  stopNow?.(); const mine = ++run; player.pause();
+  put({ step: 'work', name, at: 0, how: 'study' });
+  try {
+    await player.ready;
+    if (mine !== run) return;
+    const job = start((at) => { if (mine === run) put({ step: 'work', name, at, how: 'study' }); });
+    stopNow = () => void player.remote.call('cancel', [job.id]);
+    const s = await job;
+    if (mine === run) put({ step: 'found', s, t: templateFrom(s, `${name} style`, '') });
+  } catch (e) {
+    if (mine !== run) return;
+    const m = (e as Error).message; if (m === 'cancelled') put({ step: 'idle' }); else put({ step: 'stopped', title: 'This video could not be studied', text: /[.!]$/.test(m) ? m : `${m}.`, pick: true });
+  } finally { if (mine === run) stopNow = null; }
+};
+const bare = (n: string) => n.replace(/\.\w{2,4}$/, '').slice(0, 40) || 'Video';
+/** A file from the device. It is not added to the project. */
+export const studyFile = (f: File) => {
+  if (f.type && !f.type.startsWith('video/')) { put({ step: 'stopped', title: 'That is not a video', text: 'Choose the finished video whose edit you like.', pick: true }); return; }
+  void study(bare(f.name), (p) => player.remote.call<Study>('studyFile', [f, f.name, appBase()], p as never));
+};
+/** A video that is already in the project. */
+export const studyAsset = (a: Asset) => void study(bare(a.name), (p) => player.remote.call<Study>('study', [a.id, appBase()], p as never));
+
+// ---------- links ----------
+
+/** Sites that show videos but do not hand the file to other pages. For these nothing is asked of the network. */
+const SITES: [RegExp, string][] = [[/(^|\.)instagram\.com$/, 'Instagram'], [/(^|\.)(youtube\.com|youtu\.be)$/, 'YouTube'], [/(^|\.)tiktok\.com$/, 'TikTok'], [/(^|\.)(facebook\.com|fb\.watch)$/, 'Facebook'], [/(^|\.)(x\.com|twitter\.com)$/, 'X'], [/(^|\.)snapchat\.com$/, 'Snapchat'], [/(^|\.)vimeo\.com$/, 'Vimeo'], [/(^|\.)(sharechat\.com|mojapp\.in)$/, 'ShareChat'], [/(^|\.)pinterest\.\w+$|(^|\.)pin\.it$/, 'Pinterest']];
+const SAVE = 'Save the video to your phone first, with the app\'s own save or download button or a screen recording. Then choose the file here.';
+const LIMIT = 400 * 2 ** 20;
+/** Reads a pasted link. Only a link straight to a video file can be fetched, and only when its site lets web pages read it. */
+export const studyLink = async (text: string) => {
+  let url: URL; try { url = new URL(/^[a-z]+:\/\//i.test(text.trim()) ? text.trim() : `https://${text.trim()}`); if (!/^https?:$/.test(url.protocol) || !url.hostname.includes('.')) throw 0; } catch { put({ step: 'stopped', title: 'That is not a link', text: 'Paste a whole address, or choose a file.', pick: true }); return; }
+  const site = SITES.find(([r]) => r.test(url.hostname))?.[1];
+  if (site) { put({ step: 'stopped', title: `${site} does not hand its videos to other apps`, text: SAVE, pick: true }); return; }
+  stopNow?.(); const mine = ++run; put({ step: 'work', name: url.hostname, at: 0, how: 'fetch' });
+  const r = await fetchFile(url.href, (at) => { if (mine === run) put({ step: 'work', name: url.hostname, at, how: 'fetch' }); });
+  if (mine !== run) return;
+  if (r instanceof Blob) { const n = decodeURIComponent(url.pathname.split('/').pop() || 'video.mp4'); studyFile(new File([r], n, { type: r.type.startsWith('video/') ? r.type : 'video/mp4' })); return; }
+  put({
+    host: { step: 'stopped', title: 'Links cannot be opened on this page', text: 'The page Epic Cut runs in here does not let it read from other addresses. Save the video first, then choose the file.', pick: true },
+    page: { step: 'stopped', title: 'This link opens a page, not a video file', text: SAVE, pick: true },
+    big: { step: 'stopped', title: 'This video is too large to read from a link', text: 'Save it on this device, then choose the file.', pick: true },
+    closed: { step: 'stopped', title: 'The video could not be read from this link', text: 'Its site does not let other web pages read it, or there is no connection. Save the video first, then choose the file.', pick: true },
+  }[r] as Make);
+};
+/**
+ * The app itself may only talk to its own address (see vite.config.ts), and that stays so. A link is read by link.html, a tiny page with
+ * its own rules in a closed frame: it can reach the web but not the app, its storage or any file of the person. It gets
+ * the address and hands back bytes, nothing else.
+ */
+const fetchFile = (href: string, progress: (v: number) => void) => new Promise<Blob | 'host' | 'page' | 'big' | 'closed'>((ok) => {
+  const fr = document.createElement('iframe'); fr.setAttribute('sandbox', 'allow-scripts'); fr.hidden = true; fr.title = 'Reads one video from a link'; fr.referrerPolicy = 'no-referrer';
+  let up = false;
+  const end = (v: Blob | 'host' | 'page' | 'big' | 'closed') => { clearTimeout(timer); removeEventListener('message', hear); fr.remove(); if (stopNow === stop) stopNow = null; ok(v); };
+  const stop = () => end('closed'), timer = setTimeout(() => { if (!up) end('host'); }, 6000);
+  const hear = (e: MessageEvent) => {
+    if (e.source !== fr.contentWindow) return; const m = e.data as { ready?: boolean; at?: number; blob?: Blob; why?: string };
+    if (m.ready) { up = true; fr.contentWindow!.postMessage({ url: href, limit: LIMIT }, '*'); } else if (typeof m.at === 'number') progress(m.at); else if (m.blob instanceof Blob) end(m.blob); else end(m.why === 'host' || m.why === 'page' || m.why === 'big' ? m.why : 'closed');
+  };
+  addEventListener('message', hear); stopNow = stop;
+  fr.src = new URL('link.html', document.baseURI).href; document.body.append(fr);
+});
+
+// ---------- shared from another app ----------
+
+const SHARED = 'epic-share', SLOT = 'shared-video';
+/** The service worker puts a video that was shared to the installed app here for a moment. It is taken out before anything else happens. */
+export const takeShared = async () => {
+  if (!('caches' in globalThis)) return;
+  const asked = new URLSearchParams(location.search).has('shared');
+  if (asked) history.replaceState(null, '', location.pathname);
+  try {
+    if (!(await caches.has(SHARED))) return;
+    const hit = asked ? await (await caches.open(SHARED)).match(new URL(SLOT, document.baseURI).href) : undefined;
+    const blob = await hit?.blob(), name = decodeURIComponent(hit?.headers.get('x-name') ?? 'video.mp4'), text = hit?.headers.get('x-text');
+    await caches.delete(SHARED); // also clears what a closed page left behind
+    if (!asked) return;
+    set({ view: 'home' }); openMaker();
+    if (blob?.size) studyFile(new File([blob], name, { type: blob.type || 'video/mp4' })); else if (text) void studyLink(decodeURIComponent(text));
+  } catch { /* private window without storage */ }
+};
+
+// ---------- using it ----------
+
+/** Adds the colour tables a template brings to this project, unless they are there already. */
+export const bringTables = async (t: Template) => {
+  const to = new Map<string, string>();
+  for (const x of t.tables ?? []) { if (get().project.files.some((f) => f.id === x.id)) continue; const made = await addExtra('lut', new File([cubeOf(x)], `${x.name}.cube`)); if (made) to.set(x.id, made.id); }
+  return to;
+};
+/** Puts the template on the timeline with open places, in this project or in a new one when started from the home screen. */
+export const layOut = async (t: Template) => {
+  player.pause();
+  if (get().view === 'home') { const p = await createProject(t.ratio); edit((q) => { q.name = t.name; }); void p; }
+  const tables = await bringTables(t);
+  edit((p) => { applyTemplate(p, t, [], { tables }); p.template = t; });
+  player.seek(0); run++; put({ step: 'idle' }); open = false; tell();
+  set(isPhone() ? { sheet: 'templates' } : { panel: 'templates' });
+};

@@ -12,6 +12,7 @@ import { Mixer, RATE } from './mixer.ts';
 import { Cutout } from './cutout.ts';
 import { loadFonts, loadOwnFont } from './fonts.ts';
 import { readCube } from '../core/grade.ts';
+import { standIn } from './standin.ts';
 import { exportProject } from './export.ts';
 import { frameSize } from './sizes.ts';
 import { makeDemo } from './demo.ts';
@@ -85,7 +86,8 @@ export class Engine {
 
   late = 0;
   pics = (c: Clip, t: number): Picture | null => {
-    const m = this.medias.get(c.assetId!);
+    if (!c.assetId) return standIn(c);
+    const m = this.medias.get(c.assetId);
     if (!m) return null;
     if (m.info.kind === 'image') { m.used = performance.now(); if (!m.image) { void m.picture()?.then(() => { if (!playing) void still(); }); return this.held(m); } return this.photo(m, t - c.start); }
     const e = this.source(c);
@@ -528,7 +530,9 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
   scan: async (id, aid: string) => { await eng.needCutout(); const cut = eng.comp.cutout; return scanClip(eng.medias.get(aid)!, cut && ((c) => cut.look(c)), (v) => self.postMessage({ type: 'progress', id, value: v }), () => cancels.has(id)); },
   /** Source times between two moments of a file where the picture jumps to another shot. */
   cuts: async (id, aid: string, from: number, to: number) => cutsIn(eng.medias.get(aid)!, from, to, (v) => self.postMessage({ type: 'progress', id, value: v }), () => cancels.has(id)),
-  study: async (id, aid: string) => studyVideo(eng.medias.get(aid)!, (v) => self.postMessage({ type: 'progress', id, value: v }), () => cancels.has(id)),
+  study: async (id, aid: string, base: string) => studyVideo(eng.medias.get(aid)!, base, (v) => self.postMessage({ type: 'progress', id, value: v }), () => cancels.has(id)),
+  /** Studies a file that never becomes part of the project: it is read where it lies, and nothing of it is kept. */
+  studyFile: async (id, blob: Blob, name: string, base: string) => { const m = await Media.open(blob, name); try { return await studyVideo(m, base, (v) => self.postMessage({ type: 'progress', id, value: v }), () => cancels.has(id)); } finally { m.close(); } },
 };
 
 let answer: ReturnType<typeof askPage> | null = null;

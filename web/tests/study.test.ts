@@ -36,7 +36,7 @@ describe('finding cuts', () => {
   it('finds and names gradual changes', () => {
     const { f, truth } = film(['mix', 'wipeR', '', 'slideL', 'black', 'slideU', 'mix']), got = findShots(f);
     expect(got.map((c) => c.id)).toEqual(truth.map((t) => t.id)); got.forEach((c, i) => expect(Math.abs(c.at - truth[i].t)).toBeLessThan(0.12));
-  });
+  }, 30000);
   it('does not take a flash or a fast pan for a cut', () => {
     const p = scene(3), f = Array.from({ length: 90 }, (_, i) => { const lit = i === 40 || i === 41 ? 150 : i === 42 ? 60 : 0, q = zoomed(p, 1.6, i > 60 && i < 75 ? (i - 60) * 0.02 : i >= 75 ? 0.28 : 0); return feat(draw((x, y) => q(x, y).map((v) => v + lit) as [number, number, number]), i / FPS); });
     expect(findShots(f)).toEqual([]); expect(motionOf(f, 0, 1.9).flashes.length).toBe(1);

@@ -1,43 +1,51 @@
-// Studies a finished video on the device and describes how it was cut. This file walks through the
-// video as fast as it decodes and keeps tiny copies of the frames; shots.ts makes sense of them.
-// Nothing leaves the device and no outside model is used.
+// Studies a finished video on the device and describes how it was cut. This file walks through the video once, as fast
+// as it decodes, and keeps small copies of the frames (frames.ts). describe.ts makes sense of them, with shots.ts for
+// cuts and moves, layers.ts for pictures that share the screen, looks.ts for looks and fades. ai/text reads the words.
+// Nothing leaves the device, nothing is written anywhere, and no outside model is used here.
 import type { Media } from './media.ts';
 import { FrameSource } from './media.ts';
 import { Peaks } from './analyze.ts';
-import { D, type Bars, type Detail, type Feat, S, barsOf, feat, findShots, gradeOf, motionOf, nearestLook, wordsOf } from './shots.ts';
+import { type Big, type Moment, bigOf, greys, moment, smallSize } from './frames.ts';
+import { describe } from './describe.ts';
+import { D, type Bars, type Cut, type Detail, type Feat, S, barsOf, feat, wordsOf } from './shots.ts';
 import { AudioSampleSink, type EncodedPacket } from 'mediabunny';
-import type { Study, StudyShot } from '../core/template.ts';
+import { type Study, beatShare } from '../core/template.ts';
+import type { FoundText, TextOptions, TextStudyLike } from '../ai/text/types.ts';
 
 export const STUDY_MAX = 180; // seconds; longer videos are studied up to here
+const BIG = 480; // width of the larger looks, and of the pictures the reader of words gets
 type Img = VideoFrame | ImageBitmap;
 type Ctx = OffscreenCanvasRenderingContext2D;
 
-/** Draws a frame upright into a square, leaving out the bars. */
-const put = (x: Ctx, img: Img, rotation: number, X: number, Y: number, side: number, bars: Bars) => {
-  const w = side / (1 - 2 * bars.left), h = side / (1 - 2 * bars.top);
+/** The part that reads words. When it is not in this build, words are only found by their place. */
+const reader = Object.values(import.meta.glob('../ai/text/index.ts'))[0] as (() => Promise<{ TextStudy: new (o: TextOptions) => TextStudyLike }>) | undefined;
+
+/** Draws a frame upright into a box, leaving out the bars. */
+const put = (x: Ctx, img: Img, rotation: number, X: number, Y: number, W: number, H: number, bars: Bars) => {
+  const w = W / (1 - 2 * bars.left), h = H / (1 - 2 * bars.top);
   x.save();
-  x.beginPath(); x.rect(X, Y, side, side); x.clip();
-  x.translate(X + side / 2, Y + side / 2); x.rotate((rotation * Math.PI) / 180);
+  x.beginPath(); x.rect(X, Y, W, H); x.clip();
+  x.translate(X + W / 2, Y + H / 2); x.rotate((rotation * Math.PI) / 180);
   if (rotation % 180) x.drawImage(img, -h / 2, -w / 2, h, w); else x.drawImage(img, -w / 2, -h / 2, w, h);
   x.restore();
 };
 /** Small copies are collected on one sheet and read back together, because each read makes the graphics chip wait. */
 export class Sheet {
   private x: Ctx; private ts: number[] = [];
-  constructor(private side: number, private cols: number, private rows: number, private out: (d: Uint8ClampedArray, t: number) => void) {
-    this.x = new OffscreenCanvas(side * cols, side * rows).getContext('2d', { alpha: false })!;
+  constructor(private w: number, private h: number, private cols: number, private rows: number, private out: (d: Uint8ClampedArray, t: number) => void) {
+    this.x = new OffscreenCanvas(w * cols, h * rows).getContext('2d', { alpha: false, willReadFrequently: rows * cols === 1 })!;
     this.x.imageSmoothingQuality = 'medium';
   }
-  add(img: Img, rotation: number, t: number, bars: Bars) { const i = this.ts.length; put(this.x, img, rotation, (i % this.cols) * this.side, Math.floor(i / this.cols) * this.side, this.side, bars); this.ts.push(t); if (this.ts.length === this.cols * this.rows) this.read(); }
+  add(img: Img, rotation: number, t: number, bars: Bars) { const i = this.ts.length; put(this.x, img, rotation, (i % this.cols) * this.w, Math.floor(i / this.cols) * this.h, this.w, this.h, bars); this.ts.push(t); if (this.ts.length === this.cols * this.rows) this.read(); }
   read() {
     if (!this.ts.length) return;
-    const W = this.side * this.cols, d = this.x.getImageData(0, 0, W, this.side * Math.ceil(this.ts.length / this.cols)).data, one = new Uint8ClampedArray(this.side * this.side * 4);
-    this.ts.forEach((t, i) => { const X = (i % this.cols) * this.side, Y = Math.floor(i / this.cols) * this.side; for (let y = 0; y < this.side; y++) one.set(d.subarray(((Y + y) * W + X) * 4, ((Y + y) * W + X + this.side) * 4), y * this.side * 4); this.out(one, t); });
+    const { w, h, cols } = this, W = w * cols, d = this.x.getImageData(0, 0, W, h * Math.ceil(this.ts.length / cols)).data;
+    if (cols === 1) this.ts.forEach((t, i) => this.out(d.subarray(i * w * h * 4, (i + 1) * w * h * 4), t));
+    else { const one = new Uint8ClampedArray(w * h * 4); this.ts.forEach((t, i) => { const X = (i % cols) * w, Y = Math.floor(i / cols) * h; for (let y = 0; y < h; y++) one.set(d.subarray(((Y + y) * W + X) * 4, ((Y + y) * W + X + w) * 4), y * w * 4); this.out(one, t); }); }
     this.ts = [];
   }
 }
 export const NONE: Bars = { kind: 'none', top: 0, left: 0 };
-const grey = (d: Uint8ClampedArray) => { const g = new Uint8Array(D * D); for (let i = 0; i < g.length; i++) g[i] = (d[i * 4] * 54 + d[i * 4 + 1] * 183 + d[i * 4 + 2] * 19) >> 8; return g; };
 
 /** Plays every packet through the decoder once, in order. */
 export const walk = async (m: Media, end: number, each: (f: VideoFrame, t: number) => void, cancelled: () => boolean, from = 0) => {
@@ -62,45 +70,38 @@ export const walk = async (m: Media, end: number, each: (f: VideoFrame, t: numbe
   } finally { if (dec.state !== 'closed') dec.close(); }
 };
 
-export const studyVideo = async (m: Media, progress: (v: number) => void, cancelled: () => boolean): Promise<Study> => {
+export const studyVideo = async (m: Media, base: string, progress: (v: number) => void, cancelled: () => boolean): Promise<Study> => {
   if (!m.packets) throw new Error('Choose a video to study.');
   const { duration, rotation, width, height } = m.info, dur = Math.min(duration, STUDY_MAX);
   if (dur < 1) throw new Error('This video is too short to study.');
+  const stop = () => { if (cancelled()) throw new Error('cancelled'); };
 
   // A first look at a few moments finds black bars or a blurred frame round the picture.
-  const looks: Uint8Array[] = [], src = new FrameSource(m, 1), first = new Sheet(D, 4, 2, (d) => looks.push(grey(d)));
-  try { for (let i = 0; i < 8; i++) { if (cancelled()) throw new Error('cancelled'); const t = (dur * (i + 0.5)) / 8; await src.exact(t); const b = src.best(t); if (b) first.add(b.img, rotation, t, NONE); } } finally { src.close(); }
+  const looks: Uint8Array[] = [], src = new FrameSource(m, 1), first = new Sheet(D, D, 4, 2, (d) => looks.push(greys(d, D, D)));
+  try { for (let i = 0; i < 8; i++) { stop(); const t = (dur * (i + 0.5)) / 8; await src.exact(t); const b = src.best(t); if (b) first.add(b.img, rotation, t, NONE); } } finally { src.close(); }
   first.read();
   const bars = barsOf(looks);
-  progress(0.05);
+  progress(0.04);
 
-  const f: Feat[] = [], ds: Detail[] = [], step = 1 / 31, small = new Sheet(S, 8, 4, (d, t) => f.push(feat(d, t))), big = new Sheet(D, 4, 2, (d, t) => ds.push({ t, g: grey(d) }));
-  let next = -1, nextBig = -1, told = 0;
+  const text = reader ? await reader().then((r) => new r.TextStudy({ width, height, duration: dur, fps: m.info.fps, base }), () => null) : null;
+  const wide = width * (1 - 2 * bars.left), high = height * (1 - 2 * bars.top), z = smallSize(wide / high), bh = Math.max(64, Math.round((BIG * high) / wide / 2) * 2), th = Math.max(64, Math.round((BIG * height) / width / 2) * 2);
+  const f: Moment[] = [], big: Big[] = [], ds: Detail[] = [], step = 1 / 31;
+  const small = new Sheet(z.w, z.h, 1, 12, (d, t) => f.push(moment(d, z, t, f[f.length - 1]))), large = new Sheet(BIG, bh, 1, 1, (d, t) => { big.push(bigOf(greys(d, BIG, bh), BIG, bh, t)); }), words = text ? null : new Sheet(D, D, 4, 2, (d, t) => ds.push({ t, g: greys(d, D, D) }));
+  const page = text ? new OffscreenCanvas(BIG, th) : null, px = page?.getContext('2d', { alpha: false, willReadFrequently: true });
+  let next = -1, nextBig = -1, nextWords = -1, told = 0;
   await walk(m, dur, (img, t) => {
-    if (t < next) return;
-    next = Math.max(t, next < 0 ? t : next) + step * 0.98 - 0.002;
-    small.add(img, rotation, t, bars);
-    if (t >= nextBig) { nextBig = t + 0.19; big.add(img, rotation, t, NONE); }
-    if (t - told > 0.4) { told = t; progress(0.05 + (t / dur) * 0.75); }
+    if (t >= next) {
+      next = Math.max(t, next < 0 ? t : next) + step * 0.98 - 0.002;
+      small.add(img, rotation, t, bars);
+      if (t >= nextBig) { nextBig = t + 0.12; large.add(img, rotation, t, bars); }
+      if (words && t >= nextWords) { nextWords = t + 0.19; words.add(img, rotation, t, NONE); }
+    }
+    if (text && page && text.wants(t)) { put(px!, img, rotation, 0, 0, BIG, th, NONE); text.push(page, t); }
+    if (t - told > 0.4) { told = t; progress(0.04 + (t / dur) * (text ? 0.56 : 0.74)); }
   }, cancelled);
-  small.read(); big.read();
+  small.read(); words?.read();
   if (f.length < 8) throw new Error('This video is too short to study.');
-
-  const asp = (width * (1 - 2 * bars.left)) / (height * (1 - 2 * bars.top)), cuts = findShots(f, asp);
-  progress(0.86);
-  const edges = [0, ...cuts.map((c) => c.at), dur], shots: StudyShot[] = [];
-  for (let s = 0; s + 1 < edges.length; s++) {
-    if (cancelled()) throw new Error('cancelled');
-    const pre = s ? cuts[s - 1] : null, post = cuts[s];
-    const a = edges[s] + (pre ? pre.dur / 2 : 0), b = edges[s + 1] - (post ? post.dur / 2 + 0.02 : 0), q = motionOf(f, a, b, asp);
-    const px = f.filter((x) => x.t >= a && x.t <= b), hop = Math.max(1, Math.floor(px.length / 6)), g = gradeOf((px.length ? px : [f[0]]).filter((_, i) => i % hop === 0).map((x) => x.rgb));
-    shots.push({ dur: edges[s + 1] - edges[s], trans: pre?.id ?? '', transDur: pre?.dur ?? 0, zoom: q.zoom, dx: q.dx, dy: q.dy, shaky: q.shaky, still: q.still, flashes: q.flashes.length, flashAt: q.flashes.map((t) => t + a - edges[s]), ramp: q.ramp, luma: g.luma, contrast: g.sd, sat: g.sat, warm: g.warm, tint: g.tint });
-    if (s % 6 === 5) await new Promise((r) => setTimeout(r));
-  }
-  const grade = nearestLook(gradeOf(f.filter((_, i) => i % Math.max(1, Math.floor(f.length / 120)) === 0).map((x) => x.rgb)));
-  progress(0.92);
-  const words = wordsOf(ds, cuts, width / height);
-  progress(0.95);
+  stop();
 
   let bpm = 0, beats: number[] = [];
   if (m.audio && (await m.audio.canDecode().catch(() => false))) {
@@ -108,12 +109,21 @@ export const studyVideo = async (m: Media, progress: (v: number) => void, cancel
     let n = 0;
     for await (const s of new AudioSampleSink(m.audio).samples(0, dur)) {
       const l = new Float32Array(s.numberOfFrames); s.copyTo(l, { planeIndex: 0, format: 'f32-planar' }); s.close(); pk.push(l, l);
-      if (++n % 200 === 0) { if (cancelled()) throw new Error('cancelled'); await new Promise((r) => setTimeout(r)); }
+      if (++n % 200 === 0) { stop(); await new Promise((r) => setTimeout(r)); }
     }
     ({ bpm, beats } = pk.beats());
   }
+  const past = text ? 0.62 : 0.84; progress(past);
+  await new Promise((r) => setTimeout(r)); stop();
+  const o = describe({ f, big, z, width, height, duration: dur, bars });
+  progress(past + 0.06);
+  let texts: FoundText[] | undefined;
+  if (text) texts = await text.finish((v) => progress(past + 0.06 + v * (0.94 - past)), cancelled).catch((e: Error) => { if (e.message === 'cancelled') throw e; return undefined; });
+  stop();
+  const joins: Cut[] = []; let at = 0; for (const [i, q] of o.shots.entries()) { if (i) joins.push({ at, id: q.trans, dur: q.transDur, a: 0, b: 0 }); at += q.dur; }
+  const all = { ...o, full: duration, bpm, beats, ...(texts ? { texts } : { words: wordsOf(ds, joins, width / height) }) };
   progress(1);
-  return { duration: dur, full: duration, width, height, shots, bpm, beats, bars, words, look: grade };
+  return { ...all, beatLock: beatShare(all) };
 };
 
 export interface Scan { t: number[]; sharp: number[]; motion: number[]; luma: number[]; people: number[]; cx: number[]; cy: number[] }
@@ -124,7 +134,7 @@ export const scanClip = async (m: Media, look: ((c: OffscreenCanvas) => { share:
   const dur = m.info.duration, gap = Math.max(0.4, dur / 240);
   let last: Feat | null = null, shot = 0;
   const see = (img: Img, t: number) => {
-    put(x, img, m.image ? 0 : m.info.rotation, 0, 0, side, NONE);
+    put(x, img, m.image ? 0 : m.info.rotation, 0, 0, side, side, NONE);
     tiny.drawImage(cv, 0, 0, S, S);
     const f = feat(tiny.getImageData(0, 0, S, S).data, t), p = look?.(cv) ?? { share: 0, cx: 0.5, cy: 0.5 };
     let d = 0; if (last) for (let i = 0; i < f.g.length; i++) d += Math.abs(f.g[i] - last.g[i]);
