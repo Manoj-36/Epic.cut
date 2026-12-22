@@ -68,7 +68,7 @@ self.onmessage = (e: MessageEvent<Ask>) => {
   if (m.type === 'pictures') { for (const b of imgs) b.close(); imgs = m.imgs; key = m.key; made.clear(); if (m.base) void loadFonts(m.base).then(() => { if (comp) comp.fontEpoch++; }, () => {}); return; }
   let img: ImageBitmap | null = null;
   try {
-    comp ??= new Compositor(new OffscreenCanvas(m.w, m.h));
+    if (!comp) { comp = new Compositor(new OffscreenCanvas(m.w, m.h)); comp.small = true; }
     const [p, t] = project(m);
     comp.render(p, t, pics, m.w, m.h);
     img = comp.canvas.transferToImageBitmap();

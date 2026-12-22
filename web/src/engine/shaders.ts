@@ -5,6 +5,8 @@ export const QUAD = `#version 300 es
 in vec2 a; uniform mat3 u_m; out vec2 uv;
 void main(){ uv=a; vec3 p=u_m*vec3(a,1.); gl_Position=vec4(p.xy,0.,1.); }`;
 
+/** A fine, even pattern from -.5 to .5. Added in steps of one screen value it hides the steps in skies and other soft gradients. */
+export const DITHER = 'float dith(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))))-.5; }';
 const NOISE = `
 float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float noise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
@@ -14,8 +16,8 @@ vec2 mir(vec2 u){ return abs(mod(u+1.,2.)-1.); }
 vec3 hue(float h){ return clamp(abs(mod(h*6.+vec3(0,4,2),6.)-3.)-1.,0.,1.); }
 float luma(vec3 c){ return dot(c,vec3(.2126,.7152,.0722)); }`;
 
-/** Draws one layer: crop, flip, colour, key, cut-out, mask, opacity. Two parts are only compiled in when asked for:
- *  TABLE looks every colour up in a baked table (core/grade.ts), BACK mixes with a copy of the picture underneath. */
+/** Draws one layer: crop, flip, colour, key, cut-out, mask, opacity. Three parts are only compiled in when asked for:
+ *  LOOK looks every colour up in the table of a filter (core/recipes.ts), TABLE in the baked table of a clip's own grade (core/grade.ts), BACK mixes with a copy of the picture underneath. */
 export const LAYER = `#version 300 es
 precision highp float;
 in vec2 uv; out vec4 o;
@@ -24,12 +26,15 @@ uniform vec4 u_crop; uniform vec2 u_flip; uniform float u_rot;
 uniform float u_op, u_time;
 uniform vec4 u_a, u_b, u_c; // exposure contrast saturation temp | tint highlights shadows fade | vignette sharpen grain mono
 uniform vec3 u_sh, u_hi;
-uniform bool u_adj, u_cutOn, u_keyOn, u_vigCanvas;
+uniform bool u_adj, u_soft, u_cutOn, u_keyOn, u_vigCanvas;
 uniform vec4 u_key; uniform float u_keyS; // rgb + similarity
 uniform int u_mask; uniform vec4 u_mbox; uniform vec3 u_mopt; uniform float u_asp,u_round; // centre+size | rotation feather invert
 uniform vec4 u_reveal; uniform float u_lift; // 1 for the darken blend, where clear must act as white
 #ifdef TABLE
 uniform highp sampler3D u_lut; uniform float u_lutK;
+#endif
+#ifdef LOOK
+uniform highp sampler3D u_look; uniform float u_lookK;
 #endif
 #ifdef BACK
 uniform sampler2D u_back; uniform int u_mode;
@@ -43,6 +48,7 @@ vec3 over(vec3 b,vec3 s){
 }
 #endif
 ${NOISE}
+${DITHER}
 vec2 chroma(vec3 c){ return vec2(-.169*c.r-.331*c.g+.5*c.b, .5*c.r-.419*c.g-.081*c.b); }
 vec2 R(vec2 q){ return u_rot<.5?q:u_rot<1.5?vec2(q.y,1.-q.x):u_rot<2.5?1.-q:vec2(1.-q.y,q.x); }
 float sdHeart(vec2 p){ p.x=abs(p.x); p.y=-p.y+.5; if(p.y+p.x>1.) return length(p-vec2(.25,.75))-sqrt(2.)/4.; return sqrt(min(dot(p-vec2(0,1),p-vec2(0,1)),dot(p-.5*max(p.x+p.y,0.),p-.5*max(p.x+p.y,0.))))*sign(p.x-p.y); }
@@ -72,6 +78,8 @@ void main(){
     for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ vec2 d=vec2(x,y)*mp; vec3 r=texture(u_tex,R(up+d)).rgb-s.rgb; float g=exp(-dot(r,r)*40.)*exp(-float(x*x+y*y)*.35); w+=g; v+=g*texture(u_cut,up+d).r; }
     al*=smoothstep(.35,.72,v/w);
   }
+  // Half a step of noise before the colour work grows with it, and so also hides the steps that were in the video itself.
+  if(u_soft) c+=dith(gl_FragCoord.yx+37.)/255.*step(1./255.,c)*step(c,vec3(254./255.));
   if(u_adj){
     c*=exp2(u_a.x*1.6);
     c*=vec3(1.+u_a.w*.22,1.+u_a.w*.02,1.-u_a.w*.24);
@@ -92,9 +100,13 @@ void main(){
     if(u_c.z>0.) c+=(hash(floor(gl_FragCoord.xy*.7)+fract(u_time*7.13)*91.)-.5)*u_c.z*.3;
     c=clamp(c,0.,1.);
   }
+#ifdef LOOK
+  c=mix(c,texture(u_look,clamp(c,0.,1.)*(32./33.)+.5/33.).rgb,u_lookK);
+#endif
 #ifdef TABLE
   c=mix(c,texture(u_lut,clamp(c,0.,1.)*(32./33.)+.5/33.).rgb,u_lutK);
 #endif
+  if(u_soft) c=clamp(c+dith(gl_FragCoord.xy)/255.,0.,1.);
   if(u_mask>0){
     vec2 p=(uv-.5-u_mbox.xy)*vec2(u_asp,1.); p=p*rot(radians(u_mopt.x));
     vec2 b=u_mbox.zw*vec2(u_asp,1.)*.5; float d;
@@ -112,7 +124,7 @@ void main(){
 #endif
   o=vec4(c,1.)*al*u_op; o.rgb+=u_lift*(1.-o.a);
 }`;
-export const layerSource = (table: boolean, back: boolean) => LAYER.replace('precision highp float;', `precision highp float;${table ? '\n#define TABLE' : ''}${back ? '\n#define BACK' : ''}`);
+export const layerSource = (table: boolean, back: boolean, look = false) => LAYER.replace('precision highp float;', `precision highp float;${table ? '\n#define TABLE' : ''}${look ? '\n#define LOOK' : ''}${back ? '\n#define BACK' : ''}`);
 
 export const COPY = `#version 300 es
 precision mediump float; in highp vec2 uv; out vec4 o; uniform sampler2D u_tex; uniform float u_dim;
