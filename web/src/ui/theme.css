@@ -26,6 +26,8 @@
 @media (max-width: 860px), (pointer: coarse) { :root { --tap: 44px; --f3: 14px; } }
 
 * { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
+/* Shown inside another app's page, an iPhone does not tell where its round corners and home bar are. */
+.framed { --sab: max(env(safe-area-inset-bottom, 0px), 22px); }
 html, body, #root { height: 100%; margin: 0; background: var(--bg); color: var(--ink); overflow: hidden; overscroll-behavior: none; }
 body { -webkit-user-select: none; user-select: none; -webkit-text-size-adjust: 100%; }
 h1, h2, h3, p { margin: 0; } h2 { font-size: var(--f4); font-weight: 620; } h3 { font-size: var(--f3); font-weight: 600; }

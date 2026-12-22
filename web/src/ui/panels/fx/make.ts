@@ -47,7 +47,8 @@ const study = async (name: string, start: (progress: (at: number) => void) => Pr
     const m = (e as Error).message; if (m === 'cancelled') put({ step: 'idle' }); else put({ step: 'stopped', title: 'This video could not be studied', text: /[.!]$/.test(m) ? m : `${m}.`, pick: true });
   } finally { if (mine === run) stopNow = null; }
 };
-const bare = (n: string) => n.replace(/\.\w{2,4}$/, '').slice(0, 40) || 'Video';
+/** Names made by a machine, such as "lv_7575832895592369413_20261127", are of no use to anybody. */
+const bare = (n: string) => { const s = n.replace(/\.\w{2,4}$/, ''); return !s || /\d{6}|^(img|vid|video|mov|dsc)?[\W_\d]*$/i.test(s) ? 'My reel' : s.slice(0, 40); };
 /** A file from the device. It is not added to the project. */
 export const studyFile = (f: File) => {
   if (f.type && !f.type.startsWith('video/')) { put({ step: 'stopped', title: 'That is not a video', text: 'Choose the finished video whose edit you like.', pick: true }); return; }

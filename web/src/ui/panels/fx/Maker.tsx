@@ -74,8 +74,8 @@ export const Maker = () => {
       <input className="fx-name" value={m.t.name} aria-label="Template name" maxLength={60} onKeyDown={(e) => e.stopPropagation()} onChange={(e) => rename(e.target.value)} />
       <ul>{findings(m.s, m.t).map((x) => <li key={x.text}><Icon n={x.icon} s={18} />{x.text}</li>)}</ul>
       {no.length > 0 && <div className="fx-gaps"><h4>Not quite the same</h4><ul>{no.map((x) => <li key={x}><Icon n="info" s={18} />{x}</li>)}</ul></div>}
-      <div className="fx-acts"><Btn kind="primary" onClick={() => void layOut(keep(m.t))}>Use it now</Btn><Btn onClick={() => { const t = keep(m.t); toast(`${t.name} is saved under Mine.`); stopMaking(); }}>Save for later</Btn><Btn icon="close" title="Discard" onClick={stopMaking} /></div>
       <p className="fx-small">The template holds only the edit. The video was not kept. Grain, glow and dark corners cannot be told from the footage itself, so they are left out.</p>
+      <div className="fx-acts"><Btn kind="primary" onClick={() => void layOut(keep(m.t))}>Use it now</Btn><Btn onClick={() => { const t = keep(m.t); toast(`${t.name} is saved under Mine.`); stopMaking(); }}>Save for later</Btn><Btn icon="close" title="Discard" onClick={stopMaking} /></div>
     </div>
   ); }
   if (m.step === 'away') return <Away site={m.site} href={m.href} went={m.went} />;
