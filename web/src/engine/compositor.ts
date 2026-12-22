@@ -72,7 +72,7 @@ export class Compositor {
     for (const [n, f] of [['layer', LAYER], ['copy', COPY], ['grad', GRAD]] as const) this.prog(n, f);
   }
 
-  private reset() { this.progs.clear(); this.fbos.clear(); this.texs.clear(); this.pbo = null; this.glow = false; this.canvas.width = 1; }
+  private reset() { this.screen = null; this.progs.clear(); this.fbos.clear(); this.texs.clear(); this.pbo = null; this.glow = false; this.canvas.width = 1; }
 
   /** Compiles the big shaders ahead of time so the first transition or effect does not hitch. */
   warm() { this.prog('fx', FX); this.prog('trans', TRANS); this.prog('down', DOWN); this.prog('up', UP); }
@@ -146,13 +146,39 @@ export class Compositor {
     t.used = this.frame;
     if (t.key !== key && img) {
       this.bind(0, t.t);
-      // Same size again: reuse the storage. Video frames keep texImage2D, which browsers turn into a copy on the chip;
-      // the sub-image call may take the slow way through main memory for them.
-      if (t.w === w && t.h === h && !(typeof VideoFrame !== 'undefined' && img instanceof VideoFrame)) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, img as TexImageSource);
+      if (t.w === w && t.h === h && this.partly(t.t, img, w, h)) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, img as TexImageSource);
       else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img as TexImageSource);
       t.w = w; t.h = h; t.key = key;
     }
     return t;
+  }
+
+  private ways = new Map<string, boolean>();
+  /**
+   * Whether to refill a texture with texSubImage2D rather than texImage2D. For pictures and text that always wins.
+   * For video frames it depends on where the browser keeps them: a frame from the video chip is copied fastest by
+   * texImage2D, one decoded by the processor can be five times faster through texSubImage2D. So each kind of frame
+   * is timed once, the first time a second one of its size comes along.
+   */
+  private partly(t: WebGLTexture, img: NonNullable<Img>, w: number, h: number): boolean {
+    if (typeof VideoFrame === 'undefined' || !(img instanceof VideoFrame)) return true;
+    const kind = `${img.format}|${w}|${h}`, known = this.ways.get(kind);
+    if (known !== undefined) return known;
+    const gl = this.gl, px = new Uint8Array(4), f = this.fbo('time', 1, 1);
+    this.bind(0, t);
+    const time = (part: boolean) => {
+      let best = Infinity;
+      for (let i = 0; i < 2; i++) {
+        const a = performance.now();
+        if (part) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, img); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, f.f); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        best = Math.min(best, performance.now() - a);
+      }
+      return best;
+    };
+    const whole = time(false), part = time(true), r = part < whole * 0.8;
+    this.ways.set(kind, r);
+    return r;
   }
 
   private blur(src: WebGLTexture, w: number, h: number, amount: number, tag: string): Fbo {
@@ -390,18 +416,19 @@ export class Compositor {
     setTimeout(look, 12);
   }
 
-  /** Reads the canvas back, top row first. */
+  /** Reads the last picture back, top row first, without touching the canvas on screen. */
   read(w: number, h: number): Uint8ClampedArray<ArrayBuffer> {
-    const gl = this.gl, d = new Uint8ClampedArray(w * h * 4), row = new Uint8ClampedArray(w * 4);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    const gl = this.gl, d = new Uint8ClampedArray(w * h * 4), f = [...this.fbos.values()].find((x) => x.t === this.screen);
+    if (!f) return d;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, f.f);
     gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, d);
-    for (let a = 0, b = h - 1; a < b; a++, b--) { row.set(d.subarray(a * w * 4, (a + 1) * w * 4)); d.copyWithin(a * w * 4, b * w * 4, (b + 1) * w * 4); d.set(row, b * w * 4); }
+    const v = new Uint32Array(d.buffer); for (let i = 0; i < v.length; i++) v[i] |= 0xff000000; // opaque, as on screen
     return d;
   }
 
   /**
    * Draws the project at time t. Returns ids of clips whose picture was not ready.
-   * W and H are the size it is drawn at, outW and outH the size of the canvas. Keeping the canvas and stretching a
+   * W and H are the size it is drawn at, outW and outH the size of the canvas (0: leave the canvas alone, for read()). Keeping the canvas and stretching a
    * smaller drawing avoids new canvas memory each time the preview quality changes, which iPhones are slow to free.
    */
   render(p: Project, t: number, pics: Pictures, W: number, H: number, outW = W, outH = H): string[] {
@@ -409,7 +436,7 @@ export class Compositor {
     if (this.lost || gl.isContextLost()) return [];
     this.frame++;
     this.target = null;
-    if (this.canvas.width !== outW || this.canvas.height !== outH) { this.canvas.width = outW; this.canvas.height = outH; }
+    if (outW && (this.canvas.width !== outW || this.canvas.height !== outH)) { this.canvas.width = outW; this.canvas.height = outH; }
     this.W = W; this.H = H;
     const k = W / p.width;
     const missing: string[] = [];
@@ -478,10 +505,11 @@ export class Compositor {
         }
       }
     }
+    this.screen = screen.t;
+    if (!outW) return missing; // only wanted for read()
     const cp = this.prog('copy', COPY);
     this.into(null); gl.disable(gl.BLEND); gl.useProgram(cp.p); this.bind(0, screen.t); gl.uniform1i(cp.u.u_tex, 0); gl.uniform1f(cp.u.u_dim, 1);
     this.draw(cp, FLIP);
-    this.screen = screen.t;
     if (this.frame - this.swept >= 60 || this.texs.size > 24) this.sweep(p);
     return missing;
   }

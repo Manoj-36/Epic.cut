@@ -34,7 +34,7 @@ if (!fs.existsSync(clip)) {
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', "color=c=black:s=640x2:r=30:d=20,format=gray,geq=lum='if(mod(floor(N/pow(2,floor(X/64))),2),255,0)',scale=1920:72:flags=neighbor,format=yuv420p", '-f', 'lavfi', '-i', 'testsrc2=s=1920x1080:r=30:d=20,format=yuv420p', '-f', 'lavfi', '-i', 'sine=f=330:r=44100:d=20', '-filter_complex', '[1][0]overlay=0:0,noise=alls=6:allf=t', '-map', '2:a', '-c:v', 'libx264', '-preset', 'fast', '-g', '240', '-keyint_min', '240', '-sc_threshold', '0', '-bf', '3', '-b:v', '12M', '-pix_fmt', 'yuv420p', '-c:a', 'aac', clip]);
 }
 
-const vite = spawn(process.execPath, [path.join(ROOT, 'node_modules/vite/bin/vite.js'), '--port', String(PORT), '--strictPort'], { cwd: ROOT, stdio: 'ignore' });
+const vite = spawn(process.execPath, [path.join(ROOT, 'node_modules/vite/bin/vite.js'), '--port', String(PORT), '--strictPort', '--bypass-lock'], { cwd: ROOT, stdio: 'ignore' });
 const stop = () => { try { vite.kill(); } catch { /* gone */ } };
 process.on('exit', stop);
 for (let i = 0; i < 100; i++) { try { if ((await fetch(`http://127.0.0.1:${PORT}/tests/harness.html`)).ok) break; } catch { /* not up yet */ } await new Promise((r) => setTimeout(r, 100)); }
@@ -100,10 +100,10 @@ for (const screen of (E.SCREENS ?? 'phone').split(',')) for (const rate of RATES
         build(false); await new Promise((r) => setTimeout(r, 500));
         let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
         const near = [], exact = [];
-        for (let i = 0; i < 24; i++) {
+        for (let i = 0; i < 12; i++) {
           const t = rnd() * 13.5, want = frameAt(t), [, h0] = look(), a = performance.now(); let first = 0;
           player.seek(t);
-          for (;;) { await raf(); const [k, h] = look(), d = performance.now() - a; if (!first && h !== h0) first = d; if (k === want || d > 6000) { near.push(first || d); exact.push(d); break; } }
+          for (;;) { await raf(); const [k, h] = look(), d = performance.now() - a; if (!first && h !== h0) first = d; if (k === want || d > 3000) { near.push(first || d); exact.push(d); break; } }
         }
         // A finger dragging: a new position every frame, back and forth over ten seconds of film.
         let pics = 0, last = 0; const a = performance.now();

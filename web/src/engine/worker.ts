@@ -2,7 +2,7 @@
 // The engine. Everything heavy happens here, off the page's own thread: reading files, decoding,
 // drawing, mixing sound, thumbnails, analysis and export. The page only sends the project and the playhead.
 import { type Clip, type Project, clamp, clipEnd, mainTrack, projectDuration, sourceTime, spanFraction } from '../core/model.ts';
-import { FrameSource, Media, ReverseSource, type Shot, type Source, setPageDecoder, shrink, tune } from './media.ts';
+import { FrameSource, Media, ReverseSource, type Shot, type Source, setPageDecoder, tune } from './media.ts';
 import { Compositor, type Picture } from './compositor.ts';
 import { type Device, EXPORT_LIMITS, LIMITS, guess, measureDraw, update } from './device.ts';
 import { Proxies } from './proxy.ts';
@@ -11,6 +11,7 @@ import { Peaks } from './analyze.ts';
 import { Cutout } from './cutout.ts';
 import { loadFonts } from './fonts.ts';
 import { exportProject } from './export.ts';
+import { frameSize } from './sizes.ts';
 import { makeDemo } from './demo.ts';
 import { studyVideo } from './study.ts';
 import type { FromWorker, ToWorker } from './protocol.ts';
@@ -405,6 +406,14 @@ const alone = async <T>(f: () => Promise<T>): Promise<T> => {
   try { return await f(); } finally { eng.full = false; busy = false; if (again) void still(); else if (!playing) void thumbs(); }
 };
 
+const stillAt = async (t: number, height: number) => {
+  const p = eng.project!, [w, h] = frameSize(p.width, p.height, height), at = Math.min(t, Math.max(0, projectDuration(p) - 1e-4));
+  await eng.exact(p, at);
+  eng.comp.render(p, at, eng.pics, w, h, 0, 0);
+  const c = new OffscreenCanvas(w, h); c.getContext('2d')!.putImageData(new ImageData(eng.comp.read(w, h), w, h), 0, 0);
+  return c.convertToBlob({ type: height > 400 ? 'image/png' : 'image/jpeg', quality: 0.8 });
+};
+
 // ---- calls with an answer ----
 const cancels = new Set<number>();
 const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
@@ -427,30 +436,16 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
     }
     return { peaks: Uint8Array.from(pk.peaks), ...pk.beats() };
   },
-  snapshot: (_id, t: number, height: number) => alone(async () => {
-    const p = eng.project!, k = height / Math.min(p.width, p.height), w = Math.round((p.width * k) / 2) * 2, h = Math.round((p.height * k) / 2) * 2;
-    const at = Math.min(t, Math.max(0, projectDuration(p) - 1e-4));
-    await eng.exact(p, at);
-    eng.comp.render(p, at, eng.pics, w, h);
-    const px = eng.comp.read(w, h);
-    if (!playing) draw(at);
-    const c = new OffscreenCanvas(w, h); c.getContext('2d')!.putImageData(new ImageData(px, w, h), 0, 0);
-    return c.convertToBlob({ type: height > 400 ? 'image/png' : 'image/jpeg', quality: 0.8 });
-  }),
-  /** Small JPEG of whatever the preview shows, for the project list. */
-  cover: async () => {
-    const c = eng.comp.canvas, b = await shrink(c.width ? await createImageBitmap(c) : (null as never), 320);
-    const o = new OffscreenCanvas(b.width, b.height); o.getContext('2d')!.drawImage(b, 0, 0); b.close();
-    return o.convertToBlob({ type: 'image/jpeg', quality: 0.7 });
-  },
-  /** Reads back the picture as RGBA, for tests and for the colour picker. */
+  /** A still of any moment and size: PNG when large, JPEG when small. The picture on screen is not touched. */
+  snapshot: (_id, t: number, height: number) => alone(() => stillAt(t, height)),
+  /** Small JPEG of the moment the playhead is at, for the project list. */
+  cover: () => alone(() => stillAt(now, 240)),
+  /** The picture at a moment as RGBA, for tests and for the colour picker. */
   pixels: (_id, t: number, w: number, h: number) => alone(async () => {
     const p = eng.project!;
     await eng.exact(p, t);
-    eng.comp.render(p, t, eng.pics, w, h);
-    const out = eng.comp.read(w, h);
-    if (!playing) draw(t);
-    return out;
+    eng.comp.render(p, t, eng.pics, w, h, 0, 0);
+    return eng.comp.read(w, h);
   }),
   /** For tests: what is open and how much of it. */
   inside: async () => ({ device, limits: tune.limits, scale: pace.q, sources: eng.sources.size, proxies: [...eng.medias.values()].filter((m) => m.proxy).map((m) => m.info.id), medias: [...eng.medias.values()].map((m) => ({ id: m.info.id, gop: m.gop, speed: Math.round(m.speed), lag: m.lag, base: m.base, first: m.first })) }),

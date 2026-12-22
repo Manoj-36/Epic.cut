@@ -1,0 +1,27 @@
+// Hands a finished file to the person: through the phone app's own bridge, the page viewer, or a normal download.
+interface Native { begin(name: string, mime: string, size: number): unknown; chunk(base64: string): unknown; end(): unknown }
+declare global { interface Window { EpicNative?: Native; claude?: { use?(name: 'downloads'): Promise<{ save(o: { filename: string; data: Blob }): Promise<unknown> } | null | undefined> } } }
+
+const base64 = (b: Blob) => new Promise<string>((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',', 2)[1] ?? ''); r.onerror = () => no(r.error); r.readAsDataURL(b); });
+
+/** Used first when the phone app wraps this page. Pieces are a multiple of three bytes, so their base64 can be joined. */
+export const nativeSave = async (blob: Blob, name: string, progress?: (v: number) => void) => {
+  const n = window.EpicNative!, step = 3 * 2 ** 18;
+  await n.begin(name, blob.type || 'application/octet-stream', blob.size);
+  for (let at = 0; at < blob.size; at += step) { await n.chunk(await base64(blob.slice(at, at + step))); progress?.(Math.min(1, (at + step) / blob.size)); }
+  await n.end();
+};
+
+export const saveFile = async (blob: Blob, name: string, progress?: (v: number) => void): Promise<'app' | 'viewer' | 'download'> => {
+  if (window.EpicNative) { await nativeSave(blob, name, progress); return 'app'; }
+  if (typeof window.claude?.use === 'function') try { const d = await window.claude.use('downloads'); if (d) { await d.save({ filename: name, data: blob }); return 'viewer'; } } catch (e) { console.warn('viewer download', e); }
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name; a.rel = 'noopener'; a.style.display = 'none';
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 120000);
+  return 'download';
+};
+
+export const canShare = (f: File) => { try { return !!navigator.canShare?.({ files: [f] }); } catch { return false; } };
+/** Must be called straight from a tap. Returns false when the person closed the share sheet. */
+export const shareFile = async (f: File) => { try { await navigator.share({ files: [f] }); return true; } catch (e) { if ((e as Error).name === 'AbortError') return false; throw e; } };

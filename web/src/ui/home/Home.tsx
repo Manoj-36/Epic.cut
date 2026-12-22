@@ -1,3 +1,97 @@
+// The first screen: start something, or carry on with what is on this device.
+import './home.css';
+import { type CSSProperties, useEffect, useState } from 'react';
+import { RATIOS, fmtTime } from '../../core/model.ts';
 import { Btn } from '../kit.tsx';
-import { set } from '../store.ts';
-export const Home = () => <div className="home"><Btn kind="primary" onClick={() => set({ view: 'editor' })}>New project</Btn></div>;
+import { Icon } from '../icons.tsx';
+import { toast, useStore } from '../store.ts';
+import { Menu } from './Menu.tsx';
+import { applyUpdate, install, installed, isApple, startOffline, useInstall, useOfflineReady, useUpdate } from './offline.ts';
+import { backup } from './ProjectMenu.tsx';
+import { type Card, MEDIA, createProject, deleteProject, duplicateProject, freeSpace, openBackup, openProject, openSample, pickFiles, renameProject, sizeText, useShelf } from './storage.ts';
+
+void startOffline();
+
+const ago = (t: number) => { const m = (Date.now() - t) / 6e4; return m < 1 ? 'Just now' : m < 60 ? `${Math.floor(m)} min ago` : m < 1440 ? `${Math.floor(m / 60)} h ago` : m < 10080 ? `${Math.floor(m / 1440)} day${m < 2880 ? '' : 's'} ago` : new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); };
+
+export const Mark = ({ s = 30 }: { s?: number }) => <svg width={s} height={s} viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="116" fill="var(--raised)" /><path d="M172 136v240l90-53V189z" fill="var(--hot)" /><path d="M286 203v106l90-53z" fill="var(--ink)" /></svg>;
+
+const Cover = ({ c }: { c: Card }) => {
+  const [url, setUrl] = useState('');
+  useEffect(() => { if (!c.cover) return; const u = URL.createObjectURL(c.cover); setUrl(u); return () => URL.revokeObjectURL(u); }, [c.cover]);
+  return <span className="cover">{url ? <img src={url} alt="" draggable={false} /> : <Icon n="media" s={26} />}</span>;
+};
+
+const ProjectCard = ({ c }: { c: Card }) => {
+  const opening = useShelf((s) => s.opening === c.id), [naming, setNaming] = useState(false);
+  const rename = (v: string) => { setNaming(false); if (v.trim() && v !== c.name) void renameProject(c.id, v); };
+  return (
+    <li className={`card${opening ? ' busy' : ''}`}>
+      <button type="button" className="card-open" onClick={() => void openProject(c.id)} aria-label={`Open ${c.name}`}><Cover c={c} /><b>{fmtTime(c.duration)}</b>{opening && <i className="spin" />}</button>
+      <div className="card-foot">
+        {naming ? <input autoFocus defaultValue={c.name} maxLength={80} aria-label="Project name" enterKeyHint="done" onFocus={(e) => e.target.select()} onBlur={(e) => rename(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); if (e.key === 'Escape') { e.currentTarget.value = c.name; e.currentTarget.blur(); } }} />
+          : <span><strong>{c.name}</strong><small>{ago(c.modified)}{c.bytes ? `, ${sizeText(c.bytes)}` : ''}</small></span>}
+        <Menu label={`Actions for ${c.name}`} items={[
+          { name: 'Rename', icon: 'edit', run: () => setNaming(true) }, { name: 'Duplicate', icon: 'duplicate', run: () => void duplicateProject(c.id) },
+          { name: 'Save a backup file', icon: 'download', run: () => void backup(c.id) }, { name: 'Delete', icon: 'trash', danger: true, run: () => void deleteProject(c.id) },
+        ]}><Icon n="more" s={20} /></Menu>
+      </div>
+    </li>
+  );
+};
+
+const SIZES = [{ id: 'auto', w: 1080, h: 1080, hint: 'Same as clip' }, ...RATIOS];
+
+export const Home = () => {
+  const [ratio, setRatio] = useState('9:16'), [over, setOver] = useState(false), [sample, setSample] = useState(-1), [tip, setTip] = useState(false);
+  const ready = useShelf((s) => s.ready), mode = useShelf((s) => s.mode), usage = useShelf((s) => s.usage), opening = useShelf((s) => s.opening), all = useShelf((s) => s.cards), importing = useStore((s) => s.importing.length);
+  const canInstall = useInstall(), offline = useOfflineReady(), update = useUpdate();
+  const cards = all.filter((c) => !c.deleted), busy = !!opening || importing > 0;
+  const start = async () => { const f = await pickFiles(MEDIA); if (f.length) await createProject(ratio, f); };
+  const demo = async () => { setSample(0); try { await openSample(setSample); } catch (e) { toast(`The sample could not be made here. ${(e as Error).message}`, { bad: true }); } setSample(-1); };
+  const drop = (e: React.DragEvent) => { e.preventDefault(); setOver(false); const f = [...e.dataTransfer.files]; if (f.length === 1 && f[0].name.endsWith('.epiccut')) void openBackup(f[0]); else if (f.length) void createProject(ratio, f); };
+  return (
+    <div className="home" onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={(e) => { if (e.currentTarget === e.target) setOver(false); }} onDrop={drop}>
+      <div className="home-in">
+        <header className="home-top"><Mark /><h1>Epic Cut</h1><span className="grow" /><span className="onlyhere"><Icon n="shield" s={17} />Everything stays on this device</span></header>
+
+        <section className={`start${over ? ' over' : ''}`} aria-labelledby="new-h">
+          <div className="start-text"><h2 id="new-h">New project</h2><p>{over ? 'Let go to start with these files.' : 'Pick the shape you will post, then your clips. You can change both later.'}</p></div>
+          <div className="frames" role="radiogroup" aria-label="Shape of the video">
+            {SIZES.map((r) => { const k = 1 / Math.max(r.w, r.h); return (
+              <button type="button" key={r.id} role="radio" aria-checked={r.id === ratio} className={r.id === ratio ? 'on' : ''} onClick={() => setRatio(r.id)}>
+                <span className="frame"><i className={r.id === 'auto' ? 'auto' : ''} style={{ '--w': r.w * k, '--h': r.h * k } as CSSProperties}>{r.id === 'auto' && <Icon n="fit" s={18} />}</i></span><b>{r.id === 'auto' ? 'Auto' : r.id}</b><small>{r.hint}</small>
+              </button>); })}
+          </div>
+          <div className="start-go">
+            <Btn kind="primary" icon="plus" disabled={busy} onClick={() => void start()}>Choose videos and photos</Btn>
+            <Btn kind="ghost" disabled={busy} onClick={() => void createProject(ratio)}>Start empty</Btn>
+          </div>
+        </section>
+
+        {mode === 'memory' && ready && <p className="note"><Icon n="info" s={18} />This browser window does not let Epic Cut keep files. Your work lasts until you close it, so save a backup or export before you leave.</p>}
+        {update && <p className="note"><Icon n="info" s={18} /><span>A new version of Epic Cut is ready.</span><Btn small onClick={applyUpdate}>Update</Btn></p>}
+
+        <section className="shelf" aria-labelledby="yours-h">
+          <header><h2 id="yours-h">Your projects</h2><span className="grow" /><Btn icon="folder" onClick={() => void pickFiles('.epiccut,application/octet-stream', false).then((f) => f[0] && openBackup(f[0]))}>Open a backup</Btn></header>
+          <ul className="cards">
+            {cards.map((c) => <ProjectCard key={c.id} c={c} />)}
+            {!cards.some((c) => c.name === 'Sample project') && ready && (
+              <li className={`card sample${sample >= 0 ? ' busy' : ''}`}><button type="button" className="card-open" disabled={sample >= 0 || busy} onClick={() => void demo()}>
+                <span className="cover"><i className="hills" /></span>{sample >= 0 ? <b>{Math.round(sample * 100)}%</b> : <span className="try"><Icon n="play" s={20} /></span>}</button>
+                <div className="card-foot"><span><strong>Sample project</strong><small>{sample >= 0 ? 'Drawing three short clips' : 'Three clips to try things on'}</small></span></div></li>)}
+          </ul>
+        </section>
+
+        <footer className="home-foot">
+          {mode === 'device' && <span>{sizeText(Math.max(1, usage))} used on this device</span>}
+          {mode === 'device' && <button type="button" onClick={() => void freeSpace()}>Free up space</button>}
+          <span className="grow" />
+          {offline && <span>Works without internet</span>}
+          {!installed() && (canInstall ? <button type="button" onClick={() => void install()}>Install the app</button> : isApple() ? <button type="button" aria-expanded={tip} onClick={() => setTip(!tip)}>Put it on your Home Screen</button> : null)}
+          {tip && <p>In Safari, tap Share, then "Add to Home Screen". It opens full screen, works offline, and the iPhone keeps your projects longer.</p>}
+        </footer>
+      </div>
+    </div>
+  );
+};

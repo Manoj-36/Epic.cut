@@ -78,7 +78,7 @@ export const undo = () => { const p = state.past.at(-1); if (p) swap(p, state.pa
 export const redo = () => { const p = state.future[0]; if (p) swap(p, [...state.past, state.project], state.future.slice(1)); };
 
 let tn = 1;
-export const toast = (text: string, o: { bad?: boolean; action?: Toast['action']; stay?: boolean } = {}) => { const id = tn++; set({ toasts: [...state.toasts.slice(-2), { id, text, ...o }] }); if (o.stay) return; setTimeout(() => set({ toasts: state.toasts.filter((t) => t.id !== id) }), o.bad || o.action ? 7000 : 3200); };
+export const toast = (text: string, o: { bad?: boolean; action?: Toast['action'] } = {}) => { const id = tn++; set({ toasts: [...state.toasts.slice(-2), { id, text, ...o }] }); setTimeout(() => set({ toasts: state.toasts.filter((t) => t.id !== id) }), o.bad || o.action ? 7000 : 3200); };
 player.onNote = (_k, m) => toast(m, { bad: true });
 
 export const select = (id: string | null, add = false) => set({ sel: id === null ? [] : add ? (state.sel.includes(id) ? state.sel.filter((x) => x !== id) : [...state.sel, id]) : [id] });

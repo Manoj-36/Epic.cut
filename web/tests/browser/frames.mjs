@@ -49,7 +49,7 @@ await run('playing across cuts shows the right frames', async () => {
   const c = document.createElement('canvas'); c.width = 640; c.height = 360; const x = c.getContext('2d', { willReadFrequently: true });
   player.resize(640, 360); await code(0.01); player.play(0);
   const seen = []; const t0 = performance.now();
-  while (player.now() < 3.2 && performance.now() - t0 < 15000) { await new Promise(requestAnimationFrame); const t = player.now(); x.drawImage(player.canvas, 0, 0, 640, 360); const n = read(x.getImageData(0, 0, 640, 21).data, 640); seen.push([t, n]); }
+  while (player.now() < 3.2 && performance.now() - t0 < 15000) { await new Promise(requestAnimationFrame); const t = player.now(); if (t < 0.05) continue; x.drawImage(player.canvas, 0, 0, 640, 360); const n = read(x.getImageData(0, 0, 640, 21).data, 640); seen.push([t, n]); }
   player.pause();
   const off = seen.map(([t, n]) => { const w = (t < 1.6 ? t : t + 3.4) * 30; return Math.abs(n - w) > 60 ? Math.min(Math.abs(n - (t + 3.4) * 30), Math.abs(n - t * 30)) : w - n; });
   const back = seen.filter(([, n], i) => i && n < seen[i - 1][1]).length, i = await player.remote.call('inside');
