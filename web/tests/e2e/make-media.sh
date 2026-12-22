@@ -56,6 +56,8 @@ mk alpha.png -f lavfi -i "color=c=red@0.0:s=400x400,format=rgba,drawbox=x=100:y=
 mk pic.webp -f lavfi -i "testsrc2=s=800x600" -frames:v 1 -c:v libwebp
 mk anim.gif -f lavfi -i "testsrc2=s=200x200:r=10:d=2"
 mk big.jpg -f lavfi -i "testsrc2=s=6000x4000" -frames:v 1
+# Talk for the stand-in speech models: whistles instead of a voice, 6 s and 2.5 minutes
+for n in talk talks; do [ -s $n.mp4 ] || { node "$here/whistle.mjs" $n.wav $([ $n = talks ] && echo long); ffmpeg -v error -y -f lavfi -i "color=c=0x305070:s=360x640:r=30" -i $n.wav -shortest -c:v libx264 -pix_fmt yuv420p -g 30 -c:a aac -b:a 128k $n.mp4; rm $n.wav; }; done
 # Broken files
 [ -s cut.mp4 ] || head -c 90000 hd.mp4 > cut.mp4                                  # download stopped part way: no index
 [ -s noise.mp4 ] || head -c 200000 /dev/urandom > noise.mp4                        # not a video at all

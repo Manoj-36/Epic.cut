@@ -449,6 +449,15 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
     }
     return { peaks: Uint8Array.from(pk.peaks), ...pk.beats() };
   },
+  /** A stretch of one file's sound as one channel, for the speech worker. Comes with a little extra at both ends, so its resampler has something to lean on. */
+  sound: async (_id, aid: string, from: number, to: number) => {
+    const rd = eng.medias.get(aid)?.audioReader;
+    if (!rd) return null;
+    const pad = 0.01, a = Math.round((from - pad) * rd.rate) / rd.rate, n = Math.round((to - from + pad * 2) * rd.rate), l = new Float32Array(n), r = new Float32Array(n), two = rd.rate * 2;
+    for (let i = 0; i < n; i += two) { const k = Math.min(two, n - i), t = a + i / rd.rate; await rd.ensure(t, t + k / rd.rate); rd.sample(t, 1 / rd.rate, k, l, r, i); }
+    for (let i = 0; i < n; i++) l[i] = (l[i] + r[i]) / 2;
+    return { x: l, rate: rd.rate, skip: from - a };
+  },
   /** One upright picture from a file, for the pickers' tiles and the auto tools. */
   frame: async (_id, aid: string, t: number, side: number) => {
     const m = eng.medias.get(aid);

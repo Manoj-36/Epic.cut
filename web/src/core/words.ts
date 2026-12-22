@@ -60,6 +60,8 @@ export const wordsOf = (c: Pick<Clip, 'words' | 'text'>): Word[] | null => {
 export const spokenAt = (ws: Word[], local: number) => { let k = -1; while (k + 1 < ws.length && ws[k + 1].start <= local + 1e-3) k++; return k; };
 
 export const shiftWords = (ws: Word[], d: number): Word[] => ws.map((w) => ({ ...w, start: round(w.start + d), end: round(w.end + d) }));
+/** Two lists that would look and sound the same. Edits copy the whole project, so being the same list says little. */
+export const sameWords = (a?: Word[], b?: Word[]) => a === b || (!!a && !!b && a.length === b.length && a.every((w, i) => w.text === b[i].text && w.start === b[i].start && w.p === b[i].p));
 /** For anything that stretches a caption in time. */
 export const stretchWords = (ws: Word[], k: number): Word[] => ws.map((w) => ({ ...w, start: round(w.start * k), end: round(w.end * k) }));
 
