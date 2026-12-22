@@ -13,8 +13,9 @@ export class Shelf {
   /** Where the browser gives no lasting storage, files live as long as this worker. */
   private loose = new Map<string, Blob>();
   private base: string;
-  constructor(base: string) { this.base = base; this.cache = (async () => { try { return await caches.open(NAME); } catch { return null; } })(); }
-  private key = (id: string) => new URL(`models/speech/kept/${id}`, this.base).href;
+  /** Another tool keeps its files under its own name, so that tidying one never touches the other. */
+  constructor(base: string, name = NAME, private dir = 'models/speech') { this.base = base; this.cache = (async () => { try { return await caches.open(name); } catch { return null; } })(); }
+  private key = (id: string) => new URL(`${this.dir}/kept/${id}`, this.base).href;
 
   private async find(id: string): Promise<Blob | null> { const l = this.loose.get(id); if (l) return l; const r = await (await this.cache)?.match(this.key(id)); return r ? r.blob() : null; }
   async has(id: string) { return this.loose.has(id) || !!(await (await this.cache)?.match(this.key(id))); }
@@ -38,7 +39,7 @@ export class Shelf {
     let done = 0;
     for (const p of await this.missing(parts)) {
       let part = 0; const w = p.wrapped;
-      let b = await this.load(new URL(w ? w.url : `models/speech/${p.path}`, this.base).href, (n) => { part += n; progress(done + (w ? Math.min(1, part / w.size) * p.size : part)); });
+      let b = await this.load(new URL(w ? w.url : `${this.dir}/${p.path}`, this.base).href, (n) => { part += n; progress(done + (w ? Math.min(1, part / w.size) * p.size : part)); });
       if (w) b = await unwrap(b).catch(() => { throw new NoNetwork(); });
       if (b.size !== p.size) throw new NoNetwork();
       if (globalThis.crypto?.subtle && hex(await crypto.subtle.digest('SHA-256', await b.arrayBuffer())) !== p.sha256) throw new Error('A part of the speech model arrived damaged. Try again.');

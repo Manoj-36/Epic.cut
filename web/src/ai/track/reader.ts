@@ -22,9 +22,11 @@ export const plan = async (m: Media, a: number, b: number, every: number): Promi
 export class Reader {
   readonly w: number; readonly h: number; readonly k: number; // size of the copies, and their pixels per pixel of the picture
   private x: OffscreenCanvasRenderingContext2D;
-  constructor(private m: Media, private s: Stretch, side: number) {
+  /** `square`: pressed into a square, as the cut-out model wants it. */
+  constructor(private m: Media, private s: Stretch, side: number, square = false) {
     const { width, height } = m.info; this.k = Math.min(1, side / Math.max(width, height));
     this.w = Math.max(2, Math.round(width * this.k)); this.h = Math.max(2, Math.round(height * this.k));
+    if (square) this.w = this.h = side;
     this.x = new OffscreenCanvas(this.w, this.h).getContext('2d', { alpha: false, willReadFrequently: true })!;
     this.x.imageSmoothingQuality = 'medium';
   }

@@ -11,6 +11,7 @@ import { calm, cover } from './hidden.ts';
 import { CARE, shutter } from './smear.ts';
 import { Mixer, RATE } from './mixer.ts';
 import { Cutout } from './cutout.ts';
+import { readMatte } from './matte.ts';
 import { allFonts, loadFonts, loadOwnFont } from './fonts.ts';
 import { readCube } from '../core/grade.ts';
 import { standIn } from './standin.ts';
@@ -471,7 +472,7 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
   import: async (_id, aid: string, blob: Blob, name: string) => { const i = await eng.add(aid, blob, name); void eng.medias.get(aid)?.measure().then(() => proxies.consider(eng.medias.get(aid)!)); return i; },
   restore: async (_id, aid: string, blob: Blob, name: string, info: Media['info']) => { await eng.add(aid, blob, name, info); if (!eng.exporting) { void still(); void eng.medias.get(aid)?.measure().then(() => proxies.consider(eng.medias.get(aid)!)); } return true; },
   /** A colour table or a font from the device. */
-  extra: async (_id, x: Extra, b: Blob) => { if (x.kind === 'lut' && b.size > 9e7) throw new Error('This file is too big for a colour table.'); if (x.kind === 'lut') eng.comp.tables.set(x.id, readCube(await b.text())); else { await loadOwnFont(x.id, b); eng.comp.fontEpoch++; } if (!playing && !eng.exporting) void still(); return true; },
+  extra: async (_id, x: Extra, b: Blob) => { if (x.kind === 'lut' && b.size > 9e7) throw new Error('This file is too big for a colour table.'); if (x.kind === 'lut') eng.comp.tables.set(x.id, readCube(await b.text())); else if (x.kind === 'matte') eng.comp.mattes.set(x.id, await readMatte(b)); else { await loadOwnFont(x.id, b); eng.comp.fontEpoch++; } if (!playing && !eng.exporting) void still(); return true; },
   forget: async (_id, aid: string) => { const m = eng.medias.get(aid); eng.forget(aid); if (m) await proxies.drop(m); return true; },
   /** Lets go of every file, when another project is opened. Light copies on disk stay. */
   clear: async () => { eng.project = null; for (const id of [...eng.medias.keys()]) eng.forget(id); wanted = []; return true; },

@@ -31,9 +31,12 @@ export const faceSpots = (f: Face): Record<(typeof FACE_PARTS)[number], Spot> =>
 /** The places on one body: all of it, the head and both hands. The size comes from the whole figure, so that waving arms do not change it. */
 export const bodySpots = (b: Body): Record<string, Spot | null> => {
   const p = b.points, at = (i: number): [number, number] => [p[3 * i], p[3 * i + 1]], mid = (i: number, j: number): [number, number] => [(at(i)[0] + at(j)[0]) / 2, (at(i)[1] + at(j)[1]) / 2];
-  const s = mid(11, 12), h = mid(23, 24), r = Math.atan2(h[0] - s[0], h[1] - s[1]) * -1, ear = mid(7, 8), nose = at(0), z = b.size;
+  const s = mid(11, 12), ear = mid(7, 8), nose = at(0), k = Math.min(1, Math.max(0, (Math.min(b.seen[23], b.seen[24]) - 0.3) / 0.4)), mix = (u: number, v: number) => u + (v - u) * k;
+  // Hips that are out of the picture are only guessed. Then the head and shoulders alone give the size and the turn.
+  const neck = Math.hypot(s[0] - ear[0], s[1] - ear[1]), z = mix(Math.max(neck * 3.6, Math.hypot(at(11)[0] - at(12)[0], at(11)[1] - at(12)[1]) * 2.3), b.size), tilt = Math.atan2(at(11)[1] - at(12)[1], at(11)[0] - at(12)[0]), lean = Math.abs(tilt) < 1 ? tilt : 0;
+  const q0 = mid(23, 24), h: [number, number] = [mix(s[0] - Math.sin(lean) * z * 0.6, q0[0]), mix(s[1] + Math.cos(lean) * z * 0.6, q0[1])], r = Math.atan2(h[0] - s[0], h[1] - s[1]) * -1;
   const hand = (w: number, a: number): Spot | null => { if (Math.max(b.seen[w], b.seen[a]) < 0.4) return null; const q = mid(w, a); return [q[0], q[1], z * 0.22, z * 0.22, 0]; };
-  return { body: [(s[0] + h[0]) / 2, (s[1] + h[1]) / 2, z * 0.95, z * 2, r], head: [(ear[0] + nose[0]) / 2, (ear[1] * 2 + nose[1]) / 3, z * 0.3, z * 0.4, r], left: hand(15, 19), right: hand(16, 20) };
+  return { body: [(s[0] + h[0]) / 2, (s[1] + h[1]) / 2, z * 0.95, z * 2, r], head: [(ear[0] + nose[0]) / 2, (ear[1] * 2 + nose[1]) / 3, neck * 1.1, neck * 1.45, r], left: hand(15, 19), right: hand(16, 20) };
 };
 
 /** Steadies a line of places with the pictures before and after each. A null is a picture that was not looked at, or where the thing was missing. */

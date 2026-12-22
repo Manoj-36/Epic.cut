@@ -122,6 +122,7 @@ export interface Clip {
   mask: Mask;
   chroma: Chroma;
   cutout: boolean; // remove the background around people
+  matte?: string; // with cutout: the outline of a chosen object instead, one of Project.files
   animIn: string; animInDur: number; animOut: string; animOutDur: number; animLoop: string;
   trans: { id: string; dur: number; blur?: number } | null; // transition from the previous main-track clip; blur: motion blur of the change itself, 0 to 1
   kf: Partial<Record<KfProp, Key[]>>;
@@ -147,8 +148,8 @@ export interface Track { id: string; kind: TrackKind; level?: number; muted: boo
 
 export interface Background { type: 'color' | 'blur' | 'gradient' | 'image'; color: string; color2: string; assetId?: string }
 
-/** Small files that are not footage: colour tables and fonts. Kept next to the media, by id. */
-export interface Extra { id: string; kind: 'lut' | 'font'; name: string; size: number }
+/** Small files that are not footage: colour tables, fonts and outlines of things that were cut out. Kept next to the media, by id. */
+export interface Extra { id: string; kind: 'lut' | 'font' | 'matte'; name: string; size: number }
 
 export interface Project {
   v: 1;

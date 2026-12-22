@@ -43,7 +43,7 @@ export const fileTime = (c: Clip, t = player.time) => sourceTime(c, clamp(t, c.s
 // ---------- the worker ----------
 
 let w: Worker | null = null, bye = 0, n = 0, wait: { id: number; ok: (m: FromTrack) => void; no: (e: Error) => void; stage?: (m: Extract<FromTrack, { type: 'stage' }>) => void } | null = null;
-const quit = () => { clearTimeout(bye); w?.terminate(); w = null; const q = wait; wait = null; q?.no(new Error('cancelled')); };
+export const quit = () => { clearTimeout(bye); w?.terminate(); w = null; const q = wait; wait = null; q?.no(new Error('cancelled')); };
 const wake = () => {
   clearTimeout(bye); if (w) return;
   w = new Worker(new URL('../../ai/track/worker.ts', import.meta.url), { type: 'module' });
@@ -54,13 +54,15 @@ const wake = () => {
 /** The memory of a model only comes back when its worker ends. */
 const rest = () => { clearTimeout(bye); bye = window.setTimeout(() => { if (!wait) quit(); }, isApple() || player.device?.tier === 'low' ? 8000 : 60000); };
 type Ask = Extract<ToTrack, { id: number }>;
-const ask = (m: Ask extends infer A ? (A extends Ask ? Omit<A, 'id'> : never) : never, stage?: NonNullable<typeof wait>['stage']) => new Promise<FromTrack>((ok, no) => { if (wait) { no(new Error('busy')); return; } wake(); wait = { id: ++n, ok, no, stage }; w!.postMessage({ ...m, id: n }); });
+export const ask = (m: Ask extends infer A ? (A extends Ask ? Omit<A, 'id'> : never) : never, stage?: NonNullable<typeof wait>['stage']) => new Promise<FromTrack>((ok, no) => { if (wait) { no(new Error('busy')); return; } wake(); wait = { id: ++n, ok, no, stage }; w!.postMessage({ ...m, id: n }); });
 
-const footage = (a: Asset) => { const file = player.blobs.get(a.id); if (!file) throw new Error(`"${a.name}" is not on this device any more.`); return { id: a.id, file, info: a }; };
+export const footage = (a: Asset) => { const file = player.blobs.get(a.id); if (!file) throw new Error(`"${a.name}" is not on this device any more.`); return { id: a.id, file, info: a }; };
 /** Weak phones look at every second picture of a smaller copy; what lies between is filled in evenly. */
 export const effort = (what: What): Effort => { const tier = player.device?.tier ?? 'mid'; return tier === 'low' ? { every: 2, side: 480 } : tier === 'mid' ? { every: what === 'body' ? 2 : 1, side: 640 } : { every: 1, side: 720 }; };
 const PACE = 'epic.track';
-const paces = (): Partial<Record<What, number>> => { try { return JSON.parse(localStorage.getItem(PACE) ?? '{}') as Partial<Record<What, number>>; } catch { return {}; } };
+export type Work = What | 'cut256' | 'cut512';
+export const paces = (): Partial<Record<Work, number>> => { try { return JSON.parse(localStorage.getItem(PACE) ?? '{}') as Partial<Record<Work, number>>; } catch { return {}; } };
+export const notePace = (w: Work, ms: number) => { if (ms) try { localStorage.setItem(PACE, JSON.stringify({ ...paces(), [w]: Math.round(ms * 10) / 10 })); } catch { /* private window */ } };
 /** Seconds a run over this clip will take, from the last run on this device. Null before the first. */
 export const guessOf = (c: Clip, what: What) => { const ms = paces()[what], a = assetOf(get().project, c); return ms && a ? (Math.min(a.fps || 30, 31) / effort(what).every) * c.span * ms / 1000 : null; };
 
@@ -80,9 +82,10 @@ export const lookHere = async (c: Clip) => {
     put({ boxes: { t, list, looking: false }, mark: list.length === 1 ? { t, box: list[0] } : null });
   } catch (e) { if (finding === key) { put({ boxes: { t, list: [], looking: false } }); if ((e as Error).message !== 'cancelled') toast((e as Error).message, { bad: true }); } } finally { if (finding === key) finding = ''; }
 };
+let kept: { id: string; mark: Mark } | null = null; // what was drawn before a run that was stopped
 export const startMarking = (c: Clip) => {
   player.pause(); if (player.time < c.start || player.time >= clipEnd(c)) player.seek(clamp(player.time, c.start + 0.001, clipEnd(c) - 0.02));
-  put({ marking: c.id, boxes: null, mark: null }); void lookHere(c);
+  put({ marking: c.id, boxes: null, mark: s.what === 'object' && kept?.id === c.id && Math.abs(kept.mark.t - fileTime(c)) < 1e-3 ? kept.mark : null }); void lookHere(c);
 };
 export const stopMarking = () => { finding = ''; if (s.marking) put({ marking: null, boxes: null, mark: null }); };
 
@@ -95,6 +98,7 @@ export const follow = async (c: Clip, marks: Mark[], o: { what?: What; range?: [
   let stopped = false, cutJob = 0; const say = (at: number, left: number | null, name = 'Following') => { if (!stopped) put({ job: { name, at, left, stop } }); };
   const stop = () => { stopped = true; if (cutJob) void player.remote.call('cancel', [cutJob]); quit(); put({ job: null }); };
   if (wait) quit();
+  if (marks.length) kept = { id: c.id, mark: marks[marks.length - 1] };
   say(0, guessOf(c, what)); stopMarking(); player.pause();
   try {
     const from = footage(a), key = `${a.id}|${c.in.toFixed(2)}|${c.span.toFixed(2)}`, b = c.in + c.span;
@@ -108,7 +112,7 @@ export const follow = async (c: Clip, marks: Mark[], o: { what?: What; range?: [
       if (m.stage === 'fetch') say(0.12, null, 'Getting the tool ready'); else if (m.stage === 'track') say(0.12 + 0.88 * (m.done / Math.max(1, m.total)), m.ms ? ((m.total - m.done) * m.ms) / 1000 : null);
     });
     if (r.type !== 'done' || stopped) return null;
-    if (r.ms) try { localStorage.setItem(PACE, JSON.stringify({ ...paces(), [what]: Math.round(r.ms * 10) / 10 })); } catch { /* private window */ }
+    notePace(what, r.ms);
     const out: Result = { found: r.found, marks, ...choose(r.found, marks) };
     if (!out.picks.length) throw new Error(what === 'face' ? 'No face was found in this clip.' : what === 'body' ? 'Nobody was found in this clip.' : 'It could not be followed.');
     if (!o.range) { results.set(keyOf(a.id, what), out); put({ n: s.n + 1 }); }

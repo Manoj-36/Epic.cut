@@ -33,7 +33,7 @@ export const swapMedia = (id: string, a: Asset) => {
   edit((p) => {
     const f = findClip(p, id); if (!f) return;
     const c = f.clip, dur = c.dur;
-    c.assetId = a.id; c.kind = a.kind; c.still = false; c.in = 0; c.crop = { l: 0, t: 0, r: 0, b: 0 };
+    c.assetId = a.id; delete c.matte; c.kind = a.kind; c.still = false; c.in = 0; c.crop = { l: 0, t: 0, r: 0, b: 0 };
     if (a.kind === 'image') { c.span = 0; c.speed = 1; c.curve = null; c.reverse = false; c.dur = dur; } else { c.span = c.curve ? Math.min(a.duration, c.span || dur) : Math.min(a.duration, dur * c.speed); retime(c); }
   });
 };

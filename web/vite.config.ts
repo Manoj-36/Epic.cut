@@ -13,7 +13,7 @@ const POLICY = [
 ].join('; ');
 
 /** Big files that only captions, the text reader and following need. Fetched when someone uses them, not in advance. */
-const LATER = /^models\/speech\/(?!manifest\.json$)|^models\/tracking\/.*\.onnx$|ort-wasm-.*\.wasm$|tesseract-core-.*\.wasm$|\.traineddata.*\.gz$|PP-OCR.*\.onnx$|ppocr_keys.*\.txt$/;
+const LATER = /^models\/speech\/(?!manifest\.json$)|^models\/cutout\/(?!manifest\.json$)|^models\/tracking\/.*\.onnx$|ort-wasm-.*\.wasm$|tesseract-core-.*\.wasm$|\.traineddata.*\.gz$|PP-OCR.*\.onnx$|ppocr_keys.*\.txt$/;
 /** The script side of the runtime they share. The service worker keeps it from its first use on. */
 const GLUE = /\/ort\.[^/]*\.js$/;
 const walk = (d: string): string[] => readdirSync(d).flatMap((n) => { const f = join(d, n); return statSync(f).isDirectory() ? walk(f) : [f]; });
