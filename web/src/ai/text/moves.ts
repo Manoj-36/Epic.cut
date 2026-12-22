@@ -103,6 +103,8 @@ export class Mover {
     const none = { id: '', dur: 0.5, edge: cutAt, gain: 0 };
     // `a - 1` is the last empty moment and `b` the first complete one. Next to each other: it simply appears, or it shoots in from far away.
     const half2 = q.slice(a, b).filter((v) => v > calm + (empty - calm) * 0.13 && v < empty - (empty - calm) * 0.13).length; // moments it is neither away nor there
+    // Most of the change within one frame of a dense look: that is a cut, whatever the picture behind does before and after.
+    const jump = dt < 0.06 && q.some((v, i) => i > 0 && q[i - 1] - v > (empty - calm) * 0.62), still0 = Math.max(half2 >= 3 ? 0.02 : half2 === 2 ? 0.12 : 0.35, jump ? 0.65 : 0);
     const sudden = b - a < 1; if (sudden && brief) return none;
     const span = Math.abs(T1 - T0), lo = Math.max(0, a - Math.round(0.45 / dt)), hi = Math.min(seq.length, b + 3), win = seq.slice(lo, hi), pick = win.length <= 9 ? win : Array.from({ length: 9 }, (_, i) => win[Math.round((i * (win.length - 1)) / 8)]), less = pick.map(half), least = less.map(half), base0 = this.clip(base, { text: still.text, animIn: '', animOut: '', animLoop: '' });
     const make = (id: string, dur: number, e: number) => (out ? this.clip(base0, { start: e - 60, dur: 60, animOut: id, animOutDur: dur }) : this.clip(base0, { start: e, dur: 60, animIn: id, animInDur: dur }));
@@ -133,7 +135,7 @@ export class Mover {
     tries = tries.map((o) => climb(this.tiny, least, o, Z, [[0.3, 3], [0.15, 1.5]])).sort((p, r) => p.c - r.c).filter((o, i, all) => !all.slice(0, i).some((t) => t.id === o.id && Math.abs(t.e - o.e) < dt * 2 && Math.abs(Math.log(t.dur / o.dur)) < 0.2)).slice(0, 18).map((o) => climb(this.small, less, o, mid, [[0.25, 2], [0.12, 1], [0.06, 0.5]])).sort((p, r) => p.c - r.c);
     // The closest few again, sharper and with finer times.
     const use = win.length <= 16 ? win : win.filter((_, i) => i % 2 === 0); let top = { id: '', dur: 0.5, e: cutAt, c: Infinity }, plain = Infinity;
-    for (const t of steps) { const c = cost(this.big, use, make('', 0.5, t)); if (c < plain) { plain = c; top = { id: '', dur: 0.5, e: t, c: c - ((half2 >= 3 ? 0.02 : half2 === 2 ? 0.12 : 0.35) + (0.005 + 0.03 * calm) * use.length) * full }; } }
+    for (const t of steps) { const c = cost(this.big, use, make('', 0.5, t)); if (c < plain) { plain = c; top = { id: '', dur: 0.5, e: t, c: c - (still0 + (0.005 + 0.03 * calm) * use.length) * full }; } }
     const flat = top, sharpened: typeof tries = [];
     for (const o of tries.filter((t, i, all) => all.findIndex((u) => u.id === t.id) === i).slice(0, 6)) { const cur = climb(this.big, use, o, full, [[0.06, 0.5]]); cur.c *= full; sharpened.push(cur); if (cur.c < top.c && cur.dur > 0.13) top = cur; }
     if (Mover.note) Mover.note({ out, calm: +calm.toFixed(2), empty: +empty.toFixed(2), T0: +T0.toFixed(2), T1: +T1.toFixed(2), n: use.length, q: q.map((v) => +v.toFixed(2)).join(' '), none: [flat.e.toFixed(2), (flat.c / full).toFixed(2)], best: sharpened.sort((p, r) => p.c - r.c).slice(0, 6).map((o) => `${o.id} ${o.e.toFixed(2)}+${o.dur.toFixed(2)} ${(o.c / full).toFixed(2)}`) });
