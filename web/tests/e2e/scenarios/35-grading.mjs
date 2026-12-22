@@ -47,6 +47,13 @@ export default {
     c.effect = 'wave'; await draw(null); if (await draw({ effectSpeed: 2 }) < 1) bad.push('speed');
     t.check('every size and colour setting shows', !bad.length, bad); const q = await t.probe(); t.check('no WebGL errors', !q.glErrors.length, q.glErrors);
   },
+  /** Smooth skin works on the face and leaves the rest of the picture alone. */
+  async skin(t) {
+    const [a] = await imp(t, 'astro.png'), p = project([a], 512, 512), c = put(p, a, { dur: 3 }); await load(t, p); await t.ev(async () => { globalThis.__one = await T.pixels(1, 512, 512); });
+    Object.assign(c, { effect: 'smoothskin', effectAmount: 1, effectSize: 2 }); await load(t, p);
+    const r = await t.ev(async () => { const d = await T.pixels(1, 512, 512), at = (x0, y0, x1, y1) => { let s = 0, n = 0; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++, n++) s += Math.abs(d[(y * 512 + x) * 4 + 1] - __one[(y * 512 + x) * 4 + 1]); return +(s / n).toFixed(2); }; return { face: at(190, 90, 250, 180), helmet: at(320, 380, 480, 500), flag: at(10, 20, 70, 160) }; });
+    t.check('the face changes, the helmet and the flag do not', r.face > 0.8 && r.helmet < 0.4 && r.flag < 0.6, r);
+  },
   /** The panels as a person uses them: pick, compare while holding, more settings, last used, favourites. */
   async panels(t) {
     const [a] = await imp(t, 'pic.jpg'), p = project([a], 360, 640), c = put(p, a, { dur: 3, fit: 'cover' }); await load(t, p); const phone = t.d.w < 700;
