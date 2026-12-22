@@ -262,6 +262,7 @@ export class Player {
     const stopped = new Promise<never>((_, no) => { stop = no; });
     r.w.addEventListener('error', (e) => stop(new Error(e.message || 'The export stopped.')));
     const run = async () => {
+      if (this.device?.tier !== 'high') await this.remote.call('rest');
       const cv = new OffscreenCanvas(16, 16);
       r.send({ type: 'init', canvas: cv, base: appBase(), role: 'export', device: this.device, without: without() }, [cv]);
       const used = new Set(project.tracks.flatMap((t) => t.clips.map((c) => c.assetId)));

@@ -209,6 +209,12 @@ export class Engine {
     this.medias.set(id, m);
     return m.info;
   }
+  /** Closes every decoder and picture. The next drawing opens what it needs again. */
+  rest() {
+    for (const [k, e] of this.sources) { this.sources.delete(k); this.release(e); }
+    for (const m of this.medias.values()) m.rest();
+    this.comp.rest(); this.last = '';
+  }
   forget(id: string) {
     const m = this.medias.get(id);
     if (!m) return;
@@ -220,7 +226,7 @@ export class Engine {
 const eng = new Engine();
 let device: Device = guess();
 tune.limits = LIMITS[device.tier];
-const learn = (o: Partial<Device>) => { const was = device.tier; device = update(device, o); if (!eng.exporting) tune.limits = LIMITS[device.tier]; if (eng.comp) eng.comp.blurMax = tune.limits.blur; post({ type: 'device', device }); if (was !== device.tier && !playing) void still(); };
+const learn = (o: Partial<Device>) => { const was = device.tier; device = update(device, o); if (!eng.exporting) tune.limits = LIMITS[device.tier]; if (eng.comp) { eng.comp.blurMax = tune.limits.blur; eng.comp.room = tune.limits.textures; } post({ type: 'device', device }); if (was !== device.tier && !playing) void still(); };
 let view = { w: 540, h: 960 };
 let now = 0;
 let playing = 0; // id of the current play request, 0 when paused
@@ -482,8 +488,10 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
   }),
   /** Makes a light copy even if this device could do without. */
   lighten: async (_id, aid: string) => { const m = eng.medias.get(aid); if (m) void proxies.consider(m, true); return !!m; },
+  /** Before an export: a phone's memory goes to the engine that writes the file. */
+  rest: async () => { while (busy) await sleep(4); if (!playing) eng.rest(); return true; },
   /** For tests: what is open and how much of it. */
-  inside: async () => ({ device, limits: tune.limits, scale: pace.q, sources: eng.sources.size, proxies: [...eng.medias.values()].filter((m) => m.proxy).map((m) => m.info.id), medias: [...eng.medias.values()].map((m) => ({ id: m.info.id, gop: m.gop, speed: Math.round(m.speed), lag: m.lag, base: m.base, first: m.first })) }),
+  inside: async () => ({ device, textures: Math.round(eng.comp.held), limits: tune.limits, scale: pace.q, sources: eng.sources.size, proxies: [...eng.medias.values()].filter((m) => m.proxy).map((m) => m.info.id), medias: [...eng.medias.values()].map((m) => ({ id: m.info.id, gop: m.gop, speed: Math.round(m.speed), lag: m.lag, base: m.base, first: m.first })) }),
   /** For tests: draws n frames of the project from t on as playing does, at size q, each as soon as its pictures are there. Says how many were drawn. */
   steps: (_id, t: number, n: number, q: number) => alone(async () => {
     const p = eng.project!, px = new Uint8Array(4), gl = eng.comp.gl; let drawn = 0;
@@ -531,7 +539,7 @@ self.onmessage = async (ev: MessageEvent<ToWorker>) => {
         if (m.device) device = { ...m.device };
         tune.limits = eng.exporting ? EXPORT_LIMITS(device.tier) : LIMITS[device.tier];
         eng.comp = new Compositor(m.canvas!);
-        eng.comp.blurMax = tune.limits.blur;
+        eng.comp.blurMax = tune.limits.blur; eng.comp.room = tune.limits.textures;
         eng.comp.onRestore = () => { eng.restored(); if (!playing) void still(); };
         post({ type: 'ready' });
         void loadFonts(m.base).then(() => { eng.comp.fontEpoch++; void still(); });
@@ -551,7 +559,12 @@ self.onmessage = async (ev: MessageEvent<ToWorker>) => {
     case 'play': touched = performance.now(); if (eng.project) void play(m.t, m.id); break;
     case 'sync': if (playing) sync(m.t, m.at); break;
     case 'pause': playing = 0; running = false; now = m.t; touched = performance.now(); void still(); break;
-    case 'hidden': hidden = m.hidden; if (!hidden && !playing) void still(); break;
+    case 'hidden':
+      hidden = m.hidden;
+      // Phones close pages in the background that hold the most memory first.
+      if (hidden && device.tier !== 'high') setTimeout(() => { if (hidden && !busy && !playing) eng.rest(); }, 1500);
+      if (!hidden && !playing) void still();
+      break;
     case 'thumbs': wanted = m.want.sort((a, b) => (a.asset < b.asset ? -1 : a.asset > b.asset ? 1 : a.i * a.step - b.i * b.step)); if (!busy) void thumbs(); break;
     case 'pcm': answer?.(m); break;
     case 'rpc':

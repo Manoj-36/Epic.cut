@@ -56,6 +56,8 @@ export class Compositor {
   onRestore: () => void = () => {};
   /** Longest side of the first blur step, out of 720. Lower on weak devices. */
   blurMax = 720;
+  /** MB of pictures kept on the graphics chip. */
+  room = 320;
 
   constructor(public canvas: OffscreenCanvas) {
     const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: true, powerPreference: 'high-performance', desynchronized: false });
@@ -192,16 +194,41 @@ export class Compositor {
   private upload(slot: string, img: Img, key: string, w: number, h: number): Tex {
     const gl = this.gl;
     let t = this.texs.get(slot);
+    if (!t && img) t = this.reuse(slot, w, h);
     if (!t) { t = { t: gl.createTexture()!, w: 0, h: 0, key: '', used: 0 }; this.texs.set(slot, t); this.bind(0, t.t); this.params(gl.LINEAR); }
     t.used = this.frame;
     if (t.key !== key && img) {
       this.bind(0, t.t);
       if (t.w === w && t.h === h && this.partly(t.t, img, w, h)) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, img as TexImageSource);
       else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img as TexImageSource);
+      const grown = t.w * t.h !== w * h;
       t.w = w; t.h = h; t.key = key;
+      if (grown) this.tidy();
     }
     return t;
   }
+  /** A new clip takes over the texture of one that has left the screen: many short clips then cost no new memory. */
+  private reuse(slot: string, w: number, h: number) {
+    if (w * h < 2e5) return undefined;
+    for (const [k, t] of this.texs) if (t.w === w && t.h === h && t.used < this.frame - 1) { this.texs.delete(k); t.key = ''; this.texs.set(slot, t); return t; }
+    return undefined;
+  }
+  /** Lets go of the pictures not shown for longest once they take more than their share. */
+  private tidy() {
+    let sum = 0; for (const t of this.texs.values()) sum += t.w * t.h * 4;
+    if (sum <= this.room * 2 ** 20) return;
+    for (const [k, t] of [...this.texs].sort((a, b) => a[1].used - b[1].used)) { if (t.used >= this.frame - 1 || sum <= this.room * 2 ** 20) return; sum -= t.w * t.h * 4; this.gl.deleteTexture(t.t); this.texs.delete(k); }
+  }
+  /** Gives back all that can be made again. */
+  rest() {
+    if (this.lost) return;
+    const gl = this.gl;
+    for (const t of this.texs.values()) gl.deleteTexture(t.t);
+    for (const f of this.fbos.values()) { gl.deleteTexture(f.t); gl.deleteFramebuffer(f.f); }
+    this.texs.clear(); this.fbos.clear(); this.texts.clear(); this.screen = null;
+  }
+  /** For tests: MB of pictures on the graphics chip. */
+  get held() { let n = 0; for (const m of [this.texs, this.fbos]) for (const t of m.values()) n += t.w * t.h * 4; return n / 2 ** 20; }
 
   private ways = new Map<string, boolean>();
   /**

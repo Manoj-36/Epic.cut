@@ -144,7 +144,9 @@ export class Media {
     return (this.gop = n ? (t - t0) / n : Math.max(0.1, this.info.duration));
   }
 
-  close() { this.closed = true; this.dropImage(); this.strip.clear(); this.proxy?.close(); this.proxy = null; this.input?.dispose(); }
+  /** Gives back all that can be read from the file again. */
+  rest() { this.dropImage(); this.strip.clear(); }
+  close() { this.closed = true; this.rest(); this.proxy?.close(); this.proxy = null; this.input?.dispose(); }
 }
 
 /** Small pictures from passes the decoder already made, so scrubbing back over them shows something at once. */
