@@ -1,7 +1,8 @@
 // Volume, fades, voice effects, and the tools that listen to the clip.
 import { useMemo, useState } from 'react';
-import { type Clip, type Voice, assetOf, clamp } from '../../../core/model.ts';
+import { type Asset, type Clip, type Voice, assetOf, clamp } from '../../../core/model.ts';
 import * as ops from '../../../core/ops.ts';
+import { MUSIC } from '../../../core/sounds.ts';
 import { Btn, Chips, Section, Slider, Toggle } from '../../kit.tsx';
 import { act, edit, get, listen, settle, toast, useStore } from '../../store.ts';
 import { Hint, KeyBar, KeySlider, change, once, secs } from './shared.tsx';
@@ -10,8 +11,14 @@ import { beatsOf, silenceIn } from './timing.ts';
 const VOICES: { id: Voice; name: string }[] = [{ id: 'none', name: 'Natural' }, { id: 'deep', name: 'Deep' }, { id: 'high', name: 'High' }, { id: 'echo', name: 'Echo' }, { id: 'robot', name: 'Robot' }, { id: 'radio', name: 'Radio' }];
 const loud = (c: Clip) => c.kind === 'audio' || c.kind === 'video';
 
+/** The app's own songs have a known tempo, so their beats need no guessing. */
+const known = (a?: Asset) => {
+  const m = a?.builtin ? MUSIC.find((x) => `${x.name}.wav` === a.name) : undefined;
+  return m?.bpm ? { bpm: m.bpm, peaks: [1], beats: Array.from({ length: Math.round((m.dur * m.bpm) / 60) }, (_, i) => (i * 60) / m.bpm!) } : undefined;
+};
+
 const Beats = ({ c }: { c: Clip }) => {
-  const snd = useStore((s) => s.sound[c.assetId!]), marks = useStore((s) => s.project.markers.length), many = useStore((s) => (s.project.tracks.find((t) => t.kind === 'main')?.clips.length ?? 0) > 1);
+  const heard = useStore((s) => s.sound[c.assetId!]), file = useStore((s) => assetOf(s.project, c)), snd = useMemo(() => known(file) ?? heard, [file, heard]), marks = useStore((s) => s.project.markers.length), many = useStore((s) => (s.project.tracks.find((t) => t.kind === 'main')?.clips.length ?? 0) > 1);
   const [every, setEvery] = useState('4');
   const on = beatsOf(c, snd?.beats ?? []), n = +every;
   if (!snd || (!snd.beats.length && !snd.peaks.length)) return <Hint>Still listening to this file.</Hint>;

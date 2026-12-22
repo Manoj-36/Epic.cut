@@ -46,7 +46,7 @@ export const startTake = async (o: { hear: boolean; clean: boolean }) => {
     began = performance.now();
     put({ step: 'on', since: began, from });
     player.hush(!o.hear);
-    if (player.duration <= 0) return;
+    if (from >= player.duration - 0.05) return; // nothing to play past the end
     player.play(from);
     // The timeline needs a moment to start; that much is trimmed from the front so voice and picture agree.
     const wait = () => { if (state.step !== 'on') return; if (player.now() > from + 0.001) lead = (performance.now() - began) / 1000 - (player.now() - from); else if (performance.now() - began < 3000) requestAnimationFrame(wait); };

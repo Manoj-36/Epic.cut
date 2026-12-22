@@ -20,8 +20,13 @@ const spoken = (p: Project): Clip[] => {
   return sel.length ? sel : all;
 };
 
-/** Puts the cursor in a line, waiting a moment for a line that is still being drawn. */
-const focusLine = (id: string, end = true, tries = 12): number => requestAnimationFrame(() => { const el = document.getElementById(`cap-${id}`) as HTMLTextAreaElement | null; if (!el) { if (tries) focusLine(id, end, tries - 1); } else { el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'nearest' }); const n = end ? el.value.length : 0; el.setSelectionRange(n, n); } });
+/** Puts the cursor in a line, waiting a few frames for one that is still being drawn. */
+const focusLine = (id: string, end = true, tries = 12): void => {
+  const el = document.getElementById(`cap-${id}`) as HTMLTextAreaElement | null;
+  if (!el) { if (tries) requestAnimationFrame(() => focusLine(id, end, tries - 1)); return; }
+  el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'nearest' });
+  const n = end ? el.value.length : 0; el.setSelectionRange(n, n);
+};
 const go = (c: Clip) => { select(c.id); player.seek(c.start + 0.01); };
 
 const Row = memo(({ c, next, now, on }: { c: Clip; next: string | null; now: boolean; on: boolean }) => {
