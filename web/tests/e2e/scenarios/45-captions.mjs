@@ -19,11 +19,12 @@ const serve = async (t, ...recipes) => {
 };
 /** In the built app the service worker already keeps the app's own, empty list. */
 const list = (t) => t.ev(async (m) => { await Promise.race([navigator.serviceWorker?.ready, new Promise((ok) => setTimeout(ok, 1500))]); const u = new URL('models/speech/manifest.json', document.baseURI).href; for (const k of await caches.keys()) { const c = await caches.open(k); if (await c.match(u)) await c.put(u, new Response(m)); } }, t.front.fake[`${HOME}manifest.json`].toString());
-const show = async (t) => { await t.ev(() => epic.set({ sel: [], panel: 'captions', sheet: 'captions' })); await sleep(300); };
+const show = async (t) => { await t.ev(() => epic.set({ sel: [], panel: 'captions', sheet: 'captions' })); await sleep(1000); }; // the sheet slides in; a tap on the way hits its neighbour
 const ready = async (t, file, ...recipes) => { if (recipes.length) await serve(t, ...recipes); t.front.offline = false; const [a] = await imp(t, file); await t.ev((x) => epic.addAssets([x]), a); await show(t); await t.page.waitForFunction(() => /once|Ready/.test(document.querySelector('.px-langs')?.textContent ?? ''), { timeout: 15000 }); };
 const caps = (t) => t.ev(() => epic.get().project.tracks.flatMap((x) => x.clips).filter((c) => c.caption).sort((a, b) => a.start - b.start).map((c) => ({ id: c.id, start: c.start, dur: c.dur, text: c.text.text, words: (c.words ?? []).map((w) => ({ text: w.text, at: c.start + w.start, p: w.p })) })));
 const pick = (t, name) => t.ui.press(new RegExp(name), '[role=radio]');
-const make = async (t, wait = 40000) => { await t.ui.press(/generate/i); await t.page.waitForFunction(() => !document.querySelector('.px-live'), { timeout: wait, polling: 100 }); await sleep(200); };
+/** Fails, and does not skip, when the button is missing: there is a model, so it must be there. */
+const make = async (t, wait = 40000) => { if (!await t.ui.box(/generate/i)) throw new Error(`no Generate button: ${await t.ev(() => document.querySelector('.px')?.textContent.slice(0, 260))}`); await t.ui.press(/generate/i); await t.page.waitForFunction(() => !document.querySelector('.px-live'), { timeout: wait, polling: 100 }); await sleep(200); };
 const SAID = 'ನಮಸ್ಕಾರ ಮೈಸೂರು ನೀರು ಕನ್ನಡ', AT = [0.5, 1.5, 2.5, 4.2];
 
 export default {
