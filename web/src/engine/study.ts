@@ -11,6 +11,7 @@ import { D, type Bars, type Cut, type Detail, type Feat, S, barsOf, feat, wordsO
 import { AudioSampleSink, type EncodedPacket } from 'mediabunny';
 import { type Study, beatShare } from '../core/template.ts';
 import type { FoundText } from '../ai/text/types.ts';
+import { cards } from './cards.ts';
 import { moreOf } from '../ai/text/more.ts';
 
 export const STUDY_MAX = 180; // seconds; longer videos are studied up to here
@@ -119,7 +120,7 @@ const studied = async (m: Media, base: string, progress: (v: number) => void, ca
   if (text) texts = await text.finish((v: number) => progress(past + 0.06 + v * (0.94 - past)), cancelled).catch((e: Error) => { if (e.message === 'cancelled') throw e; return undefined; });
   stop();
   const joins: Cut[] = []; let at = 0; for (const [i, q] of o.shots.entries()) { if (i) joins.push({ at, id: q.trans, dur: q.transDur, a: 0, b: 0 }); at += q.dur; }
-  if (text && texts) o.notes = [...(o.notes ?? []), ...text.notes];
+  if (text && texts) { const n = cards(o.shots, f, z, texts); o.notes = [...(o.notes ?? []), ...(n ? [`${n === 1 ? 'A coloured card' : `${n} coloured cards`} came back in one plain colour, without the texture.`] : []), ...text.notes]; }
   const all = { ...o, full: duration, bpm, beats, ...(texts ? { texts } : { words: wordsOf(ds, joins, width / height) }) };
   progress(1);
   return { ...all, beatLock: beatShare(all) };

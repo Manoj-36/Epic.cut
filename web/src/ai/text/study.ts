@@ -21,7 +21,7 @@ const ROWS = 56, PAD = 31; // letters in a cut-out, and the room around them
 
 export interface Track { hits: { i: number; b: Line }[]; box: Box; from: number; to: number; ref: number }
 /** One line of one text, understood. */
-export interface Seen { track: Track; look: Look; read: Reading; font: FontFit; px: number; start: number; end: number; ink: { cx: number; cy: number; w: number; h: number }; base: number; early: number; twins: Look[]; clear: [number, number][]; votes: { text: string; v: number }[]; row?: number } // px: frame pixels for each mask pixel; ink in frame pixels along the line; base: baseline across the line; early: first sign of it; twins: other looks at the same line; clear: how plainly the letters stand out, by frame; votes: every reading of this line; row: the same for the pieces of a line that was set in several styles
+export interface Seen { track: Track; look: Look; read: Reading; font: FontFit; px: number; start: number; end: number; ink: { cx: number; cy: number; w: number; h: number }; base: number; early: number; twins: Look[]; clear: [number, number][]; votes: { text: string; v: number }[]; row?: number; fence?: [number, number] } // px: frame pixels for each mask pixel; ink in frame pixels along the line; base: baseline across the line; early: first sign of it; twins: other looks at the same line; clear: how plainly the letters stand out, by frame; votes: every reading of this line; row: the same for the pieces of a line that was set in several styles; fence: frames in which other words stand in this very place
 
 /** Does the jobs in their order, but begins the next one while the one before it waits for the nets or for frames. */
 const inTurn = async (jobs: (() => Promise<void>)[], told: (v: number) => void, many = 2) => {
@@ -111,7 +111,7 @@ export class TextStudy {
         else if (t && longer && s.look.edge && !s.look.hollow && !t.look.edge && t.look.score > 0.6 && plain(t.read.text) === plain(s.read.text)) s.look = { ...s.look, edge: t.look.edge, edgeW: t.look.edgeW, fill: t.look.fill, tint: t.look.tint };
       }), (v) => progress(0.65 + v * 0.05), pair.many + 1);
       log('time', { twice: Math.round(performance.now() - t0) }); log('lines', seen.map((s) => [s.read.text, s.read.conf.toFixed(2), s.font.font, s.font.weight, s.font.fit.toFixed(2), s.look.score.toFixed(2)].join(' | ')));
-      const blocks = this.blocks(this.legible(seen).flatMap((s) => this.runs(s))), out: FoundText[] = [], whole: { ls: Seen[]; f: FoundText }[] = [];
+      const blocks = this.blocks(this.legible(seen, order.filter(lost)).flatMap((s) => this.runs(s))), out: FoundText[] = [], whole: { ls: Seen[]; f: FoundText }[] = [];
       const sure = blocks.filter((b) => !b.every((l) => l.read.conf < 0.62 && (l.read.script === 'latin' ? plain(l.read.text).length < 6 : false))); // a few doubtful signs are more likely part of the picture
       // The ends of all texts are looked at in one go through the video, a stretch at a time, because jumping about in it is what costs most.
       const jobs = sure.map((b, k) => ({ k, b, ...this.prepare(b, blocks) })).sort((p, q) => p.spans[0][0] - q.spans[0][0]), room = Math.max(120, 9e7 / (MAP * MAP * (F[0].h / F[0].w) * 1.5));
@@ -232,7 +232,7 @@ export class TextStudy {
     const v = Array.from({ length: t.to - t.from + 1 }, (_, k) => eye.plainly(t.from + k)), usual = Math.max(eye.plainly(t.ref), median(v)); if (usual < 0.35) return [];
     let a = t.ref, z = t.ref; while (a > t.from && v[a - 1 - t.from] > usual * 0.45) a--; while (z < t.to && v[z + 1 - t.from] > usual * 0.45) z++;
     const out: Track[] = []; for (const [from, to] of [[t.from, a - 1], [z + 1, t.to]]) { const hits = t.hits.filter((h) => h.i >= from && h.i <= to), gone = v.slice(from - t.from, to - t.from + 1).filter((q) => q < usual * 0.3).length; if (to >= from && hits.length && gone * 2 > to - from) { const h = hits[hits.length >> 1]; out.push({ hits, box: h.b, ref: h.i, from, to }); } }
-    if (a > t.from || z < t.to) { s.track = { ...t, from: a, to: z, hits: t.hits.filter((h) => h.i >= a && h.i <= z) }; if (!s.track.hits.length) s.track.hits = [{ i: t.ref, b: { ...t.box, score: 1 } }]; s.start = this.frames[a].t; s.end = this.frames[z].t + this.gap / 2; s.early = Math.max(s.early, s.start); }
+    if (a > t.from || z < t.to) { s.track = { ...t, from: a, to: z, hits: t.hits.filter((h) => h.i >= a && h.i <= z) }; if (!s.track.hits.length) s.track.hits = [{ i: t.ref, b: { ...t.box, score: 1 } }]; s.start = this.frames[a].t; s.end = this.frames[z].t + this.gap / 2; s.early = Math.max(s.early, s.start); s.fence = [out.some((o) => o.to < a) ? a - 1 : -1, out.some((o) => o.from > z) ? z + 1 : 1e9]; }
     return out;
   }
 
@@ -256,7 +256,7 @@ export class TextStudy {
       // Where the picture itself has the letters' colour nobody can tell: NaN.
       const v = new Map<number, number>(), val = (i: number) => { let q = v.get(i); if (q === undefined) { const [x, y] = by(i); v.set(i, (q = x > usualIn * 0.8 && y > x * 0.45 ? NaN : x - y)); } return q; };
       // Other words that were seen in this place have their own time.
-      const taken = ls.filter((o) => o !== s && o.read.conf > 0.85 && o.font.fit > 0.5 && kin(o.read.text, s.read.text) < 0.7 && Math.abs(o.ink.cy - s.ink.cy) < (o.ink.h + s.ink.h) * 0.35 && Math.abs(o.ink.cx - s.ink.cx) < (o.ink.w + s.ink.w) * 0.4).map((o) => spans.get(o)!), busy = (i: number) => taken.some(([a, b]) => i >= a && i <= b);
+      const taken = ls.filter((o) => o !== s && o.read.conf > 0.85 && o.font.fit > 0.5 && kin(o.read.text, s.read.text) < 0.7 && Math.abs(o.ink.cy - s.ink.cy) < (o.ink.h + s.ink.h) * 0.35 && Math.abs(o.ink.cx - s.ink.cx) < (o.ink.w + s.ink.w) * 0.4).map((o) => spans.get(o)!), busy = (i: number) => (s.fence && (i <= s.fence[0] || i >= s.fence[1])) || taken.some(([a, b]) => i >= a && i <= b);
       // Goes on over a short time without the line only if it comes back.
       const go = (d: 1 | -1) => { let i = d < 0 ? t.from : t.to, miss = 0, last = i; while (i + d >= 0 && i + d < F.length && miss < 5 && !busy(i + d)) { i += d; const q = val(i); if (q > usual * (miss > 2 ? 0.75 : 0.58)) { last = i; miss = 0; } else if (!Number.isNaN(q)) miss++; } return last; };
       s.track = { ...t, from: go(-1), to: go(1) }; s.start = F[s.track.from].t; s.end = F[s.track.to].t + this.gap / 2; s.early = Math.min(s.early, s.start);
@@ -264,11 +264,18 @@ export class TextStudy {
     }
   }
 
+  /** The colour that lies around the letters, a little way off. */
+  private ground(s: Seen): Yuv {
+    const k = s.look, p = cut(this.frames[s.track.ref], { ...s.track.box, w: k.w * s.px, h: k.h * s.px }, k.w, k.h), n = k.w * k.h, far = distance(k.solid.map((v) => (v > 0.4 ? 1 : 0)), k.w, k.h), H = k.h - 2 * PAD, ring: number[] = [];
+    for (let i = 0; i < n; i++) if (far[i] > H * 0.3 && far[i] < H * 0.55) ring.push(i); return [0, 1, 2].map((q) => median(ring.map((i) => p.d[q * n + i]))) as Yuv;
+  }
+
   /** Lines too small to be read are left out, and that is said once for each place: a wrong word is worse than none. */
-  private legible(ls: Seen[]): Seen[] {
+  private legible(ls: Seen[], skipped: Track[]): Seen[] {
+    ls = ls.filter((s) => s.look.hollow || s.look.edge || s.look.box || gapOf(s.look.fill, this.ground(s)) > 38); // a pattern in the ground, hardly another colour than the ground itself
     const F = this.frames, tiny = Math.min(F[0].w, F[0].h) * 0.042, bad = new Set(ls.filter((s) => s.track.box.h < tiny * 1.3 && s.read.script === 'latin' && s.read.known < 0.6 && (s.font.fit < 0.45 || s.track.box.h < tiny))), near = (a: Seen, b: Seen) => a !== b && Math.min(a.end, b.end) > Math.max(a.start, b.start) && Math.abs(a.ink.cy - b.ink.cy) < tiny * 3 && Math.abs(a.ink.cx - b.ink.cx) < (a.ink.w + b.ink.w) / 2 + tiny * 3;
     // A single odd word is most likely a name. Several unreadable lines close together are small print, and take what lies between them along.
-    const print = new Set([...bad].filter((s) => [...bad].filter((o) => near(s, o)).length >= 1 || s.font.fit < 0.3)); for (let go = true; go;) { go = false; for (const s of ls) if (!print.has(s) && s.track.box.h < tiny * 1.3 && s.read.script === 'latin' && [...print].filter((o) => near(s, o)).length > (s.read.known > 0.8 && s.font.fit > 0.45 ? 1 : 0)) { print.add(s); go = true; } }
+    const print = new Set([...bad].filter((s) => [...bad].filter((o) => near(s, o)).length >= 1 || s.font.fit < 0.3 || skipped.some((t) => F[t.to].t > s.start && F[t.from].t < s.end && Math.abs(t.box.cy - s.ink.cy) < tiny * 3))); for (let go = true; go;) { go = false; for (const s of ls) if (!print.has(s) && s.track.box.h < tiny * 1.3 && s.read.script === 'latin' && [...print].filter((o) => near(s, o)).length > (s.read.known > 0.8 && s.font.fit > 0.45 ? 1 : 0)) { print.add(s); go = true; } }
     let told = -9; for (const s of [...print].sort((a, b) => a.start - b.start)) if (s.start > told + 1.5) { told = s.start; const t = Math.floor(s.start); this.notes.push(`Small print at ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} was too small to read. It was left out.`); }
     return ls.filter((s) => !print.has(s));
   }
@@ -323,6 +330,8 @@ export class TextStudy {
   private prepare(ls: Seen[], all: Seen[][]): { spans: [number, number][]; run: () => Promise<FoundText> } {
     const F = this.frames, f0 = F[0], [PW, PH] = this.page(), up = PW / f0.w, a = ls.reduce((p, q) => (q.font.fit * q.read.text.length > p.font.fit * p.read.text.length ? q : p)), text = ls.map((l) => l.read.text).join('\n');
     if (ls.length > 1 && !a.look.edge) { const e = ls.filter((l) => l.look.edge); if (e.length * 2 >= ls.length) a.look = { ...a.look, edge: e[0].look.edge, edgeW: (e[0].look.edgeW * a.look.h) / e[0].look.h }; }
+    // An outline or a shadow about as dark as what lies around cannot be told from it, and would show on another picture. Then the letters are plain.
+    if (!a.look.hollow && (a.look.edge || a.look.shadow)) { const k = a.look, C = this.ground(a), dark = C[0] < 60 && a.end - a.start < 1.5; a.look = { ...k, edge: k.edge && gapOf(k.edge, C) < 60 ? null : k.edge, shadow: dark ? 0 : k.shadow }; }
     const letters = text.replace(/[^\p{L}]/gu, ''), upper = a.read.script === 'latin' && letters.length > 1 && letters === letters.toUpperCase(), style: TextStyle = { ...DEFAULT_TEXT, ...styleOf(a.look, a.font, 1, upper), text };
     const em = median(ls.map((l) => l.font.em * l.px)) * up; style.size = Math.max(8, Math.round(em)); style.spacing = +median(ls.map((l) => l.font.spacing)).toFixed(3);
     if (ls.length > 1) {
@@ -421,12 +430,13 @@ export class TextStudy {
     if (look.edge && !look.hollow) { m.body = true; ink.edge = look.edge; memo.clear(); rest = m.rest(base, mids.map(map)); if (rest > fill) { m.body = false; ink.edge = null; memo.clear(); rest = fill; } }
     // Other words in the same place before and after: their time is not ours.
     const others = all.filter((b) => b !== ls).flat().filter((l) => Math.abs(l.ink.cy - a.ink.cy) < (l.ink.h + a.ink.h) * 0.45 && Math.abs(l.ink.cx - a.ink.cx) < (l.ink.w + a.ink.w) / 2);
-    const floor = Math.max(0, ...others.filter((l) => l.track.to <= from).map((l) => l.track.to)), ceil = Math.min(last, ...others.filter((l) => l.track.from >= to).map((l) => l.track.from));
+    const fences = ls.flatMap((l) => (l.fence ? [l.fence] : []));
+    const floor = Math.max(0, ...fences.map((f) => f[0]), ...others.filter((l) => l.track.to <= from).map((l) => l.track.to)), ceil = Math.min(last, ...fences.map((f) => f[1]), ...others.filter((l) => l.track.from >= to).map((l) => l.track.from));
     const off = (i: number) => m.rest(base, [map(i)]), early = Math.min(...ls.map((l) => l.early));
     // Where the maps are clear they know better than the edges when nothing is there.
     if (rest < 0.3) { while (from < ref && off(from) > rest + 0.33) from++; while (to > ref && off(to) > rest + 0.33) to--; }
     // Small letters are often found for a moment only. They stand as long as the maps look the same, if there is an end to that.
-    if (rest < 0.35) { let i = from; while (i > floor && off(i - 1) < rest + 0.06) i--; if (i > floor && i < from && off(i - 1) > rest + 0.12) from = i; i = to; while (i < ceil && off(i + 1) < rest + 0.06) i++; if (i < ceil && i > to && off(i + 1) > rest + 0.12) to = i; }
+    if (rest < 0.35 && a.ink.h < W * 0.06) { let i = from; while (i > floor && off(i - 1) < rest + 0.06) i--; if (i > floor && i < from && off(i - 1) > rest + 0.12) from = i; i = to; while (i < ceil && off(i + 1) < rest + 0.06) i++; if (i < ceil && i > to && off(i + 1) > rest + 0.12) to = i; }
     let i1 = from; while (i1 < Math.min(ref, from + 8) && (off(i1) > rest + 0.12 || (i1 < ref && off(i1 + 1) > rest + 0.12))) i1++;
     let i0 = Math.max(floor, from - 1); while (i0 > floor && i0 > i1 - 10 && (F[i0].t > early - 0.2 || off(i0) < off(i0 - 1) - 0.06)) i0--;
     i0 = Math.max(floor, Math.min(i0, from - Math.round(0.5 / this.gap)));

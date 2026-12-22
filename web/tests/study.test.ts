@@ -1,4 +1,5 @@
 // A small, self-made version of the accuracy test in docs/study-accuracy.md: scenes and edits drawn in code.
+import { groundOf } from '../src/engine/cards.ts';
 import { describe, expect, it } from 'vitest';
 import { D, S, type Feat, barsOf, feat, findShots, gradeOf, gradePixel, motionOf, nearestLook, wordsOf } from '../src/engine/shots.ts';
 import { lookOf } from '../src/core/catalog.ts';
@@ -61,5 +62,18 @@ describe('things laid over', () => {
   it('names a strong look and leaves plain footage alone', () => {
     const px = (id: string) => { const o: number[] = []; for (let n = 0; n < 8; n++) for (let i = 0; i < 80; i++) { const c = [0.62, 0.5, 0.42].map((v, k) => Math.min(1, Math.max(0.02, v * (0.15 + 1.5 * hash(n, i)) + (hash(i, n + k * 3) - 0.5) * 0.22))) as [number, number, number]; o.push(...gradePixel(c, lookOf(ZERO_ADJUST, id, 1)).map((v) => v * 255)); } return [o]; };
     expect(nearestLook(gradeOf(px('ink'))).filter).toMatch(/ink|charcoal|platinum|noir/); expect(nearestLook(gradeOf(px('mist'))).filter).toMatch(/mist|platinum|charcoal/);
+  });
+});
+
+describe('coloured cards', () => {
+  const z = { cols: 24, rows: 18 }, cell = (f: (x: number, y: number) => [number, number, number]) => { const hue = new Uint8Array(24 * 18 * 3); for (let y = 0; y < 18; y++) for (let x = 0; x < 24; x++) hue.set(f(x, y), (y * 24 + x) * 3); return { hue }; };
+  it('are found under a rough grain and behind words', () => {
+    expect(groundOf(cell((x, y) => [220 + ((x * 7 + y * 5) % 20), 20 + ((x + y) % 14), 18]), z, [])!.c[0]).toBeGreaterThan(215);
+    const words = [{ x: 0.5, y: 0.5, w: 0.5, h: 0.2 }], on = cell((x, y) => (Math.abs(x - 11.5) < 6 && Math.abs(y - 8.5) < 2 ? [250, 250, 250] : [0, 0, 0])); expect(groundOf(on, z, words)!.c).toEqual([0, 0, 0]); expect(groundOf(on, z, [])).toBeNull();
+  });
+  it('are not a dim room, a drawing on paper or a sky', () => {
+    expect(groundOf(cell((x, y) => (x > 9 && x < 15 && y > 6 ? [90, 80, 40] : [8, 12, 10])), z, [])).toBeNull();
+    expect(groundOf(cell((x, y) => (Math.hypot(x - 12, y - 10) < 3 ? [60, 60, 60] : [238, 236, 235])), z, [])).toBeNull();
+    expect(groundOf(cell((_, y) => [40 + y * 8, 90 + y * 7, 200]), z, [])).toBeNull();
   });
 });

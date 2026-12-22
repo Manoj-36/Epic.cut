@@ -12,6 +12,7 @@ export interface FoundText {
   animIn: string; animInDur: number; animOut: string; animOutDur: number; animLoop: string;
   confidence: number; // 0 to 1, how sure the words are
   note?: string;
+  path?: { t: number; x: number; y: number }[]; // where it was from time to time, if it moved about
   row?: number; // the same for the pieces of one line that was set in several styles
 }
 
