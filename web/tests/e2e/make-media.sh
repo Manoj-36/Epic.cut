@@ -1,0 +1,67 @@
+#!/bin/bash
+# Makes every test file into web/tests/media (git-ignored). Needs ffmpeg. Safe to run again: existing files are kept.
+# Use FORCE=1 to rebuild.
+set -u
+cd "$(dirname "$0")/../media" 2>/dev/null || { mkdir -p "$(dirname "$0")/../media"; cd "$(dirname "$0")/../media"; }
+X264="-c:v libx264 -preset veryfast -pix_fmt yuv420p"
+mk() { # mk name ffmpeg-args...
+  local out="$1"; shift
+  [ -s "$out" ] && [ -z "${FORCE:-}" ] && return 0
+  ffmpeg -v error -y "$@" "$out" || { echo "could not make $out"; rm -f "$out"; }
+}
+
+# Frame number in the top 40 rows: 10 blocks of 64 px, least significant first, bright = 1.
+CODE="lum='if(lt(Y,40),if(mod(floor(N/pow(2,floor(X/64))),2),235,16),lum(X,Y)+40*sin((X+N*6)/30))':cb='cb(X,Y)':cr='cr(X,Y)'"
+mk code.mp4 -f lavfi -i "color=c=0x305070:s=640x360:r=30:d=10,geq=$CODE" -f lavfi -i "sine=f=440:r=44100:d=10" $X264 -g 120 -bf 3 -c:a aac -b:a 128k
+mk hd.mp4 -f lavfi -i "testsrc2=s=1920x1080:r=30:d=6" -f lavfi -i "sine=f=220:r=48000:d=6" $X264 -g 60 -c:a aac
+mk rot0.mp4 -display_rotation 90 -f lavfi -i "testsrc2=s=640x360:r=30:d=3" $X264
+mk rot.mp4 -display_rotation 90 -i rot0.mp4 -c copy
+
+# A/V sync: a white flash and a 1 kHz beep start together at every whole second from 1 s, each 100 ms long.
+mk sync.mp4 -f lavfi -i "color=c=black:s=640x360:r=30:d=8,geq=lum='if(gte(T,0.99)*lt(mod(T+0.001,1),0.1),235,16)':cb=128:cr=128" \
+  -f lavfi -i "aevalsrc='if(gte(t,1)*lt(mod(t,1),0.1),0.6*sin(2*PI*1000*t),0)':s=48000:d=8" $X264 -g 30 -c:a aac -b:a 160k
+
+# Loud and quiet halves, for silence removal and waveforms: 1 s tone, 1 s silence, and so on.
+mk gaps.mp4 -f lavfi -i "testsrc2=s=640x360:r=30:d=8" -f lavfi -i "aevalsrc='if(lt(mod(t,2),1),0.5*sin(2*PI*300*t),0)':s=48000:d=8" $X264 -g 30 -c:a aac
+# 120 beats a minute: a short click every half second.
+mk beat.wav -f lavfi -i "aevalsrc='0.8*exp(-60*mod(t,0.5))*sin(2*PI*90*t)+0.3*exp(-90*mod(t,0.5))*(random(0)-0.5)':s=44100:d=20"
+mk tone.mp3 -f lavfi -i "sine=f=330:r=44100:d=12" -c:a libmp3lame -b:a 128k
+mk tone.m4a -f lavfi -i "sine=f=330:r=44100:d=12" -c:a aac
+mk mute.mp4 -f lavfi -i "testsrc2=s=640x360:r=30:d=4" $X264 -an
+# Speech sits in the centre channel of most 5.1 files: only the centre has sound here.
+mk surround.mp4 -f lavfi -i "testsrc2=s=320x180:r=30:d=4" -f lavfi -i "aevalsrc=0|0|0.5*sin(2*PI*500*t)|0|0|0:c=5.1:s=48000:d=4" $X264 -c:a aac -b:a 320k
+
+# Unusual rates and lengths
+mk fps1.mp4 -f lavfi -i "testsrc2=s=640x360:r=1:d=8" $X264 -g 4
+mk fps120.mp4 -f lavfi -i "testsrc2=s=640x360:r=120:d=4" -f lavfi -i "sine=f=440:d=4" $X264 -g 120 -c:a aac
+mk vfr.mp4 -f lavfi -i "testsrc2=s=640x360:r=30:d=6,select='if(between(t,2,4),not(mod(n,3)),1)'" -fps_mode vfr $X264 -g 60
+mk tiny.mp4 -f lavfi -i "testsrc2=s=320x180:r=30" -frames:v 2 $X264
+mk one.mp4 -f lavfi -i "testsrc2=s=320x180:r=30" -frames:v 1 $X264
+mk uhd.mp4 -f lavfi -i "testsrc2=s=3840x2160:r=30:d=3" -f lavfi -i "sine=f=440:d=3" $X264 -g 60 -b:v 30M -c:a aac
+mk longgop.mp4 -f lavfi -i "testsrc2=s=1280x720:r=30:d=20" -f lavfi -i "sine=f=440:d=20" $X264 -g 600 -keyint_min 600 -sc_threshold 0 -c:a aac
+# Five minutes of sound: long enough that decoding it takes a while
+mk long.mp4 -f lavfi -i "testsrc2=s=320x180:r=10:d=300" -f lavfi -i "sine=f=440:r=48000:d=300" $X264 -g 20 -c:a aac -b:a 128k
+mk odd.mp4 -f lavfi -i "testsrc2=s=642x358:r=30:d=2" $X264
+mk offset.mp4 -itsoffset 0.5 -f lavfi -i "testsrc2=s=320x180:r=30:d=3" -f lavfi -i "sine=f=440:d=3.5" $X264 -c:a aac
+# Codecs
+mk vp9.webm -f lavfi -i "testsrc2=s=640x360:r=30:d=3" -f lavfi -i "sine=f=440:d=3" -c:v libvpx-vp9 -deadline realtime -cpu-used 8 -b:v 1M -c:a libopus
+mk hevc.mp4 -f lavfi -i "testsrc2=s=640x360:r=30:d=2" -c:v libx265 -preset ultrafast -x265-params log-level=error -tag:v hvc1 -pix_fmt yuv420p
+mk clip.mov -f lavfi -i "testsrc2=s=640x360:r=30:d=2" -f lavfi -i "sine=f=440:d=2" $X264 -c:a pcm_s16le
+mk clip.mkv -f lavfi -i "testsrc2=s=640x360:r=30:d=2" $X264
+# Green screen: green with a red box in the middle
+mk green.mp4 -f lavfi -i "color=c=0x00ff00:s=640x360:r=30:d=3,drawbox=x=220:y=80:w=200:h=200:color=red:t=fill" $X264
+# Pictures
+mk pic.jpg -f lavfi -i "testsrc2=s=1600x1200" -frames:v 1
+mk alpha.png -f lavfi -i "color=c=red@0.0:s=400x400,format=rgba,drawbox=x=100:y=100:w=200:h=200:color=blue@1:t=fill:replace=1" -frames:v 1
+mk pic.webp -f lavfi -i "testsrc2=s=800x600" -frames:v 1 -c:v libwebp
+mk anim.gif -f lavfi -i "testsrc2=s=200x200:r=10:d=2"
+mk big.jpg -f lavfi -i "testsrc2=s=6000x4000" -frames:v 1
+# Broken files
+[ -s cut.mp4 ] || head -c 90000 hd.mp4 > cut.mp4                                  # download stopped part way: no index
+[ -s noise.mp4 ] || head -c 200000 /dev/urandom > noise.mp4                        # not a video at all
+[ -s empty.mp4 ] || : > empty.mp4
+[ -s bad.jpg ] || head -c 3000 /dev/urandom > bad.jpg
+[ -s renamed.mp4 ] || echo "hello, this is a text file" > renamed.mp4
+# Index is fine but a stretch of the picture data in the middle is overwritten.
+[ -s damaged.mp4 ] || { ffmpeg -v error -y -i code.mp4 -c copy -movflags +faststart damaged.mp4; s=$(stat -c %s damaged.mp4); dd if=/dev/urandom of=damaged.mp4 bs=1 seek=$((s/2)) count=20000 conv=notrunc 2>/dev/null; }
+ls -la | awk '{print $5, $9}'
