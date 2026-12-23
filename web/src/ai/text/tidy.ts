@@ -45,6 +45,8 @@ export const tidy = (found: FoundText[]): FoundText[] => {
   // Words of one line, and lines right above each other, that come or go within a tenth of a second do so together.
   for (const k of ['start', 'end'] as const) for (const x of out) for (const q of out) if (q !== x && (x.row ? q.row === x.row : !q.row && beside(x, q) && Math.abs(Math.log(x.h / q.h)) < 0.3) && Math.abs(q[k] - x[k]) < (x.row ? 0.2 : 0.09) && x.w * x.confidence > q.w * q.confidence) q[k] = x[k];
   const tall = Math.max(0, ...out.map((x) => x.h));
+  // A fine line that seems to lean, right beside two or more level lines of a title, was seen while the picture was smeared.
+  for (const x of out) if (x.h < 0.03 && Math.abs(x.rot) > 4 && new Set(out.filter((q) => q !== x && Math.abs(q.rot) < 2 && q.h < 0.12 && Math.abs(q.x - x.x) < (q.w + x.w) / 2 && Math.abs(q.y - x.y) < tall * 4 && shared(q, x) > 0.2).map(s2)).size > 1) x.rot = 0;
   for (const x of out) {
     const by = out.filter((q) => beside(x, q)); if (!by.length || x.h > tall * 0.6) continue;
     const big = by.reduce((a, b) => (b.h > a.h ? b : a)); if (big.h < x.h * 1.5) continue;

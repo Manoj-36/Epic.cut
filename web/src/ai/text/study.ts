@@ -16,7 +16,7 @@ import { EVERY, type FontFit, fontsOf, inkOf, matchOf, slantOf, styleOf } from '
 import { kin, plain } from './words.ts';
 import type { FoundText, Picture, TextOptions } from './types.ts';
 
-const RATE = 9, KEEP = 150, ROOM = 1e8; // frames a second; frames kept at least, and more while they fit in this many bytes
+const RATE = 6, KEEP = 150, ROOM = 1e8; // frames a second; frames kept at least, and more while they fit in this many bytes
 const ROWS = 56, PAD = 31; // letters in a cut-out, and the room around them
 
 export interface Track { hits: { i: number; b: Line }[]; box: Box; from: number; to: number; ref: number }
@@ -46,7 +46,7 @@ export class TextStudy {
   wants(t: number) { return t >= this.next - 1e-3; }
   push(frame: Picture, t: number) {
     if (!this.wants(t)) return;
-    this.frames.push(frameOf(frame, t)); if (this.frames.length === 1) this.gap = Math.max(1 / RATE, this.o.duration / Math.max(KEEP, Math.min(370, ROOM / (frame.width * frame.height * 1.5))));
+    this.frames.push(frameOf(frame, t)); if (this.frames.length === 1) this.gap = Math.max(1 / RATE, this.o.duration / Math.max(KEEP, Math.min(280, ROOM / (frame.width * frame.height * 1.5))));
     this.next = t + this.gap; this.wake?.();
     // The search follows the video while it is still being walked through, if it has a worker to itself.
     if (this.frames.length === 1) { const w = this.ready.then((n) => (n.beside ? this.search(n) : null)); w.catch(() => {}); this.early = w; }
