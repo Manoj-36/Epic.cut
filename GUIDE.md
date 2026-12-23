@@ -54,10 +54,12 @@ node tools/cutout-pack.mjs --from=FOLDER/cutout
 | Keyframes, easing, speed curves, motion blur | `docs/keyframes.md` |
 | Text, animations, scripts, own fonts | `docs/text.md` |
 | Filters, effects, colour tables, grading | `docs/looks.md` |
-| A template from any video, and how exact it is | `docs/template-from-video.md`, `docs/study-accuracy.md` |
+| A template from any video, and how exact it is | `docs/template-from-video.md`, `docs/study-accuracy.md`, `docs/template-score.md` |
 | Reading the words in a video | `docs/text-reader.md`, `docs/text-accuracy.md` |
 | Captions | `docs/captions.md` |
-| Tracking, hiding faces, object cut-out | `docs/tracking.md` |
+| **How good each feature is, weakest first** | `docs/scores.md` |
+| Tracking and hiding faces | `docs/tracking.md` |
+| Cut-out of people and things | `docs/cutout.md` |
 | Speed on weak phones | `docs/performance.md`, `docs/rust-decision.md` |
 | Tests, known bugs, features next to CapCut's | `docs/testing.md`, `docs/bugs.md`, `docs/feature-parity.md` |
 | Podcast mode (plan) | `docs/podcast-mode.md` |
@@ -79,6 +81,14 @@ All run on the device. Nothing identifies a person.
 | Studying cuts, layers, looks | None: image and sound analysis written for this app | - | - |
 
 MediaPipe's own web runtime was rejected on purpose: it reports usage metrics to Google, which would break the privacy rule. To swap the background model, convert the new `.tflite` with `tools/convert_segmenter.py` and add any new layer type to `SRC` in `cutout.ts`.
+
+## Rules for what comes next
+
+- A feature is done at 90% or more on one of the owner's own videos, with 95% as the target. `docs/scores.md` holds the numbers. Fix the measure first, then the feature.
+- Order: cut-out, template from a video, Copy an edit, tracking with hands, more effects, Podcast mode, phone apps, landing page.
+- Copy an edit (working name): someone who cannot edit picks a reference video and sees it taken apart into cuts, texts, effects, overlays, music and voice. They tick what they want, add their own shots, and get the same edit, open on the timeline. It must match the reference to 95%, and say what kind of shot each place needs.
+- Cheap Android phones are a pass condition, not a bonus.
+- Safari runs the first file of a worker a second time when a later part imports from it. The build gives every worker a small first file for that (`once` in `web/vite.config.ts`), and the browser tests start workers in a way that makes Chrome show the same fault.
 
 ## Speed, storage and offline
 
