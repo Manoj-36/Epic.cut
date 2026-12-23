@@ -54,6 +54,7 @@ Stretches with quick words are now read again ten times a second, every picture 
 | Text place and size | 86.7 → 86.7 | 52.1 → 62.5 |
 | Text look | 80.0 → 80.0 | 52.9 → 63.4 |
 | All, without the picture part | 89.8 → 89.9 | 54.8 → 61.1 |
+| All, with it (unchanged at 88.7 and 90.9) | 90.1 → 89.8 | 58.8 → 64.4 |
 
 On the 18 known videos of the first held-out sixth: texts found 88.5 → 92.3%, read without a mistake 73.9 → 79.2%, one thing found that is not there. The study of reel 2 takes about twice as long as before.
 
