@@ -165,11 +165,17 @@ const square = async (f: Footage, t: number, size: number): Promise<Frame> => {
   if (!pic) throw new Error('This picture could not be read.'); still = { key, pic }; return pic;
 };
 const begin = (k: CutoutTracker, p: Frame, f: Footage, m: Taps) => k.start(p.data as Uint8ClampedArray, m.taps.map(([x, y]) => [(x / f.info.width) * k.size, (y / f.info.height) * k.size]), m.taps.map((q) => q[2]));
+/** The main person without any tap. */
+const suggest = async (m: Extract<ToTrack, { type: 'suggest' }>) => {
+  if (m.from.info.kind !== 'video') return { box: null, taps: [] };
+  const W = m.from.info.width, H = m.from.info.height, all = (await find({ type: 'find', id: m.id, from: m.from, what: 'body', t: m.t, side: 640 })).map(([a, b, c, d]) => [Math.max(0, a), Math.max(0, b), Math.min(W, c), Math.min(H, d)] as Box).sort((a, b) => (b[2] - b[0]) * (b[3] - b[1]) - (a[2] - a[0]) * (a[3] - a[1])), box = all[0] ?? null;
+  return { box, taps: (box ? [[box[0], box[1], 2], [box[2], box[3], 3]] : []) as Taps['taps'] };
+};
 const peek = async (m: Extract<ToTrack, { type: 'peek' }>) => { const p = await square(m.from, m.at.t, m.size), k = await cutter(m.size, m.id), r = await begin(k, p, m.from, m.at); let n = 0; for (const v of r.mask) if (v > 0) n++; return { side: r.side, cells: cellsOf(solid(r.mask, r.side)), share: n / r.mask.length }; };
 const cut = async (m: Extract<ToTrack, { type: 'cut' }>) => {
   const k = await cutter(m.size, m.id), marks = [...m.marks].sort((a, b) => a.t - b.t); still = null;
   if (m.from.info.kind === 'image') { const r = await begin(k, await square(m.from, 0, m.size), m.from, marks[0]); return { matte: await packMatte({ side: r.side, t: Float32Array.of(0), cells: cellsOf(solid(r.mask, r.side)) }), ms: 0, gone: r.visible ? 0 : 1, looked: 1 }; }
-  const v = await media(m.from), s = await plan(v, m.a, m.b, m.every), r = new Reader(v, s, m.size, true), at = (t: number) => { let i = 0; for (const u of s.use) if (Math.abs(s.t[u] - t) < Math.abs(s.t[i] - t)) i = u; return i; }, from = new Map(marks.map((q) => [at(q.t), q])), first = Math.min(...from.keys()), out = new Map<number, Uint8Array>();
+  const v = await media(m.from), s = await plan(v, m.a, m.b, m.every || 3), r = new Reader(v, s, m.size, true), at = (t: number) => { let i = 0; for (const u of s.use) if (Math.abs(s.t[u] - t) < Math.abs(s.t[i] - t)) i = u; return i; }, from = new Map(marks.map((q) => [at(q.t), q])), first = Math.min(...from.keys()), out = new Map<number, Uint8Array>();
   let done = 0, t0 = 0, side = 0, gone = 0;
   const put = (i: number, x: Awaited<ReturnType<CutoutTracker['next']>>) => { side = x.side; if (!x.visible) { gone++; x.mask.fill(-12); } out.set(i, cellsOf(solid(x.mask, x.side))); if (++done === 1) t0 = performance.now(); post({ type: 'stage', id: m.id, stage: 'track', done, total: s.use.length, ms: done > 2 ? (performance.now() - t0) / (done - 1) : undefined }); };
   // The model remembers the object, so it also finds it again after a cut or behind something. Every further mark starts it afresh.
@@ -185,6 +191,7 @@ self.onmessage = async (ev: MessageEvent<ToTrack>) => {
   if (m.type === 'look') { base = m.base; return; }
   try {
     if (m.type === 'find') post({ type: 'found', id: m.id, boxes: await find(m) });
+    else if (m.type === 'suggest') post({ type: 'suggested', id: m.id, ...(await suggest(m)) });
     else if (m.type === 'peek') post({ type: 'peeked', id: m.id, ...(await peek(m)) });
     else if (m.type === 'cut') post({ type: 'cut', id: m.id, ...(await cut(m)) });
     else post({ type: 'done', id: m.id, ...(await track(m)) });

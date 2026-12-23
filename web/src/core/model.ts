@@ -98,6 +98,13 @@ export interface TextStyle {
 /** A place a template left open. Clips with the same number show the same file. */
 export interface Place { n: number; dur: number; aspect?: number; curve?: [number, number][] | null } // aspect: width over height of the place, when it is not the whole picture
 
+/** Points on one picture of the file, in pixels of the upright picture: 1 belongs to the thing, 0 does not. A frame around it is its upper left (2) and lower right corner (3), before all points. */
+export type Tap = [x: number, y: number, keep: 0 | 1 | 2 | 3];
+export interface Taps { t: number; taps: Tap[] }
+/** Edge of a cut-out: soft 0 to 1, grow -1 (tighter) to 1 (wider), clean 0 to 1 (the old background's colour is taken out of it). */
+export interface CutEdge { soft: number; grow: number; clean: number }
+export const CUT_EDGE: CutEdge = { soft: 0.15, grow: 0, clean: 0.7 };
+
 export interface Clip {
   id: string;
   kind: ClipKind;
@@ -124,6 +131,8 @@ export interface Clip {
   chroma: Chroma;
   cutout: boolean; // remove the background around people
   matte?: string; // with cutout: the outline of a chosen object instead, one of Project.files
+  cutEdge?: CutEdge; // how the edge of that outline is drawn, CUT_EDGE when missing
+  cutMarks?: Taps[]; // the points it was made from, so that they can be corrected later
   animIn: string; animInDur: number; animOut: string; animOutDur: number; animLoop: string;
   pieces?: PieceSets; // how a text's moves run through its lines, words or letters, where it differs from how they were made
   trans: { id: string; dur: number; blur?: number } | null; // transition from the previous main-track clip; blur: motion blur of the change itself, 0 to 1
