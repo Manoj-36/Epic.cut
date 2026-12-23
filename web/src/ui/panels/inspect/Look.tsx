@@ -110,7 +110,7 @@ export const CutoutTab = ({ c }: { c: Clip }) => {
   const has = useStore((s) => assetOf(s.project, c)?.kind !== 'audio');
   if (!has) return null;
   return (
-    <CutTool c={c} behind={
+    <CutTool c={c} own={() => { lift(c.id, (under) => { delete under.matte; delete under.cutMarks; delete under.cutEdge; }); toast('The cut-out is a layer of its own now, above the clip.'); }} behind={
       <Section title="Behind it">
         <div className="px-stack">
           <Btn icon="background" onClick={() => { lift(c.id, (under) => { under.effect = 'blur'; under.effectAmount = 0.6; }); toast('The blurred picture and what was cut out are now two layers.'); }}>Blur the background</Btn>

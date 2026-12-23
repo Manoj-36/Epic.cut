@@ -1,5 +1,6 @@
 // Cutting out any object by tapping it. The red car of track-thing.mp4 drives over grey stones, so what belongs to it is
 // known from its colour. Needs the files that tools/cutout-pack.mjs puts in.
+import { custom } from './31-cut-points.mjs';
 import path from 'node:path';
 import { imp, load, project, put } from '../build.mjs';
 import { OUT, exportTo, skip, sleep } from '../lib.mjs';
@@ -12,7 +13,7 @@ const looked = async (t, what, ms = 90000) => { await sleep(250); return until(t
 const press = async (t, name) => { const b = await t.ev((n) => { const r = [...document.querySelectorAll('.ct-pick .btn')].find((e) => e.textContent.trim() === n).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, name); await t.ui.tap(...b); };
 /** What is kept, seen on white: the middle of all that is not white, as shares of the picture. */
 const kept = (t) => t.ev(async () => { document.querySelector('.ct-views .white').click(); await new Promise((r) => setTimeout(r, 300)); const s = document.querySelector('.ct-stage canvas'), a = epic.get().project.assets[0], p = innerWidth <= 860 ? 6 : 16, W = s.clientWidth, H = s.clientHeight, k = Math.min((W - 2 * p) / a.width, (H - 2 * p) / a.height), c = new OffscreenCanvas(180, 320), x = c.getContext('2d'), d = s.width / W; x.drawImage(s, (W / 2 - (a.width / 2) * k) * d, (H / 2 - (a.height / 2) * k) * d, a.width * k * d, a.height * k * d, 0, 0, 180, 320); const q = x.getImageData(0, 0, 180, 320).data; let n = 0, u = 0, v = 0; for (let i = 0; i < q.length; i += 4) if (q[i] + q[i + 1] + q[i + 2] < 700 && (i / 4) % 180 > 2 && (i / 4) % 180 < 177 && i > 720 * 3 && i < 720 * 317) { n++; u += (i / 4) % 180; v += Math.floor(i / 720); } document.querySelector('.ct-views .dim').click(); return [u / n / 180, v / n / 320, n / 180 / 320]; });
-const panel = async (t, id) => { await t.ev((x, p) => { epic.select(x); epic.set(p ? { sheet: 'i:cutout', inspect: 'cutout' } : { inspect: 'cutout' }); return T.flush(); }, id, phone(t)); await sleep(phone(t) ? 700 : 250); };
+const panel = async (t, id) => { await t.ev((x, p) => { epic.select(x); epic.set(p ? { sheet: 'i:cutout', inspect: 'cutout' } : { inspect: 'cutout' }); return T.flush(); }, id, phone(t)); await sleep(phone(t) ? 700 : 250); await custom(t); };
 /** Per moment: how much of what is red stays, and how much else stays, in percent of the car's size. */
 const judge = (t, was, times) => t.ev(async (was, times) => { const now = epic.get().project, out = [], w = 360, h = 640; for (const at of times) { T.load(was); const a = await T.pixels(at, w, h); T.load(now); const b = await T.pixels(at, w, h); let red = 0, kept = 0, more = 0; for (let i = 0; i < a.length; i += 4) { const r = a[i] - Math.max(a[i + 1], a[i + 2]) > 70, k = !(b[i + 1] > 200 && b[i] < 60 && b[i + 2] < 60); if (r) { red++; if (k) kept++; } else if (k) more++; } out.push([at, Math.round((kept / red) * 100), Math.round((more / red) * 100)]); } await T.flush(); return out; }, was, times);
 /** The software graphics here count as a weak device; the high profile is meant to be a strong one. */
@@ -26,7 +27,7 @@ export default {
     await t.ev(() => document.querySelector('.ct-tools .frame').click()); const b = await spot(t, 0.5 + x - 0.12 * s, 0.5 + y - 0.045 * s), e2 = await spot(t, 0.5 + x + 0.12 * s, 0.5 + y + 0.052 * s); await t.ui.drag(b.x, b.y, e2.x, e2.y); t.measure('ms for a frame as well', await looked(t, 'the second outline')); await shot(t, '1b-more');
     // What is shown as kept lies on the car, not where it was a moment ago.
     const on = await kept(t); t.check('the kept part is shown on the car', Math.hypot((on[0] - 0.5 - x) * W, (on[1] - 0.5 - y) * H) < 30, [on, x, y]);
-    await press(t, 'Cut out'); await sleep(300); t.measure('ms for 1.2 s of video', await until(t, () => !document.querySelector('.tk-job'), 160000, 'the cut-out')); await sleep(1200); await shot(t, '2-done');
+    await press(t, 'Track object'); await sleep(300); t.measure('ms for 1.2 s of video', await until(t, () => !document.querySelector('.tk-job'), 160000, 'the cut-out')); await sleep(1200); await shot(t, '2-done');
     const q = await t.ev(() => { const p = epic.get().project; return { c: p.tracks[0].clips[0], files: p.files, pace: localStorage.getItem('epic.track') }; }); t.measure('file', { bytes: q.files[0]?.size, pace: q.pace }); t.check('the clip has an outline of its own', q.c.cutout && q.c.matte === q.files[0]?.id && q.files[0].size < 60000, q);
     await t.ui.press(/^undo/i); t.check('undo brings the ground back', !(await t.ev(() => epic.get().project.tracks[0].clips[0].matte))); await t.ui.press(/^redo/i);
     const r = await judge(t, p, [0.03, 0.3, 0.5, 0.75, 1.1]); t.measure('red kept, else kept (% of the car)', r); t.check('the car stays and the ground goes, also before the tap and after the cut', r.every(([, k, m]) => k > 82 && m < 95), r);

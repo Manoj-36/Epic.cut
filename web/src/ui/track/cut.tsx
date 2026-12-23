@@ -51,6 +51,21 @@ const Strip = ({ c }: { c: Clip }) => {
   );
 };
 
+/** The first question, as soon as something is found: take that, or say it with points. A tap on the picture answers it too. */
+const Way = ({ c }: { c: Clip }) => {
+  const { guess, pts, seen } = useCut((q) => q), ready = !!pts.marks.length && !!seen, none = guess === 'none';
+  return (
+    <div className="ct-pick">
+      <div className="ct-way">
+        <button type="button" disabled={!ready} onClick={() => void run(c)}><Icon n="wand" s={24} /><b>Auto</b><small>{ready ? 'Cut out what is lit up now' : none ? 'Nothing stands out here' : 'Looking for the main person or thing'}</small></button>
+        <button type="button" onClick={() => say({ way: false })}><Icon n="cutout" s={24} /><b>Custom</b><small>Tap what to keep, and what not</small></button>
+      </div>
+      <div className="ct-go"><Btn kind="ghost" onClick={() => stopCut(true)}>Cancel</Btn></div>
+      <Quick />
+    </div>
+  );
+};
+
 const Pick = ({ c }: { c: Clip }) => {
   const { pts, tool, ground, busy, seen } = useCut((q) => q); useTime(); useStore((q) => q.project);
   const here = numbered(hereOf(c)).length, n = pts.marks.reduce((k, m) => k + numbered(m).length, 0), p = plan(c), none = !marksIn(c, pts.marks).length, left = guessOf(c, p.part ? p.from! : undefined);
@@ -63,7 +78,7 @@ const Pick = ({ c }: { c: Clip }) => {
         <span className="grow" /><Btn small kind="ghost" disabled={!pts.marks.length} onClick={() => { setPoints(clearAll(pts), { sel: null, tool: 'keep' }); }}>Clear all</Btn></div>
       <div className="ct-go">
         {p.part ? <><Btn kind="primary" onClick={() => void run(c, p.from!)}>{p.from! < timeIn(c) - tolOf(c) || p.from! > timeIn(c) + tolOf(c) ? `Fix from ${on(c, p.from!)}` : 'Fix from here'}</Btn>{p.whole && <Btn onClick={() => void run(c)}>Fix the whole clip</Btn>}</>
-          : <Btn kind="primary" icon="cutout" disabled={none || !p.whole} onClick={() => void run(c)}>{c.matte ? 'Cut out again' : 'Cut out'}</Btn>}
+          : <Btn kind="primary" icon="cutout" disabled={none || !p.whole} onClick={() => void run(c)}>{isStill(c) ? (c.matte ? 'Cut out again' : 'Cut out') : c.matte ? 'Track again' : 'Track object'}</Btn>}
         {p.part && p.whole ? <Btn icon="close" title="Cancel" onClick={() => stopCut(true)} /> : <Btn kind="ghost" onClick={() => stopCut(true)}>Cancel</Btn>}
       </div>
       <p className="ct-sr" role="status">{busy ? '' : `${n} ${n === 1 ? 'point' : 'points'}, ${here} on this picture.${seen ? ` ${Math.round(seen.share * 100)}% of the picture is kept.` : ''}`}</p>
@@ -87,11 +102,12 @@ const Edges = ({ c }: { c: Clip }) => {
 
 let left = -1e9; // when the panel was last taken away, to tell opening it from choosing another clip while it is open
 /** `behind`: what can stand in the place of the background. */
-export const CutTool = ({ c, behind }: { c: Clip; behind: ReactNode }) => {
-  const picking = useCut((q) => q.id === c.id), job = useTrack((q) => q.job), t = timeIn(c, useTime()), weak = weakOf(c), [far, setFar] = useState(false);
+export const CutTool = ({ c, behind, own }: { c: Clip; behind: ReactNode; own: () => void }) => {
+  const picking = useCut((q) => q.id === c.id), way = useCut((q) => q.way), fresh = useCut((q) => q.fresh === c.id), job = useTrack((q) => q.job), t = timeIn(c, useTime()), weak = weakOf(c), [far, setFar] = useState(false);
   useEffect(() => { if (!c.cutout && performance.now() - left > 120) startCut(c); return () => { left = performance.now(); stopCut(); }; }, [c.id]);
   if (job) return <Job />;
-  if (picking) return <Pick c={c} />;
+  if (picking) return way ? <Way c={c} /> : <Pick c={c} />;
+  const layer = () => { say({ fresh: null }); own(); };
   if (!c.cutout) return (
     <>
       <Hint>Keep a person or a thing and take away everything around it.</Hint>
@@ -101,11 +117,20 @@ export const CutTool = ({ c, behind }: { c: Clip; behind: ReactNode }) => {
   );
   return (
     <>
-      <Toggle label="Remove background" hint={c.matte ? 'What you chose is cut out.' : 'Quick, people only. Rougher than choosing with points.'} value onChange={() => once((q) => { q.cutout = false; })} />
-      <div className="px-stack"><Btn icon="edit" kind={c.matte ? 'plain' : 'primary'} onClick={() => startCut(c)}>{c.matte ? 'Correct with points' : 'Choose with points instead'}</Btn></div>
+      {fresh && c.matte ? (
+        <>
+          <Hint>{isStill(c) ? 'Look at the edges.' : 'Play it and look at the edges.'} Done puts it on a layer of its own above the clip. Or take the background away right here.</Hint>
+          <div className="px-stack"><Btn kind="primary" icon="overlay" onClick={layer}>Done, as its own layer</Btn><Btn icon="cutout" onClick={() => say({ fresh: null })}>Remove the background here</Btn><Btn icon="edit" onClick={() => startCut(c)}>Correct with points</Btn></div>
+        </>
+      ) : (
+        <>
+          <Toggle label="Remove background" hint={c.matte ? 'What you chose is cut out.' : 'Quick, people only. Rougher than choosing with points.'} value onChange={() => once((q) => { q.cutout = false; })} />
+          <div className="px-stack"><Btn icon="edit" kind={c.matte ? 'plain' : 'primary'} onClick={() => startCut(c)}>{c.matte ? 'Correct with points' : 'Choose with points instead'}</Btn>{c.matte && <Btn icon="overlay" onClick={layer}>Put it on its own layer</Btn>}</div>
+        </>
+      )}
       {weak.length > 0 && <Section title="Check these moments"><Hint>Here the tool was not sure. Look, and correct with points where it is wrong.</Hint><div className="ct-times">{(far ? weak : weak.slice(0, 8)).map((w) => <Btn key={w} small on={Math.abs(w - t) < tolOf(c)} title={`Go to ${on(c, w)}`} onClick={() => goTo(c, w)}>{on(c, w)}</Btn>)}{weak.length > 8 && !far && <Btn small kind="ghost" onClick={() => setFar(true)}>{`${weak.length - 8} more`}</Btn>}</div></Section>}
       {c.matte && <Edges c={c} />}
-      {behind}{c.matte ? <Small /> : null}
+      {fresh && c.matte ? null : behind}{c.matte ? <Small /> : null}
     </>
   );
 };

@@ -29,13 +29,23 @@ const dots = (t) => t.ev(() => [...document.querySelectorAll('.ct-dot')].map((d)
 /** Where a place of the picture (as shares of it) is on the screen, while it is not zoomed. */
 const spot = (t, u, v) => t.ev((u, v) => { const s = document.querySelector('.ct-stage').getBoundingClientRect(), a = epic.get().project.assets[0], p = innerWidth <= 860 ? 6 : 16, k = Math.min((s.width - 2 * p) / a.width, (s.height - 2 * p) / a.height); return [s.x + s.width / 2 + (u - 0.5) * a.width * k, s.y + s.height / 2 + (v - 0.5) * a.height * k]; }, u, v);
 const tapAt = async (t, u, v) => { const [x, y] = await spot(t, u, v); await t.ui.tap(x, y); };
-const openTool = async (t, id) => { await t.ev((x, p) => { epic.select(x); epic.set(p ? { sheet: 'i:cutout', inspect: 'cutout' } : { inspect: 'cutout' }); return T.flush(); }, id, phone(t)); await sleep(phone(t) ? 500 : 200); };
+/** Past the first question, to the points. */
+export const custom = async (t) => { await t.ev(async () => { for (let i = 0; i < 40; i++) { const b = [...document.querySelectorAll('.ct-way button')][1]; if (b) { b.click(); return; } if (document.querySelector('.ct-tools')) return; await new Promise((r) => setTimeout(r, 25)); } }); };
+const openTool = async (t, id) => { await t.ev((x, p) => { epic.select(x); epic.set(p ? { sheet: 'i:cutout', inspect: 'cutout' } : { inspect: 'cutout' }); return T.flush(); }, id, phone(t)); await sleep(phone(t) ? 500 : 200); await custom(t); };
 const begin = async (t, o, file = 'b_astro.mp4') => { await standIn(t, o); const [a] = await imp(t, file), p = project([a], 360, 640), c = put(p, a, { fit: 'cover', span: 2 }); p.bg = { ...p.bg, type: 'color', color: '#00ff00' }; await load(t, p); await t.ev(() => epic.player.seek(0.3)); return { a, c, p }; };
 const ctrl = async (t, k, shift) => { await t.page.keyboard.down('Control'); if (shift) await t.page.keyboard.down('Shift'); await t.page.keyboard.press(k); if (shift) await t.page.keyboard.up('Shift'); await t.page.keyboard.up('Control'); };
-const cutOut = async (t) => { const b = await t.ev(() => { const r = [...document.querySelectorAll('.ct-go .btn')].find((e) => /^Cut out$/.test(e.textContent.trim())).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }); await t.ui.tap(...b); };
+const cutOut = async (t) => { const b = await t.ev(() => { const r = [...document.querySelectorAll('.ct-go .btn')].find((e) => /^(Track object|Cut out)$/.test(e.textContent.trim())).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }); await t.ui.tap(...b); };
 const seen = (t) => t.ev(() => { const w = document.querySelector('.ct-stage canvas'), v = new OffscreenCanvas(90, 160), x = v.getContext('2d', { willReadFrequently: true }); x.drawImage(w, 0, 0, 90, 160); const d = x.getImageData(0, 0, v.width, v.height).data; let s = 0; for (let i = 0; i < d.length; i += 40) s += d[i] + d[i + 1] + d[i + 2]; return s / (d.length / 40) / 3; });
 
 export default {
+  /** Auto takes what was found; Done puts it on a layer of its own above the clip, which stays as it was. */
+  async auto(t) {
+    const { c } = await begin(t, {}); await t.ev((x, p) => { epic.select(x); epic.set(p ? { sheet: 'i:cutout', inspect: 'cutout' } : { inspect: 'cutout' }); return T.flush(); }, c.id, phone(t)); await until(t, () => !!document.querySelector('.ct-way button:not(:disabled)') && !!document.querySelector('.ct-rim'), 'the suggestion');
+    t.check('both ways are offered', await t.ev(() => /Auto[^]*Custom/.test(document.querySelector('.ct-way').textContent))); await t.ev(() => document.querySelector('.ct-way button').click()); await until(t, () => !!epic.get().project.tracks[0].clips[0].matte, 'the cut-out'); await sleep(300);
+    await t.ui.press(/^done, as its own layer/i); await sleep(400); const l = await t.ev(() => epic.get().project.tracks.filter((k) => k.kind !== 'audio').map((k) => k.clips.map((q) => ({ cut: q.cutout, matte: !!q.matte, start: q.start, dur: q.dur })))); const all = l.flat();
+    t.check('one layer cut out, over the clip as it was', all.length === 2 && all.filter((q) => q.cut && q.matte).length === 1 && all.filter((q) => !q.cut && !q.matte).length === 1 && Math.abs(all[0].dur - all[1].dur) < 0.02, l);
+    await t.ui.press(/^undo/i); await sleep(200); t.check('undo makes it one clip again', (await t.ev(() => epic.get().project.tracks.flatMap((k) => k.clips).filter((q) => q.kind === 'video').length)) === 1); t.check('no errors', !t.errors.length, t.errors.slice(0, 2));
+  },
   async points(t) {
     const { c } = await begin(t, {}); await openTool(t, c.id); await until(t, () => !!document.querySelector('.ct-rim'), 'the suggestion'); await rest(t); await shot(t, '1-open');
     t.check('something is kept without a tap', await t.ev(() => T.asked.map((q) => q.type).join() === 'suggest,peek' && /This is kept/.test(document.querySelector('.ct-stage').textContent)), await t.ev(() => T.asked));

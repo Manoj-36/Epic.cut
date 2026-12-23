@@ -15,10 +15,12 @@ interface S {
   pts: Points; from: Taps[]; // from: the points its present cut-out was made with
   tool: Tool; ground: Ground; sel: number | null; // sel: the chosen point of the picture in view
   seen: (Outline & { t: number }) | null;
+  way: boolean; // the first question is open: Auto, or Custom with points of one's own
+  fresh: string | null; // a clip that was just cut out and waits for the choice where the result goes
   busy: boolean; guess: 'no' | 'looking' | 'found' | 'none'; fetch: number | null; ran: Ran | null;
   still: boolean; // the picture itself has arrived
 }
-const REST: S = { id: null, pts: noPoints(), from: [], tool: 'keep', ground: 'dim', sel: null, seen: null, busy: false, guess: 'no', fetch: null, ran: null, still: false };
+const REST: S = { id: null, pts: noPoints(), from: [], tool: 'keep', ground: 'dim', sel: null, seen: null, busy: false, guess: 'no', fetch: null, ran: null, still: false, fresh: null, way: false };
 let s = REST;
 const subs = new Set<() => void>();
 export const say = (p: Partial<S>) => { s = { ...s, ...p }; for (const f of subs) f(); };
@@ -59,7 +61,7 @@ export const startCut = (c: Clip) => {
   if (trackState().job) return; player.pause();
   if (player.time < c.start || player.time >= clipEnd(c)) player.seek(clamp(player.time, c.start + 0.001, clipEnd(c) - 0.02));
   const d = drafts.get(c.id), from = c.matte ? c.cutMarks ?? [] : [];
-  say({ ...REST, ground: s.ground, id: c.id, ...(d && !changed(d.from, from).length ? d : { pts: noPoints(from), from }) });
+  say({ ...REST, ground: s.ground, id: c.id, ...(d && !changed(d.from, from).length ? d : { pts: noPoints(from), from, way: !from.length }) });
   previewAs.f = bare(c.id); showPreview(); void look();
 };
 /** Leaves the points. They wait for the next time unless `forget`. */
@@ -68,7 +70,7 @@ export const stopCut = (forget = false) => {
   if (forget) drafts.delete(s.id); else if (s.pts.past.length) drafts.set(s.id, { pts: s.pts, from: s.from });
   say({ ...REST, ground: s.ground }); previewAs.f = null; showPreview();
 };
-export const setPoints = (pts: Points, more: Partial<S> = {}) => { say({ pts, ...more }); void look(); };
+export const setPoints = (pts: Points, more: Partial<S> = {}) => { say({ pts, ...more, ...(pts.past.length ? { way: false } : {}) }); void look(); };
 export const hereOf = (c: Clip, l = s.pts.marks) => markAt(l, timeIn(c), tolOf(c));
 /** Undo and redo lead to the picture they change. */
 export const stepPoints = (c: Clip, to: Points) => { if (to === s.pts) return; const t = changed(s.pts.marks, to.marks)[0]; if (t !== undefined && Math.abs(t - timeIn(c)) > tolOf(c) && inClip(c, t)) goTo(c, t); setPoints(to, { sel: null }); };
@@ -143,7 +145,7 @@ export const run = async (c: Clip, from?: number) => {
     const r = await cutThrough(c, marks, from); if (!r) return; drafts.delete(c.id);
     // Clips that were split off meanwhile get the same outline.
     const all = get().project.tracks.flatMap((t) => t.clips).filter((q) => q.id === c.id || (!was.has(q.id) && q.assetId === c.assetId && q.kind === c.kind && q.in >= a - 0.01 && q.in + q.span <= b + 0.01)); if (!all.length) return;
-    settle(); edit((p) => { for (const q of all) { const k = findClip(p, q.id)?.clip; if (k) { k.cutout = true; k.matte = r.id; k.cutMarks = marks; } } }); settle();
+    settle(); edit((p) => { for (const q of all) { const k = findClip(p, q.id)?.clip; if (k) { k.cutout = true; k.matte = r.id; k.cutMarks = marks; } } }); settle(); say({ fresh: c.id });
     toast(r.gone > r.looked * 0.02 ? 'Cut out. In some pictures it was not seen and is empty there. Play it once to check.' : isStill(c) ? 'Cut out.' : `Cut out in ${took(performance.now() - begun)}${s.ran?.on === 'webgpu' ? ' on the graphics chip' : ''}. Play it once to check the edges.`);
   } catch (e) { toast((e as Error).message, { bad: true }); }
 };

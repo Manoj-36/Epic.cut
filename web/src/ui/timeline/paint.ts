@@ -162,6 +162,7 @@ export const clip = (p: Paint, k: Clip, x: number, y: number, w: number, h: numb
   const tx = (L > x ? L + 26 : x + 7) + lip; // labels stay in view while a long clip scrolls past
   if (picture) {
     film(p, k, x, y, w, h);
+    if (k.cutout && k.matte && w > 24) { c.fillStyle = 'rgba(214,214,214,.42)'; c.beginPath(); const q = h / 5; for (let i = Math.max(0, Math.floor((L - x) / q)); x + i * q < R; i++) for (let j = i % 2; j < 5; j += 2) c.rect(x + i * q, y + j * q, q, q); c.fill(); } // nothing there, as on a checker
     if (!o.bare && k.kind === 'video' && !k.still && snd?.peaks.length) {
       const sh = p.phone ? 13 : 15;
       c.fillStyle = 'rgba(12,20,19,.66)'; c.fillRect(L, y + h - sh, R - L, sh);

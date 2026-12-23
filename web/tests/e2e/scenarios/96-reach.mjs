@@ -2,7 +2,7 @@
 import path from 'node:path';
 import { imp, load, project, put } from '../build.mjs';
 import { MEDIA, skip, sleep } from '../lib.mjs';
-import { standIn } from './31-cut-points.mjs';
+import { custom, standIn } from './31-cut-points.mjs';
 const SIZES = [[320, 480], [375, 553], [390, 716], [430, 800]]; // small and large phones, less the bars of an app that shows the page inside itself
 const until = (t, f) => t.page.waitForFunction(f, { timeout: 60000, polling: 200 });
 const size = async (t, [w, h]) => { await t.page.setViewport({ width: w, height: h, deviceScaleFactor: 2, hasTouch: true, isMobile: true }); await sleep(900); };
@@ -47,7 +47,7 @@ export default {
     t.measure('looked at', seen); t.check('every sheet can be scrolled to its end', !Object.keys(bad).length && seen.length > 8, bad); void names;
   },
   cutout: async (t) => { finger(t);
-    await standIn(t, {}); const [a] = await imp(t, 'hd.mp4'), p = project([a], 360, 640), c = put(p, a, { span: 3 }); await load(t, p); await size(t, SIZES[1]); await t.ev((id) => epic.set({ sel: [id], sheet: 'i:cutout', inspect: 'cutout' }), c.id); await until(t, () => !!document.querySelector('.ct-rim')); await sleep(400);
+    await standIn(t, {}); const [a] = await imp(t, 'hd.mp4'), p = project([a], 360, 640), c = put(p, a, { span: 3 }); await load(t, p); await size(t, SIZES[1]); await t.ev((id) => epic.set({ sel: [id], sheet: 'i:cutout', inspect: 'cutout' }), c.id); await until(t, () => !!document.querySelector('.ct-way')); await all(t, 'the first question', async () => tryOut(t, '.sheet', '.sheet .sheet-body')); await custom(t); await until(t, () => !!document.querySelector('.ct-rim')); await sleep(400);
     const top = () => t.ev(() => { document.querySelector('.sheet-body').scrollTop = 0; });
     await all(t, 'setting points', async ([, h]) => { await top(); const s = await t.ev(() => { const r = document.querySelector('.ct-stage').getBoundingClientRect(), g = document.querySelector('.ct-go .btn').getBoundingClientRect(), x = document.elementFromPoint(g.x + 20, g.y + g.height / 2); return { h: r.height, go: !!x?.closest('.ct-go') }; }), bad = await tryOut(t, '.sheet', '.sheet .sheet-body'); if (s.h < h * 0.4) bad.push(`the picture is only ${Math.round(s.h)} px high`); if (!s.go) bad.push('Cut out is out of sight'); return bad; });
     // A swipe over the picture itself moves nothing behind it.
