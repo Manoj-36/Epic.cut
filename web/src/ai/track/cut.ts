@@ -169,10 +169,10 @@ export class Cutter {
       const now = greyOf(v.grab(crop, this.fine), this.fine); await keep(raw); return { grid: g, sure, seen: true, crop, grey: steps(now), like, off, parts: all.map((a) => a.mask) };
     }
   }
-  /** An outline carried along from picture to picture. Each step is a small one, found with ease, and all of them together are set right against the picture it came from. */
+  /** An outline carried along from picture to picture. Near ones are found in one go; farther ones by one more small step, set right against the picture it came from. */
   private trail(start: Float32Array, first: Grey[], greys: Grey[][]): Carried[] {
     const n = this.fine, out: Carried[] = []; let g = start, f: Flow | undefined, was = first;
-    for (const q of greys) { const near = around([g], n, 16), one = flow(q, was, near); f = f ? flow(q, first, near, joined(one, f)) : one; const now = carry(start, f); for (let i = 0; i < now.length; i++) if (!near[i]) now[i] = g[i]; g = now; out.push({ g, f }); was = q; } return out;
+    for (const [k, q] of greys.entries()) { const near = around([g], n, 16); f = k < 6 || !f ? flow(q, first, near) : flow(q, first, near, joined(flow(q, was, near), f)); const now = carry(start, f); for (let i = 0; i < now.length; i++) if (!near[i]) now[i] = g[i]; g = now; out.push({ g, f }); was = q; } return out;
   }
   private sent(rect: Rect, c: Carried): Grid { return { rect, n: this.fine, v: c.g }; }
   private greys(v: View, crop: Rect) { return steps(greyOf(v.grab(crop, this.fine), this.fine)); }

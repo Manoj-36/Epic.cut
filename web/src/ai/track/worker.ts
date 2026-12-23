@@ -230,7 +230,7 @@ const suggest = async (m: Extract<ToTrack, { type: 'suggest' }>) => {
   // From a face to the person: the point on the face and one on the chest.
   const w = box[2] - box[0], h = box[3] - box[1], x = (box[0] + box[2]) / 2; return { box: [Math.max(0, x - w * 1.8), Math.max(0, box[1] - h * 0.6), Math.min(W, x + w * 1.8), Math.min(H, box[3] + h * 4)] as Box, taps: [[x, (box[1] + box[3]) / 2, 1], ...(box[3] + h * 0.9 < H ? [[x, box[3] + h * 0.9, 1]] : [])] as Tap[] };
 };
-const SLOW = 2.6; // full looks a second at the least. Where an outline that is carried along no longer fits, more are made by themselves
+const SLOW = 7; // looks a second at the least. With 2.6 (and those between, see docs) it is half as much work again quicker, but the outline lost about one point
 const cut = async (m: Extract<ToTrack, { type: 'cut' }>) => {
   let { c, n, ran } = await cutting(m.from, m.size, m.id); const { width: W, height: H } = m.from.info;
   if (m.from.info.kind === 'image') { const p = await picture(m.from, 0), r = await c.mark(p.v, p.key, m.marks[0].taps, null), o = trim(r.grid); return { matte: packMatte(W, H, [{ t: 0, ...o, bytes: packCells(o.cells, o.w, o.h) }]), ms: 0, gone: r.seen ? 0 : 1, looked: 1, weak: [], ran }; }
@@ -241,7 +241,7 @@ const cut = async (m: Extract<ToTrack, { type: 'cut' }>) => {
     // need more than four minutes gets by with the coarsest. All that follows a look takes about twice as long again.
     if (n.k !== used) { const f = await n.k.see(close()), a = performance.now(); n.k.free(f); n.k.free(await n.k.see(close())); c.eye = performance.now() - a; }
     const ms = c.eye * (n.far ? 1.6 : 2.7), phone = PHONE;
-    const other: CutSize = n.chip === 'webgpu' && !phone && ms < 160 ? 1024 : n.chip === 'wasm' && ms * 6 * (m.b - m.a) > 240000 ? 512 : 768; if (other !== n.size) { ({ n } = await cutting(m.from, other, m.id)); await chooseChip(n, close, m.id); }
+    const other: CutSize = n.chip === 'webgpu' && !phone && ms < 160 ? 1024 : n.chip === 'wasm' && ms * SLOW * (m.b - m.a) > 240000 ? 512 : 768; if (other !== n.size) { ({ n } = await cutting(m.from, other, m.id)); await chooseChip(n, close, m.id); }
   }
   if (n.k !== used) r0 = null;
   ({ c, n, ran } = await cutting(m.from, n.size, m.id));
@@ -254,7 +254,7 @@ const cut = async (m: Extract<ToTrack, { type: 'cut' }>) => {
   const redo = m.keepBefore && base.size > N * 0.9 && marks.some((q) => q.i === newest) && marks[0].i !== newest;
   if (!redo) base = new Map();
   // How often to look: as often as keeps the wait to a few times the clip's length, but never so seldom that a swinging arm is lost.
-  let begun = 0, done = 0, told = 0; c.looks = c.spent = 0; const step = () => { if (m.every) return Math.max(1, Math.round((m.every * (1 / 30)) / dt)); const ms = c.looks > 2 ? c.spent / c.looks : 0, rate = !ms ? SLOW : Math.max(SLOW, Math.min(60, 2500 / ms)); return Math.max(1, Math.round(1 / rate / dt)); };
+  let begun = 0, done = 0, told = 0; c.looks = c.spent = 0; const step = () => { if (m.every) return Math.max(1, Math.round((m.every * (1 / 30)) / dt)); const ms = c.looks > 2 ? c.spent / c.looks : 0, rate = !ms ? SLOW : Math.max(SLOW, Math.min(60, 4500 / ms)); return Math.max(1, Math.round(1 / rate / dt)); };
   const first = marks[0].i, after = (i: number) => order.find((x) => x > i) ?? N, before = (i: number) => [...order].reverse().find((x) => x < i) ?? 0;
   const total = redo ? after(newest) - before(newest) + 2 : N + 2 + order.reduce((n, i) => n + (i > first ? i - before(i) : i < first ? after(i) - i : 0), 0);
   const tick = () => { const now = performance.now(); if (!begun) begun = now; done++; if (now - told > 120) { told = now; post({ type: 'stage', id: m.id, stage: 'track', done: Math.min(done, total), total, ms: done > 8 ? (now - begun) / (done - 1) : undefined }); } };
