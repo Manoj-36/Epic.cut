@@ -74,8 +74,8 @@ export class Lexicon {
       let gaps = i ? -says[i] / 2 : 0; for (let k = i + 1; k < j; k++) gaps += says[k] / 2;
       const all = best[i] + v + gaps; if (all < best[j]) { best[j] = all; from[j] = i; word[j] = w; }
     }
-    // With nothing but the words to go by, a short piece is taken apart only if all of its parts are words: names stay whole.
-    if (blind) for (let j = n; j > 0;) { let i = j, odd = false; const at: number[] = []; do { at.push(i); if (this.price(word[i]) >= 3) odd = true; i = from[i]; } while (i > 0 && !s[i].said); if (odd && at.length > 1 && j - i < 16) { from[j] = i; word[j] = s.slice(i, j).map((q) => q.c).join(''); } j = i; }
+    // With nothing but the words to go by, a short piece is taken apart only if all of its parts are words: names stay whole, and so does a short piece with a capital in front.
+    if (blind) for (let j = n; j > 0;) { let i = j, odd = false; const at: number[] = []; do { at.push(i); if (this.price(word[i]) >= 3) odd = true; i = from[i]; } while (i > 0 && !s[i].said); if (at.length > 1 && ((odd && j - i < 16) || (j - i < 12 && /[A-Z]/.test(s[i].c) && /[a-z]/.test(s[i + 1].c)))) { from[j] = i; word[j] = s.slice(i, j).map((q) => q.c).join(''); } j = i; }
     const words: string[] = [], perhaps: string[] = [], spaces: number[] = []; for (let j = n; j > 0; j = from[j]) { words.unshift(word[j]); { const e = s.slice(from[j], j), tail = /[.,!?]$/.test(e[e.length - 1].c) ? e.pop()!.c : '', m = this.has(word[j]) ? null : this.near(e); perhaps.unshift(m ? m + tail : word[j]); } if (from[j]) spaces.unshift(s[from[j]].x); }
     // A lone dot or comma at an end is a speck.
     for (const [at, cut] of [[words.length - 1, spaces.length - 1], [0, 0]] as const) if (words.length > 1 && !/[^.,'`•*-]/.test(words[at])) { words.splice(at, 1); perhaps.splice(at, 1); spaces.splice(cut, 1); }

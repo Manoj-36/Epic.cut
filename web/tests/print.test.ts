@@ -15,7 +15,7 @@ describe('small print', () => {
   });
   it('finds spaces from the words alone where no gap was measured, and leaves names in one piece', () => {
     expect(spell('thesmallboatcamein')).toBe('the small boat came in'); expect(spell('wheniwalk')).toBe('when i walk'); expect(spell('mygarden')).toBe('my garden');
-    expect(spell('ravishankar')).not.toContain(' '); expect(spell('ravi.kumar')).toBe('ravi.kumar'); expect(spell('@mygarden')).toBe('@mygarden');
+    expect(spell('Sunday')).toBe('Sunday'); expect(spell('ravishankar')).not.toContain(' '); expect(spell('ravi.kumar')).toBe('ravi.kumar'); expect(spell('@mygarden')).toBe('@mygarden');
   });
   it('reads a paragraph as one text, from its first picture to its last', async () => {
     const A = 'thesmallboatcameinwiththetide', B = 'andeverybodywenthomeagain', all = Array.from({ length: 12 }, (_, i) => [row(i / 10, 0.3, A), row(i / 10, 0.35, B)]).flat(), spans = printSpans(all, 0.1); expect(spans).toHaveLength(1);
