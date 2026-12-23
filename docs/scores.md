@@ -15,7 +15,7 @@ The rule for every feature: tested on one of the owner's own videos, **90% is th
 | Ends of the stick, through Object | lower end **77** (within 48 of 720 points), top above the hand **42**: behind the arm the seen part counts | his clip, 33 checked moments | Mark the stick with Object, attach something to Lower end |
 | Captions, Tamil | **61** | recorded speech, not his video: share of words without any mistake | Speak ten sentences and count wrong words |
 | Captions, Telugu | **71** | the same | the same |
-| Captions, Kannada | **78** | the same (letters: 96) | the same. First in line of the captions |
+| Captions, Kannada | **78** | the same (letters: 96) | the same. First in line of the captions. His target from 23 December: above 98, also on outdoor phone sound, where it fails today |
 | Captions, Malayalam | **78** | the same | the same |
 | Captions, Hindi | **79** | the same | the same |
 | Template from a video, reel 1: look of the text 80, timing 83, place 87, picture by picture 89 | **80 to 89** | reel 1 | The fastest cuts lose their blur; one cut at 4.0 s is missing |
