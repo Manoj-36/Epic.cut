@@ -25,7 +25,7 @@ describe('points of a cut-out', () => {
   it('clears everything and brings it back', () => { const p = addTap(addTap(noPoints(), 0, 1, 1, true), 3, 2, 2, false), q = clearAll(p); expect(q.marks).toEqual([]); expect(undoPoints(q).marks).toBe(p.marks); expect(clearAll(q)).toBe(q); });
   it('keeps pictures apart, but not two readings of the same one', () => {
     const tol = near(30); let p = addTap(noPoints(), 2, 1, 1, true, tol); p = addTap(p, 2.004, 2, 2, true, tol); p = addTap(p, 2.0333, 3, 3, true, tol); p = addTap(p, 1, 4, 4, true, tol);
-    expect(p.marks.map((m) => [m.t, m.taps.length])).toEqual([[1, 1], [2, 2], [2.0333, 1]]);
+    expect(p.marks.map((m) => [m.t, m.taps.length])).toEqual([[2, 2], [2.0333, 1], [1, 1]]);
     expect(nextTo([1, 2, 3], 2, 1)).toBe(3); expect(nextTo([1, 2, 3], 2, -1)).toBe(1); expect(nextTo([1], 1, 1)).toBeNull();
   });
   it('says where two lists differ', () => { const a = addTap(addTap(noPoints(), 0, 1, 1, true), 3, 2, 2, false); expect(changed(a.marks, a.marks.map((m) => ({ ...m, taps: m.taps.slice() })))).toEqual([]); expect(changed(a.marks, addTap(a, 3, 5, 5, true).marks)).toEqual([3]); expect(changed(a.marks, addTap(a, 5, 5, 5, true).marks)).toEqual([5]); expect(changed(a.marks, [])).toEqual([0, 3]); });

@@ -9,7 +9,7 @@ import { appBase } from '../player.ts';
 import { get, player, toast } from '../store.ts';
 
 type Box = [number, number, number, number];
-export interface Job { name: string; at: number; left: number | null; stop: () => void } // left: seconds, null while that is not known
+export interface Job { name: string; at: number; left: number | null; stop: () => void; cut?: string } // left: seconds, null while that is not known; cut: the clip something is being cut out of
 export interface Result { found: Found; marks: Mark[]; picks: Pick[]; unsure: number[] }
 interface S {
   what: What; part: string;
@@ -51,6 +51,8 @@ const wake = () => {
   w.onerror = (e) => { const q = wait; wait = null; quit(); q?.no(new Error(`This tool stopped: ${e.message || 'unknown error'}`)); };
   w.postMessage({ type: 'look', base: appBase() } satisfies ToTrack);
 };
+/** When the question before has its answer. */
+export const idle = async () => { while (wait) await new Promise((r) => setTimeout(r, 25)); };
 /** The memory of a model only comes back when its worker ends. */
 const rest = () => { clearTimeout(bye); bye = window.setTimeout(() => { if (!wait) quit(); }, isApple() || player.device?.tier === 'low' ? 8000 : 60000); };
 type Ask = Extract<ToTrack, { id: number }>;

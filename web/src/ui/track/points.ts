@@ -10,10 +10,11 @@ export const noPoints = (marks: Taps[] = []): Points => ({ marks, past: [], futu
 export const near = (fps: number) => 0.45 / Math.max(1, fps || 30);
 export const markAt = (l: Taps[], t: number, tol = 1e-3): Taps | undefined => l.find((m) => Math.abs(m.t - t) < tol);
 const step = (p: Points, marks: Taps[], merge = ''): Points => (merge && merge === p.merge ? { ...p, marks } : { marks, past: [...p.past, p.marks].slice(-MANY), future: [], merge });
-/** Changes the points of one picture. A picture without points is not kept in the list. */
+/** Changes the points of one picture. A picture without points is not kept in the list. The list stays in the order in which
+ *  pictures were marked: the first one says what the thing is, the others correct what was followed up to them. */
 const on = (p: Points, t: number, tol: number, fn: (taps: Tap[]) => Tap[], merge = ''): Points => {
-  const old = markAt(p.marks, t, tol), taps = fn(old?.taps ?? []), rest = p.marks.filter((m) => m !== old);
-  return step(p, taps.length ? [...rest, { t: old?.t ?? t, taps }].sort((a, b) => a.t - b.t) : rest, merge);
+  const old = markAt(p.marks, t, tol), taps = fn(old?.taps ?? []), now = { t: old?.t ?? t, taps };
+  return step(p, !taps.length ? p.marks.filter((m) => m !== old) : old ? p.marks.map((m) => (m === old ? now : m)) : [...p.marks, now], merge);
 };
 
 export const addTap = (p: Points, t: number, x: number, y: number, keep: boolean, tol?: number) => on(p, t, tol ?? 1e-3, (l) => [...l, [x, y, keep ? 1 : 0]]);
