@@ -46,7 +46,7 @@ out vec4 o; ${TURN} uniform vec2 u_cell; ${LIKE}
 void main(){
   vec4 k=texture(u_line,uv); float lo=k.r, hi=k.r;
   for(int i=0;i<8;i++){ float a=float(i)*.7854; float v=texture(u_line,uv+vec2(cos(a),sin(a))*u_cell*1.6).r; lo=min(lo,v); hi=max(hi,v); }
-  float v=hi<.03?0.:lo>.97?1.:clamp((like(uv,pic(uv),u_cell*2.)-.5)*3.+.5,0.,1.);
+  float v=hi<.03?0.:lo>.97?1.:clamp((mix(like(uv,pic(uv),u_cell*2.),k.r,.25)-.5)*3.+.5,0.,1.);
   o=vec4(v,k.g,k.r,1);
 }`;
 

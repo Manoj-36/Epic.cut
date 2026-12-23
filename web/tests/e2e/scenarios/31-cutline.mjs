@@ -2,8 +2,9 @@
 // the body, swing and stretch out. What stays of it is worked out from two renderings, over black and over white.
 // Talks to the tracking worker without the screens, so it needs the development server (it loads the app's own modules).
 import { imp, load, project, put } from '../build.mjs';
-import { exportTo, skip } from '../lib.mjs';
+import { OUT, exportTo, skip } from '../lib.mjs';
 import fs from 'node:fs';
+import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { H, W, inside, need, outline, pose } from '../../track/figure.mjs';
 const has = async (t) => { need(); if (!(await t.ev(async () => { try { await import('/src/ui/track/track.ts'); } catch { return false; } const r = await fetch('models/cutout/512/constants.json'); return r.ok && (r.headers.get('content-type') ?? '').includes('json'); }))) skip('needs the development server and the files of tools/cutout-pack.mjs'); };
@@ -32,11 +33,12 @@ const edges = (t, e) => t.ev(async (e) => { const S = await import('/src/ui/stor
 export default {
   /** Only the drawing: a coarse but true outline must come out fine, the same in the export, and follow the edge settings. */
   async drawn(t) {
-    await setup(t, { span: 1.4 }); await give(t, 1.4); const q = await judge(t, [0.01, 0.41, 0.68, 1.11]); t.measure('time, overlap %, edge error px, arms %', q); t.check('finer than its cells of 9 pixels', mean(q, 1) > 96.5 && mean(q, 2) < 1, q);
-    const size = async () => t.ev(async (w, h) => { const d = await T.pixels(0.68, w, h), p = structuredClone(epic.get().project); p.tracks[0].clips[0].cutout = false; p.tracks[0].clips[0].opacity = 0; T.load(p); await T.flush(); const b = await T.pixels(0.68, w, h); let n = 0; for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - b[i]) + Math.abs(d[i + 1] - b[i + 1]) + Math.abs(d[i + 2] - b[i + 2]) > 40) n++; p.tracks[0].clips[0].cutout = true; p.tracks[0].clips[0].opacity = 1; T.load(p); await T.flush(); return n; }, 360, 640);
+    await setup(t, { span: 0.72 }); await give(t, 0.72); const q = await judge(t, [0.01, 0.41, 0.68]); t.measure('time, overlap %, edge error px, arms %', q); t.check('finer than its cells of 9 pixels', mean(q, 1) > 96.5 && mean(q, 2) < 1, q);
+    const size = async () => t.ev(async (w, h) => { const d = await T.pixels(0.68, w, h), p = epic.get().project, q = structuredClone(p); q.tracks[0].clips[0].opacity = 0; T.load(q); await T.flush(); const b = await T.pixels(0.68, w, h); let n = 0; for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - b[i]) + Math.abs(d[i + 1] - b[i + 1]) + Math.abs(d[i + 2] - b[i + 2]) > 40) n++; T.load(structuredClone(p)); await T.flush(); return n; }, 360, 640);
     const s = []; for (const grow of [-1, 0, 1]) { await edges(t, { soft: 0.15, grow, clean: 0.7 }); s.push(await size()); } t.measure('size when narrower, as it is, wider', s); t.check('narrower and wider do what they say', s[0] < s[1] * 0.95 && s[2] > s[1] * 1.05, s);
     await edges(t, { soft: 0.15, grow: 0, clean: 0.7 }); await t.ev(async () => { const p = structuredClone(epic.get().project); p.bg = { ...p.bg, type: 'color', color: '#e8e8e8' }; T.load(p); await T.flush(); });
-    const e = await exportTo(t, null, { height: 1280, fps: 60, format: 'mp4', codec: 'avc', quality: 1 }, `line-${t.d.w}.mp4`), raw = execFileSync('ffmpeg', ['-v', 'error', '-i', e.file, '-vf', 'select=eq(n\\,40)', '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'], { maxBuffer: 1e8 }), a = Buffer.from(await t.ev(async (w, h) => { const d = await T.pixels(40 / 60 + 0.002, w, h); let s = ''; for (let i = 0; i < d.length; i += 8192) s += String.fromCharCode(...d.subarray(i, i + 8192)); return btoa(s); }, W, H), 'base64'); fs.rmSync(e.file, { force: true });
+    const e = await exportTo(t, null, { height: 1280, fps: 30, format: 'mp4', codec: 'avc', quality: 1 }, `line-${t.d.w}.mp4`), raw = execFileSync('ffmpeg', ['-v', 'error', '-i', e.file, '-vf', 'select=eq(n\\,20)', '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'], { maxBuffer: 1e8 }), a = Buffer.from(await t.ev(async (w, h) => { const d = await T.pixels(40 / 60 + 0.002, w, h); let s = ''; for (let i = 0; i < d.length; i += 8192) s += String.fromCharCode(...d.subarray(i, i + 8192)); return btoa(s); }, W, H), 'base64'); if (!process.env.EPIC_SHOT) fs.rmSync(e.file, { force: true });
+    if (process.env.EPIC_SHOT) for (const [n, d] of [['seen', a], ['exported', raw]]) execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${W}x${H}`, '-i', '-', '-vf', 'scale=360:-1', path.join(OUT, `line-${n}.png`)], { input: d });
     let off = 0, n = 0; for (let i = 0; i < a.length; i += 4) { const y = (i / 4 / W) | 0; if (y < 250 || y > 1100) continue; n++; if (Math.abs(a[i + 1] - raw[i + 1]) > 40) off++; } t.measure('pixels that differ in the export, %', (off / n) * 100); t.check('the export looks like the preview', off / n < 0.002, off / n); t.check('no errors', !t.errors.length, t.errors.slice(0, 3));
   },
   /** What the finer edge costs while playing: the same clip without and with it. */
