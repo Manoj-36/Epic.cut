@@ -16,7 +16,7 @@ const twins = new Set('il li 1l l1 1i i1 o0 0o s5 5s ce ec uv vu nh hn rn nr gq 
 /** A line cut into its words, each with its own place. */
 export const wordsOf = (s: Seen, spell: (s: Seen) => Spell): Word[] => {
   const { text, spaces } = spell(s), ws = text.split(' ').filter(Boolean); if (!ws.length) return [];
-  const pad = Math.min(s.w * 0.2, s.h * 0.16), a = pad / s.w, z = 1 - a, cuts = spaces.length === ws.length - 1 ? spaces : ws.slice(1).map((_, i) => (ws.slice(0, i + 1).join(' ').length + 0.5) / text.length), c = Math.cos(s.a), q = Math.sin(s.a), gap = Math.min(0.09, (s.h * 0.1) / s.w);
+  const pad = Math.min(s.w * 0.25, s.h * 0.26), a = pad / s.w, z = 1 - a, cuts = spaces.length === ws.length - 1 ? spaces : ws.slice(1).map((_, i) => (ws.slice(0, i + 1).join(' ').length + 0.5) / text.length), c = Math.cos(s.a), q = Math.sin(s.a), gap = Math.min(0.09, (s.h * 0.1) / s.w);
   return ws.map((w, i) => { const l = i ? cuts[i - 1] + gap : a, r = i < ws.length - 1 ? cuts[i] - gap : z, m = ((l + r) / 2 - 0.5) * s.w, k = Math.max(s.h * 0.2, (r - l) * s.w); return { t: s.t, x: s.x + m * c, y: s.y + m * q, w: k, h: s.h, a: s.a, text: w, conf: s.conf, l: 0, r: 0 }; });
 };
 
