@@ -23,6 +23,6 @@ How it goes:
 - **Quick, people only** is `cutout` without `matte`: the old fast finder.
 - **Typed edits** ("remove the background") use the suggestion and the good tool, and fall back to the quick one, saying so.
 
-Limits: one frame per picture. The moments to check are forgotten when the page closes. If a clip is made longer after the cut-out, cut it out again. Setting a point needs a finger or a mouse; a point that exists can be moved with the arrow keys. Not tried on a real iPhone.
+Limits: one frame per picture. The moments to check are forgotten when the page closes. If a clip is made longer after the cut-out, cut it out again. Setting a point needs a finger or a mouse; a point that exists can be moved with the arrow keys. Not tried on a real iPhone. A Keep tap on a second thing beside the person (a stick in the hand) is asked for, but the model does not add it yet.
 
 Tests: `tests/cutpoints.test.ts`; `31-cut-points` (a stand-in for the model, all about the tool), `29-cutout` (the real model), `96-reach/cutout`, `47-typed/background`.
