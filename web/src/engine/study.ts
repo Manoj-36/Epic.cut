@@ -89,7 +89,7 @@ const studied = async (m: Media, base: string, progress: (v: number) => void, ca
   const f: Moment[] = [], big: Big[] = [], ds: Detail[] = [], step = 1 / 31;
   const small = new Sheet(z.w, z.h, 1, 12, (d, t) => f.push(moment(d, z, t, f[f.length - 1]))), large = new Sheet(BIG, bh, 1, 1, (d, t) => { big.push(bigOf(greys(d, BIG, bh), BIG, bh, t)); }), words = text ? null : new Sheet(D, D, 4, 2, (d, t) => ds.push({ t, g: greys(d, D, D) }));
   const page = text ? new OffscreenCanvas(BIG, th) : null, px = page?.getContext('2d', { alpha: false, willReadFrequently: true });
-  const pens = [320, 480].map((long) => { const pen = new Strokes(width, height, long); return { pen, page: new OffscreenCanvas(pen.w, pen.h).getContext('2d', { alpha: false, willReadFrequently: true })! }; });
+  const pens = [320, 480].map((long) => { const pen = new Strokes(width, height, long); const page = new OffscreenCanvas(pen.w, pen.h).getContext('2d', { alpha: false, willReadFrequently: true })!; page.imageSmoothingQuality = 'medium'; /* thin lines fall between the points otherwise */ return { pen, page }; });
   let next = -1, nextBig = -1, nextWords = -1, told = 0;
   await walk(m, dur, (img, t) => {
     if (t >= next) {
