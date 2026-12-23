@@ -26,16 +26,18 @@ export const opened = (l: Outline, rect: Rect, n: number): Grid => spread({ rect
 const blend = (a: Grid, b: Grid, u: number): Grid => ({ ...a, v: a.v.map((v, i) => v + (b.v[i] - v) * u) });
 
 /** A picture that was marked, and what later pictures need to know of it. */
-export interface Marked extends Look { minds: Memory[] }
+export interface Marked extends Look { minds: Memory[]; learn: () => Promise<Memory[]> } // minds: empty until learnt, which takes a while and is only needed for following
 const most = (a: Float32Array[]) => { const m = Float32Array.from(a[0]); for (const b of a.slice(1)) for (let i = 0; i < m.length; i++) if (b[i] > m[i]) m[i] = b[i]; return m; };
 const count = (m: Float32Array) => { let n = 0; for (const v of m) if (v > 0) n++; return n; };
 
 export class Cutter {
   private k: Cutout; private W: number; private H: number;
   private seen: { key: string; crop: Rect; f: Promise<Seen> }[] = [];
+  private last: { key: string; asked: string; got: Marked }[] = []; // the last answers on one picture, for one more point or one less
   private things: Thing[] = []; private turn = 0; // the last few pictures the model has looked at
   constructor(k: Cutout, W: number, H: number) { this.k = k; this.W = W; this.H = H; }
   looks = 0; spent = 0; // looks since the caller set them back, and what they took together, in milliseconds
+  eye = 0; // milliseconds the last look at a picture took, without what follows it
   fine = 192; // cells across in which movement is looked for
   place: Rect = [0, 0, 1, 1]; // where it was seen last
   private whole(): Rect { return [0, 0, this.W, this.H]; }
@@ -44,19 +46,23 @@ export class Cutter {
   private features(v: View, key: string, crop: Rect): Promise<Seen> {
     const old = this.seen.findIndex((s) => s.key === key && s.crop.every((x, i) => Math.abs(x - crop[i]) < 0.5));
     if (old >= 0) { const [s] = this.seen.splice(old, 1); this.seen.push(s); return s.f; }
-    const f = this.k.see(v.grab(crop, this.k.size)); this.seen.push({ key, crop, f }); f.catch(() => { this.seen = this.seen.filter((s) => s.f !== f); }); if (this.seen.length > 5) this.drop(this.seen.shift()!.f); return f;
+    const px = v.grab(crop, this.k.size), a = performance.now(), f = this.k.see(px); void f.then(() => { this.eye = performance.now() - a; }, () => {}); this.seen.push({ key, crop, f }); f.catch(() => { this.seen = this.seen.filter((s) => s.f !== f); }); if (this.seen.length > 5) this.drop(this.seen.shift()!.f); return f;
   }
   private drop(f: Promise<Seen>) { void f.then((x) => this.k.free(x), () => {}); }
   /** Slow processors look for movement in fewer cells. Returns how many pictures a second are worth an outline of their own; those between take the mean. */
   pace(v: View): 62 | 31 { this.fine = 192; const g = steps(greyOf(v.grab(this.whole(), 192), 192)), all = new Uint8Array(192 * 192).fill(1); flow(g, g, all); const t = performance.now(); flow(g, g, all); if (performance.now() - t < 25) return 62; this.fine = 128; return 31; }
-  forget() { for (const s of this.seen) this.drop(s.f); this.seen = []; }
+  forget() { this.last = []; for (const s of this.seen) this.drop(s.f); this.seen = []; }
   private tap(f: Seen, crop: Rect, taps: Tap[], prior: Float32Array | null = null) { const k = this.k.size; return this.k.tap(f, taps.map(([x, y]) => [((x - crop[0]) / crop[2]) * k, ((y - crop[1]) / crop[3]) * k]), taps.map((q) => q[2]), prior); }
   private cells(crop: Rect, taps: Tap[], n: number) { return taps.filter((q) => q[2] === 1).map(([x, y]): [number, number] => [((x - crop[0]) / crop[2]) * n, ((y - crop[1]) / crop[3]) * n]); }
 
   /** What points on one picture mean. With `prior`, the outline so far, they add to it or take away from it. `parts`: what is followed already, on this same picture. */
   async mark(v: View, key: string, taps: Tap[], prior: Grid | null, parts?: { crop: Rect; m: Float32Array[] }): Promise<Marked> {
     const framed = taps.filter((q) => q[2] > 1); if (prior && framed.length) prior = null; // a new frame says anew what the thing is
-    const all = this.whole(), n = this.k.side; let b = prior && boundsOf(prior);
+    const all = this.whole(), n = this.k.side, asked = JSON.stringify(taps); if (this.last[0]?.key !== key) this.last = []; let b = prior && boundsOf(prior);
+    const same = prior ? null : this.last.find((x) => x.asked === asked), had = prior || !taps.length ? null : this.last.find((x) => x.asked === JSON.stringify(taps.slice(0, -1))); if (same) return same.got;
+    // One more point on the same picture, within the window: the answer before is the best start, and one short step is enough.
+    const more = had && taps[taps.length - 1][2] < 2 && taps.every((q) => q[0] > had.got.crop[0] && q[1] > had.got.crop[1] && q[0] < had.got.crop[0] + had.got.crop[2] && q[1] < had.got.crop[1] + had.got.crop[3]) ? had : null;
+    if (more) b = boundsOf({ rect: more.got.crop, n, v: shares(more.got.parts[0]) });
     if (!b) {
       const f = await this.features(v, key, all), r = await this.points(f, all, taps); b = boundsOf({ rect: all, n, v: shares(r.mask) }) ?? [Math.min(...taps.map((q) => q[0])), Math.min(...taps.map((q) => q[1])), Math.max(...taps.map((q) => q[0])), Math.max(...taps.map((q) => q[1]))];
       if (framed.length === 2) b = [Math.min(b[0], framed[0][0]), Math.min(b[1], framed[0][1]), Math.max(b[2], framed[1][0]), Math.max(b[3], framed[1][1])];
@@ -64,19 +70,19 @@ export class Cutter {
     for (const q of taps) if (q[2]) b = [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[0]), Math.max(b[3], q[1])];
     // The same window as for the tap before, as long as everything has room in it: then the model need not look again.
     const old = this.seen.filter((s) => s.key === key && s.crop.some((x, i) => x !== all[i])).at(-1)?.crop;
-    let crop = old && this.fits(old, b, 0.05) ? old : this.window(b), f = await this.features(v, key, crop), masks: Float32Array[], r: Answer;
+    let crop = more ? more.got.crop : old && this.fits(old, b, 0.05) ? old : this.window(b), f = await this.features(v, key, crop), masks: Float32Array[], r: Answer;
     if (prior) {
       const same = parts?.crop.every((x, i) => Math.abs(x - crop[i]) < 0.5), base = parts ? (same ? parts.m.map((m) => m.slice()) : parts.m.map((m) => numbers(resample({ rect: parts.crop, n, v: shares(m) }, crop, n)))) : [numbers(resample(prior, crop, n))];
       ({ masks, r } = await this.correct(f, crop, taps, base));
     } else {
       // The frame found on the whole picture tells the near look that all of the thing is meant, not only its shirt.
       const near = (): Tap[] => [...(framed.length ? framed : [[b![0], b![1], 2], [b![2], b![3], 3]] as Tap[]), ...taps.filter((q) => q[2] < 2)];
-      r = await this.points(f, crop, near()); const e = boundsOf({ rect: crop, n, v: shares(r.mask) });
+      if (more) { r = await this.tap(f, crop, taps, more.got.parts[0]); tidy(r.mask, n, { taps: this.cells(crop, taps, n) }); } else r = await this.points(f, crop, near()); const e = boundsOf({ rect: crop, n, v: shares(r.mask) });
       if (e && !this.fits(crop, e, 0.02)) { b = e; crop = this.window(e); f = await this.features(v, key, crop); r = await this.points(f, crop, near()); } // it reached the rim: something was left out
       masks = [r.mask];
     }
-    const minds: Memory[] = []; for (const m of masks) { const q = new Thing(); await this.k.keep(f, q, m === masks[0] ? { ...r, mask: m } : { ...(await this.tap(f, crop, taps.filter((x) => x[2] < 2 && (x[2] === 0 || m[this.cell(x, crop)] > 0)), m)), mask: m }, ++this.turn, true); minds.push(q.marked[0]); }
-    return { minds, ...this.look(v, crop, r, tidy(most(masks), n, { taps: this.cells(crop, taps, n) }), masks) };
+    const learn = async () => { if (got.minds.length) return got.minds; for (const m of masks) { const q = new Thing(); await this.k.keep(f, q, m === masks[0] ? { ...r, mask: m } : { ...(await this.tap(f, crop, taps.filter((x) => x[2] < 2 && (x[2] === 0 || m[this.cell(x, crop)] > 0)), m)), mask: m }, ++this.turn, true); got.minds.push(q.marked[0]); } return got.minds; };
+    const got: Marked = { minds: [], learn, ...this.look(v, crop, r, tidy(most(masks), n, { taps: this.cells(crop, taps, n) }), masks) }; if (!prior) { this.last.push({ key, asked, got }); if (this.last.length > 8) this.last.shift(); } return got;
   }
   /** All points together, and once more with that answer in mind, which settles what the first try left open. */
   private async points(f: Seen, crop: Rect, taps: Tap[]) { let r = await this.tap(f, crop, taps); if (taps.length > 1) r = await this.tap(f, crop, taps, r.mask); tidy(r.mask, this.k.side, { taps: this.cells(crop, taps, this.k.side) }); return r; }
@@ -145,19 +151,20 @@ export class Cutter {
    * how far the next look may be. Every picture's outline goes to `put`.
    */
   async run(views: AsyncIterable<View>, last: Look, t: number[], end: number, step: () => number, put: (i: number, l: Line) => void, tick: () => void, fix?: (v: View, now: Look) => Promise<Look | null>, stops: number[] = []) {
-    this.place = last.crop; let from = -1, wait: View[] = [], ease = 1;
+    this.place = last.crop; let from = -1, wait: View[] = [], ease = 1, drift: [number, number] = [0, 0];
     const timed = async (v: View, before: Look, crop: Rect, part = false) => { const a = performance.now(), r = await this.next(v, before, crop, part); this.looks++; this.spent += performance.now() - a; return r; };
     for await (const v of views) {
       if (from < 0) { from = v.i; put(v.i, pack(last.grid, t[v.i], last.sure)); tick(); continue; }
       const way = Math.sign(end - from) || 1, stop = stops.find((s) => (s - v.i) * way >= 0), goal = Math.min(...[from + way * Math.max(1, Math.round(step() * ease)), end, ...(stop === undefined ? [] : [stop])].map((x) => x * way)) * way;
       if (v.i !== goal && (goal - v.i) * way > 0) { wait.push(v.keep(last.crop, this.k.size)); tick(); continue; }
-      const b = last.seen ? boundsOf(last.grid) : null, crop = b ? (this.fits(last.crop, b) ? last.crop : this.window(b)) : wider(last.crop, this.W, this.H), close = v.keep(last.crop, this.fine); let now = await timed(v, last, crop);
+      const b = last.seen ? boundsOf(last.grid) : null, far = v.i - from, there: Bounds | null = b && [b[0] + drift[0] * far, b[1] + drift[1] * far, b[2] + drift[0] * far, b[3] + drift[1] * far], crop = there ? (this.fits(last.crop, there) ? last.crop : this.window(there)) : wider(last.crop, this.W, this.H), close = v.keep(last.crop, this.fine); let now = await timed(v, last, crop);
       const fixed = await fix?.(v, now), like = last.seen && now.seen ? now.like ?? 1 : last.seen === now.seen ? 1 : 0;
       // Where a lot has changed since the last look, the pictures between are looked at as well, every second one.
       let a = last, ia = from, rest = wait; if (like < 0.72) for (let k = 1; k < wait.length; k += 2) { const w = wait[k], m = await timed(w, a, last.crop, true); this.between(a, m, w, wait.slice(k - 1, k), ia, w.i, t, put); put(w.i, pack(m.grid, t[w.i], m.seen ? m.sure : -1)); a = m; ia = w.i; rest = wait.slice(k + 1); }
       this.between(a, now, close, rest, ia, v.i, t, put); if (fixed) now = fixed;
       // Calm stretches need fewer looks, quick ones more.
       ease = like > 0.93 ? Math.min(2, ease * 1.2) : like < 0.84 ? Math.max(0.5, ease * 0.6) : ease + (1 - ease) * 0.3;
+      const e = now.seen ? boundsOf(now.grid) : null; drift = b && e ? [(e[0] + e[2] - b[0] - b[2]) / 2 / far, (e[1] + e[3] - b[1] - b[3]) / 2 / far] : [0, 0]; // it will likely go on like that
       put(v.i, pack(now.grid, t[v.i], now.seen ? now.sure : -1)); last = now; this.place = now.crop; from = v.i; wait = []; tick();
     }
   }

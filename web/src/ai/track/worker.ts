@@ -15,7 +15,7 @@ import type { CutSize, Footage, FromTrack, Ran, Tap, ToTrack } from './protocol.
 import { matteAt, outlinesOf, packCells, packMatte, readMatte } from '../../engine/matte.ts';
 import { type Grid, type Rect, boundsOf, spread, squareAround, trim, windowFor } from './crop.ts';
 import { type Chip, graphicsHere, note, noted, onGraphics, settle } from './chip.ts';
-import { Cutter, type Line, doubts, join, line, opened } from './cut.ts';
+import { Cutter, type Line, type Marked, doubts, join, line, opened } from './cut.ts';
 import { Cutout } from './lib/cutout.js';
 import { Close, type Stretch, type View, Reader, plan } from './reader.ts';
 import { bodySpots, faceSpots, steady } from './spots.ts';
@@ -169,7 +169,9 @@ const cutter = (size: Exclude<CutSize, 0>, id: number) => {
 };
 /** The one that cuts, kept with what it saw last, so that one more point on the same picture is quick. */
 let work: { id: string; c: Cutter; n: Knife } | null = null;
-const cutting = async (f: Footage, size: CutSize, id: number) => { const n = await cutter(size || 768, id); if (work?.id !== f.id || work.n !== n) work = { id: f.id, c: new Cutter(n.k, f.info.width, f.info.height), n }; return { c: work.c, n, ran: n.ran }; };
+const cutting = async (f: Footage, size: CutSize, id: number) => { const n = await cutter(size || 768, id); if (work?.id !== f.id || work.n !== n) work = { id: f.id, c: new Cutter(n.k, f.info.width, f.info.height), n }; if (fine) work.c.fine = fine; return { c: work.c, n, ran: n.ran }; };
+/** Found out once: how many pictures a second get an outline of their own, and in how many cells movement is looked for. */
+let most: 0 | 62 | 31 = 0, fine = 0;
 /** Before a long run: is the graphics chip better at this? Tried once per device, on a picture with the object in its middle. */
 const chooseChip = async (n: Knife, px: () => Uint8ClampedArray, id: number) => {
   if (n.chip) return; post({ type: 'stage', id, stage: 'open', done: 0, total: 1 });
@@ -206,16 +208,18 @@ const SLOW = 7; // looks a second below which a swinging arm would be lost
 const cut = async (m: Extract<ToTrack, { type: 'cut' }>) => {
   let { c, n, ran } = await cutting(m.from, m.size, m.id); const { width: W, height: H } = m.from.info;
   if (m.from.info.kind === 'image') { const p = await picture(m.from, 0), r = await c.mark(p.v, p.key, m.marks[0].taps, null), o = trim(r.grid); return { matte: packMatte(W, H, [{ t: 0, ...o, bytes: packCells(o.cells, o.w, o.h) }]), ms: 0, gone: r.seen ? 0 : 1, looked: 1, weak: [], ran }; }
-  const p0 = await picture(m.from, m.marks[0].t), r0 = await c.mark(p0.v, p0.key, m.marks[0].taps, null), b0 = boundsOf(r0.grid), close = () => p0.v.grab(b0 ? windowFor(b0, W, H) : [0, 0, W, H], n.k.size);
+  const p0 = await picture(m.from, m.marks[0].t); most ||= c.pace(p0.v); fine = c.fine; let r0: Marked | null = await c.mark(p0.v, p0.key, m.marks[0].taps, null); const b0 = boundsOf(r0.grid), close = () => p0.v.grab(b0 ? windowFor(b0, W, H) : [0, 0, W, H], n.k.size), used = n.k;
   await chooseChip(n, close, m.id);
   if (!m.size) {
     // On the graphics chip there is time for the finest look, except on phones, where memory is short. A processor that would
-    // need more than eight minutes gets by with the coarsest.
-    const ms = await (async () => { const f = await n.k.see(close()); n.k.free(f); const a = performance.now(); n.k.free(await n.k.see(close())); return (performance.now() - a) * 2.7; })(), phone = /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1;
-    const other: CutSize = n.chip === 'webgpu' && !phone && ms < 160 ? 1024 : n.chip === 'wasm' && ms * SLOW * 0.65 * (m.b - m.a) > 480000 ? 512 : 768; if (other !== n.size) { ({ n } = await cutting(m.from, other, m.id)); await chooseChip(n, close, m.id); }
+    // need more than four minutes gets by with the coarsest. All that follows a look takes about twice as long again.
+    if (n.k !== used) { const f = await n.k.see(close()), a = performance.now(); n.k.free(f); n.k.free(await n.k.see(close())); c.eye = performance.now() - a; }
+    const ms = c.eye * 2.7, phone = /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1;
+    const other: CutSize = n.chip === 'webgpu' && !phone && ms < 160 ? 1024 : n.chip === 'wasm' && ms * SLOW * (m.b - m.a) > 240000 ? 512 : 768; if (other !== n.size) { ({ n } = await cutting(m.from, other, m.id)); await chooseChip(n, close, m.id); }
   }
+  if (n.k !== used) r0 = null;
   ({ c, n, ran } = await cutting(m.from, n.size, m.id));
-  const most = c.pace((await picture(m.from, m.a)).v); still?.img.close(); still = null; c.forget();
+  still?.img.close(); still = null;
   const v = await media(m.from), { t } = await plan(v, m.a, m.b, 1, most), src = new Close(v, t), N = t.length - 1, at = (x: number) => { let i = 0; for (let k = 1; k <= N; k++) if (Math.abs(t[k] - x) < Math.abs(t[i] - x)) i = k; return i; };
   if (N < 0) throw new Error('There is nothing to cut out in this clip.');
   const marks = m.marks.map((q) => ({ i: at(q.t), taps: q.taps })), dt = N ? (t[N] - t[0]) / N : 1, fixes = new Map(marks.slice(1).map((q) => [q.i, q.taps])), order = [...new Set(marks.map((q) => q.i))].sort((a, b) => a - b);
@@ -228,11 +232,12 @@ const cut = async (m: Extract<ToTrack, { type: 'cut' }>) => {
   const first = marks[0].i, after = (i: number) => order.find((x) => x > i) ?? N, before = (i: number) => [...order].reverse().find((x) => x < i) ?? 0;
   const total = redo ? after(newest) - before(newest) + 2 : N + 2 + order.reduce((n, i) => n + (i > first ? i - before(i) : i < first ? after(i) - i : 0), 0);
   const tick = () => { const now = performance.now(); if (!begun) begun = now; done++; if (now - told > 120) { told = now; post({ type: 'stage', id: m.id, stage: 'track', done: Math.min(done, total), total, ms: done > 8 ? (now - begun) / (done - 1) : undefined }); } };
-  const mend = (not: number) => async (p: View, now: { grid: Grid; seen: boolean; crop: Rect; parts: Float32Array[] }) => { const q = p.i !== not ? fixes.get(p.i) : undefined; if (!q) return null; const x = await c.mark(p, `run${p.i}`, q, now.seen ? now.grid : null, { crop: now.crop, m: now.parts }); c.forget(); c.begin(x, false); marked.set(p.i, x); return x; };
+  const mend = (not: number) => async (p: View, now: { grid: Grid; seen: boolean; crop: Rect; parts: Float32Array[] }) => { const q = p.i !== not ? fixes.get(p.i) : undefined; if (!q) return null; const x = await c.mark(p, `run${p.i}`, q, now.seen ? now.grid : null, { crop: now.crop, m: now.parts }); await x.learn(); c.forget(); c.begin(x, false); marked.set(p.i, x); return x; };
   const one = async (i: number) => { for await (const p of src.forward(i, i)) return { v: p, img: await p.copy() }; throw new Error('This picture could not be read.'); };
   /** From a marked picture to another one, into `to`. Corrections on the way are taken in when `fix` is set. */
   const go = async (i: number, end: number, taps: Tap[], prior: Grid | null, to: Map<number, Line>, fresh: boolean, fix: boolean) => {
-    const { img } = await one(i), view = new Close({ info: { ...m.from.info, rotation: 0 } } as Media, []).view(i, img, [0, 0, W, H]), r = await c.mark(view, `run${i}`, taps, prior); img.close(); c.forget(); c.begin(r, fresh); marked.set(i, r);
+    let r = r0; if (!r || prior || i !== first) { const { img } = await one(i); r = await c.mark(new Close({ info: { ...m.from.info, rotation: 0 } } as Media, []).view(i, img, [0, 0, W, H]), `run${i}`, taps, prior); img.close(); }
+    await r.learn(); c.forget(); c.begin(r, fresh); marked.set(i, r);
     if (end === i) { to.set(i, line(r, t[i])); return; }
     await c.run(end > i ? src.forward(i, end) : src.backward(end, i, () => c.place), r, t, end, step, (n, l) => to.set(n, l), tick, fix ? mend(i) : undefined, fix ? order : []);
   };
@@ -247,7 +252,7 @@ const cut = async (m: Extract<ToTrack, { type: 'cut' }>) => {
     await go(first, N, marks[0].taps, null, base, true, true); if (first > 0) { c.begin(marked.get(first)!, true); await c.run(src.backward(0, first, () => c.place), marked.get(first)!, t, 0, step, (n, l) => base.set(n, l), tick, mend(first), [...order].reverse()); }
     for (const i of order) if (i !== first) await back(i, i > first ? before(i) : after(i));
   }
-  c.forget();
+  c.forget(); console.info(`cut-out: ${c.looks} looks at ${base.size} pictures, ${Math.round(c.spent / Math.max(1, c.looks))} ms each, ${ran.size} on ${ran.on}`);
   const lines = [...base.keys()].sort((a, b) => a - b).map((i) => base.get(i)!);
   return { matte: packMatte(W, H, lines), ms: done > 8 ? (performance.now() - begun) / (done - 1) : 0, gone: lines.filter((l) => l.sure < 0).length, looked: c.looks + 1, weak: [...weak, ...doubts(lines)].sort((a, b) => a - b), ran };
 };
