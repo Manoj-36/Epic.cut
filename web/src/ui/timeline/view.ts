@@ -10,7 +10,7 @@ import * as ops from '../../core/ops.ts';
 import * as groups from '../../core/groups.ts';
 import { edit, get, hold, player, select, set, settle, subscribe, tapSelect } from '../store.ts';
 import { tick } from '../phone.ts';
-import { headTime } from './clock.ts';
+import { headTime, slow } from './clock.ts';
 import { GAP, RULER, type Row, keysOf, nearest, pxPerSource, rowsHeight, rowsOf, slotOn, snapPoints } from './layout.ts';
 import { C, type Paint, clip as drawClip, cut, emptyMain, handles, icon, keyX, marker, rowChip, rowState, ruler, screen, secs } from './paint.ts';
 import { Thumbs } from './thumbs.ts';
@@ -48,7 +48,7 @@ export class TimelineView {
   private c: CanvasRenderingContext2D;
   private sx = 0; private sy = 0; private ox = 0; private spare = 0;
   private syTo: number | null = null; private sxTo: number | null = null;
-  private dirty = true; private raf = 0; private last = 0;
+  private dirty = true; private raf = 0; private last = 0; private odd = false;
   private rows: Row[] = []; private rowFor: unknown = null;
   private cur = new Map<string, number>(); private aim: Map<string, number> | null = null; private easing = false;
   private g: Gesture | null = null; private pts = new Map<number, Pt>();
@@ -162,6 +162,7 @@ export class TimelineView {
   // ---------- the frame ----------
   private frame = () => {
     this.raf = 0;
+    if (player.playing && !this.g && !this.dirty && slow() && (this.odd = !this.odd)) { this.wake(); return; }
     const now = performance.now(), dt = clamp(now - this.last, 4, 50); this.last = now;
     let more = false;
     if (this.g) more = this.step(dt);
@@ -428,7 +429,12 @@ export class TimelineView {
       if (g.hit.k === 'key' && (!coarse || (this.isChosen(g.hit) && Math.abs(dx) > Math.abs(dy)))) { this.beginKeys(g.hit, pt.x0); this.wake(); return; }
       if (coarse) { const h = Math.hypot(dx, dy) / 7; this.pan(pt.x0 + dx / h, pt.y0 + dy / h, Math.abs(dx) >= Math.abs(dy) || !this.maxSy ? 1 : 0); return; }
       if (g.hit.k === 'clip') { if (g.add) select(g.hit.id, true); this.beginMove(g.hit.id, pt.x0, pt.y0); } else if (g.hit.k === 'empty') this.g = { m: 'marquee', t0: this.T(pt.x0), y0: pt.y0 + this.sy, keep: g.add ? get().sel : [] };
-      else return;
+      else if (g.hit.k === 'cut') { // the button on a cut lies over both clips' edges: a click opens it, a drag trims
+        const id = g.hit.id, cs = mainTrack(get().project).clips, i = cs.findIndex((c) => c.id === id), sel = get().sel.at(-1);
+        if (i < 1 || this.rows.find((r) => r.kind === 'main')?.track.locked) return;
+        const left = sel === cs[i - 1].id || (sel !== id && pt.x0 < this.X(cs[i].start));
+        this.beginTrim(left ? cs[i - 1].id : id, left ? 'r' : 'l', pt.x0);
+      } else return;
     }
     if (this.g) this.wake();
   };

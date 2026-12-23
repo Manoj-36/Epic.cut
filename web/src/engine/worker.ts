@@ -109,11 +109,12 @@ export class Engine {
     if (b.img instanceof ImageBitmap) { p.w = b.img.width; p.h = b.img.height; } else { p.w = b.img.displayWidth; p.h = b.img.displayHeight; }
     return p;
   };
-  /** Sped-up footage with motion blur shows every picture that went by while the shutter was open. Up to which one, or null. */
+  /** Sped-up footage with motion blur shows every picture that went by while the shutter was open. Up to which one, or null.
+   *  While playing, footage at its own pace goes without: that would cost a second picture for every one shown and hardly be seen. */
   private rushTo(c: Clip, t: number, st: number): number | null {
     if (!c.motion || !this.project || c.still) return null;
     const fps = this.medias.get(c.assetId!)?.info.fps || 30, d = speedAt(c, clamp(t - c.start, 0, c.dur)) * shutter(c.motion, this.project.fps);
-    return d * fps < 1.2 ? null : c.reverse ? Math.max(0, st - d) : st + d;
+    return d * fps < (this.comp.care === 2 ? 1.2 : 2.2) ? null : c.reverse ? Math.max(0, st - d) : st + d;
   }
   private photos = new WeakMap<Media, Picture>();
   private photo(m: Media, t: number) {
@@ -269,7 +270,7 @@ const outSize = (p: Project): [number, number] => {
   const s = Math.min(1, view.w / p.width, view.h / p.height, tune.limits.side / Math.min(p.width, p.height));
   return [Math.max(2, Math.round((p.width * s) / 2) * 2), Math.max(2, Math.round((p.height * s) / 2) * 2)];
 };
-const draw = (t: number, q = 1, keep = true, quick = !!playing) => { eng.comp.care = !quick && q === 1 && !eng.loose ? 2 : device.tier === 'low' || q < 0.7 ? 0 : 1; const p = eng.project!, [w, h] = outSize(p); return eng.comp.render(p, t, eng.pics, Math.max(2, Math.round((w * q) / 2) * 2), Math.max(2, Math.round((h * q) / 2) * 2), w, h, keep); };
+const draw = (t: number, q = 1, keep = true, quick = !!playing) => { eng.comp.care = !quick && q === 1 && !eng.loose ? 2 : device.tier === 'low' || q < 0.95 ? 0 : 1; const p = eng.project!, [w, h] = outSize(p); return eng.comp.render(p, t, eng.pics, Math.max(2, Math.round((w * q) / 2) * 2), Math.max(2, Math.round((h * q) / 2) * 2), w, h, keep); };
 
 // ---- paused and scrubbing ----
 let busy = false, again = false;
@@ -296,7 +297,8 @@ const still = async () => {
       while (!ready || stop()) {
         if (playing) break;
         const n = performance.now();
-        if (n - drawnAt > 30 && eng.comp.free && eng.project && eng.closer(p, t)) { drawnAt = n; eng.loose = true; try { draw(t, dragging ? pace.q : 1); } finally { eng.loose = false; } }
+        // A finger that moves wants something new at once. After a single jump, drawing every picture on the way would only slow down the decoding.
+        if (n - drawnAt > (n - touched < 120 ? 30 : 160) && eng.comp.free && eng.project && eng.closer(p, t)) { drawnAt = n; eng.loose = true; try { draw(t, dragging ? pace.q : 1); } finally { eng.loose = false; } }
         if (stop()) break;
         await Promise.race([job, frame()]);
       }
@@ -357,7 +359,7 @@ const pace = {
       if (n < this.rest) return;
       if (n - this.upAt < 4000) this.wait = Math.min(60, this.wait * 2);
       // The work grows with the number of pixels, so each side shrinks by the root of what is missing.
-      if (this.from && got < this.from.got * 1.05) { if (++this.vain > 1) { this.q = this.from.q; this.rest = n + 15000; this.from = null; this.vain = 0; } } else { this.from = { q: this.q, got }; this.vain = 0; }
+      if (this.from && got < this.from.got * 1.05) { if (++this.vain > 2) { this.q = Math.max(this.q, this.from.q * 0.75); this.rest = n + 8000; this.from = null; this.vain = 0; } } else { this.from = { q: this.q, got }; this.vain = 0; }
       if (n >= this.rest) this.q = Math.max(0.4, this.q * clamp(Math.sqrt(got), 0.6, 0.92));
     } else {
       this.from = null; this.vain = 0;

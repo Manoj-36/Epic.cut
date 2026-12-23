@@ -23,15 +23,16 @@ export interface Limits {
   textures: number; // MB of pictures kept on the graphics chip; what is on screen always stays
   strip: number; // MB of small pictures kept for scrubbing
   sound: number; // MB of decoded sound
+  file: number; // MB of each video file kept in memory; every file of a project has its own
   still: number; // longest side of a decoded photo
   reverse: number; // longest side of pictures kept for reversed clips
   proxy: number; // short side of light copies
 }
 
 export const LIMITS: Record<Tier, Limits> = {
-  low: { side: 480, ahead: 2, rush: 5, decoders: 2, thumb: 64, blur: 200, lite: 0.5, images: 64, textures: 48, strip: 10, sound: 12, still: 1600, reverse: 480, proxy: 360 },
-  mid: { side: 720, ahead: 3, rush: 6, decoders: 3, thumb: 96, blur: 400, lite: 0.7, images: 160, textures: 120, strip: 24, sound: 24, still: 2400, reverse: 720, proxy: 480 },
-  high: { side: 1080, ahead: 4, rush: 10, decoders: 6, thumb: 96, blur: 640, lite: 1, images: 400, textures: 320, strip: 48, sound: 48, still: 4096, reverse: 960, proxy: 540 },
+  low: { side: 480, ahead: 2, rush: 5, decoders: 2, thumb: 64, blur: 200, lite: 0.5, images: 64, textures: 48, strip: 10, sound: 12, file: 2, still: 1600, reverse: 480, proxy: 360 },
+  mid: { side: 720, ahead: 3, rush: 6, decoders: 3, thumb: 96, blur: 400, lite: 0.7, images: 160, textures: 120, strip: 24, sound: 24, file: 4, still: 2400, reverse: 720, proxy: 480 },
+  high: { side: 1080, ahead: 4, rush: 10, decoders: 6, thumb: 96, blur: 640, lite: 1, images: 400, textures: 320, strip: 48, sound: 48, file: 12, still: 4096, reverse: 960, proxy: 540 },
 };
 /** Exports never trade quality for speed; they only watch memory. */
 export const EXPORT_LIMITS = (t: Tier): Limits => ({ ...LIMITS[t], side: 4320, ahead: t === 'low' ? 3 : 5, decoders: t === 'low' ? 2 : 6, blur: 720, lite: 1, still: 4096, images: t === 'low' ? 128 : 400, reverse: t === 'high' ? 4096 : 1920 });
