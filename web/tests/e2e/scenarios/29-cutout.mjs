@@ -14,7 +14,7 @@ const judge = (t, was, times) => t.ev(async (was, times) => { const now = epic.g
 const strong = async (t) => { if (t.env.device === 'high') await t.ev(async () => { while (!epic.player.device) await new Promise((r) => setTimeout(r, 100)); await new Promise((r) => setTimeout(r, 3000)); epic.player.device.tier = 'high'; }); };
 export default {
   async object(t) {
-    if (!(await t.ev(async () => { const r = await fetch('models/cutout/256/constants.json'); return r.ok && (r.headers.get('content-type') ?? '').includes('json'); }))) skip('no cut-out files here: node tools/cutout-pack.mjs --from=…');
+    if (!(await t.ev(async () => { const r = await fetch('models/cutout/768/constants.json'); return r.ok && (r.headers.get('content-type') ?? '').includes('json'); }))) skip('no cut-out files here: node tools/cutout-pack.mjs --from=…');
     const [a] = await imp(t, 'track-thing.mp4'), p = project([a], W, H), c = put(p, a, { fit: 'cover', in: 1.9, span: 1.2 }); p.bg = { ...p.bg, type: 'color', color: '#00ff00' }; await load(t, p); await t.ev(() => epic.player.seek(0.3)); await panel(t, c.id);
     await strong(t);
     await t.ui.press(/^choose an object/i); await sleep(300); const [x, y, s] = paths.thing(2.2), at = await spot(t, (0.5 + x) * W, (0.5 + y + 0.004 * s) * H); await t.ui.tap(at.x, at.y); await sleep(1200); await shot(t, '0-looking'); t.measure('ms to the first outline, tool included', await until(t, () => !!document.querySelector('.tk-kept'), 60000, 'the outline')); await shot(t, '1-tapped');
@@ -31,7 +31,7 @@ export default {
     t.check('nothing went out, no errors', !t.outside.length && !t.errors.length, [t.outside, t.errors.slice(0, 3)]);
   },
   async picture(t) {
-    if (!(await t.ev(async () => { const r = await fetch('models/cutout/256/constants.json'); return r.ok && (r.headers.get('content-type') ?? '').includes('json'); }))) skip('no cut-out files here');
+    if (!(await t.ev(async () => { const r = await fetch('models/cutout/768/constants.json'); return r.ok && (r.headers.get('content-type') ?? '').includes('json'); }))) skip('no cut-out files here');
     const [a] = await imp(t, 'astro.png'), p = project([a], W, H), c = put(p, a, { fit: 'contain', dur: 3, flipH: true }); p.bg = { ...p.bg, type: 'color', color: '#00ff00' }; await load(t, p); await panel(t, c.id); await strong(t); await t.ui.press(/^choose an object/i); await sleep(300);
 const on = (u, v) => spot(t, (1 - u / 512) * W, H / 2 + (v / 512 - 0.5) * W), from = await on(30, 8), to = await on(425, 508);
     await t.ui.drag(from.x, from.y, to.x, to.y); await until(t, () => !!document.querySelector('.tk-kept') && !document.body.textContent.includes('Looking…'), 90000, 'the outline'); await sleep(200); const arm = await on(330, 330); await t.ui.tap(arm.x, arm.y); await sleep(300); await until(t, () => !document.body.textContent.includes('Looking…'), 60000, 'the arm'); await sleep(300);

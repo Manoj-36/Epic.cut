@@ -7,8 +7,8 @@ import type { Found, Mark, What } from '../../core/follow.ts';
 export interface Footage { id: string; file: Blob; info: Asset }
 /** How hard to work: every n-th picture, and the longer side of the copy that is looked at. */
 export interface Effort { every: number; side: number }
-/** Which of the two cut-out models: 256 is about four times as fast, 512 has finer edges. */
-export type CutSize = 256 | 512;
+/** How large the model sees the part of the picture around the object. 0: the worker chooses, by picture or clip and by how fast this device is. */
+export type CutSize = 0 | 512 | 768 | 1024;
 /** What did the work, for the small print. */
 export interface Ran { model: string; size: number; on: 'webgpu' | 'wasm' }
 /** What is known from other pictures: the outline so far, or the marks on them when there is none yet. */

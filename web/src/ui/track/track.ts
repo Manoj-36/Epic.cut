@@ -60,7 +60,7 @@ export const footage = (a: Asset) => { const file = player.blobs.get(a.id); if (
 /** Weak phones look at every second picture of a smaller copy; what lies between is filled in evenly. */
 export const effort = (what: What): Effort => { const tier = player.device?.tier ?? 'mid'; return tier === 'low' ? { every: 2, side: 480 } : tier === 'mid' ? { every: what === 'body' ? 2 : 1, side: 640 } : { every: 1, side: 720 }; };
 const PACE = 'epic.track';
-export type Work = What | 'cut256' | 'cut512';
+export type Work = What | 'cut';
 export const paces = (): Partial<Record<Work, number>> => { try { return JSON.parse(localStorage.getItem(PACE) ?? '{}') as Partial<Record<Work, number>>; } catch { return {}; } };
 export const notePace = (w: Work, ms: number) => { if (ms) try { localStorage.setItem(PACE, JSON.stringify({ ...paces(), [w]: Math.round(ms * 10) / 10 })); } catch { /* private window */ } };
 /** Seconds a run over this clip will take, from the last run on this device. Null before the first. */

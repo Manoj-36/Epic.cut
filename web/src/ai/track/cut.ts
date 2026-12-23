@@ -4,16 +4,19 @@
 //
 // The first mark says what the thing is. Every later one corrects what was followed up to it: what is tapped is added
 // or taken away. From a correction the clip is followed again to both sides, up to the marks next to it.
+//
+// What is tapped apart from the thing, a stick in its hand or a bag on a strap, is followed as a thing of its own: as a
+// part of the large one it would be lost after a few pictures. One outline holds them all.
 import type { Tap } from '../../core/model.ts';
 import { type Outline, packCells, unpackCells } from '../../engine/matte.ts';
 import { type Bounds, type Grid, type Rect, boundsOf, overlap, resample, roomIn, spread, squareAround, trim, wider, windowFor } from './crop.ts';
 import { type Grey, around, carry, flow, greyOf, steps } from './flow.ts';
-import type { Cutting, CutoutTracker, Seeing } from './lib/cutout-track.js';
+import { type Answer, type Cutout, type Memory, type Seen, Thing } from './lib/cutout.js';
 import type { View } from './reader.ts';
 import { shares, tidy } from './tidy.ts';
 
 export type Line = Outline & { sure: number }; // one picture's outline, packed, and how sure the model was
-interface Look { grid: Grid; sure: number; seen: boolean; crop: Rect; grey: Grey[]; like?: number } // like: how much of it the outline before, carried along, had right
+interface Look { grid: Grid; sure: number; seen: boolean; crop: Rect; grey: Grey[]; like?: number; parts: Float32Array[] } // parts: the model's numbers for each thing that is followed. like: how much of it the outline before, carried along, had right
 
 /** Numbers of a model from shares, for an outline that did not come from it. */
 const numbers = (g: Grid): Float32Array => Float32Array.from(g.v, (v) => (v - 0.5) * 16);
@@ -22,71 +25,83 @@ export const line = (r: { grid: Grid; sure: number }, t: number) => pack(r.grid,
 export const opened = (l: Outline, rect: Rect, n: number): Grid => spread({ rect: l.rect, w: l.w, h: l.h, cells: unpackCells(l.bytes, l.w, l.h) }, rect, n);
 const blend = (a: Grid, b: Grid, u: number): Grid => ({ ...a, v: a.v.map((v, i) => v + (b.v[i] - v) * u) });
 
+/** A picture that was marked, and what later pictures need to know of it. */
+export interface Marked extends Look { minds: Memory[] }
+const most = (a: Float32Array[]) => { const m = Float32Array.from(a[0]); for (const b of a.slice(1)) for (let i = 0; i < m.length; i++) if (b[i] > m[i]) m[i] = b[i]; return m; };
+const count = (m: Float32Array) => { let n = 0; for (const v of m) if (v > 0) n++; return n; };
+
 export class Cutter {
-  private k: CutoutTracker; private W: number; private H: number;
-  private seen: { key: string; crop: Rect; f: Promise<Seeing> }[] = []; // the last few pictures the model has looked at
-  constructor(k: CutoutTracker, W: number, H: number) { this.k = k; this.W = W; this.H = H; }
+  private k: Cutout; private W: number; private H: number;
+  private seen: { key: string; crop: Rect; f: Promise<Seen> }[] = [];
+  private things: Thing[] = []; private turn = 0; // the last few pictures the model has looked at
+  constructor(k: Cutout, W: number, H: number) { this.k = k; this.W = W; this.H = H; }
   looks = 0; spent = 0; // looks since the caller set them back, and what they took together, in milliseconds
   fine = 192; // cells across in which movement is looked for
   place: Rect = [0, 0, 1, 1]; // where it was seen last
   private whole(): Rect { return [0, 0, this.W, this.H]; }
   private window(b: Bounds, room?: number) { return windowFor(b, this.W, this.H, room); }
   private fits(r: Rect, b: Bounds, share?: number) { return roomIn(r, b, this.W, this.H, share); }
-  private features(v: View, key: string, crop: Rect): Promise<Seeing> {
+  private features(v: View, key: string, crop: Rect): Promise<Seen> {
     const old = this.seen.findIndex((s) => s.key === key && s.crop.every((x, i) => Math.abs(x - crop[i]) < 0.5));
     if (old >= 0) { const [s] = this.seen.splice(old, 1); this.seen.push(s); return s.f; }
     const f = this.k.see(v.grab(crop, this.k.size)); this.seen.push({ key, crop, f }); f.catch(() => { this.seen = this.seen.filter((s) => s.f !== f); }); if (this.seen.length > 5) this.drop(this.seen.shift()!.f); return f;
   }
-  private drop(f: Promise<Seeing>) { void f.then((x) => this.k.free(x), () => {}); }
+  private drop(f: Promise<Seen>) { void f.then((x) => this.k.free(x), () => {}); }
   /** Slow processors look for movement in fewer cells. Returns how many pictures a second are worth an outline of their own; those between take the mean. */
   pace(v: View): 62 | 31 { this.fine = 192; const g = steps(greyOf(v.grab(this.whole(), 192), 192)), all = new Uint8Array(192 * 192).fill(1); flow(g, g, all); const t = performance.now(); flow(g, g, all); if (performance.now() - t < 25) return 62; this.fine = 128; return 31; }
   forget() { for (const s of this.seen) this.drop(s.f); this.seen = []; }
-  private point(f: Seeing, crop: Rect, taps: Tap[]) { const k = this.k.size; return this.k.point(f, taps.map(([x, y]) => [((x - crop[0]) / crop[2]) * k, ((y - crop[1]) / crop[3]) * k]), taps.map((q) => q[2])); }
+  private tap(f: Seen, crop: Rect, taps: Tap[], prior: Float32Array | null = null) { const k = this.k.size; return this.k.tap(f, taps.map(([x, y]) => [((x - crop[0]) / crop[2]) * k, ((y - crop[1]) / crop[3]) * k]), taps.map((q) => q[2]), prior); }
   private cells(crop: Rect, taps: Tap[], n: number) { return taps.filter((q) => q[2] === 1).map(([x, y]): [number, number] => [((x - crop[0]) / crop[2]) * n, ((y - crop[1]) / crop[3]) * n]); }
 
-  /** What points on one picture mean. With `prior`, the outline so far, they add to it or take away from it. */
-  async mark(v: View, key: string, taps: Tap[], prior: Grid | null): Promise<Look & { f: Seeing; r: Cutting }> {
+  /** What points on one picture mean. With `prior`, the outline so far, they add to it or take away from it. `parts`: what is followed already, on this same picture. */
+  async mark(v: View, key: string, taps: Tap[], prior: Grid | null, parts?: { crop: Rect; m: Float32Array[] }): Promise<Marked> {
     const framed = taps.filter((q) => q[2] > 1); if (prior && framed.length) prior = null; // a new frame says anew what the thing is
-    const all = this.whole(); let b = prior && boundsOf(prior), crop = all;
+    const all = this.whole(), n = this.k.side; let b = prior && boundsOf(prior);
     if (!b) {
-      const f = await this.features(v, key, all), r = await this.point(f, all, taps), g: Grid = { rect: all, n: r.side, v: shares(tidy(r.mask, r.side, { taps: this.cells(all, taps, r.side) })) };
-      b = boundsOf(g) ?? [Math.min(...taps.map((q) => q[0])), Math.min(...taps.map((q) => q[1])), Math.max(...taps.map((q) => q[0])), Math.max(...taps.map((q) => q[1]))];
+      const f = await this.features(v, key, all), r = await this.points(f, all, taps); b = boundsOf({ rect: all, n, v: shares(r.mask) }) ?? [Math.min(...taps.map((q) => q[0])), Math.min(...taps.map((q) => q[1])), Math.max(...taps.map((q) => q[0])), Math.max(...taps.map((q) => q[1]))];
       if (framed.length === 2) b = [Math.min(b[0], framed[0][0]), Math.min(b[1], framed[0][1]), Math.max(b[2], framed[1][0]), Math.max(b[3], framed[1][1])];
     }
-    const hold = (q: Tap) => { if (q[2] !== 0) b = [Math.min(b![0], q[0]), Math.min(b![1], q[1]), Math.max(b![2], q[0]), Math.max(b![3], q[1])]; }; taps.forEach(hold);
+    for (const q of taps) if (q[2]) b = [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[0]), Math.max(b[3], q[1])];
     // The same window as for the tap before, as long as everything has room in it: then the model need not look again.
     const old = this.seen.filter((s) => s.key === key && s.crop.some((x, i) => x !== all[i])).at(-1)?.crop;
-    crop = old && this.fits(old, b, 0.06) ? old : this.window(b);
-    const f = await this.features(v, key, crop); let r!: Cutting, mask: Float32Array;
-    if (prior) ({ mask, r } = await this.correct(f, crop, taps, prior));
-    else {
+    let crop = old && this.fits(old, b, 0.05) ? old : this.window(b), f = await this.features(v, key, crop), masks: Float32Array[], r: Answer;
+    if (prior) {
+      const same = parts?.crop.every((x, i) => Math.abs(x - crop[i]) < 0.5), base = parts ? (same ? parts.m.map((m) => m.slice()) : parts.m.map((m) => numbers(resample({ rect: parts.crop, n, v: shares(m) }, crop, n)))) : [numbers(resample(prior, crop, n))];
+      ({ masks, r } = await this.correct(f, crop, taps, base));
+    } else {
       // The frame found on the whole picture tells the near look that all of the thing is meant, not only its shirt.
-      const hint: Tap[] = framed.length ? [] : [[b[0], b[1], 2], [b[2], b[3], 3]], near = [...hint, ...taps].sort((p, q) => (q[2] > 1 ? 1 : 0) - (p[2] > 1 ? 1 : 0) || (p[2] > 1 ? p[2] - q[2] : 0));
-      r = await this.point(f, crop, near); mask = tidy(r.mask, r.side, { taps: this.cells(crop, taps, r.side) });
-      // Reaching the rim of the window means that something was left out of it.
-      const e = boundsOf({ rect: crop, n: r.side, v: shares(mask) });
-      if (e && !this.fits(crop, e, 0.02)) { crop = this.window(e); const f2 = await this.features(v, key, crop); r = await this.point(f2, crop, near); mask = tidy(r.mask, r.side, { taps: this.cells(crop, taps, r.side) }); return { f: f2, r: { ...r, mask }, ...this.look(v, crop, r, mask) }; }
+      const near = (): Tap[] => [...(framed.length ? framed : [[b![0], b![1], 2], [b![2], b![3], 3]] as Tap[]), ...taps.filter((q) => q[2] < 2)];
+      r = await this.points(f, crop, near()); const e = boundsOf({ rect: crop, n, v: shares(r.mask) });
+      if (e && !this.fits(crop, e, 0.02)) { b = e; crop = this.window(e); f = await this.features(v, key, crop); r = await this.points(f, crop, near()); } // it reached the rim: something was left out
+      masks = [r.mask];
     }
-    return { f, r: { ...r, mask }, ...this.look(v, crop, r, mask) };
+    const minds: Memory[] = []; for (const m of masks) { const q = new Thing(); await this.k.keep(f, q, m === masks[0] ? { ...r, mask: m } : { ...(await this.tap(f, crop, taps.filter((x) => x[2] < 2 && (x[2] === 0 || m[this.cell(x, crop)] > 0)), m)), mask: m }, ++this.turn, true); minds.push(q.marked[0]); }
+    return { minds, ...this.look(v, crop, r, tidy(most(masks), n, { taps: this.cells(crop, taps, n) }), masks) };
   }
-  /** Each point on its own, one after the other: what lies under it is added or taken away. */
-  private async correct(f: Seeing, crop: Rect, taps: Tap[], prior: Grid): Promise<{ mask: Float32Array; r: Cutting }> {
-    const n = this.k.grid * 4, base = resample(prior, crop, n); let m = numbers(base), r: Cutting | null = null; const cell = (q: Tap) => Math.max(0, Math.min(n - 1, Math.floor(((q[1] - crop[1]) / crop[3]) * n))) * n + Math.max(0, Math.min(n - 1, Math.floor(((q[0] - crop[0]) / crop[2]) * n))), count = (x: Float32Array) => { let c = 0; for (const v of x) if (v > 0) c++; return c; };
-    const off = taps.filter((q) => q[2] === 0);
+  /** All points together, and once more with that answer in mind, which settles what the first try left open. */
+  private async points(f: Seen, crop: Rect, taps: Tap[]) { let r = await this.tap(f, crop, taps); if (taps.length > 1) r = await this.tap(f, crop, taps, r.mask); tidy(r.mask, this.k.side, { taps: this.cells(crop, taps, this.k.side) }); return r; }
+  private cell(q: Tap, crop: Rect) { const n = this.k.side, c = (v: number) => Math.max(0, Math.min(n - 1, Math.floor(v * n))); return c((q[1] - crop[1]) / crop[3]) * n + c((q[0] - crop[0]) / crop[2]); }
+  /** Each point on its own, one after the other: what lies under it is added or taken away. The first of `masks` is the main thing. */
+  private async correct(f: Seen, crop: Rect, taps: Tap[], masks: Float32Array[]): Promise<{ masks: Float32Array[]; r: Answer }> {
+    const n = this.k.side, off = taps.filter((q) => q[2] === 0); let r: Answer | null = null;
     for (const q of taps) {
-      const inside = m[cell(q)] > 0, one = await this.point(f, crop, [[q[0], q[1], 1]]), size = count(m); tidy(one.mask, n, { taps: this.cells(crop, [[q[0], q[1], 1]], n) });
-      if (q[2] === 1) { if (inside) continue; const p = off.length ? await this.point(f, crop, [[q[0], q[1], 1], ...off]) : one; for (let i = 0; i < m.length; i++) if (p.mask[i] > m[i]) m[i] = p.mask[i]; if (m[cell(q)] <= 0) this.dot(m, n, cell(q), 6); } else {
-        if (!inside) continue; let both = 0; for (let i = 0; i < m.length; i++) if (m[i] > 0 && one.mask[i] > 0) both++;
-        const was = Float32Array.from(m);
+      const c = this.cell(q, crop), on = masks.findIndex((m) => m[c] > 0);
+      if (q[2] === 1) {
+        if (on >= 0) continue; const one = await this.tap(f, crop, [[q[0], q[1], 1], ...off]); tidy(one.mask, n, { taps: this.cells(crop, [q], n) });
+        if (one.mask[c] <= 0) { this.dot(masks[0], n, c, 6); continue; }
+        if (count(one.mask) < count(masks[0]) * 0.5) { let near = 0; for (let i = 0; i < one.mask.length; i++) if (one.mask[i] > 0 && masks[0][i] > 0) near++; if (near < count(one.mask) * 0.3) { masks.push(one.mask); continue; } }
+        r = await this.tap(f, crop, [q, ...off], masks[0]); for (let i = 0; i < r.mask.length; i++) masks[0][i] = Math.max(masks[0][i], r.mask[i]); if (masks[0][c] <= 0) this.dot(masks[0], n, c, 6);
+      } else {
+        if (on < 0) continue; const m = masks[on], size = count(m), was = m.slice(), one = await this.tap(f, crop, [[q[0], q[1], 1]]); tidy(one.mask, n, { taps: this.cells(crop, [[q[0], q[1], 1]], n) }); let both = 0; for (let i = 0; i < m.length; i++) if (m[i] > 0 && one.mask[i] > 0) both++;
+        if (on > 0 && both > size * 0.5) { masks.splice(on, 1); continue; } // a thing of its own goes as a whole
         if (both < size * 0.45) { for (let i = 0; i < m.length; i++) if (one.mask[i] > -2) m[i] = Math.min(m[i], -one.mask[i]); } else {
           // The point alone means most of the thing. Together with places that surely stay it means the part.
-          const e = boundsOf({ rect: crop, n, v: shares(m) }), p = await this.point(f, crop, [...(e ? [[e[0], e[1], 2], [e[2], e[3], 3]] as Tap[] : []), ...this.sure(m, n, crop, q), q]); for (let i = 0; i < m.length; i++) m[i] = Math.min(m[i], p.mask[i]);
+          r = await this.tap(f, crop, [...this.sure(m, n, crop, q), q], m); for (let i = 0; i < m.length; i++) m[i] = Math.min(m[i], r.mask[i]);
         }
-        if (count(m) < size * 0.3) m = was; if (m[cell(q)] > 0) this.dot(m, n, cell(q), -6);
+        if (count(m) < size * 0.3) m.set(was); if (m[c] > 0) this.dot(m, n, c, -6);
       }
     }
-    const e = boundsOf({ rect: crop, n, v: shares(m) }); r = await this.point(f, crop, [...(e ? [[e[0], e[1], 2], [e[2], e[3], 3]] as Tap[] : []), ...taps.filter((q) => q[2] < 2)]);
-    return { mask: m, r };
+    return { masks, r: { ...(r ?? (await this.tap(f, crop, this.sure(masks[0], n, crop, [-1e6, -1e6, 0]), masks[0]))), mask: masks[0] } };
   }
   private dot(m: Float32Array, n: number, at: number, v: number) { const r = Math.max(2, Math.round(n / 50)), X = at % n, Y = (at / n) | 0; for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y <= r * r && X + x >= 0 && Y + y >= 0 && X + x < n && Y + y < n) m[(Y + y) * n + X + x] = v; }
   /** Up to three places deep inside an outline and away from `not`, as points to keep. */
@@ -96,14 +111,20 @@ export class Cutter {
     for (let k = 0; k < 3; k++) { let best = 1, w = -1; for (let i = 0; i < m.length; i++) if (deep[i] > 1) { const s = deep[i] * far(i); if (s > best) { best = s; w = i; } } if (w < 0) break; out.push([crop[0] + (((w % n) + 0.5) / n) * crop[2], crop[1] + ((((w / n) | 0) + 0.5) / n) * crop[3], 1]); }
     return out;
   }
-  private look(v: View, crop: Rect, r: Cutting, mask: Float32Array): Look { return { grid: { rect: crop, n: r.side, v: shares(mask) }, sure: r.sure, seen: r.visible, crop, grey: steps(greyOf(v.grab(crop, this.fine), this.fine)) }; }
+  private look(v: View, crop: Rect, r: Answer, mask: Float32Array, parts: Float32Array[]): Look { return { grid: { rect: crop, n: this.k.side, v: shares(mask) }, sure: r.sure, seen: r.score > 0, crop, grey: steps(greyOf(v.grab(crop, this.fine), this.fine)), parts }; }
+
   /** Makes a mark the thing to follow. `fresh`: nothing from before counts. */
-  async begin(m: { f: Seeing; r: Cutting }, fresh: boolean) { if (fresh) this.k.reset(); await this.k.start(m.f, m.r); }
-  /** Looks for the thing in one more picture. */
+  begin(m: Marked, fresh: boolean) { const old = fresh ? [] : this.things; this.things = m.minds.map((x, i) => { const t = new Thing(); t.marked = [...(old[i]?.marked ?? []), x].slice(-3); return t; }); }
+  /** Looks for the thing in one more picture. `part`: only a part of the picture is there. */
   async next(v: View, last: Look, crop: Rect, part = false): Promise<Look> {
+    const n = this.k.side, turn = ++this.turn;
     for (let go = 0; ; go++) {
-      const f = await this.k.see(v.grab(crop, this.k.size)), r = await this.k.next(f), g: Grid = { rect: crop, n: r.side, v: r.mask };
-      if (!r.visible) { await this.k.keep(f, r); this.k.free(f); return { ...this.look(v, crop, r, new Float32Array(r.mask.length).fill(-12)), seen: false }; }
+      const f = await this.k.see(v.grab(crop, this.k.size)), all: Answer[] = []; for (const t of this.things) all.push(await this.k.next(f, t)); const [r] = all;
+      const keep = async (from?: Float32Array) => { for (const [i, t] of this.things.entries()) { const a = all[i]; if (from) for (let q = 0; q < n * n; q++) if (from[q] <= -11.9 && a.mask[q] > from[q]) a.mask[q] = from[q]; await this.k.keep(f, t, a, turn); } this.k.free(f); };
+      if (r.score <= 0) { await keep(); return this.look(v, crop, r, new Float32Array(n * n).fill(-12), all.map((a) => a.mask)); }
+      // Another thing that is out of sight, or has slipped onto the main one, says nothing here.
+      for (const a of all.slice(1)) { let both = 0, size = 0; for (let i = 0; i < a.mask.length; i++) if (a.mask[i] > 0) { size++; if (r.mask[i] > 0) both++; } if (a.score <= 0 || both > size * 0.6) a.mask.fill(-12); }
+      const g: Grid = { rect: crop, n, v: most(all.map((a) => a.mask)) };
       // Where the thing should be by now, from how the picture moved since the last look.
       let sent: Grid | null = null, now = greyOf(v.grab(last.crop, this.fine), this.fine);
       if (last.seen) { const from = resample(last.grid, last.crop, this.fine); sent = { rect: last.crop, n: this.fine, v: carry(from.v, flow(steps(now), last.grey, around([from.v], this.fine, 16))) }; }
@@ -116,7 +137,7 @@ export class Cutter {
         // Steady: small differences to the outline that came along are mostly the model's own trembling.
         for (let i = 0; i < e.v.length; i++) { const d = Math.abs(e.v[i] - g.v[i]); if (d < 0.45) g.v[i] += (e.v[i] - g.v[i]) * 0.4 * (1 - d / 0.45); }
       }
-      now = greyOf(v.grab(crop, this.fine), this.fine); await this.k.keep(f, { ...r, mask: raw }); this.k.free(f); return { grid: g, sure, seen: true, crop, grey: steps(now), like };
+      now = greyOf(v.grab(crop, this.fine), this.fine); await keep(raw); return { grid: g, sure, seen: true, crop, grey: steps(now), like, parts: all.map((a) => a.mask) };
     }
   }
   /**

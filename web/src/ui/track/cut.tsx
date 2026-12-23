@@ -12,16 +12,16 @@ import { ask, clipNow, fileTime, footage, notePace, paces, put, quit, trackState
 import './track.css';
 
 interface S { id: string | null; marks: Taps[]; seen: { t: number; w: number; h: number; rect: [number, number, number, number]; cells: Uint8Array; share: number } | null; busy: boolean; fetch: number | null; keep: 0 | 1; size: CutSize }
-let s: S = { id: null, marks: [], seen: null, busy: false, fetch: null, keep: 1, size: 256 };
+let s: S = { id: null, marks: [], seen: null, busy: false, fetch: null, keep: 1, size: 0 };
 const subs = new Set<() => void>(), say = (p: Partial<S>) => { s = { ...s, ...p }; for (const f of subs) f(); };
 const useCut = <T,>(f: (s: S) => T): T => useSyncExternalStore((g) => { subs.add(g); return () => { subs.delete(g); }; }, () => f(s));
 export const cutState = () => s;
 
 const tier = () => player.device?.tier ?? 'mid';
 /** A single picture can take the time for the finer model on all but the weakest devices. */
-const size = (c: Clip): CutSize => (tier() === 'high' || (c.kind === 'image' && tier() === 'mid') ? 512 : 256), every = () => (tier() === 'high' ? 2 : tier() === 'mid' ? 3 : 4);
+const size = (_c: Clip): CutSize => 0, every = () => (tier() === 'high' ? 2 : tier() === 'mid' ? 3 : 4);
 const now = (c: Clip) => (c.kind === 'image' ? 0 : fileTime(c)), same = (a: number, b: number) => Math.abs(a - b) < 1e-3;
-const guess = (c: Clip) => { const ms = paces()[`cut${size(c)}`], a = assetOf(get().project, c); return ms && a && c.kind === 'video' ? (Math.min(a.fps || 30, 31) / every()) * c.span * ms / 1000 : null; };
+const guess = (c: Clip) => { const ms = paces().cut, a = assetOf(get().project, c); return ms && a && c.kind === 'video' ? (Math.min(a.fps || 30, 31) / every()) * c.span * ms / 1000 : null; };
 
 export const startCut = (c: Clip) => { player.pause(); if (player.time < c.start || player.time >= clipEnd(c)) player.seek(clamp(player.time, c.start + 0.001, clipEnd(c) - 0.02)); if (c.cutout) { editClip(c.id, (q) => { q.cutout = false; }); settle(); } say({ id: c.id, marks: [], seen: null, busy: false, keep: 1, size: size(c) }); };
 export const stopCut = () => { if (s.id) { if (s.busy) quit(); say({ id: null, marks: [], seen: null, busy: false, fetch: null }); } };
@@ -55,7 +55,7 @@ const run = async (c: Clip) => {
   tell(0, guess(c), 'Cutting out');
   try {
     const r = await ask({ type: 'cut', from: footage(a), a: c.in, b: c.in + c.span, marks, size: s.size, every: 0 }, (m) => { if (m.stage === 'fetch') tell(m.done / m.total, null, 'Getting the tool ready'); else if (m.stage === 'track') tell(m.done / m.total, m.ms ? ((m.total - m.done) * m.ms) / 1000 : null); });
-    if (r.type !== 'cut' || stopped) return; notePace(`cut${s.size}`, r.ms);
+    if (r.type !== 'cut' || stopped) return; notePace('cut', r.ms);
     const x = await addExtra('matte', new File([r.matte], `Cut-out of ${a.name}`)); if (!x) return;
     stopCut(); editClip(c.id, (q) => { q.cutout = true; q.matte = x.id; }); settle();
     toast(r.gone > r.looked * 0.02 ? 'Cut out. In some pictures it was not seen and is empty there. Play it once to check.' : 'Cut out. Play it once to check the edges.');

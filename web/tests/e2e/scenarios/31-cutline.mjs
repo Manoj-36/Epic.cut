@@ -7,7 +7,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { H, W, inside, need, outline, pose } from '../../track/figure.mjs';
-const has = async (t) => { need(); if (!(await t.ev(async () => { try { await import('/src/ui/track/track.ts'); } catch { return false; } const r = await fetch('models/cutout/512/constants.json'); return r.ok && (r.headers.get('content-type') ?? '').includes('json'); }))) skip('needs the development server and the files of tools/cutout-pack.mjs'); };
+const SIZE = +(process.env.EPIC_SIZE || 0);
+const has = async (t) => { need(); if (!(await t.ev(async () => { try { await import('/src/ui/track/track.ts'); } catch { return false; } const r = await fetch('models/cutout/768/constants.json'); return r.ok && (r.headers.get('content-type') ?? '').includes('json'); }))) skip('needs the development server and the files of tools/cutout-pack.mjs'); };
 const cut = (t, m, name = 'cut') => t.ev(async (m, name) => {
   const { ask, footage } = await import('/src/ui/track/track.ts'), S = await import('/src/ui/store.ts'), from = footage(epic.get().project.assets[0]), t0 = performance.now(); let first = 0;
   const r = await ask({ ...m, from, ...(m.keepBefore ? { keepBefore: { t: m.keepBefore, matte: globalThis.__cut.matte } } : {}), ...(m.prior ? { prior: { matte: globalThis.__cut.matte } } : {}) }, (s) => { if (s.stage === 'track') first ||= performance.now(); });
@@ -45,8 +46,8 @@ export default {
   async plays(t) { await setup(t, { span: 3 }); const pick = (r) => Object.fromEntries(Object.entries(r).filter(([k]) => /fps|worst|draw|late|pictures/i.test(k))); await t.watch(0, 800); t.measure('without', pick(await t.watch(0, 2800))); await give(t, 3); await t.ev(() => new Promise((r) => setTimeout(r, 900))); await t.watch(0, 800); t.measure('with', pick(await t.watch(0, 2800))); t.check('no errors', !t.errors.length, t.errors.slice(0, 3)); },
   async figure(t) {
     const B = +(process.env.EPIC_SPAN || 1.4); await setup(t, { span: B });
-    const p = await cut(t, { type: 'peek', at: { t: 0, taps: frame(0) }, size: 512 }), again = await cut(t, { type: 'peek', at: { t: 0, taps: [...frame(0), [360, 640, 1]] }, size: 512 }); t.measure('ms for the first look, for one more point', [p.all, again.all]);
-    const r = await cut(t, { type: 'cut', a: 0, b: B, marks: [{ t: 0, taps: frame(0) }], size: 512, every }); t.measure('cut', r);
+    const p = await cut(t, { type: 'peek', at: { t: 0, taps: frame(0) }, size: SIZE }), again = await cut(t, { type: 'peek', at: { t: 0, taps: [...frame(0), [360, 640, 1]] }, size: SIZE }); t.measure('ms for the first look, for one more point', [p.all, again.all]);
+    const r = await cut(t, { type: 'cut', a: 0, b: B, marks: [{ t: 0, taps: frame(0) }], size: SIZE, every }); t.measure('cut', r);
     const q = await judge(t, [0.01, 0.21, 0.36, 0.51, 0.66, 0.81, 0.96, 1.11, 1.26, 1.38].filter((x) => x < B)); t.measure('time, overlap %, edge error px, arms %', q); t.measure('mean overlap, edge error', [mean(q, 1), mean(q, 2)]);
     t.check('the figure and nothing else, all the way', q.every((x) => x[1] > 85 && x[3] > 85) && mean(q, 1) > 92, q); t.check('small on disk', r.matte / B < 60000, r.matte / B);
     const kb = await t.ev(() => T.toasts()); t.check('no errors', !t.errors.length, [t.errors.slice(0, 3), kb]);
@@ -54,9 +55,9 @@ export default {
   },
   /** A point on a later picture corrects what was followed: the head is taken away from there on, and back to the mark before. */
   async corrects(t) {
-    const B = 0.7; await setup(t, { span: B }); const at = 0.4, [x, y] = pose(at).head, marks = [{ t: 0, taps: frame(0) }, { t: at, taps: [[x, y - 6, 0]] }]; const a = await cut(t, { type: 'cut', a: 0, b: B, marks: marks.slice(0, 1), size: 512, every: 4 });
+    const B = 0.7; await setup(t, { span: B }); const at = 0.4, [x, y] = pose(at).head, marks = [{ t: 0, taps: frame(0) }, { t: at, taps: [[x, y - 6, 0]] }]; const a = await cut(t, { type: 'cut', a: 0, b: B, marks: marks.slice(0, 1), size: SIZE, every: 4 });
     const heads = () => t.ev(async (times, w, h) => { const out = []; for (const [at, x, y] of times) { const p = epic.get().project, one = async (c) => { const q = structuredClone(p); q.bg = { ...q.bg, type: 'color', color: c }; T.load(q); await T.flush(); return T.pixels(at, w, h); }, k = await one('#000000'), l = await one('#ffffff'); T.load(p); const v = (X, Y) => { const i = (Math.round(Y) * w + Math.round(X)) * 4 + 1; return 255 - (l[i] - k[i]); }; out.push([at, v(x, y - 6), v(x, y + 230)]); } return out; }, [0.05, 0.3, 0.4, 0.6].map((s) => [s, ...pose(s).head]), W, H);
-    const h0 = await heads(), p = await cut(t, { type: 'peek', at: marks[1], size: 512, prior: true }), b = await cut(t, { type: 'cut', a: 0, b: B, marks, size: 512, every: 4, keepBefore: at }), h1 = await heads(); t.measure('time, head, body: before, after', [h0, h1]); t.measure('ms', [a.all, p.all, b.all, a.weak, b.weak]);
+    const h0 = await heads(), p = await cut(t, { type: 'peek', at: marks[1], size: SIZE, prior: true }), b = await cut(t, { type: 'cut', a: 0, b: B, marks, size: SIZE, every: 4, keepBefore: at }), h1 = await heads(); t.measure('time, head, body: before, after', [h0, h1]); t.measure('ms', [a.all, p.all, b.all, a.weak, b.weak]);
     t.check('the head was there', h0.every((q) => q[1] > 200 && q[2] > 200), h0); t.check('one point takes it away, the body stays', h1.slice(1).every((q) => q[1] < 60 && q[2] > 200), h1); t.check('no errors', !t.errors.length, t.errors.slice(0, 3));
   },
 };
