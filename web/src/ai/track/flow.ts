@@ -10,8 +10,8 @@ export const steps = (g: Grey): Grey[] => { const a = half(g), b = half(a); retu
 
 const P = 8, S = 4; // side of a patch, and the way from one to the next
 export interface Flow { n: number; x: Float32Array; y: Float32Array; off: Float32Array } // for each cell: where it was in the other picture, and how unlike it looks there
-/** From picture `a` to picture `b`, wherever `where` is not 0 (a grid of a's size). */
-export const flow = (a: Grey[], b: Grey[], where: Uint8Array): Flow => {
+/** From picture `a` to picture `b`, wherever `where` is not 0 (a grid of a's size). `guess`: the answer for a picture right beside `a`; with it the search begins close by, so a long way is found in small steps. */
+export const flow = (a: Grey[], b: Grey[], where: Uint8Array, guess?: Flow): Flow => {
   let px: Float32Array | null = null, py: Float32Array | null = null, pn = 0; const n0 = a[0].n;
   for (let l = a.length - 1; ; l--) {
     const A = a[l], B = b[l], n = A.n, k = n0 / n, m = Math.floor((n - P) / S) + 1, X = new Float32Array(n * n), Y = new Float32Array(n * n), W = new Float32Array(n * n), O = new Float32Array(n * n), T = new Float32Array(P * P), gx = new Float32Array(P * P), gy = new Float32Array(P * P);
@@ -20,7 +20,7 @@ export const flow = (a: Grey[], b: Grey[], where: Uint8Array): Flow => {
       let hxx = 2, hxy = 0, hyy = 2, mean = 0;
       for (let y = 0, i = 0; y < P; y++) for (let x = 0; x < P; x++, i++) { const X1 = x0 + x, Y1 = y0 + y, o = Y1 * n + X1; T[i] = A.v[o]; mean += T[i]; gx[i] = (A.v[X1 < n - 1 ? o + 1 : o] - A.v[X1 ? o - 1 : o]) / 2; gy[i] = (A.v[Y1 < n - 1 ? o + n : o] - A.v[Y1 ? o - n : o]) / 2; hxx += gx[i] * gx[i]; hxy += gx[i] * gy[i]; hyy += gy[i] * gy[i]; }
       mean /= P * P; const det = hxx * hyy - hxy * hxy; let u = 0, v = 0;
-      if (px) { const i = Math.min(pn - 1, (x0 + P / 2) >> 1), j = Math.min(pn - 1, (y0 + P / 2) >> 1); u = px[j * pn + i] * 2; v = py![j * pn + i] * 2; }
+      if (px) { const i = Math.min(pn - 1, (x0 + P / 2) >> 1), j = Math.min(pn - 1, (y0 + P / 2) >> 1); u = px[j * pn + i] * 2; v = py![j * pn + i] * 2; } else if (guess) { const i = Math.min(n0 - 1, Math.round((y0 + P / 2) * k)) * n0 + Math.min(n0 - 1, Math.round((x0 + P / 2) * k)); u = guess.x[i] / k; v = guess.y[i] / k; }
       const u0 = u, v0 = v; let best = Infinity, bu = u, bv = v;
       for (let it = 0; it < 7; it++) {
         let sx = 0, sy = 0, e = 0, mb = 0; const fx = Math.floor(u), fy = Math.floor(v), ax = u - fx, ay = v - fy, d = D;

@@ -16,6 +16,7 @@ import { matteAt, outlinesOf, packCells, packMatte, readMatte } from '../../engi
 import { type Grid, type Rect, boundsOf, resample, spread, squareAround, trim, windowFor } from './crop.ts';
 import { type Chip, graphicsHere, note, noted, onGraphics, settle } from './chip.ts';
 import { Cutter, type Line, type Marked, doubts, join, line, opened } from './cut.ts';
+import { farRuntime } from './far.ts';
 import { Cutout } from './lib/cutout.js';
 import { Close, type Stretch, type View, Reader, plan } from './reader.ts';
 import { bodySpots, faceSpots, steady } from './spots.ts';
@@ -146,9 +147,15 @@ const track = async (m: Extract<ToTrack, { type: 'track' }>): Promise<{ found: F
 
 // ---------- cutting out an object ----------
 
-/** The model, ready to work, and which chip it runs on. `chip` null: the graphics chip is there but has not been tried yet. */
-interface Knife { size: CutSize; k: Cutout; ran: Ran; id: string; chip: Chip | null; make: () => Promise<Cutout> }
+/** The model, ready to work, and which chip it runs on. `far`: in two workers of its own. `chip` null: the graphics chip is there but has not been tried yet. */
+interface Knife { size: CutSize; k: Cutout; far: boolean; ran: Ran; id: string; chip: Chip | null; make: () => Promise<Cutout> }
 type Files = { path: string; size: number; sha256: string }[];
+/** Two workers more, one that prepares the next picture and one that works out this one, if there are processors for it. Both together hold little more than one that does it all. */
+let helpers = (navigator.hardwareConcurrency || 2) >= 4;
+const apart = async (read: (n: string) => Promise<Uint8Array>): Promise<Cutout | null> => {
+  if (!helpers) return null; let end = () => {};
+  try { const f = farRuntime(() => new Worker(new URL('./sideworker.ts', import.meta.url), { type: 'module' }), base); end = f.end; return await Cutout.create(f.ort, read, { executionProviders: ['wasm'] }, 4); } catch (e) { end(); helpers = false; console.info('cut-out stays in one worker:', String(e).slice(0, 200)); return null; }
+};
 const shelfOf = () => new Shelf(base, 'epic-cutout-2', 'models/cutout');
 let knife: { size: CutSize; t: Promise<Knife> } | null = null, graphics: Promise<{ half: boolean } | null> | null = null;
 const cutter = (size: Exclude<CutSize, 0>, id: number) => {
@@ -160,23 +167,23 @@ const cutter = (size: Exclude<CutSize, 0>, id: number) => {
     const get = async (parts: Files) => { const total = parts.reduce((n, p) => n + p.size, 0); try { await shelf.fetch(parts, (done) => post({ type: 'stage', id, stage: 'fetch', done, total })); } catch (e) { throw e instanceof NoRoom ? new Error('There is not enough free space on this device for this tool (25 MB).') : e instanceof NoNetwork ? new Error('This tool could not be loaded. Check the connection and try again.') : e; } };
     const read = (eye: string) => (n: string) => shelf.read({ parts: [named(n === 'encoder.onnx' ? eye : n)] }), key = `${size}|${all.map((p) => p.sha256.slice(0, 6)).join('')}|${navigator.userAgent}`, eye = gpu?.half ? 'encoder-f16.onnx' : 'encoder.onnx';
     const make = async () => { await get([named(eye), ...list.sizes[size]]); return onGraphics(shelf, read(eye)); };
-    let chip = gpu ? await noted(key) : 'wasm', k: Cutout | null = null;
+    let chip = gpu ? await noted(key) : 'wasm', k: Cutout | null = null, far = false;
     if (chip === 'webgpu') try { k = await make(); } catch { chip = 'wasm'; void note(key, 'wasm'); }
-    if (!k) { await get([named('encoder.onnx'), ...list.sizes[size]]); k = await Cutout.create(await engine(), read('encoder.onnx'), { executionProviders: ['wasm'] }, 4); } // four earlier pictures in mind instead of seven: a processor spends most of its time on them
-    return { size, k, ran: { model: 'EdgeTAM', size, on: chip ?? 'wasm' }, id: key, chip, make };
+    if (!k) { await get([named('encoder.onnx'), ...list.sizes[size]]); k = await apart(read('encoder.onnx')); far = !!k; k ??= await Cutout.create(await engine(), read('encoder.onnx'), { executionProviders: ['wasm'] }, 4); } // four earlier pictures in mind instead of seven: a processor spends most of its time on them
+    return { size, k, far, ran: { model: 'EdgeTAM', size, on: chip ?? 'wasm' }, id: key, chip, make };
   })();
   t.catch(() => { knife = null; }); knife = { size, t }; work = null; return t;
 };
 /** The one that cuts, kept with what it saw last, so that one more point on the same picture is quick. */
 let work: { id: string; c: Cutter; n: Knife } | null = null;
-const cutting = async (f: Footage, size: CutSize, id: number) => { const n = await cutter(size || 768, id); if (work?.id !== f.id || work.n !== n) work = { id: f.id, c: new Cutter(n.k, f.info.width, f.info.height), n }; if (fine) work.c.fine = fine; return { c: work.c, n, ran: n.ran }; };
+const cutting = async (f: Footage, size: CutSize, id: number) => { const n = await cutter(size || 768, id); if (work?.id !== f.id || work.n !== n) work = { id: f.id, c: new Cutter(n.k, f.info.width, f.info.height), n }; if (fine) work.c.fine = fine; work.c.ahead = n.far; return { c: work.c, n, ran: n.ran }; };
 /** Found out once: how many pictures a second get an outline of their own, and in how many cells movement is looked for. */
 let most: 0 | 62 | 31 = 0, fine = 0;
 /** Before a long run: is the graphics chip better at this? Tried once per device, on a picture with the object in its middle. */
 const chooseChip = async (n: Knife, px: () => Uint8ClampedArray, id: number) => {
   if (n.chip) return; post({ type: 'stage', id, stage: 'open', done: 0, total: 1 });
   const s = await settle(n.id, n.k, n.make, px()); n.chip = s.chip; n.ran.on = s.chip; if (s.ms) console.info(`cut-out: ${s.chip}, a picture takes ${s.ms.map((v) => Math.round(v)).join(' ms on the graphics chip, ')} ms on the processor`);
-  if (n.k !== s.k) { n.k = s.k; work = null; }
+  if (n.k !== s.k) { n.k = s.k; n.far = false; work = null; }
 };
 /** One picture that stays open: the frame shown at a moment, or a photo. */
 let still: { key: string; t: number; img: ImageBitmap; v: View } | null = null;
@@ -280,7 +287,7 @@ self.onmessage = async (ev: MessageEvent<ToTrack>) => {
   const m = ev.data;
   if (m.type === 'look') { base = m.base; return; }
   /** Work on the graphics chip that fails is done again on the processor, now and from now on. */
-  const safe = async <T,>(f: () => Promise<T>): Promise<T> => { try { return await f(); } catch (e) { const n = await knife?.t.catch(() => null); if (n?.ran.on !== 'webgpu') throw e; console.info('cut-out goes back to the processor:', String(e).slice(0, 200)); await note(n.id, 'wasm'); knife = work = null; return f(); } };
+  const safe = async <T,>(f: () => Promise<T>): Promise<T> => { try { return await f(); } catch (e) { const n = await knife?.t.catch(() => null); if (n?.far && (e as Error)?.name === 'Helper') { console.info('cut-out goes back into one worker:', String(e).slice(0, 200)); helpers = false; void n.k.release(); knife = work = null; return f(); } if (n?.ran.on !== 'webgpu') throw e; console.info('cut-out goes back to the processor:', String(e).slice(0, 200)); await note(n.id, 'wasm'); knife = work = null; return f(); } };
   try {
     if (m.type === 'find') post({ type: 'found', id: m.id, boxes: await find(m) });
     else if (m.type === 'peek') post({ type: 'peeked', id: m.id, ...(await safe(() => peek(m))) });

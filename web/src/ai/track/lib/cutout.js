@@ -21,8 +21,9 @@ export class Cutout {
     // what only another model reads stays on the graphics card
     const gpu = JSON.stringify(options.executionProviders ?? '').includes('webgpu') ? { preferredOutputLocation: 'gpu-buffer' } : {};
     const open = async (name, more) => ort.InferenceSession.create(await load(name + '.onnx'), { extra: { session: { disable_quant_qdq: '1' } }, ...options, ...more }); // unpacks the 8-bit weights once, at loading, not in every run
-    c.encoder = await open('encoder', { ...gpu, freeDimensionOverrides: { size: c.size } }); c.decoder = await open('decoder');
-    c.remember = await open('memory-encoder'); c.attend = await open('memory-attention', gpu);
+    const all = [() => open('encoder', { ...gpu, freeDimensionOverrides: { size: c.size } }), () => open('decoder'), () => open('memory-encoder'), () => open('memory-attention', gpu)], got = [];
+    if (ort.apart) got.push(...await Promise.all(all.map((f) => f()))); else for (const f of all) got.push(await f()); // two workers open their files side by side
+    [c.encoder, c.decoder, c.remember, c.attend] = got;
     c.none = c.#t(new Float32Array(c.side * c.side), [1, 1, c.side, c.side]);
     return c;
   }
