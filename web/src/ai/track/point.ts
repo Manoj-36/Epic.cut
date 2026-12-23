@@ -99,10 +99,10 @@ export const betterSpot = (s: Shot, x: number, y: number): [number, number] | nu
   return at;
 };
 
-/** How the picture as a whole moved: the middle one of a few corners from all over. */
-const drift = (a: Grey[], b: Grey[]): [number, number] => {
+/** How the picture around a height moved: the middle one of a few corners from side to side. Near ground and far hills move differently. */
+const drift = (a: Grey[], b: Grey[], at: number): [number, number] => {
   const p = a[0], xs: number[] = [], ys: number[] = [];
-  for (let j = 0; j < 6; j++) for (let i = 0; i < 4; i++) { let best = 40, X = 0, Y = 0; const x0 = Math.round(((i + 0.5) / 4) * p.w), y0 = Math.round(((j + 0.5) / 6) * p.h); for (let v = -20; v <= 20; v += 10) for (let u = -20; u <= 20; u += 10) { const x = x0 + u, y = y0 + v; if (x < 9 || y < 9 || x > p.w - 10 || y > p.h - 10) continue; const q = cornerAt(p, x, y, 2); if (q > best) { best = q; X = x; Y = y; } } if (best > 40) { const f = carry(a, b, X, Y, X, Y); if (f && f[2] < 18) { xs.push(f[0] - X); ys.push(f[1] - Y); } } }
+  for (let j = 0; j < 6; j++) for (let i = 0; i < 4; i++) { let best = 40, X = 0, Y = 0; const x0 = Math.round(((i + 0.5) / 4) * p.w), y0 = Math.round(Math.max(p.w * 0.04, Math.min(p.h - p.w * 0.04, at)) + ((j - 2.5) / 6) * p.w * 0.5); for (let v = -20; v <= 20; v += 10) for (let u = -20; u <= 20; u += 10) { const x = x0 + u, y = y0 + v; if (x < 9 || y < 9 || x > p.w - 10 || y > p.h - 10) continue; const q = cornerAt(p, x, y, 2); if (q > best) { best = q; X = x; Y = y; } } if (best > 40) { const f = carry(a, b, X, Y, X, Y); if (f && f[2] < 18) { xs.push(f[0] - X); ys.push(f[1] - Y); } } }
   const mid = (l: number[]) => l.sort((q, r) => q - r)[l.length >> 1] ?? 0; return xs.length > 4 ? [mid(xs), mid(ys)] : [0, 0];
 };
 
@@ -110,10 +110,10 @@ const drift = (a: Grey[], b: Grey[]): [number, number] => {
 interface Peg { x: number; y: number; u: number; v: number; w: number; age: number } // u, v: where it sits on the thing, against the spot, in the size and direction of the first picture; w: how far it is trusted
 export class PointTracker {
   private x = 0; private y = 0; private k = 1; private turn = 0; private S = 480; private size = 1; private last: Grey[] | null = null;
-  private pegs: Peg[] = []; private keep: Look[] = []; private round: Look[] = []; private core: Look | null = null; private alive: number[] = []; private now: Look | null = null; lost = 0; private age = 0; private vx = 0; private vy = 0; private plain = 0;
+  private pegs: Peg[] = []; private keep: Look[] = []; private round: Look[] = []; private core: Look | null = null; private alive: number[] = []; private now: Look | null = null; lost = 0; private age = 0; private world = 0.5; /* how much it goes along with the whole picture: 1 for a hill, 0 for a hand */ private home: [number, number] = [0, 0]; /* where it was seen last */ private vx = 0; private vy = 0; private plain = 0;
 
   start(s: Shot, x: number, y: number) {
-    this.S = Math.min(s.w, s.h); this.x = x; this.y = y; this.k = 1; this.turn = 0; this.lost = this.age = 0; this.vx = this.vy = 0;
+    this.S = Math.min(s.w, s.h); this.x = x; this.y = y; this.k = 1; this.turn = 0; this.lost = this.age = 0; this.world = 0.5; this.vx = this.vy = 0;
     // As small as can be, so that nothing beside the spot joins in, but large enough to hold on to.
     for (const h of [0.02, 0.028, 0.038, 0.052]) { this.size = (this.S * h * 2) / N; this.plain = lookAt(s, x, y, this.size, 0).plain; if (this.plain > 9) break; }
     this.keep = [lookAt(s, x, y, this.size, 0).l]; this.round = [lookAt(s, x, y, this.size * WIDE, 0).l]; this.alive = []; this.core = lookAt(s, x, y, (this.S * CORE) / N, 0).l; this.now = this.keep[0]; this.last = greyOf(s); this.pegs = []; this.sow(this.last);
@@ -161,16 +161,18 @@ export class PointTracker {
     } else {
       if (say && say.sum > 0.5) test(say.x, say.y, say.k, say.turn, 4);
       // Where the picture as a whole went, the lost spot most likely went too.
-      const [mx, my] = drift(was, g); this.x = Math.max(-S * 0.3, Math.min(s.w + S * 0.3, this.x + mx)); this.y = Math.max(-S * 0.3, Math.min(s.h + S * 0.3, this.y + my));
+      const [mx, my] = drift(was, g, this.y); const still = this.world > 0.6, off = still ? S : 0; this.x = Math.max(-off, Math.min(s.w + off, this.x + mx)); this.y = Math.max(-off, Math.min(s.h + off, this.y + my));
       // Meanwhile the camera may have come nearer, or gone away: other sizes take turns.
-      const wide = Math.min(60, 14 + this.lost * 2), z = [1, 1, 1.22, 1, 0.82, 1.22, 1.5, 1][this.lost % 8]; if (this.lost < 30 || this.lost % 2 === 0) test(this.x, this.y, this.k * z, this.turn, Math.round(wide / z), 0.05);
+      const wide = Math.min(60, 14 + this.lost * 2), z = [1, 1, 1.22, 1, 0.82, 1.22, 1.5, 1][this.lost % 8]; if ((this.lost < 30 || this.lost % 2 === 0) && this.x > 0 && this.y > 0 && this.x < s.w && this.y < s.h) test(this.x, this.y, this.k * z, this.turn, Math.round(wide / z), 0.05);
       // A swinging hand comes back far from where it went: its wider surroundings are looked for in most of the picture.
-      if (this.lost % 3 === 1) { const q = this.size * WIDE * this.k * z, f = search(s, this.round, this.x, this.y, q, this.turn, Math.round(Math.min(48, 8 + this.lost, (S * 0.6) / q)), 0.04); if (f.v > 0.55) test(f.x, f.y, this.k * z, this.turn, 9, 0.03); }
+      if (!still && this.lost % 3 === 1) { const q = this.size * WIDE * this.k * z, home = this.lost % 2 ? this.home : [this.x, this.y], f = search(s, this.round, home[0], home[1], q, this.turn, Math.round(Math.min(48, 8 + this.lost, (S * 0.6) / q)), 0.04); if (f.v > 0.55) test(f.x, f.y, this.k * z, this.turn, 9, 0.03); }
     }
     cand.sort((a, b) => b.v - a.v); let c = cand[0];
     // The corners know the motion, the patch knows the look: when both fit about as well, what the corners say goes.
     const agree = say && c ? Math.hypot(c.x - say.x, c.y - say.y) < S * 0.012 : false;
-    let good = !!c && (this.lost ? c.v > 0.84 && c.next < c.v - 0.04 : c.v > (agree ? 0.45 : 0.68)), sure = c?.v ?? 0;
+    // Back where it is expected, a fair likeness will do. Anywhere else it has to be a good one.
+    const easy = this.world > 0.6 || (!!c && this.lost < 45 && Math.hypot(c.x - this.home[0], c.y - this.home[1]) < S * 0.2);
+    let good = !!c && (this.lost ? c.v > (easy ? 0.78 : 0.84) && c.next < c.v - 0.04 : c.v > (agree ? 0.45 : 0.68)), sure = c?.v ?? 0;
     if (!good && !this.lost && say && say.sum > 0.6 && moved.length > 5 && c && c.v > 0.25) { c = { ...say, v: c.v, next: 0 }; good = true; sure = 0.3; }
     if (!c || !good) {
       this.lost++; const held = say && say.sum > 0.5 && this.lost < 8; if (held) { this.x = say.x; this.y = say.y; } else if (this.lost < 4) { this.vx *= 0.6; this.vy *= 0.6; this.x += this.vx; this.y += this.vy; }
@@ -184,11 +186,11 @@ export class PointTracker {
       const q = ((S * CORE) / N) * c.k, at = lookAt(s, x, y, q, c.turn).l, like = dot(at.v, this.core.v); if (like < 0.7) { const h = search(s, [this.core], x, y, q, c.turn, 9, 0.05); if (h.v > 0.8 && h.v > like + 0.2) { x = h.x; y = h.y; for (const m of moved) m.p.w *= 0.6; } }
       if (like > 0.9 && this.age % 5 === 0) this.core = at;
     }
-    this.age++;
+    if (this.age++ % 4 === 0 && !this.lost) { const [mx, my] = drift(was, g, y), d = Math.hypot(x - this.x - mx, y - this.y - my), far = Math.hypot(mx, my); if (d > S * 0.004 || far > S * 0.003) this.world += ((d < S * 0.0025 + far * 0.3 ? 1 : 0) - this.world) * 0.12; }
     if (x < 0 || y < 0 || x >= s.w || y >= s.h) { this.lost++; this.pegs = []; return { x, y, k: this.k, turn: this.turn, sure: 0 }; }
     // Found again only if what lies around it fits as well: many things have a corner like it.
-    if (this.lost) { const r = this.size * c.k * N * 0.3, all = lookAt(s, x, y, this.size * c.k * WIDE, c.turn).l; if (x < r || y < r || x > s.w - r || y > s.h - r || Math.max(...this.round.map((l) => dot(l.v, all.v))) < 0.6) { this.lost++; return { x: this.x, y: this.y, k: this.k, turn: this.turn, sure: 0 }; } this.vx = this.vy = 0; this.pegs = []; this.alive = []; } else { this.vx = x - this.x; this.vy = y - this.y; }
-    this.lost = 0; this.x = x; this.y = y; if (c.k > 0.2 && c.k < 6) { this.k = c.k; this.turn = c.turn; }
+    if (this.lost) { const r = this.size * c.k * N * 0.3, all = lookAt(s, x, y, this.size * c.k * WIDE, c.turn).l; if (x < r || y < r || x > s.w - r || y > s.h - r || Math.max(...this.round.map((l) => dot(l.v, all.v))) < (easy ? 0.6 : c.v > 0.92 ? 0.68 : 0.78)) { this.lost++; return { x: this.x, y: this.y, k: this.k, turn: this.turn, sure: 0 }; } this.vx = this.vy = 0; this.pegs = []; this.alive = []; } else { this.vx = x - this.x; this.vy = y - this.y; }
+    this.lost = 0; this.x = x; this.y = y; this.home = [x, y]; if (c.k > 0.2 && c.k < 6) { this.k = c.k; this.turn = c.turn; }
     const now = lookAt(s, x, y, this.size * this.k, this.turn).l, like = Math.max(...this.keep.map((l) => dot(l.v, now.v)));
     // Something passing in front takes the corners away one after the other, and the patch looks less and less like itself.
     const old = this.pegs.filter((p) => p.age > 9 && Math.hypot(p.u, p.v) * this.k < this.size * this.k * N * 0.75), stay = old.filter((p) => moved.some((m) => m.p === p && Math.hypot(x + Math.cos(this.turn) * this.k * p.u - Math.sin(this.turn) * this.k * p.v - m.x, y + Math.sin(this.turn) * this.k * p.u + Math.cos(this.turn) * this.k * p.v - m.y) < S * 0.012)).length;
