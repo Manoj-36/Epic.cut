@@ -6,9 +6,9 @@ import type { StrokeSlot } from '../core/strokes.ts';
 interface Piece { gap: number; mess: number; px: Int32Array; on: Uint8Array; rgb: Uint8Array; col: [number, number, number]; x0: number; y0: number; x1: number; y1: number }
 interface Moment { t: number; pieces: Piece[]; on: Uint8Array | null }
 interface Chain { from: number; to: number; seen: { i: number; p: Piece }[]; miss: number }
-const LONG = 320, REACH = 4;
+const LONG = 480, REACH = 4;
 /** Ink is one full colour, near white, or near black on something bright. Hair, twigs and flames come in many shades. */
-const inked = (p: Piece) => { const hi = Math.max(...p.col), lo = Math.min(...p.col); return hi - lo > 105 && lo < hi * 0.25 ? p.gap > 145 ? p.mess <= 20 : p.gap > 128 && p.mess <= 14 : lo > 225 ? p.gap > 145 && p.mess <= (p.gap > 240 ? 35 : 14) : hi < 60 && p.gap > 300 && p.mess <= 8; };
+const inked = (p: Piece) => { const hi = Math.max(...p.col), lo = Math.min(...p.col), sat = hi - lo; if (sat > 105 && lo < hi * 0.25 && (p.gap > 145 ? p.mess <= 20 : p.gap > 128 && p.mess <= 14)) return true; if (sat > 110 && p.gap > 140 && p.mess <= (p.gap > 200 ? 20 : 12)) return true; if (lo > 200 && p.gap > 220 && p.mess <= 26) return true; return lo > 225 ? p.gap > 145 && p.mess <= (p.gap > 240 ? 35 : 14) : hi < 60 && p.gap > 300 && p.mess <= 8; };
 /** A piece from its pixels, how much each stands out, and their colours. */
 const pieceOf = (px: Int32Array, on: Uint8Array, rgb: Uint8Array, w: number): Piece => {
   let x0 = 1e9, y0 = 1e9, x1 = 0, y1 = 0; for (const c of px) { const cx = c % w, cy = (c / w) | 0; if (cx < x0) x0 = cx; if (cx > x1) x1 = cx; if (cy < y0) y0 = cy; if (cy > y1) y1 = cy; }

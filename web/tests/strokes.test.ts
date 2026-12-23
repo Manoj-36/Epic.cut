@@ -6,10 +6,10 @@ import { Strokes } from '../src/engine/strokes.ts';
 
 /** Ten pictures a second, with a red ring that is drawn from 1.0 to 1.5 s and stands until 3 s, on a scene with moving things. */
 const film = (ink: [number, number, number] | null) => {
-  const s = new Strokes(640, 360), { w, h } = s, n = w * h * 4;
+  const s = new Strokes(640, 360), { w, h } = s, n = w * h * 4, K = w / 320;
   for (let k = 0; k < 40; k++) {
     const t = k / 10, d = new Uint8Array(n); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4, v = 60 + ((x * 3 + y) % 50); d[i] = v; d[i + 1] = v + 10; d[i + 2] = v + 20; }
-    const dot = (x: number, y: number, c: number[], r: number) => { for (let Y = Math.floor(y - r); Y <= y + r; Y++) for (let X = Math.floor(x - r); X <= x + r; X++) if (X >= 0 && Y >= 0 && X < w && Y < h && Math.hypot(X - x, Y - y) <= r) { const i = (Y * w + X) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; } };
+    const dot = (x0: number, y0: number, c: number[], r0: number) => { const x = x0 * K, y = y0 * K, r = r0 * K; for (let Y = Math.floor(y - r); Y <= y + r; Y++) for (let X = Math.floor(x - r); X <= x + r; X++) if (X >= 0 && Y >= 0 && X < w && Y < h && Math.hypot(X - x, Y - y) <= r) { const i = (Y * w + X) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; } };
     for (let q = 0; q < 120; q++) dot(40 + k * 3 + q * 0.6, 150 + Math.sin(k) * 9, [170, 120, 60], 1.3); // a stick that wanders about
     if (ink && t >= 1 && t < 3) for (let a = 0; a < Math.min(1, (t - 0.95) / 0.5) * 6; a += 0.01) dot(170 + Math.cos(a - 2) * 60, 80 + Math.sin(a - 2) * 32, ink, 1.4);
     s.push(d, t);
