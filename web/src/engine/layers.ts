@@ -159,6 +159,16 @@ const roundOf = (f: Moment[], z: Size, r: Rect, i: number): number => {
 
 const flatness = (f: Moment, z: Size, r: Rect) => { let lo = 255, hi = 0, s = 0, n = 0; const h = new Uint32Array(256); for (let y = Math.max(0, r.y0); y < Math.min(z.h, r.y1); y++) for (let x = Math.max(0, r.x0); x < Math.min(z.w, r.x1); x++) { const v = f.m[y * z.w + x]; h[v]++; s += v; n++; } let c = 0; for (let v = 0; v < 256; v++) { c += h[v]; if (c > n * 0.04 && lo === 255) lo = v; if (c >= n * 0.96) { hi = v; break; } } return { range: hi - lo, mean: s / Math.max(1, n) }; };
 
+/** Whether a box holds letters rather than a picture: the plain ground around it shows between them, in most of its eight parts. */
+const lettered = (b: Moment, z: Size, r: Rect) => {
+  const at = (x: number, y: number) => b.m[clamp(y, 0, z.h - 1) * z.w + clamp(x, 0, z.w - 1)], rim: number[] = [];
+  for (let x = r.x0; x < r.x1; x++) rim.push(at(x, r.y0 - 3), at(x, r.y1 + 2)); for (let y = r.y0; y < r.y1; y++) rim.push(at(r.x0 - 3, y), at(r.x1 + 2, y));
+  const g = median(rim); if (rim.filter((v) => Math.abs(v - g) < 14).length < rim.length * 0.65) return false;
+  const same = new Float32Array(8), all = new Float32Array(8);
+  for (let y = r.y0; y < r.y1; y++) for (let x = r.x0; x < r.x1; x++) { const k = (y * 2 < r.y0 + r.y1 ? 0 : 4) + Math.min(3, (((x - r.x0) * 4) / (r.x1 - r.x0)) | 0); all[k]++; if (Math.abs(at(x, y) - g) < 14) same[k]++; }
+  return same.filter((v, k) => v > all[k] * 0.12).length > 5;
+};
+
 /** Straight steps along a line of the picture that are there in every one of these looks. 0..1 for each of 24 parts. */
 const lines = (bs: Big[], up: boolean) => {
   const L = up ? bs[0].w : bs[0].h, o = new Float32Array(L * BLOCKS), n = bs.length, src = bs.map((b) => (up ? b.cols : b.rows)), v = new Uint8Array(n), k = n >> 2;
@@ -230,9 +240,11 @@ export const findLayers = (f: Moment[], big: Big[], z: Size, cuts: { a: number; 
   const large = (r: Rect) => areaOf(r) > W * 0.035 && r.x1 - r.x0 >= z.w * 0.16 && r.y1 - r.y0 >= z.h * 0.1;
   const good = (e: Event) => !e.full && large(e.r) && e.solid > 0.5 && ((e.sharp > 2.6 && e.fill > 0.6) || (e.sharp > 1.3 && e.fill > 0.85 && e.out < 0.05 && outline(f, z, e.r, e.i, Math.min(n - 1, e.i + 2)) > 0.85));
   const found = new Map<number, Rect>();
-  const mine = cuts.filter((c) => {
+  const lighting: { a: number; b: number }[] = [], mine = cuts.filter((c) => {
     // Something slides in, but it stops before it fills the picture.
     if (c.soft) { const on = ev.filter((e) => e.i > c.a && e.i <= c.b + 1), own = on.filter((e) => good(e) && outline(f, z, e.r, e.i, e.i + 1) > 0.7); if (own.length > 1 && !on.some((e) => e.full || areaOf(e.r) > W * 0.62) && own.every((e, k) => !k || inside(own[k - 1].r, e.r) > 0.9) && outline(f, z, own[own.length - 1].r, Math.min(n - 1, c.b + 2), Math.min(n - 1, c.b + 4)) > 0.6) { drop.add(c.b); trace?.('stops short', f[c.b].t); return false; } }
+    // It lit up in the very same box for moments on end, and only then became as bright as the picture beside it.
+    const lit = c.soft ? ev.filter((q) => q.i > c.a && q.i <= c.b) : []; if (lit.length > 1 && lit.length === c.b - c.a && lit.every((q) => good(q) && q.sharp > 6 && alike(q.r, lit[0].r) > 0.95) && lit.filter((q) => outline(f, z, q.r, q.i, q.i) > 0.7).length > 1) { drop.add(c.b); lighting.push(c); return false; }
     const e = change(f, z, c.a, c.b, c.b === c.a + 1 ? usual(f, c.b) : () => 3); const box = !!e && !e.full && !e.hole && good(e) && outline(f, z, e.r, c.b, Math.min(n - 1, c.b + 2)) > 0.7; if (box) { drop.add(c.b); return false; }
     // A busy picture behind can hide the box in the numbers, but its frame can still be seen, and around it nothing new.
     if (e && !e.full) return true;
@@ -241,7 +253,7 @@ export const findLayers = (f: Moment[], big: Big[], z: Size, cuts: { a: number; 
     const { mark } = marks(f, z, c.a, c.b, usual(f, c.b)); let out = 0, hot = 0; for (let k = 0; k < mark.length; k++) { const x = (k % z.cols) * CELL + 2, y = ((k / z.cols) | 0) * CELL + 2; if (x < p.x0 - 3 || x > p.x1 + 3 || y < p.y0 - 3 || y > p.y1 + 3) { out++; if (mark[k] === 1) hot++; } }
     if (out < mark.length * 0.12 || hot > out * 0.35) return true;
     found.set(c.b, p); drop.add(c.b); return false; });
-  interface Step { sure?: boolean; maybe?: boolean; middle?: boolean; full?: boolean; i: number; from: number; r: Rect; kind: 'box' | 'hole' | 'all'; anim: string; settled: number }
+  interface Step { solid?: number; sure?: boolean; maybe?: boolean; middle?: boolean; full?: boolean; i: number; from: number; r: Rect; kind: 'box' | 'hole' | 'all'; anim: string; settled: number }
   const steps: Step[] = [];
   const soft = mine.filter((c) => c.soft), inSoft = (i: number) => soft.find((c) => i > c.a && i <= c.b);
   // A layer that slides or grows into place changes the picture for several moments in a row.
@@ -276,7 +288,7 @@ export const findLayers = (f: Moment[], big: Big[], z: Size, cuts: { a: number; 
     if (used.has(e.i)) continue;
     if (e.full) { if (mine.some((c) => !c.soft && c.b === e.i)) steps.push({ i: e.i, from: e.i - 1, r: e.r, kind: 'all', anim: '', settled: e.i }); continue; }
     if (e.hole) { steps.push({ i: e.i, from: e.i - 1, r: e.r, kind: 'hole', anim: '', settled: e.i }); continue; }
-    if (good(e)) steps.push({ sure: e.sharp >= 4 && e.fill > 0.95 && e.solid > 0.75 && e.out < 0.02, i: e.i, from: e.i - 1, r: e.r, kind: 'box', anim: '', settled: e.i });
+    if (good(e)) steps.push({ solid: e.solid, sure: e.sharp >= 4 && e.fill > 0.95 && e.solid > 0.75 && e.out < 0.02, i: e.i, from: e.i - 1, r: e.r, kind: 'box', anim: '', settled: e.i });
     else if (e.fill > 0.6 && e.solid > 0.5 && large(e.r)) steps.push({ maybe: true, full: e.fill > 0.85 && e.solid > 0.8, i: e.i, from: e.i - 1, r: e.r, kind: 'box', anim: '', settled: e.i });
   }
   // A picture in the middle, over something that moves so much that the change is no longer a clean box: its outline appears from one moment to the next.
@@ -340,7 +352,9 @@ export const findLayers = (f: Moment[], big: Big[], z: Size, cuts: { a: number; 
       continue;
     }
     trace?.('box', f[s.i].t.toFixed(3), s.anim, boxOf(s.r, z), 'after', after.toFixed(2), 'before', before.toFixed(2), same ? 'same' : '');
-    if (same && after < Math.max(0.5, before * 0.68)) { finish(same, s.i, 'gone'); drop.add(s.i); continue; }
+    // While a picture lights up its frame may melt into one of the same brightness beside it. It is not gone then.
+    const lost = !!same && after < Math.max(0.5, before * 0.68), other = lost && lighting.some((c) => s.i > c.a && s.i <= c.b);
+    if (lost && !other) { finish(same, s.i, 'gone'); drop.add(s.i); continue; }
     // Bigger around the same middle, or longer on one side, a moment after it came: it is still on its way.
     // Panels under this box whose edges can still be seen were not covered. Something moved in them.
     const under2 = live.filter((l) => inside(l.r, s.r) > 0.9 && alike(l.r, s.r) < 0.8); if (under2.length > 1 && under2.reduce((v, l) => v + areaOf(l.r), 0) > areaOf(s.r) * 0.9 && under2.some((l) => { let o = 0, c = 0; const a = f[s.from].m, b = f[s.settled].m; for (let y = l.r.y0; y < l.r.y1; y += 2) for (let x = l.r.x0; x < l.r.x1; x += 2) { c++; if (Math.abs(a[y * z.w + x] - b[y * z.w + x]) > 12) o++; } return o < c * 0.4; }) && under2.every((l) => outline(f, z, l.r, s.settled, Math.min(n - 1, s.settled + 2)) > 0.7)) { trace?.('panels stay', f[s.i].t); drop.add(s.i); continue; }
@@ -350,11 +364,13 @@ export const findLayers = (f: Moment[], big: Big[], z: Size, cuts: { a: number; 
       grew.r = q; grew.settled = s.settled; drop.add(s.i); continue; }
     const need = live.some((l) => inside(l.r, s.r) > 0.85 || inside(s.r, l.r) > 0.85) ? 0.66 : 0.72;
     if (after < (s.sure ? 0.35 : need)) continue; // over a busy surface the outline is hard to see, but the change itself was a clean box
+    // Letters on a plain ground are not a picture.
+    if (s.solid !== undefined && s.solid < 0.75 && !s.anim && lettered(f[s.settled], z, s.r)) continue;
     // Words on a plain box are not a picture.
     const flat = flatness(f[Math.min(n - 1, s.settled + 1)], z, s.r); if (flat.range < 16) { if (same) { finish(same, s.i, 'gone'); drop.add(s.i); } continue; }
     if (inSoft(s.i) && !s.anim && !s.middle) { const c = inSoft(s.i)!; if (ev.filter((e) => e.i > c.a && e.i <= c.b && good(e) && outline(f, z, e.r, e.i, e.i + 1) > 0.72).length < 1) continue; }
     if (areaOf(s.r) > W * 0.95) { for (const l of [...live]) finish(l, s.i, 'cut'); continue; }
-    if (same && s.i - same.a < fps * 0.09) { same.r = s.r; same.settled = s.settled; drop.add(s.i); continue; }
+    if (same && (other || s.i - same.a < fps * 0.09)) { same.r = s.r; same.settled = s.settled; drop.add(s.i); continue; }
     if (same) finish(same, s.i, 'covered');
     for (const l of [...live]) if (inside(l.r, s.r) > 0.9) finish(l, s.settled, 'covered');
     start(s.r, s.i, s); drop.add(s.i);

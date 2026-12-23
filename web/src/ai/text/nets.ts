@@ -54,7 +54,7 @@ export const helpers = (first: Nets, base: string): Pick<Nets, 'latin' | 'indic'
   const n = navigator as { hardwareConcurrency?: number; deviceMemory?: number }, all = [{ nets: first, busy: 0 }]; let over = false;
   const roomy = first.beside && (n.hardwareConcurrency ?? 1) >= 4 && (n.deviceMemory ?? 0) >= 4;
   if (roomy) netsBeside(base, false).then((q) => { if (over) q.close(); else all.push({ nets: q, busy: 0 }); }, () => {});
-  const ask = async <T>(f: (q: Nets) => Promise<T>, k = '') => { const w = all.reduce((a, b) => (b.busy < a.busy ? b : a)); w.busy++; const t0 = performance.now(); try { return await f(w.nets); } finally { w.busy--; const g = globalThis as any; (g.NT ??= []).push([k, performance.now() - t0]); } };
-  return { many: roomy ? 2 : 1, latin: (rgb, w) => ask((q) => q.latin(rgb, w), 'latin'), indic: (ink, w, h, script) => ask((q) => q.indic(ink, w, h, script), 'indic'), close: () => { over = true; for (const q of all) if (q.nets !== first) q.nets.close(); } };
+  const ask = async <T>(f: (q: Nets) => Promise<T>) => { const w = all.reduce((a, b) => (b.busy < a.busy ? b : a)); w.busy++; try { return await f(w.nets); } finally { w.busy--; } };
+  return { many: roomy ? 2 : 1, latin: (rgb, w) => ask((q) => q.latin(rgb, w)), indic: (ink, w, h, script) => ask((q) => q.indic(ink, w, h, script)), close: () => { over = true; for (const q of all) if (q.nets !== first) q.nets.close(); } };
 };
 export const openNets = async (base: string): Promise<Nets> => { if (typeof Worker === 'undefined') return netsHere(base); try { return await netsBeside(base); } catch { return netsHere(base); } };
