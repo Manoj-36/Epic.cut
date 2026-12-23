@@ -12,7 +12,6 @@ import type { Cutting, CutoutTracker, Seeing } from './lib/cutout-track.js';
 import type { View } from './reader.ts';
 import { shares, tidy } from './tidy.ts';
 
-const FINE = 192; // cells across in which movement is looked for
 export type Line = Outline & { sure: number }; // one picture's outline, packed, and how sure the model was
 interface Look { grid: Grid; sure: number; seen: boolean; crop: Rect; grey: Grey[] }
 
@@ -28,6 +27,7 @@ export class Cutter {
   private seen: { key: string; crop: Rect; f: Promise<Seeing> }[] = []; // the last few pictures the model has looked at
   constructor(k: CutoutTracker, W: number, H: number) { this.k = k; this.W = W; this.H = H; }
   looks = 0; spent = 0; // looks since the caller set them back, and what they took together, in milliseconds
+  fine = 192; // cells across in which movement is looked for
   place: Rect = [0, 0, 1, 1]; // where it was seen last
   private whole(): Rect { return [0, 0, this.W, this.H]; }
   private window(b: Bounds, room?: number) { return windowFor(b, this.W, this.H, room); }
@@ -38,6 +38,8 @@ export class Cutter {
     const f = this.k.see(v.grab(crop, this.k.size)); this.seen.push({ key, crop, f }); f.catch(() => { this.seen = this.seen.filter((s) => s.f !== f); }); if (this.seen.length > 5) this.drop(this.seen.shift()!.f); return f;
   }
   private drop(f: Promise<Seeing>) { void f.then((x) => this.k.free(x), () => {}); }
+  /** Slow processors look for movement in fewer cells. Returns how many pictures a second are worth an outline of their own; those between take the mean. */
+  pace(v: View): 62 | 31 { this.fine = 192; const g = steps(greyOf(v.grab(this.whole(), 192), 192)), all = new Uint8Array(192 * 192).fill(1); flow(g, g, all); const t = performance.now(); flow(g, g, all); if (performance.now() - t < 25) return 62; this.fine = 128; return 31; }
   forget() { for (const s of this.seen) this.drop(s.f); this.seen = []; }
   private point(f: Seeing, crop: Rect, taps: Tap[]) { const k = this.k.size; return this.k.point(f, taps.map(([x, y]) => [((x - crop[0]) / crop[2]) * k, ((y - crop[1]) / crop[3]) * k]), taps.map((q) => q[2])); }
   private cells(crop: Rect, taps: Tap[], n: number) { return taps.filter((q) => q[2] === 1).map(([x, y]): [number, number] => [((x - crop[0]) / crop[2]) * n, ((y - crop[1]) / crop[3]) * n]); }
@@ -94,7 +96,7 @@ export class Cutter {
     for (let k = 0; k < 3; k++) { let best = 1, w = -1; for (let i = 0; i < m.length; i++) if (deep[i] > 1) { const s = deep[i] * far(i); if (s > best) { best = s; w = i; } } if (w < 0) break; out.push([crop[0] + (((w % n) + 0.5) / n) * crop[2], crop[1] + ((((w / n) | 0) + 0.5) / n) * crop[3], 1]); }
     return out;
   }
-  private look(v: View, crop: Rect, r: Cutting, mask: Float32Array): Look { return { grid: { rect: crop, n: r.side, v: shares(mask) }, sure: r.sure, seen: r.visible, crop, grey: steps(greyOf(v.grab(crop, FINE), FINE)) }; }
+  private look(v: View, crop: Rect, r: Cutting, mask: Float32Array): Look { return { grid: { rect: crop, n: r.side, v: shares(mask) }, sure: r.sure, seen: r.visible, crop, grey: steps(greyOf(v.grab(crop, this.fine), this.fine)) }; }
   /** Makes a mark the thing to follow. `fresh`: nothing from before counts. */
   async begin(m: { f: Seeing; r: Cutting }, fresh: boolean) { if (fresh) this.k.reset(); await this.k.start(m.f, m.r); }
   /** Looks for the thing in one more picture. */
@@ -103,8 +105,8 @@ export class Cutter {
       const f = await this.k.see(v.grab(crop, this.k.size)), r = await this.k.next(f), g: Grid = { rect: crop, n: r.side, v: r.mask };
       if (!r.visible) { await this.k.keep(f, r); this.k.free(f); return { ...this.look(v, crop, r, new Float32Array(r.mask.length).fill(-12)), seen: false }; }
       // Where the thing should be by now, from how the picture moved since the last look.
-      let sent: Grid | null = null, now = greyOf(v.grab(last.crop, FINE), FINE);
-      if (last.seen) { const from = resample(last.grid, last.crop, FINE); sent = { rect: last.crop, n: FINE, v: carry(from.v, flow(steps(now), last.grey, around([from.v], FINE, 16))) }; }
+      let sent: Grid | null = null, now = greyOf(v.grab(last.crop, this.fine), this.fine);
+      if (last.seen) { const from = resample(last.grid, last.crop, this.fine); sent = { rect: last.crop, n: this.fine, v: carry(from.v, flow(steps(now), last.grey, around([from.v], this.fine, 16))) }; }
       const raw = tidy(g.v, g.n, { before: sent, here: crop }); g.v = shares(raw); const b = boundsOf(g);
       if (b && go < 1 && !this.fits(crop, b, 0.02)) { crop = this.window(b); this.k.free(f); continue; } // it reached the rim: once more with more room
       let sure = r.sure;
@@ -114,7 +116,7 @@ export class Cutter {
         // Steady: small differences to the outline that came along are mostly the model's own trembling.
         for (let i = 0; i < e.v.length; i++) { const d = Math.abs(e.v[i] - g.v[i]); if (d < 0.45) g.v[i] += (e.v[i] - g.v[i]) * 0.4 * (1 - d / 0.45); }
       }
-      now = greyOf(v.grab(crop, FINE), FINE); await this.k.keep(f, { ...r, mask: raw }); this.k.free(f); return { grid: g, sure, seen: true, crop, grey: steps(now) };
+      now = greyOf(v.grab(crop, this.fine), this.fine); await this.k.keep(f, { ...r, mask: raw }); this.k.free(f); return { grid: g, sure, seen: true, crop, grey: steps(now) };
     }
   }
   /**
@@ -126,9 +128,9 @@ export class Cutter {
     for await (const v of views) {
       if (from < 0) { from = v.i; put(v.i, pack(last.grid, t[v.i], last.sure)); due = v.i; tick(); continue; }
       const way = Math.sign(end - from) || 1, stop = stops.find((s) => (s - v.i) * way >= 0), goal = Math.min(...[due + way * step(), end, ...(stop === undefined ? [] : [stop])].map((x) => x * way)) * way;
-      if (v.i !== goal && (goal - v.i) * way > 0) { wait.push({ i: v.i, grey: steps(greyOf(v.grab(last.crop, FINE), FINE)) }); tick(); continue; }
+      if (v.i !== goal && (goal - v.i) * way > 0) { wait.push({ i: v.i, grey: steps(greyOf(v.grab(last.crop, this.fine), this.fine)) }); tick(); continue; }
       const b = last.seen ? boundsOf(last.grid) : null, crop = b ? (this.fits(last.crop, b) ? last.crop : this.window(b)) : wider(last.crop, this.W, this.H);
-      const close = greyOf(v.grab(last.crop, FINE), FINE); const a = performance.now(); let now = await this.next(v, last, crop); if (this.looks++) this.spent += performance.now() - a; else this.spent = performance.now() - a;
+      const close = greyOf(v.grab(last.crop, this.fine), this.fine); const a = performance.now(); let now = await this.next(v, last, crop); if (this.looks++) this.spent += performance.now() - a; else this.spent = performance.now() - a;
       const fixed = await fix?.(v, now);
       this.between(last, now, steps(close), wait, from, v.i, t, put); if (fixed) now = fixed;
       put(v.i, pack(now.grid, t[v.i], now.seen ? now.sure : -1)); last = now; this.place = now.crop; from = due = v.i; wait = []; tick();
@@ -136,15 +138,15 @@ export class Cutter {
   }
   /** Outlines for the pictures between two looks: both are carried to each picture, and where they differ the nearer and better fitting one counts more. */
   private between(a: Look, b: Look, bGrey: Grey[], wait: { i: number; grey: Grey[] }[], ia: number, ib: number, t: number[], put: (i: number, l: Line) => void) {
-    if (!wait.length) return; const A = resample(a.grid, a.crop, FINE), B = resample(b.grid, a.crop, FINE), where = around([A.v, B.v], FINE, 16);
+    if (!wait.length) return; const A = resample(a.grid, a.crop, this.fine), B = resample(b.grid, a.crop, this.fine), where = around([A.v, B.v], this.fine, 16);
     for (const w of wait) {
       const u = Math.abs((t[w.i] - t[ia]) / (t[ib] - t[ia])), sure = Math.min(a.sure, b.sure);
       if (!a.seen || !b.seen) { const n = u < 0.5 ? a : b; put(w.i, pack(n.grid, t[w.i], n.seen ? n.sure : -1)); continue; }
-      const fa = flow(w.grey, a.grey, where), fb = flow(w.grey, bGrey, where), ga = carry(A.v, fa), gb = carry(B.v, fb), v = new Float32Array(FINE * FINE);
+      const fa = flow(w.grey, a.grey, where), fb = flow(w.grey, bGrey, where), ga = carry(A.v, fa), gb = carry(B.v, fb), v = new Float32Array(this.fine * this.fine);
       for (let i = 0; i < v.length; i++) { const p = (1 - u) / (1 + fa.off[i] * 0.15), q = u / (1 + fb.off[i] * 0.15); v[i] = (ga[i] * p + gb[i] * q) / (p + q); }
       // An edge that two answers put side by side is one edge, in the middle.
       for (let i = 0; i < v.length; i++) v[i] = Math.max(0, Math.min(1, (v[i] - 0.5) * 1.25 + 0.5));
-      put(w.i, pack({ rect: a.crop, n: FINE, v }, t[w.i], sure));
+      put(w.i, pack({ rect: a.crop, n: this.fine, v }, t[w.i], sure));
     }
   }
 }
@@ -156,7 +158,7 @@ export const join = (old: Map<number, Line>, back: Map<number, Line>, from: numb
   let at = to, best = like(to); if (best < 0.8) for (let k = 0; k < n; k += Math.max(1, Math.round(n / 60))) { const i = to - way * k, s = like(i) - 0.15 * (k / n); if (s > best) { best = s; at = i; } }
   const soft = Math.min(6, n >> 1); for (let k = 0; k <= n; k++) {
     const i = from + way * k, d = (at - i) * way, q = back.get(i), p = old.get(i); if (!q || d < -soft) continue; if (d >= soft || !p) { old.set(i, q); continue; }
-    const u = (d + soft) / (2 * soft || 1), s = squareAround(Math.min(p.rect[0], q.rect[0]), Math.min(p.rect[1], q.rect[1]), Math.max(p.rect[0] + p.rect[2], q.rect[0] + q.rect[2]), Math.max(p.rect[1] + p.rect[3], q.rect[1] + q.rect[3]), 1.02, 8); old.set(i, pack(blend(opened(p, s, FINE), opened(q, s, FINE), u), p.t, Math.min(p.sure, q.sure)));
+    const u = (d + soft) / (2 * soft || 1), s = squareAround(Math.min(p.rect[0], q.rect[0]), Math.min(p.rect[1], q.rect[1]), Math.max(p.rect[0] + p.rect[2], q.rect[0] + q.rect[2]), Math.max(p.rect[1] + p.rect[3], q.rect[1] + q.rect[3]), 1.02, 8); old.set(i, pack(blend(opened(p, s, 192), opened(q, s, 192), u), p.t, Math.min(p.sure, q.sure)));
   }
   return { worst: best };
 };

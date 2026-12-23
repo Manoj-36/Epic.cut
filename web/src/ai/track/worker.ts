@@ -202,8 +202,8 @@ const cut = async (m: Extract<ToTrack, { type: 'cut' }>) => {
   let { c, n, ran } = await cutting(m.from, m.size, m.id); const { width: W, height: H } = m.from.info;
   if (m.from.info.kind === 'image') { const p = await picture(m.from, 0), r = await c.mark(p.v, p.key, m.marks[0].taps, null), o = trim(r.grid); return { matte: packMatte(W, H, [{ t: 0, ...o, bytes: packCells(o.cells, o.w, o.h) }]), ms: 0, gone: r.seen ? 0 : 1, looked: 1, weak: [], ran }; }
   if (!n.chip) { const p = await picture(m.from, m.marks[0].t), r = await c.mark(p.v, p.key, m.marks[0].taps, null), b = boundsOf(r.grid); if (b && (await chooseChip(n, () => p.v.grab(windowFor(b, W, H), n.k.size), m.id))) ({ c, n, ran } = await cutting(m.from, m.size, m.id)); }
-  still?.img.close(); still = null; c.forget();
-  const v = await media(m.from), { t } = await plan(v, m.a, m.b, 1, 62), src = new Close(v, t), N = t.length - 1, at = (x: number) => { let i = 0; for (let k = 1; k <= N; k++) if (Math.abs(t[k] - x) < Math.abs(t[i] - x)) i = k; return i; };
+  const most = c.pace((await picture(m.from, m.a)).v); still?.img.close(); still = null; c.forget();
+  const v = await media(m.from), { t } = await plan(v, m.a, m.b, 1, most), src = new Close(v, t), N = t.length - 1, at = (x: number) => { let i = 0; for (let k = 1; k <= N; k++) if (Math.abs(t[k] - x) < Math.abs(t[i] - x)) i = k; return i; };
   if (N < 0) throw new Error('There is nothing to cut out in this clip.');
   const marks = m.marks.map((q) => ({ i: at(q.t), taps: q.taps })), dt = N ? (t[N] - t[0]) / N : 1, fixes = new Map(marks.slice(1).map((q) => [q.i, q.taps])), order = [...new Set(marks.map((q) => q.i))].sort((a, b) => a - b);
   let base = new Map<number, Line>(); const newest = m.keepBefore ? at(m.keepBefore.t) : -1;

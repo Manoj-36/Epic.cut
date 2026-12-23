@@ -27,7 +27,7 @@ export const flow = (a: Grey[], b: Grey[], where: Uint8Array): Flow => {
         for (let y = 0, i = 0; y < P; y++) { const y1 = Math.max(0, Math.min(n - 1, y0 + y + fy)) * n, y2 = Math.max(0, Math.min(n - 1, y0 + y + fy + 1)) * n; for (let x = 0; x < P; x++, i++) { const xa = Math.max(0, Math.min(n - 1, x0 + x + fx)), xb = Math.max(0, Math.min(n - 1, x0 + x + fx + 1)); d[i] = (B.v[y1 + xa] * (1 - ax) + B.v[y1 + xb] * ax) * (1 - ay) + (B.v[y2 + xa] * (1 - ax) + B.v[y2 + xb] * ax) * ay; mb += d[i]; } }
         mb = mb / (P * P) - mean; for (let i = 0; i < P * P; i++) { const q = d[i] - T[i] - mb; sx += q * gx[i]; sy += q * gy[i]; e += Math.abs(q); }
         e += Math.abs(mb) * P * P * 0.3; if (e < best) { best = e; bu = u; bv = v; } else if (it > 2) break;
-        const du = (hyy * sx - hxy * sy) / det, dv = (hxx * sy - hxy * sx) / det; u -= du; v -= dv; if (du * du + dv * dv < 0.002 || Math.hypot(u - u0, v - v0) > P * 1.5) break;
+        const du = (hyy * sx - hxy * sy) / det, dv = (hxx * sy - hxy * sx) / det; u -= du; v -= dv; if (du * du + dv * dv < 0.005 || Math.hypot(u - u0, v - v0) > P * 1.5) break;
       }
       const off = best / (P * P), w = 1 / (1 + off * off * 0.2);
       for (let y = 0; y < P; y++) for (let x = 0; x < P; x++) { const o = (y0 + y) * n + x0 + x, like = w * (1 + 3 * (1 - Math.max(Math.abs(x - 3.5), Math.abs(y - 3.5)) / 4)); X[o] += bu * like; Y[o] += bv * like; O[o] += off * like; W[o] += like; }
