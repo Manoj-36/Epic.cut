@@ -20,7 +20,7 @@ export class Cutout {
     c.size = c.k.size; c.side = c.size / 4; c.memory = memory ?? c.k.memory ?? 7;
     // what only another model reads stays on the graphics card
     const gpu = JSON.stringify(options.executionProviders ?? '').includes('webgpu') ? { preferredOutputLocation: 'gpu-buffer' } : {};
-    const open = async (name, more) => ort.InferenceSession.create(await load(name + '.onnx'), { ...options, ...more });
+    const open = async (name, more) => ort.InferenceSession.create(await load(name + '.onnx'), { extra: { session: { disable_quant_qdq: '1' } }, ...options, ...more }); // unpacks the 8-bit weights once, at loading, not in every run
     c.encoder = await open('encoder', { ...gpu, freeDimensionOverrides: { size: c.size } }); c.decoder = await open('decoder');
     c.remember = await open('memory-encoder'); c.attend = await open('memory-attention', gpu);
     c.none = c.#t(new Float32Array(c.side * c.side), [1, 1, c.side, c.side]);
@@ -96,20 +96,23 @@ export class Cutout {
 
 /** Which part of the picture the model looks at. Stands still and jumps only when the object needs it. */
 export class Window {
-  constructor(w, h, { size = 1.6, room = 1.2, loose = 2.2, least = 128 } = {}) { Object.assign(this, { w, h, size, room, loose, least }); this.whole(); }
+  constructor(w, h, { size = 1.6, room = 1.2, loose = 2.2, least = 128 } = {}) { Object.assign(this, { w, h, size, room, loose, least, long: Math.max(w, h) / size }); this.whole(); }
   whole() { this.x0 = 0; this.y0 = 0; this.x1 = this.w; this.y1 = this.h; this.side = Math.max(this.w, this.h); this.cx = this.w / 2; this.cy = this.h / 2; }
   #place() {
     const w = Math.min(this.side, this.w), h = Math.min(this.side, this.h);
     this.x0 = Math.min(Math.max(this.cx - w / 2, 0), this.w - w); this.y0 = Math.min(Math.max(this.cy - h / 2, 0), this.h - h); this.x1 = this.x0 + w; this.y1 = this.y0 + h;
   }
   /** box = [x0, y0, x1, y1] in picture pixels */
-  around(box) { this.cx = (box[0] + box[2]) / 2; this.cy = (box[1] + box[3]) / 2; this.side = Math.max(this.size * Math.max(box[2] - box[0], box[3] - box[1]), this.least); this.#place(); }
-  /** Box of the object in the picture before, or null when it was not found. */
+  around(box, long = Math.max(box[2] - box[0], box[3] - box[1])) { this.long = long; this.cx = (box[0] + box[2]) / 2; this.cy = (box[1] + box[3]) / 2; this.side = Math.max(this.size * long, this.least); this.#place(); }
+  /** Box of the object in the picture before, or null when it was not found: then the whole picture is searched. */
   follow(box) {
-    if (!box) { this.side = Math.min(this.side * 1.5, 2 * Math.max(this.w, this.h)); this.#place(); return; }
-    const long = Math.max(box[2] - box[0], box[3] - box[1]), gap = (this.room - 1) / 2 * long;
+    if (!box) { const { long } = this; this.whole(); this.side *= 2; this.long = long; return; }
+    const shows = Math.max(box[2] - box[0], box[3] - box[1]), cut = box[0] < 4 || box[1] < 4 || box[2] > this.w - 4 || box[3] > this.h - 4;
+    // cut off by the picture's border it is larger than what shows: only a slow shrink, or it is lost when it comes back in
+    this.long = cut ? Math.max(shows, this.long * 0.97) : shows;
+    const gap = (this.room - 1) / 2 * shows;
     const tight = Math.max(0, box[0] - gap) < this.x0 || Math.max(0, box[1] - gap) < this.y0 || Math.min(this.w, box[2] + gap) > this.x1 || Math.min(this.h, box[3] + gap) > this.y1;
-    if (tight || (this.side > this.loose * long && this.side > this.least * 1.3)) this.around(box);
+    if (tight || (this.side > this.loose * this.long && this.side > this.least * 1.3)) this.around(box, this.long);
   }
   /** picture pixels to window pixels, for points */
   into(x, y, size) { return [(x - this.x0) * size / (this.x1 - this.x0), (y - this.y0) * size / (this.y1 - this.y0)]; }
