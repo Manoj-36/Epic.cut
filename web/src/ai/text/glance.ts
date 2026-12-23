@@ -25,7 +25,11 @@ export const glances = (all: Sight[], step: number, spell: (s: string) => string
   const live: G[] = [], done: G[] = [], times = [...new Set(all.map((s) => s.t))].sort((a, b) => a - b), by = new Map<number, Sight[]>(); for (const s of all) { const l = by.get(s.t); if (l) l.push(s); else by.set(s.t, [s]); }
   for (const t of times) {
     for (let i = live.length - 1; i >= 0; i--) if (t - live[i].at.t > Math.max(0.17, step * 3.5)) done.push(...live.splice(i, 1));
-    const now = by.get(t)!.filter((s) => plain(s.text).length > 0 && s.conf > 0.35), pairs: { g: G; s: Sight; v: number }[] = [];
+    const now = by.get(t)!.filter((s) => plain(s.text).length > 0 && s.conf > 0.35).flatMap((s) => {
+      // A word that stood here already, and another one that came up on its left: lines are not written backwards, so these are two.
+      const o = live.map((g) => g.sure).find((o) => o && plain(o.text).length > 2 && plain(s.text).length > plain(o.text).length + 1 && plain(s.text).endsWith(plain(o.text)) && Math.abs(s.x + s.w / 2 - (o.x + o.w / 2)) < o.h * 0.7 && s.w > o.w * 1.25 && Math.abs(s.y - o.y) < o.h * 1.1); if (!o) return [s];
+      const w = s.w - o.w, cut = [...s.text.trimEnd()], k = plain(o.text).length; return [{ ...s, x: o.x, y: o.y, w: o.w, h: o.h, text: o.text }, { ...s, x: s.x - s.w / 2 + w / 2, w, text: cut.slice(0, cut.length - k).join('').trim() }];
+    }), pairs: { g: G; s: Sight; v: number }[] = [];
     for (const g of live) for (const s of now) {
       const o = g.at, k = Math.abs(Math.log(s.h / o.h)), dy = Math.abs(s.y - o.y), left = Math.abs(s.x - s.w / 2 - (o.x - o.w / 2)), far = Math.min(Math.abs(s.x - o.x), left, Math.abs(s.x + s.w / 2 - (o.x + o.w / 2)));
       if (k > 0.6 || dy > Math.max(s.h, o.h) * 0.9 || far > Math.max(s.h, o.h) * 1.6 || Math.abs(s.a - o.a) > 0.25) continue;
