@@ -61,6 +61,8 @@ node tools/cutout-pack.mjs --from=FOLDER/cutout
 | Speed on weak phones | `docs/performance.md`, `docs/rust-decision.md` |
 | Tests, known bugs, features next to CapCut's | `docs/testing.md`, `docs/bugs.md`, `docs/feature-parity.md` |
 | Podcast mode (plan) | `docs/podcast-mode.md` |
+| Optional server engine (plan) | `docs/server-engine.md` |
+| Typed edits | `docs/commands.md` |
 
 ## AI models
 
