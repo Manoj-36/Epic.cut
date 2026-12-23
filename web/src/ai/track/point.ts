@@ -52,7 +52,7 @@ const cornerAt = (p: Grey, x: number, y: number, r: number) => { let xx = 0, yy 
 
 // ---------- how a spot looks ----------
 interface Look { n: number; v: Float32Array } // n by n cells of red, green and blue, means taken out, weighted, length 1
-const WIDE = 2.4, N = 21, bells = new Map<number, Float32Array>();
+const CORE = 0.024, WIDE = 2.4, N = 21, bells = new Map<number, Float32Array>();
 /** Weights that fall off to the rim, so that what lies behind the spot counts less. */
 const bell = (n: number) => { let b = bells.get(n); if (!b) { b = new Float32Array(n * n); const m = (n - 1) / 2; let s = 0; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) s += b[y * n + x] = Math.exp(-((x - m) ** 2 + (y - m) ** 2) / (2 * (n * 0.27) ** 2)); for (let i = 0; i < b.length; i++) b[i] /= s; bells.set(n, b); } return b; };
 /** n by n cells of `size` points each around a place, turned by `turn`; each cell is the mean of the points under it, near enough. */
@@ -110,13 +110,13 @@ const drift = (a: Grey[], b: Grey[]): [number, number] => {
 interface Peg { x: number; y: number; u: number; v: number; w: number; age: number } // u, v: where it sits on the thing, against the spot, in the size and direction of the first picture; w: how far it is trusted
 export class PointTracker {
   private x = 0; private y = 0; private k = 1; private turn = 0; private S = 480; private size = 1; private last: Grey[] | null = null;
-  private pegs: Peg[] = []; private keep: Look[] = []; private round: Look[] = []; private alive: number[] = []; private now: Look | null = null; lost = 0; private vx = 0; private vy = 0; private plain = 0;
+  private pegs: Peg[] = []; private keep: Look[] = []; private round: Look[] = []; private core: Look | null = null; private alive: number[] = []; private now: Look | null = null; lost = 0; private age = 0; private vx = 0; private vy = 0; private plain = 0;
 
   start(s: Shot, x: number, y: number) {
-    this.S = Math.min(s.w, s.h); this.x = x; this.y = y; this.k = 1; this.turn = 0; this.lost = 0; this.vx = this.vy = 0;
+    this.S = Math.min(s.w, s.h); this.x = x; this.y = y; this.k = 1; this.turn = 0; this.lost = this.age = 0; this.vx = this.vy = 0;
     // As small as can be, so that nothing beside the spot joins in, but large enough to hold on to.
     for (const h of [0.02, 0.028, 0.038, 0.052]) { this.size = (this.S * h * 2) / N; this.plain = lookAt(s, x, y, this.size, 0).plain; if (this.plain > 9) break; }
-    this.keep = [lookAt(s, x, y, this.size, 0).l]; this.round = [lookAt(s, x, y, this.size * WIDE, 0).l]; this.alive = []; this.now = this.keep[0]; this.last = greyOf(s); this.pegs = []; this.sow(this.last);
+    this.keep = [lookAt(s, x, y, this.size, 0).l]; this.round = [lookAt(s, x, y, this.size * WIDE, 0).l]; this.alive = []; this.core = lookAt(s, x, y, (this.S * CORE) / N, 0).l; this.now = this.keep[0]; this.last = greyOf(s); this.pegs = []; this.sow(this.last);
   }
   /** The person put the spot right: goes on from there, and knows its earlier looks as well. */
   again(s: Shot, x: number, y: number) { const was = this.keep, far = this.round, k = this.k, turn = this.turn; this.start(s, x, y); this.keep.push(...was.slice(0, 5)); this.round.push(...far.slice(0, 5)); this.k = k; this.turn = turn; }
@@ -164,6 +164,8 @@ export class PointTracker {
       const [mx, my] = drift(was, g); this.x = Math.max(-S * 0.3, Math.min(s.w + S * 0.3, this.x + mx)); this.y = Math.max(-S * 0.3, Math.min(s.h + S * 0.3, this.y + my));
       // Meanwhile the camera may have come nearer, or gone away: other sizes take turns.
       const wide = Math.min(60, 14 + this.lost * 2), z = [1, 1, 1.22, 1, 0.82, 1.22, 1.5, 1][this.lost % 8]; if (this.lost < 30 || this.lost % 2 === 0) test(this.x, this.y, this.k * z, this.turn, Math.round(wide / z), 0.05);
+      // A swinging hand comes back far from where it went: its wider surroundings are looked for in most of the picture.
+      if (this.lost % 3 === 1) { const q = this.size * WIDE * this.k * z, f = search(s, this.round, this.x, this.y, q, this.turn, Math.round(Math.min(48, 8 + this.lost, (S * 0.6) / q)), 0.04); if (f.v > 0.55) test(f.x, f.y, this.k * z, this.turn, 9, 0.03); }
     }
     cand.sort((a, b) => b.v - a.v); let c = cand[0];
     // The corners know the motion, the patch knows the look: when both fit about as well, what the corners say goes.
@@ -177,6 +179,12 @@ export class PointTracker {
     let { x, y } = c;
     // Back to the oldest look that still fits, so that small errors do not add up.
     for (const l of this.keep) { const h = search(s, [l], x, y, this.size * c.k, c.turn, 3, 0.02); if (h.v > 0.86) { x = h.x; y = h.y; sure = Math.max(sure, h.v); break; } }
+    // Something thin, such as the end of a stick, fills little of the patch, and what lies behind it would win. The very middle decides.
+    if (this.core && !this.lost && this.age < 90) {
+      const q = ((S * CORE) / N) * c.k, at = lookAt(s, x, y, q, c.turn).l, like = dot(at.v, this.core.v); if (like < 0.7) { const h = search(s, [this.core], x, y, q, c.turn, 9, 0.05); if (h.v > 0.8 && h.v > like + 0.2) { x = h.x; y = h.y; for (const m of moved) m.p.w *= 0.6; } }
+      if (like > 0.9 && this.age % 5 === 0) this.core = at;
+    }
+    this.age++;
     if (x < 0 || y < 0 || x >= s.w || y >= s.h) { this.lost++; this.pegs = []; return { x, y, k: this.k, turn: this.turn, sure: 0 }; }
     // Found again only if what lies around it fits as well: many things have a corner like it.
     if (this.lost) { const r = this.size * c.k * N * 0.3, all = lookAt(s, x, y, this.size * c.k * WIDE, c.turn).l; if (x < r || y < r || x > s.w - r || y > s.h - r || Math.max(...this.round.map((l) => dot(l.v, all.v))) < 0.6) { this.lost++; return { x: this.x, y: this.y, k: this.k, turn: this.turn, sure: 0 }; } this.vx = this.vy = 0; this.pegs = []; this.alive = []; } else { this.vx = x - this.x; this.vy = y - this.y; }
