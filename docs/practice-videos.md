@@ -9,7 +9,7 @@ node tests/practice/run.mjs FOLDER '^tune' --url=http://127.0.0.1:5291/ --save=R
 node tests/practice/run.mjs FOLDER '^held' --url=...  # the exam
 ```
 
-- **What is in them.** Words that fly by for 0.15 to 0.4 s, pile up, overlap, flicker through fonts, lean, stand alone as single letters; hand-drawn circles and underlines; cuts, flashes, dissolves, slides, whips; pictures on top; English and Kannada. Behind them moving noise, gradients and shapes, blurred and squeezed the way a phone app squeezes a reel. Fonts are free ones. The backgrounds are the free film clips that the other tests use (`tests/make-media.sh` says where they are from); cuts inside those clips are on the answer sheet too.
+- **What is in them.** Words that fly by for 0.15 to 0.4 s, pile up, overlap, flicker through fonts, lean, stand alone as single letters; hand-drawn circles and underlines; cuts, flashes, dissolves, slides, whips; pictures on top; English and Kannada. Behind them moving noise, gradients and shapes, blurred and squeezed the way a phone app squeezes a reel. Fonts are free ones. The backgrounds are the free film clips that the other tests use (`tests/e2e/make-media.sh` says where they are from); cuts inside those clips are on the answer sheet too.
 - **Two sets.** `tune-0` to `tune-7` may be looked at while working. `held-0` to `held-7` have other words, fonts and backgrounds, are only scored, and nothing is ever changed because of one of them.
 - **The measure** is the one of `template-score.md`, without the comparison picture by picture.
 
