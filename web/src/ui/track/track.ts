@@ -60,7 +60,7 @@ export const ask = (m: Ask extends infer A ? (A extends Ask ? Omit<A, 'id'> : ne
 
 export const footage = (a: Asset) => { const file = player.blobs.get(a.id); if (!file) throw new Error(`"${a.name}" is not on this device any more.`); return { id: a.id, file, info: a }; };
 /** Weak phones look at every second picture of a smaller copy; what lies between is filled in evenly. */
-export const effort = (what: What): Effort => { const tier = player.device?.tier ?? 'mid'; if (what === 'hands') return { every: tier === 'high' ? 1 : 2, side: tier === 'low' ? 640 : 960 }; /* hands are small */ return tier === 'low' ? { every: 2, side: 480 } : tier === 'mid' ? { every: what === 'body' ? 2 : 1, side: 640, looks: 3 } : { every: 1, side: 720, looks: 3 }; };
+export const effort = (what: What): Effort => { const tier = player.device?.tier ?? 'mid'; if (what === 'hands') return { every: tier === 'high' ? 1 : 2, side: tier === 'low' ? 640 : 960 }; /* hands are small */ return tier === 'low' ? { every: 2, side: 480 } : tier === 'mid' ? { every: what === 'body' ? 2 : 1, side: 640, looks: 2 } : { every: 1, side: 720, looks: 2 }; };
 const PACE = 'epic.track';
 export type Work = What | 'cut';
 export const paces = (): Partial<Record<Work, number>> => { try { return JSON.parse(localStorage.getItem(PACE) ?? '{}') as Partial<Record<Work, number>>; } catch { return {}; } };

@@ -31,19 +31,19 @@ const LONG = 2.2; // so many times longer than wide, and its direction can be to
  */
 export const followThing = async (o: { cutter: Cutter; light: ObjectTracker; views: AsyncIterable<View>; mark: Marked; box: Box; W: number; H: number; end: number; every: number; side: number; place?: (r: Rect) => void; tick: () => void }): Promise<Map<number, Spot | null>> => {
   const { cutter, light, box, W, H, end, every, side } = o, out = new Map<number, Spot | null>(), s = Math.max(W, H), all: Rect = [(W - s) / 2, (H - s) / 2, s, s], k = side / s, small = (v: View) => ({ data: v.grab(all, side), width: side, height: side }), into = (q: Spot): Box => [(q[0] - q[2] / 2 - all[0]) * k, (q[1] - q[3] / 2 - all[1]) * k, (q[0] + q[2] / 2 - all[0]) * k, (q[1] + q[3] / 2 - all[1]) * k];
-  const first = shapeOf(o.mark.grid); let last: Parameters<Cutter['next']>[1] = o.mark, from = -1, was: Spot | null = null, turn = 0, seen = first, lost = 0, wait: { i: number; x: number; y: number; z: number; sure: boolean }[] = [];
+  const first = shapeOf(o.mark.grid); let last: Parameters<Cutter['next']>[1] = o.mark, from = -1, was: Spot | null = null, old: Spot | null = null, turn = 0, seen = first, lost = 0, wait: { i: number; x: number; y: number; z: number; sure: boolean }[] = [];
   const spotNow = (q: Shape): Spot => { if (first && first.long > LONG && q.long > LONG) { let d = q.way - first.way - turn; d -= Math.PI * Math.round(d / Math.PI); turn += d; } return carried(box, first!, q, turn); };
   for await (const v of o.views) {
-    if (from < 0) { from = v.i; was = [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2, box[2] - box[0], box[3] - box[1], 0]; out.set(v.i, was); light.start(small(v), into(was)); o.place?.(last.crop); continue; }
+    if (from < 0) { from = v.i; was = [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2, box[2] - box[0], box[3] - box[1], 0]; old = was; out.set(v.i, was); light.start(small(v), into(was)); o.place?.(last.crop); continue; }
     if (!first) { out.set(v.i, null); o.tick(); continue; }
     const q = await light.next(small(v), { smooth: false }); wait.push({ i: v.i, x: (q.box[0] + q.box[2]) / 2 / k + all[0], y: (q.box[1] + q.box[3]) / 2 / k + all[1], z: 0, sure: !q.lost }); o.tick();
-    if (Math.abs(v.i - from) < every && v.i !== end) continue;
+    if (Math.abs(v.i - from) < (lost ? Math.ceil(every / 2) : every) && v.i !== end) continue;
     // The window goes along with the movement so far. What was lost is looked for around its last place, then everywhere.
-    const p = wait[wait.length - 1], move = was && p.sure ? [p.x - was[0], p.y - was[1]] : [0, 0], b: Bounds | null = seen && [seen.b[0] + move[0], seen.b[1] + move[1], seen.b[2] + move[0], seen.b[3] + move[1]], room = [1.6, 3, 6][Math.min(2, lost)];
+    const p = wait[wait.length - 1], move = old && p.sure && lost % 2 === 0 ? [p.x - old[0], p.y - old[1]] : [0, 0], b: Bounds | null = seen && [seen.b[0] + move[0], seen.b[1] + move[1], seen.b[2] + move[0], seen.b[3] + move[1]], room = [1.6, 3, 6][Math.min(2, lost)];
     const crop: Rect = b && !lost && roomIn(last.crop, b, W, H) ? last.crop : b && lost % 4 < 3 ? windowFor(b, W, H, room) : [0, 0, W, H], now = await cutter.next(v, last, crop, lost > 0), shape = now.seen ? shapeOf(now.grid) : null, spot = shape && spotNow(shape); last = now; o.place?.(now.crop);
     // Between the looks: the light tracker's way, bent so that it ends where the outline is. When it held on to something else, straight across.
     if (was && spot) { const bad = !wait.every((x) => x.sure) || Math.hypot(p.x - spot[0], p.y - spot[1]) > Math.max(spot[2], spot[3]) * 0.6; for (const w of wait) { const u = Math.abs((w.i - from) / (v.i - from)), m = was; out.set(w.i, spot.map((x, n) => (n > 1 || bad ? m[n] + (x - m[n]) * u : (n ? w.y : w.x) + (x - (n ? p.y : p.x)) * u)) as Spot); } } else for (const w of wait) out.set(w.i, null);
-    if (spot) { out.set(v.i, spot); seen = shape; lost = 0; const [x0, y0, x1, y1] = into([spot[0], spot[1], spot[2], spot[3], 0]); light.b = [(x0 + x1) / 2, (y0 + y1) / 2, Math.max(8, x1 - x0), Math.max(8, y1 - y0)]; } else { out.set(v.i, null); lost++; }
+    if (spot) { out.set(v.i, spot); seen = shape; old = spot; lost = 0; const [x0, y0, x1, y1] = into([spot[0], spot[1], spot[2], spot[3], 0]); light.b = [(x0 + x1) / 2, (y0 + y1) / 2, Math.max(8, x1 - x0), Math.max(8, y1 - y0)]; } else { out.set(v.i, null); lost++; }
     was = spot; from = v.i; wait = [];
   }
   return out;

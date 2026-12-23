@@ -108,25 +108,27 @@ export class HandTracker {
 // ---------- a whole stretch ----------
 
 export interface HandLine { side: Side; parts: Record<string, (Spot | null)[]> }
-interface Piece { id: number; at: Map<number, Hand>; right: number; first: number; last: number }
+interface Piece { id: number; at: Map<number, Hand>; right: number; body: number; first: number; last: number }
 
 /** Collects what is seen picture by picture, and says at the end which pieces are the same hand. */
 export class HandShot {
-  private pieces = new Map<number, Piece>(); private wrists: { left: Wrist; right: Wrist }[] = []; private body: BodyTracker[] = []; private miss = 0; private n: number; private t: HandTracker; private loadBody: () => Promise<BodyTracker[]>;
+  private pieces = new Map<number, Piece>(); private wrists: { left: Wrist; right: Wrist }[] = []; private body: BodyTracker[] = []; private miss = 0; private fits = 0; private off = 0; private n: number; private t: HandTracker; private loadBody: () => Promise<BodyTracker[]>;
   constructor(t: HandTracker, loadBody: () => Promise<BodyTracker[]>, n: number) { this.t = t; this.loadBody = loadBody; this.n = n; t.cut(); }
   async see(f: Frame, i: number, dt: number) {
     // The body is only asked while a hand is missing; every few pictures is enough while nobody is there.
     let w: Record<Side, Wrist> | null = null;
     // Somebody who comes back after a while may be anywhere in the picture.
-    if (!this.miss || this.miss % 3 === 0) { if (!this.body.length) this.body = await this.loadBody(); for (const y of this.body) { if (this.miss >= 24) { const [d] = await y.find(f, { min: 0.35 }); y.reset(); if (d) y.roi = d.roi; } const b = await y.next(f, { dt, smooth: false }); if (b) w = w ? both(w, wristsOf(b), this.wrists[i - 1] ?? this.wrists[i - 2]) : wristsOf(b); } if (w) { this.wrists[i] = w; this.miss = 0; } else this.miss++; } else this.miss++;
+    if (!this.miss || this.miss % 2 === 0) { if (!this.body.length) this.body = await this.loadBody(); for (const y of this.body) { if (this.miss >= 24) { const [d] = await y.find(f, { min: 0.35 }); y.reset(); if (d) y.roi = d.roi; } const b = await y.next(f, { dt, smooth: false }); if (b) w = w ? both(w, wristsOf(b), this.wrists[i - 1] ?? this.wrists[i - 2]) : wristsOf(b); } if (w) { this.wrists[i] = w; this.miss = 0; } else this.miss++; } else this.miss++;
     for (const h of await this.t.next(f, w ? [w.left, w.right] : [])) {
-      let vote = h.right - 0.5;
-      if (w) { const l = apart(w.left.roi, h.roi), r = apart(w.right.roi, h.roi); if (Math.min(l, r) < 0.6 && Math.abs(l - r) > 0.25) vote = l < r ? -2 : 2; }
-      let p = this.pieces.get(h.id); if (!p) this.pieces.set(h.id, (p = { id: h.id, at: new Map(), right: 0, first: i, last: i })); p.at.set(i, h); p.right += vote; p.first = Math.min(p.first, i); p.last = Math.max(p.last, i);
+      let body = 0;
+      if (w) { const l = apart(w.left.roi, h.roi), r = apart(w.right.roi, h.roi); if (Math.min(l, r) < 0.6) { this.fits++; if (Math.abs(l - r) > 0.25) body = l < r ? -2 : 2; } else this.off++; }
+      let p = this.pieces.get(h.id); if (!p) this.pieces.set(h.id, (p = { id: h.id, at: new Map(), right: 0, body: 0, first: i, last: i })); p.at.set(i, h); p.right += h.right - 0.5; p.body += body; p.first = Math.min(p.first, i); p.last = Math.max(p.last, i);
     }
   }
   /** One line for each hand. With one person in the picture these are a left and a right one, however often they leave. */
   done(): HandLine[] {
+    // Hands alone in the picture can make the body model see somebody who is not there. Where most hands are nowhere near its wrists, it is not listened to.
+    if (this.off > 8 && this.off > this.fits && this.fits + this.off > this.n * 0.2) this.wrists = []; else for (const p of this.pieces.values()) p.right += p.body;
     const all = [...this.pieces.values()].filter((p) => p.at.size > 2 || this.n < 4).sort((a, b) => b.at.size - a.at.size), busy = new Map<number, number>(); for (const p of all) for (const i of p.at.keys()) busy.set(i, (busy.get(i) ?? 0) + 1);
     let crowd = 0; for (const n of busy.values()) if (n > 2) crowd++;
     const crowded = crowd > busy.size * 0.05, clash = (a: Piece, b: Piece) => { let n = 0; for (const i of a.at.keys()) if (b.at.has(i)) n++; return n > 2; }, sideOf = (p: Piece): Side => (p.right > 0 ? 'right' : 'left'), lines: { side: Side; list: Piece[] }[] = [];
