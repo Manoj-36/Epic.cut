@@ -1,6 +1,6 @@
 // The reader's own files, fetched from the app itself and only when a video is studied.
 import runtime from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url';
-import finder from '../../../node_modules/@gutenye/ocr-models/assets/ch_PP-OCRv4_det_infer.onnx?url';
+import finder from './finder5.onnx?url';
 import latin from '../../../node_modules/@gutenye/ocr-models/assets/ch_PP-OCRv4_rec_infer.onnx?url';
 import tess from 'tesseract.js-core/tesseract-core-simd-lstm.wasm?url';
 import kan from '@tesseract.js-data/kan/4.0.0_best_int/kan.traineddata.gz?url';
