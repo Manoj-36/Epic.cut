@@ -6,24 +6,24 @@ import type { Sight } from './glance.ts';
 export interface Print { from: number; to: number; text: string; lines: Sight[]; x: number; y: number; w: number; h: number; pitch: number } // lines: from top to bottom, each at the moment it was read best; pitch: from one line to the next
 export interface Said { text: string; conf: number }
 
-/** What several readings of the same line say together, letter by letter. Spaces are put in later. */
+/** What several readings of the same line say together, letter by letter, and where most of them saw a space. */
 export const agree = (all: Said[]): string => {
-  const l = all.map((q) => ({ s: [...q.text.replace(/\s/g, '')], v: q.conf ** 4 })).filter((q) => q.s.length).sort((a, b) => b.v - a.v); if (!l.length) return '';
+  const l = all.map((q) => { const s: string[] = [], sp: boolean[] = []; let gap = false; for (const c of q.text) if (/\s/.test(c)) gap = s.length > 0; else { s.push(c); sp.push(gap); gap = false; } return { s, sp, v: q.conf ** 4 }; }).filter((q) => q.s.length).sort((a, b) => b.v - a.v); if (!l.length) return '';
   // The one that is most like all the others gives the frame.
   const base = l.map((q) => ({ q, v: l.reduce((a, o) => a + (o === q ? 0 : kin(o.s.join(''), q.s.join('')) * Math.min(o.s.length, q.s.length) * o.v), 0) + q.v })).sort((a, b) => b.v - a.v)[0].q, n = base.s.length;
-  const at = Array.from({ length: n }, () => new Map<string, number>()), more = Array.from({ length: n + 1 }, () => new Map<string, number>()), add = (m: Map<string, number>, c: string, v: number) => m.set(c, (m.get(c) ?? 0) + v); let sum = 0;
-  for (const { s, v } of l) {
+  const at = Array.from({ length: n }, () => new Map<string, number>()), more = Array.from({ length: n + 1 }, () => new Map<string, number>()), add = (m: Map<string, number>, c: string, v: number) => m.set(c, (m.get(c) ?? 0) + v), wide = new Float64Array(n + 1); let sum = 0;
+  for (const { s, sp, v } of l) {
     const m = s.length, W = m + 1, d = new Uint16Array((n + 1) * W); for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) d[i * W + j] = !i ? j : !j ? i : Math.min(d[(i - 1) * W + j - 1] + (base.s[i - 1] === s[j - 1] ? 0 : 1), d[(i - 1) * W + j] + 1, d[i * W + j - 1] + 1);
     if (d[n * W + m] > n * 0.4) continue; sum += v; let i = n, j = m, plus = '';
     while (i || j) {
       const here = d[i * W + j], same = i && j && here === d[(i - 1) * W + j - 1] + (base.s[i - 1] === s[j - 1] ? 0 : 1);
       if (!same && j && here === d[i * W + j - 1] + 1) { plus = s[--j] + plus; continue; }
-      if (plus) add(more[i], plus, v); plus = ''; add(at[i - 1], same ? s[j - 1] : '', v); i--; if (same) j--;
+      if (plus) add(more[i], plus, v); plus = ''; add(at[i - 1], same ? s[j - 1] : '', v); i--; if (same) { j--; if (sp[j]) wide[i] += v; }
     }
     if (plus) add(more[0], plus, v);
   }
   const top = (m: Map<string, number>): [string, number] => [...m].sort((a, b) => b[1] - a[1])[0] ?? ['', 0]; let out = '';
-  for (let i = 0; i <= n; i++) { const [c, v] = top(more[i]); if (v > sum * 0.5) out += c; if (i < n) out += top(at[i])[0]; } return out;
+  for (let i = 0; i <= n; i++) { const [c, v] = top(more[i]); if (wide[i] > sum * 0.4 && out) out += ' '; if (v > sum * 0.5) out += c; if (i < n) out += top(at[i])[0]; } return out;
 };
 
 /** The same words in the same place, found in several stretches, are one: the longest look counts. */

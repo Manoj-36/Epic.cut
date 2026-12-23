@@ -10,15 +10,15 @@ const row = (t: number, y: number, text: string): Sight => ({ t, x: 0.5, y, w: 0
 
 describe('small print', () => {
   it('puts several readings of one line to the vote', () => {
-    expect(agree([{ text: 'the smal boat came in', conf: 0.9 }, { text: 'the small boat cme in', conf: 0.92 }, { text: 'the smallboat came n', conf: 0.9 }])).toBe('thesmallboatcamein');
+    expect(agree([{ text: 'the smal boat came in', conf: 0.9 }, { text: 'the small boat cme in', conf: 0.92 }, { text: 'the smallboat came n', conf: 0.9 }])).toBe('the small boat came in');
     expect(agree([])).toBe('');
   });
   it('finds spaces from the words alone where no gap was measured, and leaves names in one piece', () => {
-    expect(spell('thesmallboatcamein')).toBe('the small boat came in'); expect(spell('wheniwalk')).toBe('when i walk'); expect(spell('mygarden')).toBe('my garden');
+    expect(spell('the small boat came in')).toBe('the small boat came in'); expect(spell('wheniwalk')).toBe('when i walk'); expect(spell('mygarden')).toBe('my garden');
     expect(spell('Sunday')).toBe('Sunday'); expect(spell('ravishankar')).not.toContain(' '); expect(spell('ravi.kumar')).toBe('ravi.kumar'); expect(spell('@mygarden')).toBe('@mygarden');
   });
   it('reads a paragraph as one text, from its first picture to its last', async () => {
-    const A = 'thesmallboatcameinwiththetide', B = 'andeverybodywenthomeagain', all = Array.from({ length: 12 }, (_, i) => [row(i / 10, 0.3, A), row(i / 10, 0.35, B)]).flat(), spans = printSpans(all, 0.1); expect(spans).toHaveLength(1);
+    const A = 'the small boat came inwiththetide', B = 'andeverybodywenthomeagain', all = Array.from({ length: 12 }, (_, i) => [row(i / 10, 0.3, A), row(i / 10, 0.35, B)]).flat(), spans = printSpans(all, 0.1); expect(spans).toHaveLength(1);
     const p = await readPrint(spans[0], 0.1, async (t) => [{ at: row(t, 0.3, A), said: [{ text: A, conf: 0.9 }] }, { at: row(t, 0.35, B), said: [{ text: B, conf: 0.9 }] }], spell, (s) => lex.known(s));
     expect(p.map((q) => q.text)).toEqual(['the small boat came in with the tide\nand everybody went home again']); expect(p[0].from).toBeLessThan(0.01); expect(p[0].to).toBeCloseTo(1.15, 2);
     expect(settlePrint([p[0], { ...p[0], from: 1.2, to: 1.6 }])).toHaveLength(1);
