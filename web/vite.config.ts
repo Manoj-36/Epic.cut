@@ -18,6 +18,29 @@ const LATER = /^models\/speech\/(?!manifest\.json$)|^models\/cutout\/(?!manifest
 const GLUE = /\/ort\.[^/]*\.js$/;
 const walk = (d: string): string[] => readdirSync(d).flatMap((n) => { const f = join(d, n); return statSync(f).isDirectory() ? walk(f) : [f]; });
 
+/**
+ * Gives every worker a tiny first file that fetches the real one by its address. Later parts of a worker import shared
+ * code from its main file, and Safari runs that file a second time then, because it knows a worker's own first file
+ * under no address: the copy takes over the messages and knows nothing of what was said before. Messages that come
+ * before the real file is there wait and are handed over in their order.
+ */
+const START = (file: string) => `const q=[],h=e=>{e.stopImmediatePropagation();q.push(e)};addEventListener("message",h);import("./${file}").then(()=>{removeEventListener("message",h);for(const e of q)dispatchEvent(new MessageEvent("message",{data:e.data,ports:[...e.ports]}))},e=>setTimeout(()=>{throw e}));`;
+const once = (): Plugin => ({
+  name: 'epic-workers-once', apply: 'build', enforce: 'post',
+  generateBundle: {
+    order: 'post',
+    handler(_o, bundle) {
+      const files = Object.keys(bundle).filter((n) => /worker-[\w-]+\.js$/.test(n)), seen = new Set<string>();
+      for (const b of Object.values(bundle)) {
+        const was = b.type === 'chunk' ? b.code : b.fileName.endsWith('.js') ? String(typeof b.source === 'string' ? b.source : new TextDecoder().decode(b.source)) : ''; let now = was;
+        for (const f of files) { const n = f.split('/').pop()!; now = now.replace(new RegExp(`(new URL\\([\`"'](?:[^\`"']*/)?)(${n.replaceAll('.', '\\.')}[\`"'])`, 'g'), (_m, a: string, c: string) => { seen.add(f); return `${a}start-${c}`; }); }
+        if (now !== was) { if (b.type === 'chunk') b.code = now; else b.source = now; }
+      }
+      for (const f of files) { if (!seen.has(f)) this.error(`Nothing starts ${f}: look at how the bundler writes the address of a worker now.`); const parts = f.split('/'), n = parts.pop()!; this.emitFile({ type: 'asset', fileName: [...parts, `start-${n}`].join('/'), source: START(n) }); }
+    },
+  },
+});
+
 /** Adds the policy to the page and writes the service worker with the list of every built file. */
 const offline = (): Plugin => {
   let pub = '';
@@ -50,7 +73,7 @@ const page = (): Plugin => ({
 // `vite build --mode page` leaves out the policy and the service worker, for hosts that bring their own.
 export default defineConfig(({ mode }) => ({
   base: './',
-  plugins: [react(), ...(mode === 'page' ? [page()] : [offline()])],
+  plugins: [react(), once(), ...(mode === 'page' ? [page()] : [offline()])],
   worker: { format: 'es' },
   build: { target: 'es2022', assetsInlineLimit: 0, chunkSizeWarningLimit: 1200 },
   server: { host: '127.0.0.1', port: 5173 },

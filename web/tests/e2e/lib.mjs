@@ -57,7 +57,9 @@ const pageOnly = () => {
   // Workers get the same prelude: a tiny module loads it before the real worker file.
   globalThis.Worker = class extends W {
     constructor(u, o) {
-      const real = new URL(u, document.baseURI).href;
+      // Safari knows a worker's own first file under no address, so a later part that imports from that file runs it a second
+      // time, and the second copy takes over the messages. Chrome does the same when the worker was started under another address.
+      const at = new URL(u, document.baseURI); if (at.protocol !== 'blob:') at.searchParams.set('entry', '1'); const real = at.href;
       if (!urls.has(real)) { const p = URL.createObjectURL(new Blob([globalThis.__prelude], { type: 'text/javascript' })); urls.set(real, URL.createObjectURL(new Blob([`import ${JSON.stringify(p)}; import ${JSON.stringify(real)};`], { type: 'text/javascript' }))); }
       super(urls.get(real), { ...o, type: 'module' });
     }
