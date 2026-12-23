@@ -254,7 +254,8 @@ export class Engine {
 const eng = new Engine();
 let device: Device = guess();
 tune.limits = LIMITS[device.tier];
-const learn = (o: Partial<Device>) => { const was = device.tier; device = update(device, o); if (!eng.exporting) tune.limits = LIMITS[device.tier]; if (eng.comp) { eng.comp.blurMax = tune.limits.blur; eng.comp.room = tune.limits.textures; } post({ type: 'device', device }); if (was !== device.tier && !playing) void still(); };
+let fixed = false; // ?without=learning: stays with the first guess and at full size, to look at what a fast computer shows on a slow one
+const learn = (o: Partial<Device>) => { if (fixed) return; const was = device.tier; device = update(device, o); if (!eng.exporting) tune.limits = LIMITS[device.tier]; if (eng.comp) { eng.comp.blurMax = tune.limits.blur; eng.comp.room = tune.limits.textures; } post({ type: 'device', device }); if (was !== device.tier && !playing) void still(); };
 let view = { w: 540, h: 960 };
 let now = 0;
 let playing = 0; // id of the current play request, 0 when paused
@@ -268,10 +269,11 @@ const proxies = new Proxies(() => !playing && !busy && !thumbing && !hidden && !
 
 /** Size of the canvas on screen. It stays the same while playing; a slow device draws smaller and stretches the result. */
 const outSize = (p: Project): [number, number] => {
-  const s = Math.min(1, view.w / p.width, view.h / p.height, tune.limits.side / Math.min(p.width, p.height));
-  return [Math.max(2, Math.round((p.width * s) / 2) * 2), Math.max(2, Math.round((p.height * s) / 2) * 2)];
+  // Point for point as large as its place on the screen: one row more or less would soften the whole picture.
+  const top = Math.min(1, tune.limits.side / Math.min(p.width, p.height)), fits = Math.abs(view.w * p.height - view.h * p.width) <= 2 * Math.max(p.width, p.height); if (fits && view.w <= p.width * top + 1) return [Math.max(2, view.w), Math.max(2, view.h)];
+  const s = Math.min(top, view.w / p.width, view.h / p.height); return [Math.max(2, Math.round(p.width * s)), Math.max(2, Math.round(p.height * s))];
 };
-const draw = (t: number, q = 1, keep = true, quick = !!playing) => { eng.comp.care = !quick && q === 1 && !eng.loose ? 2 : device.tier === 'low' || q < 0.95 ? 0 : 1; const p = eng.project!, [w, h] = outSize(p); return eng.comp.render(p, t, eng.pics, Math.max(2, Math.round((w * q) / 2) * 2), Math.max(2, Math.round((h * q) / 2) * 2), w, h, keep); };
+const draw = (t: number, q = 1, keep = true, quick = !!playing) => { eng.comp.care = !quick && q === 1 && !eng.loose ? 2 : device.tier === 'low' || q < 0.95 ? 0 : 1; eng.comp.fine = eng.comp.care === 2 || device.tier === 'high' ? 1.03 : device.tier === 'mid' ? 1.25 : 2.5; const p = eng.project!, [w, h] = outSize(p); return eng.comp.render(p, t, eng.pics, q === 1 ? w : Math.max(2, Math.round((w * q) / 2) * 2), q === 1 ? h : Math.max(2, Math.round((h * q) / 2) * 2), w, h, keep); };
 
 // ---- paused and scrubbing ----
 let busy = false, again = false;
@@ -351,6 +353,7 @@ const pace = {
   start() { this.due = this.missed = 0; this.calm = 0; this.checked = performance.now(); },
   /** `step`: how many project frames went by since the last picture. Every one more than one was lost. */
   tick(step: number, n: number) {
+    if (fixed) return;
     this.due += step; this.missed += step - 1;
     const ms = n - this.checked, got = 1 - this.missed / Math.max(1, this.due), was = this.q;
     if (ms < (got < 0.6 ? 250 : 500) || this.due < 6) return;
@@ -361,7 +364,7 @@ const pace = {
       if (n - this.upAt < 4000) this.wait = Math.min(60, this.wait * 2);
       // The work grows with the number of pixels, so each side shrinks by the root of what is missing.
       if (this.from && got < this.from.got * 1.05) { if (++this.vain > 2) { this.q = Math.max(this.q, this.from.q * 0.75); this.rest = n + 8000; this.from = null; this.vain = 0; } } else { this.from = { q: this.q, got }; this.vain = 0; }
-      if (n >= this.rest) this.q = Math.max(0.4, this.q * clamp(Math.sqrt(got), 0.6, 0.92));
+      if (n >= this.rest) this.q = Math.max(tune.limits.rough, this.q * clamp(Math.sqrt(got), 0.6, 0.92));
     } else {
       this.from = null; this.vain = 0;
       if (got > 0.97) { this.calm += ms / 1000; if (this.calm > this.wait && this.q < 1) { this.q = Math.min(1, this.q * 1.18); this.calm = 0; this.upAt = n; } } else this.calm = 0;
@@ -565,7 +568,7 @@ self.onmessage = async (ev: MessageEvent<ToWorker>) => {
       try {
         // Lets tests and curious people see how the app does without a feature, for example ?without=AudioDecoder.
         for (const k of m.without ?? []) delete (self as unknown as Record<string, unknown>)[k];
-        answer = askPage((id, file, rate) => post({ type: 'needPcm', id, file, rate }, [file]));
+        fixed = !!m.without?.includes('learning'); answer = askPage((id, file, rate) => post({ type: 'needPcm', id, file, rate }, [file]));
         eng.base = m.base;
         eng.exporting = m.role === 'export';
         if (m.device) device = { ...m.device };

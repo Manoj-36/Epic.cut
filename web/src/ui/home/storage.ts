@@ -330,7 +330,7 @@ const sweep = async (sure: Set<string> | 'all' = new Set()) => {
   if (filesOk && !copying) {
     const known = new Set(files.map((r) => r.id)), old = sure === 'all' ? 6e5 : DAY;
     for (const f of await listDir('media')) if (!known.has(f.name) && !used.has(f.name) && now - f.at > old) { freed += f.size; await disk(`media/${f.name}`, null).catch(() => {}); } // left by a copy that was cut short
-    for (const f of await listDir('light')) if (!used.has(f.name.replace(/\.mp4$/, ''))) { freed += f.size; await disk(`light/${f.name}`, null).catch(() => {}); }
+    for (const f of await listDir('light')) if (!used.has(f.name.replace(/\.2\.mp4$/, ''))) { freed += f.size; await disk(`light/${f.name}`, null).catch(() => {}); }
   }
   return freed;
 };
@@ -341,7 +341,7 @@ export const freeSpace = async () => {
   let freed = await sweep('all');
   if (filesOk) {
     const open = new Set(player.light.keys());
-    for (const f of await listDir('light')) if (!open.has(f.name.replace(/\.mp4$/, ''))) { freed += f.size; await disk(`light/${f.name}`, null).catch(() => {}); }
+    for (const f of await listDir('light')) if (!open.has(f.name.replace(/\.2\.mp4$/, ''))) { freed += f.size; await disk(`light/${f.name}`, null).catch(() => {}); }
     if (!get().exportOpen) for (const f of await listDir('exports')) { freed += f.size; await disk(`exports/${f.name}`, null).catch(() => {}); }
   }
   if (failed.length) { queue.push(...failed.splice(0)); await keepNext(); }
