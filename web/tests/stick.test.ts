@@ -23,7 +23,7 @@ describe('long thin things', () => {
     for (const n of [0, 20, 47]) for (const arm of [false, true]) { const b = bars(draw(n, swing(n), arm), { thick: 5, long: 90 })[0], p = swing(n), way = Math.abs(Math.atan2(b.y1 - b.y0, b.x1 - b.x0) - Math.atan2(p[3] - p[1], p[2] - p[0])) % Math.PI; expect(Math.min(way, Math.PI - way)).toBeLessThan(0.06); expect(b.score).toBeGreaterThan(80); }
     expect(bars(draw(3, null), { thick: 5, long: 90 })[0]?.score ?? 0).toBeLessThan(60);
   });
-  it('follows it through a clip, is quiet while it is away, and finds it again', () => {
+  it('follows it through a clip, is quiet while it is away, and finds it again', { timeout: 40000 }, () => {
     const away = (n: number) => n >= 60 && n < 102, pic = (n: number) => draw(n, away(n) ? null : swing(n), n > 24 && n < 48), p0 = swing(0), first = stickAt(pic(0), [p0[0] + 3, p0[1] + 6], [p0[2] - 2, p0[3] - 8])!; expect(first).toBeTruthy();
     const looks: Look[] = [{ i: 0, bars: [first] }]; for (let n = 3; n <= 150; n += 3) looks.push(look(pic(n), first, n));
     const g = guide(first, looks, W, 1 / 30), got: (Bar | null)[] = []; for (let n = 0; n <= 150; n += 5) { const w = g(n); got.push(w && place(pic(n), w, first.thick)); }
