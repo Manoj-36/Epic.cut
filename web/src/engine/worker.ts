@@ -20,6 +20,7 @@ import { exportProject } from './export.ts';
 import { frameSize } from './sizes.ts';
 import { makeDemo } from './demo.ts';
 import { scanClip, studyVideo } from './study.ts';
+import type { Lesson } from '../core/learned.ts';
 import { cutsIn } from './scenes.ts';
 import type { FromWorker, ToWorker } from './protocol.ts';
 
@@ -545,9 +546,9 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
   scan: async (id, aid: string) => { await eng.needCutout(); const cut = eng.comp.cutout; return scanClip(eng.medias.get(aid)!, cut && ((c) => cut.look(c)), (v) => self.postMessage({ type: 'progress', id, value: v }), () => cancels.has(id)); },
   /** Source times between two moments of a file where the picture jumps to another shot. */
   cuts: async (id, aid: string, from: number, to: number) => cutsIn(eng.medias.get(aid)!, from, to, (v) => self.postMessage({ type: 'progress', id, value: v }), () => cancels.has(id)),
-  study: async (id, aid: string, base: string) => studyVideo(eng.medias.get(aid)!, base, (v) => self.postMessage({ type: 'progress', id, value: v }), () => cancels.has(id)),
+  study: async (id, aid: string, base: string, lessons?: Lesson[]) => studyVideo(eng.medias.get(aid)!, base, (v) => self.postMessage({ type: 'progress', id, value: v }), () => cancels.has(id), lessons),
   /** Studies a file that never becomes part of the project: it is read where it lies, and nothing of it is kept. */
-  studyFile: async (id, blob: Blob, name: string, base: string) => { const m = await Media.open(blob, name); try { return await studyVideo(m, base, (v) => self.postMessage({ type: 'progress', id, value: v }), () => cancels.has(id)); } finally { m.close(); } },
+  studyFile: async (id, blob: Blob, name: string, base: string, lessons?: Lesson[]) => { const m = await Media.open(blob, name); try { return await studyVideo(m, base, (v) => self.postMessage({ type: 'progress', id, value: v }), () => cancels.has(id), lessons); } finally { m.close(); } },
 };
 
 let answer: ReturnType<typeof askPage> | null = null;

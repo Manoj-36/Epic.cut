@@ -18,6 +18,7 @@ export class Lexicon {
   constructor(packed: string) { packed.split('\n\n').forEach((part, k) => { let p = ''; for (const l of part.split('\n')) if (l) { p = p.slice(0, parseInt(l[0], 36)) + l.slice(1); this.list.set(p, k); } }); }
   static async open(base: string) { return new Lexicon(new TextDecoder().decode(await fetchFile(base, english))); }
 
+  add(words: string[]) { for (const t of words) for (const w of t.split(/\s+/)) { const k = bare(w); if (k.length > 2 && !this.list.has(k)) this.list.set(k, 1); } return this; }
   has(w: string): boolean { return this.price(w) < 3; }
   /** What a word costs: a common one little, an unknown one more with every letter. */
   private price(word: string): number {

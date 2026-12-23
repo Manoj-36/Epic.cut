@@ -41,9 +41,11 @@ export class TextStudy {
     // Words of a third of a second need every sixth of it. Only long videos are looked at less often.
     this.gap = Math.max(1 / RATE, o.duration / KEEP);
     this.ready = Promise.all([openNets(o.base), allFonts(o.base)]).then(([n]) => { if (this.closed) n.close(); return n; });
-    this.lexicon = Lexicon.open(o.base); this.lexicon.catch(() => {});
+    this.lexicon = Lexicon.open(o.base).then((l) => l.add(o.own ?? [])); this.lexicon.catch(() => {});
     this.ready.catch(() => {});
   }
+  /** The words of the language, with the person's own among them. */
+  words() { return this.lexicon; }
   /** Whether a frame at this moment is of use. */
   wants(t: number) { return t >= this.next - 1e-3; }
   push(frame: Picture, t: number) {

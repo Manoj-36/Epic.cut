@@ -12,6 +12,7 @@ import { AudioSampleSink, type EncodedPacket } from 'mediabunny';
 import { type Study, beatShare } from '../core/template.ts';
 import type { FoundText } from '../ai/text/types.ts';
 import { cards } from './cards.ts';
+import { type Lesson, applyLessons } from '../core/learned.ts';
 import { Strokes } from './strokes.ts';
 import { moreOf } from '../ai/text/more.ts';
 
@@ -70,7 +71,7 @@ export const walk = async (m: Media, end: number, each: (f: VideoFrame, t: numbe
   } finally { if (dec.state !== 'closed') dec.close(); }
 };
 
-const studied = async (m: Media, base: string, progress: (v: number) => void, cancelled: () => boolean, open: { close(): void }[]): Promise<Study> => {
+const studied = async (m: Media, base: string, progress: (v: number) => void, cancelled: () => boolean, open: { close(): void }[], lessons: Lesson[]): Promise<Study> => {
   if (!m.packets) throw new Error('Choose a video to study.');
   const { duration, rotation, width, height } = m.info, dur = Math.min(duration, STUDY_MAX);
   if (dur < 1) throw new Error('This video is too short to study.');
@@ -83,7 +84,7 @@ const studied = async (m: Media, base: string, progress: (v: number) => void, ca
   const bars = barsOf(looks);
   progress(0.04);
 
-  const more = moreOf(m), text = await import('../ai/text/index.ts').then((r) => new r.TextStudy({ width, height, duration: dur, fps: m.info.fps, base, more }), () => null); open.push(more); if (text) open.push(text);
+  const more = moreOf(m), text = await import('../ai/text/index.ts').then((r) => new r.TextStudy({ width, height, duration: dur, fps: m.info.fps, base, more, own: lessons.filter((l) => l.on && l.kind === 'word').map((l) => l.to) }), () => null); open.push(more); if (text) open.push(text);
   const wide = width * (1 - 2 * bars.left), high = height * (1 - 2 * bars.top), z = smallSize(wide / high), bh = Math.max(64, Math.round((BIG * high) / wide / 2) * 2), th = Math.max(64, Math.round((BIG * height) / width / 2) * 2);
   const f: Moment[] = [], big: Big[] = [], ds: Detail[] = [], step = 1 / 31;
   const small = new Sheet(z.w, z.h, 1, 12, (d, t) => f.push(moment(d, z, t, f[f.length - 1]))), large = new Sheet(BIG, bh, 1, 1, (d, t) => { big.push(bigOf(greys(d, BIG, bh), BIG, bh, t)); }), words = text ? null : new Sheet(D, D, 4, 2, (d, t) => ds.push({ t, g: greys(d, D, D) }));
@@ -129,10 +130,11 @@ const studied = async (m: Media, base: string, progress: (v: number) => void, ca
   const strokes = pen.find(joins.map((j) => j.at), texts ?? [], dur);
   const all = { ...o, ...(strokes.length ? { strokes } : {}), full: duration, bpm, beats, ...(texts ? { texts } : { words: wordsOf(ds, joins, width / height) }) };
   progress(1);
-  return { ...all, beatLock: beatShare(all) };
+  // The person's own corrections come last. What was seen stays noted beside them.
+  const known = await text?.words().catch(() => null); return applyLessons({ ...all, beatLock: beatShare(all) }, lessons, (w) => known?.has(w) ?? true);
 };
-export const studyVideo = async (m: Media, base: string, progress: (v: number) => void, cancelled: () => boolean): Promise<Study> => {
-  const open: { close(): void }[] = []; try { return await studied(m, base, progress, cancelled, open); } finally { for (const o of open) o.close(); }
+export const studyVideo = async (m: Media, base: string, progress: (v: number) => void, cancelled: () => boolean, lessons: Lesson[] = []): Promise<Study> => {
+  const open: { close(): void }[] = []; try { return await studied(m, base, progress, cancelled, open, lessons); } finally { for (const o of open) o.close(); }
 };
 
 export interface Scan { t: number[]; sharp: number[]; motion: number[]; luma: number[]; people: number[]; cx: number[]; cy: number[] }

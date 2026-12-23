@@ -12,6 +12,7 @@ export interface FoundText {
   animIn: string; animInDur: number; animOut: string; animOutDur: number; animLoop: string;
   confidence: number; // 0 to 1, how sure the words are
   note?: string;
+  read?: { text: string; font?: string }; // as it was read, before any lesson was used (core/learned.ts)
   path?: { t: number; x: number; y: number }[]; // where it was from time to time, if it moved about
   row?: number; // the same for the pieces of one line that was set in several styles
 }
@@ -31,6 +32,8 @@ export interface TextOptions {
   cuts?: number[];
   /** Two-letter codes of languages to prefer when a script is unclear, best first. */
   languages?: string[];
+  /** Words of the person's own, such as names they corrected before. They count as words of the language. */
+  own?: string[];
   /** Width frames are searched at. Left out, slow devices use less than the whole frame. */
   side?: number;
   /** Notes for developers. */

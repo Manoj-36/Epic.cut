@@ -1,6 +1,6 @@
 // A template is the edit without the footage: slots with lengths, moves, looks and transitions, plus words and effects.
 import type { FoundText } from '../ai/text/types.ts';
-import { type Adjust, type Asset, type Background, type Clip, type Mask, type Project, type TextStyle, DEFAULT_TEXT, clamp, clipEnd, mainTrack, newClip, newTrack, projectDuration, retime, stretch, RATIOS, ZERO_ADJUST } from './model.ts';
+import { type Adjust, type Asset, type Background, type Clip, type Mask, type Project, type TextStyle, DEFAULT_TEXT, clamp, clipEnd, mainTrack, newClip, newTrack, projectDuration, retime, stretch, uid, RATIOS, ZERO_ADJUST } from './model.ts';
 import { SPEED_CURVES, TEXT_PRESETS } from './catalog.ts';
 import { fitted } from './geometry.ts';
 import { clipFromAsset, normalize, place } from './ops.ts';
@@ -18,6 +18,7 @@ export interface StudyShot {
   animIn?: string; animInDur?: number; animOut?: string; animOutDur?: number;
   effect?: string; effectAmount?: number; tones?: [string, string];
   id?: number; same?: number; // same: the id of an earlier shot or layer that shows the same picture
+  read?: string; // the transition as it was seen, before any lesson was used
 }
 /** A picture on top of the main one: a panel of a split screen, or a picture in the picture. Keys count from its start. */
 export interface StudyLayer extends StudyShot { start: number; box: Box; round: number; keys?: { t: number; box: Box }[] }
@@ -26,6 +27,7 @@ export interface Study {
   bars?: { kind: 'none' | 'color' | 'blur'; top: number; left: number };
   words?: { start: number; end: number; x: number; y: number; w: number; h: number }[];
   texts?: FoundText[]; // read words; they take the place of `words`
+  learned?: string[]; // which of the person's own corrections were used (core/learned.ts)
   look?: Grading;
   layers?: StudyLayer[];
   spans?: FxSlot[]; // looks that come and go, over everything
@@ -39,18 +41,19 @@ export interface Slot {
   curve?: [number, number][] | null; animIn?: string; animOut?: string;
   gap?: number; more?: More; // empty time before it, and everything else about its look (core/carry.ts)
   // Added later. `pic` ties places together that show the same file.
-  animInDur?: number; animOutDur?: number; look?: Grading; solid?: string; tones?: [string, string]; freeze?: number; pic?: number;
+  animInDur?: number; animOutDur?: number; look?: Grading; solid?: string; tones?: [string, string]; freeze?: number; pic?: number; read?: string;
 }
 /** A place above the main track. In `kf`, x and y are steps away from the box and scale is a factor on its size. */
 export interface LayerSlot extends Slot { start: number; box: Box; layer?: number; round?: number; rot?: number; opacity?: number; mask?: Mask }
 /** Words to fill in. x and y are the middle, as shares of the picture. */
-export interface TextSlot { start: number; end: number; x: number; y: number; text: string; rot?: number; style?: Partial<TextStyle>; animIn?: string; animInDur?: number; animOut?: string; animOutDur?: number; animLoop?: string; kf?: Clip['kf']; more?: More; layer?: number }
+export interface TextSlot { start: number; end: number; x: number; y: number; text: string; rot?: number; style?: Partial<TextStyle>; animIn?: string; animInDur?: number; animOut?: string; animOutDur?: number; animLoop?: string; kf?: Clip['kf']; read?: FoundText['read']; more?: More; layer?: number }
 /** keys: strength over time, as shares of `amount`. */
 export interface FxSlot { start: number; dur: number; effect: string; amount: number; keys?: { t: number; v: number }[]; tones?: [string, string]; kf?: Clip['kf']; more?: More; layer?: number }
 export interface Template {
   v: 1; id: string; name: string; ratio: string; duration: number; bpm: number; filter: string; adjust: typeof ZERO_ADJUST; slots: Slot[]; clipCount: number;
   // Added later; templates saved before simply lack them.
   filterAmount?: number; texts?: TextSlot[]; fx?: FxSlot[]; bg?: Background; fit?: 'cover' | 'contain'; group?: string; about?: string; made?: number;
+  from?: string; // the study it was made by, while its author still has it: corrections are told apart by it
   gaps?: boolean; tables?: Packed[]; levels?: Record<number, number>; // empty stretches allowed; colour tables that travel along; layers moved by hand
   strokes?: StrokeSlot[];
   layers?: LayerSlot[]; beats?: number[]; notes?: string[]; // beats: kept only when the cuts follow them
@@ -130,7 +133,7 @@ const slotFrom = (q: StudyShot, dur: number, moves: boolean): Slot => {
   const curve = SPEED_CURVES.find((c) => c.id === q.ramp)?.pts;
   return {
     dur, trans: q.trans ? { id: q.trans, dur: clamp(q.transDur * (EASED.test(q.trans) ? 1.4 : 1.05), 0.1, 1.5), ...(FAST.test(q.trans) && q.transDur < 0.34 ? { blur: 0.6 } : {}) } : null, kf: moves && !q.solid ? moveKeys(q, dur) : {},
-    effect: q.effect || (q.shaky ? 'shake' : ''), effectAmount: q.effect ? q.effectAmount ?? 0.7 : 0.4, animLoop: q.shaky && q.effect ? 'shake' : '', flash: false,
+    effect: q.effect || (q.shaky ? 'shake' : ''), effectAmount: q.effect ? q.effectAmount ?? 0.7 : 0.4, animLoop: q.shaky && q.effect ? 'shake' : '', flash: false, ...(q.read !== undefined ? { read: q.read } : {}),
     ...(curve ? { curve } : {}), ...(q.animIn ? { animIn: q.animIn, animInDur: q.animInDur } : {}), ...(q.animOut ? { animOut: q.animOut, animOutDur: q.animOutDur } : {}),
     ...(q.look ? { look: q.look } : {}), ...(q.solid ? { solid: q.solid } : {}), ...(q.tones ? { tones: q.tones } : {}), ...(q.freeze ? { freeze: Math.min(q.freeze, dur * 0.9) } : {}),
   };
@@ -168,13 +171,13 @@ export const templateFrom = (s: Study, name: string, id: string): Template => {
   const duration = at, bars = s.bars;
   if (bars?.kind === 'color' && bars.top > 0.02) fx.push({ start: 0, dur: duration, effect: 'bars', amount: clamp(bars.top / 0.17, 0.05, 1) });
   fx.push(...(s.spans ?? []));
-  const texts = s.texts ? s.texts.slice(0, 200).map((w): TextSlot => ({ ...(w.path ? { kf: pathKeys(w.path, w.start) } : {}), start: w.start, end: Math.min(duration, w.end), x: w.x, y: w.y, text: w.text, rot: w.rot, style: w.style, animIn: w.animIn, animInDur: w.animInDur, animOut: w.animOut, animOutDur: w.animOutDur, animLoop: w.animLoop }))
+  const texts = s.texts ? s.texts.slice(0, 200).map((w): TextSlot => ({ ...(w.path ? { kf: pathKeys(w.path, w.start) } : {}), start: w.start, end: Math.min(duration, w.end), x: w.x, y: w.y, text: w.text, rot: w.rot, style: w.style, animIn: w.animIn, animInDur: w.animInDur, animOut: w.animOut, animOutDur: w.animOutDur, animLoop: w.animLoop, ...(w.read ? { read: w.read } : {}) }))
     : (s.words ?? []).slice(0, 24).map((w): TextSlot => ({
       start: w.start, end: Math.min(duration, w.end), x: clamp(w.x, 0.1, 0.9), y: clamp(w.y, 0.05, 0.95), text: 'Your words', animIn: w.start > 0.1 ? 'pop' : '',
       style: { font: 'Poppins', weight: 800, stroke: 0.06, size: Math.round(clamp(w.h * ratio.h * 0.62, 44, 190)) },
     }));
   let t: Template = {
-    v: 1, id, name, ratio: ratio.id, duration, bpm: s.bpm, filter: s.look?.filter ?? '', adjust: { ...ZERO_ADJUST, ...s.look?.adjust }, slots, clipCount: 0, filterAmount: s.look?.amount ?? 0.85,
+    v: 1, id, name, ...(s.shots.some((q) => q.read !== undefined) || s.texts?.some((x) => x.read) ? { from: uid('s') } : {}), ratio: ratio.id, duration, bpm: s.bpm, filter: s.look?.filter ?? '', adjust: { ...ZERO_ADJUST, ...s.look?.adjust }, slots, clipCount: 0, filterAmount: s.look?.amount ?? 0.85,
     ...(layers.length ? { layers } : {}), ...(texts.length ? { texts } : {}), ...(s.strokes?.length ? { strokes: s.strokes.map((k) => ({ ...k, end: Math.min(duration, k.end) })).filter((k) => k.end > k.start + 0.05) } : {}), ...(fx.length ? { fx } : {}), ...(bars?.kind === 'blur' ? { bg: { type: 'blur', color: '#000000', color2: '#30343c' } as Background, fit: 'contain' as const } : {}),
     ...(locked ? { beats: s.beats.filter((b) => b < duration + 1) } : {}), ...(s.notes?.length ? { notes: s.notes } : {}), made: Date.now(),
   };
@@ -287,6 +290,7 @@ export const applyTemplate = (p: Project, was: Template, assets: Asset[], o: { m
       ...(s.tones ? { tones: s.tones } : {}), ...(s.solid ? { solid: s.solid, filter: '', adjust: { ...ZERO_ADJUST } } : { place: { n: of.get(s)!, dur: s.dur, ...(s.curve ? { curve: s.curve } : {}) } }), ...structuredClone(s.more ?? {}),
     });
     for (const k of Object.keys(c.kf) as (keyof Clip['kf'])[]) if (!c.kf[k]?.length) delete c.kf[k];
+    if (t.from && s.read !== undefined) c.read = { of: t.from, id: c.id, trans: s.read };
     return c;
   };
   const main = mainTrack(p);
@@ -294,7 +298,7 @@ export const applyTemplate = (p: Project, was: Template, assets: Asset[], o: { m
   main.clips = t.slots.flatMap((s) => {
     at += t.gaps ? s.gap ?? 0 : 0;
     if (!s.freeze || s.solid) { const c = clip(s, s.dur); c.start = at; at += c.dur; return [c]; }
-    const a = clip(s, s.dur - s.freeze), b = clip({ ...s, trans: null, kf: {}, animIn: '' }, s.freeze); b.still = true; a.animOut = ''; b.place = a.place;
+    const a = clip(s, s.dur - s.freeze), b = clip({ ...s, trans: null, kf: {}, animIn: '', read: undefined }, s.freeze); b.still = true; a.animOut = ''; b.place = a.place;
     a.start = at; b.start = at + a.dur; at = clipEnd(b);
     return [a, b];
   });
@@ -320,7 +324,7 @@ export const applyTemplate = (p: Project, was: Template, assets: Asset[], o: { m
   }
   const old = main.clips.filter((_, i) => t.slots[i]?.flash).map((c): FxSlot => ({ start: c.start, dur: Math.min(0.42, c.dur), effect: 'beatflash', amount: 0.7 })); // templates saved by the first version
   for (const f of [...(t.fx ?? []), ...old]) if (f.start < end - 0.05) put(newClip('fx', { start: f.start, dur: Math.max(1 / 30, Math.min(f.dur, end - f.start)), effect: f.effect, effectAmount: f.amount, kf: { ...structuredClone(f.kf ?? {}), ...(f.keys?.length ? { opacity: f.keys.map((k) => ({ t: k.t, v: k.v, e: 'linear' as const })) } : {}) }, ...(f.tones ? { tones: f.tones } : {}), ...structuredClone(f.more ?? {}) }), f.layer);
-  for (const w of t.texts ?? []) if (w.start < end - 0.05) put(newClip('text', { start: w.start, dur: Math.max(1 / 15, Math.min(w.end, end) - w.start), x: w.x - 0.5, y: w.y - 0.5, rotation: w.rot ?? 0, text: { ...DEFAULT_TEXT, keep: w.text, ...w.style, text: w.text }, animIn: w.animIn ?? '', animInDur: w.animInDur || 0.5, animOut: w.animOut ?? '', animOutDur: w.animOutDur || 0.5, animLoop: w.animLoop ?? '', kf: structuredClone(w.kf ?? {}), ...structuredClone(w.more ?? {}) }), w.layer);
+  for (const w of t.texts ?? []) if (w.start < end - 0.05) { const c = newClip('text', { start: w.start, dur: Math.max(1 / 15, Math.min(w.end, end) - w.start), x: w.x - 0.5, y: w.y - 0.5, rotation: w.rot ?? 0, text: { ...DEFAULT_TEXT, keep: w.text, ...w.style, text: w.text }, animIn: w.animIn ?? '', animInDur: w.animInDur || 0.5, animOut: w.animOut ?? '', animOutDur: w.animOutDur || 0.5, animLoop: w.animLoop ?? '', kf: structuredClone(w.kf ?? {}), ...structuredClone(w.more ?? {}) }); if (t.from && w.read) c.read = { of: t.from, id: c.id, ...w.read }; put(c, w.layer); }
   for (const k of t.strokes ?? []) if (k.start < end - 0.05) {
     const { sticker, side } = strokeSticker(k, W, H), dur = Math.max(1 / 15, Math.min(k.end, end) - k.start);
     put(newClip('sticker', { sticker, start: k.start, dur, x: k.box.x - 0.5, y: k.box.y - 0.5, scale: side / (Math.min(W, H) * 0.3), animIn: 'draw', animInDur: Math.min(k.draw, dur) }));
