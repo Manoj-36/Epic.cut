@@ -91,7 +91,7 @@ MediaPipe's own web runtime was rejected on purpose: it reports usage metrics to
 - Order: cut-out, template from a video, Copy an edit, tracking with hands, more effects, Podcast mode, phone apps, landing page.
 - Copy an edit (working name): someone who cannot edit picks a reference video and sees it taken apart into cuts, texts, effects, overlays, music and voice. They tick what they want, add their own shots, and get the same edit, open on the timeline. It must match the reference to 95%, and say what kind of shot each place needs.
 - Practice and learning: Epic Cut makes its own practice videos with a known recipe, half of them only for the exam, and each app learns from its own person's corrections. Sharing corrections between people would need a server and is not decided.
-- Custom point: any spot can be tapped and followed. Next: thin things such as a stick's tip, and four points to pin a picture on a flat surface.
+- Custom point: any spot can be tapped and followed. For sticks and poles use Object: it follows them as a line, with both ends. Next: four points to pin a picture on a flat surface.
 - Cheap Android phones are a pass condition, not a bonus.
 - Safari runs the first file of a worker a second time when a later part imports from it. The build gives every worker a small first file for that (`once` in `web/vite.config.ts`), and the browser tests start workers in a way that makes Chrome show the same fault.
 

@@ -11,6 +11,7 @@ On a video: choose Face, Body, Hands or Object, tap or draw on the picture, pres
 | `web/src/ai/track/worker.ts` | reads the clip once, runs the trackers, answers with places over time |
 | `web/src/ai/track/reader.ts` | small upright copies of the pictures, forwards or backwards |
 | `web/src/ai/track/hands.ts` | finds hands, puts 21 points on each, says which pieces are the same hand |
+| `web/src/ai/track/bar.ts`, `stick.ts` | something long and thin, such as a stick: as a straight line, see below |
 | `web/src/ai/track/thing.ts` | an object by its outline: the cut-out's model a few times a second, the light tracker between |
 | `web/src/ai/track/spots.ts` | from a model's points to a middle, size and turn; steadying |
 | `web/src/ai/track/lib/*` | the trackers themselves, unchanged from the model folder |
@@ -52,7 +53,17 @@ The share of hand-checked moments where the followed place is within 5% of the p
 
 Other footage, for measuring only, not in the repo: three clips of the Nepali Sign Language videos (CC BY 4.0, Titung on Hugging Face), 58 moments; 120 photos of HaGRID (CC BY-SA 4.0, 30k sample by cj-mills). These clips were run outside the browser with the same code. Not measured: hands that touch or overlap on film, gloves, faces on film.
 
-An outline follows the whole thing the frame stands for: a frame around a trunk takes the whole person, so its middle sways with arms and legs. Thin things (the stick) and small ones held in front of the body get lost.
+An outline follows the whole thing the frame stands for: a frame around a trunk takes the whole person, so its middle sways with arms and legs. Small things held in front of the body get lost.
+
+### Sticks, poles, bats
+
+A stick is two or three cells wide in an outline and was lost all the time. When the outline of the mark is seven times longer than wide, it is followed as a straight line instead:
+
+1. Ten times a second all straight thin lines of the picture are found: points that differ from both sides vote for the line they lie on. The true stick is the best line of the whole picture in most pictures.
+2. When all are known, the one way through them that belongs together is chosen (place, direction, colour, how well it is seen). So a moment behind a leg is not the end, and a wrong line has to be good for long to win.
+3. In every picture the line is put exactly into place, and followed to both ends point by point, because real sticks bend.
+
+His hiking clip, 33 moments checked by hand: 60.6% before, 90.9% now, typical distance 3 points of 720, shown while hidden twice in 8. The result is the same wherever it is marked (four different moments: 91% each). It takes 85 ms a picture instead of 133 on the build computer. Things can hold on to all of it, its upper or its lower end; where an arm hides the top, the upper end is where it comes out. The numbers were found on this same clip; `tests/stick.test.ts` checks it on made-up pictures with another pole.
 
 Drawn hands (`track-hands.mp4`), through the whole app: 0.8 pixels typical, 15 at worst, also while the hands cross.
 

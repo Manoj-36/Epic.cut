@@ -20,4 +20,4 @@ Follow, next to Face, Body, Hands and Object: any spot of the picture. Tap it, o
 ## Limits
 
 - **On the very rim** of a thing the target can go with what lies behind it. A little inside the thing it holds: on a moving toy car before gravel, spots inside are off by 0.3 to 0.7 of 720 points, spots on its outline were lost.
-- A very thin thing, such as a stick's tip in the grass, is lost within a second or two. Swinging hands are the job of Hands.
+- A very thin thing, such as a stick's tip in the grass, is lost within a second or two. Mark the whole stick with Object instead and choose Lower end. Swinging hands are the job of Hands.
