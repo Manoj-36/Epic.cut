@@ -1,7 +1,7 @@
 // Finds every text on a video, reads it, and describes it in the terms of our own text clips.
 // How: frames six times a second are kept small; a net marks lines of writing on some of them; the same line is followed from
 // frame to frame; its letters are cut out over several moments, read, and matched with our fonts, colours and moves.
-import { tidy as settle, unlike } from './tidy.ts';
+import { tidy as settle, unlike, stitch } from './tidy.ts';
 import { allFonts } from '../../engine/fonts.ts';
 import type { Line } from './detect.ts';
 import { type Look, type Yuv, dimOf, lookOf } from './look.ts';
@@ -140,7 +140,7 @@ export class TextStudy {
       await this.quick(out, tracks, nets, pair, reader, stop, log, (v) => tell(0.62 + v * 0.38)); log('time', { quick: Math.round(performance.now() - t0) });
       log('done', { ms: performance.now() - t0 });
       tell(1);
-      this.kinship(out, whole.flatMap((o) => o.ls)); for (const q of out) { const x = words.polish(q.text); if (x !== q.text) { q.text = x; q.style = { ...q.style, ...('text' in q.style ? { text: x } : {}) }; } } const end = settle(out); if (this.o.log) for (const q of out) if (!end.some((x) => x.text === q.text && Math.abs(x.start - q.start) < 0.3)) log('gone', `settled away: ${q.text}@${q.start}`); return end;
+      this.kinship(out, whole.flatMap((o) => o.ls)); for (const q of out) { const x = words.polish(q.text); if (x !== q.text) { q.text = x; q.style = { ...q.style, ...('text' in q.style ? { text: x } : {}) }; } } const end = settle(stitch(out, (s) => words.known(s))); if (this.o.log) for (const q of out) if (!end.some((x) => x.text === q.text && Math.abs(x.start - q.start) < 0.3)) log('gone', `settled away: ${q.text}@${q.start}`); return end;
     } finally { this.close(); pair.close(); this.big.clear(); }
   }
 

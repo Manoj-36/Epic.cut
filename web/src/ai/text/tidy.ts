@@ -17,6 +17,25 @@ const near = (a: number, b: number) => Math.min(Math.abs(a - b), 360 - Math.abs(
 /** Lines right above or below, on screen at the same time. */
 const beside = (a: FoundText, b: FoundText) => a !== b && Math.abs(a.rot - b.rot) < 4 && Math.abs(a.y - b.y) < (a.h + b.h) / 2 + Math.max(a.h, b.h) * 0.9 && Math.abs(a.x - b.x) < (a.w + b.w) / 2 && shared(a, b) > 0.25 * Math.min(a.end - a.start, b.end - b.start);
 
+/**
+ * Two readings of one line that each miss a piece, "FROMSOCIET" and "SOCIETY", are laid over each other: "FROM SOCIETY".
+ * `known`: share of a text's letters that are in words of the language.
+ */
+export const stitch = (found: FoundText[], known: (s: string) => number): FoundText[] => {
+  const out = found.map((x) => ({ ...x })), flat = (s: string) => [...s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')];
+  for (let i = 0; i < out.length; i++) for (let j = 0; j < out.length; j++) {
+    const a = out[i], b = out[j]; if (!a || !b || i === j || a.path || b.path || Math.abs(a.rot - b.rot) > 3 || Math.abs(a.rot) > 8 || Math.abs(a.y - b.y) > Math.min(a.h, b.h) * 0.5 || Math.abs(Math.log(a.h / b.h)) > 0.3) continue;
+    const p = flat(a.text), q = flat(b.text), l0 = a.x - a.w / 2, r0 = a.x + a.w / 2, l1 = b.x - b.w / 2, r1 = b.x + b.w / 2, over = Math.min(r0, r1) - Math.max(l0, l1); if (p.length < q.length || q.length < 4 || over < Math.min(a.w, b.w) * 0.55 || shared(a, b) < Math.min(a.end - a.start, b.end - b.start) * 0.4) continue;
+    // Where the second one begins in the first: nearly all letters that lie over each other have to be the same.
+    let at = -1, best = 0.2; for (let o = 0; o + 3 < p.length; o++) { const n = Math.min(q.length, p.length - o); if (n < q.length * 0.7) break; let bad = 0; for (let k = 0; k < n; k++) if (p[o + k] !== q[k]) bad++; if (bad / n <= best) { best = bad / n - 1e-6; at = o; } }
+    if (at < 0) continue;
+    const front = (() => { let n = 0; for (let c = 0; c < a.text.length; c++) { if (n === at) return a.text.slice(0, c).trim(); if (/[\p{L}\p{N}]/u.test(a.text[c])) n++; } return a.text; })(), tail = p.length - at > q.length ? a.text.slice(-(p.length - at - q.length)).trim() : '';
+    const whole = [front, b.text, tail].filter(Boolean).join(' '); if (flat(whole).length < p.length || known(whole) < Math.max(0.9, known(a.text))) continue;
+    const x0 = Math.min(l0, l1), x1 = Math.max(r0, r1); out[i] = { ...a, text: whole, x: (x0 + x1) / 2, w: x1 - x0, start: Math.min(a.start, b.start), end: Math.max(a.end, b.end), confidence: Math.max(a.confidence, b.confidence), style: { ...a.style, ...('text' in a.style ? { text: whole } : {}) }, ...(a.start <= b.start ? {} : { animIn: b.animIn, animInDur: b.animInDur }), ...(a.end >= b.end ? {} : { animOut: b.animOut, animOutDur: b.animOutDur }) }; out[j] = undefined as unknown as FoundText; j = -1;
+  }
+  return out.filter(Boolean);
+};
+
 export const tidy = (found: FoundText[]): FoundText[] => {
   let out = found.map((x) => ({ ...x }));
   // The same line read twice: the surer reading stays, for as long as either was seen.
