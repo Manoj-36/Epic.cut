@@ -45,4 +45,18 @@ export default {
     const g = await t.ev(async (stay, go) => { const d = await T.pixels(1, 360, 640), gone = ([u, v]) => { const x = Math.round((1 - u / 512) * 360), y = Math.round(320 + (v / 512 - 0.5) * 360), i = (y * 360 + x) * 4; return d[i + 1] > 200 && d[i] < 60; }; return { lost: stay.filter(gone), left: go.filter((q) => !gone(q)) }; }, [[224, 110], [224, 40], [190, 70], [230, 330], [120, 330], [330, 330], [230, 450], [140, 260], [300, 250]], [[330, 60], [60, 40], [430, 60], [330, 130], [470, 250], [140, 60], [490, 40]]);
     t.check('the whole person stays, the wall, the flag and the rocket go', g.lost.length <= (t.env.device === 'high' ? 0 : 2) && g.left.length <= 1, g); t.check('no errors', !t.errors.length, t.errors.slice(0, 3));
   },
+  /** The tool's files cannot be read at first, and later the finished outline is gone from the device. */
+  async troubles(t) {
+    if (!(await t.ev(async () => { const r = await fetch('models/cutout/512/constants.json'); return r.ok && (r.headers.get('content-type') ?? '').includes('json'); }))) skip('no cut-out files here');
+    const list = '/models/cutout/manifest.json'; t.front.fake[list] = 'https://nothing.here/x.json is not a list';
+    const [a] = await imp(t, 'astro.png'), p = project([a], W, H), c = put(p, a, { fit: 'contain', dur: 2 }); await load(t, p); await panel(t, c.id);
+    const at = await spot(t, 0.45, 0.6); await t.ui.tap(at.x, at.y); await until(t, () => !!document.querySelector('.ct-stage [role=alert]'), 60000, 'word that it failed');
+    const said = await t.ev(() => ({ all: document.body.innerText, toasts: document.querySelectorAll('.toast.bad').length })); t.check('it says so once, in plain words, and claims nothing', !/https?:|JSON|URL|This is kept/i.test(said.all) && said.toasts === 0, said.all.slice(0, 400)); await shot(t, '5-failed');
+    delete t.front.fake[list]; await t.ev(() => document.querySelector('.ct-stage [role=alert] button').click()); await looked(t, 'the outline after all'); t.check('Try again works', !(await t.ev(() => !!document.querySelector('.ct-stage [role=alert]')))); t.check('with the point set before', (await t.ev(() => document.querySelectorAll('.ct-dot').length)) > 0);
+    await press(t, 'Cut out'); await sleep(300); await until(t, () => !document.querySelector('.tk-job') && !!epic.get().project.tracks[0].clips[0].matte, 60000, 'the cut-out'); await sleep(1500);
+    const [id, matte] = await t.ev(async () => { const m = epic.get().project.tracks[0].clips[0].matte; await (await (await navigator.storage.getDirectory()).getDirectoryHandle('media')).removeEntry(m); return [epic.get().project.id, m]; });
+    await t.page.reload({ waitUntil: 'load' }); await t.page.waitForFunction(() => window.epic?.openProject, { timeout: 30000 }); await t.ev(() => epic.player.ready); await sleep(1500); await t.ev(async (x) => { epic.set({ view: 'home' }); epic.player.blobs.clear(); await epic.openProject(x); epic.set({ view: 'editor' }); globalThis.T ??= { toasts: () => [], flush: () => {} }; }, id);
+    await until(t, () => /made again/.test(document.querySelector('.toasts')?.innerText ?? ''), 8000, 'the offer to make it again'); await t.ev(() => document.querySelector('.toast button').click());
+    const t0 = Date.now(); while (!(await t.ev((m) => { const c = epic.get().project.tracks[0].clips[0]; return c.matte && c.matte !== m && epic.player.blobs.has(c.matte); }, matte))) { if (Date.now() - t0 > 60000) throw new Error('the outline never came back'); await sleep(200); } t.check('the lost outline is made again from its points', true);
+  },
 };

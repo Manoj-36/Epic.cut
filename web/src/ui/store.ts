@@ -105,7 +105,11 @@ export const undo = () => { const p = state.past.at(-1); if (p) swap(p, state.pa
 export const redo = () => { const p = state.future[0]; if (p) swap(p, [...state.past, state.project], state.future.slice(1)); };
 
 let tn = 1;
-export const toast = (text: string, o: { bad?: boolean; action?: Toast['action'] } = {}) => { const id = tn++; set({ toasts: [...state.toasts.slice(-2), { id, text, ...o }] }); setTimeout(() => set({ toasts: state.toasts.filter((t) => t.id !== id) }), o.bad || o.action ? 7000 : 3200); };
+/** Errors of the machine room are of no use to anyone reading them. They wait behind Details, for a report. */
+const RAW = /https?:|\bURL\b|undefined|\bnull\b|not a function|TypeError|Failed to|wasm|\.(json|js|onnx|bin)\b|\[object|0x[0-9a-f]/i;
+export const toast = (text: string, o: { bad?: boolean; raw?: boolean; action?: Toast['action'] } = {}) => {
+  if (o.bad && !o.raw && RAW.test(text)) { const full = text; console.error('shown as a short message:', full); text = 'That did not work. Try it again.'; o = { ...o, action: o.action ?? { label: 'Details', run: () => toast(full, { bad: true, raw: true }) } }; }
+  const id = tn++; set({ toasts: [...state.toasts.filter((t) => t.text !== text && !(o.bad && t.bad)).slice(-2), { id, text, bad: o.bad, action: o.action }] }); setTimeout(() => set({ toasts: state.toasts.filter((t) => t.id !== id) }), o.bad || o.action ? 7000 : 3200); };
 player.onNote = (_k, m) => toast(m, { bad: true });
 
 /** Selects a clip and everything grouped with it. */

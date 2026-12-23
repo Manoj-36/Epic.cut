@@ -46,3 +46,5 @@
 .desk .transport { container-type: inline-size; } @container (max-width: 560px) { .tp-mid > .btn, .tp-shape > .btn > span { display: none; } .tp-shape > .btn { width: var(--tap); padding: 0; box-shadow: none; } .tp-side.end { gap: 0; } } @container (max-width: 660px) { .tp-keys > .btn:not(:nth-last-child(1):nth-child(1)):is(:first-child, :last-child) { display: none; } .tp-side.end { gap: 0; } }
 /* A dot on the key button while every change sets a key by itself. */
 .tp-keys .auto { position: relative; } .tp-keys .auto::after { content: ''; position: absolute; right: 6px; top: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--hot); }
+
+.st-gone { position: absolute; inset: 0; z-index: 6; display: grid; place-content: center; justify-items: center; gap: 8px; padding: 12px 16px; text-align: center; background: color-mix(in srgb, var(--bg) 82%, transparent); overflow: auto; } .st-gone p { margin: 0; max-width: 330px; color: var(--dim); font-size: var(--f2); line-height: 1.4; } .st-gone .btn { pointer-events: auto; }

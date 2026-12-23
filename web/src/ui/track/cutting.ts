@@ -19,8 +19,9 @@ interface S {
   fresh: string | null; // a clip that was just cut out and waits for the choice where the result goes
   busy: boolean; guess: 'no' | 'looking' | 'found' | 'none'; fetch: number | null; ran: Ran | null;
   still: boolean; // the picture itself has arrived
+  wrong: boolean; // the last look failed, so nothing is known about what is kept
 }
-const REST: S = { id: null, pts: noPoints(), from: [], tool: 'keep', ground: 'dim', sel: null, seen: null, busy: false, guess: 'no', fetch: null, ran: null, still: false, fresh: null, way: false };
+const REST: S = { id: null, pts: noPoints(), from: [], tool: 'keep', ground: 'dim', sel: null, seen: null, busy: false, guess: 'no', fetch: null, ran: null, still: false, fresh: null, way: false, wrong: false };
 let s = REST;
 const subs = new Set<() => void>();
 export const say = (p: Partial<S>) => { s = { ...s, ...p }; for (const f of subs) f(); };
@@ -82,7 +83,7 @@ export const plan = (c: Clip): { from: number | null; part: boolean; whole: bool
 
 /** Shows what is kept on the picture in view. While one look runs, only the last wish waits. */
 export const look = async () => {
-  if (s.busy || !s.id) return; const id = s.id; say({ busy: true });
+  if (s.busy || !s.id) return; const id = s.id; say({ busy: true, wrong: false });
   const stage = (m: { stage: string; done: number; total: number }) => { if (s.id === id) say({ fetch: m.stage === 'fetch' && m.done < m.total ? m.done / m.total : null }); };
   try {
     await idle();
@@ -102,7 +103,7 @@ export const look = async () => {
       } else if (c.matte) { const o = await stored(c, t); if (s.id !== id) return; if (still()) say({ seen: o && { ...o, t } }); } else say({ seen: null });
       if (still()) break;
     }
-  } catch (e) { if (s.id === id && (e as Error).message !== 'cancelled') toast((e as Error).message, { bad: true }); } finally { if (s.id === id) say({ busy: false, fetch: null }); }
+  } catch (e) { if (s.id === id && (e as Error).message !== 'cancelled') { console.error('look', e); say({ wrong: true, seen: null }); shown = null; } } finally { if (s.id === id) say({ busy: false, fetch: null }); }
 };
 
 // ---------- the run ----------
@@ -147,7 +148,11 @@ export const run = async (c: Clip, from?: number) => {
     const all = get().project.tracks.flatMap((t) => t.clips).filter((q) => q.id === c.id || (!was.has(q.id) && q.assetId === c.assetId && q.kind === c.kind && q.in >= a - 0.01 && q.in + q.span <= b + 0.01)); if (!all.length) return;
     settle(); edit((p) => { for (const q of all) { const k = findClip(p, q.id)?.clip; if (k) { k.cutout = true; k.matte = r.id; k.cutMarks = marks; } } }); settle(); say({ fresh: c.id });
     toast(r.gone > r.looked * 0.02 ? 'Cut out. In some pictures it was not seen and is empty there. Play it once to check.' : isStill(c) ? 'Cut out.' : `Cut out in ${took(performance.now() - begun)}${s.ran?.on === 'webgpu' ? ' on the graphics chip' : ''}. Play it once to check the edges.`);
-  } catch (e) { toast((e as Error).message, { bad: true }); }
+  } catch (e) { toast((e as Error).message, { bad: true, action: { label: 'Try again', run: () => { const q = clipNow(c.id); if (q) startCut(q); } } }); }
+};
+/** Makes outlines again whose file is gone, from the points they were made with. */
+export const again = async (ids: string[]) => {
+  try { for (const id of ids) { const c = clipNow(id); if (!c?.cutMarks?.length) continue; const r = await cutThrough(c, c.cutMarks); if (!r) return; settle(); edit((p) => { const k = findClip(p, id)?.clip; if (k) { k.cutout = true; k.matte = r.id; } }); settle(); } toast('The cut-out is back.'); } catch (e) { toast((e as Error).message, { bad: true, action: { label: 'Try again', run: () => void again(ids) } }); }
 };
 /** Without any tap: the main person or thing at the first picture where one is found. For typed edits. */
 export const cutByItself = async (c: Clip): Promise<(Made & { marks: Taps[] }) | null> => {

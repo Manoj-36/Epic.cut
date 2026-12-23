@@ -8,6 +8,8 @@ import { FullBar } from './FullBar.tsx';
 import { useStageUi } from './ui.ts';
 import { StageView } from './view.ts';
 import { Marks } from '../track/Marks.tsx';
+import { findMissing, useShelf } from '../home/storage.ts';
+import { Btn } from '../kit.tsx';
 import './stage.css';
 
 const CORNERS = ['tl', 'tr', 'br', 'bl'], EDGES = ['clt', 'ct', 'crt', 'cr', 'crb', 'cb', 'clb', 'cl'];
@@ -18,6 +20,12 @@ const Inline = ({ id, close }: { id: string; close: () => void }) => {
   useEffect(() => { ref.current?.focus(); ref.current?.select(); return settle; }, []);
   if (text === undefined) return null;
   return <div className="st-inline"><textarea ref={ref} rows={2} value={text} aria-label="Text" onChange={(e) => { const v = e.target.value; editClip(id, (c) => { c.text!.text = v; }, 'type'); }} onBlur={close} onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Escape' || (e.key === 'Enter' && (e.metaKey || e.ctrlKey))) close(); }} /><button type="button" aria-label="Done" onPointerDown={(e) => { e.preventDefault(); close(); }}><Icon n="check" s={20} /></button></div>;
+};
+
+/** A project whose files are no longer kept here. Says what is lost, which is only the copy, and leads straight to the picker. */
+const Gone = () => {
+  const n = useShelf((s) => s.missing.length), name = useShelf((s) => s.missing[0]?.name ?? ''), opening = useShelf((s) => s.opening); if (!n || opening) return null;
+  return <div className="st-gone" role="alert"><b>{n > 1 ? `Epic Cut's copies of ${n} files are gone` : "Epic Cut's copy of this file is gone"}</b><p>{n > 1 ? 'The originals' : 'The original'} should still be {isPhone() ? 'in your Photos' : 'where you took it from'}, and all your edits are here. Choose {n > 1 ? 'them' : name && name.length < 28 ? `"${name}"` : 'it'} again to go on.</p><Btn kind="primary" icon="media" onClick={() => void findMissing()}>Choose again</Btn></div>;
 };
 
 export const Stage = () => {
@@ -43,6 +51,7 @@ export const Stage = () => {
         <div className="st-crop"><div className="st-cropbox" data-h="cmove"><b /><b />{EDGES.map((c) => <i key={c} className={c} data-h={c} />)}</div></div>
         <i className="st-loupe" />
       </div>
+      <Gone />
       <Marks host={root} />
       <span className="st-tip" />
       {typing && <Inline id={typing} close={stop} />}
