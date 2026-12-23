@@ -16,8 +16,9 @@ interface S {
   tool: Tool; ground: Ground; sel: number | null; // sel: the chosen point of the picture in view
   seen: (Outline & { t: number }) | null;
   busy: boolean; guess: 'no' | 'looking' | 'found' | 'none'; fetch: number | null; ran: Ran | null;
+  still: boolean; // the picture itself has arrived
 }
-const REST: S = { id: null, pts: noPoints(), from: [], tool: 'keep', ground: 'dim', sel: null, seen: null, busy: false, guess: 'no', fetch: null, ran: null };
+const REST: S = { id: null, pts: noPoints(), from: [], tool: 'keep', ground: 'dim', sel: null, seen: null, busy: false, guess: 'no', fetch: null, ran: null, still: false };
 let s = REST;
 const subs = new Set<() => void>();
 export const say = (p: Partial<S>) => { s = { ...s, ...p }; for (const f of subs) f(); };

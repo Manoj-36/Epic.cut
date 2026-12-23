@@ -25,7 +25,7 @@ const grab = () => { const f = document.querySelector<HTMLElement>('.st-frame'),
 interface View { z: number; cx: number; cy: number }
 const Points = ({ c }: { c: Clip }) => {
   const root = useRef<HTMLDivElement>(null), cv = useRef<HTMLCanvasElement>(null), lens = useRef<HTMLCanvasElement>(null), box = useRef<HTMLDivElement>(null), rim = useRef<HTMLDivElement>(null);
-  const { pts, tool, sel, seen, ground, busy, fetch, guess } = useCut((q) => q), t = useTime(), playing = usePlaying(), a = assetOf(get().project, c)!, [zoomed, setZoomed] = useState(false);
+  const { pts, tool, sel, seen, ground, busy, fetch, guess, still } = useCut((q) => q), t = useTime(), playing = usePlaying(), a = assetOf(get().project, c)!, [zoomed, setZoomed] = useState(false);
   const at = timeIn(c, t), here = hereOf(c), nums = numbered(here), frame = frameOf(here), chosen = nums.find((q) => q.i === sel), fresh = !!seen && Math.abs(seen.t - at) < tolOf(c);
   const me = useRef<{ v: View; W: number; H: number; pic: HTMLCanvasElement | null; first: HTMLCanvasElement | null; cover: HTMLCanvasElement | null; line: Path2D | null; ask: () => void; dots: () => void; zoom: (k: number, x?: number, y?: number) => void } | null>(null);
   me.current ??= { v: { z: 1, cx: a.width / 2, cy: a.height / 2 }, W: 1, H: 1, pic: null, first: grab(), cover: null, line: null, ask: () => {}, dots: () => {}, zoom: () => {} };
@@ -36,7 +36,7 @@ const Points = ({ c }: { c: Clip }) => {
     const go = async () => {
       if (!m.pic) await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); // the bare picture has to reach the engine first
       if (off) return; const d = await player.remote.call<Uint8Array>('pixels', [player.time, w, h]).catch(() => null); if (off || !d) return;
-      const e = document.createElement('canvas'); e.width = w; e.height = h; e.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(d.buffer as ArrayBuffer, d.byteOffset, w * h * 4), w, h), 0, 0); m.pic = e; m.first = null; m.ask();
+      const e = document.createElement('canvas'); e.width = w; e.height = h; e.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(d.buffer as ArrayBuffer, d.byteOffset, w * h * 4), w, h), 0, 0); m.pic = e; m.first = null; m.ask(); if (!cutState().still) say({ still: true });
     };
     void go(); return () => { off = true; };
   }, [at, a, playing]);
@@ -138,8 +138,8 @@ const Points = ({ c }: { c: Clip }) => {
       {frame && <div ref={rim} className="ct-rim" />}<div ref={box} className="ct-box" />
       {nums.map((q) => <button type="button" key={q.i} data-i={q.i} className={`ct-dot${q.keep ? '' : ' off'}${q.i === sel ? ' on' : ''}`} aria-pressed={q.i === sel} aria-label={`Point ${q.n}, ${q.keep ? 'keep' : 'remove'}`} onClick={() => say({ sel: q.i === cutState().sel ? null : q.i })}><b>{q.n}</b></button>)}
       <canvas ref={lens} className="ct-lens" aria-hidden="true" />
-      {hint && !busy && !chosen && <span className="ct-say">{hint}</span>}
-      {(busy || fetch !== null) && <span className="ct-busy">{fetch !== null ? `Getting the tool, only this once: ${Math.round(fetch * 100)}%` : 'Looking…'}</span>}
+      {hint && still && !busy && !chosen && <span className="ct-say">{hint}</span>}
+      {(busy || !still || fetch !== null) && <span className="ct-busy">{fetch !== null ? `Getting the tool, only this once: ${Math.round(fetch * 100)}%` : 'Looking…'}</span>}
       {chosen && <div className={`ct-bar${low ? ' up' : ''}`} role="toolbar" aria-label={`Point ${chosen.n}`}><Btn icon={chosen.keep ? 'minus' : 'plus'} onClick={() => setPoints(flipTap(pts, here!.t, chosen.i))}>{chosen.keep ? 'Make it Remove' : 'Make it Keep'}</Btn><Btn icon="trash" title={`Delete point ${chosen.n}`} onClick={() => setPoints(dropTap(pts, here!.t, chosen.i), { sel: null })} /></div>}
       {!chosen && tool === 'frame' && frame && <div className="ct-bar" role="toolbar" aria-label="Frame"><Btn icon="trash" onClick={() => setPoints(setFrame(pts, here!.t, null))}>Delete the frame</Btn></div>}
       <div className="ct-zoom">{!isPhone() && <><Btn icon="zoomOut" title="Smaller" disabled={!zoomed} onClick={() => me.current!.zoom(me.current!.v.z / 1.5)} /><Btn icon="zoomIn" title="Larger" onClick={() => me.current!.zoom(me.current!.v.z * 1.5)} /></>}{zoomed && <Btn icon="fit" title="Whole picture" onClick={() => me.current!.zoom(1)} />}</div>

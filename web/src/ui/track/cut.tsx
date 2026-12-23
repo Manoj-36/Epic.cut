@@ -23,13 +23,13 @@ const Quick = () => <div className="ct-quick"><Btn small kind="ghost" onClick={q
 
 /** A few pictures of the clip. The timeline asks for its own the same way and a new wish replaces the one before, so this asks again until all are there. */
 const Film = ({ c }: { c: Clip }) => {
-  const cv = useRef<HTMLCanvasElement>(null);
+  const cv = useRef<HTMLCanvasElement>(null), still = useCut((q) => q.still); // the picture to set points on comes first
   useEffect(() => {
-    const e = cv.current!, w = (e.width = e.clientWidth * 2), h = (e.height = 60), x = e.getContext('2d')!, n = clamp(Math.round(w / 90), 3, 9), lv = Math.round(Math.log2(Math.max(0.05, c.span / n))), gap = 2 ** lv, want = Array.from({ length: n }, (_, i) => Math.round((c.in + ((c.reverse ? n - 1 - i : i) + 0.5) * (c.span / n)) / gap));
+    if (!still) return; const e = cv.current!, w = (e.width = e.clientWidth * 2), h = (e.height = 60), x = e.getContext('2d')!, n = clamp(Math.round(w / 90), 3, 9), lv = Math.round(Math.log2(Math.max(0.05, c.span / n))), gap = 2 ** lv, want = Array.from({ length: n }, (_, i) => Math.round((c.in + ((c.reverse ? n - 1 - i : i) + 0.5) * (c.span / n)) / gap));
     const got = new Set<number>(), was = player.onThumb, mine: typeof was = (asset, s, i, img) => { if (asset === c.assetId && s === gap) want.forEach((q, k) => { if (q !== i) return; got.add(i); const W = w / n, z = Math.max(W / img.width, h / img.height); x.drawImage(img, (img.width - W / z) / 2, (img.height - h / z) / 2, W / z, h / z, k * W, 0, W, h); }); was(asset, s, i, img); };
-    player.onThumb = mine; let tries = 0; const ask = () => { const l = want.filter((i) => !got.has(i)); if (l.length && ++tries < 20) player.remote.send({ type: 'thumbs', want: l.map((i) => ({ asset: c.assetId!, step: gap, i })) }); else clearInterval(again); }, again = setInterval(ask, 600); ask();
+    player.onThumb = mine; let tries = 0; const ask = () => { const l = want.filter((i) => !got.has(i)); if (l.length && ++tries < 90) { if (tries < 12 || tries % 4 === 0) player.remote.send({ type: 'thumbs', want: l.map((i) => ({ asset: c.assetId!, step: gap, i })) }); } else clearInterval(again); }, again = setInterval(ask, 600); ask();
     return () => { clearInterval(again); if (player.onThumb === mine) player.onThumb = was; };
-  }, [c.id, c.in, c.span, c.assetId, c.reverse]);
+  }, [c.id, c.in, c.span, c.assetId, c.reverse, still]);
   return <canvas ref={cv} aria-hidden="true" />;
 };
 /** The clip from end to end: drag to any picture, dots are pictures with points, yellow ones are worth a check. */
@@ -62,9 +62,9 @@ const Pick = ({ c }: { c: Clip }) => {
       <div className="ct-views"><div role="radiogroup" aria-label="Look at it">{GROUNDS.map((g) => <button type="button" key={g.id} role="radio" aria-checked={ground === g.id} aria-label={g.name} title={g.name} className={`${g.id}${ground === g.id ? ' on' : ''}`} onClick={() => say({ ground: g.id })}><i /></button>)}</div>
         <span className="grow" /><Btn small kind="ghost" disabled={!pts.marks.length} onClick={() => { setPoints(clearAll(pts), { sel: null, tool: 'keep' }); }}>Clear all</Btn></div>
       <div className="ct-go">
-        {p.part ? <><Btn kind="primary" icon="cutout" onClick={() => void run(c, p.from!)}>{p.from! < timeIn(c) - tolOf(c) || p.from! > timeIn(c) + tolOf(c) ? `Fix from ${on(c, p.from!)}` : 'Fix from here'}</Btn>{p.whole && <Btn onClick={() => void run(c)}>Fix the whole clip</Btn>}</>
+        {p.part ? <><Btn kind="primary" onClick={() => void run(c, p.from!)}>{p.from! < timeIn(c) - tolOf(c) || p.from! > timeIn(c) + tolOf(c) ? `Fix from ${on(c, p.from!)}` : 'Fix from here'}</Btn>{p.whole && <Btn onClick={() => void run(c)}>Fix the whole clip</Btn>}</>
           : <Btn kind="primary" icon="cutout" disabled={none || !p.whole} onClick={() => void run(c)}>{c.matte ? 'Cut out again' : 'Cut out'}</Btn>}
-        <Btn kind="ghost" onClick={() => stopCut(true)}>Cancel</Btn>
+        {p.part && p.whole ? <Btn icon="close" title="Cancel" onClick={() => stopCut(true)} /> : <Btn kind="ghost" onClick={() => stopCut(true)}>Cancel</Btn>}
       </div>
       <p className="ct-sr" role="status">{busy ? '' : `${n} ${n === 1 ? 'point' : 'points'}, ${here} on this picture.${seen ? ` ${Math.round(seen.share * 100)}% of the picture is kept.` : ''}`}</p>
       <Hint>{p.part ? 'Fix from here keeps everything before this picture as it is.' : 'Two fingers zoom. Tap a dot to turn it round or delete it, drag it to move it.'}{left !== null && left > 2 ? ` Takes about ${secs(left)} on this device.` : ''}</Hint>
