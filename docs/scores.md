@@ -34,9 +34,9 @@ Works in our own tests, but not scored on his videos. Counts as not done.
 
 | Feature | What is known | Try this |
 | --- | --- | --- |
-| Follow a thing | 4 to 22 pixels off on drawn test videos; can drift onto something alike | Let a sticker follow the stick or the cap |
-| Follow a face, a body | 1.7 and 5.4 pixels off on moved pictures of one person | Side view, hands in front of the face |
-| Follow hands | not built | |
+| Follow a thing | On his hiking clip, 40 checked moments, before and after the outline model: head 35% to 92.5%, left hand 31% to 77%, middle of the trunk 25% to 72.5%, stick 21% to 67%, right hand holding the stick 7% to 4% (lost early, not found again: use Hands). Weak devices still use the old way | Let a sticker follow the stick or the cap |
+| Follow a face, a body | Same clip, Body: head 100%, middle 97.5%, hands 83% and 56% (use Hands). Face: 1.7 pixels off on moved pictures of one person; no face test on filmed people yet | Side view, hands in front of the face |
+| Follow hands | Same clip: left hand 97.1% (35 moments), right hand 96.3% (27). Filmed signing hands, some before a face: 100% and 100%, a dim, blurred one 85%. Fingertips 89 to 100%, few checks (23). 120 photos of people: 93% of 147 hands | Two hands that touch, gloves, very quick waving |
 | Quick background removal, people only | the rougher tool he saw first | Use only when in a hurry |
 | Playback and export | even on the test computer; speed on a phone unknown | Play a 1080p project with three layers |
 | Keyframes, speed curves, motion blur | tests pass | Move a text with an easing curve |
