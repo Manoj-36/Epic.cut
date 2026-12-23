@@ -1,22 +1,24 @@
-// Where to look: the square around the object that the model gets to see, and grids of numbers that lie over parts of
+// Where to look: the window around the object that the model gets to see, and grids of numbers that lie over parts of
 // the picture. All in pixels of the upright picture.
 export type Rect = [x: number, y: number, w: number, h: number];
-/** A square grid of numbers from 0 (outside) to 1 over a square part of the picture. */
+/** As many numbers across as down, from 0 (outside) to 1, over a part of the picture. */
 export interface Grid { rect: Rect; n: number; v: Float32Array }
 
 export const squareAround = (x0: number, y0: number, x1: number, y1: number, margin: number, least: number): Rect => { const s = Math.max(least, Math.max(x1 - x0, y1 - y0) * margin); return [(x0 + x1 - s) / 2, (y0 + y1 - s) / 2, s, s]; };
 /** The frame around everything over a half, as x0, y0, x1, y1. Null when there is nothing. */
-export const boundsOf = (g: Grid, over = 0.5): [number, number, number, number] | null => {
+export const boundsOf = (g: Grid, over = 0.5): Bounds | null => {
   const { n, v, rect: [x, y, w, h] } = g; let a = n, b = n, c = -1, d = -1;
   for (let j = 0, i = 0; j < n; j++) for (let k = 0; k < n; k++, i++) if (v[i] > over) { if (k < a) a = k; if (k > c) c = k; if (j < b) b = j; d = j; }
   return c < 0 ? null : [x + (a / n) * w, y + (b / n) * h, x + ((c + 1) / n) * w, y + ((d + 1) / n) * h];
 };
-/** The next square. It goes with the object without shaking: small moves are followed slowly, large ones at once, and it is never so tight that the object leaves it. */
-export const follow = (at: Rect, b: [number, number, number, number], margin: number, least: number): Rect => {
-  const want = squareAround(...b, margin, least), s = at[2], far = (v: number, slack: number) => Math.min(1, Math.max(0, Math.abs(v) - slack) / (0.08 * s) + 0.15), cx = at[0] + s / 2, cy = at[1] + s / 2, dx = want[0] + want[2] / 2 - cx, dy = want[1] + want[2] / 2 - cy, grow = want[2] / s - 1;
-  const S = s * (1 + grow * Math.min(1, Math.abs(grow) * (grow > 0 ? 6 : 1.5) + 0.05)), x = cx + dx * far(dx, 0.02 * s), y = cy + dy * far(dy, 0.02 * s);
-  return [x - S / 2, y - S / 2, S, S];
-};
+export type Bounds = [x0: number, y0: number, x1: number, y1: number];
+const ROOM = 1.8, LEAST = 128;
+/** The window for an object: 1.8 times its longer side, inside the picture. A tall picture may give one that is taller than wide. */
+export const windowFor = (b: Bounds, W: number, H: number, room = ROOM): Rect => { const s = Math.max(LEAST, Math.max(b[2] - b[0], b[3] - b[1]) * room), w = Math.min(s, W), h = Math.min(s, H); return [Math.max(0, Math.min(W - w, (b[0] + b[2] - w) / 2)), Math.max(0, Math.min(H - h, (b[1] + b[3] - h) / 2)), w, h]; };
+/** Whether the object still has room in its window: an eighth of its length to each side where the picture goes on, and not far too much. */
+export const roomIn = (r: Rect, b: Bounds, W: number, H: number, share = 0.125): boolean => { const long = Math.max(b[2] - b[0], b[3] - b[1]), d = long * share; return (r[0] < 1 || b[0] - r[0] >= d) && (r[1] < 1 || b[1] - r[1] >= d) && (r[0] + r[2] > W - 1 || r[0] + r[2] - b[2] >= d) && (r[1] + r[3] > H - 1 || r[1] + r[3] - b[3] >= d) && Math.max(r[2], r[3]) <= Math.max(LEAST, 2.6 * long); };
+/** The same middle, half as large again, for something that is out of sight. */
+export const wider = (r: Rect, W: number, H: number): Rect => windowFor([r[0], r[1], r[0] + r[2], r[1] + r[3]], W, H, 1.5);
 /** The value of a grid at a place, evenly between its cells. Outside it is 0. */
 export const at = (g: Grid, x: number, y: number): number => {
   const n = g.n, u = ((x - g.rect[0]) / g.rect[2]) * n - 0.5, w = ((y - g.rect[1]) / g.rect[3]) * n - 0.5; if (!(u > -1 && w > -1 && u < n && w < n)) return 0;

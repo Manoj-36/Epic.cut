@@ -6,7 +6,7 @@ import { SIZE, type Table, bake, graded } from '../core/grade.ts';
 import { cook } from '../core/recipes.ts';
 import { STICKER_PX, type TextLayout, drawSticker, drawText, layoutText, needsFrames, roomOf } from './text.ts';
 import { Cutout } from './cutout.ts';
-import { CUT_FINE, CUT_FIT, CUT_SEED } from './cutedge.ts';
+import { CUT_FINE, CUT_FIT, CUT_MEND, CUT_SEED } from './cutedge.ts';
 import { type Matte, matteAt, rectAt } from './matte.ts';
 import { cover, fills } from './hidden.ts';
 import { CARE, type Care, SLIDE, SMEAR, SMEAR_V, type Way, shutter, slide, wayOf } from './smear.ts';
@@ -125,7 +125,7 @@ export class Compositor {
   private *cold(p: Project | null) {
     for (const [n, s] of [['down', DOWN], ['up', UP]] as const) if (!this.progs.has(n)) yield () => this.prog(n, s);
     if (p) for (const t of p.tracks) for (const c of t.clips) {
-      if (c.cutout && !this.progs.has('cutedge')) { yield () => this.prog('cutfit', CUT_FIT); yield () => this.prog('cutseed', CUT_SEED); yield () => this.prog('cutedge', CUT_FINE); }
+      if (c.cutout && !this.progs.has('cutedge')) { yield () => this.prog('cutfit', CUT_FIT); yield () => this.prog('cutseed', CUT_SEED); yield () => this.prog('cutmend', CUT_MEND); yield () => this.prog('cutedge', CUT_FINE); }
       if (c.motion && !this.progs.has('smear')) { yield () => this.prog('smear', SMEAR, SMEAR_V); yield () => this.prog('slide', SLIDE); }
       const g = graded(c.grade), l = !!cooked.get(c.filter);
       if ((g || l) && !this.progs.has(layerName(g, false, l))) yield () => this.layerProg(g, false, l);
@@ -578,12 +578,14 @@ export class Compositor {
     gl.uniform1i(p.u.u_a, 0); gl.uniform1i(p.u.u_b, 1); gl.uniform4f(p.u.u_ra, ra[0], ra[1], ra[2], ra[3]); gl.uniform4f(p.u.u_rb, rb[0], rb[1], rb[2], rb[3]); gl.uniform1f(p.u.u_k, u);
     // Wider and narrower in shares of the picture, whatever the size of the cells.
     const long = Math.max(dw, dh) * 0.008; gl.uniform1f(p.u.u_grow, grow); gl.uniform2f(p.u.u_px, long / pw, long / ph); this.draw(p, FULL);
-    const k = 192 / Math.max(pw, ph), seed = this.pair(`${c.id}:seed`, Math.max(32, Math.round((pw * k) / 32) * 32), Math.max(32, Math.round((ph * k) / 32) * 32)), cx = 1.5 / W, cy = 1.5 / H;
+    const k = 192 / Math.max(pw, ph), seed = this.pair(`${c.id}:seed`, Math.max(32, Math.round((pw * k) / 32) * 32), Math.max(32, Math.round((ph * k) / 32) * 32)), cx = 1 / W, cy = 1 / H;
     const q = this.prog('cutseed', CUT_SEED); gl.useProgram(q.p); gl.bindFramebuffer(gl.FRAMEBUFFER, seed.f); this.up = 1; gl.viewport(0, 0, seed.w, seed.h); this.bind(0, tex.t); this.bind(1, fit.t);
-    gl.uniform1i(q.u.u_tex, 0); gl.uniform1i(q.u.u_line, 1); gl.uniform1f(q.u.u_rot, rot); gl.uniform4f(q.u.u_box, ...box); gl.uniform2f(q.u.u_px, 1 / seed.w, 1 / seed.h); gl.uniform2f(q.u.u_cell, cx, cy); this.draw(q, FULL);
+    gl.uniform1i(q.u.u_tex, 0); gl.uniform1i(q.u.u_line, 1); gl.uniform1f(q.u.u_rot, rot); gl.uniform4f(q.u.u_box, ...box); gl.uniform2f(q.u.u_px, 1 / seed.w, 1 / seed.h); gl.uniform2f(q.u.u_cell, 1.5 * cx, 1.5 * cy); this.draw(q, FULL);
     for (const x of seed.t) { this.bind(0, x); gl.generateMipmap(gl.TEXTURE_2D); }
-    const e = this.prog('cutedge', CUT_FINE); gl.useProgram(e.p); this.into(out); this.bind(0, tex.t); this.bind(1, fit.t); this.bind(2, seed.t[0]); this.bind(3, seed.t[1]);
-    gl.uniform1i(e.u.u_tex, 0); gl.uniform1i(e.u.u_line, 1); gl.uniform1i(e.u.u_f, 2); gl.uniform1i(e.u.u_b, 3); gl.uniform1f(e.u.u_rot, rot); gl.uniform4f(e.u.u_box, ...box); gl.uniform2f(e.u.u_cell, cx, cy); gl.uniform3f(e.u.u_edge, soft, grow, clean); this.draw(e, FULL);
+    const z = Math.min(3, Math.max(1, 640 / Math.max(W, H))), mend = this.fbo(`${c.id}:mend`, W * z, H * z), n = this.prog('cutmend', CUT_MEND); gl.useProgram(n.p); this.into(mend); this.bind(0, tex.t); this.bind(1, fit.t);
+    gl.uniform1i(n.u.u_tex, 0); gl.uniform1i(n.u.u_line, 1); gl.uniform1f(n.u.u_rot, rot); gl.uniform4f(n.u.u_box, ...box); gl.uniform2f(n.u.u_cell, cx, cy); this.draw(n, FULL);
+    const e = this.prog('cutedge', CUT_FINE); gl.useProgram(e.p); this.into(out); this.bind(0, tex.t); this.bind(1, mend.t); this.bind(2, seed.t[0]); this.bind(3, seed.t[1]);
+    gl.uniform1i(e.u.u_tex, 0); gl.uniform1i(e.u.u_line, 1); gl.uniform1i(e.u.u_f, 2); gl.uniform1i(e.u.u_b, 3); gl.uniform1f(e.u.u_rot, rot); gl.uniform4f(e.u.u_box, ...box); gl.uniform2f(e.u.u_cell, cx, cy); gl.uniform2f(e.u.u_fine, 1 / pw, 1 / ph); gl.uniform3f(e.u.u_edge, soft, grow, clean); this.draw(e, FULL);
     out.made = pic.img || c.kind === 'image' ? all : undefined; return { t: out.t, box };
   }
   /** Person mask for the picture now in `tex`, in upright coordinates. */

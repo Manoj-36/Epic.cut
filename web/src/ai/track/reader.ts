@@ -72,16 +72,16 @@ export class Reader {
   }
 }
 
-/** One picture that is open: any square of it can be read, at any size, straight from the video's own pixels. */
+/** One picture that is open: any part of it can be read, at any size, straight from the video's own pixels. */
 export interface View { i: number; grab: (rect: readonly number[], n: number) => Uint8ClampedArray; copy: () => Promise<ImageBitmap> } // copy: all of it, upright, to keep
 /** All pictures of a stretch one after the other, without a copy of the whole. For the cut-out, which looks closely at one place. */
 export class Close {
   private x = new OffscreenCanvas(1, 1).getContext('2d', { alpha: false, willReadFrequently: true })!;
   private m: Media; private t: number[]; private W: number; private H: number;
   constructor(m: Media, t: number[]) { this.m = m; this.t = t; this.W = m.info.width; this.H = m.info.height; }
-  /** `img` drawn so that `rect` fills n by n pixels. What lies over the picture's rim is grey, as the model expects. */
+  /** `img` drawn so that `rect` fills n by n pixels, pressed together if it is not square. What lies over the picture's rim is grey, as the model expects. */
   private put(x: OffscreenCanvasRenderingContext2D, img: CanvasImageSource, rect: readonly number[], n: number, own?: readonly number[]) {
-    const k = n / rect[2]; x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#7c7468'; x.fillRect(0, 0, n, n); x.imageSmoothingQuality = k < 0.6 ? 'medium' : 'low'; x.setTransform(k, 0, 0, k, -rect[0] * k, -rect[1] * k);
+    const k = n / rect[2], q = n / rect[3]; x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#7c7468'; x.fillRect(0, 0, n, n); x.imageSmoothingQuality = Math.min(k, q) < 0.6 ? 'medium' : 'low'; x.setTransform(k, 0, 0, q, -rect[0] * k, -rect[1] * q);
     if (own) { x.drawImage(img, own[0], own[1], own[2], own[3]); return; }
     const { W, H } = this, r = this.m.info.rotation; x.translate(W / 2, H / 2); x.rotate((r * Math.PI) / 180);
     if (r % 180) x.drawImage(img, -H / 2, -W / 2, H, W); else x.drawImage(img, -W / 2, -H / 2, W, H);

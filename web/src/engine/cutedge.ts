@@ -1,10 +1,11 @@
 // The edge of a cut-out. An outline is coarse, a few hundred cells across. Here it is laid onto the true edge of the real
-// picture at full size, on the graphics chip, in three steps:
+// picture at full size, on the graphics chip, in small steps:
 //   FIT   mixes the outlines of two pictures into the one for this moment, and makes it wider or narrower when asked;
 //   SEED  collects, small, the colours that surely belong to the object and those that surely do not;
-//   EDGE  decides for each pixel near the outline how much of it is object: by neighbours of like colour, and by where
-//         its colour lies between the object's and the ground's around it. It also finds the object's own colour there,
-//         without the ground that shines through.
+//   MEND  moves the outline to the edge that neighbours of like colour agree on, at three times its own size;
+//   FINE  does the same once more at full size within a narrow band, and finds the object's own colour in half covered
+//         pixels, without the ground that shines through.
+// How far to look and how sharp to be was measured with a drawn figure (tests/track/figure.mjs).
 // Away from the edge one look at the outline settles a pixel, so nearly all the work is in a thin band.
 import { QUAD } from './shaders.ts';
 export const CUT_V = QUAD;
@@ -35,33 +36,44 @@ void main(){
   inside=vec4(c*f,f); outside=vec4(c*b,b);
 }`;
 
-/** u_cell: one and a half cells of the outline. u_fine: a pixel of the picture. u_edge: soft, grow, clean. */
-export const CUT_FINE = `${HEAD}
-out vec4 o; ${TURN} uniform sampler2D u_f,u_b; uniform vec2 u_cell,u_fine; uniform vec3 u_edge;
-vec4 near(sampler2D s,vec2 p){ vec4 r=vec4(0); for(int i=1;i<6;i++){ vec4 v=textureLod(s,p,float(i)); r+=v*(1.-r.a)*(i<5?min(1.,v.a*2.)/max(v.a,1e-3):1./max(v.a,1e-3))*step(.02,v.a); } return r; }
+const LIKE = `
+/** The outline as seen by the pixels around that look like this one. */
+float like(vec2 p,vec3 c,vec2 reach){ float w=1., v=texture(u_line,p).r; for(int i=0;i<N;i++){ float a=float(i)*2.39996, r=sqrt((float(i)+.5)/float(N)); vec2 d=vec2(cos(a),sin(a))*r*reach; vec3 e=pic(p+d)-c; float g=exp(-dot(e,e)*100.-r*r*.7); w+=g; v+=g*texture(u_line,p+d).r; } return v/w; }`;
+/** u_cell: one cell of the outline. Red comes out three times as steep. */
+export const CUT_MEND = `${HEAD}
+#define N 16
+out vec4 o; ${TURN} uniform vec2 u_cell; ${LIKE}
 void main(){
-  vec2 mg=texture(u_line,uv).rg; float m=mg.r, lo=m, hi=m;
-  for(int i=0;i<8;i++){ float a=float(i)*.7854; float v=texture(u_line,uv+vec2(cos(a),sin(a))*u_cell*(i%2==0?1.6:.9)).r; lo=min(lo,v); hi=max(hi,v); }
-  vec3 c=pic(uv);
-  if(hi<.03&&mg.g<.03){ o=vec4(c,0); return; }
-  if(lo>.97&&mg.g>.97){ o=vec4(c,1); return; }
-  // Neighbours whose colour is like this pixel's say on which side it is.
-  float w=1., v=m, wide=m; vec4 calm=vec4(0,0,0,1);
-  for(int i=0;i<16;i++){ float a=float(i)*2.39996, r=sqrt((float(i)+.5)/16.); vec2 d=vec2(cos(a),sin(a))*r; float n=texture(u_line,uv+d*u_cell*1.4).r; vec3 e=pic(uv+d*u_cell*1.4)-c; float g=exp(-dot(e,e)*55.)*exp(-r*r*.7); w+=g; v+=g*n; calm+=g*exp(-r*r*3.)*vec4(e,1); wide+=n; }
-  v/=w; wide/=17.; vec3 q=c+calm.rgb/calm.a;
-  float al=smoothstep(.3,.7,v);
-  vec4 F=near(u_f,uv), B=near(u_b,uv); vec3 own=c;
-  if(F.a>.3&&B.a>.3){
-    vec3 fc=F.rgb/F.a, bc=B.rgb/B.a, d=fc-bc; float dd=dot(d,d), k=clamp(dot(q-bc,d)/max(dd,1e-4),0.,1.), off=distance(q,bc+d*k);
-    float sure=smoothstep(.015,.09,dd)*(1.-smoothstep(.06,.16,off)), low=max(smoothstep(.55,.9,m),smoothstep(.6,.8,v)), top=min(smoothstep(.1,.45,m),smoothstep(.2,.4,v));
-    al=mix(al,clamp(smoothstep(.12,.88,k),low,top),sure*.85);
-    // The object's own colour: what is left when the ground's share is taken away, held near its surroundings.
-    vec3 bare=clamp((c-(1.-al)*bc)/max(al,.2),0.,1.); own=mix(mix(c,fc,sure),bare,smoothstep(.35,.9,al));
-    float rim=1.-smoothstep(.75,.99,lo); own=mix(c,min(own,mix(own,max(fc,vec3(luma3(fc))),.6*rim)),1.);
+  vec4 k=texture(u_line,uv); float lo=k.r, hi=k.r;
+  for(int i=0;i<8;i++){ float a=float(i)*.7854; float v=texture(u_line,uv+vec2(cos(a),sin(a))*u_cell*1.6).r; lo=min(lo,v); hi=max(hi,v); }
+  float v=hi<.03?0.:lo>.97?1.:clamp((like(uv,pic(uv),u_cell*2.)-.5)*3.+.5,0.,1.);
+  o=vec4(v,k.g,k.r,1);
+}`;
+
+/** u_line: what MEND made. u_cell: one cell of the outline, u_fine: a pixel of the picture, u_edge: soft, grow, clean. */
+export const CUT_FINE = `${HEAD}
+#define N 10
+out vec4 o; ${TURN} uniform sampler2D u_f,u_b; uniform vec2 u_cell,u_fine; uniform vec3 u_edge; ${LIKE}
+// The colour next to a place in a small picture with holes: the finest of its smaller copies that has one there.
+vec4 near(sampler2D s,vec2 p){ vec4 r=vec4(0); for(int i=1;i<6;i++){ vec4 v=textureLod(s,p,float(i)); r+=v*(1.-r.a)*step(.02,v.a)*min(1.,v.a*2.)/max(v.a,1e-3); } return vec4(r.rgb/max(r.a,1e-3),r.a); }
+void main(){
+  vec4 k=texture(u_line,uv); float lo=k.r, hi=k.r; vec3 c=pic(uv);
+  for(int i=0;i<8;i++){ float a=float(i)*.7854; float v=texture(u_line,uv+vec2(cos(a),sin(a))*u_cell*(i%2==0?1.:.5)).r; lo=min(lo,v); hi=max(hi,v); }
+  float s=max(0.,u_edge.x-.15)/.85, al=k.r; vec3 own=c;
+  if(hi>.02&&lo<.98){
+    float v=like(uv,c,u_cell*.7), steep=max(1.,.667*u_cell.y/u_fine.y/mix(1.2,3.2,min(1.,u_edge.x/.3)));
+    al=clamp((v-.5)*steep+.5,0.,1.);
+    vec4 F=near(u_f,uv), B=near(u_b,uv);
+    if(F.a>.3&&B.a>.3){
+      vec3 d=F.rgb-B.rgb; float dd=dot(d,d), q=clamp(dot(c-B.rgb,d)/max(dd,1e-4),0.,1.), off=distance(c,B.rgb+d*q), sure=smoothstep(.02,.12,dd)*(1.-smoothstep(.06,.16,off));
+      // Where object and ground differ clearly, a pixel's colour says how much of each is in it: hair, blur of movement.
+      al=mix(al,clamp(smoothstep(.1,.9,q),smoothstep(.7,.95,v),smoothstep(.05,.3,v)),sure*smoothstep(.1,.35,dd)*.6);
+      vec3 bare=clamp((c-(1.-al)*B.rgb)/max(al,.25),0.,1.); own=mix(c,mix(F.rgb,bare,smoothstep(.3,.9,al)),max(sure,.35*(1.-al)));
+      // Light from the ground also spills over the rim itself.
+      own=mix(own,min(own,max(F.rgb,vec3(0))),.5*sure*(1.-smoothstep(.55,1.,lo)));
+    }
   }
-  al*=smoothstep(.0,.06,wide); al=mix(al,1.,smoothstep(.94,1.,wide));
-  if(u_edge.y>0.) al=max(al,smoothstep(.25,.75,mg.g)); else if(u_edge.y<0.) al=min(al,smoothstep(.25,.75,mg.g));
-  if(u_edge.x>.15){ float s=(u_edge.x-.15)/.85, b=0., n=0.; for(int i=0;i<16;i++){ float a=float(i)*2.39996, r=sqrt((float(i)+.5)/16.); b+=texture(u_line,uv+vec2(cos(a),sin(a))*r*u_cell*(1.+s*7.)).g; n+=1.; } al=mix(al,b/n,smoothstep(0.,.35,s)); }
-  else { float k=(.15-u_edge.x)*2.6; al=smoothstep(k,1.-k,al); }
-  o=vec4(mix(c,own,u_edge.z),min(al,.996));
-}`.replace('vec4 near(', 'float luma3(vec3 c){ return dot(c,vec3(.2126,.7152,.0722)); }\nvec4 near(');
+  if(u_edge.y>0.) al=max(al,smoothstep(.25,.75,k.g)); else if(u_edge.y<0.) al=min(al,smoothstep(.25,.75,k.g));
+  if(s>0.){ float b=0.; for(int i=0;i<16;i++){ float a=float(i)*2.39996, r=sqrt((float(i)+.5)/16.); b+=texture(u_line,uv+vec2(cos(a),sin(a))*r*u_cell*(1.+s*8.)).g; } al=mix(al,b/16.,smoothstep(0.,.35,s)); }
+  o=vec4(mix(c,own,u_edge.z),al);
+}`;
