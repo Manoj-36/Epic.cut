@@ -27,7 +27,7 @@ export default {
   async forgetsAndStops(t) {
     await setUp(t, 's-two'); await t.ev(() => epic.edit((p) => { for (const k of p.tracks) for (const c of k.clips) { if (c.text) c.text.text = 'HELLO MYSURU'; if (c.trans) c.trans = null; } })); await open(t, 'templates');
     let r = await rows(t); t.check('a transition waits until it was corrected in three videos', r.length === 2 && r.some((x) => /is Plain cut Not used until/.test(x)), r);
-    await press(t, /^Forget all$/); await sleep(200); r = await rows(t); t.check('all is forgotten', r.length === 0, r); await press(t, /^Undo$/); await sleep(200); r = await rows(t); t.check('and undo brings it back', r.length === 2, r); await press(t, /^Forget all$/);
+    await press(t, /^Forget all$/); await sleep(200); r = await rows(t); t.check('all is forgotten', r.length === 0, r); await t.ev(() => [...document.querySelectorAll('button')].filter((b) => b.textContent.trim() === 'Undo').at(-1)?.click()); await sleep(200); r = await rows(t); t.check('and undo brings it back', r.length === 2, r); await press(t, /^Forget all$/);
     await t.ev(() => [...document.querySelectorAll('.toggle')].find((e) => /Learn from/.test(e.textContent)).querySelector('input').click()); await sleep(100);
     await setUp(t, 's-three'); await t.ev(() => epic.edit((p) => { for (const k of p.tracks) for (const c of k.clips) if (c.text) c.text.text = 'HELLO MYSURU'; })); await open(t, 'media'); await open(t, 'templates'); r = await rows(t); t.check('nothing is learned while it is switched off', r.length === 0, r);
     await t.ev(() => localStorage.removeItem('epic-learned'));

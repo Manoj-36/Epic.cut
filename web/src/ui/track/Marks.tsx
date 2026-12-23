@@ -66,7 +66,7 @@ const Layer = ({ host, c, marking }: { host: RefObject<HTMLDivElement | null>; c
         try { e.setPointerCapture(v.pointerId); } catch { /* the pointer already left */ }
         const m = s.mark && Math.abs(s.mark.t - fileTime(clipNow(c.id)!)) < 1e-3 ? s.mark : null, one: [number, number] | null = m && [(m.box[0] + m.box[2]) / 2, (m.box[1] + m.box[3]) / 2], far = (q: [number, number] | null | undefined) => (q ? Math.hypot(q[0] - x, q[1] - y) * k : 1e9), a = far(one), b = far(m?.two);
         // A target that is there already is dragged along, without jumping under the finger; elsewhere a new one is put.
-        const held = Math.min(a, b) < 26 ? (b < a ? m!.two! : one!) : null; spot = { second: !!s.pair && !!m && (held ? held !== one : !m.two || b < a), dx: held ? held[0] - x : 0, dy: held ? held[1] - y : 0 }; shot = grab(); tick(); aim(v); return;
+        const reach = s.pair && m && !m.two ? 9 : v.pointerType === 'mouse' ? 14 : 26, held = Math.min(a, b) < reach ? (b < a ? m!.two! : one!) : null; spot = { second: !!s.pair && !!m && (held ? held !== one : !m.two || b < a), dx: held ? held[0] - x : 0, dy: held ? held[1] - y : 0 }; shot = grab(); tick(); aim(v); return;
       }
       if (s.what !== 'object') {
         const hit = (s.boxes?.list ?? []).filter((b) => x > b[0] && x < b[2] && y > b[1] && y < b[3]).sort((a, b) => (a[2] - a[0]) * (a[3] - a[1]) - (b[2] - b[0]) * (b[3] - b[1]))[0];

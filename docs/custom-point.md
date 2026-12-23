@@ -16,3 +16,8 @@ Follow, next to Face, Body, Hands and Object: any spot of the picture. Tap it, o
 **Two points** on the same thing also tell its size and turn. **Four points** to pin a picture on a flat surface are not built: that needs pictures drawn in perspective.
 
 **Wrong somewhere?** Go there, "Wrong or lost? Mark again", put the target right: it goes on from there, and what came before stays.
+
+## Limits
+
+- **On the very rim** of a thing the target can go with what lies behind it. A little inside the thing it holds: on a moving toy car before gravel, spots inside are off by 0.3 to 0.7 of 720 points, spots on its outline were lost.
+- A very thin thing, such as a stick's tip in the grass, is lost within a second or two. Swinging hands are the job of Hands.

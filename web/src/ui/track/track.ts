@@ -124,7 +124,7 @@ export const follow = async (c: Clip, marks: Mark[], o: { what?: What; range?: [
     notePace(what, r.ms);
     const out: Result = { found: r.found, marks, ...choose(r.found, marks) };
     if (!out.picks.length) throw new Error(what === 'face' ? 'No face was found in this clip.' : what === 'body' ? 'Nobody was found in this clip.' : what === 'hands' ? 'No hands were found in this clip.' : 'It could not be followed.');
-    if (!o.range) { results.set(keyOf(a.id, what), out); put({ n: s.n + 1, ...(what === 'point' ? { pair: !!r.found.pair } : {}) }); }
+    if (!o.range) { results.set(keyOf(a.id, what), out); put({ n: s.n + 1, ...(what === 'point' ? { pair: !!r.found.pair } : {}) }); kept = null; }
     return out;
   } catch (e) { const m = (e as Error).message; if (!stopped && m !== 'cancelled') toast(m, { bad: true }); return null; } finally { if (!stopped) put({ job: null }); }
 };
