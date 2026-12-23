@@ -27,8 +27,8 @@ export const Slider = ({ label, value, min, max, step = 0.01, reset, onChange, f
 export const Tabs = <T extends string>({ items, value, onChange }: { items: { id: T; name: string; icon?: string }[]; value: T; onChange: (v: T) => void }) => (
   <div className="tabs" role="tablist">{items.map((t) => <button type="button" key={t.id} role="tab" aria-selected={t.id === value} className={t.id === value ? 'on' : ''} onClick={() => onChange(t.id)}>{t.icon && <Icon n={t.icon} s={18} />}{t.name}</button>)}</div>
 );
-export const Chips = <T extends string>({ items, value, onChange }: { items: { id: T; name: string }[]; value: T; onChange: (v: T) => void }) => (
-  <div className="chips">{items.map((t) => <button type="button" key={t.id} aria-pressed={t.id === value} className={t.id === value ? 'on' : ''} onClick={() => onChange(t.id)}>{t.name}</button>)}</div>
+export const Chips = <T extends string>({ items, value, onChange }: { items: { id: T; name: string; icon?: string }[]; value: T; onChange: (v: T) => void }) => (
+  <div className="chips">{items.map((t) => <button type="button" key={t.id} aria-pressed={t.id === value} className={t.id === value ? 'on' : ''} onClick={() => onChange(t.id)}>{t.icon && <Icon n={t.icon} s={17} />}{t.name}</button>)}</div>
 );
 export const Toggle = ({ label, hint, value, onChange, disabled }: { label: string; hint?: string; value: boolean; onChange: (v: boolean) => void; disabled?: boolean }) => (
   <label className="toggle"><span>{label}{hint && <small>{hint}</small>}</span><input type="checkbox" role="switch" checked={value} disabled={disabled} onChange={(e) => onChange(e.target.checked)} /></label>

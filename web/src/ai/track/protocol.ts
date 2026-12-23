@@ -6,7 +6,7 @@ import type { Found, Mark, What } from '../../core/follow.ts';
 
 export interface Footage { id: string; file: Blob; info: Asset }
 /** How hard to work: every n-th picture, and the longer side of the copy that is looked at. */
-export interface Effort { every: number; side: number }
+export interface Effort { every: number; side: number; looks?: number } // looks: how often a second an object's outline is looked for; 0 or nothing: only the light tracker
 /** How large the model sees the part of the picture around the object. 0: the worker chooses, by picture or clip and by how fast this device is. */
 export type CutSize = 0 | 512 | 768 | 1024;
 /** What did the work, for the small print. */

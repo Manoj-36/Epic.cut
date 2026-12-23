@@ -4,12 +4,14 @@ Everything here runs on the device, once over a clip, in a worker of its own. Wh
 
 ## Following (Follow panel)
 
-On a video: choose Face, Body or Object, tap or draw on the picture, press "Follow through the clip". Then put things on it: stickers, a picture, a text, an existing layer, a blur or pixel patch, a spotlight, another effect; keep it in the middle; or let the clip's mask follow. On a text, sticker, picture or patch the same panel makes that layer follow the video under it.
+On a video: choose Face, Body, Hands or Object, tap or draw on the picture, press "Follow through the clip". Then put things on it: stickers, a picture, a text, an existing layer, a blur or pixel patch, a spotlight, another effect; keep it in the middle; or let the clip's mask follow. On a text, sticker, picture or patch the same panel makes that layer follow the video under it.
 
 | File | Does |
 | --- | --- |
 | `web/src/ai/track/worker.ts` | reads the clip once, runs the trackers, answers with places over time |
 | `web/src/ai/track/reader.ts` | small upright copies of the pictures, forwards or backwards |
+| `web/src/ai/track/hands.ts` | finds hands, puts 21 points on each, says which pieces are the same hand |
+| `web/src/ai/track/thing.ts` | an object by its outline: the cut-out's model a few times a second, the light tracker between |
 | `web/src/ai/track/spots.ts` | from a model's points to a middle, size and turn; steadying |
 | `web/src/ai/track/lib/*` | the trackers themselves, unchanged from the model folder |
 | `web/src/core/follow.ts` | from places in the file to keys on the canvas: trims, speed, zoom, mirror, cuts, gaps. No models, no screens |
@@ -18,11 +20,14 @@ On a video: choose Face, Body or Object, tap or draw on the picture, press "Foll
 - **Keys.** Written for the pictures the project draws, then thinned so that nothing is off by more than 0.25% of the canvas's shorter side. A cut gives a "hold" key, so nothing slides across it.
 - **Out of sight.** Followed things hide (opacity keys) unless they have a fade of their own. A patch that hides a face never disappears; it moves evenly to where the face is seen next.
 - **Several people.** Faces: all are followed at once, so choosing another needs no new run. After a cut nothing can tell who is who: the panel marks the place and asks. Objects have to be marked again after a cut.
+- **Hands.** The palm finder looks at the whole picture and at squares of its shorter side, all of them at the start of a shot, later one at a time. The points of one picture say where to look in the next. Up to four hands. A hand's side comes from the hand model and, where a person is seen, from the nearest wrist, counted over the whole piece, so one wrong answer changes nothing. With at most two hands in the picture a hand that leaves and comes back is the same hand again. Both are followed at once: changing between left and right needs no new run. Left and right are the person's own; in a mirrored selfie they are swapped.
+- **Small or dark hands** have no readable fingers. Then the wrists of the body model stand in (two body models together, except on weak devices). Only the whole hand can be followed there; the panel says so. A hand behind the body keeps its guessed place, it is not hidden. When the hands seen do not fit the body, the body is not listened to.
+- **Objects.** The outline model (EdgeTAM at 512, the cut-out's own files, 25 MB on first use) looks twice a second, four times while the thing is lost. The drawn frame moves, grows and, for long things, turns with the outline. Weak devices, and any device where that model does not load, use the light tracker alone.
 - **Correct it.** Drag the layer right at the first wrong picture, then "Follow again from here": keys before stay.
 - **Weak phones** look at every second picture of a 480 pixel copy. The gaps are filled in.
 - Results are remembered until the page closes; the keys stay in the project (`clip.follow` says what they came from).
 
-Models: `web/public/models/tracking` (9 MB, in git), fetched on first use of each tool, then kept by the service worker (`LATER` in `vite.config.ts`).
+Models: `web/public/models/tracking` (23 MB, in git), fetched on first use of each tool, then kept by the service worker (`LATER` in `vite.config.ts`).
 
 Cutting out a person or thing: [cutout.md](cutout.md).
 
@@ -41,6 +46,18 @@ Measured on the build computer (4 cores shared with other work, software graphic
 | head of a half figure (Body) | 5.4 | 13.7 | 15.7 | 64 |
 | middle of a half figure (Body) | 33 | 79 | 84 | 61 |
 
+### On filmed footage (23 December)
+
+The share of hand-checked moments where the followed place is within 5% of the picture's shorter side. Places were marked by eye before anything was tuned. The owner's hiking clip (32.5 s, private, not in the repo; 40 moments): see [scores.md](scores.md). There the hands are about 25 pixels large and dark; nearly all of their places come from the wrists of the body models, not from finger points. Of 14 moments where the right hand was hidden, it was still placed at 13. A hand seen from its first picture on needs a moment: 0.0 s was wrong for the left hand.
+
+Other footage, for measuring only, not in the repo: three clips of the Nepali Sign Language videos (CC BY 4.0, Titung on Hugging Face), 58 moments; 120 photos of HaGRID (CC BY-SA 4.0, 30k sample by cj-mills). These clips were run outside the browser with the same code. Not measured: hands that touch or overlap on film, gloves, faces on film.
+
+An outline follows the whole thing the frame stands for: a frame around a trunk takes the whole person, so its middle sways with arms and legs. Thin things (the stick) and small ones held in front of the body get lost.
+
+Drawn hands (`track-hands.mp4`), through the whole app: 0.8 pixels typical, 15 at worst, also while the hands cross.
+
+Time on the shared build computer, in the browser: hands 265 ms a picture on the strong setting, 168 on the weak one; objects by outline 113 to 169 ms, against 28 to 48 with the light tracker. The computer was busy with other work, so these are upper figures.
+
 | Milliseconds per picture | high profile |
 | --- | --- |
 | face / object / body | 57 / 35 to 42 / 69 to 79 |
@@ -55,4 +72,6 @@ All in, 5 seconds of face take 7 to 11 s on the high profile, 13 s as an iPhone,
 
 ## Licences
 
-YuNet face finder: MIT, Shiqi Yu. Face points, body finder and points (Google MediaPipe), object tracker (OpenCV VitTrack): Apache 2.0. Texts are in `web/public/models/tracking/licenses`. Only number formats were changed. Test portrait: NASA, public domain.
+YuNet face finder: MIT, Shiqi Yu. Face points, body finder and points (Google MediaPipe), object tracker (OpenCV VitTrack): Apache 2.0. Texts are in `web/public/models/tracking/licenses`. Only number formats were changed.
+
+Hands (Google MediaPipe Hand Landmarker, full, Apache 2.0): the originals are in [litert-community/MediaPipe-HandLandmarker-Full](https://huggingface.co/litert-community/MediaPipe-HandLandmarker-Full), the ONNX form from [madihoang0310/rfy-hand-landmarker-full-onnx](https://huggingface.co/madihoang0310/rfy-hand-landmarker-full-onnx) (Apache 2.0), weights put back into 16 bits as in Google's file. Checked against Google's own .tflite on 20 pictures: at most 0.0005 of a pixel apart. `hand-finder.onnx` 2.3 MB, `hand-points.onnx` 5.5 MB; `body-points-full.onnx` 6.4 MB is the larger body model of the model folder. OpenCV's ONNX palm finder was not used: its numbers differ from Google's. The drawn test hands are our own. Test portrait: NASA, public domain.
