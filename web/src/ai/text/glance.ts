@@ -8,6 +8,7 @@ export interface Glance { text: string; conf: number; from: number; to: number; 
 
 /** `step`: seconds from one picture to the next. */
 export const glances = (all: Sight[], step: number, spell: (s: string) => string = (s) => s, known: (s: string) => number = () => 0): Glance[] => {
+  const k24 = Math.max(1, step * 24), cnt = (n: number) => Math.max(2, Math.ceil(n / k24)); // the counts below are for 24 pictures a second
   interface G { s: Sight[]; at: Sight; sure: Sight | null } // sure: the last one that was read well
   const live: G[] = [], done: G[] = [], times = [...new Set(all.map((s) => s.t))].sort((a, b) => a - b), by = new Map<number, Sight[]>(); for (const s of all) { const l = by.get(s.t); if (l) l.push(s); else by.set(s.t, [s]); }
   for (const t of times) {
@@ -30,15 +31,16 @@ export const glances = (all: Sight[], step: number, spell: (s: string) => string
   done.push(...live); const out: Glance[] = [];
   for (const { s } of done) {
     // The reading with the most weight. Longer ones that hold it win when they were seen more than in passing: words are typed one after the other.
-    const say = new Map<string, { text: string; v: number; n: number; best: Sight[] }>(); for (const q of s) { const text = spell(q.text), key = plain(text), e = say.get(key) ?? { text, v: 0, n: 0, best: [] }, v = q.conf ** 3 * (0.7 + 0.3 * known(text)); e.v += v; e.n++; e.best.push(q); say.set(key, e); }
+    const say = new Map<string, { text: string; v: number; n: number; best: Sight[]; ways: Map<string, number> }>(); for (const q of s) { const text = spell(q.text), key = plain(text), e = say.get(key) ?? { text, v: 0, n: 0, best: [], ways: new Map<string, number>() }, v = q.conf ** 3 * (0.7 + 0.3 * known(text)); e.v += v; e.n++; e.ways.set(text, (e.ways.get(text) ?? 0) + v * (0.5 + known(text))); e.best.push(q); say.set(key, e); }
+    for (const e of say.values()) e.text = [...e.ways].sort((a, b) => b[1] - a[1])[0][0]; // with or without a space: as it was read most
     const top = [...say.values()].sort((a, b) => b.v - a.v); let win = top[0]; for (const e of top) if (plain(e.text).length > plain(win.text).length && plain(e.text).includes(plain(win.text)) && e.v > win.v * 0.3) win = e;
     const n = plain(win.text).length, conf = Math.max(...win.best.map((q) => q.conf)); win.best.sort((a, b) => b.conf - a.conf);
     if (!/[\p{L}\p{N}]/u.test(win.text)) continue;
     // Few letters or few pictures ask for a surer reading.
-    if (conf < (n < 2 ? 0.9 : n < 3 ? 0.85 : 0.75) || s.length < (n < 3 ? 4 : win.v > 0.9 ? 2 : 3)) continue;
-    const word = known(win.text), size = win.best[0].h; if (word < 0.6 && !/\d/.test(win.text) && (s.length < 5 || conf < 0.9 || (s.length < 8 && conf < 0.95))) continue;
-    if (size < 0.035 && word < 0.8 && !/\d/.test(win.text) && (s.length < 15 || conf < 0.95 || n > 24)) continue; // small print
-    const from = s[0].t, to = s[s.length - 1].t + step; out.push({ text: win.text, conf, from, to, sights: s, best: win.best });
+    if (conf < (n < 2 ? 0.9 : n < 3 ? 0.85 : 0.75) || s.length < (n < 3 ? cnt(4) : win.v > 0.9 ? 2 : cnt(3))) continue;
+    const word = known(win.text), size = win.best[0].h; if (word < 0.6 && !/\d/.test(win.text) && (s.length < cnt(5) || conf < 0.9 || (s.length < cnt(8) && conf < 0.95))) continue;
+    if (size < 0.035 && word < 0.8 && !/\d/.test(win.text) && (s.length < cnt(15) || conf < 0.95 || n > 24)) continue; // small print
+    const from = s[0].t - (step > 0.05 ? step / 2 : 0), to = s[s.length - 1].t + (step > 0.05 ? step / 2 : step); out.push({ text: win.text, conf, from, to, sights: s, best: win.best });
   }
   // A second look at the same word in the same place, and pieces of a longer line that was read as a whole meanwhile.
   const lap = (a: Glance, b: Glance) => (Math.min(a.to, b.to) - Math.max(a.from, b.from)) / (b.to - b.from), near = (a: Glance, b: Glance) => { const p = a.best[0], q = b.best[0]; return Math.abs(p.y - q.y) < Math.max(p.h, q.h) * 0.8 && Math.abs(p.x - q.x) < (p.w + q.w) / 2; };
