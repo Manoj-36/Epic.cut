@@ -9,7 +9,7 @@ import { appBase } from '../player.ts';
 import { get, player, toast } from '../store.ts';
 
 type Box = [number, number, number, number];
-export interface Job { name: string; at: number; left: number | null; stop: () => void } // left: seconds, null while that is not known
+export interface Job { name: string; at: number; left: number | null; stop: () => void; cut?: string } // left: seconds, null while that is not known; cut: the clip something is being cut out of
 export interface Result { found: Found; marks: Mark[]; picks: Pick[]; unsure: number[] }
 interface S {
   what: What; part: string;
@@ -42,19 +42,21 @@ export const fileTime = (c: Clip, t = player.time) => sourceTime(c, clamp(t, c.s
 
 // ---------- the worker ----------
 
-let w: Worker | null = null, bye = 0, n = 0, wait: { id: number; ok: (m: FromTrack) => void; no: (e: Error) => void; stage?: (m: Extract<FromTrack, { type: 'stage' }>) => void } | null = null;
+let w: Worker | null = null, bye = 0, n = 0, wait: { id: number; ok: (m: FromTrack) => void; no: (e: Error) => void; stage?: (m: Extract<FromTrack, { type: 'stage' }>) => void; part?: (m: Extract<FromTrack, { type: 'part' }>) => void } | null = null;
 export const quit = () => { clearTimeout(bye); w?.terminate(); w = null; const q = wait; wait = null; q?.no(new Error('cancelled')); };
 const wake = () => {
   clearTimeout(bye); if (w) return;
   w = new Worker(new URL('../../ai/track/worker.ts', import.meta.url), { type: 'module' });
-  w.onmessage = (e: MessageEvent<FromTrack>) => { const m = e.data; if (!wait || m.id !== wait.id) return; if (m.type === 'stage') { wait.stage?.(m); return; } const q = wait; wait = null; if (m.type === 'failed') q.no(new Error(m.message)); else q.ok(m); rest(); };
+  w.onmessage = (e: MessageEvent<FromTrack>) => { const m = e.data; if (!wait || m.id !== wait.id) return; if (m.type === 'stage') { wait.stage?.(m); return; } if (m.type === 'part') { wait.part?.(m); return; } const q = wait; wait = null; if (m.type === 'failed') q.no(new Error(m.message)); else q.ok(m); rest(); };
   w.onerror = (e) => { const q = wait; wait = null; quit(); q?.no(new Error(`This tool stopped: ${e.message || 'unknown error'}`)); };
   w.postMessage({ type: 'look', base: appBase() } satisfies ToTrack);
 };
+/** When the question before has its answer. */
+export const idle = async () => { while (wait) await new Promise((r) => setTimeout(r, 25)); };
 /** The memory of a model only comes back when its worker ends. */
 const rest = () => { clearTimeout(bye); bye = window.setTimeout(() => { if (!wait) quit(); }, isApple() || player.device?.tier === 'low' ? 8000 : 60000); };
 type Ask = Extract<ToTrack, { id: number }>;
-export const ask = (m: Ask extends infer A ? (A extends Ask ? Omit<A, 'id'> : never) : never, stage?: NonNullable<typeof wait>['stage']) => new Promise<FromTrack>((ok, no) => { if (wait) { no(new Error('busy')); return; } wake(); wait = { id: ++n, ok, no, stage }; w!.postMessage({ ...m, id: n }); });
+export const ask = (m: Ask extends infer A ? (A extends Ask ? Omit<A, 'id'> : never) : never, stage?: NonNullable<typeof wait>['stage'], part?: NonNullable<typeof wait>['part']) => new Promise<FromTrack>((ok, no) => { if (wait) { no(new Error('busy')); return; } wake(); wait = { id: ++n, ok, no, stage, part }; w!.postMessage({ ...m, id: n }); });
 
 export const footage = (a: Asset) => { const file = player.blobs.get(a.id); if (!file) throw new Error(`"${a.name}" is not on this device any more.`); return { id: a.id, file, info: a }; };
 /** Weak phones look at every second picture of a smaller copy; what lies between is filled in evenly. */

@@ -1,6 +1,7 @@
 // Typed edits on the real screen: sentences go into the field, the project is checked, and one undo takes each back.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import { standIn } from './31-cut-points.mjs';
 import os from 'node:os';
 import path from 'node:path';
 import { imp, load, model, project, put, text } from '../build.mjs';
@@ -33,6 +34,13 @@ const speech = async (t) => {
 };
 
 export default {
+  async background(t) { // with a stand-in for the model; without one that finds anything, the quick finder does it
+    await standIn(t, {}); await base(t); await open(t); await order(t, 'remove the background', 60000); const c = await t.ev(() => epic.get().project.tracks.flatMap((k) => k.clips).filter((k) => k.cutout).map((k) => ({ matte: !!k.matte, marks: k.cutMarks?.length }))); t.check('the good tool did it, points included', c.length > 0 && c.every((k) => k.matte && k.marks === 1), c); t.check('and says where to correct it', await t.ev(() => /Cut out you can correct/.test(document.body.textContent)));
+    await undo(t); t.check('one undo takes it back', await t.ev(() => !epic.get().project.tracks.flatMap((k) => k.clips).some((k) => k.cutout || k.matte)));
+  },
+  async backgroundQuick(t) {
+    await standIn(t, { nobody: true }); await base(t); await open(t); await order(t, 'remove the background', 60000); t.check('done with the quick finder, and said so', await t.ev(() => /quick finder for people/.test(document.body.textContent) && epic.get().project.tracks.flatMap((k) => k.clips).some((k) => k.cutout && !k.matte)));
+  },
   async opens(t) {
     await base(t); await open(t); await sleep(300);
     const r = await t.ev(() => ({ focus: document.activeElement === document.querySelector('.ty-line input'), list: [...document.querySelectorAll('.ty-list button')].map((b) => b.textContent), small: [...document.querySelectorAll('.ty-line button,.ty-list button,.ty-line input')].filter((b) => b.getBoundingClientRect().height < 43.5).length, wide: document.documentElement.scrollWidth - innerWidth, stage: document.querySelector('.stage canvas, .stage')?.getBoundingClientRect().height ?? 0 }));

@@ -29,5 +29,5 @@ export type FromTrack =
   | { type: 'suggested'; id: number; box: [number, number, number, number] | null; taps: Tap[] }
   | { type: 'peeked'; id: number; w: number; h: number; rect: [number, number, number, number]; cells: Uint8Array; share: number; ran: Ran } // cells: 0 to 255, w by h of them over rect; share: part of the picture that is kept
   | { type: 'part'; id: number; from: number; to: number; matte: Blob }
-  | { type: 'cut'; id: number; matte: Blob; ms: number; gone: number; looked: number; weak: number[]; ran: Ran } // gone: pictures in which the object was not seen. weak: moments to check
+  | { type: 'cut'; id: number; matte: Blob; ms: number; gone: number; looked: number; weak: number[]; ran: Ran } // ms: for each of at most 31 pictures a second. gone: pictures in which the object was not seen. weak: moments to check
   | { type: 'failed'; id: number; message: string };

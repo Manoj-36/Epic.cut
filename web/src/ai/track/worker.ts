@@ -11,7 +11,7 @@ import { BodyTracker } from './lib/body-track.js';
 import { FaceTracker } from './lib/face-track.js';
 import { ObjectTracker, type Seen, joinTracks } from './lib/object-track.js';
 import type { Box, Frame } from './lib/track-common.js';
-import type { CutSize, Footage, FromTrack, Ran, Tap, ToTrack } from './protocol.ts';
+import type { CutSize, Footage, FromTrack, Ran, Tap, Taps, ToTrack } from './protocol.ts';
 import { matteAt, outlinesOf, packCells, packMatte, readMatte } from '../../engine/matte.ts';
 import { type Grid, type Rect, boundsOf, spread, squareAround, trim, windowFor } from './crop.ts';
 import { type Chip, graphicsHere, note, noted, onGraphics, settle } from './chip.ts';
@@ -189,8 +189,15 @@ const picture = async (f: Footage, t: number) => {
 };
 /** The outline of a file at a moment, as the model's own kind of grid. */
 const earlier = async (b: Blob, f: Footage, t: number): Promise<Grid | null> => { const m = await readMatte(b), { i } = matteAt(m, t), { width: W, height: H } = f.info, [x, y, w, h] = m.rect.subarray(4 * i, 4 * i + 4), rect: Rect = [x * W, y * H, w * W, h * H], c = m.get(i); return c.some((v) => v > 127) ? spread({ rect, w: m.size[2 * i], h: m.size[2 * i + 1], cells: c }, squareAround(rect[0], rect[1], rect[0] + rect[2], rect[1] + rect[3], 1.2, 32), 192) : null; };
+/** Where the thing marked on another picture is in this one: found from the first mark alone. Kept for the next point. */
+let found: { key: string; grid: Grid | null } | null = null;
+const fromMark = async (f: Footage, mark: Taps, c: Cutter, t: number): Promise<Grid | null> => {
+  const key = JSON.stringify([f.id, mark, t]); if (found?.key === key) return found.grid; const a = await picture(f, mark.t), r = await c.mark(a.v, a.key, mark.taps, null); await r.learn(); c.begin(r, true);
+  const p = await picture(f, t), all: Rect = [0, 0, f.info.width, f.info.height]; let x = await c.next(p.v, { ...r, seen: false }, all); const b = x.seen ? boundsOf(x.grid) : null; if (b) { c.begin(r, true); const y = await c.next(p.v, { ...r, seen: false }, windowFor(b, f.info.width, f.info.height)); if (y.seen) x = y; }
+  found = { key, grid: b ? x.grid : null }; return found.grid;
+};
 const peek = async (m: Extract<ToTrack, { type: 'peek' }>) => {
-  const p = await picture(m.from, m.at.t), { c, ran } = await cutting(m.from, m.size, m.id), prior = m.prior?.matte ? await earlier(m.prior.matte, m.from, m.at.t) : null, r = await c.mark(p.v, p.key, m.at.taps, prior), o = trim(r.grid); let n = 0; for (const v of o.cells) if (v > 127) n++;
+  const { c, ran } = await cutting(m.from, m.size, m.id), other = m.prior?.marks?.[0], prior = m.prior?.matte ? await earlier(m.prior.matte, m.from, m.at.t) : other && Math.abs(other.t - m.at.t) > 1e-3 && !m.at.taps.some((q) => q[2] > 1) ? await fromMark(m.from, other, c, m.at.t) : null, p = await picture(m.from, m.at.t), r = await c.mark(p.v, p.key, m.at.taps, prior), o = trim(r.grid); let n = 0; for (const v of o.cells) if (v > 127) n++;
   return { w: o.w, h: o.h, rect: o.rect, cells: o.cells, share: n ? (n / o.cells.length) * ((o.rect[2] * o.rect[3]) / (m.from.info.width * m.from.info.height)) : 0, ran };
 };
 /** Who or what the picture is most likely about, so that the tool can open with something already chosen. */
@@ -256,7 +263,7 @@ const cut = async (m: Extract<ToTrack, { type: 'cut' }>) => {
   }
   c.forget(); console.info(`cut-out: ${c.looks} looks at ${base.size} pictures, ${Math.round(c.spent / Math.max(1, c.looks))} ms each, ${ran.size} on ${ran.on}`);
   const lines = [...base.keys()].sort((a, b) => a - b).map((i) => base.get(i)!);
-  return { matte: packMatte(W, H, lines), ms: done > 8 ? (performance.now() - begun) / (done - 1) : 0, gone: lines.filter((l) => l.sure < 0).length, looked: c.looks + 1, weak: [...weak, ...doubts(lines)].sort((a, b) => a - b), ran };
+  return { matte: packMatte(W, H, lines), ms: done > 8 ? ((performance.now() - begun) / (done - 1)) * Math.max(1, 1 / dt / 31) : 0, gone: lines.filter((l) => l.sure < 0).length, looked: c.looks + 1, weak: [...weak, ...doubts(lines)].sort((a, b) => a - b), ran };
 };
 
 self.onmessage = async (ev: MessageEvent<ToTrack>) => {

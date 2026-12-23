@@ -9,7 +9,7 @@ import { Glyph, Hint, KeyBar, KeySlider, change, localOf, once, useLocal } from 
 import { Colours, Curves, type GradeTab, GradeTabs, Tables, Wheels } from '../../edit/Grade.tsx';
 import { Compare } from '../fx/Compare.tsx';
 import { AssetPic } from './AssetPic.tsx';
-import { CutObject } from '../../track/cut.tsx';
+import { CutTool } from '../../track/cut.tsx';
 
 const ADJ: { id: keyof Adjust; name: string; one?: boolean }[] = [
   { id: 'exposure', name: 'Brightness' }, { id: 'contrast', name: 'Contrast' }, { id: 'saturation', name: 'Colour strength' }, { id: 'temp', name: 'Warmth' }, { id: 'tint', name: 'Tint' },
@@ -110,10 +110,7 @@ export const CutoutTab = ({ c }: { c: Clip }) => {
   const has = useStore((s) => assetOf(s.project, c)?.kind !== 'audio');
   if (!has) return null;
   return (
-    <>
-      <Toggle label="Remove background" hint="Keeps people and hides everything around them." value={c.cutout} onChange={(v) => once((q) => { q.cutout = v; }, (q) => q.kind === 'video' || q.kind === 'image')} />
-      <Hint>This runs on your device. Your video is not uploaded. It works best when the person stands out from what is behind them.</Hint>
-      <CutObject c={c} />
+    <CutTool c={c} behind={
       <Section title="Behind it">
         <div className="px-stack">
           <Btn icon="background" onClick={() => { lift(c.id, (under) => { under.effect = 'blur'; under.effectAmount = 0.6; }); toast('The blurred picture and what was cut out are now two layers.'); }}>Blur the background</Btn>
@@ -122,6 +119,6 @@ export const CutoutTab = ({ c }: { c: Clip }) => {
         </div>
         {main && <Swatch label="Use a colour" value={bg.color} onChange={(v) => { edit((p) => { p.bg = { ...p.bg, type: 'color', color: v }; const f = findClip(p, c.id); if (f) f.clip.cutout = true; }, 'cutbg'); }} />}
       </Section>
-    </>
+    } />
   );
 };

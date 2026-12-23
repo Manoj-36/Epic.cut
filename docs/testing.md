@@ -52,6 +52,7 @@ Several copies of the project that share one `node_modules` must not share Vite'
 | `20-edit` | split, trim, move, duplicate, delete, undo, empty projects, cost of an edit |
 | `25-editing` | linked clips, gaps, groups, looks, curves, colour tables, blends, moving strengths, scenes, fonts, music under speech, moving pictures, old projects |
 | `28-follow`, `29-cutout` | following faces and objects against known paths, patches, going on from a correction, text that follows; cutting out an object in a video and a picture |
+| `32-cutline` | the cut-out against an outline that is known: edges, export, corrections, cost while playing; needs the development server |
 | `26-keys`, `27-keys-screen` | shapes, every moving property, motion blur; keys and speed graph by hand, export against preview, a long project |
 | `35-grading` | steps in gradients, wheels, colour tables kept, effect settings, compare, last used, smooth skin |
 | `30-looks` | every effect, filter, transition, mask, blend, clip animation, green screen, background removal |

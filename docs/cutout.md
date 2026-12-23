@@ -1,4 +1,84 @@
-# Cut-out
+# Cut out
+
+## The tool
+
+One panel, **Cut out** (dock on phones, settings on computers). It opens on the points, with the main person or thing already kept.
+
+| File in `web/src/ui/track` | Does |
+| --- | --- |
+| `points.ts` | the points: add, move, turn round, delete, frame, clear, undo, redo; no screen in it |
+| `cutting.ts` | which clip is worked on, the questions to the worker, the run, finished parts, what typed edits use |
+| `outline.ts` | an answer of the worker as a line along the edge and as a cover (dim, checker, black, white) |
+| `CutStage.tsx` | the picture with dots, loupe, frame, zoom, keys |
+| `cut.tsx`, `cut.css` | the panel: tools, strip of the clip, edges, moments to check |
+
+How it goes:
+
+- **Suggestion.** `suggest` answers with points or a frame, which become the first marks. It is no step to undo; Clear all takes it away.
+- **Points.** Every change is a new list in `points.ts`. While the worker looks, only the last wish waits, so quick taps are all kept and only the last outline is drawn. The point is set where the finger leaves, so it can be aimed under the loupe. Undo and redo (also Ctrl+Z, Shift+Ctrl+Z) mean the points while they are being set, and lead to the picture they change.
+- **The picture** is one still of the clip, drawn by the page, whole and without the clip's look. The project is not touched (`previewAs` in `store.ts`).
+- **Later pictures.** The first picture that was marked (`marks[0]`) says what the thing is, all others only correct what was followed. With a finished cut-out, a tap on another picture changes what is kept there. "Fix from here" sends `keepBefore`, "Fix the whole clip" does not. Changing the first picture always means the whole clip.
+- **The run.** Finished parts are shown in the preview without a change to the project. Editing goes on; a small sign with Stop stays on the preview when the panel is closed. At the end one step sets `cutout`, `matte` and `cutMarks`. Pieces that were split off meanwhile get the same outline. Points that were not finished wait until the page closes.
+- **Edges** write `cutEdge`. **Behind it** is what it was before.
+- **Quick, people only** is `cutout` without `matte`: the old fast finder.
+- **Typed edits** ("remove the background") use the suggestion and the good tool, and fall back to the quick one, saying so.
+
+Limits: one frame per picture. The moments to check are forgotten when the page closes. If a clip is made longer after the cut-out, cut it out again. Setting a point needs a finger or a mouse; a point that exists can be moved with the arrow keys. Not tried on a real iPhone. A Keep tap on a second thing beside the person (a stick in the hand) is asked for, but the model does not add it yet.
+
+Tests: `tests/cutpoints.test.ts`; `31-cut-points` (a stand-in for the model, all about the tool), `29-cutout` (the real model), `96-reach/cutout`, `47-typed/background`.
+
+## The engine
+
+From points to an outline for every picture, and from that to a clean edge on the screen and in the export.
+
+| File | Does |
+| --- | --- |
+| `web/src/ai/track/worker.ts`, last part | the questions `suggest`, `peek`, `cut`; which model size; order of the run; corrections |
+| `web/src/ai/track/cut.ts` | `Cutter`: what points mean, following, the pictures in between, joining a correction with what was there |
+| `web/src/ai/track/crop.ts`, `tidy.ts`, `flow.ts` | the window around the thing; which patches and holes are real; how a picture moved |
+| `web/src/ai/track/chip.ts` | graphics chip or processor |
+| `web/src/ai/track/reader.ts` (`Close`) | reads any part of any picture straight from the video, forwards or backwards |
+| `web/src/engine/matte.ts` | the outline file |
+| `web/src/engine/cutedge.ts`, `compositor.ts` (`outline`, `edge`) | the edge, on the graphics chip |
+
+**A run.**
+
+1. The first mark is looked at on the whole picture, then close up. The frame found first tells the close look that the whole person is meant and not only the shirt.
+2. From there it goes forwards to the end and backwards to the beginning. The model looks at 7 to 60 pictures a second, by how fast the device is: fewer where all is calm, more where much changes. Where a lot changed between two looks, every second picture between them is looked at afterwards.
+3. Every other picture gets its outline from both neighbours, carried along the movement of the picture itself (`flow.ts`: small patches near the edge are looked up in the neighbour). So an arm moves and does not fade from one place to the next. Quick processors do that for up to 62 pictures a second, others for 31; what is left lies between two outlines, which the compositor moves towards each other.
+4. A later mark corrects the outline that was followed up to it. A point to keep that finds something small apart from the thing (a stick) starts a second thing, followed on its own and joined to the outline. From a correction it goes on to the next mark and back to the one before; there both ways are joined where they agree best, blended over six pictures. With `keepBefore` only the stretch around one mark is done again.
+5. Clean-up: patches far from the thing go, unless they were tapped or were there a moment ago. Holes stay open unless they are tiny or the model nearly took them for inside. Small trembling is taken out against the outline that came along with the movement, so nothing trails.
+6. `weak` are moments with low certainty or a sudden change; `gone` counts pictures in which the thing was not seen.
+
+**Size and chip.** The worker chooses: 768, or 1024 on computers whose graphics chip is quick, or 512 where a processor would need more than about four minutes. With WebGPU one picture is cut on both chips, once per device. The graphics chip is used if the outlines agree to 93% and it is a fifth faster. Its answer is kept in the cache `epic-cutout-chip`; an error later goes back to the processor and does the work again. A graphics chip that the processor only imitates does not count.
+
+**The file ("ECM2").** For each picture its time, a rectangle in pixels that moves with the thing, and a grid of cells in 16 steps, each picture packed on its own with an arithmetic coder (about 100 lines, no library). Any moment opens at once, and only four pictures are ever unpacked. The older "ECM1" files still open.
+
+**The edge.** An outline is only one or two hundred cells across. `cutedge.ts` lays it onto the edge in the real picture: pixels of like colour decide together on which side they are, first at three times the outline's size, then at full size in a narrow band. Where thing and ground differ clearly, a pixel's colour also says how much of each is in it (hair, blur). Then the ground's colour is taken out of the edge (`clean`). `soft` and `grow` come last. Flat areas cost one look at the outline. While a weak device plays, the steps run at a lower size; paused and exported pictures get all of it. The quick people finder goes through the same steps.
+
+**Files of the models.** 57 MB for all sizes, not in git; a device fetches 21 to 25 MB on first use.
+
+```
+cd web && node tools/cutout-pack.mjs --from=/path/to/epic-cut-models/cutout/v2
+```
+
+checks them against `public/models/cutout/manifest.json` (`--note` writes that anew). Without them the tool says that it could not be loaded.
+
+**Measured** on the build computer (one thread of a shared processor, software graphics). `tests/track/figure.mjs` draws a figure whose arms swing and stretch out before filmed gravel, so the true outline is known.
+
+| | overlap | mean distance of the edge |
+| --- | --- | --- |
+@FIGURES@
+
+@COSTS@
+
+**Tests.** `npx vitest run tests/matte.test.ts tests/cutting.test.ts`; `tests/e2e/run.mjs '^32-cutline'`: `drawn` (edges and export, no model), `plays` (cost), `figure` (the whole way against the true outline), `corrects`. `EPIC_SIZE=512` picks a size, `EPIC_GPU=1` gives Chrome a graphics chip in software, good for checking answers only.
+
+**Limits**
+- Never run on a real phone or a real graphics chip. WebGPU was only checked for the right answer.
+- On the processor it is slow: see the table. The app's page is not isolated, so the runtime gets one thread.
+- Gaps narrower than one or two cells can keep a rim of ground, and dark ground right beside dark clothes can leave small burrs.
+- A correction that adds a second thing keeps it apart only within the same run. Corrected again later, it is part of the whole and thin things may get lost sooner.
 
 ## Models
 Which models cut a person or thing out of a clip, how they were chosen, and how to change them. Files: `/mnt/project-files/epic-cut-models/cutout/v2` (README and checksums there; models are not in the repo).

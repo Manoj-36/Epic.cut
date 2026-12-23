@@ -6,7 +6,7 @@ import { type Spot, inPicture, onCanvas } from '../../core/follow.ts';
 import { tick } from '../phone.ts';
 import { get, player, useStore, useTime } from '../store.ts';
 import { clipNow, fileTime, lookHere, put, spotNow, trackState, useTrack } from './track.ts';
-import { CutMarks } from './cut.tsx';
+import { CutStage } from './CutStage.tsx';
 import './track.css';
 
 type Box = [number, number, number, number];
@@ -19,7 +19,7 @@ const Frame = ({ c, s, k, label, on }: { c: Clip; s: Spot; k: number; label?: st
 export const Marks = ({ host }: { host: RefObject<HTMLDivElement | null> }) => {
   const id = useTrack((s) => s.marking), busy = useTrack((s) => !!s.job), n = useTrack((s) => s.n), open = useStore((s) => (s.sheet ?? '') === 'i:track' || s.inspect === 'track'), sel = useStore((s) => s.sel.at(-1));
   const c = clipNow(id) ?? (open && !busy ? clipNow(sel ?? null) : null); void n;
-  return c && c.kind === 'video' ? <Layer key={id ?? 'show'} host={host} c={c} marking={!!id} /> : <CutMarks host={host} />;
+  return c && c.kind === 'video' ? <Layer key={id ?? 'show'} host={host} c={c} marking={!!id} /> : <CutStage />;
 };
 
 const Layer = ({ host, c, marking }: { host: RefObject<HTMLDivElement | null>; c: Clip; marking: boolean }) => {

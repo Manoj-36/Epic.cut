@@ -1,6 +1,6 @@
-# Following and cutting out
+# Following
 
-Everything here runs on the device, once over a clip, in a worker of its own. What comes out is ordinary: keys anybody can move, effect layers, or a small outline file. Playing it back costs nothing extra. The models know where a face is, not whose it is. No faces, points or pictures are stored.
+Everything here runs on the device, once over a clip, in a worker of its own. What comes out is ordinary: keys anybody can move, effect layers. Playing it back costs nothing extra. The models know where a face is, not whose it is. No faces, points or pictures are stored.
 
 ## Following (Follow panel)
 
@@ -24,23 +24,11 @@ On a video: choose Face, Body or Object, tap or draw on the picture, press "Foll
 
 Models: `web/public/models/tracking` (9 MB, in git), fetched on first use of each tool, then kept by the service worker (`LATER` in `vite.config.ts`).
 
-## Cutting out an object (Cut out panel, "Any object")
-
-Draw a frame around the object (best) or tap it, add or take away with more taps, see the kept part stay bright at once, then run it through the clip. The outline (64 or 128 cells square per picture, 16 steps, deflate) is a project file of kind `matte`, on `clip.matte`; `web/src/engine/matte.ts` reads it, and the compositor uses it in the place of the fast people mask. So removing, a colour, a picture or a blur behind it work the same way.
-
-The fast people cut-out stays the default. The object model runs at 256 on weak and middle devices (every 4th or 3rd picture) and at 512 on strong ones (every 2nd), and at 512 for single pictures on all but weak ones; between them the outline goes evenly. Small holes the model was unsure about are filled.
-
-Its files (42 MB, both sizes; a device fetches 21 MB) are not in git:
-
-```
-cd web && node tools/cutout-pack.mjs --from=/path/to/epic-cut-models/cutout
-```
-
-copies them to `web/public/models/cutout` and checks them against `manifest.json` there. Without them the tool says that it could not be loaded; everything else works.
+Cutting out a person or thing: [cutout.md](cutout.md).
 
 ## Tests
 
-`npx vitest run tests/follow.test.ts tests/matte.test.ts`; `tests/e2e/run.mjs '^2[89]'`; `tests/track/make.mjs` draws the test videos with known paths, `tests/track/measure.mjs` prints the errors in pixels.
+`npx vitest run tests/follow.test.ts`; `tests/e2e/run.mjs '^28'`; `tests/track/make.mjs` draws the test videos with known paths, `tests/track/measure.mjs` prints the errors in pixels.
 
 Measured on the build computer (4 cores shared with other work, software graphics), 720 x 1280 videos of 5 seconds, in pixels of that size:
 
@@ -56,19 +44,15 @@ Measured on the build computer (4 cores shared with other work, software graphic
 | Milliseconds per picture | high profile |
 | --- | --- |
 | face / object / body | 57 / 35 to 42 / 69 to 79 |
-| cut-out 256 / 512 | 650 to 850 / 1640 to 1750 |
 
-All in, 5 seconds of face take 7 to 11 s on the high profile, 13 s as an iPhone, 24 s on the low one. The outline of a car over 1.2 s is about 1 kB. Of the car's red 85 to 99% was kept. Memory of these runs was not measured in the browser; the model folder's own figures are about 300 MB for faces and objects and 500 to 650 MB for the cut-out.
+All in, 5 seconds of face take 7 to 11 s on the high profile, 13 s as an iPhone, 24 s on the low one. Memory of these runs was not measured in the browser; the model folder's own figures are about 300 MB for faces and objects.
 
 ## Limits
 
 - Not tried on a real phone, and only on moved pictures and an emoji, not on filmed people. The people in the tests are one public domain portrait.
 - Following a body needs the hips in the picture. For a half figure use Face, or Body with Head.
 - The object tracker can drift onto something alike. A second mark helps.
-- At 256 a part of a large thing can be missing: tap it. Small things in a wide picture get soft edges, because the model sees the whole picture and not the place around them.
-- The cut-out runs on the processor only. The graphics chip (WebGPU) would be several times faster and is not switched on, because it could not be tested here.
-- An outline covers the part of the clip that was cut out. If the clip is made longer afterwards, choose the object again. There is no drawn outline around the object yet.
 
 ## Licences
 
-YuNet face finder: MIT, Shiqi Yu. Face points, body finder and points (Google MediaPipe), object tracker (OpenCV VitTrack), EdgeTAM cut-out (Meta): Apache 2.0. Texts are in `web/public/models/tracking/licenses`. Only number formats were changed. Test portrait: NASA, public domain.
+YuNet face finder: MIT, Shiqi Yu. Face points, body finder and points (Google MediaPipe), object tracker (OpenCV VitTrack): Apache 2.0. Texts are in `web/public/models/tracking/licenses`. Only number formats were changed. Test portrait: NASA, public domain.
