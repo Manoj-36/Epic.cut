@@ -12,15 +12,16 @@ export const CUT_V = QUAD;
 const HEAD = `#version 300 es
 precision highp float; in vec2 uv;`;
 
-/** u_a, u_b: the outlines before and after. u_ra, u_rb: where the rectangle being drawn lies in each. Red: the outline, green: the wider or narrower one. */
+/** u_a, u_b: the outlines before and after. u_ra, u_rb: where the rectangle being drawn lies in each. Red: the outline, green: the wider or narrower one, blue: 1 where no edge is near. */
 export const CUT_FIT = `${HEAD}
-out vec4 o; uniform sampler2D u_a,u_b; uniform vec4 u_ra,u_rb; uniform float u_k,u_grow; uniform vec2 u_px;
+out vec4 o; uniform sampler2D u_a,u_b; uniform vec4 u_ra,u_rb; uniform float u_k,u_grow; uniform vec2 u_px,u_cell;
 float one(sampler2D s,vec4 r,vec2 p){ vec2 q=r.xy+p*r.zw; vec2 e=step(vec2(0),q)*step(q,vec2(1)); return texture(s,q).r*e.x*e.y; }
 float at(vec2 p){ float a=one(u_a,u_ra,p); return u_k>0.?mix(a,one(u_b,u_rb,p),u_k):a; }
 void main(){
   float m=at(uv), g=m;
   if(u_grow!=0.) for(int i=0;i<12;i++){ float a=float(i)*.5236, r=i%2==0?1.:.55; float v=at(uv+vec2(cos(a),sin(a))*r*abs(u_grow)*u_px); g=u_grow>0.?max(g,v):min(g,v); }
-  o=vec4(m,g,0,1);
+  float lo=min(m,g), hi=max(m,g); for(int i=0;i<8;i++){ float a=float(i)*.7854; float v=at(uv+vec2(cos(a),sin(a))*2.2*u_cell); lo=min(lo,v); hi=max(hi,v); }
+  o=vec4(m,g,hi<.03||lo>.97?1.:0.,1);
 }`;
 
 const TURN = `uniform float u_rot; vec2 R(vec2 q){ return u_rot<.5?q:u_rot<1.5?vec2(q.y,1.-q.x):u_rot<2.5?1.-q:vec2(1.-q.y,q.x); }
@@ -39,18 +40,16 @@ void main(){
 const LIKE = `
 /** The outline as seen by the pixels around that look like this one. */
 float like(vec2 p,vec3 c,vec2 reach){ float w=1., v=texture(u_line,p).r; for(int i=0;i<N;i++){ float a=float(i)*2.39996, r=sqrt((float(i)+.5)/float(N)); vec2 d=vec2(cos(a),sin(a))*r*reach; vec3 e=pic(p+d)-c; float g=exp(-dot(e,e)*100.-r*r*.7); w+=g; v+=g*texture(u_line,p+d).r; } return v/w; }`;
-/** u_cell: one cell of the outline. Red comes out three times as steep, blue says where the thing is thin. */
+/** u_cell: one cell of the outline. Red comes out three times as steep, blue says where the thing is thin, alpha is 1 where no edge is near. */
 export const CUT_MEND = `${HEAD}
 #define N 16
 out vec4 o; ${TURN} uniform vec2 u_cell; ${LIKE}
 void main(){
-  vec4 k=texture(u_line,uv); float lo=k.r, hi=k.r;
-  for(int i=0;i<8;i++){ float a=float(i)*.7854; float v=texture(u_line,uv+vec2(cos(a),sin(a))*u_cell*1.6).r; lo=min(lo,v); hi=max(hi,v); }
-  if(hi<.03||lo>.97){ o=vec4(step(.5,k.r),k.g,0,1); return; }
+  vec4 k=texture(u_line,uv); if(k.b>.99){ o=vec4(step(.5,k.r),k.g,0,1); return; }
   // A thing hardly wider than a cell, a stick or a finger, has more ground than itself around it. There the outline is believed.
   float all=k.r; for(int i=0;i<12;i++){ float a=float(i)*.5236; all+=texture(u_line,uv+vec2(cos(a),sin(a))*u_cell*(i%2==0?2.:1.)).r; }
   float thin=(1.-smoothstep(.26,.4,all/13.))*smoothstep(.3,.5,k.r);
-  o=vec4(clamp((mix(like(uv,pic(uv),u_cell*2.),k.r,.25+.7*thin)-.5)*3.+.5,0.,1.),k.g,thin,1);
+  o=vec4(clamp((mix(like(uv,pic(uv),u_cell*2.),k.r,.25+.7*thin)-.5)*3.+.5,0.,1.),k.g,thin,0);
 }`;
 
 /** u_line: what MEND made. u_cell: one cell of the outline, u_fine: a pixel of the picture, u_edge: soft, grow, clean. */
@@ -60,7 +59,8 @@ out vec4 o; ${TURN} uniform sampler2D u_f,u_b; uniform vec2 u_cell,u_fine; unifo
 // The colour next to a place in a small picture with holes: the finest of its smaller copies that has one there.
 vec4 near(sampler2D s,vec2 p){ vec4 r=vec4(0); for(int i=1;i<6;i++){ vec4 v=textureLod(s,p,float(i)); r+=v*(1.-r.a)*step(.02,v.a)*min(1.,v.a*2.)/max(v.a,1e-3); } return vec4(r.rgb/max(r.a,1e-3),r.a); }
 void main(){
-  vec4 k=texture(u_line,uv); float lo=k.r, hi=k.r; vec3 c=pic(uv);
+  vec4 k=texture(u_line,uv); if(k.a>.99){ o=vec4(step(.5,k.r)); if(u_edge.x<=.15) return; }
+  float lo=k.r, hi=k.r; vec3 c=pic(uv);
   for(int i=0;i<8;i++){ float a=float(i)*.7854; float v=texture(u_line,uv+vec2(cos(a),sin(a))*u_cell*(i%2==0?1.:.5)).r; lo=min(lo,v); hi=max(hi,v); }
   float s=max(0.,u_edge.x-.15)/.85, al=k.r; vec3 own=c;
   if(hi>.02&&lo<.98){
