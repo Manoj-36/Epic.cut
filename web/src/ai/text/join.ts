@@ -63,7 +63,7 @@ export const joinWords = (all: Seen[], times: number[], spell: (s: Seen) => Spel
   }
   done.push(...live);
   // Letters can be seen before and after the pictures in which they could be read: half covered, blurred or faint.
-  const step = times.length > 1 ? times[1] - times[0] : 0.1, shot = (t: number) => stills.findIndex((q) => Math.abs(q.t - t) < step * 0.4);
+  const step = Math.min(0.1, ...times.slice(1).map((t, i) => t - times[i]).filter((d) => d > 0.05)), shot = (t: number) => stills.findIndex((q) => Math.abs(q.t - t) < step * 0.4);
   // Another word stands there by then.
   const taken = (own: Word[], o: Sight) => (said.get(o.t) ?? []).some((w) => w.conf > 0.9 && known(w.text) > 0.9 && Math.abs(w.x - o.x) < Math.min(w.w, o.w) * 0.5 && Math.abs(w.y - o.y) < o.h * 0.5 && dist(w.text, own[own.length >> 1].text) > 0.3);
   if (stills.length) for (const { s } of done) { const sure = s.filter((q) => q.conf > 0.8); if (sure.length < 2 && s.length > 3) continue; for (const dir of [-1, 1]) for (let q: Word = dir < 0 ? s[0] : s[s.length - 1], i = shot(q.t), q0 = q, i0 = i; i >= 0 && stills[i + dir] && Math.abs(stills[i + dir].t - q.t) < step * 1.5;) { if (Math.abs(stills[i + dir].t - q0.t) > 0.5) break; const o = spot(stills[i0], q0, stills[i + dir], q, 0.82); if (!o || taken(s, o)) break; const w = { ...q0, ...o, text: q0.text, conf: 0.1 } as Word; if (dir < 0) s.unshift(w); else s.push(w); q = w; i += dir; } }

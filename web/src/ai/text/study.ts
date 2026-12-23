@@ -153,7 +153,10 @@ export class TextStudy {
     // Where two or more lines within a second were seen only for a moment.
     const brief = tracks.filter((t) => F[t.to].t - F[t.from].t < 1 && t.box.h > F[0].w * 0.03).map((t) => F[t.from].t).sort((a, b) => a - b), zones: [number, number][] = [];
     for (let i = 1; i < brief.length; i++) if (brief[i] - brief[i - 1] < 1.5) { const a = Math.max(0, brief[i - 1] - 0.6), z = Math.min(this.o.duration, brief[i] + 0.9), l = zones[zones.length - 1]; if (l && a - l[1] < 0.8) l[1] = Math.max(l[1], z); else zones.push([a, z]); }
-    const wide = zones.filter((z) => brief.filter((t) => t >= z[0] && t <= z[1]).length > 3);
+    // Or where lines come one after the other, at three or more different moments within a second and a half, however long they stay.
+    const comes = tracks.filter((t) => t.box.h > F[0].w * 0.03 && t.hits.length > 1).map((t) => F[t.from].t).sort((a, b) => a - b).filter((t, i, l) => !i || t - l[i - 1] > 0.07), busy: [number, number][] = zones.filter((z) => brief.filter((t) => t >= z[0] && t <= z[1]).length > 3);
+    for (let i = 2; i < comes.length; i++) if (comes[i] - comes[i - 2] < 1.5) busy.push([Math.max(0, comes[i - 2] - 0.5), Math.min(this.o.duration, comes[i] + 0.5)]);
+    const wide: [number, number][] = []; for (const [a, z] of busy.sort((p, q) => p[0] - q[0])) { const l = wide[wide.length - 1]; if (l && a - l[1] < 0.4) l[1] = Math.max(l[1], z); else wide.push([a, z]); }
     // Everywhere else a few looks a second are enough to check the words.
     const calm: [number, number][] = []; for (const t of [...tracks].filter((t) => t.box.h > F[0].w * 0.02 && t.hits.length > 1).sort((a, b) => a.from - b.from)) { const a = F[t.from].t, z = F[t.to].t, l = calm[calm.length - 1]; if (l && a < l[1] + 0.3) l[1] = Math.max(l[1], z); else calm.push([a, z]); }
     const rest = calm.flatMap(([a, z]) => { const o: [number, number][] = []; let from = a; for (const [p, q] of wide) if (q > from && p < z) { if (p - from > 0.3) o.push([from, p]); from = Math.max(from, q); } if (z - from > 0.3) o.push([from, z]); return o; });
@@ -165,7 +168,8 @@ export class TextStudy {
       return pair.latin(x, w);
     };
     const W = Math.round(Math.min(960, Math.sqrt(300000 / (F[0].h / F[0].w))) / 2) * 2, fine = this.slow ? 1 / 8 : 1 / 10, sights: Seen1[] = [], stills: Still[] = [], times: number[] = []; let last: Frame | null = null, was: Seen1[] = [], kept: { l: Line; c: Patch; s: Seen1 }[] = [], print: { t: number; s: Seen1[] } = { t: -1, s: [] };
-    const plan = [[0, this.o.duration, fine]].sort((p, q) => p[0] - q[0]).flatMap(([a, z, step]) => { const o: { t: number; step: number }[] = []; for (let n = Math.ceil(a / step); n * step < z; n++) o.push({ t: n * step, step }); return o; });
+    const plan = [...wide.map((q) => [...q, fine]), ...rest.map((q) => [...q, 0.2])].sort((p, q) => p[0] - q[0]).sort((p, q) => p[0] - q[0]).flatMap(([a, z, step]) => { const o: { t: number; step: number }[] = []; for (let n = Math.ceil(a / step); n * step < z; n++) o.push({ t: n * step, step }); return o; });
+    const D = this.dict!, cost = new Map<string, number>();
     // The next picture is fetched while this one is being read.
     const fetch = (k: number) => (k < plan.length ? this.alone(async () => { const p = await more(plan[k].t + 0.002, W); return p && frameOf(p, plan[k].t); }) : Promise.resolve(null)); let ahead = fetch(0);
     for (const [k, { t, step }] of plan.entries()) {
@@ -174,20 +178,26 @@ export class TextStudy {
       if (last && d < f.y.length / 37 * 0.0015) { for (const q of was) sights.push({ ...q, t }); continue; } last = f;
       // The older finder keeps the ends of lines and their words together; the newer one, at a small size, adds single letters and very large words that the older one passes over.
       const over = (p: Line, q: Line) => Math.max(0, Math.min(p.cx + p.w / 2, q.cx + q.w / 2) - Math.max(p.cx - p.w / 2, q.cx - q.w / 2)) * Math.max(0, Math.min(p.cy + p.h / 2, q.cy + q.h / 2) - Math.max(p.cy - p.h / 2, q.cy - q.h / 2));
-      const far = (await nets.find(f, f.w * 0.55, 0, f.h, true)).lines.map((l) => ({ ...l, w: l.w + l.h * 0.2 })), tiny = (l: Line) => l.h < f.w * 0.05;
+      const far = (await nets.find(f, f.w * 0.62, 0, f.h, true)).lines.map((l) => ({ ...l, w: l.w + l.h * 0.2 })), tiny = (l: Line) => l.h < f.w * 0.05;
       // Much small print does not change from one moment to the next: then every third picture is enough, and in between it is taken as still there.
       const much = far.filter(tiny).length > 5, still = much && t - print.t < 0.29 && t > print.t ? print.s : null, near = (await nets.find(f, this.slow || still ? f.w * 0.75 : f.w, 0, f.h)).lines.filter((l) => !still || !tiny(l));
-      const lines = [...near, ...far.filter((q) => !(still && tiny(q)) && near.reduce((n, p) => n + over(p, q), 0) < q.w * q.h * 0.3)]; was = [];
-      const now: typeof kept = [];
+      // Where the two do not find the same line, both are read, and the reading with more sure letters in known words is kept.
+      const share = (p: Line, q: Line) => over(p, q) / Math.min(p.w * p.h, q.w * q.h), extra = far.filter((q) => !(still && tiny(q)) && !near.some((p) => share(p, q) > 0.75 && Math.min(p.w * p.h, q.w * q.h) > Math.max(p.w * p.h, q.w * q.h) * 0.72)), lines: (Line & { of?: number })[] = near.map((l) => ({ ...l }));
+      for (const q of extra) lines.push({ ...q, of: 1 }); was = [];
+      const now: typeof kept = [], second = new Set<Seen1>();
       await Promise.all(lines.filter((l) => l.h > f.w * 0.014).map(async (l) => {
         // The same letters in the same place as a moment ago need no second reading.
         const old = kept.find(({ l: o }) => Math.hypot(o.cx - l.cx, o.cy - l.cy) < o.h * 0.12 && Math.abs(o.w - l.w) < o.h * 0.3 && Math.abs(o.h - l.h) < o.h * 0.15), at = { t, x: l.cx / f.w, y: l.cy / f.w, w: l.w / f.w, h: l.h / f.w, a: l.a };
-        if (old) { const c = cut(f, old.l, old.c.w, old.c.h, false), n = c.w * c.h; let e = 0; for (let i = 0; i < n; i += 3) e += Math.abs(c.d[i] - old.c.d[i]); if ((e * 3) / n < 5) { now.push(old); was.push({ ...old.s, ...at }); return; } }
-        const q = await seen(f, l, l.h < f.w * 0.05 ? 1.3 : 1, 1200); if (!q.text) return; const s = { ...at, text: q.text, conf: q.conf, at: q.at, each: q.each }; was.push(s); if (q.conf > 0.9) now.push({ l, c: cut(f, l, Math.min(300, Math.max(24, Math.round((l.w / l.h) * 24))), 24, false), s });
-      })); if (still) was.push(...still.map((q) => ({ ...q, t }))); else print = { t, s: was.filter((q) => q.h < 0.055) }; kept = now; sights.push(...was);
+        if (old) { const c = cut(f, old.l, old.c.w, old.c.h, false), n = c.w * c.h; let e = 0; for (let i = 0; i < n; i += 3) e += Math.abs(c.d[i] - old.c.d[i]); if ((e * 3) / n < 5) { now.push(old); const s = { ...old.s, ...at }; was.push(s); if (l.of) second.add(s); return; } }
+        const q = await seen(f, l, l.h < f.w * 0.05 ? 1.3 : 1, 1200); if (!q.text) return; const s = { ...at, text: q.text, conf: q.conf, at: q.at, each: q.each }; was.push(s); if (l.of) second.add(s); if (q.conf > 0.9) now.push({ l, c: cut(f, l, Math.min(300, Math.max(24, Math.round((l.w / l.h) * 24))), 24, false), s });
+      }));
+      if (second.size) { const worth = (q: Seen1) => { let k = cost.get(q.text); if (k === undefined) cost.set(q.text, (k = plain(q.text).length * (0.4 + 0.6 * D.spell(signsOf(q.text, q.at, q.each, null)).known))); return k * q.conf ** 2; }, box = (q: Seen1) => ({ cx: q.x, cy: q.y, w: q.w, h: q.h }) as Line, left = new Set(was);
+        for (const q of second) { if (!left.has(q)) continue; const mine = [q], theirs: Seen1[] = []; for (let more = true; more;) { more = false; for (const o of left) { if (mine.includes(o) || theirs.includes(o)) continue; if ((second.has(o) ? theirs : mine).some((m) => share(box(m), box(o)) > 0.3)) { (second.has(o) ? mine : theirs).push(o); more = true; } } } if (!theirs.length) continue; const sum = (l: Seen1[]) => l.reduce((n, o) => n + worth(o), 0); for (const o of sum(mine) > sum(theirs) * 1.05 ? theirs : mine) left.delete(o); }
+        was = was.filter((q) => left.has(q)); }
+      if (still) was.push(...still.map((q) => ({ ...q, t }))); else print = { t, s: was.filter((q) => q.h < 0.055) }; kept = now; sights.push(...was);
     }
     log('time', { looked: Math.round(performance.now()) });
-    const D = this.dict!, memo = new Map<string, string>(), spell = (s: string) => { let q = memo.get(s); if (q === undefined && s.split(' ').every((w) => w.length < 12 && (w.length < 5 || D.has(w) || /[^a-z.,]/i.test(w)))) memo.set(s, (q = caps(D.polish(s)))); if (q === undefined) { const l = [...s.replace(/(\p{Ll}{2,})[.,](\p{Ll}{2,})/gu, (q, a: string, b: string) => (D.known(a) > 0.99 && D.known(b) > 0.99 ? `${a} ${b}` : q))]; memo.set(s, (q = caps(D.polish(D.spell(signsOf(l.join(''), l.map((_, i) => (i + 0.5) / l.length), l.map(() => 0.9), null)).text)))); } return q; };
+    const memo = new Map<string, string>(), spell = (s: string) => { let q = memo.get(s); if (q === undefined && s.split(' ').every((w) => w.length < 12 && (w.length < 5 || D.has(w) || /[^a-z.,]/i.test(w)))) memo.set(s, (q = caps(D.polish(s)))); if (q === undefined) { const l = [...s.replace(/(\p{Ll}{2,})[.,](\p{Ll}{2,})/gu, (q, a: string, b: string) => (D.known(a) > 0.99 && D.known(b) > 0.99 ? `${a} ${b}` : q))]; memo.set(s, (q = caps(D.polish(D.spell(signsOf(l.join(''), l.map((_, i) => (i + 0.5) / l.length), l.map(() => 0.9), null)).text)))); } return q; };
     const inside = (t: number) => wide.some(([p, z]) => t >= p && t < z), looks: Print[] = [], sharp = Math.round(Math.min(this.o.width ?? W, Math.sqrt(1.4e6 / (F[0].h / F[0].w))) / 2) * 2;
     // Rows of tiny letters: found and read again in the sharpest picture.
     for (const span of printSpans(sights, fine)) looks.push(...await readPrint(span, fine, async (t) => {
