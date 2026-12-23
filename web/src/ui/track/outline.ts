@@ -36,3 +36,5 @@ export const coverOf = (o: Outline, W: number, H: number, ground: Ground): HTMLC
   for (let i = 0; i < o.a.length; i++) d.data[i * 4 + 3] = o.a[i]; y.putImageData(d, 0, 0);
   x.globalCompositeOperation = 'destination-out'; x.imageSmoothingQuality = 'high'; x.drawImage(m, o.rect[0] * k, o.rect[1] * k, o.rect[2] * k, o.rect[3] * k); return c;
 };
+/** What a lighter look than the finest one means, in one plain line. Null for the finest. */
+export const lighter = (size: number): string | null => (size >= 1024 ? null : size >= 768 ? 'This device looks at a medium size, so it goes faster. Very fine edges may come out softer than on a strong computer.' : 'This device looks at a small size, or it would take too long. Fingers and narrow gaps may be missed; a stronger device cuts finer.');

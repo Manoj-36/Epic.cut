@@ -10,10 +10,10 @@ export const steps = (g: Grey): Grey[] => { const a = half(g), b = half(a); retu
 
 const P = 8, S = 4; // side of a patch, and the way from one to the next
 export interface Flow { n: number; x: Float32Array; y: Float32Array; off: Float32Array } // for each cell: where it was in the other picture, and how unlike it looks there
-/** From picture `a` to picture `b`, wherever `where` is not 0 (a grid of a's size). `guess`: the answer for a picture right beside `a`; with it the search begins close by, so a long way is found in small steps. */
+/** From picture `a` to picture `b`, wherever `where` is not 0 (a grid of a's size). `guess`: an answer that is nearly right already; it is only made finer. */
 export const flow = (a: Grey[], b: Grey[], where: Uint8Array, guess?: Flow): Flow => {
   let px: Float32Array | null = null, py: Float32Array | null = null, pn = 0; const n0 = a[0].n;
-  for (let l = a.length - 1; ; l--) {
+  for (let l = guess ? 0 : a.length - 1; ; l--) {
     const A = a[l], B = b[l], n = A.n, k = n0 / n, m = Math.floor((n - P) / S) + 1, X = new Float32Array(n * n), Y = new Float32Array(n * n), W = new Float32Array(n * n), O = new Float32Array(n * n), T = new Float32Array(P * P), gx = new Float32Array(P * P), gy = new Float32Array(P * P);
     for (let r = 0; r < m; r++) for (let c = 0; c < m; c++) {
       const x0 = c * S, y0 = r * S; let on = false; for (let q = 0; q < 9 && !on; q++) { const i = Math.min(n0 - 1, Math.round((x0 + (q % 3) * (P / 2 - 0.5)) * k)), j = Math.min(n0 - 1, Math.round((y0 + ((q / 3) | 0) * (P / 2 - 0.5)) * k)); on = where[j * n0 + i] > 0; } if (!on) continue;
@@ -38,6 +38,12 @@ export const flow = (a: Grey[], b: Grey[], where: Uint8Array, guess?: Flow): Flo
   }
 };
 const D = new Float32Array(P * P);
+/** The way from one picture over a second one to a third: `f` from the first to the second, `g` on from there. */
+export const joined = (f: Flow, g: Flow): Flow => {
+  const { n } = f, x = new Float32Array(n * n), y = new Float32Array(n * n), off = new Float32Array(n * n);
+  for (let j = 0, i = 0; j < n; j++) for (let k = 0; k < n; k++, i++) { const o = Math.max(0, Math.min(n - 1, Math.round(j + f.y[i]))) * n + Math.max(0, Math.min(n - 1, Math.round(k + f.x[i]))); x[i] = f.x[i] + g.x[o]; y[i] = f.y[i] + g.y[o]; off[i] = Math.max(f.off[i], g.off[o]); }
+  return { n, x, y, off };
+};
 /** An outline of the other picture, brought over along the flow. All three lie over the same part of the picture. */
 export const carry = (g: Float32Array, f: Flow): Float32Array => {
   const n = f.n, out = new Float32Array(n * n);

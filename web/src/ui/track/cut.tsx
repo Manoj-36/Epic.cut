@@ -8,7 +8,7 @@ import { Hint, change, once, secs } from '../panels/inspect/shared.tsx';
 import { tick } from '../phone.ts';
 import { get, player, useStore, useTime } from '../store.ts';
 import { type Tool, cutState, goTo, guessOf, hereOf, isStill, marksIn, plan, run, say, setPoints, startCut, stepPoints, stopCut, timeIn, tolOf, useCut, weakOf } from './cutting.ts';
-import type { Ground } from './outline.ts';
+import { type Ground, lighter } from './outline.ts';
 import { clearAll, nextTo, numbered, redoPoints, undoPoints } from './points.ts';
 import { useTrack } from './track.ts';
 import './track.css';
@@ -18,6 +18,8 @@ const TOOLS: { id: Tool; name: string; icon: string }[] = [{ id: 'keep', name: '
 const GROUNDS: { id: Ground; name: string }[] = [{ id: 'dim', name: 'Darken the rest' }, { id: 'check', name: 'Show on a checker' }, { id: 'black', name: 'Show on black' }, { id: 'white', name: 'Show on white' }];
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`, on = (c: Clip, t: number) => clock(Math.max(0, t - c.in));
 const Small = () => { const ran = useCut((q) => q.ran); return <p className="tk-by">Segment Anything by Meta (EdgeTAM), on this device{ran ? `, ${ran.size} px, ${ran.on === 'webgpu' ? 'graphics chip' : 'processor'}` : ''}. Nothing is uploaded.</p>; };
+/** When this device gets by with a lighter look than the best one, it says so. */
+const Light = () => { const ran = useCut((q) => q.ran), word = ran && lighter(ran.size); return word ? <p className="tk-by ct-light" role="note">{word}</p> : null; };
 const quick = () => { stopCut(); once((q) => { q.cutout = true; delete q.matte; delete q.cutMarks; }, (q) => q.kind === 'video' || q.kind === 'image'); };
 const Quick = () => <div className="ct-quick"><Btn small kind="ghost" onClick={quick}>Quick, people only</Btn><small>Ready at once, but rougher: hands, hair and gaps can be wrong.</small></div>;
 
@@ -83,7 +85,7 @@ const Pick = ({ c }: { c: Clip }) => {
       </div>
       <p className="ct-sr" role="status">{busy ? '' : `${n} ${n === 1 ? 'point' : 'points'}, ${here} on this picture.${seen ? ` ${Math.round(seen.share * 100)}% of the picture is kept.` : ''}`}</p>
       <Hint>{p.part ? 'Fix from here keeps everything before this picture as it is.' : 'Two fingers zoom. Tap a dot to turn it round or delete it, drag it to move it.'}{left !== null && left > 2 ? ` Takes about ${secs(left)} on this device.` : ''}</Hint>
-      <Quick /><Small />
+      <Quick /><Light /><Small />
     </div>
   );
 };
@@ -112,7 +114,7 @@ export const CutTool = ({ c, behind, own }: { c: Clip; behind: ReactNode; own: (
     <>
       <Hint>Keep a person or a thing and take away everything around it.</Hint>
       <div className="px-stack"><Btn kind="primary" icon="cutout" onClick={() => startCut(c)}>Choose what to keep</Btn>{c.matte && <Btn onClick={() => once((q) => { q.cutout = true; })}>Use the last cut-out again</Btn>}</div>
-      <Quick /><Small />
+      <Quick /><Light /><Small />
     </>
   );
   return (
@@ -130,7 +132,7 @@ export const CutTool = ({ c, behind, own }: { c: Clip; behind: ReactNode; own: (
       )}
       {weak.length > 0 && <Section title="Check these moments"><Hint>Here the tool was not sure. Look, and correct with points where it is wrong.</Hint><div className="ct-times">{(far ? weak : weak.slice(0, 8)).map((w) => <Btn key={w} small on={Math.abs(w - t) < tolOf(c)} title={`Go to ${on(c, w)}`} onClick={() => goTo(c, w)}>{on(c, w)}</Btn>)}{weak.length > 8 && !far && <Btn small kind="ghost" onClick={() => setFar(true)}>{`${weak.length - 8} more`}</Btn>}</div></Section>}
       {c.matte && <Edges c={c} />}
-      {fresh && c.matte ? null : behind}{c.matte ? <Small /> : null}
+      {fresh && c.matte ? null : behind}{c.matte ? <><Light /><Small /></> : null}
     </>
   );
 };

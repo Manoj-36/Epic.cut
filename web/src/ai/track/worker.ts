@@ -211,8 +211,8 @@ const framed = (b: Box): Tap[] => [[b[0], b[1], 2], [b[2], b[3], 3], [(b[0] + b[
 /** The body finder knows how tall somebody is, not how far the arms reach, and the model leaves out what lies outside a frame. So the first answer is asked for once more by points deep inside it, without a frame; if that is the same thing and only reaches further, its frame counts. */
 const wide = async (m: Extract<ToTrack, { type: 'suggest' }>, b: Box): Promise<{ box: Box; taps: Tap[] }> => {
   const old = { box: b, taps: framed(b) }, { width: W, height: H } = m.from.info, { c } = await cutting(m.from, 0, m.id), p = await picture(m.from, m.t), all: Rect = [0, 0, W, H], n = 128;
-  const a = (await c.mark(p.v, p.key, framed(b), null)).grid, e = boundsOf(a); if (!e) return old; const taps = c.deep(a); if (taps.length < 2) return old;
-  const g = (await c.mark(p.v, p.key, taps, null)).grid, f = boundsOf(g); if (!f) return old;
+  const near = await c.mark(p.v, p.key, framed(b), null), a = near.grid, e = boundsOf(a); if (!e) return old; const taps = c.deep(a); if (taps.length < 2) return old;
+  const g = (await c.mark(p.v, p.key, taps, null, undefined, near.crop)).grid, f = boundsOf(g); if (!f) return old;
   const x = resample(a, all, n).v, y = resample(g, all, n).v; let was = 0, is = 0, both = 0; for (let i = 0; i < x.length; i++) { was += x[i]; is += y[i]; both += Math.min(x[i], y[i]); }
   if (both < was * 0.85 || is > was * 1.5) return old; const r = Math.max(f[2] - f[0], f[3] - f[1]) * 0.02, box: Box = [Math.max(0, f[0] - r), Math.max(0, f[1] - r), Math.min(W, f[2] + r), Math.min(H, f[3] + r)];
   return { box, taps: [[box[0], box[1], 2], [box[2], box[3], 3], ...c.deep(g)] };
@@ -220,6 +220,7 @@ const wide = async (m: Extract<ToTrack, { type: 'suggest' }>, b: Box): Promise<{
 /** Who or what the picture is most likely about, so that the tool can open with something already chosen. */
 const suggest = async (m: Extract<ToTrack, { type: 'suggest' }>) => {
   const { width: W, height: H } = m.from.info, p = await picture(m.from, m.t), n = 640, s = Math.max(W, H), all: Rect = [(W - s) / 2, (H - s) / 2, s, s], pic = { data: p.v.grab(all, n), width: n, height: n }, k = s / n, inside = (b: Box): Box => [Math.max(0, all[0] + b[0] * k), Math.max(0, all[1] + b[1] * k), Math.min(W, all[0] + b[2] * k), Math.min(H, all[1] + b[3] * k)];
+  if (helpers && !knife) void cutter(768, m.id).catch(() => {}); // gets ready meanwhile
   // The largest one near the middle counts.
   const best = (l: Box[]) => l.map((b) => ({ b, s: Math.sqrt(Math.max(0, b[2] - b[0]) * Math.max(0, b[3] - b[1])) * (1 - Math.abs((b[0] + b[2]) / 2 / W - 0.5)) })).sort((x, y) => y.s - x.s)[0]?.b ?? null;
   const bodies = (await (await tool('body', m.id)).find(pic)).map(({ roi: q }): Box => { const h = q.size / 2.5; return inside([q.cx - h * 0.5, q.cy - h * 1.05, q.cx + h * 0.5, q.cy + h * 1.05]); });
@@ -228,7 +229,7 @@ const suggest = async (m: Extract<ToTrack, { type: 'suggest' }>) => {
   // From a face to the person: the point on the face and one on the chest.
   const w = box[2] - box[0], h = box[3] - box[1], x = (box[0] + box[2]) / 2; return { box: [Math.max(0, x - w * 1.8), Math.max(0, box[1] - h * 0.6), Math.min(W, x + w * 1.8), Math.min(H, box[3] + h * 4)] as Box, taps: [[x, (box[1] + box[3]) / 2, 1], ...(box[3] + h * 0.9 < H ? [[x, box[3] + h * 0.9, 1]] : [])] as Tap[] };
 };
-const SLOW = 7; // looks a second below which a swinging arm would be lost
+const SLOW = 3; // looks a second at the least. Where an outline that is carried along no longer fits, more are made by themselves
 const cut = async (m: Extract<ToTrack, { type: 'cut' }>) => {
   let { c, n, ran } = await cutting(m.from, m.size, m.id); const { width: W, height: H } = m.from.info;
   if (m.from.info.kind === 'image') { const p = await picture(m.from, 0), r = await c.mark(p.v, p.key, m.marks[0].taps, null), o = trim(r.grid); return { matte: packMatte(W, H, [{ t: 0, ...o, bytes: packCells(o.cells, o.w, o.h) }]), ms: 0, gone: r.seen ? 0 : 1, looked: 1, weak: [], ran }; }
@@ -238,8 +239,8 @@ const cut = async (m: Extract<ToTrack, { type: 'cut' }>) => {
     // On the graphics chip there is time for the finest look, except on phones, where memory is short. A processor that would
     // need more than four minutes gets by with the coarsest. All that follows a look takes about twice as long again.
     if (n.k !== used) { const f = await n.k.see(close()), a = performance.now(); n.k.free(f); n.k.free(await n.k.see(close())); c.eye = performance.now() - a; }
-    const ms = c.eye * 2.7, phone = /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1;
-    const other: CutSize = n.chip === 'webgpu' && !phone && ms < 160 ? 1024 : n.chip === 'wasm' && ms * SLOW * (m.b - m.a) > 240000 ? 512 : 768; if (other !== n.size) { ({ n } = await cutting(m.from, other, m.id)); await chooseChip(n, close, m.id); }
+    const ms = c.eye * (n.far ? 1.6 : 2.7), phone = /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1;
+    const other: CutSize = n.chip === 'webgpu' && !phone && ms < 160 ? 1024 : n.chip === 'wasm' && ms * SLOW * 1.6 * (m.b - m.a) > 240000 ? 512 : 768; if (other !== n.size) { ({ n } = await cutting(m.from, other, m.id)); await chooseChip(n, close, m.id); }
   }
   if (n.k !== used) r0 = null;
   ({ c, n, ran } = await cutting(m.from, n.size, m.id));
@@ -252,7 +253,7 @@ const cut = async (m: Extract<ToTrack, { type: 'cut' }>) => {
   const redo = m.keepBefore && base.size > N * 0.9 && marks.some((q) => q.i === newest) && marks[0].i !== newest;
   if (!redo) base = new Map();
   // How often to look: as often as keeps the wait to a few times the clip's length, but never so seldom that a swinging arm is lost.
-  let begun = 0, done = 0, told = 0; c.looks = c.spent = 0; const step = () => { if (m.every) return Math.max(1, Math.round((m.every * (1 / 30)) / dt)); const ms = c.looks > 2 ? c.spent / c.looks : 0, rate = !ms ? 10 : Math.max(SLOW, Math.min(60, 4500 / ms)); return Math.max(1, Math.round(1 / rate / dt)); };
+  let begun = 0, done = 0, told = 0; c.looks = c.spent = 0; const step = () => { if (m.every) return Math.max(1, Math.round((m.every * (1 / 30)) / dt)); const ms = c.looks > 2 ? c.spent / c.looks : 0, rate = !ms ? SLOW : Math.max(SLOW, Math.min(60, 3000 / ms)); return Math.max(1, Math.round(1 / rate / dt)); };
   const first = marks[0].i, after = (i: number) => order.find((x) => x > i) ?? N, before = (i: number) => [...order].reverse().find((x) => x < i) ?? 0;
   const total = redo ? after(newest) - before(newest) + 2 : N + 2 + order.reduce((n, i) => n + (i > first ? i - before(i) : i < first ? after(i) - i : 0), 0);
   const tick = () => { const now = performance.now(); if (!begun) begun = now; done++; if (now - told > 120) { told = now; post({ type: 'stage', id: m.id, stage: 'track', done: Math.min(done, total), total, ms: done > 8 ? (now - begun) / (done - 1) : undefined }); } };
