@@ -6,8 +6,20 @@ import { kin, plain } from './words.ts';
 export interface Sight { t: number; x: number; y: number; w: number; h: number; a: number; text: string; conf: number }
 export interface Glance { text: string; conf: number; from: number; to: number; sights: Sight[]; best: Sight[] } // to: the end of the last picture; best: the sights that read as the text does, plainest first
 
+/** A small grey picture. */
+export interface Still { t: number; w: number; h: number; y: Uint8Array }
+
+/** Where the marks of `s` in picture `a` are in picture `b`, or null if they are not there. */
+const spot = (a: Still, s: Sight, b: Still): Sight | null => {
+  const k = a.w, x0 = Math.max(0, Math.round((s.x - s.w / 2) * k)), x1 = Math.min(a.w, Math.round((s.x + s.w / 2) * k)), y0 = Math.max(0, Math.round((s.y - s.h / 2) * k)), y1 = Math.min(a.h, Math.round((s.y + s.h / 2) * k)), hop = (x1 - x0) * (y1 - y0) > 2400 ? 2 : 1; if (x1 - x0 < 5 || y1 - y0 < 5) return null;
+  const R = Math.max(2, Math.min(6, Math.round(s.h * k * 0.25))); let best = 0, bx = 0, by = 0;
+  const at = (dx: number, dy: number) => { let n = 0, p = 0, q = 0, pp = 0, qq = 0, pq = 0; for (let y = y0; y < y1; y += hop) { const Y = y + dy; if (Y < 0 || Y >= b.h) continue; for (let x = x0; x < x1; x += hop) { const X = x + dx; if (X < 0 || X >= b.w) continue; const u = a.y[y * a.w + x], v = b.y[Y * b.w + X]; n++; p += u; q += v; pp += u * u; qq += v * v; pq += u * v; } } const U = pp - (p * p) / n, V = qq - (q * q) / n; if (n * hop * hop < (x1 - x0) * (y1 - y0) * 0.5 || U < n * 90 || V < U * 0.12 || V > U * 5) return 0; return (pq - (p * q) / n) / Math.sqrt(U * V); };
+  for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { const v = at(dx, dy); if (v > best) { best = v; bx = dx; by = dy; } }
+  return best > 0.68 ? { ...s, t: b.t, x: s.x + bx / k, y: s.y + by / k } : null;
+};
+
 /** `step`: seconds from one picture to the next. */
-export const glances = (all: Sight[], step: number, spell: (s: string) => string = (s) => s, known: (s: string) => number = () => 0): Glance[] => {
+export const glances = (all: Sight[], step: number, spell: (s: string) => string = (s) => s, known: (s: string) => number = () => 0, stills: Still[] = []): Glance[] => {
   const k24 = Math.max(1, step * 24), cnt = (n: number) => Math.max(2, Math.ceil(n / k24)); // the counts below are for 24 pictures a second
   interface G { s: Sight[]; at: Sight; sure: Sight | null } // sure: the last one that was read well
   const live: G[] = [], done: G[] = [], times = [...new Set(all.map((s) => s.t))].sort((a, b) => a - b), by = new Map<number, Sight[]>(); for (const s of all) { const l = by.get(s.t); if (l) l.push(s); else by.set(s.t, [s]); }
@@ -22,6 +34,7 @@ export const glances = (all: Sight[], step: number, spell: (s: string) => string
       const a = plain(s.text), b = plain(g.at.text), like = kin(s.text, g.at.text), part = a.length > 1 && b.length > 1 && (a.startsWith(b) || b.startsWith(a) || a.endsWith(b) || b.endsWith(a)), poor = s.conf < 0.7 || g.at.conf < 0.7;
       const still = dy < s.h * 0.25 && Math.abs(s.x - o.x) < s.h * 0.35 && Math.abs(s.w - o.w) < s.h * 0.5;
       if (g.sure && s.conf > 0.8 && (kin(s.text, g.sure.text) < 0.66 || (s.conf > 0.9 && known(s.text) > 0.95 && known(g.sure.text) > 0.95)) && !plain(s.text).includes(plain(g.sure.text)) && !plain(g.sure.text).includes(plain(s.text))) continue; // another word in the same place
+      if (g.sure && s.conf > 0.8 && plain(s.text).length < plain(g.sure.text).length * 0.6 && !plain(g.sure.text).startsWith(plain(s.text)) && !plain(g.sure.text).endsWith(plain(s.text))) continue; // a short word that only happens to be inside the longer one
       if (like < 0.55 && !part && !(poor && still)) continue;
       pairs.push({ g, s, v: like + (still ? 0.6 : 0) + (part ? 0.2 : 0) - (dy + far) / s.h * 0.3 });
     }
@@ -40,6 +53,8 @@ export const glances = (all: Sight[], step: number, spell: (s: string) => string
     if (conf < (n < 2 ? 0.9 : n < 3 ? 0.85 : 0.75) || s.length < (n < 3 ? cnt(4) : win.v > 0.9 ? 2 : cnt(3))) continue;
     const word = known(win.text), size = win.best[0].h; if (word < 0.6 && !/\d/.test(win.text) && (s.length < cnt(5) || conf < 0.9 || (s.length < cnt(8) && conf < 0.95))) continue;
     if (size < 0.035 && word < 0.8 && !/\d/.test(win.text) && (s.length < cnt(15) || conf < 0.95 || n > 24)) continue; // small print
+    // Letters can be seen before and after the pictures in which they could be read: half covered, blurred or faint.
+    const shot = (t: number) => stills.findIndex((q) => Math.abs(q.t - t) < step * 0.4); for (const dir of [-1, 1]) for (let q = dir < 0 ? s[0] : s[s.length - 1], i = shot(q.t); i >= 0 && stills[i + dir] && Math.abs(stills[i + dir].t - q.t) < step * 1.5;) { const o = spot(stills[i], q, stills[i + dir]); if (!o) break; o.text = ''; o.conf = 0; if (dir < 0) s.unshift(o); else s.push(o); q = o; i += dir; }
     const from = s[0].t - (step > 0.05 ? step / 2 : 0), to = s[s.length - 1].t + (step > 0.05 ? step / 2 : step); out.push({ text: win.text, conf, from, to, sights: s, best: win.best });
   }
   // A second look at the same word in the same place, and pieces of a longer line that was read as a whole meanwhile.

@@ -21,7 +21,7 @@ export class Lexicon {
   has(w: string): boolean { return this.price(w) < 3; }
   /** What a word costs: a common one little, an unknown one more with every letter. */
   private price(word: string): number {
-    const raw = word.replace(/['’](s|t|re|ve|ll|d|m)$/i, ''), w = bare(raw); if (!w) return 1.5;
+    const raw = word.replace(/['’](s|t|re|ve|ll|d|m)$/i, ''), w = bare(raw); if (!w) return 1.5; if (w === 'i' || w === 'a') return 1.4;
     if (/^\d+$/.test(w) || /^\d+(st|nd|rd|th|k|x|am|pm|s)$/.test(w)) return 1.4;
     const t = this.list.get(w); if (t !== undefined) return 1.2 + t * 0.4 + (t && w.length < 3 ? 1 : 0) + (t === 2 && w.length < 4 ? 0.7 : 0);
     return 3 + 0.45 * w.length;
@@ -63,12 +63,13 @@ export class Lexicon {
     const n = s.length; if (!n) return { text: '', spaces: [], known: 0, sure: true, maybe: '' };
     const gs = s.slice(1).map((q) => Math.max(0, q.gap)).sort((a, b) => a - b), base = gs.length ? gs[Math.floor(gs.length * 0.4)] : 0, line = base * 1.25 + 0.112;
     // How strongly each gap speaks for a space: 0 is a coin toss.
-    const says = s.map((q, i) => (i ? Math.max(-7, Math.min(7, (q.gap - line) / 0.032)) + (q.said ? 1.6 : -0.6) : 0));
+    const blind = !s.some((q) => (q.gap && !q.said) || '@#_/'.includes(q.c)); // no gap was measured: the words alone must say it
+    const says = s.map((q, i) => (i ? (blind && !q.said ? (/[.,]/.test(s[i - 1].c) && /[a-z]/.test(q.c) ? -9 : -1.5) : 0) || Math.max(-7, Math.min(7, (q.gap - line) / 0.032)) + (q.said ? 1.6 : -0.6) : 0));
     // Where letters clearly stand close no word can end; only a very long row without any gap is cut anyway.
     const may = says.map((v) => v > -4); for (let k = 1, last = 0; k < n; k++) if (may[k]) last = k; else if (k - last > 20) { may[k] = true; last = k; }
     const best = new Float64Array(n + 1).fill(Infinity), from = new Int32Array(n + 1), word: string[] = []; best[0] = 0;
     for (let j = 1; j <= n; j++) if (j === n || may[j]) for (let i = Math.max(0, j - 24); i < j; i++) {
-      if (best[i] === Infinity) continue; const part = s.slice(i, j), raw = part.map((q) => q.c).join(''); let v = this.price(raw), w = raw;
+      if (best[i] === Infinity) continue; const part = s.slice(i, j), raw = part.map((q) => q.c).join(''); let v = this.price(raw), w = raw; if (blind && v >= 3) v += Math.max(0, part.length - 7) * 0.8;
       if (v >= 3 && part.length < 16) { const m = this.mend(part); if (m) { v = this.price(m) + 1.1; w = m; } }
       let gaps = i ? -says[i] / 2 : 0; for (let k = i + 1; k < j; k++) gaps += says[k] / 2;
       const all = best[i] + v + gaps; if (all < best[j]) { best[j] = all; from[j] = i; word[j] = w; }
