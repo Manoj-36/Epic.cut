@@ -12,6 +12,7 @@ import { AudioSampleSink, type EncodedPacket } from 'mediabunny';
 import { type Study, beatShare } from '../core/template.ts';
 import type { FoundText } from '../ai/text/types.ts';
 import { cards } from './cards.ts';
+import { Strokes } from './strokes.ts';
 import { moreOf } from '../ai/text/more.ts';
 
 export const STUDY_MAX = 180; // seconds; longer videos are studied up to here
@@ -87,6 +88,7 @@ const studied = async (m: Media, base: string, progress: (v: number) => void, ca
   const f: Moment[] = [], big: Big[] = [], ds: Detail[] = [], step = 1 / 31;
   const small = new Sheet(z.w, z.h, 1, 12, (d, t) => f.push(moment(d, z, t, f[f.length - 1]))), large = new Sheet(BIG, bh, 1, 1, (d, t) => { big.push(bigOf(greys(d, BIG, bh), BIG, bh, t)); }), words = text ? null : new Sheet(D, D, 4, 2, (d, t) => ds.push({ t, g: greys(d, D, D) }));
   const page = text ? new OffscreenCanvas(BIG, th) : null, px = page?.getContext('2d', { alpha: false, willReadFrequently: true });
+  const pen = new Strokes(width, height), penPage = new OffscreenCanvas(pen.w, pen.h).getContext('2d', { alpha: false, willReadFrequently: true })!;
   let next = -1, nextBig = -1, nextWords = -1, told = 0;
   await walk(m, dur, (img, t) => {
     if (t >= next) {
@@ -96,6 +98,7 @@ const studied = async (m: Media, base: string, progress: (v: number) => void, ca
       if (words && t >= nextWords) { nextWords = t + 0.19; words.add(img, rotation, t, NONE); }
     }
     if (text && page && text.wants(t)) { put(px!, img, rotation, 0, 0, BIG, th, NONE); text.push(page, t); }
+    if (t >= pen.next) { put(penPage, img, rotation, 0, 0, pen.w, pen.h, NONE); pen.push(penPage.getImageData(0, 0, pen.w, pen.h).data, t); }
     if (t - told > 0.4) { told = t; progress(0.04 + (t / dur) * (text ? 0.56 : 0.74)); }
   }, cancelled);
   small.read(); words?.read();
@@ -123,7 +126,8 @@ const studied = async (m: Media, base: string, progress: (v: number) => void, ca
   // Large words that come and go look like small pictures laid on top, until they have been read.
   if (texts?.length && o.layers) o.layers = o.layers.filter((l) => { const x0 = l.box.x - l.box.w / 2, y0 = l.box.y - l.box.h / 2, a = l.box.w * l.box.h; return !texts!.some((w) => { const u = Math.min(x0 + l.box.w, w.x + w.w / 2) - Math.max(x0, w.x - w.w / 2), v = Math.min(y0 + l.box.h, w.y + w.h / 2) - Math.max(y0, w.y - w.h / 2); return u > 0 && v > 0 && u * v > a * 0.45 && Math.min(w.end, l.start + l.dur) - Math.max(w.start, l.start) > Math.min(0.5, l.dur * 0.5); }); });
   if (text && texts) { const n = cards(o.shots, f, z, texts); o.notes = [...(o.notes ?? []), ...(n ? [`${n === 1 ? 'A coloured card' : `${n} coloured cards`} came back in one plain colour, without the texture.`] : []), ...text.notes]; }
-  const all = { ...o, full: duration, bpm, beats, ...(texts ? { texts } : { words: wordsOf(ds, joins, width / height) }) };
+  const strokes = pen.find(joins.map((j) => j.at), texts ?? [], dur);
+  const all = { ...o, ...(strokes.length ? { strokes } : {}), full: duration, bpm, beats, ...(texts ? { texts } : { words: wordsOf(ds, joins, width / height) }) };
   progress(1);
   return { ...all, beatLock: beatShare(all) };
 };

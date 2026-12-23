@@ -4,6 +4,7 @@ import { type Adjust, type Asset, type Background, type Clip, type Mask, type Pr
 import { SPEED_CURVES, TEXT_PRESETS } from './catalog.ts';
 import { fitted } from './geometry.ts';
 import { clipFromAsset, normalize, place } from './ops.ts';
+import { type StrokeSlot, cleanStrokes, strokeSticker } from './strokes.ts';
 import { type More, type Packed, cleanKeys, cleanMore, cleanTables, keysOf, moreOf, useFiles } from './carry.ts';
 import { remark } from './groups.ts';
 
@@ -28,6 +29,7 @@ export interface Study {
   look?: Grading;
   layers?: StudyLayer[];
   spans?: FxSlot[]; // looks that come and go, over everything
+  strokes?: StrokeSlot[]; // lines drawn by hand
   beatLock?: number; // share of the cuts that sit on beats, 0 when there is no beat
   notes?: string[]; // what had no match, in plain words
 }
@@ -50,6 +52,7 @@ export interface Template {
   // Added later; templates saved before simply lack them.
   filterAmount?: number; texts?: TextSlot[]; fx?: FxSlot[]; bg?: Background; fit?: 'cover' | 'contain'; group?: string; about?: string; made?: number;
   gaps?: boolean; tables?: Packed[]; levels?: Record<number, number>; // empty stretches allowed; colour tables that travel along; layers moved by hand
+  strokes?: StrokeSlot[];
   layers?: LayerSlot[]; beats?: number[]; notes?: string[]; // beats: kept only when the cuts follow them
 }
 
@@ -80,6 +83,7 @@ export const moveTimes = (t: Template, f: (t: number) => number): Template => {
     ...t, slots, duration: slots.reduce((a, s) => a + s.dur + (s.gap ?? 0), 0), ...(t.beats ? { beats: t.beats.map(f) } : {}),
     ...(t.layers ? { layers: t.layers.map((l) => { const n = span(l.start, l.dur); return { ...l, ...n, kf: scaleKeys(l.kf, n.dur / l.dur) }; }) } : {}),
     ...(t.fx ? { fx: t.fx.map((x) => { const n = span(x.start, x.dur); return { ...x, ...n, ...(x.kf ? { kf: scaleKeys(x.kf, n.dur / x.dur) } : {}), ...(x.keys ? { keys: x.keys.map((k) => ({ t: (k.t * n.dur) / x.dur, v: k.v })) } : {}) }; }) } : {}),
+    ...(t.strokes ? { strokes: t.strokes.map((k) => { const n = span(k.start, k.end - k.start); return { ...k, start: n.start, end: n.start + n.dur, draw: (k.draw * n.dur) / Math.max(1e-6, k.end - k.start) }; }) } : {}),
     ...(t.texts ? { texts: t.texts.map((w) => { const a = f(w.start), b = f(w.end); return { ...w, start: a, end: b, ...(w.kf ? { kf: scaleKeys(w.kf, (b - a) / Math.max(1e-6, w.end - w.start)) } : {}) }; }) } : {}),
   };
 };
@@ -171,7 +175,7 @@ export const templateFrom = (s: Study, name: string, id: string): Template => {
     }));
   let t: Template = {
     v: 1, id, name, ratio: ratio.id, duration, bpm: s.bpm, filter: s.look?.filter ?? '', adjust: { ...ZERO_ADJUST, ...s.look?.adjust }, slots, clipCount: 0, filterAmount: s.look?.amount ?? 0.85,
-    ...(layers.length ? { layers } : {}), ...(texts.length ? { texts } : {}), ...(fx.length ? { fx } : {}), ...(bars?.kind === 'blur' ? { bg: { type: 'blur', color: '#000000', color2: '#30343c' } as Background, fit: 'contain' as const } : {}),
+    ...(layers.length ? { layers } : {}), ...(texts.length ? { texts } : {}), ...(s.strokes?.length ? { strokes: s.strokes.map((k) => ({ ...k, end: Math.min(duration, k.end) })).filter((k) => k.end > k.start + 0.05) } : {}), ...(fx.length ? { fx } : {}), ...(bars?.kind === 'blur' ? { bg: { type: 'blur', color: '#000000', color2: '#30343c' } as Background, fit: 'contain' as const } : {}),
     ...(locked ? { beats: s.beats.filter((b) => b < duration + 1) } : {}), ...(s.notes?.length ? { notes: s.notes } : {}), made: Date.now(),
   };
   t.clipCount = numberPlaces(t).count;
@@ -317,6 +321,10 @@ export const applyTemplate = (p: Project, was: Template, assets: Asset[], o: { m
   const old = main.clips.filter((_, i) => t.slots[i]?.flash).map((c): FxSlot => ({ start: c.start, dur: Math.min(0.42, c.dur), effect: 'beatflash', amount: 0.7 })); // templates saved by the first version
   for (const f of [...(t.fx ?? []), ...old]) if (f.start < end - 0.05) put(newClip('fx', { start: f.start, dur: Math.max(1 / 30, Math.min(f.dur, end - f.start)), effect: f.effect, effectAmount: f.amount, kf: { ...structuredClone(f.kf ?? {}), ...(f.keys?.length ? { opacity: f.keys.map((k) => ({ t: k.t, v: k.v, e: 'linear' as const })) } : {}) }, ...(f.tones ? { tones: f.tones } : {}), ...structuredClone(f.more ?? {}) }), f.layer);
   for (const w of t.texts ?? []) if (w.start < end - 0.05) put(newClip('text', { start: w.start, dur: Math.max(1 / 15, Math.min(w.end, end) - w.start), x: w.x - 0.5, y: w.y - 0.5, rotation: w.rot ?? 0, text: { ...DEFAULT_TEXT, keep: w.text, ...w.style, text: w.text }, animIn: w.animIn ?? '', animInDur: w.animInDur || 0.5, animOut: w.animOut ?? '', animOutDur: w.animOutDur || 0.5, animLoop: w.animLoop ?? '', kf: structuredClone(w.kf ?? {}), ...structuredClone(w.more ?? {}) }), w.layer);
+  for (const k of t.strokes ?? []) if (k.start < end - 0.05) {
+    const { sticker, side } = strokeSticker(k, W, H), dur = Math.max(1 / 15, Math.min(k.end, end) - k.start);
+    put(newClip('sticker', { sticker, start: k.start, dur, x: k.box.x - 0.5, y: k.box.y - 0.5, scale: side / (Math.min(W, H) * 0.3), animIn: 'draw', animInDur: Math.min(k.draw, dur) }));
+  }
   if (o.music) {
     p.tracks = p.tracks.filter((k) => k.kind !== 'audio');
     const m = clipFromAsset(o.music); m.kind = 'audio';
@@ -343,6 +351,7 @@ export const readTemplate = (s: string): Template => {
     v: 1, id: '', name: String(t.name ?? 'Template').slice(0, 60), ratio: RATIOS.some((r) => r.id === t.ratio) ? t.ratio : '9:16', duration: t.slots.reduce((a, q) => a + q.dur + (t.gaps === true && num(q.gap, 0, 3600) ? q.gap : 0), 0), bpm: num(t.bpm, 0, 400) ? t.bpm : 0,
     filter: String(t.filter ?? ''), filterAmount: num(t.filterAmount, 0, 1) ? t.filterAmount : 1, adjust: { ...ZERO_ADJUST, ...Object.fromEntries(Object.entries(t.adjust ?? {}).filter(([k, v]) => k in ZERO_ADJUST && num(v, -1, 1))) }, clipCount: 0,
     slots: t.slots.map((q) => ({ ...cleanSlot(q), ...(t.gaps === true && num(q.gap, 0, 3600) ? { gap: q.gap } : {}) })),
+    ...(cleanStrokes(t.strokes).length ? { strokes: cleanStrokes(t.strokes) } : {}),
     ...(Array.isArray(t.layers) && t.layers.length ? { layers: t.layers.slice(0, 400).filter((l) => l && num(l.dur, 0.01, 600) && num(l.start, 0, 7200) && l.box && num(l.box.x, -2, 3) && num(l.box.y, -2, 3) && num(l.box.w, 0.01, 6) && num(l.box.h, 0.01, 6)).map((l): LayerSlot => ({ ...cleanSlot(l), start: l.start, box: { x: l.box.x, y: l.box.y, w: l.box.w, h: l.box.h }, ...(num(l.layer, 0, 400) ? { layer: l.layer } : {}), ...(num(l.round, 0, 1) ? { round: l.round } : {}), ...(num(l.rot, -360, 360) ? { rot: l.rot } : {}), ...(num(l.opacity, 0, 1) ? { opacity: l.opacity } : {}), ...(l.mask && Object.entries(l.mask).every(([k, v]) => (k === 'shape' ? typeof v === 'string' : k === 'invert' ? typeof v === 'boolean' : Number.isFinite(v))) ? { mask: l.mask } : {}) })) } : {}),
     ...(Array.isArray(t.beats) && t.beats.length < 5000 && t.beats.every((b) => num(b, 0, 7200)) ? { beats: t.beats } : {}),
     texts: (Array.isArray(t.texts) ? t.texts : []).slice(0, 200).filter((w) => w && num(w.start, 0, 7200) && num(w.end, 0, 7200) && num(w.x, -1, 2) && num(w.y, -1, 2)).map((w) => ({ ...w, text: String(w.text ?? '').slice(0, 400), kf: cleanKeys(w.kf), more: cleanMore(w.more), layer: num(w.layer, 0, 400) ? w.layer : undefined })),

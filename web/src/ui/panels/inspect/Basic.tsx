@@ -12,12 +12,12 @@ export const Basic = ({ c }: { c: Clip }) => {
   const cropping = useStore((s) => s.mode === 'crop');
   const layer = useStore((s) => { const k = findClip(s.project, c.id)?.track.kind; return !!k && k !== 'main' && k !== 'audio'; });
   const cropped = c.crop.l + c.crop.t + c.crop.r + c.crop.b > 0.001;
-  const shape = c.kind === 'sticker' && c.sticker!.startsWith('shape:');
+  const shape = c.kind === 'sticker' && /^(shape|draw):/.test(c.sticker!), nth = c.sticker?.startsWith('draw:') ? 1 : 2;
   return (
     <>
       <KeyBar c={c} />
       {media(c) && <div className="px-line"><Chips items={[{ id: 'contain', name: 'Fit' }, { id: 'cover', name: 'Fill' }]} value={c.fit} onChange={(v) => once((q) => { q.fit = v; }, media)} /><span className="grow" /><Btn icon="crop" on={cropping || cropped} onClick={() => set({ mode: cropping ? 'none' : 'crop' })}>{cropping ? 'Done' : 'Crop'}</Btn></div>}
-      {shape && <Swatch label="Colour" value={c.sticker!.split(':')[2] ?? '#ffffff'} onChange={(v) => change((q) => { q.sticker = `${q.sticker!.split(':').slice(0, 2).join(':')}:${v}`; }, 'shape', (q) => !!q.sticker?.startsWith('shape:'))} />}
+      {shape && <Swatch label="Colour" value={c.sticker!.split(':')[nth] ?? '#ffffff'} onChange={(v) => change((q) => { const s = q.sticker!.split(':'); s[s[0] === 'draw' ? 1 : 2] = v; q.sticker = s.join(':'); }, 'shape', (q) => /^(shape|draw):/.test(q.sticker ?? ''))} />}
       <KeySlider c={c} prop="scale" label="Size" min={0.05} max={4} reset={1} />
       <KeySlider c={c} prop="x" label="Left to right" min={-1} max={1} step={0.002} reset={0} />
       <KeySlider c={c} prop="y" label="Up and down" min={-1} max={1} step={0.002} reset={0} />

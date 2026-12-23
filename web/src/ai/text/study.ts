@@ -288,7 +288,7 @@ export class TextStudy {
       // Where the picture itself has the letters' colour nobody can tell: NaN.
       const v = new Map<number, number>(), val = (i: number) => { let q = v.get(i); if (q === undefined) { const [x, y] = by(i); v.set(i, (q = x > usualIn * 0.8 && y > x * 0.45 ? NaN : x - y)); } return q; };
       // Other words that were seen in this place have their own time.
-      const taken = ls.filter((o) => o !== s && o.read.conf > 0.85 && o.font.fit > 0.5 && kin(o.read.text, s.read.text) < 0.7 && Math.abs(o.ink.cy - s.ink.cy) < (o.ink.h + s.ink.h) * 0.35 && Math.abs(o.ink.cx - s.ink.cx) < (o.ink.w + s.ink.w) * 0.4).map((o) => spans.get(o)!), busy = (i: number) => (s.fence && (i <= s.fence[0] || i >= s.fence[1])) || taken.some(([a, b]) => i >= a && i <= b);
+      const taken = ls.filter((o) => o !== s && o.read.conf > 0.85 && (o.font.fit > 0.4 || (o.read.conf > 0.93 && plain(o.read.text).length > 2)) && kin(o.read.text, s.read.text) < 0.7 && Math.abs(o.ink.cy - s.ink.cy) < (o.ink.h + s.ink.h) * 0.35 && Math.abs(o.ink.cx - s.ink.cx) < (o.ink.w + s.ink.w) * 0.4).map((o) => spans.get(o)!), busy = (i: number) => (s.fence && (i <= s.fence[0] || i >= s.fence[1])) || taken.some(([a, b]) => i >= a && i <= b);
       // Goes on over a short time without the line only if it comes back.
       const go = (d: 1 | -1) => { let i = d < 0 ? t.from : t.to, miss = 0, last = i; while (i + d >= 0 && i + d < F.length && miss < 5 && !busy(i + d)) { i += d; const q = val(i); if (q > usual * (miss > 2 ? 0.75 : 0.58)) { last = i; miss = 0; } else if (!Number.isNaN(q)) miss++; } return last; };
       s.track = { ...t, from: go(-1), to: go(1) }; s.start = F[s.track.from].t; s.end = F[s.track.to].t + this.gap / 2; s.early = Math.min(s.early, s.start);

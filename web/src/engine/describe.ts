@@ -28,7 +28,7 @@ const skinOf = (s: Seen, a: number, b: number, r: Rect, skip: { r: Rect; on: (k:
 };
 
 /** Whether two moments show one scene, the camera a little further on. `moves`: a change that looked like a slide or a wipe. */
-const sameScene = (m: Move, far: number, sd: number, moves: boolean) => m.base < sd * 0.16 || (moves && m.err < sd * 0.22 && Math.abs(m.x) + Math.abs(m.y) < 0.5 && far < 0.5);
+const sameScene = (m: Move, far: number, sd: number, moves: boolean) => m.base < sd * 0.16 || (m.err < sd * 0.18 && far < 0.2 && Math.abs(m.x) + Math.abs(m.y) < 0.04) || (moves && m.err < sd * 0.28 && Math.abs(m.x) + Math.abs(m.y) < 0.6 && far < 0.55);
 
 const times = (l: Layer) => ({ r: l.r, on: (k: number) => k >= l.a && k < l.b });
 
@@ -70,7 +70,7 @@ export const describe = (s: Seen, trace?: (...x: unknown[]) => void): Omit<Study
     return !other && dist(a, b) > 0.22 && c.b - c.a < 3;
   });
   // A picture that comes out of white was lit up, not faded in. The camera that swings over to another part of the same scene has not cut.
-  cuts = cuts.map((c) => (c.lead && c.anim === 'fade' && f[c.b].luma > 170 ? { ...c, id: 'flashcut', dur: Math.max(0.1, f[Math.min(n - 1, c.lead)].t - f[c.a].t), at: f[c.b].t, lead: undefined, anim: undefined } : c));
+  cuts = cuts.map((c) => (c.lead && (c.anim ?? 'fade') === 'fade' && f[c.b].luma > 170 ? { ...c, id: 'flashcut', dur: Math.max(0.1, f[Math.min(n - 1, c.lead)].t - f[c.a].t), at: f[c.b].t, lead: undefined, anim: undefined } : c));
   cuts = cuts.filter((c) => {
     if (c.lead || !/^(|slide.|wipe.|cover.|uncover.|whip.*)$/.test(c.id)) return true;
     const i = Math.max(0, c.a - 2), j = Math.min(n - 1, c.b + 2), m = align(f[i], f[j], asp, true), far = dist(f[i], f[j]); trace?.('scene', c.at, c.id, +m.err.toFixed(2), +m.base.toFixed(2), +far.toFixed(3), +m.x.toFixed(2), +m.y.toFixed(2), f[i].sd);
