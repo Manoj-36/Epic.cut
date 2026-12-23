@@ -4,14 +4,18 @@ const MEAN = [0.485, 0.456, 0.406], STD = [0.229, 0.224, 0.225];
 const KEEP = 7, PTRS = 16;                       // frames of mask memory, frames of object memory
 export class CutoutTracker {
   /** ort = the onnxruntime-web module; load(name) returns an ArrayBuffer or URL for a file of this folder */
-  static async create(ort, load, sessionOptions = {}) {
+  static async create(ort, load, sessionOptions = {}, stay = false) {
     const t = new CutoutTracker(); t.ort = ort;
     t.k = JSON.parse(new TextDecoder().decode(await load('constants.json'))); t.size = t.k.size; t.grid = t.size / 16;
-    const mk = async n => ort.InferenceSession.create(await load(n + '.onnx'), sessionOptions);
-    t.ve = await mk('vision_encoder'); t.md = await mk('mask_decoder'); t.me = await mk('memory_encoder'); t.ma = await mk('memory_attention');
+    const on = names => (stay ? { ...sessionOptions, preferredOutputLocation: Object.fromEntries(names.map(n => [n, 'gpu-buffer'])) } : sessionOptions); // stay: what only feeds the next step never leaves the graphics chip
+    const mk = async (n, names = []) => ort.InferenceSession.create(await load(n + '.onnx'), on(names));
+    t.ve = await mk('vision_encoder', ['feats0', 'feats1', 'feats2', 'pos2']); t.md = await mk('mask_decoder'); t.me = await mk('memory_encoder'); t.ma = await mk('memory_attention', ['conditioned']);
     t.reset(); return t;
   }
   reset() { this.conds = []; this.hist = []; }
+  /** Gives back the room a picture's features take on the graphics chip. */
+  free(f) { for (const k in f) f[k]?.dispose?.(); }
+  close() { for (const s of [this.ve, this.md, this.me, this.ma]) void s?.release?.(); }
   /** rgba or rgb bytes of size x size */
   pixels(px, ch = 4) {
     const n = this.size * this.size, a = new Float32Array(3 * n);
@@ -19,7 +23,7 @@ export class CutoutTracker {
     return new this.ort.Tensor('float32', a, [1, 3, this.size, this.size]);
   }
   /** What the model sees in a picture. Good for any number of tries. */
-  async see(px, ch) { const f = await this.ve.run({ pixels: this.pixels(px, ch) }); f.raw = null; return f; }
+  async see(px, ch) { return { ...(await this.ve.run({ pixels: this.pixels(px, ch) })) }; }
   async #decode(f, feats2, pts, labels) {
     const T = this.ort.Tensor, n = labels.length;
     return this.md.run({ feats0: f.feats0, feats1: f.feats1, feats2, points: new T('float32', Float32Array.from(pts), [1, 1, n, 2]), labels: new T('int32', Int32Array.from(labels), [1, 1, n]) });
@@ -45,7 +49,7 @@ export class CutoutTracker {
       for (let i = 0; i < S; i++) { ix[k * S + i] = i; for (let j = 0; j < 64; j++) pos[at + i * 64 + j] = b.pos[i * 64 + j] + tp[j]; } });
     ptrs.forEach((p, k) => mem.set(p, (banks.length * S + k * 4) * 64));
     const c = await this.ma.run({ feats2: f.feats2, pos2: f.pos2, memory: new T('float32', mem, [1, M, 64]), memory_pos: new T('float32', pos, [1, M, 64]), memory_index: new T('int32', ix, [M]) });
-    return this.#out(await this.#decode(f, c.conditioned, [0, 0], [-1]));
+    const r = await this.#out(await this.#decode(f, c.conditioned, [0, 0], [-1])); c.conditioned.dispose?.(); return r;
   }
   /** Keeps an answer of next() in mind. An answer that is not good enough is better left out. */
   async keep(f, r) { this.hist.push(await this.#remember(f, r, false)); if (this.hist.length > PTRS) this.hist.shift(); }

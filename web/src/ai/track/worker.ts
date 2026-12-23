@@ -13,7 +13,8 @@ import { ObjectTracker, type Seen, joinTracks } from './lib/object-track.js';
 import type { Box, Frame } from './lib/track-common.js';
 import type { CutSize, Footage, FromTrack, Ran, Tap, ToTrack } from './protocol.ts';
 import { matteAt, outlinesOf, packCells, packMatte, readMatte } from '../../engine/matte.ts';
-import { type Grid, type Rect, boundsOf, spread, squareAround, trim } from './crop.ts';
+import { type Grid, type Rect, boundsOf, spread, squareAround, trim, windowFor } from './crop.ts';
+import { type Chip, graphicsHere, note, noted, onGraphics, settle } from './chip.ts';
 import { Cutter, type Line, doubts, join, line, opened } from './cut.ts';
 import { CutoutTracker } from './lib/cutout-track.js';
 import { Close, type Stretch, type View, Reader, plan } from './reader.ts';
@@ -145,21 +146,32 @@ const track = async (m: Extract<ToTrack, { type: 'track' }>): Promise<{ found: F
 
 // ---------- cutting out an object ----------
 
-let knife: { size: CutSize; t: Promise<{ k: CutoutTracker; ran: Ran }> } | null = null;
+/** The model, ready to work, and which chip it runs on. `chip` null: the graphics chip is there but has not been tried yet. */
+interface Knife { size: CutSize; k: CutoutTracker; ran: Ran; id: string; chip: Chip | null; make: () => Promise<CutoutTracker> }
+let knife: { size: CutSize; t: Promise<Knife> } | null = null;
 const cutter = (size: CutSize, id: number) => {
   if (knife?.size === size) return knife.t;
-  const t = (async () => {
+  const t = (async (): Promise<Knife> => {
     const shelf = new Shelf(base, 'epic-cutout-1', 'models/cutout'), r = await fetch(new URL('models/cutout/manifest.json', base), { credentials: 'same-origin' }).catch(() => null); if (!r?.ok) throw new Error('This tool could not be loaded. Check the connection and try again.');
     const parts = ((await r.json()) as { sizes: Record<string, { path: string; size: number; sha256: string }[]> }).sizes[size], total = parts.reduce((n, p) => n + p.size, 0);
     try { await shelf.fetch(parts, (done) => post({ type: 'stage', id, stage: 'fetch', done, total })); } catch (e) { throw e instanceof NoRoom ? new Error('There is not enough free space on this device for this tool (21 MB).') : e instanceof NoNetwork ? new Error('This tool could not be loaded. Check the connection and try again.') : e; }
-    const k = await CutoutTracker.create(await engine(), (n) => shelf.read({ parts: parts.filter((p) => p.path.endsWith(`/${n}`)) }), { executionProviders: ['wasm'] });
-    return { k, ran: { model: 'EdgeTAM', size, on: 'wasm' } as Ran };
+    const read = (n: string) => shelf.read({ parts: parts.filter((p) => p.path.endsWith(`/${n}`)) }), key = `${parts.map((p) => p.sha256.slice(0, 6)).join('')}|${navigator.userAgent}`, make = () => onGraphics(shelf, read);
+    let chip = (await graphicsHere()) ? await noted(key) : 'wasm', k: CutoutTracker | null = null;
+    if (chip === 'webgpu') try { k = await make(); } catch { chip = 'wasm'; void note(key, 'wasm'); }
+    k ??= await CutoutTracker.create(await engine(), read, { executionProviders: ['wasm'] });
+    return { size, k, ran: { model: 'EdgeTAM', size, on: chip ?? 'wasm' }, id: key, chip, make };
   })();
   t.catch(() => { knife = null; }); knife = { size, t }; work = null; return t;
 };
 /** The one that cuts, kept with what it saw last, so that one more point on the same picture is quick. */
-let work: { id: string; size: CutSize; c: Cutter; ran: Ran } | null = null;
-const cutting = async (f: Footage, size: CutSize, id: number) => { const { k, ran } = await cutter(size, id); if (work?.id !== f.id || work.size !== size) work = { id: f.id, size, c: new Cutter(k, f.info.width, f.info.height), ran }; return work; };
+let work: { id: string; size: CutSize; c: Cutter; n: Knife } | null = null;
+const cutting = async (f: Footage, size: CutSize, id: number) => { const n = await cutter(size, id); if (work?.id !== f.id || work.n !== n) work = { id: f.id, size, c: new Cutter(n.k, f.info.width, f.info.height), n }; return { c: work.c, n, ran: n.ran }; };
+/** Before a long run: is the graphics chip better at this? Tried once per device, on a picture with the object in its middle. */
+const chooseChip = async (n: Knife, px: () => Uint8ClampedArray, id: number) => {
+  if (n.chip) return false; post({ type: 'stage', id, stage: 'open', done: 0, total: 1 });
+  const s = await settle(n.id, n.k, n.make, px()); n.chip = s.chip; n.ran.on = s.chip; if (s.ms) console.info(`cut-out: ${s.chip}, a picture takes ${s.ms.map((v) => Math.round(v)).join(' ms on the graphics chip, ')} ms on the processor`);
+  if (n.k === s.k) return false; n.k = s.k; work = null; return true;
+};
 /** One picture that stays open: the frame shown at a moment, or a photo. */
 let still: { key: string; t: number; img: ImageBitmap; v: View } | null = null;
 const picture = async (f: Footage, t: number) => {
@@ -187,8 +199,9 @@ const suggest = async (m: Extract<ToTrack, { type: 'suggest' }>) => {
   const w = box[2] - box[0], h = box[3] - box[1], x = (box[0] + box[2]) / 2; return { box: [Math.max(0, x - w * 1.8), Math.max(0, box[1] - h * 0.6), Math.min(W, x + w * 1.8), Math.min(H, box[3] + h * 4)] as Box, taps: [[x, (box[1] + box[3]) / 2, 1], ...(box[3] + h * 0.9 < H ? [[x, box[3] + h * 0.9, 1]] : [])] as Tap[] };
 };
 const cut = async (m: Extract<ToTrack, { type: 'cut' }>) => {
-  const { c, ran } = await cutting(m.from, m.size, m.id), { width: W, height: H } = m.from.info;
+  let { c, n, ran } = await cutting(m.from, m.size, m.id); const { width: W, height: H } = m.from.info;
   if (m.from.info.kind === 'image') { const p = await picture(m.from, 0), r = await c.mark(p.v, p.key, m.marks[0].taps, null), o = trim(r.grid); return { matte: packMatte(W, H, [{ t: 0, ...o, bytes: packCells(o.cells, o.w, o.h) }]), ms: 0, gone: r.seen ? 0 : 1, looked: 1, weak: [], ran }; }
+  if (!n.chip) { const p = await picture(m.from, m.marks[0].t), r = await c.mark(p.v, p.key, m.marks[0].taps, null), b = boundsOf(r.grid); if (b && (await chooseChip(n, () => p.v.grab(windowFor(b, W, H), n.k.size), m.id))) ({ c, n, ran } = await cutting(m.from, m.size, m.id)); }
   still?.img.close(); still = null; c.forget();
   const v = await media(m.from), { t } = await plan(v, m.a, m.b, 1, 62), src = new Close(v, t), N = t.length - 1, at = (x: number) => { let i = 0; for (let k = 1; k <= N; k++) if (Math.abs(t[k] - x) < Math.abs(t[i] - x)) i = k; return i; };
   if (N < 0) throw new Error('There is nothing to cut out in this clip.');
@@ -229,11 +242,13 @@ const cut = async (m: Extract<ToTrack, { type: 'cut' }>) => {
 self.onmessage = async (ev: MessageEvent<ToTrack>) => {
   const m = ev.data;
   if (m.type === 'look') { base = m.base; return; }
+  /** Work on the graphics chip that fails is done again on the processor, now and from now on. */
+  const safe = async <T,>(f: () => Promise<T>): Promise<T> => { try { return await f(); } catch (e) { const n = await knife?.t.catch(() => null); if (n?.ran.on !== 'webgpu') throw e; console.info('cut-out goes back to the processor:', String(e).slice(0, 200)); await note(n.id, 'wasm'); knife = work = null; return f(); } };
   try {
     if (m.type === 'find') post({ type: 'found', id: m.id, boxes: await find(m) });
-    else if (m.type === 'peek') post({ type: 'peeked', id: m.id, ...(await peek(m)) });
+    else if (m.type === 'peek') post({ type: 'peeked', id: m.id, ...(await safe(() => peek(m))) });
     else if (m.type === 'suggest') post({ type: 'suggested', id: m.id, ...(await suggest(m)) });
-    else if (m.type === 'cut') post({ type: 'cut', id: m.id, ...(await cut(m)) });
+    else if (m.type === 'cut') post({ type: 'cut', id: m.id, ...(await safe(() => cut(m))) });
     else post({ type: 'done', id: m.id, ...(await track(m)) });
   } catch (e) { console.warn('track', e); post({ type: 'failed', id: m.id, message: /out of memory|allocat|bad_alloc/i.test(String(e)) ? 'This device ran out of memory. Close other apps and tabs, then try again.' : String((e as Error)?.message ?? e) }); }
 };

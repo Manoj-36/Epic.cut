@@ -35,9 +35,10 @@ export class Cutter {
   private features(v: View, key: string, crop: Rect): Promise<Seeing> {
     const old = this.seen.findIndex((s) => s.key === key && s.crop.every((x, i) => Math.abs(x - crop[i]) < 0.5));
     if (old >= 0) { const [s] = this.seen.splice(old, 1); this.seen.push(s); return s.f; }
-    const f = this.k.see(v.grab(crop, this.k.size)); this.seen.push({ key, crop, f }); f.catch(() => { this.seen = this.seen.filter((s) => s.f !== f); }); if (this.seen.length > 5) this.seen.shift(); return f;
+    const f = this.k.see(v.grab(crop, this.k.size)); this.seen.push({ key, crop, f }); f.catch(() => { this.seen = this.seen.filter((s) => s.f !== f); }); if (this.seen.length > 5) this.drop(this.seen.shift()!.f); return f;
   }
-  forget() { this.seen = []; }
+  private drop(f: Promise<Seeing>) { void f.then((x) => this.k.free(x), () => {}); }
+  forget() { for (const s of this.seen) this.drop(s.f); this.seen = []; }
   private point(f: Seeing, crop: Rect, taps: Tap[]) { const k = this.k.size; return this.k.point(f, taps.map(([x, y]) => [((x - crop[0]) / crop[2]) * k, ((y - crop[1]) / crop[3]) * k]), taps.map((q) => q[2])); }
   private cells(crop: Rect, taps: Tap[], n: number) { return taps.filter((q) => q[2] === 1).map(([x, y]): [number, number] => [((x - crop[0]) / crop[2]) * n, ((y - crop[1]) / crop[3]) * n]); }
 
@@ -100,12 +101,12 @@ export class Cutter {
   async next(v: View, last: Look, crop: Rect): Promise<Look> {
     for (let go = 0; ; go++) {
       const f = await this.k.see(v.grab(crop, this.k.size)), r = await this.k.next(f), g: Grid = { rect: crop, n: r.side, v: r.mask };
-      if (!r.visible) { await this.k.keep(f, r); return { ...this.look(v, crop, r, new Float32Array(r.mask.length).fill(-12)), seen: false }; }
+      if (!r.visible) { await this.k.keep(f, r); this.k.free(f); return { ...this.look(v, crop, r, new Float32Array(r.mask.length).fill(-12)), seen: false }; }
       // Where the thing should be by now, from how the picture moved since the last look.
       let sent: Grid | null = null, now = greyOf(v.grab(last.crop, FINE), FINE);
       if (last.seen) { const from = resample(last.grid, last.crop, FINE); sent = { rect: last.crop, n: FINE, v: carry(from.v, flow(steps(now), last.grey, around([from.v], FINE, 16))) }; }
       const raw = tidy(g.v, g.n, { before: sent, here: crop }); g.v = shares(raw); const b = boundsOf(g);
-      if (b && go < 1 && !this.fits(crop, b, 0.02)) { crop = this.window(b); continue; } // it reached the rim: once more with more room
+      if (b && go < 1 && !this.fits(crop, b, 0.02)) { crop = this.window(b); this.k.free(f); continue; } // it reached the rim: once more with more room
       let sure = r.sure;
       if (sent) {
         const e = resample(sent, crop, g.n); let both = 0, any = 0; for (let i = 0; i < e.v.length; i++) { both += Math.min(e.v[i], g.v[i]); any += Math.max(e.v[i], g.v[i]); }
@@ -113,7 +114,7 @@ export class Cutter {
         // Steady: small differences to the outline that came along are mostly the model's own trembling.
         for (let i = 0; i < e.v.length; i++) { const d = Math.abs(e.v[i] - g.v[i]); if (d < 0.45) g.v[i] += (e.v[i] - g.v[i]) * 0.4 * (1 - d / 0.45); }
       }
-      now = greyOf(v.grab(crop, FINE), FINE); await this.k.keep(f, { ...r, mask: raw }); return { grid: g, sure, seen: true, crop, grey: steps(now) };
+      now = greyOf(v.grab(crop, FINE), FINE); await this.k.keep(f, { ...r, mask: raw }); this.k.free(f); return { grid: g, sure, seen: true, crop, grey: steps(now) };
     }
   }
   /**
