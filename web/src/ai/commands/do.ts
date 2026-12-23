@@ -234,7 +234,7 @@ export const HANDLERS: Handler = {
   lookAll: (p, _o, e) => { const c = only(pick(p, { who: 'this' }, e, 'one', pic), NOPIC)[0], cs = mainTrack(p).clips.filter((q) => q.id !== c.id && pic(q)); if (!cs.length) throw new No('There is no other clip.'); let n = 0; for (const q of cs) if (pasteLook(structuredClone(c), q, ['colour', 'effect'])) n++; if (!n) throw new No('All clips already look like this one.'); return `Put the look of this clip on ${count(n, 'other clip')}`; },
   motionBlur: (p, o, e, part) => { const cs = only(targets(p, o.on, e, part, seen), NOPIC); for (const c of cs) if (o.amount > 0.01) c.motion = o.amount; else delete c.motion; return o.amount ? `Motion blur ${pc(o.amount)}${where(p, cs)}. It shows where something moves` : `No motion blur${where(p, cs)}`; },
   cutout: (p, o, e, part) => {
-    const cs = only(targets(p, o.on, e, part, pic), NOPIC); for (const c of cs) { c.cutout = true; delete c.matte; } if (o.behind === 'blur') p.bg = { ...p.bg, type: 'blur' }; else if (o.behind) p.bg = { ...p.bg, type: 'color', color: o.behind };
+    const cs = only(targets(p, o.on, e, part, pic), NOPIC); for (const c of cs) c.cutout = true; if (o.behind === 'blur') p.bg = { ...p.bg, type: 'blur' }; else if (o.behind) p.bg = { ...p.bg, type: 'color', color: o.behind };
     return o.behind === 'blur' ? `Blurred what is behind the person${where(p, cs)}` : `Took out the background${where(p, cs)}${o.behind ? ' and put a colour there' : ''}`;
   },
   chroma: (p, o, e, part) => { const cs = only(targets(p, o.on, e, part, pic, 'one'), NOPIC); for (const c of cs) c.chroma = { ...c.chroma, on: true, color: o.color === 'blue' ? '#0000ff' : '#00ff00' }; return `Took out the ${o.color === 'blue' ? 'blue' : 'green'} screen${where(p, cs)}`; },

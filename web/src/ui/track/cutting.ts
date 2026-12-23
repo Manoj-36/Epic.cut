@@ -47,6 +47,7 @@ export const weakOf = (c: Clip) => (c.matte ? marksIn(c, (unsure.get(c.matte) ??
 
 // ---------- setting points ----------
 
+let shown: { at: Taps; t: number; prior: string | undefined } | null = null; // the question the outline in view answers
 const drafts = new Map<string, { pts: Points; from: Taps[] }>(); // left without finishing, for coming back
 /** While points are set the engine shows the bare picture: whole, upright and without any look. */
 const bare = (id: string) => (p: Project): Project => {
@@ -85,10 +86,10 @@ export const look = async () => {
     for (;;) {
       const c = clipNow(id), a = c && assetOf(get().project, c); if (!c || !a || s.id !== id) return;
       const t = timeIn(c), pts = s.pts, at = hereOf(c), still = () => { const q = clipNow(id); return s.id === id && s.pts === pts && !!q && Math.abs(timeIn(q) - t) < 1e-3; };
-      if (at) {
+      if (at && s.seen && shown?.at === at && shown.t === t && shown.prior === c.matte) { /* already in view */ } else if (at) {
         const other = pts.marks.filter((m) => m !== at), old = c.matte && correcting(at) ? player.blobs.get(c.matte) : undefined; // one tap then changes what is kept there already
         const r = await ask({ type: 'peek', from: footage(a), at, size: size(), ...(old ? { prior: { matte: old } } : at !== pts.marks[0] ? { prior: { marks: other } } : {}) }, stage);
-        if (s.id !== id) return; if (r.type === 'peeked' && (still() || (hereOf(c) && Math.abs(timeIn(clipNow(id)!) - t) < 1e-3))) say({ seen: { ...outlineOf(r), t }, ran: r.ran, fetch: null });
+        if (s.id !== id) return; if (r.type === 'peeked' && (still() || (hereOf(c) && Math.abs(timeIn(clipNow(id)!) - t) < 1e-3))) { shown = { at, t, prior: c.matte }; say({ seen: { ...outlineOf(r), t }, ran: r.ran, fetch: null }); }
       } else if (!pts.marks.length && !pts.past.length && s.guess === 'no') {
         say({ guess: 'looking', seen: null }); let taps: Taps['taps'] = [];
         try { const r = await ask({ type: 'suggest', from: footage(a), t }, stage); if (r.type === 'suggested') taps = r.taps; } catch (e) { if ((e as Error).message === 'cancelled') return; } // without a suggestion a tap does it

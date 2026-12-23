@@ -1,7 +1,7 @@
 // The picture while points are set for a cut-out: large, with what is kept left bright (or on a checker, black or white),
 // numbered points, a loupe over the finger, and zoom with two fingers or the wheel. It lies over the whole stage and draws
 // from one still of the clip, so a tap or a pinch never waits for the video engine.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { type Clip, assetOf, clamp } from '../../core/model.ts';
 import { Btn } from '../kit.tsx';
 import { isPhone, tick } from '../phone.ts';
@@ -27,8 +27,8 @@ const Points = ({ c }: { c: Clip }) => {
   const root = useRef<HTMLDivElement>(null), cv = useRef<HTMLCanvasElement>(null), lens = useRef<HTMLCanvasElement>(null), box = useRef<HTMLDivElement>(null), rim = useRef<HTMLDivElement>(null);
   const { pts, tool, sel, seen, ground, busy, fetch, guess } = useCut((q) => q), t = useTime(), playing = usePlaying(), a = assetOf(get().project, c)!, [zoomed, setZoomed] = useState(false);
   const at = timeIn(c, t), here = hereOf(c), nums = numbered(here), frame = frameOf(here), chosen = nums.find((q) => q.i === sel), fresh = !!seen && Math.abs(seen.t - at) < tolOf(c);
-  const me = useRef<{ v: View; W: number; H: number; pic: HTMLCanvasElement | null; first: HTMLCanvasElement | null; cover: HTMLCanvasElement | null; line: Path2D | null; ask: () => void; zoom: (k: number, x?: number, y?: number) => void } | null>(null);
-  me.current ??= { v: { z: 1, cx: a.width / 2, cy: a.height / 2 }, W: 1, H: 1, pic: null, first: grab(), cover: null, line: null, ask: () => {}, zoom: () => {} };
+  const me = useRef<{ v: View; W: number; H: number; pic: HTMLCanvasElement | null; first: HTMLCanvasElement | null; cover: HTMLCanvasElement | null; line: Path2D | null; ask: () => void; dots: () => void; zoom: (k: number, x?: number, y?: number) => void } | null>(null);
+  me.current ??= { v: { z: 1, cx: a.width / 2, cy: a.height / 2 }, W: 1, H: 1, pic: null, first: grab(), cover: null, line: null, ask: () => {}, dots: () => {}, zoom: () => {} };
 
   // The still. Only the last wanted one matters.
   useEffect(() => {
@@ -45,6 +45,7 @@ const Points = ({ c }: { c: Clip }) => {
   useEffect(() => { const m = me.current!; m.cover = fresh ? coverOf(seen, a.width, a.height, ground) : null; m.ask(); }, [seen, fresh, ground, a]);
   useEffect(() => { const m = me.current!; m.line = fresh ? lineOf(seen) : null; m.ask(); }, [seen, fresh, a]);
   useEffect(() => { me.current!.ask(); });
+  useLayoutEffect(() => { me.current!.dots(); }); // a new dot is in its place from its first moment
 
   useEffect(() => {
     const e = root.current!, m = me.current!; let raf = 0;
@@ -60,11 +61,13 @@ const Points = ({ c }: { c: Clip }) => {
     const draw = () => {
       raf = 0; const v = cv.current; if (!v) return; const d = Math.min(isPhone() ? 2 : 3, devicePixelRatio || 1), w = Math.round(m.W * d), h = Math.round(m.H * d); if (v.width !== w || v.height !== h) { v.width = w; v.height = h; }
       scene(v.getContext('2d')!, m.W, m.H, k0() * m.v.z, m.v.cx, m.v.cy, d);
-      const l = hereOf(clipNow(c.id) ?? c)?.taps ?? []; for (const b of e.querySelectorAll<HTMLElement>('[data-i]')) { const q = l[+b.dataset.i!]; if (q) { const [X, Y] = toScreen(q[0], q[1]); b.style.transform = `translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`; } }
-      const f = frameOf({ t: 0, taps: l }); if (rim.current && f) { const [x0, y0] = toScreen(f[0], f[1]), [x1, y1] = toScreen(f[2], f[3]); edgeOf(rim.current, x0, y0, x1, y1); }
-      if (finger) magnify(finger[0], finger[1]);
+      m.dots(); if (finger) magnify(finger[0], finger[1]);
     };
     const edgeOf = (b: HTMLElement, x0: number, y0: number, x1: number, y1: number) => { Object.assign(b.style, { left: `${Math.min(x0, x1)}px`, top: `${Math.min(y0, y1)}px`, width: `${Math.abs(x1 - x0)}px`, height: `${Math.abs(y1 - y0)}px` }); };
+    m.dots = () => {
+      const l = hereOf(clipNow(c.id) ?? c)?.taps ?? []; for (const b of e.querySelectorAll<HTMLElement>('[data-i]')) { const q = l[+b.dataset.i!]; if (q) { const [X, Y] = toScreen(q[0], q[1]); b.style.transform = `translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`; } }
+      const f = frameOf({ t: 0, taps: l }); if (rim.current && f) { const [x0, y0] = toScreen(f[0], f[1]), [x1, y1] = toScreen(f[2], f[3]); edgeOf(rim.current, x0, y0, x1, y1); }
+    }; m.dots();
     m.ask = () => { if (!raf) raf = requestAnimationFrame(draw); };
     const hold = () => { const v = m.v, k = k0() * v.z, rx = Math.max(0, a.width / 2 - m.W / 2 / k + 24 / k), ry = Math.max(0, a.height / 2 - m.H / 2 / k + 24 / k); if (v.z <= 1.001) { v.z = 1; v.cx = a.width / 2; v.cy = a.height / 2; } else { v.cx = clamp(v.cx, a.width / 2 - rx, a.width / 2 + rx); v.cy = clamp(v.cy, a.height / 2 - ry, a.height / 2 + ry); } setZoomed(v.z > 1.001); m.ask(); };
     /** Zooms so that the place under (x, y) stays there. */
@@ -91,7 +94,7 @@ const Points = ({ c }: { c: Clip }) => {
       try { e.setPointerCapture(v.pointerId); } catch { /* the pointer already left */ } on.set(v.pointerId, p);
       if (on.size === 2) { if (g?.how === 'move' && g.far) say({ pts: closeStep(cutState().pts) }); g = null; point(null); if (box.current) box.current.style.display = 'none'; const [A, B] = [...on.values()]; pinch = { d: Math.max(20, Math.hypot(A[0] - B[0], A[1] - B[1])), z: m.v.z, x: (A[0] + B[0]) / 2, y: (A[1] + B[1]) / 2 }; return; }
       if (v.button === 1 || v.button === 2) { g = { how: 'pan', x: p[0], y: p[1], i: -1, far: false, name: '', touch }; return; } if (v.button) return;
-      const reach = touch ? 21 : 13, hit = numbered(hereOf(q)).map((n) => ({ i: n.i, d: Math.hypot(...((s) => [s[0] - p[0], s[1] - p[1]])(toScreen(n.x, n.y))) })).filter((n) => n.d < reach).sort((x, y) => x.d - y.d)[0];
+      const reach = touch ? 17 : 12, hit = numbered(hereOf(q)).map((n) => ({ i: n.i, d: Math.hypot(...((s) => [s[0] - p[0], s[1] - p[1]])(toScreen(n.x, n.y))) })).filter((n) => n.d < reach).sort((x, y) => x.d - y.d)[0];
       g = { how: hit ? 'move' : cutState().tool === 'frame' ? 'frame' : 'tap', x: p[0], y: p[1], i: hit?.i ?? -1, far: false, name: `drag${++drags}`, touch }; if (touch) point(p);
     };
     const move = (v: PointerEvent) => {
