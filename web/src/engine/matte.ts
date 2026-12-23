@@ -35,7 +35,8 @@ class Writer {
 }
 class Taker {
   private code = 0; private range = 0xffffffff; private at = 0; private p = fresh();
-  constructor(private d: Uint8Array) { for (let i = 0; i < 4; i++) this.code = ((this.code << 8) | this.next()) >>> 0; }
+  private d: Uint8Array;
+  constructor(d: Uint8Array) { this.d = d; for (let i = 0; i < 4; i++) this.code = ((this.code << 8) | this.next()) >>> 0; }
   private next() { return this.at < this.d.length ? this.d[this.at++] : 0; }
   bit(c: number): number {
     const q = this.p[c], bound = (this.range >>> 11) * q; let b = 0;
