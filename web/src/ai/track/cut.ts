@@ -31,8 +31,6 @@ export interface Marked extends Look { minds: Memory[]; learn: () => Promise<Mem
 const most = (a: Float32Array[]) => { const m = Float32Array.from(a[0]); for (const b of a.slice(1)) for (let i = 0; i < m.length; i++) if (b[i] > m[i]) m[i] = b[i]; return m; };
 const count = (m: Float32Array) => { let n = 0; for (const v of m) if (v > 0) n++; return n; };
 
-/** How much two outlines over the same place are the same. */
-const same = (a: Float32Array, b: Float32Array) => { let both = 0, any = 0; for (let i = 0; i < a.length; i++) { both += Math.min(a[i], b[i]); any += Math.max(a[i], b[i]); } return any ? both / any : 0; };
 export class Cutter {
   private k: Cutout; private W: number; private H: number;
   private seen: { key: string; crop: Rect; f: Promise<Seen> }[] = [];
@@ -142,19 +140,12 @@ export class Cutter {
 
   /** Makes a mark the thing to follow. `fresh`: nothing from before counts. */
   begin(m: Marked, fresh: boolean) { const old = fresh ? [] : this.things; this.things = m.minds.map((x, i) => { const t = new Thing(); t.marked = [...(old[i]?.marked ?? []), x].slice(-3); return t; }); }
-  /** A quicker look at a picture between two others: the outline that was carried there is shown to the model, which only sets it right. Nothing is searched for and nothing remembered. Null when that does not fit, so that the picture needs a real look. */
-  private async check(v: View, sent: Grid, crop: Rect, seen?: Promise<Seen>): Promise<Look | null> {
-    const n = this.k.side, e = resample(sent, crop, n), b = boundsOf(e); if (!b || this.things.length > 1) return null;
-    const f = await (seen ?? this.k.see(v.grab(crop, this.k.size))), m = numbers(e), taps: Tap[] = [[b[0], b[1], 2], [b[2], b[3], 3], ...this.sure(m, n, crop, [-1e6, -1e6, 0])], first = await this.tap(f, crop, taps, m), r = await this.tap(f, crop, taps, first.mask); this.k.free(f);
-    const g: Grid = { rect: crop, n, v: shares(tidy(r.mask, n, { before: sent, here: crop })) }, like = same(e.v, g.v); if (r.score <= 0 || like < 0.7) return null;
-    return { grid: g, sure: r.sure, seen: true, crop, grey: this.greys(v, crop), like, off: apart(e.v, g.v, n), parts: [r.mask] };
-  }
-  /** Looks for the thing in one more picture. `part`: only a part of the picture is there. */
+  /** Looks for the thing in one more picture. `part`: a picture between two others, of which only a part is there. It is not remembered: what is remembered lies evenly in time. */
   async next(v: View, last: Look, crop: Rect, part = false, o: { seen?: Promise<Seen>; sent?: Grid | null } = {}): Promise<Look> {
     const n = this.k.side, turn = ++this.turn;
     for (let go = 0; ; go++) {
       const f = await (o.seen && !go ? o.seen : this.k.see(v.grab(crop, this.k.size))), all: Answer[] = []; for (const t of this.things) all.push(await this.k.next(f, t)); const [r] = all;
-      const keep = async (from?: Float32Array) => { for (const [i, t] of this.things.entries()) { const a = all[i]; if (from) for (let q = 0; q < n * n; q++) if (from[q] <= -11.9 && a.mask[q] > from[q]) a.mask[q] = from[q]; await this.k.keep(f, t, a, turn); } this.k.free(f); };
+      const keep = async (from?: Float32Array) => { if (!part) for (const [i, t] of this.things.entries()) { const a = all[i]; if (from) for (let q = 0; q < n * n; q++) if (from[q] <= -11.9 && a.mask[q] > from[q]) a.mask[q] = from[q]; await this.k.keep(f, t, a, turn); } this.k.free(f); };
       // Out of the window at once: before it counts as gone, the whole picture is searched.
       if (r.score <= 0 && !part && go < 1 && last.seen && (crop[2] < this.W - 1 || crop[3] < this.H - 1)) { crop = this.whole(); this.k.free(f); continue; }
       if (r.score <= 0) { await keep(); return this.look(v, crop, r, new Float32Array(n * n).fill(-12), all.map((a) => a.mask)); }
@@ -229,7 +220,7 @@ export class Cutter {
     const half = wait.length >> 1, n = this.fine, nearest = (most: number) => { for (const w of wait) { const x = Math.abs(t[w.i] - t[ia]) < Math.abs(t[ib] - t[w.i]) ? a : b; put(w.i, pack(x.grid, t[w.i], x.seen ? Math.min(most, x.sure) : -1)); } };
     if ((a.seen || b.seen) && (wait.length > this.gap || (unsure && wait.length > 1))) {
       const w = wait[half], base = a.seen ? a : b, sent = trail.length ? this.sent(a.crop, trail[half]) : null, ready = base.crop.every((x, i) => Math.abs(x - mids.crop[i]) < 0.5) ? mids.f.get(w.i) : undefined; if (ready) mids.f.delete(w.i);
-      const m = (b.seen && sent && (await this.check(w, sent, base.crop, ready))) || (await this.next(w, base, base.crop, true, { sent })); this.looks++;
+      const m = await this.next(w, base, base.crop, true, { sent, seen: ready }); this.looks++;
       if (!m.seen && a.seen && b.seen) { nearest(0.3); return; } // both sides have it, so it is only out of what was kept of this picture
       put(w.i, pack(m.grid, t[w.i], m.seen ? m.sure : -1));
       const odd = (x: Look, y: Look) => x.seen !== y.seen; await this.fill(a, m, wait.slice(0, half), greys, trail, ia, w.i, t, put, odd(a, m) || (m.off ?? 0) > this.doubt || (m.like ?? 1) < 0.72, w, mids);
