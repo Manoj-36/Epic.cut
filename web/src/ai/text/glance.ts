@@ -9,13 +9,13 @@ export interface Glance { text: string; conf: number; from: number; to: number; 
 /** A small grey picture. */
 export interface Still { t: number; w: number; h: number; y: Uint8Array }
 
-/** Where the marks of `s` in picture `a` are in picture `b`, or null if they are not there. */
-const spot = (a: Still, s: Sight, b: Still): Sight | null => {
+/** Where the marks of `s` in picture `a` are in picture `b`, looked for around `near`, or null if they are not there. */
+const spot = (a: Still, s: Sight, b: Still, near: Sight): Sight | null => {
   const k = a.w, x0 = Math.max(0, Math.round((s.x - s.w / 2) * k)), x1 = Math.min(a.w, Math.round((s.x + s.w / 2) * k)), y0 = Math.max(0, Math.round((s.y - s.h / 2) * k)), y1 = Math.min(a.h, Math.round((s.y + s.h / 2) * k)), hop = (x1 - x0) * (y1 - y0) > 2400 ? 2 : 1; if (x1 - x0 < 5 || y1 - y0 < 5) return null;
-  const R = Math.max(2, Math.min(6, Math.round(s.h * k * 0.25))); let best = 0, bx = 0, by = 0;
+  const R = Math.max(2, Math.min(6, Math.round(s.h * k * 0.25))); const ox = Math.round((near.x - s.x) * k), oy = Math.round((near.y - s.y) * k); let best = 0, bx = 0, by = 0;
   const at = (dx: number, dy: number) => { let n = 0, p = 0, q = 0, pp = 0, qq = 0, pq = 0; for (let y = y0; y < y1; y += hop) { const Y = y + dy; if (Y < 0 || Y >= b.h) continue; for (let x = x0; x < x1; x += hop) { const X = x + dx; if (X < 0 || X >= b.w) continue; const u = a.y[y * a.w + x], v = b.y[Y * b.w + X]; n++; p += u; q += v; pp += u * u; qq += v * v; pq += u * v; } } const U = pp - (p * p) / n, V = qq - (q * q) / n; if (n * hop * hop < (x1 - x0) * (y1 - y0) * 0.5 || U < n * 90 || V < U * 0.12 || V > U * 5) return 0; return (pq - (p * q) / n) / Math.sqrt(U * V); };
-  for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { const v = at(dx, dy); if (v > best) { best = v; bx = dx; by = dy; } }
-  return best > 0.68 ? { ...s, t: b.t, x: s.x + bx / k, y: s.y + by / k } : null;
+  for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { const v = at(ox + dx, oy + dy); if (v > best) { best = v; bx = ox + dx; by = oy + dy; } }
+  return best > 0.76 ? { ...s, t: b.t, x: s.x + bx / k, y: s.y + by / k } : null;
 };
 
 /** `step`: seconds from one picture to the next. */
@@ -55,7 +55,7 @@ export const glances = (all: Sight[], step: number, spell: (s: string) => string
     if (!/[\p{L}\p{N}]/u.test(win.text)) continue;
     const word = known(win.text), size = win.best[0].h, seen = s.length;
     // Letters can be seen before and after the pictures in which they could be read: half covered, blurred or faint.
-    const shot = (t: number) => stills.findIndex((q) => Math.abs(q.t - t) < step * 0.4); for (const dir of [-1, 1]) for (let q = dir < 0 ? s[0] : s[s.length - 1], i = shot(q.t); i >= 0 && stills[i + dir] && Math.abs(stills[i + dir].t - q.t) < step * 1.5;) { const o = spot(stills[i], q, stills[i + dir]); if (!o) break; o.text = ''; o.conf = 0; if (dir < 0) s.unshift(o); else s.push(o); q = o; i += dir; }
+    const shot = (t: number) => stills.findIndex((q) => Math.abs(q.t - t) < step * 0.4); for (const dir of [-1, 1]) for (let q = dir < 0 ? s[0] : s[s.length - 1], i = shot(q.t), q0 = q, i0 = i; i >= 0 && stills[i + dir] && Math.abs(stills[i + dir].t - q.t) < step * 1.5;) { const o = spot(stills[i0], q0, stills[i + dir], q); if (!o) break; o.text = ''; o.conf = 0; if (dir < 0) s.unshift(o); else s.push(o); q = o; i += dir; }
     // Few letters or few pictures ask for a surer reading.
     if (conf < (n < 2 ? 0.9 : n < 3 ? 0.85 : 0.75) || seen < (n > 4 && conf > 0.9 && word > 0.95 && (s.length > 1 || n > 5) ? 1 : n < 3 ? cnt(4) : win.v > 0.9 ? 2 : cnt(3))) continue;
     if (word < 0.6 && !/\d/.test(win.text) && (seen < cnt(5) || conf < 0.9 || (seen < cnt(8) && conf < 0.95))) continue;

@@ -164,8 +164,11 @@ export class TextStudy {
       return pair.latin(x, w);
     };
     const W = Math.round(Math.min(960, Math.sqrt(300000 / (F[0].h / F[0].w))) / 2) * 2, fine = this.slow ? 1 / 8 : 1 / 10, sights: Sight[] = [], stills: Still[] = []; let last: Frame | null = null, was: Sight[] = [], kept: { l: Line; c: Patch; s: Sight }[] = [];
-    for (const [a, z, step] of [...wide.map((q) => [...q, fine]), ...rest.map((q) => [...q, 0.2])].sort((p, q) => p[0] - q[0])) for (let n = Math.ceil(a / step); n * step < z; n++) {
-      stop(); tell((n * step / this.o.duration) * 0.9); const t = n * step, p = await this.alone(() => more(t + 0.002, W)); if (!p) continue; const f = frameOf(p, t); if (step === fine) stills.push(half(f));
+    const plan = [...wide.map((q) => [...q, fine]), ...rest.map((q) => [...q, 0.2])].sort((p, q) => p[0] - q[0]).flatMap(([a, z, step]) => { const o: { t: number; step: number }[] = []; for (let n = Math.ceil(a / step); n * step < z; n++) o.push({ t: n * step, step }); return o; });
+    // The next picture is fetched while this one is being read.
+    const fetch = (k: number) => (k < plan.length ? this.alone(async () => { const p = await more(plan[k].t + 0.002, W); return p && frameOf(p, plan[k].t); }) : Promise.resolve(null)); let ahead = fetch(0);
+    for (const [k, { t, step }] of plan.entries()) {
+      stop(); tell((t / this.o.duration) * 0.9); const f = await ahead; ahead = fetch(k + 1); ahead.catch(() => {}); if (!f) continue; if (step === fine) stills.push(half(f));
       let d = 0; if (last && last.w === f.w) for (let i = 0; i < f.y.length; i += 37) d += Math.abs(f.y[i] - last.y[i]) > 9 ? 1 : 0; // nothing moved: what was read a moment ago still holds
       if (last && d < f.y.length / 37 * 0.0015) { for (const q of was) sights.push({ ...q, t }); continue; } last = f;
       const { lines } = await nets.find(f, this.slow ? f.w * 0.75 : f.w, 0, f.h); was = [];
@@ -204,7 +207,9 @@ export class TextStudy {
     for (const [a, l] of mates) if (l.length === 1 && [...mates.values()].filter((q) => q[0] === l[0]).length === 1 && !a.text.includes('\n') && !a.path && inside(l[0].from) && inside(l[0].to - 0.05) && a.end - a.start < 2.5 && Math.abs(a.start - l[0].from) < 1) { const g = l[0]; if (Math.abs(a.start - g.from) > 0.05) { a.start = g.from; a.animIn = ''; } if (Math.abs(a.end - g.to) > 0.05) { a.end = g.to; a.animOut = ''; } }
     // Among quick words the pictures read one by one lead: words, place and times are theirs, and only the kind of letters comes from the way above.
     const led = new Map<Glance, FoundText>(), quickOne = (g: Glance) => inside(g.from + 0.05) && inside(g.to - 0.05), said = (a: FoundText, g: Glance) => Math.max(...a.text.split('\n').map((q) => 1 - unlike(q, g.text)));
-    for (const g of found) if (quickOne(g) && !fresh.includes(g)) { const l = [...mates].filter(([, q]) => q.includes(g)).map(([a]) => ({ a, v: said(a, g) + Math.max(0, lap(a, g)) / (Math.max(a.end, g.to) - Math.min(a.start, g.from)) })).sort((p, q) => q.v - p.v), a = l[0]?.a; if (!a || (mates.get(a)!.length === 1 && a.end - a.start > 2.5)) continue; led.set(g, a); }
+    // The same words set anew several times in one place, each time in another kind of letters, are one word to the quick reading. The way above tells them apart.
+    const inTurns = (g: Glance) => { const l = [...mates].filter(([a, q]) => q.includes(g) && said(a, g) > 0.7).map(([a]) => a).sort((p, q) => p.start - q.start); return l.some((a, i) => i > 0 && a.start > l[i - 1].end - 0.05); };
+    for (const g of found) if (quickOne(g) && g.to - g.from < 1.6 && !inTurns(g) && !fresh.includes(g)) { const l = [...mates].filter(([, q]) => q.includes(g)).map(([a]) => ({ a, v: said(a, g) + Math.max(0, lap(a, g)) / (Math.max(a.end, g.to) - Math.min(a.start, g.from)) })).sort((p, q) => q.v - p.v), a = l[0]?.a; if (!a || (mates.get(a)!.length === 1 && a.end - a.start > 2.5)) continue; led.set(g, a); }
     for (const [a, l] of mates) if (l.length && l.every((g) => led.has(g)) && l.reduce((v, g) => v + plain(g.text).length, 0) > plain(a.text).length * 0.6) { const k = out.indexOf(a); if (k >= 0) out.splice(k, 1); } else for (const g of l) led.delete(g);
     fresh.push(...led.keys());
     const inZone = (a: FoundText) => wide.some(([p, z]) => a.start > p + 0.1 && a.end < z - 0.1);
