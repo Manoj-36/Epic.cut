@@ -59,7 +59,7 @@ if __name__ == '__main__':
         m = parts.load(name, S); k = parts.constants(m, S)
         I, P, R, A = parts.Image(m), parts.Point(m), parts.Remember(m, S), parts.Attend(m, S)
         f = I(torch.randn(1, 3, S, S))
-        save(I, (torch.randn(1, 3, S, S),), out + '/encoder.onnx', ['pixels'], ['feats0', 'feats1', 'feats2'])
+        save(I, (torch.randn(1, 3, S, S),), out + '/encoder.onnx', ['pixels'], ['feats0', 'feats1', 'feats2'], {'pixels': {2: 'size', 3: 'size'}} if name == 'edge' else None)   # EdgeTAM's encoder is the same file at every size
         pt = (torch.rand(1, 1, 3, 2) * S, torch.tensor([[[1, 0, 1]]], dtype=torch.int32), torch.zeros(1, 1, 4 * g, 4 * g), torch.zeros(1), torch.zeros(1))
         save(P, (*f, *pt), out + '/decoder.onnx', ['feats0', 'feats1', 'feats2', 'points', 'labels', 'prior', 'use_prior', 'multi'], ['mask', 'iou', 'score', 'pointer'], {'points': {2: 'n'}, 'labels': {2: 'n'}})
         r = P(*f, *pt)

@@ -2,10 +2,15 @@
 // Works with onnxruntime-web (WebGPU or WASM) and any of the model folders of cutout/v2 (README there; docs/cutout.md).
 //   see(pixels)            the heavy part, once per picture
 //   tap(seen, marks...)    only the small decoder: any number of points, so every further tap is cheap
-//   next(seen)             a picture without marks, found from memory
-//   keep(seen, result, t)  what later pictures remember of this one
+//   next(seen, thing)      a picture without marks, found from memory
+//   keep(seen, thing, result, t) what later pictures remember of this one
+// Things that hang apart from the main object (a stick, a bag on a strap) are followed as a second Thing: they share see(),
+// and the outlines are joined at the end (the larger score wins). As part of the main object they get lost after a few pictures.
 // Everything here is in window pixels (0..size); Window below says which part of the picture the window shows.
 const MEAN = [0.485, 0.456, 0.406], STD = [0.229, 0.224, 0.225], PTRS = 16;
+
+/** The memory of one followed object: pictures marked by hand and the last ones that were followed. */
+export class Thing { marked = []; past = []; }
 
 export class Cutout {
   /** load(name) returns the bytes of a file of the model folder. `memory` = how many earlier pictures are looked at (2 to 7). */
@@ -13,13 +18,14 @@ export class Cutout {
     const c = new Cutout(); c.ort = ort;
     c.k = JSON.parse(new TextDecoder().decode(await load('constants.json')));
     c.size = c.k.size; c.side = c.size / 4; c.memory = memory ?? c.k.memory ?? 7;
-    const open = async (name) => ort.InferenceSession.create(await load(name + '.onnx'), options);
-    c.encoder = await open('encoder'); c.decoder = await open('decoder');
-    c.remember = await open('memory-encoder'); c.attend = await open('memory-attention');
+    // what only another model reads stays on the graphics card
+    const gpu = JSON.stringify(options.executionProviders ?? '').includes('webgpu') ? { preferredOutputLocation: 'gpu-buffer' } : {};
+    const open = async (name, more) => ort.InferenceSession.create(await load(name + '.onnx'), { ...options, ...more });
+    c.encoder = await open('encoder', { ...gpu, freeDimensionOverrides: { size: c.size } }); c.decoder = await open('decoder');
+    c.remember = await open('memory-encoder'); c.attend = await open('memory-attention', gpu);
     c.none = c.#t(new Float32Array(c.side * c.side), [1, 1, c.side, c.side]);
-    c.reset(); return c;
+    return c;
   }
-  reset() { this.marked = []; this.past = []; }
   async release() { for (const s of [this.encoder, this.decoder, this.remember, this.attend]) await s.release(); }
   #t(data, dims, type = 'float32') { return new this.ort.Tensor(type, data, dims); }
 
@@ -36,22 +42,22 @@ export class Cutout {
   free(seen) { for (const k in seen) seen[k].dispose?.(); }
 
   /** points [[x, y]...], labels 1 keep, 0 leave out, 2 and 3 corners of a frame. `prior` = mask of the answer before (or null).
-   *  With `useMemory` a correction on a later picture also knows what was followed so far. */
-  async tap(seen, points, labels, prior = null, useMemory = false) {
-    const feats2 = useMemory && this.marked.length ? await this.#recall(seen) : await this.#fresh(seen);
+   *  Give the `thing` for a correction on a later picture: then the answer also knows what was followed so far. */
+  async tap(seen, points, labels, prior = null, thing = null) {
+    const feats2 = thing?.marked.length ? await this.#recall(seen, thing) : await this.#fresh(seen);
     return this.#decode(seen, feats2, points.flat(), labels, prior, labels.filter((l) => l >= 0).length <= 1);
   }
-  async next(seen) { return this.#decode(seen, await this.#recall(seen), [0, 0], [-1], null, true); }
+  async next(seen, thing) { return this.#decode(seen, await this.#recall(seen, thing), [0, 0], [-1], null, true); }
 
   /** Remember a picture. t = its number in the order of following; byHand = it was marked by a person. */
-  async keep(seen, r, t, byHand = false) {
+  async keep(seen, thing, r, t, byHand = false) {
     const g = this.side;
     const feed = { feats2: seen.feats2, mask: this.#t(r.mask, [1, 1, g, g]), from_click: this.#t(Float32Array.of(byHand ? 1 : 0), [1]) };
     if (this.remember.inputNames.includes('score')) feed.score = this.#t(Float32Array.of(r.score), [1]); // SAM 2.1 only
     const e = await this.remember.run(feed);
     const m = { t, tokens: await e.tokens.getData(true), pos: await e.tokens_pos.getData(true), pointer: r.pointer };
-    if (byHand) { this.marked = this.marked.filter((x) => x.t !== t); this.marked.push(m); }
-    else { this.past.push(m); if (this.past.length >= PTRS) this.past.shift(); }
+    if (byHand) thing.marked = [...thing.marked.filter((x) => x.t !== t), m];
+    else { thing.past.push(m); if (thing.past.length >= PTRS) thing.past.shift(); }
   }
 
   async #fresh(seen) {
@@ -59,11 +65,11 @@ export class Cutout {
     for (let c = 0; c < 256; c++) { const v = this.k.noMem[c]; for (let i = c * n; i < (c + 1) * n; i++) d[i] += v; }
     return this.#t(d, seen.feats2.dims);
   }
-  async #recall(seen) {
-    const { tokens: S, tpos, ptrpos, places, none } = this.k, past = this.past, n = past.length;
-    const pictures = this.marked.map((m) => [0, m]);
+  async #recall(seen, thing) {
+    const { tokens: S, tpos, ptrpos, places, none } = this.k, { marked, past } = thing, n = past.length;
+    const pictures = marked.map((m) => [0, m]);
     for (let o = Math.min(this.memory - 1, n); o >= 1; o--) pictures.push([o, past[n - o]]);
-    const pointers = this.marked.map((m) => [Math.min(n + 1, PTRS - 1), m]);
+    const pointers = marked.map((m) => [Math.min(n + 1, PTRS - 1), m]);
     for (let o = 1; o <= n && o < PTRS; o++) pointers.push([o, past[n - o]]);
     const M = pictures.length * S + pointers.length * 4, mem = new Float32Array(M * 64), pos = new Float32Array(M * 64), at = new Int32Array(M).fill(none);
     let k = 0;
