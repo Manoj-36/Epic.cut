@@ -59,3 +59,26 @@ Stretches with quick words are now read again ten times a second, every picture 
 On the 18 known videos of the first held-out sixth: texts found 88.5 → 92.3%, read without a mistake 73.9 → 79.2%, one thing found that is not there. The study of reel 2 takes about twice as long as before.
 
 Read plainly, picture by picture, 80 of the 96 lines of reel 2 are in the readings complete. So most of what is still missing is lost in joining, not in reading.
+
+### Afternoon: words by their looks, small print whole, lines, layers
+
+The build computer was overloaded (load 8 to 20 on 4 cores) by other work. The runs marked "slow" fell into the reader's mode for weak devices: 8 instead of 10 pictures a second, and a smaller picture to search. The picture part was not measured again; the totals leave it out.
+
+| Part | Reel 1 | Reel 2, normal | Reel 2, slow, last code |
+| --- | --- | --- | --- |
+| Cuts | 94.5 (same) | 96.8 (same) | 96.8 |
+| Transitions | 96.4 (same) | 93.8 (same) | 93.8 |
+| Layers | 100 (same) | 0 → 100 | 100 |
+| Words | 88.2 → 93.8 | 64.4 → 75.2 | 71.8 |
+| Text timing | 83.3 → 86.7 | 57.8 → 62.5 | 53.6 |
+| Text place and size | 86.7 (same) | 62.5 → 67.2 | 62.0 |
+| Text look | 80.0 → 76.7 | 63.4 → 65.2 | 65.1 |
+| Drawn lines | none in it | 50.0 (same) | 52.5 |
+| All, without the picture part | 89.9 → 90.7 | 61.1 → 76.3 | 74.4 |
+
+The normal run of reel 2 was made shortly before the last changes to the reader; the last code has only been measured in slow mode. Its study took 377 and 437 seconds under that load, so nothing can be said about the time yet.
+
+Of the 18 known videos of the first held-out sixth, 12 were read again before time ran out: 11 with the same finds and mistakes as before, 1 better.
+
+Still missing in reel 2: about 25 of 96 lines. Single letters (`i`, `6`), leaning words that overlap (three lines), two- and three-letter words half covered by others, and words that last a tenth of a second.
+
