@@ -24,15 +24,15 @@ class Line {
   ask(m: Asked extends infer A ? (A extends Asked ? Omit<A, 'id'> : never) : never, move: Transferable[] = []) { return new Promise<Told>((ok, no) => { if (this.gone) { no(this.gone); return; } const id = ++this.n; this.open.set(id, { ok, no }); this.w.postMessage({ ...m, id }, move); }); }
   end(e = helper('A helper was closed')) { this.gone ??= e; for (const q of this.open.values()) q.no(e); this.open.clear(); this.w.terminate(); }
 }
-/** `make` starts a worker. The part that sees the pictures is the only one opened with sizes of its own; it gets the first worker, everything else the second. */
-export const farRuntime = (make: () => Side, base: string): { ort: Ort; end: () => void } => {
-  const lines = [new Line(make()), new Line(make())];
+/** `make` starts a worker. The part that sees the pictures is the only one opened with sizes of its own; it gets `eyes` workers, which take the pictures in turn. Everything else shares one more. */
+export const farRuntime = (make: () => Side, base: string, eyes = 1): { ort: Ort; end: () => void } => {
+  const see = Array.from({ length: eyes }, () => new Line(make())), rest = [new Line(make())], end = () => { for (const l of [...see, ...rest]) l.end(); };
   const InferenceSession = { create: async (bytes: Uint8Array, options: object) => {
-    const line = lines['freeDimensionOverrides' in options ? 0 : 1], s = await line.ask({ type: 'open', base, bytes, options }, [bytes.buffer as ArrayBuffer]);
-    return { inputNames: s.inputs!, release: async () => { for (const l of lines) l.end(); }, run: async (feeds: Record<string, Numbers>) => {
+    const lines = 'freeDimensionOverrides' in options ? see : rest, all = await Promise.all(lines.map((line) => line.ask({ type: 'open', base, bytes, options }))); let turn = 0;
+    return { inputNames: all[0].inputs!, release: async () => end(), run: async (feeds: Record<string, Numbers>) => {
       const plain: Record<string, Part> = {}; for (const k in feeds) plain[k] = { type: feeds[k].type, data: feeds[k].data, dims: feeds[k].dims };
-      const r = await line.ask({ type: 'run', session: s.session!, feeds: plain }), out: Record<string, Numbers> = {}; for (const k in r.out) out[k] = new Numbers(r.out[k].type, r.out[k].data, r.out[k].dims); return out;
+      const k0 = turn++ % lines.length, r = await lines[k0].ask({ type: 'run', session: all[k0].session!, feeds: plain }), out: Record<string, Numbers> = {}; for (const k in r.out) out[k] = new Numbers(r.out[k].type, r.out[k].data, r.out[k].dims); return out;
     } };
   } };
-  return { ort: { Tensor: Numbers, InferenceSession, apart: true } as unknown as Ort, end: () => { for (const l of lines) l.end(); } };
+  return { ort: { Tensor: Numbers, InferenceSession, apart: true } as unknown as Ort, end };
 };

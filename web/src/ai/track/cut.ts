@@ -145,7 +145,7 @@ export class Cutter {
   /** A quicker look at a picture between two others: the outline that was carried there is shown to the model, which only sets it right. Nothing is searched for and nothing remembered. Null when that does not fit, so that the picture needs a real look. */
   private async check(v: View, sent: Grid, crop: Rect, seen?: Promise<Seen>): Promise<Look | null> {
     const n = this.k.side, e = resample(sent, crop, n), b = boundsOf(e); if (!b || this.things.length > 1) return null;
-    const f = await (seen ?? this.k.see(v.grab(crop, this.k.size))), m = numbers(e), taps: Tap[] = [[b[0], b[1], 2], [b[2], b[3], 3], ...this.sure(m, n, crop, [-1e6, -1e6, 0])], first = await this.tap(f, crop, taps, this.trust ? m : null), r = await this.tap(f, crop, taps, first.mask); this.k.free(f);
+    const f = await (seen ?? this.k.see(v.grab(crop, this.k.size))), m = numbers(e), taps: Tap[] = [[b[0], b[1], 2], [b[2], b[3], 3], ...this.sure(m, n, crop, [-1e6, -1e6, 0])], first = await this.tap(f, crop, taps, m), r = await this.tap(f, crop, taps, first.mask); this.k.free(f);
     const g: Grid = { rect: crop, n, v: shares(tidy(r.mask, n, { before: sent, here: crop })) }, like = same(e.v, g.v); if (r.score <= 0 || like < 0.7) return null;
     return { grid: g, sure: r.sure, seen: true, crop, grey: this.greys(v, crop), like, off: apart(e.v, g.v, n), parts: [r.mask] };
   }
@@ -173,7 +173,7 @@ export class Cutter {
         let both = 0, any = 0; for (let i = 0; i < e.v.length; i++) { both += Math.min(e.v[i], g.v[i]); any += Math.max(e.v[i], g.v[i]); }
         like = any && free < size * 0.6 ? both / any : 0; off = apart(e.v, g.v, g.n); if (like < 0.6) sure = Math.min(sure, like);
         // Steady: small differences to the outline that came along are mostly the model's own trembling.
-        for (let i = 0; i < e.v.length; i++) { const d = Math.abs(e.v[i] - g.v[i]); if (d < 0.45) g.v[i] += (e.v[i] - g.v[i]) * this.firm * (1 - d / 0.45); }
+        for (let i = 0; i < e.v.length; i++) { const d = Math.abs(e.v[i] - g.v[i]); if (d < 0.45) g.v[i] += (e.v[i] - g.v[i]) * 0.4 * (1 - d / 0.45); }
       }
       const now = greyOf(v.grab(crop, this.fine), this.fine); await keep(raw); return { grid: g, sure, seen: true, crop, grey: steps(now), like, off, parts: all.map((a) => a.mask) };
     }
@@ -191,7 +191,7 @@ export class Cutter {
    * to the next one are read and that one is prepared already (`ahead`), which other workers do at the same time.
    */
   async run(views: AsyncIterable<View>, last: Look, t: number[], end: number, step: () => number, put: (i: number, l: Line) => void, tick: () => void, fix?: (v: View, now: Look) => Promise<Look | null>, stops: number[] = []) {
-    this.place = last.crop; const it = views[Symbol.asyncIterator](); let ease = 1, drift: [number, number] = [0, 0];
+    this.gap = t.length > 1 ? Math.max(1, Math.round(((t.length - 1) / (t[t.length - 1] - t[0])) / 6)) : 1; this.place = last.crop; const it = views[Symbol.asyncIterator](); let ease = 1, drift: [number, number] = [0, 0];
     /** Reads on from picture `from` to the next one to look at. The window seldom moves, so the present one is a good guess for it. */
     const leg = async (from: number, crop: Rect) => {
       const way = Math.sign(end - from) || 1, stop = stops.find((s) => (s - from) * way > 0), goal = Math.min(...[from + way * Math.max(1, Math.round(step() * ease)), end, ...(stop === undefined ? [] : [stop])].map((x) => x * way)) * way, wide = grown(crop, this.W, this.H), side = Math.round(this.k.size * Math.min(1.3, wide[3] / crop[3])), wait: View[] = [];
@@ -213,7 +213,7 @@ export class Cutter {
         const fixed = await fix?.(v, look), like = last.seen && look.seen ? look.like ?? 1 : last.seen === look.seen ? 1 : 0, off = like ? look.off ?? 0 : 0;
         await this.fill(last, look, wait, greys, trail, from, v.i, t, put, like < 0.72 || off > this.doubt, v, { crop: g.crop, f: g.mids }); for (const f of g.mids.values()) void f.then((x) => this.k.free(x), () => {}); if (fixed) look = fixed;
         // Calm stretches need fewer looks, quick ones more.
-        ease = like > 0.93 && off < this.doubt * 0.6 ? Math.min(2, ease * 1.2) : like < 0.84 || off > this.doubt ? Math.max(0.7, ease * 0.75) : ease + (1 - ease) * 0.3;
+        ease = like > 0.93 && off < this.doubt * 0.6 ? Math.min(1.5, ease * 1.2) : like < 0.8 ? Math.max(0.7, ease * 0.75) : ease + (1 - ease) * 0.3;
         const e = look.seen ? boundsOf(look.grid) : null; drift = b && e ? [(e[0] + e[2] - b[0] - b[2]) / 2 / far, (e[1] + e[3] - b[1] - b[3]) / 2 / far] : [0, 0]; // it will likely go on like that
         put(v.i, pack(look.grid, t[v.i], look.seen ? look.sure : -1)); last = look; this.place = look.crop; from = v.i; tick(); this.spent += performance.now() - a0; if (from === end) break;
         now = more ?? go(from, guess());
@@ -221,9 +221,8 @@ export class Cutter {
     } finally { void it.return?.(); }
   }
   ahead = false; // whether other workers do the looking, so that the next picture can be prepared meanwhile
-  trust = 0; firm = 0.4;
-  gap = 5; // how many pictures in a row may do without any look of their own
-  doubt = 0.3; // how much of a small patch may differ between an outline that was carried along and the model's own, before the pictures between are looked at too
+  private gap = 5; // how many pictures in a row may do without any look of their own: a sixth of a second
+  doubt = 0.45; // how much of a small patch may differ between an outline that was carried along and the model's own, before the pictures between are looked at too
   /** Outlines for the pictures between two looks. Both are carried to each picture, and where they differ the nearer and better fitting one counts more. Where the way from one to the other was not clear, the picture in the middle is looked at as well. */
   private async fill(a: Look, b: Look, wait: View[], greys: Grey[][], trail: Carried[], ia: number, ib: number, t: number[], put: (i: number, l: Line) => void, unsure: boolean, end: View, mids: { crop: Rect; f: Map<number, Promise<Seen>> }) {
     if (!wait.length) return;
