@@ -71,3 +71,7 @@ input.px-word { border: 0; max-width: 100%; background: var(--bg); box-shadow: 0
   .px-word { min-height: 44px; min-width: 40px; padding: 10px 6px; } .px-langs button { min-height: 60px; }
   .px-tabs button { min-height: 48px; } .px-over { width: 40px; height: 40px; } .px-dot { width: 34px; height: 34px; } .px-cats button { height: 40px; } .px-find, .px-in, .px-field input { height: 42px; } .px select { height: 40px; } .px-keys { height: 46px; } .px-assets { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); } .px .tabs button { height: 44px; padding: 0 13px; }
 }
+.px-texts { list-style: none; margin: 0; padding: 0 0 12px; display: grid; gap: 6px; }
+.px-text { display: grid; grid-template-columns: 66px minmax(0, 1fr) 44px; gap: 4px; align-items: center; border-radius: var(--r2); background: var(--raised); } .px-text.on { box-shadow: inset 0 0 0 1.5px var(--hot); }
+.px-text > button { min-height: 44px; min-width: 44px; border: 0; background: none; color: var(--dim); } .px-text > button:first-child { display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.px-text textarea { width: 100%; min-height: 44px; padding: 11px 6px; border: 0; background: none; color: inherit; font-size: 16px; line-height: 1.35; resize: none; field-sizing: content; }

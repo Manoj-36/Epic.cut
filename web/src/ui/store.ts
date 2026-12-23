@@ -28,12 +28,13 @@ export interface State {
   work: { name: string; at: number; stop: () => void } | null; // a longer job of the engine
   adding: boolean; // phone: taps add clips to the selection
   looks: number; // goes up when a look is copied
+  texts: boolean; // the text panel shows the list of all texts
   stored: boolean; // project and media are kept on this device between visits
 }
 
 let state: State = {
   view: 'home', project: newProject(), past: [], future: [], sel: [], panel: 'media', inspect: 'basic', sheet: null, zoom: 60, snap: true,
-  sound: {}, importing: [], toasts: [], mode: 'none', exportOpen: false, work: null, adding: false, looks: 0, stored: false,
+  sound: {}, importing: [], toasts: [], mode: 'none', exportOpen: false, work: null, adding: false, looks: 0, texts: false, stored: false,
 };
 const subs = new Set<() => void>();
 export const get = () => state;

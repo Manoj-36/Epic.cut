@@ -1,6 +1,6 @@
 // Everything in a sheet or dialog can be reached with a finger: it fits the screen, it scrolls, and what lies behind stands still.
 import path from 'node:path';
-import { imp, load, project, put } from '../build.mjs';
+import { imp, load, project, put, text } from '../build.mjs';
 import { MEDIA, skip, sleep } from '../lib.mjs';
 import { custom, standIn } from './31-cut-points.mjs';
 const SIZES = [[320, 480], [375, 553], [390, 716], [430, 800]]; // small and large phones, less the bars of an app that shows the page inside itself
@@ -45,6 +45,10 @@ export default {
     await open(() => true);
     await t.ev((id) => epic.set({ sel: [id] }), c.id); await sleep(300); await open((n) => !/split|delete|duplicate|detach|overlay|main|mute|off|copy|paste|select|keyframe|freeze|replace/i.test(n));
     t.measure('looked at', seen); t.check('every sheet can be scrolled to its end', !Object.keys(bad).length && seen.length > 8, bad); void names;
+  },
+  texts: async (t) => { finger(t);
+    const p = project([], 360, 640); for (let i = 0; i < 14; i++) text(p, `text ${i}`, { start: i, dur: 1 }); await load(t, p); await size(t, SIZES[1]); await t.ev(() => epic.set({ sheet: 'text', texts: true })); await sleep(400);
+    await all(t, 'the list of all texts', async () => { await t.ev(() => { document.querySelector('.sheet-body').scrollTop = 0; }); return tryOut(t, '.sheet', '.sheet .sheet-body'); });
   },
   cutout: async (t) => { finger(t);
     await standIn(t, {}); const [a] = await imp(t, 'hd.mp4'), p = project([a], 360, 640), c = put(p, a, { span: 3 }); await load(t, p); await size(t, SIZES[1]); await t.ev((id) => epic.set({ sel: [id], sheet: 'i:cutout', inspect: 'cutout' }), c.id); await until(t, () => !!document.querySelector('.ct-way')); await all(t, 'the first question', async () => tryOut(t, '.sheet', '.sheet .sheet-body')); await custom(t); await until(t, () => !!document.querySelector('.ct-rim')); await sleep(400);

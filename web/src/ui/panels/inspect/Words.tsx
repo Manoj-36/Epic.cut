@@ -76,6 +76,7 @@ export const Words = ({ c }: { c: Clip }) => {
       {part === 'space' && <>
         <KeySlider c={c} prop="text.spacing" label="Letter spacing" min={-0.1} max={0.6} step={0.005} reset={0} />
         <KeySlider c={c} prop="text.lineHeight" label="Line height" min={0.7} max={2.2} step={0.01} reset={1.15} fmt={(v) => v.toFixed(2)} parse={parseFloat} />
+        <Toggle label="Keep its place" hint="Longer words get smaller instead of growing over what is around them." value={!!t.keep} onChange={(v) => setText({ keep: v ? t.text : '' })} />
       </>}
     </>
   );

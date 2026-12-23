@@ -35,8 +35,16 @@ const words = (s: string, fits: (s: string) => boolean): string[] => s.split(/(?
   return parts.flatMap((q) => (fits(q) ? [q] : letters(q)));
 });
 
-/** Lays the text out in canvas pixels. `k` is the render scale (1 at project size). */
+/** Lays the text out in canvas pixels. `k` is the render scale (1 at project size). A text that keeps its place gets the size at which its words fit where the old ones stood. */
 export const layoutText = (st: TextStyle, W: number, k = 1): TextLayout => {
+  if (!st.keep || st.keep === st.text) return lay(st, W, k);
+  const old = lay({ ...st, text: st.keep }, W, k), wide = Math.max(old.em * 1.2, ...old.lines.map((l) => l.w)) * 1.01, at = (f: number) => lay({ ...st, size: st.size * f }, W, k, wide);
+  const ok = (L: TextLayout) => L.lines.length <= old.lines.length && L.lines.every((l) => l.w <= wide);
+  let best = at(1); if (ok(best)) return best;
+  let a = 0.2, b = 1; best = at(a); for (let i = 0; i < 7; i++) { const m = (a + b) / 2, L = at(m); if (ok(L)) { a = m; best = L; } else b = m; }
+  return best;
+};
+const lay = (st: TextStyle, W: number, k: number, most = 1e9): TextLayout => {
   const c = mctx();
   const em = st.size * k;
   exact(c); c.font = fontOf(st, em);
@@ -44,7 +52,7 @@ export const layoutText = (st: TextStyle, W: number, k = 1): TextLayout => {
   wantFonts(raw);
   if ('letterSpacing' in c) (c as { letterSpacing: string }).letterSpacing = `${sp}px`;
   const bp = st.bgOn ? em * 0.32 : em * 0.08;
-  const maxW = Math.max(em, W * k * 0.92 - (st.bgOn ? bp * 2 : 0));
+  const maxW = Math.max(em, Math.min(most, W * k * 0.92 - (st.bgOn ? bp * 2 : 0)));
   const out: string[] = [], first: number[] = [], right: boolean[] = []; // `first`: which word of the text each line begins with
   let tok = -1;
   for (const para of raw.split('\n')) {
