@@ -187,7 +187,7 @@ export class TextStudy {
       const now: typeof kept = [], second = new Set<Seen1>();
       await Promise.all(lines.filter((l) => l.h > f.w * 0.014).map(async (l) => {
         // The same letters in the same place as a moment ago need no second reading.
-        const old = kept.find(({ l: o }) => Math.hypot(o.cx - l.cx, o.cy - l.cy) < o.h * 0.12 && Math.abs(o.w - l.w) < o.h * 0.3 && Math.abs(o.h - l.h) < o.h * 0.15), at = { t, x: l.cx / f.w, y: l.cy / f.w, w: l.w / f.w, h: l.h / f.w, a: l.a };
+        const old = kept.find(({ l: o }) => Math.hypot(o.cx - l.cx, o.cy - l.cy) < o.h * 0.12 && Math.abs(o.w - l.w) < o.h * 0.3 && Math.abs(o.h - l.h) < o.h * 0.15), at = { t, x: l.cx / f.w, y: l.cy / f.w, w: (l.w - (l.of ? l.h * 0.2 : 0)) / f.w, h: l.h / f.w, a: l.a };
         if (old) { const c = cut(f, old.l, old.c.w, old.c.h, false), n = c.w * c.h; let e = 0; for (let i = 0; i < n; i += 3) e += Math.abs(c.d[i] - old.c.d[i]); if ((e * 3) / n < 5) { now.push(old); const s = { ...old.s, ...at }; was.push(s); if (l.of) second.add(s); return; } }
         const q = await seen(f, l, l.h < f.w * 0.05 ? 1.3 : 1, 1200); if (!q.text) return; const s = { ...at, text: q.text, conf: q.conf, at: q.at, each: q.each }; was.push(s); if (l.of) second.add(s); if (q.conf > 0.9) now.push({ l, c: cut(f, l, Math.min(300, Math.max(24, Math.round((l.w / l.h) * 24))), 24, false), s });
       }));
@@ -228,6 +228,8 @@ export class TextStudy {
     log('mates', [...mates].map(([a, l]) => `${a.start.toFixed(2)}-${a.end.toFixed(2)} "${a.text}"${a.animIn ? ' in' : ''}${a.path ? ' path' : ''} <= ${l.map((g) => `${g.from.toFixed(2)}-${g.to.toFixed(2)} ${g.text}`).join(' | ')}`));
     // Where nothing is quick, a word that only the single pictures saw must be plain to see.
     for (let i = fresh.length - 1; i >= 0; i--) { const g = fresh[i], h = g.best[0].h, n = plain(g.text).length; if ((n < 3 && g.to - g.from < 0.15 && g.conf < 0.97) || (h < 0.045 && /^[^\s\d]{9,}$/.test(g.text) && D.known(g.text) < 0.5) || (h < 0.035 && (n < 4 || D.known(g.text) < 0.8 || g.to - g.from < 0.45)) || (!inside(g.from + 0.05) && ((n < 3 && g.to - g.from < 0.25) || g.conf < 0.85))) fresh.splice(i, 1); }
+    // The same letters: the way above measured the gaps between them and knows better where a word ends.
+    for (const [a, l] of mates) for (const g of l) for (const q of a.text.split('\n')) { const w = q.split(' '); for (let i = 0; i < w.length; i++) for (let k = i + 1; k <= w.length; k++) { const part = w.slice(i, k).join(' '); if (part !== g.text && plain(part) === plain(g.text) && D.known(part) > D.known(g.text) + 0.1) g.text = part; } }
     // Among quick words the pictures read one by one lead: words, place and times are theirs, and only the kind of letters comes from the way above.
     const led = new Map<Glance, FoundText>(), quickOne = (g: Glance) => inside(g.from + 0.05) && inside(g.to - 0.05), said = (a: FoundText, g: Glance) => Math.max(...a.text.split('\n').map((q) => 1 - unlike(q, g.text)));
     // The same words set anew several times in one place, each time in another kind of letters, are one word to the quick reading. The way above tells them apart.
