@@ -64,7 +64,7 @@ export class Lexicon {
     const gs = s.slice(1).map((q) => Math.max(0, q.gap)).sort((a, b) => a - b), base = gs.length ? gs[Math.floor(gs.length * 0.4)] : 0, line = base * 1.25 + 0.112;
     // How strongly each gap speaks for a space: 0 is a coin toss.
     const blind = !s.some((q) => (q.gap && !q.said) || '@#_/'.includes(q.c)); // no gap was measured: the words alone must say it
-    const says = s.map((q, i) => (i ? (blind && !q.said ? (/[.,]/.test(s[i - 1].c) && /[a-z]/.test(q.c) ? -9 : -1.5) : 0) || Math.max(-7, Math.min(7, (q.gap - line) / 0.032)) + (q.said ? 1.6 : -0.6) : 0));
+    const says = s.map((q, i) => (i ? (blind && !q.said ? (/[.,]/.test(q.c) || (/[.,]/.test(s[i - 1].c) && s[i - 2]?.c !== '.' && /[a-z]/.test(q.c)) ? -9 : -1.5) : 0) || Math.max(-7, Math.min(7, (q.gap - line) / 0.032)) + (q.said ? 1.6 : -0.6) : 0));
     // Where letters clearly stand close no word can end; only a very long row without any gap is cut anyway.
     const may = says.map((v) => v > -4); for (let k = 1, last = 0; k < n; k++) if (may[k]) last = k; else if (k - last > 20) { may[k] = true; last = k; }
     const best = new Float64Array(n + 1).fill(Infinity), from = new Int32Array(n + 1), word: string[] = []; best[0] = 0;

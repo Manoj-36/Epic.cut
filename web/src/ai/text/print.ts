@@ -36,7 +36,7 @@ export const printSpans = (all: Sight[], step: number): { from: number; to: numb
   const rows: { s: Sight[] }[] = [];
   for (const q of all) if (q.h < 0.055 && q.w > q.h * 7 && plain(q.text).length > 16 && Math.abs(q.a) < 0.1) { const r = rows.find((r) => { const o = r.s[r.s.length - 1]; return q.t - o.t < step * 4.5 && Math.abs(q.y - o.y) < q.h * 0.45 && Math.abs(q.x - o.x) < q.w * 0.3 && kin(q.text, o.text) > 0.5; }); if (r) r.s.push(q); else rows.push({ s: [q] }); }
   const out: { from: number; to: number; seen: Sight[] }[] = [];
-  for (const { s } of rows.filter((r) => r.s.length > 3).sort((a, b) => a.s[0].t - b.s[0].t)) { const from = s[0].t, to = s[s.length - 1].t, o = out.find((o) => Math.min(o.to, to) - Math.max(o.from, from) > (Math.max(o.to, to) - Math.min(o.from, from)) * 0.5); if (o) { o.from = Math.min(o.from, from); o.to = Math.max(o.to, to); o.seen.push(...s); } else out.push({ from, to, seen: [...s] }); }
+  for (const { s } of rows.filter((r) => r.s.length > 3).sort((a, b) => a.s[0].t - b.s[0].t)) { const from = s[0].t, to = s[s.length - 1].t, o = out.find((o) => Math.min(o.to, to) - Math.max(o.from, from) > Math.min(o.to - o.from, to - from) * 0.5); if (o) { o.from = Math.min(o.from, from); o.to = Math.max(o.to, to); o.seen.push(...s); } else out.push({ from, to, seen: [...s] }); }
   return out;
 };
 
@@ -44,7 +44,7 @@ export const printSpans = (all: Sight[], step: number): { from: number; to: numb
  * Reads one such stretch. `look`: lines at a moment, found in a sharp picture and read at several widths. Rows that lie close under each other become one text.
  */
 export const readPrint = async (span: { from: number; to: number; seen: Sight[] }, step: number, look: (t: number) => Promise<{ at: Sight; said: Said[] }[]>, spell: (s: string) => string, known: (s: string) => number): Promise<Print[]> => {
-  const len = span.to - span.from, when = [0.25, 0.5, 0.75, 0.9].map((k) => span.from + Math.round((len * k) / step) * step), rows: { at: Sight[]; said: Said[] }[] = [], mid = span.seen;
+  const len = span.to - span.from, when = [0.35, 0.6, 0.85].map((k) => span.from + Math.round((len * k) / step) * step), rows: { at: Sight[]; said: Said[] }[] = [], mid = span.seen;
   for (const t of [...new Set(when)]) for (const { at, said } of await look(t)) {
     if (!mid.some((o) => Math.abs(o.y - at.y) < Math.max(o.h, at.h) * 2.2 && Math.abs(o.x - at.x) < (o.w + at.w) / 2)) continue;
     const r = rows.find((r) => r.at.some((o) => Math.abs(o.y - at.y) < at.h * 0.4 && Math.abs(o.x - at.x) < Math.max(o.w, at.w) * 0.25)); if (r) { r.at.push(at); r.said.push(...said); } else rows.push({ at: [at], said: [...said] });

@@ -49,17 +49,18 @@ export const glances = (all: Sight[], step: number, spell: (s: string) => string
     const top = [...say.values()].sort((a, b) => b.v - a.v); let win = top[0]; for (const e of top) if (plain(e.text).length > plain(win.text).length && plain(e.text).includes(plain(win.text)) && e.v > win.v * 0.3) win = e;
     const n = plain(win.text).length, conf = Math.max(...win.best.map((q) => q.conf)); win.best.sort((a, b) => b.conf - a.conf);
     if (!/[\p{L}\p{N}]/u.test(win.text)) continue;
-    // Few letters or few pictures ask for a surer reading.
-    if (conf < (n < 2 ? 0.9 : n < 3 ? 0.85 : 0.75) || s.length < (n < 3 ? cnt(4) : win.v > 0.9 ? 2 : cnt(3))) continue;
-    const word = known(win.text), size = win.best[0].h; if (word < 0.6 && !/\d/.test(win.text) && (s.length < cnt(5) || conf < 0.9 || (s.length < cnt(8) && conf < 0.95))) continue;
-    if (size < 0.035 && word < 0.8 && !/\d/.test(win.text) && (s.length < cnt(15) || conf < 0.95 || n > 24)) continue; // small print
+    const word = known(win.text), size = win.best[0].h, seen = s.length;
     // Letters can be seen before and after the pictures in which they could be read: half covered, blurred or faint.
     const shot = (t: number) => stills.findIndex((q) => Math.abs(q.t - t) < step * 0.4); for (const dir of [-1, 1]) for (let q = dir < 0 ? s[0] : s[s.length - 1], i = shot(q.t); i >= 0 && stills[i + dir] && Math.abs(stills[i + dir].t - q.t) < step * 1.5;) { const o = spot(stills[i], q, stills[i + dir]); if (!o) break; o.text = ''; o.conf = 0; if (dir < 0) s.unshift(o); else s.push(o); q = o; i += dir; }
-    const from = s[0].t - (step > 0.05 ? step / 2 : 0), to = s[s.length - 1].t + (step > 0.05 ? step / 2 : step); out.push({ text: win.text, conf, from, to, sights: s, best: win.best });
+    // Few letters or few pictures ask for a surer reading.
+    if (conf < (n < 2 ? 0.9 : n < 3 ? 0.85 : 0.75) || seen < (n > 4 && conf > 0.9 && word > 0.95 && (s.length > 1 || n > 5) ? 1 : n < 3 ? cnt(4) : win.v > 0.9 ? 2 : cnt(3))) continue;
+    if (word < 0.6 && !/\d/.test(win.text) && (seen < cnt(5) || conf < 0.9 || (seen < cnt(8) && conf < 0.95))) continue;
+    if (size < 0.035 && word < 0.8 && !/\d/.test(win.text) && (seen < cnt(15) || conf < 0.95 || n > 24)) continue; // small print
+    const from = Math.max(0, s[0].t - (step > 0.05 ? step / 2 : 0)), to = s[s.length - 1].t + (step > 0.05 ? step / 2 : step); out.push({ text: win.text, conf, from, to, sights: s, best: win.best });
   }
   // A second look at the same word in the same place, and pieces of a longer line that was read as a whole meanwhile.
   const lap = (a: Glance, b: Glance) => (Math.min(a.to, b.to) - Math.max(a.from, b.from)) / (b.to - b.from), near = (a: Glance, b: Glance) => { const p = a.best[0], q = b.best[0]; return Math.abs(p.y - q.y) < Math.max(p.h, q.h) * 0.8 && Math.abs(p.x - q.x) < (p.w + q.w) / 2; };
   // Covered for a moment, by another word or the person: it is the same one when it shows again in its place.
   out.sort((a, b) => a.from - b.from); for (let i = 0; i < out.length; i++) for (let j = i + 1; j < out.length; j++) { const a = out[i], b = out[j]; if (b.from - a.to > 0.45) continue; if (b.from > a.to - 0.1 && b.to > a.to && plain(a.text) === plain(b.text) && Math.hypot(a.sights[a.sights.length - 1].x - b.sights[0].x, a.sights[a.sights.length - 1].y - b.sights[0].y) < a.best[0].h * 0.7 && Math.abs(Math.log(a.best[0].h / b.best[0].h)) < 0.3) { a.to = b.to; a.sights.push(...b.sights); a.best = [...a.best, ...b.best].sort((p, q) => q.conf - p.conf); a.conf = Math.max(a.conf, b.conf); out.splice(j, 1); j = i; } }
-  return out.filter((b) => !out.some((a) => a !== b && near(a, b) && lap(a, b) > 0.6 && plain(a.text).includes(plain(b.text)) && (a.to - a.from) * plain(a.text).length > (b.to - b.from) * plain(b.text).length)).sort((a, b) => a.from - b.from);
+  return out.filter((b) => !out.some((a) => a !== b && near(a, b) && lap(a, b) > 0.6 && (plain(a.text).includes(plain(b.text)) || (Math.min(plain(a.text).length, plain(b.text).length) > 3 && kin(a.text, b.text) > 0.7 && Math.abs(Math.log(a.best[0].h / b.best[0].h)) < 0.4 && Math.abs(a.best[0].x - b.best[0].x) < b.best[0].w * 0.3)) && (a.to - a.from) * plain(a.text).length > (b.to - b.from) * plain(b.text).length)).sort((a, b) => a.from - b.from);
 };
