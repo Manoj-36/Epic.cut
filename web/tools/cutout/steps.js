@@ -1,6 +1,6 @@
 // The made-up clip of expect.py, run through cutout.js: used by check.mjs (Node) and check-page.mjs (headless browser).
 import { Cutout, Thing } from '../../src/ai/track/lib/cutout.js';
-const picture = (i, S) => {
+export const picture = (i, S) => {
   const px = new Uint8Array(S * S * 3), k = S / 512, cx = (200 + 12 * i) * k, cy = (240 + 4 * i) * k;
   for (let y = 0, o = 0; y < S; y++) for (let x = 0; x < S; x++, o += 3) {
     const on = (x - cx) ** 2 + (y - cy) ** 2 < (80 * k) ** 2 || (Math.abs(x - cx) < 12 * k && y > cy && y < cy + 170 * k), v = (y - cy) / k * 0.3;
