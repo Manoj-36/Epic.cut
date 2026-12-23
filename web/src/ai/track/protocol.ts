@@ -1,26 +1,33 @@
 // What the page and the tracking worker say to each other. Positions are in pixels of the upright picture, times in
 // seconds of the file.
-import type { Asset } from '../../core/model.ts';
+import type { Asset, Tap, Taps } from '../../core/model.ts';
+export type { Tap, Taps };
 import type { Found, Mark, What } from '../../core/follow.ts';
 
 export interface Footage { id: string; file: Blob; info: Asset }
 /** How hard to work: every n-th picture, and the longer side of the copy that is looked at. */
 export interface Effort { every: number; side: number }
-/** Taps on one picture: 1 belongs to the object, 0 does not. A frame around it is its upper left (2) and lower right corner (3), before all taps. */
-export type Tap = [x: number, y: number, keep: 0 | 1 | 2 | 3];
-export interface Taps { t: number; taps: Tap[] }
 /** Which of the two cut-out models: 256 is about four times as fast, 512 has finer edges. */
 export type CutSize = 256 | 512;
+/** What did the work, for the small print. */
+export interface Ran { model: string; size: number; on: 'webgpu' | 'wasm' }
+/** What is known from other pictures: the outline so far, or the marks on them when there is none yet. */
+export interface Prior { matte?: Blob; marks?: Taps[] }
 export type ToTrack =
   | { type: 'look'; base: string }
   | { type: 'find'; id: number; from: Footage; what: What; t: number; side: number }
   | { type: 'track'; id: number; from: Footage; what: What; a: number; b: number; cuts: number[]; marks: Mark[]; effort: Effort }
-  | { type: 'peek'; id: number; from: Footage; at: Taps; size: CutSize }
-  | { type: 'cut'; id: number; from: Footage; a: number; b: number; marks: Taps[]; size: CutSize; every: number };
+  | { type: 'suggest'; id: number; from: Footage; t: number }
+  | { type: 'peek'; id: number; from: Footage; at: Taps; size: CutSize; prior?: Prior }
+  // marks: the first says what the thing is, the others correct what was followed up to them. every: look at each n-th
+  // picture, 0 for as many as this device has time for. keepBefore: only the mark at t is new, the rest comes from this outline.
+  | { type: 'cut'; id: number; from: Footage; a: number; b: number; marks: Taps[]; size: CutSize; every: number; keepBefore?: { t: number; matte: Blob } };
 export type FromTrack =
   | { type: 'stage'; id: number; stage: 'fetch' | 'open' | 'track'; done: number; total: number; ms?: number } // ms: measured time per picture
   | { type: 'found'; id: number; boxes: [number, number, number, number][] }
   | { type: 'done'; id: number; found: Found; ms: number }
-  | { type: 'peeked'; id: number; side: number; cells: Uint8Array; share: number }
-  | { type: 'cut'; id: number; matte: Blob; ms: number; gone: number; looked: number } // gone: pictures in which the object was not seen
+  | { type: 'suggested'; id: number; box: [number, number, number, number] | null; taps: Tap[] }
+  | { type: 'peeked'; id: number; w: number; h: number; rect: [number, number, number, number]; cells: Uint8Array; share: number; ran: Ran } // cells: 0 to 255, w by h of them over rect; share: part of the picture that is kept
+  | { type: 'part'; id: number; from: number; to: number; matte: Blob }
+  | { type: 'cut'; id: number; matte: Blob; ms: number; gone: number; looked: number; weak: number[]; ran: Ran } // gone: pictures in which the object was not seen. weak: moments to check
   | { type: 'failed'; id: number; message: string };

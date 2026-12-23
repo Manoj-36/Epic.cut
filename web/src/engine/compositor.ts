@@ -1,22 +1,24 @@
 // WebGL2 compositor. Draws a project at a moment into a canvas, from pictures handed to it.
-import { type Clip, type Grade, type Project, assetOf, clamp, clipEnd, live, mainTrack, newClip, sourceTime } from '../core/model.ts';
+import { CUT_EDGE, type Clip, type Grade, type Project, assetOf, clamp, clipEnd, live, mainTrack, newClip, sourceTime } from '../core/model.ts';
 import { EFFECTS, effectSets, FILTERS, lookOf } from '../core/catalog.ts';
 import { type Pose, fitted, pose } from '../core/geometry.ts';
 import { SIZE, type Table, bake, graded } from '../core/grade.ts';
 import { cook } from '../core/recipes.ts';
 import { STICKER_PX, type TextLayout, drawSticker, drawText, layoutText, needsFrames, roomOf } from './text.ts';
 import { Cutout } from './cutout.ts';
-import { type Matte, matteAt } from './matte.ts';
+import { CUT_FINE, CUT_FIT, CUT_SEED } from './cutedge.ts';
+import { type Matte, matteAt, rectAt } from './matte.ts';
 import { cover, fills } from './hidden.ts';
 import { CARE, type Care, SLIDE, SMEAR, SMEAR_V, type Way, shutter, slide, wayOf } from './smear.ts';
 import { COPY, DITHER, DOWN, FX, GRAD, QUAD, TRANS, UP, fxSource, layerSource, transSource } from './shaders.ts';
 
 export type Img = VideoFrame | ImageBitmap | OffscreenCanvas | ImageData | null; // null: keep the texture already uploaded
-export interface Picture { img: Img; w: number; h: number; rotation: number; key: string; more?: { img: NonNullable<Img>; key: string }[] } // more: the next pictures of a sped-up clip, to be blended in
+export interface Picture { img: Img; w: number; h: number; rotation: number; key: string; at?: number; more?: { img: NonNullable<Img>; key: string }[] } // at: its time in the file. more: the next pictures of a sped-up clip, to be blended in
 export type Pictures = (c: Clip, t: number) => Picture | null;
 
 interface Tex { t: WebGLTexture; w: number; h: number; key: string }
 interface Fbo extends Tex { f: WebGLFramebuffer | null } // null: the canvas itself
+interface Cut { t: WebGLTexture; box: [number, number, number, number] } // box: the part of the upright picture it covers
 interface Prog { p: WebGLProgram; u: Record<string, WebGLUniformLocation | null> }
 interface Coming { p: WebGLProgram; parts: WebGLShader[] }
 
@@ -112,7 +114,7 @@ export class Compositor {
     this.prog('plain', PLAIN, PLAIN_V); this.ahead = false;
   }
 
-  private reset() { this.screen = null; this.fences = []; this.progs.clear(); this.coming.clear(); this.fbos.clear(); this.texs.clear(); this.grades.clear(); this.looks.clear(); this.canvas.width = 1; }
+  private reset() { this.screen = null; this.fences = []; this.progs.clear(); this.coming.clear(); this.fbos.clear(); this.smalls.clear(); this.texs.clear(); this.grades.clear(); this.looks.clear(); this.canvas.width = 1; }
 
   private layerProg(table: boolean, back: boolean, look = false) { return this.prog(layerName(table, back, look), () => layerSource(table, back, look)); }
   private plainProg(look: boolean, table: boolean) { return look || table ? this.prog(plainName(look, table), () => plainTables(look, table), PLAIN_V) : this.prog('plain', PLAIN, PLAIN_V); }
@@ -123,6 +125,7 @@ export class Compositor {
   private *cold(p: Project | null) {
     for (const [n, s] of [['down', DOWN], ['up', UP]] as const) if (!this.progs.has(n)) yield () => this.prog(n, s);
     if (p) for (const t of p.tracks) for (const c of t.clips) {
+      if (c.cutout && !this.progs.has('cutedge')) { yield () => this.prog('cutfit', CUT_FIT); yield () => this.prog('cutseed', CUT_SEED); yield () => this.prog('cutedge', CUT_FINE); }
       if (c.motion && !this.progs.has('smear')) { yield () => this.prog('smear', SMEAR, SMEAR_V); yield () => this.prog('slide', SLIDE); }
       const g = graded(c.grade), l = !!cooked.get(c.filter);
       if ((g || l) && !this.progs.has(layerName(g, false, l))) yield () => this.layerProg(g, false, l);
@@ -263,7 +266,8 @@ export class Compositor {
     const gl = this.gl;
     for (const t of this.texs.values()) gl.deleteTexture(t.t);
     for (const f of this.fbos.values()) { gl.deleteTexture(f.t); gl.deleteFramebuffer(f.f); }
-    this.texs.clear(); this.fbos.clear(); this.texts.clear(); this.screen = null;
+    for (const f of this.smalls.values()) { for (const t of f.t) gl.deleteTexture(t); gl.deleteFramebuffer(f.f); }
+    this.smalls.clear(); this.texs.clear(); this.fbos.clear(); this.texts.clear(); this.screen = null;
   }
   /** For tests: MB of pictures on the graphics chip. */
   get held() { let n = 0; for (const m of [this.texs, this.fbos]) for (const t of m.values()) n += t.w * t.h * 4; return n / 2 ** 20; }
@@ -413,7 +417,7 @@ export class Compositor {
   }
 
   /** Draws one quad with the layer shader. Sizes and centre in target pixels. */
-  private layer(tex: Tex, c: Clip, po: Pose, w: number, h: number, W: number, H: number, time: number, o: { rotation?: number; cut?: { t: WebGLTexture } | null; plain?: boolean; full?: boolean; lift?: boolean; mix?: boolean }) {
+  private layer(tex: Tex, c: Clip, po: Pose, w: number, h: number, W: number, H: number, time: number, o: { rotation?: number; cut?: Cut | null; plain?: boolean; full?: boolean; lift?: boolean; mix?: boolean }) {
     const gl = this.gl;
     if (this.simple(c, po, o)) { this.plain(tex, c, po, w, h, W, H, o); return; }
     const tab = graded(c.grade), look = !!looked(c), deep = o.mix ? DEEP.indexOf(c.blend) : -1;
@@ -430,7 +434,7 @@ export class Compositor {
     if (deep >= 0) { this.bind(3, this.fbos.get('back')!.t); gl.uniform1i(u.u_back, 3); gl.uniform1i(u.u_mode, deep); }
     this.bind(0, tex.t);
     gl.uniform1i(u.u_tex, 0);
-    this.bind(1, o.cut?.t ?? tex.t); gl.uniform1i(u.u_cut, 1); gl.uniform1i(u.u_cutOn, o.cut ? 1 : 0);
+    this.bind(1, o.cut?.t ?? tex.t); gl.uniform1i(u.u_cut, 1); gl.uniform1i(u.u_cutOn, o.cut ? 1 : 0); if (o.cut) gl.uniform4f(u.u_cutBox, ...o.cut.box);
     const cr = o.plain ? { l: 0, t: 0, r: 0, b: 0 } : c.crop;
     gl.uniform4f(u.u_crop, cr.l, cr.t, 1 - cr.r, 1 - cr.b);
     gl.uniform2f(u.u_flip, c.flipH && !o.full ? 1 : 0, c.flipV && !o.full ? 1 : 0);
@@ -462,7 +466,7 @@ export class Compositor {
     return M;
   }
 
-  private simple(c: Clip, po: Pose, o: { cut?: { t: WebGLTexture } | null; plain?: boolean; full?: boolean }) {
+  private simple(c: Clip, po: Pose, o: { cut?: Cut | null; plain?: boolean; full?: boolean }) {
     if (c.blend === 'darken' || DEEP.includes(c.blend)) return false;
     if (o.cut || (c.filter && c.filterAmount > 0 && !(looked(c) && !Object.keys(looked(c)!.look).length)) || (c.chroma.on && !o.plain) || c.mask.shape !== 'none') return false;
     if (po.reveal[0] || po.reveal[1] || po.reveal[2] < 1 || po.reveal[3] < 1) return false;
@@ -484,7 +488,7 @@ export class Compositor {
   }
 
   /** Draws a layer smeared along its way. `tex` holds what the layer shows, upright, unless `raw` says how to get there. */
-  private smear(tex: Tex, c: Clip, po: Pose, g: Way, w: number, h: number, W: number, H: number, time: number, o: { rotation?: number; cut?: { t: WebGLTexture } | null; plain?: boolean }) {
+  private smear(tex: Tex, c: Clip, po: Pose, g: Way, w: number, h: number, W: number, H: number, time: number, o: { rotation?: number; cut?: Cut | null; plain?: boolean }) {
     const gl = this.gl, q = CARE[this.care], cw = Math.abs(w * po.sx), ch = Math.abs(h * po.sy), s = Math.min(1, Math.max(1920, W, H) / Math.max(cw, ch)), fw = Math.max(2, cw * s), fh = Math.max(2, ch * s);
     const bare = !o.rotation && !c.flipH && !c.flipV && !graded(c.grade) && (o.plain || !(c.crop.l || c.crop.t || c.crop.r || c.crop.b)) && this.simple({ ...c, blend: 'normal' }, po, o);
     // Few long steps look like copies side by side. A first short smear between two steps joins them.
@@ -535,18 +539,62 @@ export class Compositor {
   cutout: Cutout | null = null;
   /** Outlines of chosen objects, worked out before, by file. */
   readonly mattes = new Map<string, Matte>();
-  private outline(c: Clip, m: Matte, t: number) {
-    const { key, data } = matteAt(m, c.kind === 'image' ? 0 : sourceTime(c, t));
-    return { t: this.upload(`${c.id}:matte`, data, `${c.matte}|${key}`, m.side, m.side).t };
+  private cells(slot: string, key: string, w: number, h: number, get: () => Uint8Array): WebGLTexture {
+    const gl = this.gl; let t = this.texs.get(slot);
+    if (!t) { t = { t: gl.createTexture()!, w: 0, h: 0, key: '', used: 0 }; this.texs.set(slot, t); this.bind(0, t.t); this.params(gl.LINEAR); }
+    t.used = this.frame;
+    if (t.key !== key) {
+      this.bind(0, t.t); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+      if (t.w === w && t.h === h) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, w, h, gl.RED, gl.UNSIGNED_BYTE, get()); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, w, h, 0, gl.RED, gl.UNSIGNED_BYTE, get());
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); t.w = w; t.h = h; t.key = key;
+    }
+    return t.t;
+  }
+  /** The outline of an object at this picture, laid onto the picture's own edges. */
+  private outline(c: Clip, m: Matte, tex: Tex, pic: Picture, t: number, dw: number, dh: number, shown: number): Cut | null {
+    const q = matteAt(m, c.kind === 'image' ? 0 : pic.at ?? sourceTime(c, t)), r = rectAt(m, q); if (!(r[2] > 0 && r[3] > 0)) return null;
+    // Two textures take turns, so that one step on needs only one new outline.
+    const one = (i: number) => this.cells(`${c.id}:matte${i & 1}`, `${c.matte}|${i}`, m.size[2 * i], m.size[2 * i + 1], () => m.get(i)), a = one(q.i), b = q.u ? one(q.j) : a, W = m.size[2 * q.i], H = m.size[2 * q.i + 1];
+    const to = (i: number): [number, number, number, number] => { const s = m.rect.subarray(4 * i, 4 * i + 4); return [(r[0] - s[0]) / s[2], (r[1] - s[1]) / s[3], r[2] / s[2], r[3] / s[3]]; };
+    return this.edge(c, tex, pic, a, b, to(q.i), to(q.j), q.u, W, H, r, dw, dh, shown, `${c.matte}|${q.i}/${q.u}`);
+  }
+  private smalls = new Map<string, { t: WebGLTexture[]; f: WebGLFramebuffer; w: number; h: number; used: number }>();
+  /** Two small pictures side by side that also hold their own halves, quarters and so on. */
+  private pair(name: string, w: number, h: number) {
+    const gl = this.gl, old = this.smalls.get(name); if (old?.w === w && old.h === h) { old.used = this.frame; return old; }
+    if (old) { for (const t of old.t) gl.deleteTexture(t); gl.deleteFramebuffer(old.f); }
+    const f = gl.createFramebuffer()!, t = [0, 1].map(() => { const x = gl.createTexture()!; this.bind(0, x); gl.texStorage2D(gl.TEXTURE_2D, 6, gl.RGBA8, w, h); this.params(gl.LINEAR_MIPMAP_LINEAR); return x; });
+    gl.bindFramebuffer(gl.FRAMEBUFFER, f); t.forEach((x, i) => gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, x, 0)); gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT0 + 1]);
+    const n = { t, f, w, h, used: this.frame }; this.smalls.set(name, n); return n;
+  }
+  /** See cutedge.ts. `shown`: pixels on the canvas for one pixel of the picture. W, H: cells of the outline. */
+  private edge(c: Clip, tex: Tex, pic: Picture, a: WebGLTexture, b: WebGLTexture, ra: number[], rb: number[], u: number, W: number, H: number, box: Cut['box'], dw: number, dh: number, shown: number, key: string): Cut {
+    const gl = this.gl, { soft, grow, clean } = c.cutEdge ?? CUT_EDGE, pw = box[2] * dw, ph = box[3] * dh;
+    // As fine as it is seen and never finer than the picture. In steps, so that a rectangle that grows does not need new textures each time.
+    const s = Math.min(1, shown, [640, 1440, 2048][this.care] / Math.max(pw, ph)), step = (v: number) => Math.max(16, Math.ceil(v / 48) * 48), w = step(pw * s), h = step(ph * s), all = `${key}|${pic.key}|${w}|${h}|${soft}|${grow}|${clean}`;
+    const out = this.fbo(`${c.id}:cut`, w, h) as Fbo & { made?: string }; if (out.made === all) return { t: out.t, box };
+    gl.disable(gl.BLEND); const rot = pic.rotation / 90;
+    const fit = this.fbo(`${c.id}:fit`, W, H), p = this.prog('cutfit', CUT_FIT); gl.useProgram(p.p); this.into(fit); this.bind(0, a); this.bind(1, b);
+    gl.uniform1i(p.u.u_a, 0); gl.uniform1i(p.u.u_b, 1); gl.uniform4f(p.u.u_ra, ra[0], ra[1], ra[2], ra[3]); gl.uniform4f(p.u.u_rb, rb[0], rb[1], rb[2], rb[3]); gl.uniform1f(p.u.u_k, u);
+    // Wider and narrower in shares of the picture, whatever the size of the cells.
+    const long = Math.max(dw, dh) * 0.008; gl.uniform1f(p.u.u_grow, grow); gl.uniform2f(p.u.u_px, long / pw, long / ph); this.draw(p, FULL);
+    const k = 192 / Math.max(pw, ph), seed = this.pair(`${c.id}:seed`, Math.max(32, Math.round((pw * k) / 32) * 32), Math.max(32, Math.round((ph * k) / 32) * 32)), cx = 1.5 / W, cy = 1.5 / H;
+    const q = this.prog('cutseed', CUT_SEED); gl.useProgram(q.p); gl.bindFramebuffer(gl.FRAMEBUFFER, seed.f); this.up = 1; gl.viewport(0, 0, seed.w, seed.h); this.bind(0, tex.t); this.bind(1, fit.t);
+    gl.uniform1i(q.u.u_tex, 0); gl.uniform1i(q.u.u_line, 1); gl.uniform1f(q.u.u_rot, rot); gl.uniform4f(q.u.u_box, ...box); gl.uniform2f(q.u.u_px, 1 / seed.w, 1 / seed.h); gl.uniform2f(q.u.u_cell, cx, cy); this.draw(q, FULL);
+    for (const x of seed.t) { this.bind(0, x); gl.generateMipmap(gl.TEXTURE_2D); }
+    const e = this.prog('cutedge', CUT_FINE); gl.useProgram(e.p); this.into(out); this.bind(0, tex.t); this.bind(1, fit.t); this.bind(2, seed.t[0]); this.bind(3, seed.t[1]);
+    gl.uniform1i(e.u.u_tex, 0); gl.uniform1i(e.u.u_line, 1); gl.uniform1i(e.u.u_f, 2); gl.uniform1i(e.u.u_b, 3); gl.uniform1f(e.u.u_rot, rot); gl.uniform4f(e.u.u_box, ...box); gl.uniform2f(e.u.u_cell, cx, cy); gl.uniform3f(e.u.u_edge, soft, grow, clean); this.draw(e, FULL);
+    out.made = pic.img || c.kind === 'image' ? all : undefined; return { t: out.t, box };
   }
   /** Person mask for the picture now in `tex`, in upright coordinates. */
-  private segment(c: Clip, tex: Tex, pic: Picture, t: number) {
+  private segment(c: Clip, tex: Tex, pic: Picture, t: number, dw: number, dh: number, shown: number): Cut {
     const gl = this.gl, [w, h] = this.cutout!.size;
     const f = this.fbo('seg', w, h);
     this.into(f, [0, 0, 0, 1]); gl.disable(gl.BLEND);
     const bare: Clip = { ...c, adjust: ZERO, grade: undefined, blend: 'normal', filter: '', flipH: false, flipV: false, mask: { ...c.mask, shape: 'none' }, chroma: { ...c.chroma, on: false } };
     this.layer(tex, bare, { cx: 0.5, cy: 0.5, sx: 1, sy: 1, rot: 0, opacity: 1, blur: 0, glitch: 0, reveal: [0, 0, 1, 1], letters: null }, w, h, w, h, 0, { rotation: pic.rotation, plain: true });
-    return { t: this.cutout!.mask(c.id, pic.key, t, f.t) };
+    const m = this.cutout!.mask(c.id, pic.key, t, f.t), one = [0, 0, 1, 1];
+    return this.edge(c, tex, pic, m, m, one, one, 0, w, h, [0, 0, 1, 1], dw, dh, shown, 'people');
   }
 
   private media(c: Clip, pic: Picture, t: number, W: number, H: number, k: number, forcePose?: Pose) {
@@ -557,9 +605,10 @@ export class Compositor {
     let rotation = pic.rotation;
     const turned = rotation % 180 !== 0;
     const dw = turned ? pic.h : pic.w, dh = turned ? pic.w : pic.h;
-    const matte = c.cutout && c.matte ? this.mattes.get(c.matte) : undefined, cut = matte ? this.outline(c, matte, t) : c.cutout && !c.matte && this.cutout ? this.segment(c, tex, pic, t) : null;
     const [fw, fh] = fitted(c, dw, dh, W / k, H / k);
     const w = fw * k, h = fh * k;
+    const matte = c.cutout && c.matte ? this.mattes.get(c.matte) : undefined, shown = Math.max(Math.abs(w * po.sx) / (dw * Math.max(0.05, 1 - c.crop.l - c.crop.r)), Math.abs(h * po.sy) / (dh * Math.max(0.05, 1 - c.crop.t - c.crop.b)));
+    const cut = matte ? this.outline(c, matte, tex, pic, t, dw, dh, shown) : c.cutout && !c.matte && this.cutout ? this.segment(c, tex, pic, t, dw, dh, shown) : null;
     const time = t - c.start;
     if (pic.more?.length) {
       const more = pic.more, base = tex, s = Math.min(1, Math.max(1920, W, H) / Math.max(pic.w, pic.h), Math.max(Math.abs(w * po.sx), Math.abs(h * po.sy)) / (Math.max(pic.w, pic.h) * Math.max(0.05, 1 - Math.max(c.crop.l + c.crop.r, c.crop.t + c.crop.b))));
@@ -783,6 +832,7 @@ export class Compositor {
     this.cutout?.drop(live);
     for (const [k, t] of this.texs) if (this.frame - t.used > old) { gl.deleteTexture(t.t); this.texs.delete(k); }
     for (const [k, t] of this.texts) if (this.frame - t.used > 240) this.texts.delete(k);
+    for (const [k, f] of this.smalls) if (this.frame - f.used > old) { for (const t of f.t) gl.deleteTexture(t); gl.deleteFramebuffer(f.f); this.smalls.delete(k); }
     for (const [k, f] of this.fbos) { const id = k.split(':')[0]; if (k.includes(':') && (!live.has(id) || !this.texs.has(id))) { gl.deleteTexture(f.t); gl.deleteFramebuffer(f.f); this.fbos.delete(k); } }
   }
 }

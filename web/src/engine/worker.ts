@@ -105,7 +105,7 @@ export class Engine {
     const p = (e.pic ??= { img: null, w: 0, h: 0, rotation: 0, key: '' });
     const to = this.loose ? null : this.rushTo(c, t, st);
     p.more = to === null ? undefined : e.s.between(st, to, CARE[this.comp.care].pictures);
-    p.img = b.img; p.key = b.key; p.rotation = m.info.rotation; e.shown = b.ts;
+    p.img = b.img; p.key = b.key; p.rotation = m.info.rotation; p.at = e.shown = b.ts;
     if (b.img instanceof ImageBitmap) { p.w = b.img.width; p.h = b.img.height; } else { p.w = b.img.displayWidth; p.h = b.img.displayHeight; }
     return p;
   };

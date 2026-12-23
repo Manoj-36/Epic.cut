@@ -11,10 +11,12 @@ import { BodyTracker } from './lib/body-track.js';
 import { FaceTracker } from './lib/face-track.js';
 import { ObjectTracker, type Seen, joinTracks } from './lib/object-track.js';
 import type { Box, Frame } from './lib/track-common.js';
-import type { CutSize, Footage, FromTrack, Taps, ToTrack } from './protocol.ts';
-import { cellsOf, packMatte, solid } from '../../engine/matte.ts';
+import type { CutSize, Footage, FromTrack, Ran, Tap, ToTrack } from './protocol.ts';
+import { matteAt, outlinesOf, packCells, packMatte, readMatte } from '../../engine/matte.ts';
+import { type Grid, type Rect, boundsOf, spread, squareAround, trim } from './crop.ts';
+import { Cutter, type Line, doubts, join, line, opened } from './cut.ts';
 import { CutoutTracker } from './lib/cutout-track.js';
-import { type Stretch, Reader, plan } from './reader.ts';
+import { Close, type Stretch, type View, Reader, plan } from './reader.ts';
 import { bodySpots, faceSpots, steady } from './spots.ts';
 declare const self: DedicatedWorkerGlobalScope;
 
@@ -143,41 +145,85 @@ const track = async (m: Extract<ToTrack, { type: 'track' }>): Promise<{ found: F
 
 // ---------- cutting out an object ----------
 
-let knife: { size: CutSize; t: Promise<CutoutTracker> } | null = null;
-const cutter = (size: CutSize, id: number): Promise<CutoutTracker> => {
+let knife: { size: CutSize; t: Promise<{ k: CutoutTracker; ran: Ran }> } | null = null;
+const cutter = (size: CutSize, id: number) => {
   if (knife?.size === size) return knife.t;
   const t = (async () => {
     const shelf = new Shelf(base, 'epic-cutout-1', 'models/cutout'), r = await fetch(new URL('models/cutout/manifest.json', base), { credentials: 'same-origin' }).catch(() => null); if (!r?.ok) throw new Error('This tool could not be loaded. Check the connection and try again.');
     const parts = ((await r.json()) as { sizes: Record<string, { path: string; size: number; sha256: string }[]> }).sizes[size], total = parts.reduce((n, p) => n + p.size, 0);
     try { await shelf.fetch(parts, (done) => post({ type: 'stage', id, stage: 'fetch', done, total })); } catch (e) { throw e instanceof NoRoom ? new Error('There is not enough free space on this device for this tool (21 MB).') : e instanceof NoNetwork ? new Error('This tool could not be loaded. Check the connection and try again.') : e; }
     const k = await CutoutTracker.create(await engine(), (n) => shelf.read({ parts: parts.filter((p) => p.path.endsWith(`/${n}`)) }), { executionProviders: ['wasm'] });
-    // More taps on the same picture need no new look at it.
-    const see = k.encode.bind(k); let px: unknown = null, last: Promise<unknown> | null = null; k.encode = (p, ch) => (p === px ? last! : ((px = p), (last = see(p, ch))));
-    return k;
+    return { k, ran: { model: 'EdgeTAM', size, on: 'wasm' } as Ran };
   })();
-  t.catch(() => { knife = null; }); knife = { size, t }; return t;
+  t.catch(() => { knife = null; }); knife = { size, t }; work = null; return t;
 };
-/** The pictures of a video or a photo, pressed into the model's square. */
-let still: { key: string; pic: Frame } | null = null;
-const square = async (f: Footage, t: number, size: number): Promise<Frame> => {
-  const key = `${f.id}|${t}|${size}`; if (still?.key === key) return still.pic; let pic: Frame | null = null;
-  if (f.info.kind === 'image') { const b = await createImageBitmap(f.file), x = new OffscreenCanvas(size, size).getContext('2d', { willReadFrequently: true })!; x.imageSmoothingQuality = 'medium'; x.fillRect(0, 0, size, size); x.drawImage(b, 0, 0, size, size); b.close(); pic = x.getImageData(0, 0, size, size); } else { const v = await media(f), s = await plan(v, t, t + 0.05, 1); for await (const p of new Reader(v, { t: s.t.slice(0, 1), use: [0] }, size, true).forward(0, 0)) pic = p; }
-  if (!pic) throw new Error('This picture could not be read.'); still = { key, pic }; return pic;
+/** The one that cuts, kept with what it saw last, so that one more point on the same picture is quick. */
+let work: { id: string; size: CutSize; c: Cutter; ran: Ran } | null = null;
+const cutting = async (f: Footage, size: CutSize, id: number) => { const { k, ran } = await cutter(size, id); if (work?.id !== f.id || work.size !== size) work = { id: f.id, size, c: new Cutter(k, f.info.width, f.info.height), ran }; return work; };
+/** One picture that stays open: the frame shown at a moment, or a photo. */
+let still: { key: string; t: number; img: ImageBitmap; v: View } | null = null;
+const picture = async (f: Footage, t: number) => {
+  const key = `${f.id}|${f.info.kind === 'image' ? 0 : t.toFixed(4)}`; if (still?.key === key) return still;
+  still?.img.close(); still = null; const m = f.info.kind === 'image' ? null : await media(f); let at = 0, img: ImageBitmap | null = null;
+  if (m) { const s = await plan(m, t, t + 0.05, 1, 240); if (!s.t.length) throw new Error('This picture could not be read.'); at = s.t[0]; const c = new Close(m, [at]); for await (const v of c.forward(0, 0)) img = await v.copy(); } else img = await createImageBitmap(f.file);
+  if (!img) throw new Error('This picture could not be read.');
+  const { width: W, height: H } = f.info; return (still = { key, t: at, img, v: new Close({ info: { ...f.info, rotation: 0 } } as Media, []).view(0, img, [0, 0, W, H]) });
 };
-const begin = (k: CutoutTracker, p: Frame, f: Footage, m: Taps) => k.start(p.data as Uint8ClampedArray, m.taps.map(([x, y]) => [(x / f.info.width) * k.size, (y / f.info.height) * k.size]), m.taps.map((q) => q[2]));
-const peek = async (m: Extract<ToTrack, { type: 'peek' }>) => { const p = await square(m.from, m.at.t, m.size), k = await cutter(m.size, m.id), r = await begin(k, p, m.from, m.at); let n = 0; for (const v of r.mask) if (v > 0) n++; return { side: r.side, cells: cellsOf(solid(r.mask, r.side)), share: n / r.mask.length }; };
+/** The outline of a file at a moment, as the model's own kind of grid. */
+const earlier = async (b: Blob, f: Footage, t: number): Promise<Grid | null> => { const m = await readMatte(b), { i } = matteAt(m, t), { width: W, height: H } = f.info, [x, y, w, h] = m.rect.subarray(4 * i, 4 * i + 4), rect: Rect = [x * W, y * H, w * W, h * H], c = m.get(i); return c.some((v) => v > 127) ? spread({ rect, w: m.size[2 * i], h: m.size[2 * i + 1], cells: c }, squareAround(rect[0], rect[1], rect[0] + rect[2], rect[1] + rect[3], 1.2, 32), 192) : null; };
+const peek = async (m: Extract<ToTrack, { type: 'peek' }>) => {
+  const p = await picture(m.from, m.at.t), { c, ran } = await cutting(m.from, m.size, m.id), prior = m.prior?.matte ? await earlier(m.prior.matte, m.from, m.at.t) : null, r = await c.mark(p.v, p.key, m.at.taps, prior), o = trim(r.grid); let n = 0; for (const v of o.cells) if (v > 127) n++;
+  return { w: o.w, h: o.h, rect: o.rect, cells: o.cells, share: n ? (n / o.cells.length) * ((o.rect[2] * o.rect[3]) / (m.from.info.width * m.from.info.height)) : 0, ran };
+};
+/** Who or what the picture is most likely about, so that the tool can open with something already chosen. */
+const suggest = async (m: Extract<ToTrack, { type: 'suggest' }>) => {
+  const { width: W, height: H } = m.from.info, p = await picture(m.from, m.t), n = 640, s = Math.max(W, H), all: Rect = [(W - s) / 2, (H - s) / 2, s, s], pic = { data: p.v.grab(all, n), width: n, height: n }, k = s / n, inside = (b: Box): Box => [Math.max(0, all[0] + b[0] * k), Math.max(0, all[1] + b[1] * k), Math.min(W, all[0] + b[2] * k), Math.min(H, all[1] + b[3] * k)];
+  // The largest one near the middle counts.
+  const best = (l: Box[]) => l.map((b) => ({ b, s: Math.sqrt(Math.max(0, b[2] - b[0]) * Math.max(0, b[3] - b[1])) * (1 - Math.abs((b[0] + b[2]) / 2 / W - 0.5)) })).sort((x, y) => y.s - x.s)[0]?.b ?? null;
+  const bodies = (await (await tool('body', m.id)).find(pic)).map(({ roi: q }): Box => { const h = q.size / 2.5; return inside([q.cx - h * 0.5, q.cy - h * 1.05, q.cx + h * 0.5, q.cy + h * 1.05]); });
+  let box = best(bodies); if (box) return { box, taps: [[box[0], box[1], 2], [box[2], box[3], 3], [(box[0] + box[2]) / 2, box[1] * 0.55 + box[3] * 0.45, 1]] as Tap[] };
+  box = best((await (await tool('face', m.id)).find(pic, { side: 640 })).map((f) => inside(f.box))); if (!box) return { box: null, taps: [] };
+  // From a face to the person: the point on the face and one on the chest.
+  const w = box[2] - box[0], h = box[3] - box[1], x = (box[0] + box[2]) / 2; return { box: [Math.max(0, x - w * 1.8), Math.max(0, box[1] - h * 0.6), Math.min(W, x + w * 1.8), Math.min(H, box[3] + h * 4)] as Box, taps: [[x, (box[1] + box[3]) / 2, 1], ...(box[3] + h * 0.9 < H ? [[x, box[3] + h * 0.9, 1]] : [])] as Tap[] };
+};
 const cut = async (m: Extract<ToTrack, { type: 'cut' }>) => {
-  const k = await cutter(m.size, m.id), marks = [...m.marks].sort((a, b) => a.t - b.t); still = null;
-  if (m.from.info.kind === 'image') { const r = await begin(k, await square(m.from, 0, m.size), m.from, marks[0]); return { matte: await packMatte({ side: r.side, t: Float32Array.of(0), cells: cellsOf(solid(r.mask, r.side)) }), ms: 0, gone: r.visible ? 0 : 1, looked: 1 }; }
-  const v = await media(m.from), s = await plan(v, m.a, m.b, m.every), r = new Reader(v, s, m.size, true), at = (t: number) => { let i = 0; for (const u of s.use) if (Math.abs(s.t[u] - t) < Math.abs(s.t[i] - t)) i = u; return i; }, from = new Map(marks.map((q) => [at(q.t), q])), first = Math.min(...from.keys()), out = new Map<number, Uint8Array>();
-  let done = 0, t0 = 0, side = 0, gone = 0;
-  const put = (i: number, x: Awaited<ReturnType<CutoutTracker['next']>>) => { side = x.side; if (!x.visible) { gone++; x.mask.fill(-12); } out.set(i, cellsOf(solid(x.mask, x.side))); if (++done === 1) t0 = performance.now(); post({ type: 'stage', id: m.id, stage: 'track', done, total: s.use.length, ms: done > 2 ? (performance.now() - t0) / (done - 1) : undefined }); };
-  // The model remembers the object, so it also finds it again after a cut or behind something. Every further mark starts it afresh.
-  let start: Frame | null = null;
-  for await (const p of r.forward(first, s.t.length - 1)) { const q = from.get(p.i); if (p.i === first) start = p; put(p.i, q ? await begin(k, p, m.from, q) : await k.next(p.data as Uint8ClampedArray)); }
-  if (first > 0 && start) { await begin(k, start, m.from, from.get(first)!); for await (const p of r.backward(0, first - 1)) put(p.i, await k.next(p.data as Uint8ClampedArray)); }
-  const ix = [...out.keys()].sort((a, b) => a - b), n = (side * side) >> 1, cells = new Uint8Array(n * ix.length); ix.forEach((i, q) => cells.set(out.get(i)!, q * n));
-  return { matte: await packMatte({ side, t: Float32Array.from(ix, (i) => s.t[i]), cells }), ms: done > 2 ? (performance.now() - t0) / (done - 1) : 0, gone, looked: done };
+  const { c, ran } = await cutting(m.from, m.size, m.id), { width: W, height: H } = m.from.info;
+  if (m.from.info.kind === 'image') { const p = await picture(m.from, 0), r = await c.mark(p.v, p.key, m.marks[0].taps, null), o = trim(r.grid); return { matte: packMatte(W, H, [{ t: 0, ...o, bytes: packCells(o.cells, o.w, o.h) }]), ms: 0, gone: r.seen ? 0 : 1, looked: 1, weak: [], ran }; }
+  still?.img.close(); still = null; c.forget();
+  const v = await media(m.from), { t } = await plan(v, m.a, m.b, 1, 62), src = new Close(v, t), N = t.length - 1, at = (x: number) => { let i = 0; for (let k = 1; k <= N; k++) if (Math.abs(t[k] - x) < Math.abs(t[i] - x)) i = k; return i; };
+  if (N < 0) throw new Error('There is nothing to cut out in this clip.');
+  const marks = m.marks.map((q) => ({ i: at(q.t), taps: q.taps })), dt = N ? (t[N] - t[0]) / N : 1, fixes = new Map(marks.slice(1).map((q) => [q.i, q.taps])), order = [...new Set(marks.map((q) => q.i))].sort((a, b) => a - b);
+  let base = new Map<number, Line>(); const newest = m.keepBefore ? at(m.keepBefore.t) : -1;
+  if (m.keepBefore) for (const o of await outlinesOf(m.keepBefore.matte).catch(() => [])) { const i = at(o.t); if (Math.abs(t[i] - o.t) < dt) base.set(i, { ...o, t: t[i], sure: 1 }); }
+  const redo = m.keepBefore && base.size > N * 0.9 && marks.some((q) => q.i === newest) && marks[0].i !== newest;
+  if (!redo) base = new Map();
+  // How often to look: as often as keeps the wait to a few times the clip's length, but never so seldom that a swinging arm is lost.
+  let begun = 0, done = 0, told = 0; c.looks = c.spent = 0; const step = () => { if (m.every) return Math.max(1, Math.round((m.every * (1 / 30)) / dt)); const ms = c.looks > 2 ? c.spent / c.looks : 0, rate = !ms ? 12 : Math.max(9, Math.min(60, 4500 / ms)); return Math.max(1, Math.round(1 / rate / dt)); };
+  const first = marks[0].i, after = (i: number) => order.find((x) => x > i) ?? N, before = (i: number) => [...order].reverse().find((x) => x < i) ?? 0;
+  const total = redo ? after(newest) - before(newest) + 2 : N + 2 + order.reduce((n, i) => n + (i > first ? i - before(i) : i < first ? after(i) - i : 0), 0);
+  const tick = () => { const now = performance.now(); if (!begun) begun = now; done++; if (now - told > 120) { told = now; post({ type: 'stage', id: m.id, stage: 'track', done: Math.min(done, total), total, ms: done > 8 ? (now - begun) / (done - 1) : undefined }); } };
+  const mend = (not: number) => async (p: View, now: { grid: Grid; seen: boolean }) => { const q = p.i !== not ? fixes.get(p.i) : undefined; if (!q) return null; const x = await c.mark(p, `run${p.i}`, q, now.seen ? now.grid : null); c.forget(); await c.begin(x, false); marked.set(p.i, x); return x; };
+  const one = async (i: number) => { for await (const p of src.forward(i, i)) return { v: p, img: await p.copy() }; throw new Error('This picture could not be read.'); };
+  /** From a marked picture to another one, into `to`. Corrections on the way are taken in when `fix` is set. */
+  const go = async (i: number, end: number, taps: Tap[], prior: Grid | null, to: Map<number, Line>, fresh: boolean, fix: boolean) => {
+    const { img } = await one(i), view = new Close({ info: { ...m.from.info, rotation: 0 } } as Media, []).view(i, img, [0, 0, W, H]), r = await c.mark(view, `run${i}`, taps, prior); img.close(); c.forget(); await c.begin(r, fresh); marked.set(i, r);
+    if (end === i) { to.set(i, line(r, t[i])); return; }
+    await c.run(end > i ? src.forward(i, end) : src.backward(end, i, () => c.place), r, t, end, step, (n, l) => to.set(n, l), tick, fix ? mend(i) : undefined, fix ? order : []);
+  };
+  const marked = new Map<number, Awaited<ReturnType<Cutter['mark']>>>(), weak: number[] = [];
+  /** From a correction back to the mark next to it on the other side. */
+  const back = async (i: number, end: number) => { const r = marked.get(i)!, side = new Map<number, Line>(); if (i === end) return; await c.begin(r, true); const views = end > i ? src.forward(i, end) : src.backward(end, i, () => c.place); await c.run(views, r, t, end, step, (n, l) => side.set(n, l), tick); const { worst } = join(base, side, i, end); if (worst < 0.75) weak.push(t[Math.round((i + end) / 2)]); };
+  if (redo) {
+    const p = base.get(newest)!, prior = opened(p, squareAround(p.rect[0], p.rect[1], p.rect[0] + p.rect[2], p.rect[1] + p.rect[3], 1.2, 32), 192), taps = marks.find((q) => q.i === newest)!.taps, right = after(newest), left = before(newest), side = new Map<number, Line>();
+    await go(newest, right, taps, boundsOf(prior) ? prior : null, side, true, false); if (right === N && !order.includes(N)) for (const [i, l] of side) base.set(i, l); else join(base, side, newest, right);
+    await back(newest, left);
+  } else {
+    await go(first, N, marks[0].taps, null, base, true, true); if (first > 0) { await c.begin(marked.get(first)!, true); await c.run(src.backward(0, first, () => c.place), marked.get(first)!, t, 0, step, (n, l) => base.set(n, l), tick, mend(first), [...order].reverse()); }
+    for (const i of order) if (i !== first) await back(i, i > first ? before(i) : after(i));
+  }
+  c.forget();
+  const lines = [...base.keys()].sort((a, b) => a - b).map((i) => base.get(i)!);
+  return { matte: packMatte(W, H, lines), ms: done > 8 ? (performance.now() - begun) / (done - 1) : 0, gone: lines.filter((l) => l.sure < 0).length, looked: c.looks + 1, weak: [...weak, ...doubts(lines)].sort((a, b) => a - b), ran };
 };
 
 self.onmessage = async (ev: MessageEvent<ToTrack>) => {
@@ -186,6 +232,7 @@ self.onmessage = async (ev: MessageEvent<ToTrack>) => {
   try {
     if (m.type === 'find') post({ type: 'found', id: m.id, boxes: await find(m) });
     else if (m.type === 'peek') post({ type: 'peeked', id: m.id, ...(await peek(m)) });
+    else if (m.type === 'suggest') post({ type: 'suggested', id: m.id, ...(await suggest(m)) });
     else if (m.type === 'cut') post({ type: 'cut', id: m.id, ...(await cut(m)) });
     else post({ type: 'done', id: m.id, ...(await track(m)) });
   } catch (e) { console.warn('track', e); post({ type: 'failed', id: m.id, message: /out of memory|allocat|bad_alloc/i.test(String(e)) ? 'This device ran out of memory. Close other apps and tabs, then try again.' : String((e as Error)?.message ?? e) }); }

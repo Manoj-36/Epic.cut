@@ -1,11 +1,13 @@
-import type { Load } from './track-common.js';
-export interface CutMask { mask: Float32Array; side: number; visible: boolean; confidence: number }
+import type { Ort } from '../../speech/graphs.ts';
+export interface Seeing { readonly feats0: unknown }
+export interface Cutting { raw: unknown; mask: Float32Array; side: number; visible: boolean; sure: number }
 export class CutoutTracker {
-  static create(ort: unknown, load: Load, o?: object): Promise<CutoutTracker>;
-  size: number;
+  static create(ort: Ort, load: (name: string) => Promise<Uint8Array>, options?: Record<string, unknown>): Promise<CutoutTracker>;
+  size: number; grid: number;
   reset(): void;
-  encode(px: Uint8ClampedArray, ch?: 3 | 4): Promise<unknown>;
-  start(px: Uint8ClampedArray, points: [number, number][], labels: number[], ch?: 3 | 4): Promise<CutMask>;
-  next(px: Uint8ClampedArray, ch?: 3 | 4): Promise<CutMask>;
-  ve: { release(): Promise<void> }; md: { release(): Promise<void> }; me: { release(): Promise<void> }; ma: { release(): Promise<void> };
+  see(px: Uint8ClampedArray | Uint8Array, ch?: number): Promise<Seeing>;
+  point(f: Seeing, points: [number, number][], labels: number[]): Promise<Cutting>;
+  start(f: Seeing, r: Cutting): Promise<void>;
+  next(f: Seeing): Promise<Cutting>;
+  keep(f: Seeing, r: Cutting): Promise<void>;
 }

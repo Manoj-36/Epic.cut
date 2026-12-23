@@ -11,7 +11,7 @@ import { addExtra, editClip, get, player, settle, toast, useStore, useTime } fro
 import { ask, clipNow, fileTime, footage, notePace, paces, put, quit, trackState, useTrack } from './track.ts';
 import './track.css';
 
-interface S { id: string | null; marks: Taps[]; seen: { t: number; side: number; cells: Uint8Array; share: number } | null; busy: boolean; fetch: number | null; keep: 0 | 1; size: CutSize }
+interface S { id: string | null; marks: Taps[]; seen: { t: number; w: number; h: number; rect: [number, number, number, number]; cells: Uint8Array; share: number } | null; busy: boolean; fetch: number | null; keep: 0 | 1; size: CutSize }
 let s: S = { id: null, marks: [], seen: null, busy: false, fetch: null, keep: 1, size: 256 };
 const subs = new Set<() => void>(), say = (p: Partial<S>) => { s = { ...s, ...p }; for (const f of subs) f(); };
 const useCut = <T,>(f: (s: S) => T): T => useSyncExternalStore((g) => { subs.add(g); return () => { subs.delete(g); }; }, () => f(s));
@@ -33,7 +33,7 @@ const look = async (c: Clip) => {
     for (;;) {
       const at = s.marks.find((m) => same(m.t, now(clipNow(c.id) ?? c))); if (!at) { say({ seen: null }); break; }
       const r = await ask({ type: 'peek', from: footage(a), at, size: s.size }, (m) => { if (m.stage === 'fetch') say({ fetch: m.done / m.total }); });
-      if (s.id !== c.id) return; if (r.type === 'peeked') say({ seen: { t: at.t, side: r.side, cells: r.cells, share: r.share }, fetch: null });
+      if (s.id !== c.id) return; if (r.type === 'peeked') say({ seen: { t: at.t, w: r.w, h: r.h, rect: r.rect, cells: r.cells, share: r.share }, fetch: null });
       if (s.marks.includes(at)) break;
     }
   } catch (e) { if ((e as Error).message !== 'cancelled') toast((e as Error).message, { bad: true }); } finally { if (s.id === c.id) say({ busy: false, fetch: null }); }
@@ -54,7 +54,7 @@ const run = async (c: Clip) => {
   let stopped = false; const stop = () => { stopped = true; quit(); put({ job: null }); }, tell = (at: number, left: number | null, name = 'Cutting out') => { if (!stopped) put({ job: { name, at, left, stop } }); };
   tell(0, guess(c), 'Cutting out');
   try {
-    const r = await ask({ type: 'cut', from: footage(a), a: c.in, b: c.in + c.span, marks, size: s.size, every: every() }, (m) => { if (m.stage === 'fetch') tell(m.done / m.total, null, 'Getting the tool ready'); else if (m.stage === 'track') tell(m.done / m.total, m.ms ? ((m.total - m.done) * m.ms) / 1000 : null); });
+    const r = await ask({ type: 'cut', from: footage(a), a: c.in, b: c.in + c.span, marks, size: s.size, every: 0 }, (m) => { if (m.stage === 'fetch') tell(m.done / m.total, null, 'Getting the tool ready'); else if (m.stage === 'track') tell(m.done / m.total, m.ms ? ((m.total - m.done) * m.ms) / 1000 : null); });
     if (r.type !== 'cut' || stopped) return; notePace(`cut${s.size}`, r.ms);
     const x = await addExtra('matte', new File([r.matte], `Cut-out of ${a.name}`)); if (!x) return;
     stopCut(); editClip(c.id, (q) => { q.cutout = true; q.matte = x.id; }); settle();
@@ -90,8 +90,8 @@ const Layer = ({ host, c }: { host: RefObject<HTMLDivElement | null>; c: Clip })
   const ref = useRef<HTMLDivElement>(null), pic = useRef<HTMLCanvasElement>(null), box = useRef<HTMLDivElement>(null), [w, setW] = useState(0), W = useStore((q) => q.project.width), p = useStore((q) => q.project), t = useTime(), { marks, seen } = useCut((q) => q), k = w / W, at = now(c), here = marks.find((m) => same(m.t, at)), a = assetOf(p, c)!;
   useEffect(() => { const f = host.current?.querySelector<HTMLElement>('.st-frame'), e = ref.current; if (!f || !e) return; const fit = () => { for (const q of ['left', 'top', 'width', 'height'] as const) e.style[q] = f.style[q]; setW(f.clientWidth); }; fit(); const o = new ResizeObserver(fit); o.observe(f); return () => o.disconnect(); }, [host]);
   useEffect(() => {
-    const e = pic.current; if (!e || !seen) return; e.width = e.height = seen.side; const x = e.getContext('2d')!, d = x.createImageData(seen.side, seen.side);
-    for (let i = 0; i < seen.side * seen.side; i++) { const q = (seen.cells[i >> 1] >> (i & 1 ? 4 : 0)) & 15; d.data[i * 4 + 3] = q > 7 ? 0 : 165; } x.putImageData(d, 0, 0);
+    const e = pic.current; if (!e || !seen) return; const k = Math.min(1, 360 / Math.max(a.width, a.height)); e.width = Math.round(a.width * k); e.height = Math.round(a.height * k); const x = e.getContext('2d')!, d = x.createImageData(e.width, e.height), [l, u, W, H] = seen.rect;
+    for (let j = 0, i = 0; j < e.height; j++) for (let q = 0; q < e.width; q++, i++) { const X = Math.floor((((q + 0.5) / k - l) / W) * seen.w), Y = Math.floor((((j + 0.5) / k - u) / H) * seen.h); d.data[i * 4 + 3] = X >= 0 && Y >= 0 && X < seen.w && Y < seen.h && seen.cells[Y * seen.w + X] > 127 ? 0 : 165; } x.putImageData(d, 0, 0);
   }, [seen, w]);
   useEffect(() => {
     const e = ref.current; if (!e || !k) return; let from: [number, number] | null = null;

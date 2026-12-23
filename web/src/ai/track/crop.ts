@@ -1,0 +1,44 @@
+// Where to look: the square around the object that the model gets to see, and grids of numbers that lie over parts of
+// the picture. All in pixels of the upright picture.
+export type Rect = [x: number, y: number, w: number, h: number];
+/** A square grid of numbers from 0 (outside) to 1 over a square part of the picture. */
+export interface Grid { rect: Rect; n: number; v: Float32Array }
+
+export const squareAround = (x0: number, y0: number, x1: number, y1: number, margin: number, least: number): Rect => { const s = Math.max(least, Math.max(x1 - x0, y1 - y0) * margin); return [(x0 + x1 - s) / 2, (y0 + y1 - s) / 2, s, s]; };
+/** The frame around everything over a half, as x0, y0, x1, y1. Null when there is nothing. */
+export const boundsOf = (g: Grid, over = 0.5): [number, number, number, number] | null => {
+  const { n, v, rect: [x, y, w, h] } = g; let a = n, b = n, c = -1, d = -1;
+  for (let j = 0, i = 0; j < n; j++) for (let k = 0; k < n; k++, i++) if (v[i] > over) { if (k < a) a = k; if (k > c) c = k; if (j < b) b = j; d = j; }
+  return c < 0 ? null : [x + (a / n) * w, y + (b / n) * h, x + ((c + 1) / n) * w, y + ((d + 1) / n) * h];
+};
+/** The next square. It goes with the object without shaking: small moves are followed slowly, large ones at once, and it is never so tight that the object leaves it. */
+export const follow = (at: Rect, b: [number, number, number, number], margin: number, least: number): Rect => {
+  const want = squareAround(...b, margin, least), s = at[2], far = (v: number, slack: number) => Math.min(1, Math.max(0, Math.abs(v) - slack) / (0.08 * s) + 0.15), cx = at[0] + s / 2, cy = at[1] + s / 2, dx = want[0] + want[2] / 2 - cx, dy = want[1] + want[2] / 2 - cy, grow = want[2] / s - 1;
+  const S = s * (1 + grow * Math.min(1, Math.abs(grow) * (grow > 0 ? 6 : 1.5) + 0.05)), x = cx + dx * far(dx, 0.02 * s), y = cy + dy * far(dy, 0.02 * s);
+  return [x - S / 2, y - S / 2, S, S];
+};
+/** The value of a grid at a place, evenly between its cells. Outside it is 0. */
+export const at = (g: Grid, x: number, y: number): number => {
+  const n = g.n, u = ((x - g.rect[0]) / g.rect[2]) * n - 0.5, w = ((y - g.rect[1]) / g.rect[3]) * n - 0.5; if (!(u > -1 && w > -1 && u < n && w < n)) return 0;
+  const i = Math.floor(u), j = Math.floor(w), a = u - i, b = w - j, q = (k: number, l: number) => (k < 0 || l < 0 || k >= n || l >= n ? 0 : g.v[l * n + k]);
+  return (q(i, j) * (1 - a) + q(i + 1, j) * a) * (1 - b) + (q(i, j + 1) * (1 - a) + q(i + 1, j + 1) * a) * b;
+};
+export const resample = (g: Grid, rect: Rect, n: number): Grid => { const v = new Float32Array(n * n); for (let j = 0, i = 0; j < n; j++) for (let k = 0; k < n; k++, i++) v[i] = at(g, rect[0] + ((k + 0.5) / n) * rect[2], rect[1] + ((j + 0.5) / n) * rect[3]); return { rect, n, v }; };
+/** How much two outlines are the same: what both cover, by what either covers. */
+export const overlap = (a: Grid, b: Grid): number => { let both = 0, any = 0; const n = a.n; for (let j = 0, i = 0; j < n; j++) for (let k = 0; k < n; k++, i++) { const p = a.v[i] > 0.5, q = at(b, a.rect[0] + ((k + 0.5) / n) * a.rect[2], a.rect[1] + ((j + 0.5) / n) * a.rect[3]) > 0.5; if (p && q) both++; if (p || q) any++; } return any ? both / any : 1; };
+/** Only the part of a grid with something in it, one cell wider, as bytes. */
+export const trim = (g: Grid): { rect: Rect; w: number; h: number; cells: Uint8Array } => {
+  const { n, v, rect } = g; let a = n, b = n, c = -1, d = -1; for (let j = 0, i = 0; j < n; j++) for (let k = 0; k < n; k++, i++) if (v[i] > 0.02) { if (k < a) a = k; if (k > c) c = k; if (j < b) b = j; d = j; }
+  if (c < 0) return { rect: [rect[0] + rect[2] / 2, rect[1] + rect[3] / 2, 2, 2], w: 1, h: 1, cells: new Uint8Array(1) };
+  // One empty cell all around, so that nothing is cut off hard, except at the grid's own rim.
+  a = Math.max(0, a - 1); b = Math.max(0, b - 1); c = Math.min(n - 1, c + 1); d = Math.min(n - 1, d + 1);
+  const w = c - a + 1, h = d - b + 1, cells = new Uint8Array(w * h); for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) cells[j * w + k] = Math.round(Math.max(0, Math.min(1, v[(j + b) * n + k + a])) * 255);
+  return { rect: [rect[0] + (a / n) * rect[2], rect[1] + (b / n) * rect[3], (w / n) * rect[2], (h / n) * rect[3]], w, h, cells };
+};
+/** The other way: such a part as a grid over a square. */
+export const spread = (p: { rect: Rect; w: number; h: number; cells: Uint8Array }, rect: Rect, n: number): Grid => {
+  const v = new Float32Array(n * n), { w, h, cells } = p;
+  for (let j = 0, i = 0; j < n; j++) { const y = ((rect[1] + ((j + 0.5) / n) * rect[3] - p.rect[1]) / p.rect[3]) * h - 0.5; if (y <= -1 || y >= h) { i += n; continue; } const J = Math.floor(y), b = y - J;
+    for (let k = 0; k < n; k++, i++) { const x = ((rect[0] + ((k + 0.5) / n) * rect[2] - p.rect[0]) / p.rect[2]) * w - 0.5; if (x <= -1 || x >= w) continue; const K = Math.floor(x), a = x - K, q = (r: number, s: number) => (r < 0 || s < 0 || r >= w || s >= h ? 0 : cells[s * w + r]); v[i] = ((q(K, J) * (1 - a) + q(K + 1, J) * a) * (1 - b) + (q(K, J + 1) * (1 - a) + q(K + 1, J + 1) * a) * b) / 255; } }
+  return { rect, n, v };
+};
