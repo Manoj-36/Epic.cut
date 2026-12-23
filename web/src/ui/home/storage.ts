@@ -149,13 +149,17 @@ const claim = async (id: string) => {
   await new Promise<void>((go) => { navigator.locks.request(`epic-project-${id}`, { ifAvailable: true }, (l) => { go(); if (!l) { toast('This project is open in another tab too. Close one of them, or changes will be lost.', { bad: true }); return; } return new Promise<void>((free) => { lock = free; }); }).catch(() => go()); });
 };
 
-const enter = async (p: Project) => {
+let turn = 0; // the project asked for last wins, also over the one that opens by itself at the start
+const enter = async (p: Project, my = ++turn): Promise<boolean> => {
+  if (my !== turn) return false;
   local.set(OPEN, p.id);
   void claim(p.id);
   put({ missing: [], opening: p.id, saved: 'yes' });
   await player.clear();
+  if (my !== turn) return false;
   set({ sound: {} }); sounds = get().sound;
   load(p);
+  return true;
 };
 
 export const createProject = async (ratio: string, files: File[] = []) => {
@@ -172,13 +176,14 @@ export const createProject = async (ratio: string, files: File[] = []) => {
 };
 
 export const openProject = async (id: string) => {
+  const my = ++turn;
   if (get().project.id === id && player.blobs.size) { local.set(OPEN, id); set({ view: 'editor' }); return; }
   await flush();
   const raw = shelf.mode === 'device' ? await read<Project>('projects', id) : memory.get(id);
   if (!raw) { toast('That project could not be found on this device.', { bad: true }); return; }
   const p = upgrade(raw);
   local.set(TRY, id); // if opening it brings the tab down, the next visit starts at Home instead of trying again
-  await enter(p);
+  if (!(await enter(p, my))) return;
   const cut = new Set(p.tracks.flatMap((t) => t.clips.map((c) => c.matte))); p.files = p.files.filter((x) => x.kind !== 'matte' || cut.has(x.id)); // older tries
   for (const x of p.files) { const b = await fileOf(x.id); if (b) await player.giveExtra(x, b).catch(() => {}); }
   const used = new Set(p.tracks.flatMap((t) => t.clips.map((c) => c.assetId)));
