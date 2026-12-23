@@ -6,7 +6,7 @@ import type { StrokeSlot } from '../core/strokes.ts';
 interface Piece { gap: number; mess: number; px: Int32Array; on: Uint8Array; rgb: Uint8Array; col: [number, number, number]; x0: number; y0: number; x1: number; y1: number }
 interface Moment { t: number; pieces: Piece[]; on: Uint8Array | null }
 interface Chain { from: number; to: number; seen: { i: number; p: Piece }[]; miss: number }
-const LONG = 480, REACH = 4;
+const REACH = 4;
 /** Ink is one full colour, near white, or near black on something bright. Hair, twigs and flames come in many shades. */
 const inked = (p: Piece) => { const hi = Math.max(...p.col), lo = Math.min(...p.col), sat = hi - lo; if (sat > 105 && lo < hi * 0.25 && (p.gap > 145 ? p.mess <= 20 : p.gap > 128 && p.mess <= 14)) return true; if (sat > 110 && p.gap > 140 && p.mess <= (p.gap > 200 ? 20 : 12)) return true; if (lo > 200 && p.gap > 220 && p.mess <= 26) return true; return lo > 225 ? p.gap > 145 && p.mess <= (p.gap > 240 ? 35 : 14) : hi < 60 && p.gap > 300 && p.mess <= 8; };
 /** A piece from its pixels, how much each stands out, and their colours. */
@@ -27,7 +27,8 @@ const span = (p: Piece) => Math.hypot(p.x1 - p.x0, p.y1 - p.y0);
 
 export class Strokes {
   readonly w: number; readonly h: number; private f: Moment[] = []; next = 0; static readonly STEP = 0.1;
-  constructor(W: number, H: number) { const k = LONG / Math.max(W, H); this.w = Math.round((W * k) / 2) * 2; this.h = Math.round((H * k) / 2) * 2; }
+  /** `long`: the longer side of the pictures that are searched. Thick lines are found in small ones, thin ones only in larger ones. */
+  constructor(W: number, H: number, long = 320) { const k = long / Math.max(W, H); this.w = Math.round((W * k) / 2) * 2; this.h = Math.round((H * k) / 2) * 2; }
 
   /** One moment, as the pixels of a picture of this.w by this.h. */
   push(d: ArrayLike<number>, t: number) {
@@ -104,6 +105,14 @@ export class Strokes {
     return out.filter((s, i) => !out.slice(0, i).some((q) => q.start < s.end && q.end > s.start && s.box.x - s.box.w / 2 > q.box.x - q.box.w / 2 - 0.01 && s.box.x + s.box.w / 2 < q.box.x + q.box.w / 2 + 0.01 && s.box.y - s.box.h / 2 > q.box.y - q.box.h / 2 - 0.01 && s.box.y + s.box.h / 2 < q.box.y + q.box.h / 2 + 0.01)).slice(0, 60).sort((a, b) => a.start - b.start);
   }
 }
+
+/** What was found in small pictures, and what only larger ones show. */
+export const joinStrokes = (a: StrokeSlot[], b: StrokeSlot[]): StrokeSlot[] => {
+  const over = (p: StrokeSlot, q: StrokeSlot) => { const w = Math.min(p.box.x + p.box.w / 2, q.box.x + q.box.w / 2) - Math.max(p.box.x - p.box.w / 2, q.box.x - q.box.w / 2) + 0.01, h = Math.min(p.box.y + p.box.h / 2, q.box.y + q.box.h / 2) - Math.max(p.box.y - p.box.h / 2, q.box.y - q.box.h / 2) + 0.01; return p.start < q.end && q.start < p.end && w > 0 && h > 0 ? (w * h) / Math.min((p.box.w + 0.01) * (p.box.h + 0.01), (q.box.w + 0.01) * (q.box.h + 0.01)) : 0; };
+  // The same line in both: the one that shows more of it.
+  const out = [...a]; for (const q of b) { const i = out.findIndex((p) => over(p, q) > 0.5); if (i < 0) out.push(q); else if (q.box.w * q.box.h > out[i].box.w * out[i].box.h * 1.3) out[i] = q; }
+  return out.sort((p, q) => p.start - q.start).slice(0, 60);
+};
 
 /** The way the pen went: from where the line was seen first, always on to the nearest part that is not yet passed, straight ahead rather than back. */
 const pathOf = (c: Chain, full: number, w: number): [number, number][] => {
