@@ -88,7 +88,9 @@ export class Lexicon {
         if (this.has(q) || !/^[a-z']{3,}$/i.test(q) || q.length > 18) return q;
         if (/^I[a-z]+$/.test(q) && this.has('l' + q.slice(1))) return 'l' + q.slice(1);
         const low = q.toLowerCase(), can = new Set<string>(), common = (x: string) => this.list.get(x) === 0;
-        for (let i = 0; i <= low.length; i++) for (const c of 'iltrf') { const x = low.slice(0, i) + c + low.slice(i); if (common(x)) can.add(x); if (low[i] === "'" && common(low.slice(0, i) + c + low.slice(i + 1))) can.add(low.slice(0, i) + c + low.slice(i + 1)); }
+        for (let i = 0; i <= low.length; i++) for (const c of 'iltrf') { const x = low.slice(0, i) + c + low.slice(i); if (common(x)) can.add(x); if (low[i] === "'" && this.has(low.slice(0, i) + c + low.slice(i + 1))) can.add(low.slice(0, i) + c + low.slice(i + 1)); }
+        // In a longer word one doubled or wrong letter is told apart just as surely.
+        if (!can.size && low.length > 5) for (let i = 0; i < low.length; i++) { const a = low.slice(0, i), b = low.slice(i + 1); if ('iltfrj'.includes(low[i]) && common(a + b)) can.add(a + b); for (let c = 97; c < 123; c++) { const x = a + String.fromCharCode(c) + b; if (common(x)) can.add(x); } }
         if (can.size !== 1 || (q !== low && q !== q.toUpperCase())) return q; const x = [...can][0]; return q === low ? x : x.toUpperCase();
       }).join(' ');
     }).join('\n');

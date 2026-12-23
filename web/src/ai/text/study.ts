@@ -16,7 +16,7 @@ import { EVERY, type FontFit, fontsOf, inkOf, matchOf, slantOf, styleOf } from '
 import { kin, plain } from './words.ts';
 import type { FoundText, Picture, TextOptions } from './types.ts';
 
-const RATE = 6, KEEP = 150, ROOM = 1e8; // frames a second; frames kept at least, and more while they fit in this many bytes
+const RATE = 9, KEEP = 150, ROOM = 1e8; // frames a second; frames kept at least, and more while they fit in this many bytes
 const ROWS = 56, PAD = 31; // letters in a cut-out, and the room around them
 
 export interface Track { hits: { i: number; b: Line }[]; box: Box; from: number; to: number; ref: number }
@@ -46,7 +46,7 @@ export class TextStudy {
   wants(t: number) { return t >= this.next - 1e-3; }
   push(frame: Picture, t: number) {
     if (!this.wants(t)) return;
-    this.frames.push(frameOf(frame, t)); if (this.frames.length === 1) this.gap = Math.max(1 / RATE, this.o.duration / Math.max(KEEP, Math.min(280, ROOM / (frame.width * frame.height * 1.5))));
+    this.frames.push(frameOf(frame, t)); if (this.frames.length === 1) this.gap = Math.max(1 / RATE, this.o.duration / Math.max(KEEP, Math.min(370, ROOM / (frame.width * frame.height * 1.5))));
     this.next = t + this.gap; this.wake?.();
     // The search follows the video while it is still being walked through, if it has a worker to itself.
     if (this.frames.length === 1) { const w = this.ready.then((n) => (n.beside ? this.search(n) : null)); w.catch(() => {}); this.early = w; }
@@ -205,7 +205,7 @@ export class TextStudy {
     const looks = lookOf(ps, PAD, undefined, skip); let poor = 0, best: { look: Look; read: Reading; font: FontFit; v: number; part: boolean } | null = null;
     for (const [k, look] of looks.slice(0, 3).entries()) {
       if (look.score < 0.3 && (k || (t.to - t.from < 6 && box.w < W * 0.25))) continue; // hardly letters
-      const read = await reader.line(look, ps[0], PAD); if (!read.text) continue; if (read.conf < 0.4) { if (++poor > 1) break; continue; } // no writing
+      const read = await reader.line(look, ps[0], PAD); if (!read.text) continue; if (read.script === 'latin') { const x = this.dict!.polish(read.text); if (x !== read.text) { if (x.split(' ').length !== read.text.split(' ').length) read.spaces = undefined; read.text = x; } } if (read.conf < 0.4) { if (++poor > 1) break; continue; } // no writing
       // Where part of the letters melts into the picture, the font is judged by the part that shows.
       const ib = inkBox(look.letters, w, h, 0.5), part = !!read.shown && !!ib && ib[2] - ib[0] < (w - 2 * PAD) * 0.8 && read.shown.length < read.text.length, hit = part ? matchOf(read.shown!, [], look, read.script) : matchOf(read.text, read.known > 0.99 ? [] : read.others ?? [], look, read.script, read.script === 'latin' && (!!read.sure || read.known > 0.7), read.maybe); if (!hit) continue;
       const font = hit.font; if (!part) read.text = hit.text; read.known = read.script === 'latin' ? this.dict!.known(read.text) : 0;
@@ -521,7 +521,7 @@ const mix = (a: [number, number, number], b: [number, number, number]): [number,
 /** Throws out what is not writing, and joins half-finished sightings of a line (while it flies in or is typed) with the finished one. */
 const tidy = (ls: Seen[], why?: (x: string) => void): Seen[] => {
   const firm = (s: Seen) => s.read.script === 'latin' && s.read.known > 0.8 && s.read.conf > 0.88 && plain(s.read.text).length > 2 && s.look.score > 0.3;
-  const worth = (s: Seen) => s.read.conf * Math.max(s.font.fit, s.read.conf > 0.85 && ((plain(s.read.text).length > 3 && s.ink.w > s.ink.h * 4) || (s.read.known > 0.9 && s.read.conf > 0.93)) ? 0.4 : 0) * Math.min(1, s.look.score * 1.5) * (s.read.script !== 'latin' && [...plain(s.read.text)].length < 4 && s.font.fit < 0.68 ? 0.4 : 1) * (s.read.known > 0.9 && s.read.conf > 0.93 ? 1 : Math.min(1, 0.5 + (s.track.to - s.track.from) * 0.2)), gone = new Set<Seen>(), by = [...ls].sort((a, b) => worth(b) * plain(b.read.text).length - worth(a) * plain(a.read.text).length);
+  const worth = (s: Seen) => (s.track.hits.length < 2 ? 0.75 : 1) * s.read.conf * Math.max(s.font.fit, s.read.conf > 0.85 && ((plain(s.read.text).length > 3 && s.ink.w > s.ink.h * 4) || (s.read.known > 0.9 && s.read.conf > 0.93)) ? 0.4 : 0) * Math.min(1, s.look.score * 1.5) * (s.read.script !== 'latin' && [...plain(s.read.text)].length < 4 && s.font.fit < 0.68 ? 0.4 : 1) * (s.read.known > 0.9 && s.read.conf > 0.93 ? 1 : Math.min(1, 0.5 + (s.track.to - s.track.from) * 0.2)), gone = new Set<Seen>(), by = [...ls].sort((a, b) => worth(b) * plain(b.read.text).length - worth(a) * plain(a.read.text).length);
   for (const [k, s] of by.entries()) {
     if (gone.has(s)) continue;
     for (const o of by.slice(k + 1)) {
@@ -537,7 +537,7 @@ const tidy = (ls: Seen[], why?: (x: string) => void): Seen[] => {
       const lap = Math.min(s.end, o.end) - Math.max(s.start, o.start) > 0.2;
       // The same word a little further on: it moves, or the camera does.
       if (whole && Math.max(before, after) < 0.35 && sizes < 0.4 && Math.hypot(o.ink.cx - s.ink.cx, o.ink.cy - s.ink.cy) < s.ink.h * 3 + s.ink.w * 0.6 && gapOf(o.look.fill, s.look.fill) < 60) { s.track = { ...s.track, from: Math.min(s.track.from, o.track.from), to: Math.max(s.track.to, o.track.to) }; s.start = Math.min(s.start, o.start); s.end = Math.max(s.end, o.end); s.votes.push(...o.votes); gone.add(o); continue; }
-      if (!lap && short && (k2 > 0.75 && plain(o.read.text).length < plain(s.read.text).length + 2 && (inRow || close2) || (inRow && Math.abs(o.ink.cy - s.ink.cy) < Math.max(s.ink.h, o.ink.h) * 0.5 && !(o.read.known > 0.8 && o.read.conf > 0.9) && worth(o) < 0.3))) { if (before > -0.35) s.early = Math.min(s.early, o.start); if (before > -0.05 && s.read.text.startsWith(`${o.read.text} `)) { s.track = { ...s.track, from: Math.min(s.track.from, o.track.from) }; s.start = Math.min(s.start, o.start); } why?.(`${o.read.text}@${o.start.toFixed(1)} part of ${s.read.text}@${s.start.toFixed(1)}-${s.end.toFixed(1)}`); gone.add(o); }
+      if (!lap && short && (k2 > 0.75 && plain(o.read.text).length < plain(s.read.text).length + 2 && (inRow || close2) || (inRow && Math.abs(o.ink.cy - s.ink.cy) < Math.max(s.ink.h, o.ink.h) * 0.5 && !(o.read.known > 0.8 && o.read.conf > 0.9) && sizes < 0.5 && worth(o) < 0.3))) { if (before > -0.35) s.early = Math.min(s.early, o.start); if (before > -0.05 && s.read.text.startsWith(`${o.read.text} `)) { s.track = { ...s.track, from: Math.min(s.track.from, o.track.from) }; s.start = Math.min(s.start, o.start); } why?.(`${o.read.text}@${o.start.toFixed(1)} part of ${s.read.text}@${s.start.toFixed(1)}-${s.end.toFixed(1)}`); gone.add(o); }
     }
   }
   // Several readings of the same length: every letter is put to the vote.
@@ -608,7 +608,7 @@ const follow = async (F: Frame[], has: (i: number) => Promise<boolean>, find: (f
       const lines = await find(F[i], y0, y1, whole, light), pairs: { t: Live; b: Line; v: number }[] = []; looks++; area += ((y1 - y0) / H) * (whole ? 1 : light ? 0.36 : 0.64);
       for (const b of lines) for (const t of alive) {
         const l = t.hits[t.hits.length - 1], q = l.b;
-        if (Math.abs(q.a - b.a) > 0.14 || Math.abs(q.cy - b.cy) > Math.min(q.h, b.h) * 0.7 || Math.max(q.h, b.h) > Math.min(q.h, b.h) * 1.7) continue;
+        if (Math.abs(q.a - b.a) > 0.14 || Math.abs(q.cy - b.cy) > Math.min(q.h, b.h) * 0.36 || Math.max(q.h, b.h) > Math.min(q.h, b.h) * 1.7) continue;
         const lap = Math.min(q.cx + q.w / 2, b.cx + b.w / 2) - Math.max(q.cx - q.w / 2, b.cx - b.w / 2); if (lap < Math.min(q.w, b.w) * 0.6) continue;
         const thin = q.w < b.w ? q : b, v = Math.abs(q.w - b.w) < Math.min(q.w, b.w) * 0.25 ? Math.max(same(F[l.i], F[i], q, b), same(F[l.i], F[i], thin)) : same(F[l.i], F[i], thin);
         if (v > 0.45) pairs.push({ t, b, v });

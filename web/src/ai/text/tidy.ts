@@ -49,9 +49,12 @@ export const tidy = (found: FoundText[]): FoundText[] => {
     const by = out.filter((q) => beside(x, q)); if (!by.length || x.h > tall * 0.6) continue;
     const big = by.reduce((a, b) => (b.h > a.h ? b : a)); if (big.h < x.h * 1.5) continue;
     // Small print follows the moment most of its title leaves or arrives.
-    const block = out.filter((q) => q !== x && q.h > x.h * 1.4 && Math.abs(q.y - x.y) < tall * 4), ends = block.map((q) => q.end), last = Math.max(...ends), first = Math.min(...block.map((q) => q.start));
+    const block = out.filter((q) => q !== x && q.h > x.h * 1.4 && Math.abs(q.y - x.y) < tall * 4 && shared(q, x) > 0.3 * Math.min(q.end - q.start, x.end - x.start)), ends = block.map((q) => q.end), last = Math.max(...ends), first = Math.min(...block.map((q) => q.start));
     if (ends.filter((e) => Math.abs(e - last) < 0.08).length > 1 && x.end > last + 0.25) x.end = last;
     if (x.start < first && first - x.start < 0.4) x.start = first;
+    // Letters this fine are often seen late. When all lines of the title came at one moment, and are one title with this one, it came then too.
+    const looks = out.filter((q) => q !== x && q.start < x.start && shared(q, x) > -0.6 && by.some((p) => s2(p) === s2(q) && Math.abs(p.y - q.y) < p.h)).concat(by), born = [...new Set(by.map(s2))].map((w) => Math.min(...looks.filter((q) => s2(q) === w).map((q) => q.start)));
+    if (x.h < 0.03 && by.length && x.start > Math.min(...born) + 0.12 && x.start - Math.min(...born) < 2 && Math.max(...born) - Math.min(...born) < 0.12) { x.start = Math.min(...born); x.animIn = ''; }
     const hues = block.map((q) => hue(q.style.color)), h0 = hue(big.style.color);
     if (h0 !== null && hues.every((h) => h !== null && near(h, h0)) && hue(x.style.color) !== null && x.h < big.h * 0.62) x.style = { ...x.style, color: big.style.color };
     // Letters this small do not show their font: it is that of the line that stands longest.
