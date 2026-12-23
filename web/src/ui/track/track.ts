@@ -60,7 +60,7 @@ export const ask = (m: Ask extends infer A ? (A extends Ask ? Omit<A, 'id'> : ne
 
 export const footage = (a: Asset) => { const file = player.blobs.get(a.id); if (!file) throw new Error(`"${a.name}" is not on this device any more.`); return { id: a.id, file, info: a }; };
 /** Weak phones look at every second picture of a smaller copy; what lies between is filled in evenly. */
-export const effort = (what: What): Effort => { const tier = player.device?.tier ?? 'mid'; if (what === 'hands') return { every: tier === 'high' ? 1 : 2, side: tier === 'low' ? 640 : 960 }; /* hands are small */ return tier === 'low' ? { every: 2, side: 480 } : tier === 'mid' ? { every: what === 'body' ? 2 : 1, side: 640 } : { every: 1, side: 720 }; };
+export const effort = (what: What): Effort => { const tier = player.device?.tier ?? 'mid'; if (what === 'hands') return { every: tier === 'high' ? 1 : 2, side: tier === 'low' ? 640 : 960 }; /* hands are small */ return tier === 'low' ? { every: 2, side: 480 } : tier === 'mid' ? { every: what === 'body' ? 2 : 1, side: 640, looks: 3 } : { every: 1, side: 720, looks: 3 }; };
 const PACE = 'epic.track';
 export type Work = What | 'cut';
 export const paces = (): Partial<Record<Work, number>> => { try { return JSON.parse(localStorage.getItem(PACE) ?? '{}') as Partial<Record<Work, number>>; } catch { return {}; } };
@@ -78,7 +78,7 @@ export const lookHere = async (c: Clip) => {
   if (wait) quit(); // an older look nobody needs any more
   finding = key; put({ boxes: { t, list: [], looking: true }, mark: null });
   try {
-    const r = await ask({ type: 'find', from: footage(a), what, t, side: 640 });
+    const r = await ask({ type: 'find', from: footage(a), what, t, side: what === 'hands' ? effort(what).side : 640 });
     if (finding !== key || s.what !== what || r.type !== 'found') return; // meanwhile something else may have been drawn
     const list = r.boxes.sort((x, y) => (y[2] - y[0]) * (y[3] - y[1]) - (x[2] - x[0]) * (x[3] - x[1])).slice(0, 12);
     put({ boxes: { t, list, looking: false }, mark: list.length === 1 ? { t, box: list[0] } : null });

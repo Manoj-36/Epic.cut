@@ -26,11 +26,11 @@ const roiOf = (p: ArrayLike<number>): Roi => {
   for (const i of TRUNK) { const x = p[3 * i] * c + p[3 * i + 1] * s, y = -p[3 * i] * s + p[3 * i + 1] * c; a = Math.min(a, x); d = Math.max(d, x); b = Math.min(b, y); e = Math.max(e, y); }
   const x = (a + d) / 2, y = (b + e) / 2 - (e - b) * 0.1; return { cx: x * c - y * s, cy: x * s + y * c, size: Math.max(d - a, e - b) * 2, angle };
 };
-/** The rectangle around all points of a hand, turned with it. */
+/** The middle of all points of a hand, which a stretched finger hardly moves, and a frame around it that covers them all. */
 export const boxOf = (p: ArrayLike<number>): Spot => {
-  const r = turnOf(p), c = Math.cos(r), s = Math.sin(r); let a = 1e9, b = 1e9, d = -1e9, e = -1e9;
-  for (let i = 0; i < 21; i++) { const x = p[3 * i] * c + p[3 * i + 1] * s, y = -p[3 * i] * s + p[3 * i + 1] * c; a = Math.min(a, x); d = Math.max(d, x); b = Math.min(b, y); e = Math.max(e, y); }
-  const x = (a + d) / 2, y = (b + e) / 2; return [x * c - y * s, x * s + y * c, d - a, e - b, r];
+  const r = turnOf(p), c = Math.cos(r), s = Math.sin(r); let x = 0, y = 0, w = 0, h = 0; for (let i = 0; i < 21; i++) { x += p[3 * i] / 21; y += p[3 * i + 1] / 21; }
+  for (let i = 0; i < 21; i++) { const u = p[3 * i] - x, v = p[3 * i + 1] - y; w = Math.max(w, Math.abs(u * c + v * s)); h = Math.max(h, Math.abs(v * c - u * s)); }
+  return [x, y, w * 2, h * 2, r];
 };
 
 /** A hand where the body model sees one: its place, how large a hand of that person is, and how surely it shows. */
@@ -42,6 +42,12 @@ export const wristsOf = (b: Body): Record<Side, Wrist> => {
     return { roi: { cx: (w[0] + k[0]) / 2, cy: (w[1] + k[1]) / 2, size: b.size * 0.5, angle: Math.atan2(dx, -dy) }, seen: Math.min(b.seen[wrist], b.seen[index]) };
   };
   return { left: one(13, 15, 17, 19), right: one(14, 16, 18, 20) };
+};
+
+/** Two body models that look at the same person: the mean where they agree, else the one nearer to where the hand was. */
+const both = (a: Record<Side, Wrist>, b: Record<Side, Wrist>, last?: Record<Side, Wrist>): Record<Side, Wrist> => {
+  const one = (k: Side): Wrist => { const p = a[k], q = b[k], was = last?.[k].roi; if (apart(p.roi, q.roi) > 0.7) return was ? (apart(p.roi, was) < apart(q.roi, was) ? p : q) : p.seen > q.seen ? p : q; return { roi: { ...p.roi, cx: (p.roi.cx + q.roi.cx) / 2, cy: (p.roi.cy + q.roi.cy) / 2, size: (p.roi.size + q.roi.size) / 2 }, seen: Math.max(p.seen, q.seen) }; };
+  return { left: one('left'), right: one('right') };
 };
 
 export class HandTracker {
@@ -71,7 +77,7 @@ export class HandTracker {
   async points(f: Frame, r: Roi) {
     const S = 224, a = brighten(crop(f, r.cx, r.cy, r.size, r.angle, S, new Float32Array(3 * S * S))), o = await this.net.run({ [this.net.inputNames[0]]: new this.ort.Tensor('float32', a, [1, S, S, 3]) }), N = this.net.outputNames, l = o[N[0]].data, p = new Float32Array(63);
     for (let i = 0; i < 21; i++) { const [x, y] = uncrop(l[3 * i], l[3 * i + 1], r, S); p[3 * i] = x; p[3 * i + 1] = y; p[3 * i + 2] = (l[3 * i + 2] * r.size) / S; }
-    return { points: p, score: o[N[1]].data[0], right: 1 - o[N[2]].data[0] }; // the model was made for mirrored pictures
+    return { points: p, score: o[N[1]].data[0], right: o[N[2]].data[0] };
   }
   /** The hands of one picture as somebody sees them who wants to tap one. */
   async look(f: Frame, hints: Wrist[] = []): Promise<Hand[]> {
@@ -106,13 +112,13 @@ interface Piece { id: number; at: Map<number, Hand>; right: number; first: numbe
 
 /** Collects what is seen picture by picture, and says at the end which pieces are the same hand. */
 export class HandShot {
-  private pieces = new Map<number, Piece>(); private wrists: { left: Wrist; right: Wrist }[] = []; private body: BodyTracker | null = null; private miss = 0; private n: number; private t: HandTracker; private loadBody: () => Promise<BodyTracker | null>;
-  constructor(t: HandTracker, loadBody: () => Promise<BodyTracker | null>, n: number) { this.t = t; this.loadBody = loadBody; this.n = n; t.cut(); }
+  private pieces = new Map<number, Piece>(); private wrists: { left: Wrist; right: Wrist }[] = []; private body: BodyTracker[] = []; private miss = 0; private n: number; private t: HandTracker; private loadBody: () => Promise<BodyTracker[]>;
+  constructor(t: HandTracker, loadBody: () => Promise<BodyTracker[]>, n: number) { this.t = t; this.loadBody = loadBody; this.n = n; t.cut(); }
   async see(f: Frame, i: number, dt: number) {
     // The body is only asked while a hand is missing; every few pictures is enough while nobody is there.
     let w: Record<Side, Wrist> | null = null;
     // Somebody who comes back after a while may be anywhere in the picture.
-    if (!this.miss || this.miss % 3 === 0) { this.body ??= await this.loadBody(); if (this.miss === 24) this.body?.reset(); const b = await this.body?.next(f, { dt, smooth: false }); if (b) { w = wristsOf(b); this.wrists[i] = w; this.miss = 0; } else this.miss++; } else this.miss++;
+    if (!this.miss || this.miss % 3 === 0) { if (!this.body.length) this.body = await this.loadBody(); for (const y of this.body) { if (this.miss >= 24) { const [d] = await y.find(f, { min: 0.35 }); y.reset(); if (d) y.roi = d.roi; } const b = await y.next(f, { dt, smooth: false }); if (b) w = w ? both(w, wristsOf(b), this.wrists[i - 1] ?? this.wrists[i - 2]) : wristsOf(b); } if (w) { this.wrists[i] = w; this.miss = 0; } else this.miss++; } else this.miss++;
     for (const h of await this.t.next(f, w ? [w.left, w.right] : [])) {
       let vote = h.right - 0.5;
       if (w) { const l = apart(w.left.roi, h.roi), r = apart(w.right.roi, h.roi); if (Math.min(l, r) < 0.6 && Math.abs(l - r) > 0.25) vote = l < r ? -2 : 2; }
@@ -123,8 +129,8 @@ export class HandShot {
   done(): HandLine[] {
     const all = [...this.pieces.values()].filter((p) => p.at.size > 2 || this.n < 4).sort((a, b) => b.at.size - a.at.size), busy = new Map<number, number>(); for (const p of all) for (const i of p.at.keys()) busy.set(i, (busy.get(i) ?? 0) + 1);
     let crowd = 0; for (const n of busy.values()) if (n > 2) crowd++;
-    const clash = (a: Piece, b: Piece) => { let n = 0; for (const i of a.at.keys()) if (b.at.has(i)) n++; return n > 2; }, sideOf = (p: Piece): Side => (p.right > 0 ? 'right' : 'left'), lines: { side: Side; list: Piece[] }[] = [];
-    if (crowd <= busy.size * 0.05) {
+    const crowded = crowd > busy.size * 0.05, clash = (a: Piece, b: Piece) => { let n = 0; for (const i of a.at.keys()) if (b.at.has(i)) n++; return n > 2; }, sideOf = (p: Piece): Side => (p.right > 0 ? 'right' : 'left'), lines: { side: Side; list: Piece[] }[] = [];
+    if (!crowded) {
       lines.push({ side: 'left', list: [] }, { side: 'right', list: [] });
       for (const p of all) { const k = p.right > 0 ? 1 : 0, l = [lines[k], lines[1 - k]].find((q) => !q.list.some((x) => clash(x, p))); l?.list.push(p); }
     } else for (const p of all) { // several people: a piece goes on where another ended close by
@@ -132,15 +138,19 @@ export class HandShot {
       if (l) l.list.push(p); else lines.push({ side: sideOf(p), list: [p] });
     }
     // Wrists tremble more than hands move. Steadied against the size of the body, not of the hand.
-    const calm = (k: Side) => { const t: (Points | null)[] = Array.from({ length: this.n }, (_, i) => { const q = this.wrists[i]?.[k].roi; return q ? { points: Float32Array.of(q.cx, q.cy, q.size), size: q.size * 2 } : null; }); return smoothTrack(t, { maxGap: 8 }); }, still = { left: calm('left'), right: calm('right') };
+    const calm = (k: Side) => { const t: (Points | null)[] = Array.from({ length: this.n }, (_, i) => {
+      // A wrist that jumps away for a picture or two is a mistake: the middle one of five counts.
+      const near = [i - 2, i - 1, i, i + 1, i + 2].flatMap((j) => this.wrists[j]?.[k].roi ?? []), of = (f: (r: Roi) => number) => { const l = near.map(f).sort((a, b) => a - b); return (l[(l.length - 1) >> 1] + l[l.length >> 1]) / 2; };
+      return this.wrists[i] ? { points: Float32Array.of(of((r) => r.cx), of((r) => r.cy), of((r) => r.size)), size: this.wrists[i][k].roi.size * 2 } : null;
+    }); return smoothTrack(t, { maxGap: 8 }); }, still = { left: calm('left'), right: calm('right') };
     return lines.map(({ side, list }) => {
       const empty = (): (Spot | null)[] => new Array(this.n).fill(null), parts: Record<string, (Spot | null)[]> = { hand: empty(), pinch: empty(), thumb: empty(), index: empty(), middle: empty(), ring: empty(), little: empty() };
       for (const p of list) for (const [i, h] of p.at) {
-        if (parts.hand[i]) continue; const q = h.points, s = boxOf(q), z = h.size * 0.2, w = this.wrists[i]?.[side]; if (w && w.seen > 0.7 && lines.length === 2 && apart(w.roi, h.roi) > 1) continue; // it holds on to something else
+        if (parts.hand[i]) continue; const q = h.points, s = boxOf(q), z = h.size * 0.2, w = this.wrists[i]?.[side]; if (w && !crowded && (w.seen > 0.7 ? apart(w.roi, h.roi) > 1 : p.at.size < 12 && apart(w.roi, h.roi) > 0.35)) continue; // it holds on to something else, or saw a hand in a fold for a moment
         parts.hand[i] = s; for (const [k, j] of Object.entries(TIPS)) parts[k][i] = [q[3 * j], q[3 * j + 1], z, z, s[4]];
         parts.pinch[i] = [(q[12] + q[24]) / 2, (q[13] + q[25]) / 2, z * 1.5, z * 1.5, s[4]];
       }
-      if (crowd <= busy.size * 0.05) for (let i = 0; i < this.n; i++) { const w = this.wrists[i]?.[side], q = still[side][i]?.points; if (!parts.hand[i] && q && (!w || w.seen > 0.08)) parts.hand[i] = [q[0], q[1], q[2] * 0.42, q[2] * 0.42, 0]; }
+      if (!crowded) for (let i = 0; i < this.n; i++) { const w = this.wrists[i]?.[side], q = still[side][i]?.points; if (!parts.hand[i] && q && (!w || w.seen > 0.08)) parts.hand[i] = [q[0], q[1], q[2] * 0.42, q[2] * 0.42, 0]; }
       return { side, parts };
     }).filter((l) => l.parts.hand.filter(Boolean).length > 2 || this.n < 4);
   }
