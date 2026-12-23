@@ -79,10 +79,14 @@ export class Cutter {
       ({ masks, r } = await this.correct(f, crop, taps, base));
     } else {
       // The frame found on the whole picture tells the near look that all of the thing is meant, not only its shirt.
-      const near = (): Tap[] => [...(framed.length ? framed : [[b![0], b![1], 2], [b![2], b![3], 3]] as Tap[]), ...taps.filter((q) => q[2] < 2)];
-      if (more) { r = await this.tap(f, crop, taps, more.got.parts[0]); tidy(r.mask, n, { taps: this.cells(crop, taps, n) }); } else r = await this.points(f, crop, near()); const e = boundsOf({ rect: crop, n, v: shares(r.mask) });
-      if (e && !this.fits(crop, e, 0.02)) { b = e; crop = this.window(e); f = await this.features(v, key, crop); r = await this.points(f, crop, near()); } // it reached the rim: something was left out
-      masks = [r.mask];
+      const [p, q] = framed, apart = framed.length === 2 ? taps.filter((x) => x[2] === 1 && (x[0] < p[0] || x[1] < p[1] || x[0] > q[0] || x[1] > q[1])) : []; // outside the frame there is something else that is wanted too
+      const near = (): Tap[] => [...(framed.length ? framed : [[b![0], b![1], 2], [b![2], b![3], 3]] as Tap[]), ...taps.filter((x) => x[2] < 2 && !apart.includes(x))], end = taps[taps.length - 1], had1 = more && (more.got.parts.length > 1 || (end[2] === 1 && more.got.parts.every((m) => m[this.cell(end, crop)] <= 0)));
+      if (more && had1) ({ masks, r } = await this.correct(f, crop, [...taps.slice(0, -1).filter((x) => !x[2]), end], more.got.parts.map((m) => m.slice())));
+      else {
+        if (more) { r = await this.tap(f, crop, taps, more.got.parts[0]); tidy(r.mask, n, { taps: this.cells(crop, taps, n) }); } else r = await this.points(f, crop, near()); const e = boundsOf({ rect: crop, n, v: shares(r.mask) });
+        if (e && !this.fits(crop, e, 0.02)) { b = e; crop = this.window(e); f = await this.features(v, key, crop); r = await this.points(f, crop, near()); } // it reached the rim: something was left out
+        masks = [r.mask]; if (apart.length) ({ masks, r } = await this.correct(f, crop, [...taps.filter((x) => !x[2]), ...apart], masks));
+      }
     }
     const learn = async () => { if (got.minds.length) return got.minds; for (const m of masks) { const q = new Thing(); await this.k.keep(f, q, m === masks[0] ? { ...r, mask: m } : { ...(await this.tap(f, crop, taps.filter((x) => x[2] < 2 && (x[2] === 0 || m[this.cell(x, crop)] > 0)), m)), mask: m }, ++this.turn, true); got.minds.push(q.marked[0]); } return got.minds; };
     const got: Marked = { minds: [], learn, ...this.look(v, crop, r, tidy(most(masks), n, { taps: this.cells(crop, taps, n) }), masks) }; if (!prior) { this.last.push({ key, asked, got }); if (this.last.length > 8) this.last.shift(); } return got;
@@ -96,8 +100,8 @@ export class Cutter {
     for (const q of taps) {
       const c = this.cell(q, crop), on = masks.findIndex((m) => m[c] > 0);
       if (q[2] === 1) {
-        if (on >= 0) continue; const one = await this.tap(f, crop, [[q[0], q[1], 1], ...off]); tidy(one.mask, n, { taps: this.cells(crop, [q], n) });
-        if (one.mask[c] <= 0) { this.dot(masks[0], n, c, 6); continue; }
+        if (on >= 0) continue; const { one, at } = await this.alone(f, crop, q, off, count(masks[0]));
+        if (one.mask[at] <= 0) { this.dot(masks[0], n, c, 6); continue; }
         if (count(one.mask) < count(masks[0]) * 0.5) { let near = 0; for (let i = 0; i < one.mask.length; i++) if (one.mask[i] > 0 && masks[0][i] > 0) near++; if (near < count(one.mask) * 0.3) { masks.push(one.mask); continue; } }
         r = await this.tap(f, crop, [q, ...off], masks[0]); for (let i = 0; i < r.mask.length; i++) masks[0][i] = Math.max(masks[0][i], r.mask[i]); if (masks[0][c] <= 0) this.dot(masks[0], n, c, 6);
       } else {
@@ -111,6 +115,15 @@ export class Cutter {
       }
     }
     return { masks, r: { ...(r ?? (await this.tap(f, crop, this.sure(masks[0], n, crop, [-1e6, -1e6, 0]), masks[0]))), mask: masks[0] } };
+  }
+  /** What lies under one point alone. A finger easily lands beside a thin thing: when nothing small and certain is there, the places just around are tried as well. */
+  private async alone(f: Seen, crop: Rect, q: Tap, off: Tap[], main: number): Promise<{ one: Answer; at: number }> {
+    const n = this.k.side, d = Math.max(crop[2], crop[3]) * 0.013; type One = { one: Answer; at: number }; let first = null as One | null, best = null as One | null;
+    for (const [x, y] of [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1], [-2, 0], [2, 0]]) {
+      const p: Tap = [q[0] + x * d, q[1] + y * d, 1], at = this.cell(p, crop), one = await this.tap(f, crop, [p, ...off]); tidy(one.mask, n, { taps: this.cells(crop, [p], n) }); const now = { one, at }, size = count(one.mask); first ??= now;
+      if (one.mask[at] > 0 && size > 12 && size < main * 0.5 && one.sure > 0.7 && (!best || one.sure > best.one.sure)) best = now; if (best && best.one.sure > 0.78) break;
+    }
+    return best ?? first!;
   }
   private dot(m: Float32Array, n: number, at: number, v: number) { const r = Math.max(2, Math.round(n / 50)), X = at % n, Y = (at / n) | 0; for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y <= r * r && X + x >= 0 && Y + y >= 0 && X + x < n && Y + y < n) m[(Y + y) * n + X + x] = v; }
   /** The same for an outline of any origin. */

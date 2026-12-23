@@ -19,6 +19,25 @@ export const plan = async (m: Media, a: number, b: number, every: number, most =
   return { t, use: t.map((_, k) => k).filter((k) => k % every === 0 || k === t.length - 1) };
 };
 
+/** Where to begin decoding for a picture. Some decoders lose one or two right behind the first key picture they get, because they do not know yet that pictures come out of order; so for those it begins one key picture earlier. */
+const startFor = async (m: Media, t: number): Promise<EncodedPacket | null> => {
+  const at = t + m.base, k = await m.packets!.getKeyPacket(at + 1e-4) ?? await m.packets!.getFirstKeyPacket(); if (!k || at - k.timestamp < 1e-3 || at - k.timestamp > 0.2) return k;
+  const e = await m.packets!.getKeyPacket(k.timestamp - 1e-4); return e && k.timestamp - e.timestamp < 3 ? e : k;
+};
+/** Puts pictures back in order. Right after a key picture some decoders hand out a later one before those that belong in front of it. */
+export class InOrder<T> {
+  next = 0; private held = new Map<number, T>(); private t: number[]; private near: number;
+  constructor(t: number[], near: number) { this.t = t; this.near = near; }
+  /** Which of the wanted times this is, if it is still wanted; else -1. */
+  find(s: number) { let i = this.next; while (i + 1 < this.t.length && Math.abs(this.t[i + 1] - s) < Math.abs(this.t[i] - s)) i++; return i < this.t.length && Math.abs(this.t[i] - s) <= this.near && !this.held.has(i) ? i : -1; }
+  put(i: number, x: T) { this.held.set(i, x); }
+  /** The next one, if it is there. One that never comes is passed over once three later ones wait, or at the end. */
+  take(end: boolean): [number, T] | null { if (!this.held.has(this.next)) { if (!this.held.size || (!end && this.held.size < 4)) return null; this.next = Math.min(...this.held.keys()); } const x = this.held.get(this.next)!; this.held.delete(this.next); return [this.next++, x]; }
+  get done() { return this.next >= this.t.length; }
+  get size() { return this.held.size; }
+  rest(): T[] { return [...this.held.values()]; }
+}
+
 export class Reader {
   readonly w: number; readonly h: number; readonly k: number; // size of the copies, and their pixels per pixel of the picture
   private x: OffscreenCanvasRenderingContext2D;
@@ -39,25 +58,26 @@ export class Reader {
   /** Pictures number a to b (both counted), of those that are looked at. */
   async *forward(a: number, b: number): AsyncGenerator<Pic> {
     const { m, s: { t, use } } = this, want = use.filter((i) => i >= a && i <= b); if (!want.length) return;
-    const ready: Pic[] = []; let next = 0, bad: Error | null = null, wake: (() => void) | null = null;
+    let bad: Error | null = null, wake: (() => void) | null = null;
     const half = t.length > 1 ? ((t[t.length - 1] - t[0]) / (t.length - 1)) * 0.5 : 0.003; // one picture alone: exactly that one, not the first that can be read
+    const line = new InOrder<Pic>(want.map((i) => t[i]), half * 0.999);
     const dec = new VideoDecoder({
       output: (f) => {
-        try { const at = f.timestamp / 1e6 - m.base; while (next < want.length && t[want[next]] < at - half) next++; if (next < want.length && Math.abs(t[want[next]] - at) < half) ready.push({ ...this.copy(f), i: want[next++] }); } catch (e) { bad = e as Error; } finally { f.close(); wake?.(); }
+        try { const k = line.find(f.timestamp / 1e6 - m.base); if (k >= 0) line.put(k, { ...this.copy(f), i: want[k] }); } catch (e) { bad = e as Error; } finally { f.close(); wake?.(); }
       },
       error: (e) => { bad = e; wake?.(); },
     });
     dec.ondequeue = () => wake?.();
     try {
       dec.configure({ ...m.config!, hardwareAcceleration: 'no-preference' });
-      const end = t[want[want.length - 1]] + m.base; let pk: EncodedPacket | null = await m.packets!.getKeyPacket(t[want[0]] + m.base + 1e-4) ?? await m.packets!.getFirstKeyPacket(), extra = 0, flushed = false;
+      const end = t[want[want.length - 1]] + m.base; let pk: EncodedPacket | null = await startFor(m, t[want[0]]), extra = 0, flushed = false;
       for (;;) {
         if (bad) throw new Error('This video could not be read to the end.');
-        if (ready.length) { yield ready.shift()!; continue; }
-        if (next >= want.length || flushed) return;
+        const got = line.take(flushed); if (got) { yield got[1]; continue; }
+        if (line.done || flushed) return;
         if (!pk || extra > 20) { await dec.flush(); flushed = true; continue; }
-        if (dec.decodeQueueSize < 6) { dec.decode(pk.toEncodedVideoChunk()); if (pk.timestamp > end) extra++; pk = await m.packets!.getNextPacket(pk); if (dec.decodeQueueSize < 6 && !ready.length) continue; }
-        if (!ready.length) await new Promise<void>((r) => { wake = r; setTimeout(r, 30); });
+        if (dec.decodeQueueSize < 6) { dec.decode(pk.toEncodedVideoChunk()); if (pk.timestamp > end) extra++; pk = await m.packets!.getNextPacket(pk); if (dec.decodeQueueSize < 6) continue; }
+        await new Promise<void>((r) => { wake = r; setTimeout(r, 30); });
       }
     } finally { if (dec.state !== 'closed') dec.close(); }
   }
@@ -92,23 +112,23 @@ export class Close {
   /** Pictures number a to b, both counted. Each is open only until the next is asked for. */
   async *forward(a: number, b: number): AsyncGenerator<View> { for await (const [i, f] of this.frames(a, b)) yield this.view(i, f); }
   private async *frames(a: number, b: number): AsyncGenerator<[number, VideoFrame]> {
-    const { m, t } = this; if (b < a) return; const ready: [number, VideoFrame][] = []; let next = a, bad = false, wake: (() => void) | null = null, open: VideoFrame | null = null;
+    const { m, t } = this; if (b < a) return; let bad = false, wake: (() => void) | null = null, open: VideoFrame | null = null;
     const slack = t.length > 1 ? ((t[t.length - 1] - t[0]) / (t.length - 1)) * 0.4 : 0.003;
-    const dec = new VideoDecoder({ output: (f) => { const s = f.timestamp / 1e6 - m.base; while (next <= b && t[next] < s - slack) next++; if (next <= b && Math.abs(t[next] - s) <= slack) ready.push([next++, f]); else f.close(); wake?.(); }, error: () => { bad = true; wake?.(); } });
+    const line = new InOrder<VideoFrame>(t.slice(a, b + 1), slack), dec = new VideoDecoder({ output: (f) => { const k = line.find(f.timestamp / 1e6 - m.base); if (k >= 0) line.put(k, f); else f.close(); wake?.(); }, error: () => { bad = true; wake?.(); } });
     dec.ondequeue = () => wake?.();
     try {
       dec.configure({ ...m.config!, hardwareAcceleration: 'no-preference' });
-      const end = t[b] + m.base; let pk: EncodedPacket | null = await m.packets!.getKeyPacket(t[a] + m.base + 1e-4) ?? await m.packets!.getFirstKeyPacket(), extra = 0, flushed = false;
+      const end = t[b] + m.base; let pk: EncodedPacket | null = await startFor(m, t[a]), extra = 0, flushed = false;
       for (;;) {
         if (bad) throw new Error('This video could not be read to the end.');
-        if (ready.length) { const r = ready.shift()!; open = r[1]; yield r; open.close(); open = null; continue; }
-        if (next > b || flushed) return;
+        const got = line.take(flushed); if (got) { open = got[1]; yield [a + got[0], open]; open.close(); open = null; continue; }
+        if (line.done || flushed) return;
         if (!pk || extra > 20) { await dec.flush(); flushed = true; continue; }
         // Few at a time: open pictures belong to the video chip, which has only a handful.
-        if (dec.decodeQueueSize < 2) { dec.decode(pk.toEncodedVideoChunk()); if (pk.timestamp > end) extra++; pk = await m.packets!.getNextPacket(pk); if (!ready.length && dec.decodeQueueSize < 2) continue; }
-        if (!ready.length) await new Promise<void>((r) => { wake = r; setTimeout(r, 20); });
+        if (dec.decodeQueueSize < 2) { dec.decode(pk.toEncodedVideoChunk()); if (pk.timestamp > end) extra++; pk = await m.packets!.getNextPacket(pk); if (dec.decodeQueueSize < 2) continue; }
+        await new Promise<void>((r) => { wake = r; setTimeout(r, 20); });
       }
-    } finally { open?.close(); for (const [, f] of ready) f.close(); if (dec.state !== 'closed') dec.close(); }
+    } finally { open?.close(); for (const f of line.rest()) f.close(); if (dec.state !== 'closed') dec.close(); }
   }
   /** The same from b down to a. Short runs are read forwards, only the part `where()` says, and handed out from the end. */
   async *backward(a: number, b: number, where: () => readonly number[]): AsyncGenerator<View> {

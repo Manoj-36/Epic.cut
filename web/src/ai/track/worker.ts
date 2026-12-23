@@ -183,7 +183,7 @@ let still: { key: string; t: number; img: ImageBitmap; v: View } | null = null;
 const picture = async (f: Footage, t: number) => {
   const key = `${f.id}|${f.info.kind === 'image' ? 0 : t.toFixed(4)}`; if (still?.key === key) return still;
   still?.img.close(); still = null; const m = f.info.kind === 'image' ? null : await media(f); let at = 0, img: ImageBitmap | null = null;
-  if (m) { const s = await plan(m, t, t + 0.05, 1, 240); if (!s.t.length) throw new Error('This picture could not be read.'); at = s.t[0]; const c = new Close(m, [at]); for await (const v of c.forward(0, 0)) img = await v.copy(); } else img = await createImageBitmap(f.file);
+  if (m) { const s = await plan(m, t, t + 0.12, 1, 240); /* one the decoder skips is stood in for by its neighbour */ for (const x of s.t.slice(0, 5)) { at = x; for await (const v of new Close(m, [x]).forward(0, 0)) img = await v.copy(); if (img) break; } } else img = await createImageBitmap(f.file);
   if (!img) throw new Error('This picture could not be read.');
   const { width: W, height: H } = f.info; return (still = { key, t: at, img, v: new Close({ info: { ...f.info, rotation: 0 } } as Media, []).view(0, img, [0, 0, W, H]) });
 };
@@ -252,7 +252,7 @@ const cut = async (m: Extract<ToTrack, { type: 'cut' }>) => {
   // What is finished so far can be looked at while the rest is still being worked on.
   let shown = 0; const put = (n: number, l: Line) => { base.set(n, l); if (base.size - shown < 90) return; shown = base.size; let a = n, b = n; while (base.has(a - 1)) a--; while (base.has(b + 1)) b++; post({ type: 'part', id: m.id, from: t[a], to: t[b], matte: packMatte(W, H, Array.from({ length: b - a + 1 }, (_, k) => base.get(a + k)!)) }); };
   const mend = (not: number) => async (p: View, now: { grid: Grid; seen: boolean; crop: Rect; parts: Float32Array[] }) => { const q = p.i !== not ? fixes.get(p.i) : undefined; if (!q) return null; const x = await c.mark(p, `run${p.i}`, q, now.seen ? now.grid : null, { crop: now.crop, m: now.parts }); await x.learn(); c.forget(); c.begin(x, false); marked.set(p.i, x); return x; };
-  const one = async (i: number) => { for await (const p of src.forward(i, i)) return { v: p, img: await p.copy() }; throw new Error('This picture could not be read.'); };
+  const one = async (i: number) => { for (const k of [i, i + 1, i - 1, i + 2]) if (k >= 0 && k <= N) for await (const p of src.forward(k, k)) return { v: p, img: await p.copy() }; throw new Error('This picture could not be read.'); };
   /** From a marked picture to another one, into `to`. Corrections on the way are taken in when `fix` is set. */
   const go = async (i: number, end: number, taps: Tap[], prior: Grid | null, to: Map<number, Line>, fresh: boolean, fix: boolean) => {
     let r = r0; if (!r || prior || i !== first) { const { img } = await one(i); r = await c.mark(new Close({ info: { ...m.from.info, rotation: 0 } } as Media, []).view(i, img, [0, 0, W, H]), `run${i}`, taps, prior); img.close(); }
