@@ -1,6 +1,7 @@
 // The shell. Desktop: tools down the left edge, library, player in the middle, inspector on the right, timeline
 // across the bottom, with lines between the panes that can be dragged. Phone: player on top, timeline under it, tools along the bottom edge,
 // and panels that slide over the timeline so the picture is always in view.
+import { learnFrom } from './panels/fx/lessons.ts';
 import { type ReactNode, useEffect, useRef, useSyncExternalStore } from 'react';
 import { Btn } from './kit.tsx';
 import { Grip, usePanes } from './Grip.tsx';
@@ -51,7 +52,7 @@ const TopBar = ({ phone }: { phone: boolean }) => {
   const can = useStore((s) => (s.past.length ? 1 : 0) + (s.future.length ? 2 : 0));
   return (
     <header className="top">
-      <Btn icon={phone ? 'close' : 'home'} title="All projects" onClick={() => { player.pause(); set({ view: 'home', sheet: null }); }} />
+      <Btn icon={phone ? 'close' : 'home'} title="All projects" onClick={() => { player.pause(); learnFrom(get().project, false); set({ view: 'home', sheet: null }); }} />
       <ProjectMenu />
       {!phone && <><Btn icon="undo" title="Undo" disabled={!(can & 1)} onClick={undo} /><Btn icon="redo" title="Redo" disabled={!(can & 2)} onClick={redo} /></>}
       <span className="grow" />

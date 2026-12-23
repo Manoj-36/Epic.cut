@@ -1,4 +1,5 @@
 // Export: choose, wait, then save or share. The work happens in its own worker, so this window stays quick.
+import { learnFrom } from '../panels/fx/lessons.ts';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { type Project, fmtTime, projectDuration } from '../../core/model.ts';
 import type { ExportOptions } from '../../engine/protocol.ts';
@@ -93,7 +94,7 @@ export const ExportDialog = () => {
     setRun({ at: 0, fps: 0, began, now: began });
     const j = player.export(p, o, true, (v) => setRun({ at: v.done, fps: v.fps, began, now: performance.now() }));
     job.current = j;
-    try { const r = await j.done, file = await fileOf(r); setDone({ file, url: URL.createObjectURL(file), r }); } catch (e) {
+    try { const r = await j.done, file = await fileOf(r); setDone({ file, url: URL.createObjectURL(file), r }); if (!part) learnFrom(p, true); } catch (e) {
       const x = e as Error;
       if (x.message !== 'cancelled') setError(/quota|storage is full/i.test(`${x.name} ${x.message}`) ? `There is not enough free space for this video. It needs about ${sizeText(bytes)}. Free up space or choose a smaller size.` : document.hidden || slept ? 'The export stopped because Epic Cut was not on screen. Keep it open until it is done.' : x.message);
     } finally { sleep(); document.removeEventListener('visibilitychange', hid); job.current = null; setRun(null); }

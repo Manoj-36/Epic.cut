@@ -46,6 +46,20 @@ export default {
     const diff = await t.ev(async (a, b, W, H) => { const q = epic.get().project, out = []; for (const at of [0.4, 1.3, 2.3, 2.7, 4.6]) { T.load(b); const x = await T.pixels(at, 180, 320); T.load(q); const y = await T.pixels(at, 180, 320); let n = 0; for (let i = 0; i < x.length; i += 4) if (Math.abs(x[i] - y[i]) + Math.abs(x[i + 1] - y[i + 1]) + Math.abs(x[i + 2] - y[i + 2]) > 45) n++; out.push([at, +((n / (180 * 320)) * 100).toFixed(1)]); } return out; }, 0, p0, W, H);
     t.check('every face is covered in every part', diff.every(([, v]) => v > 1.2 && v < 40), diff); t.check('no errors', !t.errors.length, t.errors.slice(0, 3));
   },
+  /** Any spot: placed under the glass, judged, followed, corrected; and two spots that also tell size and turn. */
+  async point(t) {
+    const c = await film(t, 'track-thing.mp4', 0.5); await t.ui.press(/^custom point$/i); const at = async (s, dx, dy) => { const [x, y, z] = paths.thing(s); return spot(t, (0.5 + x) * W + dx * z, (0.5 + y) * H + dy * z); };
+    await t.check('nothing to follow yet', await t.ev(() => [...document.querySelectorAll('button')].find((b) => /^Follow through the clip/.test(b.textContent)).disabled));
+    const a = await at(0.5, 40, -20); await t.ui.drag(a.x - 60, a.y - 50, a.x, a.y); await sleep(600); await shot(t, 'point-1');
+    t.check('the target stands where the finger left it', await t.ev((a) => { const b = document.querySelector('.tk-target:not(.faint)').getBoundingClientRect(); return Math.hypot(b.x - a.x, b.y - a.y) < 2.5; }, a));
+    await t.ui.press(/^follow through the clip/i); t.measure('ms for the clip', await ran(t)); await t.ui.press(/^a star/i); await sleep(300); let q = byId(await proj(t), await sel(t)), d = drift(q, paths.thing, 0, 2.45); t.measure('star on the point', { ...d, keys: q.kf.x.length }); await shot(t, 'point-2');
+    t.check('it stays on the spot', d.typical < 5 && d.worst < 16, d); t.check('one point sets place only', !q.kf.scale?.length && !q.kf.rotation?.length, Object.keys(q.kf));
+    // Two points: the star grows with the thing.
+    await panel(t, c.id); await t.ui.press(/^follow another/i); await sleep(200); await t.ui.press(/^two points/i); await seek(t, 0.5); const l = await at(0.5, -60, 0), r = await at(0.5, 60, 0);
+    await t.ui.tap(l.x, l.y); await sleep(300); await says(t, 'Now tap the second point'); await t.ui.tap(r.x, r.y); await sleep(500); await shot(t, 'point-3'); t.check('both targets show', (await t.ev(() => document.querySelectorAll('.tk-target:not(.faint)').length)) === 2);
+    await t.ui.press(/^follow through the clip/i); await ran(t); await t.ui.press(/^a star/i); await sleep(300); q = byId(await proj(t), await sel(t)); d = drift(q, paths.thing, 0, 2.45); const z = (s) => model.keyed(q, 'scale', s - q.start), want = paths.thing(2)[2] / paths.thing(0.5)[2]; t.measure('two points', { ...d, grows: +(z(2) / z(0.5)).toFixed(3), want: +want.toFixed(3) });
+    t.check('two points stay on as well', d.typical < 5 && d.worst < 18, d); t.check('and tell the size', Math.abs(z(2) / z(0.5) / want - 1) < 0.05, [z(2) / z(0.5), want]); t.check('no errors', !t.errors.length, t.errors.slice(0, 3)); t.check('nothing went out', !t.outside.length, t.outside);
+  },
   /** Drawn by hand, stopped, started again, corrected, and followed on from there. */
   async object(t) {
     await film(t, 'track-thing.mp4', 0.5); await t.ui.press(/^object$/i); const [x, y, s] = paths.thing(0.5), z = 108 * s, a = await spot(t, (0.5 + x) * W - z, (0.5 + y) * H - z * 0.8), b = await spot(t, (0.5 + x) * W + z, (0.5 + y) * H + z * 0.8);

@@ -8,6 +8,7 @@ import { Btn, Chips, Section } from '../kit.tsx';
 import { get, player, toast, useStore } from '../store.ts';
 import { AutoTools } from './fx/AutoTools.tsx';
 import { Fill } from './fx/Fill.tsx';
+import { Learned } from './fx/Learned.tsx';
 import { Maker, many } from './fx/Maker.tsx';
 import { FileBtn } from './fx/PickMedia.tsx';
 import { READY } from './fx/builtin.ts';
@@ -54,6 +55,7 @@ export const Templates = () => {
         <div className="fx-acts"><Btn icon="star" disabled={!edited} onClick={() => void saveEdit().then((t) => { keep(t); setGroup('mine'); })}>Save this edit</Btn><FileBtn accept=".json,application/json" icon="upload" onFiles={(f) => void load(f)}>Open a template file</FileBtn></div>
       </Section>
       <AutoTools />
+      <Learned />
     </div>
   );
 };

@@ -19,13 +19,14 @@ import { type Chip, graphicsHere, note, noted, onGraphics, settle } from './chip
 import { Cutter, type Line, type Marked, doubts, join, line, opened } from './cut.ts';
 import { Cutout } from './lib/cutout.js';
 import { Close, type Stretch, type View, Reader, plan } from './reader.ts';
+import { PointTracker, betterSpot, gripOf } from './point.ts';
 import { followThing, frameTaps } from './thing.ts';
 import { bodySpots, faceSpots, steady } from './spots.ts';
 declare const self: DedicatedWorkerGlobalScope;
 
 const post = (m: FromTrack) => self.postMessage(m);
 const SIZE: Record<string, number> = { 'face-finder.onnx': 131289, 'face-points.onnx': 2551406, 'body-finder.onnx': 3224386, 'body-points.onnx': 2830304, 'object-box.onnx': 227041, 'hand-finder.onnx': 2333141, 'hand-points.onnx': 5478604, 'body-points-full.onnx': 6444589 };
-const NEEDS = { face: ['face-finder.onnx', 'face-points.onnx'], body: ['body-finder.onnx', 'body-points.onnx'], hands: ['hand-finder.onnx', 'hand-points.onnx'], object: ['object-box.onnx'] };
+const NEEDS = { face: ['face-finder.onnx', 'face-points.onnx'], body: ['body-finder.onnx', 'body-points.onnx'], hands: ['hand-finder.onnx', 'hand-points.onnx'], object: ['object-box.onnx'] } as const;
 let base = '';
 
 const load = async (name: string) => {
@@ -63,7 +64,7 @@ const wristTool = async (fine: boolean, id: number) => { if (!fine) return tool(
 const media = async (f: Footage) => { if (held?.id !== f.id) { held?.m.close(); held = null; held = { id: f.id, m: await Media.open(f.file, f.info.name, f.id, f.info) }; } if (!held.m.packets) throw new Error('Only a video can be followed.'); return held.m; };
 
 const find = async (m: Extract<ToTrack, { type: 'find' }>) => {
-  const t = m.what === 'object' ? null : await tool(m.what, m.id), v = await media(m.from), s = await plan(v, m.t, m.t + 0.05, 1), r = new Reader(v, { t: s.t.slice(0, 1), use: [0] }, m.side), out: Box[] = [];
+  const t = m.what === 'object' || m.what === 'point' ? null : await tool(m.what, m.id), v = await media(m.from), s = await plan(v, m.t, m.t + 0.05, 1), r = new Reader(v, { t: s.t.slice(0, 1), use: [0] }, m.side), out: Box[] = [];
   for await (const p of r.forward(0, 0)) {
     if (t instanceof HandTracker) out.push(...await hands(t, p, m.id, m.side >= 960));
     if (t instanceof FaceTracker) for (const f of await t.find(p, { side: 640 })) out.push(f.box);
@@ -85,10 +86,18 @@ const edges = (l: (Spot | null)[]) => { const a = l.findIndex(Boolean), b = l.fi
 /** Samples where each shot begins. */
 const shotsOf = (t: number[], cuts: number[]) => { const half = t.length > 1 ? (t[t.length - 1] - t[0]) / (t.length - 1) / 2 : 0, out = [0]; for (const c of cuts) { const i = t.findIndex((x) => x > c - half); if (i > out[out.length - 1] && i < t.length) out.push(i); } return out; };
 
+/** The longer side of the copy that points are followed in: `short` is wanted for the shorter one. */
+const sideFor = (w: number, h: number, short: number) => Math.round((short * Math.max(w, h)) / Math.min(w, h));
+/** How good a spot is, and where a better one is close by. */
+const spotAt = async (m: Extract<ToTrack, { type: 'spot' }>): Promise<{ grip: number; better: [number, number] | null }> => {
+  const v = await media(m.from), s = await plan(v, m.t, m.t + 0.05, 1), r = new Reader(v, { t: s.t.slice(0, 1), use: [0] }, sideFor(m.from.info.width, m.from.info.height, 480));
+  for await (const p of r.forward(0, 0)) { const pic = { w: p.width, h: p.height, d: p.data }, x = m.x * r.k, y = m.y * r.k, grip = gripOf(pic, x, y), b = grip < 1 ? betterSpot(pic, x, y) : null; return { grip, better: b && [b[0] / r.k, b[1] / r.k] }; }
+  return { grip: 1, better: null };
+};
 const track = async (m: Extract<ToTrack, { type: 'track' }>): Promise<{ found: Found; ms: number }> => {
   const v = await media(m.from), s: Stretch = await plan(v, m.a, m.b, m.effort.every), shots = shotsOf(s.t, m.cuts), dt = s.t.length > 1 ? ((s.t[s.t.length - 1] - s.t[0]) / (s.t.length - 1)) * m.effort.every : 1 / 30;
   if (!s.t.length) throw new Error('There is nothing to follow in this clip.');
-  const people: Person[] = [], crowds: number[] = [], weak: number[] = [], marks = m.marks.map((q) => { let i = 0; for (const u of s.use) if (Math.abs(s.t[u] - q.t) < Math.abs(s.t[i] - q.t)) i = u; return { i, box: q.box }; }).sort((a, b) => a.i - b.i);
+  const people: Person[] = [], crowds: number[] = [], weak: number[] = [], marks = m.marks.map((q) => { let i = 0; for (const u of s.use) if (Math.abs(s.t[u] - q.t) < Math.abs(s.t[i] - q.t)) i = u; return { i, box: q.box, two: q.two }; }).sort((a, b) => a.i - b.i);
   let total = s.use.length, done = 0, t0 = 0, n0 = 0, told = 0;
   const tick = () => { const now = performance.now(); done++; if (done === 4) { t0 = now; n0 = done; } if (now - told > 120) { told = now; post({ type: 'stage', id: m.id, stage: 'track', done, total, ms: done > n0 + 3 && t0 ? (now - t0) / (done - n0) : undefined }); } };
   const last = (k: number) => (shots[k + 1] ?? s.t.length) - 1, inShot = (k: number) => marks.filter((q) => q.i >= shots[k] && q.i <= last(k));
@@ -134,6 +143,25 @@ const track = async (m: Extract<ToTrack, { type: 'track' }>): Promise<{ found: F
       for await (const p of r.forward(a, e)) { await shot.see(p, p.i - a, dt); tick(); }
       for (const { side, parts } of shot.done()) { for (const q in parts) parts[q] = parts[q].map((x) => x && scaled(x, r.k)); add(k, a, parts); people[people.length - 1].side = side; }
     }
+  } else if (m.what === 'point') {
+    if (!marks.length) throw new Error('Point at a spot first.');
+    const { width: W, height: H } = m.from.info, S = Math.min(W, H), r = new Reader(v, s, sideFor(W, H, m.effort.side)), z = S * 0.1; let pair = false;
+    const spots = (q: (typeof marks)[0]): [number, number][] => [[(q.box[0] + q.box[2]) / 2, (q.box[1] + q.box[3]) / 2], ...(q.two ? [q.two] : [])];
+    total = shots.reduce((n, a, k) => n + (inShot(k).length ? s.use.filter((i) => i >= a && i <= last(k)).length : 0), 0);
+    for (let k = 0; k < shots.length; k++) {
+      const here = inShot(k), a = shots[k], e = last(k); if (!here.length) continue; const n = Math.max(...here.map((q) => spots(q).length)), l: ({ x: number; y: number; k: number; turn: number } | null)[][] = Array.from({ length: n }, () => new Array(e - a + 1).fill(null)); if (n > 1) pair = true;
+      const go = async (from: number, to: number) => {
+        const all: PointTracker[] = [];
+        for await (const p of to >= from ? r.forward(from, to) : r.backward(to, from)) {
+          const pic = { w: p.width, h: p.height, d: p.data }, fix = here.find((q) => q.i === p.i);
+          for (let j = 0; j < n; j++) { const at = fix && spots(fix)[j]; if (at) { const x = at[0] * r.k, y = at[1] * r.k; if (all[j]) all[j].again(pic, x, y); else (all[j] = new PointTracker()).start(pic, x, y); l[j][p.i - a] = { x: at[0], y: at[1], k: 1, turn: 0 }; } else if (all[j]) { const q = all[j].next(pic); l[j][p.i - a] = q.sure ? { x: q.x / r.k, y: q.y / r.k, k: q.k, turn: q.turn } : null; } }
+          if (p.i !== from || to >= from) tick();
+        }
+      };
+      await go(here[0].i, e); if (here[0].i > a) await go(here[0].i, a);
+      add(k, a, { point: l[0].map((p, i): Spot | null => { if (!p) return null; const q = n > 1 ? l[1][i] : null; if (n > 1 && !q) return null; if (!q) return [p.x, p.y, z * p.k, z * p.k, p.turn]; const d = Math.max(4, Math.hypot(q.x - p.x, q.y - p.y)); return [(p.x + q.x) / 2, (p.y + q.y) / 2, d, d, Math.atan2(q.y - p.y, q.x - p.x)]; }) });
+    }
+    return { found: { what: m.what, t: s.t, shots, people, crowds, weak, ...(pair ? { pair } : {}) }, ms: done > n0 + 3 && t0 ? (performance.now() - t0) / (done - n0) : 0 };
   } else {
     const o = await tool('object', m.id), size = marks.map((q) => Math.sqrt((q.box[2] - q.box[0]) * (q.box[3] - q.box[1]))), long = Math.max(m.from.info.width, m.from.info.height);
     if (!marks.length) throw new Error('Mark the object first.');
@@ -314,6 +342,7 @@ self.onmessage = async (ev: MessageEvent<ToTrack>) => {
   const safe = async <T,>(f: () => Promise<T>): Promise<T> => { try { return await f(); } catch (e) { const n = await knife?.t.catch(() => null); if (n?.ran.on !== 'webgpu') throw e; console.info('cut-out goes back to the processor:', String(e).slice(0, 200)); await note(n.id, 'wasm'); knife = work = null; return f(); } };
   try {
     if (m.type === 'find') post({ type: 'found', id: m.id, boxes: await find(m) });
+    else if (m.type === 'spot') post({ type: 'spotted', id: m.id, ...(await spotAt(m)) });
     else if (m.type === 'peek') post({ type: 'peeked', id: m.id, ...(await safe(() => peek(m))) });
     else if (m.type === 'suggest') post({ type: 'suggested', id: m.id, ...(await suggest(m)) });
     else if (m.type === 'cut') post({ type: 'cut', id: m.id, ...(await safe(() => cut(m))) });

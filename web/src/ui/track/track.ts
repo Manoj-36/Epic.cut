@@ -2,7 +2,7 @@
 // out. Results live here until the page closes. What stays in the project are the keys made from them.
 import { useSyncExternalStore } from 'react';
 import { type Asset, type Clip, type Project, assetOf, clamp, clipEnd, findClip, isTimed, mainTrack, sourceTime, timelineTime } from '../../core/model.ts';
-import { type Found, type Mark, type Path, type Person, type Pick, type What, choose, nearest, pathOf, pickSide } from '../../core/follow.ts';
+import { type Found, type Mark, type Path, type Person, type Pick, type What, byHand, choose, nearest, pathOf, pickSide } from '../../core/follow.ts';
 import type { Effort, FromTrack, ToTrack } from '../../ai/track/protocol.ts';
 import { isApple } from '../home/offline.ts';
 import { appBase } from '../player.ts';
@@ -16,10 +16,12 @@ interface S {
   marking: string | null; // the clip on which something is being pointed out on the stage
   boxes: { t: number; list: Box[]; looking: boolean } | null; // what was found at a moment of the file
   mark: Mark | null; // the one chosen or drawn
+  pair: boolean; // two points instead of one
+  grip: { grip: number; better: [number, number] | null } | null; // how good the first point is
   job: Job | null;
   n: number; // goes up with each result
 }
-let s: S = { what: 'face', part: 'face', marking: null, boxes: null, mark: null, job: null, n: 0 };
+let s: S = { what: 'face', part: 'face', marking: null, boxes: null, mark: null, pair: false, grip: null, job: null, n: 0 };
 const subs = new Set<() => void>();
 export const put = (p: Partial<S>) => { s = { ...s, ...p }; for (const f of subs) f(); };
 export const useTrack = <T,>(f: (s: S) => T): T => useSyncExternalStore((g) => { subs.add(g); return () => { subs.delete(g); }; }, () => f(s));
@@ -60,7 +62,7 @@ export const ask = (m: Ask extends infer A ? (A extends Ask ? Omit<A, 'id'> : ne
 
 export const footage = (a: Asset) => { const file = player.blobs.get(a.id); if (!file) throw new Error(`"${a.name}" is not on this device any more.`); return { id: a.id, file, info: a }; };
 /** Weak phones look at every second picture of a smaller copy; what lies between is filled in evenly. */
-export const effort = (what: What): Effort => { const tier = player.device?.tier ?? 'mid'; if (what === 'hands') return { every: tier === 'high' ? 1 : 2, side: tier === 'low' ? 640 : 960 }; /* hands are small */ return tier === 'low' ? { every: 2, side: 480 } : tier === 'mid' ? { every: what === 'body' ? 2 : 1, side: 640, looks: 2 } : { every: 1, side: 720, looks: 2 }; };
+export const effort = (what: What): Effort => { const tier = player.device?.tier ?? 'mid'; if (what === 'point') return { every: 1, side: tier === 'low' ? 360 : 480 }; /* the shorter side */ if (what === 'hands') return { every: tier === 'high' ? 1 : 2, side: tier === 'low' ? 640 : 960 }; /* hands are small */ return tier === 'low' ? { every: 2, side: 480 } : tier === 'mid' ? { every: what === 'body' ? 2 : 1, side: 640, looks: 2 } : { every: 1, side: 720, looks: 2 }; };
 const PACE = 'epic.track';
 export type Work = What | 'cut';
 export const paces = (): Partial<Record<Work, number>> => { try { return JSON.parse(localStorage.getItem(PACE) ?? '{}') as Partial<Record<Work, number>>; } catch { return {}; } };
@@ -74,7 +76,7 @@ let finding = '';
 /** Looks for faces or people in the picture at the playhead, so that one can be tapped. */
 export const lookHere = async (c: Clip) => {
   const what = s.what, a = assetOf(get().project, c), t = fileTime(c), key = `${c.id}|${what}|${t.toFixed(3)}`;
-  if (!a || what === 'object' || s.job || finding === key) return;
+  if (!a || byHand(what) || s.job || finding === key) return;
   if (wait) quit(); // an older look nobody needs any more
   finding = key; put({ boxes: { t, list: [], looking: true }, mark: null });
   try {
@@ -85,11 +87,16 @@ export const lookHere = async (c: Clip) => {
   } catch (e) { if (finding === key && s.what === what) { put({ boxes: { t, list: [], looking: false } }); if ((e as Error).message !== 'cancelled') toast((e as Error).message, { bad: true }); } } finally { if (finding === key) finding = ''; }
 };
 let kept: { id: string; mark: Mark } | null = null; // what was drawn before a run that was stopped
+/** Whether a point is a good one. A plain spot, such as clear sky, slips. */
+export const judge = async (c: Clip) => {
+  const a = assetOf(get().project, c), m = s.mark; put({ grip: null }); if (!a || !m || s.what !== 'point' || s.job) return; if (wait) quit();
+  try { const r = await ask({ type: 'spot', from: footage(a), t: m.t, x: (m.box[0] + m.box[2]) / 2, y: (m.box[1] + m.box[3]) / 2 }); if (r.type === 'spotted' && s.mark === m) put({ grip: { grip: r.grip, better: r.better } }); } catch { /* only a hint */ }
+};
 export const startMarking = (c: Clip) => {
   player.pause(); if (player.time < c.start || player.time >= clipEnd(c)) player.seek(clamp(player.time, c.start + 0.001, clipEnd(c) - 0.02));
-  put({ marking: c.id, boxes: null, mark: s.what === 'object' && kept?.id === c.id && Math.abs(kept.mark.t - fileTime(c)) < 1e-3 ? kept.mark : null }); void lookHere(c);
+  put({ marking: c.id, boxes: null, grip: null, mark: byHand(s.what) && kept?.id === c.id && Math.abs(kept.mark.t - fileTime(c)) < 1e-3 ? kept.mark : null }); void lookHere(c);
 };
-export const stopMarking = () => { finding = ''; if (s.marking) put({ marking: null, boxes: null, mark: null }); };
+export const stopMarking = () => { finding = ''; if (s.marking) put({ marking: null, boxes: null, mark: null, grip: null }); };
 
 // ---------- the run ----------
 
@@ -117,7 +124,7 @@ export const follow = async (c: Clip, marks: Mark[], o: { what?: What; range?: [
     notePace(what, r.ms);
     const out: Result = { found: r.found, marks, ...choose(r.found, marks) };
     if (!out.picks.length) throw new Error(what === 'face' ? 'No face was found in this clip.' : what === 'body' ? 'Nobody was found in this clip.' : what === 'hands' ? 'No hands were found in this clip.' : 'It could not be followed.');
-    if (!o.range) { results.set(keyOf(a.id, what), out); put({ n: s.n + 1 }); }
+    if (!o.range) { results.set(keyOf(a.id, what), out); put({ n: s.n + 1, ...(what === 'point' ? { pair: !!r.found.pair } : {}) }); }
     return out;
   } catch (e) { const m = (e as Error).message; if (!stopped && m !== 'cancelled') toast(m, { bad: true }); return null; } finally { if (!stopped) put({ job: null }); }
 };
