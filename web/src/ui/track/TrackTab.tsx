@@ -18,7 +18,7 @@ const WHAT: { id: What; name: string; icon: string }[] = [{ id: 'face', name: 'F
 const PARTS: Record<What, { id: string; name: string }[]> = {
   face: [{ id: 'face', name: 'Whole face' }, { id: 'eyes', name: 'Eyes' }, { id: 'forehead', name: 'Forehead' }, { id: 'mouth', name: 'Mouth' }],
   body: [{ id: 'body', name: 'Whole body' }, { id: 'head', name: 'Head' }, { id: 'left', name: 'Left hand' }, { id: 'right', name: 'Right hand' }],
-  hands: [{ id: 'hand', name: 'Whole hand' }, { id: 'pinch', name: 'Between two fingers' }, { id: 'thumb', name: 'Thumb' }, { id: 'index', name: 'First finger' }, { id: 'middle', name: 'Middle finger' }, { id: 'ring', name: 'Ring finger' }, { id: 'little', name: 'Little finger' }], object: [{ id: 'object', name: 'Object' }], point: [{ id: 'point', name: 'Point' }],
+  hands: [{ id: 'hand', name: 'Whole hand' }, { id: 'pinch', name: 'Between two fingers' }, { id: 'thumb', name: 'Thumb' }, { id: 'index', name: 'First finger' }, { id: 'middle', name: 'Middle finger' }, { id: 'ring', name: 'Ring finger' }, { id: 'little', name: 'Little finger' }], object: [{ id: 'object', name: 'All of it' }, { id: 'upper', name: 'Upper end' }, { id: 'lower', name: 'Lower end' }], point: [{ id: 'point', name: 'Point' }],
 };
 const nameOf = (c: Clip) => (c.kind === 'text' ? `"${c.text!.text.split('\n')[0].slice(0, 18)}"` : c.kind === 'sticker' ? (c.sticker!.startsWith('shape:') ? 'Shape' : `Sticker ${c.sticker}`) : assetOf(get().project, c)?.name ?? 'Picture');
 /** Stickers that belong somewhere: where, how wide against that place, and how far up. */
@@ -108,7 +108,7 @@ const OnVideo = ({ c }: { c: Clip }) => {
       <div className="tk-row"><Btn small icon="edit" onClick={() => setFix(true)}>Wrong or lost? Mark again</Btn></div>
       {what === 'hands' && new Set(r.found.people.map((q) => q.side)).size > 1 && <div className="px-gap"><Chips items={[{ id: 'left', name: 'Left hand' }, { id: 'right', name: 'Right hand' }]} value={sideOf(r) ?? 'left'} onChange={(k) => otherHand(c, k as 'left')} /></div>}
       {what === 'hands' && part !== 'hand' && !pathFor(c)?.s.some(Boolean) && <Hint>The fingers are too small or too dark to tell apart here. The whole hand can be followed.</Hint>}
-      {!byHand(what) && <div className="px-gap"><Chips items={PARTS[what]} value={part} onChange={(id) => put({ part: id })} /></div>}
+      {(!byHand(what) || r.found.people.some((q) => q.parts.upper)) && <div className="px-gap"><Chips items={PARTS[what]} value={part} onChange={(id) => put({ part: id })} /></div>}
       <Section title="Put on it">
         {what === 'face' && <div className="tk-emoji">{WEAR.map(([e, name, where, wide, up]) => <button type="button" key={e} title={name} aria-label={name} onClick={() => wear(c, newClip('sticker', { sticker: e }), where, wide, up)}>{e}</button>)}</div>}
         <div className="tk-go px-gap">

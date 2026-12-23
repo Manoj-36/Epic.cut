@@ -20,7 +20,9 @@ import { Cutter, type Line, type Marked, doubts, join, line, opened } from './cu
 import { Cutout } from './lib/cutout.js';
 import { Close, type Stretch, type View, Reader, plan } from './reader.ts';
 import { PointTracker, betterSpot, gripOf } from './point.ts';
-import { followThing, frameTaps } from './thing.ts';
+import { followThing, frameTaps, shapeOf } from './thing.ts';
+import { between, calm, guide, look, place as exact, spotsOf, stickAt } from './stick.ts';
+import type { Bar, Look } from './bar.ts';
 import { bodySpots, faceSpots, steady } from './spots.ts';
 declare const self: DedicatedWorkerGlobalScope;
 
@@ -170,12 +172,25 @@ const track = async (m: Extract<ToTrack, { type: 'track' }>): Promise<{ found: F
     const { width: W, height: H } = m.from.info, near = Math.round(Math.min(960, Math.max(256, (long * 88) / Math.min(...size)))), step = Math.max(1, Math.round(1 / (m.effort.looks || 1) / (dt / m.effort.every)));
     // The outline model is a large file. Without it, or on a device that cannot run it, the light tracker does the work alone.
     let fine: Cutter | null = null; if (m.effort.looks) try { const p = await picture(m.from, s.t[marks[0].i]), n = await cutter(512, m.id); await chooseChip(n, () => p.v.grab([0, 0, W, H], n.k.size), m.id); work = null; fine = new Cutter(n.k, W, H); fine.fine = 96; } catch (e) { console.info('follow: without the outline model:', String(e).slice(0, 200)); }
+    // A stick is only a few cells wide in an outline, and lost easily; but it is straight, and is looked for as that.
+    const thin = async (q: { i: number; box: Box }, end: number, mark: Marked, l: (Spot | null)[], upper: (Spot | null)[], lower: (Spot | null)[], a: number): Promise<boolean> => {
+      const shape = shapeOf(mark.grid); if (!shape || shape.long < 7) return false;
+      const pace = dt / m.effort.every, every = Math.max(m.effort.every, Math.round(0.1 / pace)), side = Math.min(long, 854), up = end >= q.i, n = Math.abs(end - q.i) + 1, no = (i: number) => (up ? q.i + i : q.i - i), use = (l: number[]) => new Reader(v, { t: s.t, use: [...l].sort((x, y) => x - y) }, side), steps = Array.from({ length: n }, (_, i) => i);
+      const pic = (p: Frame) => ({ w: p.width, h: p.height, d: p.data }), run = (r: Reader) => (up ? r.forward(q.i, end) : r.backward(end, q.i)); let first: Bar | null = null; const looks: Look[] = [];
+      const r1 = use(steps.filter((i) => i % every === 0 || i === n - 1).map(no)), at = ([x, y]: [number, number]): [number, number] => [x * r1.k, y * r1.k];
+      for await (const p of run(r1)) { if (!first) { first = stickAt(pic(p), at(shape.tips[0]), at(shape.tips[1])); if (!first) return false; looks.push({ i: p.i, bars: [first] }); total += Math.ceil(n / every); } else looks.push(look(pic(p), first, p.i)); tick(); }
+      if (!first) return false; const g = guide(first, looks, r1.w, pace), got: (Bar | null)[] = new Array(n).fill(null), near = steps.filter((i) => i % m.effort.every === 0 || i === n - 1);
+      for await (const p of run(use(near.map(no)))) { const w = g(p.i); if (w) got[Math.abs(p.i - q.i)] = exact(pic(p), w, first.thick) ?? (w.room <= 6 ? w.at : null); tick(); }
+      for (let k = 1; k < near.length; k++) { const x = got[near[k - 1]], y = got[near[k]]; if (x && y) for (let i = near[k - 1] + 1; i < near[k]; i++) got[i] = between(x, y, (i - near[k - 1]) / (near[k] - near[k - 1])); }
+      const o = spotsOf(calm(got, Math.max(2, Math.round(0.17 / pace))), first, r1.k, q.box); for (let i = 0; i < n; i++) { const j = no(i) - a; l[j] = o.object[i]; upper[j] = o.upper[i]; lower[j] = o.lower[i]; } return true;
+    };
     const outlined = async (c: Cutter, k: number, here: { i: number; box: Box }[], a: number, e: number) => {
-      const l: (Spot | null)[] = new Array(e - a + 1).fill(null), src = new Close(v, s.t), put = (x: Map<number, Spot | null>) => { for (const [i, q] of x) if (q) l[i - a] = q; }; let place: Rect = [0, 0, W, H];
-      const go = async (q: { i: number; box: Box }, end: number, fresh: boolean) => { const p = await picture(m.from, s.t[q.i]), mark = await c.mark(p.v, `f${q.i}`, frameTaps(q.box), null); await mark.learn(); c.forget(); c.begin(mark, fresh); place = mark.crop; put(await followThing({ cutter: c, light: o, views: end > q.i ? src.forward(q.i, end) : src.backward(end, q.i, () => place), mark, box: q.box, W, H, end, every: step, side: near, place: (r) => { place = r; }, tick })); };
+      const none = () => new Array<Spot | null>(e - a + 1).fill(null), l = none(), upper = none(), lower = none(), src = new Close(v, s.t), put = (x: Map<number, Spot | null>) => { for (const [i, q] of x) if (q) l[i - a] = q; }; let place: Rect = [0, 0, W, H];
+      const go = async (q: { i: number; box: Box }, end: number, fresh: boolean) => { const p = await picture(m.from, s.t[q.i]), mark = await c.mark(p.v, `f${q.i}`, frameTaps(q.box), null); if (await thin(q, end, mark, l, upper, lower, a)) return; await mark.learn(); c.forget(); c.begin(mark, fresh); place = mark.crop; const tips = new Map<number, [Spot, Spot]>(); put(await followThing({ tips, cutter: c, light: o, views: end > q.i ? src.forward(q.i, end) : src.backward(end, q.i, () => place), mark, box: q.box, W, H, end, every: step, side: near, place: (r) => { place = r; }, tick })); const t0 = tips.get(q.i), up = t0 && t0[0][1] > t0[1][1] ? 1 : 0; for (const [i, x] of tips) { upper[i - a] = x[up]; lower[i - a] = x[1 - up]; } };
       if (here[0].i > a) await go(here[0], a, true);
       for (const [j, q] of here.entries()) await go(q, here[j + 1]?.i ?? e, !j);
-      add(k, a, { object: l });
+      // Something long, such as a stick, also has two ends to hold on to.
+      const n = l.filter(Boolean).length; add(k, a, { object: l, ...(upper.filter(Boolean).length > n * 0.5 ? { upper, lower } : {}) });
     };
     const run = async (from: { i: number; box: Box }, to: number): Promise<Map<number, Seen>> => {
       const out = new Map<number, Seen>(), up = to >= from.i, put = (i: number, q: Seen) => out.set(i, { ...q, box: q.box.map((x) => x / r.k) as Box });
