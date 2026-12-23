@@ -1,0 +1,48 @@
+// Quick words. Where words fly by, each for a few pictures only, every picture is read on its own, and the readings are
+// joined to words that come, change and go. What one picture gets wrong the next one mostly gets right.
+import { kin, plain } from './words.ts';
+
+/** One line of writing in one picture. Places and sizes are shares of the picture's width, so both directions count alike. */
+export interface Sight { t: number; x: number; y: number; w: number; h: number; a: number; text: string; conf: number }
+export interface Glance { text: string; conf: number; from: number; to: number; sights: Sight[]; best: Sight[] } // to: the end of the last picture; best: the sights that read as the text does, plainest first
+
+/** `step`: seconds from one picture to the next. */
+export const glances = (all: Sight[], step: number, spell: (s: string) => string = (s) => s, known: (s: string) => number = () => 0): Glance[] => {
+  interface G { s: Sight[]; at: Sight; sure: Sight | null } // sure: the last one that was read well
+  const live: G[] = [], done: G[] = [], times = [...new Set(all.map((s) => s.t))].sort((a, b) => a - b), by = new Map<number, Sight[]>(); for (const s of all) { const l = by.get(s.t); if (l) l.push(s); else by.set(s.t, [s]); }
+  for (const t of times) {
+    for (let i = live.length - 1; i >= 0; i--) if (t - live[i].at.t > Math.max(0.17, step * 3.5)) done.push(...live.splice(i, 1));
+    const now = by.get(t)!.filter((s) => plain(s.text).length > 0 && s.conf > 0.35), pairs: { g: G; s: Sight; v: number }[] = [];
+    for (const g of live) for (const s of now) {
+      const o = g.at, k = Math.abs(Math.log(s.h / o.h)), dy = Math.abs(s.y - o.y), left = Math.abs(s.x - s.w / 2 - (o.x - o.w / 2)), far = Math.min(Math.abs(s.x - o.x), left, Math.abs(s.x + s.w / 2 - (o.x + o.w / 2)));
+      if (k > 0.6 || dy > Math.max(s.h, o.h) * 0.9 || far > Math.max(s.h, o.h) * 1.6 || Math.abs(s.a - o.a) > 0.25) continue;
+      // It jumps although it stood still, or has another size at once: the words were set anew.
+      const o2 = g.s[g.s.length - 2], calm = !o2 || Math.hypot(o.x - o2.x, o.y - o2.y) < o.h * 0.12; if (g.s.length > 2 && calm && s.conf > 0.8 && o.conf > 0.8 && (far + dy > s.h * 0.9 || k > 0.45)) continue;
+      const a = plain(s.text), b = plain(g.at.text), like = kin(s.text, g.at.text), part = a.length > 1 && b.length > 1 && (a.startsWith(b) || b.startsWith(a) || a.endsWith(b) || b.endsWith(a)), poor = s.conf < 0.7 || g.at.conf < 0.7;
+      const still = dy < s.h * 0.25 && Math.abs(s.x - o.x) < s.h * 0.35 && Math.abs(s.w - o.w) < s.h * 0.5;
+      if (g.sure && s.conf > 0.8 && (kin(s.text, g.sure.text) < 0.66 || (s.conf > 0.9 && known(s.text) > 0.95 && known(g.sure.text) > 0.95)) && !plain(s.text).includes(plain(g.sure.text)) && !plain(g.sure.text).includes(plain(s.text))) continue; // another word in the same place
+      if (like < 0.55 && !part && !(poor && still)) continue;
+      pairs.push({ g, s, v: like + (still ? 0.6 : 0) + (part ? 0.2 : 0) - (dy + far) / s.h * 0.3 });
+    }
+    const gs = new Set<G>(), ss = new Set<Sight>(); for (const { g, s } of pairs.sort((a, b) => b.v - a.v)) if (!gs.has(g) && !ss.has(s)) { gs.add(g); ss.add(s); g.s.push(s); g.at = s; if (s.conf > 0.8) g.sure = s; }
+    for (const s of now) if (!ss.has(s)) live.push({ s: [s], at: s, sure: s.conf > 0.8 ? s : null });
+  }
+  done.push(...live); const out: Glance[] = [];
+  for (const { s } of done) {
+    // The reading with the most weight. Longer ones that hold it win when they were seen more than in passing: words are typed one after the other.
+    const say = new Map<string, { text: string; v: number; n: number; best: Sight[] }>(); for (const q of s) { const text = spell(q.text), key = plain(text), e = say.get(key) ?? { text, v: 0, n: 0, best: [] }, v = q.conf ** 3 * (0.7 + 0.3 * known(text)); e.v += v; e.n++; e.best.push(q); say.set(key, e); }
+    const top = [...say.values()].sort((a, b) => b.v - a.v); let win = top[0]; for (const e of top) if (plain(e.text).length > plain(win.text).length && plain(e.text).includes(plain(win.text)) && e.v > win.v * 0.3) win = e;
+    const n = plain(win.text).length, conf = Math.max(...win.best.map((q) => q.conf)); win.best.sort((a, b) => b.conf - a.conf);
+    if (!/[\p{L}\p{N}]/u.test(win.text)) continue;
+    // Few letters or few pictures ask for a surer reading.
+    if (conf < (n < 2 ? 0.9 : n < 3 ? 0.85 : 0.75) || s.length < (n < 3 ? 4 : win.v > 0.9 ? 2 : 3)) continue;
+    const word = known(win.text), size = win.best[0].h; if (word < 0.6 && !/\d/.test(win.text) && (s.length < 5 || conf < 0.9 || (s.length < 8 && conf < 0.95))) continue;
+    if (size < 0.035 && word < 0.8 && !/\d/.test(win.text) && (s.length < 15 || conf < 0.95 || n > 24)) continue; // small print
+    const from = s[0].t, to = s[s.length - 1].t + step; out.push({ text: win.text, conf, from, to, sights: s, best: win.best });
+  }
+  // A second look at the same word in the same place, and pieces of a longer line that was read as a whole meanwhile.
+  const lap = (a: Glance, b: Glance) => (Math.min(a.to, b.to) - Math.max(a.from, b.from)) / (b.to - b.from), near = (a: Glance, b: Glance) => { const p = a.best[0], q = b.best[0]; return Math.abs(p.y - q.y) < Math.max(p.h, q.h) * 0.8 && Math.abs(p.x - q.x) < (p.w + q.w) / 2; };
+  // Covered for a moment, by another word or the person: it is the same one when it shows again in its place.
+  out.sort((a, b) => a.from - b.from); for (let i = 0; i < out.length; i++) for (let j = i + 1; j < out.length; j++) { const a = out[i], b = out[j]; if (b.from - a.to > 0.45) continue; if (b.from > a.to - 0.1 && b.to > a.to && plain(a.text) === plain(b.text) && Math.hypot(a.sights[a.sights.length - 1].x - b.sights[0].x, a.sights[a.sights.length - 1].y - b.sights[0].y) < a.best[0].h * 0.7 && Math.abs(Math.log(a.best[0].h / b.best[0].h)) < 0.3) { a.to = b.to; a.sights.push(...b.sights); a.best = [...a.best, ...b.best].sort((p, q) => q.conf - p.conf); a.conf = Math.max(a.conf, b.conf); out.splice(j, 1); j = i; } }
+  return out.filter((b) => !out.some((a) => a !== b && near(a, b) && lap(a, b) > 0.6 && plain(a.text).includes(plain(b.text)) && (a.to - a.from) * plain(a.text).length > (b.to - b.from) * plain(b.text).length)).sort((a, b) => a.from - b.from);
+};

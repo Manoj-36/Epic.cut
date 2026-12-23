@@ -12,8 +12,9 @@ import { Lexicon } from './lexicon.ts';
 import { type Nets, helpers, openNets } from './nets.ts';
 import { type Box, type Crop, type Frame, type Patch, cropOf, cut, distance, frameOf, hex, inkBox, median } from './pixels.ts';
 import { Reader, type Reading } from './read.ts';
+import { type Glance, type Sight, glances } from './glance.ts';
 import { EVERY, type FontFit, fontsOf, inkOf, matchOf, slantOf, styleOf } from './style.ts';
-import { kin, plain } from './words.ts';
+import { caps, kin, plain, signsOf } from './words.ts';
 import type { FoundText, Picture, TextOptions } from './types.ts';
 
 const RATE = 6, KEEP = 150, ROOM = 1e8; // frames a second; frames kept at least, and more while they fit in this many bytes
@@ -133,10 +134,63 @@ export class TextStudy {
         if (near) Object.assign(f, { start: near.start, end: near.end, animIn: '', animOut: '', animLoop: '', confidence: Math.min(f.confidence, 0.7), note: 'Its first and last moment are a guess.' });
       }
       for (const [k, { ls, f }] of whole.entries()) { stop(); out.push(...await this.changes(ls, f, blocks.flat())); progress(0.9 + ((k + 1) / whole.length) * 0.1); }
+      await this.quick(out, tracks, nets, pair, reader, stop, log); log('time', { quick: Math.round(performance.now() - t0) });
       log('done', { ms: performance.now() - t0 });
       progress(1);
       this.kinship(out, whole.flatMap((o) => o.ls)); for (const q of out) { const x = words.polish(q.text); if (x !== q.text) { q.text = x; q.style = { ...q.style, ...('text' in q.style ? { text: x } : {}) }; } } const end = settle(out); if (this.o.log) for (const q of out) if (!end.some((x) => x.text === q.text && Math.abs(x.start - q.start) < 0.3)) log('gone', `settled away: ${q.text}@${q.start}`); return end;
     } finally { this.close(); pair.close(); this.big.clear(); }
+  }
+
+  /**
+   * Stretches in which words fly by are read once more, picture by picture. That finds words of a tenth of a second and
+   * tells to the picture when each comes and goes. Words that stand calmly are described better by the way above and stay as they are.
+   */
+  private async quick(out: FoundText[], tracks: Track[], nets: Nets, pair: Pick<Nets, 'latin'>, reader: Reader, stop: () => void, log: (w: string, d?: unknown) => void) {
+    const F = this.frames, more = this.o.more; if (!more || !F.length) return;
+    // Where two or more lines within a second were seen only for a moment.
+    const brief = tracks.filter((t) => F[t.to].t - F[t.from].t < 0.55 && t.box.h > F[0].w * 0.03).map((t) => F[t.from].t).sort((a, b) => a - b), zones: [number, number][] = [];
+    for (let i = 1; i < brief.length; i++) if (brief[i] - brief[i - 1] < 1) { const a = Math.max(0, brief[i - 1] - 0.6), z = Math.min(this.o.duration, brief[i] + 0.9), l = zones[zones.length - 1]; if (l && a - l[1] < 0.8) l[1] = Math.max(l[1], z); else zones.push([a, z]); }
+    const wide = zones.filter((z) => brief.filter((t) => t >= z[0] && t <= z[1]).length > 3); if (!wide.length) return;
+    const W = 640, step = this.slow ? 1 / 15 : 1 / 24, sights: Sight[] = []; let last: Frame | null = null, was: Sight[] = [];
+    for (const [a, z] of wide) for (let n = Math.ceil(a / step); n * step < z; n++) {
+      stop(); const t = n * step, p = await this.alone(() => more(t + 0.002, W)); if (!p) continue; const f = frameOf(p, t);
+      let d = 0; if (last && last.w === f.w) for (let i = 0; i < f.y.length; i += 37) d += Math.abs(f.y[i] - last.y[i]) > 9 ? 1 : 0; // nothing moved: what was read a moment ago still holds
+      if (last && d < f.y.length / 37 * 0.0015) { for (const q of was) sights.push({ ...q, t }); continue; } last = f;
+      const { lines } = await nets.find(f, this.slow ? f.w * 0.75 : f.w, 0, f.h); was = [];
+      await Promise.all(lines.filter((l) => l.h > f.w * 0.014).map(async (l) => {
+        const h = 48, w = Math.min(900, Math.max(24, Math.round((l.w / l.h) * h))), c = cut(f, l, w, h), k = w * h, x = new Float32Array(k * 3), v = (q: number) => Math.max(-1, Math.min(1, q / 127.5 - 1));
+        for (let i = 0; i < k; i++) { const Y = c.d[i], U = c.d[k + i] - 128, V = c.d[2 * k + i] - 128; x[i] = v(Y + 1.772 * U); x[k + i] = v(Y - 0.344 * U - 0.714 * V); x[2 * k + i] = v(Y + 1.402 * V); }
+        const q = await pair.latin(x, w); if (q.text) was.push({ t, x: l.cx / f.w, y: l.cy / f.w, w: l.w / f.w, h: l.h / f.w, a: l.a, text: q.text, conf: q.conf });
+      })); sights.push(...was);
+    }
+    const D = this.dict!, memo = new Map<string, string>(), spell = (s: string) => { let q = memo.get(s); if (q === undefined) { const l = [...s.replace(/(?<=\p{Ll}{2})[.,](?=\p{Ll}{2})/gu, ' ')]; memo.set(s, (q = caps(D.polish(D.spell(signsOf(l.join(''), l.map((_, i) => (i + 0.5) / l.length), l.map(() => 0.9), null)).text)))); } return q; };
+    const found = glances(sights, step, spell, (s) => D.known(s)), high = F[0].h / F[0].w, lap = (a: FoundText, g: Glance) => Math.min(a.end, g.to) - Math.max(a.start, g.from);
+    log('glances', found.map((g) => `${g.from.toFixed(2)}-${g.to.toFixed(2)} ${g.text} ${g.conf.toFixed(2)} ${g.sights.length}`));
+    const close = (a: FoundText, g: Glance) => { const q = g.best[0], at = a.path?.length ? a.path : [{ t: 0, x: a.x, y: a.y }]; return at.some((p) => Math.abs(p.y * high - q.y) < Math.max(a.h * high, q.h) * 0.9 && Math.abs(p.x - q.x) < (a.w + q.w) / 2); };
+    // What the calm way found is kept where the words agree; its first and last moment come from here when it stood alone and does not fly in or out.
+    const mates = new Map<FoundText, Glance[]>(), fresh = found.filter((g) => { const l = out.filter((a) => lap(a, g) > Math.min(a.end - a.start, g.to - g.from) * 0.3 && close(a, g) && a.text.split('\n').some((q) => kin(q, g.text) > 0.62 || (plain(q).length > 3 && plain(q).includes(plain(g.text))))); for (const a of l) mates.set(a, [...(mates.get(a) ?? []), g]); return !l.length; });
+    for (const [a, l] of mates) if (l.length === 1 && [...mates.values()].filter((q) => q[0] === l[0]).length === 1 && !a.text.includes('\n') && a.end - a.start < 2.5) { const g = l[0]; if (kin(a.text, g.text) < 0.99 && g.conf > 0.93 && D.known(g.text) > D.known(a.text)) { a.text = g.text; a.style = { ...a.style, text: g.text } as typeof a.style; } if (!a.path && Math.abs(a.start - g.from) < 1) { if (Math.abs(a.start - g.from) > 0.05) { a.start = g.from; a.animIn = ''; } if (Math.abs(a.end - g.to) > 0.05) { a.end = g.to; a.animOut = ''; } } }
+    const inZone = (a: FoundText) => wide.some(([p, z]) => a.start > p + 0.1 && a.end < z - 0.1);
+    for (let i = out.length - 1; i >= 0; i--) { const a = out[i]; if (!mates.has(a) && inZone(a) && a.end - a.start < 1.5 && !/[^\x00-\u024f\u2000-\u20ff]/.test(a.text) && (a.confidence < 0.9 || D.known(a.text) < 0.7 || a.end - a.start < 0.3)) { log('gone', `never seen in a single picture: ${a.text}@${a.start}`); out.splice(i, 1); } }
+    if (!fresh.length) return;
+    // Their letters are cut out, measured and matched like any others, at the moments where they were read best.
+    const pick = fresh.map((g) => { const l: Sight[] = []; for (const q of g.best) if (l.length < 3 && l.every((o) => Math.abs(o.t - q.t) > step * 1.5)) l.push(q); return l; }), when = [...new Set(pick.flat().map((q) => q.t))].sort((a, b) => a - b), G: Frame[] = [];
+    for (const t of when) { stop(); const p = await this.alone(() => more(t + 0.002, W)); if (p) G.push(frameOf(p, t)); }
+    const mine = this.frames, [PW, PH] = this.page(); this.frames = G; this.crops.clear();
+    try { for (const [k, g] of fresh.entries()) {
+      stop(); const at = pick[k].map((q) => G.findIndex((f) => Math.abs(f.t - q.t) < 1e-6)).filter((i) => i >= 0); if (!at.length) continue;
+      const q = g.best.find((o) => o.t === G[at[0]].t)!, w = G[0].w, b = { cx: q.x * w, cy: q.y * w, w: q.w * w, h: q.h * w, a: q.a }, t: Track = { hits: [{ i: at[0], b: { ...b, score: 1 } }], box: b, from: at[0], to: at[0], ref: at[0] };
+      const s = await this.understand(t, reader, [], at.slice(0, 1)).catch(() => null), x = g.best[0], good = !!s && kin(s.read.text, g.text) > 0.6, up = PW / w;
+      let text = g.text; if (good && (plain(s.read.text) === plain(text) ? D.known(s.read.text) >= D.known(text) : s.read.conf > g.conf && D.known(s.read.text) > D.known(text))) text = s.read.text;
+      const big = text.replace(/[^\p{L}]/gu, ''), upper = big.length > 1 && big === big.toUpperCase(); let style: Partial<TextStyle>;
+      if (good) { style = { ...DEFAULT_TEXT, ...styleOf(s.look, s.font, s.px * up, upper), text }; if (s.look.edge && gapOf(s.look.edge, this.ground(s)) < 60) { style.stroke = 0; } if (g.to - g.from < 1.5) style.shadow = 0; }
+      else { style = { ...DEFAULT_TEXT, font: 'Geist', weight: 500, size: Math.round(x.h * PW * 0.72), text, stroke: 0, shadow: 0, bgOn: false }; }
+      const ink = inkOf(style, PW, PH), px = good ? s.ink.cx / w : x.x, py = good ? s.ink.cy / w : x.y; if (!good && ink.w > 0) { const f = Math.max(0.5, Math.min(2, (x.w - x.h * 0.35) * PW / ink.w)); style.size = Math.max(8, Math.round(style.size! * f)); }
+      const place = (o: Sight) => ({ x: px + (o.x - q.x) - ink.dx / PW, y: ((py + (o.y - q.y)) * PW - ink.dy) / PH }), span = g.sights.filter((o) => Math.abs(Math.log(o.w / q.w)) < 0.25 && o.conf > 0.6), far = Math.max(0, ...span.map((o) => Math.hypot(o.x - q.x, o.y - q.y)));
+      const path = far > q.h * 0.5 && span.length > 3 ? Array.from({ length: Math.min(8, span.length) }, (_, i) => span[Math.round((i * (span.length - 1)) / Math.max(1, Math.min(8, span.length) - 1))]).map((o) => ({ t: +o.t.toFixed(3), ...place(o) })) : undefined;
+      out.push({ text, start: +g.from.toFixed(3), end: +g.to.toFixed(3), ...place(q), w: good ? s.ink.w / w : q.w - q.h * 0.35, h: (good ? s.ink.h / w : q.h * 0.75) / high, rot: +((q.a * 180) / Math.PI).toFixed(1), style, animIn: '', animInDur: 0.5, animOut: '', animOutDur: 0.5, animLoop: '', confidence: +Math.min(0.95, g.conf).toFixed(2), ...(path ? { path } : {}) });
+    } } finally { this.frames = mine; this.crops.clear(); }
+    log('quick', { zones: wide, seen: found.length, added: fresh.length });
   }
 
   /** A line whose letters could not be told from what is behind them (their shape fits no font at all) looks like the one that stood in its place shortly before or after. */
