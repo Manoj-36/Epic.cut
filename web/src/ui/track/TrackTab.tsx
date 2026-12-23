@@ -11,13 +11,14 @@ import { Btn, Chips, Section, Slider, Toggle } from '../kit.tsx';
 import { edit, editClip, get, player, select, set, settle, toast, useStore, useTime } from '../store.ts';
 import { AssetPic } from '../panels/inspect/AssetPic.tsx';
 import { Hint, KeyBar, openTab, secs } from '../panels/inspect/shared.tsx';
-import { type Result, canFollow, clipNow, covers, fileTime, follow, guessOf, lookHere, markAgain, onTimeline, pathFor, put, resultOf, spotNow, startMarking, stopMarking, trackState, under, useTrack } from './track.ts';
+import { type Result, canFollow, clipNow, covers, fileTime, follow, guessOf, lookHere, markAgain, onTimeline, otherHand, pathFor, put, resultOf, sideOf, spotNow, startMarking, stopMarking, trackState, under, useTrack } from './track.ts';
 import './track.css';
 
-const WHAT: { id: What; name: string }[] = [{ id: 'face', name: 'Face' }, { id: 'body', name: 'Body' }, { id: 'object', name: 'Object' }];
+const WHAT: { id: What; name: string; icon: string }[] = [{ id: 'face', name: 'Face', icon: 'face' }, { id: 'body', name: 'Body', icon: 'body' }, { id: 'hands', name: 'Hands', icon: 'hand' }, { id: 'object', name: 'Object', icon: 'object' }];
 const PARTS: Record<What, { id: string; name: string }[]> = {
   face: [{ id: 'face', name: 'Whole face' }, { id: 'eyes', name: 'Eyes' }, { id: 'forehead', name: 'Forehead' }, { id: 'mouth', name: 'Mouth' }],
-  body: [{ id: 'body', name: 'Whole body' }, { id: 'head', name: 'Head' }, { id: 'left', name: 'Left hand' }, { id: 'right', name: 'Right hand' }], object: [{ id: 'object', name: 'Object' }],
+  body: [{ id: 'body', name: 'Whole body' }, { id: 'head', name: 'Head' }, { id: 'left', name: 'Left hand' }, { id: 'right', name: 'Right hand' }],
+  hands: [{ id: 'hand', name: 'Whole hand' }, { id: 'pinch', name: 'Between two fingers' }, { id: 'thumb', name: 'Thumb' }, { id: 'index', name: 'First finger' }, { id: 'middle', name: 'Middle finger' }, { id: 'ring', name: 'Ring finger' }, { id: 'little', name: 'Little finger' }], object: [{ id: 'object', name: 'Object' }],
 };
 const nameOf = (c: Clip) => (c.kind === 'text' ? `"${c.text!.text.split('\n')[0].slice(0, 18)}"` : c.kind === 'sticker' ? (c.sticker!.startsWith('shape:') ? 'Shape' : `Sticker ${c.sticker}`) : assetOf(get().project, c)?.name ?? 'Picture');
 /** Stickers that belong somewhere: where, how wide against that place, and how far up. */
@@ -63,7 +64,7 @@ const Point = ({ v, done, again }: { v: Clip; done: (r: Result) => void; again?:
   return (
     <>
       {!again && <Chips items={WHAT} value={what} onChange={pick} />}
-      <Hint>{!here ? 'Move the playhead over the clip.' : what === 'object' ? 'Draw a frame around it on the picture, close to its edges. Or tap it and pull the corners.' : boxes?.looking ? 'Looking at this picture…' : n > 1 ? 'Tap the one to follow on the picture.' : n === 1 ? `Found ${what === 'face' ? 'one face' : 'one person'} here.` : `${what === 'face' ? 'No face' : 'Nobody'} found in this picture. Move the playhead to where ${what === 'face' ? 'it' : 'the person'} is seen clearly, or start anyway.`}</Hint>
+      <Hint>{!here ? 'Move the playhead over the clip.' : what === 'object' ? 'Draw a frame around it on the picture, close to its edges. Or tap it and pull the corners.' : boxes?.looking ? 'Looking at this picture…' : n > 1 ? 'Tap the one to follow on the picture.' : n === 1 ? `Found ${what === 'face' ? 'one face' : what === 'hands' ? 'one hand' : 'one person'} here.` : `${what === 'face' ? 'No face' : what === 'hands' ? 'No hand' : 'Nobody'} found in this picture. Move the playhead to where ${what === 'body' ? 'the person' : 'it'} is seen clearly, or start anyway.`}</Hint>
       <div className="tk-row">{on ? <Btn kind="primary" icon="follow" disabled={!ready} onClick={() => void go()}>{again ? 'Go on from here' : 'Follow through the clip'}</Btn> : <Btn icon="follow" onClick={() => startMarking(v)}>Show on the picture</Btn>}</div>
       {!again && guess !== null && guess > 2 && <Hint>Takes about {secs(guess)} on this device.</Hint>}
     </>
@@ -94,15 +95,17 @@ const OnVideo = ({ c }: { c: Clip }) => {
   const [fresh, setFresh] = useState(false), [fix, setFix] = useState(false), [pics, setPics] = useState(false), [all, setAll] = useState(false), [mid, setMid] = useState({ on: false, zoom: 1, calm: 0.5 }), t = useTime();
   const r = resultOf(c), ok = !!r && covers(c), others = useStore((s) => s.project).tracks.filter((k) => k.kind !== 'main' && k.kind !== 'audio' && k.kind !== 'fx' && !k.locked).flatMap((k) => k.clips).filter((q) => q.id !== c.id && q.kind !== 'video' && t >= q.start && t < clipEnd(q));
   if (job) return <Running />;
-  if (!ok || fresh) return <><Hint>Make a sticker, a text or a blur stay on something that moves. It is worked out on your device. The app learns where a face is, never whose it is.</Hint><Point key={c.id} v={c} done={() => setFresh(false)} />{ok && <Btn kind="ghost" onClick={() => setFresh(false)}>Back</Btn>}<p className="tk-by">Works with YuNet by Shiqi Yu (MIT), MediaPipe by Google and VitTrack by OpenCV (Apache 2.0).</p></>;
+  if (!ok || fresh) return <><Hint>Make a sticker, a text or a blur stay on something that moves. It is worked out on your device. The app learns where a face is, never whose it is.</Hint><Point key={c.id} v={c} done={() => setFresh(false)} />{ok && <Btn kind="ghost" onClick={() => setFresh(false)}>Back</Btn>}<p className="tk-by">Works with YuNet by Shiqi Yu (MIT), MediaPipe by Google, and VitTrack by OpenCV (Apache 2.0).</p></>;
   if (fix) return <><Hint>Move to the first picture where it is wrong, then point at the right one.</Hint><Point key="fix" v={c} again done={() => { setFix(false); toast('Corrected from here on. Use the tools below again to place things on it.'); }} /><Btn kind="ghost" onClick={() => setFix(false)}>Back</Btn></>;
   const middle = (o: typeof mid) => { setMid(o); const path = pathFor(c); if (!path) return; edit((p) => { keepMiddle(p, live(p, c.id), path, o.zoom, o.calm); }, 'middle'); };
   const several = what === 'face' && everyone(r.found).length > r.found.shots.length;
   return (
     <>
-      <div className="px-line"><b>{what === 'face' ? 'Face' : what === 'body' ? 'Body' : 'Object'} followed</b><span className="grow" /><Btn small onClick={() => setFresh(true)}>Follow another</Btn></div>
+      <div className="px-line"><b>{what === 'face' ? 'Face' : what === 'body' ? 'Body' : what === 'hands' ? 'Hand' : 'Object'} followed</b><span className="grow" /><Btn small onClick={() => setFresh(true)}>Follow another</Btn></div>
       <Course v={c} r={r} />
       <div className="tk-row"><Btn small icon="edit" onClick={() => setFix(true)}>Wrong or lost? Mark again</Btn></div>
+      {what === 'hands' && new Set(r.found.people.map((q) => q.side)).size > 1 && <div className="px-gap"><Chips items={[{ id: 'left', name: 'Left hand' }, { id: 'right', name: 'Right hand' }]} value={sideOf(r) ?? 'left'} onChange={(k) => otherHand(c, k as 'left')} /></div>}
+      {what === 'hands' && part !== 'hand' && !pathFor(c)?.s.some(Boolean) && <Hint>The fingers are too small or too dark to tell apart here. The whole hand can be followed.</Hint>}
       {what !== 'object' && <div className="px-gap"><Chips items={PARTS[what]} value={part} onChange={(id) => put({ part: id })} /></div>}
       <Section title="Put on it">
         {what === 'face' && <div className="tk-emoji">{WEAR.map(([e, name, where, wide, up]) => <button type="button" key={e} title={name} aria-label={name} onClick={() => wear(c, newClip('sticker', { sticker: e }), where, wide, up)}>{e}</button>)}</div>}

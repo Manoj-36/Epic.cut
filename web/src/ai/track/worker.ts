@@ -9,6 +9,7 @@ import type { Ort } from '../speech/graphs.ts';
 import { NoNetwork, NoRoom, Shelf } from '../speech/shelf.ts';
 import { BodyTracker } from './lib/body-track.js';
 import { FaceTracker } from './lib/face-track.js';
+import { type Wrist, HandShot, HandTracker, boxOf, wristsOf } from './hands.ts';
 import { ObjectTracker, type Seen, joinTracks } from './lib/object-track.js';
 import type { Box, Frame } from './lib/track-common.js';
 import type { CutSize, Footage, FromTrack, Ran, Tap, Taps, ToTrack } from './protocol.ts';
@@ -22,8 +23,8 @@ import { bodySpots, faceSpots, steady } from './spots.ts';
 declare const self: DedicatedWorkerGlobalScope;
 
 const post = (m: FromTrack) => self.postMessage(m);
-const SIZE: Record<string, number> = { 'face-finder.onnx': 131289, 'face-points.onnx': 2551406, 'body-finder.onnx': 3224386, 'body-points.onnx': 2830304, 'object-box.onnx': 227041 };
-const NEEDS = { face: ['face-finder.onnx', 'face-points.onnx'], body: ['body-finder.onnx', 'body-points.onnx'], object: ['object-box.onnx'] };
+const SIZE: Record<string, number> = { 'face-finder.onnx': 131289, 'face-points.onnx': 2551406, 'body-finder.onnx': 3224386, 'body-points.onnx': 2830304, 'object-box.onnx': 227041, 'hand-finder.onnx': 2333141, 'hand-points.onnx': 5478604 };
+const NEEDS = { face: ['face-finder.onnx', 'face-points.onnx'], body: ['body-finder.onnx', 'body-points.onnx'], hands: ['hand-finder.onnx', 'hand-points.onnx'], object: ['object-box.onnx'] };
 let base = '';
 
 const load = async (name: string) => {
@@ -41,8 +42,8 @@ const engine = () => (runtime ??= (async () => {
   ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.max(1, Math.min(2, (navigator.hardwareConcurrency || 2) - 1)) : 1; // more than two brought nothing
   return ort;
 })().catch((e) => { runtime = null; throw e; }));
-const TOOLS = { face: FaceTracker, body: BodyTracker, object: ObjectTracker };
-type Tools = { face: FaceTracker; body: BodyTracker; object: ObjectTracker };
+const TOOLS = { face: FaceTracker, body: BodyTracker, hands: HandTracker, object: ObjectTracker };
+type Tools = { face: FaceTracker; body: BodyTracker; hands: HandTracker; object: ObjectTracker };
 const open: { [K in keyof Tools]?: Promise<Tools[K]> } = {};
 const tool = <K extends keyof Tools>(k: K, id: number): Promise<Tools[K]> => {
   let t = open[k] as Promise<Tools[K]> | undefined;
@@ -60,11 +61,19 @@ const media = async (f: Footage) => { if (held?.id !== f.id) { held?.m.close(); 
 const find = async (m: Extract<ToTrack, { type: 'find' }>) => {
   const t = m.what === 'object' ? null : await tool(m.what, m.id), v = await media(m.from), s = await plan(v, m.t, m.t + 0.05, 1), r = new Reader(v, { t: s.t.slice(0, 1), use: [0] }, m.side), out: Box[] = [];
   for await (const p of r.forward(0, 0)) {
+    if (t instanceof HandTracker) out.push(...await hands(t, p, m.id));
     if (t instanceof FaceTracker) for (const f of await t.find(p, { side: 640 })) out.push(f.box);
     // A body is found by its hips and its height; the frame shown is a standing person's.
     if (t instanceof BodyTracker) for (const b of (await t.find(p)).slice(0, 8)) { const h = b.roi.size / 2.5; out.push([b.roi.cx - h * 0.45, b.roi.cy - h, b.roi.cx + h * 0.45, b.roi.cy + h]); }
   }
   return out.map((b) => b.map((x) => x / r.k) as Box);
+};
+/** Hands in one picture: those with points, and the wrists of a person whose hands are too small or dark to read. */
+const hands = async (t: HandTracker, p: Frame, id: number): Promise<Box[]> => {
+  let l = await t.look(p); const out: Box[] = [], add = (x: number, y: number, z: number) => out.push([x - z, y - z, x + z, y + z]);
+  if (l.length < 2) { const b = await tool('body', id); b.reset(); const w = await b.next(p, { smooth: false }), h: Wrist[] = w ? Object.values(wristsOf(w)) : []; if (h.length) l = await t.look(p, h); for (const { roi: q, seen } of h) if (seen > 0.15 && l.every((x) => Math.hypot(x.roi.cx - q.cx, x.roi.cy - q.cy) > q.size * 0.5)) add(q.cx, q.cy, q.size * 0.24); }
+  for (const h of l) { const [x, y, w, k] = boxOf(h.points); add(x, y, Math.max(w, k) * 0.55); }
+  return out;
 };
 
 /** The first pictures of a shot can be too rough to find anything in. Up to three at its start and end take the place next to them. */
@@ -113,6 +122,13 @@ const track = async (m: Extract<ToTrack, { type: 'track' }>): Promise<{ found: F
       }
       if (at > a) { begin(); for await (const p of r.backward(a, at - 1)) await see(p); }
       if (l.body.some(Boolean)) add(k, a, l);
+    }
+  } else if (m.what === 'hands') {
+    const h = await tool('hands', m.id), r = new Reader(v, s, m.effort.side);
+    for (let k = 0; k < shots.length; k++) {
+      const a = shots[k], e = last(k), shot = new HandShot(h, async () => { const b = await tool('body', m.id); b.reset(); return b; }, e - a + 1);
+      for await (const p of r.forward(a, e)) { await shot.see(p, p.i - a, dt); tick(); }
+      for (const { side, parts } of shot.done()) { for (const q in parts) parts[q] = parts[q].map((x) => x && scaled(x, r.k)); add(k, a, parts); people[people.length - 1].side = side; }
     }
   } else {
     const o = await tool('object', m.id), size = marks.map((q) => Math.sqrt((q.box[2] - q.box[0]) * (q.box[3] - q.box[1]))), long = Math.max(m.from.info.width, m.from.info.height);
