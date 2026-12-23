@@ -2,7 +2,9 @@
 import { describe, expect, it } from 'vitest';
 import { lookOf } from '../src/ai/text/look.ts';
 import { type Patch, distance, frameOf, hex, shapesOf, yuvOf } from '../src/ai/text/pixels.ts';
-import { spaced } from '../src/ai/text/words.ts';
+import english from '../src/ai/text/english.txt?raw';
+import { Lexicon, type Sign } from '../src/ai/text/lexicon.ts';
+import { signsOf } from '../src/ai/text/words.ts';
 
 const W = 200, H = 118, PAD = 31;
 /** Three thick letters "I" and one "L" in one colour, optional outline, over noise that changes from moment to moment. */
@@ -40,6 +42,19 @@ describe('small tools', () => {
   });
   it('puts spaces where the letters stand apart', () => {
     const m = new Float32Array(100 * 10), put = (x: number) => { for (let y = 0; y < 10; y++) for (let q = 0; q < 6; q++) m[y * 100 + x + q] = 1; }; [0, 7, 14, 30, 37].forEach(put);
-    expect(spaced('abcde', [3, 10, 17, 33, 40].map((x) => x / 100), m, 100, 10, [0, 0, 43, 10])).toBe('abc de');
+    const s = signsOf('abcde', [3, 10, 17, 33, 40].map((x) => x / 100), [], { m, w: 100, h: 10, box: [0, 0, 43, 10] }); expect(s.map((q) => q.gap > 0.5)).toEqual([false, false, false, true, false]); expect(words.spell(s).text).toBe('abc de');
   });
+});
+
+const words = new Lexicon(english);
+/** Letters with a gap before each: `|` a clear space, `~` a gap that could be either, as in tight setting. */
+const line = (t: string, sure = 1): Sign[] => { const o: Sign[] = []; let gap = 0; for (const c of t) if (c === '|') gap = 0.25; else if (c === '~') gap = 0.1; else { o.push({ c, sure, gap: o.length ? gap : 0, said: gap > 0.2, x: 0 }); gap = 0.02; } return o; };
+describe('spaces and near misses', () => {
+  const read = (t: string, sure = 1) => words.spell(line(t, sure)).text;
+  it('are settled by words where a gap could be either', () => {
+    expect(read('it~was|just~an|idea.')).toBe('it was just an idea.'); expect(read('collabora~ted|with|me')).toBe('collaborated with me'); expect(read('be~lieved')).toBe('believed'); expect(read('again~and|again')).toBe('again and again');
+  });
+  it('leave names, other languages and numbers alone', () => { for (const t of ['Mysore', 'Chamundi|Hills', 'awais|yaps', 'FT|KERALA', 'namaskara|guru', '11/7/2006', '100000', 'Nagarhole']) expect(read(t)).toBe(t.replace('|', ' ')); });
+  it('mend a letter only when one word fits', () => { expect(read('cIients')).toBe('clients'); expect(read('SCCIETY', 0.7)).toBe('SOCIETY'); expect(read('Zcrvix', 0.7)).toBe('Zcrvix'); expect(read('l|am')).toBe('i am'); const maybe = (t: string) => words.spell(line(t, 0.7)).maybe; expect(maybe('it|is|movng')).toBe('it is moving'); expect(maybe('collabcraited')).toBe('collaborated'); expect(maybe('edltng|for')).toBe('editing for'); expect(maybe('moming')).toBe('morning'); expect(maybe('Zcrvix')).toBe(''); });
+  it('never put a space where letters stand close', () => { for (const t of ['together', 'nowhere', 'forget', 'Mysorepak', 'weekend']) expect(read(t)).toBe(t); });
 });

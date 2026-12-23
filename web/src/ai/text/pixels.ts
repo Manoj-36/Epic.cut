@@ -22,6 +22,16 @@ export const frameOf = (p: Picture, t: number): Frame => {
   return { t, w, h, y, u, v, uw };
 };
 
+/** A piece of a larger frame. `x0`, `y0`: where it lies there; `k`: that frame's size against the small frames. */
+export interface Crop extends Frame { x0: number; y0: number; k: number }
+/** The upright piece of `p` that holds a (turned) box given in small frame pixels. */
+export const cropOf = (p: Picture, b: Box, k: number): Crop => {
+  const c = Math.abs(Math.cos(b.a)), s = Math.abs(Math.sin(b.a)), hw = ((b.w * c + b.h * s) / 2) * k + 3, hh = ((b.w * s + b.h * c) / 2) * k + 3, x0 = Math.max(0, Math.floor(b.cx * k - hw)), y0 = Math.max(0, Math.floor(b.cy * k - hh)), w = Math.max(4, Math.min(p.width, Math.ceil(b.cx * k + hw)) - x0), h = Math.max(4, Math.min(p.height, Math.ceil(b.cy * k + hh)) - y0);
+  if (!('data' in p)) return { ...frameOf(p.getContext('2d', { willReadFrequently: true })!.getImageData(x0, y0, w, h), 0), x0, y0, k };
+  const d = new Uint8ClampedArray(w * h * 4); for (let y = 0; y < h; y++) if (y + y0 < p.height) d.set(p.data.subarray(((y + y0) * p.width + x0) * 4, ((y + y0) * p.width + Math.min(p.width, x0 + w)) * 4), y * w * 4);
+  return { ...frameOf({ data: d, width: w, height: h } as ImageData, 0), x0, y0, k };
+};
+
 const byte = (x: number) => Math.max(0, Math.min(255, Math.round(x)));
 export const rgbOf = (y: number, u: number, v: number): [number, number, number] => [byte(y + 1.402 * (v - 128)), byte(y - 0.344 * (u - 128) - 0.714 * (v - 128)), byte(y + 1.772 * (u - 128))];
 export const hex = (y: number, u: number, v: number) => `#${rgbOf(y, u, v).map((x) => x.toString(16).padStart(2, '0')).join('')}`;

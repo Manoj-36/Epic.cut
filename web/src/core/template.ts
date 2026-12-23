@@ -67,6 +67,8 @@ const along = (from: number[], to: number[]) => (t: number) => {
   if (i === from.length) return t + to[i - 1] - from[i - 1];
   return to[i - 1] + ((t - from[i - 1]) / Math.max(1e-6, from[i] - from[i - 1])) * (to[i] - to[i - 1]);
 };
+/** A text that travels: where it was, as keyframes. */
+const pathKeys = (path: { t: number; x: number; y: number }[], start: number): Clip['kf'] => ({ x: path.map((p) => ({ t: Math.max(0, p.t - start), v: p.x - 0.5, e: 'linear' as const })), y: path.map((p) => ({ t: Math.max(0, p.t - start), v: p.y - 0.5, e: 'linear' as const })) });
 const scaleKeys = (kf: Clip['kf'], k: number): Clip['kf'] => Object.fromEntries(Object.entries(kf).map(([p, v]) => [p, v?.map((q) => ({ ...q, t: q.t * k }))]));
 /** The same template with every time moved by `f`, which must only ever go forward. */
 export const moveTimes = (t: Template, f: (t: number) => number): Template => {
@@ -162,7 +164,7 @@ export const templateFrom = (s: Study, name: string, id: string): Template => {
   const duration = at, bars = s.bars;
   if (bars?.kind === 'color' && bars.top > 0.02) fx.push({ start: 0, dur: duration, effect: 'bars', amount: clamp(bars.top / 0.17, 0.05, 1) });
   fx.push(...(s.spans ?? []));
-  const texts = s.texts ? s.texts.slice(0, 120).map((w): TextSlot => ({ start: w.start, end: Math.min(duration, w.end), x: w.x, y: w.y, text: w.text, rot: w.rot, style: w.style, animIn: w.animIn, animInDur: w.animInDur, animOut: w.animOut, animOutDur: w.animOutDur, animLoop: w.animLoop }))
+  const texts = s.texts ? s.texts.slice(0, 200).map((w): TextSlot => ({ ...(w.path ? { kf: pathKeys(w.path, w.start) } : {}), start: w.start, end: Math.min(duration, w.end), x: w.x, y: w.y, text: w.text, rot: w.rot, style: w.style, animIn: w.animIn, animInDur: w.animInDur, animOut: w.animOut, animOutDur: w.animOutDur, animLoop: w.animLoop }))
     : (s.words ?? []).slice(0, 24).map((w): TextSlot => ({
       start: w.start, end: Math.min(duration, w.end), x: clamp(w.x, 0.1, 0.9), y: clamp(w.y, 0.05, 0.95), text: 'Your words', animIn: w.start > 0.1 ? 'pop' : '',
       style: { font: 'Poppins', weight: 800, stroke: 0.06, size: Math.round(clamp(w.h * ratio.h * 0.62, 44, 190)) },

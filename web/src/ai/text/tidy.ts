@@ -27,12 +27,23 @@ export const tidy = (found: FoundText[]): FoundText[] => {
     return !y;
   });
   // Half of a line, read a moment before or after the whole of it, is that line.
-  const bare = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+  const s2 = (x: FoundText) => bare(x.text), bare = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
   out = out.filter((x) => {
     const s = bare(x.text), y = s.length > 1 && out.find((q) => q !== x && q.confidence >= x.confidence && bare(q.text).length > s.length && bare(q.text).includes(s) && Math.abs(q.y - x.y) < q.h * 0.6 && Math.abs(Math.log(q.h / x.h)) < 0.5 && Math.abs(q.x - x.x) < (q.w - x.w) / 2 + 0.03 && shared(q, x) > -0.5 && !out.some((o) => o !== q && o !== x && Math.abs(o.y - x.y) < q.h * 0.6 && Math.abs(o.x - x.x) < (o.w + x.w) / 2 && o.start >= Math.min(x.end, q.end) - 0.05 && o.end <= Math.max(x.start, q.start) + 0.05));
     if (y) { y.start = Math.min(y.start, x.start); y.end = Math.max(y.end, x.end); }
     return !y;
   });
+  // The same words further on a moment later: they travel, or the camera does. One text that moves.
+  out.sort((a, b) => a.start - b.start);
+  for (let i = 0; i < out.length; i++) for (let j = i + 1; j < out.length; j++) {
+    const a = out[i], b = out[j], s = bare(a.text); if (s.length < 2 || s !== bare(b.text) || b.start - a.end > 0.35 || b.start - a.end < -0.2 || Math.abs(Math.log(a.h / b.h)) > 0.5) continue;
+    const at = (x: FoundText) => x.path ?? [{ t: (x.start + x.end) / 2, x: x.x, y: x.y }], l = at(a)[at(a).length - 1]; const far = Math.hypot(b.x - l.x, b.y - l.y); if (far > 0.3 || (far < 0.02 && (a.style.font !== b.style.font || a.style.weight !== b.style.weight))) continue; // in the same place in another font: a look that changes
+    const lead = b.end - b.start > a.end - a.start ? b : a, still = far < 0.012; Object.assign(a, { ...lead, start: a.start, end: Math.max(a.end, b.end), animIn: a.animIn, animInDur: a.animInDur, animOut: b.animOut, animOutDur: b.animOutDur, animLoop: '', path: still ? a.path : [...at(a), ...at(b)] }); out.splice(j--, 1);
+  }
+  // Where new words appear in the very place of others, the others have gone.
+  for (const a of out) for (const b of out) if (b.start > a.start + 0.12 && a.end > b.start + 0.12 && b.confidence > 0.85 && s2(a) !== s2(b) && Math.abs(a.y - b.y) < Math.max(a.h, b.h) * 0.4 && Math.min(a.x + a.w / 2, b.x + b.w / 2) - Math.max(a.x - a.w / 2, b.x - b.w / 2) > Math.min(a.w, b.w) * 0.6) { a.end = +(b.start + 0.05).toFixed(3); a.animOut = ''; }
+  // Words of one line, and lines right above each other, that come or go within a tenth of a second do so together.
+  for (const k of ['start', 'end'] as const) for (const x of out) for (const q of out) if (q !== x && (x.row ? q.row === x.row : !q.row && beside(x, q) && Math.abs(Math.log(x.h / q.h)) < 0.3) && Math.abs(q[k] - x[k]) < (x.row ? 0.2 : 0.09) && x.w * x.confidence > q.w * q.confidence) q[k] = x[k];
   const tall = Math.max(0, ...out.map((x) => x.h));
   for (const x of out) {
     const by = out.filter((q) => beside(x, q)); if (!by.length || x.h > tall * 0.6) continue;
@@ -51,6 +62,6 @@ export const tidy = (found: FoundText[]): FoundText[] => {
   // One line of a title with a coloured outline while the line beside it has none: that is the picture shining through.
   for (const x of out) { const e = x.style; if (e.stroke && hue(e.strokeColor) !== null && out.some((q) => beside(x, q) && !q.style.stroke && q.h > x.h * 0.8)) x.style = { ...e, stroke: 0 }; }
   // A short, doubtful reading that stands alone is far more often a pattern in the picture than a word.
-  out = out.filter((x) => x.end - x.start > 0.03 && !(x.confidence < 0.72 && [...x.text.replace(/\s/g, '')].length <= 3 && !out.some((q) => beside(x, q))));
+  out = out.filter((x) => x.end - x.start > 0.07 && !(x.confidence < 0.72 && [...x.text.replace(/\s/g, '')].length <= 3 && !out.some((q) => beside(x, q))));
   return out.sort((a, b) => a.start - b.start || a.y - b.y);
 };
