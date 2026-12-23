@@ -120,6 +120,8 @@ const studied = async (m: Media, base: string, progress: (v: number) => void, ca
   if (text) texts = await text.finish((v: number) => progress(past + 0.06 + v * (0.94 - past)), cancelled).catch((e: Error) => { if (e.message === 'cancelled') throw e; return undefined; });
   stop();
   const joins: Cut[] = []; let at = 0; for (const [i, q] of o.shots.entries()) { if (i) joins.push({ at, id: q.trans, dur: q.transDur, a: 0, b: 0 }); at += q.dur; }
+  // Large words that come and go look like small pictures laid on top, until they have been read.
+  if (texts?.length && o.layers) o.layers = o.layers.filter((l) => { const x0 = l.box.x - l.box.w / 2, y0 = l.box.y - l.box.h / 2, a = l.box.w * l.box.h; return !texts!.some((w) => { const u = Math.min(x0 + l.box.w, w.x + w.w / 2) - Math.max(x0, w.x - w.w / 2), v = Math.min(y0 + l.box.h, w.y + w.h / 2) - Math.max(y0, w.y - w.h / 2); return u > 0 && v > 0 && u * v > a * 0.45 && Math.min(w.end, l.start + l.dur) - Math.max(w.start, l.start) > Math.min(0.5, l.dur * 0.5); }); });
   if (text && texts) { const n = cards(o.shots, f, z, texts); o.notes = [...(o.notes ?? []), ...(n ? [`${n === 1 ? 'A coloured card' : `${n} coloured cards`} came back in one plain colour, without the texture.`] : []), ...text.notes]; }
   const all = { ...o, full: duration, bpm, beats, ...(texts ? { texts } : { words: wordsOf(ds, joins, width / height) }) };
   progress(1);

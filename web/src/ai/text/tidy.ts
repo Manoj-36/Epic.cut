@@ -36,7 +36,7 @@ export const tidy = (found: FoundText[]): FoundText[] => {
   // The same words further on a moment later: they travel, or the camera does. One text that moves.
   out.sort((a, b) => a.start - b.start);
   for (let i = 0; i < out.length; i++) for (let j = i + 1; j < out.length; j++) {
-    const a = out[i], b = out[j], s = bare(a.text); if (s.length < 2 || s !== bare(b.text) || b.start - a.end > 0.35 || b.start - a.end < -0.2 || Math.abs(Math.log(a.h / b.h)) > 0.5) continue;
+    const a = out[i], b = out[j], s = bare(a.text); if (s.length < 2 || s !== bare(b.text) || b.start - a.end > 0.35 || b.start - a.end < -0.2 || Math.abs(Math.log(a.h / b.h)) > 0.5 || out.some((q) => q !== a && q !== b && bare(q.text) === s && q.start > a.start + 0.02 && q.start < b.start - 0.02 && Math.abs(q.y - a.y) < a.h)) continue; // it had another look in between
     const at = (x: FoundText) => x.path ?? [{ t: (x.start + x.end) / 2, x: x.x, y: x.y }], l = at(a)[at(a).length - 1]; const far = Math.hypot(b.x - l.x, b.y - l.y); if (far > 0.3 || (far < 0.02 && (a.style.font !== b.style.font || a.style.weight !== b.style.weight))) continue; // in the same place in another font: a look that changes
     const lead = b.end - b.start > a.end - a.start ? b : a, still = far < 0.012; Object.assign(a, { ...lead, start: a.start, end: Math.max(a.end, b.end), animIn: a.animIn, animInDur: a.animInDur, animOut: b.animOut, animOutDur: b.animOutDur, animLoop: '', path: still ? a.path : [...at(a), ...at(b)] }); out.splice(j--, 1);
   }
@@ -63,5 +63,8 @@ export const tidy = (found: FoundText[]): FoundText[] => {
   for (const x of out) { const e = x.style; if (e.stroke && hue(e.strokeColor) !== null && out.some((q) => beside(x, q) && !q.style.stroke && q.h > x.h * 0.8)) x.style = { ...e, stroke: 0 }; }
   // A short, doubtful reading that stands alone is far more often a pattern in the picture than a word.
   out = out.filter((x) => x.end - x.start > 0.07 && !(x.confidence < 0.72 && [...x.text.replace(/\s/g, '')].length <= 3 && !out.some((q) => beside(x, q))));
+  // What is still there twice at one time is one text.
+  out.sort((a, b) => b.end - b.start - (a.end - a.start));
+  out = out.filter((x, i) => !out.slice(0, i).some((q) => s2(q) === s2(x) && Math.abs(q.x - x.x) < 0.06 && Math.abs(q.y - x.y) < q.h * 0.5 && shared(q, x) > (x.end - x.start) * 0.5));
   return out.sort((a, b) => a.start - b.start || a.y - b.y);
 };
