@@ -42,3 +42,19 @@ Measured on the build computer (4 cores, headless Chrome), not on a phone.
 | **All** | **77.5** | **90.1** | **52.7** | **58.8** |
 
 The second reel is far below the goal, and its text got slightly worse. The reader looks six times a second. Nine times a second gave 94.0 and 57.5 without the last part (89.8 and 54.8 at six), but found 28 instead of 31 of 32 texts in the videos with known texts, so it was taken back. Mixing both rates was worse than either.
+
+### Later that day: a second reading
+
+Stretches with quick words are now read again ten times a second, every picture on its own, and the readings are joined to words (`glance.ts`). Calm stretches are checked five times a second. Same script, same lists:
+
+| Part | Reel 1 | Reel 2 |
+| --- | --- | --- |
+| Words | 90.9 → 88.2 | 57.6 → 64.4 |
+| Text timing | 83.3 → 83.3 | 35.4 → 57.8 |
+| Text place and size | 86.7 → 86.7 | 52.1 → 62.5 |
+| Text look | 80.0 → 80.0 | 52.9 → 63.4 |
+| All, without the picture part | 89.8 → 89.9 | 54.8 → 61.1 |
+
+On the 18 known videos of the first held-out sixth: texts found 88.5 → 92.3%, read without a mistake 73.9 → 79.2%, one thing found that is not there. The study of reel 2 takes about twice as long as before.
+
+Read plainly, picture by picture, 80 of the 96 lines of reel 2 are in the readings complete. So most of what is still missing is lost in joining, not in reading.
