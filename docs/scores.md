@@ -8,8 +8,8 @@ The rule for every feature: tested on one of the owner's own videos, **90% is th
 
 | Feature | Score | Measured on | Try this |
 | --- | --- | --- | --- |
-| Template from a video, reel 2, all parts | **64** (59 before) | reel 2, hand-checked list ([how](template-score.md)) | Make a template from a clip with many quick words and count the missing ones |
-| Its text: timing 58, place 63, look 63, words 64 | **58 to 64** | reel 2 | Open All texts and compare with the video |
+| Template from a video, reel 2, all parts | **78** (59 in the morning) | reel 2, hand-checked list ([how](template-score.md)) | Make a template from a clip with many quick words and count the missing ones |
+| Its text: timing 63, place 68, look 67, words 76 | **63 to 76** | reel 2 | Open All texts and compare with the video |
 | Its drawn circles and underlines | **50** | reel 2 | Look whether each drawn line comes back |
 | Captions, Tamil | **61** | recorded speech, not his video: share of words without any mistake | Speak ten sentences and count wrong words |
 | Captions, Telugu | **71** | the same | the same |

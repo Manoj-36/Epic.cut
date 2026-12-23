@@ -82,3 +82,7 @@ Of the 18 known videos of the first held-out sixth, 12 were read again before ti
 
 Still missing in reel 2: about 25 of 96 lines. Single letters (`i`, `6`), leaning words that overlap (three lines), two- and three-letter words half covered by others, and words that last a tenth of a second.
 
+
+### Measured again on a quiet computer, final code of the afternoon
+
+Reel 1: words 88.2, timing 83.3, place 86.7, look 80.0; all without the picture part **89.9**, study 50 s. Reel 2: words 75.5, timing 62.5, place 68.2, look 67.3, lines 50, layers 100; all without the picture part **76.8** (about 78 with the picture part as measured in the morning), study 192 s.
