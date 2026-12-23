@@ -9,7 +9,7 @@
 // part of the large one it would be lost after a few pictures. One outline holds them all.
 import type { Tap } from '../../core/model.ts';
 import { type Outline, packCells, unpackCells } from '../../engine/matte.ts';
-import { type Bounds, type Grid, type Rect, boundsOf, overlap, resample, roomIn, spread, squareAround, trim, wider, windowFor } from './crop.ts';
+import { type Bounds, type Grid, type Rect, boundsOf, overlap, resample, roomIn, spread, squareAround, trim, windowFor } from './crop.ts';
 import { type Grey, around, carry, flow, greyOf, steps } from './flow.ts';
 import { type Answer, type Cutout, type Memory, type Seen, Thing } from './lib/cutout.js';
 import type { View } from './reader.ts';
@@ -42,6 +42,9 @@ export class Cutter {
   place: Rect = [0, 0, 1, 1]; // where it was seen last
   private whole(): Rect { return [0, 0, this.W, this.H]; }
   private window(b: Bounds, room?: number) { return windowFor(b, this.W, this.H, room); }
+  private long = 0; // its longer side
+  /** The window for the next look: the same as before, or a new one when it must jump. What the picture's rim cuts off is larger than what shows; it keeps its size for a while, or it would be lost on its way back in. */
+  private towards(r: Rect, b: Bounds): Rect { const shows = Math.max(b[2] - b[0], b[3] - b[1]), cut = b[0] < 4 || b[1] < 4 || b[2] > this.W - 4 || b[3] > this.H - 4; this.long = cut ? Math.max(shows, this.long * 0.97) : shows; return roomIn(r, b, this.W, this.H, 0.1, this.long) ? r : this.window(b, (1.6 * this.long) / Math.max(1, shows)); }
   private fits(r: Rect, b: Bounds, share?: number) { return roomIn(r, b, this.W, this.H, share); }
   private features(v: View, key: string, crop: Rect): Promise<Seen> {
     const old = this.seen.findIndex((s) => s.key === key && s.crop.every((x, i) => Math.abs(x - crop[i]) < 0.5));
@@ -157,7 +160,7 @@ export class Cutter {
       if (from < 0) { from = v.i; put(v.i, pack(last.grid, t[v.i], last.sure)); tick(); continue; }
       const way = Math.sign(end - from) || 1, stop = stops.find((s) => (s - v.i) * way >= 0), goal = Math.min(...[from + way * Math.max(1, Math.round(step() * ease)), end, ...(stop === undefined ? [] : [stop])].map((x) => x * way)) * way;
       if (v.i !== goal && (goal - v.i) * way > 0) { wait.push(v.keep(last.crop, this.k.size)); tick(); continue; }
-      const b = last.seen ? boundsOf(last.grid) : null, far = v.i - from, there: Bounds | null = b && [b[0] + drift[0] * far, b[1] + drift[1] * far, b[2] + drift[0] * far, b[3] + drift[1] * far], crop = there ? (this.fits(last.crop, there) ? last.crop : this.window(there)) : wider(last.crop, this.W, this.H), close = v.keep(last.crop, this.fine); let now = await timed(v, last, crop);
+      const b = last.seen ? boundsOf(last.grid) : null, far = v.i - from, there: Bounds | null = b && [b[0] + drift[0] * far, b[1] + drift[1] * far, b[2] + drift[0] * far, b[3] + drift[1] * far], crop = there ? this.towards(last.crop, there) : this.whole(), close = v.keep(last.crop, this.fine); let now = await timed(v, last, crop);
       const fixed = await fix?.(v, now), like = last.seen && now.seen ? now.like ?? 1 : last.seen === now.seen ? 1 : 0;
       // Where a lot has changed since the last look, the pictures between are looked at as well, every second one.
       let a = last, ia = from, rest = wait; if (like < 0.72) for (let k = 1; k < wait.length; k += 2) { const w = wait[k], m = await timed(w, a, last.crop, true); this.between(a, m, w, wait.slice(k - 1, k), ia, w.i, t, put); put(w.i, pack(m.grid, t[w.i], m.seen ? m.sure : -1)); a = m; ia = w.i; rest = wait.slice(k + 1); }

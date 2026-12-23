@@ -232,6 +232,8 @@ const cut = async (m: Extract<ToTrack, { type: 'cut' }>) => {
   const first = marks[0].i, after = (i: number) => order.find((x) => x > i) ?? N, before = (i: number) => [...order].reverse().find((x) => x < i) ?? 0;
   const total = redo ? after(newest) - before(newest) + 2 : N + 2 + order.reduce((n, i) => n + (i > first ? i - before(i) : i < first ? after(i) - i : 0), 0);
   const tick = () => { const now = performance.now(); if (!begun) begun = now; done++; if (now - told > 120) { told = now; post({ type: 'stage', id: m.id, stage: 'track', done: Math.min(done, total), total, ms: done > 8 ? (now - begun) / (done - 1) : undefined }); } };
+  // What is finished so far can be looked at while the rest is still being worked on.
+  let shown = 0; const put = (n: number, l: Line) => { base.set(n, l); if (base.size - shown < 90) return; shown = base.size; let a = n, b = n; while (base.has(a - 1)) a--; while (base.has(b + 1)) b++; post({ type: 'part', id: m.id, from: t[a], to: t[b], matte: packMatte(W, H, Array.from({ length: b - a + 1 }, (_, k) => base.get(a + k)!)) }); };
   const mend = (not: number) => async (p: View, now: { grid: Grid; seen: boolean; crop: Rect; parts: Float32Array[] }) => { const q = p.i !== not ? fixes.get(p.i) : undefined; if (!q) return null; const x = await c.mark(p, `run${p.i}`, q, now.seen ? now.grid : null, { crop: now.crop, m: now.parts }); await x.learn(); c.forget(); c.begin(x, false); marked.set(p.i, x); return x; };
   const one = async (i: number) => { for await (const p of src.forward(i, i)) return { v: p, img: await p.copy() }; throw new Error('This picture could not be read.'); };
   /** From a marked picture to another one, into `to`. Corrections on the way are taken in when `fix` is set. */
@@ -239,7 +241,7 @@ const cut = async (m: Extract<ToTrack, { type: 'cut' }>) => {
     let r = r0; if (!r || prior || i !== first) { const { img } = await one(i); r = await c.mark(new Close({ info: { ...m.from.info, rotation: 0 } } as Media, []).view(i, img, [0, 0, W, H]), `run${i}`, taps, prior); img.close(); }
     await r.learn(); c.forget(); c.begin(r, fresh); marked.set(i, r);
     if (end === i) { to.set(i, line(r, t[i])); return; }
-    await c.run(end > i ? src.forward(i, end) : src.backward(end, i, () => c.place), r, t, end, step, (n, l) => to.set(n, l), tick, fix ? mend(i) : undefined, fix ? order : []);
+    await c.run(end > i ? src.forward(i, end) : src.backward(end, i, () => c.place), r, t, end, step, (n, l) => (to === base ? put(n, l) : to.set(n, l)), tick, fix ? mend(i) : undefined, fix ? order : []);
   };
   const marked = new Map<number, Awaited<ReturnType<Cutter['mark']>>>(), weak: number[] = [];
   /** From a correction back to the mark next to it on the other side. */
@@ -249,7 +251,7 @@ const cut = async (m: Extract<ToTrack, { type: 'cut' }>) => {
     await go(newest, right, taps, boundsOf(prior) ? prior : null, side, true, false); if (right === N && !order.includes(N)) for (const [i, l] of side) base.set(i, l); else join(base, side, newest, right);
     await back(newest, left);
   } else {
-    await go(first, N, marks[0].taps, null, base, true, true); if (first > 0) { c.begin(marked.get(first)!, true); await c.run(src.backward(0, first, () => c.place), marked.get(first)!, t, 0, step, (n, l) => base.set(n, l), tick, mend(first), [...order].reverse()); }
+    await go(first, N, marks[0].taps, null, base, true, true); if (first > 0) { c.begin(marked.get(first)!, true); await c.run(src.backward(0, first, () => c.place), marked.get(first)!, t, 0, step, put, tick, mend(first), [...order].reverse()); }
     for (const i of order) if (i !== first) await back(i, i > first ? before(i) : after(i));
   }
   c.forget(); console.info(`cut-out: ${c.looks} looks at ${base.size} pictures, ${Math.round(c.spent / Math.max(1, c.looks))} ms each, ${ran.size} on ${ran.on}`);

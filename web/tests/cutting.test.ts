@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type Grid, at, boundsOf, overlap, resample, roomIn, spread, trim, wider, windowFor } from '../src/ai/track/crop.ts';
+import { type Grid, at, boundsOf, overlap, resample, roomIn, spread, trim, windowFor } from '../src/ai/track/crop.ts';
 import { around, carry, flow, greyOf, steps } from '../src/ai/track/flow.ts';
 import { shares, tidy } from '../src/ai/track/tidy.ts';
 const N = 64, make = (f: (x: number, y: number) => number, n = N) => Float32Array.from({ length: n * n }, (_, i) => f(i % n, (i / n) | 0));
@@ -8,7 +8,7 @@ describe('where to look', () => {
   it('a window around the object that jumps only when it must', () => {
     const r = windowFor([100, 200, 200, 600], 1080, 1920); expect(r).toEqual([0, 80, 640, 640]); expect(windowFor([200, 300, 500, 1100], 720, 1280)).toEqual([0, 0, 720, 1280]); expect(windowFor([0, 0, 20, 20], 720, 1280)).toEqual([0, 0, 128, 128]);
     expect(roomIn(r, [100, 200, 200, 600], 1080, 1920)).toBe(true); expect(roomIn(r, [0, 200, 100, 600], 1080, 1920)).toBe(true); // the picture's own rim
-    expect(roomIn(r, [600, 200, 700, 600], 1080, 1920)).toBe(false); expect(roomIn(r, [300, 200, 340, 420], 1080, 1920)).toBe(false); expect(wider(r, 1080, 1920)[2]).toBe(960);
+    expect(roomIn(r, [600, 200, 700, 600], 1080, 1920)).toBe(false); expect(roomIn(r, [300, 200, 340, 420], 1080, 1920)).toBe(false); expect(roomIn(r, [300, 200, 340, 420], 1080, 1920, 0.1, 400)).toBe(true);
   });
   it('grids move between rectangles and back', () => {
     const g: Grid = { rect: [10, 20, 128, 128], n: N, v: make((x, y) => (box(x, y, 20, 10, 40, 50) ? 1 : 0)) }; expect(boundsOf(g)).toEqual([50, 40, 90, 120]); expect(at(g, 70, 80)).toBe(1); expect(at(g, 0, 0)).toBe(0);
