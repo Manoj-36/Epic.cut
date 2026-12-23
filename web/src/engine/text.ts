@@ -1,4 +1,5 @@
 // Text and sticker drawing. Runs in the worker for rendering and on the page for measuring.
+import { type Stroke, strokeOf } from '../core/strokes.ts';
 import type { Clip, TextStyle } from '../core/model.ts';
 import { clamp, ease } from '../core/model.ts';
 import type { Pose } from '../core/geometry.ts';
@@ -35,8 +36,16 @@ const words = (s: string, fits: (s: string) => boolean): string[] => s.split(/(?
   return parts.flatMap((q) => (fits(q) ? [q] : letters(q)));
 });
 
-/** Lays the text out in canvas pixels. `k` is the render scale (1 at project size). */
+/** Lays the text out in canvas pixels. `k` is the render scale (1 at project size). A text that keeps its place gets the size at which its words fit where the old ones stood. */
 export const layoutText = (st: TextStyle, W: number, k = 1): TextLayout => {
+  if (!st.keep || st.keep === st.text) return lay(st, W, k);
+  const old = lay({ ...st, text: st.keep }, W, k), wide = Math.max(old.em * 1.2, ...old.lines.map((l) => l.w)) * 1.01, at = (f: number) => lay({ ...st, size: st.size * f }, W, k, wide);
+  const ok = (L: TextLayout) => L.lines.length <= old.lines.length && L.lines.every((l) => l.w <= wide);
+  let best = at(1); if (ok(best)) return best;
+  let a = 0.2, b = 1; best = at(a); for (let i = 0; i < 7; i++) { const m = (a + b) / 2, L = at(m); if (ok(L)) { a = m; best = L; } else b = m; }
+  return best;
+};
+const lay = (st: TextStyle, W: number, k: number, most = 1e9): TextLayout => {
   const c = mctx();
   const em = st.size * k;
   exact(c); c.font = fontOf(st, em);
@@ -44,7 +53,7 @@ export const layoutText = (st: TextStyle, W: number, k = 1): TextLayout => {
   wantFonts(raw);
   if ('letterSpacing' in c) (c as { letterSpacing: string }).letterSpacing = `${sp}px`;
   const bp = st.bgOn ? em * 0.32 : em * 0.08;
-  const maxW = Math.max(em, W * k * 0.92 - (st.bgOn ? bp * 2 : 0));
+  const maxW = Math.max(em, Math.min(most, W * k * 0.92 - (st.bgOn ? bp * 2 : 0)));
   const out: string[] = [], first: number[] = [], right: boolean[] = []; // `first`: which word of the text each line begins with
   let tok = -1;
   for (const para of raw.split('\n')) {
@@ -231,9 +240,30 @@ export const drawText = (ctx: Ctx, L: TextLayout, st: TextStyle, clip: Clip, p: 
 };
 
 export const STICKER_PX = 320;
-export const drawSticker = (ctx: Ctx, id: string, S: number) => {
+/** Draws a line from one share of its length to another, the corners rounded. */
+const drawStroke = (ctx: Ctx, k: Stroke, S: number, from: number, to: number) => {
+  // Points close together along a soft curve through the given ones.
+  const p = k.pts, at: [number, number][] = [p[0]];
+  for (let i = 0; i + 1 < p.length; i++) { const a = p[Math.max(0, i - 1)], b = p[i], c = p[i + 1], d = p[Math.min(p.length - 1, i + 2)]; for (let q = 1; q <= 8; q++) { const t = q / 8, f = (n: 0 | 1) => 0.5 * (2 * b[n] + (c[n] - a[n]) * t + (2 * a[n] - 5 * b[n] + 4 * c[n] - d[n]) * t * t + (3 * b[n] - a[n] - 3 * c[n] + d[n]) * t * t * t); at.push([f(0), f(1)]); } }
+  const len = [0]; for (let i = 1; i < at.length; i++) len.push(len[i - 1] + Math.hypot(at[i][0] - at[i - 1][0], at[i][1] - at[i - 1][1]));
+  const all = len[len.length - 1], a = from * all, b = to * all; if (b - a < 1e-3) return;
+  ctx.strokeStyle = k.color; ctx.lineWidth = (k.width * S) / 1000; ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath(); let open = false;
+  for (let i = 1; i < at.length; i++) {
+    if (len[i] < a || len[i - 1] > b) continue; const d = len[i] - len[i - 1] || 1, on = (v: number): [number, number] => { const q = Math.max(0, Math.min(1, (v - len[i - 1]) / d)); return [((at[i - 1][0] + (at[i][0] - at[i - 1][0]) * q) * S) / 1000, ((at[i - 1][1] + (at[i][1] - at[i - 1][1]) * q) * S) / 1000]; };
+    if (!open) { ctx.moveTo(...on(a)); open = true; } ctx.lineTo(...on(b));
+  }
+  ctx.stroke();
+};
+/** How much of a drawn line shows at a moment, as shares of its length. */
+export const drawnPart = (c: Clip, t: number): [number, number] => {
+  const soft = (v: number) => { const x = Math.max(0, Math.min(1, v)); return x * x * (3 - 2 * x) * 0.5 + x * 0.5; };
+  return [c.animOut === 'draw' ? soft(1 - (c.start + c.dur - t) / Math.max(0.01, c.animOutDur)) : 0, c.animIn === 'draw' ? soft((t - c.start) / Math.max(0.01, c.animInDur)) : 1];
+};
+export const drawSticker = (ctx: Ctx, id: string, S: number, part: [number, number] = [0, 1]) => {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, S, S);
+  const line = strokeOf(id); if (line) { drawStroke(ctx, line, S, ...part); return; }
+  if (id.startsWith('draw:')) return;
   if (!id.startsWith('shape:')) {
     ctx.font = `${S * 0.78}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';

@@ -8,7 +8,7 @@ import { Icon } from '../icons.tsx';
 import { addClip, set } from '../store.ts';
 import { DPR, useSeen } from './inspect/shared.tsx';
 
-const add = (sticker: string) => { addClip(newClip('sticker', { sticker })); set({ inspect: 'basic' }); };
+const add = (sticker: string) => { addClip(newClip('sticker', { sticker, ...(sticker.startsWith('shape:d-') ? { animIn: 'draw', animInDur: 0.6 } : {}) })); set({ inspect: 'basic' }); };
 
 const Shape = ({ id, color }: { id: string; color: string }) => {
   const [on, setOn] = useState(false), r = useSeen((v) => v && setOn(true));

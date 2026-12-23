@@ -4,7 +4,8 @@ import { EFFECTS, effectSets, FILTERS, lookOf } from '../core/catalog.ts';
 import { type Pose, fitted, pose } from '../core/geometry.ts';
 import { SIZE, type Table, bake, graded } from '../core/grade.ts';
 import { cook } from '../core/recipes.ts';
-import { STICKER_PX, type TextLayout, drawSticker, drawText, layoutText, needsFrames, roomOf } from './text.ts';
+import { STICKER_PX, type TextLayout, drawSticker, drawText, layoutText, needsFrames, roomOf, drawnPart } from './text.ts';
+import { strokeOf } from '../core/strokes.ts';
 import { Cutout } from './cutout.ts';
 import { CUT_FINE, CUT_FIT, CUT_MEND, CUT_SEED } from './cutedge.ts';
 import { type Matte, matteAt, placed } from './matte.ts';
@@ -647,8 +648,12 @@ export class Compositor {
     let letters: Fbo | null = null;
     let canvas: OffscreenCanvas, key: string, w: number, h: number;
     if (c.kind === 'sticker') {
-      key = c.sticker!;
-      let e = this.texts.get(key);
+      // A line that draws itself is drawn anew while it grows, and larger, as it may cross the whole picture.
+      const line = strokeOf(c.sticker!), part = line ? drawnPart(c, t).map((v) => Math.round(v * 120) / 120) as [number, number] : undefined, S = line ? (c.scale * Math.min(W, H) * 0.3 > 420 ? 1024 : 512) : STICKER_PX;
+      key = part ? `${c.sticker}|${part}|${S}` : c.sticker!; const slot = part ? `${c.id}:line` : key;
+      let e = this.texts.get(slot) as { L: never; canvas: OffscreenCanvas; used: number; drawn?: string } | undefined;
+      if (part && e && e.canvas.width === S) { if (e.drawn !== key) { drawSticker(e.canvas.getContext('2d')!, c.sticker!, S, part); e.drawn = key; } }
+      else if (part) { canvas = new OffscreenCanvas(S, S); drawSticker(canvas.getContext('2d')!, c.sticker!, S, part); e = { L: null as never, canvas, used: 0, drawn: key }; this.texts.set(slot, e); }
       if (!e) { canvas = new OffscreenCanvas(STICKER_PX, STICKER_PX); drawSticker(canvas.getContext('2d')!, key, STICKER_PX); e = { L: null as never, canvas, used: 0 }; this.texts.set(key, e); }
       e.used = this.frame; canvas = e.canvas;
       w = h = Math.min(project.width, project.height) * 0.3 * k;

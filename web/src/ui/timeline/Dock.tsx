@@ -8,12 +8,13 @@ import { CanvasSheet } from '../stage/CanvasSheet.tsx';
 import { ModeBar } from '../stage/ModeBar.tsx';
 import { addMedia, canKey, hasPicture, openTab, replaceClip, seekInto, selectNear, soundOf, toggleKey, toggleMarker } from './actions.ts';
 import { chosenOf, deleteChosen, useKeySel } from '../keysel.ts';
+import { openTexts } from '../panels/Texts.tsx';
 import './timeline.css';
 
 type Item = [id: string, icon: string, name: string, run: () => void, bad?: boolean];
 const sheet = (id: string) => () => set({ sheet: id, panel: id });
 const TOOLS: Item[] = [
-  ['edit', 'clip', 'Edit', selectNear], ['audio', 'audio', 'Audio', sheet('audio')], ['text', 'text', 'Text', sheet('text')], ['overlay', 'overlay', 'Overlay', () => void addMedia('overlay', 'video/*,image/*')],
+  ['edit', 'clip', 'Edit', selectNear], ['audio', 'audio', 'Audio', sheet('audio')], ['text', 'text', 'Text', () => set({ sheet: 'text', panel: 'text', texts: false })], ['overlay', 'overlay', 'Overlay', () => void addMedia('overlay', 'video/*,image/*')],
   ['stickers', 'stickers', 'Stickers', sheet('stickers')], ['effects', 'effects', 'Effects', sheet('effects')], ['filters', 'filters', 'Filters', sheet('filters')], ['transitions', 'transitions', 'Transitions', sheet('transitions')],
   ['captions', 'captions', 'Captions', sheet('captions')], ['adjust', 'adjust', 'Adjust', sheet('adjust')], ['canvas', 'ratio', 'Canvas', () => set({ sheet: 'canvas' })], ['templates', 'templates', 'Templates', sheet('templates')], ['marker', 'marker', 'Marker', toggleMarker], ['rows', 'rows', 'Timeline', () => set({ sheet: 'rows' })],
 ];
@@ -37,7 +38,7 @@ export const Dock = () => {
       ['off', c.off ? 'eye' : 'eyeOff', c.off ? 'Switch on' : 'Switch off', act.toggleOff], ['dup', 'duplicate', 'Duplicate', act.duplicate], ['del', 'trash', 'Delete', act.remove, true],
     ] : [
       picked > 0 && ['unkey', 'trash', picked > 1 ? 'Delete keys' : 'Delete key', () => deleteChosen(primary()!), true],
-      c.kind === 'text' && ['text', 'edit', 'Edit text', tab('text')],
+      c.kind === 'text' && ['text', 'edit', 'Edit text', tab('text')], c.kind === 'text' && !c.caption && ['texts', 'rows', 'All texts', openTexts],
       ['split', 'split', 'Split', act.split],
       c.kind === 'fx' && !!c.effect && ['effect', 'effects', 'Effect', tab('effect')],
       c.kind === 'fx' && ['filter', 'filters', 'Filter', tab('filter')],

@@ -6,6 +6,7 @@ import { Icon } from '../../icons.tsx';
 import { Btn, Chips, Section } from '../../kit.tsx';
 import { edit, get, importFiles, player, select, toast, undo, useStore } from '../../store.ts';
 import { many } from './Maker.tsx';
+import { countTexts, openTexts } from '../Texts.tsx';
 import { FileBtn, Pic } from './PickMedia.tsx';
 
 const secs = (v: number) => (v < 0.95 ? `${v.toFixed(2).replace(/0$/, '')} s` : `${v.toFixed(1)} s`);
@@ -14,7 +15,7 @@ let last: Project | null = null, rows: PlaceRow[] = [];
 const placesIn = (p: Project) => { if (p !== last) { last = p; const n = placesOf(p); if (JSON.stringify(n) !== JSON.stringify(rows)) rows = n; } return rows; };
 
 export const Fill = () => {
-  const all = useStore((s) => placesIn(s.project)), assets = useStore((s) => s.project.assets), tpl = useStore((s) => s.project.template), sound = useStore((s) => s.sound);
+  const all = useStore((s) => placesIn(s.project)), assets = useStore((s) => s.project.assets), tpl = useStore((s) => s.project.template), sound = useStore((s) => s.sound), texts = useStore((s) => countTexts(s.project));
   const [on, setOn] = useState(0), [busy, setBusy] = useState(false);
   if (!all.length) return null;
   const open = all.filter((r) => !r.assetId), pics = assets.filter((a) => a.kind !== 'audio'), songs = assets.filter((a) => a.kind === 'audio'), row = all.find((r) => r.n === on), song = get().project.tracks.find((t) => t.kind === 'audio')?.clips[0]?.assetId ?? '';
@@ -42,6 +43,7 @@ export const Fill = () => {
         <FileBtn accept="video/*,image/*" multiple icon="plus" kind={open.length ? 'primary' : 'plain'} onFiles={(f) => void add(f)}>{busy ? 'Adding…' : 'Choose clips'}</FileBtn>
         {open.length > 0 && spare.length > 0 && <Btn onClick={() => put(spare)}>{`Use ${many(spare.length, 'clip')} from Media`}</Btn>}
         {open.length > 0 && open.length < all.length && <Btn onClick={() => edit((p) => { const had = placesOf(p).filter((r) => r.assetId).map((r) => p.assets.find((a) => a.id === r.assetId)!); fillPlaces(p, had, true); })}>Repeat mine in the rest</Btn>}
+        {texts > 0 && <Btn icon="text" onClick={openTexts}>{`Change the texts (${texts})`}</Btn>}
       </div>
       <p className="fx-small">{open.length ? 'Choose several at once and they go in by number, or tap a place to choose for it alone.' : 'Tap a place to change its clip.'}</p>
       <div className="fx-places" role="group" aria-label="Places">

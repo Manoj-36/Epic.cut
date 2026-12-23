@@ -36,7 +36,7 @@ export const tidy = (found: FoundText[]): FoundText[] => {
   // The same words further on a moment later: they travel, or the camera does. One text that moves.
   out.sort((a, b) => a.start - b.start);
   for (let i = 0; i < out.length; i++) for (let j = i + 1; j < out.length; j++) {
-    const a = out[i], b = out[j], s = bare(a.text); if (s.length < 2 || s !== bare(b.text) || b.start - a.end > 0.35 || b.start - a.end < -0.2 || Math.abs(Math.log(a.h / b.h)) > 0.5) continue;
+    const a = out[i], b = out[j], s = bare(a.text); if (s.length < 2 || s !== bare(b.text) || b.start - a.end > 0.35 || b.start - a.end < -0.2 || Math.abs(Math.log(a.h / b.h)) > 0.5 || out.some((q) => q !== a && q !== b && bare(q.text) === s && q.start > a.start + 0.02 && q.start < b.start - 0.02 && Math.abs(q.y - a.y) < a.h)) continue; // it had another look in between
     const at = (x: FoundText) => x.path ?? [{ t: (x.start + x.end) / 2, x: x.x, y: x.y }], l = at(a)[at(a).length - 1]; const far = Math.hypot(b.x - l.x, b.y - l.y); if (far > 0.3 || (far < 0.02 && (a.style.font !== b.style.font || a.style.weight !== b.style.weight))) continue; // in the same place in another font: a look that changes
     const lead = b.end - b.start > a.end - a.start ? b : a, still = far < 0.012; Object.assign(a, { ...lead, start: a.start, end: Math.max(a.end, b.end), animIn: a.animIn, animInDur: a.animInDur, animOut: b.animOut, animOutDur: b.animOutDur, animLoop: '', path: still ? a.path : [...at(a), ...at(b)] }); out.splice(j--, 1);
   }
@@ -45,13 +45,18 @@ export const tidy = (found: FoundText[]): FoundText[] => {
   // Words of one line, and lines right above each other, that come or go within a tenth of a second do so together.
   for (const k of ['start', 'end'] as const) for (const x of out) for (const q of out) if (q !== x && (x.row ? q.row === x.row : !q.row && beside(x, q) && Math.abs(Math.log(x.h / q.h)) < 0.3) && Math.abs(q[k] - x[k]) < (x.row ? 0.2 : 0.09) && x.w * x.confidence > q.w * q.confidence) q[k] = x[k];
   const tall = Math.max(0, ...out.map((x) => x.h));
+  // A fine line that seems to lean, right beside two or more level lines of a title, was seen while the picture was smeared.
+  for (const x of out) if (x.h < 0.03 && Math.abs(x.rot) > 4 && new Set(out.filter((q) => q !== x && Math.abs(q.rot) < 2 && q.h < 0.12 && Math.abs(q.x - x.x) < (q.w + x.w) / 2 && Math.abs(q.y - x.y) < tall * 4 && shared(q, x) > 0.2).map(s2)).size > 1) x.rot = 0;
   for (const x of out) {
     const by = out.filter((q) => beside(x, q)); if (!by.length || x.h > tall * 0.6) continue;
     const big = by.reduce((a, b) => (b.h > a.h ? b : a)); if (big.h < x.h * 1.5) continue;
     // Small print follows the moment most of its title leaves or arrives.
-    const block = out.filter((q) => q !== x && q.h > x.h * 1.4 && Math.abs(q.y - x.y) < tall * 4), ends = block.map((q) => q.end), last = Math.max(...ends), first = Math.min(...block.map((q) => q.start));
+    const block = out.filter((q) => q !== x && q.h > x.h * 1.4 && Math.abs(q.y - x.y) < tall * 4 && shared(q, x) > 0.3 * Math.min(q.end - q.start, x.end - x.start)), ends = block.map((q) => q.end), last = Math.max(...ends), first = Math.min(...block.map((q) => q.start));
     if (ends.filter((e) => Math.abs(e - last) < 0.08).length > 1 && x.end > last + 0.25) x.end = last;
     if (x.start < first && first - x.start < 0.4) x.start = first;
+    // Letters this fine are often seen late. When all lines of the title came at one moment, and are one title with this one, it came then too.
+    const looks = out.filter((q) => q !== x && q.start < x.start && shared(q, x) > -0.6 && by.some((p) => s2(p) === s2(q) && Math.abs(p.y - q.y) < p.h)).concat(by), born = [...new Set(by.map(s2))].map((w) => Math.min(...looks.filter((q) => s2(q) === w).map((q) => q.start)));
+    if (x.h < 0.03 && by.length && x.start > Math.min(...born) + 0.12 && x.start - Math.min(...born) < 2 && Math.max(...born) - Math.min(...born) < 0.12) { x.start = Math.min(...born); x.animIn = ''; }
     const hues = block.map((q) => hue(q.style.color)), h0 = hue(big.style.color);
     if (h0 !== null && hues.every((h) => h !== null && near(h, h0)) && hue(x.style.color) !== null && x.h < big.h * 0.62) x.style = { ...x.style, color: big.style.color };
     // Letters this small do not show their font: it is that of the line that stands longest.
@@ -63,5 +68,8 @@ export const tidy = (found: FoundText[]): FoundText[] => {
   for (const x of out) { const e = x.style; if (e.stroke && hue(e.strokeColor) !== null && out.some((q) => beside(x, q) && !q.style.stroke && q.h > x.h * 0.8)) x.style = { ...e, stroke: 0 }; }
   // A short, doubtful reading that stands alone is far more often a pattern in the picture than a word.
   out = out.filter((x) => x.end - x.start > 0.07 && !(x.confidence < 0.72 && [...x.text.replace(/\s/g, '')].length <= 3 && !out.some((q) => beside(x, q))));
+  // What is still there twice at one time is one text.
+  out.sort((a, b) => b.end - b.start - (a.end - a.start));
+  out = out.filter((x, i) => !out.slice(0, i).some((q) => s2(q) === s2(x) && Math.abs(q.x - x.x) < 0.06 && Math.abs(q.y - x.y) < q.h * 0.5 && shared(q, x) > (x.end - x.start) * 0.5));
   return out.sort((a, b) => a.start - b.start || a.y - b.y);
 };

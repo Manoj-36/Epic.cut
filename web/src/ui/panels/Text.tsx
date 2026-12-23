@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { type Clip, DEFAULT_TEXT, newClip, newTrack, projectDuration } from '../../core/model.ts';
 import { TEXT_PRESETS } from '../../core/catalog.ts';
 import { Btn, Section } from '../kit.tsx';
-import { addClip, edit, player, select, settle, toast } from '../store.ts';
+import { addClip, edit, player, select, set, settle, toast, useStore } from '../store.ts';
+import { Texts, countTexts } from './Texts.tsx';
 import { Hint, openTab } from './inspect/shared.tsx';
 import { TextPreview } from './inspect/TextPreview.tsx';
 
@@ -30,9 +31,10 @@ const Bulk = () => {
     </Section>
   );
 };
-export const Text = () => (
+export const Text = () => { const n = useStore((s) => countTexts(s.project)), list = useStore((s) => s.texts); return list && n ? <Texts /> : <Adding n={n} />; };
+const Adding = ({ n }: { n: number }) => (
   <div className="px">
-    <div className="px-line px-first px-wide"><Btn kind="primary" icon="plus" onClick={() => add()}>Add text</Btn></div>
+    <div className="px-line px-first px-wide"><Btn kind="primary" icon="plus" onClick={() => add()}>Add text</Btn>{n > 0 && <Btn icon="rows" onClick={() => set({ texts: true })}>{`All texts (${n})`}</Btn>}</div>
     <div className="px-presets">{TEXT_PRESETS.slice(1).map((p) => <button type="button" className="tile" key={p.id} onClick={() => add(p)} aria-label={`Add ${p.name} text`}><span className="tile-pic"><TextPreview style={{ ...p.style, text: p.style.text === 'Add your words' ? p.name : p.style.text }} loop={p.animLoop} w={124} h={70} /></span></button>)}</div>
     <Bulk />
   </div>

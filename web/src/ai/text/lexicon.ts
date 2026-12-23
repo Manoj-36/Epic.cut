@@ -78,4 +78,21 @@ export class Lexicon {
     for (const [at, cut] of [[words.length - 1, spaces.length - 1], [0, 0]] as const) if (words.length > 1 && !/[^.,'`•*-]/.test(words[at])) { words.splice(at, 1); perhaps.splice(at, 1); spaces.splice(cut, 1); }
     const text = words.join(' '); return { text, spaces, known: this.known(text), sure: says.every((v, i) => !i || Math.abs(v) > 1.8), maybe: perhaps.join(' ') === text ? '' : perhaps.join(' ') };
   }
+
+  /** The last look at the letters of a finished reading: dates in one piece, no specks round a word, and single slips that leave exactly one common word. */
+  polish(text: string): string {
+    return text.split('\n').map((l) => {
+      const tight = l.replace(/\s+/g, ''); if (/^\d{1,4}([/.:-]\d{1,4}){1,2}$/.test(tight)) return tight;
+      return l.split(' ').map((w) => {
+        let q = w; const core = w.replace(/^[.,'`:;]+|['`]+$/g, ''); if (core !== w && /^[a-z]{2,}[.,]?$/i.test(core) && !/^['’](s|t|re|ve|ll|d|m|n)$/i.test(w)) q = w.startsWith('.') ? core.replace(/[.,]$/, '') : core;
+        if (this.has(q) || !/^[a-z']{3,}$/i.test(q) || q.length > 18) return q;
+        if (/^I[a-z]+$/.test(q) && this.has('l' + q.slice(1))) return 'l' + q.slice(1);
+        const low = q.toLowerCase(), can = new Set<string>(), common = (x: string) => this.list.get(x) === 0;
+        for (let i = 0; i <= low.length; i++) for (const c of 'iltrf') { const x = low.slice(0, i) + c + low.slice(i); if (common(x)) can.add(x); if (low[i] === "'" && this.has(low.slice(0, i) + c + low.slice(i + 1))) can.add(low.slice(0, i) + c + low.slice(i + 1)); }
+        // In a longer word one doubled or wrong letter is told apart just as surely.
+        if (!can.size && low.length > 5) for (let i = 0; i < low.length; i++) { const a = low.slice(0, i), b = low.slice(i + 1); if ('iltfrj'.includes(low[i]) && common(a + b)) can.add(a + b); for (let c = 97; c < 123; c++) { const x = a + String.fromCharCode(c) + b; if (common(x)) can.add(x); } }
+        if (can.size !== 1 || (q !== low && q !== q.toUpperCase())) return q; const x = [...can][0]; return q === low ? x : x.toUpperCase();
+      }).join(' ');
+    }).join('\n');
+  }
 }

@@ -1,0 +1,44 @@
+# How well a template matches the video it was made from
+
+"Turn a finished video into a template" is scored on two real reels that the owner supplied. They are other people's work: the reels, the lists of what is in them, and all pictures stay outside this repository. This page says how the score is made, so that it can be repeated with any video.
+
+## The measure
+
+For each reel a person writes down, from pictures ten to twelve times a second, what is really there: every cut (time, kind), every picture laid on top (time, box), every line of text (words, first and last moment, box, kind of letters, weight, italic, colour, and how it comes in where that is plain to see), and every line drawn by hand (time, box, colour). The list was written before any tuning. A script then compares the finished template with it. Each part is a number from 0 to 100, and the score of a reel is their plain mean, over the parts that the reel has.
+
+| Part | What counts as right |
+| --- | --- |
+| Cuts | A cut within 0.1 s. Twice the hits, over the cuts in the list plus the cuts in the template, so made-up cuts cost as much as missed ones |
+| Transitions | For every cut in the list: the template has it, and with the same kind of change (hard, flash, light leak, dissolve, dropping in). The opening and the ending count too, where they are more than a cut |
+| Layers | Start and end within 0.1 s, and the two boxes share more than 0.6 of their area. Made-up ones cost |
+| Words | Single words, small and capital letters treated alike, no other mistake allowed, seen at the right time and place. Made-up words cost |
+| Text timing | Half for a start, half for an end within 0.1 s |
+| Text place and size | Half for a middle within 3% of the picture, half for a width within 15% |
+| Text look | Share of: serif or not, weight (light, regular, bold), italic, colour within 48 of 255 in every channel, and coming in at once where the list says so |
+| Drawn lines | A quarter each for start, end (0.12 s), box (more than half shared) and colour. Made-up ones cost |
+| Picture by picture | The template is filled with the reel's own moments and drawn at 90 times; the share of points that differ by no more than 32 of 255 in every channel |
+
+A line of text that was not found gets nothing in timing, place and look as well. So one missed line costs four times, which is what a person feels who has to add it by hand.
+
+Weak spots of the measure: the reel's own words and transitions are still in the pictures that the template is filled with, so the last part says nothing about missed words, and it counts a transition twice (the lowest pictures are all in the middle of one). Text printed on paper in the scene is not in the list, and neither are texts of a tenth of a second that nobody can read.
+
+Two things in the script were settled after the first run, and both reels were scored again from the start with them: dots in a row part two words, and several lines drawn together from one point are one entry, compared with everything found inside it.
+
+## Scores on 23 December
+
+Measured on the build computer (4 cores, headless Chrome), not on a phone.
+
+| Part | Reel 1 before | Reel 1 now | Reel 2 before | Reel 2 now |
+| --- | --- | --- | --- | --- |
+| Cuts | 94.5 | 94.5 | 88.2 | 96.8 |
+| Transitions | 96.4 | 96.4 | 81.3 | 93.8 |
+| Layers | 100 | 100 | 0 | 0 (one in the list, one other found) |
+| Words | 78.6 | 90.9 | 59.0 | 57.6 |
+| Text timing | 46.7 | 83.3 | 41.7 | 35.4 |
+| Text place and size | 60.0 | 86.7 | 56.3 | 52.1 |
+| Text look | 55.0 | 80.0 | 57.0 | 52.9 |
+| Drawn lines | none in it | none in it | 0 | 50.0 |
+| Picture by picture | 88.7 | 88.7 | 91.0 | 90.9 |
+| **All** | **77.5** | **90.1** | **52.7** | **58.8** |
+
+The second reel is far below the goal, and its text got slightly worse. The reader looks six times a second. Nine times a second gave 94.0 and 57.5 without the last part (89.8 and 54.8 at six), but found 28 instead of 31 of 32 texts in the videos with known texts, so it was taken back. Mixing both rates was worse than either.

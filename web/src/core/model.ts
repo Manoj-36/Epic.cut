@@ -93,6 +93,7 @@ export interface TextStyle {
   gradient: string; // second colour, '' for none
   highlight: string; // colour of the spoken word in karaoke animation
   upper: boolean; italic: boolean;
+  keep?: string; // the words it had in its template: other words get smaller rather than wider or on more lines than these; '' or missing: free
 }
 
 /** A place a template left open. Clips with the same number show the same file. */

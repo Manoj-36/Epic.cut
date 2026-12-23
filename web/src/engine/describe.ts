@@ -4,7 +4,7 @@ import type { Grading, Study, StudyLayer, StudyShot, FxSlot } from '../core/temp
 import type { Big, Moment, Size } from './frames.ts';
 import { type Layer, type Rect, areaOf, boxOf, findLayers, overlap } from './layers.ts';
 import { type Tone, crispOf, dotsIn, fadeOf, sameShapes, toneOf } from './looks.ts';
-import { type Bars, type Cut, dist, findShots, gradeOf, motionOf, nearestLook } from './shots.ts';
+import { type Bars, type Cut, type Move, align, dist, findShots, gradeOf, motionOf, nearestLook } from './shots.ts';
 
 export interface Seen { f: Moment[]; big: Big[]; z: Size; width: number; height: number; duration: number; bars: Bars; soft?: number } // soft: below this a picture counts as blurred, worked out here
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
@@ -26,6 +26,9 @@ const skinOf = (s: Seen, a: number, b: number, r: Rect, skip: { r: Rect; on: (k:
   if (kind === 1) return { look: { filter: 'charcoal', adjust: {}, amount: 1 }, name: 'mono' };
   return { name: '' };
 };
+
+/** Whether two moments show one scene, the camera a little further on. `moves`: a change that looked like a slide or a wipe. */
+const sameScene = (m: Move, far: number, sd: number, moves: boolean) => m.base < sd * 0.16 || (m.err < sd * 0.18 && far < 0.2 && Math.abs(m.x) + Math.abs(m.y) < 0.04) || (moves && m.err < sd * 0.28 && Math.abs(m.x) + Math.abs(m.y) < 0.6 && far < 0.55);
 
 const times = (l: Layer) => ({ r: l.r, on: (k: number) => k >= l.a && k < l.b });
 
@@ -65,6 +68,13 @@ export const describe = (s: Seen, trace?: (...x: unknown[]) => void): Omit<Study
     const ta = toneOf(a, z, whole), tb = toneOf(b, z, whole), other = ta.kind !== tb.kind || Math.abs(crispOf(a, z, whole) - crispOf(b, z, whole)) > 0.5 || Math.abs(dotsIn(s.big, a.t - 0.3, a.t) - dotsIn(s.big, b.t, b.t + 0.3)) > 0.4;
     trace?.('same shapes', b.t, q, other); if (other) looks.push(c.b);
     return !other && dist(a, b) > 0.22 && c.b - c.a < 3;
+  });
+  // A picture that comes out of white was lit up, not faded in. The camera that swings over to another part of the same scene has not cut.
+  cuts = cuts.map((c) => (c.lead && (c.anim ?? 'fade') === 'fade' && f[c.b].luma > 170 ? { ...c, id: 'flashcut', dur: Math.max(0.1, f[Math.min(n - 1, c.lead)].t - f[c.a].t), at: f[c.b].t, lead: undefined, anim: undefined } : c));
+  cuts = cuts.filter((c) => {
+    if (c.lead || !/^(|slide.|wipe.|cover.|uncover.|whip.*)$/.test(c.id)) return true;
+    const i = Math.max(0, c.a - 2), j = Math.min(n - 1, c.b + 2), m = align(f[i], f[j], asp, true), far = dist(f[i], f[j]); trace?.('scene', c.at, c.id, +m.err.toFixed(2), +m.base.toFixed(2), +far.toFixed(3), +m.x.toFixed(2), +m.y.toFixed(2), f[i].sd);
+    return !sameScene(m, far, Math.min(f[i].sd, f[j].sd), !!c.id);
   });
   const st = findLayers(f, s.big, z, cuts.map((c) => ({ a: c.a, b: c.b, soft: c.b - c.a > 1 })), trace);
   for (const { a, b } of st.joined) if (!cuts.some((c) => Math.abs(c.b - b) < 3)) cuts = [...cuts, { a, b, at: f[b].t, dur: 0, id: '' }].sort((p, q) => p.a - q.a); else for (const c of cuts) if (Math.abs(c.b - b) < 3) st.drop.delete(c.b);

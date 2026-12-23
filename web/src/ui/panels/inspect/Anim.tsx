@@ -1,4 +1,5 @@
 // How a clip arrives, leaves, and moves while it is there. Each choice plays itself in its tile.
+import { strokeOf } from '../../../core/strokes.ts';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { type Clip, type ClipKind, clamp, newClip, DEFAULT_TEXT } from '../../../core/model.ts';
 import { type Anim, ANIM_IN, ANIM_LOOP } from '../../../core/catalog.ts';
@@ -84,6 +85,7 @@ const STEADY = /^(type|lfade|wfade|p-(cursor|slit|fill|line))$/;
 export const Animate = ({ c }: { c: Clip }) => {
   const [slot, setSlot] = useState<Slot>('in');
   const isText = c.kind === 'text', list: Anim[] = (slot === 'loop' ? ANIM_LOOP : ANIM_IN).filter((a) => isText || !a.text);
+  if (slot !== 'loop' && c.kind === 'sticker' && strokeOf(c.sticker!)) list.unshift({ id: 'draw', name: 'Draws itself' } as Anim);
   const cur = slot === 'in' ? c.animIn : slot === 'out' ? c.animOut : c.animLoop;
   const max = clamp(c.dur, 0.1, 5);
   const pick = (id: string) => {
