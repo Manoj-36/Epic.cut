@@ -19,7 +19,7 @@ export const standIn = (t, o = {}) => t.ev((o) => {
       if (m.type === 'look') return; T.asked.push(JSON.parse(JSON.stringify({ ...m, from: undefined, prior: m.prior && Object.keys(m.prior), keepBefore: m.keepBefore && { t: m.keepBefore.t } }))); const say = (x) => { if (!dead) w.onmessage?.({ data: { ...x, id: m.id } }); }, wait = (ms) => new Promise((r) => setTimeout(r, ms)), W = m.from.info.width, H = m.from.info.height, ran = { model: 'EdgeTAM', size: 512, on: 'wasm' };
       await wait(o.slow ?? 40);
       if (m.type === 'suggest') { say({ type: 'suggested', box: null, taps: o.nobody ? [] : [[W * 0.35, H * 0.3, 2], [W * 0.65, H * 0.8, 3]] }); return; }
-      if (m.type === 'peek') { const q = square(m.at.taps, W, H); say({ type: 'peeked', side: S, cells: q.c, share: q.share, ran }); return; }
+      if (m.type === 'peek') { const q = square(m.at.taps, W, H); const cells = new Uint8Array(S * S); for (let i = 0; i < cells.length; i++) cells[i] = ((q.c[i >> 1] >> (i & 1 ? 4 : 0)) & 15) * 17; say({ type: 'peeked', w: S, h: S, rect: [0, 0, W, H], cells, share: q.share, ran }); return; }
       if (m.type === 'cut') { const n = 12, ts = Array.from({ length: n }, (_, i) => m.a + ((m.b - m.a) * i) / (n - 1)), all = m.marks.flatMap((q) => q.taps), sq = square(all, W, H).c; for (let i = 1; i <= n; i++) { await wait(o.pace ?? 60); if (dead) return; say({ type: 'stage', stage: 'track', done: i, total: n, ms: 60 }); if (i === 5) say({ type: 'part', from: ts[0], to: ts[4], matte: await pack(S, ts.slice(0, 5), ts.slice(0, 5).map(() => sq)) }); } say({ type: 'cut', matte: await pack(S, ts, ts.map(() => sq)), ms: 60, gone: 0, looked: n, weak: [m.a + (m.b - m.a) * 0.75], ran }); }
     } }; return w;
   };

@@ -1,18 +1,18 @@
 // What is kept on one picture, as the screen needs it: a small alpha picture with its place, the line along its edge, and
 // a cover that hides everything else.
+import { type Matte, matteAt } from '../../engine/matte.ts';
 import type { FromTrack } from '../../ai/track/protocol.ts';
 
 type Rect = [x: number, y: number, w: number, h: number];
 /** Alpha from 0 to 255, `w` by `h`, laid over `rect` of the upright picture. Outside of it nothing is kept. */
 export interface Outline { w: number; h: number; rect: Rect; a: Uint8Array; share: number }
 
-export const outlineOf = (m: Extract<FromTrack, { type: 'peeked' }>, W: number, H: number): Outline => {
-  const w = m.w ?? m.side!, h = m.h ?? m.side!; let a = m.cells;
-  if (a.length < w * h) { a = new Uint8Array(w * h); for (let i = 0; i < a.length; i++) a[i] = ((m.cells[i >> 1] >> (i & 1 ? 4 : 0)) & 15) * 17; }
-  return { w, h, rect: m.rect ?? [0, 0, W, H], a, share: m.share };
+export const outlineOf = (m: Extract<FromTrack, { type: 'peeked' }>): Outline => ({ w: m.w, h: m.h, rect: m.rect, a: m.cells, share: m.share });
+/** The outline of a finished cut-out at a moment of the file. */
+export const outlineAt = (m: Matte, t: number, W: number, H: number): Outline => {
+  const { i } = matteAt(m, t), w = m.size[2 * i], h = m.size[2 * i + 1], a = m.get(i), [x, y, u, v] = m.rect.subarray(4 * i, 4 * i + 4); let n = 0; for (const q of a) if (q > 127) n++;
+  return { w, h, rect: [x * W, y * H, u * W, v * H], a, share: a.length ? (n / a.length) * u * v : 0 };
 };
-/** From a grey picture that covers the whole frame. */
-export const fromGrey = (d: ImageData, rect: Rect): Outline => { const a = new Uint8Array(d.width * d.height); let n = 0; for (let i = 0; i < a.length; i++) { a[i] = d.data[i * 4]; if (a[i] > 127) n++; } return { w: d.width, h: d.height, rect, a, share: n / a.length }; };
 
 /** The edge at half cover as short lines, x0 y0 x1 y1 and so on, in cells. The rim of the picture closes it. */
 export const borders = (a: Uint8Array, w: number, h: number): number[] => {

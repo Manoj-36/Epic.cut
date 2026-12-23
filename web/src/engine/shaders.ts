@@ -27,7 +27,7 @@ uniform float u_op, u_time;
 uniform vec4 u_a, u_b, u_c; // exposure contrast saturation temp | tint highlights shadows fade | vignette sharpen grain mono
 uniform vec3 u_sh, u_hi;
 uniform bool u_adj, u_soft, u_cutOn, u_keyOn, u_vigCanvas;
-uniform vec4 u_key; uniform float u_keyS; // rgb + similarity
+uniform vec4 u_cutBox; uniform vec4 u_key; uniform float u_keyS; // rgb + similarity
 uniform int u_mask; uniform vec4 u_mbox; uniform vec3 u_mopt; uniform float u_asp,u_round; // centre+size | rotation feather invert
 uniform vec4 u_reveal; uniform float u_lift; // 1 for the darken blend, where clear must act as white
 #ifdef TABLE
@@ -73,10 +73,9 @@ void main(){
     al*=m;
   }
   if(u_cutOn){
-    // The model's mask is small: upsample it guided by the picture so edges follow hair and shoulders.
-    vec2 mp=1./vec2(textureSize(u_cut,0)); float w=0.,v=0.;
-    for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ vec2 d=vec2(x,y)*mp; vec3 r=texture(u_tex,R(up+d)).rgb-s.rgb; float g=exp(-dot(r,r)*40.)*exp(-float(x*x+y*y)*.35); w+=g; v+=g*texture(u_cut,up+d).r; }
-    al*=smoothstep(.35,.72,v/w);
+    // The edge was worked out before (cutedge.ts): how much of the pixel is object, and the object's own colour there.
+    vec2 e=(up-u_cutBox.xy)/u_cutBox.zw, in2=step(vec2(0),e)*step(e,vec2(1)); vec4 k=texture(u_cut,e)*vec4(1,1,1,in2.x*in2.y);
+    c=mix(c,k.rgb,1.-smoothstep(.97,.998,k.a)); al*=k.a;
   }
   // Half a step of noise before the colour work grows with it, and so also hides the steps that were in the video itself.
   if(u_soft) c+=dith(gl_FragCoord.yx+37.)/255.*step(1./255.,c)*step(c,vec3(254./255.));

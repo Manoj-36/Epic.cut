@@ -3,9 +3,9 @@
 import { useSyncExternalStore } from 'react';
 import { type Clip, type Project, type Taps, assetOf, clamp, clipEnd, findClip, mainTrack, timelineTime } from '../../core/model.ts';
 import type { CutSize, Ran } from '../../ai/track/protocol.ts';
-import { matteAt, readMatte } from '../../engine/matte.ts';
+import { readMatte } from '../../engine/matte.ts';
 import { addExtra, edit, get, player, previewAs, settle, showPreview, toast } from '../store.ts';
-import { type Ground, type Outline, fromGrey, outlineOf } from './outline.ts';
+import { type Ground, type Outline, outlineAt, outlineOf } from './outline.ts';
 import { type Points, changed, markAt, near, noPoints } from './points.ts';
 import { ask, clipNow, fileTime, footage, idle, notePace, paces, put, quit, trackState } from './track.ts';
 
@@ -39,7 +39,7 @@ let open: { id: string; m: ReturnType<typeof readMatte> } | null = null;
 const stored = async (c: Clip, t: number): Promise<Outline | null> => {
   const b = c.matte && player.blobs.get(c.matte), a = assetOf(get().project, c); if (!b || !a) return null;
   const o = open?.id === c.matte ? open! : (open = { id: c.matte!, m: readMatte(b) });
-  return fromGrey(matteAt(await o.m, t).data, [0, 0, a.width, a.height]);
+  return outlineAt(await o.m, t, a.width, a.height);
 };
 /** Times at which the model was unsure, by outline. Known until the page closes. */
 const unsure = new Map<string, number[]>();
@@ -88,7 +88,7 @@ export const look = async () => {
       if (at) {
         const other = pts.marks.filter((m) => m !== at), old = c.matte && correcting(at) ? player.blobs.get(c.matte) : undefined; // one tap then changes what is kept there already
         const r = await ask({ type: 'peek', from: footage(a), at, size: size(), ...(old ? { prior: { matte: old } } : at !== pts.marks[0] ? { prior: { marks: other } } : {}) }, stage);
-        if (s.id !== id) return; if (r.type === 'peeked' && (still() || (hereOf(c) && Math.abs(timeIn(clipNow(id)!) - t) < 1e-3))) say({ seen: { ...outlineOf(r, a.width, a.height), t }, ran: r.ran ?? s.ran, fetch: null });
+        if (s.id !== id) return; if (r.type === 'peeked' && (still() || (hereOf(c) && Math.abs(timeIn(clipNow(id)!) - t) < 1e-3))) say({ seen: { ...outlineOf(r), t }, ran: r.ran, fetch: null });
       } else if (!pts.marks.length && !pts.past.length && s.guess === 'no') {
         say({ guess: 'looking', seen: null }); let taps: Taps['taps'] = [];
         try { const r = await ask({ type: 'suggest', from: footage(a), t }, stage); if (r.type === 'suggested') taps = r.taps; } catch (e) { if ((e as Error).message === 'cancelled') return; } // without a suggestion a tap does it
@@ -127,9 +127,9 @@ export const cutThrough = async (c: Clip, marks: Taps[], from?: number): Promise
   try {
     const r = await ask({ type: 'cut', from: footage(a), a: c.in, b: c.in + (c.still ? 0.02 : c.span), marks: use, size: size(), every: 0, ...(old ? { keepBefore: { t: from!, matte: old } } : {}) },
       (m) => { if (m.stage === 'fetch') tell(m.done / m.total, null, 'Getting the tool, only this once'); else if (m.stage === 'track') tell(m.done / m.total, m.ms ? ((m.total - m.done) * m.ms) / 1000 : null); }, (m) => { if (!stopped) void show.add(m.from, m.to, m.matte); });
-    if (r.type !== 'cut' || stopped) return null; notePace(`cut${size()}`, r.ms); if (r.ran) say({ ran: r.ran });
+    if (r.type !== 'cut' || stopped) return null; notePace(`cut${size()}`, r.ms); say({ ran: r.ran });
     const x = await addExtra('matte', new File([r.matte], `Cut-out of ${a.name}`)); if (!x) return null;
-    unsure.set(x.id, r.weak ?? []); return { id: x.id, name: a.name, gone: r.gone, looked: r.looked, weak: r.weak ?? [] };
+    unsure.set(x.id, r.weak); return { id: x.id, name: a.name, gone: r.gone, looked: r.looked, weak: r.weak };
   } catch (e) { const m = (e as Error).message; if (!stopped && m !== 'cancelled') throw e; return null; } finally { show.end(); if (!stopped) put({ job: null }); }
 };
 /** The button: cut out with the points as they are, one step to undo. */

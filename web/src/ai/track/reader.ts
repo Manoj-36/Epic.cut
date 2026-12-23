@@ -7,14 +7,14 @@ import type { Frame } from './lib/track-common.js';
 export interface Pic extends Frame { i: number }
 export interface Stretch { t: number[]; use: number[] } // every picture's time, and the numbers of those that are looked at
 
-/** The times of all pictures shown between two moments, at most about 30 a second, and every n-th of them to look at. */
-export const plan = async (m: Media, a: number, b: number, every: number): Promise<Stretch> => {
+/** The times of all pictures shown between two moments, at most about `most` a second, and every n-th of them to look at. */
+export const plan = async (m: Media, a: number, b: number, every: number, most = 30): Promise<Stretch> => {
   let t: number[] = []; const p = m.packets!, first = await p.getKeyPacket(a + m.base, { metadataOnly: true }) ?? await p.getFirstKeyPacket({ metadataOnly: true });
   for (let k: EncodedPacket | null = first; k; k = await p.getNextPacket(k, { metadataOnly: true })) { const s = k.timestamp - m.base; if (s > b + 1) break; t.push(s); }
   t.sort((x, y) => x - y);
   let i = t.findIndex((x) => x > a + 1e-4); i = i < 0 ? t.length - 1 : Math.max(0, i - 1); // the picture that is already showing at `a`
   t = t.slice(i).filter((x) => x < b - 1e-4);
-  const pace = t.length > 1 ? (t[t.length - 1] - t[0]) / (t.length - 1) : 1, n = Math.max(1, Math.round(1 / 30 / pace - 0.2));
+  const pace = t.length > 1 ? (t[t.length - 1] - t[0]) / (t.length - 1) : 1, n = Math.max(1, Math.round(1 / most / pace - 0.2));
   if (n > 1) t = t.filter((_, k) => k % n === 0);
   return { t, use: t.map((_, k) => k).filter((k) => k % every === 0 || k === t.length - 1) };
 };
@@ -68,6 +68,58 @@ export class Reader {
       const part = want.slice(Math.max(0, e - run), e), pics: Pic[] = [];
       for await (const p of this.forward(part[0], part[part.length - 1])) pics.push(p);
       while (pics.length) yield pics.pop()!;
+    }
+  }
+}
+
+/** One picture that is open: any square of it can be read, at any size, straight from the video's own pixels. */
+export interface View { i: number; grab: (rect: readonly number[], n: number) => Uint8ClampedArray; copy: () => Promise<ImageBitmap> } // copy: all of it, upright, to keep
+/** All pictures of a stretch one after the other, without a copy of the whole. For the cut-out, which looks closely at one place. */
+export class Close {
+  private x = new OffscreenCanvas(1, 1).getContext('2d', { alpha: false, willReadFrequently: true })!;
+  private m: Media; private t: number[]; private W: number; private H: number;
+  constructor(m: Media, t: number[]) { this.m = m; this.t = t; this.W = m.info.width; this.H = m.info.height; }
+  /** `img` drawn so that `rect` fills n by n pixels. What lies over the picture's rim is grey, as the model expects. */
+  private put(x: OffscreenCanvasRenderingContext2D, img: CanvasImageSource, rect: readonly number[], n: number, own?: readonly number[]) {
+    const k = n / rect[2]; x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#7c7468'; x.fillRect(0, 0, n, n); x.imageSmoothingQuality = k < 0.6 ? 'medium' : 'low'; x.setTransform(k, 0, 0, k, -rect[0] * k, -rect[1] * k);
+    if (own) { x.drawImage(img, own[0], own[1], own[2], own[3]); return; }
+    const { W, H } = this, r = this.m.info.rotation; x.translate(W / 2, H / 2); x.rotate((r * Math.PI) / 180);
+    if (r % 180) x.drawImage(img, -H / 2, -W / 2, H, W); else x.drawImage(img, -W / 2, -H / 2, W, H);
+  }
+  view(i: number, img: CanvasImageSource, own?: readonly number[]): View {
+    return { i, grab: (rect, n) => { const x = this.x, c = x.canvas; if (c.width !== n) c.width = c.height = n; this.put(x, img, rect, n, own); return x.getImageData(0, 0, n, n).data; }, copy: () => { const { W, H } = this, k = Math.min(1, 1920 / Math.max(W, H)), s = Math.round(Math.max(W, H) * k), c = new OffscreenCanvas(Math.round(W * k), Math.round(H * k)); this.put(c.getContext('2d', { alpha: false })!, img, [0, 0, Math.max(W, H), Math.max(W, H)], s, own); return createImageBitmap(c); } };
+  }
+  /** Pictures number a to b, both counted. Each is open only until the next is asked for. */
+  async *forward(a: number, b: number): AsyncGenerator<View> { for await (const [i, f] of this.frames(a, b)) yield this.view(i, f); }
+  private async *frames(a: number, b: number): AsyncGenerator<[number, VideoFrame]> {
+    const { m, t } = this; if (b < a) return; const ready: [number, VideoFrame][] = []; let next = a, bad = false, wake: (() => void) | null = null, open: VideoFrame | null = null;
+    const slack = t.length > 1 ? ((t[t.length - 1] - t[0]) / (t.length - 1)) * 0.4 : 0.003;
+    const dec = new VideoDecoder({ output: (f) => { const s = f.timestamp / 1e6 - m.base; while (next <= b && t[next] < s - slack) next++; if (next <= b && Math.abs(t[next] - s) <= slack) ready.push([next++, f]); else f.close(); wake?.(); }, error: () => { bad = true; wake?.(); } });
+    dec.ondequeue = () => wake?.();
+    try {
+      dec.configure({ ...m.config!, hardwareAcceleration: 'no-preference' });
+      const end = t[b] + m.base; let pk: EncodedPacket | null = await m.packets!.getKeyPacket(t[a] + m.base + 1e-4) ?? await m.packets!.getFirstKeyPacket(), extra = 0, flushed = false;
+      for (;;) {
+        if (bad) throw new Error('This video could not be read to the end.');
+        if (ready.length) { const r = ready.shift()!; open = r[1]; yield r; open.close(); open = null; continue; }
+        if (next > b || flushed) return;
+        if (!pk || extra > 20) { await dec.flush(); flushed = true; continue; }
+        // Few at a time: open pictures belong to the video chip, which has only a handful.
+        if (dec.decodeQueueSize < 2) { dec.decode(pk.toEncodedVideoChunk()); if (pk.timestamp > end) extra++; pk = await m.packets!.getNextPacket(pk); if (!ready.length && dec.decodeQueueSize < 2) continue; }
+        if (!ready.length) await new Promise<void>((r) => { wake = r; setTimeout(r, 20); });
+      }
+    } finally { open?.close(); for (const [, f] of ready) f.close(); if (dec.state !== 'closed') dec.close(); }
+  }
+  /** The same from b down to a. Short runs are read forwards, only the part `where()` says, and handed out from the end. */
+  async *backward(a: number, b: number, where: () => readonly number[]): AsyncGenerator<View> {
+    const { W, H } = this;
+    for (let e = b; e >= a;) {
+      // The place may drift during a run, so the part that is kept is a good deal wider.
+      const r = where(), x0 = Math.max(0, r[0] - r[2] * 0.3), y0 = Math.max(0, r[1] - r[3] * 0.3), x1 = Math.min(W, r[0] + r[2] * 1.3), y1 = Math.min(H, r[1] + r[3] * 1.3), k = Math.min(1, 1100 / Math.max(x1 - x0, y1 - y0)), w = Math.max(2, Math.round((x1 - x0) * k)), h = Math.max(2, Math.round((y1 - y0) * k)), own = [x0, y0, x1 - x0, y1 - y0];
+      const s = Math.max(a, e - Math.max(5, Math.min(23, Math.floor(40e6 / (w * h * 4)))) + 1), run: [number, OffscreenCanvas][] = [];
+      for await (const [i, f] of this.frames(s, e)) { const c = new OffscreenCanvas(w, h), x = c.getContext('2d', { alpha: false, willReadFrequently: true })!, K = w / own[2]; x.setTransform(K, 0, 0, h / own[3], -x0 * K, (-y0 * h) / own[3]); x.translate(W / 2, H / 2); const q = this.m.info.rotation; x.rotate((q * Math.PI) / 180); if (q % 180) x.drawImage(f, -H / 2, -W / 2, H, W); else x.drawImage(f, -W / 2, -H / 2, W, H); run.push([i, c]); }
+      while (run.length) { const [i, c] = run.pop()!; yield this.view(i, c, own); c.width = c.height = 1; }
+      e = s - 1;
     }
   }
 }
