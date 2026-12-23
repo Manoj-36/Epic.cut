@@ -21,14 +21,14 @@ const Small = () => { const ran = useCut((q) => q.ran); return <p className="tk-
 const quick = () => { stopCut(); once((q) => { q.cutout = true; delete q.matte; delete q.cutMarks; }, (q) => q.kind === 'video' || q.kind === 'image'); };
 const Quick = () => <div className="ct-quick"><Btn small kind="ghost" onClick={quick}>Quick, people only</Btn><small>Ready at once, but rougher: hands, hair and gaps can be wrong.</small></div>;
 
-/** A few pictures of the clip. They are asked for once and also go to the timeline, which asks for its own the same way. */
+/** A few pictures of the clip. The timeline asks for its own the same way and a new wish replaces the one before, so this asks again until all are there. */
 const Film = ({ c }: { c: Clip }) => {
   const cv = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const e = cv.current!, w = (e.width = e.clientWidth * 2), h = (e.height = 60), x = e.getContext('2d')!, n = clamp(Math.round(w / 90), 3, 9), lv = Math.round(Math.log2(Math.max(0.05, c.span / n))), gap = 2 ** lv, want = Array.from({ length: n }, (_, i) => Math.round((c.in + ((c.reverse ? n - 1 - i : i) + 0.5) * (c.span / n)) / gap));
-    const was = player.onThumb, mine: typeof was = (asset, s, i, img) => { if (asset === c.assetId && s === gap) want.forEach((q, k) => { if (q !== i) return; const W = w / n, z = Math.max(W / img.width, h / img.height); x.drawImage(img, (img.width - W / z) / 2, (img.height - h / z) / 2, W / z, h / z, k * W, 0, W, h); }); was(asset, s, i, img); };
-    player.onThumb = mine; player.remote.send({ type: 'thumbs', want: want.map((i) => ({ asset: c.assetId!, step: gap, i })) });
-    return () => { if (player.onThumb === mine) player.onThumb = was; };
+    const got = new Set<number>(), was = player.onThumb, mine: typeof was = (asset, s, i, img) => { if (asset === c.assetId && s === gap) want.forEach((q, k) => { if (q !== i) return; got.add(i); const W = w / n, z = Math.max(W / img.width, h / img.height); x.drawImage(img, (img.width - W / z) / 2, (img.height - h / z) / 2, W / z, h / z, k * W, 0, W, h); }); was(asset, s, i, img); };
+    player.onThumb = mine; let tries = 0; const ask = () => { const l = want.filter((i) => !got.has(i)); if (l.length && ++tries < 20) player.remote.send({ type: 'thumbs', want: l.map((i) => ({ asset: c.assetId!, step: gap, i })) }); else clearInterval(again); }, again = setInterval(ask, 600); ask();
+    return () => { clearInterval(again); if (player.onThumb === mine) player.onThumb = was; };
   }, [c.id, c.in, c.span, c.assetId, c.reverse]);
   return <canvas ref={cv} aria-hidden="true" />;
 };

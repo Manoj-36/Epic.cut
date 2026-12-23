@@ -20,13 +20,15 @@ const Pill = () => {
   return <div className="ct-pill" role="status" onPointerDown={(e) => e.stopPropagation()}><button type="button" onClick={() => set({ sel: [job.cut!], inspect: 'cutout', sheet: isPhone() ? 'i:cutout' : get().sheet })}>{job.name} <b>{Math.round(job.at * 100)}%</b></button><button type="button" onClick={job.stop}>Stop</button></div>;
 };
 
+/** What the stage shows right now, for the moment until the still of the clip is there. */
+const grab = () => { const f = document.querySelector<HTMLElement>('.st-frame'), v = player.canvas; if (!f || !v.width) return null; const e = document.createElement('canvas'), r = f.getBoundingClientRect(); e.width = Math.round(r.width * 2); e.height = Math.round(r.height * 2); try { e.getContext('2d')!.drawImage(v, 0, 0, e.width, e.height); } catch { return null; } return e; };
 interface View { z: number; cx: number; cy: number }
 const Points = ({ c }: { c: Clip }) => {
   const root = useRef<HTMLDivElement>(null), cv = useRef<HTMLCanvasElement>(null), lens = useRef<HTMLCanvasElement>(null), box = useRef<HTMLDivElement>(null), rim = useRef<HTMLDivElement>(null);
   const { pts, tool, sel, seen, ground, busy, fetch, guess } = useCut((q) => q), t = useTime(), playing = usePlaying(), a = assetOf(get().project, c)!, [zoomed, setZoomed] = useState(false);
   const at = timeIn(c, t), here = hereOf(c), nums = numbered(here), frame = frameOf(here), chosen = nums.find((q) => q.i === sel), fresh = !!seen && Math.abs(seen.t - at) < tolOf(c);
-  const me = useRef<{ v: View; W: number; H: number; pic: HTMLCanvasElement | null; picT: number; cover: HTMLCanvasElement | null; line: Path2D | null; ask: () => void; zoom: (k: number, x?: number, y?: number) => void } | null>(null);
-  me.current ??= { v: { z: 1, cx: a.width / 2, cy: a.height / 2 }, W: 1, H: 1, pic: null, picT: -1, cover: null, line: null, ask: () => {}, zoom: () => {} };
+  const me = useRef<{ v: View; W: number; H: number; pic: HTMLCanvasElement | null; first: HTMLCanvasElement | null; cover: HTMLCanvasElement | null; line: Path2D | null; ask: () => void; zoom: (k: number, x?: number, y?: number) => void } | null>(null);
+  me.current ??= { v: { z: 1, cx: a.width / 2, cy: a.height / 2 }, W: 1, H: 1, pic: null, first: grab(), cover: null, line: null, ask: () => {}, zoom: () => {} };
 
   // The still. Only the last wanted one matters.
   useEffect(() => {
@@ -34,7 +36,7 @@ const Points = ({ c }: { c: Clip }) => {
     const go = async () => {
       if (!m.pic) await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); // the bare picture has to reach the engine first
       if (off) return; const d = await player.remote.call<Uint8Array>('pixels', [player.time, w, h]).catch(() => null); if (off || !d) return;
-      const e = document.createElement('canvas'); e.width = w; e.height = h; e.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(d.buffer as ArrayBuffer, d.byteOffset, w * h * 4), w, h), 0, 0); m.pic = e; m.picT = at; m.ask();
+      const e = document.createElement('canvas'); e.width = w; e.height = h; e.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(d.buffer as ArrayBuffer, d.byteOffset, w * h * 4), w, h), 0, 0); m.pic = e; m.first = null; m.ask();
     };
     void go(); return () => { off = true; };
   }, [at, a, playing]);
@@ -50,7 +52,7 @@ const Points = ({ c }: { c: Clip }) => {
     const toScreen = (x: number, y: number): [number, number] => { const k = k0() * m.v.z; return [m.W / 2 + (x - m.v.cx) * k * fx, m.H / 2 + (y - m.v.cy) * k * fy]; };
     const toPic = (X: number, Y: number): [number, number] => { const k = k0() * m.v.z; return [m.v.cx + ((X - m.W / 2) / k) * fx, m.v.cy + ((Y - m.H / 2) / k) * fy]; };
     const scene = (x: CanvasRenderingContext2D, W: number, H: number, k: number, cx: number, cy: number, d: number) => {
-      x.setTransform(d, 0, 0, d, 0, 0); x.fillStyle = '#0d0d0d'; x.fillRect(0, 0, W, H); if (!m.pic) return;
+      x.setTransform(d, 0, 0, d, 0, 0); x.fillStyle = '#0d0d0d'; x.fillRect(0, 0, W, H); if (!m.pic) { const f = m.first; if (f && W === m.W) { const q = Math.min(W / f.width, H / f.height); x.drawImage(f, (W - f.width * q) / 2, (H - f.height * q) / 2, f.width * q, f.height * q); } return; }
       x.transform(k * fx, 0, 0, k * fy, W / 2 - cx * k * fx, H / 2 - cy * k * fy); x.imageSmoothingEnabled = k * a.width / m.pic.width < 6; x.imageSmoothingQuality = 'medium';
       x.drawImage(m.pic, 0, 0, a.width, a.height); if (m.cover) { x.imageSmoothingEnabled = true; x.drawImage(m.cover, 0, 0, a.width, a.height); }
       if (m.line && cutState().ground === 'dim') { x.lineCap = 'round'; x.strokeStyle = '#000a'; x.lineWidth = 3.4 / k; x.stroke(m.line); x.strokeStyle = '#fff'; x.lineWidth = 1.5 / k; x.stroke(m.line); }
