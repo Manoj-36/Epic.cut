@@ -18,7 +18,7 @@ export const stickAt = (p: Pic, a: [number, number], b: [number, number]): Bar |
 };
 
 /** Every line of a picture that may be it. */
-export const look = (p: Pic, first: Bar, i: number): Look => { const long = Math.max(40, len(first) * 0.45), t = first.thick; return { i, bars: once([...bars(p, { thick: Math.max(3, t * 0.7), long }), ...bars(p, { thick: Math.max(4, t), long })]) }; };
+export const look = (p: Pic, first: Bar, i: number): Look => { const long = Math.max(40, len(first) * 0.45), t = first.thick; return { i, bars: once([...bars(p, { thick: t < 7 ? 4 : t * 0.7, long }), ...bars(p, { thick: t < 7 ? 6 : t, long })]) }; };
 
 /** The way from the marked picture to the end of `looks`, as its place in each picture from the first look to the last: a function that says about where, and how unsure that is. */
 export const guide = (first: Bar, looks: Look[], w: number, pace: number, o?: Parameters<typeof wayOf>[4]): ((i: number) => { at: Bar; room: number } | null) => {
