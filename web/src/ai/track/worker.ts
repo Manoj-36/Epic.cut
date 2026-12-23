@@ -13,7 +13,7 @@ import { ObjectTracker, type Seen, joinTracks } from './lib/object-track.js';
 import type { Box, Frame } from './lib/track-common.js';
 import type { CutSize, Footage, FromTrack, Ran, Tap, Taps, ToTrack } from './protocol.ts';
 import { matteAt, outlinesOf, packCells, packMatte, readMatte } from '../../engine/matte.ts';
-import { type Grid, type Rect, boundsOf, spread, squareAround, trim, windowFor } from './crop.ts';
+import { type Grid, type Rect, boundsOf, resample, spread, squareAround, trim, windowFor } from './crop.ts';
 import { type Chip, graphicsHere, note, noted, onGraphics, settle } from './chip.ts';
 import { Cutter, type Line, type Marked, doubts, join, line, opened } from './cut.ts';
 import { Cutout } from './lib/cutout.js';
@@ -200,13 +200,22 @@ const peek = async (m: Extract<ToTrack, { type: 'peek' }>) => {
   const { c, ran } = await cutting(m.from, m.size, m.id), other = m.prior?.marks?.[0], prior = m.prior?.matte ? await earlier(m.prior.matte, m.from, m.at.t) : other && Math.abs(other.t - m.at.t) > 1e-3 && !m.at.taps.some((q) => q[2] > 1) ? await fromMark(m.from, other, c, m.at.t) : null, p = await picture(m.from, m.at.t), r = await c.mark(p.v, p.key, m.at.taps, prior), o = trim(r.grid); let n = 0; for (const v of o.cells) if (v > 127) n++;
   return { w: o.w, h: o.h, rect: o.rect, cells: o.cells, share: n ? (n / o.cells.length) * ((o.rect[2] * o.rect[3]) / (m.from.info.width * m.from.info.height)) : 0, ran };
 };
+const framed = (b: Box): Tap[] => [[b[0], b[1], 2], [b[2], b[3], 3], [(b[0] + b[2]) / 2, b[1] * 0.55 + b[3] * 0.45, 1]];
+/** The body finder knows how tall somebody is, not how far the arms reach, and the model leaves out what lies outside a frame. So the first answer is asked for once more by points deep inside it, without a frame; if that is the same thing and only reaches further, its frame counts. */
+const wide = async (m: Extract<ToTrack, { type: 'suggest' }>, b: Box): Promise<Box> => {
+  const { width: W, height: H } = m.from.info, { c } = await cutting(m.from, 0, m.id), p = await picture(m.from, m.t), all: Rect = [0, 0, W, H], n = 128;
+  const a = (await c.mark(p.v, p.key, framed(b), null)).grid, e = boundsOf(a); if (!e) return b; const taps = c.deep(a); if (taps.length < 2) return b;
+  const g = (await c.mark(p.v, p.key, taps, null)).grid, f = boundsOf(g); if (!f) return b;
+  const x = resample(a, all, n).v, y = resample(g, all, n).v; let was = 0, is = 0, both = 0; for (let i = 0; i < x.length; i++) { was += x[i]; is += y[i]; both += Math.min(x[i], y[i]); }
+  if (both < was * 0.85 || is > was * 1.5) return b; const r = Math.max(f[2] - f[0], f[3] - f[1]) * 0.02; return [Math.max(0, f[0] - r), Math.max(0, f[1] - r), Math.min(W, f[2] + r), Math.min(H, f[3] + r)];
+};
 /** Who or what the picture is most likely about, so that the tool can open with something already chosen. */
 const suggest = async (m: Extract<ToTrack, { type: 'suggest' }>) => {
   const { width: W, height: H } = m.from.info, p = await picture(m.from, m.t), n = 640, s = Math.max(W, H), all: Rect = [(W - s) / 2, (H - s) / 2, s, s], pic = { data: p.v.grab(all, n), width: n, height: n }, k = s / n, inside = (b: Box): Box => [Math.max(0, all[0] + b[0] * k), Math.max(0, all[1] + b[1] * k), Math.min(W, all[0] + b[2] * k), Math.min(H, all[1] + b[3] * k)];
   // The largest one near the middle counts.
   const best = (l: Box[]) => l.map((b) => ({ b, s: Math.sqrt(Math.max(0, b[2] - b[0]) * Math.max(0, b[3] - b[1])) * (1 - Math.abs((b[0] + b[2]) / 2 / W - 0.5)) })).sort((x, y) => y.s - x.s)[0]?.b ?? null;
   const bodies = (await (await tool('body', m.id)).find(pic)).map(({ roi: q }): Box => { const h = q.size / 2.5; return inside([q.cx - h * 0.5, q.cy - h * 1.05, q.cx + h * 0.5, q.cy + h * 1.05]); });
-  let box = best(bodies); if (box) return { box, taps: [[box[0], box[1], 2], [box[2], box[3], 3], [(box[0] + box[2]) / 2, box[1] * 0.55 + box[3] * 0.45, 1]] as Tap[] };
+  let box = best(bodies); if (box) { box = await wide(m, box); return { box, taps: framed(box) }; }
   box = best((await (await tool('face', m.id)).find(pic, { side: 640 })).map((f) => inside(f.box))); if (!box) return { box: null, taps: [] };
   // From a face to the person: the point on the face and one on the chest.
   const w = box[2] - box[0], h = box[3] - box[1], x = (box[0] + box[2]) / 2; return { box: [Math.max(0, x - w * 1.8), Math.max(0, box[1] - h * 0.6), Math.min(W, x + w * 1.8), Math.min(H, box[3] + h * 4)] as Box, taps: [[x, (box[1] + box[3]) / 2, 1], ...(box[3] + h * 0.9 < H ? [[x, box[3] + h * 0.9, 1]] : [])] as Tap[] };

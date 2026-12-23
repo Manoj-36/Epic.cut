@@ -113,6 +113,8 @@ export class Cutter {
     return { masks, r: { ...(r ?? (await this.tap(f, crop, this.sure(masks[0], n, crop, [-1e6, -1e6, 0]), masks[0]))), mask: masks[0] } };
   }
   private dot(m: Float32Array, n: number, at: number, v: number) { const r = Math.max(2, Math.round(n / 50)), X = at % n, Y = (at / n) | 0; for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y <= r * r && X + x >= 0 && Y + y >= 0 && X + x < n && Y + y < n) m[(Y + y) * n + X + x] = v; }
+  /** The same for an outline of any origin. */
+  deep(g: Grid): Tap[] { return this.sure(numbers(g), g.n, g.rect, [-1e6, -1e6, 0]); }
   /** Up to three places deep inside an outline and away from `not`, as points to keep. */
   private sure(m: Float32Array, n: number, crop: Rect, not: Tap): Tap[] {
     const deep = Float32Array.from(m, (v) => (v > 0 ? 1e3 : 0)); for (let i = 0; i < m.length; i++) if (deep[i]) deep[i] = Math.min(deep[i], (i % n ? deep[i - 1] : 0) + 1, (i >= n ? deep[i - n] : 0) + 1); for (let i = m.length - 1; i >= 0; i--) if (deep[i]) deep[i] = Math.min(deep[i], (i % n < n - 1 ? deep[i + 1] : 0) + 1, (i + n < m.length ? deep[i + n] : 0) + 1);
