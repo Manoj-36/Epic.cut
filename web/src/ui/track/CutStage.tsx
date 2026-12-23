@@ -32,7 +32,7 @@ const Points = ({ c }: { c: Clip }) => {
 
   // The still. Only the last wanted one matters.
   useEffect(() => {
-    if (playing) return; let off = false; const m = me.current!, q = Math.min(1, (isPhone() ? 1280 : 1600) / Math.max(a.width, a.height)), w = Math.max(2, Math.round((a.width * q) / 2) * 2), h = Math.max(2, Math.round((a.height * q) / 2) * 2);
+    if (playing) return; let off = false; const m = me.current!, q = Math.min(1, (player.device?.tier === 'low' ? 960 : isPhone() ? 1280 : 1600) / Math.max(a.width, a.height)), w = Math.max(2, Math.round((a.width * q) / 2) * 2), h = Math.max(2, Math.round((a.height * q) / 2) * 2);
     const go = async () => {
       if (!m.pic) await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); // the bare picture has to reach the engine first
       if (off) return; const d = await player.remote.call<Uint8Array>('pixels', [player.time, w, h]).catch(() => null); if (off || !d) return;
