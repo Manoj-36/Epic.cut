@@ -4,7 +4,7 @@ letters and digits, leaning words, words half covered by others, flicker, thin d
 cuts, flashes, dissolves, pushes; over filmed backgrounds that move, squeezed hard like the videos people download.
 Words, fonts and backgrounds of the two halves differ. `held` is only ever used to score, never to tune.
 Usage: python3 tests/practice/make.py OUT [REGEX] [--n=8]      then: node tests/practice/run.mjs OUT --set=tune --url=…"""
-import json, math, random, re, subprocess, sys, zlib
+import os, json, math, random, re, subprocess, sys, zlib
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -19,6 +19,7 @@ SAY = {
     'held': ['i moved in with 3 friends', 'my dad had a small farm', 'we ate rice for 8 weeks', 'so i made a list of 5 names', 'nobody is coming to help us', 'if it rains we go anyway', 'i wrote to 7 of them', 'and one said yes to me', 'it is not up to you', 'he put it on the wall', 'try it for a month or so', 'she ran the shop by hand']}
 QUICK = {'tune': 'go stop run money 1 2 3 up now yes late work city sun off'.split(), 'held': 'no wait eat paper 4 5 6 in out hot home road ice sea on'.split()}
 KNW = {'tune': ['ನಮಸ್ಕಾರ', 'ಹೊಸ ದಿನ', 'ಮೈಸೂರು'], 'held': ['ಕರ್ನಾಟಕ', 'ಶುಭ ರಾತ್ರಿ', 'ನಮ್ಮ ಊರು']}
+OWN = {'b_bikes': [1.2, 3.0333, 5.4667, 7.4667, 9.6667], 'b_bigbuckbunny': [5.2667]}  # seconds at which a clip cuts by itself
 FILMS = {'tune': ['b_cat', 'b_moto', 'b_bikes', 'b_bigbuckbunny'], 'held': ['b_astro', 'b_coffee', 'b_rocket', 'b_grass', 'b_red']}
 HEX = {'white': '#fafafa', 'red': '#d01414', 'yellow': '#ffdc3c', 'ink': '#141416', 'green': '#50e696'}
 rgb = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)); cache = {}
@@ -99,11 +100,19 @@ class Edit:
             if way != 'none': s.cuts.append([t, way])
             getattr(s, kind)(t, d); t += d
             if len(s.say) < 3: s.say += [q for q in SAY[s.half] if q not in s.say]
+        # Two of the free clips have cuts of their own. They are in the video, so they belong on the answer sheet.
+        for q in s.shots:
+            for c in OWN.get(q['film'], []):
+                x = s.q(q['t'] + (c - q['at']))
+                if q['t'] + 0.12 < x < q['t'] + q['d'] - 0.12: s.cuts.append([x, 'cut'])
+        s.cuts.sort(key=lambda c: c[0])
     def movie(s, name, at, d, w, h):
         n = int(d * s.fps) + 12; raw = subprocess.run(['ffmpeg', '-v', 'error', '-stream_loop', '-1', '-ss', str(at), '-i', str(HERE / f'../media/{name}.mp4'), '-vf', f'fps={s.fps},scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h}', '-frames:v', str(n), '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True).stdout
         return np.frombuffer(raw, np.uint8).reshape(-1, h, w, 3)
     def make(s):
-        s.plan(); W, H, F = s.W, s.H, s.fps; bg = [s.movie(q['film'], q['at'], q['d'] + 0.5, W, H) for q in s.shots]; pip = [s.movie(q['film'], q['at'], q['b'] - q['a'], int(q['w'] * W), int(q['h'] * H)) for q in s.pips]; kb = s.r.choice([900, 1400, 2200])
+        s.plan(); W, H, F = s.W, s.H, s.fps
+        if os.environ.get('SHEET'): return s.sheet()
+        bg = [s.movie(q['film'], q['at'], q['d'] + 0.5, W, H) for q in s.shots]; pip = [s.movie(q['film'], q['at'], q['b'] - q['a'], int(q['w'] * W), int(q['h'] * H)) for q in s.pips]; kb = s.r.choice([900, 1400, 2200])
         p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(F), '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-b:v', f'{kb}k', '-maxrate', f'{kb * 2}k', '-bufsize', f'{kb * 2}k', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', str(OUT / f'{s.name}.mp4')], stdin=subprocess.PIPE)
         def back(i, t):
             q, v = s.shots[i], bg[i]; u = (t - q['t']) / q['d']; f = v[min(len(v) - 1, max(0, int((t - q['t']) * F)))]; z = 1.06 + q['zoom'] * u; w, h = int(W / z), int(H / z); x, y = (W - w) // 2 + int(6 * math.sin(t * 4)), (H - h) // 2 + int(5 * math.cos(t * 3.1)); x, y = min(max(0, x), W - w), min(max(0, y), H - h)
@@ -124,7 +133,8 @@ class Edit:
                 P = g['p']; c = max(2, int(len(P) * min(1, (t - g['a'] + 1 / F) / g['took']))); im = Image.new('L', (W * 2, H * 2)); ImageDraw.Draw(im).line([(x * 2, y * 2) for x, y in P[:c]], fill=255, width=g['w'] * 2, joint='curve'); k = np.asarray(im.resize((W, H), Image.LANCZOS), np.float32)[..., None] / 255; f = f * (1 - k) + np.array(g['c'], np.float32) * k
             if q['way'] == 'flash' and t - q['t'] < 0.18: k = 1 - (t - q['t']) / 0.18; f = f + (255 - f) * k
             p.stdin.write(np.clip(f, 0, 255).astype(np.uint8).tobytes())
-        p.stdin.close(); p.wait(); (OUT / f'{s.name}.json').write_text(json.dumps(dict(id=s.name, set=s.half, unit=[W, H], end=DUR, cuts=s.cuts, opening='none', ending='none', layers=[[g['a'], g['b'], g['x'], g['y'], g['x'] + int(g['w'] * W) / W, g['y'] + int(g['h'] * H) / H] for g in s.pips], texts=[g['truth'] for g in s.items], strokes=[g['truth'] for g in s.rings]), ensure_ascii=False))
+        p.stdin.close(); p.wait(); s.sheet()
+    def sheet(s): W, H = s.W, s.H; (OUT / f'{s.name}.json').write_text(json.dumps(dict(id=s.name, set=s.half, unit=[W, H], end=DUR, cuts=s.cuts, opening='none', ending='none', layers=[[g['a'], g['b'], g['x'], g['y'], g['x'] + int(g['w'] * W) / W, g['y'] + int(g['h'] * H) / H] for g in s.pips], texts=[g['truth'] for g in s.items], strokes=[g['truth'] for g in s.rings]), ensure_ascii=False))
 for h, half in enumerate(['tune', 'held']):
     for n in range(N):
         if PICK.search(f'{half}-{n}'): Edit(f'{half}-{n}', half, 1000 * h + n * 7 + 5).make(); print(half, n, flush=True)
