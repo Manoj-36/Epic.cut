@@ -98,6 +98,6 @@ What was found in the pictures is now joined word by word instead of line by lin
 | Text place and size | 86.7 → 86.7 | 68.2 → 70.3 |
 | Text look | 80.0 → 80.0 | 67.3 → 72.7 |
 | Drawn lines | none in it | 50.0 → 52.5 |
-| **All** | **89.9 → 90.4** | **76.8 → 78.5** |
+| **All** | **89.9 → 90.4** | **76.8 → 78.2** |
 
 Still wrong on reel 2: the crowded part from 15 to 18 s, big leaning words that overlap, and single letters (`i`, `6`).

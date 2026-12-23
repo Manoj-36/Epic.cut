@@ -129,6 +129,21 @@ export const COPY = `#version 300 es
 precision mediump float; in highp vec2 uv; out vec4 o; uniform sampler2D u_tex; uniform float u_dim;
 void main(){ vec4 c=texture(u_tex,uv); o=vec4(c.rgb*u_dim,c.a); }`;
 
+/**
+ * Makes a picture smaller, first in one direction and then in the other, so that every point of the original counts.
+ * Reading a large picture at a few points only, as the graphics chip does by itself, breaks thin lines into dashes.
+ * u_dir: which way. u_n: the original's points that way. u_k: how many of them come to one new point.
+ * u_a: how far a new point looks around, in new points: 3 is sharpest, 2 costs a third less.
+ */
+export const SMALLER = `#version 300 es
+precision highp float; in highp vec2 uv; out vec4 o; uniform highp sampler2D u_tex; uniform vec2 u_dir; uniform float u_n,u_k,u_a;
+float w(float x){ x=abs(x); if(x<1e-4) return 1.; if(x>=u_a) return 0.; float a=3.14159265*x; return u_a*sin(a)*sin(a/u_a)/(a*a); }
+void main(){
+  float p=dot(uv,u_dir)*u_n, s=max(1.,u_k/6.), i0=ceil(p-.5-u_a*u_k), sum=0.; vec4 c=vec4(0.); vec2 q=uv*(1.-u_dir);
+  for(int i=0;i<38;i++){ float x=i0+float(i)*s+.5, d=(x-p)/u_k; if(d>u_a) break; float k=w(d); vec4 t=texture(u_tex,q+u_dir*clamp(x,.5,u_n-.5)/u_n); c+=t*k; sum+=k; }
+  c/=sum; o=vec4(clamp(c.rgb,0.,c.a>.995?1.:c.a),clamp(c.a,0.,1.));
+}`;
+
 export const GRAD = `#version 300 es
 precision highp float; in vec2 uv; out vec4 o; uniform vec3 u_p,u_q;
 ${DITHER}
