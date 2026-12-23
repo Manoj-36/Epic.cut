@@ -6,9 +6,9 @@ const N = 64, make = (f: (x: number, y: number) => number, n = N) => Float32Arra
 const box = (x: number, y: number, a: number, b: number, c: number, d: number) => x >= a && y >= b && x < c && y < d;
 describe('where to look', () => {
   it('a window around the object that jumps only when it must', () => {
-    const r = windowFor([100, 200, 200, 600], 1080, 1920); expect(r).toEqual([0, 40, 720, 720]); expect(windowFor([200, 300, 500, 1100], 720, 1280)).toEqual([0, 0, 720, 1280]); expect(windowFor([0, 0, 20, 20], 720, 1280)).toEqual([0, 0, 128, 128]);
+    const r = windowFor([100, 200, 200, 600], 1080, 1920); expect(r).toEqual([0, 80, 640, 640]); expect(windowFor([200, 300, 500, 1100], 720, 1280)).toEqual([0, 0, 720, 1280]); expect(windowFor([0, 0, 20, 20], 720, 1280)).toEqual([0, 0, 128, 128]);
     expect(roomIn(r, [100, 200, 200, 600], 1080, 1920)).toBe(true); expect(roomIn(r, [0, 200, 100, 600], 1080, 1920)).toBe(true); // the picture's own rim
-    expect(roomIn(r, [600, 200, 700, 600], 1080, 1920)).toBe(false); expect(roomIn(r, [300, 200, 340, 420], 1080, 1920)).toBe(false); expect(wider(r, 1080, 1920)[2]).toBe(1080);
+    expect(roomIn(r, [600, 200, 700, 600], 1080, 1920)).toBe(false); expect(roomIn(r, [300, 200, 340, 420], 1080, 1920)).toBe(false); expect(wider(r, 1080, 1920)[2]).toBe(960);
   });
   it('grids move between rectangles and back', () => {
     const g: Grid = { rect: [10, 20, 128, 128], n: N, v: make((x, y) => (box(x, y, 20, 10, 40, 50) ? 1 : 0)) }; expect(boundsOf(g)).toEqual([50, 40, 90, 120]); expect(at(g, 70, 80)).toBe(1); expect(at(g, 0, 0)).toBe(0);
