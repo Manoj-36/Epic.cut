@@ -23,10 +23,12 @@ node tests/practice/run.mjs FOLDER '^held' --url=...  # the exam
 | Text look | 59.5 | **81.0** | 81.2 |
 | Cuts, transitions | 94.4, 94.4 | 94.4, 94.4 | 86.0, 85.6 |
 | Layers | 0 (one video) | 0 | 20 |
-| Drawn lines | 0 (two videos) | 0 | 17 |
+| Drawn lines | 0 (two videos) | **25** | 67 |
 
 About 47 seconds of work for each video of 8 to 12 seconds on the build computer, 39 before.
 
 ## Is it worth training a model on them?
 
-Not on this computer, and not yet needed. In single pictures the readers already get 88 to 93% of the words right; what was lost was lost afterwards, when the pictures were joined into words with a beginning and an end. So the practice videos were used to put that right, by rule and by measure, and that gave the gain above. Training the reader itself on four processor cores would take days for each attempt and could win a few points at most.
+Not on this computer, and not yet needed. In single pictures the readers already get 88 to 93% of the words right; what was lost was lost afterwards, when the pictures were joined into words with a beginning and an end. So the practice videos were used to put that right, by rule and by measure, and that gave the gain above. Training was measured: a small line reader (2.5 million weights) needs 1.2 seconds for a step of 32 lines on two of the four cores, so one pass over two million lines takes about 0.8 days, and several passes are usual. That is two to four days for each attempt, with nothing else running, to win a few points at most.
+
+The drawn lines were scored with the true cuts and words given (`strokes.ts` alone). They are looked for in pictures 480 points long now instead of 320, and any strong, even colour counts as ink. White lines that touch white letters are still taken for letters.
