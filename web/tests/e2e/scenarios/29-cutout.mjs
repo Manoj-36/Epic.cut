@@ -19,7 +19,7 @@ const judge = (t, was, times) => t.ev(async (was, times) => { const now = epic.g
 const strong = async (t) => { if (t.env.device === 'high') await t.ev(async () => { while (!epic.player.device) await new Promise((r) => setTimeout(r, 100)); await new Promise((r) => setTimeout(r, 3000)); epic.player.device.tier = 'high'; }); };
 export default {
   async object(t) {
-    if (!(await t.ev(async () => { const r = await fetch('models/cutout/256/constants.json'); return r.ok && (r.headers.get('content-type') ?? '').includes('json'); }))) skip('no cut-out files here: node tools/cutout-pack.mjs --from=…');
+    if (!(await t.ev(async () => { const r = await fetch('models/cutout/512/constants.json'); return r.ok && (r.headers.get('content-type') ?? '').includes('json'); }))) skip('no cut-out files here: node tools/cutout-pack.mjs --from=…');
     const [a] = await imp(t, 'track-thing.mp4'), p = project([a], W, H), c = put(p, a, { fit: 'cover', in: 1.9, span: 1.2 }); p.bg = { ...p.bg, type: 'color', color: '#00ff00' }; await load(t, p); await t.ev(() => epic.player.seek(0.3)); await strong(t); await panel(t, c.id);
     const [x, y, s] = paths.thing(2.2); t.measure('ms to the first suggestion, tool included', await looked(t, 'the suggestion')); await shot(t, '0-opened'); if (await t.ev(() => !document.querySelector('.ct-views .btn').disabled)) await press(t, 'Clear all');
     const at = await spot(t, 0.5 + x, 0.5 + y + 0.004 * s); await t.ui.tap(at.x, at.y); t.measure('ms to the outline', await looked(t, 'the outline')); await shot(t, '1-tapped');
@@ -34,7 +34,7 @@ export default {
     t.check('nothing went out, no errors', !t.outside.length && !t.errors.length, [t.outside, t.errors.slice(0, 3)]);
   },
   async picture(t) {
-    if (!(await t.ev(async () => { const r = await fetch('models/cutout/256/constants.json'); return r.ok && (r.headers.get('content-type') ?? '').includes('json'); }))) skip('no cut-out files here');
+    if (!(await t.ev(async () => { const r = await fetch('models/cutout/512/constants.json'); return r.ok && (r.headers.get('content-type') ?? '').includes('json'); }))) skip('no cut-out files here');
     const [a] = await imp(t, 'astro.png'), p = project([a], W, H), c = put(p, a, { fit: 'contain', dur: 3, flipH: true }); p.bg = { ...p.bg, type: 'color', color: '#00ff00' }; await load(t, p); await strong(t); await panel(t, c.id); await looked(t, 'the suggestion');
     const g0 = await kept(t); t.measure('kept without a tap: middle and share', g0.map((v) => v.toFixed(2))); t.check('the person is kept without a tap', g0[2] > 0.25 && g0[2] < 0.75, g0); await t.ev(() => document.querySelector('.ct-tools .frame').click());
     const on = (u, v) => spot(t, u / 512, v / 512), from = await on(30, 8), to = await on(425, 508);

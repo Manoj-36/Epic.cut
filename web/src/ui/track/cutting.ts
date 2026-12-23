@@ -134,16 +134,17 @@ export const cutThrough = async (c: Clip, marks: Taps[], from?: number): Promise
     unsure.set(x.id, r.weak); return { id: x.id, name: a.name, gone: r.gone, looked: r.looked, weak: r.weak };
   } catch (e) { const m = (e as Error).message; if (!stopped && m !== 'cancelled') throw e; return null; } finally { show.end(); if (!stopped) put({ job: null }); }
 };
+const took = (ms: number) => (ms < 90e3 ? `${Math.max(1, Math.round(ms / 1000))} s` : `${Math.round(ms / 60e3)} min`);
 /** The button: cut out with the points as they are, one step to undo. */
 export const run = async (c: Clip, from?: number) => {
   const marks = s.pts.marks, was = new Set(get().project.tracks.flatMap((t) => t.clips.map((q) => q.id))), a = c.in, b = c.in + c.span; if (!marks.length) return;
-  stopCut(); // the points wait there if this is stopped
+  stopCut(); const begun = performance.now(); // the points wait there if this is stopped
   try {
     const r = await cutThrough(c, marks, from); if (!r) return; drafts.delete(c.id);
     // Clips that were split off meanwhile get the same outline.
     const all = get().project.tracks.flatMap((t) => t.clips).filter((q) => q.id === c.id || (!was.has(q.id) && q.assetId === c.assetId && q.kind === c.kind && q.in >= a - 0.01 && q.in + q.span <= b + 0.01)); if (!all.length) return;
     settle(); edit((p) => { for (const q of all) { const k = findClip(p, q.id)?.clip; if (k) { k.cutout = true; k.matte = r.id; k.cutMarks = marks; } } }); settle();
-    toast(r.gone > r.looked * 0.02 ? 'Cut out. In some pictures it was not seen and is empty there. Play it once to check.' : isStill(c) ? 'Cut out.' : 'Cut out. Play it once to check the edges.');
+    toast(r.gone > r.looked * 0.02 ? 'Cut out. In some pictures it was not seen and is empty there. Play it once to check.' : isStill(c) ? 'Cut out.' : `Cut out in ${took(performance.now() - begun)}${s.ran?.on === 'webgpu' ? ' on the graphics chip' : ''}. Play it once to check the edges.`);
   } catch (e) { toast((e as Error).message, { bad: true }); }
 };
 /** Without any tap: the main person or thing at the first picture where one is found. For typed edits. */
