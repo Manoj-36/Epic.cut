@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type Outline, matteAt, outlinesOf, packCells, packMatte, readMatte, rectAt, unpackCells } from '../src/engine/matte.ts';
+import { type Outline, matteAt, moved, outlinesOf, packCells, packMatte, placed, readMatte, unpackCells } from '../src/engine/matte.ts';
 /** A figure with an arm, w by h cells, soft at its edge. */
 const figure = (w: number, h: number, a = 0) => Uint8Array.from({ length: w * h }, (_, i) => { const x = ((i % w) + 0.5) / w - 0.5, y = ((i / w) | 0) / h - 0.5, body = Math.hypot(x / 0.16, y / 0.4) - 1, c = Math.cos(a), s = Math.sin(a), u = x * c + (y + 0.15) * s, v = -x * s + (y + 0.15) * c, arm = Math.max(Math.abs(v) - 0.03, Math.abs(u - 0.2) - 0.2), d = Math.min(body * 0.16, arm) * w; return Math.max(0, Math.min(255, 127 - d * 60)); });
 const pic = (t: number, x: number, a = 0): Outline => ({ t, rect: [x, 100, 200, 300], w: 170, h: 256, bytes: packCells(figure(170, 256, a), 170, 256) });
@@ -11,7 +11,7 @@ describe('outlines', () => {
   });
   it('are read back from a file, any one at once', async () => {
     const b = packMatte(720, 1280, [pic(0, 10), pic(0.1, 30, 0.5)]), m = await readMatte(b); expect([...m.t]).toEqual([0, Math.fround(0.1)]); expect(m.get(1)).toEqual(unpackCells(pic(0, 0, 0.5).bytes, 170, 256));
-    const r = rectAt(m, matteAt(m, 0.05)); expect(r[0] * 720).toBeCloseTo(20, 1); expect(r[3] * 1280).toBeCloseTo(300, 1); expect((await outlinesOf(b))[1].bytes).toEqual(pic(0, 0, 0.5).bytes);
+    const c = await readMatte(packMatte(720, 1280, [pic(0, 10), pic(0.1, 90)])), at = placed(c, matteAt(c, 0.05)); expect(moved(c, 0, 1)[0] * 720).toBeCloseTo(80, 1); expect(at.a[0] * 720).toBeCloseTo(50, 1); expect(at.b[0] * 720).toBeCloseTo(50, 1); expect(at.box[3] * 1280).toBeCloseTo(300, 1); expect((await outlinesOf(b))[1].bytes).toEqual(pic(0, 0, 0.5).bytes);
   });
   it('broken files are refused', async () => { await expect(readMatte(new Blob([new Uint8Array(40)]))).rejects.toThrow(); const b = packMatte(720, 1280, [pic(0, 0)]); await expect(readMatte(b.slice(0, b.size - 9))).rejects.toThrow(); });
   it('files of the first kind still open', async () => {

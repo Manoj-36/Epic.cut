@@ -7,7 +7,7 @@ import { cook } from '../core/recipes.ts';
 import { STICKER_PX, type TextLayout, drawSticker, drawText, layoutText, needsFrames, roomOf } from './text.ts';
 import { Cutout } from './cutout.ts';
 import { CUT_FINE, CUT_FIT, CUT_MEND, CUT_SEED } from './cutedge.ts';
-import { type Matte, matteAt, rectAt } from './matte.ts';
+import { type Matte, matteAt, placed } from './matte.ts';
 import { cover, fills } from './hidden.ts';
 import { CARE, type Care, SLIDE, SMEAR, SMEAR_V, type Way, shutter, slide, wayOf } from './smear.ts';
 import { COPY, DITHER, DOWN, FX, GRAD, QUAD, TRANS, UP, fxSource, layerSource, transSource } from './shaders.ts';
@@ -551,12 +551,12 @@ export class Compositor {
     return t.t;
   }
   /** The outline of an object at this picture, laid onto the picture's own edges. */
-  private outline(c: Clip, m: Matte, tex: Tex, pic: Picture, t: number, dw: number, dh: number, shown: number): Cut | null {
-    const q = matteAt(m, c.kind === 'image' ? 0 : pic.at ?? sourceTime(c, t)), r = rectAt(m, q); if (!(r[2] > 0 && r[3] > 0)) return null;
+  private outline(c: Clip, m: Matte, tex: Tex, pic: Picture, t: number, dw: number, dh: number, shown: number): Cut {
+    const q = matteAt(m, c.kind === 'image' ? 0 : pic.at ?? sourceTime(c, t)), p = placed(m, q), r = p.box;
     // Two textures take turns, so that one step on needs only one new outline.
     const one = (i: number) => this.cells(`${c.id}:matte${i & 1}`, `${c.matte}|${i}`, m.size[2 * i], m.size[2 * i + 1], () => m.get(i)), a = one(q.i), b = q.u ? one(q.j) : a, W = m.size[2 * q.i], H = m.size[2 * q.i + 1];
-    const to = (i: number): [number, number, number, number] => { const s = m.rect.subarray(4 * i, 4 * i + 4); return [(r[0] - s[0]) / s[2], (r[1] - s[1]) / s[3], r[2] / s[2], r[3] / s[3]]; };
-    return this.edge(c, tex, pic, a, b, to(q.i), to(q.j), q.u, W, H, r, dw, dh, shown, `${c.matte}|${q.i}/${q.u}`);
+    const to = (s: Cut['box']): Cut['box'] => [(r[0] - s[0]) / s[2], (r[1] - s[1]) / s[3], r[2] / s[2], r[3] / s[3]];
+    return this.edge(c, tex, pic, a, b, to(p.a), to(p.b), q.u, W, H, r, dw, dh, shown, `${c.matte}|${q.i}/${q.u}`);
   }
   private smalls = new Map<string, { t: WebGLTexture[]; f: WebGLFramebuffer; w: number; h: number; used: number }>();
   /** Two small pictures side by side that also hold their own halves, quarters and so on. */
@@ -571,7 +571,7 @@ export class Compositor {
   private edge(c: Clip, tex: Tex, pic: Picture, a: WebGLTexture, b: WebGLTexture, ra: number[], rb: number[], u: number, W: number, H: number, box: Cut['box'], dw: number, dh: number, shown: number, key: string): Cut {
     const gl = this.gl, { soft, grow, clean } = c.cutEdge ?? CUT_EDGE, pw = box[2] * dw, ph = box[3] * dh;
     // As fine as it is seen and never finer than the picture. In steps, so that a rectangle that grows does not need new textures each time.
-    const s = Math.min(1, shown, [480, 1440, 2048][this.care] / Math.max(pw, ph)), step = (v: number) => Math.max(16, Math.ceil(v / 48) * 48), w = step(pw * s), h = step(ph * s), all = `${key}|${pic.key}|${w}|${h}|${soft}|${grow}|${clean}`;
+    const s = Math.min(1, shown, [480, 900, 2048][this.care] / Math.max(pw, ph)), step = (v: number) => Math.max(16, Math.ceil(v / 48) * 48), w = step(pw * s), h = step(ph * s), all = `${key}|${pic.key}|${w}|${h}|${soft}|${grow}|${clean}`;
     const out = this.fbo(`${c.id}:cut`, w, h) as Fbo & { made?: string }; if (out.made === all) return { t: out.t, box };
     gl.disable(gl.BLEND); const rot = pic.rotation / 90;
     const fit = this.fbo(`${c.id}:fit`, W, H), p = this.prog('cutfit', CUT_FIT); gl.useProgram(p.p); this.into(fit); this.bind(0, a); this.bind(1, b);
@@ -582,7 +582,7 @@ export class Compositor {
     const q = this.prog('cutseed', CUT_SEED); gl.useProgram(q.p); gl.bindFramebuffer(gl.FRAMEBUFFER, seed.f); this.up = 1; gl.viewport(0, 0, seed.w, seed.h); this.bind(0, tex.t); this.bind(1, fit.t);
     gl.uniform1i(q.u.u_tex, 0); gl.uniform1i(q.u.u_line, 1); gl.uniform1f(q.u.u_rot, rot); gl.uniform4f(q.u.u_box, ...box); gl.uniform2f(q.u.u_px, 1 / seed.w, 1 / seed.h); gl.uniform2f(q.u.u_cell, 1.5 * cx, 1.5 * cy); this.draw(q, FULL);
     for (const x of seed.t) { this.bind(0, x); gl.generateMipmap(gl.TEXTURE_2D); }
-    const z = Math.min(this.care ? 3 : 2, Math.max(1, 640 / Math.max(W, H))), mend = this.fbo(`${c.id}:mend`, W * z, H * z), n = this.prog('cutmend', CUT_MEND); gl.useProgram(n.p); this.into(mend); this.bind(0, tex.t); this.bind(1, fit.t);
+    const z = Math.min(this.care === 2 ? 3 : 2, Math.max(1, 640 / Math.max(W, H))), mend = this.fbo(`${c.id}:mend`, W * z, H * z), n = this.prog('cutmend', CUT_MEND); gl.useProgram(n.p); this.into(mend); this.bind(0, tex.t); this.bind(1, fit.t);
     gl.uniform1i(n.u.u_tex, 0); gl.uniform1i(n.u.u_line, 1); gl.uniform1f(n.u.u_rot, rot); gl.uniform4f(n.u.u_box, ...box); gl.uniform2f(n.u.u_cell, cx, cy); this.draw(n, FULL);
     const e = this.prog('cutedge', CUT_FINE); gl.useProgram(e.p); this.into(out); this.bind(0, tex.t); this.bind(1, mend.t); this.bind(2, seed.t[0]); this.bind(3, seed.t[1]);
     gl.uniform1i(e.u.u_tex, 0); gl.uniform1i(e.u.u_line, 1); gl.uniform1i(e.u.u_f, 2); gl.uniform1i(e.u.u_b, 3); gl.uniform1f(e.u.u_rot, rot); gl.uniform4f(e.u.u_box, ...box); gl.uniform2f(e.u.u_cell, cx, cy); gl.uniform2f(e.u.u_fine, 1 / pw, 1 / ph); gl.uniform3f(e.u.u_edge, soft, grow, clean); this.draw(e, FULL);

@@ -106,5 +106,23 @@ export const matteAt = (m: Matte, s: number): { i: number; j: number; u: number 
   const j = Math.min(i + 1, m.t.length - 1), gap = m.t[j] - m.t[i];
   return { i, j, u: gap > 0 && gap < 0.5 ? Math.max(0, Math.min(1, Math.round(((s - m.t[i]) / gap) * 16) / 16)) : 0 };
 };
-/** The rectangle at that moment. */
-export const rectAt = (m: Matte, { i, j, u }: { i: number; j: number; u: number }) => [0, 1, 2, 3].map((k) => m.rect[4 * i + k] + (m.rect[4 * j + k] - m.rect[4 * i + k]) * u) as [number, number, number, number];
+type Box = [number, number, number, number];
+const rectOf = (m: Matte, i: number): Box => [m.rect[4 * i], m.rect[4 * i + 1], m.rect[4 * i + 2], m.rect[4 * i + 3]];
+/** How far the thing moved from one picture to another: of a few guesses (not at all, its middle, its upper corners) the one that brings both outlines best together. */
+export const moved = (m: Matte, i: number, j: number): [number, number] => {
+  const p = rectOf(m, i), q = rectOf(m, j), a = m.get(i), b = m.get(j), aw = m.size[2 * i], ah = m.size[2 * i + 1], bw = m.size[2 * j], bh = m.size[2 * j + 1];
+  const on = (c: Uint8Array, w: number, h: number, r: Box, x: number, y: number) => { const X = Math.floor(((x - r[0]) / r[2]) * w), Y = Math.floor(((y - r[1]) / r[3]) * h); return X >= 0 && Y >= 0 && X < w && Y < h && c[Y * w + X] > 127; };
+  let best: [number, number] = [0, 0], top = -1;
+  for (const d of [[0, 0], [q[0] + q[2] / 2 - p[0] - p[2] / 2, q[1] + q[3] / 2 - p[1] - p[3] / 2], [q[0] - p[0], q[1] - p[1]], [q[0] + q[2] - p[0] - p[2], q[1] - p[1]], [q[0] + q[2] / 2 - p[0] - p[2] / 2, q[1] - p[1]]] as [number, number][]) {
+    let both = 0, any = 0; const x0 = Math.min(p[0] + d[0], q[0]), y0 = Math.min(p[1] + d[1], q[1]), w = Math.max(p[0] + d[0] + p[2], q[0] + q[2]) - x0, h = Math.max(p[1] + d[1] + p[3], q[1] + q[3]) - y0;
+    for (let k = 0; k < 1024; k++) { const x = x0 + (((k & 31) + 0.5) / 32) * w, y = y0 + (((k >> 5) + 0.5) / 32) * h, u = on(a, aw, ah, p, x - d[0], y - d[1]), v = on(b, bw, bh, q, x, y); if (u && v) both++; if (u || v) any++; }
+    const s = any ? both / any : 0; if (s > top + (top < 0 ? 0 : 0.02)) { top = s; best = d; }
+  }
+  return best;
+};
+/** Where both outlines lie at a moment between them, each moved towards the other, and the rectangle around the two. */
+export const placed = (m: Matte, { i, j, u }: { i: number; j: number; u: number }): { a: Box; b: Box; box: Box } => {
+  const a = rectOf(m, i); if (!u || i === j) return { a, b: a, box: a };
+  const b = rectOf(m, j), [x, y] = moved(m, i, j); a[0] += x * u; a[1] += y * u; b[0] -= x * (1 - u); b[1] -= y * (1 - u);
+  const l = Math.min(a[0], b[0]), t = Math.min(a[1], b[1]); return { a, b, box: [l, t, Math.max(a[0] + a[2], b[0] + b[2]) - l, Math.max(a[1] + a[3], b[1] + b[3]) - t] };
+};
