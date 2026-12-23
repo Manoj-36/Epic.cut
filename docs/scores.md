@@ -8,9 +8,10 @@ The rule for every feature: tested on one of the owner's own videos, **90% is th
 
 | Feature | Score | Measured on | Try this |
 | --- | --- | --- | --- |
-| Template from a video, reel 2, all parts | **78** (59 in the morning) | reel 2, hand-checked list ([how](template-score.md)) | Make a template from a clip with many quick words and count the missing ones |
-| Its text: timing 63, place 68, look 67, words 76 | **63 to 76** | reel 2 | Open All texts and compare with the video |
-| Its drawn circles and underlines | **50** | reel 2 | Look whether each drawn line comes back |
+| Template from a video, reel 2, all parts | **78.5** without the comparison picture by picture (76.8 before, 59 on 23 December in the morning) | reel 2, hand-checked list ([how](template-score.md)) | Make a template from a clip with many quick words and count the missing ones |
+| Its text: timing 67, place 70, look 73, words 75 | **67 to 75** | reel 2; on [practice videos](practice-videos.md) it never learned from: 85, 86, 81, 94 | Open All texts and compare with the video |
+| Its drawn circles and underlines | **52** (0 to 17 on practice videos) | reel 2 | Look whether each drawn line comes back |
+| Custom point on both ends of the stick | **0**: lost within a second or two | his clip | Put a point on the stick's tip. Object, or Hands on the hand, does better |
 | Captions, Tamil | **61** | recorded speech, not his video: share of words without any mistake | Speak ten sentences and count wrong words |
 | Captions, Telugu | **71** | the same | the same |
 | Captions, Kannada | **78** | the same (letters: 96) | the same. First in line of the captions |
@@ -23,6 +24,7 @@ The rule for every feature: tested on one of the owner's own videos, **90% is th
 | Feature | Score | Measured on | Try this |
 | --- | --- | --- | --- |
 | Template from a video, reel 1, all parts | **90.1** | reel 1. It was also tuned on this reel, so a new one will do worse | |
+| Custom point, ten spots | **93**: 102 of 110 moments right: on the spot, or hidden while it was covered or out of the picture | his clip: two hill tops, neck, ear, three rocks, a stone, two plants; 11 moments of each looked at by eye. Moving limbs do worse: elbow 6 of 11, shoe and left hand seldom | Tap a corner of something, let it leave the picture and come back |
 | Captions, English | **91** | recorded speech, not his video | |
 | Cuts found | **94.5 and 96.8** | reel 1 and reel 2 | |
 | Transitions found | **96.4 and 93.8** | reel 1 and reel 2 | |

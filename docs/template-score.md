@@ -86,3 +86,18 @@ Still missing in reel 2: about 25 of 96 lines. Single letters (`i`, `6`), leanin
 ### Measured again on a quiet computer, final code of the afternoon
 
 Reel 1: words 88.2, timing 83.3, place 86.7, look 80.0; all without the picture part **89.9**, study 50 s. Reel 2: words 75.5, timing 62.5, place 68.2, look 67.3, lines 50, layers 100; all without the picture part **76.8** (about 78 with the picture part as measured in the morning), study 192 s.
+
+### In the evening: words followed one by one, two finders
+
+What was found in the pictures is now joined word by word instead of line by line, and a second, newer finder looks along (`join.ts`, `docs/text-reader.md`). It was worked out on the [practice videos](practice-videos.md), then both reels were scored once more, without the comparison picture by picture.
+
+| Part | Reel 1 | Reel 2 |
+| --- | --- | --- |
+| Words | 88.2 → 88.2 | 75.5 → 74.9 |
+| Text timing | 83.3 → 86.7 | 62.5 → 67.2 |
+| Text place and size | 86.7 → 86.7 | 68.2 → 70.3 |
+| Text look | 80.0 → 80.0 | 67.3 → 72.7 |
+| Drawn lines | none in it | 50.0 → 52.5 |
+| **All** | **89.9 → 90.4** | **76.8 → 78.5** |
+
+Still wrong on reel 2: the crowded part from 15 to 18 s, big leaning words that overlap, and single letters (`i`, `6`).
