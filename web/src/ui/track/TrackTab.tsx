@@ -4,27 +4,27 @@
 import { useEffect, useState } from 'react';
 import { type Clip, type Project, assetOf, clamp, clipEnd, findClip, newClip, twin } from '../../core/model.ts';
 import { DEFAULT_TEXT } from '../../core/model.ts';
-import { type Follow, type How, type Patch, type Path, type What, attach, attachMask, attachRegion, everyone, gaps, keepMiddle, patch, pathOf, placeFrom, rowsOf } from '../../core/follow.ts';
+import { byHand, type Follow, type How, type Patch, type Path, type What, attach, attachMask, attachRegion, everyone, gaps, keepMiddle, patch, pathOf, placeFrom, rowsOf } from '../../core/follow.ts';
 import { fitted } from '../../core/geometry.ts';
 import * as ops from '../../core/ops.ts';
 import { Btn, Chips, Section, Slider, Toggle } from '../kit.tsx';
 import { edit, editClip, get, player, select, set, settle, toast, useStore, useTime } from '../store.ts';
 import { AssetPic } from '../panels/inspect/AssetPic.tsx';
 import { Hint, KeyBar, openTab, secs } from '../panels/inspect/shared.tsx';
-import { type Result, canFollow, clipNow, covers, fileTime, follow, guessOf, lookHere, markAgain, onTimeline, otherHand, pathFor, put, resultOf, sideOf, spotNow, startMarking, stopMarking, trackState, under, useTrack } from './track.ts';
+import { type Result, canFollow, clipNow, covers, fileTime, follow, guessOf, lookHere, markAgain, onTimeline, otherHand, pathFor, put, resultOf, sideOf, startMarking, stopMarking, trackState, under, useTrack } from './track.ts';
 import './track.css';
 
-const WHAT: { id: What; name: string; icon: string }[] = [{ id: 'face', name: 'Face', icon: 'face' }, { id: 'body', name: 'Body', icon: 'body' }, { id: 'hands', name: 'Hands', icon: 'hand' }, { id: 'object', name: 'Object', icon: 'object' }];
+const WHAT: { id: What; name: string; icon: string }[] = [{ id: 'face', name: 'Face', icon: 'face' }, { id: 'body', name: 'Body', icon: 'body' }, { id: 'hands', name: 'Hands', icon: 'hand' }, { id: 'object', name: 'Object', icon: 'object' }, { id: 'point', name: 'Custom point', icon: 'follow' }];
 const PARTS: Record<What, { id: string; name: string }[]> = {
   face: [{ id: 'face', name: 'Whole face' }, { id: 'eyes', name: 'Eyes' }, { id: 'forehead', name: 'Forehead' }, { id: 'mouth', name: 'Mouth' }],
   body: [{ id: 'body', name: 'Whole body' }, { id: 'head', name: 'Head' }, { id: 'left', name: 'Left hand' }, { id: 'right', name: 'Right hand' }],
-  hands: [{ id: 'hand', name: 'Whole hand' }, { id: 'pinch', name: 'Between two fingers' }, { id: 'thumb', name: 'Thumb' }, { id: 'index', name: 'First finger' }, { id: 'middle', name: 'Middle finger' }, { id: 'ring', name: 'Ring finger' }, { id: 'little', name: 'Little finger' }], object: [{ id: 'object', name: 'Object' }],
+  hands: [{ id: 'hand', name: 'Whole hand' }, { id: 'pinch', name: 'Between two fingers' }, { id: 'thumb', name: 'Thumb' }, { id: 'index', name: 'First finger' }, { id: 'middle', name: 'Middle finger' }, { id: 'ring', name: 'Ring finger' }, { id: 'little', name: 'Little finger' }], object: [{ id: 'object', name: 'Object' }], point: [{ id: 'point', name: 'Point' }],
 };
 const nameOf = (c: Clip) => (c.kind === 'text' ? `"${c.text!.text.split('\n')[0].slice(0, 18)}"` : c.kind === 'sticker' ? (c.sticker!.startsWith('shape:') ? 'Shape' : `Sticker ${c.sticker}`) : assetOf(get().project, c)?.name ?? 'Picture');
 /** Stickers that belong somewhere: where, how wide against that place, and how far up. */
 const WEAR: [string, string, string, number, number][] = [['🕶️', 'Sunglasses', 'eyes', 1.5, 0], ['👓', 'Glasses', 'eyes', 1.5, 0], ['👑', 'Crown', 'forehead', 0.95, 0.62], ['🎩', 'Hat', 'forehead', 1.25, 0.72], ['🥸', 'Disguise', 'face', 1.25, 0.05], ['😎', 'Cool face', 'face', 1.45, 0.06], ['🐶', 'Dog', 'face', 1.55, 0.08], ['💋', 'Kiss', 'mouth', 1, 0]];
 
-const how = (o: Partial<How> = {}): How => ({ what: trackState().what, part: trackState().part, size: true, turn: true, hide: true, ...o });
+const how = (o: Partial<How> = {}): How => { const s = trackState(), what = o.what ?? s.what, all = what !== 'point' || s.pair; /* one point alone knows its place and nothing else */ return { what, part: s.part, size: all, turn: all, hide: true, ...o }; };
 const live = (p: Project, id: string) => findClip(p, id)!.clip;
 
 /** Puts something new on the place that is followed and lets it follow. */
@@ -56,15 +56,17 @@ const Running = () => {
 
 /** Choosing what to follow. `done` gets the result. */
 const Point = ({ v, done, again }: { v: Clip; done: (r: Result) => void; again?: boolean }) => {
-  const { what, marking, boxes, mark } = useTrack((s) => s), t = useTime(), on = marking === v.id, here = v.start <= t && t < clipEnd(v), guess = guessOf(v, what);
-  const pick = (w: What) => { put({ what: w, part: PARTS[w][0].id, mark: null, boxes: null }); if (w !== 'object') void lookHere(clipNow(v.id) ?? v); };
+  const { what, marking, boxes, mark, pair, grip } = useTrack((s) => s), t = useTime(), on = marking === v.id, here = v.start <= t && t < clipEnd(v), guess = guessOf(v, what);
+  const pick = (w: What) => { put({ what: w, part: PARTS[w][0].id, mark: null, boxes: null }); if (!byHand(w)) void lookHere(clipNow(v.id) ?? v); };
   useEffect(() => { startMarking(v); return stopMarking; }, [v.id]); // eslint-disable-line
   const go = async () => { const m = trackState().mark, c = clipNow(v.id); if (!c) return; const r = again && m ? await markAgain(c, m) : await follow(c, m ? [m] : []); if (r) done(r); };
-  const n = boxes?.list.length ?? 0, many = n > 1 && !mark, ready = what === 'object' ? !!mark : !boxes?.looking && !many;
+  const n = boxes?.list.length ?? 0, many = n > 1 && !mark, ready = what === 'point' ? !!mark && (!pair || !!mark.two) : what === 'object' ? !!mark : !boxes?.looking && !many;
   return (
     <>
       {!again && <Chips items={WHAT} value={what} onChange={pick} />}
-      <Hint>{!here ? 'Move the playhead over the clip.' : what === 'object' ? 'Draw a frame around it on the picture, close to its edges. Or tap it and pull the corners.' : boxes?.looking ? 'Looking at this picture…' : n > 1 ? 'Tap the one to follow on the picture.' : n === 1 ? `Found ${what === 'face' ? 'one face' : what === 'hands' ? 'one hand' : 'one person'} here.` : `${what === 'face' ? 'No face' : what === 'hands' ? 'No hand' : 'Nobody'} found in this picture. Move the playhead to where ${what === 'body' ? 'the person' : 'it'} is seen clearly, or start anyway.`}</Hint>
+      <Hint>{!here ? 'Move the playhead over the clip.' : what === 'point' ? (pair ? (mark && !mark.two ? 'Now tap the second point, on the same thing.' : 'Tap two points on the same thing. They also tell how large it is and how it turns.') : 'Tap the exact spot to follow, or hold and drag to place it under the glass.') : what === 'object' ? 'Draw a frame around it on the picture, close to its edges. Or tap it and pull the corners.' : boxes?.looking ? 'Looking at this picture…' : n > 1 ? 'Tap the one to follow on the picture.' : n === 1 ? `Found ${what === 'face' ? 'one face' : what === 'hands' ? 'one hand' : 'one person'} here.` : `${what === 'face' ? 'No face' : what === 'hands' ? 'No hand' : 'Nobody'} found in this picture. Move the playhead to where ${what === 'body' ? 'the person' : 'it'} is seen clearly, or start anyway.`}</Hint>
+      {what === 'point' && !again && <div className="px-gap"><Chips items={[{ id: 'one', name: 'One point' }, { id: 'two', name: 'Two points' }]} value={pair ? 'two' : 'one'} onChange={(k) => put({ pair: k === 'two', mark: mark && { t: mark.t, box: mark.box } })} /></div>}
+      {what === 'point' && mark && grip && grip.grip < 1 && <div className="tk-plain" role="status"><p>{grip.grip < 0.45 ? 'This spot is almost one colour, so it will slip.' : 'This spot has little to hold on to and may slip.'}</p>{grip.better ? <Btn small onClick={() => { const [x, y] = grip.better!, d = (mark.box[2] - mark.box[0]) / 2; put({ mark: { ...mark, box: [x - d, y - d, x + d, y + d] }, grip: null }); }}>Use the better spot beside it</Btn> : <p>Nothing better is close by. Try a corner or an edge with some pattern.</p>}</div>}
       <div className="tk-row">{on ? <Btn kind="primary" icon="follow" disabled={!ready} onClick={() => void go()}>{again ? 'Go on from here' : 'Follow through the clip'}</Btn> : <Btn icon="follow" onClick={() => startMarking(v)}>Show on the picture</Btn>}</div>
       {!again && guess !== null && guess > 2 && <Hint>Takes about {secs(guess)} on this device.</Hint>}
     </>
@@ -75,11 +77,11 @@ const Point = ({ v, done, again }: { v: Clip; done: (r: Result) => void; again?:
 const Course = ({ v, r }: { v: Clip; r: Result }) => {
   const t = useTime(), path = pathFor(v); if (!path) return null;
   const at = (s: number) => clamp((onTimeline(v, s) - v.start) / v.dur, 0, 1) * 100, miss = gaps(path).filter(([a, b]) => b > v.in && a < v.in + v.span && b - a > 0.12), ask = r.unsure.map((k) => r.found.t[r.found.shots[k]]).filter((s) => s >= v.in && s < v.in + v.span), weak = r.found.weak?.length ? r.found.t[r.found.weak[0]] : null;
-  const go = (s: number) => player.seek(onTimeline(v, s + 0.02)), lone = r.found.what === 'object' && r.found.shots.some((i, k) => r.found.t[i] >= v.in && r.found.t[i] < v.in + v.span && !r.found.people.some((q) => q.shot === k));
+  const go = (s: number) => player.seek(onTimeline(v, s + 0.02)), lone = byHand(r.found.what) && r.found.shots.some((i, k) => r.found.t[i] >= v.in && r.found.t[i] < v.in + v.span && !r.found.people.some((q) => q.shot === k));
   return (
     <>
       <div className="tk-bar" role="group" aria-label="Where it is seen"><i />{miss.map(([a, b]) => { const x = at(a), y = at(b); return <button type="button" key={a} style={{ left: `${Math.min(x, y)}%`, width: `${Math.abs(y - x)}%` }} aria-label={`Not seen from ${secs(onTimeline(v, a))}`} onClick={() => go(a)} />; })}{[...ask, ...(weak !== null ? [weak] : [])].map((s) => <button type="button" className="ask" key={`a${s}`} style={{ left: `${at(s)}%`, width: 8 }} aria-label={`Check at ${secs(onTimeline(v, s))}`} onClick={() => go(s)} />)}<b style={{ left: `${clamp((t - v.start) / v.dur, 0, 1) * 100}%` }} /></div>
-      <Hint>{miss.length ? `Not seen ${miss.length > 1 ? `in ${miss.length} places, first` : ''} from ${secs(onTimeline(v, miss[0][0]) - v.start)} to ${secs(onTimeline(v, miss[0][1]) - v.start)}. Tap a grey part to go there.` : 'Seen all the way through.'}{lone ? ' After a cut an object has to be marked again: go there and press Mark again.' : ''}{ask.length ? <span className="tk-warn"> After a cut there are several people. Check the yellow marks and choose again if it is the wrong one.</span> : null}{weak !== null ? <span className="tk-warn"> It was hard to tell at the yellow mark. Mark it there too.</span> : null}</Hint>
+      <Hint>{miss.length ? `Not seen ${miss.length > 1 ? `in ${miss.length} places, first` : ''} from ${secs(onTimeline(v, miss[0][0]) - v.start)} to ${secs(onTimeline(v, miss[0][1]) - v.start)}. Tap a grey part to go there.` : 'Seen all the way through.'}{lone ? ` After a cut ${r.found.what === 'point' ? 'a point' : 'an object'} has to be marked again: go there and press Mark again.` : ''}{ask.length ? <span className="tk-warn"> After a cut there are several people. Check the yellow marks and choose again if it is the wrong one.</span> : null}{weak !== null ? <span className="tk-warn"> It was hard to tell at the yellow mark. Mark it there too.</span> : null}</Hint>
     </>
   );
 };
@@ -101,12 +103,12 @@ const OnVideo = ({ c }: { c: Clip }) => {
   const several = what === 'face' && everyone(r.found).length > r.found.shots.length;
   return (
     <>
-      <div className="px-line"><b>{what === 'face' ? 'Face' : what === 'body' ? 'Body' : what === 'hands' ? 'Hand' : 'Object'} followed</b><span className="grow" /><Btn small onClick={() => setFresh(true)}>Follow another</Btn></div>
+      <div className="px-line"><b>{what === 'face' ? 'Face' : what === 'body' ? 'Body' : what === 'hands' ? 'Hand' : what === 'point' ? 'Point' : 'Object'} followed</b><span className="grow" /><Btn small onClick={() => setFresh(true)}>Follow another</Btn></div>
       <Course v={c} r={r} />
       <div className="tk-row"><Btn small icon="edit" onClick={() => setFix(true)}>Wrong or lost? Mark again</Btn></div>
       {what === 'hands' && new Set(r.found.people.map((q) => q.side)).size > 1 && <div className="px-gap"><Chips items={[{ id: 'left', name: 'Left hand' }, { id: 'right', name: 'Right hand' }]} value={sideOf(r) ?? 'left'} onChange={(k) => otherHand(c, k as 'left')} /></div>}
       {what === 'hands' && part !== 'hand' && !pathFor(c)?.s.some(Boolean) && <Hint>The fingers are too small or too dark to tell apart here. The whole hand can be followed.</Hint>}
-      {what !== 'object' && <div className="px-gap"><Chips items={PARTS[what]} value={part} onChange={(id) => put({ part: id })} /></div>}
+      {!byHand(what) && <div className="px-gap"><Chips items={PARTS[what]} value={part} onChange={(id) => put({ part: id })} /></div>}
       <Section title="Put on it">
         {what === 'face' && <div className="tk-emoji">{WEAR.map(([e, name, where, wide, up]) => <button type="button" key={e} title={name} aria-label={name} onClick={() => wear(c, newClip('sticker', { sticker: e }), where, wide, up)}>{e}</button>)}</div>}
         <div className="tk-go px-gap">
@@ -145,7 +147,7 @@ const OnItem = ({ c }: { c: Clip }) => {
       <Hint>Wrong somewhere? Go to the first wrong picture, {region ? 'press Move it' : 'drag it to the right place'}, then follow again from there. Keys before stay as they are.</Hint>
       <div className="tk-row">{region && <Btn icon="mask" onClick={() => set({ mode: 'mask' })}>Move it</Btn>}<Btn icon="follow" onClick={() => void followOn(c.id)}>Follow again from here</Btn></div>
       {region ? <Size c={c} f={f} /> : <Section title="It also">
-        <Toggle label="Grows and shrinks" value={f.size} onChange={(x) => change({ size: x })} />{f.what !== 'object' && <Toggle label="Turns" value={f.turn} onChange={(x) => change({ turn: x })} />}<Toggle label="Hides when that is out of sight" value={f.hide} onChange={(x) => change({ hide: x })} />
+        {(f.what !== 'point' || f.size || trackState().pair) && <Toggle label="Grows and shrinks" value={f.size} onChange={(x) => change({ size: x })} />}{(f.what !== 'object' && (f.what !== 'point' || f.turn || trackState().pair)) && <Toggle label="Turns" value={f.turn} onChange={(x) => change({ turn: x })} />}<Toggle label="Hides when that is out of sight" value={f.hide} onChange={(x) => change({ hide: x })} />
       </Section>}
     </>
   );

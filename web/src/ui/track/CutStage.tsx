@@ -9,6 +9,7 @@ import { get, player, set, usePlaying, useStore, useTime } from '../store.ts';
 import { cutState, hereOf, look, say, setPoints, stepPoints, timeIn, tolOf, useCut } from './cutting.ts';
 import { coverOf, lineOf } from './outline.ts';
 import { addTap, closeStep, dropTap, flipTap, frameOf, moveTap, numbered, redoPoints, setFrame, undoPoints } from './points.ts';
+import { grab } from './grab.ts';
 import { clipNow, useTrack } from './track.ts';
 
 const LOUPE = 116, FAR = 6;
@@ -20,8 +21,6 @@ const Pill = () => {
   return <div className="ct-pill" role="status" onPointerDown={(e) => e.stopPropagation()}><button type="button" onClick={() => set({ sel: [job.cut!], inspect: 'cutout', sheet: isPhone() ? 'i:cutout' : get().sheet })}>{job.name} <b>{Math.round(job.at * 100)}%</b></button><button type="button" onClick={job.stop}>Stop</button></div>;
 };
 
-/** What the stage shows right now, for the moment until the still of the clip is there. */
-const grab = () => { const f = document.querySelector<HTMLElement>('.st-frame'), v = player.canvas; if (!f || !v.width) return null; const e = document.createElement('canvas'), r = f.getBoundingClientRect(); e.width = Math.round(r.width * 2); e.height = Math.round(r.height * 2); try { e.getContext('2d')!.drawImage(v, 0, 0, e.width, e.height); } catch { return null; } return e; };
 interface View { z: number; cx: number; cy: number }
 const Points = ({ c }: { c: Clip }) => {
   const root = useRef<HTMLDivElement>(null), cv = useRef<HTMLCanvasElement>(null), lens = useRef<HTMLCanvasElement>(null), box = useRef<HTMLDivElement>(null), rim = useRef<HTMLDivElement>(null);
