@@ -15,16 +15,21 @@ more.close();
 
 ## How it works
 
-1. **Watching** (`study.ts`). Six small frames a second are kept, at most 150; long videos are thinned out. A frame is searched only when strong edges that stay in place turn up in it, when a line is lost, or once a second.
+1. **Watching** (`study.ts`). Six small frames a second are kept, up to 280 or 100 MB, whichever comes first; longer videos are thinned out. A frame is searched when strong edges that stay in place turn up in it, when a line is lost, or once a second. For a second and a half after any words were seen, every frame is searched, at two thirds of its size: fast, thin and half faded words are found that way.
 2. **Finding** (`detect.ts`). PP-OCRv4's small text detector marks lines of writing, in any script and on any background.
-3. **Following** (`follow`, `hold` in `study.ts`). The same line is recognised from frame to frame by its edges, and across cuts by the colour of its letters against what lies right beside them.
-4. **Cutting out** (`look.ts`). Several moments of a line are laid over each other. Letters keep their colour, the picture behind them moves. This gives the letters, their colour, a second colour from top to bottom, a second colour for some words, the outline, the box and the shadow.
-5. **Reading** (`read.ts`). Latin letters go through PP-OCRv4's line reader, with everything but Latin letters, digits and signs shut off. For the others `script.ts` compares the shapes of the letters with our own fonts, and only that one language of Tesseract is loaded. Doubtful lines are looked at again where they stand out best, and several readings vote letter by letter.
-6. **Font and words together** (`style.ts`). The words are drawn in each of our fonts and laid over the cut-out letters. The best match gives font, weight, slant, size and spacing. It also settles missing spaces and signs that are easily mixed up (O and 0, I and l, E and &).
-7. **Moves** (`moves.ts`, `render.ts`). Around the first and last moment, 30 frames a second are fetched. Every way in and out of our catalogue is drawn with our own text engine at many lengths and times, first on tiny maps, then sharper, and compared with where the letters' colour is seen. The same is done for movements while a text stands. Words that light up in turn are told word by word.
-8. **Changes** (`changes` in `study.ts`). If the letters of a line change their look for a while, each look becomes a text of its own, cut to the thirtieth of a second.
+3. **Following** (`follow`, `hold`, `others` in `study.ts`). On a still ground one word after the other in the same place looks like one line; the times at which the letters that were read are not there are read again, as words of their own. The same line is recognised from frame to frame by its edges, and across cuts by the colour of its letters against what lies right beside them.
+4. **Cutting out** (`look.ts`). On a plain or lightly textured ground everything that is not the ground is a letter, whatever its colour (`onCard`). Else: Several moments of a line are laid over each other. Letters keep their colour, the picture behind them moves. This gives the letters, their colour, a second colour from top to bottom, a second colour for some words, the outline, the box and the shadow.
+5. **Reading** (`read.ts`). Latin letters go through PP-OCRv4's line reader, with everything but Latin letters, digits and signs shut off. For the others `script.ts` compares the shapes of the letters with our own fonts, and only that one language of Tesseract is loaded. Doubtful lines are looked at again where they stand out best, and several readings vote letter by letter. `lexicon.ts` puts the spaces: gaps are measured against the other gaps of the same line, and a list of 40000 English words tips the scale where a gap could be either. It also mends look-alike letters (`cIients`) and proposes a word for a lost thin letter (`movng`), which counts only if it fits the picture. Names, numbers and other languages stay as they were read.
+6. **Font and words together** (`style.ts`). Weight comes from how much of the area is ink, which also holds for thin and blurred letters. A font with a character of its own (marker, serif, round) is taken only when it is clearly closer than a plain one; in doubt it is the plain font, no outline, no shadow, no box and no move. The words are drawn in each of our fonts and laid over the cut-out letters. The best match gives font, weight, slant, size and spacing. It also settles missing spaces and signs that are easily mixed up (O and 0, I and l, E and &).
+7. **Pieces** (`runs`). A line set in several styles, thin beside bold or white beside red, becomes one text for each style, with the same height and times.
+8. **Moves** (`moves.ts`, `render.ts`). Around the first and last moment, 30 frames a second are fetched, for all texts in one go through the video. The usual moves are tried first, the rare ones only for text that is plain to see. Every way in and out of our catalogue is drawn with our own text engine at many lengths and times, first on tiny maps, then sharper, and compared with where the letters' colour is seen. The same is done for movements while a text stands. Words that light up in turn are told word by word.
+9. **Changes** (`changes` in `study.ts`). If the letters of a line change their look for a while, each look becomes a text of its own, cut to the thirtieth of a second.
 
 New ways in or out, movements and fonts added to `core/catalog.ts` are tried by themselves; fonts also need a line in `LATIN` or `OTHER` in `style.ts`.
+
+Small print that cannot be read is left out, and `TextStudy.notes` says where. Words that travel, or that a camera move carries along, come back as one text with keyframes (`path`). A shot that is one colour with light texture becomes a plain colour (`engine/cards.ts`), so its words keep their ground.
+
+The word list is made by `node tests/text/english.mjs FOLDER` from the npm package `wordlist-english`.
 
 ## Changing and testing
 
@@ -33,7 +38,10 @@ New ways in or out, movements and fonts added to `core/catalog.ts` are tried by 
 ## Limits
 
 - Letters in the same colour as the picture right behind them melt into it. The words are often still read, but font and size are then a guess.
-- Words within one line that keep two different colours come back in the main colour.
+- Single letters and digits standing alone (`6`, `i`) are often missed: the finder needs a few letters.
+- Words lying in perspective, pressed very narrow behind a thing, or half covered by a person are mostly missed. A text that stood behind a person comes back in front.
+- Hand-drawn circles, underlines and curves are not rebuilt.
+- Grain and paper on coloured cards are not copied.
 - See-through letters come back solid. Text on a curve, 3D text and text with a picture inside are not understood.
 - A box is only seen as a box if it ends on all sides near the text.
 - Signs in the scene are left out only if they move with the picture, are hard to read or tiny. A clear, still sign in a still shot is taken for a text.
@@ -44,6 +52,7 @@ New ways in or out, movements and fonts added to `core/catalog.ts` are tried by 
 | Part | Licence | Used for | Size |
 | --- | --- | --- | --- |
 | `@gutenye/ocr-models` 1.4.2 (PP-OCRv4 detector and line reader, from PaddleOCR) | MIT package, models Apache-2.0 | finding, Latin letters | 4.7 MB, 10.8 MB |
+| SCOWL word list (sizes 10 to 35), by way of `wordlist-english` 1.2.1 | free licence of its own, kept in `src/ai/text/english.LICENCE.txt` | spaces and near misses in Latin letters | 67 KB packed |
 | `onnxruntime-web` 1.31 (one core, no shared memory) | MIT | runs the two nets; shared with captions | 14.8 MB |
 | `tesseract.js-core` 6.1 (SIMD, LSTM only) | Apache-2.0 | the Indian scripts | 2.9 MB |
 | `@tesseract.js-data/kan`, `hin`, `tam`, `tel`, `mal` 1.0.0 (`4.0.0_best_int`) | MIT package, data Apache-2.0 | one language each | 1.4 to 2.7 MB |

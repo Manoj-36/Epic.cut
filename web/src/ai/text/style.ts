@@ -31,11 +31,12 @@ const norm = (m: ArrayLike<number>, w: number, h: number, b: [number, number, nu
 const overlap = (a: Float32Array, b: Float32Array) => { let lo = 0, hi = 0; for (let i = 0; i < a.length; i++) { const p = a[i], q = b[i]; if (p < q) { lo += p; hi += q; } else { lo += q; hi += p; } } return hi ? lo / hi : 0; };
 
 let x: OffscreenCanvasRenderingContext2D | null = null;
+const ROUND = new Set(['Baloo Tamma 2', 'Lilita One', 'Unbounded', 'JetBrains Mono']); // near enough to a bold plain font to be mistaken for one
 const PLAIN = new Set(['Geist', 'Poppins', 'Montserrat']);
 /** A font with a character of its own has to earn its place: when it is hardly closer than a plain one, the plain one it is. A wrong plain font is hardly noticed, a wrong marker pen is. */
 const calm = (all: FontFit[]): FontFit[] => {
   const top = all[0], g = all.find((f) => f.font === 'Geist'); if (!top || !g || top === g) return all;
-  const out = top.fit > 0.8 || (top.fit > 0.7 && top.fit > g.fit + 0.14) || (PLAIN.has(top.font) && top.fit > 0.65 && top.fit > g.fit + 0.08) ? top : g; return out === top ? all : [out, ...all.filter((f) => f !== out)];
+  const by = top.fit - g.fit, near = PLAIN.has(top.font) || top.font === 'Archivo Black', out = top.fit > 0.8 || (near && top.fit > 0.6 && by > 0.04 && Math.abs((top.font === 'Archivo Black' ? 900 : top.weight) - g.weight) < 260) || (!near && top.fit > 0.6 && by > (ROUND.has(top.font) ? 0.15 : 0.08)) || (top.fit > 0.4 && by > 0.2) ? top : g; return out === top ? all : [out, ...all.filter((f) => f !== out)];
 };
 const mean = (a: Float32Array) => { let v = 0; for (const q of a) v += q; return v / a.length; };
 /** Fonts from the closest to the least close. `text` as it is written, in capitals if it is. */
@@ -47,8 +48,8 @@ export const fontsOf = (text: string, look: Look, script: Script, slant = 0, onl
     if (only || script !== 'latin') return fitAll(text, look, box, script, slant, only);
     // The plain fonts first. How heavy the letters are is told by how much of their area is ink: that holds for thin and blurred letters too, whose outlines no longer say much.
     const some = fitAll(text, look, box, script, slant, LATIN.filter((f) => PLAIN.has(f[0]) && (f[0] !== 'Geist' || f[1] === 200 || f[1] === 800))), thin = some.find((f) => f.weight === 200), fat = some.find((f) => f.font === 'Geist' && f.weight === 800); let quick = some;
-    if (thin && fat && fat.ink > thin.ink) { const r = (1 - thin.ink) / (fat.ink - thin.ink), w = Math.round(Math.max(200, Math.min(900, 210 + 820 * r)) / 100) * 100, own = fitAll(text, look, box, script, slant, [['Geist', w, false]]).filter((f) => !slant || f.italic); if (r < -0.12) return own.map((f) => ({ ...f, fit: Math.min(f.fit, 0.4) })); quick = [...own, ...some.filter((f) => f.font !== 'Geist')].sort((p, q) => q.fit - p.fit); } // less ink than the thinnest font: that is not the letters
-    quick = calm(quick); return (quick[0]?.fit ?? 0) > 0.7 ? quick : calm([...quick, ...fitAll(text, look, box, script, slant, LATIN.filter((f) => !PLAIN.has(f[0])))].sort((p, q) => q.fit - p.fit));
+    if (thin && fat && fat.ink > thin.ink) { const r = (1 - thin.ink) / (fat.ink - thin.ink), w = Math.round(Math.max(200, Math.min(900, 210 + 820 * r)) / 100) * 100, own = fitAll(text, look, box, script, slant, [['Geist', w, false]]).filter((f) => !slant || f.italic); if (r < -0.12) for (const f of own) f.fit = Math.min(f.fit, 0.4); quick = [...own, ...some.filter((f) => f.font !== 'Geist')].sort((p, q) => q.fit - p.fit); } // less ink than the thinnest font: that is not the letters
+    quick = calm(quick); return (quick[0]?.fit ?? 0) > 0.76 ? quick : calm([...quick, ...fitAll(text, look, box, script, slant, LATIN.filter((f) => !PLAIN.has(f[0])))].sort((p, q) => q.fit - p.fit));
   };
   const a = top(whole); if (!a.length || a[0].fit > 0.8) return a;
   // A speck or streak stuck to a letter makes the area too big. Leave out rows and columns that hold next to nothing.

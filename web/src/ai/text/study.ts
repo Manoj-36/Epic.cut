@@ -83,6 +83,7 @@ export class TextStudy {
         if (m && t.from < m.from) firsts.set(m, Math.min(firsts.get(m) ?? 1e9, F[t.from].t)); return !m;
       });
       // The longest lines first: a later or earlier sighting of the same letters in the same place needs no reading of its own.
+      const got = new Map<Track, Seen>(), apart: { s: Seen; from: number; to: number; o: Track[] }[] = [];
       const read: Seen[] = []; await this.gather(worth.map((t) => ({ t })), (v) => progress(0.3 + v * 0.08)); log('time', { gather: Math.round(performance.now() - t0) });
       // A block of tiny lines is small print. Its longest lines are tried first; when none of them can be read, the others cannot either.
       const small = Math.min(F[0].w, F[0].h) * 0.055, group = new Map<Track, { of: Track[]; seen: number; fine: number }>(); { const t2 = worth.filter((t) => t.box.h < small), next = (a: Track, b: Track) => a.to >= b.from && b.to >= a.from && Math.abs(a.box.cy - b.box.cy) < small * 1.6 && Math.abs(a.box.cx - b.box.cx) < (a.box.w + b.box.w) / 2 + small; for (const a of t2) if (!group.has(a)) { const g = { of: [a], seen: 0, fine: 0 }; group.set(a, g); for (let i = 0; i < g.of.length; i++) for (const b of t2) if (!group.has(b) && next(g.of[i], b)) { group.set(b, g); g.of.push(b); } if (g.of.length < 5) for (const b of g.of) group.delete(b); } }
@@ -92,9 +93,11 @@ export class TextStudy {
         stop(); const t = order[k]; if (lost(t)) continue; let s = this.again(t, read);
         // While the nets and the decoder work on this line, the next one is begun. If it turns out to be known, that was for nothing.
         if (!s) { const p = begin(t), next = order.slice(k + 1, k + 4).filter((q) => !lost(q) && !this.again(q, read)); for (const q of next.slice(0, pair.many)) void begin(q); s = await p; }
-        begun.delete(t); { const g = group.get(t); if (g) { g.seen++; if (s && s.read.known > 0.8 && s.font.fit > 0.4) g.fine++; } } if (s) { s.early = Math.min(s.early, firsts.get(t) ?? 1e9); read.push(s); const o = this.others(s); if (o.length) { await this.gather(o.map((q) => ({ t: q })), () => {}, true); order.splice(k + 1, 0, ...o); } }
+        begun.delete(t); { const g = group.get(t); if (g) { g.seen++; if (s && s.read.known > 0.8 && s.font.fit > 0.4) g.fine++; } } if (s) { s.early = Math.min(s.early, firsts.get(t) ?? 1e9); read.push(s); got.set(t, s); const o = this.others(s); if (o.length) { apart.push({ s, from: t.from, to: t.to, o }); await this.gather(o.map((q) => ({ t: q })), () => {}, true); order.splice(k + 1, 0, ...o); } }
         progress(0.38 + ((k + 1) / order.length) * 0.27);
       }
+      // What was cut off a line and turned out to be no other words was the line itself, half faded or in front of something bright.
+      for (const { s, from, to, o } of apart) { let a = -1, z = 1e9; for (const q of o) { const r = got.get(q), other = r && r.read.conf > 0.8 && plain(r.read.text).length > 1 && kin(r.read.text, s.read.text) < 0.6; if (q.to < s.track.from) { if (other) a = q.to; else { s.track = { ...s.track, from }; s.start = F[from].t; s.early = Math.min(s.early, s.start); } } else if (other) z = q.from; else { s.track = { ...s.track, to }; s.end = F[to].t + this.gap / 2; } } if (a >= 0 || z < 1e9) s.fence = [a, z]; }
       log('time', { read: Math.round(performance.now() - t0), worth: worth.length }); log('all', read.map((s) => [s.start.toFixed(2), s.end.toFixed(2), s.read.text, s.read.conf.toFixed(2), s.font.font, s.font.weight, s.font.fit.toFixed(2), s.look.score.toFixed(2), Math.round(s.track.box.cx), Math.round(s.track.box.cy), Math.round(s.track.box.h)].join(' | ')));
       const was = new Map(read.map((s) => [s.look, s.track.to - s.track.from + 1])); this.hold(read); const seen = tidy(read.sort((a, b) => a.track.from - b.track.from), this.o.log ? (x) => log('gone', x) : undefined);
       // Doubtful lines get a second look, at the moments where their letters stood out best; and lines that turned out to stand much longer, at
@@ -232,7 +235,7 @@ export class TextStudy {
     const v = Array.from({ length: t.to - t.from + 1 }, (_, k) => eye.plainly(t.from + k)), usual = Math.max(eye.plainly(t.ref), median(v)); if (usual < 0.35) return [];
     let a = t.ref, z = t.ref; while (a > t.from && v[a - 1 - t.from] > usual * 0.55) a--; while (z < t.to && v[z + 1 - t.from] > usual * 0.55) z++;
     const out: Track[] = []; for (const [from, to] of [[t.from, a - 1], [z + 1, t.to]]) { const hits = t.hits.filter((h) => h.i >= from && h.i <= to), gone = v.slice(from - t.from, to - t.from + 1).filter((q) => q < usual * 0.45).length; if (to >= from && hits.length && gone * 2 > to - from) { const h = hits[hits.length >> 1]; out.push({ hits, box: h.b, ref: h.i, from, to }); } }
-    if (a > t.from || z < t.to) { s.track = { ...t, from: a, to: z, hits: t.hits.filter((h) => h.i >= a && h.i <= z) }; if (!s.track.hits.length) s.track.hits = [{ i: t.ref, b: { ...t.box, score: 1 } }]; s.start = this.frames[a].t; s.end = this.frames[z].t + this.gap / 2; s.early = Math.max(s.early, s.start); s.fence = [out.some((o) => o.to < a) ? a - 1 : -1, out.some((o) => o.from > z) ? z + 1 : 1e9]; }
+    if (a > t.from || z < t.to) { s.track = { ...t, from: a, to: z, hits: t.hits.filter((h) => h.i >= a && h.i <= z) }; if (!s.track.hits.length) s.track.hits = [{ i: t.ref, b: { ...t.box, score: 1 } }]; s.start = this.frames[a].t; s.end = this.frames[z].t + this.gap / 2; s.early = Math.max(s.early, s.start); }
     return out;
   }
 
@@ -273,7 +276,7 @@ export class TextStudy {
 
   /** Lines too small to be read are left out, and that is said once for each place: a wrong word is worse than none. */
   private legible(ls: Seen[], skipped: Track[]): Seen[] {
-    ls = ls.filter((s) => s.look.hollow || s.look.edge || s.look.box || gapOf(s.look.fill, this.ground(s)) > 50); // a pattern in the ground, hardly another colour than the ground itself
+    ls = ls.filter((s) => (s.read.conf > 0.93 && s.read.known > 0.9 && plain(s.read.text).length > 7) || s.look.hollow || s.look.edge || s.look.box || gapOf(s.look.fill, this.ground(s)) > 50); // a pattern in the ground, hardly another colour than the ground itself
     const F = this.frames, tiny = Math.min(F[0].w, F[0].h) * 0.042, bad = new Set(ls.filter((s) => s.track.box.h < tiny * 1.5 && s.read.script === 'latin' && s.read.known < 0.6 && (s.font.fit < 0.45 || s.track.box.h < tiny))), near = (a: Seen, b: Seen) => a !== b && Math.min(a.end, b.end) > Math.max(a.start, b.start) && Math.abs(a.ink.cy - b.ink.cy) < tiny * 3 && Math.abs(a.ink.cx - b.ink.cx) < (a.ink.w + b.ink.w) / 2 + tiny * 3;
     // A single odd word is most likely a name. Several unreadable lines close together are small print, and take what lies between them along.
     const print = new Set([...bad].filter((s) => [...bad].filter((o) => near(s, o)).length >= 1 || s.font.fit < 0.3 || skipped.some((t) => F[t.to].t > s.start && F[t.from].t < s.end && Math.abs(t.box.cy - s.ink.cy) < tiny * 3))); for (let go = true; go;) { go = false; for (const s of ls) if (!print.has(s) && s.track.box.h < tiny * 1.5 && s.read.script === 'latin' && [...print].filter((o) => near(s, o)).length > (s.read.known > 0.8 && s.font.fit > 0.45 ? 1 : 0)) { print.add(s); go = true; } }
@@ -506,7 +509,7 @@ const tidy = (ls: Seen[], why?: (x: string) => void): Seen[] => {
   }
   // Several readings of the same length: every letter is put to the vote.
   for (const s of ls) {
-    const a = [...s.read.text], all = s.votes.filter((o) => [...o.text].length === a.length); if (gone.has(s) || all.length < 3) continue;
+    const a = [...s.read.text], all = s.votes.filter((o) => [...o.text].length === a.length); if (gone.has(s) || all.length < 3 || s.read.known > 0.95) continue;
     s.read.text = a.map((_, i) => { const n = new Map<string, number>(); for (const o of all) { const c = [...o.text][i]; n.set(c, (n.get(c) ?? 0) + o.v); } return [...n].sort((x, y) => y[1] - x[1])[0][0]; }).join('');
   }
   // An outline that several looks at the same line agree on is there, even if the best one missed it.

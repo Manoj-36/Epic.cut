@@ -61,7 +61,7 @@ export class Lexicon {
   /** The most likely words in a row of letters. */
   spell(s: Sign[]): Spelt {
     const n = s.length; if (!n) return { text: '', spaces: [], known: 0, sure: true, maybe: '' };
-    const gs = s.slice(1).map((q) => Math.max(0, q.gap)).sort((a, b) => a - b), base = gs.length ? gs[Math.floor(gs.length * 0.4)] : 0, line = base * 1.25 + 0.12;
+    const gs = s.slice(1).map((q) => Math.max(0, q.gap)).sort((a, b) => a - b), base = gs.length ? gs[Math.floor(gs.length * 0.4)] : 0, line = base * 1.25 + 0.112;
     // How strongly each gap speaks for a space: 0 is a coin toss.
     const says = s.map((q, i) => (i ? Math.max(-7, Math.min(7, (q.gap - line) / 0.032)) + (q.said ? 1.6 : -0.6) : 0));
     // Where letters clearly stand close no word can end; only a very long row without any gap is cut anyway.
@@ -74,6 +74,8 @@ export class Lexicon {
       const all = best[i] + v + gaps; if (all < best[j]) { best[j] = all; from[j] = i; word[j] = w; }
     }
     const words: string[] = [], perhaps: string[] = [], spaces: number[] = []; for (let j = n; j > 0; j = from[j]) { words.unshift(word[j]); { const e = s.slice(from[j], j), tail = /[.,!?]$/.test(e[e.length - 1].c) ? e.pop()!.c : '', m = this.has(word[j]) ? null : this.near(e); perhaps.unshift(m ? m + tail : word[j]); } if (from[j]) spaces.unshift(s[from[j]].x); }
+    // A lone dot or comma at an end is a speck.
+    for (const [at, cut] of [[words.length - 1, spaces.length - 1], [0, 0]] as const) if (words.length > 1 && !/[^.,'`•*-]/.test(words[at])) { words.splice(at, 1); perhaps.splice(at, 1); spaces.splice(cut, 1); }
     const text = words.join(' '); return { text, spaces, known: this.known(text), sure: says.every((v, i) => !i || Math.abs(v) > 1.8), maybe: perhaps.join(' ') === text ? '' : perhaps.join(' ') };
   }
 }
