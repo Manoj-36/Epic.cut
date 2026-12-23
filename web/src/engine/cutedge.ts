@@ -20,7 +20,7 @@ float at(vec2 p){ float a=one(u_a,u_ra,p); return u_k>0.?mix(a,one(u_b,u_rb,p),u
 void main(){
   float m=at(uv), g=m;
   if(u_grow!=0.) for(int i=0;i<12;i++){ float a=float(i)*.5236, r=i%2==0?1.:.55; float v=at(uv+vec2(cos(a),sin(a))*r*abs(u_grow)*u_px); g=u_grow>0.?max(g,v):min(g,v); }
-  o=vec4(m,g,m,1);
+  o=vec4(m,g,0,1);
 }`;
 
 const TURN = `uniform float u_rot; vec2 R(vec2 q){ return u_rot<.5?q:u_rot<1.5?vec2(q.y,1.-q.x):u_rot<2.5?1.-q:vec2(1.-q.y,q.x); }
@@ -39,15 +39,18 @@ void main(){
 const LIKE = `
 /** The outline as seen by the pixels around that look like this one. */
 float like(vec2 p,vec3 c,vec2 reach){ float w=1., v=texture(u_line,p).r; for(int i=0;i<N;i++){ float a=float(i)*2.39996, r=sqrt((float(i)+.5)/float(N)); vec2 d=vec2(cos(a),sin(a))*r*reach; vec3 e=pic(p+d)-c; float g=exp(-dot(e,e)*100.-r*r*.7); w+=g; v+=g*texture(u_line,p+d).r; } return v/w; }`;
-/** u_cell: one cell of the outline. Red comes out three times as steep. */
+/** u_cell: one cell of the outline. Red comes out three times as steep, blue says where the thing is thin. */
 export const CUT_MEND = `${HEAD}
 #define N 16
 out vec4 o; ${TURN} uniform vec2 u_cell; ${LIKE}
 void main(){
   vec4 k=texture(u_line,uv); float lo=k.r, hi=k.r;
   for(int i=0;i<8;i++){ float a=float(i)*.7854; float v=texture(u_line,uv+vec2(cos(a),sin(a))*u_cell*1.6).r; lo=min(lo,v); hi=max(hi,v); }
-  float v=hi<.03?0.:lo>.97?1.:clamp((mix(like(uv,pic(uv),u_cell*2.),k.r,.25)-.5)*3.+.5,0.,1.);
-  o=vec4(v,k.g,k.r,1);
+  if(hi<.03||lo>.97){ o=vec4(step(.5,k.r),k.g,0,1); return; }
+  // A thing hardly wider than a cell, a stick or a finger, has more ground than itself around it. There the outline is believed.
+  float all=k.r; for(int i=0;i<12;i++){ float a=float(i)*.5236; all+=texture(u_line,uv+vec2(cos(a),sin(a))*u_cell*(i%2==0?2.:1.)).r; }
+  float thin=(1.-smoothstep(.26,.4,all/13.))*smoothstep(.3,.5,k.r);
+  o=vec4(clamp((mix(like(uv,pic(uv),u_cell*2.),k.r,.25+.7*thin)-.5)*3.+.5,0.,1.),k.g,thin,1);
 }`;
 
 /** u_line: what MEND made. u_cell: one cell of the outline, u_fine: a pixel of the picture, u_edge: soft, grow, clean. */
@@ -61,13 +64,13 @@ void main(){
   for(int i=0;i<8;i++){ float a=float(i)*.7854; float v=texture(u_line,uv+vec2(cos(a),sin(a))*u_cell*(i%2==0?1.:.5)).r; lo=min(lo,v); hi=max(hi,v); }
   float s=max(0.,u_edge.x-.15)/.85, al=k.r; vec3 own=c;
   if(hi>.02&&lo<.98){
-    float v=like(uv,c,u_cell*.7), steep=max(1.,.667*u_cell.y/u_fine.y/mix(1.2,3.2,min(1.,u_edge.x/.3)));
+    float v=mix(like(uv,c,u_cell*.7),k.r,k.b*.8), steep=max(1.,.667*u_cell.y/u_fine.y/mix(1.2,3.2,min(1.,u_edge.x/.3)));
     al=clamp((v-.5)*steep+.5,0.,1.);
     vec4 F=near(u_f,uv), B=near(u_b,uv);
     if(F.a>.3&&B.a>.3){
       vec3 d=F.rgb-B.rgb; float dd=dot(d,d), q=clamp(dot(c-B.rgb,d)/max(dd,1e-4),0.,1.), off=distance(c,B.rgb+d*q), sure=smoothstep(.02,.12,dd)*(1.-smoothstep(.06,.16,off));
       // Where object and ground differ clearly, a pixel's colour says how much of each is in it: hair, blur of movement.
-      al=mix(al,clamp(smoothstep(.1,.9,q),smoothstep(.7,.95,v),smoothstep(.05,.3,v)),sure*smoothstep(.1,.35,dd)*.6);
+      al=mix(al,clamp(smoothstep(.1,.9,q),smoothstep(.7,.95,v),smoothstep(.05,.3,v)),sure*smoothstep(.1,.35,dd)*.6*(1.-k.b));
       vec3 bare=clamp((c-(1.-al)*B.rgb)/max(al,.25),0.,1.); own=mix(c,mix(F.rgb,bare,smoothstep(.3,.9,al)),max(sure,.35*(1.-al)));
       // Light from the ground also spills over the rim itself.
       own=mix(own,min(own,max(F.rgb,vec3(0))),.5*sure*(1.-smoothstep(.55,1.,lo)));

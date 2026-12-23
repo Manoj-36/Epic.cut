@@ -36,7 +36,7 @@ export const need = (again = false) => { if (again || !fs.existsSync(file)) make
 if (process.argv[1] === fileURLToPath(import.meta.url)) { need(process.argv.includes('--again')); console.log(file, fs.statSync(file).size); }
 /** The true outline as a file, on cells of `cell` pixels, for tests that need no model. */
 export const outline = async (dur = DUR, cell = 9, fps = 30) => {
-  const { packCells, packMatte } = await import('../../src/engine/matte.ts'), pics = [], w = Math.ceil(620 / cell), h = Math.ceil(780 / cell);
-  for (let k = 0; k <= dur * fps; k++) { const t = k / fps, q = pose(t), c = new Uint8Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) c[y * w + x] = Math.max(0, Math.min(255, (0.5 - inside(q, 50 + (x + 0.5) * cell, 280 + (y + 0.5) * cell) / (2 * cell)) * 255)); pics.push({ t, rect: [50, 280, w * cell, h * cell], w, h, bytes: packCells(c, w, h) }); }
+  const { packCells, packMatte } = await import('../../src/engine/matte.ts'), pics = [], w = Math.ceil(690 / cell), h = Math.ceil(780 / cell);
+  for (let k = 0; k <= dur * fps; k++) { const t = k / fps, q = pose(t), c = new Uint8Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) c[y * w + x] = Math.max(0, Math.min(255, (0.5 - inside(q, 15 + (x + 0.5) * cell, 280 + (y + 0.5) * cell) / (2 * cell)) * 255)); pics.push({ t, rect: [15, 280, w * cell, h * cell], w, h, bytes: packCells(c, w, h) }); }
   return Buffer.from(await packMatte(W, H, pics).arrayBuffer());
 };
