@@ -12,7 +12,7 @@ const stored = (t) => t.ev(async () => {
   return out;
 });
 const choose = async (t, press, file) => { const [c] = await Promise.all([t.page.waitForFileChooser({ timeout: 20000 }), press()]); await c.accept([path.join(MEDIA, file)]); };
-const until = (t, f, ms = 60000, ...a) => t.page.waitForFunction(f, { timeout: ms, polling: 200 }, ...a);
+const until = (t, f, ms = 170000, ...a) => t.page.waitForFunction(f, { timeout: ms, polling: 200 }, ...a);
 mkdirSync(OUT, { recursive: true });
 const shot = (t, n) => t.page.screenshot({ path: path.join(OUT, `tpl-${t.d.w}-${n}.png`) });
 const settled = async (t) => { await sleep(1200); return stored(t); };

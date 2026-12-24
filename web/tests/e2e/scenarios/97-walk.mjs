@@ -24,7 +24,7 @@ export default {
   },
   async sidewaysBar(t) {
     if (!t.d.touch) skip('phones only'); await ready(t); await t.page.setViewport({ width: Math.max(640, t.d.h), height: t.d.w, deviceScaleFactor: t.d.dpr, hasTouch: true, isMobile: true }); await sleep(700);
-    const over = await t.ev(() => { const box = (q) => document.querySelector(q)?.getBoundingClientRect(), a = box('.tp-time'), b = box('.tp-play'); return a && b ? a.right - b.left : null; }); t.check('the time stays clear of the play button', over !== null && over <= 0, over);
+    const over = await t.ev(() => { const box = (q) => document.querySelector(q)?.getBoundingClientRect(), a = box('.tp-time'), b = box('.tp-play'); return a && b ? Math.min(a.right - b.left, b.right - a.left, a.bottom - b.top, b.bottom - a.top) : null; }); t.check('the time stays clear of the play button', over !== null && over <= 0, over);
   },
   async leavingClosesThePanel(t) { if (!t.d.touch) skip('phones only'); await ready(t); await tool(t, 'Audio'); await t.ev(() => document.querySelector('[aria-label="All projects"]').click()); await sleep(300); t.check('no panel waits for the next visit', (await t.ev(() => epic.get().sheet)) === null); },
   /** With no room left the file works, the sign says it is not kept, and it is kept once there is room. */

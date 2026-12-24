@@ -511,7 +511,7 @@ export class TimelineView {
       case 'marker': this.seek(get().project.markers[h.i]); break;
       case 'chip': { const { id, kind } = h.row, what = h.what; tick(); edit((p) => { const t = p.tracks.find((q) => q.id === id)!; if (what === 'lock') t.locked = !t.locked; else if (kind === 'main' || kind === 'audio') t.muted = !t.muted; else t.hidden = !t.hidden; }); break; }
       case 'start': this.hooks.addMedia(); break;
-      case 'lane': set({ sheet: h.what, panel: h.what, ...(h.what === 'text' ? { texts: false } : {}) }); break;
+      case 'lane': { const w = h.what; setTimeout(() => set({ sheet: w, panel: w, ...(w === 'text' ? { texts: false } : {}) }), 80); break; } // after the click that follows a touch, or it would press what the sheet puts under the finger
       case 'ruler': this.seek(this.T(x)); break;
       case 'empty': if (!g.add) { if (get().sel.length) { const s = get().sheet; set({ sel: [], sheet: s?.startsWith('i:') ? null : s }); } if (mouse) this.seek(Math.max(0, this.T(x))); }
     }

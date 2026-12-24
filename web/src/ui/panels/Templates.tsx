@@ -47,7 +47,6 @@ export const Templates = () => {
   return (
     <div className="fx fx-templates">
       {filling && <Fill />}
-      <Section title="Match edit"><p className="fx-small">Pick a video you love and add your own clips. The whole edit is done for you.</p><div className="fx-acts"><Btn icon="copy" onClick={openCopy}>Match an edit step by step</Btn></div></Section>
       <Section title="Create a template"><p className="fx-small">Choose a finished video. You get its edit, ready for your own clips.</p>{!copying && <Maker />}</Section>
       <Section title="Use a template">
         <div className="fx-chips"><Chips value={group} onChange={(g) => { setGroup(g); setOpen(null); }} items={[{ id: 'all', name: 'All' }, { id: 'mine', name: `Mine${mine.length ? ` ${mine.length}` : ''}` }, ...groups.map((g) => ({ id: g, name: g }))]} /></div>
@@ -56,6 +55,7 @@ export const Templates = () => {
         {!list.length && <p className="fx-note">Nothing here yet. Study a video, or save the edit you are working on.</p>}
         <div className="fx-acts"><Btn icon="star" disabled={!edited} onClick={() => void saveEdit().then((t) => { keep(t); setGroup('mine'); })}>Save this edit</Btn><FileBtn accept=".json,application/json" icon="upload" onFiles={(f) => void load(f)}>Open a template file</FileBtn></div>
       </Section>
+      <Section title="Match edit"><p className="fx-small">Pick a video you love and add your own clips. The whole edit is done for you.</p><div className="fx-acts"><Btn icon="copy" onClick={openCopy}>Match an edit step by step</Btn></div></Section>
       <AutoTools />
       <Learned />
     </div>
