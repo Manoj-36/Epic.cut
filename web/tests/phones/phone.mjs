@@ -15,18 +15,18 @@ const late = (p, ms, what) => { let k; return Promise.race([p, new Promise((_, n
 
 // ---------- Chrome on Android ----------
 const android = async () => {
-  const adb = (...a) => run('adb', a, { maxBuffer: 1e8, encoding: 'buffer' }).then((r) => r.stdout), DEV = 'http://127.0.0.1:9222';
+  const adb = async (...a) => { for (let i = 0; ; i++) { try { return (await run('adb', a, { maxBuffer: 1e8, encoding: 'buffer', timeout: 60000 })).stdout; } catch (e) { if (i > 5 || !/offline|not found|no devices|timed|SIGTERM/i.test(String(e.message) + e.signal)) throw e; await sleep(5000); } } }, DEV = 'http://127.0.0.1:9222';
   let ws, no = 0, wait = new Map();
   const cdp = (method, params = {}) => new Promise((ok, bad) => { if (ws?.readyState !== 1) { bad(new Error('the phone browser is gone')); return; } const id = ++no; wait.set(id, [ok, bad]); ws.send(JSON.stringify({ id, method, params })); });
   const connect = async () => {
-    for (let i = 0; i < 60; i++) { try { const l = await (await fetch(`${DEV}/json`)).json(), p = l.find((x) => x.type === 'page' && x.webSocketDebuggerUrl); if (p) { ws = new WebSocket(p.webSocketDebuggerUrl); await new Promise((ok, bad) => { ws.onopen = ok; ws.onerror = bad; }); break; } } catch { /* not up yet */ } await sleep(1000); }
+    ws = null; for (let i = 0; i < 60; i++) { try { const l = await (await fetch(`${DEV}/json`)).json(), p = l.find((x) => x.type === 'page' && x.webSocketDebuggerUrl); if (p) { ws = new WebSocket(p.webSocketDebuggerUrl); await new Promise((ok, bad) => { ws.onopen = ok; ws.onerror = bad; }); break; } } catch { /* not up yet */ } await sleep(1000); }
     if (ws?.readyState !== 1) throw new Error('Chrome on the phone does not answer');
     ws.onmessage = (m) => { const d = JSON.parse(m.data), w = wait.get(d.id); if (!w) return; wait.delete(d.id); if (d.error) w[1](new Error(d.error.message)); else w[0](d.result); };
     ws.onclose = () => { for (const [, bad] of wait.values()) bad(new Error('the page on the phone went away')); wait = new Map(); };
     await cdp('Page.enable'); await cdp('Runtime.enable');
   };
-  const launch = async () => { await adb('shell', 'am', 'force-stop', 'com.android.chrome'); await sleep(500); await adb('shell', 'am', 'start', '-n', 'com.android.chrome/com.google.android.apps.chrome.Main', '-a', 'android.intent.action.VIEW', '-d', `http://127.0.0.1:${PORT}/__blank`); await sleep(2500); await connect(); };
-  await adb('reverse', `tcp:${PORT}`, `tcp:${PORT}`); await adb('forward', 'tcp:9222', 'localabstract:chrome_devtools_remote'); await launch();
+  const launch = async () => { await adb('shell', 'input', 'keyevent', 'KEYCODE_HOME'); await sleep(2500); await adb('shell', 'am', 'force-stop', 'com.android.chrome'); await sleep(500); /* as a person does: leave it, then close it */ await adb('reverse', `tcp:${PORT}`, `tcp:${PORT}`); await adb('forward', 'tcp:9222', 'localabstract:chrome_devtools_remote'); await adb('shell', 'am', 'start', '-n', 'com.android.chrome/com.google.android.apps.chrome.Main', '-a', 'android.intent.action.VIEW', '-d', `http://127.0.0.1:${PORT}/__blank`); await sleep(2500); await connect(); };
+  await launch();
   const touch = (type, pts) => cdp('Input.dispatchTouchEvent', { type, touchPoints: pts });
   return {
     async eval(c, ms) { const r = await late(cdp('Runtime.evaluate', { expression: wrap(c), awaitPromise: true, returnByValue: true, userGesture: false }), ms, 'script'); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text); return open(r.result.value); },

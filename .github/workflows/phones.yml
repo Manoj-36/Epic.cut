@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy: { fail-fast: false, matrix: { p: "${{ fromJSON(needs.plan.outputs.android) }}" } }
-    env: { EPIC_PHONE: android, EPIC_OUT: "${{ github.workspace }}/out", SITE: "${{ github.workspace }}/site/site", SHORT: "${{ matrix.p.short }}", FILTER: "${{ matrix.p.filter }}", LIMIT: "${{ matrix.p.limit }}" }
+    env: { EPIC_PHONE: android, EPIC_OUT: "${{ github.workspace }}/out", SITE: "${{ github.workspace }}/site/site", SHORT: "${{ matrix.p.short }}", WALK: "${{ matrix.p.walk }}", FILTER: "${{ matrix.p.filter }}", LIMIT: "${{ matrix.p.limit }}" }
     steps:
       - run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift # room for the phone on the borrowed computer
       - uses: actions/checkout@v4
@@ -46,7 +46,7 @@ jobs:
     runs-on: ${{ matrix.p.mac }}
     timeout-minutes: 35
     strategy: { fail-fast: false, matrix: { p: "${{ fromJSON(needs.plan.outputs.ios) }}" } }
-    env: { EPIC_PHONE: ios, EPIC_OUT: "${{ github.workspace }}/out", SITE: "${{ github.workspace }}/site/site", SHORT: "${{ matrix.p.short }}", FILTER: "${{ matrix.p.filter }}", LIMIT: "${{ matrix.p.limit }}" }
+    env: { EPIC_PHONE: ios, EPIC_OUT: "${{ github.workspace }}/out", SITE: "${{ github.workspace }}/site/site", SHORT: "${{ matrix.p.short }}", WALK: "${{ matrix.p.walk }}", FILTER: "${{ matrix.p.filter }}", LIMIT: "${{ matrix.p.limit }}" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
