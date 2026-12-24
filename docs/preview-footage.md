@@ -36,7 +36,9 @@ A whole person walking or dancing, a night street, food being made, all filmed. 
 2. `node tools/previews_pack.mjs OUT` packs the outlines the way the app keeps them.
 3. `EPIC_MEDIA=OUT node tools/previews.mjs [--only=effect-aura]` with the development server running: the app's own engine draws the real effect, filter or transition into `public/previews`. What is drawn on which shot: `tools/previews.json`.
 
-A loop is one WebP of 22 pictures, 144 by 180, 6 in a row, 1.8 s; and one still.
+A loop is one WebP of 22 pictures, 144 by 180, 6 in a row, 1.8 s, at most 40 KB (busy pictures get a coarser grain); and one still of 2 to 8 KB. The first twelve weigh 0.5 MB together.
+
+Weak in the first batch: the three effects on people show head and shoulders, not a whole body; the photos only drift; two people and seven photos will repeat too often once all 342 looks have a loop, so more footage is needed first. A filter with a ready loop no longer shows the user's own clip in its tile, as the others do: decide which of the two is better before more filters are drawn.
 
 ## How they play (`ui/panels/fx/loops.ts`)
 The still comes when its tile is near the screen, the loop only when it is about to play. With a mouse the tile under it plays; on a touch screen those in sight, four at once, two on a weak phone. No video decoder is used, a step is one `drawImage`. While the big preview plays, and when the system asks for less motion, the tiles stand still. The service worker keeps the files, so they work offline. If a file cannot be read, the live picture takes over. Test: `tests/e2e/scenarios/37-picker-loops.mjs`.

@@ -29,9 +29,11 @@ export default {
     // What the loops cost: time spent on drawing their steps, and the pace of the screen with them against the same screen when they rest.
     const pace = (ms) => t.ev(async (ms) => { const d = []; let last = performance.now(); const end = last + ms; while (last < end) { await new Promise(requestAnimationFrame); const n = performance.now(); d.push(n - last); last = n; } d.sort((x, y) => x - y); return { mid: d[d.length >> 1], late: d[Math.floor(d.length * 0.95)], frames: d.length }; }, ms);
     await t.ev(() => { const P = CanvasRenderingContext2D.prototype, was = P.drawImage; globalThis.__draws = []; P.drawImage = function (...a) { if (!this.canvas.dataset?.loop) return was.apply(this, a); const n = performance.now(); was.apply(this, a); __draws.push(performance.now() - n); }; });
-    if (!t.d.touch) await t.page.mouse.move(l[0].x, l[0].y);
-    await wait(2500); const on = await pace(4000), draws = await t.ev(() => __draws.splice(0).sort((x, y) => x - y)); await motion('reduce'); await t.page.mouse.move(2, 2); await show('effect', 'effects', 'Lens'); await show('effect', 'effects', 'Clones'); await wait(2500); const off = await pace(4000);
-    t.measure('pace', { on, off, steps: draws.length, stepMs: draws[draws.length >> 1] }); t.check('a step of a loop costs next to nothing', draws.length > 3 && draws[draws.length >> 1] < 4, draws.slice(-5)); t.check('the screen moves as well as without them', on.mid <= off.mid * 1.5 + 17, { on, off });
+    // The live pictures of the other tiles are drawn first, and that takes a weak phone some seconds: wait for quiet, then measure without, with, and without the loops.
+    await motion('reduce'); let off = await pace(1500); for (let i = 0; i < 20 && off.late > 60; i++) off = await pace(1500);
+    off = await pace(3000); await t.ev(() => { __draws.length = 0; }); await motion('no-preference'); if (!t.d.touch) await t.page.mouse.move(l[0].x, l[0].y);
+    await wait(2000); const on = await pace(4000), draws = await t.ev(() => __draws.splice(0).sort((x, y) => x - y)); await motion('reduce'); await t.page.mouse.move(2, 2); await wait(500); const after = await pace(3000);
+    t.measure('pace', { off, on, after, steps: draws.length, stepMs: draws[draws.length >> 1] }); t.check('a step of a loop costs next to nothing', draws.length > 3 && draws[draws.length >> 1] < 4, draws.slice(-5)); t.check('the screen moves as well as without them', on.mid <= Math.max(off.mid, after.mid) * 1.5 + 17, { off, on, after });
     got.length = 0;
     await show('trans', 'transitions', 'Camera'); await wait(500); l = await tiles(); t.check('with less motion asked for only stills show', l.length >= 1 && l.every((x) => !x.step) && !got.some(([, k]) => k === 'loop'), { l, got });
   },
