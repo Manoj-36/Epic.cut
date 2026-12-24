@@ -66,7 +66,7 @@ The pictures between two looks change nothing that comes later, so with helpers 
 | before | 84.7 | 93.6 | 99.7 | 90.9 | 94.9 | 97.2 | 88.3 | 93.1 | 68.8 |
 | now | 84.9 | 94.6 | 98.3 | 85.6 | 94.9 | 96.0 | 88.3 | 93.6 | 75.1 |
 
-At 12 s the model itself takes a strip of ground beside a quickly moving calf into both looks around that moment, so nothing notices it; with the looks one picture earlier or later the same moment scores 94.4. One moment moves by up to ten points with the place of the looks: judge several stretches. Against an outline for which every picture was looked at (0 to 4.7 s, 71 pictures) the mean is 94.5 before and 96.6 now, the worst twentieth 88.8 and 91.5. That outline was made by the new code, which favours it a little.
+At 12 s the model itself takes a strip of ground beside a quickly moving calf into both looks around that moment, so nothing notices it; with the looks placed a little differently (one worker, a look one picture away) the same moment scored 94.4. One moment moves by up to ten points with the place of the looks: judge several stretches. Against an outline for which every picture was looked at (0 to 4.7 s, 71 pictures) the mean is 94.5 before and 96.6 now, the worst twentieth 88.8 and 91.5. That outline was made by the new code, which favours it a little.
 
 **The first outline.** The model is loaded while the person finder still looks. A frame no longer costs a look at the whole picture first.
 
