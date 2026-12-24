@@ -1,0 +1,80 @@
+[
+ {
+  "id": "99-phone/closeAndOpen",
+  "device": "iphone-se-b",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited too long for the sign that it is saved: [[],null,[]]",
+  "console": [],
+  "seconds": 46.116
+ },
+ {
+  "id": "99-phone/follow",
+  "device": "iphone-se-b",
+  "checks": [
+   {
+    "name": "the glasses stay on the eyes",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms to find the face, files included": 2741,
+   "ms for 5 s of video": 9822,
+   "distance from the eyes, of 512 (typical, worst)": [
+    10.2,
+    11.6
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 26.405
+ },
+ {
+  "id": "99-phone/exportIt",
+  "device": "iphone-se-b",
+  "checks": [
+   {
+    "name": "H.264 where the phone can write it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a whole video with sound comes out",
+    "ok": true,
+    "detail": [
+     [
+      "h264",
+      "60"
+     ],
+     [
+      "aac",
+      "94"
+     ]
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "told about the format": {
+    "codec": "avc",
+    "toasts": []
+   },
+   "ms for 2 s": 3357,
+   "kind of picture": "h264"
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 10.73
+ }
+]
