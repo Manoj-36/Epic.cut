@@ -7,7 +7,7 @@ const load = async (t, p) => { await t.ev(() => epic.player.resize(120, 120)); a
 const dirs = fs.readdirSync(new URL('../../../src/fonts/', import.meta.url)), slug = (n) => n.toLowerCase().replaceAll(' ', '-');
 const ALL = catalog.FONTS.map((f) => f.id).filter((n) => dirs.includes(slug(n))), KN = ALL.filter((n) => catalog.HAS_KANNADA.test(n)), JOINED = 'ಕ್ಷ ಸ್ತ್ರೀ ಕ್ಕೆ ಜ್ಞ ರ್ಕ';
 const scene = (font, words, more = {}, W = 640, H = 200) => { const p = project([], W, H); p.bg.color = '#204060'; const c = text(p, words, { dur: 3, ...more }, { font, size: 64, shadow: 0 }); return [p, c]; };
-const asked = (t) => t.ev(() => performance.getEntriesByType('resource').map((r) => r.name).filter((n) => /more-[^/]*woff2/.test(n)).length);
+const asked = (t) => t.ev(() => performance.getEntriesByType('resource').map((r) => r.name).filter((n) => /more-[^/]*woff2$/.test(n)).length);
 /** How far the engine's picture is from the same words drawn by the page with this font alone, and from Geist, on points with ink. Waits for the font. */
 const near = (t, font, words) => t.ev(async (font, words) => {
   const own = (list) => { const c = new OffscreenCanvas(640, 200), x = c.getContext('2d'); x.fillStyle = '#204060'; x.fillRect(0, 0, 640, 200); x.textRendering = 'geometricPrecision'; x.font = `700 64px ${list}`; const m = x.measureText('Hg'); x.fillStyle = '#fff'; x.fillText(words, 320 - x.measureText(words).width / 2, 100 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2); return x.getImageData(0, 0, 640, 200).data; };
@@ -16,12 +16,16 @@ const near = (t, font, words) => t.ev(async (font, words) => {
   return { off: +d.toFixed(1), geist: +g.toFixed(1) };
 }, font, words);
 
+const own = (list) => async (t) => {
+    const got = {}; for (const f of list()) { const say = KN.includes(f) ? JOINED : 'Hills & 25'; const [q, c] = scene(f, say); await load(t, q); await t.ev((id) => epic.select(id), c.id); got[f] = await near(t, f, say); }
+    const bad = Object.entries(got).filter(([, v]) => v.off > 6 || v.geist < 8); t.check(`${list().length} fonts are drawn with their own letters`, !bad.length, bad); t.measure('off', Math.max(...Object.values(got).map((v) => v.off)));
+};
+const LATIN = ALL.filter((n) => !KN.includes(n));
 export default {
-  async all(t) {
+  latin1: own(() => LATIN.slice(0, 9)), latin2: own(() => LATIN.slice(9, 18)), latin3: own(() => LATIN.slice(18)), kannada: own(() => KN),
+  async wanted(t) {
     t.check('every folder of fonts is in the list', dirs.length === ALL.length, [dirs.length, ALL.length]);
     const [p] = scene('Geist', 'Hello'); await load(t, p); await sleep(500); t.check('nothing is fetched before it is wanted', (await asked(t)) === 0, await asked(t));
-    const got = {}; for (const f of ALL) { const say = KN.includes(f) ? JOINED : 'Hills & 25'; const [q, c] = scene(f, say); await load(t, q); await t.ev((id) => epic.select(id), c.id); got[f] = await near(t, f, say); }
-    const bad = Object.entries(got).filter(([, v]) => v.off > 6 || v.geist < 8); t.check(`${ALL.length} fonts are drawn with their own letters`, !bad.length, bad); t.measure('off', Math.max(...Object.values(got).map((v) => v.off)));
   },
   async joined(t) {
     const bad = []; for (const f of KN) { const [p, c] = scene(f, JOINED); await load(t, p); await near(t, f, JOINED); await t.ev(async () => { globalThis.__r = await T.pixels(1, 640, 200); });
