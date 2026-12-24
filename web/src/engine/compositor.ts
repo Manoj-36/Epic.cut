@@ -804,7 +804,7 @@ export class Compositor {
     const matte = c.cutout && c.matte ? this.mattes.get(c.matte) : undefined, shownX = (this.big * Math.abs(w * po.sx)) / (dw * Math.max(0.05, 1 - c.crop.l - c.crop.r)), shownY = (this.big * Math.abs(h * po.sy)) / (dh * Math.max(0.05, 1 - c.crop.t - c.crop.b)), shown = Math.max(shownX, shownY);
     const need = c.effectAmount > 0 ? needOf(c.effect) : undefined, likes = c.effectAmount > 0 && LIKES_CUT.has(c.effect) && !!(c.matte || c.cutout || c.quickCut), wears = need === 'cut' || likes, mine = c.matte ? this.mattes.get(c.matte) : undefined;
     const line = matte || (wears && mine) ? this.outline(c, mine!, tex, pic, t, dw, dh, shown) : (c.cutout || (wears && c.quickCut)) && !c.matte && this.cutout ? this.segment(c, tex, pic, t, dw, dh, shown) : null, cut = c.cutout ? line : null;
-    const time = t - c.start; let near = nearness(Math.min(shownX, shownY));
+    const time = t - c.start; let near = this.care ? nearness(Math.min(shownX, shownY)) : 0; // a weak phone draws plainly while it plays, finely when it stands and in the file
     if (!pic.more?.length) tex = this.smaller(c.id, tex, pic.key, turned ? shownY : shownX, turned ? shownX : shownY);
     if (pic.more?.length) {
       const more = pic.more, base = tex, s = Math.min(1, Math.max(1920, W, H) / Math.max(pic.w, pic.h), Math.max(Math.abs(w * po.sx), Math.abs(h * po.sy)) / (Math.max(pic.w, pic.h) * Math.max(0.05, 1 - Math.max(c.crop.l + c.crop.r, c.crop.t + c.crop.b))));
@@ -820,7 +820,7 @@ export class Compositor {
       this.into(f, [0, 0, 0, 0]);
       this.gl.disable(this.gl.BLEND);
       const bare = { ...c, adjust: ZERO, grade: undefined, blend: 'normal' as const, filter: '', mask: { ...c.mask, shape: 'none' as const } };
-      this.layer(tex, bare, { ...po, cx: 0.5, cy: 0.5, sx: 1, sy: 1, rot: 0, opacity: 1, reveal: [0, 0, 1, 1] }, f.w, f.h, f.w, f.h, time, { rotation, cut, near: nearness(Math.min(shownX, shownY) * s) });
+      this.layer(tex, bare, { ...po, cx: 0.5, cy: 0.5, sx: 1, sy: 1, rot: 0, opacity: 1, reveal: [0, 0, 1, 1] }, f.w, f.h, f.w, f.h, time, { rotation, cut, near: this.care ? nearness(Math.min(shownX, shownY) * s) : 0 });
       const raw = tex; tex = f; near = 0; rotation = 0; usedCut = null;
       if (fx) {
         let on: Rider | null = null; const at = c.kind === 'image' ? time : pic.at ?? sourceTime(c, t);

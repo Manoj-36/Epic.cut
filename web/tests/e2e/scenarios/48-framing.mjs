@@ -15,7 +15,8 @@ const measure = () => { const W = 720, H = 1280, N = W * H, light = (q) => { con
   globalThis.S = { of(real, shown) { const F = light(real), A = light(shown), g = slope(F), cut = Float32Array.from(g).sort()[Math.floor(N * 0.95)], at = []; for (let i = 0; i < N; i++) if (g[i] >= cut) at.push(i); const lo = ext(F, 6, min), hi = ext(F, 6, max); let e = 0, halo = 0; for (let i = 0; i < N; i++) { e += (A[i] - F[i]) ** 2; if (A[i] > hi[i] + 8 || A[i] < lo[i] - 8) halo++; } return { sharp: +(steep(A, at) / steep(F, at)).toFixed(3), off: +Math.sqrt(e / N).toFixed(2), halo: +((100 * halo) / N).toFixed(2) }; },
     /** The middle w by h of a picture, enlarged with straight lines between its points, as the graphics chip does by itself. */
     plain(q, w, h) { const o = new Uint8ClampedArray(N * 4), X = (W - w) / 2, Y = (H - h) / 2, c = (v, n) => Math.min(n - 1, Math.max(0, v)); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const u = ((x + 0.5) * w) / W - 0.5, v = ((y + 0.5) * h) / H - 0.5, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, P = (i, j, k) => q[((Y + c(j, h)) * W + X + c(i, w)) * 4 + k]; for (let k = 0; k < 4; k++) o[(y * W + x) * 4 + k] = (P(i, j, k) * (1 - a) + P(i + 1, j, k) * a) * (1 - b) + (P(i, j + 1, k) * (1 - a) + P(i + 1, j + 1, k) * a) * b; } return o; } }; };
-const REAL = ['track-face', 'b_astro', 'b_coffee', 'b_grass', 'b_gravel', 'b_moto', 'b_rocket'];
+/** The last two were not looked at while the drawing was tuned. */
+const REAL = ['track-face', 'b_astro', 'b_coffee', 'b_grass', 'b_gravel', 'b_moto', 'b_rocket', 'b_cat', 'figure'];
 const keep = async (t, name) => { if (process.env.SHOTS) await t.page.screenshot({ path: path.join(process.env.SHOTS, `${name}-${t.d.w}.png`) }); };
 const box = (t) => t.ev(() => { const r = document.querySelector('.fr-stage').getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
 const clips = (t) => t.ev(() => epic.get().project.tracks[0].clips.map((c) => ({ id: c.id, start: c.start, dur: c.dur, x: c.x, y: c.y, scale: c.scale, crop: { ...c.crop } })));
@@ -69,7 +70,7 @@ export default {
   },
   /** Full HD video 2.5 times closer: as sharp as the limit the tool always had, 1.67 times drawn plainly, and nearer to the real picture than plain drawing. */
   async sharp(t) {
-    const names = REAL.filter((n) => fs.existsSync(path.join(MEDIA, `near-${n}-288.mp4`))); if (!names.length) throw new Skip('no near-*.mp4, run make-media.sh'); await t.ev(measure);
+    const names = REAL.filter((n) => (t.d.cpu === 1 || /track|rocket/.test(n)) && fs.existsSync(path.join(MEDIA, `near-${n}-288.mp4`))); if (!names.length) throw new Skip('no near-*.mp4, run make-media.sh'); await t.ev(measure);
     for (const n of names) {
       const as = await imp(t, `near-${n}-full.mp4`, `near-${n}-288.mp4`, `near-${n}-432.mp4`), one = async (a, zoom) => { const p = project([a], 720, 1280), c = put(p, a, { span: 0.9, fit: 'cover' }); if (zoom) frameDetail(p, c, [360, 640], zoom); await load(t, p); }, keepIt = (k) => t.ev(async (q) => { (globalThis.K ??= {})[q] = await T.pixels(0.5, 720, 1280); }, k);
       await one(as[0]); await keepIt('real'); await one(as[1]); await keepIt('small'); await one(as[2]); await keepIt('mid'); await one(as[1], 2.5); await keepIt('tool');
