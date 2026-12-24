@@ -75,6 +75,9 @@ export const align = (rows: Float32Array[], ids: number[], blank: number): { fro
   return out;
 };
 
+/** Letters per second of sound below which a piece holds no speech. People say five to ten. */
+const SLOWEST = 0.7;
+
 export class Ctc implements Hearing {
   batch: number;
   private g: Graphs; private m: CtcModel; private vocab: Map<number, string>; private guide?: Guide; private sense?: Sense; private drop: Set<string>;
@@ -167,6 +170,8 @@ export class Ctc implements Hearing {
     });
     // Marks alone are no words. A full stop belongs to the word before; an apostrophe out of nowhere, as sound without speech brings, to none.
     for (let i = ws.length - 1; i >= 0; i--) if (!/[\p{L}\p{N}]/u.test(ws[i].text)) { if (i && /^[.,?!।]+$/.test(ws[i].text)) ws[i - 1].text += ws[i].text; ws.splice(i, 1); }
+    // Music, birds and steps now and then leave a letter or two over many seconds. Nobody speaks that slowly.
+    if (ws.reduce((n, w) => n + letters(w.text).length, 0) < SLOWEST * p.runs.reduce((n, [a, b]) => n + b - a, 0)) return [];
     // CTC marks the moment a letter is certain, not how long it lasts, so a word is given time by its length, up to the next.
     const out = ws.map((w): Word => ({ text: w.text.normalize('NFC'), start: w.from * ctc.frame, end: Math.max(w.to * ctc.frame, w.from * ctc.frame + 0.07 * letters(w.text).length), p: Math.exp(w.lp / w.n) }));
     return snap(out.map((w, i) => ({ ...w, end: Math.min(w.end, out[i + 1]?.start ?? p.x.length / RATE) })), p.runs);

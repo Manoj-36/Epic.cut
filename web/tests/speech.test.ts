@@ -153,6 +153,10 @@ describe('searches', () => {
     const h = new Ctc({ tight: false } as Graphs, { ...CTC, ctc: { blank: 0, space: ' ', frame: 0.02, own: true } }, new Map(vocab.map((v, i) => [i, v])), 'kn'), p: Piece = { x: new Float32Array(9 * 320), at: 0, from: 0, to: 0.18, runs: [[0, 0.18]], open: false }, rows = h.rows(t, [9, 9], p, 'kn');
     expect(h.read(rows, greedy(rows, 0), p).map((w) => w.text).join(' ')).toBe('ನಮ ಮನ');
   });
+  it('takes a letter in many seconds of sound for no speech, and a short answer for speech', () => {
+    const h = new Ctc({ tight: false } as Graphs, CTC, new Map([[0, '<pad>'], [1, '▁ಹಾ']]), 'kn'), rows = Array.from({ length: 450 }, (_, i) => Float32Array.from(i === 20 ? [0.1, 0.9] : [0.99, 0.01], Math.log)), hear = (secs: number) => h.read(rows, [1], { x: new Float32Array(9 * RATE), at: 0, from: 0, to: 9, runs: [[0.2, 0.2 + secs]], open: false }).map((w) => w.text);
+    expect(hear(8)).toEqual([]); expect(hear(0.6)).toEqual(['ಹಾ']);
+  });
   it('finds when known tokens were said', () => {
     const r = rows([[0.9, 0.05, 0.05], [0.1, 0.8, 0.1], [0.1, 0.8, 0.1], [0.8, 0.1, 0.1], [0.1, 0.8, 0.1], [0.1, 0.1, 0.8], [0.9, 0.05, 0.05]]);
     expect(align(r, [1, 1, 2], 0).map((a) => [a.from, a.to])).toEqual([[1, 2], [4, 4], [5, 5]]);

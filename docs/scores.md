@@ -1,6 +1,6 @@
 # Score sheet
 
-The rule for every feature: tested on one of the owner's own videos, **90% is the minimum, 95% the target**. Below 90 it goes back into work and stays marked here. A measure is written down before tuning and is never softened. Weakest first. State of 23 December 2026.
+The rule for every feature: tested on one of the owner's own videos, **90% is the minimum, 95% the target**. Below 90 it goes back into work and stays marked here. A measure is written down before tuning and is never softened. Weakest first. State of 24 December 2026 for Kannada captions, 23 December for the rest.
 
 "His clip" is the 32 s hiking clip, "reel 1" the 22.5 s one, "reel 2" the 39 s one full of words. All three stay outside this repository. **Nothing here has been measured on a real phone.** Everything ran on the build computer in Chrome, partly dressed as an iPhone.
 
@@ -15,7 +15,8 @@ The rule for every feature: tested on one of the owner's own videos, **90% is th
 | Ends of the stick, through Object | lower end **77** (within 48 of 720 points), top above the hand **42**: behind the arm the seen part counts | his clip, 33 checked moments | Mark the stick with Object, attach something to Lower end |
 | Captions, Tamil | **61** | recorded speech, not his video: share of words without any mistake | Speak ten sentences and count wrong words |
 | Captions, Telugu | **71** | the same | the same |
-| Captions, Kannada | **78** | the same (letters: 96) | the same. First in line of the captions. His target from 23 December: above 98, also on outdoor phone sound, where it fails today |
+| Captions, Kannada, everyday talk | **28** | phone conversations, not his video: words without any mistake (letters: 65). Was 16 and 40 | Speak as with a friend and count wrong words. His own Kannada video is still to come |
+| Captions, Kannada, read aloud | **82** | recorded speech, not his video (letters: 96). Was 78. With street noise 74. A 905 MB version for strong computers: 85, with noise 81 | Read ten sentences aloud. His target: 95, better 98. [What was done and what is left](captions.md#kannada) |
 | Captions, Malayalam | **78** | the same | the same |
 | Captions, Hindi | **79** | the same | the same |
 | Template from a video, reel 1: look of the text 80, timing 83, place 87, picture by picture 89 | **80 to 89** | reel 1 | The fastest cuts lose their blur; one cut at 4.0 s is missing |
