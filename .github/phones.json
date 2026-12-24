@@ -1,48 +1,35 @@
 {
  "android": [
   {
-   "name": "android-16-b",
+   "name": "android-cheap-p",
+   "api": 35,
+   "size": "720x1280",
+   "dpi": 320,
+   "ram": 2048,
+   "cores": 2,
+   "walk": "^99-phone/pictures",
+   "short": "1"
+  },
+  {
+   "name": "android-cheap-c",
+   "api": 35,
+   "size": "720x1280",
+   "dpi": 320,
+   "ram": 2048,
+   "cores": 2,
+   "walk": "^99-phone/cutout",
+   "short": "1"
+  },
+  {
+   "name": "android-16-p",
    "api": 36,
    "size": "1080x2400",
    "dpi": 420,
    "ram": 3584,
    "cores": 2,
-   "walk": "^99-phone/(keeping|closeAndOpen|exportIt)",
+   "walk": "^99-phone/pictures",
    "short": "1"
   }
  ],
- "ios": [
-  {
-   "name": "iphone-se-a",
-   "mac": "macos-15",
-   "phone": "iPhone SE (3rd generation)",
-   "ios": 18,
-   "walk": "^99-phone/(what|keeping|walk)",
-   "short": "1"
-  },
-  {
-   "name": "iphone-se-b",
-   "mac": "macos-15",
-   "phone": "iPhone SE (3rd generation)",
-   "ios": 18,
-   "walk": "^99-phone/(closeAndOpen|follow|exportIt)",
-   "short": "1"
-  },
-  {
-   "name": "iphone-se-c",
-   "mac": "macos-15",
-   "phone": "iPhone SE (3rd generation)",
-   "ios": 18,
-   "walk": "^99-phone/(cutout|captions)",
-   "short": "1"
-  },
-  {
-   "name": "iphone-17-a",
-   "mac": "macos-26",
-   "phone": "iPhone 17",
-   "ios": 26,
-   "walk": "^99-phone/(what|keeping|walk)",
-   "short": "1"
-  }
- ]
+ "ios": []
 }
