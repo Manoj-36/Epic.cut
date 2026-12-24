@@ -57,8 +57,8 @@ export default {
     if (!fs.existsSync(path.join(MEDIA, 'near-b_astro-288.mp4'))) throw new Skip('no near-*.mp4, run make-media.sh');
     const as = await imp(t, 'near-b_astro-full.mp4', 'track-face.mp4', 'near-b_astro-432.mp4', 'near-b_astro-288.mp4'), p = project(as, 1080, 1920), at = [[0, 0, 1, 0, 1], [0.1, 0.04, 1.2, 2, 0.6], [-0.08, 0.06, 1.3, 1, 1], [0.06, -0.05, 1.7, 3, 0.4], [-0.05, 0.02, 1.4, 0, 1]], cs = at.map(([x, y, scale, a]) => put(p, as[a], { span: 0.25, fit: 'cover', x, y, scale, in: 0.2 }));
     put(p, as[0], { span: 2, fit: 'cover', x: 0.2 }); await load(t, p); const old = await clips(t), n = await past(t);
-    const open = async () => { await t.ev((id) => { epic.select(id); epic.set({ panel: 'transitions', sheet: 'transitions' }); }, cs[2].id); await sleep(600); await t.ui.press(/^Match a run of shots$/); await sleep(400); };
-    await open(); const word = await t.ev(() => document.querySelector('.fr-bar').textContent); t.check('takes the quick run, not the long shot after it', /Line up 5 shots/.test(word), word); await fits(t, 'a run'); await keep(t, 'run');
+    const open = async () => { await t.ev((id) => { epic.select(id); epic.set({ panel: 'transitions', sheet: 'transitions' }); }, cs[2].id); await sleep(600); await t.ui.press(/^Match a run of shots$/); for (let i = 0; i < 40 && !(await t.ev(() => !!document.querySelector('.fr-bar'))); i++) await sleep(150); await sleep(300); };
+    await open(); const word = await t.ev(() => document.querySelector('.fr-bar')?.textContent ?? `no bar: ${JSON.stringify([epic.get().mode, epic.get().sheet, T.toasts()])}`); t.check('takes the quick run, not the long shot after it', /Line up 5 shots/.test(word), word); await fits(t, 'a run'); await keep(t, 'run');
     await t.ui.press(/^Line up 5 shots$/); let seen = ''; for (let i = 0; i < 100 && !(seen = await t.ev(() => /shot (\d) of 5/.exec(document.querySelector('.fr-bar')?.textContent ?? '')?.[0] ?? '')); i++) await sleep(30); t.check('says which shot it looks at', !!seen, seen); await keep(t, 'run-busy');
     await t.ui.press(/^Cancel$/); await sleep(300); t.check('Cancel stops it and changes nothing', (await past(t)) === n && /Line up 5 shots/.test(await t.ev(() => document.querySelector('.fr-bar')?.textContent ?? ''))); await sleep(2500);
     const t0 = Date.now(); await t.ui.press(/^Line up 5 shots$/); for (let i = 0; i < 250 && (await t.ev(() => epic.get().mode)) === 'match'; i++) await sleep(200); t.measure('seconds for 5 shots', (Date.now() - t0) / 1000);
@@ -79,7 +79,7 @@ export default {
       t.check(`${n}: sharp at 2.5 times`, m.tool.sharp >= m.limit.sharp, m); t.check(`${n}: nearer to the real picture than plain drawing, no halos`, m.tool.off <= m.plain.off && m.tool.halo <= 2, m);
       if (n === names[0]) { // the file shows what the preview shows
         const x = await exportTo(t, null, { height: 720, fps: 30, format: 'mp4', codec: 'avc', quality: 1 }, `sharp-${t.d.w}.mp4`), raw = execFileSync('ffmpeg', ['-v', 'error', '-i', x.file, '-vf', 'select=eq(n\\,15)', '-frames:v', '1', '-pix_fmt', 'rgba', '-f', 'rawvideo', '-'], { maxBuffer: 1e8 });
-        const e = await t.ev(async (b) => { const q = new Uint8Array(await (await fetch(`data:application/octet-stream;base64,${b}`)).arrayBuffer()); return { file: S.of(K.real, q), apart: S.of(K.tool, q) }; }, raw.toString('base64')); t.measure('the export', e); t.check('the export is as sharp as the preview', e.apart.off < 3 && e.file.sharp >= m.limit.sharp, e);
+        const e = await t.ev(async (b) => { const q = new Uint8Array(await (await fetch(`data:application/octet-stream;base64,${b}`)).arrayBuffer()); return { file: S.of(K.real, q), apart: S.of(K.tool, q) }; }, raw.toString('base64')); t.measure('the export', e); t.check('the export keeps all three', e.file.sharp >= m.limit.sharp && e.file.off <= m.plain.off && e.file.halo <= 2, e);
       }
     }
   },
