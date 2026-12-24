@@ -5,7 +5,7 @@ import { FLOW_READ, FX_MORE, MOVES, TRANS_MORE } from './shaders.more.ts';
 
 export const QUAD = `#version 300 es
 in vec2 a; uniform mat3 u_m; out vec2 uv;
-void main(){ uv=a; vec3 p=u_m*vec3(a,1.); gl_Position=vec4(p.xy,0.,1.); }`;
+void main(){ uv=a; vec3 p=u_m*vec3(a,1.); gl_Position=vec4(p.xy,0.,p.z); }`; // the third row is 0 0 1 for all that lies flat, and gives depth to what stands in a scene
 
 /** A fine, even pattern from -.5 to .5. Added in steps of one screen value it hides the steps in skies and other soft gradients. */
 export const DITHER = 'float dith(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))))-.5; }';

@@ -15,6 +15,7 @@ import { allFonts, onFonts, loadOwnFont } from './fonts.ts';
 import { wantFont } from './morefonts.ts';
 import { wantFonts } from './standins.ts';
 import { readMatte } from './matte.ts';
+import { needsPeople, readScene } from '../core/space.ts';
 import { readCube } from '../core/grade.ts';
 import { standIn } from './standin.ts';
 import { exportProject } from './export.ts';
@@ -198,7 +199,7 @@ export class Engine {
   }
 
   async exact(p: Project, t: number, stop?: () => boolean) {
-    for (const k of p.tracks) if (k.clips.some((c) => c.cutout)) { await this.needCutout(); break; }
+    for (const k of p.tracks) if (k.clips.some(needsPeople)) { await this.needCutout(); break; }
     if (p.bg.type === 'image' && p.bg.assetId) await this.medias.get(p.bg.assetId)?.picture();
     await Promise.all(this.visible(p, t).map((c) => (c.kind === 'image' ? this.medias.get(c.assetId!)?.picture() : this.close(c, t, stop))));
   }
@@ -481,7 +482,7 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
   import: async (_id, aid: string, blob: Blob, name: string) => { const i = await eng.add(aid, blob, name); void eng.medias.get(aid)?.measure().then(() => proxies.consider(eng.medias.get(aid)!)); return i; },
   restore: async (_id, aid: string, blob: Blob, name: string, info: Media['info']) => { await eng.add(aid, blob, name, info); if (!eng.exporting) { void still(); void eng.medias.get(aid)?.measure().then(() => proxies.consider(eng.medias.get(aid)!)); } return true; },
   /** A colour table or a font from the device. */
-  extra: async (_id, x: Extra, b: Blob) => { if (x.kind === 'lut' && b.size > 9e7) throw new Error('This file is too big for a colour table.'); if (x.kind === 'lut') eng.comp.tables.set(x.id, readCube(await b.text())); else if (x.kind === 'matte') eng.comp.mattes.set(x.id, await readMatte(b)); else { await loadOwnFont(x.id, b); eng.comp.fontEpoch++; } if (!playing && !eng.exporting) void still(); return true; },
+  extra: async (_id, x: Extra, b: Blob) => { if (x.kind === 'lut' && b.size > 9e7) throw new Error('This file is too big for a colour table.'); if (x.kind === 'lut') eng.comp.tables.set(x.id, readCube(await b.text())); else if (x.kind === 'matte') eng.comp.mattes.set(x.id, await readMatte(b)); else if (x.kind === 'scene') eng.comp.scenes.set(x.id, readScene(await b.text())); else { await loadOwnFont(x.id, b); eng.comp.fontEpoch++; } if (!playing && !eng.exporting) void still(); return true; },
   forget: async (_id, aid: string) => { const m = eng.medias.get(aid); eng.forget(aid); if (m) await proxies.drop(m); return true; },
   /** Lets go of every file, when another project is opened. Light copies on disk stay. */
   clear: async () => { eng.project = null; for (const id of [...eng.medias.keys()]) eng.forget(id); wanted = []; return true; },
@@ -593,7 +594,7 @@ self.onmessage = async (ev: MessageEvent<ToWorker>) => {
       const have = new Map(eng.project?.tracks.flatMap((t) => t.clips.map((c) => [c.id, c] as const)));
       for (const t of m.project.tracks) t.clips = (t.clips as (Clip | string)[]).flatMap((c) => (typeof c === 'string' ? have.get(c) ?? [] : c));
       eng.project = m.project; compile(); for (const t of m.project.tracks) for (const c of t.clips) if (c.text) { wantFonts(c.text.text); wantFont(c.text.font); }; // before they are first seen
-      if (m.project.tracks.some((k) => k.clips.some((c) => c.cutout))) void eng.needCutout()?.then(() => { if (!playing) void still(); }); if (!playing) void still(); break; }
+      if (m.project.tracks.some((k) => k.clips.some(needsPeople))) void eng.needCutout()?.then(() => { if (!playing) void still(); }); if (!playing) void still(); break; }
     case 'size': view = { w: m.w, h: m.h }; if (!playing && eng.project) void still(); break;
     case 'seek': now = m.t; touched = performance.now(); if (!playing) void still(); break;
     case 'play': touched = performance.now(); if (eng.project) void play(m.t, m.id); break;

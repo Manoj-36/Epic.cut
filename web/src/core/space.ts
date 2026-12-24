@@ -1,6 +1,9 @@
 // What is kept of a clip's scene, and where a thing that stands in it comes to lie in the picture at a moment. No pictures, no screens.
 // The camera of every looked-at picture is seven numbers: its turn (a quaternion x, y, z, w) and its place. Space is measured from the
 // first camera: x to the right, y down, z ahead. How large a step of space is in metres cannot be known, so sizes are the scene's own.
+import { type Clip, type Project, type Space, clamp, clipEnd, live, mainTrack, sourceTime } from './model.ts';
+import { fitted, pose } from './geometry.ts';
+
 export type V3 = [number, number, number];
 export type Quat = [number, number, number, number];
 export interface Scene {
@@ -44,3 +47,49 @@ export const standOn = (at: V3, n: V3, size: number, up: V3 = [0, -1, 0], ahead:
   const z = n.map((v) => -v), flat = Math.abs(n[0] * up[0] + n[1] * up[1] + n[2] * up[2]) > 0.8 ? ahead : up, k = flat[0] * z[0] + flat[1] * z[1] + flat[2] * z[2], u = flat.map((v, i) => v - z[i] * k), l = Math.hypot(...u) || 1, y = u.map((v) => -v / l), x = [y[1] * z[2] - y[2] * z[1], y[2] * z[0] - y[0] * z[2], y[0] * z[1] - y[1] * z[0]];
   return { at, turn: quatOf([x[0], y[0], z[0], x[1], y[1], z[1], x[2], y[2], z[2]]), size };
 };
+
+// ---------- the file that is kept, and where a layer of the project comes to lie ----------
+
+/** One stretch between two cuts. sure: how well each picture is held, 0 to 1. points: a few hundred corners, six numbers each: place (x, y, z and 1, or 0 for endlessly far), in how many pictures it was seen, and how far off it is. up: what is up in the scene. */
+export interface Shot extends Scene { sure: number[]; points: number[]; up: V3 }
+export interface SceneFile { v: 1; w: number; h: number; from: number; to: number; shots: Shot[] }
+export const readScene = (text: string): SceneFile => { const f = JSON.parse(text) as SceneFile; if (f?.v !== 1 || !Array.isArray(f.shots)) throw new Error('The camera of this clip could not be read.'); return f; };
+/** The shot a time of the file belongs to, or the nearest one. */
+export const shotAt = (f: SceneFile, at: number): number => { let best = 0, far = Infinity; f.shots.forEach((s, i) => { const a = s.t[0], b = s.t[s.t.length - 1], d = Math.max(a - at, at - b, 0); if (d < far) { far = d; best = i; } }); return best; };
+/** Whether what is known of the camera covers all that a clip shows. */
+export const knows = (f: SceneFile, c: Clip) => c.in >= f.from - 0.1 && c.in + c.span <= f.to + 0.1;
+
+/** The footage in whose scene something stands, at a moment of the timeline. */
+export const footOf = (p: Project, scene: string, t: number): Clip | null => {
+  const at = (c: Clip) => c.scene === scene && !c.off && t >= c.start - 1e-4 && t < clipEnd(c);
+  const m = mainTrack(p); if (!m.hidden) { const c = m.clips.find(at); if (c) return c; }
+  for (const k of p.tracks) if (k.kind === 'overlay' && !k.hidden) { const c = k.clips.find(at); if (c) return c; } return null;
+};
+/** Whether people have to be told from the rest for this layer. */
+export const needsPeople = (c: Clip) => c.cutout || !!c.space?.behind;
+export type M3 = number[]; // nine numbers, columns
+export const mulM = (a: ArrayLike<number>, b: ArrayLike<number>): M3 => { const o: M3 = []; for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) o.push(a[r] * b[c * 3] + a[r + 3] * b[c * 3 + 1] + a[r + 6] * b[c * 3 + 2]); return o; };
+export const mapM = (m: ArrayLike<number>, x: number, y: number): [number, number, number] => { const w = m[2] * x + m[5] * y + m[8]; return [(m[0] * x + m[3] * y + m[6]) / w, (m[1] * x + m[4] * y + m[7]) / w, w]; };
+export const undoM = (m: ArrayLike<number>): M3 | null => { const [a, b, c, d, e, f, g, h, i] = Array.from(m), A = e * i - f * h, B = f * g - d * i, C = d * h - e * g, det = a * A + b * B + c * C; return Math.abs(det) < 1e-18 ? null : [A, c * h - b * i, b * f - c * e, B, a * i - c * g, c * d - a * f, C, b * g - a * h, a * e - b * d].map((v) => v / det); };
+
+/** From the upright picture of a footage clip (0..1, from its upper left) to the canvas (0..1, from its upper left), as the clip lies there now. */
+export const laid = (p: Project, c: Clip, w: number, h: number, t: number): M3 => {
+  const q = pose(c, t), k = live(c, clamp(t - c.start, 0, c.dur)), [fw, fh] = fitted(k, w, h, p.width, p.height), sx = fw * q.sx, sy = fh * q.sy, a = (q.rot * Math.PI) / 180, co = Math.cos(a), si = Math.sin(a), W = p.width, H = p.height;
+  const box = [(co * sx) / W, (si * sx) / H, 0, (-si * sy) / W, (co * sy) / H, 0, q.cx - (co * sx - si * sy) / 2 / W, q.cy - (si * sx + co * sy) / 2 / H, 1];
+  const cw = 1 - k.crop.l - k.crop.r, ch = 1 - k.crop.t - k.crop.b, fx = c.flipH ? -1 : 1, fy = c.flipV ? -1 : 1;
+  return mulM(box, [fx / cw, 0, 0, 0, fy / ch, 0, (c.flipH ? 1 : 0) - (fx * k.crop.l) / cw, (c.flipV ? 1 : 0) - (fy * k.crop.t) / ch, 1]);
+};
+/** The turn of a thing with its swing. */
+export const turned = (s: Space): Quat => { const a = ((s.swing ?? 0) * Math.PI) / 360, y = Math.sin(a), w = Math.cos(a), [q, r, u, v] = s.turn; return [q * w - u * y, r * w + v * y, u * w + q * y, v * w - r * y]; };
+/**
+ * Where the flat sheet of a layer that stands in a scene comes to lie: from the canvas (0..1), on which the layer lives as ever, to the
+ * canvas on which it is seen. `at`: the time in the file of the picture that is shown, when it is known. Null when it cannot be seen.
+ */
+export const sheetOf = (p: Project, f: SceneFile, s: Space, foot: Clip, t: number, at = sourceTime(foot, t)): M3 | null => {
+  const shot = f.shots[s.shot]; if (!shot || shotAt(f, at) !== s.shot) return null;
+  const wide = p.width / p.height, m = onPicture(shot, { at: s.at, turn: turned(s), size: s.size * Math.max(1, 1 / wide) }, at, wide); return m && mulM(laid(p, foot, f.w, f.h, t), m);
+};
+/** The same between clip coordinates (-1..1), as the drawing needs it. */
+export const inClip = (m: M3): M3 => mulM(mulM([2, 0, 0, 0, 2, 0, -1, -1, 1], m), [0.5, 0, 0, 0, 0.5, 0, 0.5, 0.5, 1]);
+/** Points of the canvas for one point of the sheet, the most of its middle and corners that can be seen. */
+export const grown = (m: M3, wide: number): number => { let most = 0; for (const [x, y] of [[0.5, 0.5], [0.3, 0.4], [0.7, 0.4], [0.3, 0.6], [0.7, 0.6]]) { const [X, Y, w] = mapM(m, x, y); if (w <= 0) continue; const e = 0.002, a = mapM(m, x + e, y), b = mapM(m, x, y + e * wide); if (a[2] > 0 && b[2] > 0) most = Math.max(most, Math.hypot(a[0] - X, (a[1] - Y) / wide) / e, Math.hypot(b[0] - X, (b[1] - Y) / wide) / e); } return Math.min(most, 12); };

@@ -1,0 +1,13 @@
+// What the page and the camera worker say to each other. Times are seconds of the file; places in a picture are measured from its middle, in long sides.
+import type { Footage } from '../track/protocol.ts';
+import type { SceneFile } from '../../core/space.ts';
+import type { Under } from './surface.ts';
+
+export type ToSpace =
+  | { type: 'solve'; id: number; from: Footage; a: number; b: number; side: number }
+  | { type: 'spot'; id: number; from: Footage; file: SceneFile; shot: number; i: number; u: number; v: number; side: number };
+export type FromSpace =
+  | { type: 'at'; id: number; part: number } // 0 to 1
+  | { type: 'solved'; id: number; file: SceneFile; ms: number }
+  | { type: 'spot'; id: number; at: Under }
+  | { type: 'failed'; id: number; message: string };
