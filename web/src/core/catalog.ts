@@ -142,7 +142,7 @@ export const EFFECTS: Effect[] = [
   E('sidebyside', 'Side by side', 'Clones'), E('mirrortwin', 'Mirror twin', 'Clones'), E('copyring', 'Ring of copies', 'Clones'), E('vanishing', 'Vanishing line', 'Clones'), E('crowd', 'Crowd of one', 'Clones'), E('copyfan', 'Fan of copies', 'Clones'),
   E('strobecopies', 'Strobe trail', 'Clones'), E('leftbehind', 'Left behind', 'Clones'),
   // From creators' videos, on the whole picture: engine/shaders.lens.ts.
-  E('openshutter', 'Open shutter', 'Motion'), E('dragshutter', 'Shutter drag', 'Motion', 0.08), E('macrodash', 'Close-up dash', 'Motion'), E('sidemelt', 'Melting side', 'Lens', 0.2), E('upsmear', 'One-way blur', 'Lens', 0.12),
+  E('openshutter', 'Open shutter', 'Motion'), E('dragshutter', 'Shutter drag', 'Motion', 0.16), E('macrodash', 'Close-up dash', 'Motion'), E('sidemelt', 'Melting side', 'Lens', 0.2), E('upsmear', 'One-way blur', 'Lens', 0.14),
   E('tintneg', 'Tinted negative', 'Art'), E('filmneg', 'Grey negative', 'Art'), E('boldink', 'Bold ink', 'Art'), E('colourband', 'Colour band', 'Art'), E('backlit', 'Backlit figure', 'Light', 0.12), E('whitebloom', 'White bloom', 'Light', 0.4),
 ];
 
