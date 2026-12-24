@@ -37,7 +37,7 @@ export const TRANSITIONS_2 = [
   ['typedover', 'pixelate', 'the picture is typed over with letters from top to bottom'],
   ['foil', 'leak', 'a sheet of shiny foil in all colours passes and bends the picture; leak is a warm glow'],
   ['dustaway', 'grainmix', 'the picture crumbles and is blown away by the wind'],
-  ['wetpaint', 'columns', 'the old picture runs down like wet paint with a thick lit edge'],
+  ['wetpaint', 'columns', 'the next picture runs down over the old one like thick paint, with drips, a lit edge and a shadow'],
 ];
 export const PICTURE_IN_2 = [
   ['m-slices', 'left', 'nine level slices shoot in from both sides, one after the other'], ['m-tiles', 'flip', 'small tiles turn over into place across the picture'],

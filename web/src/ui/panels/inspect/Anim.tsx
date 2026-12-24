@@ -2,7 +2,7 @@
 import { strokeOf } from '../../../core/strokes.ts';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { type Clip, type ClipKind, clamp, newClip, DEFAULT_TEXT } from '../../../core/model.ts';
-import { type Anim, ANIM_IN, ANIM_LOOP, isWarp } from '../../../core/catalog.ts';
+import { type Anim, ANIM_IN, ANIM_LOOP, isWarp, MOVE_GROUPS } from '../../../core/catalog.ts';
 import { pose } from '../../../core/geometry.ts';
 import { type By, type Order, type PieceSet, PIECE_IN, PIECE_LOOP, inPieces, isPieceMove, setOf, partOf } from '../../../core/pieces.ts';
 import { drawText, layoutText, roomOf } from '../../../engine/text.ts';
@@ -94,7 +94,7 @@ const Pieces = ({ c, slot, id }: { c: Clip; slot: Slot; id: string }) => {
 const STEADY = /^(type|lfade|wfade|p-(cursor|slit|fill|line))$/;
 
 export const Animate = ({ c }: { c: Clip }) => {
-  const [slot, setSlot] = useState<Slot>('in');
+  const [slot, setSlot] = useState<Slot>('in'), [group, setGroup] = useState('all');
   const isText = c.kind === 'text', list: Anim[] = (slot === 'loop' ? ANIM_LOOP : ANIM_IN).filter((a) => isText || !a.text);
   if (slot !== 'loop' && c.kind === 'sticker' && strokeOf(c.sticker!)) list.unshift({ id: 'draw', name: 'Draws itself' } as Anim);
   const cur = slot === 'in' ? c.animIn : slot === 'out' ? c.animOut : c.animLoop;
@@ -105,14 +105,16 @@ export const Animate = ({ c }: { c: Clip }) => {
     if (id) { const at = slot === 'out' ? Math.max(c.start, c.start + c.dur - c.animOutDur - 0.3) : c.start; setTimeout(() => player.play(at), 60); }
   };
   const ordered = isText ? [...(slot === 'loop' ? PIECE_LOOP : PIECE_IN), ...list.filter((a) => a.text), ...list.filter((a) => !a.text)] : list;
+  const groups = MOVE_GROUPS[slot === 'loop' ? 'loop' : 'in'].filter(([, ids]) => ordered.some((a) => ids.includes(a.id))), ids = groups.find(([n]) => n === group)?.[1], shown = ids ? ordered.filter((a) => ids.includes(a.id)) : ordered;
   return (
     <>
-      <div className="px-stick"><Chips items={[{ id: 'in', name: `In${c.animIn ? ' ·' : ''}` }, { id: 'out', name: `Out${c.animOut ? ' ·' : ''}` }, { id: 'loop', name: `Loop${c.animLoop ? ' ·' : ''}` }]} value={slot} onChange={(v) => setSlot(v as Slot)} /></div>
+      <div className="px-stick"><Chips items={[{ id: 'in', name: `In${c.animIn ? ' ·' : ''}` }, { id: 'out', name: `Out${c.animOut ? ' ·' : ''}` }, { id: 'loop', name: `Loop${c.animLoop ? ' ·' : ''}` }]} value={slot} onChange={(v) => { setSlot(v as Slot); setGroup('all'); }} /></div>
       {cur && slot !== 'loop' && <Slider label="Length" value={slot === 'in' ? c.animInDur : c.animOutDur} min={0.1} max={max} step={0.05} reset={0.5} fmt={(v) => `${v.toFixed(2)} s`} parse={parseFloat} onChange={(v) => change((q) => { if (slot === 'in') q.animInDur = v; else q.animOutDur = v; }, 'animdur')} />}
       {isText && cur && inPieces(cur) && <Pieces c={c} slot={slot} id={cur} />}
-      <div className="grid px-anims" key={`${slot}${isText}`}>
+      <div className="px-line" role="group" aria-label="Kinds of moves"><Chips items={[{ id: 'all', name: 'All' }, ...groups.map(([n]) => ({ id: n, name: n }))]} value={ids ? group : 'all'} onChange={setGroup} /></div>
+      <div className="grid px-anims" key={`${slot}${isText}${group}`}>
         <AnimTile a={null} slot={slot} kind={c.kind} on={!cur} onClick={() => pick('')} />
-        {ordered.map((a) => <AnimTile key={a.id} a={a} slot={slot} kind={c.kind} on={cur === a.id} onClick={() => pick(a.id)} />)}
+        {shown.map((a) => <AnimTile key={a.id} a={a} slot={slot} kind={c.kind} on={cur === a.id} onClick={() => pick(a.id)} />)}
       </div>
       <Blur c={c} />
     </>

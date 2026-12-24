@@ -1,6 +1,6 @@
 // The second batch of looks: everything is offered, found by name, and says how it differs from what was there.
 import { describe, expect, it } from 'vitest';
-import { ALSO, ANIM_IN, ANIM_LOOP, EFFECTS, TRANSITIONS, isWarp } from '../src/core/catalog.ts';
+import { ALSO, ANIM_IN, ANIM_LOOP, EFFECTS, MOVE_GROUPS, TRANSITIONS, isWarp } from '../src/core/catalog.ts';
 import { pose } from '../src/core/geometry.ts';
 import { newClip } from '../src/core/model.ts';
 import { PIECE_IN, PIECE_LOOP, entering, standing } from '../src/core/pieces.ts';
@@ -29,4 +29,13 @@ describe('the second batch', () => {
     c.animLoop = 'm-cloth'; expect(pose(c, 2).warp).toEqual([{ id: 'm-cloth', k: 1, out: false }]); expect(pose(c, 0.5).warp).toHaveLength(2);
   });
   it('text moves come to rest', () => { for (const [id] of fresh.TEXT_IN_2) { const q = entering(id, 0.9999, 2, 1, 1, false, 4); expect(Math.max(...q.cut.map(Math.abs), q.stack, q.fat, q.split, q.rule, 0), id).toBeLessThan(0.02); } for (const [id] of fresh.TEXT_LOOP_2) expect(JSON.stringify(standing(id, 1.3, 0.2, 1, 1, 2, 4)), id).not.toContain('null'); });
+});
+
+describe('groups of the moves', () => {
+  it('every move stands in exactly one group, and no group is empty or names a move that is not there', () => {
+    for (const [groups, ids] of [[MOVE_GROUPS.in, [...ANIM_IN, ...PIECE_IN]], [MOVE_GROUPS.loop, [...ANIM_LOOP, ...PIECE_LOOP]]] as const) {
+      const all = groups.flatMap(([, l]) => l); expect(all.toSorted()).toEqual(ids.map((x) => x.id).toSorted());
+      const plain = groups.map(([, l]) => l.filter((id) => ids.some((x) => x.id === id && !id.startsWith('p-') && !('text' in x && x.text))).length); expect(plain.filter((n) => n === 1 || n === 2)).toEqual([]);
+    }
+  });
 });
