@@ -1,0 +1,60 @@
+[
+ {
+  "id": "99-phone/firstIn",
+  "device": "android-16-fix",
+  "checks": [
+   {
+    "name": "the picture is drawn without pressing Play",
+    "ok": true,
+    "detail": [
+     [
+      6464,
+      "picture"
+     ]
+    ]
+   }
+  ],
+  "measures": {
+   "ms, what is drawn": [
+    [
+     6464,
+     "picture"
+    ]
+   ],
+   "log": []
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 27.832
+ },
+ {
+  "id": "99-phone/firstHd",
+  "device": "android-16-fix",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "the page on the phone went away",
+  "console": [],
+  "seconds": 102.253
+ },
+ {
+  "id": "99-phone/closeAndOpen",
+  "device": "android-16-fix",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Command failed: adb shell input keyevent KEYCODE_HOME\nadb: no devices/emulators found\n",
+  "console": [],
+  "seconds": 60.109
+ },
+ {
+  "id": "99-phone/cutout",
+  "device": "android-16-fix",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Command failed: adb shell input keyevent KEYCODE_HOME\nadb: no devices/emulators found\n",
+  "console": [],
+  "seconds": 60.114
+ }
+]

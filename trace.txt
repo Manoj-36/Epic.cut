@@ -1,0 +1,25 @@
+25.0 go 3036 ms slow "http://127.0.0.1:5290/__blank"
+28.7 go 2256 ms slow "http://127.0.0.1:5290/"
+36.3 eval 6120 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+42.7 eval 2918 ms slow "((x) => T.imp(...x))(...[[\"track-thing.mp4\"]])"
+46.4 eval 6464 ms slow "(async (x) => { const d = await Promise.race([T.pixels(x, 60, 100), new Promise((ok) => setTimeout(() => ok(null), 9000))]); if (!d) return 'none'; l
+57.9 eval 1879 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+60.0 eval 2099 ms slow "((x) => T.imp(...x))(...[[\"hd.mp4\"]])"
+63.1 eval 61897 ms FAILED the page on the phone went away "(async (x) => { const d = await Promise.race([T.pixels(x, 60, 100), new Promise((ok) => setTimeout(() => ok(null), 9000))]); if (!d) return 'none'; l
+125.0 picture 30059 ms FAILED Command failed: adb exec-out screencap -p
+error: no devices/emulators found
+ "/home/runner/work/Epic.cut/Epic.cut/out/fail-99-phone-firstHd.png"
+155.1 go 0 ms FAILED the phone browser is gone "http://127.0.0.1:5290/__blank"
+155.1 again 30056 ms FAILED Command failed: adb shell input keyevent KEYCODE_HOME
+adb: no devices/emulators found
+ ""
+185.2 picture 30053 ms FAILED Command failed: adb exec-out screencap -p
+error: no devices/emulators found
+ "/home/runner/work/Epic.cut/Epic.cut/out/fail-99-phone-closeAndOpen.png"
+215.2 go 0 ms FAILED the phone browser is gone "http://127.0.0.1:5290/__blank"
+215.2 again 30057 ms FAILED Command failed: adb shell input keyevent KEYCODE_HOME
+adb: no devices/emulators found
+ ""
+245.3 picture 30057 ms FAILED Command failed: adb exec-out screencap -p
+error: no devices/emulators found
+ "/home/runner/work/Epic.cut/Epic.cut/out/fail-99-phone-cutout.png"
