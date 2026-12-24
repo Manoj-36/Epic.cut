@@ -35,7 +35,7 @@ for name, s in spec.items():
         im = load(s['pic']); h, w = im.shape[:2]; m = cv2.GaussianBlur(front(im, False), (0, 0), w * 0.05); gx, gy = np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32)); go = s.get('go', 1.0)
         for i in range(n):
             a = 2 * np.pi * i / FPS / LOOP; dx, dy = np.sin(a) * w * 0.022 * go, np.cos(a) * h * 0.006 * go
-            bent = cv2.remap(im, gx - m * dx + (1 - m) * dx * 0.6, gy - m * dy, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT_101)
+            bent = cv2.remap(im, np.float32(gx - m * dx + (1 - m) * dx * 0.6), np.float32(gy - m * dy), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT_101)
             v.stdin.write(cv2.warpAffine(bent, place(w, h, s.get('zoom', 1.1) + 0.035 * go * np.sin(a - 0.6), s.get('x', 0), s.get('y', 0)), (W, H), flags=cv2.INTER_AREA if w > W else cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT_101).tobytes())
     else:
         im, back = load(s['person']), load(s['behind']); m = front(im, True); ys, xs = np.nonzero(m); y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
