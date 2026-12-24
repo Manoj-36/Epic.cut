@@ -1,0 +1,19 @@
+25.7 go 3025 ms slow "http://127.0.0.1:5290/__blank"
+30.4 go 3728 ms FAILED the page on the phone went away "http://127.0.0.1:5290/"
+35.0 go 0 ms FAILED the phone browser is gone "http://127.0.0.1:5290/__blank"
+35.0 again 12877 ms slow ""
+47.8 go 3022 ms slow "http://127.0.0.1:5290/__blank"
+51.2 go 1534 ms slow "http://127.0.0.1:5290/"
+53.7 eval 1586 ms slow "({r:document.readyState,u:location.href})"
+55.7 eval 7311 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+63.5 eval 66800 ms FAILED the page on the phone went away "(() => { globalThis.T = tools(); function tools() {\n    const E = window.epic, P = E.player;\n    const file = async (n) => { const r = await fetch(
+130.3 picture 30074 ms FAILED Command failed: adb exec-out screencap -p
+error: no devices/emulators found
+ "/home/runner/work/Epic.cut/Epic.cut/out/fail-99-phone-closeAndOpen.png"
+160.4 go 0 ms FAILED the phone browser is gone "http://127.0.0.1:5290/__blank"
+160.4 again 30069 ms FAILED Command failed: adb shell input keyevent KEYCODE_HOME
+adb: no devices/emulators found
+ ""
+190.4 picture 30072 ms FAILED Command failed: adb exec-out screencap -p
+error: no devices/emulators found
+ "/home/runner/work/Epic.cut/Epic.cut/out/fail-99-phone-exportIt.png"
