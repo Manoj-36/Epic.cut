@@ -10,4 +10,8 @@ r=r[-1];t={x["name"]:x["identifier"] for x in r.get("supportedDeviceTypes") or d
 n=want if want in t else [k for k in t if k.startswith("iPhone")][-1]
 print(n+"|"+t[n]+"|"+r["identifier"]+"|"+r["version"])' "$1" "$2")
 echo "$L" | tee "$EPIC_OUT/phone.txt" >&2; IFS='|' read -r N T R V <<< "$L"
-U=$(xcrun simctl create epic "$T" "$R"); xcrun simctl bootstatus "$U" -b > /dev/null; echo "$U"
+U=$(xcrun simctl create epic "$T" "$R"); xcrun simctl boot "$U"; open -a Simulator --args -CurrentDeviceUDID "$U" || true; xcrun simctl bootstatus "$U" > /dev/null
+# Safari must have been open once, and allow to be driven, before safaridriver finds it.
+for k in RemoteAutomationEnabled RemoteInspectorEnabled; do xcrun simctl spawn "$U" defaults write com.apple.webinspector $k -bool true >&2 || true; done
+xcrun simctl launch "$U" com.apple.mobilesafari >&2 || true; sleep 25; xcrun simctl io "$U" screenshot "$EPIC_OUT/safari-first.png" >&2 || true; xcrun simctl terminate "$U" com.apple.mobilesafari >&2 || true
+echo "$U"
