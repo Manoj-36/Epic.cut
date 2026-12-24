@@ -2,3 +2,7 @@
 .fr-bar { display: grid; gap: 6px; width: 100%; padding: 8px 12px calc(8px + var(--sab, 0px)); background: var(--bg); } .fr-bar p { margin: 0; color: var(--dim); font-size: 13px; } .fr-bar .fr-warn { color: #ffd05c; }
 .fr-row { display: flex; gap: 8px; align-items: center; } .phone .fr-row .btn, .phone .fr-bar .chips button { height: 44px; } .fr-two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .dock.fr, .transport.fr { height: auto; min-height: 0; }
+.phone .fr-bar .chips button { padding: 0 11px; } .fx-match { margin: 0 0 10px; } .fx-match .btn { width: 100%; }
+/* On a phone the picture needs the room of the timeline while a shot is framed. */
+.phone:has(.fr-bar) { grid-template: "top" 52px "mid" minmax(0, 1fr) "bar" 0 "time" 0 "dock" auto / minmax(0, 1fr); } .phone:has(.fr-bar) :is(.transport, .time) { visibility: hidden; overflow: hidden; height: 0; min-height: 0; padding: 0; }
+@media (orientation: landscape) and (max-height: 500px) { .phone:has(.fr-bar) { grid-template: "top top" 44px "mid dock" minmax(0, 1fr) "bar dock" 0 "time dock" 0 / minmax(0, 1fr) minmax(300px, 46%); } .phone .dock.fr { overflow-y: auto; } }
