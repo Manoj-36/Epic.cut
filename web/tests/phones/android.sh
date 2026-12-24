@@ -2,7 +2,7 @@
 # Starts an Android emulator: android.sh API WIDTHxHEIGHT DENSITY RAM_MB CORES. Uses only what Google's own SDK on the runner offers; no licence is accepted here.
 set -e; API=$1; SIZE=$2; export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
 IMG="system-images;android-$API;google_apis;x86_64"
-sdkmanager --install "$IMG" emulator platform-tools < /dev/null | tail -2
+sdkmanager --install "$IMG" < /dev/null | tr '\r' '\n' | tail -2; df -h / /mnt | cat
 echo no | avdmanager create avd -n p -k "$IMG" --force > /dev/null
 C=$(find ~/.android ~/.config/.android -name config.ini -path '*p.avd*' 2>/dev/null | head -1)
 cat >> "$C" <<X
@@ -12,10 +12,10 @@ hw.lcd.density=$3
 hw.ramSize=$4
 hw.cpu.ncore=$5
 hw.keyboard=yes
-disk.dataPartition.size=6G
+disk.dataPartition.size=4G
 X
 nohup emulator -avd p -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -cores "$5" -memory "$4" > "$EPIC_OUT/emulator.txt" 2>&1 &
-timeout 420 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+E=$!; for i in $(seq 1 60); do [ "$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; kill -0 $E 2>/dev/null || { echo "the emulator stopped"; tail -40 "$EPIC_OUT/emulator.txt"; exit 1; }; [ $i = 60 ] && { echo "no start in 5 minutes"; adb devices; tail -40 "$EPIC_OUT/emulator.txt"; exit 1; }; sleep 5; done
 adb root > /dev/null; sleep 4; adb wait-for-device
 for k in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $k 0; done
 adb shell "echo 'chrome --disable-fre --no-first-run --no-default-browser-check --remote-allow-origins=*' > /data/local/tmp/chrome-command-line"

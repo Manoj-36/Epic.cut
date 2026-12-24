@@ -5,7 +5,7 @@ on:
     branches: [phones]
     paths: ['.github/phones.json']
 permissions:
-  contents: read
+  contents: write # only for the branches phones-results-*, where the pictures and logs of a run go
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -18,10 +18,10 @@ jobs:
   android:
     needs: plan
     if: needs.plan.outputs.android != '[]'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy: { fail-fast: false, matrix: { p: "${{ fromJSON(needs.plan.outputs.android) }}" } }
-    env: { EPIC_PHONE: android, EPIC_OUT: "${{ github.workspace }}/out", SITE: "${{ github.workspace }}/site/site", SHORT: "${{ matrix.p.short }}", FILTER: "${{ matrix.p.filter }}", LIMIT: "${{ matrix.p.limit }}" }
+    env: { GH_TOKEN: "${{ github.token }}", EPIC_PHONE: android, EPIC_OUT: "${{ github.workspace }}/out", SITE: "${{ github.workspace }}/site/site", SHORT: "${{ matrix.p.short }}", FILTER: "${{ matrix.p.filter }}", LIMIT: "${{ matrix.p.limit }}" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -36,16 +36,15 @@ jobs:
       - run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           web/tests/phones/run.sh "${{ matrix.p.name }}"; adb logcat -d | grep -E "chromium|FATAL|lowmemorykiller|am_kill|has died" | tail -1500 > out/logcat.txt || true
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: "${{ matrix.p.name }}", path: out, retention-days: 5 }
+      - if: always()
+        run: web/tests/phones/keep.sh "${{ matrix.p.name }}"
   ios:
     needs: plan
     if: needs.plan.outputs.ios != '[]'
     runs-on: ${{ matrix.p.mac }}
     timeout-minutes: 35
     strategy: { fail-fast: false, matrix: { p: "${{ fromJSON(needs.plan.outputs.ios) }}" } }
-    env: { EPIC_PHONE: ios, EPIC_OUT: "${{ github.workspace }}/out", SITE: "${{ github.workspace }}/site/site", SHORT: "${{ matrix.p.short }}", FILTER: "${{ matrix.p.filter }}", LIMIT: "${{ matrix.p.limit }}" }
+    env: { GH_TOKEN: "${{ github.token }}", EPIC_PHONE: ios, EPIC_OUT: "${{ github.workspace }}/out", SITE: "${{ github.workspace }}/site/site", SHORT: "${{ matrix.p.short }}", FILTER: "${{ matrix.p.filter }}", LIMIT: "${{ matrix.p.limit }}" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -59,6 +58,5 @@ jobs:
       - run: |
           EPIC_DRIVER_LOG=$PWD/out/driver.txt web/tests/phones/run.sh "${{ matrix.p.name }}"
           mkdir -p out/crashes; cp ~/Library/Logs/DiagnosticReports/*WebContent* ~/Library/Logs/DiagnosticReports/*GPU* out/crashes/ 2>/dev/null || true
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: "${{ matrix.p.name }}", path: out, retention-days: 5 }
+      - if: always()
+        run: web/tests/phones/keep.sh "${{ matrix.p.name }}"
