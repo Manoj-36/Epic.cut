@@ -6,7 +6,7 @@ import { type Talk, bounds, still, whoAt } from './talk.ts';
 
 /** A spoken sentence from captions, on the common clock. */
 export interface Said { a: number; b: number; text: string }
-/** A camera: `who` is a number of the people, -1 for the wide one. `has`: the stretches it recorded. */
+/** A camera: `who` is a number of the people, -1 for the wide one, -2 for somebody unknown. `has`: the stretches it recorded. */
 export interface Cam { id: string; who: number; has: Stretch[] }
 export interface Shot { cam: string; a: number; b: number }
 /** A part of the talk about one thing. `on`: it is in the cut. */
@@ -126,9 +126,9 @@ const turnFrom = (k: Talk, t: number) => { let lo = 0, hi = k.turns.length; whil
 /** Shows the one who talks, everybody when several do, and now and then another picture in a long answer. */
 export const shotsOf = (k: Talk, keep: Stretch[], cams: Cam[]): Shot[] => {
   if (!cams.length) return [];
-  const sees = (c: Cam, a: number, b: number) => c.has.some(([x, y]) => x <= a + 0.02 && y >= b - 0.02), wide = cams.filter((c) => c.who < 0), tells = k.sure > 0.25;
+  const sees = (c: Cam, a: number, b: number) => c.has.some(([x, y]) => x <= a + 0.02 && y >= b - 0.02), wide = cams.filter((c) => c.who === -1), tells = k.sure > 0.25;
   /** The best camera for a stretch that really recorded it. */
-  const best = (who: number, a: number, b: number, not = ''): string | null => { const order = [...(who >= 0 ? cams.filter((c) => c.who === who) : []), ...wide, ...cams.filter((c) => c.who >= 0 && c.who !== who)].filter((c) => c.id !== not); return (order.find((c) => sees(c, a, b)) ?? null)?.id ?? null; };
+  const best = (who: number, a: number, b: number, not = ''): string | null => { const order = [...(who >= 0 ? cams.filter((c) => c.who === who) : []), ...wide, ...cams.filter((c) => c.who !== -1 && c.who !== who)].filter((c) => c.id !== not); return (order.find((c) => sees(c, a, b)) ?? null)?.id ?? null; };
   // First the plain wish, piece by piece in the time of the result. `t` is where the piece begins there.
   interface Piece { cam: string; who: number; a: number; b: number; t: number }
   const ps: Piece[] = []; let t = 0; const edges = cams.flatMap((c) => c.has.flat()).sort((a, b) => a - b);
@@ -153,7 +153,7 @@ export const shotsOf = (k: Talk, keep: Stretch[], cams: Cam[]): Shot[] => {
     const marks: { from: number; to: number; cam: string }[] = []; let last = r.from;
     if (r.cam && cams.length > 1) for (let q = r.i + 1; q <= r.j; q++) {
       const p = ps[q], join = Math.abs(p.a - ps[q - 1].b) > 1e-6, waited = p.t - last, left = r.to - p.t;
-      if (waited < (tells ? LONGEST * 0.6 : 7) || left < LOOK + SHORTEST || !join || looks + LOOK > (tells ? 0.18 : 0.5) * Math.max(60, p.t + LOOK)) continue;
+      if (waited < (tells ? LONGEST * 0.6 : 7) || left < LOOK + SHORTEST || !join || looks + LOOK > (!tells ? 0.5 : wide.length ? 0.18 : 0.08) * Math.max(60, p.t + LOOK)) continue;
       let e = q; while (e < r.j && ps[e].t + ps[e].b - ps[e].a < p.t + LOOK * 0.7) e++;
       const end = ps[e].t + ps[e].b - ps[e].a, stop = end - p.t > LOOK * 1.6 ? p.t + LOOK : end; if (r.to - stop < SHORTEST) continue;
       const cam = best(-1, p.a, ps[e].b, r.cam); if (!cam || !can(cam, q, e) || cam === r.cam) continue;

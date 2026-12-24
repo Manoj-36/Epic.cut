@@ -30,11 +30,12 @@ const levels = (v: Uint8Array): Float32Array => {
   const floor = share(v, 0.1), n = Math.floor(v.length / HOP), o = new Float32Array(n), q = new Float32Array(n); for (let i = 0; i < n; i++) { let s = 0; for (let k = 0; k < HOP; k++) { const x = Math.max(0, v[i * HOP + k] - floor); s += x * x; } q[i] = s / HOP; }
   for (let i = 0; i < n; i++) o[i] = 10 * Math.log10(((q[i - 1] ?? q[i]) + q[i] + (q[i + 1] ?? q[i])) / 3 + 0.3); return o;
 };
-/** The two heights around which values gather, and the middle between them. */
+/** The two heights around which values gather, and the middle between them. `apart`: how clearly they are two; a single heap gives about 2.3. */
 const twoHeaps = (d: Float32Array, use: Uint8Array) => {
   const s = d.filter((_, i) => use[i]).sort(); let lo = s[Math.floor(s.length * 0.05)] ?? 0, hi = s[Math.floor(s.length * 0.95)] ?? 0; const least = lo - (hi - lo) / 2, most = hi + (hi - lo) / 2; // a clap or a knock is no heap
   for (let r = 0; r < 12; r++) { const m = (lo + hi) / 2; let a = 0, an = 0, b = 0, bn = 0; for (let i = 0; i < d.length; i++) if (use[i] && d[i] >= least && d[i] <= most) { if (d[i] < m) { a += d[i]; an++; } else { b += d[i]; bn++; } } lo = an ? a / an : lo; hi = bn ? b / bn : hi; }
-  return { at: (lo + hi) / 2, gap: hi - lo };
+  const m = (lo + hi) / 2; let v = 0, c = 0; for (let i = 0; i < d.length; i++) if (use[i] && d[i] >= least && d[i] <= most) { v += (d[i] - (d[i] < m ? lo : hi)) ** 2; c++; }
+  return { at: m, gap: hi - lo, apart: (hi - lo) / (Math.sqrt(v / Math.max(1, c)) + 0.05) };
 };
 
 /** Listens to the lanes: one for each person, best their own microphone, otherwise the camera in front of them. `extra` lanes are only heard for pauses. */
@@ -44,7 +45,7 @@ export const talkOf = (lanes: Lane[], from: number, to: number, extra: Lane[] = 
   const live = new Uint8Array(m), tops = L.map((l) => { const s = Float32Array.from(l).sort(); return [s[Math.floor(m * 0.1)], s[Math.floor(m * 0.95)]]; });
   for (let i = 0; i < m; i++) for (let w = 0; w < P; w++) if (L[w][i] > tops[w][0] + Math.max(5, (tops[w][1] - tops[w][0]) * 0.4)) live[i] = 1;
   const at: number[][] = [], gap: number[][] = []; let sure = P > 1 ? 1 : 0;
-  for (let a = 0; a < P; a++) { at.push([]); gap.push([]); for (let b = 0; b < P; b++) { if (b === a) { at[a].push(0); gap[a].push(1); continue; } if (b < a) { at[a].push(-at[b][a]); gap[a].push(gap[b][a]); continue; } const d = new Float32Array(m); for (let i = 0; i < m; i++) d[i] = L[a][i] - L[b][i]; const h = twoHeaps(d, live); at[a].push(h.at); gap[a].push(h.gap); sure = Math.min(sure, Math.max(0, Math.min(1, (h.gap - 2) / 4))); } }
+  for (let a = 0; a < P; a++) { at.push([]); gap.push([]); for (let b = 0; b < P; b++) { if (b === a) { at[a].push(0); gap[a].push(1); continue; } if (b < a) { at[a].push(-at[b][a]); gap[a].push(gap[b][a]); continue; } const d = new Float32Array(m); for (let i = 0; i < m; i++) d[i] = L[a][i] - L[b][i]; const h = twoHeaps(d, live); at[a].push(h.at); gap[a].push(h.gap); sure = Math.min(sure, h.gap < 1.5 ? 0 : Math.max(0, Math.min(1, (h.apart - 2.4) / 1.2))); } }
   // The likeliest way through: staying with one person is free, changing costs as much as 0.8 s of clear voice, so a listener's "mm" is no turn.
   const cost = 8, score = new Float32Array(Math.max(1, P)), back = new Int8Array(m * Math.max(1, P)), who = new Int8Array(m);
   for (let i = 0; i < m && P > 1; i++) {
@@ -97,12 +98,12 @@ export const bounds = (k: Talk, said?: { a: number; text: string }[]): [number, 
   // Loudness of about three seconds around, so single words do not count.
   const near = new Float32Array(n); { let x = 0, m = 0, a = 0, b = 0; for (let i = 0; i < n; i++) { while (b < Math.min(n, i + 15)) { if (on[b]) { x += v[b]; m++; } b++; } while (a < i - 15) { if (on[a]) { x -= v[a]; m--; } a++; } near[i] = m ? x / m : 0; } }
   // A long hole counts as three seconds at most: a talk has a break now and then.
-  const sum = new Float64Array(n + 1); for (let i = 0, hole = 0; i < n; i++) { hole = on[i] ? 0 : hole + S / RATE; sum[i + 1] = sum[i] + (S / RATE) * (on[i] ? 0.5 + Math.max(-0.8, Math.min(0.4, (near[i] / usual - 0.85) * 2)) : hole > 3 ? 0 : -1.2); }
+  const sum = new Float64Array(n + 1); for (let i = 0, hole = 0; i < n; i++) { hole = on[i] ? 0 : hole + S / RATE; sum[i + 1] = sum[i] + (S / RATE) * (on[i] ? 0.55 + Math.max(-0.8, Math.min(0.4, (near[i] / usual - 0.78) * 2)) : hole > 3 ? 0 : -1.2); }
   const upTo = (t: number) => sum[Math.max(0, Math.min(n, Math.round(((t - k.from) * RATE) / S)))], reach = Math.min(len * 0.45, 1800);
   const pick = (dir: 1 | -1) => {
     const edge = dir > 0 ? k.from : k.to; let best = edge, top = 0;
     for (const [a, b] of k.pauses) {
-      const t = dir > 0 ? b : a, gap = b - a; if (Math.abs(t - edge) > reach || gap < 0.5) continue;
+      const t = dir > 0 ? b : a, gap = b - a; if (Math.abs(t - edge) > reach || gap < 0.5 || k.claps.some((x) => Math.abs(x - t) < 0.3)) continue;
       const clap = k.claps.some((x) => (t - x) * dir > 0 && Math.abs(t - x) < 25) ? 4 : 0, hello = dir > 0 && said?.some((s) => Math.abs(s.a - t) < 2.5 && HELLO.test(s.text)) ? 15 : 0;
       const w = (upTo(edge) - upTo(t)) * dir + 0.7 * Math.min(3, gap) + clap + hello; if (w > top) { top = w; best = t; }
     }
