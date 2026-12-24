@@ -15,6 +15,7 @@ import { allFonts, onFonts, loadOwnFont } from './fonts.ts';
 import { wantFont } from './morefonts.ts';
 import { wantFonts } from './standins.ts';
 import { readMatte } from './matte.ts';
+import { livecut } from '../core/wear.ts';
 import { readCube } from '../core/grade.ts';
 import { standIn } from './standin.ts';
 import { exportProject } from './export.ts';
@@ -198,8 +199,10 @@ export class Engine {
   }
 
   async exact(p: Project, t: number, stop?: () => boolean) {
-    for (const k of p.tracks) if (k.clips.some((c) => c.cutout)) { await this.needCutout(); break; }
+    for (const k of p.tracks) if (k.clips.some((c) => c.cutout || livecut(c))) { await this.needCutout(); break; }
     if (p.bg.type === 'image' && p.bg.assetId) await this.medias.get(p.bg.assetId)?.picture();
+    // After a jump the copies an effect leaves behind are made up for, the oldest first. Not under a moving finger.
+    if (this.exporting || performance.now() - touched > 200) for (const c of [...this.visible(p, t)]) for (const m of this.comp.owes(c, t)) { await this.close(c, m, stop); if (stop?.()) break; this.comp.remember(p, c, m + 1e-4, this.pics); }
     await Promise.all(this.visible(p, t).map((c) => (c.kind === 'image' ? this.medias.get(c.assetId!)?.picture() : this.close(c, t, stop))));
   }
   private async close(c: Clip, t: number, stop?: () => boolean) {
@@ -311,6 +314,7 @@ const still = async () => {
       if (again) { await Promise.race([job, frame()]); continue; }
       const light = eng.visible(p, t).some((c) => eng.medias.get(c.assetId!)?.proxy);
       draw(t); drawnAt = performance.now();
+      if (dragging && eng.visible(p, t).some((c) => eng.comp.owes(c, t).length)) { await sleep(260); if (playing) break; again = true; continue; }
       if (!light) { post({ type: 'drawn', t }); }
       else {
         // Playing and dragging use the light copy. Once the finger rests, bring in the original.
@@ -593,7 +597,7 @@ self.onmessage = async (ev: MessageEvent<ToWorker>) => {
       const have = new Map(eng.project?.tracks.flatMap((t) => t.clips.map((c) => [c.id, c] as const)));
       for (const t of m.project.tracks) t.clips = (t.clips as (Clip | string)[]).flatMap((c) => (typeof c === 'string' ? have.get(c) ?? [] : c));
       eng.project = m.project; compile(); for (const t of m.project.tracks) for (const c of t.clips) if (c.text) { wantFonts(c.text.text); wantFont(c.text.font); }; // before they are first seen
-      if (m.project.tracks.some((k) => k.clips.some((c) => c.cutout))) void eng.needCutout()?.then(() => { if (!playing) void still(); }); if (!playing) void still(); break; }
+      if (m.project.tracks.some((k) => k.clips.some((c) => c.cutout || livecut(c)))) void eng.needCutout()?.then(() => { if (!playing) void still(); }); if (!playing) void still(); break; }
     case 'size': view = { w: m.w, h: m.h }; if (!playing && eng.project) void still(); break;
     case 'seek': now = m.t; touched = performance.now(); if (!playing) void still(); break;
     case 'play': touched = performance.now(); if (eng.project) void play(m.t, m.id); break;

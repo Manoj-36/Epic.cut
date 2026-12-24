@@ -21,6 +21,9 @@ import { lastLang } from '../panels/inspect/SpeechMaker.tsx';
 import { autoBeat, autoColour, autoReel, autoReframe } from '../panels/fx/auto.ts';
 import { type Result, canFollow, follow, trackState } from '../track/track.ts';
 import { cutByItself } from '../track/cutting.ts';
+import { FINDING, putOn, wantsClip, wearer } from '../track/wear.ts';
+import { EFFECTS } from '../../core/catalog.ts';
+import { lacks, needOf } from '../../core/wear.ts';
 import { keepExport, nextExport } from '../home/ExportDialog.tsx';
 import { isPhone } from '../phone.ts';
 
@@ -158,6 +161,13 @@ const reel = async (o: Extract<Op, { do: 'reel' }>): Promise<Done> => {
   const own = p.tracks.flatMap((t) => t.clips).find((c) => isMusic(p, c)), song = o.music === false ? null : (own && assetOf(p, own)) || (await makeSound(MUSIC.find((m) => m.id === 'rooftop')!)); if (song) await ears([newClip('audio', { assetId: song.id })], true);
   busy('Looking for the best moments', 0); const n = await autoReel(as, song, o.seconds ?? 15, (v) => { if (!stopped) busy('Looking for the best moments', v); }); player.seek(0); return { say: `A reel of ${count(n, 'shot')}, ${say(length(get().project))} long${song ? ', cut to the music' : ''}` };
 };
+/** An effect that sits on somebody goes on one clip, after finding the face, the hands or the person. */
+const dress = async (o: Extract<Op, { do: 'effect' }>): Promise<Done> => {
+  const c = wearer(o.id, primary()) ?? mainTrack(get().project).clips.find((x) => !!wearer(o.id, x) && wearer(o.id, x)!.id === x.id); if (!c) throw new No(wantsClip(o.id), ['open media']);
+  const n = lacks(c, o.id), tick = setInterval(() => { const j = trackState().job; if (j && n) busy(FINDING[n], j.at); }, 150); let why = ''; if (n) busy(FINDING[n]); halt = () => trackState().job?.stop();
+  try { const ok = await putOn(c, o.id, o.amount ?? 0.6, (m) => { why = m; }); going(); if (!ok) throw new No(why || 'Stopped. Nothing was changed.'); } finally { clearInterval(tick); }
+  return { say: `Effect “${EFFECTS.find((e) => e.id === o.id)!.name}”${where(get().project, [live(get().project, c.id)])}`, sel: [c.id] };
+};
 /** The background goes with the good tool: it finds the main person or thing by itself. What it cannot do is left to the quick finder for people, and said so. */
 const takeOut = async (o: Extract<Op, { do: 'cutout' }>, part: Step['part']): Promise<Done> => {
   const d = twin(get().project), key = (c: Clip) => `${c.assetId}|${c.kind}|${c.in.toFixed(3)}|${c.span.toFixed(3)}`, had = new Set(d.tracks.flatMap((t) => t.clips).filter((c) => c.cutout).map((c) => c.id)); doOp(d, o, env(), part);
@@ -190,6 +200,7 @@ const step = async (x: Step): Promise<Done> => {
     case 'split': if (o.scenes) { const c = primary() ?? mainTrack(p).clips.find((q) => player.now() >= q.start && player.now() < clipEnd(q)); if (!c) throw new No('Add a video first.', ['open media']); set({ sel: [c.id] }); const n = mainTrack(p).clips.length; busy('Looking for scene changes'); halt = () => get().work?.stop(); await splitScenes(); going(); const m = mainTrack(get().project).clips.length - n; if (m < 1) throw new No('No scene change was found in this clip.', ['split into 3 equal parts']); return { say: `Split at ${count(m, 'scene change')}` }; } break;
     case 'beatCut': { const m = ofKind(p, 'music'); if (!m.length) throw new No('Add a song first, then the cuts can follow it.', ['add energetic music and cut to the beat']); await ears(m, true); const r = autoBeat(o.every ?? 2); if (typeof r === 'string') throw new No(r, ['split every 2 seconds', 'add energetic music']); return { say: `${count(r, 'cut')} now on the beat` }; }
     case 'cutout': return takeOut(o, x.part);
+    case 'effect': if (needOf(o.id)) return dress(o); break;
     case 'markBeats': await ears(ofKind(p, 'music'), true); break;
     case 'duck': case 'reduceNoise': await ears(p.tracks.flatMap((t) => t.clips).filter((c) => audible(p, c) && !isMusic(p, c))); break;
     case 'fixColour': { const cs = pick(p, o.on, env(), 'all', (c) => c.kind === 'video' || c.kind === 'image'); busy('Looking at the colours'); const n = await autoColour(cs.map((c) => c.id)); if (!n) throw new No('Add a video first.', ['open media']); return { say: `Balanced light and colour${where(get().project, cs.map((c) => live(get().project, c.id)))}` }; }

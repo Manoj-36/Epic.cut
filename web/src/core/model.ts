@@ -3,6 +3,7 @@
 
 import type { PieceSets } from './pieces.ts';
 import type { Follow } from './follow.ts';
+import type { Worn } from './wear.ts';
 import type { Template } from './template.ts';
 import type { Word } from './words.ts';
 import { type EaseId, type Handles, shape } from './ease.ts';
@@ -151,6 +152,8 @@ export interface Clip {
   motion?: number; // motion blur, 0 to 1, for everything that makes the clip move
   place?: Place; // from a template; without assetId it is still waiting for a file
   solid?: string; // a plain colour instead of a file
+  worn?: Worn; // where eyes, face or hands are over time, for effects that sit on them
+  quickCut?: boolean; // an effect on somebody uses the quick people finder, not an outline of its own
   follow?: Follow; // what its keys were made from, so that they can be made again from a moment on
   tones?: [string, string]; // dark and light colour of the two-tone effects
   effectSpeed?: number; effectSize?: number; // further settings of the effect, as a multiple, 1 when missing

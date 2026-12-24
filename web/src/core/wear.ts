@@ -1,0 +1,69 @@
+// Effects that sit on somebody: what each of them has to know about the clip, and the small record of places it reads.
+// The places are kept in seconds of the file and shares of its picture, so trims, cuts, speed, crop and mirroring need no new look.
+import { type Path, type Spot, bridge } from './follow.ts';
+import { type Clip, clamp, sourceTime } from './model.ts';
+
+export type Need = 'face' | 'hands' | 'cut';
+const L = (s: string) => s.split(' ');
+export const FACE_FX = L('eyeglow eyetrails eyestars eyefire bigeyes eyedive eyeband facelock facelight facefocus'), HAND_FX = L('handlight handsparks');
+export const BODY_FX = L('aura chalkline colourechoes dotbody greyworld nightfigure livewire bodyscan paperfigure smoulder'), CLONE_FX = L('sidebyside mirrortwin copyring vanishing crowd copyfan strobecopies leftbehind');
+const NEED = new Map<string, Need>([...FACE_FX.map((x) => [x, 'face'] as const), ...HAND_FX.map((x) => [x, 'hands'] as const), ...[...BODY_FX, ...CLONE_FX].map((x) => [x, 'cut'] as const)]);
+/** What an effect has to know, or nothing for all the others. */
+export const needOf = (id: string): Need | undefined => NEED.get(id);
+/** Copies of earlier pictures: seconds between two of them. The four last ones are kept. */
+export const KEEPS: Record<string, number> = { strobecopies: 0.24, leftbehind: 1.1 };
+/** Trails of two places (the eyes, the hands): seconds between two of 16 points. `grid`: at steady moments, for things that are born there. */
+export const TRAIL: Record<string, { dt: number; grid?: boolean }> = { eyetrails: { dt: 0.035 }, handlight: { dt: 0.06 }, handsparks: { dt: 0.06, grid: true } };
+
+/** Stretches in which a thing was seen, each a flat list of seven numbers a moment: time, middle, width, height, turn, and how much it shows (it fades at the edges of a gap). */
+export type Stretch = number[];
+/** `from` and `to`: the part of the file that was looked at. */
+export interface Worn { from: number; to: number; eyes?: Stretch[]; face?: Stretch[]; left?: Stretch[]; right?: Stretch[] }
+export const ROW = 7;
+const FADE = 0.12, round = (v: number) => Math.round(v * 1e4) / 1e4;
+
+/** A path in pixels of the picture as stretches, with as few moments as nobody can see. Gaps of up to a quarter of a second are bridged. */
+export const stretches = (path: Path, W: number, H: number): Stretch[] => {
+  const shot = new Set(path.shots), n = path.t.length, out: Stretch[] = [], raw = path.s.map((s, i) => ({ t: path.t[i], s, cut: shot.has(i) })), full = bridge(raw);
+  const s = raw.map((r, i) => { if (r.s) return r.s; let a = i, b = i; while (a > 0 && !raw[a].cut && !raw[a].s) a--; while (b < n - 1 && !raw[b + 1].cut && !raw[b].s) b++; return raw[a].s && raw[b].s && raw[b].t - raw[a].t < 0.26 ? full[i].s : null; });
+  for (let i = 0; i < n; i++) {
+    if (!s[i]) continue; const a = i; while (i + 1 < n && s[i + 1] && !shot.has(i + 1)) i++; const b = i;
+    // Turns go on past half a circle instead of jumping back.
+    const q: Spot[] = []; for (let j = a; j <= b; j++) { const v = [...s[j]!] as Spot, l = q.at(-1)?.[4]; if (l !== undefined) { while (v[4] - l > Math.PI) v[4] -= 2 * Math.PI; while (v[4] - l < -Math.PI) v[4] += 2 * Math.PI; } q.push(v); }
+    const inn = a > 0 && !shot.has(a), end = b < n - 1 && !shot.has(b + 1), t = (j: number) => path.t[a + j], show = (j: number) => clamp(Math.min(inn ? (t(j) - t(0)) / FADE : 1, end ? (t(q.length - 1) - t(j)) / FADE : 1), 0, 1);
+    const tol = Math.min(W, H) * 0.0015, keep = new Set<number>([0, q.length - 1]), todo: [number, number][] = [[0, q.length - 1]]; for (let j = 1; j < q.length - 1; j++) if (show(j) < 1) { keep.add(j); keep.add(j + 1); }
+    while (todo.length) {
+      const [x, y] = todo.pop()!; let worst = 1, at = -1;
+      for (let j = x + 1; j < y; j++) { const u = (t(j) - t(x)) / (t(y) - t(x)), e = (k: number) => q[j][k] - q[x][k] - (q[y][k] - q[x][k]) * u, d = Math.hypot(e(0), e(1), e(2) / 2, e(3) / 2, e(4) * q[j][2] / 2) / tol; if (d > worst) { worst = d; at = j; } }
+      if (at >= 0) { keep.add(at); todo.push([x, at], [at, y]); }
+    }
+    out.push([...keep].sort((x, y) => x - y).flatMap((j) => [Math.round(t(j) * 1e3) / 1e3, round(q[j][0] / W), round(q[j][1] / H), round(q[j][2] / W), round(q[j][3] / W), round(q[j][4]), round(show(j))]));
+  }
+  return out;
+};
+export interface At { x: number; y: number; w: number; h: number; r: number; on: number } // x and y in shares of width and height, w and h both in shares of the width
+/** Where it is at a moment of the file, or null. The ends hold for a fifth of a second, for pictures between two looks. */
+export const wornAt = (l: Stretch[] | undefined, t: number): At | null => {
+  if (!l) return null; let best: Stretch | null = null, off = 0.2;
+  for (const s of l) { const d = Math.max(s[0] - t, t - s[s.length - ROW], 0); if (d < off) { off = d; best = s; if (!d) break; } } if (!best) return null;
+  const n = best.length / ROW; let i = 0, hi = n - 1; while (i < hi) { const m = (i + hi + 1) >> 1; if (best[m * ROW] <= t) i = m; else hi = m - 1; }
+  const j = Math.min(i + 1, n - 1), a = i * ROW, b = j * ROW, u = i === j ? 0 : clamp((t - best[a]) / (best[b] - best[a] || 1), 0, 1), v = (k: number) => best![a + k] + (best![b + k] - best![a + k]) * u;
+  return { x: v(1), y: v(2), w: v(3), h: v(4), r: v(5), on: v(6) };
+};
+
+/** How the picture an effect works on, cropped and mirrored, lies in the file's own picture: file = [0] + x * [2]. */
+export const lies = (c: Pick<Clip, 'crop' | 'flipH' | 'flipV'>): [number, number, number, number] => {
+  const w = Math.max(0.02, 1 - c.crop.l - c.crop.r), h = Math.max(0.02, 1 - c.crop.t - c.crop.b); return [c.flipH ? 1 - c.crop.r : c.crop.l, c.flipV ? 1 - c.crop.b : c.crop.t, c.flipH ? -w : w, c.flipV ? -h : h];
+};
+/** A moment of the timeline in the file. A picture has no time of its own: there it is the clip's, which only the little pictures in the picker use. */
+export const fileAt = (c: Clip, t: number) => (c.kind === 'image' ? t - c.start : sourceTime(c, t));
+
+/** What is still unknown for the effect of a clip. An outline is there with the cut-out too, however it was made. */
+export const lacks = (c: Clip, id = c.effect): Need | null => {
+  const n = needOf(id); if (!n || (c.kind !== 'video' && c.kind !== 'image')) return null;
+  if (n === 'cut') return c.matte || c.cutout || c.quickCut ? null : n;
+  const w = c.worn, whole = !!w && c.in > w.from - 0.3 && c.in + (c.still ? 0 : c.span) < w.to + 0.3;
+  return whole && (n === 'face' ? !!w.eyes : !!(w.left || w.right)) ? null : n;
+};
+/** Whether the outline of a clip is only worked out for its effect or its cut-out by the quick people finder, picture by picture. */
+export const livecut = (c: Clip) => !c.matte && (c.cutout || (!!c.quickCut && needOf(c.effect) === 'cut'));

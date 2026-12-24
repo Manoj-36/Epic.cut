@@ -11,12 +11,21 @@ import { coverOf, lineOf } from './outline.ts';
 import { addTap, closeStep, dropTap, flipTap, frameOf, moveTap, numbered, redoPoints, setFrame, undoPoints } from './points.ts';
 import { grab } from './grab.ts';
 import { clipNow, useTrack } from './track.ts';
+import { forgetWish } from './wear.ts';
 
 const LOUPE = 116, FAR = 6;
 /** On the stage: the points, or, while a cut-out runs and its panel is closed, how far it is. */
 export const CutStage = () => { const id = useCut((q) => q.id), c = useStore(() => clipNow(id)); return c ? <Points key={c.id} c={c} /> : <Pill />; };
 
 const Pill = () => {
+  const wear = useTrack((q) => q.wear); if (wear) return <Wearing say={wear.say} />; return <CutPill />;
+};
+/** What an effect on somebody is waiting for. */
+const Wearing = ({ say }: { say: string }) => {
+  const job = useTrack((q) => q.job);
+  return <div className="ct-pill ct-wear" role="status" onPointerDown={(e) => e.stopPropagation()}><span>{say}{job && job.at > 0.005 ? <b> {Math.round(job.at * 100)}%</b> : null}</span><button type="button" onClick={() => { if (job) job.stop(); else forgetWish(); }}>Stop</button></div>;
+};
+const CutPill = () => {
   const job = useTrack((q) => q.job), seen = useStore((q) => q.sheet === 'i:cutout' || (!isPhone() && q.inspect === 'cutout' && q.sel.at(-1) === job?.cut)); if (!job?.cut || seen) return null;
   return <div className="ct-pill" role="status" onPointerDown={(e) => e.stopPropagation()}><button type="button" onClick={() => set({ sel: [job.cut!], inspect: 'cutout', sheet: isPhone() ? 'i:cutout' : get().sheet })}>{job.name} <b>{Math.round(job.at * 100)}%</b></button><button type="button" onClick={job.stop}>Stop</button></div>;
 };

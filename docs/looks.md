@@ -137,3 +137,17 @@ The score of a group is the share that passes. `web/tests/e2e/scenarios/34-fresh
 | Scanner drag | 335 / 549 | 421 / 414 | 0.25 | no |
 
 Older ones in the same runs: `bokeh` 1408 / 1489, `spinblur` 1065 / 1214, `glints` 1140 / 1049, `zoomblur` 793 / 646, `streak` 603 / 674; transitions `shatter` 378 / 669, `kaleido` 388 / 89. The machine was very busy (load about 20 on 4 cores), so where two runs disagree the number is no more than a rough size. No new look went over a limit in any run: the highest were 800 of 1100 in full and 548 of 640 in the preview. Most transitions, picture animations and texts were measured only once here; repeat them on a quiet machine. Dearest picture animations in two runs: Drawn first 364 / 518, Out of dust 439 / 340. Dearest text: Walking shadow 365, once.
+
+## The third batch: effects that sit on somebody
+
+Written down on 24 December before anything was drawn or measured. An effect of the groups Eyes and face, Body and Clones counts as good only if it passes all seven:
+
+1. It is drawn without a WebGL or script error as a strong device, a weak one and an iPhone.
+2. It sits where it should, on footage whose truth is known. Eyes and face: the eyes it uses are within 5% of the face's width of the true ones at 95% of the moments. Body: the part of the picture that is changed (or kept) overlaps the true outline by at least 90%. Hands: its source is within 5% of the picture's shorter side of the true hand at 95% of the moments. Clones: the original stays as it is (2 of 255 on average inside its outline), and at least one more figure is there.
+3. Preview equals export: the frames of a finished file differ from what the engine draws for the same moment by at most 8 of 255 on average.
+4. On a weak device, at 1280 by 720, it adds at most 1100 ms in full and 640 in the preview, in the measure used for the batches before, the outline or the places already known.
+5. It differs from its closest relative (named in `web/tests/fresh.ts`) by at least 8 of 255 on average at one of three moments. Effects on the eyes are small on purpose: for them it is the average over the box around the face.
+6. On the contact sheet it looks finished: no holes, no hard edges, no muddle that was not meant.
+7. Without a face, hand or person the clip stays exactly as it was and the app says so. The same moment looks the same whether one plays up to it, jumps to it or exports it.
+
+The score of a group is the share that passes. `web/tests/e2e/scenarios/36-worn.mjs` measures 1, 2, 3, 5 and 7.

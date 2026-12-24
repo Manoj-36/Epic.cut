@@ -4,6 +4,7 @@
 import { type Clip, type Project, newClip, newProject, projectDuration } from '../../../core/model.ts';
 import { type Template, applyTemplate } from '../../../core/template.ts';
 import { Compositor, type Picture } from '../../../engine/compositor.ts';
+import { type Worn, needOf } from '../../../core/wear.ts';
 import { loadFonts, onFonts } from '../../../engine/fonts.ts';
 import { standIn } from '../../../engine/standin.ts';
 
@@ -40,8 +41,28 @@ const paint = (n: number) => {
   }
   return c.transferToImageBitmap();
 };
+/** A drawn person on a street for the effects that sit on somebody, 360 by 360, and the same outline for the engine. They show on this figure, not on the person's own picture, where nobody has been looked for yet. */
+const figure = (x: OffscreenCanvasRenderingContext2D, flat = false) => {
+  const f = (c: string) => { x.fillStyle = x.strokeStyle = flat ? '#ff0000' : c; }, line = (w: number, ...p: number[]) => { x.lineWidth = w; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) x.lineTo(p[i], p[i + 1]); x.stroke(); };
+  f('#1f2a44'); line(34, 160, 250, 152, 345); line(34, 200, 250, 210, 345); f('#e0563c'); line(28, 140, 172, 96, 214, 84, 158); line(28, 220, 172, 266, 210, 282, 150); x.beginPath(); x.roundRect(128, 152, 104, 112, 30); x.fill();
+  f('#c98f6a'); line(20, 82, 146, 80, 136); line(20, 283, 138, 285, 128); line(30, 180, 146, 180, 130); x.beginPath(); x.ellipse(180, 92, 40, 48, 0, 0, 7); x.fill(); f('#2a1c18'); x.beginPath(); x.ellipse(180, 72, 45, 36, 0, Math.PI * 0.95, Math.PI * 2.05); x.fill(); if (flat) return;
+  for (const s of [-1, 1]) { x.fillStyle = '#fff'; x.beginPath(); x.ellipse(180 + s * 16, 94, 8, 5, 0, 0, 7); x.fill(); x.fillStyle = '#2b1a12'; x.beginPath(); x.arc(180 + s * 16, 94, 4, 0, 7); x.fill(); } f('#8d4a3c'); line(3, 170, 119, 180, 122, 190, 119);
+};
+let person: ImageBitmap | null = null;
+const FACE = [0, 0.5, 0.27, 0.225, 0.27, 0, 1], EYE = [0, 0.5, 94 / 360, 0.18, 0.06, 0, 1];
+const draw = () => {
+  if (person) return person; const c = new OffscreenCanvas(360, 360), x = c.getContext('2d')!, g = x.createLinearGradient(0, 0, 0, 360); g.addColorStop(0, '#5d7f9e'); g.addColorStop(1, '#c9b89a'); x.fillStyle = g; x.fillRect(0, 0, 360, 360);
+  for (let i = 0; i < 6; i++) { x.fillStyle = i % 2 ? '#48627c' : '#6f8ca4'; x.fillRect(i * 64 - 10, 70 + ((i * 47) % 80), 60, 240); } x.fillStyle = '#7d776c'; x.fillRect(0, 296, 360, 64); figure(x);
+  const m = new OffscreenCanvas(180, 180), y = m.getContext('2d')!; y.scale(0.5, 0.5); figure(y, true); const px = y.getImageData(0, 0, 180, 180).data, cells = Uint8Array.from({ length: 180 * 180 }, (_, i) => px[4 * i + 3]);
+  comp!.mattes.set('drawn', { t: Float32Array.of(0), rect: Float32Array.of(0, 0, 1, 1), size: Uint16Array.of(180, 180), get: () => cells }); return (person = c.transferToImageBitmap());
+};
+/** What a run over a clip would have found: eyes that stay, hands that draw circles. */
+const worn = (): Worn => {
+  const hand = (s: number) => [Array.from({ length: 160 }, (_, i) => { const t = i * 0.05 - 1, a = t * 3.6; return [t, 0.5 + s * 0.28 + Math.cos(a) * 0.1 * s, 0.4 + Math.sin(a) * 0.13, 0.08, 0.08, 0, 1]; }).flat()];
+  return { from: -1, to: 90, face: [[-1, ...FACE.slice(1), 90, ...FACE.slice(1)]], eyes: [[-1, ...EYE.slice(1), 90, ...EYE.slice(1)]], left: hand(1), right: hand(-1) };
+};
 const pictures = () => { if (imgs.length > 1) return imgs; if (!art.length) art = [0, 1, 2, 3].map(paint); return imgs.length ? [imgs[0], ...art.slice(1)] : art; };
-const pics = (c: Clip): Picture | null => { if (!c.assetId) return standIn(c); const l = pictures(), i = +c.assetId % l.length, b = l[i]; return { img: b, w: b.width, h: b.height, rotation: 0, key: `${key}${i}` }; };
+const pics = (c: Clip): Picture | null => { if (!c.assetId) return standIn(c); if (c.assetId === 'drawn') { const b = draw(); return { img: b, w: 360, h: 360, rotation: 0, key: 'drawn' }; } const l = pictures(), i = +c.assetId % l.length, b = l[i]; return { img: b, w: b.width, h: b.height, rotation: 0, key: `${key}${i}` }; };
 const pic = (n: number, dur: number, o: Partial<Clip> = {}) => newClip('image', { id: `p${n}`, assetId: String(n), dur, fit: 'cover', ...o });
 
 const project = (m: Extract<Ask, { type: 'draw' }>): [Project, number] => {
@@ -57,7 +78,7 @@ const project = (m: Extract<Ask, { type: 'draw' }>): [Project, number] => {
   }
   const p = newProject(); p.width = 360; p.height = Math.round((360 * m.h) / m.w);
   const a = pic(0, 60); p.tracks[0].clips = [a];
-  if (m.kind === 'effect') { a.effect = m.id; a.effectAmount = m.amount; }
+  if (m.kind === 'effect') { a.effect = m.id; a.effectAmount = m.amount; const n = needOf(m.id); if (n) { a.assetId = 'drawn'; draw(); if (n === 'cut') a.matte = 'drawn'; else a.worn = worn(); if (n === 'face') Object.assign(a, { scale: 1.9, y: 0.43 }); m.t += 1.2; } }
   if (m.kind === 'filter') { a.filter = m.id; a.filterAmount = m.amount; }
   if (m.kind === 'move') { // id: in, out or loop, and which
     const [slot, id] = m.id.split('|'); p.bg.color = '#202329'; Object.assign(a, { dur: slot === 'loop' ? 60 : 1.7, fit: 'cover', scale: 0.72, animInDur: 0.8, animOutDur: 0.8, [slot === 'in' ? 'animIn' : slot === 'out' ? 'animOut' : 'animLoop']: id });
