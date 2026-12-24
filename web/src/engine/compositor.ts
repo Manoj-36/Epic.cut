@@ -867,15 +867,14 @@ export class Compositor {
     const matte = c.cutout && c.matte ? this.mattes.get(c.matte) : undefined, shownX = (this.big * Math.abs(w * po.sx)) / (dw * Math.max(0.05, 1 - c.crop.l - c.crop.r)), shownY = (this.big * Math.abs(h * po.sy)) / (dh * Math.max(0.05, 1 - c.crop.t - c.crop.b)), shown = Math.max(shownX, shownY);
     const need = c.effectAmount > 0 ? needOf(c.effect) : undefined, likes = c.effectAmount > 0 && LIKES_CUT.has(c.effect) && !!(c.matte || c.cutout || c.quickCut), wears = need === 'cut' || likes, mine = c.matte ? this.mattes.get(c.matte) : undefined;
     const line = matte || (wears && mine) ? this.outline(c, mine!, tex, pic, t, dw, dh, shown) : (c.cutout || (wears && c.quickCut)) && !c.matte && this.cutout ? this.segment(c, tex, pic, t, dw, dh, shown) : null, cut = c.cutout ? line : null;
-    const time = t - c.start;
+    const time = t - c.start; let near = this.care ? nearness(Math.min(shownX, shownY)) : 0; // a weak phone draws plainly while it plays, finely when it stands and in the file
     if (!pic.more?.length) tex = this.smaller(c.id, tex, pic.key, turned ? shownY : shownX, turned ? shownX : shownY);
     if (pic.more?.length) {
       const more = pic.more, base = tex, s = Math.min(1, Math.max(1920, W, H) / Math.max(pic.w, pic.h), Math.max(Math.abs(w * po.sx), Math.abs(h * po.sy)) / (Math.max(pic.w, pic.h) * Math.max(0.05, 1 - Math.max(c.crop.l + c.crop.r, c.crop.t + c.crop.b))));
       tex = this.average(c.id + ':mix', more.length + 1, Math.max(2, pic.w * s), Math.max(2, pic.h * s), (i) => (i ? this.upload(`${c.id}~${i}`, more[i - 1].img, more[i - 1].key, pic.w, pic.h).t : base.t));
     }
     const way = c.motion && !forcePose && !this.tilt ? wayOf(c, t, shutter(c.motion, this.fps), w, h, W, H) : null;
-    const fx = c.effect && c.<<<Ostart; let near = this.care ? nearness(Math.min(shownX, shownY)) : 0; // a weak phone draws plainly while it plays, finely when it stands and in the file
-    if===effectAmount>>> > 0, extra = po.blur > 0 || po.glitch > 0 || !!po.warp;
+    const fx = c.effect && c.effectAmount > 0, extra = po.blur > 0 || po.glitch > 0 || !!po.warp;
     let clip = c, usedCut = cut;
     if (fx || extra) {
       // Effects work on the upright, cropped picture at the size it will be shown.
