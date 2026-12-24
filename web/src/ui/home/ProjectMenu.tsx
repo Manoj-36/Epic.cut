@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../icons.tsx';
 import { toast, useStore } from '../store.ts';
 import { Menu } from './Menu.tsx';
+import { openIntro } from '../podcast/open.ts';
 import { saveFile } from './save.ts';
 import { deleteProject, duplicateProject, findMissing, makeBackup, openProject, renameProject, sizeText, useShelf } from './storage.ts';
 
@@ -11,7 +12,7 @@ export const backup = async (id: string) => {
 };
 
 export const ProjectMenu = () => {
-  const id = useStore((s) => s.project.id), name = useStore((s) => s.project.name), saved = useShelf((s) => s.saved), copying = useShelf((s) => s.copying), mode = useShelf((s) => s.mode), missing = useShelf((s) => s.missing.length), files = useStore((s) => s.project.assets), loose = useShelf((s) => files.some((a) => s.loose.includes(a.id)));
+  const id = useStore((s) => s.project.id), podcast = useStore((s) => !!s.project.angles?.length && s.project.tracks.some((t) => t.clips.length > 0)), name = useStore((s) => s.project.name), saved = useShelf((s) => s.saved), copying = useShelf((s) => s.copying), mode = useShelf((s) => s.mode), missing = useShelf((s) => s.missing.length), files = useStore((s) => s.project.assets), loose = useShelf((s) => files.some((a) => s.loose.includes(a.id)));
   const [editing, setEditing] = useState(false), input = useRef<HTMLInputElement>(null);
   useEffect(() => { if (editing) { input.current?.focus(); input.current?.select(); } }, [editing]);
   const done = (keep: boolean) => { const v = input.current?.value ?? name; setEditing(false); if (keep && v.trim() && v !== name) void renameProject(id, v); };
@@ -23,6 +24,7 @@ export const ProjectMenu = () => {
         : <Menu label="Project" side="start" items={[
           { name: 'Rename', icon: 'edit', run: () => setEditing(true) },
           { name: 'Duplicate', icon: 'duplicate', run: () => void duplicateProject(id).then((n) => { if (n) void openProject(n); }) },
+          ...(podcast ? [{ name: 'Make an intro', icon: 'voice', run: openIntro }] : []),
           { name: 'Save a backup file', icon: 'download', run: () => void backup(id) },
           ...(missing ? [{ name: `Find ${missing} missing file${missing > 1 ? 's' : ''}`, icon: 'search', run: () => void findMissing() }] : []),
           { name: 'Delete project', icon: 'trash', danger: true, run: () => void deleteProject(id) },

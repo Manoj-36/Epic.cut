@@ -19,7 +19,7 @@ const LEAST = 3, MOST = 16, USUAL = 9.5, FAR = 6;
 // What counts: PULL for a raised voice; WHOLE is what a beginning or an end costs that may lie in the middle of a sentence; ONE what
 // every further moment costs, because a few whole thoughts are better than many bits; HEARD for every person. LINE: from how much
 // more power than usual on a voice counts as raised, TOP: more than this counts no further, FULL: neither does the whole.
-const PULL = 4, WHOLE = 12, ONE = 5, HEARD = 30, LINE = 1.3, TOP = 5, FULL = 3;
+const PULL = 4, WHOLE = 16, ONE = 8, HEARD = 30, LINE = 1.3, TOP = 5, FULL = 4;
 const mid = (v: number[]) => { const s = [...v].sort((a, b) => a - b); return s[s.length >> 1] ?? 0; };
 
 /** Who talks when on the timeline, and where thoughts end. Null when nobody is heard. */
@@ -38,6 +38,12 @@ export const hearEdit = (p: Project, loud: Loud): Heard | null => {
     if (!any) return null; lanes.push({ who: '0', files: [{ peaks: v, line: { at: 0, k: 1 } }] });
   }
   const talk = talkOf(lanes, 0, dur);
+  // One sound for everybody tells nothing about who talks. The folder edit showed the one who does, so the pictures tell.
+  if (lanes.length < 2) {
+    const names = [...new Set(p.angles?.map((g) => g.name).filter((n) => n !== 'Everyone'))], seen = new Map(p.angles?.map((g) => [g.assetId, names.indexOf(g.name)])), turns: Talk['turns'] = [];
+    for (const c of main) { const who = seen.get(c.assetId ?? '') ?? -1, l = turns.at(-1); if (l && (who < 0 || who === l.who || c.dur < 1)) l.b = clipEnd(c); else turns.push({ who: Math.max(0, who), a: l ? c.start : 0, b: clipEnd(c) }); }
+    if (names.length > 1 && new Set(turns.map((t) => t.who)).size > 1) { talk.turns = turns; talk.people = names; }
+  }
   // How much of the talk is missing between two shots: a pause that was cut, or a part that was left out.
   const holes: { t: number; gone: number }[] = [], at = (c: Clip, s: number) => { const g = p.angles?.find((x) => x.assetId === c.assetId); return g ? g.at + s * g.k : null; };
   for (let i = 1; i < main.length; i++) { const x = at(main[i - 1], main[i - 1].in + main[i - 1].span), y = at(main[i], main[i].in), gone = x === null || y === null ? 0 : y - x; if (Math.abs(gone) > 0.04) holes.push({ t: main[i].start, gone: gone < 0 ? FAR : gone }); }
@@ -79,7 +85,7 @@ export const pickIntro = (h: Heard, wish: IntroWish = {}): Moment[] => {
   for (let i = 0; i + W <= n; i += W / 2) { let q = 0, c = 0; for (let j = i; j < i + W; j++) if (power[j]) { q += power[j]; c++; } if (c > W * 0.6) usual.push(q / c); }
   const calm = mid(usual) || 1; for (let i = 0; i < n; i++) if (power[i]) power[i] = ((Math.min(power[i] / calm, TOP) - LINE) * S) / RATE;
   const raised = (x: number, y: number) => { let q = 0, top = 0; for (let i = x; i < y; i++) { q = Math.max(0, q + power[i]); if (q > top) top = q; } return top; };
-  const laughs = k.turns.filter((t) => t.both && t.b - t.a >= 1.4), groups = Math.min(5, Math.max(1, Math.round(want / USUAL))), each = Math.max(2, Math.ceil((want / USUAL / groups) * 1.7)), parts = groups * each, step = 0.25, cap = Math.round((want * 1.06) / step), people = 1 << Math.min(P, 5), masks = people * 2 /* and whether this part of the episode has a moment already */, size = dur / parts;
+  const laughs = k.turns.filter((t) => t.both && t.b - t.a >= 1.4), brief = want < USUAL * 4.75 /* too short for all five parts of the episode */, each = Math.max(2, Math.ceil((want / USUAL / 5) * 1.7)), parts = 5 * each, step = 0.25, cap = Math.round((want * 1.06) / step), people = 1 << Math.min(P, 5), masks = people * 2 /* and whether this part of the episode has a moment already */, size = dur / parts;
   interface Pick extends Moment { mask: number; len: number }
   const lists: Pick[][] = Array.from({ length: parts }, () => []), E = h.edges, late = dur > 180 ? 8 : 0; // the hello is no moment
   for (let i = 0; i < E.length - 1; i++) {
@@ -103,7 +109,7 @@ export const pickIntro = (h: Heard, wish: IntroWish = {}): Moment[] => {
   for (const [no, l] of few.entries()) {
     const first = no % each === 0, last = no % each === each - 1;
     const next = new Float32Array(width).fill(none), pick = new Int16Array(width).fill(-1), prev = new Int32Array(width).fill(-1), put = (to: number, val: number, i: number, was: number) => { if (val > next[to]) { next[to] = val; pick[to] = i; prev[to] = was; } };
-    for (let s = 0; s < width; s++) { if (now[s] <= none / 2) continue; const w = Math.floor(s / masks), m = first ? (s % masks) % people : s % masks; put(w * masks + m, now[s] - (last && m < people ? SKIP : 0), -1, s); for (let i = 0; i < l.length; i++) if (w + l[i].len <= cap) put((w + l[i].len) * masks + (m | l[i].mask | people), now[s] + l[i].worth, i, s); }
+    for (let s = 0; s < width; s++) { if (now[s] <= none / 2) continue; const w = Math.floor(s / masks), m = first ? (s % masks) % people : s % masks; put(w * masks + m, now[s] - (last && m < people && !brief ? SKIP : 0), -1, s); for (let i = 0; i < l.length; i++) if (w + l[i].len <= cap) put((w + l[i].len) * masks + (m | l[i].mask | people), now[s] + l[i].worth - (brief && m >= people ? SKIP : 0), i, s); }
     back.push({ pick, prev }); now = next;
   }
   let at = -1, top = none; for (let s = 0; s < width; s++) { if (now[s] <= none / 2) continue; let on = 0; for (let q = (s % masks) % people; q; q >>= 1) on += q & 1; const val = now[s] + on * HEARD - Math.max(0, want * 0.95 - Math.floor(s / masks) * step) * 1.5; if (val > top) { top = val; at = s; } }
@@ -150,8 +156,20 @@ const put = (p: Project, made: { track: string; clip: Clip }[]) => {
   const names = newTrack('text'); for (const { track, clip } of made) (track ? p.tracks.find((t) => t.id === track)! : names).clips.push(clip);
   if (names.clips.length) p.tracks.push(names); mainTrack(p).clips.sort((a, b) => a.start - b.start); normalize(p);
 };
-/** Puts the intro before everything else on the timeline. Returns its length. */
+/** Seconds of an intro that was put in front before: what stands before a fade from black and is all heard again later. */
+export const introNow = (p: Project): number => {
+  const main = mainTrack(p).clips, i = main.findIndex((c) => c.trans?.id === 'black'); if (i < 1) return 0;
+  const at = (c: Clip) => { const g = p.angles?.find((x) => x.assetId === c.assetId); return g ? g.at + (c.in + c.span / 2) * g.k : null; }, later = main.slice(i).map((c) => [at(c) ?? -1e9, c.dur / 2 + 0.05]);
+  return main.slice(0, i).every((c) => { const t = at(c); return t !== null && later.some(([x, half]) => Math.abs(x - t) < half); }) ? main[i].start : 0;
+};
+export const dropIntro = (p: Project): void => {
+  const len = introNow(p); if (!len) return;
+  for (const t of p.tracks) t.clips = t.clips.filter((c) => c.start + c.dur / 2 > len).map((c) => ({ ...c, start: Math.max(0, c.start - len) }));
+  p.markers = p.markers.filter((x) => x >= len).map((x) => x - len); normalize(p);
+};
+/** Puts the intro before everything else on the timeline, in place of an earlier one. The moments are those of the timeline without it. Returns its length. */
 export const introInFront = (p: Project, ms: Moment[]): number => {
+  dropIntro(p);
   const made = compose(p, ms), main = mainTrack(p).id, len = made.reduce((s, x) => (x.track === main ? s + x.clip.dur : s), 0); if (!len) return 0;
   for (const t of p.tracks) t.clips = t.clips.map((c) => ({ ...c, start: c.start + len }));
   p.markers = p.markers.map((x) => x + len); const first = mainTrack(p).clips[0]; if (first) mainTrack(p).clips[0] = { ...first, trans: { id: 'black', dur: Math.min(0.8, first.dur * 0.5) } };

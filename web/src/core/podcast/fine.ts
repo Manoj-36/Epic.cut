@@ -69,9 +69,8 @@ export const fineTune = async (all: Heard[], placed: Placed[], read: Read, o: { 
   const by = new Map(placed.map((p) => [p.id, p])), of = new Map(all.map((h) => [h.id, h])), end = (id: string) => { const p = by.get(id)!; return p.at + of.get(id)!.dur * p.k; };
   const lead = placed.find((p) => p.sure > 0 && p.at === 0 && p.k === 1); if (!lead) return placed;
   const ready = [lead.id], left = placed.filter((p) => p.sure > 0 && p !== lead).map((p) => p.id), shared = (a: string, b: string) => Math.min(end(a), end(b)) - Math.max(by.get(a)!.at, by.get(b)!.at);
-  const kept = new Map<string, Float32Array | null>(), piece = async (id: string, t: number, keep: boolean) => { // `t` on the common clock
-    const p = by.get(id)!, s = (t - p.at) / p.k, from = Math.max(0, Math.floor(s * SOUND) / SOUND), key = `${id} ${t.toFixed(4)}`; let x = kept.get(key); if (x !== undefined) return x;
-    const raw = await read(id, from, SECS + 0.01).catch(() => null); x = raw && raw.length > N * 0.9 ? even(raw, p.k, (s - from) * SOUND) : null; if (keep) kept.set(key, x); return x;
+  const piece = async (id: string, t: number) => { // `t` on the common clock
+    const p = by.get(id)!, s = (t - p.at) / p.k, from = Math.max(0, Math.floor(s * SOUND) / SOUND), raw = await read(id, from, SECS + 0.01).catch(() => null); return raw && raw.length > N * 0.9 ? even(raw, p.k, (s - from) * SOUND) : null;
   };
   let no = 0;
   while (left.length) {
@@ -81,7 +80,7 @@ export const fineTune = async (all: Heard[], placed: Placed[], read: Read, o: { 
     const p = by.get(id)!, base = by.get(on)!, from = Math.max(p.at, base.at) + 0.1, to = Math.min(end(id), end(on)) - 0.1; if (to - from < LEAST) { ready.push(id); continue; }
     const mid = (from + to) / 2, ps: Point[] = [];
     for (const [i, t] of moments(of.get(on)!, base, of.get(id)!, p, from, to).entries()) {
-      const a = await piece(on, t, false), b = await piece(id, t, false), l = a && b && lag(a, b); o.step?.((no - 1 + i / MANY) / (placed.length - 1));
+      const a = await piece(on, t), b = await piece(id, t), l = a && b && lag(a, b); o.step?.((no - 1 + i / MANY) / (placed.length - 1));
       if (l && l.clear > 5) ps.push({ x: t - mid, y: l.by, w: Math.min(3, l.clear / 5) });
     }
     const r = together(ps, Math.min(1.5e-4, (REACH * 1.4) / (to - from)));
