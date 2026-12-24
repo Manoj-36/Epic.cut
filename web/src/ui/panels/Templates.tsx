@@ -52,7 +52,7 @@ export const Templates = () => {
         <div className="fx-chips"><Chips value={group} onChange={(g) => { setGroup(g); setOpen(null); }} items={[{ id: 'all', name: 'All' }, { id: 'mine', name: `Mine${mine.length ? ` ${mine.length}` : ''}` }, ...groups.map((g) => ({ id: g, name: g }))]} /></div>
         {open && <Detail key={open.id} t={open} own={mine.some((t) => t.id === open.id)} onUse={() => { void layOut(open); setOpen(null); }} onClose={() => setOpen(null)} />}
         <div className="grid fx-grid-tpl">{list.map((t) => <Card key={t.id} t={t} on={t.id === open?.id} onClick={() => setOpen(t.id === open?.id ? null : t)} />)}</div>
-        {!list.length && <p className="fx-note">Nothing here yet. Study a video, or save the edit you are working on.</p>}
+        {!list.length && <p className="fx-note">Nothing here yet. Create one from a finished video above, or save the edit you are working on.</p>}
         <div className="fx-acts"><Btn icon="star" disabled={!edited} onClick={() => void saveEdit().then((t) => { keep(t); setGroup('mine'); })}>Save this edit</Btn><FileBtn accept=".json,application/json" icon="upload" onFiles={(f) => void load(f)}>Open a template file</FileBtn></div>
       </Section>
       <Section title="Match edit"><p className="fx-small">Pick a video you love and add your own clips. The whole edit is done for you.</p><div className="fx-acts"><Btn icon="copy" onClick={openCopy}>Match an edit step by step</Btn></div></Section>

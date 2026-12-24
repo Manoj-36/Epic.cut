@@ -20,9 +20,11 @@ export const show = () => {
 };
 export const put = (o: Partial<S>) => { s = { ...s, ...o }; for (const f of subs) f(); show(); };
 
+/** Rounded down to what the number beside the slider shows, so that it never claims more than stays sharp. */
+export const tenth = (v: number) => Math.floor(v * 10 + 0.01) / 10;
 export const startDetail = (c: Clip) => {
   if (!picture(c)) return; player.pause(); if (player.time < c.start || player.time >= clipEnd(c)) player.seek(c.start + 0.001);
-  put({ id: c.id, t: player.time, spot: null, zoom: Math.max(ZOOM[0], Math.min(2.5, sharpest(get().project, c))), how: 'short' }); set({ mode: 'detail', sheet: null });
+  put({ id: c.id, t: player.time, spot: null, zoom: Math.max(ZOOM[0], tenth(Math.min(2.5, sharpest(get().project, c)))), how: 'short' }); set({ mode: 'detail', sheet: null });
 };
 /** A tap on the stage, in project pixels. */
 export const aimAt = (x: number, y: number) => {

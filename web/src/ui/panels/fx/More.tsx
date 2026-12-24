@@ -1,5 +1,5 @@
 // What an effect offers besides its strength: speed, size and colours, as the catalogue says.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { EFFECTS, FX_SIZE, FX_SPEED, OWN_LABELS, OWN_TONES, effectSets } from '../../../core/catalog.ts';
 import type { Clip } from '../../../core/model.ts';
 import { Btn, Chips, Slider, Swatch } from '../../kit.tsx';
@@ -7,6 +7,7 @@ import { isPhone } from '../../phone.ts';
 import { LIKES_CUT, lacks, needOf } from '../../../core/wear.ts';
 import { useTrack } from '../../track/track.ts';
 import { putOn } from '../../track/wear.ts';
+import { folding } from './Grid.tsx';
 import { change } from '../inspect/shared.tsx';
 import { Compare } from './Compare.tsx';
 
@@ -16,6 +17,7 @@ export { setEffect } from './set.ts';
 
 export const EffectMore = ({ c, all }: { c: Clip; all?: boolean /* every setting in the open, no button for more */ }) => {
   const [open, setOpen] = useState(() => !isPhone() && innerHeight > 900), s = effectSets(c.effect), own = OWN_TONES[c.effect], tones = c.tones ?? own ?? ['#10241f', '#ffe3a8'], need = lacks(c), likes = !need && LIKES_CUT.has(c.effect) && !c.matte && !c.quickCut && !c.cutout && (c.kind === 'video' || c.kind === 'image'), stray = c.kind === 'fx' && !!needOf(c.effect), busy = useTrack((q) => !!q.job || !!q.wear);
+  useEffect(() => { const f = () => { if (isPhone()) setOpen(false); }; folding.addEventListener('fold', f); return () => folding.removeEventListener('fold', f); }, []);
   if (!EFFECTS.some((e) => e.id === c.effect)) return null;
   const some = s.speed || s.size || s.tones || s.one || s.ways, word = OWN_LABELS[c.effect], set = (k: 'effectSpeed' | 'effectSize', v: number) => change((q) => { if (Math.abs(v - 1) < 0.02) delete q[k]; else q[k] = v; }, k, seen);
   const tone = (i: 0 | 1, v: string) => change((q) => { const t: [string, string] = [...(q.tones ?? tones)]; t[i] = v; q.tones = t; }, `tone${i}`, seen);

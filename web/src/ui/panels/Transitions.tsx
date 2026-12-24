@@ -24,7 +24,7 @@ export const Transitions = () => {
   return (
     <>
       <div className="fx-where"><span>Cut {i} of {cs.length - 1} at <b>{fmtTime(c.start)}</b></span><Btn icon="back" title="Cut before" disabled={i <= 1} onClick={() => go(-1)} /><Btn icon="next" title="Next cut" disabled={i >= cs.length - 1} onClick={() => go(1)} /></div>
-      <div className="fx-match"><Btn icon="overlay" onClick={() => startMatch(c, many)}>Match the two shots</Btn>{cs.length > 2 && <Btn icon="overlay" onClick={() => startMatch(c, many, true)}>Match a run of shots</Btn>}</div>
+      <div className="fx-match"><Btn icon="overlay" onClick={() => startMatch(c, many)}>Match the two shots</Btn>{cs.length > 2 && <Btn icon="overlay" onClick={() => startMatch(c, many, true)}>Match several shots</Btn>}</div>
       <Grid kind="transition" items={TRANSITIONS} value={c.trans?.id ?? ''} none onPick={pick}>
         {c.trans && <Slider label="Length" value={dur} min={0.1} max={Math.max(0.2, max)} step={0.05} reset={set?.dur ?? 0.6} fmt={(v) => `${v.toFixed(2)}s`} parse={parseFloat} onChange={(v) => editClip(c.id, (x) => { if (x.trans) x.trans.dur = v; }, 'trans')} />}
         {c.trans && set && <div className="fx-own">
