@@ -346,6 +346,8 @@ res=clamp(s,0.,1.); }`;
 const TLIB: [string, string][] = [
   // Order in which places change over (0 first, 1 last) turned into a soft-edged switch: exactly 0 at x=0 and 1 at x=1.
   ['W', 'float W(float f,float w,float x){ return smoothstep(0.,w,x*(1.+w)-clamp(f,0.,1.)); }'],
+  // A gentler ease than e, for changes that should be seen from the start.
+  ['so', 'float so(float x){ return x*x*(3.-2.*x); }'],
   ['box', 'vec4 box(sampler2D s,vec2 q){ return any(lessThan(q,vec2(0)))||any(greaterThan(q,vec2(1)))?vec4(0,0,0,1):texture(s,q); }'],
   ['inside', 'bool inside(vec2 q){ return all(greaterThanEqual(q,vec2(0)))&&all(lessThanEqual(q,vec2(1))); }'],
   ['whip', 'vec4 whip(vec2 d,vec2 q,float p,float e,float m){ vec4 z=vec4(0); float j=hash(q*u_res); for(int i=0;i<12;i++){ vec2 r=mir(q+d*(p<.5?e*1.4:(e-1.)*1.4)+d*m*.55*((float(i)+j)/12.-.5)); z+=p<.5?a(r):b(r); } return z/12.; }'],

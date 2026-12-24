@@ -401,11 +401,11 @@ export class Compositor {
       this.draw(p, FULL); pics.unshift(f);
     }
     let way: Fbo | null = null;
-    for (const [i, turns] of [[1, 10], [2, 8], [3, 6]]) for (let j = 0; j < turns; j++) {
+    for (const [i, turns, stiff] of [[1, 12, 0.002], [2, 8, 0.006], [3, 5, 0.02]]) for (let j = 0; j < turns; j++) {
       const s = pics[i], f: Fbo = this.fbo(`way${i}${j % 2}`, s.w, s.h);
       gl.useProgram(step.p); this.into(f); this.bind(0, s.t); this.bind(1, pics[0].t); this.bind(2, way?.t ?? s.t);
       gl.uniform1i(step.u.u_see, 0); gl.uniform1i(step.u.u_mean, 1); gl.uniform1i(step.u.u_flow, 2); gl.uniform2f(step.u.u_px, 1 / s.w, 1 / s.h);
-      gl.uniform1f(step.u.u_first, way ? 0 : 1); gl.uniform1f(step.u.u_stiff, 0.004); this.draw(step, FULL); way = f;
+      gl.uniform1f(step.u.u_first, way ? 0 : 1); gl.uniform1f(step.u.u_stiff, stiff); this.draw(step, FULL); way = f;
     }
     return way!;
   }
