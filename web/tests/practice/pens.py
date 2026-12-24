@@ -5,8 +5,10 @@ Usage: python3 tests/practice/pens.py OUT [REGEX] [--n=6]"""
 import math, numpy as np, make as M
 from make import Edit, HEX, N, PICK
 HEX |= {'blue': '#2864ff', 'orange': '#ff8c1e', 'pink': '#ff50aa', 'sky': '#46c8ff', 'lime': '#b4f028', 'cream': '#fff5dc', 'wine': '#aa1432'}
-INK = {'tune': ['red', 'red', 'yellow', 'white', 'white', 'green', 'blue', 'orange', 'ink'], 'held': ['red', 'white', 'cream', 'pink', 'sky', 'lime', 'wine', 'yellow', 'ink']}
-WIDE = {'tune': [3, 4, 6, 9, 13], 'held': [3, 5, 7, 10, 12]}; TOOK = {'tune': [0.2, 0.35, 0.5, 0.8], 'held': [0.25, 0.4, 0.6, 0.7]}
+for q in (M.SAY, M.QUICK, M.KNW, M.FONTS): q['more'] = q['tune']
+M.FILMS['more'] = ['b_gravel', 'b_carphone_pristine', 'b_still', 'b_moto', 'b_cat']
+INK = {'more': ['red', 'red', 'white', 'white', 'yellow', 'sky', 'lime', 'pink', 'blue', 'cream'], 'tune': ['red', 'red', 'yellow', 'white', 'white', 'green', 'blue', 'orange', 'ink'], 'held': ['red', 'white', 'cream', 'pink', 'sky', 'lime', 'wine', 'yellow', 'ink']}
+WIDE = {'more': [3, 4, 5, 7, 8, 11], 'tune': [3, 4, 6, 9, 13], 'held': [3, 5, 7, 10, 12]}; TOOK = {'more': [0.25, 0.4, 0.55, 0.8], 'tune': [0.2, 0.35, 0.5, 0.8], 'held': [0.25, 0.4, 0.6, 0.7]}
 old = M.curve
 def curve(kind, r, x0, y0, x1, y1):
     cx, cy, w, h = (x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0; u = np.linspace(0, 1, 60)
@@ -21,6 +23,10 @@ def even(p, n=90):
     p = np.array(p); at = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(p, axis=0).T))]); u = np.sort(np.concatenate([np.linspace(0, at[-1], n), at])); return list(zip(np.interp(u, at, p[:, 0]).tolist(), np.interp(u, at, p[:, 1]).tolist()))
 M.curve = lambda *a: even(curve(*a))
 class Pens(Edit):
+    def __init__(s, name, half, seed):
+        super().__init__(name, half, seed)
+        # from the eighth practice video on, other films and colours than in the first seven: what is learned from one kind of picture must hold for others
+        if half == 'tune' and int(name.split('-p')[1]) > 6: s.half = 'more'; s.r.shuffle(s.say)
     def pen(s, kind, a, b, *box):
         col, thick, took = s.r.choice(INK[s.half]), s.r.choice(WIDE[s.half]), s.r.choice(TOOK[s.half]); b = min(b, M.DUR)
         if b - a > 0.45: s.draw(kind, a, b, *box, col, thick, min(took, (b - a) * 0.7))  # every line is finished and then stands for a moment

@@ -16,6 +16,7 @@ import { wordLayers } from './layers.ts';
 import { settle } from './settle.ts';
 import { type Lesson, applyLessons } from '../core/learned.ts';
 import { Strokes, joinStrokes } from './strokes.ts';
+import { Ink, bothWays } from './ink.ts';
 import { moreOf } from '../ai/text/more.ts';
 
 export const STUDY_MAX = 180; // seconds; longer videos are studied up to here
@@ -91,7 +92,7 @@ const studied = async (m: Media, base: string, progress: (v: number) => void, ca
   const f: Moment[] = [], big: Big[] = [], ds: Detail[] = [], step = 1 / 31;
   const small = new Sheet(z.w, z.h, 1, 12, (d, t) => f.push(moment(d, z, t, f[f.length - 1]))), large = new Sheet(BIG, bh, 1, 1, (d, t) => { big.push(bigOf(greys(d, BIG, bh), BIG, bh, t)); }), words = text ? null : new Sheet(D, D, 4, 2, (d, t) => ds.push({ t, g: greys(d, D, D) }));
   const page = text ? new OffscreenCanvas(BIG, th) : null, px = page?.getContext('2d', { alpha: false, willReadFrequently: true });
-  const pens = [320, 480].map((long) => { const pen = new Strokes(width, height, long); const page = new OffscreenCanvas(pen.w, pen.h).getContext('2d', { alpha: false, willReadFrequently: true })!; page.imageSmoothingQuality = 'medium'; /* thin lines fall between the points otherwise */ return { pen, page }; });
+  const pens = [320, 480].map((long) => { const pen = new Strokes(width, height, long); const page = new OffscreenCanvas(pen.w, pen.h).getContext('2d', { alpha: false, willReadFrequently: true })!; page.imageSmoothingQuality = 'medium'; /* thin lines fall between the points otherwise */ return { pen, page }; }), ink = new Ink(pens[1].pen.w, pens[1].pen.h);
   let next = -1, nextBig = -1, nextWords = -1, told = 0;
   await walk(m, dur, (img, t) => {
     if (t >= next) {
@@ -101,7 +102,7 @@ const studied = async (m: Media, base: string, progress: (v: number) => void, ca
       if (words && t >= nextWords) { nextWords = t + 0.19; words.add(img, rotation, t, NONE); }
     }
     if (text && page && text.wants(t)) { put(px!, img, rotation, 0, 0, BIG, th, NONE); text.push(page, t); }
-    for (const { pen, page: q } of pens) if (t >= pen.next) { put(q, img, rotation, 0, 0, pen.w, pen.h, NONE); pen.push(q.getImageData(0, 0, pen.w, pen.h).data, t); }
+    for (const { pen, page: q } of pens) if (t >= pen.next) { put(q, img, rotation, 0, 0, pen.w, pen.h, NONE); const d = q.getImageData(0, 0, pen.w, pen.h).data; pen.push(d, t); if (pen === pens[1].pen) ink.push(d, t); }
     if (t - told > 0.4) { told = t; progress(0.04 + (t / dur) * (text ? 0.56 : 0.74)); }
   }, cancelled);
   small.read(); words?.read();
@@ -129,7 +130,7 @@ const studied = async (m: Media, base: string, progress: (v: number) => void, ca
   if (texts?.length) texts = settle(texts, f, z, joins.map((j) => j.at), dur);
   if (texts?.length && o.layers) o.layers = wordLayers(o.layers, texts);
   if (text && texts) { const n = cards(o.shots, f, z, texts); o.notes = [...(o.notes ?? []), ...(n ? [`${n === 1 ? 'A coloured card' : `${n} coloured cards`} came back in one plain colour, without the texture.`] : []), ...text.notes]; }
-  const [thick, thin] = pens.map(({ pen }) => pen.find(joins.map((j) => j.at), texts ?? [], dur)), strokes = joinStrokes(thick, thin);
+  const [thick, thin] = pens.map(({ pen }) => pen.find(joins.map((j) => j.at), texts ?? [], dur)), came = ink.find(joins.map((j) => j.at), texts ?? [], dur), strokes = bothWays(came, joinStrokes(thick, thin).filter((q) => ink.backs(q)));
   const all = { ...o, ...(strokes.length ? { strokes } : {}), full: duration, bpm, beats, ...(texts ? { texts } : { words: wordsOf(ds, joins, width / height) }) };
   progress(1);
   // The person's own corrections come last. What was seen stays noted beside them.

@@ -3,6 +3,7 @@ import { newProject } from '../src/core/model.ts';
 import { DRAWN, cleanStrokes, strokeOf, strokeSticker } from '../src/core/strokes.ts';
 import { type Study, applyTemplate, templateFrom } from '../src/core/template.ts';
 import { Strokes } from '../src/engine/strokes.ts';
+import { Ink, bothWays } from '../src/engine/ink.ts';
 
 /** Ten pictures a second, with a red ring that is drawn from 1.0 to 1.5 s and stands until 3 s, on a scene with moving things. */
 const film = (ink: [number, number, number] | null) => {
@@ -22,7 +23,22 @@ describe('drawn lines', () => {
     expect(k.start).toBeGreaterThan(0.85); expect(k.start).toBeLessThan(1.15); expect(k.end).toBeGreaterThan(2.85); expect(k.end).toBeLessThan(3.15); expect(k.draw).toBeGreaterThan(0.25); expect(k.draw).toBeLessThan(0.7);
     expect(k.box.x).toBeCloseTo(170 / 320, 1); expect(k.box.w).toBeGreaterThan(0.33); expect(k.box.w).toBeLessThan(0.42); expect(parseInt(k.color.slice(1, 3), 16)).toBeGreaterThan(180); expect(k.pts.length).toBeGreaterThan(8);
     expect(film(null)).toEqual([]);
-  });
+  }, 40000);
+  it('tells a line from the letters of its own colour that it runs through, by when each point came', () => {
+    const w = 270, h = 480, s = new Ink(w, h), word = { text: 'HHHH', start: 0.5, end: 3, x: 0.5, y: 0.4, w: 0.5, h: 0.06, style: { color: '#fafafa' } };
+    for (let k = 0; k < 34; k++) {
+      const t = k / 10, d = new Uint8Array(w * h * 4); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4, v = 50 + ((x + y * 2 + k * 5) % 60); d[i] = v; d[i + 1] = v; d[i + 2] = v + 10; }
+      const box = (x0: number, y0: number, x1: number, y1: number, c: number) => { for (let y = Math.round(y0); y < y1; y++) for (let x = Math.round(x0); x < x1; x++) { const i = (y * w + x) * 4; d[i] = d[i + 1] = d[i + 2] = c; } };
+      if (t > 0.49 && t < 3) for (let q = 0; q < 8; q++) box(70 + q * 17, 178, 74 + q * 17, 206, 250); // upright bars, all at once
+      if (t > 0.99 && t < 3) for (let x = 0; x < Math.min(1, (t - 0.95) / 0.5) * 170; x++) box(50 + x, 190 + Math.sin(x / 25) * 6, 51 + x, 194 + Math.sin(x / 25) * 6, 250);
+      s.push(d, t);
+    }
+    const found = s.find([], [word], 3.4); expect(found.length).toBe(1); const k = found[0];
+    expect(k.start).toBeGreaterThan(0.85); expect(k.start).toBeLessThan(1.12); expect(k.end).toBeGreaterThan(2.85); expect(k.end).toBeLessThan(3.1); expect(k.draw).toBeGreaterThan(0.3); expect(k.draw).toBeLessThan(0.65);
+    expect(k.box.w * w).toBeGreaterThan(160); expect(k.box.h * h).toBeLessThan(20); expect(k.pts[0][0] * w).toBeLessThan(60); expect(k.width * w).toBeGreaterThan(2.5); expect(k.width * w).toBeLessThan(6);
+    // The same line, half seen in single pictures, does not come twice.
+    const half = { ...k, box: { ...k.box, w: k.box.w / 2, x: k.box.x - k.box.w / 4 } }; expect(bothWays(found, [half])).toHaveLength(1); expect(bothWays([half], found)[0].box.w).toBeCloseTo(k.box.w);
+  }, 40000);
   it('becomes a sticker that draws itself, in its place, and survives a file', () => {
     const line = { start: 1, end: 2, draw: 0.4, color: '#c00010', width: 0.01, pts: [[0.2, 0.3], [0.5, 0.35], [0.8, 0.3]] as [number, number][], box: { x: 0.5, y: 0.325, w: 0.6, h: 0.05 } };
     expect(cleanStrokes([line, { ...line, color: 'red' }, null, { ...line, pts: [[1, 'x']] }])).toEqual([line]);

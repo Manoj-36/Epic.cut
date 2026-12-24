@@ -136,7 +136,7 @@ class Edit:
             if q['way'] == 'flash' and t - q['t'] < 0.18: k = 1 - (t - q['t']) / 0.18; f = f + (255 - f) * k
             p.stdin.write(np.clip(f, 0, 255).astype(np.uint8).tobytes())
         p.stdin.close(); p.wait(); s.sheet()
-    def sheet(s): W, H = s.W, s.H; (OUT / f'{s.name}.json').write_text(json.dumps(dict(id=s.name, set=s.half, unit=[W, H], end=DUR, cuts=s.cuts, opening='none', ending='none', layers=[[g['a'], g['b'], g['x'], g['y'], g['x'] + int(g['w'] * W) / W, g['y'] + int(g['h'] * H) / H] for g in s.pips], texts=[g['truth'] for g in s.items], strokes=[g['truth'] for g in s.rings]), ensure_ascii=False))
+    def sheet(s): W, H = s.W, s.H; (OUT / f'{s.name}.json').write_text(json.dumps(dict(id=s.name, set='held' if s.half == 'held' else 'tune', unit=[W, H], end=DUR, cuts=s.cuts, opening='none', ending='none', layers=[[g['a'], g['b'], g['x'], g['y'], g['x'] + int(g['w'] * W) / W, g['y'] + int(g['h'] * H) / H] for g in s.pips], texts=[g['truth'] for g in s.items], strokes=[g['truth'] for g in s.rings]), ensure_ascii=False))
 for h, half in enumerate(['tune', 'held'] if __name__ == '__main__' else []):
     for n in range(N):
         if PICK.search(f'{half}-{n}'): Edit(f'{half}-{n}', half, 1000 * h + n * 7 + 5).make(); print(half, n, flush=True)
