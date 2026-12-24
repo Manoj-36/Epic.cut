@@ -30,7 +30,7 @@ export default {
     const p0 = await proj(t), f = await scene(t, model.mainTrack(p0).clips[0].scene); t.measure('scene', { kind: f.shots.map((s) => s.kind), lens: f.shots.map((s) => s.lens.toFixed(2)), left: f.shots.map((s) => s.left) }); t.check('one shot that moves', f.shots.length === 1 && f.shots[0].kind === 'moves', f.shots.length);
     await seek(t, truth[0].picture / FPS + 1e-3); const all = []; let last = '';
     for (const q of truth.filter((_, i) => i % 3 === 1)) { // straight through the engine's way of placing
-      const at = await spot(t, q.x, q.y); await t.ui.tap(at.x, at.y); await sleep(120); await t.ui.press(/^sticker or shape$/i); await t.ui.press(/^shapes$/i, 'tab'); await sleep(200); await t.ui.press(/^add (circle|heart|star)/i); await sleep(1800); last = await sel(t); const c = byId(await proj(t), last); t.check('it stands in the scene', !!c.space && c.start < 0.1 && c.dur > 4.5, [c.start, c.dur]);
+      const at = await spot(t, q.x, q.y); await t.ui.tap(at.x, at.y); await sleep(120); if (!(await t.ev(() => !!document.querySelector('.sp-add button[aria-pressed=true]')))) await t.ui.press(/^sticker or shape$/i); await sleep(150); await t.ui.press(/^shapes$/i, 'tab'); await sleep(200); await t.ui.press(/^add (circle|heart|star)/i); await sleep(1800); last = await sel(t); const c = byId(await proj(t), last); t.check('it stands in the scene', !!c.space && c.start < 0.1 && c.dur > 4.5, [c.start, c.dur]);
       await t.ev((id) => epic.editClip(id, (c) => { c.scale = 0.35; }), last); if (c.space.stand !== 'free') { await t.ui.press(/^free$/i); await sleep(1500); }
       all.push(...miss(await proj(t), f, byId(await proj(t), last), q)); await t.ui.press(/^add another$/i); await sleep(150);
     }

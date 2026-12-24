@@ -15,6 +15,7 @@ const CHROME = process.env.EPIC_CHROME || '/root/browser/chrome-headless-shell-l
 const MODULES = process.env.EPIC_PUPPETEER || '/root/work/node_modules';
 
 export class Skip extends Error {}
+const fail = (m) => { throw new Error(m); };
 export const skip = (why) => { throw new Skip(why); };
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -188,7 +189,7 @@ const ui = (page, d) => {
     const b = e.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2, top = document.elementFromPoint(x, y);
     return { x, y, w: b.width, h: b.height, left: b.x, top: b.y, name: name(e), disabled: !!e.disabled || e.getAttribute('aria-disabled') === 'true', covered: !(top && (e.contains(top) || top.contains(e))), by: top ? `${top.tagName}.${top.className?.baseVal ?? top.className}`.slice(0, 60) : 'nothing', count: hits.length };
   }, re.source, re.flags, ROLES[role] ?? role, NAME, nth);
-  const need = async (re, role, nth) => { const b = await box(re, role, nth); if (!b) skip(`no ${role ?? 'button'} named ${re} on this screen yet`); return b; };
+  const need = async (re, role, nth) => { const b = await box(re, role, nth); if (!b) fail(`no ${role ?? 'button'} named ${re} on this screen yet`); return b; };
   const tap = (x, y) => (d.touch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
   return {
     box, need, tap,
