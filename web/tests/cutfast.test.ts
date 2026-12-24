@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { type Grid, overlap, resample } from '../src/ai/track/crop.ts';
 import { Cutter, apart, opened } from '../src/ai/track/cut.ts';
 import { type Asked, type Told, farRuntime } from '../src/ai/track/far.ts';
 import { around, carry, flow, greyOf, joined, steps } from '../src/ai/track/flow.ts';
@@ -29,12 +30,13 @@ const film = (at: (i: number) => [number, number], count: number) => {
   const looked: number[] = [], held = { now: 0, most: 0, all: 0 }, view = (i: number): View => ({ i, keep: () => { let on = true; held.all++; held.most = Math.max(held.most, ++held.now); return { ...view(i), done: () => { if (on) held.now--; on = false; } }; }, copy: async () => { throw new Error('not here'); }, grab: (r, n) => { const px = new Uint8ClampedArray(n * n * 4), [cx, cy] = at(i); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const X = r[0] + ((x + 0.5) / n) * r[2], Y = r[1] + ((y + 0.5) / n) * r[3], on = Math.hypot(X - cx, Y - cy) < 34, o = 4 * (y * n + x), g = 120 * noise(X, Y), u = 90 * noise(X - cx + 300, Y - cy + 300); px[o] = on ? 165 + u : g; px[o + 1] = on ? u / 3 : g; px[o + 2] = on ? 0 : g; px[o + 3] = i; } return px; } });
   const answer = (px: Uint8ClampedArray): Answer => { const mask = new Float32Array(SIDE * SIDE); let n = 0; for (let y = 0; y < SIDE; y++) for (let x = 0; x < SIDE; x++) { const o = 4 * (y * SIDE + x), red = px[o] - px[o + 1] > 130; mask[y * SIDE + x] = red ? 9 : -9; if (red) n++; } return { mask, side: SIDE, score: n ? 5 : -5, sure: 0.95, pointer: new Float32Array(256) }; };
   const model = { size: SIDE, side: SIDE, memory: 4, see: async (px: Uint8ClampedArray) => px, free: () => {}, tap: async (f: Uint8ClampedArray) => { return answer(f); }, next: async (f: Uint8ClampedArray) => { looked.push(f[3]); return answer(f); }, keep: async (_f: unknown, thing: { marked: unknown[] }, _r: unknown, t: number, hand: boolean) => { if (hand) thing.marked.push({ t }); } } as unknown as Cutout;
+  const marked = async () => { const c = new Cutter(model, W, H); c.fine = 96; const m = await c.mark(view(0), 'a', [[...at(0), 1]], null); await m.learn(); c.forget(); c.begin(m, true); return { c, m }; };
   const run = async (ahead: boolean, step: number) => {
     const c = new Cutter(model, W, H); c.fine = 96; c.ahead = ahead; const m = await c.mark(view(0), 'a', [[...at(0), 1]], null); await m.learn(); c.forget(); c.begin(m, true); const out = new Map<number, ReturnType<typeof opened>>(), t = Array.from({ length: count }, (_, i) => i / 30);
     await c.run((async function* () { for (let i = 0; i < count; i++) yield view(i); })(), m, t, count - 1, () => step, (i, l) => out.set(i, opened(l, [0, 0, W, H], 160)), () => {}); return out;
   };
   const truth = (i: number) => { const [cx, cy] = at(i), v = new Float32Array(160 * 160); for (let y = 0; y < 160; y++) for (let x = 0; x < 160; x++) v[y * 160 + x] = Math.hypot(2 * x + 1 - cx, 2 * y + 1 - cy) < 34 ? 1 : 0; return v; };
-  return { run, looked, held, truth };
+  return { run, marked, view, looked, held, truth };
 };
 describe('following with few looks', { timeout: 30000 }, () => {
   it('every picture has its outline, the same with and without helpers', async () => {
@@ -43,6 +45,12 @@ describe('following with few looks', { timeout: 30000 }, () => {
   });
   it('a sudden jump is looked at more closely', async () => {
     const calm = film(() => [150, 150], 21), jump = film((i) => (i < 7 ? [80, 80] : [230, 220]), 21); await calm.run(false, 10); const j = await jump.run(false, 10); expect(jump.looked.length).toBeGreaterThan(calm.looked.length); for (const i of [4, 5, 6, 8, 9, 10]) expect([i, iou(j.get(i)!.v, jump.truth(i)) > 0.8]).toEqual([i, true]);
+  });
+});
+describe('coming back', { timeout: 30000 }, () => {
+  it('a picture between two looks whose window cuts the thing off is looked at with a window that fits, if enough of it was kept', async () => {
+    const f = film(() => [160, 160], 1), { c, m } = await f.marked(), cut: [number, number, number, number] = [100, 165, 110, 110], size = (g: Grid) => overlap(resample(g, [0, 0, W, H], 160), { rect: [0, 0, W, H], n: 160, v: f.truth(0) });
+    expect(size((await c.next(f.view(0), m, cut, true)).grid)).toBeGreaterThan(0.85); expect(size((await c.next({ ...f.view(0), room: cut }, m, cut, true)).grid)).toBeLessThan(0.6);
   });
 });
 describe('memory', { timeout: 30000 }, () => {
