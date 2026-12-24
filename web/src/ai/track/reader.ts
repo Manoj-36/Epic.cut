@@ -93,7 +93,7 @@ export class Reader {
 }
 
 /** One picture that is open: any part of it can be read, at any size, straight from the video's own pixels. */
-export interface View { i: number; grab: (rect: readonly number[], n: number) => Uint8ClampedArray; copy: () => Promise<ImageBitmap>; keep: (rect: readonly number[], n: number) => View } // copy: all of it, upright. keep: one part of it that stays readable after the picture has gone
+export interface View { i: number; grab: (rect: readonly number[], n: number) => Uint8ClampedArray; copy: () => Promise<ImageBitmap>; keep: (rect: readonly number[], n: number) => View; done?: () => void } // copy: all of it, upright. keep: one part of it that stays readable after the picture has gone, until `done`, which gives its memory back at once: phones are slow to notice
 /** All pictures of a stretch one after the other, without a copy of the whole. For the cut-out, which looks closely at one place. */
 export class Close {
   private x = new OffscreenCanvas(1, 1).getContext('2d', { alpha: false, willReadFrequently: true })!;
@@ -107,7 +107,7 @@ export class Close {
     if (r % 180) x.drawImage(img, -H / 2, -W / 2, H, W); else x.drawImage(img, -W / 2, -H / 2, W, H);
   }
   view(i: number, img: CanvasImageSource, own?: readonly number[]): View {
-    return { i, grab: (rect, n) => { const x = this.x, c = x.canvas; if (c.width !== n) c.width = c.height = n; this.put(x, img, rect, n, own); return x.getImageData(0, 0, n, n).data; }, keep: (rect, n) => { const c = new OffscreenCanvas(n, n); this.put(c.getContext('2d', { alpha: false, willReadFrequently: true })!, img, rect, n, own); return this.view(i, c, rect); }, copy: () => { const { W, H } = this, k = Math.min(1, 1920 / Math.max(W, H)), s = Math.round(Math.max(W, H) * k), c = new OffscreenCanvas(Math.round(W * k), Math.round(H * k)); this.put(c.getContext('2d', { alpha: false })!, img, [0, 0, Math.max(W, H), Math.max(W, H)], s, own); return createImageBitmap(c); } };
+    return { i, grab: (rect, n) => { const x = this.x, c = x.canvas; if (c.width !== n) c.width = c.height = n; this.put(x, img, rect, n, own); return x.getImageData(0, 0, n, n).data; }, keep: (rect, n) => { const c = new OffscreenCanvas(n, n); this.put(c.getContext('2d', { alpha: false, willReadFrequently: true })!, img, rect, n, own); return { ...this.view(i, c, rect), done: () => { c.width = c.height = 1; } }; }, copy: () => { const { W, H } = this, k = Math.min(1, 1920 / Math.max(W, H)), s = Math.round(Math.max(W, H) * k), c = new OffscreenCanvas(Math.round(W * k), Math.round(H * k)); this.put(c.getContext('2d', { alpha: false })!, img, [0, 0, Math.max(W, H), Math.max(W, H)], s, own); return createImageBitmap(c); } };
   }
   /** Pictures number a to b, both counted. Each is open only until the next is asked for. */
   async *forward(a: number, b: number): AsyncGenerator<View> { for await (const [i, f] of this.frames(a, b)) yield this.view(i, f); }

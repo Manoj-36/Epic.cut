@@ -202,7 +202,7 @@ export class Cutter {
         const more = this.ahead && v.i !== end ? go(v.i, crop) : null, greys = last.seen ? [...wait, v].map((w) => this.greys(w, last.crop)) : [], trail = last.seen ? this.trail(resample(last.grid, last.crop, this.fine).v, last.grey, greys) : [], sent = trail.length ? this.sent(last.crop, trail[trail.length - 1]) : null;
         let look = await this.next(v, last, crop, false, { sent, seen: same ? g.seen : undefined }); this.looks++;
         const fixed = await fix?.(v, look), like = last.seen && look.seen ? look.like ?? 1 : last.seen === look.seen ? 1 : 0, off = like ? look.off ?? 0 : 0;
-        await this.fill(last, look, wait, greys, trail, from, v.i, t, put, like < 0.72 || off > this.doubt, v, { crop: g.crop, f: g.mids }); for (const f of g.mids.values()) void f.then((x) => this.k.free(x), () => {}); if (fixed) look = fixed;
+        await this.fill(last, look, wait, greys, trail, from, v.i, t, put, like < 0.72 || off > this.doubt, v, { crop: g.crop, f: g.mids }); for (const f of g.mids.values()) void f.then((x) => this.k.free(x), () => {}); for (const w of [...wait, v]) w.done?.(); if (fixed) look = fixed;
         // Calm stretches need fewer looks, quick ones more.
         ease = like > 0.93 && off < this.doubt * 0.6 ? Math.min(1.5, ease * 1.2) : like < 0.8 ? Math.max(0.7, ease * 0.75) : ease + (1 - ease) * 0.3;
         const e = look.seen ? boundsOf(look.grid) : null; drift = b && e ? [(e[0] + e[2] - b[0] - b[2]) / 2 / far, (e[1] + e[3] - b[1] - b[3]) / 2 / far] : [0, 0]; // it will likely go on like that
@@ -214,6 +214,7 @@ export class Cutter {
   ahead = false; // whether other workers do the looking, so that the next picture can be prepared meanwhile
   private gap = 5; // how many pictures in a row may do without any look of their own: a sixth of a second
   doubt = 0.45; // how much of a small patch may differ between an outline that was carried along and the model's own, before the pictures between are looked at too
+  meet = 0.06; // the same for the outlines from both sides, where they meet in the middle
   /** Outlines for the pictures between two looks. Both are carried to each picture, and where they differ the nearer and better fitting one counts more. Where the way from one to the other was not clear, the picture in the middle is looked at as well. */
   private async fill(a: Look, b: Look, wait: View[], greys: Grey[][], trail: Carried[], ia: number, ib: number, t: number[], put: (i: number, l: Line) => void, unsure: boolean, end: View, mids: { crop: Rect; f: Map<number, Promise<Seen>> }) {
     if (!wait.length) return;
@@ -229,6 +230,8 @@ export class Cutter {
     }
     if (!a.seen || !b.seen || !trail.length) { nearest(1); return; }
     const B = resample(b.grid, a.crop, n), back = this.trail(B.v, greys[wait.length], greys.slice(0, wait.length).reverse()).reverse();
+    // A foot that swings quickly can be right in both looks and still be lost on the way: then the two do not meet, and the middle is looked at.
+    if (wait.length > 1) { const gap = apart(trail[half].g, back[half].g, n); if (gap > this.meet) { await this.fill(a, b, wait, greys, trail, ia, ib, t, put, true, end, mids); return; } }
     for (const [k, w] of wait.entries()) {
       const u = Math.abs((t[w.i] - t[ia]) / (t[ib] - t[ia])), fa = trail[k], fb = back[k], v = new Float32Array(n * n);
       for (let i = 0; i < v.length; i++) { const p = (1 - u) / (1 + fa.f.off[i] * 0.15), q = u / (1 + fb.f.off[i] * 0.15); v[i] = (fa.g[i] * p + fb.g[i] * q) / (p + q); }
