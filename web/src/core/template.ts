@@ -66,7 +66,7 @@ const FAST = /^(slide|cover|uncover|zoom|spin|whip|twist|flip|cube)/;
 const EASED = /^(slide|cover|uncover|wipe|diag|iris|doors|fan|zoom|spin|whip|twist|heart|diamond|star|cube|flip|curl|fold)/;
 
 /** A copy of `xs` with times moved by `f`. */
-const along = (from: number[], to: number[]) => (t: number) => {
+export const along = (from: number[], to: number[]) => (t: number) => {
   if (!from.length) return t;
   let i = from.findIndex((x) => x > t); if (i < 0) i = from.length;
   if (i === 0) return Math.max(0, t + to[0] - from[0]);

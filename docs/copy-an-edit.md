@@ -53,7 +53,7 @@ The score of a video is the plain mean of the parts it has. The goal is 95.
 
 Two numbers are kept apart:
 - **Building**: the answer sheet itself is fed in as the recipe. Whatever is missing now was lost by building. Also run on the ready-made templates, which have speed changes and effects, compared with themselves.
-- **All the way**: the practice video is studied, then built. Building's number minus this one is what the study got wrong.
+- **All the way**: the practice video is studied, then built. Speed and effects are left out here, because the answer sheets do not hold them; counting them would only have made the number nicer. Building's number minus this one is what the study got wrong.
 
 Both are run with enough shots, and again with too few and too short ones. Holding a last picture must not count as a cut; a shot slower than 0.8 counts as wrong.
 
