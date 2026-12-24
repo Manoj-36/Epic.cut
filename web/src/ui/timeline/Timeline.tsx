@@ -23,7 +23,7 @@ const Heads = ({ box }: { box: React.RefObject<HTMLDivElement | null> }) => {
   return (
     <div className="tl-heads"><div ref={box}>{rows.map(({ id, kind, y, h, track: t }) => {
       const name = KIND[kind][1], b = (k: 'muted' | 'hidden' | 'locked', on: string, off: string, a: string, z: string) => <button type="button" className={t[k] ? 'on' : ''} aria-pressed={t[k]} aria-label={`${t[k] ? z : a} ${name.toLowerCase()} track`} title={t[k] ? z : a} onClick={() => flip(id, k)}><Icon n={t[k] ? on : off} s={16} /></button>;
-      return <div key={id} className={`tl-headrow ${kind}`} style={{ top: y, height: h }} title={name}><Icon n={KIND[kind][0]} s={17} /><span className="grow" />{(kind === 'main' || kind === 'overlay' || kind === 'audio') && b('muted', 'mute', 'volume', 'Mute', 'Unmute')}{kind !== 'audio' && b('hidden', 'eyeOff', 'eye', 'Hide', 'Show')}{b('locked', 'lock', 'lock', 'Lock', 'Unlock')}</div>;
+      return <div key={id} className={`tl-headrow row-${kind}`} style={{ top: y, height: h }} title={name}><Icon n={KIND[kind][0]} s={17} /><span className="grow" />{(kind === 'main' || kind === 'overlay' || kind === 'audio') && b('muted', 'mute', 'volume', 'Mute', 'Unmute')}{kind !== 'audio' && b('hidden', 'eyeOff', 'eye', 'Hide', 'Show')}{b('locked', 'lock', 'lock', 'Lock', 'Unlock')}</div>;
     })}</div></div>
   );
 };

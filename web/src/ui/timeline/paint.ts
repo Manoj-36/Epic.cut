@@ -5,7 +5,7 @@ import { EFFECTS, FILTERS, TRANSITIONS } from '../../core/catalog.ts';
 import { drawSticker } from '../../engine/text.ts';
 import { iconPath } from '../icons.tsx';
 import type { Sound } from '../store.ts';
-import { type Row, beatsOf, keysOf, pxPerSource, rulerStep } from './layout.ts';
+import { crowd, type Row, beatsOf, keysOf, pxPerSource, rulerStep } from './layout.ts';
 import { MAX_LEVEL, MIN_LEVEL, type Thumbs } from './thumbs.ts';
 
 export type Ctx = CanvasRenderingContext2D;
@@ -219,8 +219,12 @@ export const clip = (p: Paint, k: Clip, x: number, y: number, w: number, h: numb
       const ky = y + (k.kind === 'video' ? h * 0.52 : h / 2);
       c.fillStyle = '#fff'; c.strokeStyle = 'rgba(0,0,0,.6)'; c.lineWidth = 1.5; c.beginPath();
       const dia = (t: number, s: number) => { const q = keyX(x, w, t * p.zoom); if (q < L - 8 || q > R + 8) return; c.moveTo(q, ky - s); c.lineTo(q + s, ky); c.lineTo(q, ky + s); c.lineTo(q - s, ky); c.closePath(); };
-      for (const t of ks) dia(t, 5.5);
+      const { alone, runs } = crowd(ks, p.zoom);
+      for (const t of alone) dia(t, 5.5);
+      for (const [a, b] of runs) { dia(a, 4); dia(b, 4); }
       c.stroke(); c.fill();
+      // Many keys side by side, as following something makes them, are one thin line: single ones would hide the clip and could not be told apart.
+      for (const [a, b] of runs) { const l = Math.max(L, keyX(x, w, a * p.zoom)), r = Math.min(R, keyX(x, w, b * p.zoom)); if (r <= l) continue; c.fillStyle = 'rgba(0,0,0,.45)'; c.fillRect(l, ky - 2, r - l, 4); c.fillStyle = '#fff'; c.fillRect(l, ky - 1, r - l, 2); }
       if (o.keys?.length) { c.beginPath(); for (const q of o.keys) dia(q.t, 7.5); c.fillStyle = C.hot; c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.fill(); c.stroke(); }
     }
     if (o.locked) { c.strokeStyle = 'rgba(0,0,0,.28)'; c.lineWidth = 3; c.beginPath(); for (let q = Math.floor(L / 12) * 12 - h; q < R; q += 12) { c.moveTo(q, y + h); c.lineTo(q + h, y); } c.stroke(); }

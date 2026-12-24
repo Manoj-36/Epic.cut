@@ -11,7 +11,7 @@ import * as groups from '../../core/groups.ts';
 import { edit, get, hold, player, select, set, settle, subscribe, tapSelect } from '../store.ts';
 import { tick } from '../phone.ts';
 import { headTime, slow } from './clock.ts';
-import { GAP, RULER, type Row, keysOf, nearest, pxPerSource, rowsHeight, rowsOf, slotOn, snapPoints } from './layout.ts';
+import { crowd, GAP, RULER, type Row, keysOf, nearest, pxPerSource, rowsHeight, rowsOf, slotOn, snapPoints } from './layout.ts';
 import { C, type Paint, clip as drawClip, cut, emptyMain, handles, icon, keyX, marker, rowChip, rowState, ruler, screen, secs } from './paint.ts';
 import { Thumbs } from './thumbs.ts';
 import { picksAt } from '../../core/keys.ts';
@@ -354,7 +354,7 @@ export class TimelineView {
         // Keys come first inside the clip, so that one at its very start or end can be reached; the handles have the space outside.
         const ky = r.y + (f.clip.kind === 'video' ? r.h * 0.52 : r.h / 2);
         if (x >= r.x && x <= r.x + r.w && Math.abs(y - ky) < (coarse ? 18 : 8)) {
-          let kt: number | null = null, far = coarse ? 15 : 7; for (const t of keysOf(f.clip)) { const d = Math.abs(keyX(r.x, r.w, t * this.zoom) - x); if (d < far) { far = d; kt = t; } }
+          let kt: number | null = null, far = coarse ? 15 : 7; const near = crowd(keysOf(f.clip), this.zoom); for (const t of [...near.alone, ...near.runs.flat()]) { const d = Math.abs(keyX(r.x, r.w, t * this.zoom) - x); if (d < far) { far = d; kt = t; } }
           if (kt !== null) return { k: 'key', id: f.clip.id, t: f.clip.start + kt };
         }
         if (coarse) { const i = Math.min(9, r.w / 4); if (x > r.x - 26 && x < r.x + i) return { k: 'handle', id: f.clip.id, edge: 'l' }; if (x > r.x + r.w - i && x < r.x + r.w + 26) return { k: 'handle', id: f.clip.id, edge: 'r' }; }

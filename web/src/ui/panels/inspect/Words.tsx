@@ -4,7 +4,8 @@ import { type Clip, type KfProp, type TextStyle } from '../../../core/model.ts';
 import { wantFont } from '../../../engine/morefonts.ts';
 import { FONTS, HAS_KANNADA, TEXT_PRESETS } from '../../../core/catalog.ts';
 import { Btn, Chips, Slider, Swatch, Toggle } from '../../kit.tsx';
-import { addExtra, edit, player, settle, toast, useStore } from '../../store.ts';
+import { usePhone } from '../../phone.ts';
+import { addExtra, edit, get, player, set, settle, toast, useStore } from '../../store.ts';
 import { fontId, onFonts, ownFont } from '../../../engine/fonts.ts';
 import { forgetLetters, lacking } from '../../../engine/fontfile.ts';
 import { FilePick } from './FilePick.tsx';
@@ -44,12 +45,13 @@ type Part = 'style' | 'font' | 'colour' | 'space';
 export const Words = ({ c }: { c: Clip }) => {
   const files = useStore((q) => q.project.files), own = files.filter((x) => x.kind === 'font');
   const bringFont = async (fs: File[]) => { let last = ''; for (const f of fs) { const x = await addExtra('font', f); if (x) last = x.id; } if (last) setText({ font: ownFont(last) }); };
-  const t = c.text!, [part, setPart] = useState<Part>('style');
+  const t = c.text!, phone = usePhone(), [at, setPart] = useState<Part>(phone ? 'style' : 'font'), part = !phone && at === 'style' ? 'font' : at;
+  const styles = () => set({ panel: 'text', texts: false, onClip: { ...get().onClip, text: true } }); // on a computer they are in the library on the left, once
   const sung = c.animLoop === 'karaoke' || c.animLoop === 'wordpop', hollow = /^#[0-9a-f]{6}00$/i.test(t.color);
   return (
     <>
       <textarea className="px-area" rows={2} aria-label="Text" value={t.text} placeholder="Type your words" dir="auto" onChange={(e) => setText({ text: e.target.value }, 'words')} onBlur={settle} onFocus={(e) => { if (t.text === 'Add your words') e.currentTarget.select(); }} />
-      <div className="px-stick"><Chips items={[{ id: 'style', name: 'Styles' }, { id: 'font', name: 'Font' }, { id: 'colour', name: 'Colour' }, { id: 'space', name: 'Layout' }]} value={part} onChange={(v) => setPart(v as Part)} /></div>
+      <div className="px-stick"><Chips items={[{ id: 'style', name: 'Styles' }, { id: 'font', name: 'Font' }, { id: 'colour', name: 'Colour' }, { id: 'space', name: 'Layout' }]} value={part} onChange={(v) => (v === 'style' && !phone ? styles() : setPart(v as Part))} /></div>
       {part === 'style' && <div className="px-styles">{TEXT_PRESETS.map((p) => <button type="button" key={p.id} title={p.name} aria-label={`${p.name} style`} onClick={() => once((q) => applyPreset(q, p.id), only)}><TextPreview style={{ ...p.style, text: p.style.text === 'Add your words' ? p.name : p.style.text }} loop={p.animLoop} w={96} h={54} /></button>)}</div>}
       {part === 'font' && <>
         <div className="px-line">
