@@ -54,7 +54,7 @@ class Edit:
         x0 = min(max(8, x0), max(8, s.W - w - 8)); s.items.append(dict(m=m, x=x0 - 12, y=y0 - 12, a=a, b=b, c=rgb(HEX[color]), on=on, z=z, blink=blink, truth=dict(text=text, start=a, end=b, box=[round(x0), round(y0), round(x0 + w), round(y0 + h)], kind=kind, weight=weight, italic=it, color=HEX[color]))); return x0, y0, x0 + w, y0 + h
     def draw(s, kind, a, b, x0, y0, x1, y1, color, thick, took=0.35):
         pts = curve(kind, s.r, x0, y0, x1, y1); a, b = s.q(a), s.q(min(b, DUR)); xs, ys = [p[0] for p in pts], [p[1] for p in pts]; t = thick / 2
-        s.rings.append(dict(p=pts, a=a, b=b, c=rgb(HEX[color]), w=thick, took=took, truth=[a, b, round(max(0, min(xs) - t)), round(max(0, min(ys) - t)), round(min(s.W, max(xs) + t)), round(min(s.H, max(ys) + t)), HEX[color], 0]))
+        s.rings.append(dict(p=pts, a=a, b=b, c=rgb(HEX[color]), w=thick, took=took, truth=[a, b, round(max(0, min(xs) - t)), round(max(0, min(ys) - t)), round(min(s.W, max(xs) + t)), round(min(s.H, max(ys) + t)), HEX[color], 0, dict(kind=kind, width=thick, took=round(took, 3), pts=[[round(x, 1), round(y, 1)] for x, y in pts])]))
     # what a scene can be
     def crowd(s, t, d):
         """A sentence, word by word, in sizes and weights that change, close together and over each other, all staying till the end."""
@@ -130,11 +130,13 @@ class Edit:
                 if X1 > X0 and Y1 > Y0: k = m[Y0 - y:Y1 - y, X0 - x:X1 - x, None]; f[Y0:Y1, X0:X1] = f[Y0:Y1, X0:X1] * (1 - k) + np.array(g['c'], np.float32) * k
             for g in s.rings:
                 if not g['a'] <= t < g['b']: continue
-                P = g['p']; c = max(2, int(len(P) * min(1, (t - g['a'] + 1 / F) / g['took']))); im = Image.new('L', (W * 2, H * 2)); ImageDraw.Draw(im).line([(x * 2, y * 2) for x, y in P[:c]], fill=255, width=g['w'] * 2, joint='curve'); k = np.asarray(im.resize((W, H), Image.LANCZOS), np.float32)[..., None] / 255; f = f * (1 - k) + np.array(g['c'], np.float32) * k
+                P = g['p']; c = max(2, int(len(P) * min(1, (t - g['a'] + 1 / F) / g['took'])))
+                if g.get('c0') != c: im = Image.new('L', (W * 2, H * 2)); ImageDraw.Draw(im).line([(x * 2, y * 2) for x, y in P[:c]], fill=255, width=g['w'] * 2, joint='curve'); k = np.asarray(im.resize((W, H), Image.LANCZOS), np.float32)[..., None] / 255; ys, xs = np.nonzero(k[..., 0]); g['c0'], g['box'] = c, (max(0, ys.min()), ys.max() + 1, max(0, xs.min()), xs.max() + 1); g['k'] = k[g['box'][0]:g['box'][1], g['box'][2]:g['box'][3]]
+                Y0, Y1, X0, X1 = g['box']; f[Y0:Y1, X0:X1] = f[Y0:Y1, X0:X1] * (1 - g['k']) + np.array(g['c'], np.float32) * g['k']
             if q['way'] == 'flash' and t - q['t'] < 0.18: k = 1 - (t - q['t']) / 0.18; f = f + (255 - f) * k
             p.stdin.write(np.clip(f, 0, 255).astype(np.uint8).tobytes())
         p.stdin.close(); p.wait(); s.sheet()
     def sheet(s): W, H = s.W, s.H; (OUT / f'{s.name}.json').write_text(json.dumps(dict(id=s.name, set=s.half, unit=[W, H], end=DUR, cuts=s.cuts, opening='none', ending='none', layers=[[g['a'], g['b'], g['x'], g['y'], g['x'] + int(g['w'] * W) / W, g['y'] + int(g['h'] * H) / H] for g in s.pips], texts=[g['truth'] for g in s.items], strokes=[g['truth'] for g in s.rings]), ensure_ascii=False))
-for h, half in enumerate(['tune', 'held']):
+for h, half in enumerate(['tune', 'held'] if __name__ == '__main__' else []):
     for n in range(N):
         if PICK.search(f'{half}-{n}'): Edit(f'{half}-{n}', half, 1000 * h + n * 7 + 5).make(); print(half, n, flush=True)
