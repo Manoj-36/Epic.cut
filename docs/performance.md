@@ -265,6 +265,12 @@ Already good and left alone: dragging the timeline with 100 clips and 40 caption
 
 `without` is a list such as `AudioDecoder,AudioEncoder`; the same works in the app's address as `?without=AudioDecoder`.
 
+### The cut-out, 23 and 24 December 2026 (branch `cutfast`)
+
+1.5 s of a phone clip took 34.2 s before and 19.8 s with helpers, on 23 December. The extra looks added since for quick feet and for coming back into the picture are 117 instead of 89 in 12.4 s of the hard clip; part of them runs beside the next look. **The time with them was not measured again**, because the machine was too busy; expect less than the earlier gain. How it works and what it scores: `docs/cutout.md`.
+
+Memory: the model's own part, in Node with the browser's runtime, is 105 MB once open and 217 MB after seven pictures. Turning off the runtime's arena and pattern saved nothing. Pictures kept between two looks (about 4 MB each) are now given back at once and not when the browser gets round to it. One size of the model is open at a time.
+
 ## 5. Known limits
 
 - 10-bit HDR video is shown as the browser converts it; there is no tone mapping of our own.

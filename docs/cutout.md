@@ -59,6 +59,15 @@ The pictures between two looks change nothing that comes later, so with helpers 
 
 **Tried for speed, 23 December, and left out.** On twelve seconds of the hard clip, outline within 3 pixels at the checked moments: 7 looks a second 92.2; two or three with the rest carried 83.9 to 89.6; looks between them with the small decoder only, led by the carried outline, 88.7 to 93.6, but on the stretch with arms stretched out 4 points less than full looks. Fewer looks need a better way of carrying outlines first: ground that was hidden behind the thing leaves a trail.
 
+**Quality, 24 December.** Outline within 3 pixels at nine hand-checked moments of the hard clip, main before and this version with helpers: 0 to 12.4 s 92.2 and 90.9; 24 to 32.4 s 88.5 and 89.6; all nine 90.1 and 90.1.
+
+| moment, s | 0 | 4 | 8 | 12 | 24 | 26 | 28 | 30 | 32 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| before | 84.7 | 93.6 | 99.7 | 90.9 | 94.9 | 97.2 | 88.3 | 93.1 | 68.8 |
+| now | 84.9 | 94.6 | 98.3 | 85.6 | 94.9 | 96.0 | 88.3 | 93.6 | 75.1 |
+
+At 12 s the model itself takes a strip of ground beside a quickly moving calf into both looks around that moment, so nothing notices it; with the looks one picture earlier or later the same moment scores 94.4. One moment moves by up to ten points with the place of the looks: judge several stretches. Against an outline for which every picture was looked at (0 to 4.7 s, 71 pictures) the mean is 94.5 before and 96.6 now, the worst twentieth 88.8 and 91.5. That outline was made by the new code, which favours it a little.
+
 **The first outline.** The model is loaded while the person finder still looks. A frame no longer costs a look at the whole picture first.
 
 **Size and chip.** The worker chooses: 768, or 1024 on computers whose graphics chip is quick, or 512 where a processor would need more than about four minutes. With WebGPU one picture is cut on both chips, once per device. The graphics chip is used if the outlines agree to 93% and it is a fifth faster. Its answer is kept in the cache `epic-cutout-chip`; an error later goes back to the processor and does the work again. A graphics chip that the processor only imitates does not count.
