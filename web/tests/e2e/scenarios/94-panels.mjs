@@ -4,6 +4,7 @@
 import path from 'node:path';
 import { imp, load, model, project, put, text } from '../build.mjs';
 import { skip, sleep } from '../lib.mjs';
+import { EFFECTS, FILTERS } from '../../../src/core/catalog.ts';
 const PANELS = ['media', 'audio', 'text', 'stickers', 'effects', 'transitions', 'captions', 'filters', 'adjust', 'templates'];
 const keep = async (t, name) => { if (process.env.SHOTS) await t.page.screenshot({ path: path.join(process.env.SHOTS, `${name}.png`) }); };
 /** What a side offers: tiles to choose from, by name, and sliders, by label. */
@@ -15,7 +16,7 @@ const offers = (t) => t.ev(() => { const see = (s) => { const box = document.que
 const scene = async (t) => {
   if (t.d.w <= 860) skip('the computer layout only'); await t.page.setViewport({ width: 1913, height: 858 });
   const [a, s] = await imp(t, 'hd.mp4', 'tone.mp3'), p = project([a, s], 1080, 1920), v = put(p, a, { span: 3, effect: 'glow', effectAmount: 0.6, filter: 'none' }), w = put(p, a, { span: 3 });
-  const ids = (await t.ev(async () => { const c = await import('/src/core/catalog.ts').catch(() => null); return c ? { f: c.FILTERS[3].id, e: c.EFFECTS[2].id } : null; })) ?? { f: 'mono', e: 'glow' };
+  const ids = { f: FILTERS[3].id, e: EFFECTS[2].id };
   v.filter = ids.f; v.effect = ids.e;
   const x = text(p, 'Morning hills', { start: 0, dur: 2.5 }), y = text(p, 'A caption', { start: 3, dur: 2 }); y.caption = true;
   const over = (kind, c) => { const k = model.newTrack(kind); k.clips.push(c); p.tracks.push(k); return c; };
