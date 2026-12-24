@@ -1,6 +1,6 @@
 # Podcast mode
 
-Stage 1, the folder edit, is built (see "How stage 1 works"). Stages 2 and 3 are plans.
+Stage 1, the folder edit, and the first version of stage 2, the intro, are built. Stage 3 is a plan.
 
 For laptops and desktops. It comes after the features now under way. Three stages, in the order agreed with the owner: folder edit, one-minute intro, live. In every stage the result is an ordinary project: each cut, angle, caption and overlay can be changed by hand.
 
@@ -19,6 +19,7 @@ Point Epic Cut at a folder with several camera videos, separate sound and overla
 |---|---|---|
 | Names to roles | `core/podcast/roles.ts` | `cam1`, `wide`, `mic-asha`, `logo`; numbers join a camera with a microphone; every row can be changed on the screen |
 | Lining up | `core/podcast/sync.ts` | Loudness readings (50 a second, the same as for the waveform) are laid over each other in one go for the rough place; then up to 48 stretches are matched one by one, and a straight line through them gives start and clock speed. Files that fit nowhere are left out and named. Parts of one camera are placed one by one |
+| Clocks | `core/podcast/fine.ts` | Loudness gives the place to a few ms but cannot tell clocks apart in a few minutes. So 48 pieces of 2 s of the real sound, half of them near the start and half near the end, are compared with the first microphone; only the timing in every pitch counts, not its strength, so other microphones and rooms do not matter. The voices of two people reach two devices with different delays, so the pieces gather around one value for each person; the clock is the one that draws them together, and the middle between them is the place. What is not clear stays as loudness said. Reads about a minute and a half of sound for each file, also of a file of hours, one piece at a time |
 | Who talks | `core/podcast/talk.ts` | Loudness differences between the microphones gather around two values, one for each person; the middle is learned from the recording. A path through time that dislikes changes ignores a short "mm". With fewer than two microphones the cameras' own sound is used; if that does not tell either, the wide camera is shown and the window says so |
 | Pauses | same | `quietLevel` and `quiet` of "cut the silent parts", on all voices made equally loud; 0.1 s stays on both sides |
 | Start and end | same, `bounds` | Every moment counts for or against a talk (holes, loudness); a long pause, a clap, or a greeting in the captions helps |
@@ -65,6 +66,18 @@ Minimum for each is 90%. Not measured, because made recordings cannot tell: whet
 
 ## 2. One-minute intro
 A teaser of the best moments of the finished folder edit, about a minute long (the length can be chosen). It reads the timeline as it is now, so what was changed or taken out by hand counts, and works on the timeline's own cuts: camera, microphones and captions of a moment come along. It goes in front of the episode or becomes a project of its own; both are ordinary clips. Later, in this order: kinetic words from the captions, split screens, music cut to the beat. The styles are made by us and filled automatically; they are not invented anew each time.
+
+### How the intro works
+| Step | Where | What it does |
+|---|---|---|
+| Listen | `core/podcast/intro.ts`, `hearEdit` | The loudness of the microphones is laid out along the timeline; who talks and where nobody does is worked out as in stage 1. With one sound for everybody, the shots tell who talks |
+| Where thoughts end | same | At full stops when there are captions with full stops. Otherwise where one person ends and another begins, or at a pause; how long a pause was before the folder edit cut it is known from the cameras' clocks |
+| Strong moments | `pickIntro` | A voice that stays clearly louder than is usual for that person, everybody laughing (with the sentence before it), a question at the end. A moment lasts 3 to 16 s |
+| Choosing | same | The episode in ten or more small parts, at most one moment from each, at least one from each fifth, everybody heard, as long as wished. All combinations are weighed, not only the best ones one by one. The strongest comes first, the others in the order they were said |
+| Clips | `introInFront`, `introAlone` | Shots, microphones and captions of a moment, cut at its ends; a slow move closer, a flash between moments, the name of each person when first seen, black before the episode. Made again, it takes the place of the earlier one |
+| Window | `ui/podcast/Intro.tsx` | "Make an intro" at the end of the folder edit and in the project's menu. Each moment can be heard and changed for another one |
+
+Not built yet: large moving words from the captions, split screens, music cut to the beat.
 
 ### The measure for the intro (fixed on 25 December, before anything was built)
 Made-up recordings again (`tests/podcast/intro-run.ts`), first through the folder edit, then through the intro. One sentence in twelve is said with a raised voice (a third louder), and now and then everybody laughs; both are known. Everything is judged from the clips that come out, not from the plan. Seeds used for scoring are not used while building.

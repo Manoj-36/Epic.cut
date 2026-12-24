@@ -14,7 +14,9 @@ const N = 32768, SECS = N / SOUND, REACH = 0.06, MANY = 48, EDGE = 0.36, LEAST =
 const hill = Float32Array.from({ length: N }, (_, i) => 0.5 - 0.5 * Math.cos((2 * Math.PI * (i + 0.5)) / N));
 /** How many seconds later b's sound comes in a (within REACH), and how far that stands out. */
 export const lag = (a: Float32Array, b: Float32Array): { by: number; clear: number } | null => {
-  const re = new Float64Array(N), im = new Float64Array(N); for (let i = 0; i < N; i++) { re[i] = (a[i] ?? 0) * hill[i]; im[i] = (b[i] ?? 0) * hill[i]; } fft(re, im);
+  const re = new Float64Array(N), im = new Float64Array(N); let ea = 0, eb = 0;
+  for (let i = 0; i < N; i++) { re[i] = (a[i] ?? 0) * hill[i]; im[i] = (b[i] ?? 0) * hill[i]; ea += re[i] * re[i]; eb += im[i] * im[i]; } if (Math.min(ea, eb) < N * 1e-10) return null; // silence
+  fft(re, im);
   const x = new Float64Array(N), y = new Float64Array(N), lo = Math.round((120 / SOUND) * N), hi = Math.round((6800 / SOUND) * N);
   for (let i = lo; i < hi; i++) {
     const j = N - i, ar = (re[i] + re[j]) / 2, ai = (im[i] - im[j]) / 2, br = (im[i] + im[j]) / 2, bi = (re[j] - re[i]) / 2, u = ar * br + ai * bi, v = ai * br - ar * bi, m = Math.hypot(u, v); if (m < 1e-12) continue;

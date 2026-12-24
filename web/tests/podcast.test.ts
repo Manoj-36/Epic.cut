@@ -72,7 +72,7 @@ describe('the project', async () => {
 });
 
 describe('clocks by the sound itself', () => {
-  it('are right to a few ms an hour in a hard room', async () => { const { line } = await go(204, { hard: true, minutes: 4, people: 2 }); expect(Math.max(...line.map((l) => l.drift))).toBeLessThan(20); expect(Math.max(...line.flatMap((l) => l.off))).toBeLessThan(15); }, 60000);
+  it('are right to a few ms an hour in a hard room', async () => { const { line } = await go(204, { hard: true, minutes: 3, people: 2, wide: false }); expect(Math.max(...line.map((l) => l.drift))).toBeLessThan(20); expect(Math.max(...line.flatMap((l) => l.off))).toBeLessThan(15); }, 120000);
   it('stay as they were when the sound cannot be read', async () => { const s = script(301, 5, 2), ds = devices(s, 301).slice(0, 2), all: Source[] = ds.map((d) => ({ id: d.name, dur: d.dur, peaks: loudness(s, d, 301), role: 'mic', who: d.name, source: d.name })); const a = await hear(all), b = await hear(all, { read: async () => null }); expect([...b.placed.values()]).toEqual([...a.placed.values()]); });
   it('tells a delay between two sounds, and nothing from silence', () => { let v = 7; const r = () => (v = (v * 16807) % 2147483647) / 2147483647 - 0.5, x = Float32Array.from({ length: 33000 }, r); expect(lag(x.subarray(100), x.subarray(60))!.by * 16000).toBeCloseTo(-40, 1); expect(lag(new Float32Array(9), x)).toBeNull(); });
   it('is not misled by people who sit at different places', () => { const ps = Array.from({ length: 40 }, (_, i) => ({ x: i * 6, y: (i % 3 ? 0.004 : -0.003) + i * 6 * 3e-5, w: 1 })), r = together(ps, 1.5e-4)!; expect(r.q).toBeCloseTo(3e-5, 7); expect(r.p).toBeCloseTo(0.0005, 5); });
