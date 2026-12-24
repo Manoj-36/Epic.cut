@@ -1,0 +1,64 @@
+# Epic Cut on virtual phones. The app is served inside the runner: nothing gets a public address, no key or token is needed.
+name: Phones
+on:
+  push:
+    branches: [phones]
+    paths: ['.github/phones.json']
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs: { android: "${{ steps.p.outputs.android }}", ios: "${{ steps.p.outputs.ios }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: for k in android ios; do echo "$k=$(jq -c ".$k" .github/phones.json)" >> "$GITHUB_OUTPUT"; done
+  android:
+    needs: plan
+    if: needs.plan.outputs.android != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy: { fail-fast: false, matrix: { p: "${{ fromJSON(needs.plan.outputs.android) }}" } }
+    env: { EPIC_PHONE: android, EPIC_OUT: "${{ github.workspace }}/out", SITE: "${{ github.workspace }}/site/site", SHORT: "${{ matrix.p.short }}", FILTER: "${{ matrix.p.filter }}", LIMIT: "${{ matrix.p.limit }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: phones-site, path: site }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: mkdir -p out && mv site/media web/tests/media && (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg) > /dev/null && cd web && npm ci --silent
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - run: web/tests/phones/android.sh ${{ matrix.p.api }} ${{ matrix.p.size }} ${{ matrix.p.dpi }} ${{ matrix.p.ram }} ${{ matrix.p.cores }}
+      - run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          web/tests/phones/run.sh "${{ matrix.p.name }}"; adb logcat -d | grep -E "chromium|FATAL|lowmemorykiller|am_kill|has died" | tail -1500 > out/logcat.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "${{ matrix.p.name }}", path: out, retention-days: 5 }
+  ios:
+    needs: plan
+    if: needs.plan.outputs.ios != '[]'
+    runs-on: ${{ matrix.p.mac }}
+    timeout-minutes: 35
+    strategy: { fail-fast: false, matrix: { p: "${{ fromJSON(needs.plan.outputs.ios) }}" } }
+    env: { EPIC_PHONE: ios, EPIC_OUT: "${{ github.workspace }}/out", SITE: "${{ github.workspace }}/site/site", SHORT: "${{ matrix.p.short }}", FILTER: "${{ matrix.p.filter }}", LIMIT: "${{ matrix.p.limit }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: phones-site, path: site }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: mkdir -p out && mv site/media web/tests/media && (cd web && npm ci --silent) & HOMEBREW_NO_AUTO_UPDATE=1 brew install -q ffmpeg > /dev/null 2>&1; wait; which ffprobe
+      - run: |
+          sudo safaridriver --enable
+          echo "EPIC_UDID=$(web/tests/phones/ios.sh "${{ matrix.p.phone }}" ${{ matrix.p.ios }} | tail -1)" >> "$GITHUB_ENV"
+      - run: |
+          EPIC_DRIVER_LOG=$PWD/out/driver.txt web/tests/phones/run.sh "${{ matrix.p.name }}"
+          mkdir -p out/crashes; cp ~/Library/Logs/DiagnosticReports/*WebContent* ~/Library/Logs/DiagnosticReports/*GPU* out/crashes/ 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "${{ matrix.p.name }}", path: out, retention-days: 5 }
