@@ -41,16 +41,17 @@ type Work = { what: string; at: number } | null;
 const Flow = () => {
   const [step, setStep] = useState(0), [rows, setRows] = useState<Row[]>([]), [mins, setMins] = useState('40'), [own, setOwn] = useState(''), [pauses, setPauses] = useState(true), [work, setWork] = useState<Work>(null), [done, setDone] = useState<{ from: number; to: number; lost: string[]; cuts: number; unsure: boolean } | null>(null);
   const phone = usePhone(), box = useRef<HTMLDivElement>(null), halt = useRef<(() => void) | null>(null), ours = useRef('');
-  useEffect(() => { const was = document.activeElement as HTMLElement | null; box.current?.focus(); return () => { halt.current?.(); was?.focus?.(); }; }, []);
-  const close = () => { halt.current?.(); closePodcast(); const p = get().project; if (ours.current && p.id === ours.current && !mainTrack(p).clips.length) { set({ view: 'home' }); void deleteProject(ours.current); } };
+  useEffect(() => { const was = document.activeElement as HTMLElement | null; box.current?.focus(); return () => { was?.focus?.(); }; }, []);
+  // While files are being opened, the window closes once the one in hand is through, so that nothing is left behind.
+  const opening = !!work && step === 0, leave = () => { closePodcast(); const p = get().project; if (ours.current && p.id === ours.current && !mainTrack(p).clips.length) { set({ view: 'home' }); void deleteProject(ours.current); } }, close = () => { halt.current?.(); if (!opening) leave(); };
 
   const folder = async () => {
     let files: File[] | null = null; try { files = await pickFolder(); } catch (e) { console.error(e); toast('The folder could not be read. Try it again.', { bad: true }); } if (!files) return;
     if (!files.length) { toast('No videos, sounds or pictures were found in this folder.', { bad: true }); return; }
-    let go = true; halt.current = () => { go = false; }; const names = files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })), out: Row['asset'][] = [];
+    let go = true; halt.current = () => { go = false; setWork({ what: 'Stopping', at: 0 }); }; const names = files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })), out: Row['asset'][] = [];
     const p = await createProject('16:9'); ours.current = p.id; edit((q) => { q.name = 'Podcast'; });
     for (let i = 0; i < names.length && go; i++) { setWork({ what: `Opening ${names[i].name}`, at: i / names.length }); out.push(...(await importFiles([names[i]]))); }
-    halt.current = null; if (!go) return; setWork(null); if (!out.length) return;
+    halt.current = null; setWork(null); if (!go) { leave(); return; } if (!out.length) return;
     const roles = understand(out.map((a) => ({ id: a.id, name: a.name, kind: a.kind }))); setRows(out.map((asset, i) => ({ ...roles[i], asset }))); setStep(1);
     const most = Math.max(...out.map((a) => a.duration)); setMins(most < 900 ? '0' : most < 2400 ? '10' : most < 5400 ? '20' : '40');
   };
@@ -69,7 +70,7 @@ const Flow = () => {
         <header><i /><div><h2 id="pod-h">{title}</h2></div><Btn icon="close" title="Close" onClick={close} /></header>
         <div className="fx-over-in">
           {phone ? <p className="pod-say">Podcast needs a laptop or a desktop computer. Hours of video from several cameras are too much for a phone. Open Epic Cut there and choose Podcast.</p>
-            : work ? <div className="pod-work" role="status"><p>{work.what}</p><progress max={1} value={work.at} aria-label={work.what} /><small>{`${Math.round(work.at * 100)}%`}</small><Btn onClick={() => { halt.current?.(); if (!step) close(); }}>Cancel</Btn></div>
+            : work ? <div className="pod-work" role="status"><p>{work.what}</p><progress max={1} value={work.at} aria-label={work.what} /><small>{`${Math.round(work.at * 100)}%`}</small><Btn onClick={() => halt.current?.()}>Cancel</Btn></div>
             : step === 0 ? <>
               <p className="pod-say">Put everything into one folder: the videos of all cameras, the sound of the microphones, and pictures such as a logo. Epic Cut lines them up by their sound, starts where the talk starts, cuts the pauses and shows whoever is talking.</p>
               <ul className="pod-tips"><li><b>cam1-asha.mp4, cam2-ravi.mp4</b>A camera on one person</li><li><b>wide.mp4</b>A camera on everyone</li><li><b>mic-asha.wav, mic-ravi.wav</b>One microphone for each person works best</li><li><b>logo.png, name-asha.png</b>Pictures on top</li></ul>
