@@ -204,10 +204,10 @@ const track = async (m: Extract<ToTrack, { type: 'track' }>): Promise<{ found: F
     const rider = async (q: { i: number; box: Box }, end: number): Promise<Ride | null> => {
       let b: BodyTracker; try { b = await wristTool(m.effort.side >= 720, m.id); } catch { return null; }
       const pace = dt / m.effort.every, every = Math.max(m.effort.every, Math.round(0.066 / pace)), up = end >= q.i, use: number[] = []; for (let i = q.i; up ? i <= end : i >= end; i += up ? every : -every) use.push(i); if (use[use.length - 1] !== end) use.push(end); use.sort((x, y) => x - y);
-      const r = new Reader(v, { t: s.t, use }, m.effort.side), x = ((q.box[0] + q.box[2]) / 2) * r.k, y = ((q.box[1] + q.box[3]) / 2) * r.k; let ride: Ride | null = null, n = -1;
+      const r = new Reader(v, { t: s.t, use }, m.effort.side), x = ((q.box[0] + q.box[2]) / 2) * r.k, y = ((q.box[1] + q.box[3]) / 2) * r.k; let ride: Ride | null = null, n = -1, gone = 0;
       for await (const p of up ? r.forward(q.i, end) : r.backward(end, q.i)) {
         if (!ride) { const y0 = await whose(b, p, (y1) => boneAt(y1, x, y)?.off ?? 1); if (!y0) return null; n = boneAt(y0, x, y)!.n; ride = new Ride(n, boneOf(y0, n, r.k), q.box, every); ride.put(p.i, boneOf(y0, n, r.k)); total += use.length; continue; }
-        const y1 = await b.next(p, { dt: dt * (every / m.effort.every), smooth: false }); if (y1) ride.put(p.i, boneOf(y1, n, r.k)); tick();
+        const y1 = await b.next(p, { dt: dt * (every / m.effort.every), smooth: false }); if (y1) { ride.put(p.i, boneOf(y1, n, r.k)); gone = 0; } else if (++gone * every * pace > 0.8) b.reset(); /* who comes back may be anywhere */ tick();
       }
       return ride;
     };

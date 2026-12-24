@@ -5,8 +5,8 @@ import type { Spot } from '../../core/follow.ts';
 import type { Body } from './lib/body-track.js';
 import type { Box } from './lib/track-common.js';
 
-/** A bone in one picture: where it begins, which way it points, how large the person is, and how surely it shows. */
-export interface Bone { x: number; y: number; way: number; size: number; seen: number }
+/** A bone in one picture: where it begins, which way it points, how long it is, how large the person is, and how surely it shows. */
+export interface Bone { x: number; y: number; way: number; long: number; size: number; seen: number }
 // From which joints to which, how far around it still belongs to it (in sizes of the person), and which joints must show.
 const BONES: { from: number[]; to: number[]; wide: number; joints: number[]; point?: boolean }[] = [
   { from: [0, 7, 8], to: [11, 12], wide: 0.3, joints: [7, 8, 0], point: true }, // the head
@@ -29,7 +29,7 @@ export const boneAt = (b: Body, x: number, y: number): { n: number; off: number 
   return best;
 };
 /** That bone in a picture that is `k` times the size of the file's. */
-export const boneOf = (b: Body, n: number, k = 1): Bone => { const q = BONES[n], [x, y] = mid(b, q.from), [X, Y] = mid(b, q.to); return { x: x / k, y: y / k, way: Math.atan2(Y - y, X - x), size: b.size / k, seen: Math.min(...q.joints.map((i) => b.seen[i])) }; };
+export const boneOf = (b: Body, n: number, k = 1): Bone => { const q = BONES[n], [x, y] = mid(b, q.from), [X, Y] = mid(b, q.to); return { x: x / k, y: y / k, way: Math.atan2(Y - y, X - x), long: q.point ? b.size / k : Math.max(1, Math.hypot(X - x, Y - y) / k), size: b.size / k, seen: Math.min(...q.joints.map((i) => b.seen[i])) }; };
 
 const median = (l: number[]) => { const s = [...l].sort((a, b) => a - b); return (s[(s.length - 1) >> 1] + s[s.length >> 1]) / 2; };
 const turned = (a: number) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
@@ -42,7 +42,7 @@ export class Ride {
   /** `n`: which bone. `step`: from one picture with a body to the next. */
   constructor(n: number, first: Bone, box: Box, step: number) { this.whole = !BONES[n].point && Math.max(box[2] - box[0], box[3] - box[1]) > first.size * BONES[n].wide * 1.3; this.from = first; this.box = box; this.step = step; [this.u, this.v] = this.local(first, (box[0] + box[2]) / 2, (box[1] + box[3]) / 2); }
   put(i: number, b: Bone) { this.at.set(i, b); }
-  private local(b: Bone, x: number, y: number): [number, number] { const c = Math.cos(b.way), s = Math.sin(b.way), p = x - b.x, q = y - b.y; return [(p * c + q * s) / b.size, (q * c - p * s) / b.size]; }
+  private local(b: Bone, x: number, y: number): [number, number] { const c = Math.cos(b.way), s = Math.sin(b.way), p = x - b.x, q = y - b.y; return [(p * c + q * s) / b.long, (q * c - p * s) / b.size]; } // along it by its own length: the middle of a trunk stays its middle
   /** The bone as it was seen, unless that answer is a wild one: far from the middle one of five. */
   private sane(i: number): Bone | null {
     const own = this.at.get(i); if (!own) return null; const near = [-2, -1, 0, 1, 2].flatMap((k) => this.at.get(i + k * this.step) ?? []), m = (f: (b: Bone) => number) => median(near.map(f));
@@ -50,11 +50,11 @@ export class Ride {
   }
   private bone(i: number): Bone | null {
     let a = i, b = i, p = this.sane(i); if (p) return p; let q: Bone | null = null; const far = this.step * 3; while (!p && --a > i - far) p = this.sane(a); while (!q && ++b < i + far) q = this.sane(b); if (!p || !q) return null;
-    const u = (i - a) / (b - a), s = p, z = q, m = (f: (b: Bone) => number) => f(s) + (f(z) - f(s)) * u; return { x: m((b) => b.x), y: m((b) => b.y), way: s.way + turned(z.way - s.way) * u, size: m((b) => b.size), seen: Math.min(s.seen, z.seen) };
+    const u = (i - a) / (b - a), s = p, z = q, m = (f: (b: Bone) => number) => f(s) + (f(z) - f(s)) * u; return { x: m((b) => b.x), y: m((b) => b.y), way: s.way + turned(z.way - s.way) * u, long: m((b) => b.long), size: m((b) => b.size), seen: Math.min(s.seen, z.seen) };
   }
   /** Where the marked frame is in picture `i` if it stayed on its bone, and how surely that bone shows. */
   spot(i: number): { q: Spot; seen: number; size: number } | null {
-    const b = this.bone(i); if (!b) return null; const c = Math.cos(b.way), s = Math.sin(b.way), k = b.size / this.from.size, u = this.u * b.size, v = this.v * b.size;
+    const b = this.bone(i); if (!b) return null; const c = Math.cos(b.way), s = Math.sin(b.way), k = b.size / this.from.size, u = this.u * b.long, v = this.v * b.size;
     return { q: [b.x + u * c - v * s, b.y + u * s + v * c, (this.box[2] - this.box[0]) * k, (this.box[3] - this.box[1]) * k, turned(b.way - this.from.way)], seen: b.seen, size: b.size };
   }
   /**
