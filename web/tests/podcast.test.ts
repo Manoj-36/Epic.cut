@@ -27,13 +27,15 @@ describe('what the files are', () => {
 });
 
 describe('the score of the folder edit', () => {
-  for (const [name, seed, o] of [['two people', 202, {}], ['three people', 203, {}], ['real samples', 204, { real: true }], ['cameras only', 205, { mics: false }], ['with captions', 206, { text: true }]] as const)
+  for (const [name, seed, o] of [['two people', 202, {}], ['three people', 203, {}], ['real samples', 204, { real: true }], ['cameras only', 210, { mics: false }], ['with captions', 206, { text: true }]] as const)
     it(name, async () => {
       const { line, score: q } = await go(seed, o);
       expect(line.flatMap((l) => l.off).filter((x) => x <= 20).length / line.length / 3).toBeGreaterThanOrEqual(0.9);
       expect(Math.abs(q.start)).toBeLessThan(2); expect(q.silences).toBeGreaterThan(0.9); expect(q.person).toBeGreaterThan(0.9); expect(q.shots).toBe(1); expect(Math.abs(q.length)).toBeLessThan(0.05); expect(q.sentences).toBeGreaterThan(0.9);
     }, 60000);
 });
+
+it('shows everyone when the cameras hear all people alike, and says so', async () => { const { ready, score: q } = await go(205, { mics: false }); expect(ready.talk.sure).toBeLessThan(0.25); expect(q.wide).toBeGreaterThan(0.6); expect(q.shots).toBe(1); });
 
 describe('odd recordings', () => {
   const s = script(301, 6, 2), ds = devices(s, 301), hs = ds.map((d) => ({ id: d.name, dur: d.dur, peaks: loudness(s, d, 301) }));
