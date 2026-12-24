@@ -4,7 +4,7 @@
 import { tidy as settle, unlike, stitch } from './tidy.ts';
 import { allFonts } from '../../engine/fonts.ts';
 import type { Line } from './detect.ts';
-import { type Look, type Yuv, dimOf, lookOf } from './look.ts';
+import { type Look, type Yuv, dimOf, lookOf, plainLook } from './look.ts';
 import { layoutText } from '../../engine/text.ts';
 import { type Clip, DEFAULT_TEXT, type TextStyle } from '../../core/model.ts';
 import { type Ink, MAP, Mover, type Seen as Shown, clipOf, seenIn } from './moves.ts';
@@ -15,7 +15,7 @@ import { Reader, type Reading } from './read.ts';
 import { type Seen as Seen1, type Spell, joinWords } from './join.ts';
 import { type Glance, type Sight, type Still, glances } from './glance.ts';
 import { type Print, printSpans, readPrint, settlePrint } from './print.ts';
-import { EVERY, type FontFit, fontsOf, inkOf, matchOf, slantOf, styleOf } from './style.ts';
+import { EVERY, type FontFit, fontsOf, heftOf, inkOf, matchOf, slantOf, styleOf } from './style.ts';
 import { caps, kin, plain, signsOf } from './words.ts';
 import type { FoundText, Picture, TextOptions } from './types.ts';
 
@@ -214,6 +214,7 @@ export class TextStudy {
     this.notes = this.notes.filter((q) => { const m = /^Small print at (\d+):(\d+)/.exec(q), t = m ? +m[1] * 60 + +m[2] : -9; return !prints.some((p) => t > p.from - 1.2 && t < p.to); });
     if (prints.length) { for (let i = sights.length - 1; i >= 0; i--) { const q = sights[i]; if (prints.some((p) => within(p, q.t, q.t, q.x, q.y, q.h))) sights.splice(i, 1); } for (let i = out.length - 1; i >= 0; i--) { const a = out[i], n = a.text.split('\n').length, r = F[0].h / F[0].w; if (prints.some((p) => within(p, a.start, a.end, a.x, a.y * r, (a.h * r) / n))) out.splice(i, 1); } }
     const split = new Map<string, Spell>(), cuts = (q: Seen1) => { const key = `${q.text}|${q.at.map((v) => v.toFixed(2)).join()}`; let r = split.get(key); if (!r) { const o = D.spell(signsOf(q.text, q.at, q.each, null)); split.set(key, (r = { text: caps(D.polish(o.text)), spaces: o.spaces })); } return r; };
+    log('sights', { sights, times, stills });
     const found = joinWords(sights, times, cuts, (s) => D.known(s), stills).filter((g) => !prints.some((p) => Math.min(p.to, g.to) - Math.max(p.from, g.from) > (g.to - g.from) * 0.4 && g.best[0].h < p.pitch * 2.4 && Math.abs(g.best[0].x - p.x) < p.w / 2 && Math.abs(g.best[0].y - p.y) < p.h / 2)).filter((g) => !prints.some((p) => p.from < g.to + 0.3 && p.to > g.from - 0.3 && plain(g.text).length > 10 && p.lines.some((l) => kin(l.text, g.text) > 0.75))), high = F[0].h / F[0].w, lap = (a: FoundText, g: Glance) => Math.min(a.end, g.to) - Math.max(a.start, g.from);
     log('glances', found.map((g) => `${g.from.toFixed(2)}-${g.to.toFixed(2)} ${g.text} ${g.conf.toFixed(2)} ${g.sights.length}`));
     const close = (a: FoundText, g: Glance) => { const q = g.best[0], at = a.path?.length ? a.path : [{ t: 0, x: a.x, y: a.y }]; return at.some((p) => Math.abs(p.y * high - q.y) < Math.max(a.h * high, q.h) * 0.9 && Math.abs(p.x - q.x) < (a.w + q.w) / 2); };
@@ -262,7 +263,11 @@ export class TextStudy {
       const big = text.replace(/[^\p{L}]/gu, ''), upper = big.length > 1 && big === big.toUpperCase(); let style: Partial<TextStyle>;
       if (good) { style = { ...DEFAULT_TEXT, ...styleOf(s.look, s.font, s.px * up, upper), text }; if (s.look.edge && gapOf(s.look.edge, this.ground(s)) < 60) { style.stroke = 0; } if (g.to - g.from < 1.5) style.shadow = 0; }
       else if (mate) { style = { ...mate.style, text, size: Math.round(x.h * PW * 0.72) }; }
-      else { style = { ...DEFAULT_TEXT, font: 'Geist', weight: 500, size: Math.round(x.h * PW * 0.72), text, stroke: 0, shadow: 0, bgOn: false }; }
+      else {
+        // The words are known, only their letters could not be told from what is behind them cleanly: colour and weight from what stands out most.
+        const look = plainLook(cut(G[at[0]], { ...b, w: b.w * (1 + (2 * PAD * b.h) / (ROWS * b.w)), h: b.h * (1 + (2 * PAD) / ROWS) }, Math.min(1100, Math.round((b.w * ROWS) / b.h) + 2 * PAD), ROWS + 2 * PAD), PAD), heft = look && heftOf(text, look); this.o.log?.('plain', [text, g.from, look && hex(...look.tint), heft]);
+        style = { ...DEFAULT_TEXT, font: 'Geist', weight: heft?.weight ?? 500, italic: heft?.italic ?? false, size: Math.round(x.h * PW * 0.72), text, stroke: 0, shadow: 0, bgOn: false, ...(look ? { color: hex(...look.tint) } : {}) };
+      }
       const ink = inkOf(style, PW, PH), px = good ? s.ink.cx / w : x.x, py = good ? s.ink.cy / w : x.y; if (!good && ink.w > 0) { const f = Math.max(0.5, Math.min(2, (x.w - x.h * 0.35) * PW / ink.w)); style.size = Math.max(8, Math.round(style.size! * f)); }
       if (block) {
         style = { ...style, text: block.text, align: 'left', stroke: 0, lineHeight: 1.15 }; const one = inkOf({ ...style, text }, PW, PH), k = one.w > 0 ? Math.max(0.5, Math.min(2, ((x.w - x.h * 0.35) * PW) / one.w)) : 1; style.size = Math.max(6, Math.round(style.size! * k)); style.lineHeight = +Math.max(0.6, Math.min(2.5, (block.pitch * PW) / style.size)).toFixed(2); const all = inkOf(style, PW, PH);

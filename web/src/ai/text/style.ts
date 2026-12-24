@@ -38,6 +38,11 @@ const calm = (all: FontFit[]): FontFit[] => {
   const top = all[0], g = all.find((f) => f.font === 'Geist'); if (!top || !g || top === g) return all;
   const by = top.fit - g.fit, near = PLAIN.has(top.font) || top.font === 'Archivo Black', out = top.fit > 0.8 || (near && top.fit > 0.6 && by > 0.04 && Math.abs((top.font === 'Archivo Black' ? 900 : top.weight) - g.weight) < 260) || (!near && top.fit > 0.6 && by > (ROUND.has(top.font) ? 0.15 : 0.08)) || (top.fit > 0.4 && by > 0.2) ? top : g; return out === top ? all : [out, ...all.filter((f) => f !== out)];
 };
+/** How heavy letters are, told by how much of their area is ink, and how well a plain font of that weight lies over them. */
+export const heftOf = (text: string, look: Look, slant = slantOf(look)): { weight: number; italic: boolean; fit: number } | null => {
+  const b = inkBox(look.letters, look.w, look.h, 0.5); if (!b) return null; const box = trimmed(look.letters, look.w, b), some = fitAll(text, look, box, 'latin', slant, [['Geist', 200, false], ['Geist', 800, false]]), thin = some.find((f) => f.weight === 200), fat = some.find((f) => f.weight === 800); if (!thin || !fat || fat.ink <= thin.ink) return null;
+  return { weight: Math.round(Math.max(200, Math.min(900, 210 + (820 * (1 - thin.ink)) / (fat.ink - thin.ink))) / 100) * 100, italic: slant > 0, fit: Math.max(thin.fit, fat.fit) };
+};
 const mean = (a: Float32Array) => { let v = 0; for (const q of a) v += q; return v / a.length; };
 /** Fonts from the closest to the least close. `text` as it is written, in capitals if it is. */
 export const fontsOf = (text: string, look: Look, script: Script, slant = 0, only?: [string, number, boolean][]): FontFit[] => {

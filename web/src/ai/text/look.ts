@@ -256,6 +256,17 @@ const boxOf = (mean: Float32Array, move: Float32Array, text: Uint8Array, w: numb
   return { colour: c, x0: s.x0, y0: s.y0, x1: s.x1, y1: s.y1, round: Math.min(q, Math.sqrt(Math.max(0, miss - 4) / 0.858)) };
 };
 
+/** The letters of a line whose words are known already, taken simply as what is not the ground: two colours, no outline, no box. Null where hardly anything stands out. */
+export const plainLook = (p: Patch, pad: number): Look | null => {
+  const { w, h, d } = p, n = w * h, rim: number[] = [], core: number[] = [], P = (at: number[]): Yuv => [median(at.map((i) => d[i])), median(at.map((i) => d[n + i])), median(at.map((i) => d[2 * n + i]))];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (x >= pad && x < w - pad && y >= pad && y < h - pad) core.push(i); else if (x >= pad * 0.5 && x < w - pad * 0.5 && y >= pad * 0.5 && y < h - pad * 0.5) rim.push(i); }
+  if (!rim.length || core.length < 100) return null; const ground = P(rim), off = core.map((i) => ({ i, v: far(d, n, i, ground) })).sort((a, b) => a.v - b.v), some = off.slice(Math.floor(off.length * 0.86), Math.ceil(off.length * 0.97)).map((q) => q.i); if (!some.length) return null;
+  const ink = P(some), g = gap(ink, ground); if (g < 45) return null;
+  const k = [ink[0] - ground[0], (ink[1] - ground[1]) * 2.25, (ink[2] - ground[2]) * 2.25], letters = new Float32Array(n), edge = Math.round(pad * 0.7);
+  for (let y = edge; y < h - edge; y++) for (let x = edge; x < w - edge; x++) { const i = y * w + x; letters[i] = Math.max(0, Math.min(1, (((d[i] - ground[0]) * k[0] + (d[n + i] - ground[1]) * k[1] + (d[2 * n + i] - ground[2]) * k[2]) / (g * g) - 0.2) / 0.6)); }
+  return { w, h, letters, solid: letters, fill: ink, fill2: null, tint: ink, accent: null, hollow: false, edge: null, edgeW: 0, box: null, shadow: 0, shadowColour: [0, 128, 128], score: 0.3 };
+};
+
 /** The same place with and without the text: how much light is missing close around the letters, against a little further out. NaN if the picture changed too much to say. */
 export const dimOf = (l: Look, on: Patch, off: Patch, pad: number): number => {
   const { w, h } = l, n = w * h, H = h - 2 * pad, lo = new Uint8Array(n); for (let i = 0; i < n; i++) lo[i] = l.solid[i] > 0.4 ? 1 : 0;
