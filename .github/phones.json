@@ -1,21 +1,35 @@
 {
- "android": [],
- "ios": [
+ "android": [
   {
-   "name": "iphone-17-z",
-   "mac": "macos-26",
-   "phone": "iPhone 17",
-   "ios": 26,
-   "walk": "^99-phone/(walk|closeAndOpen|follow|cutout$|captions|exportIt)",
+   "name": "android-cheap-z",
+   "api": 35,
+   "size": "720x1280",
+   "dpi": 320,
+   "ram": 2048,
+   "cores": 2,
+   "walk": "^99-phone/(closeAndOpen|exportIt)",
    "short": "1"
   },
   {
-   "name": "iphone-se-z",
-   "mac": "macos-15",
-   "phone": "iPhone SE (3rd generation)",
-   "ios": 18,
-   "walk": "^99-phone/(walk|cutout$)",
+   "name": "android-16-z1",
+   "api": 36,
+   "size": "720x1600",
+   "dpi": 280,
+   "ram": 2048,
+   "cores": 2,
+   "walk": "^99-phone/(walk|closeAndOpen)",
+   "short": "1"
+  },
+  {
+   "name": "android-16-z2",
+   "api": 36,
+   "size": "720x1600",
+   "dpi": 280,
+   "ram": 2048,
+   "cores": 2,
+   "walk": "^99-phone/(cutout$|captions)",
    "short": "1"
   }
- ]
+ ],
+ "ios": []
 }
