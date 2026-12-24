@@ -13,6 +13,7 @@ import { type Study, beatShare } from '../core/template.ts';
 import type { FoundText } from '../ai/text/types.ts';
 import { cards } from './cards.ts';
 import { wordLayers } from './layers.ts';
+import { settle } from './settle.ts';
 import { type Lesson, applyLessons } from '../core/learned.ts';
 import { Strokes, joinStrokes } from './strokes.ts';
 import { moreOf } from '../ai/text/more.ts';
@@ -125,6 +126,7 @@ const studied = async (m: Media, base: string, progress: (v: number) => void, ca
   if (text) texts = await text.finish((v: number) => progress(past + 0.06 + v * (0.94 - past)), cancelled).catch((e: Error) => { if (e.message === 'cancelled') throw e; return undefined; });
   stop();
   const joins: Cut[] = []; let at = 0; for (const [i, q] of o.shots.entries()) { if (i) joins.push({ at, id: q.trans, dur: q.transDur, a: 0, b: 0 }); at += q.dur; }
+  if (texts?.length) texts = settle(texts, f, z, joins.map((j) => j.at), dur);
   if (texts?.length && o.layers) o.layers = wordLayers(o.layers, texts);
   if (text && texts) { const n = cards(o.shots, f, z, texts); o.notes = [...(o.notes ?? []), ...(n ? [`${n === 1 ? 'A coloured card' : `${n} coloured cards`} came back in one plain colour, without the texture.`] : []), ...text.notes]; }
   const [thick, thin] = pens.map(({ pen }) => pen.find(joins.map((j) => j.at), texts ?? [], dur)), strokes = joinStrokes(thick, thin);

@@ -266,7 +266,7 @@ const entries = (f: Feat[], d: Float32Array, frames: (s: number) => number): Ent
       const lit = (q: Feat, w: number) => { let s = 0, c = 0; for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const v = side === 3 ? y / S < 1 - w : side === 1 ? y / S > w : side === 0 ? x / S > w : x / S < 1 - w; if (v) { s += q.g[y * S + x]; c++; } } return s / Math.max(1, c); };
       if (lit(f[p], m(p)) < 0.55 * f[Math.min(n - 1, end + 1)].luma) continue;
       // The part still empty is black all over, not a dark thing on its way out of the picture.
-      { const dark: number[] = [], w = m(i) * S; for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (side === 3 ? y >= S - w : side === 1 ? y < w : side === 0 ? x < w : x >= S - w) dark.push(f[i].g[y * S + x]); dark.sort((x, y) => x - y); trace?.('empty', f[i].t, anim, dark[dark.length >> 1], dark[Math.floor(dark.length * 0.8)]); if (dark[Math.floor(dark.length * 0.8)] - dark[Math.floor(dark.length * 0.1)] > 7) continue; }
+      { const dark: number[] = [], w = m(i) * S; for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (side === 3 ? y >= S - w : side === 1 ? y < w : side === 0 ? x < w : x >= S - w) dark.push(f[i].g[y * S + x]); dark.sort((x, y) => x - y); trace?.('empty', f[i].t, anim, dark[dark.length >> 1], dark[Math.floor(dark.length * 0.8)]); if (dark[dark.length >> 1] > 9) continue; }
       if (d.subarray(i + 1, end + 1).reduce((q, v) => q + v, 0) < 0.15) continue;
       if (!best || end > best.end) best = { cut: i, end, anim };
     }
@@ -457,6 +457,8 @@ export const findShots = (f: Feat[], asp = 1): Cut[] => {
     else if (l.kind === 'soft' && c.kind === 'soft') kept[kept.length - 1] = u.dur < 1.7 && (u.err < 0.3 || u.dur < 0.6) ? { ...u, kind: 'soft' } : D2(c.a, c.b) > D2(l.a, l.b) ? c : l;
     else kept[kept.length - 1] = l.kind === 'burst' ? l : c;
   }
+  // A guess at something special that fits badly, without a single jump in it: one picture melts into the other.
+  for (const [k, c] of kept.entries()) if (/^(soft|burst)$/.test(c.kind) && c.err > 0.29 && /^(zoom|pixelate|mosaic|glitch|spin|tunnel|shatter|blocks)/.test(c.id) && Math.max(...d.subarray(c.a + 1, c.b + 1)) < 0.2) kept[k] = { ...c, id: 'mix' };
   const lit = kept.map((c) => (c.id ? (c.id === 'flare' && c.dur < 0.22 ? { ...c, id: 'flashcut' } : c) : glowAt(f, c, frames, kept) ?? c));
   // What the light did beside its cut is not a cut of its own.
   return lit.filter((c, k) => !lit.some((q, j) => j !== k && kept[j].id === '' && q.id !== '' && Math.abs(q.b - c.b) <= frames(0.3) && weak(f, kept[k], kept[j])));
