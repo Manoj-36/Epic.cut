@@ -78,7 +78,7 @@ export const Home = () => {
           <button type="button" className="way" disabled={busy} onClick={() => void captions()}><span className="way-pic"><Icon n="captions" s={24} /></span><strong>Captions</strong><small>Speech becomes text you can style, on this device</small></button>
         </div>
 
-        {mode === 'memory' && ready && <p className="note"><Icon n="info" s={18} />This browser window does not let Epic Cut keep files. Your work lasts until you close it, so save a backup or export before you leave.</p>}
+        {mode === 'memory' && ready && <p className="note"><Icon n="info" s={18} />This tab cannot keep your projects. It may be a private tab: open Epic Cut in an ordinary tab, or save a backup before you close this one.</p>}
         {update && <p className="note"><Icon n="info" s={18} /><span>A new version of Epic Cut is ready.</span><Btn small onClick={applyUpdate}>Update</Btn></p>}
 
         <section className="shelf" aria-labelledby="yours-h">
