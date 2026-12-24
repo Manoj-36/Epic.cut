@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { ALSO, EFFECTS } from '../src/core/catalog.ts';
 import type { Path, Spot } from '../src/core/follow.ts';
 import { newClip, sourceTime } from '../src/core/model.ts';
-import { BODY_FX, CLONE_FX, FACE_FX, HAND_FX, KEEPS, ROW, TRAIL, lacks, lies, livecut, needOf, stretches, wornAt, wornFrom } from '../src/core/wear.ts';
+import { BODY_FX, CLONE_FX, FACE_FX, HAND_FX, KEEPS, ROW, TRAIL, lacks, lies, livecut, needOf, sparks, stretches, wornAt, wornFrom } from '../src/core/wear.ts';
 import { WORN } from '../src/engine/shaders.worn.ts';
 import { FX, fxSource } from '../src/engine/shaders.ts';
 import { understand } from '../src/ai/commands/understand.ts';
@@ -31,6 +31,7 @@ describe('effects on somebody', () => {
   });
   it('a turn goes on past half a circle', () => { const p: Path = { t: [0, 0.1, 0.2], shots: [0], s: [[100, 100, 50, 50, 3.0], [100, 100, 50, 50, -3.0], [100, 100, 50, 50, -2.6]] }, a = wornAt(stretches(p, W, H), 0.05)!; expect(Math.abs(a.r - Math.PI)).toBeLessThan(0.1); });
   it('knows how a cropped and mirrored picture lies', () => { const c = newClip('video', { crop: { l: 0.2, t: 0.1, r: 0.3, b: 0 }, flipH: true }), [x, y, w, h] = lies(c); expect(x).toBeCloseTo(0.7); expect(w).toBeCloseTo(-0.5); expect(y).toBeCloseTo(0.1); expect(h).toBeCloseTo(0.9); expect(x + w).toBeCloseTo(0.2); });
+  it('sparks are the same ones at the same moment, leave the hand and fall', () => { const tr = new Float32Array(96); for (let i = 0; i < 32; i++) tr.set([0.5, 0.4, i < 16 ? 1 : 0], i * 3); const a = sparks(tr, [0.3, 40], 0.06, 0.6, 1), b = sparks(tr, [0.3, 40], 0.06, 0.6, 1); expect([...a.at]).toEqual([...b.at]); expect([...a.light].filter((v) => v > 0)).toHaveLength(24); expect(Math.hypot((a.at[0] - 0.5) * 0.6, a.at[1] - 0.4)).toBeLessThan(0.02); const c = sparks(tr, [0.3, 41], 0.06, 0.6, 1); expect(Math.abs(c.at[8 + 2] - a.at[2])).toBeLessThan(0.005); expect(a.box[0]).toBeGreaterThan(0); expect(a.box[2]).toBeLessThan(1); });
   it('says what a clip lacks', () => {
     const c = newClip('video', { assetId: 'a', in: 2, span: 3, dur: 3, effect: 'eyeglow' }); expect(lacks(c)).toBe('face'); expect(lacks(c, 'blur')).toBeNull(); expect(lacks(c, 'aura')).toBe('cut'); expect(lacks(c, 'handlight')).toBe('hands');
     c.worn = { from: 2, to: 5, eyes: [[2, 0.5, 0.5, 0.1, 0.1, 0, 1]] }; expect(lacks(c)).toBeNull(); expect(lacks(c, 'handsparks')).toBe('hands'); c.span = 5; expect(lacks(c)).toBe('face'); expect(sourceTime(c, 0)).toBe(2);

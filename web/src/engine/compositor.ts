@@ -1,5 +1,5 @@
 // WebGL2 compositor. Draws a project at a moment into a canvas, from pictures handed to it.
-import { KEEPS, TRAIL, type Worn, fileAt, lies, needOf, wornAt } from '../core/wear.ts';
+import { KEEPS, TRAIL, type Worn, fileAt, lies, needOf, sparks, wornAt } from '../core/wear.ts';
 import { CUT_EDGE, type Clip, type Grade, type Project, assetOf, clamp, clipEnd, keyed, live, mainTrack, newClip, sourceTime } from '../core/model.ts';
 import { EFFECTS, effectSets, FILTERS, OWN_TONES, lookOf, TRANSITIONS } from '../core/catalog.ts';
 import { type Pose, fitted, pose } from '../core/geometry.ts';
@@ -23,7 +23,7 @@ interface Tex { t: WebGLTexture; w: number; h: number; key: string }
 interface Fbo extends Tex { f: WebGLFramebuffer | null } // null: the canvas itself
 interface Cut { t: WebGLTexture; box: [number, number, number, number] } // box: the part of the upright picture it covers
 /** What an effect on somebody reads besides the picture, see WORN_HEAD in shaders.worn.ts. */
-interface Rider { man?: Tex; past?: Tex; ring?: Tex; cells?: number[]; eye?: number[]; er?: number; face?: number[]; turn?: number; on?: number; who?: number[]; side?: number; trail?: Float32Array; step?: number; ph?: number[] }
+interface Rider { man?: Tex; past?: Tex; ring?: Tex; cells?: number[]; eye?: number[]; er?: number; face?: number[]; turn?: number; on?: number; who?: number[]; side?: number; trail?: Float32Array; box?: number[]; sparks?: ReturnType<typeof sparks> }
 interface Prog { p: WebGLProgram; u: Record<string, WebGLUniformLocation | null> }
 interface Coming { p: WebGLProgram; parts: WebGLShader[] }
 
@@ -394,8 +394,8 @@ export class Compositor {
   private ride(p: Prog, o: Rider, tones?: [string, string]) {
     const gl = this.gl, u = p.u, four = (n: string, v?: number[]) => { if (u[n] && v) gl.uniform4f(u[n], v[0], v[1], v[2], v[3]); }, one = (n: string, v = 0) => { if (u[n]) gl.uniform1f(u[n], v); };
     [[o.man, 'u_man', 3], [o.past, 'u_past', 5], [o.ring, 'u_ring', 6]].forEach((x) => { const [t, n, i] = x as [Tex | undefined, string, number]; if (t && u[n]) { this.bind(i, t.t); gl.uniform1i(u[n], i); } });
-    four('u_eye', o.eye); four('u_face', o.face); four('u_who', o.who); one('u_er', o.er); one('u_turn', o.turn); one('u_on', o.on); one('u_side', o.side ?? 1); one('u_step', o.step);
-    if (u.u_ph && o.ph) gl.uniform2f(u.u_ph, o.ph[0], o.ph[1]); if (u['u_tr[0]'] && o.trail) gl.uniform3fv(u['u_tr[0]'], o.trail); if (u['u_cell[0]'] && o.cells) gl.uniform3fv(u['u_cell[0]'], o.cells);
+    four('u_eye', o.eye); four('u_face', o.face); four('u_who', o.who); one('u_er', o.er); one('u_turn', o.turn); one('u_on', o.on); one('u_side', o.side ?? 1);
+    if (u['u_sp[0]'] && o.sparks) { gl.uniform4fv(u['u_sp[0]'], o.sparks.at); gl.uniform1fv(u['u_sl[0]'], o.sparks.light); } if (u['u_tr[0]'] && o.trail) gl.uniform3fv(u['u_tr[0]'], o.trail); if (u['u_bb[0]'] && o.box) gl.uniform4fv(u['u_bb[0]'], o.box); if (u['u_cell[0]'] && o.cells) gl.uniform3fv(u['u_cell[0]'], o.cells);
     if (tones && u.u_c1) gl.uniform3fv(u.u_c1, hex(tones[0])); if (tones && u.u_c2) gl.uniform3fv(u.u_c2, hex(tones[1]));
   }
 
@@ -406,12 +406,14 @@ export class Compositor {
     const T = TRAIL[id], hands = needOf(id) === 'hands', now = eyes(at), f = wornAt(k.face, at), out: Rider = {}; if (!hands && (!now || !f)) return null;
     if (now && f) { const g = here(f); Object.assign(out, { eye: now.out, er: (now.q.w / 1.35) * 0.15, face: [g.x, g.y, g.w, g.h], turn: now.q.r, on: Math.min(now.q.on, g.on), side: ((k.face![0][1] - ox) / sx) < 0.5 ? 1 : -1 }); }
     if (T) {
-      const dt = T.dt / (T.grid ? c.effectSpeed ?? 1 : 1), l = t - c.start, n = Math.floor(l / dt + 1e-4), tr = (out.trail = new Float32Array(96)); let any = false; out.step = T.dt; out.ph = [T.grid ? clamp(l / dt - n, 0, 1) : 0, n % 1024];
+      const dt = T.dt / (T.grid ? c.effectSpeed ?? 1 : 1), l = t - c.start, n = Math.floor(l / dt + 1e-4), tr = (out.trail = new Float32Array(96)); let any = false;
       for (let j = 0; j < 16; j++) {
         const z = T.grid ? (n - j) * dt : l - j * dt, s = fileAt(c, c.start + Math.max(0, z)), before = z < -1e-6 ? 0 : 1;
         const two = hands ? [wornAt(k.left, s), wornAt(k.right, s)].map((q) => { const v = q && here(q); return v ? [v.x, v.y, v.on] : null; }) : (() => { const e = eyes(s); return e ? [[e.out[0], e.out[1], e.q.on], [e.out[2], e.out[3], e.q.on]] : [null, null]; })();
         two.forEach((v, i) => { const o = (i * 16 + j) * 3; if (v) { tr.set([v[0], v[1], v[2] * before], o); any ||= v[2] * before > 0; } else if (j) { tr[o] = tr[o - 3]; tr[o + 1] = tr[o - 2]; } });
       }
+      out.box = [0, 1].flatMap((i) => { const b = [2, 2, -1, -1]; for (let j = 0; j < 16; j++) { const o = (i * 16 + j) * 3; if (tr[o + 2] > 0) { b[0] = Math.min(b[0], tr[o]); b[1] = Math.min(b[1], tr[o + 1]); b[2] = Math.max(b[2], tr[o]); b[3] = Math.max(b[3], tr[o + 1]); } } return b; });
+      if (T.grid) { out.sparks = sparks(tr, [clamp(l / dt - n, 0, 1), n % 1024], T.dt, asp, c.effectSize ?? 1); out.box = out.sparks.box; }
       if (hands && !any) return null;
     }
     return out;

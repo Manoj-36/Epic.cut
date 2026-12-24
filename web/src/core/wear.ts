@@ -75,3 +75,15 @@ export const lacks = (c: Clip, id = c.effect): Need | null => {
 };
 /** Whether the outline of a clip is only worked out for its effect or its cut-out by the quick people finder, picture by picture. */
 export const livecut = (c: Clip) => !c.matte && (c.cutout || (!!c.quickCut && needOf(c.effect) === 'cut'));
+
+const chance = (n: number, k: number) => { const v = Math.sin(n * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
+/** Sparks that leave two trails of 16 points and fall: 48 of them, always the same ones at the same moment. `ph`: how far the time is past the last birth, 0 to 1, and which birth it was.
+ *  `at`: place as shares of the picture and the tail in heights of it; `light`: 0 when gone; `box`: around those of each trail. */
+export const sparks = (trail: Float32Array, ph: [number, number], dt: number, asp: number, size: number) => {
+  const at = new Float32Array(192), light = new Float32Array(48), box = [2, 2, -1, -1, 2, 2, -1, -1], life = 12 * dt;
+  for (let e = 0; e < 2; e++) for (let j = 0; j < 12; j++) for (let i = 0; i < 2; i++) {
+    const o = (e * 12 + j) * 2 + i, q = (e * 16 + j) * 3, y = (j + ph[0]) * dt, n = ph[1] - j + i * 31.7 + e * 91.3, x = chance(n, 1) * 2 * Math.PI, v = (0.14 + 0.42 * chance(n, 2)) * size, vx = Math.cos(x) * v, vy = (Math.sin(x) - 0.35) * v, l = trail[q + 2] * Math.max(0, 1 - y / life);
+    const px = trail[q] + (vx * y) / asp, py = trail[q + 1] + (vy + 0.55 * y) * y; at.set([px, py, vx * 0.042, (vy + 1.1 * y) * 0.042 + 1e-5], o * 4); light[o] = l; if (l > 0) { const m = 0.075 * size, b = e * 4; box[b] = Math.min(box[b], px - m / asp); box[b + 1] = Math.min(box[b + 1], py - m); box[b + 2] = Math.max(box[b + 2], px + m / asp); box[b + 3] = Math.max(box[b + 3], py + m); }
+  }
+  return { at, light, box };
+};
