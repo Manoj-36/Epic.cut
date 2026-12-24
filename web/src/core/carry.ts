@@ -6,7 +6,7 @@ import { isEase } from './ease.ts';
 import { type Table, SIZE, bake } from './grade.ts';
 
 /** Fields of a clip that say how it looks and not what it shows. */
-const KEEP = ['x', 'y', 'scale', 'rotation', 'opacity', 'flipH', 'flipV', 'blend', 'mask', 'grade', 'adjust', 'adjustAmount', 'filter', 'filterAmount', 'animInDur', 'animOutDur', 'effectSpeed', 'effectSize', 'effectWay', 'off', 'group', 'motion', 'pieces'] as const;
+const KEEP = ['x', 'y', 'scale', 'rotation', 'opacity', 'flipH', 'flipV', 'blend', 'mask', 'grade', 'adjust', 'adjustAmount', 'filter', 'filterAmount', 'animInDur', 'animOutDur', 'effectSpeed', 'effectSize', 'effectWay', 'effectLabel', 'off', 'group', 'motion', 'pieces'] as const;
 export type More = Partial<Pick<Clip, (typeof KEEP)[number]>>;
 /** A colour table that travels inside a template: 33 steps a side, three bytes a colour, as text. */
 export interface Packed { id: string; name: string; rgb: string }
@@ -56,6 +56,7 @@ export const cleanMore = (m: unknown): More | undefined => {
     if (v === undefined) continue;
     if (r) { if (num(v, r[0], r[1])) o[k] = v; }
     else if (k === 'flipH' || k === 'flipV' || k === 'off') { if (v === true) o[k] = true; }
+    else if (k === 'effectLabel') { if (typeof v === 'string') o[k] = v.slice(0, 24); }
     else if (k === 'pieces') { const g = cleanPieces(v); if (g) o.pieces = g; }
     else if (k === 'grade') { const g = cleanGrade(v as Grade); if (g) o.grade = g; }
     else if (k === 'mask' || k === 'adjust') { const d = plain[k] as Record<string, unknown>; if (v && typeof v === 'object') o[k] = { ...d, ...Object.fromEntries(Object.entries(v).filter(([q, z]) => q in d && typeof z === typeof d[q] && (typeof z === 'number' ? num(z, -1000, 1000) : typeof z === 'string' ? word(z) : true))) }; }

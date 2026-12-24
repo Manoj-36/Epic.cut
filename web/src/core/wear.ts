@@ -7,7 +7,9 @@ export type Need = 'face' | 'hands' | 'cut';
 const L = (s: string) => s.split(' ');
 export const FACE_FX = L('eyeglow eyetrails eyestars eyefire bigeyes eyedive eyeband facelock facelight facefocus'), HAND_FX = L('handlight handsparks');
 export const BODY_FX = L('aura chalkline colourechoes dotbody greyworld nightfigure livewire bodyscan paperfigure smoulder'), CLONE_FX = L('sidebyside mirrortwin copyring vanishing crowd copyfan strobecopies leftbehind');
-const NEED = new Map<string, Need>([...FACE_FX.map((x) => [x, 'face'] as const), ...HAND_FX.map((x) => [x, 'hands'] as const), ...[...BODY_FX, ...CLONE_FX].map((x) => [x, 'cut'] as const)]);
+/** Somebody taken out of the picture and set on a stage, engine/shaders.roto.ts. */
+export const STAGE_FX = L('plainground measured closeupbox whitefigure halfworld oneafterother quickposes lightdisc');
+const NEED = new Map<string, Need>([...FACE_FX.map((x) => [x, 'face'] as const), ...HAND_FX.map((x) => [x, 'hands'] as const), ...[...BODY_FX, ...CLONE_FX, ...STAGE_FX].map((x) => [x, 'cut'] as const)]);
 /** What an effect has to know, or nothing for all the others. */
 export const needOf = (id: string): Need | undefined => NEED.get(id);
 /** Copies of earlier pictures: seconds between two of them. The four last ones are kept. */

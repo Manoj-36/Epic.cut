@@ -11,7 +11,7 @@ describe('catalog', () => {
   it('has a shader for every effect and transition, and lists every shader', () => {
     expect(ids(EFFECTS).sort()).toEqual(Object.keys(FX).sort());
     expect(ids(TRANSITIONS).sort()).toEqual(Object.keys(TRANS).sort());
-    for (const e of EFFECTS) expect(/\bB\(/.test(FX[e.id]), e.id).toBe(!!e.blur);
+    for (const e of EFFECTS) expect(/\b[BQ]\(/.test(FX[e.id]), e.id).toBe(!!e.blur);
   });
   it('is as large as promised and has no doubles', () => {
     expect(EFFECTS.length).toBeGreaterThanOrEqual(60); expect(TRANSITIONS.length).toBeGreaterThanOrEqual(60); expect(FILTERS.length).toBeGreaterThanOrEqual(40);

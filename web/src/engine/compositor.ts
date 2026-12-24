@@ -1,7 +1,9 @@
 // WebGL2 compositor. Draws a project at a moment into a canvas, from pictures handed to it.
+import { FEW } from './shaders.roto.ts';
+import { detailsOf, pairsOf } from './details.ts';
 import { KEEPS, LIKES_CUT, PASTS, TRAIL, type Worn, fileAt, lies, needOf, sparks, wornAt } from '../core/wear.ts';
 import { CUT_EDGE, type Clip, type Grade, type Project, assetOf, clamp, clipEnd, keyed, live, mainTrack, newClip, sourceTime } from '../core/model.ts';
-import { EFFECTS, effectSets, FILTERS, OWN_TONES, lookOf, TRANSITIONS, TRANS_SETS } from '../core/catalog.ts';
+import { EFFECTS, effectSets, FILTERS, OWN_LABELS, OWN_TONES, lookOf, TRANSITIONS, TRANS_SETS } from '../core/catalog.ts';
 import { type Pose, fitted, pose } from '../core/geometry.ts';
 import { SIZE, type Table, bake, graded } from '../core/grade.ts';
 import { cook } from '../core/recipes.ts';
@@ -389,9 +391,24 @@ export class Compositor {
     if (p.u.u_two) { gl.uniform1f(p.u.u_two, tones ? 1 : 0); if (tones) { gl.uniform3fv(p.u.u_c1, hex(tones[0])); gl.uniform3fv(p.u.u_c2, hex(tones[1])); } } else if (tones && !on && p.u.u_c1) { gl.uniform3fv(p.u.u_c1, hex(tones[0])); if (p.u.u_c2) gl.uniform3fv(p.u.u_c2, hex(tones[1])); }
     if (p.u.u_opt) gl.uniform1f(p.u.u_opt, c?.effectWay ?? 0);
     if (p.u.u_left) gl.uniform1f(p.u.u_left, c ? (c.dur - time) * (c.effectSpeed ?? 1) : 1e3); else if (tones && !on && p.u.u_c1) { gl.uniform3fv(p.u.u_c1, hex(tones[0])); gl.uniform3fv(p.u.u_c2, hex(tones[1])); }
-    if (on) this.ride(p, on, tones);
+    if (on) this.ride(p, on, tones); else if (tones && !p.u.u_two) { if (p.u.u_c1) gl.uniform3fv(p.u.u_c1, hex(tones[0])); if (p.u.u_c2) gl.uniform3fv(p.u.u_c2, hex(tones[1])); }
+    if (p.u.u_tag) { const w = this.label(c?.effectLabel ?? OWN_LABELS[id] ?? '', id); this.bind(0, src.t); this.bind(7, w.t); gl.uniform1i(p.u.u_tag, 7); gl.uniform1f(p.u.u_ta, w.w / w.h); }
+    if (p.u['u_dt[0]']) { const d = this.details(src, id === 'detailloops'); gl.useProgram(p.p); this.into(f); this.bind(0, src.t); gl.uniform4fv(p.u['u_dt[0]'], d); }
     this.draw(p, FULL);
     return f;
+  }
+
+  /** The word of an effect that has one, white, cut close to its letters. */
+  private label(word: string, id: string): Tex {
+    const key = `label|${id}|${word}|${this.fontEpoch}`, S = 96; if (this.texs.get(`label:${id}`)?.key === key) return this.upload(`label:${id}`, null, key, 0, 0);
+    const font = id === 'closeupbox' ? `500 ${S}px Geist, "Noto Sans Kannada", sans-serif` : id === 'measured' ? `500 ${S}px "JetBrains Mono", "Noto Sans Kannada", monospace` : `600 ${S}px Geist, "Noto Sans Kannada", sans-serif`, cv = new OffscreenCanvas(8, 8); let x = cv.getContext('2d')!; x.font = font;
+    const text = word.trim() || ' ', m = x.measureText(text), up = Math.ceil(m.actualBoundingBoxAscent) || S * 0.7, down = Math.max(0, Math.ceil(m.actualBoundingBoxDescent)), w = clamp(Math.ceil(m.width), 8, 2048); cv.width = w; cv.height = up + down; x = cv.getContext('2d')!; x.font = font; x.fillStyle = '#fff'; x.fillText(text, 0, up, w);
+    return this.upload(`label:${id}`, cv, key, cv.width, cv.height);
+  }
+  /** Boxes round the details of a picture, found anew in every picture, so any moment looks the same however one got there. */
+  private details(src: Tex, pairs = false): Float32Array {
+    const gl = this.gl, wide = src.w >= src.h, w = wide ? 64 : Math.max(16, Math.round((64 * src.w) / src.h)), h = wide ? Math.max(16, Math.round((64 * src.h) / src.w)) : 64, f = this.fbo('details', w, h), p = this.prog('few', FEW), d = new Uint8Array(w * h * 4);
+    gl.disable(gl.BLEND); gl.useProgram(p.p); this.into(f); this.bind(0, src.t); gl.uniform1i(p.u.u_tex, 0); gl.uniform2f(p.u.u_px, 1 / w, 1 / h); this.draw(p, FULL); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, d); const all = detailsOf(d, w, h); return pairs ? pairsOf(all, src.w / src.h) : all;
   }
 
   private ride(p: Prog, o: Rider, tones?: [string, string]) {

@@ -99,7 +99,7 @@ describe('effects', () => {
     for (const e of EFFECTS) {
       const b = FX[e.id], s = effectSets(e.id); expect(b, e.id).toBeTruthy();
       expect(s.speed, `${e.id}: speed`).toBe(uses(b, 't') || uses(b, 'u_sp') || uses(b, 'u_cell')); expect(!!s.size, `${e.id}: size`).toBe(uses(b, 'u_sz') || s.size === 'Width'); expect(s.tones || s.one, `${e.id}: colours`).toBe(uses(b, 'u_two') || uses(b, 'u_c1')); if (OWN_TONES[e.id]) expect(uses(b, 'u_c2'), e.id).toBe(s.tones); else if (needOf(e.id)) expect(uses(b, 'u_c1'), e.id).toBe(false);
-      expect(!!e.blur, `${e.id}: blurred copy`).toBe(uses(b, 'B'));
+      expect(!!e.blur, `${e.id}: blurred copy`).toBe(uses(b, 'B') || uses(b, 'Q'));
     }
     expect(Object.keys(FX).sort()).toEqual(EFFECTS.map((e) => e.id).sort());
   });
