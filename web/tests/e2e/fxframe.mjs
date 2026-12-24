@@ -18,7 +18,7 @@ await t.ev((w, h) => { const c = (globalThis.__sheet = document.createElement('c
 for (const [i, [id, way, say, at, dur]] of ROWS.entries()) {
   const p = project(as, 1080, 780), tr = catalog.TRANS_SETS[id], S = { fit: 'cover', span: 1.5 }; p.fps = 30;
   put(p, as[i % 4], { ...S, in: 0.5 }); if (tr) put(p, as[(i + 1) % 4], { ...S, in: 1, trans: { id, dur: dur ?? tr.dur, ...(way ? { way } : {}) } }); else add(p, 'fx', { start: 0, dur: 1.5, effect: id, effectAmount: 0.6, ...(way ? { effectWay: way } : {}) });
-  if (/ground/.test(id)) text(p, 'Morning light', { start: 0, dur: 3 }, { font: 'Poppins', weight: 800, size: 150, shadow: 0 });
+  if (/ground/.test(id)) text(p, 'Morning light', { start: 0, dur: 3 }, { font: 'Poppins', weight: 800, size: 150, shadow: 0, color: '#17b3a3' });
   const X = 10 + (i % cols) * cw, Y = 8 + Math.floor(i / cols) * ch; await t.ev(bg, '#f1f1f1', `${names.get(id)}${say ? `  –  ${say}` : ''}`, X, Y + 17);
   for (const [j, a] of at.entries()) await t.ev(async (q, a, w, h, x, y) => { if (q) { epic.load(q); await T.flush(); } const d = await T.pixels(a, w * 2, h * 2), c = new OffscreenCanvas(w * 2, h * 2); c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(d), w * 2, h * 2), 0, 0); __sheet.getContext('2d').drawImage(c, x, y, w, h); }, j ? null : p, tr ? 1.5 + a * F + 0.001 : a, W, H, X + j * (W + gap), Y + 24);
 }
