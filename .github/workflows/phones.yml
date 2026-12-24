@@ -36,7 +36,7 @@ jobs:
       - run: web/tests/phones/android.sh ${{ matrix.p.api }} ${{ matrix.p.size }} ${{ matrix.p.dpi }} ${{ matrix.p.ram }} ${{ matrix.p.cores }}
       - run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          web/tests/phones/run.sh "${{ matrix.p.name }}"; adb logcat -d | grep -E "chromium|FATAL|lowmemorykiller|am_kill|has died" | tail -1500 > out/logcat.txt || true
+          web/tests/phones/run.sh "${{ matrix.p.name }}"; adb logcat -d | grep -iE "chromium|FATAL|lowmemorykiller|am_kill|has died|mediacodec|c2.goldfish|reclaim|codec2" | tail -1500 > out/logcat.txt || true
       - if: always()
         env: { GH_TOKEN: "${{ github.token }}" }
         run: web/tests/phones/keep.sh "${{ matrix.p.name }}"
