@@ -1,10 +1,11 @@
 #!/bin/bash
 # Starts an Android emulator: android.sh API WIDTHxHEIGHT DENSITY RAM_MB CORES. Uses only what Google's own SDK on the runner offers; no licence is accepted here.
 set -e; API=$1; SIZE=$2; export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+export ANDROID_AVD_HOME="$HOME/avd"; mkdir -p "$ANDROID_AVD_HOME"
 IMG="system-images;android-$API;google_apis;x86_64"
 sdkmanager --install "$IMG" < /dev/null | tr '\r' '\n' | tail -2; df -h / /mnt | cat
 echo no | avdmanager create avd -n p -k "$IMG" --force > /dev/null
-C=$(find ~/.android ~/.config/.android -name config.ini -path '*p.avd*' 2>/dev/null | head -1)
+C="$ANDROID_AVD_HOME/p.avd/config.ini"
 cat >> "$C" <<X
 hw.lcd.width=${SIZE%x*}
 hw.lcd.height=${SIZE#*x}

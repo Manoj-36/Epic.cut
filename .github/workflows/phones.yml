@@ -23,6 +23,7 @@ jobs:
     strategy: { fail-fast: false, matrix: { p: "${{ fromJSON(needs.plan.outputs.android) }}" } }
     env: { EPIC_PHONE: android, EPIC_OUT: "${{ github.workspace }}/out", SITE: "${{ github.workspace }}/site/site", SHORT: "${{ matrix.p.short }}", FILTER: "${{ matrix.p.filter }}", LIMIT: "${{ matrix.p.limit }}" }
     steps:
+      - run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift # room for the phone on the borrowed computer
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with: { ref: phones-site, path: site }
