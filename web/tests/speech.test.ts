@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 import mel from './fixtures/mel.json';
 import { Fourier, NEMO_MEL, RATE, WHISPER_MEL, evenWave, logMel, to16k } from '../src/ai/speech/dsp.ts';
 import { Cutter, type Piece } from '../src/ai/speech/cutter.ts';
-import { align, beamSearch, greedy } from '../src/ai/speech/ctc.ts';
-import { writes } from '../src/ai/speech/languages.ts';
+import { Ctc, align, beamSearch, greedy } from '../src/ai/speech/ctc.ts';
+import { alike, writes } from '../src/ai/speech/languages.ts';
+import type { Graphs } from '../src/ai/speech/graphs.ts';
 import { Spelling } from '../src/ai/speech/spelling.ts';
+import { CTC } from './standins.ts';
 import { stitch } from '../src/ai/speech/stitch.ts';
 import { estimate, loops, readVocab, snap, stuck } from '../src/ai/speech/text.ts';
 import { timeWarp } from '../src/ai/speech/whisper.ts';
@@ -139,6 +141,18 @@ describe('searches', () => {
     expect(beamSearch(rows([[0.1, 0.1, 0.1, 0.7], [0.1, 0.7, 0.1, 0.1]]), 0, 8, 14, guide)[0]).not.toBe(3);
   });
   it('keeps each language to its own letters', () => { expect([writes('kn', 'ಕ'), writes('kn', 'క'), writes('kn', '7'), writes('kn', 'k'), writes('en', "it's"), writes('ja', 'か')]).toEqual([true, false, true, false, true, true]); });
+  it('knows the same sound in the other Indian scripts', () => {
+    const first = (l: string, s: string) => [...s].map((c) => alike(l, c)[0] ?? '-').join('');
+    expect(first('kn', 'नमस्कार')).toBe('ನಮಸ್ಕಾರ'); expect(first('kn', 'నమస్కారం')).toBe('ನಮಸ್ಕಾರಂ'); expect(first('hi', 'ಕನ್ನಡ')).toBe('कन्नड'); expect(first('te', 'ಮೈಸೂರು')).toBe('మైసూరు');
+    expect(first('kn', 'ಕa7।')).toBe('----'); expect(first('en', 'क')).toBe('-'); expect(alike('ta', 'ಗ')).toContain('க'); expect(alike('kn', 'ॉ')).toContain('ಾ');
+  });
+  it('writes Kannada in Kannada letters when the model hears it in others', () => {
+    // Half of the sounds come out in Hindi and Telugu letters, as real models do with everyday Kannada; Latin letters stay out.
+    const vocab = ['<pad>', ' ', 'ನ', 'न', 'మ', 'ಮ', 'k', 'ಕ', 'ஷ'], says = ['न', '', 'మ', ' ', 'ಮ', '', 'न', 'k', ''];
+    const t = Float32Array.from(says.flatMap((s) => vocab.map((v, i) => (s ? (v === s ? 6 : 0) : i ? 0 : 6))));
+    const h = new Ctc({ tight: false } as Graphs, { ...CTC, ctc: { blank: 0, space: ' ', frame: 0.02, own: true } }, new Map(vocab.map((v, i) => [i, v])), 'kn'), p: Piece = { x: new Float32Array(9 * 320), at: 0, from: 0, to: 0.18, runs: [[0, 0.18]], open: false }, rows = h.rows(t, [9, 9], p, 'kn');
+    expect(h.read(rows, greedy(rows, 0), p).map((w) => w.text).join(' ')).toBe('ನಮ ಮನ');
+  });
   it('finds when known tokens were said', () => {
     const r = rows([[0.9, 0.05, 0.05], [0.1, 0.8, 0.1], [0.1, 0.8, 0.1], [0.8, 0.1, 0.1], [0.1, 0.8, 0.1], [0.1, 0.1, 0.8], [0.9, 0.05, 0.05]]);
     expect(align(r, [1, 1, 2], 0).map((a) => [a.from, a.to])).toEqual([[1, 2], [4, 4], [5, 5]]);

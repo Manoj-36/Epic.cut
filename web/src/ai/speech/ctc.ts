@@ -6,8 +6,9 @@ import { letters } from '../../core/script.ts';
 import type { Piece } from './cutter.ts';
 import { RATE, evenWave, logMel } from './dsp.ts';
 import { type Graph, type Graphs, floats, logSoftmax, topK } from './graphs.ts';
-import { writes } from './languages.ts';
+import { alike, writes } from './languages.ts';
 import type { CtcModel } from './manifest.ts';
+import type { Sense } from './sense.ts';
 import { type Spelling, SPACE, type Weights } from './spelling.ts';
 import { snap } from './text.ts';
 import type { Heard, Hearing } from './whisper.ts';
@@ -25,7 +26,9 @@ export const greedy = (rows: Float32Array[], blank: number): number[] => {
 export interface Guide { spelling: Spelling; tokens: (number[] | null)[]; weights: Weights }
 interface Text { id: number; up: Text | null; next: Map<number, Text>; ctx: number[]; extra: number; b: number; n: number; nb: number; nn: number } // b, n: chance of ending in a blank, or in the last token
 /** Adds up all the ways of saying the same text before choosing, which now and then beats the most likely single way. */
-export const beamSearch = (rows: Float32Array[], blank: number, width: number, choices = 14, guide?: Guide): number[] => {
+export const beamSearch = (rows: Float32Array[], blank: number, width: number, choices = 14, guide?: Guide): number[] => search(rows, blank, width, choices, guide)[0].ids;
+/** The same, with every text that was still in the running at the end, best first, and what each is worth. */
+export const search = (rows: Float32Array[], blank: number, width: number, choices = 14, guide?: Guide): { ids: number[]; worth: number }[] => {
   const none = -Infinity, text = (id: number, up: Text | null, ctx: number[], extra: number): Text => ({ id, up, next: new Map(), ctx, extra, b: none, n: none, nb: none, nn: none });
   const longer = (x: Text, c: number) => { let y = x.next.get(c); if (!y) { const g = guide?.spelling.add(x.ctx, guide.tokens[c], guide.weights); y = text(c, x, g?.after ?? x.ctx, x.extra + (g?.score ?? 0)); x.next.set(c, y); } return y; };
   const space = (c: number) => { const t = guide?.tokens[c]; return !!t && t.length === 1 && t[0] === SPACE; }, worth = (x: Text) => add(x.b, x.n) + x.extra, root = text(-1, null, [SPACE], 0);
@@ -47,9 +50,7 @@ export const beamSearch = (rows: Float32Array[], blank: number, width: number, c
     for (const x of beams) { x.b = x.nb; x.n = x.nn; x.nb = x.nn = none; }
     if (beams.length > width) { beams.sort((a, b) => worth(b) - worth(a)); for (const x of beams.splice(width)) x.b = x.n = none; }
   }
-  const out: number[] = [];
-  for (let x: Text | null = beams.reduce((a, b) => (worth(b) > worth(a) ? b : a)); x?.up; x = x.up) out.unshift(x.id);
-  return out;
+  return beams.sort((a, b) => worth(b) - worth(a)).map((t) => { const ids: number[] = []; for (let x: Text | null = t; x?.up; x = x.up) ids.unshift(x.id); return { ids, worth: worth(t) }; });
 };
 
 /** When a known row of tokens was said: the best path through the moments. Returns [first, last] frame of each, and how sure. */
@@ -76,15 +77,23 @@ export const align = (rows: Float32Array[], ids: number[], blank: number): { fro
 
 export class Ctc implements Hearing {
   batch: number;
-  private g: Graphs; private m: CtcModel; private vocab: Map<number, string>; private guide?: Guide;
+  private g: Graphs; private m: CtcModel; private vocab: Map<number, string>; private guide?: Guide; private sense?: Sense; private drop: Set<string>;
   /** Columns a language may not use, when all languages share one alphabet. */
   private never: number[] = [];
-  constructor(g: Graphs, m: CtcModel, vocab: Map<number, string>, lang: string, spelling?: Spelling) {
-    this.g = g; this.m = m; this.vocab = vocab; const { ctc } = m;
+  /** Columns that mean the same sound in another script, and the column their chance belongs to. A model with one alphabet
+   *  for all picks the script by itself, and for everyday Kannada it often picks Hindi's or Telugu's. Thrown away, those words were gaps. */
+  private same: [number, number][] = [];
+  constructor(g: Graphs, m: CtcModel, vocab: Map<number, string>, lang: string, spelling?: Spelling, sense?: Sense) {
+    this.g = g; this.m = m; this.vocab = vocab; this.sense = sense; const { ctc } = m;
+    this.drop = new Set(ctc.drop ?? ['<unk>', '[UNK]', '<s>', '</s>', '<pad>', '[PAD]']);
+    if (ctc.own) { const col = new Map([...vocab].map(([i, s]) => [s, i])); for (const [i, s] of vocab) { const k = alike(lang, s).find((x) => col.has(x)); if (k !== undefined) this.same.push([i, col.get(k)!]); } }
     if (ctc.own) this.never = [...vocab].filter(([i, s]) => i !== ctc.blank && s !== ctc.space && !writes(lang, s.split(ctc.space).join(''))).map(([i]) => i);
     if (spelling) this.guide = { spelling, tokens: Array.from({ length: Math.max(...vocab.keys()) + 1 }, (_, i) => spelling.symbols((vocab.get(i) ?? '').split(ctc.space).join(' '))), weights: ctc.spelling ?? { weight: 0.2, bonus: 0.4 } };
-    this.batch = g.tight && m.files.head ? 6 : 1;
+    this.batch = g.tight && (m.files.head || sense) ? 6 : 1;
   }
+
+  /** Gives the chance of a letter of another script to its twin. Sums chances, whatever constant the row was off by. */
+  private fold(r: Float32Array) { for (const [from, to] of this.same) r[to] = add(r[to], r[from]); }
 
   private feeds(g: Graph, p: Piece): Record<string, Tensor> {
     const { mel, ctc } = this.m, names = [...g.inputs.keys()], length = names.find((n) => /length|_len/.test(n)), mask = names.find((n) => /mask/.test(n)), main = names.find((n) => n !== length && n !== mask)!;
@@ -108,19 +117,44 @@ export class Ctc implements Hearing {
       const h = await this.g.get('head'), inp = [...h.inputs.keys()][0];
       for (const x of mid) { const f = h.tensor(inp, x.t, [...x.dims]), r = await h.run({ [inp]: f }), t = r[h.outputs[0]]; x.t = await floats(t); x.dims = t.dims; f.dispose(); t.dispose(); }
     }
-    return ps.map((p, i) => ({ words: this.read(mid[i].t, mid[i].dims, p, lang, !!o.careful) }));
+    const out: Heard[] = [];
+    for (const [i, p] of ps.entries()) {
+      if (o.stop?.()) return ps.map(() => ({ words: [] }));
+      const rows = this.rows(mid[i].t, mid[i].dims, p, lang);
+      out.push({ words: this.read(rows, this.sense ? await this.judge(rows, this.sense) : this.likely(rows, !!o.careful), p) });
+    }
+    return out;
   }
 
-  /** From the table of guesses to timed words. */
-  read(t: Float32Array, dims: readonly number[], p: Piece, lang: string, careful: boolean): Word[] {
+  /** The chance of every letter at every moment, as logarithms. */
+  rows(t: Float32Array, dims: readonly number[], p: Piece, lang: string): Float32Array[] {
     const { ctc } = this.m, V = dims[dims.length - 1], T = Math.min(dims[dims.length - 2], Math.ceil(p.x.length / RATE / ctc.frame) + 1), only = ctc.columns?.[lang]?.flatMap((c) => (Array.isArray(c) ? Array.from({ length: c[1] - c[0] }, (_, i) => c[0] + i) : [c]));
-    const rows = Array.from({ length: T }, (_, i) => { const r = only ? Float32Array.from(only, (c) => t[i * V + c]) : t.slice(i * V, (i + 1) * V); for (const c of this.never) r[c] = -Infinity; return logSoftmax(r); });
-    const width = careful ? 32 : ctc.beam ?? (this.guide ? 16 : 8), ids = width > 1 || this.guide ? beamSearch(rows, ctc.blank, width, 14, this.guide) : greedy(rows, ctc.blank), when = align(rows, ids, ctc.blank);
-    const ws: { text: string; from: number; to: number; lp: number; n: number }[] = [], drop = new Set(ctc.drop ?? ['<unk>', '[UNK]', '<s>', '</s>', '<pad>', '[PAD]']);
+    return Array.from({ length: T }, (_, i) => { const r = only ? Float32Array.from(only, (c) => t[i * V + c]) : t.slice(i * V, (i + 1) * V); this.fold(r); for (const c of this.never) r[c] = -Infinity; return logSoftmax(r); });
+  }
+
+  private likely(rows: Float32Array[], careful: boolean): number[] {
+    const { ctc } = this.m, width = careful ? 32 : ctc.beam ?? (this.guide ? 16 : 8);
+    return width > 1 || this.guide ? beamSearch(rows, ctc.blank, width, 14, this.guide) : greedy(rows, ctc.blank);
+  }
+
+  /** Lets the language model choose among the best readings. */
+  private async judge(rows: Float32Array[], sense: Sense): Promise<number[]> {
+    const { ctc } = this.m, how = ctc.sense ?? { weight: 0.4 }, all = search(rows, ctc.blank, how.beam ?? 64, 14, this.guide).slice(0, how.readings ?? 24);
+    const said = all.map((x) => x.ids.map((i) => { const s = this.vocab.get(i) ?? ''; return this.drop.has(s) ? '' : s; }).join('').split(ctc.space).join(' ').trim().normalize('NFC'));
+    if (all.length < 2 || !said[0]) return all[0].ids;
+    const v = await sense.chance(said);
+    let k = 0; for (let i = 1; i < all.length; i++) if (all[i].worth + how.weight * v[i] > all[k].worth + how.weight * v[k]) k = i;
+    return all[k].ids;
+  }
+
+  /** From the tokens and the table of guesses to timed words. */
+  read(rows: Float32Array[], ids: number[], p: Piece): Word[] {
+    const { ctc } = this.m, when = align(rows, ids, ctc.blank);
+    const ws: { text: string; from: number; to: number; lp: number; n: number }[] = [];
     let fresh = true;
     ids.forEach((id, i) => {
       let s = this.vocab.get(id) ?? '';
-      if (drop.has(s)) return;
+      if (this.drop.has(s)) return;
       const lead = s.startsWith(ctc.space), tail = s.length > ctc.space.length && s.endsWith(ctc.space);
       s = s.split(ctc.space).join(' ').trim();
       if (lead) fresh = true;

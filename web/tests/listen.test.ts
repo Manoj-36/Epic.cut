@@ -5,8 +5,9 @@ import { RATE } from '../src/ai/speech/dsp.ts';
 import { listen } from '../src/ai/speech/listen.ts';
 import { type Manifest, RUNTIME, pick, readManifest, sizeOf } from '../src/ai/speech/manifest.ts';
 // @ts-expect-error the tests run in Node, whose types the app does not install
-import { stat } from 'node:fs/promises';
-import { CONFORMER, CTC, type Said, WHISPER, rig, whistle } from './standins.ts';
+import { readFile, stat } from 'node:fs/promises';
+import { Pieces, Sense } from '../src/ai/speech/sense.ts';
+import { CONFORMER, CTC, SENSIBLE, type Said, WHISPER, rig, whistle } from './standins.ts';
 
 const all = async (r: Awaited<ReturnType<typeof rig>>, x: Float32Array, lang: string, longest = 20, o: { from?: number; careful?: boolean } = {}) => {
   const out: Word[] = [], from = o.from ?? 0;
@@ -31,6 +32,21 @@ describe('CTC models', () => {
     const x = whistle(KN, 6); for (const tight of [false, true]) {
       const kn = await all(await rig(CONFORMER, 'kn', tight), x, 'kn'); expect(say(kn)).toBe(KN_TEXT); near(kn, KN_AT, 0.06);
       const ta = await all(await rig(CONFORMER, 'ta', tight), x, 'ta'); expect(ta.length).toBe(9); expect(ta[0].text).toBe('ம');
+    }
+  });
+});
+
+describe('the sentence model', () => {
+  const words = async () => new Pieces(await readFile(new URL('./fixtures/speech/words.json', import.meta.url), 'utf8'));
+  it('cuts a text into the likeliest pieces, and takes unknown letters in one', async () => { const p = await words(); expect(p.cut('ನಮಸ್ಕಾರ  ಮೈಸೂ')).toEqual([1, 2, 4, 3]); expect(p.cut('ಮೈಕಕಸೂ')).toEqual([2, 4, 0, 3]); expect(p.cut('ಮೈ\u200cಸೂ')).toEqual([2, 4, 3]); });
+  it('gives every text its own chance, whatever it is asked together with', async () => {
+    const r = await rig(SENSIBLE, 'kn'), s = new Sense(r.g, 'sense.kn', await words()), texts = ['ನಮಸ್ಕಾರ ಮೈಸೂ', 'ನಮಸ್ಕಾರ', 'ಮೈ', 'ಸೂ', 'ನಮಸ್ಕಾರ ಮೈ'];
+    for (const together of [1, 2, 5]) expect(await s.chance(texts, together)).toEqual([-44, -1, -3, -41, -4]);
+  });
+  it('decides between two sounds heard at once, and keeps the times of the words, also with one graph open at a time', async () => {
+    for (const tight of [false, true]) {
+      const ws = await all(await rig(SENSIBLE, 'kn', tight), whistle([...KN, { tok: 8, at: 1.8 }], 6), 'kn');
+      expect(say(ws)).toBe('ನಮಸ್ಕಾರ ಮೈಡರು ಕನ್ನಡ'); near(ws, KN_AT, 0.05);
     }
   });
 });
@@ -76,6 +92,6 @@ describe('the list of models', () => {
   const choose = (lang: string, webgpu: boolean, memoryMB: number) => { const c = pick(two, lang, { webgpu, memoryMB }); return c.model?.id ?? c.why; };
   it('chooses the best that fits the device and says why there is none', () => expect([choose('kn', false, 1000), choose('kn', false, 500), choose('kn', false, 5), choose('ta', false, 500), choose('ta', true, 500), choose('ml', true, 500)]).toEqual(['big', 'small', 'memory', 'webgpu', 'chip', 'none']));
   it('refuses entries that would fail later', () => { expect(() => readManifest(two)).not.toThrow(); for (const bad of [{ files: {} }, { type: 'rnn' }, { languages: [] }, { ctc: { blank: 0 } }, { files: { ...CTC.files, vocab: part('../x') } }]) expect(() => readManifest({ v: 1, models: [{ ...CTC, ...bad }] })).toThrow(); });
-  it('counts only the spelling of the chosen language', () => expect(sizeOf({ ...CTC, files: { model: part('m'), vocab: part('v'), 'spelling.kn': part('k', 7), 'spelling.ta': part('t', 9) } }, 'kn')).toBe(17));
+  it('counts only what the chosen language needs', () => expect(sizeOf({ ...CTC, files: { model: part('m'), vocab: part('v'), 'spelling.kn': part('k', 7), 'spelling.ta': part('t', 9), 'sense.kn': part('s', 20), 'sense.kn.words': part('w', 3), 'sense.ta': part('u', 50) } }, 'kn')).toBe(40));
   it('knows the size of the runtime', async () => { for (const [k, f] of [['cpu', 'ort-wasm-simd-threaded.wasm'], ['gpu', 'ort-wasm-simd-threaded.asyncify.wasm']] as const) expect((await stat(new URL(`../node_modules/onnxruntime-web/dist/${f}`, import.meta.url))).size).toBe(RUNTIME[k]); });
 });

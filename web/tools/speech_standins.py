@@ -7,6 +7,7 @@ about how well a real model hears people.
 
   ctc.onnx          wave -> logits, like a wav2vec2 export (input_values -> logits)
   enc.onnx head.onnx  log-mel + length -> states -> log-probabilities of two languages side by side, like AI4Bharat's Indic Conformer
+  sense.onnx words.json  tokens and mask -> chance of a text, as a sentence model has it: every token has a fixed price
   whisper-enc.onnx  log-mel [1,80,3000] -> states [1,1500,D]
   whisper-dec.onnx  merged decoder as optimum exports it: use_cache_branch, past_key_values, present, cross_attentions
   vocab.json, tokenizer.json, tones.json
@@ -45,6 +46,11 @@ save('ctc', [
     N('Pad', ['s', 'left', 'blank'], ['logits']),
 ], [vi('input_values', F, ['batch', 'samples'])], [vi('logits', F, ['batch', 'time', K + 1])],
     [c('one', [1], np.int64), c('two', [2], np.int64), c('bank', bank), c('pairs', [0, K, 2, -1], np.int64), c('gain', 300), c('left', [0, 0, 1, 0, 0, 0], np.int64), c('blank', 6.0)])
+
+# ---- sentence model: the price of each token, added up. Token 3 is dear, so a reading with it loses. ----
+save('sense', [N('Gather', ['price', 'ids'], ['p']), N('Cast', ['mask'], ['m'], to=F), N('Mul', ['p', 'm'], ['pm']), N('ReduceSum', ['pm', 'one'], ['chance'], keepdims=0)],
+     [vi('ids', I, ['texts', 'tokens']), vi('mask', I, ['texts', 'tokens'])], [vi('chance', F, ['texts'])], [c('price', [-3, -1, -1, -40, -2, 0, 0]), c('one', [1], np.int64)])
+json.dump({'added_tokens': [{'id': 5, 'content': '[CLS]'}, {'id': 6, 'content': '[SEP]'}], 'model': {'type': 'Unigram', 'unk_id': 0, 'vocab': [['<unk>', 0], ['▁ನಮಸ್ಕಾರ', -4], ['▁', -3], ['ಸೂ', -5], ['ಮೈ', -5]]}}, open(f'{OUT}/words.json', 'w'), ensure_ascii=False)
 
 # ---- encoder and head on log-mel of any length; the head writes two languages, 0..K for the first and K+1..2K+1 for the second ----
 pick = np.zeros((80, K), np.float32)

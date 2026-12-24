@@ -11,6 +11,8 @@ import { readFile } from 'node:fs/promises';
 const dir = new URL('./fixtures/speech/', import.meta.url), file = (f: string) => ({ parts: [{ path: f, size: 1, sha256: '0'.repeat(64) }] }) as ModelFile;
 const base = { name: 'stand-in', sampleRate: 16000, licence: 'none', precision: 'fp32', webgpu: 'yes', memoryMB: 10, scores: {} } as const;
 export const CTC: CtcModel = { ...base, id: 'ctc', type: 'ctc', languages: ['kn'], files: { model: file('ctc.onnx'), vocab: file('vocab-ctc.json') }, ctc: { blank: 0, space: '▁', frame: 0.02, even: false } };
+/** The same with a sentence model that finds the letters ಸೂ very unlikely. */
+export const SENSIBLE: CtcModel = { ...CTC, id: 'sensible', files: { ...CTC.files, 'sense.kn': file('sense.onnx'), 'sense.kn.words': file('words.json') }, ctc: { ...CTC.ctc, sense: { weight: 1 } } };
 export const CONFORMER: CtcModel = { ...base, id: 'conformer', type: 'ctc', languages: ['kn', 'ta'], files: { encoder: file('enc.onnx'), head: file('head.onnx'), vocab: file('vocab.json') }, mel: WHISPER_MEL, ctc: { blank: 16, space: '▁', frame: 0.02, columns: { kn: [[0, 17]], ta: [[17, 34]] } } };
 export const WHISPER: WhisperModel = { ...base, id: 'whisper', type: 'whisper', languages: ['kn', 'en'], files: { encoder: file('whisper-enc.onnx'), decoder: file('whisper-dec.onnx'), tokenizer: file('tokenizer.json') }, mel: WHISPER_MEL, whisper: { alignmentHeads: [[0, 1]] } };
 
