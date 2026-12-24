@@ -190,7 +190,7 @@ const Flow = () => {
   return (
     <div className="xback ce-back" onPointerDown={(e) => { if (e.target === e.currentTarget && step < 2 && m.step !== 'work') close(); }}>
       <div className="fx-over ce" role="dialog" aria-modal="true" aria-labelledby="ce-h" tabIndex={-1} ref={box} onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Escape' && step < 2) close(); }}>
-        <header>{step > 0 ? <Btn icon="back" title="One step back" onClick={() => (step === 1 ? stopMaking() : setAt(step - 1))} /> : <i />}<div><h2 id="ce-h">{step ? STEPS[step] : 'Copy an edit'}</h2><p>{`Step ${step + 1} of 4`}</p></div><Btn icon="close" title="Close" onClick={close} /></header>
+        <header>{step > 0 ? <Btn icon="back" title="One step back" onClick={() => { if (step > 1) { setAt(step - 1); return; } stopMaking(); setOn(new Set(PARTS)); setChoices({}); }} /> : <i />}<div><h2 id="ce-h">{step ? STEPS[step] : 'Copy an edit'}</h2><p>{`Step ${step + 1} of 4`}</p></div><Btn icon="close" title="Close" onClick={close} /></header>
         <i className="ce-steps" aria-hidden="true">{STEPS.map((s, i) => <i key={s} className={i <= step ? 'on' : ''} />)}</i>
         <div className="fx-over-in" ref={body}>
           {step === 0 && m.step === 'idle' && <p className="fx-small">Choose a finished video whose edit you like. Epic Cut takes it apart, you add your own shots, and get the same edit with them.</p>}
