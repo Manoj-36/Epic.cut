@@ -470,7 +470,7 @@ export class Compositor {
     const cells: number[] = []; for (let j = 3; j >= 0; j--) { const i = n - j, [x, y] = at(i & 3), there = i >= 0 && k.n[i & 3] === i; cells.push(x, y, there ? l - i : -1); } return { ring: f, cells };
   }
   /** Takes the copy of an earlier moment without showing anything. */
-  remember(p: Project, c: Clip, t: number, pics: Pictures) { const pic = pics(c, t); if (!pic?.w || this.lost) return; this.fps = p.fps; const k = Math.min(this.W || p.width, p.width) / p.width; this.media(c, pic, t, Math.round(p.width * k), Math.round(p.height * k), k, undefined, true); }
+  remember(p: Project, c: Clip, t: number, pics: Pictures) { const pic = pics(c, t); if (!pic?.w || this.lost) return; this.fps = p.fps; const k = Math.max(Math.min(this.W || p.width, p.width) / p.width, PASTS[c.effect] ? Math.min(1, 640 / Math.max(p.width, p.height)) : 0); this.media(c, pic, t, Math.round(p.width * k), Math.round(p.height * k), k, undefined, true); }
 
   /** Moves that change the picture itself, one after the other: at most a way in or out and what it does while it stands. */
   private warp(list: NonNullable<Pose['warp']>, src: Tex, time: number, tag: string): Tex {

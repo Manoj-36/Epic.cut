@@ -1,0 +1,35 @@
+# Effects from creators' videos
+
+Three videos in which creators explain their edits were studied frame by frame. Only the technique was taken: no picture, face, name or sound of them is in this project. For every effect 8 to 12 traits were written down before it was built (sizes as shares of the picture, colours, seconds, curve, direction, sharpness). The score is the share of the traits our own rendered frames meet: sizes and places within 10%, times within 2 pictures or 10%, colours within 10 of 255.
+
+## The whole picture (engine/shaders.lens.ts)
+
+| Technique in the videos | Ours (id) | Group | Traits | Score |
+|---|---|---|---|---|
+| Low shutter in motion | Open shutter (`openshutter`) | Motion | 10 of 10 | 100% |
+| Low shutter, dragged | Shutter drag (`dragshutter`) | Motion | 10 of 10 | 100% |
+| Inverted, in colour | Tinted negative (`tintneg`) | Art | 10 of 10 | 100% |
+| Inverted, grey | Grey negative (`filmneg`) | Art | 10 of 10 | 100% |
+| Lens distortion | Melting side (`sidemelt`) | Lens | 9 of 10 | 90% |
+| Directional blur | One-way blur (`upsmear`) | Lens | 9 of 10 | 90% |
+| Silhouette shot | Backlit figure (`backlit`) | Light | BACKLIT |
+| Mask overlay | Colour band (`colourband`) | Art | 11 of 11 | 100% |
+| Black and white glow | White bloom (`whitebloom`) | Light | 10 of 10 | 100% |
+| Red duotone | Bold ink (`boldink`) | Art | 11 of 11 | 100% |
+| Macro push in | Close-up dash (`macrodash`) | Motion | 10 of 11 | 91% |
+
+What was measured, and what misses:
+
+- **Open shutter** averages the clip's own last eight pictures, 0.04 s apart (0.28 s; the length can be set), and only where something moved. Moving edges keep 24% of their strength, the still ground 104%, its colour is 2 of 255 off. On a photo or an adjustment over everything there is no past, so it smears sideways instead.
+- **Shutter drag**: edges across the smear keep 21%, along it 44%, mean colour unchanged, there within two pictures.
+- **Tinted negative**: brightness 46, 76 and 105 become 168,205,208 / 58,142,157 / 20,115,136 (wanted 170,201,207 / 49,146,164 / 20,115,136). **Grey negative**: within 3 at all five points.
+- **Melting side**: the melted side has 21 to 22% of the sharp side's edge strength (wanted 20 or less, the video 13); the border lies at 0.56. Missing in full: the mean colour moves by up to 7 where the pull brings in darker parts (allowed 15, so counted), but the melted shapes keep more of their outline than in the video (not counted).
+- **One-way blur**: quiet ground stays within 2 to 4 of 255, the inside keeps 88 to 95% of its detail, lower edges over plain ground keep 59 to 84% and the upper ones 14 to 36%. Missing: on a crowded picture small bright spots above dark things are dimmed.
+- **Colour band**: from 0.335 to 0.63 of the height, slid in after 4 pictures of 24, the rest dark for 3 pictures and back.
+- **White bloom**: 46% near white, 30% near black, 24% between, white 254,252,254, black 9,6,12.
+- **Bold ink**: two grey pictures, three of its negative, then it stands. Colours 6,2,8 / 134,38,36 / 232,201,203. Pale warm grounds stay grey (spread 5 of 255), fine light strokes lie over the dark parts.
+- **Close-up dash**: 13% closer in half a second, then 4.2 times within 5 pictures of 30, 3.2 times one picture earlier, sharp on landing, creeping on after that. Missing: the blurred strips at the top and the bottom, which belong to that video's own frame.
+
+Notes for building on it: `PASTS` in core/wear.ts names effects that read the clip's own earlier pictures (kept small, eight of them, taken at fixed moments so that playing, jumping and exporting agree). `LIKES_CUT` names effects that work on any picture but use a person's outline where the clip has one. Positions are shares of the clip's own picture, not of the canvas.
+
+Tests: tests/lens.test.ts, tests/e2e/scenarios/37-lens.mjs, contact sheet with tests/e2e/lens.mjs, raw frames for measuring with tests/e2e/lens-raw.mjs.
