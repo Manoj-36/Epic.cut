@@ -124,7 +124,7 @@ const sideOf = (w: string): Side => (/^(top|up)$/.test(w) ? 'top' : /^(bottom|do
 /** Orders that came with newer tools of the editor. They go by the words themselves, so they stand before the general rules. */
 const NEWER: Rule[] = [
   // Effects that sit on somebody have names that say what else could be meant: a mirror twin, frozen clones, a face spotlight.
-  (p) => p.own('add') && !p.off && (() => { const h = p.long(['effect']); if (!h || !needOf(h.id)) return null; const n = p.name(['effect'], 2)!; return n && needOf(n.id) ? { ops: [{ do: 'effect', on: p.on(false), id: n.id }], sure: 0.92 } as Hit : null; })(),
+  (p) => p.own('add') && !p.off && (() => { const h = p.long(['effect']); const own = (id: string) => !!needOf(id) || id === 'whitebloom' || id === 'macrodash'; if (!h || !own(h.id)) return null; const n = p.name(['effect'], 2)!; return n && own(n.id) ? { ops: [{ do: 'effect', on: p.on(false), id: n.id }], sure: 0.92 } as Hit : null; })(),
   (p) => p.own('filler', 'repeats') && (p.has('cut', 'remove', 'trim', 'no', 'fix') || p.ts.length < 3) && { do: 'cutWords', what: p.own('filler') && p.own('repeats') ? 'both' : p.own('repeats') ? 'repeats' : 'fillers' },
   (p) => {
     // The word that was said is taken as typed. "the word X" needs a verb that looks for something.
@@ -215,7 +215,7 @@ const WHOLE: Rule[] = [
     const px = p.ts.find((t) => t.p)?.p ?? (p.word(/^(hd|full hd)$/) ? 1080 : p.word(/4k|ultra hd/) ? 2160 : undefined), n = p.amount('')?.v, h = px ?? (n && [480, 720, 1080, 1440, 2160].includes(n) ? n : undefined);
     return { do: 'export', ...(h ? { height: h } : {}), ...(p.own('photo', 'frame', 'freeze') ? { what: 'picture' } : p.own('sound', 'music') && !p.own('video') ? { what: 'sound' } : {}) } as Op;
   })(),
-  (p) => (p.own('reel', 'best') || (p.word(/^reels?$/) && (p.when.dur !== undefined || p.word(/^(auto|automatic|automatically)$/)))) && !p.own('remove') && (() => {
+  (p) => (p.own('reel', 'best') || (p.word(/^reels?$/) && (p.when.dur !== undefined || p.word(/^(auto|automatic|automatically)$/)))) && !p.own('remove') && !(p.own('add') && p.word(/^effect$/)) && (() => {
     for (const t of p.ts) if (/^auto/.test(t.w)) t.unknown = false;
     if (p.word(/^a reel$/) && !p.own('best') && p.own('make') && p.ts.some((t) => /^(it|this|into|for|video)$/.test(t.w) || t.c.has('video'))) return ask('A reel can mean two things here.', [{ label: 'Tall shape, 9:16', say: 'make it 9:16' }, { label: 'Pick the best moments for me', say: 'make an automatic reel' }]);
     const w = p.when, s = w.dur ?? w.to; return { do: 'reel', ...(s ? { seconds: s } : {}), ...(p.own('no') || p.word(/^without/) ? { music: false } : {}) } as Op;
@@ -493,6 +493,7 @@ const cutting = (p: Part): Hit | Op | null => {
   if (p.own('middle') && p.own('clip') && o.who === 'it') return p.f.clips > 2 && p.f.clips % 2 ? { do: 'delete', on: { who: 'nth', n: [(p.f.clips - 1) / 2] } } : ask('Which clip? Name it by number.', say('delete the second clip', 'delete this clip'));
   if (w.every && !p.has('remove')) return { do: 'split', every: w.every, on: noKind(o) };
   if (o.who === 'nth' || o.who === 'this' || o.who === 'next' || o.who === 'prev') return { do: 'delete', on: o };
+  if (o.who === 'all' && /^(please )?(add|put|use|apply)\b/.test(p.raw)) return ask('Which transition should go between the clips?', say('add a hard flash between all clips', 'add an inverted flash between all clips')); // “add a flash cut to all cuts” must never delete
   if (o.who === 'all') return p.own('all') && (o.kind || p.own('clip', 'video', 'photo', 'all')) ? { do: 'delete', on: o } : { do: 'delete', on: { who: 'it' } };
   if (o.kind) return { do: 'delete', on: o };
   if (p.own('cut', 'trim') && !p.own('remove') && !p.own('clip')) return p.own('it') || p.ts.filter((t) => t.c.size).length < 3 ? ask('Cut what?', say('split here', 'cut the silent parts', 'delete this clip')) : null;

@@ -3,6 +3,7 @@ import { type Blend, type Clip, findClip } from '../../../core/model.ts';
 import { anglesFor, setAngle } from '../../../core/podcast/angles.ts';
 import { Btn, Chips, Section, Swatch } from '../../kit.tsx';
 import { act, edit, set, settle, useStore } from '../../store.ts';
+import { startDetail } from '../../stage/framing.ts';
 import { KeyBar, KeySlider, change, once } from './shared.tsx';
 
 const BLENDS: { id: Blend; name: string }[] = [{ id: 'normal', name: 'Normal' }, { id: 'screen', name: 'Screen' }, { id: 'add', name: 'Add' }, { id: 'multiply', name: 'Multiply' }, { id: 'lighten', name: 'Lighten' }, { id: 'darken', name: 'Darken' }, { id: 'overlay', name: 'Overlay' }, { id: 'softlight', name: 'Soft light' }, { id: 'hardlight', name: 'Hard light' }, { id: 'dodge', name: 'Colour dodge' }, { id: 'burn', name: 'Colour burn' }, { id: 'difference', name: 'Difference' }];
@@ -24,6 +25,7 @@ export const Basic = ({ c }: { c: Clip }) => {
       <Cameras c={c} />
       <KeyBar c={c} />
       {media(c) && <div className="px-line"><Chips items={[{ id: 'contain', name: 'Fit' }, { id: 'cover', name: 'Fill' }]} value={c.fit} onChange={(v) => once((q) => { q.fit = v; }, media)} /><span className="grow" /><Btn icon="crop" on={cropping || cropped} onClick={() => set({ mode: cropping ? 'none' : 'crop' })}>{cropping ? 'Done' : 'Crop'}</Btn></div>}
+      {media(c) && <div className="px-line"><Btn icon="zoomIn" onClick={() => startDetail(c)}>Close-up</Btn></div>}
       {shape && <Swatch label="Colour" value={c.sticker!.split(':')[nth] ?? '#ffffff'} onChange={(v) => change((q) => { const s = q.sticker!.split(':'); s[s[0] === 'draw' ? 1 : 2] = v; q.sticker = s.join(':'); }, 'shape', (q) => /^(shape|draw):/.test(q.sticker ?? ''))} />}
       <KeySlider c={c} prop="scale" label="Size" min={0.05} max={4} reset={1} />
       <KeySlider c={c} prop="x" label="Left to right" min={-1} max={1} step={0.002} reset={0} />

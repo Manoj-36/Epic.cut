@@ -2,7 +2,7 @@
 // a model or the screen (captions, music, following, export) is in ui/type/run.ts.
 // Every case returns what was done in plain words, or throws `No` with the reason and what to try instead.
 import { type Adjust, type Clip, type Key, type KfProp, type Project, RATIOS, ZERO_ADJUST, assetOf, baseOf, clamp, clipEnd, findClip, isTimed, mainTrack, newClip, retime, DEFAULT_TEXT } from '../../core/model.ts';
-import { ANIM_IN, ANIM_LOOP, EFFECTS, FILTERS, HAS_KANNADA, SPEED_CURVES, TEXT_PRESETS, TRANSITIONS } from '../../core/catalog.ts';
+import { ANIM_IN, ANIM_LOOP, EFFECTS, FILTERS, HAS_KANNADA, SPEED_CURVES, TEXT_PRESETS, TRANSITIONS, TRANS_SETS } from '../../core/catalog.ts';
 import { fitted } from '../../core/geometry.ts';
 import { duck, speech, voices } from '../../core/duck.ts';
 import { pasteLook } from '../../core/look.ts';
@@ -13,7 +13,7 @@ import { quietLevel, quiet } from './listen.ts';
 import { across, cutOut } from './cuts.ts';
 import { type Env, No, audible, count, isMusic, length, moment, ofKind, pick, say, span, where } from './pick.ts';
 import type { Kind, Mood, Op, Place, Side, Span, Which } from './plan.ts';
-import { needOf } from '../../core/wear.ts';
+import { LIKES_CUT, needOf } from '../../core/wear.ts';
 
 export interface Done { say: string; sel?: string[] }
 const pic = (c: Clip) => c.kind === 'video' || c.kind === 'image', seen = (c: Clip) => c.kind !== 'audio';
@@ -45,7 +45,7 @@ const sizeOf = (p: Project, c: Clip): [number, number] => {
 const put = (p: Project, c: Clip, pl: Place) => { const [w, h] = sizeOf(p, c); [c.x, c.y] = spot(pl, w, h); delete c.kf.x; delete c.kf.y; };
 /** A value that may have keys: all of them change together. */
 const scaleProp = (c: Clip, k: KfProp, f: (v: number) => number) => { if (c.kf[k]?.length) for (const q of c.kf[k]!) q.v = f(q.v); (c as unknown as Record<string, number>)[k] = f(baseOf(c, k)); };
-const setEffect = (c: Clip, id: string, amount: number) => { if (c.effect !== id) { delete c.effectSpeed; delete c.effectSize; delete c.tones; } c.effect = id; c.effectAmount = clamp(amount, 0, 1); delete c.kf.effectAmount; };
+const setEffect = (c: Clip, id: string, amount: number) => { if (c.effect !== id) { delete c.effectSpeed; delete c.effectSize; delete c.effectWay; delete c.effectLabel; delete c.tones; } c.effect = id; c.effectAmount = clamp(amount, 0, 1); delete c.kf.effectAmount; };
 /** Splits main clips at the ends of a stretch, so that only the pieces inside are changed. */
 const pieces = (p: Project, cs: Clip[], a: number, b: number): Clip[] => {
   const out: Clip[] = [];
@@ -215,7 +215,7 @@ export const HANDLERS: Handler = {
   transition: (p, o) => {
     const m = mainTrack(p).clips, MIX = ['mix', 'whipL', 'zoomin', 'slideL', 'spin', 'blurmix', 'whipR', 'flashcut']; if (m.length < 2) throw new No('A transition joins two clips, and there is only one.', ['split into 3 equal parts', 'open media']);
     const at = o.at ? o.at.map((x) => (x < 0 ? m.length + x : x === 0 ? 1 : x)).filter((x) => m[x]) : m.map((_, i) => i).slice(1); if (!at.length) throw new No('There is no cut there.');
-    at.forEach((i, k) => { m[i].trans = { id: o.id === 'mixed' ? MIX[k % MIX.length] : o.id, dur: Math.min(o.dur ?? 0.6, 3) }; }); return `${o.id === 'mixed' ? 'Different transitions' : `Transition “${nameIn(TRANSITIONS, o.id)}”`} at ${count(at.length, 'cut')}`;
+    at.forEach((i, k) => { m[i].trans = { id: o.id === 'mixed' ? MIX[k % MIX.length] : o.id, dur: Math.min(o.dur ?? TRANS_SETS[o.id]?.dur ?? 0.6, 3) }; }); return `${o.id === 'mixed' ? 'Different transitions' : `Transition “${nameIn(TRANSITIONS, o.id)}”`} at ${count(at.length, 'cut')}`;
   },
   adjust: (p, o, e, part) => {
     const cs = only(targets(p, o.on, e, part, (c) => pic(c) || (c.kind === 'fx' && !c.effect)), NOPIC), did: string[] = [], last = new Set<string>();
@@ -253,7 +253,7 @@ export const HANDLERS: Handler = {
     for (const c of cs) switch (o.what) {
       case 'effects': hit(!!c.effect && (!o.id || c.effect === o.id), () => { c.effect = ''; }); break; case 'filters': hit(!!c.filter && (!o.id || c.filter === o.id), () => { c.filter = ''; }); break;
       case 'animations': hit(!!(c.animIn || c.animOut || c.animLoop), () => { c.animIn = c.animOut = c.animLoop = ''; }); break; case 'keyframes': hit(Object.keys(c.kf).length > 0, () => { c.kf = {}; }); break;
-      case 'colours': hit(Object.values(c.adjust).some(Boolean) || !!c.grade, () => { c.adjust = { ...ZERO_ADJUST }; delete c.grade; }); break; case 'cutout': hit(c.cutout || c.chroma.on, () => { c.cutout = false; if (needOf(c.effect) !== 'cut') delete c.matte; c.chroma.on = false; }); break;
+      case 'colours': hit(Object.values(c.adjust).some(Boolean) || !!c.grade, () => { c.adjust = { ...ZERO_ADJUST }; delete c.grade; }); break; case 'cutout': hit(c.cutout || c.chroma.on, () => { c.cutout = false; if (needOf(c.effect) !== 'cut' && !LIKES_CUT.has(c.effect)) delete c.matte; c.chroma.on = false; }); break;
       case 'voice': hit(c.voice !== 'none', () => { c.voice = 'none'; }); break; case 'speed': hit(isTimed(c) && (c.speed !== 1 || !!c.curve), () => ops.setSpeed(p, c.id, 1)); break; case 'crop': hit(Object.values(c.crop).some(Boolean), () => { c.crop = { l: 0, t: 0, r: 0, b: 0 }; }); break;
       case 'fades': hit(!!(c.fadeIn || c.fadeOut || c.animIn === 'fade' || c.animOut === 'fade'), () => { c.fadeIn = c.fadeOut = 0; if (c.animIn === 'fade') c.animIn = ''; if (c.animOut === 'fade') c.animOut = ''; }); break; case 'motionblur': hit(!!c.motion, () => { delete c.motion; }); break;
       case 'look': hit(!!(c.filter || c.effect || c.grade || c.cutout) || Object.values(c.adjust).some(Boolean), () => { c.filter = c.effect = ''; c.adjust = { ...ZERO_ADJUST }; delete c.grade; c.cutout = false; }); break; default:

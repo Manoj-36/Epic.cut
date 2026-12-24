@@ -1,19 +1,21 @@
 // WebGL2 compositor. Draws a project at a moment into a canvas, from pictures handed to it.
-import { KEEPS, TRAIL, type Worn, fileAt, lies, needOf, sparks, wornAt } from '../core/wear.ts';
-import { CUT_EDGE, type Clip, type Grade, type Project, assetOf, clamp, clipEnd, keyed, live, mainTrack, newClip, sourceTime } from '../core/model.ts';
-import { EFFECTS, effectSets, FILTERS, OWN_TONES, lookOf, TRANSITIONS } from '../core/catalog.ts';
+import { FEW } from './shaders.roto.ts';
+import { detailsOf, pairsOf } from './details.ts';
+import { KEEPS, LIKES_CUT, PASTS, TRAIL, type Worn, fileAt, lies, needOf, sparks, wornAt } from '../core/wear.ts';
+import { CUT_EDGE, type Clip, type Grade, type Project, type TextStyle, assetOf, clamp, clipEnd, keyed, live, mainTrack, newClip, sourceTime } from '../core/model.ts';
+import { EFFECTS, effectSets, FILTERS, OWN_LABELS, OWN_TONES, lookOf, TRANSITIONS, TRANS_SETS } from '../core/catalog.ts';
 import { type Pose, fitted, pose } from '../core/geometry.ts';
 import { SIZE, type Table, bake, graded } from '../core/grade.ts';
 import { cook } from '../core/recipes.ts';
 import { type SceneFile, footOf, grown, inClip, sheetOf } from '../core/space.ts';
-import { STICKER_PX, type TextLayout, type Way as Onto, drawSticker, drawText, layoutText, needsFrames, roomOf, drawnPart } from './text.ts';
+import { type Crop, STICKER_PX, type TextLayout, type Way as Onto, drawSticker, drawText, layoutText, needsFrames, roomOf, drawnPart } from './text.ts';
 import { strokeOf } from '../core/strokes.ts';
 import { Cutout } from './cutout.ts';
 import { CUT_FINE, CUT_FIT, CUT_MEND, CUT_SEED } from './cutedge.ts';
 import { type Matte, matteAt, placed } from './matte.ts';
 import { cover, fills } from './hidden.ts';
 import { CARE, type Care, SLIDE, SMEAR, SMEAR_V, type Way, shutter, slide, wayOf } from './smear.ts';
-import { COPY, DITHER, DOWN, FX, GRAD, QUAD, SMALLER, TRANS, UP, fxSource, guided, layerSource, moveSource, transSource } from './shaders.ts';
+import { COPY, DETAIL, DITHER, DOWN, FX, GRAD, QUAD, SMALLER, TRANS, UP, fxSource, guided, layerSource, moveSource, transSource } from './shaders.ts';
 import { FLOW_SEE, FLOW_STEP, MOVES } from './shaders.more.ts';
 
 export type Img = VideoFrame | ImageBitmap | OffscreenCanvas | ImageData | null; // null: keep the texture already uploaded
@@ -24,7 +26,7 @@ interface Tex { t: WebGLTexture; w: number; h: number; key: string }
 interface Fbo extends Tex { f: WebGLFramebuffer | null } // null: the canvas itself
 interface Cut { t: WebGLTexture; box: [number, number, number, number] } // box: the part of the upright picture it covers
 /** What an effect on somebody reads besides the picture, see WORN_HEAD in shaders.worn.ts. */
-interface Rider { man?: Tex; past?: Tex; ring?: Tex; cells?: number[]; eye?: number[]; er?: number; face?: number[]; turn?: number; on?: number; who?: number[]; side?: number; trail?: Float32Array; box?: number[]; sparks?: ReturnType<typeof sparks> }
+interface Rider { man?: Tex; fig?: number; was?: Tex; wc?: number[]; past?: Tex; ring?: Tex; cells?: number[]; eye?: number[]; er?: number; face?: number[]; turn?: number; on?: number; who?: number[]; side?: number; trail?: Float32Array; box?: number[]; sparks?: ReturnType<typeof sparks> }
 interface Prog { p: WebGLProgram; u: Record<string, WebGLUniformLocation | null> }
 interface Coming { p: WebGLProgram; parts: WebGLShader[] }
 
@@ -83,7 +85,7 @@ export class Compositor {
   private aside: { COMPLETION_STATUS_KHR: number } | null = null; // the driver compiles beside other work
   private fbos = new Map<string, Fbo>();
   private texs = new Map<string, Tex & { used: number }>();
-  private texts = new Map<string, { L: TextLayout; canvas: OffscreenCanvas; used: number; style?: string; size?: number; drawn?: string }>();
+  private texts = new Map<string, { L: TextLayout; canvas: OffscreenCanvas; used: number; style?: string; size?: number; drawn?: string; crops?: Crop[] }>();
   private grades = new Map<string, { t: WebGLTexture; used: number }>();
   private looks = new Map<string, { t: WebGLTexture; used: number }>();
   /** Colour tables from files, by id. */
@@ -386,16 +388,33 @@ export class Compositor {
     gl.uniform1f(p.u.k, amount); gl.uniform1f(p.u.t, time * (c?.effectSpeed ?? 1));
     if (p.u.u_sz) gl.uniform1f(p.u.u_sz, size);
     gl.uniform2f(p.u.u_res, src.w, src.h);
-    if (p.u.u_two) { gl.uniform1f(p.u.u_two, tones ? 1 : 0); if (tones) { gl.uniform3fv(p.u.u_c1, hex(tones[0])); gl.uniform3fv(p.u.u_c2, hex(tones[1])); } }
-    if (on) this.ride(p, on, tones);
+    if (p.u.u_two) { gl.uniform1f(p.u.u_two, tones ? 1 : 0); if (tones) { gl.uniform3fv(p.u.u_c1, hex(tones[0])); gl.uniform3fv(p.u.u_c2, hex(tones[1])); } } else if (tones && !on && p.u.u_c1) { gl.uniform3fv(p.u.u_c1, hex(tones[0])); if (p.u.u_c2) gl.uniform3fv(p.u.u_c2, hex(tones[1])); }
+    if (p.u.u_opt) gl.uniform1f(p.u.u_opt, c?.effectWay ?? 0);
+    if (p.u.u_left) gl.uniform1f(p.u.u_left, c ? (c.dur - time) * (c.effectSpeed ?? 1) : 1e3); else if (tones && !on && p.u.u_c1) { gl.uniform3fv(p.u.u_c1, hex(tones[0])); gl.uniform3fv(p.u.u_c2, hex(tones[1])); }
+    if (on) this.ride(p, on, tones); else if (tones && !p.u.u_two) { if (p.u.u_c1) gl.uniform3fv(p.u.u_c1, hex(tones[0])); if (p.u.u_c2) gl.uniform3fv(p.u.u_c2, hex(tones[1])); }
+    if (p.u.u_tag) { const w = this.label(c?.effectLabel ?? OWN_LABELS[id] ?? '', id); this.bind(0, src.t); this.bind(7, w.t); gl.uniform1i(p.u.u_tag, 7); gl.uniform1f(p.u.u_ta, w.w / w.h); }
+    if (p.u['u_dt[0]']) { const d = this.details(src, id === 'detailloops'); gl.useProgram(p.p); this.into(f); this.bind(0, src.t); gl.uniform4fv(p.u['u_dt[0]'], d); }
     this.draw(p, FULL);
     return f;
   }
 
+  /** The word of an effect that has one, white, cut close to its letters. */
+  private label(word: string, id: string): Tex {
+    const key = `label|${id}|${word}|${this.fontEpoch}`, S = 96; if (this.texs.get(`label:${id}`)?.key === key) return this.upload(`label:${id}`, null, key, 0, 0);
+    const font = id === 'closeupbox' ? `500 ${S}px Geist, "Noto Sans Kannada", sans-serif` : id === 'measured' ? `500 ${S}px "JetBrains Mono", "Noto Sans Kannada", monospace` : `600 ${S}px Geist, "Noto Sans Kannada", sans-serif`, cv = new OffscreenCanvas(8, 8); let x = cv.getContext('2d')!; x.font = font;
+    const text = word.trim() || ' ', m = x.measureText(text), up = Math.ceil(m.actualBoundingBoxAscent) || S * 0.7, down = Math.max(0, Math.ceil(m.actualBoundingBoxDescent)), w = clamp(Math.ceil(m.width), 8, 2048); cv.width = w; cv.height = up + down; x = cv.getContext('2d')!; x.font = font; x.fillStyle = '#fff'; x.fillText(text, 0, up, w);
+    return this.upload(`label:${id}`, cv, key, cv.width, cv.height);
+  }
+  /** Boxes round the details of a picture, found anew in every picture, so any moment looks the same however one got there. */
+  private details(src: Tex, pairs = false): Float32Array {
+    const gl = this.gl, wide = src.w >= src.h, w = wide ? 64 : Math.max(16, Math.round((64 * src.w) / src.h)), h = wide ? Math.max(16, Math.round((64 * src.h) / src.w)) : 64, f = this.fbo('details', w, h), p = this.prog('few', FEW), d = new Uint8Array(w * h * 4);
+    gl.disable(gl.BLEND); gl.useProgram(p.p); this.into(f); this.bind(0, src.t); gl.uniform1i(p.u.u_tex, 0); gl.uniform2f(p.u.u_px, 1 / w, 1 / h); this.draw(p, FULL); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, d); const all = detailsOf(d, w, h); return pairs ? pairsOf(all, src.w / src.h) : all;
+  }
+
   private ride(p: Prog, o: Rider, tones?: [string, string]) {
     const gl = this.gl, u = p.u, four = (n: string, v?: number[]) => { if (u[n] && v) gl.uniform4f(u[n], v[0], v[1], v[2], v[3]); }, one = (n: string, v = 0) => { if (u[n]) gl.uniform1f(u[n], v); };
-    [[o.man, 'u_man', 3], [o.past, 'u_past', 5], [o.ring, 'u_ring', 6]].forEach((x) => { const [t, n, i] = x as [Tex | undefined, string, number]; if (t && u[n]) { this.bind(i, t.t); gl.uniform1i(u[n], i); } });
-    four('u_eye', o.eye); four('u_face', o.face); four('u_who', o.who); one('u_er', o.er); one('u_turn', o.turn); one('u_on', o.on); one('u_side', o.side ?? 1);
+    [[o.man, 'u_man', 3], [o.past, 'u_past', 5], [o.ring, 'u_ring', 6], [o.was, 'u_was', 7]].forEach((x) => { const [t, n, i] = x as [Tex | undefined, string, number]; if (t && u[n]) { this.bind(i, t.t); gl.uniform1i(u[n], i); } });
+    four('u_eye', o.eye); four('u_face', o.face); four('u_who', o.who); one('u_er', o.er); one('u_turn', o.turn); one('u_on', o.on); one('u_side', o.side ?? 1); one('u_fig', o.fig); one('u_wk', o.wc ? 1 : 0); if (u['u_wc[0]'] && o.wc) gl.uniform3fv(u['u_wc[0]'], o.wc);
     if (u['u_sp[0]'] && o.sparks) { gl.uniform4fv(u['u_sp[0]'], o.sparks.at); gl.uniform1fv(u['u_sl[0]'], o.sparks.light); } if (u['u_tr[0]'] && o.trail) gl.uniform3fv(u['u_tr[0]'], o.trail); if (u['u_bb[0]'] && o.box) gl.uniform4fv(u['u_bb[0]'], o.box); if (u['u_cell[0]'] && o.cells) gl.uniform3fv(u['u_cell[0]'], o.cells);
     if (tones && u.u_c1) gl.uniform3fv(u.u_c1, hex(tones[0])); if (tones && u.u_c2) gl.uniform3fv(u.u_c2, hex(tones[1]));
   }
@@ -438,14 +457,27 @@ export class Compositor {
   }
   /** Copies of the person at steady earlier moments: which ones there are, by clip. */
   private kept = new Map<string, { key: string; n: number[]; late: number[] }>();
-  private keptKey = (c: Clip) => `${c.effect}|${c.effectSpeed ?? 1}|${c.matte}|${c.assetId}|${c.start}|${c.in}|${c.span}|${c.reverse}|${JSON.stringify(c.crop)}|${c.flipH}|${c.flipV}|${JSON.stringify(c.cutEdge ?? 0)}|${JSON.stringify(c.curve ?? 0)}`;
+  private keptKey = (c: Clip) => `${c.effect}|${c.effectSpeed ?? 1}|${PASTS[c.effect] ? c.effectSize ?? 1 : ''}|${c.matte}|${c.assetId}|${c.start}|${c.in}|${c.span}|${c.reverse}|${JSON.stringify(c.crop)}|${c.flipH}|${c.flipV}|${JSON.stringify(c.cutEdge ?? 0)}|${JSON.stringify(c.curve ?? 0)}`;
   /** Copy `i` belongs to the first picture of the project at or after its moment, so playing, jumping and exporting take the same one. */
   private keepAt = (i: number, step: number) => Math.ceil(i * step * this.fps - 0.01) / this.fps;
   private keepNow(s: number, step: number) { let n = Math.floor(s / step + 1e-4); if (n >= 0 && this.keepAt(n, step) > s + 2e-3) n--; return n; }
   /** Earlier moments of the timeline whose copy is missing for a clip that leaves copies behind, after a jump, or was taken more than one picture late, by a device that skips. */
   owes(c: Clip, t: number): number[] {
+    if (PASTS[c.effect]) {
+      if (c.effectAmount <= 0 || c.kind !== 'video' || c.still) return []; const step = this.pastStep(c), n = this.keepNow(t - c.start, step), k = this.kept.get(c.id), had = k && k.key === this.keptKey(c) && this.fbos.has(`${c.id}:was`) ? k.n.filter((_, i) => k.late[i] < 0.4 / this.fps) : [];
+      return [7, 6, 5, 4, 3, 2, 1, 0].map((j) => n - j).filter((i) => i >= 0 && !had.includes(i)).map((i) => c.start + this.keepAt(i, step));
+    }
     const step = KEEPS[c.effect] && KEEPS[c.effect] / (c.effectSpeed ?? 1), m = c.matte && this.mattes.get(c.matte); if (!step || c.effectAmount <= 0 || (c.matte && !m) || (!c.matte && !this.cutout) || c.kind !== 'video' || c.still) return [];
     const k = this.kept.get(c.id), had = k && k.key === this.keptKey(c) && this.fbos.has(`${c.id}:ring`) ? k.n.filter((_, i) => k.late[i] < 0.4 / this.fps) : [], n = this.keepNow(t - c.start, step); return [3, 2, 1, 0].map((j) => n - j).filter((i) => i >= 0 && !had.includes(i)).map((i) => c.start + this.keepAt(i, step));
+  }
+  private pastStep = (c: Clip) => PASTS[c.effect] * (c.effectSize ?? 1);
+  /** The last pictures of a clip, small, in rows of four, for smears over time. Which ones are taken follows the same rule as the copies above. */
+  private lately(c: Clip, now: Tex, t: number): Rider {
+    const gl = this.gl, step = this.pastStep(c), l = t - c.start, n = this.keepNow(l, step), key = this.keptKey(c), s = (this.blurMax < 720 ? 400 : 640) / Math.max(now.w, now.h), name = `${c.id}:was`, w = 4 * Math.round(now.w * s), h = 2 * Math.round(now.h * s), had = this.fbos.get(name), f = had && Math.abs(had.w - w) < 9 && Math.abs(had.h - h) < 9 ? had : this.fbo(name, w, h);
+    let k = this.kept.get(c.id); if (!k || k.key !== key || f !== had) { k = { key, n: Array(8).fill(-9), late: Array(8).fill(0) }; this.kept.set(c.id, k); }
+    const slot = n & 7, late = l - this.keepAt(n, step);
+    if (n >= 0 && late < 0.13 && (k.n[slot] !== n || (k.late[slot] > 0.4 / this.fps && late < k.late[slot] - 0.001))) { const p = this.prog('copy', COPY); gl.bindFramebuffer(gl.FRAMEBUFFER, f.f); this.up = 1; gl.viewport(((slot & 3) * f.w) / 4, ((slot >> 2) * f.h) / 2, f.w / 4, f.h / 2); gl.disable(gl.BLEND); gl.useProgram(p.p); this.bind(0, now.t); gl.uniform1i(p.u.u_tex, 0); gl.uniform1f(p.u.u_dim, 1); this.draw(p, FULL); k.n[slot] = n; k.late[slot] = late; }
+    const wc: number[] = []; for (let j = 7; j >= 0; j--) { const i = n - j, q = i & 7, there = i >= 0 && k.n[q] === i; wc.push(q & 3, q >> 2, there ? j : -1); } return { was: f, wc };
   }
   private ring(c: Clip, man: Tex, t: number): { ring: Tex; cells: number[] } {
     const gl = this.gl, step = KEEPS[c.effect] / (c.effectSpeed ?? 1), l = (t - c.start) / step + 1e-4, n = this.keepNow(t - c.start, step), key = this.keptKey(c), long = this.blurMax < 720 ? 720 : 1200, s = long / Math.max(man.w, man.h), name = `${c.id}:ring`, w = Math.round((man.w * s) / 2) * 2, h = Math.round((man.h * s) / 2) * 2;
@@ -457,7 +489,7 @@ export class Compositor {
     const cells: number[] = []; for (let j = 3; j >= 0; j--) { const i = n - j, [x, y] = at(i & 3), there = i >= 0 && k.n[i & 3] === i; cells.push(x, y, there ? l - i : -1); } return { ring: f, cells };
   }
   /** Takes the copy of an earlier moment without showing anything. */
-  remember(p: Project, c: Clip, t: number, pics: Pictures) { const pic = pics(c, t); if (!pic?.w || this.lost) return; this.fps = p.fps; const k = Math.min(this.W || p.width, p.width) / p.width; this.media(c, pic, t, Math.round(p.width * k), Math.round(p.height * k), k, undefined, true); }
+  remember(p: Project, c: Clip, t: number, pics: Pictures) { const pic = pics(c, t); if (!pic?.w || this.lost) return; this.fps = p.fps; const k = Math.max(Math.min(this.W || p.width, p.width) / p.width, PASTS[c.effect] ? Math.min(1, 640 / Math.max(p.width, p.height)) : 0); this.media(c, pic, t, Math.round(p.width * k), Math.round(p.height * k), k, undefined, true); }
 
   /** Moves that change the picture itself, one after the other: at most a way in or out and what it does while it stands. */
   private warp(list: NonNullable<Pose['warp']>, src: Tex, time: number, tag: string): Tex {
@@ -766,7 +798,7 @@ export class Compositor {
     // A picture that fills the frame but for part of a point fills it: anything else would blur all of it a little.
     const full = Math.abs(fw * k - W) < 1.5 && Math.abs(fh * k - H) < 1.5, w = full ? W : fw * k, h = full ? H : fh * k;
     const matte = c.cutout && c.matte ? this.mattes.get(c.matte) : undefined, shownX = (this.big * Math.abs(w * po.sx)) / (dw * Math.max(0.05, 1 - c.crop.l - c.crop.r)), shownY = (this.big * Math.abs(h * po.sy)) / (dh * Math.max(0.05, 1 - c.crop.t - c.crop.b)), shown = Math.max(shownX, shownY);
-    const need = c.effectAmount > 0 ? needOf(c.effect) : undefined, wears = need === 'cut', mine = c.matte ? this.mattes.get(c.matte) : undefined;
+    const need = c.effectAmount > 0 ? needOf(c.effect) : undefined, likes = c.effectAmount > 0 && LIKES_CUT.has(c.effect) && !!(c.matte || c.cutout || c.quickCut), wears = need === 'cut' || likes, mine = c.matte ? this.mattes.get(c.matte) : undefined;
     const line = matte || (wears && mine) ? this.outline(c, mine!, tex, pic, t, dw, dh, shown) : (c.cutout || (wears && c.quickCut)) && !c.matte && this.cutout ? this.segment(c, tex, pic, t, dw, dh, shown) : null, cut = c.cutout ? line : null;
     const time = t - c.start;
     if (!pic.more?.length) tex = this.smaller(c.id, tex, pic.key, turned ? shownY : shownX, turned ? shownX : shownY);
@@ -791,10 +823,11 @@ export class Compositor {
         if (wears && line) {
           const q = EFFECTS.find((x) => x.id === c.effect)?.heavy ? this.lite() : 1, man = this.fbo(c.id + ':man', f.w * q, f.h * q); this.into(man, [0, 0, 0, 0]); this.gl.disable(this.gl.BLEND);
           this.layer(raw, bare, { ...po, cx: 0.5, cy: 0.5, sx: 1, sy: 1, rot: 0, opacity: 1, reveal: [0, 0, 1, 1] }, man.w, man.h, man.w, man.h, time, { rotation: pic.rotation, cut: line });
-          const who = this.stand(c, mine, c.kind === 'image' ? 0 : at), first = mine ? this.stand(c, mine, c.in) : who; on = { man, who, side: first[0] < 0.5 ? 1 : -1 };
+          const who = this.stand(c, mine, c.kind === 'image' ? 0 : at), first = mine ? this.stand(c, mine, c.in) : who; on = { man, who, side: first[0] < 0.5 ? 1 : -1, fig: 1 };
           if (c.effect === 'colourechoes') on.past = this.before(c, mine, man, t, f.w, f.h);
           if (KEEPS[c.effect]) { Object.assign(on, this.ring(c, man, t)); if (only) return; }
-        } else if (need && c.worn) on = this.spots(c, c.worn, c.effect, t, at, f.w, f.h);
+        } else if (PASTS[c.effect] && c.kind === 'video' && !c.still) on = this.lately(c, tex, t);
+        else if (need && c.worn) on = this.spots(c, c.worn, c.effect, t, at, f.w, f.h);
         if (only) return;
         tex = this.effect(c.effect, c.effectAmount, tex, time, c.id + ':a', c, on);
       }
@@ -857,9 +890,11 @@ export class Compositor {
       key = `${style}|${at.map((v) => v.toFixed(3))}|${cw}x${ch}`; if (moving) key += `|${t.toFixed(3)}|${c.animLoop}|${c.animIn}${c.animInDur}|${c.animOut}${c.animOutDur}|${c.pieces ? JSON.stringify(c.pieces) : ''}`;
       const ink = e.canvas.getContext('2d')!, m = e, way = at, words = c;
       // Letters that fly in by themselves are drawn at several moments of the open shutter and mixed.
-      const n = c.motion && po.letters && !/^(type|lfade|wfade|p-(cursor|guess|sparks|slit|fill|line|flash|haze|marker|rule|flap))$/.test(po.letters.mode) ? CARE[this.care].letters : 0, cv = e.canvas;
+      const n = c.motion && po.letters && !/^(type|lfade|wfade|p-(cursor|guess|sparks|slit|fill|line|flash|haze|marker|rule|flap|details))$/.test(po.letters.mode) ? CARE[this.care].letters : 0, cv = e.canvas;
       if (n) letters = this.average(c.id + ':letters', n, cw, ch, (i) => { const x = t + ((i + 0.5) / n - 0.5) * shutter(words.motion!, this.fps); drawText(ink, L, st, words, pose(words, x), clamp(x - words.start, 0, words.dur), way); return this.upload(words.id, cv, `${key}/${i}`, cw, ch).t; });
-      if (n) m.drawn = ''; else if (m.drawn !== key) { drawText(ink, L, st, c, po, clamp(t - c.start, 0, c.dur), way); m.drawn = key; }
+      if (n) m.drawn = ''; else if (m.drawn !== key) { drawText(ink, L, st, c, po, clamp(t - c.start, 0, c.dur), way, (m.crops ??= [])); m.drawn = key; }
+      if (n && st.bgOn && st.bgFull) m.crops = [];
+      if ((st.bgOn && st.bgFull) || m.crops?.length) this.under(st, m.crops ?? [], way, po, w, h, cw, ch, W, H);
       this.texts.set(c.id, e);
       canvas = e.canvas;
     }
@@ -874,6 +909,25 @@ export class Compositor {
     this.into(this.target!);
     this.blend(c.blend);
     this.layer(tex, c, po, w, h, W, H, time, { plain: true, lift: c.blend === 'darken', mix: true });
+  }
+
+  /** What lies under a text: a plain colour over the whole picture, and on it the framed details of what was there before. */
+  private under(st: TextStyle, crops: Crop[], way: Onto, po: Pose, w: number, h: number, cw: number, ch: number, W: number, H: number) {
+    const gl = this.gl, on = this.target!; if (this.tilt) return;
+    if (crops.length) {
+      const f = this.fbo('back', on.w, on.h); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, on.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, f.f);
+      gl.disable(gl.BLEND); gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    }
+    this.into(on); gl.enable(gl.BLEND); this.blend('normal');
+    if (st.bgOn && st.bgFull) { const g = this.prog('grad', GRAD), c = hex(st.bg); gl.disable(gl.BLEND); gl.useProgram(g.p); gl.uniform3fv(g.u.u_p, c); gl.uniform3fv(g.u.u_q, c); this.draw(g, FULL); gl.enable(gl.BLEND); }
+    if (!crops.length) return;
+    const p = this.prog('detail', DETAIL); gl.useProgram(p.p); this.bind(0, this.fbos.get('back')!.t); gl.uniform1i(p.u.u_tex, 0);
+    const a = (po.rot * Math.PI) / 180, co = Math.cos(a), si = Math.sin(a), sx = (w / cw) * po.sx, sy = (h / ch) * po.sy, big = Math.hypot(way[0], way[1]), ex = 0.15 * Math.min(1, H / W), ey = 0.15 * Math.min(1, W / H);
+    for (const q of crops) {
+      const u = (way[0] * q.x + way[2] * q.y + way[4] - cw / 2) * sx, v = (way[1] * q.x + way[3] * q.y + way[5] - ch / 2) * sy, g = q.n * 2.4 + 0.5, x = 0.5 + 0.27 * Math.cos(g), y = 0.5 + 0.25 * Math.sin(g);
+      gl.uniform4f(p.u.u_box, x - ex, y - ey, x + ex, y + ey); gl.uniform1f(p.u.u_dim, q.a * po.opacity);
+      this.draw(p, this.box({ ...po, cx: po.cx + (co * u - si * v) / W, cy: po.cy + (si * u + co * v) / H, rot: po.rot + (Math.atan2(way[1], way[0]) * 180) / Math.PI }, (q.side * big * w) / cw, (q.side * big * h) / ch, W, H));
+    }
   }
 
   private target: Fbo | null = null;
@@ -970,6 +1024,9 @@ export class Compositor {
       const lite = TRANSITIONS.find((x) => x.id === trans)?.heavy ? this.lite() : 1, to = lite < 1 ? this.fbo('tl', W * lite, H * lite) : screen; // a heavy one is worked out smaller while playing on weak devices
       gl.useProgram(tr.p); this.bind(0, fa.t); this.bind(1, fb.t);
       gl.uniform1i(tr.u.A, 0); gl.uniform1i(tr.u.B, 1); gl.uniform2f(tr.u.u_res, to.w, to.h);
+      const own = TRANS_SETS[trans], set = B.trans!, two = set.tones ?? own?.tones; // what a transition offers besides its length
+      if (tr.u.u_k) gl.uniform1f(tr.u.u_k, set.amount ?? own?.amount ?? 1); if (tr.u.u_sz) gl.uniform1f(tr.u.u_sz, set.size ?? 1); if (tr.u.u_opt) gl.uniform1f(tr.u.u_opt, set.way ?? 0);
+      if (two && tr.u.u_c1) gl.uniform3fv(tr.u.u_c1, hex(two[0])); if (two && tr.u.u_c2) gl.uniform3fv(tr.u.u_c2, hex(two[1]));
       if (way) { this.bind(2, way.t); gl.uniform1i(tr.u.u_way, 2); }
       for (let i = 0; i < n; i++) { this.share(to, i); gl.uniform1f(tr.u.p, clamp(prog + ((i + 0.5) / n - 0.5) * open, 0, 1)); this.draw(tr, FULL); }
       gl.disable(gl.BLEND);
@@ -1028,7 +1085,7 @@ export class Compositor {
 
   /** Whether every layer can go straight onto the canvas: none of them needs to read what lies under it. */
   private direct(p: Project, t: number) {
-    for (const tk of p.tracks) if (tk.kind !== 'audio' && !tk.hidden) for (const c of tk.clips) if (t >= c.start && t < clipEnd(c) && (c.kind === 'fx' || !OVER.has(c.blend))) return false;
+    for (const tk of p.tracks) if (tk.kind !== 'audio' && !tk.hidden) for (const c of tk.clips) if (t >= c.start && t < clipEnd(c) && (c.kind === 'fx' || !OVER.has(c.blend) || c.animIn === 'p-details' || c.animOut === 'p-details')) return false;
     return true;
   }
 

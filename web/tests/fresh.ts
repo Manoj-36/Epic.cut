@@ -73,3 +73,24 @@ export const WORN_3 = [
   ['vanishing', 'nested', 'ever smaller copies go off into the distance'], ['crowd', 'wall', 'eighteen copies stand in three rows behind the person'], ['copyfan', 'echo', 'tinted copies open like a fan from the feet'],
   ['strobecopies', 'echo', 'four earlier moments of the person stay and fade, as if lit by flashes in the dark'], ['leftbehind', 'strobecopies', 'whole copies stay standing where the person was a second ago'],
 ];
+/** Flashes, colour blocks, frames and grounds between and round shots (engine/shaders.fxframe.ts). */
+export const FRAME_TRANS_4 = [
+  ['hardflash', 'white', 'a veil of light that is there at once, for three pictures, over a hard cut; white fades up and down'],
+  ['negcut', 'flashcut', 'the last picture of the old shot, or the first of the new one, is a negative'],
+  ['colourblock', 'growbox', 'a flat block of one colour stands over the flash, drops to a band and is gone'],
+  ['blocksin', 'mosaic', 'black, then the next picture in grey with slipped strips, then in colour with patterned blocks'],
+  ['coloursmash', 'checker', 'square blocks of one colour hit from the middle and fill the picture'],
+  ['groundflip', 'black', 'three flat grounds follow each other by hard cuts: a colour, black and a last colour'],
+];
+export const FRAME_FX_4 = [
+  ['colourframe', 'printframe', 'the whole shot stands smaller on a flat colour, comes in and goes out moving, or with a flash'],
+  ['colourbars', 'bars', 'bars of any colour that close and open, or go one after the other with a flash'],
+  ['colourground', 'blackout', 'the picture is replaced by a ground that changes its colour twice, for titles'],
+];
+// Effects from creators' videos on the whole picture (24 December, evening), see docs/effects-from-videos.md. [id, closest, difference]
+export const LENS_4 = [
+  ['openshutter', 'echo', 'what moves smears over its own last third of a second, what stands still stays sharp'], ['dragshutter', 'streak', 'the whole picture dragged sideways, nothing sharp in the middle, there within two pictures'],
+  ['macrodash', 'pulsezoom', 'one slow push, then a dash into a close-up that stays'], ['sidemelt', 'tiltshift', 'one side is pulled outward and melts sideways, the other stays sharp'], ['upsmear', 'blur', 'dark things smear upwards only, their lower edges stay sharp'],
+  ['tintneg', 'invert', 'a negative in two colours of its own'], ['filmneg', 'invert', 'a grey negative with lifted blacks'], ['boldink', 'duotone', 'black, one ink and its pale tone, with a flash of its negative first'], ['colourband', 'duotone', 'grey, with one band in two inks that slides in'],
+  ['backlit', 'spotlight', 'a flat dark figure before a round light'], ['whitebloom', 'glow', 'hard black and white whose light bleeds over the edges'],
+];

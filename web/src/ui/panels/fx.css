@@ -25,6 +25,7 @@
   .fx-find { padding-right: 0; } .fx-find input::-webkit-search-cancel-button { display: none; } .fx-grid { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); }
   .fx-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; } .fx-bar > .fx-compare, .fx-bar > .btn.square { position: static; width: 44px; height: 44px; } .fx-sets { flex: 1 0 100%; order: 9; grid-template-columns: 1fr 1fr; gap: 2px 14px; } .fx-sets .slider { grid-column: 1 / -1; } .fx-bar-top { min-height: 0; } .fx-bar-top b { display: none; } .fx-fav { margin: 0 0 0 -10px; } .fx-bar .slider { flex: 1; padding: 0; }
   .fx-bar .slider { display: flex; align-items: center; gap: 8px; min-width: 0; } .fx-bar .slider input[type=range] { flex: 1; min-width: 60px; width: 0; } .fx-bar .slider .num { flex: none; width: 58px; } .fx-bar .slider-top { display: contents; } .fx-bar .slider-top label { order: 0; } .fx-bar .slider input[type=range] { order: 1; } .fx-bar .slider .num { order: 3; } .fx-bar .slider-top > :not(label):not(.num) { order: 2; }
+  .fx-own { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-width: 0; } .fx-own > * { max-width: 100%; } .fx-own > .slider { flex: 1 0 58%; } .fx-own > .swatch { flex: 1 0 auto; } .fx-own + .slider { flex: 1 0 100%; } /* what only some transitions offer */
   .fx-use .fx-bar { display: block; } .fx-where { margin-bottom: 2px; } .fx-seg { margin-bottom: 8px; }
   .fx-seg button { min-height: 44px; }  }
 

@@ -2,7 +2,11 @@
 // Colours are premultiplied between passes.
 
 import { FLOW_READ, FX_MORE, MOVES, TRANS_MORE } from './shaders.more.ts';
+import { LENS, LENS_HEAD } from './shaders.lens.ts';
+import { LAYOUTS, LAYOUT_LIB } from './shaders.fxtext.ts';
 import { WORN, WORN_HEAD } from './shaders.worn.ts';
+import { FRAME_FX, FRAME_LIB, FRAME_TRANS } from './shaders.fxframe.ts';
+import { ROTO, ROTO_HEAD } from './shaders.roto.ts';
 
 export const QUAD = `#version 300 es
 in vec2 a; uniform mat3 u_m; out vec2 uv;
@@ -132,6 +136,11 @@ export const COPY = `#version 300 es
 precision mediump float; in highp vec2 uv; out vec4 o; uniform sampler2D u_tex; uniform float u_dim;
 void main(){ vec4 c=texture(u_tex,uv); o=vec4(c.rgb*u_dim,c.a); }`;
 
+/** One detail of a picture, u_box: its corners. */
+export const DETAIL = `#version 300 es
+precision mediump float; in highp vec2 uv; out vec4 o; uniform sampler2D u_tex; uniform highp vec4 u_box; uniform float u_dim;
+void main(){ o=vec4(texture(u_tex,mix(u_box.xy,u_box.zw,uv)).rgb,1.)*u_dim; }`;
+
 /**
  * Makes a picture smaller, first in one direction and then in the other, so that every point of the original counts.
  * Reading a large picture at a few points only, as the graphics chip does by itself, breaks thin lines into dashes.
@@ -177,6 +186,7 @@ const LIB: [string, string][] = [
   ['vor', 'vec4 vor(vec2 x){ vec2 n=floor(x),f=x-n; float d=9.,e=9.; vec2 g=n; for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){ vec2 o=vec2(i,j); vec2 r=o+vec2(hash(n+o),hash(n+o+17.3))-f; float q=dot(r,r); if(q<d){ e=d; d=q; g=n+o; } else if(q<e) e=q; } return vec4(g,sqrt(d),sqrt(e)); }'],
   ['heart', 'float heart(vec2 p){ p.x=abs(p.x); p.y=-p.y+.5; if(p.y+p.x>1.) return length(p-vec2(.25,.75))-.35355; float m=.5*max(p.x+p.y,0.); vec2 a=p-vec2(0,1),b=p-m; return sqrt(min(dot(a,a),dot(b,b)))*sign(p.x-p.y); }'],
   ['bayer', 'float bayer(vec2 p){ p=floor(mod(p,4.)); vec2 a=mod(p,2.),b=floor(p*.5); float x=mod(a.x*2.+a.y*3.,4.),y=mod(b.x*2.+b.y*3.,4.); return (x*4.+y+.5)/16.; }'],
+  ...LAYOUT_LIB,
 ];
 const libFor = (body: string) => {
   const need = new Set<string>();
@@ -317,17 +327,21 @@ export const FX: Record<string, string> = {
   onecolour: 'float l=luma(s.rgb),mx=max(s.r,max(s.g,s.b)),mn=min(s.r,min(s.g,s.b)); float red=clamp((s.r-max(s.g,s.b)*1.02)/(mx-mn+.03)*1.4,0.,1.)*smoothstep(.04,.16,mx-mn); s.rgb=mix(s.rgb,mix(vec3(l),min(mix(vec3(l),s.rgb,1.25),vec3(1)),red),min(1.,k*1.5));',
   ...FX_MORE,
   ...WORN,
+  ...FRAME_FX,
+  ...LENS,
+  ...ROTO,
+  ...LAYOUTS,
 };
 
 export const fxSource = (id: string) => {
   const body = FX[id];
   return `#version 300 es
 precision highp float; in vec2 uv; out vec4 res;
-uniform sampler2D u_tex,u_blur; uniform float k,t,u_two,u_sz; uniform vec2 u_res; uniform vec3 u_c1,u_c2;
+uniform sampler2D u_tex,u_blur; uniform float k,t,u_two,u_sz,u_opt,u_left; uniform vec2 u_res; uniform vec3 u_c1,u_c2;
 vec4 T(vec2 p){ return texture(u_tex,p); }
 vec4 B(vec2 p){ return texture(u_blur,p); }
 ${DITHER}
-${WORN[id] ? WORN_HEAD : ''}${libFor(body)}
+${WORN[id] || ROTO[id] ? WORN_HEAD : LENS_HEAD[id] ?? ''}${libFor(body + (ROTO[id] ? ROTO_HEAD : ''))}${ROTO[id] ? ROTO_HEAD : ''}
 void main(){ vec2 p=uv,c=p-.5; float asp=u_res.x/u_res.y; vec4 s=T(p);
 ${body}
 s.rgb=clamp(s.rgb+dith(gl_FragCoord.xy)/255.*s.a,0.,1.);
@@ -346,6 +360,7 @@ ${MOVES[id]}
 res=clamp(s,0.,1.); }`;
 
 const TLIB: [string, string][] = [
+  ...FRAME_LIB,
   // Order in which places change over (0 first, 1 last) turned into a soft-edged switch: exactly 0 at x=0 and 1 at x=1.
   ['W', 'float W(float f,float w,float x){ return smoothstep(0.,w,x*(1.+w)-clamp(f,0.,1.)); }'],
   // A gentler ease than e, for changes that should be seen from the start.
@@ -448,6 +463,7 @@ export const TRANS: Record<string, string> = {
   carousel: 'float z=1.+m*.5; vec2 r=vec2((q.x-.5)*z+.5+e*1.12,(q.y-.5)*z+.5); vec2 g=r-vec2(1.12,0); s=inside(r)?a(r):inside(g)?b(g):vec4(.05,.05,.06,1); if(p>=1.) s=b(q);',
   slats: 'float n=8.,i=floor(q.x*n),f=fract(q.x*n)-.5; float x=ez(clamp(p*1.5-i/n*.5,0.,1.)),an=x*3.14159,cs=abs(cos(an)),u=f/max(cs,1e-3); if(abs(u)>.5) s=vec4(0,0,0,1); else { vec2 z=vec2((i+.5+u)/n,q.y); s=x<.5?a(z):b(z); s.rgb*=.45+.55*cs; } if(p>=1.) s=b(q);',
   ...TRANS_MORE,
+  ...FRAME_TRANS,
 };
 
 /** Whether a transition needs to know where each part of the one picture goes in the other. */
@@ -458,7 +474,7 @@ export const transSource = (id: string) => {
   for (const [n, code] of [...TLIB].reverse()) if (new RegExp(`\\b${n}\\(`).test(body + own)) own = code + '\n' + own;
   return `#version 300 es
 precision highp float; in vec2 uv; out vec4 res;
-uniform sampler2D A,B; uniform float p; uniform vec2 u_res;
+uniform sampler2D A,B; uniform float p,u_k,u_sz,u_opt; uniform vec2 u_res; uniform vec3 u_c1,u_c2;
 vec4 a(vec2 q){ return texture(A,q); } vec4 b(vec2 q){ return texture(B,q); }
 float ez(float x){ return x<.5?4.*x*x*x:1.-pow(-2.*x+2.,3.)/2.; }
 ${libFor(body + own)}

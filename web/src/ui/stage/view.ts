@@ -5,6 +5,7 @@ import * as ops from '../../core/ops.ts';
 import { fitted } from '../../core/geometry.ts';
 import { groupOf } from '../../core/groups.ts';
 import { assetOf } from '../../core/model.ts';
+import { show as showFraming } from './framing.ts';
 import { edit, editClip, get, hold, player, previewAs, primary, select, set, settle, showPreview, subscribe, tapSelect } from '../store.ts';
 import { isPhone, tick } from '../phone.ts';
 import { onFonts } from '../../engine/fonts.ts';
@@ -95,7 +96,7 @@ export class StageView {
 
   private place() {
     const { el } = this, { mode, project: p } = get(), q = player.playing ? null : this.boxNow();
-    const show = !!q && mode !== 'crop' && mode !== 'pick';
+    const show = !!q && (mode === 'none' || mode === 'mask');
     el.box.classList.toggle('show', show); el.box.classList.toggle('soft', mode === 'mask');
     const free = show && mode === 'none' && !q!.locked;
     for (const d of el.dots) d.classList.toggle('show', free); el.rot.classList.toggle('show', free);
@@ -130,6 +131,7 @@ export class StageView {
     if (mode !== 'none' && !pic && !(mode === 'mask' && c?.kind === 'fx')) { set({ mode: 'none' }); return; }
     if (c && mode !== 'none' && (player.time < c.start || player.time >= clipEnd(c))) player.seek(clamp(player.time, c.start + 0.001, clipEnd(c) - 0.02));
     if (mode !== 'none' && player.playing) player.pause();
+    if (mode === 'detail' || mode === 'match') { this.mode = mode; showFraming(); this.wake(); return; }
     // Cropping shows the whole picture; colour picking shows it before anything was keyed out.
     const id = c?.id, f = mode === 'crop' ? (p: Project) => { const k = findClip(p, id)?.clip; return k ? solo(p, k, { kf: {}, x: 0, y: 0, scale: CROP_SCALE, rotation: 0, opacity: 1, blend: 'normal', fit: 'contain', crop: { l: 0, t: 0, r: 0, b: 0 }, mask: { ...k.mask, shape: 'none' } }) : p; }
       : mode === 'pick' ? (p: Project) => { const k = findClip(p, id)?.clip; return k ? solo(p, k, { blend: 'normal', chroma: { ...k.chroma, on: false }, cutout: false }) : p; } : null;

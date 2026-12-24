@@ -5,6 +5,7 @@ import { Icon } from '../icons.tsx';
 import { groupOf } from '../../core/groups.ts';
 import { act, askLook, copyLook, editClip, get, primary, set, splitScenes, toast, useStore } from '../store.ts';
 import { CanvasSheet } from '../stage/CanvasSheet.tsx';
+import { startDetail } from '../stage/framing.ts';
 import { ModeBar } from '../stage/ModeBar.tsx';
 import { addMedia, canKey, hasPicture, openTab, replaceClip, seekInto, selectNear, soundOf, toggleKey, toggleMarker } from './actions.ts';
 import { chosenOf, deleteChosen, useKeySel } from '../keysel.ts';
@@ -48,7 +49,7 @@ export const Dock = () => {
       (pic || c.kind === 'text' || c.kind === 'sticker') && ['anim', 'anim', 'Animation', tab('anim')],
       pic && ['effect', 'effects', 'Effects', tab('effect')], pic && ['filter', 'filters', 'Filters', tab('filter')], pic && ['adjust', 'adjust', 'Adjust', tab('adjust')],
       c.kind !== 'audio' && ['track', 'follow', 'Follow', tab('track')],
-      pic && ['cutout', 'cutout', 'Cutout', tab('cutout')], pic && ['crop', 'crop', 'Crop', with_('crop')], pic && ['mask', 'mask', 'Mask', with_('mask', 'mask')], pic && ['chroma', 'chroma', 'Chroma', tab('chroma')],
+      pic && ['cutout', 'cutout', 'Cutout', tab('cutout')], pic && ['crop', 'crop', 'Crop', with_('crop')], pic && ['detail', 'zoomIn', 'Close-up', () => startDetail(primary() ?? c)], pic && ['mask', 'mask', 'Mask', with_('mask', 'mask')], pic && ['chroma', 'chroma', 'Chroma', tab('chroma')],
       c.kind !== 'audio' && c.kind !== 'fx' && ['basic', 'opacity', 'Opacity', tab('basic')],
       pic && ['replace', 'replace', 'Replace', () => void replaceClip(c)],
       moves && ['reverse', 'reverse', c.reverse ? 'Forwards' : 'Reverse', act.reverse], video && ['freeze', 'freeze', 'Freeze', act.freeze],
@@ -65,7 +66,7 @@ export const Dock = () => {
   }
   return (
     <>
-      {mode !== 'none' && !on ? <div className="dock"><ModeBar /></div> : (
+      {mode !== 'none' && !on ? <div className={`dock${mode === 'detail' || mode === 'match' ? ' fr' : ''}`}><ModeBar /></div> : (
         <nav className={`dock${clip ? ' has' : ''}`} aria-label={clip ? 'Clip tools' : 'Tools'}>
           {clip && <button type="button" className="dock-back" aria-label="Back to all tools" onClick={() => set({ sel: [], sheet: null, mode: 'none', adding: false })}><Icon n="back" s={22} /></button>}
           <div className="dock-row" ref={row}>{items.map(([id, icon, name, run, bad]) => <button type="button" key={id} className={`${on === id || on === `i:${id}` ? 'on' : ''}${bad ? ' bad' : ''}`} onClick={run}><Icon n={icon} s={23} /><span>{name}</span></button>)}</div>
