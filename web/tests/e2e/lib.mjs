@@ -100,9 +100,9 @@ export const start = async ({ url, device = 'high' }) => {
   const front = await startFront(url);
   const args = [...(process.env.EPIC_ARGS?.split(' ') ?? []), ...(process.env.EPIC_GPU ? ['--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader'] : []), '--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--mute-audio', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1', '--js-flags=--expose-gc', '--enable-precise-memory-info'];
   // Fewer cores slow the workers and the software GPU too, which CPU throttling alone does not.
-  const cores = d.cores && d.cores < os.cpus().length ? `0-${d.cores - 1}` : null;
+  const first = +(process.env.EPIC_CORE || 0), cores = d.cores && d.cores < os.cpus().length ? `${first}-${Math.min(first + d.cores, os.cpus().length) - 1}` : null; // EPIC_CORE: which one to start at, so two tests need not share
   let bin = CHROME;
-  if (cores) { bin = path.join(os.tmpdir(), `epic-chrome-${d.cores}.sh`); fs.writeFileSync(bin, `#!/bin/bash\nexec taskset -c ${cores} ${JSON.stringify(CHROME)} "$@"\n`, { mode: 0o755 }); }
+  if (cores) { bin = path.join(os.tmpdir(), `epic-chrome-${cores}.sh`); fs.writeFileSync(bin, `#!/bin/bash\nexec taskset -c ${cores} ${JSON.stringify(CHROME)} "$@"\n`, { mode: 0o755 }); }
   const browser = await puppeteer.launch({ executablePath: bin, args, handleSIGTERM: false, handleSIGINT: false, protocolTimeout: +(process.env.EPIC_WAIT || 170000) });
   return { browser, front, device, d, url, stop: async () => { await browser.close().catch(() => {}); front.stop(); } };
 };
