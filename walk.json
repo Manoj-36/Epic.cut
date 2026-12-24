@@ -1,0 +1,66 @@
+[
+ {
+  "id": "99-phone/what",
+  "device": "android-16-a",
+  "checks": [],
+  "measures": {
+   "phone": {
+    "w": 412,
+    "h": 811,
+    "dpr": 2.625,
+    "ua": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Mobile Safari/537.36",
+    "hc": 2,
+    "mem": 4,
+    "touch": true,
+    "cpu": 1,
+    "cores": 0,
+    "phone": true
+   },
+   "boot ms": 15535,
+   "can": {
+    "VideoDecoder": true,
+    "VideoEncoder": true,
+    "AudioDecoder": true,
+    "AudioEncoder": true,
+    "ImageDecoder": true,
+    "OffscreenCanvas": true,
+    "showSaveFilePicker": true,
+    "SharedArrayBuffer": false,
+    "Translator": false,
+    "secure": true,
+    "webgpu": false,
+    "h264 in": true,
+    "h264 out": false,
+    "hevc in": true,
+    "hevc out": false,
+    "vp9 in": true,
+    "vp9 out": true,
+    "av1 in": true,
+    "av1 out": false,
+    "writable": true,
+    "quotaMB": 5614
+   }
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 25.107
+ },
+ {
+  "id": "99-phone/walk",
+  "device": "android-16-a",
+  "checks": [
+   {
+    "name": "the first screen is not wider than the phone",
+    "ok": true,
+    "detail": 0
+   }
+  ],
+  "measures": {
+   "ms to the editor with two videos": 2269
+  },
+  "state": "FAIL",
+  "why": "the phone browser is gone",
+  "console": [],
+  "seconds": 120.991
+ }
+]
