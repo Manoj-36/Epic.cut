@@ -12,6 +12,10 @@ const NEED = new Map<string, Need>([...FACE_FX.map((x) => [x, 'face'] as const),
 export const needOf = (id: string): Need | undefined => NEED.get(id);
 /** Copies of earlier pictures: seconds between two of them. The four last ones are kept. */
 export const KEEPS: Record<string, number> = { strobecopies: 0.24, leftbehind: 1.1 };
+/** Smears of the whole clip read its own last pictures: seconds between two of the eight that are kept, at the usual length. */
+export const PASTS: Record<string, number> = { openshutter: 0.04 };
+/** These work on any picture, and better with the outline of a person where the clip has one. */
+export const LIKES_CUT = new Set(['backlit']);
 /** Trails of two places (the eyes, the hands): seconds between two of 16 points. `grid`: at steady moments, for things that are born there. */
 export const TRAIL: Record<string, { dt: number; grid?: boolean }> = { eyetrails: { dt: 0.035 }, handlight: { dt: 0.06 }, handsparks: { dt: 0.075, grid: true } };
 
@@ -74,7 +78,7 @@ export const lacks = (c: Clip, id = c.effect): Need | null => {
   return whole && (n === 'face' ? !!w.eyes : !!(w.left || w.right)) ? null : n;
 };
 /** Whether the outline of a clip is only worked out for its effect or its cut-out by the quick people finder, picture by picture. */
-export const livecut = (c: Clip) => !c.matte && (c.cutout || (!!c.quickCut && needOf(c.effect) === 'cut'));
+export const livecut = (c: Clip) => !c.matte && (c.cutout || (!!c.quickCut && (needOf(c.effect) === 'cut' || LIKES_CUT.has(c.effect))));
 
 const chance = (n: number, k: number) => { const v = Math.sin(n * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
 /** Sparks that leave two trails of 16 points and fall: 40 of them, always the same ones at the same moment. `ph`: how far the time is past the last birth, 0 to 1, and which birth it was.

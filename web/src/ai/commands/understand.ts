@@ -124,7 +124,7 @@ const sideOf = (w: string): Side => (/^(top|up)$/.test(w) ? 'top' : /^(bottom|do
 /** Orders that came with newer tools of the editor. They go by the words themselves, so they stand before the general rules. */
 const NEWER: Rule[] = [
   // Effects that sit on somebody have names that say what else could be meant: a mirror twin, frozen clones, a face spotlight.
-  (p) => p.own('add') && !p.off && (() => { const h = p.long(['effect']); if (!h || !needOf(h.id)) return null; const n = p.name(['effect'], 2)!; return n && needOf(n.id) ? { ops: [{ do: 'effect', on: p.on(false), id: n.id }], sure: 0.92 } as Hit : null; })(),
+  (p) => p.own('add') && !p.off && (() => { const h = p.long(['effect']); const own = (id: string) => !!needOf(id) || id === 'whitebloom' || id === 'macrodash'; if (!h || !own(h.id)) return null; const n = p.name(['effect'], 2)!; return n && own(n.id) ? { ops: [{ do: 'effect', on: p.on(false), id: n.id }], sure: 0.92 } as Hit : null; })(),
   (p) => p.own('filler', 'repeats') && (p.has('cut', 'remove', 'trim', 'no', 'fix') || p.ts.length < 3) && { do: 'cutWords', what: p.own('filler') && p.own('repeats') ? 'both' : p.own('repeats') ? 'repeats' : 'fillers' },
   (p) => {
     // The word that was said is taken as typed. "the word X" needs a verb that looks for something.

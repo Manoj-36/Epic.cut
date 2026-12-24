@@ -2,6 +2,7 @@
 // Colours are premultiplied between passes.
 
 import { FLOW_READ, FX_MORE, MOVES, TRANS_MORE } from './shaders.more.ts';
+import { LENS, LENS_HEAD } from './shaders.lens.ts';
 import { WORN, WORN_HEAD } from './shaders.worn.ts';
 import { FRAME_FX, FRAME_LIB, FRAME_TRANS } from './shaders.fxframe.ts';
 
@@ -319,6 +320,7 @@ export const FX: Record<string, string> = {
   ...FX_MORE,
   ...WORN,
   ...FRAME_FX,
+  ...LENS,
 };
 
 export const fxSource = (id: string) => {
@@ -329,7 +331,7 @@ uniform sampler2D u_tex,u_blur; uniform float k,t,u_two,u_sz,u_opt,u_left; unifo
 vec4 T(vec2 p){ return texture(u_tex,p); }
 vec4 B(vec2 p){ return texture(u_blur,p); }
 ${DITHER}
-${WORN[id] ? WORN_HEAD : ''}${libFor(body)}
+${WORN[id] ? WORN_HEAD : LENS_HEAD[id] ?? ''}${libFor(body)}
 void main(){ vec2 p=uv,c=p-.5; float asp=u_res.x/u_res.y; vec4 s=T(p);
 ${body}
 s.rgb=clamp(s.rgb+dith(gl_FragCoord.xy)/255.*s.a,0.,1.);

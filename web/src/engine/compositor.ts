@@ -1,5 +1,5 @@
 // WebGL2 compositor. Draws a project at a moment into a canvas, from pictures handed to it.
-import { KEEPS, TRAIL, type Worn, fileAt, lies, needOf, sparks, wornAt } from '../core/wear.ts';
+import { KEEPS, LIKES_CUT, PASTS, TRAIL, type Worn, fileAt, lies, needOf, sparks, wornAt } from '../core/wear.ts';
 import { CUT_EDGE, type Clip, type Grade, type Project, assetOf, clamp, clipEnd, keyed, live, mainTrack, newClip, sourceTime } from '../core/model.ts';
 import { EFFECTS, effectSets, FILTERS, OWN_TONES, lookOf, TRANSITIONS, TRANS_SETS } from '../core/catalog.ts';
 import { type Pose, fitted, pose } from '../core/geometry.ts';
@@ -24,7 +24,7 @@ interface Tex { t: WebGLTexture; w: number; h: number; key: string }
 interface Fbo extends Tex { f: WebGLFramebuffer | null } // null: the canvas itself
 interface Cut { t: WebGLTexture; box: [number, number, number, number] } // box: the part of the upright picture it covers
 /** What an effect on somebody reads besides the picture, see WORN_HEAD in shaders.worn.ts. */
-interface Rider { man?: Tex; past?: Tex; ring?: Tex; cells?: number[]; eye?: number[]; er?: number; face?: number[]; turn?: number; on?: number; who?: number[]; side?: number; trail?: Float32Array; box?: number[]; sparks?: ReturnType<typeof sparks> }
+interface Rider { man?: Tex; fig?: number; was?: Tex; wc?: number[]; past?: Tex; ring?: Tex; cells?: number[]; eye?: number[]; er?: number; face?: number[]; turn?: number; on?: number; who?: number[]; side?: number; trail?: Float32Array; box?: number[]; sparks?: ReturnType<typeof sparks> }
 interface Prog { p: WebGLProgram; u: Record<string, WebGLUniformLocation | null> }
 interface Coming { p: WebGLProgram; parts: WebGLShader[] }
 
@@ -388,7 +388,7 @@ export class Compositor {
     gl.uniform2f(p.u.u_res, src.w, src.h);
     if (p.u.u_two) { gl.uniform1f(p.u.u_two, tones ? 1 : 0); if (tones) { gl.uniform3fv(p.u.u_c1, hex(tones[0])); gl.uniform3fv(p.u.u_c2, hex(tones[1])); } } else if (tones && !on && p.u.u_c1) { gl.uniform3fv(p.u.u_c1, hex(tones[0])); if (p.u.u_c2) gl.uniform3fv(p.u.u_c2, hex(tones[1])); }
     if (p.u.u_opt) gl.uniform1f(p.u.u_opt, c?.effectWay ?? 0);
-    if (p.u.u_left) gl.uniform1f(p.u.u_left, c ? (c.dur - time) * (c.effectSpeed ?? 1) : 1e3);
+    if (p.u.u_left) gl.uniform1f(p.u.u_left, c ? (c.dur - time) * (c.effectSpeed ?? 1) : 1e3); else if (tones && !on && p.u.u_c1) { gl.uniform3fv(p.u.u_c1, hex(tones[0])); gl.uniform3fv(p.u.u_c2, hex(tones[1])); }
     if (on) this.ride(p, on, tones);
     this.draw(p, FULL);
     return f;
@@ -396,8 +396,8 @@ export class Compositor {
 
   private ride(p: Prog, o: Rider, tones?: [string, string]) {
     const gl = this.gl, u = p.u, four = (n: string, v?: number[]) => { if (u[n] && v) gl.uniform4f(u[n], v[0], v[1], v[2], v[3]); }, one = (n: string, v = 0) => { if (u[n]) gl.uniform1f(u[n], v); };
-    [[o.man, 'u_man', 3], [o.past, 'u_past', 5], [o.ring, 'u_ring', 6]].forEach((x) => { const [t, n, i] = x as [Tex | undefined, string, number]; if (t && u[n]) { this.bind(i, t.t); gl.uniform1i(u[n], i); } });
-    four('u_eye', o.eye); four('u_face', o.face); four('u_who', o.who); one('u_er', o.er); one('u_turn', o.turn); one('u_on', o.on); one('u_side', o.side ?? 1);
+    [[o.man, 'u_man', 3], [o.past, 'u_past', 5], [o.ring, 'u_ring', 6], [o.was, 'u_was', 7]].forEach((x) => { const [t, n, i] = x as [Tex | undefined, string, number]; if (t && u[n]) { this.bind(i, t.t); gl.uniform1i(u[n], i); } });
+    four('u_eye', o.eye); four('u_face', o.face); four('u_who', o.who); one('u_er', o.er); one('u_turn', o.turn); one('u_on', o.on); one('u_side', o.side ?? 1); one('u_fig', o.fig); one('u_wk', o.wc ? 1 : 0); if (u['u_wc[0]'] && o.wc) gl.uniform3fv(u['u_wc[0]'], o.wc);
     if (u['u_sp[0]'] && o.sparks) { gl.uniform4fv(u['u_sp[0]'], o.sparks.at); gl.uniform1fv(u['u_sl[0]'], o.sparks.light); } if (u['u_tr[0]'] && o.trail) gl.uniform3fv(u['u_tr[0]'], o.trail); if (u['u_bb[0]'] && o.box) gl.uniform4fv(u['u_bb[0]'], o.box); if (u['u_cell[0]'] && o.cells) gl.uniform3fv(u['u_cell[0]'], o.cells);
     if (tones && u.u_c1) gl.uniform3fv(u.u_c1, hex(tones[0])); if (tones && u.u_c2) gl.uniform3fv(u.u_c2, hex(tones[1]));
   }
@@ -440,14 +440,27 @@ export class Compositor {
   }
   /** Copies of the person at steady earlier moments: which ones there are, by clip. */
   private kept = new Map<string, { key: string; n: number[]; late: number[] }>();
-  private keptKey = (c: Clip) => `${c.effect}|${c.effectSpeed ?? 1}|${c.matte}|${c.assetId}|${c.start}|${c.in}|${c.span}|${c.reverse}|${JSON.stringify(c.crop)}|${c.flipH}|${c.flipV}|${JSON.stringify(c.cutEdge ?? 0)}|${JSON.stringify(c.curve ?? 0)}`;
+  private keptKey = (c: Clip) => `${c.effect}|${c.effectSpeed ?? 1}|${PASTS[c.effect] ? c.effectSize ?? 1 : ''}|${c.matte}|${c.assetId}|${c.start}|${c.in}|${c.span}|${c.reverse}|${JSON.stringify(c.crop)}|${c.flipH}|${c.flipV}|${JSON.stringify(c.cutEdge ?? 0)}|${JSON.stringify(c.curve ?? 0)}`;
   /** Copy `i` belongs to the first picture of the project at or after its moment, so playing, jumping and exporting take the same one. */
   private keepAt = (i: number, step: number) => Math.ceil(i * step * this.fps - 0.01) / this.fps;
   private keepNow(s: number, step: number) { let n = Math.floor(s / step + 1e-4); if (n >= 0 && this.keepAt(n, step) > s + 2e-3) n--; return n; }
   /** Earlier moments of the timeline whose copy is missing for a clip that leaves copies behind, after a jump, or was taken more than one picture late, by a device that skips. */
   owes(c: Clip, t: number): number[] {
+    if (PASTS[c.effect]) {
+      if (c.effectAmount <= 0 || c.kind !== 'video' || c.still) return []; const step = this.pastStep(c), n = this.keepNow(t - c.start, step), k = this.kept.get(c.id), had = k && k.key === this.keptKey(c) && this.fbos.has(`${c.id}:was`) ? k.n.filter((_, i) => k.late[i] < 0.4 / this.fps) : [];
+      return [7, 6, 5, 4, 3, 2, 1, 0].map((j) => n - j).filter((i) => i >= 0 && !had.includes(i)).map((i) => c.start + this.keepAt(i, step));
+    }
     const step = KEEPS[c.effect] && KEEPS[c.effect] / (c.effectSpeed ?? 1), m = c.matte && this.mattes.get(c.matte); if (!step || c.effectAmount <= 0 || (c.matte && !m) || (!c.matte && !this.cutout) || c.kind !== 'video' || c.still) return [];
     const k = this.kept.get(c.id), had = k && k.key === this.keptKey(c) && this.fbos.has(`${c.id}:ring`) ? k.n.filter((_, i) => k.late[i] < 0.4 / this.fps) : [], n = this.keepNow(t - c.start, step); return [3, 2, 1, 0].map((j) => n - j).filter((i) => i >= 0 && !had.includes(i)).map((i) => c.start + this.keepAt(i, step));
+  }
+  private pastStep = (c: Clip) => PASTS[c.effect] * (c.effectSize ?? 1);
+  /** The last pictures of a clip, small, in rows of four, for smears over time. Which ones are taken follows the same rule as the copies above. */
+  private lately(c: Clip, now: Tex, t: number): Rider {
+    const gl = this.gl, step = this.pastStep(c), l = t - c.start, n = this.keepNow(l, step), key = this.keptKey(c), s = (this.blurMax < 720 ? 400 : 640) / Math.max(now.w, now.h), name = `${c.id}:was`, w = 4 * Math.round(now.w * s), h = 2 * Math.round(now.h * s), had = this.fbos.get(name), f = had && Math.abs(had.w - w) < 9 && Math.abs(had.h - h) < 9 ? had : this.fbo(name, w, h);
+    let k = this.kept.get(c.id); if (!k || k.key !== key || f !== had) { k = { key, n: Array(8).fill(-9), late: Array(8).fill(0) }; this.kept.set(c.id, k); }
+    const slot = n & 7, late = l - this.keepAt(n, step);
+    if (n >= 0 && late < 0.13 && (k.n[slot] !== n || (k.late[slot] > 0.4 / this.fps && late < k.late[slot] - 0.001))) { const p = this.prog('copy', COPY); gl.bindFramebuffer(gl.FRAMEBUFFER, f.f); this.up = 1; gl.viewport(((slot & 3) * f.w) / 4, ((slot >> 2) * f.h) / 2, f.w / 4, f.h / 2); gl.disable(gl.BLEND); gl.useProgram(p.p); this.bind(0, now.t); gl.uniform1i(p.u.u_tex, 0); gl.uniform1f(p.u.u_dim, 1); this.draw(p, FULL); k.n[slot] = n; k.late[slot] = late; }
+    const wc: number[] = []; for (let j = 7; j >= 0; j--) { const i = n - j, q = i & 7, there = i >= 0 && k.n[q] === i; wc.push(q & 3, q >> 2, there ? j : -1); } return { was: f, wc };
   }
   private ring(c: Clip, man: Tex, t: number): { ring: Tex; cells: number[] } {
     const gl = this.gl, step = KEEPS[c.effect] / (c.effectSpeed ?? 1), l = (t - c.start) / step + 1e-4, n = this.keepNow(t - c.start, step), key = this.keptKey(c), long = this.blurMax < 720 ? 720 : 1200, s = long / Math.max(man.w, man.h), name = `${c.id}:ring`, w = Math.round((man.w * s) / 2) * 2, h = Math.round((man.h * s) / 2) * 2;
@@ -459,7 +472,7 @@ export class Compositor {
     const cells: number[] = []; for (let j = 3; j >= 0; j--) { const i = n - j, [x, y] = at(i & 3), there = i >= 0 && k.n[i & 3] === i; cells.push(x, y, there ? l - i : -1); } return { ring: f, cells };
   }
   /** Takes the copy of an earlier moment without showing anything. */
-  remember(p: Project, c: Clip, t: number, pics: Pictures) { const pic = pics(c, t); if (!pic?.w || this.lost) return; this.fps = p.fps; const k = Math.min(this.W || p.width, p.width) / p.width; this.media(c, pic, t, Math.round(p.width * k), Math.round(p.height * k), k, undefined, true); }
+  remember(p: Project, c: Clip, t: number, pics: Pictures) { const pic = pics(c, t); if (!pic?.w || this.lost) return; this.fps = p.fps; const k = Math.max(Math.min(this.W || p.width, p.width) / p.width, PASTS[c.effect] ? Math.min(1, 640 / Math.max(p.width, p.height)) : 0); this.media(c, pic, t, Math.round(p.width * k), Math.round(p.height * k), k, undefined, true); }
 
   /** Moves that change the picture itself, one after the other: at most a way in or out and what it does while it stands. */
   private warp(list: NonNullable<Pose['warp']>, src: Tex, time: number, tag: string): Tex {
@@ -768,7 +781,7 @@ export class Compositor {
     // A picture that fills the frame but for part of a point fills it: anything else would blur all of it a little.
     const full = Math.abs(fw * k - W) < 1.5 && Math.abs(fh * k - H) < 1.5, w = full ? W : fw * k, h = full ? H : fh * k;
     const matte = c.cutout && c.matte ? this.mattes.get(c.matte) : undefined, shownX = (this.big * Math.abs(w * po.sx)) / (dw * Math.max(0.05, 1 - c.crop.l - c.crop.r)), shownY = (this.big * Math.abs(h * po.sy)) / (dh * Math.max(0.05, 1 - c.crop.t - c.crop.b)), shown = Math.max(shownX, shownY);
-    const need = c.effectAmount > 0 ? needOf(c.effect) : undefined, wears = need === 'cut', mine = c.matte ? this.mattes.get(c.matte) : undefined;
+    const need = c.effectAmount > 0 ? needOf(c.effect) : undefined, likes = c.effectAmount > 0 && LIKES_CUT.has(c.effect) && !!(c.matte || c.cutout || c.quickCut), wears = need === 'cut' || likes, mine = c.matte ? this.mattes.get(c.matte) : undefined;
     const line = matte || (wears && mine) ? this.outline(c, mine!, tex, pic, t, dw, dh, shown) : (c.cutout || (wears && c.quickCut)) && !c.matte && this.cutout ? this.segment(c, tex, pic, t, dw, dh, shown) : null, cut = c.cutout ? line : null;
     const time = t - c.start;
     if (!pic.more?.length) tex = this.smaller(c.id, tex, pic.key, turned ? shownY : shownX, turned ? shownX : shownY);
@@ -793,10 +806,11 @@ export class Compositor {
         if (wears && line) {
           const q = EFFECTS.find((x) => x.id === c.effect)?.heavy ? this.lite() : 1, man = this.fbo(c.id + ':man', f.w * q, f.h * q); this.into(man, [0, 0, 0, 0]); this.gl.disable(this.gl.BLEND);
           this.layer(raw, bare, { ...po, cx: 0.5, cy: 0.5, sx: 1, sy: 1, rot: 0, opacity: 1, reveal: [0, 0, 1, 1] }, man.w, man.h, man.w, man.h, time, { rotation: pic.rotation, cut: line });
-          const who = this.stand(c, mine, c.kind === 'image' ? 0 : at), first = mine ? this.stand(c, mine, c.in) : who; on = { man, who, side: first[0] < 0.5 ? 1 : -1 };
+          const who = this.stand(c, mine, c.kind === 'image' ? 0 : at), first = mine ? this.stand(c, mine, c.in) : who; on = { man, who, side: first[0] < 0.5 ? 1 : -1, fig: 1 };
           if (c.effect === 'colourechoes') on.past = this.before(c, mine, man, t, f.w, f.h);
           if (KEEPS[c.effect]) { Object.assign(on, this.ring(c, man, t)); if (only) return; }
-        } else if (need && c.worn) on = this.spots(c, c.worn, c.effect, t, at, f.w, f.h);
+        } else if (PASTS[c.effect] && c.kind === 'video' && !c.still) on = this.lately(c, tex, t);
+        else if (need && c.worn) on = this.spots(c, c.worn, c.effect, t, at, f.w, f.h);
         if (only) return;
         tex = this.effect(c.effect, c.effectAmount, tex, time, c.id + ':a', c, on);
       }
