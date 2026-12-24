@@ -58,3 +58,36 @@ Two numbers are kept apart:
 Both are run with enough shots, and again with too few and too short ones. Holding a last picture must not count as a cut; a shot slower than 0.8 counts as wrong.
 
 Weak spots: how wide the letters are is taken from the study or the answer sheet and scaled with the size on the timeline, not measured again in the picture. The kinds of shots that are suggested are not part of the score.
+
+## Scores on 24 December
+
+`cd web && node tests/copy/score.mjs FOLDER '^held' --studies=SAVED` (the folders are the ones of [practice-videos.md](practice-videos.md)).
+
+| | Enough shots | Too few and too short ones |
+| --- | --- | --- |
+| **Building**, answer sheets of the 8 practice videos | 100.0 (lowest 100.0) | 99.7 (lowest 97.5) |
+| **Building**, answer sheets of the 8 exam videos | 100.0 (lowest 100.0) | 99.5 (lowest 97.5) |
+| **Building**, 34 made recipes with speed changes, effects, split screens | 99.9 (lowest 97.2) | 99.9 (lowest 95.8) |
+| **All the way**, practice videos | 76.6 (lowest 64.1) | 76.6 |
+| **All the way**, exam videos | 84.4 (lowest 73.2) | 84.4 |
+
+The second number is the same as the score of the study alone: building loses nothing. So the way to 95 leads through the study (`engine/study.ts` and the readers), not through this feature. The studies used here were saved on 23 December in the afternoon; make new ones after changes to the study. The practice videos are harder than most reels: words of a fraction of a second in every one.
+
+`tests/copy.test.ts` keeps building above 95 for each made recipe, and checks that the measure notices a shifted cut, other words, another colour, another speed and a missing transition.
+
+## Limits
+
+- What kind of shot stood in a place is said from what the study knows (standing still, filmed by hand, moving) and from one picture in the middle of it, looked at by the finder of people. Whether there is no person is only said when next to nothing was found. Landscape or detail, inside or outside is not known and not said.
+- The finder of people can be wrong; nothing depends on it but the words and which part of a shot is preferred.
+- Music and voice of the video cannot be told apart. Neither is copied.
+- A photo in a place with a speed change shows no speed change.
+- Going back to a link's app and a reload in between opens the same window again, but the ticks start over. Closing the window after shots were added keeps them in Media.
+- After that, single places are changed in Templates, "Fill the template", as with every template.
+
+## Changing it
+
+- A new part to tick: `PartId`, `partsOf` and `only` in `core/copy.ts`; the screen follows by itself.
+- What happens with short or missing shots: `planOf` only. `seat` carries it out.
+- The browser scenario is `88-copy`. On a busy machine give it several minutes.
+
+All of it is our own code, no library was added.
