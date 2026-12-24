@@ -1,6 +1,6 @@
 # Filters, colour and effects
 
-78 filters in eleven groups, 115 effects in eight, colour tables from files, wheels, curves and single colours. All names, recipes and shaders are our own; nothing was taken from another app or preset pack, so there is no licence to keep.
+78 filters in eleven groups, 133 effects in eleven, 101 transitions in eleven, colour tables from files, wheels, curves and single colours. All names, recipes and shaders are our own; nothing was taken from another app or preset pack, so there is no licence to keep.
 
 ## Where things are
 
@@ -9,7 +9,8 @@
 | The lists, which effect has which setting, which are heavy | `web/src/core/catalog.ts` |
 | Recipes of the newer filters (light, contrast, tints, single colours, skin) worked out into a 33-step table | `web/src/core/recipes.ts` |
 | Curves, wheels, single colours and `.cube` files, baked into one table | `web/src/core/grade.ts` |
-| Shaders | `web/src/engine/shaders.ts` (`LAYER` for colour, `FX` for effects) |
+| Shaders | `web/src/engine/shaders.ts` (`LAYER` for colour, `FX` for effects, `TRANS` for transitions), the second batch and the picture moves in `shaders.more.ts` |
+| Groups of the animations | `MOVE_GROUPS` in `web/src/core/catalog.ts` |
 | Pickers, compare, further settings | `web/src/ui/panels/fx/Grid.tsx`, `Compare.tsx`, `More.tsx`; `web/src/ui/edit/Grade.tsx` |
 
 However much colour work a clip has, the chip reads one table for the filter and one for the clip's own grade.
@@ -18,6 +19,9 @@ However much colour work a clip has, the chip reads one table for the filter and
 
 - A filter: one line `C(id, name, group, recipe)` in `FILTERS`.
 - An effect: one line `E(...)` in `EFFECTS` and a body of the same id in `FX`. Use `t` for time, `k` for strength, `u_sz` for the size setting and `u_c1`, `u_c2`, `u_two` for two colours, then name the setting in `size`, `still` or `twoTone`. A test fails when list and shader disagree.
+- A transition: one entry in `TRANSITIONS` and a body in `TRANS_MORE`: `p` runs from 0 to 1, `a(q)` and `b(q)` are the two pictures, `m` is 1 in the middle and 0 at both ends. At 0 it must be the first picture and at 1 the second.
+- A move of a picture that changes the picture itself: an id that starts with `m-` in `ANIM_IN` or `ANIM_LOOP`, a body in `MOVES`, and a place in `MOVE_GROUPS` (a test fails without).
+- Words a look should also be found by, in the search field and in typed edits: `ALSO`.
 - Never rename or remove an id. `tests/looks.test.ts` holds every id a saved project may use; add new ones to it.
 - An effect that reads the picture many times goes into `HEAVY`: a weak device then works it out at half size (middle devices 0.7) while playing or dragging. Stills, exports and strong devices always get the full size.
 - A clip with any effect never counts as covering what is under it (`fills` in `engine/hidden.ts`), so frames and torn edges need nothing extra there.

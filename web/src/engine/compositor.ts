@@ -1,6 +1,6 @@
 // WebGL2 compositor. Draws a project at a moment into a canvas, from pictures handed to it.
 import { CUT_EDGE, type Clip, type Grade, type Project, assetOf, clamp, clipEnd, live, mainTrack, newClip, sourceTime } from '../core/model.ts';
-import { EFFECTS, effectSets, FILTERS, lookOf } from '../core/catalog.ts';
+import { EFFECTS, effectSets, FILTERS, lookOf, TRANSITIONS } from '../core/catalog.ts';
 import { type Pose, fitted, pose } from '../core/geometry.ts';
 import { SIZE, type Table, bake, graded } from '../core/grade.ts';
 import { cook } from '../core/recipes.ts';
@@ -840,11 +840,13 @@ export class Compositor {
       scene(seen(A), fa); scene(seen(B), fb);
       const tr = this.trans(trans);
       const open = B.trans?.blur ? shutter(B.trans.blur, p.fps) / B.trans.dur : 0, n = open ? CARE[this.care].passes : 1, way = guided(trans) ? this.flow(fa, fb) : null;
+      const lite = TRANSITIONS.find((x) => x.id === trans)?.heavy ? this.lite() : 1, to = lite < 1 ? this.fbo('tl', W * lite, H * lite) : screen; // a heavy one is worked out smaller while playing on weak devices
       gl.useProgram(tr.p); this.bind(0, fa.t); this.bind(1, fb.t);
-      gl.uniform1i(tr.u.A, 0); gl.uniform1i(tr.u.B, 1); gl.uniform2f(tr.u.u_res, W, H);
+      gl.uniform1i(tr.u.A, 0); gl.uniform1i(tr.u.B, 1); gl.uniform2f(tr.u.u_res, to.w, to.h);
       if (way) { this.bind(2, way.t); gl.uniform1i(tr.u.u_way, 2); }
-      for (let i = 0; i < n; i++) { this.share(screen, i); gl.uniform1f(tr.u.p, clamp(prog + ((i + 0.5) / n - 0.5) * open, 0, 1)); this.draw(tr, FULL); }
+      for (let i = 0; i < n; i++) { this.share(to, i); gl.uniform1f(tr.u.p, clamp(prog + ((i + 0.5) / n - 0.5) * open, 0, 1)); this.draw(tr, FULL); }
       gl.disable(gl.BLEND);
+      if (to !== screen) { const cp = this.prog('copy', COPY); this.into(screen); gl.useProgram(cp.p); this.bind(0, to.t); gl.uniform1i(cp.u.u_tex, 0); gl.uniform1f(cp.u.u_dim, 1); this.draw(cp, FULL); }
     } else scene(seen(A), screen);
 
     for (const tk of p.tracks) {

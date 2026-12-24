@@ -104,7 +104,7 @@ export const lookOf = (a: Adjust, filter: string, amount: number, own = 1) => {
 /** The id names the shader body in engine/shaders.ts. `blur` asks for a blurred copy of the picture: true follows the amount, a number is a fixed width. */
 export interface Effect { id: string; name: string; group: string; blur?: boolean | number; heavy?: boolean }
 /** The ones that read the picture many times. In the preview of a weaker device they are worked out at part of the size. */
-const HEAVY = new Set('bokeh glints spinblur zoomblur streak anamorphic smoothskin oil rays'.split(' '));
+const HEAVY = new Set('bokeh glints spinblur zoomblur streak anamorphic smoothskin oil rays ridges watercolour crumple filmroll'.split(' '));
 const E = (id: string, name: string, group: string, blur: boolean | number = false): Effect => ({ id, name, group, blur, heavy: HEAVY.has(id) });
 export const EFFECTS: Effect[] = [
   E('blur', 'Blur', 'Lens', true), E('glow', 'Glow', 'Lens', 0.6), E('dream', 'Dreamy', 'Lens', 0.7), E('tiltshift', 'Tilt shift', 'Lens', 0.6), E('focusring', 'Focus ring', 'Lens', 0.6),
@@ -145,8 +145,8 @@ export const effectSets = (id: string) => ({ speed: !!id && !still.has(id), size
 /** The least and most the speed and size settings take, as a multiple. */
 export const FX_SPEED = [0.25, 3] as const, FX_SIZE = [0.5, 2] as const;
 
-export interface Transition { id: string; name: string; group: string }
-const T = (id: string, name: string, group: string): Transition => ({ id, name, group });
+export interface Transition { id: string; name: string; group: string; heavy: boolean }
+const T = (id: string, name: string, group: string): Transition => ({ id, name, group, heavy: HEAVY.has(id) });
 export const TRANSITIONS: Transition[] = [
   T('mix', 'Mix', 'Basic'), T('black', 'Through black', 'Basic'), T('white', 'Through white', 'Basic'), T('blurmix', 'Soft focus', 'Basic'), T('bright', 'Bright first', 'Basic'),
   T('grainmix', 'Grain', 'Basic'), T('flashcut', 'Flash cut', 'Basic'),

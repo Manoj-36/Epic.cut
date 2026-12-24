@@ -41,7 +41,7 @@ Checked on 23 December 2026 against the code in main. Only functions are compare
 | Moving | Keys for place, size, turn, opacity, volume, looks, masks, text style; own easing curves; motion blur |
 | Following | Face, body or any object; stickers, texts and blurs stick to it |
 | Cut-out | People in one tap, any object by a frame, green screen, masks |
-| Looks | 78 filters, 115 effects, 84 transitions, wheels, curves, single colours, LUT files, twelve blends |
+| Looks | 78 filters, 133 effects, 101 transitions, wheels, curves, single colours, LUT files, twelve blends |
 | Text | 37 styles, 25 fonts, 57 ways in and out, 30 loops, pieces by letter, word or line, Kannada and other Indian scripts joined correctly |
 | Sound | Levels, fades, pitch, voices, beats, music that steps back under speech |
 | Canvas | Eight shapes, colour, blend, blur or picture behind, turning a wide video into a tall one that follows the person |
