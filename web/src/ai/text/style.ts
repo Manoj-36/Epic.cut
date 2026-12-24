@@ -38,8 +38,8 @@ const calm = (all: FontFit[]): FontFit[] => {
   const top = all[0], g = all.find((f) => f.font === 'Geist'); if (!top || !g || top === g) return all;
   const by = top.fit - g.fit, near = PLAIN.has(top.font) || top.font === 'Archivo Black', out = top.fit > 0.8 || (near && top.fit > 0.6 && by > 0.04 && Math.abs((top.font === 'Archivo Black' ? 900 : top.weight) - g.weight) < 260) || (!near && top.fit > 0.6 && by > (ROUND.has(top.font) ? 0.15 : 0.08)) || (top.fit > 0.4 && by > 0.2) ? top : g; return out === top ? all : [out, ...all.filter((f) => f !== out)];
 };
-/** From how far the ink lies between the thinnest and the fat font to a weight. Blur and tight setting make bold letters look lighter than they are, so from the middle on it leans to the heavy side. */
-const weightOf = (r: number) => { const w = 210 + 820 * r; return Math.round(Math.max(200, Math.min(900, w > 450 && w < 650 ? w + 100 : w)) / 100) * 100; };
+/** From how far the ink lies between the thinnest and the fat font to a weight. */
+const weightOf = (r: number) => Math.round(Math.max(200, Math.min(900, 210 + 820 * r)) / 100) * 100;
 /** How heavy letters are, told by how much of their area is ink, and how well a plain font of that weight lies over them. */
 export const heftOf = (text: string, look: Look, slant = slantOf(look)): { weight: number; italic: boolean; fit: number } | null => {
   const b = inkBox(look.letters, look.w, look.h, 0.5); if (!b) return null; const box = trimmed(look.letters, look.w, b), some = fitAll(text, look, box, 'latin', slant, [['Geist', 200, false], ['Geist', 800, false]]), thin = some.find((f) => f.weight === 200), fat = some.find((f) => f.weight === 800); if (!thin || !fat || fat.ink <= thin.ink) return null;
