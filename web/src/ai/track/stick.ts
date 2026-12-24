@@ -44,7 +44,7 @@ export const calm = (l: (Bar | null)[], r: number): (Bar | null)[] => l.map((b, 
 export interface Hold { k: number; size: number }
 export interface Hand { x: number; y: number; size: number }
 /** How far a hand is from a bar, 1 when it is just too far to hold it. */
-export const handAt = (b: Bar, h: Hand): number => { const L = Math.max(1, len(b)), ux = (b.x1 - b.x0) / L, uy = (b.y1 - b.y0) / L, k = (h.x - b.x0) * ux + (h.y - b.y0) * uy, past = Math.max(0, -k, k - L), off = Math.abs((h.y - b.y0) * ux - (h.x - b.x0) * uy); return Math.max(off / (h.size * 0.12), past / (h.size * 0.5)); };
+export const handAt = (b: Bar, h: Hand): number => { const L = Math.max(1, len(b)), ux = (b.x1 - b.x0) / L, uy = (b.y1 - b.y0) / L, k = (h.x - b.x0) * ux + (h.y - b.y0) * uy, past = Math.max(0, -k, k - L), off = Math.abs((h.y - b.y0) * ux - (h.x - b.x0) * uy); return Math.max(off / (h.size * 0.18), past / (h.size * 0.5)); };
 /** Which end the hand is at: 0 or 1. Null when it is not held most of the time, or in the middle. */
 export const heldBy = (l: { b: Bar; h: Hand[] }[]): 0 | 1 | null => {
   let n = 0; const at = [0, 0]; for (const { b, h } of l) { const q = h.filter((x) => handAt(b, x) < 1).sort((p, r) => handAt(b, p) - handAt(b, r))[0]; if (!q) continue; n++; const u = ((q.x - b.x0) * (b.x1 - b.x0) + (q.y - b.y0) * (b.y1 - b.y0)) / len(b) ** 2; if (u < 0.35) at[0]++; if (u > 0.65) at[1]++; }
@@ -59,7 +59,7 @@ export const gripsAt = (m: Map<number, Hand[]>, i: number, step: number): Hand[]
 export const rim = (b: Bar, box: Box, last: boolean): [number, number] => { const x = (b.x0 + b.x1) / 2, y = (b.y0 + b.y1) / 2, s = last ? 1 : -1, ux = (b.x1 - b.x0) * s, uy = (b.y1 - b.y0) * s, to = (o: number, d: number, lo: number, hi: number) => (Math.abs(d) < 1e-6 ? Infinity : ((d > 0 ? hi : lo) - o) / d), k = Math.max(0.5, Math.min(to(x, ux, box[0], box[2]), to(y, uy, box[1], box[3]))); return [x + ux * k, y + uy * k]; };
 export const withEnd = (b: Bar, last: boolean, [x, y]: [number, number]): Bar => (last ? { ...b, x1: x, y1: y } : { ...b, x0: x, y0: y });
 export const holdOf = (s: Strip, len: number, hands: Hand[]): Hold | null => {
-  let best: (Hold & { off: number }) | null = null; for (const h of hands) { const k = (h.x - s.x) * s.ux + (h.y - s.y) * s.uy, off = Math.abs((h.y - s.y) * s.ux - (h.x - s.x) * s.uy); if (off < h.size * 0.12 && k > -len * 0.6 && k < OUT * CELL && (!best || off < best.off)) best = { k, size: h.size, off }; } return best;
+  let best: (Hold & { off: number }) | null = null; for (const h of hands) { const k = (h.x - s.x) * s.ux + (h.y - s.y) * s.uy, off = Math.abs((h.y - s.y) * s.ux - (h.x - s.x) * s.uy); if (off < h.size * 0.18 && k > -len * 0.6 && k < OUT * CELL && (!best || off < best.off)) best = { k, size: h.size, off }; } return best;
 };
 /**
  * The end near the hand that holds it. An elbow or a sleeve covers a stretch, and above the hand it goes on: a piece beyond
