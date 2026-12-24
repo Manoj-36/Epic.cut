@@ -35,8 +35,12 @@ export const file = path.join(process.env.EPIC_MEDIA || path.join(here, '../medi
 export const need = (again = false) => { if (again || !fs.existsSync(file)) make(file, path.join(here, '../media/b_gravel.mp4')); return file; };
 if (process.argv[1] === fileURLToPath(import.meta.url)) { need(process.argv.includes('--again')); console.log(file, fs.statSync(file).size); }
 /** The true outline as a file, on cells of `cell` pixels, for tests that need no model. */
-export const outline = async (dur = DUR, cell = 9, fps = 30) => {
+export const outline = async (dur = DUR, cell = 9, fps = 30, view = null) => {
   const { packCells, packMatte } = await import('../../src/engine/matte.ts'), pics = [], w = Math.ceil(690 / cell), h = Math.ceil(780 / cell);
   for (let k = 0; k <= dur * fps; k++) { const t = k / fps, q = pose(t), c = new Uint8Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) c[y * w + x] = Math.max(0, Math.min(255, (0.5 - inside(q, 15 + (x + 0.5) * cell, 280 + (y + 0.5) * cell) / (2 * cell)) * 255)); pics.push({ t, rect: [15, 280, w * cell, h * cell], w, h, bytes: packCells(c, w, h) }); }
+  // For a film that shows only the part `view` (left, top, width, height) of it, each outline cut close, as the ones that are found are.
+  if (view) return Buffer.from(await packMatte(view[2], view[3], pics.map((p) => { const q = pose(p.t), b = [1e9, 1e9, 0, 0]; for (const c of [...q.parts.map((c) => [Math.min(c[1], c[3]), Math.min(c[2], c[4]), Math.max(c[1], c[3]), Math.max(c[2], c[4]), Math.max(c[5], c[6])]), [q.head[0], q.head[1], q.head[0], q.head[1], q.head[3]]]) { b[0] = Math.min(b[0], c[0] - c[4]); b[1] = Math.min(b[1], c[1] - c[4]); b[2] = Math.max(b[2], c[2] + c[4]); b[3] = Math.max(b[3], c[3] + c[4]); }
+    const X = Math.floor(b[0]) - cell, Y = Math.floor(b[1]) - cell, n = Math.ceil((b[2] - b[0]) / cell) + 2, m = Math.ceil((b[3] - b[1]) / cell) + 2, k = new Uint8Array(n * m); for (let y = 0; y < m; y++) for (let x = 0; x < n; x++) k[y * n + x] = Math.max(0, Math.min(255, (0.5 - inside(q, X + (x + 0.5) * cell, Y + (y + 0.5) * cell) / (2 * cell)) * 255));
+    return { t: p.t, rect: [X - view[0], Y - view[1], n * cell, m * cell], w: n, h: m, bytes: packCells(k, n, m) }; })).arrayBuffer());
   return Buffer.from(await packMatte(W, H, pics).arrayBuffer());
 };
