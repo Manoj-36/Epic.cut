@@ -67,8 +67,8 @@ export default {
   /** The panels as a person uses them: pick, compare while holding, more settings, last used, favourites. */
   async panels(t) {
     const [a] = await imp(t, 'pic.jpg'), p = project([a], 360, 640), c = put(p, a, { dur: 3, fit: 'cover' }); await load(t, p); const phone = t.d.w < 700;
-    const inspect = (id) => t.ev(({ id, tab, phone }) => epic.set(phone ? { sel: [id], sheet: `i:${tab}`, inspect: tab } : { sel: [id], inspect: tab }), { id: c.id, tab: id, phone });
-    const press = (name) => t.ev((n) => { const b = [...document.querySelectorAll('.fx button')].find((x) => (x.getAttribute('aria-label') ?? x.title ?? '') === n || x.title === n || x.textContent.trim() === n); if (!b) return false; b.click(); return true; }, name);
+    const inspect = (id) => t.ev(({ id, tab, phone }) => epic.set(phone ? { sel: [id], sheet: `i:${tab}`, inspect: tab } : { sel: [id], inspect: tab, onClip: { effect: true, text: false }, ...({ filter: { panel: 'filters' }, effect: { panel: 'effects' } })[tab] }), { id: c.id, tab: id, phone }); // on a computer one chooses on the left
+    const press = (name) => t.ev((n) => { const b = [...document.querySelectorAll('.fx button, .fx-chosen button')].find((x) => (x.getAttribute('aria-label') ?? x.title ?? '') === n || x.title === n || x.textContent.trim() === n); if (!b) return false; b.click(); return true; }, name);
     const clip = () => t.ev((id) => structuredClone(epic.get().project.tracks[0].clips.find((x) => x.id === id)), c.id), seen = () => t.ev(async () => { await T.flush(); await new Promise((r) => setTimeout(r, 120)); return T.stat(await T.pixels(1, 90, 160), 90, 160).mean; });
     const before = await seen(); await inspect('filter'); await t.page.waitForSelector('.fx-tile'); t.check('a filter is picked', await press('Noir') && (await clip()).filter === 'noir'); const dark = await seen();
     const cmp = await t.page.$('.fx-compare'), box = await cmp.boundingBox(); await t.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await t.page.mouse.down(); const held = await seen(); await t.page.mouse.up(); const after = await seen();
