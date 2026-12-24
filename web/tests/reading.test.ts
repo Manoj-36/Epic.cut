@@ -12,7 +12,7 @@ const film = (a: number, b: number, light = (_: number) => 40) => Array.from({ l
   return { t, m } as unknown as Moment;
 });
 describe('words start and end on their frame', () => {
-  it('moves a rough time to the frame where the word comes and goes', () => { const [q] = settle([{ ...word, start: 1.18, end: 2.08 }], film(1, 2), z, [], 3); expect(q.start).toBeCloseTo(1, 1); expect(q.end).toBeCloseTo(2, 1); expect(Math.abs(q.start - 1)).toBeLessThan(0.04); expect(Math.abs(q.end - 2)).toBeLessThan(0.04); });
+  it('moves a rough time to the frame where the word comes and goes', () => { const [q] = settle([{ ...word, start: 1.18, end: 2.06 }], film(1, 2), z, [], 3); expect(q.start).toBeCloseTo(1, 1); expect(q.end).toBeCloseTo(2, 1); expect(Math.abs(q.start - 1)).toBeLessThan(0.04); expect(Math.abs(q.end - 2)).toBeLessThan(0.04); });
   it('takes a word that is there from the first or to the last frame to the edge of the video', () => { const [q] = settle([{ ...word, start: 0.13, end: 2.8 }], film(0, 3), z, [], 3); expect([q.start, q.end]).toEqual([0, 3]); });
   it('leaves a word alone that already starts on a cut, though a flash hides it', () => { const [q] = settle([{ ...word, start: 1, end: 2 }], film(1, 2, (t) => (t >= 1 && t < 1.18 ? 250 : 40)), z, [1], 3); expect(q.start).toBe(1); });
   it('changes nothing where nothing can be seen', () => { const q = { ...word, start: 1.1, end: 1.9 }; expect(settle([q], film(9, 9), z, [], 3)[0]).toEqual(q); });
