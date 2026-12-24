@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Spot } from '../src/core/follow.ts';
 import type { Body } from '../src/ai/track/lib/body-track.js';
 import type { Box } from '../src/ai/track/lib/track-common.js';
-import { Ride, boneAt, boneOf } from '../src/ai/track/ride.ts';
+import { Ride, boneAt, boneOf, skin } from '../src/ai/track/ride.ts';
 
 /** A standing person seen from behind, moved by `x`, `y`, `k` times as large. The left hand (15, 19) can be moved on its own. */
 const body = (x = 0, y = 0, k = 1, hand = 0, seen = 1): Body => {
@@ -27,5 +27,9 @@ describe('things marked on a person', () => {
   it('leaves a thing alone that has left the hand, and does not guess on for long at the end', () => {
     const l = run(() => 1, (i) => (i < 10 ? [-45 + i, 45, 20, 20, 0] : i > 20 && i < 30 ? [200, 45, 20, 20, 0] : null)); expect(l.get(15)).toBeNull(); expect(l.get(35)).toBeNull();
     expect(run(() => 1, (i) => (i < 20 ? [-45 + i, 45, 20, 20, 0] : null)).get(30)).toBeNull(); expect(run(() => 1, (i) => (i < 37 ? [-45 + i, 45, 20, 20, 0] : null)).get(40)).not.toBeNull();
+  });
+  it('knows a hand by its place, its size and the colour of skin', () => {
+    const b = body(), n = boneAt(b, 45, 46)!.n, of = (z: number) => new Ride(n, boneOf(b, n), [45 - z, 46 - z, 45 + z, 46 + z], 1).hand; expect(of(b.size * 0.1)).toBe(true); expect(of(b.size * 0.4)).toBe(false); expect(new Ride(3, boneOf(b, 3), [-5, 0, 5, 10], 1).hand).toBe(false);
+    const all = (...c: number[]) => skin([...c, 255], () => true); for (const c of [[224, 172, 142], [150, 100, 78], [86, 56, 42], [60, 36, 26]]) expect(all(...c)).toBe(1); for (const c of [[24, 27, 46], [110, 112, 60], [240, 240, 238], [90, 92, 96]]) expect(all(...c)).toBe(0);
   });
 });

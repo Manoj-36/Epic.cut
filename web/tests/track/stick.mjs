@@ -1,0 +1,39 @@
+// Made-up clips of somebody walking with a stick, whose ends are known: node stick.mjs [first seed] [how many] [code folder].
+// Grass, stones and shade behind it, a camera that shakes, an arm and a hand over it, moments when it is hidden behind the
+// body. The hand's place comes with the errors a body model makes. Prints the share of pictures in which each end is right.
+import { fileURLToPath } from 'node:url';
+const [from = '1', count = '6', code = fileURLToPath(new URL('../../', import.meta.url))] = process.argv.slice(2), S = await import(`${code}/src/ai/track/stick.ts`), { strip } = await import(`${code}/src/ai/track/bar.ts`);
+const W = 480, H = 854, N = 90, NEAR = 32; // 48 of 720
+const random = (s) => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const mix = (a, b, u) => a.map((v, i) => v + (b[i] - v) * u);
+const clip = (seed) => {
+  const r = random(seed * 977), GW = W + 160, GH = H + 160, ground = new Float32Array(GW * GH * 3), base = [[118, 104, 58], [96, 108, 56], [150, 126, 92]][seed % 3];
+  for (let i = 0; i < GW * GH; i++) { const n = (r() - 0.5) * 26; for (let c = 0; c < 3; c++) ground[3 * i + c] = base[c] + n; }
+  const stroke = (x, y, a, l, t, col) => { for (let k = 0; k < l; k += 0.5) { const X = x + Math.cos(a) * k, Y = y + Math.sin(a) * k; for (let g = -t; g <= t; g += 0.7) { const p = Math.round(X - Math.sin(a) * g), q = Math.round(Y + Math.cos(a) * g); if (p >= 0 && q >= 0 && p < GW && q < GH) for (let c = 0; c < 3; c++) ground[3 * (q * GW + p) + c] = ground[3 * (q * GW + p) + c] * 0.35 + col[c] * 0.65; } } };
+  for (let i = 0; i < 9000; i++) { const y = r() ** 0.8 * GH, u = 0.4 + y / GH, v = r(); stroke(r() * GW, y, -Math.PI / 2 + (r() - 0.5) * 1.3, (6 + r() * 22) * u, 0.4 + r() * 0.9 * u, base.map((c) => c * (0.5 + v * 1.1))); } // blades of grass
+  for (let i = 0; i < 40; i++) stroke(r() * GW, r() * GH, r() * 3, 5 + r() * 25, 2 + r() * 8, base.map((c) => c * (0.35 + r() * 0.9))); // stones
+  const wood = [[92, 70, 48], [150, 124, 92], [60, 46, 38]][(seed >> 1) % 3], cloth = [[24, 27, 46], [140, 40, 44], [70, 74, 78]][(seed >> 2) % 3], skin = [[150, 100, 78], [104, 70, 52], [206, 160, 134]][seed % 3], over = 6 + r() * 34, long = 230 + r() * 110, ph = [r() * 6, r() * 6, r() * 6], thick = 1.9 + r() * 1.1, hide = 40 + Math.floor(r() * 20), dir = r() < 0.5 ? -1 : 1, size = 200, low = r() < 0.4; // low: the arm hangs down, along the stick
+  const at = (n) => { const bx = W / 2 + Math.sin(n / 30 + ph[0]) * 40, by = 330 + Math.sin(n / 7 + ph[1]) * 6, a = Math.PI / 2 + Math.sin(n / 17 + ph[2]) * 0.22, hx = bx + dir * (62 + Math.sin(n / 11 + ph[1]) * 14), hy = by + (low ? 190 : 95) + Math.sin(n / 13) * 12, ux = Math.cos(a), uy = Math.sin(a), top = [hx - ux * over, hy - uy * over]; return { bx, by, hand: [hx, hy], stick: [top[0], top[1], top[0] + ux * long, top[1] + uy * long], elbow: low ? [hx - dir * 6, hy - 62] : [hx - dir * 14, hy + 48], away: n >= hide && n < hide + 9 }; };
+  const draw = (n) => {
+    const s = at(n), d = new Uint8ClampedArray(W * H * 4), sx = Math.round(80 + Math.sin(n / 5) * 9 + n * 0.5), sy = Math.round(80 + Math.cos(n / 4) * 7);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4, g = ((y + sy) * GW + x + sx) * 3; d[i] = ground[g]; d[i + 1] = ground[g + 1]; d[i + 2] = ground[g + 2]; d[i + 3] = 255; }
+    const limb = (x0, y0, x1, y1, t0, t1, col) => { const L = Math.hypot(x1 - x0, y1 - y0) || 1, ux = (x1 - x0) / L, uy = (y1 - y0) / L, m = Math.max(t0, t1) + 2; for (let y = Math.max(0, Math.floor(Math.min(y0, y1) - m)); y < Math.min(H, Math.max(y0, y1) + m); y++) for (let x = Math.max(0, Math.floor(Math.min(x0, x1) - m)); x < Math.min(W, Math.max(x0, x1) + m); x++) { const k = Math.max(0, Math.min(L, (x - x0) * ux + (y - y0) * uy)), u = t0 + ((t1 - t0) * k) / L + 0.5 - Math.hypot(x - x0 - ux * k, y - y0 - uy * k); if (u <= 0) continue; const i = (y * W + x) * 4, c = mix([d[i], d[i + 1], d[i + 2]], col.map((v) => v * (0.92 + 0.16 * Math.sin(k * 0.3))), Math.min(1, u)); d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; } };
+    const stick = () => limb(...s.stick, thick, thick * 1.15, wood), body = () => { const st = Math.sin(n / 4) * 26; limb(s.bx, s.by + 165, s.bx - 14 + st, s.by + 400, 25, 13, cloth); limb(s.bx, s.by + 165, s.bx + 14 - st, s.by + 400, 25, 13, cloth.map((v) => v * 0.8)); limb(s.bx, s.by, s.bx, s.by + 160, 40, 34, cloth); limb(s.bx, s.by - 62, s.bx, s.by - 40, 24, 22, [40, 32, 30]); };
+    if (s.away) { stick(); limb(s.bx + dir * 20, s.by + 60, s.stick[2], s.stick[3], 34, 34, cloth); body(); } else { body(); stick(); limb(s.bx + dir * 36, s.by + 10, ...s.elbow, 14, 11, cloth); limb(...s.elbow, ...s.hand, 11, 8, cloth); limb(s.hand[0] - 3, s.hand[1] - 2, s.hand[0] + 3, s.hand[1] + 2, 8, 8, skin); }
+    return { w: W, h: H, d };
+  };
+  const e = random(seed + 5), hands = new Map(); for (let n = 0; n < N; n += 3) { const s = at(n); hands.set(n, e() < 0.12 ? [] : [{ x: s.hand[0] + (e() - 0.5) * 24, y: s.hand[1] + (e() - 0.5) * 24, size, way: Math.atan2(s.elbow[1] - s.hand[1], s.elbow[0] - s.hand[0]) }]); }
+  return { at, draw, hands };
+};
+const all = [0, 0, 0, 0, 0, 0];
+for (let q = +from; q < +from + +count; q++) {
+  const { at, draw, hands } = clip(q), s = at(0).stick, u = 6 / Math.hypot(s[2] - s[0], s[3] - s[1]), first = S.stickAt(draw(0), [s[0] + (s[2] - s[0]) * u, s[1] + (s[3] - s[1]) * u], [s[2] - (s[2] - s[0]) * u, s[3] - (s[3] - s[1]) * u]); if (process.env.SHOW) { const fs = await import('node:fs'); fs.writeFileSync(process.env.SHOW, Buffer.from(draw(0).d.buffer)); break; }
+  if (!first) { console.log(q, 'no line at the mark'); for (let n = 2; n < N; n += 2) if (!at(n).away) all[0]++; continue; }
+  const looks = [{ i: 0, bars: [first] }]; for (let n = 3; n < N; n += 3) looks.push(S.look(draw(n), first, n)); const g = S.guide(first, S.gripped ? looks.map((l) => S.gripped(l, hands.get(l.i))) : looks, W, 1 / 30), near = [], got = [], strips = [[], []];
+  const held = S.heldBy(looks.flatMap(({ i }) => { const b = g(i)?.at; return b ? [{ b, h: hands.get(i) }] : []; })), box = [Math.min(s[0], s[2]) - 6, s[1], Math.max(s[0], s[2]) + 6, s[3]];
+  for (let n = 0; n < N; n += 2) { const p = draw(n), w = g(n), b = w && (S.place(p, w, first.thick) ?? (w.room <= 6 ? w.at : null)); near.push(n); got.push(b); for (const m of [0, 1]) { const x = b && strip(p, b, !!m); strips[m].push(x ? { s: x, hold: held === m ? S.holdOf(x, Math.hypot(b.x1 - b.x0, b.y1 - b.y0), S.gripsAt(hands, n, 3)) : null } : null); } }
+  for (const m of [0, 1]) { const mark = S.rim(first, box, !!m), l = held === m ? S.heldEnd(strips[m], 1 / 15, mark) : S.freeEnd ? S.freeEnd(strips[m].map((x) => x && x.s), 1 / 15, mark) : []; for (const [j, e] of l.entries()) if (got[j] && e) got[j] = S.withEnd(got[j], !!m, e); }
+  const c = S.calm(got, 3), t = [0, 0, 0, 0, 0, 0]; near.forEach((n, j) => { const a = at(n), b = c[j]; if (a.away) { t[4]++; if (b) t[5]++; return; } t[0]++; if (!b) return; const e = b.y0 < b.y1 ? [b.x0, b.y0, b.x1, b.y1] : [b.x1, b.y1, b.x0, b.y0], x = a.stick, L = Math.hypot(x[2] - x[0], x[3] - x[1]), off = Math.abs(((e[0] + e[2]) / 2 - x[0]) * (x[3] - x[1]) - ((e[1] + e[3]) / 2 - x[1]) * (x[2] - x[0])) / L; if (off < 10) t[1]++; if (Math.hypot(e[0] - x[0], e[1] - x[1]) <= NEAR) t[2]++; if (Math.hypot(e[2] - x[2], e[3] - x[3]) <= NEAR) t[3]++; });
+  t.forEach((v, i) => { all[i] += v; }); const f = (i) => ((100 * t[i]) / t[0]).toFixed(0); console.log(`${q}: line ${f(1)} upper ${f(2)} lower ${f(3)} shown while hidden ${t[5]} of ${t[4]}, held ${held}`);
+}
+const f = (i) => ((100 * all[i]) / all[0]).toFixed(1); console.log(`all ${all[0]} pictures: line ${f(1)} upper ${f(2)} lower ${f(3)}, shown while hidden ${all[5]} of ${all[4]}`);

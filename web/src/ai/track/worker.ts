@@ -21,8 +21,8 @@ import { Cutout } from './lib/cutout.js';
 import { Close, type Stretch, type View, Reader, plan } from './reader.ts';
 import { PointTracker, betterSpot, gripOf } from './point.ts';
 import { followThing, frameTaps, shapeOf } from './thing.ts';
-import { type Hand as Grip, between, calm, gripped, gripsAt, guide, handAt, heldBy, heldEnd, holdOf, look, place as exact, rim, spotsOf, stickAt, tipAt, withEnd } from './stick.ts';
-import { type Bar, type Look, type Pic, strip } from './bar.ts';
+import { type Hand as Grip, type Hold, between, calm, freeEnd, gripped, gripsAt, guide, handAt, heldBy, heldEnd, holdOf, look, place as exact, rim, spotsOf, stickAt, tipAt, withEnd } from './stick.ts';
+import { type Bar, type Look, type Pic, type Strip, strip } from './bar.ts';
 import { bodySpots, faceSpots, steady } from './spots.ts';
 import { HANDS, Ride, boneAt, boneOf, skin } from './ride.ts';
 declare const self: DedicatedWorkerGlobalScope;
@@ -126,12 +126,12 @@ const track = async (m: Extract<ToTrack, { type: 'track' }>): Promise<{ found: F
     }
     if (!first) return false; const g = guide(first, looks.map((x) => gripped(x, hands.get(x.i) ?? [])), r1.w, pace), got: (Bar | null)[] = new Array(n).fill(null), near = steps.filter((i) => i % m.effort.every === 0 || i === n - 1);
     // The end near the hand that holds it is looked for beyond the arm.
-    const held = heldBy(looks.flatMap(({ i }) => { const b = g(i)?.at, h = hands.get(i); return b && h ? [{ b, h }] : []; })), strips: Parameters<typeof heldEnd>[0] = [];
+    const held = heldBy(looks.flatMap(({ i }) => { const b = g(i)?.at, h = hands.get(i); return b && h ? [{ b, h }] : []; })), strips: ({ s: Strip; hold: Hold | null } | null)[][] = [[], []];
     for await (const p of run(use(near.map(no)))) {
       const w = g(p.i), b = w && (exact(pic(p), w, first.thick) ?? (w.room <= 6 ? w.at : null)); if (b) got[Math.abs(p.i - q.i)] = b;
-      if (held !== null) { const s = b && strip(pic(p), b, held === 1); strips.push(s && b ? { s, hold: holdOf(s, Math.hypot(b.x1 - b.x0, b.y1 - b.y0), gripsAt(hands, p.i, every)) } : null); } tick();
+      for (const n of [0, 1]) { const s = b && strip(pic(p), b, !!n); strips[n].push(s && b ? { s, hold: held === n ? holdOf(s, Math.hypot(b.x1 - b.x0, b.y1 - b.y0), gripsAt(hands, p.i, every)) : null } : null); } tick();
     }
-    if (held !== null) for (const [j, e] of heldEnd(strips, m.effort.every * pace, rimOf(first, held === 1, r1.k)).entries()) { const b = got[near[j]]; if (b && e) got[near[j]] = withEnd(b, held === 1, e); }
+    for (const n of [0, 1]) { const mark = rimOf(first, !!n, r1.k), way = m.effort.every * pace, l = held === n ? heldEnd(strips[n], way, mark) : freeEnd(strips[n].map((x) => x && x.s), way, mark); for (const [j, e] of l.entries()) { const b = got[near[j]]; if (b && e) got[near[j]] = withEnd(b, !!n, e); } }
     for (let k = 1; k < near.length; k++) { const x = got[near[k - 1]], y = got[near[k]]; if (x && y) for (let i = near[k - 1] + 1; i < near[k]; i++) got[i] = between(x, y, (i - near[k - 1]) / (near[k] - near[k - 1])); }
     const o = spotsOf(calm(got, Math.max(2, Math.round(0.17 / pace))), first, r1.k, q.box); for (let i = 0; i < n; i++) { const j = no(i) - a; l[j] = o.object[i]; upper[j] = o.upper[i]; lower[j] = o.lower[i]; } return true;
   };

@@ -23,12 +23,14 @@ export const stickAt = (p: Pic, a: [number, number], b: [number, number]): Bar |
  */
 export const tipAt = (p: Pic, x: number, y: number): { bar: Bar; last: boolean } | null => {
   const long = Math.max(40, p.w * 0.12); let best: { bar: Bar; last: boolean } | null = null, top = 0;
-  for (const b of once([4, 6].flatMap((thick) => bars(p, { thick, long, most: 40 })))) {
-    const q = snap(p, b, b.thick, 4) ?? b, L = len(q); if (L < long || q.score < L * 0.5) continue;
+  const all = once([4, 6].flatMap((thick) => bars(p, { thick, long, most: 40 }))), much = Math.max(long * 0.6, ...all.map((b) => b.score * 0.4)); // speckled ground is full of short lines
+  for (const b of all) {
+    const q = snap(p, b, b.thick, 4) ?? b, L = len(q); if (L < long || q.score < Math.max(much, L * 0.5)) continue;
     for (const last of [false, true]) {
       const s = last ? 1 : -1, ex = last ? q.x1 : q.x0, ey = last ? q.y1 : q.y0, ux = ((q.x1 - q.x0) / L) * s, uy = ((q.y1 - q.y0) / L) * s, k = (x - ex) * ux + (y - ey) * uy, side = Math.abs((y - ey) * ux - (x - ex) * uy);
-      if (k < -12 || k > OUT * CELL * 0.6 || side > 6 + Math.max(0, k) * 0.07) continue;
-      if (k > 12) { const c = strip(p, q, last).is.slice(IN + Math.round(k / CELL) - 7, IN + Math.round(k / CELL)); if (c.reduce((a, v) => a + v, 0) < c.length * 0.35) continue; }
+      if (k < -Math.min(36, Math.max(12, L * 0.13)) || k > OUT * CELL * 0.85 || side > 6 + Math.max(0, k) * 0.07) continue;
+      const c = strip(p, q, last).is, at = IN + Math.round(k / CELL), some = (m: number, n: number) => c.slice(m, n).reduce((a, v) => a + v, 0) / (n - m); if (k > 12 && some(at - 7, at) < 0.35) continue;
+      if (some(at + 6, at + 18) > 0.75) continue; // it goes on there: not its end
       const v = q.score * (1 - side / 20) * (1 - Math.abs(k) / 200); if (v > top) { top = v; best = { bar: q, last }; }
     }
   }
