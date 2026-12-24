@@ -6,9 +6,9 @@
 /** From this enlargement on the drawing changes over, up to the second it is there in full. Below, nothing costs more than before. */
 export const NEAR = [1.15, 1.45] as const;
 export const nearness = (grown: number) => { const x = Math.min(1, Math.max(0, (grown - NEAR[0]) / (NEAR[1] - NEAR[0]))); return x * x * (3 - 2 * x); };
-/** How much steeper, by how far apart the four points are: faint edges need more, and strong ones, as in grass and gravel, would drift
- *  away from the real picture with more. Measured on real clips (docs/effects-from-videos.md). */
-const STEEP = '(.27+1.2*exp(-nearL(hi-lo)/.078))';
+/** How much steeper, by how far apart the four points are: faint edges need more, strong ones, as in grass and gravel, would drift away
+ *  from the real picture with more, and what is fainter than the noise of a camera is left. Measured on real clips (docs/effects-from-videos.md). */
+const STEEP = '(.35+1.5*exp(-g/.118)*(1.-exp(-g*g*1810.)))';
 
 const near = `uniform float u_near;
 vec4 nearRead(sampler2D t,ivec2 p,ivec2 m){ return texelFetch(t,clamp(p,ivec2(0),m),0); }
@@ -22,11 +22,11 @@ vec4 near(sampler2D t,vec2 q){
   vec4 w=vec4((1.-f.x)*(1.-f.y),f.x*(1.-f.y),(1.-f.x)*f.y,f.x*f.y);
   vec2 x=w.x*nearQ(l[2],l[3],l[4])+w.y*nearQ(l[3],l[4],l[5])+w.z*nearQ(l[6],l[7],l[8])+w.w*nearQ(l[7],l[8],l[9]);
   vec2 y=w.x*nearQ(l[0],l[3],l[7])+w.y*nearQ(l[1],l[4],l[8])+w.z*nearQ(l[3],l[7],l[10])+w.w*nearQ(l[4],l[8],l[11]);
-  vec2 d=vec2(x.x,y.x); float n=length(d),e=(x.y+y.y)*.5; e*=e; if(n<.002){ d=vec2(1,0); e=0.; } else d/=n;
+  vec2 d=vec2(x.x,y.x); float n=length(d),e=(x.y+y.y)*.5; e*=e*.5; if(n<.002){ d=vec2(1,0); e=0.; } else d/=n;
   vec2 s=vec2(1.+(1./max(abs(d.x),abs(d.y))-1.)*e,1.-.5*e); float lob=.5-.29*e,far=1./lob;
   vec4 a=vec4(0),b=vec4(0); float A=0.,B=0.;
   for(int i=0;i<12;i++){ vec2 o=vec2(k[i])-f,v=vec2(dot(o,d),dot(o,vec2(-d.y,d.x)))*s; float r=min(dot(v,v),far),u=.4*r-1.,z=lob*r-1.; u=(1.5625*u*u-.5625)*z*z; a+=c[i]*u; A+=u; z=exp(-dot(o,o)); b+=c[i]*z; B+=z; }
-  a/=A; b/=B; vec4 lo=min(min(c[3],c[4]),min(c[7],c[8])),hi=max(max(c[3],c[4]),max(c[7],c[8]));
+  a/=A; b/=B; vec4 lo=min(min(c[3],c[4]),min(c[7],c[8])),hi=max(max(c[3],c[4]),max(c[7],c[8])); float g=nearL(hi-lo);
   return mix(texture(t,q),clamp(a+(a-b)*${STEEP},lo,hi),u_near);
 }
 void main(){`;

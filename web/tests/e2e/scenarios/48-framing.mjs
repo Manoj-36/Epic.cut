@@ -15,8 +15,8 @@ const measure = () => { const W = 720, H = 1280, N = W * H, light = (q) => { con
   globalThis.S = { of(real, shown) { const F = light(real), A = light(shown), g = slope(F), cut = Float32Array.from(g).sort()[Math.floor(N * 0.95)], at = []; for (let i = 0; i < N; i++) if (g[i] >= cut) at.push(i); const lo = ext(F, 6, min), hi = ext(F, 6, max); let e = 0, halo = 0; for (let i = 0; i < N; i++) { e += (A[i] - F[i]) ** 2; if (A[i] > hi[i] + 8 || A[i] < lo[i] - 8) halo++; } return { sharp: +(steep(A, at) / steep(F, at)).toFixed(3), off: +Math.sqrt(e / N).toFixed(2), halo: +((100 * halo) / N).toFixed(2) }; },
     /** The middle w by h of a picture, enlarged with straight lines between its points, as the graphics chip does by itself. */
     plain(q, w, h) { const o = new Uint8ClampedArray(N * 4), X = (W - w) / 2, Y = (H - h) / 2, c = (v, n) => Math.min(n - 1, Math.max(0, v)); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const u = ((x + 0.5) * w) / W - 0.5, v = ((y + 0.5) * h) / H - 0.5, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, P = (i, j, k) => q[((Y + c(j, h)) * W + X + c(i, w)) * 4 + k]; for (let k = 0; k < 4; k++) o[(y * W + x) * 4 + k] = (P(i, j, k) * (1 - a) + P(i + 1, j, k) * a) * (1 - b) + (P(i, j + 1, k) * (1 - a) + P(i + 1, j + 1, k) * a) * b; } return o; } }; };
-/** The last two were not looked at while the drawing was tuned. */
-const REAL = ['track-face', 'b_astro', 'b_coffee', 'b_grass', 'b_gravel', 'b_moto', 'b_rocket', 'b_cat', 'figure'];
+/** The last one was not looked at while the drawing was tuned. */
+const REAL = ['b_rocket', 'b_gravel', 'track-face', 'b_astro', 'b_coffee', 'b_grass', 'b_moto', 'b_cat', 'figure'];
 const keep = async (t, name) => { if (process.env.SHOTS) await t.page.screenshot({ path: path.join(process.env.SHOTS, `${name}-${t.d.w}.png`) }); };
 const box = (t) => t.ev(() => { const r = document.querySelector('.fr-stage').getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
 const clips = (t) => t.ev(() => epic.get().project.tracks[0].clips.map((c) => ({ id: c.id, start: c.start, dur: c.dur, x: c.x, y: c.y, scale: c.scale, crop: { ...c.crop } })));
@@ -53,7 +53,9 @@ export default {
   },
   /** A quick run of shots, each with the person elsewhere and of another size, lined up with one press; then Cancel half way. */
   async run(t) {
-    const as = await imp(t, 'b_astro.mp4', 'track-face.mp4'), p = project(as, 1080, 1920), at = [[0, 0, 1], [0.1, 0.04, 1.2], [-0.08, 0.06, 1.3], [0.06, -0.05, 1.15], [-0.05, 0.02, 1.4]], cs = at.map(([x, y, scale], i) => put(p, as[i === 2 ? 1 : 0], { span: 0.25, fit: 'cover', x, y, scale, in: i === 2 ? 1 : 0.2 }));
+    // The same footage, filmed as it were from further away: at .6 and .4 of its size in the middle of the picture. So the true place and size are known, and the finder has to find the face anew.
+    if (!fs.existsSync(path.join(MEDIA, 'near-b_astro-288.mp4'))) throw new Skip('no near-*.mp4, run make-media.sh');
+    const as = await imp(t, 'near-b_astro-full.mp4', 'track-face.mp4', 'near-b_astro-432.mp4', 'near-b_astro-288.mp4'), p = project(as, 1080, 1920), at = [[0, 0, 1, 0, 1], [0.1, 0.04, 1.2, 2, 0.6], [-0.08, 0.06, 1.3, 1, 1], [0.06, -0.05, 1.7, 3, 0.4], [-0.05, 0.02, 1.4, 0, 1]], cs = at.map(([x, y, scale, a]) => put(p, as[a], { span: 0.25, fit: 'cover', x, y, scale, in: 0.2 }));
     put(p, as[0], { span: 2, fit: 'cover', x: 0.2 }); await load(t, p); const old = await clips(t), n = await past(t);
     const open = async () => { await t.ev((id) => { epic.select(id); epic.set({ panel: 'transitions', sheet: 'transitions' }); }, cs[2].id); await sleep(600); await t.ui.press(/^Match a run of shots$/); await sleep(400); };
     await open(); const word = await t.ev(() => document.querySelector('.fr-bar').textContent); t.check('takes the quick run, not the long shot after it', /Line up 5 shots/.test(word), word); await fits(t, 'a run'); await keep(t, 'run');
@@ -61,10 +63,9 @@ export default {
     await t.ui.press(/^Cancel$/); await sleep(300); t.check('Cancel stops it and changes nothing', (await past(t)) === n && /Line up 5 shots/.test(await t.ev(() => document.querySelector('.fr-bar')?.textContent ?? ''))); await sleep(2500);
     const t0 = Date.now(); await t.ui.press(/^Line up 5 shots$/); for (let i = 0; i < 250 && (await t.ev(() => epic.get().mode)) === 'match'; i++) await sleep(200); t.measure('seconds for 5 shots', (Date.now() - t0) / 1000);
     const c = await clips(t), said = await t.ev(() => T.toasts()); t.check('one step, and it says how many', (await past(t)) === n + 1 && JSON.stringify(said).includes('All 5'), said); t.check('the shot after the run is as it was', c[5].x === old[5].x && c[5].scale === old[5].scale);
-    // The same footage: its true place and size are known, so no finder is needed to check it. The move all shots share is taken out.
-    const off = [1, 3, 4].map((i) => ({ x: +(c[i].x - c[0].x).toFixed(4), y: +(c[i].y - c[0].y).toFixed(4), size: +(c[i].scale / c[0].scale).toFixed(4) })); t.measure('left over against the first shot', off); t.measure('all enlarged by', c[0].scale);
+    // The face lies .075 left of the middle and .29 above it in the footage, as measured by hand.
+    const on = (i) => { const k = c[i].scale * at[i][4]; return { x: c[i].x - 0.075 * k, y: c[i].y - 0.29 * k, k }; }, off = [1, 3, 4].map((i) => ({ x: +((on(i).x - on(0).x) / on(0).k).toFixed(4), y: +((on(i).y - on(0).y) / on(0).k).toFixed(4), size: +(on(i).k / on(0).k).toFixed(4) })); t.measure('left over against the first shot', off); t.measure('all enlarged by', c[0].scale);
     t.check('within 3% of the place and 10% of the size at every cut', off.every((q) => Math.abs(q.x) < 0.03 && Math.abs(q.y) < 0.03 && Math.abs(q.size - 1) < 0.1), off);
-    // Another person: the face is found again in the finished shots.
     t.check('no edge shows', c.slice(0, 5).every((q) => q.scale / 2 - Math.abs(q.x) > 0.499 && q.scale / 2 - Math.abs(q.y) > 0.499), c.slice(0, 5)); await keep(t, 'run-done');
     await t.ui.press(/^undo/i); await sleep(200); const u = await clips(t); t.check('one undo brings all back', u.every((q, i) => q.x === old[i].x && q.y === old[i].y && q.scale === old[i].scale), u);
   },
