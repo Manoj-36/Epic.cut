@@ -6,6 +6,7 @@ import { usePhone } from '../../phone.ts';
 import { ALSO } from '../../../core/catalog.ts';
 import { mainTrack } from '../../../core/model.ts';
 import { useStore } from '../../store.ts';
+import { useLoop } from './loops.ts';
 import { takeSample, usePreview } from './preview.ts';
 import type { Kind } from './preview.worker.ts';
 import '../fx.css';
@@ -29,7 +30,7 @@ const useRecent = (kind: Kind) => {
 
 const FxTile = ({ kind, item, on, star, onPick }: { kind: Kind; item: Item; on: boolean; star: boolean; onPick: () => void }) => {
   const cv = useRef<HTMLCanvasElement>(null), [over, setOver] = useState(false);
-  usePreview(cv, kind, item.id, over || on);
+  const ready = useLoop(cv, kind, item.id, over || on); usePreview(cv, kind, ready ? '' : item.id, over || on);
   return (
     <button type="button" className={`tile fx-tile${on ? ' on' : ''}`} aria-pressed={on} onClick={onPick} title={item.name}
       onPointerEnter={(e) => { if (e.pointerType === 'mouse') setOver(true); }} onPointerLeave={() => setOver(false)}>

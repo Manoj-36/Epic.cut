@@ -7,7 +7,7 @@ import { appBase } from '../../player.ts';
 import { get, player, primary } from '../../store.ts';
 import type { Ask, Kind } from './preview.worker.ts';
 
-const PX = 176;
+const PX = 176, TW = 160, TH = 200; // the tiles of effects, filters and transitions stand upright, 4 by 5
 let worker: Worker | null = null, n = 1, idle = 0, sample = 'art', dead = false, epoch = 0;
 const waiting = new Map<number, (b: ImageBitmap | null) => void>();
 const kept = new Map<string, ImageBitmap>();
@@ -72,7 +72,7 @@ export const usePreview = (ref: RefObject<HTMLCanvasElement | null>, kind: Kind,
     const cv = ref.current;
     if (!cv || !id) return;
     let on = true, playing = 0;
-    const [rw, rh] = template ? template.ratio.split(':').map(Number) : [1, 1], wide = Math.min(1.5, Math.max(1, rw / rh)), w = Math.round(PX * wide), h = Math.round((w * rh) / rw);
+    const [rw, rh] = template ? template.ratio.split(':').map(Number) : [1, 1], wide = Math.min(1.5, Math.max(1, rw / rh)), w = template ? Math.round(PX * wide) : TW, h = template ? Math.round((w * rh) / rw) : TH;
     const show = (b: ImageBitmap | null) => { if (!b || !on) return; if (cv.width !== b.width || cv.height !== b.height) { cv.width = b.width; cv.height = b.height; } cv.getContext('2d')!.drawImage(b, 0, 0); cv.dataset.ok = '1'; };
     const key = `${kind}|${id}`, still = kind === 'transition' ? 0.46 : kind === 'template' ? Math.min(template!.duration * 0.42, 1.2) : MOMENT[id] ?? 1.3;
     const poster = async () => {

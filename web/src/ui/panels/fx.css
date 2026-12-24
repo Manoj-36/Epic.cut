@@ -5,7 +5,8 @@
 .fx-find:focus-within { box-shadow: inset 0 0 0 1px var(--line2); } .fx-find input::-webkit-search-cancel-button { filter: invert(.7); }
 .fx-chips .chips button { height: 34px; border-radius: 17px; }
 .fx-tile .tile-pic canvas { opacity: 0; transition: opacity .15s; } .fx-tile .tile-pic canvas[data-ok] { opacity: 1; }
-.fx-tile { touch-action: manipulation; content-visibility: auto; contain-intrinsic-size: 84px 108px; }
+.fx-grid .tile-pic { aspect-ratio: 4 / 5; }
+.fx-tile { touch-action: manipulation; content-visibility: auto; contain-intrinsic-size: 84px 129px; }
 .fx-star { position: absolute; top: 5px; right: 5px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--veil); color: var(--star); } .fx-star .i { fill: currentColor; }
 .fx-none { color: var(--faint); }
 .fx-note { color: var(--dim); padding: 14px 4px; text-align: center; }
