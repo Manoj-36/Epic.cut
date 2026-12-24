@@ -29,9 +29,9 @@ export default {
   },
   async match(t) {
     const as = await imp(t, 'b_coffee.mp4'), p = project(as, 1080, 1920), a = put(p, as[0], { span: 2, still: true, fit: 'cover' }), b = put(p, as[0], { span: 2, still: true, fit: 'cover', x: 0.2, y: -0.1, scale: 1.25 }); await load(t, p); void a;
-    const apart = () => t.ev(async () => T.diff(await T.pixels(1.9, 270, 480), await T.pixels(2.1, 270, 480))), before = await apart();
+    const apart = () => t.ev(async () => { const at = epic.get().project.tracks[0].clips[1].start; return T.diff(await T.pixels(at - 0.05, 270, 480), await T.pixels(at + 0.05, 270, 480)); }), before = await apart();
     await t.ev((id) => { epic.select(id); epic.set({ panel: 'transitions', sheet: 'transitions' }); }, b.id); await sleep(600); await t.ui.press(/^Match the two shots$/); await sleep(500); t.check('the tool opens', (await t.ev(() => epic.get().mode)) === 'match', await t.ev(() => [T.toasts(), epic.get().sel, epic.get().project.tracks[0].clips.map((c) => [c.kind, c.start, c.dur])])); await keep(t, 'match-start'); await fits(t, 'match'); const n = await past(t), r = await box(t), v = (await clips(t))[1];
-    const cx = r.x + r.w * 0.6, cy = r.y + r.h * 0.4; await slide(t, 'Size of the next shot', 0.8); await sleep(150);
+    const cx = r.x + r.w * 0.6, cy = r.y + r.h * 0.4; await slide(t, 'Next shot size', 0.8); await sleep(150);
     await t.ui.drag(cx, cy, cx - v.x * 0.8 * r.w, cy - v.y * 0.8 * r.h); await sleep(300); await keep(t, 'match-end'); t.check('nothing is written before Done', (await past(t)) === n);
     await t.ui.press(/^Done$/); await sleep(400); const c = (await clips(t))[1], after = await apart(); t.measure('difference across the cut, before and after', [before, after]);
     t.check('the subject keeps its place within 1% and its size', Math.abs(c.x) < 0.01 && Math.abs(c.y) < 0.01 && Math.abs(c.scale - 1) < 0.01, c); t.check('the picture stands still across the cut', after < before * 0.25, [before, after]); t.check('one step', (await past(t)) === n + 1);
@@ -40,7 +40,7 @@ export default {
   /** The person is found by itself in both pictures. */
   async matchFace(t) {
     const as = await imp(t, 'b_astro.mp4'), p = project(as, 1080, 1920), b = (put(p, as[0], { span: 1, still: true, fit: 'cover' }), put(p, as[0], { span: 1, still: true, fit: 'cover', x: 0.12, y: 0.05, scale: 1.2 })); await load(t, p);
-    await t.ev((id) => { epic.select(id); epic.set({ panel: 'transitions', sheet: 'transitions' }); }, b.id); await sleep(600); await t.ui.press(/^Match the two shots$/); await sleep(300); await t.ui.press(/^Find the person$/);
+    await t.ev((id) => { epic.select(id); epic.set({ panel: 'transitions', sheet: 'transitions' }); }, b.id); await sleep(600); await t.ui.press(/^Match the two shots$/); await sleep(300); await t.ui.press(/^Find person$/);
     for (let i = 0; i < 100 && (await t.ev(() => /Looking/.test(document.querySelector('.fr-bar')?.textContent ?? ''))); i++) await sleep(300); await keep(t, 'match-face'); await t.ui.press(/^Done$/); await sleep(300); const c = (await clips(t))[1];
     t.measure('left over after finding', c); t.check('within 3% of the place and 10% of the size', Math.abs(c.x) < 0.03 && Math.abs(c.y) < 0.03 && Math.abs(c.scale - 1) < 0.1, [c, await t.ev(() => T.toasts())]);
   },

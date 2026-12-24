@@ -20,7 +20,7 @@ How it works
 - `core/pieces.ts` `p-details`: a letter is a square of the picture until its turn, then the letter, at once.
 - `core/framing.ts`: a close-up is a crop, a matched cut a move and a scale. Nothing is drawn anew, so both cost nothing on a phone and can be changed later by hand. `ui/stage/framing.ts` holds the entered values; the project is written only at Done, as one step to undo.
 - Sharpness: pixels of the file for one of the project. Below .6 the bar says the close-up gets soft and how close stays sharp, below .35 that it will look blurred, and when not even 1.5 times stays sharp that the video is too small.
-- "Find the person" uses the face and body finder of tracking, in both pictures, and lays the largest over each other. It only proposes; dragging goes on from there.
+- "Find person" uses the face and body finder of tracking, in both pictures, and lays the largest over each other. It only proposes; dragging goes on from there.
 
 Limits: a matched cut can uncover an edge of the next shot; the bar says so, and making it a little larger covers it. A close-up of a moving thing does not follow it; use Follow for that. The effects are drawn on the clip's own picture, so a clip that is cropped by the shape of the project loses the same part of the layout.
 

@@ -2,7 +2,7 @@
 // The bodies follow the same rules as FX in shaders.ts. Lengths count in widths of the picture, so a square is a square in every shape.
 
 /** What the sign is made of: a quarter of it, from the middle outwards, as numbers whose bits are the squares of a row. */
-const SIGN = [0b101011, 0b010110, 0b101101, 0b110011, 0b011110, 0b001001];
+const SIGN = [0b101011, 0b010111, 0b101110, 0b011100, 0b111000, 0b110000];
 /** The pieces the layouts share. bx: a box with sharp but smooth edges, dg: one of the digits 1 to 9, 3 by 5 squares. */
 export const LAYOUT_LIB: [string, string][] = [
   ['bx', 'float bx(vec2 q,vec2 a,vec2 b,float e){ vec2 v=clamp((q-a)/e+.5,0.,1.)*clamp((b-q)/e+.5,0.,1.); return v.x*v.y; }'],
@@ -25,9 +25,9 @@ a=mix(a,mix(u_c1,u_c2,.62),clamp(max(num,da*.8*(1.-got)),0.,1.)); a=mix(a,u_c2,i
 export const LAYOUTS: Record<string, string> = {
   detailrow: row(false),
   detailcurve: row(true),
-  // The squares come from the middle outwards in a third of a second, each at once, and then stand.
+  // It stands from the first picture on, as after a cut: checks inside, solid at the rim.
   squaresign: `float e=1./u_res.x,g=.034*u_sz*min(1.,1.9/asp); vec2 q=vec2(p.x-.5,(p.y-.5)/asp),o=abs(q/g); vec2 i=vec2(floor(o.x+.5),floor(o.y)); vec3 a=u_c2*u_two;
 vec2 v=vec2(p.x-.5,(p.y-.5)/asp)/.073,d=(fract(v)-.5)*.073; a=mix(a,mix(u_c2,vec3(.25),.75),1.-smoothstep(.0016,.0016+e,length(d)));
-if(i.x<6.&&i.y<6.){ int r=int(i.y),b=${SIGN.map((n, j) => (j < 5 ? `r==${j}?${n}:` : n)).join('')}; if(((b>>(5-int(i.x)))&1)==1&&t*30.+.5>=floor((i.x+i.y)*.9)) a=u_c1; }
+if(i.x<6.&&i.y<6.){ int r=int(i.y),b=${SIGN.map((n, j) => (j < 5 ? `r==${j}?${n}:` : n)).join('')}; if(((b>>(5-int(i.x)))&1)==1) a=u_c1; }
 s=mix(s,vec4(a,1),min(1.,k*8.));`,
 };

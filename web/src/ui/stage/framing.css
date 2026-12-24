@@ -5,4 +5,4 @@
 .phone .fr-bar .chips button { padding: 0 11px; } .fx-match { margin: 0 0 10px; } .fx-match .btn { width: 100%; }
 /* On a phone the picture needs the room of the timeline while a shot is framed. */
 .phone:has(.fr-bar) { grid-template: "top" 52px "mid" minmax(0, 1fr) "bar" 0 "time" 0 "dock" auto / minmax(0, 1fr); } .phone:has(.fr-bar) :is(.transport, .time) { visibility: hidden; overflow: hidden; height: 0; min-height: 0; padding: 0; }
-@media (orientation: landscape) and (max-height: 500px) { .phone:has(.fr-bar) { grid-template: "top top" 44px "mid dock" minmax(0, 1fr) "bar dock" 0 "time dock" 0 / minmax(0, 1fr) minmax(300px, 46%); } .phone .dock.fr { overflow-y: auto; } }
+@media (max-height: 520px) and (orientation: landscape) { .phone:has(.fr-bar) { grid-template: "top top" 44px "mid dock" minmax(0, 1fr) "bar dock" 0 "time dock" 0 / minmax(0, 1fr) minmax(300px, 46%); } .phone .dock.fr { overflow-y: auto; } }

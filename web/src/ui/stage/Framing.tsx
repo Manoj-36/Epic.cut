@@ -54,9 +54,9 @@ const Match = () => {
   return (
     <div className="fr-bar">
       <p role="status">{edge ? 'An edge may show. Make it a little larger to cover it.' : 'Drag the next shot until both subjects lie on each other.'}</p>
-      <div className="fr-two"><Slider label="Size of the next shot" value={shift.k} min={0.5} max={3} step={0.01} reset={1} fmt={(v) => `${Math.round(v * 100)}%`} parse={(v) => parseFloat(v) / 100} onChange={(k) => put({ shift: { k, x: (shift.x * k) / shift.k, y: (shift.y * k) / shift.k } })} />
-        <Slider label="Shot before shows through" value={veil} min={0} max={1} step={0.01} reset={0.5} onChange={(v) => put({ veil: v })} /></div>
-      <div className="fr-row"><Btn icon="wand" disabled={busy} onClick={() => void auto()}>{busy ? 'Looking…' : 'Find the person'}</Btn><Btn icon="undo" title="Back to how it was" onClick={() => put({ shift: NONE })} /><span className="grow" /><Btn onClick={cancel}>Cancel</Btn><Btn kind="primary" onClick={done}>Done</Btn></div>
+      <div className="fr-two"><Slider label="Next shot size" value={shift.k} min={0.5} max={3} step={0.01} reset={1} fmt={(v) => `${Math.round(v * 100)}%`} parse={(v) => parseFloat(v) / 100} onChange={(k) => put({ shift: { k, x: (shift.x * k) / shift.k, y: (shift.y * k) / shift.k } })} />
+        <Slider label="Shot before" value={veil} min={0} max={1} step={0.01} reset={0.5} onChange={(v) => put({ veil: v })} /></div>
+      <div className="fr-row"><Btn icon="wand" disabled={busy} onClick={() => void auto()}>{busy ? 'Looking…' : 'Find person'}</Btn><Btn icon="undo" title="Back to how it was" onClick={() => put({ shift: NONE })} /><span className="grow" /><Btn onClick={cancel}>Cancel</Btn><Btn kind="primary" onClick={done}>Done</Btn></div>
     </div>
   );
 };
