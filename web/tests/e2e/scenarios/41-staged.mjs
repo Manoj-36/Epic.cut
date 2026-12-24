@@ -4,7 +4,7 @@ import { exportTo, sleep } from '../lib.mjs';
 import { imp, load, model, project, put } from '../build.mjs';
 import { STAGE_FX } from '../../../src/core/wear.ts';
 import { inside, outline, pose } from '../../track/figure.mjs';
-const W = 288, H = 512, ALL = ['detailboxes', ...STAGE_FX];
+const W = 288, H = 512, ALL = ['detailboxes', 'detailloops', ...STAGE_FX];
 const clean = async (t) => { const q = await t.probe(); t.check('no WebGL errors', !q.glErrors.length && q.lost === false, q.glErrors); const own = t.errors.filter((e) => !/WebSocket.*token=/.test(e)); t.check('no script errors', !own.length, own.slice(0, 3)); };
 const shots = async (t, p, at, w = W, h = H) => { await load(t, p); const s = await t.ev(async (at, w, h) => { const out = []; for (const x of at) { const d = await T.pixels(x, w, h); let s = ''; for (let i = 0; i < d.length; i += 8192) s += String.fromCharCode(...d.subarray(i, i + 8192)); out.push(btoa(s)); } return out; }, at, w, h); return s.map((x) => Buffer.from(x, 'base64')); };
 const diff = (a, b) => { let s = 0; for (let i = 0; i < a.length; i += 4) s += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]); return s / (a.length * 0.75); };

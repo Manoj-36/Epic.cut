@@ -20,3 +20,10 @@ export const detailsOf = (d: Uint8Array, w: number, h: number): Float32Array => 
   }
   all.sort((a, b) => b.s - a.s).slice(0, MOST).forEach((q, i) => out.set(q.b.map((x) => Math.max(0, Math.min(1, x))), i * 4)); return out;
 };
+
+/** The six strongest details that can be joined, in pairs: each with the one that lies nearest to 0.28 of the picture's height from it. `asp`: width by height. */
+export const pairsOf = (d: Float32Array, asp: number): Float32Array => {
+  const out = new Float32Array(d.length), left = Array.from({ length: d.length / 4 }, (_, i) => [...d.subarray(i * 4, i * 4 + 4)]).filter((b) => b[2] > b[0]), off = (a: number[], b: number[]) => Math.hypot(((a[0] + a[2] - b[0] - b[2]) / 2) * asp, (a[1] + a[3] - b[1] - b[3]) / 2); let n = 0;
+  while (left.length > 1 && n < 6) { const a = left.shift()!, k = left.map((b) => Math.abs(off(a, b) - 0.28)), j = k.indexOf(Math.min(...k)); if (k[j] > 0.075) continue; out.set(a, 4 * n++); out.set(left.splice(j, 1)[0], 4 * n++); }
+  return out;
+};
