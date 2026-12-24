@@ -733,7 +733,7 @@ export class Compositor {
       // Words that stand still are painted point for point where they are shown: at that size, turn and place, and no part outside the picture.
       const alone = !(c.effect && c.effectAmount > 0) && !po.blur && !po.glitch && !po.warp && this.simple(c, po, { plain: true }), co = Math.cos(turn), si = Math.sin(turn);
       let at: Onto | null = null, cw = 0, ch = 0;
-      if ((alone || !turn) && (this.posed ? !c.motion : standsAt(c, t, W, H))) {
+      if ((alone || !turn) && (this.posed && !c.motion ? true : !(c.motion && po.letters) && standsAt(c, t, W, H))) {
         const hw = (Math.abs(co * sx) * lw + Math.abs(si * sy) * lh) / 2, hh = (Math.abs(si * sx) * lw + Math.abs(co * sy) * lh) / 2, step = free || moving ? 64 : 1;
         const x0 = Math.floor(alone ? Math.max(0, X - hw) : X - hw), y0 = Math.floor(alone ? Math.max(0, Y - hh) : Y - hh), x1 = Math.ceil(alone ? Math.min(W, X + hw) : X + hw), y1 = Math.ceil(alone ? Math.min(H, Y + hh) : Y + hh);
         cw = Math.ceil((x1 - x0) / step) * step; ch = Math.ceil((y1 - y0) / step) * step; if (cw < 1 || ch < 1) return;
