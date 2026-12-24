@@ -178,7 +178,7 @@ export const open = async (env, { path: at = '', editor = true, before } = {}) =
 /** Finds and presses things the way a person would, by role and accessible name. */
 const ui = (page, d) => {
   const NAME = `(e)=>{const l=e.getAttribute('aria-labelledby');const lab=e.labels&&e.labels[0];return (e.getAttribute('aria-label')||(l&&document.getElementById(l)?.textContent)||(lab&&lab.textContent)||e.textContent||e.title||e.placeholder||'').trim().replace(/\\s+/g,' ')}`;
-  const ROLES = { button: 'button,[role=button],[role=tab],[role=menuitem],a[href]', slider: 'input[type=range],[role=slider]', textbox: 'input:not([type]),input[type=text],textarea,[contenteditable=true]', switch: 'input[type=checkbox],[role=switch]', any: '*' };
+  const ROLES = { button: 'button,[role=button],[role=tab],[role=menuitem],a[href]', tab: '[role=tab]', slider: 'input[type=range],[role=slider]', textbox: 'input:not([type]),input[type=text],textarea,[contenteditable=true]', switch: 'input[type=checkbox],[role=switch]', any: '*' };
   const box = (re, role = 'button', nth = 0) => page.evaluate((src, flags, sel, nm, n) => {
     const name = eval(nm), r = new RegExp(src, flags);
     const hits = [...document.querySelectorAll(sel)].filter((e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && getComputedStyle(e).visibility !== 'hidden' && r.test(name(e)); });
