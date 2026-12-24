@@ -1,0 +1,12 @@
+27.9 go 3062 ms slow "http://127.0.0.1:5290/__blank"
+31.2 eval 1917 ms slow "({r:document.readyState,u:location.href})"
+33.2 eval 2614 ms slow "(async () => {\n  localStorage.clear(); sessionStorage.clear();\n  for (const n of ['epic-cut', ...((await indexedDB.databases?.()) ?? []).map((d) =>
+35.8 go 3161 ms slow "http://127.0.0.1:5290/"
+44.6 eval 6478 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+51.7 eval 10312 ms slow "((x) => T.imp(...x))(...[[\"track-thing.mp4\"]])"
+64.7 picture 90083 ms FAILED Command failed: adb exec-out screencap -p
+error: no devices/emulators found
+ "/home/runner/work/Epic.cut/Epic.cut/out/look.png"
+154.8 picture 30070 ms FAILED Command failed: adb exec-out screencap -p
+error: no devices/emulators found
+ "/home/runner/work/Epic.cut/Epic.cut/out/fail-99-phone-cutoutPicture.png"
