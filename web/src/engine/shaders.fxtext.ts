@@ -17,7 +17,7 @@ if(got<.5&&bx(q,b-vec2(0,s),b+vec2(s,0),e)>.5){ got=1.; vec2 r=(q-b+vec2(-s*.5,s
 float h=.0066; for(int j=0;j<4;j++){ vec2 o=b+vec2(j%2==0?0.:s,j<2?0.:-s); ink=max(ink,bx(q,o-h,o+h,e)); if(j==0) dark=max(dark,1.-smoothstep(.0022,.0022+e,length(q-o))); }
 float bo=bx(q,b-vec2(0,s)-.001,b+vec2(s,0)+.001,e)-bx(q,b-vec2(0,s)+.001,b+vec2(s,0)-.001,e); ink=max(ink,bo*.8);
 vec2 l=(q-b+vec2(0,s+.03))/.0034; num=max(num,dg(0,l)); num=max(num,dg(i+1,l-vec2(4,0)));
-if(i>0){ float up=mix(-1.,1.,v0),X=(q.x-A.x)/(b.x-A.x),dy=(b.y-A.y),de=${curve ? 'f*.16*z*(.4+k)' : 'f*.07*z'}*up; if(X>0.&&X<1.){ float Y=A.y+dy*X+de*4.*X*(1.-X),g=(dy+de*4.*(1.-2.*X))/(b.x-A.x); num=max(num,(1.-smoothstep(.0007,.0007+e,abs(q.y-Y)/sqrt(1.+g*g)))*${curve ? '.75' : '.5'}*(1.-got*.4)); } } }
+if(i>0){ float up=mix(-1.,1.,v0),X=(q.x-A.x)/(b.x-A.x),dy=(b.y-A.y),de=${curve ? 'f*.1*z*(.4+k)' : 'f*.07*z'}*up; if(X>0.&&X<1.){ float Y=A.y+dy*X+de*4.*X*(1.-X),g=(dy+de*4.*(1.-2.*X))/(b.x-A.x); num=max(num,(1.-smoothstep(.0007,.0007+e,abs(q.y-Y)/sqrt(1.+g*g)))*${curve ? '.75' : '.5'}*(1.-got*.4)); } } }
 if(got>.5) a=T(clamp(at,0.,1.)).rgb;
 float da=step(.42,fract(q.y/.0135))*(bx(q,vec2(L-.0008,H*.1),vec2(L+.0008,H*.9),e)+bx(q,vec2(R-.0008,H*.1),vec2(R+.0008,H*.9),e))+step(.42,fract(q.x/.0135))*(bx(q,vec2(0,top-.0008),vec2(1,top+.0008),e)+bx(q,vec2(0,low-.0008),vec2(1,low+.0008),e));
 a=mix(a,mix(u_c1,u_c2,.62),clamp(max(num,da*.8*(1.-got)),0.,1.)); a=mix(a,u_c2,ink); a=mix(a,vec3(.05),dark); s=mix(s,vec4(a,1),min(1.,k*8.));`;
@@ -26,7 +26,7 @@ export const LAYOUTS: Record<string, string> = {
   detailrow: row(false),
   detailcurve: row(true),
   // The squares come from the middle outwards in a third of a second, each at once, and then stand.
-  squaresign: `float e=1./u_res.x,g=.034*u_sz*min(1.,asp*1.45); vec2 q=vec2(p.x-.5,(p.y-.5)/asp),o=abs(q/g); vec2 i=vec2(floor(o.x+.5),floor(o.y)); vec3 a=u_c2*u_two;
+  squaresign: `float e=1./u_res.x,g=.034*u_sz*min(1.,1.9/asp); vec2 q=vec2(p.x-.5,(p.y-.5)/asp),o=abs(q/g); vec2 i=vec2(floor(o.x+.5),floor(o.y)); vec3 a=u_c2*u_two;
 vec2 v=vec2(p.x-.5,(p.y-.5)/asp)/.073,d=(fract(v)-.5)*.073; a=mix(a,mix(u_c2,vec3(.25),.75),1.-smoothstep(.0016,.0016+e,length(d)));
 if(i.x<6.&&i.y<6.){ int r=int(i.y),b=${SIGN.map((n, j) => (j < 5 ? `r==${j}?${n}:` : n)).join('')}; if(((b>>(5-int(i.x)))&1)==1&&t*30.+.5>=floor((i.x+i.y)*.9)) a=u_c1; }
 s=mix(s,vec4(a,1),min(1.,k*8.));`,

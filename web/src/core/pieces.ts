@@ -127,7 +127,7 @@ export const entering = (id: string, k: number, i: number, side: number, z: numb
     case 'p-lens': { const h = Math.max(0.6, half), at = side / h / 2 + 0.5, head = (dir > 0 ? k : 1 - k) * 1.9 - 0.45, d = at - head, g = Math.exp(-((d / 0.15) ** 2)); q.sx = q.sy = 1 + 1.1 * g * z; q.dx = d * g * h * 0.9; q.a = clamp((dir > 0 ? -d : d) * 12 + 1.4, 0, 1); break; }
     case 'p-squeeze': { const e = spring(k); q.dx = -side * (1 - e) * 0.92; q.sx = 0.35 + 0.65 * e; q.skew = turnTo * 0.9 * (1 - e) * z; q.a = clamp(k * 5, 0, 1); break; }
     // Framed details of the picture stand in a sloping row, and one after the other turns into its letter, which then goes down to the line.
-    case 'p-details': { const h = Math.max(0.6, half), slope = clamp(side / h, -1, 1) * 0.42 * z * dir, pop = 0.62; q.dy = -slope * (1 - ease(clamp((k - pop - 0.12) / (1 - pop - 0.12), 0, 1))); if (k < pop) q.tile = 1.02 + 0.16 * (side / h) * dir; break; }
+    case 'p-details': { const h = Math.max(0.6, half), slope = clamp(side / h, -1, 1) * 0.42 * z * dir, pop = 0.62; q.dy = -slope * (1 - ease(clamp((k - pop - 0.12) / (1 - pop - 0.12), 0, 1))); if (k < pop) q.tile = 0.95 + 0.15 * (side / h) * dir; break; }
     case 'p-ring': { const r = Math.max(0.8, half * 0.36), w = (side / Math.max(0.6, half)) * 2.7 + m * 2.2 * dir, e = ease(k); q.dx = (Math.sin(w) * r - side) * (1 - e); q.dy = -Math.cos(w) * r * (1 - e) * Math.min(1, z); q.rot = w * (1 - e); q.a = soft; break; }
     case 'p-flap': { const n = 4, u = k * n, f = Math.floor(u), v = u - f; q.sy = Math.max(0.04, Math.abs(Math.cos(v * Math.PI))); const next = f + (v > 0.5 ? 1 : 0); q.swap = next >= n ? -1 : next * 5 + i * 3 + 1; q.light = v > 0.5 ? 0 : 0.35 * v * z; break; }
     default: {

@@ -52,7 +52,7 @@ describe('titles', () => {
   it('a large line fills the width or its share of the height, labels come later at its sides', () => {
     for (const [r, words] of [['9:16', 'Your city'], ['16:9', 'Your city'], ['1:1', 'A much longer title']]) {
       const p = newProject('t', r), l = bigTitle(p, 2, (s) => ({ w: s.text.length * s.size * 0.42, h: s.size }), words), [t, a, b, foot] = l; expect(l).toHaveLength(4); expect(new Set(l.map((c) => c.group)).size).toBe(1);
-      const w = (words.length * t.text!.size * 0.42) / p.width, h = (t.text!.size * 0.86) / p.height; expect(Math.max(w / BIG.wide, h / BIG.tall)).toBeCloseTo(1); expect(t.y + 0.5 - h / 2).toBeCloseTo(BIG.top); expect(a.start - t.start).toBeCloseTo(1.15); expect(a.x).toBeCloseTo(-b.x, 1); expect(foot.text!.size).toBeLessThan(a.text!.size); expect(clipEnd(a)).toBeCloseTo(clipEnd(t));
+      const w = (words.length * t.text!.size * 0.42) / p.width, h = (t.text!.size * 0.86) / p.height; expect(Math.max(w / BIG.wide, h / BIG.tall)).toBeCloseTo(1); expect(t.y + 0.5 - h / 2 - (0.066 * t.text!.size) / p.height).toBeCloseTo(BIG.top); expect(a.start - t.start).toBeCloseTo(1.15); expect(a.x).toBeCloseTo(-b.x, 1); expect(foot.text!.size).toBeLessThan(a.text!.size); expect(clipEnd(a)).toBeCloseTo(clipEnd(t));
     }
   });
   it('details stand from the first moment and each turns into its letter at once', () => {

@@ -1,4 +1,4 @@
-// Pictures of the titles and the layouts of details, on our own footage: node tests/e2e/fxtext.mjs --url=… --out=folder [--only=row,curve] [--device=high]
+// Pictures of the titles and the layouts of details, on our own footage: node tests/e2e/fxtext.mjs --url=… --out=folder [--only=row,curve] [--device=high] [--at=0,0.5]
 import fs from 'node:fs';
 import { open, start } from './lib.mjs';
 import { catalog, imp, ops, project, put, text, add } from './build.mjs';
@@ -19,7 +19,7 @@ const JOBS = {
   },
 };
 for (const [name, job] of Object.entries(JOBS)) if (!only.length || only.includes(name)) {
-  const [p, at] = await job(); await t.ev(async (q) => { epic.load(q); await T.flush(); }, p); await t.ev(() => T.flush());
+  const [p, dflt] = await job(), at = opt('at', '') ? opt('at').split(',').map(Number) : dflt; await t.ev(async (q) => { epic.load(q); await T.flush(); }, p); await t.ev(() => T.flush());
   const png = await t.ev(async (l, w, h) => { const c = document.createElement('canvas'); c.width = w * l.length + 4 * (l.length - 1); c.height = h; const x = c.getContext('2d'); for (const [i, a] of l.entries()) { await T.pixels(a, w, h); const d = await T.pixels(a, w, h), o = new OffscreenCanvas(w, h); o.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(d), w, h), 0, 0); x.drawImage(o, i * (w + 4), 0); } return c.toDataURL('image/png').split(',')[1]; }, at, +opt('w', 500), +opt('h', 364));
   fs.writeFileSync(`${out}/${name}.png`, Buffer.from(png, 'base64'));
 }
