@@ -151,3 +151,5 @@ Written down on 24 December before anything was drawn or measured. An effect of 
 7. Without a face, hand or person the clip stays exactly as it was and the app says so. The same moment looks the same whether one plays up to it, jumps to it or exports it.
 
 The score of a group is the share that passes. `web/tests/e2e/scenarios/36-worn.mjs` measures 1, 2, 3, 5 and 7.
+
+How point 2 is worked out for the body, on a drawn figure whose outline is known everywhere (`tests/track/figure.mjs`): an effect that fills or keeps the person must change (or keep) the same pixels as the true outline, counted as overlap; an effect on the line must show a change within 3% of the picture's height of at least 90% of the outline's length, and at least 90% of all it changes must lie within 12% of it (light, smoke and shadows reach out). This was fixed before the first measurement too.
