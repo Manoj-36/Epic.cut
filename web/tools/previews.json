@@ -3,12 +3,12 @@
   ["effect", "copyfan", "man", { "cut": true }],
   ["effect", "aura", "glow", { "cut": true, "amount": 1, "size": 1.8 }],
   ["effect", "fisheye", "dusk", { "amount": 1, "grow": true }],
-  ["effect", "tape", "kite", { "amount": 0.85 }],
+  ["effect", "tape", "woman", { "amount": 1, "speed": 3, "from": 0.35, "scale": 2, "split": true }],
   ["transition", "whipL", "wave", "kite"],
-  ["transition", "passthrough", "sunset", "peaks"],
+  ["transition", "passthrough", "sunset", "peaks", { "still": 11 }],
   ["transition", "shatter", "latte", "crepes"],
   ["transition", "curl", "wave", "sunset"],
-  ["filter", "tealfire", "dusk"],
-  ["filter", "mango", "latte"],
+  ["filter", "tealfire", "mist"],
+  ["filter", "mango", "fruit"],
   ["filter", "noir", "face"]
 ]

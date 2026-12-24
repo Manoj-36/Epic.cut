@@ -36,5 +36,6 @@ export const CREDITS: { title: string; items: Credit[] }[] = [
     { name: 'Surfer girl; Squamish Kite Surfers 2', by: 'João Trindade; andy_c (Flickr)', use: 'Loops; cropped and moved', licence: 'CC BY 2.0' },
     { name: 'Two lovely hikerettes checking out Twin Peaks; Palace of Westminster at night', by: 'Frank Kovalchek; mrdoubtfire (Flickr)', use: 'Loops; cropped and moved', licence: 'CC BY 2.0' },
     { name: 'Latte with a dsign; Strawberry Pancakes; God could not be everywhere…', by: 'Joanna Bourne; Rain Rannu; Pratik Kadam (Flickr)', use: 'Loops; cropped and moved', licence: 'CC BY 2.0' },
+    { name: 'Matabuey, flower and fruit and various stages of ripeness', by: 'U.S. Fish and Wildlife Service Southeast Region (Flickr)', use: 'Loop; cropped and moved', licence: 'CC BY 2.0' },
   ] },
 ];

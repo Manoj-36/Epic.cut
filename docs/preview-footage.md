@@ -15,9 +15,10 @@ Looked up and fetched on 24 December 2026. The licence was read on the page or i
 | `dusk` | Photo, a city by the river at blue hour | mrdoubtfire, "Palace of Westminster at night" | CC BY 2.0 | flickr.com/photos/mrdoubtfire/3842219473 |
 | `latte` | Photo, coffee from above | Joanna Bourne, "Latte with a dsign" | CC BY 2.0 | flickr.com/photos/66992990@N00/8381412852 |
 | `crepes` | Photo, pancakes with strawberries | Rain Rannu, "Strawberry Pancakes" | CC BY 2.0 | flickr.com/photos/rainrannu/3150896686 |
-| `sunset` | Photo, a man against the sun | Pratik Kadam (long title, begins "God could not be everywhere") | CC BY 2.0 | flickr.com/photos/pratikpower/17240787308 |
+| `sunset`, `mist` | Photo, a man against the sun | Pratik Kadam (long title, begins "God could not be everywhere") | CC BY 2.0 | flickr.com/photos/pratikpower/17240787308 |
+| `fruit` | Photo, an orange and two green fruits on a branch (a matabuey, not a mango: it only stands for the colours, and is not one to eat) | U.S. Fish and Wildlife Service Southeast Region, "Matabuey, flower and fruit and various stages of ripeness" | CC BY 2.0 | flickr.com/photos/usfwssoutheast/5840519346 |
 
-The photos were fetched from Open Images (open-images-dataset.s3.amazonaws.com, the validation and test parts), whose own list gives author, title, address and licence of each. The Flickr pages themselves could not be opened from this computer, so before the app is offered to the public somebody should open the seven addresses once and see that the licence still stands there.
+The photos were fetched from Open Images (open-images-dataset.s3.amazonaws.com, the validation and test parts), whose own list gives author, title, address and licence of each. The Flickr pages themselves could not be opened from this computer, so before the app is offered to the public somebody should open the eight addresses once and see that the licence still stands there.
 
 What was changed: the two films are cut to a loop, brightened, and their white wall is exchanged for a plain coloured studio backdrop (`face`: only brightened). Faces and bodies are as filmed. The photos are cropped and moved a little like a camera would, nothing is added.
 
@@ -38,7 +39,12 @@ A whole person walking or dancing, a night street, food being made, all filmed. 
 
 A loop is one WebP of 22 pictures, 144 by 180, 6 in a row, 1.8 s, at most 40 KB (busy pictures get a coarser grain); and one still of 2 to 8 KB. The first twelve weigh 0.5 MB together.
 
-Weak in the first batch: the three effects on people show head and shoulders, not a whole body; the photos only drift; two people and seven photos will repeat too often once all 342 looks have a loop, so more footage is needed first. A filter with a ready loop no longer shows the user's own clip in its tile, as the others do: decide which of the two is better before more filters are drawn.
+Weak in the first batch: the three effects on people show head and shoulders, not a whole body; the photos only drift; two people and eight photos will repeat too often once all 342 looks have a loop, so more footage is needed first. A filter with a ready loop no longer shows the user's own clip in its tile, as the others do: decide which of the two is better before more filters are drawn.
+
+### Readable at 90 pixels
+A tile on a phone is about 90 pixels wide, so look at every loop at that size before it goes in.
+- **Filters** all go the same way: plain, the look wiped across, held, wiped back; the still is half plain, half with the look. The shot is one the filter really changes: in the held pictures the mean difference to the plain shot must be at least 14 of 255 (`"split"` does the same for an effect).
+- **VHS tape** shows full strength, three times its speed (so the tear runs through), on a clip that stands twice as close. At its normal strength (0.6) lines and colour edges are finer than a pixel of the tile. That is honest about what it does, not about how strong it is at first.
 
 ## How they play (`ui/panels/fx/loops.ts`)
 The still comes when its tile is near the screen, the loop only when it is about to play. With a mouse the tile under it plays; on a touch screen those in sight, four at once, two on a weak phone. No video decoder is used, a step puts one small picture, on the processor (from the graphics chip it held a weak phone up for seconds). While the big preview plays, and when the system asks for less motion, the tiles stand still. The service worker keeps the files, so they work offline. If a file cannot be read, the live picture takes over. Test: `tests/e2e/scenarios/37-picker-loops.mjs`.
