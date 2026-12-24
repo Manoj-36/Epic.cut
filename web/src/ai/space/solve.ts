@@ -28,7 +28,7 @@ const cholesky = (S: Float64Array, b: Float64Array, n: number): boolean => {
   const first = new Int32Array(n);
   for (let i = 0; i < n; i++) {
     const I = i * n; let a = 0; while (a < i && S[I + a] === 0) a++; first[i] = a;
-    for (let j = a; j < i; j++) { const J = j * n; let v = S[I + j]; for (let k = Math.max(a, first[j]); k < j; k++) v -= S[I + k] * S[J + k]; S[I + j] = v / S[J + j]; }
+    for (let j = a; j < i; j++) { const J = j * n; let v = S[I + j], k = Math.max(a, first[j]); for (; k < j - 3; k += 4) v -= S[I + k] * S[J + k] + S[I + k + 1] * S[J + k + 1] + S[I + k + 2] * S[J + k + 2] + S[I + k + 3] * S[J + k + 3]; for (; k < j; k++) v -= S[I + k] * S[J + k]; S[I + j] = v / S[J + j]; }
     let d = S[I + i]; for (let k = a; k < i; k++) d -= S[I + k] * S[I + k]; if (!(d > 0)) return false; S[I + i] = Math.sqrt(d);
   }
   for (let i = 0; i < n; i++) { let v = b[i]; for (let k = first[i]; k < i; k++) v -= S[i * n + k] * b[k]; b[i] = v / S[i * n + i]; }
@@ -233,9 +233,9 @@ export const solve = (T: Trails, wish: Wish = {}): Solved => {
 
   // 3. the rest of the clip, then all together
   const { cams, X } = best; let f = best.f; log(`begun after ${clock()}`); f = grow(f, cams, X, K > 40 ? 2 : 4, 12); wish.tell?.(0.7); log(`grown after ${clock()}`);
-  for (let again = 0; again < 3; again++) {
-    fill(f, cams, X); const o = bundle(f, cams, X); adjust(o.B, { rounds: again ? 8 : 16, lens: !wish.f, guess: LENS, enough: 1e-4 }); f = put(o, cams, X);
-    const e = offs(o.B), of = o.p.map(() => [] as number[]); o.B.obs.forEach((b, i) => of[b.p].push(e[i])); const lim = Math.max(3 / toPt, 4 * median(Array.from(e))); o.p.forEach((j, i) => { if (!of[i].length || median(of[i]) > lim) X.delete(j); }); wish.tell?.(0.7 + 0.08 * (again + 1)); log(`together after ${clock()}, lens ${f.toFixed(3)}, off ${(median(Array.from(e)) * toPt).toFixed(2)}`); if (wish.stop?.()) return none;
+  for (let again = 0; again < 2; again++) {
+    fill(f, cams, X); const o = bundle(f, cams, X); adjust(o.B, { rounds: again ? 6 : 12, lens: !wish.f, guess: LENS, enough: 5e-4 }); f = put(o, cams, X);
+    const e = offs(o.B), of = o.p.map(() => [] as number[]); o.B.obs.forEach((b, i) => of[b.p].push(e[i])); const lim = Math.max(3 / toPt, 4 * median(Array.from(e))); o.p.forEach((j, i) => { if (!of[i].length || median(of[i]) > lim) X.delete(j); }); wish.tell?.(0.7 + 0.12 * (again + 1)); log(`together after ${clock()}, lens ${f.toFixed(3)}, off ${(median(Array.from(e)) * toPt).toFixed(2)}`); if (wish.stop?.()) return none;
   }
   const all = finish('moves', f, cams, X); wish.tell?.(1); log(`moves: off by ${all.err.toFixed(2)}, lens ${f.toFixed(2)}, ${all.points.length} points`);
   return all;
