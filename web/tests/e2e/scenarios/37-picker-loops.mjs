@@ -8,9 +8,10 @@ export default {
     const got = []; t.page.on('request', (r) => { const m = /previews\/([\w-]+)\.(still|loop)\.webp/.exec(r.url()); if (m) got.push([m[1], m[2]]); });
     const [a, b] = await imp(t, 'b_coffee.mp4', 'b_bikes.mp4'), p = project([a, b], 720, 1280), c = put(p, a, { span: 3, fit: 'cover' }), e = put(p, b, { span: 3, fit: 'cover' }); await load(t, p);
     const phone = t.d.w < 700, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const motion = (value) => t.page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value }]);
     const show = async (tab, panel, group) => {
       await t.ev(({ id, tab, panel, phone }) => epic.set(phone ? { sel: [id], sheet: panel, panel, inspect: tab } : { sel: [id], panel, inspect: tab }), { id: tab === 'trans' ? e.id : c.id, tab, panel, phone });
-      await t.page.waitForSelector('.fx-tile'); await t.ev((g) => [...document.querySelectorAll('.fx-chips button')].find((x) => x.textContent.trim() === g)?.click(), group); await wait(1500);
+      await t.page.waitForSelector('.fx-tile'); await t.ev((g) => [...document.querySelectorAll('.fx-chips button')].find((x) => x.textContent.trim() === g)?.click(), group); await t.page.waitForFunction((names) => { const l = [...document.querySelectorAll('.fx-tile canvas')].filter((c) => { const r = c.getBoundingClientRect(); return names.includes(c.dataset.loop) && r.bottom > 0 && r.top < innerHeight; }); return l.length && l.every((c) => c.dataset.ok === '1'); }, { timeout: 25000 }, ALL).catch(() => 0); await wait(1200);
     };
     /** The ready-made tiles: which one, whether it is in sight, whether it shows its picture, and the step it plays. */
     const tiles = () => t.ev((names) => [...document.querySelectorAll('.fx-tile')].flatMap((x) => { const cv = x.querySelector('canvas'), r = x.getBoundingClientRect(), id = cv?.dataset.loop; return names.includes(id) ? [{ id, ok: cv.dataset.ok === '1', step: cv.dataset.step ?? '', on: r.bottom > 0 && r.top < innerHeight, x: r.x + r.width / 2, y: r.y + r.height / 2 }] : []; }), ALL);
@@ -23,10 +24,13 @@ export default {
       await t.page.mouse.move(l[0].x, l[0].y); await t.page.waitForFunction(() => document.querySelector('.fx-tile canvas[data-step]'), { timeout: 8000 }); l = await tiles(); t.check('the one under the mouse plays, alone', l.filter((x) => x.step).length === 1 && new Set(got.filter(([, k]) => k === 'loop').map(([n]) => n)).size === 1, l);
       await t.page.mouse.move(2, 2); await wait(400); t.check('it stops when the mouse leaves', (await tiles()).every((x) => !x.step));
     }
-    // How long the page was held up while the loops play: the longest pause between two pictures of the screen.
-    const pace = await t.ev(async () => { const d = []; let last = performance.now(); const end = last + 2500; while (last < end) { await new Promise(requestAnimationFrame); const n = performance.now(); d.push(n - last); last = n; } d.sort((x, y) => x - y); return { mid: d[d.length >> 1], late: d[Math.floor(d.length * 0.95)], frames: d.length }; });
-    t.measure('screenPaceMs', pace); t.check('the screen keeps moving', pace.mid < 40 && pace.late < 120, pace);
-    await t.page.emulateMedia?.({ reducedMotion: 'reduce' }); await t.page.emulateMediaFeatures?.([{ name: 'prefers-reduced-motion', value: 'reduce' }]); got.length = 0;
+    // What the loops cost: time spent on drawing their steps, and the pace of the screen with them against the same screen when they rest.
+    const pace = (ms) => t.ev(async (ms) => { const d = []; let last = performance.now(); const end = last + ms; while (last < end) { await new Promise(requestAnimationFrame); const n = performance.now(); d.push(n - last); last = n; } d.sort((x, y) => x - y); return { mid: d[d.length >> 1], late: d[Math.floor(d.length * 0.95)], frames: d.length }; }, ms);
+    await t.ev(() => { const P = CanvasRenderingContext2D.prototype, was = P.drawImage; globalThis.__draws = []; P.drawImage = function (...a) { if (!this.canvas.dataset?.loop) return was.apply(this, a); const n = performance.now(); was.apply(this, a); __draws.push(performance.now() - n); }; });
+    if (!t.d.touch) await t.page.mouse.move(l[0].x, l[0].y);
+    await wait(2500); const on = await pace(4000), draws = await t.ev(() => __draws.splice(0).sort((x, y) => x - y)); await motion('reduce'); await t.page.mouse.move(2, 2); await show('effect', 'effects', 'Lens'); await show('effect', 'effects', 'Clones'); await wait(2500); const off = await pace(4000);
+    t.measure('pace', { on, off, steps: draws.length, stepMs: draws[draws.length >> 1] }); t.check('a step of a loop costs next to nothing', draws.length > 3 && draws[draws.length >> 1] < 4, draws.slice(-5)); t.check('the screen moves as well as without them', on.mid <= off.mid * 1.5 + 17, { on, off });
+    got.length = 0;
     await show('trans', 'transitions', 'Camera'); await wait(500); l = await tiles(); t.check('with less motion asked for only stills show', l.length >= 1 && l.every((x) => !x.step) && !got.some(([, k]) => k === 'loop'), { l, got });
   },
 };

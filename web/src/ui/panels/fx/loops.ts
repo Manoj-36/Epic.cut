@@ -47,6 +47,8 @@ const choose = () => {
 /** Waits a moment, so that scrolling past fetches nothing. */
 const soon = (ms: number) => { clearTimeout(look); look = window.setTimeout(choose, ms); };
 
+globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').addEventListener?.('change', () => soon(0));
+
 const stills = new Map<string, Promise<ImageBitmap>>();
 const still = (t: Tile, fail?: () => void) => {
   let p = stills.get(t.name); if (!p) stills.set(t.name, (p = fetch(at(t.name, 'still')).then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status))))).then((b) => createImageBitmap(b))));
