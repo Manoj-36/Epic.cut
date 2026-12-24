@@ -7,7 +7,7 @@ import { Brand } from '../Brand.tsx';
 import { Icon } from '../icons.tsx';
 import { set, toast, useStore } from '../store.ts';
 import { MakerDialog } from '../panels/fx/Maker.tsx';
-import { comeBack, openMaker, takeShared } from '../panels/fx/make.ts';
+import { comeBack, openCopy, openMaker, takeShared } from '../panels/fx/make.ts';
 import { Menu } from './Menu.tsx';
 import { applyUpdate, install, installed, isApple, startOffline, useInstall, useOfflineReady, useUpdate } from './offline.ts';
 import { backup } from './ProjectMenu.tsx';
@@ -73,7 +73,8 @@ export const Home = () => {
               <Btn kind="ghost" disabled={busy} onClick={() => void createProject(ratio)}>Start empty</Btn>
             </div>
           </section>
-          <button type="button" className="way" disabled={busy} onClick={openMaker}><span className="way-pic"><Icon n="templates" s={24} /></span><strong>Make a template from a video</strong><small>Its cuts, texts and timing, filled with your own clips</small></button>
+          <button type="button" className="way way-copy" disabled={busy} onClick={openCopy}><span className="way-pic"><Icon n="copy" s={24} /></span><strong>Copy an edit</strong><small>Show a video you like, add your own shots, get the same edit</small></button>
+          <button type="button" className="way" disabled={busy} onClick={() => openMaker()}><span className="way-pic"><Icon n="templates" s={24} /></span><strong>Make a template from a video</strong><small>Its cuts, texts and timing, filled with your own clips</small></button>
           <button type="button" className="way" disabled={busy} onClick={() => void captions()}><span className="way-pic"><Icon n="captions" s={24} /></span><strong>Captions</strong><small>Speech becomes text you can style, on this device</small></button>
         </div>
 

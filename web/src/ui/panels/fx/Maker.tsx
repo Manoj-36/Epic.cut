@@ -1,6 +1,7 @@
 // "Make a template from a video": pick or link, wait, see what was found, use it. Shown in the Templates panel and over the home screen.
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { EFFECTS, FILTERS, TRANSITIONS } from '../../../core/catalog.ts';
+import { many } from '../../../core/copy.ts';
 import { fmtTime } from '../../../core/model.ts';
 import type { Study, Template } from '../../../core/template.ts';
 import { Icon } from '../../icons.tsx';
@@ -12,7 +13,7 @@ import { usePreview } from './preview.ts';
 import { saveTemplate } from './saved.ts';
 import '../fx.css';
 
-export const many = (n: number, one: string, more = one + 's') => `${n} ${n === 1 ? one : more}`;
+export { many };
 const nameOf = (id: string) => TRANSITIONS.find((t) => t.id === id)?.name ?? id, fxName = (id: string) => EFFECTS.find((t) => t.id === id)?.name ?? id;
 const list = (v: string[]) => (v.length > 1 ? `${v.slice(0, -1).join(', ')} and ${v[v.length - 1]}` : v[0] ?? '');
 const tally = (v: string[]) => { const m = new Map<string, number>(); for (const x of v) m.set(x, (m.get(x) ?? 0) + 1); return [...m].sort((a, b) => b[1] - a[1]); };
@@ -64,13 +65,15 @@ const Away = ({ site, href, went }: { site: string; href: string; went: boolean 
   );
 };
 
-export const Maker = () => {
+/** `found`: another screen for what was found, in place of saving or using the template. */
+export const Maker = ({ found }: { found?: ReactNode }) => {
   const m = useMake(), [link, setLink] = useState(''), videos = useStore((s) => (s.view === 'editor' ? s.project.assets : null))?.filter((a) => a.kind === 'video') ?? [];
   const keep = (t: Template) => { const r = saveTemplate(t); if (!r.kept) toast('This browser will not keep the template after the page closes. Save it as a file too.'); return r.t; };
   if (m.step === 'work') return (
     <div className="fx-work" role="status"><p>{m.how === 'fetch' ? 'Reading the video from' : 'Studying'} <b>{m.name}</b></p><i className="fx-line"><i style={{ width: `${Math.max(3, m.at * 100)}%` }} /></i>
       {m.how === 'study' && <p className="fx-small">{m.at < 0.6 ? 'Looking at every frame' : m.at < 0.9 ? 'Working out the edit' : 'Almost there'}. This happens on your device.</p>}<Btn onClick={stopMaking}>Stop</Btn></div>
   );
+  if (m.step === 'found' && found) return found;
   if (m.step === 'found') { const no = gaps(m.s); return (
     <div className="fx-found">
       <Screen t={m.t} />
@@ -95,7 +98,7 @@ export const Maker = () => {
 
 /** The same steps over the home screen. */
 export const MakerDialog = () => {
-  const open = useMakeOpen(), { step } = useMake(), box = useRef<HTMLDivElement>(null);
+  const open = useMakeOpen() === 'template', { step } = useMake(), box = useRef<HTMLDivElement>(null);
   useEffect(() => { if (!open) return; const was = document.activeElement as HTMLElement | null; box.current?.focus(); const k = (e: KeyboardEvent) => { if (e.key === 'Escape') closeMaker(); }; addEventListener('keydown', k); return () => { removeEventListener('keydown', k); was?.focus?.(); }; }, [open]);
   if (!open) return null;
   return <div className="xback" onPointerDown={(e) => { if (e.target === e.currentTarget) closeMaker(); }}><div className="fx-over" role="dialog" aria-modal="true" aria-labelledby="mk-h" tabIndex={-1} ref={box}><header><h2 id="mk-h">Make a template from a video</h2><Btn icon="close" title="Close" onClick={closeMaker} /></header><div className="fx-over-in">{step !== 'away' && <p className="fx-small">Epic Cut finds the cuts, transitions, layers, looks, texts and beats of a finished video, and makes an edit you can fill with your own clips.</p>}<Maker /></div></div></div>;

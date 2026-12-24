@@ -20,6 +20,7 @@ import { exportProject } from './export.ts';
 import { frameSize } from './sizes.ts';
 import { makeDemo } from './demo.ts';
 import { scanClip, studyVideo } from './study.ts';
+import { type Spot, seenAt } from './seen.ts';
 import type { Lesson } from '../core/learned.ts';
 import { cutsIn } from './scenes.ts';
 import type { FromWorker, ToWorker } from './protocol.ts';
@@ -552,6 +553,8 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
   study: async (id, aid: string, base: string, lessons?: Lesson[]) => studyVideo(eng.medias.get(aid)!, base, (v) => self.postMessage({ type: 'progress', id, value: v }), () => cancels.has(id), lessons),
   /** Studies a file that never becomes part of the project: it is read where it lies, and nothing of it is kept. */
   studyFile: async (id, blob: Blob, name: string, base: string, lessons?: Lesson[]) => { const m = await Media.open(blob, name); try { return await studyVideo(m, base, (v) => self.postMessage({ type: 'progress', id, value: v }), () => cancels.has(id), lessons); } finally { m.close(); } },
+  /** What kind of shot stands at some moments of such a file, see seen.ts. Without the finder of people there is nothing to say. */
+  seenFile: async (id, blob: Blob, name: string, spots: Spot[]) => { await eng.needCutout(); const cut = eng.comp.cutout; if (!cut) return null; const m = await Media.open(blob, name); try { return await seenAt(m, spots, (c) => cut.look(c), () => cancels.has(id)); } finally { m.close(); } },
 };
 
 let answer: ReturnType<typeof askPage> | null = null;
