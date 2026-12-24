@@ -47,7 +47,7 @@ const Thing = ({ c, f, foot }: { c: Clip; f: SceneFile; foot: Clip }) => {
     <Slider label="Size" value={c.scale} min={0.1} max={4} reset={1} onChange={(v) => change(c.id, (_, q) => { q.scale = v; }, 'space-scale')} />
     <Slider label="Turn" value={c.rotation} min={-180} max={180} step={1} reset={0} fmt={(v) => `${Math.round(v)}°`} parse={parseFloat} onChange={(v) => change(c.id, (_, q) => { q.rotation = v; }, 'space-turn')} />
     <Slider label="Swing left or right" value={sp.swing ?? 0} min={-85} max={85} step={1} reset={0} fmt={(v) => `${Math.round(v)}°`} parse={parseFloat} onChange={(v) => change(c.id, (s) => { s.swing = v; }, 'space-swing')} />
-    {deep && <Slider label="Nearer or farther" value={far} min={-3} max={3} reset={0} onChange={(v) => l && change(c.id, (s) => { s.at = putFar(f, s, l, v); }, 'space-far')} />}
+    {deep && <Slider label="Nearer or farther" value={far} min={-3} max={3} reset={0} onChange={(v) => l && change(c.id, (s) => { s.at = putFar(f, s, l, v); delete s.hold; }, 'space-far')} />}
     <Toggle label="People walk in front" hint={foot.matte ? 'What you cut out of this clip stays in front.' : 'Found by itself. Cut the person out first for clean edges.'} value={!!sp.behind} onChange={(v) => { settle(); change(c.id, (s) => { s.behind = v; }); }} />
     <div className="sp-row"><Btn icon="plus" onClick={() => select(null)}>Add another</Btn><Btn icon="brush" onClick={() => { closeSpace(); select(c.id); if (c.kind === 'text') openTab('text'); else openTab('basic'); }}>Look and moves</Btn><Btn icon="trash" kind="danger" title="Delete" onClick={act.remove} /></div>
   </>;

@@ -72,6 +72,8 @@ export const mulM = (a: ArrayLike<number>, b: ArrayLike<number>): M3 => { const 
 export const mapM = (m: ArrayLike<number>, x: number, y: number): [number, number, number] => { const w = m[2] * x + m[5] * y + m[8]; return [(m[0] * x + m[3] * y + m[6]) / w, (m[1] * x + m[4] * y + m[7]) / w, w]; };
 export const undoM = (m: ArrayLike<number>): M3 | null => { const [a, b, c, d, e, f, g, h, i] = Array.from(m), A = e * i - f * h, B = f * g - d * i, C = d * h - e * g, det = a * A + b * B + c * C; return Math.abs(det) < 1e-18 ? null : [A, c * h - b * i, b * f - c * e, B, a * i - c * g, c * d - a * f, C, b * g - a * h, a * e - b * d].map((v) => v / det); };
 
+/** The stretch around a time in which places hold together. */
+export const stretchAt = (s: Scene, at: number): [number, number] | null => s.whole.find(([a, b]) => at >= a - 0.05 && at <= b + 0.05) ?? null;
 /** From the upright picture of a footage clip (0..1, from its upper left) to the canvas (0..1, from its upper left), as the clip lies there now. */
 export const laid = (p: Project, c: Clip, w: number, h: number, t: number): M3 => {
   const q = pose(c, t), k = live(c, clamp(t - c.start, 0, c.dur)), [fw, fh] = fitted(k, w, h, p.width, p.height), sx = fw * q.sx, sy = fh * q.sy, a = (q.rot * Math.PI) / 180, co = Math.cos(a), si = Math.sin(a), W = p.width, H = p.height;
@@ -81,13 +83,18 @@ export const laid = (p: Project, c: Clip, w: number, h: number, t: number): M3 =
 };
 /** The turn of a thing with its swing. */
 export const turned = (s: Space): Quat => { const a = ((s.swing ?? 0) * Math.PI) / 360, y = Math.sin(a), w = Math.cos(a), [q, r, u, v] = s.turn; return [q * w - u * y, r * w + v * y, u * w + q * y, v * w - r * y]; };
+/** The slip that is taken out at a time of the file, in shares of the picture's longer side. */
+export const slipAt = (h: number[] | undefined, at: number): [number, number] => {
+  if (!h || h.length < 3) return [0, 0]; let lo = 0, hi = h.length / 3 - 1; while (lo < hi - 1) { const m = (lo + hi) >> 1; if (h[m * 3] <= at) lo = m; else hi = m; } const a = lo * 3, b = hi * 3, k = hi > lo ? clamp((at - h[a]) / (h[b] - h[a] || 1), 0, 1) : 0; return [mix(h[a + 1], h[b + 1], k), mix(h[a + 2], h[b + 2], k)];
+};
 /**
  * Where the flat sheet of a layer that stands in a scene comes to lie: from the canvas (0..1), on which the layer lives as ever, to the
  * canvas on which it is seen. `at`: the time in the file of the picture that is shown, when it is known. Null when it cannot be seen.
  */
 export const sheetOf = (p: Project, f: SceneFile, s: Space, foot: Clip, t: number, at = sourceTime(foot, t)): M3 | null => {
-  const shot = f.shots[s.shot]; if (!shot || shotAt(f, at) !== s.shot) return null;
-  const wide = p.width / p.height, m = onPicture(shot, { at: s.at, turn: turned(s), size: s.size * Math.max(1, 1 / wide) }, at, wide); return m && mulM(laid(p, foot, f.w, f.h, t), m);
+  const shot = f.shots[s.shot]; if (!shot || shotAt(f, at) !== s.shot) return null; const on = stretchAt(shot, at); if (!on || on !== (stretchAt(shot, s.t) ?? on)) return null;
+  const wide = p.width / p.height, m = onPicture(shot, { at: s.at, turn: turned(s), size: s.size * Math.max(1, 1 / wide) }, at, wide); if (!m) return null;
+  const [dx, dy] = slipAt(s.hold, at), long = Math.max(f.w, f.h); return mulM(laid(p, foot, f.w, f.h, t), dx || dy ? mulM([1, 0, 0, 0, 1, 0, (dx * long) / f.w, (dy * long) / f.h, 1], m) : m);
 };
 /** The same between clip coordinates (-1..1), as the drawing needs it. */
 export const inClip = (m: M3): M3 => mulM(mulM([2, 0, 0, 0, 2, 0, -1, -1, 1], m), [0.5, 0, 0, 0, 0.5, 0, 0.5, 0.5, 1]);

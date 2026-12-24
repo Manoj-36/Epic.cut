@@ -5,8 +5,10 @@ import type { Footage } from '../track/protocol.ts';
 import { Reader, plan } from '../track/reader.ts';
 import { CutFinder } from './cuts.ts';
 import { fileOf, solvedOf } from './keep.ts';
+import { type Held, holdFrom } from './hold.ts';
 import { beside, probe } from './probe.ts';
 import type { FromSpace, ToSpace } from './protocol.ts';
+import { PointTracker } from '../track/point.ts';
 import { solve } from './solve.ts';
 import { TrailMaker } from './trails.ts';
 
@@ -31,7 +33,14 @@ const spot = async (q: Extract<ToSpace, { type: 'spot' }>) => {
   const here = got.get(q.i); if (!here) throw new Error('This picture could not be read.');
   post({ type: 'spot', id: q.id, at: probe(s, q.i, q.u, q.v, here, want.filter((k) => got.has(k)).map((i) => ({ i, s: got.get(i)! }))) });
 };
+const LONG = 20; // seconds to each side of the spot that are looked through once more
+const hold = async (q: Extract<ToSpace, { type: 'hold' }>) => {
+  const m = await media(q.from), shot = q.file.shots[q.shot], { t } = shot, src = new Reader(m, { t, use: t.map((_, i) => i) }, q.side), L = Math.max(src.w, src.h), out: Held[] = [], to = (v: number, w: number) => v * L + w / 2;
+  let a = q.i, b = q.i; while (a > 0 && t[q.i] - t[a - 1] <= LONG) a--; while (b < t.length - 1 && t[b + 1] - t[q.i] <= LONG) b++;
+  for (const end of [b, a]) { if (end === q.i) continue; const f = new PointTracker(); let first = true; for await (const p of end > q.i ? src.forward(q.i, end) : src.backward(end, q.i)) { const pic = { w: p.width, h: p.height, d: p.data }; if (first) { f.start(pic, to(q.u, src.w), to(q.v, src.h)); first = false; continue; } const s = f.next(pic); if (f.lost > 45) break; out.push({ i: p.i, u: (s.x - src.w / 2) / L, v: (s.y - src.h / 2) / L, sure: s.sure }); } }
+  post({ type: 'held', id: q.id, hold: holdFrom(solvedOf(shot), q.at, out, t, q.i) });
+};
 self.onmessage = async (e: MessageEvent<ToSpace>) => {
   const q = e.data;
-  try { await (q.type === 'solve' ? work(q) : spot(q)); } catch (x) { console.warn('space', x); post({ type: 'failed', id: q.id, message: /out of memory|allocat/i.test(String(x)) ? 'This device ran out of memory. Close other apps and tabs, then try again.' : String((x as Error)?.message ?? x) }); }
+  try { await (q.type === 'solve' ? work(q) : q.type === 'spot' ? spot(q) : hold(q)); } catch (x) { console.warn('space', x); post({ type: 'failed', id: q.id, message: /out of memory|allocat/i.test(String(x)) ? 'This device ran out of memory. Close other apps and tabs, then try again.' : String((x as Error)?.message ?? x) }); }
 };

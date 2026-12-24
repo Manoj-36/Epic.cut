@@ -5,9 +5,11 @@ import type { Under } from './surface.ts';
 
 export type ToSpace =
   | { type: 'solve'; id: number; from: Footage; a: number; b: number; side: number }
-  | { type: 'spot'; id: number; from: Footage; file: SceneFile; shot: number; i: number; u: number; v: number; side: number };
+  | { type: 'spot'; id: number; from: Footage; file: SceneFile; shot: number; i: number; u: number; v: number; side: number }
+  | { type: 'hold'; id: number; from: Footage; file: SceneFile; shot: number; i: number; u: number; v: number; at: number[]; side: number }; // at: the place in space of that spot
 export type FromSpace =
   | { type: 'at'; id: number; part: number } // 0 to 1
   | { type: 'solved'; id: number; file: SceneFile; ms: number }
   | { type: 'spot'; id: number; at: Under }
+  | { type: 'held'; id: number; hold: number[] }
   | { type: 'failed'; id: number; message: string };

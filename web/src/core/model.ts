@@ -159,8 +159,9 @@ export interface Clip {
 }
 
 /** A flat layer that stands in a scene. at: its middle, turn: its own right, down and away from the one who looks (x, y, z, w), size: how wide a whole picture's width is there.
- *  All else of the layer (place on the canvas, scale, rotation, moves) happens on that flat sheet. shot: which part of the footage, between two cuts. swing: turned around its upright line, in degrees. behind: people walk in front of it. */
-export interface Space { scene: string; shot: number; at: [number, number, number]; turn: [number, number, number, number]; size: number; stand: 'wall' | 'ground' | 'free'; swing?: number; behind?: boolean }
+ *  All else of the layer (place on the canvas, scale, rotation, moves) happens on that flat sheet. shot: which part of the footage, between two cuts; t: the time in the file it was put there, since places hold only within one stretch. swing: turned around its upright line, in degrees. behind: people walk in front of it.
+ *  hold: small slips taken out: time in the file and two shares of the picture's longer side, again and again (ai/space/hold.ts). */
+export interface Space { scene: string; shot: number; t: number; at: [number, number, number]; turn: [number, number, number, number]; size: number; stand: 'wall' | 'ground' | 'free'; swing?: number; behind?: boolean; hold?: number[] }
 
 /** `level`: where a picture track stands among the others when it was moved up or down; its kind decides when missing. */
 export interface Track { id: string; kind: TrackKind; level?: number; muted: boolean; hidden: boolean; locked: boolean; clips: Clip[] }

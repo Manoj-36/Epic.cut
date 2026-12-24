@@ -41,7 +41,7 @@ export const standing = (f: SceneFile, l: Look, a: Under, on: StandOn, scene: st
     if (!steep) at = at.map((v, i) => v + up[i] * half * w) as V3;
   }
   const x = unit(cross(y, z)); y = cross(z, x);
-  return { scene, shot: l.shot, at, turn: quatOf([x[0], y[0], z[0], x[1], y[1], z[1], x[2], y[2], z[2]]) as Quat, size: w, stand: on };
+  return { scene, shot: l.shot, t: f.shots[l.shot].t[l.i], at, turn: quatOf([x[0], y[0], z[0], x[1], y[1], z[1], x[2], y[2], z[2]]) as Quat, size: w, stand: on };
 };
 /** Along its own surface to where a finger points; free things keep their distance. Null when the finger points past the surface. */
 export const along = (f: SceneFile, s: Space, l: Look): V3 | null => {

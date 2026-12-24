@@ -1,7 +1,7 @@
 // The state of the 3D window: which footage, how far the camera is worked out, and what the finger is on. What it makes are layers of the project.
 import { useSyncExternalStore } from 'react';
 import { type Clip, type Project, type Space, assetOf, clamp, clipEnd, findClip, mainTrack, timelineTime } from '../../core/model.ts';
-import { type SceneFile, knows, readScene } from '../../core/space.ts';
+import { type SceneFile, knows, readScene, stretchAt } from '../../core/space.ts';
 import type { FromSpace, ToSpace } from '../../ai/space/protocol.ts';
 import { addExtra, editClip, get, landing, player, quietly, select, set, settle, toast } from '../store.ts';
 import { canFollow, footage, under } from '../track/track.ts';
@@ -67,8 +67,8 @@ export const stopWork = () => quit();
 // ---------- things ----------
 /** What stands in the scene of a clip. */
 export const things = (p: Project, c: Clip | null): Clip[] => (c?.scene ? p.tracks.flatMap((k) => k.clips.filter((d) => d.space?.scene === c.scene)) : []);
-/** The timeline stretch in which a shot can be seen in a clip. */
-export const seenIn = (f: SceneFile, shot: number, c: Clip): [number, number] => { const q = f.shots[shot], a = q.whole[0]?.[0] ?? q.t[0], b = q.whole.at(-1)?.[1] ?? q.t[q.t.length - 1], x = timelineTime(c, clamp(a, c.in, c.in + c.span)), y = timelineTime(c, clamp(b, c.in, c.in + c.span)); return [clamp(Math.min(x, y), c.start, clipEnd(c)), clamp(Math.max(x, y) + 0.05, c.start, clipEnd(c))]; };
+/** The part of the timeline in which places around a moment of the file hold, in a clip. */
+export const seenIn = (f: SceneFile, shot: number, t: number, c: Clip): [number, number] => { const q = f.shots[shot], [a, b] = stretchAt(q, t) ?? [q.t[0], q.t[q.t.length - 1]], x = timelineTime(c, clamp(a, c.in, c.in + c.span)), y = timelineTime(c, clamp(b, c.in, c.in + c.span)); return [clamp(Math.min(x, y), c.start, clipEnd(c)), clamp(Math.max(x, y) + 0.05, c.start, clipEnd(c))]; };
 export const half = (c: Clip) => (c.kind === 'text' ? 0.06 : c.kind === 'sticker' ? 0.15 * c.scale : 0.25 * c.scale);
 
 /** A new layer lands in the scene, at the marked spot. */
@@ -76,16 +76,21 @@ const land = (c: Clip) => {
   const p = get().project, t = player.now(), foot = footNow(p, t), f = sceneFor(foot); if (!foot || !f || !['text', 'sticker', 'image', 'video'].includes(c.kind)) return;
   const l = lookAt(p, f, foot, t, s.spot[0], s.spot[1]); if (!l) return; const u = found(f, l), on: StandOn = f.shots[l.shot].kind === 'moves' ? 'wall' : 'free';
   if (c.kind === 'image' || c.kind === 'video') c.scale = 0.5; c.space = standing(f, l, u, on, foot.scene!, undefined, half(c));
-  const [a, b] = seenIn(f, l.shot, foot); if (b - a > 0.2 && c.kind !== 'video') { c.dur = b - a; c.start = a; }
+  const [a, b] = seenIn(f, l.shot, c.space.t, foot); if (b - a > 0.2 && c.kind !== 'video') { c.dur = b - a; c.start = a; }
   void exact(c.id, l, on);
 };
-/** The same place to a fine point, a moment later, from the pictures beside this one. */
+/** The same place to a fine point, a moment later: its distance from the pictures beside this one, then the small slips of the whole clip. */
 export const exact = async (id: string, l: Look, on: StandOn) => {
-  const p = get().project, foot = footNow(p), f = sceneFor(foot), a = foot && assetOf(p, foot); if (!foot || !f || !a || f.shots[l.shot].kind !== 'moves') return;
-  await new Promise((r) => setTimeout(r, 60)); const was = findClip(get().project, id)?.clip.space?.at.join(); if (!was || wait) return;
-  const r = await ask({ type: 'spot', from: footage(a), file: f, shot: l.shot, i: l.i, u: l.u, v: l.v, side: side() }).catch(() => null), now = findClip(get().project, id)?.clip; if (r?.type !== 'spot' || !now?.space || now.space.at.join() !== was || now.space.stand !== on || r.at.sure < 0.3) return;
-  const old = now.space, next = standing(f, l, r.at, on, old.scene, undefined, half(now)); quietly((q) => ({ ...q, tracks: q.tracks.map((k) => (k.clips.some((d) => d.id === id && d.space?.at.join() === was) ? { ...k, clips: k.clips.map((d) => (d.id === id ? { ...d, space: { ...d.space!, at: next.at, turn: next.turn, size: next.size } } : d)) } : k)) }));
+  const p = get().project, foot = footNow(p), f = sceneFor(foot), a = foot && assetOf(p, foot), of = () => findClip(get().project, id)?.clip.space?.at.join(); if (!foot || !f || !a || !f.shots[l.shot].whole.length) return;
+  await new Promise((r) => setTimeout(r, 60)); let was = of(); const mine = (last = ++turn), same = () => !!was && mine === last && was === of(); while (wait && same()) await new Promise((r) => setTimeout(r, 80)); if (!same()) return; // only the last wish counts
+  const from = footage(a), rest = { from, file: f, shot: l.shot, i: l.i, u: l.u, v: l.v, side: side() }, put = (fn: (s: Space) => Space) => { const at = was; quietly((q) => ({ ...q, tracks: q.tracks.map((k) => (k.clips.some((d) => d.id === id && d.space?.at.join() === at) ? { ...k, clips: k.clips.map((d) => (d.id === id ? { ...d, space: fn(d.space!) } : d)) } : k)) })); was = of(); };
+  let u = found(f, l); if (f.shots[l.shot].kind === 'moves') {
+    const r = await ask({ type: 'spot', ...rest }).catch(() => null); if (r?.type !== 'spot' || !same()) return;
+    if (r.at.sure >= 0.3) { u = r.at; const c = findClip(get().project, id)!.clip, next = standing(f, l, u, on, foot.scene!, undefined, half(c)); put((s) => ({ ...s, at: next.at, turn: next.turn, size: next.size })); }
+  }
+  const h = await ask({ type: 'hold', ...rest, at: [...u.p] }).catch(() => null); if (h?.type === 'held' && same()) put((s) => ({ ...s, hold: h.hold }));
 };
+let turn = 0, last = 0;
 /** Puts a thing on another spot, or on the same one in another way. */
 export const putAt = (id: string, x: number, y: number, on?: StandOn) => {
   const p = get().project, c = findClip(p, id)?.clip, foot = footNow(p), f = sceneFor(foot); if (!c?.space || !foot || !f) return; const l = lookAt(p, f, foot, player.time, x, y); if (!l) return;

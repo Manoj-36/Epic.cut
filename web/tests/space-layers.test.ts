@@ -1,9 +1,10 @@
 // Layers that stand in a scene: where they lie in the picture, how a finger puts and moves them, and what is kept.
 import { describe, expect, it } from 'vitest';
 import { type Asset, type Clip, type Project, newClip, newProject, mainTrack } from '../src/core/model';
-import { type SceneFile, type Shot, footOf, inClip, laid, mapM, mulM, readScene, sheetOf, undoM } from '../src/core/space';
+import { type SceneFile, type Shot, footOf, inClip, laid, mapM, mulM, readScene, sheetOf, slipAt, undoM } from '../src/core/space';
 import { fileOf, partOf, solvedOf } from '../src/ai/space/keep';
 import { seenAt } from '../src/ai/space/surface';
+import { holdFrom } from '../src/ai/space/hold';
 import { solve } from '../src/ai/space/solve';
 import { along, farOf, found, lookAt, putFar, standing } from '../src/ui/space/place';
 import { split } from '../src/core/ops';
@@ -39,9 +40,21 @@ describe('things in a scene', () => {
     const { p, foot } = made(), l = lookAt(p, file, foot, 1, 0.4, 0.4)!, s = standing(file, l, found(file, l), 'wall', 's'), to = lookAt(p, file, foot, 1, 0.7, 0.3)!, at = along(file, s, to)!; expect(Math.abs(at[2] - 4)).toBeLessThan(0.03);
     near(mapM(sheetOf(p, file, { ...s, at }, foot, 1)!, 0.5, 0.5), [0.7, 0.3]); const far = farOf(file, s, l), q = putFar(file, s, l, far - 1); near(q, [(s.at[0] + eyeX(30)) / 2, s.at[1] / 2, 2], 0.03); near(mapM(sheetOf(p, file, { ...s, at: q }, foot, 1)!, 0.5, 0.5), [0.4, 0.4], 0.006);
   });
+  it('is not seen where places no longer belong together', () => {
+    const { p, foot } = made(), f: SceneFile = { ...file, shots: [{ ...shot, whole: [[0, 0.8], [1.1, 1.96]] }] }, l = lookAt(p, f, foot, 0.5, 0.4, 0.4)!, s = standing(f, l, found(f, l), 'wall', 's'); expect(!!sheetOf(p, f, s, foot, 0.7)).toBe(true); expect(sheetOf(p, f, s, foot, 0.95)).toBeNull(); expect(sheetOf(p, f, s, foot, 1.5)).toBeNull();
+  });
   it('is seen only with its own footage, and both halves of a split clip carry it', () => {
     const { p, foot } = made(); expect(footOf(p, 's', 1)?.id).toBe(foot.id); expect(footOf(p, 'other', 1)).toBeNull(); expect(footOf(p, 's', 2.5)).toBeNull(); split(p, foot.id, 1); expect(footOf(p, 's', 0.5)!.id).not.toBe(footOf(p, 's', 1.5)!.id);
   });
+});
+
+describe('small slips', () => {
+  const q = solvedOf(shot), at = [0.4, 0.2, 4], seen = (slip: (i: number) => [number, number], sure = 1) => Array.from({ length: N }, (_, i) => { const p = seenAt(q, i, at)!, d = slip(i); return { i, u: p[0] + d[0], v: p[1] + d[1], sure }; }).filter((z) => z.i !== 10);
+  it('are taken out when slow and small, and the thing moves by them', () => {
+    const h = holdFrom(q, at, seen((i) => [(i - 10) * 0.0004, 0]), shot.t, 10); expect(slipAt(h, shot.t[50])[0]).toBeCloseTo(0.016, 2); expect(Math.abs(slipAt(h, shot.t[10])[0])).toBeLessThan(0.001);
+    const { p, foot } = made(), s = { scene: 's', shot: 0, t: 0.3, at: [0.4, 0.2, 4] as [number, number, number], turn: [0, 0, 0, 1] as [number, number, number, number], size: 1, stand: 'free' as const }, a = mapM(sheetOf(p, file, s, foot, 1.8)!, 0.5, 0.5), b = mapM(sheetOf(p, file, { ...s, hold: h }, foot, 1.8)!, 0.5, 0.5); expect(b[0] - a[0]).toBeCloseTo((slipAt(h, 1.8)[0] * L) / W, 4);
+  });
+  it('are left alone when there are none, when they leap, and when nobody is sure', () => { expect(holdFrom(q, at, seen(() => [0, 0]), shot.t, 10)).toEqual([]); expect(holdFrom(q, at, seen((i) => (i > 10 ? [0.03, 0] : [0, 0])), shot.t, 10).every((v, k) => k % 3 === 0 || Math.abs(v) < 0.002)).toBe(true); expect(holdFrom(q, at, seen((i) => [i * 0.0004, 0], 0.1), shot.t, 10)).toEqual([]); });
 });
 
 describe('what is kept of a scene', () => {
