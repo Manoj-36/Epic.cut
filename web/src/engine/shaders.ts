@@ -2,11 +2,11 @@
 // Colours are premultiplied between passes.
 
 import { FLOW_READ, FX_MORE, MOVES, TRANS_MORE } from './shaders.more.ts';
-import { LENS, LENS_HEAD } from './shaders.lens.ts';
+import { DRAG, LENS, LENS_HEAD } from './shaders.lens.ts';
 import { LAYOUTS, LAYOUT_LIB } from './shaders.fxtext.ts';
 import { WORN, WORN_HEAD } from './shaders.worn.ts';
 import { FRAME_FX, FRAME_LIB, FRAME_TRANS } from './shaders.fxframe.ts';
-import { ROTO, ROTO_HEAD } from './shaders.roto.ts';
+import { NOTE, ONE, ROTO, ROTO_HEAD, WATER } from './shaders.roto.ts';
 
 export const QUAD = `#version 300 es
 in vec2 a; uniform mat3 u_m; out vec2 uv;
@@ -333,20 +333,29 @@ export const FX: Record<string, string> = {
   ...LAYOUTS,
 };
 
-export const fxSource = (id: string) => {
-  const body = FX[id];
-  return `#version 300 es
-precision highp float; in vec2 uv; out vec4 res;
-uniform sampler2D u_tex,u_blur; uniform float k,t,u_two,u_sz,u_opt,u_left; uniform vec2 u_res; uniform vec3 u_c1,u_c2;
+const fxHead = (id: string, body: string) => `uniform sampler2D u_tex,u_blur; uniform float k,t,u_two,u_sz,u_opt,u_left; uniform vec2 u_res; uniform vec3 u_c1,u_c2;
 vec4 T(vec2 p){ return texture(u_tex,p); }
 vec4 B(vec2 p){ return texture(u_blur,p); }
 ${DITHER}
-${WORN[id] || ROTO[id] ? WORN_HEAD : LENS_HEAD[id] ?? ''}${libFor(body + (ROTO[id] ? ROTO_HEAD : ''))}${ROTO[id] ? ROTO_HEAD : ''}
-void main(){ vec2 p=uv,c=p-.5; float asp=u_res.x/u_res.y; vec4 s=T(p);
+${WORN[id] || ROTO[id] ? WORN_HEAD : LENS_HEAD[id] ?? ''}${libFor(body + (ROTO[id] ? ROTO_HEAD : ''))}${ROTO[id] ? ROTO_HEAD : ''}`;
+/** `way`, for the staged ones (stage.ts): 'far' where nobody can be, 'near' where somebody may be, both without reading a picture that will be covered. */
+export const fxSource = (id: string, way: '' | 'far' | 'near' = '') => {
+  const body = FX[id];
+  return `#version 300 es
+${way ? `#define ${way.toUpperCase()}\n` : ''}precision highp float; in vec2 uv; out vec4 res;
+${fxHead(id, body)}
+void main(){ vec2 p=uv,c=p-.5; float asp=u_res.x/u_res.y; vec4 s=${way && id !== 'halfworld' ? 'vec4(0)' : 'T(p)'};
 ${body}
 s.rgb=clamp(s.rgb+dith(gl_FragCoord.xy)/255.*s.a,0.,1.);
 res=s; }`;
 };
+/** Steps of an effect that is worked out in several (compositor.ts): what each needs besides, and its body, which writes `res` itself. */
+const STEPS: Record<string, [string, string, string]> = { one: ['oneafterother', 'uniform vec4 u_at;', ONE], water: ['halfworld', '', WATER], note: ['detailboxes', 'uniform vec4 u_b,u_n; uniform float u_how,u_f;', NOTE], drag: ['dragshutter', 'uniform vec2 u_dg; uniform float u_fall;', DRAG] };
+export const stepSource = (n: string) => { const [id, own, body] = STEPS[n]; return `#version 300 es
+precision highp float; in vec2 uv; out vec4 res;
+${fxHead(id, body)}${own}
+void main(){ vec2 p=uv,c=p-.5; float asp=u_res.x/u_res.y;
+${body} }`; };
 
 /** A move of a picture (MOVES): `k` how far along it is, `o` 1 on the way out, `t` seconds. */
 export const moveSource = (id: string) => `#version 300 es
