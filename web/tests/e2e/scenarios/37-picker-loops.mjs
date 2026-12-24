@@ -7,14 +7,16 @@ export default {
   async loops(t) {
     const got = []; t.page.on('request', (r) => { const m = /previews\/([\w-]+)\.(still|loop)\.webp/.exec(r.url()); if (m) got.push([m[1], m[2]]); });
     const [a, b] = await imp(t, 'b_coffee.mp4', 'b_bikes.mp4'), p = project([a, b], 720, 1280), c = put(p, a, { span: 3, fit: 'cover' }), e = put(p, b, { span: 3, fit: 'cover' }); await load(t, p);
+    // A computer without a screen reports no mouse: say that there is one, as every PC does.
+    if (!t.d.touch) await t.ev(() => { const was = matchMedia.bind(globalThis); globalThis.matchMedia = (q) => (q.includes('hover') ? { matches: true, media: q, addEventListener() {}, removeEventListener() {} } : was(q)); });
     const phone = t.d.w < 700, wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const motion = (value) => t.page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value }]);
     const show = async (tab, panel, group) => {
       await t.ev(({ id, tab, panel, phone }) => epic.set(phone ? { sel: [id], sheet: panel, panel, inspect: tab } : { sel: [id], panel, inspect: tab }), { id: tab === 'trans' ? e.id : c.id, tab, panel, phone });
-      await t.page.waitForSelector('.fx-tile'); await t.ev((g) => [...document.querySelectorAll('.fx-chips button')].find((x) => x.textContent.trim() === g)?.click(), group); await t.page.waitForFunction((names) => { const l = [...document.querySelectorAll('.fx-tile canvas')].filter((c) => { const r = c.getBoundingClientRect(); return names.includes(c.dataset.loop) && r.bottom > 0 && r.top < innerHeight; }); return l.length && l.every((c) => c.dataset.ok === '1'); }, { timeout: 25000 }, ALL).catch(() => 0); await wait(1200);
+      await t.page.waitForSelector('.fx-tile'); await t.ev((g) => [...document.querySelectorAll('.fx-chips button')].find((x) => x.textContent.trim() === g)?.click(), group); await t.page.waitForFunction((names) => { const l = [...document.querySelectorAll('.fx-tile canvas')].filter((c) => { const r = c.getBoundingClientRect(); return names.includes(c.dataset.loop) && c.closest('.fx-tile').contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); }); return l.length && l.every((c) => c.dataset.ok === '1'); }, { timeout: 25000 }, ALL).catch(() => 0); await wait(1200);
     };
     /** The ready-made tiles: which one, whether it is in sight, whether it shows its picture, and the step it plays. */
-    const tiles = () => t.ev((names) => [...document.querySelectorAll('.fx-tile')].flatMap((x) => { const cv = x.querySelector('canvas'), r = x.getBoundingClientRect(), id = cv?.dataset.loop; return names.includes(id) ? [{ id, ok: cv.dataset.ok === '1', step: cv.dataset.step ?? '', on: r.bottom > 0 && r.top < innerHeight, x: r.x + r.width / 2, y: r.y + r.height / 2 }] : []; }), ALL);
+    const tiles = () => t.ev((names) => [...document.querySelectorAll('.fx-tile')].flatMap((x) => { const cv = x.querySelector('canvas'), r = x.getBoundingClientRect(), id = cv?.dataset.loop; return names.includes(id) ? [{ id, ok: cv.dataset.ok === '1', step: cv.dataset.step ?? '', on: x.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)), x: r.x + r.width / 2, y: r.y + r.height / 2 }] : []; }), ALL);
     await show('effect', 'effects', 'Clones'); let l = await tiles();
     t.check('ready-made pictures show', l.length >= 2 && l.filter((x) => x.on).every((x) => x.ok), l);
     const seen = new Set(l.map((x) => x.id)); t.check('only what the list shows was fetched', got.every(([n]) => seen.has(n)), got);
