@@ -1,0 +1,70 @@
+[
+ {
+  "id": "99-phone/closeAndOpen",
+  "device": "android-cheap-y",
+  "checks": [
+   {
+    "name": "the preview shows after a reload",
+    "ok": true,
+    "detail": 12768
+   },
+   {
+    "name": "everything is there after a reload",
+    "ok": true,
+    "detail": {
+     "id": "pmy13d6p82hfh0",
+     "have": [
+      true,
+      true,
+      true
+     ],
+     "gone": false
+    }
+   },
+   {
+    "name": "the preview shows after closing the browser and opening it again",
+    "ok": true,
+    "detail": 2785
+   },
+   {
+    "name": "everything is there after closing the browser and opening it again",
+    "ok": true,
+    "detail": {
+     "id": "pmy13d6p82hfh0",
+     "have": [
+      true,
+      true,
+      true
+     ],
+     "gone": false
+    }
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms until the preview shows after a reload": 12768,
+   "ms until every file is back after a reload": 21,
+   "remembered before closing": {
+    "open": "pmy13d6p82hfh0",
+    "opening": null
+   },
+   "remembered after closing": {
+    "open": "pmy13d6p82hfh0",
+    "opening": null
+   },
+   "first thing after opening again": [
+    "editor",
+    []
+   ],
+   "ms until the preview shows after closing the browser and opening it again": 2785,
+   "ms until every file is back after closing the browser and opening it again": 7108
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 83.542
+ }
+]
