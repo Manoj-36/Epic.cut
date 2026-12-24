@@ -144,7 +144,7 @@ How "sharp" is measured (written down before the drawing was tuned). Real footag
 | b_cat | 0.91 | 0.82 | 1.08 | 2.59 | 2.60 |
 | figure | 0.91 | 0.81 | 1.04 | 5.21 | 5.09 |
 
-b_cat was .01 over in this run, so the steepening was lowered a touch afterwards (.35 to .32). The rest of the picture is not as good as real 1.67 times: the difference there is 2 to 5, ours 3 to 8. In an exported file compression takes a little more: b_rocket came to .84 where .85 is needed, track-face to .94 (needed .89).
+b_cat was .01 over in this run, so the steepening was lowered a touch afterwards (.35 to .32); the measure has not been run again since. On the low device only the close-up was run, not the matched run. The rest of the picture is not as good as real 1.67 times: the difference there is 2 to 5, ours 3 to 8. In an exported file compression takes a little more: b_rocket came to .84 where .85 is needed, track-face to .94 (needed .89).
 
 A run of five shots of .25 s, two of them the same footage seen from further away, one another person: left over at most .4% of the place and 4.1% of the size, about 2 s of looking on this computer.
 Limits: a matched cut can uncover an edge of the next shot; the bar says so, and making it a little larger covers it. A close-up of a moving thing does not follow it; use Follow for that. The effects are drawn on the clip's own picture, so a clip that is cropped by the shape of the project loses the same part of the layout.
