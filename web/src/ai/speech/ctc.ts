@@ -138,7 +138,7 @@ export class Ctc implements Hearing {
   }
 
   /** Lets the language model choose among the best readings. */
-  private async judge(rows: Float32Array[], sense: Sense): Promise<number[]> {
+  async judge(rows: Float32Array[], sense: Sense): Promise<number[]> {
     const { ctc } = this.m, how = ctc.sense ?? { weight: 0.4 }, all = search(rows, ctc.blank, how.beam ?? 64, 14, this.guide).slice(0, how.readings ?? 24);
     const said = all.map((x) => x.ids.map((i) => { const s = this.vocab.get(i) ?? ''; return this.drop.has(s) ? '' : s; }).join('').split(ctc.space).join(' ').trim().normalize('NFC'));
     if (all.length < 2 || !said[0]) return all[0].ids;

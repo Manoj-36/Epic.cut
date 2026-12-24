@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Word } from '../src/core/words.ts';
 import { RATE } from '../src/ai/speech/dsp.ts';
+import type { Ctc } from '../src/ai/speech/ctc.ts';
 import { listen } from '../src/ai/speech/listen.ts';
 import { type Manifest, RUNTIME, pick, readManifest, sizeOf } from '../src/ai/speech/manifest.ts';
 // @ts-expect-error the tests run in Node, whose types the app does not install
@@ -43,12 +44,12 @@ describe('the sentence model', () => {
     const r = await rig(SENSIBLE, 'kn'), s = new Sense(r.g, 'sense.kn', await words()), texts = ['ನಮಸ್ಕಾರ ಮೈಸೂ', 'ನಮಸ್ಕಾರ', 'ಮೈ', 'ಸೂ', 'ನಮಸ್ಕಾರ ಮೈ'];
     for (const together of [1, 2, 5]) expect(await s.chance(texts, together)).toEqual([-44, -1, -3, -41, -4]);
   });
-  it('decides between two sounds heard at once, and keeps the times of the words, also with one graph open at a time', async () => {
-    for (const tight of [false, true]) {
-      const ws = await all(await rig(SENSIBLE, 'kn', tight), whistle([...KN, { tok: 8, at: 1.8 }], 6), 'kn');
-      expect(say(ws)).toBe('ನಮಸ್ಕಾರ ಮೈಡರು ಕನ್ನಡ'); near(ws, KN_AT, 0.05);
-    }
+  it('chooses the reading people would write, unless the sound is clear', async () => {
+    // Token 5 is dear to the sentence model, token 8 is not.
+    const r = await rig(SENSIBLE, 'kn'), h = r.h as Ctc, s = new Sense(r.g, 'sense.kn', await words()), ids = async (p: number) => h.judge([[4, 1], [5, p], [6, 1]].map(([k, v]) => Float32Array.from({ length: 17 }, (_, i) => Math.log(i === k ? v : k === 5 && i === 8 ? 1 - v : 1e-30))), s);
+    expect(await ids(0.9)).toEqual([4, 8, 6]); expect(await ids(1)).toEqual([4, 5, 6]);
   });
+  it('keeps the times of the words, also with one graph open at a time', async () => { for (const tight of [false, true]) { const ws = await all(await rig(SENSIBLE, 'kn', tight), whistle(KN, 6), 'kn'); expect(say(ws)).toBe(KN_TEXT); near(ws, KN_AT, 0.05); } });
 });
 
 describe('Whisper models', () => {
