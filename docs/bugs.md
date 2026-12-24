@@ -25,6 +25,10 @@ The preview on a PC broke thin lines into dashes and smeared leaves (found by th
 
 A sticker or a title that flies in could not be seen after it was added. Dragging the edge of a clip in the middle of its height on a computer did nothing, because the cut button lies there. With the device full the sign still said everything was saved, the message offered no way out, and the file was not tried again. Sideways, the running time ran under the Play button. A panel left open was still open on the next visit. All are guarded by `97-walk`.
 
+## Found on virtual phones on 24 December and fixed
+
+- **A paused clip stayed blank on Android** until Play, after it was trimmed or jumped past a later keyframe, and the cut-out screen was black. Chrome there never gives a picture again from a decoder that was reset before its first one came out. `FrameSource.restart()` now closes such a decoder and opens another (`owes`, `letGo` in `media.ts`); a decoder that has shown something is reset as before. A decoder is also closed when a file can no longer be read, which was forgotten. Guarded by `web/tests/decoder.test.ts` and `06-phones/jump`, both with a stand-in for the silent decoder. Twenty quick jumps take as long as before (`hd.mp4`, median about 240 ms against 305 ms), with one decoder open.
+
 ## What held up
 
 - By hand on both screens: import, trim by finger, keys on the picture, speed curve, Kannada text, stickers, effects, filters, transitions, canvas, music, mask, crop, reverse, freeze, replace, moving to an overlay, following a face, a template from a video and filling it, the way for a reel link, export, 23 steps undone and redone to exactly the same project, turning the phone, a reload in the middle, no room left.

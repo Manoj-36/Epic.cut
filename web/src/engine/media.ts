@@ -239,6 +239,7 @@ export class FrameSource implements Source {
   private jump = -Infinity; // target for which a later keyframe was last looked up
   private stall: ReturnType<typeof setTimeout> | 0 = 0;
   private runAt = 0; private runN = 0; // speed measurement
+  private owes = false; // given something since it was set up, and nothing has come out yet
   private lastStrip = -Infinity;
   /** Keep small copies of pictures passed on the way to the target. Set while scrubbing. */
   trail = false;
@@ -348,6 +349,8 @@ export class FrameSource implements Source {
     return ((x - from) * (this.m.info.fps || 30)) / (this.m.speed || 90);
   }
 
+  /** Lets the decoder go. A phone has only a few, so none may be left open. */
+  private letGo() { const d = this.dec; this.dec = null; if (d && d.state !== 'closed') d.close(); }
   private open() {
     const dec: VideoDecoder = new VideoDecoder({
       output: (f) => { if (dec !== this.dec || this.closed) f.close(); else this.out(f); },
@@ -358,7 +361,7 @@ export class FrameSource implements Source {
   }
 
   private out(f: VideoFrame) {
-    this.heard = performance.now();
+    this.heard = performance.now(); this.owes = false;
     const us = f.timestamp, i = this.due.findIndex((d) => Math.abs(d.us - us) <= 1);
     if (i < 0) { f.close(); return; } // left over from before a reset
     if (us < this.lastOut) this.outOfOrder = true; this.lastOut = us;
@@ -389,7 +392,7 @@ export class FrameSource implements Source {
     this.good = 0; this.broke = Math.max(this.fed, this.frames.length ? this.frames[this.frames.length - 1].timestamp / 1e6 : 0);
     // A phone may take the decoder back when the page was hidden. That is not the file's fault.
     if ((e as DOMException)?.name !== 'QuotaExceededError') { this.errors++; if (this.errors === 2) this.soft = true; this.back += this.errors > 1 ? 1 : 0; }
-    this.dec = null; this.busy = this.turning = false;
+    this.letGo(); this.busy = this.turning = false;
     this.seek = this.failedAt = this.target;
     this.notify();
     if (this.errors <= 3) setTimeout(() => this.pump(), 0);
@@ -407,7 +410,10 @@ export class FrameSource implements Source {
       this.clear(); this.turning = false; this.lastOut = -Infinity;
       this.eof = this.flushed = this.done = false; this.fed = -Infinity; this.fedNo = -1; this.lastStrip = -Infinity;
       this.jump = this.back ? at : -Infinity; // starting early on purpose: do not hop back to the bad keyframe
+      // Chrome on Android: a decoder that is reset before its first picture has come out never gives one again. Another takes its place.
+      if (this.owes) this.letGo();
       if (this.dec && this.dec.state !== 'closed') this.dec.reset(); else this.open();
+      this.owes = false;
       this.dec!.configure(decoderConfig(this.m, this.soft));
       this.next = key;
       this.low = key ? key.timestamp : -Infinity;
@@ -468,7 +474,7 @@ export class FrameSource implements Source {
     const g = this.gen;
     this.busy = true;
     try {
-      this.due.push({ us: pk.microsecondTimestamp, n: this.n++ });
+      this.due.push({ us: pk.microsecondTimestamp, n: this.n++ }); this.owes = true;
       dec.decode(pk.toEncodedVideoChunk());
     } catch (e) { this.busy = false; this.fail(e); return; }
     this.fed = Math.max(this.fed, pk.timestamp); this.fedNo = pk.sequenceNumber;
@@ -495,7 +501,7 @@ export class FrameSource implements Source {
     }
   }
 
-  close() { if (this.closed) return; this.closed = true; this.m.readers.delete(this); this.end(); this.gen++; this.clear(); if (this.dec && this.dec.state !== 'closed') this.dec.close(); this.dec = null; this.notify(); }
+  close() { if (this.closed) return; this.closed = true; this.m.readers.delete(this); this.end(); this.gen++; this.clear(); this.letGo(); this.notify(); }
 }
 
 /** For reversed clips: decodes short windows and keeps their pictures as bitmaps. */
