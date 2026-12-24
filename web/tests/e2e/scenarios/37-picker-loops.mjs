@@ -33,7 +33,10 @@ export default {
     await motion('reduce'); let off = await pace(1500); for (let i = 0; i < 20 && off.late > 60; i++) off = await pace(1500);
     off = await pace(3000); await t.ev(() => { __draws.length = 0; }); await motion('no-preference'); if (!t.d.touch) await t.page.mouse.move(l[0].x, l[0].y);
     await wait(2000); const on = await pace(4000), draws = await t.ev(() => __draws.splice(0).sort((x, y) => x - y)); await motion('reduce'); await t.page.mouse.move(2, 2); await wait(500); const after = await pace(3000);
-    t.measure('pace', { off, on, after, steps: draws.length, stepMs: draws[draws.length >> 1] }); t.check('a step of a loop costs next to nothing', draws.length > 3 && draws[draws.length >> 1] < 4, draws.slice(-5)); t.check('the screen moves as well as without them', on.mid <= Math.max(off.mid, after.mid) * 1.5 + 17 && on.late <= Math.max(off.late, after.late) * 2 + 100, { off, on, after });
+    // The least that anything moving can cost here: a plain square in the same place that changes colour as often.
+    await t.ev(() => { const b = document.querySelector('.fx-tile canvas').getBoundingClientRect(), d = document.createElement('div'); let i = 0; d.id = 'plain'; d.style.cssText = `position:fixed;z-index:99999;left:${b.x}px;top:${b.y}px;width:${b.width}px;height:${b.height}px`; document.body.append(d); globalThis.__plain = setInterval(() => { d.style.background = i++ % 2 ? '#345' : '#543'; }, 1000 / 12); });
+    await wait(1000); const plain = await pace(4000); await t.ev(() => { clearInterval(__plain); document.getElementById('plain').remove(); });
+    t.measure('pace', { off, on, after, plain, steps: draws.length, stepMs: draws[draws.length >> 1] }); t.check('a step of a loop costs next to nothing', draws.length > 3 && draws[draws.length >> 1] < 4, draws.slice(-5)); t.check('the screen moves as well as without them', on.mid <= Math.max(off.mid, after.mid, plain.mid) * 1.5 + 17 && on.late <= Math.max(off.late, after.late, plain.late) * 2 + 100, { off, on, after, plain });
     got.length = 0;
     await show('trans', 'transitions', 'Camera'); await wait(500); l = await tiles(); t.check('with less motion asked for only stills show', l.length >= 1 && l.every((x) => !x.step) && !got.some(([, k]) => k === 'loop'), { l, got });
   },
