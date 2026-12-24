@@ -21,7 +21,10 @@ export interface State {
   zoom: number; // pixels per second on the timeline
   snap: boolean;
   sound: Record<string, Sound>; // by asset id
-  importing: { name: string; done: boolean }[];
+  /** Files on their way into the project, those done of the same batch included. `quiet`: made by the app, not brought by the person. */
+  importing: { name: string; done: boolean; size: number; quiet?: boolean }[];
+  /** The device's file chooser is open, or it has given files that are not being read yet. */
+  picking: null | 'wait' | 'got';
   toasts: Toast[];
   mode: 'none' | 'crop' | 'mask' | 'pick'; // what the stage handles do
   exportOpen: boolean;
@@ -35,7 +38,7 @@ export interface State {
 
 let state: State = {
   view: 'home', project: newProject(), past: [], future: [], sel: [], panel: 'media', inspect: 'basic', sheet: null, zoom: 60, snap: true,
-  sound: {}, importing: [], toasts: [], mode: 'none', exportOpen: false, work: null, adding: false, looks: 0, texts: false, onClip: { effect: false, text: false }, stored: false,
+  sound: {}, importing: [], picking: null, toasts: [], mode: 'none', exportOpen: false, work: null, adding: false, looks: 0, texts: false, onClip: { effect: false, text: false }, stored: false,
 };
 const subs = new Set<() => void>();
 export const get = () => state;
@@ -138,11 +141,10 @@ export const listen = (a: Asset) => {
 
 /** Adds files to the project's library. Returns the assets that worked. */
 export const importFiles = async (files: (File | { blob: Blob; name: string; builtin?: boolean })[]): Promise<Asset[]> => {
-  const out: Asset[] = [];
-  for (const f of files) {
+  const out: Asset[] = [], rows = files.map((f) => ({ name: f.name, done: false, size: (f instanceof File ? f : f.blob).size, quiet: !(f instanceof File) && !!f.builtin } as State['importing'][number]));
+  set({ importing: [...state.importing, ...rows], picking: null });
+  for (const [i, f] of files.entries()) {
     const blob = f instanceof File ? f : f.blob, name = f.name;
-    const row = { name, done: false };
-    set({ importing: [...state.importing, row] });
     try {
       const a = await player.importFile(uid('a'), blob, name);
       if (!(f instanceof File) && f.builtin) a.builtin = true;
@@ -154,8 +156,10 @@ export const importFiles = async (files: (File | { blob: Blob; name: string; bui
       out.push(a);
       listen(a);
     } catch (e) { toast((e as Error).message, { bad: true }); }
-    set({ importing: state.importing.filter((r) => r !== row) });
+    // The whole batch stays listed until its last file is in, so "2 of 3" stays true.
+    const was = rows[i]; rows[i] = { ...was, done: true }; set({ importing: state.importing.map((r) => (r === was ? rows[i] : r)) });
   }
+  set({ importing: state.importing.filter((r) => !rows.includes(r)) });
   return out;
 };
 

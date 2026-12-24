@@ -68,7 +68,6 @@ const Mine = () => {
   return (
     <>
       <div className="px-line px-first"><FilePick kind="primary" icon="plus" accept="audio/*" multiple onFiles={(f) => void take(f)}>Add sound</FilePick><FilePick icon="detach" accept="video/*" onFiles={(f) => void take(f)}>From a video</FilePick></div>
-      {rows.map((r, i) => <div className="px-row" key={i}><span className="px-spin" /><span className="px-cut">{r.name}</span><span className="px-dim">Reading</span></div>)}
       {own.length > 0 && <div className="px-list">{own.map((a) => <Row key={a.id} id={a.id} name={a.name.replace(/\.\w{2,4}$/, '')} sub={secs(a.duration)} onHear={() => hearFile(a)} onAdd={() => addAssets([a], 'audio')} />)}</div>}
       {vids.length > 0 && <Section title="Sound from your videos"><div className="px-list">{vids.map((a) => <Row key={a.id} id={a.id} name={a.name.replace(/\.\w{2,4}$/, '')} sub={secs(a.duration)} onHear={() => hearFile(a)} onAdd={() => soundOf(a)} />)}</div></Section>}
       {!own.length && !vids.length && !rows.length && <Empty icon="audio">Add songs or voice notes from this device, or take the sound out of a video.</Empty>}

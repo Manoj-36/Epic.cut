@@ -82,7 +82,8 @@ const startFront = (target) => new Promise((ok) => {
     if (q.url.startsWith('/__media/')) { const f = path.join(MEDIA, path.basename(decodeURIComponent(q.url))); if (!fs.existsSync(f)) { r.writeHead(404).end(); return; } r.writeHead(200, { 'access-control-allow-origin': '*', 'content-type': typeOf(f) || 'application/octet-stream', 'content-length': fs.statSync(f).size }); fs.createReadStream(f).pipe(r); return; }
     front.log.push(q.url); if (front.block?.test(q.url)) { r.writeHead(404).end(); return; }
     if (front.offline) { q.socket.destroy(); return; }
-    const own = front.fake[q.url.split('?')[0]]; if (own) { r.writeHead(200, { 'content-type': 'application/octet-stream', 'content-length': own.length }).end(own); return; }
+    const own = front.fake[q.url.split('?')[0]]; if (own && front.slow && /\.bin$/.test(q.url.split('?')[0])) { r.writeHead(200, { 'content-type': 'application/octet-stream', 'content-length': own.length }); let at = 0; const n = Math.ceil(own.length / 20), h = setInterval(() => { r.write(own.subarray(at, at += n)); if (at >= own.length) { clearInterval(h); r.end(); } }, front.slow); r.on('close', () => clearInterval(h)); return; }
+    if (own) { r.writeHead(200, { 'content-type': 'application/octet-stream', 'content-length': own.length }).end(own); return; }
     const t = new URL(q.url, target);
     const up = http.request(t, { method: q.method, headers: { ...q.headers, host: t.host } }, (a) => { r.writeHead(a.statusCode, a.headers); a.pipe(r); });
     up.on('error', () => r.destroy());

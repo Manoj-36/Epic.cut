@@ -17,6 +17,7 @@ import { Dock } from './timeline/Dock.tsx';
 import { LIBRARY, Library } from './panels/Library.tsx';
 import { Inspector, tabsFor } from './panels/Inspector.tsx';
 import { CopyEdit } from './copy/CopyEdit.tsx';
+import { ImportCard, watchPicking } from './importing.tsx';
 import { Home } from './home/Home.tsx';
 import { ExportDialog, SizeMenu } from './home/ExportDialog.tsx';
 import { ProjectMenu } from './home/ProjectMenu.tsx';
@@ -106,7 +107,7 @@ export const App = () => {
   const phone = usePhone(), view = useStore((s) => s.view), exp = useStore((s) => s.exportOpen);
   const fatal = useSyncExternalStore(player.subscribe, () => player.fatal);
   useKeys();
-  useEffect(() => { void startStorage(); }, []);
+  useEffect(() => { void startStorage(); watchPicking(); }, []);
   if (fatal) return <div className="fatal"><Icon n="info" s={34} /><h1>Epic Cut can't start here</h1><p>{fatal}</p></div>;
-  return <>{view === 'home' ? <Home /> : phone ? <Phone /> : <Desktop />}{view === 'editor' && <EditSheets />}{exp && <ExportDialog />}<CopyEdit /><Toasts /></>;
+  return <>{view === 'home' ? <Home /> : phone ? <Phone /> : <Desktop />}{view === 'editor' && <EditSheets />}{exp && <ExportDialog />}<CopyEdit /><ImportCard /><Toasts /></>;
 };

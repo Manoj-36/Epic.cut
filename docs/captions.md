@@ -21,6 +21,12 @@ Those errors are the README's (FLEURS, clean read speech, native engine), not me
 
 What was checked here with the real models, on a computer voice speaking English: Whisper wrote 91 of 92 words right (1.1 % wrong). The 300M model, not yet held to Indian letters, wrote the English sentence with one wrong word. Its spelling search gives the same result as the delivered script. In the browser, with the strict policy, English captions came out right from a video.
 
+## What people see
+
+They pick a language, press Generate and get one bar from 0 to 100 % (`ui/panels/inspect/whole.ts`). Bringing in the files is its first part, opening them a small second one, listening the rest; when the files are there the bar is listening only. Shares go by the time each part is likely to take (the speed of listening is measured on the device and remembered). The bar never goes back and creeps on between two reports, so it never looks stuck. No screen of the captions names files or their size (the owner's wish, 24 December 2026); how much is kept, and the button to remove it, stand under "Files for captions" in About and licences.
+
+A part that breaks off is asked for again three times before anything is said. Then the panel says what happened, keeps what has arrived, and the button reads "Try again". Space is checked before the start. When a better model for a language comes with a new version, the older one is removed after the new one is there, unless its spelling files show that another language uses it.
+
 ## Kannada
 
 Measured on 24 December 2026 on clips nobody trained or tuned on. A word is right only when every letter and space agrees. Everything ran on a cloud computer; the app's own code gave the same results on 12 read and 4 read clips (phone and large version).
