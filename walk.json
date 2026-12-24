@@ -1,0 +1,85 @@
+[
+ {
+  "id": "99-phone/cutoutPicture",
+  "device": "android-cheap-c",
+  "checks": [
+   {
+    "name": "the video is there before",
+    "ok": false,
+    "detail": {
+     "car": 0,
+     "ground": 57600,
+     "black": 0
+    }
+   },
+   {
+    "name": "and with the panel open",
+    "ok": false,
+    "detail": {
+     "car": 0,
+     "ground": 0,
+     "black": 57600
+    }
+   },
+   {
+    "name": "and while points are set",
+    "ok": false,
+    "detail": {
+     "car": 0,
+     "ground": 0,
+     "black": 57600
+    }
+   },
+   {
+    "name": "and after closing the tool",
+    "ok": false,
+    "detail": {
+     "car": 0,
+     "ground": 57600,
+     "black": 0
+    }
+   },
+   {
+    "name": "and after playing",
+    "ok": true,
+    "detail": {
+     "car": 401,
+     "ground": 0,
+     "black": 39
+    }
+   }
+  ],
+  "measures": {
+   "on the screen before, ms": 11790,
+   "before": {
+    "car": 0,
+    "ground": 57600,
+    "black": 0
+   },
+   "tool open, not started": {
+    "car": 0,
+    "ground": 0,
+    "black": 57600
+   },
+   "points screen": {
+    "car": 0,
+    "ground": 0,
+    "black": 57600
+   },
+   "tool closed again": {
+    "car": 0,
+    "ground": 57600,
+    "black": 0
+   },
+   "after playing": {
+    "car": 401,
+    "ground": 0,
+    "black": 39
+   },
+   "said": []
+  },
+  "state": "FAIL",
+  "console": [],
+  "seconds": 89.65
+ }
+]
