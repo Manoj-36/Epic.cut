@@ -20,6 +20,7 @@ import { SpaceSwitch, SpaceWindow } from './space/SpaceWindow.tsx';
 import { closeSpace, openSpace } from './space/space.ts';
 import { CopyEdit } from './copy/CopyEdit.tsx';
 import { Home } from './home/Home.tsx';
+import { Podcast } from './podcast/Podcast.tsx';
 import { ExportDialog, SizeMenu } from './home/ExportDialog.tsx';
 import { ProjectMenu } from './home/ProjectMenu.tsx';
 import { EditSheets } from './edit/Sheets.tsx';
@@ -111,5 +112,5 @@ export const App = () => {
   useKeys();
   useEffect(() => { void startStorage(); }, []);
   if (fatal) return <div className="fatal"><Icon n="info" s={34} /><h1>Epic Cut can't start here</h1><p>{fatal}</p></div>;
-  return <>{view === 'home' ? <Home /> : space ? <SpaceWindow /> : phone ? <Phone /> : <Desktop />}{view === 'editor' && <EditSheets />}{exp && <ExportDialog />}<CopyEdit /><Toasts /></>;
+  return <>{view === 'home' ? <Home /> : space ? <SpaceWindow /> : phone ? <Phone /> : <Desktop />}{view === 'editor' && <EditSheets />}{exp && <ExportDialog />}<CopyEdit /><Podcast /><Toasts /></>;
 };

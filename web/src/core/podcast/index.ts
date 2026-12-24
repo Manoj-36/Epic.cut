@@ -1,0 +1,26 @@
+// The folder edit from beginning to end, without a screen: files with their loudness in, plan out. See docs/podcast-mode.md.
+import type { Stretch } from '../../ai/commands/listen.ts';
+import type { Role } from './roles.ts';
+import { type Cam, type Cut, type Wish, planPodcast } from './plan.ts';
+import { type Placed, lineUp } from './sync.ts';
+import { type Lane, type Talk, talkOf } from './talk.ts';
+
+export interface Source { id: string; role: Role; who: string; source: string; dur: number; peaks: ArrayLike<number> | null }
+export interface Ready { placed: Map<string, Placed>; lost: string[]; talk: Talk; people: string[] }
+
+/** Lines everything up and finds out who talks when. `lost`: files whose sound fits to none of the others. */
+export const hear = async (all: Source[], o: { step?: (v: number) => void; stop?: () => void } = {}): Promise<Ready> => {
+  const heard = all.filter((s) => (s.role === 'mic' || s.role === 'camera' || s.role === 'wide') && s.peaks?.length), mics = heard.filter((s) => s.role === 'mic'), lead = [...(mics.length ? mics : heard)].sort((a, b) => b.dur - a.dur)[0];
+  if (!lead) throw new Error('None of these files has sound, so they cannot be lined up.');
+  const ps = await lineUp(heard.map((s) => ({ id: s.id, dur: s.dur, peaks: s.peaks! })), { first: lead.id, step: o.step, stop: o.stop }), placed = new Map(ps.filter((p) => p.sure > 0).map((p) => [p.id, p]));
+  const lost = all.filter((s) => (s.role === 'mic' || s.role === 'camera' || s.role === 'wide') && !placed.has(s.id)).map((s) => s.id), on = heard.filter((s) => placed.has(s.id));
+  const lanes = (role: Role): Lane[] => { const m = new Map<string, Lane>(); for (const s of on) if (s.role === role) { const key = s.who || s.source, l = m.get(key) ?? { who: s.who || '', files: [] }; l.files.push({ peaks: s.peaks!, line: placed.get(s.id)! }); m.set(key, l); } return [...m.values()]; };
+  // Best a microphone for each person. With only one, the cameras tell who talks and it is heard for the pauses.
+  const M = lanes('mic'), C = lanes('camera'), use = M.length > 1 ? M : C.length > 1 ? C : M.length ? M : C.length ? C : lanes('wide'), from = Math.min(...on.map((s) => placed.get(s.id)!.at)), to = Math.max(...on.map((s) => placed.get(s.id)!.at + s.dur * placed.get(s.id)!.k));
+  const talk = talkOf(use, from, to, use !== M && M.length ? M : []);
+  return { placed, lost, talk, people: talk.people };
+};
+export const cutOf = (all: Source[], r: Ready, wish: Wish): Cut => {
+  const cams = all.filter((s) => (s.role === 'camera' || s.role === 'wide') && r.placed.has(s.id)).map((s): Cam => { const l = r.placed.get(s.id)!; return { id: s.id, who: s.role === 'wide' ? -1 : s.who && r.people.includes(s.who) ? r.people.indexOf(s.who) : -2, has: [[l.at, l.at + s.dur * l.k] as Stretch] }; });
+  return planPodcast(r.talk, cams, wish);
+};

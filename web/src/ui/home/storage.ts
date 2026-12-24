@@ -10,7 +10,7 @@ import { erase, keys, openDb, read, readAll, write } from './db.ts';
 
 /** What Home shows of a project without opening it. */
 export interface Card { id: string; name: string; created: number; modified: number; duration: number; width: number; height: number; clips: number; bytes: number; cover: Blob | null; assets: string[]; deleted?: number }
-interface FileRecord { id: string; name: string; type: string; size: number; where: 'opfs' | 'db'; parts?: number /* kept in the database in so many pieces */; idle?: number /* since when no project uses it */ }
+interface FileRecord { id: string; name: string; type: string; size: number; where: 'opfs' | 'db' | 'folder' /* read where it lies, in a folder the person opened */; parts?: number /* kept in the database in so many pieces */; idle?: number /* since when no project uses it */ }
 export interface Shelf {
   ready: boolean;
   /** 'device': kept between visits. 'memory': gone when the tab closes. */
@@ -67,10 +67,17 @@ const fromDb = async (r: FileRecord): Promise<Blob | null> => {
   const l: Blob[] = []; for (let i = 0; i < r.parts; i++) { const x = await read<ArrayBuffer>('blobs', `${r.id}/${i}`); if (!x) return null; l.push(new Blob([x])); }
   return new Blob(l, { type: r.type });
 };
-const inPlace = async (r: FileRecord) => { if (r.where === 'db') return r.parts ? !!(await read('blobs', `${r.id}/${r.parts - 1}`)) : (await read<Blob>('blobs', r.id))?.size === r.size; return (await stored(r.id).catch(() => null))?.size === r.size; };
+const inPlace = async (r: FileRecord) => { if (r.where === 'folder') return !!(await read('blobs', r.id)); if (r.where === 'db') return r.parts ? !!(await read('blobs', `${r.id}/${r.parts - 1}`)) : (await read<Blob>('blobs', r.id))?.size === r.size; return (await stored(r.id).catch(() => null))?.size === r.size; };
 const isFull = (e: unknown) => (e as Error).name === 'QuotaExceededError';
 const TAB = 'This may be a private tab. To keep your work, open Epic Cut in an ordinary tab, or save a backup before you close this one.';
 let saidLoose = false; // said once, not for every file
+
+/** Files from a folder the person opened (Podcast). Hours of video are not copied: the browser remembers where they lie. Null when it cannot. */
+export const cameFrom = new WeakMap<Blob, Place | null>();
+export interface Place { dir: FileSystemDirectoryHandle; file: FileSystemFileHandle }
+type Asks = FileSystemHandle & { queryPermission?(o: object): Promise<string>; requestPermission?(o: object): Promise<string> };
+/** Reads a file in its folder. After a restart the browser asks the person once whether the page may look into the folder again; without a tap it may not ask. */
+const inFolder = async (id: string): Promise<File | null> => { const at = await read<Place>('blobs', id); if (!at) return null; const d = at.dir as Asks, may = { mode: 'read' }; if (d.queryPermission && (await d.queryPermission(may)) !== 'granted' && (await d.requestPermission!(may)) !== 'granted') throw new Error('Not allowed to read the folder.'); return at.file.getFile(); };
 
 const queue: { a: { id: string; name: string }; b: Blob }[] = [];
 let copying = false;
@@ -82,6 +89,9 @@ const keepNext = async () => {
     try {
       // On the list is not enough: the copy itself may be gone while its entry stayed.
       const r = await read<FileRecord>('files', a.id); if (r && r.size === b.size && (await inPlace(r))) continue;
+      const from = cameFrom.get(b);
+      if (from === null) { put({ loose: [...new Set([...shelf.loose, a.id])] }); continue; }
+      if (from) { await write('blobs', a.id, from); await write('files', a.id, { id: a.id, name: a.name, type: b.type, size: b.size, where: 'folder' } satisfies FileRecord); continue; }
       const at = (v: number) => put({ copying: { name: a.name, at: v } }); at(0);
       let parts: number | undefined;
       try { if (!filesOk) throw new Error('No private files here.'); await disk(`media/${a.id}`, b, at); if (!(await same(b, await stored(a.id)))) throw new Error('The copy cannot be read back.'); }
@@ -115,6 +125,7 @@ const fileOf = async (id: string, was?: { name: string; size: number }): Promise
     if (n) await nap(250 * n);
     try {
       const r = await read<FileRecord>('files', id);
+      if (r?.where === 'folder') { const f = await inFolder(id); return f && f.size === r.size ? f : null; }
       if (r?.where === 'db') { const b = await fromDb(r); return b && b.size === r.size ? new File([b], r.name, { type: r.type }) : null; }
       // A copy whose entry in the list was never written, because the page was closed at that moment, counts too.
       if (!r && (!was || !filesOk)) return null;
@@ -360,7 +371,7 @@ const sweep = async (sure: Set<string> | 'all' = new Set()) => {
   for (const r of files) {
     if (used.has(r.id)) { if (r.idle) await write('files', r.id, { ...r, idle: undefined }); continue; }
     if (sure !== 'all' && !sure.has(r.id) && now - (r.idle ?? now) < DAY) { if (!r.idle) await write('files', r.id, { ...r, idle: now }); continue; }
-    freed += r.size; await erase('files', r.id); await erase('sounds', r.id); if (r.where === 'db') await dropPieces(r.id, r.parts); else await disk(`media/${r.id}`, null).catch(() => {});
+    freed += r.size; await erase('files', r.id); await erase('sounds', r.id); if (r.where !== 'opfs') await dropPieces(r.id, r.parts); else await disk(`media/${r.id}`, null).catch(() => {});
   }
   const known = new Set(files.map((r) => r.id));
   if (!copying) for (const k of await keys('blobs').catch(() => [])) { const id = k.split('/')[0]; if (!known.has(id) && !used.has(id)) await erase('blobs', k); } // the same, in pieces

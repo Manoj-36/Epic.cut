@@ -171,6 +171,9 @@ export interface Track { id: string; kind: TrackKind; level?: number; muted: boo
 
 export interface Background { type: 'color' | 'blur' | 'gradient' | 'image'; color: string; color2: string; assetId?: string }
 
+/** A camera or microphone that recorded the same talk as the others: project-wide second = at + file second * k. Files with the same `source` come from one device. */
+export interface Angle { assetId: string; source: string; name: string; at: number; k: number; dur: number }
+
 /** Small files that are not footage: colour tables, fonts, outlines of things that were cut out, and how the camera moved. Kept next to the media, by id. */
 export interface Extra { id: string; kind: 'lut' | 'font' | 'matte' | 'scene'; name: string; size: number }
 
@@ -189,6 +192,7 @@ export interface Project {
   thumb?: string;
   linked: boolean; // texts, sounds and overlays follow the main clip under them (core/link.ts)
   gaps: boolean; // the main track may have empty stretches, which show the background
+  angles?: Angle[]; // cameras that show the same moments, so that a clip can change to another one (core/podcast/angles.ts)
   template?: Template; // what the open places came from, so it can be fitted to other music
 }
 

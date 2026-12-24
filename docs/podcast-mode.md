@@ -1,4 +1,6 @@
-# Podcast mode (planned, nothing built yet)
+# Podcast mode
+
+Stage 1, the folder edit, is built (see "How stage 1 works"). Stages 2 and 3 are plans.
 
 For laptops and desktops. It comes after the features now under way. Three stages, in the order agreed with the owner: folder edit, one-minute intro, live. In every stage the result is an ordinary project: each cut, angle, caption and overlay can be changed by hand.
 
@@ -12,6 +14,55 @@ Point Epic Cut at a folder with several camera videos, separate sound and overla
 6. **Shorten to the wished length:** captions give the text; the talk is split into topics; topics are scored and the weakest left out whole, so that sentences stay complete. The person sees the list of topics with times and can tick them on or off.
 7. **Captions and overlays** as in the rest of the app.
 
+## How stage 1 works
+| Step | File | What it does |
+|---|---|---|
+| Names to roles | `core/podcast/roles.ts` | `cam1`, `wide`, `mic-asha`, `logo`; numbers join a camera with a microphone; every row can be changed on the screen |
+| Lining up | `core/podcast/sync.ts` | Loudness readings (50 a second, the same as for the waveform) are laid over each other in one go for the rough place; then up to 48 stretches are matched one by one, and a straight line through them gives start and clock speed. Files that fit nowhere are left out and named. Parts of one camera are placed one by one |
+| Who talks | `core/podcast/talk.ts` | Loudness differences between the microphones gather around two values, one for each person; the middle is learned from the recording. A path through time that dislikes changes ignores a short "mm". With fewer than two microphones the cameras' own sound is used; if that does not tell either, the wide camera is shown and the window says so |
+| Pauses | same | `quietLevel` and `quiet` of "cut the silent parts", on all voices made equally loud; 0.1 s stays on both sides |
+| Start and end | same, `bounds` | Every moment counts for or against a talk (holes, loudness); a long pause, a clap, or a greeting in the captions helps |
+| Shortening | `core/podcast/plan.ts` | The talk is cut into pieces where one person ends and another begins (with captions: at ends of sentences, joined to topics). The set of pieces is chosen that is worth most (loud, lively, dense, with questions) and lasts as long as wished within 3%; every hole costs something, so the result is not choppy. First and last piece always stay |
+| Camera | same, `shotsOf` | Whoever talks; the wide one when several do; nothing under 2 s; now and then another picture in long answers |
+| Project | `core/podcast/build.ts` | One clip for each shot, the microphones cut at the same places and grouped with it (listeners at a quarter of the loudness), logo, name cards, music. No clip changes its speed: the place in the file is worked out anew at every cut, which also takes care of the drift |
+| Other camera | `core/podcast/angles.ts`, `Project.angles` | "Camera" in the Basic tab of a clip shows another camera at the same moment |
+| Window | `ui/podcast/` | Folder, table, length, progress with Cancel, result. The work runs in `core/podcast/worker.ts`; ending the worker is how it is stopped |
+| Files | `ui/home/storage.ts`, `cameFrom` | In Chrome and Edge the files are not copied: the browser keeps a note of the folder and asks once to read it again after a restart. In Safari and Firefox files over 2 GB have to be chosen again next time; smaller ones are copied as usual |
+
+## The measure for the folder edit (fixed on 24 December, before anything was built)
+The recordings are made up, so the truth is known to the millisecond. `web/tests/podcast/made.ts` makes them from a random seed: who talks when, sentence by sentence, with breathing pauses, hesitations, short "mm" of the listeners, people talking over each other, long breaks, chatter, sound checks and claps before the start, chatter after the end. Every device has its own start, its own clock (up to 60 millionths fast or slow), its own loudness, noise, distance and echo, and hears the others too. Two kinds: **short** (4 to 7 minutes, real sound samples from a simple made voice, 2 or 3 people, 2 to 4 cameras) and **hours long** (5 hours, 4 devices, loudness readings only). The seeds used for scoring are not the ones used while building.
+
+| Measure | How it is counted | Goal |
+|---|---|---|
+| Lining up | For every device except the one that sets the clock: error at its start, middle and end. Right when 20 ms or less (half a picture). Share of right ones; middle and largest error in ms are told too | 95% |
+| Drift | Error of the clock's speed, told as ms per hour. Right when 20 ms or less | 95% |
+| Start and end | Right when the start is within 2 s of the first word of the real talk (the same for the end) | 95% |
+| Silences | Every pause of 0.6 s or more in which nobody talks, between start and end, in what is kept. Found when more than half of it is cut out. A cut that takes more than 0.15 s of talk is a wrong one. Score: 2 x found x right / (found + right) | 95% |
+| Right person | Of the time in the result in which one person talks (a listener's "mm" under 1 s does not count as a turn): share with that person's camera or the wide one on screen. Wide counts only up to a quarter of the time | 95% |
+| Short shots | Share of shots of 2 s or longer | 100% |
+| Length | Right when within 5% of the wished length | 100% |
+| Whole sentences | Of the sentences heard in the result at all: share that is whole (at most 0.15 s missing) | 95% |
+
+Minimum for each is 90%. Not measured, because made recordings cannot tell: whether the best parts of a talk were chosen, and how real rooms, music and laughter behave.
+
+### Results on 24 December (seeds never used while building; `tests/podcast/score-run.ts`)
+| Recordings | Lined up (middle, largest error) | Drift within 20 ms an hour | Start / end | Silences | Right person | Shots | Length | Whole sentences |
+|---|---|---|---|---|---|---|---|---|
+| 60 short, loudness only (2001) | 99.9% (2.7, 24 ms) | 49% | 98% / 93% | 99.7% | 99.8% | 100% | 100% | 98.4% |
+| 30 short, with the text (2101) | 100% (2.5, 19 ms) | 46% | 93% / 100% | 99.9% | 99.8% | 100% | 100% | 99.6% |
+| 30 short, real samples (2401) | 99.3% (3.9, 24 ms) | 42% | 100% / 87% | 99.2% | 99.7% | 100% | 100% | 97.6% |
+| 30 short, no microphones (2201) | 100% (1.9, 10 ms) | 69% | 100% / 100% | 99.9% | 99.8% | 100% | 100% | 98.6% |
+| 30 short, no wide camera (2331) | 100% (2.4, 19 ms) | 55% | 100% / 100% | 99.9% | 95.5% | 100% | 100% | 98.2% |
+| 6 of 5 hours, 4 devices (2601) | 100% (3.6, 8 ms) | 100% (largest 1 ms) | 100% / 83% | 99.9% | 95.8% | 100% | 100% | 98.8% |
+| 3 of 5 hours, 7 devices (2621) | 100% (2.3, 6 ms) | 100% | 100% / 100% | 100% | 99.8% | 100% | 100% | 99.3% |
+
+- **Drift in short recordings misses the goal.** In five minutes a clock cannot be measured to 20 ms an hour from loudness; what is left makes a few ms over the whole recording (see the largest error). In recordings of hours, where drift matters, it is right.
+- **The end** is the weakest part: chatter that begins right after the last sentence is sometimes kept, up to a few seconds.
+- One thing in the truth was put right after the first scoring: when everybody laughs together after the last sentence, that belongs to the talk. Before, the end counted right in 85% of the first 60 recordings.
+- Outside the measure: with cameras only, that also turn quiet parts up by themselves, the sound no longer tells who talks. The right person then falls to 38% of the time, mostly because the wide camera is shown (56%). The window says so. A microphone for each person solves it.
+- Five hours of four devices: 2 to 4 s of work and at most about 40 MB beside the readings (Node, one thread, busy machine). The project of an hour then has about 715 shots and 2,150 clips; one edit takes 15 to 40 ms.
+- All recordings are made up. No real room, no real voice, no real camera has been tried.
+
 ## 2. One-minute intro
 Picks strong moments (short complete sentences, laughter, raised voices, questions), orders them, and sets them in motion with our own graphics styles: kinetic words, name cards, split screens, beat-cut music. The styles are made by us and filled automatically; they are not invented anew each time.
 
@@ -22,7 +73,7 @@ Several cameras and microphones plugged into one laptop are recorded to disk. Ev
 | Question | What we know | What to try |
 |---|---|---|
 | Opening a folder | Chrome and Edge on a computer can open a folder and remember it. Safari and Firefox can only take a folder as an upload list, chosen again each time | Both ways in one screen |
-| Lining up cameras by sound | Works in principle; echoing rooms and cameras without sound are the risk | Known offsets and drift on made recordings, then real ones |
+| Lining up cameras by sound | Right on made recordings; echoing rooms are the risk, cameras without sound are left out | Real recordings |
 | Hours of footage without filling memory | The editor already reads files in pieces from disk. Tested so far with long clips, not with 5 hours times several cameras | A made 5 hour, 3 camera project: memory, scrubbing, export |
 | Captions for hours | Kannada takes about 1.6 seconds of work per second of sound on one processor thread of the test computer, so 5 hours would take about 8 hours. That is too slow as it stands | Caption only speech left after the silence cut; several threads or the graphics chip; a smaller first pass |
 | Choosing the best hour on the device | No model chosen. Rules on the text alone may do for a first version. A small language model that runs in a browser and knows Kannada well is not certain to exist | Compare rules against a small free model on real talks |

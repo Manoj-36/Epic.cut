@@ -1,13 +1,19 @@
 // Position, size, turn, see-through, fit, blend.
 import { type Blend, type Clip, findClip } from '../../../core/model.ts';
+import { anglesFor, setAngle } from '../../../core/podcast/angles.ts';
 import { Btn, Chips, Section, Swatch } from '../../kit.tsx';
-import { act, set, useStore } from '../../store.ts';
+import { act, edit, set, settle, useStore } from '../../store.ts';
 import { KeyBar, KeySlider, change, once } from './shared.tsx';
 
 const BLENDS: { id: Blend; name: string }[] = [{ id: 'normal', name: 'Normal' }, { id: 'screen', name: 'Screen' }, { id: 'add', name: 'Add' }, { id: 'multiply', name: 'Multiply' }, { id: 'lighten', name: 'Lighten' }, { id: 'darken', name: 'Darken' }, { id: 'overlay', name: 'Overlay' }, { id: 'softlight', name: 'Soft light' }, { id: 'hardlight', name: 'Hard light' }, { id: 'dodge', name: 'Colour dodge' }, { id: 'burn', name: 'Colour burn' }, { id: 'difference', name: 'Difference' }];
 const media = (c: Clip) => c.kind === 'video' || c.kind === 'image';
 const deg = (v: number) => `${Math.round(v)}°`;
 
+/** The other cameras that recorded this moment. */
+const Cameras = ({ c }: { c: Clip }) => {
+  const p = useStore((s) => s.project); if (!p.angles?.length) return null; const list = anglesFor(p, c); if (list.length < 2) return null;
+  return <Section title="Camera"><div className="px-wrap"><Chips items={list.map((a) => ({ id: a.angle.source, name: a.angle.name }))} value={list.find((a) => a.now)!.angle.source} onChange={(v) => { edit((q) => (setAngle(q, c.id, v) ? undefined : false)); settle(); }} /></div></Section>;
+};
 export const Basic = ({ c }: { c: Clip }) => {
   const cropping = useStore((s) => s.mode === 'crop');
   const layer = useStore((s) => { const k = findClip(s.project, c.id)?.track.kind; return !!k && k !== 'main' && k !== 'audio'; });
@@ -15,6 +21,7 @@ export const Basic = ({ c }: { c: Clip }) => {
   const shape = c.kind === 'sticker' && /^(shape|draw):/.test(c.sticker!), nth = c.sticker?.startsWith('draw:') ? 1 : 2;
   return (
     <>
+      <Cameras c={c} />
       <KeyBar c={c} />
       {media(c) && <div className="px-line"><Chips items={[{ id: 'contain', name: 'Fit' }, { id: 'cover', name: 'Fill' }]} value={c.fit} onChange={(v) => once((q) => { q.fit = v; }, media)} /><span className="grow" /><Btn icon="crop" on={cropping || cropped} onClick={() => set({ mode: cropping ? 'none' : 'crop' })}>{cropping ? 'Done' : 'Crop'}</Btn></div>}
       {shape && <Swatch label="Colour" value={c.sticker!.split(':')[nth] ?? '#ffffff'} onChange={(v) => change((q) => { const s = q.sticker!.split(':'); s[s[0] === 'draw' ? 1 : 2] = v; q.sticker = s.join(':'); }, 'shape', (q) => /^(shape|draw):/.test(q.sticker ?? ''))} />}
