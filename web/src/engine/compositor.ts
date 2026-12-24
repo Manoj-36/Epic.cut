@@ -399,7 +399,7 @@ export class Compositor {
   /** The word of an effect that has one, white, cut close to its letters. */
   private label(word: string, id: string): Tex {
     const key = `label|${id}|${word}|${this.fontEpoch}`, S = 96; if (this.texs.get(`label:${id}`)?.key === key) return this.upload(`label:${id}`, null, key, 0, 0);
-    const font = id === 'closeupbox' ? `${S}px Michroma, "Noto Sans Kannada", sans-serif` : id === 'measured' ? `500 ${S}px "JetBrains Mono", "Noto Sans Kannada", monospace` : `600 ${S}px Geist, "Noto Sans Kannada", sans-serif`, cv = new OffscreenCanvas(8, 8); let x = cv.getContext('2d')!; x.font = font;
+    const font = id === 'closeupbox' ? `400 ${S}px Unbounded, "Noto Sans Kannada", sans-serif` : id === 'measured' ? `500 ${S}px "JetBrains Mono", "Noto Sans Kannada", monospace` : `600 ${S}px Geist, "Noto Sans Kannada", sans-serif`, cv = new OffscreenCanvas(8, 8); let x = cv.getContext('2d')!; x.font = font;
     const text = word.trim() || ' ', m = x.measureText(text), up = Math.ceil(m.actualBoundingBoxAscent) || S * 0.7, down = Math.max(0, Math.ceil(m.actualBoundingBoxDescent)), w = clamp(Math.ceil(m.width), 8, 2048); cv.width = w; cv.height = up + down; x = cv.getContext('2d')!; x.font = font; x.fillStyle = '#fff'; x.fillText(text, 0, up, w);
     return this.upload(`label:${id}`, cv, key, cv.width, cv.height);
   }
