@@ -1,0 +1,37 @@
+[
+ {
+  "id": "99-phone/finger",
+  "device": "iphone-se-f",
+  "checks": [],
+  "measures": {
+   "plain page": {
+    "ms": 304420,
+    "err": "",
+    "scrolled": "the page does not answer",
+    "beats": 320,
+    "longestGapMs": 1123
+   },
+   "plain list": {
+    "ms": 45014,
+    "err": "no answer from the phone in 45 s: a finger",
+    "scrolled": "the page does not answer",
+    "beats": 61,
+    "longestGapMs": 1021
+   }
+  },
+  "state": "FAIL",
+  "why": "fetch failed",
+  "console": [],
+  "seconds": 698.706
+ },
+ {
+  "id": "99-phone/cutout",
+  "device": "iphone-se-f",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": ": session not created Could not create a session: The Safari instance is already paired with another WebDriver session.",
+  "console": [],
+  "seconds": 643.417
+ }
+]
