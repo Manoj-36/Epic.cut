@@ -69,7 +69,8 @@ const Layer = ({ host, c, marking }: { host: RefObject<HTMLDivElement | null>; c
         const reach = s.pair && m && !m.two ? 9 : v.pointerType === 'mouse' ? 14 : 26, held = Math.min(a, b) < reach ? (b < a ? m!.two! : one!) : null; spot = { second: !!s.pair && !!m && (held ? held !== one : !m.two || b < a), dx: held ? held[0] - x : 0, dy: held ? held[1] - y : 0 }; shot = grab(); tick(); aim(v); return;
       }
       if (s.what !== 'object') {
-        const hit = (s.boxes?.list ?? []).filter((b) => x > b[0] && x < b[2] && y > b[1] && y < b[3]).sort((a, b) => (a[2] - a[0]) * (a[3] - a[1]) - (b[2] - b[0]) * (b[3] - b[1]))[0];
+        // The one under the finger, the smallest first; a face is tiny on a small screen, so one close by counts too.
+        const far = (b: Box) => Math.hypot(Math.max(b[0] - x, x - b[2], 0), Math.max(b[1] - y, y - b[3], 0)), size = (b: Box) => (b[2] - b[0]) * (b[3] - b[1]), hit = (s.boxes?.list ?? []).filter((b) => far(b) < 24 / k).sort((a, b) => far(a) - far(b) || size(a) - size(b))[0];
         if (hit) { tick(); put({ mark: { t: s.boxes!.t, box: hit } }); } return;
       }
       try { e.setPointerCapture(v.pointerId); } catch { /* the pointer already left */ }

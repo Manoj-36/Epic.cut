@@ -140,6 +140,8 @@ export class Cutter {
 
   /** Makes a mark the thing to follow. `fresh`: nothing from before counts. */
   begin(m: Marked, fresh: boolean) { const old = fresh ? [] : this.things; this.things = m.minds.map((x, i) => { const t = new Thing(); t.marked = [...(old[i]?.marked ?? []), x].slice(-3); return t; }); }
+  /** The last look was at something else: it is not kept in mind. */
+  unlearn() { for (const t of this.things) t.past.pop(); }
   /** Looks for the thing in one more picture. `part`: a picture between two others, of which only a part is there. It is not remembered: what is remembered lies evenly in time. */
   async next(v: View, last: Look, crop: Rect, part = false, o: { seen?: Promise<Seen>; sent?: Grid | null; things?: Thing[] } = {}): Promise<Look> {
     const n = this.k.side, turn = ++this.turn, things = o.things ?? this.things;

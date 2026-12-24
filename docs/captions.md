@@ -2,7 +2,7 @@
 
 Pick a language, press Generate, get captions timed word by word, tap a word to correct it. Kannada first, then Tamil, Telugu, Malayalam, Hindi and English. The sound never leaves the device.
 
-**The models** (chosen and measured in `epic-cut-models/README.md`) are not in git, because they are large. Without them the app says "Not in this version" for each language and offers typing along, empty captions where people speak, and subtitle files. To put them in:
+**The models** (chosen and measured in `epic-cut-models/README.md`) are not in git, because they are large. Without them the app says "Not yet" for each language and offers typing along, empty captions where people speak, and subtitle files. To put them in:
 
 ```
 cd web

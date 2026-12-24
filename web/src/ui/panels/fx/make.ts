@@ -5,6 +5,7 @@ import type { Asset } from '../../../core/model.ts';
 import { type Study, type Template, applyTemplate, templateFrom } from '../../../core/template.ts';
 import { cubeOf } from '../../../core/carry.ts';
 import { reelOf } from '../../../core/reel.ts';
+import type { Seen } from '../../../core/copy.ts';
 import { lessons } from './lessons.ts';
 import { createProject } from '../../home/storage.ts';
 import { isPhone } from '../../phone.ts';
@@ -14,26 +15,29 @@ import { addExtra, edit, get, player, set, toast } from '../../store.ts';
 export type Make =
   | { step: 'idle' }
   | { step: 'work'; name: string; at: number; how: 'study' | 'fetch' }
-  | { step: 'found'; s: Study; t: Template }
+  | { step: 'found'; s: Study; t: Template; seen?: (Seen | null)[] | null } // seen: what kind of shot stood in each place, only for "Copy an edit"
   | { step: 'away'; site: string; href: string; went: boolean } // the video has to be saved in its own app first
   | { step: 'stopped'; title: string; text: string; pick: boolean }; // pick: choosing a file is the way on
-let state: Make = { step: 'idle' }, open = false, run = 0, stopNow: (() => void) | null = null;
+type Flow = 'template' | 'copy';
+let state: Make = { step: 'idle' }, open: Flow | null = null, run = 0, stopNow: (() => void) | null = null;
 const subs = new Set<() => void>(), tell = () => { for (const f of subs) f(); }, sub = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 const AWAY = 'epic-away', forget = () => { try { sessionStorage.removeItem(AWAY); } catch { /* no storage, nothing to forget */ } };
 const put = (m: Make) => { if (state.step === 'away' && m.step !== 'away') forget(); state = m; tell(); };
 /** Leaves for another app. A phone may close this page meanwhile, so where the person was is noted until they are back. */
-export const goAway = (site: string, href: string, went = true) => { if (went) try { sessionStorage.setItem(AWAY, JSON.stringify({ site, href, at: Date.now() })); } catch { /* the page may still be there */ } put({ step: 'away', site, href, went }); };
+export const goAway = (site: string, href: string, went = true) => { if (went) try { sessionStorage.setItem(AWAY, JSON.stringify({ site, href, at: Date.now(), flow: open })); } catch { /* the page may still be there */ } put({ step: 'away', site, href, went }); };
 /** After a reload: opens the same screen again, one tap from choosing the saved video. */
-export const comeBack = () => { try { const x = JSON.parse(sessionStorage.getItem(AWAY) ?? 'null') as { site: string; href: string; at: number } | null; if (!x) return; if (Date.now() - x.at > 36e5 || !/^https:\/\/www\.instagram\.com\//.test(x.href)) { forget(); return; } put({ step: 'away', site: x.site, href: x.href, went: true }); openMaker(); } catch { /* nothing noted */ } };
+export const comeBack = () => { try { const x = JSON.parse(sessionStorage.getItem(AWAY) ?? 'null') as { site: string; href: string; at: number; flow?: Flow } | null; if (!x) return; if (Date.now() - x.at > 36e5 || !/^https:\/\/www\.instagram\.com\//.test(x.href)) { forget(); return; } put({ step: 'away', site: x.site, href: x.href, went: true }); openMaker(x.flow === 'copy' ? 'copy' : 'template'); } catch { /* nothing noted */ } };
 export const useMake = () => useSyncExternalStore(sub, () => state);
 /** The same flow shown over the home screen. */
 export const useMakeOpen = () => useSyncExternalStore(sub, () => open);
-export const openMaker = () => { open = true; tell(); };
-export const closeMaker = () => { stopMaking(); open = false; tell(); };
+export const openMaker = (flow: Flow = 'template') => { open = flow; tell(); };
+export const closeMaker = () => { stopMaking(); open = null; tell(); };
+/** "Copy an edit" (ui/copy) takes the same way in and goes on by itself from what was found. */
+export const openCopy = () => { if (state.step !== 'idle') stopMaking(); openMaker('copy'); };
 export const stopMaking = () => { run++; stopNow?.(); stopNow = null; put({ step: 'idle' }); };
 export const rename = (name: string) => { if (state.step === 'found') put({ ...state, t: { ...state.t, name } }); };
 
-const study = async (name: string, start: (progress: (at: number) => void) => Promise<Study> & { id: number }) => {
+const study = async (name: string, start: (progress: (at: number) => void) => Promise<Study> & { id: number }, look?: (s: Study) => Promise<(Seen | null)[] | null> & { id: number }) => {
   stopNow?.(); const mine = ++run; player.pause();
   put({ step: 'work', name, at: 0, how: 'study' });
   try {
@@ -41,8 +45,9 @@ const study = async (name: string, start: (progress: (at: number) => void) => Pr
     if (mine !== run) return;
     const job = start((at) => { if (mine === run) put({ step: 'work', name, at, how: 'study' }); });
     stopNow = () => void player.remote.call('cancel', [job.id]);
-    const s = await job;
-    if (mine === run) put({ step: 'found', s, t: templateFrom(s, `${name} style`, '') });
+    const s = await job; let seen: (Seen | null)[] | null = null;
+    if (mine === run && look && open === 'copy') { const j = look(s); stopNow = () => void player.remote.call('cancel', [j.id]); seen = await j.catch(() => null); } // a hint only: without it the edit is the same
+    if (mine === run) put({ step: 'found', s, t: templateFrom(s, `${name} style`, ''), seen });
   } catch (e) {
     if (mine !== run) return;
     const m = (e as Error).message; if (m === 'cancelled') put({ step: 'idle' }); else put({ step: 'stopped', title: 'This video could not be studied', text: /[.!]$/.test(m) ? m : `${m}.`, pick: true });
@@ -50,13 +55,15 @@ const study = async (name: string, start: (progress: (at: number) => void) => Pr
 };
 /** Names made by a machine, such as "lv_7575832895592369413_20261127", are of no use to anybody. */
 const bare = (n: string) => { const s = n.replace(/\.\w{2,4}$/, ''); return !s || /\d{6}|^(img|vid|video|mov|dsc)?[\W_\d]*$/i.test(s) ? 'My reel' : s.slice(0, 40); };
+/** The middle of every shot, then of every picture on top: the order in which core/copy.ts reads what was seen. */
+const spotsOf = (s: Study) => { let at = 0; return [...s.shots.map((q) => ({ t: (at += q.dur) - q.dur / 2 })), ...(s.layers ?? []).map((l) => ({ t: l.start + l.dur / 2, box: l.box }))].slice(0, 80); };
 /** A file from the device. It is not added to the project. */
 export const studyFile = (f: File) => {
   if (f.type && !f.type.startsWith('video/')) { put({ step: 'stopped', title: 'That is not a video', text: 'Choose the finished video whose edit you like.', pick: true }); return; }
-  void study(bare(f.name), (p) => player.remote.call<Study>('studyFile', [f, f.name, appBase(), lessons()], p as never));
+  void study(bare(f.name), (p) => player.remote.call<Study>('studyFile', [f, f.name, appBase(), lessons()], p as never), (s) => player.remote.call('seenFile', [f, f.name, spotsOf(s)]));
 };
 /** A video that is already in the project. */
-export const studyAsset = (a: Asset) => void study(bare(a.name), (p) => player.remote.call<Study>('study', [a.id, appBase(), lessons()], p as never));
+export const studyAsset = (a: Asset) => void study(bare(a.name), (p) => player.remote.call<Study>('study', [a.id, appBase(), lessons()], p as never), (s) => player.remote.call('seenFile', [player.blobs.get(a.id), a.name, spotsOf(s)]));
 
 // ---------- links ----------
 
@@ -132,6 +139,6 @@ export const layOut = async (t: Template) => {
   if (get().view === 'home') { const p = await createProject(t.ratio); edit((q) => { q.name = t.name; }); void p; }
   const tables = await bringTables(t);
   edit((p) => { applyTemplate(p, t, [], { tables }); p.template = t; });
-  player.seek(0); run++; put({ step: 'idle' }); open = false; tell();
+  player.seek(0); run++; put({ step: 'idle' }); open = null; tell();
   set(isPhone() ? { sheet: 'templates' } : { panel: 'templates' });
 };

@@ -43,17 +43,19 @@ export const printSpans = (all: Sight[], step: number): { from: number; to: numb
 /**
  * Reads one such stretch. `look`: lines at a moment, found in a sharp picture and read at several widths. Rows that lie close under each other become one text.
  */
-export const readPrint = async (span: { from: number; to: number; seen: Sight[] }, step: number, look: (t: number) => Promise<{ at: Sight; said: Said[] }[]>, spell: (s: string) => string, known: (s: string) => number): Promise<Print[]> => {
+export const readPrint = async (span: { from: number; to: number; seen: Sight[] }, step: number, look: (t: number) => Promise<{ at: Sight; said: Said[] }[]>, spell: (s: string) => string, known: (s: string) => number, prose: (s: string) => string | null = () => null): Promise<Print[]> => {
   const len = span.to - span.from, when = [0.35, 0.6, 0.85].map((k) => span.from + Math.round((len * k) / step) * step), rows: { at: Sight[]; said: Said[] }[] = [], mid = span.seen;
   for (const t of [...new Set(when)]) for (const { at, said } of await look(t)) {
     if (!mid.some((o) => Math.abs(o.y - at.y) < Math.max(o.h, at.h) * 2.2 && Math.abs(o.x - at.x) < (o.w + at.w) / 2)) continue;
     const r = rows.find((r) => r.at.some((o) => Math.abs(o.y - at.y) < at.h * 0.4 && Math.abs(o.x - at.x) < Math.max(o.w, at.w) * 0.25)); if (r) { r.at.push(at); r.said.push(...said); } else rows.push({ at: [at], said: [...said] });
   }
-  const lines = rows.filter((r) => r.at.length > 1 || when.length < 3).map((r) => { const best = r.at.sort((a, b) => b.conf - a.conf)[0], text = spell(agree(r.said)); return { ...best, text }; }).filter((l) => plain(l.text).length > 3).sort((a, b) => a.y - b.y), blocks: Sight[][] = [];
+  const full = new Map<string, string>(), lines = rows.filter((r) => r.at.length > 1 || when.length < 3).map((r) => { const best = r.at.sort((a, b) => b.conf - a.conf)[0], raw = agree(r.said), text = spell(raw); full.set(text, raw); return { ...best, text }; }).filter((l) => plain(l.text).length > 3).sort((a, b) => a.y - b.y), blocks: Sight[][] = [];
   for (const l of lines) { const b = blocks.find((b) => { const o = b[b.length - 1]; return l.y - o.y < Math.max(l.h, o.h) * 1.9 && l.y > o.y + l.h * 0.4 && Math.abs(Math.log(l.h / o.h)) < 0.45 && Math.min(l.x + l.w / 2, o.x + o.w / 2) - Math.max(l.x - l.w / 2, o.x - o.w / 2) > Math.min(l.w, o.w) * 0.5; }); if (b) b.push(l); else blocks.push([l]); }
   return blocks.map((b): Print => {
     const x0 = Math.min(...b.map((l) => l.x - l.w / 2)), x1 = Math.max(...b.map((l) => l.x + l.w / 2)), y0 = b[0].y - b[0].h / 2, y1 = b[b.length - 1].y + b[b.length - 1].h / 2, mine = span.seen.filter((q) => q.y > y0 && q.y < y1 && q.x > x0 && q.x < x1);
     return { from: Math.min(...mine.map((q) => q.t), span.to) - step / 2, to: Math.max(...mine.map((q) => q.t), span.from) + step / 2, text: b.map((l) => l.text).join('\n'), lines: b, x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0, pitch: b.length > 1 ? (b[b.length - 1].y - b[0].y) / (b.length - 1) : b[0].h };
     // Read well or left out as a whole: half right sentences are worse than none.
-  }).filter((p) => plain(p.text).length > 14 && known(p.text.replace(/\n/g, ' ')) > 0.72);
+  }).filter((p) => plain(p.text).length > 14 && known(p.text.replace(/\n/g, ' ')) > 0.72)
+    // Plainly sentences: now slips of a letter and lost spaces are put right word by word.
+    .map((p) => { const lines = p.lines.map((l) => ({ ...l, text: prose(full.get(l.text) ?? l.text) ?? l.text })); return { ...p, lines, text: lines.map((l) => l.text).join('\n') }; });
 };

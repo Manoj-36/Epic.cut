@@ -11,9 +11,9 @@
 
 ## Moves
 
-32 ways in (each played backwards is a way out) and 13 loops, besides the older ones in `core/catalog.ts`. All are plain functions of time, so preview and export agree. A clip keeps the id in `animIn`, `animOut` or `animLoop`. Under **Fine-tune** a person can change what moves (letters, words, lines, all at once), the order (start to end, end to start, from the middle, from both ends, mixed), the delay between pieces and the strength. Only then does the clip get `pieces: { in, out, loop }`; it travels with copied looks and templates. "Mixed" is always the same for the same text.
+41 ways in (each played backwards is a way out) and 18 loops, besides the older ones in `core/catalog.ts`. All are plain functions of time, so preview and export agree. A clip keeps the id in `animIn`, `animOut` or `animLoop`. Under **Fine-tune** a person can change what moves (letters, words, lines, all at once), the order (start to end, end to start, from the middle, from both ends, mixed), the delay between pieces and the strength. Only then does the clip get `pieces: { in, out, loop }`; it travels with copied looks and templates. "Mixed" is always the same for the same text.
 
-A new move: one entry in `PIECE_IN` or `PIECE_LOOP` and one `case` in `entering` or `standing`; its room outside the block goes into `reachOf`. At `k` = 1 it must be at rest. `tests/pieces.test.ts` and `41-letters` pick it up by themselves. The text reader does not look for these moves.
+A new move: one entry in `PIECE_IN` or `PIECE_LOOP` one `case` in `entering` or `standing`, and a place in `MOVE_GROUPS` (`core/catalog.ts`), which are the chips Soft, Slide, Turn and so on above the tiles; its room outside the block goes into `reachOf`. At `k` = 1 it must be at rest. `tests/pieces.test.ts` and `41-letters` pick it up by themselves. The text reader does not look for these moves.
 
 ## Letters stay whole
 

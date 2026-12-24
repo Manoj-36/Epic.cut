@@ -5,7 +5,6 @@ import { type Asked, type Told, farRuntime } from '../src/ai/track/far.ts';
 import { around, carry, flow, greyOf, joined, steps } from '../src/ai/track/flow.ts';
 import type { Answer, Cutout } from '../src/ai/track/lib/cutout.js';
 import type { View } from '../src/ai/track/reader.ts';
-import { lighter } from '../src/ui/track/outline.ts';
 
 const hash = (a: number, b: number) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 const noise = (x: number, y: number) => { const i = Math.floor(x / 5), j = Math.floor(y / 5), u = x / 5 - i, v = y / 5 - j; return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v; };
@@ -67,4 +66,3 @@ describe('helpers', () => {
     f.end(); await expect(eye.run({ x })).rejects.toMatchObject({ name: 'Helper' });
   });
 });
-it('a lighter look is said in words', () => { expect(lighter(1024)).toBeNull(); expect(lighter(768)).toMatch(/medium/); expect(lighter(512)).toMatch(/small/); });

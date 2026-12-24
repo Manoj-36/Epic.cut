@@ -16,7 +16,7 @@ import { sizeText } from './storage.ts';
 type What = 'video' | 'sound' | 'picture';
 type Kind = 'avc' | 'hevc' | 'av1' | 'vp9';
 const KINDS: { id: Kind; name: string; hint: string }[] = [
-  { id: 'avc', name: 'MP4', hint: 'H.264. Plays everywhere: WhatsApp, Instagram, YouTube, any phone or TV.' },
+  { id: 'avc', name: 'MP4', hint: 'Plays everywhere: WhatsApp, Instagram, YouTube, any phone or TV.' },
   { id: 'hevc', name: 'MP4 HEVC', hint: 'About a third smaller. For newer phones and computers.' },
   { id: 'av1', name: 'MP4 AV1', hint: 'Smallest file. Slow to make, and older devices cannot play it.' },
   { id: 'vp9', name: 'WebM', hint: 'For websites and Android. iPhones may not play it.' },

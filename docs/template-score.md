@@ -101,3 +101,39 @@ What was found in the pictures is now joined word by word instead of line by lin
 | **All** | **89.9 → 90.4** | **76.8 → 78.2** |
 
 Still wrong on reel 2: the crowded part from 15 to 18 s, big leaning words that overlap, and single letters (`i`, `6`).
+
+### 24 December: pieces of words, single letters, colours, lines round words
+
+Same script, same lists. Both reels whole, in the browser, with the last code. The computer was shared by five people (load 12 to 20), so the times say nothing: 781 s and 247 s here, 192 s and 50 s on a quiet one before these changes. **Whether the study got slower has to be measured on a quiet computer.** The mode for weak devices was switched off for these runs, because a busy computer would have set it off.
+
+| Part | Reel 1 | Reel 2 |
+| --- | --- | --- |
+| Cuts | 94.5 (same) | 96.8 (same) |
+| Transitions | 96.4 (same) | 93.8 → 100 |
+| Layers | 100 (same) | 100 (same) |
+| Words | 88.2 (same) | 74.9 → 86.3 |
+| Text timing | 86.7 (same) | 67.2 → 76.0 |
+| Text place and size | 86.7 (same) | 70.3 → 73.4 |
+| Text look | 80.0 (same) | 72.7 → 78.1 |
+| Drawn lines | none in it | 50.0 → 52.2 |
+| **All, without the picture part** | **90.4 (same)** | **78.2 → 82.9** |
+
+What was changed, all of it general:
+
+- A word that is still coming is read in pieces; the pieces now count for the word (`absorb` in `join.ts`). A line that jumps to the side is a new line.
+- Slips that tight letters cause (`canme`, `ovwn`) and words cut off by the edge of the picture (`lexicon.ts`). Small print that is plainly English is put right word by word (`prose`).
+- A lone letter or digit is found by what changed between two pictures (`glyph.ts`). It found one of the four lone signs that were missing in reel 2.
+- Words are followed in colour as well as in grey. Colour is taken at the moment a word stands out most. Words of one line in different colours become texts of their own.
+- Drawn lines that touch words of their own colour, or that come in one go (`strokes.ts`).
+- A flash that opens a video after a blink of black.
+
+Tried and taken back: making middling weights heavier. It helped reel 2 and cost reel 1 1.7 points.
+
+Still wrong on reel 2, in points of its total (each part counts an eighth):
+
+- About 6: drawn lines, 7 of the 14 are missing.
+- About 5: 11 of the 96 lines of text are not found: `6`, `i` (twice), `in`, `up`, `my`, `started`, `i felt`, a name in small print, and the big leaning `MAYBE` and `THATS`. With pictures made smaller by another program 63 instead of 52 is reached, so how the browser makes them smaller matters.
+- About 2: starts and ends, most between 14 and 18 s and where a word fades.
+- About 2: place and width of words that move, lean or are half covered.
+- About 1: weight and colour.
+- Less than 1: one cut too many at 15.95 s, where the camera swings.

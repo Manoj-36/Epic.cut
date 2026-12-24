@@ -106,7 +106,7 @@ export const start = async ({ url, device = 'high' }) => {
 };
 
 /** Opens a fresh copy of the app. Returns helpers bound to that page. */
-export const open = async (env, { path: at = '', editor = true } = {}) => {
+export const open = async (env, { path: at = '', editor = true, before } = {}) => {
   const { browser, front, d } = env;
   const ctx = await browser.createBrowserContext();
   const page = await ctx.newPage();
@@ -115,7 +115,7 @@ export const open = async (env, { path: at = '', editor = true } = {}) => {
   page.on('pageerror', (e) => errors.push(`page: ${String(e?.stack ?? e).slice(0, 500)}`));
   const outside = [];
   page.on('request', (q) => { const u = q.url(); if (!u.startsWith(front.url) && !/^(data|blob):/.test(u)) outside.push(u); });
-  const seed = `(${prelude})(${JSON.stringify(d)});`;
+  const seed = `(${prelude})(${JSON.stringify(d)});${before ? `(${before})();` : ''}`; // `before`: one more fault of some phone, in the page and every worker
   await page.evaluateOnNewDocument(`globalThis.__prelude=${JSON.stringify(seed)};${seed}(${pageOnly})();`);
   if (d.ua) await page.setUserAgent({ userAgent: d.ua });
   await page.setViewport({ width: d.w, height: d.h, deviceScaleFactor: d.dpr, hasTouch: d.touch, isMobile: d.touch });

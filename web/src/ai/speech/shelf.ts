@@ -42,7 +42,7 @@ export class Shelf {
       let b = await this.load(new URL(w ? w.url : `${this.dir}/${p.path}`, this.base).href, (n) => { part += n; progress(done + (w ? Math.min(1, part / w.size) * p.size : part)); });
       if (w) b = await unwrap(b).catch(() => { throw new NoNetwork(); });
       if (b.size !== p.size) throw new NoNetwork();
-      if (globalThis.crypto?.subtle && hex(await crypto.subtle.digest('SHA-256', await b.arrayBuffer())) !== p.sha256) throw new Error('A part of the speech model arrived damaged. Try again.');
+      if (globalThis.crypto?.subtle && hex(await crypto.subtle.digest('SHA-256', await b.arrayBuffer())) !== p.sha256) throw new Error('Part of the download arrived damaged. Try again.');
       await this.keep(p.sha256, b); done += p.size;
     }
   }
@@ -56,7 +56,7 @@ export class Shelf {
   /** A whole file, put together from its parts with only one part extra in memory. */
   async read(f: ModelFile): Promise<Uint8Array> {
     const out = new Uint8Array(f.parts.reduce((n, p) => n + p.size, 0)); let at = 0;
-    for (const p of f.parts) { const b = await this.find(p.sha256); if (!b || b.size !== p.size) throw new Error('A file of the speech model is gone. Try again to download it.'); out.set(new Uint8Array(await b.arrayBuffer()), at); at += p.size; }
+    for (const p of f.parts) { const b = await this.find(p.sha256); if (!b || b.size !== p.size) throw new Error('Part of the download is gone. Try again to get it.'); out.set(new Uint8Array(await b.arrayBuffer()), at); at += p.size; }
     return out;
   }
   async remove(ids: string[]) { const c = await this.cache; for (const i of ids) { this.loose.delete(i); await c?.delete(this.key(i)); } }

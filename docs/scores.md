@@ -8,11 +8,12 @@ The rule for every feature: tested on one of the owner's own videos, **90% is th
 
 | Feature | Score | Measured on | Try this |
 | --- | --- | --- | --- |
-| Template from a video, reel 2, all parts | **78.2** without the comparison picture by picture (76.8 before, 59 on 23 December in the morning) | reel 2, hand-checked list ([how](template-score.md)) | Make a template from a clip with many quick words and count the missing ones |
-| Its text: timing 67, place 70, look 73, words 75 | **67 to 75** | reel 2; on [practice videos](practice-videos.md) it never learned from: 85, 86, 81, 94 | Open All texts and compare with the video |
-| Its drawn circles and underlines | **52** before the last change (20 on practice videos it never learned from, 0 before) | reel 2 | Look whether each drawn line comes back |
+| Template from a video, reel 2, all parts | **82.9** without the comparison picture by picture (78.2 before, 59 on 23 December in the morning) | reel 2, hand-checked list ([how](template-score.md)) | Make a template from a clip with many quick words and count the missing ones |
+| Its text: timing 76, place 73, look 78, words 86 | **73 to 86** | reel 2; on [practice videos](practice-videos.md) it never learned from: 87, 88, 83, 93 | Open All texts and compare with the video |
+| Its drawn circles and underlines | **52** (33 on practice videos it never learned from, 20 before) | reel 2 | Look whether each drawn line comes back |
 | Custom point on both ends of the stick | **0**: lost within a second or two | his clip | Use Object on the stick instead, then Lower end |
-| Ends of the stick, through Object | lower end **77** (within 48 of 720 points), top above the hand **42**: behind the arm the seen part counts | his clip, 33 checked moments | Mark the stick with Object, attach something to Lower end |
+| Ends of the stick, through Object | top above the hand **79** (42 before; within 36 points: 73), lower end **77**, within 48 of 720 points. The numbers for the top were tuned on this same clip. At 3 of 33 moments the stick is not found at all | his clip, 33 checked moments | Mark the stick with Object, attach something to Upper end |
+| Right hand that holds the stick, through Object | **33** (4 before). Often lost; when it is found again it can sit on the sleeve | his clip, 27 checked moments | Use Hands, that is 96 |
 | Captions, Tamil | **61** | recorded speech, not his video: share of words without any mistake | Speak ten sentences and count wrong words |
 | Captions, Telugu | **71** | the same | the same |
 | Captions, Kannada | **78** | the same (letters: 96) | the same. First in line of the captions. His target from 23 December: above 98, also on outdoor phone sound, where it fails today |
@@ -37,7 +38,7 @@ Works in our own tests, but not scored on his videos. Counts as not done.
 
 | Feature | What is known | Try this |
 | --- | --- | --- |
-| Follow a thing | On his hiking clip, 40 checked moments, before and after the outline model: head 35% to 92.5%, left hand 31% to 77%, middle of the trunk 25% to 72.5%, stick 21% to 60.6%, and on the evening of 23 December **90.9%** with the finder for straight things (typical distance 3 points of 720; the same clip was used to tune it), right hand holding the stick 7% to 4% (lost early, not found again: use Hands). Weak devices still use the old way | Let a sticker follow the stick or the cap |
+| Follow a thing | On his hiking clip, 40 checked moments, each marked once at 0.8 s. **24 December: head 97.5%, left hand 91.4%, middle of the trunk 87.5 to 90%** (three runs of the app: 90, 87.5 and, reckoned from the bones, 90; marked at any other of the 40 moments: 97.5% in the middle, 45 at worst, when he is half out of the picture). Before that, without and with the outline model: head 35% to 92.5%, left hand 31% to 77%, middle of the trunk 25% to 72.5%, stick 21% to 60.6%, and on the evening of 23 December **90.9%** with the finder for straight things (typical distance 3 points of 720; the same clip was used to tune it), right hand holding the stick 7% to 4% (lost early, not found again: use Hands). Weak devices still use the old way | Let a sticker follow the stick or the cap |
 | Follow a face, a body | Same clip, Body: head 100%, middle 97.5%, hands 83% and 56% (use Hands). Face: 1.7 pixels off on moved pictures of one person; no face test on filmed people yet | Side view, hands in front of the face |
 | Follow hands | Same clip: left hand 97.1% (35 moments), right hand 96.3% (27). Filmed signing hands, some before a face: 100% and 100%, a dim, blurred one 85%. Fingertips 89 to 100%, few checks (23). 120 photos of people: 93% of 147 hands | Two hands that touch, gloves, very quick waving |
 | Quick background removal, people only | the rougher tool he saw first | Use only when in a hurry |

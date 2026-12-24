@@ -7,7 +7,7 @@ import { Media } from '../../engine/media.ts';
 import type { Found, Person, Spot } from '../../core/follow.ts';
 import type { Ort } from '../speech/graphs.ts';
 import { NoNetwork, NoRoom, Shelf } from '../speech/shelf.ts';
-import { BodyTracker } from './lib/body-track.js';
+import { type Body, BodyTracker } from './lib/body-track.js';
 import { FaceTracker } from './lib/face-track.js';
 import { type Wrist, HandShot, HandTracker, boxOf, wristsOf } from './hands.ts';
 import { ObjectTracker, type Seen, joinTracks } from './lib/object-track.js';
@@ -22,9 +22,10 @@ import { Cutout } from './lib/cutout.js';
 import { Close, type Stretch, type View, Reader, plan } from './reader.ts';
 import { PointTracker, betterSpot, gripOf } from './point.ts';
 import { followThing, frameTaps, shapeOf } from './thing.ts';
-import { between, calm, guide, look, place as exact, spotsOf, stickAt } from './stick.ts';
-import type { Bar, Look } from './bar.ts';
+import { type Hand as Grip, between, calm, gripsAt, guide, handAt, heldBy, heldEnd, holdOf, look, place as exact, rim, spotsOf, stickAt, withEnd } from './stick.ts';
+import { type Bar, type Look, strip } from './bar.ts';
 import { bodySpots, faceSpots, steady } from './spots.ts';
+import { HANDS, Ride, boneAt, boneOf } from './ride.ts';
 declare const self: DedicatedWorkerGlobalScope;
 
 const post = (m: FromTrack) => self.postMessage(m);
@@ -60,6 +61,7 @@ const tool = <K extends keyof Tools>(k: K, id: number): Promise<Tools[K]> => {
   return t;
 };
 
+const handsOf = (b: Body): Grip[] => HANDS.map((n) => boneOf(b, n)).filter((h) => h.seen > 0.15);
 let held: { id: string; m: Media } | null = null;
 /** The larger body model finds wrists better. Only for hands, and not on weak devices. */
 let strong: Promise<BodyTracker> | null = null;
@@ -179,15 +181,45 @@ const track = async (m: Extract<ToTrack, { type: 'track' }>): Promise<{ found: F
       const pace = dt / m.effort.every, every = Math.max(m.effort.every, Math.round(0.1 / pace)), side = Math.min(long, 854), up = end >= q.i, n = Math.abs(end - q.i) + 1, no = (i: number) => (up ? q.i + i : q.i - i), use = (l: number[]) => new Reader(v, { t: s.t, use: [...l].sort((x, y) => x - y) }, side), steps = Array.from({ length: n }, (_, i) => i);
       const pic = (p: Frame) => ({ w: p.width, h: p.height, d: p.data }), run = (r: Reader) => (up ? r.forward(q.i, end) : r.backward(end, q.i)); let first: Bar | null = null; const looks: Look[] = [];
       const r1 = use(steps.filter((i) => i % every === 0 || i === n - 1).map(no)), at = ([x, y]: [number, number]): [number, number] => [x * r1.k, y * r1.k];
-      for await (const p of run(r1)) { if (!first) { first = stickAt(pic(p), at(shape.tips[0]), at(shape.tips[1])); if (!first) return false; looks.push({ i: p.i, bars: [first] }); total += Math.ceil(n / every); } else looks.push(look(pic(p), first, p.i)); tick(); }
+      const body = await wristTool(m.effort.side >= 720, m.id).catch(() => null), hands = new Map<number, Grip[]>(); let owner = false;
+      for await (const p of run(r1)) {
+        if (!first) { first = stickAt(pic(p), at(shape.tips[0]), at(shape.tips[1])); if (!first) return false; looks.push({ i: p.i, bars: [first] }); total += Math.ceil(n / every); } else looks.push(look(pic(p), first, p.i));
+        const f = first, y = !body ? null : p.i === q.i ? await whose(body, p, (y) => Math.min(...handsOf(y).map((h) => handAt(f, h)))) : owner ? await body.next(p, { dt: every * pace, smooth: false }) : null; if (y) { owner = true; hands.set(p.i, handsOf(y)); } tick();
+      }
       if (!first) return false; const g = guide(first, looks, r1.w, pace), got: (Bar | null)[] = new Array(n).fill(null), near = steps.filter((i) => i % m.effort.every === 0 || i === n - 1);
-      for await (const p of run(use(near.map(no)))) { const w = g(p.i); if (w) got[Math.abs(p.i - q.i)] = exact(pic(p), w, first.thick) ?? (w.room <= 6 ? w.at : null); tick(); }
+      // The end near the hand that holds it is looked for beyond the arm.
+      const held = heldBy(looks.flatMap(({ i }) => { const b = g(i)?.at, h = hands.get(i); return b && h ? [{ b, h }] : []; })), strips: Parameters<typeof heldEnd>[0] = [];
+      for await (const p of run(use(near.map(no)))) {
+        const w = g(p.i), b = w && (exact(pic(p), w, first.thick) ?? (w.room <= 6 ? w.at : null)); if (b) got[Math.abs(p.i - q.i)] = b;
+        if (held !== null) { const s = b && strip(pic(p), b, held === 1); strips.push(s && b ? { s, hold: holdOf(s, Math.hypot(b.x1 - b.x0, b.y1 - b.y0), gripsAt(hands, p.i, every)) } : null); } tick();
+      }
+      if (held !== null) for (const [j, e] of heldEnd(strips, m.effort.every * pace, rim(first, q.box.map((x) => x * r1.k) as Box, held === 1)).entries()) { const b = got[near[j]]; if (b && e) got[near[j]] = withEnd(b, held === 1, e); }
       for (let k = 1; k < near.length; k++) { const x = got[near[k - 1]], y = got[near[k]]; if (x && y) for (let i = near[k - 1] + 1; i < near[k]; i++) got[i] = between(x, y, (i - near[k - 1]) / (near[k] - near[k - 1])); }
       const o = spotsOf(calm(got, Math.max(2, Math.round(0.17 / pace))), first, r1.k, q.box); for (let i = 0; i < n; i++) { const j = no(i) - a; l[j] = o.object[i]; upper[j] = o.upper[i]; lower[j] = o.lower[i]; } return true;
     };
+    /** The person that something belongs to: of those in the picture the one with the smallest `far`, under 1. The tracker stays with that one. */
+    const whose = async (b: BodyTracker, p: Frame, far: (y: Body) => number): Promise<Body | null> => {
+      let best: Body | null = null, off = 1, roi = b.roi; for (const d of (await b.find(p)).slice(0, 4)) { b.reset(); b.roi = d.roi; let y = await b.next(p, { dt, smooth: false }); y = (await b.next(p, { dt, smooth: false })) ?? y; const f = y ? far(y) : 1; if (f < off) { off = f; best = y; roi = b.roi; } } b.roi = roi; return best;
+    };
+    // Is it on a person? Then its bone is followed too, from the mark to `end`.
+    const rider = async (q: { i: number; box: Box }, end: number): Promise<Ride | null> => {
+      let b: BodyTracker; try { b = await wristTool(m.effort.side >= 720, m.id); } catch { return null; }
+      const pace = dt / m.effort.every, every = Math.max(m.effort.every, Math.round(0.066 / pace)), up = end >= q.i, use: number[] = []; for (let i = q.i; up ? i <= end : i >= end; i += up ? every : -every) use.push(i); if (use[use.length - 1] !== end) use.push(end); use.sort((x, y) => x - y);
+      const r = new Reader(v, { t: s.t, use }, m.effort.side), x = ((q.box[0] + q.box[2]) / 2) * r.k, y = ((q.box[1] + q.box[3]) / 2) * r.k; let ride: Ride | null = null, n = -1, gone = 0;
+      for await (const p of up ? r.forward(q.i, end) : r.backward(end, q.i)) {
+        if (!ride) { const y0 = await whose(b, p, (y1) => boneAt(y1, x, y)?.off ?? 1); if (!y0) return null; n = boneAt(y0, x, y)!.n; ride = new Ride(n, boneOf(y0, n, r.k), q.box, every); ride.put(p.i, boneOf(y0, n, r.k)); total += use.length; continue; }
+        const y1 = await b.next(p, { dt: dt * (every / m.effort.every), smooth: false }); if (y1) { ride.put(p.i, boneOf(y1, n, r.k)); gone = 0; } else if (++gone * every * pace > 0.8) b.reset(); /* who comes back may be anywhere */ tick();
+      }
+      return ride;
+    };
+    /** How much of an outline lies outside the frame that was drawn. */
+    const beyond = (g: Grid, [x0, y0, x1, y1]: Box) => { let all = 0, out = 0; const dx = (x1 - x0) * 0.15, dy = (y1 - y0) * 0.15; for (let j = 0, i = 0; j < g.n; j++) for (let k = 0; k < g.n; k++, i++) { if (g.v[i] < 0.5) continue; all++; const x = g.rect[0] + ((k + 0.5) / g.n) * g.rect[2], y = g.rect[1] + ((j + 0.5) / g.n) * g.rect[3]; if (x < x0 - dx || x > x1 + dx || y < y0 - dy || y > y1 + dy) out++; } return all ? out / all : 0; };
     const outlined = async (c: Cutter, k: number, here: { i: number; box: Box }[], a: number, e: number) => {
       const none = () => new Array<Spot | null>(e - a + 1).fill(null), l = none(), upper = none(), lower = none(), src = new Close(v, s.t), put = (x: Map<number, Spot | null>) => { for (const [i, q] of x) if (q) l[i - a] = q; }; let place: Rect = [0, 0, W, H];
-      const go = async (q: { i: number; box: Box }, end: number, fresh: boolean) => { const p = await picture(m.from, s.t[q.i]), mark = await c.mark(p.v, `f${q.i}`, frameTaps(q.box), null); if (await thin(q, end, mark, l, upper, lower, a)) return; await mark.learn(); c.forget(); c.begin(mark, fresh); place = mark.crop; const tips = new Map<number, [Spot, Spot]>(); put(await followThing({ tips, cutter: c, light: o, views: end > q.i ? src.forward(q.i, end) : src.backward(end, q.i, () => place), mark, box: q.box, W, H, end, every: step, side: near, place: (r) => { place = r; }, tick })); const t0 = tips.get(q.i), up = t0 && t0[0][1] > t0[1][1] ? 1 : 0; for (const [i, x] of tips) { upper[i - a] = x[up]; lower[i - a] = x[1 - up]; } };
+      const go = async (q: { i: number; box: Box }, end: number, fresh: boolean) => { const p = await picture(m.from, s.t[q.i]), mark = await c.mark(p.v, `f${q.i}`, frameTaps(q.box), null); if (await thin(q, end, mark, l, upper, lower, a)) return; const ride = await rider(q, end);
+        // A trunk or a thigh has no outline of its own: sooner or later all of the person is taken for it. Its bone alone says where it is.
+        if (ride && (ride.whole || beyond(mark.grid, q.box) > 0.45)) { for (let i = q.i; ; i += end > q.i ? 1 : -1) { const x = ride.spot(i); if (x) l[i - a] = x.q; if (i === end) break; } return; }
+        await mark.learn(); c.forget(); c.begin(mark, fresh); place = mark.crop; const tips = new Map<number, [Spot, Spot]>(); const went = await followThing({ ride, tips, cutter: c, light: o, views: end > q.i ? src.forward(q.i, end) : src.backward(end, q.i, () => place), mark, box: q.box, W, H, end, every: step, side: near, place: (r) => { place = r; }, tick }); ride?.fill(went, Math.round(1.5 / (dt / m.effort.every))); put(went); const t0 = tips.get(q.i), up = t0 && t0[0][1] > t0[1][1] ? 1 : 0; for (const [i, x] of tips) { upper[i - a] = x[up]; lower[i - a] = x[1 - up]; } };
       if (here[0].i > a) await go(here[0], a, true);
       for (const [j, q] of here.entries()) await go(q, here[j + 1]?.i ?? e, !j);
       // Something long, such as a stick, also has two ends to hold on to.
@@ -229,7 +261,7 @@ const PHONE = /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent) || navigat
 let helpers = (navigator.hardwareConcurrency || 2) >= 4;
 const apart = async (read: (n: string) => Promise<Uint8Array>): Promise<Cutout | null> => {
   if (!helpers) return null; let end = () => {};
-  try { const f = farRuntime(() => new Worker(new URL('./sideworker.ts', import.meta.url), { type: 'module' }), base, PHONE || navigator.hardwareConcurrency < 6 ? 1 : 2); end = f.end; return await Cutout.create(f.ort, read, { executionProviders: ['wasm'] }, 4); } catch (e) { end(); helpers = false; console.info('cut-out stays in one worker:', String(e).slice(0, 200)); return null; }
+  try { const f = farRuntime(() => new Worker(new URL('./sideworker.ts', import.meta.url), { type: 'module' }), base, PHONE || navigator.hardwareConcurrency < 6 ? 1 : 2); end = f.end; return await Cutout.create(f.ort, read, { executionProviders: ['wasm'] }, 7); } catch (e) { end(); helpers = false; console.info('cut-out stays in one worker:', String(e).slice(0, 200)); return null; }
 };
 const shelfOf = () => new Shelf(base, 'epic-cutout-2', 'models/cutout');
 let knife: { size: CutSize; t: Promise<Knife> } | null = null, graphics: Promise<{ half: boolean } | null> | null = null;
@@ -244,7 +276,7 @@ const cutter = (size: Exclude<CutSize, 0>, id: number) => {
     const make = async () => { await get([named(eye), ...list.sizes[size]]); return onGraphics(shelf, read(eye)); };
     let chip = gpu ? await noted(key) : 'wasm', k: Cutout | null = null, far = false;
     if (chip === 'webgpu') try { k = await make(); } catch { chip = 'wasm'; void note(key, 'wasm'); }
-    if (!k) { await get([named('encoder.onnx'), ...list.sizes[size]]); k = await apart(read('encoder.onnx')); far = !!k; k ??= await Cutout.create(await engine(), read('encoder.onnx'), { executionProviders: ['wasm'] }, 4); } // four earlier pictures in mind instead of seven: a processor spends most of its time on them
+    if (!k) { await get([named('encoder.onnx'), ...list.sizes[size]]); k = await apart(read('encoder.onnx')); far = !!k; k ??= await Cutout.create(await engine(), read('encoder.onnx'), { executionProviders: ['wasm'] }, 7); } // seven earlier pictures in mind, as on the graphics chip: with four a quick calf took in ground (docs/cutout.md)
     return { size, k, far, ran: { model: 'EdgeTAM', size, on: chip ?? 'wasm' }, id: key, chip, make };
   })();
   t.catch(() => { knife = null; }); knife = { size, t }; work = null; return t;

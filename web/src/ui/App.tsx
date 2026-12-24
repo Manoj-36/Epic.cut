@@ -16,6 +16,7 @@ import { TimelineBar } from './timeline/TimelineBar.tsx';
 import { Dock } from './timeline/Dock.tsx';
 import { LIBRARY, Library } from './panels/Library.tsx';
 import { Inspector, tabsFor } from './panels/Inspector.tsx';
+import { CopyEdit } from './copy/CopyEdit.tsx';
 import { Home } from './home/Home.tsx';
 import { ExportDialog, SizeMenu } from './home/ExportDialog.tsx';
 import { ProjectMenu } from './home/ProjectMenu.tsx';
@@ -107,5 +108,5 @@ export const App = () => {
   useKeys();
   useEffect(() => { void startStorage(); }, []);
   if (fatal) return <div className="fatal"><Icon n="info" s={34} /><h1>Epic Cut can't start here</h1><p>{fatal}</p></div>;
-  return <>{view === 'home' ? <Home /> : phone ? <Phone /> : <Desktop />}{view === 'editor' && <EditSheets />}{exp && <ExportDialog />}<Toasts /></>;
+  return <>{view === 'home' ? <Home /> : phone ? <Phone /> : <Desktop />}{view === 'editor' && <EditSheets />}{exp && <ExportDialog />}<CopyEdit /><Toasts /></>;
 };

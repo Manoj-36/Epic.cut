@@ -65,7 +65,7 @@ export class Whisper implements Hearing {
   private async write(dec: Graph, enc: { t: Float32Array; dims: readonly number[] }, p: Piece, lang: string, careful: boolean, stop?: () => boolean): Promise<Heard> {
     const w = this.m.whisper ?? {}, tok = this.tok, name = w.languageToken?.[lang] ?? lang;
     const sot = tok.id('<|startoftranscript|>'), l = w.plain ? undefined : tok.id(`<|${name}|>`), task = tok.id('<|transcribe|>'), no = tok.id('<|notimestamps|>');
-    if (sot === undefined || no === undefined) throw new Error('The vocabulary of this speech model is not one of the Whisper family.');
+    if (sot === undefined || no === undefined) { console.error('speech: the vocabulary is not of the Whisper family'); throw new Error('Captions do not work here. Try again after an update.'); };
     // English-only models have neither languages nor tasks.
     const prompt = [sot, ...(l !== undefined ? [l] : []), ...(l !== undefined && task !== undefined ? [task] : []), no], e = dec.tensor('encoder_hidden_states', enc.t, [...enc.dims]);
     const beam = careful ? Math.max(5, w.beam ?? 5) : w.beam ?? (this.g.tight ? 1 : 3);
@@ -104,7 +104,7 @@ export class Whisper implements Hearing {
       else if (n.startsWith('past_key_values.')) {
         const had = past?.get(n); if (had) { feeds[n] = had; continue; }
         const s = dec.inputs.get(n)!.shape; put(n, [], [1, Number(s[1]), 0, Number(s[3])]);
-      } else throw new Error(`This speech model wants an input that is not known here: ${n}`);
+      } else { console.error('speech: unknown input', n); throw new Error('Captions do not work here. Try again after an update.'); };
     }
     const out = await dec.run(feeds, dec.outputs.filter((n) => !n.startsWith('cross_attentions')));
     for (const t of mine) t.dispose();

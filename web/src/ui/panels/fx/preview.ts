@@ -32,6 +32,13 @@ const ask = (kind: Kind, id: string, t: number, o: { amount?: number; w?: number
   send({ type: 'draw', n: k, key: sample, kind, id, t, w: o.w ?? PX, h: o.h ?? PX, amount: o.amount ?? 0.7, template: o.template });
 });
 
+/** The moments of a picture move, drawn once with the real shaders and then only played: many tiles move at the same time. */
+export const strip = async (slot: 'in' | 'out' | 'loop', id: string, moments: number[], size: number): Promise<ImageBitmap[]> => {
+  await takeSample(); const mine = epoch, out: ImageBitmap[] = [];
+  for (const [i, t] of moments.entries()) { const key = `move|${slot}|${id}|${size}|${i}`, b = kept.get(key) ?? await ask('move', `${slot}|${id}`, t, { w: size, h: size }); if (!b) break; if (mine === epoch) kept.set(key, b); out.push(b); }
+  return out;
+};
+
 /** Uses frames from the person's own clips as the picture in every tile. Called when a picker opens. */
 let taking = false;
 export const takeSample = async () => {

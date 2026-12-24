@@ -46,7 +46,7 @@ export class Cutout {
   }
 
   static async load(gl: GL, url: string): Promise<Cutout> {
-    if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) throw new Error('This device cannot remove backgrounds: its graphics chip lacks half-float textures.');
+    if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) throw new Error('This device cannot remove backgrounds this way. Choose with points under Cut out instead.');
     const buf = await (await fetch(url)).arrayBuffer();
     const n = new DataView(buf).getUint32(0, true);
     const h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))) as { input: number; size: number[]; ops: Op[] };

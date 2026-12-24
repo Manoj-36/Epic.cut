@@ -4,10 +4,10 @@ import { kin, plain } from './words.ts';
 
 /** One line of writing in one picture. Places and sizes are shares of the picture's width, so both directions count alike. */
 export interface Sight { t: number; x: number; y: number; w: number; h: number; a: number; text: string; conf: number }
-export interface Glance { text: string; conf: number; from: number; to: number; sights: Sight[]; best: Sight[] } // to: the end of the last picture; best: the sights that read as the text does, plainest first
+export interface Glance { text: string; conf: number; from: number; to: number; sights: Sight[]; best: Sight[]; parts?: Glance[] } // parts: the words it was put together from; to: the end of the last picture; best: the sights that read as the text does, plainest first
 
 /** A small grey picture. */
-export interface Still { t: number; w: number; h: number; y: Uint8Array }
+export interface Still { t: number; w: number; h: number; y: Uint8Array; c?: Uint8Array } // c: its two colour parts one after the other, half as wide and high
 
 /** Where the marks of `s` in picture `a` are in picture `b`, looked for around `near`, or null if they are not there. */
 export const spot = (a: Still, s: Sight, b: Still, near: Sight, like = 0.76): Sight | null => {
@@ -15,6 +15,13 @@ export const spot = (a: Still, s: Sight, b: Still, near: Sight, like = 0.76): Si
   const R = Math.max(2, Math.min(6, Math.round(s.h * k * 0.25))); const ox = Math.round((near.x - s.x) * k), oy = Math.round((near.y - s.y) * k); let best = 0, bx = 0, by = 0;
   const at = (dx: number, dy: number) => { let n = 0, p = 0, q = 0, pp = 0, qq = 0, pq = 0; for (let y = y0; y < y1; y += hop) { const Y = y + dy; if (Y < 0 || Y >= b.h) continue; for (let x = x0; x < x1; x += hop) { const X = x + dx; if (X < 0 || X >= b.w) continue; const u = a.y[y * a.w + x], v = b.y[Y * b.w + X]; n++; p += u; q += v; pp += u * u; qq += v * v; pq += u * v; } } const U = pp - (p * p) / n, V = qq - (q * q) / n; if (n * hop * hop < (x1 - x0) * (y1 - y0) * 0.5 || U < n * 90 || V < U * 0.12 || V > U * 5) return 0; return (pq - (p * q) / n) / Math.sqrt(U * V); };
   for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { const v = at(ox + dx, oy + dy); if (v > best) { best = v; bx = ox + dx; by = oy + dy; } }
+  // Red letters on green leaves are hardly there in grey: the leaves alone would pass for them. With colour the two are told apart.
+  if (best > like && a.c && b.c) {
+    const W = a.w >> 1, H = a.h >> 1, V2 = b.w >> 1, N = W * H, M = V2 * (b.h >> 1); let uu = 0, vv = 0, uv = 0;
+    const add = (p: Uint8Array, q: Uint8Array, po: number, qo: number, pw: number, qw: number, ph: number, qh: number, k2: number, f: number) => { let n = 0, sp = 0, sq = 0, pp = 0, qq = 0, pq = 0; const X0 = Math.floor(x0 / k2), X1 = Math.ceil(x1 / k2), Y0 = Math.floor(y0 / k2), Y1 = Math.ceil(y1 / k2), dx = Math.round(bx / k2), dy = Math.round(by / k2); for (let y = Y0; y < Y1; y++) for (let x = X0; x < X1; x++) { const X = x + dx, Y = y + dy; if (x >= pw || y >= ph || X < 0 || Y < 0 || X >= qw || Y >= qh) continue; const g = p[po + y * pw + x], h = q[qo + Y * qw + X]; n++; sp += g; sq += h; pp += g * g; qq += h * h; pq += g * h; } if (!n) return; uu += (f * (pp - (sp * sp) / n)) / n; vv += (f * (qq - (sq * sq) / n)) / n; uv += (f * (pq - (sp * sq) / n)) / n; };
+    add(a.y, b.y, 0, 0, a.w, b.w, a.h, b.h, 1, 1); add(a.c, b.c, 0, 0, W, V2, H, b.h >> 1, 2, 2.25); add(a.c, b.c, N, M, W, V2, H, b.h >> 1, 2, 2.25);
+    if (uv / Math.sqrt(uu * vv + 1e-6) < like - 0.08) return null;
+  }
   return best > like ? { ...s, t: b.t, x: s.x + bx / k, y: s.y + by / k } : null;
 };
 

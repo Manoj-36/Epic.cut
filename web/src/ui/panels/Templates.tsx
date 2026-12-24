@@ -12,7 +12,7 @@ import { Learned } from './fx/Learned.tsx';
 import { Maker, many } from './fx/Maker.tsx';
 import { FileBtn } from './fx/PickMedia.tsx';
 import { READY } from './fx/builtin.ts';
-import { layOut } from './fx/make.ts';
+import { layOut, openCopy, useMakeOpen } from './fx/make.ts';
 import { takeSample, usePreview } from './fx/preview.ts';
 import { download, dropTemplate, saveTemplate, useMine } from './fx/saved.ts';
 import './fx.css';
@@ -38,6 +38,7 @@ const Detail = ({ t, own, onUse, onClose }: { t: Template; own: boolean; onUse: 
 export const Templates = () => {
   const mine = useMine(), edited = useStore((s) => s.project.tracks.some((t) => t.kind === 'main' && t.clips.length > 0)), filling = useStore((s) => s.project.tracks.some((t) => t.clips.some((c) => c.place)));
   const [group, setGroup] = useState('all'), [open, setOpen] = useState<Template | null>(null);
+  const copying = useMakeOpen() === 'copy';
   const from = useStore((s) => mainTrack(s.project).clips.map((c) => c.assetId).join());
   useEffect(() => { void takeSample(); }, [from]);
   const keep = (t: Template) => { const r = saveTemplate(t); toast(r.kept ? `${r.t.name} is saved under Mine.` : 'This browser will not keep it after the page closes. Save it as a file too.'); };
@@ -46,7 +47,8 @@ export const Templates = () => {
   return (
     <div className="fx fx-templates">
       {filling && <Fill />}
-      <Section title="Make a template from a video"><p className="fx-small">Choose a finished reel. Epic Cut finds its cuts, transitions, layers, looks, texts and beats on this device, and makes an edit you can fill with your own clips.</p><Maker /></Section>
+      <Section title="Copy an edit"><p className="fx-small">Show a video you like, add your own shots, get the same edit.</p><div className="fx-acts"><Btn icon="copy" onClick={openCopy}>Copy an edit step by step</Btn></div></Section>
+      <Section title="Make a template from a video"><p className="fx-small">Choose a finished video. You get its edit, ready for your own clips.</p>{!copying && <Maker />}</Section>
       <Section title="Templates">
         <div className="fx-chips"><Chips value={group} onChange={(g) => { setGroup(g); setOpen(null); }} items={[{ id: 'all', name: 'All' }, { id: 'mine', name: `Mine${mine.length ? ` ${mine.length}` : ''}` }, ...groups.map((g) => ({ id: g, name: g }))]} /></div>
         {open && <Detail key={open.id} t={open} own={mine.some((t) => t.id === open.id)} onUse={() => { void layOut(open); setOpen(null); }} onClose={() => setOpen(null)} />}

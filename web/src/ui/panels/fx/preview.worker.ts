@@ -8,7 +8,7 @@ import { loadFonts, onFonts } from '../../../engine/fonts.ts';
 import { standIn } from '../../../engine/standin.ts';
 
 declare const self: DedicatedWorkerGlobalScope;
-export type Kind = 'effect' | 'filter' | 'transition' | 'template';
+export type Kind = 'effect' | 'filter' | 'transition' | 'template' | 'move';
 export type Ask =
   | { type: 'pictures'; key: string; imgs: ImageBitmap[]; base: string }
   | { type: 'draw'; n: number; key: string; kind: Kind; id: string; t: number; w: number; h: number; amount: number; template?: Template };
@@ -59,6 +59,9 @@ const project = (m: Extract<Ask, { type: 'draw' }>): [Project, number] => {
   const a = pic(0, 60); p.tracks[0].clips = [a];
   if (m.kind === 'effect') { a.effect = m.id; a.effectAmount = m.amount; }
   if (m.kind === 'filter') { a.filter = m.id; a.filterAmount = m.amount; }
+  if (m.kind === 'move') { // id: in, out or loop, and which
+    const [slot, id] = m.id.split('|'); p.bg.color = '#202329'; Object.assign(a, { dur: slot === 'loop' ? 60 : 1.7, fit: 'cover', scale: 0.72, animInDur: 0.8, animOutDur: 0.8, [slot === 'in' ? 'animIn' : slot === 'out' ? 'animOut' : 'animLoop']: id });
+  }
   if (m.kind === 'transition') { a.dur = 2; p.tracks[0].clips.push(pic(1, 2, { start: 2, trans: { id: m.id, dur: 1 } })); return [p, 1.5 + m.t]; }
   return [p, m.t];
 };

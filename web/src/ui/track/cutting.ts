@@ -2,7 +2,7 @@
 // view, and the run through the clip. The panel (cut.tsx) and the picture with the points on it (CutStage.tsx) show this.
 import { useSyncExternalStore } from 'react';
 import { type Clip, type Project, type Taps, assetOf, clamp, clipEnd, findClip, mainTrack, timelineTime } from '../../core/model.ts';
-import type { CutSize, Ran } from '../../ai/track/protocol.ts';
+import type { CutSize } from '../../ai/track/protocol.ts';
 import { readMatte } from '../../engine/matte.ts';
 import { addExtra, edit, get, player, previewAs, settle, showPreview, toast } from '../store.ts';
 import { type Ground, type Outline, outlineAt, outlineOf } from './outline.ts';
@@ -17,11 +17,11 @@ interface S {
   seen: (Outline & { t: number }) | null;
   way: boolean; // the first question is open: Auto, or Custom with points of one's own
   fresh: string | null; // a clip that was just cut out and waits for the choice where the result goes
-  busy: boolean; guess: 'no' | 'looking' | 'found' | 'none'; fetch: number | null; ran: Ran | null;
+  busy: boolean; guess: 'no' | 'looking' | 'found' | 'none'; fetch: number | null;
   still: boolean; // the picture itself has arrived
   wrong: boolean; // the last look failed, so nothing is known about what is kept
 }
-const REST: S = { id: null, pts: noPoints(), from: [], tool: 'keep', ground: 'dim', sel: null, seen: null, busy: false, guess: 'no', fetch: null, ran: null, still: false, fresh: null, way: false, wrong: false };
+const REST: S = { id: null, pts: noPoints(), from: [], tool: 'keep', ground: 'dim', sel: null, seen: null, busy: false, guess: 'no', fetch: null, still: false, fresh: null, way: false, wrong: false };
 let s = REST;
 const subs = new Set<() => void>();
 export const say = (p: Partial<S>) => { s = { ...s, ...p }; for (const f of subs) f(); };
@@ -93,7 +93,7 @@ export const look = async () => {
       if (at && s.seen && shown?.at === at && shown.t === t && shown.prior === c.matte) { /* already in view */ } else if (at) {
         const other = pts.marks.filter((m) => m !== at), old = c.matte && correcting(at) ? player.blobs.get(c.matte) : undefined; // one tap then changes what is kept there already
         const r = await ask({ type: 'peek', from: footage(a), at, size: SIZE, ...(old ? { prior: { matte: old } } : at !== pts.marks[0] ? { prior: { marks: other } } : {}) }, stage);
-        if (s.id !== id) return; if (r.type === 'peeked' && (still() || (hereOf(c) && Math.abs(timeIn(clipNow(id)!) - t) < 1e-3))) { shown = { at, t, prior: c.matte }; say({ seen: { ...outlineOf(r), t }, ran: r.ran, fetch: null }); }
+        if (s.id !== id) return; if (r.type === 'peeked' && (still() || (hereOf(c) && Math.abs(timeIn(clipNow(id)!) - t) < 1e-3))) { shown = { at, t, prior: c.matte }; say({ seen: { ...outlineOf(r), t }, fetch: null }); }
       } else if (!pts.marks.length && !pts.past.length && s.guess === 'no') {
         say({ guess: 'looking', seen: null }); let taps: Taps['taps'] = [];
         try { const r = await ask({ type: 'suggest', from: footage(a), t }, stage); if (r.type === 'suggested') taps = r.taps; } catch (e) { if ((e as Error).message === 'cancelled') return; } // without a suggestion a tap does it
@@ -131,8 +131,8 @@ export const cutThrough = async (c: Clip, marks: Taps[], from?: number): Promise
   tell(0, guessOf(c, from)); await idle(); if (stopped) return null; const old = from !== undefined && c.matte ? player.blobs.get(c.matte) : undefined;
   try {
     const r = await ask({ type: 'cut', from: footage(a), a: c.in, b: c.in + (c.still ? 0.02 : c.span), marks: use, size: SIZE, every: 0, ...(old ? { keepBefore: { t: from!, matte: old } } : {}) },
-      (m) => { if (m.stage === 'fetch') tell(m.done / m.total, null, 'Getting the tool, only this once'); else if (m.stage === 'track') tell(m.done / m.total, m.ms ? ((m.total - m.done) * m.ms) / 1000 : null); }, (m) => { if (!stopped) void show.add(m.from, m.to, m.matte); });
-    if (r.type !== 'cut' || stopped) return null; notePace('cut', r.ms); say({ ran: r.ran });
+      (m) => { if (m.stage === 'fetch') tell(m.done / m.total, null, 'Downloading, only the first time'); else if (m.stage === 'track') tell(m.done / m.total, m.ms ? ((m.total - m.done) * m.ms) / 1000 : null); }, (m) => { if (!stopped) void show.add(m.from, m.to, m.matte); });
+    if (r.type !== 'cut' || stopped) return null; notePace('cut', r.ms);
     const x = await addExtra('matte', new File([r.matte], `Cut-out of ${a.name}`)); if (!x) return null;
     unsure.set(x.id, r.weak); return { id: x.id, name: a.name, gone: r.gone, looked: r.looked, weak: r.weak };
   } catch (e) { const m = (e as Error).message; if (!stopped && m !== 'cancelled') throw e; return null; } finally { show.end(); if (!stopped) put({ job: null }); }
@@ -147,7 +147,7 @@ export const run = async (c: Clip, from?: number) => {
     // Clips that were split off meanwhile get the same outline.
     const all = get().project.tracks.flatMap((t) => t.clips).filter((q) => q.id === c.id || (!was.has(q.id) && q.assetId === c.assetId && q.kind === c.kind && q.in >= a - 0.01 && q.in + q.span <= b + 0.01)); if (!all.length) return;
     settle(); edit((p) => { for (const q of all) { const k = findClip(p, q.id)?.clip; if (k) { k.cutout = true; k.matte = r.id; k.cutMarks = marks; } } }); settle(); say({ fresh: c.id });
-    toast(r.gone > r.looked * 0.02 ? 'Cut out. In some pictures it was not seen and is empty there. Play it once to check.' : isStill(c) ? 'Cut out.' : `Cut out in ${took(performance.now() - begun)}${s.ran?.on === 'webgpu' ? ' on the graphics chip' : ''}. Play it once to check the edges.`);
+    toast(r.gone > r.looked * 0.02 ? 'Cut out. In some pictures it was not seen and is empty there. Play it once to check.' : isStill(c) ? 'Cut out.' : `Cut out in ${took(performance.now() - begun)}. Play it once to check the edges.`);
   } catch (e) { toast((e as Error).message, { bad: true, action: { label: 'Try again', run: () => { const q = clipNow(c.id); if (q) startCut(q); } } }); }
 };
 /** Makes outlines again whose file is gone, from the points they were made with. */

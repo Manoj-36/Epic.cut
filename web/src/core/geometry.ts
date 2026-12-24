@@ -2,6 +2,7 @@
 // Used by the renderer and by the handles drawn over the preview, so they always agree.
 import { type Clip, clamp, ease, keyed } from './model.ts';
 import { inPieces } from './pieces.ts';
+import { isWarp } from './catalog.ts';
 
 export interface Pose {
   cx: number; cy: number; // canvas units, 0..1
@@ -11,6 +12,7 @@ export interface Pose {
   blur: number; // 0..1
   glitch: number; // 0..1
   reveal: [number, number, number, number]; // visible part of the layer: left, top, right, bottom
+  warp?: { id: string; k: number; out: boolean }[]; // moves that change the picture itself (MOVES in engine/shaders.more.ts)
   letters: { mode: string; k: number; out: boolean } | null; // text-only animation in progress
 }
 
@@ -33,6 +35,7 @@ const enter = (p: Pose, id: string, k: number, leaving: boolean, isText: boolean
     if (isText) p.letters = { mode: id, k, out: leaving }; else p.opacity *= k;
     return;
   }
+  if (isWarp(id)) { (p.warp ??= []).push({ id, k, out: leaving }); return; }
   const e = out3(k), m = 1 - e, dir = leaving ? -1 : 1;
   const op = clamp(k * 2.5, 0, 1);
   switch (id) {
@@ -97,6 +100,7 @@ export const pose = (c: Clip, t: number): Pose => {
   const di = Math.min(c.animInDur, c.dur), dout = Math.min(c.animOutDur, c.dur);
   if (c.animIn && l < di) enter(p, c.animIn, l / di, false, isText);
   if (c.animOut && l > c.dur - dout) enter(p, c.animOut, (c.dur - l) / dout, true, isText);
+  if (isWarp(c.animLoop)) (p.warp ??= []).unshift({ id: c.animLoop, k: 1, out: false });
   switch (c.animLoop) {
     case 'pulse': { const k = 1 + Math.sin(l * 5) * 0.05; p.sx *= k; p.sy *= k; break; }
     case 'float': p.cy += Math.sin(l * 2.2) * 0.012; break;

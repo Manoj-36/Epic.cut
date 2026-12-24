@@ -17,10 +17,12 @@ const pieceOf = (px: Int32Array, on: Uint8Array, rgb: Uint8Array, w: number): Pi
   const off = top.map((q) => Math.max(Math.abs(rgb[q * 3] - col[0]), Math.abs(rgb[q * 3 + 1] - col[1]), Math.abs(rgb[q * 3 + 2] - col[2]))).sort((p, q) => p - q);
   return { mess: off[Math.floor(off.length * 0.7)], gap: on[top[top.length >> 1]] * 4, px, on, rgb, col, x0, y0, x1, y1 };
 };
-/** What is left of a piece without the pixels `cut` says are letters, in as many parts as that makes. */
-const without = (p: Piece, cut: (n: number) => boolean, w: number): Piece[] => {
-  const at = new Map<number, number>(); p.px.forEach((n, k) => { if (!cut(n)) at.set(n, k); }); if (at.size === p.px.length) return [p]; const out: Piece[] = [];
-  while (at.size) { const k0 = at.values().next().value as number, part: number[] = [k0], n0 = p.px[k0]; at.delete(n0); for (let i = 0; i < part.length; i++) { const n = p.px[part[i]]; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const m = n + dy * w + dx, k = at.get(m); if (k !== undefined) { at.delete(m); part.push(k); } } } if (part.length < 7) continue; const rgb = new Uint8Array(part.length * 3); part.forEach((k, i) => { for (let c = 0; c < 3; c++) rgb[i * 3 + c] = p.rgb[k * 3 + c]; }); out.push(pieceOf(Int32Array.from(part, (k) => p.px[k]), Uint8Array.from(part, (k) => p.on[k]), rgb, w)); }
+/** What is left of a piece without the pixels `cut` says are letters, in as many parts as that makes, or `whole`. */
+const without = (p: Piece, cut: (n: number, k: number) => boolean, w: number, whole = false): Piece[] => {
+  const at = new Map<number, number>(); p.px.forEach((n, k) => { if (!cut(n, k)) at.set(n, k); }); if (at.size === p.px.length) return [p]; const out: Piece[] = [];
+  const made = (part: number[]) => { const rgb = new Uint8Array(part.length * 3); part.forEach((k, i) => { for (let c = 0; c < 3; c++) rgb[i * 3 + c] = p.rgb[k * 3 + c]; }); return pieceOf(Int32Array.from(part, (k) => p.px[k]), Uint8Array.from(part, (k) => p.on[k]), rgb, w); };
+  if (whole && at.size > p.px.length * 0.45) return [made([...at.values()])];
+  while (at.size) { const k0 = at.values().next().value as number, part: number[] = [k0], n0 = p.px[k0]; at.delete(n0); for (let i = 0; i < part.length; i++) { const n = p.px[part[i]]; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const m = n + dy * w + dx, k = at.get(m); if (k !== undefined) { at.delete(m); part.push(k); } } } if (part.length >= 7) out.push(made(part)); }
   return out;
 };
 const span = (p: Piece) => Math.hypot(p.x1 - p.x0, p.y1 - p.y0);
@@ -58,11 +60,14 @@ export class Strokes {
   }
 
   /** `cuts`: moments where the picture changes; `texts`: where words stand. */
-  find(cuts: number[], texts: { text?: string; start: number; end: number; x: number; y: number; w: number; h: number }[], end: number, trace?: (...x: unknown[]) => void): StrokeSlot[] {
+  find(cuts: number[], texts: { text?: string; start: number; end: number; x: number; y: number; w: number; h: number; style?: { color?: string } }[], end: number, trace?: (...x: unknown[]) => void): StrokeSlot[] {
     const { w, h, f } = this, chains: Chain[] = []; let live: Chain[] = []; const mark = new Int32Array(w * h).fill(-1);
     // Small print of the colour of a line hangs on to it where it runs through.
     const small = texts.filter((q) => q.h / (q.text?.split('\n').length ?? 1) < 0.055);
-    for (const m of f) { const near = small.filter((q) => q.start < m.t + 0.05 && q.end > m.t - 0.05); if (near.length) m.pieces = m.pieces.flatMap((p) => { const l = near.filter((q) => (q.x - q.w / 2) * w < p.x1 && (q.x + q.w / 2) * w > p.x0 && (q.y - q.h / 2) * h < p.y1 && (q.y + q.h / 2) * h > p.y0); return l.length ? without(p, (n) => { const x = ((n % w) + 0.5) / w, y = (((n / w) | 0) + 0.5) / h; return l.some((q) => Math.abs(x - q.x) < q.w * 0.5 && Math.abs(y - q.y) < q.h * 0.5); }, w) : [p]; }).sort((a, b) => b.px.length - a.px.length).slice(0, 99); }
+    for (const m of f) { const near = small.filter((q) => q.start < m.t + 0.05 && q.end > m.t - 0.05); if (near.length) m.pieces = m.pieces.flatMap((p) => { const l = near.filter((q) => (q.x - q.w / 2) * w < p.x1 && (q.x + q.w / 2) * w > p.x0 && (q.y - q.h / 2) * h < p.y1 && (q.y + q.h / 2) * h > p.y0); return l.length ? without(p, (n, k) => { if (p.gap > 230 && p.on[k] * 4 > p.gap * 0.72) return false; /* far stronger than the thin letters: the line itself */ const x = ((n % w) + 0.5) / w, y = (((n / w) | 0) + 0.5) / h; return l.some((q) => Math.abs(x - q.x) < q.w * 0.5 && Math.abs(y - q.y) < q.h * 0.5); }, w) : [p]; }).sort((a, b) => b.px.length - a.px.length).slice(0, 99); }
+    // A ring round a word of its own colour runs into the letters: what lies outside the word is followed as one line.
+    const tint = texts.map((q) => { const c = q.style?.color ?? ''; return /^#[0-9a-f]{6}$/i.test(c) ? [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)) : null; }), alike = (i: number, col: number[]) => !tint[i] || Math.max(...col.map((v, k) => Math.abs(v - tint[i]![k]))) < 100;
+    for (const m of f) { const near = texts.flatMap((q, i) => (small.includes(q) || !tint[i] || q.start > m.t + 0.05 || q.end < m.t - 0.05 ? [] : [{ q, i }])); if (near.length) m.pieces = m.pieces.flatMap((p) => { const l = near.filter(({ q, i }) => alike(i, p.col) && (q.x - q.w / 2) * w < p.x1 && (q.x + q.w / 2) * w > p.x0 && (q.y - q.h / 2) * h < p.y1 && (q.y + q.h / 2) * h > p.y0); return l.length ? without(p, (n) => { const x = ((n % w) + 0.5) / w, y = (((n / w) | 0) + 0.5) / h; return l.some(({ q }) => Math.abs(x - q.x) < q.w * 0.5 + 0.004 && Math.abs(y - q.y) < q.h * 0.5 + 0.004); }, w, true) : [p]; }).sort((a, b) => b.px.length - a.px.length).slice(0, 99); }
     const cutBetween = (a: number, b: number) => cuts.some((c) => c > a + 0.02 && c <= b + 0.02);
     for (let i = 0; i < f.length; i++) {
       if (i && cutBetween(f[i - 1].t, f[i].t)) { chains.push(...live); live = []; }
@@ -81,20 +86,26 @@ export class Strokes {
     const out: StrokeSlot[] = [], diag = Math.hypot(w, h);
     for (const c of chains) {
       if (c.seen.length < 2) continue;
+      // A speck that happened to be there before is not the line yet.
+      { const most = Math.max(...c.seen.map((q) => q.p.px.length)); while (c.seen.length > 2 && c.seen[0].p.px.length < most * 0.03) { c.seen.shift(); c.from = c.seen[0].i; } }
       const full = c.seen.reduce((a, b) => (b.p.px.length > a.p.px.length * 1.04 ? b : a)), p = full.p, first = c.seen[0].p, life = f[c.to].t - f[c.from].t + Strokes.STEP;
       const done = cuts.some((q) => q > f[c.to].t - 0.02 && q < f[c.to].t + 0.25);
       if (span(p) < diag * (Math.min(...p.col) > 200 ? 0.12 : 0.07) || life < (done ? 0.28 : 0.36) || !inked(p)) continue;
       const grown = first.px.length < p.px.length * 0.76 && (span(first) < span(p) * 0.88 || first.px.length < p.px.length * 0.5);
       // Or it was drawn within the first blink after a cut: a long, clean line of one colour that then keeps perfectly still.
       const early = !grown && f[c.from].t > 0.3 && cuts.some((q) => q > f[c.from].t - 0.32 && q <= f[c.from].t + 0.02) && p.mess <= 9 && p.gap > 240 && p.px.length > 250 && span(p) > diag * 0.22 && life > 0.7;
-      if (!grown && !early) continue;
+      // Or in one go under a word: long, clean, of one bright colour, and not a moment after a cut.
+      const sudden = !grown && !early && p.mess <= 7 && p.gap > 280 && p.px.length > 150 && span(p) > diag * 0.12 && life > 0.45;
+      if (!grown && !early && !sudden) continue;
       // Drawn things keep still: what was there a moment ago is there now.
       const kept = c.seen.slice(1).map((s, k) => { const was = c.seen[k].p, now = new Set<number>(); for (const n of s.p.px) { now.add(n); now.add(n + 1); now.add(n - 1); now.add(n + w); now.add(n - w); } let q = 0; for (const n of was.px) if (now.has(n)) q++; return q / was.px.length; }).sort((a, b) => a - b);
-      const inside = (n: number) => { const x = ((n % w) + 0.5) / w, y = (((n / w) | 0) + 0.5) / h; return texts.some((t) => t.start < f[c.to].t && t.end > f[c.from].t && Math.abs(x - t.x) < t.w * 0.53 && Math.abs(y - t.y) < t.h * 0.56); }; let own = 0; for (const n of p.px) if (!inside(n)) own++;
+      const inside = (n: number, any = false) => { const x = ((n % w) + 0.5) / w, y = (((n / w) | 0) + 0.5) / h; return texts.some((t, i) => (any || alike(i, p.col)) && t.start < f[c.to].t && t.end > f[c.from].t && Math.abs(x - t.x) < t.w * 0.53 && Math.abs(y - t.y) < t.h * 0.56); }; let own = 0, bare = 0; for (const n of p.px) { if (!inside(n)) own++; if (!inside(n, true)) bare++; }
       const line = pathOf(c, full.i, w), len = line.reduce((a, q, k) => (k ? a + Math.hypot(q[0] - line[k - 1][0], q[1] - line[k - 1][1]) : 0), 0), thick = p.px.length / Math.max(1, len);
             trace?.('stroke', +f[c.from].t.toFixed(2), +f[c.to].t.toFixed(2), first.px.length, p.px.length, [p.x0, p.y0, p.x1, p.y1].join(), 'kept', +kept[kept.length >> 2].toFixed(2), 'own', +(own / p.px.length).toFixed(2), 'len', Math.round(len), 'thick', +thick.toFixed(1), p.col.join(), 'gap', Math.round(p.gap), 'mess', p.mess);
-      if (kept[kept.length >> 2] < (p.px.length > 300 && Math.max(...p.col) - Math.min(...p.col) > 105 ? 0.75 : 0.85) || (!early && first.px.length > p.px.length * 0.75) || own < p.px.length * 0.6 || p.px.length < 75 || line.length < 2 || len < span(p) * 0.8 || len < diag * 0.055 || thick > 4.8 || thick < 1.75) continue;
-      const drawn = c.seen.find((s) => s.p.px.length > p.px.length * 0.93)!, cut = cuts.find((q) => q > f[c.to].t - 0.02 && q < f[c.to].t + 0.25), start = Math.max(0, f[c.from].t - (first.px.length > p.px.length * 0.25 ? 0.08 : 0.03)), stop = c.to >= f.length - 1 ? end : cut ?? f[c.to].t + Strokes.STEP;
+      if (kept[kept.length >> 2] < (p.px.length > 300 && Math.max(...p.col) - Math.min(...p.col) > 105 ? 0.75 : 0.85) || (!early && !sudden && first.px.length > p.px.length * 0.75) || own < p.px.length * 0.6 || bare < p.px.length * 0.35 || p.px.length < 75 || line.length < 2 || len < span(p) * 0.8 || len < diag * 0.055 || thick > 4.8 || thick < 1.75) continue;
+      // Words set over a line break it into pieces: it is there as long as enough of its places have its colour.
+      while (c.to < f.length - 1 && !cutBetween(f[c.to].t, f[c.to + 1].t)) { const mine = new Set(p.px); let n = 0; for (const q of f[c.to + 1].pieces) if (Math.max(...q.col.map((v, k) => Math.abs(v - p.col[k]))) < 60) for (const k of q.px) if (mine.has(k)) n++; if (n < p.px.length * 0.2) break; c.to++; }
+      const drawn = c.seen.find((s) => s.p.px.length > p.px.length * 0.93)!, cut = cuts.find((q) => q > f[c.to].t - 0.02 && q < f[c.to].t + 0.3), start = Math.max(0, f[c.from].t - (first.px.length > p.px.length * 0.25 ? 0.08 : 0.03)), stop = c.to >= f.length - 1 ? end : cut ?? f[c.to].t + Strokes.STEP;
       // A line that runs up to the edge of the search goes on to the edge of the picture.
       for (const [q, r] of [[0, 1], [line.length - 1, line.length - 2]]) { const [x, y] = line[q], [u, v] = line[r], d = Math.hypot(x - u, y - v) || 1; if (x < REACH + 3 || y < REACH + 3 || x > w - REACH - 3 || y > h - REACH - 3) line[q] = [x + ((x - u) / d) * 6, y + ((y - v) / d) * 6]; }
       const xs = line.map((q) => q[0] / w), ys = line.map((q) => q[1] / h), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);

@@ -13,6 +13,7 @@ On a video: choose Face, Body, Hands or Object, tap or draw on the picture, pres
 | `web/src/ai/track/hands.ts` | finds hands, puts 21 points on each, says which pieces are the same hand |
 | `web/src/ai/track/bar.ts`, `stick.ts` | something long and thin, such as a stick: as a straight line, see below |
 | `web/src/ai/track/thing.ts` | an object by its outline: the cut-out's model a few times a second, the light tracker between |
+| `web/src/ai/track/ride.ts` | something marked on a person rides along on the nearest bone: a trunk always, a hand or a cap while its outline is lost |
 | `web/src/ai/track/spots.ts` | from a model's points to a middle, size and turn; steadying |
 | `web/src/ai/track/lib/*` | the trackers themselves, unchanged from the model folder |
 | `web/src/core/follow.ts` | from places in the file to keys on the canvas: trims, speed, zoom, mirror, cuts, gaps. No models, no screens |
@@ -24,6 +25,7 @@ On a video: choose Face, Body, Hands or Object, tap or draw on the picture, pres
 - **Hands.** The palm finder looks at the whole picture and at squares of its shorter side, all of them at the start of a shot, later one at a time. The points of one picture say where to look in the next. Up to four hands. A hand's side comes from the hand model and, where a person is seen, from the nearest wrist, counted over the whole piece, so one wrong answer changes nothing. With at most two hands in the picture a hand that leaves and comes back is the same hand again. Both are followed at once: changing between left and right needs no new run. Left and right are the person's own; in a mirrored selfie they are swapped.
 - **Small or dark hands** have no readable fingers. Then the wrists of the body model stand in (two body models together, except on weak devices). Only the whole hand can be followed there; the panel says so. A hand behind the body keeps its guessed place, it is not hidden. When the hands seen do not fit the body, the body is not listened to.
 - **Objects.** The outline model (EdgeTAM at 512, the cut-out's own files, 25 MB on first use) looks twice a second, four times while the thing is lost. The drawn frame moves, grows and, for long things, turns with the outline. Weak devices, and any device where that model does not load, use the light tracker alone.
+- **Things on a person.** The body models look at the marked picture too. When the mark lies on somebody, its place is written down against the nearest bone (15 looks a second). A trunk, a thigh or a backpack has no outline that stays its own, the whole person is taken for it sooner or later: these follow the bone alone. A hand, a head or a cap keeps its outline; when that is lost, it is looked for at the bone first, and the bone stands in for it, but only if the thing was on that bone before and after the gap and the joints show. At the end of a clip it stands in for 1.5 seconds at most. A thing that is thrown or put down is not on its bone any more and is left alone.
 - **Correct it.** Drag the layer right at the first wrong picture, then "Follow again from here": keys before stay.
 - **Weak phones** look at every second picture of a 480 pixel copy. The gaps are filled in.
 - Results are remembered until the page closes; the keys stay in the project (`clip.follow` says what they came from).
@@ -53,7 +55,18 @@ The share of hand-checked moments where the followed place is within 5% of the p
 
 Other footage, for measuring only, not in the repo: three clips of the Nepali Sign Language videos (CC BY 4.0, Titung on Hugging Face), 58 moments; 120 photos of HaGRID (CC BY-SA 4.0, 30k sample by cj-mills). These clips were run outside the browser with the same code. Not measured: hands that touch or overlap on film, gloves, faces on film.
 
-An outline follows the whole thing the frame stands for: a frame around a trunk takes the whole person, so its middle sways with arms and legs. Small things held in front of the body get lost.
+**Things marked on the man with Object, 24 December** (same clip, one mark at 0.8 s, within 36 of 720 points):
+
+| | before | now | not placed | shown while hidden |
+| --- | --- | --- | --- | --- |
+| middle of the trunk | 72.5% | 87.5% | 1 of 40 | 0 of 1 |
+| head | 92.5% | 97.5% | 1 of 40 | 0 of 1 |
+| left hand | 77.1% | 91.4% | 3 of 35 | 2 of 6 |
+| right hand, holding the stick | 3.7% | 33.3% | 8 of 27 | 5 of 14 |
+
+*What the trunk's number means.* The list names the middle of the trunk, judged by eye in each picture; the app carries along the spot that was marked. At 0.8 s he is close to the camera and the frame lies a third of the way down his trunk; later the list marks a little lower than that, so nearly all that is left is one steady difference of 21 points, with 9 around it. Marked at each of the 40 moments in turn, the same bones give 97.5% in the middle (mean 95.9, worst 45, when only his shoulders show). The comparison was not changed: 87.5 is the number for the mark that has been used all along.
+
+The outline of a frame around a trunk takes the whole person sooner or later. The outline of a hand likes to run over onto the sleeve or the body; what is several times too large at once, or is found again away from the bone it had been on, is thrown away. A thing that leaves a hand just while its outline is lost is therefore not found again: mark it again. For the hands themselves, Hands is better.
 
 ### Sticks, poles, bats
 
@@ -63,7 +76,11 @@ A stick is two or three cells wide in an outline and was lost all the time. When
 2. When all are known, the one way through them that belongs together is chosen (place, direction, colour, how well it is seen). So a moment behind a leg is not the end, and a wrong line has to be good for long to win.
 3. In every picture the line is put exactly into place, and followed to both ends point by point, because real sticks bend.
 
-His hiking clip, 33 moments checked by hand: 60.6% before, 90.9% now, typical distance 3 points of 720, shown while hidden twice in 8. The result is the same wherever it is marked (four different moments: 91% each). It takes 85 ms a picture instead of 133 on the build computer. Things can hold on to all of it, its upper or its lower end; where an arm hides the top, the upper end is where it comes out. The numbers were found on this same clip; `tests/stick.test.ts` checks it on made-up pictures with another pole.
+His hiking clip, 33 moments checked by hand: 60.6% before, 90.9% now, typical distance 3 points of 720, shown while hidden twice in 8. The result is the same wherever it is marked (four different moments: 91% each). It takes 85 ms a picture instead of 133 on the build computer. Things can hold on to all of it, its upper or its lower end.
+
+**The held end.** A sleeve or an elbow hides a stretch of the stick, and it goes on above the hand. So when a hand is near one end most of the time, what lies along the line beyond that end is read cell by cell (thin, seen from both sides, in the stick's own colours), and a piece after a gap counts if the hand is in the gap or below it and the piece does not reach far past the hand. One picture says little: the best way of that end through all pictures is chosen, beginning where the drawn frame ends. Without a hand nothing is bridged; grass and shade look like more stick too easily.
+
+**Measured.** The held end: 79% of 33 moments within 48 of 720 points, 42% before; tuned on this clip. The numbers were found on this same clip; `tests/stick.test.ts` checks it on made-up pictures with another pole.
 
 Drawn hands (`track-hands.mp4`), through the whole app: 0.8 pixels typical, 15 at worst, also while the hands cross.
 

@@ -114,7 +114,7 @@ export class Player {
     this.sound.send({ type: 'init', base: appBase(), device: this.device, without: without() });
     let up = false; this.ready.then(() => { up = true; }, () => {});
     // Before it has started this means it never will. Later on it is one failed step, and the engine carries on.
-    this.remote.w.addEventListener('error', (e) => { if (up) { console.error('engine', e.message); return; } this.fatal ||= `The editor engine stopped: ${e.message || 'unknown error'}`; no(new Error(this.fatal)); this.emit(); });
+    this.remote.w.addEventListener('error', (e) => { if (up) { console.error('engine', e.message); return; } console.error('engine', e.message); this.fatal ||= 'Epic Cut could not start. Close this page and open it again.'; no(new Error(this.fatal)); this.emit(); });
     if (!this.canvas.transferControlToOffscreen) { this.fatal = 'Epic Cut needs a newer browser. On iPhone, update to iOS 17 or later.'; no(new Error(this.fatal)); return; }
     const off = this.canvas.transferControlToOffscreen();
     this.remote.send({ type: 'init', canvas: off, base: appBase(), device: this.device, without: without() }, [off]);

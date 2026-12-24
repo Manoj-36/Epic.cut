@@ -7,7 +7,8 @@ import { Brand } from '../Brand.tsx';
 import { Icon } from '../icons.tsx';
 import { set, toast, useStore } from '../store.ts';
 import { MakerDialog } from '../panels/fx/Maker.tsx';
-import { comeBack, openMaker, takeShared } from '../panels/fx/make.ts';
+import { comeBack, openCopy, openMaker, takeShared } from '../panels/fx/make.ts';
+import { About } from './About.tsx';
 import { Menu } from './Menu.tsx';
 import { applyUpdate, install, installed, isApple, startOffline, useInstall, useOfflineReady, useUpdate } from './offline.ts';
 import { backup } from './ProjectMenu.tsx';
@@ -45,7 +46,7 @@ const ProjectCard = ({ c }: { c: Card }) => {
 const SIZES = [{ id: 'auto', w: 1080, h: 1080, hint: 'Same as clip' }, ...RATIOS];
 
 export const Home = () => {
-  const [ratio, setRatio] = useState('9:16'), [over, setOver] = useState(false), [sample, setSample] = useState(-1), [tip, setTip] = useState(false);
+  const [ratio, setRatio] = useState('9:16'), [over, setOver] = useState(false), [sample, setSample] = useState(-1), [tip, setTip] = useState(false), [about, setAbout] = useState(false);
   const ready = useShelf((s) => s.ready), mode = useShelf((s) => s.mode), usage = useShelf((s) => s.usage), opening = useShelf((s) => s.opening), all = useShelf((s) => s.cards), importing = useStore((s) => s.importing.length);
   const canInstall = useInstall(), offline = useOfflineReady(), update = useUpdate();
   const cards = all.filter((c) => !c.deleted), busy = !!opening || importing > 0;
@@ -73,11 +74,12 @@ export const Home = () => {
               <Btn kind="ghost" disabled={busy} onClick={() => void createProject(ratio)}>Start empty</Btn>
             </div>
           </section>
-          <button type="button" className="way" disabled={busy} onClick={openMaker}><span className="way-pic"><Icon n="templates" s={24} /></span><strong>Make a template from a video</strong><small>Its cuts, texts and timing, filled with your own clips</small></button>
+          <button type="button" className="way way-copy" disabled={busy} onClick={openCopy}><span className="way-pic"><Icon n="copy" s={24} /></span><strong>Copy an edit</strong><small>Show a video you like, add your own shots, get the same edit</small></button>
+          <button type="button" className="way" disabled={busy} onClick={() => openMaker()}><span className="way-pic"><Icon n="templates" s={24} /></span><strong>Make a template from a video</strong><small>Its cuts, texts and timing, filled with your own clips</small></button>
           <button type="button" className="way" disabled={busy} onClick={() => void captions()}><span className="way-pic"><Icon n="captions" s={24} /></span><strong>Captions</strong><small>Speech becomes text you can style, on this device</small></button>
         </div>
 
-        {mode === 'memory' && ready && <p className="note"><Icon n="info" s={18} />This browser window does not let Epic Cut keep files. Your work lasts until you close it, so save a backup or export before you leave.</p>}
+        {mode === 'memory' && ready && <p className="note"><Icon n="info" s={18} />This tab cannot keep your projects. It may be a private tab: open Epic Cut in an ordinary tab, or save a backup before you close this one.</p>}
         {update && <p className="note"><Icon n="info" s={18} /><span>A new version of Epic Cut is ready.</span><Btn small onClick={applyUpdate}>Update</Btn></p>}
 
         <section className="shelf" aria-labelledby="yours-h">
@@ -96,10 +98,12 @@ export const Home = () => {
           <span className="grow" />
           {offline && <span>Works without internet</span>}
           {!installed() && (canInstall ? <button type="button" onClick={() => void install()}>Install the app</button> : isApple() ? <button type="button" aria-expanded={tip} onClick={() => setTip(!tip)}>Put it on your Home Screen</button> : null)}
+          <button type="button" onClick={() => setAbout(true)}>About and licences</button>
           {tip && <p>In Safari, tap Share, then "Add to Home Screen". It opens full screen, works offline, and the iPhone keeps your projects longer.</p>}
         </footer>
       </div>
       <MakerDialog />
+      {about && <About close={() => setAbout(false)} />}
     </div>
   );
 };

@@ -8,7 +8,7 @@ import { Hint, change, once, secs } from '../panels/inspect/shared.tsx';
 import { tick } from '../phone.ts';
 import { get, player, useStore, useTime } from '../store.ts';
 import { type Tool, cutState, goTo, guessOf, hereOf, isStill, marksIn, plan, run, say, setPoints, startCut, stepPoints, stopCut, timeIn, tolOf, useCut, weakOf } from './cutting.ts';
-import { type Ground, lighter } from './outline.ts';
+import { type Ground } from './outline.ts';
 import { clearAll, nextTo, numbered, redoPoints, undoPoints } from './points.ts';
 import { useTrack } from './track.ts';
 import './track.css';
@@ -17,11 +17,10 @@ import './cut.css';
 const TOOLS: { id: Tool; name: string; icon: string }[] = [{ id: 'keep', name: 'Keep', icon: 'plus' }, { id: 'drop', name: 'Remove', icon: 'minus' }, { id: 'frame', name: 'Frame', icon: 'crop' }];
 const GROUNDS: { id: Ground; name: string }[] = [{ id: 'dim', name: 'Darken the rest' }, { id: 'check', name: 'Show on a checker' }, { id: 'black', name: 'Show on black' }, { id: 'white', name: 'Show on white' }];
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`, on = (c: Clip, t: number) => clock(Math.max(0, t - c.in));
-const Small = () => { const ran = useCut((q) => q.ran); return <p className="tk-by">Segment Anything by Meta (EdgeTAM), on this device{ran ? `, ${ran.size} px, ${ran.on === 'webgpu' ? 'graphics chip' : 'processor'}` : ''}. Nothing is uploaded.</p>; };
-/** When this device gets by with a lighter look than the best one, it says so. */
-const Light = () => { const ran = useCut((q) => q.ran), word = ran && lighter(ran.size); return word ? <p className="tk-by ct-light" role="note">{word}</p> : null; };
+/** Said while the big first download runs. */
+const First = () => { const on = useCut((q) => q.fetch !== null); return on ? <Hint>Only the first time: about 40 MB. It stays on this device.</Hint> : null; };
 const quick = () => { stopCut(); once((q) => { q.cutout = true; delete q.matte; delete q.cutMarks; }, (q) => q.kind === 'video' || q.kind === 'image'); };
-const Quick = () => <div className="ct-quick"><Btn small kind="ghost" onClick={quick}>Quick, people only</Btn><small>Ready at once, but rougher: hands, hair and gaps can be wrong.</small></div>;
+const Quick = () => <div className="ct-quick"><Btn small kind="ghost" onClick={quick}>Quick, people only</Btn><small>At once, but rougher around hands and hair.</small></div>;
 
 /** A few pictures of the clip. The timeline asks for its own the same way and a new wish replaces the one before, so this asks again until all are there. */
 const Film = ({ c }: { c: Clip }) => {
@@ -58,6 +57,7 @@ const Way = ({ c }: { c: Clip }) => {
   const { guess, pts, seen } = useCut((q) => q), ready = !!pts.marks.length && !!seen, none = guess === 'none';
   return (
     <div className="ct-pick">
+      <First />
       <div className="ct-way">
         <button type="button" disabled={!ready} onClick={() => void run(c)}><Icon n="wand" s={24} /><b>Auto</b><small>{ready ? 'Cut out what is lit up now' : none ? 'Nothing stands out here' : 'Looking for the main person or thing'}</small></button>
         <button type="button" onClick={() => say({ way: false })}><Icon n="cutout" s={24} /><b>Custom</b><small>Tap what to keep, and what not</small></button>
@@ -73,6 +73,7 @@ const Pick = ({ c }: { c: Clip }) => {
   const here = numbered(hereOf(c)).length, n = pts.marks.reduce((k, m) => k + numbered(m).length, 0), p = plan(c), none = !marksIn(c, pts.marks).length, left = guessOf(c, p.part ? p.from! : undefined);
   return (
     <div className="ct-pick">
+      <First />
       <div className="ct-tools"><div role="radiogroup" aria-label="What a tap does">{TOOLS.map((t) => <button type="button" key={t.id} role="radio" aria-checked={tool === t.id} className={`${t.id}${tool === t.id ? ' on' : ''}`} onClick={() => say({ tool: t.id, sel: null })}><Icon n={t.icon} s={18} />{t.name}</button>)}</div>
         <Btn icon="undo" title="Undo the last point" disabled={!pts.past.length} onClick={() => stepPoints(c, undoPoints(pts))} /><Btn icon="redo" title="Redo the point" disabled={!pts.future.length} onClick={() => stepPoints(c, redoPoints(pts))} /></div>
       {!isStill(c) && <Strip c={c} />}
@@ -84,12 +85,12 @@ const Pick = ({ c }: { c: Clip }) => {
         {p.part && p.whole ? <Btn icon="close" title="Cancel" onClick={() => stopCut(true)} /> : <Btn kind="ghost" onClick={() => stopCut(true)}>Cancel</Btn>}
       </div>
       <p className="ct-sr" role="status">{busy ? '' : `${n} ${n === 1 ? 'point' : 'points'}, ${here} on this picture.${seen ? ` ${Math.round(seen.share * 100)}% of the picture is kept.` : ''}`}</p>
-      <Hint>{p.part ? 'Fix from here keeps everything before this picture as it is.' : 'Two fingers zoom. Tap a dot to turn it round or delete it, drag it to move it.'}{left !== null && left > 2 ? ` Takes about ${secs(left)} on this device.` : ''}</Hint>
-      <Quick /><Light /><Small />
+      <Hint>{p.part ? 'Everything before this picture stays as it is.' : 'Two fingers zoom. Tap a dot to change it, drag it to move it.'}{left !== null && left > 2 ? ` Takes about ${secs(left)} on this device.` : ''}</Hint>
+      <Quick />
     </div>
   );
 };
-const Job = () => { const job = useTrack((q) => q.job)!; return <div className="tk-job" role="status"><div><span>{job.name}</span><b>{Math.round(job.at * 100)}%</b></div><i><i style={{ transform: `scaleX(${Math.max(0.02, job.at)})` }} /></i><div><small>{job.left !== null && job.left > 0.5 ? `About ${secs(Math.max(1, job.left))} left` : 'This runs on your device'}{job.cut ? '. You can go on editing.' : ''}</small></div><Btn onClick={job.stop}>Stop</Btn></div>; };
+const Job = () => { const job = useTrack((q) => q.job)!; return <div className="tk-job" role="status"><div><span>{job.name}</span><b>{Math.round(job.at * 100)}%</b></div><i><i style={{ transform: `scaleX(${Math.max(0.02, job.at)})` }} /></i><div><small>{job.left !== null && job.left > 0.5 ? `About ${secs(Math.max(1, job.left))} left` : 'Working'}{job.cut ? '. You can go on editing.' : ''}</small></div><Btn onClick={job.stop}>Stop</Btn></div>; };
 
 const Edges = ({ c }: { c: Clip }) => {
   const e = { ...CUT_EDGE, ...c.cutEdge }, to = (k: keyof CutEdge) => (v: number) => change((q) => { q.cutEdge = { ...CUT_EDGE, ...q.cutEdge, [k]: v }; }, `cutedge-${k}`, (q) => !!q.matte);
@@ -114,25 +115,25 @@ export const CutTool = ({ c, behind, own }: { c: Clip; behind: ReactNode; own: (
     <>
       <Hint>Keep a person or a thing and take away everything around it.</Hint>
       <div className="px-stack"><Btn kind="primary" icon="cutout" onClick={() => startCut(c)}>Choose what to keep</Btn>{c.matte && <Btn onClick={() => once((q) => { q.cutout = true; })}>Use the last cut-out again</Btn>}</div>
-      <Quick /><Light /><Small />
+      <Quick />
     </>
   );
   return (
     <>
       {fresh && c.matte ? (
         <>
-          <Hint>{isStill(c) ? 'Look at the edges.' : 'Play it and look at the edges.'} Done puts it on a layer of its own above the clip. Or take the background away right here.</Hint>
+          <Hint>{isStill(c) ? 'Look at the edges.' : 'Play it and look at the edges.'}</Hint>
           <div className="px-stack"><Btn kind="primary" icon="overlay" onClick={layer}>Done, as its own layer</Btn><Btn icon="cutout" onClick={() => say({ fresh: null })}>Remove the background here</Btn><Btn icon="edit" onClick={() => startCut(c)}>Correct with points</Btn></div>
         </>
       ) : (
         <>
-          <Toggle label="Remove background" hint={c.matte ? 'What you chose is cut out.' : 'Quick, people only. Rougher than choosing with points.'} value onChange={() => once((q) => { q.cutout = false; })} />
+          <Toggle label="Remove background" hint={c.matte ? 'What you chose is cut out.' : 'People only, rougher than with points.'} value onChange={() => once((q) => { q.cutout = false; })} />
           <div className="px-stack"><Btn icon="edit" kind={c.matte ? 'plain' : 'primary'} onClick={() => startCut(c)}>{c.matte ? 'Correct with points' : 'Choose with points instead'}</Btn>{c.matte && <Btn icon="overlay" onClick={layer}>Put it on its own layer</Btn>}</div>
         </>
       )}
-      {weak.length > 0 && <Section title="Check these moments"><Hint>Here the tool was not sure. Look, and correct with points where it is wrong.</Hint><div className="ct-times">{(far ? weak : weak.slice(0, 8)).map((w) => <Btn key={w} small on={Math.abs(w - t) < tolOf(c)} title={`Go to ${on(c, w)}`} onClick={() => goTo(c, w)}>{on(c, w)}</Btn>)}{weak.length > 8 && !far && <Btn small kind="ghost" onClick={() => setFar(true)}>{`${weak.length - 8} more`}</Btn>}</div></Section>}
+      {weak.length > 0 && <Section title="Check these moments"><Hint>These may be wrong. Look, and correct with points.</Hint><div className="ct-times">{(far ? weak : weak.slice(0, 8)).map((w) => <Btn key={w} small on={Math.abs(w - t) < tolOf(c)} title={`Go to ${on(c, w)}`} onClick={() => goTo(c, w)}>{on(c, w)}</Btn>)}{weak.length > 8 && !far && <Btn small kind="ghost" onClick={() => setFar(true)}>{`${weak.length - 8} more`}</Btn>}</div></Section>}
       {c.matte && <Edges c={c} />}
-      {fresh && c.matte ? null : behind}{c.matte ? <><Light /><Small /></> : null}
+      {fresh && c.matte ? null : behind}
     </>
   );
 };

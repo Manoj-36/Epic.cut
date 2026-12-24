@@ -180,7 +180,7 @@ export const Captions = () => {
       {view === 'lines' && <>
         {one && <p className="px-row" role="status"><i className="px-spin" /><span className="grow">Listening to one caption again</span><Btn small onClick={stopSpeech}>Stop</Btn></p>}
         <div className="px-caps">{caps.map((c, i) => <Row key={c.id} c={c} next={caps[i + 1]?.id ?? null} now={now === c.id} on={sel.at(-1) === c.id} hear={!can ? '' : job ? 'busy' : 'can'} />)}</div>
-        <Hint>{timed ? 'Tap a word to correct it. Its time stays. Dotted words are ones the model was not sure about.' : 'Enter splits a caption where you are typing, or goes to the next one at the end of a line.'}</Hint>
+        <Hint>{timed ? 'Tap a word to correct it. Its time stays. Dotted words may be wrong.' : 'Enter splits a caption where you are typing, or goes to the next one at the end of a line.'}</Hint>
         <div className="row px-save"><span>Save as</span>{(['srt', 'vtt', 'txt'] as const).map((k) => <Btn small key={k} title={`Save the captions as ${k.toUpperCase()}`} onClick={() => save(k)}>{k.toUpperCase()}</Btn>)}<span className="grow" /><Btn small kind="ghost" onClick={() => { edit((q) => remove(q, capsOf(q).map((c) => c.id))); settle(); toast('Removed all captions. Undo brings them back.'); }}><>Remove all</></Btn></div>
       </>}
       {view === 'style' && caps[0] && <Styles caps={caps} />}

@@ -129,3 +129,20 @@ export const wayOf = (first: Bar, looks: Look[], w: number, pace = 1 / 30, o = {
   const out: (Bar | null)[] = new Array(looks.length).fill(null); let k = at.reduce((b, a, i) => (a.cost < at[b].cost ? i : b), 0); for (let n = looks.length - 1; n >= 0; n--) { out[n] = all[n][k].b; k = all[n][k].from; }
   return out;
 };
+
+/** What lies along a bar near one of its ends, cell by cell from inside it to well beyond: how much each cell looks like a piece of it (0 to 1), and how far beside the straight line. */
+export interface Strip { x: number; y: number; ux: number; uy: number; is: Float32Array; side: Float32Array }
+export const CELL = 2, IN = 35, OUT = 65; // points a cell, and cells inside and beyond the end
+export const strip = (p: Pic, b: Bar, last: boolean): Strip => {
+  const L = Math.max(1, size(b)), s = last ? 1 : -1, x = last ? b.x1 : b.x0, y = last ? b.y1 : b.y0, ux = ((b.x1 - b.x0) / L) * s, uy = ((b.y1 - b.y0) / L) * s, t = Math.max(4, b.thick), z = 24, n = IN + OUT + 1, is = new Float32Array(n), side = new Float32Array(n), out: Strip = { x, y, ux, uy, is, side };
+  const xs = [x - ux * (IN * CELL + 5), x + ux * (OUT * CELL + 5)], ys = [y - uy * (IN * CELL + 5), y + uy * (OUT * CELL + 5)], X = Math.max(0, Math.floor(Math.min(...xs) - z)), Y = Math.max(0, Math.floor(Math.min(...ys) - z)), W = Math.min(p.w, Math.ceil(Math.max(...xs) + z)) - X, H = Math.min(p.h, Math.ceil(Math.max(...ys) + z)) - Y; if (W < 20 || H < 20) return out;
+  const d = new Uint8ClampedArray(W * H * 4); for (let j = 0; j < H; j++) for (let i = 0, a = ((j + Y) * p.w + X) * 4, c = j * W * 4; i < W * 4; i++) d[c + i] = p.d[a + i];
+  const c: Pic = { w: W, h: H, d }, f = field(c, t), across = Math.atan2(-ux, uy), like = new Float32Array(n), own: number[] = [];
+  for (let i = 0; i < n; i++) {
+    const k = (i - IN) * CELL, room = 3 + Math.max(0, k) * 0.07; let v = 0, o = 0, at = 0; if (k < -L * 0.6) continue; // a real one bends: the further on, the more to the side
+    for (let g = -room; g <= room; g++) { const a = Math.round(x - X + ux * k - uy * g), e = Math.round(y - Y + uy * k + ux * g); if (a < 2 || e < 2 || a > W - 3 || e > H - 3) continue; const j = e * W + a; let q = Math.abs(f.way[j] - across) % Math.PI; if (q > Math.PI / 2) q = Math.PI - q; const r = q < 0.45 ? f.ridge[j] * (1 - (Math.abs(g) / room) * 0.3) : 0; if (r > v) { v = r; o = g; at = j * 4; } }
+    if (!v) continue; const far = apart(c, x - X + ux * k - uy * o, y - Y + uy * k + ux * o, -uy, ux, t); side[i] = o; is[i] = Math.min(1, far / 30) * Math.min(1, v / 8); like[i] = Math.hypot(d[at] - b.mean[0], d[at + 1] - b.mean[1], d[at + 2] - b.mean[2]); if (i <= IN && far > 8) own.push(like[i]);
+  }
+  // Its colour changes along it, with sun and shade. How much, its own inner part tells.
+  own.sort((p, q) => p - q); const m = Math.max(60, (own[own.length >> 1] ?? 0) * 1.3); for (let i = 0; i < n; i++) is[i] *= Math.max(0, Math.min(1, (2 * m - like[i]) / m)); return out;
+};
