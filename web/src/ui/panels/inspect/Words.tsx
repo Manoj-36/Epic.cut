@@ -1,7 +1,8 @@
 // Everything about a text clip: the words, ready styles, font, colours and spacing.
 import { useEffect, useMemo, useState } from 'react';
 import { type Clip, type KfProp, type TextStyle } from '../../../core/model.ts';
-import { FONTS, TEXT_PRESETS } from '../../../core/catalog.ts';
+import { wantFont } from '../../../engine/morefonts.ts';
+import { FONTS, HAS_KANNADA, TEXT_PRESETS } from '../../../core/catalog.ts';
 import { Btn, Chips, Slider, Swatch, Toggle } from '../../kit.tsx';
 import { addExtra, edit, player, settle, toast, useStore } from '../../store.ts';
 import { fontId, onFonts, ownFont } from '../../../engine/fonts.ts';
@@ -11,6 +12,10 @@ import { GBtn, KeyBar, KeySlider, KeySwatch, change, once } from './shared.tsx';
 import { TextPreview } from './TextPreview.tsx';
 
 const only = (c: Clip) => c.kind === 'text';
+/** Fetches a font when its name in the list comes into sight. */
+const look = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { wantFont((e.target as HTMLElement).dataset.font!); look!.unobserve(e.target); } }, { rootMargin: '40px' });
+const shownFont = (e: HTMLElement | null) => { if (e) look?.observe(e); };
+
 export const setText = (o: Partial<TextStyle>, merge = '') => { change((q) => Object.assign(q.text!, o), merge && `t-${merge}`, only); if (!merge) settle(); };
 
 /** Puts a ready style on a clip but keeps its words. Words that need their own script keep a font that has it. */
@@ -20,7 +25,7 @@ export const applyPreset = (q: Clip, id: string) => {
   const { text, font } = q.text;
   Object.assign(q.text, p.style, { text });
   for (const k of Object.keys(q.kf)) if (k.startsWith('text.')) delete q.kf[k as KfProp];
-  if (/[\u0c80-\u0cff]/.test(text) && !/Kannada|Baloo/.test(q.text.font)) q.text.font = /Kannada|Baloo/.test(font) ? font : 'Baloo Tamma 2';
+  if (/[\u0c80-\u0cff]/.test(text) && !HAS_KANNADA.test(q.text.font)) q.text.font = HAS_KANNADA.test(font) ? font : 'Baloo Tamma 2';
   q.animIn = p.animIn ?? ''; q.animLoop = p.animLoop ?? '';
 };
 
@@ -54,7 +59,7 @@ export const Words = ({ c }: { c: Clip }) => {
           {(['left', 'center', 'right'] as const).map((a) => <GBtn key={a} n={`align${a}`} title={`Line up ${a === 'center' ? 'in the middle' : a}`} on={t.align === a} onClick={() => setText({ align: a })} />)}
         </div>
         <FontNote font={t.font} text={t.text} own={own} />
-        <div className="px-fonts">{[...own.map((x) => ({ id: ownFont(x.id), name: x.name })), ...FONTS].map((f) => <button type="button" key={f.id} className={t.font === f.id ? 'on' : ''} aria-pressed={t.font === f.id} style={{ fontFamily: `"${f.id}"`, fontWeight: 700 }} onClick={() => setText({ font: f.id })}>{f.name}{fontId(f.id) && <small style={{ display: 'block', fontWeight: 400, overflow: 'hidden', whiteSpace: 'nowrap' }} aria-hidden="true">{t.text.trim().slice(0, 14)}</small>}</button>)}</div>
+        <div className="px-fonts">{[...own.map((x) => ({ id: ownFont(x.id), name: x.name })), ...FONTS].map((f) => <button type="button" key={f.id} ref={shownFont} data-font={f.id} className={t.font === f.id ? 'on' : ''} aria-pressed={t.font === f.id} style={{ fontFamily: `"${f.id}"`, fontWeight: 700 }} onClick={() => setText({ font: f.id })}>{f.name}{fontId(f.id) && <small style={{ display: 'block', fontWeight: 400, overflow: 'hidden', whiteSpace: 'nowrap' }} aria-hidden="true">{t.text.trim().slice(0, 14)}</small>}</button>)}</div>
         <div className="px-line"><FilePick icon="plus" small accept=".ttf,.otf,.woff,.woff2,font/*" multiple onFiles={(f) => void bringFont(f)}>Add a font file</FilePick></div>
         <KeySlider c={c} prop="text.size" label="Size" min={16} max={400} step={1} reset={88} fmt={(v) => String(Math.round(v))} parse={parseFloat} />
         <Slider label="Weight" value={t.weight} min={100} max={900} step={100} reset={700} fmt={String} parse={(v) => Math.round(parseFloat(v) / 100) * 100} onChange={(v) => setText({ weight: v }, 'weight')} />

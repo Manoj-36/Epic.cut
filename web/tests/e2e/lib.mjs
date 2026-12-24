@@ -118,7 +118,8 @@ export const open = async (env, { path: at = '', editor = true, before } = {}) =
   const seed = `(${prelude})(${JSON.stringify(d)});${before ? `(${before})();` : ''}`; // `before`: one more fault of some phone, in the page and every worker
   await page.evaluateOnNewDocument(`globalThis.__prelude=${JSON.stringify(seed)};${seed}(${pageOnly})();`);
   if (d.ua) await page.setUserAgent({ userAgent: d.ua });
-  await page.setViewport({ width: d.w, height: d.h, deviceScaleFactor: d.dpr, hasTouch: d.touch, isMobile: d.touch });
+  // 0: as the browser was told, for a PC whose screen is set to 125 or 150%.
+  await page.setViewport({ width: d.w, height: d.h, deviceScaleFactor: /force-device-scale/.test(process.env.EPIC_ARGS ?? '') ? 0 : d.dpr, hasTouch: d.touch, isMobile: d.touch });
   const cdp = await page.createCDPSession();
   if (d.cpu > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: d.cpu });
   const t0 = Date.now();

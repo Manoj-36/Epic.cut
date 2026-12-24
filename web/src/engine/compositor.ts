@@ -1,10 +1,10 @@
 // WebGL2 compositor. Draws a project at a moment into a canvas, from pictures handed to it.
-import { CUT_EDGE, type Clip, type Grade, type Project, assetOf, clamp, clipEnd, live, mainTrack, newClip, sourceTime } from '../core/model.ts';
+import { CUT_EDGE, type Clip, type Grade, type Project, assetOf, clamp, clipEnd, keyed, live, mainTrack, newClip, sourceTime } from '../core/model.ts';
 import { EFFECTS, effectSets, FILTERS, lookOf, TRANSITIONS } from '../core/catalog.ts';
 import { type Pose, fitted, pose } from '../core/geometry.ts';
 import { SIZE, type Table, bake, graded } from '../core/grade.ts';
 import { cook } from '../core/recipes.ts';
-import { STICKER_PX, type TextLayout, drawSticker, drawText, layoutText, needsFrames, roomOf, drawnPart } from './text.ts';
+import { STICKER_PX, type TextLayout, type Way as Onto, drawSticker, drawText, layoutText, needsFrames, roomOf, drawnPart } from './text.ts';
 import { strokeOf } from '../core/strokes.ts';
 import { Cutout } from './cutout.ts';
 import { CUT_FINE, CUT_FIT, CUT_MEND, CUT_SEED } from './cutedge.ts';
@@ -59,6 +59,14 @@ const jsons = new WeakMap<object, string>();
 /** A style object never changes once drawn, so its text form is worked out once. */
 const styleKey = (o: object) => { let k = jsons.get(o); if (k === undefined) { k = JSON.stringify(o); jsons.set(o, k); } return k; };
 
+/** The most points one painting of words may have. Phones refuse canvases much larger than the last. */
+const PAINT = [3e6, 9e6, 16e6];
+/** Whether a layer keeps its place, size and turn for a moment. */
+const standsAt = (c: Clip, t: number, W: number, H: number) => {
+  const a = pose(c, t), far = W + H;
+  return [-0.1, 0.1].every((d) => { const b = pose(c, t + d); return Math.max(Math.abs(a.cx - b.cx), Math.abs(a.cy - b.cy), Math.abs(a.sx - b.sx), Math.abs(a.sy - b.sy), Math.abs(a.rot - b.rot) / 57) * far < 0.04; });
+};
+
 export class Compositor {
   gl: WebGL2RenderingContext;
   private progs = new Map<string, Prog>();
@@ -67,7 +75,7 @@ export class Compositor {
   private aside: { COMPLETION_STATUS_KHR: number } | null = null; // the driver compiles beside other work
   private fbos = new Map<string, Fbo>();
   private texs = new Map<string, Tex & { used: number }>();
-  private texts = new Map<string, { L: TextLayout; canvas: OffscreenCanvas; used: number }>();
+  private texts = new Map<string, { L: TextLayout; canvas: OffscreenCanvas; used: number; style?: string; size?: number; drawn?: string }>();
   private grades = new Map<string, { t: WebGLTexture; used: number }>();
   private looks = new Map<string, { t: WebGLTexture; used: number }>();
   /** Colour tables from files, by id. */
@@ -83,6 +91,8 @@ export class Compositor {
   blurMax = 720;
   /** How carefully movement is blurred. */
   care: Care = 2;
+  /** True for one picture by itself, as when paused: nothing before or after it, so words may be painted right where they are. */
+  posed = false;
   /** From how many points of a picture to one on the canvas on it is made smaller with care, before it is drawn. */
   fine = 1.03;
   private fps = 30;
@@ -700,10 +710,10 @@ export class Compositor {
   private textLayer(c: Clip, t: number, W: number, H: number, k: number, project: Project) {
     const still = c.text;
     c = live(c, clamp(t - c.start, 0, c.dur));
-    const po = pose(c, t);
+    let po = pose(c, t);
     if (po.opacity <= 0) return;
     let letters: Fbo | null = null;
-    let canvas: OffscreenCanvas, key: string, w: number, h: number;
+    let canvas: OffscreenCanvas, key: string, w = 0, h = 0;
     if (c.kind === 'sticker') {
       // A line that draws itself is drawn anew while it grows, and larger, as it may cross the whole picture.
       const line = strokeOf(c.sticker!), part = line ? drawnPart(c, t).map((v) => Math.round(v * 120) / 120) as [number, number] : undefined, S = line ? (c.scale * Math.min(W, H) * 0.3 > 420 ? 1024 : 512) : STICKER_PX;
@@ -715,26 +725,41 @@ export class Compositor {
       e.used = this.frame; canvas = e.canvas;
       w = h = Math.min(project.width, project.height) * 0.3 * k;
     } else {
-      const st = c.text!;
-      // Draw at the size shown, within reason, so scaled-up text stays sharp.
-      const q = Math.min(2, Math.max(0.5, Math.ceil(Math.max(po.sx, c.scale) * 2) / 2)) * k;
-      const base = `${c.id}|${styleKey(st)}|${q.toFixed(3)}|${this.fontEpoch}`;
+      const st = c.text!, style = `${c.id}|${styleKey(st)}|${this.fontEpoch}`, base = keyed(c, 'scale', clamp(t - c.start, 0, c.dur));
       let e = this.texts.get(c.id);
-      const L = e && (e as { base?: string }).base === base ? e.L : layoutText(st, project.width, q), moving = needsFrames(c, po);
-      // Words whose style moves get a canvas in steps of 64 pixels, so that not every picture needs a new one, and stand exactly in its middle.
-      const extra = moving || c.effect || c.mask.shape !== 'none' ? roomOf(c, L).map((v) => Math.ceil(v / 32) * 32) : [0, 0], free = st !== still, room = (v: number) => Math.min(4096, free ? Math.ceil(v / 64) * 64 : Math.ceil(v)), cw = Math.min(4096, room(L.w + L.pad * 2) + extra[0] * 2), ch = Math.min(4096, room(L.h + L.pad * 2) + extra[1] * 2);
+      // Laid out once, at the project's size. How large it is painted is the way onto the canvas.
+      const L = e?.style === style ? e.L : layoutText(st, project.width), moving = needsFrames(c, po), free = st !== still, room = roomOf(c, L), rx = L.pad + (moving || c.effect || c.mask.shape !== 'none' ? room[0] : 0), ry = L.pad + (moving || c.effect || c.mask.shape !== 'none' ? room[1] : 0);
+      const lw = L.w + rx * 2, lh = L.h + ry * 2, turn = (po.rot * Math.PI) / 180, X = po.cx * W, Y = po.cy * H, sx = po.sx * k * (c.flipH ? -1 : 1), sy = po.sy * k * (c.flipV ? -1 : 1);
+      // Words that stand still are painted point for point where they are shown: at that size, turn and place, and no part outside the picture.
+      const alone = !(c.effect && c.effectAmount > 0) && !po.blur && !po.glitch && !po.warp && this.simple(c, po, { plain: true }), co = Math.cos(turn), si = Math.sin(turn);
+      let at: Onto | null = null, cw = 0, ch = 0;
+      if ((alone || !turn) && (this.posed ? !c.motion : standsAt(c, t, W, H))) {
+        const hw = (Math.abs(co * sx) * lw + Math.abs(si * sy) * lh) / 2, hh = (Math.abs(si * sx) * lw + Math.abs(co * sy) * lh) / 2, step = free || moving ? 64 : 1;
+        const x0 = Math.floor(alone ? Math.max(0, X - hw) : X - hw), y0 = Math.floor(alone ? Math.max(0, Y - hh) : Y - hh), x1 = Math.ceil(alone ? Math.min(W, X + hw) : X + hw), y1 = Math.ceil(alone ? Math.min(H, Y + hh) : Y + hh);
+        cw = Math.ceil((x1 - x0) / step) * step; ch = Math.ceil((y1 - y0) / step) * step; if (cw < 1 || ch < 1) return;
+        if (cw * ch <= PAINT[this.care] && Math.max(cw, ch) <= 8192) {
+          at = [co * sx, si * sx, -si * sy, co * sy, X - x0 - (co * sx * L.w - si * sy * L.h) / 2, Y - y0 - (si * sx * L.w + co * sy * L.h) / 2];
+          po = { ...po, cx: (x0 + cw / 2) / W, cy: (y0 + ch / 2) / H, sx: 1, sy: 1, rot: 0 }; c = { ...c, flipH: false, flipV: false }; w = cw; h = ch;
+        }
+      }
+      let size = 0;
+      if (!at) {
+        // Words that move in one piece keep one painting, somewhat larger than shown, so that lying between points does not soften them. A growing text gets a new one only now and then.
+        const want = Math.max(Math.abs(po.sx), Math.abs(po.sy), base) * k * (moving ? [1, 1.5, 2] : [1.25, 2, 2])[this.care], most = Math.min(Math.sqrt(PAINT[this.care] / (lw * lh)), 8192 / Math.max(lw, lh)), had = e?.style === style ? e.size : 0;
+        size = had && had <= most && (had >= want || had * 1.02 > most) && had < want * 1.7 ? had : Math.min(most, 1.25 ** Math.ceil(Math.log(want) / Math.log(1.25) - 1e-6));
+        const step = free ? 64 : 1; cw = Math.max(1, Math.ceil((lw * size) / step) * step); ch = Math.max(1, Math.ceil((lh * size) / step) * step);
+        at = [size, 0, 0, size, (cw - L.w * size) / 2, (ch - L.h * size) / 2]; w = (cw * k) / size; h = (ch * k) / size;
+      }
       if (!e || e.canvas.width !== cw || e.canvas.height !== ch) e = { L, canvas: new OffscreenCanvas(cw, ch), used: 0 };
-      e.L = L; e.used = this.frame;
-      key = moving ? `${base}|${t.toFixed(3)}|${c.animLoop}|${c.animIn}${c.animInDur}|${c.animOut}${c.animOutDur}|${c.pieces ? JSON.stringify(c.pieces) : ''}` : base;
-      const m = e as typeof e & { base?: string; drawn?: string };
-      const mid: [number, number] = free || cw === 4096 || ch === 4096 ? [(cw - L.w) / 2, (ch - L.h) / 2] : [L.pad + extra[0], L.pad + extra[1]], ink = e.canvas.getContext('2d')!;
+      e.L = L; e.used = this.frame; e.style = style; e.size = size;
+      key = `${style}|${at.map((v) => v.toFixed(3))}|${cw}x${ch}`; if (moving) key += `|${t.toFixed(3)}|${c.animLoop}|${c.animIn}${c.animInDur}|${c.animOut}${c.animOutDur}|${c.pieces ? JSON.stringify(c.pieces) : ''}`;
+      const ink = e.canvas.getContext('2d')!, m = e, way = at, words = c;
       // Letters that fly in by themselves are drawn at several moments of the open shutter and mixed.
       const n = c.motion && po.letters && !/^(type|lfade|wfade|p-(cursor|guess|sparks|slit|fill|line|flash|haze|marker|rule|flap))$/.test(po.letters.mode) ? CARE[this.care].letters : 0, cv = e.canvas;
-      if (n) letters = this.average(c.id + ':letters', n, cw, ch, (i) => { const x = t + ((i + 0.5) / n - 0.5) * shutter(c.motion!, this.fps); drawText(ink, L, st, c, pose(c, x), clamp(x - c.start, 0, c.dur), mid); return this.upload(c.id, cv, `${key}/${i}`, cw, ch).t; });
-      if (n) m.drawn = ''; else if (m.drawn !== key) { drawText(ink, L, st, c, po, clamp(t - c.start, 0, c.dur), mid); m.drawn = key; }
-      m.base = base;
+      if (n) letters = this.average(c.id + ':letters', n, cw, ch, (i) => { const x = t + ((i + 0.5) / n - 0.5) * shutter(words.motion!, this.fps); drawText(ink, L, st, words, pose(words, x), clamp(x - words.start, 0, words.dur), way); return this.upload(words.id, cv, `${key}/${i}`, cw, ch).t; });
+      if (n) m.drawn = ''; else if (m.drawn !== key) { drawText(ink, L, st, c, po, clamp(t - c.start, 0, c.dur), way); m.drawn = key; }
       this.texts.set(c.id, e);
-      canvas = e.canvas; w = (cw * k) / q; h = (ch * k) / q;
+      canvas = e.canvas;
     }
     const pic: Picture = { img: canvas, w: canvas.width, h: canvas.height, rotation: 0, key };
     let tex: Tex = letters ?? this.upload(c.id, pic.img, key, pic.w, pic.h);

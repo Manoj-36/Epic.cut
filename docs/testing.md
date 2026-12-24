@@ -59,6 +59,7 @@ Several copies of the project that share one `node_modules` must not share Vite'
 | `30-looks` | every effect, filter, transition, mask, blend, clip animation, green screen, background removal |
 | `40-text` | styles, animations, long and huge text, Kannada, emoji, Arabic, stickers |
 | `41-letters` | text that moves in pieces: every move, 16 scripts cut and uncut, stand-in fonts, own fonts, export against preview |
+| `42-sharp-text`, `43-fonts` | edges of text against the same words painted at the final size (`EPIC_ARGS=--force-device-scale-factor=1.25` for a PC set to 125%), fonts fetched when wanted |
 | `50-time` | the right frame at the right time: speeds, curves, reverse, freeze, odd frame rates, tiny clips |
 | `60-sound` | levels, fades, pitch, voices, cuts, 5.1, waveform, beats, silence |
 | `70-play` | smoothness, sixty clips, ten overlays, 4K, edits and seeks while playing, scrubbing |

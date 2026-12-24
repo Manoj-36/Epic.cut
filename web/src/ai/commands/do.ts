@@ -2,7 +2,7 @@
 // a model or the screen (captions, music, following, export) is in ui/type/run.ts.
 // Every case returns what was done in plain words, or throws `No` with the reason and what to try instead.
 import { type Adjust, type Clip, type Key, type KfProp, type Project, RATIOS, ZERO_ADJUST, assetOf, baseOf, clamp, clipEnd, findClip, isTimed, mainTrack, newClip, retime, DEFAULT_TEXT } from '../../core/model.ts';
-import { ANIM_IN, ANIM_LOOP, EFFECTS, FILTERS, SPEED_CURVES, TEXT_PRESETS, TRANSITIONS } from '../../core/catalog.ts';
+import { ANIM_IN, ANIM_LOOP, EFFECTS, FILTERS, HAS_KANNADA, SPEED_CURVES, TEXT_PRESETS, TRANSITIONS } from '../../core/catalog.ts';
 import { fitted } from '../../core/geometry.ts';
 import { duck, speech, voices } from '../../core/duck.ts';
 import { pasteLook } from '../../core/look.ts';
@@ -186,7 +186,7 @@ export const HANDLERS: Handler = {
   // ---------- text, stickers ----------
   text: (p, o, e) => {
     const pre = TEXT_PRESETS.find((x) => x.id === o.style), k = Math.min(p.width, p.height) / 1080, D = Math.max(length(p), 0.1), a = clamp(o.at !== undefined ? moment(p, o.at, e) : e.head >= D - 0.3 ? Math.max(0, D - 3) : e.head, 0, D), b = o.until !== undefined ? moment(p, o.until, e) : a + (o.dur ?? 3);
-    const st = { ...DEFAULT_TEXT, ...pre?.style, text: o.text }; st.size = Math.round(st.size * k * (o.big ?? 1)); if (o.color) { st.color = o.color; st.gradient = ''; } if (/[ಀ-೿]/.test(o.text) && !/Kannada|Baloo/.test(st.font)) st.font = 'Baloo Tamma 2';
+    const st = { ...DEFAULT_TEXT, ...pre?.style, text: o.text }; st.size = Math.round(st.size * k * (o.big ?? 1)); if (o.color) { st.color = o.color; st.gradient = ''; } if (/[ಀ-೿]/.test(o.text) && !HAS_KANNADA.test(st.font)) st.font = 'Baloo Tamma 2';
     const c = newClip('text', { start: a, dur: Math.max(0.3, b - a), text: st, animIn: o.anim && ANIM_IN.some((x) => x.id === o.anim) ? o.anim : pre?.animIn ?? 'up', animLoop: o.anim && ANIM_LOOP.some((x) => x.id === o.anim) ? o.anim : pre?.animLoop ?? '' }); c.animInDur = Math.min(0.5, c.dur / 2);
     if (o.place && o.place !== 'middle') put(p, c, o.place); ops.place(p, c); return { say: `Added “${o.text.split('\n')[0].slice(0, 30)}” at ${say(a)}`, sel: [c.id] };
   },
