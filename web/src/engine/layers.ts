@@ -307,7 +307,7 @@ export const findLayers = (f: Moment[], big: Big[], z: Size, cuts: { a: number; 
   steps.sort((a, b) => a.i - b.i || +(a.kind === 'all') - +(b.kind === 'all'));
   const finish = (l: Layer, i: number, end: Layer['end']) => { l.b = i; l.end = end; live = live.filter((q) => q !== l); if (l.b > l.a) layers.push(l); };
   const start = (r: Rect, i: number, s: Step | null): Layer => { const l: Layer = { r, a: i, b: n, round: s ? roundOf(f, z, r, s.settled) : 0, anim: s?.anim ?? '', settled: s?.settled ?? i, end: 'cut' }; live.push(l); return l; };
-  let last = 0;
+  let last = 0; const faint: Step[] = [];
   /** Panels or a frame that were there from the start of a stretch, found by their seams. */
   const scan = (a: number, b: number) => {
     const next = steps.find((s) => s.i > a && s.kind === 'box' && s.i < b)?.i ?? b, end = Math.min(next, b, n - 1), bs = during(big, f[a].t, f[end].t);
@@ -352,6 +352,9 @@ export const findLayers = (f: Moment[], big: Big[], z: Size, cuts: { a: number; 
       continue;
     }
     trace?.('box', f[s.i].t.toFixed(3), s.anim, boxOf(s.r, z), 'after', after.toFixed(2), 'before', before.toFixed(2), same ? 'same' : '');
+    // The same box as one that came too faintly to be sure, and now its frame goes: the two together are a picture that was there in between.
+    const came = !same && before > 0.45 && after < before * 0.75 ? faint.find((q) => alike(q.r, s.r) > 0.88 && q.i >= last && s.i - q.i > fps * 0.2 && outline(f, z, q.r, (q.i + s.i) >> 1, Math.min(n - 1, ((q.i + s.i) >> 1) + 1)) > 0.45) : undefined;
+    if (came) { const l = start(came.r, came.i, came); finish(l, s.i, 'gone'); drop.add(came.i); drop.add(s.i); trace?.('faint', f[came.i].t, f[s.i].t); continue; }
     // While a picture lights up its frame may melt into one of the same brightness beside it. It is not gone then.
     const lost = !!same && after < Math.max(0.5, before * 0.68), other = lost && lighting.some((c) => s.i > c.a && s.i <= c.b);
     if (lost && !other) { finish(same, s.i, 'gone'); drop.add(s.i); continue; }
@@ -363,7 +366,7 @@ export const findLayers = (f: Moment[], big: Big[], z: Size, cuts: { a: number; 
     if (grew && after > 0.4) { grew.anim ||= arrival(grew.r, s.r, z) || 'grow'; const q = { ...s.r }, g = grew.r; if (q.x0 < g.x0 && q.x0 < z.w * 0.08) q.x0 = 0; if (q.y0 < g.y0 && q.y0 < z.h * 0.08) q.y0 = 0; if (q.x1 > g.x1 && q.x1 > z.w * 0.92) q.x1 = z.w; if (q.y1 > g.y1 && q.y1 > z.h * 0.92) q.y1 = z.h; // the last bit of the way is too small a change to be seen
       grew.r = q; grew.settled = s.settled; drop.add(s.i); continue; }
     const need = live.some((l) => inside(l.r, s.r) > 0.85 || inside(s.r, l.r) > 0.85) ? 0.66 : 0.72;
-    if (after < (s.sure ? 0.35 : need)) continue; // over a busy surface the outline is hard to see, but the change itself was a clean box
+    if (after < (s.sure ? 0.35 : need)) { if (after > 0.35 && !s.anim) faint.push(s); continue; } // over a busy surface the outline is hard to see, but the change itself was a clean box
     // Letters on a plain ground are not a picture.
     if (s.solid !== undefined && s.solid < 0.75 && !s.anim && lettered(f[s.settled], z, s.r)) continue;
     // Words on a plain box are not a picture.
@@ -378,6 +381,19 @@ export const findLayers = (f: Moment[], big: Big[], z: Size, cuts: { a: number; 
   for (const l of [...live]) finish(l, n, 'cut');
   for (const l of layers) {
     if (l.b - l.settled >= 5) { const k = follow(f, z, l.r, l.settled, l.b); if (k) { const e = k[k.length - 1].r; if (Math.abs(e.x0 - l.r.x0) + Math.abs(e.x1 - l.r.x1) + Math.abs(e.y0 - l.r.y0) + Math.abs(e.y1 - l.r.y1) > 7) l.keys = k; } }
+  }
+  // Its frame is seen clearly for a while and then never again: that is where it went, even when the busy picture behind hid the change. The same for where it came.
+  for (const l of layers) {
+    if (l.keys || l.end !== 'cut' || l.b - l.settled < fps * 0.4) continue;
+    const v: number[] = []; for (let k = l.settled; k < l.b - 1; k++) v.push(outline(f, z, l.r, k, k + 1));
+    const base = median(v.slice(0, Math.max(4, Math.round(fps * 0.2)))); if (base < 0.6) continue;
+    let k = v.length - 1; while (k > 0 && v[k] < base * 0.5) k--;
+    if (v.length - 1 - k >= Math.max(3, fps * 0.09) && k > fps * 0.2 && v[k - 1] > base * 0.7) { trace?.('went', f[l.a].t, f[l.settled + k + 1].t); l.b = l.settled + k + 2; l.end = 'gone'; }
+  }
+  // Something square in the scene that drives or falls through the picture has a frame when it comes in, but it does not stay there.
+  for (let i = layers.length - 1; i >= 0; i--) {
+    const l = layers[i], life = l.b - l.settled; if (l.keys || l.end !== 'cut' || life < fps * 0.25) continue;
+    const at = (q: number) => { const k = Math.min(l.b - 2, l.settled + Math.round(life * q)); return outline(f, z, l.r, k, Math.min(l.b - 1, k + 1)); }, first = at(0), later = [0.35, 0.5, 0.65, 0.8, 0.92].map(at).sort((p, q) => p - q)[2]; trace?.('stays', f[l.a].t, +first.toFixed(2), +later.toFixed(2)); if (later < 0.4 && later < first * 0.55) layers.splice(i, 1);
   }
   // Too short to be meant, or nearly the whole picture with a rest along one edge: words or the scene, not a layer.
   for (let i = layers.length - 1; i >= 0; i--) { const l = layers[i], r = l.r, touch = [r.x0 < 2, r.y0 < 2, r.x1 > z.w - 2, r.y1 > z.h - 2].filter(Boolean).length; if ((l.b - l.a) / fps < 0.09 || (touch >= 3 && areaOf(r) > W * 0.8)) layers.splice(i, 1); }
@@ -431,3 +447,13 @@ const arrival = (a: Rect, b: Rect, z: Size): string => {
   if (Math.abs(dy) > 2) return dy > 0 ? 'frombottom' : 'fromtop';
   void z; return '';
 };
+/** Large words that come and go look like small pictures laid on top, until they have been read: what stands where words are is no picture. Several words after one another, or side by side, count together. */
+export const wordLayers = <L extends { start: number; dur: number; box: Box }>(ls: L[], texts: { start: number; end: number; x: number; y: number; w: number; h: number }[]): L[] => ls.filter((l) => {
+  const N = 8, x0 = l.box.x - l.box.w / 2, y0 = l.box.y - l.box.h / 2, end = l.start + l.dur, near = texts.filter((w) => Math.min(w.end, end) - Math.max(w.start, l.start) > 0.02); let one = false;
+  for (const w of near) { const u = Math.min(x0 + l.box.w, w.x + w.w / 2) - Math.max(x0, w.x - w.w / 2), v = Math.min(y0 + l.box.h, w.y + w.h / 2) - Math.max(y0, w.y - w.h / 2); if (u > 0 && v > 0 && u * v > l.box.w * l.box.h * 0.45 && Math.min(w.end, end) - Math.max(w.start, l.start) > Math.min(0.5, l.dur * 0.5)) one = true; }
+  if (one) return false;
+  let sum = 0; for (let k = 0; k < 12; k++) { const t = l.start + (l.dur * (k + 0.5)) / 12, on = near.filter((w) => w.start - 0.06 < t && w.end + 0.06 > t); let hit = 0; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const X = x0 + ((x + 0.5) / N) * l.box.w, Y = y0 + ((y + 0.5) / N) * l.box.h; if (on.some((w) => Math.abs(X - w.x) < w.w / 2 && Math.abs(Y - w.y) < w.h / 2)) hit++; } sum += hit / (N * N); }
+  // Quick words one after another in one place change like a picture does.
+  if (new Set(near).size > 2 && l.box.h < 0.25 && near.filter((w) => Math.abs(w.y - l.box.y) < l.box.h / 2 && Math.abs(w.x - l.box.x) < l.box.w / 2).reduce((a, w) => a + Math.min(w.end, end) - Math.max(w.start, l.start), 0) > l.dur * 0.7) return false;
+  return sum / 12 < 0.4;
+});

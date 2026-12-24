@@ -1,0 +1,42 @@
+// The exact moment at which words come and go. The reader looks a few times a second; the small copies are there for every frame.
+// Where a word stood, the points that had the brightness of its letters lose it when it goes, all at once or over a few frames.
+import type { Moment, Size } from './frames.ts';
+
+interface Word { start: number; end: number; x: number; y: number; w: number; h: number; path?: unknown; animIn?: string; animOut?: string }
+const REACH = 0.28; // seconds; further than this the reader is not corrected
+
+/** Moves starts and ends of words to the frame where they happen, as far as that can be seen clearly. `cuts`: where shots change. */
+export const settle = <T extends Word>(texts: T[], f: Moment[], z: Size, cuts: number[], duration: number, trace?: (...x: unknown[]) => void): T[] => {
+  const at = (t: number) => { let a = 0, b = f.length - 1; while (a < b) { const m = (a + b) >> 1; if (f[m].t < t) a = m + 1; else b = m; } return a; };
+  const cutNear = (t: number) => cuts.filter((c) => Math.abs(c - t) <= REACH - 0.03).sort((a, b) => Math.abs(a - t) - Math.abs(b - t))[0];
+  return texts.map((q) => {
+    if (q.path || q.end - q.start < 0.09) return q;
+    const x0 = Math.max(0, Math.floor((q.x - q.w / 2) * z.w)), x1 = Math.min(z.w, Math.ceil((q.x + q.w / 2) * z.w)), y0 = Math.max(0, Math.floor((q.y - q.h / 2) * z.h)), y1 = Math.min(z.h, Math.ceil((q.y + q.h / 2) * z.h)); if ((x1 - x0) * (y1 - y0) < 24) return q;
+    /** How much of the word is there at each frame around a moment, 0 to 1, going by what it looked like well inside its time. */
+    const edge = (t: number, dir: 1 | -1): number | null => {
+      const life = q.end - q.start, inn = [0.1, 0.17, 0.24].map((s) => at(t - dir * Math.min(s, life * (0.3 + s)))), a = at(t - REACH), b = at(t + REACH), far = dir > 0 ? b : a;
+      // Letters: points that keep their brightness inside the time of the word and differ from what is there beyond it.
+      const pts: number[] = [], val: number[] = [], off: number[] = [];
+      for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const k = y * z.w + x, v = inn.map((i) => f[i].m[k]).sort((p, r) => p - r); if (v[2] - v[0] > 26) continue; const d = Math.abs(v[1] - f[far].m[k]); if (d < 45) continue; pts.push(k); val.push(v[1]); off.push(d); }
+      if (pts.length < 12) return null;
+      // Against what lies round them the letters stand out as before. A flash or a new picture behind may be as bright as they were, but nothing stands out in it in their shape.
+      const mean = val.reduce((p, r) => p + r, 0) / val.length, mine = new Set(pts), ground: number[] = []; for (let y = Math.max(0, y0 - 2); y < Math.min(z.h, y1 + 2); y++) for (let x = Math.max(0, x0 - 2); x < Math.min(z.w, x1 + 2); x++) { const k = y * z.w + x; if (!mine.has(k) && Math.abs(f[inn[0]].m[k] - mean) > 40) ground.push(k); } if (ground.length < 12) return null;
+      const out = (i: number) => { let p = 0, g = 0; for (const k of pts) p += f[i].m[k]; for (const k of ground) g += f[i].m[k]; return p / pts.length - g / ground.length; }, full = out(inn[0]); if (Math.abs(full) < 30) return null;
+      const there = (i: number) => { let s = 0; for (let k = 0; k < pts.length; k++) s += Math.max(0, 1 - Math.abs(f[i].m[pts[k]] - val[k]) / off[k]); return Math.min(s / pts.length, Math.max(0, out(i) / full)); };
+      const v: number[] = []; for (let i = a; i <= b; i++) v.push(there(i));
+      const on = dir > 0 ? v.slice(0, 3) : v.slice(-3); if (Math.min(...on) < 0.7) return null;
+      // The last frame of the word, seen from outside in: beyond it, it never comes back.
+      const low = 0.4; let k = dir > 0 ? v.length - 1 : 0; while (k >= 0 && k < v.length && v[k] < low) k -= dir; const i = a + k + (dir > 0 ? 1 : 0); if (k < 0 || k >= v.length || i >= f.length) return null;
+      const beyond = dir > 0 ? v.slice(k + 1) : v.slice(0, k); if (beyond.length < 2) return null; const jump = dir > 0 ? v[k] - Math.min(...beyond.slice(0, 3)) : v[k] - Math.min(...beyond.slice(-3)); if (jump < 0.3) return null;
+      return f[i].t;
+    };
+    /** Whether the box looks the same at two frames, letters and all. */
+    const same = (i: number, j: number) => { const p = f[i].m, r = f[j].m; let n = 0, a = 0, b = 0; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { a += p[y * z.w + x]; b += r[y * z.w + x]; n++; } a /= n; b /= n; let ab = 0, aa = 0, bb = 0; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const u = p[y * z.w + x] - a, v = r[y * z.w + x] - b; ab += u * v; aa += u * u; bb += v * v; } return aa > n * 150 && ab / Math.sqrt(aa * bb + 1) > 0.9; };
+    const o = { ...q }, held = (t: number, to: number) => { const c = cutNear(t); return c !== undefined && Math.abs(c - t) < 0.07 && Math.abs(to - c) < REACH; }; // already on a cut: light or a slow change beside it only hides the word
+    if (q.start > 0.05 && q.start < REACH && same(0, at(q.start + Math.min(0.1, (q.end - q.start) / 2)))) o.start = 0;
+    if (q.end < duration - 0.05 && q.end > duration - REACH && same(f.length - 1, at(q.end - Math.min(0.1, (q.end - q.start) / 2)))) o.end = duration;
+    if (o.start > 0.05) { const t = edge(q.start, -1); if (t !== null && t < q.end - 0.06) { const c = cutNear(t), s = c !== undefined && Math.abs(c - t) < 0.05 ? c : t; if (Math.abs(s - q.start) > 0.045 && !held(q.start, s)) { trace?.('settle start', q.start, s); o.start = s; } } }
+    if (o.end < duration - 0.05) { const t = edge(q.end, 1); if (t !== null && t > o.start + 0.06) { const c = cutNear(t), s = c !== undefined && Math.abs(c - t) < 0.05 ? c : t; if (Math.abs(s - q.end) > 0.045 && !held(q.end, s)) { trace?.('settle end', q.end, s); o.end = s; } } }
+    return o;
+  });
+};
