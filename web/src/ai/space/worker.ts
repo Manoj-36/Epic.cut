@@ -3,6 +3,7 @@
 import { Media } from '../../engine/media.ts';
 import type { Footage } from '../track/protocol.ts';
 import { Reader, plan } from '../track/reader.ts';
+import { CutFinder } from './cuts.ts';
 import { fileOf, solvedOf } from './keep.ts';
 import { beside, probe } from './probe.ts';
 import type { FromSpace, ToSpace } from './protocol.ts';
@@ -15,9 +16,10 @@ const media = async (f: Footage) => { if (held?.id !== f.id) { held?.m.close(); 
 const READ = 0.6; // share of the time that goes into looking at the pictures
 
 const work = async (q: Extract<ToSpace, { type: 'solve' }>) => {
-  const begun = performance.now(), m = await media(q.from), s = await plan(m, q.a, q.b, 1), src = new Reader(m, s, q.side), trails = new TrailMaker(src.w, src.h), n = s.t.length, t: number[] = []; if (n < 8) throw new Error('This clip is too short for 3D space.');
+  const begun = performance.now(), m = await media(q.from), s = await plan(m, q.a, q.b, 1), src = new Reader(m, s, q.side), trails = new TrailMaker(src.w, src.h), cuts = new CutFinder(), n = s.t.length, t: number[] = []; if (n < 8) throw new Error('This clip is too short for 3D space.');
   let said = 0; const say = (part: number) => { const now = performance.now(); if (now - said > 120 || part >= 1) { said = now; post({ type: 'at', id: q.id, part }); } };
-  for await (const p of src.forward(0, n - 1)) { trails.add({ w: p.width, h: p.height, d: p.data }); t.push(s.t[p.i]); say((READ * t.length) / n); }
+  for await (const p of src.forward(0, n - 1)) { const pic = { w: p.width, h: p.height, d: p.data }; trails.add(pic); cuts.add(pic, s.t[p.i]); t.push(s.t[p.i]); say((READ * t.length) / n); }
+  trails.out.cuts = cuts.done(m.info.width / m.info.height, trails.out.cuts);
   const file = fileOf(trails.out, t, m.info.width, m.info.height, q.a, q.b, (part, done, share) => solve(part, { tell: (v) => say(READ + (1 - READ) * (done + share * v)) }));
   if (!file.shots.some((x) => x.whole.length)) throw new Error('The picture shakes or blurs too much here. Try another clip, or a calmer part of this one.');
   post({ type: 'solved', id: q.id, file, ms: performance.now() - begun });
