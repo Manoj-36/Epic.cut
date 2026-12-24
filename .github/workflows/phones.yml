@@ -19,7 +19,7 @@ jobs:
     needs: plan
     if: needs.plan.outputs.android != '[]'
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 25
     strategy: { fail-fast: false, matrix: { p: "${{ fromJSON(needs.plan.outputs.android) }}" } }
     env: { EPIC_PHONE: android, EPIC_OUT: "${{ github.workspace }}/out", SITE: "${{ github.workspace }}/site/site", SHORT: "${{ matrix.p.short }}", WALK: "${{ matrix.p.walk }}", FILTER: "${{ matrix.p.filter }}", LIMIT: "${{ matrix.p.limit }}" }
     steps:
@@ -44,7 +44,7 @@ jobs:
     needs: plan
     if: needs.plan.outputs.ios != '[]'
     runs-on: ${{ matrix.p.mac }}
-    timeout-minutes: 35
+    timeout-minutes: 20
     strategy: { fail-fast: false, matrix: { p: "${{ fromJSON(needs.plan.outputs.ios) }}" } }
     env: { EPIC_PHONE: ios, EPIC_OUT: "${{ github.workspace }}/out", SITE: "${{ github.workspace }}/site/site", SHORT: "${{ matrix.p.short }}", WALK: "${{ matrix.p.walk }}", FILTER: "${{ matrix.p.filter }}", LIMIT: "${{ matrix.p.limit }}" }
     steps:
