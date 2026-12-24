@@ -13,7 +13,7 @@ const tools = (t) => t.ev(() => {
     /** The same line of words, painted at once at its final size. */
     own: async (c, bg, PW, W, H, down = 0) => {
       const s = c.text, k = (W / PW) * c.scale, em = s.size * k, font = (n) => `${s.weight} ${n}px "${s.font}", "Geist", "Noto Sans Kannada", sans-serif`; await document.fonts.load(font(40), s.text);
-      const cv = new OffscreenCanvas(W, H), x = cv.getContext('2d', { willReadFrequently: true }); x.fillStyle = bg; x.fillRect(0, 0, W, H);
+      const cv = new OffscreenCanvas(W, H), x = cv.getContext('2d'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
       x.textRendering = 'geometricPrecision'; x.font = font(em); x.lineJoin = 'round'; const m = x.measureText('Hg'), w = x.measureText(s.text).width, up = (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
       x.translate((0.5 + c.x) * W, (0.5 + c.y) * H + down); x.rotate((c.rotation * Math.PI) / 180);
       if (s.shadow) { x.shadowColor = s.shadowColor; x.shadowBlur = em * s.shadow * 0.45; x.shadowOffsetY = em * 0.05 * s.shadow; }
