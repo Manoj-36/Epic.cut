@@ -915,7 +915,7 @@ export class Compositor {
           const pic = c === top ? high : pics(c, t);
           if (pic) this.media(c, pic, t, W, H, k); else missing.push(c.id);
         }
-        if (this.tilt) { if (c.space!.behind) front = near!; this.tilt = null; this.big = 1; }
+        if (this.tilt) { if (c.space!.behind && !(A && B)) front = near!; this.tilt = null; this.big = 1; }
       }
     }
     if (front) this.person(front, t, W, H, k, pics, screen);

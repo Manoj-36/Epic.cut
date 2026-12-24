@@ -15,7 +15,7 @@ const says = (t, s, ms = 60000) => until(t, (x) => document.body.textContent.inc
 const spot = (t, x, y) => t.ev((x, y) => { const b = document.querySelector('.st-frame').getBoundingClientRect(); return { x: b.x + x * b.width, y: b.y + y * b.height }; }, x, y);
 const scene = async (t, id) => space.readScene(await t.ev((x) => epic.player.blobs.get(x).text(), id));
 const film = async (t, name) => { if (!fs.existsSync(path.join(MEDIA, `${name}.mp4`))) skip('make the film first: tests/space/film.ts'); const [a] = await imp(t, `${name}.mp4`), p = project([a], W, H), c = put(p, a, { fit: 'cover' }); await load(t, p); await seek(t, 1); return { c, truth: JSON.parse(fs.readFileSync(path.join(MEDIA, `${name}.json`), 'utf8')) }; };
-const open = async (t) => { await t.ui.press(/^3D space$/); await sleep(400); };
+const open = async (t) => { await t.ui.press(/^3D space$/, phone(t) ? 'button' : 'tab'); await sleep(400); };
 const work = async (t) => { await t.ui.press(/^work out the camera$/i); await sleep(400); await shot(t, 'work'); const ms = await until(t, () => !!epic.get().project.tracks.find((k) => k.kind === 'main').clips[0].scene, 90000, 'the camera'); await sleep(300); return ms + 400; };
 /** How far the middle of a thing is from the true place in every picture where that is to be seen, in points of 720. */
 const miss = (p, f, c, q) => { const foot = model.mainTrack(p).clips[0], out = []; q.way.forEach((w, i) => { if (!w || w[0] < 0 || w[0] > 1 || w[1] < 0 || w[1] > 1) return; const s = (q.from + i) / FPS + 1e-3, m = space.sheetOf(p, f, c.space, foot, s), z = m && space.mapM(m, 0.5, 0.5); out.push(z ? Math.hypot((z[0] - w[0]) * W, (z[1] - w[1]) * H) : 99); }); return out; };
