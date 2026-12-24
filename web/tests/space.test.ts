@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { solve, turnBy, mul3, type Pose } from '../src/ai/space/solve';
 import { seenAt, under } from '../src/ai/space/surface';
+import { onPicture, sceneOf, standOn } from '../src/core/space';
 import type { Trails } from '../src/ai/space/trails';
 
 const W = 480, H = 854, F = 0.9;
@@ -23,4 +24,10 @@ describe('camera from trails', { timeout: 20000 }, () => {
   it('says that a camera only turns, and finds its lens', () => { const at = (i: number) => cam(0, 0, 0, i * 0.008, 0.05 * Math.sin(i / 9)), r = off(made(60, at, room), at, room); expect(r.s.kind).toBe('turns'); expect(r.s.f).toBeGreaterThan(0.82); expect(r.s.f).toBeLessThan(0.98); expect(r.most).toBeLessThan(2); });
   it('leaves a camera that stands still alone', () => { const at = () => cam(0, 0, 0, 0), r = off(made(50, at, room), at, room); expect(r.s.kind).toBe('still'); expect(r.most).toBeLessThan(1); });
   it('makes nothing up from too little', () => { const s = solve({ w: W, h: H, n: 30, cuts: [], list: [] }); expect(s.sure.every((v) => v === 0)).toBe(true); });
+});
+
+describe('a thing in the scene', () => {
+  const poses = [cam(0, 0, 0, 0), cam(1, 0, 0.5, 0.3, 0.1)], s = sceneOf({ kind: 'moves', f: F, poses, whole: [[0, 1]], err: 0 }, [2, 3], W, H), at = (m: number[], a: number, b: number) => { const z = m[2] * a + m[5] * b + m[8]; return [(m[0] * a + m[3] * b + m[6]) / z, (m[1] * a + m[4] * b + m[7]) / z]; };
+  it('lies in the picture where the camera sees it', () => { const th = standOn([0.4, 0.2, 5], [0, 0, -1], 2); for (const [k, t] of [[0, 2], [1, 3]]) { const { r, t: q } = poses[k], see = (p: number[]) => { const Z = r[6] * p[0] + r[7] * p[1] + r[8] * p[2] + q[2]; return [(F * H * (r[0] * p[0] + r[1] * p[1] + r[2] * p[2] + q[0])) / Z / W + 0.5, (F * (r[3] * p[0] + r[4] * p[1] + r[5] * p[2] + q[1])) / Z + 0.5]; }, m = onPicture(s, th, t, 2)!; for (const [a, b, p] of [[0.5, 0.5, [0.4, 0.2, 5]], [0, 0, [-0.6, -0.3, 5]], [1, 1, [1.4, 0.7, 5]]] as [number, number, number[]][]) { const x = at(m, a, b), y = see(p); expect(x[0]).toBeCloseTo(y[0], 4); expect(x[1]).toBeCloseTo(y[1], 4); } } });
+  it('reads upright on the ground and is gone where places do not hold', () => { const m = onPicture(s, standOn([0, 1.5, 5], [0, -1, 0], 2), 2, 2)!, tl = at(m, 0, 0), tr = at(m, 1, 0), bl = at(m, 0, 1), br = at(m, 1, 1); expect(tl[0]).toBeLessThan(tr[0]); expect(tl[1]).toBeLessThan(bl[1]); expect(br[0] - bl[0]).toBeGreaterThan(tr[0] - tl[0]); expect(onPicture(s, standOn([0, 0, 5], [0, 0, -1], 1), 9, 1)).toBeNull(); });
 });
