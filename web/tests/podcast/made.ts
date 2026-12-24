@@ -6,7 +6,7 @@ export const dice = (seed: number) => { let s = seed >>> 0 || 1; return () => { 
 
 export type Kind = 'talk' | 'mm' | 'chat';
 /** One stretch of voice without a breath in it. `s`: the sentence it belongs to, -1 for none. */
-export interface Say { who: number; a: number; b: number; s: number; kind: Kind; loud: number }
+export interface Say { who: number; a: number; b: number; s: number; kind: Kind; loud: number; high?: boolean }
 export interface Sentence { who: number; a: number; b: number; topic: number; text: string }
 export interface Script { people: number; len: number; start: number; end: number; says: Say[]; sentences: Sentence[]; claps: number[] }
 export interface Device { name: string; who: number; /** talk second of its first sample */ at: number; /** seconds of the talk for one second of the file */ k: number; dur: number; gain: number[]; late: number[]; noise: number; /** turns quiet parts up by itself, as cameras do */ evens?: boolean }
@@ -14,7 +14,8 @@ export interface Device { name: string; who: number; /** talk second of its firs
 const WORDS = Array.from({ length: 12 }, (_, t) => Array.from({ length: 14 }, (_, i) => 'kstnrmlpdgbv'[t] + 'aeiou'[i % 5] + 'rnlkmt'[(i * 5 + t) % 6] + 'aeiou'[(i + t) % 5] + 'nsrt'[i % 4]));
 const COMMON = 'and the so that with this then what when very people about because'.split(' ');
 
-export const script = (seed: number, minutes: number, people = 2): Script => {
+/** `highs`: one sentence in twelve is said with a raised voice. */
+export const script = (seed: number, minutes: number, people = 2, highs = false): Script => {
   const r = dice(seed), u = (a: number, b: number) => a + (b - a) * r(), says: Say[] = [], sentences: Sentence[] = [], claps: number[] = [];
   const chatter = (from: number, secs: number) => { let t = from; while (t < from + secs) { const d = u(0.4, 2.8); says.push({ who: Math.floor(r() * people), a: t, b: t + d, s: -1, kind: 'chat', loud: u(0.35, 0.9) }); t += d + (r() < 0.3 ? u(3, 9) : u(0.5, 3)); } return t; };
   let t = u(1, 6); t = chatter(t, minutes > 20 ? u(60, 400) : u(20, 60));
@@ -37,6 +38,7 @@ export const script = (seed: number, minutes: number, people = 2): Script => {
   }
   // When everybody laughs together after the last sentence, that is still the talk.
   const end = Math.max(sentences.at(-1)!.b, ...says.filter((x) => x.kind === 'mm').map((x) => x.b)); t = chatter(end + u(1.5, 5), u(8, 50));
+  if (highs) { const h = dice(seed * 17 + 1), up = new Set(sentences.map((_, i) => i).filter(() => h() < 1 / 12)); for (const x of says) if (up.has(x.s)) { x.loud = 1.27; x.high = true; } }
   return { people, len: t + u(1, 5), start, end, says: says.sort((a, b) => a.a - b.a), sentences, claps };
 };
 
