@@ -9,7 +9,6 @@ Looked up and fetched on 24 December 2026. The licence was read on the page or i
 | --- | --- | --- | --- | --- |
 | `woman`, `glow` | Film, a woman before a white wall, smiling, leaning her head | Intel, head-pose-face-detection-female.mp4 | CC BY 4.0 (LICENSE of that repository) | github.com/intel-iot-devkit/sample-videos |
 | `man`, `face` | Film, a man before a white wall, starting to smile | Intel, head-pose-face-detection-male.mp4 | CC BY 4.0 (same) | same |
-| `surf` | Photo, surfer in a river wave | Amie Becker, "Eisbach Surfer" | CC BY 2.0 | flickr.com/photos/beckeramie/250027280 |
 | `wave` | Photo, surfer in the sea | João Trindade, "Surfer girl" | CC BY 2.0 | flickr.com/photos/joao_trindade/6779110862 |
 | `peaks` | Photo, two hikers from behind before snowy mountains | Frank Kovalchek, "Two lovely hikerettes checking out Twin Peaks" | CC BY 2.0 | flickr.com/photos/72213316@N00/3200967764 |
 | `kite` | Photo, kite surfer in the air | andy_c, "Squamish Kite Surfers 2" | CC BY 2.0 | flickr.com/photos/andycpics/227713486 |
@@ -18,7 +17,7 @@ Looked up and fetched on 24 December 2026. The licence was read on the page or i
 | `crepes` | Photo, pancakes with strawberries | Rain Rannu, "Strawberry Pancakes" | CC BY 2.0 | flickr.com/photos/rainrannu/3150896686 |
 | `sunset` | Photo, a man against the sun | Pratik Kadam (long title, begins "God could not be everywhere") | CC BY 2.0 | flickr.com/photos/pratikpower/17240787308 |
 
-The photos were fetched from Open Images (open-images-dataset.s3.amazonaws.com, the validation and test parts), whose own list gives author, title, address and licence of each. The Flickr pages themselves could not be opened from this computer, so before the app is offered to the public somebody should open the eight addresses once and see that the licence still stands there.
+The photos were fetched from Open Images (open-images-dataset.s3.amazonaws.com, the validation and test parts), whose own list gives author, title, address and licence of each. The Flickr pages themselves could not be opened from this computer, so before the app is offered to the public somebody should open the seven addresses once and see that the licence still stands there.
 
 What was changed: the two films are cut to a loop, brightened, and their white wall is exchanged for a plain coloured studio backdrop (`face`: only brightened). Faces and bodies are as filmed. The photos are cropped and moved a little like a camera would, nothing is added.
 

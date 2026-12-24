@@ -33,7 +33,7 @@ export const CREDITS: { title: string; items: Credit[] }[] = [
   ] },
   { title: 'Pictures in the pickers', items: [ // where each is from and what was changed: docs/preview-footage.md
     { name: 'Two filmed people', by: 'Intel, sample-videos', use: 'Loops of effects and filters; cut, brightened, other backdrop', licence: 'CC BY 4.0' },
-    { name: 'Eisbach Surfer; Surfer girl; Squamish Kite Surfers 2', by: 'Amie Becker; João Trindade; andy_c (Flickr)', use: 'Loops; cropped and moved', licence: 'CC BY 2.0' },
+    { name: 'Surfer girl; Squamish Kite Surfers 2', by: 'João Trindade; andy_c (Flickr)', use: 'Loops; cropped and moved', licence: 'CC BY 2.0' },
     { name: 'Two lovely hikerettes checking out Twin Peaks; Palace of Westminster at night', by: 'Frank Kovalchek; mrdoubtfire (Flickr)', use: 'Loops; cropped and moved', licence: 'CC BY 2.0' },
     { name: 'Latte with a dsign; Strawberry Pancakes; God could not be everywhere…', by: 'Joanna Bourne; Rain Rannu; Pratik Kadam (Flickr)', use: 'Loops; cropped and moved', licence: 'CC BY 2.0' },
   ] },

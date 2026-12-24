@@ -1,13 +1,13 @@
 [
   ["effect", "sidebyside", "woman", { "cut": true }],
   ["effect", "copyfan", "man", { "cut": true }],
-  ["effect", "aura", "glow", { "cut": true }],
-  ["effect", "fisheye", "surf"],
-  ["effect", "tape", "wave"],
+  ["effect", "aura", "glow", { "cut": true, "amount": 1, "size": 1.8 }],
+  ["effect", "fisheye", "dusk", { "amount": 1, "grow": true }],
+  ["effect", "tape", "kite", { "amount": 0.85 }],
   ["transition", "whipL", "wave", "kite"],
   ["transition", "passthrough", "sunset", "peaks"],
   ["transition", "shatter", "latte", "crepes"],
-  ["transition", "curl", "peaks", "dusk"],
+  ["transition", "curl", "wave", "peaks"],
   ["filter", "tealfire", "dusk"],
   ["filter", "mango", "latte"],
   ["filter", "noir", "face"]

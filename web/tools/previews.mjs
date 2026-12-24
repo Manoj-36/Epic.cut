@@ -10,7 +10,7 @@ import { imp, project, put } from '../tests/e2e/build.mjs';
 
 const arg = (k, d) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
 const W = 144, H = 180, FPS = 12, N = 22, COLS = 6, OUT = 'public/previews', LIST = 'src/ui/panels/fx/loops.json';
-/** What is drawn on which shot. `amount`, `still` (which picture stands for it) and `from` (second of the clip at which it starts) only where the plain choice is not the clearest. `cut`: the shot comes with its outline. */
+/** What is drawn on which shot. `amount`, `still` (which picture stands for it) and `from` (second of the clip at which it starts) only where the plain choice is not the clearest. `grow`: the effect comes on and goes again, where a still look would not say what it does. `cut`: the shot comes with its outline. */
 const E = (id, shot, o = {}) => ({ kind: 'effect', id, shot, ...o }), T = (id, a, b, o = {}) => ({ kind: 'transition', id, shot: a, next: b, still: 10, ...o }), F = (id, shot, o = {}) => ({ kind: 'filter', id, shot, ...o });
 export const JOBS = JSON.parse(fs.readFileSync(new URL('./previews.json', import.meta.url), 'utf8')).map(([k, ...a]) => ({ effect: E, transition: T, filter: F })[k](...a));
 
@@ -22,8 +22,8 @@ const cuts = new Map(), outline = async (n) => { if (!cuts.has(n)) cuts.set(n, a
 const list = JSON.parse(fs.readFileSync(LIST, 'utf8')); Object.assign(list, { w: W, h: H, fps: FPS, cols: COLS }); fs.mkdirSync(OUT, { recursive: true });
 for (const j of jobs) {
   const name = `${j.kind}-${j.id}`, a = await shot(j.shot), b = j.next && await shot(j.next), full = { fit: 'cover' };
-  const make = (on) => {
-    const p = project(b ? [a, b] : [a], 576, 720), c = put(p, a, { ...full, span: b ? 2 : Math.min(3.6, a.duration), ...(on && j.kind === 'effect' ? { effect: j.id, effectAmount: j.amount ?? 0.7, ...(j.size ? { effectSize: j.size } : {}), ...(j.speed ? { effectSpeed: j.speed } : {}) } : on && j.kind === 'filter' ? { filter: j.id, filterAmount: j.amount ?? 1 } : {}) });
+  const make = (on, amount = j.amount) => {
+    const p = project(b ? [a, b] : [a], 576, 720), c = put(p, a, { ...full, span: b ? 2 : Math.min(3.6, a.duration), ...(on && j.kind === 'effect' ? { effect: j.id, effectAmount: amount ?? 0.7, ...(j.size ? { effectSize: j.size } : {}), ...(j.speed ? { effectSpeed: j.speed } : {}) } : on && j.kind === 'filter' ? { filter: j.id, filterAmount: j.amount ?? 1 } : {}) });
     if (j.cut) { const f = cuts.get(j.shot); p.files = [f].filter(Boolean); c.matte = f.id; }
     if (b) put(p, b, { ...full, span: 2, trans: { id: j.id, dur: 1 } });
     return p;
@@ -32,7 +32,7 @@ for (const j of jobs) {
   // A transition rests on the first shot, plays in a second, rests on the second. A filter is drawn across the plain picture.
   const at = Array.from({ length: N }, (_, i) => (b ? 2 - 0.5 + (i - 5) / FPS : (j.from ?? 0) + i / FPS)), plain = j.kind === 'filter';
   const grab = (p, l) => t.ev(async (p, l, w, h) => { epic.load(p); await T.flush(); const out = []; for (const x of l) { const d = await T.pixels(x, w * 2, h * 2), c = new OffscreenCanvas(w * 2, h * 2); c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(d.buffer ?? d), w * 2, h * 2), 0, 0); out.push(c); } (globalThis.__got ??= []).push(out); return out.length; }, p, l, W, H);
-  await t.ev(() => { globalThis.__got = []; }); await grab(make(true), at); if (plain) await grab(make(false), at.slice(0, 8));
+  await t.ev(() => { globalThis.__got = []; }); if (j.grow) { for (let i = 0; i < N; i++) { const e = Math.min(1, Math.max(0, i < 12 ? (i - 2) / 7 : (N - i) / 5)); await grab(make(true, (j.amount ?? 0.7) * e * e * (3 - 2 * e)), [at[i]]); } await t.ev(() => { __got = [__got.flat()]; }); } else await grab(make(true), at); if (plain) await grab(make(false), at.slice(0, 8));
   const made = await t.ev(async (w, h, n, cols, still, q, compare) => {
     const [on, off] = __got, s = new OffscreenCanvas(w * cols, h * Math.ceil(n / cols)), x = s.getContext('2d'), one = new OffscreenCanvas(w, h), y = one.getContext('2d'); x.imageSmoothingQuality = y.imageSmoothingQuality = 'high';
     const b64 = async (b) => { const u = new Uint8Array(await b.arrayBuffer()); let r = ''; for (let i = 0; i < u.length; i += 8192) r += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(r); }, single = [];
@@ -41,7 +41,8 @@ for (const j of jobs) {
       if (off?.[i]) { const e = Math.max(0, Math.min(1, (i - 1) / 6)), k = Math.round(w * e * e * (3 - 2 * e)); if (k < w) { x.drawImage(off[i], k * 2, 0, (w - k) * 2, h * 2, X + k, Y, w - k, h); if (k) { x.fillStyle = '#fff'; x.fillRect(X + k - 1, Y, 2, h); } } } x.restore();
       if (compare) { y.drawImage(s, X, Y, w, h, 0, 0, w, h); single.push(await b64(await one.convertToBlob({ type: 'image/png' }))); }
     }
-    y.drawImage(on[still], 0, 0, w, h); return { loop: await b64(await s.convertToBlob({ type: 'image/webp', quality: q })), still: await b64(await one.convertToBlob({ type: 'image/webp', quality: 0.8 })), single };
+    y.drawImage(on[still], 0, 0, w, h); let best = null; for (let k = q; k > 0.15; k -= 0.07) { best = await s.convertToBlob({ type: 'image/webp', quality: k }); if (best.size <= 40 * 1024) break; } /* busy pictures (spray, leaves) take a coarser grain rather than more weight */
+    return { loop: await b64(best), still: await b64(await one.convertToBlob({ type: 'image/webp', quality: 0.8 })), single };
   }, W, H, N, COLS, j.still ?? 14, j.q ?? 0.62, !!arg('frames', ''));
   for (const k of ['loop', 'still']) fs.writeFileSync(`${OUT}/${name}.${k}.webp`, Buffer.from(made[k], 'base64'));
   if (arg('frames', '')) { const d = `${arg('frames')}/${name}`; fs.mkdirSync(d, { recursive: true }); made.single.forEach((s, i) => fs.writeFileSync(`${d}/${String(i).padStart(2, '0')}.png`, Buffer.from(s, 'base64'))); }

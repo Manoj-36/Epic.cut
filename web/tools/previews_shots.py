@@ -63,7 +63,7 @@ for name, s in spec.items():
         done = []
         for x, c in zip(f, cut if wall else f):
             k = place(w, h, s.get('zoom', 1.0), s.get('x', 0), s.get('y', 0), 0, (0.5, 1)); g = grade(cv2.warpAffine(x, k, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE), s); q = None
-            if wall: q = np.clip((cv2.warpAffine(c, k, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE) - s.get('tight', 0.35)) / (0.9 - s.get('tight', 0.35)), 0, 1); g = back * (1 - q[..., None]) + g * q[..., None]; q = (cv2.resize(q, (144, 180), interpolation=cv2.INTER_AREA) * 255).astype(np.uint8).tobytes()
+            if wall: q = np.clip((cv2.warpAffine(c, k, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT) - s.get('tight', 0.35)) / (0.9 - s.get('tight', 0.35)), 0, 1); g = back * (1 - q[..., None]) + g * q[..., None]; q = (cv2.resize(q, (144, 180), interpolation=cv2.INTER_AREA) * 255).astype(np.uint8).tobytes()
             done.append((np.clip(g, 0, 255).astype(np.uint8).tobytes(), q))
         for i in range(n):
             g, q = done[int(i / FPS * 12 + 1e-6) % L]; v.stdin.write(g)
