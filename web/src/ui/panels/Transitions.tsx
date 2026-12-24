@@ -3,6 +3,7 @@ import { TRANSITIONS } from '../../core/catalog.ts';
 import { fmtTime, mainTrack } from '../../core/model.ts';
 import { Btn, Empty, Slider } from '../kit.tsx';
 import { edit, editClip, player, select, toast, useStore, useTime } from '../store.ts';
+import { startMatch } from '../stage/framing.ts';
 import { Grid } from './fx/Grid.tsx';
 
 let stop = 0;
@@ -26,7 +27,7 @@ export const Transitions = () => {
         {c.trans && <Slider label="Length" value={dur} min={0.1} max={Math.max(0.2, max)} step={0.05} reset={0.6} fmt={(v) => `${v.toFixed(2)}s`} parse={parseFloat} onChange={(v) => editClip(c.id, (x) => { if (x.trans) x.trans.dur = v; }, 'trans')} />}
         {c.trans && <Slider label="Motion blur" value={c.trans.blur ?? 0} min={0} max={1} reset={0} onChange={(v) => editClip(c.id, (x) => { if (x.trans) { if (v < 0.01) delete x.trans.blur; else x.trans.blur = v; } }, 'transblur')} />}
       </Grid>
-      <div className="fx-acts"><Btn icon="copy" onClick={all}>{c.trans ? 'Use on all cuts' : 'Remove from all cuts'}</Btn></div>
+      <div className="fx-acts"><Btn icon="overlay" onClick={() => startMatch(c)}>Match the two shots</Btn><Btn icon="copy" onClick={all}>{c.trans ? 'Use on all cuts' : 'Remove from all cuts'}</Btn></div>
     </>
   );
 };

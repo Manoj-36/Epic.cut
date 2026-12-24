@@ -5,7 +5,7 @@ import { type Clip, type Project, DEFAULT_TEXT, newClip, uid } from './model.ts'
 /** How wide a text of a style is, in project pixels, without breaking lines (engine/text.ts knows). */
 export type Measure = (style: NonNullable<Clip['text']>) => { w: number; h: number };
 /** Shares of the picture: how wide the title is, how high it may be, where its top edge and the labels stand. */
-export const BIG = { wide: 0.88, tall: 0.26, top: 0.046, side: 0.06, middle: 0.49, foot: 0.9, late: 1.15, dur: 2.8, small: 0.024, tiny: 0.014 } as const;
+export const BIG = { wide: 0.88, tall: 0.26, top: 0.046, side: 0.06, middle: 0.49, foot: 0.9, late: 1.15, dur: 2.8, small: 0.035 } as const;
 
 /** The large line fills the width, however long the words are. In a wide picture its height sets the limit. */
 export const bigTitle = (p: Project, at: number, width: Measure, words = 'Your city', labels = ['02 days', 'Filmed', 'A film by you'], color = '#c80c08'): Clip[] => {

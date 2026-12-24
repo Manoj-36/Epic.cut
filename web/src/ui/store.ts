@@ -26,7 +26,7 @@ export interface State {
   /** The device's file chooser is open, or it has given files that are not being read yet. */
   picking: null | 'wait' | 'got';
   toasts: Toast[];
-  mode: 'none' | 'crop' | 'mask' | 'pick'; // what the stage handles do
+  mode: 'none' | 'crop' | 'mask' | 'pick' | 'detail' | 'match'; // what the stage handles do
   space: boolean; // the 3D window is open (ui/space)
   exportOpen: boolean;
   work: { name: string; at: number; stop: () => void } | null; // a longer job of the engine
