@@ -73,3 +73,10 @@ export const WORN_3 = [
   ['vanishing', 'nested', 'ever smaller copies go off into the distance'], ['crowd', 'wall', 'eighteen copies stand in three rows behind the person'], ['copyfan', 'echo', 'tinted copies open like a fan from the feet'],
   ['strobecopies', 'echo', 'four earlier moments of the person stay and fade, as if lit by flashes in the dark'], ['leftbehind', 'strobecopies', 'whole copies stay standing where the person was a second ago'],
 ];
+// Effects from creators' videos on the whole picture (24 December, evening), see docs/effects-from-videos.md. [id, closest, difference]
+export const LENS_4 = [
+  ['openshutter', 'echo', 'what moves smears over its own last third of a second, what stands still stays sharp'], ['dragshutter', 'streak', 'the whole picture dragged sideways, nothing sharp in the middle, there within two pictures'],
+  ['macrodash', 'pulsezoom', 'one slow push, then a dash into a close-up that stays'], ['sidemelt', 'tiltshift', 'one side is pulled outward and melts sideways, the other stays sharp'], ['upsmear', 'blur', 'dark things smear upwards only, their lower edges stay sharp'],
+  ['tintneg', 'invert', 'a negative in two colours of its own'], ['filmneg', 'invert', 'a grey negative with lifted blacks'], ['boldink', 'duotone', 'black, one ink and its pale tone, with a flash of its negative first'], ['colourband', 'duotone', 'grey, with one band in two inks that slides in'],
+  ['backlit', 'spotlight', 'a flat dark figure before a round light'], ['whitebloom', 'glow', 'hard black and white whose light bleeds over the edges'],
+];

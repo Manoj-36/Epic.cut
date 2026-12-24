@@ -37,8 +37,8 @@ const look = async (c: Clip, n: Need): Promise<Got> => {
   catch (e) { if ((e as Error).message === 'cancelled') return { why: 'stopped' }; if (c.kind !== 'image' && (await seen())) return { quick: true, say: 'The careful outline could not be made here, so a quicker, rougher one is used.' }; throw e; } finally { clearInterval(tick); }
 };
 /** Puts an effect on a clip, after finding what it needs. True when it is on. `tell` false: the caller says what went wrong. */
-export const putOn = async (c: Clip, id: string, amount: number, tell?: (why: string) => void): Promise<boolean> => {
-  const n = lacks(c, id), say = tell ?? ((m: string) => toast(m)), now = trackState().wear;
+export const putOn = async (c: Clip, id: string, amount: number, tell?: (why: string) => void, also?: Need /* found although the effect works without */): Promise<boolean> => {
+  const n = lacks(c, id) ?? also ?? null, say = tell ?? ((m: string) => toast(m)), now = trackState().wear;
   // Looking through the effects while the first look still runs: the last one tapped is put on, nothing starts again.
   if (now && n && now.id === c.id && want.need === n) { want = { need: n, id, amount }; return false; }
   if (now) forgetWish(); const mine = ++wish; want = { need: n ?? '', id, amount };

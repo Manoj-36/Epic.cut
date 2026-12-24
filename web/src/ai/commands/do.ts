@@ -13,7 +13,7 @@ import { quietLevel, quiet } from './listen.ts';
 import { across, cutOut } from './cuts.ts';
 import { type Env, No, audible, count, isMusic, length, moment, ofKind, pick, say, span, where } from './pick.ts';
 import type { Kind, Mood, Op, Place, Side, Span, Which } from './plan.ts';
-import { needOf } from '../../core/wear.ts';
+import { LIKES_CUT, needOf } from '../../core/wear.ts';
 
 export interface Done { say: string; sel?: string[] }
 const pic = (c: Clip) => c.kind === 'video' || c.kind === 'image', seen = (c: Clip) => c.kind !== 'audio';
@@ -253,7 +253,7 @@ export const HANDLERS: Handler = {
     for (const c of cs) switch (o.what) {
       case 'effects': hit(!!c.effect && (!o.id || c.effect === o.id), () => { c.effect = ''; }); break; case 'filters': hit(!!c.filter && (!o.id || c.filter === o.id), () => { c.filter = ''; }); break;
       case 'animations': hit(!!(c.animIn || c.animOut || c.animLoop), () => { c.animIn = c.animOut = c.animLoop = ''; }); break; case 'keyframes': hit(Object.keys(c.kf).length > 0, () => { c.kf = {}; }); break;
-      case 'colours': hit(Object.values(c.adjust).some(Boolean) || !!c.grade, () => { c.adjust = { ...ZERO_ADJUST }; delete c.grade; }); break; case 'cutout': hit(c.cutout || c.chroma.on, () => { c.cutout = false; if (needOf(c.effect) !== 'cut') delete c.matte; c.chroma.on = false; }); break;
+      case 'colours': hit(Object.values(c.adjust).some(Boolean) || !!c.grade, () => { c.adjust = { ...ZERO_ADJUST }; delete c.grade; }); break; case 'cutout': hit(c.cutout || c.chroma.on, () => { c.cutout = false; if (needOf(c.effect) !== 'cut' && !LIKES_CUT.has(c.effect)) delete c.matte; c.chroma.on = false; }); break;
       case 'voice': hit(c.voice !== 'none', () => { c.voice = 'none'; }); break; case 'speed': hit(isTimed(c) && (c.speed !== 1 || !!c.curve), () => ops.setSpeed(p, c.id, 1)); break; case 'crop': hit(Object.values(c.crop).some(Boolean), () => { c.crop = { l: 0, t: 0, r: 0, b: 0 }; }); break;
       case 'fades': hit(!!(c.fadeIn || c.fadeOut || c.animIn === 'fade' || c.animOut === 'fade'), () => { c.fadeIn = c.fadeOut = 0; if (c.animIn === 'fade') c.animIn = ''; if (c.animOut === 'fade') c.animOut = ''; }); break; case 'motionblur': hit(!!c.motion, () => { delete c.motion; }); break;
       case 'look': hit(!!(c.filter || c.effect || c.grade || c.cutout) || Object.values(c.adjust).some(Boolean), () => { c.filter = c.effect = ''; c.adjust = { ...ZERO_ADJUST }; delete c.grade; c.cutout = false; }); break; default:

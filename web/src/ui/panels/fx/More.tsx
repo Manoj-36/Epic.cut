@@ -4,7 +4,7 @@ import { EFFECTS, FX_SIZE, FX_SPEED, OWN_TONES, effectSets } from '../../../core
 import type { Clip } from '../../../core/model.ts';
 import { Btn, Slider, Swatch } from '../../kit.tsx';
 import { isPhone } from '../../phone.ts';
-import { lacks, needOf } from '../../../core/wear.ts';
+import { LIKES_CUT, lacks, needOf } from '../../../core/wear.ts';
 import { useTrack } from '../../track/track.ts';
 import { putOn } from '../../track/wear.ts';
 import { change } from '../inspect/shared.tsx';
@@ -15,7 +15,7 @@ const times = (v: number) => `${v.toFixed(2).replace(/\.?0+$/, '')}×`;
 export { setEffect } from './set.ts';
 
 export const EffectMore = ({ c, all }: { c: Clip; all?: boolean /* every setting in the open, no button for more */ }) => {
-  const [open, setOpen] = useState(() => !isPhone() && innerHeight > 900), s = effectSets(c.effect), own = OWN_TONES[c.effect], tones = c.tones ?? own ?? ['#10241f', '#ffe3a8'], need = lacks(c), stray = c.kind === 'fx' && !!needOf(c.effect), busy = useTrack((q) => !!q.job || !!q.wear);
+  const [open, setOpen] = useState(() => !isPhone() && innerHeight > 900), s = effectSets(c.effect), own = OWN_TONES[c.effect], tones = c.tones ?? own ?? ['#10241f', '#ffe3a8'], need = lacks(c), likes = !need && LIKES_CUT.has(c.effect) && !c.matte && !c.quickCut && !c.cutout && (c.kind === 'video' || c.kind === 'image'), stray = c.kind === 'fx' && !!needOf(c.effect), busy = useTrack((q) => !!q.job || !!q.wear);
   if (!EFFECTS.some((e) => e.id === c.effect)) return null;
   const some = s.speed || s.size || s.tones || s.one, set = (k: 'effectSpeed' | 'effectSize', v: number) => change((q) => { if (Math.abs(v - 1) < 0.02) delete q[k]; else q[k] = v; }, k, seen);
   const tone = (i: 0 | 1, v: string) => change((q) => { const t: [string, string] = [...(q.tones ?? tones)]; t[i] = v; q.tones = t; }, `tone${i}`, seen);
@@ -23,6 +23,7 @@ export const EffectMore = ({ c, all }: { c: Clip; all?: boolean /* every setting
     <>
       {stray && <p className="fx-say">This one sits on a person, so it only shows on a clip. Choose it again with the playhead on a video.</p>}
       {need && <><p className="fx-say">{need === 'cut' ? 'It is not known yet where the person is in this clip.' : need === 'face' ? 'It is not known yet where the face is in this clip.' : 'It is not known yet where the hands are in this clip.'}</p><Btn icon="track" kind="primary" disabled={busy} onClick={() => void putOn(c, c.effect, c.effectAmount)}>{need === 'cut' ? 'Find the person' : need === 'face' ? 'Find the face' : 'Find the hands'}</Btn></>}
+      {likes && <><p className="fx-say">Dark things become the figure. For a person in normal light, let the app find them.</p><Btn icon="track" disabled={busy} onClick={() => void putOn(c, c.effect, c.effectAmount, undefined, 'cut')}>Find the person</Btn></>}
       {some && !all && <Btn icon="adjust" title={open ? 'Fewer settings' : 'More settings'} on={open} onClick={() => setOpen(!open)} />}
       {!all && <Compare id={c.id} part="effect" />}
       {some && (open || all) && <div className="fx-sets">
