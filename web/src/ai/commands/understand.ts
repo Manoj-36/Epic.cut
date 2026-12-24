@@ -215,7 +215,7 @@ const WHOLE: Rule[] = [
     const px = p.ts.find((t) => t.p)?.p ?? (p.word(/^(hd|full hd)$/) ? 1080 : p.word(/4k|ultra hd/) ? 2160 : undefined), n = p.amount('')?.v, h = px ?? (n && [480, 720, 1080, 1440, 2160].includes(n) ? n : undefined);
     return { do: 'export', ...(h ? { height: h } : {}), ...(p.own('photo', 'frame', 'freeze') ? { what: 'picture' } : p.own('sound', 'music') && !p.own('video') ? { what: 'sound' } : {}) } as Op;
   })(),
-  (p) => (p.own('reel', 'best') || (p.word(/^reels?$/) && (p.when.dur !== undefined || p.word(/^(auto|automatic|automatically)$/)))) && !p.own('remove') && (() => {
+  (p) => (p.own('reel', 'best') || (p.word(/^reels?$/) && (p.when.dur !== undefined || p.word(/^(auto|automatic|automatically)$/)))) && !p.own('remove') && !(p.own('add') && p.word(/^effect$/)) && (() => {
     for (const t of p.ts) if (/^auto/.test(t.w)) t.unknown = false;
     if (p.word(/^a reel$/) && !p.own('best') && p.own('make') && p.ts.some((t) => /^(it|this|into|for|video)$/.test(t.w) || t.c.has('video'))) return ask('A reel can mean two things here.', [{ label: 'Tall shape, 9:16', say: 'make it 9:16' }, { label: 'Pick the best moments for me', say: 'make an automatic reel' }]);
     const w = p.when, s = w.dur ?? w.to; return { do: 'reel', ...(s ? { seconds: s } : {}), ...(p.own('no') || p.word(/^without/) ? { music: false } : {}) } as Op;

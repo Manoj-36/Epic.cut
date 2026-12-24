@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { ALSO, EFFECTS, OWN_LABELS, OWN_TONES } from '../src/core/catalog.ts';
 import { STAGE_FX, needOf } from '../src/core/wear.ts';
 import { detailsOf, pairsOf } from '../src/engine/details.ts';
+import { understand } from '../src/ai/commands/understand.ts';
 import { fxSource } from '../src/engine/shaders.ts';
 import { ROTO } from '../src/engine/shaders.roto.ts';
 /** Bright squares on dark grey: x, y, side, in cells. */
@@ -23,5 +24,9 @@ describe('staged effects', () => {
   it('joins only details that lie a fifth to a third of the height apart', () => {
     const o = boxes(pairsOf(detailsOf(pic(64, 48, [[10, 10, 5], [23, 12, 4], [56, 40, 3]]), 64, 48), 64 / 48)); expect(o).toHaveLength(2);
     const l = Math.hypot(((o[0][0] + o[0][2] - o[1][0] - o[1][2]) / 2) * (64 / 48), (o[0][1] + o[0][3] - o[1][1] - o[1][3]) / 2); expect(l).toBeGreaterThan(0.2); expect(l).toBeLessThan(0.36);
+  });
+  it('typed orders find them by name and by everyday words', () => {
+    const F = { clips: 3, sel: 'video' as const, music: false, captions: false, text: false } as never, say = { 'add the on plain ground effect': 'plainground', 'add guidelines': 'measured', 'add the measured up effect': 'measured', 'add image in a box': 'closeupbox', 'add the tracking boxes effect': 'detailboxes', 'add the tracking effect': 'detailboxes', 'add the red box highlights effect': 'detailloops', 'add linked details': 'detailloops', 'add the roto silhouette effect': 'whitefigure', 'add the half a world effect': 'halfworld', 'add the object reveal effect': 'oneafterother', 'add object pop': 'quickposes', 'add the rotoscope effect': 'lightdisc' };
+    const wrong = Object.entries(say).map(([s, id]) => { const p = understand(s, F), o = p.steps[0]?.op; return o?.do === 'effect' && o.id === id ? '' : `${s}: ${JSON.stringify(o ?? p.ask)}`.slice(0, 200); }).filter(Boolean); expect(wrong).toEqual([]);
   });
 });
