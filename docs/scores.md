@@ -31,6 +31,7 @@ The rule for every feature: tested on one of the owner's own videos, **90% is th
 | Cuts found | **94.5 and 96.8** | reel 1 and reel 2 | |
 | Transitions found | **96.4 and 93.8** | reel 1 and reel 2 | |
 | Cut out: outline right within 3 pixels | **96** | his clip, 11 pictures checked by hand; model run outside the browser | Arms out, stick, legs crossing. The stick's thin end fades for a moment |
+| Cut out, the faster way as it runs in the app, most pictures carried between looks | **90.0** (before 90.0) | his clip, nine moments checked by hand; the app's own code run outside the browser | Below 90 at 32 s (74.4), just after the camera swings fast, 0 s (84.9), the left hand, 12 s (85.6, before 90.9), ground beside a calf, and 28 s (88.3) |
 
 ## No score yet
 

@@ -261,7 +261,7 @@ const PHONE = /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent) || navigat
 let helpers = (navigator.hardwareConcurrency || 2) >= 4;
 const apart = async (read: (n: string) => Promise<Uint8Array>): Promise<Cutout | null> => {
   if (!helpers) return null; let end = () => {};
-  try { const f = farRuntime(() => new Worker(new URL('./sideworker.ts', import.meta.url), { type: 'module' }), base, PHONE || navigator.hardwareConcurrency < 6 ? 1 : 2); end = f.end; return await Cutout.create(f.ort, read, { executionProviders: ['wasm'] }, 7); } catch (e) { end(); helpers = false; console.info('cut-out stays in one worker:', String(e).slice(0, 200)); return null; }
+  try { const f = farRuntime(() => new Worker(new URL('./sideworker.ts', import.meta.url), { type: 'module' }), base, PHONE || navigator.hardwareConcurrency < 6 ? 1 : 2); end = f.end; return await Cutout.create(f.ort, read, { executionProviders: ['wasm'] }, 4); } catch (e) { end(); helpers = false; console.info('cut-out stays in one worker:', String(e).slice(0, 200)); return null; }
 };
 const shelfOf = () => new Shelf(base, 'epic-cutout-2', 'models/cutout');
 let knife: { size: CutSize; t: Promise<Knife> } | null = null, graphics: Promise<{ half: boolean } | null> | null = null;
@@ -276,7 +276,7 @@ const cutter = (size: Exclude<CutSize, 0>, id: number) => {
     const make = async () => { await get([named(eye), ...list.sizes[size]]); return onGraphics(shelf, read(eye)); };
     let chip = gpu ? await noted(key) : 'wasm', k: Cutout | null = null, far = false;
     if (chip === 'webgpu') try { k = await make(); } catch { chip = 'wasm'; void note(key, 'wasm'); }
-    if (!k) { await get([named('encoder.onnx'), ...list.sizes[size]]); k = await apart(read('encoder.onnx')); far = !!k; k ??= await Cutout.create(await engine(), read('encoder.onnx'), { executionProviders: ['wasm'] }, 7); } // seven earlier pictures in mind, as on the graphics chip: with four a quick calf took in ground (docs/cutout.md)
+    if (!k) { await get([named('encoder.onnx'), ...list.sizes[size]]); k = await apart(read('encoder.onnx')); far = !!k; k ??= await Cutout.create(await engine(), read('encoder.onnx'), { executionProviders: ['wasm'] }, 4); } // four earlier pictures in mind instead of seven: a processor spends most of its time on them
     return { size, k, far, ran: { model: 'EdgeTAM', size, on: chip ?? 'wasm' }, id: key, chip, make };
   })();
   t.catch(() => { knife = null; }); knife = { size, t }; work = null; return t;

@@ -59,14 +59,24 @@ The pictures between two looks change nothing that comes later, so with helpers 
 
 **Tried for speed, 23 December, and left out.** On twelve seconds of the hard clip, outline within 3 pixels at the checked moments: 7 looks a second 92.2; two or three with the rest carried 83.9 to 89.6; looks between them with the small decoder only, led by the carried outline, 88.7 to 93.6, but on the stretch with arms stretched out 4 points less than full looks. Fewer looks need a better way of carrying outlines first: ground that was hidden behind the thing leaves a trail.
 
-**Quality, 24 December.** Outline within 3 pixels at nine hand-checked moments of the hard clip, main before and this version with helpers: 0 to 12.4 s 92.2 and 90.9; 24 to 32.4 s 88.5 and 89.6; all nine 90.1 and 90.1.
+**Quality, 24 December.** Outline within 3 pixels at nine hand-checked moments of the hard clip, both from the same starting frames: main before, and this version with helpers. All nine: 90.0 before and 90.0 now.
 
 | moment, s | 0 | 4 | 8 | 12 | 24 | 26 | 28 | 30 | 32 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| before | 84.7 | 93.6 | 99.7 | 90.9 | 94.9 | 97.2 | 88.3 | 93.1 | 68.8 |
-| now | 84.9 | 94.6 | 98.3 | 85.6 | 94.9 | 96.0 | 88.3 | 93.6 | 75.1 |
+| before | 84.7 | 93.6 | 99.7 | 90.9 | 94.9 | 95.4 | 88.4 | 93.5 | 68.8 |
+| now | 84.9 | 94.6 | 98.3 | 85.6 | 94.9 | 95.4 | 88.3 | 93.6 | 74.4 |
 
-At 12 s the model itself takes a strip of ground beside a quickly moving calf into both looks around that moment, so nothing notices it; with the looks placed a little differently (one worker, a look one picture away) the same moment scored 94.4. One moment moves by up to ten points with the place of the looks: judge several stretches. Against an outline for which every picture was looked at (0 to 4.7 s, 71 pictures) the mean is 94.5 before and 96.6 now, the worst twentieth 88.8 and 91.5. That outline was made by the new code, which favours it a little.
+**The moment at 12 s is still 5 points below, and is not solved.** One of the looks beside it (0.03 s earlier) takes in ground between the legs and beside a quickly moving calf. When the model looks at the very picture it scores 94.2. It depends on which pictures are looked at: with the same settings and other starting frames 12 s scored 90.4 and 90.4, with one worker 94.4.
+
+Tried for it on 24 December and left out:
+
+- Seven earlier pictures in mind and not four: 91.2 at 12 s, all nine 90.6. But the look had only landed on that picture; from two other starting frames 12 s fell from 90.4 to 84.4 and 85.5. It costs about 13% more work.
+- Outlines blended by how certain the model was of each cell: 12 s 87.8, but 28 s 86.8 and 32 s 73.6.
+- Both neighbours outvote a look: nearly nothing qualifies, because such ground has just come out from behind the leg.
+- Unsure cells decided by colour: 2 to 19 points worse. A tighter window, a second pass, another threshold: no gain.
+- Looking also at the middle of every gap of three pictures or more, with the blending above: 0 to 12.4 s 93.5 and not 90.9 (0 s 91.5, 12 s 89.6), for 165 looks and not 117. This is the only one that helped by more than luck; 24 to 32.4 s was not run. The outlines on both sides of the 12 s gap agree with each other, so no measure of doubt tried here asks for that look by itself.
+
+Against an outline for which every picture was looked at (0 to 4.7 s, 71 pictures) the mean is 94.5 before and 96.6 now, the worst twentieth 88.8 and 91.5. That outline was made by the new code, which favours it a little.
 
 **The first outline.** The model is loaded while the person finder still looks. A frame no longer costs a look at the whole picture first.
 
