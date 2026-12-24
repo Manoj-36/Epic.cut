@@ -204,7 +204,7 @@ const track = async (m: Extract<ToTrack, { type: 'track' }>): Promise<{ found: F
           if (p.i !== from || to >= from) tick();
         }
       };
-      if (here.length > 1 || m.effort.side < 480 || !await ends(here[0], a, e, spots(here[0]), l)) { await go(here[0].i, e); if (here[0].i > a) await go(here[0].i, a); }
+      if (here.length > 1 || m.effort.side < 480 || !await ends(here[0], a, e, spots(here[0]), l)) { total = Math.max(total, done + s.use.filter((i) => i >= a && i <= e).length); await go(here[0].i, e); if (here[0].i > a) await go(here[0].i, a); }
       add(k, a, { point: l[0].map((p, i): Spot | null => { if (!p) return null; const q = n > 1 ? l[1][i] : null; if (n > 1 && !q) return null; if (!q) return [p.x, p.y, z * p.k, z * p.k, p.turn]; const d = Math.max(4, Math.hypot(q.x - p.x, q.y - p.y)); return [(p.x + q.x) / 2, (p.y + q.y) / 2, d, d, Math.atan2(q.y - p.y, q.x - p.x)]; }) });
     }
     return { found: { what: m.what, t: s.t, shots, people, crowds, weak, ...(pair ? { pair } : {}) }, ms: done > n0 + 3 && t0 ? (performance.now() - t0) / (done - n0) : 0 };

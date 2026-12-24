@@ -106,11 +106,13 @@ export const heldEnd = (l: ({ s: Strip; hold: Hold | null } | null)[], pace: num
 };
 
 /** The other end, that no hand is near: grass and shade cover it for moments and look like more of it, so it is chosen through all pictures too, but no gap is bridged. */
-export const freeEnd = (l: (Strip | null)[], pace: number, mark?: [number, number], o = { level: 0.5, move: 0.12, free: 5, own: 0.6 }): ([number, number] | null)[] => {
+export const freeEnd = (l: (Strip | null)[], pace: number, mark?: [number, number], o = { mid: 0.6, move: 0.12, free: 5 }): ([number, number] | null)[] => {
   const N = IN + OUT + 1, w = Math.min(1, pace * 15), out: ([number, number] | null)[] = l.map(() => null), at = (s: Strip, n: number): [number, number] => { const k = (n - IN) * CELL, d = s.side[n]; return [s.x + s.ux * k - s.uy * d, s.y + s.uy * k + s.ux * d]; };
+  // How much its own cells look like it, and how much the ground far beyond the end does, over the whole clip: the line is drawn between the two.
+  const mean = (q: (Strip | null)[], from: number, to: number) => { let a = 0, c = 0; for (const s of q) if (s) for (let n = from; n < to; n++) { a += s.is[n]; c++; } return c ? a / c : 0; }, inner = mean(l, IN - 20, IN - 6), floor = Math.min(inner * 0.8, mean(l, N - 25, N));
   let cost: number[] | null = null, was: [number, number][] = [], ago = 0; const back: { i: number; from: Uint8Array }[] = [];
   for (const [i, s] of l.entries()) {
-    ago += pace; if (!s) continue; const here = Array.from({ length: N }, (_, n) => at(s, n)), now: number[] = [], from = new Uint8Array(N), dt = Math.max(1, ago * 15); let on = 0, m0 = 0, c0 = 0; for (let n = 0; n < IN - 8; n++) if (s.is[n] || c0) { m0 += s.is[n]; c0++; } const level = Math.max(0.2, o.level + o.own * ((c0 ? m0 / c0 : 0.8) - 0.8));
+    ago += pace; if (!s) continue; const here = Array.from({ length: N }, (_, n) => at(s, n)), now: number[] = [], from = new Uint8Array(N), dt = Math.max(1, ago * 15); let on = 0; const level = floor + o.mid * (inner - floor);
     for (let n = 0; n < N; n++) {
       on += s.is[n] - level; let v = on; if (!i && mark) v -= Math.min(10, Math.max(0, Math.hypot(here[n][0] - mark[0], here[n][1] - mark[1]) - 8) * 0.3);
       let b = 0; if (cost) { b = Infinity; for (let m = 0; m < N; m++) { const c = cost[m] + Math.min(10, o.move * Math.max(0, Math.hypot(here[n][0] - was[m][0], here[n][1] - was[m][1]) - o.free * dt)) / Math.sqrt(dt); if (c < b) { b = c; from[n] = m; } } } now.push(b - v * w);
