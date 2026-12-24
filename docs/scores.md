@@ -1,6 +1,6 @@
 # Score sheet
 
-The rule for every feature: tested on one of the owner's own videos, **90% is the minimum, 95% the target**. Below 90 it goes back into work and stays marked here. A measure is written down before tuning and is never softened. Weakest first. State of 24 December 2026 for Kannada captions, 23 December for the rest.
+The rule for every feature: tested on one of the owner's own videos, **90% is the minimum, 95% the target**. Below 90 it goes back into work and stays marked here. A measure is written down before tuning and is never softened. Weakest first. State of 24 December 2026.
 
 "His clip" is the 32 s hiking clip, "reel 1" the 22.5 s one, "reel 2" the 39 s one full of words. All three stay outside this repository. **Nothing here has been measured on a real phone.** Everything ran on the build computer in Chrome, partly dressed as an iPhone.
 
@@ -10,7 +10,7 @@ The rule for every feature: tested on one of the owner's own videos, **90% is th
 | --- | --- | --- | --- |
 | Template from a video, reel 2, all parts | **82.9** without the comparison picture by picture (78.2 before, 59 on 23 December in the morning) | reel 2, hand-checked list ([how](template-score.md)) | Make a template from a clip with many quick words and count the missing ones |
 | Its text: timing 76, place 73, look 78, words 86 | **73 to 86** | reel 2; on [practice videos](practice-videos.md) it never learned from: 87, 88, 83, 93 | Open All texts and compare with the video |
-| Match edit | building alone, with a known recipe: **100** (34 made recipes: 99.9, lowest 95.8). Study and building together: **77 to 84**, because what the study misses cannot be built ([how](copy-an-edit.md)) | practice videos with a known recipe. Ran through on reel 1 too: 28 cuts, 3 transitions, 14 texts, not scored there | Match edit from a reel with a few clear texts, then look what is missing |
+| Match edit | building alone, with a known recipe: **100** (34 made recipes: 99.9, lowest 95.8). Study and building together: **85 to 90** (89.8 and 85.5 on two sets of videos it never learned from, 89.1 on the set it was tuned on; 77 to 84 before), because what the study misses cannot be built ([how](copy-an-edit.md)) | practice videos with a known recipe. Ran through on reel 1 too: 28 cuts, 3 transitions, 14 texts, not scored there | Match edit from a reel with a few clear texts, then look what is missing |
 | Its drawn circles and underlines | **52** (33 on practice videos it never learned from, 20 before) | reel 2 | Look whether each drawn line comes back |
 | Custom point on both ends of the stick | **0**: lost within a second or two | his clip | Use Object on the stick instead, then Lower end |
 | Ends of the stick, through Object | top above the hand **79** (42 before; within 36 points: 73), lower end **77**, within 48 of 720 points. The numbers for the top were tuned on this same clip. At 3 of 33 moments the stick is not found at all | his clip, 33 checked moments | Mark the stick with Object, attach something to Upper end |
@@ -22,6 +22,9 @@ The rule for every feature: tested on one of the owner's own videos, **90% is th
 | Captions, Malayalam | **78** | the same | the same |
 | Captions, Hindi | **79** | the same | the same |
 | Template from a video, reel 1: look of the text 80, timing 83, place 87, picture by picture 89 | **80 to 89** | reel 1 | The fastest cuts lose their blur; one cut at 4.0 s is missing |
+
+| Podcast folder edit: clocks that run apart | **42 to 69** on recordings of a few minutes, 100 on five hours, where it matters | made-up podcasts with a known truth ([how](podcast-mode.md)) | Line up two phones that recorded for an hour, listen at the end |
+| Podcast folder edit: where talk starts and ends | **87 to 100** | the same | Look for a cut-off first word |
 
 ## 90 and above
 
@@ -37,6 +40,12 @@ The rule for every feature: tested on one of the owner's own videos, **90% is th
 | New transitions, first batch | **94**: 16 of 17. Below: Morph, whose middle is a muddle when the two pictures have nothing in common | the same | Morph between two faces, then between two unlike pictures |
 | New picture animations, first batch | **100**: 15 of 15 | the same | |
 | New text animations, first batch | **93**: 13 of 14. Below: Echo rows, whose outlines run through the words for a moment | the same | |
+| Effects and transitions from three explaining videos (24 December, 34 looks) | every one **90 or more**: 28 at 100, Close-up box, Close-up dash and Colour frame 91, Detail boxes and Row of details 92, Melting side 90 ([list and rule](effects-from-videos.md)) | made-up projects with public test pictures and a drawn figure, as a strong device and an iPhone | Tell which look cheap |
+| Close-up of a clip | **93** | the same | Close-up on a face, then look whether it stays sharp |
+| Match the shots, two or a run | **100** | drawn figure and public pictures with a known place | Three shots of one person from different distances |
+| 3D space, made-up walk | **100** of the pictures within 6 of 720 points | a walk through a drawn scene with a known camera, as a strong device and an iPhone ([how](3d-space.md)) | |
+| 3D space, his clip | **94** of the moments; **86** when only the moments marked by hand count | his clip | A title on the ground, walk past it |
+| Podcast folder edit: lining up 99 to 100, silences 99, the right person 95.5 to 99.8, short shots 100, length 100, whole sentences 97.6 to 99.6 | **95 and more** | made-up podcasts with a known truth, **not a real one yet** | A folder with two phones and one microphone |
 
 ## No score yet
 
@@ -54,4 +63,4 @@ Works in our own tests, but not scored on his videos. Counts as not done.
 | Typed edits | understands 80 kinds of order | Type "cut the silent parts" |
 | Paste a link | opens Instagram, the person downloads there | |
 | Files kept on the device | tests pass since 23 December, lost on his iPhone before | Close the page, open it an hour later |
-| Podcast mode, phone apps, landing page | not on the page yet | |
+| Podcast intro and live, phone apps, landing page | not on the page yet | |
