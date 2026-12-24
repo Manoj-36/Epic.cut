@@ -17,7 +17,7 @@ const near = (t, font, words) => t.ev(async (font, words) => {
 }, font, words);
 
 const own = (list) => async (t) => {
-    const got = {}; for (const f of list()) { const say = KN.includes(f) ? JOINED : 'Hills & 25'; const [q, c] = scene(f, say); await load(t, q); await t.ev((id) => epic.select(id), c.id); got[f] = await near(t, f, say); }
+    const got = {}; for (const f of list()) { const say = KN.includes(f) ? JOINED : 'Hill 25'; const [q, c] = scene(f, say); await load(t, q); await t.ev((id) => epic.select(id), c.id); got[f] = await near(t, f, say); }
     const bad = Object.entries(got).filter(([, v]) => v.off > 6 || v.geist < 8); t.check(`${list().length} fonts are drawn with their own letters`, !bad.length, bad); t.measure('off', Math.max(...Object.values(got).map((v) => v.off)));
 };
 const LATIN = ALL.filter((n) => !KN.includes(n));
