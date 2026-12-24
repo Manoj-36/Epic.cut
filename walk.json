@@ -1,0 +1,206 @@
+[
+ {
+  "id": "99-phone/what",
+  "device": "iphone-17-a",
+  "checks": [],
+  "measures": {
+   "phone": {
+    "w": 402,
+    "h": 714,
+    "dpr": 3,
+    "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1",
+    "hc": 4,
+    "mem": 0,
+    "touch": true,
+    "cpu": 1,
+    "cores": 0,
+    "phone": true
+   },
+   "boot ms": 11977,
+   "can": {
+    "VideoDecoder": true,
+    "VideoEncoder": true,
+    "AudioDecoder": true,
+    "AudioEncoder": true,
+    "ImageDecoder": false,
+    "OffscreenCanvas": true,
+    "showSaveFilePicker": false,
+    "SharedArrayBuffer": false,
+    "Translator": false,
+    "secure": true,
+    "webgpu": false,
+    "h264 in": true,
+    "h264 out": true,
+    "hevc in": true,
+    "hevc out": true,
+    "vp9 in": true,
+    "vp9 out": true,
+    "av1 in": false,
+    "av1 out": false,
+    "writable": true,
+    "quotaMB": 41232
+   }
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 43.581
+ },
+ {
+  "id": "99-phone/keeping",
+  "device": "iphone-17-a",
+  "checks": [
+   {
+    "name": "a text in the database can be kept",
+    "ok": true,
+    "detail": "works"
+   },
+   {
+    "name": "a picture in the database can be kept",
+    "ok": true,
+    "detail": "works"
+   },
+   {
+    "name": "a list of numbers in the database can be kept",
+    "ok": true,
+    "detail": "works"
+   },
+   {
+    "name": "a file can be kept",
+    "ok": true,
+    "detail": "works"
+   },
+   {
+    "name": "cache can be kept",
+    "ok": true,
+    "detail": "works"
+   },
+   {
+    "name": "the app keeps a project",
+    "ok": true,
+    "detail": [
+     "Saved on this device",
+     [],
+     true
+    ]
+   }
+  ],
+  "measures": {
+   "keeping": {
+    "a text in the database": "works",
+    "a picture in the database": "works",
+    "a list of numbers in the database": "works",
+    "a file": "works",
+    "cache": "works"
+   },
+   "what the app says": [
+    "Saved on this device",
+    [],
+    true
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 16.739
+ },
+ {
+  "id": "99-phone/walk",
+  "device": "iphone-17-a",
+  "checks": [
+   {
+    "name": "the first screen is not wider than the phone",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "the preview shows the video",
+    "ok": true,
+    "detail": 2421
+   },
+   {
+    "name": "the picture shows",
+    "ok": true,
+    "detail": {
+     "mean": 40.84385590278187,
+     "sd": 67.77822843216434,
+     "cell": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      121,
+      116,
+      0,
+      120,
+      124,
+      122,
+      116,
+      133,
+      237,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "Play plays",
+    "ok": true,
+    "detail": [
+     true,
+     3.5552499999999996
+    ]
+   },
+   {
+    "name": "Split makes two",
+    "ok": true,
+    "detail": 3
+   },
+   {
+    "name": "Text opens a sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Text is not wider than its sheet",
+    "ok": true,
+    "detail": 0
+   }
+  ],
+  "measures": {
+   "ms to the editor with two videos": 1588,
+   "ms until the preview shows after adding": 2421,
+   "canvases": [
+    [
+     "view",
+     171,
+     304,
+     343,
+     609
+    ],
+    [
+     "",
+     762,
+     236,
+     1524,
+     471
+    ]
+   ],
+   "ms until 0.4 s has played": 1490
+  },
+  "state": "FAIL",
+  "why": "no answer from the phone in 170 s: script",
+  "console": [],
+  "seconds": 560.661
+ }
+]

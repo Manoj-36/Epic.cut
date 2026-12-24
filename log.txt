@@ -1,0 +1,11 @@
+    Safari did not start: fetch failed
+    Safari did not start: fetch failed
+    Safari did not start: : session not created Could not create a session: The session timed out while connecting to a Safari instance. The following asynchronous operation timed out: Request creation of a new automation session
+pass 99-phone/what (iphone-17-a, 43.6s)
+     {"phone":{"w":402,"h":714,"dpr":3,"ua":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1","hc":4,"mem":0,"touch":true,"cpu":1,"cores":0,"phone":true},"boot ms":11977,"can":{"VideoDecoder":true,"VideoEncoder":true,"AudioDecoder":true,"AudioEncoder":true,"ImageDecoder":false,"OffscreenCanvas":true,"showSaveFilePicker":false,"SharedArrayBuffer":false,"Translator":false,"secure":true,"webgpu":false,"h264 in":true,"h264 out":true,"hevc in":true,"hevc out":true,"vp9 in":true,"vp9 out":true,"av1 in":false,"av1 out":false,"writable":true,"quotaMB":41232}}
+pass 99-phone/keeping (iphone-17-a, 16.7s)
+     {"keeping":{"a text in the database":"works","a picture in the database":"works","a list of numbers in the database":"works","a file":"works","cache":"works"},"what the app says":["Saved on this device",[],true]}
+FAIL 99-phone/walk (iphone-17-a, 560.7s) no answer from the phone in 170 s: script
+     {"ms to the editor with two videos":1588,"ms until the preview shows after adding":2421,"canvases":[["view",171,304,343,609],["",762,236,1524,471]],"ms until 0.4 s has played":1490}
+
+2 passed, 1 failed, 0 skipped on iphone-17-a
