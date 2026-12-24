@@ -27,6 +27,23 @@ node tests/practice/run.mjs FOLDER '^held' --url=...  # the exam
 
 About 47 seconds of work for each video of 8 to 12 seconds on the build computer, 39 before.
 
+## Scores on 24 December
+
+The exam only. The practice set was used for single checks, not scored again as a whole.
+
+| Part | Exam before | Exam now |
+| --- | --- | --- |
+| Words | 93.7 | **92.6**, lower |
+| Text timing | 84.9 | 87.0 |
+| Text place and size | 86.4 | 87.7 |
+| Text look | 81.0 | 83.4 |
+| Cuts, transitions | 94.4, 94.4 | 94.4, 94.4 |
+| Layers (one video) | 0 | 0 |
+| Drawn lines (two videos) | 20 | 33.3 |
+| Mean of the parts | 69.4 | 71.6 |
+
+Words fell on three of the eight videos, on one of them, `held-5`, from 97.6 to 82.8. Why was not looked into, because the exam must not be learned from: the same fault has to be found on the practice set.
+
 ## Is it worth training a model on them?
 
 Not on this computer, and not yet needed. In single pictures the readers already get 88 to 93% of the words right; what was lost was lost afterwards, when the pictures were joined into words with a beginning and an end. So the practice videos were used to put that right, by rule and by measure, and that gave the gain above. Training was measured: a small line reader (2.5 million weights) needs 1.2 seconds for a step of 32 lines on two of the four cores, so one pass over two million lines takes about 0.8 days, and several passes are usual. That is two to four days for each attempt, with nothing else running, to win a few points at most.

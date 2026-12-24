@@ -4,18 +4,19 @@
 import { tidy as settle, unlike, stitch } from './tidy.ts';
 import { allFonts } from '../../engine/fonts.ts';
 import type { Line } from './detect.ts';
-import { type Look, type Yuv, dimOf, lookOf } from './look.ts';
+import { type Look, type Yuv, dimOf, inkIn, lookOf, plainLook, truest } from './look.ts';
 import { layoutText } from '../../engine/text.ts';
 import { type Clip, DEFAULT_TEXT, type TextStyle } from '../../core/model.ts';
 import { type Ink, MAP, Mover, type Seen as Shown, clipOf, seenIn } from './moves.ts';
 import { Lexicon } from './lexicon.ts';
 import { type Nets, helpers, openNets } from './nets.ts';
-import { type Box, type Crop, type Frame, type Patch, cropOf, cut, distance, frameOf, hex, inkBox, median } from './pixels.ts';
+import { type Box, type Crop, type Frame, type Patch, cropOf, cut, distance, frameOf, hex, inkBox, median, yuvOf } from './pixels.ts';
 import { Reader, type Reading } from './read.ts';
-import { type Seen as Seen1, type Spell, joinWords } from './join.ts';
-import { type Glance, type Sight, type Still, glances } from './glance.ts';
+import { type Seen as Seen1, type Spell, inPart, joinWords } from './join.ts';
+import { type Glance, type Sight, type Still, glances, spot } from './glance.ts';
+import { loneSigns, loneText } from './glyph.ts';
 import { type Print, printSpans, readPrint, settlePrint } from './print.ts';
-import { EVERY, type FontFit, fontsOf, inkOf, matchOf, slantOf, styleOf } from './style.ts';
+import { EVERY, type FontFit, fontsOf, heftOf, inkOf, matchOf, slantOf, styleOf } from './style.ts';
 import { caps, kin, plain, signsOf } from './words.ts';
 import type { FoundText, Picture, TextOptions } from './types.ts';
 
@@ -169,8 +170,8 @@ export class TextStudy {
       for (let i = 0; i < k; i++) { const Y = c.d[i], U = c.d[k + i] - 128, V = c.d[2 * k + i] - 128; x[i] = v(Y + 1.772 * U); x[k + i] = v(Y - 0.344 * U - 0.714 * V); x[2 * k + i] = v(Y + 1.402 * V); }
       return pair.latin(x, w);
     };
-    const W = Math.round(Math.min(960, Math.sqrt(300000 / (F[0].h / F[0].w))) / 2) * 2, fine = this.slow ? 1 / 8 : 1 / 10, sights: Seen1[] = [], stills: Still[] = [], times: number[] = []; let last: Frame | null = null, was: Seen1[] = [], kept: { l: Line; c: Patch; s: Seen1 }[] = [], print: { t: number; s: Seen1[] } = { t: -1, s: [] };
-    const plan = [...wide.map((q) => [...q, fine]), ...rest.map((q) => [...q, 0.2])].sort((p, q) => p[0] - q[0]).sort((p, q) => p[0] - q[0]).flatMap(([a, z, step]) => { const o: { t: number; step: number }[] = []; for (let n = Math.ceil(a / step); n * step < z; n++) o.push({ t: n * step, step }); return o; });
+    const W = Math.round(Math.min(960, Math.sqrt(300000 / (F[0].h / F[0].w))) / 2) * 2, fine = this.slow ? 1 / 8 : 1 / 10, sights: Seen1[] = [], stills: Still[] = [], times: number[] = []; let last: Frame | null = null, was: Seen1[] = [], kept: { l: Line; c: Patch; s: Seen1 }[] = [], print: { t: number; s: Seen1[] } = { t: -1, s: [] }, lone: { s: Seen1; pic: Still; seen: Seen1[] }[] = [];
+    const plan = [...wide.map((q) => [...q, fine]), ...rest.map(([a, z]) => [Math.max(0, a - 0.3), Math.min(this.o.duration, z + 0.3), 0.2])].sort((p, q) => p[0] - q[0]).sort((p, q) => p[0] - q[0]).flatMap(([a, z, step]) => { const o: { t: number; step: number }[] = []; for (let n = Math.ceil(a / step); n * step < z; n++) o.push({ t: n * step, step }); return o; }).sort((p, q) => p.t - q.t).filter((q, i, l) => !i || q.t - l[i - 1].t > 0.045 || q.step < l[i - 1].step - 0.01).filter((q, i, l) => i === l.length - 1 || l[i + 1].t - q.t > 0.045);
     const D = this.dict!, cost = new Map<string, number>();
     // The next picture is fetched while this one is being read.
     const fetch = (k: number) => (k < plan.length ? this.alone(async () => { const p = await more(plan[k].t + 0.002, W); return p && frameOf(p, plan[k].t); }) : Promise.resolve(null)); let ahead = fetch(0);
@@ -196,6 +197,10 @@ export class TextStudy {
       if (second.size) { const worth = (q: Seen1) => { let k = cost.get(q.text); if (k === undefined) cost.set(q.text, (k = plain(q.text).length * (0.4 + 0.6 * D.spell(signsOf(q.text, q.at, q.each, null)).known))); return k * q.conf ** 2; }, box = (q: Seen1) => ({ cx: q.x, cy: q.y, w: q.w, h: q.h }) as Line, left = new Set(was);
         for (const q of second) { if (!left.has(q)) continue; const mine = [q], theirs: Seen1[] = []; for (let more = true; more;) { more = false; for (const o of left) { if (mine.includes(o) || theirs.includes(o)) continue; if ((second.has(o) ? theirs : mine).some((m) => share(box(m), box(o)) > 0.3)) { (second.has(o) ? mine : theirs).push(o); more = true; } } } if (!theirs.length) continue; const sum = (l: Seen1[]) => l.reduce((n, o) => n + worth(o), 0); for (const o of sum(mine) > sum(theirs) * 1.05 ? theirs : mine) left.delete(o); }
         was = was.filter((q) => left.has(q)); }
+      // A lone letter or digit, which neither finder sees: it counts once it has stood for three pictures.
+      const small = stills[stills.length - 1], before = stills[stills.length - 2], free = (q: Sight) => !was.some((o) => o.conf > 0.6 && Math.abs(o.x - q.x) < (o.w + q.w) * 0.4 && Math.abs(o.y - q.y) < (o.h + q.h) * 0.4);
+      lone = lone.flatMap((l) => { const o = spot(l.pic, l.s, small, l.seen[l.seen.length - 1], 0.72); if (!o || !free(o)) return []; const s = { ...l.s, ...o, text: l.s.text, conf: l.s.conf }; l.seen.push(s); if (l.seen.length === 3) sights.push(...l.seen.slice(0, 2)); if (l.seen.length > 2) sights.push(s); return [l]; });
+      if (before && small.t - before.t < 0.15) for (const q of loneSigns(before, small, was.filter((o) => o.conf > 0.6).map((o) => ({ cx: o.x, cy: o.y, w: o.w, h: o.h, a: o.a })))) { const said = await seen(f, { cx: q.cx * f.w, cy: q.cy * f.w, w: q.w * f.w, h: q.h * f.w, a: 0, score: 1 }, 1, 200), text = said.conf > 0.75 ? loneText(said.text, q.parts) : ''; if (text) { const s: Seen1 = { t, x: q.cx, y: q.cy, w: q.w, h: q.h, a: 0, text, conf: Math.max(0.9, said.conf), at: [0.5], each: [said.conf] }; lone.push({ s, pic: small, seen: [s] }); } this.o.log?.('lone', [t, q.cx, q.cy, q.h, said.text, said.conf, text]); }
       if (still) was.push(...still.map((q) => ({ ...q, t }))); else print = { t, s: was.filter((q) => q.h < 0.055) }; kept = now; sights.push(...was);
     }
     log('time', { looked: Math.round(performance.now()) });
@@ -205,7 +210,7 @@ export class TextStudy {
     for (const span of printSpans(sights, fine)) looks.push(...await readPrint(span, fine, async (t) => {
       stop(); const p = await this.alone(() => more(t + 0.002, sharp)); if (!p) return []; const f = frameOf(p, t), { lines } = await nets.find(f, f.w, 0, f.h);
       return Promise.all(lines.filter((l) => l.h > f.w * 0.01 && l.h < f.w * 0.055 && l.w > l.h * 2).map(async (l) => { const said = await Promise.all([1.25, 1.6].map((k) => seen(f, l, k, 2600))); return { at: { t, x: l.cx / f.w, y: l.cy / f.w, w: l.w / f.w, h: l.h / f.w, a: l.a, text: said[1].text, conf: said[1].conf }, said }; }));
-    }, (q) => spell(q), (q) => D.known(q)));
+    }, (q) => spell(q), (q) => D.known(q), (q) => D.prose(q)));
     const prints = settlePrint(looks);
     // A paragraph is there as long as tiny letters stand in its place, also while they are too faint or too covered to be read.
     for (const p of prints) for (const dir of [-1, 1]) for (let edge = dir < 0 ? p.from : p.to; ;) { const t = edge + dir * (fine * 1.01), here = sights.filter((q) => Math.abs(q.t - t) < fine * 0.75 && q.h < p.pitch * 1.4 && Math.abs(q.x - p.x) < p.w / 2 && Math.abs(q.y - p.y) < p.h / 2); if (here.length < Math.max(2, p.lines.length * 0.4) || t < 0 || t > this.o.duration) break; edge = t; if (dir < 0) p.from = t; else p.to = t; }
@@ -214,11 +219,19 @@ export class TextStudy {
     this.notes = this.notes.filter((q) => { const m = /^Small print at (\d+):(\d+)/.exec(q), t = m ? +m[1] * 60 + +m[2] : -9; return !prints.some((p) => t > p.from - 1.2 && t < p.to); });
     if (prints.length) { for (let i = sights.length - 1; i >= 0; i--) { const q = sights[i]; if (prints.some((p) => within(p, q.t, q.t, q.x, q.y, q.h))) sights.splice(i, 1); } for (let i = out.length - 1; i >= 0; i--) { const a = out[i], n = a.text.split('\n').length, r = F[0].h / F[0].w; if (prints.some((p) => within(p, a.start, a.end, a.x, a.y * r, (a.h * r) / n))) out.splice(i, 1); } }
     const split = new Map<string, Spell>(), cuts = (q: Seen1) => { const key = `${q.text}|${q.at.map((v) => v.toFixed(2)).join()}`; let r = split.get(key); if (!r) { const o = D.spell(signsOf(q.text, q.at, q.each, null)); split.set(key, (r = { text: caps(D.polish(o.text)), spaces: o.spaces })); } return r; };
-    const found = joinWords(sights, times, cuts, (s) => D.known(s), stills).filter((g) => !prints.some((p) => Math.min(p.to, g.to) - Math.max(p.from, g.from) > (g.to - g.from) * 0.4 && g.best[0].h < p.pitch * 2.4 && Math.abs(g.best[0].x - p.x) < p.w / 2 && Math.abs(g.best[0].y - p.y) < p.h / 2)).filter((g) => !prints.some((p) => p.from < g.to + 0.3 && p.to > g.from - 0.3 && plain(g.text).length > 10 && p.lines.some((l) => kin(l.text, g.text) > 0.75))), high = F[0].h / F[0].w, lap = (a: FoundText, g: Glance) => Math.min(a.end, g.to) - Math.max(a.start, g.from);
+    log('sights', { sights, times, stills });
+    const found = joinWords(sights, times, cuts, (s) => D.known(s), stills, (s, left) => D.whole(s, left)).filter((g) => !prints.some((p) => Math.min(p.to, g.to) - Math.max(p.from, g.from) > (g.to - g.from) * 0.4 && g.best[0].h < p.pitch * 2.4 && Math.abs(g.best[0].x - p.x) < p.w / 2 && Math.abs(g.best[0].y - p.y) < p.h / 2)).filter((g) => !prints.some((p) => p.from < g.to + 0.3 && p.to > g.from - 0.3 && plain(g.text).length > 10 && p.lines.some((l) => kin(l.text, g.text) > 0.75))), high = F[0].h / F[0].w, lap = (a: FoundText, g: Glance) => Math.min(a.end, g.to) - Math.max(a.start, g.from);
+    // Where the pictures were a fifth of a second apart, the moment a word comes or goes is looked for in between.
+    const shots = new Map<number, Still | null>(stills.map((q) => [q.t, q])), stillAt = async (t: number) => { if (!shots.has(t)) { const p = await this.alone(() => more(t + 0.002, W)); shots.set(t, p ? half(frameOf(p, t)) : null); } return shots.get(t)!; };
+    for (const g of found) for (const dir of [-1, 1]) {
+      stop(); const e = dir < 0 ? g.sights[0] : g.sights[g.sights.length - 1], i = times.indexOf(e.t), next = times[i + dir], own = shots.get(e.t); if (dir > 0 && next === undefined && this.o.duration - e.t < 0.3) g.to = this.o.duration; if (i < 0 || next === undefined || !own || Math.abs(next - e.t) < 0.15 || Math.abs(next - e.t) > 0.25) continue;
+      let here = e.t, gone = next; for (let k = 0; k < 3 && Math.abs(here - gone) > 0.05; k++) { const t = Math.round(((here + gone) / 2) * 30) / 30; if (t === here || t === gone) break; const q = await stillAt(t); if (q && spot(own, e, q, e, 0.8)) here = t; else gone = t; }
+      if (dir < 0) g.from = (here + gone) / 2; else g.to = (here + gone) / 2;
+    }
     log('glances', found.map((g) => `${g.from.toFixed(2)}-${g.to.toFixed(2)} ${g.text} ${g.conf.toFixed(2)} ${g.sights.length}`));
     const close = (a: FoundText, g: Glance) => { const q = g.best[0], at = a.path?.length ? a.path : [{ t: 0, x: a.x, y: a.y }]; return at.some((p) => Math.abs(p.y * high - q.y) < Math.max(a.h * high, q.h) * 0.9 && Math.abs(p.x - q.x) < (a.w + q.w) / 2); };
     // What the calm way found is kept where the words agree; its first and last moment come from here when it stood alone and does not fly in or out.
-    const mates = new Map<FoundText, Glance[]>(), fresh = found.filter((g) => { const l = out.filter((a) => lap(a, g) > Math.min(a.end - a.start, g.to - g.from) * 0.3 && close(a, g) && a.text.split('\n').some((q) => kin(q, g.text) > 0.62 || (plain(q).length > 3 && plain(q).includes(plain(g.text))))); for (const a of l) mates.set(a, [...(mates.get(a) ?? []), g]); return !l.length; });
+    const mates = new Map<FoundText, Glance[]>(), fresh = found.filter((g) => { const l = out.filter((a) => lap(a, g) > Math.min(a.end - a.start, g.to - g.from) * 0.3 && close(a, g) && a.text.split('\n').some((q) => (kin(q, g.text) > 0.62 && (Math.min(plain(q).length, plain(g.text).length) > Math.max(plain(q).length, plain(g.text).length) * 0.55 || inPart(...((plain(q).length < plain(g.text).length ? [q, g.text] : [g.text, q]) as [string, string])) < 0.21)) || /* `than` is not in `everything`, though its letters nearly are */ (plain(q).length > 3 && plain(q).includes(plain(g.text))))); for (const a of l) mates.set(a, [...(mates.get(a) ?? []), g]); return !l.length; });
     // The better reading of each line, whichever way it came.
     const surer = (line: string, l: Glance[]) => { // Of a longer reading only the words that this line holds: a line set in two styles is two texts.
       const n = line.split(' ').length, g = l.flatMap(({ text, conf }) => { const ws = text.split(' '), o = [text]; for (let a = 0; a < ws.length; a++) for (let k = Math.max(1, n - 1); k <= n + 1 && a + k <= ws.length; k++) o.push(ws.slice(a, a + k).join(' ')); return o.map((text) => ({ g: { text, conf }, v: 1 - unlike(line, text) })); }).filter((q) => q.v > 0.72 && q.g.conf > 0.93).sort((p, q) => q.v - p.v || q.g.conf - p.g.conf)[0]?.g; if (!g || g.text === line) return line; const a = D.known(line), b = D.known(g.text), dated = /^\d{1,4}([/.:-]\d{1,4}){1,2}$/.test(g.text); if (plain(g.text) === plain(line)) return dated || D.known(g.text) > D.known(line) + 0.1 ? g.text : line; return b > a + 0.02 || (b > a - 0.02 && g.conf > 0.95 && plain(g.text).length >= plain(line).length) ? g.text : line; };
@@ -239,7 +252,7 @@ export class TextStudy {
     // Everywhere: where the two ways do not say the same words at the same time, the words followed one by one are right.
     const span = (l: Glance[]) => [Math.min(...l.map((g) => g.from)), Math.max(...l.map((g) => g.to))], letters = (q: string) => plain(q).split('').sort().join(''), one = (a: FoundText, l: Glance[]) => { const [from, to] = span(l); return letters(l.map((g) => g.text).join('')) === letters(a.text) && l.every((g) => Math.abs(g.from - from) < 0.15 && Math.abs(g.to - to) < 0.15); };
     // The same letters all along: the way above knows the spaces and the kind of letters better, the pictures know the times.
-    for (const [a, l] of mates) if (!a.path && one(a, l) && [...mates.values()].every((q) => q === l || !q.some((g) => l.includes(g)))) { const [from, to] = span(l); if (Math.abs(a.start - from) > (a.animIn ? 0.45 : 0.12)) { a.start = +from.toFixed(3); a.animIn = ''; } if (Math.abs(a.end - to) > (a.animOut ? 0.45 : 0.12)) { a.end = +to.toFixed(3); a.animOut = ''; } }
+    for (const [a, l] of mates) if (!a.path && one(a, l) && [...mates.values()].every((q) => q === l || !q.some((g) => l.includes(g)))) { const [from, to] = span(l); if (Math.abs(a.start - from) > (a.animIn ? 0.45 : 0.06)) { a.start = +from.toFixed(3); a.animIn = ''; } if (Math.abs(a.end - to) > (a.animOut ? 0.45 : 0.06)) { a.end = +to.toFixed(3); a.animOut = ''; } }
     const agree = (a: FoundText, l: Glance[]) => { const same = one(a, l), [from, to] = span(l); const little = a.h * high / a.text.split('\n').length < 0.035 && unlike(l.filter((g) => g.to - g.from > (a.end - a.start) * 0.4).sort((p, q) => p.best[0].x - q.best[0].x).map((g) => g.text).join(''), a.text) < 0.5; if (little && a.end - a.start > 0.6) return true; return same && Math.abs(a.start - from) < (a.animIn ? 0.45 : 0.15) && Math.abs(a.end - to) < (a.animOut ? 0.45 : 0.15); };
     for (const g of found) if (!fresh.includes(g) && !inTurns(g)) { const l = [...mates].filter(([, q]) => q.includes(g)).map(([a]) => ({ a, v: said(a, g) + Math.max(0, lap(a, g)) / (Math.max(a.end, g.to) - Math.min(a.start, g.from)) })).sort((p, q) => q.v - p.v), a = l[0]?.a; if (!a || a.path || (!(quickOne(g) && g.to - g.from < 1.6 && !(mates.get(a)!.length === 1 && a.end - a.start > 2.5)) && agree(a, mates.get(a)!)) || /[^\x00-\u024f\u2000-\u20ff]/.test(a.text)) continue; led.set(g, a); }
     for (const [a, l] of mates) if (l.length && l.every((g) => led.has(g)) && l.reduce((v, g) => v + plain(g.text).length, 0) > plain(a.text).length * 0.6) { const k = out.indexOf(a); if (k >= 0) out.splice(k, 1); } else for (const g of l) led.delete(g);
@@ -252,6 +265,14 @@ export class TextStudy {
     // Their letters are cut out, measured and matched like any others, at the moments where they were read best.
     const pick = fresh.map((g) => { const l: Sight[] = []; for (const q of g.best) if (l.length < 3 && l.every((o) => Math.abs(o.t - q.t) > fine * 1.5)) l.push(q); return l; }), when = [...new Set(pick.flat().map((q) => q.t))].sort((a, b) => a - b), G: Frame[] = [];
     for (const t of when) { stop(); const p = await this.alone(() => more(t + 0.002, W)); if (p) G.push(frameOf(p, t)); }
+    // Words of one line in different colours are texts of their own.
+    for (let k = fresh.length - 1; k >= 0; k--) {
+      const g = fresh[k], f = pick[k][0] && G.find((q) => Math.abs(q.t - pick[k][0].t) < 1e-6); if (!g.parts || small.has(g) || !f) continue; const W0 = G[0].w, at = (p: Glance, t: number) => p.sights.find((o) => Math.abs(o.t - t) < 1e-6);
+      const own = g.parts.map((p) => { const o = at(p, f.t); return o ? inkIn(around(f, { cx: o.x * W0, cy: o.y * W0, w: o.w * W0, h: o.h * W0, a: o.a }), PAD) : null; }), runs: number[][] = []; if (own.some((c) => !c || c.gap < 90)) continue;
+      for (const i of own.keys()) { const l = runs[runs.length - 1]; if (l && gapOf(own[l[0]]!.ink, own[i]!.ink) < 75) l.push(i); else runs.push([i]); } if (runs.length < 2) continue;
+      const some = runs.map((l): Glance => { const ps = l.map((i) => g.parts![i]), sights = g.sights.flatMap((s) => { const os = ps.map((p) => at(p, s.t)); if (os.some((o) => !o)) return []; const a = os[0]!, z = os[os.length - 1]!, c = Math.cos(a.a), n = Math.sin(a.a), x0 = a.x - (a.w / 2) * c, y0 = a.y - (a.w / 2) * n, x1 = z.x + (z.w / 2) * c, y1 = z.y + (z.w / 2) * n; return [{ ...a, x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: Math.hypot(x1 - x0, y1 - y0), conf: s.conf }]; }); return { text: ps.map((p) => p.text).join(' '), conf: g.conf, from: g.from, to: g.to, sights, best: sights.filter((s) => pick[k].some((o) => Math.abs(o.t - s.t) < 1e-6)) }; });
+      if (some.some((q) => !q.best.length)) continue; fresh.splice(k, 1, ...some); pick.splice(k, 1, ...some.map((q) => q.best)); led.delete(g);
+    }
     const mine = this.frames, [PW, PH] = this.page(); this.frames = G; this.crops.clear();
     try { for (const [k, g] of fresh.entries()) {
       stop(); const at = pick[k].map((q) => G.findIndex((f) => Math.abs(f.t - q.t) < 1e-6)).filter((i) => i >= 0); if (!at.length) continue;
@@ -261,8 +282,13 @@ export class TextStudy {
       let text = g.text; if (good && !block && (plain(s.read.text) === plain(text) ? D.known(s.read.text) >= D.known(text) : s.read.conf > g.conf && D.known(s.read.text) > D.known(text))) text = s.read.text;
       const big = text.replace(/[^\p{L}]/gu, ''), upper = big.length > 1 && big === big.toUpperCase(); let style: Partial<TextStyle>;
       if (good) { style = { ...DEFAULT_TEXT, ...styleOf(s.look, s.font, s.px * up, upper), text }; if (s.look.edge && gapOf(s.look.edge, this.ground(s)) < 60) { style.stroke = 0; } if (g.to - g.from < 1.5) style.shadow = 0; }
-      else if (mate) { style = { ...mate.style, text, size: Math.round(x.h * PW * 0.72) }; }
-      else { style = { ...DEFAULT_TEXT, font: 'Geist', weight: 500, size: Math.round(x.h * PW * 0.72), text, stroke: 0, shadow: 0, bgOn: false }; }
+      else if (mate) { style = { ...mate.style, text, size: Math.round(x.h * PW * 0.72) }; const look = style.font === 'Geist' && !block ? plainLook(around(G[at[0]], b), PAD) : null, heft = look && heftOf(text, look, 0); if (heft && heft.fit > 0.35) style.weight = heft.weight; }
+      else {
+        // The words are known, only their letters could not be told from what is behind them cleanly: colour and weight from what stands out most.
+        const look = plainLook(around(G[at[0]], b), PAD), heft = look && heftOf(text, look); this.o.log?.('plain', [text, g.from, look && hex(...look.tint), heft]);
+        style = { ...DEFAULT_TEXT, font: 'Geist', weight: heft?.weight ?? 500, italic: heft?.italic ?? false, size: Math.round(x.h * PW * 0.72), text, stroke: 0, shadow: 0, bgOn: false, ...(look ? { color: hex(...look.tint) } : {}) };
+      }
+      if (!block && !style.gradient && !style.bgOn && /^#[0-9a-f]{6}$/i.test(style.color ?? '')) { const seen = pick[k].flatMap((o) => { const f = G.find((q) => Math.abs(q.t - o.t) < 1e-6), c = f && inkIn(around(f, { cx: o.x * w, cy: o.y * w, w: o.w * w, h: o.h * w, a: o.a }), PAD); return c ? [c] : []; }), c = truest(yuvOf(style.color!), seen); this.o.log?.('tint', [text, g.from, style.color, hex(...c), seen.map((q) => [hex(...q.ink), hex(...q.ground)].join('/'))]); style.color = hex(...c); }
       const ink = inkOf(style, PW, PH), px = good ? s.ink.cx / w : x.x, py = good ? s.ink.cy / w : x.y; if (!good && ink.w > 0) { const f = Math.max(0.5, Math.min(2, (x.w - x.h * 0.35) * PW / ink.w)); style.size = Math.max(8, Math.round(style.size! * f)); }
       if (block) {
         style = { ...style, text: block.text, align: 'left', stroke: 0, lineHeight: 1.15 }; const one = inkOf({ ...style, text }, PW, PH), k = one.w > 0 ? Math.max(0.5, Math.min(2, ((x.w - x.h * 0.35) * PW) / one.w)) : 1; style.size = Math.max(6, Math.round(style.size! * k)); style.lineHeight = +Math.max(0.6, Math.min(2.5, (block.pitch * PW) / style.size)).toFixed(2); const all = inkOf(style, PW, PH);
@@ -702,7 +728,11 @@ export const likeness = (a: Patch, b: Patch, reach = 2, from = 0, to = 1): numbe
 /** How strong the edges under a box are: blurred and half faded letters have weak ones. */
 const vivid = (f: Frame, b: Box): number => { const h = 28, w = Math.max(12, Math.min(260, Math.round((b.w / b.h) * h))), p = cut(f, b, w, h, false).d; let s = 0; for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x, u = p[i + 1] - p[i - 1], v = p[i + w] - p[i - w]; s += u * u + v * v; } return Math.sqrt(s / (w * h)); };
 /** The grey part of a frame at half its size. */
-const half = (f: Frame): Still => { const w = f.w >> 1, h = f.h >> 1, y = new Uint8Array(w * h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const k = j * 2 * f.w + i * 2; y[j * w + i] = (f.y[k] + f.y[k + 1] + f.y[k + f.w] + f.y[k + f.w + 1]) >> 2; } return { t: f.t, w, h, y }; };
+const half = (f: Frame): Still => { const w = f.w >> 1, h = f.h >> 1, y = new Uint8Array(w * h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const k = j * 2 * f.w + i * 2; y[j * w + i] = (f.y[k] + f.y[k + 1] + f.y[k + f.w] + f.y[k + f.w + 1]) >> 2; }
+  const W = w >> 1, H = h >> 1, N = W * H, c = new Uint8Array(N * 2); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const k = j * 2 * f.uw + i * 2; c[j * W + i] = (f.u[k] + f.u[k + 1] + f.u[k + f.uw] + f.u[k + f.uw + 1]) >> 2; c[N + j * W + i] = (f.v[k] + f.v[k + 1] + f.v[k + f.uw] + f.v[k + f.uw + 1]) >> 2; }
+  return { t: f.t, w, h, y, c }; };
+/** A line cut out with room around it. */
+const around = (f: Frame, b: Box): Patch => cut(f, { ...b, w: b.w + (2 * PAD * b.h) / ROWS, h: b.h * (1 + (2 * PAD) / ROWS) }, Math.min(1100, Math.round((b.w * ROWS) / b.h) + 2 * PAD), ROWS + 2 * PAD);
 /** The two frames' content under one box, small enough to compare quickly. */
 const same = (a: Frame, b: Frame, x: Box, y: Box = x) => { const h = 20, w = Math.max(12, Math.min(200, Math.round((x.w / x.h) * h))); return likeness(cut(a, x, w, h, false), cut(b, { ...x, cx: y.cx, cy: y.cy }, w, h, false)); };
 

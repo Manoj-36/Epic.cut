@@ -256,6 +256,29 @@ const boxOf = (mean: Float32Array, move: Float32Array, text: Uint8Array, w: numb
   return { colour: c, x0: s.x0, y0: s.y0, x1: s.x1, y1: s.y1, round: Math.min(q, Math.sqrt(Math.max(0, miss - 4) / 0.858)) };
 };
 
+/** The two colours of a line whose words are known: what is right around it, and what stands out from that most. */
+export const inkIn = (p: Patch, pad: number): { ink: Yuv; ground: Yuv; gap: number } | null => {
+  const { w, h, d } = p, n = w * h, rim: number[] = [], core: number[] = [], P = (at: number[]): Yuv => [median(at.map((i) => d[i])), median(at.map((i) => d[n + i])), median(at.map((i) => d[2 * n + i]))];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (x >= pad && x < w - pad && y >= pad && y < h - pad) core.push(i); else if (x >= pad * 0.5 && x < w - pad * 0.5 && y >= pad * 0.5 && y < h - pad * 0.5) rim.push(i); }
+  if (!rim.length || core.length < 100) return null; const ground = P(rim), off = core.map((i) => ({ i, v: far(d, n, i, ground) })).sort((a, b) => a.v - b.v), some = off.slice(Math.floor(off.length * 0.86), Math.ceil(off.length * 0.97)).map((q) => q.i); if (!some.length) return null;
+  const ink = P(some); return { ink, ground, gap: gap(ink, ground) };
+};
+/** The letters taken simply as what is not the ground: two colours, no outline, no box. Null where hardly anything stands out. */
+export const plainLook = (p: Patch, pad: number): Look | null => {
+  const two = inkIn(p, pad), { w, h, d } = p, n = w * h; if (!two || two.gap < 45) return null; const { ink, ground, gap: g } = two;
+  const k = [ink[0] - ground[0], (ink[1] - ground[1]) * 2.25, (ink[2] - ground[2]) * 2.25], letters = new Float32Array(n), edge = Math.round(pad * 0.7);
+  for (let y = edge; y < h - edge; y++) for (let x = edge; x < w - edge; x++) { const i = y * w + x; letters[i] = Math.max(0, Math.min(1, (((d[i] - ground[0]) * k[0] + (d[n + i] - ground[1]) * k[1] + (d[2 * n + i] - ground[2]) * k[2]) / (g * g) - 0.2) / 0.6)); }
+  return { w, h, letters, solid: letters, fill: ink, fill2: null, tint: ink, accent: null, hollow: false, edge: null, edgeW: 0, box: null, shadow: 0, shadowColour: [0, 128, 128], score: 0.3 };
+};
+/** The colour of a line that fades, blurs or is covered now and then: that of the moment at which it stood out most. Thin letters mix with what lies behind them; what would soon be white or black without that, is. */
+export const truest = (c: Yuv, seen: { ink: Yuv; ground: Yuv; gap: number }[]): Yuv => {
+  const top = [...seen].sort((a, b) => b.gap - a.gap)[0]; if (!top || top.gap < 45) return c; const g = top.ground, dir = (a: Yuv) => [a[0] - g[0], (a[1] - g[1]) * 1.5, (a[2] - g[2]) * 1.5];
+  // Every look at it says the same, and it is quite another colour: what was measured belonged to its neighbours.
+  const agree = seen.filter((q) => q.gap > 80 && gap(q.ink, top.ink) < 40); if (agree.length > 1 && agree.length === seen.length && gap(top.ink, c) > 70 && gap(c, g) > 40) c = top.ink;
+  const u = dir(c), v = dir(top.ink), U = Math.hypot(...u), V = Math.hypot(...v), same = U > 1 && (u[0] * v[0] + u[1] * v[1] + u[2] * v[2]) / (U * V) > 0.85, best = same && V > U * 1.08 ? top.ink : c, k = ((best[0] > g[0] ? 250 : 14) - g[0]) / (best[0] - g[0]);
+  if (k > 0 && k < 1.6 && Math.hypot(g[1] + (best[1] - g[1]) * k - 128, g[2] + (best[2] - g[2]) * k - 128) < 22) return best[0] > g[0] ? [250, 128, 128] : [14, 128, 128]; return best;
+};
+
 /** The same place with and without the text: how much light is missing close around the letters, against a little further out. NaN if the picture changed too much to say. */
 export const dimOf = (l: Look, on: Patch, off: Patch, pad: number): number => {
   const { w, h } = l, n = w * h, H = h - 2 * pad, lo = new Uint8Array(n); for (let i = 0; i < n; i++) lo[i] = l.solid[i] > 0.4 ? 1 : 0;
