@@ -45,7 +45,7 @@ const sizeOf = (p: Project, c: Clip): [number, number] => {
 const put = (p: Project, c: Clip, pl: Place) => { const [w, h] = sizeOf(p, c); [c.x, c.y] = spot(pl, w, h); delete c.kf.x; delete c.kf.y; };
 /** A value that may have keys: all of them change together. */
 const scaleProp = (c: Clip, k: KfProp, f: (v: number) => number) => { if (c.kf[k]?.length) for (const q of c.kf[k]!) q.v = f(q.v); (c as unknown as Record<string, number>)[k] = f(baseOf(c, k)); };
-const setEffect = (c: Clip, id: string, amount: number) => { if (c.effect !== id) { delete c.effectSpeed; delete c.effectSize; delete c.tones; } c.effect = id; c.effectAmount = clamp(amount, 0, 1); delete c.kf.effectAmount; };
+const setEffect = (c: Clip, id: string, amount: number) => { if (c.effect !== id) { delete c.effectSpeed; delete c.effectSize; delete c.effectLabel; delete c.tones; } c.effect = id; c.effectAmount = clamp(amount, 0, 1); delete c.kf.effectAmount; };
 /** Splits main clips at the ends of a stretch, so that only the pieces inside are changed. */
 const pieces = (p: Project, cs: Clip[], a: number, b: number): Clip[] => {
   const out: Clip[] = [];

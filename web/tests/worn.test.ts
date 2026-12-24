@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { ALSO, EFFECTS } from '../src/core/catalog.ts';
 import type { Path, Spot } from '../src/core/follow.ts';
 import { newClip, sourceTime } from '../src/core/model.ts';
-import { BODY_FX, CLONE_FX, FACE_FX, HAND_FX, KEEPS, ROW, TRAIL, lacks, lies, livecut, needOf, sparks, stretches, wornAt, wornFrom } from '../src/core/wear.ts';
+import { BODY_FX, CLONE_FX, STAGE_FX, FACE_FX, HAND_FX, KEEPS, ROW, TRAIL, lacks, lies, livecut, needOf, sparks, stretches, wornAt, wornFrom } from '../src/core/wear.ts';
 import { WORN } from '../src/engine/shaders.worn.ts';
 import { FX, fxSource } from '../src/engine/shaders.ts';
 import { understand } from '../src/ai/commands/understand.ts';
@@ -16,7 +16,7 @@ describe('effects on somebody', () => {
   it('every one is offered, in three groups, says what it needs and has a shader', () => {
     expect(all.toSorted()).toEqual(Object.keys(WORN).toSorted()); expect(all.toSorted()).toEqual(WORN_3.map((x) => x[0]).toSorted());
     for (const id of all) { const e = EFFECTS.find((x) => x.id === id)!; expect(['Eyes and face', 'Body', 'Clones'], id).toContain(e.group); expect(e.name.length, id).toBeLessThanOrEqual(19); expect(ALSO.effect[id], id).toBeTruthy(); }
-    for (const [id, near] of WORN_3) expect(FX[near], `${id} against ${near}`).toBeTruthy(); for (const e of EFFECTS) expect(!!needOf(e.id), e.id).toBe(all.includes(e.id));
+    for (const [id, near] of WORN_3) expect(FX[near], `${id} against ${near}`).toBeTruthy(); for (const e of EFFECTS) expect(!!needOf(e.id), e.id).toBe(all.includes(e.id) || STAGE_FX.includes(e.id));
     for (const id of [...Object.keys(KEEPS), ...Object.keys(TRAIL)]) expect(all).toContain(id);
   });
   it('uses no chance that is not tied to place and time, and nothing old Safari compilers refuse', () => { for (const [id, b] of Object.entries(WORN)) { expect(b, id).not.toMatch(/\bwhile\b|random|gl_FragDepth|\bdo\b/); for (const m of b.matchAll(/for\((.*?);(.*?);/g)) expect(m[2], id).toMatch(/^\w+(<|<=|>=|>)-?\d+$/); expect(b.split('{').length, id).toBe(b.split('}').length); expect(b.split('(').length, id).toBe(b.split(')').length); expect(fxSource(id)).toContain('u_man'); } expect(fxSource('blur')).not.toContain('u_man'); });

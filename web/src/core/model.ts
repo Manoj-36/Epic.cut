@@ -158,6 +158,7 @@ export interface Clip {
   tones?: [string, string]; // dark and light colour of the two-tone effects
   scene?: string; // how the camera moved in this footage, one of Project.files, once it was worked out (core/space.ts)
   space?: Space; // stands in the scene of the footage under it instead of lying flat on the picture
+  effectLabel?: string; // the word written in effects that have one (OWN_LABELS), its own when missing
   effectSpeed?: number; effectSize?: number; // further settings of the effect, as a multiple, 1 when missing
 }
 
