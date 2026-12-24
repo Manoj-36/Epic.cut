@@ -1,0 +1,424 @@
+12-24 03:48:47.875   359   359 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-24 03:48:50.148   359   359 D nativeloader: InitDefaultPublicLibraries for_preload=0: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libclang_rt.hwasan-aarch64-android.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-24 03:48:50.265   359   359 D nativeloader: Load libwebviewchromium_loader.so using system ns (caller=/system/framework/framework.jar!classes4.dex): ok
+12-24 03:49:07.486   144   144 I lowmemorykiller: lmkd data connection established
+12-24 03:49:21.632   560   826 I ActivityManager: Process WebViewLoader-x86_64 (pid 950) has died: psvc PER 
+12-24 03:49:26.030   144   144 I lowmemorykiller: lmkd data connection established
+12-24 03:49:26.031   144   144 I lowmemorykiller: Using memevents for direct reclaim and kswapd detection
+12-24 03:49:26.031   144   144 I lowmemorykiller: lmkd data connection dropped
+12-24 03:49:26.031   144   144 I lowmemorykiller: closing lmkd data connection
+12-24 03:49:37.183  1315  2052 W chromium: [1224/034937.183587:WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+12-24 03:49:39.972   560   868 I AppWidgetServiceImpl: cancelBroadcastsLocked() for Provider{ProviderId{user:0, app:10146, cmp:ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch}}}
+12-24 03:49:39.972   560   868 I AppWidgetServiceImpl: cancelBroadcastsLocked() for Provider{ProviderId{user:0, app:10146, cmp:ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino}}}
+12-24 03:49:39.972   560   868 I AppWidgetServiceImpl: cancelBroadcastsLocked() for Provider{ProviderId{user:0, app:10146, cmp:ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider}}}
+12-24 03:49:40.061   919   946 V WindowManagerShell: Transition requested (#8): android.os.BinderProxy@a79be93 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.VIEW dat=http://127.0.0.1:5290/... flg=0x10000000 cmp=com.android.chrome/com.google.android.apps.chrome.Main } baseActivity=ComponentInfo{com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity} topActivity=ComponentInfo{com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity} origActivity=ComponentInfo{com.android.chrome/com.google.android.apps.chrome.Main} realActivity=ComponentInfo{com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity} numActivities=1 lastActiveTime=66714 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@6991ed0} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{b75aec9 com.google.android.apps.chrome.Main} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=720 topActivityLetterboxHeight=1280 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 8 }
+12-24 03:49:40.947   560   581 V WindowManager: Sent Transition (#8) createdAt=12-24 03:49:39.962 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.VIEW dat=http://127.0.0.1:5290/... flg=0x10000000 cmp=com.android.chrome/com.google.android.apps.chrome.Main } baseActivity=ComponentInfo{com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity} topActivity=ComponentInfo{com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity} origActivity=ComponentInfo{com.android.chrome/com.google.android.apps.chrome.Main} realActivity=ComponentInfo{com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity} numActivities=1 lastActiveTime=66714 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{f35cc11 Task{8381cd6 #8 type=standard A=10146:com.android.chrome}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{43b4176 com.google.android.apps.chrome.Main} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=720 topActivityLetterboxHeight=1280 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 8 }
+12-24 03:49:41.763  2205  2288 D nativeloader: Load /data/app/~~NH3xqCzaLJHtuG2aotc6iQ==/com.android.chrome-WLIxw3ClKJtY7I5PYFekgA==/Chrome.apk!/lib/x86_64/libchromium_android_linker.so using ns clns-8 from class loader (caller=/data/app/~~NH3xqCzaLJHtuG2aotc6iQ==/com.android.chrome-WLIxw3ClKJtY7I5PYFekgA==/Chrome.apk): ok
+12-24 03:49:41.901  2205  2205 I cr_MultiInstance: New Instance - unused Id allocated: 0. Task data during instance allocation: Task with id: 8 has base activity: org.chromium.chrome.browser.ChromeTabbedActivity.
+12-24 03:49:42.693  2205  2205 I cr_MultiInstance: Returning new selector for org.chromium.chrome.browser.ChromeTabbedActivity@9254e2c with index: Pair{0 r04@336cb9d}
+12-24 03:49:43.215  2367  2367 D nativeloader: Load /data/app/~~NH3xqCzaLJHtuG2aotc6iQ==/com.android.chrome-WLIxw3ClKJtY7I5PYFekgA==/Chrome.apk!/lib/x86_64/libchromium_android_linker.so using ns clns-8 from class loader (caller=/data/app/~~NH3xqCzaLJHtuG2aotc6iQ==/com.android.chrome-WLIxw3ClKJtY7I5PYFekgA==/Chrome.apk): ok
+12-24 03:49:43.511  2205  2280 W .android.chrome: Long monitor contention with owner CrAsyncTask #1 (2273) at boolean QU0.f(java.lang.String)(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:61) waiters=0 in boolean QU0.f(java.lang.String) for 1.483s
+12-24 03:49:43.819   560  1794 I ActivityManager: Start proc 2390:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai0 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:0}
+12-24 03:49:44.023  1211  1753 W .gms.persistent: Verification of void org.chromium.net.impl.NativeCronetEngineBuilderImpl.<clinit>() took 211.677ms (47.24 bytecodes/s) (2376B approximate peak alloc)
+12-24 03:49:45.202  2390  2390 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 isIsolated=true
+12-24 03:49:45.489  2205  2205 I chromium: [INFO:chrome_browser_cloud_management_controller.cc(273)] Deferring CBCM Controller Initialization until it is unblocked.
+12-24 03:49:45.699  2205  2280 E PhenotypeFlagCommitter: 	at l74.b(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:55)
+12-24 03:49:45.699  2205  2280 E PhenotypeFlagCommitter: 	at NO2.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:64)
+12-24 03:49:45.699  2205  2280 E PhenotypeFlagCommitter: 	at BO2.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:28)
+12-24 03:49:45.699  2205  2280 E PhenotypeFlagCommitter: 	at Un0.<init>(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:15)
+12-24 03:49:45.699  2205  2280 E PhenotypeFlagCommitter: 	at DG2.b(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:41)
+12-24 03:49:45.699  2205  2280 E PhenotypeFlagCommitter: 	at el.call(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:9)
+12-24 03:49:45.699  2205  2280 E PhenotypeFlagCommitter: 	at hl.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:26)
+12-24 03:49:45.699  2205  2280 E PhenotypeFlagCommitter: 	at i74.f(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:68)
+12-24 03:49:45.699  2205  2280 E PhenotypeFlagCommitter: 	at g74.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:3)
+12-24 03:49:45.887   560   602 I ActivityManager: Start proc 2553:com.android.chrome:privileged_process0/u0a146 for service {com.android.chrome/org.chromium.content.app.PrivilegedProcessService0}
+12-24 03:49:46.815  2553  2570 D nativeloader: Load /data/app/~~NH3xqCzaLJHtuG2aotc6iQ==/com.android.chrome-WLIxw3ClKJtY7I5PYFekgA==/Chrome.apk!/lib/x86_64/libchromium_android_linker.so using ns clns-8 from class loader (caller=/data/app/~~NH3xqCzaLJHtuG2aotc6iQ==/com.android.chrome-WLIxw3ClKJtY7I5PYFekgA==/Chrome.apk): ok
+12-24 03:49:46.875  1211  1753 W .gms.persistent: Verification of byte[] org.chromium.net.impl.CronetLibraryLoader.getBaseFeatureOverrides() took 1.262s (346.89 bytecodes/s) (11744B approximate peak alloc)
+12-24 03:49:47.166  2205  2531 W chromium: [WARNING:ev_root_ca_metadata.cc(119)] Not implemented
+12-24 03:49:47.334  2390  2552 W chromium: [WARNING:runtime_features.cc(730)] AttributionReportingCrossAppWeb cannot be enabled in this configuration. Use --enable-features=ConversionMeasurement,AttributionReportingCrossAppWeb in addition.
+12-24 03:49:48.523  2205  2506 W chromium: [WARNING:ev_root_ca_metadata.cc(119)] Not implemented
+12-24 03:49:49.195  2205  2536 W chromium: [WARNING:ev_root_ca_metadata.cc(119)] Not implemented
+12-24 03:49:49.264  1598  2581 W gle.android.gms: Verification of void org.chromium.base.JNIUtils.<init>() took 123.625ms (32.36 bytecodes/s) (2112B approximate peak alloc)
+12-24 03:49:53.147  2205  2205 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#71300' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+12-24 03:49:53.232   560  1006 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#71300' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+12-24 03:49:55.047  2390  2552 I chromium: [INFO:viewport_data.cc(133)] E2E_Used ViewportFitCover
+12-24 03:49:55.089  2390  2552 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-24 03:49:55.233  2205  2205 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#71300' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+12-24 03:49:55.239   560  1777 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#71300' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+12-24 03:49:56.415  2205  2537 W chromium: [WARNING:ev_root_ca_metadata.cc(119)] Not implemented
+12-24 03:49:57.329  2205  2205 W chromium: [WARNING:controller_impl.cc(1191)] Background download complete, client: 6, completion type: 0, file size:265059
+12-24 03:49:57.329  2205  2205 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#54' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+12-24 03:49:57.330   560  1777 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#54' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+12-24 03:49:57.349  2205  2205 W chromium: [WARNING:controller_impl.cc(1191)] Background download complete, client: 6, completion type: 0, file size:5398
+12-24 03:49:57.349  2205  2205 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#54' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+12-24 03:49:57.352   560  1006 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#54' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+12-24 03:49:57.568  1505  2763 W chromium: [1224/034957.567392:WARNING:url_request_context_config.cc(716)] Unrecognized Cronet experimental option "enable_telemetry" with params "false
+12-24 03:49:57.568  1505  2763 W chromium: 
+12-24 03:49:57.734  2205  2205 W chromium: [WARNING:controller_impl.cc(1191)] Background download complete, client: 6, completion type: 0, file size:5225
+12-24 03:49:57.735  2205  2205 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#54' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+12-24 03:49:57.743   560  1792 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#54' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+12-24 03:49:57.767  2205  2205 W chromium: [WARNING:controller_impl.cc(1191)] Background download complete, client: 6, completion type: 0, file size:5112
+12-24 03:49:57.767  2205  2205 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#54' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+12-24 03:49:57.787   560  1792 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#54' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+12-24 03:49:57.819   560   602 I ActivityManager: Start proc 2804:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0ai1 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:1}
+12-24 03:49:57.947  2205  2205 W chromium: [WARNING:controller_impl.cc(1191)] Background download complete, client: 6, completion type: 0, file size:5154
+12-24 03:49:57.947  2205  2205 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#54' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+12-24 03:49:57.948   560  1176 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#54' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+12-24 03:49:58.154  1505  2765 W earchbox:search: Long monitor contention with owner ThreadPoolForeg (2762) at org.chromium.net.AndroidCertVerifyResult org.chromium.net.X509Util.verifyServerCertificates(byte[][], java.lang.String, java.lang.String)(PG:184) waiters=0 in void org.chromium.net.X509Util.ensureInitialized() for 332ms
+12-24 03:49:58.393  2804  2804 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1 isIsolated=true
+12-24 03:49:58.574   560   602 I ActivityManager: Start proc 2814:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2/u0ai2 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:2}
+12-24 03:49:58.702   560   602 I ActivityManager: Start proc 2829:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3/u0ai3 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:3}
+12-24 03:49:58.762  2205  2205 W chromium: [WARNING:controller_impl.cc(1191)] Background download complete, client: 6, completion type: 0, file size:45147
+12-24 03:49:58.763  2205  2205 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#54' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+12-24 03:49:58.764   560  1787 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#54' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+12-24 03:49:59.011   560   602 I ActivityManager: Start proc 2838:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4/u0ai4 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:4}
+12-24 03:49:59.074  2814  2814 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2 isIsolated=true
+12-24 03:49:59.143  2838  2838 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4 isIsolated=true
+12-24 03:49:59.236   560   602 I ActivityManager: Start proc 2852:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5/u0ai5 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:5}
+12-24 03:49:59.396  2829  2829 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3 isIsolated=true
+12-24 03:49:59.870   560   602 I ActivityManager: Start proc 2861:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:6/u0ai6 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:6}
+12-24 03:50:00.365  2804  2836 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+12-24 03:50:00.947   560   826 I ActivityManager: Killing 2804:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0a146i-8999 (adj 0): isolated not needed
+12-24 03:50:01.090  2205  2205 W chromium: [WARNING:controller_impl.cc(1191)] Background download complete, client: 6, completion type: 0, file size:609005
+12-24 03:50:01.090  2205  2205 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#54' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+12-24 03:50:01.103   560   577 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#54' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+12-24 03:50:01.356  2205  2205 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=2804)
+12-24 03:50:01.541  2861  2861 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:6 isIsolated=true
+12-24 03:50:01.574  2852  2852 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5 isIsolated=true
+12-24 03:50:01.690  2838  2891 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+12-24 03:50:01.970  2829  2898 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+12-24 03:50:02.031  2814  2896 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+12-24 03:50:02.064  2205  2205 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=2814)
+12-24 03:50:02.080  2205  2205 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=2838)
+12-24 03:50:02.393  2205  2205 W chromium: [WARNING:controller_impl.cc(1191)] Background download complete, client: 6, completion type: 0, file size:2200227
+12-24 03:50:02.393  2205  2205 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#54' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+12-24 03:50:02.395   560  1794 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#54' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+12-24 03:50:02.490   560  1780 I ActivityManager: Process com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2 (pid 2814) has died: vis BTOP
+12-24 03:50:02.490   560  1780 W ActivityManager: Scheduling restart of crashed service com.android.chrome/org.chromium.content.app.SandboxedProcessService0:2 in 1000ms for connection
+12-24 03:50:02.500  2205  2205 W chromium: [WARNING:controller_impl.cc(1191)] Background download complete, client: 6, completion type: 0, file size:24028
+12-24 03:50:02.500  2205  2205 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#54' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+12-24 03:50:02.502   560  1787 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#54' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+12-24 03:50:02.591  2205  2205 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=2829)
+12-24 03:50:02.650   560  2034 I ActivityManager: Process com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4 (pid 2838) has died: vis BTOP
+12-24 03:50:02.655   560  2034 W ActivityManager: Scheduling restart of crashed service com.android.chrome/org.chromium.content.app.SandboxedProcessService0:4 in 10835ms for connection
+12-24 03:50:02.830   560  1018 I ActivityManager: Process com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3 (pid 2829) has died: vis BTOP
+12-24 03:50:02.836   560  1018 W ActivityManager: Scheduling restart of crashed service com.android.chrome/org.chromium.content.app.SandboxedProcessService0:3 in 20654ms for connection
+12-24 03:50:02.917   560   602 I ActivityManager: Start proc 2929:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:7/u0ai7 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:7}
+12-24 03:50:03.185   560   602 I ActivityManager: Start proc 2939:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8/u0ai8 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:8}
+12-24 03:50:03.424   560   602 I ActivityManager: Start proc 2951:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:9/u0ai9 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:9}
+12-24 03:50:03.677   560   602 I ActivityManager: Start proc 2962:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2/u0ai10 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:2}
+12-24 03:50:03.829  2929  2929 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:7 isIsolated=true
+12-24 03:50:04.220  2939  2939 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8 isIsolated=true
+12-24 03:50:04.229  2951  2951 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:9 isIsolated=true
+12-24 03:50:04.484  2962  2962 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2 isIsolated=true
+12-24 03:50:04.762  2861  2922 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+12-24 03:50:04.798  2852  2921 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+12-24 03:50:04.897  2951  2981 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+12-24 03:50:04.921  2205  2205 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=2861)
+12-24 03:50:04.969   560  1778 I ActivityManager: Killing 2861:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:6/u0a146i-8994 (adj 0): isolated not needed
+12-24 03:50:05.001  2205  2205 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=2852)
+12-24 03:50:05.008  2929  2975 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+12-24 03:50:05.023   560  1784 I ActivityManager: Killing 2962:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2/u0a146i-8990 (adj 905): isolated not needed
+12-24 03:50:05.024   560   656 I ActivityManager: Process com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5 (pid 2852) has died: vis BTOP
+12-24 03:50:05.024   560   656 W ActivityManager: Scheduling restart of crashed service com.android.chrome/org.chromium.content.app.SandboxedProcessService0:5 in 1000ms for connection
+12-24 03:50:05.119  2205  2205 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=2951)
+12-24 03:50:05.142  2205  2205 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=2929)
+12-24 03:50:05.223   560  1787 I ActivityManager: Process com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:7 (pid 2929) has died: vis BTOP
+12-24 03:50:05.223   560  1787 W ActivityManager: Scheduling restart of crashed service com.android.chrome/org.chromium.content.app.SandboxedProcessService0:7 in 10801ms for connection
+12-24 03:50:05.223   560  1778 I ActivityManager: Process com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:9 (pid 2951) has died: vis BTOP
+12-24 03:50:05.224   560  1778 W ActivityManager: Scheduling restart of crashed service com.android.chrome/org.chromium.content.app.SandboxedProcessService0:9 in 20801ms for connection
+12-24 03:50:05.353  2939  2980 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+12-24 03:50:05.435   560   826 E ProcessStats: Executing service ServiceState{3f10475 org.chromium.content.app.SandboxedProcessService0 pkg=com.android.chrome proc=675c54c} without owner
+12-24 03:50:05.442   560   826 E ProcessStats: Binding service ServiceState{3f10475 org.chromium.content.app.SandboxedProcessService0 pkg=com.android.chrome proc=675c54c} without owner
+12-24 03:50:05.526   560   826 E ProcessStats: Starting service ServiceState{3f10475 org.chromium.content.app.SandboxedProcessService0 pkg=com.android.chrome proc=675c54c} without owner
+12-24 03:50:05.528   560   826 E ProcessStats: Binding service ServiceState{3f10475 org.chromium.content.app.SandboxedProcessService0 pkg=com.android.chrome proc=675c54c} without owner
+12-24 03:50:05.544   560   826 I ActivityManager: Killing 2939:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8/u0a146i-8992 (adj 0): isolated not needed
+12-24 03:50:05.846  2205  2205 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=2939)
+12-24 03:50:18.263   144   144 I lowmemorykiller: Kill 'com.android.printspooler' (1442), uid 10124, oom_score_adj 985 to free 99432kB rss, 6144kB swap; reason: low watermark is breached
+12-24 03:50:18.264   144   148 E lowmemorykiller: process_mrelease 1442 failed: No such process
+12-24 03:50:18.282   560  1319 I ActivityManager: Process com.android.printspooler (pid 1442) has died: cch+85 CEM 
+12-24 03:50:19.262  2390  2552 I chromium: [INFO:viewport_data.cc(133)] E2E_Used ViewportFitCover
+12-24 03:50:20.227  2390  2552 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-24 03:50:32.146   560  1778 E ProcessStats: Executing service ServiceState{3f10475 org.chromium.content.app.SandboxedProcessService0 pkg=com.android.chrome proc=675c54c} without owner
+12-24 03:50:32.147   560  1778 E ProcessStats: Binding service ServiceState{3f10475 org.chromium.content.app.SandboxedProcessService0 pkg=com.android.chrome proc=675c54c} without owner
+12-24 03:50:32.147   560  1778 E ProcessStats: Starting service ServiceState{3f10475 org.chromium.content.app.SandboxedProcessService0 pkg=com.android.chrome proc=675c54c} without owner
+12-24 03:50:32.147   560  1778 E ProcessStats: Binding service ServiceState{3f10475 org.chromium.content.app.SandboxedProcessService0 pkg=com.android.chrome proc=675c54c} without owner
+12-24 03:50:32.336   560  1778 I ActivityManager: Killing 2390:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a146i-9000 (adj 0): isolated not needed
+12-24 03:50:33.188   560   868 I AppWidgetServiceImpl: cancelBroadcastsLocked() for Provider{ProviderId{user:0, app:10146, cmp:ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch}}}
+12-24 03:50:33.188   560   868 I AppWidgetServiceImpl: cancelBroadcastsLocked() for Provider{ProviderId{user:0, app:10146, cmp:ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino}}}
+12-24 03:50:33.188   560   868 I AppWidgetServiceImpl: cancelBroadcastsLocked() for Provider{ProviderId{user:0, app:10146, cmp:ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider}}}
+12-24 03:50:33.219  1505  3608 W chromium: [1224/035033.219628:WARNING:url_request_context_config.cc(716)] Unrecognized Cronet experimental option "enable_telemetry" with params "false
+12-24 03:50:33.219  1505  3608 W chromium: 
+12-24 03:50:33.686   919   946 V WindowManagerShell: Transition requested (#21): android.os.BinderProxy@1763854 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.VIEW dat=http://127.0.0.1:5290/... flg=0x10000000 cmp=com.android.chrome/com.google.android.apps.chrome.Main } baseActivity=ComponentInfo{com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity} topActivity=ComponentInfo{com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity} origActivity=ComponentInfo{com.android.chrome/com.google.android.apps.chrome.Main} realActivity=ComponentInfo{com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity} numActivities=1 lastActiveTime=120264 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@863b8f2} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{1fbab43 com.google.android.apps.chrome.Main} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=720 topActivityLetterboxHeight=1280 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 21 }
+12-24 03:50:34.111   560   581 V WindowManager: Sent Transition (#21) createdAt=12-24 03:50:33.515 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.VIEW dat=http://127.0.0.1:5290/... flg=0x10000000 cmp=com.android.chrome/com.google.android.apps.chrome.Main } baseActivity=ComponentInfo{com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity} topActivity=ComponentInfo{com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity} origActivity=ComponentInfo{com.android.chrome/com.google.android.apps.chrome.Main} realActivity=ComponentInfo{com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity} numActivities=1 lastActiveTime=120264 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{d50b413 Task{bb6e5de #9 type=standard A=10146:com.android.chrome}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{beca650 com.google.android.apps.chrome.Main} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=720 topActivityLetterboxHeight=1280 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 21 }
+12-24 03:50:34.914  3622  3652 D nativeloader: Load /data/app/~~NH3xqCzaLJHtuG2aotc6iQ==/com.android.chrome-WLIxw3ClKJtY7I5PYFekgA==/Chrome.apk!/lib/x86_64/libchromium_android_linker.so using ns clns-8 from class loader (caller=/data/app/~~NH3xqCzaLJHtuG2aotc6iQ==/com.android.chrome-WLIxw3ClKJtY7I5PYFekgA==/Chrome.apk): ok
+12-24 03:50:35.208  3622  3622 I cr_MultiInstance: Returning new selector for org.chromium.chrome.browser.ChromeTabbedActivity@9254e2c with index: Pair{0 r04@ae40b10}
+12-24 03:50:35.804   560   602 I ActivityManager: Start proc 3668:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai11 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:0}
+12-24 03:50:36.618  3668  3668 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 isIsolated=true
+12-24 03:50:37.156   560   602 I ActivityManager: Start proc 3719:com.android.chrome:privileged_process0/u0a146 for service {com.android.chrome/org.chromium.content.app.PrivilegedProcessService0}
+12-24 03:50:37.170  3622  3622 I chromium: [INFO:chrome_browser_cloud_management_controller.cc(273)] Deferring CBCM Controller Initialization until it is unblocked.
+12-24 03:50:37.375  3622  3650 E PhenotypeFlagCommitter: 	at l74.b(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:55)
+12-24 03:50:37.375  3622  3650 E PhenotypeFlagCommitter: 	at NO2.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:64)
+12-24 03:50:37.375  3622  3650 E PhenotypeFlagCommitter: 	at BO2.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:28)
+12-24 03:50:37.375  3622  3650 E PhenotypeFlagCommitter: 	at Un0.<init>(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:15)
+12-24 03:50:37.375  3622  3650 E PhenotypeFlagCommitter: 	at DG2.b(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:41)
+12-24 03:50:37.375  3622  3650 E PhenotypeFlagCommitter: 	at el.call(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:9)
+12-24 03:50:37.375  3622  3650 E PhenotypeFlagCommitter: 	at hl.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:26)
+12-24 03:50:37.375  3622  3650 E PhenotypeFlagCommitter: 	at i74.f(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:68)
+12-24 03:50:37.375  3622  3650 E PhenotypeFlagCommitter: 	at g74.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:3)
+12-24 03:50:37.656  3719  3742 D nativeloader: Load /data/app/~~NH3xqCzaLJHtuG2aotc6iQ==/com.android.chrome-WLIxw3ClKJtY7I5PYFekgA==/Chrome.apk!/lib/x86_64/libchromium_android_linker.so using ns clns-8 from class loader (caller=/data/app/~~NH3xqCzaLJHtuG2aotc6iQ==/com.android.chrome-WLIxw3ClKJtY7I5PYFekgA==/Chrome.apk): ok
+12-24 03:50:37.707  3622  3703 W chromium: [WARNING:ev_root_ca_metadata.cc(119)] Not implemented
+12-24 03:50:37.871  3668  3709 W chromium: [WARNING:runtime_features.cc(730)] AttributionReportingCrossAppWeb cannot be enabled in this configuration. Use --enable-features=ConversionMeasurement,AttributionReportingCrossAppWeb in addition.
+12-24 03:50:38.324  3622  3704 W chromium: [WARNING:ev_root_ca_metadata.cc(119)] Not implemented
+12-24 03:50:40.853  3668  3709 I chromium: [INFO:viewport_data.cc(133)] E2E_Used ViewportFitCover
+12-24 03:50:40.928  3668  3709 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-24 03:50:42.973  3622  3622 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#71300' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+12-24 03:50:42.974   560   656 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#71300' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+12-24 03:50:43.167  3622  3622 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#71300' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+12-24 03:50:43.182   560   656 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#71300' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+12-24 03:50:43.947  1505  1678 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using ns clns-9 from class loader (caller=/data/app/~~OPo3IsjYYNUAc9_DW-8bqA==/com.google.android.webview-IbsFhKodWF4vQn5HdDoVpw==/WebViewGoogle.apk): ok
+12-24 03:50:44.131  1505  3850 I chromium: [1224/035044.130887:INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-24 03:50:44.139  1505  3850 I chromium: [1224/035044.139129:INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-24 03:50:44.232   560   602 I ActivityManager: Start proc 3851:com.google.android.webview:webview_service/u0a151 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-24 03:50:44.643   560   602 I ActivityManager: Start proc 3854:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.google.android.googlequicksearchbox/org.chromium.content.app.SandboxedProcessService0:0}
+12-24 03:50:45.228  3854  3854 I cr_WebViewApkApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-24 03:50:45.596   560   602 I ActivityManager: Start proc 3910:com.google.android.webview:webview_apk/u0a151 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+12-24 03:50:47.659  3622  3703 W chromium: [WARNING:ev_root_ca_metadata.cc(119)] Not implemented
+12-24 03:50:47.752   560   862 W JobServiceContext: Sending onNetworkChanged for a job that isn't started. JobStatus{42ac6f0 #u0a151/110 com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService u=0 s=10151 NET READY}
+12-24 03:50:48.417  3622  3622 W chromium: [WARNING:controller_impl.cc(1191)] Background download complete, client: 6, completion type: 0, file size:214315
+12-24 03:50:48.417  3622  3622 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#54' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+12-24 03:50:48.418   560  1792 W JobInfo : Job 'com.android.chrome/org.chromium.components.background_task_scheduler.internal.BackgroundTaskJobService#54' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.
+12-24 03:50:48.428  3910  3968 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-636771938:56)
+12-24 03:50:48.760   560   602 I ActivityManager: Start proc 4025:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0ai12 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:1}
+12-24 03:50:49.057  4025  4025 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1 isIsolated=true
+12-24 03:50:49.936  4025  4056 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+12-24 03:50:49.958   560  1792 I ActivityManager: Killing 4025:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0a146i-8988 (adj 0): isolated not needed
+12-24 03:50:50.054  3622  3622 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=4025)
+12-24 03:51:06.321  3938  4042 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+12-24 03:51:06.321  3938  4042 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+12-24 03:51:06.321  3938  4042 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-24 03:51:06.321  3938  4042 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-24 03:51:06.322  3938  4042 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+12-24 03:51:06.322  3938  4042 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+12-24 03:51:06.322  3938  4042 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-24 03:51:06.322  3938  4042 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-24 03:51:06.324  3938  4042 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+12-24 03:51:06.324  3938  4042 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+12-24 03:51:06.324  3938  4042 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-24 03:51:06.324  3938  4042 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-24 03:51:06.331  3938  4042 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+12-24 03:51:06.331  3938  4042 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+12-24 03:51:06.331  3938  4042 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-24 03:51:06.331  3938  4042 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-24 03:51:06.332  3938  4042 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+12-24 03:51:06.332  3938  4042 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+12-24 03:51:06.332  3938  4042 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-24 03:51:06.332  3938  4042 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-24 03:51:06.333  3938  4042 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+12-24 03:51:06.333  3938  4042 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+12-24 03:51:06.333  3938  4042 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-24 03:51:06.333  3938  4042 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-24 03:51:08.129  3938  4331 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@387f634
+12-24 03:51:11.445  3938  4331 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@e0cfcd9
+12-24 03:51:14.266  1598  2626 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@c02724e
+12-24 03:51:14.305   144   144 I lowmemorykiller: lmkd data connection established
+12-24 03:51:14.330   144   144 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-24 03:51:14.330   144   144 I lowmemorykiller: Properties reinitilized
+12-24 03:51:14.330  4398  4398 I lowmemorykiller: lmkd updated properties successfully
+12-24 03:51:14.330   144   144 I lowmemorykiller: lmkd data connection dropped
+12-24 03:51:14.330   144   144 I lowmemorykiller: closing lmkd data connection
+12-24 03:51:17.896  3668  3709 I chromium: [INFO:viewport_data.cc(133)] E2E_Used ViewportFitCover
+12-24 03:51:18.041  3668  3709 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-24 03:51:37.836  3622  3703 W chromium: [WARNING:ev_root_ca_metadata.cc(119)] Not implemented
+12-24 03:51:38.848   560   602 I ActivityManager: Start proc 4529:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2/u0ai13 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:2}
+12-24 03:51:39.209  4529  4529 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2 isIsolated=true
+12-24 03:51:39.660  3622  3703 W chromium: [WARNING:ev_root_ca_metadata.cc(119)] Not implemented
+12-24 03:51:39.757  4529  4540 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+12-24 03:51:39.774   560   578 I ActivityManager: Killing 4529:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2/u0a146i-8987 (adj 0): isolated not needed
+12-24 03:51:39.845  3622  3622 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=4529)
+12-24 03:51:40.449  3622  3711 E cr_media: 	at org.chromium.media.MediaDrmBridge.create(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:104)
+12-24 03:51:41.263  3622  3711 E cr_media: 	at org.chromium.media.MediaDrmBridge.create(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:104)
+12-24 03:51:42.051   560  1176 I ActivityManager: Start proc 4573:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3/u0ai14 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:3}
+12-24 03:51:42.377  4573  4573 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3 isIsolated=true
+12-24 03:51:43.611  4573  4585 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+12-24 03:51:43.799  3622  3622 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=4573)
+12-24 03:51:43.801   560   578 W ActivityManager: Exception when unbinding service com.android.chrome/org.chromium.content.app.SandboxedProcessService0:3
+12-24 03:51:43.803   560  1792 I ActivityManager: Process com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3 (pid 4573) has died: vis BTOP
+12-24 03:51:52.297   560  1786 I ActivityManager: Start proc 4636:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4/u0ai15 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:4}
+12-24 03:51:52.714  4636  4636 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4 isIsolated=true
+12-24 03:51:54.422  4636  4654 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+12-24 03:51:54.483   560  1793 I ActivityManager: Killing 4636:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4/u0a146i-8985 (adj 0): isolated not needed
+12-24 03:51:54.792  3622  3622 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=4636)
+12-24 03:51:54.972  1315  2049 W putmethod.latin: Verification of void org.chromium.base.task.PostTask.<clinit>() took 304.367ms (95.28 bytecodes/s) (2720B approximate peak alloc)
+12-24 03:52:05.746   560   578 I ActivityManager: Start proc 4747:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5/u0ai16 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:5}
+12-24 03:52:06.153  4747  4747 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5 isIsolated=true
+12-24 03:52:06.858  4747  4772 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+12-24 03:52:06.891   560  1175 I ActivityManager: Killing 4747:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5/u0a146i-8984 (adj 0): isolated not needed
+12-24 03:52:07.105  3622  3622 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=4747)
+12-24 03:52:09.857  3719  3742 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+12-24 03:52:09.858  3719  3742 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+12-24 03:52:09.860  3719  3742 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0xc1c03999a00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+12-24 03:52:09.887  3719  3742 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+12-24 03:52:09.888  3719  3742 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+12-24 03:52:09.888  3719  3742 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0xc1c03999a00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+12-24 03:52:09.923  3719  3742 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+12-24 03:52:09.923  3719  3742 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+12-24 03:52:09.924  3719  3742 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0xc1c03999a00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+12-24 03:52:09.954  3719  3742 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+12-24 03:52:09.954  3719  3742 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+12-24 03:52:09.954  3719  3742 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0xc1c03999a00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+12-24 03:52:09.982  3719  3742 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+12-24 03:52:09.982  3719  3742 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+12-24 03:52:09.983  3719  3742 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0xc1c03999a00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+12-24 03:52:10.011  3719  3742 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+12-24 03:52:10.011  3719  3742 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+12-24 03:52:10.011  3719  3742 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0xc1c03999a00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+12-24 03:52:10.045  3719  3742 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+12-24 03:52:10.046  3719  3742 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+12-24 03:52:10.049  3719  3742 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0xc1c03999a00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+12-24 03:52:10.088  3719  3742 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+12-24 03:52:10.088  3719  3742 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+12-24 03:52:10.094  3719  3742 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0xc1c03999a00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+12-24 03:52:10.121  3719  3742 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+12-24 03:52:10.122  3719  3742 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+12-24 03:52:10.122  3719  3742 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0xc1c03999a00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+12-24 03:52:10.143  3719  3742 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+12-24 03:52:10.143  3719  3742 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+12-24 03:52:10.144  3719  3742 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0xc1c03999a00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+12-24 03:52:10.164  3719  3742 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+12-24 03:52:10.164  3719  3742 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+12-24 03:52:10.164  3719  3742 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0xc1c03999a00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+12-24 03:52:10.194  3719  3742 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+12-24 03:52:10.194  3719  3742 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+12-24 03:52:10.194  3719  3742 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0xc1c03999a00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+12-24 03:52:10.226  3719  3742 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+12-24 03:52:10.231  3719  3742 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+12-24 03:52:10.231  3719  3742 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0xc1c03999a00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+12-24 03:52:19.240   560   602 I ActivityManager: Start proc 4833:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:6/u0ai17 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:6}
+12-24 03:52:19.575  4833  4833 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:6 isIsolated=true
+12-24 03:52:20.015  4833  4843 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+12-24 03:52:20.016   560  1793 I ActivityManager: Killing 4833:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:6/u0a146i-8983 (adj 0): isolated not needed
+12-24 03:52:20.074  3622  3622 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=4833)
+12-24 03:52:20.897   144   144 I lowmemorykiller: lmkd data connection established
+12-24 03:52:20.934   144   144 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-24 03:52:20.934   144   144 I lowmemorykiller: Properties reinitilized
+12-24 03:52:20.934  4851  4851 I lowmemorykiller: lmkd updated properties successfully
+12-24 03:52:20.934   144   144 I lowmemorykiller: lmkd data connection dropped
+12-24 03:52:20.934   144   144 I lowmemorykiller: closing lmkd data connection
+12-24 03:52:33.251   560   602 I ActivityManager: Start proc 4905:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:7/u0ai18 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:7}
+12-24 03:52:33.583  4905  4905 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:7 isIsolated=true
+12-24 03:52:34.257  4905  4917 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+12-24 03:52:34.281   560  1777 I ActivityManager: Killing 4905:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:7/u0a146i-8982 (adj 0): isolated not needed
+12-24 03:52:34.375  3622  3622 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=4905)
+12-24 03:52:44.654  3668  3709 I chromium: [INFO:viewport_data.cc(133)] E2E_Used ViewportFitCover
+12-24 03:52:44.973  3668  3709 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-24 03:52:48.587   560   602 I ActivityManager: Start proc 4966:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8/u0ai19 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:8}
+12-24 03:52:48.627  4966  4966 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8 isIsolated=true
+12-24 03:52:48.955  4966  4976 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+12-24 03:52:48.966   560  2034 I ActivityManager: Killing 4966:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8/u0a146i-8981 (adj 0): isolated not needed
+12-24 03:52:49.029  3622  3622 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=4966)
+12-24 03:52:53.642   144   144 I lowmemorykiller: Kill 'com.android.bluetooth' (1128), uid 1002, oom_score_adj 999 to free 54116kB rss, 31872kB swap; reason: low watermark is breached
+12-24 03:52:53.676   560  1318 I ActivityManager: Process com.android.bluetooth (pid 1128) has died: cch+99 CEM 
+12-24 03:52:53.875   144   144 I lowmemorykiller: Kill 'com.google.android.googlesdksetup' (1506), uid 10170, oom_score_adj 999 to free 55656kB rss, 33152kB swap; reason: low watermark is breached
+12-24 03:52:53.893   144   148 E lowmemorykiller: process_mrelease 1506 failed: No such process
+12-24 03:52:53.898   560  2034 I ActivityManager: Process com.google.android.googlesdksetup (pid 1506) has died: cch+99 CEM 
+12-24 03:52:53.903   144   144 I lowmemorykiller: Kill 'com.android.externalstorage' (2786), uid 10104, oom_score_adj 999 to free 52408kB rss, 31872kB swap; reason: low watermark is breached
+12-24 03:52:53.924   560  1777 I ActivityManager: Process com.android.externalstorage (pid 2786) has died: cch+99 CEM 
+12-24 03:52:53.925   144   144 I lowmemorykiller: Kill 'com.android.carrierconfig' (2214), uid 10178, oom_score_adj 999 to free 52008kB rss, 32000kB swap; reason: low watermark is breached
+12-24 03:52:53.940   560  1018 I ActivityManager: Process com.android.carrierconfig (pid 2214) has died: cch+99 CEM 
+12-24 03:52:53.942   144   144 I lowmemorykiller: Kill 'com.android.shell' (3321), uid 2000, oom_score_adj 999 to free 50912kB rss, 32024kB swap; reason: low watermark is breached
+12-24 03:52:53.946   144   148 W lowmemorykiller: Failed to open /proc/2214/task; errno=2: process pid(2214) might have died
+12-24 03:52:53.946   144   148 E lowmemorykiller: process_mrelease 2214 failed: No such process
+12-24 03:52:53.946   144   149 E lowmemorykiller: process_mrelease 3321 failed: No such process
+12-24 03:52:53.958   144   144 I lowmemorykiller: Kill 'com.android.dynsystem:dynsystem' (3251), uid 1000, oom_score_adj 999 to free 51152kB rss, 32140kB swap; reason: low watermark is breached
+12-24 03:52:53.959   560  1318 I ActivityManager: Process com.android.shell (pid 3321) has died: cch+99 CEM 
+12-24 03:52:53.991   560  1777 I ActivityManager: Process com.android.dynsystem:dynsystem (pid 3251) has died: cch+99 CEM 
+12-24 03:52:53.994   144   144 I lowmemorykiller: Kill 'com.android.dynsystem' (3233), uid 1000, oom_score_adj 999 to free 50672kB rss, 32256kB swap; reason: low watermark is breached
+12-24 03:52:54.018   144   149 E lowmemorykiller: process_mrelease 3233 failed: No such process
+12-24 03:52:54.028   560  1018 I ActivityManager: Process com.android.dynsystem (pid 3233) has died: cch+99 CEM 
+12-24 03:52:54.030   144   144 I lowmemorykiller: Kill 'com.android.camera2' (3194), uid 10156, oom_score_adj 999 to free 51092kB rss, 32768kB swap; reason: low watermark is breached
+12-24 03:52:54.068   560  1785 I ActivityManager: Process com.android.camera2 (pid 3194) has died: cch+99 CEM 
+12-24 03:52:54.071   144   144 I lowmemorykiller: Kill 'com.android.managedprovisioning' (2617), uid 10102, oom_score_adj 999 to free 51792kB rss, 33152kB swap; reason: low watermark is breached
+12-24 03:52:54.111   144   144 I lowmemorykiller: Kill 'com.google.android.onetimeinitializer' (3176), uid 10128, oom_score_adj 999 to free 50572kB rss, 32384kB swap; reason: low watermark is breached
+12-24 03:52:54.111   560  1018 I ActivityManager: Process com.android.managedprovisioning (pid 2617) has died: cch+99 CEM 
+12-24 03:52:54.151   560  1006 I ActivityManager: Process com.google.android.onetimeinitializer (pid 3176) has died: cch+99 CEM 
+12-24 03:52:54.153   144   144 I lowmemorykiller: Kill 'com.android.traceur' (3152), uid 10126, oom_score_adj 999 to free 52324kB rss, 32756kB swap; reason: low watermark is breached
+12-24 03:52:54.220   560  1777 I ActivityManager: Process com.android.traceur (pid 3152) has died: cch+99 CEM 
+12-24 03:52:54.226   144   144 I lowmemorykiller: Kill 'com.android.cellbroadcastreceiver' (1980), uid 10106, oom_score_adj 999 to free 51196kB rss, 32512kB swap; reason: low watermark is breached
+12-24 03:52:54.262   560   578 I ActivityManager: Process com.android.cellbroadcastreceiver (pid 1980) has died: cch+99 CEM 
+12-24 03:52:54.273   144   144 I lowmemorykiller: Kill 'com.android.keychain' (1581), uid 1000, oom_score_adj 999 to free 50364kB rss, 32768kB swap; reason: low watermark is breached
+12-24 03:52:54.286   144   149 E lowmemorykiller: process_mrelease 1581 failed: No such process
+12-24 03:52:54.289   560  1789 I ActivityManager: Process com.android.keychain (pid 1581) has died: cch+99 CEM 
+12-24 03:52:54.293   144   144 I lowmemorykiller: Kill 'com.android.localtransport' (1812), uid 1000, oom_score_adj 999 to free 50868kB rss, 32768kB swap; reason: low watermark is breached
+12-24 03:52:54.352   560  1006 I ActivityManager: Process com.android.localtransport (pid 1812) has died: cch+99 CEM 
+12-24 03:52:54.355   144   144 I lowmemorykiller: Kill 'com.google.android.ondevicepersonalization.services' (3523), uid 10189, oom_score_adj 999 to free 49128kB rss, 33456kB swap; reason: low watermark is breached
+12-24 03:52:54.377   144   144 I lowmemorykiller: Kill 'com.google.android.documentsui' (3020), uid 10096, oom_score_adj 999 to free 54932kB rss, 36736kB swap; reason: low watermark is breached
+12-24 03:52:54.378   144   149 E lowmemorykiller: process_mrelease 3523 failed: No such process
+12-24 03:52:54.387   560  1789 I ActivityManager: Process com.google.android.ondevicepersonalization.services (pid 3523) has died: cch+99 CEM 
+12-24 03:52:54.419   144   144 I lowmemorykiller: Kill 'com.android.carrierdefaultapp' (3112), uid 10110, oom_score_adj 999 to free 50540kB rss, 33536kB swap; reason: low watermark is breached
+12-24 03:52:54.442   560  1789 I ActivityManager: Process com.google.android.documentsui (pid 3020) has died: cch+99 CEM 
+12-24 03:52:54.497   144   144 I lowmemorykiller: Kill 'com.google.android.federatedcompute' (3489), uid 10190, oom_score_adj 999 to free 48628kB rss, 33968kB swap; reason: low watermark is breached
+12-24 03:52:54.531   560  1785 I ActivityManager: Process com.android.carrierdefaultapp (pid 3112) has died: cch+99 CEM 
+12-24 03:52:54.538   144   144 I lowmemorykiller: Kill 'com.android.providers.calendar' (1492), uid 10101, oom_score_adj 999 to free 53548kB rss, 34688kB swap; reason: low watermark is breached
+12-24 03:52:54.538   560  1721 I ActivityManager: Process com.google.android.federatedcompute (pid 3489) has died: cch+99 CEM 
+12-24 03:52:54.560   144   148 W lowmemorykiller: Failed to open /proc/3489/task; errno=2: process pid(3489) might have died
+12-24 03:52:54.560   144   148 E lowmemorykiller: process_mrelease 3489 failed: No such process
+12-24 03:52:54.560   144   149 E lowmemorykiller: process_mrelease 1492 failed: No such process
+12-24 03:52:54.569   144   144 I lowmemorykiller: Kill 'com.android.imsserviceentitlement' (2697), uid 10137, oom_score_adj 995 to free 50916kB rss, 34368kB swap; reason: low watermark is breached
+12-24 03:52:54.569   560  1318 I ActivityManager: Process com.android.providers.calendar (pid 1492) has died: cch+99 CEM 
+12-24 03:52:54.574   144   148 E lowmemorykiller: process_mrelease 2697 failed: No such process
+12-24 03:52:54.593   144   144 I lowmemorykiller: Kill 'com.google.android.packageinstaller' (3579), uid 10100, oom_score_adj 995 to free 48560kB rss, 34276kB swap; reason: low watermark is breached
+12-24 03:52:54.594   560  1018 I ActivityManager: Process com.android.imsserviceentitlement (pid 2697) has died: cch+95 CEM 
+12-24 03:52:54.606   144   149 E lowmemorykiller: process_mrelease 3579 failed: No such process
+12-24 03:52:54.617   560  1018 I ActivityManager: Process com.google.android.packageinstaller (pid 3579) has died: cch+95 CEM 
+12-24 03:52:54.619   144   144 I lowmemorykiller: Kill 'com.android.providers.partnerbookmarks' (2622), uid 10114, oom_score_adj 985 to free 51664kB rss, 34176kB swap; reason: low watermark is breached
+12-24 03:52:54.651   560  1785 I ActivityManager: Process com.android.providers.partnerbookmarks (pid 2622) has died: cch+85 CEM 
+12-24 03:52:55.470  3622  3703 W chromium: [WARNING:ev_root_ca_metadata.cc(119)] Not implemented
+12-24 03:52:57.272  3719  3742 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+12-24 03:52:57.272  3719  3742 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+12-24 03:52:57.275  3719  3742 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0xc1c0052dc00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+12-24 03:52:57.304  3719  3742 E chromium: [ERROR:shared_image_manager.cc(325)] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+12-24 03:52:57.304  3719  3742 E chromium: [ERROR:shared_image_manager.cc(222)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+12-24 03:52:57.304  3719  3742 E chromium: [ERROR:raster_decoder.cc(2033)] [.WebGL-0xc1c0052dc00]GL ERROR :GL_INVALID_VALUE : glCopySubTexture: unknown source image mailbox.
+12-24 03:53:03.783   560   602 I ActivityManager: Start proc 5014:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:9/u0ai20 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:9}
+12-24 03:53:04.368  5014  5014 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:9 isIsolated=true
+12-24 03:53:04.573  5014  5027 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+12-24 03:53:04.620  3622  3622 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=5014)
+12-24 03:53:04.643   560   578 W ActivityManager: Exception when unbinding service com.android.chrome/org.chromium.content.app.SandboxedProcessService0:9
+12-24 03:53:04.646   560  1721 I ActivityManager: Process com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:9 (pid 5014) has died: vis BTOP
+12-24 03:53:05.388   560   602 I ActivityManager: Start proc 5034:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:10/u0ai21 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:10}
+12-24 03:53:05.471  5034  5034 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:10 isIsolated=true
+12-24 03:53:05.644  5034  5044 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+12-24 03:53:05.659   560   578 I ActivityManager: Killing 5034:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:10/u0a146i-8979 (adj 0): isolated not needed
+12-24 03:53:05.687  3622  3622 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=5034)
+12-24 03:53:05.730  3622  3703 W chromium: [WARNING:ev_root_ca_metadata.cc(119)] Not implemented
+12-24 03:53:07.478   560   602 I ActivityManager: Start proc 5051:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:11/u0ai22 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:11}
+12-24 03:53:07.530  5051  5051 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:11 isIsolated=true
+12-24 03:53:07.631  5051  5061 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+12-24 03:53:07.644   560  1789 I ActivityManager: Killing 5051:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:11/u0a146i-8978 (adj 0): isolated not needed
+12-24 03:53:07.650  3622  3622 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=5051)
+12-24 03:53:09.620   560  1789 I ActivityManager: Start proc 5069:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:12/u0ai23 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:12}
+12-24 03:53:09.664  5069  5069 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:12 isIsolated=true
+12-24 03:53:09.769  5069  5079 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+12-24 03:53:09.793   560  1789 I ActivityManager: Killing 5069:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:12/u0a146i-8977 (adj 0): isolated not needed
+12-24 03:53:09.801  3622  3622 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=5069)
+12-24 03:53:12.005   560  1789 I ActivityManager: Start proc 5086:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:13/u0ai24 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:13}
+12-24 03:53:12.055  5086  5086 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:13 isIsolated=true
+12-24 03:53:12.154  5086  5096 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+12-24 03:53:12.176   560  1789 I ActivityManager: Killing 5086:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:13/u0a146i-8976 (adj 0): isolated not needed
+12-24 03:53:12.192  3622  3622 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=5086)
+12-24 03:53:14.627   560   602 I ActivityManager: Start proc 5103:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:14/u0ai25 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:14}
+12-24 03:53:14.669  5103  5103 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:14 isIsolated=true
+12-24 03:53:14.893  5103  5113 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+12-24 03:53:14.896   560  1721 I ActivityManager: Killing 5103:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:14/u0a146i-8975 (adj 0): isolated not needed
+12-24 03:53:14.906  3622  3622 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=5103)
+12-24 03:53:17.766   560   602 I ActivityManager: Start proc 5120:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:15/u0ai26 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:15}
+12-24 03:53:17.806  5120  5120 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:15 isIsolated=true
+12-24 03:53:17.898  5120  5130 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+12-24 03:53:17.902   560  1721 I ActivityManager: Killing 5120:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:15/u0a146i-8974 (adj 0): isolated not needed
+12-24 03:53:17.973  3622  3622 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=5120)
+12-24 03:53:18.034   560   602 I ActivityManager: Start proc 5137:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:16/u0ai27 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:16}
+12-24 03:53:18.079  5137  5137 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:16 isIsolated=true
+12-24 03:53:18.140  5137  5147 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+12-24 03:53:18.148   560  1789 I ActivityManager: Killing 5137:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:16/u0a146i-8973 (adj 0): isolated not needed
+12-24 03:53:18.171  3622  3622 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=5137)

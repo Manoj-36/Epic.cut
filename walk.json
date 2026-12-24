@@ -1,0 +1,84 @@
+[
+ {
+  "id": "99-phone/closeAndOpen",
+  "device": "android-cheap-b",
+  "checks": [
+   {
+    "name": "everything is there after a reload",
+    "ok": true,
+    "detail": {
+     "id": "pmy10wvv928cya",
+     "have": [
+      true,
+      true,
+      true
+     ],
+     "gone": false
+    }
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited too long for the project: [[],null,[]]",
+  "console": [],
+  "seconds": 85.803
+ },
+ {
+  "id": "99-phone/follow",
+  "device": "android-cheap-b",
+  "checks": [
+   {
+    "name": "the glasses stay on the eyes",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms to find the face, files included": 17468,
+   "ms for 5 s of video": 43117,
+   "distance from the eyes, of 512 (typical, worst)": [
+    10.2,
+    11.7
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 87.605
+ },
+ {
+  "id": "99-phone/exportIt",
+  "device": "android-cheap-b",
+  "checks": [
+   {
+    "name": "a whole video with sound comes out",
+    "ok": false,
+    "detail": [
+     [
+      "vp9",
+      "60"
+     ],
+     [
+      "aac",
+      "92"
+     ]
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms for 2 s": 35880
+  },
+  "state": "FAIL",
+  "console": [],
+  "seconds": 52.249
+ }
+]
