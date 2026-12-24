@@ -1,0 +1,299 @@
+[
+ {
+  "id": "99-phone/walk",
+  "device": "iphone-17-z",
+  "checks": [
+   {
+    "name": "the first screen is not wider than the phone",
+    "ok": true,
+    "detail": 0
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited 20 s for () => !!globalThis.__chooser",
+  "console": [],
+  "seconds": 149.101
+ },
+ {
+  "id": "99-phone/closeAndOpen",
+  "device": "iphone-17-z",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited 40 s for () => window.epic",
+  "console": [],
+  "seconds": 76.184
+ },
+ {
+  "id": "99-phone/follow",
+  "device": "iphone-17-z",
+  "checks": [
+   {
+    "name": "the glasses stay on the eyes",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms to find the face, files included": 2431,
+   "ms for 5 s of video": 7532,
+   "distance from the eyes, of 512 (typical, worst)": [
+    10.3,
+    12
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 39.716
+ },
+ {
+  "id": "99-phone/cutout",
+  "device": "iphone-17-z",
+  "checks": [
+   {
+    "name": "the video can be seen while points are set",
+    "ok": true,
+    "detail": 80
+   },
+   {
+    "name": "the AI files load",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the second tap sets a point",
+    "ok": false,
+    "detail": [
+     [
+      "pointerdown",
+      "touch",
+      205,
+      378
+     ],
+     [
+      "touchstart",
+      "",
+      0,
+      0
+     ],
+     [
+      "pointerup",
+      "touch",
+      0,
+      0
+     ],
+     [
+      "touchend",
+      "",
+      0,
+      0
+     ],
+     [
+      "click",
+      "mouse",
+      205,
+      378
+     ]
+    ]
+   },
+   {
+    "name": "the Track object button is on the screen",
+    "ok": true,
+    "detail": [
+     162.1328125,
+     674,
+     true
+    ]
+   },
+   {
+    "name": "the clip has an outline",
+    "ok": false,
+    "detail": 0
+   },
+   {
+    "name": "the car is still there",
+    "ok": true,
+    "detail": [
+     [
+      0.1,
+      473,
+      0
+     ],
+     [
+      0.3,
+      403,
+      0
+     ],
+     [
+      0.6,
+      376,
+      0
+     ]
+    ]
+   },
+   {
+    "name": "the ground is gone",
+    "ok": false,
+    "detail": [
+     [
+      0.1,
+      473,
+      0
+     ],
+     [
+      0.3,
+      403,
+      0
+     ],
+     [
+      0.6,
+      376,
+      0
+     ]
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms to the first suggestion, files included": 44,
+   "brightness of the video while points are set": [
+    80,
+    0
+   ],
+   "a tap set no point; what arrived": [
+    [
+     205,
+     378
+    ],
+    [
+     [
+      "pointerdown",
+      "touch",
+      205,
+      378
+     ],
+     [
+      "touchstart",
+      "",
+      0,
+      0
+     ],
+     [
+      "pointerup",
+      "touch",
+      0,
+      0
+     ],
+     [
+      "touchend",
+      "",
+      0,
+      0
+     ],
+     [
+      "click",
+      "mouse",
+      205,
+      378
+     ]
+    ]
+   ],
+   "ms for one tap": 5,
+   "ms for 0.8 s of video": 9,
+   "red points of the car, green points of the ground": [
+    [
+     0.1,
+     473,
+     0
+    ],
+    [
+     0.3,
+     403,
+     0
+    ],
+    [
+     0.6,
+     376,
+     0
+    ]
+   ]
+  },
+  "state": "FAIL",
+  "console": [],
+  "seconds": 25.207
+ },
+ {
+  "id": "99-phone/captions",
+  "device": "iphone-17-z",
+  "checks": [
+   {
+    "name": "it wrote what was said",
+    "ok": true,
+    "detail": "Today we are going to visit the palace in the middle of the city, after a lunch we will walk to the market."
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms for English, 79 MB of files included": 7853,
+   "heard": "Today we are going to visit the palace in the middle of the city, after a lunch we will walk to the market."
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 25.396
+ },
+ {
+  "id": "99-phone/exportIt",
+  "device": "iphone-17-z",
+  "checks": [
+   {
+    "name": "H.264 where the phone can write it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a whole video with sound comes out",
+    "ok": true,
+    "detail": [
+     [
+      "h264",
+      "60"
+     ],
+     [
+      "aac",
+      "94"
+     ]
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "told about the format": {
+    "codec": "avc",
+    "toasts": []
+   },
+   "ms for 2 s": 6500,
+   "kind of picture": "h264"
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 21.077
+ }
+]

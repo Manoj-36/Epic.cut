@@ -1,0 +1,16 @@
+    Safari did not start: fetch failed
+FAIL 99-phone/walk (iphone-17-z, 149.1s) waited 20 s for () => !!globalThis.__chooser
+FAIL 99-phone/closeAndOpen (iphone-17-z, 76.2s) waited 40 s for () => window.epic
+pass 99-phone/follow (iphone-17-z, 39.7s)
+     {"ms to find the face, files included":2431,"ms for 5 s of video":7532,"distance from the eyes, of 512 (typical, worst)":[10.3,12]}
+    ✗ the second tap sets a point: [["pointerdown","touch",205,378],["touchstart","",0,0],["pointerup","touch",0,0],["touchend","",0,0],["click","mouse",205,378]]
+    ✗ the clip has an outline: 0
+    ✗ the ground is gone: [[0.1,473,0],[0.3,403,0],[0.6,376,0]]
+FAIL 99-phone/cutout (iphone-17-z, 25.2s)
+     {"ms to the first suggestion, files included":44,"brightness of the video while points are set":[80,0],"a tap set no point; what arrived":[[205,378],[["pointerdown","touch",205,378],["touchstart","",0,0],["pointerup","touch",0,0],["touchend","",0,0],["click","mouse",205,378]]],"ms for one tap":5,"ms for 0.8 s of video":9,"red points of the car, green points of the ground":[[0.1,473,0],[0.3,403,0],[0.6,376,0]]}
+pass 99-phone/captions (iphone-17-z, 25.4s)
+     {"ms for English, 79 MB of files included":7853,"heard":"Today we are going to visit the palace in the middle of the city, after a lunch we will walk to the market."}
+pass 99-phone/exportIt (iphone-17-z, 21.1s)
+     {"told about the format":{"codec":"avc","toasts":[]},"ms for 2 s":6500,"kind of picture":"h264"}
+
+3 passed, 3 failed, 0 skipped on iphone-17-z
