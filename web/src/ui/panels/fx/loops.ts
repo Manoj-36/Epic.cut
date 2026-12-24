@@ -1,7 +1,7 @@
 // Ready-made picker pictures: a still and a short loop of the real effect, filter or transition on real-looking
 // shots, drawn beforehand by tools/previews.mjs with this same engine. A tile without one keeps the live picture of preview.ts.
-// A loop is one WebP with all its pictures side by side. It is fetched when it is about to play, read once, and then
-// each step is one small drawImage: no video decoder (the editor needs those) and no work for the shaders.
+// A loop is one WebP with all its pictures side by side. It is fetched when it is about to play, cut into its pictures once, and then
+// each step puts one small picture: no video decoder (the editor needs those) and no work for the shaders.
 import { type RefObject, useEffect, useRef, useState } from 'react';
 import { appBase } from '../../player.ts';
 import { player } from '../../store.ts';
@@ -13,15 +13,17 @@ const { w: W, h: H, fps: FPS, cols: COLS } = LIST, READY = LIST.items as Record<
 export const loopOf = (kind: Kind, id: string) => (READY[`${kind}-${id}`] ? `${kind}-${id}` : '');
 const at = (name: string, part: 'still' | 'loop') => new URL(`previews/${name}.${part}.webp`, appBase()).href;
 
+/** Drawn by the processor: sending the strip to the graphics chip for a few small pictures held a weak phone up for seconds. */
+const PLAIN: CanvasRenderingContext2DSettings = { willReadFrequently: true }, pen = (c: HTMLCanvasElement) => c.getContext('2d', PLAIN)!;
 const KEPT = 6; // strips held ready, about 2.5 MB each
-const strips = new Map<string, ImageBitmap>(), coming = new Map<string, Promise<ImageBitmap | null>>();
+const strips = new Map<string, ImageData[]>(), coming = new Map<string, Promise<ImageData[] | null>>();
 const strip = (name: string) => {
   const hit = strips.get(name); if (hit) { strips.delete(name); strips.set(name, hit); return Promise.resolve(hit); }
   let p = coming.get(name);
-  if (!p) coming.set(name, (p = fetch(at(name, 'loop')).then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status))))).then((b) => createImageBitmap(b)).then((b) => { strips.set(name, b); return b; }, () => null).finally(() => coming.delete(name))));
+  if (!p) coming.set(name, (p = fetch(at(name, 'loop')).then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status))))).then((b) => createImageBitmap(b)).then((b) => { const cv = document.createElement('canvas'); cv.width = b.width; cv.height = b.height; const x = pen(cv); x.drawImage(b, 0, 0); b.close(); const l = Array.from({ length: READY[name] }, (_, i) => x.getImageData((i % COLS) * W, Math.floor(i / COLS) * H, W, H)); strips.set(name, l); return l; }, () => null).finally(() => coming.delete(name))));
   return p;
 };
-const tidy = () => { for (const [k, b] of strips) { if (strips.size <= KEPT) return; if (![...tiles].some((t) => t.playing && t.name === k)) { b.close(); strips.delete(k); } } };
+const tidy = () => { for (const k of [...strips.keys()]) { if (strips.size <= KEPT) return; if (![...tiles].some((t) => t.playing && t.name === k)) strips.delete(k); } };
 
 interface Tile { cv: HTMLCanvasElement; name: string; n: number; live: boolean; seen: boolean; playing: boolean; step: number }
 const tiles = new Set<Tile>();
@@ -33,7 +35,7 @@ const most = () => (player.device?.tier === 'low' ? 2 : 4);
 
 const paint = async (t: Tile) => {
   if (!t.playing) return; const n = t.step, b = await strip(t.name); if (!b || !t.playing || n !== t.step) return;
-  t.cv.getContext('2d')!.drawImage(b, (n % COLS) * W, Math.floor(n / COLS) * H, W, H, 0, 0, W, H); t.cv.dataset.step = String(n); t.step = (n + 1) % t.n;
+  pen(t.cv).putImageData(b[n], 0, 0); t.cv.dataset.step = String(n); t.step = (n + 1) % t.n;
 };
 const tick = () => { if (player.playing || document.hidden) return; /* the real preview comes first */ for (const t of tiles) if (t.playing) void paint(t); };
 const choose = () => {
@@ -52,7 +54,7 @@ globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').addEventListener?.('
 const stills = new Map<string, Promise<ImageBitmap>>();
 const still = (t: Tile, fail?: () => void) => {
   let p = stills.get(t.name); if (!p) stills.set(t.name, (p = fetch(at(t.name, 'still')).then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status))))).then((b) => createImageBitmap(b))));
-  p.then((b) => { if (t.playing && t.cv.dataset.step) return; const c = t.cv; if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } delete c.dataset.step; c.getContext('2d')!.drawImage(b, 0, 0); c.dataset.ok = '1'; }, () => { stills.delete(t.name); fail?.(); });
+  p.then((b) => { if (t.playing && t.cv.dataset.step) return; const c = t.cv; if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } delete c.dataset.step; pen(c).drawImage(b, 0, 0); c.dataset.ok = '1'; }, () => { stills.delete(t.name); fail?.(); });
 };
 
 /** Shows the ready-made picture in a tile and says whether it can; if not, the live picture takes over. */
