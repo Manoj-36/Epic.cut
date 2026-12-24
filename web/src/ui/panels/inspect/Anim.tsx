@@ -2,12 +2,13 @@
 import { strokeOf } from '../../../core/strokes.ts';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { type Clip, type ClipKind, clamp, newClip, DEFAULT_TEXT } from '../../../core/model.ts';
-import { type Anim, ANIM_IN, ANIM_LOOP } from '../../../core/catalog.ts';
+import { type Anim, ANIM_IN, ANIM_LOOP, isWarp } from '../../../core/catalog.ts';
 import { pose } from '../../../core/geometry.ts';
 import { type By, type Order, type PieceSet, PIECE_IN, PIECE_LOOP, inPieces, isPieceMove, setOf, partOf } from '../../../core/pieces.ts';
 import { drawText, layoutText, roomOf } from '../../../engine/text.ts';
 import { Btn, Chips, Slider } from '../../kit.tsx';
 import { player } from '../../store.ts';
+import { strip } from '../fx/preview.ts';
 import { Blur, DPR, calm, change, onTick, once, useSeen } from './shared.tsx';
 
 type Slot = 'in' | 'out' | 'loop';
@@ -54,6 +55,16 @@ const AnimTile = ({ a, slot, kind, on, onClick }: { a: Anim | null; slot: Slot; 
     if (text) c.text = { ...DEFAULT_TEXT, text: two ? 'Go big' : 'Text', shadow: 0, weight: 800 };
     const show = (t: number) => { if (r.current) paint(r.current, c, t); };
     if (!a) { show(1); return; }
+    if (isWarp(a.id)) {
+      // Drawn by the real shaders, 12 moments a second, and played from those.
+      const long = slot === 'loop' ? 3 : 1.9, still = calm(), n = still ? 1 : Math.round(long * 12), at = Array.from({ length: n }, (_, i) => (still ? (slot === 'in' ? 0.3 : slot === 'out' ? 1.4 : 0.8) : Math.min(slot === 'loop' ? 99 : 1.69, ((i + 0.5) / n) * long))); let on = true, off: (() => void) | null = null, last = -1;
+      stop.current = () => { on = false; off?.(); };
+      void strip(slot, a.id, at, S * DPR()).then((list) => {
+        if (!on || !list.length) return; const put = (i: number) => { const cv = r.current; if (cv && i !== last && list[i]?.width) { last = i; cv.getContext('2d')!.drawImage(list[i], 0, 0, cv.width, cv.height); cv.dataset.ok = '1'; } };
+        put(0); if (list.length > 1) { const t0 = performance.now() / 1000; off = onTick((t) => put(Math.floor((((t - t0) % long) / long) * list.length))); }
+      });
+      return;
+    }
     if (calm()) { show(slot === 'in' ? 0.3 : slot === 'out' ? 1.4 : 0.4); return; }
     born.current = performance.now() / 1000; show(slot === 'in' ? 0.79 : 0.2);
     stop.current = onTick((t) => show((t - born.current) % (slot === 'loop' ? 3 : 1.9)));

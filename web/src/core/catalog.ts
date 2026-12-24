@@ -195,6 +195,16 @@ export const ANIM_LOOP: Anim[] = [
   ...A('wave:Wave|karaoke:Karaoke|sing:Sing along|wordpop:Word pop|jitter:Jitter|rainbow:Rainbow', true),
 ];
 
+/** Everyday words the newer looks are also found by, in the search field and in typed edits. */
+export const ALSO: Record<'effect' | 'transition' | 'in' | 'loop', Record<string, string>> = {
+  effect: { facets: 'crystal|crystal filter|prism copies|repeated copies', pull: 'pixel stretch|stretched pixels|slit scan', scandrag: 'scanner|scanned', rainbowecho: 'rainbow outlines|colour echo|color echo', trimirror: 'triangle kaleidoscope|mirror pattern', droste: 'infinite spiral|spiral zoom|droste', planet: 'tiny planet|small planet', corridor: 'mirror tunnel|infinite corridor|hallway',
+    hatch: 'pen drawing|ink drawing|cross hatching|cross hatch', watercolour: 'watercolor|water colour|watercolour painting', blueprint: 'blue print|technical drawing', contour: 'topographic|contour lines|map look', ridges: 'wave lines|mountain lines', photocopy: 'xerox|photocopier|copy machine', glassblocks: 'glass bricks|glass tiles', chrome: 'liquid metal|metal|metallic', knit: 'wool|knitting|sweater', bricks: 'building bricks|brick toy' },
+  transition: { morph: 'morphing|transform', matchmelt: 'melt|melting', drops: 'drops|droplets|blobs', pullacross: 'pixel stretch|stretch', bow: 'bend|bent slide', lightspeed: 'warp|warp speed|hyperspace', flood: 'flood|water rise', crystalball: 'glass ball|lens', pane: 'ribbed glass|glass pane', foldmirror: 'mirrors|mirror fold', crumple: 'crumple|crumpled', redrawn: 'drawing|pencil drawing|line drawing',
+    filmroll: 'film strip|filmstrip|film reel', typedover: 'letters|typing', foil: 'foil|holographic|hologram', dustaway: 'dust|disintegrate|blow away|particles', wetpaint: 'paint drip|dripping paint|melting paint' },
+  in: { 'm-slices': 'slices|sliced', 'm-tiles': 'tiles', 'm-develop': 'polaroid develop|develop|instant photo', 'm-folds': 'unfold paper|accordion', 'm-soak': 'ink|soak in', 'm-unroll': 'unroll|poster', 'm-dust': 'from dust|particles in', 'm-pulled': 'stretched open', 'm-door': 'door|swing open', 'm-drawn': 'sketch in|drawn in|outline first' },
+  loop: { 'm-boil': 'hand drawn|wobble|boil', 'm-cloth': 'flag|cloth|fabric', 'm-card': '3d tilt|tilt in depth', 'm-rings': 'water rings|water drops', 'm-shine': 'shine|light sweep|glint' },
+};
+
 /** The first ten are also what the study of a video looks for (engine/shots.ts), so new ones go after them. */
 export const SPEED_CURVES: { id: string; name: string; pts: [number, number][] }[] = [
   { id: 'montage', name: 'Two dashes', pts: [[0, 0.8], [0.25, 4], [0.5, 0.5], [0.75, 4], [1, 0.8]] },

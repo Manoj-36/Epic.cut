@@ -220,9 +220,9 @@ export const drawText = (ctx: Ctx, L: TextLayout, st: TextStyle, clip: Clip, p: 
       if (pass && light > 0.01) { ctx.globalAlpha = alpha * light; ctx.fillStyle = '#ffffff'; ctx.fillText(text, x + ex, y + ey); }
     };
     const cast = m2?.cast;
-    if (cast && (cast[0] || cast[1]) && !pass) { ctx.fillStyle = st.shadowColor; for (let j = 16; j > 0; j--) { ctx.globalAlpha = a * (0.2 + 0.8 * (1 - j / 17)); ctx.fillText(text, x + (cast[0] * em * j) / 16, y + (cast[1] * em * j) / 16); } }
+    if (cast && (cast[0] || cast[1]) && !pass) { ctx.fillStyle = st.shadowColor; for (let j = 16; j > 0; j--) { ctx.globalAlpha = a * (0.05 + 0.28 * (1 - j / 17)); ctx.fillText(text, x + (cast[0] * em * j) / 16, y + (cast[1] * em * j) / 16); } }
     const stack = m1?.stack ? m1 : m2?.stack ? m2 : null;
-    if (stack && pass) for (let j = 3; j > 0; j--) for (const d of [-1, 1]) { ctx.globalAlpha = a * stack.faint * (0.95 - j * 0.24); ctx.strokeStyle = clear ? st.strokeColor : color; ctx.lineWidth = Math.max(1, em * 0.02); ctx.strokeText(text, x, y + d * j * stack.stack * em); }
+    if (stack && !pass) for (let j = L.lines.length > 2 ? 1 : 4 - L.lines.length; j > 0; j--) for (const d of [-1, 1]) { ctx.globalAlpha = a * stack.faint * (0.95 - j * 0.24); ctx.strokeStyle = clear ? st.strokeColor : color; ctx.lineWidth = Math.max(1, em * 0.02); ctx.strokeText(text, x, y + d * j * stack.stack * em * L.lines.length); }
     if (m1 && m1.split > 0.01) for (const [d, tone] of [[-1, '#ff2d55'], [1, '#12d6ff']] as const) if (pass) { ctx.globalAlpha = a * 0.85; ctx.fillStyle = tone; ctx.fillText(text, x + d * m1.split * em, y); }
     const cut = m1?.cut.length ? m1.cut : m2?.cut.length ? m2.cut : null;
     if (cut) {
@@ -240,7 +240,7 @@ export const drawText = (ctx: Ctx, L: TextLayout, st: TextStyle, clip: Clip, p: 
     } else {
       if (m1 && Math.abs(m1.ghost) > 0.02) for (const [d, w] of [[2, 0.14], [1, 0.3]]) show(a * w, m1.ghost * em * d, 0);
       if (m1 && m1.fat > 0.004) { ctx.globalAlpha = a; ctx.strokeStyle = pass || !st.stroke ? (clear ? st.strokeColor : color) : st.strokeColor; ctx.lineWidth = em * m1.fat * 2 + (pass ? 0 : em * st.stroke * 2); ctx.strokeText(text, x, y); }
-      show(m1 && m1.split > 0.01 && pass ? a * clamp(1.15 - m1.split * 1.6, 0, 1) : a);
+      show(m1 && m1.split > 0.01 && pass ? a * clamp(1.1 - m1.split * 1.5, 0, 1) : a);
     }
     ctx.restore();
   }

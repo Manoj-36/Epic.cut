@@ -60,7 +60,7 @@ export const still = (): Look => ({ dx: 0, dy: 0, sx: 1, sy: 1, rot: 0, skew: 0,
 /** Room a move needs beside the block, in letter heights: to the sides, and above and below. */
 export const reachOf = (id: string, z: number, wide: number): [number, number] => {
   if (!byId.has(id)) return [0, 0];
-  const [x, y] = ({ 'p-lanes': [3, 0], 'p-glide': [1.4, 0], 'p-gather': [wide * 0.25, 0], 'p-swarm': [2.6, 2.6], 'p-trail': [3.5, 0], 'p-whirl': [1.2, 1.6], 'p-ball': [0, 1.7], 'p-tumble': [0.5, 2], 'p-zip': [0, 1], 'p-press': [1.6, 0.8], 'p-land': [0.8, 0.6], 'p-wide': [2.2, 0], 'p-tall': [0, 1.4], 'p-lean': [1.4, 0], 'p-swivel': [0.7, 0.5], 'p-haze': [0.4, 0.4], 'p-tide': [0, 0.7], 'p-halves': [1.6, 0], 'p-shred': [2.2, 0], 'p-stack': [0.3, 3.6], 'p-meet': [1, 0.3], 'p-blot': [0.5, 0.5], 'p-rule': [0.4, 0.5], 'p-ring': [wide * 0.45 + 0.4, Math.min(3, wide * 0.24 + 0.6)], 'p-rope': [0.3, 0.7], 'p-echo': [0.3, 2.4], 'p-sundial': [1.4, 1.4] } as Record<string, [number, number]>)[id] ?? [0.3, 0.35];
+  const [x, y] = ({ 'p-lanes': [3, 0], 'p-glide': [1.4, 0], 'p-gather': [wide * 0.25, 0], 'p-swarm': [2.6, 2.6], 'p-trail': [3.5, 0], 'p-whirl': [1.2, 1.6], 'p-ball': [0, 1.7], 'p-tumble': [0.5, 2], 'p-zip': [0, 1], 'p-press': [1.6, 0.8], 'p-land': [0.8, 0.6], 'p-wide': [2.2, 0], 'p-tall': [0, 1.4], 'p-lean': [1.4, 0], 'p-swivel': [0.7, 0.5], 'p-haze': [0.4, 0.4], 'p-tide': [0, 0.7], 'p-halves': [1.6, 0], 'p-shred': [2.2, 0], 'p-stack': [0.3, 4.2], 'p-meet': [1, 0.3], 'p-blot': [0.5, 0.5], 'p-rule': [0.4, 0.5], 'p-ring': [wide * 0.45 + 0.4, Math.min(3, wide * 0.24 + 0.6)], 'p-rope': [0.3, 0.7], 'p-echo': [0.3, 3.2], 'p-sundial': [1.4, 1.4] } as Record<string, [number, number]>)[id] ?? [0.3, 0.35];
   return [x * Math.max(1, z), y * Math.max(1, z)];
 };
 
@@ -111,7 +111,7 @@ export const entering = (id: string, k: number, i: number, side: number, z: numb
     case 'p-shred': { const d = Math.pow(1 - k, 2.6) * 2.1 * z; q.cut = Array.from({ length: 7 }, (_, j) => (j % 2 ? 1 : -1) * d * (0.35 + 0.65 * luck(j, 21))); q.a = soft; break; }
     case 'p-stack': q.stack = (0.12 + 0.95 * out3(clamp(k * 1.7, 0, 1))) * (1 - ease(clamp((k - 0.5) * 2, 0, 1))) * Math.min(1.3, z); q.faint = clamp(k * 5, 0, 1) * clamp((1 - k) * 5, 0, 1); q.a = clamp(k * 5, 0, 1); break;
     case 'p-blot': q.fat = Math.pow(1 - k, 1.6) * 0.42 * z; q.sx = q.sy = 0.55 + 0.45 * out3(k); q.a = clamp(k * 5, 0, 1); break;
-    case 'p-meet': q.split = far * 0.8 * z + 0.05 * Math.sin(k * 24) * (1 - k); q.a = ease(k); break;
+    case 'p-meet': q.split = Math.pow(1 - k, 1.8) * 0.9 * z; q.a = clamp(k * 5, 0, 1); break;
     case 'p-marker': { const a = out3(clamp(k / 0.45, 0, 1)), b = 1 - Math.pow(1 - clamp((k - 0.45) / 0.55, 0, 1), 3); q.bar = [b, a]; q.open = b; break; }
     case 'p-rule': { q.rule = out3(clamp(k / 0.4, 0, 1)) * (1 - ease(clamp((k - 0.8) / 0.2, 0, 1))); q.mask = true; q.dy = (1 - out5(clamp((k - 0.25) / 0.75, 0, 1))) * 1.4; break; }
     case 'p-ring': { const r = Math.max(0.8, half * 0.36), w = (side / Math.max(0.6, half)) * 2.7 + m * 2.2 * dir, e = ease(k); q.dx = (Math.sin(w) * r - side) * (1 - e); q.dy = -Math.cos(w) * r * (1 - e) * Math.min(1, z); q.rot = w * (1 - e); q.a = soft; break; }

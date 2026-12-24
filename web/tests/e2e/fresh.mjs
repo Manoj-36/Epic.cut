@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { open, start } from './lib.mjs';
 import { catalog, imp, project, put, text } from './build.mjs';
 import { PIECE_IN, PIECE_LOOP } from '../../src/core/pieces.ts';
-import * as fresh from '../fresh.mjs';
+import * as fresh from '../fresh.ts';
 const what = process.argv[2], opt = (n, d) => process.argv.find((a) => a.startsWith(`--${n}=`))?.slice(n.length + 3) ?? d, only = opt('ids', '').split(',').filter(Boolean), [part, of] = opt('part', '1/1').split('/').map(Number), [rw, rh] = opt('ratio', '4:5').split(':').map(Number), H = +opt('cell', 150), W = Math.round((H * rw) / rh), cols = +opt('cols', 2);
 const env = await start({ url: opt('url', 'http://127.0.0.1:5273/'), device: opt('device', 'high') }), t = await open(env), files = opt('pics', 'b_moto.mp4,b_cat.mp4,b_rocket.mp4,b_astro.mp4,b_coffee.mp4').split(','), as = await imp(t, ...files);
 await t.ev(() => epic.player.resize(100, 100));
