@@ -15,21 +15,39 @@ Texts and overlays that stand in the scene of a clip: on a wall, on the ground, 
 | `web/src/ai/space/solve.ts` | from trails to camera and points. Pure sums, no pictures, no browser |
 | `web/src/ai/space/surface.ts` | what lies under a finger, from the corners around it |
 | `web/src/ai/space/probe.ts` | the same to a fine point, from about ten pictures beside the tapped one |
-| `web/src/core/space.ts` | what is saved, and the matrix for a thing at a moment |
+| `web/src/ai/space/cuts.ts` | where a clip jumps to another shot (the finder that also splits scenes, `engine/shots.ts`) |
+| `web/src/ai/space/hold.ts` | small slips of a long clip, taken out of one thing |
+| `web/src/ai/space/keep.ts` | from the sums to the kept file and back, one shot after the other; which way is up |
+| `web/src/ai/space/worker.ts`, `protocol.ts` | the worker: whole clip, one spot, slips of one spot |
+| `web/src/core/space.ts` | what is saved, and the matrix for a thing at a moment (`sheetOf`) |
+| `web/src/ui/space/place.ts` | from a finger to a place in space, moving along a surface. Pure sums |
+| `web/src/ui/space/space.ts` | state of the window, the worker's other end, adding things |
+| `web/src/ui/space/SpaceWindow.tsx`, `SpaceStage.tsx` | the window, and what lies over the picture |
 
 All of it is our own code; nothing was added from outside, there is no model and nothing to download.
 
 ## What is saved
 
-- `Scene` (one per file and stretch): kind (`moves`, `turns`, `still`), lens, picture shape, and for each looked-at picture its time, turn (four numbers) and place (three). Up to 400 points with their surface, the surfaces, the stretches that can be trusted, and the error left over in points of 720. A minute at 30 pictures a second is about 100 KB.
-- On a layer: `space = { scene, at: [x, y, z], turn: [four numbers], size, behind }`. All else of the layer (words, colours, animation, times) stays as it is. Without `space` a layer is an ordinary one, so old projects open unchanged.
+- **A small file per clip** (`Extra` of kind `scene`, JSON, kept beside outlines and fonts; `Clip.scene` names it). For each shot: kind (`moves`, `turns`, `still`), lens, and for every picture its time, turn (four numbers), place (three) and how sure it is; up to 400 corners; what is up; the stretches in which places hold. 5 s are 28 KB, so a minute is about 340 KB. It is not part of the undo steps: it was found out about the footage, not done to it.
+- **On a layer** `space = { scene, shot, t, at, turn, size, stand, swing, behind, hold }` (see `core/model.ts`). The layer keeps living on the ordinary canvas: place, scale, rotation, keyframes, moves in and out. That canvas is a flat sheet in space, `size` wide. So everything that works on a flat layer works on one that stands. Without `space` nothing changes, and old projects open as they were.
+- Splitting the footage leaves both halves with the scene. A thing is drawn only together with its footage, in its own shot and stretch. New files for a clip drop its scene.
+
+## Drawing
+
+`Compositor.render` asks `sheetOf` for a matrix from the canvas to the canvas and gives it to the last step of the layer (`last`). The vertex shaders pass the third row on as depth, so the picture is in true perspective. The time asked for is that of the picture on the screen, not of the playhead, so nothing trembles between two pictures. Texts are painted once at about the largest size they are shown at, and again only when that grows or shrinks a lot; a sheet seen aslant is read in smaller copies too, sharper in one direction (anisotropic filtering, where there is any). Motion blur of a layer is left out while it stands in a scene.
+
+**People in front:** the footage is drawn once more over the thing, cut out by the outline it has (`Clip.matte`, also when the background is not removed) or, without one, by the quick people finder.
+
+## Small slips
+
+The sums hold a whole clip together, but over many seconds a place drifts by some points. So the spot a thing was put on is also followed by itself (`track/point.ts`). What lies between the two moves the thing, if it is small (4.5% of the picture), sure and slow, evened out over a third of a second and kept as four numbers a second. It is dropped when the thing is moved by hand along its surface or in depth.
 
 ## The screen
 
 1. A switch at the top of the editor: **Edit | 3D space**. It opens a window of its own on the clip under the playhead.
 2. First time on a clip: "Working out the camera", with progress and Cancel. It is worked out once.
-3. **Add** text, picture, sticker or shape. Tap the place in the picture. A grid shows how the surface lies there. **Wall, Ground, Floating** changes how it stands.
-4. One finger moves it along its surface, two fingers size and turn it, a slider brings it nearer or farther. Mouse: drag, wheel, corner handles. Play shows it in place. **In front of / behind people** is a switch.
+3. Tap the place in the picture: a grid shows how the surface lies there. Then text, picture, sticker or shape. **Upright, On the ground, Free** changes how it stands. Upright lies flat on a wall, or stands on the ground where the finger is on ground.
+4. One finger moves it along its surface, two fingers size and turn it, sliders for size, turn, swing and nearer or farther. Mouse: drag, wheel for nearer and farther (with Ctrl or Shift for size), corner handles. **People walk in front** is a switch. **Look and moves** goes to its normal settings.
 5. **Done** goes back to the editor. The thing is a layer of its own in the timeline.
 
 When the clip cannot carry it, the window says so plainly: "The picture shakes or blurs too much here", with the stretches that can be trusted marked on the bar. "The camera only turns here" is not an error: things stand at a chosen distance.
@@ -58,10 +76,31 @@ The lenses of the made-up clips were spread out after the first run (0.62 to 1.2
 
 Drawn scenes are kinder than filmed ones: no compression, no lens faults, no picture steadying by the phone.
 
-**The hiking clip** (walking behind a man, 32.5 s), solved whole: the camera is followed for 30.5 s; the last 2 s, a whip of the camera, are named as not usable. Nine still spots against the point follower: **82% within 6, 93% within 12**, so under the 90% bar as it stands. By spot: peak 95, side hill 65, ledge plant 100, pebble 92, dark rock 41, bush 94, hill rock 100, plant 50, flat rock 100. For the dark rock the follower itself had slid: marked again by eye in three pictures, the placed thing is off by 2, 3 and 6 points, the follower by 5, 14 and 27. The score was not changed for that; the comparison needs marks by eye for all nine spots.
+**The hiking clip** (walking behind a man, 32.5 s), solved whole. First compared with the point follower alone: 82% within 6. The follower had slid itself, so the nine still spots were marked again by eye in 29 pictures (crops six times larger, taken from a random place so that neither answer shows; each mark is good to about 2 points of 720, 3 to 5 on the dark face of the rock, which has nothing to hold on to; the bush could not be marked, and the plant only once). Between two marks the follower's way is bent to go through both. Why it was under 90: over long stretches the sums drift, most for things that leave the picture and come back, and a dark spot without marks gets a wrong distance. Another lens (0.60 to 0.80), longer trails (corners found again after they were hidden) and more corners in quiet parts did not help and were left out.
+
+| Spot | camera alone | with small slips taken out |
+| --- | --- | --- |
+| peak (30 s) | 43% | 85% |
+| side hill (26 s, away for 13 s) | 67% | 71% |
+| ledge plant | 100% | 100% |
+| pebble | 92% | 92% |
+| dark rock | 44% | 95% |
+| bush | 75% | 100% |
+| hill rock | 100% | 100% |
+| plant | 41% | 100% |
+| flat rock | 100% | 100% |
+| **mean within 6** | **74%** | **94%** |
+
+Read with care: between the marks the follower is part of both the measure and the cure. At the marked pictures alone, which nothing else knows about, it is 19 of 28 for the camera alone and **24 of 28 (86%)** with slips taken out. Three of the misses are the side hill after it was gone for 13 s and the whip of the camera at the end, one is 8 points instead of 6.
+
+**Through a real video file** (H.264, `tests/space/film.ts`): walking 100% within 6, a file with a cut 100%, both also at 360 wide; right at the tap, before the finer look, 99%.
 
 **Time** on the build computer, shared with much other work: 15 ms a picture for the corners when it was quiet; the solve 4 s wall time or more for 5 s of clip and 20 to 30 s for the 32.5 s clip under load.
 
 ## Not built yet
 
-The worker, keeping scenes with the project, drawing in the compositor (`onPicture` gives the matrix; the vertex shaders have to pass its third row on as w), people in front, and the window. A clip with a cut is not split yet (`Trails.cuts` tells where). A lens that zooms during the clip is not worked out. Nothing here has run in a browser or on a phone.
+A lens that zooms during the clip is not worked out. Things do not hide behind walls or rocks, only behind people. No shadows. Speed of the footage and transitions work, but during a transition a thing shows as if the clip were alone. In the normal editor the thing has no frame on the picture; it is chosen on the timeline.
+
+## Testing
+
+`npx vitest run tests/space` for the sums and the placing. `tests/space/measure.ts` for the table above. For the browser: `npx rolldown tests/space/film.ts --platform node --format esm -o /tmp/film.mjs && node /tmp/film.mjs web/tests/media`, then `node tests/e2e/run.mjs 33-space`.

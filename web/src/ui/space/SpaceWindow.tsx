@@ -40,7 +40,7 @@ const Adding = () => {
 
 const Thing = ({ c, f, foot }: { c: Clip; f: SceneFile; foot: Clip }) => {
   const p = get().project, l = lookAt(p, f, foot, player.time, 0.5, 0.5), sp = c.space!, deep = !!l && f.shots[l.shot]?.kind === 'moves', far = l ? farOf(f, sp, l) : 0;
-  const stand = (on: typeof sp.stand) => { const s = seat(c); if (on !== sp.stand && s) putAt(c.id, s.mid[0], s.mid[1], on); };
+  const stand = (on: typeof sp.stand) => { const s = seat(c); if (on === sp.stand || !s) return; const foot = on === 'ground' && sp.stand === 'wall'; /* what stands upright touches the ground with its foot */ putAt(c.id, foot ? (s.at[2][0] + s.at[3][0]) / 2 : s.mid[0], foot ? (s.at[2][1] + s.at[3][1]) / 2 : s.mid[1], on); };
   return <>
     {c.kind === 'text' && <textarea className="sp-words" rows={2} aria-label="Words" value={c.text!.text} onChange={(e) => { const v = e.target.value; editClip(c.id, (q) => { q.text!.text = v; }, 'type'); }} onBlur={settle} onKeyDown={(e) => e.stopPropagation()} />}
     <Chips items={[{ id: 'wall', name: 'Upright' }, { id: 'ground', name: 'On the ground' }, { id: 'free', name: 'Free' }]} value={sp.stand} onChange={stand} />
