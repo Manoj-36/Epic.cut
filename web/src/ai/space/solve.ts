@@ -135,7 +135,7 @@ const meet = (f: number, sees: { q: Pose; u: number; v: number }[]): number[] | 
 };
 /** Turn and direction between two pictures, from every beginning: the best few. Works on a flat wall as well. */
 const pairs = (f: number, a: number[][], b: number[][], r0: number[]): { r: number[]; t: number[]; cost: number }[] => {
-  const n = a.length, out: { r: number[]; t: number[]; cost: number }[] = [], A = a.map(([u, v]) => [u / f, v / f]), Q = b.map(([u, v]) => [u / f, v / f]);
+  const n = a.length, out: { r: number[]; t: number[]; cost: number }[] = [], ends: { r: number[]; t: number[]; cost: number }[] = [], A = a.map(([u, v]) => [u / f, v / f]), Q = b.map(([u, v]) => [u / f, v / f]);
   const off = (r: number[], t: number[], e: Float64Array, J?: Float64Array) => { const E = [t[1] * r[6] - t[2] * r[3], t[1] * r[7] - t[2] * r[4], t[1] * r[8] - t[2] * r[5], t[2] * r[0] - t[0] * r[6], t[2] * r[1] - t[0] * r[7], t[2] * r[2] - t[0] * r[8], t[0] * r[3] - t[1] * r[0], t[0] * r[4] - t[1] * r[1], t[0] * r[5] - t[1] * r[2]];
     for (let i = 0; i < n; i++) { const [x, y] = A[i], [X, Y] = Q[i], l0 = E[0] * x + E[1] * y + E[2], l1 = E[3] * x + E[4] * y + E[5], l2 = E[6] * x + E[7] * y + E[8], m0 = E[0] * X + E[3] * Y + E[6], m1 = E[1] * X + E[4] * Y + E[7], q = Math.sqrt(l0 * l0 + l1 * l1 + m0 * m0 + m1 * m1) + 1e-12; e[i] = (X * l0 + Y * l1 + l2) / q; if (J) J[i] = q; } };
   const T0: number[][] = []; for (let i = 0; i < 13; i++) { const z = 1 - i / 12.5, q = i * 2.39996, s = Math.sqrt(Math.max(0, 1 - z * z)); T0.push([s * Math.cos(q), s * Math.sin(q), z]); }
@@ -149,13 +149,13 @@ const pairs = (f: number, a: number[][], b: number[][], r0: number[]): { r: numb
       let won = false; for (let go = 0; go < 5 && !won; go++) { const S = N.slice(), b2 = g.slice(); for (let c = 0; c < 5; c++) S[c * 6] += damp * N[c * 6] + 1e-9; if (!cholesky(S, b2, 5)) { damp *= 10; continue; } const q = moved(b2.map((x) => -x)); off(q.r, q.t, e2); const c2 = costOf(e2, s); if (c2 < cost) { r = q.r; t = q.t; e.set(e2); s = Math.min(s, Math.max(tight, 1.48 * median(Array.from(sc(e))))); const was = cost; cost = costOf(e, s); damp = Math.max(1e-9, damp / 5); won = true; if ((was - c2) / was < 1e-5) round = 99; } else damp *= 10; }
       if (!won) break;
     }
-    cost = costOf(e, tight * 1.5);
-    for (const q of [t, t.map((x) => -x)]) { // of the two sides, the one that has the points in front
-      let front = 0; for (let i = 0; i < n; i += 2) if (meet(f, [{ q: { r: I3(), t: [0, 0, 0] }, u: a[i][0], v: a[i][1] }, { q: { r, t: q.map((x) => x * 0.2) }, u: b[i][0], v: b[i][1] }])?.[3]) front++;
-      if (front > n * 0.2 && !out.some((o) => o.t[0] * q[0] + o.t[1] * q[1] + o.t[2] * q[2] > 0.2 * 0.99)) out.push({ r, t: q.map((x) => x * 0.2), cost: cost - front * 0.2 });
-    }
+    if (!ends.some((o) => Math.abs(o.t[0] * t[0] + o.t[1] * t[1] + o.t[2] * t[2]) > 0.99)) ends.push({ r, t, cost: costOf(e, tight * 1.5) });
   }
-  return out.sort((x, y) => x.cost - y.cost).slice(0, 4);
+  for (const { r, t, cost } of ends.sort((x, y) => x.cost - y.cost).slice(0, 4)) for (const q of [t, t.map((x) => -x)]) { // of the two sides, the one that has the points in front
+    let front = 0, of = 0; const every = Math.max(1, Math.floor(n / 40)); for (let i = 0; i < n; i += every) { of++; if (meet(f, [{ q: { r: I3(), t: [0, 0, 0] }, u: a[i][0], v: a[i][1] }, { q: { r, t: q.map((x) => x * 0.2) }, u: b[i][0], v: b[i][1] }])?.[3]) front++; }
+    if (front > of * 0.4) out.push({ r, t: q.map((x) => x * 0.2), cost: cost - 0.2 * n * (front / of) });
+  }
+  return out.sort((x, y) => x.cost - y.cost);
 };
 
 // ---------- the whole clip ----------
