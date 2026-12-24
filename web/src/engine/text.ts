@@ -127,12 +127,15 @@ export const roomOf = (c: Clip, L: TextLayout): [number, number] => {
   return o;
 };
 
-export const drawText = (ctx: Ctx, L: TextLayout, st: TextStyle, clip: Clip, p: Pose, local: number, at: [number, number] = [L.pad, L.pad]) => {
+/** From layout pixels to canvas pixels: `[a, b, c, d, e, f]` as a canvas takes it, turning and stretching included. */
+export type Way = [number, number, number, number, number, number];
+/** Draws a laid-out text. `at` is where its corner goes, or the whole way onto the canvas, so that letters are painted at exactly the size, turn and place they are shown at. */
+export const drawText = (ctx: Ctx, L: TextLayout, st: TextStyle, clip: Clip, p: Pose, local: number, at: [number, number] | Way = [L.pad, L.pad]) => {
   const { em } = L;
-  const cw = ctx.canvas.width, ch = ctx.canvas.height;
+  const cw = ctx.canvas.width, ch = ctx.canvas.height, way: Way = at.length === 6 ? at : [1, 0, 0, 1, ...at], big = Math.sqrt(Math.abs(way[0] * way[3] - way[1] * way[2])); // shadows do not follow the way by themselves
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, cw, ch);
-  ctx.translate(...at);
+  ctx.setTransform(...way);
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
   ctx.lineJoin = 'round';
@@ -150,7 +153,7 @@ export const drawText = (ctx: Ctx, L: TextLayout, st: TextStyle, clip: Clip, p: 
   const put = (s: string, x: number, y: number, color: string | CanvasGradient, pass: 0 | 1) => {
     if (pass === 0) {
       if (!st.stroke && !st.shadow) return;
-      if (st.shadow) { ctx.shadowColor = st.shadowColor; ctx.shadowBlur = em * st.shadow * 0.45; ctx.shadowOffsetY = st.shadow >= 1 ? 0 : em * 0.05 * st.shadow; }
+      if (st.shadow) { ctx.shadowColor = st.shadowColor; ctx.shadowBlur = em * st.shadow * 0.45 * big; const o = st.shadow >= 1 ? 0 : em * 0.05 * st.shadow; ctx.shadowOffsetX = way[2] * o; ctx.shadowOffsetY = way[3] * o; }
       if (st.stroke) { ctx.strokeStyle = st.strokeColor; ctx.lineWidth = em * st.stroke * (clear ? 1 : 2); ctx.strokeText(s, x, y); } else { ctx.fillStyle = color; ctx.fillText(s, x, y); if (st.shadow >= 1) ctx.fillText(s, x, y); }
       ctx.shadowColor = 'transparent';
     } else if (!clear) { ctx.fillStyle = color; ctx.fillText(s, x, y); }

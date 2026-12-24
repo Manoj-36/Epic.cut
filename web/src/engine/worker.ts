@@ -274,7 +274,7 @@ const outSize = (p: Project): [number, number] => {
   const top = Math.min(1, tune.limits.side / Math.min(p.width, p.height)), fits = Math.abs(view.w * p.height - view.h * p.width) <= 2 * Math.max(p.width, p.height); if (fits && view.w <= p.width * top + 1) return [Math.max(2, view.w), Math.max(2, view.h)];
   const s = Math.min(top, view.w / p.width, view.h / p.height); return [Math.max(2, Math.round(p.width * s)), Math.max(2, Math.round(p.height * s))];
 };
-const draw = (t: number, q = 1, keep = true, quick = !!playing) => { eng.comp.care = !quick && q === 1 && !eng.loose ? 2 : device.tier === 'low' || q < 0.95 ? 0 : 1; eng.comp.fine = eng.comp.care === 2 || device.tier === 'high' ? 1.03 : device.tier === 'mid' ? 1.25 : 2.5; const p = eng.project!, [w, h] = outSize(p); return eng.comp.render(p, t, eng.pics, q === 1 ? w : Math.max(2, Math.round((w * q) / 2) * 2), q === 1 ? h : Math.max(2, Math.round((h * q) / 2) * 2), w, h, keep); };
+const draw = (t: number, q = 1, keep = true, quick = !!playing) => { eng.comp.posed = !quick; eng.comp.care = !quick && q === 1 && !eng.loose ? 2 : device.tier === 'low' || q < 0.95 ? 0 : 1; eng.comp.fine = eng.comp.care === 2 || device.tier === 'high' ? 1.03 : device.tier === 'mid' ? 1.25 : 2.5; const p = eng.project!, [w, h] = outSize(p); return eng.comp.render(p, t, eng.pics, q === 1 ? w : Math.max(2, Math.round((w * q) / 2) * 2), q === 1 ? h : Math.max(2, Math.round((h * q) / 2) * 2), w, h, keep); };
 
 // ---- paused and scrubbing ----
 let busy = false, again = false;
@@ -462,7 +462,7 @@ const thumbs = async () => {
 /** Runs a one-off drawing job when the preview is not drawing, so the two never pull the decoders apart. */
 const alone = async <T>(f: () => Promise<T>): Promise<T> => {
   while (busy) await sleep(4);
-  busy = true; eng.full = true; eng.comp.care = 2;
+  busy = true; eng.full = true; eng.comp.care = 2; eng.comp.posed = true;
   try { return await f(); } finally { eng.full = false; busy = false; if (again) void still(); else if (!playing) void thumbs(); }
 };
 
