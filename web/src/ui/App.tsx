@@ -16,6 +16,8 @@ import { TimelineBar } from './timeline/TimelineBar.tsx';
 import { Dock } from './timeline/Dock.tsx';
 import { LIBRARY, Library } from './panels/Library.tsx';
 import { Inspector, tabsFor } from './panels/Inspector.tsx';
+import { SpaceSwitch, SpaceWindow } from './space/SpaceWindow.tsx';
+import { closeSpace, openSpace } from './space/space.ts';
 import { CopyEdit } from './copy/CopyEdit.tsx';
 import { Home } from './home/Home.tsx';
 import { ExportDialog, SizeMenu } from './home/ExportDialog.tsx';
@@ -37,7 +39,7 @@ const useKeys = () => useEffect(() => {
     const run: Record<string, () => void> = {
       ' ': () => player.toggle(), arrowleft: () => player.seek(player.now() - (e.shiftKey ? 1 : 1 / fps)), arrowright: () => player.seek(player.now() + (e.shiftKey ? 1 : 1 / fps)),
       home: () => player.seek(0), end: () => player.seek(player.duration), s: act.split, b: act.split, delete: act.remove, backspace: act.remove, q: () => act.trimToHead('l'), w: () => act.trimToHead('r'),
-      escape: () => { if (get().sheet === 'look' || get().sheet === 'keys' || get().sheet === 'rows' || get().sheet === 'type') set({ sheet: null }); else if (get().mode !== 'none') set({ mode: 'none' }); else select(null); }, '=': () => set({ zoom: Math.min(600, get().zoom * 1.3) }), '-': () => set({ zoom: Math.max(4, get().zoom / 1.3) }), n: () => set({ snap: !get().snap }), v: act.toggleOff, '?': () => set({ sheet: 'keys' }), l: () => flipProject('linked'), p: () => flipProject('gaps'),
+      escape: () => { if (get().space) { if (get().sel.length) select(null); else closeSpace(); } else if (get().sheet === 'look' || get().sheet === 'keys' || get().sheet === 'rows' || get().sheet === 'type') set({ sheet: null }); else if (get().mode !== 'none') set({ mode: 'none' }); else select(null); }, '=': () => set({ zoom: Math.min(600, get().zoom * 1.3) }), '-': () => set({ zoom: Math.max(4, get().zoom / 1.3) }), n: () => set({ snap: !get().snap }), v: act.toggleOff, '?': () => set({ sheet: 'keys' }), l: () => flipProject('linked'), p: () => flipProject('gaps'),
     };
     const meta: Record<string, () => void> = { k: () => set({ sheet: get().sheet === 'type' ? null : 'type' }), z: () => (e.shiftKey ? redo() : undo()), y: redo, c: copy, v: paste, d: act.duplicate, x: cutOut, g: () => (e.shiftKey ? act.ungroup() : act.group()), a: () => set({ sel: get().project.tracks.flatMap((t) => t.clips.map((c) => c.id)) }), e: () => set({ exportOpen: true }), b: act.split };
     if (m && e.altKey) { if (k === 'c') copyLook(); else if (k === 'v') askLook(); else return; e.preventDefault(); return; }
@@ -57,6 +59,7 @@ const TopBar = ({ phone }: { phone: boolean }) => {
       <ProjectMenu />
       {!phone && <><Btn icon="undo" title="Undo" disabled={!(can & 1)} onClick={undo} /><Btn icon="redo" title="Redo" disabled={!(can & 2)} onClick={redo} /></>}
       <span className="grow" />
+      {phone ? <Btn icon="space" title="3D space" onClick={openSpace} /> : <><SpaceSwitch on={false} /><span className="grow" /></>}
       {!phone && <span className="onlyhere" title="Your videos stay on this device. Nothing is uploaded."><Icon n="shield" s={17} />On this device only</span>}
       <SizeMenu />
       <Btn kind="accent" icon={phone ? undefined : 'export'} onClick={() => set({ exportOpen: true })}>Export</Btn>
@@ -103,10 +106,10 @@ const Phone = () => {
 };
 
 export const App = () => {
-  const phone = usePhone(), view = useStore((s) => s.view), exp = useStore((s) => s.exportOpen);
+  const phone = usePhone(), view = useStore((s) => s.view), exp = useStore((s) => s.exportOpen), space = useStore((s) => s.space);
   const fatal = useSyncExternalStore(player.subscribe, () => player.fatal);
   useKeys();
   useEffect(() => { void startStorage(); }, []);
   if (fatal) return <div className="fatal"><Icon n="info" s={34} /><h1>Epic Cut can't start here</h1><p>{fatal}</p></div>;
-  return <>{view === 'home' ? <Home /> : phone ? <Phone /> : <Desktop />}{view === 'editor' && <EditSheets />}{exp && <ExportDialog />}<CopyEdit /><Toasts /></>;
+  return <>{view === 'home' ? <Home /> : space ? <SpaceWindow /> : phone ? <Phone /> : <Desktop />}{view === 'editor' && <EditSheets />}{exp && <ExportDialog />}<CopyEdit /><Toasts /></>;
 };

@@ -153,16 +153,23 @@ export interface Clip {
   solid?: string; // a plain colour instead of a file
   follow?: Follow; // what its keys were made from, so that they can be made again from a moment on
   tones?: [string, string]; // dark and light colour of the two-tone effects
+  scene?: string; // how the camera moved in this footage, one of Project.files, once it was worked out (core/space.ts)
+  space?: Space; // stands in the scene of the footage under it instead of lying flat on the picture
   effectSpeed?: number; effectSize?: number; // further settings of the effect, as a multiple, 1 when missing
 }
+
+/** A flat layer that stands in a scene. at: its middle, turn: its own right, down and away from the one who looks (x, y, z, w), size: how wide a whole picture's width is there.
+ *  All else of the layer (place on the canvas, scale, rotation, moves) happens on that flat sheet. shot: which part of the footage, between two cuts; t: the time in the file it was put there, since places hold only within one stretch. swing: turned around its upright line, in degrees. behind: people walk in front of it.
+ *  hold: small slips taken out: time in the file and two shares of the picture's longer side, again and again (ai/space/hold.ts). */
+export interface Space { scene: string; shot: number; t: number; at: [number, number, number]; turn: [number, number, number, number]; size: number; stand: 'wall' | 'ground' | 'free'; swing?: number; behind?: boolean; hold?: number[] }
 
 /** `level`: where a picture track stands among the others when it was moved up or down; its kind decides when missing. */
 export interface Track { id: string; kind: TrackKind; level?: number; muted: boolean; hidden: boolean; locked: boolean; clips: Clip[] }
 
 export interface Background { type: 'color' | 'blur' | 'gradient' | 'image'; color: string; color2: string; assetId?: string }
 
-/** Small files that are not footage: colour tables, fonts and outlines of things that were cut out. Kept next to the media, by id. */
-export interface Extra { id: string; kind: 'lut' | 'font' | 'matte'; name: string; size: number }
+/** Small files that are not footage: colour tables, fonts, outlines of things that were cut out, and how the camera moved. Kept next to the media, by id. */
+export interface Extra { id: string; kind: 'lut' | 'font' | 'matte' | 'scene'; name: string; size: number }
 
 export interface Project {
   v: 1;

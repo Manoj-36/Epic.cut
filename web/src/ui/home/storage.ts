@@ -234,7 +234,7 @@ export const openProject = async (id: string) => {
   const p = upgrade(raw);
   local.set(TRY, id); // if opening it brings the tab down, the next visit starts at Home instead of trying again
   if (!(await enter(p, my))) return;
-  const cut = new Set(p.tracks.flatMap((t) => t.clips.map((c) => c.matte))); p.files = p.files.filter((x) => x.kind !== 'matte' || cut.has(x.id)); // older tries
+  const cut = new Set(p.tracks.flatMap((t) => t.clips.flatMap((c) => [c.matte, c.scene, c.space?.scene]))); p.files = p.files.filter((x) => (x.kind !== 'matte' && x.kind !== 'scene') || cut.has(x.id)); // older tries
   for (const x of p.files) { const b = await fileOf(x.id, x); if (b) await player.giveExtra(x, b).catch(() => {}); }
   const used = new Set(p.tracks.flatMap((t) => t.clips.map((c) => c.assetId)));
   // What is on the timeline first, so there is a picture as soon as possible.
@@ -416,7 +416,7 @@ export const openBackup = async (f: File) => {
     for (const x of p.files) { const id = uid('x'); swap.set(x.id, id); x.id = id; }
     const own = (id?: string) => (id ? swap.get(id) ?? id : id);
     p.bg.assetId = own(p.bg.assetId);
-    for (const t of p.tracks) for (const c of t.clips) { if (c.assetId) c.assetId = own(c.assetId); if (c.grade?.lut) c.grade.lut.id = own(c.grade.lut.id)!; if (c.matte) c.matte = own(c.matte); if (c.follow) c.follow.asset = own(c.follow.asset)!; if (c.text) c.text.font = ownFont(own(fontId(c.text.font)), c.text.font); }
+    for (const t of p.tracks) for (const c of t.clips) { if (c.assetId) c.assetId = own(c.assetId); if (c.grade?.lut) c.grade.lut.id = own(c.grade.lut.id)!; if (c.matte) c.matte = own(c.matte); if (c.scene) c.scene = own(c.scene); if (c.space) c.space.scene = own(c.space.scene)!; if (c.follow) c.follow.asset = own(c.follow.asset)!; if (c.text) c.text.font = ownFont(own(fontId(c.text.font)), c.text.font); }
     await flush();
     await enter(p);
     let at = 12 + n; const missing = new Set(p.assets);

@@ -24,6 +24,7 @@ export interface State {
   importing: { name: string; done: boolean }[];
   toasts: Toast[];
   mode: 'none' | 'crop' | 'mask' | 'pick'; // what the stage handles do
+  space: boolean; // the 3D window is open (ui/space)
   exportOpen: boolean;
   work: { name: string; at: number; stop: () => void } | null; // a longer job of the engine
   adding: boolean; // phone: taps add clips to the selection
@@ -34,7 +35,7 @@ export interface State {
 
 let state: State = {
   view: 'home', project: newProject(), past: [], future: [], sel: [], panel: 'media', inspect: 'basic', sheet: null, zoom: 60, snap: true,
-  sound: {}, importing: [], toasts: [], mode: 'none', exportOpen: false, work: null, adding: false, looks: 0, texts: false, stored: false,
+  sound: {}, importing: [], toasts: [], mode: 'none', space: false, exportOpen: false, work: null, adding: false, looks: 0, texts: false, stored: false,
 };
 const subs = new Set<() => void>();
 export const get = () => state;
@@ -100,7 +101,7 @@ export const editClip = (id: string, fn: (c: Clip) => void, merge = '') => {
   commit({ ...state.project, tracks: state.project.tracks.map((t) => (t.id === f.track.id ? { ...t, clips: t.clips.map((c) => (c.id === id ? clip : c)) } : { ...t, clips: [...t.clips] })) }, merge && `${merge}:${id}`);
 };
 
-export const load = (p: Project, view: State['view'] = 'editor') => { lastMerge = ''; set({ project: p, past: [], future: [], sel: [], view, sheet: null, mode: 'none' }); push(); player.pause(); player.time = 0; player.remote.send({ type: 'seek', t: 0 }); player.emit(); };
+export const load = (p: Project, view: State['view'] = 'editor') => { lastMerge = ''; set({ project: p, past: [], future: [], sel: [], view, sheet: null, mode: 'none', space: false }); push(); player.pause(); player.time = 0; player.remote.send({ type: 'seek', t: 0 }); player.emit(); };
 const swap = (p: Project, past: Project[], future: Project[]) => { lastMerge = ''; if (one) one.any = false; const ids = new Set(p.tracks.flatMap((t) => t.clips.map((c) => c.id))); set({ project: p, past, future, sel: state.sel.filter((x) => ids.has(x)) }); push(); for (const f of onProject) f(p); };
 export const undo = () => { const p = state.past.at(-1); if (p) swap(p, state.past.slice(0, -1), [state.project, ...state.future]); };
 export const redo = () => { const p = state.future[0]; if (p) swap(p, [...state.past, state.project], state.future.slice(1)); };
@@ -175,11 +176,15 @@ export const addAssets = (as: Asset[], to?: 'main' | 'overlay' | 'audio', at = p
   if (first) select(first);
   return first;
 };
+/** Set while the 3D window is open: it stands a new layer in the scene before it is added. */
+export const landing: { f: ((c: Clip) => void) | null } = { f: null };
+/** Changes the project in all steps at once, for what was found out about a file rather than done to the edit: undo leaves it alone. */
+export const quietly = (fn: (p: Project) => Project) => { set({ project: fn(state.project), past: state.past.map(fn), future: state.future.map(fn) }); push(); for (const g of onProject) g(state.project); };
 /** Puts a ready-made clip (text, sticker, effect layer) at the playhead. One that flies in cannot be seen in its first
  *  moment, so the playhead goes on to where it has arrived. */
 export const addClip = (c: Clip) => {
-  edit((p) => { c.start = Math.max(0, player.now()); ops.place(p, c); }); select(c.id);
-  if (!player.playing && c.animIn) player.seek(c.start + Math.min(c.animInDur, c.dur / 2) + 1e-3);
+  c.start = Math.max(0, player.now()); landing.f?.(c); edit((p) => { ops.place(p, c); }); select(c.id);
+  if (!player.playing && c.animIn && !c.space) player.seek(c.start + Math.min(c.animInDur, c.dur / 2) + 1e-3);
   return c.id;
 };
 

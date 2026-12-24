@@ -4,6 +4,7 @@ import { EFFECTS, effectSets, FILTERS, lookOf, TRANSITIONS } from '../core/catal
 import { type Pose, fitted, pose } from '../core/geometry.ts';
 import { SIZE, type Table, bake, graded } from '../core/grade.ts';
 import { cook } from '../core/recipes.ts';
+import { type SceneFile, footOf, grown, inClip, sheetOf } from '../core/space.ts';
 import { STICKER_PX, type TextLayout, type Way as Onto, drawSticker, drawText, layoutText, needsFrames, roomOf, drawnPart } from './text.ts';
 import { strokeOf } from '../core/strokes.ts';
 import { Cutout } from './cutout.ts';
@@ -31,14 +32,14 @@ const DEEP: Clip['blend'][] = ['overlay', 'softlight', 'hardlight', 'dodge', 'bu
 const FULL = new Float32Array([2, 0, 0, 0, 2, 0, -1, -1, 1]);
 /** Effects an animation borrows. */
 const needs = (c: Clip) => { const s = c.animIn + c.animOut + c.animLoop; return [...(/focus|whip|rush|soft/.test(s) ? ['blur'] : []), ...(/glitch/.test(s) ? ['glitch'] : [])]; };
-const F = new Float32Array(9); // a matrix turned over
+const F = new Float32Array(9), T = new Float32Array(9); // a matrix turned over, and one tilted into a scene
 
 /** For layers without colour work, key, mask or cut-out: one texture read, places worked out per corner. Most pictures
  *  of most projects are only this, and on a weak graphics chip it costs a fraction of the full layer shader. */
 const PLAIN_V = `#version 300 es
 in vec2 a; uniform mat3 u_m; uniform vec4 u_crop; uniform vec2 u_flip; uniform float u_rot; out vec2 q;
 void main(){ vec2 c=mix(a,1.-a,u_flip); c=vec2(mix(u_crop.x,u_crop.z,c.x),mix(u_crop.y,u_crop.w,c.y));
- q=u_rot<.5?c:u_rot<1.5?vec2(c.y,1.-c.x):u_rot<2.5?1.-c:vec2(1.-c.y,c.x); vec3 p=u_m*vec3(a,1.); gl_Position=vec4(p.xy,0.,1.); }`;
+ q=u_rot<.5?c:u_rot<1.5?vec2(c.y,1.-c.x):u_rot<2.5?1.-c:vec2(1.-c.y,c.x); vec3 p=u_m*vec3(a,1.); gl_Position=vec4(p.xy,0.,p.z); }`;
 const PLAIN = `#version 300 es
 precision highp float; in vec2 q; out vec4 o; uniform sampler2D u_tex; uniform float u_op;
 void main(){ o=texture(u_tex,q)*u_op; }`;
@@ -519,7 +520,20 @@ export class Compositor {
     gl.uniform1i(u.u_mask, m);
     if (m > 0) { gl.uniform4f(u.u_mbox, c.mask.x, c.mask.y, c.mask.w, c.mask.h); gl.uniform3f(u.u_mopt, c.mask.rotation, c.mask.feather, c.mask.invert ? 1 : 0); gl.uniform1f(u.u_asp, w / h); gl.uniform1f(u.u_round, c.mask.round ?? 0); }
     gl.uniform4f(u.u_reveal, po.reveal[0] ? po.reveal[0] : -0.1, po.reveal[1] ? po.reveal[1] : -0.1, po.reveal[2] < 1 ? po.reveal[2] : 1.1, po.reveal[3] < 1 ? po.reveal[3] : 1.1);
-    this.draw(p, this.box(po, w, h, W, H));
+    this.last(p, tex, this.box(po, w, h, W, H), !!o.mix);
+  }
+
+  /** What is known of the scenes of footage, by id. */
+  readonly scenes = new Map<string, SceneFile>();
+  /** While a layer is drawn that stands in a scene: from where it lies on the canvas to where it is seen, and how much larger it is there. */
+  private tilt: number[] | null = null; private big = 1; private sharp = -1;
+  /** The last step of a layer. A sheet seen aslant is squeezed in one direction only, so its picture is read in smaller copies too. */
+  private last(p: Prog, tex: Tex, m: Float32Array, onto: boolean) {
+    const t = this.tilt, gl = this.gl; if (!t || !onto) { this.draw(p, m); return; }
+    for (let c = 0; c < 9; c += 3) for (let r = 0; r < 3; r++) T[c + r] = t[r] * m[c] + t[r + 3] * m[c + 1] + t[r + 6] * m[c + 2];
+    const e = gl.getExtension('EXT_texture_filter_anisotropic'); if (this.sharp < 0) this.sharp = e ? Math.min(8, gl.getParameter(e.MAX_TEXTURE_MAX_ANISOTROPY_EXT) as number) : 1;
+    this.bind(0, tex.t); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); if (e) gl.texParameterf(gl.TEXTURE_2D, e.TEXTURE_MAX_ANISOTROPY_EXT, this.sharp);
+    this.draw(p, T); this.bind(0, tex.t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); if (e) gl.texParameterf(gl.TEXTURE_2D, e.TEXTURE_MAX_ANISOTROPY_EXT, 1);
   }
 
   /** unit square -> centred box -> rotate -> move -> clip space */
@@ -538,7 +552,7 @@ export class Compositor {
     for (const k in c.adjust) if (c.adjust[k as keyof typeof c.adjust]) return false;
     return true;
   }
-  private plain(tex: Tex, c: Clip, po: Pose, w: number, h: number, W: number, H: number, o: { rotation?: number; plain?: boolean; full?: boolean }) {
+  private plain(tex: Tex, c: Clip, po: Pose, w: number, h: number, W: number, H: number, o: { rotation?: number; plain?: boolean; full?: boolean; mix?: boolean }) {
     const gl = this.gl, tab = graded(c.grade), look = !!looked(c), p = this.plainProg(look, tab), u = p.u;
     gl.useProgram(p.p);
     if (tab) this.bindTable(p, c);
@@ -549,7 +563,7 @@ export class Compositor {
     gl.uniform2f(u.u_flip, c.flipH && !o.full ? 1 : 0, c.flipV && !o.full ? 1 : 0);
     gl.uniform1f(u.u_rot, (o.rotation ?? 0) / 90);
     gl.uniform1f(u.u_op, po.opacity);
-    this.draw(p, this.box(po, w, h, W, H));
+    this.last(p, tex, this.box(po, w, h, W, H), !!o.mix);
   }
 
   /** Draws a layer smeared along its way. `tex` holds what the layer shows, upright, unless `raw` says how to get there. */
@@ -675,7 +689,7 @@ export class Compositor {
     const [fw, fh] = fitted(c, dw, dh, W / k, H / k);
     // A picture that fills the frame but for part of a point fills it: anything else would blur all of it a little.
     const full = Math.abs(fw * k - W) < 1.5 && Math.abs(fh * k - H) < 1.5, w = full ? W : fw * k, h = full ? H : fh * k;
-    const matte = c.cutout && c.matte ? this.mattes.get(c.matte) : undefined, shownX = Math.abs(w * po.sx) / (dw * Math.max(0.05, 1 - c.crop.l - c.crop.r)), shownY = Math.abs(h * po.sy) / (dh * Math.max(0.05, 1 - c.crop.t - c.crop.b)), shown = Math.max(shownX, shownY);
+    const matte = c.cutout && c.matte ? this.mattes.get(c.matte) : undefined, shownX = (this.big * Math.abs(w * po.sx)) / (dw * Math.max(0.05, 1 - c.crop.l - c.crop.r)), shownY = (this.big * Math.abs(h * po.sy)) / (dh * Math.max(0.05, 1 - c.crop.t - c.crop.b)), shown = Math.max(shownX, shownY);
     const cut = matte ? this.outline(c, matte, tex, pic, t, dw, dh, shown) : c.cutout && !c.matte && this.cutout ? this.segment(c, tex, pic, t, dw, dh, shown) : null;
     const time = t - c.start;
     if (!pic.more?.length) tex = this.smaller(c.id, tex, pic.key, turned ? shownY : shownX, turned ? shownX : shownY);
@@ -683,7 +697,7 @@ export class Compositor {
       const more = pic.more, base = tex, s = Math.min(1, Math.max(1920, W, H) / Math.max(pic.w, pic.h), Math.max(Math.abs(w * po.sx), Math.abs(h * po.sy)) / (Math.max(pic.w, pic.h) * Math.max(0.05, 1 - Math.max(c.crop.l + c.crop.r, c.crop.t + c.crop.b))));
       tex = this.average(c.id + ':mix', more.length + 1, Math.max(2, pic.w * s), Math.max(2, pic.h * s), (i) => (i ? this.upload(`${c.id}~${i}`, more[i - 1].img, more[i - 1].key, pic.w, pic.h).t : base.t));
     }
-    const way = c.motion && !forcePose ? wayOf(c, t, shutter(c.motion, this.fps), w, h, W, H) : null;
+    const way = c.motion && !forcePose && !this.tilt ? wayOf(c, t, shutter(c.motion, this.fps), w, h, W, H) : null;
     const fx = c.effect && c.effectAmount > 0, extra = po.blur > 0 || po.glitch > 0 || !!po.warp;
     let clip = c, usedCut = cut;
     if (fx || extra) {
@@ -733,7 +747,7 @@ export class Compositor {
       // Words that stand still are painted point for point where they are shown: at that size, turn and place, and no part outside the picture.
       const alone = !(c.effect && c.effectAmount > 0) && !po.blur && !po.glitch && !po.warp && this.simple(c, po, { plain: true }), co = Math.cos(turn), si = Math.sin(turn);
       let at: Onto | null = null, cw = 0, ch = 0;
-      if ((alone || !turn) && (this.posed && !c.motion ? true : !(c.motion && po.letters) && standsAt(c, t, W, H))) {
+      if (!this.tilt && (alone || !turn) && (this.posed && !c.motion ? true : !(c.motion && po.letters) && standsAt(c, t, W, H))) {
         const hw = (Math.abs(co * sx) * lw + Math.abs(si * sy) * lh) / 2, hh = (Math.abs(si * sx) * lw + Math.abs(co * sy) * lh) / 2, step = free || moving ? 64 : 1;
         const x0 = Math.floor(alone ? Math.max(0, X - hw) : X - hw), y0 = Math.floor(alone ? Math.max(0, Y - hh) : Y - hh), x1 = Math.ceil(alone ? Math.min(W, X + hw) : X + hw), y1 = Math.ceil(alone ? Math.min(H, Y + hh) : Y + hh);
         cw = Math.ceil((x1 - x0) / step) * step; ch = Math.ceil((y1 - y0) / step) * step; if (cw < 1 || ch < 1) return;
@@ -745,7 +759,7 @@ export class Compositor {
       let size = 0;
       if (!at) {
         // Words that move in one piece keep one painting, somewhat larger than shown, so that lying between points does not soften them. A growing text gets a new one only now and then.
-        const want = Math.max(Math.abs(po.sx), Math.abs(po.sy), base) * k * (moving ? [1, 1.5, 2] : [1.25, 2, 2])[this.care], most = Math.min(Math.sqrt(PAINT[this.care] / (lw * lh)), 8192 / Math.max(lw, lh)), had = e?.style === style ? e.size : 0;
+        const want = Math.max(Math.abs(po.sx), Math.abs(po.sy), base) * this.big * k * (moving ? [1, 1.5, 2] : [1.25, 2, 2])[this.care], most = Math.min(Math.sqrt(PAINT[this.care] / (lw * lh)), 8192 / Math.max(lw, lh)), had = e?.style === style ? e.size : 0;
         size = had && had <= most && (had >= want || had * 1.02 > most) && had < want * 1.7 ? had : Math.min(most, 1.25 ** Math.ceil(Math.log(want) / Math.log(1.25) - 1e-6));
         const step = free ? 64 : 1; cw = Math.max(1, Math.ceil((lw * size) / step) * step); ch = Math.max(1, Math.ceil((lh * size) / step) * step);
         at = [size, 0, 0, size, (cw - L.w * size) / 2, (ch - L.h * size) / 2]; w = (cw * k) / size; h = (ch * k) / size;
@@ -763,7 +777,7 @@ export class Compositor {
     }
     const pic: Picture = { img: canvas, w: canvas.width, h: canvas.height, rotation: 0, key };
     let tex: Tex = letters ?? this.upload(c.id, pic.img, key, pic.w, pic.h);
-    const time = t - c.start, way = c.motion ? wayOf(c, t, shutter(c.motion, this.fps), w, h, W, H) : null;
+    const time = t - c.start, way = c.motion && !this.tilt ? wayOf(c, t, shutter(c.motion, this.fps), w, h, W, H) : null;
     if (c.effect && c.effectAmount > 0) tex = this.effect(c.effect, c.effectAmount, tex, time, c.id + ':a', c);
     if (po.blur > 0) tex = this.effect('blur', po.blur, tex, time, c.id + ':b');
     if (po.glitch > 0) tex = this.effect('glitch', po.glitch, tex, time, c.id + ':c');
@@ -874,11 +888,17 @@ export class Compositor {
       if (to !== screen) { const cp = this.prog('copy', COPY); this.into(screen); gl.useProgram(cp.p); this.bind(0, to.t); gl.uniform1i(cp.u.u_tex, 0); gl.uniform1f(cp.u.u_dim, 1); this.draw(cp, FULL); }
     } else scene(seen(A), screen);
 
+    let front: Clip | null = null; // footage whose people walk in front of what was just drawn
     for (const tk of p.tracks) {
       if (tk.kind === 'main' || tk.kind === 'audio' || tk.hidden) continue;
       for (let c of tk.clips) {
         if (c === top) on = true;
         if (!on || t < c.start || t >= clipEnd(c) || c.off) continue;
+        const near = c.space && footOf(p, c.space.scene, t), file = c.space && this.scenes.get(c.space.scene);
+        if (c.space && file) { // stands in the scene of a footage clip: seen only together with it
+          const m = near && sheetOf(p, file, c.space, near, t, pics(near, t)?.at); if (!m) continue; this.tilt = inClip(m); this.big = grown(m, W / H);
+        }
+        if (front && (!c.space?.behind || near !== front)) { this.person(front, t, W, H, k, pics, screen); front = null; }
         this.target = screen;
         if (c.kind === 'text' || c.kind === 'sticker') this.textLayer(c, t, W, H, k, p);
         else if (c.kind === 'fx') {
@@ -895,8 +915,10 @@ export class Compositor {
           const pic = c === top ? high : pics(c, t);
           if (pic) this.media(c, pic, t, W, H, k); else missing.push(c.id);
         }
+        if (this.tilt) { if (c.space!.behind && !(A && B)) front = near!; this.tilt = null; this.big = 1; }
       }
     }
+    if (front) this.person(front, t, W, H, k, pics, screen);
     this.screen = straight ? null : screen.t;
     if (!outW) return missing; // only wanted for read()
     if (!straight) {
@@ -908,6 +930,12 @@ export class Compositor {
     if (this.fences.length > 4) gl.deleteSync(this.fences.shift()!.s);
     if (this.frame - this.swept >= 60 || this.texs.size > 24) this.sweep(p);
     return missing;
+  }
+
+  /** The people of a footage clip once more, over what stands behind them. */
+  private person(c: Clip, t: number, W: number, H: number, k: number, pics: Pictures, screen: Fbo) {
+    const pic = pics(c, t); if (!pic || !(c.matte ? this.mattes.has(c.matte) : this.cutout)) return;
+    this.target = screen; this.media(c.cutout ? c : { ...c, cutout: true }, pic, t, W, H, k);
   }
 
   /** Whether every layer can go straight onto the canvas: none of them needs to read what lies under it. */

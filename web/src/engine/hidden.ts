@@ -10,7 +10,7 @@ const SOLID = new Set(['avc', 'hevc', 'av1', 'image/jpeg']);
 /** True when nothing can be seen through or around a clip while it stands still, between its opening and closing animation. */
 export const fills = (p: Project, c: Clip): boolean => {
   const a = c.kind === 'video' || c.kind === 'image' ? assetOf(p, c) : null;
-  if (!a || !SOLID.has(a.codec) || c.cutout || c.chroma.on || c.mask.shape !== 'none' || (c.effect && c.effectAmount > 0)) return false;
+  if (!a || !SOLID.has(a.codec) || c.cutout || c.space || c.chroma.on || c.mask.shape !== 'none' || (c.effect && c.effectAmount > 0)) return false;
   if (c.blend !== 'normal' || c.opacity < 1 || c.rotation % 360 || c.animLoop) return false;
   for (const k in c.kf) if (k !== 'volume' && c.kf[k as keyof typeof c.kf]?.length) return false;
   const [w, h] = fitted(c, a.width, a.height, p.width, p.height), s = Math.abs(c.scale);
@@ -43,7 +43,7 @@ export const calm = (p: Project, t: number, top: Clip | null): Clip[] | null => 
       if (c === top) on = true;
       if (!on || t < c.start || t >= clipEnd(c) || c.off) continue;
       const l = t - c.start;
-      if (c.kind === 'fx' || c.cutout || (c.effect && c.effectAmount > 0) || c.animLoop) return null;
+      if (c.kind === 'fx' || c.cutout || c.space?.behind || (c.effect && c.effectAmount > 0) || c.animLoop) return null;
       if ((c.animIn && l < c.animInDur) || (c.animOut && l > c.dur - c.animOutDur)) return null;
       for (const k in c.kf) if (k !== 'volume' && c.kf[k as keyof typeof c.kf]?.length) return null;
       if (c.kind === 'text' ? needsFrames(c, pose(c, t)) : lookOf(c.adjust, c.filter, c.filterAmount).grain) return null;
