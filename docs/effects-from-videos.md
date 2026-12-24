@@ -6,13 +6,13 @@ How they are scored: before building, each item gets measurable traits (sizes as
 
 | Item | Where | Score | What misses |
 | --- | --- | --- | --- |
-| Big title | Text, ready-made titles | TITLE | TITLEMISS |
-| Row of details | Effects, Split | ROW | ROWMISS |
-| Details on a curve | Effects, Split | CURVE | CURVEMISS |
-| Details to word | Text styles; the move is "Details first" | WORD | WORDMISS |
-| Sign of squares | Effects, Split | SIGN | SIGNMISS |
-| Close-up | Edit bar on phones, Basic on the computer | DETAIL | DETAILMISS |
-| Match the two shots | Transitions, at a cut | MATCH | MATCHMISS |
+| Big title | Text, ready-made titles | 100 | nothing by the traits (12 of 12); words are the person’s own, so a very short line may stay narrower |
+| Row of details | Effects, Split | 92 | 11 of 12: the steps from crop to crop are .029 of the width, not .025; labels are numbers, not words |
+| Details on a curve | Effects, Split | 100 | nothing by the traits (11 of 11); while the row rises the arcs still start at the first crop, not at the last |
+| Details to word | Text styles; the move is "Details first" | 100 | nothing by the traits (11 of 11); the dashed guide lines of the row are not there, and the word is a tenth wider than the row |
+| Sign of squares | Effects, Split | 100 | nothing by the traits (10 of 10); the sign is our own drawing |
+| Close-up | Edit bar on phones, Basic on the computer | 86 | 6 of 7 with full HD video, which is not sharp at 2.5 times; 7 of 7 with 4K video in a wide project (worked out from the sizes, not rendered) |
+| Match the two shots | Transitions, at a cut | 80 | 4 of 5: it lines up one cut at a time, a quick run of short shots has to be cut by hand |
 
 How it works
 - `core/titles.ts`: the big title is four ordinary texts in one group. The line is set as large as .88 of the width or .26 of the height allows; a short one is spread a little so that it still fills the width. The labels come 1.15 s later.
@@ -25,3 +25,5 @@ How it works
 Limits: a matched cut can uncover an edge of the next shot; the bar says so, and making it a little larger covers it. A close-up of a moving thing does not follow it; use Follow for that. The effects are drawn on the clip's own picture, so a clip that is cropped by the shape of the project loses the same part of the layout.
 
 Tests: `tests/fxtext.test.ts`; `tests/e2e/scenarios/48-framing.mjs` (both tools with a finger at 360 px and with a mouse); `tests/e2e/fxtext.mjs` makes the pictures the measures were taken from.
+
+Measured on the fast device only, from rendered pictures of 1000 by 728; the pace of Details to word comes from its formula. Not yet run: these effects on the low and iPhone devices, their cost, and a comparison of export with preview.
