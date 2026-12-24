@@ -1,0 +1,16 @@
+pass 99-phone/what (android-16, 29.2s)
+     {"phone":{"w":412,"h":811,"dpr":2.625,"ua":"Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Mobile Safari/537.36","hc":4,"mem":4,"touch":true,"cpu":1,"cores":0,"phone":true},"boot ms":22077,"can":{"VideoDecoder":true,"VideoEncoder":true,"AudioDecoder":true,"AudioEncoder":true,"ImageDecoder":true,"OffscreenCanvas":true,"showSaveFilePicker":true,"SharedArrayBuffer":false,"Translator":false,"secure":true,"webgpu":false,"h264 in":true,"h264 out":false,"hevc in":true,"hevc out":false,"vp9 in":true,"vp9 out":true,"av1 in":true,"av1 out":false,"writable":true,"quotaMB":3737}}
+    ✗ Play plays: [true,0]
+FAIL 99-phone/walk (android-16, 451.7s)
+     {"ms to the editor with two videos":3266,"canvases":[["view",208,370,415,739],["",772,268,1544,535]]}
+FAIL 99-phone/closeAndOpen (android-16, 63.5s) waited too long for the project: [[],null,[]]
+FAIL 99-phone/follow (android-16, 102.2s) waited too long for the face: [["This device is out of space, so the last changes are not saved."],null,[]]
+FAIL 99-phone/cutout (android-16, 97.2s) the page on the phone went away
+FAIL 99-phone/captions (android-16, 0.0s) Command failed: adb shell am force-stop com.android.chrome
+adb: device offline
+
+FAIL 99-phone/exportIt (android-16, 0.0s) Command failed: adb shell am force-stop com.android.chrome
+adb: device offline
+
+
+1 passed, 6 failed, 0 skipped on android-16

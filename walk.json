@@ -1,0 +1,425 @@
+[
+ {
+  "id": "99-phone/what",
+  "device": "android-16",
+  "checks": [],
+  "measures": {
+   "phone": {
+    "w": 412,
+    "h": 811,
+    "dpr": 2.625,
+    "ua": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Mobile Safari/537.36",
+    "hc": 4,
+    "mem": 4,
+    "touch": true,
+    "cpu": 1,
+    "cores": 0,
+    "phone": true
+   },
+   "boot ms": 22077,
+   "can": {
+    "VideoDecoder": true,
+    "VideoEncoder": true,
+    "AudioDecoder": true,
+    "AudioEncoder": true,
+    "ImageDecoder": true,
+    "OffscreenCanvas": true,
+    "showSaveFilePicker": true,
+    "SharedArrayBuffer": false,
+    "Translator": false,
+    "secure": true,
+    "webgpu": false,
+    "h264 in": true,
+    "h264 out": false,
+    "hevc in": true,
+    "hevc out": false,
+    "vp9 in": true,
+    "vp9 out": true,
+    "av1 in": true,
+    "av1 out": false,
+    "writable": true,
+    "quotaMB": 3737
+   }
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 29.204
+ },
+ {
+  "id": "99-phone/walk",
+  "device": "android-16",
+  "checks": [
+   {
+    "name": "the first screen is not wider than the phone",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "the picture shows",
+    "ok": true,
+    "detail": {
+     "mean": 41.01547743055811,
+     "sd": 70.61264106856457,
+     "cell": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      121,
+      123,
+      1,
+      121,
+      123,
+      123,
+      116,
+      128,
+      236,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "Play plays",
+    "ok": false,
+    "detail": [
+     true,
+     0
+    ]
+   },
+   {
+    "name": "Split makes two",
+    "ok": true,
+    "detail": 3
+   },
+   {
+    "name": "Text opens a sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Text is not wider than its sheet",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "Text: a finger scrolls the sheet to its end",
+    "ok": true,
+    "detail": {
+     "top": 904,
+     "left": 904,
+     "x": 206.09524536132812,
+     "y": 527.40478515625,
+     "h": 283.59521484375,
+     "wide": 0
+    }
+   },
+   {
+    "name": "Effects opens a sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Effects is not wider than its sheet",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "Effects: a finger scrolls the sheet to its end",
+    "ok": true,
+    "detail": {
+     "top": 3331,
+     "left": 3331,
+     "x": 206.09524536132812,
+     "y": 527.40478515625,
+     "h": 283.59521484375,
+     "wide": 0
+    }
+   },
+   {
+    "name": "Filters opens a sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Filters is not wider than its sheet",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "Filters: a finger scrolls the sheet to its end",
+    "ok": true,
+    "detail": {
+     "top": 2241,
+     "left": 2241,
+     "x": 206.09524536132812,
+     "y": 527.40478515625,
+     "h": 283.59521484375,
+     "wide": 0
+    }
+   },
+   {
+    "name": "Transitions opens a sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Transitions is not wider than its sheet",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "Transitions: a finger scrolls the sheet to its end",
+    "ok": true,
+    "detail": {
+     "top": 2544,
+     "left": 2544,
+     "x": 206.09524536132812,
+     "y": 527.40478515625,
+     "h": 283.59521484375,
+     "wide": 0
+    }
+   },
+   {
+    "name": "Stickers opens a sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Stickers is not wider than its sheet",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "Stickers: a finger scrolls the sheet to its end",
+    "ok": true,
+    "detail": {
+     "top": 150,
+     "left": 150,
+     "x": 206.09524536132812,
+     "y": 527.40478515625,
+     "h": 283.59521484375,
+     "wide": 0
+    }
+   },
+   {
+    "name": "Audio opens a sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Audio is not wider than its sheet",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "Audio: a finger scrolls the sheet to its end",
+    "ok": true,
+    "detail": {
+     "top": 563,
+     "left": 563,
+     "x": 206.09524536132812,
+     "y": 527.40478515625,
+     "h": 283.59521484375,
+     "wide": 0
+    }
+   },
+   {
+    "name": "Captions opens a sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Captions is not wider than its sheet",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "Captions: a finger scrolls the sheet to its end",
+    "ok": true,
+    "detail": {
+     "top": 543,
+     "left": 543,
+     "x": 206.09524536132812,
+     "y": 527.40478515625,
+     "h": 283.59521484375,
+     "wide": 0
+    }
+   },
+   {
+    "name": "Adjust opens a sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Adjust is not wider than its sheet",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "Adjust: a finger scrolls the sheet to its end",
+    "ok": true,
+    "detail": {
+     "top": 121,
+     "left": 121,
+     "x": 206.09524536132812,
+     "y": 527.40478515625,
+     "h": 283.59521484375,
+     "wide": 0
+    }
+   },
+   {
+    "name": "Canvas opens a sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Canvas is not wider than its sheet",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "Canvas: a finger scrolls the sheet to its end",
+    "ok": true,
+    "detail": {
+     "top": 312,
+     "left": 312,
+     "x": 206.09524536132812,
+     "y": 527.40478515625,
+     "h": 283.59521484375,
+     "wide": 0
+    }
+   },
+   {
+    "name": "Templates opens a sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Templates is not wider than its sheet",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "Templates: a finger scrolls the sheet to its end",
+    "ok": true,
+    "detail": {
+     "top": 1466,
+     "left": 1466,
+     "x": 206.09524536132812,
+     "y": 527.40478515625,
+     "h": 283.59521484375,
+     "wide": 0
+    }
+   },
+   {
+    "name": "a title is added",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms to the editor with two videos": 3266,
+   "canvases": [
+    [
+     "view",
+     208,
+     370,
+     415,
+     739
+    ],
+    [
+     "",
+     772,
+     268,
+     1544,
+     535
+    ]
+   ]
+  },
+  "state": "FAIL",
+  "console": [],
+  "seconds": 451.693
+ },
+ {
+  "id": "99-phone/closeAndOpen",
+  "device": "android-16",
+  "checks": [
+   {
+    "name": "everything is there after a reload",
+    "ok": true,
+    "detail": {
+     "id": "pmy10begk2wnst",
+     "have": [
+      true,
+      true,
+      true
+     ],
+     "gone": false
+    }
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited too long for the project: [[],null,[]]",
+  "console": [],
+  "seconds": 63.539
+ },
+ {
+  "id": "99-phone/follow",
+  "device": "android-16",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited too long for the face: [[\"This device is out of space, so the last changes are not saved.\"],null,[]]",
+  "console": [],
+  "seconds": 102.152
+ },
+ {
+  "id": "99-phone/cutout",
+  "device": "android-16",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "the page on the phone went away",
+  "console": [],
+  "seconds": 97.231
+ },
+ {
+  "id": "99-phone/captions",
+  "device": "android-16",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Command failed: adb shell am force-stop com.android.chrome\nadb: device offline\n",
+  "console": [],
+  "seconds": 0.019
+ },
+ {
+  "id": "99-phone/exportIt",
+  "device": "android-16",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Command failed: adb shell am force-stop com.android.chrome\nadb: device offline\n",
+  "console": [],
+  "seconds": 0.013
+ }
+]
