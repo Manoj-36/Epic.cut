@@ -12,6 +12,22 @@ Point Epic Cut at a folder with several camera videos, separate sound and overla
 6. **Shorten to the wished length:** captions give the text; the talk is split into topics; topics are scored and the weakest left out whole, so that sentences stay complete. The person sees the list of topics with times and can tick them on or off.
 7. **Captions and overlays** as in the rest of the app.
 
+## The measure for the folder edit (fixed on 24 December, before anything was built)
+The recordings are made up, so the truth is known to the millisecond. `web/tests/podcast/made.ts` makes them from a random seed: who talks when, sentence by sentence, with breathing pauses, hesitations, short "mm" of the listeners, people talking over each other, long breaks, chatter, sound checks and claps before the start, chatter after the end. Every device has its own start, its own clock (up to 60 millionths fast or slow), its own loudness, noise, distance and echo, and hears the others too. Two kinds: **short** (4 to 7 minutes, real sound samples from a simple made voice, 2 or 3 people, 2 to 4 cameras) and **hours long** (5 hours, 4 devices, loudness readings only). The seeds used for scoring are not the ones used while building.
+
+| Measure | How it is counted | Goal |
+|---|---|---|
+| Lining up | For every device except the one that sets the clock: error at its start, middle and end. Right when 20 ms or less (half a picture). Share of right ones; middle and largest error in ms are told too | 95% |
+| Drift | Error of the clock's speed, told as ms per hour. Right when 20 ms or less | 95% |
+| Start and end | Right when the start is within 2 s of the first word of the real talk (the same for the end) | 95% |
+| Silences | Every pause of 0.6 s or more in which nobody talks, between start and end, in what is kept. Found when more than half of it is cut out. A cut that takes more than 0.15 s of talk is a wrong one. Score: 2 x found x right / (found + right) | 95% |
+| Right person | Of the time in the result in which one person talks (a listener's "mm" under 1 s does not count as a turn): share with that person's camera or the wide one on screen. Wide counts only up to a quarter of the time | 95% |
+| Short shots | Share of shots of 2 s or longer | 100% |
+| Length | Right when within 5% of the wished length | 100% |
+| Whole sentences | Of the sentences heard in the result at all: share that is whole (at most 0.15 s missing) | 95% |
+
+Minimum for each is 90%. Not measured, because made recordings cannot tell: whether the best parts of a talk were chosen, and how real rooms, music and laughter behave.
+
 ## 2. One-minute intro
 Picks strong moments (short complete sentences, laughter, raised voices, questions), orders them, and sets them in motion with our own graphics styles: kinetic words, name cards, split screens, beat-cut music. The styles are made by us and filled automatically; they are not invented anew each time.
 
