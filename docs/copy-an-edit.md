@@ -73,6 +73,36 @@ Weak spots: how wide the letters are is taken from the study or the answer sheet
 
 The second number is the same as the score of the study alone: building loses nothing. So the way to 95 leads through the study (`engine/study.ts` and the readers), not through this feature. The studies used here were saved on 23 December in the afternoon; make new ones after changes to the study. The practice videos are harder than most reels: words of a fraction of a second in every one.
 
+### In the night: reading the video
+
+Only the reading was changed (`shots.ts`, `layers.ts`, `strokes.ts` and the new `settle.ts`), not the measure. The words were not read again: the saved readings of the browser were used before and after, and everything else was worked out from small copies made with ffmpeg. Those copies are a little different from the browser's, and kinder: the same old code gets 87.9 on the first exam videos with them and 84.4 in the browser. So compare the two columns with each other, not with the table above.
+
+| Part | Practice, 8 used for tuning | Exam, 8 old ones, not looked at | Exam, 5 new ones (`held-8` to `held-12`), never used |
+| --- | --- | --- | --- |
+| Cuts | 90.4 → 94.6 | 94.4 → 100 | 95.3 → 95.3 |
+| Transitions | 82.9 → 97.5 | 94.4 → 100 | 86.0 → 86.0 |
+| Layers | 20.0 → 100 | none in them, none made up now | 83.3 → 83.3 |
+| Words | 94.3 (same) | 92.6 (same) | 92.5 (same) |
+| Text timing | 82.5 → 89.3 | 87.0 → 88.2 | 82.9 → 84.1 |
+| Text place and size | 88.0 (same) | 87.7 (same) | 81.4 (same) |
+| Text look | 81.2 (same) | 83.4 (same) | 77.7 (same) |
+| Drawn lines | 37.5 → 66.7 | 33.3 → 33.3 | 25.0 → 75.0 |
+| **All, mean of the videos** | **77.9 → 89.1** | **87.9 → 89.8** | **82.4 → 85.5** |
+
+Eight more practice videos (`tune-8` to `tune-15`), with the right words given, were used for tuning too: cuts 97.9, transitions 95.8, layers 73.3, drawn lines 89.6.
+
+**The goal of 90 is not reached on videos that were not used for tuning.** Four exam videos were also read whole in the browser with the new code, as in the table further up (old → new): `held-1` 75.4 → 95.0, `held-4` 82.9 → 82.9, `held-10` 80.0 → 80.6, `held-12` 76.2 → 90.5; mean 78.6 → 87.2. `held-10` lost 10 points in words in that run: the computer was very busy, and the reader probably went into its mode for slow devices. That was not checked. The other exam videos and the reels have not been read again in the browser.
+
+What was changed:
+
+- A cut to a dark shot is no longer taken for black with a fade: a jump to black has to land on the blackest moment, and on real black.
+- Somebody walking past, or words that fade in after a cut, no longer turn the cut into a slide, a whip or a punch.
+- Square things in the scene that move through the picture, and quick words in one place, are no pictures on top. Pictures on top that come or go over a busy background get their start and end.
+- Drawn lines go on when the picture behind them changes, are kept apart from words of another colour, and may be shorter or thinner.
+- Starts and ends of words are looked up in every frame instead of ten times a second.
+
+What is left, the largest first: the look of words (weight, and words of one line in different fonts), place and size of single letters and overlapping words, dissolves close to another cut, thin white lines that touch white words.
+
 `tests/copy.test.ts` keeps building above 95 for each made recipe, and checks that the measure notices a shifted cut, other words, another colour, another speed and a missing transition.
 
 ## Limits

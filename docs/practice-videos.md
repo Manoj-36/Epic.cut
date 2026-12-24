@@ -44,6 +44,8 @@ The exam only. The practice set was used for single checks, not scored again as 
 
 Words fell on three of the eight videos, on one of them, `held-5`, from 97.6 to 82.8. Why was not looked into, because the exam must not be learned from: the same fault has to be found on the practice set.
 
+`make.py FOLDER --n=16` makes eight more of each set. `held-8` to `held-12` were first used on 24 December in the night; the newest scores are in [copy-an-edit.md](copy-an-edit.md).
+
 ## Is it worth training a model on them?
 
 Not on this computer, and not yet needed. In single pictures the readers already get 88 to 93% of the words right; what was lost was lost afterwards, when the pictures were joined into words with a beginning and an end. So the practice videos were used to put that right, by rule and by measure, and that gave the gain above. Training was measured: a small line reader (2.5 million weights) needs 1.2 seconds for a step of 32 lines on two of the four cores, so one pass over two million lines takes about 0.8 days, and several passes are usual. That is two to four days for each attempt, with nothing else running, to win a few points at most.
