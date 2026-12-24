@@ -41,17 +41,18 @@ export default {
     for (const [id, old] of fresh.TEXT_LOOP_2) await far(id, { animLoop: id }, { animLoop: old }, [0.5, 1.2, 1.9]);
     t.check('texts come to rest where they stand', !ends.length, ends); low(t, 'share of ink apart from an older move, in percent', near, bad); await clean(t);
   },
-  /** One film with every new look in it: its frames against what the engine draws for the same moments. */
-  ...Object.fromEntries([['exportTransitions', 0], ['exportEffects', 1], ['exportMoves', 2]].map(([name, kind]) => [name, async (t) => {
-    const { as } = await setup(t), p = project(as, 360, 640), at = []; let s = 0; const O = { height: 360, fps: 30, codec: 'avc', format: 'mp4', quality: 1, audioOnly: false };
-    if (kind === 0) fresh.TRANSITIONS_2.forEach(([id], i) => { put(p, as[i % 2], { dur: 0.8, fit: 'cover', ...(i ? { trans: { id, dur: 0.6 } } : {}) }); if (i) at.push([id, s - 0.1], [id, s + 0.1]); s += 0.8; });
-    if (kind === 0) { const [id] = fresh.TRANSITIONS_2[0]; put(p, as[1], { dur: 0.8, fit: 'cover', trans: { id, dur: 0.6 } }); at.push([id, s - 0.1], [id, s + 0.1]); }
-    if (kind === 1) for (const [id] of fresh.EFFECTS_2) { put(p, as[0], { dur: 0.7, fit: 'cover', effect: id, effectAmount: 0.7 }); at.push([id, s + 0.4]); s += 0.7; }
-    if (kind === 2) for (const [id] of [...fresh.PICTURE_IN_2, ...fresh.PICTURE_LOOP_2, ...fresh.TEXT_IN_2, ...fresh.TEXT_LOOP_2]) { const key = [...fresh.PICTURE_LOOP_2, ...fresh.TEXT_LOOP_2].some((x) => x[0] === id) ? 'animLoop' : 'animIn'; if (id[0] === 'm') put(p, as[0], { dur: 0.8, animInDur: 0.6, [key]: id }); else { put(p, as[1], { dur: 0.8, fit: 'cover' }); text(p, 'Go big', { start: s, dur: 0.8, animInDur: 0.6, [key]: id }, { size: 70, weight: 800 }); } at.push([id, s + 0.3]); s += 0.8; }
-    await load(t, p); await sleep(1200); const f = await exportTo(t, null, O, `${name}.mp4`), w = 360, h = 640, bad = [], d = {};
+  /** Films with every new look in them, at 720 points like most people's: their frames against what the engine draws for the same moments.
+   *  At 360 points the video format itself loses more than 8 of 255 in a few very busy pictures, whatever draws them. */
+  ...Object.fromEntries([['exportTransitions', 0], ['exportEffects', 1], ['exportMoves', 2]].flatMap(([name, kind]) => [1, 2, 3].map((n) => [`${name}${n}`, kind, n - 1])).map(([name, kind, part]) => [name, async (t) => {
+    const third = (l) => l.filter((_, i) => i % 3 === part);
+    const as = await imp(t, 'astro.png', 'b_moto.mp4') /* colour bars in full colour are more than the video format can hold */, p = project(as, 720, 1280), at = []; let s = 0; const O = { height: 720, fps: 30, codec: 'avc', format: 'mp4', quality: 1, audioOnly: false };
+    if (kind === 0) [['', ''], ...third(fresh.TRANSITIONS_2)].forEach(([id], i) => { put(p, as[i % 2], { ...(i % 2 ? { in: 1, span: 0.8 } : { dur: 0.8 }), fit: 'cover', ...(id ? { trans: { id, dur: 0.6 } } : {}) }); if (id) at.push([id, s - 0.1], [id, s + 0.1]); s += 0.8; });
+    if (kind === 1) for (const [id] of third(fresh.EFFECTS_2)) { put(p, as[0], { dur: 0.7, fit: 'cover', effect: id, effectAmount: 0.7 }); at.push([id, s + 0.4]); s += 0.7; }
+    if (kind === 2) for (const [id] of third([...fresh.PICTURE_IN_2, ...fresh.PICTURE_LOOP_2, ...fresh.TEXT_IN_2, ...fresh.TEXT_LOOP_2])) { const key = [...fresh.PICTURE_LOOP_2, ...fresh.TEXT_LOOP_2].some((x) => x[0] === id) ? 'animLoop' : 'animIn'; if (id[0] === 'm') put(p, as[0], { dur: 0.8, animInDur: 0.6, [key]: id }); else { put(p, as[0], { dur: 0.8, fit: 'cover' }); text(p, 'Go big', { start: s, dur: 0.8, animInDur: 0.6, [key]: id }, { size: 140, weight: 800 }); } at.push([id, s + 0.3]); s += 0.8; }
+    await load(t, p); await sleep(1200); const f = await exportTo(t, null, O, `${name}.mp4`), w = 720, h = 1280, bad = [], d = {};
     for (const [id, x] of at) {
-      const n = Math.round(x * 30), pic = await t.ev(async (q, a, b) => { const z = await T.pixels(q, a, b), o = []; for (let y = 0; y < b / 4; y++) for (let i = 0; i < a / 4; i++) for (let c = 0; c < 3; c++) { let v = 0; for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) v += z[((y * 4 + j) * a + i * 4 + k) * 4 + c]; o.push(v / 16); } return o; }, n / 30 + 1e-4, w, h);
-      const b = execFileSync('ffmpeg', ['-v', 'error', '-i', f.file, '-vf', `select=eq(n\\,${n}),scale=${w / 4}:${h / 4}:flags=area`, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { maxBuffer: 1e8 });
+      const n = Math.round(x * 30), pic = await t.ev(async (q, a, b) => { const z = await T.pixels(q, a, b), o = []; for (let y = 0; y < b / 8; y++) for (let i = 0; i < a / 8; i++) for (let c = 0; c < 3; c++) { let v = 0; for (let j = 0; j < 8; j++) for (let k = 0; k < 8; k++) v += z[((y * 8 + j) * a + i * 8 + k) * 4 + c]; o.push(v / 64); } return o; }, n / 30 + 1e-4, w, h);
+      const b = execFileSync('ffmpeg', ['-v', 'error', '-i', f.file, '-vf', `select=eq(n\\,${n}),scale=${w / 8}:${h / 8}:flags=area`, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { maxBuffer: 1e8 });
       const e = pic.reduce((q, v, i) => q + Math.abs(v - b[i]), 0) / pic.length; d[id] = Math.max(d[id] ?? 0, e); if (e > 8) bad.push(`${id} ${e.toFixed(1)}`);
     }
     const l = Object.entries(d).sort((a, b) => b[1] - a[1]); t.measure('file against preview, worst', l.slice(0, 4).map(([k, v]) => `${k} ${v.toFixed(1)}`).join(', ')); t.check(`${l.length} looks are the same in the file`, !bad.length, bad); await clean(t);
