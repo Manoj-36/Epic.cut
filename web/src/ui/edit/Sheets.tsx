@@ -3,8 +3,9 @@
 import { type ReactNode, Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { LOOK_PARTS, type LookPart, partsFor } from '../../core/look.ts';
 import { Btn, Toggle } from '../kit.tsx';
+import { Icon } from '../icons.tsx';
 import { usePhone } from '../phone.ts';
-import { applyLook, copiedLook, lookTargets, set, useStore } from '../store.ts';
+import { applyLook, copiedLook, edit, lookTargets, set, useStore } from '../store.ts';
 import { flipProject } from './switches.ts';
 import { KEYS } from './keys.ts';
 import './edit.css';
@@ -39,10 +40,20 @@ const LookSheet = () => {
   );
 };
 
+const TRACK: Record<string, [string, string]> = { main: ['media', 'Main video'], overlay: ['overlay', 'Overlay'], text: ['text', 'Text'], fx: ['effects', 'Effects'], audio: ['audio', 'Sound'] };
+/** Every track with its switches: on a phone they are here and not beside the clips. */
+const Tracks = () => {
+  const tracks = useStore((s) => s.project.tracks), rows = [...tracks.filter((t) => t.kind !== 'audio').reverse(), ...tracks.filter((t) => t.kind === 'audio')].filter((t) => t.clips.length);
+  const flip = (id: string, k: 'muted' | 'hidden' | 'locked') => edit((p) => { const t = p.tracks.find((q) => q.id === id)!; t[k] = !t[k]; });
+  if (!rows.length) return null;
+  return <div className="ed-tracks"><h3>Tracks</h3>{rows.map((t) => { const n = TRACK[t.kind][1], b = (k: 'muted' | 'hidden' | 'locked', on: string, off: string, a: string, z: string) => <button type="button" aria-pressed={t[k]} className={t[k] ? 'on' : ''} aria-label={`${t[k] ? z : a} ${n.toLowerCase()} track`} onClick={() => flip(t.id, k)}><Icon n={t[k] ? on : off} s={19} /></button>;
+    return <div key={t.id}><Icon n={TRACK[t.kind][0]} s={19} /><span>{n}<small>{t.clips.length === 1 ? '1 clip' : `${t.clips.length} clips`}</small></span>{(t.kind === 'main' || t.kind === 'overlay' || t.kind === 'audio') && b('muted', 'mute', 'volume', 'Mute', 'Unmute')}{t.kind !== 'audio' && b('hidden', 'eyeOff', 'eye', 'Hide', 'Show')}{b('locked', 'lock', 'lock', 'Lock', 'Unlock')}</div>; })}</div>;
+};
 const RowsSheet = () => {
   const linked = useStore((s) => s.project.linked), gaps = useStore((s) => s.project.gaps), snap = useStore((s) => s.snap);
   return (
     <Panel title="Timeline">
+      <Tracks />
       <Toggle label="Linked clips" hint="Texts, stickers, overlays and sounds follow the main clip under them when you cut, move or speed it up." value={linked} onChange={() => flipProject('linked')} />
       <Toggle label="Close gaps" hint="Main clips always sit end to end. Off: they can be moved apart, and gaps show the background." value={!gaps} onChange={() => flipProject('gaps')} />
       <Toggle label="Snapping" hint="Edges stick to cuts, markers, beats and the playhead." value={snap} onChange={(v) => set({ snap: v })} />

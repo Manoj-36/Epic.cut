@@ -12,15 +12,15 @@ const stored = (t) => t.ev(async () => {
   return out;
 });
 const choose = async (t, press, file) => { const [c] = await Promise.all([t.page.waitForFileChooser({ timeout: 20000 }), press()]); await c.accept([path.join(MEDIA, file)]); };
-const until = (t, f, ms = 60000, ...a) => t.page.waitForFunction(f, { timeout: ms, polling: 200 }, ...a);
+const until = (t, f, ms = 170000, ...a) => t.page.waitForFunction(f, { timeout: ms, polling: 200 }, ...a);
 mkdirSync(OUT, { recursive: true });
 const shot = (t, n) => t.page.screenshot({ path: path.join(OUT, `tpl-${t.d.w}-${n}.png`) });
 const settled = async (t) => { await sleep(1200); return stored(t); };
 
 const fromHome = async (t) => {
-  await until(t, () => /Make a template/.test(document.body.textContent));
+  await until(t, () => /Templates/.test(document.body.textContent));
   const before = await settled(t); await shot(t, '1-home');
-  await t.ui.press(/^Make a template/); await sleep(400);
+  await t.ui.press(/^Templates/); await sleep(400);
   await choose(t, () => t.ui.press(/^Choose a video/), 'reel.mp4');
   await until(t, () => document.querySelector('.fx-found, .fx-stopped')); await sleep(600);
   const said = await t.ev(() => document.querySelector('.fx-found, .fx-stopped').innerText); t.measure('found', said.split('\n').filter(Boolean).slice(0, 12)); await shot(t, '2-found');

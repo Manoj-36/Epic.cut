@@ -1,4 +1,4 @@
-// "Copy an edit": from the recipe of a finished video and a person's own shots to the same edit on the timeline.
+// "Match edit": from the recipe of a finished video and a person's own shots to the same edit on the timeline.
 // planOf decides and says what will be done, buildCopy does exactly that. No browser in here. See docs/copy-an-edit.md.
 import { EFFECTS, FILTERS, TRANSITIONS } from './catalog.ts';
 import { type Asset, type Clip, type Project, ZERO_ADJUST, clamp, clipEnd, mainTrack, newTrack, projectDuration, stretch } from './model.ts';

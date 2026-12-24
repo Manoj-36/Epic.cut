@@ -20,6 +20,12 @@ export const rowsOf = (p: Project, phone: boolean): Row[] => {
   for (const t of p.tracks) if (t.kind === 'audio') add(t);
   return out;
 };
+/** Empty lanes under the rows of a phone that offer what is still missing: sound, then words. */
+export const LANE = 34;
+export const lanesOf = (p: Project): ('audio' | 'text')[] => {
+  if (!p.tracks.some((t) => t.kind === 'main' && t.clips.length)) return [];
+  return (['audio', 'text'] as const).filter((k) => !p.tracks.some((t) => t.kind === k && t.clips.length));
+};
 export const rowsHeight = (rows: Row[]) => (rows.length ? rows[rows.length - 1].y + rows[rows.length - 1].h : 0);
 
 const none: number[] = [];

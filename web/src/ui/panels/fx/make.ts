@@ -15,7 +15,7 @@ import { addExtra, edit, get, player, set, toast } from '../../store.ts';
 export type Make =
   | { step: 'idle' }
   | { step: 'work'; name: string; at: number; how: 'study' | 'fetch' }
-  | { step: 'found'; s: Study; t: Template; seen?: (Seen | null)[] | null } // seen: what kind of shot stood in each place, only for "Copy an edit"
+  | { step: 'found'; s: Study; t: Template; seen?: (Seen | null)[] | null } // seen: what kind of shot stood in each place, only for "Match edit"
   | { step: 'away'; site: string; href: string; went: boolean } // the video has to be saved in its own app first
   | { step: 'stopped'; title: string; text: string; pick: boolean }; // pick: choosing a file is the way on
 type Flow = 'template' | 'copy';
@@ -32,7 +32,7 @@ export const useMake = () => useSyncExternalStore(sub, () => state);
 export const useMakeOpen = () => useSyncExternalStore(sub, () => open);
 export const openMaker = (flow: Flow = 'template') => { open = flow; tell(); };
 export const closeMaker = () => { stopMaking(); open = null; tell(); };
-/** "Copy an edit" (ui/copy) takes the same way in and goes on by itself from what was found. */
+/** "Match edit" (ui/copy) takes the same way in and goes on by itself from what was found. */
 export const openCopy = () => { if (state.step !== 'idle') stopMaking(); openMaker('copy'); };
 export const stopMaking = () => { run++; stopNow?.(); stopNow = null; put({ step: 'idle' }); };
 export const rename = (name: string) => { if (state.step === 'found') put({ ...state, t: { ...state.t, name } }); };

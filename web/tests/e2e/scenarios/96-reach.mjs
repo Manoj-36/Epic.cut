@@ -27,7 +27,7 @@ const long = (t) => t.ev(() => { const u = document.querySelector('.fx-found ul'
 const finger = (t) => { if (!t.d.touch) skip('touch screens only'); };
 export default {
   found: Object.assign(async (t) => { finger(t);
-    await until(t, () => /Make a template/.test(document.body.textContent)); await size(t, SIZES[2]); await t.ui.press(/^Make a template/); await sleep(400);
+    await until(t, () => /Templates/.test(document.body.textContent)); await size(t, SIZES[2]); await t.ui.press(/^Templates/); await sleep(400);
     await all(t, 'the first screen', () => tryOut(t, '.fx-over', '.fx-over-in'));
     await reel(t, () => t.ui.press(/^Choose a video/)); await long(t);
     await all(t, 'the result, with Use it now in sight', async (z) => { const b = await tryOut(t, '.fx-over', '.fx-over-in', '.fx-found .btn.primary, .fx-found .btn.accent'); if (process.env.SHOTS) await t.page.screenshot({ path: `${process.env.SHOTS}-found-${z[0]}.png` }); await t.ev(() => { document.querySelector('.fx-over-in').scrollTop = 0; }); return b; });

@@ -38,12 +38,12 @@ export const SpaceStage = () => {
       const c = chosen(), s = c && seat(c);
       if (c && s) {
         const b = flatBox(p, c, player.time)!; if (c.space!.stand !== 'free') { x.globalAlpha = busy ? 0.75 : 0.32; lines(s.m, b.cx / p.width, b.cy / p.height); x.globalAlpha = 1; }
-        const l = s.at.map(to); x.beginPath(); l.forEach((q, i) => (i ? x.lineTo(...q) : x.moveTo(...q))); x.closePath(); x.lineWidth = 4; x.strokeStyle = '#0007'; x.stroke(); x.lineWidth = 2; x.strokeStyle = '#ff6a3d'; x.stroke();
+        const l = s.at.map(to); x.beginPath(); l.forEach((q, i) => (i ? x.lineTo(...q) : x.moveTo(...q))); x.closePath(); x.lineWidth = 4; x.strokeStyle = '#0007'; x.stroke(); x.lineWidth = 2; x.strokeStyle = '#266ff0'; x.stroke();
         for (const q of l) { x.beginPath(); x.arc(q[0], q[1], 7, 0, 7); x.fillStyle = '#fff'; x.shadowColor = '#000a'; x.shadowBlur = 5; x.fill(); x.shadowBlur = 0; }
       } else if (!c) { // where the next thing goes
         const [a, b] = spaceState().spot, l = lookAt(p, file, foot, player.time, a, b); if (l && holdsAt(file, l)) {
           const u = found(file, l), on = kindOf(file, l.shot, u.n), flat = file.shots[l.shot].kind !== 'moves', q = standing(file, l, u, flat ? 'free' : on, foot.scene!, undefined, 0), at = shownAt(foot, assetOf(p, foot)?.fps || 30, player.time), m = sheetOf(p, file, on === 'wall' && !flat ? { ...q, at: u.p as typeof q.at } : q, foot, player.time, at); if (m && !flat) { x.globalAlpha = 0.7; lines(m, 0.5, 0.5); x.globalAlpha = 1; }
-          const [X, Y] = to([a, b]); x.lineWidth = 5; x.strokeStyle = '#000a'; x.beginPath(); x.arc(X, Y, 9, 0, 7); x.stroke(); x.lineWidth = 2.5; x.strokeStyle = '#ff6a3d'; x.stroke();
+          const [X, Y] = to([a, b]); x.lineWidth = 5; x.strokeStyle = '#000a'; x.beginPath(); x.arc(X, Y, 9, 0, 7); x.stroke(); x.lineWidth = 2.5; x.strokeStyle = '#266ff0'; x.stroke();
         }
       }
       x.restore();

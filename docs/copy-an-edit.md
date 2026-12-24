@@ -1,4 +1,4 @@
-# Copy an edit
+# Match edit
 
 A working name. For people who cannot edit: give a finished video whose edit you like, add your own shots, get the same edit with them on the timeline. Everything happens on the device. Of the video only the recipe is kept, as templates already do.
 

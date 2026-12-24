@@ -13,7 +13,7 @@ import { clock, short, useHead } from './ticker.ts';
 import { openFull } from './ui.ts';
 import './stage.css';
 
-const Time = ({ phone }: { phone: boolean }) => {
+export const Time = ({ phone }: { phone: boolean }) => {
   const a = useRef<HTMLSpanElement>(null), dur = useStore((s) => projectDuration(s.project)), fps = useStore((s) => s.project.fps);
   useHead((t) => { const s = clock(t, fps); if (a.current && a.current.textContent !== s) a.current.textContent = s; }, [fps]);
   return <span className="tp-time"><span ref={a} style={{ width: `${dur >= 3600 ? 9 : 7.2}ch` }}>00:00.00</span><small>{phone ? short(dur) : clock(dur, fps)}</small></span>;
@@ -58,7 +58,7 @@ export const Transport = () => {
   const empty = useStore((s) => projectDuration(s.project) === 0);
   const play = <button type="button" className="tp-play" disabled={empty} aria-label={playing ? 'Pause' : 'Play'} title={playing ? 'Pause (Space)' : 'Play (Space)'} onClick={() => player.toggle()}><Icon n={playing ? 'pause' : 'play'} s={phone ? 26 : 22} /></button>;
   if (phone) return (
-    <div className="transport"><div className="tp-side"><Btn icon="full" title="Full-screen preview" disabled={empty} onClick={() => openFull(true)} /><Time phone /><Quality /></div>{play}<div className="tp-side end"><Keys phone /><Btn icon="undo" title="Undo" disabled={!(can & 1)} onClick={undo} /><Btn icon="redo" title="Redo" disabled={!(can & 2)} onClick={redo} /></div></div>
+    <div className="transport"><div className="tp-side"><Btn icon="full" title="Full-screen preview" disabled={empty} onClick={() => openFull(true)} /><Quality /></div>{play}<div className="tp-side end"><Keys phone /><Btn icon="undo" title="Undo" disabled={!(can & 1)} onClick={undo} /><Btn icon="redo" title="Redo" disabled={!(can & 2)} onClick={redo} /></div></div>
   );
   if (mode !== 'none') return <div className={`transport mode${mode === 'detail' || mode === 'match' ? ' fr' : ''}`}><ModeBar /></div>;
   return (

@@ -1,4 +1,4 @@
-// What kind of shot stood in each place of a studied video: how much of the picture is people. Used by "Copy an edit" to say
+// What kind of shot stood in each place of a studied video: how much of the picture is people. Used by "Match edit" to say
 // what to put there. One picture from the middle of each shot, made small, looked at and dropped again.
 import { FrameSource, type Media } from './media.ts';
 

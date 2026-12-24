@@ -66,3 +66,5 @@
 .fx-say { margin: 8px 0 6px; color: var(--dim); font-size: 13px; line-height: 1.4; }
 .fx-chosen { display: grid; gap: 10px; align-content: start; } .fx-chosen > .btn { justify-self: start; min-height: 40px; }
 .fx-chosen > header { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto auto; gap: 0 4px; align-items: center; } .fx-chosen > header > .tile-pic { margin-inline-end: 8px; } .fx-chosen .fx-fav { margin: 0; } .fx-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .fx-two > .btn { min-width: 0; min-height: 40px; justify-content: center; background: var(--raised); } .fx-chosen > header b { display: block; font-weight: 600; } .fx-chosen > header small { color: var(--dim); }
+
+.fx-ready { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; width: 100%; padding: 14px 16px; border-radius: var(--r); background: var(--raised); text-align: start; } .fx-ready:hover { background: var(--hover); } .fx-ready b { display: block; font-weight: 600; } .fx-ready small { color: var(--dim); font-size: var(--f2); } .fx-or { margin: 20px 0 6px; }

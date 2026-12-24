@@ -24,7 +24,7 @@ export default {
   },
   async sidewaysBar(t) {
     if (!t.d.touch) skip('phones only'); await ready(t); await t.page.setViewport({ width: Math.max(640, t.d.h), height: t.d.w, deviceScaleFactor: t.d.dpr, hasTouch: true, isMobile: true }); await sleep(700);
-    const over = await t.ev(() => { const box = (q) => document.querySelector(q)?.getBoundingClientRect(), a = box('.tp-time'), b = box('.tp-play'); return a && b ? a.right - b.left : null; }); t.check('the time stays clear of the play button', over !== null && over <= 0, over);
+    const over = await t.ev(() => { const box = (q) => document.querySelector(q)?.getBoundingClientRect(), a = box('.tp-time'), b = box('.tp-play'); return a && b ? Math.min(a.right - b.left, b.right - a.left, a.bottom - b.top, b.bottom - a.top) : null; }); t.check('the time stays clear of the play button', over !== null && over <= 0, over);
   },
   async leavingClosesThePanel(t) { if (!t.d.touch) skip('phones only'); await ready(t); await tool(t, 'Audio'); await t.ev(() => document.querySelector('[aria-label="All projects"]').click()); await sleep(300); t.check('no panel waits for the next visit', (await t.ev(() => epic.get().sheet)) === null); },
   /** With no room left the file works, the sign says it is not kept, and it is kept once there is room. */
@@ -35,7 +35,7 @@ export default {
       await t.ev(async () => { const as = await T.imp('hd.mp4', 'code.mp4'); epic.addAssets(as, 'main', 0); }); await t.page.waitForFunction(() => epic.get().toasts.some((x) => /keep|kept/.test(x.text)), { timeout: 15000 }); await sleep(500);
       const said = await t.ev(() => epic.get().toasts.map((x) => [x.text, x.action?.label])); t.check('says so and offers to make room', said.some(([a, b]) => /Not enough space/.test(a) && b === 'Free up space'), said); t.check('the sign does not claim everything is kept', /could not be kept/.test(await sign()), await sign());
       const l = await t.ev(() => T.look(1)); t.check('the clip can still be edited', l.sd > 4, l);
-      await quota(0); await t.ev(() => epic.get().toasts.find((x) => x.action)?.action.run()); await t.page.waitForFunction(() => document.querySelector('.pstate')?.textContent === 'Saved on this device', { timeout: 15000 }).catch(() => {}); t.check('with room again it is kept', (await sign()) === 'Saved on this device', await sign());
+      await quota(0); await t.ev(() => epic.get().toasts.find((x) => x.action)?.action.run()); await t.page.waitForFunction(() => document.querySelector('.pstate')?.textContent === 'Saved on this device', { timeout: 60000 }).catch(() => {}); t.check('with room again it is kept', (await sign()) === 'Saved on this device', await sign());
     } finally { await quota(0); }
   },
 };

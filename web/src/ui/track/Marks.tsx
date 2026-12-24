@@ -52,7 +52,7 @@ const Layer = ({ host, c, marking }: { host: RefObject<HTMLDivElement | null>; c
     const glass = (v: PointerEvent) => {
       const l = lens.current; if (!l || !shot) return; const r = e.getBoundingClientRect(), d = Math.min(3, devicePixelRatio || 1), n = Math.round(LENS * d), g = l.getContext('2d')!; if (l.width !== n) l.width = l.height = n;
       const X = v.clientX - r.left + spot!.dx * k, Y = v.clientY - r.top + spot!.dy * k, q = shot.width / r.width, z = LENS / 3.4; // 3.4 times as large as on the stage
-      g.fillStyle = '#0d0d0d'; g.fillRect(0, 0, n, n); g.imageSmoothingQuality = 'high'; g.drawImage(shot, (X - z / 2) * q, (Y - z / 2) * q, z * q, z * q, 0, 0, n, n);
+      g.fillStyle = '#000000'; g.fillRect(0, 0, n, n); g.imageSmoothingQuality = 'high'; g.drawImage(shot, (X - z / 2) * q, (Y - z / 2) * q, z * q, z * q, 0, 0, n, n);
       g.setTransform(d, 0, 0, d, LENS / 2 * d, LENS / 2 * d); for (const [w, c2] of [[3.2, '#000b'], [1.6, '#fff']] as const) { g.lineWidth = w; g.strokeStyle = c2; g.beginPath(); g.moveTo(-22, 0); g.lineTo(-5, 0); g.moveTo(5, 0); g.lineTo(22, 0); g.moveTo(0, -22); g.lineTo(0, -5); g.moveTo(0, 5); g.lineTo(0, 22); g.stroke(); } g.setTransform(1, 0, 0, 1, 0, 0);
       const up = Y - LENS - 42 > -40; l.style.transform = `translate(${clamp(up ? X - LENS / 2 : X > r.width / 2 ? X - LENS - 46 : X + 46, 2, Math.max(2, r.width - LENS - 2))}px,${Math.max(2, up ? Y - LENS - 42 : Y - LENS / 2)}px)`; l.classList.add('show');
     };

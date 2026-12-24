@@ -23,10 +23,11 @@ Video editors judge colour by eye, so the room around the picture must have none
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--bg` `--panel` `--raised` `--hover` `--pop` | `#0d0d0d` `#171717` `#242424` `#303030` `#2a2a2a` | surfaces, back to front; `--pop` for menus |
+| `--bg` `--panel` `--raised` `--hover` `--pop` | `#000000` `#101010` `#1d1d1d` `#2a2a2a` `#1f1f1f` | surfaces, back to front; `--pop` for menus |
 | `--ink` `--dim` `--faint` | `#f2f2f2` `#b5b5b5` `#979797` | text; at least 4.5:1 on every surface |
-| `--paper` `--on-paper` | `#ededed` `#141414` | main button of a panel, chosen chip, switch that is on |
-| `--hot` `--hot-ink` | `#ff6a3d` `#1f0a03` | the accent |
+| `--paper` `--on-paper` | `#ededed` `#101010` | main button of a panel, chosen chip, switch that is on |
+| `--hot` `--hot-ink` | `#266ff0` `#ffffff` | the accent, blue |
+| `--brand` | `#3a55ff` to `#0a74e6` | the same accent as a mix of blues, for the one last step of a screen; white text on it is at least 4.5:1 |
 | `--bad` `--warn` `--good` `--star` | | delete and errors, notes, level meter, favourites |
 
 **The accent means two things:** this is selected (clip, tile, keyframe; a cut with a transition is not selected, so its button is white), or this is the one last step (Export, starting a project). Use `kind="accent"` for the second, `kind="primary"` (white) for the main button of a panel. Never two accent buttons on one screen.
@@ -43,7 +44,15 @@ Video editors judge colour by eye, so the room around the picture must have none
 
 ## Layout
 
-**Phone** (up to 860 px, or a phone on its side), top to bottom: close, project name, export size, Export; picture; full screen, time, play, keyframe, undo, redo; timeline with the playhead in the middle; tools that scroll sideways. When a clip is selected its own tools take their place, with a back button that stays put. A panel is a sheet as tall as timeline and tools together, so the picture never moves or gets covered. In a picker the groups stay on top while the tiles scroll, and it opens at the tile in use. On its side the picture stands left and the timeline right.
+**Phone** (up to 860 px, or a phone on its side). Rule of the owner: the timeline page stands like CapCut's and VN's, since most people come from there and get lost when a tool sits elsewhere. The places are theirs, the icons, names, colours and drawings are ours. The same goes for every phone screen to come. Top to bottom:
+- close, project name, export size, Export;
+- the picture on black;
+- full screen at the left, play in the middle, keyframe, undo and redo at the right;
+- the time now and in all at the left end of the ruler;
+- the timeline on black, the playhead in the middle from under the ruler down, **Mute clips** left of the main clips, a white plus at the right edge, and under the clips the lanes **Add audio** and **Add text** until there is some;
+- the tools, seven at a time: Edit, Audio, Text, Effects, Overlay, Captions, Filters, then Adjust, Stickers, Transitions, Canvas, Templates, Type, Marker, Timeline.
+
+When a clip is selected its own tools take their place, with a back button that stays put: Split, Speed, Animation, Volume, Delete, then the looks and the rest. Hiding and locking a track is in Timeline; a row shows a switch beside it only while it is off or locked. A panel is a sheet as tall as timeline and tools together, with a tick at the right to close it, so the picture never moves or gets covered. In a picker the groups stay on top while the tiles scroll, and it opens at the tile in use. On its side the picture stands left and the timeline right.
 
 **Computer and tablet:** tools down the left edge, library, picture, settings, timeline across the bottom. The gaps between panes can be dragged (`Grip.tsx`), or focused and moved with the arrow keys; a double click resets. Sizes are kept on the device; the picture keeps at least 340 px.
 

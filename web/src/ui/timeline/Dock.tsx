@@ -14,10 +14,11 @@ import './timeline.css';
 
 type Item = [id: string, icon: string, name: string, run: () => void, bad?: boolean];
 const sheet = (id: string) => () => set({ sheet: id, panel: id });
+/** In the order of the editors most people know, so that nobody has to look for a tool. */
 const TOOLS: Item[] = [
-  ['edit', 'clip', 'Edit', selectNear], ['audio', 'audio', 'Audio', sheet('audio')], ['text', 'text', 'Text', () => set({ sheet: 'text', panel: 'text', texts: false })], ['overlay', 'overlay', 'Overlay', () => void addMedia('overlay', 'video/*,image/*')],
-  ['stickers', 'stickers', 'Stickers', sheet('stickers')], ['effects', 'effects', 'Effects', sheet('effects')], ['filters', 'filters', 'Filters', sheet('filters')], ['transitions', 'transitions', 'Transitions', sheet('transitions')],
-  ['captions', 'captions', 'Captions', sheet('captions')], ['adjust', 'adjust', 'Adjust', sheet('adjust')], ['canvas', 'ratio', 'Canvas', () => set({ sheet: 'canvas' })], ['templates', 'templates', 'Templates', sheet('templates')], ['marker', 'marker', 'Marker', toggleMarker], ['rows', 'rows', 'Timeline', () => set({ sheet: 'rows' })],
+  ['edit', 'clip', 'Edit', selectNear], ['audio', 'audio', 'Audio', sheet('audio')], ['text', 'text', 'Text', () => set({ sheet: 'text', panel: 'text', texts: false })], ['effects', 'effects', 'Effects', sheet('effects')], ['overlay', 'overlay', 'Overlay', () => void addMedia('overlay', 'video/*,image/*')],
+  ['captions', 'captions', 'Captions', sheet('captions')], ['filters', 'filters', 'Filters', sheet('filters')], ['adjust', 'adjust', 'Adjust', sheet('adjust')], ['stickers', 'stickers', 'Stickers', sheet('stickers')], ['transitions', 'transitions', 'Transitions', sheet('transitions')],
+  ['canvas', 'ratio', 'Canvas', () => set({ sheet: 'canvas' })], ['templates', 'templates', 'Templates', sheet('templates')], ['type', 'typed', 'Type', () => set({ sheet: 'type' })], ['marker', 'marker', 'Marker', toggleMarker], ['rows', 'rows', 'Timeline', () => set({ sheet: 'rows' })],
 ];
 
 export const Dock = () => {
@@ -45,11 +46,12 @@ export const Dock = () => {
       c.kind === 'fx' && ['filter', 'filters', 'Filter', tab('filter')],
       c.kind === 'fx' && ['adjust', 'adjust', 'Adjust', tab('adjust')], c.kind === 'fx' && ['mask', 'mask', 'Mask', with_('mask', 'mask')],
       (moves || c.kind === 'audio') && ['speed', 'speed', 'Speed', tab('speed')],
-      snd && ['audio', 'volume', 'Volume', tab('audio')],
       (pic || c.kind === 'text' || c.kind === 'sticker') && ['anim', 'anim', 'Animation', tab('anim')],
+      snd && ['audio', 'volume', 'Volume', tab('audio')],
+      ['del', 'trash', 'Delete', act.remove],
       pic && ['effect', 'effects', 'Effects', tab('effect')], pic && ['filter', 'filters', 'Filters', tab('filter')], pic && ['adjust', 'adjust', 'Adjust', tab('adjust')],
-      c.kind !== 'audio' && ['track', 'follow', 'Follow', tab('track')],
-      pic && ['cutout', 'cutout', 'Cutout', tab('cutout')], pic && ['crop', 'crop', 'Crop', with_('crop')], pic && ['detail', 'zoomIn', 'Close-up', () => startDetail(primary() ?? c)], pic && ['mask', 'mask', 'Mask', with_('mask', 'mask')], pic && ['chroma', 'chroma', 'Chroma', tab('chroma')],
+      pic && ['cutout', 'cutout', 'Cutout', tab('cutout')], ['dup', 'duplicate', 'Duplicate', act.duplicate],
+      c.kind !== 'audio' && ['track', 'follow', 'Follow', tab('track')], pic && ['crop', 'crop', 'Crop', with_('crop')], pic && ['detail', 'zoomIn', 'Close-up', () => startDetail(primary() ?? c)], pic && ['mask', 'mask', 'Mask', with_('mask', 'mask')], pic && ['chroma', 'chroma', 'Chroma', tab('chroma')],
       c.kind !== 'audio' && c.kind !== 'fx' && ['basic', 'opacity', 'Opacity', tab('basic')],
       pic && ['replace', 'replace', 'Replace', () => void replaceClip(c)],
       moves && ['reverse', 'reverse', c.reverse ? 'Forwards' : 'Reverse', act.reverse], video && ['freeze', 'freeze', 'Freeze', act.freeze],
@@ -60,7 +62,7 @@ export const Dock = () => {
       canKey(c) && ['kf', 'key', 'Keys', tab('kf')], canKey(c) && ['key', 'keyAdd', 'Keyframe', toggleKey],
       ['look', 'brush', 'Copy look', copyLook], looks > 0 && ['paste', 'lookOn', 'Paste look', askLook],
       ['many', 'group', 'Select more', () => { set({ adding: true }); toast('Tap more clips to choose them too.'); }], ['off', c.off ? 'eye' : 'eyeOff', c.off ? 'Switch on' : 'Switch off', act.toggleOff],
-      ['dup', 'duplicate', 'Duplicate', act.duplicate], ['del', 'trash', 'Delete', act.remove, true],
+      ['type', 'typed', 'Type', () => set({ sheet: 'type' })],
     ];
     items = all.filter((x): x is Item => !!x);
   }
@@ -69,8 +71,7 @@ export const Dock = () => {
       {mode !== 'none' && !on ? <div className={`dock${mode === 'detail' || mode === 'match' ? ' fr' : ''}`}><ModeBar /></div> : (
         <nav className={`dock${clip ? ' has' : ''}`} aria-label={clip ? 'Clip tools' : 'Tools'}>
           {clip && <button type="button" className="dock-back" aria-label="Back to all tools" onClick={() => set({ sel: [], sheet: null, mode: 'none', adding: false })}><Icon n="back" s={22} /></button>}
-          <div className="dock-row" ref={row}>{items.map(([id, icon, name, run, bad]) => <button type="button" key={id} className={`${on === id || on === `i:${id}` ? 'on' : ''}${bad ? ' bad' : ''}`} onClick={run}><Icon n={icon} s={23} /><span>{name}</span></button>)}</div>
-          <button type="button" className="dock-type" aria-label="Type an edit" onClick={() => set({ sheet: 'type' })}><Icon n="typed" s={23} /><span>Type</span></button>
+          <div className="dock-row" ref={row}>{items.map(([id, icon, name, run, bad]) => <button type="button" key={id} aria-label={id === 'type' ? 'Type an edit' : undefined} className={`${on === id || on === `i:${id}` ? 'on' : ''}${bad ? ' bad' : ''}`} onClick={run}><Icon n={icon} s={23} /><span>{name}</span></button>)}</div>
         </nav>
       )}
       {on === 'canvas' && <CanvasSheet />}

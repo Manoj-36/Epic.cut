@@ -42,7 +42,7 @@ export default {
     await t.ev(() => document.querySelector('.px-text button[title^="Delete"], .px-text button[aria-label^="Delete"]').click()); await sleep(200); t.check('deleting a row takes all its looks', (await texts(t)).length === n + 1 - 4, (await texts(t)).length);
   },
   async afterUse(t) {
-    await setUp(t); await t.ev(() => epic.set(epic.phone?.() ? { sheet: 'templates' } : { panel: 'templates', sheet: 'templates' })); await sleep(700); await t.ui.press(/^Change the texts/); await sleep(400);
+    await setUp(t); await t.ev(() => epic.set(epic.phone?.() ? { sheet: 'templates' } : { panel: 'templates', sheet: 'templates' })); await t.page.waitForFunction(() => { const b = [...document.querySelectorAll('button')].find((x) => /^Change the texts/.test(x.innerText)), y = b ? b.getBoundingClientRect().top : -1, w = window; if (y !== w.__y) { w.__y = y; w.__n = 0; return false; } return y > 0 && ++w.__n > 4; }, { polling: 120, timeout: 20000 }); await t.ui.press(/^Change the texts/); await sleep(400);
     t.check('the template offers its texts', (await t.ev(() => document.querySelectorAll('.px-text').length)) === 21);
     if (t.d.touch) { await t.page.setViewport({ width: 360, height: 640, deviceScaleFactor: 2, hasTouch: true, isMobile: true }); await sleep(600); const r = await t.ev(() => { const b = document.querySelector('.sheet-body'), wide = b.scrollWidth > b.clientWidth + 1; b.scrollTop = 1e6; const e = [...document.querySelectorAll('.px-text')].at(-1).getBoundingClientRect(); return { wide, end: e.bottom <= innerHeight + 1 }; }); t.check('360 pixels wide: nothing sticks out and the end can be reached', !r.wide && r.end, r); await t.page.screenshot({ path: path.join(OUT, 'texts-360.png') }); }
   },

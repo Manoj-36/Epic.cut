@@ -36,7 +36,7 @@ const Lanes = ({ c, props, high, zoom, said }: { c: Clip; props: KfProp[]; high:
       if (ts.length > 1) { x.strokeStyle = 'rgba(255,255,255,.22)'; x.lineWidth = 2; x.beginPath(); x.moveTo(X(ts[0]), cy - 1); x.lineTo(X(ts[ts.length - 1]), cy - 1); x.stroke(); }
       for (const t of ts) { const q = X(t); if (q < -8 || q > w + 8) continue; const hot = on(p, t), r = i ? 6 : 6.5; x.beginPath(); x.moveTo(q, cy - 1 - r); x.lineTo(q + r, cy - 1); x.lineTo(q, cy - 1 + r); x.lineTo(q - r, cy - 1); x.closePath(); x.fillStyle = hot ? C.hot : '#e6e9ed'; x.strokeStyle = hot ? '#fff' : 'rgba(0,0,0,.65)'; x.lineWidth = 1.5; x.fill(); x.stroke(); }
     });
-    const b = g.current; if (b?.m === 'box') { x.fillStyle = 'rgba(255,106,77,.14)'; x.strokeStyle = C.hot; x.lineWidth = 1; x.beginPath(); x.rect(Math.min(b.x, end.current.x), Math.min(b.y, end.current.y), Math.abs(end.current.x - b.x), Math.abs(end.current.y - b.y)); x.fill(); x.stroke(); }
+    const b = g.current; if (b?.m === 'box') { x.fillStyle = 'rgba(38,111,240,.18)'; x.strokeStyle = C.hot; x.lineWidth = 1; x.beginPath(); x.rect(Math.min(b.x, end.current.x), Math.min(b.y, end.current.y), Math.abs(end.current.x - b.x), Math.abs(end.current.y - b.y)); x.fill(); x.stroke(); }
   };
   useEffect(draw);
   useEffect(() => { const o = new ResizeObserver(([e]) => setW(e.contentRect.width)); o.observe(cv.current!); return () => o.disconnect(); }, []);

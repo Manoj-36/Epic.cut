@@ -61,7 +61,7 @@ const Points = ({ c }: { c: Clip }) => {
     const toScreen = (x: number, y: number): [number, number] => { const k = k0() * m.v.z; return [m.W / 2 + (x - m.v.cx) * k * fx, m.H / 2 + (y - m.v.cy) * k * fy]; };
     const toPic = (X: number, Y: number): [number, number] => { const k = k0() * m.v.z; return [m.v.cx + ((X - m.W / 2) / k) * fx, m.v.cy + ((Y - m.H / 2) / k) * fy]; };
     const scene = (x: CanvasRenderingContext2D, W: number, H: number, k: number, cx: number, cy: number, d: number) => {
-      x.setTransform(d, 0, 0, d, 0, 0); x.fillStyle = '#0d0d0d'; x.fillRect(0, 0, W, H); if (!m.pic) { const f = m.first; if (f && W === m.W) { const q = Math.min(W / f.width, H / f.height); x.drawImage(f, (W - f.width * q) / 2, (H - f.height * q) / 2, f.width * q, f.height * q); } return; }
+      x.setTransform(d, 0, 0, d, 0, 0); x.fillStyle = '#000000'; x.fillRect(0, 0, W, H); if (!m.pic) { const f = m.first; if (f && W === m.W) { const q = Math.min(W / f.width, H / f.height); x.drawImage(f, (W - f.width * q) / 2, (H - f.height * q) / 2, f.width * q, f.height * q); } return; }
       x.transform(k * fx, 0, 0, k * fy, W / 2 - cx * k * fx, H / 2 - cy * k * fy); x.imageSmoothingEnabled = k * a.width / m.pic.width < 6; x.imageSmoothingQuality = 'medium';
       x.drawImage(m.pic, 0, 0, a.width, a.height); if (m.cover) { x.imageSmoothingEnabled = true; x.drawImage(m.cover, 0, 0, a.width, a.height); }
       if (m.line && cutState().ground === 'dim') { x.lineCap = 'round'; x.strokeStyle = '#000a'; x.lineWidth = 3.4 / k; x.stroke(m.line); x.strokeStyle = '#fff'; x.lineWidth = 1.5 / k; x.stroke(m.line); }

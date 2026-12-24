@@ -1,4 +1,4 @@
-// "Copy an edit" from the first screen to the timeline: a finished video, ticks, shots, swapping, a song, one undo.
+// "Match edit" from the first screen to the timeline: a finished video, ticks, shots, swapping, a song, one undo.
 import path from 'node:path';
 import { mkdirSync } from 'node:fs';
 import { template } from '../build.mjs';
@@ -12,13 +12,13 @@ const small = (t) => t.ev(() => [...document.querySelectorAll('.ce button, .ce l
 const wide = (t) => t.ev(() => { const b = document.querySelector('.ce .fx-over-in'); return b.scrollWidth - b.clientWidth; });
 const files = (p) => template.placesOf(p).map((r) => p.assets.find((a) => a.id === r.assetId)?.name);
 
-const study = async (t) => { await until(t, () => /Copy an edit/.test(document.body.innerText)); await t.ui.press(/^Copy an edit/); await sleep(300); await choose(t, () => t.ui.press(/^Choose a video/), 'reel.mp4'); await until(t, () => document.querySelector('.ce-what, .fx-stopped'), 170000).catch(async (e) => { await shot(t, 'stuck'); throw e; }); await until(t, () => document.querySelector('.ce-look canvas[data-ok], .fx-stopped')).catch(() => t.check('the edit is shown moving', false)); await sleep(300); };
+const study = async (t) => { await until(t, () => /Match edit/.test(document.body.innerText)); await t.ui.press(/^Match edit/); await sleep(300); await choose(t, () => t.ui.press(/^Choose a video/), 'reel.mp4'); await until(t, () => document.querySelector('.ce-what, .fx-stopped'), 170000).catch(async (e) => { await shot(t, 'stuck'); throw e; }); await until(t, () => document.querySelector('.ce-look canvas[data-ok], .fx-stopped')).catch(() => t.check('the edit is shown moving', false)); await sleep(300); };
 const next = async (t, re) => { await t.ui.press(re); await sleep(500); };
 const fingers = async (t, where) => { if (!t.d.touch) return; const s = await small(t); t.check(`${where}: everything is large enough for a finger`, s.length === 0, s); const w = await wide(t); t.check(`${where}: nothing sticks out at the side`, w <= 0, w); };
 
 export default {
   wholeWay: Object.assign(async (t) => {
-    await until(t, () => /Copy an edit/.test(document.body.innerText)); await shot(t, '0-home');
+    await until(t, () => /Match edit/.test(document.body.innerText)); await shot(t, '0-home');
     await study(t); await shot(t, '1-what'); const what = await said(t); t.measure('breakdown', what.split('\n').filter(Boolean).slice(0, 40));
     t.check('the breakdown names cuts, layers and the sound', /shots in/.test(what) && /on top or side by side/.test(what) && /not copied/.test(what), what); await fingers(t, 'what to copy');
     await next(t, /^Next: my shots/); await until(t, () => document.querySelector('.ce-places')); await sleep(500); const places = await t.ev(() => [...document.querySelectorAll('.ce-places button')].map((b) => b.innerText.replace(/\s+/g, ' '))); t.measure('places', places);
@@ -43,15 +43,15 @@ export default {
   }, { open: { editor: false } }),
   someParts: Object.assign(async (t) => {
     await study(t); const tick = (re) => t.ev((s) => { const l = [...document.querySelectorAll('.ce-part')].find((x) => new RegExp(s).test(x.innerText)); l.querySelector('input').click(); }, re.source);
-    await tick(/^Copy everything/); await sleep(100); t.check('with nothing chosen there is no way on', await t.ev(() => document.querySelector('.ce > footer .btn').disabled)); await tick(/^Copy everything/); await tick(/^Pictures and lines/); await sleep(200);
+    await tick(/^Match everything/); await sleep(100); t.check('with nothing chosen there is no way on', await t.ev(() => document.querySelector('.ce > footer .btn').disabled)); await tick(/^Match everything/); await tick(/^Pictures and lines/); await sleep(200);
     await next(t, /^Next: my shots/); await until(t, () => document.querySelector('.ce-places')); t.check('fewer places without the pictures on top', (await t.ev(() => document.querySelectorAll('.ce-places button').length)) < 6);
     await t.ui.press(/^One step back/); await sleep(200); await tick(/^Cuts/); await next(t, /^Next: my shots/); await choose(t, () => t.ui.press(/^Choose your shots/), 'hd.mp4', 'rot0.mp4', 'pic.jpg'); await until(t, () => document.querySelectorAll('.ce-places button canvas').length === 3);
     await next(t, /^Next: sound/); await t.ui.press(/^Make my edit/); await until(t, () => !document.querySelector('.ce')); const p = await project(t), cs = p.tracks.find((k) => k.kind === 'main').clips; t.check('without the cuts every shot plays whole, without any sound added', cs.length === 3 && Math.abs(cs[0].dur - 6) < 0.1 && Math.abs(cs[2].dur - 3) < 0.05 && !p.tracks.some((k) => k.kind === 'audio'), cs.map((c) => c.dur));
   }, { open: { editor: false } }),
   leaving: Object.assign(async (t) => {
-    await t.ev(() => epic.set({ view: 'editor', panel: 'templates', sheet: 'templates' })); await sleep(500); await t.ui.press(/^Copy an edit step/); await sleep(300); await choose(t, () => t.ui.press(/^Choose a video/), 'reel.mp4'); await until(t, () => document.querySelector('.fx-work')); await sleep(500);
+    await t.ev(() => epic.set({ view: 'editor', panel: 'templates', sheet: 'templates' })); await sleep(500); await t.ui.press(/^Match an edit step/); await sleep(300); await choose(t, () => t.ui.press(/^Choose a video/), 'reel.mp4'); await until(t, () => document.querySelector('.fx-work')); await sleep(500);
     await t.ui.press(/^Close$/); await sleep(800); t.check('closing stops the study', !(await t.ev(() => !!document.querySelector('.ce, .fx-work'))));
-    await t.ui.press(/^Copy an edit step/); await sleep(200); await choose(t, () => t.ui.press(/^Choose a video/), 'noise.mp4'); await until(t, () => document.querySelector('.fx-stopped')); const m = await said(t, '.fx-stopped'); t.check('a broken file gets plain words and another try', /could not be studied/.test(m) && (await t.ev(() => /Choose/.test(document.querySelector('.ce .btn.primary').innerText))), m);
+    await t.ui.press(/^Match an edit step/); await sleep(200); await choose(t, () => t.ui.press(/^Choose a video/), 'noise.mp4'); await until(t, () => document.querySelector('.fx-stopped')); const m = await said(t, '.fx-stopped'); t.check('a broken file gets plain words and another try', /could not be studied/.test(m) && (await t.ev(() => /Choose/.test(document.querySelector('.ce .btn.primary').innerText))), m);
     await t.ui.press(/^Close$/); await sleep(200); t.check('the timeline is as it was', (await project(t)).tracks.every((k) => !k.clips.length));
   }),
 };
