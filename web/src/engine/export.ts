@@ -2,6 +2,7 @@
 import { AudioSample, AudioSampleSource, BufferTarget, Mp4OutputFormat, Output, StreamTarget, type StreamTargetChunk, VideoSample, VideoSampleSource, WavOutputFormat, WebMOutputFormat, canEncodeAudio, canEncodeVideo, type AudioCodec, type VideoCodec } from 'mediabunny';
 import { projectDuration } from '../core/model.ts';
 import { allFonts } from './fonts.ts';
+import { askAgain, wantFont } from './morefonts.ts';
 import { standInsFor } from './standins.ts';
 import { Mixer, RATE, audible } from './mixer.ts';
 import type { ExportOptions } from './protocol.ts';
@@ -13,7 +14,7 @@ export interface ExportResult { blob: Blob | null; path: string | null; name: st
 
 export const exportProject = async (eng: Engine, o: ExportOptions, toDisk: boolean, progress: (v: { done: number; fps: number }) => void, cancelled: () => boolean): Promise<ExportResult> => {
   const p = eng.project!;
-  await allFonts(eng.base); await standInsFor(p.tracks.flatMap((t) => t.clips.map((c) => c.text?.text ?? '')));
+  await allFonts(eng.base); askAgain(); for (const t of p.tracks) for (const c of t.clips) if (c.text) wantFont(c.text.font); await standInsFor(p.tracks.flatMap((t) => t.clips.map((c) => c.text?.text ?? '')));
   const from = o.from ?? 0, to = Math.min(o.to ?? Infinity, projectDuration(p)), dur = to - from;
   if (dur <= 0) throw new Error('There is nothing on the timeline to export.');
   const [W, H] = frameSize(p.width, p.height, o.height);

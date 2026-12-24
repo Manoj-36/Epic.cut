@@ -198,9 +198,9 @@ export const ANIM_LOOP: Anim[] = [
 /** The groups of the moves, in the order they are shown; the ids of moves in pieces (core/pieces.ts) are in the same lists. */
 const G = (list: string): [string, string[]][] => list.split('|').map((x) => { const [name, ids] = x.split(':'); return [name, ids.split(' ')]; });
 export const MOVE_GROUPS = {
-  in: G(['Soft:fade nudgeU nudgeD nudgeL nudgeR softgrow focus lfade wfade p-dawn p-haze p-glide p-gather p-tide', 'Slide:up down left right fromtop rushtop frombottom cornerTL cornerTR cornerBL cornerBR whip rush m-slices lrise ldrop wrise rows p-hem p-ledge p-lanes p-lean p-trail p-halves p-shred',
-    'Grow and bounce:grow shrink pop elastic stomp bounce squash stretch lpop p-swell p-land p-spring p-ball p-press p-tall p-wide p-swarm', 'Turn:spin spinzoom roll swing pendulum tilt flip flipv spiral m-tiles m-door lspin p-whirl p-swivel p-tumble p-doors p-lids p-ring',
-    'Open:wipe wipeR wipeU wipeD unfold unfoldH box m-folds m-unroll m-pulled p-slit p-zip p-rule p-marker', 'Paper and ink:m-develop m-soak m-dust m-drawn p-blot p-fill p-line', 'Light and glitch:tv glitch flicker p-sparks p-flash p-meet p-stack', 'Typed:type words p-cursor p-guess p-reel p-flap'].join('|')),
+  in: G(['Soft:fade nudgeU nudgeD nudgeL nudgeR softgrow focus lfade wfade p-dawn p-haze p-glide p-gather p-tide', 'Slide:up down left right fromtop rushtop frombottom cornerTL cornerTR cornerBL cornerBR whip rush m-slices lrise ldrop wrise rows p-hem p-ledge p-lanes p-lean p-trail p-halves p-shred p-squeeze',
+    'Grow and bounce:grow shrink pop elastic stomp bounce squash stretch lpop p-swell p-land p-spring p-ball p-press p-tall p-wide p-swarm p-pluck p-lens', 'Turn:spin spinzoom roll swing pendulum tilt flip flipv spiral m-tiles m-door lspin p-whirl p-swivel p-tumble p-doors p-lids p-ring p-fan',
+    'Open:wipe wipeR wipeU wipeD unfold unfoldH box m-folds m-unroll m-pulled p-slit p-zip p-rule p-marker', 'Paper and ink:m-develop m-soak m-dust m-drawn p-blot p-fill p-line p-cutout', 'Light and glitch:tv glitch flicker p-sparks p-flash p-meet p-stack p-signal', 'Typed:type words p-cursor p-guess p-reel p-flap'].join('|')),
   loop: G(['Calm:float sway drift driftout panL panR orbit sail breathe soft wave p-ripple p-rock p-hang p-raft p-lungs p-rope', 'Lively:pulse shake turn heart hop swing wiggle jelly coin tada beat wordpop jitter p-dance p-knock p-tiles p-taffy p-shiver',
     'Light and colour:blink flicker glitch m-shine karaoke sing rainbow p-shine p-colours p-lights p-outline p-echo p-sundial', 'Material:m-boil m-cloth m-card m-rings p-under'].join('|')),
 };
@@ -237,13 +237,21 @@ export const SPEED_CURVES: { id: string; name: string; pts: [number, number][] }
   { id: 'stutter', name: 'Stutter', pts: [[0, 3], [0.12, 0.3], [0.24, 3], [0.36, 0.3], [0.48, 3], [0.6, 0.3], [0.72, 3], [1, 1]] },
 ];
 
+/** Fonts that have Kannada letters, by name. */
+export const HAS_KANNADA = /Kannada|Baloo|Kanadaka|Padyakke|Hubballi|Benne/;
 export const FONTS = [
   { id: 'Geist', name: 'Geist' }, { id: 'Poppins', name: 'Poppins' }, { id: 'Anton', name: 'Anton' }, { id: 'Bebas Neue', name: 'Bebas' },
   { id: 'Playfair Display', name: 'Playfair' }, { id: 'Pacifico', name: 'Pacifico' }, { id: 'Permanent Marker', name: 'Marker' },
   { id: 'Baloo Tamma 2', name: 'Baloo ಕನ್ನಡ' }, { id: 'Noto Sans Kannada', name: 'Noto ಕನ್ನಡ' },
+  { id: 'Anek Kannada', name: 'Anek ಕನ್ನಡ' }, { id: 'Anek Kannada Wide', name: 'Anek Wide ಕನ್ನಡ' }, { id: 'Padyakke Expanded One', name: 'Padyakke ಕನ್ನಡ' }, { id: 'Akaya Kanadaka', name: 'Akaya ಕನ್ನಡ' },
+  { id: 'Hubballi', name: 'Hubballi ಕನ್ನಡ' }, { id: 'Benne', name: 'Benne ಕನ್ನಡ' }, { id: 'Tiro Kannada', name: 'Tiro ಕನ್ನಡ' }, { id: 'Noto Serif Kannada', name: 'Noto Serif ಕನ್ನಡ' },
   { id: 'Oswald', name: 'Oswald' }, { id: 'Montserrat', name: 'Montserrat' }, { id: 'Archivo Black', name: 'Archivo' }, { id: 'Unbounded', name: 'Unbounded' },
   { id: 'Lilita One', name: 'Lilita' }, { id: 'Bangers', name: 'Bangers' }, { id: 'DM Serif Display', name: 'DM Serif' }, { id: 'Lora', name: 'Lora' }, { id: 'Cinzel', name: 'Cinzel' },
   { id: 'Dancing Script', name: 'Dancing' }, { id: 'Great Vibes', name: 'Vibes' }, { id: 'Caveat', name: 'Caveat' }, { id: 'JetBrains Mono', name: 'Mono' },
+  { id: 'League Gothic', name: 'League' }, { id: 'Big Shoulders Display', name: 'Shoulders' }, { id: 'Junicode', name: 'Junicode' }, { id: 'Absans', name: 'Absans' }, { id: 'Hanken Grotesk', name: 'Hanken' }, { id: 'Bricolage Grotesque', name: 'Bricolage' },
+  { id: 'Syne', name: 'Syne' }, { id: 'Dela Gothic One', name: 'Dela' }, { id: 'Michroma', name: 'Michroma' }, { id: 'Instrument Serif', name: 'Instrument' }, { id: 'Gloock', name: 'Gloock' }, { id: 'Bodoni Moda', name: 'Bodoni' }, { id: 'Fraunces', name: 'Fraunces' },
+  { id: 'Caprasimo', name: 'Caprasimo' }, { id: 'Shrikhand', name: 'Shrikhand' }, { id: 'Monoton', name: 'Monoton' }, { id: 'Bungee', name: 'Bungee' }, { id: 'Silkscreen', name: 'Silkscreen' }, { id: 'Pixelify Sans', name: 'Pixelify' }, { id: 'Press Start 2P', name: 'Arcade' },
+  { id: 'Space Mono', name: 'Space Mono' }, { id: 'Special Elite', name: 'Typewriter' }, { id: 'UnifrakturCook', name: 'Fraktur' }, { id: 'Mr Dafoe', name: 'Dafoe' }, { id: 'Sacramento', name: 'Sacramento' }, { id: 'Rock Salt', name: 'Rock Salt' }, { id: 'Rubik Glitch', name: 'Glitched' },
   { id: 'Noto Sans Tamil', name: 'Noto தமிழ்' }, { id: 'Noto Sans Telugu', name: 'Noto తెలుగు' }, { id: 'Noto Sans Malayalam', name: 'Noto മലയാളം' },
 ];
 

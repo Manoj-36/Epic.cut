@@ -210,7 +210,7 @@ export const newProject = (name = 'Untitled', ratio = '9:16'): Project => {
 export const DEFAULT_TEXT: TextStyle = {
   text: 'Add your words', font: 'Geist', size: 88, weight: 700, color: '#ffffff', align: 'center',
   lineHeight: 1.15, spacing: 0, strokeColor: '#000000', stroke: 0, bg: '#000000', bgOn: false, bgRadius: 0.25,
-  shadow: 0.35, shadowColor: '#000000', gradient: '', highlight: '#ffd23f', upper: false, italic: false,
+  shadow: 0, shadowColor: '#000000', gradient: '', highlight: '#ffd23f', upper: false, italic: false,
 };
 
 export const newClip = (kind: ClipKind, o: Partial<Clip> = {}): Clip => ({

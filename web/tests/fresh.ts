@@ -1,7 +1,7 @@
 // The second batch of looks (24 December). The tests and the contact sheets go through these lists; each line says what sets a
 // new one apart from the closest older one, whose id stands behind it. [id, closest, difference]
 export const EFFECTS_2 = [
-  ['facets', 'echo', 'six tinted copies stand in a ring round the clear middle, as through a cut crystal; echo stacks copies towards the middle'],
+  ['facets', 'echo', 'a clear six-sided middle with six cut faces round it, each showing its own shifted copy, light split at the edges; echo stacks copies towards the middle'],
   ['pull', 'drip', 'one upright line of the picture is stretched into a band of streaks and wanders; drip lets columns run down'],
   ['scandrag', 'tape', 'the page was moved while a flatbed scanned it: held and torn rows, colours apart, a lamp passing'],
   ['rainbowecho', 'neon', 'only the outlines travel outwards in changing colours, over the picture itself'],
@@ -57,5 +57,5 @@ export const TEXT_IN_2 = [
 ];
 export const TEXT_LOOP_2 = [
   ['p-rope', 'wave', 'the whole line swings up and down like a skipping rope, ends still'], ['p-outline', 'p-shine', 'a gap of bare outlines runs through the letters'], ['p-echo', 'p-lungs', 'rows of outlined copies breathe above and below'],
-  ['p-under', 'p-shiver', 'the line sways in level slices, as under water'], ['p-sundial', 'shake', 'a long shadow walks round the text'],
+  ['p-under', 'p-shiver', 'the line sways in soft waves, as under water'], ['p-sundial', 'shake', 'a long shadow walks round the text'],
 ];

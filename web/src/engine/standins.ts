@@ -50,7 +50,12 @@ const fetchFont = async (i: number) => {
   } catch { state[i] = undefined; missed.set(i, Date.now()); } // the system's font stands in; asked again after a while
 };
 /** Says where the app's files are and who wants to know when a font has come. */
-export const standInsFrom = (b: string, then: () => void) => { base = b; told = then; for (const i of waiting) want(i); waiting.clear(); };
+export const standInsFrom = (b: string, then: () => void) => { base = b; told = then; for (const i of waiting) want(i); waiting.clear(); for (const f of later.splice(0)) comes(f); };
+const later: ((base: string) => Promise<void>)[] = [];
+/** Fetches another font once it is known where the app's files are, and counts it among those an export waits for. */
+export const comes = (f: (base: string) => Promise<void>) => { if (!base) { later.push(f); return; } busy = Promise.all([busy, f(base)]).then(() => {}); };
+/** Tells everybody that a font has come. */
+export const arrivedAt = () => told();
 const want = (i: number) => { if (state[i] || Date.now() - (missed.get(i) ?? 0) < 20000) return; const p = fetchFont(i); busy = Promise.all([busy, p]).then(() => {}); };
 /** Asks for the fonts a text needs. Costs next to nothing for text that needs none. */
 export const wantFonts = (text: string) => { if (PLAIN.test(text)) return; has.forEach((r, i) => { if (!state[i] && r.test(text)) { if (base) want(i); else waiting.add(i); } }); };
