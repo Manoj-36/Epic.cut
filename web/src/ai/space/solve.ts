@@ -12,7 +12,7 @@ import type { Trails } from './trails';
 /** Pictures are measured from their middle in units of the longer side. A camera takes a point p to turn * p + place * w. */
 export interface Pose { r: number[]; t: number[] } // r: nine numbers, rows
 export type Kind = 'moves' | 'turns' | 'still';
-export interface Solved { kind: Kind; f: number; poses: Pose[]; sure: number[]; points: { p: number[]; seen: number; err: number; n: number }[]; err: number } // sure: 0..1 for each picture; err in points of 720; seen: number of the trail
+export interface Solved { kind: Kind; f: number; poses: Pose[]; sure: number[]; points: { p: number[]; seen: number; err: number; n: number }[]; err: number; whole: [number, number][] } // sure: 0..1 for each picture; err in points of 720; seen: number of the trail; whole: stretches (first and last picture) through which places hold together
 
 type Obs = { c: number; p: number; u: number; v: number };
 const I3 = () => [1, 0, 0, 0, 1, 0, 0, 0, 1];
@@ -158,6 +158,14 @@ const pairs = (f: number, a: number[][], b: number[][], r0: number[]): { r: numb
   return out.sort((x, y) => x.cost - y.cost);
 };
 
+/** Where hardly any corner is seen on both sides of a moment, or the camera seems to leap while few are, places before and after do not belong together. */
+const holds = (kind: Kind, poses: Pose[], sure: number[], trails: { from: number; xy: number[] }[]): [number, number][] => {
+  const n = poses.length, B = 8, link = new Array<number>(n).fill(0), eyes = poses.map(eye), step = (i: number) => (i < B ? 0 : Math.hypot(...[0, 1, 2].map((k) => eyes[i][k] - eyes[i - B][k]))); for (const t of trails) for (let i = t.from + B; i < t.from + t.xy.length / 2; i++) link[i]++;
+  const usual = median(link.slice(B)), pace = median(eyes.map((_, i) => step(i)).slice(B)), out: [number, number][] = []; let from = -1;
+  for (let i = 0; i <= n; i++) { const ok = i < n && sure[i] > 0.3 && (i < B || (link[i] >= Math.max(8, usual * 0.2) && !(kind === 'moves' && link[i] < usual * 0.6 && step(i) > 4 * pace))); if (ok && from < 0) from = i; else if (!ok && from >= 0) { if (i - from >= 15) out.push([from, i - 1]); from = -1; } }
+  return out;
+};
+
 // ---------- the whole clip ----------
 export interface Wish { f?: number; tell?: (part: number) => void; stop?: () => boolean; log?: (s: string) => void }
 export const LENS = 0.8; // the usual lens of a phone, in long sides of the picture
@@ -166,7 +174,7 @@ export const solve = (T: Trails, wish: Wish = {}): Solved => {
   const side = Math.max(T.w, T.h), pt = 720 / Math.min(T.w, T.h), toPt = side * pt, n = T.n, list = T.list.filter((t) => t.xy.length >= 8), log = wish.log ?? (() => {});
   const at = (t: { from: number; xy: number[] }, i: number): [number, number] | null => { const k = (i - t.from) * 2; return k >= 0 && k < t.xy.length ? [(t.xy[k] + 0.5 - T.w / 2) / side, (t.xy[k + 1] + 0.5 - T.h / 2) / side] : null; };
   const seen: number[][] = Array.from({ length: n }, () => []); list.forEach((t, j) => { for (let i = 0; i < t.xy.length / 2; i++) seen[t.from + i]?.push(j); });
-  const none: Solved = { kind: 'still', f: wish.f ?? LENS, poses: Array.from({ length: n }, () => ({ r: I3(), t: [0, 0, 0] })), sure: new Array(n).fill(0), points: [], err: 99 };
+  const none: Solved = { kind: 'still', f: wish.f ?? LENS, poses: Array.from({ length: n }, () => ({ r: I3(), t: [0, 0, 0] })), sure: new Array(n).fill(0), points: [], err: 99, whole: [] };
   if (n < 2 || list.length < 12) return none;
   // the pictures that count: a new one when enough has moved or too many corners are gone
   const keys = [0]; const step = 0.035;
@@ -193,7 +201,7 @@ export const solve = (T: Trails, wish: Wish = {}): Solved => {
       const P = js.map((j) => X.get(j)!), uv = js.map((j) => at(list[j], i)!), o = place(f, last, P, uv, kind !== 'moves'); poses.push(o.pose); last = o.pose; const good = Math.min(1, js.length / 40) * o.fit; sure.push(good); errs.push(o.err * toPt);
       js.forEach((j, m) => { const { r, t } = o.pose, p = P[m], Z = r[6] * p[0] + r[7] * p[1] + r[8] * p[2] + t[2] * p[3], e = Z < 1e-6 ? 99 : Math.hypot((f * (r[0] * p[0] + r[1] * p[1] + r[2] * p[2] + t[0] * p[3])) / Z - uv[m][0], (f * (r[3] * p[0] + r[4] * p[1] + r[5] * p[2] + t[1] * p[3])) / Z - uv[m][1]) * toPt; (miss.get(j) ?? miss.set(j, []).get(j)!).push(e); });
     }
-    const points = [...X].flatMap(([j, p]) => { const m = miss.get(j); return m && m.length > 5 ? [{ p, seen: T.list.indexOf(list[j]), err: median(m), n: m.length }] : []; }); return { kind, f, poses, sure, points, err: median(errs) };
+    const points = [...X].flatMap(([j, p]) => { const m = miss.get(j); return m && m.length > 5 ? [{ p, seen: T.list.indexOf(list[j]), err: median(m), n: m.length }] : []; }); return { kind, f, poses, sure, points, err: median(errs), whole: holds(kind, poses, sure, [...X.keys()].map((j) => list[j])) };
   };
   const walked = median(keys.slice(1).map((_, k) => { const js = both(k, k + 1); return median(js.map((j) => { const p = at(list[j], keys[k])!, q = at(list[j], keys[k + 1])!; return Math.hypot(p[0] - q[0], p[1] - q[1]) * toPt; })); }));
   const turns = () => finish(walked < 1 && K <= Math.ceil(n / 30) + 1 ? 'still' : 'turns', flat.f, flat.cams, flat.X);

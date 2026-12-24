@@ -22,6 +22,6 @@ if (/space[^/]*\.mjs$/.test(main ?? '')) {
     const file = `${keep}/${c.name.replace(/\W+/g, '-')}.json`; let T: Trails, ms = 0;
     if (fs?.existsSync(file)) T = JSON.parse(fs.readFileSync(file, 'utf8')); else { const m = new TrailMaker(W, H); for (let i = 0; i < c.n; i++) { const p = picture(c, i), t = performance.now(); m.add(p); ms += performance.now() - t; } T = m.out; fs?.writeFileSync(file, JSON.stringify(T)); }
     const t = performance.now(), s = solve(T, talk ? { log: (x) => console.log(x) } : {}), ts = performance.now() - t, r = score(c, s);
-    console.log(`${c.name.padEnd(24)} ${(r.share * 100).toFixed(1).padStart(5)}% within 6 | half ${r.mid.toFixed(1)}, 95% ${r.high.toFixed(1)} | ${s.kind}, lens ${s.f.toFixed(2)} (${c.f}), left ${s.err.toFixed(2)}, points ${s.points.length} of ${T.list.length} | ${(ms / c.n).toFixed(0)} ms a picture, solve ${(ts / 1000).toFixed(1)} s`); if (talk) console.log('  ', r.per.join(' '));
+    console.log(`${c.name.padEnd(24)} ${(r.share * 100).toFixed(1).padStart(5)}% within 6 | half ${r.mid.toFixed(1)}, 95% ${r.high.toFixed(1)} | ${s.kind}, lens ${s.f.toFixed(2)} (${c.f}), left ${s.err.toFixed(2)}, whole ${s.whole.map((w) => w.join('-'))}, points ${s.points.length} of ${T.list.length} | ${(ms / c.n).toFixed(0)} ms a picture, solve ${(ts / 1000).toFixed(1)} s`); if (talk) console.log('  ', r.per.join(' '));
   }
 }
