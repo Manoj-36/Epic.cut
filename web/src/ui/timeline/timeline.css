@@ -14,7 +14,7 @@
 
 .tl-heads { position: relative; overflow: hidden; border-inline-end: 1px solid var(--line); z-index: 1; clip-path: inset(28px 0 0 0); }
 .tl-heads > div { position: relative; }
-.tl-headrow { position: absolute; left: 0; right: 0; display: flex; align-items: center; gap: 1px; padding: 0 5px 0 11px; color: var(--faint); } .tl-headrow.main { color: var(--ink); }
+.tl-headrow { position: absolute; left: 0; right: 0; display: flex; align-items: center; gap: 1px; padding: 0 5px 0 11px; color: var(--faint); } .tl-headrow.row-main { color: var(--ink); }
 .tl-headrow button { width: 22px; height: 26px; display: grid; place-items: center; border-radius: 6px; color: var(--faint); } .tl-headrow button:hover { background: var(--hover); color: var(--ink); } .tl-headrow button.on { color: var(--ink); background: var(--hover); }
 
 .tl-menu { position: fixed; z-index: 40; visibility: hidden; min-width: 218px; padding: 5px; border-radius: 11px; background: var(--pop); box-shadow: 0 12px 40px #000b, inset 0 0 0 1px var(--line); }

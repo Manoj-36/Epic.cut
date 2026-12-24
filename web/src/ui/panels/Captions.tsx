@@ -149,7 +149,7 @@ const Styles = ({ caps }: { caps: Clip[] }) => {
       <div className="px-styles">{CAP_STYLES.map((s) => <button type="button" key={s.id} aria-label={`${s.name} captions`} title={s.name} onClick={() => { edit((p) => styleCaps(p, s.id)); settle(); }}><TextPreview style={{ ...s.style, text: s.name }} loop={s.animLoop} w={96} h={54} /></button>)}</div>
       <div className="px-wrap px-gap"><Chips items={[{ id: 'top', name: 'Top' }, { id: 'middle', name: 'Middle' }, { id: 'low', name: 'Low' }, { id: 'bottom', name: 'Bottom' }]} value={where} onChange={(v) => all((q) => { q.y = { top: -0.36, middle: 0, low: 0.3, bottom: 0.4 }[v as 'top']; delete q.kf.y; })} /></div>
       <Slider label="Height on the picture" value={-c.y} min={-0.48} max={0.48} reset={-0.3} onChange={(v) => all((q) => { q.y = -v; delete q.kf.y; }, 'capy')} />
-      <Slider label="Size" value={c.text!.size} min={20} max={180} step={1} reset={62} fmt={(v) => String(Math.round(v))} parse={parseFloat} onChange={(v) => all((q) => { q.text!.size = v; }, 'capsize')} />
+      <Slider label="Size of all captions" value={c.text!.size} min={20} max={180} step={1} reset={62} fmt={(v) => String(Math.round(v))} parse={parseFloat} onChange={(v) => all((q) => { q.text!.size = v; }, 'capsize')} />
     </>
   );
 };

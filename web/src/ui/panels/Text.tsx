@@ -3,9 +3,11 @@ import { useState } from 'react';
 import { type Clip, DEFAULT_TEXT, newClip, newTrack, projectDuration } from '../../core/model.ts';
 import { TEXT_PRESETS } from '../../core/catalog.ts';
 import { Btn, Section } from '../kit.tsx';
-import { addClip, edit, player, select, set, settle, toast, useStore } from '../store.ts';
+import { usePhone } from '../phone.ts';
+import { addClip, edit, get, player, select, set, settle, toast, useClip, useStore } from '../store.ts';
+import { applyPreset } from './inspect/Words.tsx';
 import { Texts, countTexts } from './Texts.tsx';
-import { Hint, openTab } from './inspect/shared.tsx';
+import { Hint, once, openTab } from './inspect/shared.tsx';
 import { TextPreview } from './inspect/TextPreview.tsx';
 
 const make = (p?: (typeof TEXT_PRESETS)[number], o: Partial<Clip> = {}) => newClip('text', { text: { ...DEFAULT_TEXT, ...p?.style }, animIn: p?.animIn ?? '', animLoop: p?.animLoop ?? '', ...o });
@@ -32,10 +34,17 @@ const Bulk = () => {
   );
 };
 export const Text = () => { const n = useStore((s) => countTexts(s.project)), list = useStore((s) => s.texts); return list && n ? <Texts /> : <Adding n={n} />; };
-const Adding = ({ n }: { n: number }) => (
-  <div className="px">
-    <div className="px-line px-first px-wide"><Btn kind="primary" icon="plus" onClick={() => add()}>Add text</Btn>{n > 0 && <Btn icon="rows" onClick={() => set({ texts: true })}>{`All texts (${n})`}</Btn>}</div>
-    <div className="px-presets">{TEXT_PRESETS.slice(1).map((p) => <button type="button" className="tile" key={p.id} onClick={() => add(p)} aria-label={`Add ${p.name} text`}><span className="tile-pic"><TextPreview style={{ ...p.style, text: p.style.text === 'Add your words' ? p.name : p.style.text }} loop={p.animLoop} w={124} h={70} /></span></button>)}</div>
-    <Bulk />
-  </div>
-);
+const Adding = ({ n }: { n: number }) => {
+  const c = useClip(), phone = usePhone(), can = !phone && c?.kind === 'text', on = useStore((s) => s.onClip.text) && can, to = (text: boolean) => set({ onClip: { ...get().onClip, text } });
+  return (
+    <div className="px">
+      <div className="px-line px-first px-wide"><Btn kind="primary" icon="plus" onClick={() => add()}>Add text</Btn>{n > 0 && <Btn icon="rows" onClick={() => set({ texts: true })}>{`All texts (${n})`}</Btn>}</div>
+      {!phone && <div className="fx-seg" role="group" aria-label="Where a style goes">
+        <button type="button" className={on ? '' : 'on'} aria-pressed={!on} onClick={() => to(false)}>New text</button>
+        <button type="button" className={on ? 'on' : ''} aria-pressed={on} disabled={!can} onClick={() => to(true)}>Selected text</button>
+      </div>}
+      <div className="px-presets">{TEXT_PRESETS.slice(on ? 0 : 1).map((p) => <button type="button" className="tile" key={p.id} onClick={() => (on ? once((q) => applyPreset(q, p.id), (q) => q.kind === 'text') : add(p))} aria-label={on ? `${p.name} style` : `Add ${p.name} text`}><span className="tile-pic"><TextPreview style={{ ...p.style, text: p.style.text === 'Add your words' ? p.name : p.style.text }} loop={p.animLoop} w={124} h={70} /></span></button>)}</div>
+      {!on && <Bulk />}
+    </div>
+  );
+};

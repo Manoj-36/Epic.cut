@@ -51,6 +51,12 @@ Video editors judge colour by eye, so the room around the picture must have none
 
 **Icons** (`icons.tsx`): 24-unit grid, one line weight, round ends, square frames, nothing filled but Play. The line is a little heavier in its own grid at small sizes, so it looks the same everywhere. One icon, one meaning: a diamond is always a keyframe, a pin is always a marker.
 
+### One place to choose, one place to change (computer)
+
+The library on the left is where things are chosen: effects, filters, transitions, ready text styles, stickers. The right side holds only what the selected clip has: the picture and name of its effect or filter, Change (goes to the library), Compare, Remove, and its settings. Nothing may be offered on both sides at once: `tests/e2e/scenarios/94-panels.mjs` goes through every kind of clip, every panel and every tab. A phone shows one sheet at a time, so there both live in the same sheet (`usePhone`).
+
+Four or more keys that stand closer than 11 points are drawn as one thin line (`crowd` in `timeline/layout.ts`), as following something makes hundreds. Zoom in to take a single one.
+
 ## Words
 
 Say what happens, in plain words: "Choose clips", "Open a sample", "Everything stays on this device". No exclamation marks, no "oops".

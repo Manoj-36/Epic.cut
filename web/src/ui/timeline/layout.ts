@@ -95,3 +95,14 @@ export const rulerStep = (zoom: number, fps: number): [number, number] => {
   }
   return [3600, 4];
 };
+
+/** Which keys stand by themselves, and the stretches where at least four stand too close together to be told apart. */
+export const crowd = (ks: number[], zoom: number): { alone: number[]; runs: [number, number][] } => {
+  const alone: number[] = [], runs: [number, number][] = [];
+  for (let i = 0; i < ks.length;) {
+    let j = i; while (j + 1 < ks.length && (ks[j + 1] - ks[j]) * zoom < 11) j++;
+    if (j - i >= 3) runs.push([ks[i], ks[j]]); else alone.push(...ks.slice(i, j + 1));
+    i = j + 1;
+  }
+  return { alone, runs };
+};

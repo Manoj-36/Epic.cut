@@ -1,30 +1,32 @@
 // Effects: laid over everything as a layer of their own, or put on one clip.
-import { type ReactNode, useState } from 'react';
+import type { ReactNode } from 'react';
 import { EFFECTS } from '../../core/catalog.ts';
 import { newClip } from '../../core/model.ts';
 import { Btn, Slider } from '../kit.tsx';
-import { act, addClip, editClip, set, toast, useClip } from '../store.ts';
+import { usePhone } from '../phone.ts';
+import { act, addClip, editClip, get, set, toast, useClip, useStore } from '../store.ts';
 import { needOf } from '../../core/wear.ts';
 import { forgetWish, putOn, wantsClip, wearer } from '../track/wear.ts';
 import { Grid } from './fx/Grid.tsx';
 import { EffectMore, setEffect } from './fx/More.tsx';
 
-export const EffectPicker = ({ value, amount, onChange, strength, more }: { value: string; amount: number; strength?: ReactNode; more?: ReactNode; onChange: (id: string, amount: number) => void }) => (
-  <Grid kind="effect" items={EFFECTS} value={value} none onPick={(id) => onChange(id, amount || 0.6)}>
+export const EffectPicker = ({ value, amount, onChange, strength, more, bare }: { bare?: boolean; value: string; amount: number; strength?: ReactNode; more?: ReactNode; onChange: (id: string, amount: number) => void }) => (
+  <Grid kind="effect" bare={bare} items={EFFECTS} value={value} none onPick={(id) => onChange(id, amount || 0.6)}>
     {value && (strength ?? <Slider label="Strength" value={amount} min={0} max={1} reset={0.6} onChange={(v) => onChange(value, v)} />)}{value && more}
   </Grid>
 );
 
 export const Effects = () => {
   const c = useClip(), layer = c?.kind === 'fx', own = c && !layer && c.kind !== 'audio';
-  const [onClip, setOnClip] = useState(false), clip = onClip && own, target = layer || clip ? c : null;
+  const onClip = useStore((s) => s.onClip.effect), phone = usePhone(), clip = onClip && own, target = layer || clip ? c : null, setOnClip = (effect: boolean) => set({ onClip: { ...get().onClip, effect } });
   const pick = (id: string, amount: number) => {
     if (needOf(id) && !(target?.effect === id && !layer)) {
       const on = wearer(id, own ? c : null); if (!on) { toast(wantsClip(id)); return; }
-      setOnClip(true); if (on.id !== c?.id) set({ sel: [on.id] }); void putOn(on, id, amount); return;
+      setOnClip(true); set({ inspect: 'effect', ...(on.id !== c?.id ? { sel: [on.id] } : {}) }); void putOn(on, id, amount); return;
     }
     forgetWish();
     if (target) { if (layer && !id) act.remove(); else editClip(target.id, (x) => setEffect(x, id, amount), id === target.effect ? 'effect' : ''); } else if (id) addClip(newClip('fx', { dur: 3, effect: id, effectAmount: amount }));
+    if (id) set({ inspect: 'effect' }); // on a computer its settings are on the right
   };
   return (
     <>
@@ -32,8 +34,8 @@ export const Effects = () => {
         <button type="button" className={clip ? '' : 'on'} aria-pressed={!clip} onClick={() => setOnClip(false)}>Over everything</button>
         <button type="button" className={clip ? 'on' : ''} aria-pressed={!!clip} disabled={!own} onClick={() => setOnClip(true)}>Selected clip</button>
       </div>
-      <EffectPicker value={target?.effect ?? ''} amount={target?.effectAmount ?? 0.6} onChange={pick} more={target && <EffectMore c={target} />} />
-      {layer && <div className="fx-acts"><Btn icon="trash" onClick={act.remove}>Remove this layer</Btn></div>}
+      <EffectPicker value={target?.effect ?? ''} amount={target?.effectAmount ?? 0.6} onChange={pick} bare={!phone} more={target && <EffectMore c={target} />} />
+      {layer && phone && <div className="fx-acts"><Btn icon="trash" onClick={act.remove}>Remove this layer</Btn></div>}
     </>
   );
 };
