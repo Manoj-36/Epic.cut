@@ -2,6 +2,7 @@
 // Colours are premultiplied between passes.
 
 import { FLOW_READ, FX_MORE, MOVES, TRANS_MORE } from './shaders.more.ts';
+import { LAYOUTS, LAYOUT_LIB } from './shaders.fxtext.ts';
 import { WORN, WORN_HEAD } from './shaders.worn.ts';
 
 export const QUAD = `#version 300 es
@@ -177,6 +178,7 @@ const LIB: [string, string][] = [
   ['vor', 'vec4 vor(vec2 x){ vec2 n=floor(x),f=x-n; float d=9.,e=9.; vec2 g=n; for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){ vec2 o=vec2(i,j); vec2 r=o+vec2(hash(n+o),hash(n+o+17.3))-f; float q=dot(r,r); if(q<d){ e=d; d=q; g=n+o; } else if(q<e) e=q; } return vec4(g,sqrt(d),sqrt(e)); }'],
   ['heart', 'float heart(vec2 p){ p.x=abs(p.x); p.y=-p.y+.5; if(p.y+p.x>1.) return length(p-vec2(.25,.75))-.35355; float m=.5*max(p.x+p.y,0.); vec2 a=p-vec2(0,1),b=p-m; return sqrt(min(dot(a,a),dot(b,b)))*sign(p.x-p.y); }'],
   ['bayer', 'float bayer(vec2 p){ p=floor(mod(p,4.)); vec2 a=mod(p,2.),b=floor(p*.5); float x=mod(a.x*2.+a.y*3.,4.),y=mod(b.x*2.+b.y*3.,4.); return (x*4.+y+.5)/16.; }'],
+  ...LAYOUT_LIB,
 ];
 const libFor = (body: string) => {
   const need = new Set<string>();
@@ -317,6 +319,7 @@ export const FX: Record<string, string> = {
   onecolour: 'float l=luma(s.rgb),mx=max(s.r,max(s.g,s.b)),mn=min(s.r,min(s.g,s.b)); float red=clamp((s.r-max(s.g,s.b)*1.02)/(mx-mn+.03)*1.4,0.,1.)*smoothstep(.04,.16,mx-mn); s.rgb=mix(s.rgb,mix(vec3(l),min(mix(vec3(l),s.rgb,1.25),vec3(1)),red),min(1.,k*1.5));',
   ...FX_MORE,
   ...WORN,
+  ...LAYOUTS,
 };
 
 export const fxSource = (id: string) => {
