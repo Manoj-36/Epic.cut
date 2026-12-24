@@ -728,7 +728,9 @@ export const likeness = (a: Patch, b: Patch, reach = 2, from = 0, to = 1): numbe
 /** How strong the edges under a box are: blurred and half faded letters have weak ones. */
 const vivid = (f: Frame, b: Box): number => { const h = 28, w = Math.max(12, Math.min(260, Math.round((b.w / b.h) * h))), p = cut(f, b, w, h, false).d; let s = 0; for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x, u = p[i + 1] - p[i - 1], v = p[i + w] - p[i - w]; s += u * u + v * v; } return Math.sqrt(s / (w * h)); };
 /** The grey part of a frame at half its size. */
-const half = (f: Frame): Still => { const w = f.w >> 1, h = f.h >> 1, y = new Uint8Array(w * h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const k = j * 2 * f.w + i * 2; y[j * w + i] = (f.y[k] + f.y[k + 1] + f.y[k + f.w] + f.y[k + f.w + 1]) >> 2; } return { t: f.t, w, h, y }; };
+const half = (f: Frame): Still => { const w = f.w >> 1, h = f.h >> 1, y = new Uint8Array(w * h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const k = j * 2 * f.w + i * 2; y[j * w + i] = (f.y[k] + f.y[k + 1] + f.y[k + f.w] + f.y[k + f.w + 1]) >> 2; }
+  const W = w >> 1, H = h >> 1, N = W * H, c = new Uint8Array(N * 2); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const k = j * 2 * f.uw + i * 2; c[j * W + i] = (f.u[k] + f.u[k + 1] + f.u[k + f.uw] + f.u[k + f.uw + 1]) >> 2; c[N + j * W + i] = (f.v[k] + f.v[k + 1] + f.v[k + f.uw] + f.v[k + f.uw + 1]) >> 2; }
+  return { t: f.t, w, h, y, c }; };
 /** A line cut out with room around it. */
 const around = (f: Frame, b: Box): Patch => cut(f, { ...b, w: b.w + (2 * PAD * b.h) / ROWS, h: b.h * (1 + (2 * PAD) / ROWS) }, Math.min(1100, Math.round((b.w * ROWS) / b.h) + 2 * PAD), ROWS + 2 * PAD);
 /** The two frames' content under one box, small enough to compare quickly. */

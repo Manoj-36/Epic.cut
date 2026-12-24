@@ -28,7 +28,9 @@ const skinOf = (s: Seen, a: number, b: number, r: Rect, skip: { r: Rect; on: (k:
 };
 
 /** Whether two moments show one scene, the camera a little further on. `moves`: a change that looked like a slide or a wipe. */
-const sameScene = (m: Move, far: number, sd: number, moves: boolean) => m.base < sd * 0.16 || (m.err < sd * 0.18 && far < 0.2 && Math.abs(m.x) + Math.abs(m.y) < 0.04) || (moves && m.err < sd * 0.28 && Math.abs(m.x) + Math.abs(m.y) < 0.6 && far < 0.55);
+const sameScene = (m: Move, far: number, sd: number, moves: boolean) => m.base < sd * 0.16 || (m.err < sd * 0.18 && far < 0.2 && Math.abs(m.x) + Math.abs(m.y) < 0.04) || (moves && m.err < sd * 0.28 && Math.abs(m.x) + Math.abs(m.y) < 0.6 && far < 0.55)
+  // A camera that swings and pulls back at once: moved and scaled, most of the one picture is in the other.
+  || (moves && m.err < m.base * 0.42 && m.base > 12 && Math.abs(m.x) + Math.abs(m.y) < 0.8 && far < 0.5);
 
 const times = (l: Layer) => ({ r: l.r, on: (k: number) => k >= l.a && k < l.b });
 
