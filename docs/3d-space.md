@@ -53,7 +53,7 @@ The lenses of the made-up clips were spread out after the first run (0.62 to 1.2
 | fast shake with blur | 100% | 0.2 | 0.9 |
 | going round a box | 94.4% | 0.2 | 6.6 |
 | walking, two people passing | 100% | 0.2 | 0.9 |
-| tripod, no movement | 100% (before the last changes to the solve) | 0.0 | 0.0 |
+| tripod, no movement | 100% | 0.0 | 0.0 |
 | one flat wall | 100% | 0.1 | 2.2 |
 
 Drawn scenes are kinder than filmed ones: no compression, no lens faults, no picture steadying by the phone.
