@@ -137,7 +137,7 @@ export interface Clip {
   cutMarks?: Taps[]; // the points it was made from, so that they can be corrected later
   animIn: string; animInDur: number; animOut: string; animOutDur: number; animLoop: string;
   pieces?: PieceSets; // how a text's moves run through its lines, words or letters, where it differs from how they were made
-  trans: { id: string; dur: number; blur?: number } | null; // transition from the previous main-track clip; blur: motion blur of the change itself, 0 to 1
+  trans: { id: string; dur: number; blur?: number; tones?: [string, string]; amount?: number; size?: number; way?: number } | null; // transition from the previous main-track clip; blur: motion blur of the change itself, 0 to 1; the rest: see TRANS_SETS
   kf: Partial<Record<KfProp, Key[]>>;
   text?: TextStyle;
   read?: { of: string; id: string; text?: string; font?: string; trans?: string }; // what a study read (of: which study, id: the clip it was made for), so that a correction can be told from it
@@ -159,6 +159,7 @@ export interface Clip {
   scene?: string; // how the camera moved in this footage, one of Project.files, once it was worked out (core/space.ts)
   space?: Space; // stands in the scene of the footage under it instead of lying flat on the picture
   effectSpeed?: number; effectSize?: number; // further settings of the effect, as a multiple, 1 when missing
+  effectWay?: number; // which of its ways (WAYS), the first when missing
 }
 
 /** A flat layer that stands in a scene. at: its middle, turn: its own right, down and away from the one who looks (x, y, z, w), size: how wide a whole picture's width is there.

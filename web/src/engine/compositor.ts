@@ -1,7 +1,7 @@
 // WebGL2 compositor. Draws a project at a moment into a canvas, from pictures handed to it.
 import { KEEPS, TRAIL, type Worn, fileAt, lies, needOf, sparks, wornAt } from '../core/wear.ts';
 import { CUT_EDGE, type Clip, type Grade, type Project, assetOf, clamp, clipEnd, keyed, live, mainTrack, newClip, sourceTime } from '../core/model.ts';
-import { EFFECTS, effectSets, FILTERS, OWN_TONES, lookOf, TRANSITIONS } from '../core/catalog.ts';
+import { EFFECTS, effectSets, FILTERS, OWN_TONES, lookOf, TRANSITIONS, TRANS_SETS } from '../core/catalog.ts';
 import { type Pose, fitted, pose } from '../core/geometry.ts';
 import { SIZE, type Table, bake, graded } from '../core/grade.ts';
 import { cook } from '../core/recipes.ts';
@@ -386,7 +386,9 @@ export class Compositor {
     gl.uniform1f(p.u.k, amount); gl.uniform1f(p.u.t, time * (c?.effectSpeed ?? 1));
     if (p.u.u_sz) gl.uniform1f(p.u.u_sz, size);
     gl.uniform2f(p.u.u_res, src.w, src.h);
-    if (p.u.u_two) { gl.uniform1f(p.u.u_two, tones ? 1 : 0); if (tones) { gl.uniform3fv(p.u.u_c1, hex(tones[0])); gl.uniform3fv(p.u.u_c2, hex(tones[1])); } }
+    if (p.u.u_two) { gl.uniform1f(p.u.u_two, tones ? 1 : 0); if (tones) { gl.uniform3fv(p.u.u_c1, hex(tones[0])); gl.uniform3fv(p.u.u_c2, hex(tones[1])); } } else if (tones && !on && p.u.u_c1) { gl.uniform3fv(p.u.u_c1, hex(tones[0])); if (p.u.u_c2) gl.uniform3fv(p.u.u_c2, hex(tones[1])); }
+    if (p.u.u_opt) gl.uniform1f(p.u.u_opt, c?.effectWay ?? 0);
+    if (p.u.u_left) gl.uniform1f(p.u.u_left, c ? (c.dur - time) * (c.effectSpeed ?? 1) : 1e3);
     if (on) this.ride(p, on, tones);
     this.draw(p, FULL);
     return f;
@@ -970,6 +972,9 @@ export class Compositor {
       const lite = TRANSITIONS.find((x) => x.id === trans)?.heavy ? this.lite() : 1, to = lite < 1 ? this.fbo('tl', W * lite, H * lite) : screen; // a heavy one is worked out smaller while playing on weak devices
       gl.useProgram(tr.p); this.bind(0, fa.t); this.bind(1, fb.t);
       gl.uniform1i(tr.u.A, 0); gl.uniform1i(tr.u.B, 1); gl.uniform2f(tr.u.u_res, to.w, to.h);
+      const own = TRANS_SETS[trans], set = B.trans!, two = set.tones ?? own?.tones; // what a transition offers besides its length
+      if (tr.u.u_k) gl.uniform1f(tr.u.u_k, set.amount ?? own?.amount ?? 1); if (tr.u.u_sz) gl.uniform1f(tr.u.u_sz, set.size ?? 1); if (tr.u.u_opt) gl.uniform1f(tr.u.u_opt, set.way ?? 0);
+      if (two && tr.u.u_c1) gl.uniform3fv(tr.u.u_c1, hex(two[0])); if (two && tr.u.u_c2) gl.uniform3fv(tr.u.u_c2, hex(two[1]));
       if (way) { this.bind(2, way.t); gl.uniform1i(tr.u.u_way, 2); }
       for (let i = 0; i < n; i++) { this.share(to, i); gl.uniform1f(tr.u.p, clamp(prog + ((i + 0.5) / n - 0.5) * open, 0, 1)); this.draw(tr, FULL); }
       gl.disable(gl.BLEND);

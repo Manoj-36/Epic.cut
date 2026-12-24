@@ -141,12 +141,14 @@ export const EFFECTS: Effect[] = [
   E('nightfigure', 'Made of stars', 'Body', 0.1), E('bodyscan', 'Body scan', 'Body'), E('paperfigure', 'Paper figure', 'Body', 0.12), E('smoulder', 'Smoulder', 'Body', 0.1), E('handlight', 'Light painting', 'Body'), E('handsparks', 'Sparks from hands', 'Body'),
   E('sidebyside', 'Side by side', 'Clones'), E('mirrortwin', 'Mirror twin', 'Clones'), E('copyring', 'Ring of copies', 'Clones'), E('vanishing', 'Vanishing line', 'Clones'), E('crowd', 'Crowd of one', 'Clones'), E('copyfan', 'Fan of copies', 'Clones'),
   E('strobecopies', 'Strobe trail', 'Clones'), E('leftbehind', 'Left behind', 'Clones'),
+  // Coloured frames and grounds; they come in and go out, so they go best on a layer of their own. Shaders in engine/shaders.fxframe.ts.
+  E('colourframe', 'Colour frame', 'Frames and grounds'), E('colourbars', 'Colour bars', 'Frames and grounds'), E('colourground', 'Changing ground', 'Frames and grounds'),
 ];
 
 /** What else can be set besides the strength. Everything that moves by itself has a speed (`still` lists the rest), `size` names what the size changes. */
 const still = new Set('crt blur glow dream tiltshift focusring bokeh zoomblur spinblur streak fisheye fringe crisp smoothskin halation anamorphic pixel bits letters halftone news riso pocket poster blackout riser bars printframe torn mirror quadmirror tiles duo sketch comic oil relief engrave thermal infra invert glasspanes ribbed frost leds onecolour watercolour blueprint contour knit bricks glassblocks bigeyes facelock facefocus dotbody colourechoes handlight'.split(' '));
 const size: Record<string, string> = Object.fromEntries(([['Width', 'glow dream halation'], ['Clear area', 'tiltshift focusring focuslines spotlight'], ['Length', 'anamorphic glints pull'], ['Knob size', 'bricks'], ['Dot size', 'halftone riso leds comic bits pixel pocket'], ['Line width', 'news engrave ribbed hatch blueprint ridges'], ['Stitch size', 'knit'], ['Block size', 'glassblocks'], ['Spread', 'facets rainbowecho watercolour chrome'], ['Border', 'printframe torn'], ['Piece size', 'shards glasspanes'],
-  ['Eye size', 'bigeyes'], ['Lit area', 'facelight'], ['Clear area', 'facefocus'], ['Zoom', 'facelock eyeband'], ['Line width', 'aura chalkline livewire handlight'], ['Border', 'paperfigure'], ['Dot size', 'dotbody'], ['Spread', 'colourechoes sidebyside mirrortwin copyring vanishing copyfan smoulder'], ['Length', 'eyetrails'], ['Size', 'eyeglow eyestars eyefire handsparks nightfigure bodyscan crowd'],
+  ['Eye size', 'bigeyes'], ['Lit area', 'facelight'], ['Clear area', 'facefocus'], ['Thickness', 'colourframe'], ['Height', 'colourbars'], ['Zoom', 'facelock eyeband'], ['Line width', 'aura chalkline livewire handlight'], ['Border', 'paperfigure'], ['Dot size', 'dotbody'], ['Spread', 'colourechoes sidebyside mirrortwin copyring vanishing copyfan smoulder'], ['Length', 'eyetrails'], ['Size', 'eyeglow eyestars eyefire handsparks nightfigure bodyscan crowd'],
   ['Size', 'planet trimirror loupe grain letters code lights sparkle snow embers fireflies confetti petals hearts dust bubbles rain drops wave undersea'], ['Smoothness', 'smoothskin']] as const).flatMap(([n, l]) => l.split(' ').map((id) => [id, n])));
 const twoTone = new Set(['halftone', 'duotone', 'letters', 'photocopy', 'hatch', 'blueprint', 'contour']);
 /** Two colours that are not dark and light, with what they are until somebody changes them. */
@@ -154,8 +156,14 @@ export const OWN_TONES: Record<string, [string, string]> = {
   eyeglow: ['#2f7bff', '#eaf6ff'], eyetrails: ['#ff5a2a', '#fff1c9'], eyestars: ['#ffb400', '#fff6c2'], eyefire: ['#ff3d0a', '#ffd34d'], eyeband: ['#ffb7c9', '#ffffff'], facelight: ['#ffd9a0', '#fff3dc'],
   aura: ['#ff3fb4', '#3fd0ff'], chalkline: ['#fffaf0', '#ffffff'], livewire: ['#2f8bff', '#b45cff'], colourechoes: ['#ff2e63', '#22d3ee'], dotbody: ['#3a10a8', '#ffd84a'], nightfigure: ['#1a1060', '#ff5fa8'], bodyscan: ['#5dffb0', '#06281c'],
   paperfigure: ['#d9482b', '#ffd9a8'], smoulder: ['#e8ecf6', '#6a5cff'], handlight: ['#ff9a1f', '#ff2fa0'], handsparks: ['#ff6a13', '#fff0b8'], copyfan: ['#ff3d7f', '#2fb8ff'],
+  colourframe: ['#e0301e', '#ffffff'], colourbars: ['#e0301e', '#ffffff'], colourground: ['#e0301e', '#f1ebf4'],
 };
-export const effectSets = (id: string) => ({ speed: !!id && !still.has(id), size: size[id] as string | undefined, tones: twoTone.has(id) || (id in OWN_TONES && id !== 'chalkline'), one: id === 'chalkline' });
+const oneTone = new Set(['chalkline', 'colourframe', 'colourbars']);
+/** Effects that can be done in more than one way: the names of the ways, the first is what they do until somebody chooses. */
+export const WAYS: Record<string, string[]> = {
+  colourframe: ['Moves in and out', 'Ends with a flash', 'Colour first, then flash', 'At once'], colourbars: ['Moves in and out', 'Ends with a flash', 'At once'],
+};
+export const effectSets = (id: string) => ({ speed: !!id && !still.has(id), size: size[id] as string | undefined, tones: twoTone.has(id) || (id in OWN_TONES && !oneTone.has(id)), one: oneTone.has(id), ways: WAYS[id] as string[] | undefined });
 /** The least and most the speed and size settings take, as a multiple. */
 export const FX_SPEED = [0.25, 3] as const, FX_SIZE = [0.5, 2] as const;
 
@@ -186,7 +194,19 @@ export const TRANSITIONS: Transition[] = [
   T('liquid', 'Liquid', 'Glass and water'), T('ripple', 'Ripple', 'Glass and water'), T('flood', 'Rising water', 'Glass and water'), T('crystalball', 'Crystal ball', 'Glass and water'), T('pane', 'Ribbed pane', 'Glass and water'),
   T('kaleido', 'Kaleidoscope', 'Glass and water'), T('foldmirror', 'Folding mirrors', 'Glass and water'),
   T('fold', 'Paper fold', 'Paper and print'), T('curl', 'Page curl', 'Paper and print'), T('torn', 'Torn paper', 'Paper and print'), T('crumple', 'Crumpled paper', 'Paper and print'), T('redrawn', 'Redrawn', 'Paper and print'), T('filmroll', 'Film roll', 'Paper and print'), T('typedover', 'Typed over', 'Paper and print'),
+  T('hardflash', 'Hard flash', 'Flash and colour'), T('negcut', 'Negative cut', 'Flash and colour'), T('colourblock', 'Colour block', 'Flash and colour'), T('blocksin', 'Block by block', 'Flash and colour'),
+  T('coloursmash', 'Colour smash', 'Flash and colour'), T('groundflip', 'Colour, black, white', 'Flash and colour'),
 ];
+/** What some transitions offer besides their length: the length they are made for, one or two colours, a strength with what it is until it is changed, a size, and ways to do it. */
+export interface TransSet { dur: number; tones?: [string, string]; names?: string[]; amount?: number; size?: string; ways?: string[] }
+export const TRANS_SETS: Record<string, TransSet> = {
+  hardflash: { dur: 0.1, tones: ['#ffffff', '#ffffff'], names: ['Colour'], amount: 0.8, ways: ['Hard', 'Fading'] },
+  negcut: { dur: 0.1, amount: 1, ways: ['Old picture', 'New picture', 'Both'] },
+  colourblock: { dur: 0.2, tones: ['#e0301e', '#ffffff'], names: ['Colour'], size: 'Block size', ways: ['Box and flash', 'Half the picture', 'Fills and opens'] },
+  blocksin: { dur: 0.35, tones: ['#e0301e', '#ffffff'], names: ['Colour'], size: 'Block size' },
+  coloursmash: { dur: 0.5, tones: ['#e0301e', '#ffffff'], names: ['Colour'], size: 'Block size', ways: ['Cuts to the next', 'Blocks open again'] },
+  groundflip: { dur: 1.2, tones: ['#e0301e', '#f1ebf4'], names: ['First colour', 'Last colour'] },
+};
 
 /** Moves that change the picture itself instead of its place start with `m-`; their shaders are in engine/shaders.more.ts. */
 export const isWarp = (id: string) => id.startsWith('m-');
@@ -221,14 +241,16 @@ export const MOVE_GROUPS = {
 
 /** Everyday words the newer looks are also found by, in the search field and in typed edits. */
 export const ALSO: Record<'effect' | 'transition' | 'in' | 'loop', Record<string, string>> = {
-  effect: { facets: 'crystal|crystal filter|prism copies|repeated copies', pull: 'pixel stretch|stretched pixels|slit scan', scandrag: 'scanner|scanned', rainbowecho: 'rainbow outlines|colour echo|color echo', trimirror: 'triangle kaleidoscope|mirror pattern', droste: 'infinite spiral|spiral zoom|droste', planet: 'tiny planet|small planet', corridor: 'mirror tunnel|infinite corridor|hallway',
+  effect: { colourframe: 'red frame|coloured frame|colored frame|color frame|colour border|color border|red border', colourbars: 'red bars|coloured bars|colored bars|color bars|colour letterbox|red letterbox', colourground: 'colour ground|color ground|changing background|colour flip|color flip',
+    facets: 'crystal|crystal filter|prism copies|repeated copies', pull: 'pixel stretch|stretched pixels|slit scan', scandrag: 'scanner|scanned', rainbowecho: 'rainbow outlines|colour echo|color echo', trimirror: 'triangle kaleidoscope|mirror pattern', droste: 'infinite spiral|spiral zoom|droste', planet: 'tiny planet|small planet', corridor: 'mirror tunnel|infinite corridor|hallway',
     hatch: 'pen drawing|ink drawing|cross hatching|cross hatch', watercolour: 'watercolor|water colour|watercolour painting', blueprint: 'blue print|technical drawing', contour: 'topographic|contour lines|map look', ridges: 'wave lines|mountain lines', photocopy: 'xerox|photocopier|copy machine', glassblocks: 'glass bricks|glass tiles', chrome: 'liquid metal|metal|metallic', knit: 'wool|knitting|sweater', bricks: 'building bricks|brick toy',
     eyeglow: 'glowing eyes|eye glow|shining eyes|eyes glow', eyetrails: 'eye trails|light trails from the eyes|eye light trails|eye trail', eyestars: 'stars in the eyes|starry eyes|star in the eyes', eyefire: 'fire eyes|fire in the eyes|burning eyes|eyes on fire', bigeyes: 'big eyes|bigger eyes|large eyes|huge eyes', eyedive: 'zoom into the eye|eye zoom|into the eye', eyeband: 'eye strips|eye bands|eye close-up',
     facelock: 'face lock|lock the face|face locked', facelight: 'face spotlight|light beam on the face', facefocus: 'blur everything but the face|only face sharp|face focus',
     aura: 'glowing body|body glow|glow outline|neon outline|aura|body outline', chalkline: 'hand drawn outline|drawn outline|scribble outline|doodle outline', livewire: 'electric outline|electricity|electric line|lightning outline|electric body', colourechoes: 'body echo|coloured shadows|colored shadows|colour echoes|color shadows', dotbody: 'halftone body|halftone person|dotted body', greyworld: 'gray world|grey world behind me|only the person in colour|only the person in color',
     nightfigure: 'galaxy body|space body|stars in the body|starry body', bodyscan: 'scanner line|x-ray scan|scan the body|scan line on the body', paperfigure: 'paper cutout|paper cut-out|sticker person|white outline sticker', smoulder: 'smoke from the body|smoking body|body smoke|smolder', handlight: 'hand light|hand trails|light from the hands|light trails from the hands|hand light trails', handsparks: 'hand sparks|sparkling hands|fire hands|sparks from the hands',
     sidebyside: 'clone|clones|clone effect|row of copies|copies of me|row of clones|row of clone', mirrortwin: 'twin|twins|my twin|mirrored twin|double me', copyring: 'circle of clones|clones in a circle|clone in a circle|copies in a circle', vanishing: 'shrinking copies|shrinking clones|line of clones|line of clone', crowd: 'army of me|many of me|clone army|crowd of clones|crowd of clone', copyfan: 'fan of clones|clone fan', strobecopies: 'delayed clones|delayed clone|motion copies|multiple exposure|delayed copies|motion trail', leftbehind: 'freeze and leave copies|frozen copies|freeze clones|frozen clones|frozen clone|frozen copy|freeze copies' },
-  transition: { morph: 'morphing|transform', matchmelt: 'melt|melting', drops: 'drops|droplets|blobs', pullacross: 'pixel stretch|stretch', bow: 'bend|bent slide', lightspeed: 'warp|warp speed|hyperspace', flood: 'flood|water rise', crystalball: 'glass ball|lens', pane: 'ribbed glass|glass pane', foldmirror: 'mirrors|mirror fold', crumple: 'crumple|crumpled', redrawn: 'drawing|pencil drawing|line drawing',
+  transition: { hardflash: 'white flash|camera flash|flash|hard white flash', negcut: 'negative flash cut|inverted flash|invert flash|inverted cut', colourblock: 'red block|color block|colour box|color box|red box', blocksin: 'pixel dissolve|block dissolve|pixel block dissolve', coloursmash: 'hard smash|smash|color smash|red smash', groundflip: 'back to white|colour flash|color flash|color black white',
+    morph: 'morphing|transform', matchmelt: 'melt|melting', drops: 'drops|droplets|blobs', pullacross: 'pixel stretch|stretch', bow: 'bend|bent slide', lightspeed: 'warp|warp speed|hyperspace', flood: 'flood|water rise', crystalball: 'glass ball|lens', pane: 'ribbed glass|glass pane', foldmirror: 'mirrors|mirror fold', crumple: 'crumple|crumpled', redrawn: 'drawing|pencil drawing|line drawing',
     filmroll: 'film strip|filmstrip|film reel', typedover: 'letters|typing', foil: 'foil|holographic|hologram', dustaway: 'dust|disintegrate|blow away|particles', wetpaint: 'paint drip|dripping paint|melting paint' },
   in: { 'm-slices': 'slices|sliced', 'm-tiles': 'tiles', 'm-develop': 'polaroid develop|develop|instant photo', 'm-folds': 'unfold paper|accordion', 'm-soak': 'ink|soak in', 'm-unroll': 'unroll|poster', 'm-dust': 'from dust|particles in', 'm-pulled': 'stretched open', 'm-door': 'door|swing open', 'm-drawn': 'sketch in|drawn in|outline first' },
   loop: { 'm-boil': 'hand drawn|wobble|boil', 'm-cloth': 'flag|cloth|fabric', 'm-card': '3d tilt|tilt in depth', 'm-rings': 'water rings|water drops', 'm-shine': 'shine|light sweep|glint' },
