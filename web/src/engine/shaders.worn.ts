@@ -7,7 +7,7 @@
  * u_eye: both eyes, u_er: half an eye's length, u_face: middle, width and height, u_turn: its turn, u_on: how much it shows. Lengths count in heights of the picture.
  * u_who: middle, foot, width and height of the person, steadied. u_side: the side with more room. u_tr: two trails of 16 points, u_bb: the box around each trail. u_sp, u_sl: sparks: place, tail and light in heights, and in u_bb the box around those of each hand.
  */
-export const WORN_HEAD = `uniform sampler2D u_man,u_past,u_ring; uniform vec4 u_eye,u_face,u_who; uniform float u_er,u_turn,u_on,u_side; uniform vec3 u_tr[32],u_cell[4]; uniform vec4 u_bb[2],u_sp[48]; uniform float u_sl[48];
+export const WORN_HEAD = `uniform sampler2D u_man,u_past,u_ring; uniform vec4 u_eye,u_face,u_who; uniform float u_er,u_turn,u_on,u_side; uniform vec3 u_tr[32],u_cell[4]; uniform vec4 u_bb[2],u_sp[40]; uniform float u_sl[40];
 vec4 M(vec2 p){ vec2 e=step(0.,p)*step(p,vec2(1)); return texture(u_man,p)*e.x*e.y; }
 void over(inout vec4 a,vec4 b){ a=b+a*(1.-b.a); }
 void lit(inout vec4 a,vec3 l){ l=clamp(l,0.,1.); a.rgb=1.-(1.-a.rgb)*(1.-l); a.a=max(a.a,max(l.r,max(l.g,l.b))); }
@@ -34,7 +34,7 @@ export const WORN: Record<string, string> = {
 
   // Hands
   handlight: `vec3 g=vec3(0); for(int e=0;e<2;e++){ float b=0.,h=0.; vec3 c0=u_c1; vec2 m0=vec2(.075*u_sz/asp,.075*u_sz); if(any(lessThan(p,u_bb[e].xy-m0))||any(greaterThan(p,u_bb[e].zw+m0))) continue; for(int j=0;j<15;j++){ vec3 a=u_tr[e*16+j],z=u_tr[e*16+j+1]; vec2 d=(z.xy-a.xy)*vec2(asp,1.),w=(p-a.xy)*vec2(asp,1.); float u=clamp(dot(w,d)/max(dot(d,d),1e-7),0.,1.),f=(float(j)+u)/15.,v=length(w-d*u)/(.0085*u_sz*(1.-f*.6)),c=(1.-f*f)*min(a.z,z.z); b=max(b,exp(-v*v)*c); float y=exp(-v*.42)*c; if(y>h){ h=y; c0=mix(u_c1,u_c2,f); } } g+=c0*h*.95+vec3(1)*b*.95; } lit(s,g*min(1.,k*1.4));`,
-  handsparks: `vec3 g=vec3(0); for(int e=0;e<2;e++){ if(any(lessThan(p,u_bb[e].xy))||any(greaterThan(p,u_bb[e].zw))) continue; for(int j=0;j<24;j++){ int i=e*24+j; vec4 a=u_sp[i]; vec2 w=(p-a.xy)*vec2(asp,1.); if(dot(w,w)>.0045*u_sz*u_sz) continue; float u=clamp(dot(w,a.zw)/dot(a.zw,a.zw),-1.,0.),r=length(w-a.zw*u)/u_sz,l=u_sl[i]; g+=mix(u_c1,u_c2,l)*(smoothstep(.0044,.0008,r)+exp(-r*130.)*.5*smoothstep(.067,.03,r))*l; } } lit(s,g*min(1.,k*1.6));`,
+  handsparks: `vec3 g=vec3(0); for(int e=0;e<2;e++){ if(any(lessThan(p,u_bb[e].xy))||any(greaterThan(p,u_bb[e].zw))) continue; for(int j=0;j<20;j++){ int i=e*20+j; vec4 a=u_sp[i]; vec2 w=(p-a.xy)*vec2(asp,1.); if(dot(w,w)>.0045*u_sz*u_sz) continue; float u=clamp(dot(w,a.zw)/dot(a.zw,a.zw),-1.,0.),r=length(w-a.zw*u)/u_sz,l=u_sl[i]; g+=mix(u_c1,u_c2,l)*(smoothstep(.0044,.0008,r)+exp(-r*130.)*.5*smoothstep(.067,.03,r))*l; } } lit(s,g*min(1.,k*1.6));`,
 
   // Body
   aura: `float a=M(p).a,h=B(p).a,r=rim(p,.0055*u_sz,asp)*(1.-a),f=.85+.15*sin(t*4.5); vec3 g=mix(u_c1,u_c2,.5+.5*sin(t*1.8+p.y*8.+p.x*4.)); lit(s,(g*h*(1.-a)*1.7+g*a*(1.-h)*.55+mix(g,vec3(1),.65)*r)*min(1.,k*1.4)*f);`,

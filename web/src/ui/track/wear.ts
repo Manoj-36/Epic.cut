@@ -18,7 +18,7 @@ export const wantsClip = (id: string) => `“${EFFECTS.find((e) => e.id === id)?
 
 const some = (w: Worn) => !!(w.eyes || w.left || w.right);
 
-let wish = 0;
+let wish = 0, want = { need: '' as Need | '', id: '', amount: 0 };
 /** Another effect was chosen meanwhile: what is still being looked for is not put on any more. */
 export const forgetWish = () => { if (trackState().wear) { wish++; trackState().job?.stop(); put({ wear: null }); } };
 type Got = { worn?: Worn; matte?: string; marks?: Taps[]; quick?: boolean; why?: 'nobody' | 'stopped'; say?: string };
@@ -38,8 +38,11 @@ const look = async (c: Clip, n: Need): Promise<Got> => {
 };
 /** Puts an effect on a clip, after finding what it needs. True when it is on. `tell` false: the caller says what went wrong. */
 export const putOn = async (c: Clip, id: string, amount: number, tell?: (why: string) => void): Promise<boolean> => {
-  const n = lacks(c, id), say = tell ?? ((m: string) => toast(m)), mine = ++wish;
-  const on = (g: Got) => { settle(); edit((p) => { const q = findClip(p, c.id)?.clip; if (!q) return false; setEffect(q, id, amount); if (g.worn) q.worn = { ...g.worn, ...(q.worn && Math.abs(q.worn.from - g.worn.from) < 0.3 && Math.abs(q.worn.to - g.worn.to) < 0.3 ? { ...q.worn, ...g.worn, from: g.worn.from, to: g.worn.to } : {}) }; if (g.matte) { q.matte = g.matte; q.cutMarks = g.marks; } if (g.quick) q.quickCut = true; return undefined; }); settle(); return true; };
+  const n = lacks(c, id), say = tell ?? ((m: string) => toast(m)), now = trackState().wear;
+  // Looking through the effects while the first look still runs: the last one tapped is put on, nothing starts again.
+  if (now && n && now.id === c.id && want.need === n) { want = { need: n, id, amount }; return false; }
+  if (now) forgetWish(); const mine = ++wish; want = { need: n ?? '', id, amount };
+  const on = (g: Got) => { settle(); edit((p) => { const q = findClip(p, c.id)?.clip; if (!q) return false; setEffect(q, want.id, want.amount); if (g.worn) q.worn = { ...(q.worn && Math.abs(q.worn.from - g.worn.from) < 0.3 && Math.abs(q.worn.to - g.worn.to) < 0.3 ? q.worn : {}), ...g.worn }; if (g.matte) { q.matte = g.matte; q.cutMarks = g.marks; } if (g.quick) q.quickCut = true; return undefined; }); settle(); return true; };
   if (!n) return on({});
   if (trackState().job) { say('One thing at a time. Wait for the other job or stop it.'); return false; }
   player.pause(); put({ wear: { id: c.id, say: FINDING[n] } });
