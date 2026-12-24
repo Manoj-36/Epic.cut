@@ -26,7 +26,7 @@ describe('carrying an outline over a long way', () => {
 /** A red disc over busy ground, and a model that knows red. */
 const W = 320, H = 320, SIDE = 96;
 const film = (at: (i: number) => [number, number], count: number) => {
-  const looked: number[] = [], view = (i: number): View => ({ i, keep: () => view(i), copy: async () => { throw new Error('not here'); }, grab: (r, n) => { const px = new Uint8ClampedArray(n * n * 4), [cx, cy] = at(i); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const X = r[0] + ((x + 0.5) / n) * r[2], Y = r[1] + ((y + 0.5) / n) * r[3], on = Math.hypot(X - cx, Y - cy) < 34, o = 4 * (y * n + x), g = 120 * noise(X, Y), u = 90 * noise(X - cx + 300, Y - cy + 300); px[o] = on ? 165 + u : g; px[o + 1] = on ? u / 3 : g; px[o + 2] = on ? 0 : g; px[o + 3] = i; } return px; } });
+  const looked: number[] = [], held = { now: 0, most: 0, all: 0 }, view = (i: number): View => ({ i, keep: () => { let on = true; held.all++; held.most = Math.max(held.most, ++held.now); return { ...view(i), done: () => { if (on) held.now--; on = false; } }; }, copy: async () => { throw new Error('not here'); }, grab: (r, n) => { const px = new Uint8ClampedArray(n * n * 4), [cx, cy] = at(i); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const X = r[0] + ((x + 0.5) / n) * r[2], Y = r[1] + ((y + 0.5) / n) * r[3], on = Math.hypot(X - cx, Y - cy) < 34, o = 4 * (y * n + x), g = 120 * noise(X, Y), u = 90 * noise(X - cx + 300, Y - cy + 300); px[o] = on ? 165 + u : g; px[o + 1] = on ? u / 3 : g; px[o + 2] = on ? 0 : g; px[o + 3] = i; } return px; } });
   const answer = (px: Uint8ClampedArray): Answer => { const mask = new Float32Array(SIDE * SIDE); let n = 0; for (let y = 0; y < SIDE; y++) for (let x = 0; x < SIDE; x++) { const o = 4 * (y * SIDE + x), red = px[o] - px[o + 1] > 130; mask[y * SIDE + x] = red ? 9 : -9; if (red) n++; } return { mask, side: SIDE, score: n ? 5 : -5, sure: 0.95, pointer: new Float32Array(256) }; };
   const model = { size: SIDE, side: SIDE, memory: 4, see: async (px: Uint8ClampedArray) => px, free: () => {}, tap: async (f: Uint8ClampedArray) => { return answer(f); }, next: async (f: Uint8ClampedArray) => { looked.push(f[3]); return answer(f); }, keep: async (_f: unknown, thing: { marked: unknown[] }, _r: unknown, t: number, hand: boolean) => { if (hand) thing.marked.push({ t }); } } as unknown as Cutout;
   const run = async (ahead: boolean, step: number) => {
@@ -34,7 +34,7 @@ const film = (at: (i: number) => [number, number], count: number) => {
     await c.run((async function* () { for (let i = 0; i < count; i++) yield view(i); })(), m, t, count - 1, () => step, (i, l) => out.set(i, opened(l, [0, 0, W, H], 160)), () => {}); return out;
   };
   const truth = (i: number) => { const [cx, cy] = at(i), v = new Float32Array(160 * 160); for (let y = 0; y < 160; y++) for (let x = 0; x < 160; x++) v[y * 160 + x] = Math.hypot(2 * x + 1 - cx, 2 * y + 1 - cy) < 34 ? 1 : 0; return v; };
-  return { run, looked, truth };
+  return { run, looked, held, truth };
 };
 describe('following with few looks', { timeout: 30000 }, () => {
   it('every picture has its outline, the same with and without helpers', async () => {
@@ -43,6 +43,11 @@ describe('following with few looks', { timeout: 30000 }, () => {
   });
   it('a sudden jump is looked at more closely', async () => {
     const calm = film(() => [150, 150], 21), jump = film((i) => (i < 7 ? [80, 80] : [230, 220]), 21); await calm.run(false, 10); const j = await jump.run(false, 10); expect(jump.looked.length).toBeGreaterThan(calm.looked.length); for (const i of [4, 5, 6, 8, 9, 10]) expect([i, iou(j.get(i)!.v, jump.truth(i)) > 0.8]).toEqual([i, true]);
+  });
+});
+describe('memory', { timeout: 30000 }, () => {
+  it('kept pictures are given back as soon as their stretch is done', async () => {
+    for (const ahead of [false, true]) { const f = film((i) => [90 + 1.5 * i, 150], 61); await f.run(ahead, 4); expect(f.held.all).toBeGreaterThan(40); expect(f.held.now).toBe(0); expect(f.held.most).toBeLessThan(ahead ? 13 : 6); }
   });
 });
 describe('helpers', () => {
