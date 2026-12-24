@@ -71,6 +71,12 @@ export const describe = (s: Seen, trace?: (...x: unknown[]) => void): Omit<Study
   });
   // A picture that comes out of white was lit up, not faded in. The camera that swings over to another part of the same scene has not cut.
   cuts = cuts.map((c) => (c.lead && (c.anim ?? 'fade') === 'fade' && f[c.b].luma > 170 ? { ...c, id: 'flashcut', dur: Math.max(0.1, f[Math.min(n - 1, c.lead)].t - f[c.a].t), at: f[c.b].t, lead: undefined, anim: undefined } : c));
+  // After a blink of black the first picture may come out of a flash of light: far brighter than the same picture a moment later, and falling all the way.
+  const lit = f.findIndex((q) => q.luma > 12), calm = f.filter((q) => lit >= 0 && q.t > f[lit].t + 0.28 && q.t < f[lit].t + 0.5).map((q) => q.luma);
+  if (lit > 0 && f[lit].t < 0.15 && calm.length > 2) {
+    const low = median(calm), end = f.findIndex((q, i) => i > lit && q.luma < low * 1.15 + 3), fall = end > 0 && f.slice(lit, end).every((q, i) => q.luma <= f[lit + Math.max(0, i - 1)].luma + 2);
+    if (fall && f[lit].luma > low * 1.5 && f[lit].luma > low + 35 && !cuts.some((c) => c.b > lit + 1 && c.b <= end + 1)) { const id = 'flashcut', dur = Math.max(0.1, f[end].t - f[lit].t); cuts = [{ a: Math.max(0, lit - 1), b: Math.max(1, lit), at: f[Math.max(1, lit)].t, dur, id }, ...cuts.filter((c) => c.b > lit + 1)]; }
+  }
   cuts = cuts.filter((c) => {
     if (c.lead || !/^(|slide.|wipe.|cover.|uncover.|whip.*)$/.test(c.id)) return true;
     const i = Math.max(0, c.a - 2), j = Math.min(n - 1, c.b + 2), m = align(f[i], f[j], asp, true), far = dist(f[i], f[j]); trace?.('scene', c.at, c.id, +m.err.toFixed(2), +m.base.toFixed(2), +far.toFixed(3), +m.x.toFixed(2), +m.y.toFixed(2), f[i].sd);

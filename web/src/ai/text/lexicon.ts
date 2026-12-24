@@ -25,7 +25,14 @@ export class Lexicon {
     const raw = word.replace(/['’](s|t|re|ve|ll|d|m)$/i, ''), w = bare(raw); if (!w) return 1.5; if (w === 'i' || w === 'a') return 1.4;
     if (/^\d+$/.test(w) || /^\d+(st|nd|rd|th|k|x|am|pm|s)$/.test(w)) return 1.4;
     const t = this.list.get(w); if (t !== undefined) return 1.2 + t * 0.4 + (t && w.length < 3 ? 1 : 0) + (t === 2 && w.length < 4 ? 0.7 : 0);
+    const bent = w.length > 5 && /^(.+([b-df-hj-np-tv-z]))\2(ed|ing|er)$/.exec(w); if (bent && this.list.has(bent[1])) return 2.4; // scam, scammed: not every form is on the list
     return 3 + 0.45 * w.length;
+  }
+  /** The word of which the picture's edge cut off a letter or two: the only common one that ends (`left`) or starts with what is left of it. */
+  whole(part: string, left: boolean): string | null {
+    const w = bare(part); if (w.length < 3 || w.length !== part.length || this.has(w)) return null; let only = '';
+    for (const [k, t] of this.list) if (t < 2 && k.length > w.length && k.length < w.length + 3 && (left ? k.endsWith(w) : k.startsWith(w))) { if (only) return null; only = k; }
+    return only ? (part === part.toUpperCase() ? only.toUpperCase() : only) : null;
   }
   /** Share of the letters of a text that belong to words of the list. Numbers are neither here nor there: patterns look like them. */
   known(text: string): number { let k = 0, n = 0; for (const w of text.split(/\s+/)) { const c = bare(w), b = /^\d+$/.test(c) ? c.length / 2 : c.length; n += c.length; if (this.has(w) && (c.length > 1 || /^[ai\d]$/i.test(c))) k += b; } return n ? k / n : 0; }
@@ -34,6 +41,8 @@ export class Lexicon {
   private mend(s: Sign[]): string | null {
     const word = s.map((q) => q.c).join(''); if (word === 'l' || word === '|') return 'i'; if (s.length < 2 || this.has(word) || /^\W*[A-Z]?[a-z]*\d+\W*$/.test(word)) return null;
     const hard = s.filter((q) => HARD.includes(q.c)).length, found = new Set<string>(), upper = word === word.toUpperCase() && /[A-Z]{2}/.test(word);
+    // In tight setting the reader sees an n between a letter and the m that follows it, and a v beside a w: `canme`, `ovwn`.
+    for (const [two, one] of [[/(?<=[a-z])nm/i, 'm'], [/vw|wv/i, 'w']] as const) if (two.test(word)) { const t = word.replace(two, upper ? one.toUpperCase() : one); if (t.length > 2 && this.has(t)) return t; }
     const go = (i: number, left: number, out: string) => {
       if (found.size > 1) return; if (i === s.length) { if (left < 3 && this.has(out)) found.add(out); return; }
       const q = s[i]; go(i + 1, left, out + q.c); if (!left) return;
@@ -87,7 +96,7 @@ export class Lexicon {
   polish(text: string): string {
     return text.split('\n').map((l) => {
       const tight = l.replace(/\s+/g, ''); if (/^\d{1,4}([/.:-]\d{1,4}){1,2}$/.test(tight)) return tight;
-      return l.split(' ').map((w) => {
+      return l.replace(/(?<=[a-z])nmm(?=[a-z])/gi, 'mm').split(' ').map((w) => { // no word has these three in a row
         let q = w; const core = w.replace(/^[.,'`:;]+|['`]+$/g, ''); if (core !== w && /^[a-z]{2,}[.,]?$/i.test(core) && !/^['’](s|t|re|ve|ll|d|m|n)$/i.test(w)) q = w.startsWith('.') ? core.replace(/[.,]$/, '') : core;
         if (this.has(q) || !/^[a-z']{3,}$/i.test(q) || q.length > 18) return q;
         if (/^I[a-z]+$/.test(q) && this.has('l' + q.slice(1))) return 'l' + q.slice(1);

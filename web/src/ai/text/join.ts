@@ -38,7 +38,7 @@ const explain = (s: Seen, live: Thread[], names: Map<Thread, string>, spell: (s:
 };
 
 /** `all`: every line of every picture that was looked at. `times`: when these pictures were, also those without any writing. */
-export const joinWords = (all: Seen[], times: number[], spell: (s: Seen) => Spell, words: (s: string) => number, stills: Still[] = []): Glance[] => {
+export const joinWords = (all: Seen[], times: number[], spell: (s: Seen) => Spell, words: (s: string) => number, stills: Still[] = [], whole: (part: string, left: boolean) => string | null = () => null): Glance[] => {
   const known = (s: string) => (/^\W*\d+\W*$/.test(s) ? 1 : words(s));
   const by = new Map<number, Seen[]>(), said = new Map<number, Word[]>(); for (const s of all) if (s.conf > 0.5 && plain(s.text)) by.set(s.t, [...(by.get(s.t) ?? []), s]);
   const live: Thread[] = [], done: Thread[] = [], HOLD = 0.42;
@@ -46,7 +46,7 @@ export const joinWords = (all: Seen[], times: number[], spell: (s: Seen) => Spel
     for (let i = live.length - 1; i >= 0; i--) if (t - live[i].s[live[i].s.length - 1].t > HOLD) done.push(...live.splice(i, 1));
     const names = new Map(live.map((g) => [g, best(g, known)])), pairs: { g: Thread; w: Word; v: number; of?: Word }[] = [];
     // Two words read as one, because one touches the other: the one that is known already is cut off.
-    const now = (by.get(t) ?? []).flatMap((s) => explain(s, live, names, spell, known)); said.set(t, now);
+    const now = (by.get(t) ?? []).flatMap((s) => explain(s, live, names, spell, known)); for (const w of now) { const c = (Math.abs(Math.cos(w.a)) * w.w) / 2, left = w.x - c < 0.015, right = w.x + c > 0.985; if (left !== right && w.conf > 0.8) w.text = whole(w.text, left) ?? w.text; } said.set(t, now);
     for (const g of live) { const o = g.s[g.s.length - 1], dt = t - o.t, px = o.x + g.vx * dt, py = o.y + g.vy * dt, name = names.get(g)!, full = plain(name);
       for (const w of now) {
         const h = Math.max(o.h, w.h), k = Math.abs(Math.log(w.h / o.h)), dx = Math.min(Math.abs(w.x - px), Math.abs(w.x - o.x)), dy = Math.min(Math.abs(w.y - py), Math.abs(w.y - o.y)), far = Math.hypot(dx, dy) / h, d = Math.min(dist(w.text, name), dist(w.text, o.text) + 0.05);
