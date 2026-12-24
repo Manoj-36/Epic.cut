@@ -72,7 +72,7 @@ const adjust = (B: Bundle, how: How): number => {
     }
     S[N * N - 1] = ff; g[N - 1] = gf;
     const keepS = S.slice(), keepG = g.slice(); let won = false;
-    for (let go = 0; go < 6 && !won; go++) {
+    for (let go = 0; go < 4 && !won; go++) {
       S.set(keepS); g.set(keepG); const Vi = new Float64Array(P * 6);
       for (let p = 0; p < P; p++) {
         const o = p * 6, l = 1 + damp, a = V[o] * l + 1e-9, b = V[o + 1], c = V[o + 2] * l + 1e-9, d = V[o + 3], e2 = V[o + 4], h = V[o + 5] * l + 1e-9, A = c * h - e2 * e2, D = d * e2 - b * h, E = b * e2 - c * d, det = a * A + b * D + d * E; if (!(Math.abs(det) > 1e-30)) continue;
@@ -97,7 +97,7 @@ const adjust = (B: Bundle, how: How): number => {
         if (how.turnOnly || n[3] < 0) n[3] = 0; const l = Math.hypot(n[0], n[1], n[2], n[3]); T.pts[p] = l > 1e-12 ? n.map((a) => a / l) : q;
       }
       const e2 = offs(T), c2 = costOf(e2, s);
-      if (c2 < cost) { const gain = (cost - c2) / cost; B.f = T.f; B.cams = T.cams; B.pts = T.pts; e = e2; damp = Math.max(1e-9, damp / 5); won = true; const s2 = spread(e, tight); s = s2 < s ? s2 : s; cost = costOf(e, s); if (gain < (how.enough ?? 1e-5)) return cost; } else damp *= 8;
+      if (c2 < cost) { const gain = (cost - c2) / cost; B.f = T.f; B.cams = T.cams; B.pts = T.pts; e = e2; damp = Math.max(1e-9, damp / 5); won = true; const s2 = spread(e, tight); s = s2 < s ? s2 : s; cost = costOf(e, s); if (gain < (how.enough ?? 1e-5)) return cost; } else damp *= 16;
     }
     if (!won) break;
   }
@@ -189,7 +189,7 @@ export const solve = (T: Trails, wish: Wish = {}): Solved => {
   const turning = (f0: number) => {
     const cams: Pose[] = [{ r: I3(), t: [0, 0, 0] }], X = new Map<number, number[]>();
     for (let k = 0; k < K; k++) { if (k) { const js = seen[keys[k]].filter((j) => X.has(j)); cams.push(js.length < 6 ? copy(cams[k - 1]) : place(f0, cams[k - 1], js.map((j) => X.get(j)!), js.map((j) => at(list[j], keys[k])!), true).pose); } for (const j of seen[keys[k]]) if (!X.has(j) && (k < K - 1 ? at(list[j], keys[k + 1]) : false)) { const p = at(list[j], keys[k])!; X.set(j, ray(f0, cams[k], p[0], p[1])); } }
-    const o = bundle(f0, cams, X); adjust(o.B, { rounds: 12, turnOnly: true, lens: !wish.f, guess: LENS }); const e = offs(o.B); return { o, cams, X, f: o.B.f, err: median(Array.from(e)) * toPt, high: Array.from(e).sort((a, b) => a - b)[Math.floor(e.length * 0.7)] * toPt };
+    const o = bundle(f0, cams, X); adjust(o.B, { rounds: 12, turnOnly: true, lens: !wish.f, guess: LENS, enough: 3e-4 }); const e = offs(o.B); return { o, cams, X, f: o.B.f, err: median(Array.from(e)) * toPt, high: Array.from(e).sort((a, b) => a - b)[Math.floor(e.length * 0.7)] * toPt };
   };
   const t0 = performance.now(), clock = () => `${((performance.now() - t0) / 1000).toFixed(1)} s`; const flat = turning(wish.f ?? LENS); put(flat.o, flat.cams, flat.X); wish.tell?.(0.15); log(`turning only: off by ${flat.err.toFixed(2)} (70%: ${flat.high.toFixed(2)}), lens ${flat.f.toFixed(2)}, ${K} keys`);
 
@@ -231,7 +231,7 @@ export const solve = (T: Trails, wish: Wish = {}): Solved => {
       const cams = new Array<Pose | null>(K).fill(null), X = new Map<number, number[]>(); cams[c.a] = { r: I3(), t: [0, 0, 0] }; cams[c.b] = { r: h.r, t: h.t }; fill(f, cams, X);
       let g = f; const between: number[] = []; for (let k = c.a + 1; k < c.b; k++) between.push(k); const take = between.length > 6 ? between.filter((_, i) => i % Math.ceil(between.length / 6) === 0) : between;
       for (const k of take) { const js = seen[keys[k]].filter((j) => X.has(j)); if (js.length < 12) continue; const s = (k - c.a) / (c.b - c.a), g0: Pose = s < 0.5 ? cams[c.a]! : cams[c.b]!; cams[k] = place(f, g0, js.map((j) => X.get(j)!), js.map((j) => at(list[j], keys[k])!), false).pose; }
-      const o = bundle(g, cams, X); adjust(o.B, { rounds: 12, lens: !wish.f, guess: LENS }); g = put(o, cams, X); const e = offs(o.B), cost = costOf(e, 0.7 / toPt) / e.length + Math.log(g / LENS) ** 2 * 0.02;
+      const o = bundle(g, cams, X); adjust(o.B, { rounds: 12, lens: !wish.f, guess: LENS, enough: 2e-3 }); g = put(o, cams, X); const e = offs(o.B), cost = costOf(e, 0.7 / toPt) / e.length + Math.log(g / LENS) ** 2 * 0.02;
       log(`  pair ${keys[c.a]}-${keys[c.b]} lens ${f} -> ${g.toFixed(2)}, ${o.p.length} points, off ${(median(Array.from(e)) * toPt).toFixed(2)}, cost ${cost.toFixed(4)}`);
       if (!best || cost < best.cost) best = { cost, f: g, cams, X };
     }

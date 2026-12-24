@@ -13,8 +13,11 @@ Texts and overlays that stand in the scene of a clip: on a wall, on the ground, 
 | --- | --- |
 | `web/src/ai/space/trails.ts` | corners of the picture, carried through the clip |
 | `web/src/ai/space/solve.ts` | from trails to camera and points. Pure sums, no pictures, no browser |
-| `web/src/ai/space/surface.ts` | flat surfaces; what lies under a finger |
+| `web/src/ai/space/surface.ts` | what lies under a finger, from the corners around it |
+| `web/src/ai/space/probe.ts` | the same to a fine point, from about ten pictures beside the tapped one |
 | `web/src/core/space.ts` | what is saved, and the matrix for a thing at a moment |
+
+All of it is our own code; nothing was added from outside, there is no model and nothing to download.
 
 ## What is saved
 
@@ -36,3 +39,29 @@ When the clip cannot carry it, the window says so plainly: "The picture shakes o
 **Made-up clips, true camera known.** `web/tests/space/` draws nine kinds of 5 seconds at 30 pictures a second, 480 x 854, with noise: handheld and standing; handheld pan; walking forward; tripod turn only; fast shake with blur; going round a box; walking with two people passing; tripod without any movement; one flat wall. In a picture a quarter into the clip, places are put down on a 4 x 5 grid the way a finger would do it (the app's own "what lies under here"), except on people. In all pictures where the true place is inside the picture, the distance between the drawn and the true place is taken in points of 720. **The share within 6 points is the score, per kind. 90% is the least, 95% the goal.** Nothing is left out: a picture without a camera counts as wrong.
 
 **Real footage.** The owner's hiking clip (32.5 s, private). Of the ten hand-chosen spots of the custom point, those that stand still in the scene: placed once at their first picture, then compared with where the spot was followed and checked by eye. Same 6 points and also 12, because the marks themselves are only good to about 3.
+
+The lenses of the made-up clips were spread out after the first run (0.62 to 1.2), because six of nine had been the very lens the solve begins with.
+
+## Results, 24 December, first round
+
+| Made-up clip | within 6 | half of all | 95% |
+| --- | --- | --- | --- |
+| handheld, standing | 100% | 0.0 | 0.2 |
+| handheld pan | 100% | 0.1 | 0.8 |
+| walking forward | 100% | 0.2 | 0.7 |
+| tripod, turning only | 100% | 0.0 | 0.1 |
+| fast shake with blur | 100% | 0.2 | 0.9 |
+| going round a box | 94.4% | 0.2 | 6.6 |
+| walking, two people passing | 100% | 0.2 | 0.9 |
+| tripod, no movement | 100% (before the last changes to the solve) | 0.0 | 0.0 |
+| one flat wall | 100% | 0.1 | 2.2 |
+
+Drawn scenes are kinder than filmed ones: no compression, no lens faults, no picture steadying by the phone.
+
+**The hiking clip** (walking behind a man, 32.5 s), solved whole: the camera is followed for 30.5 s; the last 2 s, a whip of the camera, are named as not usable. Nine still spots against the point follower: **82% within 6, 93% within 12**, so under the 90% bar as it stands. By spot: peak 95, side hill 65, ledge plant 100, pebble 92, dark rock 41, bush 94, hill rock 100, plant 50, flat rock 100. For the dark rock the follower itself had slid: marked again by eye in three pictures, the placed thing is off by 2, 3 and 6 points, the follower by 5, 14 and 27. The score was not changed for that; the comparison needs marks by eye for all nine spots.
+
+**Time** on the build computer, shared with much other work: 15 ms a picture for the corners when it was quiet; the solve 4 s wall time or more for 5 s of clip and 20 to 30 s for the 32.5 s clip under load.
+
+## Not built yet
+
+The worker, keeping scenes with the project, drawing in the compositor (`onPicture` gives the matrix; the vertex shaders have to pass its third row on as w), people in front, and the window. A clip with a cut is not split yet (`Trails.cuts` tells where). A lens that zooms during the clip is not worked out. Nothing here has run in a browser or on a phone.
