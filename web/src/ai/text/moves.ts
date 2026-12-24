@@ -1,11 +1,14 @@
 // How a text comes, moves while it stands, and goes. Every way our editor knows is drawn with our own text engine and laid
 // over what the video shows; the closest one wins, with its length and its first and last moment.
-import { ANIM_IN, ANIM_LOOP } from '../../core/catalog.ts';
+import { ANIM_IN as ALL_IN, ANIM_LOOP as ALL_LOOP, isWarp } from '../../core/catalog.ts';
 import { pose } from '../../core/geometry.ts';
 import { type Clip, type TextStyle, newClip } from '../../core/model.ts';
 import type { Yuv } from './look.ts';
 import { type Frame, median } from './pixels.ts';
 import { TextPainter, canvas } from './render.ts';
+
+// Moves that change the picture itself are drawn by shaders, which the reader does not run: it looks for the others.
+const ANIM_IN = ALL_IN.filter((a) => !isWarp(a.id)), ANIM_LOOP = ALL_LOOP.filter((a) => !isWarp(a.id));
 
 export interface Ink { colours: Yuv[]; tall: number; edge?: Yuv | null } // tall: height of the letters as a share of the frame's width; edge: outline colour, when letters and outline are watched as one
 /** How much each place of the frame shows the letters' colour, 0..1, on a small map. */

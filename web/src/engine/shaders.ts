@@ -1,6 +1,8 @@
 // GLSL. Every offscreen texture keeps the top of the picture at v = 0; only the last pass flips.
 // Colours are premultiplied between passes.
 
+import { FLOW_READ, FX_MORE, MOVES, TRANS_MORE } from './shaders.more.ts';
+
 export const QUAD = `#version 300 es
 in vec2 a; uniform mat3 u_m; out vec2 uv;
 void main(){ uv=a; vec3 p=u_m*vec3(a,1.); gl_Position=vec4(p.xy,0.,1.); }`;
@@ -312,6 +314,7 @@ export const FX: Record<string, string> = {
   frost: 'vec2 g=p*vec2(asp,1.)*80.,n=vec2(noise(g),noise(g+40.))-.5,m=vec2(noise(g*5.),noise(g*5.+9.))-.5; float e=smoothstep(.02,.6,length(c)*1.2+.45*k*fbm(p*vec2(asp,1.)*6.)); vec4 z=T(mir(p+(n*.034+m*.02)*k*(.35+e))); s=mix(s,z,min(1.,k*4.)); s.rgb=mix(s.rgb,vec3(.9,.95,1.)*s.a,k*.32*e);',
   leds: 'float n=mix(170.,58.,k)/u_sz; vec2 g=vec2(n*asp,n),f=fract(p*g)-.5; vec4 z=T((floor(p*g)+.5)/g); float d=smoothstep(.47,.3,length(f)); s=mix(s,vec4(min(z.rgb*1.5,vec3(1))*(d*.94+.06),z.a),min(1.,k*3.));',
   onecolour: 'float l=luma(s.rgb),mx=max(s.r,max(s.g,s.b)),mn=min(s.r,min(s.g,s.b)); float red=clamp((s.r-max(s.g,s.b)*1.02)/(mx-mn+.03)*1.4,0.,1.)*smoothstep(.04,.16,mx-mn); s.rgb=mix(s.rgb,mix(vec3(l),min(mix(vec3(l),s.rgb,1.25),vec3(1)),red),min(1.,k*1.5));',
+  ...FX_MORE,
 };
 
 export const fxSource = (id: string) => {
@@ -329,9 +332,22 @@ s.rgb=clamp(s.rgb+dith(gl_FragCoord.xy)/255.*s.a,0.,1.);
 res=s; }`;
 };
 
+/** A move of a picture (MOVES): `k` how far along it is, `o` 1 on the way out, `t` seconds. */
+export const moveSource = (id: string) => `#version 300 es
+precision highp float; in vec2 uv; out vec4 res;
+uniform sampler2D u_tex; uniform float k,t,o; uniform vec2 u_res;
+vec4 T(vec2 p){ return texture(u_tex,p); }
+vec4 I(vec2 p){ vec2 e=.75/u_res,w=smoothstep(-e,e,p)*smoothstep(-e,e,1.-p); return texture(u_tex,p)*w.x*w.y; }
+${libFor(MOVES[id])}
+void main(){ vec2 p=uv,c=p-.5; float asp=u_res.x/u_res.y; vec4 s=T(p);
+${MOVES[id]}
+res=clamp(s,0.,1.); }`;
+
 const TLIB: [string, string][] = [
   // Order in which places change over (0 first, 1 last) turned into a soft-edged switch: exactly 0 at x=0 and 1 at x=1.
   ['W', 'float W(float f,float w,float x){ return smoothstep(0.,w,x*(1.+w)-clamp(f,0.,1.)); }'],
+  // A gentler ease than e, for changes that should be seen from the start.
+  ['so', 'float so(float x){ return x*x*(3.-2.*x); }'],
   ['box', 'vec4 box(sampler2D s,vec2 q){ return any(lessThan(q,vec2(0)))||any(greaterThan(q,vec2(1)))?vec4(0,0,0,1):texture(s,q); }'],
   ['inside', 'bool inside(vec2 q){ return all(greaterThanEqual(q,vec2(0)))&&all(lessThanEqual(q,vec2(1))); }'],
   ['whip', 'vec4 whip(vec2 d,vec2 q,float p,float e,float m){ vec4 z=vec4(0); float j=hash(q*u_res); for(int i=0;i<12;i++){ vec2 r=mir(q+d*(p<.5?e*1.4:(e-1.)*1.4)+d*m*.55*((float(i)+j)/12.-.5)); z+=p<.5?a(r):b(r); } return z/12.; }'],
@@ -429,8 +445,11 @@ export const TRANS: Record<string, string> = {
   tunnel: 'float z=1.+m*1.1; float za=1./(1.+e*3.5),zb=1./max(pow(e,.75),1e-4); vec2 qb=.5+c*zb,qa=.5+c*za; float o=smoothstep(.45,1.,e); s=inside(qb)?b(qb):a(qa)*(1.-.5*e); s=inside(qb)?s:mix(s,vec4(0,0,0,1),o*.5); if(p>=1.) s=b(q); if(p<=0.) s=a(q);',
   carousel: 'float z=1.+m*.5; vec2 r=vec2((q.x-.5)*z+.5+e*1.12,(q.y-.5)*z+.5); vec2 g=r-vec2(1.12,0); s=inside(r)?a(r):inside(g)?b(g):vec4(.05,.05,.06,1); if(p>=1.) s=b(q);',
   slats: 'float n=8.,i=floor(q.x*n),f=fract(q.x*n)-.5; float x=ez(clamp(p*1.5-i/n*.5,0.,1.)),an=x*3.14159,cs=abs(cos(an)),u=f/max(cs,1e-3); if(abs(u)>.5) s=vec4(0,0,0,1); else { vec2 z=vec2((i+.5+u)/n,q.y); s=x<.5?a(z):b(z); s.rgb*=.45+.55*cs; } if(p>=1.) s=b(q);',
+  ...TRANS_MORE,
 };
 
+/** Whether a transition needs to know where each part of the one picture goes in the other. */
+export const guided = (id: string) => /\bG\(/.test(TRANS[id] ?? '');
 export const transSource = (id: string) => {
   const body = TRANS[id] ?? TRANS.mix;
   let own = '';
@@ -442,6 +461,7 @@ vec4 a(vec2 q){ return texture(A,q); } vec4 b(vec2 q){ return texture(B,q); }
 float ez(float x){ return x<.5?4.*x*x*x:1.-pow(-2.*x+2.,3.)/2.; }
 ${libFor(body + own)}
 ${own}
+${guided(id) ? FLOW_READ : ''}
 void main(){ vec2 q=uv,c=q-.5; float asp=u_res.x/u_res.y,e=ez(p),m=p<=0.||p>=1.?0.:sin(p*3.14159); vec2 ca=c*vec2(asp,1.); vec4 s;
 ${body}
 res=vec4(clamp(s.rgb,0.,1.),1.); }`;

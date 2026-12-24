@@ -3,6 +3,7 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { Btn, Chips } from '../../kit.tsx';
 import { Icon } from '../../icons.tsx';
 import { usePhone } from '../../phone.ts';
+import { ALSO } from '../../../core/catalog.ts';
 import { mainTrack } from '../../../core/model.ts';
 import { useStore } from '../../store.ts';
 import { takeSample, usePreview } from './preview.ts';
@@ -41,7 +42,7 @@ export const Grid = ({ kind, items, value, onPick, none, children }: { kind: Kin
   useEffect(() => { void takeSample(); }, [from]);
   const grid = useRef<HTMLDivElement>(null); useEffect(() => { if (value) grid.current?.querySelector('.tile.on')?.scrollIntoView({ block: 'center' }); }, []);
   const groups = useMemo(() => [...new Set(items.map((i) => i.group))], [items]), find = q.trim().toLowerCase();
-  const list = find ? items.filter((i) => `${i.name} ${i.group}`.toLowerCase().includes(find)) : group === 'stars' || group === 'recent' ? (group === 'stars' ? stars : shown).map((s) => items.find((i) => i.id === s)).filter((i): i is Item => !!i) : group === 'all' ? items : items.filter((i) => i.group === group);
+  const list = find ? items.filter((i) => `${i.name} ${i.group} ${kind in ALSO ? ALSO[kind as 'effect' | 'transition'][i.id] ?? '' : ''}`.toLowerCase().includes(find)) : group === 'stars' || group === 'recent' ? (group === 'stars' ? stars : shown).map((s) => items.find((i) => i.id === s)).filter((i): i is Item => !!i) : group === 'all' ? items : items.filter((i) => i.group === group);
   return (
     <div className="fx">
       {box && <label className="fx-find"><Icon n="search" s={18} /><input type="search" autoFocus={looking} placeholder={`Search ${items.length} ${kind === 'effect' ? 'effects' : kind === 'filter' ? 'filters' : 'transitions'}`} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.stopPropagation()} aria-label="Search" />{looking && <Btn icon="close" title="Close search" onClick={() => { setLooking(false); setQ(''); }} />}</label>}

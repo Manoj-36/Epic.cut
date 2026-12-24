@@ -1,5 +1,5 @@
 // Finds filters, effects, transitions, sounds, songs, stickers and the rest by their name in the app or by an everyday word.
-import { ANIM_IN, ANIM_LOOP, EFFECTS, FILTERS, FONTS, SHAPES, SPEED_CURVES, STICKERS, TEXT_PRESETS, TRANSITIONS } from '../../core/catalog.ts';
+import { ALSO, ANIM_IN, ANIM_LOOP, EFFECTS, FILTERS, FONTS, SHAPES, SPEED_CURVES, STICKERS, TEXT_PRESETS, TRANSITIONS } from '../../core/catalog.ts';
 import { MUSIC, SOUNDS } from '../../core/sounds.ts';
 import type { Voice } from '../../core/model.ts';
 import type { Mood } from './plan.ts';
@@ -140,6 +140,7 @@ heart: heartbeat|heart beat
 wave: wavy|waving
 rainbow: rainbow colours|rainbow colors
 swing: swinging`);
+for (const [k, all] of [['effect', EFFECTS], ['transition', TRANSITIONS], ['in', ANIM_IN], ['loop', ANIM_LOOP]] as const) nick(k, all, Object.entries(ALSO[k]).map(([id, w]) => `${id}: ${w}`).join('\n'));
 nick('sfx', SOUNDS, `
 whoosh: whoosh|swoosh|woosh
 camera: camera click|shutter|camera sound|camera shutter

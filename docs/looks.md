@@ -1,6 +1,6 @@
 # Filters, colour and effects
 
-78 filters in eleven groups, 115 effects in eight, colour tables from files, wheels, curves and single colours. All names, recipes and shaders are our own; nothing was taken from another app or preset pack, so there is no licence to keep.
+78 filters in eleven groups, 133 effects in eleven, 101 transitions in eleven, colour tables from files, wheels, curves and single colours. All names, recipes and shaders are our own; nothing was taken from another app or preset pack, so there is no licence to keep.
 
 ## Where things are
 
@@ -9,7 +9,8 @@
 | The lists, which effect has which setting, which are heavy | `web/src/core/catalog.ts` |
 | Recipes of the newer filters (light, contrast, tints, single colours, skin) worked out into a 33-step table | `web/src/core/recipes.ts` |
 | Curves, wheels, single colours and `.cube` files, baked into one table | `web/src/core/grade.ts` |
-| Shaders | `web/src/engine/shaders.ts` (`LAYER` for colour, `FX` for effects) |
+| Shaders | `web/src/engine/shaders.ts` (`LAYER` for colour, `FX` for effects, `TRANS` for transitions), the second batch and the picture moves in `shaders.more.ts` |
+| Groups of the animations | `MOVE_GROUPS` in `web/src/core/catalog.ts` |
 | Pickers, compare, further settings | `web/src/ui/panels/fx/Grid.tsx`, `Compare.tsx`, `More.tsx`; `web/src/ui/edit/Grade.tsx` |
 
 However much colour work a clip has, the chip reads one table for the filter and one for the clip's own grade.
@@ -18,6 +19,9 @@ However much colour work a clip has, the chip reads one table for the filter and
 
 - A filter: one line `C(id, name, group, recipe)` in `FILTERS`.
 - An effect: one line `E(...)` in `EFFECTS` and a body of the same id in `FX`. Use `t` for time, `k` for strength, `u_sz` for the size setting and `u_c1`, `u_c2`, `u_two` for two colours, then name the setting in `size`, `still` or `twoTone`. A test fails when list and shader disagree.
+- A transition: one entry in `TRANSITIONS` and a body in `TRANS_MORE`: `p` runs from 0 to 1, `a(q)` and `b(q)` are the two pictures, `m` is 1 in the middle and 0 at both ends. At 0 it must be the first picture and at 1 the second.
+- A move of a picture that changes the picture itself: an id that starts with `m-` in `ANIM_IN` or `ANIM_LOOP`, a body in `MOVES`, and a place in `MOVE_GROUPS` (a test fails without).
+- Words a look should also be found by, in the search field and in typed edits: `ALSO`.
 - Never rename or remove an id. `tests/looks.test.ts` holds every id a saved project may use; add new ones to it.
 - An effect that reads the picture many times goes into `HEAVY`: a weak device then works it out at half size (middle devices 0.7) while playing or dragging. Stills, exports and strong devices always get the full size.
 - A clip with any effect never counts as covering what is under it (`fills` in `engine/hidden.ts`), so frames and torn edges need nothing extra there.
@@ -91,3 +95,16 @@ All, full size, dearest first (differences under about 50 are noise):
 - Effects see one frame. Real motion trails and a lower frame rate would need earlier frames and are not there.
 - The clear area of Focus ring, Tilt shift and Spotlight cannot be dragged to another place yet.
 - Smooth skin finds skin by colour, so wood or sand of the same colour is smoothed too.
+
+## The second batch and how it is scored
+
+Written down on 24 December before anything was measured. A new look counts as good only if it passes all six:
+
+1. It is drawn without a WebGL or script error as a strong device, a weak one and an iPhone.
+2. It begins and ends right. A transition 1/2000 of its length after its start differs from the first picture by at most 1.5 of 255 on average, and as little from the second one just before its end. A way in is as close to the resting picture 1/1000 before it is done, a way out just after it began. An effect or loop is never blank.
+3. Preview equals export: the frames of a finished file (every new look in it) differ from what the engine draws for the same moment by at most 8 of 255 on average.
+4. On a weak device, at 1280 by 720, it adds at most 1100 ms in full and 640 in the preview, in the measure below (the dearest older effects need 2516 and 635).
+5. It differs from its closest older relative (named in `web/tests/fresh.ts`) by at least 8 of 255 on average at one of three moments; for texts, by at least 15% of the text's own ink.
+6. On the contact sheet it looks finished: no holes, black borders, hard edges or muddle that was not meant.
+
+The score of a group is the share that passes. `web/tests/e2e/scenarios/34-fresh.mjs` measures 1, 2, 3 and 5, `cost.mjs` measures 4, and 6 is judged by eye on the sheets of `fresh.mjs`.

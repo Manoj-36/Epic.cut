@@ -1,0 +1,61 @@
+// The second batch of looks (24 December). The tests and the contact sheets go through these lists; each line says what sets a
+// new one apart from the closest older one, whose id stands behind it. [id, closest, difference]
+export const EFFECTS_2 = [
+  ['facets', 'echo', 'six tinted copies stand in a ring round the clear middle, as through a cut crystal; echo stacks copies towards the middle'],
+  ['pull', 'drip', 'one upright line of the picture is stretched into a band of streaks and wanders; drip lets columns run down'],
+  ['scandrag', 'tape', 'the page was moved while a flatbed scanned it: held and torn rows, colours apart, a lamp passing'],
+  ['rainbowecho', 'neon', 'only the outlines travel outwards in changing colours, over the picture itself'],
+  ['trimirror', 'kaleido', 'an endless triangle pattern across the frame, without a middle; kaleido is one star round the middle'],
+  ['droste', 'nested', 'the picture winds into itself along an endless spiral; nested stands frames inside each other'],
+  ['planet', 'fisheye', 'the ground closes into a small ball with the sky around it'],
+  ['corridor', 'quadmirror', 'the picture at the end of a corridor whose four walls mirror it and stream past'],
+  ['photocopy', 'news', 'hard toner, pale middles of large blacks, specks and drum lines; news prints lines of dots'],
+  ['hatch', 'sketch', 'up to four layers of crossing ink strokes by darkness, redrawn five times a second; sketch is grey pencil shading'],
+  ['watercolour', 'oil', 'washes with darker rims, grain of the paper and a ragged white border; oil has thick strokes'],
+  ['blueprint', 'neon', 'white drafting lines on blue squared paper'],
+  ['contour', 'poster', 'height lines and map colours by brightness'],
+  ['ridges', 'engrave', 'rows of lines pushed up by brightness that hide each other, on black'],
+  ['knit', 'leds', 'every point is a V stitch of wool'],
+  ['bricks', 'pixel', 'every point is a building brick with a lit knob'],
+  ['glassblocks', 'ribbed', 'a wall of square glass blocks, each bending its own part of the picture'],
+  ['chrome', 'relief', 'the light and dark of the picture becomes a polished metal surface with a horizon in it'],
+];
+export const TRANSITIONS_2 = [
+  ['morph', 'mix', 'both pictures are bent towards each other along matched light and dark parts while one turns into the other'],
+  ['matchmelt', 'liquid', 'the matched way is overshot and what is alike changes first; liquid pushes by noise'],
+  ['drops', 'ink', 'round drops of the next picture swell and run together, with bent, lit rims'],
+  ['pullacross', 'slideL', 'the edge column of a picture is drawn out over the whole frame, then the next one springs back from its own'],
+  ['bow', 'slideL', 'the middle of the picture leads and the top and bottom trail behind'],
+  ['lightspeed', 'zoomin', 'the picture stretches into rays of light from the middle'],
+  ['flood', 'wipeU', 'the next picture rises as water, with waves, foam and bent light'],
+  ['crystalball', 'iris', 'a glass ball grows; it bends the next picture inside and the old one around it'],
+  ['pane', 'wipe', 'a pane of ribbed glass is drawn across and the change happens behind it'],
+  ['foldmirror', 'kaleido', 'the picture folds into a turning triangle pattern and out again'],
+  ['crumple', 'shatter', 'the sheet is crumpled, with creases in light and shade, and flattens as the next one'],
+  ['redrawn', 'mix', 'the colour drains to a line drawing, the drawing changes, the colour comes back'],
+  ['filmroll', 'slideU', 'a strip of film runs past the gate, with holes, frame lines and warm light, and stops on the next picture'],
+  ['typedover', 'pixelate', 'the picture is typed over with letters from top to bottom'],
+  ['foil', 'leak', 'a sheet of shiny foil in all colours passes and bends the picture; leak is a warm glow'],
+  ['dustaway', 'grainmix', 'the picture crumbles and is blown away by the wind'],
+  ['wetpaint', 'columns', 'the next picture runs down over the old one like thick paint, with drips, a lit edge and a shadow'],
+];
+export const PICTURE_IN_2 = [
+  ['m-slices', 'left', 'nine level slices shoot in from both sides, one after the other'], ['m-tiles', 'flip', 'small tiles turn over into place across the picture'],
+  ['m-develop', 'fade', 'an instant photo: milky, then brown, then in colour, unevenly'], ['m-folds', 'unfoldH', 'a sheet folded in six opens, with shaded folds'],
+  ['m-soak', 'grow', 'soaks into paper from the middle with a dark wet rim'], ['m-unroll', 'wipeD', 'a poster unrolls, with the roll at its foot'],
+  ['m-dust', 'glitch', 'thousands of grains fly together'], ['m-pulled', 'wipe', 'the edge of what is there is stretched over the rest'],
+  ['m-door', 'flip', 'swings open round one side, in true depth'], ['m-drawn', 'wipe', 'white outlines first, then the colour is brushed in'],
+];
+export const PICTURE_LOOP_2 = [
+  ['m-boil', 'jelly', 'trembles like hand-drawn film, seven drawings a second'], ['m-cloth', 'sway', 'waves with folds in light and shade'], ['m-card', 'float', 'tips in depth while light moves over it'],
+  ['m-rings', 'jelly', 'drops fall and rings run across'], ['m-shine', 'blink', 'a band of light passes'],
+];
+export const TEXT_IN_2 = [
+  ['p-halves', 'p-lanes', 'the upper and the lower half of each word come from opposite sides'], ['p-shred', 'p-glide', 'seven strips of the line slide together'], ['p-stack', 'p-dawn', 'outlined copies open above and below and close again'],
+  ['p-blot', 'p-swell', 'a blot of ink draws together into sharp letters'], ['p-meet', 'p-trail', 'a red and a blue copy meet in the middle'], ['p-marker', 'p-slit', 'a coloured block covers the word and uncovers it'],
+  ['p-rule', 'p-hem', 'a line is drawn and the text rises out of it'], ['p-ring', 'p-whirl', 'the letters leave a turning ring and line up'], ['p-flap', 'p-reel', 'letters flap over like on a departure board'],
+];
+export const TEXT_LOOP_2 = [
+  ['p-rope', 'wave', 'the whole line swings up and down like a skipping rope, ends still'], ['p-outline', 'p-shine', 'a gap of bare outlines runs through the letters'], ['p-echo', 'p-lungs', 'rows of outlined copies breathe above and below'],
+  ['p-under', 'p-shiver', 'the line sways in level slices, as under water'], ['p-sundial', 'shake', 'a long shadow walks round the text'],
+];

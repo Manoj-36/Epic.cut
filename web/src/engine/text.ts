@@ -173,10 +173,10 @@ export const drawText = (ctx: Ctx, L: TextLayout, st: TextStyle, clip: Clip, p: 
     if (move && how && uA) {
       const at = old ? (how.by === 'line' ? q.line / L.lines.length : how.by === 'word' ? q.word / Math.max(1, words) : q.i / n) : 0;
       going = old ? clamp((move.k - at * 0.65) / 0.35, 0, 1) : along(move.k, uA.turn, A!.last, how.delay, move.out);
-      a = entering(move.mode, going, uA.i, (uA.x - mid) / em, how.strength, move.out);
+      a = entering(move.mode, going, uA.i, (uA.x - mid) / em, how.strength, move.out, mid / em);
       if (move.mode === 'type') a.a = (old ? move.k >= at : going > 0) ? 1 : 0;
     }
-    if (swing && uB) b = standing(loop, local, uB.turn * swing.delay, uB.i, swing.strength);
+    if (swing && uB) b = standing(loop, local, uB.turn * swing.delay, uB.i, swing.strength, (uB.x - mid) / em, mid / em);
     return { q, uA, uB, a, b, going };
   });
   // The writing hand stands behind the last letter that has come.
@@ -208,18 +208,28 @@ export const drawText = (ctx: Ctx, L: TextLayout, st: TextStyle, clip: Clip, p: 
     const other = m1 && m1.swap >= 0 && fine !== 'line' ? pieces[(q.i + m1.swap) % pieces.length] : null, text = other?.s ?? q.s, x = other ? q.x + (q.w - other.w) / 2 : q.x;
     if (other) ctx.direction = other.rtl ? 'rtl' : 'ltr';
     const show = (alpha: number, ex = 0, ey = 0) => {
-      const f = m1 && m1.fill < 1 ? m1.fill : 1;
+      const f = m1 && m1.fill < 1 ? m1.fill : m2 ? m2.fill : 1;
       ctx.globalAlpha = alpha;
       if (f === 1 || clear) { put(text, x + ex, y + ey, color, pass); if (clear) return; } else if (pass) {
         // Lines first, then colour: rising from the foot, or fading in.
-        ctx.globalAlpha = alpha * (f < 0 ? Math.min(1, 1.6 + 1.6 * f) : 1); ctx.strokeStyle = color; ctx.lineWidth = Math.max(1, em * 0.022); ctx.strokeText(text, x, y);
-        if (f < 0) { ctx.globalAlpha = alpha * -f; ctx.fillStyle = color; ctx.fillText(text, x, y); } else if (f > 0) { const h2 = Math.max(L.tall, em * 1.5); ctx.save(); ctx.beginPath(); ctx.rect(-1e4, line.y + h2 / 2 - h2 * f, 2e4, h2); ctx.clip(); ctx.globalAlpha = alpha; ctx.fillStyle = color; ctx.fillText(text, x, y); ctx.restore(); }
+        ctx.globalAlpha = alpha * (f < 0 ? Math.min(1, 1.6 + 1.6 * f) : 1); ctx.strokeStyle = color; ctx.lineWidth = Math.max(1, em * 0.022); ctx.strokeText(text, x + ex, y + ey);
+        if (f < 0) { ctx.globalAlpha = alpha * -f; ctx.fillStyle = color; ctx.fillText(text, x + ex, y + ey); } else if (f > 0) { const h2 = Math.max(L.tall, em * 1.5); ctx.save(); ctx.beginPath(); ctx.rect(-1e4, line.y + h2 / 2 - h2 * f, 2e4, h2); ctx.clip(); ctx.globalAlpha = alpha; ctx.fillStyle = color; ctx.fillText(text, x, y); ctx.restore(); }
       }
       const tint = Math.max(m1?.tint ?? 0, m2?.tint ?? 0), light = Math.max(m1?.light ?? 0, m2?.light ?? 0);
       if (pass && tint > 0.01) { ctx.globalAlpha = alpha * tint; ctx.fillStyle = st.highlight; ctx.fillText(text, x + ex, y + ey); }
       if (pass && light > 0.01) { ctx.globalAlpha = alpha * light; ctx.fillStyle = '#ffffff'; ctx.fillText(text, x + ex, y + ey); }
     };
-    if (m1 && m1.haze > 0.012) {
+    const cast = m2?.cast;
+    if (cast && (cast[0] || cast[1]) && !pass) { ctx.fillStyle = st.shadowColor; for (let j = 16; j > 0; j--) { ctx.globalAlpha = a * (0.05 + 0.28 * (1 - j / 17)); ctx.fillText(text, x + (cast[0] * em * j) / 16, y + (cast[1] * em * j) / 16); } }
+    const stack = m1?.stack ? m1 : m2?.stack ? m2 : null;
+    if (stack && !pass) for (let j = L.lines.length > 2 ? 1 : 4 - L.lines.length; j > 0; j--) for (const d of [-1, 1]) { ctx.globalAlpha = a * stack.faint * (0.95 - j * 0.24); ctx.strokeStyle = clear ? st.strokeColor : color; ctx.lineWidth = Math.max(1, em * 0.02); ctx.strokeText(text, x, y + d * j * stack.stack * em * L.lines.length); }
+    if (m1 && m1.split > 0.01) for (const [d, tone] of [[-1, '#ff2d55'], [1, '#12d6ff']] as const) if (pass) { ctx.globalAlpha = a * 0.85; ctx.fillStyle = tone; ctx.fillText(text, x + d * m1.split * em, y); }
+    const cut = m1?.cut.length ? m1.cut : m2?.cut.length ? m2.cut : null;
+    if (cut) {
+      // Level slices, each a little to the side.
+      const tall = Math.max(L.tall, em * 1.3), top = line.y - tall / 2, h = tall / cut.length;
+      cut.forEach((d, j) => { ctx.save(); ctx.beginPath(); ctx.rect(-1e4, j ? top + j * h : -1e4, 2e4, (j ? 0 : top + 1e4) + (j === cut.length - 1 ? 1e4 : h)); ctx.clip(); show(a, d * em, 0); ctx.restore(); });
+    } else if (m1 && m1.haze > 0.012) {
       // Soft edges from faint copies all around: canvas filters are missing in some browsers.
       const at: [number, number, number][] = [[0, 0, 0.22]]; for (let i = 0; i < 12; i++) { const t = (i / 12) * Math.PI * 2, d = i % 2 ? 1 : 0.55; at.push([Math.cos(t) * d, Math.sin(t) * d, 0.13]); }
       for (const [ex, ey, w] of at) show(a * w, ex * m1.haze * em, ey * m1.haze * em);
@@ -229,9 +239,16 @@ export const drawText = (ctx: Ctx, L: TextLayout, st: TextStyle, clip: Clip, p: 
       for (let j = 1; j <= N; j++) { const off = m1.reel - j; if (Math.abs(off) < 1.05) { const o = pieces[(q.i + j * 5 + 1) % pieces.length]; if (o.raw && fine !== 'line') { ctx.globalAlpha = a; put(o.s, q.x + (q.w - o.w) / 2, y + off * em * 1.45, color, pass); } } }
     } else {
       if (m1 && Math.abs(m1.ghost) > 0.02) for (const [d, w] of [[2, 0.14], [1, 0.3]]) show(a * w, m1.ghost * em * d, 0);
-      show(a);
+      if (m1 && m1.fat > 0.004) { ctx.globalAlpha = a; ctx.strokeStyle = pass || !st.stroke ? (clear ? st.strokeColor : color) : st.strokeColor; ctx.lineWidth = em * m1.fat * 2 + (pass ? 0 : em * st.stroke * 2); ctx.strokeText(text, x, y); }
+      show(m1 && m1.split > 0.01 && pass ? a * clamp(1.1 - m1.split * 1.5, 0, 1) : a);
     }
     ctx.restore();
+  }
+  // Bars and lines lie over their whole word or line, so each is drawn once.
+  if (move && move.k < 1) for (const [i, { q, uA, a }] of parts.entries()) if (a && uA && (a.bar[1] > 0 || a.rule > 0) && parts.findIndex((x) => x.uA === uA) === i) {
+    const l = L.lines[q.line], x = uA.l - em * 0.12, w = uA.r - uA.l + em * 0.24; ctx.globalAlpha = 1; ctx.fillStyle = st.highlight;
+    if (a.bar[1] > 0) { const [from, to] = q.rtl !== !!move.out ? [1 - a.bar[1], 1 - a.bar[0]] : a.bar; if (to > from) ctx.fillRect(x + w * from, l.y - em * 0.62, w * (to - from), em * 1.24); }
+    else { const h = Math.max(2, em * 0.06), n = w * a.rule; ctx.fillStyle = clear ? st.strokeColor : fill; ctx.fillRect(x + (w - n) / 2, l.y + Math.max(L.tall / 2, em * 0.72) - h, n, h); }
   }
   if (move && hand && move.k < 1) {
     const { q, a } = hand, l = L.lines[q.line], w = Math.max(1.5, em * 0.055), x = a?.caret ? (q.rtl ? q.x - w * 1.8 : q.x + q.w + w * 0.8) : q.rtl ? q.x + q.w - w : q.x;
