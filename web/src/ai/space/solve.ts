@@ -23,21 +23,23 @@ const back = (r: number[]) => [r[0], r[3], r[6], r[1], r[4], r[7], r[2], r[5], r
 export const eye = ({ r, t }: Pose) => [-(r[0] * t[0] + r[3] * t[1] + r[6] * t[2]), -(r[1] * t[0] + r[4] * t[1] + r[7] * t[2]), -(r[2] * t[0] + r[5] * t[1] + r[8] * t[2])];
 const copy = (p: Pose): Pose => ({ r: [...p.r], t: [...p.t] });
 const median = (l: number[]) => { if (!l.length) return 0; const s = Float64Array.from(l).sort(); return s[s.length >> 1]; };
-/** Solves S x = b in place for a symmetric positive S, n by n. False when it cannot be. */
+/** Solves S x = b in place for a symmetric positive S, n by n. False when it cannot be. What is empty at the left of a row stays empty and is left out: pictures far apart share no corners. */
 const cholesky = (S: Float64Array, b: Float64Array, n: number): boolean => {
-  for (let j = 0; j < n; j++) {
-    const J = j * n; let d = S[J + j]; for (let k = 0; k < j; k++) d -= S[J + k] * S[J + k]; if (!(d > 0)) return false; const q = Math.sqrt(d); S[J + j] = q;
-    for (let i = j + 1; i < n; i++) { const I = i * n; let v = S[I + j]; for (let k = 0; k < j; k++) v -= S[I + k] * S[J + k]; S[I + j] = v / q; }
+  const first = new Int32Array(n);
+  for (let i = 0; i < n; i++) {
+    const I = i * n; let a = 0; while (a < i && S[I + a] === 0) a++; first[i] = a;
+    for (let j = a; j < i; j++) { const J = j * n; let v = S[I + j]; for (let k = Math.max(a, first[j]); k < j; k++) v -= S[I + k] * S[J + k]; S[I + j] = v / S[J + j]; }
+    let d = S[I + i]; for (let k = a; k < i; k++) d -= S[I + k] * S[I + k]; if (!(d > 0)) return false; S[I + i] = Math.sqrt(d);
   }
-  for (let i = 0; i < n; i++) { let v = b[i]; for (let k = 0; k < i; k++) v -= S[i * n + k] * b[k]; b[i] = v / S[i * n + i]; }
-  for (let i = n - 1; i >= 0; i--) { let v = b[i]; for (let k = i + 1; k < n; k++) v -= S[k * n + i] * b[k]; b[i] = v / S[i * n + i]; }
+  for (let i = 0; i < n; i++) { let v = b[i]; for (let k = first[i]; k < i; k++) v -= S[i * n + k] * b[k]; b[i] = v / S[i * n + i]; }
+  for (let i = n - 1; i >= 0; i--) { const v = (b[i] /= S[i * n + i]); for (let k = first[i]; k < i; k++) b[k] -= S[i * n + k] * v; }
   return true;
 };
 const FAR = 9; // what a point behind the camera counts as being off, in picture sides
 
 // ---------- everything at once ----------
 interface Bundle { f: number; cams: Pose[]; pts: number[][]; obs: Obs[] }
-interface How { rounds: number; turnOnly?: boolean; lens?: boolean; hold?: number; tight?: number; guess?: number } // lens: f may move; hold: number of the camera that stays; tight: smallest spread, in picture sides
+interface How { rounds: number; turnOnly?: boolean; lens?: boolean; hold?: (c: number) => boolean; tight?: number; guess?: number; enough?: number } // lens: f may move; hold: cameras that stay, usually the first; tight: smallest spread, in picture sides
 const offs = (B: Bundle, out?: Float64Array): Float64Array => {
   const e = out ?? new Float64Array(B.obs.length); for (let i = 0; i < e.length; i++) { const o = B.obs[i], { r, t } = B.cams[o.c], [x, y, z, w] = B.pts[o.p], Z = r[6] * x + r[7] * y + r[8] * z + t[2] * w; if (Z < 1e-6) { e[i] = FAR; continue; } e[i] = Math.hypot((B.f * (r[0] * x + r[1] * y + r[2] * z + t[0] * w)) / Z - o.u, (B.f * (r[3] * x + r[4] * y + r[5] * z + t[1] * w)) / Z - o.v); } return e;
 };
@@ -46,7 +48,7 @@ const spread = (e: Float64Array, tight: number) => Math.max(tight, 1.48 * median
 const costOf = (e: Float64Array, s: number) => { let c = 0; const k = 1 / (4 * s * s); for (let i = 0; i < e.length; i++) c += Math.log1p(e[i] * e[i] * k); return c; };
 
 const adjust = (B: Bundle, how: How): number => {
-  const C = B.cams.length, P = B.pts.length, N = 6 * C + 1, hold = how.hold ?? 0, tight = how.tight ?? 0.0003, by: number[][] = B.pts.map(() => []); B.obs.forEach((o, i) => by[o.p].push(i));
+  const C = B.cams.length, P = B.pts.length, N = 6 * C + 1, hold = how.hold ?? ((c: number) => c === 0), tight = how.tight ?? 0.0003, by: number[][] = B.pts.map(() => []); B.obs.forEach((o, i) => by[o.p].push(i));
   let e = offs(B), s = spread(e, tight), cost = costOf(e, s), damp = 1e-4; const lens0 = how.guess ?? B.f;
   const S = new Float64Array(N * N), g = new Float64Array(N), M = B.obs.length, W = new Float64Array(M * 21), V = new Float64Array(P * 6), gp = new Float64Array(P * 3), bases = new Float64Array(P * 12), Y = new Float64Array(M * 21), jp = new Float64Array(8), jc = new Float64Array(12);
   for (let round = 0; round < how.rounds; round++) {
@@ -83,10 +85,10 @@ const adjust = (B: Bundle, how: How): number => {
           for (let n = 0; n <= m; n++) { const j = L[n] * 21, to = B.obs[L[n]].c * 6, one = at >= to, hi = one ? at : to, lo = one ? to : at, yi = one ? i : j, wj = one ? j : i; for (let c = 0; c < 6; c++) { const y0 = Y[yi + c * 3], y1 = Y[yi + c * 3 + 1], y2 = Y[yi + c * 3 + 2], row = (hi + c) * N + lo, top = hi === lo ? c + 1 : 6; for (let d = 0; d < top; d++) S[row + d] -= y0 * W[wj + d * 3] + y1 * W[wj + d * 3 + 1] + y2 * W[wj + d * 3 + 2]; } }
         }
       }
-      for (let c = 0; c < C; c++) for (let d = 0; d < 6; d++) { const i = c * 6 + d, o = i * N + i; if (c === hold || (how.turnOnly && d > 2)) { for (let j = 0; j < i; j++) S[i * N + j] = 0; for (let j = i + 1; j < N; j++) S[j * N + i] = 0; S[o] = 1; g[i] = 0; } else S[o] = S[o] + damp * keepS[o] + 1e-7; }
+      for (let c = 0; c < C; c++) for (let d = 0; d < 6; d++) { const i = c * 6 + d, o = i * N + i; if (hold(c) || (how.turnOnly && d > 2)) { for (let j = 0; j < i; j++) S[i * N + j] = 0; for (let j = i + 1; j < N; j++) S[j * N + i] = 0; S[o] = 1; g[i] = 0; } else S[o] = S[o] + damp * keepS[o] + 1e-7; }
       { const i = N - 1, o = i * N + i; if (!how.lens) { for (let j = 0; j < i; j++) S[i * N + j] = 0; S[o] = 1; g[i] = 0; } else { const pull = 1 / (0.35 * lens0) ** 2; S[o] += damp * ff + pull; g[i] += pull * (B.f - lens0); } }
       if (!cholesky(S, g, N)) { damp = Math.max(damp * 10, 1e-6); continue; }
-      const T: Bundle = { f: B.f - g[N - 1], obs: B.obs, cams: B.cams.map((c, i) => { const o = i * 6; return i === hold ? c : { r: mul3(turnBy(-g[o], -g[o + 1], -g[o + 2]), c.r), t: [c.t[0] - g[o + 3], c.t[1] - g[o + 4], c.t[2] - g[o + 5]] }; }), pts: new Array(P) };
+      const T: Bundle = { f: B.f - g[N - 1], obs: B.obs, cams: B.cams.map((c, i) => { const o = i * 6; return hold(i) ? c : { r: mul3(turnBy(-g[o], -g[o + 1], -g[o + 2]), c.r), t: [c.t[0] - g[o + 3], c.t[1] - g[o + 4], c.t[2] - g[o + 5]] }; }), pts: new Array(P) };
       if (!(T.f > 0.2 && T.f < 6)) { damp *= 10; continue; }
       for (let p = 0; p < P; p++) {
         let d0 = -gp[p * 3] + WF[p * 3] * g[N - 1], d1 = -gp[p * 3 + 1] + WF[p * 3 + 1] * g[N - 1], d2 = -gp[p * 3 + 2] + WF[p * 3 + 2] * g[N - 1];
@@ -95,7 +97,7 @@ const adjust = (B: Bundle, how: How): number => {
         if (how.turnOnly || n[3] < 0) n[3] = 0; const l = Math.hypot(n[0], n[1], n[2], n[3]); T.pts[p] = l > 1e-12 ? n.map((a) => a / l) : q;
       }
       const e2 = offs(T), c2 = costOf(e2, s);
-      if (c2 < cost) { const gain = (cost - c2) / cost; B.f = T.f; B.cams = T.cams; B.pts = T.pts; e = e2; damp = Math.max(1e-9, damp / 5); won = true; const s2 = spread(e, tight); s = s2 < s ? s2 : s; cost = costOf(e, s); if (gain < 1e-5) return cost; } else damp *= 8;
+      if (c2 < cost) { const gain = (cost - c2) / cost; B.f = T.f; B.cams = T.cams; B.pts = T.pts; e = e2; damp = Math.max(1e-9, damp / 5); won = true; const s2 = spread(e, tight); s = s2 < s ? s2 : s; cost = costOf(e, s); if (gain < (how.enough ?? 1e-5)) return cost; } else damp *= 8;
     }
     if (!won) break;
   }
@@ -167,11 +169,11 @@ export const solve = (T: Trails, wish: Wish = {}): Solved => {
   const none: Solved = { kind: 'still', f: wish.f ?? LENS, poses: Array.from({ length: n }, () => ({ r: I3(), t: [0, 0, 0] })), sure: new Array(n).fill(0), points: [], err: 99 };
   if (n < 2 || list.length < 12) return none;
   // the pictures that count: a new one when enough has moved or too many corners are gone
-  const keys = [0]; const step = Math.max(0.03, 0.03 * n / 900);
-  for (let i = 1; i < n; i++) { const k = keys[keys.length - 1], both = seen[i].filter((j) => at(list[j], k)), d = median(both.map((j) => { const p = at(list[j], k)!, q = at(list[j], i)!; return Math.hypot(p[0] - q[0], p[1] - q[1]); })); if (d > step || both.length < seen[k].length * 0.65 || i - k >= 30) keys.push(i); }
+  const keys = [0]; const step = 0.035;
+  for (let i = 1; i < n; i++) { const k = keys[keys.length - 1], both = seen[i].filter((j) => at(list[j], k)), d = median(both.map((j) => { const p = at(list[j], k)!, q = at(list[j], i)!; return Math.hypot(p[0] - q[0], p[1] - q[1]); })); if (d > step || both.length < seen[k].length * 0.6 || i - k >= 30) keys.push(i); }
   if (keys[keys.length - 1] !== n - 1) keys.push(n - 1);
   const both = (a: number, b: number) => seen[keys[a]].filter((j) => at(list[j], keys[b])), K = keys.length;
-  const bundle = (f: number, cams: (Pose | null)[], X: Map<number, number[]>): { B: Bundle; c: number[]; p: number[] } => { const c: number[] = [], p = [...X.keys()], to = new Map(p.map((j, i) => [j, i])), obs: Obs[] = []; cams.forEach((q, k) => { if (!q) return; const m = c.length; c.push(k); for (const j of seen[keys[k]]) { const i = to.get(j); if (i === undefined) continue; const [u, v] = at(list[j], keys[k])!; obs.push({ c: m, p: i, u, v }); } }); return { B: { f, cams: c.map((k) => cams[k]!), pts: p.map((j) => X.get(j)!), obs }, c, p }; };
+  const bundle = (f: number, cams: (Pose | null)[], X: Map<number, number[]>, near?: (k: number) => boolean): { B: Bundle; c: number[]; p: number[] } => { const c: number[] = [], p = near ? [...new Set(keys.flatMap((i, k) => (cams[k] && near(k) ? seen[i].filter((j) => X.has(j)) : [])))] : [...X.keys()], to = new Map(p.map((j, i) => [j, i])), obs: Obs[] = []; cams.forEach((q, k) => { if (!q || (near && !near(k))) return; const m = c.length; c.push(k); for (const j of seen[keys[k]]) { const i = to.get(j); if (i === undefined) continue; const [u, v] = at(list[j], keys[k])!; obs.push({ c: m, p: i, u, v }); } }); return { B: { f, cams: c.map((k) => cams[k]!), pts: p.map((j) => X.get(j)!), obs }, c, p }; };
   const put = (o: { B: Bundle; c: number[]; p: number[] }, cams: (Pose | null)[], X: Map<number, number[]>) => { o.c.forEach((k, i) => (cams[k] = o.B.cams[i])); o.p.forEach((j, i) => X.set(j, o.B.pts[i])); return o.B.f; };
 
   // 1. turning only
@@ -181,7 +183,7 @@ export const solve = (T: Trails, wish: Wish = {}): Solved => {
     for (let k = 0; k < K; k++) { if (k) { const js = seen[keys[k]].filter((j) => X.has(j)); cams.push(js.length < 6 ? copy(cams[k - 1]) : place(f0, cams[k - 1], js.map((j) => X.get(j)!), js.map((j) => at(list[j], keys[k])!), true).pose); } for (const j of seen[keys[k]]) if (!X.has(j) && (k < K - 1 ? at(list[j], keys[k + 1]) : false)) { const p = at(list[j], keys[k])!; X.set(j, ray(f0, cams[k], p[0], p[1])); } }
     const o = bundle(f0, cams, X); adjust(o.B, { rounds: 12, turnOnly: true, lens: !wish.f, guess: LENS }); const e = offs(o.B); return { o, cams, X, f: o.B.f, err: median(Array.from(e)) * toPt, high: Array.from(e).sort((a, b) => a - b)[Math.floor(e.length * 0.7)] * toPt };
   };
-  const flat = turning(wish.f ?? LENS); put(flat.o, flat.cams, flat.X); wish.tell?.(0.15); log(`turning only: off by ${flat.err.toFixed(2)} (70%: ${flat.high.toFixed(2)}), lens ${flat.f.toFixed(2)}, ${K} keys`);
+  const t0 = performance.now(), clock = () => `${((performance.now() - t0) / 1000).toFixed(1)} s`; const flat = turning(wish.f ?? LENS); put(flat.o, flat.cams, flat.X); wish.tell?.(0.15); log(`turning only: off by ${flat.err.toFixed(2)} (70%: ${flat.high.toFixed(2)}), lens ${flat.f.toFixed(2)}, ${K} keys`);
 
   const finish = (kind: Kind, f: number, cams: (Pose | null)[], X: Map<number, number[]>): Solved => {
     const poses: Pose[] = [], sure: number[] = [], errs: number[] = [], miss = new Map<number, number[]>(); let last = cams.find((c) => c) ?? none.poses[0];
@@ -210,14 +212,14 @@ export const solve = (T: Trails, wish: Wish = {}): Solved => {
       let to = -1, from = -1, many = 0; for (let k = 0; k < K; k++) if (!cams[k]) { const near = cams[k - 1] ? k - 1 : cams[k + 1] ? k + 1 : -1; if (near < 0) continue; const c = seen[keys[k]].filter((j) => X.has(j)).length; if (c > many) { many = c; to = k; from = near; } }
       if (to < 0 || many < least) return f;
       const js = seen[keys[to]].filter((j) => X.has(j)), q = place(f, cams[from]!, js.map((j) => X.get(j)!), js.map((j) => at(list[j], keys[to])!), false); cams[to] = q.pose; fill(f, cams, X, to);
-      if (rounds) { const o = bundle(f, cams, X); adjust(o.B, { rounds, hold: 0 }); f = put(o, cams, X); }
+      if (rounds) { const way = to - from, o = bundle(f, cams, X, (k) => (to - k) * way >= 0 && (to - k) * way < 9); if (o.c.length > 3) { adjust(o.B, { rounds, enough: 1e-3, hold: (c) => (to - o.c[c]) * way > 5 || o.c.length < 7 && o.c[c] === from - way * 2 }); put(o, cams, X); } }
       if (wish.stop?.()) return f;
     }
   };
   const lenses = wish.f ? [wish.f] : [LENS, 1.1, 0.58, 1.6];
   for (const c of firsts) {
     const A = c.js.map((j) => at(list[j], keys[c.a])!), Q = c.js.map((j) => at(list[j], keys[c.b])!);
-    for (const f of lenses) for (const h of pairs(f, A, Q, c.r).slice(0, 3)) {
+    for (const f of c === firsts[0] ? lenses : lenses.slice(0, 1)) for (const h of pairs(f, A, Q, c.r).slice(0, 2)) {
       const cams = new Array<Pose | null>(K).fill(null), X = new Map<number, number[]>(); cams[c.a] = { r: I3(), t: [0, 0, 0] }; cams[c.b] = { r: h.r, t: h.t }; fill(f, cams, X);
       let g = f; const between: number[] = []; for (let k = c.a + 1; k < c.b; k++) between.push(k); const take = between.length > 6 ? between.filter((_, i) => i % Math.ceil(between.length / 6) === 0) : between;
       for (const k of take) { const js = seen[keys[k]].filter((j) => X.has(j)); if (js.length < 12) continue; const s = (k - c.a) / (c.b - c.a), g0: Pose = s < 0.5 ? cams[c.a]! : cams[c.b]!; cams[k] = place(f, g0, js.map((j) => X.get(j)!), js.map((j) => at(list[j], keys[k])!), false).pose; }
@@ -230,10 +232,10 @@ export const solve = (T: Trails, wish: Wish = {}): Solved => {
   if (!best) return turns();
 
   // 3. the rest of the clip, then all together
-  const { cams, X } = best; let f = best.f; f = grow(f, cams, X, K > 40 ? 2 : 4, 12); wish.tell?.(0.7);
+  const { cams, X } = best; let f = best.f; log(`begun after ${clock()}`); f = grow(f, cams, X, K > 40 ? 2 : 4, 12); wish.tell?.(0.7); log(`grown after ${clock()}`);
   for (let again = 0; again < 3; again++) {
-    fill(f, cams, X); const o = bundle(f, cams, X); adjust(o.B, { rounds: again ? 10 : 16, lens: !wish.f, guess: LENS }); f = put(o, cams, X);
-    const e = offs(o.B), of = o.p.map(() => [] as number[]); o.B.obs.forEach((b, i) => of[b.p].push(e[i])); const lim = Math.max(3 / toPt, 4 * median(Array.from(e))); o.p.forEach((j, i) => { if (!of[i].length || median(of[i]) > lim) X.delete(j); }); wish.tell?.(0.7 + 0.08 * (again + 1)); if (wish.stop?.()) return none;
+    fill(f, cams, X); const o = bundle(f, cams, X); adjust(o.B, { rounds: again ? 8 : 16, lens: !wish.f, guess: LENS, enough: 1e-4 }); f = put(o, cams, X);
+    const e = offs(o.B), of = o.p.map(() => [] as number[]); o.B.obs.forEach((b, i) => of[b.p].push(e[i])); const lim = Math.max(3 / toPt, 4 * median(Array.from(e))); o.p.forEach((j, i) => { if (!of[i].length || median(of[i]) > lim) X.delete(j); }); wish.tell?.(0.7 + 0.08 * (again + 1)); log(`together after ${clock()}, lens ${f.toFixed(3)}, off ${(median(Array.from(e)) * toPt).toFixed(2)}`); if (wish.stop?.()) return none;
   }
   const all = finish('moves', f, cams, X); wish.tell?.(1); log(`moves: off by ${all.err.toFixed(2)}, lens ${f.toFixed(2)}, ${all.points.length} points`);
   return all;
