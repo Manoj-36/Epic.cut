@@ -141,12 +141,16 @@ export const EFFECTS: Effect[] = [
   E('nightfigure', 'Made of stars', 'Body', 0.1), E('bodyscan', 'Body scan', 'Body'), E('paperfigure', 'Paper figure', 'Body', 0.12), E('smoulder', 'Smoulder', 'Body', 0.1), E('handlight', 'Light painting', 'Body'), E('handsparks', 'Sparks from hands', 'Body'),
   E('sidebyside', 'Side by side', 'Clones'), E('mirrortwin', 'Mirror twin', 'Clones'), E('copyring', 'Ring of copies', 'Clones'), E('vanishing', 'Vanishing line', 'Clones'), E('crowd', 'Crowd of one', 'Clones'), E('copyfan', 'Fan of copies', 'Clones'),
   E('strobecopies', 'Strobe trail', 'Clones'), E('leftbehind', 'Left behind', 'Clones'),
-  // Coloured frames and grounds; they come in and go out, so they go best on a layer of their own. Shaders in engine/shaders.fxframe.ts.
-  E('colourframe', 'Colour frame', 'Frames and grounds'), E('colourbars', 'Colour bars', 'Frames and grounds'), E('colourground', 'Changing ground', 'Frames and grounds'),
+<<<O  /===  // Layouts made of details, engine/shaders.fxtext.ts.
+  E('detailrow', 'Row of details', 'Split'), E('detailcurve', 'Details on a curve', 'Split'), E('squaresign', 'Sign of squares', 'Split'),
+];
+
+>>>/ Coloured frames and grounds; they come in and go out, so they go best on a layer of their own. Shaders in engine/shaders.fxframe.ts.
+  E(<<<O'colourframe', 'Colour frame', 'Frames and grounds'), E==='squaresign crt blur glow dream tiltshift focusring bokeh zoomblur spinblur streak fisheye fringe crisp smoothskin halation anamorphic pixel bits letters halftone news riso pocket poster blackout riser bars printframe torn mirror quadmirror tiles duo sketch comic oil relief engrave thermal infra invert glasspanes ribbed frost leds onecolour watercolour blueprint contour knit bricks glassblocks bigeyes facelock facefocus dotbody colourechoes handlight'.split>>>('colourbars', 'Colour bars', 'Frames and grounds'), E('colourground', 'Changing ground', 'Frames and grounds'),
   // From creators' videos, on the whole picture: engine/shaders.lens.ts.
   E('openshutter', 'Open shutter', 'Motion'), E('dragshutter', 'Shutter drag', 'Motion', 0.08), E('macrodash', 'Close-up dash', 'Motion'), E('sidemelt', 'Melting side', 'Lens', 0.2), E('upsmear', 'One-way blur', 'Lens', 0.14),
   E('tintneg', 'Tinted negative', 'Art'), E('filmneg', 'Grey negative', 'Art'), E('boldink', 'Bold ink', 'Art'), E('colourband', 'Colour band', 'Art'), E('backlit', 'Backlit figure', 'Light', 0.12), E('whitebloom', 'White bloom', 'Light', 0.4),
-  // The person on a stage, engine/shaders.roto.ts. Detail boxes and Linked details need nobody.
+  // The person on a stage, engine/shaders.roto.ts. Detail boxes and <<<OLinked===['Smoothness', 'smoothskin'], ['Size', 'detailrow detailcurve squaresign']]>>> details need nobody.
   E('plainground', 'On plain ground', 'Staged'), E('measured', 'Measured up', 'Staged'), E('closeupbox', 'Close-up box', 'Staged'), E('detailboxes', 'Detail boxes', 'Staged'), E('detailloops', 'Linked details', 'Staged'), E('whitefigure', 'Blank figure', 'Staged'),
   E('halfworld', 'Half a world', 'Staged'), E('oneafterother', 'One after another', 'Staged', 0.14), E('quickposes', 'Quick changes', 'Staged', 0.14), E('lightdisc', 'Light table', 'Staged'),
 ];
@@ -156,7 +160,8 @@ const still = new Set(<<<O'crt blur glow dream tiltshift focusring bokeh zoomblu
 const size: Record<string, string> = Object.fromEntries(([['Width', 'glow dream halation'], ['Clear area', 'tiltshift focusring focuslines spotlight'], ['Length', 'anamorphic glints pull'], ['Knob size', 'bricks'], ['Dot size', 'halftone riso leds comic bits pixel pocket'], ['Line width', 'news engrave ribbed hatch blueprint ridges'], ['Stitch size', 'knit'], ['Block size', 'glassblocks'], ['Spread', 'facets rainbowecho watercolour chrome'], ['Border', 'printframe torn'], ['Piece size', 'shards glasspanes'],
   ['Length', 'openshutter dragshutter upsmear'], ['Melted part', 'sidemelt'], ['Light size', 'backlit'], ['Band height', 'colourband'], ['Bloom', 'whitebloom'],
   ['Eye size', 'bigeyes'], ['Lit area', 'facelight'], ['Clear area', 'facefocus'], ['Thickness', 'colourframe'], ['Height', 'colourbars'], ['Zoom', 'facelock eyeband'], ['Line width', 'aura chalkline livewire handlight'], ['Border', 'paperfigure'], ['Dot size', 'dotbody'], ['Spread', 'colourechoes sidebyside mirrortwin copyring vanishing copyfan smoulder'], ['Length', 'eyetrails'], ['Size', 'eyeglow eyestars eyefire handsparks nightfigure bodyscan crowd'],
-  ['Size', 'plainground measured closeupbox detailboxes detailloops halfworld oneafterother quickposes lightdisc'],
+<<<O  ['Size', 'plainground measured closeupbox detailboxes detailloops halfworld oneafterother quickposes lightdisc'],===  detailrow: ['#e62b26', '#ffffff'], detailcurve: ['#e62b26', '#ffffff'], squaresign: ['#e62826', '#fcf9ff'],
+};>>>
   ['Size', 'planet trimirror loupe grain letters code lights sparkle snow embers fireflies confetti petals hearts dust bubbles rain drops wave undersea'], ['Smoothness', 'smoothskin']] as const).flatMap(([n, l]) => l.split(' ').map((id) => [id, n])));
 const twoTone = new Set(['halftone', 'duotone', 'letters', 'photocopy', 'hatch', 'blueprint', 'contour']);
 /** Two colours that are not dark and light, with what they are until somebody changes them. */
@@ -247,7 +252,7 @@ const G = (list: string): [string, string[]][] => list.split('|').map((x) => { c
 export const MOVE_GROUPS = {
   in: G(['Soft:fade nudgeU nudgeD nudgeL nudgeR softgrow focus lfade wfade p-dawn p-haze p-glide p-gather p-tide', 'Slide:up down left right fromtop rushtop frombottom cornerTL cornerTR cornerBL cornerBR whip rush m-slices lrise ldrop wrise rows p-hem p-ledge p-lanes p-lean p-trail p-halves p-shred p-squeeze',
     'Grow and bounce:grow shrink pop elastic stomp bounce squash stretch lpop p-swell p-land p-spring p-ball p-press p-tall p-wide p-swarm p-pluck p-lens', 'Turn:spin spinzoom roll swing pendulum tilt flip flipv spiral m-tiles m-door lspin p-whirl p-swivel p-tumble p-doors p-lids p-ring p-fan',
-    'Open:wipe wipeR wipeU wipeD unfold unfoldH box m-folds m-unroll m-pulled p-slit p-zip p-rule p-marker', 'Paper and ink:m-develop m-soak m-dust m-drawn p-blot p-fill p-line p-cutout', 'Light and glitch:tv glitch flicker p-sparks p-flash p-meet p-stack p-signal', 'Typed:type words p-cursor p-guess p-reel p-flap'].join('|')),
+    'Open:wipe wipeR wipeU wipeD unfold unfoldH box m-folds m-unroll m-pulled p-slit p-zip p-rule p-marker', 'Paper and ink:m-develop m-soak m-dust m-drawn p-blot p-fill p-line p-cutout', 'Light and glitch:tv glitch flicker p-sparks p-flash p-meet p-stack p-signal p-details', 'Typed:type words p-cursor p-guess p-reel p-flap'].join('|')),
   loop: G(['Calm:float sway drift driftout panL panR orbit sail breathe soft wave p-ripple p-rock p-hang p-raft p-lungs p-rope', 'Lively:pulse shake turn heart hop swing wiggle jelly coin tada beat wordpop jitter p-dance p-knock p-tiles p-taffy p-shiver',
     'Light and colour:blink flicker glitch m-shine karaoke sing rainbow p-shine p-colours p-lights p-outline p-echo p-sundial', 'Material:m-boil m-cloth m-card m-rings p-under'].join('|')),
 };
@@ -261,6 +266,7 @@ export const ALSO: Record<'effect' | 'transition' | 'in' | 'loop', Record<string
     facelock: 'face lock|lock the face|face locked', facelight: 'face spotlight|light beam on the face', facefocus: 'blur everything but the face|only face sharp|face focus',
     aura: 'glowing body|body glow|glow outline|neon outline|aura|body outline', chalkline: 'hand drawn outline|drawn outline|scribble outline|doodle outline', livewire: 'electric outline|electricity|electric line|lightning outline|electric body', colourechoes: 'body echo|coloured shadows|colored shadows|colour echoes|color shadows', dotbody: 'halftone body|halftone person|dotted body', greyworld: 'gray world|grey world behind me|only the person in colour|only the person in color',
     nightfigure: 'galaxy body|space body|stars in the body|starry body', bodyscan: 'scanner line|x-ray scan|scan the body|scan line on the body', paperfigure: 'paper cutout|paper cut-out|sticker person|white outline sticker', smoulder: 'smoke from the body|smoking body|body smoke|smolder', handlight: 'hand light|hand trails|light from the hands|light trails from the hands|hand light trails', handsparks: 'hand sparks|sparkling hands|fire hands|sparks from the hands',
+    detailrow: 'crops in a row|row of crops|detail crops|picture details|details in a row', detailcurve: 'crops on a curve|curved path|curved row|details along a curve', squaresign: 'glyph mosaic|mosaic sign|pixel sign|square mosaic|pixel flower',
     sidebyside: 'clone|clones|clone effect|row of copies|copies of me|row of clones|row of clone', mirrortwin: 'twin|twins|my twin|mirrored twin|double me', copyring: 'circle of clones|clones in a circle|clone in a circle|copies in a circle', vanishing: 'shrinking copies|shrinking clones|line of clones|line of clone', crowd: 'army of me|many of me|clone army|crowd of clones|crowd of clone', copyfan: 'fan of clones|clone fan', strobecopies: 'delayed clones|delayed clone|motion copies|multiple exposure|delayed copies|motion trail', leftbehind: <<<O'freeze and leave copies|frozen copies|freeze clones|frozen clones|frozen clone|frozen copy|freeze copies',
     openshutter: 'low shutter|slow shutter|low shutter motion|long exposure|motion smear', dragshutter: 'shutter drag|low shutter blur|sideways smear|whip smear', macrodash: 'macro push in|push in|macro zoom|zoom into the close-up', sidemelt: 'lens distortion|lens warp|distorted lens|smeared side', upsmear: 'directional blur|direction blur|one way smear',
     tintneg: 'teal negative|colour negative|color negative|tinted inverted|inverted tint', filmneg: 'black and white negative|inverted black and white|film negative', boldink: 'red duotone|red black and white|two colour print|red ink', colourband: 'colour stripe|color band|red band|red stripe', backlit: 'silhouette|silhouette shot|dark figure|figure before a light', whitebloom: 'black and white glow|b&w glow|bw glow|high contrast glow' ==='freeze and leave copies|frozen copies|freeze clones|frozen clones|frozen clone|frozen copy|freeze copies',
@@ -314,7 +320,7 @@ export const FONTS = [
 ];
 
 const X = (o: Partial<TextStyle>): Partial<TextStyle> => ({ ...DEFAULT_TEXT, ...o });
-export const TEXT_PRESETS: { id: string; name: string; style: Partial<TextStyle>; animIn?: string; animLoop?: string }[] = [
+export const TEXT_PRESETS: { id: string; name: string; style: Partial<TextStyle>; animIn?: string; animLoop?: string; animInDur?: number; set?: 'big' }[] = [ // set: several texts placed together, core/titles.ts
   { id: 'plain', name: 'Plain', style: X({}) },
   { id: 'headline', name: 'Headline', style: X({ font: 'Anton', weight: 400, size: 130, upper: true, lineHeight: 1.02, shadow: 0 }), animIn: 'pop' },
   { id: 'caption', name: 'Caption bar', style: X({ font: 'Poppins', size: 60, weight: 600, bgOn: true, bg: '#111111', shadow: 0 }), animIn: 'fade' },
@@ -351,6 +357,8 @@ export const TEXT_PRESETS: { id: string; name: string; style: Partial<TextStyle>
   { id: 'party', name: 'Party', style: X({ font: 'Poppins', weight: 800, size: 104, stroke: 0.05, shadow: 0.3 }), animLoop: 'rainbow' },
   { id: 'wobble', name: 'Wavy', style: X({ font: 'Baloo Tamma 2', weight: 800, size: 112, color: '#8ee6ff', strokeColor: '#17405c', stroke: 0.1, shadow: 0 }), animLoop: 'wave' },
   { id: 'price', name: 'Price tag', style: X({ font: 'Poppins', weight: 800, size: 96, color: '#ffffff', bgOn: true, bg: '#0a8f4d', bgRadius: 0.35, shadow: 0 }), animIn: 'swing' },
+  { id: 'bigtitle', name: 'Title and labels', style: X({ font: 'Anton', weight: 400, size: 200, color: '#c80c08', upper: true, lineHeight: 1 }), set: 'big' },
+  { id: 'detailword', name: 'Details to word', style: X({ font: 'Michroma', weight: 400, size: 142, upper: true, text: 'BLOOM', bgOn: true, bgFull: true, bg: '#e62b26', highlight: '#5a0f0c' }), animIn: 'p-details', animInDur: 1.6 },
   { id: 'focusword', name: 'Focus word', style: X({ font: 'Poppins', weight: 800, size: 84, color: '#ffffffcc', shadow: 0.4, highlight: '#ff7a59' }), animLoop: 'karaoke' },
 ];
 

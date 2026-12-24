@@ -60,7 +60,7 @@ export const Transport = () => {
   if (phone) return (
     <div className="transport"><div className="tp-side"><Btn icon="full" title="Full-screen preview" disabled={empty} onClick={() => openFull(true)} /><Time phone /><Quality /></div>{play}<div className="tp-side end"><Keys phone /><Btn icon="undo" title="Undo" disabled={!(can & 1)} onClick={undo} /><Btn icon="redo" title="Redo" disabled={!(can & 2)} onClick={redo} /></div></div>
   );
-  if (mode !== 'none') return <div className="transport mode"><ModeBar /></div>;
+  if (mode !== 'none') return <div className={`transport mode${mode === 'detail' || mode === 'match' ? ' fr' : ''}`}><ModeBar /></div>;
   return (
     <div className="transport">
       <div className="tp-side"><Time phone={false} /><Quality /></div>

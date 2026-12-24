@@ -7,6 +7,7 @@ import { editClip, player, set, settle, useStore } from '../store.ts';
 import { FullBar } from './FullBar.tsx';
 import { useStageUi } from './ui.ts';
 import { StageView } from './view.ts';
+import { FramingStage } from './Framing.tsx';
 import { Marks } from '../track/Marks.tsx';
 import { findMissing, useShelf } from '../home/storage.ts';
 import { Btn } from '../kit.tsx';
@@ -53,6 +54,7 @@ export const Stage = () => {
       </div>
       <Gone />
       <Marks host={root} />
+      <FramingStage host={root} />
       <span className="st-tip" />
       {typing && <Inline id={typing} close={stop} />}
       {full && <FullBar />}

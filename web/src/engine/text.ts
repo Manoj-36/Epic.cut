@@ -128,10 +128,23 @@ export const roomOf = (c: Clip, L: TextLayout): [number, number] => {
   return o;
 };
 
+/** The frame of one detail: a thin line, a handle on every corner and its number above. */
+const frameOf = (ctx: Ctx, c: Crop, em: number, tiles: Crop[] | undefined, st: TextStyle) => {
+  const h = c.side / 2, x = c.x - h, y = c.y - h, d = em * 0.075; ctx.save(); ctx.globalAlpha = c.a;
+  if (tiles) tiles.push(c); else { ctx.fillStyle = c.n % 2 ? st.highlight : '#1b1d22'; ctx.fillRect(x, y, c.side, c.side); }
+  ctx.strokeStyle = ctx.fillStyle = '#ffffff'; ctx.lineWidth = Math.max(1, em * 0.012); ctx.strokeRect(x, y, c.side, c.side);
+  for (const [i, j] of [[0, 0], [1, 0], [1, 1], [0, 1]]) ctx.fillRect(x + i * c.side - d / 2, y + j * c.side - d / 2, d, d);
+  ctx.fillStyle = '#141414'; ctx.beginPath(); ctx.arc(x, y + c.side, d * 0.2, 0, 7); ctx.fill();
+  ctx.fillStyle = '#ffffffcc'; ctx.font = `500 ${(em * 0.12).toFixed(1)}px "Space Mono", monospace`; if ('letterSpacing' in ctx) (ctx as { letterSpacing: string }).letterSpacing = '0px'; ctx.fillText(String(c.n + 1).padStart(2, '0'), x, y - em * 0.07);
+  ctx.restore();
+};
+
 /** From layout pixels to canvas pixels: `[a, b, c, d, e, f]` as a canvas takes it, turning and stretching included. */
 export type Way = [number, number, number, number, number, number];
-/** Draws a laid-out text. `at` is where its corner goes, or the whole way onto the canvas, so that letters are painted at exactly the size, turn and place they are shown at. */
-export const drawText = (ctx: Ctx, L: TextLayout, st: TextStyle, clip: Clip, p: Pose, local: number, at: [number, number] | Way = [L.pad, L.pad]) => {
+/** A framed detail that stands where a letter will come: its middle and side in layout pixels, and which detail of the picture it shows. */
+export interface Crop { x: number; y: number; side: number; n: number; a: number }
+/** Draws a laid-out text. `tiles` collects the details, whose pictures the compositor lays under the frames; without it they are plain. `at` is where its corner goes, or the whole way onto the canvas, so that letters are painted at exactly the size, turn and place they are shown at. */
+export const drawText = (ctx: Ctx, L: TextLayout, st: TextStyle, clip: Clip, p: Pose, local: number, at: [number, number] | Way = [L.pad, L.pad], tiles?: Crop[]) => {
   const { em } = L;
   const cw = ctx.canvas.width, ch = ctx.canvas.height, way: Way = at.length === 6 ? at : [1, 0, 0, 1, ...at], big = Math.sqrt(Math.abs(way[0] * way[3] - way[1] * way[2])); // shadows do not follow the way by themselves
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -140,7 +153,8 @@ export const drawText = (ctx: Ctx, L: TextLayout, st: TextStyle, clip: Clip, p: 
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
   ctx.lineJoin = 'round';
-  if (st.bgOn) {
+  if (tiles) tiles.length = 0;
+  if (st.bgOn && !(st.bgFull && tiles)) {
     ctx.fillStyle = st.bg;
     ctx.globalAlpha = p.letters ? clamp(p.letters.k * 3, 0, 1) : 1;
     rr(ctx, 0, 0, L.w, L.h, st.bgRadius * em * 2); ctx.fill();
@@ -197,6 +211,10 @@ export const drawText = (ctx: Ctx, L: TextLayout, st: TextStyle, clip: Clip, p: 
     else if (loop === 'sing') { if ((timed ? q.tok : q.word) <= wordAt) color = st.highlight; }
     else if (loop === 'wordpop') { const w = timed ? q.tok : q.word; if (w === wordAt) { color = st.highlight; s = 1 + 0.14 * Math.sin(Math.min(1, since) * Math.PI); } else if (w > wordAt) a = 0; }
     else if (loop === 'rainbow') color = `hsl(${(local * 140 + q.i * 26) % 360} 95% 66%)`;
+    if (m1?.tile && uA) {
+      if (pass && a > 0.004 && pieces.findIndex((x) => A!.of[index(x)] === uA.i) === pieces.indexOf(q)) frameOf(ctx, { x: uA.x + m1.dx * em, y: L.lines[q.line].y + m1.dy * em, side: Math.max(m1.tile * em, (uA.r - uA.l) * 1.02), n: uA.i, a }, em, tiles, st);
+      continue;
+    }
     if (a <= 0.004 || m1?.sx === 0 || m1?.sy === 0) continue;
     const line = L.lines[q.line], y = line.y + L.asc;
     ctx.save(); ctx.direction = q.rtl ? 'rtl' : 'ltr';

@@ -3,6 +3,7 @@
 
 import { FLOW_READ, FX_MORE, MOVES, TRANS_MORE } from './shaders.more.ts';
 import { LENS, LENS_HEAD } from './shaders.lens.ts';
+import { LAYOUTS, LAYOUT_LIB } from './shaders.fxtext.ts';
 import { WORN, WORN_HEAD } from './shaders.worn.ts';
 import { FRAME_FX, FRAME_LIB, FRAME_TRANS } from './shaders.fxframe.ts';
 import { ROTO, ROTO_HEAD } from './shaders.roto.ts';
@@ -135,6 +136,11 @@ export const COPY = `#version 300 es
 precision mediump float; in highp vec2 uv; out vec4 o; uniform sampler2D u_tex; uniform float u_dim;
 void main(){ vec4 c=texture(u_tex,uv); o=vec4(c.rgb*u_dim,c.a); }`;
 
+/** One detail of a picture, u_box: its corners. */
+export const DETAIL = `#version 300 es
+precision mediump float; in highp vec2 uv; out vec4 o; uniform sampler2D u_tex; uniform highp vec4 u_box; uniform float u_dim;
+void main(){ o=vec4(texture(u_tex,mix(u_box.xy,u_box.zw,uv)).rgb,1.)*u_dim; }`;
+
 /**
  * Makes a picture smaller, first in one direction and then in the other, so that every point of the original counts.
  * Reading a large picture at a few points only, as the graphics chip does by itself, breaks thin lines into dashes.
@@ -180,6 +186,7 @@ const LIB: [string, string][] = [
   ['vor', 'vec4 vor(vec2 x){ vec2 n=floor(x),f=x-n; float d=9.,e=9.; vec2 g=n; for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){ vec2 o=vec2(i,j); vec2 r=o+vec2(hash(n+o),hash(n+o+17.3))-f; float q=dot(r,r); if(q<d){ e=d; d=q; g=n+o; } else if(q<e) e=q; } return vec4(g,sqrt(d),sqrt(e)); }'],
   ['heart', 'float heart(vec2 p){ p.x=abs(p.x); p.y=-p.y+.5; if(p.y+p.x>1.) return length(p-vec2(.25,.75))-.35355; float m=.5*max(p.x+p.y,0.); vec2 a=p-vec2(0,1),b=p-m; return sqrt(min(dot(a,a),dot(b,b)))*sign(p.x-p.y); }'],
   ['bayer', 'float bayer(vec2 p){ p=floor(mod(p,4.)); vec2 a=mod(p,2.),b=floor(p*.5); float x=mod(a.x*2.+a.y*3.,4.),y=mod(b.x*2.+b.y*3.,4.); return (x*4.+y+.5)/16.; }'],
+  ...LAYOUT_LIB,
 ];
 const libFor = (body: string) => {
   const need = new Set<string>();
@@ -323,6 +330,7 @@ export const FX: Record<string, string> = {
   ...FRAME_FX,
   ...LENS,
   ...ROTO,
+  ...LAYOUTS,
 };
 
 export const fxSource = (id: string) => {

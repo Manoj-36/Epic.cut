@@ -78,7 +78,7 @@ export const Words = ({ c }: { c: Clip }) => {
         <KeySlider c={c} prop="text.shadow" label="Shadow" min={0} max={1} reset={0.35} />
         {(t.shadow > 0 || c.kf['text.shadow']) && <Swatch label="Shadow colour" value={t.shadowColor} onChange={(v) => setText({ shadowColor: v }, 'shadowc')} />}
         <Toggle label="Box behind the text" value={t.bgOn} onChange={(v) => setText({ bgOn: v })} />
-        {t.bgOn && <><KeySwatch c={c} prop="text.bg" label="Box colour" /><Slider label="Round corners" value={t.bgRadius} min={0} max={1} reset={0.25} onChange={(v) => setText({ bgRadius: v }, 'bgr')} /></>}
+        {t.bgOn && <><KeySwatch c={c} prop="text.bg" label="Box colour" /><Toggle label="Fill the whole picture" value={!!t.bgFull} onChange={(v) => setText({ bgFull: v || undefined })} /><Slider label="Round corners" value={t.bgRadius} min={0} max={1} reset={0.25} onChange={(v) => setText({ bgRadius: v }, 'bgr')} /></>}
       </>}
       {part === 'space' && <>
         <KeySlider c={c} prop="text.spacing" label="Letter spacing" min={-0.1} max={0.6} step={0.005} reset={0} />

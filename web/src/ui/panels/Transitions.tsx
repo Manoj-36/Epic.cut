@@ -3,6 +3,7 @@ import { FX_SIZE, TRANSITIONS, TRANS_SETS } from '../../core/catalog.ts';
 import { fmtTime, mainTrack } from '../../core/model.ts';
 import { Btn, Chips, Empty, Slider, Swatch } from '../kit.tsx';
 import { edit, editClip, player, select, toast, useStore, useTime } from '../store.ts';
+import { startMatch } from '../stage/framing.ts';
 import { Grid } from './fx/Grid.tsx';
 
 let stop = 0;
@@ -23,6 +24,7 @@ export const Transitions = () => {
   return (
     <>
       <div className="fx-where"><span>Cut {i} of {cs.length - 1} at <b>{fmtTime(c.start)}</b></span><Btn icon="back" title="Cut before" disabled={i <= 1} onClick={() => go(-1)} /><Btn icon="next" title="Next cut" disabled={i >= cs.length - 1} onClick={() => go(1)} /></div>
+      <div className="fx-match"><Btn icon="overlay" onClick={() => startMatch(c)}>Match the two shots</Btn></div>
       <Grid kind="transition" items={TRANSITIONS} value={c.trans?.id ?? ''} none onPick={pick}>
         {c.trans && <Slider label="Length" value={dur} min={0.1} max={Math.max(0.2, max)} step={0.05} reset={set?.dur ?? 0.6} fmt={(v) => `${v.toFixed(2)}s`} parse={parseFloat} onChange={(v) => editClip(c.id, (x) => { if (x.trans) x.trans.dur = v; }, 'trans')} />}
         {c.trans && set && <div className="fx-own">
