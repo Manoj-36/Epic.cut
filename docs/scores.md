@@ -8,9 +8,9 @@ The rule for every feature: tested on one of the owner's own videos, **90% is th
 
 | Feature | Score | Measured on | Try this |
 | --- | --- | --- | --- |
-| Template from a video, reel 2, all parts | **78.2** without the comparison picture by picture (76.8 before, 59 on 23 December in the morning) | reel 2, hand-checked list ([how](template-score.md)) | Make a template from a clip with many quick words and count the missing ones |
-| Its text: timing 67, place 70, look 73, words 75 | **67 to 75** | reel 2; on [practice videos](practice-videos.md) it never learned from: 85, 86, 81, 94 | Open All texts and compare with the video |
-| Its drawn circles and underlines | **52** before the last change (20 on practice videos it never learned from, 0 before) | reel 2 | Look whether each drawn line comes back |
+| Template from a video, reel 2, all parts | **82.9** without the comparison picture by picture (78.2 before, 59 on 23 December in the morning) | reel 2, hand-checked list ([how](template-score.md)) | Make a template from a clip with many quick words and count the missing ones |
+| Its text: timing 76, place 73, look 78, words 86 | **73 to 86** | reel 2; on [practice videos](practice-videos.md) it never learned from: 87, 88, 83, 93 | Open All texts and compare with the video |
+| Its drawn circles and underlines | **52** (33 on practice videos it never learned from, 20 before) | reel 2 | Look whether each drawn line comes back |
 | Custom point on both ends of the stick | **0**: lost within a second or two | his clip | Use Object on the stick instead, then Lower end |
 | Ends of the stick, through Object | lower end **77** (within 48 of 720 points), top above the hand **42**: behind the arm the seen part counts | his clip, 33 checked moments | Mark the stick with Object, attach something to Lower end |
 | Captions, Tamil | **61** | recorded speech, not his video: share of words without any mistake | Speak ten sentences and count wrong words |

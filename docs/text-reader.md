@@ -30,6 +30,9 @@ New ways in or out, movements and fonts added to `core/catalog.ts` are tried by 
 10. **Quick words** (`quick` in `study.ts`, `glance.ts`). Stretches in which words fly by are read again ten times a second, every picture on its own; a line that has not changed since the last picture is not read twice. The readings are joined to words. A word lasts for as long as its letters can be followed in small grey pictures (`spot`), read or not. In these stretches the quick reading leads: words, place and times are its own, and only the kind of letters comes from the steps above. A word that comes up on the left of another one is a word of its own.
     **Following single words** (`join.ts`). What was found in these pictures is not joined line by line but word by word: a word is carried on by its place and its letters, also into pictures in which it could not be read; words already known are taken out of a line that grows; readings vote letter by letter, and the older way's spaces win where the letters are the same. Words that come and go together become one text again at the end.
     **Two finders.** Each of these pictures is searched by the small PP-OCRv4 finder at full width and by the PP-OCRv5 one at 0.62 of it. Where they differ both places are read and the better reading is kept. Only stretches where words really come and go get ten pictures a second; the calm ones get five, and small print is read in every third.
+    **Pieces and slips.** What was read of a word while it was coming or going counts for that word. Its followed letters are compared in colour too, because red letters on green leaves are hardly there in grey.
+    **Lone signs** (`glyph.ts`). A letter or digit by itself is looked for where only its own points changed between two pictures, and counts once it has stood for three.
+    **Colour.** It is taken from the moment a word stands out most from what is around it.
 11. **Small print** (`print.ts`). Long rows of tiny letters are found once more in a picture as sharp as the video, pulled apart sideways (1.25 and 1.6 times, narrow letters get lost otherwise), read at three moments and put to the vote letter by letter. Rows under each other become one text. Less than 72% known words: the whole paragraph is left out.
 
 Where no gap between letters was measured, `lexicon.ts` puts spaces by the words alone (`mywork`), but takes a short piece apart only if every part of it is a word, so names stay whole.
@@ -45,7 +48,7 @@ The word list is made by `node tests/text/english.mjs FOLDER` from the npm packa
 ## Limits
 
 - Letters in the same colour as the picture right behind them melt into it. The words are often still read, but font and size are then a guess.
-- Single letters and digits standing alone (`6`, `i`) are often missed: the finder needs a few letters.
+- Single letters and digits standing alone (`6`, `i`) are still mostly missed, above all over a moving picture.
 - Leaning hand-made words that overlap each other are found but not read.
 - Words lying in perspective, pressed very narrow behind a thing, or half covered by a person are mostly missed. A text that stood behind a person comes back in front.
 - Hand-drawn circles, underlines and curves are not rebuilt.
