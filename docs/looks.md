@@ -91,3 +91,16 @@ All, full size, dearest first (differences under about 50 are noise):
 - Effects see one frame. Real motion trails and a lower frame rate would need earlier frames and are not there.
 - The clear area of Focus ring, Tilt shift and Spotlight cannot be dragged to another place yet.
 - Smooth skin finds skin by colour, so wood or sand of the same colour is smoothed too.
+
+## The second batch and how it is scored
+
+Written down on 24 December before anything was measured. A new look counts as good only if it passes all six:
+
+1. It is drawn without a WebGL or script error as a strong device, a weak one and an iPhone.
+2. It begins and ends right. A transition 1/2000 of its length after its start differs from the first picture by at most 1.5 of 255 on average, and as little from the second one just before its end. A way in is as close to the resting picture 1/1000 before it is done, a way out just after it began. An effect or loop is never blank.
+3. Preview equals export: the frames of a finished file (every new look in it) differ from what the engine draws for the same moment by at most 8 of 255 on average.
+4. On a weak device, at 1280 by 720, it adds at most 1100 ms in full and 640 in the preview, in the measure below (the dearest older effects need 2516 and 635).
+5. It differs from its closest older relative (named in `web/tests/fresh.ts`) by at least 8 of 255 on average at one of three moments; for texts, by at least 15% of the text's own ink.
+6. On the contact sheet it looks finished: no holes, black borders, hard edges or muddle that was not meant.
+
+The score of a group is the share that passes. `web/tests/e2e/scenarios/34-fresh.mjs` measures 1, 2, 3 and 5, `cost.mjs` measures 4, and 6 is judged by eye on the sheets of `fresh.mjs`.
