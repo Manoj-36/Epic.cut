@@ -100,7 +100,7 @@ export const betterSpot = (s: Shot, x: number, y: number): [number, number] | nu
 };
 
 /** How the picture around a height moved: the middle one of a few corners from side to side. Near ground and far hills move differently. */
-const drift = (a: Grey[], b: Grey[], at: number): [number, number] => {
+export const drift = (a: Grey[], b: Grey[], at: number): [number, number] => {
   const p = a[0], xs: number[] = [], ys: number[] = [];
   for (let j = 0; j < 6; j++) for (let i = 0; i < 4; i++) { let best = 40, X = 0, Y = 0; const x0 = Math.round(((i + 0.5) / 4) * p.w), y0 = Math.round(Math.max(p.w * 0.04, Math.min(p.h - p.w * 0.04, at)) + ((j - 2.5) / 6) * p.w * 0.5); for (let v = -20; v <= 20; v += 10) for (let u = -20; u <= 20; u += 10) { const x = x0 + u, y = y0 + v; if (x < 9 || y < 9 || x > p.w - 10 || y > p.h - 10) continue; const q = cornerAt(p, x, y, 2); if (q > best) { best = q; X = x; Y = y; } } if (best > 40) { const f = carry(a, b, X, Y, X, Y); if (f && f[2] < 18) { xs.push(f[0] - X); ys.push(f[1] - Y); } } }
   const mid = (l: number[]) => l.sort((q, r) => q - r)[l.length >> 1] ?? 0; return xs.length > 4 ? [mid(xs), mid(ys)] : [0, 0];
