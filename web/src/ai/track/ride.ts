@@ -37,18 +37,20 @@ const turned = (a: number) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 /** The marked frame on its bone, from picture to picture. */
 export class Ride {
   private at = new Map<number, Bone>(); private from: Bone; private box: Box; private step: number; private u: number; private v: number;
-  /** `step`: from one picture with a body to the next. */
-  constructor(first: Bone, box: Box, step: number) { this.from = first; this.box = box; this.step = step; [this.u, this.v] = this.local(first, (box[0] + box[2]) / 2, (box[1] + box[3]) / 2); }
+  /** Not a thing on the body but a piece of the body itself, or something as large that sits on it, such as a backpack. */
+  readonly whole: boolean;
+  /** `n`: which bone. `step`: from one picture with a body to the next. */
+  constructor(n: number, first: Bone, box: Box, step: number) { this.whole = !BONES[n].point && Math.max(box[2] - box[0], box[3] - box[1]) > first.size * BONES[n].wide * 1.3; this.from = first; this.box = box; this.step = step; [this.u, this.v] = this.local(first, (box[0] + box[2]) / 2, (box[1] + box[3]) / 2); }
   put(i: number, b: Bone) { this.at.set(i, b); }
   private local(b: Bone, x: number, y: number): [number, number] { const c = Math.cos(b.way), s = Math.sin(b.way), p = x - b.x, q = y - b.y; return [(p * c + q * s) / b.size, (q * c - p * s) / b.size]; }
-  /** One wild answer changes nothing: the middle one of five counts. */
-  private calm(i: number): Bone | null {
+  /** The bone as it was seen, unless that answer is a wild one: far from the middle one of five. */
+  private sane(i: number): Bone | null {
     const own = this.at.get(i); if (!own) return null; const near = [-2, -1, 0, 1, 2].flatMap((k) => this.at.get(i + k * this.step) ?? []), m = (f: (b: Bone) => number) => median(near.map(f));
-    return { x: m((b) => b.x), y: m((b) => b.y), way: own.way + m((b) => turned(b.way - own.way)), size: m((b) => b.size), seen: m((b) => b.seen) };
+    return Math.hypot(m((b) => b.x) - own.x, m((b) => b.y) - own.y) < own.size * 0.15 && Math.abs(m((b) => turned(b.way - own.way))) < 0.5 ? own : null;
   }
   private bone(i: number): Bone | null {
-    const own = this.calm(i); if (own) return own; let a = i, b = i; const S = this.step; while (a > i - S * 3 && !this.at.has(a)) a--; while (b < i + S * 3 && !this.at.has(b)) b++;
-    const p = this.calm(a), q = this.calm(b); if (!p || !q) return null; const u = (i - a) / (b - a), m = (x: number, y: number) => x + (y - x) * u; return { x: m(p.x, q.x), y: m(p.y, q.y), way: p.way + turned(q.way - p.way) * u, size: m(p.size, q.size), seen: Math.min(p.seen, q.seen) };
+    let a = i, b = i, p = this.sane(i); if (p) return p; let q: Bone | null = null; const far = this.step * 3; while (!p && --a > i - far) p = this.sane(a); while (!q && ++b < i + far) q = this.sane(b); if (!p || !q) return null;
+    const u = (i - a) / (b - a), s = p, z = q, m = (f: (b: Bone) => number) => f(s) + (f(z) - f(s)) * u; return { x: m((b) => b.x), y: m((b) => b.y), way: s.way + turned(z.way - s.way) * u, size: m((b) => b.size), seen: Math.min(s.seen, z.seen) };
   }
   /** Where the marked frame is in picture `i` if it stayed on its bone, and how surely that bone shows. */
   spot(i: number): { q: Spot; seen: number; size: number } | null {

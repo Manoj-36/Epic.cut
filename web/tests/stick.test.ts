@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { type Bar, type Look, type Pic, bars } from '../src/ai/track/bar.ts';
-import { calm, guide, look, place, spotsOf, stickAt } from '../src/ai/track/stick.ts';
+import { type Bar, type Look, type Pic, bars, strip } from '../src/ai/track/bar.ts';
+import { calm, guide, handAt, heldBy, heldEnd, holdOf, look, place, spotsOf, stickAt } from '../src/ai/track/stick.ts';
 
 const W = 240, H = 426;
 /** Speckled ground, the same in every picture but shifted, with a pole on it whose ends are known. An arm lies across a piece of it when `arm` says so. */
@@ -30,6 +30,16 @@ describe('long thin things', () => {
     const l = calm(got, 1); let bad = 0, false_ = 0; l.forEach((b, k) => { const n = k * 5; if (away(n)) { if (b) false_++; } else if (!b || off(b, swing(n)) > 9) bad++; });
     expect(false_).toBeLessThanOrEqual(1); expect(bad).toBeLessThanOrEqual(2);
     const s = spotsOf(l, first, 1, [100, 80, 140, 300]); expect(s.lower[0]![1]).toBeGreaterThan(s.upper[0]![1]); expect(s.object[0]!.slice(2, 4)).toEqual([40, 220]);
+  });
+  it('finds the end above the hand that holds it, and does not go on without a hand', () => {
+    // An arm covers it from 31 to 59 below its top; what is found begins under the arm.
+    const run = (hand: boolean) => { const l = Array.from({ length: 16 }, (_, n) => { const p = swing(n * 2), u = [Math.cos(Math.atan2(p[3] - p[1], p[2] - p[0])), Math.sin(Math.atan2(p[3] - p[1], p[2] - p[0]))], b: Bar = { x0: p[0] + u[0] * 64, y0: p[1] + u[1] * 64, x1: p[2], y1: p[3], thick: 5, full: 1, score: 100, mean: [64, 44, 30] }, s = strip(draw(n * 2, p, true), b, false); return { s, hold: hand ? holdOf(s, 126, [{ x: p[0] + u[0] * 40, y: p[1] + u[1] * 40, size: 200 }]) : null }; }); return heldEnd(l, 1 / 15).map((e, n) => Math.hypot(e![0] - swing(n * 2)[0], e![1] - swing(n * 2)[1])); };
+    expect(run(true).filter((d) => d > 8).length).toBeLessThanOrEqual(1); expect(Math.min(...run(false))).toBeGreaterThan(55);
+  });
+  it('says which end is held', () => {
+    const b: Bar = { x0: 100, y0: 100, x1: 100, y1: 300, thick: 5, full: 1, score: 100, mean: [0, 0, 0] }, h = (x: number, y: number) => ({ x, y, size: 100 });
+    expect(handAt(b, h(104, 120))).toBeLessThan(1); expect(handAt(b, h(130, 120))).toBeGreaterThan(1);
+    expect(heldBy([{ b, h: [h(102, 110), h(20, 20)] }])).toBe(0); expect(heldBy([{ b, h: [h(98, 305)] }])).toBe(1); expect(heldBy([{ b, h: [h(100, 200)] }])).toBeNull(); expect(heldBy([{ b, h: [h(10, 10)] }])).toBeNull();
   });
   it('is not taken in by a thick or short mark', () => { expect(stickAt(draw(0, null), [60, 100], [70, 110])).toBeNull(); expect(stickAt(draw(0, null), [60, 100], [150, 300])).toBeNull(); });
 });

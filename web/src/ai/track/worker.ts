@@ -200,13 +200,13 @@ const track = async (m: Extract<ToTrack, { type: 'track' }>): Promise<{ found: F
     const whose = async (b: BodyTracker, p: Frame, far: (y: Body) => number): Promise<Body | null> => {
       let best: Body | null = null, off = 1, roi = b.roi; for (const d of (await b.find(p)).slice(0, 4)) { b.reset(); b.roi = d.roi; let y = await b.next(p, { dt, smooth: false }); y = (await b.next(p, { dt, smooth: false })) ?? y; const f = y ? far(y) : 1; if (f < off) { off = f; best = y; roi = b.roi; } } b.roi = roi; return best;
     };
-    // Is it on a person? Then its bone is followed too, from the mark to `end`. `part`: it has no outline of its own, such as a trunk.
-    const rider = async (q: { i: number; box: Box }, end: number, part: boolean): Promise<Ride | null> => {
+    // Is it on a person? Then its bone is followed too, from the mark to `end`.
+    const rider = async (q: { i: number; box: Box }, end: number): Promise<Ride | null> => {
       let b: BodyTracker; try { b = await wristTool(m.effort.side >= 720, m.id); } catch { return null; }
-      const pace = dt / m.effort.every, every = part ? m.effort.every : Math.max(m.effort.every, Math.round(0.066 / pace)), up = end >= q.i, use: number[] = []; for (let i = q.i; up ? i <= end : i >= end; i += up ? every : -every) use.push(i); if (use[use.length - 1] !== end) use.push(end); use.sort((x, y) => x - y);
+      const pace = dt / m.effort.every, every = Math.max(m.effort.every, Math.round(0.066 / pace)), up = end >= q.i, use: number[] = []; for (let i = q.i; up ? i <= end : i >= end; i += up ? every : -every) use.push(i); if (use[use.length - 1] !== end) use.push(end); use.sort((x, y) => x - y);
       const r = new Reader(v, { t: s.t, use }, m.effort.side), x = ((q.box[0] + q.box[2]) / 2) * r.k, y = ((q.box[1] + q.box[3]) / 2) * r.k; let ride: Ride | null = null, n = -1;
       for await (const p of up ? r.forward(q.i, end) : r.backward(end, q.i)) {
-        if (!ride) { const y0 = await whose(b, p, (y1) => boneAt(y1, x, y)?.off ?? 1); if (!y0) return null; n = boneAt(y0, x, y)!.n; ride = new Ride(boneOf(y0, n, r.k), q.box, every); ride.put(p.i, boneOf(y0, n, r.k)); total += use.length; continue; }
+        if (!ride) { const y0 = await whose(b, p, (y1) => boneAt(y1, x, y)?.off ?? 1); if (!y0) return null; n = boneAt(y0, x, y)!.n; ride = new Ride(n, boneOf(y0, n, r.k), q.box, every); ride.put(p.i, boneOf(y0, n, r.k)); total += use.length; continue; }
         const y1 = await b.next(p, { dt: dt * (every / m.effort.every), smooth: false }); if (y1) ride.put(p.i, boneOf(y1, n, r.k)); tick();
       }
       return ride;
@@ -215,8 +215,9 @@ const track = async (m: Extract<ToTrack, { type: 'track' }>): Promise<{ found: F
     const beyond = (g: Grid, [x0, y0, x1, y1]: Box) => { let all = 0, out = 0; const dx = (x1 - x0) * 0.15, dy = (y1 - y0) * 0.15; for (let j = 0, i = 0; j < g.n; j++) for (let k = 0; k < g.n; k++, i++) { if (g.v[i] < 0.5) continue; all++; const x = g.rect[0] + ((k + 0.5) / g.n) * g.rect[2], y = g.rect[1] + ((j + 0.5) / g.n) * g.rect[3]; if (x < x0 - dx || x > x1 + dx || y < y0 - dy || y > y1 + dy) out++; } return all ? out / all : 0; };
     const outlined = async (c: Cutter, k: number, here: { i: number; box: Box }[], a: number, e: number) => {
       const none = () => new Array<Spot | null>(e - a + 1).fill(null), l = none(), upper = none(), lower = none(), src = new Close(v, s.t), put = (x: Map<number, Spot | null>) => { for (const [i, q] of x) if (q) l[i - a] = q; }; let place: Rect = [0, 0, W, H];
-      const go = async (q: { i: number; box: Box }, end: number, fresh: boolean) => { const p = await picture(m.from, s.t[q.i]), mark = await c.mark(p.v, `f${q.i}`, frameTaps(q.box), null); if (await thin(q, end, mark, l, upper, lower, a)) return; const share = beyond(mark.grid, q.box), part = share > 0.45, ride = await rider(q, end, part); console.info('follow: outside the frame', share.toFixed(2), 'on a person', !!ride);
-        if (part && ride) { for (let i = q.i; ; i += end > q.i ? 1 : -1) { const x = ride.spot(i); if (x) l[i - a] = x.q; if (i === end) break; } return; }
+      const go = async (q: { i: number; box: Box }, end: number, fresh: boolean) => { const p = await picture(m.from, s.t[q.i]), mark = await c.mark(p.v, `f${q.i}`, frameTaps(q.box), null); if (await thin(q, end, mark, l, upper, lower, a)) return; const ride = await rider(q, end);
+        // A trunk or a thigh has no outline of its own: sooner or later all of the person is taken for it. Its bone alone says where it is.
+        if (ride && (ride.whole || beyond(mark.grid, q.box) > 0.45)) { for (let i = q.i; ; i += end > q.i ? 1 : -1) { const x = ride.spot(i); if (x) l[i - a] = x.q; if (i === end) break; } return; }
         await mark.learn(); c.forget(); c.begin(mark, fresh); place = mark.crop; const tips = new Map<number, [Spot, Spot]>(); const went = await followThing({ ride, tips, cutter: c, light: o, views: end > q.i ? src.forward(q.i, end) : src.backward(end, q.i, () => place), mark, box: q.box, W, H, end, every: step, side: near, place: (r) => { place = r; }, tick }); ride?.fill(went, Math.round(1.5 / (dt / m.effort.every))); put(went); const t0 = tips.get(q.i), up = t0 && t0[0][1] > t0[1][1] ? 1 : 0; for (const [i, x] of tips) { upper[i - a] = x[up]; lower[i - a] = x[1 - up]; } };
       if (here[0].i > a) await go(here[0], a, true);
       for (const [j, q] of here.entries()) await go(q, here[j + 1]?.i ?? e, !j);
