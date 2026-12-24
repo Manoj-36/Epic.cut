@@ -32,7 +32,14 @@ const Moment = ({ a, t }: { a: Asset; t: number }) => {
     let on = true; const show = (b: ImageBitmap) => { const cv = r.current; if (!on || !cv) return; cv.width = b.width; cv.height = b.height; cv.getContext('2d')!.drawImage(b, 0, 0); }, hit = kept.get(key);
     if (hit) { show(hit); return; }
     asked++; let waits = true; const done = () => { if (waits) { waits = false; asked--; } };
-    const wait = setTimeout(() => void player.remote.call<ImageBitmap | null>('frame', [a.id, at, 160]).then((b) => { if (!b) return; if (kept.size > 80) { const [k, old] = kept.entries().next().value!; kept.delete(k); old.close(); } kept.set(key, b); show(b); }, () => {}).finally(done), 90);
+    let wait = 0, tries = 0;
+    // A busy device may give nothing at first, then it is asked again.
+    const ask = () => void player.remote.call<ImageBitmap | null>('frame', [a.id, at, 160]).catch(() => null).then((b) => {
+      if (!b) { if (on && tries++ < 5) wait = window.setTimeout(ask, 400); else done(); return; }
+      if (kept.size > 80) { const [k, old] = kept.entries().next().value!; kept.delete(k); old.close(); }
+      kept.set(key, b); show(b); done();
+    });
+    wait = window.setTimeout(ask, 90);
     return () => { on = false; clearTimeout(wait); done(); };
   }, [a.id, at, key]);
   return <canvas ref={r} width={8} height={8} />;
