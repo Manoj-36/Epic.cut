@@ -12,6 +12,7 @@ import { CARE, shutter } from './smear.ts';
 import { Mixer, RATE } from './mixer.ts';
 import { Cutout } from './cutout.ts';
 import { allFonts, onFonts, loadOwnFont } from './fonts.ts';
+import { wantFont } from './morefonts.ts';
 import { wantFonts } from './standins.ts';
 import { readMatte } from './matte.ts';
 import { readCube } from '../core/grade.ts';
@@ -591,7 +592,7 @@ self.onmessage = async (ev: MessageEvent<ToWorker>) => {
       // The page sends clips it has not changed as their id. Keep the ones we have.
       const have = new Map(eng.project?.tracks.flatMap((t) => t.clips.map((c) => [c.id, c] as const)));
       for (const t of m.project.tracks) t.clips = (t.clips as (Clip | string)[]).flatMap((c) => (typeof c === 'string' ? have.get(c) ?? [] : c));
-      eng.project = m.project; compile(); for (const t of m.project.tracks) for (const c of t.clips) if (c.text) wantFonts(c.text.text); // before they are first seen
+      eng.project = m.project; compile(); for (const t of m.project.tracks) for (const c of t.clips) if (c.text) { wantFonts(c.text.text); wantFont(c.text.font); }; // before they are first seen
       if (m.project.tracks.some((k) => k.clips.some((c) => c.cutout))) void eng.needCutout()?.then(() => { if (!playing) void still(); }); if (!playing) void still(); break; }
     case 'size': view = { w: m.w, h: m.h }; if (!playing && eng.project) void still(); break;
     case 'seek': now = m.t; touched = performance.now(); if (!playing) void still(); break;

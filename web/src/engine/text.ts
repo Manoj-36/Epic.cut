@@ -6,6 +6,7 @@ import type { Pose } from '../core/geometry.ts';
 import { type By, type Look, OLD_LETTERS, along, entering, isPieceMove, partOf, reachOf, setOf, standing, turns } from '../core/pieces.ts';
 import { fromRight, hasRight, joined, letters, levels, shapes, visual } from '../core/script.ts';
 import { spokenAt, wordsOf } from '../core/words.ts';
+import { wantFont } from './morefonts.ts';
 import { STAND_INS, arrived, wantFonts } from './standins.ts';
 
 type Ctx = OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D;
@@ -50,7 +51,7 @@ const lay = (st: TextStyle, W: number, k: number, most = 1e9): TextLayout => {
   const em = st.size * k;
   exact(c); c.font = fontOf(st, em);
   const raw = (st.upper ? st.text.toLocaleUpperCase() : st.text) || ' ', sp = joined(raw) ? 0 : st.spacing * em; // joined writing is never pulled apart
-  wantFonts(raw);
+  wantFonts(raw); wantFont(st.font);
   if ('letterSpacing' in c) (c as { letterSpacing: string }).letterSpacing = `${sp}px`;
   const bp = st.bgOn ? em * 0.32 : em * 0.08;
   const maxW = Math.max(em, Math.min(most, W * k * 0.92 - (st.bgOn ? bp * 2 : 0)));

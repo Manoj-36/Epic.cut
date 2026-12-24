@@ -1,6 +1,6 @@
 // Captions are ordinary text clips with `caption: true`. These functions edit them as one list.
 import { type Clip, type Project, type TextStyle, DEFAULT_TEXT, clamp, clipEnd, findClip, newClip, newTrack } from '../../../core/model.ts';
-import { TEXT_PRESETS } from '../../../core/catalog.ts';
+import { HAS_KANNADA, TEXT_PRESETS } from '../../../core/catalog.ts';
 import { toSrt } from '../../../core/ops.ts';
 import { type Line, type Word, offsets, shiftWords, spread, tokens, wordsOf } from '../../../core/words.ts';
 
@@ -32,7 +32,7 @@ const styled = (p: Project, like?: Clip): Clip => {
 };
 
 /** Kannada needs a font that has it; the other styles' fonts do not. */
-const suit = (t: TextStyle) => { if (/[\u0c80-\u0cff]/.test(t.text) && !/Kannada|Baloo/.test(t.font)) t.font = t.weight > 600 ? 'Baloo Tamma 2' : 'Noto Sans Kannada'; };
+const suit = (t: TextStyle) => { if (/[\u0c80-\u0cff]/.test(t.text) && !HAS_KANNADA.test(t.font)) t.font = t.weight > 600 ? 'Baloo Tamma 2' : 'Noto Sans Kannada'; };
 
 /** Adds captions on their own track, in the style of the ones already there. Lines never overlap. */
 export const addCaps = (p: Project, lines: Line[]): string[] => {

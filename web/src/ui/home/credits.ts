@@ -24,6 +24,7 @@ export const CREDITS: { title: string; items: Credit[] }[] = [
   ] },
   { title: 'Fonts', items: [
     { name: 'Permanent Marker', by: 'Font Diner', use: 'Text', licence: APACHE, packs: ['@fontsource/permanent-marker'] },
-    { name: 'All other fonts that come with the app', by: 'their authors, by way of Fontsource', use: 'Text', licence: OFL, packs: ['@fontsource/*', '@fontsource-variable/*'] },
+    { name: 'Special Elite, Rock Salt', by: 'Astigmatic, Sideshow', use: 'Text', licence: APACHE },
+    { name: 'All other fonts that come with the app', by: 'their authors, by way of Fontsource; Junicode from its own repository', use: 'Text', licence: OFL, packs: ['@fontsource/*', '@fontsource-variable/*'] },
   ] },
 ];

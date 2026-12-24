@@ -237,13 +237,21 @@ export const SPEED_CURVES: { id: string; name: string; pts: [number, number][] }
   { id: 'stutter', name: 'Stutter', pts: [[0, 3], [0.12, 0.3], [0.24, 3], [0.36, 0.3], [0.48, 3], [0.6, 0.3], [0.72, 3], [1, 1]] },
 ];
 
+/** Fonts that have Kannada letters, by name. */
+export const HAS_KANNADA = /Kannada|Baloo|Kanadaka|Padyakke|Hubballi|Benne/;
 export const FONTS = [
   { id: 'Geist', name: 'Geist' }, { id: 'Poppins', name: 'Poppins' }, { id: 'Anton', name: 'Anton' }, { id: 'Bebas Neue', name: 'Bebas' },
   { id: 'Playfair Display', name: 'Playfair' }, { id: 'Pacifico', name: 'Pacifico' }, { id: 'Permanent Marker', name: 'Marker' },
   { id: 'Baloo Tamma 2', name: 'Baloo ಕನ್ನಡ' }, { id: 'Noto Sans Kannada', name: 'Noto ಕನ್ನಡ' },
+  { id: 'Anek Kannada', name: 'Anek ಕನ್ನಡ' }, { id: 'Anek Kannada Wide', name: 'Anek Wide ಕನ್ನಡ' }, { id: 'Padyakke Expanded One', name: 'Padyakke ಕನ್ನಡ' }, { id: 'Akaya Kanadaka', name: 'Akaya ಕನ್ನಡ' },
+  { id: 'Hubballi', name: 'Hubballi ಕನ್ನಡ' }, { id: 'Benne', name: 'Benne ಕನ್ನಡ' }, { id: 'Tiro Kannada', name: 'Tiro ಕನ್ನಡ' }, { id: 'Noto Serif Kannada', name: 'Noto Serif ಕನ್ನಡ' },
   { id: 'Oswald', name: 'Oswald' }, { id: 'Montserrat', name: 'Montserrat' }, { id: 'Archivo Black', name: 'Archivo' }, { id: 'Unbounded', name: 'Unbounded' },
   { id: 'Lilita One', name: 'Lilita' }, { id: 'Bangers', name: 'Bangers' }, { id: 'DM Serif Display', name: 'DM Serif' }, { id: 'Lora', name: 'Lora' }, { id: 'Cinzel', name: 'Cinzel' },
   { id: 'Dancing Script', name: 'Dancing' }, { id: 'Great Vibes', name: 'Vibes' }, { id: 'Caveat', name: 'Caveat' }, { id: 'JetBrains Mono', name: 'Mono' },
+  { id: 'League Gothic', name: 'League' }, { id: 'Big Shoulders Display', name: 'Shoulders' }, { id: 'Junicode', name: 'Junicode' }, { id: 'Absans', name: 'Absans' }, { id: 'Hanken Grotesk', name: 'Hanken' }, { id: 'Bricolage Grotesque', name: 'Bricolage' },
+  { id: 'Syne', name: 'Syne' }, { id: 'Dela Gothic One', name: 'Dela' }, { id: 'Michroma', name: 'Michroma' }, { id: 'Instrument Serif', name: 'Instrument' }, { id: 'Gloock', name: 'Gloock' }, { id: 'Bodoni Moda', name: 'Bodoni' }, { id: 'Fraunces', name: 'Fraunces' },
+  { id: 'Caprasimo', name: 'Caprasimo' }, { id: 'Shrikhand', name: 'Shrikhand' }, { id: 'Monoton', name: 'Monoton' }, { id: 'Bungee', name: 'Bungee' }, { id: 'Silkscreen', name: 'Silkscreen' }, { id: 'Pixelify Sans', name: 'Pixelify' }, { id: 'Press Start 2P', name: 'Arcade' },
+  { id: 'Space Mono', name: 'Space Mono' }, { id: 'Special Elite', name: 'Typewriter' }, { id: 'UnifrakturCook', name: 'Fraktur' }, { id: 'Mr Dafoe', name: 'Dafoe' }, { id: 'Sacramento', name: 'Sacramento' }, { id: 'Rock Salt', name: 'Rock Salt' }, { id: 'Rubik Glitch', name: 'Glitched' },
   { id: 'Noto Sans Tamil', name: 'Noto தமிழ்' }, { id: 'Noto Sans Telugu', name: 'Noto తెలుగు' }, { id: 'Noto Sans Malayalam', name: 'Noto മലയാളം' },
 ];
 

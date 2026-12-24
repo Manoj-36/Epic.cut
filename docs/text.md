@@ -23,7 +23,20 @@ A new move: one entry in `PIECE_IN` or `PIECE_LOOP` one `case` in `entering` or 
 - Lines with both directions follow a short form of the Unicode rules (`levels`, `visual`). Marks that force a direction are not supported. A paragraph starts at the side of its first letter.
 - `41-letters/whole` draws 16 scripts cut and uncut and compares the pictures.
 
+## Sharp edges
+
+A text is laid out once, at the project's size (`layoutText(st, project.width)`). `textLayer` in `compositor.ts` decides how it gets onto the picture:
+
+- **It stands still, or the picture is a single one (paused, a still):** it is painted at exactly the size, turn and place it is shown at, only the part inside the picture, and laid on point for point. With an effect, a mask or a blend that needs the whole block, this holds while it is not turned.
+- **It moves in one piece while playing or in an export:** one painting, up to twice as fine as shown (1.25 times on slow phones), is moved about. A growing text gets a new painting in steps of a quarter, not for every picture.
+
+Until 24 December it was painted at steps of half its size and stretched or shrunk into place between points: edges 40 to 50% wider than they need to be, 70 to 87% on texts scaled above 2. New texts also had a soft shadow, which looked like blur on bright videos; now they have none unless chosen.
+
+Test: `42-sharp-text`, edge width from 10 to 90% against the same words painted by a canvas straight at the final size. For a PC set to 125%: `EPIC_ARGS=--force-device-scale-factor=1.25`.
+
 ## Fonts
+
+The display fonts and further Kannada fonts are in `docs/fonts.md`.
 
 Bengali, Punjabi, Gujarati, Odia, Sinhala, Arabic, Hebrew, Thai, Lao, Khmer, Burmese, Cyrillic, Greek, Vietnamese and further Latin letters each have a Noto font (12 to 168 KB, `@fontsource-variable/noto-sans-*`, OFL-1.1). It is fetched when a text first needs it and kept by the service worker (`LATER` in `vite.config.ts`); without a network before that, the device's own font stands in. (Checked with the built app: used once, then reloaded without a network.) Kannada, Hindi, Tamil, Telugu and Malayalam come with the app. Chinese, Japanese and Korean use the device's font, because theirs are many megabytes.
 
