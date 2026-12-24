@@ -152,7 +152,7 @@ const twoTone = new Set(['halftone', 'duotone', 'letters', 'photocopy', 'hatch',
 /** Two colours that are not dark and light, with what they are until somebody changes them. */
 export const OWN_TONES: Record<string, [string, string]> = {
   eyeglow: ['#2f7bff', '#eaf6ff'], eyetrails: ['#ff5a2a', '#fff1c9'], eyestars: ['#ffb400', '#fff6c2'], eyefire: ['#ff3d0a', '#ffd34d'], eyeband: ['#ffb7c9', '#ffffff'], facelight: ['#ffd9a0', '#fff3dc'],
-  aura: ['#ff3fb4', '#3fd0ff'], chalkline: ['#fffaf0', '#ffffff'], livewire: ['#2f8bff', '#b45cff'], colourechoes: ['#ff2e63', '#22d3ee'], dotbody: ['#1c1233', '#ffd84a'], nightfigure: ['#1a1060', '#ff5fa8'], bodyscan: ['#5dffb0', '#06281c'],
+  aura: ['#ff3fb4', '#3fd0ff'], chalkline: ['#fffaf0', '#ffffff'], livewire: ['#2f8bff', '#b45cff'], colourechoes: ['#ff2e63', '#22d3ee'], dotbody: ['#3a10a8', '#ffd84a'], nightfigure: ['#1a1060', '#ff5fa8'], bodyscan: ['#5dffb0', '#06281c'],
   paperfigure: ['#d9482b', '#ffd9a8'], smoulder: ['#e8ecf6', '#6a5cff'], handlight: ['#ff9a1f', '#ff2fa0'], handsparks: ['#ff6a13', '#fff0b8'], copyfan: ['#ff3d7f', '#2fb8ff'],
 };
 export const effectSets = (id: string) => ({ speed: !!id && !still.has(id), size: size[id] as string | undefined, tones: twoTone.has(id) || (id in OWN_TONES && id !== 'chalkline'), one: id === 'chalkline' });

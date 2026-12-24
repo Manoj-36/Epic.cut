@@ -68,8 +68,8 @@ export const WORN_3 = [
   ['aura', 'neon', 'light streams off the outline of the person and changes colour'], ['chalkline', 'sketch', 'two trembling chalk lines are drawn round the person, seven drawings a second'], ['livewire', 'lightning', 'three sparks run round the person along the outline'],
   ['colourechoes', 'rainbowecho', 'flat coloured shadows of where the person just was, one behind the other'], ['dotbody', 'halftone', 'the person is printed in dots, the world stays'], ['greyworld', 'onecolour', 'the world is grey, the person in full colour'],
   ['nightfigure', 'aurora', 'the person is filled with stars and coloured mist, shaded like before'], ['bodyscan', 'scan', 'a line of light passes over the person and leaves a wire figure'], ['paperfigure', 'torn', 'the person cut from paper with a white rim and a shadow, on a print in two inks'],
-  ['smoulder', 'fog', 'smoke rises from the person'], ['handlight', 'lights', 'both hands draw with light'], ['handsparks', 'embers', 'sparks spray from both hands and fall'],
+  ['smoulder', 'fog', 'smoke rises from the person'], ['handlight', 'lights', 'both hands draw with light in the dusk, as in a long exposure'], ['handsparks', 'embers', 'sparks spray from both hands and fall'],
   ['sidebyside', 'echo', 'three copies step out to each side'], ['mirrortwin', 'mirror', 'one mirrored copy beside the person, the world stays whole'], ['copyring', 'kaleido', 'eight small copies turn round the person'],
   ['vanishing', 'nested', 'ever smaller copies go off into the distance'], ['crowd', 'wall', 'eighteen copies stand in three rows behind the person'], ['copyfan', 'echo', 'tinted copies open like a fan from the feet'],
-  ['strobecopies', 'echo', 'four earlier moments of the person stay and fade'], ['leftbehind', 'strobecopies', 'whole copies stay standing where the person was a second ago'],
+  ['strobecopies', 'echo', 'four earlier moments of the person stay and fade, as if lit by flashes in the dark'], ['leftbehind', 'strobecopies', 'whole copies stay standing where the person was a second ago'],
 ];
