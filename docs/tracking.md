@@ -55,7 +55,18 @@ The share of hand-checked moments where the followed place is within 5% of the p
 
 Other footage, for measuring only, not in the repo: three clips of the Nepali Sign Language videos (CC BY 4.0, Titung on Hugging Face), 58 moments; 120 photos of HaGRID (CC BY-SA 4.0, 30k sample by cj-mills). These clips were run outside the browser with the same code. Not measured: hands that touch or overlap on film, gloves, faces on film.
 
-An outline follows the whole thing the frame stands for: a frame around a trunk takes the whole person, so its middle sways with arms and legs. Small things held in front of the body get lost.
+**Things marked on the man with Object, 24 December** (same clip, one mark at 0.8 s, within 36 of 720 points):
+
+| | before | now | not placed | shown while hidden |
+| --- | --- | --- | --- | --- |
+| middle of the trunk | 72.5% | 87.5% | 1 of 40 | 0 of 1 |
+| head | 92.5% | 97.5% | 1 of 40 | 0 of 1 |
+| left hand | 77.1% | 91.4% | 3 of 35 | 2 of 6 |
+| right hand, holding the stick | 3.7% | 33.3% | 8 of 27 | 5 of 14 |
+
+*What the trunk's number means.* The list names the middle of the trunk, judged by eye in each picture; the app carries along the spot that was marked. At 0.8 s he is close to the camera and the frame lies a third of the way down his trunk; later the list marks a little lower than that, so nearly all that is left is one steady difference of 21 points, with 9 around it. Marked at each of the 40 moments in turn, the same bones give 97.5% in the middle (mean 95.9, worst 45, when only his shoulders show). The comparison was not changed: 87.5 is the number for the mark that has been used all along.
+
+The outline of a frame around a trunk takes the whole person sooner or later. The outline of a hand likes to run over onto the sleeve or the body; what is several times too large at once, or is found again away from the bone it had been on, is thrown away. A thing that leaves a hand just while its outline is lost is therefore not found again: mark it again. For the hands themselves, Hands is better.
 
 ### Sticks, poles, bats
 
@@ -69,7 +80,7 @@ His hiking clip, 33 moments checked by hand: 60.6% before, 90.9% now, typical di
 
 **The held end.** A sleeve or an elbow hides a stretch of the stick, and it goes on above the hand. So when a hand is near one end most of the time, what lies along the line beyond that end is read cell by cell (thin, seen from both sides, in the stick's own colours), and a piece after a gap counts if the hand is in the gap or below it and the piece does not reach far past the hand. One picture says little: the best way of that end through all pictures is chosen, beginning where the drawn frame ends. Without a hand nothing is bridged; grass and shade look like more stick too easily.
 
-**Measured.** The numbers were found on this same clip; `tests/stick.test.ts` checks it on made-up pictures with another pole.
+**Measured.** The held end: 79% of 33 moments within 48 of 720 points, 42% before; tuned on this clip. The numbers were found on this same clip; `tests/stick.test.ts` checks it on made-up pictures with another pole.
 
 Drawn hands (`track-hands.mp4`), through the whole app: 0.8 pixels typical, 15 at worst, also while the hands cross.
 
