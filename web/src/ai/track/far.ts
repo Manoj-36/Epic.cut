@@ -31,7 +31,7 @@ export const farRuntime = (make: () => Side, base: string, eyes = 1): { ort: Ort
     const lines = 'freeDimensionOverrides' in options ? see : rest, all = await Promise.all(lines.map((line) => line.ask({ type: 'open', base, bytes, options }))); let turn = 0;
     return { inputNames: all[0].inputs!, release: async () => end(), run: async (feeds: Record<string, Numbers>) => {
       const plain: Record<string, Part> = {}; for (const k in feeds) plain[k] = { type: feeds[k].type, data: feeds[k].data, dims: feeds[k].dims };
-      const k0 = turn++ % lines.length, r = await lines[k0].ask({ type: 'run', session: all[k0].session!, feeds: plain }), out: Record<string, Numbers> = {}; for (const k in r.out) out[k] = new Numbers(r.out[k].type, r.out[k].data, r.out[k].dims); return out;
+      /* The picture's own numbers (7 MB) are used once, so they are handed over and not copied. */ const k0 = turn++ % lines.length, r = await lines[k0].ask({ type: 'run', session: all[k0].session!, feeds: plain }, feeds.pixels ? [feeds.pixels.data.buffer as ArrayBuffer] : []), out: Record<string, Numbers> = {}; for (const k in r.out) out[k] = new Numbers(r.out[k].type, r.out[k].data, r.out[k].dims); return out;
     } };
   } };
   return { ort: { Tensor: Numbers, InferenceSession, apart: true } as unknown as Ort, end };
