@@ -86,15 +86,24 @@ const voices = (s: Script, seed: number): Float32Array[] => {
 };
 const clapSound = (s: Script, seed: number) => { const r = dice(seed + 5), x = new Float32Array(Math.ceil(s.len * SR) + 1); for (const c of s.claps) for (let i = 0, a = Math.floor(c * SR); i < SR * 0.06; i++) x[a + i] = (r() * 2 - 1) * Math.exp(-i / 180) * 0.95; return x; };
 export interface Heard extends Device { x: Float32Array; peaks: Uint8Array }
-/** What every device would have recorded. */
-export const record = (s: Script, ds: Device[], seed: number): Heard[] => {
+/**
+ * What every device would have recorded. `room`: a hard one, never used while building: every device colours the sound in
+ * its own way, turns quiet parts up by itself and bends loud ones, the walls send ten echoes instead of three, and people
+ * move while they talk, so that their sound comes up to 0.3 ms sooner or later.
+ */
+export const record = (s: Script, ds: Device[], seed: number, room = false): Heard[] => {
   const vs = voices(s, seed), cl = clapSound(s, seed);
   return ds.map((d, no) => {
     const r = dice(seed * 11 + no), x = new Float32Array(Math.floor(d.dur * SR)), near = d.name.startsWith('mic') ? 0.05 : 0.22;
     // Straight sound and three echoes from the walls.
-    const ways = vs.flatMap((v, w) => [[v, d.gain[w], d.late[w]], ...[0.011, 0.023, 0.041].map((q) => [v, d.gain[w] * near * (0.6 + r()), d.late[w] + q * (0.7 + 0.6 * r())])] as [Float32Array, number, number][]); ways.push([cl, 0.8, 0.004]);
-    for (const [v, g, late] of ways) for (let i = 0; i < x.length; i++) { const t = (d.at + (i / SR) * d.k - late) * SR; if (t < 0) continue; const j = t | 0, f = t - j; x[i] += g * (v[j] * (1 - f) + (v[j + 1] ?? 0) * f); }
+    const ways = vs.flatMap((v, w) => [[v, d.gain[w], d.late[w]], ...[0.011, 0.023, 0.041].map((q) => [v, d.gain[w] * near * (0.6 + r()), d.late[w] + q * (0.7 + 0.6 * r())]), ...(room ? Array.from({ length: 7 }, () => { const q = 0.03 + r() * 0.12; return [v, d.gain[w] * near * 1.6 * Math.exp(-q / 0.06) * (r() < 0.5 ? -1 : 1), d.late[w] + q]; }) : [])] as [Float32Array, number, number][]); ways.push([cl, 0.8, 0.004]);
+    const sway = ways.map(() => (room ? [0.0003 * r(), 20 + 60 * r(), r() * 6] : [0, 1, 0]));
+    for (const [n, [v, g, late]] of ways.entries()) for (let i = 0, e = 0; i < x.length; i++) { if (room && i % 160 === 0) { const [a, b, c] = sway[n]; e = a * Math.sin((i / SR / b) * 6.283 + c); } const t = (d.at + (i / SR) * d.k - late - e) * SR; if (t < 0) continue; const j = t | 0, f = t - j; x[i] += g * (v[j] * (1 - f) + (v[j + 1] ?? 0) * f); }
     let low = 0; for (let i = 0; i < x.length; i++) { low += 0.05 * (r() * 2 - 1 - low); x[i] = Math.max(-1, Math.min(1, x[i] + d.noise * (r() * 1.4 - 0.7 + low * 3))); }
+    if (room) { // its own colour, its own idea of loudness
+      const hi = 0.35 + 0.6 * r(), lo = 0.01 + 0.06 * r(), want = 0.12 + 0.1 * r(); let a = 0, b = 0, e = 0.05;
+      for (let i = 0; i < x.length; i++) { a += hi * (x[i] - a); b += lo * (a - b); const y = a - b; e += (Math.abs(y) - e) * (Math.abs(y) > e ? 0.002 : 0.00002); x[i] = Math.tanh((y * want) / Math.max(0.01, e)); }
+    }
     const p = new Peaks(SR); p.push(x, x);
     return { ...d, x, peaks: Uint8Array.from(p.peaks) };
   });
