@@ -205,7 +205,7 @@ export class TextStudy {
     for (const span of printSpans(sights, fine)) looks.push(...await readPrint(span, fine, async (t) => {
       stop(); const p = await this.alone(() => more(t + 0.002, sharp)); if (!p) return []; const f = frameOf(p, t), { lines } = await nets.find(f, f.w, 0, f.h);
       return Promise.all(lines.filter((l) => l.h > f.w * 0.01 && l.h < f.w * 0.055 && l.w > l.h * 2).map(async (l) => { const said = await Promise.all([1.25, 1.6].map((k) => seen(f, l, k, 2600))); return { at: { t, x: l.cx / f.w, y: l.cy / f.w, w: l.w / f.w, h: l.h / f.w, a: l.a, text: said[1].text, conf: said[1].conf }, said }; }));
-    }, (q) => spell(q), (q) => D.known(q)));
+    }, (q) => spell(q), (q) => D.known(q), (q) => D.prose(q)));
     const prints = settlePrint(looks);
     // A paragraph is there as long as tiny letters stand in its place, also while they are too faint or too covered to be read.
     for (const p of prints) for (const dir of [-1, 1]) for (let edge = dir < 0 ? p.from : p.to; ;) { const t = edge + dir * (fine * 1.01), here = sights.filter((q) => Math.abs(q.t - t) < fine * 0.75 && q.h < p.pitch * 1.4 && Math.abs(q.x - p.x) < p.w / 2 && Math.abs(q.y - p.y) < p.h / 2); if (here.length < Math.max(2, p.lines.length * 0.4) || t < 0 || t > this.o.duration) break; edge = t; if (dir < 0) p.from = t; else p.to = t; }
@@ -268,6 +268,7 @@ export class TextStudy {
       const mate = led.get(g), s = mate ? null : await this.understand(t, reader, [], at.slice(0, 1)).catch(() => null), x = g.best[0], good = !!s && (block ? s.read.conf > 0.5 : kin(s.read.text, g.text) > 0.6), up = PW / w;
       let text = g.text; if (good && !block && (plain(s.read.text) === plain(text) ? D.known(s.read.text) >= D.known(text) : s.read.conf > g.conf && D.known(s.read.text) > D.known(text))) text = s.read.text;
       const big = text.replace(/[^\p{L}]/gu, ''), upper = big.length > 1 && big === big.toUpperCase(); let style: Partial<TextStyle>;
+      if (good && this.o.log) { const L = s.look, bx = inkBox(L.letters, L.w, L.h, 0.5)!; let area = 0, rim = 0; for (let yy = bx[1]; yy < bx[3]; yy++) for (let xx = bx[0]; xx < bx[2]; xx++) { const i = yy * L.w + xx; if (L.letters[i] < 0.5) continue; area++; if (L.letters[i - 1] < 0.5 || L.letters[i + 1] < 0.5 || L.letters[i - L.w] < 0.5 || L.letters[i + L.w] < 0.5) rim++; } const pl = plainLook(cut(G[at[0]], { ...b, w: b.w * (1 + (2 * PAD * b.h) / (ROWS * b.w)), h: b.h * (1 + (2 * PAD) / ROWS) }, Math.min(1100, Math.round((b.w * ROWS) / b.h) + 2 * PAD), ROWS + 2 * PAD), PAD); this.o.log('kept', [g.text, g.from, s.font.font, s.font.weight, +s.font.fit.toFixed(2), +(area / Math.max(1, rim) * 2 / (bx[3] - bx[1])).toFixed(3), bx[3] - bx[1], hex(...L.tint), heftOf(g.text, L), pl && heftOf(g.text, pl), pl && hex(...pl.tint)]); }
       if (good) { style = { ...DEFAULT_TEXT, ...styleOf(s.look, s.font, s.px * up, upper), text }; if (s.look.edge && gapOf(s.look.edge, this.ground(s)) < 60) { style.stroke = 0; } if (g.to - g.from < 1.5) style.shadow = 0; }
       else if (mate) { style = { ...mate.style, text, size: Math.round(x.h * PW * 0.72) }; }
       else {
