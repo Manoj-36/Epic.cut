@@ -1,0 +1,18 @@
+    Safari did not start: fetch failed
+    Safari did not start: : session not created Could not create a session: The session timed out while connecting to a Safari instance. The following asynchronous operation timed out: Finding or launching a compatible remote Safari and waiting for its RWIApplication to appear.
+    Safari did not start: : session not created Could not create a session: The session timed out while connecting to a Safari instance. The following asynchronous operation timed out: Finding or launching a compatible remote Safari and waiting for its RWIApplication to appear.
+    Safari did not start: : session not created Could not create a session: The session timed out while connecting to a Safari instance. The following asynchronous operation timed out: Finding or launching a compatible remote Safari and waiting for its RWIApplication to appear.
+file:///Users/runner/work/Epic.cut/Epic.cut/web/tests/phones/phone.mjs:44
+  const call = async (m, p, b) => { const r = await fetch(D + p, { method: m, headers: { 'content-type': 'application/json' }, ...(b ? { body: JSON.stringify(b) } : {}) }), j = await r.json().catch(() => ({})); if (!r.ok || j.value?.error) throw new Error(`${p.split('/').slice(3).join('/')}: ${j.value?.error ?? r.status} ${j.value?.message ?? ''}`.slice(0, 500)); return j.value; };
+                                                                                                                                                                                                                                                      ^
+
+Error: : session not created Could not create a session: The session timed out while connecting to a Safari instance. The following asynchronous operation timed out: Finding or launching a compatible remote Safari and waiting for its RWIApplication to appear.
+    at call (file:///Users/runner/work/Epic.cut/Epic.cut/web/tests/phones/phone.mjs:44:247)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async begin (file:///Users/runner/work/Epic.cut/Epic.cut/web/tests/phones/phone.mjs:46:86)
+    at async ios (file:///Users/runner/work/Epic.cut/Epic.cut/web/tests/phones/phone.mjs:47:3)
+    at async Module.phone (file:///Users/runner/work/Epic.cut/Epic.cut/web/tests/phones/phone.mjs:74:43)
+    at async start (file:///Users/runner/work/Epic.cut/Epic.cut/web/tests/e2e/lib.mjs:104:63)
+    at async file:///Users/runner/work/Epic.cut/Epic.cut/web/tests/e2e/run.mjs:19:13
+
+Node.js v22.24.0
