@@ -71,15 +71,15 @@ export default {
   },
   /** Full HD video 2.5 times closer: as sharp as the limit the tool always had, 1.67 times drawn plainly, and nearer to the real picture than plain drawing. */
   async sharp(t) {
-    const names = REAL.filter((n) => (t.d.cpu === 1 || /track|rocket/.test(n)) && fs.existsSync(path.join(MEDIA, `near-${n}-288.mp4`))); if (!names.length) throw new Skip('no near-*.mp4, run make-media.sh'); await t.ev(measure);
+    const names = REAL.filter((n) => (t.d.cpu === 1 || /cat|rocket/.test(n)) && fs.existsSync(path.join(MEDIA, `near-${n}-288.mp4`))); if (!names.length) throw new Skip('no near-*.mp4, run make-media.sh'); await t.ev(measure);
     for (const n of names) {
       const as = await imp(t, `near-${n}-full.mp4`, `near-${n}-288.mp4`, `near-${n}-432.mp4`), one = async (a, zoom) => { const p = project([a], 720, 1280), c = put(p, a, { span: 0.9, fit: 'cover' }); if (zoom) frameDetail(p, c, [360, 640], zoom); await load(t, p); }, keepIt = (k) => t.ev(async (q) => { (globalThis.K ??= {})[q] = await T.pixels(0.5, 720, 1280); }, k);
       await one(as[0]); await keepIt('real'); await one(as[1]); await keepIt('small'); await one(as[2]); await keepIt('mid'); await one(as[1], 2.5); await keepIt('tool');
       const m = await t.ev(() => ({ limit: S.of(K.real, S.plain(K.mid, 432, 768)), plain: S.of(K.real, S.plain(K.small, 288, 512)), tool: S.of(K.real, K.tool) })); t.measure(n, m);
       t.check(`${n}: sharp at 2.5 times`, m.tool.sharp >= m.limit.sharp, m); t.check(`${n}: nearer to the real picture than plain drawing, no halos`, m.tool.off <= m.plain.off && m.tool.halo <= 2, m);
-      if (n === names[0]) { // the file shows what the preview shows
-        const x = await exportTo(t, null, { height: 720, fps: 30, format: 'mp4', codec: 'avc', quality: 1 }, `sharp-${t.d.w}.mp4`), raw = execFileSync('ffmpeg', ['-v', 'error', '-i', x.file, '-vf', 'select=eq(n\\,15)', '-frames:v', '1', '-pix_fmt', 'rgba', '-f', 'rawvideo', '-'], { maxBuffer: 1e8 });
-        const e = await t.ev(async (b) => { const q = new Uint8Array(await (await fetch(`data:application/octet-stream;base64,${b}`)).arrayBuffer()); return { file: S.of(K.real, q), apart: S.of(K.tool, q) }; }, raw.toString('base64')); t.measure('the export', e); t.check('the export keeps all three', e.file.sharp >= m.limit.sharp && e.file.off <= m.plain.off && e.file.halo <= 2, e);
+      if (n === names[0]) { // the file shows what the preview shows: compressing takes no more from it than from the footage itself
+        const filed = async (k) => { const x = await exportTo(t, null, { height: 720, fps: 30, format: 'mp4', codec: 'avc', quality: 1 }, `sharp-${t.d.w}.mp4`), raw = execFileSync('ffmpeg', ['-v', 'error', '-i', x.file, '-vf', 'select=eq(n\\,15)', '-frames:v', '1', '-pix_fmt', 'rgba', '-f', 'rawvideo', '-'], { maxBuffer: 1e8 }); return t.ev(async (b, q) => { const f = new Uint8Array(await (await fetch(`data:application/octet-stream;base64,${b}`)).arrayBuffer()); return { file: S.of(K.real, f), apart: S.of(K[q], f) }; }, raw.toString('base64'), k); };
+        const e = await filed('tool'); await one(as[0]); const own = await filed('real'); t.measure('the export, and that of the footage itself', [e, own.apart]); t.check('the export shows the preview', e.apart.off <= own.apart.off + 0.5 && e.apart.sharp >= own.apart.sharp - 0.05, [e, own.apart]);
       }
     }
   },

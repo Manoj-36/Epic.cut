@@ -8,7 +8,7 @@ export const NEAR = [1.15, 1.45] as const;
 export const nearness = (grown: number) => { const x = Math.min(1, Math.max(0, (grown - NEAR[0]) / (NEAR[1] - NEAR[0]))); return x * x * (3 - 2 * x); };
 /** How much steeper, by how far apart the four points are: faint edges need more, strong ones, as in grass and gravel, would drift away
  *  from the real picture with more, and what is fainter than the noise of a camera is left. Measured on real clips (docs/effects-from-videos.md). */
-const STEEP = '(.35+1.5*exp(-g/.118)*(1.-exp(-g*g*1810.)))';
+const STEEP = '(.32+1.5*exp(-g/.118)*(1.-exp(-g*g*1810.)))';
 
 const near = `uniform float u_near;
 vec4 nearRead(sampler2D t,ivec2 p,ivec2 m){ return texelFetch(t,clamp(p,ivec2(0),m),0); }
