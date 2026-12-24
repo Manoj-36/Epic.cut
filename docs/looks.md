@@ -157,6 +157,20 @@ The score of a group is the share that passes. `web/tests/e2e/scenarios/36-worn.
 
 How point 2 is worked out for the body, on a drawn figure whose outline is known everywhere (`tests/track/figure.mjs`): an effect that fills or keeps the person must change (or keep) the same pixels as the true outline, counted as overlap; an effect on the line must show a change within 3% of the picture's height of at least 90% of the outline's length, and at least 90% of all it changes must lie within 12% of it (light, smoke and shadows reach out). Grey world makes the colours of the person a little stronger on purpose: there up to 14 of 255 inside the outline are allowed. This was fixed before the first measurement too.
 
+### Score, 25 December
+
+| Group | Passes all seven |
+| --- | --- |
+| Eyes and face | **10 of 10** |
+| Body, hands included | **12 of 12** |
+| Clones | **8 of 8** |
+
+Measured on made-up footage whose truth is known and on public test pictures, as a strong device, a weak one and an iPhone, all on one computer. **Not on his videos and not on a real phone.** Point 6 was judged by the one who made them.
+
+Cost on the weak device at 1280 by 720 on a quiet machine, preview / full, in processor milliseconds on top of the plain picture (limits 640 / 1100): eyestars 555/493, leftbehind 558/395, facelight 550/489, facefocus 548/474, colourechoes 531/494, sidebyside 506/546, eyedive 495/386, dotbody 490/481, eyeglow 483/454, strobecopies 465/443, paperfigure 461/994, facelock 438/431, smoulder 381/775, livewire 328/735, bodyscan 324/364, nightfigure 311/689, crowd 309/890, eyeband 300/496, aura 298/901, mirrortwin 294/331, chalkline 293/580, bigeyes 288/271, greyworld 274/284, handsparks 266/951, eyetrails 239/504, copyring 229/694, copyfan 199/506, handlight 184/594, vanishing 124/266, eyefire 113/350.
+
+Smoulder, Fan of copies, Crowd of one and Vanishing line were over a limit at first. Copies are now laid from the front to the back and stop where nothing shows through; a copy that cannot reach a point is not read there. The same numbers on a busy machine come out up to twice as high, so compare only runs on a quiet one.
+
 ### How they work
 
 - **Choosing one.** It goes on the chosen clip, or on the video under the playhead. If the clip does not know its face, hands or outline yet, `putOn` runs Follow or Cut out once, says so on the stage with the percentage and Stop, and then sets the effect and what was found in one step to undo. Tapping other effects of the same kind meanwhile only changes which one is put on. Nobody found, or stopped: nothing is changed.

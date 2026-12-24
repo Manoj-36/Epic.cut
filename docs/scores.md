@@ -41,6 +41,7 @@ The rule for every feature: tested on one of the owner's own videos, **90% is th
 | New picture animations, first batch | **100**: 15 of 15 | the same | |
 | New text animations, first batch | **93**: 13 of 14. Below: Echo rows, whose outlines run through the words for a moment | the same | |
 | Effects and transitions from three explaining videos (24 December, 34 looks) | every one **90 or more**: 28 at 100, Close-up box, Close-up dash and Colour frame 91, Detail boxes and Row of details 92, Melting side 90 ([list and rule](effects-from-videos.md)) | made-up projects with public test pictures and a drawn figure, as a strong device and an iPhone | Tell which look cheap |
+| Effects on the eyes and face, on the body, clones | **100**: 10 of 10, 12 of 12, 8 of 8 pass all seven points of [the rule](looks.md#the-third-batch-effects-that-sit-on-somebody) | made-up footage with a known truth and public pictures, **not his videos**; strong device, weak one, iPhone | Somebody turning, two people, a hand before the face |
 | Close-up of a clip | **93** | the same | Close-up on a face, then look whether it stays sharp |
 | Match the shots, two or a run | **100** | drawn figure and public pictures with a known place | Three shots of one person from different distances |
 | 3D space, made-up walk | **100** of the pictures within 6 of 720 points | a walk through a drawn scene with a known camera, as a strong device and an iPhone ([how](3d-space.md)) | |
