@@ -1,12 +1,11 @@
 // Putting an effect on somebody: finds the face, the hands or the outline first when the clip does not know them yet, once,
 // then sets both in one step. When nobody is there, or it is stopped, nothing is changed.
-import { type Found, pathOf, pickSide } from '../../core/follow.ts';
 import { type Clip, type Taps, assetOf, findClip, isTimed, mainTrack } from '../../core/model.ts';
-import { type Need, type Worn, lacks, needOf, stretches } from '../../core/wear.ts';
+import { type Need, type Worn, lacks, needOf, wornFrom } from '../../core/wear.ts';
 import { EFFECTS } from '../../core/catalog.ts';
 import { edit, get, player, settle, toast } from '../store.ts';
 import { cutByItself } from './cutting.ts';
-import { type Result, ask, canFollow, clipNow, covers, footage, follow, put, resultOf, trackState, under } from './track.ts';
+import { ask, canFollow, clipNow, covers, footage, follow, put, resultOf, trackState, under } from './track.ts';
 import { setEffect } from '../panels/fx/set.ts';
 
 export const FINDING: Record<Need, string> = { face: 'Finding the face first, once for this clip', hands: 'Finding the hands first, once for this clip', cut: 'Finding the person first, once for this clip' };
@@ -17,13 +16,6 @@ const can = (c: Clip | null | undefined, n: Need): c is Clip => { if (!c || c.of
 export const wearer = (id: string, chosen: Clip | null | undefined): Clip | null => { const n = needOf(id); if (!n) return null; if (can(chosen, n)) return chosen; const t = player.now(), u = under(get().project, t); if (can(u, n)) return u; const m = mainTrack(get().project).clips.find((c) => t >= c.start && t < c.start + c.dur); return can(m, n) ? m : null; };
 export const wantsClip = (id: string) => `“${EFFECTS.find((e) => e.id === id)?.name}” needs ${NEEDS[needOf(id)!]}. Put the playhead on one.`;
 
-/** The places found by a run, as the clip keeps them. Both hands are followed at once. */
-export const wornFrom = (f: Found, r: Pick<Result, 'picks'>, W: number, H: number): Worn => {
-  const w: Worn = { from: f.t[0] ?? 0, to: f.t.at(-1) ?? 0 }, line = (picks: Result['picks'], part: string) => { const l = stretches(pathOf(f, picks, part), W, H); return l.length ? l : undefined; };
-  if (f.what === 'hands') { const l = line(pickSide(f, 'left'), 'hand'), q = line(pickSide(f, 'right'), 'hand'), any = l || q ? undefined : line(r.picks, 'hand'); if (l || any) w.left = l ?? any; if (q) w.right = q; }
-  else { w.eyes = line(r.picks, 'eyes'); w.face = line(r.picks, 'face'); if (!w.eyes || !w.face) { delete w.eyes; delete w.face; } }
-  return w;
-};
 const some = (w: Worn) => !!(w.eyes || w.left || w.right);
 
 let wish = 0;

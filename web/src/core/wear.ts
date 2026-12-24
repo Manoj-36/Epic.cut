@@ -1,6 +1,6 @@
 // Effects that sit on somebody: what each of them has to know about the clip, and the small record of places it reads.
 // The places are kept in seconds of the file and shares of its picture, so trims, cuts, speed, crop and mirroring need no new look.
-import { type Path, type Spot, bridge } from './follow.ts';
+import { type Found, type Path, type Pick as Chosen, type Spot, bridge, pathOf, pickSide } from './follow.ts';
 import { type Clip, clamp, sourceTime } from './model.ts';
 
 export type Need = 'face' | 'hands' | 'cut';
@@ -31,23 +31,31 @@ export const stretches = (path: Path, W: number, H: number): Stretch[] => {
     // Turns go on past half a circle instead of jumping back.
     const q: Spot[] = []; for (let j = a; j <= b; j++) { const v = [...s[j]!] as Spot, l = q.at(-1)?.[4]; if (l !== undefined) { while (v[4] - l > Math.PI) v[4] -= 2 * Math.PI; while (v[4] - l < -Math.PI) v[4] += 2 * Math.PI; } q.push(v); }
     const inn = a > 0 && !shot.has(a), end = b < n - 1 && !shot.has(b + 1), t = (j: number) => path.t[a + j], show = (j: number) => clamp(Math.min(inn ? (t(j) - t(0)) / FADE : 1, end ? (t(q.length - 1) - t(j)) / FADE : 1), 0, 1);
-    const tol = Math.min(W, H) * 0.0015, keep = new Set<number>([0, q.length - 1]), todo: [number, number][] = [[0, q.length - 1]]; for (let j = 1; j < q.length - 1; j++) if (show(j) < 1) { keep.add(j); keep.add(j + 1); }
+    const tol = Math.min(W, H) * 0.0015, keep = new Set<number>([0, q.length - 1]), todo: [number, number][] = [[0, q.length - 1]]; for (let j = 1; j < q.length - 1; j++) if (show(j) < 1) { keep.add(j - 1); keep.add(j); keep.add(j + 1); }
     while (todo.length) {
       const [x, y] = todo.pop()!; let worst = 1, at = -1;
       for (let j = x + 1; j < y; j++) { const u = (t(j) - t(x)) / (t(y) - t(x)), e = (k: number) => q[j][k] - q[x][k] - (q[y][k] - q[x][k]) * u, d = Math.hypot(e(0), e(1), e(2) / 2, e(3) / 2, e(4) * q[j][2] / 2) / tol; if (d > worst) { worst = d; at = j; } }
       if (at >= 0) { keep.add(at); todo.push([x, at], [at, y]); }
     }
-    out.push([...keep].sort((x, y) => x - y).flatMap((j) => [Math.round(t(j) * 1e3) / 1e3, round(q[j][0] / W), round(q[j][1] / H), round(q[j][2] / W), round(q[j][3] / W), round(q[j][4]), round(show(j))]));
+    out.push([...keep].sort((x, y) => x - y).flatMap((j) => [Math.round(t(j) * 1e5) / 1e5, round(q[j][0] / W), round(q[j][1] / H), round(q[j][2] / W), round(q[j][3] / W), round(q[j][4]), round(show(j))]));
   }
   return out;
+};
+/** The places found by a run, as the clip keeps them. Both hands are followed at once. */
+export const wornFrom = (f: Found, r: { picks: Chosen[] }, W: number, H: number): Worn => {
+  const w: Worn = { from: f.t[0] ?? 0, to: f.t.at(-1) ?? 0 }, line = (picks: Chosen[], part: string) => { const l = stretches(pathOf(f, picks, part), W, H); return l.length ? l : undefined; };
+  if (f.what === 'hands') { const l = line(pickSide(f, 'left'), 'hand'), q = line(pickSide(f, 'right'), 'hand'), any = l || q ? undefined : line(r.picks, 'hand'); if (l || any) w.left = l ?? any; if (q) w.right = q; }
+  else { w.eyes = line(r.picks, 'eyes'); w.face = line(r.picks, 'face'); if (!w.eyes || !w.face) { delete w.eyes; delete w.face; } }
+  return w;
 };
 export interface At { x: number; y: number; w: number; h: number; r: number; on: number } // x and y in shares of width and height, w and h both in shares of the width
 /** Where it is at a moment of the file, or null. The ends hold for a fifth of a second, for pictures between two looks. */
 export const wornAt = (l: Stretch[] | undefined, t: number): At | null => {
-  if (!l) return null; let best: Stretch | null = null, off = 0.2;
-  for (const s of l) { const d = Math.max(s[0] - t, t - s[s.length - ROW], 0); if (d < off) { off = d; best = s; if (!d) break; } } if (!best) return null;
+  if (!l) return null; let best: Stretch | undefined, held: Stretch | undefined, soon: Stretch | undefined;
+  for (const s of l) { const a = s[0], b = s[s.length - ROW]; if (t >= a - 1e-3 && t <= b + 1e-3) { best = s; break; } if (t > b && t - b < 0.2) held = s; if (t < a && a - t < 0.2) soon ??= s; }
+  best ??= held && soon ? (t - held[held.length - ROW] < 0.05 ? held : soon) : held ?? soon; if (!best) return null; // a picture stays until the next one, so before a cut the last place counts
   const n = best.length / ROW; let i = 0, hi = n - 1; while (i < hi) { const m = (i + hi + 1) >> 1; if (best[m * ROW] <= t) i = m; else hi = m - 1; }
-  const j = Math.min(i + 1, n - 1), a = i * ROW, b = j * ROW, u = i === j ? 0 : clamp((t - best[a]) / (best[b] - best[a] || 1), 0, 1), v = (k: number) => best![a + k] + (best![b + k] - best![a + k]) * u;
+  const j = Math.min(i + 1, n - 1), a = i * ROW, b = j * ROW, u = i === j ? 0 : clamp((t - best[a]) / (best[b] - best[a] || 1), 0, 1), v = (k: number) => best[a + k] + (best[b + k] - best[a + k]) * u;
   return { x: v(1), y: v(2), w: v(3), h: v(4), r: v(5), on: v(6) };
 };
 

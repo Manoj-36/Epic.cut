@@ -3,11 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { ALSO, EFFECTS } from '../src/core/catalog.ts';
 import type { Path, Spot } from '../src/core/follow.ts';
 import { newClip, sourceTime } from '../src/core/model.ts';
-import { BODY_FX, CLONE_FX, FACE_FX, HAND_FX, KEEPS, ROW, TRAIL, lacks, lies, livecut, needOf, stretches, wornAt } from '../src/core/wear.ts';
+import { BODY_FX, CLONE_FX, FACE_FX, HAND_FX, KEEPS, ROW, TRAIL, lacks, lies, livecut, needOf, stretches, wornAt, wornFrom } from '../src/core/wear.ts';
 import { WORN } from '../src/engine/shaders.worn.ts';
 import { FX, fxSource } from '../src/engine/shaders.ts';
 import { understand } from '../src/ai/commands/understand.ts';
-import { wornFrom } from '../src/ui/track/wear.ts';
 import { WORN_3 } from './fresh.ts';
 
 const W = 720, H = 1280, all = [...FACE_FX, ...HAND_FX, ...BODY_FX, ...CLONE_FX];
@@ -36,6 +35,10 @@ describe('effects on somebody', () => {
     const c = newClip('video', { assetId: 'a', in: 2, span: 3, dur: 3, effect: 'eyeglow' }); expect(lacks(c)).toBe('face'); expect(lacks(c, 'blur')).toBeNull(); expect(lacks(c, 'aura')).toBe('cut'); expect(lacks(c, 'handlight')).toBe('hands');
     c.worn = { from: 2, to: 5, eyes: [[2, 0.5, 0.5, 0.1, 0.1, 0, 1]] }; expect(lacks(c)).toBeNull(); expect(lacks(c, 'handsparks')).toBe('hands'); c.span = 5; expect(lacks(c)).toBe('face'); expect(sourceTime(c, 0)).toBe(2);
     c.effect = 'crowd'; expect(livecut(c)).toBe(false); c.quickCut = true; expect(livecut(c)).toBe(true); expect(lacks(c)).toBeNull(); c.matte = 'x'; expect(livecut(c)).toBe(false); c.effect = 'blur'; delete c.matte; expect(livecut(c)).toBe(false); expect(lacks(newClip('fx', { effect: 'aura' }))).toBeNull();
+  });
+  it('typed orders find them by name and by everyday words', () => {
+    const F = { clips: 3, sel: 'video' as const, music: false, captions: false, text: false } as never, say = { 'add glowing eyes': 'eyeglow', 'add the lit eyes effect': 'eyeglow', 'add light trails from the eyes': 'eyetrails', 'add stars in the eyes effect': 'eyestars', 'add the flame eyes effect': 'eyefire', 'add big eyes': 'bigeyes', 'add the zoom into the eye effect': 'eyedive', 'add face spotlight effect': 'facelight', 'add body glow': 'aura', 'add electric outline': 'livewire', 'add the chalk outline effect': 'chalkline', 'add galaxy body': 'nightfigure', 'add the light painting effect': 'handlight', 'add sparks from hands': 'handsparks', 'add the clone effect': 'sidebyside', 'add mirror twin': 'mirrortwin', 'add clones in a circle': 'copyring', 'add the crowd of one effect': 'crowd', 'add frozen clones': 'leftbehind', 'add the strobe trail effect': 'strobecopies' };
+    const wrong = Object.entries(say).map(([s, id]) => { const p = understand(s, F), o = p.steps[0]?.op; return o?.do === 'effect' && o.id === id ? '' : `${s}: ${JSON.stringify(o ?? p.ask)}`.slice(0, 200); }).filter(Boolean); expect(wrong).toEqual([]);
   });
   it('makes a record from a run, both hands at once', () => {
     const s = walk(30).s, t = walk(30).t, f = { what: 'hands' as const, t, shots: [0], people: [{ shot: 0, from: 0, side: 'left' as const, parts: { hand: s } }, { shot: 0, from: 0, side: 'right' as const, parts: { hand: s } }] };
