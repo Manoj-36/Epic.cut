@@ -47,9 +47,9 @@ export const Templates = () => {
   return (
     <div className="fx fx-templates">
       {filling && <Fill />}
-      <Section title="Copy an edit"><p className="fx-small">Show a video you like, add your own shots, get the same edit.</p><div className="fx-acts"><Btn icon="copy" onClick={openCopy}>Copy an edit step by step</Btn></div></Section>
-      <Section title="Make a template from a video"><p className="fx-small">Choose a finished video. You get its edit, ready for your own clips.</p>{!copying && <Maker />}</Section>
-      <Section title="Templates">
+      <Section title="Match edit"><p className="fx-small">Pick a video you love and add your own clips. The whole edit is done for you.</p><div className="fx-acts"><Btn icon="copy" onClick={openCopy}>Match an edit step by step</Btn></div></Section>
+      <Section title="Create a template"><p className="fx-small">Choose a finished video. You get its edit, ready for your own clips.</p>{!copying && <Maker />}</Section>
+      <Section title="Use a template">
         <div className="fx-chips"><Chips value={group} onChange={(g) => { setGroup(g); setOpen(null); }} items={[{ id: 'all', name: 'All' }, { id: 'mine', name: `Mine${mine.length ? ` ${mine.length}` : ''}` }, ...groups.map((g) => ({ id: g, name: g }))]} /></div>
         {open && <Detail key={open.id} t={open} own={mine.some((t) => t.id === open.id)} onUse={() => { void layOut(open); setOpen(null); }} onClose={() => setOpen(null)} />}
         <div className="grid fx-grid-tpl">{list.map((t) => <Card key={t.id} t={t} on={t.id === open?.id} onClick={() => setOpen(t.id === open?.id ? null : t)} />)}</div>

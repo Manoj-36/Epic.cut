@@ -15,8 +15,8 @@ export interface Paint {
 }
 /** The same colours as in theme.css: a canvas cannot read them from there cheaply. */
 export const C = {
-  bg: '#171717', row: '#1e1e1e', rowMain: '#232323', ink: '#f2f2f2', dim: '#b5b5b5', faint: '#979797', line: 'rgba(255,255,255,.09)', hot: '#ff6a3d', hotInk: '#1f0a03', hotSoft: 'rgba(255,106,61,.16)',
-  text: '#75511d', textInk: '#ffecca', audio: '#1f5b55', wave: '#7fcabd', fx: '#55489a', sticker: '#83395f', media: '#34495e', mark: '#f5cd6b', chip: '#2a2a2a', shade: 'rgba(12,12,12,.72)',
+  bg: '#000000', row: '#121212', rowMain: '#181818', ink: '#f2f2f2', dim: '#b5b5b5', faint: '#979797', line: 'rgba(255,255,255,.09)', hot: '#2f7dff', hotInk: '#ffffff', hotSoft: 'rgba(47,125,255,.2)',
+  text: '#75511d', textInk: '#ffecca', audio: '#1f5b55', wave: '#7fcabd', fx: '#55489a', sticker: '#83395f', media: '#34495e', mark: '#f5cd6b', chip: '#1d1d1d', shade: 'rgba(12,12,12,.72)',
 };
 const FONT = '"Geist Variable", Geist, system-ui, sans-serif';
 export const font = (px: number, w = 500) => `${w} ${px}px ${FONT}`;
@@ -248,7 +248,7 @@ export const handles = (p: Paint, x: number, y: number, w: number, h: number, ac
     if (only && e !== only) continue;
     const hx = p.phone ? (e === 'l' ? x - s + 1 : x + w - 1) : e === 'l' ? x : x + w - s;
     if (hx > p.x1 || hx + s < p.x0) continue;
-    c.fillStyle = active === e ? '#ff8560' : C.hot;
+    c.fillStyle = active === e ? '#63a0ff' : C.hot;
     c.beginPath(); c.roundRect(hx, y, s, h, e === 'l' ? [7, 0, 0, 7] : [0, 7, 7, 0]); c.fill();
     c.fillStyle = C.hotInk; c.beginPath(); c.roundRect(hx + s / 2 - 1, y + h / 2 - (p.phone ? 8 : 7), 2, p.phone ? 16 : 14, 1); c.fill();
   }
@@ -291,8 +291,21 @@ export const ruler = (p: Paint, X: (t: number) => number, T: (x: number) => numb
 export const marker = (c: Ctx, x: number, y: number) => { c.fillStyle = C.mark; c.beginPath(); c.moveTo(x - 5, y); c.lineTo(x + 5, y); c.lineTo(x + 5, y + 6); c.lineTo(x, y + 11); c.lineTo(x - 5, y + 6); c.closePath(); c.fill(); };
 
 export const rowChip = (c: Ctx, name: string, x: number, y: number, on: boolean) => {
-  c.fillStyle = on ? '#3a3a3a' : C.chip; box(c, x, y, 32, 32, 9); c.fill();
+  c.fillStyle = on ? '#333333' : C.chip; box(c, x, y, 32, 32, 9); c.fill();
   icon(c, name, x + 7, y + 7, 18, on ? C.ink : C.dim, 1.8);
+};
+/** Left of the main clips on a phone: all their sound off or on. */
+export const muteAll = (c: Ctx, x: number, y: number, h: number, on: boolean) => {
+  icon(c, on ? 'mute' : 'volume', x + 15, y + h / 2 - 18, 20, on ? C.ink : C.dim, 1.8);
+  c.font = F10; c.fillStyle = on ? C.ink : C.dim; c.textBaseline = 'middle'; c.textAlign = 'center';
+  c.fillText(on ? 'Unmute' : 'Mute', x + 25, y + h / 2 + 9); c.fillText('clips', x + 25, y + h / 2 + 20); c.textAlign = 'left';
+};
+/** An empty lane that offers to add something. */
+export const lane = (p: Paint, kind: 'audio' | 'text', x: number, y: number, h: number) => {
+  const { c } = p, l = Math.max(p.x0 - 10, x); if (l > p.x1) return;
+  c.fillStyle = C.row; box(c, l, y, p.x1 + 10 - l, h, 7); c.fill();
+  icon(c, 'plus', x + 9, y + h / 2 - 8, 16, C.dim, 2); c.font = F115; c.fillStyle = C.dim; c.textBaseline = 'middle'; c.textAlign = 'left';
+  c.fillText(kind === 'audio' ? 'Add audio' : 'Add text', x + 31, y + h / 2 + 0.5);
 };
 export const rowState = (r: Row) => ({ off: r.track.hidden || (r.kind === 'audio' && r.track.muted), locked: r.track.locked });
 export const emptyMain = (p: Paint, x: number, y: number, w: number, h: number) => {

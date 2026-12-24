@@ -74,8 +74,8 @@ export const Home = () => {
               <Btn kind="ghost" disabled={busy} onClick={() => void createProject(ratio)}>Start empty</Btn>
             </div>
           </section>
-          <button type="button" className="way way-copy" disabled={busy} onClick={openCopy}><span className="way-pic"><Icon n="copy" s={24} /></span><strong>Copy an edit</strong><small>Show a video you like, add your own shots, get the same edit</small></button>
-          <button type="button" className="way" disabled={busy} onClick={() => openMaker()}><span className="way-pic"><Icon n="templates" s={24} /></span><strong>Make a template from a video</strong><small>Its cuts, texts and timing, filled with your own clips</small></button>
+          <button type="button" className="way way-copy" disabled={busy} onClick={openCopy}><span className="way-pic"><Icon n="copy" s={24} /></span><strong>Match edit</strong><small>Pick a video you love and add your own clips. The whole edit is done for you.</small></button>
+          <button type="button" className="way" disabled={busy} onClick={() => openMaker()}><span className="way-pic"><Icon n="templates" s={24} /></span><strong>Templates</strong><small>Create a template or use one. Fill the same frame again and again.</small></button>
           <button type="button" className="way" disabled={busy} onClick={() => void captions()}><span className="way-pic"><Icon n="captions" s={24} /></span><strong>Captions</strong><small>Speech becomes text you can style, on this device</small></button>
         </div>
 

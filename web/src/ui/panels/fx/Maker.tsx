@@ -6,7 +6,8 @@ import { fmtTime } from '../../../core/model.ts';
 import type { Study, Template } from '../../../core/template.ts';
 import { Icon } from '../../icons.tsx';
 import { Btn } from '../../kit.tsx';
-import { toast, useStore } from '../../store.ts';
+import { set, toast, useStore } from '../../store.ts';
+import { createProject } from '../../home/storage.ts';
 import { FileBtn, Pic } from './PickMedia.tsx';
 import { closeMaker, goAway, layOut, rename, stopMaking, studyAsset, studyFile, studyLink, useMake, useMakeOpen } from './make.ts';
 import { usePreview } from './preview.ts';
@@ -96,10 +97,12 @@ export const Maker = ({ found }: { found?: ReactNode }) => {
   );
 };
 
+/** From the home screen to the ready templates: they need a project to be laid out in. */
+const ready = async () => { await createProject('9:16'); set({ panel: 'templates', sheet: 'templates' }); };
 /** The same steps over the home screen. */
 export const MakerDialog = () => {
   const open = useMakeOpen() === 'template', { step } = useMake(), box = useRef<HTMLDivElement>(null);
   useEffect(() => { if (!open) return; const was = document.activeElement as HTMLElement | null; box.current?.focus(); const k = (e: KeyboardEvent) => { if (e.key === 'Escape') closeMaker(); }; addEventListener('keydown', k); return () => { removeEventListener('keydown', k); was?.focus?.(); }; }, [open]);
   if (!open) return null;
-  return <div className="xback" onPointerDown={(e) => { if (e.target === e.currentTarget) closeMaker(); }}><div className="fx-over" role="dialog" aria-modal="true" aria-labelledby="mk-h" tabIndex={-1} ref={box}><header><h2 id="mk-h">Make a template from a video</h2><Btn icon="close" title="Close" onClick={closeMaker} /></header><div className="fx-over-in">{step !== 'away' && <p className="fx-small">Choose a finished video. You get its edit, ready for your own clips.</p>}<Maker /></div></div></div>;
+  return <div className="xback" onPointerDown={(e) => { if (e.target === e.currentTarget) closeMaker(); }}><div className="fx-over" role="dialog" aria-modal="true" aria-labelledby="mk-h" tabIndex={-1} ref={box}><header><h2 id="mk-h">Templates</h2><Btn icon="close" title="Close" onClick={closeMaker} /></header><div className="fx-over-in">{(step === 'idle' || step === 'stopped') && <><button type="button" className="fx-ready" onClick={() => { closeMaker(); void ready(); }}><Icon n="templates" s={22} /><span><b>Use a template</b><small>Ready ones, and yours. Just add your clips.</small></span><Icon n="next" s={18} /></button><h3 className="fx-or">Create a template</h3></>}{step !== 'away' && <p className="fx-small">Choose a finished video. You get its edit, ready for your own clips.</p>}<Maker /></div></div></div>;
 };

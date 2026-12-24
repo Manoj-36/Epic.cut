@@ -11,8 +11,8 @@ import * as groups from '../../core/groups.ts';
 import { edit, get, hold, player, select, set, settle, subscribe, tapSelect } from '../store.ts';
 import { tick } from '../phone.ts';
 import { headTime, slow } from './clock.ts';
-import { crowd, GAP, RULER, type Row, keysOf, nearest, pxPerSource, rowsHeight, rowsOf, slotOn, snapPoints } from './layout.ts';
-import { C, type Paint, clip as drawClip, cut, emptyMain, handles, icon, keyX, marker, rowChip, rowState, ruler, screen, secs } from './paint.ts';
+import { crowd, GAP, LANE, lanesOf, RULER, type Row, keysOf, nearest, pxPerSource, rowsHeight, rowsOf, slotOn, snapPoints } from './layout.ts';
+import { C, type Paint, clip as drawClip, cut, emptyMain, handles, icon, keyX, lane, marker, muteAll, rowChip, rowState, ruler, screen, secs } from './paint.ts';
 import { Thumbs } from './thumbs.ts';
 import { picksAt } from '../../core/keys.ts';
 import { type KeyDrag, chooseKeys, chosenOf, clearKeys, dragKeys, dropKeys, grabKeys, keySel, onKeySel } from '../keysel.ts';
@@ -23,7 +23,7 @@ interface Hooks { menu: (m: MenuAt) => void; addMedia: () => void }
 
 type Hit =
   | { k: 'ruler' } | { k: 'marker'; i: number } | { k: 'empty'; row: Row | null } | { k: 'handle'; id: string; edge: 'l' | 'r' }
-  | { k: 'cut'; id: string } | { k: 'chip'; row: Row; what: 'on' | 'lock' } | { k: 'clip'; id: string; row: Row } | { k: 'key'; id: string; t: number } | { k: 'start' };
+  | { k: 'cut'; id: string } | { k: 'chip'; row: Row; what: 'on' | 'lock' } | { k: 'clip'; id: string; row: Row } | { k: 'key'; id: string; t: number } | { k: 'start' } | { k: 'lane'; what: 'audio' | 'text' };
 type Target = { k: 'main'; index: number } | { k: 'track'; id: string; start: number } | { k: 'new'; start: number; y: number; before: string | null } | { k: 'shift'; dt: number };
 
 interface Pt { x: number; y: number; x0: number; y0: number; t0: number; touch: boolean }
@@ -89,8 +89,12 @@ export class TimelineView {
   private X(t: number) { return this.pad + t * this.zoom - this.sx; }
   private T(x: number) { return (x - this.pad + this.sx) / this.zoom; }
   private get room() { return this.H - this.rh; }
-  private get top() { const free = this.room - rowsHeight(this.rows); return this.rh + (free < 16 ? 8 : this.phone ? free / 2 : Math.min(34, free / 2)); }
-  private get maxSy() { return Math.max(0, rowsHeight(this.rows) + 16 - this.room); }
+  /** Empty lanes under the rows, where a phone offers sound and words. */
+  private get lanes() { return this.phone && this.packed < 0.5 && this.g?.m !== 'move' ? lanesOf(get().project) : []; }
+  private get tall() { return rowsHeight(this.rows) + this.lanes.length * (LANE + GAP); }
+  private laneY(i: number) { return this.top - this.sy + rowsHeight(this.rows) + GAP + i * (LANE + GAP); }
+  private get top() { const free = this.room - this.tall; return this.rh + (free < 16 ? 8 : this.phone ? free / 2 : Math.min(34, free / 2)); }
+  private get maxSy() { return Math.max(0, this.tall + 16 - this.room); }
   private rowY(r: Row) { return this.top + r.y - this.sy; }
   private get maxSx() { return Math.max(0, this.dur * this.zoom - this.W * 0.4); }
   private get emptyW() { return this.phone ? this.W / 2 - 14 : 300; }
@@ -245,8 +249,9 @@ export class TimelineView {
       if (phone && begin > x0 && this.packed < 0.5 && r.track.clips.length) {
         const snd = main || r.kind === 'audio';
         const on = snd ? r.track.muted : r.track.hidden;
-        rowChip(c, snd ? (on ? 'mute' : 'volume') : on ? 'eyeOff' : 'eye', begin - 40, y + r.h / 2 - 16, on);
-        rowChip(c, 'lock', begin - 78, y + r.h / 2 - 16, r.track.locked);
+        // Like in the editors people know, only the main clips have a switch here. Other rows show one while they are off or locked; the rest is in Timeline.
+        if (main) muteAll(c, begin - 58, y, r.h, on); else if (on) rowChip(c, snd ? 'mute' : 'eyeOff', begin - 40, y + r.h / 2 - 16, on);
+        if (r.track.locked) rowChip(c, 'lock', begin - (main ? 92 : 78), y + r.h / 2 - 16, true);
       }
       if (main && !r.track.clips.length) { if (!mv) emptyMain(q, begin, y, this.emptyW, r.h); continue; }
       if (main && srt && this.packed > 0) { c.globalAlpha = 1; this.paintSort(q, srt, r, y); continue; }
@@ -271,6 +276,7 @@ export class TimelineView {
         if (this.cutShown(cs, i)) cut(q, cs[i], x, y, r.h, this.hover?.k === 'cut' && this.hover.id === cs[i].id, sel.has(cs[i].id) || sel.has(cs[i - 1].id));
       }
     }
+    this.lanes.forEach((k, i) => { const y = this.laneY(i); if (y < H && y + LANE > this.rh) lane(q, k, begin, y, LANE); });
     if (mv) this.paintMove(q, mv);
     if (this.drop) { const m = this.rows.find((r) => r.kind === 'main')!, x = this.X(this.drop.t); c.fillStyle = C.hot; if (this.drop.main) { const y = this.rowY(m); c.fillRect(x - 1.5, y - 4, 3, m.h + 8); } else c.fillRect(x - 1, this.rh, 2, H); }
     if (g?.m === 'marquee') { const pt = this.first()!, xa = this.X(g.t0), ya = g.y0 - this.sy; c.fillStyle = C.hotSoft; c.strokeStyle = C.hot; c.lineWidth = 1; c.beginPath(); c.rect(Math.min(xa, pt.x), Math.min(ya, pt.y), Math.abs(pt.x - xa), Math.abs(pt.y - ya)); c.fill(); c.stroke(); }
@@ -282,7 +288,7 @@ export class TimelineView {
     this.sx = keep;
     if (!live) this.thumbs.end(g ? 60 : 90); else this.thumbs.end(160);
     if (this.el.heads) this.el.heads.style.transform = `translateY(${this.top - this.sy}px)`;
-    if (this.el.add) { const m = this.rows.find((r) => r.kind === 'main'); if (m) { const y = clamp(this.rowY(m) + m.h / 2, this.rh + 22, H - 24); this.el.add.style.transform = `translateY(${y - 22}px)`;
+    if (this.el.add) { const m = this.rows.find((r) => r.kind === 'main'); if (m) { const y = clamp(this.rowY(m) + m.h / 2, this.rh + 22, H - 24); this.el.add.style.transform = `translateY(${y - 20}px)`;
       // Out of the way while a clip is held, and when it would cover the selected clip's end handle.
       const end = hx && hx[2] === this.rowY(m) ? hx[1] + hx[3] : -99, hide = !!live || !m.track.clips.length || (end > W - 72 && end < W + 24);
       if (hide !== this.addHidden) { this.addHidden = hide; this.el.add.classList.toggle('away', hide); } } }
@@ -363,10 +369,14 @@ export class TimelineView {
     const e = coarse ? this.ends() : null;
     if (e) for (const [k, edge] of [[e.l, 'l'], [e.r, 'r']] as const) { const r = this.rect(k.id); if (!r || y < r.y - 6 || y > r.y + r.h + 6) continue; const i = Math.min(9, r.w / 4), at = edge === 'l' ? r.x : r.x + r.w; if (edge === 'l' ? x > at - 26 && x < at + i : x > at - i && x < at + 26) return { k: 'handle', id: k.id, edge }; }
     const row = this.rows.find((r) => { const q = this.rowY(r); return y >= q - GAP / 2 && y < q + r.h + GAP / 2; }) ?? null;
-    if (!row) return { k: 'empty', row };
+    if (!row) { const i = x > this.X(0) ? this.lanes.findIndex((_, n) => y >= this.laneY(n) && y < this.laneY(n) + LANE) : -1; return i >= 0 ? { k: 'lane', what: this.lanes[i] } : { k: 'empty', row }; }
     const cs = row.track.clips, y0 = this.rowY(row);
     if (row.kind === 'main' && !cs.length) return x > this.X(0) && x < this.X(0) + this.emptyW ? { k: 'start' } : { k: 'empty', row };
-    if (this.phone && cs.length && x < this.X(0) - 4 && x > this.X(0) - 82) return { k: 'chip', row, what: x > this.X(0) - 43 ? 'on' : 'lock' };
+    if (this.phone && cs.length && x < this.X(0) - 4) {
+      const d = this.X(0) - x, m = row.kind === 'main', t = row.track;
+      if (d < (m ? 58 : 43) && (m || (row.kind === 'audio' ? t.muted : t.hidden))) return { k: 'chip', row, what: 'on' };
+      if (t.locked && d < (m ? 96 : 82)) return { k: 'chip', row, what: 'lock' };
+    }
     if (row.kind === 'main') for (let i = 1; i < cs.length; i++) if (Math.abs(this.X(cs[i].start) - x) < (coarse ? 20 : 12) && Math.abs(y - y0 - row.h / 2) < (coarse ? 26 : 12) && this.cutShown(cs, i)) return { k: 'cut', id: cs[i].id };
     for (const k of cs) {
       const a = this.X(k.start), w = k.dur * this.zoom;
@@ -501,6 +511,7 @@ export class TimelineView {
       case 'marker': this.seek(get().project.markers[h.i]); break;
       case 'chip': { const { id, kind } = h.row, what = h.what; tick(); edit((p) => { const t = p.tracks.find((q) => q.id === id)!; if (what === 'lock') t.locked = !t.locked; else if (kind === 'main' || kind === 'audio') t.muted = !t.muted; else t.hidden = !t.hidden; }); break; }
       case 'start': this.hooks.addMedia(); break;
+      case 'lane': set({ sheet: h.what, panel: h.what, ...(h.what === 'text' ? { texts: false } : {}) }); break;
       case 'ruler': this.seek(this.T(x)); break;
       case 'empty': if (!g.add) { if (get().sel.length) { const s = get().sheet; set({ sel: [], sheet: s?.startsWith('i:') ? null : s }); } if (mouse) this.seek(Math.max(0, this.T(x))); }
     }

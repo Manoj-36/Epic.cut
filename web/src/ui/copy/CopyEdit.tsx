@@ -1,4 +1,4 @@
-// "Copy an edit", step by step: a finished video, what to copy from it, the person's own shots, their sound, and the edit is
+// "Match edit", step by step: a finished video, what to copy from it, the person's own shots, their sound, and the edit is
 // on the timeline. What will be done is decided in core/copy.ts and shown here before it happens. See docs/copy-an-edit.md.
 import { type PointerEvent as Press, useEffect, useMemo, useRef, useState } from 'react';
 import { type Asset, fmtTime, mainTrack } from '../../core/model.ts';
@@ -57,7 +57,7 @@ const What = ({ on, setOn }: { on: ReadonlySet<PartId>; setOn: (s: ReadonlySet<P
     <div className="ce-what">
       <Look t={shown} />
       <div className="ce-parts">
-        <label className="ce-part ce-all"><input type="checkbox" checked={all} onChange={() => setOn(new Set(all ? [] : PARTS))} /><span><b>Copy everything</b></span></label>
+        <label className="ce-part ce-all"><input type="checkbox" checked={all} onChange={() => setOn(new Set(all ? [] : PARTS))} /><span><b>Match everything</b></span></label>
         {parts.map((p) => { const none = !p.count && p.id !== 'cuts'; return (
           <label key={p.id} className={`ce-part${none ? ' off' : ''}`}>
             <input type="checkbox" checked={!none && on.has(p.id)} disabled={none} onChange={() => flip(p.id)} />
@@ -190,7 +190,7 @@ const Flow = () => {
   return (
     <div className="xback ce-back" onPointerDown={(e) => { if (e.target === e.currentTarget && step < 2 && m.step !== 'work') close(); }}>
       <div className="fx-over ce" role="dialog" aria-modal="true" aria-labelledby="ce-h" tabIndex={-1} ref={box} onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Escape' && step < 2) close(); }}>
-        <header>{step > 0 ? <Btn icon="back" title="One step back" onClick={() => { if (step > 1) { setAt(step - 1); return; } stopMaking(); setOn(new Set(PARTS)); setChoices({}); }} /> : <i />}<div><h2 id="ce-h">{step ? STEPS[step] : 'Copy an edit'}</h2><p>{`Step ${step + 1} of 4`}</p></div><Btn icon="close" title="Close" onClick={close} /></header>
+        <header>{step > 0 ? <Btn icon="back" title="One step back" onClick={() => { if (step > 1) { setAt(step - 1); return; } stopMaking(); setOn(new Set(PARTS)); setChoices({}); }} /> : <i />}<div><h2 id="ce-h">{step ? STEPS[step] : 'Match edit'}</h2><p>{`Step ${step + 1} of 4`}</p></div><Btn icon="close" title="Close" onClick={close} /></header>
         <i className="ce-steps" aria-hidden="true">{STEPS.map((s, i) => <i key={s} className={i <= step ? 'on' : ''} />)}</i>
         <div className="fx-over-in" ref={body}>
           {step === 0 && m.step === 'idle' && <p className="fx-small">Choose a finished video whose edit you like. Add your own shots and get the same edit.</p>}

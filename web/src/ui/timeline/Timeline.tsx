@@ -6,6 +6,7 @@ import { usePhone } from '../phone.ts';
 import { groupOf } from '../../core/groups.ts';
 import { act, addAssets, askLook, copiedLook, copy, copyLook, edit, get, importFiles, paste, player, select, set, splitScenes, toast, useStore } from '../store.ts';
 import { addMedia, jump, soundOf, toggleKey, toggleMarker } from './actions.ts';
+import { Time } from '../stage/Transport.tsx';
 import { keySel, setKeySel } from '../keysel.ts';
 import { rowsOf } from './layout.ts';
 import { clipName, secs } from './paint.ts';
@@ -104,6 +105,7 @@ export const Timeline = () => {
         <canvas ref={canvas} aria-hidden="true" />
         <div className="tl-head" ref={head} />
         <div className="tl-tip" ref={tip} />
+        {phone && <div className="tl-now"><Time phone /></div>}
         {phone && <button type="button" className={`tl-add${busy ? ' busy' : ''}`} ref={add} aria-label="Add videos or photos" onClick={() => void addMedia()}><Icon n="plus" s={24} /></button>}
       </div>
       <Said />
