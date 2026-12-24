@@ -52,7 +52,7 @@ const ios = async () => {
       const n = steps[0].pts.length, actions = Array.from({ length: n }, (_, f) => {
         const a = []; steps.forEach((s, k) => { if (s.pts) a.push({ type: 'pointerMove', duration: k ? steps[k - 1].wait ?? 8 : 0, x: Math.round(s.pts[f][0]), y: Math.round(s.pts[f][1]), origin: 'viewport' }); if (k === 0) { a.push({ type: 'pointerDown', button: 0 }); if (s.wait) a.push({ type: 'pause', duration: s.wait }); } });
         a.push({ type: 'pointerUp', button: 0 }); return { type: 'pointer', id: `finger${f}`, parameters: { pointerType: 'touch' }, actions: a }; });
-      await call('POST', `${S}/actions`, { actions }); await call('DELETE', `${S}/actions`).catch(() => {});
+      await late(call('POST', `${S}/actions`, { actions }), 45000, 'a finger'); await call('DELETE', `${S}/actions`).catch(() => {});
     },
     async type(s) { const e = await call('GET', `${S}/element/active`); await call('POST', `${S}/element/${Object.values(e)[0]}/value`, { text: s }); },
     async key(k) { await this.type({ Enter: '\uE007', Escape: '\uE00C', Backspace: '\uE003' }[k] ?? k); },
@@ -65,7 +65,7 @@ export const PRE = `(()=>{const say=(s)=>{try{navigator.sendBeacon('/__err',Stri
 addEventListener('error',(e)=>say('page: '+(e.error&&e.error.stack?e.message+' '+e.error.stack:e.message||'could not load '+(e.target&&(e.target.src||e.target.href)))),true);addEventListener('unhandledrejection',(e)=>say('promise: '+(e.reason&&e.reason.stack?e.reason.message+' '+e.reason.stack:e.reason)));
 for(const k of['error','warn']){const o=console[k];console[k]=(...a)=>{say(k+': '+a.map((x)=>x&&x.stack?x.message+' '+x.stack:typeof x==='object'?JSON.stringify(x):x).join(' '));o.apply(console,a)}}
 const W=Worker;globalThis.Worker=class extends W{constructor(u,o){super(u,o);this.addEventListener('error',(e)=>say('worker '+String(u).split('/').pop()+': '+(e.message||'could not start')))}};
-globalThis.__sound=[];globalThis.__long=[];globalThis.__count={};const c=HTMLInputElement.prototype.click;HTMLInputElement.prototype.click=function(){if(this.type==='file'&&globalThis.__choose){globalThis.__chooser=this;return}return c.call(this)};})();`;
+globalThis.__sound=[];globalThis.__long=[];globalThis.__count={};setInterval(()=>{fetch('/__beat',{method:'POST',keepalive:true}).catch(()=>{})},1000);const c=HTMLInputElement.prototype.click;HTMLInputElement.prototype.click=function(){if(this.type==='file'&&globalThis.__choose){globalThis.__chooser=this;return}return c.call(this)};})();`;
 
 const TYPES = { mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', mkv: 'video/x-matroska', wav: 'audio/wav', mp3: 'audio/mpeg', m4a: 'audio/mp4', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif' };
 let the;

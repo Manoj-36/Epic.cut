@@ -78,10 +78,12 @@ export const typeOf = (n) => TYPES[n.split('.').pop()] ?? '';
 
 /** Forwards to the app's server, serves test media, counts requests, and can be cut to imitate no network. */
 const startFront = (target) => new Promise((ok) => {
-  const front = { errs: [], log: [], offline: false, fake: {} }; // `fake`: path to contents, served in place of the app's own file
+  const front = { errs: [], beats: [], log: [], offline: false, fake: {} }; // `fake`: path to contents, served in place of the app's own file
   const s = http.createServer((q, r) => {
     if (phones.KIND) { // a virtual phone tells about its errors here, and starts from an empty page
       if (q.url === '/__err') { let b = ''; q.on('data', (d) => { b += d; }); q.on('end', () => { front.errs.push(b); r.writeHead(204).end(); }); return; }
+      if (q.url === '/__beat') { front.beats.push(Date.now()); r.writeHead(204).end(); return; }
+      if (q.url === '/__long') { r.writeHead(200, { 'content-type': 'text/html' }).end(`<!doctype html><meta name=viewport content="width=device-width"><script src="/__pre.js"></script><title>-</title><div id=b style="height:300px;overflow:auto">${'<p>line</p>'.repeat(200)}</div>${'<p>more</p>'.repeat(200)}`); return; }
       if (q.url === '/__blank') { r.writeHead(200, { 'content-type': 'text/html' }).end('<!doctype html><meta name=viewport content="width=device-width"><title>-</title>'); return; }
       if (q.url === '/__pre.js') { r.writeHead(200, { 'content-type': 'text/javascript' }).end(phones.PRE); return; }
     }
