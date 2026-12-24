@@ -1,0 +1,15 @@
+27.1 eval 4344 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+31.6 eval 1686 ms slow "((x) => T.imp(...x))(...[[\"track-thing.mp4\"]])"
+33.3 eval 2838 ms slow "((q) => T.load(q))(...[{\"v\":1,\"id\":\"pmy132uhu02ump\",\"name\":\"Test\",\"created\":1798087847394,\"modified\":1798087847394,\"width\":720,\"heig
+36.1 eval 2592 ms slow "((x, w) => { epic.select(x); epic.set({ sheet: `i:${w}`, inspect: w }); return T.flush(); })(...[\"cmy132uhu2pxft\",\"cutout\"])"
+43.3 eval 82728 ms FAILED the page on the phone went away "(() => !!document.querySelector('.ct-stage') && !document.querySelector('.ct-busy'))(...[])"
+126.0 picture 30063 ms FAILED Command failed: adb exec-out screencap -p
+error: no devices/emulators found
+ "/home/runner/work/Epic.cut/Epic.cut/out/fail-99-phone-cutout.png"
+156.1 go 0 ms FAILED the phone browser is gone "http://127.0.0.1:5290/__blank"
+156.1 again 30063 ms FAILED Command failed: adb shell input keyevent KEYCODE_HOME
+adb: no devices/emulators found
+ ""
+186.2 picture 30058 ms FAILED Command failed: adb exec-out screencap -p
+error: no devices/emulators found
+ "/home/runner/work/Epic.cut/Epic.cut/out/fail-99-phone-captions.png"
