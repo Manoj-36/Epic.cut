@@ -76,6 +76,8 @@ The lenses of the made-up clips were spread out after the first run (0.62 to 1.2
 
 Drawn scenes are kinder than filmed ones: no compression, no lens faults, no picture steadying by the phone.
 
+**In the app itself** (`33-space/walk`, made-up walk, things put down by tapping through the whole way): 100% of all pictures within 6 of 720, as a strong computer and as an iPhone; the drawing stands within 1 of 720 of the sums. What stands upright on the ground grows from its foot, so it stays on the ground when its size is changed.
+
 **The hiking clip** (walking behind a man, 32.5 s), solved whole. First compared with the point follower alone: 82% within 6. The follower had slid itself, so the nine still spots were marked again by eye in 29 pictures (crops six times larger, taken from a random place so that neither answer shows; each mark is good to about 2 points of 720, 3 to 5 on the dark face of the rock, which has nothing to hold on to; the bush could not be marked, and the plant only once). Between two marks the follower's way is bent to go through both. Why it was under 90: over long stretches the sums drift, most for things that leave the picture and come back, and a dark spot without marks gets a wrong distance. Another lens (0.60 to 0.80), longer trails (corners found again after they were hidden) and more corners in quiet parts did not help and were left out.
 
 | Spot | camera alone | with small slips taken out |

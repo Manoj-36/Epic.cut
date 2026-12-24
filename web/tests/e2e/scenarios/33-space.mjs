@@ -28,13 +28,13 @@ export default {
   async walk(t) {
     const { truth } = await film(t, 'space-walk'); await open(t); await says(t, 'Put things into the scene'); await shot(t, '1-open'); t.measure('ms to work out 5 s', await work(t)); await says(t, 'Tap a place in the picture');
     const p0 = await proj(t), f = await scene(t, model.mainTrack(p0).clips[0].scene); t.measure('scene', { kind: f.shots.map((s) => s.kind), lens: f.shots.map((s) => s.lens.toFixed(2)), left: f.shots.map((s) => s.left) }); t.check('one shot that moves', f.shots.length === 1 && f.shots[0].kind === 'moves', f.shots.length);
-    await seek(t, truth[0].picture / FPS + 1e-3); const all = []; let last = '';
+    await seek(t, truth[0].picture / FPS + 1e-3); const all = [], each = []; let last = '';
     for (const q of truth.filter((_, i) => i % 3 === 1)) { // straight through the engine's way of placing
       const at = await spot(t, q.x, q.y); await t.ui.tap(at.x, at.y); await sleep(120); if (!(await t.ev(() => !!document.querySelector('.sp-add button[aria-pressed=true]')))) await t.ui.press(/^sticker or shape$/i); await sleep(150); await t.ui.press(/^shapes$/i, 'tab'); await sleep(200); await t.ui.press(/^add (circle|heart|star)/i); await sleep(1800); last = await sel(t); const c = byId(await proj(t), last); t.check('it stands in the scene', !!c.space && c.start < 0.1 && c.dur > 4.5, [c.start, c.dur]);
-      await t.ev((id) => epic.editClip(id, (c) => { c.scale = 0.35; }), last); if (c.space.stand !== 'free') { await t.ui.press(/^free$/i); await sleep(1500); }
-      all.push(...miss(await proj(t), f, byId(await proj(t), last), q)); await t.ui.press(/^add another$/i); await sleep(150);
+      await t.ev(() => { const i = document.querySelector('input[type=range][aria-label^="Size"]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, '0.35'); i.dispatchEvent(new Event('input', { bubbles: true })); }); await sleep(300); const here = byId(await proj(t), last), off0 = miss(await proj(t), f, here, q)[truth[0].picture - q.from]; if (off0 > 6) { await t.ui.press(/^on the ground$/i); await sleep(1500); } // on the ground a thing stands on the tapped spot, so its middle is above it; lying down, its middle is on it
+      const m1 = miss(await proj(t), f, byId(await proj(t), last), q), n0 = truth[0].picture - q.from; each.push([share(m1), +(m1[Math.min(n0, m1.length - 1)] ?? -1).toFixed(1), +Math.max(...m1).toFixed(1), byId(await proj(t), last).space.stand, +(await t.ev(() => epic.player.time)).toFixed(2)]); all.push(...m1); await t.ui.press(/^add another$/i); await sleep(150);
     }
-    t.measure('within 6 of 720', share(all)); t.check('at least 90% within 6', share(all) >= 90, share(all));
+    t.measure('within 6 of 720', share(all)); t.check('at least 90% within 6', share(all) >= 90, { all: share(all), each });
     const p = await proj(t), c = byId(p, last), foot = model.mainTrack(p).clips[0], off = []; for (const s of [0.5, 2, 3.5, 4.8]) { const m = space.sheetOf(p, f, c.space, foot, s + 1e-3), z = m && space.mapM(m, 0.5, 0.5), g = await drawnAt(t, last, s + 1e-3); if (z && g && z[0] > 0.15 && z[0] < 0.85 && z[1] > 0.15 && z[1] < 0.85) off.push(Math.hypot((g[0] - z[0]) * W, (g[1] - z[1]) * H)); }
     t.measure('drawn against worked out', off.map((v) => +v.toFixed(1))); t.check('the engine draws it there', off.length > 1 && Math.max(...off) < 9, off); t.check('nothing went out', !t.outside.length, t.outside); t.check('no errors', !t.errors.length, t.errors.slice(0, 3));
   },

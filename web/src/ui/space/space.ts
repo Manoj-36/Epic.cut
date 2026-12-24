@@ -69,7 +69,7 @@ export const stopWork = () => quit();
 export const things = (p: Project, c: Clip | null): Clip[] => (c?.scene ? p.tracks.flatMap((k) => k.clips.filter((d) => d.space?.scene === c.scene)) : []);
 /** The part of the timeline in which places around a moment of the file hold, in a clip. */
 export const seenIn = (f: SceneFile, shot: number, t: number, c: Clip): [number, number] => { const q = f.shots[shot], [a, b] = stretchAt(q, t) ?? [q.t[0], q.t[q.t.length - 1]], x = timelineTime(c, clamp(a, c.in, c.in + c.span)), y = timelineTime(c, clamp(b, c.in, c.in + c.span)); return [clamp(Math.min(x, y), c.start, clipEnd(c)), clamp(Math.max(x, y) + 0.05, c.start, clipEnd(c))]; };
-export const half = (c: Clip) => (c.kind === 'text' ? 0.06 : c.kind === 'sticker' ? 0.15 * c.scale : 0.25 * c.scale);
+export const half = (c: Clip) => (c.kind === 'text' ? 0.06 * c.scale : c.kind === 'sticker' ? 0.15 * c.scale : 0.25 * c.scale);
 
 /** A new layer lands in the scene, at the marked spot. */
 const land = (c: Clip) => {
@@ -86,7 +86,7 @@ export const exact = async (id: string, l: Look, on: StandOn) => {
   const from = footage(a), rest = { from, file: f, shot: l.shot, i: l.i, u: l.u, v: l.v, side: side() }, put = (fn: (s: Space) => Space) => { const at = was; quietly((q) => ({ ...q, tracks: q.tracks.map((k) => (k.clips.some((d) => d.id === id && d.space?.at.join() === at) ? { ...k, clips: k.clips.map((d) => (d.id === id ? { ...d, space: fn(d.space!) } : d)) } : k)) })); was = of(); };
   let u = found(f, l); if (f.shots[l.shot].kind === 'moves') {
     const r = await ask({ type: 'spot', ...rest }).catch(() => null); if (r?.type !== 'spot' || !same()) return;
-    if (r.at.sure >= 0.3) { u = r.at; const c = findClip(get().project, id)!.clip, next = standing(f, l, u, on, foot.scene!, undefined, half(c)); put((s) => ({ ...s, at: next.at, turn: next.turn, size: next.size })); }
+    if (r.at.sure >= 0.3) { u = r.at; const c = findClip(get().project, id)!.clip, next = standing(f, l, u, on, foot.scene!, undefined, half(c)); put((s) => ({ ...s, at: next.at, turn: next.turn, size: next.size, foot: next.foot })); }
   }
   const h = await ask({ type: 'hold', ...rest, at: [...u.p] }).catch(() => null); if (h?.type === 'held' && same()) put((s) => ({ ...s, hold: h.hold }));
 };
@@ -96,7 +96,10 @@ export const putAt = (id: string, x: number, y: number, on?: StandOn) => {
   const p = get().project, c = findClip(p, id)?.clip, foot = footNow(p), f = sceneFor(foot); if (!c?.space || !foot || !f) return; const l = lookAt(p, f, foot, player.time, x, y); if (!l) return;
   const how = on ?? c.space.stand, next = standing(f, l, found(f, l), how, c.space.scene, undefined, half(c)); settle(); editClip(id, (q) => { q.space = { ...next, swing: on ? 0 : q.space!.swing, behind: q.space!.behind }; }); settle(); void exact(id, l, how);
 };
-export const change = (id: string, fn: (s: Space, c: Clip) => void, merge = '') => editClip(id, (c) => { if (c.space) fn(c.space, c); }, merge);
+export const change = (id: string, fn: (s: Space, c: Clip) => void, merge = '') => editClip(id, (c) => {
+  if (!c.space) return; const h = half(c), at = c.space.at; fn(c.space, c); const by = (half(c) - h) * c.space.size, up = by && c.space.foot && c.space.at === at ? sceneFor(footNow(get().project))?.shots[c.space.shot]?.up : null;
+  if (up) c.space.at = at.map((v, i) => v + up[i] * by) as typeof at; // what stands on the ground grows from its foot
+}, merge);
 
 // ---------- in and out ----------
 export const openSpace = () => {

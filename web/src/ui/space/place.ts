@@ -33,15 +33,15 @@ const wideAt = (f: SceneFile, l: Look, at: number[]) => { const { e, r } = rayOf
  * lies flat, its foot to the viewer. Free, it faces the viewer. `size`: keep this width, else one that looks about as large as a flat layer. `half`: half the height of what is on it, in widths of the sheet.
  */
 export const standing = (f: SceneFile, l: Look, a: Under, on: StandOn, scene: string, size?: number, half = 0.06): Space => {
-  const { e, r } = rayOf(f, l), up = f.shots[l.shot].up, w = size ?? wideAt(f, l, a.p) * 0.8, to = less(e, a.p, 1), across = less(to, up); let at = [...a.p] as V3, z: number[], y: number[];
+  const { e, r } = rayOf(f, l), up = f.shots[l.shot].up, w = size ?? wideAt(f, l, a.p) * 0.8, to = less(e, a.p, 1), across = less(to, up); let at = [...a.p] as V3, z: number[], y: number[], foot = false;
   if (on === 'free') { z = [r[6], r[7], r[8]]; y = [r[3], r[4], r[5]]; }
   else if (on === 'ground') { const n = dot(a.n, up) > 0.6 ? a.n : up; z = n.map((v) => -v); y = less(to, n); if (Math.hypot(...y) < 1e-6) y = [r[3], r[4], r[5]]; y = unit(y); }
   else {
-    const steep = Math.abs(dot(a.n, up)) < 0.55, flat = unit(less(steep ? a.n : Math.hypot(...across) > 1e-6 ? across : [-r[6], -r[7], -r[8]], up)); z = flat.map((v) => -v); y = up.map((v) => -v);
+    const steep = Math.abs(dot(a.n, up)) < 0.55, flat = unit(less(steep ? a.n : Math.hypot(...across) > 1e-6 ? across : [-r[6], -r[7], -r[8]], up)); z = flat.map((v) => -v); y = up.map((v) => -v); foot = !steep;
     if (!steep) at = at.map((v, i) => v + up[i] * half * w) as V3;
   }
   const x = unit(cross(y, z)); y = cross(z, x);
-  return { scene, shot: l.shot, t: f.shots[l.shot].t[l.i], at, turn: quatOf([x[0], y[0], z[0], x[1], y[1], z[1], x[2], y[2], z[2]]) as Quat, size: w, stand: on };
+  return { scene, shot: l.shot, t: f.shots[l.shot].t[l.i], at, turn: quatOf([x[0], y[0], z[0], x[1], y[1], z[1], x[2], y[2], z[2]]) as Quat, size: w, stand: on, ...(foot ? { foot } : {}) };
 };
 /** Along its own surface to where a finger points; free things keep their distance. Null when the finger points past the surface. */
 export const along = (f: SceneFile, s: Space, l: Look): V3 | null => {
