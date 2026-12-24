@@ -56,11 +56,12 @@ const AnimTile = ({ a, slot, kind, on, onClick }: { a: Anim | null; slot: Slot; 
     const show = (t: number) => { if (r.current) paint(r.current, c, t); };
     if (!a) { show(1); return; }
     if (isWarp(a.id)) {
+      show(1); // the picture at rest until the drawn moments are there
       // Drawn by the real shaders, 12 moments a second, and played from those.
       const long = slot === 'loop' ? 3 : 1.9, still = calm(), n = still ? 1 : Math.round(long * 12), at = Array.from({ length: n }, (_, i) => (still ? (slot === 'in' ? 0.3 : slot === 'out' ? 1.4 : 0.8) : Math.min(slot === 'loop' ? 99 : 1.69, ((i + 0.5) / n) * long))); let on = true, off: (() => void) | null = null, last = -1;
       stop.current = () => { on = false; off?.(); };
       void strip(slot, a.id, at, S * DPR()).then((list) => {
-        if (!on || !list.length) return; const put = (i: number) => { const cv = r.current; if (cv && i !== last && list[i]?.width) { last = i; cv.getContext('2d')!.drawImage(list[i], 0, 0, cv.width, cv.height); cv.dataset.ok = '1'; } };
+        if (!on || !list.length) return; const put = (i: number) => { const cv = r.current; if (cv && i !== last && list[i]?.width) { last = i; const x = cv.getContext('2d')!; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); x.drawImage(list[i], 0, 0, cv.width, cv.height); cv.dataset.ok = '1'; } };
         put(0); if (list.length > 1) { const t0 = performance.now() / 1000; off = onTick((t) => put(Math.floor((((t - t0) % long) / long) * list.length))); }
       });
       return;
