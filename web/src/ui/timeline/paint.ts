@@ -15,7 +15,7 @@ export interface Paint {
 }
 /** The same colours as in theme.css: a canvas cannot read them from there cheaply. */
 export const C = {
-  bg: '#000000', row: '#121212', rowMain: '#181818', ink: '#f2f2f2', dim: '#b5b5b5', faint: '#979797', line: 'rgba(255,255,255,.09)', hot: '#2f7dff', hotInk: '#ffffff', hotSoft: 'rgba(47,125,255,.2)',
+  bg: '#000000', row: '#121212', rowMain: '#181818', ink: '#f2f2f2', dim: '#b5b5b5', faint: '#979797', line: 'rgba(255,255,255,.09)', hot: '#266ff0', hotInk: '#ffffff', hotSoft: 'rgba(38,111,240,.2)',
   text: '#75511d', textInk: '#ffecca', audio: '#1f5b55', wave: '#7fcabd', fx: '#55489a', sticker: '#83395f', media: '#34495e', mark: '#f5cd6b', chip: '#1d1d1d', shade: 'rgba(12,12,12,.72)',
 };
 const FONT = '"Geist Variable", Geist, system-ui, sans-serif';
