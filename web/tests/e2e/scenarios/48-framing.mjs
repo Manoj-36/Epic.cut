@@ -2,7 +2,20 @@
 // SHOTS=folder keeps pictures.
 import path from 'node:path';
 import { imp, load, project, put } from '../build.mjs';
-import { sleep } from '../lib.mjs';
+import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { frameDetail } from '../../../src/core/framing.ts';
+import { MEDIA, Skip, exportTo, sleep } from '../lib.mjs';
+/** Real footage, W by H, that was made smaller and is enlarged again by the tool, against the footage itself. In the page: S.of(real, shown) gives
+ *  how steep the edges are (share of the real ones; one over their width, so contrast and halos do not raise it), the difference, and halos in %. */
+const measure = () => { const W = 720, H = 1280, N = W * H, light = (q) => { const o = new Float32Array(N); for (let i = 0; i < N; i++) o[i] = q[i * 4] * 0.299 + q[i * 4 + 1] * 0.587 + q[i * 4 + 2] * 0.114; return o; };
+  const ext = (a, r, f) => { const m = new Float32Array(N), o = new Float32Array(N); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let v = a[y * W + x]; for (let d = Math.max(0, x - r); d <= Math.min(W - 1, x + r); d++) v = f(v, a[y * W + d]); m[y * W + x] = v; } for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let v = m[y * W + x]; for (let d = Math.max(0, y - r); d <= Math.min(H - 1, y + r); d++) v = f(v, m[d * W + x]); o[y * W + x] = v; } return o; }, min = (a, b) => (a < b ? a : b), max = (a, b) => (a > b ? a : b);
+  const slope = (a) => { const o = new Float32Array(N); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const X = Math.min(W - 1, x + 1), x0 = Math.max(0, x - 1), Y = Math.min(H - 1, y + 1), y0 = Math.max(0, y - 1); o[y * W + x] = Math.hypot((a[y * W + X] - a[y * W + x0]) / (X - x0), (a[Y * W + x] - a[y0 * W + x]) / (Y - y0)); } return o; };
+  const steep = (a, at) => { const lo = ext(a, 6, min), hi = ext(a, 6, max), g = ext(slope(a), 1, max), l = at.map((i) => g[i] / Math.max(4, hi[i] - lo[i])).sort((p, q) => p - q); return l[l.length >> 1]; };
+  globalThis.S = { of(real, shown) { const F = light(real), A = light(shown), g = slope(F), cut = Float32Array.from(g).sort()[Math.floor(N * 0.95)], at = []; for (let i = 0; i < N; i++) if (g[i] >= cut) at.push(i); const lo = ext(F, 6, min), hi = ext(F, 6, max); let e = 0, halo = 0; for (let i = 0; i < N; i++) { e += (A[i] - F[i]) ** 2; if (A[i] > hi[i] + 8 || A[i] < lo[i] - 8) halo++; } return { sharp: +(steep(A, at) / steep(F, at)).toFixed(3), off: +Math.sqrt(e / N).toFixed(2), halo: +((100 * halo) / N).toFixed(2) }; },
+    /** The middle w by h of a picture, enlarged with straight lines between its points, as the graphics chip does by itself. */
+    plain(q, w, h) { const o = new Uint8ClampedArray(N * 4), X = (W - w) / 2, Y = (H - h) / 2, c = (v, n) => Math.min(n - 1, Math.max(0, v)); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const u = ((x + 0.5) * w) / W - 0.5, v = ((y + 0.5) * h) / H - 0.5, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, P = (i, j, k) => q[((Y + c(j, h)) * W + X + c(i, w)) * 4 + k]; for (let k = 0; k < 4; k++) o[(y * W + x) * 4 + k] = (P(i, j, k) * (1 - a) + P(i + 1, j, k) * a) * (1 - b) + (P(i, j + 1, k) * (1 - a) + P(i + 1, j + 1, k) * a) * b; } return o; } }; };
+const REAL = ['track-face', 'b_astro', 'b_coffee', 'b_grass', 'b_gravel', 'b_moto', 'b_rocket'];
 const keep = async (t, name) => { if (process.env.SHOTS) await t.page.screenshot({ path: path.join(process.env.SHOTS, `${name}-${t.d.w}.png`) }); };
 const box = (t) => t.ev(() => { const r = document.querySelector('.fr-stage').getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
 const clips = (t) => t.ev(() => epic.get().project.tracks[0].clips.map((c) => ({ id: c.id, start: c.start, dur: c.dur, x: c.x, y: c.y, scale: c.scale, crop: { ...c.crop } })));
@@ -36,6 +49,37 @@ export default {
     await t.ui.press(/^Done$/); await sleep(400); const c = (await clips(t))[1], after = await apart(); t.measure('difference across the cut, before and after', [before, after]);
     t.check('the subject keeps its place within 1% and its size', Math.abs(c.x) < 0.01 && Math.abs(c.y) < 0.01 && Math.abs(c.scale - 1) < 0.01, c); t.check('the picture stands still across the cut', after < before * 0.25, [before, after]); t.check('one step', (await past(t)) === n + 1);
     await t.ui.press(/^undo/i); const u = (await clips(t))[1]; t.check('one undo', u.x === v.x && u.scale === v.scale, u);
+  },
+  /** A quick run of shots, each with the person elsewhere and of another size, lined up with one press; then Cancel half way. */
+  async run(t) {
+    const as = await imp(t, 'b_astro.mp4', 'track-face.mp4'), p = project(as, 1080, 1920), at = [[0, 0, 1], [0.1, 0.04, 1.2], [-0.08, 0.06, 1.3], [0.06, -0.05, 1.15], [-0.05, 0.02, 1.4]], cs = at.map(([x, y, scale], i) => put(p, as[i === 2 ? 1 : 0], { span: 0.25, fit: 'cover', x, y, scale, in: i === 2 ? 1 : 0.2 }));
+    put(p, as[0], { span: 2, fit: 'cover', x: 0.2 }); await load(t, p); const old = await clips(t), n = await past(t);
+    const open = async () => { await t.ev((id) => { epic.select(id); epic.set({ panel: 'transitions', sheet: 'transitions' }); }, cs[2].id); await sleep(600); await t.ui.press(/^Match a run of shots$/); await sleep(400); };
+    await open(); const word = await t.ev(() => document.querySelector('.fr-bar').textContent); t.check('takes the quick run, not the long shot after it', /Line up 5 shots/.test(word), word); await fits(t, 'a run'); await keep(t, 'run');
+    await t.ui.press(/^Line up 5 shots$/); let seen = ''; for (let i = 0; i < 100 && !(seen = await t.ev(() => /shot (\d) of 5/.exec(document.querySelector('.fr-bar')?.textContent ?? '')?.[0] ?? '')); i++) await sleep(30); t.check('says which shot it looks at', !!seen, seen); await keep(t, 'run-busy');
+    await t.ui.press(/^Cancel$/); await sleep(300); t.check('Cancel stops it and changes nothing', (await past(t)) === n && /Line up 5 shots/.test(await t.ev(() => document.querySelector('.fr-bar')?.textContent ?? ''))); await sleep(2500);
+    const t0 = Date.now(); await t.ui.press(/^Line up 5 shots$/); for (let i = 0; i < 250 && (await t.ev(() => epic.get().mode)) === 'match'; i++) await sleep(200); t.measure('seconds for 5 shots', (Date.now() - t0) / 1000);
+    const c = await clips(t), said = await t.ev(() => T.toasts()); t.check('one step, and it says how many', (await past(t)) === n + 1 && JSON.stringify(said).includes('All 5'), said); t.check('the shot after the run is as it was', c[5].x === old[5].x && c[5].scale === old[5].scale);
+    // The same footage: its true place and size are known, so no finder is needed to check it. The move all shots share is taken out.
+    const off = [1, 3, 4].map((i) => ({ x: +(c[i].x - c[0].x).toFixed(4), y: +(c[i].y - c[0].y).toFixed(4), size: +(c[i].scale / c[0].scale).toFixed(4) })); t.measure('left over against the first shot', off); t.measure('all enlarged by', c[0].scale);
+    t.check('within 3% of the place and 10% of the size at every cut', off.every((q) => Math.abs(q.x) < 0.03 && Math.abs(q.y) < 0.03 && Math.abs(q.size - 1) < 0.1), off);
+    // Another person: the face is found again in the finished shots.
+    t.check('no edge shows', c.slice(0, 5).every((q) => q.scale / 2 - Math.abs(q.x) > 0.499 && q.scale / 2 - Math.abs(q.y) > 0.499), c.slice(0, 5)); await keep(t, 'run-done');
+    await t.ui.press(/^undo/i); await sleep(200); const u = await clips(t); t.check('one undo brings all back', u.every((q, i) => q.x === old[i].x && q.y === old[i].y && q.scale === old[i].scale), u);
+  },
+  /** Full HD video 2.5 times closer: as sharp as the limit the tool always had, 1.67 times drawn plainly, and nearer to the real picture than plain drawing. */
+  async sharp(t) {
+    const names = REAL.filter((n) => fs.existsSync(path.join(MEDIA, `near-${n}-288.mp4`))); if (!names.length) throw new Skip('no near-*.mp4, run make-media.sh'); await t.ev(measure);
+    for (const n of names) {
+      const as = await imp(t, `near-${n}-full.mp4`, `near-${n}-288.mp4`, `near-${n}-432.mp4`), one = async (a, zoom) => { const p = project([a], 720, 1280), c = put(p, a, { span: 0.9, fit: 'cover' }); if (zoom) frameDetail(p, c, [360, 640], zoom); await load(t, p); }, keepIt = (k) => t.ev(async (q) => { (globalThis.K ??= {})[q] = await T.pixels(0.5, 720, 1280); }, k);
+      await one(as[0]); await keepIt('real'); await one(as[1]); await keepIt('small'); await one(as[2]); await keepIt('mid'); await one(as[1], 2.5); await keepIt('tool');
+      const m = await t.ev(() => ({ limit: S.of(K.real, S.plain(K.mid, 432, 768)), plain: S.of(K.real, S.plain(K.small, 288, 512)), tool: S.of(K.real, K.tool) })); t.measure(n, m);
+      t.check(`${n}: sharp at 2.5 times`, m.tool.sharp >= m.limit.sharp, m); t.check(`${n}: nearer to the real picture than plain drawing, no halos`, m.tool.off <= m.plain.off && m.tool.halo <= 2, m);
+      if (n === names[0]) { // the file shows what the preview shows
+        const x = await exportTo(t, null, { height: 720, fps: 30, format: 'mp4', codec: 'avc', quality: 1 }, `sharp-${t.d.w}.mp4`), raw = execFileSync('ffmpeg', ['-v', 'error', '-i', x.file, '-vf', 'select=eq(n\\,15)', '-frames:v', '1', '-pix_fmt', 'rgba', '-f', 'rawvideo', '-'], { maxBuffer: 1e8 });
+        const e = await t.ev(async (b) => { const q = new Uint8Array(await (await fetch(`data:application/octet-stream;base64,${b}`)).arrayBuffer()); return { file: S.of(K.real, q), apart: S.of(K.tool, q) }; }, raw.toString('base64')); t.measure('the export', e); t.check('the export is as sharp as the preview', e.apart.off < 3 && e.file.sharp >= m.limit.sharp, e);
+      }
+    }
   },
   /** The person is found by itself in both pictures. */
   async matchFace(t) {

@@ -15,6 +15,7 @@ import { CUT_FINE, CUT_FIT, CUT_MEND, CUT_SEED } from './cutedge.ts';
 import { type Matte, matteAt, placed } from './matte.ts';
 import { cover, fills } from './hidden.ts';
 import { CARE, type Care, SLIDE, SMEAR, SMEAR_V, type Way, shutter, slide, wayOf } from './smear.ts';
+import { nearly, nearness } from './shaders.near.ts';
 import { COPY, DETAIL, DITHER, DOWN, FX, GRAD, QUAD, SMALLER, TRANS, UP, fxSource, guided, layerSource, moveSource, transSource } from './shaders.ts';
 import { FLOW_SEE, FLOW_STEP, MOVES } from './shaders.more.ts';
 
@@ -63,6 +64,8 @@ c=clamp(c+dith(gl_FragCoord.xy)/255.,0.,1.); o=vec4(c*s.a,s.a)*u_op; }`;
 const cooked = new Map(FILTERS.filter((f) => f.cook).map((f) => [f.id, f]));
 const looked = (c: Clip) => (c.filterAmount > 0 ? cooked.get(c.filter) : undefined);
 const layerName = (table: boolean, back: boolean, look: boolean) => `layer${look ? 'L' : ''}${table ? 'T' : ''}${back ? 'B' : ''}`, plainName = (look: boolean, table: boolean) => `plain${look ? 'L' : ''}${table ? 'T' : ''}`;
+/** Whether a picture is likely to be shown larger than it is. */
+const enlarged = (p: Project, c: Clip) => { const a = c.kind === 'video' || c.kind === 'image' ? p.assets.find((x) => x.id === c.assetId) : null; return !!a?.width && (Math.min(a.width * (1 - c.crop.l - c.crop.r) / p.width, a.height * (1 - c.crop.t - c.crop.b) / p.height) < 0.85 * Math.max(1, c.scale)); };
 const COLOR = [36064]; // COLOR_ATTACHMENT0
 const M = new Float32Array(9); // the matrix being set, reused for every layer
 const jsons = new WeakMap<object, string>();
@@ -140,8 +143,8 @@ export class Compositor {
 
   private reset() { this.screen = null; this.fences = []; this.progs.clear(); this.coming.clear(); this.fbos.clear(); this.smalls.clear(); this.sizes.clear(); this.texs.clear(); this.grades.clear(); this.looks.clear(); this.canvas.width = 1; }
 
-  private layerProg(table: boolean, back: boolean, look = false) { return this.prog(layerName(table, back, look), () => layerSource(table, back, look)); }
-  private plainProg(look: boolean, table: boolean) { return look || table ? this.prog(plainName(look, table), () => plainTables(look, table), PLAIN_V) : this.prog('plain', PLAIN, PLAIN_V); }
+  private layerProg(table: boolean, back: boolean, look = false, near = false) { const s = () => layerSource(table, back, look); return this.prog(layerName(table, back, look) + (near ? 'N' : ''), near ? () => nearly(s()) : s); }
+  private plainProg(look: boolean, table: boolean, near = false) { const s = () => (look || table ? plainTables(look, table) : PLAIN); return this.prog(plainName(look, table) + (near ? 'N' : ''), near ? () => nearly(s()) : s, PLAIN_V); }
   private fx(id: string) { return this.prog('fx:' + id, () => fxSource(id)); }
   private trans(id: string) { const k = TRANS[id] ? id : 'mix'; return this.prog('tr:' + k, () => transSource(k)); }
 
@@ -154,6 +157,7 @@ export class Compositor {
       const g = graded(c.grade), l = !!cooked.get(c.filter);
       if ((g || l) && !this.progs.has(layerName(g, false, l))) yield () => this.layerProg(g, false, l);
       if ((g || l) && !this.progs.has(plainName(l, g))) yield () => this.plainProg(l, g);
+      if (!this.progs.has(plainName(l, g) + 'N') && enlarged(p, c)) yield () => this.plainProg(l, g, true);
       if (DEEP.includes(c.blend) && !this.progs.has(layerName(g, true, l))) yield () => this.layerProg(g, true, l);
       if (c.trans && !this.progs.has('tr:' + (TRANS[c.trans.id] ? c.trans.id : 'mix'))) { const id = c.trans.id; yield () => this.trans(id); }
       if (c.trans && guided(c.trans.id) && !this.progs.has('flowstep')) { yield () => this.prog('flowsee', FLOW_SEE); yield () => this.prog('flowstep', FLOW_STEP); }
@@ -591,7 +595,7 @@ export class Compositor {
   }
 
   /** Draws one quad with the layer shader. Sizes and centre in target pixels. */
-  private layer(tex: Tex, c: Clip, po: Pose, w: number, h: number, W: number, H: number, time: number, o: { rotation?: number; cut?: Cut | null; plain?: boolean; full?: boolean; lift?: boolean; mix?: boolean }) {
+  private layer(tex: Tex, c: Clip, po: Pose, w: number, h: number, W: number, H: number, time: number, o: { rotation?: number; cut?: Cut | null; plain?: boolean; full?: boolean; lift?: boolean; mix?: boolean; near?: number }) {
     const gl = this.gl;
     if (this.simple(c, po, o)) { this.plain(tex, c, po, w, h, W, H, o); return; }
     const tab = graded(c.grade), look = !!looked(c), deep = o.mix ? DEEP.indexOf(c.blend) : -1;
@@ -601,8 +605,8 @@ export class Compositor {
       gl.disable(gl.BLEND); gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST);
       this.into(from); gl.enable(gl.BLEND);
     }
-    const p = this.layerProg(tab, deep >= 0, look), u = p.u;
-    gl.useProgram(p.p);
+    const near = this.tilt ? 0 : (o.near ?? 0), p = this.layerProg(tab, deep >= 0, look, near > 0), u = p.u;
+    gl.useProgram(p.p); if (near) gl.uniform1f(u.u_near, near);
     if (tab) this.bindTable(p, c);
     if (look) this.bindLook(p, c);
     if (deep >= 0) { this.bind(3, this.fbos.get('back')!.t); gl.uniform1i(u.u_back, 3); gl.uniform1i(u.u_mode, deep); }
@@ -660,9 +664,9 @@ export class Compositor {
     for (const k in c.adjust) if (c.adjust[k as keyof typeof c.adjust]) return false;
     return true;
   }
-  private plain(tex: Tex, c: Clip, po: Pose, w: number, h: number, W: number, H: number, o: { rotation?: number; plain?: boolean; full?: boolean; mix?: boolean }) {
-    const gl = this.gl, tab = graded(c.grade), look = !!looked(c), p = this.plainProg(look, tab), u = p.u;
-    gl.useProgram(p.p);
+  private plain(tex: Tex, c: Clip, po: Pose, w: number, h: number, W: number, H: number, o: { rotation?: number; plain?: boolean; full?: boolean; mix?: boolean; near?: number }) {
+    const gl = this.gl, tab = graded(c.grade), look = !!looked(c), near = this.tilt ? 0 : (o.near ?? 0), p = this.plainProg(look, tab, near > 0), u = p.u;
+    gl.useProgram(p.p); if (near) gl.uniform1f(u.u_near, near);
     if (tab) this.bindTable(p, c);
     if (look) this.bindLook(p, c);
     this.bind(0, tex.t);
@@ -675,9 +679,9 @@ export class Compositor {
   }
 
   /** Draws a layer smeared along its way. `tex` holds what the layer shows, upright, unless `raw` says how to get there. */
-  private smear(tex: Tex, c: Clip, po: Pose, g: Way, w: number, h: number, W: number, H: number, time: number, o: { rotation?: number; cut?: Cut | null; plain?: boolean }) {
+  private smear(tex: Tex, c: Clip, po: Pose, g: Way, w: number, h: number, W: number, H: number, time: number, o: { rotation?: number; cut?: Cut | null; plain?: boolean; near?: number }) {
     const gl = this.gl, q = CARE[this.care], cw = Math.abs(w * po.sx), ch = Math.abs(h * po.sy), s = Math.min(1, Math.max(1920, W, H) / Math.max(cw, ch)), fw = Math.max(2, cw * s), fh = Math.max(2, ch * s);
-    const bare = !o.rotation && !c.flipH && !c.flipV && !graded(c.grade) && (o.plain || !(c.crop.l || c.crop.t || c.crop.r || c.crop.b)) && this.simple({ ...c, blend: 'normal' }, po, o);
+    const bare = !o.near && !o.rotation && !c.flipH && !c.flipV && !graded(c.grade) && (o.plain || !(c.crop.l || c.crop.t || c.crop.r || c.crop.b)) && this.simple({ ...c, blend: 'normal' }, po, o);
     // Few long steps look like copies side by side. A first short smear between two steps joins them.
     const taps = Math.round(clamp(g.length / 3 / q.fine, 3, q.taps)), first = g.length / taps > 1.5;
     if (!bare) {
@@ -800,7 +804,7 @@ export class Compositor {
     const matte = c.cutout && c.matte ? this.mattes.get(c.matte) : undefined, shownX = (this.big * Math.abs(w * po.sx)) / (dw * Math.max(0.05, 1 - c.crop.l - c.crop.r)), shownY = (this.big * Math.abs(h * po.sy)) / (dh * Math.max(0.05, 1 - c.crop.t - c.crop.b)), shown = Math.max(shownX, shownY);
     const need = c.effectAmount > 0 ? needOf(c.effect) : undefined, likes = c.effectAmount > 0 && LIKES_CUT.has(c.effect) && !!(c.matte || c.cutout || c.quickCut), wears = need === 'cut' || likes, mine = c.matte ? this.mattes.get(c.matte) : undefined;
     const line = matte || (wears && mine) ? this.outline(c, mine!, tex, pic, t, dw, dh, shown) : (c.cutout || (wears && c.quickCut)) && !c.matte && this.cutout ? this.segment(c, tex, pic, t, dw, dh, shown) : null, cut = c.cutout ? line : null;
-    const time = t - c.start;
+    const time = t - c.start; let near = nearness(Math.min(shownX, shownY));
     if (!pic.more?.length) tex = this.smaller(c.id, tex, pic.key, turned ? shownY : shownX, turned ? shownX : shownY);
     if (pic.more?.length) {
       const more = pic.more, base = tex, s = Math.min(1, Math.max(1920, W, H) / Math.max(pic.w, pic.h), Math.max(Math.abs(w * po.sx), Math.abs(h * po.sy)) / (Math.max(pic.w, pic.h) * Math.max(0.05, 1 - Math.max(c.crop.l + c.crop.r, c.crop.t + c.crop.b))));
@@ -816,8 +820,8 @@ export class Compositor {
       this.into(f, [0, 0, 0, 0]);
       this.gl.disable(this.gl.BLEND);
       const bare = { ...c, adjust: ZERO, grade: undefined, blend: 'normal' as const, filter: '', mask: { ...c.mask, shape: 'none' as const } };
-      this.layer(tex, bare, { ...po, cx: 0.5, cy: 0.5, sx: 1, sy: 1, rot: 0, opacity: 1, reveal: [0, 0, 1, 1] }, f.w, f.h, f.w, f.h, time, { rotation, cut });
-      const raw = tex; tex = f; rotation = 0; usedCut = null;
+      this.layer(tex, bare, { ...po, cx: 0.5, cy: 0.5, sx: 1, sy: 1, rot: 0, opacity: 1, reveal: [0, 0, 1, 1] }, f.w, f.h, f.w, f.h, time, { rotation, cut, near: nearness(Math.min(shownX, shownY) * s) });
+      const raw = tex; tex = f; near = 0; rotation = 0; usedCut = null;
       if (fx) {
         let on: Rider | null = null; const at = c.kind === 'image' ? time : pic.at ?? sourceTime(c, t);
         if (wears && line) {
@@ -836,10 +840,10 @@ export class Compositor {
       if (po.warp) tex = this.warp(po.warp, tex, time, c.id);
       clip = { ...c, crop: { l: 0, t: 0, r: 0, b: 0 }, flipH: false, flipV: false, chroma: { ...c.chroma, on: false } };
     }
-    if (way) { this.smear(tex, clip, po, way, w, h, W, H, time, { rotation, cut: usedCut }); return; }
+    if (way) { this.smear(tex, clip, po, way, w, h, W, H, time, { rotation, cut: usedCut, near }); return; }
     this.into(this.target!);
     this.blend(c.blend);
-    this.layer(tex, clip, po, w, h, W, H, time, { rotation, cut: usedCut, lift: c.blend === 'darken', mix: true });
+    this.layer(tex, clip, po, w, h, W, H, time, { rotation, cut: usedCut, lift: c.blend === 'darken', mix: true, near });
   }
 
   private textLayer(c: Clip, t: number, W: number, H: number, k: number, project: Project) {
