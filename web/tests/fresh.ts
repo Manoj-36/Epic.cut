@@ -73,3 +73,17 @@ export const WORN_3 = [
   ['vanishing', 'nested', 'ever smaller copies go off into the distance'], ['crowd', 'wall', 'eighteen copies stand in three rows behind the person'], ['copyfan', 'echo', 'tinted copies open like a fan from the feet'],
   ['strobecopies', 'echo', 'four earlier moments of the person stay and fade, as if lit by flashes in the dark'], ['leftbehind', 'strobecopies', 'whole copies stay standing where the person was a second ago'],
 ];
+/** Flashes, colour blocks, frames and grounds between and round shots (engine/shaders.fxframe.ts). */
+export const FRAME_TRANS_4 = [
+  ['hardflash', 'white', 'a veil of light that is there at once, for three pictures, over a hard cut; white fades up and down'],
+  ['negcut', 'flashcut', 'the last picture of the old shot, or the first of the new one, is a negative'],
+  ['colourblock', 'growbox', 'a flat block of one colour stands over the flash, drops to a band and is gone'],
+  ['blocksin', 'mosaic', 'black, then the next picture in grey with slipped strips, then in colour with patterned blocks'],
+  ['coloursmash', 'checker', 'square blocks of one colour hit from the middle and fill the picture'],
+  ['groundflip', 'black', 'three flat grounds follow each other by hard cuts: a colour, black and a last colour'],
+];
+export const FRAME_FX_4 = [
+  ['colourframe', 'printframe', 'the whole shot stands smaller on a flat colour, comes in and goes out moving, or with a flash'],
+  ['colourbars', 'bars', 'bars of any colour that close and open, or go one after the other with a flash'],
+  ['colourground', 'blackout', 'the picture is replaced by a ground that changes its colour twice, for titles'],
+];

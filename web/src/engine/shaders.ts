@@ -3,6 +3,7 @@
 
 import { FLOW_READ, FX_MORE, MOVES, TRANS_MORE } from './shaders.more.ts';
 import { WORN, WORN_HEAD } from './shaders.worn.ts';
+import { FRAME_FX, FRAME_LIB, FRAME_TRANS } from './shaders.fxframe.ts';
 
 export const QUAD = `#version 300 es
 in vec2 a; uniform mat3 u_m; out vec2 uv;
@@ -317,13 +318,14 @@ export const FX: Record<string, string> = {
   onecolour: 'float l=luma(s.rgb),mx=max(s.r,max(s.g,s.b)),mn=min(s.r,min(s.g,s.b)); float red=clamp((s.r-max(s.g,s.b)*1.02)/(mx-mn+.03)*1.4,0.,1.)*smoothstep(.04,.16,mx-mn); s.rgb=mix(s.rgb,mix(vec3(l),min(mix(vec3(l),s.rgb,1.25),vec3(1)),red),min(1.,k*1.5));',
   ...FX_MORE,
   ...WORN,
+  ...FRAME_FX,
 };
 
 export const fxSource = (id: string) => {
   const body = FX[id];
   return `#version 300 es
 precision highp float; in vec2 uv; out vec4 res;
-uniform sampler2D u_tex,u_blur; uniform float k,t,u_two,u_sz; uniform vec2 u_res; uniform vec3 u_c1,u_c2;
+uniform sampler2D u_tex,u_blur; uniform float k,t,u_two,u_sz,u_opt,u_left; uniform vec2 u_res; uniform vec3 u_c1,u_c2;
 vec4 T(vec2 p){ return texture(u_tex,p); }
 vec4 B(vec2 p){ return texture(u_blur,p); }
 ${DITHER}
@@ -346,6 +348,7 @@ ${MOVES[id]}
 res=clamp(s,0.,1.); }`;
 
 const TLIB: [string, string][] = [
+  ...FRAME_LIB,
   // Order in which places change over (0 first, 1 last) turned into a soft-edged switch: exactly 0 at x=0 and 1 at x=1.
   ['W', 'float W(float f,float w,float x){ return smoothstep(0.,w,x*(1.+w)-clamp(f,0.,1.)); }'],
   // A gentler ease than e, for changes that should be seen from the start.
@@ -448,6 +451,7 @@ export const TRANS: Record<string, string> = {
   carousel: 'float z=1.+m*.5; vec2 r=vec2((q.x-.5)*z+.5+e*1.12,(q.y-.5)*z+.5); vec2 g=r-vec2(1.12,0); s=inside(r)?a(r):inside(g)?b(g):vec4(.05,.05,.06,1); if(p>=1.) s=b(q);',
   slats: 'float n=8.,i=floor(q.x*n),f=fract(q.x*n)-.5; float x=ez(clamp(p*1.5-i/n*.5,0.,1.)),an=x*3.14159,cs=abs(cos(an)),u=f/max(cs,1e-3); if(abs(u)>.5) s=vec4(0,0,0,1); else { vec2 z=vec2((i+.5+u)/n,q.y); s=x<.5?a(z):b(z); s.rgb*=.45+.55*cs; } if(p>=1.) s=b(q);',
   ...TRANS_MORE,
+  ...FRAME_TRANS,
 };
 
 /** Whether a transition needs to know where each part of the one picture goes in the other. */
@@ -458,7 +462,7 @@ export const transSource = (id: string) => {
   for (const [n, code] of [...TLIB].reverse()) if (new RegExp(`\\b${n}\\(`).test(body + own)) own = code + '\n' + own;
   return `#version 300 es
 precision highp float; in vec2 uv; out vec4 res;
-uniform sampler2D A,B; uniform float p; uniform vec2 u_res;
+uniform sampler2D A,B; uniform float p,u_k,u_sz,u_opt; uniform vec2 u_res; uniform vec3 u_c1,u_c2;
 vec4 a(vec2 q){ return texture(A,q); } vec4 b(vec2 q){ return texture(B,q); }
 float ez(float x){ return x<.5?4.*x*x*x:1.-pow(-2.*x+2.,3.)/2.; }
 ${libFor(body + own)}
