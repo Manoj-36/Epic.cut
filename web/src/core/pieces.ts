@@ -17,9 +17,10 @@ export const PIECE_IN = M(['p-hem:From the hem:word:forward:.25|p-ledge:Off the 
   'p-swell:Swell:letter:forward:.12|p-land:Touch down:letter:forward:.12|p-spring:Springs:letter:forward:.1|p-ball:Rubber ball:letter:forward:.12|p-press:Heavy press:word:forward:.45|p-tall:Long legs:letter:middle:.1|p-wide:Wide load:word:forward:.3',
   'p-swivel:Swivel:letter:forward:.14|p-doors:Little doors:letter:forward:.14|p-lids:Lids:line:forward:.3|p-lean:Lean in:word:forward:.25|p-tumble:Tumble:letter:mixed:.1',
   'p-haze:Out of the haze:letter:forward:.1|p-trail:Trails:word:forward:.25|p-sparks:Sparks:letter:mixed:.15|p-dawn:Dawn:letter:middle:.12|p-slit:Slide open:word:forward:.35|p-fill:Fill up:letter:forward:.12|p-line:Lines first:letter:forward:.12',
-  'p-flash:Colour flash:letter:forward:.14|p-cursor:Typing hand:letter:forward:1|p-guess:Guessing:letter:forward:.35'].join('|'));
+  'p-flash:Colour flash:letter:forward:.14|p-cursor:Typing hand:letter:forward:1|p-guess:Guessing:letter:forward:.35',
+  'p-halves:Two halves:word:forward:.25|p-shred:Shredded:line:forward:.3|p-stack:Stacked echo:block:forward:0|p-blot:Out of the blot:letter:forward:.1|p-meet:Colours meet:word:forward:.2|p-marker:Marker block:word:forward:.35|p-rule:Up from a line:line:forward:.3|p-ring:Off the ring:letter:forward:.03|p-flap:Departure board:letter:forward:.12'].join('|'));
 /** What a text does while it stands. The delay is how far each piece lags behind the one before it. */
-export const PIECE_LOOP = M('p-ripple:Ripple:letter:forward:.12|p-rock:Rocking:letter:forward:.15|p-dance:Dance:word:forward:.5|p-shine:Passing light:letter:forward:.08|p-colours:Colour tide:letter:forward:.12|p-lights:Little lights:letter:mixed:.4|p-hang:Hanging signs:word:forward:.3|p-raft:Rafts:word:mixed:.4|p-knock:Knocking:letter:forward:.12|p-tiles:Turning tiles:letter:forward:.1|p-lungs:Deep breath:line:forward:.25|p-taffy:Taffy:letter:forward:.12|p-shiver:Shiver:letter:mixed:.3'.split('\n').join(''));
+export const PIECE_LOOP = M('p-ripple:Ripple:letter:forward:.12|p-rock:Rocking:letter:forward:.15|p-dance:Dance:word:forward:.5|p-shine:Passing light:letter:forward:.08|p-colours:Colour tide:letter:forward:.12|p-lights:Little lights:letter:mixed:.4|p-hang:Hanging signs:word:forward:.3|p-raft:Rafts:word:mixed:.4|p-knock:Knocking:letter:forward:.12|p-tiles:Turning tiles:letter:forward:.1|p-lungs:Deep breath:line:forward:.25|p-taffy:Taffy:letter:forward:.12|p-shiver:Shiver:letter:mixed:.3|p-rope:Skipping rope:letter:forward:0|p-outline:Outline tide:letter:forward:.12|p-echo:Echo rows:block:forward:0|p-under:Behind water:line:forward:.3|p-sundial:Walking shadow:block:forward:0'.split('\n').join(''));
 const byId = new Map([...PIECE_IN, ...PIECE_LOOP].map((m) => [m.id, m]));
 /** The older letter moves, for their settings: they keep their own timing until someone changes it. */
 const OLD: Record<string, By> = { type: 'letter', lrise: 'letter', lpop: 'letter', lfade: 'letter', ldrop: 'letter', lspin: 'letter', words: 'word', wfade: 'word', wrise: 'word', rows: 'line' };
@@ -47,16 +48,19 @@ export const partOf = (last: number, delay: number) => 1 / (1 + clamp(delay, 0, 
 export const along = (k: number, turn: number, last: number, delay: number, out: boolean) => { const w = partOf(last, delay), at = clamp(delay, 0, 1) * w * (out ? last - turn : turn); return clamp((k - at) / w, 0, 1); };
 
 /** Where a piece is, relative to its place. Lengths are in letter heights. */
-export interface Look { dx: number; dy: number; sx: number; sy: number; rot: number; skew: number; a: number; haze: number; mask: boolean; fill: number; open: number; tint: number; ghost: number; foot: boolean; reel: number; swap: number; caret: boolean; light: number }
+export interface Look { dx: number; dy: number; sx: number; sy: number; rot: number; skew: number; a: number; haze: number; mask: boolean; fill: number; open: number; tint: number; ghost: number; foot: boolean; reel: number; swap: number; caret: boolean; light: number; cut: number[]; stack: number; faint: number; fat: number; split: number; bar: [number, number]; rule: number; cast: [number, number] }
 // haze: soft edges, as a distance; mask: only seen within its line; fill: share filled from below, the rest is outline; open: share seen from the
 // start; tint: share of the highlight colour; ghost: copies left behind; foot: turns and grows from its foot; reel: rows of other letters passing;
-// swap: which other letter shows instead, -1 for none; caret: a cursor stands behind it; light: share of white
-export const still = (): Look => ({ dx: 0, dy: 0, sx: 1, sy: 1, rot: 0, skew: 0, a: 1, haze: 0, mask: false, fill: 1, open: 1, tint: 0, ghost: 0, foot: false, reel: 0, swap: -1, caret: false, light: 0 });
+// swap: which other letter shows instead, -1 for none; caret: a cursor stands behind it; light: share of white;
+// cut: how far each level slice stands to the side, from the top; stack: rows of copies above and below, this far apart, `faint` strong; fat: how much
+// thicker the letters are; split: how far two coloured copies stand to the sides; bar: from where to where a bar of the highlight colour covers it;
+// rule: share of a line drawn under it; cast: where a long shadow falls
+export const still = (): Look => ({ dx: 0, dy: 0, sx: 1, sy: 1, rot: 0, skew: 0, a: 1, haze: 0, mask: false, fill: 1, open: 1, tint: 0, ghost: 0, foot: false, reel: 0, swap: -1, caret: false, light: 0, cut: [], stack: 0, faint: 0, fat: 0, split: 0, bar: [0, 0], rule: 0, cast: [0, 0] });
 
 /** Room a move needs beside the block, in letter heights: to the sides, and above and below. */
 export const reachOf = (id: string, z: number, wide: number): [number, number] => {
   if (!byId.has(id)) return [0, 0];
-  const [x, y] = ({ 'p-lanes': [3, 0], 'p-glide': [1.4, 0], 'p-gather': [wide * 0.25, 0], 'p-swarm': [2.6, 2.6], 'p-trail': [3.5, 0], 'p-whirl': [1.2, 1.6], 'p-ball': [0, 1.7], 'p-tumble': [0.5, 2], 'p-zip': [0, 1], 'p-press': [1.6, 0.8], 'p-land': [0.8, 0.6], 'p-wide': [2.2, 0], 'p-tall': [0, 1.4], 'p-lean': [1.4, 0], 'p-swivel': [0.7, 0.5], 'p-haze': [0.4, 0.4], 'p-tide': [0, 0.7] } as Record<string, [number, number]>)[id] ?? [0.3, 0.35];
+  const [x, y] = ({ 'p-lanes': [3, 0], 'p-glide': [1.4, 0], 'p-gather': [wide * 0.25, 0], 'p-swarm': [2.6, 2.6], 'p-trail': [3.5, 0], 'p-whirl': [1.2, 1.6], 'p-ball': [0, 1.7], 'p-tumble': [0.5, 2], 'p-zip': [0, 1], 'p-press': [1.6, 0.8], 'p-land': [0.8, 0.6], 'p-wide': [2.2, 0], 'p-tall': [0, 1.4], 'p-lean': [1.4, 0], 'p-swivel': [0.7, 0.5], 'p-haze': [0.4, 0.4], 'p-tide': [0, 0.7], 'p-halves': [1.6, 0], 'p-shred': [2.2, 0], 'p-stack': [0.3, 3.6], 'p-meet': [1, 0.3], 'p-blot': [0.5, 0.5], 'p-rule': [0.4, 0.5], 'p-ring': [wide * 0.45 + 0.4, Math.min(3, wide * 0.24 + 0.6)], 'p-rope': [0.3, 0.7], 'p-echo': [0.3, 2.4], 'p-sundial': [1.4, 1.4] } as Record<string, [number, number]>)[id] ?? [0.3, 0.35];
   return [x * Math.max(1, z), y * Math.max(1, z)];
 };
 
@@ -65,8 +69,8 @@ const spring = (k: number) => (k <= 0 ? 0 : k >= 1 ? 1 : 1 - Math.pow(2, -9 * k)
 const ball = (x: number): number => { const n = 7.5625, d = 2.75; if (x < 1 / d) return n * x * x; if (x < 2 / d) return n * (x -= 1.5 / d) * x + 0.75; if (x < 2.5 / d) return n * (x -= 2.25 / d) * x + 0.9375; return n * (x -= 2.625 / d) * x + 0.984375; };
 const beyond = (k: number) => 1 + 2.7 * Math.pow(k - 1, 3) + 1.7 * Math.pow(k - 1, 2);
 
-/** `i`: which piece, `side`: how far left or right of the middle of the block it stands, in letter heights, `z`: strength. At `k` = 1 every move is at rest. */
-export const entering = (id: string, k: number, i: number, side: number, z: number, out: boolean): Look => {
+/** `i`: which piece, `side`: how far left or right of the middle of the block it stands, in letter heights, `half`: half the width of the block, `z`: strength. At `k` = 1 every move is at rest. */
+export const entering = (id: string, k: number, i: number, side: number, z: number, out: boolean, half = 3): Look => {
   const q = still(); if (k >= 1) return q; if (k <= 0) { q.a = 0; if (id !== 'p-cursor') return q; }
   const m = 1 - out3(k), far = 1 - out5(k), dir = out ? -1 : 1, soft = clamp(k * 2.5, 0, 1), turnTo = i % 2 ? 1 : -1;
   switch (id) {
@@ -103,6 +107,15 @@ export const entering = (id: string, k: number, i: number, side: number, z: numb
     case 'p-flash': q.tint = k < 0.35 ? 1 : 1 - (k - 0.35) / 0.65; q.sx = q.sy = 1 + 0.25 * z * Math.sin(clamp(k * 1.6, 0, 1) * Math.PI) * (1 - k); q.a = clamp(k * 6, 0, 1); break;
     case 'p-cursor': q.a = k > 0 ? 1 : 0; q.caret = k > 0; break;
     case 'p-guess': q.swap = k > 0.8 ? -1 : Math.floor(k * 9 * Math.max(0.3, z)) * 7 + i * 3 + 1; q.a = k > 0.8 ? 1 : 0.75; break;
+    case 'p-halves': { const d = far * 1.5 * z; q.cut = [-d * dir, d * dir]; q.a = soft; break; }
+    case 'p-shred': { const d = Math.pow(1 - k, 2.6) * 2.1 * z; q.cut = Array.from({ length: 7 }, (_, j) => (j % 2 ? 1 : -1) * d * (0.35 + 0.65 * luck(j, 21))); q.a = soft; break; }
+    case 'p-stack': q.stack = (0.12 + 0.95 * out3(clamp(k * 1.7, 0, 1))) * (1 - ease(clamp((k - 0.5) * 2, 0, 1))) * Math.min(1.3, z); q.faint = clamp(k * 5, 0, 1) * clamp((1 - k) * 5, 0, 1); q.a = clamp(k * 5, 0, 1); break;
+    case 'p-blot': q.fat = Math.pow(1 - k, 1.6) * 0.42 * z; q.sx = q.sy = 0.55 + 0.45 * out3(k); q.a = clamp(k * 5, 0, 1); break;
+    case 'p-meet': q.split = far * 0.8 * z + 0.05 * Math.sin(k * 24) * (1 - k); q.a = ease(k); break;
+    case 'p-marker': { const a = out3(clamp(k / 0.45, 0, 1)), b = 1 - Math.pow(1 - clamp((k - 0.45) / 0.55, 0, 1), 3); q.bar = [b, a]; q.open = b; break; }
+    case 'p-rule': { q.rule = out3(clamp(k / 0.4, 0, 1)) * (1 - ease(clamp((k - 0.8) / 0.2, 0, 1))); q.mask = true; q.dy = (1 - out5(clamp((k - 0.25) / 0.75, 0, 1))) * 1.4; break; }
+    case 'p-ring': { const r = Math.max(0.8, half * 0.36), w = (side / Math.max(0.6, half)) * 2.7 + m * 2.2 * dir, e = ease(k); q.dx = (Math.sin(w) * r - side) * (1 - e); q.dy = -Math.cos(w) * r * (1 - e) * Math.min(1, z); q.rot = w * (1 - e); q.a = soft; break; }
+    case 'p-flap': { const n = 4, u = k * n, f = Math.floor(u), v = u - f; q.sy = Math.max(0.04, Math.abs(Math.cos(v * Math.PI))); const next = f + (v > 0.5 ? 1 : 0); q.swap = next >= n ? -1 : next * 5 + i * 3 + 1; q.light = v > 0.5 ? 0 : 0.35 * v * z; break; }
     default: {
       // The older letter moves with new settings.
       if (id === 'type') break;
@@ -113,7 +126,7 @@ export const entering = (id: string, k: number, i: number, side: number, z: numb
   return q;
 };
 /** `lag`: how many turns this piece comes after the first, times the delay. */
-export const standing = (id: string, t: number, lag: number, i: number, z: number): Look => {
+export const standing = (id: string, t: number, lag: number, i: number, z: number, side = 0, half = 3): Look => {
   const q = still(), p = t * 3.4 - lag * 5, wave = Math.sin(p);
   switch (id) {
     case 'p-ripple': { const s = 1 + Math.pow(Math.max(0, wave), 3) * 0.26 * z; q.sx = q.sy = s; q.dy = -(s - 1) * 0.4; break; }
@@ -128,6 +141,11 @@ export const standing = (id: string, t: number, lag: number, i: number, z: numbe
     case 'p-tiles': { const d = (((t * 0.8 - lag * 0.5) % 2.2) + 2.2) % 2.2; q.sx = d < 0.55 ? Math.cos((d / 0.55) * Math.PI * 2) : 1; if (Math.abs(q.sx) < 0.03) q.sx = 0.03; q.sx = Math.abs(q.sx); break; }
     case 'p-lungs': { const s = Math.sin(t * 1.9 - lag * 2); q.sx = q.sy = 1 + 0.05 * s * z; q.a = 1 - Math.max(0, -s) * Math.min(0.6, 0.3 * z); break; }
     case 'p-taffy': q.foot = true; q.sy = 1 + wave * 0.2 * z; q.sx = 1 - wave * 0.08 * z; break;
+    case 'p-rope': { const x = (side / Math.max(0.5, half)) * 1.35, u = Math.sin(t * 3.1); q.dy = Math.cos(x) * u * 0.5 * z - 0.05; q.rot = (-Math.sin(x) * 1.35 * u * 0.5 * z) / Math.max(1, half); break; }
+    case 'p-outline': { const d = (((t * 0.45 - lag * 0.5) % 1.6) + 1.6) % 1.6; q.fill = d < 0.7 ? -clamp(Math.abs(d - 0.35) / 0.35 * 2 - 0.9, 0, 1) || 0 : 1; if (q.fill === -1) q.fill = 1; break; }
+    case 'p-echo': q.stack = (0.42 + 0.34 * Math.sin(t * 1.9 - 1)) * Math.min(1.4, z); q.faint = 0.85; break;
+    case 'p-under': q.cut = Array.from({ length: 9 }, (_, j) => Math.sin(j * 0.95 - t * 3.6 + lag * 5) * 0.075 * z * (0.5 + j / 10)); break;
+    case 'p-sundial': { const a = t * 0.85 - 0.6; q.cast = [Math.cos(a) * 0.62 * z, Math.sin(a) * 0.5 * z]; break; }
     case 'p-shiver': { const n = Math.floor(t * 14) + i * 31; q.dx = (luck(n, 11) - 0.5) * 0.07 * z; q.dy = (luck(n, 12) - 0.5) * 0.07 * z; q.rot = (luck(n, 13) - 0.5) * 0.12 * z; break; }
   }
   return q;

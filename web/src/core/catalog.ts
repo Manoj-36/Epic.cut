@@ -110,34 +110,37 @@ export const EFFECTS: Effect[] = [
   E('blur', 'Blur', 'Lens', true), E('glow', 'Glow', 'Lens', 0.6), E('dream', 'Dreamy', 'Lens', 0.7), E('tiltshift', 'Tilt shift', 'Lens', 0.6), E('focusring', 'Focus ring', 'Lens', 0.6),
   E('bokeh', 'Night bokeh', 'Lens'), E('zoomblur', 'Zoom rush', 'Lens'), E('spinblur', 'Spin blur', 'Lens'), E('streak', 'Speed streaks', 'Lens'), E('fisheye', 'Fisheye', 'Lens'),
   E('fringe', 'Lens fringe', 'Lens'), E('double', 'Double vision', 'Lens'), E('loupe', 'Magnifier', 'Lens'),
-  E('crisp', 'Crisp detail', 'Lens', 0.3), E('smoothskin', 'Smooth skin', 'Lens'), E('halation', 'Red halo', 'Lens', 0.45), E('anamorphic', 'Blue streaks', 'Lens', 0.2), E('glints', 'Star glints', 'Lens'),
+  E('crisp', 'Crisp detail', 'Lens', 0.3), E('smoothskin', 'Smooth skin', 'Lens'), E('halation', 'Red halo', 'Lens', 0.45), E('anamorphic', 'Blue streaks', 'Lens', 0.2), E('glints', 'Star glints', 'Lens'), E('facets', 'Crystal copies', 'Lens'),
   E('split', 'Colour split', 'Glitch'), E('glitch', 'Signal glitch', 'Glitch'), E('pixel', 'Pixels', 'Glitch'), E('datamosh', 'Block shift', 'Glitch'), E('tear', 'Line tear', 'Glitch'),
   E('static', 'Bad signal', 'Glitch'), E('bits', 'Crushed bits', 'Glitch'), E('drip', 'Pixel drip', 'Glitch'), E('crt', 'Tube screen', 'Glitch'), E('code', 'Code fall', 'Glitch'),
-  E('hologram', 'Hologram', 'Glitch'), E('letters', 'Letter art', 'Glitch'), E('splitshake', 'Colour shake', 'Glitch'),
+  E('hologram', 'Hologram', 'Glitch'), E('letters', 'Letter art', 'Glitch'), E('splitshake', 'Colour shake', 'Glitch'), E('pull', 'Pulled pixels', 'Glitch'), E('scandrag', 'Scanner drag', 'Glitch'),
   E('tape', 'VHS tape', 'Retro'), E('oldfilm', 'Old film', 'Retro'), E('super8', 'Home movie', 'Retro'), E('grain', 'Film grain', 'Retro'), E('halftone', 'Halftone', 'Retro'),
   E('news', 'Newsprint', 'Retro'), E('riso', 'Two-ink print', 'Retro'), E('pocket', 'Pocket game', 'Retro'), E('poster', 'Poster', 'Retro'), E('scan', 'Scan lines', 'Retro'),
   E('filmburn', 'Film burn', 'Retro'), E('bars', 'Cinema bars', 'Retro'), E('digicam', 'Pocket camera', 'Retro'), E('viewfinder', 'Viewfinder', 'Retro'), E('printframe', 'Print frame', 'Retro'), E('torn', 'Torn paper', 'Retro'), E('blackout', 'Fade to black', 'Light'), E('riser', 'Rising black', 'Motion'),
   E('shake', 'Camera shake', 'Motion'), E('handheld', 'Handheld', 'Motion'), E('quake', 'Quake hits', 'Motion'), E('pulsezoom', 'Beat zoom', 'Motion'), E('beatflash', 'Beat flash', 'Motion'),
   E('strobe', 'Strobe', 'Motion'), E('vertigo', 'Vertigo', 'Motion'), E('wave', 'Heat wave', 'Motion'), E('jelly', 'Jelly', 'Motion'), E('swirl', 'Swirl', 'Motion'),
-  E('echo', 'Ghost trail', 'Motion'), E('slip', 'Film slip', 'Motion'), E('negflash', 'Negative flash', 'Motion'), E('flicker', 'Faulty bulb', 'Motion'), E('eyelids', 'Waking up', 'Motion', 0.5), E('focuslines', 'Focus lines', 'Motion'),
-  E('mirror', 'Mirror', 'Split'), E('quadmirror', 'Four mirrors', 'Split'), E('water', 'Water mirror', 'Split'), E('tiles', 'Four up', 'Split'), E('wall', 'Photo wall', 'Split'),
-  E('tri', 'Three strips', 'Split'), E('duo', 'Two tone twins', 'Split'), E('kaleido', 'Kaleidoscope', 'Split'), E('nested', 'Frame in frame', 'Split'), E('shards', 'Broken glass', 'Split'),
+  E('echo', 'Ghost trail', 'Motion'), E('slip', 'Film slip', 'Motion'), E('negflash', 'Negative flash', 'Motion'), E('flicker', 'Faulty bulb', 'Motion'), E('eyelids', 'Waking up', 'Motion', 0.5), E('focuslines', 'Focus lines', 'Motion'), E('rainbowecho', 'Rainbow echo', 'Motion'),
+  E('mirror', 'Mirror', 'Mirror worlds'), E('quadmirror', 'Four mirrors', 'Mirror worlds'), E('water', 'Water mirror', 'Mirror worlds'), E('kaleido', 'Kaleidoscope', 'Mirror worlds'), E('trimirror', 'Triangle mirrors', 'Mirror worlds'),
+  E('droste', 'Endless spiral', 'Mirror worlds'), E('planet', 'Little planet', 'Mirror worlds'), E('corridor', 'Mirror corridor', 'Mirror worlds'), E('tiles', 'Four up', 'Split'), E('wall', 'Photo wall', 'Split'),
+  E('tri', 'Three strips', 'Split'), E('duo', 'Two tone twins', 'Split'), E('nested', 'Frame in frame', 'Split'), E('shards', 'Broken glass', 'Split'),
   E('leak', 'Light leak', 'Light'), E('rainbow', 'Prism', 'Light'), E('rays', 'Sun rays', 'Light', 0.35), E('flare', 'Sun flare', 'Light'), E('lights', 'Floating lights', 'Light'),
   E('sparkle', 'Sparkle', 'Light'), E('dust', 'Golden dust', 'Light'), E('beams', 'Stage beams', 'Light'), E('aurora', 'Northern lights', 'Light'), E('fireflies', 'Fireflies', 'Light'),
   E('embers', 'Embers', 'Light'), E('spotlight', 'Spotlight', 'Light'), E('disco', 'Colour cycle', 'Light'),
   E('snow', 'Snow', 'Nature'), E('rain', 'Rain', 'Nature'), E('drops', 'Wet window', 'Nature', 0.45), E('fog', 'Fog', 'Nature'), E('lightning', 'Lightning', 'Nature'),
   E('petals', 'Petals', 'Nature'), E('bubbles', 'Bubbles', 'Nature'), E('confetti', 'Confetti', 'Nature'), E('hearts', 'Floating hearts', 'Nature'), E('undersea', 'Under water', 'Nature'),
-  E('neon', 'Neon edges', 'Art'), E('comic', 'Comic', 'Art', 0.05), E('sketch', 'Pencil', 'Art', 0.25), E('engrave', 'Engraving', 'Art'), E('oil', 'Oil paint', 'Art'),
-  E('glasspanes', 'Stained glass', 'Art'), E('ribbed', 'Ribbed glass', 'Art'), E('frost', 'Frosted glass', 'Art'), E('leds', 'Light board', 'Art'), E('relief', 'Relief', 'Art'),
-  E('duotone', 'Duotone', 'Art'), E('thermal', 'Thermal', 'Art'), E('infra', 'Pink leaves', 'Art'), E('night', 'Night vision', 'Art'), E('solar', 'Solarise', 'Art'),
+  E('neon', 'Neon edges', 'Art'),   E('duotone', 'Duotone', 'Art'), E('thermal', 'Thermal', 'Art'), E('infra', 'Pink leaves', 'Art'), E('night', 'Night vision', 'Art'), E('solar', 'Solarise', 'Art'),
   E('invert', 'Negative', 'Art'), E('onecolour', 'Only red', 'Art'),
+  E('sketch', 'Pencil', 'Drawn and printed', 0.25), E('hatch', 'Pen strokes', 'Drawn and printed'), E('comic', 'Comic', 'Drawn and printed', 0.05), E('oil', 'Oil paint', 'Drawn and printed'), E('watercolour', 'Watercolour', 'Drawn and printed', 0.16), E('engrave', 'Engraving', 'Drawn and printed'),
+  E('blueprint', 'Blueprint', 'Drawn and printed'), E('contour', 'Map lines', 'Drawn and printed', 0.3), E('ridges', 'Ridge lines', 'Drawn and printed', 0.2), E('photocopy', 'Photocopy', 'Drawn and printed', 0.4),
+  E('glasspanes', 'Stained glass', 'Materials'), E('ribbed', 'Ribbed glass', 'Materials'), E('frost', 'Frosted glass', 'Materials'), E('glassblocks', 'Glass blocks', 'Materials'), E('chrome', 'Liquid chrome', 'Materials', 0.28),
+  E('knit', 'Knitted', 'Materials'), E('bricks', 'Toy bricks', 'Materials'), E('leds', 'Light board', 'Materials'), E('relief', 'Relief', 'Materials'),
 ];
 
 /** What else can be set besides the strength. Everything that moves by itself has a speed (`still` lists the rest), `size` names what the size changes. */
-const still = new Set('crt blur glow dream tiltshift focusring bokeh zoomblur spinblur streak fisheye fringe crisp smoothskin halation anamorphic pixel bits letters halftone news riso pocket poster blackout riser bars printframe torn mirror quadmirror tiles duo sketch comic oil relief engrave thermal infra invert glasspanes ribbed frost leds onecolour'.split(' '));
-const size: Record<string, string> = Object.fromEntries(([['Width', 'glow dream halation'], ['Clear area', 'tiltshift focusring focuslines spotlight'], ['Length', 'anamorphic glints'], ['Dot size', 'halftone riso leds comic bits pixel pocket'], ['Line width', 'news engrave ribbed'], ['Border', 'printframe torn'], ['Piece size', 'shards glasspanes'],
-  ['Size', 'loupe grain letters code lights sparkle snow embers fireflies confetti petals hearts dust bubbles rain drops wave undersea'], ['Smoothness', 'smoothskin']] as const).flatMap(([n, l]) => l.split(' ').map((id) => [id, n])));
-const twoTone = new Set(['halftone', 'duotone', 'letters']);
+const still = new Set('crt blur glow dream tiltshift focusring bokeh zoomblur spinblur streak fisheye fringe crisp smoothskin halation anamorphic pixel bits letters halftone news riso pocket poster blackout riser bars printframe torn mirror quadmirror tiles duo sketch comic oil relief engrave thermal infra invert glasspanes ribbed frost leds onecolour watercolour blueprint contour knit bricks glassblocks'.split(' '));
+const size: Record<string, string> = Object.fromEntries(([['Width', 'glow dream halation'], ['Clear area', 'tiltshift focusring focuslines spotlight'], ['Length', 'anamorphic glints pull'], ['Knob size', 'bricks'], ['Dot size', 'halftone riso leds comic bits pixel pocket'], ['Line width', 'news engrave ribbed hatch blueprint ridges'], ['Stitch size', 'knit'], ['Block size', 'glassblocks'], ['Spread', 'facets rainbowecho watercolour chrome'], ['Border', 'printframe torn'], ['Piece size', 'shards glasspanes'],
+  ['Size', 'planet trimirror loupe grain letters code lights sparkle snow embers fireflies confetti petals hearts dust bubbles rain drops wave undersea'], ['Smoothness', 'smoothskin']] as const).flatMap(([n, l]) => l.split(' ').map((id) => [id, n])));
+const twoTone = new Set(['halftone', 'duotone', 'letters', 'photocopy', 'hatch', 'blueprint', 'contour']);
 export const effectSets = (id: string) => ({ speed: !!id && !still.has(id), size: size[id] as string | undefined, tones: twoTone.has(id) });
 /** The least and most the speed and size settings take, as a multiple. */
 export const FX_SPEED = [0.25, 3] as const, FX_SIZE = [0.5, 2] as const;
@@ -160,13 +163,19 @@ export const TRANSITIONS: Transition[] = [
   T('spiral', 'Spiral', 'Shape'), T('mosaic', 'Mosaic', 'Shape'),
   T('glitch', 'Glitch', 'Digital'), T('colourtear', 'Colour tear', 'Digital'), T('signal', 'Signal loss', 'Digital'), T('pixelate', 'Pixel melt', 'Digital'), T('blocks', 'Data blocks', 'Digital'),
   T('screenoff', 'Screen off', 'Digital'), T('columns', 'Column drop', 'Digital'),
-  T('burn', 'Burn', 'Organic'), T('ink', 'Ink bleed', 'Organic'), T('smoke', 'Smoke', 'Organic'), T('liquid', 'Liquid', 'Organic'), T('ripple', 'Ripple', 'Organic'),
-  T('daydream', 'Daydream', 'Organic'), T('flare', 'Light flash', 'Organic'), T('leak', 'Light leak', 'Organic'), T('brush', 'Brush stroke', 'Organic'), T('torn', 'Torn paper', 'Organic'),
-  T('shatter', 'Shatter', 'Organic'), T('kaleido', 'Kaleidoscope', 'Organic'),
+  T('burn', 'Burn', 'Organic'), T('ink', 'Ink bleed', 'Organic'), T('smoke', 'Smoke', 'Organic'),  T('daydream', 'Daydream', 'Organic'), T('flare', 'Light flash', 'Organic'), T('leak', 'Light leak', 'Organic'), T('brush', 'Brush stroke', 'Organic'),
+  T('shatter', 'Shatter', 'Organic'), T('foil', 'Foil sweep', 'Organic'), T('dustaway', 'Into dust', 'Organic'), T('wetpaint', 'Wet paint', 'Organic'),
   T('cube', 'Cube', '3D'), T('cubeU', 'Cube up', '3D'), T('flip', 'Flip', '3D'), T('flipU', 'Flip over', '3D'), T('swap', 'Swap', '3D'),
-  T('fold', 'Paper fold', '3D'), T('curl', 'Page curl', '3D'), T('tunnel', 'Fly through', '3D'), T('carousel', 'Carousel', '3D'), T('slats', 'Turning slats', '3D'),
+  T('tunnel', 'Fly through', '3D'), T('carousel', 'Carousel', '3D'), T('slats', 'Turning slats', '3D'),
+  T('morph', 'Morph', 'Morph'), T('matchmelt', 'Melting match', 'Morph'), T('drops', 'Merging drops', 'Morph'),
+  T('pullacross', 'Pulled across', 'Stretch'), T('bow', 'Bowed slide', 'Stretch'), T('lightspeed', 'Light speed', 'Stretch'),
+  T('liquid', 'Liquid', 'Glass and water'), T('ripple', 'Ripple', 'Glass and water'), T('flood', 'Rising water', 'Glass and water'), T('crystalball', 'Crystal ball', 'Glass and water'), T('pane', 'Ribbed pane', 'Glass and water'),
+  T('kaleido', 'Kaleidoscope', 'Glass and water'), T('foldmirror', 'Folding mirrors', 'Glass and water'),
+  T('fold', 'Paper fold', 'Paper and print'), T('curl', 'Page curl', 'Paper and print'), T('torn', 'Torn paper', 'Paper and print'), T('crumple', 'Crumpled paper', 'Paper and print'), T('redrawn', 'Redrawn', 'Paper and print'), T('filmroll', 'Film roll', 'Paper and print'), T('typedover', 'Typed over', 'Paper and print'),
 ];
 
+/** Moves that change the picture itself instead of its place start with `m-`; their shaders are in engine/shaders.more.ts. */
+export const isWarp = (id: string) => id.startsWith('m-');
 export interface Anim { id: string; name: string; text?: boolean }
 const A = (list: string, text = false): Anim[] => list.split('|').map((x) => { const [id, name] = x.split(':'); return text ? { id, name, text } : { id, name }; });
 /** Ways in; each one played backwards is the matching way out. The moves themselves are in geometry.ts, letters in engine/text.ts. */
@@ -176,11 +185,13 @@ export const ANIM_IN: Anim[] = [
   ...A('spin:Spin|spinzoom:Spin zoom|roll:Roll in|swing:Swing|pendulum:Pendulum|tilt:Tilt up|flip:Flip|flipv:Flip over|spiral:Spiral'),
   ...A('wipe:Wipe|wipeR:Wipe right|wipeU:Wipe up|wipeD:Wipe down|unfold:Unfold|unfoldH:Open wide|box:Open box'),
   ...A('focus:Focus|whip:Whip in|rush:Rush in|glitch:Glitch|flicker:Flicker'),
+  ...A('m-slices:Sliced in|m-tiles:Tile by tile|m-develop:Develops|m-folds:Folds open|m-soak:Soaks in|m-unroll:Unrolls|m-dust:Out of dust|m-pulled:Pulled open|m-door:Swings open|m-drawn:Drawn first'),
   ...A('type:Typewriter|lrise:Letters rise|lpop:Letters pop|lfade:Letters fade|ldrop:Letters fall|lspin:Letters spin|words:Word by word|wfade:Words fade|wrise:Words rise|rows:Line by line', true),
 ];
 export const ANIM_LOOP: Anim[] = [
   ...A('pulse:Pulse|float:Float|shake:Shake|sway:Sway|turn:Turn|blink:Blink|heart:Heartbeat|drift:Slow zoom in|driftout:Slow zoom out|panL:Slow pan left|panR:Slow pan right'),
   ...A('hop:Hop|swing:Swing|wiggle:Wiggle|jelly:Jelly|orbit:Orbit|coin:Coin turn|sail:Sail|breathe:Breathe|flicker:Flicker|tada:Ta-da|beat:Beat zoom|glitch:Glitch bursts|soft:In and out of focus'),
+  ...A('m-boil:Hand-drawn wobble|m-cloth:Cloth in the wind|m-card:Tilting card|m-rings:Rings on water|m-shine:Passing shine'),
   ...A('wave:Wave|karaoke:Karaoke|sing:Sing along|wordpop:Word pop|jitter:Jitter|rainbow:Rainbow', true),
 ];
 
