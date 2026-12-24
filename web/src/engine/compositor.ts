@@ -390,7 +390,7 @@ export class Compositor {
     gl.uniform2f(p.u.u_res, src.w, src.h);
     if (p.u.u_two) { gl.uniform1f(p.u.u_two, tones ? 1 : 0); if (tones) { gl.uniform3fv(p.u.u_c1, hex(tones[0])); gl.uniform3fv(p.u.u_c2, hex(tones[1])); } }
     if (on) this.ride(p, on, tones); else if (tones && !p.u.u_two) { if (p.u.u_c1) gl.uniform3fv(p.u.u_c1, hex(tones[0])); if (p.u.u_c2) gl.uniform3fv(p.u.u_c2, hex(tones[1])); }
-    if (p.u.u_tag) { const w = this.label(c?.effectLabel ?? OWN_LABELS[id] ?? '', id); this.bind(7, w.t); gl.uniform1i(p.u.u_tag, 7); gl.uniform1f(p.u.u_ta, w.w / w.h); }
+    if (p.u.u_tag) { const w = this.label(c?.effectLabel ?? OWN_LABELS[id] ?? '', id); this.bind(0, src.t); this.bind(7, w.t); gl.uniform1i(p.u.u_tag, 7); gl.uniform1f(p.u.u_ta, w.w / w.h); }
     if (p.u['u_dt[0]']) { const d = this.details(src, id === 'detailloops'); gl.useProgram(p.p); this.into(f); this.bind(0, src.t); gl.uniform4fv(p.u['u_dt[0]'], d); }
     this.draw(p, FULL);
     return f;
@@ -399,7 +399,7 @@ export class Compositor {
   /** The word of an effect that has one, white, cut close to its letters. */
   private label(word: string, id: string): Tex {
     const key = `label|${id}|${word}|${this.fontEpoch}`, S = 96; if (this.texs.get(`label:${id}`)?.key === key) return this.upload(`label:${id}`, null, key, 0, 0);
-    const font = id === 'closeupbox' ? `400 ${S}px Unbounded, "Noto Sans Kannada", sans-serif` : id === 'measured' ? `500 ${S}px "JetBrains Mono", "Noto Sans Kannada", monospace` : `600 ${S}px Geist, "Noto Sans Kannada", sans-serif`, cv = new OffscreenCanvas(8, 8); let x = cv.getContext('2d')!; x.font = font;
+    const font = id === 'closeupbox' ? `500 ${S}px Geist, "Noto Sans Kannada", sans-serif` : id === 'measured' ? `500 ${S}px "JetBrains Mono", "Noto Sans Kannada", monospace` : `600 ${S}px Geist, "Noto Sans Kannada", sans-serif`, cv = new OffscreenCanvas(8, 8); let x = cv.getContext('2d')!; x.font = font;
     const text = word.trim() || ' ', m = x.measureText(text), up = Math.ceil(m.actualBoundingBoxAscent) || S * 0.7, down = Math.max(0, Math.ceil(m.actualBoundingBoxDescent)), w = clamp(Math.ceil(m.width), 8, 2048); cv.width = w; cv.height = up + down; x = cv.getContext('2d')!; x.font = font; x.fillStyle = '#fff'; x.fillText(text, 0, up, w);
     return this.upload(`label:${id}`, cv, key, cv.width, cv.height);
   }
