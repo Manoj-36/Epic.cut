@@ -57,6 +57,20 @@ const sound = async (asset: string, from: number, to: number) => {
   return to16k(m.x, m.rate, m.skip, Math.round((to - from) * 16000));
 };
 
+let short = 0; // bytes that have to be free
+/** Takes a model off the device. Models can share a part, such as the alphabet: one that another model here needs stays. */
+const drop = async (m: SpeechModel) => {
+  const keep = new Set<string>(); for (const x of list.models) if (x.id !== m.id) for (const l of x.languages) { const ps = partsOf(x, l); if (!(await shelf.missing(ps)).length) for (const p of ps) keep.add(p.sha256); }
+  await shelf.remove(partsOf(m).map((p) => p.sha256).filter((id) => !keep.has(id)));
+};
+/** An older model that was only brought in for this language makes room. One that speaks another language used here stays: its spelling file tells. */
+const outgrown = async (now: SpeechModel, lang: string) => {
+  for (const m of list.models) if (m.id !== now.id && m.languages.includes(lang)) {
+    const others = m.languages.filter((l) => l !== lang && m.files[`spelling.${l}`]); if (!others.length) continue;
+    const used = await Promise.all(others.map((l) => shelf.has(m.files[`spelling.${l}`].parts[0].sha256))); if (!used.some(Boolean)) await drop(m);
+  }
+};
+
 const start = async (m: Extract<ToSpeech, { type: 'start' }>) => {
   const c = pick(list, m.lang, reach);
   if (!c.model) throw new Error('Captions for this language are not in this version of Epic Cut.');
@@ -64,7 +78,8 @@ const start = async (m: Extract<ToSpeech, { type: 'start' }>) => {
   let got = 0, said = 0;
   const step = (n: number) => { got = n; if (performance.now() - said > 120) { said = performance.now(); post({ type: 'stage', id: m.id, stage: 'fetch', done: got, total: all }); } };
   if (all) post({ type: 'stage', id: m.id, stage: 'fetch', done: 0, total: all });
-  await shelf.fetch(partsOf(model, m.lang), step);
+  short = all * 1.1; const room = await navigator.storage?.estimate?.().catch(() => null); if (all && room?.quota && room.quota - (room.usage ?? 0) < all) throw new NoRoom();
+  await shelf.fetch(partsOf(model, m.lang), step); await outgrown(model, m.lang);
   const before = got; let rt = 0;
   const ort = await load(gpu, (n) => { rt += n; step(before + rt); });
   post({ type: 'stage', id: m.id, stage: 'open', done: 0, total: 1 });
@@ -92,8 +107,8 @@ const start = async (m: Extract<ToSpeech, { type: 'start' }>) => {
 };
 
 const plainly = (e: unknown) =>
-  e instanceof NoNetwork ? 'The download stopped. Check the connection and try again. It goes on where it was.'
-    : e instanceof NoRoom ? 'There is not enough free space on this device for these captions.'
+  e instanceof NoNetwork ? 'The internet connection dropped. Check it and try again. It goes on where it stopped.'
+    : e instanceof NoRoom ? `There is not enough free space on this device for these captions. Free about ${Math.max(1, Math.ceil(short / 1e8)) * 100} MB, then try again.`
       : /out of memory|allocat|bad_alloc/i.test(String(e)) ? 'This device ran out of memory while listening. Close other apps and tabs, then try again.' : (e as Error)?.message ?? String(e);
 
 self.onmessage = async (ev: MessageEvent<ToSpeech>) => {
@@ -101,7 +116,7 @@ self.onmessage = async (ev: MessageEvent<ToSpeech>) => {
   switch (m.type) {
     case 'look': ready = look(m.base, m.memoryMB, m.tight); await ready; await tell(); break;
     case 'sound': { const f = waiting.get(m.n); waiting.delete(m.n); f?.(m); break; }
-    case 'forget': { await ready; const x = list.models.find((q) => q.id === m.model); if (x) await shelf.remove(partsOf(x).map((p) => p.sha256)); await tell(); break; }
+    case 'forget': { await ready; const x = list.models.find((q) => q.id === m.model); if (x) await drop(x); await tell(); break; }
     case 'start':
       await ready;
       try { await start(m); post({ type: 'end', id: m.id }); } catch (e) { console.warn('speech', e); post({ type: 'failed', id: m.id, message: plainly(e) }); }

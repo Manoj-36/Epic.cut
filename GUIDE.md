@@ -77,7 +77,8 @@ All run on the device. Nothing identifies a person.
 | --- | --- | --- | --- |
 | Background removal, fast | MediaPipe selfie segmenter as `segmenter.bin`, own WebGL2 runner | Apache-2.0 | 0.2 MB |
 | Cut-out of any object | EdgeTAM by Meta, from the Segment Anything family | Apache-2.0 | 21 MB a device |
-| Captions in Kannada, Tamil, Telugu, Malayalam, Hindi | Omnilingual ASR CTC 300M by Meta, shrunk; spelling data from AI4Bharat Sangraha | Apache-2.0, CC BY 4.0 | about 270 MB |
+| Captions in Kannada | Omnilingual ASR CTC 300M by Meta, taught everyday Kannada; sentence model Goldfish kan_knda; speech from SPRING-INX and FLEURS | Apache-2.0, CC BY 4.0 | about 376 MB |
+| Captions in Tamil, Telugu, Malayalam, Hindi | Omnilingual ASR CTC 300M by Meta, shrunk; spelling data from AI4Bharat Sangraha | Apache-2.0, CC BY 4.0 | about 270 MB |
 | Captions in English | Whisper base.en by OpenAI | Apache-2.0 | 79 MB |
 | Face, body and object tracking | YuNet, MediaPipe face and pose, VitTrack | MIT, Apache-2.0 | 9 MB |
 | Reading words in a video | PP-OCRv4 and the finder of PP-OCRv5, Tesseract | Apache-2.0 | 21 MB, and 1 to 3 MB a script |

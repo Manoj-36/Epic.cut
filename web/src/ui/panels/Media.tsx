@@ -63,7 +63,6 @@ export const Media = () => {
         <Btn icon="wand" disabled={demo !== null} onClick={() => void sample()}>{demo === null ? (assets.length ? 'Samples' : 'Try sample clips') : `Making clips ${Math.round(demo * 100)}%`}</Btn>
       </div>
       {demo !== null && <div className="px-bar"><i style={{ transform: `scaleX(${demo})` }} /></div>}
-      {rows.map((r, i) => <div className="px-row" key={i}><span className="px-spin" /><span className="px-cut">{r.name}</span><span className="px-dim">Reading</span></div>)}
       {gone > 0 && <p className="px-hint">{gone === 1 ? 'One file is' : `${gone} files are`} missing on this device. Tap it to choose the file again.</p>}
       {assets.length > 0 ? <div className="px-assets">{assets.map((a) => <Tile key={a.id} a={a} used={used.has(a.id)} missing={!player.blobs.has(a.id)} relink={relink} />)}</div>
         : !rows.length && demo === null && <Empty icon="media">{phone ? 'Add videos, pictures or sound from this phone. They stay on it.' : 'Drop videos, pictures or sound here, paste them, or add files. They stay on this device.'}</Empty>}

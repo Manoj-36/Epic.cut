@@ -20,7 +20,7 @@ const serve = async (t, ...recipes) => {
 /** In the built app the service worker already keeps the app's own, empty list. */
 const list = (t) => t.ev(async (m) => { await Promise.race([navigator.serviceWorker?.ready, new Promise((ok) => setTimeout(ok, 1500))]); const u = new URL('models/speech/manifest.json', document.baseURI).href; for (const k of await caches.keys()) { const c = await caches.open(k); if (await c.match(u)) await c.put(u, new Response(m)); } }, t.front.fake[`${HOME}manifest.json`].toString());
 const show = async (t) => { await t.ev(() => epic.set({ sel: [], panel: 'captions', sheet: 'captions' })); await sleep(300); };
-const ready = async (t, file, ...recipes) => { if (recipes.length) await serve(t, ...recipes); t.front.offline = false; const [a] = await imp(t, file); await t.ev((x) => epic.addAssets([x]), a); await show(t); await t.page.waitForFunction(() => /once|Ready/.test(document.querySelector('.px-langs')?.textContent ?? ''), { timeout: 15000 }); };
+const ready = async (t, file, ...recipes) => { if (recipes.length) await serve(t, ...recipes); t.front.offline = false; const [a] = await imp(t, file); await t.ev((x) => epic.addAssets([x]), a); await show(t); await t.page.waitForFunction(() => document.querySelector('.px-langs')?.dataset.known === 'true', { timeout: 15000 }); };
 const caps = (t) => t.ev(() => epic.get().project.tracks.flatMap((x) => x.clips).filter((c) => c.caption).sort((a, b) => a.start - b.start).map((c) => ({ id: c.id, start: c.start, dur: c.dur, text: c.text.text, words: (c.words ?? []).map((w) => ({ text: w.text, at: c.start + w.start, p: w.p })) })));
 /** Chooses a language, once the sheet has stopped sliding: a tap on the way hits a neighbour. */
 const pick = async (t, name) => {
@@ -73,10 +73,22 @@ export default {
     await show(t); await pick(t, 'ಕನ್ನಡ'); await make(t); const c = await caps(t), start = await t.ev(() => epic.get().project.tracks.flatMap((x) => x.clips).find((x) => !x.caption).in);
     t.check('only what is left of the video is written, where it plays now', c.length === 1 && c[0].text === 'ಕನ್ನಡ' && Math.abs(c[0].words[0].at - (4.2 - start)) < 0.1, { c, start });
   },
+  /** What the person sees from the button to the captions: one bar that only goes forward, and not a word about files. */
+  async oneBar(t) {
+    await ready(t, 'talk.mp4', 'recipe'); await pick(t, 'ಕನ್ನಡ'); const TALK = /\b(MB|KB)\b|download|only once/i, words = () => t.ev(() => document.querySelector('.px-from')?.textContent ?? '');
+    t.check('nothing about files before', !TALK.test(await words()), await words()); if (process.env.SHOTS) await t.page.screenshot({ path: `${process.env.SHOTS}-${t.env.device}-before.png` }); t.front.slow = 130;
+    const watch = async () => { await t.ev(() => { globalThis.__bar = []; const f = () => { const b = document.querySelector('.px-smooth'), p = globalThis.__bar.at(-1); if (b) { const v = +b.getAttribute('aria-valuenow'), w = new DOMMatrix(getComputedStyle(b.firstElementChild).transform).a, s = document.querySelector('.px-from').textContent; if (!p || p.w !== w || p.s !== s) globalThis.__bar.push({ t: performance.now(), v, w, s }); } if (b || !globalThis.__bar.length) requestAnimationFrame(f); else globalThis.__bar.end = performance.now(); }; f(); }); await t.ui.press(/generate/i); if (process.env.SHOTS) { await sleep(2200); await t.page.screenshot({ path: `${process.env.SHOTS}-${t.env.device}-bar.png` }); } await t.page.waitForFunction(() => globalThis.__bar.end, { timeout: 60000, polling: 100 }); return t.ev(() => [...globalThis.__bar]); };
+    const a = await watch(), back = a.filter((x, i) => i && x.w < a[i - 1].w - 1e-6).length, still = Math.max(...a.map((x, i) => (i ? x.t - a[i - 1].t : 0))), pre = a.filter((x) => /Preparing Kannada captions/.test(x.s));
+    t.measure('steps', a.length); t.measure('longest without moving, ms', Math.round(still)); t.measure('where the first part ends', a.find((x) => /Writing/.test(x.s))?.v);
+    t.check('starts at the left end', a[0].v <= 3, a[0].v); t.check('never goes back', !back, back); t.check('keeps moving', still < 900, still); t.check('it says that it prepares, and moves meanwhile', pre.length > 10, pre.length); t.check('nothing about files on the way', !a.some((x) => TALK.test(x.s)), a.find((x) => TALK.test(x.s))?.s.slice(0, 200)); t.check('and the captions are there', (await caps(t)).map((x) => x.text).join(' ') === SAID);
+    t.front.slow = 0; await t.ui.press(/^undo/i); await show(t); await t.page.waitForFunction(() => /Generate captions/.test(document.body.textContent), { timeout: 15000 }); t.front.log.length = 0; const b = await watch(); t.check('the second time brings nothing in', !t.front.log.some((u) => /\.bin/.test(u)) && b[0].v <= 3, t.front.log.slice(0, 3));
+    // A connection that is gone for a moment goes unnoticed.
+    await t.ev(async () => { for (const k of await caches.keys()) if (/speech/.test(k)) await caches.delete(k); }); await t.ui.press(/^undo/i); await show(t); t.front.slow = 100; const wait = watch(); await sleep(1500); t.front.block = /\.bin/; await sleep(300); delete t.front.block; const c = await wait; t.front.slow = 0; t.check('the captions come in the end', (await caps(t)).length > 0 && c.every((x, i) => !i || x.w >= c[i - 1].w - 1e-6), await t.ev(() => T.toasts()));
+  },
   async longAndStop(t) {
     await ready(t, 'talks.mp4', 'recipe'); await pick(t, 'ಕನ್ನಡ'); await t.ui.press(/generate/i);
     await t.page.waitForFunction(() => document.querySelectorAll('.px-live p').length >= 4, { timeout: 60000, polling: 50 }); t.check('lines arrive while it listens', true);
-    const at = await t.ev(() => document.querySelector('[role=status].px-num')?.textContent); await t.ui.press(/^stop$/i); await sleep(400);
+    const at = await t.ev(() => document.querySelector('.px-whole')?.textContent); await t.ui.press(/^cancel$/i); await sleep(400);
     const c = await caps(t); t.check('what was heard before Stop is kept', c.length >= 4 && c.at(-1).start < 140, { n: c.length, at });
     await t.ui.press(/^undo/i); await show(t); await t.page.waitForFunction(() => /Generate captions/.test(document.body.textContent), { timeout: 15000 });
     await t.long(); const t0 = Date.now(); await make(t, 100000); const all = (await caps(t)).flatMap((x) => x.words); t.measure('secondsFor144', (Date.now() - t0) / 1000); t.measure('longestTaskMs', Math.max(0, ...(await t.long()).map((l) => l.ms)));
@@ -93,18 +105,18 @@ export default {
     const c = (await caps(t))[0]; t.check('the line is heard anew and stays where it was', c.text !== 'wrong words' && SAID.startsWith(c.text) && c.words.length > 0 && c.start === was.start && c.dur === was.dur, c);
   },
   async badDownloads(t) {
-    await ready(t, 'talk.mp4', 'recipe'); await pick(t, 'ಕನ್ನಡ'); const k = Object.keys(t.front.fake).find((x) => /model\.0/.test(x)), good = t.front.fake[k], said = async (re) => { await t.ev(() => epic.set({ toasts: [] })); await sleep(100); await t.ui.press(/generate/i); await t.page.waitForFunction((r) => epic.get().toasts.some((x) => new RegExp(r).test(x.text)), { timeout: 20000 }, re); await sleep(200); };
+    await ready(t, 'talk.mp4', 'recipe'); await pick(t, 'ಕನ್ನಡ'); const k = Object.keys(t.front.fake).find((x) => /model\.0/.test(x)), good = t.front.fake[k], said = async (re) => { await t.ui.press(/generate|^try again/i); await t.page.waitForFunction((r) => new RegExp(r).test(document.querySelector('.px-note[role=alert]')?.textContent ?? ''), { timeout: 30000 }, re); await sleep(200); };
     t.front.fake[k] = Buffer.concat([good.subarray(0, -1), Buffer.from([good.at(-1) ^ 1])]); await said('damaged'); t.check('a damaged part is refused', !(await caps(t)).length);
     await t.ev(() => epic.set({ toasts: [] })); await sleep(100); if (process.env.SHOTS) await t.page.screenshot({ path: `${process.env.SHOTS}-bad.png` });
-    t.front.offline = true; await said('Check the connection'); t.front.offline = false; t.check('a cut connection is said plainly', true);
-    t.front.fake[k] = good; await t.ev(() => epic.set({ toasts: [] })); await sleep(100); await make(t); t.check('the next try works', (await caps(t)).map((x) => x.text).join(' ') === SAID, await t.ev(() => T.toasts()));
+    t.front.offline = true; await said('connection dropped'); t.front.offline = false; t.check('a cut connection is said plainly', true);
+    t.front.fake[k] = good; await t.ev(() => epic.set({ toasts: [] })); await sleep(100); await t.ui.press(/^try again/i); await t.page.waitForFunction(() => !document.querySelector('.px-live'), { timeout: 40000, polling: 100 }); await sleep(200); t.check('the next try works', (await caps(t)).map((x) => x.text).join(' ') === SAID, await t.ev(() => T.toasts()));
   },
   /** Real models and a computer voice: EPIC_MODELS=folder that speech-pack.mjs wrote to, EPIC_SPEAK=en or kn. */
   async realModel(t) {
     const d = process.env.EPIC_MODELS; if (!d) skip('set EPIC_MODELS to try real models');
     t.front.fake = {}; for (const f of fs.readdirSync(d, { recursive: true })) if (fs.statSync(path.join(d, f)).isFile()) t.front.fake[HOME + f] = fs.readFileSync(path.join(d, f));
     await list(t); await ready(t, 'say.mp4'); const kn = process.env.EPIC_SPEAK === 'kn'; await pick(t, kn ? 'ಕನ್ನಡ' : 'English'); const t0 = Date.now(); await t.ui.press(/generate/i); await t.long(); let hear = 0;
-    while (await t.ev(() => !!document.querySelector('.px-live'))) { if (!hear && await t.ev(() => /Listening/.test(document.body.textContent))) hear = Date.now(); await sleep(200); }
+    while (await t.ev(() => !!document.querySelector('.px-live'))) { if (!hear && await t.ev(() => /Writing/.test(document.body.textContent))) hear = Date.now(); await sleep(200); }
     const c = await caps(t); t.measure('downloadAndOpen', (hear - t0) / 1000); t.measure('hear', (Date.now() - hear) / 1000); t.measure('longestTaskMs', Math.max(0, ...(await t.long()).map((l) => l.ms))); t.measure('text', c.map((x) => x.text).join(' | ')); t.measure('toasts', await t.ev(() => epic.get().toasts.map((x) => x.text)));
     if (!kn) t.check('writes the sentence', /visit the palace in the middle of the city/i.test(c.map((x) => x.text).join(' ')));
   },

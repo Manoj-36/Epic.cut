@@ -77,3 +77,7 @@ Names and licences have one place, **About and licences** at the foot of the hom
 
 - Tested in Chrome with an iPhone's size and missing features, not in Safari on a real iPhone.
 - The export size in the top bar lists every size. The export window drops the ones this device cannot make.
+
+## Files on their way in
+
+`ui/importing.tsx` shows one card from the tap on "Add files" until the clips are on the timeline, wherever the chooser was opened. It watches every file field for footage by itself, so a new one needs nothing. Three states: "Getting your files" (the device is still making them ready: iOS turns a video from Photos into a file before the page hears of it, which takes seconds for long ones and cannot be skipped), "Importing", and "Importing 2 of 3" with a bar. Sounds and samples the app makes itself come without a card. Test: `46-importing`.

@@ -1,0 +1,32 @@
+// From tapping "Add files" to the clip on the timeline somebody always sees that something is happening, and never anything after it.
+import path from 'node:path';
+import { imp } from '../build.mjs';
+import { MEDIA, sleep } from '../lib.mjs';
+const card = (t) => t.ev(() => { const c = document.querySelector('.imp'); if (!c) return null; const r = c.getBoundingClientRect(); return { text: c.textContent, in: r.left >= 0 && r.right <= innerWidth && r.top >= 0, w: r.width }; });
+const until = async (t, f, ms = 15000) => { const t0 = Date.now(); while (!(await t.ev(f))) { if (Date.now() - t0 > ms) throw new Error('waited too long'); await sleep(40); } return Date.now() - t0; };
+/** Opens the chooser as a finger would, without the real one: the answer is given by the test, when it wants. */
+const tapAdd = async (t) => { await t.ev(() => { if (globalThis.__held) return; const was = HTMLInputElement.prototype.click; globalThis.__held = true; HTMLInputElement.prototype.click = function () { if (this.type !== 'file') return was.call(this); globalThis.__field = this; const e = new MouseEvent('click', { bubbles: true, cancelable: true }); this.addEventListener('click', (x) => x.preventDefault(), { once: true }); this.dispatchEvent(e); }; }); await t.ui.press(/^add files$/i); };
+const answer = (t, ...names) => t.ev(async (ns) => { const d = new DataTransfer(); for (const n of ns) d.items.add(new File([await (await fetch(`/__media/${n}`)).blob()], n, { type: 'video/mp4' })); __field.files = d.files; __field.dispatchEvent(new Event('change', { bubbles: true })); }, names);
+const watch = (t) => t.ev(() => { globalThis.__see = []; const t0 = performance.now(), f = () => { const c = document.querySelector('.imp'), b = c?.querySelector('i'), n = epic.get().project.tracks.flatMap((k) => k.clips).length; globalThis.__see.push({ t: performance.now() - t0, text: c?.textContent ?? '', w: b && c.querySelector('.imp-bar:not(.wait)') ? new DOMMatrix(getComputedStyle(b).transform).a : null, n }); if (globalThis.__see) requestAnimationFrame(f); }; f(); });
+const media = async (t) => { await t.ev(() => epic.set({ sel: [], panel: 'media', sheet: 'media' })); await sleep(500); };
+
+export default {
+  /** The phone makes a file out of the video before the page hears of it: the card is there meanwhile, then a bar, then the clip. */
+  async slowPhone(t) {
+    await media(t); await tapAdd(t); if (!(await t.ev(() => matchMedia('(pointer: coarse)').matches))) await t.ev(() => dispatchEvent(new Event('focus'))); const ms = await until(t, () => !!document.querySelector('.imp')); t.measure('ms until something shows', ms); t.check('soon', ms < 1200, ms);
+    const a = await card(t); t.check('says so, inside the screen', /Getting your files/.test(a.text) && a.in, a); await sleep(4300); t.check('explains when it takes long', /getting them ready/.test((await card(t)).text), await card(t)); if (process.env.SHOTS) await t.page.screenshot({ path: `${process.env.SHOTS}-${t.env.device}-getting.png` });
+    await watch(t); await answer(t, 'uhd.mp4', 'hd.mp4', 'track-face.mp4'); await until(t, () => epic.get().project.tracks.flatMap((k) => k.clips).length >= 3); await sleep(400); const s = await t.ev(() => { const s = globalThis.__see; globalThis.__see = null; return s; }).catch(() => []);
+    const from = s.findIndex((x) => /Importing/.test(x.text)), to = s.findIndex((x) => x.n >= 3), mid = s.slice(from, to); t.measure('ms from the answer to the timeline', Math.round(s[to].t - s[from].t)); t.check('there all the way to the timeline', from >= 0 && mid.every((x) => x.text), mid.filter((x) => !x.text).length); t.check('counts the files', /Importing [123] of 3/.test(mid.map((x) => x.text).join())); const w = mid.map((x) => x.w).filter((x) => x !== null); t.check('the bar never goes back', w.length > 1 && w.every((x, i) => !i || x >= w[i - 1] - 1e-6), w.length); t.check('gone when they are there', !(await card(t)));
+  },
+  /** Closing the chooser, a file nobody can read, and what the app makes by itself. */
+  async noStrayCard(t) {
+    await media(t); await tapAdd(t); await t.ev(() => { dispatchEvent(new Event('focus')); }); await until(t, () => !!document.querySelector('.imp')); await t.ev(() => __field.dispatchEvent(new Event('cancel', { bubbles: true }))); await sleep(150); t.check('gone after closing the chooser', !(await card(t)));
+    await tapAdd(t); await t.ev(() => { const d = new DataTransfer(); d.items.add(new File(['no video'], 'broken.mp4', { type: 'video/mp4' })); __field.files = d.files; __field.dispatchEvent(new Event('change', { bubbles: true })); }); await until(t, () => epic.get().toasts.length > 0); await sleep(300); t.check('gone after a file that cannot be read, which is said', !(await card(t)), await t.ev(() => T.toasts()));
+    await tapAdd(t); await sleep(700); await t.ev(() => { __field.dispatchEvent(new Event('cancel', { bubbles: true })); }); await sleep(900); t.check('nothing comes late', !(await card(t)));
+    await imp(t, 'tiny.mp4'); await sleep(200); t.check('and nothing stays after an import', !(await card(t)) && !(await t.ev(() => epic.get().importing.length)));
+  },
+  /** A real file from the disk through the real field: what is seen between the choice and the clip. */
+  async fromDisk(t) {
+    await media(t); await watch(t); const h = await t.page.$('.px-first input[type=file]'); await h.uploadFile(path.join(MEDIA, 'long.mp4')); await until(t, () => epic.get().project.tracks.flatMap((k) => k.clips).length > 0); await sleep(200); const s = await t.ev(() => { const s = globalThis.__see; globalThis.__see = null; return s; }).catch(() => []); const a = s.findIndex((x) => x.text), b = s.findIndex((x) => x.n); t.measure('ms from the card to the clip', Math.round(s[b].t - s[a].t)); t.check('the card came first', a >= 0 && a < b, [a, b]);
+  },
+};

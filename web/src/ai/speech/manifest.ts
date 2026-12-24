@@ -37,7 +37,7 @@ export interface WhisperModel extends Base {
 }
 export interface CtcModel extends Base {
   type: 'ctc';
-  /** model (or encoder and head), vocab, and if there is one a spelling file per language, "spelling.kn". */
+  /** model (or encoder and head), vocab, and if there are any, per language, a spelling file "spelling.kn" and a language model "sense.kn" with its "sense.kn.words". */
   mel?: MelRecipe; // missing: the graph takes the wave itself
   ctc: {
     blank: number;
@@ -47,6 +47,7 @@ export interface CtcModel extends Base {
     columns?: Record<string, number[] | [number, number][]>; // which outputs belong to a language: [from, to) ranges
     own?: boolean; // one alphabet for all languages: only the letters of the chosen one may be written
     spelling?: { weight: number; bonus: number }; // how much the spelling file counts, by default 0.2 and 0.4
+    sense?: { weight: number; readings?: number; beam?: number }; // how much the language model counts, how many readings it is asked about (24), and how widely they are searched for (64)
     beam?: number;
     drop?: string[]; // tokens that are not text, such as "<unk>"
   };
@@ -54,8 +55,8 @@ export interface CtcModel extends Base {
 export type SpeechModel = WhisperModel | CtcModel;
 export interface Manifest { v: 1; models: SpeechModel[] }
 
-/** Every part of a model, or only what one language of it needs: spelling files of other languages are left out. */
-export const partsOf = (m: SpeechModel, lang?: string) => Object.entries(m.files).filter(([k]) => !lang || !k.startsWith('spelling.') || k === `spelling.${lang}`).flatMap(([, f]) => f.parts);
+/** Every part of a model, or only what one language of it needs: what belongs to other languages is left out. */
+export const partsOf = (m: SpeechModel, lang?: string) => Object.entries(m.files).filter(([k]) => { const l = k.match(/^(?:spelling|sense)\.([a-z]+)/)?.[1]; return !lang || !l || l === lang; }).flatMap(([, f]) => f.parts);
 export const sizeOf = (m: SpeechModel, lang?: string) => partsOf(m, lang).reduce((n, p) => n + p.size, 0);
 
 /** Refuses a list that would fail later in a way nobody could explain. */

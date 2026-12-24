@@ -19,6 +19,7 @@ import { Inspector, tabsFor } from './panels/Inspector.tsx';
 import { SpaceSwitch, SpaceWindow } from './space/SpaceWindow.tsx';
 import { closeSpace, openSpace } from './space/space.ts';
 import { CopyEdit } from './copy/CopyEdit.tsx';
+import { ImportCard, watchPicking } from './importing.tsx';
 import { Home } from './home/Home.tsx';
 import { Podcast } from './podcast/Podcast.tsx';
 import { ExportDialog, SizeMenu } from './home/ExportDialog.tsx';
@@ -110,7 +111,7 @@ export const App = () => {
   const phone = usePhone(), view = useStore((s) => s.view), exp = useStore((s) => s.exportOpen), space = useStore((s) => s.space);
   const fatal = useSyncExternalStore(player.subscribe, () => player.fatal);
   useKeys();
-  useEffect(() => { void startStorage(); }, []);
+  useEffect(() => { void startStorage(); watchPicking(); }, []);
   if (fatal) return <div className="fatal"><Icon n="info" s={34} /><h1>Epic Cut can't start here</h1><p>{fatal}</p></div>;
-  return <>{view === 'home' ? <Home /> : space ? <SpaceWindow /> : phone ? <Phone /> : <Desktop />}{view === 'editor' && <EditSheets />}{exp && <ExportDialog />}<CopyEdit /><Podcast /><Toasts /></>;
+  return <>{view === 'home' ? <Home /> : space ? <SpaceWindow /> : phone ? <Phone /> : <Desktop />}{view === 'editor' && <EditSheets />}{exp && <ExportDialog />}<CopyEdit /><Podcast /><ImportCard /><Toasts /></>;
 };

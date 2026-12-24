@@ -76,9 +76,9 @@ export const SpaceStage = () => {
       if (o?.how !== 'tap' || o.far || q.type === 'pointercancel') return; const [a, b] = canvas([o.x, o.y]); if (a < 0 || b < 0 || a > 1 || b > 1) return; tick(); say({ spot: [a, b] }); if (o.id) select(null); wake();
     };
     const wheel = (q: WheelEvent) => { const c = chosen(); q.preventDefault(); q.stopPropagation(); if (!c) return; const p = get().project, foot = footNow(p), f = sceneFor(foot), l = foot && f && lookAt(p, f, foot, player.time, 0.5, 0.5); if (!l || !f) return; const d = clamp(-q.deltaY, -60, 60) * 0.004; if (q.ctrlKey || q.shiftKey || f.shots[l.shot].kind !== 'moves') change(c.id, (_, k) => { k.scale = clamp(k.scale * Math.exp(d), 0.05, 6); }, 'space-wheel'); else change(c.id, (s) => { s.at = putFar(f, s, l, clamp(farOf(f, s, l) - d, -4, 4)); delete s.hold; }, 'space-wheel'); };
-    e.addEventListener('pointerdown', down); e.addEventListener('pointermove', move); e.addEventListener('pointerup', up); e.addEventListener('pointercancel', up); e.addEventListener('wheel', wheel, { passive: false });
+    const ends = new AbortController(), o1 = { signal: ends.signal }; e.addEventListener('pointerdown', down, o1); e.addEventListener('pointermove', move, o1); e.addEventListener('pointerup', up, o1); e.addEventListener('pointercancel', up, o1); e.addEventListener('wheel', wheel, { ...o1, passive: false });
     const offs = [subscribe(wake), player.subscribe(wake)], o = new ResizeObserver(wake); o.observe(e); const fr = e.parentElement!.querySelector('.st-frame'); if (fr) o.observe(fr); wake(); const late = window.setTimeout(wake, 200);
-    return () => { cancelAnimationFrame(raf); clearTimeout(late); for (const f of offs) f(); o.disconnect(); };
+    return () => { ends.abort(); cancelAnimationFrame(raf); clearTimeout(late); for (const f of offs) f(); o.disconnect(); };
   }, [n]);
   return <div ref={root} className="sp-stage" role="group" aria-label="Tap a place in the picture"><canvas ref={cv} aria-hidden="true" /></div>;
 };

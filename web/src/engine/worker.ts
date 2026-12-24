@@ -199,11 +199,12 @@ export class Engine {
     }
   }
 
-  async exact(p: Project, t: number, stop?: () => boolean) {
+  /** `sure`: the picture is read, not only looked at, so everything belongs in it however busy the person is. */
+  async exact(p: Project, t: number, stop?: () => boolean, sure = false) {
     for (const k of p.tracks) if (k.clips.some((c) => needsPeople(c) || livecut(c))) { await this.needCutout(); break; }
     if (p.bg.type === 'image' && p.bg.assetId) await this.medias.get(p.bg.assetId)?.picture();
     // After a jump the copies an effect leaves behind are made up for, the oldest first. Not under a moving finger.
-    if (this.exporting || performance.now() - touched > 200) for (const c of [...this.visible(p, t)]) for (const m of this.comp.owes(c, t)) { await this.close(c, m, stop); if (stop?.()) break; this.comp.remember(p, c, m + 1e-4, this.pics); }
+    if (sure || this.exporting || performance.now() - touched > 200) for (const c of [...this.visible(p, t)]) for (const m of this.comp.owes(c, t)) { await this.close(c, m, stop); if (stop?.()) break; this.comp.remember(p, c, m + 1e-4, this.pics); }
     await Promise.all(this.visible(p, t).map((c) => (c.kind === 'image' ? this.medias.get(c.assetId!)?.picture() : this.close(c, t, stop))));
   }
   private async close(c: Clip, t: number, stop?: () => boolean) {
@@ -520,7 +521,7 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
   /** The picture at a moment as RGBA, for tests and for the colour picker. */
   pixels: (_id, t: number, w: number, h: number, asPreview = false) => alone(async () => {
     const p = eng.project!; eng.full = !asPreview;
-    await eng.exact(p, t);
+    await eng.exact(p, t, undefined, true);
     eng.comp.render(p, t, eng.pics, w, h, 0, 0);
     return eng.comp.read(w, h);
   }),

@@ -10,6 +10,7 @@ import { isApple } from '../../home/offline.ts';
 import { edit, get, player, settle } from '../../store.ts';
 import { addCaps, capsOf } from './captions.ts';
 import { timelineOf } from './timing.ts';
+import { Whole } from './whole.ts';
 
 export type Scope = 'sel' | 'main' | 'all';
 export interface Job { id: number; lang: string; stage: 'fetch' | 'open' | 'hear'; done: number; total: number; lines: Line[]; one: string | null } // `one`: the caption that is being heard again
@@ -60,6 +61,16 @@ export const placeWords = (cs: Clip[], heard: { asset: string; words: Word[] }[]
   return out.sort((a, b) => a.start - b.start);
 };
 
+// ---------- how far it is ----------
+
+const RATE = 'epic.captions.rate';
+/** Seconds of work for a second of sound: what was measured here the last time, else a guess for the device. */
+const rateOf = (lang: string) => { try { const v = Number(JSON.parse(localStorage.getItem(RATE) ?? '{}')[lang]); if (v > 0.02 && v < 30) return v; } catch { /* private window */ } return { low: 3, mid: 1.6, high: 0.8 }[player.device?.tier ?? 'mid']; };
+const learnRate = (lang: string, v: number) => { try { localStorage.setItem(RATE, JSON.stringify({ ...JSON.parse(localStorage.getItem(RATE) ?? '{}'), [lang]: +v.toFixed(3) })); } catch { /* private window */ } };
+let whole: Whole | null = null;
+/** The one bar of the running job, 0 to 0.99. Ask it as often as the screen is drawn. */
+export const wholeNow = () => whole?.at(performance.now()) ?? 0;
+
 // ---------- the worker ----------
 
 let w: Worker | null = null, bye = 0, jobs = 0, on: ((m: FromSpeech) => void) | null = null;
@@ -92,12 +103,15 @@ const run = (lang: string, st: Stretch[], careful: boolean, one: string | null, 
   wake();
   const id = ++jobs;
   put({ job: { id, lang, stage: 'open', done: 0, total: 1, lines: [], one } });
-  const end = () => { on = null; stopJob = null; put({ job: null }); rest(); };
+  const sound = st.reduce((n, x) => n + x.to - x.from, 0); let began = 0;
+  whole = null; const see = (m: { stage: Job['stage']; done: number; total: number }) => { (whole ??= new Whole(m.stage === 'fetch' ? m.total : 0, sound, rateOf(lang))).report(m); if (m.stage === 'hear') began ||= performance.now(); };
+  const end = () => { on = null; stopJob = null; whole = null; put({ job: null }); rest(); };
   on = (m) => {
     if (!s.job || !('id' in m) || m.id !== id) return;
+    if (m.type === 'stage') see(m);
     if (m.type === 'stage') put({ job: { ...s.job, stage: m.stage, done: m.done, total: m.total } });
     else if (m.type === 'words') put({ job: { ...s.job, lines: words(m.stretch, m.words) } });
-    else if (m.type === 'end') { end(); ok(true); } else if (m.type === 'failed') { end(); no(new Error(m.message)); }
+    else if (m.type === 'end') { if (began && sound > 3) learnRate(lang, (performance.now() - began) / 1000 / sound); end(); ok(true); } else if (m.type === 'failed') { end(); no(new Error(m.message)); }
   };
   // A model in the middle of a step hears nothing, so stopping means ending the worker. Downloaded parts are kept.
   // The new one looks at once how much is still to be downloaded.

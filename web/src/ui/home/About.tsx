@@ -3,6 +3,16 @@ import { useEffect, useRef, useState } from 'react';
 import { Btn } from '../kit.tsx';
 import { appBase } from '../player.ts';
 import { CREDITS } from './credits.ts';
+import { langOf } from '../../ai/speech/languages.ts';
+import { forgetModel, lookUp, useSpeech } from '../panels/inspect/speech.ts';
+
+/** What captions keep on this device, and how much. The one place where that is said. */
+const Kept = () => {
+  const { langs, job } = useSpeech(); useEffect(lookUp, []);
+  const sets = new Map<string, { names: string[]; size: number; here: boolean }>(); for (const l of langs ?? []) if (l.model) { const s = sets.get(l.model.id) ?? { names: [], size: 0, here: false }; s.names.push(langOf(l.lang).name); s.size = Math.max(s.size, l.model.size); s.here ||= !l.model.left; sets.set(l.model.id, s); }
+  if (!sets.size) return null;
+  return <section><h3>Files for captions</h3><p>They are brought in the first time captions are made in a language, stay on this device, and then work without internet.</p><ul>{[...sets].map(([id, s]) => <li key={id} className="ab-kept"><b>{s.names.join(', ')}</b><span>{Math.round(s.size / 1e6)} MB{s.here ? ', on this device' : ', not on this device yet'}</span>{s.here && <Btn small disabled={!!job} onClick={() => forgetModel(id)}>Remove</Btn>}</li>)}</ul></section>;
+};
 
 export const About = ({ close }: { close: () => void }) => {
   const box = useRef<HTMLDivElement>(null), [full, setFull] = useState<string | null>(null);
@@ -16,6 +26,7 @@ export const About = ({ close }: { close: () => void }) => {
           <p>Epic Cut edits on this device. Nothing you add leaves it. Faces are found, never recognised.</p>
           <p>It is built with the work of others. Thank you.</p>
           {CREDITS.map((g) => <section key={g.title}><h3>{g.title}</h3><ul>{g.items.map((i) => <li key={i.name}><b>{i.name}{i.by ? <small> by {i.by}</small> : null}</b><span>{i.use}. {i.licence}</span></li>)}</ul></section>)}
+          <Kept />
           {full === null ? <Btn onClick={show}>Show the full licence texts</Btn> : <pre tabIndex={0} aria-label="Licence texts">{full}</pre>}
         </div>
       </div>

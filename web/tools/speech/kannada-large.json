@@ -1,0 +1,7 @@
+{
+  "id": "kannada-1b-1", "type": "ctc", "name": "Omnilingual ASR CTC 1B v2 by Meta, taught everyday Kannada and shrunk for Epic Cut. Sentences judged by Goldfish kan_knda. Spelling from AI4Bharat Sangraha (CC BY 4.0), speech from SPRING-INX (SPRING Lab, IIT Madras) and FLEURS (CC BY 4.0)",
+  "source": "huggingface.co/hf-audio/omniasr-ctc-1b-v2, huggingface.co/goldfish-models/kan_knda_1000mb", "licence": "Apache 2.0", "languages": ["kn"], "precision": "4 and 8 bit", "webgpu": "yes", "memoryMB": 2000, "maxSeconds": 20,
+  "scores": { "kn": { "wer": 0.15, "cer": 0.032, "clips": 200, "set": "FLEURS, read aloud" } },
+  "files": { "model": "pc.onnx", "vocab": "vocab.json", "spelling.kn": "spelling/kn.eclm", "sense.kn": "sense.kn.onnx", "sense.kn.words": "words.kn.json" },
+  "ctc": { "blank": 0, "space": " ", "frame": 0.02, "own": true, "spelling": { "weight": 0.2, "bonus": 0.4 }, "beam": 16, "sense": { "weight": 0.5, "readings": 24, "beam": 64 } }
+}
