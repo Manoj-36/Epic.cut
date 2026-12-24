@@ -455,6 +455,7 @@ export const findShots = (f: Feat[], asp = 1): Cut[] => {
     const u = make(Math.min(l.a, c.a), Math.max(l.b, c.b), 'burst'), firm = l.kind === 'cut' ? l : c.kind === 'cut' ? c : null;
     const still = firm && firm.b > 3 && d[firm.b] > 0.3 && Math.max(d[firm.b - 1], d[firm.b - 2], d[firm.b - 3]) < d[firm.b] * 0.06; // nothing moved before the cut, so a vague movement after it is the new shot
     if (u.dur < 0.8 && moving.test(u.id) && !(still && u.err > 0.24)) kept[kept.length - 1] = u;
+    else if (firm === l && firm && c.kind === 'burst' && hard.some((i) => i > c.a && i <= c.b && i - l.b >= frames(0.095) && d[i] > 0.5 * d[l.b])) { const i = hard.find((q) => q > c.a && q <= c.b && q - l.b >= frames(0.095))!; kept.push(make(i - 1, i, 'cut')); } // two quick cuts
     else if (firm) { const s = firm === l ? c : l; kept[kept.length - 1] = s.kind === 'soft' && s.err < 0.3 && D2(s.a, s.b) > 1.2 * d[firm.b] ? s : firm; }
     else if (l.kind === 'soft' && c.kind === 'soft') kept[kept.length - 1] = u.dur < 1.7 && (u.err < 0.3 || u.dur < 0.6) ? { ...u, kind: 'soft' } : D2(c.a, c.b) > D2(l.a, l.b) ? c : l;
     else kept[kept.length - 1] = l.kind === 'burst' ? l : c;
