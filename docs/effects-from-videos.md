@@ -26,6 +26,8 @@ What misses:
 
 How it is measured: `node tests/e2e/run.mjs 38-frames` draws our own test pictures with and without each one and checks the numbers above, that every way begins on the first picture and ends on the second, that each is at least 8 of 255 away from its closest older relative, and that a finished file shows the same as the preview (at most 8 of 255). `tests/frames.test.ts` checks lists, names, words and settings. `node tests/e2e/fxframe.mjs --out=file.png` draws them all on one sheet.
 
+Measured on 24 December (all on a computer that plays the graphics chip): the numbers above hold as a strong device, a weak one and an iPhone; the largest step at an end is 0.00; the closest to an older relative is Colour bars with 54; the file differs from the preview by at most 4.4. On a weak device at 1280 by 720 the effects add 121 to 364 ms in the preview and 171 to 439 in full (allowed: 640 and 1100), the transitions at most 15 ms over a plain mix.
+
 ### How it is built
 
 - A transition may now carry `tones`, `amount`, `size` and `way` besides its length (`clip.trans`). What it offers stands in `TRANS_SETS`; what is missing in a saved project is taken from there, so old projects look the same. The shader reads them as `u_c1`, `u_c2`, `u_k`, `u_sz`, `u_opt`.

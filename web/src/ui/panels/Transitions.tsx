@@ -24,13 +24,13 @@ export const Transitions = () => {
     <>
       <div className="fx-where"><span>Cut {i} of {cs.length - 1} at <b>{fmtTime(c.start)}</b></span><Btn icon="back" title="Cut before" disabled={i <= 1} onClick={() => go(-1)} /><Btn icon="next" title="Next cut" disabled={i >= cs.length - 1} onClick={() => go(1)} /></div>
       <Grid kind="transition" items={TRANSITIONS} value={c.trans?.id ?? ''} none onPick={pick}>
-        {c.trans && <Slider label="Length" value={dur} min={0.1} max={Math.max(0.2, max)} step={0.05} reset={0.6} fmt={(v) => `${v.toFixed(2)}s`} parse={parseFloat} onChange={(v) => editClip(c.id, (x) => { if (x.trans) x.trans.dur = v; }, 'trans')} />}
-        {c.trans && set && <>
+        {c.trans && <Slider label="Length" value={dur} min={0.1} max={Math.max(0.2, max)} step={0.05} reset={set?.dur ?? 0.6} fmt={(v) => `${v.toFixed(2)}s`} parse={parseFloat} onChange={(v) => editClip(c.id, (x) => { if (x.trans) x.trans.dur = v; }, 'trans')} />}
+        {c.trans && set && <div className="fx-own">
           {set.ways && <Chips items={set.ways.map((name, k) => ({ id: `${k}`, name }))} value={`${c.trans.way ?? 0}`} onChange={(v) => { change({ way: +v }, ''); show(c.start, dur); }} />}
           {set.amount !== undefined && <Slider label="Strength" value={c.trans.amount ?? set.amount} min={0} max={1} reset={set.amount} onChange={(v) => change({ amount: v }, 'transamount')} />}
           {set.size && <Slider label={set.size} value={c.trans.size ?? 1} min={FX_SIZE[0]} max={FX_SIZE[1]} step={0.05} reset={1} fmt={(v) => `${v.toFixed(2).replace(/\.?0+$/, '')}×`} parse={parseFloat} onChange={(v) => change({ size: v }, 'transsize')} />}
           {set.names?.map((name, k) => { const two = c.trans!.tones ?? set.tones!; return <Swatch key={name} label={name} value={two[k]} onChange={(v) => change({ tones: k ? [two[0], v] : [v, two[1]] }, `transtone${k}`)} />; })}
-        </>}
+        </div>}
         {c.trans && <Slider label="Motion blur" value={c.trans.blur ?? 0} min={0} max={1} reset={0} onChange={(v) => editClip(c.id, (x) => { if (x.trans) { if (v < 0.01) delete x.trans.blur; else x.trans.blur = v; } }, 'transblur')} />}
       </Grid>
       <div className="fx-acts"><Btn icon="copy" onClick={all}>{c.trans ? 'Use on all cuts' : 'Remove from all cuts'}</Btn></div>
