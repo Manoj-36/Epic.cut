@@ -58,7 +58,7 @@ export const useLoop = (ref: RefObject<HTMLCanvasElement | null>, kind: Kind, id
   const name = loopOf(kind, id), [broken, setBroken] = useState(false), mine = useRef<Tile | null>(null), use = !!name && !broken;
   useEffect(() => {
     const cv = ref.current; if (!cv || !use) return;
-    const t: Tile = { cv, name, n: READY[name], live: false, seen: false, playing: false, step: 0 }; mine.current = t; tiles.add(t); let drawn = false;
+    const t: Tile = { cv, name, n: READY[name], live: false, seen: false, playing: false, step: 0 }; mine.current = t; tiles.add(t); cv.dataset.loop = name; let drawn = false;
     const near = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting) && !drawn) { drawn = true; near.disconnect(); still(t, () => setBroken(true)); } }, { rootMargin: '80px' });
     const seen = new IntersectionObserver((es) => { t.seen = es[es.length - 1].intersectionRatio >= 0.6; soon(250); }, { threshold: [0, 0.6] });
     near.observe(cv); seen.observe(cv);

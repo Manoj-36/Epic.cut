@@ -1,0 +1,32 @@
+// The ready-made loops in the pickers: they show, they move, nothing out of sight is fetched, and a weak phone stays smooth.
+import { imp, load, project, put } from '../build.mjs';
+import fs from 'node:fs';
+
+const LIST = JSON.parse(fs.readFileSync(new URL('../../../src/ui/panels/fx/loops.json', import.meta.url), 'utf8')), ALL = Object.keys(LIST.items);
+export default {
+  async loops(t) {
+    const got = []; t.page.on('request', (r) => { const m = /previews\/([\w-]+)\.(still|loop)\.webp/.exec(r.url()); if (m) got.push([m[1], m[2]]); });
+    const [a, b] = await imp(t, 'b_coffee.mp4', 'b_bikes.mp4'), p = project([a, b], 720, 1280), c = put(p, a, { span: 3, fit: 'cover' }), e = put(p, b, { span: 3, fit: 'cover' }); await load(t, p);
+    const phone = t.d.w < 700, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const show = async (tab, panel, group) => {
+      await t.ev(({ id, tab, panel, phone }) => epic.set(phone ? { sel: [id], sheet: panel, panel, inspect: tab } : { sel: [id], panel, inspect: tab }), { id: tab === 'trans' ? e.id : c.id, tab, panel, phone });
+      await t.page.waitForSelector('.fx-tile'); await t.ev((g) => [...document.querySelectorAll('.fx-chips button')].find((x) => x.textContent.trim() === g)?.click(), group); await wait(1500);
+    };
+    /** The ready-made tiles: which one, whether it is in sight, whether it shows its picture, and the step it plays. */
+    const tiles = () => t.ev((names) => [...document.querySelectorAll('.fx-tile')].flatMap((x) => { const cv = x.querySelector('canvas'), r = x.getBoundingClientRect(), id = cv?.dataset.loop; return names.includes(id) ? [{ id, ok: cv.dataset.ok === '1', step: cv.dataset.step ?? '', on: r.bottom > 0 && r.top < innerHeight, x: r.x + r.width / 2, y: r.y + r.height / 2 }] : []; }), ALL);
+    await show('effect', 'effects', 'Clones'); let l = await tiles();
+    t.check('ready-made pictures show', l.length >= 2 && l.filter((x) => x.on).every((x) => x.ok), l);
+    const seen = new Set(l.map((x) => x.id)); t.check('only what the list shows was fetched', got.every(([n]) => seen.has(n)), got);
+    if (t.d.touch) { const x = (await tiles()).filter((y) => y.step); t.check('on a touch screen the ones in sight play, a few at once', x.length >= 1 && x.length <= (t.d.hc <= 2 ? 2 : 4), l); }
+    else {
+      t.check('with a mouse nothing plays or loads by itself', !got.some(([, k]) => k === 'loop') && l.every((x) => !x.step), got);
+      await t.page.mouse.move(l[0].x, l[0].y); await t.page.waitForFunction(() => document.querySelector('.fx-tile canvas[data-step]'), { timeout: 8000 }); l = await tiles(); t.check('the one under the mouse plays, alone', l.filter((x) => x.step).length === 1 && new Set(got.filter(([, k]) => k === 'loop').map(([n]) => n)).size === 1, l);
+      await t.page.mouse.move(2, 2); await wait(400); t.check('it stops when the mouse leaves', (await tiles()).every((x) => !x.step));
+    }
+    // How long the page was held up while the loops play: the longest pause between two pictures of the screen.
+    const pace = await t.ev(async () => { const d = []; let last = performance.now(); const end = last + 2500; while (last < end) { await new Promise(requestAnimationFrame); const n = performance.now(); d.push(n - last); last = n; } d.sort((x, y) => x - y); return { mid: d[d.length >> 1], late: d[Math.floor(d.length * 0.95)], frames: d.length }; });
+    t.measure('screenPaceMs', pace); t.check('the screen keeps moving', pace.mid < 40 && pace.late < 120, pace);
+    await t.page.emulateMedia?.({ reducedMotion: 'reduce' }); await t.page.emulateMediaFeatures?.([{ name: 'prefers-reduced-motion', value: 'reduce' }]); got.length = 0;
+    await show('trans', 'transitions', 'Camera'); await wait(500); l = await tiles(); t.check('with less motion asked for only stills show', l.length >= 1 && l.every((x) => !x.step) && !got.some(([, k]) => k === 'loop'), { l, got });
+  },
+};
