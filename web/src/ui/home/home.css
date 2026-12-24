@@ -66,7 +66,7 @@
   .start { gap: 14px; padding: 18px 16px 16px; } .start-text h2 { font-size: 22px; }
   .frames { grid-auto-columns: 76px; margin: 0 -16px; padding: 0 12px; scroll-snap-type: x proximity; } .frames button { scroll-snap-align: center; }
   .start-go .btn, .start-go .btn.accent { height: 50px; padding: 0 16px; } .start-go .btn.accent { flex: 1; }
-  .way { padding: 14px 14px 15px; align-content: start; } .begin .way:not(.way-copy) { display: block; } .begin .way:not(.way-copy) .way-pic { margin-bottom: 10px; } .begin .way:not(.way-copy) :is(strong, small) { display: block; }
+  .way { padding: 14px 14px 15px; align-content: start; } .begin .way:not(.way-copy) { grid-template: "pic" auto "name" auto "more" 1fr / minmax(0, 1fr); } .begin .way:not(.way-copy) .way-pic { margin-bottom: 10px; }
   .shelf { padding: 24px 0 20px; } .none { gap: 14px; padding: 12px; } .none .cover { width: 104px; align-self: stretch; aspect-ratio: auto; } .size .menu-open { position: relative; } .size .menu-open::before { content: ''; position: absolute; inset: -4px 0; } .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }
   .pname { max-width: 32vw; } .pname-edit { width: 40vw; }
   .xback { padding: 0; place-items: end stretch; } .xport { width: 100%; max-height: calc(100% - var(--sat) - 12px); min-height: 0; border-radius: 20px 20px 0 0; grid-template: "head" auto "show" auto "side" minmax(0, 1fr) / minmax(0, 1fr); animation: rise .2s cubic-bezier(.2, .8, .3, 1); padding-bottom: var(--sab); }

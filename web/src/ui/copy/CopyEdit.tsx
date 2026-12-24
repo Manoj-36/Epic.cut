@@ -24,14 +24,16 @@ const STEPS = ['The video', 'What to copy', 'Your shots', 'Your sound'];
 // ---------- small pictures of single moments ----------
 
 const kept = new Map<string, ImageBitmap>();
+let asked = 0; // pictures on their way: they come before the look through the shots, which takes much longer
 /** The picture a place starts with. It waits a moment, so a moving slider does not ask for every one on its way. */
 const Moment = ({ a, t }: { a: Asset; t: number }) => {
   const r = useRef<HTMLCanvasElement>(null), at = Math.round(t * 10) / 10, key = `${a.id}@${at}`;
   useEffect(() => {
     let on = true; const show = (b: ImageBitmap) => { const cv = r.current; if (!on || !cv) return; cv.width = b.width; cv.height = b.height; cv.getContext('2d')!.drawImage(b, 0, 0); }, hit = kept.get(key);
     if (hit) { show(hit); return; }
-    const wait = setTimeout(() => void player.remote.call<ImageBitmap | null>('frame', [a.id, at, 160]).then((b) => { if (!b) return; if (kept.size > 80) { const [k, old] = kept.entries().next().value!; kept.delete(k); old.close(); } kept.set(key, b); show(b); }, () => {}), 90);
-    return () => { on = false; clearTimeout(wait); };
+    asked++; let waits = true; const done = () => { if (waits) { waits = false; asked--; } };
+    const wait = setTimeout(() => void player.remote.call<ImageBitmap | null>('frame', [a.id, at, 160]).then((b) => { if (!b) return; if (kept.size > 80) { const [k, old] = kept.entries().next().value!; kept.delete(k); old.close(); } kept.set(key, b); show(b); }, () => {}).finally(done), 90);
+    return () => { on = false; clearTimeout(wait); done(); };
   }, [a.id, at, key]);
   return <canvas ref={r} width={8} height={8} />;
 };
@@ -50,12 +52,12 @@ const What = ({ on, setOn }: { on: ReadonlySet<PartId>; setOn: (s: ReadonlySet<P
       <div className="ce-parts">
         <label className="ce-part ce-all"><input type="checkbox" checked={all} onChange={() => setOn(new Set(all ? [] : PARTS))} /><span><b>Copy everything</b></span></label>
         {parts.map((p) => { const none = !p.count && p.id !== 'cuts'; return (
-          <label key={p.id} className={`ce-part${none ? ' none' : ''}`}>
+          <label key={p.id} className={`ce-part${none ? ' off' : ''}`}>
             <input type="checkbox" checked={!none && on.has(p.id)} disabled={none} onChange={() => flip(p.id)} />
             <span><b><Icon n={p.icon} s={17} />{p.name}</b>{p.lines.map((x) => <small key={x}>{x}</small>)}{p.id === 'cuts' && !on.has('cuts') && <small>Your shots will play whole, one after the other.</small>}
               {p.unsure.length > 0 && <span className="ce-unsure"><em><Icon n="info" s={15} />Not sure</em>{p.unsure.slice(0, 5).map((x) => <small key={x}>{x}</small>)}{p.unsure.length > 5 && <small>{`and ${p.unsure.length - 5} more`}</small>}</span>}</span>
           </label>); })}
-        <div className="ce-part ce-sound"><Icon n="music" s={18} /><span><b>Music and voice</b><small>{found.s.bpm ? `Music with about ${Math.round(found.s.bpm)} beats a minute.` : 'No clear beat was heard.'} The sound of the video is not copied. You add your own.</small></span></div>
+        <div className="ce-part ce-sound"><Icon n="audio" s={18} /><span><b>Music and voice</b><small>{found.s.bpm ? `Music with about ${Math.round(found.s.bpm)} beats a minute.` : 'No clear beat was heard.'} The sound of the video is not copied. You add your own.</small></span></div>
       </div>
     </div>
   );
@@ -159,8 +161,10 @@ const Flow = () => {
   const next = step >= 2 ? shots.find((a) => a.dur > 0.5 && marks[a.id] === undefined)?.id : undefined;
   useEffect(() => {
     const a = next && get().project.assets.find((x) => x.id === next); if (!a) return;
-    let on = true; const job = scan(a); job.then((s) => { if (on) setMarks((v) => ({ ...v, [a.id]: s })); }, () => { if (on) setMarks((v) => ({ ...v, [a.id]: null })); });
-    return () => { on = false; void player.remote.call('cancel', [job.id]); };
+    let on = true, job: ReturnType<typeof scan> | null = null, timer = 0, tries = 0;
+    const go = () => { if (asked > 0 && tries++ < 60) { timer = window.setTimeout(go, 300); return; } job = scan(a); job.then((s) => { if (on) setMarks((v) => ({ ...v, [a.id]: s })); }, () => { if (on) setMarks((v) => ({ ...v, [a.id]: null })); }); };
+    timer = window.setTimeout(go, 200);
+    return () => { on = false; clearTimeout(timer); if (job) void player.remote.call('cancel', [(job as Promise<unknown> & { id: number }).id]); };
   }, [next]);
 
   const close = () => { const p = get().project; closeMaker(); if (ours && p.id === ours && !p.assets.length && !mainTrack(p).clips.length) void deleteProject(ours); };
