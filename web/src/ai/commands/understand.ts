@@ -493,6 +493,7 @@ const cutting = (p: Part): Hit | Op | null => {
   if (p.own('middle') && p.own('clip') && o.who === 'it') return p.f.clips > 2 && p.f.clips % 2 ? { do: 'delete', on: { who: 'nth', n: [(p.f.clips - 1) / 2] } } : ask('Which clip? Name it by number.', say('delete the second clip', 'delete this clip'));
   if (w.every && !p.has('remove')) return { do: 'split', every: w.every, on: noKind(o) };
   if (o.who === 'nth' || o.who === 'this' || o.who === 'next' || o.who === 'prev') return { do: 'delete', on: o };
+  if (o.who === 'all' && /^(please )?(add|put|use|apply)\b/.test(p.raw)) return ask('Which transition should go between the clips?', say('add a hard flash between all clips', 'add an inverted flash between all clips')); // “add a flash cut to all cuts” must never delete
   if (o.who === 'all') return p.own('all') && (o.kind || p.own('clip', 'video', 'photo', 'all')) ? { do: 'delete', on: o } : { do: 'delete', on: { who: 'it' } };
   if (o.kind) return { do: 'delete', on: o };
   if (p.own('cut', 'trim') && !p.own('remove') && !p.own('clip')) return p.own('it') || p.ts.filter((t) => t.c.size).length < 3 ? ask('Cut what?', say('split here', 'cut the silent parts', 'delete this clip')) : null;

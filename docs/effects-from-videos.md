@@ -9,7 +9,7 @@ Shaders: `web/src/engine/shaders.fxframe.ts`. Names, groups, settings: `core/cat
 | Name | What it does | Settings | Score |
 | --- | --- | --- | --- |
 | Hard flash (`hardflash`) | one old and two new pictures under a veil of light, on and off at once | colour, strength, hard or fading | 8 of 8, 100% |
-| Negative cut (`negcut`) | the last picture of the old shot, the first of the new one, or both, as a negative | which one, strength | 9 of 9, 100% |
+| Inverted flash (`negcut`) | the last picture of the old shot, the first of the new one, or both, as a negative | which one, strength | 9 of 9, 100% |
 | Colour block (`colourblock`) | a flat box over a flash that drops to a band; or half the picture; or a box that fills and opens (our own addition) | colour, size, way | 12 of 12, 100% |
 | Block by block (`blocksin`) | black with patterned blocks, the next shot in grey with slipped strips, then in colour with white blocks | colour, block size | 11 of 11, 100% |
 | Colour smash (`coloursmash`) | square blocks of one colour hit from the middle: half at once, a stand of four pictures, full after eight; then a cut, or the blocks open again | colour, block size, way | 10 of 10, 100% |
