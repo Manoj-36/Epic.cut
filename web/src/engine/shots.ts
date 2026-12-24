@@ -311,7 +311,7 @@ export const findShots = (f: Feat[], asp = 1): Cut[] => {
     if (holes.some((h) => a < h.b && b > h.a)) continue;
     if (Math.min(D2(a, b), D2(a - 2, b), D2(a, b + 2)) < 0.12) continue; // the same picture came back: a blink, not a new shot
     // Black comes and goes evenly, and a jump to black lands on the blackest moment. A cut to a dark shot does neither: it grows darker or brighter by itself.
-    { let leap = 0, at = a; for (let q = a + 1; q <= b; q++) { const s = Math.abs(f[q][key] - f[q - 1][key]); if (s > leap) { leap = s; at = q; } } const land = f[at][key] > f[at - 1][key] ? at : at - 1; if (key === 'black' && leap > 0.55 * v && d[at] > 0.2 && f[land].black < 0.93 && f[land].black < v - 0.025) continue; }
+    { let leap = 0, at = a; for (let q = a + 1; q <= b; q++) { const s = Math.abs(f[q][key] - f[q - 1][key]); if (s > leap) { leap = s; at = q; } } const land = f[at][key] > f[at - 1][key] ? at : at - 1; if (key === 'black' && leap > 0.55 * v && d[at] > 0.2 && ((f[land].black < 0.93 && f[land].black < v - 0.025) || median([...f[i].g]) > 9)) continue; }
     // Going black from one frame to the next is a cut, not a fade.
     const jump = (from: number, to: number, dir: 1 | -1) => { let best = 0, k = from; for (let q = from + 1; q <= to; q++) { const s = (f[q][key] - f[q - 1][key]) * dir; if (s > best) { best = s; k = q; } } return best > 0.8 * Math.abs(f[to][key] - f[from][key]) && d[k] > 0.2 ? k : undefined; };
     const cut = jump(a, i, 1), end = jump(i, b, -1);
@@ -419,10 +419,10 @@ export const findShots = (f: Feat[], asp = 1): Cut[] => {
     if (u && /^(white|flash|flare)/.test(u.id)) { const m = align(f[u.a], f[u.b], asp); if (D2(u.a, u.b) < 0.14 || (m.err < 12 && histDiff(f[u.a], f[u.b]) < 0.06)) continue; }
     const quickSlide = u && /^(slide|cover)/.test(u.id) && u.b - u.a < 4 && u.err > 0.05; // three pictures are too few to tell a push from light or movement
     const rush = (ok && u.err < 0.25 && !quickSlide) || (u && /^(white|flash|flare)/.test(u.id)) ? null : rushAt(f, i, frames, Math.max(0, wall(i - 1, -1)), Math.min(n - 1, wall(i, 1)), asp);
-    // A jump far larger than what the whole movement comes to is the cut; the movement belongs to the new shot.
-    if (rush && d[i] > 1.45 * D2(rush.a, rush.b)) out.push(make(i - 1, i, 'cut'));
+    // A jump far larger than what the whole movement comes to is the cut; the movement belongs to the new shot. Nor does a whip start on the cut before it.
+    if (rush && (d[i] > 1.45 * D2(rush.a, rush.b) || hard.some((q) => q < i && q >= rush.a - 1))) out.push(make(i - 1, i, 'cut'));
     else if (rush) out.push({ a: rush.a, b: rush.b, kind: 'burst', id: rush.id, err: rush.err, dur: f[rush.b].t - f[rush.a].t, at: f[i].t });
-    else out.push(!quickSlide && (ok || (u && u.err < 0.27 && d[i] < 0.93 * D2(u.a, u.b) && /^(slide|cover)/.test(u.id))) ? u! : make(i - 1, i, 'cut'));
+    else out.push(!quickSlide && (ok || (u && u.err < 0.27 && /^(slide|cover)/.test(u.id))) ? u! : make(i - 1, i, 'cut'));
   }
   for (const h of holes) { if (h.cut === undefined) out.push(make(h.a, h.b, 'hole')); else out.push({ ...make(h.cut - 1, h.cut, 'cut'), ...(h.b > h.cut ? { lead: h.b } : {}), ...(h.anim ? { anim: h.anim } : {}) }); }
   for (const s of soft) {
@@ -436,6 +436,8 @@ export const findShots = (f: Feat[], asp = 1): Cut[] => {
     trace?.('soft', c.id, c.err, c.at, c.dur, h, t2);
     // Slow and vague, with room to be seen clearly: somebody walks through the picture.
     if (/^(slide|whip|cover|uncover|wipe)/.test(c.id) && c.err > 0.14 && c.dur > 0.55 && h < 0.2) continue;
+    // It begins right on a jump that is far larger than all of it: the first movement of the new shot.
+    if (/^(slide|whip|cover|uncover|wipe)/.test(c.id) && hard.some((i) => Math.abs(i - 1 - c.a) < 2 && d[i] > 1.35 * t2)) continue;
     if (h < 0.025 && c.err > 0.1) continue;
     if (c.err > 0.3 && (h < 0.12 || t2 < 0.35 || c.b > n - frames(0.25) || c.a < frames(0.2))) continue;
     out.push(c);
