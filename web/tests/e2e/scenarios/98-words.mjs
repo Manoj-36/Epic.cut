@@ -18,7 +18,7 @@ export default {
     const [a] = await imp(t, 'hd.mp4'), p = project([a]), c = put(p, a); await load(t, p); await t.ev((id) => epic.select(id), c.id); const found = [];
     const see = async (name) => { await sleep(700); found.push(...(await all(t)).filter((x) => HOW.test(x)).map((x) => `${name}: ${x.trim().slice(0, 90)}`)); };
     for (const s of ['captions', 'templates', 'effects', 'text', 'audio', 'adjust']) { await t.ev((x) => epic.set({ sel: [], panel: x, sheet: x }), s); await see(s); if (s === 'captions') await shot(t, 'captions'); }
-    await t.ev((id) => { epic.set({ sheet: null }); epic.select(id); }, c.id); await sleep(300); for (const n of ['Cut ?out', 'Follow']) { const b = await t.ui.box(new RegExp(`^${n}`, 'i')); if (!b) { t.measure(n, 'not found'); continue; } await t.ui.tap(b.x, b.y); await see(n); await shot(t, n.replace(' ?', '')); }
+    for (const n of ['Cut ?out', 'Follow']) { await t.ev((id) => { epic.set({ sheet: null }); epic.select(id); }, c.id); await sleep(300); const b = await t.ui.box(new RegExp(`^${n}`, 'i')); if (!b) { t.measure(n, 'not found'); continue; } await t.ui.tap(b.x, b.y); await see(n); await shot(t, n.replace(' ?', '')); }
     t.check('no tool talks about how it works', !found.length, found);
   },
 };
