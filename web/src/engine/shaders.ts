@@ -2,6 +2,7 @@
 // Colours are premultiplied between passes.
 
 import { FLOW_READ, FX_MORE, MOVES, TRANS_MORE } from './shaders.more.ts';
+import { WORN, WORN_HEAD } from './shaders.worn.ts';
 
 export const QUAD = `#version 300 es
 in vec2 a; uniform mat3 u_m; out vec2 uv;
@@ -315,6 +316,7 @@ export const FX: Record<string, string> = {
   leds: 'float n=mix(170.,58.,k)/u_sz; vec2 g=vec2(n*asp,n),f=fract(p*g)-.5; vec4 z=T((floor(p*g)+.5)/g); float d=smoothstep(.47,.3,length(f)); s=mix(s,vec4(min(z.rgb*1.5,vec3(1))*(d*.94+.06),z.a),min(1.,k*3.));',
   onecolour: 'float l=luma(s.rgb),mx=max(s.r,max(s.g,s.b)),mn=min(s.r,min(s.g,s.b)); float red=clamp((s.r-max(s.g,s.b)*1.02)/(mx-mn+.03)*1.4,0.,1.)*smoothstep(.04,.16,mx-mn); s.rgb=mix(s.rgb,mix(vec3(l),min(mix(vec3(l),s.rgb,1.25),vec3(1)),red),min(1.,k*1.5));',
   ...FX_MORE,
+  ...WORN,
 };
 
 export const fxSource = (id: string) => {
@@ -325,7 +327,7 @@ uniform sampler2D u_tex,u_blur; uniform float k,t,u_two,u_sz; uniform vec2 u_res
 vec4 T(vec2 p){ return texture(u_tex,p); }
 vec4 B(vec2 p){ return texture(u_blur,p); }
 ${DITHER}
-${libFor(body)}
+${WORN[id] ? WORN_HEAD : ''}${libFor(body)}
 void main(){ vec2 p=uv,c=p-.5; float asp=u_res.x/u_res.y; vec4 s=T(p);
 ${body}
 s.rgb=clamp(s.rgb+dith(gl_FragCoord.xy)/255.*s.a,0.,1.);

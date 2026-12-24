@@ -19,9 +19,10 @@ interface S {
   pair: boolean; // two points instead of one
   grip: { grip: number; better: [number, number] | null } | null; // how good the first point is
   job: Job | null;
+  wear: { id: string; say: string } | null; // an effect on somebody waits for what is being looked for
   n: number; // goes up with each result
 }
-let s: S = { what: 'face', part: 'face', marking: null, boxes: null, mark: null, pair: false, grip: null, job: null, n: 0 };
+let s: S = { what: 'face', part: 'face', marking: null, boxes: null, mark: null, pair: false, grip: null, job: null, wear: null, n: 0 };
 const subs = new Set<() => void>();
 export const put = (p: Partial<S>) => { s = { ...s, ...p }; for (const f of subs) f(); };
 export const useTrack = <T,>(f: (s: S) => T): T => useSyncExternalStore((g) => { subs.add(g); return () => { subs.delete(g); }; }, () => f(s));
@@ -101,8 +102,9 @@ export const stopMarking = () => { finding = ''; if (s.marking) put({ marking: n
 // ---------- the run ----------
 
 const cutsOf = new Map<string, number[]>();
-/** Follows what was marked through the clip, or through a part of it (`range`, in seconds of the file), which then is not kept as the clip's result. */
-export const follow = async (c: Clip, marks: Mark[], o: { what?: What; range?: [number, number] } = {}): Promise<Result | null> => {
+/** Follows what was marked through the clip, or through a part of it (`range`, in seconds of the file), which then is not kept as the clip's result.
+ *  `quiet` is called instead of a message when nobody was there. */
+export const follow = async (c: Clip, marks: Mark[], o: { what?: What; range?: [number, number]; quiet?: (nobody: boolean) => void } = {}): Promise<Result | null> => {
   const what = o.what ?? s.what, a = assetOf(get().project, c); if (!a || s.job) { if (s.job) toast('One thing at a time. Wait for the other job or stop it.'); return null; }
   let stopped = false, cutJob = 0; const say = (at: number, left: number | null, name = 'Following') => { if (!stopped) put({ job: { name, at, left, stop } }); };
   const stop = () => { stopped = true; if (cutJob) void player.remote.call('cancel', [cutJob]); quit(); put({ job: null }); };
@@ -123,6 +125,7 @@ export const follow = async (c: Clip, marks: Mark[], o: { what?: What; range?: [
     if (r.type !== 'done' || stopped) return null;
     notePace(what, r.ms);
     const out: Result = { found: r.found, marks, ...choose(r.found, marks) };
+    if (!out.picks.length && o.quiet) { o.quiet(true); return null; }
     if (!out.picks.length) throw new Error(what === 'face' ? 'No face was found in this clip.' : what === 'body' ? 'Nobody was found in this clip.' : what === 'hands' ? 'No hands were found in this clip.' : 'It could not be followed.');
     if (!o.range) { results.set(keyOf(a.id, what), out); put({ n: s.n + 1, ...(what === 'point' ? { pair: !!r.found.pair } : {}) }); kept = null; }
     return out;

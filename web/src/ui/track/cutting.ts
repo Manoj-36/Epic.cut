@@ -152,7 +152,7 @@ export const run = async (c: Clip, from?: number) => {
 };
 /** Makes outlines again whose file is gone, from the points they were made with. */
 export const again = async (ids: string[]) => {
-  try { for (const id of ids) { const c = clipNow(id); if (!c?.cutMarks?.length) continue; const r = await cutThrough(c, c.cutMarks); if (!r) return; settle(); edit((p) => { const k = findClip(p, id)?.clip; if (k) { k.cutout = true; k.matte = r.id; } }); settle(); } toast('The cut-out is back.'); } catch (e) { toast((e as Error).message, { bad: true, action: { label: 'Try again', run: () => void again(ids) } }); }
+  try { for (const id of ids) { const c = clipNow(id); if (!c?.cutMarks?.length) continue; const r = await cutThrough(c, c.cutMarks); if (!r) return; settle(); edit((p) => { const k = findClip(p, id)?.clip; if (k) k.matte = r.id; }); settle(); } toast('The cut-out is back.'); } catch (e) { toast((e as Error).message, { bad: true, action: { label: 'Try again', run: () => void again(ids) } }); }
 };
 /** Without any tap: the main person or thing at the first picture where one is found. For typed edits. */
 export const cutByItself = async (c: Clip): Promise<(Made & { marks: Taps[] }) | null> => {

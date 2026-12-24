@@ -1,7 +1,8 @@
 // Controls for the selected clip. A column on desktop; on the phone each tab opens as its own sheet.
 import type { Clip } from '../../core/model.ts';
 import { Icon } from '../icons.tsx';
-import { set, useClip, useStore } from '../store.ts';
+import { needOf } from '../../core/wear.ts';
+import { set, toast, useClip, useStore } from '../store.ts';
 import { Basic } from './inspect/Basic.tsx';
 import { Speed } from './inspect/Speed.tsx';
 import { Keys } from './inspect/Keys.tsx';
@@ -12,13 +13,14 @@ import { Words } from './inspect/Words.tsx';
 import { ProjectTab } from './inspect/ProjectTab.tsx';
 import { EffectPicker, FilterPicker } from './inspect/pickers.tsx';
 import { TrackTab } from '../track/TrackTab.tsx';
+import { forgetWish, putOn, wantsClip, wearer } from '../track/wear.ts';
 import { KeySlider, change, once } from './inspect/shared.tsx';
 import { Compare } from './fx/Compare.tsx';
 import { EffectMore, setEffect } from './fx/More.tsx';
 
 const seen = (c: Clip) => c.kind !== 'audio';
 const FilterTab = ({ c }: { c: Clip }) => <FilterPicker strength={<KeySlider c={c} prop="filterAmount" label="Strength" min={0} max={1} reset={1} />} more={<Compare id={c.id} part="filter" />} value={c.filter} amount={c.filterAmount} onChange={(id, k) => { const f = (q: Clip) => { q.filter = id; q.filterAmount = k; }; if (id === c.filter) change(f, 'filter', seen); else once(f, seen); }} />;
-const EffectTab = ({ c }: { c: Clip }) => <EffectPicker strength={<KeySlider c={c} prop="effectAmount" label="Strength" min={0} max={1} reset={0.6} />} more={<EffectMore c={c} />} value={c.effect} amount={c.effectAmount} onChange={(id, k) => { const f = (q: Clip) => setEffect(q, id, k); if (id === c.effect) change(f, 'effect', seen); else once(f, seen); }} />;
+const EffectTab = ({ c }: { c: Clip }) => <EffectPicker strength={<KeySlider c={c} prop="effectAmount" label="Strength" min={0} max={1} reset={0.6} />} more={<EffectMore c={c} />} value={c.effect} amount={c.effectAmount} onChange={(id, k) => { if (needOf(id) && id !== c.effect) { if (wearer(id, c)?.id === c.id) void putOn(c, id, k); else toast(wantsClip(id)); return; } forgetWish(); const f = (q: Clip) => setEffect(q, id, k); if (id === c.effect) change(f, 'effect', seen); else once(f, seen); }} />;
 
 const TABS: Record<string, { name: string; icon: string; view: (p: { c: Clip }) => React.JSX.Element | null }> = {
   text: { name: 'Text', icon: 'text', view: Words }, basic: { name: 'Basic', icon: 'canvas', view: Basic }, speed: { name: 'Speed', icon: 'speed', view: Speed }, anim: { name: 'Animate', icon: 'anim', view: Animate },

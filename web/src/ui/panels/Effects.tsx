@@ -3,7 +3,9 @@ import { type ReactNode, useState } from 'react';
 import { EFFECTS } from '../../core/catalog.ts';
 import { newClip } from '../../core/model.ts';
 import { Btn, Slider } from '../kit.tsx';
-import { act, addClip, editClip, useClip } from '../store.ts';
+import { act, addClip, editClip, set, toast, useClip } from '../store.ts';
+import { needOf } from '../../core/wear.ts';
+import { forgetWish, putOn, wantsClip, wearer } from '../track/wear.ts';
 import { Grid } from './fx/Grid.tsx';
 import { EffectMore, setEffect } from './fx/More.tsx';
 
@@ -17,6 +19,11 @@ export const Effects = () => {
   const c = useClip(), layer = c?.kind === 'fx', own = c && !layer && c.kind !== 'audio';
   const [onClip, setOnClip] = useState(false), clip = onClip && own, target = layer || clip ? c : null;
   const pick = (id: string, amount: number) => {
+    if (needOf(id) && !(target?.effect === id && !layer)) {
+      const on = wearer(id, own ? c : null); if (!on) { toast(wantsClip(id)); return; }
+      setOnClip(true); if (on.id !== c?.id) set({ sel: [on.id] }); void putOn(on, id, amount); return;
+    }
+    forgetWish();
     if (target) { if (layer && !id) act.remove(); else editClip(target.id, (x) => setEffect(x, id, amount), id === target.effect ? 'effect' : ''); } else if (id) addClip(newClip('fx', { dur: 3, effect: id, effectAmount: amount }));
   };
   return (

@@ -31,3 +31,4 @@
 /* The settings beside the picture on a computer are narrower than a phone. */
 .ct-pick { container-type: inline-size; }
 @container (max-width: 319px) { .ct-tools, .ct-go { flex-wrap: wrap; justify-content: flex-end; } .ct-tools > [role=radiogroup] { flex: 1 0 100%; margin: 0; } .ct-go .btn:first-child { flex: 1 0 100%; } .ct-go .btn { flex: 1 1 auto; } }
+.ct-wear { max-width: calc(100% - 16px); white-space: normal; } .ct-wear > span { padding: 9px 2px 9px 16px; font-size: 13px; line-height: 1.35; }

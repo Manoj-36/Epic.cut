@@ -1,6 +1,6 @@
 # Filters, colour and effects
 
-78 filters in eleven groups, 133 effects in eleven, 101 transitions in eleven, colour tables from files, wheels, curves and single colours. All names, recipes and shaders are our own; nothing was taken from another app or preset pack, so there is no licence to keep.
+78 filters in eleven groups, 163 effects in fourteen, 101 transitions in eleven, colour tables from files, wheels, curves and single colours. All names, recipes and shaders are our own; nothing was taken from another app or preset pack, so there is no licence to keep.
 
 ## Where things are
 
@@ -10,6 +10,9 @@
 | Recipes of the newer filters (light, contrast, tints, single colours, skin) worked out into a 33-step table | `web/src/core/recipes.ts` |
 | Curves, wheels, single colours and `.cube` files, baked into one table | `web/src/core/grade.ts` |
 | Shaders | `web/src/engine/shaders.ts` (`LAYER` for colour, `FX` for effects, `TRANS` for transitions), the second batch and the picture moves in `shaders.more.ts` |
+| Effects that sit on somebody: what they need and the record of places | `web/src/core/wear.ts` |
+| Their shaders | `web/src/engine/shaders.worn.ts`; what they read is put together in `compositor.ts` (`spots`, `stand`, `before`, `ring`) |
+| Finding the face, hands or outline first | `web/src/ui/track/wear.ts` |
 | Groups of the animations | `MOVE_GROUPS` in `web/src/core/catalog.ts` |
 | Pickers, compare, further settings | `web/src/ui/panels/fx/Grid.tsx`, `Compare.tsx`, `More.tsx`; `web/src/ui/edit/Grade.tsx` |
 
@@ -137,3 +140,28 @@ The score of a group is the share that passes. `web/tests/e2e/scenarios/34-fresh
 | Scanner drag | 335 / 549 | 421 / 414 | 0.25 | no |
 
 Older ones in the same runs: `bokeh` 1408 / 1489, `spinblur` 1065 / 1214, `glints` 1140 / 1049, `zoomblur` 793 / 646, `streak` 603 / 674; transitions `shatter` 378 / 669, `kaleido` 388 / 89. The machine was very busy (load about 20 on 4 cores), so where two runs disagree the number is no more than a rough size. No new look went over a limit in any run: the highest were 800 of 1100 in full and 548 of 640 in the preview. Most transitions, picture animations and texts were measured only once here; repeat them on a quiet machine. Dearest picture animations in two runs: Drawn first 364 / 518, Out of dust 439 / 340. Dearest text: Walking shadow 365, once.
+
+## The third batch: effects that sit on somebody
+
+Written down on 24 December before anything was drawn or measured. An effect of the groups Eyes and face, Body and Clones counts as good only if it passes all seven:
+
+1. It is drawn without a WebGL or script error as a strong device, a weak one and an iPhone.
+2. It sits where it should, on footage whose truth is known. Eyes and face: the eyes it uses are within 5% of the face's width of the true ones at 95% of the moments. Body: the part of the picture that is changed (or kept) overlaps the true outline by at least 90%. Hands: its source is within 5% of the picture's shorter side of the true hand at 95% of the moments. Clones: the original stays as it is (2 of 255 on average inside its outline), and at least one more figure is there.
+3. Preview equals export: the frames of a finished file differ from what the engine draws for the same moment by at most 8 of 255 on average.
+4. On a weak device, at 1280 by 720, it adds at most 1100 ms in full and 640 in the preview, in the measure used for the batches before, the outline or the places already known.
+5. It differs from its closest relative (named in `web/tests/fresh.ts`) by at least 8 of 255 on average at one of three moments. Effects on the eyes are small on purpose: for them it is the average over the box around the face.
+6. On the contact sheet it looks finished: no holes, no hard edges, no muddle that was not meant.
+7. Without a face, hand or person the clip stays exactly as it was and the app says so. The same moment looks the same whether one plays up to it, jumps to it or exports it.
+
+The score of a group is the share that passes. `web/tests/e2e/scenarios/36-worn.mjs` measures 1, 2, 3, 5 and 7.
+
+How point 2 is worked out for the body, on a drawn figure whose outline is known everywhere (`tests/track/figure.mjs`): an effect that fills or keeps the person must change (or keep) the same pixels as the true outline, counted as overlap; an effect on the line must show a change within 3% of the picture's height of at least 90% of the outline's length, and at least 90% of all it changes must lie within 12% of it (light, smoke and shadows reach out). Grey world makes the colours of the person a little stronger on purpose: there up to 14 of 255 inside the outline are allowed. This was fixed before the first measurement too.
+
+### How they work
+
+- **Choosing one.** It goes on the chosen clip, or on the video under the playhead. If the clip does not know its face, hands or outline yet, `putOn` runs Follow or Cut out once, says so on the stage with the percentage and Stop, and then sets the effect and what was found in one step to undo. Tapping other effects of the same kind meanwhile only changes which one is put on. Nobody found, or stopped: nothing is changed.
+- **What is kept.** `clip.worn`: places in seconds of the file and shares of its picture, a few hundred numbers for five seconds. The outline is the same file as for Cut out (`clip.matte`), but without `cutout` the background stays. So a clip that was cut out needs no new look, and the other way round Cut out offers the outline again. All of it is missing in older projects, which open unchanged.
+- **Weak phones** get the quick people finder (`clip.quickCut`), picture by picture, once a look at four pictures has shown that somebody is there. The dear effects are in `HEAVY`.
+- **Earlier moments.** Trails and coloured shadows are read from the record and the outline file, so any moment looks the same however one got there. Strobe trail and Left behind keep the last four pictures of the person at steady moments of the clip, in one texture. After a jump the engine fetches the missing ones (`Compositor.owes`, `Engine.exact`); under a moving finger they come once it rests.
+- **Adding one.** A line in `EFFECTS`, its need in `core/wear.ts`, its body in `WORN`, words in `ALSO`, two colours in `OWN_TONES` if it has any, a line in `WORN_3` of `tests/fresh.ts`.
+- On a layer over everything these effects draw nothing, and the panel says why. In a template the effect stays, and the panel offers to find the person in the new clip.
