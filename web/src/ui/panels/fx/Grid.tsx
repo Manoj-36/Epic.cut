@@ -14,8 +14,6 @@ export interface Item { id: string; name: string; group: string }
 /** Effects for people come first: they are what most look for. The rest stays in the order of the catalogue. */
 const FIRST = ['Eyes and face', 'Body', 'Clones'];
 export const inRow = (groups: string[]) => [...FIRST.filter((g) => groups.includes(g)), ...groups.filter((g) => !FIRST.includes(g))];
-/** Going to another group folds the settings away on a phone: they would lie over all of it. */
-export const folding = new EventTarget();
 const read = (k: string): string[] => { try { const v = JSON.parse(localStorage.getItem(k) ?? '[]'); return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []; } catch { return []; } };
 const write = (k: string, v: string[]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage is off: kept until the page closes */ } };
 const memory = new Map<string, string[]>();
@@ -55,7 +53,7 @@ export const Grid = ({ kind, items, value, onPick, none, bare, children }: { bar
   return (
     <div className="fx">
       {box && <label className="fx-find"><Icon n="search" s={18} /><input type="search" autoFocus={looking} placeholder={`Search ${items.length} ${kind === 'effect' ? 'effects' : kind === 'filter' ? 'filters' : 'transitions'}`} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.stopPropagation()} aria-label="Search" />{looking && <Btn icon="close" title="Close search" onClick={() => { setLooking(false); setQ(''); }} />}</label>}
-      {!find && !(phone && looking) && <div className="fx-chips" ref={row}>{phone && <Btn icon="search" title="Search" onClick={() => setLooking(true)} />}<Chips value={group} onChange={(g) => { folding.dispatchEvent(new Event('fold')); setGroup(g); setShown(recent); }} items={[{ id: 'all', name: 'All' }, { id: 'stars', name: 'Favourites' }, ...(recent.length ? [{ id: 'recent', name: 'Recent' }] : []), ...groups.map((g) => ({ id: g, name: g }))]} /></div>}
+      {!find && !(phone && looking) && <div className="fx-chips" ref={row}>{phone && <Btn icon="search" title="Search" onClick={() => setLooking(true)} />}<Chips value={group} onChange={(g) => { setGroup(g); setShown(recent); }} items={[{ id: 'all', name: 'All' }, { id: 'stars', name: 'Favourites' }, ...(recent.length ? [{ id: 'recent', name: 'Recent' }] : []), ...groups.map((g) => ({ id: g, name: g }))]} /></div>}
       <div className="grid fx-grid" ref={grid}>
         {none && !find && group !== 'stars' && group !== 'recent' && <button type="button" className={`tile${value ? '' : ' on'}`} aria-pressed={!value} onClick={() => onPick('')}><span className="tile-pic fx-none"><Icon n="close" s={24} /></span><span className="tile-name">None</span></button>}
         {list.map((i) => <FxTile key={i.id} kind={kind} item={i} on={i.id === value} star={stars.includes(i.id)} onPick={() => { if (i.id !== value) used(i.id); onPick(i.id); }} />)}

@@ -21,7 +21,7 @@ export const Effects = () => {
   const onClip = useStore((s) => s.onClip.effect), phone = usePhone(), clip = onClip && own, target = layer || clip ? c : null, setOnClip = (effect: boolean) => set({ onClip: { ...get().onClip, effect } });
   const pick = (id: string, amount: number) => {
     if (needOf(id) && !(target?.effect === id && !layer)) {
-      const t = player.now(), here = own && (clip || (t >= c.start && t < clipEnd(c))), on = wearer(id, here ? c : null) ?? wearer(id, own ? c : null); /* the one in the picture, unless another was asked for */ if (!on) { toast(wantsClip(id)); return; }
+      const t = player.now(), here = own && t >= c.start && t < clipEnd(c), on = wearer(id, here ? c : null) ?? wearer(id, own ? c : null); /* the one in the picture: that is where the person is seen */ if (!on) { toast(wantsClip(id)); return; }
       setOnClip(true); set({ inspect: 'effect', ...(on.id !== c?.id ? { sel: [on.id] } : {}) }); void putOn(on, id, amount); return;
     }
     forgetWish();

@@ -32,11 +32,12 @@ export default {
   },
   /** "Project 1" was shown as "Projec…" on every phone. */
   nameFits: Object.assign(async (t) => { if (!phone(t)) skip('phones only'); await t.ui.press(/^start empty$/i); await t.page.waitForFunction(() => document.querySelector('.pname')); await sleep(400); const r = await t.ev(() => { const e = document.querySelector('.pname'); return [e.textContent, e.scrollWidth, e.clientWidth]; }); t.check('the name of a new project is readable', r[1] <= r[2] || t.d.w < 380, r); }, { open: { editor: false } }),
-  /** Of the ways of an effect only the first was to be seen, and the settings lay over every other group. */
+  /** Of the ways of an effect only the first was to be seen, and the settings lay over the groups, with no way on. */
   async settingsMakeWay(t) {
     if (!phone(t)) skip('phones only'); await ready(t); await t.ui.press(/^effects$/i); await sleep(700); await t.ui.press(/^frames and grounds$/i); await sleep(400); await t.ui.press(/^colour frame$/i); await sleep(600); await t.ui.press(/^more settings$/i); await sleep(400);
     const w = await t.ev(() => { const b = document.querySelector('.fx-sets .chips'), l = [...b.children].map((x) => x.getBoundingClientRect()), r = b.getBoundingClientRect(); return { n: l.length, second: l[1].right <= r.right + 1, end: r.right }; }); t.check('the second way can be read whole', w.second, w);
-    await t.ui.press(/^lens$/i); await sleep(400); const b = await t.ui.need(/^blur$/i); t.check('another group shows its effects', !b.covered, b.by);
+    const top = await t.ev(() => { const l = [...document.querySelectorAll('.fx-sets .slider, .fx-sets .swatch')].at(-1).getBoundingClientRect(), s = document.querySelector('.sheet').getBoundingClientRect(); return { over: l.bottom - s.bottom, name: document.querySelector('.fx-bar-top b').getBoundingClientRect().height }; }); t.check('everything fits, with the name of the effect', top.over <= 0 && top.name > 0, top);
+    await t.ui.press(/^fewer settings$/i); await sleep(500); const on = await t.ui.need(/^colour frame$/i); t.check('back at the list, at the chosen one', !on.covered, on.by); await t.ui.press(/^materials$/i); await sleep(400); const b = await t.ui.need(/^knitted$/i); t.check('another group shows its effects', !b.covered, b.by);
   },
   /** The tools of a chosen clip opened while the picture showed another one, so nothing seemed to happen. */
   async showsWhatIsEdited(t) {
