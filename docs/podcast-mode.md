@@ -64,7 +64,23 @@ Minimum for each is 90%. Not measured, because made recordings cannot tell: whet
 - All recordings are made up. No real room, no real voice, no real camera has been tried.
 
 ## 2. One-minute intro
-Picks strong moments (short complete sentences, laughter, raised voices, questions), orders them, and sets them in motion with our own graphics styles: kinetic words, name cards, split screens, beat-cut music. The styles are made by us and filled automatically; they are not invented anew each time.
+A teaser of the best moments of the finished folder edit, about a minute long (the length can be chosen). It reads the timeline as it is now, so what was changed or taken out by hand counts, and works on the timeline's own cuts: camera, microphones and captions of a moment come along. It goes in front of the episode or becomes a project of its own; both are ordinary clips. Later, in this order: kinetic words from the captions, split screens, music cut to the beat. The styles are made by us and filled automatically; they are not invented anew each time.
+
+### The measure for the intro (fixed on 25 December, before anything was built)
+Made-up recordings again (`tests/podcast/intro-run.ts`), first through the folder edit, then through the intro. One sentence in twelve is said with a raised voice (a third louder), and now and then everybody laughs; both are known. Everything is judged from the clips that come out, not from the plan. Seeds used for scoring are not used while building.
+
+| Measure | How it is counted | Goal |
+|---|---|---|
+| Length | Within 10% of the wished length, when the episode is at least five times as long | 100% |
+| Whole sentences | Of the sentences heard in the intro at all: share that is whole (at most 0.15 s missing) | 95% |
+| No cut words | Share of the beginnings and ends of moments at which no voice is cut (at most 0.1 s of a stretch of voice missing) | 95% |
+| No repeats | Share of the intro that is heard only once in it | 100% |
+| Different parts | The episode in five equal parts: parts with a moment in the intro, of five or of the number of moments if that is smaller | 95% |
+| Everybody heard | Share of the people who talk in the intro for at least 2 s | 95% |
+| Strong moments | Share of the moments that hold a sentence with a raised voice or everybody laughing | 90% |
+| In time | Largest distance between picture and sound of the same moment | 20 ms |
+
+Minimum for each is 90%. Not measured: whether a person would have chosen the same moments. Raised voices and laughter are only signs of a good one.
 
 ## 3. Live
 Several cameras and microphones plugged into one laptop are recorded to disk. Every 5 or 10 minutes the finished stretch is edited in the background with the rules of stage 1, so the edited programme runs a few minutes behind the recording.

@@ -5,9 +5,9 @@ import type { Source } from '../../core/podcast/index.ts';
 import type { Cut, Wish } from '../../core/podcast/plan.ts';
 import type { Role, Understood } from '../../core/podcast/roles.ts';
 import type { Ready } from '../../core/podcast/index.ts';
-import type { Told } from '../../core/podcast/worker.ts';
+import type { Piece, Told } from '../../core/podcast/worker.ts';
 import { cameFrom } from '../home/storage.ts';
-import { edit, get, listen, listening, settle } from '../store.ts';
+import { edit, get, listen, listening, player, settle } from '../store.ts';
 
 const MEDIA = /\.(mp4|mov|m4v|webm|mkv|avi|mts|mp3|m4a|wav|aac|flac|ogg|opus|png|jpe?g|webp|heic)$/i;
 type Dir = FileSystemDirectoryHandle & { values(): AsyncIterable<FileSystemHandle> };
@@ -43,14 +43,14 @@ export const firstCut = async (rows: Row[], wish: Wish, say: (what: string, at: 
   const ears = rows.filter((r) => sounds(r.role) && (r.asset.hasAudio || r.asset.kind === 'audio')), all = ears.reduce((s, r) => s + r.asset.duration, 0) || 1; for (const r of ears) listen(r.asset);
   const waits = Promise.all(ears.map((r) => listening.get(r.asset.id))); let heard = false; void waits.then(() => { heard = true; });
   while (!heard) {
-    if (over) throw new Stopped(); const done = ears.reduce((s, r) => s + Math.min(r.asset.duration, (get().sound[r.asset.id]?.peaks.length ?? 0) / 50), 0) / all; say('Listening to the files', done * 0.9);
+    if (over) throw new Stopped(); const done = ears.reduce((s, r) => s + Math.min(r.asset.duration, (get().sound[r.asset.id]?.peaks.length ?? 0) / 50), 0) / all; say('Listening to the files', done * 0.8);
     await Promise.race([waits, new Promise((ok) => setTimeout(ok, 250))]);
   }
-  if (over) throw new Stopped(); say('Lining up cameras and microphones', 0.9);
+  if (over) throw new Stopped(); say('Lining up cameras and microphones', 0.8);
   const job: Source[] = rows.filter((r) => sounds(r.role)).map((r) => ({ id: r.asset.id, role: r.role, who: r.who, source: r.source, dur: r.asset.duration, peaks: get().sound[r.asset.id]?.peaks ?? null }));
   return new Promise((ok, no) => {
     const w = new Worker(new URL('../../core/podcast/worker.ts', import.meta.url), { type: 'module' }), stop = () => { w.terminate(); end = null; }; end = () => { stop(); no(new Stopped()); };
-    w.onmessage = (e: MessageEvent<Told>) => { const m = e.data; if ('step' in m) say(m.step < 0.9 ? 'Lining up cameras and microphones' : 'Choosing the pictures', 0.9 + m.step * 0.1); else { stop(); if ('done' in m) ok(m.done); else no(new Error(m.bad)); } };
+    w.onmessage = (e: MessageEvent<Told>) => { const m = e.data; if ('need' in m) void player.piece(m.id, m.from, m.to).catch(() => null).then((x) => w.postMessage({ n: m.need, x: x?.x ?? null, rate: x?.rate ?? 48000, skip: x?.skip ?? 0 } satisfies Piece, x ? [x.x.buffer] : [])); else if ('step' in m) say(m.step < 0.9 ? 'Lining up cameras and microphones' : 'Choosing the pictures', 0.8 + m.step * 0.2); else { stop(); if ('done' in m) ok(m.done); else no(new Error(m.bad)); } };
     w.onerror = () => { stop(); no(new Error('The cut could not be worked out. Try it again.')); }; w.postMessage({ all: job, wish });
   });
 };
