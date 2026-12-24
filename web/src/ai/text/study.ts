@@ -12,7 +12,7 @@ import { Lexicon } from './lexicon.ts';
 import { type Nets, helpers, openNets } from './nets.ts';
 import { type Box, type Crop, type Frame, type Patch, cropOf, cut, distance, frameOf, hex, inkBox, median, yuvOf } from './pixels.ts';
 import { Reader, type Reading } from './read.ts';
-import { type Seen as Seen1, type Spell, joinWords } from './join.ts';
+import { type Seen as Seen1, type Spell, inPart, joinWords } from './join.ts';
 import { type Glance, type Sight, type Still, glances, spot } from './glance.ts';
 import { loneSigns, loneText } from './glyph.ts';
 import { type Print, printSpans, readPrint, settlePrint } from './print.ts';
@@ -231,7 +231,7 @@ export class TextStudy {
     log('glances', found.map((g) => `${g.from.toFixed(2)}-${g.to.toFixed(2)} ${g.text} ${g.conf.toFixed(2)} ${g.sights.length}`));
     const close = (a: FoundText, g: Glance) => { const q = g.best[0], at = a.path?.length ? a.path : [{ t: 0, x: a.x, y: a.y }]; return at.some((p) => Math.abs(p.y * high - q.y) < Math.max(a.h * high, q.h) * 0.9 && Math.abs(p.x - q.x) < (a.w + q.w) / 2); };
     // What the calm way found is kept where the words agree; its first and last moment come from here when it stood alone and does not fly in or out.
-    const mates = new Map<FoundText, Glance[]>(), fresh = found.filter((g) => { const l = out.filter((a) => lap(a, g) > Math.min(a.end - a.start, g.to - g.from) * 0.3 && close(a, g) && a.text.split('\n').some((q) => kin(q, g.text) > 0.62 || (plain(q).length > 3 && plain(q).includes(plain(g.text))))); for (const a of l) mates.set(a, [...(mates.get(a) ?? []), g]); return !l.length; });
+    const mates = new Map<FoundText, Glance[]>(), fresh = found.filter((g) => { const l = out.filter((a) => lap(a, g) > Math.min(a.end - a.start, g.to - g.from) * 0.3 && close(a, g) && a.text.split('\n').some((q) => (kin(q, g.text) > 0.62 && (Math.min(plain(q).length, plain(g.text).length) > Math.max(plain(q).length, plain(g.text).length) * 0.55 || inPart(...((plain(q).length < plain(g.text).length ? [q, g.text] : [g.text, q]) as [string, string])) < 0.21)) || /* `than` is not in `everything`, though its letters nearly are */ (plain(q).length > 3 && plain(q).includes(plain(g.text))))); for (const a of l) mates.set(a, [...(mates.get(a) ?? []), g]); return !l.length; });
     // The better reading of each line, whichever way it came.
     const surer = (line: string, l: Glance[]) => { // Of a longer reading only the words that this line holds: a line set in two styles is two texts.
       const n = line.split(' ').length, g = l.flatMap(({ text, conf }) => { const ws = text.split(' '), o = [text]; for (let a = 0; a < ws.length; a++) for (let k = Math.max(1, n - 1); k <= n + 1 && a + k <= ws.length; k++) o.push(ws.slice(a, a + k).join(' ')); return o.map((text) => ({ g: { text, conf }, v: 1 - unlike(line, text) })); }).filter((q) => q.v > 0.72 && q.g.conf > 0.93).sort((p, q) => q.v - p.v || q.g.conf - p.g.conf)[0]?.g; if (!g || g.text === line) return line; const a = D.known(line), b = D.known(g.text), dated = /^\d{1,4}([/.:-]\d{1,4}){1,2}$/.test(g.text); if (plain(g.text) === plain(line)) return dated || D.known(g.text) > D.known(line) + 0.1 ? g.text : line; return b > a + 0.02 || (b > a - 0.02 && g.conf > 0.95 && plain(g.text).length >= plain(line).length) ? g.text : line; };
@@ -265,6 +265,14 @@ export class TextStudy {
     // Their letters are cut out, measured and matched like any others, at the moments where they were read best.
     const pick = fresh.map((g) => { const l: Sight[] = []; for (const q of g.best) if (l.length < 3 && l.every((o) => Math.abs(o.t - q.t) > fine * 1.5)) l.push(q); return l; }), when = [...new Set(pick.flat().map((q) => q.t))].sort((a, b) => a - b), G: Frame[] = [];
     for (const t of when) { stop(); const p = await this.alone(() => more(t + 0.002, W)); if (p) G.push(frameOf(p, t)); }
+    // Words of one line in different colours are texts of their own.
+    for (let k = fresh.length - 1; k >= 0; k--) {
+      const g = fresh[k], f = pick[k][0] && G.find((q) => Math.abs(q.t - pick[k][0].t) < 1e-6); if (!g.parts || small.has(g) || !f) continue; const W0 = G[0].w, at = (p: Glance, t: number) => p.sights.find((o) => Math.abs(o.t - t) < 1e-6);
+      const own = g.parts.map((p) => { const o = at(p, f.t); return o ? inkIn(around(f, { cx: o.x * W0, cy: o.y * W0, w: o.w * W0, h: o.h * W0, a: o.a }), PAD) : null; }), runs: number[][] = []; if (own.some((c) => !c || c.gap < 90)) continue;
+      for (const i of own.keys()) { const l = runs[runs.length - 1]; if (l && gapOf(own[l[0]]!.ink, own[i]!.ink) < 75) l.push(i); else runs.push([i]); } if (runs.length < 2) continue;
+      const some = runs.map((l): Glance => { const ps = l.map((i) => g.parts![i]), sights = g.sights.flatMap((s) => { const os = ps.map((p) => at(p, s.t)); if (os.some((o) => !o)) return []; const a = os[0]!, z = os[os.length - 1]!, c = Math.cos(a.a), n = Math.sin(a.a), x0 = a.x - (a.w / 2) * c, y0 = a.y - (a.w / 2) * n, x1 = z.x + (z.w / 2) * c, y1 = z.y + (z.w / 2) * n; return [{ ...a, x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: Math.hypot(x1 - x0, y1 - y0), conf: s.conf }]; }); return { text: ps.map((p) => p.text).join(' '), conf: g.conf, from: g.from, to: g.to, sights, best: sights.filter((s) => pick[k].some((o) => Math.abs(o.t - s.t) < 1e-6)) }; });
+      if (some.some((q) => !q.best.length)) continue; fresh.splice(k, 1, ...some); pick.splice(k, 1, ...some.map((q) => q.best)); led.delete(g);
+    }
     const mine = this.frames, [PW, PH] = this.page(); this.frames = G; this.crops.clear();
     try { for (const [k, g] of fresh.entries()) {
       stop(); const at = pick[k].map((q) => G.findIndex((f) => Math.abs(f.t - q.t) < 1e-6)).filter((i) => i >= 0); if (!at.length) continue;
@@ -274,7 +282,7 @@ export class TextStudy {
       let text = g.text; if (good && !block && (plain(s.read.text) === plain(text) ? D.known(s.read.text) >= D.known(text) : s.read.conf > g.conf && D.known(s.read.text) > D.known(text))) text = s.read.text;
       const big = text.replace(/[^\p{L}]/gu, ''), upper = big.length > 1 && big === big.toUpperCase(); let style: Partial<TextStyle>;
       if (good) { style = { ...DEFAULT_TEXT, ...styleOf(s.look, s.font, s.px * up, upper), text }; if (s.look.edge && gapOf(s.look.edge, this.ground(s)) < 60) { style.stroke = 0; } if (g.to - g.from < 1.5) style.shadow = 0; }
-      else if (mate) { style = { ...mate.style, text, size: Math.round(x.h * PW * 0.72) }; }
+      else if (mate) { style = { ...mate.style, text, size: Math.round(x.h * PW * 0.72) }; const look = style.font === 'Geist' && !block ? plainLook(around(G[at[0]], b), PAD) : null, heft = look && heftOf(text, look, 0); if (heft && heft.fit > 0.35) style.weight = heft.weight; }
       else {
         // The words are known, only their letters could not be told from what is behind them cleanly: colour and weight from what stands out most.
         const look = plainLook(around(G[at[0]], b), PAD), heft = look && heftOf(text, look); this.o.log?.('plain', [text, g.from, look && hex(...look.tint), heft]);

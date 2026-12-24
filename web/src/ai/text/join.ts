@@ -23,7 +23,9 @@ export const wordsOf = (s: Seen, spell: (s: Seen) => Spell): Word[] => {
 /** The words of a line. Those that stand there already are taken out first, where their letters are; only what is left is new and cut into words. So lines that grow word by word, without spaces in what was read, come apart in the right places. */
 const explain = (s: Seen, live: Thread[], names: Map<Thread, string>, spell: (s: Seen) => Spell, known: (s: string) => number): Word[] => {
   const chars = [...s.text].map((c, i) => ({ c, i, u: s.at[i] ?? (i + 0.5) / s.text.length })).filter((q) => plain(q.c)), P = chars.map((q) => plain(q.c)[0]), c = Math.cos(s.a), q = Math.sin(s.a), took: { a: number; z: number; g: Thread }[] = [];
-  const fits = live.map((g) => ({ g, o: g.s[g.s.length - 1], n: plain(names.get(g)!) })).filter(({ g, o, n }) => n && n.length < P.length && o.w < s.w && (g.s.length > 1 || n.length > 2) && Math.abs(-(o.x - s.x) * q + (o.y - s.y) * c) < Math.max(s.h, o.h) * 0.6 && Math.abs(Math.log(o.h / s.h)) < 0.8).sort((a, b) => b.n.length - a.n.length);
+  // A piece of a word that was read before is no reason to cut up the whole word.
+  const whole = s.conf > 0.85 && known(spell(s).text) > 0.99;
+  const fits = live.map((g) => ({ g, o: g.s[g.s.length - 1], n: plain(names.get(g)!) })).filter(({ g, o, n }) => n && n.length < P.length && !(whole && known(names.get(g)!) < 0.6) && o.w < s.w && (g.s.length > 1 || n.length > 2) && Math.abs(-(o.x - s.x) * q + (o.y - s.y) * c) < Math.max(s.h, o.h) * 0.6 && Math.abs(Math.log(o.h / s.h)) < 0.8).sort((a, b) => b.n.length - a.n.length);
   for (const { g, o, n } of fits) {
     const mid = ((o.x - s.x) * c + (o.y - s.y) * q) / s.w + 0.5, near = (Math.min(o.h, s.h) * (n.length > 2 ? 0.55 : 0.32)) / s.w; let pick = -1, off = near;
     for (let i = 0; i + n.length <= P.length; i++) { if (P.slice(i, i + n.length).join('') !== n || took.some((k) => i < k.z && i + n.length > k.a)) continue; const d = Math.abs((chars[i].u + chars[i + n.length - 1].u) / 2 - mid); if (d < off) { off = d; pick = i; } }
@@ -71,28 +73,30 @@ export const joinWords = (all: Seen[], times: number[], spell: (s: Seen) => Spel
   if (stills.length) for (const { s } of done) { const sure = s.filter((q) => q.conf > 0.8); if (sure.length < 2 && s.length > 3) continue; for (const dir of [-1, 1]) for (let q: Word = dir < 0 ? s[0] : s[s.length - 1], i = shot(q.t), q0 = q, i0 = i; i >= 0 && stills[i + dir] && Math.abs(stills[i + dir].t - q.t) < step * 1.5;) { if (Math.abs(stills[i + dir].t - q0.t) > 0.5) break; const o = spot(stills[i0], q0, stills[i + dir], q, 0.82); if (!o || taken(s, o)) break; const w = { ...q0, ...o, text: q0.text, conf: 0.1 } as Word; if (dir < 0) s.unshift(w); else s.push(w); q = w; i += dir; } }
   // Half the way to the next picture that was looked at: the word came or went somewhere in between.
   const at = new Map(times.map((t, i) => [t, i])), from = (t: number) => { const i = at.get(t)!; return i > 0 ? Math.max(t - 0.1, (t + times[i - 1]) / 2 - 0.03) : t < 0.12 ? 0 : t; } /* it was there a blink before it could be read */, to = (t: number) => { const i = at.get(t)!; return i < times.length - 1 ? Math.min(t + 0.1, (t + times[i + 1]) / 2) : t; };
-  const all1: Glance[] = done.flatMap((g) => {
+  // Poor readings are not words, but they may be the first or last sight of one.
+  const poor = new Set<Glance>(), all1: Glance[] = done.flatMap((g) => {
     const text = best(g, known), n = plain(text).length, good = g.s.filter((q) => dist(q.text, text) < 0.01), conf = Math.max(0, ...good.map((q) => q.conf)), a = from(g.s[0].t), z = to(g.s[g.s.length - 1].t), long = z - a, k = known(text); if (!n) return [];
     if (n === 1 && !/[\dai]/i.test(plain(text))) return [];
-    if (conf < (n === 1 ? 0.8 : n === 2 ? 0.8 : 0.72)) return [];
-    if (long < ((k > 0.95 && conf > (n > 1 ? 0.9 : 0.96)) ? 0.03 : k > 0.6 ? 0.095 : 0.22)) return [];
-    if (k < 0.6 && !/\d/.test(text) && (conf < 0.88 || good.length < (conf > 0.95 && n > 5 ? 2 : 3))) return [];
-    return [{ text, conf, from: a, to: z, sights: g.s, best: [...good].sort((p, q) => q.conf - p.conf) }];
+    const out: Glance = { text, conf, from: a, to: z, sights: g.s, best: [...good].sort((p, q) => q.conf - p.conf) }, weak = () => { if (n < 2 || !good.length) return []; poor.add(out); return [out]; };
+    if (conf < (n === 1 ? 0.8 : n === 2 ? 0.8 : 0.72)) return weak();
+    if (long < ((k > 0.95 && conf > (n > 1 ? 0.9 : 0.96)) ? 0.03 : k > 0.6 ? 0.095 : 0.22)) return weak();
+    if (k < 0.6 && !/\d/.test(text) && (conf < 0.88 || good.length < (conf > 0.95 && n > 5 ? 2 : 3))) return weak();
+    return [out];
   });
-  return lines(absorb(all1, known), known);
+  return lines(absorb(all1, known, poor).filter((g) => !poor.has(g)), known);
 };
 /** How far `bit` is from the piece of `whole` that is most like it: 0 the same letters, 1 none of them. */
-const inPart = (bit: string, whole: string) => { const p = plain(bit), q = plain(whole); if (!p || !q) return 1; let r = new Array<number>(q.length + 1).fill(0); for (let i = 1; i <= p.length; i++) { const n = [i]; for (let j = 1; j <= q.length; j++) n[j] = Math.min(r[j] + 1, n[j - 1] + 1, r[j - 1] + (p[i - 1] === q[j - 1] ? 0 : twins.has(p[i - 1] + q[j - 1]) ? 0.4 : 1)); r = n; } return Math.min(...r) / p.length; };
+export const inPart = (bit: string, whole: string) => { const p = plain(bit), q = plain(whole); if (!p || !q) return 1; let r = new Array<number>(q.length + 1).fill(0); for (let i = 1; i <= p.length; i++) { const n = [i]; for (let j = 1; j <= q.length; j++) n[j] = Math.min(r[j] + 1, n[j - 1] + 1, r[j - 1] + (p[i - 1] === q[j - 1] ? 0 : twins.has(p[i - 1] + q[j - 1]) ? 0.4 : 1)); r = n; } return Math.min(...r) / p.length; };
 /** A word that comes or goes is read in pieces or wrongly for a picture or two. What stood in the place of a word that was read well, right before or after it, and looks like a part of it, was that word. */
-const absorb = (all: Glance[], known: (s: string) => number): Glance[] => {
-  const worth = (g: Glance) => plain(g.text).length * g.best.length * (0.3 + 0.7 * known(g.text)) * g.conf, left = [...all].sort((a, b) => worth(b) - worth(a));
-  for (const a of left) for (let again = true; again;) {
+const absorb = (all: Glance[], known: (s: string) => number, poor: Set<Glance>): Glance[] => {
+  const worth = (g: Glance) => (poor.has(g) ? 0.1 : 1) * plain(g.text).length * g.best.length * (0.3 + 0.7 * known(g.text)) * g.conf, left = [...all].sort((a, b) => worth(b) - worth(a));
+  for (const a of left) if (!poor.has(a)) for (let again = true; again;) {
     again = false;
     for (const b of left) {
       if (b === a || worth(b) > worth(a) || plain(a.text).length < 3 || (known(a.text) < 0.9 && (a.best.length < 3 || a.conf < 0.95)) || (plain(b.text).length < 2 && (b.from < a.from - 0.12 || b.to > a.to + 0.12))) continue; const before = b.from < a.from - 0.02, after = b.to > a.to + 0.02, apart = Math.max(b.from - a.to, a.from - b.to); if (apart > 0.12) continue;
       const near = (s: Sight[], t: number) => s.reduce((p, q) => (Math.abs(q.t - t) < Math.abs(p.t - t) ? q : p)), q = near(b.sights, before ? b.to : b.from), p = near(a.sights, q.t), h = Math.max(p.h, q.h), c = Math.cos(p.a), n = Math.sin(p.a), u = (q.x - p.x) * c + (q.y - p.y) * n, v = -(q.x - p.x) * n + (q.y - p.y) * c;
       if (Math.abs(v) > h * 0.45 || Math.abs(Math.log(p.h / q.h)) > 0.55 || Math.abs(u) + q.w / 2 > p.w / 2 + h * 0.45) continue;
-      const off = inPart(b.text, a.text), bits = plain(b.text).length, sure = known(b.text) > 0.9 && b.conf > 0.9 && b.best.length > (bits < 4 ? 0 : 1); if (off > (sure ? 0.01 : bits < 3 ? 0.4 : 0.5) || (sure && bits > plain(a.text).length * 0.8)) continue;
+      const off = inPart(b.text, a.text), bits = plain(b.text).length, sure = known(b.text) > 0.9 && b.conf > 0.9 && b.best.length > (bits < 4 ? 0 : 1); if (off > (poor.has(b) ? 0.34 : sure ? 0.01 : bits < 3 ? 0.4 : 0.5) || (sure && bits > plain(a.text).length * 0.8)) continue;
       if (before) { a.from = Math.min(a.from, b.from); a.sights = [...b.sights.filter((s) => s.t < a.sights[0].t - 1e-6).map((s) => ({ ...p, t: s.t, conf: 0.2 })), ...a.sights]; } if (after) { a.to = Math.max(a.to, b.to); const z = a.sights[a.sights.length - 1].t; a.sights = [...a.sights, ...b.sights.filter((s) => s.t > z + 1e-6).map((s) => ({ ...p, t: s.t, conf: 0.2 }))]; }
       left.splice(left.indexOf(b), 1); again = true; break;
     }
@@ -114,8 +118,8 @@ const lines = (words: Glance[], known: (s: string) => number): Glance[] => {
     if (row.length === 1) { out.push(row[0]); continue; }
     const by = row.map((w) => new Map(w.sights.map((s) => [s.t, s]))), sights = [...by[0].keys()].filter((t) => by.every((m) => m.has(t))).map((t) => { const l = by.map((m) => m.get(t)!), a = l[0], z = l[l.length - 1], c = Math.cos(a.a), s = Math.sin(a.a), x0 = a.x - (a.w / 2) * c, y0 = a.y - (a.w / 2) * s, x1 = z.x + (z.w / 2) * c, y1 = z.y + (z.w / 2) * s; return { t, x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: Math.hypot(x1 - x0, y1 - y0), h: Math.max(...l.map((q) => q.h)), a: a.a, text: l.map((q) => q.text).join(' '), conf: Math.min(...l.map((q) => q.conf)) }; });
     if (!sights.length) { out.push(...row); continue; } const text = row.reduce((a, w) => { const b = a.split(' ').pop()!; return !a ? w.text : plain(b + w.text).length > 4 && known(b + w.text) > 0.99 && Math.min(known(b), known(w.text)) < 0.5 ? a + w.text : `${a} ${w.text}`; } /* fi, gured: one word */, ''), good = sights.filter((s) => plain(s.text) === plain(text));
-    out.push({ text, conf: Math.min(...row.map((w) => w.conf)), from: Math.min(...row.map((w) => w.from)), to: Math.max(...row.map((w) => w.to)), sights, best: (good.length ? good : sights).sort((p, q) => q.conf - p.conf) });
+    out.push({ text, conf: Math.min(...row.map((w) => w.conf)), from: Math.min(...row.map((w) => w.from)), to: Math.max(...row.map((w) => w.to)), sights, best: (good.length ? good : sights).sort((p, q) => q.conf - p.conf), parts: row });
   }
   // The boxes of the finder reach a little past the letters; everything after this counts on that.
-  const wider = (q: Sight): Sight => ({ ...q, w: q.w + q.h * 0.32 }); return out.map((g) => { const m = new Map(g.sights.map((q) => [q, wider(q)])); return { ...g, sights: g.sights.map((q) => m.get(q)!), best: g.best.map((q) => m.get(q) ?? wider(q)) }; }).sort((a, b) => a.from - b.from);
+  const wider = (q: Sight): Sight => ({ ...q, w: q.w + q.h * 0.32 }); return out.map((g) => { const m = new Map(g.sights.map((q) => [q, wider(q)])); return { ...g, ...(g.parts ? { parts: g.parts.map((q) => ({ ...q, sights: q.sights.map(wider) })) } : {}), sights: g.sights.map((q) => m.get(q)!), best: g.best.map((q) => m.get(q) ?? wider(q)) }; }).sort((a, b) => a.from - b.from);
 };

@@ -272,8 +272,10 @@ export const plainLook = (p: Patch, pad: number): Look | null => {
 };
 /** The colour of a line that fades, blurs or is covered now and then: that of the moment at which it stood out most. Thin letters mix with what lies behind them; what would soon be white or black without that, is. */
 export const truest = (c: Yuv, seen: { ink: Yuv; ground: Yuv; gap: number }[]): Yuv => {
-  const top = [...seen].sort((a, b) => b.gap - a.gap)[0]; if (!top || top.gap < 45) return c; const g = top.ground, dir = (a: Yuv) => [a[0] - g[0], (a[1] - g[1]) * 1.5, (a[2] - g[2]) * 1.5], u = dir(c), v = dir(top.ink), U = Math.hypot(...u), V = Math.hypot(...v);
-  const same = U > 1 && (u[0] * v[0] + u[1] * v[1] + u[2] * v[2]) / (U * V) > 0.85, best = same && V > U * 1.08 ? top.ink : c, k = ((best[0] > g[0] ? 250 : 14) - g[0]) / (best[0] - g[0]);
+  const top = [...seen].sort((a, b) => b.gap - a.gap)[0]; if (!top || top.gap < 45) return c; const g = top.ground, dir = (a: Yuv) => [a[0] - g[0], (a[1] - g[1]) * 1.5, (a[2] - g[2]) * 1.5];
+  // Every look at it says the same, and it is quite another colour: what was measured belonged to its neighbours.
+  const agree = seen.filter((q) => q.gap > 80 && gap(q.ink, top.ink) < 40); if (agree.length > 1 && agree.length === seen.length && gap(top.ink, c) > 70 && gap(c, g) > 40) c = top.ink;
+  const u = dir(c), v = dir(top.ink), U = Math.hypot(...u), V = Math.hypot(...v), same = U > 1 && (u[0] * v[0] + u[1] * v[1] + u[2] * v[2]) / (U * V) > 0.85, best = same && V > U * 1.08 ? top.ink : c, k = ((best[0] > g[0] ? 250 : 14) - g[0]) / (best[0] - g[0]);
   if (k > 0 && k < 1.6 && Math.hypot(g[1] + (best[1] - g[1]) * k - 128, g[2] + (best[2] - g[2]) * k - 128) < 22) return best[0] > g[0] ? [250, 128, 128] : [14, 128, 128]; return best;
 };
 

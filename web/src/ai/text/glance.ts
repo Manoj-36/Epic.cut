@@ -4,7 +4,7 @@ import { kin, plain } from './words.ts';
 
 /** One line of writing in one picture. Places and sizes are shares of the picture's width, so both directions count alike. */
 export interface Sight { t: number; x: number; y: number; w: number; h: number; a: number; text: string; conf: number }
-export interface Glance { text: string; conf: number; from: number; to: number; sights: Sight[]; best: Sight[] } // to: the end of the last picture; best: the sights that read as the text does, plainest first
+export interface Glance { text: string; conf: number; from: number; to: number; sights: Sight[]; best: Sight[]; parts?: Glance[] } // parts: the words it was put together from; to: the end of the last picture; best: the sights that read as the text does, plainest first
 
 /** A small grey picture. */
 export interface Still { t: number; w: number; h: number; y: Uint8Array }
