@@ -45,6 +45,8 @@ export const heftOf = (text: string, look: Look, slant = slantOf(look)): { weigh
   const b = inkBox(look.letters, look.w, look.h, 0.5); if (!b) return null; const box = trimmed(look.letters, look.w, b), some = fitAll(text, look, box, 'latin', slant, [['Geist', 200, false], ['Geist', 800, false]]), thin = some.find((f) => f.weight === 200), fat = some.find((f) => f.weight === 800); if (!thin || !fat || fat.ink <= thin.ink) return null;
   return { weight: weightOf((1 - thin.ink) / (fat.ink - thin.ink)), italic: slant > 0, fit: Math.max(thin.fit, fat.fit) };
 };
+/** The given fonts over the letters, best first, with specks at the rim left out. */
+export const fitsOf = (text: string, look: Look, slant: number, fonts: [string, number, boolean][]): FontFit[] => { const b = inkBox(look.letters, look.w, look.h, 0.5); return b ? fitAll(text, look, trimmed(look.letters, look.w, b), 'latin', slant, fonts) : []; };
 const mean = (a: Float32Array) => { let v = 0; for (const q of a) v += q; return v / a.length; };
 /** Fonts from the closest to the least close. `text` as it is written, in capitals if it is. */
 export const fontsOf = (text: string, look: Look, script: Script, slant = 0, only?: [string, number, boolean][]): FontFit[] => {

@@ -40,3 +40,18 @@ export const settle = <T extends Word>(texts: T[], f: Moment[], z: Size, cuts: n
     return o;
   });
 };
+
+interface Part { dur: number; trans: string; transDur: number }
+/** Words that come one after another can look like a cut or a wipe. Where they stand nobody can tell what the picture did, but around them it went on as before: then there was no change of shot. Takes such ones out and says how many. */
+export const onlyWords = <P extends Part>(shots: P[], texts: Word[], f: Moment[], z: Size, trace?: (...x: unknown[]) => void): number => {
+  const at = (t: number) => { let a = 0, b = f.length - 1; while (a < b) { const m = (a + b) >> 1; if (f[m].t < t) a = m + 1; else b = m; } return a; }, fps = (f.length - 1) / Math.max(0.1, f[f.length - 1].t - f[0].t);
+  let t = 0, gone = 0; const starts = shots.map((s) => { const q = t; t += s.dur; return q; });
+  for (let k = shots.length - 1; k > 0; k--) {
+    if (!/^(wipe|slide|whip|cover|uncover|clock|iris|mosaic|glitch|push)/.test(shots[k].trans)) continue;
+    const T = starts[k], half = shots[k].trans ? shots[k].transDur / 2 : 0, a = Math.max(0, at(T - half) - 2), b = Math.min(f.length - 1, at(T + half) + 1), gap = Math.max(2, b - a), near = texts.filter((q) => q.start < T + half + 0.4 && q.end > T - half - 0.4 && (Math.abs(q.start - T) < half + 0.25 || Math.abs(q.end - T) < half + 0.25)); if (!near.length || a - gap < 0 || b + gap >= f.length) continue;
+    const all = texts.filter((q) => q.start < T + half + 0.5 && q.end > T - half - 0.5), pts: number[] = []; for (let y = 0; y < z.h; y++) for (let x = 0; x < z.w; x++) { const u = (x + 0.5) / z.w, v = (y + 0.5) / z.h; if (!all.some((q) => Math.abs(q.x - u) < q.w / 2 + 0.04 && Math.abs(q.y - v) < q.h / 2 + 0.03)) pts.push(y * z.w + x); } if (pts.length < z.w * z.h * 0.3) continue;
+    const off = (i: number, j: number) => { let s = 0; for (const p of pts) s += Math.abs(f[i].m[p] - f[j].m[p]); return s / pts.length; }, now = off(a, b), calm = (p: number, q: number) => !starts.some((c, i) => i && i !== k && c > f[p].t - 0.1 && c < f[q].t + 0.1), sides = [...(calm(a - gap, a) ? [off(a - gap, a)] : []), ...(calm(b, b + gap) ? [off(b, b + gap)] : [])], usual = Math.max(0, ...sides); trace?.('only words', T, shots[k].trans, +now.toFixed(1), +usual.toFixed(1), +fps.toFixed(0));
+    if (now < usual * 1.35 + 1.5) { shots[k - 1].dur += shots[k].dur; shots.splice(k, 1); gone++; }
+  }
+  return gone;
+};

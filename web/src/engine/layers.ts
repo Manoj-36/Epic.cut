@@ -357,7 +357,14 @@ export const findLayers = (f: Moment[], big: Big[], z: Size, cuts: { a: number; 
     if (came) { const l = start(came.r, came.i, came); finish(l, s.i, 'gone'); drop.add(came.i); drop.add(s.i); trace?.('faint', f[came.i].t, f[s.i].t); continue; }
     // While a picture lights up its frame may melt into one of the same brightness beside it. It is not gone then.
     const lost = !!same && after < Math.max(0.5, before * 0.68), other = lost && lighting.some((c) => s.i > c.a && s.i <= c.b);
-    if (lost && !other) { finish(same, s.i, 'gone'); drop.add(s.i); continue; }
+    // Where a picture went is often plainer than where it came. Going back from there, its frame was there up to some moment: also over a cut of the picture behind it.
+    const since = (l: Rect, i: number) => {
+      const v = (k: number) => outline(f, z, l, clamp(k, 0, n - 1), clamp(k, 0, n - 1)), near = (k: number, by: number) => median([0, 1, 2, 3].map((q) => v(k + by * q)));
+      for (let k = i - 3; k > 1; k--) { if (hits(k, l, true) < 0.35) continue; const a = near(k - 1, -1), b = near(k, 1); if (b > 0.6 && a < b * 0.72) return k; if (b < 0.6) return i; }
+      return i;
+    };
+    if (lost && !other) { if (cuts.some((c) => Math.abs(c.b - same.a) < 2)) { const k = since(same.r, s.i); if (k < same.a - 2) { trace?.('since', f[same.a].t, f[k].t); same.a = k; } } finish(same, s.i, 'gone'); drop.add(s.i); continue; }
+    if (!same && !s.anim && s.kind === 'box' && before > 0.72 && after < before * 0.45 && areaOf(s.r) > W * 0.04 && areaOf(s.r) < W * 0.6) { const k = since(s.r, s.i), rival = [...live, ...layers].filter((l) => alike(l.r, s.r) > 0.3 && l.b > k && l.a < s.i), clear = (r: Rect) => median([0.2, 0.35, 0.5, 0.65, 0.8].map((q) => { const m = Math.round(k + (s.i - k) * q); return outline(f, z, r, m, m); })); trace?.('since', f[s.i].t, f[k].t, rival.length); if (s.i - k > fps * 0.3 && rival.every((l) => clear(l.r) < clear(s.r) - 0.1)) { live = live.filter((l) => !rival.includes(l)); for (const l of rival) if (layers.includes(l)) layers.splice(layers.indexOf(l), 1); const l = start(s.r, k, { ...s, i: k, from: k, settled: k }); finish(l, s.i, 'gone'); drop.add(s.i); continue; } }
     // Bigger around the same middle, or longer on one side, a moment after it came: it is still on its way.
     // Panels under this box whose edges can still be seen were not covered. Something moved in them.
     const under2 = live.filter((l) => inside(l.r, s.r) > 0.9 && alike(l.r, s.r) < 0.8); if (under2.length > 1 && under2.reduce((v, l) => v + areaOf(l.r), 0) > areaOf(s.r) * 0.9 && under2.some((l) => { let o = 0, c = 0; const a = f[s.from].m, b = f[s.settled].m; for (let y = l.r.y0; y < l.r.y1; y += 2) for (let x = l.r.x0; x < l.r.x1; x += 2) { c++; if (Math.abs(a[y * z.w + x] - b[y * z.w + x]) > 12) o++; } return o < c * 0.4; }) && under2.every((l) => outline(f, z, l.r, s.settled, Math.min(n - 1, s.settled + 2)) > 0.7)) { trace?.('panels stay', f[s.i].t); drop.add(s.i); continue; }
