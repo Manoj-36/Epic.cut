@@ -357,8 +357,9 @@ export class FrameSource implements Source {
     this.dec = dec;
   }
 
+  private mute = true; // nothing has come out since the decoder was set up
   private out(f: VideoFrame) {
-    this.heard = performance.now();
+    this.heard = performance.now(); this.mute = false;
     const us = f.timestamp, i = this.due.findIndex((d) => Math.abs(d.us - us) <= 1);
     if (i < 0) { f.close(); return; } // left over from before a reset
     if (us < this.lastOut) this.outOfOrder = true; this.lastOut = us;
@@ -404,10 +405,12 @@ export class FrameSource implements Source {
     try {
       const key = (await p.getKeyPacket(Math.max(0, at - this.back))) ?? (await p.getFirstKeyPacket());
       if (g !== this.gen || this.closed) return;
-      this.clear(); this.turning = false; this.lastOut = -Infinity;
+      const was = this.due.length > 0; this.clear(); this.turning = false; this.lastOut = -Infinity;
       this.eof = this.flushed = this.done = false; this.fed = -Infinity; this.fedNo = -1; this.lastStrip = -Infinity;
       this.jump = this.back ? at : -Infinity; // starting early on purpose: do not hop back to the bad keyframe
-      if (this.dec && this.dec.state !== 'closed') this.dec.reset(); else this.open();
+      // Chrome on Android: a decoder that is reset before its first picture came out never gives one again. It gets a successor.
+      if (this.dec && this.dec.state !== 'closed' && !(this.mute && was)) this.dec.reset(); else { if (this.dec && this.dec.state !== 'closed') { const d = this.dec; this.dec = null; d.close(); } this.open(); }
+      this.mute = true;
       this.dec!.configure(decoderConfig(this.m, this.soft));
       this.next = key;
       this.low = key ? key.timestamp : -Infinity;
