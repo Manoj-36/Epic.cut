@@ -108,3 +108,32 @@ Written down on 24 December before anything was measured. A new look counts as g
 6. On the contact sheet it looks finished: no holes, black borders, hard edges or muddle that was not meant.
 
 The score of a group is the share that passes. `web/tests/e2e/scenarios/34-fresh.mjs` measures 1, 2, 3 and 5, `cost.mjs` measures 4, and 6 is judged by eye on the sheets of `fresh.mjs`.
+
+### Result, 24 December
+
+| Group | Passes all six | Fails |
+| --- | --- | --- |
+| Effects | 18 of 18 | |
+| Transitions | 16 of 17 | Morph, point 6: with pictures that have nothing in common the middle is a muddle. A shorter change in the middle would help |
+| Picture animations | 15 of 15 | |
+| Text animations | 13 of 14 | Echo rows, point 6: at the narrow end of its breath the outlines run through the words |
+
+- Points 1, 2 and 5 as a strong device, a weak one and an iPhone, all with the same numbers: largest step at an end 0.25 of the allowed 1.5; closest to an older look: Rising water 16.9, Watercolour 33.2, Unrolls 8.2 (just over the 8 asked for), Behind water 40.9% of the ink.
+- Point 3 as a strong device: worst Melting match 6.1, Crystal copies 5.0, Rainbow echo 4.9, moves 3.1. The files were not made again as a weak device or an iPhone after the last changes.
+- Point 6 was judged by the one who drew them. Six were drawn better on the way, because they looked cheap or muddled: Crystal copies, Watercolour, Glass blocks, Crumpled paper, Behind water, Walking shadow. None was taken out.
+- Point 4: the ten dearest, two runs on a busy machine, in full and in the preview of a weak device, beside the dearest older ones of the same runs. The others were measured at least once and need less than these. Texts are counted on top of the same words standing still.
+
+| New look | Full, run 1 / run 2 | Preview, run 1 / run 2 | Share of the dearest older one (`oil` 1848 / 1741) | Runs agree within a quarter |
+| --- | --- | --- | --- | --- |
+| Ridge lines | 598 / 741 | 191 / 346 | 0.37 | yes |
+| Crumpled paper | 800 / 441 | 330 / 75 | 0.35 | no |
+| Rainbow echo | 573 / 516 | 366 / 226 | 0.30 | yes |
+| Watercolour | 500 / 561 | 229 / 331 | 0.30 | yes |
+| Film roll | 543 / 439 | 548 / 133 | 0.27 | yes |
+| Liquid chrome | 308 / 611 | 159 / 344 | 0.26 | no |
+| Photocopy | 360 / 546 | 436 / 449 | 0.25 | no |
+| Pen strokes | 455 / 444 | 259 / 274 | 0.25 | yes |
+| Endless spiral | 573 / 326 | 321 / 349 | 0.25 | no |
+| Scanner drag | 335 / 549 | 421 / 414 | 0.25 | no |
+
+Older ones in the same runs: `bokeh` 1408 / 1489, `spinblur` 1065 / 1214, `glints` 1140 / 1049, `zoomblur` 793 / 646, `streak` 603 / 674; transitions `shatter` 378 / 669, `kaleido` 388 / 89. The machine was very busy (load about 20 on 4 cores), so where two runs disagree the number is no more than a rough size. No new look went over a limit in any run: the highest were 800 of 1100 in full and 548 of 640 in the preview. Most transitions, picture animations and texts were measured only once here; repeat them on a quiet machine. Dearest picture animations in two runs: Drawn first 364 / 518, Out of dust 439 / 340. Dearest text: Walking shadow 365, once.
