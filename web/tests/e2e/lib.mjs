@@ -79,7 +79,7 @@ export const typeOf = (n) => TYPES[n.split('.').pop()] ?? '';
 const startFront = (target) => new Promise((ok) => {
   const front = { log: [], offline: false, fake: {} }; // `fake`: path to contents, served in place of the app's own file
   const s = http.createServer((q, r) => {
-    if (q.url.startsWith('/__media/')) { const f = path.join(MEDIA, path.basename(decodeURIComponent(q.url))); if (!fs.existsSync(f)) { r.writeHead(404).end(); return; } r.writeHead(200, { 'access-control-allow-origin': '*', 'content-type': typeOf(f) || 'application/octet-stream', 'content-length': fs.statSync(f).size }); fs.createReadStream(f).pipe(r); return; }
+    if (q.url.startsWith('/__media/')) { const f = path.join(MEDIA, path.normalize(decodeURIComponent(q.url.slice(9))).replace(/^(\.\.[/\\])+/, '')); if (!fs.existsSync(f)) { r.writeHead(404).end(); return; } r.writeHead(200, { 'access-control-allow-origin': '*', 'content-type': typeOf(f) || 'application/octet-stream', 'content-length': fs.statSync(f).size }); fs.createReadStream(f).pipe(r); return; }
     front.log.push(q.url); if (front.block?.test(q.url)) { r.writeHead(404).end(); return; }
     if (front.offline) { q.socket.destroy(); return; }
     const own = front.fake[q.url.split('?')[0]]; if (own) { r.writeHead(200, { 'content-type': 'application/octet-stream', 'content-length': own.length }).end(own); return; }

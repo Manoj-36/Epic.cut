@@ -35,7 +35,8 @@ export const script = (seed: number, minutes: number, people = 2): Script => {
     if (t > topicEnd) { topic++; topicEnd = t + u(60, 200); }
     who = people === 1 ? 0 : who === 0 || r() < 0.75 ? (who === 0 ? 1 + Math.floor(r() * (people - 1)) : 0) : (who + 1) % people;
   }
-  const end = sentences.at(-1)!.b; t = chatter(end + u(1.5, 5), u(8, 50));
+  // When everybody laughs together after the last sentence, that is still the talk.
+  const end = Math.max(sentences.at(-1)!.b, ...says.filter((x) => x.kind === 'mm').map((x) => x.b)); t = chatter(end + u(1.5, 5), u(8, 50));
   return { people, len: t + u(1, 5), start, end, says: says.sort((a, b) => a.a - b.a), sentences, claps };
 };
 
