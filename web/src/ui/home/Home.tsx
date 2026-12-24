@@ -8,6 +8,7 @@ import { Icon } from '../icons.tsx';
 import { set, toast, useStore } from '../store.ts';
 import { MakerDialog } from '../panels/fx/Maker.tsx';
 import { comeBack, openCopy, openMaker, takeShared } from '../panels/fx/make.ts';
+import { About } from './About.tsx';
 import { Menu } from './Menu.tsx';
 import { applyUpdate, install, installed, isApple, startOffline, useInstall, useOfflineReady, useUpdate } from './offline.ts';
 import { backup } from './ProjectMenu.tsx';
@@ -45,7 +46,7 @@ const ProjectCard = ({ c }: { c: Card }) => {
 const SIZES = [{ id: 'auto', w: 1080, h: 1080, hint: 'Same as clip' }, ...RATIOS];
 
 export const Home = () => {
-  const [ratio, setRatio] = useState('9:16'), [over, setOver] = useState(false), [sample, setSample] = useState(-1), [tip, setTip] = useState(false);
+  const [ratio, setRatio] = useState('9:16'), [over, setOver] = useState(false), [sample, setSample] = useState(-1), [tip, setTip] = useState(false), [about, setAbout] = useState(false);
   const ready = useShelf((s) => s.ready), mode = useShelf((s) => s.mode), usage = useShelf((s) => s.usage), opening = useShelf((s) => s.opening), all = useShelf((s) => s.cards), importing = useStore((s) => s.importing.length);
   const canInstall = useInstall(), offline = useOfflineReady(), update = useUpdate();
   const cards = all.filter((c) => !c.deleted), busy = !!opening || importing > 0;
@@ -97,10 +98,12 @@ export const Home = () => {
           <span className="grow" />
           {offline && <span>Works without internet</span>}
           {!installed() && (canInstall ? <button type="button" onClick={() => void install()}>Install the app</button> : isApple() ? <button type="button" aria-expanded={tip} onClick={() => setTip(!tip)}>Put it on your Home Screen</button> : null)}
+          <button type="button" onClick={() => setAbout(true)}>About and licences</button>
           {tip && <p>In Safari, tap Share, then "Add to Home Screen". It opens full screen, works offline, and the iPhone keeps your projects longer.</p>}
         </footer>
       </div>
       <MakerDialog />
+      {about && <About close={() => setAbout(false)} />}
     </div>
   );
 };

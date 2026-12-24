@@ -26,7 +26,7 @@ export const exportProject = async (eng: Engine, o: ExportOptions, toDisk: boole
   if (!o.audioOnly) {
     const order: VideoCodec[] = webm ? ['vp9', 'av1', 'vp8'] : [...new Set<VideoCodec>([o.codec, 'avc', 'hevc', 'av1', 'vp9'])];
     for (const c of order) if (await canEncodeVideo(c, { width: W, height: H, bitrate: bitrateFor(W, H, o.fps, c, o.quality) } as never)) { codec = c; break; }
-    if (!codec) throw new Error(`This device cannot encode ${W} by ${H} video. Try a smaller size.`);
+    if (!codec) throw new Error(`This device cannot make a video of ${W} by ${H}. Choose a smaller size.`);
   }
   let ac: AudioCodec | null = null;
   if (o.audioOnly) ac = 'pcm-s16';

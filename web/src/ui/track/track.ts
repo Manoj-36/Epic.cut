@@ -118,7 +118,7 @@ export const follow = async (c: Clip, marks: Mark[], o: { what?: What; range?: [
     }
     if (stopped) return null;
     const r = await ask({ type: 'track', from, what, a: o.range?.[0] ?? c.in, b: o.range?.[1] ?? b, cuts, marks, effort: effort(what) }, (m) => {
-      if (m.stage === 'fetch') say(0.12, null, 'Getting the tool ready'); else if (m.stage === 'track') say(0.12 + 0.88 * (m.done / Math.max(1, m.total)), m.ms ? ((m.total - m.done) * m.ms) / 1000 : null);
+      if (m.stage === 'fetch') say(0.12, null, 'Getting ready'); else if (m.stage === 'track') say(0.12 + 0.88 * (m.done / Math.max(1, m.total)), m.ms ? ((m.total - m.done) * m.ms) / 1000 : null);
     });
     if (r.type !== 'done' || stopped) return null;
     notePace(what, r.ms);

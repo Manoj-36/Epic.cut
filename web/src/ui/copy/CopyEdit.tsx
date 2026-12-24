@@ -193,7 +193,7 @@ const Flow = () => {
         <header>{step > 0 ? <Btn icon="back" title="One step back" onClick={() => { if (step > 1) { setAt(step - 1); return; } stopMaking(); setOn(new Set(PARTS)); setChoices({}); }} /> : <i />}<div><h2 id="ce-h">{step ? STEPS[step] : 'Copy an edit'}</h2><p>{`Step ${step + 1} of 4`}</p></div><Btn icon="close" title="Close" onClick={close} /></header>
         <i className="ce-steps" aria-hidden="true">{STEPS.map((s, i) => <i key={s} className={i <= step ? 'on' : ''} />)}</i>
         <div className="fx-over-in" ref={body}>
-          {step === 0 && m.step === 'idle' && <p className="fx-small">Choose a finished video whose edit you like. Epic Cut takes it apart, you add your own shots, and get the same edit with them.</p>}
+          {step === 0 && m.step === 'idle' && <p className="fx-small">Choose a finished video whose edit you like. Add your own shots and get the same edit.</p>}
           {step === 0 && <Maker found={<i />} />}
           {step === 1 && <What on={on} setOn={(s) => { setOn(s); setChoices({}); }} />}
           {step === 2 && <Shots {...{ needs, plan, pics, choices, setChoices, use, setUse }} busy={setBusy} />}

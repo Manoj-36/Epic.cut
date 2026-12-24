@@ -55,6 +55,14 @@ Video editors judge colour by eye, so the room around the picture must have none
 
 Say what happens, in plain words: "Choose clips", "Open a sample", "Everything stays on this device". No exclamation marks, no "oops".
 
+**What to do, not how it works.** The owner's rule of 24 December: people do not need to know about models. No screen, hint, progress line, message, tooltip or spoken label names a model, a library or its maker, a chip, WebGPU, sizes in px, bits, or how something is worked out. `web/tests/plainwords.test.ts` reads all strings in `web/src` and fails when such words come back. What belongs there:
+
+- before a big first download, one line: how many MB, only once, it stays on this device. While it runs: "Downloading 40 of 270 MB";
+- when something fails: what to do now. The technical words go to the console;
+- where accuracy is limited: "Read every line before you export", with one plain number if it was measured.
+
+Names and licences have one place, **About and licences** at the foot of the home screen (`About.tsx`). The list is `credits.ts`; a new package or model needs a line there (the same test checks packages), then `node tools/licences.mjs` gathers the full texts into `public/licences.txt`.
+
 ## Pictures of the screens
 
 `web/tests/e2e/shots.mjs` takes the main screens on every device profile. Look at them after each change to a shared colour or control: home, a selected clip, a picker with its strength bar, export, 360 px wide, and a phone on its side.

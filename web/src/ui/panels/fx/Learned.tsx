@@ -15,7 +15,7 @@ export const Learned = () => {
   return (
     <Section title="Learned from your corrections">
       <Toggle label="Learn from my corrections" value={on} onChange={setLearning} />
-      <p className="fx-small">When you correct a word, a font or a transition in a template made from a video, Epic Cut remembers it for your next video. It stays on this device.</p>
+      <p className="fx-small">Epic Cut remembers what you correct in a template made from a video, for your next one. It stays on this device.</p>
       {all.length > 0 && <ul className="fx-learned">{all.map((l) => { const [a, b] = said(l); return <li key={`${l.kind}${l.from}${l.to}`}><span><b>{a}</b> is <b>{b}</b><small>{why(l)}</small></span><Btn icon="trash" title={`Forget that ${a} is ${b}`} onClick={() => dropLesson(l)} /></li>; })}</ul>}
       {all.length > 0 && <Btn onClick={() => { const back = forgetAll(); toast('All corrections forgotten.', { action: { label: 'Undo', run: back } }); }}>Forget all</Btn>}
     </Section>

@@ -63,7 +63,7 @@ const Under = ({ c }: { c: Clip }) => {
     <>
       <Slider label="Down to" value={to} min={0} max={0.9} step={0.05} reset={0.3} onChange={setTo} fmt={(v) => `${Math.round(v * 100)}%`} />
       <div className="px-stack"><Btn icon="voice" disabled={wait || !n} onClick={() => run(to)}>{wait ? 'Listening to the other clips' : n ? `Turn down in ${n} ${n === 1 ? 'place' : 'places'}` : 'No speech found'}</Btn>{!!c.kf.volume?.length && <Btn kind="ghost" onClick={() => run(1)}>Even volume again</Btn>}</div>
-      <Hint>{said ? 'Goes by your captions.' : 'Goes by how loud the other clips are, so loud noise counts as speech too. With captions it goes by the words.'} It sets volume keyframes, which you can change.</Hint>
+      <Hint>{said ? 'Goes by your captions.' : 'Loud noise counts as speech too, unless there are captions.'} It sets volume keyframes, which you can change.</Hint>
     </>
   );
 };

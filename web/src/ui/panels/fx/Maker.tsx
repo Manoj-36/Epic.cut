@@ -80,7 +80,7 @@ export const Maker = ({ found }: { found?: ReactNode }) => {
       <input className="fx-name" value={m.t.name} aria-label="Template name" maxLength={60} onKeyDown={(e) => e.stopPropagation()} onChange={(e) => rename(e.target.value)} />
       <ul>{findings(m.s, m.t).map((x) => <li key={x.text}><Icon n={x.icon} s={18} />{x.text}</li>)}</ul>
       {no.length > 0 && <div className="fx-gaps"><h4>Not quite the same</h4><ul>{no.map((x) => <li key={x}><Icon n="info" s={18} />{x}</li>)}</ul></div>}
-      <p className="fx-small">The template holds only the edit. The video was not kept. Grain, glow and dark corners cannot be told from the footage itself, so they are left out.</p>
+      <p className="fx-small">The template holds only the edit, not the video. Grain, glow and dark corners are left out.</p>
       <div className="fx-acts"><Btn kind="primary" onClick={() => void layOut(keep(m.t))}>Use it now</Btn><Btn onClick={() => { const t = keep(m.t); toast(`${t.name} is saved under Mine.`); stopMaking(); }}>Save for later</Btn><Btn icon="close" title="Discard" onClick={stopMaking} /></div>
     </div>
   ); }
@@ -101,5 +101,5 @@ export const MakerDialog = () => {
   const open = useMakeOpen() === 'template', { step } = useMake(), box = useRef<HTMLDivElement>(null);
   useEffect(() => { if (!open) return; const was = document.activeElement as HTMLElement | null; box.current?.focus(); const k = (e: KeyboardEvent) => { if (e.key === 'Escape') closeMaker(); }; addEventListener('keydown', k); return () => { removeEventListener('keydown', k); was?.focus?.(); }; }, [open]);
   if (!open) return null;
-  return <div className="xback" onPointerDown={(e) => { if (e.target === e.currentTarget) closeMaker(); }}><div className="fx-over" role="dialog" aria-modal="true" aria-labelledby="mk-h" tabIndex={-1} ref={box}><header><h2 id="mk-h">Make a template from a video</h2><Btn icon="close" title="Close" onClick={closeMaker} /></header><div className="fx-over-in">{step !== 'away' && <p className="fx-small">Epic Cut finds the cuts, transitions, layers, looks, texts and beats of a finished video, and makes an edit you can fill with your own clips.</p>}<Maker /></div></div></div>;
+  return <div className="xback" onPointerDown={(e) => { if (e.target === e.currentTarget) closeMaker(); }}><div className="fx-over" role="dialog" aria-modal="true" aria-labelledby="mk-h" tabIndex={-1} ref={box}><header><h2 id="mk-h">Make a template from a video</h2><Btn icon="close" title="Close" onClick={closeMaker} /></header><div className="fx-over-in">{step !== 'away' && <p className="fx-small">Choose a finished video. You get its edit, ready for your own clips.</p>}<Maker /></div></div></div>;
 };

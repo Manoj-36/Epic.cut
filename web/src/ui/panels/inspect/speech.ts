@@ -78,7 +78,7 @@ const wake = () => {
       send({ type: 'sound', n: m.n, x: r?.x ?? null, rate: r?.rate ?? 48000, skip: r?.skip ?? 0 }, r ? [r.x.buffer] : []);
     } else on?.(m);
   };
-  w.onerror = (e) => { const f = on; quit(); f?.({ type: 'failed', id: jobs, message: `The speech engine stopped: ${e.message || 'unknown error'}` }); };
+  w.onerror = (e) => { const f = on; quit(); f?.({ type: 'failed', id: jobs, message: 'Listening stopped. Try again.' }); console.error('speech', e.message); };
   send({ type: 'look', base: appBase(), memoryMB: memory(), tight: isApple() || (player.device?.tier ?? 'mid') !== 'high' });
 };
 const quit = () => { clearTimeout(bye); w?.terminate(); w = null; };

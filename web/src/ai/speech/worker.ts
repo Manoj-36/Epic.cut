@@ -92,8 +92,8 @@ const start = async (m: Extract<ToSpeech, { type: 'start' }>) => {
 };
 
 const plainly = (e: unknown) =>
-  e instanceof NoNetwork ? 'The speech model could not be downloaded. Check the connection and try again. What has already arrived is kept.'
-    : e instanceof NoRoom ? 'There is not enough free space on this device for the speech model.'
+  e instanceof NoNetwork ? 'The download stopped. Check the connection and try again. It goes on where it was.'
+    : e instanceof NoRoom ? 'There is not enough free space on this device for these captions.'
       : /out of memory|allocat|bad_alloc/i.test(String(e)) ? 'This device ran out of memory while listening. Close other apps and tabs, then try again.' : (e as Error)?.message ?? String(e);
 
 self.onmessage = async (ev: MessageEvent<ToSpeech>) => {

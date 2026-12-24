@@ -75,7 +75,7 @@ export class Proxies {
     const side = tune.limits.proxy, turned = m.info.rotation % 180 !== 0, w0 = turned ? m.info.height : m.info.width, h0 = turned ? m.info.width : m.info.height;
     const s = Math.min(1, side / Math.min(w0, h0)), w = Math.max(16, Math.round((w0 * s) / 2) * 2), h = Math.max(16, Math.round((h0 * s) / 2) * 2);
     const bitrate = Math.round(w * h * Math.min(60, Math.max(24, m.info.fps || 30)) ** 0.75 * 0.9), size = (bitrate * m.info.duration) / 8;
-    if (!(await canEncodeVideo('avc', { width: w, height: h, bitrate } as never))) throw new Error('no encoder');
+    if (!(await canEncodeVideo('avc', { width: w, height: h, bitrate } as never))) throw new Error('cannot write here');
     const room = await navigator.storage?.estimate?.().catch(() => null);
     if (room?.quota && room.quota - (room.usage ?? 0) < size * 4) throw new Error('not enough space');
     let handle: FileSystemSyncAccessHandle | null = null, file: FileSystemFileHandle | null = null;

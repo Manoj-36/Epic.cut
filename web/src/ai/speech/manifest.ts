@@ -61,16 +61,16 @@ export const sizeOf = (m: SpeechModel, lang?: string) => partsOf(m, lang).reduce
 /** Refuses a list that would fail later in a way nobody could explain. */
 export const readManifest = (raw: unknown): Manifest => {
   const m = raw as Manifest;
-  if (m?.v !== 1 || !Array.isArray(m.models)) throw new Error('The list of speech models cannot be read.');
+  if (m?.v !== 1 || !Array.isArray(m.models)) throw new Error('Captions could not be loaded. Try again.');
   for (const x of m.models) {
-    const bad = (why: string) => new Error(`Speech model "${x?.id ?? '?'}": ${why}`);
+    const bad = (why: string) => new Error(`Captions "${x?.id ?? '?'}": ${why}`);
     if (!x.id || !Array.isArray(x.languages) || !x.languages.length) throw bad('needs an id and languages');
     if (x.type !== 'whisper' && x.type !== 'ctc') throw bad('unknown type');
     const need = x.type === 'whisper' ? ['encoder', 'decoder', 'tokenizer'] : x.files?.model ? ['model', 'vocab'] : ['encoder', 'head', 'vocab'];
     for (const f of need) if (!x.files?.[f]?.parts?.length) throw bad(`the file "${f}" is missing`);
     for (const p of partsOf(x)) if (!/^[\w./-]+$/.test(p.path) || p.path.includes('..') || !(p.size > 0) || !/^[0-9a-f]{64}$/.test(p.sha256) || (p.wrapped && (!/^\/[\w-][\w./-]*$/.test(p.wrapped.url) || !(p.wrapped.size > 0)))) throw bad(`a part is not described properly: ${p.path}`);
     if (x.type === 'whisper' ? !x.mel : typeof x.ctc?.blank !== 'number' || !(x.ctc.frame > 0) || typeof x.ctc.space !== 'string' || !x.ctc.space) throw bad('its settings are not complete');
-    if (x.sampleRate !== 16000) throw bad('only 16 kHz models work');
+    if (x.sampleRate !== 16000) throw bad('only 16 kHz sound works');
   }
   return m;
 };

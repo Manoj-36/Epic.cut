@@ -106,7 +106,7 @@ export const Keys = ({ c }: { c: Clip }) => {
       </div>
       {phone && <div className="px-line"><Chips items={PARTS.slice(0, move ? 3 : 2)} value={part} onChange={(v) => { part0 = v; setPart(v); }} /></div>}
       {show('keys') && <>
-        {props.length > 0 ? <Lanes c={c} props={props} high={phone ? 40 : 32} zoom={zoom} said={said} /> : <Hint>Put the playhead where a movement should start and add a key. Go to where it should end and change the size, place or anything else: the clip moves in between.</Hint>}
+        {props.length > 0 ? <Lanes c={c} props={props} high={phone ? 40 : 32} zoom={zoom} said={said} /> : <Hint>Add a key where a movement should start. Go to where it should end, then change the size, place or anything else.</Hint>}
         {props.length > 0 && <div className="kf-acts"><Btn small on={sel.several} onClick={() => setKeySel({ several: !sel.several })}>Choose several</Btn><Btn small onClick={() => chooseKeys(c, allOf(c, lane))}>Choose all</Btn><Btn small icon="zoomIn" onClick={() => setZoom(zoom >= 16 ? 1 : zoom * 4)}>{zoom > 1 ? `${zoom}x` : 'Closer'}</Btn></div>}
         {lane && (PROPS[lane].colour ? <KeySwatch c={c} prop={lane} label={WHAT[lane].name} /> : <KeySlider c={c} prop={lane} label={WHAT[lane].name} {...WHAT[lane]} />)}
         {left.length > 0 && <label className="kf-more"><span>Add a lane for</span><select value="" disabled={!inside || many} onChange={(e) => { const p = e.target.value as KfProp; if (!p) return; addKey(c, p); setKeySel({ lane: p }); }}><option value="">Choose</option>{left.map((p) => <option key={p} value={p}>{WHAT[p].name}</option>)}</select></label>}

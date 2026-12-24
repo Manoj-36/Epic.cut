@@ -47,8 +47,8 @@ export const Templates = () => {
   return (
     <div className="fx fx-templates">
       {filling && <Fill />}
-      <Section title="Copy an edit"><p className="fx-small">Not used to editing? Show a video you like, choose what to copy, add your own shots. Epic Cut builds the same edit.</p><div className="fx-acts"><Btn icon="copy" onClick={openCopy}>Copy an edit step by step</Btn></div></Section>
-      <Section title="Make a template from a video"><p className="fx-small">Choose a finished reel. Epic Cut finds its cuts, transitions, layers, looks, texts and beats on this device, and makes an edit you can fill with your own clips.</p>{!copying && <Maker />}</Section>
+      <Section title="Copy an edit"><p className="fx-small">Show a video you like, add your own shots, get the same edit.</p><div className="fx-acts"><Btn icon="copy" onClick={openCopy}>Copy an edit step by step</Btn></div></Section>
+      <Section title="Make a template from a video"><p className="fx-small">Choose a finished video. You get its edit, ready for your own clips.</p>{!copying && <Maker />}</Section>
       <Section title="Templates">
         <div className="fx-chips"><Chips value={group} onChange={(g) => { setGroup(g); setOpen(null); }} items={[{ id: 'all', name: 'All' }, { id: 'mine', name: `Mine${mine.length ? ` ${mine.length}` : ''}` }, ...groups.map((g) => ({ id: g, name: g }))]} /></div>
         {open && <Detail key={open.id} t={open} own={mine.some((t) => t.id === open.id)} onUse={() => { void layOut(open); setOpen(null); }} onClose={() => setOpen(null)} />}

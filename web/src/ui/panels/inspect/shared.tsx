@@ -49,7 +49,7 @@ export const KeySwatch = ({ c, prop, label }: { c: Clip; prop: KfProp; label: st
 export const Blur = ({ c }: { c: Clip }) => (
   <>
     <Slider label="Motion blur" value={c.motion ?? 0} min={0} max={1} reset={0} onChange={(v) => change((q) => { if (v < 0.01) delete q.motion; else q.motion = v; }, 'motion', (q) => q.kind !== 'audio' && q.kind !== 'fx')} />
-    <Hint>Softens fast movement the way a camera does: keys, ways in and out, loops, and video that plays faster. What stands still stays sharp.</Hint>
+    <Hint>Softens fast movement, as a camera does.</Hint>
   </>
 );
 

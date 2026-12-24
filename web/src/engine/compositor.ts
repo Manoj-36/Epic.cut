@@ -95,7 +95,7 @@ export class Compositor {
 
   constructor(public canvas: OffscreenCanvas) {
     const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: true, powerPreference: 'high-performance', desynchronized: false });
-    if (!gl) throw new Error('This browser cannot start WebGL 2, which Epic Cut needs to draw video.');
+    if (!gl) throw new Error('This browser cannot show video here. Update it, or try Chrome, Edge or Safari.');
     this.gl = gl;
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lost = true; });
     canvas.addEventListener('webglcontextrestored', () => { this.lost = false; this.reset(); this.init(); this.onRestore(); });

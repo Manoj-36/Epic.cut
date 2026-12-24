@@ -38,10 +38,10 @@ export default {
     t.front.fake = { [`${HOME}manifest.json`]: Buffer.from('{"v":1,"models":[]}') };
     const [a] = await imp(t, 'talk.mp4'); await t.ev((x) => epic.addAssets([x]), a);
     t.check('nothing for captions is loaded before they are opened', !t.front.log.some((u) => /speech\/.*\.bin|\/ort\.|ort-wasm/.test(u)));
-    await show(t); await t.page.waitForFunction(() => /Not in this version/.test(document.querySelector('.px-langs')?.textContent ?? ''), { timeout: 15000 });
+    await show(t); await t.page.waitForFunction(() => /Not yet/.test(document.querySelector('.px-langs')?.textContent ?? ''), { timeout: 15000 });
     const s = await t.ev(() => ({ langs: [...document.querySelectorAll('.px-langs b')].map((b) => b.lang), note: document.querySelector('.px-note')?.textContent ?? '', go: [...document.querySelectorAll('button')].some((b) => /generate/i.test(b.textContent)) }));
     t.check('Kannada comes first, then its neighbours, Hindi and English', s.langs.join() === 'kn,ta,te,ml,hi,en', s.langs);
-    t.check('says plainly that there is no model and offers no button', /no speech model/.test(s.note) && !s.go, s);
+    t.check('says plainly that it cannot and offers no button', /cannot write Kannada captions/.test(s.note) && !s.go, s);
     t.check('the runtime stays away', !t.front.log.some((u) => /ort-wasm.*\.wasm(?!.*url)/.test(u)));
   },
   async makeAndCorrect(t) {

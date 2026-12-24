@@ -20,17 +20,16 @@ export const lastLang = (): string => {
 const FITS: Record<string, Fit> = { short: { ...FIT, chars: 18, min: 0.6, max: 3 }, normal: FIT, long: { ...FIT, chars: 74 } };
 const mb = (n: number) => (n < 1e6 ? `${Math.max(1, Math.round(n / 1e3))} KB` : n < 1e7 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.round(n / 1e6)} MB`);
 
-const short = (s?: LangState) => (!s ? 'Checking' : s.model ? (s.model.left ? `${mb(s.model.left)} once` : 'Ready') : s.why === 'none' ? 'Not in this version' : 'Not on this device');
+const short = (s?: LangState) => (!s ? 'Checking' : s.model ? (s.model.left ? `${mb(s.model.left)} once` : 'Ready') : s.why === 'none' ? 'Not yet' : 'Not on this device');
 /** What stands in the way, in full. */
 const whyNot = (s: LangState, name: string) =>
-  s.why === 'none' ? `Epic Cut cannot write ${name} captions by itself yet. This version has no speech model for ${name}.`
-    : s.why === 'webgpu' ? `The ${name} speech model needs a graphics feature (WebGPU) that this browser does not have. A newer browser may have it.`
-      : `The ${name} speech model needs more memory than this device can give it.`;
+  s.why === 'none' ? `Epic Cut cannot write ${name} captions by itself yet.`
+    : s.why === 'webgpu' ? `${name} captions do not work in this browser. A newer browser may do it.` : `${name} captions need a stronger device than this one.`;
 /** Says how far to trust the result, only from what was measured. */
 const trust = (s: LangState) => {
-  const m = s.model?.score; if (!m) return 'How accurate this language is has not been measured. Read every line before you export.';
+  const m = s.model?.score, all = 'Read every line before you export.'; if (!m) return all;
   const e = Math.round((m.cer ?? m.wer) * 100), unit = m.cer === undefined ? 'words' : 'letters';
-  return `In our test ${e < 1 ? `fewer than 1 of 100 ${unit} was` : `about ${e} of 100 ${unit} were`} wrong${m.set ? ` (${m.set})` : ''}. Noise, music and fast talk make it worse. Read the lines before you export.`;
+  return `Even with clear speech ${e < 1 ? 'a few' : `about ${e} of 100`} ${unit} come out wrong, more with noise or music. ${all}`;
 };
 
 export const SpeechMaker = ({ made }: { made: () => void }) => {
@@ -70,8 +69,9 @@ export const SpeechMaker = ({ made }: { made: () => void }) => {
         {caps > 0 && <Toggle label="Replace the captions that are there" hint="Only where speech is listened to" value={replace} onChange={setReplace} />}
         <div className="px-stack px-gap"><Btn kind="primary" icon="captions" disabled={!scope || !!job} onClick={() => void go()}>{state.model.left ? `Download ${mb(state.model.left)} and generate` : 'Generate captions'}</Btn></div>
         {!scope && <Hint>Add a clip with speech to the timeline first.</Hint>}
+        {state.model.left > 0 && <Hint>You need this download only once. It stays on this device.</Hint>}
         <Hint>{trust(state)}</Hint>
-        <details className="px-about"><summary>About this model</summary><p>{state.model.name}, {mb(state.model.size)}, {state.model.precision}. Licence: {state.model.licence}. It runs on this device; your sound goes nowhere.</p>{!state.model.left && <Btn small kind="ghost" onClick={() => forgetModel(state.model!.id)}>Remove it from this device</Btn>}</details>
+        {!state.model.left && <div className="px-stack px-gap"><Btn small kind="ghost" onClick={() => forgetModel(state.model!.id)}>{`Remove the ${mb(state.model.size)} download`}</Btn></div>}
       </>}
     </Section>
   )}</div>;
@@ -86,13 +86,13 @@ const Working = () => {
   const { stage, done, total, lines } = job, k = total ? Math.min(1, done / total) : 0;
   if (stage === 'hear' && !began.current) began.current = Date.now();
   const spent = (Date.now() - began.current) / 1000, left = stage === 'hear' && done > 0 && spent > 8 ? (spent * (total - done)) / done : 0, wait = left > 90 ? `, about ${Math.round(left / 60)} min left` : left > 20 ? ', about a minute left' : '';
-  const say = stage === 'fetch' ? `Downloading the speech model: ${mb(done)} of ${mb(total)}` : stage === 'open' ? 'Getting the speech model ready' : `Listening: ${fmtTime(done)} of ${fmtTime(total)}${wait}`;
+  const say = stage === 'fetch' ? `Downloading ${mb(done)} of ${mb(total)}` : stage === 'open' ? 'Getting ready' : `Listening: ${fmtTime(done)} of ${fmtTime(total)}${wait}`;
   return (
     <Section title={`Captions in ${langOf(job.lang).name}`} right={<Btn small icon="close" onClick={stopSpeech}>Stop</Btn>}>
       <p className="px-num" role="status">{say}</p>
       <div className={`px-bar${stage === 'open' ? ' px-wait' : ''}`} role="progressbar" aria-label={say} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(k * 100)}><i style={{ transform: `scaleX(${stage === 'open' ? 1 : k})` }} /></div>
       <div className="px-live" ref={end}>{lines.slice(-60).map((l) => <p key={`${l.start}`} dir="auto"><small>{fmtTime(l.start)}</small>{l.text}</p>)}</div>
-      <Hint>{stage === 'fetch' ? 'This is needed once. Afterwards captions work without a network.' : lines.length ? 'You can go on editing. The captions go onto the timeline when all is heard.' : 'You can go on editing while it listens.'}</Hint>
+      <Hint>{stage === 'fetch' ? 'Only once. Afterwards captions work without internet.' : lines.length ? 'You can go on editing. The captions appear when all is heard.' : 'You can go on editing while it listens.'}</Hint>
     </Section>
   );
 };
