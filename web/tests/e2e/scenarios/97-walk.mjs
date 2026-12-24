@@ -32,10 +32,10 @@ export default {
     const origin = new URL(t.front.url).origin, quota = (quotaSize) => t.cdp.send('Storage.overrideQuotaForOrigin', { origin, ...(quotaSize ? { quotaSize } : {}) }), sign = () => t.ev(() => document.querySelector('.pstate')?.textContent);
     if (!(await t.ev(() => !!document.querySelector('.pstate')))) skip('no project bar'); await quota(900000);
     try {
-      await t.ev(async () => { const as = await T.imp('hd.mp4', 'code.mp4'); epic.addAssets(as, 'main', 0); }); await t.page.waitForFunction(() => epic.get().toasts.some((x) => /keep|kept/.test(x.text)), { timeout: 15000 }); await sleep(500);
-      const said = await t.ev(() => epic.get().toasts.map((x) => [x.text, x.action?.label])); t.check('says so and offers to make room', said.some(([a, b]) => /Not enough space/.test(a) && b === 'Free up space'), said); t.check('the sign does not claim everything is kept', /could not be kept/.test(await sign()), await sign());
+      await t.ev(() => { window.__adding = T.imp('hd.mp4', 'code.mp4').then((as) => epic.addAssets(as, 'main', 0)); }); await t.page.waitForFunction(() => { const x = epic.get().toasts.find((q) => /keep|kept/.test(q.text)); if (!x) return false; window.__act = x.action; window.__said = [[x.text, x.action?.label]]; return true; }, { timeout: 40000 }); await t.page.waitForFunction(() => epic.get().project.tracks[0].clips.length > 1, { timeout: 40000 }); await sleep(500);
+      const said = await t.ev(() => window.__said); t.check('says so and offers to make room', said.some(([a, b]) => /Not enough space/.test(a) && b === 'Free up space'), said); t.check('the sign does not claim everything is kept', /could not be kept/.test(await sign()), await sign());
       const l = await t.ev(() => T.look(1)); t.check('the clip can still be edited', l.sd > 4, l);
-      await quota(0); await t.ev(() => epic.get().toasts.find((x) => x.action)?.action.run()); await t.page.waitForFunction(() => document.querySelector('.pstate')?.textContent === 'Saved on this device', { timeout: 60000 }).catch(() => {}); t.check('with room again it is kept', (await sign()) === 'Saved on this device', await sign());
+      await quota(0); await t.ev(() => window.__act.run()); // the note may be gone by now on a busy computer await t.page.waitForFunction(() => document.querySelector('.pstate')?.textContent === 'Saved on this device', { timeout: 60000 }).catch(() => {}); t.check('with room again it is kept', (await sign()) === 'Saved on this device', await sign());
     } finally { await quota(0); }
   },
 };

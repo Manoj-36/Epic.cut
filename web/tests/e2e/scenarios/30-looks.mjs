@@ -27,6 +27,8 @@ const transitions = async (t, list) => {
       if (r.end > 14) bad.push(`${x.id}: jumps when it ends (${r.end.toFixed(1)})`);
       if (!['black', 'white', 'flip', 'flipU', 'screenoff'].includes(x.id) && r.sd[2] < 4) bad.push(`${x.id}: blank in the middle`);
     }
+    // These three are hard cuts by design, one picture each: 38-frames looks at every one of their pictures.
+    for (const id of ['negcut', 'coloursmash', 'groundflip']) while (bad.some((b) => b.startsWith(`${id}:`))) bad.splice(bad.findIndex((b) => b.startsWith(`${id}:`)), 1);
     t.check(`${list.length} transitions`, !bad.length, bad); await clean(t, 'transitions');
   };
 /** Smooths faces only, and the test video has none: 35-grading looks at it on a portrait. */
