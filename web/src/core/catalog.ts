@@ -217,7 +217,7 @@ const G = (list: string): [string, string[]][] => list.split('|').map((x) => { c
 export const MOVE_GROUPS = {
   in: G(['Soft:fade nudgeU nudgeD nudgeL nudgeR softgrow focus lfade wfade p-dawn p-haze p-glide p-gather p-tide', 'Slide:up down left right fromtop rushtop frombottom cornerTL cornerTR cornerBL cornerBR whip rush m-slices lrise ldrop wrise rows p-hem p-ledge p-lanes p-lean p-trail p-halves p-shred p-squeeze',
     'Grow and bounce:grow shrink pop elastic stomp bounce squash stretch lpop p-swell p-land p-spring p-ball p-press p-tall p-wide p-swarm p-pluck p-lens', 'Turn:spin spinzoom roll swing pendulum tilt flip flipv spiral m-tiles m-door lspin p-whirl p-swivel p-tumble p-doors p-lids p-ring p-fan',
-    'Open:wipe wipeR wipeU wipeD unfold unfoldH box m-folds m-unroll m-pulled p-slit p-zip p-rule p-marker', 'Paper and ink:m-develop m-soak m-dust m-drawn p-blot p-fill p-line p-cutout', 'Light and glitch:tv glitch flicker p-sparks p-flash p-meet p-stack p-signal', 'Typed:type words p-cursor p-guess p-reel p-flap'].join('|')),
+    'Open:wipe wipeR wipeU wipeD unfold unfoldH box m-folds m-unroll m-pulled p-slit p-zip p-rule p-marker', 'Paper and ink:m-develop m-soak m-dust m-drawn p-blot p-fill p-line p-cutout', 'Light and glitch:tv glitch flicker p-sparks p-flash p-meet p-stack p-signal p-details', 'Typed:type words p-cursor p-guess p-reel p-flap'].join('|')),
   loop: G(['Calm:float sway drift driftout panL panR orbit sail breathe soft wave p-ripple p-rock p-hang p-raft p-lungs p-rope', 'Lively:pulse shake turn heart hop swing wiggle jelly coin tada beat wordpop jitter p-dance p-knock p-tiles p-taffy p-shiver',
     'Light and colour:blink flicker glitch m-shine karaoke sing rainbow p-shine p-colours p-lights p-outline p-echo p-sundial', 'Material:m-boil m-cloth m-card m-rings p-under'].join('|')),
 };
@@ -279,7 +279,7 @@ export const FONTS = [
 ];
 
 const X = (o: Partial<TextStyle>): Partial<TextStyle> => ({ ...DEFAULT_TEXT, ...o });
-export const TEXT_PRESETS: { id: string; name: string; style: Partial<TextStyle>; animIn?: string; animLoop?: string }[] = [
+export const TEXT_PRESETS: { id: string; name: string; style: Partial<TextStyle>; animIn?: string; animLoop?: string; animInDur?: number; set?: 'big' }[] = [ // set: several texts placed together, core/titles.ts
   { id: 'plain', name: 'Plain', style: X({}) },
   { id: 'headline', name: 'Headline', style: X({ font: 'Anton', weight: 400, size: 130, upper: true, lineHeight: 1.02, shadow: 0 }), animIn: 'pop' },
   { id: 'caption', name: 'Caption bar', style: X({ font: 'Poppins', size: 60, weight: 600, bgOn: true, bg: '#111111', shadow: 0 }), animIn: 'fade' },
@@ -316,6 +316,8 @@ export const TEXT_PRESETS: { id: string; name: string; style: Partial<TextStyle>
   { id: 'party', name: 'Party', style: X({ font: 'Poppins', weight: 800, size: 104, stroke: 0.05, shadow: 0.3 }), animLoop: 'rainbow' },
   { id: 'wobble', name: 'Wavy', style: X({ font: 'Baloo Tamma 2', weight: 800, size: 112, color: '#8ee6ff', strokeColor: '#17405c', stroke: 0.1, shadow: 0 }), animLoop: 'wave' },
   { id: 'price', name: 'Price tag', style: X({ font: 'Poppins', weight: 800, size: 96, color: '#ffffff', bgOn: true, bg: '#0a8f4d', bgRadius: 0.35, shadow: 0 }), animIn: 'swing' },
+  { id: 'bigtitle', name: 'Title and labels', style: X({ font: 'Anton', weight: 400, size: 200, color: '#c80c08', upper: true, lineHeight: 1 }), set: 'big' },
+  { id: 'detailword', name: 'Details to word', style: X({ font: 'Michroma', weight: 400, size: 130, upper: true, text: 'BLOOM', bgOn: true, bgFull: true, bg: '#e62b26', highlight: '#5a0f0c' }), animIn: 'p-details', animInDur: 1.6 },
   { id: 'focusword', name: 'Focus word', style: X({ font: 'Poppins', weight: 800, size: 84, color: '#ffffffcc', shadow: 0.4, highlight: '#ff7a59' }), animLoop: 'karaoke' },
 ];
 

@@ -89,7 +89,7 @@ export interface TextStyle {
   text: string; font: string; size: number; weight: number; color: string;
   align: 'left' | 'center' | 'right'; lineHeight: number; spacing: number;
   strokeColor: string; stroke: number;
-  bg: string; bgOn: boolean; bgRadius: number;
+  bg: string; bgOn: boolean; bgRadius: number; bgFull?: boolean; // bgFull: the box is as large as the whole picture
   shadow: number; shadowColor: string;
   gradient: string; // second colour, '' for none
   highlight: string; // colour of the spoken word in karaoke animation

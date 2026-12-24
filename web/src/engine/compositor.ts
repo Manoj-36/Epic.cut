@@ -1,19 +1,19 @@
 // WebGL2 compositor. Draws a project at a moment into a canvas, from pictures handed to it.
 import { KEEPS, TRAIL, type Worn, fileAt, lies, needOf, sparks, wornAt } from '../core/wear.ts';
-import { CUT_EDGE, type Clip, type Grade, type Project, assetOf, clamp, clipEnd, keyed, live, mainTrack, newClip, sourceTime } from '../core/model.ts';
+import { CUT_EDGE, type Clip, type Grade, type Project, type TextStyle, assetOf, clamp, clipEnd, keyed, live, mainTrack, newClip, sourceTime } from '../core/model.ts';
 import { EFFECTS, effectSets, FILTERS, OWN_TONES, lookOf, TRANSITIONS } from '../core/catalog.ts';
 import { type Pose, fitted, pose } from '../core/geometry.ts';
 import { SIZE, type Table, bake, graded } from '../core/grade.ts';
 import { cook } from '../core/recipes.ts';
 import { type SceneFile, footOf, grown, inClip, sheetOf } from '../core/space.ts';
-import { STICKER_PX, type TextLayout, type Way as Onto, drawSticker, drawText, layoutText, needsFrames, roomOf, drawnPart } from './text.ts';
+import { type Crop, STICKER_PX, type TextLayout, type Way as Onto, drawSticker, drawText, layoutText, needsFrames, roomOf, drawnPart } from './text.ts';
 import { strokeOf } from '../core/strokes.ts';
 import { Cutout } from './cutout.ts';
 import { CUT_FINE, CUT_FIT, CUT_MEND, CUT_SEED } from './cutedge.ts';
 import { type Matte, matteAt, placed } from './matte.ts';
 import { cover, fills } from './hidden.ts';
 import { CARE, type Care, SLIDE, SMEAR, SMEAR_V, type Way, shutter, slide, wayOf } from './smear.ts';
-import { COPY, DITHER, DOWN, FX, GRAD, QUAD, SMALLER, TRANS, UP, fxSource, guided, layerSource, moveSource, transSource } from './shaders.ts';
+import { COPY, DETAIL, DITHER, DOWN, FX, GRAD, QUAD, SMALLER, TRANS, UP, fxSource, guided, layerSource, moveSource, transSource } from './shaders.ts';
 import { FLOW_SEE, FLOW_STEP, MOVES } from './shaders.more.ts';
 
 export type Img = VideoFrame | ImageBitmap | OffscreenCanvas | ImageData | null; // null: keep the texture already uploaded
@@ -83,7 +83,7 @@ export class Compositor {
   private aside: { COMPLETION_STATUS_KHR: number } | null = null; // the driver compiles beside other work
   private fbos = new Map<string, Fbo>();
   private texs = new Map<string, Tex & { used: number }>();
-  private texts = new Map<string, { L: TextLayout; canvas: OffscreenCanvas; used: number; style?: string; size?: number; drawn?: string }>();
+  private texts = new Map<string, { L: TextLayout; canvas: OffscreenCanvas; used: number; style?: string; size?: number; drawn?: string; crops?: Crop[] }>();
   private grades = new Map<string, { t: WebGLTexture; used: number }>();
   private looks = new Map<string, { t: WebGLTexture; used: number }>();
   /** Colour tables from files, by id. */
@@ -857,9 +857,11 @@ export class Compositor {
       key = `${style}|${at.map((v) => v.toFixed(3))}|${cw}x${ch}`; if (moving) key += `|${t.toFixed(3)}|${c.animLoop}|${c.animIn}${c.animInDur}|${c.animOut}${c.animOutDur}|${c.pieces ? JSON.stringify(c.pieces) : ''}`;
       const ink = e.canvas.getContext('2d')!, m = e, way = at, words = c;
       // Letters that fly in by themselves are drawn at several moments of the open shutter and mixed.
-      const n = c.motion && po.letters && !/^(type|lfade|wfade|p-(cursor|guess|sparks|slit|fill|line|flash|haze|marker|rule|flap))$/.test(po.letters.mode) ? CARE[this.care].letters : 0, cv = e.canvas;
+      const n = c.motion && po.letters && !/^(type|lfade|wfade|p-(cursor|guess|sparks|slit|fill|line|flash|haze|marker|rule|flap|details))$/.test(po.letters.mode) ? CARE[this.care].letters : 0, cv = e.canvas;
       if (n) letters = this.average(c.id + ':letters', n, cw, ch, (i) => { const x = t + ((i + 0.5) / n - 0.5) * shutter(words.motion!, this.fps); drawText(ink, L, st, words, pose(words, x), clamp(x - words.start, 0, words.dur), way); return this.upload(words.id, cv, `${key}/${i}`, cw, ch).t; });
-      if (n) m.drawn = ''; else if (m.drawn !== key) { drawText(ink, L, st, c, po, clamp(t - c.start, 0, c.dur), way); m.drawn = key; }
+      if (n) m.drawn = ''; else if (m.drawn !== key) { drawText(ink, L, st, c, po, clamp(t - c.start, 0, c.dur), way, (m.crops ??= [])); m.drawn = key; }
+      if (n && st.bgOn && st.bgFull) m.crops = [];
+      if ((st.bgOn && st.bgFull) || m.crops?.length) this.under(st, m.crops ?? [], way, po, w, h, cw, ch, W, H);
       this.texts.set(c.id, e);
       canvas = e.canvas;
     }
@@ -874,6 +876,25 @@ export class Compositor {
     this.into(this.target!);
     this.blend(c.blend);
     this.layer(tex, c, po, w, h, W, H, time, { plain: true, lift: c.blend === 'darken', mix: true });
+  }
+
+  /** What lies under a text: a plain colour over the whole picture, and on it the framed details of what was there before. */
+  private under(st: TextStyle, crops: Crop[], way: Onto, po: Pose, w: number, h: number, cw: number, ch: number, W: number, H: number) {
+    const gl = this.gl, on = this.target!; if (this.tilt) return;
+    if (crops.length) {
+      const f = this.fbo('back', on.w, on.h); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, on.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, f.f);
+      gl.disable(gl.BLEND); gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    }
+    this.into(on); gl.enable(gl.BLEND); this.blend('normal');
+    if (st.bgOn && st.bgFull) { const g = this.prog('grad', GRAD), c = hex(st.bg); gl.disable(gl.BLEND); gl.useProgram(g.p); gl.uniform3fv(g.u.u_p, c); gl.uniform3fv(g.u.u_q, c); this.draw(g, FULL); gl.enable(gl.BLEND); }
+    if (!crops.length) return;
+    const p = this.prog('detail', DETAIL); gl.useProgram(p.p); this.bind(0, this.fbos.get('back')!.t); gl.uniform1i(p.u.u_tex, 0);
+    const a = (po.rot * Math.PI) / 180, co = Math.cos(a), si = Math.sin(a), sx = (w / cw) * po.sx, sy = (h / ch) * po.sy, big = Math.hypot(way[0], way[1]), ex = 0.15 * Math.min(1, H / W), ey = 0.15 * Math.min(1, W / H);
+    for (const q of crops) {
+      const u = (way[0] * q.x + way[2] * q.y + way[4] - cw / 2) * sx, v = (way[1] * q.x + way[3] * q.y + way[5] - ch / 2) * sy, g = q.n * 2.4 + 0.5, x = 0.5 + 0.27 * Math.cos(g), y = 0.5 + 0.25 * Math.sin(g);
+      gl.uniform4f(p.u.u_box, x - ex, y - ey, x + ex, y + ey); gl.uniform1f(p.u.u_dim, q.a * po.opacity);
+      this.draw(p, this.box({ ...po, cx: po.cx + (co * u - si * v) / W, cy: po.cy + (si * u + co * v) / H, rot: po.rot + (Math.atan2(way[1], way[0]) * 180) / Math.PI }, (q.side * big * w) / cw, (q.side * big * h) / ch, W, H));
+    }
   }
 
   private target: Fbo | null = null;
@@ -1028,7 +1049,7 @@ export class Compositor {
 
   /** Whether every layer can go straight onto the canvas: none of them needs to read what lies under it. */
   private direct(p: Project, t: number) {
-    for (const tk of p.tracks) if (tk.kind !== 'audio' && !tk.hidden) for (const c of tk.clips) if (t >= c.start && t < clipEnd(c) && (c.kind === 'fx' || !OVER.has(c.blend))) return false;
+    for (const tk of p.tracks) if (tk.kind !== 'audio' && !tk.hidden) for (const c of tk.clips) if (t >= c.start && t < clipEnd(c) && (c.kind === 'fx' || !OVER.has(c.blend) || c.animIn === 'p-details' || c.animOut === 'p-details')) return false;
     return true;
   }
 

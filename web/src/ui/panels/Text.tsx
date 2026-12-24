@@ -2,6 +2,9 @@
 import { useState } from 'react';
 import { type Clip, DEFAULT_TEXT, newClip, newTrack, projectDuration } from '../../core/model.ts';
 import { TEXT_PRESETS } from '../../core/catalog.ts';
+import { place } from '../../core/ops.ts';
+import { BIG, bigTitle } from '../../core/titles.ts';
+import { layoutText } from '../../engine/text.ts';
 import { Btn, Section } from '../kit.tsx';
 import { usePhone } from '../phone.ts';
 import { addClip, edit, get, player, select, set, settle, toast, useClip, useStore } from '../store.ts';
@@ -10,8 +13,14 @@ import { Texts, countTexts } from './Texts.tsx';
 import { Hint, once, openTab } from './inspect/shared.tsx';
 import { TextPreview } from './inspect/TextPreview.tsx';
 
-const make = (p?: (typeof TEXT_PRESETS)[number], o: Partial<Clip> = {}) => newClip('text', { text: { ...DEFAULT_TEXT, ...p?.style }, animIn: p?.animIn ?? '', animLoop: p?.animLoop ?? '', ...o });
-const add = (p?: (typeof TEXT_PRESETS)[number]) => { addClip(make(p)); openTab('text'); };
+const make = (p?: (typeof TEXT_PRESETS)[number], o: Partial<Clip> = {}) => newClip('text', { text: { ...DEFAULT_TEXT, ...p?.style }, animIn: p?.animIn ?? '', animLoop: p?.animLoop ?? '', ...(p?.animInDur ? { animInDur: p.animInDur } : {}), ...o });
+const add = (p?: (typeof TEXT_PRESETS)[number]) => {
+  if (p?.set) { // several texts at once, one step to undo
+    const at = Math.max(0, player.now()), made = bigTitle(get().project, at, (st) => { const L = layoutText(st, 1e6); return { w: L.lines[0].w, h: L.h }; });
+    edit((q) => { for (const c of made) place(q, c); }); select(made[0].id); player.seek(at + BIG.late + 0.05); openTab('text'); return;
+  }
+  addClip(make(p)); openTab('text');
+};
 
 const Bulk = () => {
   const [v, setV] = useState(''), lines = v.split('\n').map((l) => l.trim()).filter(Boolean);
