@@ -43,7 +43,7 @@ export const stageOf = (id: string, t: number, sz: number, asp: number, who: num
   }
   if (id === 'closeupbox') {
     const th = Math.min(0.19 * fit, ((1.09 * asp) / Math.max(ta, 0.1)) * 1.6), z = 0.127 * fit * sz + 0.03 * fit, parts: Part[] = [];
-    for (let i = 0; i < 3; i++) if (i === 1 ? t < 0.5 : t >= 0.13) parts.push({ box: [0, 0.5 + (i - 1) * 0.23 * fit - th / 2 - 0.002, 1, 0.5 + (i - 1) * 0.23 * fit + th / 2 + 0.002], far: true });
+    for (let i = 0; i < 3; i++) if (i === 1 ? t >= 0.17 : t <= 0.5) parts.push({ box: [0, 0.5 + (i - 1) * 0.23 * fit - th / 2 - 0.002, 1, 0.5 + (i - 1) * 0.23 * fit + th / 2 + 0.002], far: true });
     if (t < 0.333) { const b = spot(0.5, 0.5, 0.62 * fit); parts.push({ box: [b[0] - (0.05 * fit) / asp, b[1] - 0.05 * fit, b[2] + (0.05 * fit) / asp, b[3] + 0.05 * fit] }); }
     if (t >= 0.133) parts.push({ box: round(0, 0, z, z) });
     return { flat: true, parts };

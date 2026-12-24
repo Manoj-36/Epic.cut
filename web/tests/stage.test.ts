@@ -14,6 +14,9 @@ describe('parts of a staged picture', () => {
     // On plain ground: the corners of the outline, brought to where the shader shows them, lie inside.
     const h = 0.335, asp = 16 / 9, b = stageOf('plainground', 2, 1, asp, who, bb)!.parts[0].box; for (const x of [bb[0], bb[2]]) for (const y of [bb[1], bb[3]]) expect(inn(b, 0.49 + ((x - who[0]) * h) / who[3], 0.5 + ((y - who[1] + who[3] / 2) * h) / who[3])).toBe(true);
   });
+  it('hold the rows of large words while they are there: the middle one comes, the others go', () => {
+    const wide = (t: number) => stageOf('closeupbox', t, 1, 16 / 9, who, bb, 5)!.parts.filter((p) => p.far).map((p) => Math.round((p.box[1] + p.box[3]) * 50)); expect(wide(0.02)).toEqual([27, 73]); expect(wide(0.3)).toEqual([27, 50, 73]); expect(wide(1)).toEqual([50]);
+  });
   it('hold the whole of an arc', () => {
     const asp = 16 / 9; for (const f of [0.22, -0.3, 0.35]) for (const [a, b] of [[[0.2, 0.3], [0.7, 0.6]], [[0.8, 0.2], [0.3, 0.25]], [[0.5, 0.9], [0.5, 0.1]]]) {
       const box = bow(a, b, f, asp), dx = (b[0] - a[0]) * asp, dy = b[1] - a[1], s = Math.sign(f), mx = ((a[0] + b[0]) / 2) * asp - dy * s * 0.5 * Math.abs(f), my = (a[1] + b[1]) / 2 + dx * s * 0.5 * Math.abs(f), R = Math.hypot(dx, dy) * Math.sqrt(0.25 + 0.25 * f * f); let on = 0;
