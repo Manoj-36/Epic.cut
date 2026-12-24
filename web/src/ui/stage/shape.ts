@@ -22,7 +22,9 @@ export const baseSize = (p: Project, c: Clip): [number, number] | null => {
   const a = assetOf(p, c);
   return a ? fitted(c, a.width || 16, a.height || 9, p.width, p.height) : null;
 };
-export const boxAt = (p: Project, c: Clip, t: number): Box | null => {
+/** What stands in a scene has no flat box: it is moved in the 3D window. */
+export const boxAt = (p: Project, c: Clip, t: number): Box | null => (c.space ? null : flatBox(p, c, t));
+export const flatBox = (p: Project, c: Clip, t: number): Box | null => {
   if (t < c.start - 1e-3 || t > clipEnd(c) + 1e-3) return null;
   if (c.kind === 'fx') return c.mask.shape === 'none' ? null : { cx: p.width / 2, cy: p.height / 2, w: p.width, h: p.height, rot: 0 }; // its mask lies on the whole canvas
   const s = baseSize(p, live(c, t - c.start)); if (!s) return null;

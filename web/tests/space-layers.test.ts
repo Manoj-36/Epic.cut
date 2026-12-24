@@ -1,0 +1,55 @@
+// Layers that stand in a scene: where they lie in the picture, how a finger puts and moves them, and what is kept.
+import { describe, expect, it } from 'vitest';
+import { type Asset, type Clip, type Project, newClip, newProject, mainTrack } from '../src/core/model';
+import { type SceneFile, type Shot, footOf, inClip, laid, mapM, mulM, readScene, sheetOf, undoM } from '../src/core/space';
+import { fileOf, partOf, solvedOf } from '../src/ai/space/keep';
+import { seenAt } from '../src/ai/space/surface';
+import { solve } from '../src/ai/space/solve';
+import { along, farOf, found, lookAt, putFar, standing } from '../src/ui/space/place';
+import { split } from '../src/core/ops';
+
+// A camera that walks to the right in front of a wall 4 away and over ground 1.5 below. Exact numbers, so any miss is a slip in the sums.
+const N = 60, F = 0.8, W = 720, H = 1280, L = H, eyeX = (i: number) => i * 0.02;
+const spots: number[][] = []; for (let x = -4; x <= 5; x += 0.45) { for (let y = -4; y <= 1.4; y += 0.45) spots.push([x, y, 4]); for (let z = 1.6; z < 4; z += 0.4) spots.push([x, 1.5, z]); }
+const shot: Shot = { kind: 'moves', lens: F, w: W, h: H, t: Array.from({ length: N }, (_, i) => i / 30), cam: Array.from({ length: N }, (_, i) => [0, 0, 0, 1, -eyeX(i), 0, 0]).flat(), whole: [[0, (N - 1) / 30]], left: 0.1, sure: new Array(N).fill(1), points: spots.flatMap((p) => [...p, 1, 40, 0.1]), up: [0, -1, 0] };
+const file: SceneFile = { v: 1, w: W, h: H, from: 0, to: 2, shots: [shot] };
+const asset = { id: 'a', kind: 'video', name: 'a', width: W, height: H, duration: 2, fps: 30, codec: 'avc' } as unknown as Asset;
+const made = (o: Partial<Clip> = {}): { p: Project; foot: Clip } => { const p = newProject(); p.width = W; p.height = H; p.assets.push(asset); const foot = newClip('video', { assetId: 'a', dur: 2, span: 2, scene: 's', ...o }); mainTrack(p).clips.push(foot); return { p, foot }; };
+const near = (a: ArrayLike<number>, b: ArrayLike<number>, by = 0.004) => { for (let i = 0; i < b.length; i++) expect(Math.abs(a[i] - b[i])).toBeLessThan(by); };
+/** Where a true place is on the canvas of an untouched project. */
+const truth = (p: number[], i: number) => [0.5 + (F * (p[0] - eyeX(i))) / p[2] * L / W, 0.5 + (F * p[1]) / p[2]];
+
+describe('things in a scene', () => {
+  it('stays on its place while the camera walks', () => {
+    const { p, foot } = made(), l = lookAt(p, file, foot, 0, 0.4, 0.35)!, u = found(file, l), s = standing(file, l, u, 'wall', 's');
+    expect(Math.abs(s.at[2] - 4)).toBeLessThan(0.02); near(mapM(sheetOf(p, file, s, foot, 0)!, 0.5, 0.5), [0.4, 0.35]);
+    for (const i of [10, 30, 55]) near(mapM(sheetOf(p, file, s, foot, i / 30 + 1e-4)!, 0.5, 0.5), truth(s.at, i));
+  });
+  it('lies on the ground with its foot to the viewer, and stands upright on it', () => {
+    const { p, foot } = made(), l = lookAt(p, file, foot, 0, 0.5, 0.9)!, u = found(file, l); expect(u.n[1]).toBeLessThan(-0.95);
+    const g = sheetOf(p, file, standing(file, l, u, 'ground', 's'), foot, 0)!, top = mapM(g, 0.5, 0.45), low = mapM(g, 0.5, 0.55); expect(low[1]).toBeGreaterThan(top[1]); expect(low[2]).toBeLessThan(top[2]); expect(mapM(g, 0.6, 0.5)[0]).toBeGreaterThan(0.5); // near edge lower, not mirrored
+    const up = sheetOf(p, file, standing(file, l, u, 'wall', 's', undefined, 0.06), foot, 0)!, foot2 = mapM(up, 0.5, 0.5 + 0.06 * (W / H)); near(foot2, [0.5, 0.9], 0.006); expect(Math.abs(mapM(up, 0.4, 0.5)[2] - mapM(up, 0.6, 0.5)[2])).toBeLessThan(0.01);
+  });
+  it('follows the footage when that is moved, turned, cropped or mirrored', () => {
+    const { p, foot } = made({ x: 0.1, y: -0.05, scale: 0.7, rotation: 20, flipH: true, crop: { l: 0.1, t: 0, r: 0.2, b: 0.1 } }), m = laid(p, foot, W, H, 0); near(mulM(m, undoM(m)!), [1, 0, 0, 0, 1, 0, 0, 0, 1], 1e-9);
+    const l = lookAt(p, file, foot, 0.5, 0.55, 0.45)!, s = standing(file, l, found(file, l), 'free', 's'); near(mapM(sheetOf(p, file, s, foot, 0.5)!, 0.5, 0.5), [0.55, 0.45]);
+    const c = inClip(sheetOf(p, file, s, foot, 0.5)!); near(mapM(c, 0, 0), [0.1, -0.1], 0.01);
+  });
+  it('moves along its surface with the finger, and nearer or farther on the line of sight', () => {
+    const { p, foot } = made(), l = lookAt(p, file, foot, 1, 0.4, 0.4)!, s = standing(file, l, found(file, l), 'wall', 's'), to = lookAt(p, file, foot, 1, 0.7, 0.3)!, at = along(file, s, to)!; expect(Math.abs(at[2] - 4)).toBeLessThan(0.03);
+    near(mapM(sheetOf(p, file, { ...s, at }, foot, 1)!, 0.5, 0.5), [0.7, 0.3]); const far = farOf(file, s, l), q = putFar(file, s, l, far - 1); near(q, [(s.at[0] + eyeX(30)) / 2, s.at[1] / 2, 2], 0.03); near(mapM(sheetOf(p, file, { ...s, at: q }, foot, 1)!, 0.5, 0.5), [0.4, 0.4], 0.006);
+  });
+  it('is seen only with its own footage, and both halves of a split clip carry it', () => {
+    const { p, foot } = made(); expect(footOf(p, 's', 1)?.id).toBe(foot.id); expect(footOf(p, 'other', 1)).toBeNull(); expect(footOf(p, 's', 2.5)).toBeNull(); split(p, foot.id, 1); expect(footOf(p, 's', 0.5)!.id).not.toBe(footOf(p, 's', 1.5)!.id);
+  });
+});
+
+describe('what is kept of a scene', () => {
+  const trails = (from: number, n: number, seed: number) => { let q = seed; const rnd = () => (q = (q * 48271) % 2147483647) / 2147483647; return spots.filter((_, i) => i % 2 === 0).map((p) => { const xy: number[] = []; for (let i = 0; i < n; i++) xy.push(((F * (p[0] - eyeX(i))) / p[2]) * 854 + 240 - 0.5 + (rnd() - 0.5) * 0.3, ((F * p[1]) / p[2]) * 854 + 427 - 0.5 + (rnd() - 0.5) * 0.3); return { from, xy }; }); };
+  it('is split at cuts, opens again and still knows its places', { timeout: 30000 }, () => {
+    const T = { w: 480, h: 854, n: 95, cuts: [50], list: [...trails(0, 50, 3), ...trails(50, 45, 5)] }, t = Array.from({ length: 95 }, (_, i) => i / 30), f = readScene(JSON.stringify(fileOf(T, t, W, H, 0, 95 / 30, (part) => solve(part, {})))); expect(f.shots.map((s) => s.t.length)).toEqual([50, 45]); expect(partOf(T, 50, 95).list.every((q) => q.from === 0)).toBe(true);
+    expect(JSON.stringify(f).length).toBeLessThan(60000); const { p, foot } = made({ dur: 3.1, span: 3.1 }), early = lookAt(p, f, foot, 0.5, 0.5, 0.4)!, late = lookAt(p, f, foot, 2, 0.5, 0.4)!; expect([early.shot, late.shot]).toEqual([0, 1]);
+    const s = standing(f, early, found(f, early), 'wall', 's'); expect(sheetOf(p, f, s, foot, 2)).toBeNull(); const q = solvedOf(f.shots[0]), a = seenAt(q, 15, s.at)!, b = mapM(sheetOf(p, f, s, foot, 0.5 + 1e-4)!, 0.5, 0.5); near([0.5 + (a[0] * L) / W, 0.5 + a[1]], [b[0], b[1]], 0.002);
+    expect(f.shots[0].up[1]).toBeLessThan(-0.97);
+  });
+});

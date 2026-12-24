@@ -1,0 +1,59 @@
+// Putting things into a scene with a finger: from a place on the canvas to a place in space, and moving along a surface. Pure sums.
+import { type Clip, type Project, type Space, assetOf, clamp, sourceTime } from '../../core/model.ts';
+import { type Quat, type SceneFile, type Shot, type V3, laid, mapM, quatOf, rowsOfQuat, shotAt, turned, undoM } from '../../core/space.ts';
+import { solvedOf } from '../../ai/space/keep.ts';
+import { eye } from '../../ai/space/solve.ts';
+import { type Under, under } from '../../ai/space/surface.ts';
+
+export type StandOn = Space['stand'];
+export interface Look { shot: number; i: number; u: number; v: number } // a place in a looked-at picture, from its middle in long sides
+const dot = (a: number[], b: number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit = (a: number[]): V3 => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+const cross = (a: number[], b: number[]) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], less = (a: number[], n: number[], k = dot(a, n)) => a.map((v, i) => v - n[i] * k);
+
+/** The time in the file of the picture that stands on the screen: the last one that began before the asked moment. */
+export const shownAt = (foot: Clip, fps: number, t: number) => Math.floor(sourceTime(foot, t) * Math.max(1, fps) + 0.05) / Math.max(1, fps);
+export const pictureAt = (s: Shot, at: number) => { let lo = 0, hi = s.t.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (s.t[m] < at) lo = m + 1; else hi = m; } return lo > 0 && at - s.t[lo - 1] < s.t[lo] - at ? lo - 1 : lo; };
+/** What a place on the canvas (0..1) is in the footage. */
+export const lookAt = (p: Project, f: SceneFile, foot: Clip, t: number, x: number, y: number): Look | null => {
+  const back = undoM(laid(p, foot, f.w, f.h, t)); if (!back) return null; const [X, Y] = mapM(back, x, y), at = shownAt(foot, assetOf(p, foot)?.fps || 30, t), shot = shotAt(f, at), long = Math.max(f.w, f.h);
+  return { shot, i: pictureAt(f.shots[shot], at), u: ((X - 0.5) * f.w) / long, v: ((Y - 0.5) * f.h) / long };
+};
+export const found = (f: SceneFile, l: Look): Under => under(solvedOf(f.shots[l.shot]), l.i, l.u, l.v);
+/** Whether places hold at this moment. */
+export const holdsAt = (f: SceneFile, l: { shot: number; i: number }) => { const s = f.shots[l.shot], t = s.t[l.i]; return s.whole.some(([a, b]) => t >= a - 0.05 && t <= b + 0.05); };
+/** Whether what lies under a finger is ground or a wall. */
+export const kindOf = (f: SceneFile, shot: number, n: number[]): 'ground' | 'wall' => (dot(n, f.shots[shot].up) > 0.6 ? 'ground' : 'wall');
+
+const rayOf = (f: SceneFile, l: Look) => { const s = solvedOf(f.shots[l.shot]), q = s.poses[l.i], { r } = q, c = [l.u / s.f, l.v / s.f, 1]; return { e: eye(q), d: [r[0] * c[0] + r[3] * c[1] + r[6], r[1] * c[0] + r[4] * c[1] + r[7], r[2] * c[0] + r[5] * c[1] + r[8]], r }; };
+/** How wide a whole picture is where a place lies, seen from picture l. */
+const wideAt = (f: SceneFile, l: Look, at: number[]) => { const { e, r } = rayOf(f, l), z = Math.max(1e-6, dot(less(at, e, 1), [r[6], r[7], r[8]])); return (z * (f.w / Math.max(f.w, f.h))) / f.shots[l.shot].lens; };
+
+/**
+ * Stands a sheet at a place. On a wall it lies flat on it; where the finger is on the ground instead, it stands upright on that spot. On the ground it
+ * lies flat, its foot to the viewer. Free, it faces the viewer. `size`: keep this width, else one that looks about as large as a flat layer. `half`: half the height of what is on it, in widths of the sheet.
+ */
+export const standing = (f: SceneFile, l: Look, a: Under, on: StandOn, scene: string, size?: number, half = 0.06): Space => {
+  const { e, r } = rayOf(f, l), up = f.shots[l.shot].up, w = size ?? wideAt(f, l, a.p) * 0.8, to = less(e, a.p, 1), across = less(to, up); let at = [...a.p] as V3, z: number[], y: number[];
+  if (on === 'free') { z = [r[6], r[7], r[8]]; y = [r[3], r[4], r[5]]; }
+  else if (on === 'ground') { const n = dot(a.n, up) > 0.6 ? a.n : up; z = n.map((v) => -v); y = less(to, n); if (Math.hypot(...y) < 1e-6) y = [r[3], r[4], r[5]]; y = unit(y); }
+  else {
+    const steep = Math.abs(dot(a.n, up)) < 0.55, flat = unit(less(steep ? a.n : Math.hypot(...across) > 1e-6 ? across : [-r[6], -r[7], -r[8]], up)); z = flat.map((v) => -v); y = up.map((v) => -v);
+    if (!steep) at = at.map((v, i) => v + up[i] * half * w) as V3;
+  }
+  const x = unit(cross(y, z)); y = cross(z, x);
+  return { scene, shot: l.shot, at, turn: quatOf([x[0], y[0], z[0], x[1], y[1], z[1], x[2], y[2], z[2]]) as Quat, size: w, stand: on };
+};
+/** Along its own surface to where a finger points; free things keep their distance. Null when the finger points past the surface. */
+export const along = (f: SceneFile, s: Space, l: Look): V3 | null => {
+  const { e, d, r } = rayOf(f, l), m = rowsOfQuat(turned(s)), n = s.stand === 'free' ? [r[6], r[7], r[8]] : [m[2], m[5], m[8]], far = dot(less(s.at, e, 1), n), k = far / dot(d, n), now = dot(less(s.at, e, 1), [r[6], r[7], r[8]]);
+  if (!(k > now * 0.15 && k < now * 12)) return null; return e.map((v, i) => v + d[i] * k) as V3;
+};
+/** How far away it is, as a multiple of how far the picture's scene is on the whole, and the same place nearer or farther. */
+const middleFar = (f: SceneFile, l: Look) => { const { e, r } = rayOf(f, l), p = f.shots[l.shot].points, z: number[] = []; for (let k = 0; k < p.length; k += 6) if (p[k + 3] > 1e-6) { const q = dot([p[k] / p[k + 3] - e[0], p[k + 1] / p[k + 3] - e[1], p[k + 2] / p[k + 3] - e[2]], [r[6], r[7], r[8]]); if (q > 0) z.push(q); } z.sort((a, b) => a - b); return z[z.length >> 1] || 1; };
+export const farOf = (f: SceneFile, s: Space, l: Look) => { const { e, r } = rayOf(f, l); return clamp(Math.log2(Math.max(1e-6, dot(less(s.at, e, 1), [r[6], r[7], r[8]])) / middleFar(f, l)), -4, 4); };
+export const putFar = (f: SceneFile, s: Space, l: Look, far: number): V3 => { const { e, r } = rayOf(f, l), z = Math.max(1e-6, dot(less(s.at, e, 1), [r[6], r[7], r[8]])), k = (2 ** far * middleFar(f, l)) / z; return e.map((v, i) => v + (s.at[i] - v) * k) as V3; };
+
+/** Lines of a grid on a sheet, around a middle (0..1 on the sheet), as points of the sheet. */
+export const gridLines = (cx: number, cy: number, wide: number, step = 0.12, n = 4): [number, number][][] => {
+  const out: [number, number][][] = [], S = step * n; for (let k = -n; k <= n; k++) for (const turn of [0, 1]) { const l: [number, number][] = []; for (let j = -n; j <= n; j++) l.push(turn ? [cx + k * step, cy + j * step * wide] : [cx + j * step, cy + k * step * wide]); out.push(l); } return S ? out : [];
+};
