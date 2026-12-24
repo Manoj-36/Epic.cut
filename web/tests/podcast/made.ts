@@ -9,7 +9,7 @@ export type Kind = 'talk' | 'mm' | 'chat';
 export interface Say { who: number; a: number; b: number; s: number; kind: Kind; loud: number }
 export interface Sentence { who: number; a: number; b: number; topic: number; text: string }
 export interface Script { people: number; len: number; start: number; end: number; says: Say[]; sentences: Sentence[]; claps: number[] }
-export interface Device { name: string; who: number; /** talk second of its first sample */ at: number; /** seconds of the talk for one second of the file */ k: number; dur: number; gain: number[]; late: number[]; noise: number }
+export interface Device { name: string; who: number; /** talk second of its first sample */ at: number; /** seconds of the talk for one second of the file */ k: number; dur: number; gain: number[]; late: number[]; noise: number; /** turns quiet parts up by itself, as cameras do */ evens?: boolean }
 
 const WORDS = Array.from({ length: 12 }, (_, t) => Array.from({ length: 14 }, (_, i) => 'kstnrmlpdgbv'[t] + 'aeiou'[i % 5] + 'rnlkmt'[(i * 5 + t) % 6] + 'aeiou'[(i + t) % 5] + 'nsrt'[i % 4]));
 const COMMON = 'and the so that with this then what when very people about because'.split(' ');
@@ -41,9 +41,9 @@ export const script = (seed: number, minutes: number, people = 2): Script => {
 };
 
 /** The devices: one microphone for each person, one camera for each, and a wide one. */
-export const devices = (s: Script, seed: number, o: { mics?: boolean; wide?: boolean; cams?: boolean } = {}): Device[] => {
+export const devices = (s: Script, seed: number, o: { mics?: boolean; wide?: boolean; cams?: boolean; rough?: boolean } = {}): Device[] => {
   const r = dice(seed * 7919 + 13), u = (a: number, b: number) => a + (b - a) * r(), all = [...Array(s.people).keys()], out: Device[] = [], names = ['asha', 'ravi', 'meera', 'john'];
-  const make = (name: string, who: number, gain: number[], noise: number) => { const at = u(0, 9), k = 1 + u(-60, 60) * 1e-6; out.push({ name, who, at, k, dur: (s.len - at - u(0, 6)) / k, gain, late: gain.map((_, w) => (w === who && name.startsWith('mic') ? u(0.0005, 0.001) : u(0.003, 0.011))), noise }); };
+  const make = (name: string, who: number, gain: number[], noise: number) => { const at = u(0, 9), k = 1 + u(-60, 60) * 1e-6; out.push({ name, who, at, k, dur: (s.len - at - u(0, 6)) / k, gain, late: gain.map((_, w) => (w === who && name.startsWith('mic') ? u(0.0005, 0.001) : u(0.003, 0.011))), noise: o.rough ? noise * 3 : noise, ...(o.rough && name.startsWith('cam') ? { evens: true } : {}) }); };
   if (o.mics !== false) for (const w of all) { const g = u(0.3, 0.75); make(`mic-${names[w]}.wav`, w, all.map((v) => (v === w ? g : g * u(0.09, 0.24))), u(0.0015, 0.005)); }
   if (o.cams !== false) for (const w of all) { const g = u(0.1, 0.3); make(`cam${w + 1}-${names[w]}.mp4`, w, all.map((v) => (v === w ? g : g * u(0.5, 0.85))), u(0.004, 0.012)); }
   if (o.wide !== false) { const g = u(0.08, 0.2); make('cam-wide.mp4', -1, all.map(() => g * u(0.8, 1.2)), u(0.004, 0.014)); }
@@ -65,6 +65,7 @@ export const loudness = (s: Script, d: Device, seed: number): Uint8Array => {
     const a = ((y.a + d.late[y.who] - d.at) / d.k) * 50, e = a + (y.d / d.k) * 50, top = y.v * d.gain[y.who] * (y.hiss ? 0.35 : 1);
     for (let i = Math.max(0, Math.floor(a)); i < Math.min(n, e + 12); i++) { const u = (i + 0.5 - a) / (e - a), q = u < 0 ? 0 : u < 1 ? top * Math.sin(Math.PI * Math.min(1, u * 0.9 + 0.08)) : top * 0.25 * Math.exp(-(i - e) / 4); if (q > v[i]) v[i] = q; }
   }
+  if (d.evens) { let e = 0.1; for (let i = 0; i < n; i++) { e += (v[i] - e) * (v[i] > e ? 0.2 : 0.004); v[i] = Math.min(0.9, (v[i] * 0.3) / Math.max(0.03, e)); } }
   for (const c of s.claps) { const i = Math.floor(((c - d.at) / d.k) * 50); if (i >= 0 && i + 3 < n) { v[i] = 0.95; v[i + 1] = 0.5; v[i + 2] = 0.2; } }
   return Uint8Array.from(v, (q) => Math.min(255, Math.round((q * (0.9 + 0.2 * r()) + d.noise * (2 + 1.4 * r())) * 255)));
 };

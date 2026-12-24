@@ -1,4 +1,6 @@
-# Podcast mode (planned, nothing built yet)
+# Podcast mode
+
+Stage 1, the folder edit, is built (see "How stage 1 works"). Stages 2 and 3 are plans.
 
 For laptops and desktops. It comes after the features now under way. Three stages, in the order agreed with the owner: folder edit, one-minute intro, live. In every stage the result is an ordinary project: each cut, angle, caption and overlay can be changed by hand.
 
@@ -11,6 +13,21 @@ Point Epic Cut at a folder with several camera videos, separate sound and overla
 5. **Choose the angle** by who speaks: one microphone per person is best; a wide shot when several talk; no shot shorter than about 2 seconds; a change of angle now and then in long answers.
 6. **Shorten to the wished length:** captions give the text; the talk is split into topics; topics are scored and the weakest left out whole, so that sentences stay complete. The person sees the list of topics with times and can tick them on or off.
 7. **Captions and overlays** as in the rest of the app.
+
+## How stage 1 works
+| Step | File | What it does |
+|---|---|---|
+| Names to roles | `core/podcast/roles.ts` | `cam1`, `wide`, `mic-asha`, `logo`; numbers join a camera with a microphone; every row can be changed on the screen |
+| Lining up | `core/podcast/sync.ts` | Loudness readings (50 a second, the same as for the waveform) are laid over each other in one go for the rough place; then up to 48 stretches are matched one by one, and a straight line through them gives start and clock speed. Files that fit nowhere are left out and named. Parts of one camera are placed one by one |
+| Who talks | `core/podcast/talk.ts` | Loudness differences between the microphones gather around two values, one for each person; the middle is learned from the recording. A path through time that dislikes changes ignores a short "mm". With fewer than two microphones the cameras' own sound is used; if that does not tell either, the wide camera is shown and the window says so |
+| Pauses | same | `quietLevel` and `quiet` of "cut the silent parts", on all voices made equally loud; 0.1 s stays on both sides |
+| Start and end | same, `bounds` | Every moment counts for or against a talk (holes, loudness); a long pause, a clap, or a greeting in the captions helps |
+| Shortening | `core/podcast/plan.ts` | The talk is cut into pieces where one person ends and another begins (with captions: at ends of sentences, joined to topics). The set of pieces is chosen that is worth most (loud, lively, dense, with questions) and lasts as long as wished within 3%; every hole costs something, so the result is not choppy. First and last piece always stay |
+| Camera | same, `shotsOf` | Whoever talks; the wide one when several do; nothing under 2 s; now and then another picture in long answers |
+| Project | `core/podcast/build.ts` | One clip for each shot, the microphones cut at the same places and grouped with it (listeners at a quarter of the loudness), logo, name cards, music. No clip changes its speed: the place in the file is worked out anew at every cut, which also takes care of the drift |
+| Other camera | `core/podcast/angles.ts`, `Project.angles` | "Camera" in the Basic tab of a clip shows another camera at the same moment |
+| Window | `ui/podcast/` | Folder, table, length, progress with Cancel, result. The work runs in `core/podcast/worker.ts`; ending the worker is how it is stopped |
+| Files | `ui/home/storage.ts`, `cameFrom` | In Chrome and Edge the files are not copied: the browser keeps a note of the folder and asks once to read it again after a restart. In Safari and Firefox files over 2 GB have to be chosen again next time; smaller ones are copied as usual |
 
 ## The measure for the folder edit (fixed on 24 December, before anything was built)
 The recordings are made up, so the truth is known to the millisecond. `web/tests/podcast/made.ts` makes them from a random seed: who talks when, sentence by sentence, with breathing pauses, hesitations, short "mm" of the listeners, people talking over each other, long breaks, chatter, sound checks and claps before the start, chatter after the end. Every device has its own start, its own clock (up to 60 millionths fast or slow), its own loudness, noise, distance and echo, and hears the others too. Two kinds: **short** (4 to 7 minutes, real sound samples from a simple made voice, 2 or 3 people, 2 to 4 cameras) and **hours long** (5 hours, 4 devices, loudness readings only). The seeds used for scoring are not the ones used while building.

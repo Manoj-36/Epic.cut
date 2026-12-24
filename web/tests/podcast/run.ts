@@ -5,7 +5,7 @@ import { understand } from '../../src/core/podcast/roles.ts';
 import { type Device, type Script, devices, loudness, record, script } from './made.ts';
 import { clock, judge, lining } from './score.ts';
 
-export interface Way { minutes?: number; people?: number; real?: boolean; mics?: boolean; wide?: boolean; four?: boolean; text?: boolean; wish?: number }
+export interface Way { minutes?: number; people?: number; real?: boolean; mics?: boolean; wide?: boolean; rough?: boolean; four?: boolean; text?: boolean; wish?: number }
 export const go = async (seed: number, o: Way = {}) => {
   const s: Script = script(seed, o.minutes ?? 4 + (seed % 4), o.people ?? 2 + (seed % 2)); let ds: Device[] = devices(s, seed, o); if (o.four) ds = ds.slice(0, 4);
   const hs = (o.real ? record(s, ds, seed) : ds.map((d) => ({ ...d, peaks: loudness(s, d, seed) }))).map((d, i) => ({ id: String(i), dur: d.dur, peaks: d.peaks }));
