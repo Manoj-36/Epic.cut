@@ -10,7 +10,7 @@ export default {
     t.check(`${catalog.TEXT_PRESETS.length} presets show`, !bad.length, bad); const q = await t.probe(); t.check('no WebGL errors', !q.glErrors.length, q.glErrors);
   },
   async animations(t) {
-    const p0 = blank(), c = text(p0, 'Moving words here', { dur: 3 }); await load(t, p0); const base = await ink(t, 1.5), bad = [];
+    const p0 = blank(), c = text(p0, 'Moving words here', { dur: 3 }, { color: '#ffb020' }); /* a light passing over white letters shows nothing */ await load(t, p0); const base = await ink(t, 1.5), bad = [];
     for (const [list, key] of [[catalog.ANIM_IN, 'animIn'], [catalog.ANIM_IN, 'animOut']]) for (const a of list) { const p = structuredClone(p0); Object.assign(model.findClip(p, c.id).clip, { [key]: a.id, animInDur: 1, animOutDur: 1 }); await load(t, p); const s = await ink(t, key === 'animIn' ? 0.25 : 2.75), e = await ink(t, 1.5); if (JSON.stringify(s) === JSON.stringify(base)) bad.push(`${key} ${a.id}: nothing moves`); if (Math.abs(e.n - base.n) > base.n * 0.06) bad.push(`${key} ${a.id}: does not settle to plain text (${e.n} against ${base.n} px)`); }
     for (const a of catalog.ANIM_LOOP) { const p = structuredClone(p0); model.findClip(p, c.id).clip.animLoop = a.id; await load(t, p); const s = await t.ev(async () => { const x = await T.pixels(0.31, 180, 320); let d = 0; for (const at of [1.42, 0.6, 0.85, 1.9, 2.2]) if (d < 0.02) d = Math.max(d, T.diff(x, await T.pixels(at, 180, 320))); return d; }); if (s < 0.02) bad.push(`loop ${a.id}: nothing moves`); }
     t.check('all text animations move and settle', !bad.length, bad);

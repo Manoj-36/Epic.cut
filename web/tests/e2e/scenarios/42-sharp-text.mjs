@@ -11,11 +11,11 @@ const tools = (t) => t.ev(() => {
   globalThis.S = {
     grab: () => { const cv = epic.player.canvas, c = new OffscreenCanvas(cv.width, cv.height), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(cv, 0, 0); return x.getImageData(0, 0, c.width, c.height); },
     /** The same line of words, painted at once at its final size. */
-    own: async (c, bg, PW, W, H) => {
+    own: async (c, bg, PW, W, H, down = 0) => {
       const s = c.text, k = (W / PW) * c.scale, em = s.size * k, font = (n) => `${s.weight} ${n}px "${s.font}", "Geist", "Noto Sans Kannada", sans-serif`; await document.fonts.load(font(40), s.text);
       const cv = new OffscreenCanvas(W, H), x = cv.getContext('2d', { willReadFrequently: true }); x.fillStyle = bg; x.fillRect(0, 0, W, H);
       x.textRendering = 'geometricPrecision'; x.font = font(em); x.lineJoin = 'round'; const m = x.measureText('Hg'), w = x.measureText(s.text).width, up = (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
-      x.translate((0.5 + c.x) * W, (0.5 + c.y) * H); x.rotate((c.rotation * Math.PI) / 180);
+      x.translate((0.5 + c.x) * W, (0.5 + c.y) * H + down); x.rotate((c.rotation * Math.PI) / 180);
       if (s.shadow) { x.shadowColor = s.shadowColor; x.shadowBlur = em * s.shadow * 0.45; x.shadowOffsetY = em * 0.05 * s.shadow; }
       if (s.stroke) { x.strokeStyle = s.strokeColor; x.lineWidth = em * s.stroke * 2; x.strokeText(s.text, -w / 2, up); } else if (s.shadow) { x.fillStyle = s.color; x.fillText(s.text, -w / 2, up); }
       x.shadowColor = 'transparent'; x.fillStyle = s.color; x.fillText(s.text, -w / 2, up); return x.getImageData(0, 0, W, H);
@@ -42,8 +42,10 @@ const tools = (t) => t.ev(() => {
       return best;
     },
     compare: (a, b) => ({ edge: +S.edge(a).toFixed(2), own: +S.edge(b).toFixed(2), wider: +(S.edge(a) / S.edge(b)).toFixed(3), diff: +S.diff(a, b).toFixed(1) }),
-    preview: async () => { const p = epic.get().project, a = S.grab(); return S.compare(a, await S.own(p.tracks.find((t) => t.kind === 'text').clips[0], p.bg.color, p.width, a.width, a.height)); },
-    file: async (W, H) => { const p = epic.get().project, d = await epic.player.remote.call('pixels', [1.5, W, H]), a = new ImageData(new Uint8ClampedArray(d), W, H); return S.compare(a, await S.own(p.tracks.find((t) => t.kind === 'text').clips[0], p.bg.color, p.width, W, H)); },
+    /** Against the painting that lies nearest: how high the letters of a font stand is known to about half a point only, and where an edge lies between two rows changes its width. */
+    best: async (a) => { const p = epic.get().project, c = p.tracks.find((t) => t.kind === 'text').clips[0]; let o = null; for (const down of [0, 0.25, 0.5, 0.75]) { const r = S.compare(a, await S.own(c, p.bg.color, p.width, a.width, a.height, down)); if (!o || r.diff < o.diff) o = r; } return o; },
+    preview: () => S.best(S.grab()),
+    file: async (W, H) => S.best(new ImageData(new Uint8ClampedArray(await epic.player.remote.call('pixels', [1.5, W, H])), W, H)),
   };
 });
 /** Waits until the canvas on the page shows this scene: its own size, and some ink. A crowded computer takes a while. */
@@ -80,7 +82,7 @@ const all = {
   async moving(t) {
     await tools(t); const out = {}, top = MOVING[t.env.device];
     for (const [name, o] of [['float', { animLoop: 'float' }], ['float, larger', { animLoop: 'float', scale: 1.7 }], ['sail', { animLoop: 'sail' }], ['wave', { animLoop: 'wave' }]]) {
-      await load(t, scene(['Morning hills', o, {}])); await wait(500); await t.ev(() => epic.player.play(0)); await wait(700); const all = [];
+      await load(t, scene(['Morning hills', o, {}])); await shown(t); await t.ev(() => epic.player.play(0)); await wait(700); const all = [];
       for (let i = 0; i < 3; i++) { all.push(await t.ev(() => S.preview())); await wait(120); } await t.ev(() => epic.player.pause()); out[name] = all.sort((a, b) => a.wider - b.wider)[1];
     }
     t.measure('wider', Object.fromEntries(Object.entries(out).map(([k, v]) => [k, v.wider])));
