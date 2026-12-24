@@ -1,5 +1,5 @@
 // The picker used for effects, filters and transitions: groups, search, favourites and living tiles.
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Btn, Chips } from '../../kit.tsx';
 import { Icon } from '../../icons.tsx';
 import { usePhone } from '../../phone.ts';
@@ -14,9 +14,11 @@ export interface Item { id: string; name: string; group: string }
 const read = (k: string): string[] => { try { const v = JSON.parse(localStorage.getItem(k) ?? '[]'); return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []; } catch { return []; } };
 const write = (k: string, v: string[]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage is off: kept until the page closes */ } };
 const memory = new Map<string, string[]>();
+const watchers = new Set<() => void>(), watch = (f: () => void) => { watchers.add(f); return () => { watchers.delete(f); }; };
+/** The favourites of one kind, the same everywhere: the star beside the settings and the list in the library. */
 export const useStars = (kind: Kind) => {
-  const k = `epic-stars-${kind}`, [v, set] = useState(() => memory.get(k) ?? read(k));
-  return { stars: v, toggle: (id: string) => { const next = v.includes(id) ? v.filter((x) => x !== id) : [id, ...v]; memory.set(k, next); write(k, next); set(next); } };
+  const k = `epic-stars-${kind}`, v = useSyncExternalStore(watch, () => { let q = memory.get(k); if (!q) memory.set(k, (q = read(k))); return q; });
+  return { stars: v, toggle: (id: string) => { const next = v.includes(id) ? v.filter((x) => x !== id) : [id, ...v]; memory.set(k, next); write(k, next); for (const f of watchers) f(); } };
 };
 
 /** The last ones used, newest first. */
