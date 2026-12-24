@@ -11,7 +11,7 @@ import { CUT_FINE, CUT_FIT, CUT_MEND, CUT_SEED } from './cutedge.ts';
 import { type Matte, matteAt, placed } from './matte.ts';
 import { cover, fills } from './hidden.ts';
 import { CARE, type Care, SLIDE, SMEAR, SMEAR_V, type Way, shutter, slide, wayOf } from './smear.ts';
-import { COPY, DITHER, DOWN, FX, GRAD, QUAD, TRANS, UP, fxSource, layerSource, transSource } from './shaders.ts';
+import { COPY, DITHER, DOWN, FX, GRAD, QUAD, SMALLER, TRANS, UP, fxSource, layerSource, transSource } from './shaders.ts';
 
 export type Img = VideoFrame | ImageBitmap | OffscreenCanvas | ImageData | null; // null: keep the texture already uploaded
 export interface Picture { img: Img; w: number; h: number; rotation: number; key: string; at?: number; more?: { img: NonNullable<Img>; key: string }[] } // at: its time in the file. more: the next pictures of a sped-up clip, to be blended in
@@ -82,6 +82,8 @@ export class Compositor {
   blurMax = 720;
   /** How carefully movement is blurred. */
   care: Care = 2;
+  /** From how many points of a picture to one on the canvas on it is made smaller with care, before it is drawn. */
+  fine = 1.03;
   private fps = 30;
   /** Set where only little pictures are drawn, so filters need not be exact. */
   small = false;
@@ -111,11 +113,11 @@ export class Compositor {
     gl.disable(gl.DEPTH_TEST);
     this.aside = gl.getExtension('KHR_parallel_shader_compile');
     this.ahead = true;
-    this.layerProg(false, false); this.prog('copy', COPY); this.prog('grad', GRAD);
+    this.layerProg(false, false); this.prog('copy', COPY); this.prog('smaller', SMALLER); this.prog('grad', GRAD);
     this.prog('plain', PLAIN, PLAIN_V); this.ahead = false;
   }
 
-  private reset() { this.screen = null; this.fences = []; this.progs.clear(); this.coming.clear(); this.fbos.clear(); this.smalls.clear(); this.texs.clear(); this.grades.clear(); this.looks.clear(); this.canvas.width = 1; }
+  private reset() { this.screen = null; this.fences = []; this.progs.clear(); this.coming.clear(); this.fbos.clear(); this.smalls.clear(); this.sizes.clear(); this.texs.clear(); this.grades.clear(); this.looks.clear(); this.canvas.width = 1; }
 
   private layerProg(table: boolean, back: boolean, look = false) { return this.prog(layerName(table, back, look), () => layerSource(table, back, look)); }
   private plainProg(look: boolean, table: boolean) { return look || table ? this.prog(plainName(look, table), () => plainTables(look, table), PLAIN_V) : this.prog('plain', PLAIN, PLAIN_V); }
@@ -248,6 +250,17 @@ export class Compositor {
       if (grown) this.tidy();
     }
     return t;
+  }
+  private sizes = new Map<string, { w: number; h: number; key: string }>();
+  /** A picture at about the size it is shown at, `sx` and `sy` times its own. While that size changes in play, as in a zoom, it goes in steps, so that not every picture needs new memory. */
+  private smaller(id: string, tex: Tex, key: string, sx: number, sy: number): Tex {
+    if (Math.max(sx, sy) * this.fine > 1 || !tex.w) return tex;
+    const gl = this.gl, slot = `${id}:small`, last = this.sizes.get(slot), ew = Math.max(2, Math.round(tex.w * Math.min(1, sx))), eh = Math.max(2, Math.round(tex.h * Math.min(1, sy))), still = this.care === 2 || !last || (last.w === ew && last.h === eh), step = (v: number, top: number) => (still ? v : Math.min(top, Math.ceil(v / 64) * 64)), w = step(ew, tex.w), h = step(eh, tex.h), all = `${key}|${w}|${h}`;
+    const had = this.fbos.get(slot); if (last?.key === all && had?.w === w && had.h === h) { last.w = ew; last.h = eh; return had; }
+    const p = this.prog('smaller', SMALLER), half = this.fbo(`${id}:half`, w, tex.h), out = this.fbo(slot, w, h); gl.useProgram(p.p); gl.disable(gl.BLEND); gl.uniform1i(p.u.u_tex, 0); gl.uniform1f(p.u.u_a, this.fine < 1.1 ? 3 : 2);
+    this.into(half); this.bind(0, tex.t); gl.uniform2f(p.u.u_dir, 1, 0); gl.uniform1f(p.u.u_n, tex.w); gl.uniform1f(p.u.u_k, tex.w / w); this.draw(p, FULL);
+    this.into(out); this.bind(0, half.t); gl.uniform2f(p.u.u_dir, 0, 1); gl.uniform1f(p.u.u_n, tex.h); gl.uniform1f(p.u.u_k, tex.h / h); this.draw(p, FULL);
+    this.sizes.set(slot, { w: ew, h: eh, key: all }); return out;
   }
   /** A new clip takes over the texture of one that has left the screen: many short clips then cost no new memory. */
   private reuse(slot: string, w: number, h: number) {
@@ -609,10 +622,12 @@ export class Compositor {
     const turned = rotation % 180 !== 0;
     const dw = turned ? pic.h : pic.w, dh = turned ? pic.w : pic.h;
     const [fw, fh] = fitted(c, dw, dh, W / k, H / k);
-    const w = fw * k, h = fh * k;
-    const matte = c.cutout && c.matte ? this.mattes.get(c.matte) : undefined, shown = Math.max(Math.abs(w * po.sx) / (dw * Math.max(0.05, 1 - c.crop.l - c.crop.r)), Math.abs(h * po.sy) / (dh * Math.max(0.05, 1 - c.crop.t - c.crop.b)));
+    // A picture that fills the frame but for part of a point fills it: anything else would blur all of it a little.
+    const full = Math.abs(fw * k - W) < 1.5 && Math.abs(fh * k - H) < 1.5, w = full ? W : fw * k, h = full ? H : fh * k;
+    const matte = c.cutout && c.matte ? this.mattes.get(c.matte) : undefined, shownX = Math.abs(w * po.sx) / (dw * Math.max(0.05, 1 - c.crop.l - c.crop.r)), shownY = Math.abs(h * po.sy) / (dh * Math.max(0.05, 1 - c.crop.t - c.crop.b)), shown = Math.max(shownX, shownY);
     const cut = matte ? this.outline(c, matte, tex, pic, t, dw, dh, shown) : c.cutout && !c.matte && this.cutout ? this.segment(c, tex, pic, t, dw, dh, shown) : null;
     const time = t - c.start;
+    if (!pic.more?.length) tex = this.smaller(c.id, tex, pic.key, turned ? shownY : shownX, turned ? shownX : shownY);
     if (pic.more?.length) {
       const more = pic.more, base = tex, s = Math.min(1, Math.max(1920, W, H) / Math.max(pic.w, pic.h), Math.max(Math.abs(w * po.sx), Math.abs(h * po.sy)) / (Math.max(pic.w, pic.h) * Math.max(0.05, 1 - Math.max(c.crop.l + c.crop.r, c.crop.t + c.crop.b))));
       tex = this.average(c.id + ':mix', more.length + 1, Math.max(2, pic.w * s), Math.max(2, pic.h * s), (i) => (i ? this.upload(`${c.id}~${i}`, more[i - 1].img, more[i - 1].key, pic.w, pic.h).t : base.t));
@@ -840,7 +855,7 @@ export class Compositor {
     for (const [k, t] of this.texs) if (this.frame - t.used > old) { gl.deleteTexture(t.t); this.texs.delete(k); }
     for (const [k, t] of this.texts) if (this.frame - t.used > 240) this.texts.delete(k);
     for (const [k, f] of this.smalls) if (this.frame - f.used > old) { for (const t of f.t) gl.deleteTexture(t); gl.deleteFramebuffer(f.f); this.smalls.delete(k); }
-    for (const [k, f] of this.fbos) { const id = k.split(':')[0]; if (k.includes(':') && (!live.has(id) || !this.texs.has(id))) { gl.deleteTexture(f.t); gl.deleteFramebuffer(f.f); this.fbos.delete(k); } }
+    for (const [k, f] of this.fbos) { const id = k.split(':')[0]; if (k.includes(':') && (!live.has(id) || !this.texs.has(id))) { gl.deleteTexture(f.t); gl.deleteFramebuffer(f.f); this.fbos.delete(k); this.sizes.delete(k); } }
   }
 }
 /** Blends the graphics chip does by itself. */

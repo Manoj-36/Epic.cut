@@ -1,11 +1,13 @@
 // Light copies. A phone takes long to jump around in 4K video or in video with few keyframes. While nothing else
-// is going on, the engine writes a small copy where every picture is a keyframe and uses it for playing and
-// scrubbing. Paused pictures and exports always come from the original. Copies live in private storage on the device.
+// is going on, the engine writes a smaller copy with keyframes close together and uses it for playing and
+// scrubbing. It is as large as the preview needs and hardly pressed, so that nobody can tell it from the original there. Paused pictures and exports always come from the original. Copies live in private storage on the device.
 import { BufferTarget, Mp4OutputFormat, Output, StreamTarget, type StreamTargetChunk, VideoSample, VideoSampleSource, canEncodeVideo } from 'mediabunny';
 import type { Device } from './device.ts';
 import { FrameSource, Media, tune } from './media.ts';
 
 export const PROXY_DIR = 'light';
+/** Copies of another make are thrown away: the first ones were small and rough. */
+const MAKE = '2', NEAR = 0.2; // seconds from one keyframe to the next
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const folder = async () => (await navigator.storage.getDirectory()).getDirectoryHandle(PROXY_DIR, { create: true });
 
@@ -26,14 +28,15 @@ export class Proxies {
     const { info } = m;
     if (m.proxy || !m.packets || info.builtin || info.duration > 1200 || info.duration < 0.5) return false;
     const gop = await m.measure(), fps = info.fps || 30, v = this.speed(m);
-    return v < fps * 1.8 || (gop * fps) / v > 0.5 || (info.width * info.height > 3.7e6 && this.device().tier !== 'high');
+    const quick = this.device().tier === 'high'; // a computer plays most originals well, and nothing is sharper than those
+    return v < fps * (quick ? 1.35 : 1.8) || (gop * fps) / v > (quick ? 0.9 : 0.5) || (info.width * info.height > 3.7e6 && this.device().tier !== 'high');
   }
 
   /** Picks up a copy made earlier, or queues one if this file needs it. */
   async consider(m: Media, force = false) {
     if (m.proxy || !m.packets || this.queue.includes(m)) return;
     try {
-      const f = await (await (await folder()).getFileHandle(`${m.info.id}.mp4`)).getFile();
+      const dir = await folder(), f = await (await dir.getFileHandle(this.name(m))).getFile();
       if (f.size > 0) { await this.attach(m, f); return; }
     } catch { /* none yet, unfinished, or no private storage */ }
     if (this.stopped.has(m) || (!force && !(await this.worth(m)))) return;
@@ -41,17 +44,19 @@ export class Proxies {
     void this.run();
   }
 
+  private name(m: Media) { return `${m.info.id}.${MAKE}.mp4`; }
+
   private async attach(m: Media, f: Blob) {
     const p = await Media.open(f, m.info.name, `light-${m.info.id}`);
     p.info.rotation = m.info.rotation; p.info.fps = m.info.fps;
     // Times inside the copy equal clip times of the original.
-    p.first = m.first; p.base = 0; p.gop = 1 / (m.info.fps || 30);
+    p.first = m.first; p.base = 0; p.gop = NEAR;
     if (this.stopped.has(m)) { p.close(); return; }
     m.proxy = p;
     this.tell(m.info.id, 1);
   }
 
-  async drop(m: Media) { this.stopped.add(m); this.queue = this.queue.filter((x) => x !== m); try { await (await folder()).removeEntry(`${m.info.id}.mp4`); } catch { /* there was none */ } }
+  async drop(m: Media) { this.stopped.add(m); this.queue = this.queue.filter((x) => x !== m); try { await (await folder()).removeEntry(this.name(m)); } catch { /* there was none */ } }
 
   private async run() {
     if (this.running) return;
@@ -69,17 +74,17 @@ export class Proxies {
   private async make(m: Media) {
     const side = tune.limits.proxy, turned = m.info.rotation % 180 !== 0, w0 = turned ? m.info.height : m.info.width, h0 = turned ? m.info.width : m.info.height;
     const s = Math.min(1, side / Math.min(w0, h0)), w = Math.max(16, Math.round((w0 * s) / 2) * 2), h = Math.max(16, Math.round((h0 * s) / 2) * 2);
-    const bitrate = Math.round(w * h * 30 * 0.5), size = (bitrate * m.info.duration) / 8;
+    const bitrate = Math.round(w * h * Math.min(60, Math.max(24, m.info.fps || 30)) ** 0.75 * 0.9), size = (bitrate * m.info.duration) / 8;
     if (!(await canEncodeVideo('avc', { width: w, height: h, bitrate } as never))) throw new Error('no encoder');
     const room = await navigator.storage?.estimate?.().catch(() => null);
     if (room?.quota && room.quota - (room.usage ?? 0) < size * 4) throw new Error('not enough space');
     let handle: FileSystemSyncAccessHandle | null = null, file: FileSystemFileHandle | null = null;
-    try { file = await (await folder()).getFileHandle(`${m.info.id}.mp4`, { create: true }); handle = await file.createSyncAccessHandle(); handle.truncate(0); } catch { if (size > 48 * 2 ** 20) throw new Error('no private storage'); }
+    try { file = await (await folder()).getFileHandle(this.name(m), { create: true }); handle = await file.createSyncAccessHandle(); handle.truncate(0); } catch { if (size > 48 * 2 ** 20) throw new Error('no private storage'); }
     const hd = handle, target = hd ? new StreamTarget(new WritableStream<StreamTargetChunk>({ write(c) { hd.write(c.data as Uint8Array<ArrayBuffer>, { at: c.position }); } }), { chunked: true, chunkSize: 2 ** 20 }) : new BufferTarget();
     const out = new Output({ format: new Mp4OutputFormat({ fastStart: hd ? false : 'in-memory' }), target });
-    const enc = new VideoSampleSource({ codec: 'avc', bitrate, keyFrameInterval: 0, latencyMode: 'realtime' } as never);
+    const enc = new VideoSampleSource({ codec: 'avc', bitrate, keyFrameInterval: NEAR, latencyMode: 'quality' } as never);
     out.addVideoTrack(enc);
-    const cv = new OffscreenCanvas(w, h), x = cv.getContext('2d', { alpha: false })!;
+    const cv = new OffscreenCanvas(w, h), x = cv.getContext('2d', { alpha: false })!; x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; // without this thin lines break into dashes
     let src: FrameSource | null = null, last = -1, ok = false;
     try {
       await out.start();
@@ -93,7 +98,7 @@ export class Proxies {
           if (ts <= last + 0.001) continue;
           x.drawImage(f, 0, 0, w, h);
           const o = new VideoSample(cv, { timestamp: ts, duration: 1 / (m.info.fps || 30) });
-          await enc.add(o, { keyFrame: true }); o.close();
+          await enc.add(o); o.close();
           last = ts;
           this.tell(m.info.id, Math.min(0.99, ts / m.info.duration));
           if (!this.idle()) { src.close(); src = null; continue outer; }

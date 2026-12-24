@@ -61,7 +61,8 @@ Epic Cut takes ideas from these, not code. Its copies are H.264 with only keyfra
 | Budget for photos, scrub pictures, sound (MB) | 64, 10, 12 | 160, 24, 24 | 400, 48, 48 |
 | Kept of each video file (MB) | 2 | 4 | 12 |
 | Budget for pictures on the graphics chip (MB) | 48 | 120 | 320 |
-| Light copy, short side | 360 | 480 | 540 |
+| Light copy, short side | 480 | 720 | 1080 |
+| Smallest size while playing | 40% | 50% | 75% |
 
 A clip that is on screen always gets a decoder. The limit is for clips that are about to start.
 
@@ -91,6 +92,26 @@ A clip that is on screen always gets a decoder. The limit is for clips that are 
 - Shaders of a project are handed to the driver up to three at a time, asked for once it says they are done (`KHR_parallel_shader_compile`), and used once on a single pixel. Where the driver can do that beside other work it goes on while playing.
 - Clips without colour work, key, mask or cut-out use a one-read shader (`PLAIN` in `compositor.ts`).
 - Blur steps are fractions of a fixed 720 pixel picture, so preview, export and every tier show the same blur.
+
+### A sharp preview (23 December)
+
+On the owner's PC wires broke into dashes and leaves were smeared. Three causes, all put right:
+
+1. **Shrinking.** A 4K picture was read at one place for every point of the screen, which skips most of it. Now it is made smaller first with every point counted (`SMALLER` in `shaders.ts`, `smaller` in `compositor.ts`), in two passes. Skipped on slow phones while playing.
+2. **The light copy** was 540 points high at a low bitrate, a keyframe each, shrunk the rough way. On a computer it is now 1080 high with a keyframe every 0.2 s and three times the bits, and it is made less often, because most computers play the original well. Older copies are thrown away.
+3. **Points that did not meet.** The canvas was up to two points off from its place on the screen, and lay between points on screens set to 125 or 150%. Now canvas and screen agree point for point, up to 2560 wide.
+
+Compared with the original frame made smaller by a careful image program (Lanczos), 4K test clip with wires, small text and leaves:
+
+| | Before | Now |
+|---|---|---|
+| Normal screen, paused | 20.6 dB, 80% false detail | 42.9 dB, 1% |
+| Normal screen, playing | 20.2 dB | 43.0 dB |
+| 125% screen, paused and playing | | 42.9 and 43.0 dB |
+| 200% screen, paused and playing | | 42.7 and 43.0 dB |
+| 125%, playing from the light copy | | 32 to 33 dB, 92% of the detail |
+
+Test: `tests/e2e/scenarios/12-sharp.mjs`. `?without=learning` keeps a slow computer from lowering the preview, to look at what a fast one shows.
 
 ### Light copies (`proxy.ts`)
 

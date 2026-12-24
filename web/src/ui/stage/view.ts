@@ -38,6 +38,7 @@ export class StageView {
     on('pointerdown', this.down); on('pointermove', this.moved); on('pointerup', this.up); on('pointercancel', this.lost); on('wheel', this.wheel, { passive: false });
     for (const k of ['gesturestart', 'gesturechange']) { const f = (e: Event) => e.preventDefault(); h.addEventListener(k, f, { passive: false }); this.offs.push(() => h.removeEventListener(k, f)); }
     const ro = new ResizeObserver(() => this.layout()); ro.observe(h); this.offs.push(() => ro.disconnect());
+    { let q: MediaQueryList | null = null; const moved = () => { q?.removeEventListener('change', moved); q = matchMedia(`(resolution: ${devicePixelRatio || 1}dppx)`); q.addEventListener('change', moved); this.layout(); }; moved(); this.offs.push(() => q?.removeEventListener('change', moved)); } // another screen, or the page made larger
     this.offs.push(subscribe(this.onStore), player.subscribe(() => this.wake()));
     onFonts(() => { forgetText(); this.wake(); });
     this.layout(); this.enter();
@@ -60,11 +61,13 @@ export class StageView {
     const r = this.el.host.getBoundingClientRect(), p = get().project; if (!r.width || !r.height) return;
     this.W = r.width; this.H = r.height;
     const pad = stageUi().full ? 0 : isPhone() ? 5 : 14, k = Math.min((this.W - pad * 2) / p.width, (this.H - pad * 2) / p.height);
-    this.fw = Math.max(1, Math.round(p.width * k)); this.fh = Math.max(1, Math.round(p.height * k));
-    this.fx = Math.round((this.W - this.fw) / 2); this.fy = Math.round((this.H - this.fh) / 2);
+    // All in whole points of the screen, also where one of them is not a whole pixel of the page (a PC set to 125 or 150%). Otherwise the browser shifts the picture by a part of a point, and it goes soft.
+    const D = devicePixelRatio || 1, whole = (v: number) => Math.round(v * D) / D, on = (v: number, from: number) => Math.round((from + v) * D) / D - from;
+    this.fw = Math.max(1, whole(p.width * k)); this.fh = Math.max(1, whole(p.height * k));
+    this.fx = on((this.W - this.fw) / 2, r.left); this.fy = on((this.H - this.fh) / 2, r.top);
     { const s = this.el.frame.style; s.left = `${this.fx}px`; s.top = `${this.fy}px`; s.width = `${this.fw}px`; s.height = `${this.fh}px`; }
     const send = () => {
-      const d = Math.min(isPhone() ? 2 : 3, devicePixelRatio || 1), q = Math.min(1, 1920 / Math.max(this.fw * d, this.fh * d)), w = this.fw * d * q, h = this.fh * d * q, key = `${Math.round(w)}x${Math.round(h)}`;
+      const d = Math.min(isPhone() ? 2 : 3, devicePixelRatio || 1), q = Math.min(1, (isPhone() ? 1920 : 2560) / Math.max(this.fw * d, this.fh * d)), w = this.fw * d * q, h = this.fh * d * q, key = `${Math.round(w)}x${Math.round(h)}`;
       if (key !== this.sized) { this.sized = key; player.resize(w, h); }
     };
     clearTimeout(this.sizeTimer);

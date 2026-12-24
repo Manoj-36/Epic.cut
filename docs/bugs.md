@@ -21,6 +21,8 @@ Only what is still open. Checked on 23 December 2026 on branch `pace`, by hand t
 
 ## Found by hand on 23 December and fixed
 
+The preview on a PC broke thin lines into dashes and smeared leaves (found by the owner). See `performance.md`, A sharp preview.
+
 A sticker or a title that flies in could not be seen after it was added. Dragging the edge of a clip in the middle of its height on a computer did nothing, because the cut button lies there. With the device full the sign still said everything was saved, the message offered no way out, and the file was not tried again. Sideways, the running time ran under the Play button. A panel left open was still open on the next visit. All are guarded by `97-walk`.
 
 ## What held up

@@ -4,6 +4,7 @@ import path from 'node:path';
 import { imp, load, model, project, put, text } from '../build.mjs';
 import { OUT, sleep } from '../lib.mjs';
 import { H, W, paths, toPicture } from '../../track/known.mjs';
+import { TIP, hands } from '../../track/hands.mjs';
 const phone = (t) => t.d.w <= 860;
 const shot = async (t, n) => { if (process.env.EPIC_SHOT) { await sleep(400); await t.page.screenshot({ path: path.join(OUT, `follow-${t.d.w}-${n}.png`) }); } };
 const seek = async (t, s) => { await t.ev((x) => { epic.player.seek(x); return T.flush(); }, s); await sleep(120); };
@@ -45,6 +46,20 @@ export default {
     const diff = await t.ev(async (a, b, W, H) => { const q = epic.get().project, out = []; for (const at of [0.4, 1.3, 2.3, 2.7, 4.6]) { T.load(b); const x = await T.pixels(at, 180, 320); T.load(q); const y = await T.pixels(at, 180, 320); let n = 0; for (let i = 0; i < x.length; i += 4) if (Math.abs(x[i] - y[i]) + Math.abs(x[i + 1] - y[i + 1]) + Math.abs(x[i + 2] - y[i + 2]) > 45) n++; out.push([at, +((n / (180 * 320)) * 100).toFixed(1)]); } return out; }, 0, p0, W, H);
     t.check('every face is covered in every part', diff.every(([, v]) => v > 1.2 && v < 40), diff); t.check('no errors', !t.errors.length, t.errors.slice(0, 3));
   },
+  /** Any spot: placed under the glass, judged, followed, corrected; and two spots that also tell size and turn. */
+  async point(t) {
+    const c = await film(t, 'track-thing.mp4', 0.5); await t.ui.press(/^custom point$/i); const at = async (s, dx, dy) => { const [x, y, z] = paths.thing(s); return spot(t, (0.5 + x) * W + dx * z, (0.5 + y) * H + dy * z); };
+    await t.check('nothing to follow yet', await t.ev(() => [...document.querySelectorAll('button')].find((b) => /^Follow through the clip/.test(b.textContent)).disabled));
+    const a = await at(0.5, 20, 15); await t.ui.drag(a.x - 60, a.y - 50, a.x, a.y); await sleep(600); await shot(t, 'point-1');
+    t.check('the target stands where the finger left it', await t.ev((a) => { const b = document.querySelector('.tk-target:not(.faint)').getBoundingClientRect(); return Math.hypot(b.x - a.x, b.y - a.y) < 2.5; }, a));
+    await t.ui.press(/^follow through the clip/i); t.measure('ms for the clip', await ran(t)); await t.ui.press(/^a star/i); await sleep(300); let q = byId(await proj(t), await sel(t)), d = drift(q, paths.thing, 0, 2.45); t.measure('star on the point', { ...d, keys: q.kf.x.length }); if (process.env.EPIC_WHERE) for (let i = 0; i < 74; i += 3) { const o = toPicture(paths.thing, i / 30, (model.keyed(q, 'x', i / 30 - q.start) + 0.5) * W, (model.keyed(q, 'y', i / 30 - q.start) + 0.5) * H); console.log((i / 30).toFixed(2), o.map(Math.round).join(), paths.thing(i / 30)[2].toFixed(2)); } await shot(t, 'point-2');
+    t.check('it stays on the spot', d.typical < 5 && d.worst < 16, d); t.check('one point sets place only', !q.kf.scale?.length && !q.kf.rotation?.length, Object.keys(q.kf));
+    // Two points: the star grows with the thing.
+    await panel(t, c.id); await t.ui.press(/^follow another/i); await sleep(200); await t.ui.press(/^two points/i); await seek(t, 0.5); const l = await at(0.5, -35, 10), r = await at(0.5, 35, 10);
+    await t.ui.tap(l.x, l.y); await sleep(300); await says(t, 'Now tap the second point'); await t.ui.tap(r.x, r.y); await sleep(500); await shot(t, 'point-3'); t.check('both targets show', (await t.ev(() => document.querySelectorAll('.tk-target:not(.faint)').length)) === 2);
+    await t.ui.press(/^follow through the clip/i); await ran(t); await t.ui.press(/^a star/i); await sleep(300); q = byId(await proj(t), await sel(t)); d = drift(q, paths.thing, 0, 2.45); const z = (s) => model.keyed(q, 'scale', s - q.start), want = paths.thing(2)[2] / paths.thing(0.5)[2]; t.measure('two points', { ...d, grows: +(z(2) / z(0.5)).toFixed(3), want: +want.toFixed(3) });
+    t.check('two points stay on as well', d.typical < 5 && d.worst < 18, d); t.check('and tell the size', Math.abs(z(2) / z(0.5) / want - 1) < 0.05, [z(2) / z(0.5), want]); t.check('no errors', !t.errors.length, t.errors.slice(0, 3)); t.check('nothing went out', !t.outside.length, t.outside);
+  },
   /** Drawn by hand, stopped, started again, corrected, and followed on from there. */
   async object(t) {
     await film(t, 'track-thing.mp4', 0.5); await t.ui.press(/^object$/i); const [x, y, s] = paths.thing(0.5), z = 108 * s, a = await spot(t, (0.5 + x) * W - z, (0.5 + y) * H - z * 0.8), b = await spot(t, (0.5 + x) * W + z, (0.5 + y) * H + z * 0.8);
@@ -57,6 +72,17 @@ export default {
     // Marked again after the cut: one press puts the star on it there too.
     const v = (await proj(t)).tracks[0].clips[0].id; await seek(t, 3); await panel(t, v); await says(t, 'marked again'); await t.ui.press(/^wrong or lost/i); await sleep(300); const [x3, y3, s3] = paths.thing(3), z3 = 108 * s3, a3 = await spot(t, (0.5 + x3) * W - z3, (0.5 + y3) * H - z3 * 0.8), b3 = await spot(t, (0.5 + x3) * W + z3, (0.5 + y3) * H + z3 * 0.8);
     await t.ui.drag(a3.x, a3.y, b3.x, b3.y); await sleep(200); await t.ui.press(/^go on from here/i); await ran(t); await t.ui.press(/^a star/i); await sleep(300); q = byId(await proj(t), await sel(t)); const g = drift(q, paths.thing, 2.55, 3.9); t.measure('after the cut', g); t.check('seen in both parts', g.typical < 12 && g.worst < 30 && model.keyed(q, 'opacity', 3) === 1, [g, q.kf.opacity]); t.check('no errors', !t.errors.length, t.errors.slice(0, 3));
+  },
+  /** Two hands that cross, one that leaves and comes back, a fingertip, and changing over to the other hand without a new run. */
+  async hands(t) {
+    const c = await film(t, 'track-hands.mp4', 0.5); await t.ui.press(/^hands$/i); await says(t, 'Tap the one to follow'); const [x, y] = hands.left(0.5), at = await spot(t, (0.5 + x) * W, (0.53 + y) * H); await shot(t, '11-hands');
+    await t.ui.tap(at.x, at.y); await sleep(150); await t.ui.press(/^follow through the clip/i); await ran(t); await says(t, 'Not seen'); await shot(t, '12-hand');
+    const star = async () => { await panel(t, c.id); await t.ui.press(/^a star/i); await sleep(300); return byId(await proj(t), await sel(t)); }; let q = await star(); const d = drift(q, hands.left, 0, 3.9), e = drift(q, hands.left, 5.3, 5.9);
+    t.measure('star on the left hand, and when it is back', { d, e, keys: q.kf.x.length }); t.check('the star stays on the hand while the hands cross', d.typical < 9 && d.worst < 36, d); t.check('and is on it again after it was away', e.worst < 36 && Math.hypot(e.on[0] - d.on[0], e.on[1] - d.on[1]) < 30, e);
+    t.check('hidden while the hand is away', model.keyed(q, 'opacity', 4.6) === 0 && model.keyed(q, 'opacity', 5.6) === 1, q.kf.opacity);
+    await panel(t, c.id); await t.ui.press(/^first finger/i); q = await star(); const f = drift(q, hands.left, 0, 3.9); t.measure('star on the first finger', f); t.check('it stays on the fingertip', f.typical < 9 && f.worst < 40 && Math.hypot(f.on[0] - TIP[0], f.on[1] - TIP[1]) < 24, [f, TIP]);
+    await panel(t, c.id); await t.ui.press(/^whole hand/i); await t.ui.press(/^right hand/i); await sleep(150); await shot(t, '13-other'); q = await star(); const g = drift(q, hands.right, 0, 5.9); t.measure('the other hand', g); t.check('the other hand needs no new run', g.typical < 9 && g.worst < 36, g);
+    await panel(t, c.id); await t.ui.press(/^blur/i); await sleep(300); const p = await proj(t); t.check('a blur follows it too', byId(p, await sel(t))?.kf.maskX?.length > 3); t.check('nothing went out', !t.outside.length, t.outside); t.check('no errors', !t.errors.length, t.errors.slice(0, 3));
   },
   /** From the text's own panel: it keeps its place against the face. */
   async textFollows(t) {

@@ -18,10 +18,11 @@ export class Lexicon {
   constructor(packed: string) { packed.split('\n\n').forEach((part, k) => { let p = ''; for (const l of part.split('\n')) if (l) { p = p.slice(0, parseInt(l[0], 36)) + l.slice(1); this.list.set(p, k); } }); }
   static async open(base: string) { return new Lexicon(new TextDecoder().decode(await fetchFile(base, english))); }
 
+  add(words: string[]) { for (const t of words) for (const w of t.split(/\s+/)) { const k = bare(w); if (k.length > 2 && !this.list.has(k)) this.list.set(k, 1); } return this; }
   has(w: string): boolean { return this.price(w) < 3; }
   /** What a word costs: a common one little, an unknown one more with every letter. */
   private price(word: string): number {
-    const raw = word.replace(/['’](s|t|re|ve|ll|d|m)$/i, ''), w = bare(raw); if (!w) return 1.5;
+    const raw = word.replace(/['’](s|t|re|ve|ll|d|m)$/i, ''), w = bare(raw); if (!w) return 1.5; if (w === 'i' || w === 'a') return 1.4;
     if (/^\d+$/.test(w) || /^\d+(st|nd|rd|th|k|x|am|pm|s)$/.test(w)) return 1.4;
     const t = this.list.get(w); if (t !== undefined) return 1.2 + t * 0.4 + (t && w.length < 3 ? 1 : 0) + (t === 2 && w.length < 4 ? 0.7 : 0);
     return 3 + 0.45 * w.length;
@@ -63,16 +64,19 @@ export class Lexicon {
     const n = s.length; if (!n) return { text: '', spaces: [], known: 0, sure: true, maybe: '' };
     const gs = s.slice(1).map((q) => Math.max(0, q.gap)).sort((a, b) => a - b), base = gs.length ? gs[Math.floor(gs.length * 0.4)] : 0, line = base * 1.25 + 0.112;
     // How strongly each gap speaks for a space: 0 is a coin toss.
-    const says = s.map((q, i) => (i ? Math.max(-7, Math.min(7, (q.gap - line) / 0.032)) + (q.said ? 1.6 : -0.6) : 0));
+    const blind = !s.some((q) => (q.gap && !q.said) || '@#_/'.includes(q.c)); // no gap was measured: the words alone must say it
+    const says = s.map((q, i) => (i ? (blind && !q.said ? (/[.,]/.test(q.c) || (/[.,]/.test(s[i - 1].c) && s[i - 2]?.c !== '.' && /[a-z]/.test(q.c)) ? -9 : -1.5) : 0) || Math.max(-7, Math.min(7, (q.gap - line) / 0.032)) + (q.said ? 1.6 : -0.6) : 0));
     // Where letters clearly stand close no word can end; only a very long row without any gap is cut anyway.
     const may = says.map((v) => v > -4); for (let k = 1, last = 0; k < n; k++) if (may[k]) last = k; else if (k - last > 20) { may[k] = true; last = k; }
     const best = new Float64Array(n + 1).fill(Infinity), from = new Int32Array(n + 1), word: string[] = []; best[0] = 0;
     for (let j = 1; j <= n; j++) if (j === n || may[j]) for (let i = Math.max(0, j - 24); i < j; i++) {
-      if (best[i] === Infinity) continue; const part = s.slice(i, j), raw = part.map((q) => q.c).join(''); let v = this.price(raw), w = raw;
+      if (best[i] === Infinity) continue; const part = s.slice(i, j), raw = part.map((q) => q.c).join(''); let v = this.price(raw), w = raw; if (blind && v >= 3) v += Math.max(0, part.length - 7) * 0.8;
       if (v >= 3 && part.length < 16) { const m = this.mend(part); if (m) { v = this.price(m) + 1.1; w = m; } }
       let gaps = i ? -says[i] / 2 : 0; for (let k = i + 1; k < j; k++) gaps += says[k] / 2;
       const all = best[i] + v + gaps; if (all < best[j]) { best[j] = all; from[j] = i; word[j] = w; }
     }
+    // With nothing but the words to go by, a short piece is taken apart only if all of its parts are words: names stay whole, and so does a short piece with a capital in front.
+    if (blind) for (let j = n; j > 0;) { let i = j, odd = false; const at: number[] = []; do { at.push(i); if (this.price(word[i]) >= 3) odd = true; i = from[i]; } while (i > 0 && !s[i].said); if (at.length > 1 && ((odd && j - i < 16) || (j - i < 12 && /[A-Z]/.test(s[i].c) && /[a-z]/.test(s[i + 1].c)))) { from[j] = i; word[j] = s.slice(i, j).map((q) => q.c).join(''); } j = i; }
     const words: string[] = [], perhaps: string[] = [], spaces: number[] = []; for (let j = n; j > 0; j = from[j]) { words.unshift(word[j]); { const e = s.slice(from[j], j), tail = /[.,!?]$/.test(e[e.length - 1].c) ? e.pop()!.c : '', m = this.has(word[j]) ? null : this.near(e); perhaps.unshift(m ? m + tail : word[j]); } if (from[j]) spaces.unshift(s[from[j]].x); }
     // A lone dot or comma at an end is a speck.
     for (const [at, cut] of [[words.length - 1, spaces.length - 1], [0, 0]] as const) if (words.length > 1 && !/[^.,'`•*-]/.test(words[at])) { words.splice(at, 1); perhaps.splice(at, 1); spaces.splice(cut, 1); }

@@ -17,6 +17,8 @@ const nameOf = (id: string) => TRANSITIONS.find((t) => t.id === id)?.name ?? id,
 const list = (v: string[]) => (v.length > 1 ? `${v.slice(0, -1).join(', ')} and ${v[v.length - 1]}` : v[0] ?? '');
 const tally = (v: string[]) => { const m = new Map<string, number>(); for (const x of v) m.set(x, (m.get(x) ?? 0) + 1); return [...m].sort((a, b) => b[1] - a[1]); };
 
+/** A lesson that was used, as a person would say it. */
+const saidOf = (x: string) => { const [k, a, b] = x.split(':'); return k === 'cut' && b !== undefined ? `${b ? nameOf(b) : 'a plain cut'} in place of ${a ? nameOf(a) : 'a plain cut'}` : x; };
 /** What the study found, in words a person would use. */
 export const findings = (s: Study, t: Template): { icon: string; text: string }[] => {
   const out: { icon: string; text: string }[] = [], real = s.shots.filter((q) => !q.solid && q.same === undefined), cuts = s.shots.slice(1).filter((q) => q.same === undefined), layers = s.layers ?? [];
@@ -35,6 +37,7 @@ export const findings = (s: Study, t: Template): { icon: string; text: string }[
   const looks = tally([...s.shots, ...layers].flatMap((q) => [q.effect, q.look && 'mono']).concat((s.spans ?? []).map((x) => x.effect)).filter((x): x is string => !!x)).map(([id, n]) => `${id === 'mono' ? 'Black and white' : fxName(id)}${n > 1 ? ` × ${n}` : ''}`); if (looks.length) out.push({ icon: 'effects', text: `Looks: ${list(looks)}` });
   const f = FILTERS.find((x) => x.id === t.filter); out.push({ icon: 'filters', text: f ? `Colours close to our filter ${f.name}` : Object.values(t.adjust).some(Boolean) ? 'A light colour change' : 'Natural colours' });
   if (t.texts?.length) out.push({ icon: 'text', text: s.texts ? `${many(t.texts.length, 'text')}, with style and movement: ${list(t.texts.slice(0, 3).map((w) => `“${w.text.replace(/\s+/g, ' ').slice(0, 24)}”`))}${t.texts.length > 3 ? ' and more' : ''}` : `Words in ${many(t.texts.length, 'place')}, ready for yours` });
+  if (s.learned?.length) out.push({ icon: 'check', text: `From your earlier corrections: ${list(s.learned.slice(0, 4).map(saidOf))}${s.learned.length > 4 ? ' and more' : ''}` });
   if (s.bars?.kind === 'color') out.push({ icon: 'crop', text: 'Bars along the edges' }); if (s.bars?.kind === 'blur') out.push({ icon: 'background', text: 'A blurred frame round the picture' });
   return out;
 };

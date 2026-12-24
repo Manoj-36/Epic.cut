@@ -139,6 +139,7 @@ export interface Clip {
   trans: { id: string; dur: number; blur?: number } | null; // transition from the previous main-track clip; blur: motion blur of the change itself, 0 to 1
   kf: Partial<Record<KfProp, Key[]>>;
   text?: TextStyle;
+  read?: { of: string; id: string; text?: string; font?: string; trans?: string }; // what a study read (of: which study, id: the clip it was made for), so that a correction can be told from it
   caption?: boolean; // made in the captions panel, so all captions can be styled together
   words?: Word[]; // when each word of the text is spoken, in seconds from the clip's start; read them with wordsOf()
   sticker?: string; // emoji, or "shape:<name>:<colour>"

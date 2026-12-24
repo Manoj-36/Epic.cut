@@ -12,7 +12,8 @@ import { AudioSampleSink, type EncodedPacket } from 'mediabunny';
 import { type Study, beatShare } from '../core/template.ts';
 import type { FoundText } from '../ai/text/types.ts';
 import { cards } from './cards.ts';
-import { Strokes } from './strokes.ts';
+import { type Lesson, applyLessons } from '../core/learned.ts';
+import { Strokes, joinStrokes } from './strokes.ts';
 import { moreOf } from '../ai/text/more.ts';
 
 export const STUDY_MAX = 180; // seconds; longer videos are studied up to here
@@ -70,7 +71,7 @@ export const walk = async (m: Media, end: number, each: (f: VideoFrame, t: numbe
   } finally { if (dec.state !== 'closed') dec.close(); }
 };
 
-const studied = async (m: Media, base: string, progress: (v: number) => void, cancelled: () => boolean, open: { close(): void }[]): Promise<Study> => {
+const studied = async (m: Media, base: string, progress: (v: number) => void, cancelled: () => boolean, open: { close(): void }[], lessons: Lesson[]): Promise<Study> => {
   if (!m.packets) throw new Error('Choose a video to study.');
   const { duration, rotation, width, height } = m.info, dur = Math.min(duration, STUDY_MAX);
   if (dur < 1) throw new Error('This video is too short to study.');
@@ -83,12 +84,12 @@ const studied = async (m: Media, base: string, progress: (v: number) => void, ca
   const bars = barsOf(looks);
   progress(0.04);
 
-  const more = moreOf(m), text = await import('../ai/text/index.ts').then((r) => new r.TextStudy({ width, height, duration: dur, fps: m.info.fps, base, more }), () => null); open.push(more); if (text) open.push(text);
+  const more = moreOf(m), text = await import('../ai/text/index.ts').then((r) => new r.TextStudy({ width, height, duration: dur, fps: m.info.fps, base, more, own: lessons.filter((l) => l.on && l.kind === 'word').map((l) => l.to) }), () => null); open.push(more); if (text) open.push(text);
   const wide = width * (1 - 2 * bars.left), high = height * (1 - 2 * bars.top), z = smallSize(wide / high), bh = Math.max(64, Math.round((BIG * high) / wide / 2) * 2), th = Math.max(64, Math.round((BIG * height) / width / 2) * 2);
   const f: Moment[] = [], big: Big[] = [], ds: Detail[] = [], step = 1 / 31;
   const small = new Sheet(z.w, z.h, 1, 12, (d, t) => f.push(moment(d, z, t, f[f.length - 1]))), large = new Sheet(BIG, bh, 1, 1, (d, t) => { big.push(bigOf(greys(d, BIG, bh), BIG, bh, t)); }), words = text ? null : new Sheet(D, D, 4, 2, (d, t) => ds.push({ t, g: greys(d, D, D) }));
   const page = text ? new OffscreenCanvas(BIG, th) : null, px = page?.getContext('2d', { alpha: false, willReadFrequently: true });
-  const pen = new Strokes(width, height), penPage = new OffscreenCanvas(pen.w, pen.h).getContext('2d', { alpha: false, willReadFrequently: true })!;
+  const pens = [320, 480].map((long) => { const pen = new Strokes(width, height, long); const page = new OffscreenCanvas(pen.w, pen.h).getContext('2d', { alpha: false, willReadFrequently: true })!; page.imageSmoothingQuality = 'medium'; /* thin lines fall between the points otherwise */ return { pen, page }; });
   let next = -1, nextBig = -1, nextWords = -1, told = 0;
   await walk(m, dur, (img, t) => {
     if (t >= next) {
@@ -98,7 +99,7 @@ const studied = async (m: Media, base: string, progress: (v: number) => void, ca
       if (words && t >= nextWords) { nextWords = t + 0.19; words.add(img, rotation, t, NONE); }
     }
     if (text && page && text.wants(t)) { put(px!, img, rotation, 0, 0, BIG, th, NONE); text.push(page, t); }
-    if (t >= pen.next) { put(penPage, img, rotation, 0, 0, pen.w, pen.h, NONE); pen.push(penPage.getImageData(0, 0, pen.w, pen.h).data, t); }
+    for (const { pen, page: q } of pens) if (t >= pen.next) { put(q, img, rotation, 0, 0, pen.w, pen.h, NONE); pen.push(q.getImageData(0, 0, pen.w, pen.h).data, t); }
     if (t - told > 0.4) { told = t; progress(0.04 + (t / dur) * (text ? 0.56 : 0.74)); }
   }, cancelled);
   small.read(); words?.read();
@@ -126,13 +127,14 @@ const studied = async (m: Media, base: string, progress: (v: number) => void, ca
   // Large words that come and go look like small pictures laid on top, until they have been read.
   if (texts?.length && o.layers) o.layers = o.layers.filter((l) => { const x0 = l.box.x - l.box.w / 2, y0 = l.box.y - l.box.h / 2, a = l.box.w * l.box.h; return !texts!.some((w) => { const u = Math.min(x0 + l.box.w, w.x + w.w / 2) - Math.max(x0, w.x - w.w / 2), v = Math.min(y0 + l.box.h, w.y + w.h / 2) - Math.max(y0, w.y - w.h / 2); return u > 0 && v > 0 && u * v > a * 0.45 && Math.min(w.end, l.start + l.dur) - Math.max(w.start, l.start) > Math.min(0.5, l.dur * 0.5); }); });
   if (text && texts) { const n = cards(o.shots, f, z, texts); o.notes = [...(o.notes ?? []), ...(n ? [`${n === 1 ? 'A coloured card' : `${n} coloured cards`} came back in one plain colour, without the texture.`] : []), ...text.notes]; }
-  const strokes = pen.find(joins.map((j) => j.at), texts ?? [], dur);
+  const [thick, thin] = pens.map(({ pen }) => pen.find(joins.map((j) => j.at), texts ?? [], dur)), strokes = joinStrokes(thick, thin);
   const all = { ...o, ...(strokes.length ? { strokes } : {}), full: duration, bpm, beats, ...(texts ? { texts } : { words: wordsOf(ds, joins, width / height) }) };
   progress(1);
-  return { ...all, beatLock: beatShare(all) };
+  // The person's own corrections come last. What was seen stays noted beside them.
+  const known = await text?.words().catch(() => null); return applyLessons({ ...all, beatLock: beatShare(all) }, lessons, (w) => known?.has(w) ?? true);
 };
-export const studyVideo = async (m: Media, base: string, progress: (v: number) => void, cancelled: () => boolean): Promise<Study> => {
-  const open: { close(): void }[] = []; try { return await studied(m, base, progress, cancelled, open); } finally { for (const o of open) o.close(); }
+export const studyVideo = async (m: Media, base: string, progress: (v: number) => void, cancelled: () => boolean, lessons: Lesson[] = []): Promise<Study> => {
+  const open: { close(): void }[] = []; try { return await studied(m, base, progress, cancelled, open, lessons); } finally { for (const o of open) o.close(); }
 };
 
 export interface Scan { t: number[]; sharp: number[]; motion: number[]; luma: number[]; people: number[]; cx: number[]; cy: number[] }

@@ -8,12 +8,14 @@ The rule for every feature: tested on one of the owner's own videos, **90% is th
 
 | Feature | Score | Measured on | Try this |
 | --- | --- | --- | --- |
-| Template from a video, reel 2, all parts | **64** (59 before) | reel 2, hand-checked list ([how](template-score.md)) | Make a template from a clip with many quick words and count the missing ones |
-| Its text: timing 58, place 63, look 63, words 64 | **58 to 64** | reel 2 | Open All texts and compare with the video |
-| Its drawn circles and underlines | **50** | reel 2 | Look whether each drawn line comes back |
+| Template from a video, reel 2, all parts | **78.2** without the comparison picture by picture (76.8 before, 59 on 23 December in the morning) | reel 2, hand-checked list ([how](template-score.md)) | Make a template from a clip with many quick words and count the missing ones |
+| Its text: timing 67, place 70, look 73, words 75 | **67 to 75** | reel 2; on [practice videos](practice-videos.md) it never learned from: 85, 86, 81, 94 | Open All texts and compare with the video |
+| Its drawn circles and underlines | **52** before the last change (20 on practice videos it never learned from, 0 before) | reel 2 | Look whether each drawn line comes back |
+| Custom point on both ends of the stick | **0**: lost within a second or two | his clip | Use Object on the stick instead, then Lower end |
+| Ends of the stick, through Object | lower end **77** (within 48 of 720 points), top above the hand **42**: behind the arm the seen part counts | his clip, 33 checked moments | Mark the stick with Object, attach something to Lower end |
 | Captions, Tamil | **61** | recorded speech, not his video: share of words without any mistake | Speak ten sentences and count wrong words |
 | Captions, Telugu | **71** | the same | the same |
-| Captions, Kannada | **78** | the same (letters: 96) | the same. First in line of the captions |
+| Captions, Kannada | **78** | the same (letters: 96) | the same. First in line of the captions. His target from 23 December: above 98, also on outdoor phone sound, where it fails today |
 | Captions, Malayalam | **78** | the same | the same |
 | Captions, Hindi | **79** | the same | the same |
 | Template from a video, reel 1: look of the text 80, timing 83, place 87, picture by picture 89 | **80 to 89** | reel 1 | The fastest cuts lose their blur; one cut at 4.0 s is missing |
@@ -23,6 +25,7 @@ The rule for every feature: tested on one of the owner's own videos, **90% is th
 | Feature | Score | Measured on | Try this |
 | --- | --- | --- | --- |
 | Template from a video, reel 1, all parts | **90.1** | reel 1. It was also tuned on this reel, so a new one will do worse | |
+| Custom point, ten spots | **93**: 102 of 110 moments right: on the spot, or hidden while it was covered or out of the picture | his clip: two hill tops, neck, ear, three rocks, a stone, two plants; 11 moments of each looked at by eye. Moving limbs do worse: elbow 6 of 11, shoe and left hand seldom | Tap a corner of something, let it leave the picture and come back |
 | Captions, English | **91** | recorded speech, not his video | |
 | Cuts found | **94.5 and 96.8** | reel 1 and reel 2 | |
 | Transitions found | **96.4 and 93.8** | reel 1 and reel 2 | |
@@ -34,9 +37,9 @@ Works in our own tests, but not scored on his videos. Counts as not done.
 
 | Feature | What is known | Try this |
 | --- | --- | --- |
-| Follow a thing | 4 to 22 pixels off on drawn test videos; can drift onto something alike | Let a sticker follow the stick or the cap |
-| Follow a face, a body | 1.7 and 5.4 pixels off on moved pictures of one person | Side view, hands in front of the face |
-| Follow hands | not built | |
+| Follow a thing | On his hiking clip, 40 checked moments, before and after the outline model: head 35% to 92.5%, left hand 31% to 77%, middle of the trunk 25% to 72.5%, stick 21% to 60.6%, and on the evening of 23 December **90.9%** with the finder for straight things (typical distance 3 points of 720; the same clip was used to tune it), right hand holding the stick 7% to 4% (lost early, not found again: use Hands). Weak devices still use the old way | Let a sticker follow the stick or the cap |
+| Follow a face, a body | Same clip, Body: head 100%, middle 97.5%, hands 83% and 56% (use Hands). Face: 1.7 pixels off on moved pictures of one person; no face test on filmed people yet | Side view, hands in front of the face |
+| Follow hands | Same clip: left hand 97.1% (35 moments), right hand 96.3% (27). Filmed signing hands, some before a face: 100% and 100%, a dim, blurred one 85%. Fingertips 89 to 100%, few checks (23). 120 photos of people: 93% of 147 hands | Two hands that touch, gloves, very quick waving |
 | Quick background removal, people only | the rougher tool he saw first | Use only when in a hurry |
 | Playback and export | even on the test computer; speed on a phone unknown | Play a 1080p project with three layers |
 | Keyframes, speed curves, motion blur | tests pass | Move a text with an easing curve |

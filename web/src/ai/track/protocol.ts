@@ -6,7 +6,7 @@ import type { Found, Mark, What } from '../../core/follow.ts';
 
 export interface Footage { id: string; file: Blob; info: Asset }
 /** How hard to work: every n-th picture, and the longer side of the copy that is looked at. */
-export interface Effort { every: number; side: number }
+export interface Effort { every: number; side: number; looks?: number } // looks: how often a second an object's outline is looked for; 0 or nothing: only the light tracker
 /** How large the model sees the part of the picture around the object. 0: the worker chooses, by picture or clip and by how fast this device is. */
 export type CutSize = 0 | 512 | 768 | 1024;
 /** What did the work, for the small print. */
@@ -18,6 +18,7 @@ export type ToTrack =
   | { type: 'find'; id: number; from: Footage; what: What; t: number; side: number }
   | { type: 'track'; id: number; from: Footage; what: What; a: number; b: number; cuts: number[]; marks: Mark[]; effort: Effort }
   | { type: 'suggest'; id: number; from: Footage; t: number }
+  | { type: 'spot'; id: number; from: Footage; t: number; x: number; y: number }
   | { type: 'peek'; id: number; from: Footage; at: Taps; size: CutSize; prior?: Prior }
   // marks: the first says what the thing is, the others correct what was followed up to them. every: look at each n-th
   // picture, 0 for as many as this device has time for. keepBefore: only the mark at t is new, the rest comes from this outline.
@@ -25,6 +26,7 @@ export type ToTrack =
 export type FromTrack =
   | { type: 'stage'; id: number; stage: 'fetch' | 'open' | 'track'; done: number; total: number; ms?: number } // ms: measured time per picture
   | { type: 'found'; id: number; boxes: [number, number, number, number][] }
+  | { type: 'spotted'; id: number; grip: number; better: [number, number] | null } // grip: under 1 there is too little to hold on to
   | { type: 'done'; id: number; found: Found; ms: number }
   | { type: 'suggested'; id: number; box: [number, number, number, number] | null; taps: Tap[] }
   | { type: 'peeked'; id: number; w: number; h: number; rect: [number, number, number, number]; cells: Uint8Array; share: number; ran: Ran } // cells: 0 to 255, w by h of them over rect; share: part of the picture that is kept

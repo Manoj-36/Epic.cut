@@ -5,16 +5,18 @@ import { type Clip, type Key, type KfProp, type Project, type Asset, assetOf, cl
 import { fitted, pose } from './geometry.ts';
 import * as ops from './ops.ts';
 
-export type What = 'face' | 'body' | 'object';
+export type What = 'face' | 'body' | 'hands' | 'object' | 'point';
+/** Things that nobody can look for: they are pointed at by hand, once in every shot. */
+export const byHand = (w: What) => w === 'object' || w === 'point';
 export const FACE_PARTS = ['face', 'eyes', 'forehead', 'mouth'] as const;
 /** Middle, width, height and turn (radians, clockwise), in pixels of the upright picture. */
 export type Spot = [x: number, y: number, w: number, h: number, r: number];
 /** A place pointed out by hand, at a moment of the file. */
-export interface Mark { t: number; box: [number, number, number, number] }
-/** One face, body or object through one shot. `from` is the sample its lists begin at. */
-export interface Person { shot: number; from: number; parts: Record<string, (Spot | null)[]> }
+export interface Mark { t: number; box: [number, number, number, number]; two?: [number, number] } // for a point the middle of the box counts; two: a second point
+/** One face, body, hand or object through one shot. `from` is the sample its lists begin at. `side`: which of a person's own hands it is. */
+export interface Person { shot: number; from: number; side?: 'left' | 'right'; parts: Record<string, (Spot | null)[]> }
 /** `t`: moments looked at, in seconds of the file. `shots`: the sample each shot begins at. `crowds`: shots with several bodies, of which the clearest was taken. `weak`: samples where two looks at an object did not agree. */
-export interface Found { what: What; t: number[]; shots: number[]; people: Person[]; crowds?: number[]; weak?: number[] }
+export interface Found { what: What; t: number[]; shots: number[]; people: Person[]; crowds?: number[]; weak?: number[]; pair?: boolean } // pair: two points, which also tell size and turn
 /** One place through the whole clip. */
 export interface Path { t: number[]; shots: number[]; s: (Spot | null)[] }
 /** Kept on a clip that follows something, so that it can be done again from a moment on. `off`: its place, size and turn against what it follows. */
@@ -22,7 +24,7 @@ export interface Follow { asset: string; what: What; part: string; size: boolean
 
 const shotOf = (f: Found, i: number) => { let k = 0; while (k + 1 < f.shots.length && f.shots[k + 1] <= i) k++; return k; };
 export const nearest = (t: number[], at: number) => { let lo = 0, hi = t.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (t[m] < at) lo = m + 1; else hi = m; } return lo > 0 && at - t[lo - 1] < t[lo] - at ? lo - 1 : lo; };
-const main = (p: Person) => p.parts.face ?? p.parts.body ?? p.parts.object ?? Object.values(p.parts)[0];
+const main = (p: Person) => p.parts.face ?? p.parts.body ?? p.parts.hand ?? p.parts.object ?? p.parts.point ?? Object.values(p.parts)[0];
 const count = (p: Person) => main(p).reduce((n, s) => n + (s ? 1 : 0), 0);
 const near = (p: Person, i: number) => { const l = main(p); for (let d = 0; d < l.length; d++) { const s = l[i - p.from - d] ?? l[i - p.from + d]; if (s) return s; } return null; };
 
@@ -38,22 +40,24 @@ export const choose = (f: Found, marks: Mark[]): { picks: Pick[]; unsure: number
     f.people.forEach((p, q) => { if (p.shot !== k) return; const s = near(p, i), d = s ? far(s, want) : Infinity; if (d < best) { best = d; n = q; } });
     if (n >= 0) { const had = inShot(k); if (had.at(-1)?.n !== n) picks.push({ n, from: had.length ? i : 0 }); const u = unsure.indexOf(k); if (u >= 0) unsure.splice(u, 1); }
   }
-  const fill = (k: number, like: Spot | null) => {
+  const fill = (k: number, like: Spot | null, side?: Person['side']) => {
     if (inShot(k).length) return;
-    const long = Math.max(0, ...f.people.filter((p) => p.shot === k).map(count)), here = f.people.map((p, n) => ({ p, n })).filter(({ p }) => p.shot === k && count(p) > long * 0.3);
+    const same = f.people.some((p) => p.shot === k && p.side === side) ? side : undefined, all = f.people.map((p, n) => ({ p, n })).filter(({ p }) => p.shot === k && (!same || p.side === same)), long = Math.max(0, ...all.map(({ p }) => count(p))), here = all.filter(({ p }) => count(p) > long * 0.3); // a left hand stays a left hand after a cut
     if (!here.length) return;
     if (here.length > 1) unsure.push(k);
     const width = (p: Person) => near(p, p.from)?.[2] ?? 0;
     picks.push({ n: (like ? here.sort((a, b) => far(near(a.p, a.p.from)!, like) - far(near(b.p, b.p.from)!, like)) : here.sort((a, b) => width(b.p) * count(b.p) - width(a.p) * count(a.p)))[0].n, from: 0 });
   };
-  if (f.what !== 'object') {
-    const n = f.shots.length, first = f.shots.findIndex((_, k) => inShot(k).length > 0), at = Math.max(0, first), like = (k: number) => { const q = inShot(k)[0]; return q ? near(f.people[q.n], f.people[q.n].from) : null; };
+  if (!byHand(f.what)) {
+    const n = f.shots.length, first = f.shots.findIndex((_, k) => inShot(k).length > 0), at = Math.max(0, first), who = (k: number) => { const q = inShot(k)[0]; return q ? f.people[q.n] : null; }, like = (k: number) => { const p = who(k); return p ? near(p, p.from) : null; };
     fill(at, null);
-    for (let k = at + 1; k < n; k++) fill(k, like(k - 1));
-    for (let k = at - 1; k >= 0; k--) fill(k, like(k + 1));
+    for (let k = at + 1; k < n; k++) fill(k, like(k - 1), who(k - 1)?.side);
+    for (let k = at - 1; k >= 0; k--) fill(k, like(k + 1), who(k + 1)?.side);
   }
   return { picks, unsure: [...new Set(unsure)].sort((a, b) => a - b) };
 };
+/** The left or the right hand of every shot, the one seen longest where there are several. */
+export const pickSide = (f: Found, side: Person['side']): Pick[] => f.shots.flatMap((_, k) => { const n = f.people.map((_, i) => i).filter((i) => f.people[i].shot === k && f.people[i].side === side).sort((a, b) => count(f.people[b]) - count(f.people[a]))[0]; return n === undefined ? [] : [{ n, from: 0 }]; });
 /** The chosen people of every shot as one line. */
 export const pathOf = (f: Found, picks: Pick[], part: string): Path => {
   const s: (Spot | null)[] = f.t.map(() => null);

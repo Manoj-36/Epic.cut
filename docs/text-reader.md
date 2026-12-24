@@ -27,6 +27,13 @@ more.close();
 
 New ways in or out, movements and fonts added to `core/catalog.ts` are tried by themselves; fonts also need a line in `LATIN` or `OTHER` in `style.ts`.
 
+10. **Quick words** (`quick` in `study.ts`, `glance.ts`). Stretches in which words fly by are read again ten times a second, every picture on its own; a line that has not changed since the last picture is not read twice. The readings are joined to words. A word lasts for as long as its letters can be followed in small grey pictures (`spot`), read or not. In these stretches the quick reading leads: words, place and times are its own, and only the kind of letters comes from the steps above. A word that comes up on the left of another one is a word of its own.
+    **Following single words** (`join.ts`). What was found in these pictures is not joined line by line but word by word: a word is carried on by its place and its letters, also into pictures in which it could not be read; words already known are taken out of a line that grows; readings vote letter by letter, and the older way's spaces win where the letters are the same. Words that come and go together become one text again at the end.
+    **Two finders.** Each of these pictures is searched by the small PP-OCRv4 finder at full width and by the PP-OCRv5 one at 0.62 of it. Where they differ both places are read and the better reading is kept. Only stretches where words really come and go get ten pictures a second; the calm ones get five, and small print is read in every third.
+11. **Small print** (`print.ts`). Long rows of tiny letters are found once more in a picture as sharp as the video, pulled apart sideways (1.25 and 1.6 times, narrow letters get lost otherwise), read at three moments and put to the vote letter by letter. Rows under each other become one text. Less than 72% known words: the whole paragraph is left out.
+
+Where no gap between letters was measured, `lexicon.ts` puts spaces by the words alone (`mywork`), but takes a short piece apart only if every part of it is a word, so names stay whole.
+
 Small print that cannot be read is left out, and `TextStudy.notes` says where. Words that travel, or that a camera move carries along, come back as one text with keyframes (`path`). A shot that is one colour with light texture becomes a plain colour (`engine/cards.ts`), so its words keep their ground.
 
 The word list is made by `node tests/text/english.mjs FOLDER` from the npm package `wordlist-english`.
@@ -39,6 +46,7 @@ The word list is made by `node tests/text/english.mjs FOLDER` from the npm packa
 
 - Letters in the same colour as the picture right behind them melt into it. The words are often still read, but font and size are then a guess.
 - Single letters and digits standing alone (`6`, `i`) are often missed: the finder needs a few letters.
+- Leaning hand-made words that overlap each other are found but not read.
 - Words lying in perspective, pressed very narrow behind a thing, or half covered by a person are mostly missed. A text that stood behind a person comes back in front.
 - Hand-drawn circles, underlines and curves are not rebuilt.
 - Grain and paper on coloured cards are not copied.
@@ -52,6 +60,7 @@ The word list is made by `node tests/text/english.mjs FOLDER` from the npm packa
 | Part | Licence | Used for | Size |
 | --- | --- | --- | --- |
 | `@gutenye/ocr-models` 1.4.2 (PP-OCRv4 detector and line reader, from PaddleOCR) | MIT package, models Apache-2.0 | finding, Latin letters | 4.7 MB, 10.8 MB |
+| PP-OCRv5 mobile detector, from `PaddlePaddle/PP-OCRv5_mobile_det_onnx` on Hugging Face, kept as `finder5.onnx` | Apache-2.0 | second finder, for quick and overlapping words | 4.8 MB |
 | SCOWL word list (sizes 10 to 35), by way of `wordlist-english` 1.2.1 | free licence of its own, kept in `src/ai/text/english.LICENCE.txt` | spaces and near misses in Latin letters | 67 KB packed |
 | `onnxruntime-web` 1.31 (one core, no shared memory) | MIT | runs the two nets; shared with captions | 14.8 MB |
 | `tesseract.js-core` 6.1 (SIMD, LSTM only) | Apache-2.0 | the Indian scripts | 2.9 MB |

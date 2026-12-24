@@ -96,7 +96,7 @@ export const start = async ({ url, device = 'high' }) => {
   const d = DEVICES[device];
   if (!d) throw new Error(`No device "${device}". Use ${Object.keys(DEVICES).join(', ')}.`);
   const front = await startFront(url);
-  const args = [...(process.env.EPIC_GPU ? ['--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader'] : []), '--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--mute-audio', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1', '--js-flags=--expose-gc', '--enable-precise-memory-info'];
+  const args = [...(process.env.EPIC_ARGS?.split(' ') ?? []), ...(process.env.EPIC_GPU ? ['--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader'] : []), '--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--mute-audio', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1', '--js-flags=--expose-gc', '--enable-precise-memory-info'];
   // Fewer cores slow the workers and the software GPU too, which CPU throttling alone does not.
   const cores = d.cores && d.cores < os.cpus().length ? `0-${d.cores - 1}` : null;
   let bin = CHROME;
@@ -112,7 +112,7 @@ export const open = async (env, { path: at = '', editor = true } = {}) => {
   const page = await ctx.newPage();
   const errors = [];
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warn') errors.push(m.text().slice(0, 500)); });
-  page.on('pageerror', (e) => errors.push(`page: ${String(e.stack ?? e).slice(0, 500)}`));
+  page.on('pageerror', (e) => errors.push(`page: ${String(e?.stack ?? e).slice(0, 500)}`));
   const outside = [];
   page.on('request', (q) => { const u = q.url(); if (!u.startsWith(front.url) && !/^(data|blob):/.test(u)) outside.push(u); });
   const seed = `(${prelude})(${JSON.stringify(d)});`;

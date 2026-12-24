@@ -5,6 +5,7 @@ import type { Asset } from '../../../core/model.ts';
 import { type Study, type Template, applyTemplate, templateFrom } from '../../../core/template.ts';
 import { cubeOf } from '../../../core/carry.ts';
 import { reelOf } from '../../../core/reel.ts';
+import { lessons } from './lessons.ts';
 import { createProject } from '../../home/storage.ts';
 import { isPhone } from '../../phone.ts';
 import { appBase } from '../../player.ts';
@@ -52,10 +53,10 @@ const bare = (n: string) => { const s = n.replace(/\.\w{2,4}$/, ''); return !s |
 /** A file from the device. It is not added to the project. */
 export const studyFile = (f: File) => {
   if (f.type && !f.type.startsWith('video/')) { put({ step: 'stopped', title: 'That is not a video', text: 'Choose the finished video whose edit you like.', pick: true }); return; }
-  void study(bare(f.name), (p) => player.remote.call<Study>('studyFile', [f, f.name, appBase()], p as never));
+  void study(bare(f.name), (p) => player.remote.call<Study>('studyFile', [f, f.name, appBase(), lessons()], p as never));
 };
 /** A video that is already in the project. */
-export const studyAsset = (a: Asset) => void study(bare(a.name), (p) => player.remote.call<Study>('study', [a.id, appBase()], p as never));
+export const studyAsset = (a: Asset) => void study(bare(a.name), (p) => player.remote.call<Study>('study', [a.id, appBase(), lessons()], p as never));
 
 // ---------- links ----------
 
