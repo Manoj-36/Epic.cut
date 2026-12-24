@@ -1,0 +1,109 @@
+[
+ {
+  "id": "99-phone/closeAndOpen",
+  "device": "android-cheap-z",
+  "checks": [
+   {
+    "name": "the preview shows after a reload",
+    "ok": true,
+    "detail": 2938
+   },
+   {
+    "name": "everything is there after a reload",
+    "ok": true,
+    "detail": {
+     "id": "pmy1325tb2dpmv",
+     "have": [
+      true,
+      true,
+      true
+     ],
+     "gone": false
+    }
+   },
+   {
+    "name": "the preview shows after closing the browser and opening it again",
+    "ok": true,
+    "detail": 1951
+   },
+   {
+    "name": "everything is there after closing the browser and opening it again",
+    "ok": false,
+    "detail": {
+     "id": "pmy1325tb2dpmv",
+     "have": [
+      true,
+      false,
+      false
+     ],
+     "gone": false
+    }
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms until the preview shows after a reload": 2938,
+   "remembered before closing": {
+    "open": "pmy1325tb2dpmv",
+    "opening": null
+   },
+   "remembered after closing": {
+    "open": "pmy1325tb2dpmv",
+    "opening": null
+   },
+   "first thing after opening again": [
+    "editor",
+    []
+   ],
+   "ms until the preview shows after closing the browser and opening it again": 1951
+  },
+  "state": "FAIL",
+  "console": [],
+  "seconds": 68.088
+ },
+ {
+  "id": "99-phone/exportIt",
+  "device": "android-cheap-z",
+  "checks": [
+   {
+    "name": "H.264 where the phone can write it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a whole video with sound comes out",
+    "ok": true,
+    "detail": [
+     [
+      "vp9",
+      "60"
+     ],
+     [
+      "aac",
+      "92"
+     ]
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "told about the format": {
+    "codec": "vp9",
+    "toasts": []
+   },
+   "ms for 2 s": 45307,
+   "kind of picture": "vp9"
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 65.223
+ }
+]
