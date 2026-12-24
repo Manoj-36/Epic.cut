@@ -144,7 +144,7 @@ export const standing = (id: string, t: number, lag: number, i: number, z: numbe
     case 'p-rope': { const x = (side / Math.max(0.5, half)) * 1.35, u = Math.sin(t * 3.1); q.dy = Math.cos(x) * u * 0.5 * z - 0.05; q.rot = (-Math.sin(x) * 1.35 * u * 0.5 * z) / Math.max(1, half); break; }
     case 'p-outline': { const d = (((t * 0.45 - lag * 0.5) % 1.6) + 1.6) % 1.6; q.fill = d < 0.7 ? -clamp(Math.abs(d - 0.35) / 0.35 * 2 - 0.9, 0, 1) || 0 : 1; if (q.fill === -1) q.fill = 1; break; }
     case 'p-echo': q.stack = (0.42 + 0.34 * Math.sin(t * 1.9 - 1)) * Math.min(1.4, z); q.faint = 0.85; break;
-    case 'p-under': q.cut = Array.from({ length: 9 }, (_, j) => Math.sin(j * 0.95 - t * 3.6 + lag * 5) * 0.075 * z * (0.5 + j / 10)); break;
+    case 'p-under': q.cut = Array.from({ length: 26 }, (_, j) => Math.sin(j * 0.33 - t * 3.6 + lag * 5) * 0.075 * z * (0.5 + j / 29)); break;
     case 'p-sundial': { const a = t * 0.85 - 0.6; q.cast = [Math.cos(a) * 0.62 * z, Math.sin(a) * 0.5 * z]; break; }
     case 'p-shiver': { const n = Math.floor(t * 14) + i * 31; q.dx = (luck(n, 11) - 0.5) * 0.07 * z; q.dy = (luck(n, 12) - 0.5) * 0.07 * z; q.rot = (luck(n, 13) - 0.5) * 0.12 * z; break; }
   }

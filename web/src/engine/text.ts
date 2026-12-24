@@ -220,7 +220,7 @@ export const drawText = (ctx: Ctx, L: TextLayout, st: TextStyle, clip: Clip, p: 
       if (pass && light > 0.01) { ctx.globalAlpha = alpha * light; ctx.fillStyle = '#ffffff'; ctx.fillText(text, x + ex, y + ey); }
     };
     const cast = m2?.cast;
-    if (cast && (cast[0] || cast[1]) && !pass) { ctx.fillStyle = st.shadowColor; for (let j = 16; j > 0; j--) { ctx.globalAlpha = a * (0.05 + 0.28 * (1 - j / 17)); ctx.fillText(text, x + (cast[0] * em * j) / 16, y + (cast[1] * em * j) / 16); } }
+    if (cast && (cast[0] || cast[1]) && !pass) { ctx.fillStyle = st.shadowColor; for (let j = 30; j > 0; j--) { ctx.globalAlpha = a * (0.012 + 0.15 * (1 - j / 31) ** 1.4); ctx.fillText(text, x + (cast[0] * em * j) / 30, y + (cast[1] * em * j) / 30); } }
     const stack = m1?.stack ? m1 : m2?.stack ? m2 : null;
     if (stack && !pass) for (let j = L.lines.length > 2 ? 1 : 4 - L.lines.length; j > 0; j--) for (const d of [-1, 1]) { ctx.globalAlpha = a * stack.faint * (0.95 - j * 0.24); ctx.strokeStyle = clear ? st.strokeColor : color; ctx.lineWidth = Math.max(1, em * 0.02); ctx.strokeText(text, x, y + d * j * stack.stack * em * L.lines.length); }
     if (m1 && m1.split > 0.01) for (const [d, tone] of [[-1, '#ff2d55'], [1, '#12d6ff']] as const) if (pass) { ctx.globalAlpha = a * 0.85; ctx.fillStyle = tone; ctx.fillText(text, x + d * m1.split * em, y); }
@@ -228,7 +228,7 @@ export const drawText = (ctx: Ctx, L: TextLayout, st: TextStyle, clip: Clip, p: 
     if (cut) {
       // Level slices, each a little to the side.
       const tall = Math.max(L.tall, em * 1.3), top = line.y - tall / 2, h = tall / cut.length;
-      cut.forEach((d, j) => { ctx.save(); ctx.beginPath(); ctx.rect(-1e4, j ? top + j * h : -1e4, 2e4, (j ? 0 : top + 1e4) + (j === cut.length - 1 ? 1e4 : h)); ctx.clip(); show(a, d * em, 0); ctx.restore(); });
+      cut.forEach((d, j) => { ctx.save(); ctx.beginPath(); ctx.rect(-1e4, j ? top + j * h : -1e4, 2e4, (j ? 0 : top + 1e4) + (j === cut.length - 1 ? 1e4 : h + em * 0.006)); ctx.clip(); show(a, d * em, 0); ctx.restore(); });
     } else if (m1 && m1.haze > 0.012) {
       // Soft edges from faint copies all around: canvas filters are missing in some browsers.
       const at: [number, number, number][] = [[0, 0, 0.22]]; for (let i = 0; i < 12; i++) { const t = (i / 12) * Math.PI * 2, d = i % 2 ? 1 : 0.55; at.push([Math.cos(t) * d, Math.sin(t) * d, 0.13]); }

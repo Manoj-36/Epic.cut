@@ -31,6 +31,10 @@ The rule for every feature: tested on one of the owner's own videos, **90% is th
 | Cuts found | **94.5 and 96.8** | reel 1 and reel 2 | |
 | Transitions found | **96.4 and 93.8** | reel 1 and reel 2 | |
 | Cut out: outline right within 3 pixels | **96** | his clip, 11 pictures checked by hand; model run outside the browser | Arms out, stick, legs crossing. The stick's thin end fades for a moment |
+| New effects, first batch (24 December) | **100**: 18 of 18 pass all six points of [the rule](looks.md#the-second-batch-and-how-it-is-scored) | made-up projects with public test pictures, **not his videos**; Chrome as a strong device, a weak one and an iPhone | Tell which look cheap |
+| New transitions, first batch | **94**: 16 of 17. Below: Morph, whose middle is a muddle when the two pictures have nothing in common | the same | Morph between two faces, then between two unlike pictures |
+| New picture animations, first batch | **100**: 15 of 15 | the same | |
+| New text animations, first batch | **93**: 13 of 14. Below: Echo rows, whose outlines run through the words for a moment | the same | |
 
 ## No score yet
 
