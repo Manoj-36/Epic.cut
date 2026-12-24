@@ -1,4 +1,5 @@
 // Every look the catalogue offers, drawn for real: must not raise a WebGL error, come out blank or change nothing.
+import * as wear from '../../../src/core/wear.ts';
 import { add, catalog, imp, load as put_, model, project, put } from '../build.mjs';
 // A small preview keeps the software GPU from drowning in work that is not being tested.
 const load = async (t, p) => { await t.ev(() => epic.player.resize(120, 120)); await put_(t, p); };
@@ -29,7 +30,9 @@ const transitions = async (t, list) => {
     t.check(`${list.length} transitions`, !bad.length, bad); await clean(t, 'transitions');
   };
 /** Smooths faces only, and the test video has none: 35-grading looks at it on a portrait. */
-const shown = catalog.EFFECTS.filter((e) => e.id !== 'smoothskin');
+/** What sits on somebody shows nothing on a clip without anybody: 36-worn and 41-staged look at those. Changing ground is one plain colour by design: 38-frames. Linked details looks for things to link, and the chart has none: 41-staged. */
+const alone = (e) => !wear.needOf(e.id) && !['colourground', 'detailloops'].includes(e.id);
+const shown = catalog.EFFECTS.filter((e) => e.id !== 'smoothskin' && alone(e));
 const first = (p) => model.mainTrack(p).clips[0];
 /** Some effects come and go, so one that shows nothing gets two more chances at other moments. */
 const patient = async (t, p, list) => { let bad = await sweep(t, p, list, 1.234); for (const at of [0.61, 2.07, 2.54]) { const again = bad.filter((b) => /looks the same/.test(b)).map((b) => b.split(':')[0]); if (!again.length) break; bad = [...bad.filter((b) => !/looks the same/.test(b)), ...await sweep(t, p, list.filter(([id]) => again.includes(id)), at)]; } return bad; };
@@ -37,7 +40,7 @@ const patient = async (t, p, list) => { let bad = await sweep(t, p, list, 1.234)
 const parts = (name, list, n, run) => Object.fromEntries(Array.from({ length: Math.ceil(list.length / n) }, (_, i) => [`${name}${i + 1}`, (t) => run(t, list.slice(i * n, i * n + n))]));
 export default {
   ...parts('effects', shown, 25, async (t, list) => { const { p } = await setup(t); const bad = await patient(t, p, list.map((e) => [e.id, (q) => Object.assign(first(q), { effect: e.id, effectAmount: 0.7 })])); t.check(`${list.length} effects draw`, !bad.length, bad); await clean(t, 'effects'); }),
-  ...parts('effectsFull', catalog.EFFECTS, 50, async (t, list) => { const { p } = await setup(t); const bad = (await sweep(t, p, list.map((e) => [e.id, (q) => Object.assign(first(q), { effect: e.id, effectAmount: 1 })]), 0.77, { same: 0 })).filter((b) => !/^(blackout|riser):/.test(b)); /* these two are fades to black: full is meant to be black */ t.check('none goes blank at full strength', !bad.length, bad); }),
+  ...parts('effectsFull', catalog.EFFECTS.filter(alone), 50, async (t, list) => { const { p } = await setup(t); const bad = (await sweep(t, p, list.map((e) => [e.id, (q) => Object.assign(first(q), { effect: e.id, effectAmount: 1 })]), 0.77, { same: 0 })).filter((b) => !/^(blackout|riser):/.test(b)); /* these two are fades to black: full is meant to be black */ t.check('none goes blank at full strength', !bad.length, bad); }),
   ...parts('effectLayers', shown, 40, async (t, list) => { const { p } = await setup(t); const bad = await patient(t, p, list.map((e) => [e.id, (q) => add(q, 'fx', { start: 0, dur: 3, effect: e.id, effectAmount: 0.7 })])); t.check('all work as a layer over the whole picture', !bad.length, bad); }),
   async stackedLayers(t) { const { p } = await setup(t); for (let i = 0; i < 5; i++) add(p, 'fx', { start: 0, dur: 3, effect: catalog.EFFECTS[i * 3].id, effectAmount: 0.4, filter: 'noir' }); await load(t, p); const s = await t.ev(() => T.look(1, 160, 90)); t.check('five stacked layers still draw', s.sd > 3, s); await clean(t, 'layers'); },
   async filters(t) {

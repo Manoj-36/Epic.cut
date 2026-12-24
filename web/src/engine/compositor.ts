@@ -30,7 +30,7 @@ interface Cut { t: WebGLTexture; box: [number, number, number, number] } // box:
 /** What an effect on somebody reads besides the picture, see WORN_HEAD in shaders.worn.ts. */
 /** Where a clip lies on the canvas: the matrix, and left, top, width and height in points. */
 interface Onto2 { m: Float32Array; at: number[] }
-const STAGED = new Set(STAGE_FX), ease = (v: number) => { const x = clamp(v, 0, 1); return x * x * (3 - 2 * x); };
+const STAGED = new Set(STAGE_FX), NOTES = new Set(['detailboxes', 'detailloops']), ease = (v: number) => { const x = clamp(v, 0, 1); return x * x * (3 - 2 * x); };
 interface Rider { man?: Tex; fig?: number; was?: Tex; wc?: number[]; past?: Tex; ring?: Tex; cells?: number[]; eye?: number[]; er?: number; face?: number[]; turn?: number; on?: number; who?: number[]; side?: number; bb?: Box; trail?: Float32Array; box?: number[]; sparks?: ReturnType<typeof sparks> }
 interface Prog { p: WebGLProgram; u: Record<string, WebGLUniformLocation | null> }
 interface Coming { p: WebGLProgram; parts: WebGLShader[] }
@@ -879,7 +879,7 @@ export class Compositor {
     if (fx || extra) {
       // Effects work on the upright, cropped picture at the size it will be shown.
       const s = Math.min(1, 1920 / Math.max(w * po.sx, h * po.sy));
-      const pw = Math.max(2, Math.round(Math.abs(w * po.sx * s))), ph = Math.max(2, Math.round(Math.abs(h * po.sy * s))), low = STAGED.has(c.effect) || c.effect.startsWith('detail') || c.effect === 'dragshutter';
+      const pw = Math.max(2, Math.round(Math.abs(w * po.sx * s))), ph = Math.max(2, Math.round(Math.abs(h * po.sy * s))), low = STAGED.has(c.effect) || NOTES.has(c.effect) || c.effect === 'dragshutter';
       const bare = { ...c, adjust: ZERO, grade: undefined, blend: 'normal' as const, filter: '', mask: { ...c.mask, shape: 'none' as const } };
       // Some effects cover the clip altogether, and some clips lie as they are already: neither needs a copy made ready first. What fills its place point for point with nothing left to do is drawn onto the canvas at once.
       const asis = low && !cut && !rotation && !pic.more?.length && !c.flipH && !c.flipV && !c.chroma.on && !c.crop.l && !c.crop.t && !c.crop.r && !c.crop.b && tex.w === pw && tex.h === ph, under = COVERS.has(c.effect) && c.effectAmount >= 0.5 && !!line;
@@ -904,7 +904,7 @@ export class Compositor {
         } else if (PASTS[c.effect] && c.kind === 'video' && !c.still) on = this.lately(c, tex, t);
         else if (need && c.worn) on = this.spots(c, c.worn, c.effect, t, at, f.w, f.h);
         if (only) return;
-        const notes = c.effect.startsWith('detail'), v = alone && (notes || (under && !!on?.bb) || (c.effect === 'closeupbox' || c.effect === 'whitefigure' ? c.effectAmount >= 0.5 && !!on?.bb : c.effect === 'halfworld' && !!on?.bb && this.lite() === 1)) ? { m: this.box(po, w, h, W, H).slice(), at: [po.cx * W - pw / 2, po.cy * H - ph / 2, pw, ph] } : null;
+        const notes = NOTES.has(c.effect), v = alone && (notes || (under && !!on?.bb) || (c.effect === 'closeupbox' || c.effect === 'whitefigure' ? c.effectAmount >= 0.5 && !!on?.bb : c.effect === 'halfworld' && !!on?.bb && this.lite() === 1)) ? { m: this.box(po, w, h, W, H).slice(), at: [po.cx * W - pw / 2, po.cy * H - ph / 2, pw, ph] } : null;
         if (v && notes) { this.into(this.target!); this.blend('normal'); this.layer(tex, { ...this.empty, id: c.id }, { ...po }, w, h, W, H, time, { mix: true }); }
         const done = this.effect(c.effect, c.effectAmount, tex, time, c.id + ':a', c, on, v); if (!done) return; tex = done;
       }
