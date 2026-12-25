@@ -40,6 +40,10 @@ describe('long thin things', () => {
     const l = Array.from({ length: 16 }, (_, n) => { const p = swing(n * 2), a = Math.atan2(p[3] - p[1], p[2] - p[0]), k = n === 5 ? -40 : n === 9 ? 24 : 0, b: Bar = { x0: p[0], y0: p[1], x1: p[2] + Math.cos(a) * k, y1: p[3] + Math.sin(a) * k, thick: 5, full: 1, score: 100, mean: [64, 44, 30] }; return lane(draw(n * 2, p), b, true); });
     expect(freeEnd(l, 1 / 15).filter((e, n) => Math.hypot(e![0] - swing(n * 2)[2], e![1] - swing(n * 2)[3]) > 12).length).toBeLessThanOrEqual(1);
   });
+  it('learns what the ground looks like: found much too long in every picture, it is still cut at its end', { timeout: 120000 }, () => {
+    const l = Array.from({ length: 16 }, (_, n) => { const p = swing(n * 2), a = Math.atan2(p[3] - p[1], p[2] - p[0]), b: Bar = { x0: p[0], y0: p[1], x1: p[2] + Math.cos(a) * 50, y1: p[3] + Math.sin(a) * 50, thick: 5, full: 1, score: 100, mean: [64, 44, 30] }; return lane(draw(n * 2, p), b, true); });
+    expect(freeEnd(l, 1 / 15).filter((e, n) => Math.hypot(e![0] - swing(n * 2)[2], e![1] - swing(n * 2)[3]) > 12).length).toBeLessThanOrEqual(1);
+  });
   it('a tap on an end finds the pole, also past the hand, and a tap elsewhere does not', { timeout: 120000 }, () => {
     const p = swing(6), pic = draw(6, p), held = draw(6, p, true); const low = tipAt(pic, p[2], p[3]), top = tipAt(held, p[0], p[1]);
     expect(low && Math.max(low.last ? low.bar.y1 : low.bar.y0)).toBeGreaterThan(p[3] - 15); expect(top && (top.last ? top.bar.y1 < top.bar.y0 : top.bar.y0 < top.bar.y1)).toBe(true);
