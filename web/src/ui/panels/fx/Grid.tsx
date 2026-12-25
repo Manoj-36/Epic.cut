@@ -37,7 +37,13 @@ export const useOpen = (first: () => boolean) => { const own = useState(first); 
 /** The colour under a filter's picture where none was made for it. */
 const BAND: Record<string, string> = { Everyday: '#4f7fa3', Portrait: '#9a6250', Soft: '#a98f86', Food: '#a8642a', Travel: '#2f7a78', Night: '#3a3a78', Festival: '#a3541f', Cinema: '#1f5a5c', Film: '#7a5a34', 'Black and white': '#565656', Bold: '#8a2f6a' };
 
-const Live = ({ kind, id, on }: { kind: Kind; id: string; on: boolean }) => { const cv = useRef<HTMLCanvasElement>(null); usePreview(cv, kind, id, on); return <canvas ref={cv} width={8} height={8} />; };
+/** A look without a finished picture is shown on the person's own clip. Only then is a frame of it read: that takes a decoder away from the film. */
+const Live = ({ kind, id, on }: { kind: Kind; id: string; on: boolean }) => {
+  const cv = useRef<HTMLCanvasElement>(null);
+  const from = useStore((s) => `${mainTrack(s.project).clips.map((c) => c.assetId).join()}|${s.sel.at(-1)}`);
+  useEffect(() => { void takeSample(); }, [from]);
+  usePreview(cv, kind, id, on); return <canvas ref={cv} width={8} height={8} />;
+};
 /** The moving picture: frames in one sheet, shown one after another. */
 const Film = ({ src, n, cols, fps }: { src: string; n: number; cols: number; fps: number }) => {
   const box = useRef<HTMLElement>(null), rows = Math.ceil(n / cols);
@@ -67,8 +73,6 @@ export const Grid = ({ kind, set = kind as ShelfSet, items, value, onPick, none,
 }) => {
   const shelves = SHELVES[set], phone = usePhone(), { stars, toggle } = useStars(kind), { recent, used } = useRecent(kind), bands = useTiles()?.bands;
   const [tab, setTab] = useState(() => (shelves.find((s) => !value || s.ids.includes(value)) ?? shelves[0]).name), [q, setQ] = useState(''), [looking, setLooking] = useState(false), [shown, setShown] = useState(recent) /* stands still while choosing from it */, [open, setOpen] = useState(false);
-  const from = useStore((s) => `${mainTrack(s.project).clips.map((c) => c.assetId).join()}|${s.sel.at(-1)}`);
-  useEffect(() => { void takeSample(); }, [from]);
   const top = useRef<HTMLDivElement>(null), row = useRef<HTMLDivElement>(null), grid = useRef<HTMLDivElement>(null), again = recent.length > 0;
   useEffect(() => { if (value) grid.current?.querySelector('.tile.on')?.scrollIntoView({ block: phone ? 'center' : 'nearest' }); }, []);
   // The bar with the settings must not lie over what they belong to.
