@@ -27,3 +27,7 @@ def shot(name,i,c,d,z,cx,top,flip=False,eye=None,face=None,lift=1):
 def plain(name,i,x,y,s):
     im=Image.open(f'src/{i}.jpg').convert('RGB');k=round(s*min(im.size));x=round(x*im.width-k/2);y=round(y*im.height-k/2);im.crop((x,y,x+k,y+k)).resize((N,N),Image.LANCZOS).save(f'media/{name}.jpg',quality=94)
 exec(open('shots.py').read())
+plain('lantern',347321,.5,.5,1)
+# An open hand in the snow, darker, so that light in it can be seen.
+plain('snowhand',10005804,.64,.5,1);im=Image.open('media/snowhand.jpg').point(lambda v:int(255*(v/255)**1.35*.62));im.save('media/snowhand.jpg',quality=94)
+json.dump({'from':0,'to':6,'right':[[v for t in (0,6) for v in (t,.80,.41,.13,.13,0,1)]]},open('media/snowhand.face.json','w'))
