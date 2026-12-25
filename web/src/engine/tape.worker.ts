@@ -1,0 +1,10 @@
+/// <reference lib="webworker" />
+// Small things on the disk beside a live recording: the note of what it is, and taking a recording away again.
+import { place } from './files.ts';
+declare const self: DedicatedWorkerGlobalScope;
+export type TapeJob = { id: number; path: string } & ({ text: string } | { drop: true });
+const run = async (m: TapeJob) => {
+  const { dir, name } = await place(m.path, 'text' in m); if (!('text' in m)) { await dir.removeEntry(name, { recursive: true }); return; }
+  const h = await (await dir.getFileHandle(name, { create: true })).createSyncAccessHandle(); h.truncate(0); h.write(new TextEncoder().encode(m.text), { at: 0 }); h.flush(); h.close();
+};
+self.onmessage = (e: MessageEvent<TapeJob>) => { const m = e.data; run(m).then(() => self.postMessage({ id: m.id }), (x: Error) => self.postMessage({ id: m.id, bad: x.name })); };

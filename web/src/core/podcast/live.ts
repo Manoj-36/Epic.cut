@@ -1,7 +1,9 @@
 // The folder edit while the recording still goes on. Every device writes files of a few minutes that overlap a little. When
 // all files of a stretch are there, they are put in place and the programme grows up to the last good pause in it; what lies
 // behind that pause waits for the next stretch. The rules are those of the folder edit. See docs/podcast-mode.md, "Live".
-import type { Role } from './roles.ts';
+import { type Clip, type Project, clipEnd, mainTrack, newProject } from '../model.ts';
+import { normalize } from '../ops.ts';
+import { type Part, buildPodcast } from './build.ts';
 import { type Source, talkIn } from './index.ts';
 import { type Read, SOUND, fineTune, lag } from './fine.ts';
 import { type Cam, type Cut, planPodcast } from './plan.ts';
@@ -15,7 +17,7 @@ export interface LiveState { files: (LiveFile & { line: Line })[]; upTo: number;
 export interface Grown { cut: Cut | null /* nothing to add yet */; talk: Talk; lines: Map<string, Line>; /** The talk may be over and everything is in. */ last: boolean }
 
 export const newLive = (): LiveState => ({ files: [], upTo: 0, begun: false, seems: -1, people: [] });
-const BACK = 900 /* seconds that are listened to again, so that every voice is known */, TAIL = 60 /* the join lies in the last minute of a stretch */, EDGE = 2.5, TRUST = 0.25, WAIT = 100;
+const BACK = 900 /* seconds that are listened to again, so that every voice is known */, TAIL = 60 /* the join lies in the last minute of a stretch */, EDGE = 2.5, TRUST = 0.6 /* how far the computer's clock may be off */, WAIT = 100;
 
 /** Where a file lies after the one before it of the same device: both hold the same sound for a few seconds. */
 const follow = async (was: LiveFile & { line: Line }, now: LiveFile, read?: Read): Promise<number> => {
@@ -49,7 +51,7 @@ const place = async (s: LiveState, files: LiveFile[], read?: Read): Promise<Map<
 };
 
 /** Takes the files of the next stretch. `last`: the recording has ended. */
-export const grow = async (s: LiveState, files: LiveFile[], o: { read?: Read; last?: boolean } = {}): Promise<Grown> => {
+export const grow = async (s: LiveState, files: LiveFile[], o: { read?: Read; last?: boolean; wait?: number /* seconds of talk before the programme begins */ } = {}): Promise<Grown> => {
   const lines = await place(s, files, o.read); for (const f of files) s.files.push({ ...f, line: lines.get(f.id)! });
   const end = (f: { line: Line; dur: number }) => f.line.at + f.dur * f.line.k, heard = s.files.filter((f) => f.role === 'mic' || f.role === 'camera' || f.role === 'wide');
   // As far as every microphone has got; a camera that stopped sooner is no reason to wait.
@@ -64,10 +66,17 @@ export const grow = async (s: LiveState, files: LiveFile[], o: { read?: Read; la
   // Chatter before the talk can last longer than a stretch. The programme begins when the same beginning was found twice.
   const sure = s.begun || o.last || Math.abs(a - s.seems) < 1 || to - from > BACK; if (!s.begun) s.seems = a;
   const nothing: Grown = { cut: null, talk, lines, last: !!o.last };
-  if (!sure || stop - start < (o.last ? 0.5 : s.begun ? 5 : WAIT)) return nothing; // before the talk has begun for good, it waits for more
+  if (!sure || stop - start < (o.last ? 0.5 : s.begun ? 5 : o.wait ?? WAIT)) return nothing; // before the talk has begun for good, it waits for more
   const cams = heard.filter((f) => f.role !== 'mic').map((f): Cam => ({ id: f.id, who: f.role === 'wide' ? -1 : f.who && talk.people.includes(f.who) ? talk.people.indexOf(f.who) : -2, has: [[f.line.at, end(f)]] }));
   const cut = planPodcast(talk, cams, { from: start, to: stop }); s.begun = true; s.upTo = stop;
   s.files = s.files.filter((f) => end(f) > stop - BACK - 5);
   return { cut, talk, lines, last: !!o.last };
 };
-export type { Role };
+
+/** Puts a stretch behind everything that is on the timeline. `tracks` remembers which device lies on which track. */
+export const addStretch = (p: Project, parts: Part[], cut: Cut, talk: Talk, tracks: Map<string, string>): void => {
+  const q = newProject('', '16:9'), main = mainTrack(p); q.assets = p.assets; buildPodcast(q, parts, cut, talk); const t = main.clips.length ? clipEnd(main.clips.at(-1)!) : 0, move = (c: Clip): Clip => ({ ...c, start: c.start + t });
+  main.clips.push(...mainTrack(q).clips.map(move));
+  for (const x of q.tracks) { if (x.kind !== 'audio' || !x.clips.length) continue; const source = parts.find((o) => o.asset.id === x.clips[0].assetId)?.source ?? '', on = p.tracks.find((o) => o.id === tracks.get(source)); if (on) on.clips.push(...x.clips.map(move)); else { p.tracks.push({ ...x, clips: x.clips.map(move) }); tracks.set(source, x.id); } }
+  const known = new Set(p.angles?.map((g) => g.assetId)); p.angles = [...(p.angles ?? []), ...(q.angles ?? []).filter((g) => !known.has(g.assetId))]; normalize(p);
+};

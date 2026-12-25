@@ -11,7 +11,7 @@ import { type Lane, type Talk, talkOf } from './talk.ts';
 type Loud = (assetId: string) => ArrayLike<number> | null | undefined;
 /** A place where a moment may begin or end. `end`/`begin`: seconds of the timeline; `sure`: 0 to 1, that a thought ends here; `far`: something was left out of the talk here. */
 interface Edge { end: number; begin: number; sure: number; far: boolean }
-export interface Heard { talk: Talk; edges: Edge[]; dur: number; asks: number[] /* ends of questions */ }
+export interface Heard { talk: Talk; edges: Edge[]; dur: number; asks: number[] /* ends of questions */; blur?: boolean /* one sound for everybody: it is less sure where a sentence ends */ }
 export type Why = 'laugh' | 'loud' | 'question' | 'calm';
 export interface Moment { a: number; b: number; who: number[]; why: Why; worth: number }
 
@@ -40,7 +40,8 @@ export const hearEdit = (p: Project, loud: Loud): Heard | null => {
   }
   const talk = talkOf(lanes, 0, dur);
   // One sound for everybody tells nothing about who talks. The folder edit showed the one who does, so the pictures tell.
-  if (lanes.length < 2) {
+  const blur = lanes.length < 2; // and they turn a little before or after the voice does
+  if (blur) {
     const names = [...new Set(p.angles?.map((g) => g.name).filter((n) => n !== 'Everyone'))], seen = new Map(p.angles?.map((g) => [g.assetId, names.indexOf(g.name)])), turns: Talk['turns'] = [];
     for (const c of main) { const who = seen.get(c.assetId ?? '') ?? -1, l = turns.at(-1); if (l && (who < 0 || who === l.who || c.dur < 1)) l.b = clipEnd(c); else turns.push({ who: Math.max(0, who), a: l ? c.start : 0, b: clipEnd(c) }); }
     if (names.length > 1 && new Set(turns.map((t) => t.who)).size > 1) { talk.turns = turns; talk.people = names; }
@@ -64,10 +65,10 @@ export const hearEdit = (p: Project, loud: Loud): Heard | null => {
   for (const [i, o] of spots.entries()) {
     const len = o.b - o.a + o.gone, m = (o.a + o.b) / 2; if (len < 0.24) continue;
     while (s < stops.length - 1 && clipEnd(stops[s]) < o.a - 0.3) s++; const stop = written && stops[s] && Math.abs(clipEnd(stops[s]) - m) < Math.max(0.35, (o.b - o.a) / 2 + 0.2);
-    edges.push({ end: Math.min(m, o.a + 0.12), begin: Math.max(m, o.b - 0.1), sure: written ? (stop ? 1 : 0) : o.gone >= FAR ? 0.95 : change.has(i) ? 1 : Math.max(0, Math.min(0.85, (len - 0.15) / 0.42)), far: o.gone >= FAR });
+    edges.push({ end: Math.min(m, o.a + 0.12), begin: Math.max(m, o.b - 0.1), sure: written ? (stop ? 1 : 0) : o.gone >= FAR ? 0.9 : change.has(i) ? (blur ? Math.min(1, 0.6 + len * 0.8) : 1) : Math.max(0, Math.min(0.81, (len - 0.25) / 0.4)), far: o.gone >= FAR });
   }
   edges.push({ end: dur, begin: dur, sure: 1, far: true });
-  return { talk, edges, dur, asks: caps.filter((c) => /[?？]\s*$/.test(c.text!.text)).map(clipEnd) };
+  return { talk, edges, dur, asks: caps.filter((c) => /[?？]\s*$/.test(c.text!.text)).map(clipEnd), blur };
 };
 
 export interface IntroWish { length?: number; not?: [number, number][] /* moments the person did not want */ }
@@ -108,7 +109,7 @@ const pickWith = (h: Heard, wish: IntroWish, each: number, { raised, by, n }: Re
       if (d >= LEAST && E[j].sure >= 0.3 && !(wish.not ?? []).some(([x, y]) => Math.min(b, y) - Math.max(a, x) > Math.min(d, y - x) * 0.3)) {
         const no = Math.min(parts - 1, Math.floor((a + b) / 2 / size)); if (a >= no * size - 1 && b <= (no + 1) * size + 1) {
           const x = Math.floor((a * RATE) / S), y = Math.min(n, Math.ceil((b * RATE) / S)); 
-          const loud = Math.min(FULL, raised(x, y)), laugh = laughs.some((t) => t.a >= a - 0.1 && t.b <= b + 0.5 && t.a - a > 1.5), ask = h.asks.some((t) => t > b - 1 && t < b + 0.5), cost = (1 - E[i].sure + 1 - E[j].sure) * WHOLE;
+          const loud = Math.min(FULL, raised(x, y)), laugh = laughs.some((t) => t.a >= a - 0.1 && t.b <= b + 0.5 && t.a - a > 1.5), ask = h.asks.some((t) => t > b - 1 && t < b + 0.5), cost = (1 - E[i].sure + 1 - E[j].sure) * (h.blur ? WHOLE * 1.7 : WHOLE);
           let mask = 0; const heard: number[] = []; for (let w = 0; w < P; w++) { const c = by[w][y] - by[w][x]; if (c >= 2.4) { mask |= 1 << Math.min(w, 4); heard.push(w); } }
           lists[no].push({ a, b, len: Math.max(1, Math.round(d / step)), who: heard, mask, worth: loud * PULL + (laugh ? LAUGH : 0) + (ask ? 0.8 : 0) - cost - ONE, why: laugh ? 'laugh' : loud > 1 ? 'loud' : ask ? 'question' : 'calm' });
         }
