@@ -1,0 +1,969 @@
+[
+ {
+  "id": "09-canvas/intoAFrame",
+  "device": "high",
+  "checks": [
+   {
+    "name": "at least one way works",
+    "ok": true,
+    "detail": {
+     "webgl canvas": "255,0,0,255",
+     "webgl canvas, flushed": "255,0,0,255",
+     "flat canvas": "255,0,0,255",
+     "webgl canvas, handed over as a picture": "OperationError: Failed to construct 'VideoFrame': Failed to create video frame",
+     "webgl canvas drawn on a flat one": "255,0,0,255",
+     "read back": "255,0,0,255",
+     "webgl canvas, made a picture": "255,0,0,255",
+     "can": {
+      "avc1.640028": true,
+      "avc1.42001f": true,
+      "hvc1.1.6.L93.B0": false,
+      "vp09.00.31.08": true
+     },
+     "chip": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    }
+   }
+  ],
+  "measures": {
+   "ways": {
+    "webgl canvas": "255,0,0,255",
+    "webgl canvas, flushed": "255,0,0,255",
+    "flat canvas": "255,0,0,255",
+    "webgl canvas, handed over as a picture": "OperationError: Failed to construct 'VideoFrame': Failed to create video frame",
+    "webgl canvas drawn on a flat one": "255,0,0,255",
+    "read back": "255,0,0,255",
+    "webgl canvas, made a picture": "255,0,0,255",
+    "can": {
+     "avc1.640028": true,
+     "avc1.42001f": true,
+     "hvc1.1.6.L93.B0": false,
+     "vp09.00.31.08": true
+    },
+    "chip": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 58.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.259
+ },
+ {
+  "id": "09-canvas/smallCopies",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the cut on gravel is found",
+    "ok": true,
+    "detail": [
+     2.5
+    ]
+   }
+  ],
+  "measures": {
+   "spread of the small copy": {
+    "a canvas, low": 36.8,
+    "a canvas, medium": 36.8,
+    "a canvas, high": 36.8,
+    "a canvas, low, read often": 36.7,
+    "a canvas, medium, read often": 8.3,
+    "a canvas, high, read often": 8.3,
+    "a picture, low": 36.8,
+    "a picture, medium": 36.8,
+    "a picture, high": 36.8,
+    "a picture, low, read often": 36.7,
+    "a picture, medium, read often": 8.3,
+    "a picture, high, read often": 8.3,
+    "a drawn video picture, low": 36.8,
+    "a drawn video picture, medium": 36.8,
+    "a drawn video picture, high": 36.8,
+    "a drawn video picture, low, read often": 36.7,
+    "a drawn video picture, medium, read often": 8.3,
+    "a drawn video picture, high, read often": 8.3,
+    "a video picture, low": 36.8,
+    "a video picture, medium": 36.8,
+    "a video picture, high": 36.8,
+    "a video picture, low, read often": 36.8,
+    "a video picture, medium, read often": 8.3,
+    "a video picture, high, read often": 8.3
+   },
+   "takes ordinary memory for that": true
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 143.9,
+   "decode": 0
+  },
+  "console": [
+   "A VideoFrame was garbage collected without being closed. Applications should call close() on frames when done with them to prevent stalls."
+  ],
+  "seconds": 13.2
+ },
+ {
+  "id": "12-sharp/wires",
+  "device": "high",
+  "checks": [
+   {
+    "name": "wires stay lines when paused",
+    "ok": true,
+    "detail": {
+     "worst": 0.056,
+     "points": [
+      627,
+      353
+     ],
+     "place": [
+      627,
+      353
+     ]
+    }
+   },
+   {
+    "name": "and while playing",
+    "ok": true,
+    "detail": {
+     "worst": 0.056,
+     "points": [
+      627,
+      353
+     ],
+     "place": [
+      627,
+      353
+     ]
+    }
+   },
+   {
+    "name": "the canvas has the points it covers, unless the device is slow",
+    "ok": true,
+    "detail": {
+     "worst": 0.056,
+     "points": [
+      627,
+      353
+     ],
+     "place": [
+      627,
+      353
+     ]
+    }
+   }
+  ],
+  "measures": {
+   "unevenness": {
+    "paused": 0.056,
+    "playing": 0.056
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 59.3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.383
+ },
+ {
+  "id": "28-follow/face",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the sunglasses stay on the eyes",
+    "ok": true,
+    "detail": {
+     "typical": 1,
+     "worst": 2.5,
+     "on": [
+      226,
+      103
+     ]
+    }
+   },
+   {
+    "name": "as few ordinary keys",
+    "ok": true,
+    "detail": 59
+   },
+   {
+    "name": "they sit between the eyes",
+    "ok": true,
+    "detail": [
+     226,
+     103
+    ]
+   },
+   {
+    "name": "one undo takes them away",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "nothing went out",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the spotlight darkens what is around",
+    "ok": true,
+    "detail": [
+     {
+      "top": 52.41013888888889,
+      "fx": {
+       "asset": "amy3jvede2b9p7",
+       "what": "face",
+       "part": "face",
+       "size": true,
+       "turn": true,
+       "hide": true,
+       "off": [
+        0,
+        0,
+        1.7,
+        0
+       ],
+       "shape": [
+        0.9242103982166316,
+        1.082004705778698
+       ]
+      }
+     },
+     120.41444444444444
+    ]
+   },
+   {
+    "name": "the clip itself gets keys",
+    "ok": true,
+    "detail": 2
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms for 5 s of video, all in": 31489,
+   "sunglasses": {
+    "typical": 1,
+    "worst": 2.5,
+    "on": [
+     226,
+     103
+    ],
+    "keys": 59
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 72.4,
+   "decode": 10
+  },
+  "console": [],
+  "seconds": 47.049
+ },
+ {
+  "id": "28-follow/several",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it is on the face that was tapped",
+    "ok": true,
+    "detail": {
+     "typical": 0.8,
+     "worst": 1.6,
+     "on": [
+      226,
+      103
+     ]
+    }
+   },
+   {
+    "name": "and on the one after the cut",
+    "ok": true,
+    "detail": {
+     "typical": 0.9,
+     "worst": 13.6,
+     "on": [
+      225,
+      103
+     ]
+    }
+   },
+   {
+    "name": "hidden while nobody is there",
+    "ok": true,
+    "detail": [
+     {
+      "t": 0,
+      "v": 1,
+      "e": "hold"
+     },
+     {
+      "t": 2.96667,
+      "v": 0,
+      "e": "hold"
+     },
+     {
+      "t": 4.13333,
+      "v": 1,
+      "e": "hold"
+     }
+    ]
+   },
+   {
+    "name": "a patch for each person",
+    "ok": true,
+    "detail": 4
+   },
+   {
+    "name": "every face is covered in every part",
+    "ok": true,
+    "detail": [
+     [
+      0.4,
+      2.3
+     ],
+     [
+      1.3,
+      2.1
+     ],
+     [
+      2.3,
+      3.8
+     ],
+     [
+      2.7,
+      3
+     ],
+     [
+      4.6,
+      1.4
+     ]
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "the tapped face, then after the cut": {
+    "d": {
+     "typical": 0.8,
+     "worst": 1.6,
+     "on": [
+      226,
+      103
+     ]
+    },
+    "e": {
+     "typical": 0.9,
+     "worst": 13.6,
+     "on": [
+      225,
+      103
+     ]
+    },
+    "keys": 27
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 68.6,
+   "decode": 7
+  },
+  "console": [],
+  "seconds": 60.53
+ },
+ {
+  "id": "28-follow/point",
+  "device": "high",
+  "checks": [
+   {
+    "name": "nothing to follow yet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the target stands where the finger left it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "it stays on the spot",
+    "ok": true,
+    "detail": {
+     "typical": 0.7,
+     "worst": 2.6,
+     "on": [
+      270,
+      264
+     ]
+    }
+   },
+   {
+    "name": "one point sets place only",
+    "ok": true,
+    "detail": [
+     "x",
+     "y",
+     "opacity"
+    ]
+   },
+   {
+    "name": "both targets show",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "two points stay on as well",
+    "ok": true,
+    "detail": {
+     "typical": 0.7,
+     "worst": 2.2,
+     "on": [
+      255,
+      261
+     ]
+    }
+   },
+   {
+    "name": "and tell the size",
+    "ok": true,
+    "detail": [
+     0.6826837026125556,
+     0.6968989507254745
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "nothing went out",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms for the clip": 23694,
+   "star on the point": {
+    "typical": 0.7,
+    "worst": 2.6,
+    "on": [
+     270,
+     264
+    ],
+    "keys": 17
+   },
+   "two points": {
+    "typical": 0.7,
+    "worst": 2.2,
+    "on": [
+     255,
+     261
+    ],
+    "grows": 0.683,
+    "want": 0.697
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 57.6,
+   "decode": 5
+  },
+  "console": [],
+  "seconds": 47.872
+ },
+ {
+  "id": "28-follow/object",
+  "device": "high",
+  "checks": [
+   {
+    "name": "Stop ends it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the star stays on the car",
+    "ok": true,
+    "detail": {
+     "typical": 2.3,
+     "worst": 4.8,
+     "on": [
+      256,
+      261
+     ]
+    }
+   },
+   {
+    "name": "hidden after the cut, where it was not marked",
+    "ok": true,
+    "detail": [
+     {
+      "t": 0,
+      "v": 1,
+      "e": "hold"
+     },
+     {
+      "t": 2.5,
+      "v": 0,
+      "e": "hold"
+     }
+    ]
+   },
+   {
+    "name": "keys before stay",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and it still stays on",
+    "ok": true,
+    "detail": {
+     "typical": 1.6,
+     "worst": 4.8,
+     "on": [
+      257,
+      261
+     ]
+    }
+   },
+   {
+    "name": "seen in both parts",
+    "ok": true,
+    "detail": [
+     {
+      "typical": 1.4,
+      "worst": 9.5,
+      "on": [
+       257,
+       259
+      ]
+     },
+     [
+      {
+       "t": 0,
+       "v": 1,
+       "e": "hold"
+      },
+      {
+       "t": 3.96667,
+       "v": 0,
+       "e": "hold"
+      }
+     ]
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "cuts in it": [
+    2.5
+   ],
+   "star on the car": {
+    "typical": 2.3,
+    "worst": 4.8,
+    "on": [
+     256,
+     261
+    ],
+    "keys": 17
+   },
+   "told": [
+    "cut-out: its files are here"
+   ],
+   "after following again from 2 s": {
+    "typical": 1.6,
+    "worst": 4.8,
+    "on": [
+     257,
+     261
+    ]
+   },
+   "after the cut": {
+    "typical": 1.4,
+    "worst": 9.5,
+    "on": [
+     257,
+     259
+    ]
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 57.8,
+   "decode": 9
+  },
+  "console": [],
+  "seconds": 63.437
+ },
+ {
+  "id": "28-follow/hands",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the star stays on the hand while the hands cross",
+    "ok": true,
+    "detail": {
+     "typical": 1.7,
+     "worst": 34.5,
+     "on": [
+      242,
+      214
+     ]
+    }
+   },
+   {
+    "name": "and is on it again after it was away",
+    "ok": false,
+    "detail": {
+     "typical": 12.2,
+     "worst": 25,
+     "on": [
+      233,
+      243
+     ]
+    }
+   },
+   {
+    "name": "hidden while the hand is away",
+    "ok": true,
+    "detail": [
+     {
+      "t": 0,
+      "v": 1,
+      "e": "hold"
+     },
+     {
+      "t": 4.16667,
+      "v": 0,
+      "e": "hold"
+     },
+     {
+      "t": 5.06667,
+      "v": 1,
+      "e": "hold"
+     }
+    ]
+   },
+   {
+    "name": "it stays on the fingertip",
+    "ok": true,
+    "detail": [
+     {
+      "typical": 0.9,
+      "worst": 11.6,
+      "on": [
+       180,
+       112
+      ]
+     },
+     [
+      176,
+      112
+     ]
+    ]
+   },
+   {
+    "name": "the other hand needs no new run",
+    "ok": false,
+    "detail": {
+     "typical": 4.1,
+     "worst": 338.9,
+     "on": [
+      269,
+      213
+     ]
+    }
+   },
+   {
+    "name": "a blur follows it too",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "nothing went out",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "star on the left hand, and when it is back": {
+    "d": {
+     "typical": 1.7,
+     "worst": 34.5,
+     "on": [
+      242,
+      214
+     ]
+    },
+    "e": {
+     "typical": 12.2,
+     "worst": 25,
+     "on": [
+      233,
+      243
+     ]
+    },
+    "keys": 97
+   },
+   "star on the first finger": {
+    "typical": 0.9,
+    "worst": 11.6,
+    "on": [
+     180,
+     112
+    ]
+   },
+   "the other hand": {
+    "typical": 4.1,
+    "worst": 338.9,
+    "on": [
+     269,
+     213
+    ]
+   }
+  },
+  "state": "FAIL",
+  "tier": {
+   "tier": "low",
+   "draw": 58.3,
+   "decode": 183
+  },
+  "console": [],
+  "seconds": 137.57
+ },
+ {
+  "id": "28-follow/textFollows",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the text stays above the face",
+    "ok": true,
+    "detail": {
+     "typical": 2.1,
+     "worst": 7.4,
+     "on": [
+      134,
+      -39
+     ]
+    }
+   },
+   {
+    "name": "it stands where it was put",
+    "ok": true,
+    "detail": [
+     -0.0006200000000000112,
+     -0.299955
+    ]
+   },
+   {
+    "name": "Stop following leaves it in place",
+    "ok": true,
+    "detail": {}
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "text": {
+    "typical": 2.1,
+    "worst": 7.4,
+    "on": [
+     134,
+     -39
+    ],
+    "keys": 38
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 60.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 66.405
+ },
+ {
+  "id": "70-play/oneClipHd",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it started",
+    "ok": true,
+    "detail": 140
+   },
+   {
+    "name": "it is still playing",
+    "ok": true,
+    "detail": 6
+   },
+   {
+    "name": "no gaps in the sound",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "no sound came late",
+    "ok": true,
+    "detail": 0
+   }
+  ],
+  "measures": {
+   "1080p": {
+    "startMs": 140,
+    "fps": 5.3,
+    "medianGap": 177,
+    "p95Gap": 322,
+    "worstGap": 332,
+    "over50ms": 29,
+    "undecoded": 158,
+    "scale": 0.4,
+    "soundGaps": 0,
+    "soundLate": 0,
+    "longTasks": 0,
+    "longestTask": 0,
+    "load": 0
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 103.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 15.726
+ },
+ {
+  "id": "87-learned/remembers",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the corrected word is on the list",
+    "ok": true,
+    "detail": [
+     "mysoru is MYSURU Used where the reading is unsure"
+    ]
+   },
+   {
+    "name": "it is kept on the device",
+    "ok": true,
+    "detail": {
+     "v": 1,
+     "learn": true,
+     "taught": [
+      {
+       "id": "s-one",
+       "at": 1798237430019,
+       "fixes": [
+        {
+         "kind": "word",
+         "from": "mysoru",
+         "to": "MYSURU"
+        }
+       ],
+       "kept": []
+      }
+     ],
+     "off": []
+    }
+   },
+   {
+    "name": "one lesson is taken out",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and is gone",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the same edit does not bring it back",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no word of it is left in the storage",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 89.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 25.353
+ },
+ {
+  "id": "87-learned/forgetsAndStops",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a transition waits until it was corrected in three videos",
+    "ok": true,
+    "detail": [
+     "mysoru is MYSURU Used where the reading is unsure",
+     "whip is Plain cut Not used until you correct it in 3 videos"
+    ]
+   },
+   {
+    "name": "all is forgotten",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "and undo brings it back",
+    "ok": true,
+    "detail": [
+     "mysoru is MYSURU Used where the reading is unsure",
+     "whip is Plain cut Not used until you correct it in 3 videos"
+    ]
+   },
+   {
+    "name": "nothing is learned while it is switched off",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 101.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 20.623
+ }
+]
