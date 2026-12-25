@@ -21,7 +21,11 @@ describe('things marked on a person', () => {
   });
   it('lets a frame around the whole trunk lean on shoulders and hips, but leaves a badge where it is', () => {
     const at = (box: Box, i: number) => { const r = new Ride(TRUNK, boneOf(body(), TRUNK), box, 1); for (let k = 0; k <= 30; k++) r.put(k, boneOf(body(), TRUNK)); return r.spot(i)!.q[1]; };
-    expect(at(frame(0, -25, 70, 90), 0)).toBeCloseTo(-25, 1); expect(at(frame(0, -25, 70, 90), 30)).toBeCloseTo(-17.25, 1); expect(at(frame(10, -25, 20), 30)).toBeCloseTo(-25, 1); // its middle: -9.5
+    expect(at(frame(0, -25, 70, 90), 0)).toBeCloseTo(-25, 1); expect(at(frame(0, -25, 70, 90), 30)).toBeCloseTo(-11.8, 1); expect(at(frame(10, -25, 20), 30)).toBeCloseTo(-25, 1); // its middle: -9.5
+  });
+  it('leaves a frame around the chest alone, and believes two looks at the end of a clip', () => {
+    const long = boneOf(body(), TRUNK).long, r = new Ride(TRUNK, boneOf(body(), TRUNK), frame(0, -25, 70, long * 0.7), 1); for (let k = 0; k <= 30; k++) r.put(k, boneOf(body(), TRUNK)); expect(r.spot(30)!.q[1]).toBeCloseTo(-25, 1);
+    r.put(40, boneOf(body(100, 0), TRUNK)); r.put(41, boneOf(body(200, 0), TRUNK)); expect(r.spot(40)!.q[0]).toBeCloseTo(100, 0); expect(r.spot(41)!.q[0]).toBeCloseTo(200, 0);
   });
   const run = (seen: (i: number) => number, thing: (i: number) => Spot | null) => { const r = new Ride(LEFT, boneOf(body(), LEFT), frame(-45, 45, 20), 1), l = new Map<number, Spot | null>(); expect(r.whole).toBe(false); for (let i = 0; i <= 40; i++) { r.put(i, boneOf(body(i, 0, 1, 0, seen(i)), LEFT)); l.set(i, thing(i)); } r.fill(l, 5); return l; };
   it('stands in for a lost outline while the bone shows, and only then', () => {
