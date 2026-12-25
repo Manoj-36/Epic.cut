@@ -12,6 +12,8 @@ import { onFonts } from '../../engine/fonts.ts';
 import { type Box, boxAt, handled, extent, forgetText, inside, pickAt } from './shape.ts';
 import { setStageUi, stageUi } from './ui.ts';
 
+/** What the way back and Export take at the top of a phone. */
+const HEAD = 50;
 export interface Parts { host: HTMLElement; frame: HTMLElement; layer: HTMLElement; box: HTMLElement; dots: HTMLElement[]; rot: HTMLElement; gx: HTMLElement; gy: HTMLElement; tip: HTMLElement; mask: HTMLElement; maskDots: HTMLElement[]; crop: HTMLElement; cropBox: HTMLElement; loupe: HTMLElement }
 interface Pt { x: number; y: number; x0: number; y0: number; touch: boolean }
 type G =
@@ -61,11 +63,13 @@ export class StageView {
   private layout() {
     const r = this.el.host.getBoundingClientRect(), p = get().project; if (!r.width || !r.height) return;
     this.W = r.width; this.H = r.height;
-    const pad = stageUi().full ? 0 : isPhone() ? 5 : 14, side = !stageUi().full && this.el.host.closest('.phone.tall') ? 60 : pad /* room for the buttons beside an upright picture */, k = Math.min((this.W - side * 2) / p.width, (this.H - pad * 2) / p.height);
+    // An upright picture on a phone shares its room with the way back and Export: it stands between them or below them, whichever shows it larger.
+    const pad = stageUi().full ? 0 : isPhone() ? 5 : 14, corners = !stageUi().full && !!this.el.host.closest('.phone.tall'), fit = (side: number, top: number) => Math.min((this.W - side * 2) / p.width, (this.H - top - pad) / p.height);
+    const below = corners && fit(pad, HEAD) > fit(60, pad), top = below ? HEAD : pad, k = corners && !below ? fit(60, pad) : fit(pad, top);
     // All in whole points of the screen, also where one of them is not a whole pixel of the page (a PC set to 125 or 150%). Otherwise the browser shifts the picture by a part of a point, and it goes soft.
     const D = devicePixelRatio || 1, whole = (v: number) => Math.round(v * D) / D, on = (v: number, from: number) => Math.round((from + v) * D) / D - from;
     this.fw = Math.max(1, whole(p.width * k)); this.fh = Math.max(1, whole(p.height * k));
-    this.fx = on((this.W - this.fw) / 2, r.left); this.fy = on((this.H - this.fh) / 2, r.top);
+    this.fx = on((this.W - this.fw) / 2, r.left); this.fy = on(top + (this.H - top - pad - this.fh) / 2, r.top);
     { const s = this.el.frame.style; s.left = `${this.fx}px`; s.top = `${this.fy}px`; s.width = `${this.fw}px`; s.height = `${this.fh}px`; }
     const send = () => {
       const d = Math.min(isPhone() ? 2 : 3, devicePixelRatio || 1), q = Math.min(1, (isPhone() ? 1920 : 2560) / Math.max(this.fw * d, this.fh * d)), w = this.fw * d * q, h = this.fh * d * q, key = `${Math.round(w)}x${Math.round(h)}`;
@@ -87,6 +91,12 @@ export class StageView {
     if (y + dy < m) k = Math.min(k, (m - y) / dy); if (y + dy > this.H - m) k = Math.min(k, (this.H - m - y) / dy);
     k = clamp(k, 0, 1); return [x + dx * k, y + dy * k];
   }
+  /** Beside an upright picture the way back and Export stand in the upper corners: a handle that would lie there slides down along its side. */
+  private clear(p: [number, number], to: [number, number]): [number, number] {
+    if (!this.el.host.closest('.phone.tall') || stageUi().full) return p;
+    const low = 72, [x, y] = p; if (y >= low || (x > 64 && x < this.W - 76) || to[1] <= low) return p;
+    const k = (low - y) / (to[1] - y); return [x + (to[0] - x) * k, low];
+  }
   private target() {
     const s = get(); if (s.sel.length !== 1 || stageUi().full) return null;
     const f = findClip(s.project, s.sel[0]);
@@ -105,7 +115,8 @@ export class StageView {
       const { b } = q!, x = this.fx + this.px(b.cx), y = this.fy + this.px(b.cy), w = this.px(b.w), h = this.px(b.h), a = (b.rot * Math.PI) / 180, co = Math.cos(a), si = Math.sin(a);
       this.put(el.box, x, y, w, h, b.rot);
       if (free) {
-        [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([i, j], n) => { const u = (i * w) / 2, v = (j * h) / 2, z = this.reach(x, y, u * co - v * si, u * si + v * co, 7); this.spot(el.dots[n], z[0], z[1]); });
+const at = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const u = (i * w) / 2, v = (j * h) / 2; return this.reach(x, y, u * co - v * si, u * si + v * co, 7); });
+        at.forEach((z, n) => this.spot(el.dots[n], ...this.clear(z, at[3 - n])));
         const d = h / 2 + 30, z = this.reach(x, y, -si * d, co * d, 22); this.spot(el.rot, z[0], z[1]);
       }
       if (mode === 'mask') this.placeMask(live(q!.c, player.time - q!.c.start), w, h);

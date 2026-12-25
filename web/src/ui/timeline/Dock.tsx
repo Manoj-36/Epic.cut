@@ -33,7 +33,7 @@ const TOOLS: Item[] = [
 ];
 const flipSound = () => { edit((p) => { const t = p.tracks.find((q) => q.kind === 'main')!; t.muted = !t.muted; }); settle(); };
 
-/** What matters most for what is chosen comes first, then Delete, then all the rest. */
+/** What matters most for what is chosen comes first, Delete as the third, then all the rest. */
 const FIRST: Record<string, string[]> = {
   video: ['split', 'speed', 'audio', 'filter', 'anim'], image: ['split', 'anim', 'filter', 'adjust', 'effect'], text: ['text', 'anim', 'split', 'dup'], sticker: ['anim', 'basic', 'split', 'dup'],
   audio: ['audio', 'speed', 'split', 'dup'], fx: ['effect', 'filter', 'adjust', 'mask', 'dup'], many: ['more', 'split', 'group', 'ungroup', 'dup'],
@@ -105,7 +105,7 @@ export const Dock = () => {
       ['type', 'typed', 'Type to edit', () => set({ sheet: 'type' })],
     ];
     const have = all.filter((x): x is Item => !!x), first = [...(picked ? ['unkey'] : []), ...FIRST[kind]].map((id) => have.find((i) => i[0] === id)).filter((x): x is Item => !!x).slice(0, 4);
-    first.push(have.find((i) => i[0] === 'del')!); items = [...first, ...have.filter((i) => !first.includes(i))];
+    first.splice(2, 0, have.find((i) => i[0] === 'del')!); /* third: never the half sign beside Add */ items = [...first, ...have.filter((i) => !first.includes(i))];
   }
   const fx = on === 'fx' || on === 'i:fx' || on === 'effects' || (on === 'i:effect' && clip?.kind !== 'fx');
   if (fx) items = kinds(on!.startsWith('i:'));
@@ -127,4 +127,4 @@ export const Dock = () => {
   );
 };
 /** Names that would not fit under a sign in the row. */
-const SHORT: Record<string, string> = { Animation: 'Animate', 'Switch off': 'Off', 'Switch on': 'On', 'Select more': 'Select', 'Type to edit': 'Type edit' };
+const SHORT: Record<string, string> = { Animation: 'Animate', 'Switch off': 'Off', 'Switch on': 'On', 'Select more': 'Select' };

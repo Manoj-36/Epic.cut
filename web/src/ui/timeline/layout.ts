@@ -6,7 +6,7 @@ import type { Sound } from '../store.ts';
 export interface Row { id: string; kind: TrackKind; y: number; h: number; track: Track }
 export const RULER = { phone: 24, desk: 28 };
 const HEIGHT: Record<'phone' | 'desk', Record<TrackKind, number>> = {
-  phone: { main: 64, overlay: 40, text: 38, fx: 38, audio: 40 },
+  phone: { main: 48, overlay: 36, text: 36, fx: 36, audio: 36 },
   desk: { main: 64, overlay: 34, text: 32, fx: 32, audio: 38 },
 };
 export const GAP = 6;
@@ -22,7 +22,7 @@ export const rowsOf = (p: Project, phone: boolean): Row[] => {
 };
 /** The same rows folded: only the clips are tall. Each kind above them is one thin line, and the sounds below them are two at most. In the order of rowsOf(). */
 export const foldedOf = (p: Project, phone: boolean, room: number): { y: number; h: number }[] => {
-  const tight = phone && room < 176, pitch = tight ? 14 : 19, line = 6, main = phone ? Math.round(Math.min(72, Math.max(46, room * 0.38))) : 64, full = rowsOf(p, phone);
+  const tight = phone && room < 140, pitch = phone ? (tight ? 14 : 16) : 19, line = 6, main = phone ? 48 : 64, full = rowsOf(p, phone);
   const above = (['text', 'fx', 'overlay'] as const).filter((k) => full.some((r) => r.kind === k && r.track.clips.length)), y0 = above.length * pitch + (above.length ? 3 : 0);
   let n = -1;
   return full.map((r) => {

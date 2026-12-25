@@ -92,11 +92,11 @@ input[type=range]::-moz-range-thumb { width: 17px; height: 17px; border: 0; bord
 .grip::after { content: ''; position: absolute; border-radius: 2px; background: #ffffff8c; opacity: 0; transition: opacity var(--quick); } .grip.v::after { left: 3px; width: 2px; top: calc(50% - 22px); height: 44px; } .grip.h::after { top: 3px; height: 2px; left: calc(50% - 22px); width: 44px; } .grip:hover::after, .grip.held::after, .grip:focus-visible::after { opacity: 1; }
 
 /* ---------- phone: picture, time line, timeline, tools. Panels slide over the timeline, never over the picture. ---------- */
-.phone { --th: clamp(168px, 25%, 216px); --under: 0px; --dock: 64px; height: 100%; position: relative; display: grid; grid-template: "top" 52px "mid" minmax(0, 1fr) "bar" 46px "time" var(--th) "under" var(--under) "dock" auto / minmax(0, 1fr); padding: var(--sat) var(--sar) 0 var(--sal); }
+.phone { --th: clamp(154px, 20%, 172px); --under: 0px; --dock: 64px; height: 100%; position: relative; display: grid; grid-template: "top" 52px "mid" minmax(0, 1fr) "bar" 46px "time" var(--th) "under" var(--under) "dock" auto / minmax(0, 1fr); padding: var(--sat) var(--sar) 0 var(--sal); }
 .phone.tall { grid-template: "mid" minmax(0, 1fr) "bar" 46px "time" var(--th) "under" var(--under) "dock" auto / minmax(0, 1fr); }
 /* An open panel keeps the height people know from it; the picture gives way for as long. */
-.phone.open { --under: 48px; }
-.phone.layers { --th: clamp(216px, 42%, 372px); }
+.phone.open { --th: clamp(168px, 25%, 216px); --under: 48px; }
+.phone.layers { --th: clamp(200px, 36%, 318px); }
 .phone .top { gap: 2px; padding: 0 12px 0 4px; } .phone .top .btn { position: relative; color: var(--ink); } .phone .top .go { height: 40px; padding: 0 15px; font-size: 14px; position: relative; } .phone .top .go::before { content: ''; position: absolute; inset: -2px 0; } .top-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: 4px; }
 /* Beside an upright picture: nothing lies over it. */
 .phone .top.beside { grid-area: mid; align-self: start; height: 52px; padding: 0 6px 0 4px; pointer-events: none; z-index: 3; } .phone .top.beside > * { pointer-events: auto; } .phone .top.beside .grow { pointer-events: none; } .phone .top.beside { padding: 0 3px 0 4px; } .phone .top.beside .go { width: 54px; height: 38px; padding: 0; font-size: 13px; letter-spacing: -.01em; }
