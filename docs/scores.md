@@ -1,6 +1,6 @@
 # Score sheet
 
-The rule for every feature: tested on one of the owner's own videos, **90% is the minimum, 95% the target**. Below 90 it goes back into work and stays marked here. A measure is written down before tuning and is never softened. Weakest first. State of 24 December 2026.
+The rule for every feature: tested on one of the owner's own videos, **90% is the minimum, 95% the target**. Below 90 it goes back into work and stays marked here. A measure is written down before tuning and is never softened. Weakest first. State of 25 December 2026.
 
 "His clip" is the 32 s hiking clip, "reel 1" the 22.5 s one, "reel 2" the 39 s one full of words. All three stay outside this repository. **Nothing here has been measured on a real phone.** Everything ran on the build computer in Chrome, partly dressed as an iPhone.
 
@@ -28,6 +28,11 @@ The rule for every feature: tested on one of the owner's own videos, **90% is th
 
 | Feature | Score | Measured on | Try this |
 | --- | --- | --- | --- |
+| New phone design: home, projects, editor (25 December) | **15 of 15** simulated sizes from 320 by 568 to 600 by 960 and sideways: nothing sticks out, nothing overlaps, every tool can be reached | the app dressed as an iPhone and as a weak Android phone; **no real phone** | Home, then Projects, then a clip with three layers: tap Layers |
+| 37 more filters (25 December) | **100**: 37 of 37 are drawn, change the picture and keep its shape | public test pictures, as a strong device and an iPhone | Filters, choose on your own clip |
+| 18 more effects (25 December) | sits right **100**: 18 of 18 in the app (99.9 to 100% of the points); clearly different from its closest relative **94**: 17 of 18, Cat doodle is too faint. Four more (Crayon line, Scribbled, Pixel shades, Party mask) sit wrong and are not offered | drawn figure and public portraits, as a strong device and an iPhone | Effects, Face and Party |
+| Export sheet (25 December) | **100**: 3 of 3 of its tests, and three exports checked picture by picture | the same | Export at 1080p and 4K |
+| Playing after a hold-up (25 December) | **30 of 30** pictures a second again (8 before); with a sheet open 25 (8 before) | the app dressed as an iPhone on the build computer | Open Effects while a clip plays |
 | Hands marked with Object | right hand, holding the stick, **96** (33 before), left hand **97** (91 before) | his clip, 27 and 35 checked moments, the whole clip in the app | Mark a hand with Object |
 | Template from a video, reel 1, all parts | **90.1** | reel 1. It was also tuned on this reel, so a new one will do worse | |
 | Custom point, ten spots | **93**: 102 of 110 moments right: on the spot, or hidden while it was covered or out of the picture | his clip: two hill tops, neck, ear, three rocks, a stone, two plants; 11 moments of each looked at by eye. Moving limbs do worse: elbow 6 of 11, shoe and left hand seldom | Tap a corner of something, let it leave the picture and come back |

@@ -1,6 +1,6 @@
 # Filters, colour and effects
 
-115 filters in eleven groups, 163 effects in fourteen, 101 transitions in eleven, colour tables from files, wheels, curves and single colours. All names, recipes and shaders are our own; nothing was taken from another app or preset pack, so there is no licence to keep.
+115 filters, 208 effects, 107 transitions, all in groups, colour tables from files, wheels, curves and single colours. All names, recipes and shaders are our own; nothing was taken from another app or preset pack, so there is no licence to keep.
 
 ## Where things are
 
