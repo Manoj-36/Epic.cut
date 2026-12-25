@@ -154,7 +154,7 @@ export class TimelineView {
     if (p.id !== this.pid) this.fold = layersOpen() ? 0 : 1;
     if (p.tracks !== this.rowFor || this.foldFor !== this.room) { this.rowFor = p.tracks; this.foldFor = this.room; this.rows = rowsOf(p, this.phone); this.full = this.rows.map((r) => ({ y: r.y, h: r.h })); this.thin = foldedOf(p, this.phone, this.room); this.arrange(); }
     const full = mainTrack(p).clips.length > 0, first = full && !this.had; this.had = full; // a whole edit laid out at once: its film in sight, not the lines and texts above it
-    if (p.id !== this.pid || first) { this.pid = p.id; this.cur.clear(); this.sx = 0; this.sy = 0; const m = this.rows.find((r) => r.kind === 'main'); if (m && this.maxSy) this.sy = clamp(m.y - this.room * 0.45, 0, this.maxSy); }
+    if (p.id !== this.pid || first) { this.pid = p.id; this.cur.clear(); this.sx = 0; this.sy = 0; const m = this.rows.find((r) => r.kind === 'main'); if (m && this.maxSy) this.sy = clamp(m.y + m.h + 14 - this.room, 0, this.maxSy); /* the top rows first, as long as the clips themselves are in sight */ }
     this.sy = clamp(this.sy, 0, this.maxSy);
   }
   private foldFor = 0;

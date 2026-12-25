@@ -52,10 +52,12 @@ export const Inspector = ({ only }: { only?: string }) => {
   if (!c) return only ? null : <div className="px"><h2>Project</h2><ProjectTab /></div>;
   const tabs = tabsFor(c), id = only ?? (tabs.some((t) => t.id === want) ? want : tabs[0].id), V = TABS[id]?.view;
   return (
-    <div className="px">
-      {!only && <div className="px-tabs" role="tablist">{tabs.map((t) => <button type="button" key={t.id} role="tab" aria-selected={t.id === id} className={t.id === id ? 'on' : ''} onClick={() => set({ inspect: t.id, mode: 'none' })}><Icon n={t.icon} s={19} /><span>{t.name}</span></button>)}</div>}
+    <div className={only ? 'px' : 'px px-side'}>
+      {!only && <div className="px-tabs" role="tablist" aria-orientation="vertical">{tabs.map((t) => <button type="button" key={t.id} role="tab" aria-selected={t.id === id} className={t.id === id ? 'on' : ''} onClick={() => set({ inspect: t.id, mode: 'none' })}><Icon n={t.icon} s={19} /><span>{t.name}</span></button>)}</div>}
+      <div className="px-in-side">
       {many > 1 && <p className="px-many">{many} clips selected. Changes go to all of them.</p>}
       {V && <V key={c.id} c={c} />}
+      </div>
     </div>
   );
 };

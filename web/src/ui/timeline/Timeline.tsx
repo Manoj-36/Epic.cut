@@ -14,7 +14,6 @@ import './timeline.css';
 
 const KIND: Record<string, [string, string]> = { main: ['media', 'Main video'], overlay: ['overlay', 'Overlay'], text: ['text', 'Text'], fx: ['effects', 'Effects'], audio: ['audio', 'Sound'] };
 
-const HEAD: Record<string, string> = { main: 'Clips', overlay: 'Overlay', text: 'Text', fx: 'Effects', audio: 'Sound' };
 const Heads = ({ box }: { box: React.RefObject<HTMLDivElement | null> }) => {
   // A string of what matters, so dragging a clip does not redraw this.
   const sig = useStore((s) => s.project.tracks.map((t) => `${t.id}:${+t.muted}${+t.hidden}${+t.locked}${t.clips.length ? 1 : 0}`).join());
@@ -24,10 +23,13 @@ const Heads = ({ box }: { box: React.RefObject<HTMLDivElement | null> }) => {
   return (
     <div className="tl-heads"><div ref={box}>{rows.map(({ id, kind, y, h, track: t }) => {
       const name = KIND[kind][1], b = (k: 'muted' | 'hidden' | 'locked', on: string, off: string, a: string, z: string) => <button type="button" className={t[k] ? 'on' : ''} aria-pressed={t[k]} aria-label={`${t[k] ? z : a} ${name.toLowerCase()} track`} title={t[k] ? z : a} onClick={() => flip(id, k)}><Icon n={t[k] ? on : off} s={16} /></button>;
-      return <div key={id} className={`tl-headrow row-${kind}`} style={{ top: y, height: h }} title={name}><Icon n={KIND[kind][0]} s={17} /><b>{HEAD[kind]}</b><span className="grow" />{(kind === 'main' || kind === 'overlay' || kind === 'audio') && b('muted', 'mute', 'volume', 'Mute', 'Unmute')}{kind !== 'audio' && b('hidden', 'eyeOff', 'eye', 'Hide', 'Show')}{b('locked', 'lock', 'lock', 'Lock', 'Unlock')}</div>;
+      return <div key={id} className={`tl-headrow row-${kind}`} style={{ top: y, height: h }} title={name}><Icon n={KIND[kind][0]} s={17} /><span className="grow" />{(kind === 'main' || kind === 'overlay' || kind === 'audio') && b('muted', 'mute', 'volume', 'Mute', 'Unmute')}{kind !== 'audio' && b('hidden', 'eyeOff', 'eye', 'Hide', 'Show')}{b('locked', 'lock', 'lock', 'Lock', 'Unlock')}</div>;
     })}</div></div>
   );
 };
+
+/** Opens the menu of the chosen clip from a button. */
+export const clipMenu: { open: ((at: MenuAt) => void) | null } = { open: null };
 
 const MAC = /Mac|iPhone|iPad/.test(navigator.platform);
 const Menu = ({ at, close }: { at: MenuAt; close: () => void }) => {
@@ -94,9 +96,9 @@ export const Timeline = () => {
     const v = new TimelineView({ host: host.current!, canvas: canvas.current!, head: head.current!, tip: tip.current!, side: side.current, heads: heads.current }, phone, { menu: setMenu, addMedia: () => void addMedia() });
     v.onFiles = (fs, t, main) => { void importFiles(fs).then((as) => { if (as.length) addAssets(as, main ? undefined : as[0].kind === 'audio' ? 'audio' : 'overlay', t); }); };
     v.onAsset = (id, t, main) => { const a = get().project.assets.find((q) => q.id === id); if (a) addAssets([a], a.kind === 'audio' ? 'audio' : main ? 'main' : 'overlay', t); };
-    live.view = v;
+    live.view = v; clipMenu.open = setMenu;
     (window.epic as { timeline?: TimelineView }).timeline = v; // for tests
-    return () => { live.view = null; v.close(); };
+    return () => { live.view = null; clipMenu.open = null; v.close(); };
   }, [phone]);
   return (
     <div className={`timeline${phone ? ' fixed' : ''}`}>
