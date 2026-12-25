@@ -107,17 +107,17 @@ Minimum for each is 90%. Not measured: whether a person would have chosen the sa
 ### Results of the intro on 25 December (seeds never used while building)
 | Episodes | Length | Whole sentences | No cut words | No repeats | Different parts | Everybody heard | Strong moments | Picture and sound apart, at most |
 |---|---|---|---|---|---|---|---|---|
-| 20 of 20 minutes, 1 minute (6001) | 100% | 94.0% | 99.5% | 100% | 100% | 100% | 94.0% | 21 ms |
-| 20 the same, with captions (6101) | 100% | 99.6% | 100% | 100% | 100% | 100% | 94.7% | 26 ms |
-| 15 of 10 minutes, 30 s (6201) | 100% | 97.8% | 100% | 100% | 100% | 100% | 97.8% | 23 ms |
-| 12 of 50 minutes, 90 s (6301) | 100% | 95.2% | 99.5% | 100% | 100% | 100% | 92.9% | 20 ms |
-| 10 of 4 people (6501) | 100% | 96.1% | 99.0% | 100% | 100% | 100% | **82.0%** | 22 ms |
-| 10 without microphones (6401) | 100% | **89.0%** | 96.0% | 100% | 96.0% | 100% | 90.0% | 23 ms |
+| 20 of 20 minutes, 1 minute (6001) | 100% | 94.0% | 99.5% | 100% | 100% | 100% | 94.0% | 9 ms |
+| 20 the same, with captions (6101) | 100% | 99.6% | 100% | 100% | 100% | 100% | 94.7% | 9 ms |
+| 15 of 10 minutes, 30 s (6201) | 100% | 97.8% | 100% | 100% | 100% | 100% | 97.8% | 8 ms |
+| 12 of 50 minutes, 90 s (6301) | 100% | 95.2% | 99.5% | 100% | 100% | 100% | 92.9% | 7 ms |
+| 10 of 4 people (6501) | 100% | 96.1% | 99.0% | 100% | 100% | 100% | **82.0%** | 7 ms |
+| 10 without microphones (6401) | 100% | **89.0%** | 96.0% | 100% | 96.0% | 100% | 90.0% | 5 ms |
 | 6 of 6 minutes, real samples (6601) | 100% | 94.8% | 100% | 100% | 96.7% | 100% | **66.7%** | 20 ms |
 
 - Without captions a sentence can only be told by who talks and how long the pause is; a long hesitation in the middle of a sentence looks the same. With captions that have full stops it is right.
 - Few strong moments in a short episode, or many people who all have to be heard, leave less to choose from.
-- Picture and sound: what the folder edit left (its own largest error); the intro adds nothing. These recordings have loudness only, except the last ones.
+- Picture and sound: what the folder edit left. A first scoring showed 20 to 26 ms, because sound was not moved with the picture when a moment began right beside a cut; put right, and scored again.
 - No real talk has been tried. Whether a person would like the same moments is not known.
 
 ## 3. Live
