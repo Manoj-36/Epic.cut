@@ -32,7 +32,7 @@ export type FromWorker =
   | { type: 'device'; device: Device }
   | { type: 'proxy'; asset: string; done: number } // 0..1 while a light copy is being made, 1 when in use, -1 when given up
   | { type: 'note'; key: string; message: string }
-  | { type: 'drawn'; t: number }
+  | { type: 'drawn'; t: number; some: boolean /* there was something to draw */ }
   | { type: 'stats'; stats: Stats };
 
 export type { Asset };

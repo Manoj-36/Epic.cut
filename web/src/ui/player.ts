@@ -99,7 +99,7 @@ export class Player {
       switch (m.type) {
         case 'ready': ok(); break;
         case 'fatal': this.fatal = m.message; no(new Error(m.message)); this.emit(); break;
-        case 'drawn': this.came(); break;
+        case 'drawn': if (m.some) this.came(); break;
         case 'primed': this.came(); if (m.id === this.playId) { this.primed.picture = true; this.maybe(); } break;
         case 'ended': this.stop(); this.sound.send({ type: 'pause', t: this.time }); if (this.loop) this.play(0); else { this.time = this.duration; this.emit(); } break;
         case 'thumb': this.onThumb(m.asset, m.step, m.i, m.img); break;
