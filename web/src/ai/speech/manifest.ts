@@ -45,6 +45,7 @@ export interface CtcModel extends Base {
     frame: number; // seconds per output step
     even?: boolean; // wave input is brought to mean 0 and deviation 1
     columns?: Record<string, number[] | [number, number][]>; // which outputs belong to a language: [from, to) ranges
+    spoken?: boolean; // writes numbers as words, as they are said: figures.ts turns them into figures
     own?: boolean; // one alphabet for all languages: only the letters of the chosen one may be written
     spelling?: { weight: number; bonus: number }; // how much the spelling file counts, by default 0.2 and 0.4
     sense?: { weight: number; readings?: number; beam?: number }; // how much the language model counts, how many readings it is asked about (24), and how widely they are searched for (64)
