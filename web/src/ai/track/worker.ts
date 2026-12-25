@@ -180,31 +180,32 @@ const track = async (m: Extract<ToTrack, { type: 'track' }>): Promise<{ found: F
     const { width: W, height: H } = m.from.info, S = Math.min(W, H), r = new Reader(v, s, sideFor(W, H, m.effort.side)), z = S * 0.1; let pair = false;
     const spots = (q: (typeof marks)[0]): [number, number][] => [[(q.box[0] + q.box[2]) / 2, (q.box[1] + q.box[3]) / 2], ...(q.two ? [q.two] : [])];
     // The end of a stick has nothing to hold on to: the ground behind it changes all the time. The whole stick is followed instead.
-    const ends = async (q: (typeof marks)[0], a: number, e: number, at: [number, number][], out: ({ x: number; y: number; k: number; turn: number } | null)[][]): Promise<boolean> => {
+    const ends = async (q: (typeof marks)[0], a: number, e: number, at: [number, number][], out: ({ x: number; y: number; k: number; turn: number } | null)[][]): Promise<boolean[]> => { const held = at.map(() => false); // for each spot: is it followed with its stick?
       const other: { l: (Spot | null)[]; x: number; y: number }[] = []; // the other end of the one followed first
       for (const [j, [x, y]] of at.entries()) {
         let l: (Spot | null)[] | null = other.find((f) => Math.hypot(f.x - x, f.y - y) < S * 0.06)?.l ?? null;
         if (!l) {
           const none = () => new Array<Spot | null>(e - a + 1).fill(null), upper = none(), lower = none(); let up: boolean | null = null, tip: ReturnType<typeof tipAt> = null;
           const start = (p: Pic, k: number) => { tip ??= tipAt(p, x * k, y * k); if (!tip) return null; const b = tip.bar; up = tip.last !== b.y0 <= b.y1; other[0] = { l: up ? lower : upper, x: (tip.last ? b.x0 : b.x1) / k, y: (tip.last ? b.y0 : b.y1) / k }; return b; }, rimOf = (_: Bar, last: boolean, k: number): [number, number] | undefined => (tip?.last === last ? [x * k, y * k] : undefined);
-          if (!await thin(q, e, start, rimOf, true, none(), upper, lower, a) || (q.i > a && !await thin(q, a, start, rimOf, true, none(), upper, lower, a))) return false; l = up ? upper : lower;
+          if (!await thin(q, e, start, rimOf, true, none(), upper, lower, a) || (q.i > a && !await thin(q, a, start, rimOf, true, none(), upper, lower, a))) continue; l = up ? upper : lower;
         }
-        const here = l[q.i - a]; if (!here || Math.hypot(here[0] - x, here[1] - y) > S * 0.08 || l.filter(Boolean).length < l.length * 0.4) return false; out[j].splice(0, l.length, ...l.map((s) => s && { x: s[0], y: s[1], k: 1, turn: s[4] }));
+        const here = l[q.i - a]; if (!here || Math.hypot(here[0] - x, here[1] - y) > S * 0.08 || l.filter(Boolean).length < l.length * 0.4) continue; held[j] = true; out[j].splice(0, l.length, ...l.map((s) => s && { x: s[0], y: s[1], k: 1, turn: s[4] }));
       }
-      return true;
+      return held;
     };
     total = shots.reduce((n, a, k) => n + (inShot(k).length ? s.use.filter((i) => i >= a && i <= last(k)).length : 0), 0);
     for (let k = 0; k < shots.length; k++) {
       const here = inShot(k), a = shots[k], e = last(k); if (!here.length) continue; const n = Math.max(...here.map((q) => spots(q).length)), l: ({ x: number; y: number; k: number; turn: number } | null)[][] = Array.from({ length: n }, () => new Array(e - a + 1).fill(null)); if (n > 1) pair = true;
-      const go = async (from: number, to: number) => {
+      const go = async (from: number, to: number, held: boolean[] = []) => {
         const all: PointTracker[] = [];
         for await (const p of to >= from ? r.forward(from, to) : r.backward(to, from)) {
           const pic = { w: p.width, h: p.height, d: p.data }, fix = here.find((q) => q.i === p.i);
-          for (let j = 0; j < n; j++) { const at = fix && spots(fix)[j]; if (at) { const x = at[0] * r.k, y = at[1] * r.k; if (all[j]) all[j].again(pic, x, y); else (all[j] = new PointTracker()).start(pic, x, y); l[j][p.i - a] = { x: at[0], y: at[1], k: 1, turn: 0 }; } else if (all[j]) { const q = all[j].next(pic); l[j][p.i - a] = q.sure ? { x: q.x / r.k, y: q.y / r.k, k: q.k, turn: q.turn } : null; } }
+          for (let j = 0; j < n; j++) { if (held[j]) continue; const at = fix && spots(fix)[j]; if (at) { const x = at[0] * r.k, y = at[1] * r.k; if (all[j]) all[j].again(pic, x, y); else (all[j] = new PointTracker()).start(pic, x, y); l[j][p.i - a] = { x: at[0], y: at[1], k: 1, turn: 0 }; } else if (all[j]) { const q = all[j].next(pic); l[j][p.i - a] = q.sure ? { x: q.x / r.k, y: q.y / r.k, k: q.k, turn: q.turn } : null; } }
           if (p.i !== from || to >= from) tick();
         }
       };
-      if (here.length > 1 || m.effort.side < 480 || !await ends(here[0], a, e, spots(here[0]), l)) { total = Math.max(total, done + s.use.filter((i) => i >= a && i <= e).length); await go(here[0].i, e); if (here[0].i > a) await go(here[0].i, a); }
+      const held = here.length > 1 || m.effort.side < 480 ? [] : await ends(here[0], a, e, spots(here[0]), l);
+      if (l.some((_, j) => !held[j])) { total = Math.max(total, done + s.use.filter((i) => i >= a && i <= e).length); await go(here[0].i, e, held); if (here[0].i > a) await go(here[0].i, a, held); }
       add(k, a, { point: l[0].map((p, i): Spot | null => { if (!p) return null; const q = n > 1 ? l[1][i] : null; if (n > 1 && !q) return null; if (!q) return [p.x, p.y, z * p.k, z * p.k, p.turn]; const d = Math.max(4, Math.hypot(q.x - p.x, q.y - p.y)); return [(p.x + q.x) / 2, (p.y + q.y) / 2, d, d, Math.atan2(q.y - p.y, q.x - p.x)]; }) });
     }
     return { found: { what: m.what, t: s.t, shots, people, crowds, weak, ...(pair ? { pair } : {}) }, ms: done > n0 + 3 && t0 ? (performance.now() - t0) / (done - n0) : 0 };

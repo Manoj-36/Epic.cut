@@ -99,7 +99,7 @@ The 79% of the day before was one mark that suited the numbers; other marks gave
 
 **A hand marked with Object** now goes to the hand finder. Reckoned outside the browser at 10 pictures a second, with the same mark at 0.8 s: right hand 88.9% of 27 moments (33.3 before), left hand 94.3% of 35 (91.4 before). It is also shown at nearly all moments when the hand is hidden, as Hands does.
 
-**In the app** only the first 4 seconds were run that night, the browsers were taken: the hand marked with Object was right at 4 of 4 moments (12 to 23 points off). Custom point on both ends did **not** go over to the stick finder there and was lost as before; why is still to be found. The table above comes from the app's own code outside a browser. Head and trunk were not touched and not measured again.
+**In the app, the whole clip, 25 December:** right hand marked with Object 96% of 27 moments, left hand 97% of 35, stick 97% of 33, middle of the trunk 87.5% of 40. Ends through Object, within 48 of 720 points: upper 91% of 33, lower 73% of 26. **Custom point on the upper end: 76% of 33** (0 before): it goes over to the stick finder now. It did not in the first try because both ends were marked at once and one that failed took the other down with it; each is judged by itself now. Custom point on the lower end is still lost: the finder sees the stick go on into the grass, 61 points past the tap.
 
 A tap on an end is known as one at 49 of 66 checked ends, and 5 of 195 taps on other things were taken for one.
 
