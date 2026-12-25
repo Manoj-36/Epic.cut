@@ -196,7 +196,7 @@ const ui = (page, d) => {
     names: (role = 'button') => page.evaluate((s, nm) => { const name = eval(nm); return [...document.querySelectorAll(s)].filter((e) => e.getBoundingClientRect().width > 0).map(name); }, ROLES[role] ?? role, NAME),
     /** On a phone a tool that is not in the bottom bar is looked for in More, as a person would. */
     press: async (re, role = 'button', nth = 0) => {
-      if (d.touch && role === 'button' && !(await box(re, role, nth))) { const m = await box(/^more$/i, '.dock-row button'); if (m && !m.covered) { await tap(m.x, m.y); await page.waitForSelector('.more-sheet', { timeout: 5000 }).catch(() => 0); for (let was = -1, i = 0; i < 20; i++) { const y = await page.evaluate(() => document.querySelector('.more-sheet')?.getBoundingClientRect().top ?? -1); if (y === was) break; was = y; await sleep(80); } } }
+      if (d.touch && role === 'button' && !(await box(re, role, nth))) { const m = await box(/^more$/i, '.dock-row button'); if (m && !m.covered) { await tap(m.x, m.y); await page.waitForSelector('.more-sheet', { timeout: 5000 }).catch(() => 0); await page.evaluate(() => Promise.all((document.querySelector('.more-sheet')?.getAnimations() ?? []).map((x) => x.finished)).then(() => new Promise(requestAnimationFrame))); } }
       const b = await need(re, role, nth); if (b.covered) throw new Error(`"${b.name}" is covered by ${b.by}`); if (b.disabled) throw new Error(`"${b.name}" is switched off`); await tap(b.x, b.y); await page.evaluate(() => T.flush()); return b; },
     /** One finger or mouse drag in small steps. */
     drag: async (x0, y0, x1, y1, { steps = 12, hold = 0, wait = 8 } = {}) => {

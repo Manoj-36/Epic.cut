@@ -1,7 +1,8 @@
 // The phone's editor: five tools that follow what is chosen, More, the blue Add piece, folded layers and the scissors on the playhead.
 import { Skip, sleep } from '../lib.mjs';
 import { add, imp, load, project, put, text, tools } from '../build.mjs';
-const press = async (t, re, role) => { await t.ui.press(re, role); await sleep(450); };
+/** Panels slide in: a tap waits until they stand. */
+const press = async (t, re, role) => { await t.ui.press(re, role); await sleep(450); await t.ev(() => Promise.all(document.getAnimations().filter((a) => a.effect.getComputedTiming().endTime < 1000).map((a) => a.finished)).then(() => 0)); };
 const lens = (t) => t.ev(() => epic.get().project.tracks.map((k) => [k.kind, k.clips.map((c) => +c.dur.toFixed(2))]));
 const main = async (t) => (await lens(t)).find((k) => k[0] === 'main')[1];
 const place = (t) => t.ev(() => { const r = document.querySelector('.dock-add').getBoundingClientRect(); return [r.x, r.y, r.width].map(Math.round).join(); });
@@ -12,7 +13,7 @@ export default {
   async tools(t) {
     phones(t); const { c, s, x, f } = await full(t), here = await place(t);
     let n = await tools(t); t.check('five signs in the row while nothing is chosen', n.row.join() === 'Captions,Filters,Adjust,Format,More', n.row); t.check('every tool is there once', new Set(n.all).size === n.all.length, n.all);
-    for (const [k, id, want] of [['clip', c.id, 'Split,Speed,Volume,Filters,Delete,More'], ['text', x.id, 'Edit text,Animate,Split,Duplicate,Delete,More'], ['sound', s.id, 'Volume,Speed,Split,Duplicate,Delete,More'], ['effect', f.id, 'Effect,Filter,Adjust,Mask,Delete,More']]) {
+    for (const [k, id, want] of [['clip without sound', c.id, 'Split,Speed,Filters,Animate,Delete,More'], ['text', x.id, 'Edit text,Animate,Split,Duplicate,Delete,More'], ['sound', s.id, 'Volume,Speed,Split,Duplicate,Delete,More'], ['effect', f.id, 'Effect,Filter,Adjust,Mask,Delete,More']]) {
       await t.ev((i) => epic.set({ sel: [i] }), id); await sleep(400); n = await tools(t); t.check(`the row follows a ${k}`, n.row.join() === want, n.row); t.check(`every tool of a ${k} is there once`, new Set(n.all).size === n.all.length, n.all); t.check('Add stays where it is', (await place(t)) === here);
       const out = await t.ev(() => [...document.querySelectorAll('.dock-row button span')].filter((e) => { const r = e.getBoundingClientRect(), q = document.querySelector('.dock-add').getBoundingClientRect(); return e.scrollWidth > e.parentElement.clientWidth + 5 || r.right > q.left + 8 || r.left < 0; }).map((e) => e.textContent)); t.check('every name has room', !out.length, out);
     }
