@@ -58,7 +58,7 @@ Two scores, both written down before tuning. **Lines**: the measure of `template
 | Exam, `held-p7` to `held-p10`, first used late (27 lines) | not measured | **81** | not measured | **76** |
 | The two old exam videos with lines, `held-5` and `held-6` (6 lines) | 21 | **69** | | |
 
-The exam was scored four times on the way; only its scores were read, never what was wrong in it. Of the 77 lines in the eleven new exam videos 15 are missing, and 7 were found that are not there. The practice set reached 95 on `tune-p0` to `tune-p12`, but 67 to 75 on three videos made on purpose with mostly dark lines.
+The exam was scored four times on the way; nothing was changed because of it. Of the 77 lines in the eleven new exam videos 15 are missing, and 7 were found that are not there. The practice set reached 95 on `tune-p0` to `tune-p12`, but 67 to 75 on three videos made on purpose with mostly dark lines.
 
 These numbers come from the line finder run alone, outside the browser, on the same small pictures, told the words of the recipe with one in ten left out and the rest a little off. In the browser, reading the words by itself, only two short pieces (the first scenes of `held-p2` and `held-p7`, 8 lines) could be run on the crowded computer: 100 for the lines in both, 95 and 100 for the drawing. The whole exam in the browser is still to be done. The parts of the study that read words and cuts were not touched.
 
