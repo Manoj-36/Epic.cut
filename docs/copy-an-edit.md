@@ -107,7 +107,7 @@ What was left then: the look of words, place and size of single letters, dissolv
 
 `ai/text/relook.ts` is a second look at the letters after the words are known. Each word is cut out of the sharpest pictures the video has, not out of the 480 points wide copies, and without its line.
 
-- **Weight** is told by how much of its area is ink, against our plain font from thin to fat; the bounds were set with 28 other fonts, none of them from the exam. **Serif or not** is told by which family of fonts lies better over the letters. **Colour, lean, place and size** come from the same cut-out.
+- **Weight** is told by how much of its area is ink, against our plain font from thin to fat; the bounds were set with 28 font files, none of which the exams use. **Serif or not** is told by which family of fonts lies better over the letters. **Colour, lean, place and size** come from the same cut-out.
 - A line whose words differ in colour, weight or kind of font becomes several texts.
 - **Start and end** of each word: how far its place is on the way from what lies around it to its own colour, picture by picture. A word in the same place before or after it sets the limit. A fade that is none is taken away. Slow devices (two cores) keep the times they had.
 - A **dissolve** close to a cut, or while words come or go, is found by its mixture: most points a quarter, then half, then three quarters on the way (`melts` in `shots.ts`). Bright words beside a cut are no flash any more, and words that come one by one are no wipe (`onlyWords` in `settle.ts`).
@@ -138,7 +138,7 @@ A third exam, `held-16` to `held-20`, was made for this (`make.py FOLDER --n=24`
 
 Over all 18 videos the tuning never saw: 88.0 → **89.9**, lowest video of the third exam 81.3. The two reels of the template score, in the same way: reel 1 89.9 → 90.4, reel 2 83.0 → 82.9 (look 78.1 → 77.1). On the 148 short films of `tests/study` transitions found 92.2 → 94.1%, nothing worse.
 
-**90 is reached on the old exam (91.0), not on the new one (88.3) and only just not on the third (89.9).** Not measured: how long the second look takes on a quiet machine, and a whole run in the browser (the machine was so busy that one ran into its time limit).
+**90 is reached on the old exam (91.0), not on the new one (88.3) and only just not on the third (89.9).** Not measured: how long the second look takes on a quiet machine, and a whole run in the browser (the one try ran into its time limit of three minutes on a very busy machine).
 
 What is left, the largest first: look, place and size of big leaning words that lie over each other and of single letters or digits; words half covered by others, which are read wrong or not at all; drawn thin white lines that touch white words; pictures on top over a busy background.
 
