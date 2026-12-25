@@ -14,7 +14,7 @@ export const forBody = (e: Item) => !!needOf(e.id) || (PEOPLE.has(e.group) && !L
 
 const ROWS: Record<ShelfSet, Row[]> = {
   filter: [
-    ['Featured', 'golden kindlight clearsky tealfire film90 marigold skin lagoon nightdrive noir daybreak studioday chai coppersea neonrain matinee mango rosewater polaroid firecracker'],
+    ['Featured', 'peachfilm goldenhaze tealnight rustsea jadestock golden kindlight clearsky tealfire film90 marigold skin lagoon nightdrive noir daybreak studioday chai coppersea neonrain matinee mango rosewater polaroid firecracker'],
     ['New Year', 'midnightgold champagne rosecountdown firecracker diya volt', ['New Year']],
     ['Christmas', 'fairylights pinewood gingerbread lampglow cocoa', ['Christmas']],
     ['Life', 'daybreak clean monsoon linen cotton bakery streetlamp chai', ['Everyday', 'Soft']],
@@ -35,13 +35,13 @@ const ROWS: Record<ShelfSet, Row[]> = {
     ['Bold', 'tealfire ultraviolet neonrain', ['Bold']],
   ],
   effect: [
-    ['Trending', 'glow split fireworks pulsezoom halation leak tape echo facets glitch sparkle zoomblur dream openshutter comic digicam rainbowecho chrome strobe shake printframe filmburn kaleido hearts blackout neon spinblur super8 glints'],
+    ['Trending', 'timetrail punch lightburst foilsweep neonscan spectre camerapops prismsplit burnthrough mirrorball inkframes glow split fireworks pulsezoom halation leak tape echo facets glitch sparkle zoomblur dream openshutter comic digicam rainbowecho chrome strobe shake printframe filmburn kaleido hearts blackout neon spinblur super8 glints'],
     ['New Year', 'sparkle dust confetti', ['Party']],
     ['Classic', 'blur dream glow tiltshift focusring shake handheld blackout riser vertigo grain bars mirror crisp smoothskin', ['Lens']],
-    ['Light', 'glow halation anamorphic glints filmburn neon eyelids', ['Light']],
+    ['Light', 'lightburst mirrorball neonscan glow halation anamorphic glints filmburn neon eyelids', ['Light']],
     ['Sparkle', 'sparkle glints dust fireflies lights embers confetti bokeh disco hearts bubbles snow'],
     ['Retro', 'halation pixel crt', ['Retro']],
-    ['Glitch', 'fringe slip negflash scan', ['Glitch']],
+    ['Glitch', 'timetrail tape fringe slip negflash scan', ['Glitch']],
     ['Distortion', 'fisheye facets sidemelt upsmear pull drip wave swirl jelly loupe ribbed', ['Mirror worlds']],
     ['Motion', 'zoomblur spinblur streak splitshake', ['Motion']],
     ['Split', 'facets split detailboxes detailloops mirror quadmirror', ['Split']],

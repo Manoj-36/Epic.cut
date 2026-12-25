@@ -105,3 +105,12 @@ export const DRAWN_5 = [
   ['catdoodle', 'eyestars', 'cat ears, nose and whiskers in a trembling line sit on the face'],
   ['fireworks', 'confetti', 'rockets burst in the upper half, their trails fall'], ['goldrain', 'sparkle', 'gold dust, glints and soft round lights fall'], ['countdown', 'confetti', 'three, two, one, then a burst of paper'], ['garland', 'printframe', 'fir twigs, red balls and blinking lights along all edges'],
 ];
+// Light, lens and rhythm (26 December): engine/shaders.light.ts. [id, closest, difference]
+export const LIGHT_6 = [
+  ['punch', 'pulsezoom', 'a hard push in on the beat with blur along the way, a knock and a turn, after a small draw back'], ['timetrail', 'split', 'red and green come from earlier moments, so only what moves pulls colours behind it'],
+  ['spectre', 'zoomblur', 'the picture is spread into its spectrum outwards while the middle stays whole'], ['camerapops', 'beatflash', 'every flash is a new shot, closer or from the side, blown out first and then hard and cool'],
+  ['lightburst', 'rays', 'beams thrown by what is bright, from a point near the top'], ['mirrorball', 'disco', 'slow spots of light over a dark room'], ['neonscan', 'neon', 'a line of light sweeps and leaves the shapes glowing behind it'],
+  ['foilsweep', 'rainbow', 'colours of a foil that follow light and dark, with a bright sweep'], ['prismsplit', 'ribbed', 'slanted panes that each show the picture from beside itself'], ['burnthrough', 'filmburn', 'a hole with a glowing rim opens in the picture'], ['inkframes', 'comic', 'two inks on paper that change with every panel, and lines rushing in'],
+];
+/** Drawn again on the same day, with the ids they always had. */
+export const LIGHT_AGAIN = 'glints halation echo dream rainbow flare leak neon tape lights'.split(' ');
