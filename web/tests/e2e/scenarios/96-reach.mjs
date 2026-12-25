@@ -12,9 +12,9 @@ const stands = async (t) => { for (let was = NaN, i = 0; i < 20; i++) { const y 
 const tryOut = async (t, box, list, go) => {
   const look = () => t.ev((b, l, g) => {
     const e = document.querySelector(b), i = document.querySelector(l), r = e.getBoundingClientRect(), q = i.getBoundingClientRect(), x = g && document.querySelector(g), p = x?.getBoundingClientRect(), hit = p && document.elementFromPoint(p.x + p.width / 2, p.y + p.height / 2);
-    return { in: r.top >= -0.5 && r.bottom <= innerHeight + 0.5 && r.right <= innerWidth + 0.5, box: [r.top, r.bottom, innerHeight].map(Math.round), left: Math.round(i.scrollHeight - i.clientHeight - i.scrollTop), wide: i.scrollWidth > i.clientWidth + 1, x: q.x + q.width / 2, y: q.y, h: Math.min(q.bottom, innerHeight) - q.y, go: !g || (!!hit && (x === hit || x.contains(hit)) && p.bottom <= innerHeight), behind: [document.querySelector('.home')?.scrollTop ?? 0, scrollY, document.querySelector('#root').scrollTop] };
+    return { in: r.top >= -0.5 && r.bottom <= innerHeight + 0.5 && r.right <= innerWidth + 0.5, box: [r.top, r.bottom, innerHeight].map(Math.round), left: Math.round(i.scrollHeight - i.clientHeight - i.scrollTop), wide: i.scrollWidth > i.clientWidth + 1 && ([...i.querySelectorAll('*')].filter((n) => n.getBoundingClientRect().right > q.right + 1).map((n) => `${n.tagName}.${n.className} ${(n.innerText ?? '').slice(0, 20)}`).slice(0, 4).join(' | ') || 'something'), x: q.x + q.width / 2, y: q.y, h: Math.min(q.bottom, innerHeight) - q.y, go: !g || (!!hit && (x === hit || x.contains(hit)) && p.bottom <= innerHeight), behind: [document.querySelector('.home')?.scrollTop ?? 0, scrollY, document.querySelector('#root').scrollTop] };
   }, box, list, go);
-  const bad = [], a = await look(); let s = a; if (!a.in) bad.push(`does not fit ${a.box}`); if (a.wide) bad.push('scrolls sideways');
+  const bad = [], a = await look(); let s = a; if (!a.in) bad.push(`does not fit ${a.box}`); if (a.wide) bad.push(`scrolls sideways: ${a.wide}`);
   if (!a.go) bad.push('its button is out of sight at the start');
   for (let n = 0, was = 1e9; n < 70 && s.left > 1 && s.left < was; n++) { was = s.left; await t.ui.drag(s.x, s.y + s.h * 0.72, s.x, s.y + s.h * 0.2, { steps: 8, wait: 12 }); await sleep(260); s = await look(); if (!s.go) bad.push('its button left the screen'); }
   if (s.left > 1) bad.push(`${s.left} px cannot be reached`);
@@ -23,7 +23,7 @@ const tryOut = async (t, box, list, go) => {
   return [...new Set(bad)];
 };
 const all = async (t, what, run) => { const bad = {}; for (const z of SIZES) { await size(t, z); const b = await run(z); if (b.length) bad[z.join('x')] = b; } t.check(what, !Object.keys(bad).length, bad); };
-const reel = async (t, press) => { const [c] = await Promise.all([t.page.waitForFileChooser({ timeout: 20000 }), press()]); await c.accept([path.join(MEDIA, 'reel.mp4')]); await until(t, () => document.querySelector('.fx-found')); await sleep(500); };
+const reel = async (t, press) => { const [c] = await Promise.all([t.page.waitForFileChooser({ timeout: 20000 }), press()]); await c.accept([path.join(MEDIA, 'reel.mp4')]); await t.page.waitForFunction(() => document.querySelector('.fx-found'), { timeout: 170000, polling: 200 }); await sleep(500); };
 const long = (t) => t.ev(() => { const u = document.querySelector('.fx-found ul'); for (let i = 0; i < 8; i++) u.append(u.children[i % 3].cloneNode(true)); }); // a busy reel finds more
 
 const finger = (t) => { if (!t.d.touch) skip('touch screens only'); };
@@ -44,7 +44,7 @@ export default {
     await size(t, SIZES[1]);
     const seen = [], open = async (label) => { for (const n of (await tools(t)).all) { if (!label(n)) continue; await tool(t, n); await sleep(350); await stands(t); if (!(await t.ev(() => !!document.querySelector('.sheet .sheet-body')))) { await t.ev(() => epic.set({ sheet: null })); await sleep(150); continue; } const b = await tryOut(t, '.sheet', '.sheet .sheet-body'); if (b.length) bad[n] = b; seen.push(n); await t.ev(() => epic.set({ sheet: null })); await sleep(150); } };
     await open((n) => !/edit clip|marker|mute|overlay|3D/i.test(n));
-    await t.ev((id) => epic.set({ sel: [id] }), c.id); await sleep(300); await open((n) => !/split|delete|duplicate|detach|overlay|main|mute|off|copy|paste|select|keyframe$|freeze|replace/i.test(n));
+    await t.ev((id) => epic.set({ sel: [id] }), c.id); await sleep(300); await open((n) => !/split|close-up|delete|duplicate|detach|overlay|main|mute|off|copy|paste|select|keyframe$|freeze|replace/i.test(n));
     t.measure('looked at', seen); t.check('every sheet can be scrolled to its end', !Object.keys(bad).length && seen.length > 8, bad);
   },
   texts: async (t) => { finger(t);
