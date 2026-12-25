@@ -1,0 +1,2144 @@
+[
+ {
+  "id": "09-canvas/intoAFrame",
+  "device": "high",
+  "checks": [
+   {
+    "name": "at least one way works",
+    "ok": true,
+    "detail": {
+     "webgl canvas": "255,0,0,255",
+     "webgl canvas, flushed": "255,0,0,255",
+     "flat canvas": "255,0,0,255",
+     "webgl canvas, handed over as a picture": "255,0,0,255",
+     "webgl canvas drawn on a flat one": "255,0,0,255",
+     "read back": "255,0,0,255",
+     "webgl canvas, made a picture": "255,0,0,255",
+     "can": {
+      "avc1.640028": true,
+      "avc1.42001f": true,
+      "hvc1.1.6.L93.B0": false,
+      "vp09.00.31.08": true
+     },
+     "chip": "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+   }
+  ],
+  "measures": {
+   "ways": {
+    "webgl canvas": "255,0,0,255",
+    "webgl canvas, flushed": "255,0,0,255",
+    "flat canvas": "255,0,0,255",
+    "webgl canvas, handed over as a picture": "255,0,0,255",
+    "webgl canvas drawn on a flat one": "255,0,0,255",
+    "read back": "255,0,0,255",
+    "webgl canvas, made a picture": "255,0,0,255",
+    "can": {
+     "avc1.640028": true,
+     "avc1.42001f": true,
+     "hvc1.1.6.L93.B0": false,
+     "vp09.00.31.08": true
+    },
+    "chip": "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+   }
+  },
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 2.197
+ },
+ {
+  "id": "12-sharp/wires",
+  "device": "high",
+  "checks": [
+   {
+    "name": "wires stay lines when paused",
+    "ok": true,
+    "detail": {
+     "worst": 0.012,
+     "points": [
+      627,
+      353
+     ],
+     "place": [
+      627,
+      353
+     ]
+    }
+   },
+   {
+    "name": "and while playing",
+    "ok": true,
+    "detail": {
+     "worst": 0.012,
+     "points": [
+      627,
+      353
+     ],
+     "place": [
+      627,
+      353
+     ]
+    }
+   },
+   {
+    "name": "the canvas has the points it covers, unless the device is slow",
+    "ok": true,
+    "detail": {
+     "worst": 0.012,
+     "points": [
+      627,
+      353
+     ],
+     "place": [
+      627,
+      353
+     ]
+    }
+   }
+  ],
+  "measures": {
+   "unevenness": {
+    "paused": 0.012,
+    "playing": 0.012
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 32,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.69
+ },
+ {
+  "id": "42-sharp-text/wide",
+  "device": "high",
+  "checks": [
+   {
+    "name": "plain is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.6,
+     "own": 1.6,
+     "wider": 1.001,
+     "diff": 0.8
+    }
+   },
+   {
+    "name": "kannada is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.68,
+     "own": 1.69,
+     "wider": 0.999,
+     "diff": 2.7
+    }
+   },
+   {
+    "name": "small is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.34,
+     "own": 1.34,
+     "wider": 1.002,
+     "diff": 2.2
+    }
+   },
+   {
+    "name": "outlined is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.6,
+     "own": 1.6,
+     "wider": 1.001,
+     "diff": 0.7
+    }
+   },
+   {
+    "name": "shadowed is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.32,
+     "own": 1.32,
+     "wider": 1.002,
+     "diff": 0.8
+    }
+   },
+   {
+    "name": "big is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.62,
+     "own": 1.66,
+     "wider": 0.974,
+     "diff": 2.6
+    }
+   },
+   {
+    "name": "scaled is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.63,
+     "own": 1.63,
+     "wider": 0.999,
+     "diff": 0.9
+    }
+   },
+   {
+    "name": "less is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.51,
+     "own": 1.52,
+     "wider": 0.994,
+     "diff": 3.4
+    }
+   },
+   {
+    "name": "odd is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.64,
+     "own": 1.64,
+     "wider": 1.002,
+     "diff": 1.1
+    }
+   },
+   {
+    "name": "turned is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.65,
+     "own": 1.66,
+     "wider": 0.996,
+     "diff": 7.2
+    }
+   }
+  ],
+  "measures": {
+   "points": [
+    627,
+    353,
+    1
+   ],
+   "wider": {
+    "plain": 1.001,
+    "kannada": 0.999,
+    "small": 1.002,
+    "outlined": 1.001,
+    "shadowed": 1.002,
+    "big": 0.974,
+    "scaled": 0.999,
+    "less": 0.994,
+    "odd": 1.002,
+    "turned": 0.996
+   },
+   "diff": {
+    "plain": 0.8,
+    "kannada": 2.7,
+    "small": 2.2,
+    "outlined": 0.7,
+    "shadowed": 0.8,
+    "big": 2.6,
+    "scaled": 0.9,
+    "less": 3.4,
+    "odd": 1.1,
+    "turned": 7.2
+   }
+  },
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 5.938
+ },
+ {
+  "id": "42-sharp-text/tall",
+  "device": "high",
+  "checks": [
+   {
+    "name": "plain is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.58,
+     "own": 1.58,
+     "wider": 0.998,
+     "diff": 2.9
+    }
+   },
+   {
+    "name": "kannada is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.62,
+     "own": 1.61,
+     "wider": 1.002,
+     "diff": 2.1
+    }
+   },
+   {
+    "name": "small is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.26,
+     "own": 1.26,
+     "wider": 0.999,
+     "diff": 0.8
+    }
+   },
+   {
+    "name": "outlined is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.58,
+     "own": 1.57,
+     "wider": 1.002,
+     "diff": 2.7
+    }
+   },
+   {
+    "name": "shadowed is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.28,
+     "own": 1.26,
+     "wider": 1.013,
+     "diff": 2.9
+    }
+   },
+   {
+    "name": "big is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.63,
+     "own": 1.63,
+     "wider": 1.006,
+     "diff": 3.5
+    }
+   },
+   {
+    "name": "scaled is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.62,
+     "own": 1.63,
+     "wider": 0.996,
+     "diff": 1.4
+    }
+   },
+   {
+    "name": "less is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.45,
+     "own": 1.47,
+     "wider": 0.986,
+     "diff": 0.9
+    }
+   },
+   {
+    "name": "odd is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.58,
+     "own": 1.57,
+     "wider": 1,
+     "diff": 0.3
+    }
+   },
+   {
+    "name": "turned is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.58,
+     "own": 1.59,
+     "wider": 0.998,
+     "diff": 6
+    }
+   }
+  ],
+  "measures": {
+   "points": [
+    220,
+    390,
+    1
+   ],
+   "wider": {
+    "plain": 0.998,
+    "kannada": 1.002,
+    "small": 0.999,
+    "outlined": 1.002,
+    "shadowed": 1.013,
+    "big": 1.006,
+    "scaled": 0.996,
+    "less": 0.986,
+    "odd": 1,
+    "turned": 0.998
+   },
+   "diff": {
+    "plain": 2.9,
+    "kannada": 2.1,
+    "small": 0.8,
+    "outlined": 2.7,
+    "shadowed": 2.9,
+    "big": 3.5,
+    "scaled": 1.4,
+    "less": 0.9,
+    "odd": 0.3,
+    "turned": 6
+   }
+  },
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 5.356
+ },
+ {
+  "id": "42-sharp-text/file",
+  "device": "high",
+  "checks": [
+   {
+    "name": "plain 1080 is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.64,
+     "own": 1.64,
+     "wider": 0.998,
+     "diff": 0.1
+    }
+   },
+   {
+    "name": "kannada 1080 is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.75,
+     "own": 1.75,
+     "wider": 0.998,
+     "diff": 0.1
+    }
+   },
+   {
+    "name": "scaled 1080 is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.36,
+     "own": 1.36,
+     "wider": 1.001,
+     "diff": 0.8
+    }
+   },
+   {
+    "name": "turned 1080 is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.7,
+     "own": 1.7,
+     "wider": 0.998,
+     "diff": 0.1
+    }
+   },
+   {
+    "name": "odd 1080 is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.65,
+     "own": 1.65,
+     "wider": 0.999,
+     "diff": 2
+    }
+   },
+   {
+    "name": "plain 2160 is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.66,
+     "own": 1.66,
+     "wider": 0.999,
+     "diff": 0.1
+    }
+   },
+   {
+    "name": "kannada 2160 is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.78,
+     "own": 1.79,
+     "wider": 0.998,
+     "diff": 0.1
+    }
+   },
+   {
+    "name": "scaled 2160 is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.37,
+     "own": 1.36,
+     "wider": 1.001,
+     "diff": 1.1
+    }
+   },
+   {
+    "name": "turned 2160 is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.71,
+     "own": 1.71,
+     "wider": 0.999,
+     "diff": 1.3
+    }
+   },
+   {
+    "name": "odd 2160 is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.66,
+     "own": 1.66,
+     "wider": 0.999,
+     "diff": 0.2
+    }
+   }
+  ],
+  "measures": {
+   "wider": {
+    "plain 1080": 0.998,
+    "kannada 1080": 0.998,
+    "scaled 1080": 1.001,
+    "turned 1080": 0.998,
+    "odd 1080": 0.999,
+    "plain 2160": 0.999,
+    "kannada 2160": 0.998,
+    "scaled 2160": 1.001,
+    "turned 2160": 0.999,
+    "odd 2160": 0.999
+   }
+  },
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 16.706
+ },
+ {
+  "id": "42-sharp-text/moving",
+  "device": "high",
+  "checks": [
+   {
+    "name": "float stays sharp while playing",
+    "ok": true,
+    "detail": {
+     "edge": 1.25,
+     "own": 1.6,
+     "wider": 0.778,
+     "diff": 48.3
+    }
+   },
+   {
+    "name": "float, larger stays sharp while playing",
+    "ok": true,
+    "detail": {
+     "edge": 1.32,
+     "own": 1.65,
+     "wider": 0.802,
+     "diff": 34.3
+    }
+   },
+   {
+    "name": "sail stays sharp while playing",
+    "ok": true,
+    "detail": {
+     "edge": 1.26,
+     "own": 1.6,
+     "wider": 0.784,
+     "diff": 59.7
+    }
+   },
+   {
+    "name": "wave stays sharp while playing",
+    "ok": true,
+    "detail": {
+     "edge": 1.6,
+     "own": 1.6,
+     "wider": 1.002,
+     "diff": 44.8
+    }
+   }
+  ],
+  "measures": {
+   "wider": {
+    "float": 0.778,
+    "float, larger": 0.802,
+    "sail": 0.784,
+    "wave": 1.002
+   }
+  },
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 8.166
+ },
+ {
+  "id": "50-time/speeds",
+  "device": "high",
+  "checks": [
+   {
+    "name": "0.25x",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "0.5x",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "1.5x",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "2x",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "4x",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "10x",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.3,
+   "decode": 201
+  },
+  "console": [],
+  "seconds": 4.08
+ },
+ {
+  "id": "50-time/curves",
+  "device": "high",
+  "checks": [
+   {
+    "name": "montage",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "hero",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "bullet",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "jumpcut",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "rampin",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "rampout",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "pulse",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "whoosh",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "settle",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "hold",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "liftoff",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "dreamy",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "steps",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "dashstart",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "dashend",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "bothends",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "swell",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "stutter",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 31.9,
+   "decode": 114
+  },
+  "console": [],
+  "seconds": 8.12
+ },
+ {
+  "id": "50-time/reverse",
+  "device": "high",
+  "checks": [
+   {
+    "name": "backwards",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "backwards at 2x",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 30.9,
+   "decode": 371
+  },
+  "console": [],
+  "seconds": 2.728
+ },
+ {
+  "id": "50-time/firstReversedFrame",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a reversed clip starts on its own last frame",
+    "ok": true,
+    "detail": {
+     "shown": 119,
+     "want": 119,
+     "clip": [
+      2,
+      2
+     ]
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "high",
+   "draw": 0,
+   "decode": 230
+  },
+  "console": [],
+  "seconds": 1.607
+ },
+ {
+  "id": "50-time/splitReversed",
+  "device": "high",
+  "checks": [
+   {
+    "name": "frames keep counting down across the cut",
+    "ok": true,
+    "detail": [
+     131,
+     130,
+     129,
+     128,
+     127,
+     126
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 31.5,
+   "decode": 302
+  },
+  "console": [],
+  "seconds": 1.96
+ },
+ {
+  "id": "50-time/freeze",
+  "device": "high",
+  "checks": [
+   {
+    "name": "holds, then carries on",
+    "ok": true,
+    "detail": [
+     87,
+     90,
+     90,
+     90,
+     93
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "mid",
+   "draw": 0,
+   "decode": 116
+  },
+  "console": [],
+  "seconds": 1.771
+ },
+ {
+  "id": "50-time/tinyClips",
+  "device": "high",
+  "checks": [
+   {
+    "name": "two-frame clips each show their own frame",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "a one-frame file shows",
+    "ok": true,
+    "detail": {
+     "mean": 38.89664756944303,
+     "sd": 68.20281965378149,
+     "cell": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      113,
+      106,
+      4,
+      109,
+      129,
+      125,
+      121,
+      115,
+      233,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 32.8,
+   "decode": 153
+  },
+  "console": [],
+  "seconds": 2.371
+ },
+ {
+  "id": "50-time/sameFileThreeTimes",
+  "device": "high",
+  "checks": [
+   {
+    "name": "each copy shows its own moment",
+    "ok": true,
+    "detail": [
+     30,
+     120,
+     210
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "high",
+   "draw": 0,
+   "decode": 193
+  },
+  "console": [],
+  "seconds": 1.668
+ },
+ {
+  "id": "50-time/sequential",
+  "device": "high",
+  "checks": [
+   {
+    "name": "45 frames in a row across a keyframe",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 31.6,
+   "decode": 180
+  },
+  "console": [],
+  "seconds": 3.165
+ },
+ {
+  "id": "50-time/oddRates",
+  "device": "high",
+  "checks": [
+   {
+    "name": "fps1.mp4: length about right",
+    "ok": true,
+    "detail": 8
+   },
+   {
+    "name": "fps1.mp4: shows and changes",
+    "ok": true,
+    "detail": {
+     "o": [
+      [
+       67,
+       null
+      ],
+      [
+       67,
+       9
+      ],
+      [
+       67,
+       11.8
+      ],
+      [
+       67,
+       14.3
+      ]
+     ],
+     "ms": 180
+    }
+   },
+   {
+    "name": "fps120.mp4: length about right",
+    "ok": true,
+    "detail": 4
+   },
+   {
+    "name": "fps120.mp4: shows and changes",
+    "ok": true,
+    "detail": {
+     "o": [
+      [
+       67,
+       null
+      ],
+      [
+       67,
+       9.9
+      ],
+      [
+       66,
+       12.8
+      ],
+      [
+       66,
+       15.4
+      ]
+     ],
+     "ms": 208
+    }
+   },
+   {
+    "name": "vfr.mp4: length about right",
+    "ok": true,
+    "detail": 6
+   },
+   {
+    "name": "vfr.mp4: shows and changes",
+    "ok": true,
+    "detail": {
+     "o": [
+      [
+       67,
+       null
+      ],
+      [
+       67,
+       10
+      ],
+      [
+       66,
+       18.7
+      ],
+      [
+       67,
+       20.8
+      ]
+     ],
+     "ms": 152
+    }
+   },
+   {
+    "name": "offset.mp4: length about right",
+    "ok": true,
+    "detail": 3.5
+   },
+   {
+    "name": "offset.mp4: shows and changes",
+    "ok": true,
+    "detail": {
+     "o": [
+      [
+       67,
+       null
+      ],
+      [
+       68,
+       19.1
+      ],
+      [
+       68,
+       21.3
+      ],
+      [
+       68,
+       22.7
+      ]
+     ],
+     "ms": 133
+    }
+   },
+   {
+    "name": "longgop.mp4: length about right",
+    "ok": true,
+    "detail": 20
+   },
+   {
+    "name": "longgop.mp4: shows and changes",
+    "ok": true,
+    "detail": {
+     "o": [
+      [
+       66,
+       null
+      ],
+      [
+       66,
+       6.8
+      ],
+      [
+       66,
+       6.8
+      ],
+      [
+       64,
+       17.2
+      ]
+     ],
+     "ms": 1055
+    }
+   }
+  ],
+  "measures": {
+   "fps1.mp4": 180,
+   "fps120.mp4": 208,
+   "vfr.mp4": 152,
+   "offset.mp4": 133,
+   "longgop.mp4": 1055
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.1,
+   "decode": 163
+  },
+  "console": [],
+  "seconds": 3.671
+ },
+ {
+  "id": "50-time/keyframes",
+  "device": "high",
+  "checks": [
+   {
+    "name": "moves from left to right",
+    "ok": true,
+    "detail": [
+     [
+      139,
+      0,
+      0
+     ],
+     [
+      0,
+      139,
+      0
+     ],
+     [
+      0,
+      0,
+      28
+     ]
+    ]
+   },
+   {
+    "name": "fades by its keys",
+    "ok": true,
+    "detail": [
+     139,
+     28
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 1.781
+ },
+ {
+  "id": "70-play/oneClipHd",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it started",
+    "ok": true,
+    "detail": 114
+   },
+   {
+    "name": "it is still playing",
+    "ok": true,
+    "detail": 4.52
+   },
+   {
+    "name": "no gaps in the sound",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "no sound came late",
+    "ok": true,
+    "detail": 0
+   }
+  ],
+  "measures": {
+   "1080p": {
+    "startMs": 114,
+    "fps": 29.2,
+    "medianGap": 33,
+    "p95Gap": 52,
+    "worstGap": 74,
+    "over50ms": 13,
+    "undecoded": 6,
+    "scale": 0.82,
+    "soundGaps": 0,
+    "soundLate": 0,
+    "longTasks": 0,
+    "longestTask": 0,
+    "load": 0
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 30.3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.883
+ },
+ {
+  "id": "70-play/typicalEdit",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it started",
+    "ok": true,
+    "detail": 107
+   },
+   {
+    "name": "it is still playing",
+    "ok": true,
+    "detail": 5.04
+   },
+   {
+    "name": "no gaps in the sound",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "no sound came late",
+    "ok": true,
+    "detail": 0
+   }
+  ],
+  "measures": {
+   "typical": {
+    "startMs": 107,
+    "fps": 28.3,
+    "medianGap": 34,
+    "p95Gap": 48,
+    "worstGap": 56,
+    "over50ms": 3,
+    "undecoded": 11,
+    "scale": 0.84,
+    "soundGaps": 0,
+    "soundLate": 0,
+    "longTasks": 0,
+    "longestTask": 0,
+    "load": 0
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 31.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 7.722
+ },
+ {
+  "id": "70-play/tenOverlays",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it started",
+    "ok": true,
+    "detail": 99
+   },
+   {
+    "name": "it is still playing",
+    "ok": true,
+    "detail": 3.54
+   },
+   {
+    "name": "no gaps in the sound",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "no sound came late",
+    "ok": true,
+    "detail": 0
+   }
+  ],
+  "measures": {
+   "tenOverlays": {
+    "startMs": 99,
+    "fps": 29.4,
+    "medianGap": 33,
+    "p95Gap": 38,
+    "worstGap": 96,
+    "over50ms": 1,
+    "undecoded": 5,
+    "scale": 0.65,
+    "soundGaps": 0,
+    "soundLate": 0,
+    "longTasks": 0,
+    "longestTask": 0,
+    "load": 0
+   },
+   "decodersAtOnce": 12,
+   "picturesHeld": 67
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 30.2,
+   "decode": 23
+  },
+  "console": [],
+  "seconds": 6.143
+ },
+ {
+  "id": "70-play/sixtyClips",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it started",
+    "ok": true,
+    "detail": 99
+   },
+   {
+    "name": "it is still playing",
+    "ok": true,
+    "detail": 6.01
+   },
+   {
+    "name": "no gaps in the sound",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "no sound came late",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "decoders are closed behind the playhead",
+    "ok": true,
+    "detail": {
+     "decoders": 2,
+     "maxDecoders": 2,
+     "frames": 10,
+     "maxFrames": 10,
+     "decodeErrors": 0,
+     "heldMB": 0,
+     "glErrors": [],
+     "lost": false
+    }
+   }
+  ],
+  "measures": {
+   "sixtyCuts": {
+    "startMs": 99,
+    "fps": 30,
+    "medianGap": 33,
+    "p95Gap": 34,
+    "worstGap": 36,
+    "over50ms": 0,
+    "undecoded": 0,
+    "scale": 1,
+    "soundGaps": 0,
+    "soundLate": 0,
+    "longTasks": 0,
+    "longestTask": 0,
+    "load": 0
+   },
+   "decodersAtOnce": 2
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 30.2,
+   "decode": 423
+  },
+  "console": [],
+  "seconds": 8.146
+ },
+ {
+  "id": "70-play/uhd",
+  "device": "high",
+  "checks": [],
+  "measures": {
+   "4K": {
+    "startMs": 123,
+    "fps": 15.5,
+    "medianGap": 60,
+    "p95Gap": 109,
+    "worstGap": 247,
+    "over50ms": 32,
+    "undecoded": 55,
+    "scale": 0.4,
+    "soundGaps": 0,
+    "soundLate": 0,
+    "longTasks": 0,
+    "longestTask": 0,
+    "load": 0
+   },
+   "picturesHeld": 7,
+   "MBinPictures": 83
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 32,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.449
+ },
+ {
+  "id": "70-play/fps120",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it started",
+    "ok": true,
+    "detail": 100
+   },
+   {
+    "name": "it is still playing",
+    "ok": true,
+    "detail": 3.01
+   },
+   {
+    "name": "no gaps in the sound",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "no sound came late",
+    "ok": true,
+    "detail": 0
+   }
+  ],
+  "measures": {
+   "120fps": {
+    "startMs": 100,
+    "fps": 30.1,
+    "medianGap": 33,
+    "p95Gap": 34,
+    "worstGap": 35,
+    "over50ms": 0,
+    "undecoded": 0,
+    "scale": 1,
+    "soundGaps": 0,
+    "soundLate": 0,
+    "longTasks": 0,
+    "longestTask": 0,
+    "load": 0
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 31.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.212
+ },
+ {
+  "id": "70-play/reversedAndFast",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it started",
+    "ok": true,
+    "detail": 113
+   },
+   {
+    "name": "it is still playing",
+    "ok": true,
+    "detail": 4.43
+   },
+   {
+    "name": "no gaps in the sound",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "no sound came late",
+    "ok": true,
+    "detail": 0
+   }
+  ],
+  "measures": {
+   "reverse then 3x": {
+    "startMs": 113,
+    "fps": 26.7,
+    "medianGap": 34,
+    "p95Gap": 68,
+    "worstGap": 141,
+    "over50ms": 17,
+    "undecoded": 30,
+    "scale": 0.56,
+    "soundGaps": 0,
+    "soundLate": 0,
+    "longTasks": 0,
+    "longestTask": 0,
+    "load": 0
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 31.4,
+   "decode": 238
+  },
+  "console": [],
+  "seconds": 6.821
+ },
+ {
+  "id": "70-play/cutoutPlaying",
+  "device": "high",
+  "checks": [],
+  "measures": {
+   "cutout": {
+    "startMs": 131,
+    "fps": 15.6,
+    "medianGap": 61,
+    "p95Gap": 68,
+    "worstGap": 149,
+    "over50ms": 52,
+    "undecoded": 87,
+    "scale": 0.4,
+    "soundGaps": 0,
+    "soundLate": 0,
+    "longTasks": 0,
+    "longestTask": 0,
+    "load": 0
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 31.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.779
+ },
+ {
+  "id": "70-play/editWhilePlaying",
+  "device": "high",
+  "checks": [
+   {
+    "name": "keeps playing through six edits",
+    "ok": true,
+    "detail": {
+     "startMs": 115,
+     "fps": 30.2,
+     "medianGap": 33,
+     "p95Gap": 49,
+     "worstGap": 54,
+     "over50ms": 3,
+     "undecoded": 0,
+     "scale": 1,
+     "soundGaps": 0,
+     "soundLate": 0,
+     "longTasks": 0,
+     "longestTask": 0,
+     "playing": true,
+     "at": 3.27,
+     "load": 0
+    }
+   },
+   {
+    "name": "sound has no gaps",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "nothing went wrong in the console",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "editing": {
+    "startMs": 115,
+    "fps": 30.2,
+    "medianGap": 33,
+    "p95Gap": 49,
+    "worstGap": 54,
+    "over50ms": 3,
+    "undecoded": 0,
+    "scale": 1,
+    "soundGaps": 0,
+    "soundLate": 0,
+    "longTasks": 0,
+    "longestTask": 0,
+    "load": 0
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 31,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.84
+ },
+ {
+  "id": "70-play/seekWhilePlaying",
+  "device": "high",
+  "checks": [
+   {
+    "name": "carries on within half a second each time",
+    "ok": true,
+    "detail": [
+     115,
+     98,
+     98,
+     99,
+     99,
+     100
+    ]
+   },
+   {
+    "name": "still playing after 25 quick seeks",
+    "ok": true,
+    "detail": {
+     "startMs": 111,
+     "fps": 34,
+     "medianGap": 20,
+     "p95Gap": 90,
+     "worstGap": 96,
+     "over50ms": 7,
+     "undecoded": 0,
+     "scale": 1,
+     "soundGaps": 0,
+     "soundLate": 0,
+     "longTasks": 0,
+     "longestTask": 0,
+     "playing": true,
+     "at": 9.52,
+     "load": 0,
+     "extra": [
+      115,
+      98,
+      98,
+      99,
+      99,
+      100
+     ]
+    }
+   },
+   {
+    "name": "clean console",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "msToCarryOn": [
+    115,
+    98,
+    98,
+    99,
+    99,
+    100
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "high",
+   "draw": 0,
+   "decode": 159
+  },
+  "console": [],
+  "seconds": 3.402
+ },
+ {
+  "id": "70-play/playPauseHammer",
+  "device": "high",
+  "checks": [
+   {
+    "name": "ends paused and answers",
+    "ok": true,
+    "detail": {
+     "playing": false,
+     "look": {
+      "mean": 24.94258680555376,
+      "sd": 46.14690877877282,
+      "cell": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       49,
+       77,
+       106,
+       60,
+       88,
+       117,
+       48,
+       75,
+       105,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    }
+   },
+   {
+    "name": "no decoders left behind",
+    "ok": true,
+    "detail": {
+     "decoders": 1,
+     "maxDecoders": 1,
+     "frames": 6,
+     "maxFrames": 6,
+     "decodeErrors": 0,
+     "heldMB": 0,
+     "glErrors": [],
+     "lost": false
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 30.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.186
+ },
+ {
+  "id": "70-play/scrub",
+  "device": "high",
+  "checks": [
+   {
+    "name": "hd.mp4: a jump shows within a second",
+    "ok": true,
+    "detail": [
+     136,
+     167,
+     255,
+     300,
+     307,
+     317,
+     339,
+     363
+    ]
+   },
+   {
+    "name": "hd.mp4: settles within half a second",
+    "ok": true,
+    "detail": {
+     "ms": 1909,
+     "settleMs": 266,
+     "picturesPerSecond": 17.8,
+     "worstWait": 156
+    }
+   },
+   {
+    "name": "longgop.mp4: a jump shows within a second",
+    "ok": true,
+    "detail": [
+     275,
+     313,
+     446,
+     602,
+     642,
+     783,
+     895,
+     1316
+    ]
+   },
+   {
+    "name": "longgop.mp4: settles within half a second",
+    "ok": true,
+    "detail": {
+     "ms": 1810,
+     "settleMs": 300,
+     "picturesPerSecond": 15.5,
+     "worstWait": 448
+    }
+   }
+  ],
+  "measures": {
+   "hd.mp4": {
+    "jumpMedian": 307,
+    "jumpWorst": 363,
+    "ms": 1909,
+    "settleMs": 266,
+    "picturesPerSecond": 17.8,
+    "worstWait": 156
+   },
+   "longgop.mp4": {
+    "jumpMedian": 642,
+    "jumpWorst": 1316,
+    "ms": 1810,
+    "settleMs": 300,
+    "picturesPerSecond": 15.5,
+    "worstWait": 448
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 31.7,
+   "decode": 125
+  },
+  "console": [],
+  "seconds": 14.814
+ },
+ {
+  "id": "90-robust/memory",
+  "device": "high",
+  "checks": [
+   {
+    "name": "memory levels off",
+    "ok": true,
+    "detail": [
+     {
+      "round": 1,
+      "pageMB": 16.4,
+      "workerMB": 17.3,
+      "decoders": 0,
+      "pictures": 0
+     },
+     {
+      "round": 9,
+      "pageMB": 17.3,
+      "workerMB": 18.6,
+      "decoders": 0,
+      "pictures": 0
+     }
+    ]
+   },
+   {
+    "name": "no decoders left open",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "no pictures left open",
+    "ok": true,
+    "detail": 0
+   }
+  ],
+  "measures": {
+   "rounds": [
+    {
+     "round": 1,
+     "pageMB": 16.4,
+     "workerMB": 17.3,
+     "decoders": 0,
+     "pictures": 0
+    },
+    {
+     "round": 5,
+     "pageMB": 17.1,
+     "workerMB": 17.9,
+     "decoders": 0,
+     "pictures": 0
+    },
+    {
+     "round": 9,
+     "pageMB": 17.3,
+     "workerMB": 18.6,
+     "decoders": 0,
+     "pictures": 0
+    }
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 30.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 12.869
+ },
+ {
+  "id": "90-robust/offline",
+  "device": "high",
+  "checks": [
+   {
+    "name": "imports and draws",
+    "ok": true,
+    "detail": {
+     "n": 3,
+     "look": {
+      "mean": 11.292291666666667,
+      "sd": 29.149410662490006,
+      "cell": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       33,
+       33,
+       33,
+       42,
+       42,
+       42,
+       27,
+       27,
+       27,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "toasts": []
+    }
+   },
+   {
+    "name": "background removal works offline on first use",
+    "ok": false,
+    "detail": [
+     "That did not work. Try it again."
+    ]
+   },
+   {
+    "name": "exports",
+    "ok": false,
+    "detail": "The export stopped."
+   },
+   {
+    "name": "nothing was ever asked of another site",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "requestsWhileOffline": [
+    "/models/segmenter.bin",
+    "/src/engine/worker.ts?worker_file=&type=module&entry=1"
+   ]
+  },
+  "state": "FAIL",
+  "tier": {
+   "tier": "low",
+   "draw": 32.5,
+   "decode": 184
+  },
+  "console": [
+   "shown as a short message: Failed to fetch"
+  ],
+  "seconds": 3.509
+ },
+ {
+  "id": "90-robust/graphicsLost",
+  "device": "high",
+  "checks": [
+   {
+    "name": "context came back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "draws the same picture again",
+    "ok": true,
+    "detail": {
+     "before": [
+      31.406944444444594,
+      61.23641657518121
+     ],
+     "after": [
+      31.406944444444594,
+      61.23641657518121
+     ]
+    }
+   },
+   {
+    "name": "no WebGL errors after it",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no trouble in the console",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 32.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.33
+ },
+ {
+  "id": "90-robust/startup",
+  "device": "high",
+  "checks": [
+   {
+    "name": "no page freeze over 400 ms while starting",
+    "ok": true,
+    "detail": [
+     {
+      "at": 674,
+      "ms": 79
+     },
+     {
+      "at": 1284,
+      "ms": 87
+     }
+    ]
+   }
+  ],
+  "measures": {
+   "bootMs": 1282,
+   "longTasks": [
+    {
+     "at": 674,
+     "ms": 79
+    },
+    {
+     "at": 1284,
+     "ms": 87
+    }
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 31.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.019
+ },
+ {
+  "id": "90-robust/pageStaysFreeOnImport",
+  "device": "high",
+  "checks": [
+   {
+    "name": "no page freeze over 100 ms while importing",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "longTasks": []
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 32.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.108
+ },
+ {
+  "id": "90-robust/thumbnails",
+  "device": "high",
+  "checks": [
+   {
+    "name": "hd.mp4: all 20 arrive within 8 s",
+    "ok": true,
+    "detail": 20
+   },
+   {
+    "name": "hd.mp4: right shape",
+    "ok": true,
+    "detail": [
+     0,
+     171,
+     96,
+     34
+    ]
+   },
+   {
+    "name": "code.mp4: all 20 arrive within 8 s",
+    "ok": true,
+    "detail": 20
+   },
+   {
+    "name": "code.mp4: right shape",
+    "ok": true,
+    "detail": [
+     0,
+     114,
+     64,
+     10
+    ]
+   },
+   {
+    "name": "longgop.mp4: all 20 arrive within 8 s",
+    "ok": true,
+    "detail": 20
+   },
+   {
+    "name": "longgop.mp4: right shape",
+    "ok": true,
+    "detail": [
+     0,
+     114,
+     64,
+     15
+    ]
+   }
+  ],
+  "measures": {
+   "hd.mp4": {
+    "firstMs": 34,
+    "lastMs": 644,
+    "arrived": 20
+   },
+   "code.mp4": {
+    "firstMs": 10,
+    "lastMs": 126,
+    "arrived": 20
+   },
+   "longgop.mp4": {
+    "firstMs": 15,
+    "lastMs": 865,
+    "arrived": 20
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 31.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.667
+ }
+]
