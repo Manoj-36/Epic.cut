@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import * as phones from '../phones/phone.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const MEDIA = process.env.EPIC_MEDIA || path.join(here, '..', 'media');
@@ -78,22 +79,33 @@ export const typeOf = (n) => TYPES[n.split('.').pop()] ?? '';
 
 /** Forwards to the app's server, serves test media, counts requests, and can be cut to imitate no network. */
 const startFront = (target) => new Promise((ok) => {
-  const front = { log: [], offline: false, fake: {} }; // `fake`: path to contents, served in place of the app's own file
+  const front = { errs: [], beats: [], log: [], offline: false, fake: {} }; // `fake`: path to contents, served in place of the app's own file
   const s = http.createServer((q, r) => {
+    if (phones.KIND) { // a virtual phone tells about its errors here, and starts from an empty page
+      if (q.url === '/__err') { let b = ''; q.on('data', (d) => { b += d; }); q.on('end', () => { front.errs.push(b); r.writeHead(204).end(); }); return; }
+      if (q.url === '/__beat') { front.beats.push(Date.now()); r.writeHead(204).end(); return; }
+      if (q.url === '/__long') { r.writeHead(200, { 'content-type': 'text/html' }).end(`<!doctype html><meta name=viewport content="width=device-width"><script src="/__pre.js"></script><title>-</title><div id=b style="height:300px;overflow:auto">${'<p>line</p>'.repeat(200)}</div>${'<p>more</p>'.repeat(200)}`); return; }
+      if (q.url === '/__blank') { r.writeHead(200, { 'content-type': 'text/html' }).end('<!doctype html><meta name=viewport content="width=device-width"><title>-</title>'); return; }
+      if (q.url === '/__pre.js') { r.writeHead(200, { 'content-type': 'text/javascript' }).end(phones.PRE); return; }
+    }
     if (q.url.startsWith('/__media/')) { const f = path.join(MEDIA, path.normalize(decodeURIComponent(q.url.slice(9))).replace(/^(\.\.[/\\])+/, '')); if (!fs.existsSync(f)) { r.writeHead(404).end(); return; } r.writeHead(200, { 'access-control-allow-origin': '*', 'content-type': typeOf(f) || 'application/octet-stream', 'content-length': fs.statSync(f).size }); fs.createReadStream(f).pipe(r); return; }
     front.log.push(q.url); if (front.block?.test(q.url)) { r.writeHead(404).end(); return; }
     if (front.offline) { q.socket.destroy(); return; }
     const own = front.fake[q.url.split('?')[0]]; if (own && front.slow && /\.bin$/.test(q.url.split('?')[0])) { r.writeHead(200, { 'content-type': 'application/octet-stream', 'content-length': own.length }); let at = 0; const n = Math.ceil(own.length / 20), h = setInterval(() => { r.write(own.subarray(at, at += n)); if (at >= own.length) { clearInterval(h); r.end(); } }, front.slow); r.on('close', () => clearInterval(h)); return; }
     if (own) { r.writeHead(200, { 'content-type': 'application/octet-stream', 'content-length': own.length }).end(own); return; }
     const t = new URL(q.url, target);
-    const up = http.request(t, { method: q.method, headers: { ...q.headers, host: t.host } }, (a) => { r.writeHead(a.statusCode, a.headers); a.pipe(r); });
+    const up = http.request(t, { method: q.method, headers: { ...q.headers, host: t.host } }, (a) => {
+      if (phones.KIND && /text\/html/.test(a.headers['content-type'] ?? '')) { let b = ''; a.setEncoding('utf8'); a.on('data', (d) => { b += d; }); a.on('end', () => { const h = { ...a.headers }; delete h['content-length']; r.writeHead(a.statusCode, h).end(b.replace('<head>', '<head><script src="/__pre.js"></script>')); }); return; }
+      r.writeHead(a.statusCode, a.headers); a.pipe(r);
+    });
     up.on('error', () => r.destroy());
     q.pipe(up);
   });
-  s.listen(0, '127.0.0.1', () => { front.url = `http://127.0.0.1:${s.address().port}/`; front.stop = () => { s.closeAllConnections(); s.close(); }; ok(front); });
+  s.listen(phones.KIND ? phones.PORT : 0, '127.0.0.1', () => { front.url = `http://127.0.0.1:${s.address().port}/`; front.stop = () => { s.closeAllConnections(); s.close(); }; ok(front); });
 });
 
 export const start = async ({ url, device = 'high' }) => {
+  if (phones.KIND) { const front = await startFront(url), p = await phones.phone(); return { front, device, d: { touch: true }, url, phone: p, stop: async () => { await p.stop(); front.stop(); } }; }
   const puppeteer = (await import(pathToFileURL(createRequire(path.join(MODULES, 'x.js')).resolve('puppeteer-core')).href)).default;
   const d = DEVICES[device];
   if (!d) throw new Error(`No device "${device}". Use ${Object.keys(DEVICES).join(', ')}.`);
@@ -107,8 +119,43 @@ export const start = async ({ url, device = 'high' }) => {
   return { browser, front, device, d, url, stop: async () => { await browser.close().catch(() => {}); front.stop(); } };
 };
 
+/** Put into the page: what the tests need there. */
+const TOOLS = () => { globalThis.T = tools(); function tools() {
+    const E = window.epic, P = E.player;
+    const file = async (n) => { const r = await fetch(`/__media/${n}`); if (!r.ok) throw new Error(`no test file ${n}: run tests/e2e/make-media.sh`); const b = await r.blob(); return new File([b], n, { type: b.type === 'application/octet-stream' ? '' : b.type }); };
+    const flush = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0))));
+    return {
+      file, flush,
+      imp: async (...ns) => { const out = []; for (const n of ns) out.push(...await E.importFiles([await file(n)])); await flush(); return out; },
+      toasts: () => E.get().toasts.map((t) => t.text),
+      load: async (p) => { E.load(p); await flush(); },
+      pixels: async (t, w, h) => { await flush(); return P.remote.call('pixels', [t, w, h]); },
+      /** Mean, spread and per-cell average of a frame. */
+      look: async (t, w = 180, h = 320) => { const d = await T.pixels(t, w, h); return T.stat(d, w, h); },
+      stat: (d, w, h) => { let s = 0, q = 0; const n = w * h, cell = new Array(27).fill(0), cn = new Array(9).fill(0); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4, l = d[i] * 0.3 + d[i + 1] * 0.6 + d[i + 2] * 0.1, k = ((y * 3 / h) | 0) * 3 + ((x * 3 / w) | 0); s += l; q += l * l; cn[k]++; cell[k * 3] += d[i]; cell[k * 3 + 1] += d[i + 1]; cell[k * 3 + 2] += d[i + 2]; } return { mean: s / n, sd: Math.sqrt(Math.max(0, q / n - (s / n) ** 2)), cell: cell.map((v, i) => Math.round(v / cn[(i / 3) | 0])) }; },
+      diff: (a, b) => { let s = 0; for (let i = 0; i < a.length; i += 4) s += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]); return s / (a.length / 4) / 3; },
+      /** Frame number written in the top of code.mp4, read back from a 640 by 360 render. */
+      code: (d, w = 640, h = 360) => { let v = 0; for (let b = 0; b < 10; b++) { const x = Math.round(((b + 0.5) * 64 * w) / 640), y = Math.round((20 * h) / 360), i = (y * w + x) * 4; if (d[i] + d[i + 1] + d[i + 2] > 380) v |= 1 << b; } return v; },
+      rms: (x, a = 0, b = x.length) => { let s = 0; for (let i = a; i < b; i++) s += x[i] * x[i]; return Math.sqrt(s / Math.max(1, b - a)); },
+      /** Strongest frequency between lo and hi, by correlation in 1 Hz steps, over a short window. */
+      freq: (x, a, n, lo, hi, step = 2, rate = 48000) => { let best = 0, f = 0; for (let q = lo; q <= hi; q += step) { let c = 0, s = 0; for (let i = 0; i < n; i++) { const w = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / n), p = (2 * Math.PI * q * i) / rate; c += x[a + i] * Math.cos(p) * w; s += x[a + i] * Math.sin(p) * w; } const m = c * c + s * s; if (m > best) { best = m; f = q; } } return f; },
+    };
+  } };
+
+/** The same on a virtual phone, with its own browser and screen. */
+const openPhone = async (env, { at, editor }) => {
+  const { front } = env, { page, phone } = await phones.pageOf(front, Skip); front.errs.length = 0; front.fake = {}; front.offline = false; front.block = undefined;
+  await page.goto(`${front.url}__blank`).catch(async () => { await phone.again(); await page.goto(`${front.url}__blank`); }); await phones.wipe(page); front.errs.length = 0;
+  const t0 = Date.now(); await page.goto(front.url + at); await page.waitForFunction('!!(window.epic || window.player)', { timeout: 60000 }); await page.evaluate(() => (window.epic?.player ?? window.player).ready.then(() => 0)); const boot = Date.now() - t0;
+  const s = await page.evaluate(() => ({ w: innerWidth, h: innerHeight, dpr: devicePixelRatio, ua: navigator.userAgent, hc: navigator.hardwareConcurrency, mem: navigator.deviceMemory ?? 0 })), d = { ...s, touch: true, cpu: 1, cores: 0, hide: [], phone: true };
+  if (editor) await page.evaluate(() => { window.epic?.set({ view: 'editor' }); }); await page.evaluate(TOOLS); await page.evaluate(() => { const f = T.flush; T.flush = () => Promise.race([f(), new Promise((ok) => setTimeout(ok, 2500))]); });
+  const hand = phones.hand(page, phone), no = (w) => async () => skip(`${w}: not on a virtual phone`);
+  return { page, cdp: null, errors: front.errs, outside: [], boot, front, d, env, phone, ev: (f, ...a) => page.evaluate(f, ...a), probe: no('looking into the engine'), worker: () => page.workers(), watch: no('counting pictures'), long: async () => [], close: async () => {}, ui: { ...ui(page, d), ...hand, press: ui(page, d, hand.tap).press } };
+};
+
 /** Opens a fresh copy of the app. Returns helpers bound to that page. */
 export const open = async (env, { path: at = '', editor = true, before, ctx: same } = {}) => {
+  if (env.phone) return openPhone(env, { at, editor });
   const { browser, front, d } = env;
   const ctx = same ?? await browser.createBrowserContext();
   const page = await ctx.newPage();
@@ -130,27 +177,7 @@ export const open = async (env, { path: at = '', editor = true, before, ctx: sam
   await page.evaluate(() => (window.epic?.player ?? window.player).ready);
   const boot = Date.now() - t0;
   if (editor) await page.evaluate(() => window.epic?.set({ view: 'editor' }));
-  const kit = () => page.evaluate(() => { globalThis.T = tools(); function tools() {
-    const E = window.epic, P = E.player;
-    const file = async (n) => { const r = await fetch(`/__media/${n}`); if (!r.ok) throw new Error(`no test file ${n}: run tests/e2e/make-media.sh`); const b = await r.blob(); return new File([b], n, { type: b.type === 'application/octet-stream' ? '' : b.type }); };
-    const flush = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0))));
-    return {
-      file, flush,
-      imp: async (...ns) => { const out = []; for (const n of ns) out.push(...await E.importFiles([await file(n)])); await flush(); return out; },
-      toasts: () => E.get().toasts.map((t) => t.text),
-      load: async (p) => { E.load(p); await flush(); },
-      pixels: async (t, w, h) => { await flush(); return P.remote.call('pixels', [t, w, h]); },
-      /** Mean, spread and per-cell average of a frame. */
-      look: async (t, w = 180, h = 320) => { const d = await T.pixels(t, w, h); return T.stat(d, w, h); },
-      stat: (d, w, h) => { let s = 0, q = 0; const n = w * h, cell = new Array(27).fill(0), cn = new Array(9).fill(0); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4, l = d[i] * 0.3 + d[i + 1] * 0.6 + d[i + 2] * 0.1, k = ((y * 3 / h) | 0) * 3 + ((x * 3 / w) | 0); s += l; q += l * l; cn[k]++; cell[k * 3] += d[i]; cell[k * 3 + 1] += d[i + 1]; cell[k * 3 + 2] += d[i + 2]; } return { mean: s / n, sd: Math.sqrt(Math.max(0, q / n - (s / n) ** 2)), cell: cell.map((v, i) => Math.round(v / cn[(i / 3) | 0])) }; },
-      diff: (a, b) => { let s = 0; for (let i = 0; i < a.length; i += 4) s += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]); return s / (a.length / 4) / 3; },
-      /** Frame number written in the top of code.mp4, read back from a 640 by 360 render. */
-      code: (d, w = 640, h = 360) => { let v = 0; for (let b = 0; b < 10; b++) { const x = Math.round(((b + 0.5) * 64 * w) / 640), y = Math.round((20 * h) / 360), i = (y * w + x) * 4; if (d[i] + d[i + 1] + d[i + 2] > 380) v |= 1 << b; } return v; },
-      rms: (x, a = 0, b = x.length) => { let s = 0; for (let i = a; i < b; i++) s += x[i] * x[i]; return Math.sqrt(s / Math.max(1, b - a)); },
-      /** Strongest frequency between lo and hi, by correlation in 1 Hz steps, over a short window. */
-      freq: (x, a, n, lo, hi, step = 2, rate = 48000) => { let best = 0, f = 0; for (let q = lo; q <= hi; q += step) { let c = 0, s = 0; for (let i = 0; i < n; i++) { const w = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / n), p = (2 * Math.PI * q * i) / rate; c += x[a + i] * Math.cos(p) * w; s += x[a + i] * Math.sin(p) * w; } const m = c * c + s * s; if (m > best) { best = m; f = q; } } return f; },
-    };
-  } });
+  const kit = () => page.evaluate(TOOLS);
   await kit();
   const engine = () => page.workers()[0];
   return {
@@ -181,7 +208,7 @@ export const open = async (env, { path: at = '', editor = true, before, ctx: sam
 };
 
 /** Finds and presses things the way a person would, by role and accessible name. */
-const ui = (page, d) => {
+const ui = (page, d, finger) => {
   const NAME = `(e)=>{const l=e.getAttribute('aria-labelledby');const lab=e.labels&&e.labels[0];return (e.getAttribute('aria-label')||(l&&document.getElementById(l)?.textContent)||(lab&&lab.textContent)||e.textContent||e.title||e.placeholder||'').trim().replace(/\\s+/g,' ')}`;
   const ROLES = { button: 'button,[role=button],[role=tab],[role=menuitem],a[href]', tab: '[role=tab]', slider: 'input[type=range],[role=slider]', textbox: 'input:not([type]),input[type=text],textarea,[contenteditable=true]', switch: 'input[type=checkbox],[role=switch]', any: '*' };
   const box = (re, role = 'button', nth = 0) => page.evaluate((src, flags, sel, nm, n) => {
@@ -193,7 +220,7 @@ const ui = (page, d) => {
     return { x, y, w: b.width, h: b.height, left: b.x, top: b.y, name: name(e), disabled: !!e.disabled || e.getAttribute('aria-disabled') === 'true', covered: !(top && (e.contains(top) || top.contains(e))), by: top ? `${top.tagName}.${top.className?.baseVal ?? top.className}`.slice(0, 60) : 'nothing', count: hits.length };
   }, re.source, re.flags, ROLES[role] ?? role, NAME, nth);
   const need = async (re, role, nth) => { const b = await box(re, role, nth); if (!b) fail(`no ${role ?? 'button'} named ${re} on this screen yet`); return b; };
-  const tap = (x, y) => (d.touch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
+  const tap = (x, y) => finger ? finger(x, y) : (d.touch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
   return {
     box, need, tap,
     names: (role = 'button') => page.evaluate((s, nm) => { const name = eval(nm); return [...document.querySelectorAll(s)].filter((e) => e.getBoundingClientRect().width > 0).map(name); }, ROLES[role] ?? role, NAME),

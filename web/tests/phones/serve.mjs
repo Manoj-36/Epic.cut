@@ -1,0 +1,4 @@
+// Serves the built app on this computer only: node serve.mjs FOLDER PORT
+import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path';
+const [dir, port] = process.argv.slice(2), T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.woff2': 'font/woff2' };
+http.createServer((q, r) => { const p = path.normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname)), f = path.join(dir, p.endsWith('/') ? `${p}index.html` : p); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404).end(); return; } r.writeHead(200, { 'content-type': T[path.extname(f)] ?? 'application/octet-stream', 'content-length': fs.statSync(f).size, 'cache-control': 'no-store' }); fs.createReadStream(f).pipe(r); }).listen(+port, '127.0.0.1');
