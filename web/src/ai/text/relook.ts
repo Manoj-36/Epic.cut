@@ -107,8 +107,8 @@ export const lookAgain = async (texts: FoundText[], o: Around): Promise<Seen2[]>
   }
   const seen: Seen2[] = jobs.map((j) => ({ f: j.f, words: j.words.map((p, i) => { const ps = j.ps[i]; if (!ps.length) return { p, got: null }; const m = new Uint8Array(ps[0].w * ps[0].h); for (const s of j.skip[i]) for (let e = 0; e < m.length; e++) if (s[e]) m[e] = 1;
     return { p, got: probe(j.f.style.upper ? p.text.toUpperCase() : p.text, ps, m, ROWS / (p.h * W), yuvOf(/^#[0-9a-f]{6}/i.test(j.f.style.color ?? '') ? j.f.style.color! : '#fafafa'), [j.f.style.font ?? 'Geist', j.f.style.weight ?? 400, !!j.f.style.italic]) }; }) }));
-  if (!o.brief) await edges(seen, o, Math.min(W, 480)); // when a word comes shows on small pictures just as well
-  /* slow devices keep the times they had */ for (const { words } of seen) for (const { got } of words) delete got?.letters; return seen;
+  const te = performance.now(); if (!o.brief) await edges(seen, o, Math.min(W, 480)); // when a word comes shows on small pictures just as well
+  (globalThis as any).TT = { ...((globalThis as any).TT ?? {}), edges: Math.round(performance.now() - te) }; /*TIMES*/ /* slow devices keep the times they had */ for (const { words } of seen) for (const { got } of words) delete got?.letters; return seen;
 };
 
 const PLAIN = new Set(['Geist', 'Poppins', 'Montserrat', 'Archivo Black', 'Oswald', 'Anton', 'Bebas Neue']), SERIFS = new Set(['Lora', 'Playfair Display', 'DM Serif Display', 'Cinzel']);

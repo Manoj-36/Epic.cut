@@ -142,6 +142,18 @@ Over all 18 videos the tuning never saw: 88.0 → **89.9**, lowest video of the 
 
 What is left, the largest first: look, place and size of big leaning words that lie over each other and of single letters or digits; words half covered by others, which are read wrong or not at all; drawn thin white lines that touch white words; pictures on top over a busy background.
 
+### 25 December, morning: words by the moment they come
+
+`ai/text/arrive.ts`. Where words lie over each other, touch, or are one letter long, a picture does not show where one ends and the next begins. But they rarely come at the same moment. What is new from one picture to the next, stays, and has one even colour is kept as marks of their own, white on black, without neighbours and without the picture behind them. After the words have been read as before, these marks are read too (`mend`):
+
+- A word that was misread with its neighbour (`is old` for `i sold`, `mfirstjobpaid`) is put right, one that was missed is added. A word that was read whole and well is never replaced by a piece of itself.
+- A word that was right gets the size and place of its own marks, and its first or last moment where that was far off. Flicker is no end.
+- One word found twice in a place is one. A doubtful word for which nothing came is none.
+- Letters that ran together are parted where every part is a common word (`wehadav anandno plan`). Names stay whole.
+- Only marks that could change something are read, at most 20 and 3 more for each second of video. Pictures are those the quick reading fetches anyway.
+
+@@TABLE@@
+
 `tests/copy.test.ts` keeps building above 95 for each made recipe, and checks that the measure notices a shifted cut, other words, another colour, another speed and a missing transition.
 
 ## Limits
