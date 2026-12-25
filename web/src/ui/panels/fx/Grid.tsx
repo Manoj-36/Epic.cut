@@ -78,7 +78,7 @@ export const Grid = ({ kind, set = kind as ShelfSet, items, value, onPick, none,
   useEffect(() => { if (value) grid.current?.querySelector('.tile.on')?.scrollIntoView({ block: phone ? 'center' : 'nearest' }); }, []);
   // The bar with the settings must not lie over what they belong to.
   useEffect(() => {
-    const b = grid.current?.closest('.sheet-body'), e = grid.current?.querySelector('.tile.on'), bar = grid.current?.parentElement?.querySelector('.fx-bar'); if (!phone || !value || !b || !e || !bar || !top.current) return;
+    const b = grid.current?.closest('.sheet-body'), e = grid.current?.querySelector('.tile.on'), bar = grid.current?.closest('.fx')?.querySelector('.fx-bar'); if (!phone || !value || !b || !e || !bar || !top.current) return;
     const r = e.getBoundingClientRect(), hi = top.current.getBoundingClientRect().bottom + 6, lo = bar.getBoundingClientRect().top - 6;
     if (r.bottom > lo || r.top < hi) b.scrollBy({ top: r.bottom > lo && r.bottom - lo < r.top - hi ? r.bottom - lo : r.top - hi, behavior: 'smooth' });
   }, [open, value, phone]);

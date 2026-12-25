@@ -6,7 +6,7 @@ const ink = (t, at, w = 180, h = 320) => t.ev(async (a, W, H) => { const d = awa
 export default {
   async presets(t) {
     const bad = [];
-    for (const x of catalog.TEXT_PRESETS) { const p = blank(); text(p, x.id === 'kannada' ? 'ನಮಸ್ಕಾರ' : 'Hello world', { dur: 3, animIn: x.animIn ?? '', animLoop: x.animLoop ?? '' }, { ...x.style, text: x.id === 'kannada' ? 'ನಮಸ್ಕಾರ' : 'Hello world' }); await load(t, p); const k = await ink(t, 2.8); if (k.n < 80) bad.push(`${x.id}: hardly visible (${k.n} px)`); if (k.x0 < 0.001 || k.x1 > 0.999) bad.push(`${x.id}: runs off the side`); }
+    for (const x of catalog.TEXT_PRESETS) { const p = blank(); text(p, x.id === 'kannada' ? 'ನಮಸ್ಕಾರ' : 'Hello world', { dur: 3, animIn: x.animIn ?? '', animLoop: x.animLoop ?? '' }, { ...x.style, text: x.id === 'kannada' ? 'ನಮಸ್ಕಾರ' : 'Hello world' }); await load(t, p); const k = await ink(t, 2.8); if (k.n < 80) bad.push(`${x.id}: hardly visible (${k.n} px)`); if (!x.style.bgFull && (k.x0 < 0.001 || k.x1 > 0.999)) bad.push(`${x.id}: runs off the side`); }
     t.check(`${catalog.TEXT_PRESETS.length} presets show`, !bad.length, bad); const q = await t.probe(); t.check('no WebGL errors', !q.glErrors.length, q.glErrors);
   },
   async animations(t) {

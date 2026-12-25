@@ -74,7 +74,7 @@ export const further = async (r: FileRecord, b: Blob): Promise<boolean> => {
   return more;
 };
 /** Copies in the page cache that no list speaks of. */
-export const cacheSweep = async (ids: Set<string>) => { try { const c = await caches.open(FILES); for (const q of await c.keys()) { const id = /epic-file-([^/?]+)$/.exec(q.url)?.[1]; if (id && !ids.has(id)) await c.delete(q); } } catch { /* no cache here */ } };
+export const cacheSweep = async (ids: Set<string>) => { try { if (!(await caches.has(FILES))) return; const c = await caches.open(FILES); for (const q of await c.keys()) { const id = /epic-file-([^/?]+)$/.exec(q.url)?.[1]; if (id && !ids.has(id)) await c.delete(q); } } catch { /* no cache here */ } };
 /** Copies a file to this device and reads it back. Returns how it is kept, or throws when it is not. */
 export const copyIn = async (a: { id: string; name: string }, b: Blob, at: (v: number) => void, double = isApple()): Promise<FileRecord> => {
   const r: FileRecord = { id: a.id, name: a.name, type: b.type, size: b.size, where: 'opfs', at: Date.now() }, part = double && area.ok ? 0.8 : 1; let full: unknown = null;
@@ -85,6 +85,8 @@ export const copyIn = async (a: { id: string; name: string }, b: Blob, at: (v: n
   }
   if (r.path) { if (double) await further(r, b); at(1); return r; }
   if (full) throw full;
+  // A copy cut short by a full disk comes back under many names, and the database takes a file first and finds out later.
+  if (!(await room(b.size))) throw new DOMException('Not enough room on this device.', 'QuotaExceededError');
   try { await whole(a.id, b); } catch (e) { if (isFull(e)) throw e; r.parts = await inPieces(a.id, b, at); }
   r.where = 'db'; if (double) await further(r, b); at(1); return r;
 };

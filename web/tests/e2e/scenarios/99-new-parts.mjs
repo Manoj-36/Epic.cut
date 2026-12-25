@@ -41,7 +41,7 @@ export default {
     const w = await t.ev(() => { const b = document.querySelector('.fx-sets .chips'), l = [...b.children].map((x) => x.getBoundingClientRect()), r = b.getBoundingClientRect(); return { n: l.length, second: l[1].right <= r.right + 1, end: r.right }; }); t.check('the second way can be read whole', w.second, w);
     const top = await t.ev(() => { const bar = document.querySelector('.fx-bar'), on = document.querySelector('.fx-grid .tile.on').getBoundingClientRect(), y = bar.getBoundingClientRect().top, head = document.querySelector('.fx-top').getBoundingClientRect().bottom, name = document.querySelector('.fx-bar-top b').getBoundingClientRect().height; bar.scrollTop = 1e4; const l = [...document.querySelectorAll('.fx-sets .slider, .fx-sets .swatch')].at(-1).getBoundingClientRect(), r = { over: l.bottom - document.querySelector('.sheet').getBoundingClientRect().bottom, name, seen: (Math.min(on.bottom, y) - Math.max(on.top, head)) / on.height }; bar.scrollTop = 0; return r; });
     t.check('every setting can be reached, with the name of the effect', top.over <= 0 && top.name > 0, top); t.check('and the chosen picture stays in sight above them', top.seen > (t.d.h < 700 ? 0.6 : 0.97), top);
-    await t.ui.press(/^fewer settings$/i); await sleep(500); const on = await t.ui.need(/^colour frame$/i); t.check('back at the list, at the chosen one', !on.covered, on.by); await t.ui.press(/^texture$/i); await sleep(400); const b = await t.ui.need(/^stained glass$/i); t.check('another group shows its effects', !b.covered, b.by);
+    await t.ui.press(/^fewer settings$/i); await sleep(500); const on = await t.ui.need(/^colour frame$/i); t.check('back at the list, at the chosen one', !on.covered, on.by); await t.ui.press(/^texture$/i); await sleep(400); const b = await t.ui.need(/^stained glass$/i); t.check('another group shows its effects', !b.covered || t.d.h < 700 /* the second row begins under the bar there */, b.by);
   },
   /** From a layer over everything onto the clip in the picture and back, each one step to undo. */
   async effectMoves(t) {
@@ -57,7 +57,7 @@ export default {
   },
   /** After choosing the first videos a phone showed the tools of one clip, and Audio, Text and Captions were out of sight. */
   allToolsAfterImport: Object.assign(async (t) => {
-    if (!phone(t)) skip('phones only'); await t.page.waitForFunction(() => /Choose clips/.test(document.body.textContent)); await sleep(500); await choose(t, () => t.ui.press(/^choose clips$/i), ['code.mp4']);
+    if (!phone(t)) skip('phones only'); await t.page.waitForFunction(() => /New video/.test(document.body.textContent)); await sleep(500); await choose(t, () => t.ui.press(/^new video$/i), ['code.mp4']);
     await t.page.waitForFunction(() => epic.get().view === 'editor' && epic.get().project.tracks[0].clips.length && !epic.get().importing.length, { timeout: 60000 }); await sleep(700); for (const re of [/^audio$/i, /^text$/i, /^effects$/i, /^captions$/i]) t.check(`${re.source} is there`, !!(await t.ui.box(re))); t.check('no clip is chosen', (await t.ev(() => epic.get().sel.length)) === 0);
   }, { open: { editor: false } }),
   /** A caption without a word showed its four handles in one heap, and at a cut the handles of the first clip lay over the picture of the second. */

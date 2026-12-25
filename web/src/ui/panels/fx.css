@@ -94,3 +94,6 @@
 :is(.fx-grid, .ce-pic, .fx-place, .fx-strip, .ce-look, .fx-screen) canvas[width="8"] { background: #ffffff24; animation: fxcome 1.2s ease-in-out infinite alternate; } @keyframes fxcome { from { opacity: .15; } }
 
 @media (max-width: 345px) { .fx-card b, .fx-card span:last-child { font-size: 10.5px; letter-spacing: -.02em; } }
+
+/* A small phone with the settings open: the tabs step aside, so that the chosen picture stays in sight. */
+@media (max-height: 700px) and (orientation: portrait) { .sheet .fx:has(.fx-bar.open) .fx-chips { display: none; } .sheet .fx-bar.open { max-height: 158px; } }

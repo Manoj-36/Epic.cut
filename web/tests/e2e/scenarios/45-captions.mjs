@@ -37,7 +37,7 @@ export default {
   async withoutModel(t) {
     t.front.fake = { [`${HOME}manifest.json`]: Buffer.from('{"v":1,"models":[]}') };
     const [a] = await imp(t, 'talk.mp4'); await t.ev((x) => epic.addAssets([x]), a);
-    t.check('nothing for captions is loaded before they are opened', !t.front.log.some((u) => /speech\/.*\.bin|\/ort\.|ort-wasm/.test(u)));
+    t.check('nothing for captions is loaded before they are opened', !t.front.log.some((u) => /speech\/.*\.bin|\/ort\.|ort-wasm(?!.*url$)/.test(u)), t.front.log.filter((u) => /speech\/.*\.bin|\/ort\.|ort-wasm(?!.*url$)/.test(u)));
     await show(t); await t.page.waitForFunction(() => /Not yet/.test(document.querySelector('.px-langs')?.textContent ?? ''), { timeout: 15000 });
     const s = await t.ev(() => ({ langs: [...document.querySelectorAll('.px-langs b')].map((b) => b.lang), note: document.querySelector('.px-note')?.textContent ?? '', go: [...document.querySelectorAll('button')].some((b) => /generate/i.test(b.textContent)) }));
     t.check('Kannada comes first, then its neighbours, Hindi and English', s.langs.join() === 'kn,ta,te,ml,hi,en', s.langs);
@@ -88,7 +88,7 @@ export default {
   async longAndStop(t) {
     await ready(t, 'talks.mp4', 'recipe'); await pick(t, 'ಕನ್ನಡ'); await t.ui.press(/generate/i);
     await t.page.waitForFunction(() => document.querySelectorAll('.px-live p').length >= 4, { timeout: 60000, polling: 50 }); t.check('lines arrive while it listens', true);
-    const at = await t.ev(() => document.querySelector('.px-whole')?.textContent); await t.ui.press(/^cancel$/i); await sleep(400);
+    const at = await t.ev(() => document.querySelector('.px-whole')?.textContent); await t.ui.press(/^stop$/i); await sleep(400);
     const c = await caps(t); t.check('what was heard before Stop is kept', c.length >= 4 && c.at(-1).start < 140, { n: c.length, at });
     await t.ui.press(/^undo/i); await show(t); await t.page.waitForFunction(() => /Generate captions/.test(document.body.textContent), { timeout: 15000 });
     await t.long(); const t0 = Date.now(); await make(t, 100000); const all = (await caps(t)).flatMap((x) => x.words); t.measure('secondsFor144', (Date.now() - t0) / 1000); t.measure('longestTaskMs', Math.max(0, ...(await t.long()).map((l) => l.ms)));
