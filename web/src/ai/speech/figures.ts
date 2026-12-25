@@ -20,16 +20,18 @@ const ATOMS = new Map<string, Atom>(), below: [string, number][] = [];
   ATOMS.delete('ನೂರಾರ'); // "ನೂರಾರು" is hundreds of something, not 106
   for (const [w, n] of [['ಸಾವಿರ', 1e3], ['ಲಕ್ಷ', 1e5], ['ಕೋಟಿ', 1e7]] as const) ATOMS.set(w, { n, kind: 'times' });
 }
-/** Endings a number takes in a sentence: in, of, on, from, until, about, "-th", to, more than. */
-const ENDING = /^(?:ರ|ರಲ್ಲಿ|ರಲ್ಲೇ|ರಲ್ಲಿನ|ರಲ್ಲೂ|ರಂದು|ರಿಂದ|ರಿಂದಲೂ|ರವರೆಗೆ|ರವರೆಗೂ|ರವರೆಗಿನ|ರಷ್ಟು|ರಷ್ಟಿದೆ|ರೊಳಗೆ|ರನ್ನು|ರೊಂದಿಗೆ|ರಂತೆ|ನೇ|ನೆ|ನೆಯ|ನೇಯ|ಕ್ಕೆ|ಕ್ಕೂ|ಕ್ಕಿಂತ|ಕ್ಕಿಂತಲೂ)$/;
+/** How the endings begin that a number takes in a sentence: in, of, on, from, until, about; "-th"; to, more than. */
+const ENDING = /^(?:ರ|ನೇ|ನೆ|ಕ್ಕ)/, ZERO = /^ಸೊನ್ನೆ?$/;
 
 interface Part extends Atom { end: string; open: boolean; of?: boolean } // open: more of the number may follow; of: "ಸಾವಿರದ"
 const parse = (word: string): Part | null => {
   const w = word.normalize('NFC').replace(/[\u200b-\u200d]/g, '');
   const whole = ATOMS.get(w); // ನೂರ, ಸಾವಿರ, and a tens word without its ending ("ಇಪ್ಪತ್ತ ಐದು")
   if (whole) return { ...whole, end: '', open: whole.kind !== 'unit' };
-  if (w.endsWith('ು')) { const a = ATOMS.get(w.slice(0, -1)); if (a && a.kind !== 'times') return { ...a, end: '', open: a.kind === 'unit' }; }
+  if (/[ು್]$/.test(w)) { // "ಎರಡ್", "ಎಪ್ಪತ್ತ್": the last vowel swallowed
+    const a = ATOMS.get(w.slice(0, -1)); if (a && a.kind !== 'times') return { ...a, end: '', open: a.kind === 'unit' }; }
   if (w.endsWith('ಾ')) { const a = ATOMS.get(w.slice(0, -1)); if (a?.kind === 'hundred' && a.n % 100 === 0) return { ...a, end: '', open: true }; }
+  if (/^ಸಾವಿರ್ದಾ?$|^ಸಾವಿರದಾ$/.test(w)) return { ...ATOMS.get('ಸಾವಿರ')!, end: '', open: true, of: true };
   if (w === 'ಸಾವಿರದ' || w === 'ಲಕ್ಷದ' || w === 'ಕೋಟಿಯ') return { ...ATOMS.get(w.slice(0, -1))!, end: '', open: true, of: true };
   for (let k = w.length - 1; k > 1; k--) {
     const a = ATOMS.get(w.slice(0, k)); if (!a) continue;
@@ -61,7 +63,8 @@ const number = (ps: (Part | null)[], at: number): { n: number; end: string; next
       else if (step === 'any' && now === 0) { now = p.n; step = 'none'; } else break;
       if (p.n % 100) step = 'unit';
     } else {
-      if (step === 'unit' || (now && now % 100)) break;
+      if (step === 'unit' && !(p.n < 10 && now % 10 === 0 && now % 100 >= 20)) break; // "ಐವತ್ತು ಮೂರು" is 53
+      if (step !== 'unit' && now % 100) break;
       now += p.n; step = 'unit';
     }
     if (!p.open) { end = p.end; i++; break; }
@@ -75,6 +78,9 @@ export const figures = (lang: string, words: Word[]): Word[] => {
   if (lang !== 'kn') return words;
   const ps = words.map((w) => parse(w.text)), out: Word[] = [];
   for (let i = 0; i < words.length;) {
+    // Said figure by figure: a year with "zero zero" in it, or a telephone number.
+    let z = i, s = '', nought = false; for (; z < words.length; z++) { const p = ps[z]; if (ZERO.test(words[z].text)) { s += '0'; nought = true; } else if (p?.kind === 'unit' && p.n < 10) { s += p.n; if (p.end) { s += p.end; z++; break; } } else break; }
+    if (z - i >= (nought ? 3 : 5) && s[0] !== '0') { out.push({ ...words[i], text: s, end: words[z - 1].end }); i = z; continue; }
     const r = ps[i] && number(ps, i); if (!r) { out.push(words[i++]); continue; }
     // Two numbers side by side ("ಹತ್ತು ಹದಿನೈದು", ten or fifteen) stay words, or they would read as one.
     let next = r.next; const beside = r.n < 100 && !r.end && ps[next] && ps[next - 1]?.kind === 'unit';
