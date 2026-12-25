@@ -687,6 +687,9 @@ export class Compositor {
     gl.uniform4f(u.u_b, k.tint, k.highlights, k.shadows, k.fade);
     gl.uniform4f(u.u_c, k.vignette, k.sharpen, k.grain, k.mono);
     gl.uniform3fv(u.u_sh, k.sh); gl.uniform3fv(u.u_hi, k.hi);
+    // The edges of a look stand where the canvas ends when the clip reaches past it, however the clip is moving.
+    if (k.frame) { const vw = Math.min(1, W / Math.max(1, w * Math.abs(po.sx))), vh = Math.min(1, H / Math.max(1, h * Math.abs(po.sy))), mid = (off: number, v: number) => clamp((1 - v) / 2 - off * v, 0, 1 - v); gl.uniform4f(u.u_edge, mid(o.full ? 0 : c.x, vw), mid(o.full ? 0 : c.y, vh), vw, vh); gl.uniform1f(u.u_edgeA, (vw * w * Math.abs(po.sx)) / (vh * h * Math.abs(po.sy))); }
+    gl.uniform1f(u.u_edgeK, k.frame ? k.frame + clamp(c.filterAmount, 0, 0.99) : 0);
     gl.uniform1i(u.u_vigCanvas, 0); gl.uniform1f(u.u_lift, o.lift ? 1 : 0);
     gl.uniform1i(u.u_keyOn, c.chroma.on && !o.plain ? 1 : 0);
     if (c.chroma.on) { gl.uniform4f(u.u_key, ...hex(c.chroma.color), c.chroma.similarity); gl.uniform1f(u.u_keyS, c.chroma.smooth); }

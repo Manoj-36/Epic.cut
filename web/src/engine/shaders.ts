@@ -36,7 +36,8 @@ uniform vec3 u_sh, u_hi;
 uniform bool u_adj, u_soft, u_cutOn, u_keyOn, u_vigCanvas;
 uniform vec4 u_cutBox; uniform vec4 u_key; uniform float u_keyS; // rgb + similarity
 uniform int u_mask; uniform vec4 u_mbox; uniform vec3 u_mopt; uniform float u_asp,u_round; // centre+size | rotation feather invert
-uniform vec4 u_reveal; uniform float u_lift; // 1 for the darken blend, where clear must act as white
+uniform vec4 u_reveal; uniform vec4 u_edge; uniform float u_edgeK,u_edgeA; // the edges of a look: the part of the clip they stand in | which one with how strong, width to height
+uniform float u_lift; // 1 for the darken blend, where clear must act as white
 #ifdef TABLE
 uniform highp sampler3D u_lut; uniform float u_lutK;
 #endif
@@ -58,6 +59,18 @@ ${NOISE}
 ${DITHER}
 vec2 chroma(vec3 c){ return vec2(-.169*c.r-.331*c.g+.5*c.b, .5*c.r-.419*c.g-.081*c.b); }
 vec2 R(vec2 q){ return u_rot<.5?q:u_rot<1.5?vec2(q.y,1.-q.x):u_rot<2.5?1.-q:vec2(1.-q.y,q.x); }
+/** The edges that belong to a look, FRAMES in catalog.ts: colour and how much it covers. Lengths count in short sides of what is seen. */
+float hole(vec2 q,vec2 b,float r){ vec2 d=abs(q)-b+r; return length(max(d,0.))+min(max(d.x,d.y),0.)-r; }
+vec4 edges(vec2 f,float a,float n){
+  vec2 z=vec2(a,1.)/min(a,1.),q=(f-.5)*z,h=z*.5,d=h-abs(q); float e=min(d.x,d.y),px=1.5*fwidth(q.y),g=noise(q*90.)*.6+noise(q*230.)*.4;
+  if(n<1.5){ float b=hole(q,h-.036,.012)+(g-.5)*.007+max(0.,noise(q*7.+3.)-.66)*.03,o=smoothstep(-px,px,b); vec3 y=vec3(.93,.885,.79)*(.93+.1*g)-vec3(.1,.13,.16)*smoothstep(.03,0.,e)*noise(q*13.); y-=vec3(.18,.2,.2)*step(.91,noise(q*vec2(7.,31.)+9.))*g; return vec4(y,max(o,.3*smoothstep(.1,0.,-b)*noise(q*5.)*.7)); }
+  if(n<2.5){ bool up=z.y>=z.x; vec2 v=up?q:q.yx,w=up?h:h.yx; float m=w.x-abs(v.x),s=.083,i=v.y/s; float r=hole(vec2(m-.045,(fract(i)-.5)*s),vec2(.021,.0155),.007),t=smoothstep(px,-px,m-.092),l=smoothstep(.0016+px,.0016,abs(m-.0835)); vec3 y=mix(vec3(.035,.03,.028)+.02*g,vec3(.97,.93,.84),smoothstep(px,-px,r)); y+=vec3(.55,.26,.05)*l*.5; return vec4(y,t); }
+  if(n<3.5){ float b=hole(q,h-vec2(.045),.03); return vec4(vec3(.985,.98,.97)-.02*g-.1*smoothstep(.007,0.,b),smoothstep(-px,px,b)); }
+  if(n<4.5){ float b=hole(q+vec2(0,.052),h-vec2(.05,.102),.006); return vec4(vec3(.965,.958,.935)-.035*g-.22*smoothstep(.006,0.,b),smoothstep(-px,px,b)); }
+  if(n<5.5){ float b=hole(q,h-.03,.055)+(noise(q*34.)-.5)*.008+(g-.5)*.005; return vec4(vec3(.012,.01,.009),max(smoothstep(-.002,.004,b),.55*smoothstep(-.045,.0,b))); }
+  if(n<6.5){ float b=e-.02-.1*fbm(q*3.2+4.)*(.5+.8*noise(q*2.+1.))+.012*g,o=smoothstep(.055,-.005,b); vec3 y=mix(vec3(.98,.55,.16),mix(vec3(.45,.13,.03),vec3(.05,.025,.02),smoothstep(.006,-.02,b)),smoothstep(.05,.008,b)); return vec4(y,o*o); }
+  float k=min(length(d*vec2(1.,1.1)),e*2.1)-.05-.24*fbm(q*4.+2.),l=abs(noise(q*vec2(26.,9.)+fbm(q*9.)*7.)-.5)*2.; float o=smoothstep(.06,-.12,k); return vec4(vec3(.9,.95,1.),o*(.55+.45*smoothstep(.3,.0,l))*(.8+.3*g));
+}
 float sdHeart(vec2 p){ p.x=abs(p.x); p.y=-p.y+.5; if(p.y+p.x>1.) return length(p-vec2(.25,.75))-sqrt(2.)/4.; return sqrt(min(dot(p-vec2(0,1),p-vec2(0,1)),dot(p-.5*max(p.x+p.y,0.),p-.5*max(p.x+p.y,0.))))*sign(p.x-p.y); }
 float sdStar(vec2 p){ const vec2 k1=vec2(.809,-.588),k2=vec2(-.809,-.588); p.x=abs(p.x); p.y=-p.y; p-=2.*max(dot(k1,p),0.)*k1; p-=2.*max(dot(k2,p),0.)*k2; p.x=abs(p.x); p.y-=1.; vec2 ba=.45*vec2(-k1.y,k1.x)-vec2(0,1); float h=clamp(dot(p,ba)/dot(ba,ba),0.,1.); return length(p-ba*h)*sign(p.y*ba.x-p.x*ba.y); }
 void main(){
@@ -112,6 +125,7 @@ void main(){
 #ifdef TABLE
   c=mix(c,texture(u_lut,clamp(c,0.,1.)*(32./33.)+.5/33.).rgb,u_lutK);
 #endif
+  if(u_edgeK>0.){ vec4 e=edges((uv-u_edge.xy)/u_edge.zw,u_edgeA,floor(u_edgeK)); c=mix(c,clamp(e.rgb,0.,1.),clamp(e.a,0.,1.)*min(1.,fract(u_edgeK)*2.5)); }
   if(u_soft) c=clamp(c+dith(gl_FragCoord.xy)/255.,0.,1.);
   if(u_mask>0){
     vec2 p=(uv-.5-u_mbox.xy)*vec2(u_asp,1.); p=p*rot(radians(u_mopt.x));
