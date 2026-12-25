@@ -30,6 +30,7 @@ export const CREDITS: { title: string; items: Credit[] }[] = [
   ] },
   { title: 'Pictures', items: [
     { name: 'Photos on the filter cards', by: 'their photographers, by way of Wikimedia Commons; each one is listed in previews/sources.json', use: 'Filters', licence: 'CC0 1.0' },
+    { name: 'Photos of the effects and transitions', by: 'photographers of Wikimedia Commons', use: 'Pictures in the pickers, cut out and set on plain grounds', licence: 'CC0 1.0' },
   ] },
   { title: 'Fonts', items: [
     { name: 'Permanent Marker', by: 'Font Diner', use: 'Text', licence: APACHE, packs: ['@fontsource/permanent-marker'] },

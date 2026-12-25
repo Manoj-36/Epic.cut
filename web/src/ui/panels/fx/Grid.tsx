@@ -46,8 +46,8 @@ const Film = ({ src, n, cols, fps }: { src: string; n: number; cols: number; fps
 };
 /** The picture of a look: the finished one, else a live one. */
 export const Pic = ({ kind, id, live = false, children }: { kind: Kind; id: string; live?: boolean; children?: ReactNode }) => {
-  const box = useRef<HTMLSpanElement>(null), { ready, has, src, film, roll } = useTile(box, kind, id, live);
-  return <span className="tile-pic" ref={box}>{ready && !has && <Live kind={kind} id={id} on={live} />}{src && <img src={src} alt="" draggable={false} />}{film && roll && <Film src={film} n={roll[3]} cols={roll[4]} fps={roll[5]} />}{children}</span>;
+  const box = useRef<HTMLSpanElement>(null), { ready, has, src, film, roll, bad } = useTile(box, kind, id, live);
+  return <span className="tile-pic" ref={box}>{ready && !has && <Live kind={kind} id={id} on={live} />}{src && <img src={src} alt="" draggable={false} onError={bad} />}{film && roll && <Film src={film} n={roll[3]} cols={roll[4]} fps={roll[5]} />}{children}</span>;
 };
 
 const FxTile = ({ kind, item, on, kept, band, onPick }: { kind: Kind; item: Item; on: boolean; kept: boolean; band?: string; onPick: () => void }) => {

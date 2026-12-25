@@ -37,5 +37,5 @@ export const useTile = (ref: RefObject<HTMLElement | null>, kind: Kind, id: stri
   }, [ref, at, near]);
   useEffect(() => { if (!at || !near) return; let on = true; cut(`${kind}/${id}`, at).then((u) => { if (on) setSrc(u); }, () => { if (on) setFailed(true); }); return () => { on = false; }; }, [at, near, kind, id]);
   useEffect(() => { if (!live || !roll || quiet()) { setFilm(''); return; } let on = true; cut(`loop/${kind}/${id}`, [roll[0], roll[1], roll[2]]).then((u) => { if (on) setFilm(u); }, () => {}); return () => { on = false; }; }, [live, roll, kind, id]);
-  return { ready: !!all, has: !!at && !failed, src, film, roll };
+  return { ready: !!all, has: !!at && !failed, src: failed ? '' : src, film, roll, bad: () => setFailed(true) };
 };
