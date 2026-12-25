@@ -5,16 +5,12 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Mark } from '../Brand.tsx';
 import { Icon } from '../icons.tsx';
 import { type Card, openProject, useShelf } from './storage.ts';
+import { ago, long } from './rows.ts';
 import first from './first.webp';
 
 /** A picture of a project as an address, made when it is shown and let go afterwards. */
 const useCover = (c: Card, on = true) => { const [url, setUrl] = useState(''); useEffect(() => { if (!c.cover || !on) return; const u = URL.createObjectURL(c.cover); setUrl(u); return () => { URL.revokeObjectURL(u); setUrl(''); }; }, [c.cover, on]); return url; };
 export const Cover = ({ c, on = true }: { c: Card; on?: boolean }) => { const url = useCover(c, on); return <span className="cover">{url ? <img src={url} alt="" draggable={false} decoding="async" /> : <Icon n="media" s={26} />}</span>; };
-export const long = (s: number) => { const n = Math.max(0, Math.round(s)), h = Math.floor(n / 3600), m = Math.floor(n / 60) % 60, z = String(n % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${z}` : `${m}:${z}`; };
-export const ago = (t: number, now = Date.now()) => {
-  const m = Math.floor((now - t) / 6e4), n = (v: number, w: string) => `${v} ${w}${v === 1 ? '' : 's'} ago`, day = (x: number) => new Date(x).setHours(0, 0, 0, 0), days = Math.round((day(now) - day(t)) / 864e5);
-  return m < 1 ? 'just now' : m < 60 ? n(m, 'minute') : days < 1 ? n(Math.floor(m / 60), 'hour') : days === 1 ? 'yesterday' : days < 7 ? n(days, 'day') : `on ${new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', ...(new Date(t).getFullYear() === new Date(now).getFullYear() ? {} : { year: 'numeric' }) })}`;
-};
 
 const MANY = 12;
 export const Hero = ({ cards, busy, top }: { cards: Card[]; busy: boolean; top: React.ReactNode }) => {
@@ -51,7 +47,7 @@ export const Hero = ({ cards, busy, top }: { cards: Card[]; busy: boolean; top: 
 export const First = ({ busy, sample, start, demo, top, phone }: { busy: boolean; sample: number; start: () => void; demo: () => void; top: React.ReactNode; phone: boolean }) => (
   <section className="hero is-first" aria-label="Start">
     <div className="hero-pic"><span className="cover"><img src={first} alt="" draggable={false} /></span></div>
-    <div className="hero-text"><div className="hero-names"><h2>Your first video</h2></div><p className="hero-facts">Pick clips and photos from your {phone ? 'phone' : 'computer'}. They never leave it.</p>
+    <div className="hero-text"><div className="hero-names"><h2>Your first video</h2></div><p className="hero-facts">Pick clips and photos. They stay on this {phone ? 'phone' : 'computer'}.</p>
       <div className="hero-two"><button type="button" className="go hero-go" disabled={busy} onClick={start}><Icon n="plus" s={20} />Choose clips</button><button type="button" className="hero-try" disabled={sample >= 0 || busy} onClick={demo}>{sample >= 0 ? `Drawing the clips ${Math.round(sample * 100)}%` : 'Try a sample'}</button></div></div>
     {top}
   </section>

@@ -105,7 +105,7 @@ input[type=range]::-moz-range-thumb { width: 17px; height: 17px; border: 0; bord
   :root .chips.chips { padding: 4px 0; margin: -2px 0; } :root .chips.chips button { height: 40px; }
   .chips button, .px-cats button, .btn.small, .px-over, .px-key, .menu-open { position: relative; }
   .chips button::before, .px-cats button::before, .btn.small::before, .px-over::before, .px-key::before { content: ''; position: absolute; inset: -2px 0; } .px-key::before, .px-over::before { inset: -2px -1px; }
-  :root .home-foot button, .menu-open { min-height: 44px; min-width: 44px; } .px-dot::before { inset: -5px !important; } .px-colors .swatch { position: relative; } .px-colors .swatch::before { content: ""; position: absolute; inset: -6px -4px; } .size .menu-open { min-height: 0; } :root .px-in, :root .px-find, :root .fx-find { height: 44px; }
+  .menu-open { min-height: 44px; min-width: 44px; } .px-dot::before { inset: -5px !important; } .px-colors .swatch { position: relative; } .px-colors .swatch::before { content: ""; position: absolute; inset: -6px -4px; } .size .menu-open { min-height: 0; } :root .px-in, :root .px-find, :root .fx-find { height: 44px; }
   .btn.small { height: 40px; } .btn.small.square { width: 42px; }
 }
 @media (max-width: 860px), (pointer: coarse) { .num { height: 44px; margin: -2px 0; padding: 0 5px; font-size: 16px; } .tabs button { min-height: 44px; } input[type=range] { height: 44px; margin: -5px 0; } input[type=range]::-webkit-slider-thumb { width: 22px; height: 22px; margin-top: -9px; } .chips button { padding: 0 15px; } .toggle, .swatch { min-height: 44px; } input, textarea, select { font-size: 16px; } }

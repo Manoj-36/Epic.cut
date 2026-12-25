@@ -25,11 +25,11 @@ if (process.env.PHONE) await p.setViewport({ width: 390, height: 844, isMobile: 
 await p.evaluateOnNewDocument(() => { window.__broken = []; addEventListener('securitypolicyviolation', (e) => __broken.push(`${e.violatedDirective} ${e.blockedURI}`)); window.__left = []; const c = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (this.download) __left.push(this.download); return c.call(this); }; });
 await p.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: 'load' });
 const f = await (await p.waitForSelector('iframe')).contentFrame();
-await f.waitForFunction(() => document.querySelector('.frames'), { timeout: 60000 });
+await f.waitForFunction(() => document.querySelector('.ways'), { timeout: 60000 });
 check('opens in the frame', await f.evaluate(() => window.top !== window));
 check('its own fonts are there', await f.evaluate(async () => { await document.fonts.ready; return [...document.fonts].some((x) => x.status === 'loaded'); }));
 check('no service worker', await f.evaluate(async () => !(await navigator.serviceWorker?.getRegistrations().catch(() => []) ?? []).length));
-const [c] = await Promise.all([p.waitForFileChooser(), f.evaluate(() => { document.querySelector('.start-go .btn').click(); })]);
+const [c] = await Promise.all([p.waitForFileChooser(), f.evaluate(() => { document.querySelector('.ways button').click(); })]);
 await c.accept(['hd.mp4', 'astro.png'].map((n) => path.join(web, 'tests/media', n)));
 await f.waitForFunction(() => window.epic?.get().view === 'editor' && epic.get().project.tracks[0].clips.length === 2, { timeout: 60000 });
 check('imports a video and a photo', true);

@@ -5,10 +5,10 @@ import { Btn } from '../kit.tsx';
 import { Icon } from '../icons.tsx';
 import { tick } from '../phone.ts';
 import { set, toast } from '../store.ts';
-import { Cover, long } from './Hero.tsx';
+import { Cover } from './Hero.tsx';
 import { Menu } from './Menu.tsx';
 import { backup } from './ProjectMenu.tsx';
-import { groupOf, rowsOf, shape } from './rows.ts';
+import { groupOf, long, rowsOf, shape } from './rows.ts';
 import { type Card, KEPT_DAYS, deleteProjects, duplicateProject, freeSpace, openBackup, openProject, pickFiles, purge, renameProject, restoreProject, sizeText, useShelf } from './storage.ts';
 
 export const bringBackup = () => void pickFiles('.epiccut,application/octet-stream', false).then((f) => f[0] && openBackup(f[0]));
@@ -81,7 +81,7 @@ export const Projects = ({ back, start, busy, notes }: { back: () => void; start
       <div className="shelf-in">
         {find !== null && !picked && <label className="shelf-find"><Icon n="search" s={20} /><input autoFocus type="search" value={find} placeholder="Name of a project" aria-label="Name of a project" onChange={(e) => setFind(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setFind(null); } }} /></label>}
         {notes}
-        {bin && <p className="shelf-say">Kept for {KEPT_DAYS} days, then deleted for good. {spaceOf(gone, all) > 0 && `They take ${sizeText(spaceOf(gone, all))}.`}</p>}
+        {bin && <p className="shelf-say">Kept for {KEPT_DAYS} days. {spaceOf(gone, all) > 0 && `They take ${sizeText(spaceOf(gone, all))}.`}</p>}
         <div ref={box}>{width > 0 && groups.map(([name, cards], i) => <section key={name || i} aria-label={name || (bin ? 'Recently deleted' : 'Projects')}>{name && <h2>{name}</h2>}
           {rowsOf(cards, width - 0.5, tall, gap).map((r) => <ul className="cards" key={r.items[0].id} style={{ gap }}>{r.items.map((c) => <Piece key={c.id} c={c} h={r.h} picking={!!picked} on={!!picked?.has(c.id)} naming={naming === c.id} bin={bin} pick={() => pick(c.id)} hold={() => setPicked(new Set([c.id]))} startName={() => setNaming(c.id)} name={(v) => { setNaming(''); if (v?.trim() && v !== c.name) void renameProject(c.id, v); }} />)}</ul>)}</section>)}</div>
         {!list.length && ready && <p className="shelf-none">{word ? 'No project with this name.' : <>What you make is kept here, on this device.<button type="button" className="go" disabled={busy} onClick={start}><Icon n="plus" s={20} />Choose clips</button></>}</p>}
