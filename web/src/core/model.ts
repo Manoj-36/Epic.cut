@@ -179,6 +179,7 @@ export interface Angle { assetId: string; source: string; name: string; at: numb
 /** Small files that are not footage: colour tables, fonts, outlines of things that were cut out, and how the camera moved. Kept next to the media, by id. */
 export interface Extra { id: string; kind: 'lut' | 'font' | 'matte' | 'scene'; name: string; size: number }
 
+export type Origin = 'template' | 'copy' | 'podcast';
 export interface Project {
   v: 1;
   id: string;
@@ -195,6 +196,7 @@ export interface Project {
   linked: boolean; // texts, sounds and overlays follow the main clip under them (core/link.ts)
   gaps: boolean; // the main track may have empty stretches, which show the background
   angles?: Angle[]; // cameras that show the same moments, so that a clip can change to another one (core/podcast/angles.ts)
+  from?: Origin; // how it was begun, for the list of projects
   template?: Template; // what the open places came from, so it can be fitted to other music
 }
 
