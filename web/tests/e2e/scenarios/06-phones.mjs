@@ -69,7 +69,7 @@ const leftWhileOpening = async (t) => {
   await t.page.reload({ waitUntil: 'load' }); await t.page.waitForFunction(() => localStorage.getItem('epic.opening'), { timeout: 15000, polling: 5 }); await again(t);
   await until(t, () => epic.get().view === 'editor' && epic.get().project.assets.length === 2, 'the project', 8000).catch(() => {}); t.check('left while opening: the project opens', await t.ev(() => epic.get().view === 'editor'));
   await until(t, () => !localStorage.getItem('epic.opening'), 'the end of opening'); await t.page.evaluateOnNewDocument(() => { if (localStorage.getItem('epic.open') && !sessionStorage.crashed) { sessionStorage.crashed = 1; localStorage.setItem('epic.opening', localStorage.getItem('epic.open')); } }); await again(t); await sleep(600);
-  t.check('after a crash: Home, with the project in the list', await t.ev(() => epic.get().view === 'home' && !!document.querySelector('.hero-names button, .card, .pcard')));
+  t.check('after a crash: Home, with the project in the list', await t.ev(() => epic.get().view === 'home' && !!document.querySelector('.row')));
 };
 blobsRefused.open = stopsKeeping.open = { before: noBlobs }; nothingKept.open = { before: nothing };
 

@@ -26,7 +26,7 @@ export const usePick = () => useSyncExternalStore((f) => { subs.add(f); return (
 const fits = (a: Asset) => a.kind === 'video' || (a.kind === 'image' && s.ask?.photos !== false) || (a.kind === 'audio' && !!s.ask?.sounds);
 export const itemsOf = (q: S): Item[] => { const seen = new Set(q.fresh.map((x) => x.a.id)); return [...q.fresh, ...(q.known ?? []).filter((k) => !seen.has(k.a.id)).map((k) => ({ a: k.a, blob: null, fresh: false }))].filter((x) => fits(x.a)); };
 /** Opens the page. With nothing on this device yet, the phone's own chooser opens over it at once: it has to come from the same tap. */
-export const openPick = (ask: Ask, empty = false) => { player.pause(); const mine = ++turn; for (const [id, u] of pics) if (!u) pics.delete(id); /* one that failed is tried again */ s = { ...REST, ask }; say({}); void knownFiles().then(({ here, gone }) => { if (mine === turn) say({ known: here, gone }); }, () => { if (mine === turn) say({ known: [] }); }); if (empty) void bringIn(); };
+export const openPick = (ask: Ask, empty = false) => { player.pause(); const mine = ++turn; for (const [id, u] of pics) if (!u) { pics.delete(id); tries.delete(id); } /* one that failed is tried again */ s = { ...REST, ask }; say({}); void knownFiles().then(({ here, gone }) => { if (mine === turn) say({ known: here, gone }); }, () => { if (mine === turn) say({ known: [] }); }); if (empty) void bringIn(); };
 export const closePick = () => { const l = s.fresh; turn++; say(REST); const here = new Set(get().project.assets.map((a) => a.id)); for (const x of l) if (!here.has(x.a.id)) void player.forget(x.a.id).catch(() => {}); };
 export const toggle = (id: string) => { const on = s.picked.includes(id); say({ picked: on ? s.picked.filter((x) => x !== id) : s.ask?.one ? [id] : [...s.picked, id] }); };
 
@@ -67,12 +67,17 @@ const look = async (x: Item): Promise<string | null> => {
   try { if (!here) await player.restore(x.a, blob); const b = await player.remote.call<Blob | null>('poster', [x.a.id, Math.min(0.1, x.a.duration / 2), 240]); if (!b) return null; void b.arrayBuffer().then((v) => write('blobs', key, v)).catch(() => {}); return URL.createObjectURL(b); }
   catch { return null; } finally { if (!here && !x.fresh && !get().project.assets.some((a) => a.id === x.a.id)) void player.forget(x.a.id).catch(() => {}); }
 };
-const run = async () => { if (at) return; at = true; for (let x = queue.shift(); x; x = queue.shift()) { if (!pics.has(x.a.id)) pics.set(x.a.id, await look(x)); for (const f of subs) f(); s = { ...s }; for (const f of subs) f(); } at = false; };
+const tries = new Map<string, number>();
+const run = async () => { if (at) return; at = true; for (let x = queue.shift(); x; x = queue.shift()) {
+  if (!pics.has(x.a.id)) { const p = await look(x), n = (tries.get(x.a.id) ?? 0) + 1; tries.set(x.a.id, n); if (p || n > 2) pics.set(x.a.id, p); else { const again = { ...x, blob: null }; setTimeout(() => { queue.push(again); void run(); }, 1500 * n); continue; } } // another project was opened meanwhile, or the phone was busy
+  for (const f of subs) f(); s = { ...s }; for (const f of subs) f(); } at = false; };
 /** Asked for by a tile that has come into view. The newest wish comes first. */
 export const wantPic = (x: Item) => { if (pics.has(x.a.id) || x.a.kind === 'audio' || queue.some((q) => q.a.id === x.a.id)) return; queue.unshift(x); void run(); };
 /** What comes in gets its picture at once: should its copy ever be lost, one still sees what it was. */
-onAsset.add((a, blob) => { if (a.kind !== 'audio' && !a.builtin) setTimeout(() => { queue.push({ a, blob, fresh: false }); void run(); }, 2500); });
+onAsset.add((a, blob) => { if (a.kind !== 'audio' && !a.builtin) setTimeout(() => { queue.push({ a, blob, fresh: false }); void run(); }, 900); });
 /** The kept picture of a file whose copy is gone. */
 export const useKept = (ids: string[]): (string | null)[] => { const key = ids.join(), [l, put] = useState<(string | null)[]>([]); useEffect(() => { let on = true; void Promise.all(ids.map(async (id) => { const b = await read<ArrayBuffer>('blobs', `pic-${id}`).catch(() => undefined); return b ? URL.createObjectURL(new Blob([b], { type: 'image/jpeg' })) : null; })).then((x) => { if (on) put(x); }); return () => { on = false; }; }, [key]); return l; }; // eslint-disable-line
 export const picOf = (id: string) => pics.get(id) ?? null;
 
+/** A picture of one of these files, the kept one or one that is made just now. */
+export const usePic = (ids: string[]): string | null => { const kept = useKept(ids); usePick(); return kept.find(Boolean) ?? ids.map(picOf).find(Boolean) ?? null; };

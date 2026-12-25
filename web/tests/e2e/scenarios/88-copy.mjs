@@ -12,13 +12,13 @@ const small = (t) => t.ev(() => [...document.querySelectorAll('.ce button, .ce l
 const wide = (t) => t.ev(() => { const b = document.querySelector('.ce .fx-over-in'); return b.scrollWidth - b.clientWidth; });
 const files = (p) => template.placesOf(p).map((r) => p.assets.find((a) => a.id === r.assetId)?.name);
 
-const study = async (t) => { await until(t, () => /Copy the edit of a reel/.test(document.body.innerText)); await t.ui.press(/^Copy the edit of a reel/); await sleep(300); await choose(t, () => t.ui.press(/^Choose a video/), 'reel.mp4'); await until(t, () => document.querySelector('.ce-what, .fx-stopped'), 170000).catch(async (e) => { await shot(t, 'stuck'); throw e; }); await until(t, () => document.querySelector('.ce-look canvas[data-ok], .fx-stopped')).catch(() => t.check('the edit is shown moving', false)); await sleep(300); };
+const study = async (t) => { await until(t, () => /Match edit/.test(document.body.innerText)); await t.ui.press(/^Match edit/); await sleep(300); await choose(t, () => t.ui.press(/^Choose a video/), 'reel.mp4'); await until(t, () => document.querySelector('.ce-what, .fx-stopped'), 170000).catch(async (e) => { await shot(t, 'stuck'); throw e; }); await until(t, () => document.querySelector('.ce-look canvas[data-ok], .fx-stopped')).catch(() => t.check('the edit is shown moving', false)); await sleep(300); };
 const next = async (t, re) => { await t.ui.press(re); await sleep(500); };
 const fingers = async (t, where) => { if (!t.d.touch) return; const s = await small(t); t.check(`${where}: everything is large enough for a finger`, s.length === 0, s); const w = await wide(t); t.check(`${where}: nothing sticks out at the side`, w <= 0, w); };
 
 export default {
   wholeWay: Object.assign(async (t) => {
-    await until(t, () => /Copy the edit of a reel/.test(document.body.innerText)); await shot(t, '0-home');
+    await until(t, () => /Match edit/.test(document.body.innerText)); await shot(t, '0-home');
     await study(t); await shot(t, '1-what'); const what = await said(t); t.measure('breakdown', what.split('\n').filter(Boolean).slice(0, 40));
     t.check('the breakdown names cuts, layers and the sound', /shots in/.test(what) && /on top or side by side/.test(what) && /not copied/.test(what), what); await fingers(t, 'what to copy');
     await next(t, /^Next: my shots/); await until(t, () => document.querySelector('.ce-places')); await sleep(500); const places = await t.ev(() => [...document.querySelectorAll('.ce-places button')].map((b) => b.innerText.replace(/\s+/g, ' '))); t.measure('places', places);

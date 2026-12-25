@@ -28,6 +28,6 @@ export default {
   },
   /** A real file from the disk through the real field: what is seen between the choice and the clip. */
   async fromDisk(t) {
-    await media(t); await watch(t); const h = await t.page.$('.px-first input[type=file]'); await h.uploadFile(path.join(MEDIA, 'long.mp4')); await until(t, () => epic.get().project.tracks.flatMap((k) => k.clips).length > 0); await sleep(400); const s = await t.ev(() => { const s = globalThis.__see; globalThis.__see = null; return s; }).catch((e) => { console.log(e.message); return []; }); const a = s.findIndex((x) => x.text), b = s.findIndex((x) => x.n); t.measure('ms from the card to the clip', Math.round(s[b].t - s[a].t)); t.check('the card came first', a >= 0 && a < b, [a, b]);
+    await media(t); await watch(t); const h = await t.page.$('.px-first input[type=file]'); await h.uploadFile(path.join(MEDIA, 'long.mp4')); await until(t, () => epic.get().project.tracks.flatMap((k) => k.clips).length > 0); await sleep(400); const s = await t.ev(() => { const s = globalThis.__see; globalThis.__see = null; return s; }).catch((e) => { console.log(e.message); return []; }); const a = s.findIndex((x) => x.text), b = s.findIndex((x) => x.n); const pick = s[0].t; if (a < 0) { t.check('in before a card was due', b >= 0 && s[b].t - pick < 1500, [a, b, s.length]); return; } t.measure('ms from the card to the clip', Math.round(s[b].t - s[a].t)); t.check('the card came first', a < b, [a, b]);
   },
 };

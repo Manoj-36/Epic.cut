@@ -28,5 +28,5 @@ export const imp = (t, ...n) => t.ev((x) => T.imp(...x), n);
 export const choose = async (t, press, files, last = true) => {
   const c = t.page.waitForFileChooser({ timeout: 20000 }); await press(); await sleep(500); if (!(await t.ev(() => !!document.querySelector('.pk')))) throw new Error('the page for choosing clips did not open');
   const early = await Promise.race([c, sleep(400).then(() => null)]); if (!early) await t.ui.press(/^From (your phone|this computer)$/); await (await c).accept(files.map((f) => path.join(MEDIA, f)));
-  await t.page.waitForFunction((n) => document.querySelectorAll('.pk-strip button').length >= n && !document.querySelector('.pk-wait'), { timeout: 60000, polling: 150 }, files.length); if (last) await t.ev(() => document.querySelector('.pk-go .go').click());
+  await t.page.waitForFunction((n) => document.querySelectorAll('.pk-strip button').length >= n && !document.querySelector('.pk-wait'), { timeout: 60000, polling: 150 }, files.length); if (last) await t.ev(() => document.querySelector('.pk-add').click());
 };

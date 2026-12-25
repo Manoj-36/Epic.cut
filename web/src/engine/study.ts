@@ -123,16 +123,14 @@ const studied = async (m: Media, base: string, progress: (v: number) => void, ca
   await new Promise((r) => setTimeout(r)); stop();
   const o = describe({ f, big, z, width, height, duration: dur, bars });
   progress(past + 0.06);
-  let texts: FoundText[] | undefined; const T0 = performance.now(); /*TIMES*/
+  let texts: FoundText[] | undefined;
   if (text) texts = await text.finish((v: number) => progress(past + 0.06 + v * (0.94 - past)), cancelled).catch((e: Error) => { if (e.message === 'cancelled') throw e; return undefined; });
   stop();
   if (texts?.length) onlyWords(o.shots, texts, f, z);
   const joins: Cut[] = []; let at = 0; for (const [i, q] of o.shots.entries()) { if (i) joins.push({ at, id: q.trans, dur: q.transDur, a: 0, b: 0 }); at += q.dur; }
   if (texts?.length) texts = settle(texts, f, z, joins.map((j) => j.at), dur);
   // Each word by itself in the sharpest pictures: its own weight, font, colour and size, and the picture at which it comes and goes.
-  const T1 = performance.now(); /*TIMES*/
   if (texts?.length) { const had = texts, { relook } = await import('../ai/text/relook.ts'); texts = await relook(had, { width, height, more, fps: m.info.fps, duration: dur, brief: (navigator.hardwareConcurrency || 4) <= 2, cancelled }).catch((e: Error) => { if (e.message === 'cancelled') throw e; return had; }); }
-  o.notes = [...(o.notes ?? []), `TIMES finish ${Math.round(T1 - T0)} relook ${Math.round(performance.now() - T1)} ${JSON.stringify((globalThis as any).TT ?? {})}`]; /*TIMES*/
   if (texts?.length && o.layers) o.layers = wordLayers(o.layers, texts);
   if (text && texts) { const n = cards(o.shots, f, z, texts); o.notes = [...(o.notes ?? []), ...(n ? [`${n === 1 ? 'A coloured card' : `${n} coloured cards`} came back in one plain colour, without the texture.`] : []), ...text.notes]; }
   const came = ink.find(joins.map((j) => j.at), texts ?? [], dur); if (ink.tips.size) texts = texts?.filter((q) => !ink.tips.has(q));

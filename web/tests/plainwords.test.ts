@@ -19,6 +19,10 @@ test('no screen talks about models, chips or how it is done', { timeout: 30000 }
   expect(all.length).toBeGreaterThan(1500); // it really reads the screens
   expect(bad(all)).toEqual([]);
 });
+test('no stopwatch or note to ourselves is left in the code', () => {
+  const all = import.meta.glob('../src/**/*.{ts,tsx}', { eager: true, query: '?raw', import: 'default' }) as Record<string, string>;
+  expect(Object.entries(all).filter(([, t]) => /\/\*\s*TIMES|TIMES finish|globalThis as any\)\.TT|debugger;/.test(t)).map(([f]) => f)).toEqual([]);
+});
 test('such words are found wherever they stand', () => {
   const code = 'const A = () => <p title="Works on the graphics chip">Segment Anything by Meta{`, ${n} px`}</p>; toast(`Getting the speech ${x} model ready`); console.warn("the model failed"); const f = "models/speech/a.onnx";';
   expect(bad(wordsIn('a.tsx', code)).length).toBe(3);

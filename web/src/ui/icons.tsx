@@ -9,6 +9,8 @@ const P: Record<string, string> = {
   captions: 'M4 6.500h16v11H4zM7 11h4M13 11h4M7 14.200h2.500M11.500 14.200H17',
   filters: 'M12 4.200a5 5 0 1 1 0 10 5 5 0 0 1 0-10zM8.500 10.300a5 5 0 1 0 4.300 7.900M15.500 10.300a5 5 0 1 1-4.300 7.900',
   adjust: 'M5 7h7M16 7h3M14 5v4M5 12h2M11 12h8M9 10v4M5 17h8M17 17h2M15 15v4',
+  sort: 'M5 7h14M5 12h9M5 17h5',
+  grid: 'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z',
   templates: 'M4 5h9v14H4zM16 5h4v6h-4zM16 14h4v5h-4zM7 9.500 10 12l-3 2.500z',
   play: 'M7.500 5.200v13.600L19 12z', pause: 'M8 5.500v13M16 5.500v13',
   undo: 'M8.500 6 4.500 10l4 4M5 10h9a5 5 0 0 1 0 10h-3', redo: 'M15.500 6l4 4-4 4M19 10h-9a5 5 0 0 0 0 10h3',

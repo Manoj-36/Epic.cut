@@ -53,7 +53,7 @@ export default {
   /** A page inside another page loses its database when the app around it closes, but not its files. */
   async listsComeBack(t) {
     await make(t, 'hd.mp4', 'big.jpg'); await sleep(1200); await t.ev(() => { document.dispatchEvent(new Event('visibilitychange')); dispatchEvent(new Event('pagehide')); }); await sleep(1500); for (const s of ['projects', 'cards', 'files', 'sounds', 'blobs']) await db(t, s, 'clear'); await t.ev(() => localStorage.clear());
-    await t.page.reload({ waitUntil: 'load' }); await t.page.waitForFunction(() => window.epic?.openProject, { timeout: 30000 }); await until(t, () => /back/.test(epic.get().toasts.map((x) => x.text).join(' ')) || document.querySelector('.hero-names, .cards'), 'the project in the list'); const id = (await db(t, 'projects'))[0]?.id; t.check('the project is in the list again', !!id); await t.ev((x) => epic.openProject(x), id); await sleep(1500);
+    await t.page.reload({ waitUntil: 'load' }); await t.page.waitForFunction(() => window.epic?.openProject, { timeout: 30000 }); await until(t, () => /back/.test(epic.get().toasts.map((x) => x.text).join(' ')) || document.querySelector('.row'), 'the project in the list'); const id = (await db(t, 'projects'))[0]?.id; t.check('the project is in the list again', !!id); await t.ev((x) => epic.openProject(x), id); await sleep(1500);
     t.check('with its files', await t.ev(() => epic.get().project.assets.length === 2 && epic.get().project.assets.every((a) => epic.player.blobs.has(a.id)) && !document.querySelector('.st-gone')));
   },
   /** The page for choosing clips: a picture on every one, and nothing to tick that is not here. */

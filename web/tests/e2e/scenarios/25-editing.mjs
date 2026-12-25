@@ -199,13 +199,13 @@ export default {
     const at = async (id) => { const [r, h] = await t.ev((i) => { const b = document.querySelector('.tl').getBoundingClientRect(); return [epic.timeline.rect(i), { x: b.x, y: b.y }]; }, id); return { x: h.x + r.x, y: h.y + r.y, w: r.w, h: r.h }; };
     const tapOn = async (id, keys) => { const r = await at(id); if (keys) await t.page.keyboard.down('Shift'); await t.ui.tap(r.x + r.w * 0.6, r.y + r.h / 2); if (keys) await t.page.keyboard.up('Shift'); await sleep(slow * 450); };
     await tapOn(x.id);
-    if (t.d.touch) { await t.ui.press(/^Select more$/); await tapOn(y.id); await t.ui.press(/^Group$/); } else { await tapOn(y.id, true); await t.page.keyboard.down('Control'); await t.page.keyboard.press('g'); await t.page.keyboard.up('Control'); }
+    if (t.d.touch) { await t.ui.press(/^Select more$/); await tapOn(y.id); if (process.env.SHOTS) await t.page.screenshot({ path: process.env.SHOTS + 'group.png' }); await t.ui.press(/^Group$/); } else { await tapOn(y.id, true); await t.page.keyboard.down('Control'); await t.page.keyboard.press('g'); await t.page.keyboard.up('Control'); }
     let s = await t.ev(() => ({ sel: epic.get().sel, g: epic.get().project.tracks.flatMap((k) => k.clips).filter((c) => c.group).map((c) => c.id), adding: epic.get().adding })); t.check('both are grouped and selected', s.g.length === 2 && s.sel.length === 2 && !s.adding, s);
     await t.ev(() => epic.set({ sel: [] })); await tapOn(y.id); s = await t.ev(() => epic.get().sel.length); t.check('tapping one selects both', s === 2, s);
     const r = await at(x.id); await t.ui.drag(r.x + r.w * 0.6, r.y + r.h / 2, r.x + r.w * 0.6 + 60, r.y + r.h / 2, { hold: t.d.touch ? 650 : 0, steps: 20 }); await sleep(300);
     let st = await starts(t); t.check('dragging one moves both', st[x.id] > 1.6 && Math.abs(st[y.id] - st[x.id] - 1.5) < 0.01, st);
     await t.ev((s) => epic.player.seek(s), st[y.id]); await sleep(slow * 500);
-    const e = await at(y.id), was = st; await t.ui.drag(e.x + e.w + (t.d.touch ? 8 : -3), e.y + e.h / 2, e.x + e.w - 30, e.y + e.h / 2, { steps: 15 }); await sleep(300);
+    const e = await at(y.id), was = st; if (process.env.SHOTS) { console.log(e, await t.ev(([x, y]) => [document.elementFromPoint(x, y)?.className, epic.get().sel, epic.get().toasts.length], [e.x + e.w + 8, e.y + e.h / 2])); await t.page.screenshot({ path: process.env.SHOTS + 'group2.png' }); } await t.ui.drag(e.x + e.w + (t.d.touch ? 8 : -3), e.y + e.h / 2, e.x + e.w - 30, e.y + e.h / 2, { steps: 15 }); await sleep(300);
     const d = await t.ev((i) => epic.get().project.tracks.flatMap((k) => k.clips).find((c) => c.id === i).dur, y.id); st = await starts(t); t.check('the end of the group can be trimmed', d < 0.75 && st[x.id] === was[x.id], { d, st });
     await tapOn(x.id); s = await t.ev(() => epic.get().sel.length); t.check('another tap chooses just that clip', s === 1, s);
   },
