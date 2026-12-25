@@ -1,4 +1,4 @@
-# Epic Cut on virtual phones. The app is served inside the runner: nothing gets a public address, no key or token is needed.
+# Epic Cut on virtual phones, on GitHub's standard machines only (free for a public repository). The app is served inside the runner: nothing gets a public address, no key or token is needed.
 name: Phones
 on:
   push:
@@ -19,7 +19,7 @@ jobs:
     needs: plan
     if: needs.plan.outputs.android != '[]'
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 40
     strategy: { fail-fast: false, matrix: { p: "${{ fromJSON(needs.plan.outputs.android) }}" } }
     env: { EPIC_PHONE: android, EPIC_OUT: "${{ github.workspace }}/out", SITE: "${{ github.workspace }}/site/site", SHORT: "${{ matrix.p.short }}", WALK: "${{ matrix.p.walk }}", FILTER: "${{ matrix.p.filter }}", LIMIT: "${{ matrix.p.limit }}" }
     steps:
@@ -44,7 +44,7 @@ jobs:
     needs: plan
     if: needs.plan.outputs.ios != '[]'
     runs-on: ${{ matrix.p.mac }}
-    timeout-minutes: 20
+    timeout-minutes: 40
     strategy: { fail-fast: false, matrix: { p: "${{ fromJSON(needs.plan.outputs.ios) }}" } }
     env: { EPIC_PHONE: ios, EPIC_OUT: "${{ github.workspace }}/out", SITE: "${{ github.workspace }}/site/site", SHORT: "${{ matrix.p.short }}", WALK: "${{ matrix.p.walk }}", FILTER: "${{ matrix.p.filter }}", LIMIT: "${{ matrix.p.limit }}" }
     steps:
