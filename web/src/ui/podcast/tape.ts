@@ -28,7 +28,7 @@ export const useTape = () => useSyncExternalStore((f) => { subs.add(f); return (
 export const forgetTape = () => { if (tape.state === 'done') put(OFF); };
 
 const STRETCH = () => Math.max(20, Number(localStorage.getItem('epic-live-stretch')) || 300), LAP = 3, FOLDER = 'live';
-type Taker = new (o: { track: MediaStreamTrack }) => { readable: ReadableStream<VideoFrame | AudioData> };
+type Taker = new (o: { track: MediaStreamTrack; maxBufferSize: number }) => { readable: ReadableStream<VideoFrame | AudioData> };
 const taker = () => (globalThis as unknown as { MediaStreamTrackProcessor?: Taker }).MediaStreamTrackProcessor;
 export const canRecord = () => !!navigator.mediaDevices?.getUserMedia && !!taker() && typeof VideoEncoder !== 'undefined' && !!navigator.storage?.getDirectory && 'locks' in navigator;
 
@@ -98,7 +98,7 @@ export const startTape = async (seats: Seat[], pause?: number): Promise<void> =>
   void navigator.locks.request(`epic-live-${kept.id}`, () => new Promise<void>((ok) => { unlock = ok; })); void navigator.storage.persist?.().catch(() => false); void navigator.wakeLock?.request('screen').then((l) => { awake = l; }, () => {});
   await note(kept); await noteLog(kept, mine.log);
   const warm: Promise<void>[] = []; reels = open.map(({ seat, stream }) => {
-    const track = stream.getTracks()[0], video = seats[seat].role !== 'mic', set = track.getSettings(), r: Reel = { seat, stream, files: [], over: false, work: new Worker(new URL('../../engine/reel.worker.ts', import.meta.url), { type: 'module' }) }, taken = new (taker()!)({ track }).readable;
+    const track = stream.getTracks()[0], video = seats[seat].role !== 'mic', set = track.getSettings(), r: Reel = { seat, stream, files: [], over: false, work: new Worker(new URL('../../engine/reel.worker.ts', import.meta.url), { type: 'module' }) }, taken = new (taker()!)({ track, maxBufferSize: video ? 5 : 500 /* some seconds of sound: a busy moment must not cost a word */ }).readable;
     warm.push(new Promise<void>((ok, no) => {
       const gone = (s: string) => { r.over = true; no(new Error(s)); if (tape.state === 'on' || tape.state === 'ending') { mine.lose(seats[seat].source); put(s === 'full' ? { bad: 'The disk is full. The recording has stopped; everything until now is kept.' } : { gone: [...tape.gone, seats[seat].label] }); if (s === 'full') void stopTape(); hand(d); } };
       r.work.onmessage = (e: MessageEvent<ReelTold>) => { const m = e.data; if ('warm' in m) ok(); else if ('file' in m) { r.files[m.file] = m.name; kept.soon[m.name] = m.soon; void note(kept).catch(() => {}); hand(d); } else if ('over' in m) { r.over = true; if (tape.state === 'on') { mine.lose(seats[seat].source); put({ gone: [...tape.gone, seats[seat].label] }); } hand(d); if (tape.state === 'on' && reels.every((x) => x.over)) void stopTape(); } else if ('late' in m) put({ late: true }); else if ('loud' in m) { loud[seat] = Math.max(...m.loud) / 255; mine.hear(ears.indexOf(seats[seat]), m.at, m.loud); if (tape.state === 'on' && mine.step()) void noteLog(kept, mine.log).catch(() => {}); } else gone(m.bad); }; r.work.onerror = () => gone('The recorder stopped.');
@@ -107,7 +107,8 @@ export const startTape = async (seats: Seat[], pause?: number): Promise<void> =>
   });
   try { await Promise.race([Promise.all(warm), nap(8000).then(() => { throw new Error('A camera or microphone sends nothing.'); })]); } catch (e) { shut(); for (const r of reels) r.work.terminate(); reels = []; unlock?.(); d.job.terminate(); desk = null; await throwAway(kept.id).catch(() => {}); put(OFF); throw e; }
   const from = clock() + 150; begun = from; for (const r of reels) r.work.postMessage({ from } satisfies ReelAsk);
-  addEventListener('beforeunload', warn); put({ state: 'on', since: Date.now() + 150 }); const left = () => void roomFor(seats).then((room) => put({ room })); left(); watch = window.setInterval(left, 10000);
+  addEventListener('beforeunload', warn); put({ state: 'on', since: Date.now() + 150 }); const left = () => void roomFor(seats).then((room) => put({ room })); left(); let beat = 0;
+  watch = window.setInterval(() => { if (++beat % 10 === 0) left(); const now = mixer.now() - 1; if (mine.shown < now - 6 && mine.step(now)) void noteLog(kept, mine.log).catch(() => {}); }, 1000); // also when every microphone is gone
 };
 let watch = 0;
 const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); };

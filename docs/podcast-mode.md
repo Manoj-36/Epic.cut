@@ -1,6 +1,6 @@
 # Podcast mode
 
-Stage 1, the folder edit, and the first version of stage 2, the intro, are built and on. Stage 3, live, LIVESTATE
+Stage 1, the folder edit, and the first version of stage 2, the intro, are built and on. Stage 3, live, works in a first version and is still hidden (`epic-try-live` in the browser's storage): it has not met a real camera yet.
 
 For laptops and desktops. It comes after the features now under way. Three stages, in the order agreed with the owner: folder edit, one-minute intro, live. In every stage the result is an ordinary project: each cut, angle, caption and overlay can be changed by hand.
 
@@ -150,7 +150,9 @@ Length 100%, nothing twice 100%, picture and sound at most 10 ms apart in all of
 - No real talk has been tried. Whether a person would like the same moments is not known.
 
 ## 3. Live
-Several cameras and microphones plugged into one laptop are recorded to disk. Every 5 or 10 minutes the finished stretch is edited in the background with the rules of stage 1, so the edited programme runs a few minutes behind the recording.
+Several cameras and microphones plugged into one laptop are recorded to disk, each to its own files. While it runs, the picture changes to whoever talks, and a tap on a camera takes over. Every five minutes the finished stretch is edited in the background with the rules of stage 1, so the edited programme runs a few minutes behind the recording. In the end it is an ordinary project in which every shot can show another camera.
+
+**What was changed in the plan, and why.** The plan chose the cameras only in the background, minutes later. Now they are chosen while people talk, 1.5 s behind life, so that one sees the programme and can put it right at once. The background work keeps these switches and only takes out the pauses, the chatter before and after, and shots that become shorter than 2 s through that. So the project shows what was seen during the recording. The changing look at another camera in long answers is left out here: whoever wants it taps.
 
 ### The measure for live (fixed on 25 December, before anything was built)
 Made-up recordings as before, handed over in stretches of five minutes: every device in files that overlap by a few seconds, each file begun up to 60 ms sooner or later than the laptop's clock says. Judged on the programme that has grown out of all stretches (`tests/podcast/live-run.ts`), next to the same recording edited as a whole. Seeds for scoring are not used while building.
@@ -183,6 +185,9 @@ The programme that is shown during the recording. Made-up talks (`tests/podcast/
 |---|---|---|
 | Recording | `engine/reel.worker.ts` | One thread for each camera and microphone. It takes pictures and sound straight from the device, packs them and writes them to the browser's own disk space, in files that are in order at every second. Files last five minutes and overlap by three seconds |
 | One clock | same | Every picture and piece of sound says when it was taken; the shortest way one took to arrive in the whole file tells how that clock fits to the computer's. The browser's own recorder (MediaRecorder) was tried first: it put picture and sound up to a second apart when the computer was busy |
+| Who is on | `core/podcast/switch.ts` | The recorder's thread of every microphone tells its loudness ten times a second, by the clock of the recording. The rules of "Who talks" look at the last 14 s; how loud everybody is in every microphone is learned anew every few seconds from the last ten minutes. A moment is decided when it is 1.5 s old: by then a short "mm" is known to be one, and the change lies in the pause before the first word. Several at once, or nobody can tell: the wide camera. With one microphone the cameras take turns every 9 s in a pause |
+| The desk | `ui/podcast/Mixer.tsx` | The programme in large, 1.85 s behind life, from small pictures kept for 3 s; every camera to tap (keys 1 to 9), Auto (key 0), loudness, clock, room on the disk. What is recorded does not depend on it |
+| Kept choices | `tape.ts`, `switches.json` | Every switch is written beside the recording at once, so a closed tab does not cost it. `shotsOf` cuts at these moments; a camera chosen by hand stays even when little is left of it |
 | The next stretch | `core/podcast/live.ts`, `grow` | Puts the new files in place (the first microphone follows its own file before, by the seconds both have; the others by sound, and by the computer's clock where the sound says nothing), listens to the last 15 minutes and edits up to the best pause of the last minute. What lies behind that pause waits for the next stretch |
 | The beginning | same | Chatter can last longer than a stretch, so the programme begins once the same beginning was found twice in a row and the talk has gone on for eight minutes since. The first part is therefore edited 10 to 15 minutes after the talk began, everything later 5 to 6 minutes after it was said |
 | Joining | `addStretch` | The new shots go behind the others, every microphone on its own track; other cameras can be chosen for each shot as in the folder edit |
@@ -191,7 +196,31 @@ The programme that is shown during the recording. Made-up talks (`tests/podcast/
 
 Needs Chrome or Edge on a computer. The files belong to the project and go with it when it is deleted.
 
-LIVERESULTS
+### Results of switching while it runs, 25 December (seeds never used while building)
+| Talks | Right person (worst talk) | In time | How far off the others are, in the middle | Clean switches | Shots |
+|---|---|---|---|---|---|
+| 20 of 10 minutes, 2 or 3 people (9101) | 99.9% (99.8) | 94.5% of 748 | 19 early by 0.11 s, 18 late by 0.13 s, 4 never | 90.3% | 100% |
+| 20 of 10 minutes, 4 people (9201) | 99.9% (99.6) | 96.0% of 678 | 15 early by 0.14 s, 12 late by 0.16 s | 92.2% | 100% |
+| 6 of 5 minutes, real samples (9301) | 99.9% (99.8) | 95.5% of 110 | 3 early by 0.28 s, 2 late by 0.08 s | 96.4% | 100% |
+| 10 of 10 minutes, no wide camera (9501) | 100% (99.9) | 96.3% of 354 | 8 early by 0.06 s, 4 late by 0.12 s, 1 never | 93.8% | 100% |
+| **3 in hard rooms**, microphones that turn quiet parts up by themselves (9401) | **40.6%** (34.6) | **13.3%** of 45 | 26 never | **38.1%** | 100% |
+
+- Four people were at 87% while building: until everybody has spoken, one voice was taken for two. Now a person counts as louder in the own microphone until both have been heard, and two people are compared only while one of them talks.
+- Hard rooms are not solved. Epic Cut asks the browser to leave the loudness alone, but a microphone or mixing desk may still even it out. Then the cameras have to be tapped; the wide one is shown when the sound is known to be unclear, which it was in two of three.
+- "Clean" is close to its limit: one turn in ten begins while the one before still talks.
+- One decision takes 0.1 ms, every few seconds 6 to 9 ms, 81 ms at most (busy machine).
+
+BROWSER
+
+### Phones as wireless cameras: what it would take
+Not built. The picture has to come from the phone to the laptop, and a page alone cannot find another device.
+1. **A way to meet.** WebRTC carries picture and sound straight from phone to laptop in the same Wi-Fi, encrypted, without a server in between. But both must first exchange a note of about 1 to 2 KB each way. Without any server: the laptop shows it as a QR code, the phone answers with a QR code of its own that the laptop reads with its camera. That works offline and keeps "nothing leaves the devices"; it is two scans for each phone. A small meeting server would make it one scan, but would be a server.
+2. **The phone page must be open over https**, or the browser gives no camera. After the first load it can work without internet.
+3. **Quality.** WebRTC lowers the picture when the Wi-Fi is weak. So the phone should record itself in full, with this same recorder, and send only a small picture for the desk; the full files go over the same connection afterwards, or are added by hand and lined up by sound as in the folder edit.
+4. **Clocks.** The phone's clock is not the laptop's: ping back and forth for the rough place, then by sound (`sync.ts`, `fine.ts`), which is there already.
+5. **iPhone:** Safari has no `MediaStreamTrackProcessor` in a page, only in a worker, and stops the camera when the screen locks. It needs its own way into the recorder, or the phone app.
+About a week of work; the QR way and Wi-Fi networks that keep devices apart (guest networks) should be tried first.
+
 ## What is not proven yet, to be tried before building
 | Question | What we know | What to try |
 |---|---|---|
