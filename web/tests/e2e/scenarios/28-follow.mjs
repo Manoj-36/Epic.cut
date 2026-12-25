@@ -12,7 +12,7 @@ const proj = (t) => t.ev(() => epic.get().project), sel = (t) => t.ev(() => epic
 const panel = async (t, id) => { await t.ev((x, p) => { epic.select(x); epic.set(p ? { sheet: 'i:track', inspect: 'track' } : { inspect: 'track' }); return T.flush(); }, id, phone(t)); await sleep(phone(t) ? 700 : 250); };
 const until = async (t, f, ms, what, ...a) => { const t0 = Date.now(); while (!(await t.ev(f, ...a))) { if (Date.now() - t0 > ms) throw new Error(`waited too long for ${what}: ${JSON.stringify(await t.ev(() => [T.toasts(), document.querySelector('.tk-job')?.textContent, [...document.querySelectorAll('.hint')].map((e) => e.textContent.slice(0, 60))]))}`); await sleep(120); } return Date.now() - t0; };
 const says = (t, s, ms = 60000) => until(t, (x) => document.body.textContent.includes(x), ms, s, s);
-const ran = async (t) => { await sleep(150); const ms = await until(t, () => !document.querySelector('.tk-job'), 150000, 'the run'); await sleep(t.d.cpu > 4 ? 900 : 200); return ms; };
+const ran = async (t) => { await sleep(150); for (let i = 0; i < 25 && t.d.cpu > 4 && !(await t.ev(() => !!document.querySelector('.tk-job'))); i++) await sleep(100); /* a slow phone takes a while to begin */ const ms = await until(t, () => !document.querySelector('.tk-job'), 150000, 'the run'); await sleep(t.d.cpu > 4 ? 900 : 200); return ms; };
 /** A video over the whole canvas, its Follow panel open at a moment. */
 const film = async (t, name, at = 0.5) => { const [a] = await imp(t, name), p = project([a], W, H), c = put(p, a, { fit: 'cover' }); await load(t, p); await seek(t, at); await panel(t, c.id); return c; };
 /** Where a place of the canvas is on the screen. */
@@ -63,7 +63,7 @@ export default {
   /** Drawn by hand, stopped, started again, corrected, and followed on from there. */
   async object(t) {
     await film(t, 'track-thing.mp4', 0.5); await t.ui.press(/^object$/i); const [x, y, s] = paths.thing(0.5), z = 108 * s, a = await spot(t, (0.5 + x) * W - z, (0.5 + y) * H - z * 0.8), b = await spot(t, (0.5 + x) * W + z, (0.5 + y) * H + z * 0.8);
-    await t.ui.drag(a.x, a.y, b.x, b.y); await sleep(200); await shot(t, '8-drawn');
+    await t.ui.drag(a.x, a.y, b.x, b.y); await sleep(200); await shot(t, '8-drawn'); await until(t, () => [...document.querySelectorAll('button')].some((b) => /^Follow through/.test(b.textContent) && !b.disabled), 5000, 'the frame is taken');
     await t.ui.press(/^follow through the clip/i); await sleep(700); if (await t.ui.box(/^stop$/i)) { await t.ui.press(/^stop$/i); await sleep(200); t.check('Stop ends it', !(await t.ev(() => !!document.querySelector('.tk-job')))); await until(t, () => [...document.querySelectorAll('button')].some((b) => /^Follow through/.test(b.textContent) && !b.disabled), 10000, 'the same frame, ready to start again'); await t.ui.press(/^follow through the clip/i); }
     await ran(t); await t.ui.press(/^a star/i); await sleep(300); const id = await sel(t); let q = byId(await proj(t), id), d = drift(q, paths.thing, 0, 2.45); t.measure('star on the car', { ...d, keys: q.kf.x.length }); t.check('the star stays on the car', d.typical < 9 && d.worst < 25, d); t.check('hidden after the cut, where it was not marked', model.keyed(q, 'opacity', 3) === 0, q.kf.opacity);
     // Moved by hand at 2 s, it goes on from there with the new place and the keys before stay.
