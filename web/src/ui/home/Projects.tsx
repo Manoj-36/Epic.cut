@@ -68,7 +68,7 @@ export const Projects = ({ back, start, busy, notes }: { back: () => void; start
   const groups = useMemo(() => { const g: [string, Card[]][] = []; for (const c of list) { const n = bin || order !== 'newest' ? '' : groupOf(c.modified); if (g.at(-1)?.[0] === n) g.at(-1)![1].push(c); else g.push([n, [c]]); } return g; }, [list, bin, order]);
   const act = (icon: string, name: string, run: () => void, off = false, danger = false) => <button type="button" className={danger ? 'danger' : ''} disabled={off || !chosen.length} onClick={run}><Icon n={icon} s={24} /><span>{name}</span></button>;
   return (
-    <main className={`shelf${picked ? ' is-picking' : ''}`} aria-labelledby="yours-h">
+    <main data-at={`${bin} ${!!picked} ${find !== null}`} className={`shelf${picked ? ' is-picking' : ''}`} aria-labelledby="yours-h">
       <header className="shelf-top">{picked
         ? <><button type="button" className="word dim" onClick={() => setPicked(null)}>Cancel</button><h1 id="yours-h" className="count" aria-live="polite">{chosen.length} selected</h1><button type="button" className="word" onClick={() => setPicked(chosen.length === list.length ? new Set() : new Set(list.map((c) => c.id)))}>{chosen.length === list.length && list.length ? 'None' : 'All'}</button></>
         : <><Btn icon="back" title={bin ? 'Back to projects' : 'Back'} onClick={leave} /><h1 id="yours-h">{bin ? 'Recently deleted' : 'Projects'}</h1>

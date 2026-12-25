@@ -86,7 +86,10 @@ await back(); check('back closes the finished export', await p.evaluate(() => !e
 const big = await p.evaluate(async () => { const n = 50e6 + 1, a = new Uint8Array(n); for (let i = 0; i < n; i += 997) a[i] = i; const b = new Blob([a], { type: 'video/webm' }), t = performance.now(); await navigator.share({ files: [new File([b], 'big.webm', { type: b.type })] }); const ms = performance.now() - t, h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', a))].join(), g = phone.files.at(-1); return { ok: g.hash === h && g.size === n, ms: Math.round(ms), most: Math.max(...phone.sizes) }; });
 check('50 MB arrive whole', big.ok && big.most <= 1048576, `${big.ms} ms, largest piece ${big.most} letters`);
 
-await back(); check('back goes to the projects', await p.evaluate(() => epic.get().view === 'home' && !phone.left)); 
+await back(); check('back leaves the project', await p.evaluate(() => epic.get().view === 'home' && !phone.left));
+await p.evaluate(() => [...document.querySelectorAll('.front-foot button')][0].click()); await until(() => document.querySelector('.shelf'));
+await p.evaluate(() => document.querySelector('[aria-label="Search projects"]').click()); await until(() => document.querySelector('.shelf-find')); await back(); await until(() => !document.querySelector('.shelf-find')); check('back closes the search', await p.evaluate(() => !!document.querySelector('.shelf') && !phone.left));
+await back(); await until(() => document.querySelector('.front')); check('back goes from Projects to the first screen', await p.evaluate(() => !phone.left));
 // Another app shares a file: a new project on the home screen, into the open project in the editor.
 const png = readFileSync(path.join(media, 'alpha.png')).toString('base64');
 const give = (n) => p.evaluate(async (data, n) => { const b = await (await fetch(`data:image/png;base64,${data}`)).blob(), real = window.fetch; window.fetch = (u, o) => (String(u).startsWith('./shared/') ? Promise.resolve(String(u).endsWith('/9') ? new Response('', { status: 404 }) : new Response(b)) : real(u, o)); phone.gives = n.map((i) => ({ at: `shared/1/${i}`, name: `Shared ${i}.png`, type: 'image/png' })); phone.port.postMessage('0|shared|'); }, png, n);

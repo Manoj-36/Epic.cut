@@ -37,7 +37,8 @@ const count = () => p.evaluate(async () => { const d = await (await navigator.st
 await p.evaluate(async () => { for (let i = 0; i < 60 && S.getShelf().copying; i++) await sleep(100); await sleep(500); });
 const n0 = await count();
 await p.evaluate(async (ids) => { epic.set({ view: 'home' }); for (const i of ids) await S.deleteProject(i); }, [id, copy]);
-await p.evaluate(() => sleep(10500)); const n1 = await count();
+await p.evaluate(() => sleep(1500)); check('keeps the files of what was deleted lately', (await count()) === n0);
+await p.evaluate(async (ids) => { for (const i of ids) await S.purge(i); await sleep(1500); }, [id, copy]); const n1 = await count();
 check('deletes files nobody uses', n0 === 4 && n1 === 2, `${n0} then ${n1}`);
 await p.evaluate(() => S.freeSpace());
 await p.close(); await fresh();
