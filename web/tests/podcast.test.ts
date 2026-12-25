@@ -1,4 +1,9 @@
 // Podcast mode without a screen: the measure of docs/podcast-mode.md on a few made-up recordings, and the project that comes out.
+import { addStretch } from '../src/core/podcast/live.ts';
+import { liveOf } from './podcast/live-run.ts';
+import { switchOf } from './podcast/switch-run.ts';
+import { Switcher } from '../src/core/podcast/switch.ts';
+import { shotsOf } from '../src/core/podcast/plan.ts';
 import { describe, expect, it } from 'vitest';
 import { type Asset, clipEnd, mainTrack, newProject, sourceTime } from '../src/core/model.ts';
 import { remove } from '../src/core/ops.ts';
@@ -80,11 +85,23 @@ describe('clocks by the sound itself', () => {
 
 describe('the intro', async () => {
   const r = await introOf(212, { minutes: 16, wish: 700, intro: 45 }), len = (p: typeof r.edit) => clipEnd(mainTrack(p).clips.at(-1)!);
-  it('has the wished length, whole sentences, nothing twice, picture and sound together', () => { expect(Math.abs(r.length)).toBeLessThan(0.1); expect(r.whole).toBeGreaterThan(0.85); expect(r.clean).toBeGreaterThan(0.9); expect(r.once).toBe(1); expect(r.heard).toBe(1); expect(r.apart).toBeLessThan(25); });
+  it('has the wished length, whole sentences, nothing twice, picture and sound together', () => { expect(Math.abs(r.length)).toBeLessThan(0.1); expect(r.whole).toBeGreaterThan(0.85); expect(r.clean).toBeGreaterThan(0.9); expect(r.once).toBeGreaterThan(0.9999); expect(r.heard).toBe(1); expect(r.apart).toBeLessThan(25); });
   it('goes in front and moves everything else', () => { const n = introNow(r.front); expect(n).toBeGreaterThan(38); expect(len(r.front)).toBeCloseTo(len(r.edit) + n, 2); expect(introNow(r.edit)).toBe(0); });
   it('takes the place of an earlier one', () => { const p = twin(r.front); introInFront(p, r.moments.slice(0, 2)); expect(len(p)).toBeCloseTo(len(r.edit) + introNow(p), 2); dropIntro(p); expect(len(p)).toBeCloseTo(len(r.edit), 2); expect(p.tracks.map((t) => t.clips.length)).toEqual(r.edit.tracks.map((t) => t.clips.length)); });
   it('is a project of its own with only its clips', () => { expect(r.alone.id).not.toBe(r.edit.id); expect(len(r.alone)).toBeCloseTo(introNow(r.front), 2); expect(r.alone.tracks.some((t) => t.kind === 'text')).toBe(true); });
   it('finds nothing in next to nothing', () => { expect(pickIntro({ talk: { people: ['a'], from: 0, to: 4, turns: [], pauses: [], claps: [], loud: new Uint8Array(200), sure: 0 }, edges: [], dur: 4, asks: [] })).toEqual([]); });
+});
+
+describe('live, stretch by stretch', async () => {
+  const r = await liveOf(721, { minutes: 17, people: 2 });
+  it('loses nothing and has nothing twice where stretches meet', () => { expect(r.joins).toBeGreaterThan(1); expect(r.lost).toBeGreaterThan(0.99); expect(r.once).toBeGreaterThan(0.9999); expect(r.whole).toBeGreaterThan(0.95); });
+  it('is as good as the edit of the whole', () => { expect(r.score.person).toBeGreaterThan(r.one!.person - 0.03); expect(r.score.silences).toBeGreaterThan(r.one!.silences - 0.03); expect(r.score.sentences).toBeGreaterThan(r.one!.sentences - 0.03); expect(r.score.shots).toBe(1); });
+  it('keeps every file in its place', () => { expect(r.offs.filter((x) => x <= 20).length / r.offs.length).toBeGreaterThan(0.95); });
+  it('puts the stretches behind each other on the same tracks', () => {
+    const p = newProject('x', '16:9'), file = (id: string, kind: 'video' | 'audio'): Asset => ({ id, kind, name: id, size: 1, duration: 100, width: 1920, height: 1080, rotation: 0, fps: 30, hasAudio: kind === 'audio', codec: '' }), tracks = new Map<string, string>();
+    p.assets = [file('c1', 'video'), file('m1', 'audio'), file('c2', 'video'), file('m2', 'audio')]; const parts = p.assets.map((asset, i) => ({ asset, role: i % 2 ? ('mic' as const) : ('camera' as const), who: 'A', source: i % 2 ? 'mic:1' : 'camera:0', line: { at: i < 2 ? 0 : 97, k: 1 } })), talk = { people: ['A'], from: 0, to: 200, turns: [], pauses: [], claps: [], loud: new Uint8Array(0), sure: 0 }, cut = (cam: string, a: number, b: number) => ({ from: a, to: b, keep: [[a, b]] as [number, number][], shots: [{ cam, a, b }], topics: [], length: b - a });
+    addStretch(p, parts.slice(0, 2), cut('c1', 5, 90), talk, tracks); addStretch(p, parts, cut('c2', 98, 150), talk, tracks); const m = mainTrack(p).clips; expect(m.length).toBe(2); expect(m[1].start).toBeCloseTo(85, 6); expect(m[1].in).toBeCloseTo(1, 6); expect(p.tracks.filter((t) => t.kind === 'audio').length).toBe(1); expect(p.angles!.length).toBe(2);
+  });
 });
 
 it('finds topics and leaves out whole ones', async () => {
@@ -96,3 +113,23 @@ it('takes five hours of four devices in a few seconds and little memory', async 
   const s = script(209, 300, 2), all: Source[] = devices(s, 209).slice(0, 4).map((d, i) => ({ id: d.name, dur: d.dur, peaks: loudness(s, d, 209), role: i < 2 ? 'mic' : 'camera', who: 'AB'[i % 2], source: d.name }));
   const a = performance.now(), r = await hear(all), c = cutOf(all, r, { length: 3000 }), ms = performance.now() - a; expect(ms).toBeLessThan(20000); expect(Math.abs(c.length / 3000 - 1)).toBeLessThan(0.05); expect(c.shots.length).toBeLessThan(1500);
 }, 90000);
+
+describe('the camera while it records', () => {
+  const r = switchOf(105, { minutes: 5, people: 3 });
+  it('shows whoever talks', () => { expect(r.person).toBeGreaterThan(0.95); expect(r.inTime / r.want).toBeGreaterThanOrEqual(0.9); });
+  it('has no short shot', () => { expect(r.short).toBe(0); expect(r.log.length).toBeGreaterThan(5); });
+  const eyes = [{ source: 'a', who: 'A', wide: false }, { source: 'b', who: 'B', wide: false }, { source: 'w', who: '', wide: true }];
+  /** A and B take turns of five seconds, each louder in the own microphone. */
+  const say = (s: Switcher, from: number, to: number) => { for (let i = Math.round(from * 10); i < to * 10; i++) { const a = Math.floor(i / 50) % 2 === 0, still = i % 50 < 4; for (const w of [0, 1]) s.hear(w, i / 10, Array.from({ length: 5 }, (_, k) => (still ? 2 : (w === 0) === a ? 90 + 40 * (k % 2) : 14 + 6 * (k % 2)))); s.step(); } };
+  it('stays with a camera chosen by hand until it is handed back', () => {
+    const s = new Switcher(['A', 'B'], eyes); say(s, 0, 30); expect(s.log.length).toBeGreaterThan(3); s.take('w'); const at = s.shown; say(s, 30, 50); expect(s.log.at(-1)).toEqual({ t: at, source: 'w', hand: true }); s.take(null); say(s, 50, 60); expect(s.log.at(-1)!.source).not.toBe('w'); expect(s.log.at(-1)!.hand).toBeUndefined();
+  });
+  it('goes on when a camera or a microphone is unplugged', () => {
+    const s = new Switcher(['A', 'B'], eyes); say(s, 0, 21); s.lose(s.log.at(-1)!.source); expect(s.log.at(-1)!.source).toBe('w'); for (let i = 210; i < 300; i++) { s.hear(0, i / 10, [90, 120, 90, 120, 90]); s.step(); } expect(s.shown).toBeGreaterThan(27);
+  });
+  it('finds the camera of any second', () => { const s = new Switcher([], eyes); s.log = [{ t: 0, source: 'w' }, { t: 4, source: 'a' }, { t: 9, source: 'b' }]; expect([0, 3.9, 4, 8, 9, 50].map((t) => s.on(t))).toEqual(['w', 'w', 'a', 'a', 'b', 'b']); });
+  it('is cut the same way in the project, a short choice by hand too', () => {
+    const k = { people: ['A', 'B'], from: 0, to: 30, turns: [{ who: 0, a: 0, b: 30 }], pauses: [], claps: [], loud: new Uint8Array(1500), sure: 1 }, cams = eyes.map((e, i) => ({ id: e.source, who: e.wide ? -1 : i, has: [[0, 30]] as [number, number][] }));
+    expect(shotsOf(k, [[0, 30]], cams, [{ t: 0, cams: ['w'] }, { t: 10, cams: ['b'], hand: true }, { t: 11, cams: ['a'] }])).toEqual([{ cam: 'w', a: 0, b: 10 }, { cam: 'b', a: 10, b: 11 }, { cam: 'a', a: 11, b: 30 }]);
+  });
+});

@@ -1,4 +1,6 @@
 // Hands a finished file to the person: through the phone app's own bridge, the page viewer, or a normal download.
+import { toast } from '../store.ts';
+
 interface Native { begin(name: string, mime: string, size: number): unknown; chunk(base64: string): unknown; end(): unknown }
 declare global { interface Window { EpicNative?: Native; claude?: { use?(name: 'downloads'): Promise<{ save(o: { filename: string; data: Blob }): Promise<unknown> } | null | undefined> } } }
 
@@ -23,6 +25,9 @@ export const saveFile = async (blob: Blob, name: string, progress?: (v: number) 
   setTimeout(() => URL.revokeObjectURL(url), 120000);
   return window.top === window ? 'download' : 'asked'; // a page around this one may refuse downloads, and nobody tells us
 };
+
+/** A small file made on the spot, like subtitles. Only the phone app has to be told where it went, a browser shows its downloads. */
+export const saveSmall = (blob: Blob, name: string) => { void saveFile(blob, name).then((how) => { if (how === 'app' || how === 'viewer') toast(`Saved ${name}`); }, (e: Error) => toast(e.message, { bad: true })); };
 
 export const canShare = (f: File) => { try { return !!navigator.canShare?.({ files: [f] }); } catch { return false; } };
 /** Must be called straight from a tap. Returns false when the person closed the share sheet. */

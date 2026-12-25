@@ -41,8 +41,8 @@ const same = await p.evaluate((x) => JSON.stringify(epic.get().project.tracks) =
 check('is back after a reload, still offline', same, `${dur}`);
 const px = await p.evaluate(async () => { let n = 0; for (let i = 0; i < 40 && n < 20; i++) { n = new Set(await epic.player.remote.call('pixels', [1, 90, 160])).size; await new Promise((r) => setTimeout(r, 100)); } return n; });
 check('shows a picture from the kept file', px > 20, `${px} shades`);
-await p.evaluate(() => epic.set({ exportOpen: true })); await p.waitForSelector('.xport .chips button');
-await p.evaluate(() => { [...document.querySelectorAll('.xport .chips button')].find((x) => x.textContent === '480p').click(); });
+await p.evaluate(() => epic.set({ exportOpen: true })); await p.waitForSelector('.xport .stops-names button');
+await p.evaluate(() => { [...document.querySelectorAll('.xport .stops-names button')].find((x) => x.textContent === '480P').click(); });
 await p.evaluate(() => document.querySelector('.xgo .btn').click());
 await p.waitForSelector('.xport.is-done, .xport .xerr', { timeout: 100000 });
 const facts = await p.evaluate(async () => { const v = document.querySelector('.xport video'); if (!v) return { err: document.querySelector('.xerr')?.textContent }; if (v.readyState < 1) await new Promise((r) => { v.onloadedmetadata = r; setTimeout(r, 8000); }); return { w: v.videoWidth, h: v.videoHeight, d: v.duration, text: document.querySelector('.xfacts').textContent }; });

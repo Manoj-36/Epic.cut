@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -13,7 +14,7 @@ const POLICY = [
 ].join('; ');
 
 /** Big files that only captions, the text reader and following need, and fonts for scripts beyond the app's own. Fetched when someone uses them, not in advance. */
-const LATER = /^models\/speech\/(?!manifest\.json$)|^models\/cutout\/(?!manifest\.json$)|^models\/tracking\/.*\.onnx$|ort-wasm-.*\.wasm$|tesseract-core-.*\.wasm$|\.traineddata.*\.gz$|PP-OCR.*\.onnx$|finder5.*\.onnx$|ppocr_keys.*\.txt$|more-[^/]*\.woff2$|noto-sans-(?!kannada|tamil|telugu|malayalam)[a-z-]+-wght-normal.*\.woff2$/;
+const LATER = /^previews\/loop-|^models\/speech\/(?!manifest\.json$)|^models\/cutout\/(?!manifest\.json$)|^models\/tracking\/.*\.onnx$|ort-wasm-.*\.wasm$|tesseract-core-.*\.wasm$|\.traineddata.*\.gz$|PP-OCR.*\.onnx$|finder5.*\.onnx$|ppocr_keys.*\.txt$|more-[^/]*\.woff2$|noto-sans-(?!kannada|tamil|telugu|malayalam)[a-z-]+-wght-normal.*\.woff2$/;
 /** The script side of the runtime they share. The service worker keeps it from its first use on. */
 const GLUE = /\/ort\.[^/]*\.js$/;
 const walk = (d: string): string[] => readdirSync(d).flatMap((n) => { const f = join(d, n); return statSync(f).isDirectory() ? walk(f) : [f]; });
@@ -63,6 +64,9 @@ const offline = (): Plugin => {
   };
 };
 
+/** Packs the pictures of the pickers, so that what is served is always what lies in previews/. */
+const cards = (): Plugin => ({ name: 'epic-cards', config() { execFileSync(process.execPath, ['--no-warnings', join(import.meta.dirname, 'tools/cards.mjs')], { stdio: 'pipe' }); } });
+
 const ABOUT = 'A video editor that runs entirely on the viewer\'s own device: a preview, a timeline with several tracks, cuts, trims, transitions, effects, filters, text, stickers, music, templates, background removal and export to MP4. Dark, touch-friendly screens for phones and computers. Also known as a mobile-style video editor, clip maker or reel maker.';
 /** For claude.ai pages: words the page can be found by, and none of the files that only an installed app needs. */
 const page = (): Plugin => ({
@@ -73,7 +77,7 @@ const page = (): Plugin => ({
 // `vite build --mode page` leaves out the policy and the service worker, for hosts that bring their own.
 export default defineConfig(({ mode }) => ({
   base: './',
-  plugins: [react(), once(), ...(mode === 'page' ? [page()] : [offline()])],
+  plugins: [cards(), react(), once(), ...(mode === 'page' ? [page()] : [offline()])],
   worker: { format: 'es' },
   build: { target: 'es2022', assetsInlineLimit: 0, chunkSizeWarningLimit: 1200 },
   server: { host: '127.0.0.1', port: 5173 },

@@ -14,7 +14,7 @@ const mainRow = async (t, b, x) => { for (let y = b.top + 40; y < b.top + b.h - 
 
 const all = {
   async firstScreen(t) {
-    t.check('opens on the project list', (await state(t)).view === 'home'); await t.ui.press(/start empty/i); await sleep(1500);
+    t.check('opens on the project list', (await state(t)).view === 'home'); await t.ui.press(/start empty|empty project/i); await sleep(1500);
     t.check('a tap on Start empty opens the editor', (await state(t)).view === 'editor', await t.ui.names());
   },
   async everythingHasAName(t) {
@@ -42,13 +42,13 @@ const all = {
   async holdAndDragReorders(t) { const { cs } = await ready(t); const b = await line(t); await seek(t, 1); const y = await mainRow(t, b, await xOf(t, b, 0.8)); await seek(t, 1); const x = await xOf(t, b, 1), z = (await state(t)).zoom; await t.ui.drag(x, y, x + (phone(t) ? 120 : z * 3.4), y, { hold: phone(t) ? 650 : 0, steps: 18, wait: 16 }); await sleep(500); const s = await state(t); t.check('the first clip moved later', s.main.length === 3 && s.main[0][0] !== cs[0].id, s.main); },
   async panelsOpen(t) {
     const { cs } = await ready(t); const bad = [], names = ['Audio', 'Text', 'Stickers', 'Effects', 'Filters', 'Transitions', 'Captions', 'Adjust', 'Templates'];
-    for (const n of names) { await t.ev(() => epic.set({ sel: [], sheet: null })); await sleep(120); const b = await t.ui.box(new RegExp(`^${n}$`, 'i')); if (!b) { bad.push(`${n}: no button`); continue; } await t.ui.press(new RegExp(`^${n}$`, 'i')); await sleep(450); const q = await t.ev(() => { const e = document.querySelector('.sheet-body,.lib'); return e ? { text: e.textContent.trim().length, controls: e.querySelectorAll('button,input').length, overflow: e.scrollWidth - e.clientWidth } : null; }); if (!q || q.controls < 1) bad.push(`${n}: empty panel`); else if (q.overflow > 2) bad.push(`${n}: ${q.overflow} px wider than its panel`); }
+    for (const n of names) { await t.ev(() => epic.set({ sel: [], sheet: null })); await sleep(120); const b = await t.ui.box(new RegExp(`^${n}$`, 'i')); if (!b) { bad.push(`${n}: no button`); continue; } await t.ui.press(new RegExp(`^${n}$`, 'i')); await sleep(450); if (n === 'Effects' && phone(t)) { await t.ui.press(/^video effects$/i); await sleep(450); } const q = await t.ev(() => { const e = document.querySelector('.sheet-body,.lib'); return e ? { text: e.textContent.trim().length, controls: e.querySelectorAll('button,input').length, overflow: e.scrollWidth - e.clientWidth } : null; }); if (!q || q.controls < 1) bad.push(`${n}: empty panel`); else if (q.overflow > 2) bad.push(`${n}: ${q.overflow} px wider than its panel`); }
     if (bad.length === names.length) skip('no panels yet'); t.check('all library panels open and hold something', !bad.length, bad); void cs;
   },
   async addTextByTapping(t) { await ready(t); await t.ev(() => epic.set({ sel: [], sheet: null })); await t.ui.press(/^text$/i); await sleep(400); const b = (await t.ui.box(/^add text/i)) ?? (await t.ui.box(/^add .*text$/i)) ?? (await t.ui.box(/^plain/i)); if (!b) skip('no way to add text yet'); await t.ui.tap(b.x, b.y); await sleep(500); const s = await state(t); t.check('a text clip appears', s.clips.some((k) => k[0] === 'text' && k[1] === 1), s.clips); },
   async speedSlider(t) { const { cs } = await ready(t); await t.ev((id) => epic.set({ sel: [id], inspect: 'speed' }), cs[0].id); await sleep(250); if (phone(t)) await t.ui.press(/^speed$/i); await sleep(400); const b = await t.ui.box(/^speed$/i, 'slider'); if (!b) skip('no speed slider yet'); await t.ui.drag(b.left + b.w * 0.5, b.y, b.left + b.w * 0.8, b.y); await sleep(300); const c = await t.ev((id) => { const q = epic.get().project.tracks[0].clips.find((x) => x.id === id); return [q.speed, q.dur, epic.get().past.length]; }, cs[0].id); t.check('speed and length change together', c[0] !== 1 && Math.abs(c[1] - 2 / c[0]) < 0.02, c); t.check('the drag is one undo step', c[2] === 1, c[2]); },
   async exportDialog(t) {
-    const { p } = await ready(t, 1); model.mainTrack(p).clips[0].span = model.mainTrack(p).clips[0].dur = 0.5; await load(t, p); await t.ui.press(/^export$/i); await sleep(600); const names = await t.ui.names(); if (!(await t.ui.box(/./, '[role=dialog],dialog'))) skip('no export screen yet');
+    const { p } = await ready(t, 1); model.mainTrack(p).clips[0].span = model.mainTrack(p).clips[0].dur = 0.5; await load(t, p); await t.ui.press(phone(t) ? /^Export settings/ : /^export$/i); await sleep(600); const names = await t.ui.names(); if (!(await t.ui.box(/./, '[role=dialog],dialog'))) skip('no export screen yet');
     t.check('offers sizes and frame rates', names.some((n) => /1080/.test(n)) && names.some((n) => /60/.test(n)), names); t.check('says nothing is uploaded or shows a file size', await t.ev(() => /MB|device/i.test(document.body.innerText)));
   },
   async keyboard(t) {
