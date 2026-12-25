@@ -1,32 +1,52 @@
 /* Effects, filters, transitions, templates. */
 .fx { display: flex; flex-direction: column; gap: 10px; }
-.fx-find { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-radius: var(--r2); background: var(--raised); color: var(--dim); }
-.fx-find input { flex: 1; height: 100%; border: 0; background: none; color: var(--ink); outline: 0; -webkit-user-select: text; user-select: text; }
+/* The top stays, everything else scrolls under it: a line for the search or the sides of the sheet, then the tabs. */
+.fx-top { position: sticky; top: -12px; z-index: 3; display: grid; gap: 4px; margin: -12px -14px 0; padding: 10px 14px 4px; background: var(--panel); }
+.fx-line1 { display: flex; align-items: center; min-height: 40px; } .fx-line1 > .fx-find { flex: 1; min-width: 0; }
+.fx-find { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; border-radius: 9px; background: var(--raised); color: var(--dim); }
+.fx-find input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; color: var(--ink); outline: 0; -webkit-user-select: text; user-select: text; } .fx-find input::placeholder { color: #8b8b8b; }
 .fx-find:focus-within { box-shadow: inset 0 0 0 1px var(--line2); } .fx-find input::-webkit-search-cancel-button { filter: invert(.7); }
-.fx-chips .chips button { height: 34px; border-radius: 17px; }
+.fx-sides { display: flex; gap: 22px; } .fx-sides button { position: relative; min-height: 40px; color: var(--dim); font-size: 15px; font-weight: 520; } .fx-sides button.on { color: var(--ink); font-weight: 600; }
+.fx-chips { display: flex; align-items: center; min-width: 0; } .fx-chips > .btn, .fx-mark { flex: none; width: 34px; height: 40px; display: grid; place-items: center; color: var(--dim); } .fx-chips > .btn:first-child, .fx-mark:first-child { margin-left: -7px; } .fx-mark.on { color: var(--ink); } .fx-mark.on .i { fill: currentColor; }
+.fx-tabs { flex: 1; position: relative; display: flex; gap: 18px; min-width: 0; margin-left: 10px; margin-right: -14px; padding-right: 14px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; } .fx-tabs::-webkit-scrollbar { display: none; }
+.fx-tabs button { flex: none; position: relative; height: 40px; color: #a0a0a0; font-size: 14px; font-weight: 480; white-space: nowrap; } .fx-tabs button:hover { color: var(--ink); } .fx-tabs button.on { color: var(--ink); font-weight: 600; }
+.fx-tabs button::before { content: ''; position: absolute; inset: 0 -9px; } .fx-tabs button.on::after, .fx-sides button.on::after { content: ''; position: absolute; left: 50%; bottom: 3px; width: 26px; height: 2.5px; margin-left: -13px; border-radius: 2px; background: var(--hot-2); }
+/* A wall of pictures: a square with the name below, or for filters a card with its name in a band of the look's own colour. */
+.fx-grid { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 11px 13px; } .fx-cards { gap: 12px 13px; }
+.fx-grid .tile { min-width: 0; touch-action: manipulation; -webkit-touch-callout: none; } .fx-tile { content-visibility: auto; contain-intrinsic-size: 82px 104px; } .fx-card.fx-tile { contain-intrinsic-size: 82px 112px; }
+.fx-grid .tile-pic { border-radius: 7px; } .fx-grid .tile-pic > :is(img, canvas, .fx-film) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .fx-film { background-repeat: no-repeat; }
 .fx-tile .tile-pic canvas { opacity: 0; transition: opacity .15s; } .fx-tile .tile-pic canvas[data-ok] { opacity: 1; }
-.fx-tile { touch-action: manipulation; content-visibility: auto; contain-intrinsic-size: 84px 108px; }
-.fx-star { position: absolute; top: 5px; right: 5px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--veil); color: var(--star); } .fx-star .i { fill: currentColor; }
-.fx-none { color: var(--faint); }
+.fx-grid .tile-name { margin-top: 5px; padding: 0; text-align: center; color: var(--dim); font-size: 11px; line-height: 15px; font-weight: 440; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fx-grid .tile.on .tile-name { color: var(--ink); }
+.fx-grid .fx-card { position: relative; aspect-ratio: 100 / 137; display: flex; flex-direction: column; border-radius: 7px; overflow: hidden; background: var(--band, var(--raised)); }
+.fx-card .tile-pic { flex: 1; min-height: 0; aspect-ratio: auto; border-radius: 0; background: none; } .fx-tile.fx-card .tile-pic::before { content: ''; position: absolute; inset: auto 0 0; z-index: 1; height: 9px; background: linear-gradient(transparent, var(--band)); }
+.fx-grid .fx-card .tile-name { flex: 0 0 25%; display: grid; align-items: center; margin: 0; padding: 0 4px; color: #ffffffe0; font-weight: 500; } .fx-grid .fx-no.fx-card .tile-name { color: var(--dim); }
+/* Chosen: a white line around it and the sign for its settings on top. */
+.fx-grid .tile.on .tile-pic::after { box-shadow: inset 0 0 0 1.5px #fff; z-index: 3; } .fx-grid .fx-card.on .tile-pic::after { display: none; } .fx-grid .fx-card.on::after { content: ''; position: absolute; inset: 0; z-index: 3; border-radius: inherit; box-shadow: inset 0 0 0 1.5px #fff; pointer-events: none; }
+.fx-set { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; background: #000000a8; color: #fff; } .fx-card .fx-set { background: #00000073; }
+.fx-kept { position: absolute; top: 4px; right: 4px; z-index: 2; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--veil); color: #fff; } .fx-kept .i { fill: currentColor; }
+.fx-none { color: #9a9a9a; } .fx-lead { display: grid; gap: 4px; } .fx-lead:empty { display: none; }
 .fx-note { color: var(--dim); padding: 14px 4px; text-align: center; }
 .fx-bar { position: sticky; bottom: -12px; z-index: 2; margin: 0 -14px -12px; padding: 8px 14px 12px; background: var(--panel); border-top: 1px solid var(--line); }
 .sheet .fx-bar { margin: 0 -16px calc(-14px - var(--sab)); bottom: calc(-14px - var(--sab)); padding: 6px 16px calc(12px + var(--sab)); }
 .fx-bar-top { display: flex; align-items: center; justify-content: space-between; min-height: 40px; } .fx-bar-top b { font-weight: 600; }
-.fx-fav { width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--r2); color: var(--faint); margin-right: -8px; } .fx-fav:hover { background: var(--raised); } .fx-fav.on { color: var(--star); } .fx-fav.on .i { fill: currentColor; }
+.fx-fav { width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--r2); color: var(--faint); margin-right: -8px; } .fx-fav:hover { background: var(--raised); } .fx-fav.on { color: var(--ink); } .fx-fav.on .i { fill: currentColor; }
 .fx-compare { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; min-height: 40px; } .fx-bar > .fx-compare, .fx-bar > .btn.square { position: absolute; top: 8px; right: 50px; width: 40px; height: 40px; min-height: 0; padding: 0; justify-content: center; } .fx-bar > .btn.square { right: 94px; } .fx-bar > .fx-compare span { display: none; } .fx-sets { display: grid; gap: 2px; padding-top: 4px; }
 .fx-acts { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 6px; } .fx-acts .btn { flex: 1 1 auto; min-height: 40px; }
 .fx-where { display: flex; align-items: center; gap: 4px; min-height: 40px; margin-bottom: 8px; } .fx-where > span { flex: 1; color: var(--dim); } .fx-where > span b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 .fx-where .btn.square { width: 44px; height: 44px; }
 .fx-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; padding: 3px; margin-bottom: 10px; border-radius: 10px; background: var(--raised); } .fx-seg button { min-height: 36px; border-radius: 8px; color: var(--dim); font-weight: 540; } .fx-seg button.on { background: #ffffff1c; color: var(--ink); } .fx-seg button:disabled { opacity: .4; }
+/* A sheet with such a top has no title line: the tick stands at the end of the top line, and the sheet is a little taller. */
+.sheet:has(.fx-top) { grid-template-rows: minmax(0, 1fr); } .sheet:has(.fx-top) > header { position: absolute; top: 6px; right: 4px; z-index: 4; padding: 0; } .sheet:has(.fx-top) > header h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.sheet .fx-top { top: 0; margin: 0 -16px; padding: 6px 16px 2px; gap: 0; border-radius: var(--r4) var(--r4) 0 0; } .sheet .fx-line1 { min-height: 44px; padding-right: 46px; } .sheet .fx-sides button { min-height: 44px; } .sheet .fx-tabs { margin-right: -16px; padding-right: 16px; } .sheet .px > .fx-top { margin-bottom: 4px; }
+@media (min-height: 760px) { .sheet:has(.fx-top) { height: calc(39% + 64px + var(--sab)); } .phone:has(> .sheet .fx-top) { --th: 39%; } }
 @media (max-width: 860px) {
-  /* The sheet is short: keep the controls to one line each so the pictures get the room. */
-  .fx { gap: 8px; } .fx-chips { display: flex; align-items: center; gap: 2px; margin-left: -8px; } .fx-chips > .chips { flex: 1; } .sheet .fx-chips { position: sticky; top: 0; z-index: 2; background: var(--panel); box-shadow: 0 4px 0 var(--panel), 4px 0 0 var(--panel); } .fx-chips > .btn { flex: none; width: 40px; }
-  .fx-find { padding-right: 0; } .fx-find input::-webkit-search-cancel-button { display: none; } .fx-grid { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); }
-  .fx-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; } .fx-bar > .fx-compare, .fx-bar > .btn.square { position: static; width: 44px; height: 44px; } .fx-sets { flex: 1 0 100%; order: 9; grid-template-columns: 1fr 1fr; gap: 2px 14px; } .fx-sets :is(.slider, .chips, .px-field) { grid-column: 1 / -1; } .fx-bar-top { min-height: 0; } .fx-bar-top b { display: none; } .fx-fav { margin: 0 0 0 -10px; } .fx-bar .slider { flex: 1; padding: 0; }
+  /* Four to a row on every phone. The bar with the settings lies under the pictures and never covers more than half of them. */
+  .fx { gap: 8px; } .fx-find { padding-right: 0; } .fx-find input::-webkit-search-cancel-button { display: none; } .fx-find .btn { height: 38px; } .sheet .fx-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 3.6%; } .sheet .fx-chips { min-height: 44px; } .sheet .fx-tabs button, .sheet .fx-mark, .sheet .fx-chips > .btn { height: 44px; } .sheet .fx-tabs button.on::after { bottom: 5px; }
+  .sheet .fx-bar { max-height: 176px; overflow-y: auto; overscroll-behavior: contain; }
+  .fx-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; } .fx-bar > .fx-compare, .fx-bar > .btn.square { position: static; width: 44px; height: 44px; } .fx-sets { flex: 1 0 100%; order: 9; grid-template-columns: 1fr 1fr; gap: 2px 14px; } .fx-sets :is(.slider, .chips, .px-field, .fx-seg) { grid-column: 1 / -1; } .fx-bar-top { min-height: 0; } .fx-bar-top b { display: none; } .fx-fav { margin: 0 0 0 -10px; } .fx-bar .slider { flex: 1; padding: 0; }
   .fx-bar .slider { display: flex; align-items: center; gap: 8px; min-width: 0; } .fx-bar .slider input[type=range] { flex: 1; min-width: 60px; width: 0; } .fx-bar .slider .num { flex: none; width: 58px; } .fx-bar > .slider { gap: 6px; } .fx-bar > .slider .num { width: 46px; padding-inline: 4px; } .fx-bar > .slider:has([aria-label='Strength']) .slider-top label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* the way needs the room, and the name is still read aloud */ .fx-bar .slider-top { display: contents; } .fx-bar .slider-top label { order: 0; } .fx-bar .slider input[type=range] { order: 1; } .fx-bar .slider .num { order: 3; } .fx-bar .slider-top > :not(label):not(.num) { order: 2; }
   .fx-own { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-width: 0; } .fx-own > * { max-width: 100%; } .fx-own > .slider { flex: 1 0 58%; } .fx-own > .swatch { flex: 1 0 auto; } .fx-own + .slider { flex: 1 0 100%; } /* what only some transitions offer */
-  /* The settings of an effect take the place of the list, with a way back: over the list they hid every group. */
-  .sheet-body:has(.fx-sets) :is(.fx-seg, .fx-chips, .fx-grid, .fx-find) { display: none; } .sheet .fx:has(.fx-sets) .fx-bar { position: static; margin: 0; padding: 0; border: 0; } .fx:has(.fx-sets) .fx-bar > .btn.square { order: -2; margin-left: -10px; } .fx:has(.fx-sets) .fx-bar-top { order: -1; flex: 1 0 calc(100% - 60px); } .fx:has(.fx-sets) .fx-bar-top b { display: block; } .fx:has(.fx-sets) .fx-bar > .slider { flex: 1 0 60%; } .fx:has(.fx-sets) .fx-fav { width: 44px; height: 44px; margin: 0 -10px 0 0; } .fx:has(.fx-sets) .fx-bar > .slider:has([aria-label='Strength']) .slider-top label { position: static; width: auto; height: auto; clip-path: none; }
+  .fx-bar.open .fx-bar-top { flex: 1 0 100%; } .fx-bar.open .fx-bar-top b { display: block; }
   .fx-use .fx-bar { display: block; } .fx-where { margin-bottom: 2px; } .fx-seg { margin-bottom: 8px; }
   .fx-seg button { min-height: 44px; }  }
 

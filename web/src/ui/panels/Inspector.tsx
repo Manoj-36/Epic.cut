@@ -19,15 +19,20 @@ import { KeySlider, change, once } from './inspect/shared.tsx';
 import { Compare } from './fx/Compare.tsx';
 import { EffectMore, setEffect } from './fx/More.tsx';
 import { Chosen } from './fx/Chosen.tsx';
+import { Btn } from '../kit.tsx';
+import { LookTop } from './fx/LookTabs.tsx';
+import { AllClips } from './Filters.tsx';
 
 const seen = (c: Clip) => c.kind !== 'audio';
 // On a computer the library on the left is the place to choose; here are only the settings of what was chosen. A phone shows one at a time.
-const FilterTab = ({ c }: { c: Clip }) => (usePhone() ? <FilterPicker strength={<KeySlider c={c} prop="filterAmount" label="Strength" min={0} max={1} reset={1} />} more={<Compare id={c.id} part="filter" />} value={c.filter} amount={c.filterAmount} onChange={(id, k) => { const f = (q: Clip) => { q.filter = id; q.filterAmount = k; }; if (id === c.filter) change(f, 'filter', seen); else once(f, seen); }} /> : <Chosen kind="filter" c={c}><KeySlider c={c} prop="filterAmount" label="Strength" min={0} max={1} reset={1} /></Chosen>);
+/** Phone: the other side of the filter sheet, with the way to a layer that covers several clips. */
+const AdjustSide = ({ c }: { c: Clip }) => (usePhone() ? <><LookTop at="adjust" /><AdjustTab c={c} />{c.kind !== 'fx' && <Btn icon="adjust" onClick={() => set({ sel: [], sheet: 'adjust' })}>Adjust everything under a layer</Btn>}</> : <AdjustTab c={c} />);
+const FilterTab = ({ c }: { c: Clip }) => (usePhone() ? <FilterPicker strength={<KeySlider c={c} prop="filterAmount" label="Strength" min={0} max={1} reset={1} />} more={<><Compare id={c.id} part="filter" />{c.kind !== 'fx' && <AllClips c={c} />}</>} value={c.filter} amount={c.filterAmount} onChange={(id, k) => { const f = (q: Clip) => { q.filter = id; q.filterAmount = k; }; if (id === c.filter) change(f, 'filter', seen); else once(f, seen); }} /> : <Chosen kind="filter" c={c}><KeySlider c={c} prop="filterAmount" label="Strength" min={0} max={1} reset={1} /></Chosen>);
 const EffectTab = ({ c }: { c: Clip }) => (usePhone() ? <EffectPicker strength={<KeySlider c={c} prop="effectAmount" label="Strength" min={0} max={1} reset={0.6} />} more={<EffectMore c={c} />} value={c.effect} amount={c.effectAmount} onChange={(id, k) => { if (needOf(id) && id !== c.effect) { if (wearer(id, c)?.id === c.id) void putOn(c, id, k); else toast(wantsClip(id)); return; } forgetWish(); const f = (q: Clip) => setEffect(q, id, k); if (id === c.effect) change(f, 'effect', seen); else once(f, seen); }} /> : <Chosen kind="effect" c={c}><KeySlider c={c} prop="effectAmount" label="Strength" min={0} max={1} reset={0.6} /><EffectMore c={c} all /></Chosen>);
 
 const TABS: Record<string, { name: string; icon: string; view: (p: { c: Clip }) => React.JSX.Element | null }> = {
   text: { name: 'Text', icon: 'text', view: Words }, basic: { name: 'Basic', icon: 'canvas', view: Basic }, speed: { name: 'Speed', icon: 'speed', view: Speed }, anim: { name: 'Animate', icon: 'anim', view: Animate },
-  audio: { name: 'Sound', icon: 'volume', view: Sound }, adjust: { name: 'Adjust', icon: 'adjust', view: AdjustTab }, filter: { name: 'Filter', icon: 'filters', view: FilterTab }, effect: { name: 'Effect', icon: 'effects', view: EffectTab },
+  audio: { name: 'Sound', icon: 'volume', view: Sound }, adjust: { name: 'Adjust', icon: 'adjust', view: AdjustSide }, filter: { name: 'Filter', icon: 'filters', view: FilterTab }, effect: { name: 'Effect', icon: 'effects', view: EffectTab },
   kf: { name: 'Keys', icon: 'key', view: Keys }, track: { name: 'Follow', icon: 'follow', view: TrackTab }, cutout: { name: 'Cut out', icon: 'cutout', view: CutoutTab }, mask: { name: 'Mask', icon: 'mask', view: MaskTab }, chroma: { name: 'Chroma', icon: 'chroma', view: ChromaTab },
 };
 const FOR: Record<Clip['kind'], string[]> = {

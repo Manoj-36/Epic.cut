@@ -1,0 +1,32 @@
+// Packs the finished pictures of the pickers (previews/filter|effect|transition/ID.webp, 240 x 240) into a few files the app reads:
+//   node tools/cards.mjs            writes public/previews/*.bin and public/previews/index.json, and says what has no picture yet
+// previews/bands.json      {"filterId":"#rrggbb"}, the colour under a filter's picture
+// previews/loops.json      {"effect/ID":{"n":frames,"cols":columns,"fps":12}} for previews/effect/ID.loop.webp, frames in one sheet
+// The first tabs of a picker come first in the files, so they are there first. Names carry a fingerprint, so an update only fetches what changed.
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { SHELVES } from '../src/core/shelves.ts';
+
+const web = path.join(import.meta.dirname, '..'), from = path.join(web, 'previews'), to = path.join(web, 'public/previews'), MOST = 300 * 1024;
+const json = (f) => { try { return JSON.parse(fs.readFileSync(path.join(from, f), 'utf8')); } catch { return {}; } };
+fs.rmSync(to, { recursive: true, force: true }); fs.mkdirSync(to, { recursive: true });
+
+const files = [], pack = (name, list) => {
+  const at = {}; let parts = [], size = 0, n = 1;
+  const close = () => { if (!parts.length) return; const b = Buffer.concat(parts), f = `${name}${n++}-${createHash('sha256').update(b).digest('hex').slice(0, 8)}.bin`; fs.writeFileSync(path.join(to, f), b); files.push(f); parts = []; size = 0; };
+  for (const [key, file] of list) { const b = fs.readFileSync(file); if (size && size + b.length > MOST) close(); at[key] = [files.length, size, b.length]; parts.push(b); size += b.length; }
+  close(); return at;
+};
+const tiles = {}, loops = {}, sheets = json('loops.json'), missing = {};
+for (const [kind, sets] of [['filter', ['filter']], ['effect', ['effect', 'body']], ['transition', ['transition']]]) {
+  const ids = [...new Set(sets.flatMap((s) => SHELVES[s].flatMap((q) => q.ids)))], pic = (id, end) => path.join(from, kind, `${id}${end}`), has = ids.filter((id) => fs.existsSync(pic(id, '.webp')));
+  missing[kind] = ids.filter((id) => !has.includes(id));
+  Object.assign(tiles, pack(kind, has.map((id) => [`${kind}/${id}`, pic(id, '.webp')])));
+  const moving = ids.filter((id) => sheets[`${kind}/${id}`] && fs.existsSync(pic(id, '.loop.webp')));
+  for (const [k, v] of Object.entries(pack(`loop-${kind}`, moving.map((id) => [`${kind}/${id}`, pic(id, '.loop.webp')])))) loops[k] = [...v, sheets[k].n, sheets[k].cols, sheets[k].fps];
+}
+fs.writeFileSync(path.join(to, 'index.json'), JSON.stringify({ files, tiles, loops, bands: json('bands.json') }));
+const kb = files.reduce((n, f) => n + fs.statSync(path.join(to, f)).size, 0) >> 10;
+console.log(`${Object.keys(tiles).length} pictures, ${Object.keys(loops).length} moving, in ${files.length} files, ${kb} KB`);
+for (const [k, l] of Object.entries(missing)) if (l.length) console.log(`${k}: ${l.length} without a picture: ${l.slice(0, 12).join(' ')}${l.length > 12 ? ' …' : ''}`);

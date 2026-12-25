@@ -1,24 +1,24 @@
-// The picker used for effects, filters and transitions: groups, search, favourites and living tiles.
-import { type ReactNode, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { Btn, Chips } from '../../kit.tsx';
+// The picker used for effects, filters and transitions: tabs by theme, search, favourites and a wall of pictures.
+// On a phone its top line stands in the line of the sheet's tick (fx.css), and everything else scrolls under it.
+import { type CSSProperties, type ReactNode, createContext, useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { Btn } from '../../kit.tsx';
 import { Icon } from '../../icons.tsx';
 import { usePhone } from '../../phone.ts';
 import { ALSO } from '../../../core/catalog.ts';
 import { mainTrack } from '../../../core/model.ts';
+import { SHELVES, type ShelfSet } from '../../../core/shelves.ts';
 import { useStore } from '../../store.ts';
 import { takeSample, usePreview } from './preview.ts';
+import { useTile, useTiles } from './tiles.ts';
 import type { Kind } from './preview.worker.ts';
 import '../fx.css';
 
 export interface Item { id: string; name: string; group: string }
-/** Effects for people come first: they are what most look for. The rest stays in the order of the catalogue. */
-const FIRST = ['Eyes and face', 'Body', 'Clones'];
-export const inRow = (groups: string[]) => [...FIRST.filter((g) => groups.includes(g)), ...groups.filter((g) => !FIRST.includes(g))];
 const read = (k: string): string[] => { try { const v = JSON.parse(localStorage.getItem(k) ?? '[]'); return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []; } catch { return []; } };
 const write = (k: string, v: string[]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage is off: kept until the page closes */ } };
 const memory = new Map<string, string[]>();
 const watchers = new Set<() => void>(), watch = (f: () => void) => { watchers.add(f); return () => { watchers.delete(f); }; };
-/** The favourites of one kind, the same everywhere: the star beside the settings and the list in the library. */
+/** The favourites of one kind, the same everywhere: the bookmark beside the settings and the list in the library. */
 export const useStars = (kind: Kind) => {
   const k = `epic-stars-${kind}`, v = useSyncExternalStore(watch, () => { let q = memory.get(k); if (!q) memory.set(k, (q = read(k))); return q; });
   return { stars: v, toggle: (id: string) => { const next = v.includes(id) ? v.filter((x) => x !== id) : [id, ...v]; memory.set(k, next); write(k, next); for (const f of watchers) f(); } };
@@ -30,36 +30,76 @@ const useRecent = (kind: Kind) => {
   return { recent: v, used: (id: string) => { const next = [id, ...v.filter((x) => x !== id)].slice(0, 12); memory.set(k, next); write(k, next); set(next); } };
 };
 
-const FxTile = ({ kind, item, on, star, onPick }: { kind: Kind; item: Item; on: boolean; star: boolean; onPick: () => void }) => {
-  const cv = useRef<HTMLCanvasElement>(null), [over, setOver] = useState(false);
-  usePreview(cv, kind, item.id, over || on);
+/** Whether all settings of the chosen look are in the open. A second tap on its tile opens and closes them. */
+const Open = createContext<[boolean, (v: boolean) => void] | null>(null);
+export const useOpen = (first: () => boolean) => { const own = useState(first); return useContext(Open) ?? own; };
+
+/** The colour under a filter's picture where none was made for it. */
+const BAND: Record<string, string> = { Everyday: '#4f7fa3', Portrait: '#9a6250', Soft: '#a98f86', Food: '#a8642a', Travel: '#2f7a78', Night: '#3a3a78', Festival: '#a3541f', Cinema: '#1f5a5c', Film: '#7a5a34', 'Black and white': '#565656', Bold: '#8a2f6a' };
+
+const Live = ({ kind, id, on }: { kind: Kind; id: string; on: boolean }) => { const cv = useRef<HTMLCanvasElement>(null); usePreview(cv, kind, id, on); return <canvas ref={cv} width={8} height={8} />; };
+/** The moving picture: frames in one sheet, shown one after another. */
+const Film = ({ src, n, cols, fps }: { src: string; n: number; cols: number; fps: number }) => {
+  const box = useRef<HTMLElement>(null), rows = Math.ceil(n / cols);
+  useEffect(() => { let i = 0; const t = setInterval(() => { i = (i + 1) % n; const x = i % cols, y = Math.floor(i / cols); if (box.current) box.current.style.backgroundPosition = `${cols > 1 ? (x / (cols - 1)) * 100 : 0}% ${rows > 1 ? (y / (rows - 1)) * 100 : 0}%`; }, 1000 / fps); return () => clearInterval(t); }, [n, cols, rows, fps]);
+  return <i ref={box} className="fx-film" style={{ backgroundImage: `url(${src})`, backgroundSize: `${cols * 100}% ${rows * 100}%` }} />;
+};
+/** The picture of a look: the finished one, else a live one. */
+export const Pic = ({ kind, id, live = false, children }: { kind: Kind; id: string; live?: boolean; children?: ReactNode }) => {
+  const box = useRef<HTMLSpanElement>(null), { ready, has, src, film, roll } = useTile(box, kind, id, live);
+  return <span className="tile-pic" ref={box}>{ready && !has && <Live kind={kind} id={id} on={live} />}{src && <img src={src} alt="" draggable={false} />}{film && roll && <Film src={film} n={roll[3]} cols={roll[4]} fps={roll[5]} />}{children}</span>;
+};
+
+const FxTile = ({ kind, item, on, kept, band, onPick }: { kind: Kind; item: Item; on: boolean; kept: boolean; band?: string; onPick: () => void }) => {
+  const [over, setOver] = useState(false);
   return (
-    <button type="button" className={`tile fx-tile${on ? ' on' : ''}`} aria-pressed={on} onClick={onPick} title={item.name}
+    <button type="button" className={`tile fx-tile${band ? ' fx-card' : ''}${on ? ' on' : ''}`} style={band ? { '--band': band } as CSSProperties : undefined} aria-pressed={on} onClick={onPick} title={item.name}
       onPointerEnter={(e) => { if (e.pointerType === 'mouse') setOver(true); }} onPointerLeave={() => setOver(false)}>
-      <span className="tile-pic"><canvas ref={cv} width={8} height={8} />{star && <i className="fx-star"><Icon n="star" s={13} /></i>}</span><span className="tile-name">{item.name}</span>
+      <Pic kind={kind} id={item.id} live={over}>{kept && <i className="fx-kept"><Icon n="bookmark" s={12} /></i>}{on && <i className="fx-set"><Icon n="adjust" s={24} /></i>}</Pic><span className="tile-name">{item.name}</span>
     </button>
   );
 };
 
-export const Grid = ({ kind, items, value, onPick, none, bare, children }: { bare?: boolean /* what is chosen has its settings elsewhere */; kind: Kind; items: Item[]; value: string; onPick: (id: string) => void; none?: boolean; children?: ReactNode }) => {
-  const [group, setGroup] = useState('all'), [q, setQ] = useState(''), { stars, toggle } = useStars(kind), { recent, used } = useRecent(kind), phone = usePhone(), [looking, setLooking] = useState(false), [shown, setShown] = useState(recent) /* stands still while choosing from it */, box = !phone || looking;
+const FAV = '\u2606', RECENT = 'Recent';
+export const Grid = ({ kind, set = kind as ShelfSet, items, value, onPick, none, bare, head, lead, children }: {
+  bare?: boolean /* what is chosen has its settings elsewhere */; kind: Kind; set?: ShelfSet /* which tabs */; items: Item[]; value: string; onPick: (id: string) => void; none?: boolean;
+  head?: ReactNode /* the top line, in place of the search field */; lead?: ReactNode /* above the pictures, scrolls with them */; children?: ReactNode;
+}) => {
+  const shelves = SHELVES[set], phone = usePhone(), { stars, toggle } = useStars(kind), { recent, used } = useRecent(kind), bands = useTiles()?.bands;
+  const [tab, setTab] = useState(() => (shelves.find((s) => !value || s.ids.includes(value)) ?? shelves[0]).name), [q, setQ] = useState(''), [looking, setLooking] = useState(false), [shown, setShown] = useState(recent) /* stands still while choosing from it */, [open, setOpen] = useState(false);
   const from = useStore((s) => `${mainTrack(s.project).clips.map((c) => c.assetId).join()}|${s.sel.at(-1)}`);
   useEffect(() => { void takeSample(); }, [from]);
-  const grid = useRef<HTMLDivElement>(null); useEffect(() => { if (value) grid.current?.querySelector('.tile.on')?.scrollIntoView({ block: phone ? 'center' : 'nearest' }); }, []);
-  // Recent joins the row with the first choice and would push the chosen group out of sight.
-  const row = useRef<HTMLDivElement>(null), again = recent.length > 0; useEffect(() => { row.current?.querySelector('.chips .on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, [group, again]);
-  const groups = useMemo(() => inRow([...new Set(items.map((i) => i.group))]), [items]), find = q.trim().toLowerCase();
-  const list = find ? items.filter((i) => `${i.name} ${i.group} ${kind in ALSO ? ALSO[kind as 'effect' | 'transition'][i.id] ?? '' : ''}`.toLowerCase().includes(find)) : group === 'stars' || group === 'recent' ? (group === 'stars' ? stars : shown).map((s) => items.find((i) => i.id === s)).filter((i): i is Item => !!i) : group === 'all' ? items : items.filter((i) => i.group === group);
+  const top = useRef<HTMLDivElement>(null), row = useRef<HTMLDivElement>(null), grid = useRef<HTMLDivElement>(null), again = recent.length > 0;
+  useEffect(() => { if (value) grid.current?.querySelector('.tile.on')?.scrollIntoView({ block: phone ? 'center' : 'nearest' }); }, []);
+  // The chosen tab in the middle of its row, so that the ones beside it can be reached.
+  useEffect(() => { const r = row.current, e = r?.querySelector<HTMLElement>('.on'); if (r && e) r.scrollLeft = e.offsetLeft - (r.clientWidth - e.offsetWidth) / 2; }, [tab, again, looking]);
+  const go = (name: string) => { setTab(name); setShown(recent); const b = grid.current?.closest('.sheet-body, .lib'); if (b && top.current) { const gap = grid.current!.getBoundingClientRect().top - top.current.getBoundingClientRect().bottom; if (gap < 0) b.scrollTop += gap - 4; } };
+  const byId = (ids: string[]) => ids.map((s) => items.find((i) => i.id === s)).filter((i): i is Item => !!i), find = q.trim().toLowerCase();
+  const list = find ? items.filter((i) => `${i.name} ${i.group} ${kind in ALSO ? ALSO[kind as 'effect' | 'transition'][i.id] ?? '' : ''}`.toLowerCase().includes(find)) : byId(tab === FAV ? stars : tab === RECENT ? shown : shelves.find((s) => s.name === tab)?.ids ?? shelves[0].ids);
+  const names = shelves.map((s) => s.name); if (again) names.splice(1, 0, RECENT);
+  const what = kind === 'effect' ? 'effects' : kind === 'filter' ? 'filters' : 'transitions', fold = phone && !!head /* the search field takes the place of the tabs */;
+  const field = <label className="fx-find"><Icon n="search" s={18} /><input type="search" autoFocus={looking} placeholder={`Search ${what}`} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.stopPropagation()} aria-label="Search" />{looking && <Btn icon="close" title="Close search" onClick={() => { setLooking(false); setQ(''); }} />}</label>;
+  const kept = stars.includes(value);
   return (
-    <div className="fx">
-      {box && <label className="fx-find"><Icon n="search" s={18} /><input type="search" autoFocus={looking} placeholder={`Search ${items.length} ${kind === 'effect' ? 'effects' : kind === 'filter' ? 'filters' : 'transitions'}`} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.stopPropagation()} aria-label="Search" />{looking && <Btn icon="close" title="Close search" onClick={() => { setLooking(false); setQ(''); }} />}</label>}
-      {!find && !(phone && looking) && <div className="fx-chips" ref={row}>{phone && <Btn icon="search" title="Search" onClick={() => setLooking(true)} />}<Chips value={group} onChange={(g) => { const b = grid.current?.closest('.sheet-body'), f = grid.current?.closest('.fx'); if (b && f) b.scrollTop += f.getBoundingClientRect().top - b.getBoundingClientRect().top; /* the new group from its top, with all the room there is */ setGroup(g); setShown(recent); }} items={[{ id: 'all', name: 'All' }, { id: 'stars', name: 'Favourites' }, ...(recent.length ? [{ id: 'recent', name: 'Recent' }] : []), ...groups.map((g) => ({ id: g, name: g }))]} /></div>}
-      <div className="grid fx-grid" ref={grid}>
-        {none && !find && group !== 'stars' && group !== 'recent' && <button type="button" className={`tile${value ? '' : ' on'}`} aria-pressed={!value} onClick={() => onPick('')}><span className="tile-pic fx-none"><Icon n="close" s={24} /></span><span className="tile-name">None</span></button>}
-        {list.map((i) => <FxTile key={i.id} kind={kind} item={i} on={i.id === value} star={stars.includes(i.id)} onPick={() => { if (i.id !== value) used(i.id); onPick(i.id); }} />)}
+    <Open.Provider value={phone ? [open, setOpen] : null}>
+      <div className="fx">
+        <div className="fx-top" ref={top}>
+          {head && <div className="fx-line1">{head}</div>}
+          {!fold && <div className="fx-line1">{field}</div>}
+          {fold && looking ? field : !find && <div className="fx-chips">
+            {fold && <Btn icon="search" title="Search" onClick={() => setLooking(true)} />}
+            <button type="button" className={`fx-mark${tab === FAV ? ' on' : ''}`} aria-pressed={tab === FAV} title="Favourites" aria-label="Favourites" onClick={() => go(FAV)}><Icon n="bookmark" s={20} /></button>
+            <div className="fx-tabs" ref={row}>{names.map((n) => <button type="button" key={n} className={n === tab ? 'on' : ''} aria-pressed={n === tab} onClick={() => go(n)}>{n}</button>)}</div>
+          </div>}
+        </div>
+        {lead && !find && <div className="fx-lead">{lead}</div>}
+        <div className={`grid fx-grid${kind === 'filter' ? ' fx-cards' : ''}`} ref={grid}>
+          {none && !find && tab !== FAV && tab !== RECENT && <button type="button" className={`tile fx-no${kind === 'filter' ? ' fx-card' : ''}${value ? '' : ' on'}`} aria-pressed={!value} onClick={() => onPick('')}><span className="tile-pic fx-none"><Icon n="ban" s={26} /></span><span className="tile-name">None</span></button>}
+          {list.map((i) => <FxTile key={i.id} kind={kind} item={i} on={i.id === value} kept={stars.includes(i.id)} band={kind === 'filter' ? bands?.[i.id] ?? BAND[i.group] ?? '#4a4a4a' : undefined} onPick={() => { if (i.id === value && phone) { setOpen(!open); return; } if (i.id !== value) used(i.id); onPick(i.id); }} />)}
+        </div>
+        {!list.length && <p className="fx-note">{find ? 'Nothing by that name.' : 'Choose one you like, then tap the bookmark to keep it here.'}</p>}
+        {!bare && value && <div className={`fx-bar${open ? ' open' : ''}`}><div className="fx-bar-top"><b>{items.find((i) => i.id === value)?.name ?? ''}</b><button type="button" className={`fx-fav${kept ? ' on' : ''}`} aria-pressed={kept} title={kept ? 'Remove from favourites' : 'Add to favourites'} aria-label="Favourite" onClick={() => toggle(value)}><Icon n="bookmark" s={20} /></button></div>{children}</div>}
       </div>
-      {!list.length && <p className="fx-note">{find ? 'Nothing by that name.' : 'Choose one you like, then tap the star to keep it here.'}</p>}
-      {!bare && (value || children) && <div className="fx-bar">{value && <div className="fx-bar-top"><b>{items.find((i) => i.id === value)?.name ?? ''}</b><button type="button" className={`fx-fav${stars.includes(value) ? ' on' : ''}`} aria-pressed={stars.includes(value)} title={stars.includes(value) ? 'Remove from favourites' : 'Add to favourites'} aria-label="Favourite" onClick={() => toggle(value)}><Icon n="star" s={20} /></button></div>}{children}</div>}
-    </div>
+    </Open.Provider>
   );
 };
