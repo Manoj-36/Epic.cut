@@ -5,7 +5,7 @@ test('the iPhone app gets files for Photos and files for the share sheet apart',
   vi.doMock(`${at}src/ui/store.ts`, () => ({ get: vi.fn(), player: {}, set: vi.fn(), toast: vi.fn() })); vi.doMock(`${at}src/ui/panels/fx/lessons.ts`, () => ({ learnFrom: vi.fn() }));
   vi.stubGlobal('location', { origin: 'null', protocol: 'epiccut:', host: 'localhost' }); vi.stubGlobal('self', globalThis); vi.stubGlobal('top', globalThis); vi.stubGlobal('window', globalThis); vi.stubGlobal('navigator', nav);
   vi.stubGlobal('addEventListener', (_: string, f: (e: unknown) => void) => heard.push(f));
-  vi.stubGlobal('FileReader', class { result = ''; onload = () => {}; readAsDataURL(b: Blob) { void b.arrayBuffer().then((a) => { this.result = `data:;base64,${Buffer.from(a).toString('base64')}`; this.onload(); }); } });
+  vi.stubGlobal('FileReader', class { result = ''; onload = () => {}; readAsDataURL(b: Blob) { void b.arrayBuffer().then((a) => { this.result = `data:;base64,${btoa(String.fromCharCode(...new Uint8Array(a)))}`; this.onload(); }); } });
   await import(/* @vite-ignore */ `${at}src/ui/home/shell.ts`);
   const c = new MessageChannel(); c.port1.onmessage = (e) => { const s = String(e.data), [id, word] = s.split('|'); got.push(s.slice(s.indexOf('|') + 1)); if (id !== '0') c.port1.postMessage(word === 'share' && !got.some((x) => x.startsWith('begin')) ? `${id}|no|nothing` : `${id}|ok|`); };
   heard[0]({ data: 'epic-cut-shell-1', ports: [c.port2], source: null, stopImmediatePropagation() {} });
