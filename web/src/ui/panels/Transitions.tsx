@@ -4,6 +4,7 @@ import { fmtTime, mainTrack } from '../../core/model.ts';
 import { Btn, Chips, Empty, Slider, Swatch } from '../kit.tsx';
 import { edit, editClip, player, select, toast, useStore, useTime } from '../store.ts';
 import { startMatch } from '../stage/framing.ts';
+import { usePhone } from '../phone.ts';
 import { Grid } from './fx/Grid.tsx';
 
 let stop = 0;
@@ -11,6 +12,7 @@ let stop = 0;
 const show = (at: number, dur: number) => { clearTimeout(stop); const was = at - dur / 2 - 0.25; player.pause(); player.seek(Math.max(0, was)); requestAnimationFrame(() => { player.play(Math.max(0, was)); stop = window.setTimeout(() => { if (player.playing) player.pause(); }, (dur + 0.7) * 1000); }); };
 
 export const Transitions = () => {
+  const phone = usePhone(); // with a single cut there is nothing to choose, and a phone needs the room
   useTime();
   const cs = useStore((s) => mainTrack(s.project).clips), many = useStore((s) => s.sel), sel = many.at(-1);
   if (cs.length < 2) return <Empty icon="transitions">A transition joins two clips. Add another clip, or split this one, and choose how one becomes the next.</Empty>;
@@ -23,8 +25,8 @@ export const Transitions = () => {
   const all = () => { const q = c.trans; edit((p) => { mainTrack(p).clips.forEach((x, k) => { if (k) x.trans = q && { ...q }; }); }); toast(q ? 'Every cut now has this transition.' : 'All transitions removed.'); };
   return (
     <>
-      <div className="fx-where"><span>Cut {i} of {cs.length - 1} at <b>{fmtTime(c.start)}</b></span><Btn icon="back" title="Cut before" disabled={i <= 1} onClick={() => go(-1)} /><Btn icon="next" title="Next cut" disabled={i >= cs.length - 1} onClick={() => go(1)} /></div>
-      <div className="fx-match"><Btn icon="overlay" onClick={() => startMatch(c, many)}>Match the two shots</Btn>{cs.length > 2 && <Btn icon="overlay" onClick={() => startMatch(c, many, true)}>Match a run of shots</Btn>}</div>
+      {(cs.length > 2 || !phone) && <div className="fx-where"><span>Cut {i} of {cs.length - 1} at <b>{fmtTime(c.start)}</b></span><Btn icon="back" title="Cut before" disabled={i <= 1} onClick={() => go(-1)} /><Btn icon="next" title="Next cut" disabled={i >= cs.length - 1} onClick={() => go(1)} /></div>}
+      <div className="fx-match"><Btn icon="overlay" onClick={() => startMatch(c, many)}>Match the two shots</Btn>{cs.length > 2 && <Btn icon="overlay" onClick={() => startMatch(c, many, true)}>Match several shots</Btn>}</div>
       <Grid kind="transition" items={TRANSITIONS} value={c.trans?.id ?? ''} none onPick={pick}>
         {c.trans && <Slider label="Length" value={dur} min={0.1} max={Math.max(0.2, max)} step={0.05} reset={set?.dur ?? 0.6} fmt={(v) => `${v.toFixed(2)}s`} parse={parseFloat} onChange={(v) => editClip(c.id, (x) => { if (x.trans) x.trans.dur = v; }, 'trans')} />}
         {c.trans && set && <div className="fx-own">

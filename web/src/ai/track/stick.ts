@@ -3,7 +3,7 @@
 // the whole run is known before anything is decided, a moment behind a leg or against dark ground is not the end of it.
 import type { Spot } from '../../core/follow.ts';
 import type { Box } from './lib/track-common.js';
-import { type Bar, CELL, IN, type Look, OUT, type Pic, type Strip, bars, once, snap, wayOf } from './bar.ts';
+import { type Bar, CELL, IN, type Look, OUT, type Pic, type Strip, bars, once, snap, strip, wayOf } from './bar.ts';
 
 const len = (b: Bar) => Math.hypot(b.x1 - b.x0, b.y1 - b.y0);
 /** With its beginning where `a` has its beginning. */
@@ -15,6 +15,26 @@ export const stickAt = (p: Pic, a: [number, number], b: [number, number]): Bar |
   const g: Bar = { x0: a[0], y0: a[1], x1: b[0], y1: b[1], thick: 5, full: 1, score: 0, mean: [0, 0, 0] }; if (len(g) < p.w * 0.12) return null; let best: Bar | null = null;
   for (const t of [3, 4, 6, 8]) { const q = snap(p, g, t, 8); if (q && (!best || q.score > best.score * 1.05)) best = q; }
   return best && best.score > len(g) * 0.4 && len(best) > len(g) * 0.6 ? along(g, best) : null;
+};
+
+/**
+ * A tap on the end of something long and thin: that thing, and which end it was. A hand may cover a stretch before the end;
+ * then a piece of it has to show again right before the tap. Null when the tap lies on anything else.
+ */
+export const tipAt = (p: Pic, x: number, y: number): { bar: Bar; last: boolean } | null => {
+  const long = Math.max(40, p.w * 0.12); let best: { bar: Bar; last: boolean } | null = null, top = 0;
+  const all = once([4, 6].flatMap((thick) => bars(p, { thick, long, most: 40 }))), much = Math.max(long * 0.6, ...all.map((b) => b.score * 0.4)); // speckled ground is full of short lines
+  for (const b of all) {
+    const q = snap(p, b, b.thick, 4) ?? b, L = len(q); if (L < long || q.score < Math.max(much, L * 0.5)) continue;
+    for (const last of [false, true]) {
+      const s = last ? 1 : -1, ex = last ? q.x1 : q.x0, ey = last ? q.y1 : q.y0, ux = ((q.x1 - q.x0) / L) * s, uy = ((q.y1 - q.y0) / L) * s, k = (x - ex) * ux + (y - ey) * uy, side = Math.abs((y - ey) * ux - (x - ex) * uy);
+      if (k < -Math.min(36, Math.max(12, L * 0.13)) || k > OUT * CELL * 0.85 || side > 6 + Math.max(0, k) * 0.07) continue;
+      const c = strip(p, q, last).is, at = IN + Math.round(k / CELL), some = (m: number, n: number) => c.slice(m, n).reduce((a, v) => a + v, 0) / (n - m); if (k > 12 && some(at - 7, at) < 0.35) continue;
+      if (some(at + 6, at + 18) > 0.75) continue; // it goes on there: not its end
+      const v = q.score * (1 - side / 20) * (1 - Math.abs(k) / 200); if (v > top) { top = v; best = { bar: q, last }; }
+    }
+  }
+  return best;
 };
 
 /** Every line of a picture that may be it. */
@@ -41,8 +61,8 @@ export const calm = (l: (Bar | null)[], r: number): (Bar | null)[] => l.map((b, 
 });
 
 /** A hand that holds it, measured along a strip from the end that was found: how far on, and how large the person is. */
-export interface Hold { k: number; size: number }
-export interface Hand { x: number; y: number; size: number }
+export interface Hold { k: number; size: number; arm?: number } // arm: 1 when the forearm goes on along the strip, -1 when it comes from the other side
+export interface Hand { x: number; y: number; size: number; way?: number } // way: towards the elbow
 /** How far a hand is from a bar, 1 when it is just too far to hold it. */
 export const handAt = (b: Bar, h: Hand): number => { const L = Math.max(1, len(b)), ux = (b.x1 - b.x0) / L, uy = (b.y1 - b.y0) / L, k = (h.x - b.x0) * ux + (h.y - b.y0) * uy, past = Math.max(0, -k, k - L), off = Math.abs((h.y - b.y0) * ux - (h.x - b.x0) * uy); return Math.max(off / (h.size * 0.18), past / (h.size * 0.5)); };
 /** Which end the hand is at: 0 or 1. Null when it is not held most of the time, or in the middle. */
@@ -50,16 +70,18 @@ export const heldBy = (l: { b: Bar; h: Hand[] }[]): 0 | 1 | null => {
   let n = 0; const at = [0, 0]; for (const { b, h } of l) { const q = h.filter((x) => handAt(b, x) < 1).sort((p, r) => handAt(b, p) - handAt(b, r))[0]; if (!q) continue; n++; const u = ((q.x - b.x0) * (b.x1 - b.x0) + (q.y - b.y0) * (b.y1 - b.y0)) / len(b) ** 2; if (u < 0.35) at[0]++; if (u > 0.65) at[1]++; }
   return n < l.length * 0.2 || Math.max(...at) < n * 0.6 ? null : at[0] > at[1] ? 0 : 1;
 };
+/** How well each line of a look lies in a hand: 1 in it, 0 too far for that. */
+export const gripped = (l: Look, h: Hand[]): Look => (h.length ? { ...l, grip: l.bars.map((b) => Math.max(0, Math.min(1, 1.5 - Math.min(...h.map((x) => handAt(b, x)))))) } : l);
 /** The hands at a picture between two that were looked at, at most `step` apart. */
 export const gripsAt = (m: Map<number, Hand[]>, i: number, step: number): Hand[] => {
   let a = i, b = i; while (a > i - step && !m.has(a)) a--; while (b < i + step && !m.has(b)) b++; const p = m.get(a), q = m.get(b); if (!p || !q || a === b) return p ?? q ?? []; const u = (i - a) / (b - a);
-  return p.flatMap((h) => { const o = q.reduce<Hand | null>((s, x) => (!s || Math.hypot(x.x - h.x, x.y - h.y) < Math.hypot(s.x - h.x, s.y - h.y) ? x : s), null); return o ? [{ x: h.x + (o.x - h.x) * u, y: h.y + (o.y - h.y) * u, size: h.size + (o.size - h.size) * u }] : [h]; });
+  return p.flatMap((h) => { const o = q.reduce<Hand | null>((s, x) => (!s || Math.hypot(x.x - h.x, x.y - h.y) < Math.hypot(s.x - h.x, s.y - h.y) ? x : s), null); return o ? [{ x: h.x + (o.x - h.x) * u, y: h.y + (o.y - h.y) * u, size: h.size + (o.size - h.size) * u, way: u < 0.5 ? h.way : o.way }] : [h]; });
 };
 /** Where a bar, drawn on, leaves the frame around it. */
 export const rim = (b: Bar, box: Box, last: boolean): [number, number] => { const x = (b.x0 + b.x1) / 2, y = (b.y0 + b.y1) / 2, s = last ? 1 : -1, ux = (b.x1 - b.x0) * s, uy = (b.y1 - b.y0) * s, to = (o: number, d: number, lo: number, hi: number) => (Math.abs(d) < 1e-6 ? Infinity : ((d > 0 ? hi : lo) - o) / d), k = Math.max(0.5, Math.min(to(x, ux, box[0], box[2]), to(y, uy, box[1], box[3]))); return [x + ux * k, y + uy * k]; };
 export const withEnd = (b: Bar, last: boolean, [x, y]: [number, number]): Bar => (last ? { ...b, x1: x, y1: y } : { ...b, x0: x, y0: y });
 export const holdOf = (s: Strip, len: number, hands: Hand[]): Hold | null => {
-  let best: (Hold & { off: number }) | null = null; for (const h of hands) { const k = (h.x - s.x) * s.ux + (h.y - s.y) * s.uy, off = Math.abs((h.y - s.y) * s.ux - (h.x - s.x) * s.uy); if (off < h.size * 0.18 && k > -len * 0.6 && k < OUT * CELL && (!best || off < best.off)) best = { k, size: h.size, off }; } return best;
+  let best: (Hold & { off: number }) | null = null; for (const h of hands) { const k = (h.x - s.x) * s.ux + (h.y - s.y) * s.uy, off = Math.abs((h.y - s.y) * s.ux - (h.x - s.x) * s.uy); if (off < h.size * 0.18 && k > -len * 0.6 && k < OUT * CELL && (!best || off < best.off)) best = { k, size: h.size, off, ...(h.way === undefined ? {} : { arm: Math.cos(h.way) * s.ux + Math.sin(h.way) * s.uy }) }; } return best;
 };
 /**
  * The end near the hand that holds it. An elbow or a sleeve covers a stretch, and above the hand it goes on: a piece beyond
@@ -67,19 +89,37 @@ export const holdOf = (s: Strip, len: number, hands: Hand[]): Hold | null => {
  * so the best way of the end through all of them is chosen. `pace`: seconds from one to the next. `mark`: where the frame
  * that was drawn ends, in the first one.
  */
-export const heldEnd = (l: ({ s: Strip; hold: Hold | null } | null)[], pace: number, mark?: [number, number]): ([number, number] | null)[] => {
+export const heldEnd = (l: ({ s: Strip; hold: Hold | null } | null)[], pace: number, mark?: [number, number], o = { under: 0.4, over: 0.2, lo: 0.06, hi: 0.12, arm: 0.7, on: 0, sleeve: 0.5, blind: 3 }): ([number, number] | null)[] => {
   const N = IN + OUT + 1, w = Math.min(1, pace * 15), out: ([number, number] | null)[] = l.map(() => null), at = (s: Strip, n: number): [number, number] => { const k = (n - IN) * CELL, o = s.side[n]; return [s.x + s.ux * k - s.uy * o, s.y + s.uy * k + s.ux * o]; };
+  const few = Math.round(0.5 / pace), held = (i: number) => l.slice(Math.max(0, i - few), i + few + 1).some((q) => q?.hold); // a hand that is not seen for a moment is still there
   let cost: number[] | null = null, was: [number, number][] = [], ago = 0; const back: { i: number; from: Uint8Array }[] = [];
   for (const [i, q] of l.entries()) {
     ago += pace; if (!q) continue; const { s, hold } = q, here = Array.from({ length: N }, (_, n) => at(s, n)), now: number[] = [], from = new Uint8Array(N), dt = Math.max(1, ago * 15); let on = 0, gap = -9;
     for (let n = 0; n < N; n++) {
       const k = (n - IN) * CELL, a = Math.max(on, gap) + s.is[n] - 0.35, g = Math.max(on - 1.5, gap - 0.04); on = Math.max(-6, a); gap = g; let v = on;
-      if (k > 0 && !(hold && hold.k > -10 && hold.k < k + 8)) v = -20; if (hold && k > hold.k + hold.size * 0.22) v -= 6; if (!i && mark) v -= Math.min(10, Math.max(0, Math.hypot(here[n][0] - mark[0], here[n][1] - mark[1]) - 8) * 0.3);
+      if (k > 0 && !hold) v = held(i) ? on - o.blind : -20; else if (k > 0 && !(hold!.k > -10 && hold!.k < k + 8)) v = -20; if (hold) { const arm = (hold.arm ?? 0) > o.arm, hi = hold.k + hold.size * (arm ? o.on : o.hi); v -= (k > hold.k + hold.size * 0.22 ? 6 : 0) + (o.under * Math.max(0, hold.k - hold.size * o.lo - k) + (arm ? o.sleeve : o.over) * Math.max(0, k - hi)) / CELL; } if (!i && mark) v -= Math.min(10, Math.max(0, Math.hypot(here[n][0] - mark[0], here[n][1] - mark[1]) - 8) * 0.3);
       let b = 0; if (cost) { b = Infinity; for (let m = 0; m < N; m++) { const c = cost[m] + Math.min(10, 0.12 * Math.max(0, Math.hypot(here[n][0] - was[m][0], here[n][1] - was[m][1]) - 5 * dt)) / Math.sqrt(dt); if (c < b) { b = c; from[n] = m; } } } now.push(b - v * w);
     }
     cost = now; was = here; ago = 0; back.push({ i, from });
   }
   if (!cost) return out; let n = cost.indexOf(Math.min(...cost)); for (let j = back.length - 1; j >= 0; j--) { const { i, from } = back[j]; out[i] = at(l[i]!.s, n); n = from[n]; } return out;
+};
+
+/** The other end, that no hand is near: grass and shade cover it for moments and look like more of it, so it is chosen through all pictures too, but no gap is bridged. */
+export const freeEnd = (l: (Strip | null)[], pace: number, mark?: [number, number], o = { mid: 0.6, move: 0.12, free: 5 }): ([number, number] | null)[] => {
+  const N = IN + OUT + 1, w = Math.min(1, pace * 15), out: ([number, number] | null)[] = l.map(() => null), at = (s: Strip, n: number): [number, number] => { const k = (n - IN) * CELL, d = s.side[n]; return [s.x + s.ux * k - s.uy * d, s.y + s.uy * k + s.ux * d]; };
+  // How much its own cells look like it, and how much the ground far beyond the end does, over the whole clip: the line is drawn between the two.
+  const mean = (q: (Strip | null)[], from: number, to: number) => { let a = 0, c = 0; for (const s of q) if (s) for (let n = from; n < to; n++) { a += s.is[n]; c++; } return c ? a / c : 0; }, inner = mean(l, IN - 20, IN - 6), floor = Math.min(inner * 0.8, mean(l, N - 25, N));
+  let cost: number[] | null = null, was: [number, number][] = [], ago = 0; const back: { i: number; from: Uint8Array }[] = [];
+  for (const [i, s] of l.entries()) {
+    ago += pace; if (!s) continue; const here = Array.from({ length: N }, (_, n) => at(s, n)), now: number[] = [], from = new Uint8Array(N), dt = Math.max(1, ago * 15); let on = 0; const level = floor + o.mid * (inner - floor);
+    for (let n = 0; n < N; n++) {
+      on += s.is[n] - level; let v = on; if (!i && mark) v -= Math.min(10, Math.max(0, Math.hypot(here[n][0] - mark[0], here[n][1] - mark[1]) - 8) * 0.3);
+      let b = 0; if (cost) { b = Infinity; for (let m = 0; m < N; m++) { const c = cost[m] + Math.min(10, o.move * Math.max(0, Math.hypot(here[n][0] - was[m][0], here[n][1] - was[m][1]) - o.free * dt)) / Math.sqrt(dt); if (c < b) { b = c; from[n] = m; } } } now.push(b - v * w);
+    }
+    cost = now; was = here; ago = 0; back.push({ i, from });
+  }
+  if (!cost) return out; let n = cost.indexOf(Math.min(...cost)); for (let j = back.length - 1; j >= 0; j--) { const { i, from } = back[j]; out[i] = at(l[i]!, n); n = from[n]; } return out;
 };
 
 /** The three places that things can hold on to: all of it, and its two ends. */

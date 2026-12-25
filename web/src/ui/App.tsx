@@ -22,6 +22,7 @@ import { CopyEdit } from './copy/CopyEdit.tsx';
 import { ImportCard, watchPicking } from './importing.tsx';
 import { Home } from './home/Home.tsx';
 import { Podcast } from './podcast/Podcast.tsx';
+import { Intro } from './podcast/Intro.tsx';
 import { ExportDialog, SizeMenu } from './home/ExportDialog.tsx';
 import { ProjectMenu } from './home/ProjectMenu.tsx';
 import { EditSheets } from './edit/Sheets.tsx';
@@ -113,5 +114,5 @@ export const App = () => {
   useKeys();
   useEffect(() => { void startStorage(); watchPicking(); }, []);
   if (fatal) return <div className="fatal"><Icon n="info" s={34} /><h1>Epic Cut can't start here</h1><p>{fatal}</p></div>;
-  return <>{view === 'home' ? <Home /> : space ? <SpaceWindow /> : phone ? <Phone /> : <Desktop />}{view === 'editor' && <EditSheets />}{exp && <ExportDialog />}<CopyEdit /><Podcast /><ImportCard /><Toasts /></>;
+  return <>{view === 'home' ? <Home /> : space ? <SpaceWindow /> : phone ? <Phone /> : <Desktop />}{view === 'editor' && <EditSheets />}{exp && <ExportDialog />}<CopyEdit /><Podcast /><Intro /><ImportCard /><Toasts /></>;
 };

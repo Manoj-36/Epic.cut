@@ -4,7 +4,7 @@ import { clamp, findClip } from '../../core/model.ts';
 import { type How, NONE, POOR, ZOOM, isSharp, sharpest, sharpness } from '../../core/framing.ts';
 import { Btn, Chips, Slider } from '../kit.tsx';
 import { get, useStore } from '../store.ts';
-import { aimAt, allCuts, auto, cancel, done, framing, put, stop, useFraming } from './framing.ts';
+import { aimAt, allCuts, auto, cancel, done, framing, put, stop, tenth, useFraming } from './framing.ts';
 import './framing.css';
 
 const HOW: { id: How; name: string }[] = [{ id: 'short', name: 'One second' }, { id: 'on', name: 'From here on' }, { id: 'clip', name: 'Whole clip' }];
@@ -38,19 +38,19 @@ export const FramingStage = ({ host }: { host: RefObject<HTMLDivElement | null> 
 
 const Detail = () => {
   const { id, spot, zoom, how } = useFraming((s) => s), p = useStore((s) => s.project), c = findClip(p, id)?.clip; if (!c) return null;
-  const k = sharpness(p, c, zoom), sharp = isSharp(p, c, zoom), best = sharpest(p, c), small = best < ZOOM[0], most = times(Math.min(ZOOM[1], Math.floor(best * 10 + 0.01) / 10));
-  if (!spot) return <div className="fr-bar"><p>Tap the thing to show from close by.</p><div className="fr-row"><span className="grow" /><Btn onClick={cancel}>Cancel</Btn></div></div>;
+  const k = sharpness(p, c, zoom), sharp = isSharp(p, c, zoom), best = sharpest(p, c), small = best < ZOOM[0], most = tenth(Math.min(ZOOM[1], best));
+  if (!spot) return <div className="fr-bar"><p>Tap what you want to show from close up.</p><div className="fr-row"><span className="grow" /><Btn onClick={cancel}>Cancel</Btn></div></div>;
   return (
     <div className="fr-bar">
-      <Slider label="How close" value={zoom} min={ZOOM[0]} max={ZOOM[1]} step={0.05} fmt={times} parse={parseFloat} onChange={(v) => put({ zoom: v })} />
-      <p className={sharp ? '' : 'fr-warn'} role="status">{sharp ? `Sharp. This ${c.kind === 'image' ? 'picture' : 'video'} stays sharp up to ${most}. Drag to move it.` : small ? 'This video is too small for a sharp close-up.' : `${k < POOR ? 'This will look blurred' : 'This will look a little soft'}. Up to ${most} stays sharp.`}</p>
-      {!sharp && !small && <div className="fr-row"><Btn onClick={() => put({ zoom: best })}>As close as stays sharp</Btn></div>}
+      <Slider label="How close" value={zoom} min={ZOOM[0]} max={ZOOM[1]} step={0.1} fmt={times} parse={parseFloat} onChange={(v) => put({ zoom: v })} />
+      <p className={sharp ? '' : 'fr-warn'} role="status">{sharp ? `Sharp. This ${c.kind === 'image' ? 'picture' : 'video'} stays sharp up to ${times(most)}. Drag to move it.` : small ? 'This video is too small for a sharp close-up.' : `${k < POOR ? 'This will look blurred' : 'This will look a little soft'}. Up to ${times(most)} stays sharp.`}</p>
+      {!sharp && !small && <div className="fr-row"><Btn onClick={() => put({ zoom: most })}>As close as stays sharp</Btn></div>}
       {c.kind === 'video' && <Chips items={HOW} value={how} onChange={(v) => put({ how: v })} />}
       <div className="fr-row"><Btn icon="back" onClick={() => put({ spot: null })}>Other place</Btn><span className="grow" /><Btn onClick={cancel}>Cancel</Btn><Btn kind="primary" onClick={done}>Done</Btn></div>
     </div>
   );
 };
-const WHAT: { id: 'one' | 'run'; name: string }[] = [{ id: 'one', name: 'This cut' }, { id: 'run', name: 'Whole run' }];
+const WHAT: { id: 'one' | 'run'; name: string }[] = [{ id: 'one', name: 'This cut' }, { id: 'run', name: 'Several shots' }];
 const Run = () => {
   const { row, n, at, busy } = useFraming((s) => s);
   return (
@@ -66,7 +66,7 @@ const Match = () => {
   return (
     <div className="fr-bar">
       {row.length > 2 && !busy && <Chips items={WHAT} value={whole ? 'run' : 'one'} onChange={(v) => put({ whole: v === 'run' })} />}
-      {whole ? <Run /> : <><p role="status">{edge ? 'An edge may show. Make it a little larger to cover it.' : 'Drag the next shot until both subjects lie on each other.'}</p>
+      {whole ? <Run /> : <><p role="status">{edge ? 'An edge may show. Make it a little larger to cover it.' : 'Drag the next shot until it lines up with the one before.'}</p>
       <div className="fr-two"><Slider label="Next shot size" value={shift.k} min={0.5} max={3} step={0.01} reset={1} fmt={(v) => `${Math.round(v * 100)}%`} parse={(v) => parseFloat(v) / 100} onChange={(k) => put({ shift: { k, x: (shift.x * k) / shift.k, y: (shift.y * k) / shift.k } })} />
         <Slider label="Shot before" value={veil} min={0} max={1} step={0.01} reset={0.5} onChange={(v) => put({ veil: v })} /></div>
       <div className="fr-row"><Btn icon="wand" disabled={busy} onClick={() => void auto()}>{busy ? 'Looking…' : 'Find person'}</Btn><Btn icon="undo" title="Back to how it was" onClick={() => put({ shift: NONE })} /><span className="grow" /><Btn onClick={cancel}>Cancel</Btn><Btn kind="primary" onClick={done}>Done</Btn></div></>}

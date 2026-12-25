@@ -21,10 +21,10 @@ import { Cutout } from './lib/cutout.js';
 import { Close, type Stretch, type View, Reader, plan } from './reader.ts';
 import { PointTracker, betterSpot, gripOf } from './point.ts';
 import { followThing, frameTaps, shapeOf } from './thing.ts';
-import { type Hand as Grip, between, calm, gripsAt, guide, handAt, heldBy, heldEnd, holdOf, look, place as exact, rim, spotsOf, stickAt, withEnd } from './stick.ts';
-import { type Bar, type Look, strip } from './bar.ts';
+import { type Hand as Grip, type Hold, between, calm, freeEnd, gripped, gripsAt, guide, handAt, heldBy, heldEnd, holdOf, look, place as exact, rim, spotsOf, stickAt, tipAt, withEnd } from './stick.ts';
+import { type Bar, type Look, type Pic, type Strip, strip } from './bar.ts';
 import { bodySpots, faceSpots, steady } from './spots.ts';
-import { HANDS, Ride, boneAt, boneOf } from './ride.ts';
+import { HANDS, Ride, boneAt, boneOf, skin } from './ride.ts';
 declare const self: DedicatedWorkerGlobalScope;
 
 const post = (m: FromTrack) => self.postMessage(m);
@@ -108,6 +108,34 @@ const track = async (m: Extract<ToTrack, { type: 'track' }>): Promise<{ found: F
   const add = (shot: number, from: number, parts: Record<string, (Spot | null)[]>) => { for (const k in parts) parts[k] = edges(steady(parts[k])); people.push({ shot, from, parts }); };
   const scaled = (q: Spot, k: number): Spot => [q[0] / k, q[1] / k, q[2] / k, q[3] / k, q[4]];
 
+  const long = Math.max(m.from.info.width, m.from.info.height);
+  /** The person that something belongs to: of those in the picture the one with the smallest `far`, under 1. The tracker stays with that one. */
+  const whose = async (b: BodyTracker, p: Frame, far: (y: Body) => number): Promise<Body | null> => {
+    let best: Body | null = null, off = 1, roi = b.roi; for (const d of (await b.find(p)).slice(0, 4)) { b.reset(); b.roi = d.roi; let y = await b.next(p, { dt, smooth: false }); y = (await b.next(p, { dt, smooth: false })) ?? y; const f = y ? far(y) : 1; if (f < off) { off = f; best = y; roi = b.roi; } } b.roi = roi; return best;
+  };
+  // A stick is only a few cells wide in an outline, and lost easily; but it is straight, and is looked for as that.
+  // `start` finds it in the first picture, `rimOf` says where the marked end is there. `strong`: with the better body model.
+  const thin = async (q: { i: number; box: Box }, end: number, start: (p: Pic, k: number) => Bar | null, rimOf: (b: Bar, last: boolean, k: number) => [number, number] | undefined, strong: boolean, l: (Spot | null)[], upper: (Spot | null)[], lower: (Spot | null)[], a: number): Promise<boolean> => {
+    const pace = dt / m.effort.every, every = Math.max(m.effort.every, Math.round(0.1 / pace)), side = Math.min(long, 854), up = end >= q.i, n = Math.abs(end - q.i) + 1, no = (i: number) => (up ? q.i + i : q.i - i), use = (l: number[]) => new Reader(v, { t: s.t, use: [...l].sort((x, y) => x - y) }, side), steps = Array.from({ length: n }, (_, i) => i);
+    const pic = (p: Frame) => ({ w: p.width, h: p.height, d: p.data }), run = (r: Reader) => (up ? r.forward(q.i, end) : r.backward(end, q.i)); let first: Bar | null = null; const looks: Look[] = [];
+    const r1 = use(steps.filter((i) => i % every === 0 || i === n - 1).map(no));
+    const body = await wristTool(strong, m.id).catch(() => null), hands = new Map<number, Grip[]>(); let owner = false;
+    for await (const p of run(r1)) {
+      if (!first) { first = start(pic(p), r1.k); if (!first) return false; looks.push({ i: p.i, bars: [first] }); total += Math.ceil(n / every); } else looks.push(look(pic(p), first, p.i));
+      const f = first, y = !body ? null : p.i === q.i ? await whose(body, p, (y) => Math.min(...handsOf(y).map((h) => handAt(f, h)))) : owner ? await body.next(p, { dt: every * pace, smooth: false }) : null; if (y) { owner = true; hands.set(p.i, handsOf(y)); } tick();
+    }
+    if (!first) return false; const g = guide(first, looks.map((x) => gripped(x, hands.get(x.i) ?? [])), r1.w, pace), got: (Bar | null)[] = new Array(n).fill(null), near = steps.filter((i) => i % m.effort.every === 0 || i === n - 1);
+    // The end near the hand that holds it is looked for beyond the arm.
+    const held = heldBy(looks.flatMap(({ i }) => { const b = g(i)?.at, h = hands.get(i); return b && h ? [{ b, h }] : []; })), strips: ({ s: Strip; hold: Hold | null } | null)[][] = [[], []];
+    for await (const p of run(use(near.map(no)))) {
+      const w = g(p.i), b = w && (exact(pic(p), w, first.thick) ?? (w.room <= 6 ? w.at : null)); if (b) got[Math.abs(p.i - q.i)] = b;
+      for (const n of [0, 1]) { const s = b && strip(pic(p), b, !!n); strips[n].push(s && b ? { s, hold: held === n ? holdOf(s, Math.hypot(b.x1 - b.x0, b.y1 - b.y0), gripsAt(hands, p.i, every)) : null } : null); } tick();
+    }
+    for (const n of [0, 1]) { const mark = rimOf(first, !!n, r1.k), way = m.effort.every * pace, l = held === n ? heldEnd(strips[n], way, mark) : freeEnd(strips[n].map((x) => x && x.s), way, mark); for (const [j, e] of l.entries()) { const b = got[near[j]]; if (b && e) got[near[j]] = withEnd(b, !!n, e); } }
+    for (let k = 1; k < near.length; k++) { const x = got[near[k - 1]], y = got[near[k]]; if (x && y) for (let i = near[k - 1] + 1; i < near[k]; i++) got[i] = between(x, y, (i - near[k - 1]) / (near[k] - near[k - 1])); }
+    const o = spotsOf(calm(got, Math.max(2, Math.round(0.17 / pace))), first, r1.k, q.box); for (let i = 0; i < n; i++) { const j = no(i) - a; l[j] = o.object[i]; upper[j] = o.upper[i]; lower[j] = o.lower[i]; } return true;
+  };
+
   if (m.what === 'face') {
     const f = await tool('face', m.id), r = new Reader(v, s, m.effort.side);
     for (let k = 0; k < shots.length; k++) {
@@ -151,55 +179,44 @@ const track = async (m: Extract<ToTrack, { type: 'track' }>): Promise<{ found: F
     if (!marks.length) throw new Error('Point at a spot first.');
     const { width: W, height: H } = m.from.info, S = Math.min(W, H), r = new Reader(v, s, sideFor(W, H, m.effort.side)), z = S * 0.1; let pair = false;
     const spots = (q: (typeof marks)[0]): [number, number][] => [[(q.box[0] + q.box[2]) / 2, (q.box[1] + q.box[3]) / 2], ...(q.two ? [q.two] : [])];
+    // The end of a stick has nothing to hold on to: the ground behind it changes all the time. The whole stick is followed instead.
+    const ends = async (q: (typeof marks)[0], a: number, e: number, at: [number, number][], out: ({ x: number; y: number; k: number; turn: number } | null)[][]): Promise<boolean[]> => { const held = at.map(() => false); // for each spot: is it followed with its stick?
+      const other: { l: (Spot | null)[]; x: number; y: number }[] = []; // the other end of the one followed first
+      for (const [j, [x, y]] of at.entries()) {
+        let l: (Spot | null)[] | null = other.find((f) => Math.hypot(f.x - x, f.y - y) < S * 0.06)?.l ?? null;
+        if (!l) {
+          const none = () => new Array<Spot | null>(e - a + 1).fill(null), upper = none(), lower = none(); let up: boolean | null = null, tip: ReturnType<typeof tipAt> = null;
+          const start = (p: Pic, k: number) => { tip ??= tipAt(p, x * k, y * k); if (!tip) return null; const b = tip.bar; up = tip.last !== b.y0 <= b.y1; other[0] = { l: up ? lower : upper, x: (tip.last ? b.x0 : b.x1) / k, y: (tip.last ? b.y0 : b.y1) / k }; return b; }, rimOf = (_: Bar, last: boolean, k: number): [number, number] | undefined => (tip?.last === last ? [x * k, y * k] : undefined);
+          if (!await thin(q, e, start, rimOf, true, none(), upper, lower, a) || (q.i > a && !await thin(q, a, start, rimOf, true, none(), upper, lower, a))) continue; l = up ? upper : lower;
+        }
+        const here = l[q.i - a]; if (!here || Math.hypot(here[0] - x, here[1] - y) > S * 0.08 || l.filter(Boolean).length < l.length * 0.4) continue; held[j] = true; out[j].splice(0, l.length, ...l.map((s) => s && { x: s[0], y: s[1], k: 1, turn: s[4] }));
+      }
+      return held;
+    };
     total = shots.reduce((n, a, k) => n + (inShot(k).length ? s.use.filter((i) => i >= a && i <= last(k)).length : 0), 0);
     for (let k = 0; k < shots.length; k++) {
       const here = inShot(k), a = shots[k], e = last(k); if (!here.length) continue; const n = Math.max(...here.map((q) => spots(q).length)), l: ({ x: number; y: number; k: number; turn: number } | null)[][] = Array.from({ length: n }, () => new Array(e - a + 1).fill(null)); if (n > 1) pair = true;
-      const go = async (from: number, to: number) => {
+      const go = async (from: number, to: number, held: boolean[] = []) => {
         const all: PointTracker[] = [];
         for await (const p of to >= from ? r.forward(from, to) : r.backward(to, from)) {
           const pic = { w: p.width, h: p.height, d: p.data }, fix = here.find((q) => q.i === p.i);
-          for (let j = 0; j < n; j++) { const at = fix && spots(fix)[j]; if (at) { const x = at[0] * r.k, y = at[1] * r.k; if (all[j]) all[j].again(pic, x, y); else (all[j] = new PointTracker()).start(pic, x, y); l[j][p.i - a] = { x: at[0], y: at[1], k: 1, turn: 0 }; } else if (all[j]) { const q = all[j].next(pic); l[j][p.i - a] = q.sure ? { x: q.x / r.k, y: q.y / r.k, k: q.k, turn: q.turn } : null; } }
+          for (let j = 0; j < n; j++) { if (held[j]) continue; const at = fix && spots(fix)[j]; if (at) { const x = at[0] * r.k, y = at[1] * r.k; if (all[j]) all[j].again(pic, x, y); else (all[j] = new PointTracker()).start(pic, x, y); l[j][p.i - a] = { x: at[0], y: at[1], k: 1, turn: 0 }; } else if (all[j]) { const q = all[j].next(pic); l[j][p.i - a] = q.sure ? { x: q.x / r.k, y: q.y / r.k, k: q.k, turn: q.turn } : null; } }
           if (p.i !== from || to >= from) tick();
         }
       };
-      await go(here[0].i, e); if (here[0].i > a) await go(here[0].i, a);
+      const held = here.length > 1 || m.effort.side < 480 ? [] : await ends(here[0], a, e, spots(here[0]), l);
+      if (l.some((_, j) => !held[j])) { total = Math.max(total, done + s.use.filter((i) => i >= a && i <= e).length); await go(here[0].i, e, held); if (here[0].i > a) await go(here[0].i, a, held); }
       add(k, a, { point: l[0].map((p, i): Spot | null => { if (!p) return null; const q = n > 1 ? l[1][i] : null; if (n > 1 && !q) return null; if (!q) return [p.x, p.y, z * p.k, z * p.k, p.turn]; const d = Math.max(4, Math.hypot(q.x - p.x, q.y - p.y)); return [(p.x + q.x) / 2, (p.y + q.y) / 2, d, d, Math.atan2(q.y - p.y, q.x - p.x)]; }) });
     }
     return { found: { what: m.what, t: s.t, shots, people, crowds, weak, ...(pair ? { pair } : {}) }, ms: done > n0 + 3 && t0 ? (performance.now() - t0) / (done - n0) : 0 };
   } else {
-    const o = await tool('object', m.id), size = marks.map((q) => Math.sqrt((q.box[2] - q.box[0]) * (q.box[3] - q.box[1]))), long = Math.max(m.from.info.width, m.from.info.height);
+    const o = await tool('object', m.id), size = marks.map((q) => Math.sqrt((q.box[2] - q.box[0]) * (q.box[3] - q.box[1])));
     if (!marks.length) throw new Error('Mark the object first.');
     // The network sees the object about 64 pixels large. A copy in which it is a little larger than that loses nothing.
     const r = new Reader(v, s, Math.min(1280, Math.max(256, (long * 88) / Math.min(...size))));
     const { width: W, height: H } = m.from.info, near = Math.round(Math.min(960, Math.max(256, (long * 88) / Math.min(...size)))), step = Math.max(1, Math.round(1 / (m.effort.looks || 1) / (dt / m.effort.every)));
     // The outline model is a large file. Without it, or on a device that cannot run it, the light tracker does the work alone.
     let fine: Cutter | null = null; if (m.effort.looks) try { const p = await picture(m.from, s.t[marks[0].i]), n = await cutter(512, m.id); await chooseChip(n, () => p.v.grab([0, 0, W, H], n.k.size), m.id); work = null; fine = new Cutter(n.k, W, H); fine.fine = 96; } catch (e) { console.info('follow: without the outline model:', String(e).slice(0, 200)); }
-    // A stick is only a few cells wide in an outline, and lost easily; but it is straight, and is looked for as that.
-    const thin = async (q: { i: number; box: Box }, end: number, mark: Marked, l: (Spot | null)[], upper: (Spot | null)[], lower: (Spot | null)[], a: number): Promise<boolean> => {
-      const shape = shapeOf(mark.grid); if (!shape || shape.long < 7) return false;
-      const pace = dt / m.effort.every, every = Math.max(m.effort.every, Math.round(0.1 / pace)), side = Math.min(long, 854), up = end >= q.i, n = Math.abs(end - q.i) + 1, no = (i: number) => (up ? q.i + i : q.i - i), use = (l: number[]) => new Reader(v, { t: s.t, use: [...l].sort((x, y) => x - y) }, side), steps = Array.from({ length: n }, (_, i) => i);
-      const pic = (p: Frame) => ({ w: p.width, h: p.height, d: p.data }), run = (r: Reader) => (up ? r.forward(q.i, end) : r.backward(end, q.i)); let first: Bar | null = null; const looks: Look[] = [];
-      const r1 = use(steps.filter((i) => i % every === 0 || i === n - 1).map(no)), at = ([x, y]: [number, number]): [number, number] => [x * r1.k, y * r1.k];
-      const body = await wristTool(m.effort.side >= 720, m.id).catch(() => null), hands = new Map<number, Grip[]>(); let owner = false;
-      for await (const p of run(r1)) {
-        if (!first) { first = stickAt(pic(p), at(shape.tips[0]), at(shape.tips[1])); if (!first) return false; looks.push({ i: p.i, bars: [first] }); total += Math.ceil(n / every); } else looks.push(look(pic(p), first, p.i));
-        const f = first, y = !body ? null : p.i === q.i ? await whose(body, p, (y) => Math.min(...handsOf(y).map((h) => handAt(f, h)))) : owner ? await body.next(p, { dt: every * pace, smooth: false }) : null; if (y) { owner = true; hands.set(p.i, handsOf(y)); } tick();
-      }
-      if (!first) return false; const g = guide(first, looks, r1.w, pace), got: (Bar | null)[] = new Array(n).fill(null), near = steps.filter((i) => i % m.effort.every === 0 || i === n - 1);
-      // The end near the hand that holds it is looked for beyond the arm.
-      const held = heldBy(looks.flatMap(({ i }) => { const b = g(i)?.at, h = hands.get(i); return b && h ? [{ b, h }] : []; })), strips: Parameters<typeof heldEnd>[0] = [];
-      for await (const p of run(use(near.map(no)))) {
-        const w = g(p.i), b = w && (exact(pic(p), w, first.thick) ?? (w.room <= 6 ? w.at : null)); if (b) got[Math.abs(p.i - q.i)] = b;
-        if (held !== null) { const s = b && strip(pic(p), b, held === 1); strips.push(s && b ? { s, hold: holdOf(s, Math.hypot(b.x1 - b.x0, b.y1 - b.y0), gripsAt(hands, p.i, every)) } : null); } tick();
-      }
-      if (held !== null) for (const [j, e] of heldEnd(strips, m.effort.every * pace, rim(first, q.box.map((x) => x * r1.k) as Box, held === 1)).entries()) { const b = got[near[j]]; if (b && e) got[near[j]] = withEnd(b, held === 1, e); }
-      for (let k = 1; k < near.length; k++) { const x = got[near[k - 1]], y = got[near[k]]; if (x && y) for (let i = near[k - 1] + 1; i < near[k]; i++) got[i] = between(x, y, (i - near[k - 1]) / (near[k] - near[k - 1])); }
-      const o = spotsOf(calm(got, Math.max(2, Math.round(0.17 / pace))), first, r1.k, q.box); for (let i = 0; i < n; i++) { const j = no(i) - a; l[j] = o.object[i]; upper[j] = o.upper[i]; lower[j] = o.lower[i]; } return true;
-    };
-    /** The person that something belongs to: of those in the picture the one with the smallest `far`, under 1. The tracker stays with that one. */
-    const whose = async (b: BodyTracker, p: Frame, far: (y: Body) => number): Promise<Body | null> => {
-      let best: Body | null = null, off = 1, roi = b.roi; for (const d of (await b.find(p)).slice(0, 4)) { b.reset(); b.roi = d.roi; let y = await b.next(p, { dt, smooth: false }); y = (await b.next(p, { dt, smooth: false })) ?? y; const f = y ? far(y) : 1; if (f < off) { off = f; best = y; roi = b.roi; } } b.roi = roi; return best;
-    };
     // Is it on a person? Then its bone is followed too, from the mark to `end`.
     const rider = async (q: { i: number; box: Box }, end: number): Promise<Ride | null> => {
       let b: BodyTracker; try { b = await wristTool(m.effort.side >= 720, m.id); } catch { return null; }
@@ -211,11 +228,31 @@ const track = async (m: Extract<ToTrack, { type: 'track' }>): Promise<{ found: F
       }
       return ride;
     };
+    /** Is the marked thing a hand itself? Read where it is large enough for that, else by the colour of what the outline holds. */
+    const isHand = async (p: View, g: Grid, b: Box): Promise<boolean> => {
+      const x = (b[0] + b[2]) / 2, y = (b[1] + b[3]) / 2, z = Math.max(b[2] - b[0], b[3] - b[1]), S = 320, near = await (await tool('hands', m.id)).look({ data: p.grab([x - z * 1.5, y - z * 1.5, z * 3, z * 3], S), width: S, height: S });
+      if (near.length) return near.some((h) => { const [u, v] = boxOf(h.points); return Math.hypot(u - S / 2, v - S / 2) < S / 5; });
+      const d = p.grab(g.rect, g.n); return skin(d, (i) => { const u = g.rect[0] + (((i % g.n) + 0.5) / g.n) * g.rect[2], w = g.rect[1] + ((((i / g.n) | 0) + 0.5) / g.n) * g.rect[3]; return g.v[i] > 0.5 && u > b[0] && u < b[2] && w > b[1] && w < b[3]; }) > 0.4;
+    };
+    /** Where the marked hand is all through a shot, and how the frame that was drawn lies on it. Hands are looked for once a shot. */
+    let palms: { k: number; l: (Spot | null)[][] } | null = null;
+    const inHand = async (k: number, a: number, e: number, q: { i: number; box: Box }): Promise<{ at: (Spot | null)[]; dx: number; dy: number } | null> => {
+      if (palms?.k !== k) {
+        const h = await tool('hands', m.id), every = m.effort.side >= 720 ? 1 : 2, use = s.use.filter((i, n) => i >= a && i <= e && (n % every === 0 || i === q.i)), r = new Reader(v, { t: s.t, use }, 960), shot = new HandShot(h, async () => { const l = [await tool('body', m.id), await wristTool(true, m.id)]; for (const b of l) b.reset(); return l; }, e - a + 1);
+        for await (const p of r.forward(a, e)) { await shot.see(p, p.i - a, dt * every); tick(); } palms = { k, l: shot.done().map(({ parts }) => parts.hand.map((x) => x && scaled(x, r.k))) };
+      }
+      const x = (q.box[0] + q.box[2]) / 2, y = (q.box[1] + q.box[3]) / 2, z = Math.max(q.box[2] - q.box[0], q.box[3] - q.box[1]); let best: { at: (Spot | null)[]; dx: number; dy: number } | null = null, off = z;
+      for (const at of palms.l) for (let j = -3; j <= 3; j++) { const p = at[q.i - a + j]; if (p && Math.hypot(x - p[0], y - p[1]) + Math.abs(j) < off) { off = Math.hypot(x - p[0], y - p[1]) + Math.abs(j); best = { at, dx: x - p[0], dy: y - p[1] }; } }
+      if (best && Math.abs(best.dx) < (q.box[2] - q.box[0]) / 2 && Math.abs(best.dy) < (q.box[3] - q.box[1]) / 2) best.dx = best.dy = 0; // drawn around the hand: its middle counts. Drawn beside it, as around a watch: it keeps that distance
+      return best && best.at.filter(Boolean).length > best.at.length * 0.3 ? best : null;
+    };
     /** How much of an outline lies outside the frame that was drawn. */
     const beyond = (g: Grid, [x0, y0, x1, y1]: Box) => { let all = 0, out = 0; const dx = (x1 - x0) * 0.15, dy = (y1 - y0) * 0.15; for (let j = 0, i = 0; j < g.n; j++) for (let k = 0; k < g.n; k++, i++) { if (g.v[i] < 0.5) continue; all++; const x = g.rect[0] + ((k + 0.5) / g.n) * g.rect[2], y = g.rect[1] + ((j + 0.5) / g.n) * g.rect[3]; if (x < x0 - dx || x > x1 + dx || y < y0 - dy || y > y1 + dy) out++; } return all ? out / all : 0; };
     const outlined = async (c: Cutter, k: number, here: { i: number; box: Box }[], a: number, e: number) => {
       const none = () => new Array<Spot | null>(e - a + 1).fill(null), l = none(), upper = none(), lower = none(), src = new Close(v, s.t), put = (x: Map<number, Spot | null>) => { for (const [i, q] of x) if (q) l[i - a] = q; }; let place: Rect = [0, 0, W, H];
-      const go = async (q: { i: number; box: Box }, end: number, fresh: boolean) => { const p = await picture(m.from, s.t[q.i]), mark = await c.mark(p.v, `f${q.i}`, frameTaps(q.box), null); if (await thin(q, end, mark, l, upper, lower, a)) return; const ride = await rider(q, end);
+      const go = async (q: { i: number; box: Box }, end: number, fresh: boolean) => { const p = await picture(m.from, s.t[q.i]), mark = await c.mark(p.v, `f${q.i}`, frameTaps(q.box), null); const shape = shapeOf(mark.grid), at = ([x, y]: [number, number], z: number): [number, number] => [x * z, y * z]; if (shape && shape.long >= 7 && await thin(q, end, (p, z) => stickAt(p, at(shape.tips[0], z), at(shape.tips[1], z)), (b, last, z) => rim(b, q.box.map((x) => x * z) as Box, last), m.effort.side >= 720, l, upper, lower, a)) return; const ride = await rider(q, end);
+        // A bare hand: the outline runs over to the sleeve and what the hand holds. The hand finder knows better.
+        if (ride?.hand && await isHand(p.v, mark.grid, q.box)) { const h = await inHand(k, a, e, q); if (h) { let z = 1; for (let i = q.i; ; i += end > q.i ? 1 : -1) { const x = h.at[i - a]; z = (ride.spot(i)?.size ?? ride.spot(q.i)!.size * z) / ride.spot(q.i)!.size; if (x) l[i - a] = [x[0] + h.dx * z, x[1] + h.dy * z, (q.box[2] - q.box[0]) * z, (q.box[3] - q.box[1]) * z, 0]; if (i === end) break; } return; } }
         // A trunk or a thigh has no outline of its own: sooner or later all of the person is taken for it. Its bone alone says where it is.
         if (ride && (ride.whole || beyond(mark.grid, q.box) > 0.45)) { for (let i = q.i; ; i += end > q.i ? 1 : -1) { const x = ride.spot(i); if (x) l[i - a] = x.q; if (i === end) break; } return; }
         await mark.learn(); c.forget(); c.begin(mark, fresh); place = mark.crop; const tips = new Map<number, [Spot, Spot]>(); const went = await followThing({ ride, tips, cutter: c, light: o, views: end > q.i ? src.forward(q.i, end) : src.backward(end, q.i, () => place), mark, box: q.box, W, H, end, every: step, side: near, place: (r) => { place = r; }, tick }); ride?.fill(went, Math.round(1.5 / (dt / m.effort.every))); put(went); const t0 = tips.get(q.i), up = t0 && t0[0][1] > t0[1][1] ? 1 : 0; for (const [i, x] of tips) { upper[i - a] = x[up]; lower[i - a] = x[1 - up]; } };

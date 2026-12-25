@@ -10,13 +10,15 @@ export interface Heard { id: string; dur: number; peaks: ArrayLike<number> }
 /** `sure`: 0 not found, 1 without doubt. `off`: how far the last matches lay from the line, in ms (middle one). */
 export interface Placed extends Line { id: string; sure: number; off: number }
 
+const turns = new Map<number, { cs: Float64Array; sn: Float64Array }>();
+/** Cosines and sines of one round. The small ones are kept, because the same length is asked for hundreds of times. */
+const round = (len: number) => { let r = turns.get(len); if (r) return r; const h = len >> 1, step = (2 * Math.PI) / len; r = { cs: Float64Array.from({ length: h }, (_, i) => Math.cos(step * i)), sn: Float64Array.from({ length: h }, (_, i) => Math.sin(step * i)) }; if (len <= 32768) turns.set(len, r); return r; };
 export const fft = (re: Float64Array, im: Float64Array, back = false) => {
   const n = re.length;
   for (let i = 1, j = 0; i < n; i++) { let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
   for (let len = 2; len <= n; len <<= 1) {
-    const h = len >> 1, step = ((back ? 2 : -2) * Math.PI) / len, cs = new Float64Array(h), sn = new Float64Array(h);
-    for (let i = 0; i < h; i++) { cs[i] = Math.cos(step * i); sn[i] = Math.sin(step * i); }
-    for (let i = 0; i < n; i += len) for (let k = 0, a = i, b = i + h; k < h; k++, a++, b++) { const x = re[b] * cs[k] - im[b] * sn[k], y = re[b] * sn[k] + im[b] * cs[k]; re[b] = re[a] - x; im[b] = im[a] - y; re[a] += x; im[a] += y; }
+    const h = len >> 1, { cs, sn } = round(len), way = back ? 1 : -1;
+    for (let i = 0; i < n; i += len) for (let k = 0, a = i, b = i + h; k < h; k++, a++, b++) { const u = cs[k], v = sn[k] * way, x = re[b] * u - im[b] * v, y = re[b] * v + im[b] * u; re[b] = re[a] - x; im[b] = im[a] - y; re[a] += x; im[a] += y; }
   }
 };
 /** How well b fits a at every shift: out[s + b.length] is the sum of a[i + s] * b[i]. */

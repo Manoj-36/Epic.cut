@@ -11,6 +11,9 @@ import type { Kind } from './preview.worker.ts';
 import '../fx.css';
 
 export interface Item { id: string; name: string; group: string }
+/** Effects for people come first: they are what most look for. The rest stays in the order of the catalogue. */
+const FIRST = ['Eyes and face', 'Body', 'Clones'];
+export const inRow = (groups: string[]) => [...FIRST.filter((g) => groups.includes(g)), ...groups.filter((g) => !FIRST.includes(g))];
 const read = (k: string): string[] => { try { const v = JSON.parse(localStorage.getItem(k) ?? '[]'); return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []; } catch { return []; } };
 const write = (k: string, v: string[]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage is off: kept until the page closes */ } };
 const memory = new Map<string, string[]>();
@@ -43,12 +46,14 @@ export const Grid = ({ kind, items, value, onPick, none, bare, children }: { bar
   const from = useStore((s) => `${mainTrack(s.project).clips.map((c) => c.assetId).join()}|${s.sel.at(-1)}`);
   useEffect(() => { void takeSample(); }, [from]);
   const grid = useRef<HTMLDivElement>(null); useEffect(() => { if (value) grid.current?.querySelector('.tile.on')?.scrollIntoView({ block: phone ? 'center' : 'nearest' }); }, []);
-  const groups = useMemo(() => [...new Set(items.map((i) => i.group))], [items]), find = q.trim().toLowerCase();
+  // Recent joins the row with the first choice and would push the chosen group out of sight.
+  const row = useRef<HTMLDivElement>(null), again = recent.length > 0; useEffect(() => { row.current?.querySelector('.chips .on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, [group, again]);
+  const groups = useMemo(() => inRow([...new Set(items.map((i) => i.group))]), [items]), find = q.trim().toLowerCase();
   const list = find ? items.filter((i) => `${i.name} ${i.group} ${kind in ALSO ? ALSO[kind as 'effect' | 'transition'][i.id] ?? '' : ''}`.toLowerCase().includes(find)) : group === 'stars' || group === 'recent' ? (group === 'stars' ? stars : shown).map((s) => items.find((i) => i.id === s)).filter((i): i is Item => !!i) : group === 'all' ? items : items.filter((i) => i.group === group);
   return (
     <div className="fx">
       {box && <label className="fx-find"><Icon n="search" s={18} /><input type="search" autoFocus={looking} placeholder={`Search ${items.length} ${kind === 'effect' ? 'effects' : kind === 'filter' ? 'filters' : 'transitions'}`} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.stopPropagation()} aria-label="Search" />{looking && <Btn icon="close" title="Close search" onClick={() => { setLooking(false); setQ(''); }} />}</label>}
-      {!find && !(phone && looking) && <div className="fx-chips">{phone && <Btn icon="search" title="Search" onClick={() => setLooking(true)} />}<Chips value={group} onChange={(g) => { setGroup(g); setShown(recent); }} items={[{ id: 'all', name: 'All' }, { id: 'stars', name: 'Favourites' }, ...(recent.length ? [{ id: 'recent', name: 'Recent' }] : []), ...groups.map((g) => ({ id: g, name: g }))]} /></div>}
+      {!find && !(phone && looking) && <div className="fx-chips" ref={row}>{phone && <Btn icon="search" title="Search" onClick={() => setLooking(true)} />}<Chips value={group} onChange={(g) => { const b = grid.current?.closest('.sheet-body'), f = grid.current?.closest('.fx'); if (b && f) b.scrollTop += f.getBoundingClientRect().top - b.getBoundingClientRect().top; /* the new group from its top, with all the room there is */ setGroup(g); setShown(recent); }} items={[{ id: 'all', name: 'All' }, { id: 'stars', name: 'Favourites' }, ...(recent.length ? [{ id: 'recent', name: 'Recent' }] : []), ...groups.map((g) => ({ id: g, name: g }))]} /></div>}
       <div className="grid fx-grid" ref={grid}>
         {none && !find && group !== 'stars' && group !== 'recent' && <button type="button" className={`tile${value ? '' : ' on'}`} aria-pressed={!value} onClick={() => onPick('')}><span className="tile-pic fx-none"><Icon n="close" s={24} /></span><span className="tile-name">None</span></button>}
         {list.map((i) => <FxTile key={i.id} kind={kind} item={i} on={i.id === value} star={stars.includes(i.id)} onPick={() => { if (i.id !== value) used(i.id); onPick(i.id); }} />)}

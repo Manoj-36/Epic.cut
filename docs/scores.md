@@ -10,11 +10,10 @@ The rule for every feature: tested on one of the owner's own videos, **90% is th
 | --- | --- | --- | --- |
 | Template from a video, reel 2, all parts | **82.9** without the comparison picture by picture (78.2 before, 59 on 23 December in the morning) | reel 2, hand-checked list ([how](template-score.md)) | Make a template from a clip with many quick words and count the missing ones |
 | Its text: timing 76, place 73, look 78, words 86 | **73 to 86** | reel 2; on [practice videos](practice-videos.md) it never learned from: 87, 88, 83, 93 | Open All texts and compare with the video |
-| Match edit | building alone, with a known recipe: **100** (34 made recipes: 99.9, lowest 95.8). Study and building together: **85 to 90** (89.8 and 85.5 on two sets of videos it never learned from, 89.1 on the set it was tuned on; 77 to 84 before), because what the study misses cannot be built ([how](copy-an-edit.md)) | practice videos with a known recipe. Ran through on reel 1 too: 28 cuts, 3 transitions, 14 texts, not scored there | Match edit from a reel with a few clear texts, then look what is missing |
-| Its drawn circles and underlines | **52** (33 on practice videos it never learned from, 20 before) | reel 2 | Look whether each drawn line comes back |
-| Custom point on both ends of the stick | **0**: lost within a second or two | his clip | Use Object on the stick instead, then Lower end |
-| Ends of the stick, through Object | top above the hand **79** (42 before; within 36 points: 73), lower end **77**, within 48 of 720 points. The numbers for the top were tuned on this same clip. At 3 of 33 moments the stick is not found at all | his clip, 33 checked moments | Mark the stick with Object, attach something to Upper end |
-| Right hand that holds the stick, through Object | **33** (4 before). Often lost; when it is found again it can sit on the sleeve | his clip, 27 checked moments | Use Hands, that is 96 |
+| Match edit | building alone, with a known recipe: **100** (34 made recipes: 99.9, lowest 95.8). Study and building together: **88 to 91** (91.0, 88.3 and 89.9 on three sets of videos it never learned from, 92.0 on the set it was tuned on; 89.8, 85.5, 87.8 and 89.1 the day before; words read once, not a whole run in the browser), because what the study misses cannot be built ([how](copy-an-edit.md)) | practice videos with a known recipe. Ran through on reel 1 too: 28 cuts, 3 transitions, 14 texts, not scored there | Match edit from a reel with a few clear texts, then look what is missing |
+| Its drawn circles, underlines, arrows and strokes | **67** on reel 2 (52 before), line finder run alone with the words read earlier; **82** on eleven practice videos it never learned from (66 before on the seven that were compared), width, time and way of the pen there **77** ([how](practice-videos.md#drawn-lines-25-december)) | reel 2 and practice videos with a known recipe | Look whether each drawn line comes back and draws itself the same way. Dark lines on dark film are the weakest |
+| Custom point on the ends of the stick | upper end **76**, lower end **0** (both 0 before), within 48 of 720 points | his clip, 33 checked moments, in the app | Use Object on the stick instead, then Upper end |
+| Lower end of the stick, through Object | **73** within 48 of 720 points (62 before); 70 on moments the tuning never saw. Upper end **91** in the app, 81 on moments the tuning never saw. At 6.4 s the stick is not found | his clip, 33 checked moments, the whole clip in the app; on made-up clips 68 and 49 | Mark the stick with Object, attach something to Upper end |
 | Captions, Tamil | **61** | recorded speech, not his video: share of words without any mistake | Speak ten sentences and count wrong words |
 | Captions, Telugu | **71** | the same | the same |
 | Captions, Kannada, everyday talk | **31** | phone conversations, not his video: words without any mistake (letters: 67). Was 28, before that 16 | Speak as with a friend and count wrong words. His own Kannada video is still to come |
@@ -23,13 +22,14 @@ The rule for every feature: tested on one of the owner's own videos, **90% is th
 | Captions, Hindi | **79** | the same | the same |
 | Template from a video, reel 1: look of the text 80, timing 83, place 87, picture by picture 89 | **80 to 89** | reel 1 | The fastest cuts lose their blur; one cut at 4.0 s is missing |
 
-| Podcast folder edit: clocks that run apart | **42 to 69** on recordings of a few minutes, 100 on five hours, where it matters | made-up podcasts with a known truth ([how](podcast-mode.md)) | Line up two phones that recorded for an hour, listen at the end |
 | Podcast folder edit: where talk starts and ends | **87 to 100** | the same | Look for a cut-off first word |
+| Podcast intro: episodes without microphones 89 (whole sentences), four people 82 and episodes of six minutes 67 (strong moments) | **67 to 89** | made-up podcasts with a known truth ([how](podcast-mode.md)) | Make an intro of a talk filmed with cameras only, listen for half sentences |
 
 ## 90 and above
 
 | Feature | Score | Measured on | Try this |
 | --- | --- | --- | --- |
+| Hands marked with Object | right hand, holding the stick, **96** (33 before), left hand **97** (91 before) | his clip, 27 and 35 checked moments, the whole clip in the app | Mark a hand with Object |
 | Template from a video, reel 1, all parts | **90.1** | reel 1. It was also tuned on this reel, so a new one will do worse | |
 | Custom point, ten spots | **93**: 102 of 110 moments right: on the spot, or hidden while it was covered or out of the picture | his clip: two hill tops, neck, ear, three rocks, a stone, two plants; 11 moments of each looked at by eye. Moving limbs do worse: elbow 6 of 11, shoe and left hand seldom | Tap a corner of something, let it leave the picture and come back |
 | Captions, English | **91** | recorded speech, not his video | |
@@ -47,6 +47,8 @@ The rule for every feature: tested on one of the owner's own videos, **90% is th
 | 3D space, made-up walk | **100** of the pictures within 6 of 720 points | a walk through a drawn scene with a known camera, as a strong device and an iPhone ([how](3d-space.md)) | |
 | 3D space, his clip | **94** of the moments; **86** when only the moments marked by hand count | his clip | A title on the ground, walk past it |
 | Podcast folder edit: lining up 99 to 100, silences 99, the right person 95.5 to 99.8, short shots 100, length 100, whole sentences 97.6 to 99.6 | **95 and more** | made-up podcasts with a known truth, **not a real one yet** | A folder with two phones and one microphone |
+| Podcast folder edit: clocks that run apart, was 42 to 69 | **99 to 100** | the same, also in hard rooms never used while building; every file's own sound is compared. 42 to 69 is what remains where it cannot be read | Line up two phones that recorded for an hour, listen at the end |
+| Podcast intro: length 100, whole sentences 94 to 99.6, no cut words 99.5, nothing twice 100, from everywhere 100, everybody heard 100, strong moments 93 to 98 | **93 and more** | made-up podcasts of two or three people with microphones, **not a real one yet; its button is still hidden** | Make an intro, listen to each moment, change one |
 
 ## No score yet
 
@@ -64,4 +66,4 @@ Works in our own tests, but not scored on his videos. Counts as not done.
 | Typed edits | understands 80 kinds of order | Type "cut the silent parts" |
 | Paste a link | opens Instagram, the person downloads there | |
 | Files kept on the device | tests pass since 23 December, lost on his iPhone before | Close the page, open it an hour later |
-| Podcast intro and live, phone apps, landing page | not on the page yet | |
+| Podcast live, phone apps, landing page | not on the page yet | |

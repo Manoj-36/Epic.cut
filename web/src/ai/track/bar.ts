@@ -102,8 +102,8 @@ export const snap = (p: Pic, g: Bar, thick: number, room: number, whole = 80): B
 /** Lines found at several thicknesses, each only once: the one that was seen best. */
 export const once = (l: Bar[]): Bar[] => { const out: Bar[] = []; for (const b of [...l].sort((p, q) => q.score - p.score)) if (!out.some((a) => { const q = apartBy(a, b); return q.side < 7 && q.turn < 0.08 && q.along < size(a) * 0.5 + size(b) * 0.2; })) out.push(b); return out; };
 
-/** One picture's lines, and which picture it is. */
-export interface Look { i: number; bars: Bar[] }
+/** One picture's lines, and which picture it is. `grip`: how well each lies in a hand of the person who holds it, 0 to 1. */
+export interface Look { i: number; bars: Bar[]; grip?: number[] }
 const mid = (b: Bar): [number, number] => [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2], size = (b: Bar) => Math.hypot(b.x1 - b.x0, b.y1 - b.y0);
 const apartBy = (a: Bar, b: Bar): { side: number; turn: number; along: number } => { // how far b is from a: to the side, in direction, and along itself
   const l = Math.max(1, size(a)), ux = (a.x1 - a.x0) / l, uy = (a.y1 - a.y0) / l, s = (x: number, y: number) => (y - a.y0) * ux - (x - a.x0) * uy, m = mid(b), n = mid(a); let t = Math.abs(Math.atan2(b.y1 - b.y0, b.x1 - b.x0) - Math.atan2(uy, ux)) % Math.PI; if (t > Math.PI / 2) t = Math.PI - t;
@@ -113,15 +113,15 @@ const apartBy = (a: Bar, b: Bar): { side: number; turn: number; along: number } 
  * The way of one straight thing through a run of looks: of all the lines that were seen, those that belong together best.
  * `looks` begin with the picture where it was marked. A look where it is not to be seen gets null.
  */
-// gone: what a look without it costs. leave: going and coming back. move, tone: how much a jump to another place or another colour weighs. best: a prize for the best line of a picture.
-export const wayOf = (first: Bar, looks: Look[], w: number, pace = 1 / 30, o = { gone: 0.6, leave: 0.8, move: 1.6, colour: 0, want: 0.5, best: 0.33, norm: 1.5, tone: 0.009, cap: 3 }): (Bar | null)[] => {
+// gone: what a look without it costs. grip: a prize for lying in the hand; and what was gone for a while comes back in the hand, wherever that is by now. leave: going and coming back. move, tone: how much a jump to another place or another colour weighs. best: a prize for the best line of a picture.
+export const wayOf = (first: Bar, looks: Look[], w: number, pace = 1 / 30, o = { gone: 0.6, leave: 0.8, move: 1.6, colour: 0, want: 0.65, best: 0.33, norm: 1.5, tone: 0.009, cap: 3, grip: 0.45 }): (Bar | null)[] => {
   // How well the best line of a picture is seen in general: what is a good line here depends on the light, the ground and how much an arm hides.
   const tops = looks.slice(1).map((l) => Math.max(0, ...l.bars.map((b) => b.score))).sort((a, b) => a - b), L = o.norm ? (tops[(tops.length * 0.5) | 0] || size(first)) * o.norm : size(first), much = (b: Bar, top: number) => 1 - Math.min(1.3, b.score / (L * o.want)) - o.best * Math.min(1, b.score / top) ** 2 + Math.min(0.5, Math.hypot(...b.mean.map((c, i) => c - first.mean[i])) * o.colour);
   // For each look: the cost of being on each of its lines, or gone; gone remembers where it was last.
   let at: { b: Bar | null; last: Bar; ago: number; cost: number; from: number }[] = [{ b: first, last: first, ago: 0, cost: 0, from: -1 }]; const all = [at];
   for (let n = 1; n < looks.length; n++) {
     const dt = Math.abs(looks[n].i - looks[n - 1].i) * pace * 10, now: typeof at = [], top = Math.max(1, ...looks[n].bars.map((b) => b.score));
-    for (const b of looks[n].bars) { let best = Infinity, from = -1; for (const [j, a] of at.entries()) { const q = apartBy(a.last, b), k = 1 + a.ago, free = w * 0.012 * dt * Math.sqrt(k), c = a.cost + (a.b ? 0 : o.leave) + o.move * Math.min(o.cap, Math.max(0, q.side - free) / (w * 0.09 * Math.sqrt(k)) + Math.max(0, q.turn - 0.03) / (0.3 * Math.sqrt(k)) + Math.max(0, q.along - w * 0.05) / (w * 0.5 * Math.sqrt(k))) + (o.tone ? Math.min(0.5, Math.hypot(b.mean[0] - a.last.mean[0], b.mean[1] - a.last.mean[1], b.mean[2] - a.last.mean[2]) * o.tone) / Math.sqrt(k) : 0); if (c < best) { best = c; from = j; } } now.push({ b, last: b, ago: 0, cost: best + much(b, top), from }); }
+    for (const [m, b] of looks[n].bars.entries()) { const g = looks[n].grip?.[m] ?? 0; let best = Infinity, from = -1; for (const [j, a] of at.entries()) { const q = apartBy(a.last, b), k = (1 + a.ago) * (1 + g * Math.min(4, a.ago * 0.5)), free = w * 0.012 * dt * Math.sqrt(k), c = a.cost + (a.b ? 0 : o.leave) + o.move * Math.min(o.cap, Math.max(0, q.side - free) / (w * 0.09 * Math.sqrt(k)) + Math.max(0, q.turn - 0.03) / (0.3 * Math.sqrt(k)) + Math.max(0, q.along - w * 0.05) / (w * 0.5 * Math.sqrt(k))) + (o.tone ? Math.min(0.5, Math.hypot(b.mean[0] - a.last.mean[0], b.mean[1] - a.last.mean[1], b.mean[2] - a.last.mean[2]) * o.tone) / Math.sqrt(k) : 0); if (c < best) { best = c; from = j; } } now.push({ b, last: b, ago: 0, cost: best + much(b, top) - g * o.grip, from }); }
     // Gone, after each place where it may have been: the three cheapest are enough.
     for (const [j, a] of [...at.entries()].sort((p, q) => p[1].cost - q[1].cost).slice(0, 6)) now.push({ b: null, last: a.last, ago: a.ago + dt, cost: a.cost + o.gone + (a.b ? o.leave : 0), from: j });
     all.push(now); at = now;

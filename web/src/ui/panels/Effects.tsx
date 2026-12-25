@@ -1,10 +1,10 @@
 // Effects: laid over everything as a layer of their own, or put on one clip.
 import type { ReactNode } from 'react';
 import { EFFECTS } from '../../core/catalog.ts';
-import { newClip } from '../../core/model.ts';
+import { clipEnd, newClip } from '../../core/model.ts';
 import { Btn, Slider } from '../kit.tsx';
 import { usePhone } from '../phone.ts';
-import { act, addClip, editClip, get, set, toast, useClip, useStore } from '../store.ts';
+import { act, addClip, editClip, get, player, set, toast, useClip, useStore } from '../store.ts';
 import { needOf } from '../../core/wear.ts';
 import { forgetWish, putOn, wantsClip, wearer } from '../track/wear.ts';
 import { Grid } from './fx/Grid.tsx';
@@ -21,7 +21,7 @@ export const Effects = () => {
   const onClip = useStore((s) => s.onClip.effect), phone = usePhone(), clip = onClip && own, target = layer || clip ? c : null, setOnClip = (effect: boolean) => set({ onClip: { ...get().onClip, effect } });
   const pick = (id: string, amount: number) => {
     if (needOf(id) && !(target?.effect === id && !layer)) {
-      const on = wearer(id, own ? c : null); if (!on) { toast(wantsClip(id)); return; }
+      const t = player.now(), here = own && t >= c.start && t < clipEnd(c), on = wearer(id, here ? c : null) ?? wearer(id, own ? c : null); /* the one in the picture: that is where the person is seen */ if (!on) { toast(wantsClip(id)); return; }
       setOnClip(true); set({ inspect: 'effect', ...(on.id !== c?.id ? { sel: [on.id] } : {}) }); void putOn(on, id, amount); return;
     }
     forgetWish();

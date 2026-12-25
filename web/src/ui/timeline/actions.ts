@@ -3,6 +3,7 @@ import { type Asset, type Clip, type KfProp, assetOf, clamp, clipEnd, findClip, 
 import * as ops from '../../core/ops.ts';
 import { NEAR, movingProps } from '../../core/keys.ts';
 import { clearKeys } from '../keysel.ts';
+import { isPhone } from '../phone.ts';
 import { addAssets, edit, editClip, get, importFiles, player, primary, select, set, settle, toast } from '../store.ts';
 
 /** Opens the system file picker. Resolves with nothing when the person closes it. */
@@ -15,11 +16,13 @@ export const pickFiles = (accept: string, multiple = true): Promise<File[]> => n
   i.click();
 });
 export const MEDIA = 'video/*,image/*,audio/*,.mkv,.mov,.m4a';
+/** After videos were added a phone shows all tools, not those of the first clip: next comes a sound, a text or an effect. */
+export const toTools = () => { if (isPhone()) select(null); };
 export const addMedia = async (to?: 'main' | 'overlay' | 'audio', accept = MEDIA) => {
   const at = player.now(), fs = await pickFiles(accept);
   if (!fs.length) return;
   const as = await importFiles(fs);
-  if (as.length) addAssets(as, to, at);
+  if (as.length) addAssets(as, to, at); if (to !== 'overlay' && as.some((a) => a.kind !== 'audio')) toTools();
 };
 export const replaceClip = async (c: Clip) => {
   const [f] = await pickFiles('video/*,image/*', false);

@@ -4,7 +4,8 @@
 // are kept as an ArrayBuffer, and files, as a second way, as ArrayBuffers of a few megabytes each.
 import { useSyncExternalStore } from 'react';
 import { type Asset, type Clip, type Extra, type Project, RATIOS, newClip, newProject, projectDuration, uid } from '../../core/model.ts';
-import { type Sound, addAssets, get, importFiles, listen, load, onAsset, onExtra, onProject, player, set, subscribe, toast } from '../store.ts';
+import { type Sound, addAssets, get, importFiles, listen, load, onAsset, onExtra, onProject, player, select, set, subscribe, toast } from '../store.ts';
+import { isPhone } from '../phone.ts';
 import { fontId, ownFont } from '../../engine/fonts.ts';
 import { erase, keys, openDb, read, readAll, write } from './db.ts';
 
@@ -232,7 +233,7 @@ export const createProject = async (ratio: string, files: File[] = []) => {
   if (!files.length) return p;
   const as = await importFiles(files), v = as.find((a) => a.kind !== 'audio');
   if (ratio === 'auto' && v) { const r = RATIOS.reduce((x, y) => (Math.abs(Math.log((y.w / y.h) * (v.height / v.width))) < Math.abs(Math.log((x.w / x.h) * (v.height / v.width))) ? y : x)); set({ project: { ...get().project, width: r.w, height: r.h } }); }
-  if (as.length) addAssets(as, undefined, 0);
+  if (as.length) { addAssets(as, undefined, 0); if (isPhone()) select(null); }
   return p;
 };
 
@@ -321,13 +322,17 @@ export const renameProject = async (id: string, name: string) => {
   if (shelf.mode === 'device') { await write('projects', id, { ...p, name }); await writeCard(next); } else memory.set(id, { ...p, name });
 };
 
+/** Keeps a project that was made out of another one, with the same files. */
+export const addProject = async (q: Project, cover: Blob | null = null) => {
+  const next = cardOf(q, cover); put({ cards: [next, ...shelf.cards] });
+  if (shelf.mode === 'device') { await write('projects', q.id, q); await writeCard(next); } else memory.set(q.id, q);
+};
 export const duplicateProject = async (id: string) => {
   await flush();
   const p = get().project.id === id ? get().project : await projectOf(id), card = shelf.cards.find((c) => c.id === id);
   if (!p) return;
-  const q: Project = { ...structuredClone(p), id: uid('p'), name: `${p.name} copy`, created: Date.now(), modified: Date.now() }, next = cardOf(q, card?.cover ?? null);
-  put({ cards: [next, ...shelf.cards] });
-  if (shelf.mode === 'device') { await write('projects', q.id, q); await writeCard(next); } else memory.set(q.id, q);
+  const q: Project = { ...structuredClone(p), id: uid('p'), name: `${p.name} copy`, created: Date.now(), modified: Date.now() };
+  await addProject(q, card?.cover ?? null);
   toast(`Made "${q.name}"`);
   return q.id;
 };
