@@ -28,7 +28,7 @@ export default {
     t.check('ready, 480 wide', /480 by 85\d/.test(s), s); t.check('no complaints', !t.errors.length, t.errors);
   },
   async onlyWhatTheDeviceCan(t) {
-    await t.ev(() => { const was = VideoEncoder.isConfigSupported.bind(VideoEncoder); VideoEncoder.isConfigSupported = async (c) => (c.width * c.height > 2.2e6 || c.framerate > 30 || c.bitrate > 25e6 ? { supported: false, config: c } : was(c)); });
+    await t.ev(() => { const W = Worker; window.Worker = class extends W { constructor(u, o) { if (/sizes/.test(u)) throw new Error('asked on the page, where the answers are set'); super(u, o); } }; const was = VideoEncoder.isConfigSupported.bind(VideoEncoder); VideoEncoder.isConfigSupported = async (c) => (c.width * c.height > 2.2e6 || c.framerate > 30 || c.bitrate > 25e6 ? { supported: false, config: c } : was(c)); });
     await begin(t); const names = await t.ev(() => [...document.querySelectorAll('.stops')].map((s) => [...s.querySelectorAll('.stops-names button')].map((b) => b.textContent).join())); t.check('leaves out the rest', names.join(' ') === '480P,720P,1080P 24,25,30 5,10,20', names);
   },
 };
