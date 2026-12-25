@@ -152,7 +152,7 @@ export const lookOf = (a: Adjust, filter: string, amount: number, own = 1) => {
 /** The id names the shader body in engine/shaders.ts. `blur` asks for a blurred copy of the picture: true follows the amount, a number is a fixed width. */
 export interface Effect { id: string; name: string; group: string; blur?: boolean | number; heavy?: boolean }
 /** The ones that read the picture many times. In the preview of a weaker device they are worked out at part of the size. */
-const HEAVY = new Set('bokeh glints lightburst spectre spinblur zoomblur streak anamorphic smoothskin oil rays ridges watercolour facets rainbowecho hatch chrome crumple filmroll eyetrails handlight handsparks crowd copyring copyfan vanishing livewire smoulder paperfigure aura chalkline nightfigure eyefire dragshutter sidemelt upsmear oneafterother quickposes halfworld spraywall doodles scribbled paperstars dashtrail stormeyes pulselines heartback stickeredge fireworks garland'.split(' '));
+const HEAVY = new Set('bokeh glints lightburst spectre punch spinblur zoomblur streak anamorphic smoothskin oil rays ridges watercolour facets rainbowecho hatch chrome crumple filmroll eyetrails handlight handsparks crowd copyring copyfan vanishing livewire smoulder paperfigure aura chalkline nightfigure eyefire dragshutter sidemelt upsmear oneafterother quickposes halfworld spraywall doodles scribbled paperstars dashtrail stormeyes pulselines heartback stickeredge fireworks garland'.split(' '));
 const E = (id: string, name: string, group: string, blur: boolean | number = false): Effect => ({ id, name, group, blur, heavy: HEAVY.has(id) });
 /** Drawn, but not offered yet: they do not sit right on every person (test 36-worn). */
 export const WAITING = new Set<string>([]);
@@ -226,7 +226,7 @@ const twoTone = new Set(['halftone', 'duotone', 'letters', 'photocopy', 'hatch',
 export const OWN_TONES: Record<string, [string, string]> = {
   eyeglow: ['#2f7bff', '#eaf6ff'], eyetrails: ['#ff5a2a', '#fff1c9'], eyestars: ['#ffb400', '#fff6c2'], eyefire: ['#ff3d0a', '#ffd34d'], eyeband: ['#ffb7c9', '#ffffff'], facelight: ['#ffd9a0', '#fff3dc'],
   aura: ['#ff3fb4', '#3fd0ff'], chalkline: ['#fffaf0', '#ffffff'], livewire: ['#2f8bff', '#b45cff'], colourechoes: ['#ff2e63', '#22d3ee'], dotbody: ['#3a10a8', '#ffd84a'], nightfigure: ['#1a1060', '#ff5fa8'], bodyscan: ['#5dffb0', '#06281c'],
-  paperfigure: ['#d9482b', '#ffd9a8'], smoulder: ['#e8ecf6', '#6a5cff'], handlight: ['#ff9a1f', '#ff2fa0'], handsparks: ['#ff6a13', '#fff0b8'], copyfan: ['#ff3d7f', '#2fb8ff'],
+  paperfigure: ['#d9482b', '#ffd9a8'], smoulder: ['#a4a7b2', '#ff5a1c'], handlight: ['#ff9a1f', '#ff2fa0'], handsparks: ['#ff6a13', '#fff0b8'], copyfan: ['#ff3d7f', '#2fb8ff'],
   crayonline: ['#ff4f3d', '#ffd23f'], dotline: ['#ffffff', '#ffe14d'], stickeredge: ['#ffffff', '#ff4fa0'], pulselines: ['#ff3fd0', '#38c8ff'], runlight: ['#38b6ff', '#ff5ad0'], heartback: ['#ff2f6e', '#ff9ac4'],
   spraywall: ['#ff2f87', '#ffd400'], doodles: ['#ffe14d', '#ff6fae'], scribbled: ['#ffd400', '#ff3d5a'], paperstars: ['#2f6fe0', '#ffd23f'], lightwings: ['#4fb4ff', '#f2e6ff'], dashtrail: ['#2f8bff', '#b06cff'],
   stormeyes: ['#5a8cff', '#ffffff'], handorbs: ['#3f7bff', '#c9f3ff'], pixelshades: ['#0c0d10', '#ffffff'], partymask: ['#8c1030', '#f0c25a'], catdoodle: ['#ffffff', '#ff8fb8'],

@@ -1,6 +1,6 @@
 # Filters, colour and effects
 
-115 filters, 208 effects, 107 transitions, all in groups, colour tables from files, wheels, curves and single colours. All names, recipes and shaders are our own; nothing was taken from another app or preset pack, so there is no licence to keep.
+124 filters, 219 effects, 107 transitions, all in groups, colour tables from files, wheels, curves and single colours. All names, recipes and shaders are our own; nothing was taken from another app or preset pack, so there is no licence to keep.
 
 ## Where things are
 
@@ -199,3 +199,13 @@ Smoulder, Fan of copies, Crowd of one and Vanishing line were over a limit at fi
 - **Cost of the drawn ones**, processor milliseconds for one picture of 640 by 360 on a busy machine, side by side with known neighbours (`oil` 130, `bokeh` 104, `crowd` 75, `aura` 53): paperstars 89 (193 before, when oil was 125), spraywall 78 (123), doodles 66, fireworks 66, stormeyes 65, dashtrail 58, scribbled 58 (75), heartback 56, pulselines 55, stickeredge 45 (107), handorbs 44, goldrain 40, garland 39, all others 22 or less. Not `cost.mjs`: that needs a free browser. From about 55 up, and stickeredge and garland, they stand in `HEAVY`.
 - **Adding one.** A body, a line in `EFFECTS`, two colours in `OWN_TONES`, a word for its size, everyday words in `ALSO`, a line in `DRAWN_5` of `tests/fresh.ts`. Look at it with `node tests/e2e/worn.mjs drawn --ids=…`.
 - **Limits.** Spray wall and Doodles are drawn in the first two seconds, Pixel shades drop in the first 0.7: at the very start of a clip little is there. Wings are set by the height of the outline, so half a person gets wings by half a height. What they cost on a weak phone is measured by `cost.mjs`, not here.
+
+## Light, lens and rhythm (26 December)
+
+- **Where.** `engine/shaders.light.ts`: ten older effects drawn again under their old ids (Star glints, Red halo, Ghost trail, Dreamy, Prism, Sun flare, Light leak, Neon edges, VHS tape, Floating lights) and eleven new ones (Beat punch, Colour trail, Spectrum smear, Paparazzi, Light burst, Mirror ball, Neon scan, Rainbow foil, Glass panes, Burning through, Ink panels). Smoulder was drawn again in `shaders.worn.ts`: embers along the outline, sparks and dark smoke.
+- **Filters.** Golden haze, Midnight teal, Peach film, Jade film, Silver bath, Sorbet, Rust and sea, Rose neon, Black velvet.
+- **Why again.** The older ones passed every test and still looked cheap: too weak to see on daylight footage (Star glints, Red halo), a flat veil (Dreamy), shapes with hard edges (Sun flare, Light leak). None of the tests can see that. Look at a sheet on outdoor footage as well as on portraits before calling a look done.
+- **Real earlier moments.** Ghost trail and Colour trail read the last eight pictures of the clip (`PASTS`), the way Low shutter does. On a photo, a frozen picture or a layer over everything there are none, and they move the picture itself instead.
+- **Adding one.** Body and, for earlier pictures, a line in `LIGHT_HEAD`; a line in `EFFECTS`, words in `ALSO`, a line in `LIGHT_6` of `tests/fresh.ts`.
+- **Cost** on the weak device at 1280 by 720, preview / full, in processor milliseconds on a busy machine (limits 640 / 1100): lightburst 314/905, neonscan 464/503, mirrorball 429/395, foilsweep 341/335, camerapops 326/290, smoulder 234/970, inkframes 291/410, burnthrough 221/353, prismsplit 184/348; punch 70/614, spectre 95/819, flare 395/389, tape 570/561, neon 575/541, glints 178/1344 (over the full limit, in exports and stills only; it was 1049 to 1140 before); oil in the same runs up to 1715. Not measured: halation, echo, dream, rainbow, leak, lights, timetrail.
+- **Limits.** Trails show little on a clip in which hardly anything moves. The red halo and the glow of a filter cannot be part of a filter: a filter sees one point at a time. Beats run at two a second and do not listen to the music; Speed sets them.
