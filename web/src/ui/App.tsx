@@ -77,10 +77,10 @@ const Sheet = ({ title, children }: { title: string; children: ReactNode }) => (
 );
 
 const Desktop = () => {
-  const panel = useStore((s) => s.panel), box = useRef<HTMLDivElement>(null);
-  usePanes(box);
+  const panel = useStore((s) => s.panel), box = useRef<HTMLDivElement>(null), layers = useLayers();
+  usePanes(box); useGlide(box, `${layers}`);
   return (
-    <div className="desk" ref={box}>
+    <div className={`desk${layers ? '' : ' thin'}`} ref={box}>
       <TopBar />
       <nav className="rail">{LIBRARY.map((t) => <button type="button" key={t.id} className={t.id === panel ? 'on' : ''} aria-pressed={t.id === panel} onClick={() => set({ panel: t.id })}><Icon n={t.icon} /><span>{t.name}</span></button>)}</nav>
       <aside className="lib"><Library id={panel} /></aside>
