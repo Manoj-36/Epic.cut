@@ -14,7 +14,7 @@ import java.util.Map;
 final class Site {
     /** An address that Google set aside for apps that carry their own pages. No request to it ever leaves the phone. Never change it: projects belong to it. */
     static final String ORIGIN = "https://appassets.androidplatform.net";
-    /** What the page may do. The same words as POLICY in web/vite.config.ts; a test compares them. */
+    /** What the page may do (link.html, a closed off frame that tries to read pasted links, has its own script and no part in the app). The same words as POLICY in web/vite.config.ts; a test compares them. */
     static final String POLICY = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob: data:; "
         + "img-src 'self' blob: data:; media-src 'self' blob: data:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; "
         + "manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-src 'self'; object-src 'none'";
@@ -120,7 +120,7 @@ final class Site {
         a.headers.put("Accept-Ranges", "bytes"); a.headers.put("Content-Length", Long.toString(a.length));
         if (r != null) a.headers.put("Content-Range", "bytes " + r[0] + "-" + r[1] + "/" + size);
         a.headers.put("X-Content-Type-Options", "nosniff"); a.headers.put("Cache-Control", "no-cache"); a.headers.put("Referrer-Policy", "no-referrer");
-        if (a.type.equals("text/html")) a.headers.put("Content-Security-Policy", POLICY);
+        if (path.equals("index.html")) a.headers.put("Content-Security-Policy", POLICY);
         try { InputStream in = files.open(path); if (r != null) skip(in, r[0]); a.body = new Part(in, a.length); } catch (IOException e) { return none(404, "Not Found"); }
         return a;
     }
