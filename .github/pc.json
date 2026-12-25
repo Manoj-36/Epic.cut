@@ -1,77 +1,23 @@
 {
- "round": 2,
+ "round": 3,
  "parts": [
   {
-   "name": "edge-cut",
-   "browser": "edge",
-   "serve": "dev",
-   "filter": "^00|^29|^31",
-   "angle": "",
-   "args": ""
-  },
-  {
-   "name": "edge-looks",
-   "browser": "edge",
-   "serve": "dev",
-   "filter": "^30|^94",
-   "angle": "",
-   "args": ""
-  },
-  {
-   "name": "edge-edit",
-   "browser": "edge",
-   "serve": "dev",
-   "filter": "^07|^25|^33|^43",
-   "angle": "",
-   "args": ""
-  },
-  {
-   "name": "edge-live",
-   "browser": "edge",
-   "serve": "dev",
-   "filter": "^32|^35|^36|^41|^48|^86|^90-live|^99-new",
-   "angle": "",
-   "args": ""
-  },
-  {
-   "name": "edge-keep",
-   "browser": "edge",
+   "name": "safari-a",
+   "browser": "safari",
    "serve": "built",
-   "filter": "^00|^01|^05|^08|^10|^12|^20|^98|^96",
+   "filter": "^00|^08|^05-keep|^10|^20|^40|^50",
    "angle": "",
-   "args": ""
+   "args": "",
+   "on": "macos-26"
   },
   {
-   "name": "edge-keys",
-   "browser": "edge",
+   "name": "safari-b",
+   "browser": "safari",
    "serve": "built",
-   "filter": "^26|^27|^28|^34|^37|^38",
+   "filter": "^60|^80|^81|^85|^95|^97|^98",
    "angle": "",
-   "args": ""
-  },
-  {
-   "name": "edge-words",
-   "browser": "edge",
-   "serve": "built",
-   "filter": "^40|^42|^45|^46|^47|^87",
-   "angle": "",
-   "args": ""
-  },
-  {
-   "name": "edge-files",
-   "browser": "edge",
-   "serve": "built",
-   "filter": "^50|^60|^70|^80|^81",
-   "angle": "",
-   "args": ""
-  },
-  {
-   "name": "edge-make",
-   "browser": "edge",
-   "serve": "built",
-   "filter": "^85|^88|^89|^90-robust|^95|^97",
-   "angle": "",
-   "args": ""
+   "args": "",
+   "on": "macos-26"
   }
  ]
 }
