@@ -1,266 +1,28 @@
 {
- "round": 11,
+ "round": 12,
  "parts": [
   {
-   "name": "edge-cut",
+   "name": "edge-hands-warp",
    "browser": "edge",
    "serve": "dev",
-   "filter": "^00|^09|^29|^31|^07",
-   "angle": "",
-   "args": ""
-  },
-  {
-   "name": "edge-looks1",
-   "browser": "edge",
-   "serve": "dev",
-   "filter": "^30-looks/(effects|stacked|effectL)",
-   "angle": "",
-   "args": ""
-  },
-  {
-   "name": "edge-looks2",
-   "browser": "edge",
-   "serve": "dev",
-   "filter": "^30-looks/(filters|adjust|masks|blend|transitions|overl|chroma|cutout)",
-   "angle": "",
-   "args": ""
-  },
-  {
-   "name": "edge-looks3",
-   "browser": "edge",
-   "serve": "dev",
-   "filter": "^30-looks/(clipA|backg)|^94|^35|^48|^86",
-   "angle": "",
-   "args": ""
-  },
-  {
-   "name": "edge-worn",
-   "browser": "edge",
-   "serve": "dev",
-   "filter": "^36|^32",
-   "angle": "",
-   "args": ""
-  },
-  {
-   "name": "edge-edit",
-   "browser": "edge",
-   "serve": "dev",
-   "filter": "^25|^33|^43|^41|^60|^99-new",
-   "angle": "",
-   "args": ""
-  },
-  {
-   "name": "edge-live",
-   "browser": "edge",
-   "serve": "dev",
-   "filter": "^90-live|^47",
-   "angle": "",
-   "args": ""
-  },
-  {
-   "name": "edge-keep",
-   "browser": "edge",
-   "serve": "built",
-   "filter": "^00|^01|^05|^08|^09|^10|^12|^20|^96|^97|^98",
-   "angle": "",
-   "args": ""
-  },
-  {
-   "name": "edge-keys",
-   "browser": "edge",
-   "serve": "built",
-   "filter": "^26|^27|^34|^37|^38",
-   "angle": "",
-   "args": ""
-  },
-  {
-   "name": "edge-follow",
-   "browser": "edge",
-   "serve": "built",
-   "filter": "^28",
-   "angle": "",
-   "args": ""
-  },
-  {
-   "name": "edge-words",
-   "browser": "edge",
-   "serve": "built",
-   "filter": "^40|^42|^45|^46|^87|^89",
-   "angle": "",
-   "args": ""
-  },
-  {
-   "name": "edge-files",
-   "browser": "edge",
-   "serve": "built",
-   "filter": "^50|^70|^80|^81",
-   "angle": "",
-   "args": ""
-  },
-  {
-   "name": "edge-make",
-   "browser": "edge",
-   "serve": "built",
-   "filter": "^85|^88|^90-robust|^95",
-   "angle": "",
-   "args": ""
-  },
-  {
-   "name": "chrome-cut",
-   "browser": "chrome",
-   "serve": "dev",
-   "filter": "^00|^09|^29|^31|^07",
-   "angle": "",
-   "args": ""
-  },
-  {
-   "name": "chrome-looks1",
-   "browser": "chrome",
-   "serve": "dev",
-   "filter": "^30-looks/(effects|stacked|effectL)",
-   "angle": "",
-   "args": ""
-  },
-  {
-   "name": "chrome-looks2",
-   "browser": "chrome",
-   "serve": "dev",
-   "filter": "^30-looks/(filters|adjust|masks|blend|transitions|overl|chroma|cutout)",
-   "angle": "",
-   "args": ""
-  },
-  {
-   "name": "chrome-looks3",
-   "browser": "chrome",
-   "serve": "dev",
-   "filter": "^30-looks/(clipA|backg)|^94|^35|^48|^86",
-   "angle": "",
-   "args": ""
-  },
-  {
-   "name": "chrome-worn",
-   "browser": "chrome",
-   "serve": "dev",
-   "filter": "^36|^32",
-   "angle": "",
-   "args": ""
-  },
-  {
-   "name": "chrome-edit",
-   "browser": "chrome",
-   "serve": "dev",
-   "filter": "^25|^33|^43|^41|^60|^99-new",
-   "angle": "",
-   "args": ""
-  },
-  {
-   "name": "chrome-live",
-   "browser": "chrome",
-   "serve": "dev",
-   "filter": "^90-live|^47",
-   "angle": "",
-   "args": ""
-  },
-  {
-   "name": "chrome-keep",
-   "browser": "chrome",
-   "serve": "built",
-   "filter": "^00|^01|^05|^08|^09|^10|^12|^20|^96|^97|^98",
-   "angle": "",
-   "args": ""
-  },
-  {
-   "name": "chrome-keys",
-   "browser": "chrome",
-   "serve": "built",
-   "filter": "^26|^27|^34|^37|^38",
-   "angle": "",
-   "args": ""
-  },
-  {
-   "name": "chrome-follow",
-   "browser": "chrome",
-   "serve": "built",
-   "filter": "^28",
-   "angle": "",
-   "args": ""
-  },
-  {
-   "name": "chrome-words",
-   "browser": "chrome",
-   "serve": "built",
-   "filter": "^40|^42|^45|^46|^87|^89",
-   "angle": "",
-   "args": ""
-  },
-  {
-   "name": "chrome-files",
-   "browser": "chrome",
-   "serve": "built",
-   "filter": "^50|^70|^80|^81",
-   "angle": "",
-   "args": ""
-  },
-  {
-   "name": "chrome-make",
-   "browser": "chrome",
-   "serve": "built",
-   "filter": "^85|^88|^90-robust|^95",
-   "angle": "",
-   "args": ""
-  },
-  {
-   "name": "edge-carryon",
-   "browser": "edge",
-   "serve": "dev",
-   "filter": "^29-cutout/closed",
-   "angle": "",
-   "args": "",
-   "tier": "mid",
-   "once": "1"
-  },
-  {
-   "name": "edge-high-cut",
-   "browser": "edge",
-   "serve": "dev",
-   "filter": "^29-cutout",
-   "angle": "",
-   "args": "",
-   "tier": "high"
-  },
-  {
-   "name": "edge-warp",
-   "browser": "edge",
-   "serve": "dev",
-   "filter": "^28-follow/(hands|object)|^29-cutout/(object|picture)|^09",
+   "filter": "^28|^36-worn/(hands|face|body)",
    "angle": "d3d11-warp",
    "args": ""
   },
   {
-   "name": "chrome-carryon",
+   "name": "chrome-hands-warp",
    "browser": "chrome",
    "serve": "dev",
-   "filter": "^29-cutout/closed",
-   "angle": "",
-   "args": "",
-   "tier": "mid",
-   "once": "1"
-  },
-  {
-   "name": "chrome-high-cut",
-   "browser": "chrome",
-   "serve": "dev",
-   "filter": "^29-cutout",
-   "angle": "",
-   "args": "",
-   "tier": "high"
-  },
-  {
-   "name": "chrome-warp",
-   "browser": "chrome",
-   "serve": "dev",
-   "filter": "^28-follow/(hands|object)|^29-cutout/(object|picture)|^09",
+   "filter": "^28|^36-worn/(hands|face|body)",
    "angle": "d3d11-warp",
+   "args": ""
+  },
+  {
+   "name": "chrome-hands-own",
+   "browser": "chrome",
+   "serve": "dev",
+   "filter": "^28|^36-worn/(hands|face|body)",
+   "angle": "",
    "args": ""
   }
  ]

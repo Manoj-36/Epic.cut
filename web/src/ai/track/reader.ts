@@ -47,7 +47,7 @@ export class Reader {
     this.w = Math.max(2, Math.round(width * this.k)); this.h = Math.max(2, Math.round(height * this.k));
     if (square) this.w = this.h = side;
     this.x = new OffscreenCanvas(this.w, this.h).getContext('2d', { alpha: false, willReadFrequently: true })!;
-    this.x.imageSmoothingQuality = 'medium';
+    this.x.imageSmoothingQuality = this.k < 0.6 ? 'medium' : 'low'; // a little smaller: plain mixing keeps it as sharp as it is; 'medium' takes it from a copy of half the size where the graphics chip draws
   }
   copy(img: VideoFrame | ImageBitmap): Frame {
     const { x, w, h } = this, r = this.m.info.rotation, turned = r % 180 !== 0;
