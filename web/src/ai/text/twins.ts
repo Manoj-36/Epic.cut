@@ -13,10 +13,12 @@ const latin = (s: string) => !/[^\u0000-\u024f\u2000-\u20bf]/.test(s);
 /** Does it go more than half its own width away from its place? */
 const roams = (f: FoundText) => !!f.path?.some((p) => Math.abs(p.x - f.x) > f.w / 2 || Math.abs(p.y - f.y) > f.h);
 
-export const twins = (texts: FoundText[]): FoundText[] => {
+/** `early`: before the words are looked at one by one only what tells when a text comes and goes is put together; the pieces of a line still say when
+ *  each word of it came. */
+export const twins = (texts: FoundText[], early = false): FoundText[] => {
   const all = texts.map((f) => ({ ...f })), off = new Set<FoundText>(); let changed = false;
   // A line that was also read word by word, each at its own moment: the words say more.
-  for (const b of all) { const q = wordsIn(b.text); if (q.length < 2 || b.path) continue; const bits = all.filter((a) => a !== b && !off.has(a) && a.w * a.h < b.w * b.h && Math.abs(a.x - b.x) < b.w / 2 && Math.abs(a.y - b.y) < b.h / 2 && Math.min(a.end, b.end) - Math.max(a.start, b.start) > (b.end - b.start) * 0.7).sort((a, c) => a.x - c.x); if (bits.length > 1 && bits.flatMap((a) => wordsIn(a.text)).join(' ') === q.join(' ')) { off.add(b); changed = true; } }
+  if (!early) for (const b of all) { const q = wordsIn(b.text); if (q.length < 2 || b.path) continue; const bits = all.filter((a) => a !== b && !off.has(a) && a.w * a.h < b.w * b.h && Math.abs(a.x - b.x) < b.w / 2 && Math.abs(a.y - b.y) < b.h / 2 && Math.min(a.end, b.end) - Math.max(a.start, b.start) > (b.end - b.start) * 0.7).sort((a, c) => a.x - c.x); if (bits.length > 1 && bits.flatMap((a) => wordsIn(a.text)).join(' ') === q.join(' ')) { off.add(b); changed = true; } }
   for (const a of all) for (const b of all) {
     if (a === b || off.has(a) || off.has(b) || a.path || roams(b) || Math.abs(a.rot - b.rot) > 4 || a.w * a.h > b.w * b.h * 1.05) continue;
     const w = Math.min(a.x + a.w / 2, b.x + b.w / 2) - Math.max(a.x - a.w / 2, b.x - b.w / 2), h = Math.min(a.y + a.h / 2, b.y + b.h / 2) - Math.max(a.y - a.h / 2, b.y - b.h / 2); if (w <= 0 || h <= 0) continue;
@@ -25,7 +27,7 @@ export const twins = (texts: FoundText[]): FoundText[] => {
     // One word whose place was seen twice, one time after the other or both at once.
     if (same && inside > 0.85 && a.w * a.h > b.w * b.h * 0.6 && both > -0.05) { if (both > 0.05) { b.start = Math.min(a.start, b.start); b.end = Math.max(a.end, b.end); } drop(); continue; }
     // A piece of a line that is there in full.
-    if (share > 0.7 && (partOf(p, q) || (p.length < 3 && q.some((u) => worn(p.join(''), u))))) { drop(); continue; }
+    if (!early && share > 0.7 && (partOf(p, q) || (p.length < 3 && q.some((u) => worn(p.join(''), u))))) { drop(); continue; }
     // The end of a line that was lost: some of its words were still seen in its place.
     if (p.length > 1 && inside > 0.7 && partOf(p, q) && a.start > b.start && a.start - b.end < 0.1 && a.end > b.end) { b.end = a.end; b.animOut = a.animOut; b.animOutDur = a.animOutDur; drop(); continue; }
     // A single letter or digit inside a word of another script is a part of that word.
