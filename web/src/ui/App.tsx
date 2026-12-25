@@ -24,6 +24,7 @@ import { Home } from './home/Home.tsx';
 import { Podcast } from './podcast/Podcast.tsx';
 import { Intro } from './podcast/Intro.tsx';
 import { ExportDialog, SizeButton, exportNow } from './home/ExportDialog.tsx';
+import { Live } from './podcast/Live.tsx';
 import { ProjectMenu } from './home/ProjectMenu.tsx';
 import { EditSheets } from './edit/Sheets.tsx';
 import { startStorage } from './home/storage.ts';
@@ -116,5 +117,5 @@ export const App = () => {
   useEffect(() => { void startStorage(); watchPicking(); }, []);
   useEffect(() => { if (view === 'home' && exp) set({ exportOpen: false }); }, [view, exp]); // left with the settings open
   if (fatal) return <div className="fatal"><Icon n="info" s={34} /><h1>Epic Cut can't start here</h1><p>{fatal}</p></div>;
-  return <>{view === 'home' ? <Home /> : space ? <SpaceWindow /> : phone ? <Phone /> : <Desktop />}{view === 'editor' && <EditSheets />}{exp && <ExportDialog />}<CopyEdit /><Podcast /><Intro /><ImportCard /><Toasts /></>;
+  return <>{view === 'home' ? <Home /> : space ? <SpaceWindow /> : phone ? <Phone /> : <Desktop />}{view === 'editor' && <EditSheets />}{exp && <ExportDialog />}<CopyEdit /><Podcast /><Intro /><Live /><ImportCard /><Toasts /></>;
 };

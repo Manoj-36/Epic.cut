@@ -80,6 +80,9 @@ type Asks = FileSystemHandle & { queryPermission?(o: object): Promise<string>; r
 /** Reads a file in its folder. After a restart the browser asks the person once whether the page may look into the folder again; without a tap it may not ask. */
 const inFolder = async (id: string): Promise<File | null> => { const at = await read<Place>('blobs', id); if (!at) return null; const d = at.dir as Asks, may = { mode: 'read' }; if (d.queryPermission && (await d.queryPermission(may)) !== 'granted' && (await d.requestPermission!(may)) !== 'granted') throw new Error('Not allowed to read the folder.'); return at.file.getFile(); };
 
+/** A recording made here lies in the browser's own space and goes with its project. A file in a folder of the person is never touched. */
+const dropOwn = async (id: string) => { try { const at = await read<Place>('blobs', id); if (at && (await (await root()).resolve(at.file))) await at.dir.removeEntry(at.file.name); } catch { /* gone already */ } };
+
 const queue: { a: { id: string; name: string }; b: Blob }[] = [];
 let copying = false;
 const keepNext = async () => {
@@ -381,7 +384,7 @@ const sweep = async (sure: Set<string> | 'all' = new Set()) => {
   for (const r of files) {
     if (used.has(r.id)) { if (r.idle) await write('files', r.id, { ...r, idle: undefined }); continue; }
     if (sure !== 'all' && !sure.has(r.id) && now - (r.idle ?? now) < DAY) { if (!r.idle) await write('files', r.id, { ...r, idle: now }); continue; }
-    freed += r.size; await erase('files', r.id); await erase('sounds', r.id); if (r.where !== 'opfs') await dropPieces(r.id, r.parts); else await disk(`media/${r.id}`, null).catch(() => {});
+    freed += r.size; await erase('files', r.id); await erase('sounds', r.id); if (r.where === 'folder') await dropOwn(r.id); if (r.where !== 'opfs') await dropPieces(r.id, r.parts); else await disk(`media/${r.id}`, null).catch(() => {});
   }
   const known = new Set(files.map((r) => r.id));
   if (!copying) for (const k of await keys('blobs').catch(() => [])) { const id = k.split('/')[0]; if (!known.has(id) && !used.has(id)) await erase('blobs', k); } // the same, in pieces
