@@ -203,7 +203,6 @@ export const clip = (p: Paint, k: Clip, x: number, y: number, w: number, h: numb
       else if (k.kind === 'audio') { c.font = F11; c.fillStyle = '#dcf5f0'; c.fillText(clipName(p.project, k), tx, y + 9); }
       if (picture && w > 34) {
         let bx = tx - 3; const by = y + 4;
-        if (o.sel && p.phone && R - L > 44) bx += pill(c, bx, by, secs(k.dur), C.shade, '#fff');
         if (k.curve) bx += pill(c, bx, by, 'Curve', C.shade, '#fff', 'speed');
         else if (Math.abs(k.speed - 1) > 0.005) bx += pill(c, bx, by, `${fmt(k.speed)}x`, C.shade, '#fff');
         if (k.reverse) bx += pill(c, bx, by, '', C.shade, '#fff', 'reverse');
@@ -212,7 +211,7 @@ export const clip = (p: Paint, k: Clip, x: number, y: number, w: number, h: numb
         if (k.effect) bx += pill(c, bx, by, '', C.fx, '#fff', 'effects');
         if (k.cutout) bx += pill(c, bx, by, '', C.shade, '#fff', 'cutout');
         if (!p.phone && w > 90) { const s = clipName(p.project, k), a = Math.min(wide(c, s, F11) + 10, R - bx - 6 - lip); if (a > 34) { c.fillStyle = C.shade; box(c, bx, by, a, 15, 4); c.fill(); c.save(); c.beginPath(); c.rect(bx, by, a - 4, 15); c.clip(); c.font = F11; c.fillStyle = '#e9ecef'; c.fillText(s, bx + 5, by + 8); c.restore(); } }
-        if (o.sel && !p.phone) { const s = secs(k.dur), q = wide(c, s, F10) + 8; if (R - L > q + 40 && x + w <= p.x1 + 20) pill(c, x + w - q - 4 - lip, by, s, C.shade, '#fff'); }
+        if (o.sel) { const s = secs(k.dur), q = wide(c, s, F10) + 8; if (R - L > q + 40 && x + w <= p.x1 + 20) pill(c, x + w - q - 4 - lip, by, s, C.shade, '#fff'); }
       } else if (k.kind === 'audio' && w > 80 && (k.curve || Math.abs(k.speed - 1) > 0.005)) pill(c, tx + Math.min(w - 50, wide(c, clipName(p.project, k), F11) + 6), y + 2, k.curve ? 'Curve' : `${fmt(k.speed)}x`, 'rgba(0,0,0,.4)', '#fff');
     }
     const ks = keysOf(k);
@@ -236,7 +235,7 @@ export const clip = (p: Paint, k: Clip, x: number, y: number, w: number, h: numb
   c.globalAlpha = 1;
   if (cover) corners(p, X0, y, X1 - X0, h, rad, o.behind!);
   if (k.off && w > 26) icon(c, 'eyeOff', Math.max(L, x) + (R - L) / 2 - 9, y + h / 2 - 9, 18, '#fff', 2);
-  if (o.sel) { c.strokeStyle = p.phone ? '#fff' : C.hot; c.lineWidth = 2; box(c, L + 0.5, y + 0.5, R - L - 1, h - 1, rad); c.stroke(); }
+  if (o.sel) { c.strokeStyle = C.hot; c.lineWidth = 2; box(c, L + 0.5, y + 0.5, R - L - 1, h - 1, rad); c.stroke(); }
 };
 
 /** Where a key stands on a clip that starts at `x`: the ones at its very ends move in a little, so that they can be seen and touched. */
@@ -249,9 +248,9 @@ export const handles = (p: Paint, x: number, y: number, w: number, h: number, ac
     if (only && e !== only) continue;
     const hx = p.phone ? (e === 'l' ? x - s + 1 : x + w - 1) : e === 'l' ? x : x + w - s;
     if (hx > p.x1 || hx + s < p.x0) continue;
-    c.fillStyle = p.phone ? (active === e ? '#cfe0ff' : '#fff') : active === e ? '#63a0ff' : C.hot;
+    c.fillStyle = active === e ? '#63a0ff' : C.hot;
     c.beginPath(); c.roundRect(hx, y, s, h, e === 'l' ? [7, 0, 0, 7] : [0, 7, 7, 0]); c.fill();
-    c.fillStyle = p.phone ? '#8a8a8a' : C.hotInk; c.beginPath(); c.roundRect(hx + s / 2 - 1, y + h / 2 - (p.phone ? 8 : 7), 2, p.phone ? 16 : 14, 1); c.fill();
+    c.fillStyle = C.hotInk; c.beginPath(); c.roundRect(hx + s / 2 - 1, y + h / 2 - (p.phone ? 8 : 7), 2, p.phone ? 16 : 14, 1); c.fill();
   }
 };
 
@@ -283,13 +282,8 @@ export const ruler = (p: Paint, X: (t: number) => number, T: (x: number) => numb
   const { c } = p, [step, n] = rulerStep(p.zoom, p.project.fps), small = step / n;
   c.fillStyle = C.bg; c.fillRect(p.x0, 0, p.x1 - p.x0, h);
   const a = Math.max(0, Math.floor(T(p.x0 - 40) / small)), b = Math.ceil(T(p.x1) / small);
-  c.font = F10; c.textBaseline = 'middle';
-  if (p.phone) { // a name on every mark, one dot between two
-    c.textAlign = 'center'; const from = Math.max(0, Math.floor(T(p.x0 - 40) / step));
-    for (let t = from * step; X(t) <= p.x1 + 40; t += step) { c.fillStyle = t <= end + 0.01 ? C.dim : C.faint; c.fillText(label(t, step, p.project.fps), X(t), h / 2); c.fillStyle = C.faint; c.beginPath(); c.arc(X(t + step / 2), h / 2, 1.1, 0, 7); c.fill(); }
-    c.textAlign = 'left'; return;
-  }
-  c.textAlign = 'left'; c.fillStyle = C.faint;
+  c.font = F10; c.textBaseline = 'middle'; c.textAlign = 'left';
+  c.fillStyle = C.faint;
   for (let i = a; i <= b; i++) { const x = X(i * small), big = i % n === 0; c.fillRect(Math.round(x * p.dpr) / p.dpr, big ? h - 9 : h - 5, 1, big ? 6 : 2.5); }
   for (let i = Math.ceil(a / n) * n; i <= b; i += n) { const t = i * small; c.fillStyle = t <= end + 0.01 ? C.dim : C.faint; c.fillText(label(t, step, p.project.fps), X(t) + 4, h / 2 - 1.5); }
 };

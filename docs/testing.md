@@ -49,7 +49,6 @@ Several copies of the project that share one `node_modules` must not share Vite'
 | --- | --- |
 | `00`, `01` | starts, draws; the device profile took hold |
 | `06-phones` | faults of real phones, acted out: a decoder that goes silent, a browser that refuses to keep Blobs, private files or anything, a page left while opening |
-| `07-library` | the list of projects: search, order, choosing several, the Trash, 30 days, the question before deleting for good |
 | `10-import` | every kind of file, broken files, files without a type, many photos |
 | `20-edit` | split, trim, move, duplicate, delete, undo, empty projects, cost of an edit |
 | `25-editing` | linked clips, gaps, groups, looks, curves, colour tables, blends, moving strengths, scenes, fonts, music under speech, moving pictures, old projects |
