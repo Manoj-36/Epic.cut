@@ -14,13 +14,13 @@ Shaders: `web/src/engine/shaders.fxframe.ts`. Names, groups, settings: `core/cat
 | Block by block (`blocksin`) | black with patterned blocks, the next shot in grey with slipped strips, then in colour with white blocks | colour, block size | 11 of 11, 100% |
 | Colour smash (`coloursmash`) | square blocks of one colour hit from the middle: half at once, a stand of four pictures, full after eight; then a cut, or the blocks open again | colour, block size, way | 10 of 10, 100% |
 | Colour, black, white (`groundflip`) | three flat grounds by hard cuts, titles stay on top | first and last colour | 8 of 8, 100% |
-| Colour frame (`colourframe`, effect) | the whole shot stands smaller on a flat colour; ends with a flash; colour first; at once; or moves in and out | colour, thickness, speed, way | 10 of 11, 91% |
+| Colour frame (`colourframe`, effect) | the whole shot stands smaller on a flat colour; ends with a flash; colour first; at once; or moves in and out | colour, thickness, speed, way | 11 of 11, 100% |
 | Colour bars (`colourbars`, effect) | bars above and below; the lower one goes first, the upper one 0.2 s later, each with a flash; or both move | colour, height, speed, way | 11 of 11, 100% |
 | Changing ground (`colourground`, effect) | the same three grounds under a title | both colours, speed, strength | not in a video by itself, no score |
 
 What misses:
 
-- Colour frame: the wider frame of the second example is a little thicker below than above (0.127 against 0.117 of the height). Ours is even on all sides, so its lower side is 12% too thin.
+- Nothing for Colour frame since 25 December: “Colour first, then flash” is a tenth thicker below than above, as in the example (measured on the drawn shader: 0.133 above, 0.147 below at a large setting). The other ways stay even.
 - Within the allowance but not the same: Block by block stands in grey for six pictures instead of five, and takes 0.37 s instead of 0.33; its reddish patches are flat, those of the example have fine lines in them. The negatives of the examples are a little flatter than a full negative; “Strength” does that.
 - Not part of the score: right after the blocks the example also puts small pictures of another shot over the picture. That is a layer of its own, not part of the transition.
 
@@ -52,26 +52,26 @@ Three videos in which creators explain their edits were studied frame by frame. 
 | Low shutter, dragged | Shutter drag (`dragshutter`) | Motion | 10 of 10 | 100% |
 | Inverted, in colour | Tinted negative (`tintneg`) | Art | 10 of 10 | 100% |
 | Inverted, grey | Grey negative (`filmneg`) | Art | 10 of 10 | 100% |
-| Lens distortion | Melting side (`sidemelt`) | Lens | 9 of 10 | 90% |
+| Lens distortion | Melting side (`sidemelt`) | Lens | 10 of 10 | 100% |
 | Directional blur | One-way blur (`upsmear`) | Lens | 10 of 10 | 100% |
 | Silhouette shot | Backlit figure (`backlit`) | Light | 10 of 10 | 100% |
 | Mask overlay | Colour band (`colourband`) | Art | 11 of 11 | 100% |
 | Black and white glow | White bloom (`whitebloom`) | Light | 10 of 10 | 100% |
 | Red duotone | Bold ink (`boldink`) | Art | 11 of 11 | 100% |
-| Macro push in | Close-up dash (`macrodash`) | Motion | 10 of 11 | 91% |
+| Macro push in | Close-up dash (`macrodash`) | Motion | 11 of 11 | 100% |
 
 What was measured, and what misses:
 
 - **Open shutter** averages the clip's own last eight pictures, 0.04 s apart (0.28 s; the length can be set), and only where something moved. Moving edges keep 26% of their strength, the still ground 106%, its colour is 2 of 255 off. On a photo or an adjustment over everything there is no past, so it smears sideways instead.
 - **Shutter drag**: edges across the smear keep 19%, along it 40%, mean colour unchanged, there within two pictures.
 - **Tinted negative**: brightness 46, 76 and 105 become 168,205,208 / 58,142,157 / 20,115,136 (wanted 170,201,207 / 49,146,164 / 20,115,136). **Grey negative**: within 3 at all five points.
-- **Melting side**: the border lies at 0.56, the sharp side is untouched, the change takes 2 pictures. Missing: the melted side keeps 21 to 22% of the sharp side's edge strength (wanted 20 or less, the video has 13).
+- **Melting side**: the border lies at 0.56, the sharp side is untouched, the change takes 2 pictures. The melted side keeps 5, 9, 13 and 17% of the sharp side's edge strength on four of our clips (wanted 20 or less); it was 21 to 22 because of the grain of the smear, which is finer now. On a clip with nothing on the sharp side the share says nothing.
 - **One-way blur**: quiet ground stays within 2 to 4 of 255, the inside keeps 88 to 95% of its detail, lower edges over plain ground keep 90 to 97% and the upper ones 14 to 36%. On a crowded picture small bright spots above dark things are dimmed as well.
 - **Backlit figure**, on the drawn figure with its outline: figure 18,19,25 and flat, light 153,0,16, half as bright at 0.51 of its unit, gone at 0.62, 12,16,20 outside. In an upright picture the light is smaller, so that it fits the width. Without an outline dark things become the figure, which needs a picture with a plain, light ground.
 - **Colour band**: from 0.335 to 0.63 of the height, slid in after 4 pictures of 24, the rest dark for 3 pictures and back.
 - **White bloom**: 46% near white, 30% near black, 24% between, white 254,252,254, black 9,6,12.
 - **Bold ink**: two grey pictures, three of its negative, then it stands. Colours 6,2,8 / 134,38,36 / 232,201,203. Pale warm grounds stay grey (spread 5 of 255), fine light strokes lie over the dark parts.
-- **Close-up dash**: 13% closer in half a second, then 4.2 times within 5 pictures of 30, 3.2 times one picture earlier, sharp on landing, creeping on after that. Missing: the blurred strips at the top and the bottom, which belong to that video's own frame.
+- **Close-up dash**: 13% closer in half a second, then 4.2 times within 5 pictures of 30, 3.2 times one picture earlier, sharp on landing, creeping on after that. The blurred strips at the top and the bottom, 0.11 of the height, are a way of their own (“Soft strips above and below”; off by default): edges in them keep 54 and 61%, the middle is untouched.
 
 Cost on a weak device at 1280 by 720, milliseconds of processor time in the preview / in full (tests/e2e/cost.mjs, on a busy machine; the rule is at most 640 / 1100): dragshutter 654/2008, openshutter 459/448 (as on a photo; on a video it reads 18 times instead of 6), upsmear 389/655, sidemelt 345/938, backlit 595/714, whitebloom 423/454, boldink 268/406, macrodash 388/343. Shutter drag was over the rule in full; it is now a short smear and a long one over it, 16 readings for 64, at 540 points high: a whole picture takes 290 / 320 where the plain one takes 80 / 75 (before, in a busier minute: 1093 / 3113 against 200 / 137).
 
@@ -89,8 +89,8 @@ Group "Staged" in Effects. They use the clip's outline (the same as Cut out, fou
 |---|---|---|---|---|
 | Cut out subject | On plain ground (`plainground`) | 10 of 10 | 100 | |
 | Guidelines and crosshairs | Measured up (`measured`) | 12 of 12 | 100 | |
-| Image in a box | Close-up box (`closeupbox`) | 10 of 11 | 91 | the picture in the box goes on moving with the video, it does not stand still from 0.6 s |
-| Tracking effect | Detail boxes (`detailboxes`) | 11 of 12 | 92 | a box is at most half as wide as the picture is high here, not 0.8 |
+| Image in a box | Close-up box (`closeupbox`) | 11 of 11 | 100 | |
+| Tracking effect | Detail boxes (`detailboxes`) | 12 of 12 | 100 | on an upright picture the wide box is 0.9 of the width, because 0.8 of the height does not fit |
 | Box highlights | Linked details (`detailloops`) | 8 of 8 | 100 | |
 | Roto silhouette | Blank figure (`whitefigure`) | 12 of 12 | 100 | |
 | Object pop, in front of another place | Half a world (`halfworld`) | 10 of 10 | 100 | |
@@ -122,7 +122,7 @@ How they are scored: before building, each item gets measurable traits (sizes as
 | Item | Where | Score | What misses |
 | --- | --- | --- | --- |
 | Big title | Text, ready-made titles | 100 | nothing by the traits (12 of 12); words are the person’s own, so a very short line may stay narrower |
-| Row of details | Effects, Split | 92 | 11 of 12: the steps from crop to crop are .029 of the width, not .025; labels are numbers, not words |
+| Row of details | Effects, Split | 100 | nothing by the traits (12 of 12): the steps are .025 of the width; labels are numbers, not words |
 | Details on a curve | Effects, Split | 100 | nothing by the traits (11 of 11); while the row rises the arcs still start at the first crop, not at the last |
 | Details to word | Text styles; the move is "Details first" | 100 | nothing by the traits (11 of 11); the dashed guide lines of the row are not there, and the word is a tenth wider than the row |
 | Sign of squares | Effects, Split | 100 | nothing by the traits (10 of 10); the sign is our own drawing |
