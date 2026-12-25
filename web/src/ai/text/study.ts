@@ -9,6 +9,7 @@ import { layoutText } from '../../engine/text.ts';
 import { type Clip, DEFAULT_TEXT, type TextStyle } from '../../core/model.ts';
 import { type Ink, MAP, Mover, type Seen as Shown, clipOf, seenIn } from './moves.ts';
 import { Lexicon } from './lexicon.ts';
+import { Arrivals } from './arrive.ts';
 import { type Nets, helpers, openNets } from './nets.ts';
 import { type Box, type Crop, type Frame, type Patch, cropOf, cut, distance, frameOf, hex, inkBox, median, yuvOf } from './pixels.ts';
 import { Reader, type Reading } from './read.ts';
@@ -40,6 +41,7 @@ export class TextStudy {
   notes: string[] = [];
   private ended = false; private wake: (() => void) | null = null;
   constructor(private o: TextOptions) {
+    this.came = new Arrivals(o.log);
     // Words of a third of a second need every sixth of it. Only long videos are looked at less often.
     this.gap = Math.max(1 / RATE, o.duration / KEEP);
     this.ready = Promise.all([openNets(o.base), allFonts(o.base)]).then(([n]) => { if (this.closed) n.close(); return n; });
@@ -143,7 +145,9 @@ export class TextStudy {
       await this.quick(out, tracks, nets, pair, reader, stop, log, (v) => tell(0.62 + v * 0.38)); log('time', { quick: Math.round(performance.now() - t0) });
       log('done', { ms: performance.now() - t0 });
       tell(1);
-      this.kinship(out, whole.flatMap((o) => o.ls)); for (const q of out) { const x = words.polish(q.text); if (x !== q.text) { q.text = x; q.style = { ...q.style, ...('text' in q.style ? { text: x } : {}) }; } } const end = settle(stitch(out, (s) => words.known(s))); if (this.o.log) for (const q of out) if (!end.some((x) => x.text === q.text && Math.abs(x.start - q.start) < 0.3)) log('gone', `settled away: ${q.text}@${q.start}`); return end;
+      this.kinship(out, whole.flatMap((o) => o.ls)); for (const q of out) { const x = words.polish(q.text); if (x !== q.text) { q.text = x; q.style = { ...q.style, ...('text' in q.style ? { text: x } : {}) }; } } const end = settle(stitch(out, (s) => words.known(s))); if (this.o.log) for (const q of out) if (!end.some((x) => x.text === q.text && Math.abs(x.start - q.start) < 0.3)) log('gone', `settled away: ${q.text}@${q.start}`);
+      // Words that lie over each other, touch or are one letter long: each by itself, at the moment it came.
+      const tm = performance.now(); const [PW, PH] = this.page(), whole2 = await this.came.mend(end.map((q) => Arrivals.part(q, words)), { find: nets.find, latin: pair.latin }, words, PW, PH, stop).catch((e: Error) => { if (cancelled()) throw e; log('time', String(e)); return end; }); log('time', { mended: Math.round(performance.now() - t0) }); (globalThis as any).TT = { ...((globalThis as any).TT ?? {}), mend: Math.round(performance.now() - tm) }; /*TIMES*/ return whole2;
     } finally { this.close(); pair.close(); this.big.clear(); }
   }
 
@@ -176,7 +180,7 @@ export class TextStudy {
     // The next picture is fetched while this one is being read.
     const fetch = (k: number) => (k < plan.length ? this.alone(async () => { const p = await more(plan[k].t + 0.002, W); return p && frameOf(p, plan[k].t); }) : Promise.resolve(null)); let ahead = fetch(0);
     for (const [k, { t, step }] of plan.entries()) {
-      stop(); tell((t / this.o.duration) * 0.9); const f = await ahead; ahead = fetch(k + 1); ahead.catch(() => {}); if (!f) continue; times.push(t); stills.push(half(f));
+      stop(); tell((t / this.o.duration) * 0.9); const f = await ahead; ahead = fetch(k + 1); ahead.catch(() => {}); if (!f) continue; times.push(t); stills.push(half(f)); { const tm = performance.now(); this.came.push(f); const g = globalThis as any; g.TT = { ...(g.TT ?? {}), push: (g.TT?.push ?? 0) + performance.now() - tm }; }
       let d = 0; if (last && last.w === f.w) for (let i = 0; i < f.y.length; i += 37) d += Math.abs(f.y[i] - last.y[i]) > 9 ? 1 : 0; // nothing moved: what was read a moment ago still holds
       if (last && d < f.y.length / 37 * 0.0015) { for (const q of was) sights.push({ ...q, t }); continue; } last = f;
       // The older finder keeps the ends of lines and their words together; the newer one, at a small size, adds single letters and very large words that the older one passes over.
@@ -314,6 +318,7 @@ export class TextStudy {
   private page(): [number, number] { const w = this.o.width ?? this.frames[0].w, h = this.o.height ?? this.frames[0].h, k = 1080 / Math.min(w, h); return [Math.round(w * k), Math.round(h * k)]; }
   private big = new Map<string, Frame>(); 
   private dict: Lexicon | null = null;
+  private came: Arrivals;
   private held: Promise<unknown> = Promise.resolve();
   /** One reader of single frames at a time: two of them would send the decoder back and forth. */
   private alone<T>(f: () => Promise<T>): Promise<T> { const p = this.held.then(f); this.held = p.catch(() => {}); return p; }
