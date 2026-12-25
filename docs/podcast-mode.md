@@ -130,6 +130,20 @@ Minimum for each is 90%. Not measured: whether a person would have chosen the sa
 ## 3. Live
 Several cameras and microphones plugged into one laptop are recorded to disk. Every 5 or 10 minutes the finished stretch is edited in the background with the rules of stage 1, so the edited programme runs a few minutes behind the recording.
 
+### The measure for live (fixed on 25 December, before anything was built)
+Made-up recordings as before, handed over in stretches of five minutes: every device in files that overlap by a few seconds, each file begun up to 60 ms sooner or later than the laptop's clock says. Judged on the programme that has grown out of all stretches (`tests/podcast/live-run.ts`), next to the same recording edited as a whole. Seeds for scoring are not used while building.
+
+| Measure | How it is counted | Goal |
+|---|---|---|
+| Nothing lost | Seconds of talk within 30 s of a join (between start and end) that are in the recording but not in the programme, as a share: 100% means none missing. Breaths under 0.15 s do not count | 100% |
+| Nothing doubled | Share of the programme that is heard only once in it | 100% |
+| Whole sentences at joins | Of the sentences within 10 s of a join: share that is whole (at most 0.15 s missing) | 95% |
+| Sound and picture together | Share of the files, at their start, middle and end, that lie within 20 ms of the truth, after all stretches before them | 95% |
+| As good as the whole | Silences, right person, shots, whole sentences, start and end, as in stage 1. Each at most 3 points under the edit of the whole recording, and none under 90% | 90% |
+| Memory | An hour and more: what the work on a stretch needs in the last quarter, against the second quarter | at most 10% more |
+| Time | Work for one stretch, as a share of its length | under 20% |
+| Closed tab | In the browser: the tab is closed without a warning in the middle of a recording. After opening again: share of the recorded seconds that are there and can be played, up to 5 s before the end | 100% |
+
 ## What is not proven yet, to be tried before building
 | Question | What we know | What to try |
 |---|---|---|
