@@ -156,7 +156,7 @@ const openPhone = async (env, { at, editor }) => {
 /** Opens a fresh copy of the app. Returns helpers bound to that page. */
 export const open = async (env, { path: at = '', editor = true, before, ctx: same } = {}) => {
   if (env.phone) return openPhone(env, { at, editor });
-  const { browser, front, d } = env; if (!same) front.block = undefined;
+  const { browser, front, d } = env; if (!same) { front.block = undefined; front.offline = false; front.slow = 0; front.fake = {}; } // a test that stopped half way leaves nothing behind for the next
   const ctx = same ?? await browser.createBrowserContext();
   const page = await ctx.newPage();
   const errors = [];
