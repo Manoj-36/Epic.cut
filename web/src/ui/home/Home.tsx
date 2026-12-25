@@ -12,6 +12,7 @@ import { About } from './About.tsx';
 import { Menu } from './Menu.tsx';
 import { applyUpdate, install, installed, isApple, startOffline, useInstall, useOfflineReady, useUpdate } from './offline.ts';
 import { openPodcast } from '../podcast/open.ts';
+import { isPhone } from '../phone.ts';
 import { backup } from './ProjectMenu.tsx';
 import { type Card, MEDIA, createProject, deleteProject, duplicateProject, freeSpace, openBackup, openProject, openSample, pickFiles, renameProject, sizeText, useShelf } from './storage.ts';
 
@@ -78,7 +79,7 @@ export const Home = () => {
           <button type="button" className="way way-copy" disabled={busy} onClick={openCopy}><span className="way-pic"><Icon n="copy" s={24} /></span><strong>Match edit</strong><small>Pick a video you love and add your own clips. The whole edit is done for you.</small></button>
           <button type="button" className="way" disabled={busy} onClick={() => openMaker()}><span className="way-pic"><Icon n="templates" s={24} /></span><strong>Templates</strong><small>Create a template or use one. Fill the same frame again and again.</small></button>
           <button type="button" className="way" disabled={busy} onClick={() => void captions()}><span className="way-pic"><Icon n="captions" s={24} /></span><strong>Captions</strong><small>Speech becomes text you can style, on this device</small></button>
-          <button type="button" className="way way-wide" disabled={busy} onClick={openPodcast}><span className="way-pic"><Icon n="voice" s={24} /></span><strong>Podcast</strong><small>A folder with all cameras and microphones becomes a first cut</small></button>
+          <button type="button" className="way way-wide" disabled={busy} onClick={openPodcast}><span className="way-pic"><Icon n="voice" s={24} /></span><strong>Podcast</strong><small>{isPhone() ? 'On a laptop: a' : 'A'} folder with all cameras and microphones becomes a first cut</small></button>
         </div>
 
         {mode === 'memory' && ready && <p className="note"><Icon n="info" s={18} />This tab cannot keep your projects. It may be a private tab: open Epic Cut in an ordinary tab, or save a backup before you close this one.</p>}

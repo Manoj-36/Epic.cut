@@ -32,7 +32,7 @@ export default {
     const short = t.d.h < 700; t.measure('a tile reaches below the edge by', Math.round(r.tile - r.end)); t.check(short ? 'the pictures of a row can be seen, on a very short screen without all of their names' : 'a whole row of transitions can be seen', r.tile <= r.end + (short ? 40 : 1), r); t.check('both ways to match stand in one row, uncut', r.m.length === 2 && r.m[0].y === r.m[1].y && r.m.every((b) => b.w <= 0 && b.h >= 40), r.m);
   },
   /** "Project 1" was shown as "Projec…" on every phone. */
-  nameFits: Object.assign(async (t) => { if (!phone(t)) skip('phones only'); await t.ui.press(/^start empty$/i); await t.page.waitForFunction(() => document.querySelector('.pname')); await sleep(400); const r = await t.ev(() => { const e = document.querySelector('.pname'); return [e.textContent, e.scrollWidth, e.clientWidth]; }); t.check('the name of a new project is readable', r[1] <= r[2] || t.d.w < 380, r); }, { open: { editor: false } }),
+  nameFits: Object.assign(async (t) => { if (!phone(t)) skip('phones only'); await t.ui.press(/^start empty$/i); await t.page.waitForFunction(() => document.querySelector('.pname')); await sleep(400); const r = await t.ev(() => { const e = document.querySelector('.pname'); return [e.textContent, e.scrollWidth, e.clientWidth]; }); t.check('the name of a new project is readable', r[1] <= r[2], r); }, { open: { editor: false } }),
   /** Of the ways of an effect only the first was to be seen, and the settings lay over the groups, with no way on. */
   async settingsMakeWay(t) {
     if (!phone(t)) skip('phones only'); await ready(t); await t.ui.press(/^effects$/i); await sleep(700); await t.ui.press(/^frames and grounds$/i); await sleep(400); await t.ui.press(/^colour frame$/i); await sleep(600); await t.ui.press(/^more settings$/i); await sleep(400);
@@ -78,5 +78,10 @@ export default {
     if (!phone(t)) return; await t.ui.press(/^done$/i);
     await t.ev(async () => { const { DEFAULT_TEXT, newClip, newTrack, twin } = await import('/src/core/model.ts'), old = twin(epic.get().project); epic.edit((p) => { for (const k of p.tracks) k.clips = []; }); await new Promise((r) => setTimeout(r, 300)); epic.edit((p) => { p.tracks = old.tracks; for (let i = 0; i < 9; i++) { const k = newTrack('text'); k.clips.push(newClip('text', { start: 0.2 * i, dur: 1, text: structuredClone(DEFAULT_TEXT) })); p.tracks.push(k); } }); epic.select(null); }); await sleep(900);
     const r = await t.ev(() => { const c = epic.get().project.tracks.find((k) => k.kind === 'main').clips[0], b = epic.timeline.rect(c.id), h = document.querySelector('.tl').getBoundingClientRect(); return { y: b.y, end: b.y + b.h, h: h.height }; }); t.check('the film itself is in sight', r.y >= 0 && r.end <= r.h, r);
+  },
+  /** The window stood still for two seconds while the browser was asked 20 times what it can write, and left out sizes that a slightly taller picture has at once. */
+  async exportOpensAtOnce(t) {
+    const [a] = await imp(t, 'code.mp4'), p = project([a], 1080, 1922); put(p, a, { span: 2 }); await load(t, p); await sleep(1500); await t.ev(() => { __long.length = 0; }); await t.ui.press(/^export$/i); await sleep(5000); const l = await t.ev(() => __long.map((x) => x.ms)); t.measure('longest standstill, ms', Math.max(0, ...l)); t.check('no long standstill', Math.max(0, ...l) < (t.d.cpu > 1 ? 400 : 200), l);
+    const s = await t.ev(() => [...document.querySelectorAll('.xrow')][0].innerText.split(/\s+/)); t.check('the sizes between 480p and 4K are there for a tall picture', ['720p', '1080p', '2K'].every((x) => s.includes(x)), s);
   },
 };
