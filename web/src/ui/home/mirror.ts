@@ -49,5 +49,5 @@ export const noteVisit = async () => {
   try { const c = await caches.open(CACHE); visits.cache = (await num(async () => (await c.match(page('visits')))?.blob())) + 1; await c.put(page('visits'), new Response(String(visits.cache))); } catch { visits.cache = 0; }
   try { visits.database = ((await marked()) ?? 0) + 1; await write('sounds', MARK, visits.database); } catch { visits.database = 0; }
   // Told by what stayed: a place that was emptied is no place for a further copy, and after a few visits a place that never was is enough alone.
-  if (visits.cache > visits.database && visits.cache > 1) worth.database = false; else if (visits.database > visits.cache) worth.cache = false; else if (visits.cache > 5) worth.cache = false;
+  if (visits.cache > visits.database && visits.cache > 1) { worth.database = false; worth.cache = true; } else if (visits.database > visits.cache) worth.cache = false; else if (visits.cache > 5) worth.cache = false;
 };

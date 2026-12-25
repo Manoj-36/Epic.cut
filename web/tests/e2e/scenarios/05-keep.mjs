@@ -62,4 +62,13 @@ export default {
     await sleep(6500); await t.ev(() => document.querySelector('[aria-label="Add clips"]').click()); await until(t, () => document.querySelectorAll('.pk-tile img').length >= 2, 'the pictures'); const r = await t.ev(() => ({ tiles: [...document.querySelectorAll('.pk-tile:not(.pk-more)')].map((b) => [b.getAttribute('aria-label'), !!b.querySelector('img')]), said: document.querySelector('.pk-gone')?.innerText ?? '' }));
     t.check('two clips, each with its picture', r.tiles.length === 2 && r.tiles.every((x) => x[1]), r.tiles); t.check('the lost one is told, not offered', /One clip of an earlier video/.test(r.said), r.said);
   },
+  /** What the version before kept (one copy, under the name of the clip) is read by this one, and on phones by Apple gets its second copy. */
+  async fromBefore(t) {
+    await make(t, 'hd.mp4', 'big.jpg'); await sleep(1500); await t.page.goto(new URL('/licences.txt', t.page.url()).href);
+    await t.page.evaluate(async () => { await caches.delete('epic-lists'); const m = await (await navigator.storage.getDirectory()).getDirectoryHandle('media'), d = await new Promise((ok) => { const q = indexedDB.open('epic-cut', 1); q.onsuccess = () => ok(q.result); }), all = await new Promise((ok) => { const q = d.transaction('files').objectStore('files').getAll(); q.onsuccess = () => ok(q.result); });
+      for (const r of all) await (await m.getFileHandle(r.path)).move(r.id);
+      await new Promise((ok) => { const x = d.transaction(['files', 'blobs', 'sounds'], 'readwrite'); for (const r of all) { x.objectStore('files').put({ id: r.id, name: r.name, type: r.type, size: r.size, where: 'opfs' }, r.id); x.objectStore('blobs').delete(`${r.id}~2`); } x.objectStore('sounds').delete('~visits'); x.oncomplete = ok; }); d.close(); });
+    await t.page.goto(new URL('/', t.page.url()).href, { waitUntil: 'load' }); await t.page.waitForFunction(() => window.epic, { timeout: 30000 }); await until(t, () => epic.get().view === 'editor' && epic.get().project.assets.length === 2, 'the project'); await sleep(900);
+    t.check('all clips are there', await t.ev(() => !document.querySelector('.st-gone') && epic.get().project.assets.every((a) => epic.player.blobs.has(a.id)))); for (let i = 0; i < 25; i++) { await sleep(1000); if (i > 8 && (t.env.device !== 'iphone' || (await db(t, 'files')).every((r) => r.twin))) break; } const l = await db(t, 'files'), f = await files(t); t.check('and still kept after the clean-up', l.length === 2 && l.every((r) => f.some((x) => x[0] === (r.path ?? r.id) && x[1] === r.size)), [l, f]); if (t.env.device === 'iphone') t.check('with a second copy now', l.every((r) => r.twin), l);
+  },
 };
