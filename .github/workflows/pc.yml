@@ -27,7 +27,7 @@ jobs:
         with: { name: app, path: pack, retention-days: 1, compression-level: 1 }
   pc:
     needs: app
-    runs-on: windows-latest
+    runs-on: ${{ matrix.p.on || 'windows-latest' }}
     timeout-minutes: 32
     defaults: { run: { shell: bash } }
     strategy: { fail-fast: false, matrix: { p: "${{ fromJSON(needs.app.outputs.parts) }}" } }
@@ -39,7 +39,9 @@ jobs:
         with: { name: app, path: pack }
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
-      - run: mkdir -p out && mv pack/media web/tests/media && (which ffprobe || for i in 1 2 3; do choco install ffmpeg -y --no-progress > /dev/null && break; done) && cd web && npm ci --silent && which ffprobe
+      - run: mkdir -p out && mv pack/media web/tests/media && (which ffprobe || for i in 1 2 3; do { if [ "$RUNNER_OS" = macOS ]; then HOMEBREW_NO_AUTO_UPDATE=1 brew install -q ffmpeg; else choco install ffmpeg -y --no-progress; fi; } > /dev/null 2>&1 && break; done) && cd web && npm ci --silent && which ffprobe
+      - if: runner.os == 'macOS'
+        run: sudo safaridriver --enable
       - run: web/tests/pc/run.sh "${{ matrix.p.name }}"
         timeout-minutes: 25
       - if: always()

@@ -105,7 +105,7 @@ const startFront = (target) => new Promise((ok) => {
 });
 
 export const start = async ({ url, device = 'high' }) => {
-  if (phones.KIND) { const front = await startFront(url), p = await phones.phone(); return { front, device, d: { touch: true }, url, phone: p, stop: async () => { await p.stop(); front.stop(); } }; }
+  if (phones.KIND) { const front = await startFront(url), p = await phones.phone(); return { front, device, d: { touch: phones.KIND !== 'mac' }, url, phone: p, stop: async () => { await p.stop(); front.stop(); } }; }
   const puppeteer = (process.env.EPIC_DRIVER === 'own' ? await import('../pc/browser.mjs') : await import(pathToFileURL(createRequire(path.join(MODULES, 'x.js')).resolve('puppeteer-core')).href)).default;
   const d = DEVICES[device];
   if (!d) throw new Error(`No device "${device}". Use ${Object.keys(DEVICES).join(', ')}.`);
@@ -147,7 +147,7 @@ const openPhone = async (env, { at, editor }) => {
   const { front } = env, { page, phone } = await phones.pageOf(front, Skip); front.errs.length = 0; front.fake = {}; front.offline = false; front.block = undefined;
   await page.goto(`${front.url}__blank`).catch(async () => { await phone.again(); await page.goto(`${front.url}__blank`); }); await phones.wipe(page); front.errs.length = 0;
   const t0 = Date.now(); await page.goto(front.url + at); await page.waitForFunction('!!(window.epic || window.player)', { timeout: 60000 }); await page.evaluate(() => (window.epic?.player ?? window.player).ready.then(() => 0)); const boot = Date.now() - t0;
-  const s = await page.evaluate(() => ({ w: innerWidth, h: innerHeight, dpr: devicePixelRatio, ua: navigator.userAgent, hc: navigator.hardwareConcurrency, mem: navigator.deviceMemory ?? 0 })), d = { ...s, touch: true, cpu: 1, cores: 0, hide: [], phone: true };
+  const s = await page.evaluate(() => ({ w: innerWidth, h: innerHeight, dpr: devicePixelRatio, ua: navigator.userAgent, hc: navigator.hardwareConcurrency, mem: navigator.deviceMemory ?? 0 })), d = { ...s, touch: phones.KIND !== 'mac', cpu: 1, cores: 0, hide: [], phone: true };
   if (editor) await page.evaluate(() => { window.epic?.set({ view: 'editor' }); }); await page.evaluate(TOOLS); await page.evaluate(() => { const f = T.flush; T.flush = () => Promise.race([f(), new Promise((ok) => setTimeout(ok, 2500))]); });
   const hand = phones.hand(page, phone), no = (w) => async () => skip(`${w}: not on a virtual phone`);
   return { page, cdp: null, errors: front.errs, outside: [], boot, front, d, env, phone, ev: (f, ...a) => page.evaluate(f, ...a), probe: no('looking into the engine'), worker: () => page.workers(), watch: no('counting pictures'), long: async () => [], close: async () => {}, ui: { ...ui(page, d), ...hand, press: ui(page, d, hand.tap).press } };
