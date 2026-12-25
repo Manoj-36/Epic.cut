@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { type Bar, type Look, type Pic, bars, lane, strip, wayOf } from '../src/ai/track/bar.ts';
-import { calm, freeEnd, gripped, guide, handAt, heldBy, heldEnd, holdOf, look, place, spotsOf, stickAt, tipAt } from '../src/ai/track/stick.ts';
+import { calm, filled, freeEnd, gripped, guide, handAt, heldBy, heldEnd, holdOf, look, pieces, place, spotsOf, stickAt, tipAt } from '../src/ai/track/stick.ts';
 
 const W = 240, H = 426;
 /** Speckled ground, the same in every picture but shifted, with a pole on it whose ends are known. An arm lies across a piece of it when `arm` says so. */
@@ -30,6 +30,12 @@ describe('long thin things', () => {
     const l = calm(got, 1); let bad = 0, false_ = 0; l.forEach((b, k) => { const n = k * 5; if (away(n)) { if (b) false_++; } else if (!b || off(b, swing(n)) > 9) bad++; });
     expect(false_).toBeLessThanOrEqual(1); expect(bad).toBeLessThanOrEqual(2);
     const s = spotsOf(l, first, 1, [100, 80, 140, 300]); expect(s.lower[0]![1]).toBeGreaterThan(s.upper[0]![1]); expect(s.object[0]!.slice(2, 4)).toEqual([40, 220]);
+  });
+  it('fills a stretch with the short piece that stays in the hand, and leaves it empty when there is none', { timeout: 120000 }, () => {
+    const p0 = swing(0), first: Bar = { x0: p0[0], y0: p0[1], x1: p0[2], y1: p0[3], thick: 5, full: 1, score: 150, mean: [70, 50, 35] }, hand = (n: number) => { const p = swing(n); return { x: p[0] + (p[2] - p[0]) * 0.1, y: p[1] + (p[3] - p[1]) * 0.1, size: 170 }; };
+    const short = (n: number): [number, number, number, number] => { const p = swing(n); return [p[0], p[1], p[0] + (p[2] - p[0]) * 0.45, p[1] + (p[3] - p[1]) * 0.45]; }, way = (there: boolean) => filled(first, () => null, Array.from({ length: 9 }, (_, k) => ({ i: k * 3, p: pieces(draw(k * 3, there ? short(k * 3) : null), [hand(k * 3)]) })), 1 / 30);
+    const got = way(true), none = way(false); let seen = 0, wrong = 0; for (let k = 0; k < 9; k++) { const w = got(k * 3), p = swing(k * 3); if (w) seen++; if (w && Math.abs(Math.atan2(w.at.y1 - w.at.y0, w.at.x1 - w.at.x0) - Math.atan2(p[3] - p[1], p[2] - p[0])) > 0.12) wrong++; if (none(k * 3)) wrong++; }
+    expect(seen).toBeGreaterThanOrEqual(7); expect(wrong).toBeLessThanOrEqual(1);
   });
   it('finds the end above the hand that holds it, and does not go on without a hand', { timeout: 120000 }, () => {
     // An arm covers it from 31 to 59 below its top; what is found begins under the arm.
