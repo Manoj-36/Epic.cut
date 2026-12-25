@@ -14,9 +14,9 @@ precision highp float; in vec2 uv;`;
 
 /** u_a, u_b: the outlines before and after. u_ra, u_rb: where the rectangle being drawn lies in each. Red: the outline, green: the wider or narrower one, blue: 1 where no edge is near. */
 export const CUT_FIT = `${HEAD}
-out vec4 o; uniform sampler2D u_a,u_b; uniform vec4 u_ra,u_rb; uniform float u_k,u_grow; uniform vec2 u_px,u_cell;
+out vec4 o; uniform sampler2D u_a,u_b; uniform vec4 u_ra,u_rb,u_keep; uniform float u_k,u_grow; uniform vec2 u_px,u_cell; // u_keep: nobody is outside of this
 float one(sampler2D s,vec4 r,vec2 p){ vec2 q=r.xy+p*r.zw; vec2 e=step(vec2(0),q)*step(q,vec2(1)); return texture(s,q).r*e.x*e.y; }
-float at(vec2 p){ float a=one(u_a,u_ra,p); return u_k>0.?mix(a,one(u_b,u_rb,p),u_k):a; }
+float at(vec2 p){ float a=one(u_a,u_ra,p); vec2 e=smoothstep(u_keep.xy-.05,u_keep.xy,p)*smoothstep(u_keep.zw+.05,u_keep.zw,p); return (u_k>0.?mix(a,one(u_b,u_rb,p),u_k):a)*e.x*e.y; }
 void main(){
   float m=at(uv), g=m;
   if(u_grow!=0.) for(int i=0;i<12;i++){ float a=float(i)*.5236, r=i%2==0?1.:.55; float v=at(uv+vec2(cos(a),sin(a))*r*abs(u_grow)*u_px); g=u_grow>0.?max(g,v):min(g,v); }

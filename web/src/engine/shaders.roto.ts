@@ -5,7 +5,7 @@
  * u_tag, u_ta: the label, white on nothing, cut close, and its width in heights. tag(q): the label over 0 to 1.
  * u_dt: boxes round details of the picture (left, top, right, bottom), empty ones all 0. mark(): a small square. read(): "x:123 y:456" from its upper left corner.
  * P(p,c,h,a): the person `h` high with the middle at c, turned by a. Q(): the same of the blurred one, for shadows. arc(): a thin dashed arc from a to b.
- * grow(): how somebody arrives: starts small at 0.22 s, there at 0.53 s. fit(): how much smaller all is on an upright picture.
+ * grow(): how somebody arrives: starts small at 0.22 s, there at 0.53 s. fit(): how much smaller all is on an upright picture. big(h): that high, or as high as somebody as wide as this one fits. sheet(): how large a drawing sheet is.
  */
 export const ROTO_HEAD = `uniform sampler2D u_tag; uniform float u_ta; uniform vec4 u_dt[12];
 const int GLY[13]=int[13](31599,11415,29671,29647,23497,31183,31215,29257,31727,31695,2728,3022,1040);
@@ -25,13 +25,15 @@ float Q(vec2 p,vec2 c,float h,float a){ vec2 q=at(p,c,h,a),e=step(0.,q)*step(q,v
 #endif
 float grow(float t){ return 1.-pow(1.-clamp((t-.222)/.311,0.,1.),1.5); }
 float fit(){ return min(u_res.x/u_res.y*1.3,1.); }
+float big(float h){ return min(h,.86*u_who.w/max(u_who.z,.05)); }
+float sheet(){ return min(u_res.x/u_res.y*2.2,1.5); }
 `;
 
 const SEA = 'float x=clamp(u_who.x,.35,.65),n=1./(.22+p.y); vec2 q=vec2((p.x-x)*asp*n,log(.22+p.y)*2.6)/u_sz; float w=fbm(q*vec2(3.2,9.)+vec2(t*.12,-t*.35)),y=noise(q*vec2(9.,34.)+vec2(-t*.5,-t*.8)); vec3 g=u_c1*(.52+.62*w+.38*y); float d=noise(q*vec2(26.,60.)+vec2(t*.9,-t*1.3))*noise(q*vec2(19.,43.)+vec2(-t*1.1,t*.7)+31.); g=mix(g,u_c2,smoothstep(.5,.66,d+.16*w));';
 export const ROTO: Record<string, string> = {
-  plainground: `float h=.335*mix(.582,1.,grow(t))*fit()*u_sz; vec4 b=vec4(u_c1,1.); over(b,P(p,vec2(.49,.5),h,0.)); s=mix(s,b,min(1.,k*2.));`,
-  measured: `float f=fit()*u_sz,g=.5*f*(t<1.4?mix(.147,.355,grow(t)):.4); vec2 q=(p-vec2(.497,.5))*vec2(asp,1.),y=abs(q); vec3 w=mix(u_c1,vec3(step(luma(u_c1),.5)),.31); vec4 b=vec4(u_c1,1.); float d=max(line(y.y-g,.0034),line(y.x-g,.0034)*smoothstep(.385,.36,y.y)); if(max(y.x,y.y)<g) d=max(d,.3*max(line(length(q)-g*.985,.003),max(max(line((q.x-q.y)*.707,.003),line((q.x+q.y)*.707,.003)),line(length(y-g*.62)-g*.16,.003)))); b.rgb=mix(b.rgb,w,d); over(b,P(p,vec2(.49,.5),1.89*g,0.)); float m=max(mark(y,vec2(g),.017*f),mark(q,vec2(0),.015*f)); b.rgb=mix(b.rgb,u_c2,m); if(t>=1.4){ float th=.017*f,tw=min(u_ta*th,1.7*g-.05*f); vec2 o=vec2(-g,g-.043*f),e=vec2(-g+tw+.05*f,g); b.rgb=mix(b.rgb,u_c2,fill(q,o,e)); b.rgb=mix(b.rgb,vec3(step(luma(u_c2),.62)),tag((q-o-vec2(.025,.013)*f)/vec2(tw,th))); } s=mix(s,b,min(1.,k*2.));`,
-  closeupbox: `float f=fit(),z=.127*f*u_sz; vec2 q=(p-.5)*vec2(asp,1.); vec4 b=vec4(u_c1,1.); vec3 w=vec3(step(luma(u_c1),.5)); float th=min(.19*f,1.09*asp/max(u_ta,.1)*1.6),tw=clamp(1.1*asp,u_ta*th*1.25,u_ta*th*1.7); { int i=int(clamp(floor(q.y/(.23*f)+.5),-1.,1.))+1; float y=(float(i)-1.)*.23*f,x=(q.x+float(i-1)*.1*f)/tw+.5; float h=hash(vec2(floor(x*7.),float(i)+2.)),a=i==1?step(.17+.33*h,t):step(t,.13+.37*h); b.rgb=mix(b.rgb,w,a*tag(vec2(x,(q.y-y)/th+.5))); } 
+  plainground: `float h=big(.66)*mix(.582,1.,grow(t))*u_sz; vec4 b=vec4(u_c1,1.); over(b,P(p,vec2(.49,.5),h,0.)); s=mix(s,b,min(1.,k*2.));`,
+  measured: `float f=sheet()*u_sz,g=.5*f*(t<1.4?mix(.147,.355,grow(t)):.4); vec2 q=(p-vec2(.497,.5))*vec2(asp,1.),y=abs(q); vec3 w=mix(u_c1,vec3(step(luma(u_c1),.5)),.31); vec4 b=vec4(u_c1,1.); float d=max(line(y.y-g,.0034),line(y.x-g,.0034)*smoothstep(.385,.36,y.y)); if(max(y.x,y.y)<g) d=max(d,.3*max(line(length(q)-g*.985,.003),max(max(line((q.x-q.y)*.707,.003),line((q.x+q.y)*.707,.003)),line(length(y-g*.62)-g*.16,.003)))); b.rgb=mix(b.rgb,w,d); over(b,P(p,vec2(.49,.5),1.89*g,0.)); float m=max(mark(y,vec2(g),.017*f),mark(q,vec2(0),.015*f)); b.rgb=mix(b.rgb,u_c2,m); if(t>=1.4){ float th=.017*f,tw=min(u_ta*th,1.7*g-.05*f); vec2 o=vec2(-g,g-.043*f),e=vec2(-g+tw+.05*f,g); b.rgb=mix(b.rgb,u_c2,fill(q,o,e)); b.rgb=mix(b.rgb,vec3(step(luma(u_c2),.62)),tag((q-o-vec2(.025,.013)*f)/vec2(tw,th))); } s=mix(s,b,min(1.,k*2.));`,
+  closeupbox: `float f=min(asp*1.7,1.2),z=.127*f*u_sz; vec2 q=(p-.5)*vec2(asp,1.); vec4 b=vec4(u_c1,1.); vec3 w=vec3(step(luma(u_c1),.5)); float th=min(.19*f,.94*asp/max(u_ta,.1)*1.25),tw=clamp(.94*asp,u_ta*th*.8,u_ta*th*1.5); { int i=int(clamp(floor(q.y/(.23*f)+.5),-1.,1.))+1; float y=(float(i)-1.)*.23*f,x=(q.x+float(i-1)*.1*f)/tw+.5; float h=hash(vec2(floor(x*7.),float(i)+2.)),a=i==1?step(.17+.33*h,t):step(t,.13+.37*h); b.rgb=mix(b.rgb,w,a*tag(vec2(x,(q.y-y)/th+.5))); } 
 #ifndef FAR
 vec2 y=abs(q); if(t<.0417){ vec2 c0=(floor(q/(.05*f))+.5)*.05*f; b.rgb=mix(b.rgb,u_c2,step(.5,P(c0/vec2(asp,1.)+.5,vec2(.5),.62*f,0.).a)); } else if(t<.333) over(b,P(p,vec2(.5),.62*f,0.)); if(t>=.133){ vec2 v=q/z*.5/vec2(asp,1.)*u_who.w; vec3 a=t<.333?1.-b.rgb:t<.5?T(mir(vec2(u_who.x,u_who.y-u_who.w*.86)+v*.42)).rgb:t<.6?T(mir(vec2(u_who.x+u_who.z*.12,u_who.y-u_who.w*.6)+v*.2)).rgb:T(mir(vec2(u_who.x,u_who.y-u_who.w*.84)+v*.32)).rgb; b.rgb=mix(b.rgb,a,fill(y,vec2(-1),vec2(z))); if(t>=.333) b.rgb=mix(b.rgb,u_c2,mark(y,vec2(z+.011*f),.022*f)); }
 #endif

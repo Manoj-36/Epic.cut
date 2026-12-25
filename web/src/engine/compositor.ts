@@ -1,7 +1,7 @@
 // WebGL2 compositor. Draws a project at a moment into a canvas, from pictures handed to it.
 import { FEW } from './shaders.roto.ts';
 import { detailsOf, pairsOf, withWide } from './details.ts';
-import { KEEPS, LIKES_CUT, PASTS, STAGE_FX, TRAIL, type Worn, fileAt, lies, needOf, sparks, wornAt } from '../core/wear.ts';
+import { KEEPS, LIKES_CUT, PASTS, STAGE_FX, TRAIL, type Worn, bodyAt, fileAt, lies, needOf, sparks, wornAt } from '../core/wear.ts';
 import { CUT_EDGE, type Clip, type Grade, type Project, type TextStyle, assetOf, clamp, clipEnd, keyed, live, mainTrack, newClip, sourceTime } from '../core/model.ts';
 import { EFFECTS, effectSets, FILTERS, OWN_LABELS, OWN_TONES, lookOf, TRANSITIONS, TRANS_SETS } from '../core/catalog.ts';
 import { type Pose, fitted, pose } from '../core/geometry.ts';
@@ -516,7 +516,7 @@ export class Compositor {
   }
   /** The middle, foot, width and height of a person in the picture an effect works on, evened out over two seconds so that copies do not tremble with every step. */
   private stand(c: Clip, m: Matte | undefined, at: number): number[] {
-    if (!m?.t.length) return [0.5, 0.98, 0.42, 0.8];
+    if (!m?.t.length) { const q = bodyAt(c.worn?.body, at); if (!q) return [0.5, 0.98, 0.42, 0.8]; const [ox, oy, sx, sy] = lies(c), d = (q[1] - oy) / sy, e = (q[1] - q[3] - oy) / sy; return [(q[0] - ox) / sx, Math.max(d, e), Math.abs(q[2] / sx), Math.abs(e - d)]; }
     const [ox, oy, sx, sy] = lies(c), n = m.t.length, sum = [0, 0, 0, 0]; let w = 0, i = matteAt(m, at).i; while (i > 0 && m.t[i - 1] > at - 1) i--;
     for (; i < n && m.t[i] < at + 1; i++) { const r = m.rect.subarray(4 * i, 4 * i + 4), g = Math.exp(-3 * (m.t[i] - at) ** 2) * (r[2] * r[3] > 1e-4 ? 1 : 0), x0 = clamp(r[0], 0, 1), x1 = clamp(r[0] + r[2], 0, 1), y0 = clamp(r[1], 0, 1), y1 = clamp(r[1] + r[3], 0, 1), a = (x0 - ox) / sx, b = (x1 - ox) / sx, d = (y0 - oy) / sy, e = (y1 - oy) / sy; w += g; [(a + b) / 2, Math.max(d, e), Math.abs(b - a), Math.abs(e - d)].forEach((v, k) => { sum[k] += v * g; }); }
     return w ? sum.map((v) => v / w) : [0.5, 0.98, 0.42, 0.8];
@@ -838,14 +838,14 @@ export class Compositor {
     const n = { t, f, w, h, used: this.frame }; this.smalls.set(name, n); return n;
   }
   /** See cutedge.ts. `shown`: pixels on the canvas for one pixel of the picture. W, H: cells of the outline. */
-  private edge(c: Clip, tex: Tex, pic: Picture, a: WebGLTexture, b: WebGLTexture, ra: number[], rb: number[], u: number, W: number, H: number, box: Cut['box'], dw: number, dh: number, shown: number, key: string): Cut {
+  private edge(c: Clip, tex: Tex, pic: Picture, a: WebGLTexture, b: WebGLTexture, ra: number[], rb: number[], u: number, W: number, H: number, box: Cut['box'], dw: number, dh: number, shown: number, key: string, keep = [-1, -1, 2, 2]): Cut {
     const gl = this.gl, { soft, grow, clean } = c.cutEdge ?? CUT_EDGE, pw = box[2] * dw, ph = box[3] * dh;
     // As fine as it is seen and never finer than the picture. In steps, so that a rectangle that grows does not need new textures each time.
     const s = Math.min(1, shown, [480, 900, 2048][this.care] / Math.max(pw, ph)), step = (v: number) => Math.max(16, Math.ceil(v / 48) * 48), w = step(pw * s), h = step(ph * s), all = `${key}|${pic.key}|${w}|${h}|${soft}|${grow}|${clean}`;
     const out = this.fbo(`${c.id}:cut`, w, h) as Fbo & { made?: string }; if (out.made === all) return { t: out.t, box };
     gl.disable(gl.BLEND); const rot = pic.rotation / 90;
     const fit = this.fbo(`${c.id}:fit`, W, H), p = this.prog('cutfit', CUT_FIT); gl.useProgram(p.p); this.into(fit); this.bind(0, a); this.bind(1, b);
-    gl.uniform1i(p.u.u_a, 0); gl.uniform1i(p.u.u_b, 1); gl.uniform4f(p.u.u_ra, ra[0], ra[1], ra[2], ra[3]); gl.uniform4f(p.u.u_rb, rb[0], rb[1], rb[2], rb[3]); gl.uniform1f(p.u.u_k, u);
+    gl.uniform1i(p.u.u_a, 0); gl.uniform1i(p.u.u_b, 1); gl.uniform4f(p.u.u_ra, ra[0], ra[1], ra[2], ra[3]); gl.uniform4f(p.u.u_rb, rb[0], rb[1], rb[2], rb[3]); gl.uniform1f(p.u.u_k, u); gl.uniform4f(p.u.u_keep, keep[0], keep[1], keep[2], keep[3]);
     // Wider and narrower in shares of the picture, whatever the size of the cells.
     const long = Math.max(dw, dh) * 0.008; gl.uniform1f(p.u.u_grow, grow); gl.uniform2f(p.u.u_px, long / pw, long / ph); gl.uniform2f(p.u.u_cell, 1 / W, 1 / H); this.draw(p, FULL);
     const k = 192 / Math.max(pw, ph), seed = this.pair(`${c.id}:seed`, Math.max(32, Math.round((pw * k) / 32) * 32), Math.max(32, Math.round((ph * k) / 32) * 32)), cx = 1 / W, cy = 1 / H;
@@ -858,15 +858,22 @@ export class Compositor {
     gl.uniform1i(e.u.u_tex, 0); gl.uniform1i(e.u.u_line, 1); gl.uniform1i(e.u.u_f, 2); gl.uniform1i(e.u.u_b, 3); gl.uniform1f(e.u.u_rot, rot); gl.uniform4f(e.u.u_box, ...box); gl.uniform2f(e.u.u_cell, cx, cy); gl.uniform2f(e.u.u_fine, 1 / pw, 1 / ph); gl.uniform3f(e.u.u_edge, soft, grow, clean); this.draw(e, FULL);
     out.made = pic.img || c.kind === 'image' ? all : undefined; return { t: out.t, box };
   }
+  /** The part of the picture round the people, with room for a step between two looks: a square where it fits. In steps, so that a slow walk does not change it with every picture. */
+  private around(q: number[] | null, dw: number, dh: number): Cut['box'] {
+    if (!q) return [0, 0, 1, 1]; const W = q[2] * dw, H = q[3] * dh, side = Math.ceil((Math.max(W, H) * 1.3) / 48) * 48, w = Math.min(1, side / dw), h = Math.min(1, side / dh); if (w * h > 0.72) return [0, 0, 1, 1];
+    const x = clamp(q[0] - w / 2, 0, 1 - w), y = clamp(q[1] - q[3] / 2 - h / 2, 0, 1 - h); return [Math.round(x * 64) / 64, Math.round(y * 64) / 64, w, h];
+  }
   /** Person mask for the picture now in `tex`, in upright coordinates. */
   private segment(c: Clip, tex: Tex, pic: Picture, t: number, dw: number, dh: number, shown: number): Cut {
     const gl = this.gl, [w, h] = this.cutout!.size;
     const f = this.fbo('seg', w, h);
     this.into(f, [0, 0, 0, 1]); gl.disable(gl.BLEND);
     const bare: Clip = { ...c, adjust: ZERO, grade: undefined, blend: 'normal', filter: '', flipH: false, flipV: false, mask: { ...c.mask, shape: 'none' }, chroma: { ...c.chroma, on: false } };
-    this.layer(tex, bare, { cx: 0.5, cy: 0.5, sx: 1, sy: 1, rot: 0, opacity: 1, blur: 0, glitch: 0, reveal: [0, 0, 1, 1], letters: null }, w, h, w, h, 0, { rotation: pic.rotation, plain: true });
-    const m = this.cutout!.mask(c.id, pic.key, t, f.t), one = [0, 0, 1, 1];
-    return this.edge(c, tex, pic, m, m, one, one, 0, w, h, [0, 0, 1, 1], dw, dh, shown, 'people');
+    // Somebody small is looked at from near: the finder sees little more than its own few cells, and all of them should be spent on the person.
+    const at = pic.at ?? fileAt(c, t), q = bodyAt(c.worn?.body, at, 0.4), b = this.around(q, dw, dh), one = [0, 0, 1, 1];
+    this.layer(tex, bare, { cx: (0.5 - b[0]) / b[2], cy: (0.5 - b[1]) / b[3], sx: 1 / b[2], sy: 1 / b[3], rot: 0, opacity: 1, blur: 0, glitch: 0, reveal: [0, 0, 1, 1], letters: null }, w, h, w, h, 0, { rotation: pic.rotation, plain: true });
+    const m = this.cutout!.mask(c.id, pic.key, t, f.t);
+    return this.edge(c, tex, pic, m, m, one, one, 0, w, h, b, dw, dh, shown, `people|${b}`, q && [(q[0] - q[2] * 0.62 - b[0]) / b[2], (q[1] - q[3] * 1.08 - b[1]) / b[3], (q[0] + q[2] * 0.62 - b[0]) / b[2], (q[1] + q[3] * 0.06 - b[1]) / b[3]] || undefined);
   }
 
   private media(c: Clip, pic: Picture, t: number, W: number, H: number, k: number, forcePose?: Pose, only = false) { // only: just to remember the copy of an earlier moment
@@ -910,7 +917,7 @@ export class Compositor {
       if (fx) {
         let on: Rider | null = null; const at = c.kind === 'image' ? time : pic.at ?? sourceTime(c, t);
         if (wears && line) {
-          const who = this.stand(c, mine, c.kind === 'image' ? 0 : at), first = mine ? this.stand(c, mine, c.in) : who, [ox, oy, lx, ly] = lies(c), e = line.box, X = [(e[0] - ox) / lx, (e[0] + e[2] - ox) / lx].sort((a, b) => a - b), Y = [(e[1] - oy) / ly, (e[1] + e[3] - oy) / ly].sort((a, b) => a - b), bb = [...[X[0], Y[0]].map((v) => clamp(v, 0, 1)), ...[X[1], Y[1]].map((v) => clamp(v, 0, 1))] as Box;
+          const who = this.stand(c, mine, c.kind === 'image' ? 0 : at), first = mine || c.worn?.body ? this.stand(c, mine, c.in) : who, [ox, oy, lx, ly] = lies(c), e = line.box, X = [(e[0] - ox) / lx, (e[0] + e[2] - ox) / lx].sort((a, b) => a - b), Y = [(e[1] - oy) / ly, (e[1] + e[3] - oy) / ly].sort((a, b) => a - b), bb = [...[X[0], Y[0]].map((v) => clamp(v, 0, 1)), ...[X[1], Y[1]].map((v) => clamp(v, 0, 1))] as Box;
           const q = (EFFECTS.find((x) => x.id === c.effect)?.heavy ? this.lite() : 1) * manSize(c.effect, f.w / f.h, c.effectSize ?? 1, who[3]), man = this.fbo(c.id + ':man', f.w * q, f.h * q); this.into(man, [0, 0, 0, 0]); this.gl.disable(this.gl.BLEND);
           // Outside what the outline covers there is nobody to draw.
           if (this.part(man, { m: FULL, at: [0, 0, man.w, man.h] }, bb)) this.layer(raw, bare, { ...po, cx: 0.5, cy: 0.5, sx: 1, sy: 1, rot: 0, opacity: 1, reveal: [0, 0, 1, 1] }, man.w, man.h, man.w, man.h, time, { rotation: pic.rotation, cut: line });

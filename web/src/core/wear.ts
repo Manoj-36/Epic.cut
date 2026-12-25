@@ -26,7 +26,7 @@ export const TRAIL: Record<string, { dt: number; grid?: boolean }> = { eyetrails
 /** Stretches in which a thing was seen, each a flat list of seven numbers a moment: time, middle, width, height, turn, and how much it shows (it fades at the edges of a gap). */
 export type Stretch = number[];
 /** `from` and `to`: the part of the file that was looked at. */
-export interface Worn { from: number; to: number; eyes?: Stretch[]; face?: Stretch[]; left?: Stretch[]; right?: Stretch[] }
+export interface Worn { from: number; to: number; body?: number[] /* people as a whole, five numbers a look: time, middle, foot, width, height, all in shares of the picture */; eyes?: Stretch[]; face?: Stretch[]; left?: Stretch[]; right?: Stretch[] }
 export const ROW = 7;
 const FADE = 0.12, round = (v: number) => Math.round(v * 1e4) / 1e4;
 
@@ -65,6 +65,21 @@ export const wornAt = (l: Stretch[] | undefined, t: number): At | null => {
   const n = best.length / ROW; let i = 0, hi = n - 1; while (i < hi) { const m = (i + hi + 1) >> 1; if (best[m * ROW] <= t) i = m; else hi = m - 1; }
   const j = Math.min(i + 1, n - 1), a = i * ROW, b = j * ROW, u = i === j ? 0 : clamp((t - best[a]) / (best[b] - best[a] || 1), 0, 1), v = (k: number) => best[a + k] + (best[b + k] - best[a + k]) * u;
   return { x: v(1), y: v(2), w: v(3), h: v(4), r: v(5), on: v(6) };
+};
+
+/** Where the people are at a moment, from single looks at the clip: evened out over about a second, so that nothing set beside them trembles. */
+export const bodyAt = (l: number[] | undefined, t: number, wide = 1): [number, number, number, number] | null => {
+  if (!l?.length) return null; const n = l.length / 5, sum = [0, 0, 0, 0]; let w = 0, near = 0;
+  for (let i = 0; i < n; i++) { if (Math.abs(l[5 * i] - t) < Math.abs(l[5 * near] - t)) near = i; }
+  const at = (z: number) => { let i = 0; while (i < n - 1 && l[5 * (i + 1)] <= z) i++; const j = Math.min(i + 1, n - 1), a = l[5 * i], b = l[5 * j], u = i === j ? 0 : clamp((z - a) / (b - a || 1), 0, 1); return [1, 2, 3, 4].map((k) => l[5 * i + k] + (l[5 * j + k] - l[5 * i + k]) * u); };
+  for (let i = -4; i <= 4; i++) { const z = (i / 4) * wide, g = Math.exp(-3 * z * z); at(t + z).forEach((v, k) => { sum[k] += v * g; }); w += g; }
+  return sum.map((v) => v / w) as [number, number, number, number];
+};
+/** The people of one look as one box, without anybody far behind. Boxes: left, top, right, bottom in pixels. */
+export const bodyOf = (boxes: number[][], W: number, H: number): [number, number, number, number] | null => {
+  const tall = Math.max(0, ...boxes.map((b) => b[3] - b[1])), l = boxes.filter((b) => b[3] - b[1] > tall * 0.45); if (!l.length) return null;
+  const x0 = clamp(Math.min(...l.map((b) => b[0])) / W, 0, 1), y0 = clamp(Math.min(...l.map((b) => b[1])) / H, 0, 1), x1 = clamp(Math.max(...l.map((b) => b[2])) / W, 0, 1), y1 = clamp(Math.max(...l.map((b) => b[3])) / H, 0, 1);
+  return x1 - x0 > 0.01 && y1 - y0 > 0.01 ? [round((x0 + x1) / 2), round(y1), round(x1 - x0), round(y1 - y0)] : null;
 };
 
 /** How the picture an effect works on, cropped and mirrored, lies in the file's own picture: file = [0] + x * [2]. */

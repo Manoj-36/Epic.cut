@@ -18,7 +18,7 @@ export const bow = (a: number[], b: number[], f: number, asp: number): Box => {
   return [Math.min(a[0], b[0], a[0] + u, b[0] + u) - m / asp, Math.min(a[1], b[1], a[1] + v, b[1] + v) - m, Math.max(a[0], b[0], a[0] + u, b[0] + u) + m / asp, Math.max(a[1], b[1], a[1] + v, b[1] + v) + m];
 };
 /** How much larger than in the clip somebody is shown at most, for effects that show them smaller. */
-const LARGEST: Record<string, (fit: number) => number> = { plainground: (f) => 0.335 * f, measured: (f) => 0.378 * f, oneafterother: (f) => 0.44 * f, closeupbox: (f) => 0.62 * f };
+const LARGEST: Record<string, (fit: number) => number> = { plainground: () => 0.66, measured: (f) => 0.378 * f * 1.5, oneafterother: (f) => 0.44 * f, closeupbox: (f) => 0.62 * f * 1.2 };
 /** At what share of its size the person is needed: steps, so that nothing is made anew while somebody walks. */
 export const manSize = (id: string, asp: number, size: number, tall: number) => { const f = LARGEST[id]; if (!f) return 1; const r = (f(Math.min(asp * 1.3, 1)) * (id === 'closeupbox' ? 1 : size)) / Math.max(tall, 0.05); return r <= 0.5 ? 0.5 : r <= 0.7 ? 0.75 : 1; };
 /** These cover all of the picture once they are half on, so the clip itself is not needed under them. */
@@ -29,22 +29,22 @@ export const COVERS = new Set(['plainground', 'measured', 'oneafterother', 'quic
  * of the person, `bb`: what the outline covers, `ta`: width of the words in heights.
  */
 export const stageOf = (id: string, t: number, sz: number, asp: number, who: number[], bb: Box, ta = 1): Stage | null => {
-  const fit = Math.min(asp * 1.3, 1), tall = Math.max(who[3], 0.05), pad = 0.006;
+  const fit = Math.min(asp * 1.3, 1), sheet = Math.min(asp * 2.2, 1.5), near = Math.min(asp * 1.7, 1.2), big = (h: number) => Math.min(h, (0.86 * who[3]) / Math.max(who[2], 0.05)), tall = Math.max(who[3], 0.05), pad = 0.006;
   // The way back of at() in the shader: from the clip's picture to where it is shown.
   const spot = (x: number, y: number, h: number, a = 0, more = 0): Box => {
     const co = Math.cos(a), si = Math.sin(a), px: number[] = [], py: number[] = [];
     for (const i of [bb[0] - more / asp, bb[2] + more / asp]) for (const j of [bb[1] - more, bb[3] + more]) { const u = ((i - who[0]) * asp * h) / tall, v = ((j - who[1] + who[3] / 2) * h) / tall; px.push(x + (u * co - v * si) / asp); py.push(y + u * si + v * co); }
     return [Math.min(...px) - pad / asp, Math.min(...py) - pad, Math.max(...px) + pad / asp, Math.max(...py) + pad];
   }, move = (b: Box, x: number, y: number): Box => [b[0] + x, b[1] + y, b[2] + x, b[3] + y], round = (x: number, y: number, w: number, h: number): Box => [0.5 + (x - w) / asp, 0.5 + y - h, 0.5 + (x + w) / asp, 0.5 + y + h];
-  if (id === 'plainground') return { flat: true, parts: [{ box: spot(0.49, 0.5, 0.335 * mix(0.582, 1, grow(t)) * fit * sz) }] };
+  if (id === 'plainground') return { flat: true, parts: [{ box: spot(0.49, 0.5, big(0.66) * mix(0.582, 1, grow(t)) * sz) }] };
   if (id === 'measured') {
-    const f = fit * sz, g = 0.5 * f * (t < 1.4 ? mix(0.147, 0.355, grow(t)) : 0.4), x = -0.003 * asp, e = 0.0034 + 0.002; // the ground's middle is at 0.497
+    const f = sheet * sz, g = 0.5 * f * (t < 1.4 ? mix(0.147, 0.355, grow(t)) : 0.4), x = -0.003 * asp, e = 0.0034 + 0.002; // the ground's middle is at 0.497
     return { flat: true, parts: [{ box: [0, 0.5 - g - e, 1, 0.5 - g + e], far: true }, { box: [0, 0.5 + g - e, 1, 0.5 + g + e], far: true }, { box: round(x - g, 0, e, 0.39), far: true }, { box: round(x + g, 0, e, 0.39), far: true }, { box: join(round(x, 0, g + 0.012 * f + 0.002, g + 0.012 * f + 0.002), spot(0.49, 0.5, 1.89 * g)) }] };
   }
   if (id === 'closeupbox') {
-    const th = Math.min(0.19 * fit, ((1.09 * asp) / Math.max(ta, 0.1)) * 1.6), z = 0.127 * fit * sz + 0.03 * fit, parts: Part[] = [];
-    for (let i = 0; i < 3; i++) if (i === 1 ? t >= 0.17 : t <= 0.5) parts.push({ box: [0, 0.5 + (i - 1) * 0.23 * fit - th / 2 - 0.002, 1, 0.5 + (i - 1) * 0.23 * fit + th / 2 + 0.002], far: true });
-    if (t < 0.333) { const b = spot(0.5, 0.5, 0.62 * fit); parts.push({ box: [b[0] - (0.05 * fit) / asp, b[1] - 0.05 * fit, b[2] + (0.05 * fit) / asp, b[3] + 0.05 * fit] }); }
+    const th = Math.min(0.19 * near, ((0.94 * asp) / Math.max(ta, 0.1)) * 1.25), z = 0.127 * near * sz + 0.03 * near, parts: Part[] = [];
+    for (let i = 0; i < 3; i++) if (i === 1 ? t >= 0.17 : t <= 0.5) parts.push({ box: [0, 0.5 + (i - 1) * 0.23 * near - th / 2 - 0.002, 1, 0.5 + (i - 1) * 0.23 * near + th / 2 + 0.002], far: true });
+    if (t < 0.333) { const b = spot(0.5, 0.5, 0.62 * near); parts.push({ box: [b[0] - (0.05 * near) / asp, b[1] - 0.05 * near, b[2] + (0.05 * near) / asp, b[3] + 0.05 * near] }); }
     if (t >= 0.133) parts.push({ box: round(0, 0, z, z) });
     return { flat: true, parts };
   }

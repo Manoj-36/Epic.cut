@@ -89,6 +89,11 @@ const commit = (next: Project, merge: string) => {
   for (const f of onProject) f(next);
 };
 /** Ends a gesture so the next edit starts a new undo step. */
+/** What the app found out about a clip by itself is no step of the person's: it goes into the project as it is, and into every state undo and redo lead to. */
+export const learn = (id: string, fn: (c: Clip) => boolean) => {
+  const one = (p: Project) => { const f = findClip(p, id); if (!f) return p; const q = twin(p); return fn(findClip(q, id)!.clip) ? q : p; }, next = one(state.project); if (next === state.project) return;
+  set({ project: next, past: state.past.map(one), future: state.future.map(one) }); push(); for (const g of onProject) g(next);
+};
 export const settle = () => { lastMerge = ''; held = false; };
 /** Starts a gesture: until settle(), edits with the same merge key stay one undo step however long the finger rests. */
 export const hold = () => { lastMerge = ''; held = true; };

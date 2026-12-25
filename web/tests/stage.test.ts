@@ -12,10 +12,10 @@ describe('parts of a staged picture', () => {
       if (id !== 'halfworld' && !s!.flat) expect(s!.parts[0].box, id).toEqual([0, 0, 1, 1]);
     }
     // On plain ground: the corners of the outline, brought to where the shader shows them, lie inside.
-    const h = 0.335, asp = 16 / 9, b = stageOf('plainground', 2, 1, asp, who, bb)!.parts[0].box; for (const x of [bb[0], bb[2]]) for (const y of [bb[1], bb[3]]) expect(inn(b, 0.49 + ((x - who[0]) * h) / who[3], 0.5 + ((y - who[1] + who[3] / 2) * h) / who[3])).toBe(true);
+    const h = 0.66, asp = 16 / 9, b = stageOf('plainground', 2, 1, asp, who, bb)!.parts[0].box; for (const x of [bb[0], bb[2]]) for (const y of [bb[1], bb[3]]) expect(inn(b, 0.49 + ((x - who[0]) * h) / who[3], 0.5 + ((y - who[1] + who[3] / 2) * h) / who[3])).toBe(true);
   });
   it('hold the rows of large words while they are there: the middle one comes, the others go', () => {
-    const wide = (t: number) => stageOf('closeupbox', t, 1, 16 / 9, who, bb, 5)!.parts.filter((p) => p.far).map((p) => Math.round((p.box[1] + p.box[3]) * 50)); expect(wide(0.02)).toEqual([27, 73]); expect(wide(0.3)).toEqual([27, 50, 73]); expect(wide(1)).toEqual([50]);
+    const wide = (t: number) => stageOf('closeupbox', t, 1, 16 / 9, who, bb, 5)!.parts.filter((p) => p.far).map((p) => Math.round((p.box[1] + p.box[3]) * 50)); expect(wide(0.02)).toEqual([22, 78]); expect(wide(0.3)).toEqual([22, 50, 78]); expect(wide(1)).toEqual([50]);
   });
   it('hold the whole of an arc', () => {
     const asp = 16 / 9; for (const f of [0.22, -0.3, 0.35]) for (const [a, b] of [[[0.2, 0.3], [0.7, 0.6]], [[0.8, 0.2], [0.3, 0.25]], [[0.5, 0.9], [0.5, 0.1]]]) {
@@ -24,7 +24,7 @@ describe('parts of a staged picture', () => {
       expect(on).toBeGreaterThan(50);
     }
   });
-  it('need the person in full only where they are shown large', () => { expect(manSize('plainground', 16 / 9, 1, 0.8)).toBe(0.5); expect(manSize('plainground', 16 / 9, 2.5, 0.8)).toBe(1); expect(manSize('halfworld', 1, 1, 0.8)).toBe(1); });
+  it('need the person in full only where they are shown large', () => { expect(manSize('oneafterother', 16 / 9, 0.8, 0.8)).toBe(0.5); expect(manSize('oneafterother', 16 / 9, 1, 0.8)).toBe(0.75); expect(manSize('plainground', 16 / 9, 1, 0.8)).toBe(1); expect(manSize('halfworld', 1, 1, 0.8)).toBe(1); });
   it('lay boxes on details piece by piece, and the programs know which way they are drawn', () => {
     const dt = new Float32Array(48); dt.set([0.1, 0.1, 0.2, 0.2, 0.5, 0.5, 0.7, 0.6]); expect(notesOf('detailboxes', dt, 1, 1.5).map((n) => n.how)).toEqual([0, 1, 0, 1, 2, 3, 2, 3]); expect(notesOf('detailloops', dt, 1, 1.5).map((n) => n.how)).toEqual([4, 4, 5, 6, 5]); expect(notesOf('detailboxes', new Float32Array(48), 1, 1)).toEqual([]);
     expect(fxSource('measured', 'far')).toContain('#define FAR'); expect(fxSource('measured')).not.toContain('#define FAR'); for (const n of ['one', 'water', 'note', 'drag']) expect(stepSource(n).startsWith('#version 300 es')).toBe(true);
