@@ -17,7 +17,7 @@ export const needOf = (id: string): Need | undefined => NEED.get(id);
 /** Copies of earlier pictures: seconds between two of them. The four last ones are kept. */
 export const KEEPS: Record<string, number> = { strobecopies: 0.24, leftbehind: 1.1 };
 /** Smears of the whole clip read its own last pictures: seconds between two of the eight that are kept, at the usual length. */
-export const PASTS: Record<string, number> = { openshutter: 0.04 };
+export const PASTS: Record<string, number> = { openshutter: 0.04, echo: 0.075, timetrail: 0.045 };
 /** These work on any picture, and better with the outline of a person where the clip has one. */
 export const LIKES_CUT = new Set(['backlit']);
 /** Trails of two places (the eyes, the hands): seconds between two of 16 points. `grid`: at steady moments, for things that are born there. */
