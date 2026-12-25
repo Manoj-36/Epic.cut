@@ -117,13 +117,14 @@ The score of a group is the share that passes. `web/tests/e2e/scenarios/34-fresh
 | Group | Passes all six | Fails |
 | --- | --- | --- |
 | Effects | 18 of 18 | |
-| Transitions | 16 of 17 | Morph, point 6: with pictures that have nothing in common the middle is a muddle. A shorter change in the middle would help |
+| Transitions | 17 of 17 since 25 December, 16 before | |
 | Picture animations | 15 of 15 | |
-| Text animations | 13 of 14 | Echo rows, point 6: at the narrow end of its breath the outlines run through the words |
+| Text animations | 14 of 14 since 25 December, 13 before | |
 
 - Points 1, 2 and 5 as a strong device, a weak one and an iPhone, all with the same numbers: largest step at an end 0.25 of the allowed 1.5; closest to an older look: Rising water 16.9, Watercolour 33.2, Unrolls 8.2 (just over the 8 asked for), Behind water 40.9% of the ink.
 - Point 3 as a strong device: worst Melting match 6.1, Crystal copies 5.0, Rainbow echo 4.9, moves 3.1. The files were not made again as a weak device or an iPhone after the last changes.
 - Point 6 was judged by the one who drew them. Six were drawn better on the way, because they looked cheap or muddled: Crystal copies, Watercolour, Glass blocks, Crumpled paper, Behind water, Walking shadow. None was taken out.
+- 25 December, the two that failed point 6. **Morph**: both pictures still flow towards their counterparts, but the new one now spreads from the middle and each place changes quickly at its own moment, so two pictures with nothing in common no longer lie over each other everywhere. Seen on a sheet of six unlike pairs at five moments each. It reads each picture once, as before. **Echo rows**: the rows are counted from where one block of words ends and the next begins, so they never touch, with two or more lines of words neither (then one row above and one below instead of two).
 - Point 4: the ten dearest, two runs on a busy machine, in full and in the preview of a weak device, beside the dearest older ones of the same runs. The others were measured at least once and need less than these. Texts are counted on top of the same words standing still.
 
 | New look | Full, run 1 / run 2 | Preview, run 1 / run 2 | Share of the dearest older one (`oil` 1848 / 1741) | Runs agree within a quarter |

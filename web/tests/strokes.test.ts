@@ -39,6 +39,19 @@ describe('drawn lines', () => {
     // The same line, half seen in single pictures, does not come twice.
     const half = { ...k, box: { ...k.box, w: k.box.w / 2, x: k.box.x - k.box.w / 4 } }; expect(bothWays(found, [half])).toHaveLength(1); expect(bothWays([half], found)[0].box.w).toBeCloseTo(k.box.w);
   }, 40000);
+  it('finds black ink on a dark picture, and takes neither dark things that move nor letters that appear at once for lines', () => {
+    const w = 270, h = 480, run = (ink: boolean) => { const s = new Ink(w, h);
+      for (let k = 0; k < 34; k++) {
+        const t = k / 10, d = new Uint8Array(w * h * 4); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4, v = 46 + Math.sin((x + k * 2) / 30) * 5 + Math.cos(y / 22 + k / 9) * 5; d[i] = v + 6; d[i + 1] = v; d[i + 2] = v - 4; }
+        const box = (x0: number, y0: number, x1: number, y1: number, c: number[]) => { for (let y = Math.round(y0); y < y1; y++) for (let x = Math.round(x0); x < x1; x++) { const i = (y * w + x) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; } };
+        box(20 + k * 5, 330, 60 + k * 5, 400, [12, 8, 6]); // something dark walks by
+        if (t > 0.99) for (let q = 0; q < 2; q++) { box(100 + q * 28, 60, 104 + q * 28, 84, [250, 250, 250]); box(100 + q * 28, 80, 116 + q * 28, 84, [250, 250, 250]); } // two letters nobody has read
+        if (ink && t > 0.99 && t < 3) for (let x = 0; x < Math.min(1, (t - 0.95) / 0.5) * 150; x++) box(60 + x, 200 + Math.sin(x / 25) * 14, 61 + x, 203 + Math.sin(x / 25) * 14, [20, 20, 22]);
+        s.push(d, t);
+      }
+      return s.find([], [], 3.4); };
+    expect(run(false)).toEqual([]); const found = run(true); expect(found).toHaveLength(1); const [k] = found; expect(k.start).toBeGreaterThan(0.85); expect(k.start).toBeLessThan(1.2); expect(k.end).toBeGreaterThan(2.8); expect(k.box.w * w).toBeGreaterThan(130); expect(parseInt(k.color.slice(1, 3), 16)).toBeLessThan(48);
+  }, 40000);
   it('becomes a sticker that draws itself, in its place, and survives a file', () => {
     const line = { start: 1, end: 2, draw: 0.4, color: '#c00010', width: 0.01, pts: [[0.2, 0.3], [0.5, 0.35], [0.8, 0.3]] as [number, number][], box: { x: 0.5, y: 0.325, w: 0.6, h: 0.05 } };
     expect(cleanStrokes([line, { ...line, color: 'red' }, null, { ...line, pts: [[1, 'x']] }])).toEqual([line]);
