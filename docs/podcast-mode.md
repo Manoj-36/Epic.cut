@@ -1,6 +1,6 @@
 # Podcast mode
 
-Stage 1, the folder edit, is built (see "How stage 1 works"). Stages 2 and 3 are plans.
+Stage 1, the folder edit, is built, and so is the first version of stage 2, the intro, whose buttons are still hidden (see "How the intro works"). Stage 3 is a plan.
 
 For laptops and desktops. It comes after the features now under way. Three stages, in the order agreed with the owner: folder edit, one-minute intro, live. In every stage the result is an ordinary project: each cut, angle, caption and overlay can be changed by hand.
 
@@ -19,6 +19,7 @@ Point Epic Cut at a folder with several camera videos, separate sound and overla
 |---|---|---|
 | Names to roles | `core/podcast/roles.ts` | `cam1`, `wide`, `mic-asha`, `logo`; numbers join a camera with a microphone; every row can be changed on the screen |
 | Lining up | `core/podcast/sync.ts` | Loudness readings (50 a second, the same as for the waveform) are laid over each other in one go for the rough place; then up to 48 stretches are matched one by one, and a straight line through them gives start and clock speed. Files that fit nowhere are left out and named. Parts of one camera are placed one by one |
+| Clocks | `core/podcast/fine.ts` | Loudness gives the place to a few ms but cannot tell clocks apart in a few minutes. So 48 pieces of 2 s of the real sound, half of them near the start and half near the end, are compared with the first microphone; only the timing in every pitch counts, not its strength, so other microphones and rooms do not matter. The voices of two people reach two devices with different delays, so the pieces gather around one value for each person; the clock is the one that draws them together, and the middle between them is the place. What is not clear stays as loudness said. Reads about a minute and a half of sound for each file, also of a file of hours, one piece at a time |
 | Who talks | `core/podcast/talk.ts` | Loudness differences between the microphones gather around two values, one for each person; the middle is learned from the recording. A path through time that dislikes changes ignores a short "mm". With fewer than two microphones the cameras' own sound is used; if that does not tell either, the wide camera is shown and the window says so |
 | Pauses | same | `quietLevel` and `quiet` of "cut the silent parts", on all voices made equally loud; 0.1 s stays on both sides |
 | Start and end | same, `bounds` | Every moment counts for or against a talk (holes, loudness); a long pause, a clap, or a greeting in the captions helps |
@@ -56,15 +57,75 @@ Minimum for each is 90%. Not measured, because made recordings cannot tell: whet
 | 6 of 5 hours, 4 devices (2601) | 100% (3.6, 8 ms) | 100% (largest 1 ms) | 100% / 83% | 99.9% | 95.8% | 100% | 100% | 98.8% |
 | 3 of 5 hours, 7 devices (2621) | 100% (2.3, 6 ms) | 100% | 100% / 100% | 100% | 99.8% | 100% | 100% | 99.3% |
 
-- **Drift in short recordings misses the goal.** In five minutes a clock cannot be measured to 20 ms an hour from loudness; what is left makes a few ms over the whole recording (see the largest error). In recordings of hours, where drift matters, it is right.
+- Drift in short recordings missed the goal on that day, because it was read from loudness. Put right the day after, see below. The rows above without real samples hold no sound to compare, only loudness, so nothing changes in them; they show what is left when a file's sound cannot be read again.
 - **The end** is the weakest part: chatter that begins right after the last sentence is sometimes kept, up to a few seconds.
 - One thing in the truth was put right after the first scoring: when everybody laughs together after the last sentence, that belongs to the talk. Before, the end counted right in 85% of the first 60 recordings.
 - Outside the measure: with cameras only, that also turn quiet parts up by themselves, the sound no longer tells who talks. The right person then falls to 38% of the time, mostly because the wide camera is shown (56%). The window says so. A microphone for each person solves it.
 - Five hours of four devices: 2 to 4 s of work and at most about 40 MB beside the readings (Node, one thread, busy machine). The project of an hour then has about 715 shots and 2,150 clips; one edit takes 15 to 40 ms.
 - All recordings are made up. No real room, no real voice, no real camera has been tried.
 
+### Results on 25 December, clocks compared by the sound itself
+The same recordings (same seeds, talk and devices), now all with real samples, 4 to 7 minutes long. "Hard rooms" were made for this and never used while building: every device colours the sound, turns quiet parts up and bends loud ones, the walls send ten echoes, and people sway while they talk.
+
+| Recordings | Drift within 20 ms an hour | Lined up (middle, largest error) |
+|---|---|---|
+| 60, two or three people (2001) | 100%, was 49% from loudness | 100% (2.0, 9.9 ms) |
+| 30, the same (2401) | 99.3%, was 42% on the same samples | 100% (2.1, 9.9 ms), was 99.3% (3.9, 24 ms) |
+| 30, with the text (2101) | 100%, was 46% from loudness | 100% (1.8, 9.6 ms) |
+| 30, no microphones (2201) | 100%, was 69% from loudness | 100% (1.8, 5.8 ms) |
+| 30, no wide camera (2331) | 100%, was 55% from loudness | 100% (1.7, 9.6 ms) |
+| 15 in hard rooms (3001) | 100%, was 37% on the same samples | 100% (2.0, 5.8 ms), was 100% (3.5, 18.7 ms) |
+
+- On set 2401 everything else stayed: start 100%, end 90% (was 87%), silences 99.2%, right person 99.7%, shots and length 100%, whole sentences 97.6%.
+- One device of one recording in 195 was 104 ms an hour off, which is 10 ms at the end of its six minutes.
+- In a hard room the folder edit still lines up, but shows everybody for most of the time: microphones that turn quiet parts up by themselves do not tell who talks (right person 33%).
+
 ## 2. One-minute intro
-Picks strong moments (short complete sentences, laughter, raised voices, questions), orders them, and sets them in motion with our own graphics styles: kinetic words, name cards, split screens, beat-cut music. The styles are made by us and filled automatically; they are not invented anew each time.
+A teaser of the best moments of the finished folder edit, about a minute long (the length can be chosen). It reads the timeline as it is now, so what was changed or taken out by hand counts, and works on the timeline's own cuts: camera, microphones and captions of a moment come along. It goes in front of the episode or becomes a project of its own; both are ordinary clips. Later, in this order: kinetic words from the captions, split screens, music cut to the beat. The styles are made by us and filled automatically; they are not invented anew each time.
+
+### How the intro works
+| Step | Where | What it does |
+|---|---|---|
+| Listen | `core/podcast/intro.ts`, `hearEdit` | The loudness of the microphones is laid out along the timeline; who talks and where nobody does is worked out as in stage 1. With one sound for everybody, the shots tell who talks |
+| Where thoughts end | same | At full stops when there are captions with full stops. Otherwise where one person ends and another begins, or at a pause; how long a pause was before the folder edit cut it is known from the cameras' clocks |
+| Strong moments | `pickIntro` | A voice that stays clearly louder than is usual for that person, everybody laughing (with the sentence before it), a question at the end. A moment lasts 3 to 16 s |
+| Choosing | same | The episode in ten or more small parts, at most one moment from each, at least one from each fifth, everybody heard, as long as wished. All combinations are weighed, not only the best ones one by one. The strongest comes first, the others in the order they were said |
+| Clips | `introInFront`, `introAlone` | Shots, microphones and captions of a moment, cut at its ends; a slow move closer, a flash between moments, the name of each person when first seen, black before the episode. Made again, it takes the place of the earlier one |
+| Window | `ui/podcast/Intro.tsx` | Hidden until the browser test (`89-podcast/intro`) has passed as a whole: `introReady` in `ui/podcast/open.ts`. "Make an intro" at the end of the folder edit and in the project's menu. Each moment can be heard and changed for another one |
+
+Not built yet: large moving words from the captions, split screens, music cut to the beat.
+
+### The measure for the intro (fixed on 25 December, before anything was built)
+Made-up recordings again (`tests/podcast/intro-run.ts`), first through the folder edit, then through the intro. One sentence in twelve is said with a raised voice (a third louder), and now and then everybody laughs; both are known. Everything is judged from the clips that come out, not from the plan. Seeds used for scoring are not used while building.
+
+| Measure | How it is counted | Goal |
+|---|---|---|
+| Length | Within 10% of the wished length, when the episode is at least five times as long | 100% |
+| Whole sentences | Of the sentences heard in the intro at all: share that is whole (at most 0.15 s missing) | 95% |
+| No cut words | Share of the beginnings and ends of moments at which no voice is cut (at most 0.1 s of a stretch of voice missing) | 95% |
+| No repeats | Share of the intro that is heard only once in it | 100% |
+| Different parts | The episode in five equal parts: parts with a moment in the intro, of five or of the number of moments if that is smaller | 95% |
+| Everybody heard | Share of the people who talk in the intro for at least 2 s | 95% |
+| Strong moments | Share of the moments that hold a sentence with a raised voice or everybody laughing | 90% |
+| In time | Largest distance between picture and sound of the same moment | 20 ms |
+
+Minimum for each is 90%. Not measured: whether a person would have chosen the same moments. Raised voices and laughter are only signs of a good one.
+
+### Results of the intro on 25 December (seeds never used while building)
+| Episodes | Length | Whole sentences | No cut words | No repeats | Different parts | Everybody heard | Strong moments | Picture and sound apart, at most |
+|---|---|---|---|---|---|---|---|---|
+| 20 of 20 minutes, 1 minute (6001) | 100% | 94.0% | 99.5% | 100% | 100% | 100% | 94.0% | 9 ms |
+| 20 the same, with captions (6101) | 100% | 99.6% | 100% | 100% | 100% | 100% | 94.7% | 9 ms |
+| 15 of 10 minutes, 30 s (6201) | 100% | 97.8% | 100% | 100% | 100% | 100% | 97.8% | 8 ms |
+| 12 of 50 minutes, 90 s (6301) | 100% | 95.2% | 99.5% | 100% | 100% | 100% | 92.9% | 7 ms |
+| 10 of 4 people (6501) | 100% | 96.1% | 99.0% | 100% | 100% | 100% | **82.0%** | 7 ms |
+| 10 without microphones (6401) | 100% | **89.0%** | 96.0% | 100% | 96.0% | 100% | 90.0% | 5 ms |
+| 6 of 6 minutes, real samples (6601) | 100% | 94.8% | 100% | 100% | 96.7% | 100% | **66.7%** | 8 ms |
+
+- Without captions a sentence can only be told by who talks and how long the pause is; a long hesitation in the middle of a sentence looks the same. With captions that have full stops it is right.
+- Few strong moments in a short episode, or many people who all have to be heard, leave less to choose from.
+- Picture and sound: what the folder edit left. A first scoring showed 20 to 26 ms, because sound was not moved with the picture when a moment began right beside a cut; put right, and scored again.
+- No real talk has been tried. Whether a person would like the same moments is not known.
 
 ## 3. Live
 Several cameras and microphones plugged into one laptop are recorded to disk. Every 5 or 10 minutes the finished stretch is edited in the background with the rules of stage 1, so the edited programme runs a few minutes behind the recording.

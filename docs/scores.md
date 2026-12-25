@@ -23,8 +23,8 @@ The rule for every feature: tested on one of the owner's own videos, **90% is th
 | Captions, Hindi | **79** | the same | the same |
 | Template from a video, reel 1: look of the text 80, timing 83, place 87, picture by picture 89 | **80 to 89** | reel 1 | The fastest cuts lose their blur; one cut at 4.0 s is missing |
 
-| Podcast folder edit: clocks that run apart | **42 to 69** on recordings of a few minutes, 100 on five hours, where it matters | made-up podcasts with a known truth ([how](podcast-mode.md)) | Line up two phones that recorded for an hour, listen at the end |
 | Podcast folder edit: where talk starts and ends | **87 to 100** | the same | Look for a cut-off first word |
+| Podcast intro: episodes without microphones 89 (whole sentences), four people 82 and episodes of six minutes 67 (strong moments) | **67 to 89** | made-up podcasts with a known truth ([how](podcast-mode.md)) | Make an intro of a talk filmed with cameras only, listen for half sentences |
 
 ## 90 and above
 
@@ -47,6 +47,8 @@ The rule for every feature: tested on one of the owner's own videos, **90% is th
 | 3D space, made-up walk | **100** of the pictures within 6 of 720 points | a walk through a drawn scene with a known camera, as a strong device and an iPhone ([how](3d-space.md)) | |
 | 3D space, his clip | **94** of the moments; **86** when only the moments marked by hand count | his clip | A title on the ground, walk past it |
 | Podcast folder edit: lining up 99 to 100, silences 99, the right person 95.5 to 99.8, short shots 100, length 100, whole sentences 97.6 to 99.6 | **95 and more** | made-up podcasts with a known truth, **not a real one yet** | A folder with two phones and one microphone |
+| Podcast folder edit: clocks that run apart, was 42 to 69 | **99 to 100** | the same, also in hard rooms never used while building; every file's own sound is compared. 42 to 69 is what remains where it cannot be read | Line up two phones that recorded for an hour, listen at the end |
+| Podcast intro: length 100, whole sentences 94 to 99.6, no cut words 99.5, nothing twice 100, from everywhere 100, everybody heard 100, strong moments 93 to 98 | **93 and more** | made-up podcasts of two or three people with microphones, **not a real one yet; its button is still hidden** | Make an intro, listen to each moment, change one |
 
 ## No score yet
 
@@ -64,4 +66,4 @@ Works in our own tests, but not scored on his videos. Counts as not done.
 | Typed edits | understands 80 kinds of order | Type "cut the silent parts" |
 | Paste a link | opens Instagram, the person downloads there | |
 | Files kept on the device | tests pass since 23 December, lost on his iPhone before | Close the page, open it an hour later |
-| Podcast intro and live, phone apps, landing page | not on the page yet | |
+| Podcast live, phone apps, landing page | not on the page yet | |

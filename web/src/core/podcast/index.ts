@@ -2,6 +2,7 @@
 import type { Stretch } from '../../ai/commands/listen.ts';
 import type { Role } from './roles.ts';
 import { type Cam, type Cut, type Wish, planPodcast } from './plan.ts';
+import { type Read, fineTune } from './fine.ts';
 import { type Placed, lineUp } from './sync.ts';
 import { type Lane, type Talk, talkOf } from './talk.ts';
 
@@ -9,10 +10,10 @@ export interface Source { id: string; role: Role; who: string; source: string; d
 export interface Ready { placed: Map<string, Placed>; lost: string[]; talk: Talk; people: string[] }
 
 /** Lines everything up and finds out who talks when. `lost`: files whose sound fits to none of the others. */
-export const hear = async (all: Source[], o: { step?: (v: number) => void; stop?: () => void } = {}): Promise<Ready> => {
+export const hear = async (all: Source[], o: { step?: (v: number) => void; stop?: () => void; read?: Read } = {}): Promise<Ready> => {
   const heard = all.filter((s) => (s.role === 'mic' || s.role === 'camera' || s.role === 'wide') && s.peaks?.length), mics = heard.filter((s) => s.role === 'mic'), lead = [...(mics.length ? mics : heard)].sort((a, b) => b.dur - a.dur)[0];
   if (!lead) throw new Error('None of these files has sound, so they cannot be lined up.');
-  const ps = await lineUp(heard.map((s) => ({ id: s.id, dur: s.dur, peaks: s.peaks! })), { first: lead.id, step: o.step, stop: o.stop }), placed = new Map(ps.filter((p) => p.sure > 0).map((p) => [p.id, p]));
+  const ears = heard.map((s) => ({ id: s.id, dur: s.dur, peaks: s.peaks! })), rough = await lineUp(ears, { first: lead.id, step: (v) => o.step?.(o.read ? v / 2 : v), stop: o.stop }), ps = o.read ? await fineTune(ears, rough, o.read, { step: (v) => o.step?.(0.5 + v / 2) }) : rough, placed = new Map(ps.filter((p) => p.sure > 0).map((p) => [p.id, p]));
   const lost = all.filter((s) => (s.role === 'mic' || s.role === 'camera' || s.role === 'wide') && !placed.has(s.id)).map((s) => s.id), on = heard.filter((s) => placed.has(s.id));
   const lanes = (role: Role): Lane[] => { const m = new Map<string, Lane>(); for (const s of on) if (s.role === role) { const key = s.who || s.source, l = m.get(key) ?? { who: s.who || '', files: [] }; l.files.push({ peaks: s.peaks!, line: placed.get(s.id)! }); m.set(key, l); } return [...m.values()]; };
   // Best a microphone for each person. With only one, the cameras tell who talks and it is heard for the pauses.
