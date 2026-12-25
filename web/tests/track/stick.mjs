@@ -14,6 +14,8 @@ const clip = (seed) => {
   for (let i = 0; i < 40; i++) stroke(r() * GW, r() * GH, r() * 3, 5 + r() * 25, 2 + r() * 8, base.map((c) => c * (0.35 + r() * 0.9))); // stones
   const wood = [[92, 70, 48], [150, 124, 92], [60, 46, 38]][(seed >> 1) % 3], cloth = [[24, 27, 46], [140, 40, 44], [70, 74, 78]][(seed >> 2) % 3], skin = [[150, 100, 78], [104, 70, 52], [206, 160, 134]][seed % 3], over = 6 + r() * 34, long = 230 + r() * 110, ph = [r() * 6, r() * 6, r() * 6], thick = 1.9 + r() * 1.1, hide = 40 + Math.floor(r() * 20), dir = r() < 0.5 ? -1 : 1, size = 200, low = r() < 0.4; // low: the arm hangs down, along the stick
   const at = (n) => { const bx = W / 2 + Math.sin(n / 30 + ph[0]) * 40, by = 330 + Math.sin(n / 7 + ph[1]) * 6, a = Math.PI / 2 + Math.sin(n / 17 + ph[2]) * 0.22, hx = bx + dir * (62 + Math.sin(n / 11 + ph[1]) * 14), hy = by + (low ? 190 : 95) + Math.sin(n / 13) * 12, ux = Math.cos(a), uy = Math.sin(a), top = [hx - ux * over, hy - uy * over]; return { bx, by, hand: [hx, hy], stick: [top[0], top[1], top[0] + ux * long, top[1] + uy * long], elbow: low ? [hx - dir * 6, hy - 62] : [hx - dir * 14, hy + 48], away: n >= hide && n < hide + 9 }; };
+  // The end that somebody would point at: the uppermost piece of it that no arm and no hand covers.
+  const seen = (n) => { const s = at(n), [x0, y0, x1, y1] = s.stick, L = Math.hypot(x1 - x0, y1 - y0), far = (x, y, a, b, c, d) => { const u = Math.max(0, Math.min(1, ((x - a) * (c - a) + (y - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2))); return Math.hypot(x - a - (c - a) * u, y - b - (d - b) * u); }; let on = 0; for (let k = 0; k < L; k++) { const x = x0 + ((x1 - x0) * k) / L, y = y0 + ((y1 - y0) * k) / L; on = far(x, y, ...s.elbow, ...s.hand) > 10 && far(x, y, s.bx + dir * 36, s.by + 10, ...s.elbow) > 13 ? on + 1 : 0; if (on > 4) return { ...s, stick: [x - ((x1 - x0) * 5) / L, y - ((y1 - y0) * 5) / L, x1, y1] }; } return s; };
   const draw = (n) => {
     const s = at(n), d = new Uint8ClampedArray(W * H * 4), sx = Math.round(80 + Math.sin(n / 5) * 9 + n * 0.5), sy = Math.round(80 + Math.cos(n / 4) * 7);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4, g = ((y + sy) * GW + x + sx) * 3; d[i] = ground[g]; d[i + 1] = ground[g + 1]; d[i + 2] = ground[g + 2]; d[i + 3] = 255; }
@@ -23,7 +25,7 @@ const clip = (seed) => {
     return { w: W, h: H, d };
   };
   const e = random(seed + 5), hands = new Map(); for (let n = 0; n < N; n += 3) { const s = at(n); hands.set(n, e() < 0.12 ? [] : [{ x: s.hand[0] + (e() - 0.5) * 24, y: s.hand[1] + (e() - 0.5) * 24, size, way: Math.atan2(s.elbow[1] - s.hand[1], s.elbow[0] - s.hand[0]) }]); }
-  return { at, draw, hands };
+  return { at: seen, draw, hands };
 };
 const all = [0, 0, 0, 0, 0, 0];
 for (let q = +from; q < +from + +count; q++) {

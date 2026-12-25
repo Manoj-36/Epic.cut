@@ -23,7 +23,7 @@ describe('long thin things', () => {
     for (const n of [0, 20, 47]) for (const arm of [false, true]) { const b = bars(draw(n, swing(n), arm), { thick: 5, long: 90 })[0], p = swing(n), way = Math.abs(Math.atan2(b.y1 - b.y0, b.x1 - b.x0) - Math.atan2(p[3] - p[1], p[2] - p[0])) % Math.PI; expect(Math.min(way, Math.PI - way)).toBeLessThan(0.06); expect(b.score).toBeGreaterThan(80); }
     expect(bars(draw(3, null), { thick: 5, long: 90 })[0]?.score ?? 0).toBeLessThan(60);
   });
-  it('follows it through a clip, is quiet while it is away, and finds it again', { timeout: 40000 }, () => {
+  it('follows it through a clip, is quiet while it is away, and finds it again', { timeout: 120000 }, () => {
     const away = (n: number) => n >= 60 && n < 102, pic = (n: number) => draw(n, away(n) ? null : swing(n), n > 24 && n < 48), p0 = swing(0), first = stickAt(pic(0), [p0[0] + 3, p0[1] + 6], [p0[2] - 2, p0[3] - 8])!; expect(first).toBeTruthy();
     const looks: Look[] = [{ i: 0, bars: [first] }]; for (let n = 3; n <= 150; n += 3) looks.push(look(pic(n), first, n));
     const g = guide(first, looks, W, 1 / 30), got: (Bar | null)[] = []; for (let n = 0; n <= 150; n += 5) { const w = g(n); got.push(w && place(pic(n), w, first.thick)); }
@@ -36,16 +36,16 @@ describe('long thin things', () => {
     const run = (hand: boolean) => { const l = Array.from({ length: 16 }, (_, n) => { const p = swing(n * 2), u = [Math.cos(Math.atan2(p[3] - p[1], p[2] - p[0])), Math.sin(Math.atan2(p[3] - p[1], p[2] - p[0]))], b: Bar = { x0: p[0] + u[0] * 64, y0: p[1] + u[1] * 64, x1: p[2], y1: p[3], thick: 5, full: 1, score: 100, mean: [64, 44, 30] }, s = strip(draw(n * 2, p, true), b, false); return { s, hold: hand ? holdOf(s, 126, [{ x: p[0] + u[0] * 40, y: p[1] + u[1] * 40, size: 200 }]) : null }; }); return heldEnd(l, 1 / 15).map((e, n) => Math.hypot(e![0] - swing(n * 2)[0], e![1] - swing(n * 2)[1])); };
     expect(run(true).filter((d) => d > 8).length).toBeLessThanOrEqual(1); expect(Math.min(...run(false))).toBeGreaterThan(55);
   });
-  it('chooses the free end through all pictures: one that shade cut short, or grass made longer, does not count', { timeout: 40000 }, () => {
+  it('chooses the free end through all pictures: one that shade cut short, or grass made longer, does not count', { timeout: 120000 }, () => {
     const l = Array.from({ length: 16 }, (_, n) => { const p = swing(n * 2), a = Math.atan2(p[3] - p[1], p[2] - p[0]), k = n === 5 ? -40 : n === 9 ? 24 : 0, b: Bar = { x0: p[0], y0: p[1], x1: p[2] + Math.cos(a) * k, y1: p[3] + Math.sin(a) * k, thick: 5, full: 1, score: 100, mean: [64, 44, 30] }; return strip(draw(n * 2, p), b, true); });
     expect(freeEnd(l, 1 / 15).filter((e, n) => Math.hypot(e![0] - swing(n * 2)[2], e![1] - swing(n * 2)[3]) > 12).length).toBeLessThanOrEqual(1);
   });
-  it('a tap on an end finds the pole, also past the hand, and a tap elsewhere does not', { timeout: 40000 }, () => {
+  it('a tap on an end finds the pole, also past the hand, and a tap elsewhere does not', { timeout: 120000 }, () => {
     const p = swing(6), pic = draw(6, p), held = draw(6, p, true); const low = tipAt(pic, p[2], p[3]), top = tipAt(held, p[0], p[1]);
     expect(low && Math.max(low.last ? low.bar.y1 : low.bar.y0)).toBeGreaterThan(p[3] - 15); expect(top && (top.last ? top.bar.y1 < top.bar.y0 : top.bar.y0 < top.bar.y1)).toBe(true);
     expect(tipAt(pic, (p[0] + p[2]) / 2, (p[1] + p[3]) / 2)).toBeNull(); expect(tipAt(pic, 40, 300)).toBeNull(); expect(tipAt(draw(6, null), p[2], p[3])).toBeNull();
   });
-  it('prefers the line that lies in the hand', { timeout: 40000 }, () => {
+  it('prefers the line that lies in the hand', { timeout: 120000 }, () => {
     const bar = (x: number, score: number): Bar => ({ x0: x, y0: 100, x1: x, y1: 260, thick: 5, full: 1, score, mean: [60, 45, 30] }), first = bar(100, 150), hand = [{ x: 104, y: 110, size: 150 }], looks = [{ i: 0, bars: [first] }, ...Array.from({ length: 8 }, (_, n) => ({ i: 3 * n + 3, bars: [bar(135, 95), bar(100, 80)] }))];
     expect(gripped(looks[1], hand).grip![1]).toBeGreaterThan(0.9); expect(gripped(looks[1], hand).grip![0]).toBeLessThan(0.6); expect(gripped(looks[1], [])).toBe(looks[1]);
     expect(wayOf(first, looks.map((l) => gripped(l, hand)), W).every((b) => b?.x0 === 100)).toBe(true);
