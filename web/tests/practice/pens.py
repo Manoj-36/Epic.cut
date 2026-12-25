@@ -28,7 +28,7 @@ class Pens(Edit):
     def __init__(s, name, half, seed):
         super().__init__(name, half, seed)
         # from the eighth practice video on, other films and colours than in the first seven: what is learned from one kind of picture must hold for others
-        if half == 'tune' and int(name.split('-p')[1]) > 6: s.half = 'more' if int(name.split('-p')[1]) < 13 else 'dark'; s.r.shuffle(s.say)
+        if half == 'tune' and int(name.split('-p')[1]) > 6: s.half = 'more' if int(name.split('-p')[1]) < 13 else 'dark' if int(name.split('-p')[1]) < 20 else ['tune', 'more'][int(name.split('-p')[1]) % 2]; s.r.shuffle(s.say)
     def pen(s, kind, a, b, *box):
         col, thick, took = s.r.choice(INK[s.half]), s.r.choice(WIDE[s.half]), s.r.choice(TOOK[s.half]); b = min(b, M.DUR)
         if b - a > 0.45: s.draw(kind, a, b, *box, col, thick, min(took, (b - a) * 0.7))  # every line is finished and then stands for a moment

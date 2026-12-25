@@ -21,7 +21,7 @@ export const EFFECTS_2 = [
   ['chrome', 'relief', 'the light and dark of the picture becomes a polished metal surface with a horizon in it'],
 ];
 export const TRANSITIONS_2 = [
-  ['morph', 'mix', 'both pictures are bent towards each other along matched light and dark parts while one turns into the other'],
+  ['morph', 'mix', 'both pictures flow towards each other along matched light and dark parts, and the new one spreads from the middle with a soft edge'],
   ['matchmelt', 'liquid', 'the matched way is overshot and what is alike changes first; liquid pushes by noise'],
   ['drops', 'ink', 'round drops of the next picture swell and run together, with bent, lit rims'],
   ['pullacross', 'slideL', 'the edge column of a picture is drawn out over the whole frame, then the next one springs back from its own'],

@@ -30,7 +30,8 @@ export const FX_MORE: Record<string, string> = {
 /** Transition bodies, see TRANS in shaders.ts. Those that mention G( also get the way from the one picture to the other. */
 export const TRANS_MORE: Record<string, string> = {
   // Morph
-  morph: 'vec2 f=G(q); float h=so(p); vec4 x=a(mir(q-f*h*1.4)),y=b(mir(q+f*(1.-h)*1.4)); float d=clamp(distance(x.rgb,y.rgb),0.,1.); s=mix(x,y,smoothstep(.24+.1*d,.76-.1*d,p+(luma(x.rgb)-luma(y.rgb))*.12*m));',
+  // Everything flows towards its counterpart, and the new picture spreads from the middle: each place changes quickly at its own moment, so two pictures with nothing in common never lie over each other everywhere
+  morph: 'vec2 f=G(q); float l=clamp(p*2.1-1.1*min(length(ca+f*vec2(asp,1.)*.8)/length(vec2(asp,1.))*2.,1.),0.,1.),h=so(l); s=mix(a(mir(q-f*h*1.4)),b(mir(q+f*(1.-h)*1.4)),smoothstep(.38,.62,l));',
   matchmelt: 'e=so(p); vec2 f=G(q); vec4 x=a(mir(q-f*e*2.4)),y=b(mir(q+f*(1.-e)*2.4)); float d=clamp(distance(x.rgb,y.rgb)*.85,0.,1.); s=mix(x,y,W(d,.3,e));',
   drops: 'vec2 g=vec2(0); float f=0.,z=pow(p,2.1)*.62*max(1.,sqrt(asp)); for(int i=0;i<9;i++){ float n=float(i); vec2 o=((vec2(mod(n,3.),floor(n/3.))+.5)/3.-.5+(vec2(hash(vec2(n,3.)),hash(vec2(n,8.)))-.5)*.24)*vec2(asp,1.); o+=vec2(sin(p*5.+n*2.),cos(p*4.+n))*.03; vec2 d=ca-o; float r=z*(.35+.75*hash(vec2(n,5.))),v=r*r/(dot(d,d)+1e-4); f+=v; g+=d*v*v; } g=normalize(g+1e-5); float w=1.6/u_res.y*3.,x=smoothstep(.96,1.04,f),r=smoothstep(2.6,1.,f)*step(p,.9999)*smoothstep(1.,.86,p); vec4 y=b(mir(q-g*r*r*.11/vec2(asp,1.))); y.rgb=y.rgb*(1.-.3*r*max(0.,g.y))+r*r*.75*pow(max(0.,dot(g,vec2(-.5,-.866))),6.); vec4 l=a(q); l.rgb*=1.-.35*smoothstep(.55,1.,f)*smoothstep(0.,.1,p); s=p>=1.?b(q):p<=0.?a(q):mix(l,y,x);',
   // Stretch

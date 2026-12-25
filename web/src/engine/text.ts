@@ -203,6 +203,8 @@ export const drawText = (ctx: Ctx, L: TextLayout, st: TextStyle, clip: Clip, p: 
     const oy = m.foot ? L.lines[line].y + L.asc : u.y;
     ctx.translate(u.x + m.dx * em, oy + m.dy * em); if (m.rot) ctx.rotate(m.rot); if (m.skew) ctx.transform(1, 0, m.skew, 1, 0, 0); ctx.scale(m.sx, m.sy); ctx.translate(-u.x, -oy);
   };
+  /** From the highest to the lowest point of all the letters together. */
+  let high = 0; const blockTall = () => { if (!high) { let top = 1e9, foot = -1e9; for (const l of L.lines) { const b = ctx.measureText(l.s); top = Math.min(top, l.y - b.actualBoundingBoxAscent); foot = Math.max(foot, l.y + b.actualBoundingBoxDescent); } high = Math.max(em * 0.5, foot - top); } return high; };
   for (const pass of [0, 1] as const) for (const { q, uA, uB, a: m1, b: m2, going } of parts) {
     let dx = 0, dy = 0, s = 1, r = 0, a = (m1?.a ?? 1) * (m2?.a ?? 1), color = fill;
     if (loop === 'wave') dy += Math.sin(local * 6 - q.i * 0.55) * em * 0.12;
@@ -244,7 +246,11 @@ export const drawText = (ctx: Ctx, L: TextLayout, st: TextStyle, clip: Clip, p: 
     const cast = m2?.cast;
     if (cast && (cast[0] || cast[1]) && !pass) { ctx.fillStyle = st.shadowColor; for (let j = 30; j > 0; j--) { ctx.globalAlpha = a * (0.012 + 0.15 * (1 - j / 31) ** 1.4); ctx.fillText(text, x + (cast[0] * em * j) / 30, y + (cast[1] * em * j) / 30); } }
     const stack = m1?.stack ? m1 : m2?.stack ? m2 : null;
-    if (stack && !pass) for (let j = L.lines.length > 2 ? 1 : 4 - L.lines.length; j > 0; j--) for (const d of [-1, 1]) { ctx.globalAlpha = a * stack.faint * (0.95 - j * 0.24); ctx.strokeStyle = clear ? st.strokeColor : color; ctx.lineWidth = Math.max(1, em * 0.02); ctx.strokeText(text, x, y + d * j * stack.stack * em * L.lines.length); }
+    if (stack && !pass) {
+      // Rows of a way in fly through each other on purpose. Those that stay (`apart`) are counted from where one block of words ends and the next one begins.
+      let rows = L.lines.length > 2 ? 1 : 4 - L.lines.length, step = stack.stack * em * L.lines.length; if (stack.apart) { rows = L.lines.length > 1 ? 1 : 3; step = (stack.stack + st.stroke) * em + blockTall(); }
+      ctx.strokeStyle = clear ? st.strokeColor : color; ctx.lineWidth = Math.max(1, em * 0.02); for (let j = rows; j > 0; j--) for (const d of [-1, 1]) { ctx.globalAlpha = a * stack.faint * (0.95 - j * 0.24); ctx.strokeText(text, x, y + d * j * step); }
+    }
     if (m1 && m1.split > 0.01) for (const [d, tone] of [[-1, '#ff2d55'], [1, '#12d6ff']] as const) if (pass) { ctx.globalAlpha = a * 0.85; ctx.fillStyle = tone; ctx.fillText(text, x + d * m1.split * em, y); }
     const cut = m1?.cut.length ? m1.cut : m2?.cut.length ? m2.cut : null;
     if (cut) {

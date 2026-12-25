@@ -49,20 +49,20 @@ export const partOf = (last: number, delay: number) => 1 / (1 + clamp(delay, 0, 
 export const along = (k: number, turn: number, last: number, delay: number, out: boolean) => { const w = partOf(last, delay), at = clamp(delay, 0, 1) * w * (out ? last - turn : turn); return clamp((k - at) / w, 0, 1); };
 
 /** Where a piece is, relative to its place. Lengths are in letter heights. */
-export interface Look { dx: number; dy: number; sx: number; sy: number; rot: number; skew: number; a: number; haze: number; mask: boolean; fill: number; open: number; tint: number; ghost: number; foot: boolean; reel: number; swap: number; caret: boolean; light: number; cut: number[]; stack: number; faint: number; fat: number; split: number; bar: [number, number]; rule: number; tile: number; cast: [number, number] }
+export interface Look { dx: number; dy: number; sx: number; sy: number; rot: number; skew: number; a: number; haze: number; mask: boolean; fill: number; open: number; tint: number; ghost: number; foot: boolean; reel: number; swap: number; caret: boolean; light: number; cut: number[]; stack: number; apart: boolean; faint: number; fat: number; split: number; bar: [number, number]; rule: number; tile: number; cast: [number, number] }
 // haze: soft edges, as a distance; mask: only seen within its line; fill: share filled from below, the rest is outline; open: share seen from the
 // start; tint: share of the highlight colour; ghost: copies left behind; foot: turns and grows from its foot; reel: rows of other letters passing;
 // swap: which other letter shows instead, -1 for none; caret: a cursor stands behind it; light: share of white;
-// cut: how far each level slice stands to the side, from the top; stack: rows of copies above and below, this far apart, `faint` strong; fat: how much
+// cut: how far each level slice stands to the side, from the top; stack: rows of copies above and below, this far apart (`apart`: counted from edge to edge, so that they never touch), `faint` strong; fat: how much
 // thicker the letters are; split: how far two coloured copies stand to the sides; bar: from where to where a bar of the highlight colour covers it;
 // tile: a small framed crop of the picture underneath stands there instead of the piece, this large;
 // rule: share of a line drawn under it; cast: where a long shadow falls
-export const still = (): Look => ({ dx: 0, dy: 0, sx: 1, sy: 1, rot: 0, skew: 0, a: 1, haze: 0, mask: false, fill: 1, open: 1, tint: 0, ghost: 0, foot: false, reel: 0, swap: -1, caret: false, light: 0, cut: [], stack: 0, faint: 0, fat: 0, split: 0, bar: [0, 0], rule: 0, tile: 0, cast: [0, 0] });
+export const still = (): Look => ({ dx: 0, dy: 0, sx: 1, sy: 1, rot: 0, skew: 0, a: 1, haze: 0, mask: false, fill: 1, open: 1, tint: 0, ghost: 0, foot: false, reel: 0, swap: -1, caret: false, light: 0, cut: [], stack: 0, apart: false, faint: 0, fat: 0, split: 0, bar: [0, 0], rule: 0, tile: 0, cast: [0, 0] });
 
 /** Room a move needs beside the block, in letter heights: to the sides, and above and below. */
 export const reachOf = (id: string, z: number, wide: number): [number, number] => {
   if (!byId.has(id)) return [0, 0];
-  const [x, y] = ({ 'p-pluck': [0.2, 1.6], 'p-details': [0.5, 0.9], 'p-fan': [0.8, 0.6 + wide * 0.22], 'p-cutout': [0.6, 0.8], 'p-signal': [1.6, 0], 'p-lens': [1.4, 0.9], 'p-squeeze': [1.4, 0.3], 'p-lanes': [3, 0], 'p-glide': [1.4, 0], 'p-gather': [wide * 0.25, 0], 'p-swarm': [2.6, 2.6], 'p-trail': [3.5, 0], 'p-whirl': [1.2, 1.6], 'p-ball': [0, 1.7], 'p-tumble': [0.5, 2], 'p-zip': [0, 1], 'p-press': [1.6, 0.8], 'p-land': [0.8, 0.6], 'p-wide': [2.2, 0], 'p-tall': [0, 1.4], 'p-lean': [1.4, 0], 'p-swivel': [0.7, 0.5], 'p-haze': [0.4, 0.4], 'p-tide': [0, 0.7], 'p-halves': [1.6, 0], 'p-shred': [2.2, 0], 'p-stack': [0.3, 4.2], 'p-meet': [1, 0.3], 'p-blot': [0.5, 0.5], 'p-rule': [0.4, 0.5], 'p-ring': [wide * 0.45 + 0.4, Math.min(3, wide * 0.24 + 0.6)], 'p-rope': [0.3, 0.7], 'p-echo': [0.3, 3.2], 'p-sundial': [1.4, 1.4] } as Record<string, [number, number]>)[id] ?? [0.3, 0.35];
+  const [x, y] = ({ 'p-pluck': [0.2, 1.6], 'p-details': [0.5, 0.9], 'p-fan': [0.8, 0.6 + wide * 0.22], 'p-cutout': [0.6, 0.8], 'p-signal': [1.6, 0], 'p-lens': [1.4, 0.9], 'p-squeeze': [1.4, 0.3], 'p-lanes': [3, 0], 'p-glide': [1.4, 0], 'p-gather': [wide * 0.25, 0], 'p-swarm': [2.6, 2.6], 'p-trail': [3.5, 0], 'p-whirl': [1.2, 1.6], 'p-ball': [0, 1.7], 'p-tumble': [0.5, 2], 'p-zip': [0, 1], 'p-press': [1.6, 0.8], 'p-land': [0.8, 0.6], 'p-wide': [2.2, 0], 'p-tall': [0, 1.4], 'p-lean': [1.4, 0], 'p-swivel': [0.7, 0.5], 'p-haze': [0.4, 0.4], 'p-tide': [0, 0.7], 'p-halves': [1.6, 0], 'p-shred': [2.2, 0], 'p-stack': [0.3, 4.2], 'p-meet': [1, 0.3], 'p-blot': [0.5, 0.5], 'p-rule': [0.4, 0.5], 'p-ring': [wide * 0.45 + 0.4, Math.min(3, wide * 0.24 + 0.6)], 'p-rope': [0.3, 0.7], 'p-echo': [0.3, 4], 'p-sundial': [1.4, 1.4] } as Record<string, [number, number]>)[id] ?? [0.3, 0.35];
   return [x * Math.max(1, z), y * Math.max(1, z)];
 };
 
@@ -157,7 +157,7 @@ export const standing = (id: string, t: number, lag: number, i: number, z: numbe
     case 'p-taffy': q.foot = true; q.sy = 1 + wave * 0.2 * z; q.sx = 1 - wave * 0.08 * z; break;
     case 'p-rope': { const x = (side / Math.max(0.5, half)) * 1.35, u = Math.sin(t * 3.1); q.dy = Math.cos(x) * u * 0.5 * z - 0.05; q.rot = (-Math.sin(x) * 1.35 * u * 0.5 * z) / Math.max(1, half); break; }
     case 'p-outline': { const d = (((t * 0.45 - lag * 0.5) % 1.6) + 1.6) % 1.6; q.fill = d < 0.7 ? -clamp(Math.abs(d - 0.35) / 0.35 * 2 - 0.9, 0, 1) || 0 : 1; if (q.fill === -1) q.fill = 1; break; }
-    case 'p-echo': q.stack = (0.42 + 0.34 * Math.sin(t * 1.9 - 1)) * Math.min(1.4, z); q.faint = 0.85; break;
+    case 'p-echo': q.stack = 0.08 + (0.16 + 0.16 * Math.sin(t * 1.9 - 1)) * Math.min(1.4, z); q.apart = true; q.faint = 0.85; break;
     case 'p-under': q.cut = Array.from({ length: 26 }, (_, j) => Math.sin(j * 0.33 - t * 3.6 + lag * 5) * 0.075 * z * (0.5 + j / 29)); break;
     case 'p-sundial': { const a = t * 0.85 - 0.6; q.cast = [Math.cos(a) * 0.62 * z, Math.sin(a) * 0.5 * z]; break; }
     case 'p-shiver': { const n = Math.floor(t * 14) + i * 31; q.dx = (luck(n, 11) - 0.5) * 0.07 * z; q.dy = (luck(n, 12) - 0.5) * 0.07 * z; q.rot = (luck(n, 13) - 0.5) * 0.12 * z; break; }
