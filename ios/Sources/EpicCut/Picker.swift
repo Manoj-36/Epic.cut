@@ -29,7 +29,8 @@ final class Picker: NSObject, PHPickerViewControllerDelegate, UIDocumentPickerDe
     private func photos(_ a: Asked, _ many: Bool) {
         var c = PHPickerConfiguration(); c.selectionLimit = many ? 0 : 1; c.selection = .ordered
         c.preferredAssetRepresentationMode = .current // the file as it is; the other way turns HEVC into H.264 first
-        c.filter = .any(of: (a.video ? [.videos] : []) + (a.picture ? [.images] : []))
+        var kinds: [PHPickerFilter] = []; if a.video { kinds.append(.videos) }; if a.picture { kinds.append(.images) }
+        c.filter = .any(of: kinds)
         let p = PHPickerViewController(configuration: c); p.delegate = self; p.isModalInPresentation = true
         page.top.present(p, animated: true)
     }

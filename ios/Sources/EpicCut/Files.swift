@@ -12,11 +12,14 @@ final class Files: NSObject, WKURLSchemeHandler {
     private var open: [ObjectIdentifier: WKURLSchemeTask] = [:]
     private nonisolated static let piece = 1 << 20
 
-    private func place(_ path: String) -> URL? {
+    private nonisolated func place(_ path: String) -> URL? {
         let homes = path.hasPrefix("models/") ? [package, Folders.more] : [package]
         return homes.map { $0.appendingPathComponent(path) }.first { (try? $0.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true }
     }
-    private func size(_ path: String) -> Int64? { place(path).flatMap { try? $0.resourceValues(forKeys: [.fileSizeKey]).fileSize }.map(Int64.init) }
+    private nonisolated func size(_ path: String) -> Int64? {
+        guard let f = place(path), let n = (try? f.resourceValues(forKeys: [.fileSizeKey]))?.fileSize else { return nil }
+        return Int64(n)
+    }
 
     @objc(webView:startURLSchemeTask:)
     func webView(_ web: WKWebView, start task: WKURLSchemeTask) {
