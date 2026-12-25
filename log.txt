@@ -1,0 +1,11 @@
+pass 00-smoke/starts (high, 5.5s)
+     {"bootMs":2890,"worker":{"decoders":2,"maxDecoders":3,"frames":7,"maxFrames":7,"decodeErrors":0,"heldMB":0,"glErrors":[],"lost":false}}
+FAIL 29-cutout/object (high, 192.5s) waited too long for the cut-out: [[],"Cutting out43%About 3:48 left. You can go on editing.Stop",[],0]
+     {"ms to the first suggestion, tool included":13923,"ms to the outline":3362,"ms for a frame as well":313}
+pass 29-cutout/picture (high, 45.4s)
+     {"kept without a tap: middle and share":["0.63","0.59","0.41"]}
+pass 29-cutout/closed (high, 233.0s)
+     {"ms to half of it":57116,"ms for the rest":126480,"red kept, else kept (% of the car)":[[0.03,99,72],[0.4,100,69],[0.7,100,68],[1,100,71],[1.45,100,68]]}
+pass 29-cutout/troubles (high, 24.8s)
+
+4 passed, 1 failed, 0 skipped on high

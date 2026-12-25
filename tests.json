@@ -1,0 +1,290 @@
+[
+ {
+  "id": "00-smoke/starts",
+  "device": "high",
+  "checks": [
+   {
+    "name": "imports a video",
+    "ok": true,
+    "detail": {
+     "id": "amy3gs5sh2payk",
+     "kind": "video",
+     "name": "code.mp4",
+     "size": 230266,
+     "duration": 10,
+     "width": 640,
+     "height": 360,
+     "rotation": 0,
+     "fps": 30,
+     "hasAudio": true,
+     "codec": "avc"
+    }
+   },
+   {
+    "name": "puts it on the timeline",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "draws a picture",
+    "ok": true,
+    "detail": {
+     "mean": 25.452826388888756,
+     "sd": 46.79570722756731,
+     "cell": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      59,
+      87,
+      116,
+      57,
+      85,
+      114,
+      45,
+      72,
+      103,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": {
+     "decoders": 2,
+     "maxDecoders": 3,
+     "frames": 7,
+     "maxFrames": 7,
+     "decodeErrors": 0,
+     "heldMB": 0,
+     "glErrors": [],
+     "lost": false
+    }
+   }
+  ],
+  "measures": {
+   "bootMs": 2890,
+   "worker": {
+    "decoders": 2,
+    "maxDecoders": 3,
+    "frames": 7,
+    "maxFrames": 7,
+    "decodeErrors": 0,
+    "heldMB": 0,
+    "glErrors": [],
+    "lost": false
+   }
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 5.515
+ },
+ {
+  "id": "29-cutout/object",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the kept part is shown on the car",
+    "ok": true,
+    "detail": [
+     [
+      0.519127988748242,
+      0.754509493670886,
+      0.005486111111111111
+     ],
+     0.017235040880375682,
+     0.24553857928440462
+    ]
+   }
+  ],
+  "measures": {
+   "ms to the first suggestion, tool included": 13923,
+   "ms to the outline": 3362,
+   "ms for a frame as well": 313
+  },
+  "state": "FAIL",
+  "why": "waited too long for the cut-out: [[],\"Cutting out43%About 3:48 left. You can go on editing.Stop\",[],0]",
+  "console": [],
+  "seconds": 192.512
+ },
+ {
+  "id": "29-cutout/picture",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the person is kept without a tap",
+    "ok": true,
+    "detail": [
+     0.6329066750009471,
+     0.5907504581486532,
+     0.4073611111111111
+    ]
+   },
+   {
+    "name": "the face is solid",
+    "ok": true,
+    "detail": 1
+   },
+   {
+    "name": "the whole person stays, the wall, the flag and the rocket go",
+    "ok": true,
+    "detail": {
+     "lost": [],
+     "left": []
+    }
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "kept without a tap: middle and share": [
+    "0.63",
+    "0.59",
+    "0.41"
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 45.37
+ },
+ {
+  "id": "29-cutout/closed",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it says that the phone closed it, and where",
+    "ok": true,
+    "detail": {
+     "toast": "Your phone closed Epic Cut at 41% of the cut-out. Nothing is lost.\nCarry on",
+     "list": "[{\"doing\":\"Cut out, at 41%\",\"when\":1798232128853}]"
+    }
+   },
+   {
+    "name": "the car stays and the ground goes, before and after the place where it stopped",
+    "ok": true,
+    "detail": [
+     [
+      0.03,
+      99,
+      72
+     ],
+     [
+      0.4,
+      100,
+      69
+     ],
+     [
+      0.7,
+      100,
+      68
+     ],
+     [
+      1,
+      100,
+      71
+     ],
+     [
+      1.45,
+      100,
+      68
+     ]
+    ]
+   },
+   {
+    "name": "the note is gone",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms to half of it": 57116,
+   "ms for the rest": 126480,
+   "red kept, else kept (% of the car)": [
+    [
+     0.03,
+     99,
+     72
+    ],
+    [
+     0.4,
+     100,
+     69
+    ],
+    [
+     0.7,
+     100,
+     68
+    ],
+    [
+     1,
+     100,
+     71
+    ],
+    [
+     1.45,
+     100,
+     68
+    ]
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 233.044
+ },
+ {
+  "id": "29-cutout/troubles",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it says so once, in plain words, and claims nothing",
+    "ok": true,
+    "detail": "Test\nSaved on this device\nEdit\n3D space\nOn this device only\n1080P\nExport\nMedia\nAudio\nText\nStickers\nEffects\nTransitions\nCaptions\nFilters\nAdjust\nTemplates\nAdd files\nSamples\nastro\n1\nThe outline could not be worked out.\nTry again\n00:00.00\n00:02.00\nOriginal\nBasic\nKeyframes\nAnimate\nAdjust\nFilter\nEffect\nFollow\nCut out\nMask\nGreen screen\nKeep\nRemove\nFrame\nClear all\nCut out\nCancel\n\n1 point, 1 on this pictur"
+   },
+   {
+    "name": "Try again works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "with the point set before",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the lost outline is made again from its points",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [
+   "track SyntaxError: Unexpected token 'h', \"https://no\"... is not valid JSON",
+   "look Error: Unexpected token 'h', \"https://no\"... is not valid JSON\n    at w.onmessage (http://127.0.0.1:64443/src/ui/track/track.ts:109:33)"
+  ],
+  "seconds": 24.767
+ }
+]
