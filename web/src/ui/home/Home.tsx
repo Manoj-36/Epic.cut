@@ -28,7 +28,7 @@ const sheet = (id: string) => () => set({ panel: id, sheet: id });
 const clip = (id: string) => () => { select(first()); openTab(id); };
 const TOOLS: [icon: string, name: string, run: () => void][] = [
   ['captions', 'Captions', () => void begin(SPOKEN, sheet('captions'))], ['cutout', 'Remove background', () => void begin(PICTURE, clip('cutout'))], ['templates', 'Templates', () => openMaker()],
-  ['copy', 'Match edit', openCopy], ['voice', 'Podcast', openPodcast], ['space', '3D space', () => void begin(VIDEO, openSpace)],
+  ['adjust', 'Adjust', () => void begin(PICTURE, sheet('adjust'))], ['voice', 'Podcast', openPodcast], ['space', '3D space', () => void begin(VIDEO, openSpace)],
   ['speed', 'Speed', () => void begin(VIDEO, clip('speed'))], ['effects', 'Effects', () => void begin(PICTURE, sheet('effects'))], ['filters', 'Filters', () => void begin(PICTURE, sheet('filters'))],
   ['follow', 'Follow', () => void begin(VIDEO, clip('track'))], ['text', 'Text', () => void begin(PICTURE, () => set({ sheet: 'text', panel: 'text', texts: false }))], ['canvas', 'Empty project', () => void createProject('9:16')],
 ];

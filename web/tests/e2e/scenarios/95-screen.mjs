@@ -14,7 +14,7 @@ const mainRow = async (t, b, x) => { for (let y = b.top + 40; y < b.top + b.h - 
 
 const all = {
   async firstScreen(t) {
-    t.check('opens on the project list', (await state(t)).view === 'home'); await t.ui.press(/start empty/i); await sleep(1500);
+    t.check('opens on the project list', (await state(t)).view === 'home'); await t.ui.press(/start empty|empty project/i); await sleep(1500);
     t.check('a tap on Start empty opens the editor', (await state(t)).view === 'editor', await t.ui.names());
   },
   async everythingHasAName(t) {
