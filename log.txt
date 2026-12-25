@@ -1,0 +1,44 @@
+pass 31-cut-points/points (high, 15.3s)
+     {"picture, share of the height":"0.49"}
+     device: {"tier":"low","draw":198.5,"decode":2}
+FAIL 33-space/walk (high, 100.9s) waited too long for the camera
+     device: {"tier":"low","draw":56.9,"decode":5}
+pass 33-space/things (high, 225.9s)
+     {"export against preview, steps of 255":[2.1,2.4,2.2]}
+     device: {"tier":"low","draw":63.5,"decode":20}
+FAIL 33-space/play (high, 104.5s) waited too long for the camera
+     device: {"tier":"low","draw":153.7,"decode":9}
+FAIL 33-space/cut (high, 134.5s) waited too long for the camera
+     device: {"tier":"low","draw":216.5,"decode":8}
+pass 33-space/stops (high, 71.7s)
+     device: {"tier":"low","draw":60.1,"decode":8}
+pass 35-grading/gradients (high, 6.7s)
+     {"strayFromSmooth":{"nothing":{"mean":0.014,"worst":0.071,"flat":3},"daybreak":{"mean":0.032,"worst":0.124,"flat":3},"streetlamp":{"mean":0.049,"worst":0.198,"flat":12},"haldi":{"mean":0.031,"worst":0.133,"flat":3},"exposure":{"mean":0.064,"worst":0.264,"flat":3},"curve":{"mean":0.039,"worst":0.202,"flat":3},"fade":{"mean":0.104,"worst":0.254,"flat":9}}}
+     device: {"tier":"low","draw":180.3,"decode":0}
+pass 35-grading/wheels (high, 5.3s)
+     device: {"tier":"low","draw":67,"decode":0}
+pass 35-grading/cookedPaths (high, 14.9s)
+     device: {"tier":"low","draw":64.9,"decode":0}
+    ✗ every size and colour setting shows: ["eyeglow: size","eyeglow: colours","eyetrails: size","eyetrails: colours","eyestars: size","eyestars: colours","eyefire: size","eyefire: colours","bigeyes: size","eyeband: size","eyeband: colours","facelock: size","facelight: size","facelight: colours","facefocus: size","aura: size","aura: colours","chalkline: size","livewire: size","livewire: colours","colourechoes: size","colourechoes: colours","dotbody: size","dotbody: colours","nightfigure: size","nightfigure: colours","bodyscan: size","bodyscan: colours","paperfigure: size","paperfigure: colours","smoulder: size","smoulder: colours","handlight: size","handlight: colours","handsparks: size","handsparks: colours","sidebyside: size","mirrortwin: size","copyring: size","vanishing: size","crowd: size","copyfan: size","copyfan: colours","crayonline: size","crayonline: colours","dotline: size","dotline: colours","stickeredge: size","stickeredge: colours","pulselines: size","pulselines: colours","runlight: size","runlight: colours","heartback: size","heartback: colours","spraywall: size","spraywall: colours","doodles: size","doodles: colours","scribbled: size","scribbled: colours","paperstars: size","paperstars: colours","lightwings: size","lightwings: colours","dashtrail: size","dashtrail: colours","stormeyes: size","stormeyes: colours","handorbs: size","handorbs: colours","pixelshades: size","pixelshades: colours","partymask: size","partymask: colours","catdoodle: size","catdoodle: colours","fireworks: colours","goldrain: colours","countdown: colours","garland: colours","plainground: size","measured: size","measured: colours","closeupbox: size","closeupbox: colours","detailboxes: colours","detailloops: size","detailloops: colours","whitefigure: colours","halfworld: size","halfworld: colours","oneafterother: size","oneafterother: colours","quickposes: size","quickposes: colours","lightdisc: size","lightdisc: colours"]
+FAIL 35-grading/settings (high, 127.7s)
+     device: {"tier":"low","draw":64.5,"decode":0}
+pass 35-grading/tableKept (high, 10.6s)
+     device: {"tier":"low","draw":58,"decode":0}
+pass 35-grading/skin (high, 5.5s)
+     device: {"tier":"low","draw":58.3,"decode":0}
+FAIL 35-grading/panels (high, 7.7s) ENOENT: no such file or directory, open 'D:\a\Epic.cut\Epic.cut\web\scratch\out\looks-filter-desk.png'
+     device: {"tier":"low","draw":58.4,"decode":0}
+    ✗ on the hand: [0.24339225572357187,0.20526758945634488]
+FAIL 36-worn/hands (high, 168.9s)
+     {"ms to find the hands":151833,"distance to the middle of the drawn hand, typical / 95%":["3.8%","24.3%"],"trembling about that":"20.5%","apart from the closest":"handsparks 10.8, handlight 51.8"}
+     device: {"tier":"low","draw":59.1,"decode":12}
+    ✗ 11 are the same in the file: ["scribbled 9.3"]
+FAIL 36-worn/drawnFile1 (high, 50.8s)
+     {"file against preview, worst":"scribbled 9.3, spraywall 2.9, paperstars 2.2, fireworks 2.1"}
+     device: {"tier":"low","draw":233.4,"decode":16}
+    ✗ the export shows the preview: [{"file":{"sharp":0.931,"off":5.35,"halo":0.05},"apart":{"sharp":0.96,"off":3.31,"halo":0.02}},{"sharp":1.001,"off":1.72,"halo":0}]
+FAIL 48-framing/sharp (high, 57.5s)
+     {"track-face":{"limit":{"sharp":0.887,"off":3.59,"halo":0},"plain":{"sharp":0.759,"off":5.86,"halo":0},"tool":{"sharp":0.967,"off":5.48,"halo":0.05}},"the export, and that of the footage itself":[{"file":{"sharp":0.931,"off":5.35,"halo":0.05},"apart":{"sharp":0.96,"off":3.31,"halo":0.02}},{"sharp":1.001,"off":1.72,"halo":0}],"b_astro":{"limit":{"sharp":0.88,"off":2.75,"halo":0},"plain":{"sharp":0.75,"off":4.89,"halo":0},"tool":{"sharp":0.946,"off":4.43,"halo":0.12}},"figure":{"limit":{"sharp":0.912,"off":3.08,"halo":0},"plain":{"sharp":0.808,"off":5.21,"halo":0},"tool":{"sharp":1.031,"off":5.06,"halo":0}}}
+     device: {"tier":"low","draw":223.8,"decode":33}
+
+8 passed, 8 failed, 0 skipped on high

@@ -1,0 +1,1265 @@
+[
+ {
+  "id": "31-cut-points/points",
+  "device": "high",
+  "checks": [
+   {
+    "name": "something is kept without a tap",
+    "ok": true,
+    "detail": [
+     {
+      "type": "suggest",
+      "t": 0.3,
+      "id": 1
+     },
+     {
+      "type": "peek",
+      "at": {
+       "t": 0.3,
+       "taps": [
+        [
+         251.99999999999997,
+         384,
+         2
+        ],
+        [
+         468,
+         1024,
+         3
+        ]
+       ]
+      },
+      "size": 0,
+      "id": 2
+     }
+    ]
+   },
+   {
+    "name": "the picture has most of the screen and all buttons are in sight",
+    "ok": true,
+    "detail": {
+     "share": 0.4863372093023256,
+     "g": [
+      [
+       "Keep",
+       67,
+       40,
+       true
+      ],
+      [
+       "Remove",
+       80,
+       40,
+       true
+      ],
+      [
+       "Frame",
+       73,
+       40,
+       true
+      ],
+      [
+       "Undo the last point",
+       44,
+       44,
+       true
+      ],
+      [
+       "Redo the point",
+       44,
+       44,
+       true
+      ],
+      [
+       "Previous picture with points",
+       40,
+       44,
+       true
+      ],
+      [
+       "Next picture with points",
+       40,
+       44,
+       true
+      ],
+      [
+       "Darken the rest",
+       40,
+       44,
+       true
+      ],
+      [
+       "Show on a checker",
+       40,
+       44,
+       true
+      ],
+      [
+       "Show on black",
+       40,
+       44,
+       true
+      ],
+      [
+       "Show on white",
+       40,
+       44,
+       true
+      ],
+      [
+       "Clear all",
+       65,
+       30,
+       true
+      ],
+      [
+       "Track object",
+       228,
+       44,
+       true
+      ],
+      [
+       "Cancel",
+       228,
+       44,
+       true
+      ]
+     ]
+    }
+   },
+   {
+    "name": "three numbered points, the last removes",
+    "ok": true,
+    "detail": [
+     {
+      "n": "1",
+      "off": false,
+      "x": 629.359375,
+      "y": 183.89999389648438
+     },
+     {
+      "n": "2",
+      "off": false,
+      "x": 640.1593627929688,
+      "y": 338.3999938964844
+     },
+     {
+      "n": "3",
+      "off": true,
+      "x": 694.5593872070312,
+      "y": 261.1000061035156
+     }
+    ]
+   },
+   {
+    "name": "the last question holds all of them",
+    "ok": true,
+    "detail": [
+     {
+      "type": "peek",
+      "at": {
+       "t": 0.3,
+       "taps": [
+        [
+         251.99999999999997,
+         384,
+         2
+        ],
+        [
+         468,
+         1024,
+         3
+        ],
+        [
+         144.4,
+         384.2,
+         1
+        ]
+       ]
+      },
+      "size": 0,
+      "id": 3
+     },
+     {
+      "type": "peek",
+      "at": {
+       "t": 0.3,
+       "taps": [
+        [
+         251.99999999999997,
+         384,
+         2
+        ],
+        [
+         468,
+         1024,
+         3
+        ],
+        [
+         144.4,
+         384.2,
+         1
+        ],
+        [
+         180.4,
+         896.6,
+         1
+        ]
+       ]
+      },
+      "size": 0,
+      "id": 4
+     },
+     {
+      "type": "peek",
+      "at": {
+       "t": 0.3,
+       "taps": [
+        [
+         251.99999999999997,
+         384,
+         2
+        ],
+        [
+         468,
+         1024,
+         3
+        ],
+        [
+         144.4,
+         384.2,
+         1
+        ],
+        [
+         180.4,
+         896.6,
+         1
+        ],
+        [
+         360.5,
+         640.4,
+         0
+        ]
+       ]
+      },
+      "size": 0,
+      "id": 5
+     }
+    ]
+   },
+   {
+    "name": "four ways to look at the edge",
+    "ok": true,
+    "detail": [
+     14,
+     54,
+     4,
+     71
+    ]
+   },
+   {
+    "name": "undo takes one back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Ctrl+Z means the points",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "redo brings them back",
+    "ok": true,
+    "detail": [
+     {
+      "n": "1",
+      "off": false,
+      "x": 629.359375,
+      "y": 183.89999389648438
+     },
+     {
+      "n": "2",
+      "off": false,
+      "x": 640.1593627929688,
+      "y": 338.3999938964844
+     },
+     {
+      "n": "3",
+      "off": true,
+      "x": 694.5593872070312,
+      "y": 261.1000061035156
+     }
+    ]
+   },
+   {
+    "name": "a dragged dot moves",
+    "ok": true,
+    "detail": [
+     {
+      "n": "1",
+      "off": false,
+      "x": 629.359375,
+      "y": 183.89999389648438
+     },
+     {
+      "n": "1",
+      "off": false,
+      "x": 669.359375,
+      "y": 213.89999389648438
+     }
+    ]
+   },
+   {
+    "name": "a dot can be turned round",
+    "ok": true,
+    "detail": [
+     {
+      "n": "1",
+      "off": false,
+      "x": 669.359375,
+      "y": 213.89999389648438
+     },
+     {
+      "n": "2",
+      "off": true,
+      "x": 640.1593627929688,
+      "y": 338.3999938964844
+     },
+     {
+      "n": "3",
+      "off": true,
+      "x": 694.5593872070312,
+      "y": 261.1000061035156
+     }
+    ]
+   },
+   {
+    "name": "and deleted",
+    "ok": true,
+    "detail": [
+     {
+      "n": "1",
+      "off": false,
+      "x": 669.359375,
+      "y": 213.89999389648438
+     },
+     {
+      "n": "2",
+      "off": true,
+      "x": 694.5593872070312,
+      "y": 261.1000061035156
+     }
+    ]
+   },
+   {
+    "name": "clear takes everything",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and undo brings it back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a frame can be drawn",
+    "ok": true,
+    "detail": {
+     "type": "peek",
+     "at": {
+      "t": 0.3,
+      "taps": [
+       [
+        72.33160621761658,
+        128.08290155440415,
+        2
+       ],
+       [
+        432.56476683937825,
+        768.4974093264249,
+        3
+       ],
+       [
+        277.0984455958549,
+        483.8134512629534,
+        1
+       ],
+       [
+        360.5,
+        640.4,
+        0
+       ]
+      ]
+     },
+     "size": 0,
+     "id": 14
+    }
+   },
+   {
+    "name": "no errors, nothing went out",
+    "ok": true,
+    "detail": [
+     [],
+     []
+    ]
+   }
+  ],
+  "measures": {
+   "picture, share of the height": "0.49"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 198.5,
+   "decode": 2
+  },
+  "console": [],
+  "seconds": 15.31
+ },
+ {
+  "id": "33-space/walk",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited too long for the camera",
+  "tier": {
+   "tier": "low",
+   "draw": 56.9,
+   "decode": 5
+  },
+  "console": [],
+  "seconds": 100.867
+ },
+ {
+  "id": "33-space/things",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it lies on the ground",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a finger moves it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "to where the finger went",
+    "ok": true,
+    "detail": [
+     0.6196901066263668,
+     0.7961566640652599
+    ]
+   },
+   {
+    "name": "one undo takes the move back",
+    "ok": true,
+    "detail": [
+     "0.01384434115082111,0.5179258201448893,1.429757213528255",
+     "0.01384434115082111,0.5179258201448893,1.429757213528255",
+     2,
+     [
+      2,
+      null,
+      "0.01476349795606776,0.4651082807835639,1.5214154099841664"
+     ]
+    ]
+   },
+   {
+    "name": "the camera stays known after undo",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "back in the editor",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the export shows the same",
+    "ok": true,
+    "detail": [
+     2.1,
+     2.4,
+     2.2
+    ]
+   },
+   {
+    "name": "it is still a layer of the scene",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "export against preview, steps of 255": [
+    2.1,
+    2.4,
+    2.2
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 63.5,
+   "decode": 20
+  },
+  "console": [],
+  "seconds": 225.937
+ },
+ {
+  "id": "33-space/play",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited too long for the camera",
+  "tier": {
+   "tier": "low",
+   "draw": 153.7,
+   "decode": 9
+  },
+  "console": [],
+  "seconds": 104.46
+ },
+ {
+  "id": "33-space/cut",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited too long for the camera",
+  "tier": {
+   "tier": "low",
+   "draw": 216.5,
+   "decode": 8
+  },
+  "console": [],
+  "seconds": 134.547
+ },
+ {
+  "id": "33-space/stops",
+  "device": "high",
+  "checks": [
+   {
+    "name": "cancelled without a word",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "nothing was kept",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "says why in plain words",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 60.1,
+   "decode": 8
+  },
+  "console": [
+   "space Error: This clip is too short for 3D space.\n    at work (http://127.0.0.1:61714/src/ai/space/worker.ts?worker_file=&type=module&entry=1:29:19)\n    at async self.onmessage (http://127.0.0.1:61714/src/ai/space/worker.ts?worker_file=&type=module&entry=1:128:3)",
+   "space Error: This clip is too short for 3D space.\n    at w.onmessage (http://127.0.0.1:61714/src/ui/space/space.ts:91:34)"
+  ],
+  "seconds": 71.675
+ },
+ {
+  "id": "35-grading/gradients",
+  "device": "high",
+  "checks": [
+   {
+    "name": "soft gradients have no steps",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "strayFromSmooth": {
+    "nothing": {
+     "mean": 0.014,
+     "worst": 0.071,
+     "flat": 3
+    },
+    "daybreak": {
+     "mean": 0.032,
+     "worst": 0.124,
+     "flat": 3
+    },
+    "streetlamp": {
+     "mean": 0.049,
+     "worst": 0.198,
+     "flat": 12
+    },
+    "haldi": {
+     "mean": 0.031,
+     "worst": 0.133,
+     "flat": 3
+    },
+    "exposure": {
+     "mean": 0.064,
+     "worst": 0.264,
+     "flat": 3
+    },
+    "curve": {
+     "mean": 0.039,
+     "worst": 0.202,
+     "flat": 3
+    },
+    "fade": {
+     "mean": 0.104,
+     "worst": 0.254,
+     "flat": 9
+    }
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 180.3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.737
+ },
+ {
+  "id": "35-grading/wheels",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the middle wheel turns grey towards red",
+    "ok": true,
+    "detail": {
+     "was": [
+      128,
+      128,
+      128
+     ],
+     "red": [
+      161,
+      120,
+      120
+     ]
+    }
+   },
+   {
+    "name": "undo takes it back",
+    "ok": true,
+    "detail": {
+     "was": [
+      128,
+      128,
+      128
+     ],
+     "back": [
+      128,
+      128,
+      128
+     ]
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 67,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.251
+ },
+ {
+  "id": "35-grading/cookedPaths",
+  "device": "high",
+  "checks": [
+   {
+    "name": "one filter looks the same whichever program draws it",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 64.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 14.935
+ },
+ {
+  "id": "35-grading/settings",
+  "device": "high",
+  "checks": [
+   {
+    "name": "every size and colour setting shows",
+    "ok": false,
+    "detail": [
+     "eyeglow: size",
+     "eyeglow: colours",
+     "eyetrails: size",
+     "eyetrails: colours",
+     "eyestars: size",
+     "eyestars: colours",
+     "eyefire: size",
+     "eyefire: colours",
+     "bigeyes: size",
+     "eyeband: size",
+     "eyeband: colours",
+     "facelock: size",
+     "facelight: size",
+     "facelight: colours",
+     "facefocus: size",
+     "aura: size",
+     "aura: colours",
+     "chalkline: size",
+     "livewire: size",
+     "livewire: colours",
+     "colourechoes: size",
+     "colourechoes: colours",
+     "dotbody: size",
+     "dotbody: colours",
+     "nightfigure: size",
+     "nightfigure: colours",
+     "bodyscan: size",
+     "bodyscan: colours",
+     "paperfigure: size",
+     "paperfigure: colours",
+     "smoulder: size",
+     "smoulder: colours",
+     "handlight: size",
+     "handlight: colours",
+     "handsparks: size",
+     "handsparks: colours",
+     "sidebyside: size",
+     "mirrortwin: size",
+     "copyring: size",
+     "vanishing: size",
+     "crowd: size",
+     "copyfan: size",
+     "copyfan: colours",
+     "crayonline: size",
+     "crayonline: colours",
+     "dotline: size",
+     "dotline: colours",
+     "stickeredge: size",
+     "stickeredge: colours",
+     "pulselines: size",
+     "pulselines: colours",
+     "runlight: size",
+     "runlight: colours",
+     "heartback: size",
+     "heartback: colours",
+     "spraywall: size",
+     "spraywall: colours",
+     "doodles: size",
+     "doodles: colours",
+     "scribbled: size",
+     "scribbled: colours",
+     "paperstars: size",
+     "paperstars: colours",
+     "lightwings: size",
+     "lightwings: colours",
+     "dashtrail: size",
+     "dashtrail: colours",
+     "stormeyes: size",
+     "stormeyes: colours",
+     "handorbs: size",
+     "handorbs: colours",
+     "pixelshades: size",
+     "pixelshades: colours",
+     "partymask: size",
+     "partymask: colours",
+     "catdoodle: size",
+     "catdoodle: colours",
+     "fireworks: colours",
+     "goldrain: colours",
+     "countdown: colours",
+     "garland: colours",
+     "plainground: size",
+     "measured: size",
+     "measured: colours",
+     "closeupbox: size",
+     "closeupbox: colours",
+     "detailboxes: colours",
+     "detailloops: size",
+     "detailloops: colours",
+     "whitefigure: colours",
+     "halfworld: size",
+     "halfworld: colours",
+     "oneafterother: size",
+     "oneafterother: colours",
+     "quickposes: size",
+     "quickposes: colours",
+     "lightdisc: size",
+     "lightdisc: colours"
+    ]
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "tier": {
+   "tier": "low",
+   "draw": 64.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 127.722
+ },
+ {
+  "id": "35-grading/tableKept",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the table works",
+    "ok": true,
+    "detail": [
+     64,
+     129,
+     192
+    ]
+   },
+   {
+    "name": "and after closing and opening the page",
+    "ok": true,
+    "detail": [
+     64,
+     129,
+     192
+    ]
+   },
+   {
+    "name": "and on a copy from the backup file",
+    "ok": true,
+    "detail": [
+     64,
+     129,
+     192
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 58,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 10.648
+ },
+ {
+  "id": "35-grading/skin",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the face changes, the helmet and the flag do not",
+    "ok": true,
+    "detail": {
+     "face": 2.77,
+     "helmet": 0.01,
+     "flag": 0.52
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 58.3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.52
+ },
+ {
+  "id": "35-grading/panels",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a filter is picked",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "holding Compare shows the picture without it, letting go brings it back",
+    "ok": true,
+    "detail": {
+     "before": 128.7349791666491,
+     "dark": 100.83722222222222,
+     "held": 128.7349791666491,
+     "after": 100.83722222222222
+    }
+   },
+   {
+    "name": "comparing changes nothing",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the last used are kept",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "favourites",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "why": "ENOENT: no such file or directory, open 'D:\\a\\Epic.cut\\Epic.cut\\web\\scratch\\out\\looks-filter-desk.png'",
+  "tier": {
+   "tier": "low",
+   "draw": 58.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 7.703
+ },
+ {
+  "id": "36-worn/hands",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it is on",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "on the hand",
+    "ok": false,
+    "detail": [
+     0.24339225572357187,
+     0.20526758945634488
+    ]
+   },
+   {
+    "name": "apart from the closest: 2",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms to find the hands": 151833,
+   "distance to the middle of the drawn hand, typical / 95%": [
+    "3.8%",
+    "24.3%"
+   ],
+   "trembling about that": "20.5%",
+   "apart from the closest": "handsparks 10.8, handlight 51.8"
+  },
+  "state": "FAIL",
+  "tier": {
+   "tier": "low",
+   "draw": 59.1,
+   "decode": 12
+  },
+  "console": [],
+  "seconds": 168.915
+ },
+ {
+  "id": "36-worn/drawnFile1",
+  "device": "high",
+  "checks": [
+   {
+    "name": "11 are the same in the file",
+    "ok": false,
+    "detail": [
+     "scribbled 9.3"
+    ]
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "file against preview, worst": "scribbled 9.3, spraywall 2.9, paperstars 2.2, fireworks 2.1"
+  },
+  "state": "FAIL",
+  "tier": {
+   "tier": "low",
+   "draw": 233.4,
+   "decode": 16
+  },
+  "console": [],
+  "seconds": 50.804
+ },
+ {
+  "id": "48-framing/sharp",
+  "device": "high",
+  "checks": [
+   {
+    "name": "track-face: sharp at 2.5 times",
+    "ok": true,
+    "detail": {
+     "limit": {
+      "sharp": 0.887,
+      "off": 3.59,
+      "halo": 0
+     },
+     "plain": {
+      "sharp": 0.759,
+      "off": 5.86,
+      "halo": 0
+     },
+     "tool": {
+      "sharp": 0.967,
+      "off": 5.48,
+      "halo": 0.05
+     }
+    }
+   },
+   {
+    "name": "track-face: nearer to the real picture than plain drawing, no halos",
+    "ok": true,
+    "detail": {
+     "limit": {
+      "sharp": 0.887,
+      "off": 3.59,
+      "halo": 0
+     },
+     "plain": {
+      "sharp": 0.759,
+      "off": 5.86,
+      "halo": 0
+     },
+     "tool": {
+      "sharp": 0.967,
+      "off": 5.48,
+      "halo": 0.05
+     }
+    }
+   },
+   {
+    "name": "the export shows the preview",
+    "ok": false,
+    "detail": [
+     {
+      "file": {
+       "sharp": 0.931,
+       "off": 5.35,
+       "halo": 0.05
+      },
+      "apart": {
+       "sharp": 0.96,
+       "off": 3.31,
+       "halo": 0.02
+      }
+     },
+     {
+      "sharp": 1.001,
+      "off": 1.72,
+      "halo": 0
+     }
+    ]
+   },
+   {
+    "name": "b_astro: sharp at 2.5 times",
+    "ok": true,
+    "detail": {
+     "limit": {
+      "sharp": 0.88,
+      "off": 2.75,
+      "halo": 0
+     },
+     "plain": {
+      "sharp": 0.75,
+      "off": 4.89,
+      "halo": 0
+     },
+     "tool": {
+      "sharp": 0.946,
+      "off": 4.43,
+      "halo": 0.12
+     }
+    }
+   },
+   {
+    "name": "b_astro: nearer to the real picture than plain drawing, no halos",
+    "ok": true,
+    "detail": {
+     "limit": {
+      "sharp": 0.88,
+      "off": 2.75,
+      "halo": 0
+     },
+     "plain": {
+      "sharp": 0.75,
+      "off": 4.89,
+      "halo": 0
+     },
+     "tool": {
+      "sharp": 0.946,
+      "off": 4.43,
+      "halo": 0.12
+     }
+    }
+   },
+   {
+    "name": "figure: sharp at 2.5 times",
+    "ok": true,
+    "detail": {
+     "limit": {
+      "sharp": 0.912,
+      "off": 3.08,
+      "halo": 0
+     },
+     "plain": {
+      "sharp": 0.808,
+      "off": 5.21,
+      "halo": 0
+     },
+     "tool": {
+      "sharp": 1.031,
+      "off": 5.06,
+      "halo": 0
+     }
+    }
+   },
+   {
+    "name": "figure: nearer to the real picture than plain drawing, no halos",
+    "ok": true,
+    "detail": {
+     "limit": {
+      "sharp": 0.912,
+      "off": 3.08,
+      "halo": 0
+     },
+     "plain": {
+      "sharp": 0.808,
+      "off": 5.21,
+      "halo": 0
+     },
+     "tool": {
+      "sharp": 1.031,
+      "off": 5.06,
+      "halo": 0
+     }
+    }
+   }
+  ],
+  "measures": {
+   "track-face": {
+    "limit": {
+     "sharp": 0.887,
+     "off": 3.59,
+     "halo": 0
+    },
+    "plain": {
+     "sharp": 0.759,
+     "off": 5.86,
+     "halo": 0
+    },
+    "tool": {
+     "sharp": 0.967,
+     "off": 5.48,
+     "halo": 0.05
+    }
+   },
+   "the export, and that of the footage itself": [
+    {
+     "file": {
+      "sharp": 0.931,
+      "off": 5.35,
+      "halo": 0.05
+     },
+     "apart": {
+      "sharp": 0.96,
+      "off": 3.31,
+      "halo": 0.02
+     }
+    },
+    {
+     "sharp": 1.001,
+     "off": 1.72,
+     "halo": 0
+    }
+   ],
+   "b_astro": {
+    "limit": {
+     "sharp": 0.88,
+     "off": 2.75,
+     "halo": 0
+    },
+    "plain": {
+     "sharp": 0.75,
+     "off": 4.89,
+     "halo": 0
+    },
+    "tool": {
+     "sharp": 0.946,
+     "off": 4.43,
+     "halo": 0.12
+    }
+   },
+   "figure": {
+    "limit": {
+     "sharp": 0.912,
+     "off": 3.08,
+     "halo": 0
+    },
+    "plain": {
+     "sharp": 0.808,
+     "off": 5.21,
+     "halo": 0
+    },
+    "tool": {
+     "sharp": 1.031,
+     "off": 5.06,
+     "halo": 0
+    }
+   }
+  },
+  "state": "FAIL",
+  "tier": {
+   "tier": "low",
+   "draw": 223.8,
+   "decode": 33
+  },
+  "console": [],
+  "seconds": 57.49
+ }
+]
