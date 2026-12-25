@@ -3,14 +3,14 @@
 // Safari on iOS 18 can refuse that file system and refuse Blobs in IndexedDB (seen in private tabs). Numbers it takes, so covers
 // are kept as an ArrayBuffer, and files, as a second way, as ArrayBuffers of a few megabytes each.
 import { useSyncExternalStore } from 'react';
-import { type Asset, type Clip, type Extra, type Project, RATIOS, newClip, newProject, projectDuration, uid } from '../../core/model.ts';
+import { type Asset, type Clip, type Extra, type Origin, type Project, RATIOS, newClip, newProject, projectDuration, uid } from '../../core/model.ts';
 import { type Sound, addAssets, get, importFiles, listen, load, onAsset, onExtra, onProject, player, select, set, subscribe, toast } from '../store.ts';
 import { isPhone } from '../phone.ts';
 import { fontId, ownFont } from '../../engine/fonts.ts';
 import { erase, keys, openDb, read, readAll, write } from './db.ts';
 
 /** What Home shows of a project without opening it. */
-export interface Card { id: string; name: string; created: number; modified: number; duration: number; width: number; height: number; clips: number; bytes: number; cover: Blob | null; assets: string[]; deleted?: number }
+export interface Card { id: string; name: string; created: number; modified: number; duration: number; width: number; height: number; clips: number; bytes: number; cover: Blob | null; assets: string[]; deleted?: number; from?: Origin }
 interface FileRecord { id: string; name: string; type: string; size: number; where: 'opfs' | 'db' | 'folder' /* read where it lies, in a folder the person opened */; parts?: number /* kept in the database in so many pieces */; idle?: number /* since when no project uses it */ }
 export interface Shelf {
   ready: boolean;
@@ -80,6 +80,9 @@ type Asks = FileSystemHandle & { queryPermission?(o: object): Promise<string>; r
 /** Reads a file in its folder. After a restart the browser asks the person once whether the page may look into the folder again; without a tap it may not ask. */
 const inFolder = async (id: string): Promise<File | null> => { const at = await read<Place>('blobs', id); if (!at) return null; const d = at.dir as Asks, may = { mode: 'read' }; if (d.queryPermission && (await d.queryPermission(may)) !== 'granted' && (await d.requestPermission!(may)) !== 'granted') throw new Error('Not allowed to read the folder.'); return at.file.getFile(); };
 
+/** A recording made here lies in the browser's own space and goes with its project. A file in a folder of the person is never touched. */
+const dropOwn = async (id: string) => { try { const at = await read<Place>('blobs', id); if (at && (await (await root()).resolve(at.file))) await at.dir.removeEntry(at.file.name); } catch { /* gone already */ } };
+
 const queue: { a: { id: string; name: string }; b: Blob }[] = [];
 let copying = false;
 const keepNext = async () => {
@@ -143,7 +146,7 @@ const measure = async () => { try { const e = await navigator.storage.estimate()
 // ---- saving ----
 let dirty: Project | null = null, timer = 0, writing: Promise<void> = Promise.resolve();
 const cardOf = (p: Project, cover: Blob | null): Card => {
-  return { id: p.id, name: p.name, created: p.created, modified: p.modified, duration: projectDuration(p), width: p.width, height: p.height, clips: p.tracks.reduce((n, t) => n + t.clips.length, 0), bytes: p.assets.reduce((n, a) => n + a.size, 0), cover, assets: [...p.assets, ...p.files].map((a) => a.id) };
+  return { id: p.id, name: p.name, created: p.created, modified: p.modified, duration: projectDuration(p), width: p.width, height: p.height, clips: p.tracks.reduce((n, t) => n + t.clips.length, 0), bytes: p.assets.reduce((n, a) => n + a.size, 0), cover, assets: [...p.assets, ...p.files].map((a) => a.id), from: p.from ?? (p.angles?.length ? 'podcast' : p.template ? 'template' : undefined) };
 };
 /** A card as it is stored: the cover as plain numbers. Older versions stored the picture itself. */
 type Kept = Omit<Card, 'cover'> & { cover: Blob | { type: string; bytes: ArrayBuffer } | null };
@@ -337,17 +340,22 @@ export const duplicateProject = async (id: string) => {
   return q.id;
 };
 
-export const deleteProject = async (id: string) => {
+/** How long a deleted project stays in the Trash of this device, in days. */
+export const TRASH_DAYS = 30;
+const mark = async (id: string, deleted?: number) => { const was = shelf.cards.find((x) => x.id === id); if (!was) return; const c = { ...was, deleted }; put({ cards: shelf.cards.map((x) => (x.id === id ? c : x)) }); if (shelf.mode === 'device') await writeCard(c); };
+export const restoreProject = (id: string) => mark(id);
+/** Moves a project to the Trash. One with nothing in it only waits for Undo. */
+export const deleteProject = async (id: string, quiet = false) => {
   const card = shelf.cards.find((c) => c.id === id);
   if (!card) return;
   if (dirty?.id === id) await flush();
   if (get().project.id === id) { player.pause(); set({ view: 'home' }); local.set(OPEN, null); }
-  const mark = async (deleted?: number) => { const c = { ...shelf.cards.find((x) => x.id === id)!, deleted }; put({ cards: shelf.cards.map((x) => (x.id === id ? c : x)) }); if (shelf.mode === 'device') await writeCard(c); };
-  await mark(Date.now());
-  const last = window.setTimeout(() => void purge(id), 9000);
-  toast(`Deleted "${card.name}"`, { action: { label: 'Undo', run: () => { clearTimeout(last); void mark(undefined); } } });
+  await mark(id, Date.now());
+  const last = card.clips ? 0 : window.setTimeout(() => void purge(id), 9000);
+  if (!quiet) toast(card.clips ? `Moved "${card.name}" to the Trash` : `Deleted "${card.name}"`, { action: { label: 'Undo', run: () => { clearTimeout(last); void mark(id); } } });
 };
-const purge = async (id: string) => {
+/** Deletes for good, with the files nothing else uses. */
+export const purge = async (id: string) => {
   const own = new Set(shelf.cards.find((c) => c.id === id)?.assets);
   put({ cards: shelf.cards.filter((c) => c.id !== id) });
   memory.delete(id);
@@ -376,7 +384,7 @@ const sweep = async (sure: Set<string> | 'all' = new Set()) => {
   for (const r of files) {
     if (used.has(r.id)) { if (r.idle) await write('files', r.id, { ...r, idle: undefined }); continue; }
     if (sure !== 'all' && !sure.has(r.id) && now - (r.idle ?? now) < DAY) { if (!r.idle) await write('files', r.id, { ...r, idle: now }); continue; }
-    freed += r.size; await erase('files', r.id); await erase('sounds', r.id); if (r.where !== 'opfs') await dropPieces(r.id, r.parts); else await disk(`media/${r.id}`, null).catch(() => {});
+    freed += r.size; await erase('files', r.id); await erase('sounds', r.id); if (r.where === 'folder') await dropOwn(r.id); if (r.where !== 'opfs') await dropPieces(r.id, r.parts); else await disk(`media/${r.id}`, null).catch(() => {});
   }
   const known = new Set(files.map((r) => r.id));
   if (!copying) for (const k of await keys('blobs').catch(() => [])) { const id = k.split('/')[0]; if (!known.has(id) && !used.has(id)) await erase('blobs', k); } // the same, in pieces
@@ -399,7 +407,7 @@ export const freeSpace = async () => {
   }
   if (failed.length) { queue.push(...failed.splice(0)); await keepNext(); }
   await measure();
-  toast(freed > 5e5 ? `Freed ${mb(freed)}` : 'Nothing to clean up. Deleting old projects frees the most.');
+  toast(freed > 5e5 ? `Freed ${mb(freed)}` : 'Nothing to clean up. Emptying the Trash frees the most.');
   return freed;
 };
 
@@ -482,7 +490,7 @@ const start = async () => {
   else if (last && get().view === 'home' && cards.some((c) => c.id === last && !c.deleted)) await openProject(last).catch(() => put({ opening: null }));
   put({ ready: true });
   void measure();
-  if (shelf.mode === 'device') setTimeout(() => { void (async () => { for (const c of shelf.cards.filter((x) => x.deleted && Date.now() - x.deleted > 15000)) await purge(c.id); if (filesOk) for (const f of await listDir('exports')) await disk(`exports/${f.name}`, null).catch(() => {}); await sweep(); await measure(); })().catch(() => {}); }, 6000);
+  if (shelf.mode === 'device') setTimeout(() => { void (async () => { for (const c of shelf.cards.filter((x) => x.deleted && Date.now() - x.deleted > (x.clips ? TRASH_DAYS * DAY : 15000))) await purge(c.id); if (filesOk) for (const f of await listDir('exports')) await disk(`exports/${f.name}`, null).catch(() => {}); await sweep(); await measure(); })().catch(() => {}); }, 6000);
 };
 const hook = () => {
   onProject.add(changed);

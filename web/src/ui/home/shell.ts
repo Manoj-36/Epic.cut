@@ -1,0 +1,68 @@
+// The page's side of the Android app (android/). There the page runs in the system's WebView, which has no downloads, no
+// share sheet, no wish to keep the screen on and no Back button of its own. The app hands this page one end of a private
+// line and this file puts the usual browser functions on it, so nothing else in Epic Cut knows about phones.
+// Anywhere else than in the app this file does nothing. Words on the line: see android/src/app/epiccut/Bridge.java.
+import { learnFrom } from '../panels/fx/lessons.ts';
+import { get, player, set, toast } from '../store.ts';
+import { nativeSave } from './save.ts';
+
+const HOME = 'https://appassets.androidplatform.net', HELLO = 'epic-cut-shell-1';
+/** Only in the app, and only the main page: the frame that reads links must not reach the phone. */
+export const inShell = () => typeof location !== 'undefined' && location.origin === HOME && self === top;
+
+let line: MessagePort | null = null, count = 0, last: File | null = null;
+const open = new Map<string, { ok(v: string): void; no(e: Error): void }>();
+const ask = (word: string, rest = '') => new Promise<string>((ok, no) => { if (!line) { no(new Error('The app is not ready yet. Try again.')); return; } const id = String(++count); open.set(id, { ok, no }); line.postMessage(`${id}|${word}|${rest}`); });
+
+const heard = (e: MessageEvent) => {
+  const s = String(e.data), a = s.indexOf('|'), b = s.indexOf('|', a + 1); if (b < 0) return;
+  const id = s.slice(0, a), word = s.slice(a + 1, b), rest = s.slice(b + 1);
+  if (id === '0') { if (word === 'back') void back(); return; }
+  const o = open.get(id); open.delete(id); if (word === 'ok') o?.ok(rest); else o?.no(new Error(rest));
+};
+
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** What is open right now, in a few words, to see whether a press of Escape did something. */
+const seen = () => { const s = get(); return [s.view, s.sheet, s.mode, s.space, s.exportOpen, s.sel.length, document.querySelectorAll('[role=dialog],[role=menu],[aria-expanded=true],.fullbar').length].join(); };
+const escape = async () => {
+  const was = seen(), top = [...document.querySelectorAll<HTMLElement>('[role=dialog]')].at(-1), at = document.activeElement;
+  (top && !top.contains(at) ? top : at ?? document.body).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true }));
+  for (let i = 0; i < 6; i++) { await wait(25); if (seen() !== was) return true; }
+  return false;
+};
+let going = false;
+/** Back: closes the topmost thing that is open, then the sheet, then the project, and only then leaves the app. */
+export const back = async () => {
+  if (going) return; going = true;
+  try {
+    const over = !!document.querySelector('[aria-modal=true],[role=menu],.fullbar');
+    if (over) { if (await escape()) return; if (get().exportOpen) { toast('The export is still running. Press Stop to end it.'); return; } }
+    if (get().sheet) { set({ sheet: null }); return; }
+    if (await escape()) return;
+    if (get().view === 'editor') { player.pause(); learnFrom(get().project, false); set({ view: 'home', sheet: null }); return; }
+    line?.postMessage('0|leave|');
+  } finally { going = false; }
+};
+
+/** Puts the phone's functions where the page looks for them. */
+const install = () => {
+  let name = '', size = 0;
+  window.EpicNative = {
+    begin: (n, mime, s) => { name = n; size = s; last = null; return ask('begin', JSON.stringify({ name: n, mime, size: s })); },
+    chunk: (b) => ask('piece', b),
+    end: async () => { await ask('end'); last = new File([], name, { lastModified: size }); },
+  };
+  // Sharing needs a file other apps can read, so it goes to the album first, unless it is there already.
+  const share = async (d?: ShareData) => { const f = d?.files?.[0]; if (!f) throw new TypeError('no file'); if (last?.name !== f.name || last.lastModified !== f.size) await nativeSave(f, f.name); await ask('share'); };
+  const put = (k: string, value: unknown) => Object.defineProperty(navigator, k, { value, configurable: true });
+  put('canShare', (d?: ShareData) => d?.files?.length === 1); put('share', share);
+  // One wish at a time is enough: the only thing that asks is the export.
+  put('wakeLock', { request: async () => { await ask('awake', '1'); return { release: async () => { await ask('awake', '0'); } }; } });
+};
+
+if (inShell()) addEventListener('message', (e) => {
+  if (e.data !== HELLO || !e.ports[0] || (e.source && e.source !== window)) return;
+  e.stopImmediatePropagation();
+  for (const o of open.values()) o.no(new Error('The app was started anew.')); open.clear();
+  line?.close(); line = e.ports[0]; line.onmessage = heard; install();
+});

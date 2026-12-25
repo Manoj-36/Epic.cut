@@ -71,6 +71,11 @@ ${look ? 'c=mix(c,texture(u_look,c*(32./33.)+.5/33.).rgb,u_lookK);' : ''}${table
 c=clamp(c+dith(gl_FragCoord.xy)/255.,0.,1.); o=vec4(c*s.a,s.a)*u_op; }`;
 /** The filter of a clip when its colours come from a table. */
 const cooked = new Map(FILTERS.filter((f) => f.cook).map((f) => [f.id, f]));
+/** The part of a clip that the canvas shows, as corner and size in shares of it, by its size and where it was put, not by where a move has it just now. */
+const seenOf = (c: Clip, po: Pose, w: number, h: number, W: number, H: number, full = false): [number, number, number, number] => {
+  const vw = Math.min(1, W / Math.max(1, w * Math.abs(po.sx))), vh = Math.min(1, H / Math.max(1, h * Math.abs(po.sy))), mid = (off: number, v: number) => clamp((1 - v) / 2 - off * v, 0, 1 - v);
+  return [mid(full ? 0 : c.x, vw), mid(full ? 0 : c.y, vh), vw, vh];
+};
 const looked = (c: Clip) => (c.filterAmount > 0 ? cooked.get(c.filter) : undefined);
 const layerName = (table: boolean, back: boolean, look: boolean) => `layer${look ? 'L' : ''}${table ? 'T' : ''}${back ? 'B' : ''}`, plainName = (look: boolean, table: boolean) => `plain${look ? 'L' : ''}${table ? 'T' : ''}`;
 /** Whether a picture is likely to be shown larger than it is. */
@@ -398,6 +403,8 @@ export class Compositor {
     return f;
   }
 
+  /** What the canvas shows of the clip an effect works on, for those that lie along its edges or in its middle. */
+  private seen: [number, number, number, number] = [0, 0, 1, 1];
   /**
    * Runs a named effect over a texture and returns the result. `onto`: the clip fills its place on the canvas point for point, so the effect may
    * draw there at once, without a picture of its own; then the answer is null.
@@ -412,7 +419,7 @@ export class Compositor {
       gl.uniform1i(p.u.u_tex, 0); gl.uniform1i(p.u.u_blur, 1);
       gl.uniform1f(p.u.k, amount); gl.uniform1f(p.u.t, t);
       if (p.u.u_sz) gl.uniform1f(p.u.u_sz, size);
-      gl.uniform2f(p.u.u_res, src.w, src.h);
+      gl.uniform2f(p.u.u_res, src.w, src.h); if (p.u.u_seen) gl.uniform4f(p.u.u_seen, ...this.seen);
       if (p.u.u_two) { gl.uniform1f(p.u.u_two, tones ? 1 : 0); if (tones) { gl.uniform3fv(p.u.u_c1, hex(tones[0])); gl.uniform3fv(p.u.u_c2, hex(tones[1])); } } else if (tones && !on && p.u.u_c1) { gl.uniform3fv(p.u.u_c1, hex(tones[0])); if (p.u.u_c2) gl.uniform3fv(p.u.u_c2, hex(tones[1])); }
       if (p.u.u_opt) gl.uniform1f(p.u.u_opt, c?.effectWay ?? 0);
       if (p.u.u_left) gl.uniform1f(p.u.u_left, c ? (c.dur - time) * (c.effectSpeed ?? 1) : 1e3); else if (tones && !on && p.u.u_c1) { gl.uniform3fv(p.u.u_c1, hex(tones[0])); gl.uniform3fv(p.u.u_c2, hex(tones[1])); }
@@ -687,6 +694,9 @@ export class Compositor {
     gl.uniform4f(u.u_b, k.tint, k.highlights, k.shadows, k.fade);
     gl.uniform4f(u.u_c, k.vignette, k.sharpen, k.grain, k.mono);
     gl.uniform3fv(u.u_sh, k.sh); gl.uniform3fv(u.u_hi, k.hi);
+    // The edges of a look stand where the canvas ends when the clip reaches past it, however the clip is moving.
+    if (k.frame) { const v = seenOf(c, po, w, h, W, H, o.full); gl.uniform4f(u.u_edge, v[0], v[1], v[2], v[3]); gl.uniform1f(u.u_edgeA, (v[2] * w * Math.abs(po.sx)) / (v[3] * h * Math.abs(po.sy))); }
+    gl.uniform1f(u.u_edgeK, k.frame ? k.frame + clamp(c.filterAmount, 0, 0.99) : 0);
     gl.uniform1i(u.u_vigCanvas, 0); gl.uniform1f(u.u_lift, o.lift ? 1 : 0);
     gl.uniform1i(u.u_keyOn, c.chroma.on && !o.plain ? 1 : 0);
     if (c.chroma.on) { gl.uniform4f(u.u_key, ...hex(c.chroma.color), c.chroma.similarity); gl.uniform1f(u.u_keyS, c.chroma.smooth); }
@@ -906,7 +916,7 @@ export class Compositor {
         if (only) return;
         const notes = NOTES.has(c.effect), v = alone && (notes || (under && !!on?.bb) || (c.effect === 'closeupbox' || c.effect === 'whitefigure' ? c.effectAmount >= 0.5 && !!on?.bb : c.effect === 'halfworld' && !!on?.bb && this.lite() === 1)) ? { m: this.box(po, w, h, W, H).slice(), at: [po.cx * W - pw / 2, po.cy * H - ph / 2, pw, ph] } : null;
         if (v && notes) { this.into(this.target!); this.blend('normal'); this.layer(tex, { ...this.empty, id: c.id }, { ...po }, w, h, W, H, time, { mix: true }); }
-        const done = this.effect(c.effect, c.effectAmount, tex, time, c.id + ':a', c, on, v); if (!done) return; tex = done;
+        this.seen = seenOf(c, po, w, h, W, H); const done = this.effect(c.effect, c.effectAmount, tex, time, c.id + ':a', c, on, v); this.seen = [0, 0, 1, 1]; if (!done) return; tex = done;
       }
       if (po.blur > 0) tex = this.effect('blur', po.blur, tex, time, c.id + ':b')!;
       if (po.glitch > 0) tex = this.effect('glitch', po.glitch, tex, time, c.id + ':c')!;

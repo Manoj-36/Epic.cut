@@ -34,12 +34,13 @@ export interface State {
   looks: number; // goes up when a look is copied
   texts: boolean; // the text panel shows the list of all texts
   onClip: { effect: boolean; text: boolean }; // desktop: what the library offers goes onto the selected clip, not into a new one
+  fxBody: boolean; // the effects picker shows those for people
   stored: boolean; // project and media are kept on this device between visits
 }
 
 let state: State = {
   view: 'home', project: newProject(), past: [], future: [], sel: [], panel: 'media', inspect: 'basic', sheet: null, zoom: 60, snap: true,
-  sound: {}, importing: [], picking: null, toasts: [], mode: 'none', space: false, exportOpen: false, work: null, adding: false, looks: 0, texts: false, onClip: { effect: false, text: false }, stored: false,
+  sound: {}, importing: [], picking: null, toasts: [], mode: 'none', space: false, exportOpen: false, work: null, adding: false, looks: 0, texts: false, onClip: { effect: false, text: false }, fxBody: false, stored: false,
 };
 const subs = new Set<() => void>();
 export const get = () => state;

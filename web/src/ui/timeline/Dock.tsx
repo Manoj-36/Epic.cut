@@ -1,6 +1,8 @@
 // The phone's bottom toolbar: tools when nothing is selected, actions for the clip when one is.
 import { useEffect, useRef } from 'react';
 import { findClip } from '../../core/model.ts';
+import { EFFECTS } from '../../core/catalog.ts';
+import { forBody } from '../../core/shelves.ts';
 import { Icon } from '../icons.tsx';
 import { groupOf } from '../../core/groups.ts';
 import { act, askLook, copyLook, editClip, get, primary, set, splitScenes, toast, useStore } from '../store.ts';
@@ -10,16 +12,20 @@ import { ModeBar } from '../stage/ModeBar.tsx';
 import { addMedia, canKey, hasPicture, openTab, replaceClip, seekInto, selectNear, soundOf, toggleKey, toggleMarker } from './actions.ts';
 import { chosenOf, deleteChosen, useKeySel } from '../keysel.ts';
 import { openTexts } from '../panels/Texts.tsx';
+import { openSpace } from '../space/space.ts';
 import './timeline.css';
 
 type Item = [id: string, icon: string, name: string, run: () => void, bad?: boolean];
 const sheet = (id: string) => () => set({ sheet: id, panel: id });
 /** In the order of the editors most people know, so that nobody has to look for a tool. */
 const TOOLS: Item[] = [
-  ['edit', 'clip', 'Edit', selectNear], ['audio', 'audio', 'Audio', sheet('audio')], ['text', 'text', 'Text', () => set({ sheet: 'text', panel: 'text', texts: false })], ['effects', 'effects', 'Effects', sheet('effects')], ['overlay', 'overlay', 'Overlay', () => void addMedia('overlay', 'video/*,image/*')],
+  ['edit', 'clip', 'Edit', selectNear], ['audio', 'audio', 'Audio', sheet('audio')], ['text', 'text', 'Text', () => set({ sheet: 'text', panel: 'text', texts: false })], ['effects', 'effects', 'Effects', sheet('fx')], ['overlay', 'overlay', 'Overlay', () => void addMedia('overlay', 'video/*,image/*')],
   ['captions', 'captions', 'Captions', sheet('captions')], ['filters', 'filters', 'Filters', sheet('filters')], ['adjust', 'adjust', 'Adjust', sheet('adjust')], ['stickers', 'stickers', 'Stickers', sheet('stickers')], ['transitions', 'transitions', 'Transitions', sheet('transitions')],
-  ['canvas', 'ratio', 'Canvas', () => set({ sheet: 'canvas' })], ['templates', 'templates', 'Templates', sheet('templates')], ['type', 'typed', 'Type', () => set({ sheet: 'type' })], ['marker', 'marker', 'Marker', toggleMarker], ['rows', 'rows', 'Timeline', () => set({ sheet: 'rows' })],
+  ['canvas', 'ratio', 'Canvas', () => set({ sheet: 'canvas' })], ['space', 'space', '3D space', openSpace], ['templates', 'templates', 'Templates', sheet('templates')], ['type', 'typed', 'Type', () => set({ sheet: 'type' })], ['marker', 'marker', 'Marker', toggleMarker], ['rows', 'rows', 'Timeline', () => set({ sheet: 'rows' })],
 ];
+
+/** Effects opens a short row of its own: on the picture, or on the person in it. For the chosen clip, or over everything. */
+const kinds = (own: boolean): Item[] => ([['video', 'effects', 'Video effects', false], ['body', 'body', 'Body effects', true]] as const).map(([id, icon, name, fxBody]) => [id, icon, name, () => { set({ fxBody, ...(own ? { sheet: 'i:effect', inspect: 'effect' } : { sheet: 'effects', panel: 'effects' }) }); }]);
 
 export const Dock = () => {
   // Only what the buttons depend on, as one string: dragging a clip edits it every frame and must not redraw this.
@@ -42,14 +48,14 @@ export const Dock = () => {
       picked > 0 && ['unkey', 'trash', picked > 1 ? 'Delete keys' : 'Delete key', () => deleteChosen(primary()!), true],
       c.kind === 'text' && ['text', 'edit', 'Edit text', tab('text')], c.kind === 'text' && !c.caption && ['texts', 'rows', 'All texts', openTexts],
       ['split', 'split', 'Split', act.split],
-      c.kind === 'fx' && !!c.effect && ['effect', 'effects', 'Effect', tab('effect')],
+      c.kind === 'fx' && !!c.effect && ['effect', 'effects', 'Effect', () => { set({ fxBody: forBody(EFFECTS.find((e) => e.id === c.effect) ?? { id: '', group: '' }) }); tab('effect')(); }],
       c.kind === 'fx' && ['filter', 'filters', 'Filter', tab('filter')],
       c.kind === 'fx' && ['adjust', 'adjust', 'Adjust', tab('adjust')], c.kind === 'fx' && ['mask', 'mask', 'Mask', with_('mask', 'mask')],
       (moves || c.kind === 'audio') && ['speed', 'speed', 'Speed', tab('speed')],
       (pic || c.kind === 'text' || c.kind === 'sticker') && ['anim', 'anim', 'Animation', tab('anim')],
       snd && ['audio', 'volume', 'Volume', tab('audio')],
       ['del', 'trash', 'Delete', act.remove],
-      pic && ['effect', 'effects', 'Effects', tab('effect')], pic && ['filter', 'filters', 'Filters', tab('filter')], pic && ['adjust', 'adjust', 'Adjust', tab('adjust')],
+      pic && ['effect', 'effects', 'Effects', () => { seekInto(primary() ?? c); set({ sheet: 'i:fx' }); }], pic && ['filter', 'filters', 'Filters', tab('filter')], pic && ['adjust', 'adjust', 'Adjust', tab('adjust')],
       pic && ['cutout', 'cutout', 'Cutout', tab('cutout')], ['dup', 'duplicate', 'Duplicate', act.duplicate],
       c.kind !== 'audio' && ['track', 'follow', 'Follow', tab('track')], pic && ['crop', 'crop', 'Crop', with_('crop')], pic && ['detail', 'zoomIn', 'Close-up', () => startDetail(primary() ?? c)], pic && ['mask', 'mask', 'Mask', with_('mask', 'mask')], pic && ['chroma', 'chroma', 'Chroma', tab('chroma')],
       c.kind !== 'audio' && c.kind !== 'fx' && ['basic', 'opacity', 'Opacity', tab('basic')],
@@ -66,11 +72,13 @@ export const Dock = () => {
     ];
     items = all.filter((x): x is Item => !!x);
   }
+  const fx = on === 'fx' || on === 'i:fx' || on === 'effects' || (on === 'i:effect' && clip?.kind !== 'fx');
+  if (fx) items = kinds(on!.startsWith('i:'));
   return (
     <>
       {mode !== 'none' && !on ? <div className={`dock${mode === 'detail' || mode === 'match' ? ' fr' : ''}`}><ModeBar /></div> : (
-        <nav className={`dock${clip ? ' has' : ''}`} aria-label={clip ? 'Clip tools' : 'Tools'}>
-          {clip && <button type="button" className="dock-back" aria-label="Back to all tools" onClick={() => set({ sel: [], sheet: null, mode: 'none', adding: false })}><Icon n="back" s={22} /></button>}
+        <nav className={`dock${clip ? ' has' : ''}${fx ? ' few' : ''}`} aria-label={fx ? 'Kinds of effects' : clip ? 'Clip tools' : 'Tools'}>
+          {(clip || fx) && <button type="button" className="dock-back" aria-label="Back to all tools" onClick={() => set(fx ? { sheet: null } : { sel: [], sheet: null, mode: 'none', adding: false })}><Icon n="back" s={22} /></button>}
           <div className="dock-row" ref={row}>{items.map(([id, icon, name, run, bad]) => <button type="button" key={id} aria-label={id === 'type' ? 'Type an edit' : undefined} className={`${on === id || on === `i:${id}` ? 'on' : ''}${bad ? ' bad' : ''}`} onClick={run}><Icon n={icon} s={23} /><span>{name}</span></button>)}</div>
         </nav>
       )}

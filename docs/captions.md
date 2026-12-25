@@ -10,7 +10,7 @@ node tools/speech-pack.mjs tools/speech/indic-300m.json  --from=/path/to/epic-cu
 node tools/speech-pack.mjs tools/speech/english-base.json --from=/path/to/epic-cut-models/captions
 ```
 
-For Kannada, add `tools/speech/kannada.json` as well (files in `epic-cut-models/captions/kannada-3`; `kannada-large.json` still takes `kannada-2`). The app then takes it for Kannada by itself, because its score is better, and the 300M model for the other four. See [Kannada](#kannada).
+For Kannada, add `tools/speech/kannada.json` as well (files in `epic-cut-models/captions/kannada-4`; `kannada-large.json` still takes `kannada-2`). The app then takes it for Kannada by itself, because its score is better, and the 300M model for the other four. See [Kannada](#kannada).
 
 | Model | Languages | Download, with the 15 MB runtime (29 MB with WebGPU) | Wrong words / letters |
 | --- | --- | --- | --- |
@@ -35,23 +35,27 @@ Measured on 24 and 25 December 2026 on clips nobody trained or tuned on. A word 
 | --- | --- | --- | --- | --- | --- |
 | Before | 78.3 % (95.7) | 72.0 % (93.9) | 44.2 % (78.0) | 72.4 % (93.0) | 17.4 % (50.6) |
 | `kannada-300m-1`, 376 MB | 81.7 % (96.2) | 73.7 % (93.6) | 61.1 % (88.6) | 73.9 % (93.5) | 28.5 % (65.2) |
-| `kannada-300m-2`, 376 MB, now in `kannada.json` | **81.5 %** (96.0) | **78.8 %** (97.0) | **65.0 %** (89.4) | **75.0 %** (93.4) | **31.0 %** (66.5) |
+| `kannada-300m-2`, 376 MB | 81.5 % (96.0) | 78.8 % (97.0) | 65.0 % (89.4) | 75.0 % (93.4) | 31.0 % (66.5) |
+| `kannada-300m-3`, 376 MB, now in `kannada.json` | **82.0 %** (96.0) | **77.4 %** (94.5) | **66.6 %** (89.4) | **76.5 %** (94.1) | **32.4 %** (66.3) |
 | `kannada-large.json`, 905 MB | 85.0 % (96.8) | not measured | not measured | 81.3 % (95.8) | 27.5 % (62.4) |
 
 "Before" is the shared 300M model with letters of other scripts already folded into Kannada; as the app first ran it, without that, it had 77.9, 72.0 (noise) and 16.4 % (talk). The scores are right to about 2 to 3 points, the questions and the noise set to about 5. The second version heard 29 more hours, 40 % of them from 40 hours of the MILE corpus: 5 points more on its own kind of reading, 1 to 4 on the rest, nothing on FLEURS. So more reading alone does not lift the FLEURS score any more.
 
-When spaces do not count, the second version has 87.9, 87.7, 73.2, 81.7 and 42.5 %. Of the 18.5 % of FLEURS words it gets wrong, 4.8 are numbers or English letters, 3.4 the same sound spelled another way (often the reference is the one misspelled), 3.2 only a space, 7 really misheard. **No version reaches 90 % by the strict count, and everyday talk is far from it.** The everyday set is phone conversation in many dialects; its writers spell freely and put English words in English letters, which always counts as wrong here (accepting them in Kannada letters gives 34.8 %).
+The third version writes numbers right more often: 76 % of the 105 numbers above ten in all five sets, before 41 %. MILE writes its numbers in words, so figures count as wrong there; with both ways of writing accepted the third version has 82.8, 79.1, 67.0, 76.9 and 32.5 % (the second: 81.9, 78.7, 65.7, 75.5 and 31.0). A few forms were added to the number rules after reading these results; that moved no score by more than 0.4 points on the strict count.
+
+When spaces do not count, the third version has 88.8, 85.6, 74.5, 82.5 and 42.8 %. Of the 18.5 % of FLEURS words the second gets wrong, 4.8 are numbers or English letters, 3.4 the same sound spelled another way (often the reference is the one misspelled), 3.2 only a space, 7 really misheard. **No version reaches 90 % by the strict count, and everyday talk is far from it.** The everyday set is phone conversation in many dialects; its writers spell freely and put English words in English letters, which always counts as wrong here (accepting them in Kannada letters gives 34.8 %).
 
 What was wrong, biggest first:
 
 1. **Letters thrown away.** The model has one alphabet for all languages and picks the script itself. Read Kannada comes out in Kannada letters, everyday Kannada often in Hindi, Telugu or Latin ones, and `own` deleted those. Half words, single letters and empty captions were the result. `alike` in `languages.ts` now gives each such letter's chance to its Kannada twin. It works for all five Indian languages; read Tamil, Telugu, Malayalam and Hindi score as before (30 clips each).
 2. **The model did not know everyday Kannada.** It was taught with SPRING-INX (SPRING Lab, IIT Madras) and FLEURS, both CC BY 4.0: about 11 hours heard by the 300M model, 4 by the upper 14 layers of the 1B model. The second version went on for 29 hours with 40 hours of the MILE corpus (IISc Bangalore, openslr.org/126, CC BY 2.0; the owner asked for no more than that) and Google's Simple Voice Questions (CC BY 4.0) added. The delivered weights are a mix of 70 % taught and 30 % original (half and half in the first version), which kept read speech as good as it was. English words were taught both in English and in Kannada letters, the latter from AI4Bharat Aksharantar (CC0, CC BY) and a list by hand.
 3. **Nobody judged the sentence.** `sense.ts` asks a small language model (Goldfish `kan_knda_1000mb`, Apache 2.0, also taught everyday and then read Kannada, 4 bit, 100 MB) which of the 24 best readings people would write. It removes 13 to 19 % of the wrong words of read speech.
-4. **Stray letters without speech.** A piece with fewer than 0.7 letters per second of sound is dropped. Made-up wind, music, birds and steps give no captions. Distant voices still give some.
+4. **Numbers.** The training texts had figures, but nobody says "0": 2005 came out as 215, 80 as 8. In the third version every figure in those texts was replaced by the words that were said (the reading that fitted the sound best), the model may write no figures at all (`spoken`), and `figures.ts` turns number words into figures afterwards: "ಎರಡು ಸಾವಿರದ ಐದರಲ್ಲಿ" becomes 2005ರಲ್ಲಿ. Up to ten, and a bare hundred, thousand, lakh or crore, stay words.
+5. **Stray letters without speech.** A piece with fewer than 0.7 letters per second of sound is dropped. Made-up wind, music, birds and steps give no captions. Distant voices still give some.
 
 Speed on one processor thread of a busy cloud computer: about 2 s of work per second of sound for the smaller version (675 MB of engine memory), 5 s for the large one (1.7 GB). So the large one is only sensible with a graphics chip or several threads; it is not meant to be packed until that is measured. Neither ran on a real phone or on WebGPU.
 
-What could still help: numbers (the model was taught digits, which have no sound of their own, so 2005 can come out as 215); more hours of teaching on everyday talk; and SraVaani-1.0 of ARTPARK/IISc (MIT), whose page asks for a sign-in and contact details, so it was not tried.
+What could still help: more hours of teaching on everyday talk, which rises a point or two with each round; and SraVaani-1.0 of ARTPARK/IISc (MIT), whose page asks for a sign-in and contact details, so it was not tried.
 
 ## Add a model
 
@@ -90,6 +94,7 @@ Fields that are easy to get wrong:
 | `webgpu` | `needed`, `yes`, or `no`. int8 graphs belong on the processor: `no` |
 | `ctc.frame` | seconds per output step: 0.02 for wav2vec2, 0.04 or 0.08 for conformers |
 | `ctc.space` | what marks a new word: `▁` at its front, `\|` or a blank between |
+| `ctc.spoken` | the model writes numbers as words; `figures.ts` makes figures of them (Kannada only) |
 | `ctc.own` | one alphabet for all languages: only letters of the chosen language, digits and marks may be written |
 | `ctc.columns` | the languages have separate columns in the table; `vocab` then holds one list per language |
 | `ctc.even` | `false` if the wave must not be brought to mean 0 and deviation 1 |

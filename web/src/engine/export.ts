@@ -24,9 +24,10 @@ export const exportProject = async (eng: Engine, o: ExportOptions, toDisk: boole
   const webm = o.format === 'webm' && (!sound || (await canEncodeAudio('opus', stereo)));
 
   let codec: VideoCodec | null = null;
+  const rate = (c: string) => o.bitrate ?? bitrateFor(W, H, o.fps, c, o.quality);
   if (!o.audioOnly) {
     const order: VideoCodec[] = webm ? ['vp9', 'av1', 'vp8'] : [...new Set<VideoCodec>([o.codec, 'avc', 'hevc', 'av1', 'vp9'])];
-    for (const c of order) if (await canEncodeVideo(c, { width: W, height: H, bitrate: bitrateFor(W, H, o.fps, c, o.quality) } as never)) { codec = c; break; }
+    for (const c of order) if (await canEncodeVideo(c, { width: W, height: H, bitrate: rate(c) } as never)) { codec = c; break; }
     if (!codec) throw new Error(`This device cannot make a video of ${W} by ${H}. Choose a smaller size.`);
   }
   let ac: AudioCodec | null = null;
@@ -51,7 +52,7 @@ export const exportProject = async (eng: Engine, o: ExportOptions, toDisk: boole
   const target = h ? new StreamTarget(new WritableStream<StreamTargetChunk>({ write(c) { if (h.write(c.data as Uint8Array<ArrayBuffer>, { at: c.position }) < c.data.byteLength) throw new DOMException('Storage is full', 'QuotaExceededError'); } }), { chunked: true, chunkSize: 4 * 2 ** 20 }) : new BufferTarget();
   const format = o.audioOnly ? new WavOutputFormat() : webm ? new WebMOutputFormat() : new Mp4OutputFormat({ fastStart: h ? 'reserve' : 'in-memory' });
   const out = new Output({ format, target });
-  const vs = codec ? new VideoSampleSource({ codec, bitrate: bitrateFor(W, H, o.fps, codec, o.quality), keyFrameInterval: 2, latencyMode: 'quality', hardwareAcceleration: 'no-preference' } as never) : null;
+  const vs = codec ? new VideoSampleSource({ codec, bitrate: rate(codec), keyFrameInterval: 2, latencyMode: 'quality', hardwareAcceleration: 'no-preference' } as never) : null;
   const as = ac ? new AudioSampleSource(ac.startsWith('pcm') ? { codec: ac } : { codec: ac, bitrate: AUDIO_RATE }) : null;
 
   const mixer = new Mixer((a) => eng.medias.get(a)?.audioReader ?? null);

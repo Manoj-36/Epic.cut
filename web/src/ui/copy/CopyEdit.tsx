@@ -176,7 +176,7 @@ const Flow = () => {
 
   const close = () => { const p = get().project; closeMaker(); if (ours && p.id === ours && !p.assets.length && !mainTrack(p).clips.length) void deleteProject(ours); };
   const forward = async () => {
-    if (step === 1 && get().view === 'home') { setBusy(true); try { const p = await createProject(found!.t.ratio); setOurs(p.id); edit((q) => { q.name = found!.t.name.replace(/ style$/, ', my version'); }); } finally { setBusy(false); } }
+    if (step === 1 && get().view === 'home') { setBusy(true); try { const p = await createProject(found!.t.ratio); setOurs(p.id); edit((q) => { q.name = found!.t.name.replace(/ style$/, ', my version'); q.from = 'copy'; }); } finally { setBusy(false); } }
     setAt(step + 1);
   };
   const make = () => {
