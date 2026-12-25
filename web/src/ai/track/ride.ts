@@ -55,7 +55,9 @@ export class Ride {
   /** The bone as it was seen, unless that answer is a wild one: far from the middle one of five. */
   private sane(i: number): Bone | null {
     const own = this.at.get(i); if (!own) return null; const near = [-2, -1, 0, 1, 2].flatMap((k) => this.at.get(i + k * this.step) ?? []), m = (f: (b: Bone) => number) => median(near.map(f)); if (near.length < 3) return own; // of two nobody can say which is the wild one
-    return Math.hypot(m((b) => b.x) - own.x, m((b) => b.y) - own.y) < own.size * 0.15 && Math.abs(m((b) => turned(b.way - own.way))) < 0.5 ? own : null;
+    if (Math.abs(m((b) => turned(b.way - own.way))) >= 0.5) return null; if (Math.hypot(m((b) => b.x) - own.x, m((b) => b.y) - own.y) < own.size * 0.15) return own;
+    // When the camera swings, or somebody runs into the picture, each place is far from the one before. It is no wild one if it lies where the next two, or the last two, lead to.
+    return [-1, 1].some((d) => { const p = this.at.get(i + d * this.step), q = this.at.get(i + 2 * d * this.step); return !!p && !!q && Math.hypot(2 * p.x - q.x - own.x, 2 * p.y - q.y - own.y) < own.size * 0.15; }) ? own : null;
   }
   private bone(i: number): Bone | null {
     let a = i, b = i, p = this.sane(i); if (p) return p; let q: Bone | null = null; const far = this.step * 3; while (!p && --a > i - far) p = this.sane(a); while (!q && ++b < i + far) q = this.sane(b); if (!p || !q) return null;
