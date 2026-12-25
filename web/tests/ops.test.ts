@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type Asset, clipEnd, findClip, keyed, mainTrack, newClip, newProject, projectDuration, sourceTime } from '../src/core/model.ts';
+import { type Asset, clipEnd, findClip, keyed, mainTrack, newClip, newProject, projectDuration, retime, sourceTime } from '../src/core/model.ts';
 import * as ops from '../src/core/ops.ts';
 import { frameSize, level } from '../src/engine/sizes.ts';
 
@@ -136,4 +136,11 @@ describe('levels of H.264', () => {
   const at = (w: number, h: number, short: number, fps: number) => level(...frameSize(w, h, short), fps);
   it('fit the usual sizes', () => { expect([720, 1080, 1440, 2160].map((s) => at(1080, 1920, s, 30))).toEqual(['1f', '28', '32', '33']); expect([720, 1080, 1440, 2160].map((s) => at(1080, 1920, s, 60))).toEqual(['20', '2a', '33', '34']); });
   it('fit tall and odd ones', () => { expect(at(1080, 2340, 1080, 30)).toBe('32'); expect(at(720, 1281, 720, 30)).toBe('20'); expect(at(720, 1281, 1080, 30)).toBe('2a'); });
+});
+
+it('halves of a clip with a speed curve on an overlay track meet exactly', () => {
+  for (const at of [0.7, 1.9, 3.3]) for (const curve of [[[0, 1], [0.5, 4], [1, 1]], [[0, 0.4], [0.3, 3], [1, 0.8]]] as [number, number][][]) {
+    const { p } = setup(1), id = ops.addAsset(p, asset('o', 9), 1, 'overlay'); ops.setSpeed(p, id, 1, curve); ops.normalize(p); const c = findClip(p, id)!.clip, end = clipEnd(c), b = findClip(p, ops.split(p, id, 1 + at)!)!.clip; ops.normalize(p);
+    const a = findClip(p, id)!.clip; expect(Math.abs(clipEnd(a) - b.start)).toBeLessThan(1e-6); expect(clipEnd(b)).toBeCloseTo(end, 6); const x = structuredClone(a); retime(x); expect(Math.abs(x.dur - a.dur)).toBeLessThan(1e-3);
+  }
 });

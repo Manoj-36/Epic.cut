@@ -5,7 +5,7 @@ import { many } from '../../../core/copy.ts';
 import { fmtTime } from '../../../core/model.ts';
 import type { Study, Template } from '../../../core/template.ts';
 import { Icon } from '../../icons.tsx';
-import { Btn } from '../../kit.tsx';
+import { Btn, left } from '../../kit.tsx';
 import { set, toast, useStore } from '../../store.ts';
 import { createProject } from '../../home/storage.ts';
 import { FileBtn, Pic } from './PickMedia.tsx';
@@ -66,13 +66,17 @@ const Away = ({ site, href, went }: { site: string; href: string; went: boolean 
   );
 };
 
+/** A study takes a minute or more on a phone. After a few seconds its pace is known, and how long it still takes. */
+const useLeft = (at: number, on: boolean) => { const from = useRef(0); if (!on) from.current = 0; else from.current ||= performance.now(); const gone = on ? (performance.now() - from.current) / 1000 : 0; return gone > 6 && at > 0.06 && at < 0.9 ? left(gone * (1 / at - 1)) : ''; };
+
 /** `found`: another screen for what was found, in place of saving or using the template. */
 export const Maker = ({ found }: { found?: ReactNode }) => {
   const m = useMake(), [link, setLink] = useState(''), videos = useStore((s) => (s.view === 'editor' ? s.project.assets : null))?.filter((a) => a.kind === 'video') ?? [];
+  const soon = useLeft(m.step === 'work' ? m.at : 0, m.step === 'work' && m.how === 'study');
   const keep = (t: Template) => { const r = saveTemplate(t); if (!r.kept) toast('This browser will not keep the template after the page closes. Save it as a file too.'); return r.t; };
   if (m.step === 'work') return (
     <div className="fx-work" role="status"><p>{m.how === 'fetch' ? 'Reading the video from' : 'Studying'} <b>{m.name}</b></p><i className="fx-line"><i style={{ width: `${Math.max(3, m.at * 100)}%` }} /></i>
-      {m.how === 'study' && <p className="fx-small">{m.at < 0.6 ? 'Looking at every frame' : m.at < 0.9 ? 'Working out the edit' : 'Almost there'}. This happens on your device.</p>}<Btn onClick={stopMaking}>Stop</Btn></div>
+      {m.how === 'study' && <p className="fx-small">{m.at < 0.6 ? 'Looking at every frame' : m.at < 0.9 ? 'Working out the edit' : 'Almost there'}. {soon ? `${soon}.` : 'This happens on your device.'}</p>}<Btn onClick={stopMaking}>Stop</Btn></div>
   );
   if (m.step === 'found' && found) return found;
   if (m.step === 'found') { const no = gaps(m.s); return (

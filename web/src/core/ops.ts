@@ -129,8 +129,8 @@ export const split = (p: Project, id: string, t: number): string | null => {
     }
     a.span = left; b.span = right;
     retime(a); retime(b);
-    // With a speed curve each half works out its own length. A hair of speed makes the two add up again.
-    if (a.curve) { a.speed *= a.dur / local; b.speed *= b.dur / (total - local); a.dur = local; b.dur = total - local; }
+    // With a speed curve each half works out its own length. A hair more or less all along the curve makes the two add up again, also when the length is worked out anew later.
+    if (a.curve) for (const [c, len] of [[a, local], [b, total - local]] as const) { const k = c.dur / len; c.curve = c.curve!.map(([x, v]) => [x, v * k]); c.dur = len; }
   } else {
     a.dur = local; b.dur = total - local;
     if (a.words) divide(a, b, local);

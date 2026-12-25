@@ -6,7 +6,7 @@ import type { ExportOptions } from '../../engine/protocol.ts';
 import type { ExportResult } from '../../engine/export.ts';
 import { AUDIO_RATE, askEncode, bitrateFor, frameSize } from '../../engine/sizes.ts';
 import { Icon } from '../icons.tsx';
-import { Btn, Chips, Slider, Tabs, Toggle } from '../kit.tsx';
+import { Btn, Chips, Slider, Tabs, Toggle, left } from '../kit.tsx';
 import { edit, get, player, set, useStore } from '../store.ts';
 import { endWithFilm, filmEnd, soundOver } from '../../core/ops.ts';
 import { Menu } from './Menu.tsx';
@@ -40,7 +40,6 @@ export const SizeMenu = () => {
   useEffect(() => { if (!open) setV(saved().height ?? 1080); }, [open]);
   return <Menu label="Export size" className="size" items={SHORT.map((s) => ({ name: s.name, hint: SIZE_HINT[s.v], icon: s.v === v ? 'check' : 'none', on: s.v === v, run: () => { keep({ height: s.v }); setV(s.v); } }))}><span>{SHORT.find((s) => s.v === v)?.name ?? `${v}p`}</span><Icon n="down" s={14} /></Menu>;
 };
-const left = (s: number) => (s < 5 ? 'A few seconds left' : s < 55 ? `About ${Math.ceil(s / 5) * 5} seconds left` : s < 90 ? 'About a minute left' : `About ${Math.round(s / 60)} minutes left`);
 
 /** The finished file, wherever the engine put it. */
 const fileOf = async (r: ExportResult): Promise<File> => {

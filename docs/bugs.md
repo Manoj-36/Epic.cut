@@ -4,7 +4,6 @@ Only what is still open. Checked on 23 December 2026 on branch `pace`, by hand t
 
 | # | Bug | Weight |
 | --- | --- | --- |
-| 1 | After splitting a clip with a speed curve on an overlay track, the halves can overlap by up to 3 ms, because each half works out its length from its own table | low |
 | 2 | Colours of a video can shift by about 2 of 255 between the two ways a frame is copied to the graphics chip (`partly` in `compositor.ts`). Which way is used depends on a time measured at the start | low |
 | 3 | Inside a page that refuses downloads and offers no way of its own to save, the app cannot find out that nothing was saved. It says where to look and what to do instead | low |
 | 5 | A 4K video needs up to a second before it first moves on a slow device without a video chip, because the first frames are timed in both ways of copying (`partly`) | low |
@@ -35,6 +34,7 @@ Also in `99-new-parts`, and `tests/ops.test.ts`.
 - **The preview after an import**: 0.6 s at a load of 10 with two videos (it had been 30 s with 40 jobs waiting). When it takes longer than 0.7 s the stage says that the picture is coming (`waits` in `ui/player.ts`).
 - **A black tile for a chosen effect** (seen as Flame eyes): moving tiles rest while the film plays, and one chosen before its picture had come showed nothing. One failed picture also ended the movement for good.
 - **The card "Getting your files"** came after a small file was already in, and then stayed. In windows with steps it lay on the button or on the progress.
+- **Halves of a clip with a speed curve** on an overlay track could overlap by a few thousandths of a second once their length was worked out anew: the correction changed a speed that a curve does not use.
 - After Match edit or a template a phone showed only the rows above the film. The name given to a new project was a step to undo, and undoing a template chosen on the first screen left an empty project. An empty caption had handles. "Project 1" was cut at 360 points. Podcast on a phone's first screen says that it is for a laptop before one taps it.
 
 ## Found on virtual phones on 24 December and fixed
