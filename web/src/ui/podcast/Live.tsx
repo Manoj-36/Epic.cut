@@ -33,7 +33,9 @@ const Loud = ({ row }: { row: Seat }) => {
 
 const Flow = () => {
   const tape = useTape(), phone = usePhone(), box = useRef<HTMLDivElement>(null), [rows, setRows] = useState<Row[] | null>(null), [busy, setBusy] = useState(''), [found, setFound] = useState<Found[]>([]), [room, setRoom] = useState(Infinity), [now, setNow] = useState(Date.now()), able = canRecord(), [pauses, setPauses] = useState(true);
-  useEffect(() => { box.current?.focus(); if (tape.state === 'off') void cutOff().then(setFound); }, []);
+  useEffect(() => { box.current?.focus(); }, []);
+  // Asked again every two seconds: a tab that has just ended may hold its recording a moment longer.
+  useEffect(() => { if (tape.state !== 'off') return; let on = true; const look = () => void cutOff().then((l) => { if (on) setFound((was) => (was.map((x) => x.id).join() === l.map((x) => x.id).join() ? was : l)); }); look(); const id = setInterval(look, 2000); return () => { on = false; clearInterval(id); }; }, [tape.state]);
   useEffect(() => { if (tape.state !== 'on') return; const t = window.setInterval(() => setNow(Date.now()), 500); return () => clearInterval(t); }, [tape.state]);
   const use = (rows ?? []).filter((r) => r.on), mics = use.filter((r) => r.role === 'mic'), cams = use.filter((r) => r.role !== 'mic'), people = [...new Set((rows ?? []).map((r) => r.who).filter(Boolean))];
   useEffect(() => { if (use.length) void roomFor(use).then(setRoom); }, [use.length]);
