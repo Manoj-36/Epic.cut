@@ -20,7 +20,7 @@ const strong = (r: number, g: number, b: number) => { const hi = Math.max(r, g, 
 const ROUND = [[4, 0], [-4, 0], [0, 4], [0, -4], [3, 3], [3, -3], [-3, 3], [-3, -3]];
 
 export class Ink {
-  readonly w: number; readonly h: number; private ts: number[] = []; private views: Uint8Array[] = []; private words = new Uint8Array(0); private head = new Int32Array(0); private next = new Int32Array(0); private born: number[] = []; private r: Runs;
+  readonly w: number; readonly h: number; private ts: number[] = []; private views: Uint8Array[] = []; private head = new Int32Array(0); private next = new Int32Array(0); private born: number[] = []; private r: Runs;
   private mean: Uint8Array; private was: Uint8Array; private wait: Uint8Array; private from: Uint16Array; private last: Uint16Array; private miss: Uint8Array;
   constructor(w: number, h: number) { this.w = w; this.h = h; const n = w * h, k = 65536; this.mean = new Uint8Array(n * 3); this.was = new Uint8Array(n * 3); this.wait = new Uint8Array(n * 3); this.from = new Uint16Array(n); this.last = new Uint16Array(n); this.miss = new Uint8Array(n); this.r = { n: 0, px: new Int32Array(k), from: new Uint16Array(k), to: new Uint16Array(k), col: new Uint8Array(k * 3), gap: new Uint8Array(k) }; }
 
@@ -46,7 +46,7 @@ export class Ink {
   private clear(b: Bit) {
     const { w, h, r } = this, W = w >> 1, H = h >> 1, on = new Set<number>(); for (const i of b.all) on.add(r.px[i]); let n = 0, all = 0; const i0 = Math.min(this.views.length - 1, Math.ceil((b.a + (b.z - b.a) * 0.8) / LOOK)), v = this.views[i0], s = Math.max(1, b.all.length >> 9);
     for (let k = 0; k < b.all.length; k += s) { const p = r.px[b.all[k]], x = p % w, y = (p / w) | 0;
-      for (const [dx, dy] of ROUND) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= w - 1 || Y >= h - 1) continue; const q = Y * w + X; if (on.has(q) || on.has(q + 1) || on.has(q - 1) || on.has(q + w) || on.has(q - w) || this.words[q]) continue; const c = (Math.min(H - 1, Y >> 1) * W + Math.min(W - 1, X >> 1)) * 3; all++; if (Math.max(Math.abs(v[c] - b.col[0]), Math.abs(v[c + 1] - b.col[1]), Math.abs(v[c + 2] - b.col[2])) > 55) n++; } }
+      for (const [dx, dy] of ROUND) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= w - 1 || Y >= h - 1) continue; const q = Y * w + X; if (on.has(q) || on.has(q + 1) || on.has(q - 1) || on.has(q + w) || on.has(q - w)) continue; const c = (Math.min(H - 1, Y >> 1) * W + Math.min(W - 1, X >> 1)) * 3; all++; if (Math.max(Math.abs(v[c] - b.col[0]), Math.abs(v[c + 1] - b.col[1]), Math.abs(v[c + 2] - b.col[2])) > 55) n++; } }
     return all ? n / all : 0;
   }
   private keep(p: number) {
@@ -67,7 +67,7 @@ export class Ink {
 
   find(cuts: number[], texts: Word[], end: number, trace?: (...x: unknown[]) => void): StrokeSlot[] {
     const { w, h, ts } = this, N = w * h; if (ts.length < 4) return []; for (let p = 0; p < N; p++) this.keep(p);
-    this.r = byPoint(this.r, N); this.words = new Uint8Array(N);
+    this.r = byPoint(this.r, N);
     const r = this.r, head = this.head = new Int32Array(N).fill(-1), next = this.next = new Int32Array(r.n), step = (ts[ts.length - 1] - ts[0]) / (ts.length - 1), diag = Math.hypot(w, h), side = Math.min(w, h);
     for (let i = 0; i < r.n; i++) { next[i] = head[r.px[i]]; head[r.px[i]] = i; }
     // Moments between which the picture changes: a line does not run on over a cut unless it is there in full on both sides.
@@ -78,7 +78,7 @@ export class Ink {
       const x0 = Math.max(0, Math.floor((q.x - q.w / 2 - 0.003) * w)), x1 = Math.min(w - 1, Math.ceil((q.x + q.w / 2 + 0.003) * w)), y0 = Math.max(0, Math.floor((q.y - q.h / 2 - 0.003) * h)), y1 = Math.min(h - 1, Math.ceil((q.y + q.h / 2 + 0.003) * h)), mine: number[] = [], at = new Map<number, number>();
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) for (let j = head[y * w + x]; j >= 0; j = next[j]) { const t = ts[r.from[j]]; if (t > q.start - 0.16 && t < q.start + 0.36 && (!tint[i] || Math.max(...tint[i]!.map((v, k) => Math.abs(v - r.col[j * 3 + k]))) < 75)) { mine.push(j); at.set(r.from[j], (at.get(r.from[j]) ?? 0) + 1); } }
       // Most of the letters came at one moment. What follows later under the word is not a letter any more.
-      const peak = [...at].reduce((a, b) => (b[1] > a[1] ? b : a), [0, 0])[0]; for (const j of mine) if (r.from[j] <= peak + 1) { lettered[j] = done[j] = 1; this.words[r.px[j]] = 1; }
+      const peak = [...at].reduce((a, b) => (b[1] > a[1] ? b : a), [0, 0])[0]; for (const j of mine) if (r.from[j] <= peak + 1) lettered[j] = done[j] = 1;
     });
     // Points beside each other that took the same colour at nearly the same moment.
     // The strongest points come first: they are ink through and through, those on the rim are mixed with what is behind and could lead astray.
@@ -117,11 +117,11 @@ export class Ink {
       // The pen does not stop on its way: some of the line came at every moment. Words that come one by one leave gaps.
       const each = new Int32Array(b.z - b.a + 1); for (const i of all) { const k = r.from[i] - b.a; if (k >= 0 && k < each.length) each[k]++; } if (each.length > 3 && each.filter((n) => n > all.length * 0.03).length < each.length * 0.65) { note('halting'); continue; }
       if (life < 0.26) { note('short'); continue; }
-      if (b.clear < (ink.gap < 90 ? 0.92 : 0.8)) { note('edge'); continue; } // the rim of a thing: beside it is more of the same
+      if (b.clear < (len > diag * 0.25 && ink.gap > 150 ? 0.77 : ink.gap < 90 ? 0.92 : 0.8) || b.y1 < 5 || b.x1 < 5 || b.y0 > h - 6 || b.x0 > w - 6) { note('edge'); continue; } // the rim of a thing: beside it is more of the same
       if (len < diag * 0.055 || len < wide * 4.5 || len < span * 0.75) { note('stub'); continue; }
       if (wide > side * 0.045 + 1.5 || b.fat > wide * 1.45 + 1.5) { note('fat'); continue; }
       const clean = mess <= (wide < 1.7 ? 26 : 12) && b.clear > 0.95 && ink.gap > 80 && mine.length < 3, full = ink.gap > 120 && len > diag * 0.3 && (sat > 130 ? mess <= 14 && b.clear > 0.85 : Math.min(...col) > 185 && b.clear > 0.98 && grew > step * 3); // or a long line in a full colour
-      if (Math.max(...col) < 60 && !(ink.gap >= 88 && mess < 6 && up > 0.9 && b.clear > 0.95 && len > diag * 0.08) && (ink.gap < (len > diag * 0.2 && mess < 7 && up > 0.8 ? 85 : 105) || mess > 12 || b.clear < 0.9 || up < 0.7 || len < diag * 0.1)) { note('dark'); continue; }
+      if (Math.max(...col) < 60 && (ink.gap < (len > diag * 0.2 && mess < 7 && up > 0.8 ? 85 : 105) || mess > 12 || b.clear < 0.9 || up < 0.7 || len < diag * 0.1)) { note('dark'); continue; }
       if (grew < step * 1.6 && mine.length > 2 && mid(mine.map((q) => q.y1 - q.y0)) > (b.y1 - b.y0) * 0.45) { note('letters'); continue; }
       if (grew < step * 0.9 && !(len > diag * 0.12 && clean)) { note('sudden'); continue; }
       if (grew >= step * 0.9 && up < (clean ? (grew < step * 2.6 && len > diag * 0.1 ? 0 : 0.5) : full ? (sat > 130 ? 0.45 : 0.55) : 0.75)) { note('jumbled'); continue; }
