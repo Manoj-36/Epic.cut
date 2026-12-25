@@ -65,7 +65,7 @@ final class Saver {
         if (had != want) { drop(); throw new IOException("The file did not arrive whole."); }
         out.close(); out = null;
         ContentValues v = new ContentValues();
-        if (file == null) { v.put("is_pending", 0); albums.update(uri, v, null, null); }
+        if (file == null) { v.put("is_pending", 0); if (albums.update(uri, v, null, null) < 1) throw new IOException("The file was removed while it was being saved."); }
         else { v.put("_data", file.getPath()); v.put("_display_name", file.getName()); v.put("mime_type", mime); v.put("_size", had); uri = albums.insert(list, v); }
         last = uri; lastMime = mime; uri = null; file = null;
     }
@@ -74,7 +74,7 @@ final class Saver {
     void drop() {
         try { if (out != null) out.close(); } catch (IOException e) { /* it goes away below */ }
         out = null;
-        if (file != null) file.delete(); else if (uri != null) albums.delete(uri, null, null);
+        try { if (file != null) file.delete(); else if (uri != null) albums.delete(uri, null, null); } catch (RuntimeException e) { /* somebody else removed it */ }
         file = null; uri = null;
     }
 }

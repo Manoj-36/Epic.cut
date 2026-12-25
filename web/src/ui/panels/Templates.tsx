@@ -16,6 +16,7 @@ import { layOut, openCopy, useMakeOpen } from './fx/make.ts';
 import { takeSample, usePreview } from './fx/preview.ts';
 import { download, dropTemplate, saveTemplate, useMine } from './fx/saved.ts';
 import './fx.css';
+import { here } from '../home/where.ts';
 
 const Preview = ({ t, live }: { t: Template; live: boolean }) => { const r = useRef<HTMLCanvasElement>(null); usePreview(r, 'template', t.id || 'new', live, t); return <canvas ref={r} width={8} height={8} />; };
 const Card = ({ t, on, onClick }: { t: Template; on: boolean; onClick: () => void }) => {
@@ -41,7 +42,7 @@ export const Templates = () => {
   const copying = useMakeOpen() === 'copy';
   const from = useStore((s) => mainTrack(s.project).clips.map((c) => c.assetId).join());
   useEffect(() => { void takeSample(); }, [from]);
-  const keep = (t: Template) => { const r = saveTemplate(t); toast(r.kept ? `${r.t.name} is saved under Mine.` : 'This browser will not keep it after the page closes. Save it as a file too.'); };
+  const keep = (t: Template) => { const r = saveTemplate(t); toast(r.kept ? `${r.t.name} is saved under Mine.` : `This ${here()} will not keep it after Epic Cut closes. Save it as a file too.`); };
   const load = async (f: File[]) => { try { keep(readTemplate(await f[0].text())); setGroup('mine'); } catch (e) { toast((e as Error).message, { bad: true }); } };
   const groups = [...new Set(READY.map((t) => t.group!))], list = group === 'mine' ? mine : group === 'all' ? [...mine, ...READY] : READY.filter((t) => t.group === group);
   return (

@@ -1,0 +1,2 @@
+package android.webkit;
+public class WebSettings { public String getUserAgentString() { return WebView.agent; } public void setJavaScriptEnabled(boolean v) { } public void setDomStorageEnabled(boolean v) { } public void setMediaPlaybackRequiresUserGesture(boolean v) { } public void setAllowFileAccess(boolean v) { } public void setGeolocationEnabled(boolean v) { } public void setTextZoom(int v) { } public void setSupportZoom(boolean v) { } }

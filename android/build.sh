@@ -3,7 +3,8 @@
 # only free packages of Ubuntu 24.04 or Debian (once, as root):
 #   apt-get install --no-install-recommends default-jdk-headless aapt apksigner zipalign dalvik-exchange libandroid-23-java android-framework-res
 # Then:  android/build.sh [OUT]      OUT is a folder outside the repo, /tmp/epic-cut-android if left out
-# Settings: MODELS=folder with the cut-out files (see docs/cutout.md), SPEECH=folder with speech files to put in the package too,
+# Settings: MODELS=folder with the cut-out files (see docs/cutout.md), SPEECH=folder with caption files to build in (docs/android.md says how to make it),
+#           FETCH=https://…/ leaves those files out of the package; the app loads them once from there and gets the internet permission,
 #           KEY=keystore that signs (made once if missing; keep it, a phone takes an update only from the same key), SITE=ready build
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd); web=$here/../web; out=$(mkdir -p "${1:-/tmp/epic-cut-android}" && cd "${1:-/tmp/epic-cut-android}" && pwd); key=${KEY:-$out/debug.keystore}
@@ -13,19 +14,25 @@ for t in javac jar aapt dalvik-exchange zipalign apksigner keytool; do command -
 [ -f "$platform" ] && [ -f "$looks" ] || { echo "Missing: libandroid-23-java or android-framework-res."; exit 1; }
 rm -rf "$out/work"; mkdir -p "$out/work/"{gen,classes,stubs,assets,dex,res}; w=$out/work
 
-echo "1 The checks of the part that serves the files"
-"$here/test.sh"
+echo "1 The checks of the shell"
+"$here/test.sh"; "$here/phone.sh"
 
 echo "2 The web app"
 if [ -n "${SITE:-}" ]; then cp -r "$SITE" "$w/assets/web"; else (cd "$web" && nice npx vite build --mode page --outDir "$w/assets/web" --emptyOutDir --logLevel error); fi
 [ -z "${MODELS:-}" ] || (cd "$MODELS" && cp -r . "$w/assets/web/models/cutout/")
-[ -z "${SPEECH:-}" ] || (cd "$SPEECH" && cp -r . "$w/assets/web/models/speech/")
+if [ -n "${FETCH:-}" ]; then
+  case "$FETCH" in https://*/) ;; *) echo "FETCH must start with https:// and end with /"; exit 1;; esac
+  [ -n "${SPEECH:-}" ] || { echo "FETCH needs SPEECH as well, for the list of files."; exit 1; }
+  cp "$SPEECH/manifest.json" "$w/assets/web/models/speech/manifest.json"
+elif [ -n "${SPEECH:-}" ]; then (cd "$SPEECH" && cp -r . "$w/assets/web/models/speech/"); fi
 find "$w/assets/web" -name '*.map' -delete
 
 echo "3 The shell"
-cp -r "$here/res/." "$w/res/"; mkdir -p "$w/res/mipmap-xxxhdpi"; cp "$web/public/icons/icon-192.png" "$w/res/mipmap-xxxhdpi/ic_launcher.png"
+cp -r "$here/res/." "$w/res/"; cp "$here/AndroidManifest.xml" "$w/AndroidManifest.xml"
+if [ -n "${FETCH:-}" ]; then sed -i "s|<string name=\"speech_from\"></string>|<string name=\"speech_from\">$FETCH</string>|" "$w/res/values/values.xml"; sed -i '0,/<uses-permission/s||<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission|' "$w/AndroidManifest.xml"; fi
+mkdir -p "$w/res/mipmap-xxxhdpi"; cp "$web/public/icons/icon-192.png" "$w/res/mipmap-xxxhdpi/ic_launcher.png"
 code=$(git -C "$here" rev-list --count HEAD 2>/dev/null || echo 1); name=$(sed -n 's/.*"version": "\(.*\)".*/\1/p' "$web/package.json" | head -1)
-pack() { aapt package -f -M "$here/AndroidManifest.xml" -S "$w/res" -I "$looks" --version-code "$code" --version-name "$name" "$@"; }
+pack() { aapt package -f -M "$w/AndroidManifest.xml" -S "$w/res" -I "$looks" --version-code "$code" --version-name "$name" "$@"; }
 pack -m -J "$w/gen"
 java8() { javac -nowarn -Xlint:-options -source 8 -target 8 -bootclasspath "$platform" "$@" 2> >(grep -v '^Picked up\|^Note:' >&2); }
 java8 -d "$w/stubs" $(find "$here/stubs" -name '*.java')

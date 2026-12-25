@@ -42,9 +42,9 @@ public final class Main extends Activity {
     private static final int PICK = 1;
     interface Told { void told(boolean yes); }
 
-    private FrameLayout frame; private WebView web; private Bridge bridge; private Site site;
+    private FrameLayout frame; private WebView web; private Bridge bridge; private Site site; private Shared shared;
     private ValueCallback<Uri[]> picking; private final List<Told> asked = new ArrayList<>();
-    boolean busy; // an export runs: it goes on for as long as the phone lets it when another app is in front
+    private boolean busy, away; // an export runs; another app is in front
     private int crashes; private long crashed;
 
     @Override protected void onCreate(Bundle saved) {
@@ -62,6 +62,9 @@ public final class Main extends Activity {
             @Override public long size(String path) { try (AssetFileDescriptor f = getAssets().openFd("web/" + path)) { return f.getLength(); } catch (IOException e) { return -1; } }
             @Override public InputStream open(String path) throws IOException { return getAssets().open("web/" + path, android.content.res.AssetManager.ACCESS_STREAMING); }
         });
+        shared = new Shared(this);
+        // Opened again from the list of recent apps, Android hands over the old wish once more. Those files are here already.
+        if (saved == null && (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) shared.take(getIntent());
         if (Build.VERSION.SDK_INT >= 33) Back.listen(this);
         start();
     }
@@ -76,7 +79,7 @@ public final class Main extends Activity {
         s.setAllowFileAccess(false); s.setGeolocationEnabled(false); s.setTextZoom(100); s.setSupportZoom(false);
         web.setBackgroundColor(Color.BLACK); web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setWebViewClient(new Client()); web.setWebChromeClient(new Chrome());
-        if (bridge == null) bridge = new Bridge(this);
+        if (bridge == null) bridge = new Bridge(this, shared);
         frame.removeAllViews(); frame.addView(web, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         web.loadUrl(Site.ORIGIN + "/"); web.requestFocus();
     }
@@ -86,8 +89,33 @@ public final class Main extends Activity {
             String url = r.getUrl().toString(), scheme = r.getUrl().getScheme();
             if ("blob".equals(scheme) || "data".equals(scheme)) return null; // the page's own memory
             String range = null; for (java.util.Map.Entry<String, String> h : r.getRequestHeaders().entrySet()) if (h.getKey().equalsIgnoreCase("Range")) range = h.getValue();
+            String path = Site.path(url); if (path != null && path.startsWith("shared/")) return handed(path);
+            if (path != null && path.startsWith("models/speech/") && site.answer("HEAD", url, null).status == 404) { WebResourceResponse f = fetched(path); if (f != null) return f; }
             Site.Answer a = site.answer(r.getMethod(), url, range);
             return new WebResourceResponse(a.type, a.charset, a.status, a.reason, a.headers, a.body);
+        }
+        /** A file that another app shared, straight from that app. */
+        private WebResourceResponse handed(String path) {
+            java.util.Map<String, String> h = new java.util.HashMap<>(); h.put("Cache-Control", "no-store"); h.put("X-Content-Type-Options", "nosniff");
+            try {
+                AssetFileDescriptor f = shared.open(path);
+                if (f != null) { if (f.getLength() >= 0) h.put("Content-Length", Long.toString(f.getLength())); return new WebResourceResponse("application/octet-stream", null, 200, "OK", h, f.createInputStream()); }
+            } catch (IOException e) { /* gone, or no longer allowed */ }
+            return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", h, new java.io.ByteArrayInputStream(new byte[0]));
+        }
+        /**
+         * Caption files that the package leaves out (FETCH in build.sh). Only a build made that way has an address here and the
+         * internet permission. The page checks the fingerprint of every file and keeps it, so each is fetched once.
+         */
+        private WebResourceResponse fetched(String path) {
+            String from = getString(R.string.speech_from); if (!from.startsWith("https://") || !path.matches("[\\w./-]+")) return null;
+            try {
+                java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(from + path.substring("models/speech/".length())).openConnection();
+                c.setConnectTimeout(20000); c.setReadTimeout(30000); c.setRequestProperty("Accept-Encoding", "identity");
+                if (c.getResponseCode() != 200) throw new IOException("no file");
+                java.util.Map<String, String> h = new java.util.HashMap<>(); h.put("Cache-Control", "no-store"); if (c.getContentLength() >= 0) h.put("Content-Length", Integer.toString(c.getContentLength()));
+                return new WebResourceResponse("application/octet-stream", null, 200, "OK", h, c.getInputStream());
+            } catch (IOException e) { return new WebResourceResponse("text/plain", "utf-8", 503, "Not Reached", new java.util.HashMap<String, String>(), new java.io.ByteArrayInputStream(new byte[0])); } // the page tries again, then says so
         }
         /** The page never leaves its address. A link to a site that somebody pressed opens in the phone's browser. */
         public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { // Android 7, one newer than the jar we build with
@@ -101,7 +129,7 @@ public final class Main extends Activity {
         public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { // Android 8 and newer
             if (v != web) return true;
             if (System.currentTimeMillis() - crashed > 60000) crashes = 0;
-            crashed = System.currentTimeMillis(); bridge.hangUp(); frame.removeAllViews(); web.destroy(); web = null; picked(null);
+            crashed = System.currentTimeMillis(); bridge.hangUp(); busy(false); frame.removeAllViews(); web.destroy(); web = null; picked(null);
             if (++crashes > 3) finish(); else start();
             return true;
         }
@@ -165,10 +193,17 @@ public final class Main extends Activity {
     void back() { if (web == null || bridge == null || !bridge.back()) moveTaskToBack(true); }
     @SuppressWarnings("deprecation") @Override public void onBackPressed() { back(); }
 
-    /** In the background the page rests, except while it exports. */
-    @Override protected void onStop() { super.onStop(); if (web != null && !busy) web.onPause(); }
-    @Override protected void onStart() { super.onStart(); if (web != null) web.onResume(); }
-    @Override protected void onDestroy() { picked(null); if (bridge != null) bridge.close(); if (web != null) { frame.removeAllViews(); web.destroy(); web = null; } super.onDestroy(); }
+    /** Another app shares files while this one is open. */
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); if (shared.take(i) && bridge != null) bridge.shared(); }
+
+    /** In the background the page rests, except while it exports. The notice has to be asked for while the screen is still ours. */
+    @Override protected void onPause() { super.onPause(); if (busy) Going.start(this); }
+    @Override protected void onResume() { super.onResume(); Going.stop(); }
+    @Override protected void onStop() { super.onStop(); away = true; if (web != null && !busy) web.onPause(); }
+    @Override protected void onStart() { super.onStart(); if (web != null) web.onResume(); else if (away) start(); away = false; } // back from updating WebView
+    /** The page tells when an export begins and ends. */
+    void busy(boolean on) { busy = on; if (on) return; Going.stop(); if (away && web != null) web.onPause(); }
+    @Override protected void onDestroy() { picked(null); Going.stop(); if (bridge != null) bridge.close(); if (web != null) { frame.removeAllViews(); web.destroy(); web = null; } super.onDestroy(); }
 
     private void old(String has) {
         int d = Math.round(getResources().getDisplayMetrics().density * 24);
