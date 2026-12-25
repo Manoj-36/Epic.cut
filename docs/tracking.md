@@ -117,6 +117,14 @@ Of 10 moments with the stick hidden, a line is shown at 5 (4 before).
 
 Made-up clips that were never used (seeds 41 and 42): the same with and without it, lower end 53 and 88, so only his clip shows a gain.
 
+**Swings behind a leg, 26 December.** Three faults, seen in the pictures where it was wrong:
+
+- When the stick swings behind a leg or an arm, what is left of it is short and in the shade: too little to be chosen among all lines of a picture. From both rims of such a stretch it is now followed on (`onward` in `stick.ts`): a line that goes through the place where it is held, turns no faster than a hand turns it and has its colour when light and shade are left out (`tint`), so the edge of a blue sleeve is not taken for it.
+- Between two looks far apart anything short was taken for the stick. Now a quarter of the expected length has to show, else it counts as hidden.
+- The free end of a short piece could be placed before the piece began, and the pictures around it were pulled along.
+
+Tried and left out: guessing a hand that is not seen from where it was before and after (upper end one moment worse), and less caution above the hand while it is not seen (another moment lost). With the forearm before the hand the upper end is still sometimes put at the elbow.
+
 Tried and left out: keeping the lower end near the place where the line was seen to stop (no gain at three strengths), and holding on to the expected line where only a short one is seen (upper end better by one unused moment, lower end worse by three when marked at 17.6 s). A fixed length was looked at too: seen from behind, the visible stick is between 0.6 and 1.7 times the size measured for the person, because it swings towards and away from the camera and its end is in the grass, so the length alone does not say where the end is.
 
 A tap on an end is known as one at 56 of 66 checked ends (49 before; upper 25 of 33, lower 31 of 33), and 6 of 195 taps on other things were taken for one (5 before).
