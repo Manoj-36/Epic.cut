@@ -41,7 +41,7 @@ export class Switcher {
   /** Decides everything that is old enough. Gives back whether something changed. */
   step(now = this.now): boolean {
     const n = this.log.length, last = this.log.at(-1); if (now - this.at < DELAY + STEP) return false;
-    if (now - this.learned > (now < 60 ? 2 : 6)) { this.learned = now; const long = talkOf(this.lanes(), Math.max(0, now - LEARN), now, [], undefined, true); this.learn(long.known!); this.usual(long); this.early = this.first.learn(); const apart = Math.min(...long.known!.gap.flatMap((g, a) => g.filter((_, b) => b !== a))); this.byTime = this.early > 0.25 && (this.sure < 0.6 || apart < 20 /* dB: microphones that leave the loudness alone hear their neighbour far softer */); if (this.byTime) this.sure = this.early; }
+    if (now - this.learned > (now < 60 ? 2 : 6)) { this.learned = now; const long = talkOf(this.lanes(), Math.max(0, now - LEARN), now, [], undefined, true); this.learn(long.known!); this.usual(long); this.early = this.first.learn(); const apart = Math.min(...long.known!.gap.flatMap((g, a) => g.filter((_, b) => b !== a))); this.byTime = this.early > 0.25 && (this.sure < 0.6 || apart < 26 /* dB: microphones that leave the loudness alone hear their neighbour far softer */); if (this.byTime) this.sure = this.early; }
     const from = Math.max(0, this.at - SEE + 4), k = talkOf(this.lanes(), from, now, [], this.known ?? undefined, false, this.byTime ? (a, b, t) => this.first.tell(a, b, t) : undefined), turns = this.sure > 0.25 ? this.turnsOf(k.turns) : [];
     const begins = turns.map((t, i) => this.begin(t, turns[i - 1], k.pauses));
     while (now - this.at >= DELAY + STEP) {
