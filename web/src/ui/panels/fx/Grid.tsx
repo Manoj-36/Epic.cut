@@ -71,8 +71,16 @@ export const Grid = ({ kind, set = kind as ShelfSet, items, value, onPick, none,
   useEffect(() => { void takeSample(); }, [from]);
   const top = useRef<HTMLDivElement>(null), row = useRef<HTMLDivElement>(null), grid = useRef<HTMLDivElement>(null), again = recent.length > 0;
   useEffect(() => { if (value) grid.current?.querySelector('.tile.on')?.scrollIntoView({ block: phone ? 'center' : 'nearest' }); }, []);
+  // The bar with the settings must not lie over what they belong to.
+  useEffect(() => {
+    const b = grid.current?.closest('.sheet-body'), e = grid.current?.querySelector('.tile.on'), bar = grid.current?.parentElement?.querySelector('.fx-bar'); if (!phone || !value || !b || !e || !bar || !top.current) return;
+    const r = e.getBoundingClientRect(), hi = top.current.getBoundingClientRect().bottom + 6, lo = bar.getBoundingClientRect().top - 6;
+    if (r.bottom > lo || r.top < hi) b.scrollBy({ top: r.bottom > lo && r.bottom - lo < r.top - hi ? r.bottom - lo : r.top - hi, behavior: 'smooth' });
+  }, [open, value, phone]);
   // The chosen tab in the middle of its row, so that the ones beside it can be reached.
   useEffect(() => { const r = row.current, e = r?.querySelector<HTMLElement>('.on'); if (r && e) r.scrollLeft = e.offsetLeft - (r.clientWidth - e.offsetWidth) / 2; }, [tab, again, looking]);
+  // A mouse wheel turns the row too.
+  useEffect(() => { const r = row.current; if (!r) return; const f = (e: WheelEvent) => { if (!e.deltaX && r.scrollWidth > r.clientWidth) { e.preventDefault(); r.scrollLeft += e.deltaY; } }; r.addEventListener('wheel', f, { passive: false }); return () => r.removeEventListener('wheel', f); }, [looking, !q.trim()]);
   const go = (name: string) => { setTab(name); setShown(recent); const b = grid.current?.closest('.sheet-body, .lib'); if (b && top.current) { const gap = grid.current!.getBoundingClientRect().top - top.current.getBoundingClientRect().bottom; if (gap < 0) b.scrollTop += gap - 4; } };
   const byId = (ids: string[]) => ids.map((s) => items.find((i) => i.id === s)).filter((i): i is Item => !!i), find = q.trim().toLowerCase();
   const list = find ? items.filter((i) => `${i.name} ${i.group} ${kind in ALSO ? ALSO[kind as 'effect' | 'transition'][i.id] ?? '' : ''}`.toLowerCase().includes(find)) : byId(tab === FAV ? stars : tab === RECENT ? shown : shelves.find((s) => s.name === tab)?.ids ?? shelves[0].ids);
