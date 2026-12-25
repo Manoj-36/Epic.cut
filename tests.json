@@ -1,0 +1,1761 @@
+[
+ {
+  "id": "47-typed/background",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the good tool did it, points included",
+    "ok": true,
+    "detail": [
+     {
+      "matte": true,
+      "marks": 1
+     },
+     {
+      "matte": true,
+      "marks": 1
+     },
+     {
+      "matte": true,
+      "marks": 1
+     }
+    ]
+   },
+   {
+    "name": "and says where to correct it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "one undo takes it back",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 560.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 9.853
+ },
+ {
+  "id": "47-typed/backgroundQuick",
+  "device": "high",
+  "checks": [
+   {
+    "name": "done with the quick finder, and said so",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 209.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 8.967
+ },
+ {
+  "id": "47-typed/opens",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the field is ready to type in",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "offers something for this video",
+    "ok": true,
+    "detail": [
+     "Cut the silent parts",
+     "Add captions",
+     "Add happy music",
+     "Make it vertical",
+     "Fill the screen",
+     "Add smooth transitions everywhere",
+     "Make it cinematic"
+    ]
+   },
+   {
+    "name": "nothing smaller than a finger",
+    "ok": true,
+    "detail": {
+     "focus": true,
+     "list": [
+      "Cut the silent parts",
+      "Add captions",
+      "Add happy music",
+      "Make it vertical",
+      "Fill the screen",
+      "Add smooth transitions everywhere",
+      "Make it cinematic"
+     ],
+     "small": 0,
+     "wide": 0,
+     "stage": 418.25
+    }
+   },
+   {
+    "name": "suggestions follow the letters",
+    "ok": true,
+    "detail": [
+     "Make it brighter"
+    ]
+   },
+   {
+    "name": "a tap on a suggestion does it",
+    "ok": true,
+    "detail": [
+     {
+      "id": "cmy3idqj9g78q6",
+      "start": 0,
+      "dur": 6,
+      "speed": 1,
+      "muted": false,
+      "reverse": false,
+      "still": false,
+      "sat": 0,
+      "exp": 0.2,
+      "filter": "",
+      "effect": "",
+      "fit": "contain",
+      "vol": 1,
+      "keys": ""
+     },
+     {
+      "id": "cmy3idqjah106l",
+      "start": 6,
+      "dur": 4,
+      "speed": 1,
+      "muted": false,
+      "reverse": false,
+      "still": false,
+      "sat": 0,
+      "exp": 0.2,
+      "filter": "",
+      "effect": "",
+      "fit": "contain",
+      "vol": 1,
+      "keys": ""
+     },
+     {
+      "id": "cmy3idqjai4wgq",
+      "start": 10,
+      "dur": 3,
+      "speed": 1,
+      "muted": false,
+      "reverse": false,
+      "still": false,
+      "sat": 0,
+      "exp": 0.2,
+      "filter": "",
+      "effect": "",
+      "fit": "contain",
+      "vol": 1,
+      "keys": ""
+     }
+    ]
+   },
+   {
+    "name": "Escape closes it",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 67,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 7.422
+ },
+ {
+  "id": "47-typed/twentyA",
+  "device": "high",
+  "checks": [
+   {
+    "name": "cut the silent parts",
+    "ok": true,
+    "detail": {
+     "a": "Cut 3 silent parts, 2.3 s shorter.",
+     "main": [
+      2.72,
+      1.02,
+      4,
+      3
+     ],
+     "over": 1
+    }
+   },
+   {
+    "name": "cut the silent parts: one step",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "cut the silent parts: one undo puts everything back",
+    "ok": true,
+    "detail": "Taken back."
+   },
+   {
+    "name": "cut from 0:01 to 0:02",
+    "ok": true,
+    "detail": {
+     "a": "Cut 1 s. The video is now 12 s long.",
+     "main": [
+      1,
+      4,
+      4,
+      3
+     ],
+     "over": 1
+    }
+   },
+   {
+    "name": "cut from 0:01 to 0:02: one step",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "cut from 0:01 to 0:02: one undo puts everything back",
+    "ok": true,
+    "detail": "Taken back."
+   },
+   {
+    "name": "split here",
+    "ok": true,
+    "detail": {
+     "a": "Split in two.",
+     "main": [
+      1,
+      5,
+      4,
+      3
+     ],
+     "over": 1
+    }
+   },
+   {
+    "name": "split here: one step",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "split here: one undo puts everything back",
+    "ok": true,
+    "detail": "Taken back."
+   },
+   {
+    "name": "delete the last clip",
+    "ok": true,
+    "detail": {
+     "a": "Deleted the third clip.",
+     "main": [
+      6,
+      4
+     ],
+     "over": 1
+    }
+   },
+   {
+    "name": "delete the last clip: one step",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "delete the last clip: one undo puts everything back",
+    "ok": true,
+    "detail": "Taken back."
+   },
+   {
+    "name": "move the last clip to the start",
+    "ok": true,
+    "detail": {
+     "a": "Moved the clip to place 1.",
+     "main": [
+      3,
+      6,
+      4
+     ],
+     "over": 1
+    }
+   },
+   {
+    "name": "move the last clip to the start: one step",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "move the last clip to the start: one undo puts everything back",
+    "ok": true,
+    "detail": "Taken back."
+   },
+   {
+    "name": "make it 2x speed",
+    "ok": true,
+    "detail": {
+     "a": "2x speed on 3 of them. The video is now 6.5 s long.",
+     "main": [
+      3,
+      2,
+      1.5
+     ],
+     "over": 1
+    }
+   },
+   {
+    "name": "make it 2x speed: one step",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "make it 2x speed: one undo puts everything back",
+    "ok": true,
+    "detail": "Taken back."
+   },
+   {
+    "name": "revrese the second clip",
+    "ok": true,
+    "detail": {
+     "a": "Plays backwards on the second clip.",
+     "main": [
+      6,
+      4,
+      3
+     ],
+     "over": 1
+    }
+   },
+   {
+    "name": "revrese the second clip: one step",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "revrese the second clip: one undo puts everything back",
+    "ok": true,
+    "detail": "Taken back."
+   },
+   {
+    "name": "freeze this frame for 2 seconds",
+    "ok": true,
+    "detail": {
+     "a": "Froze the picture at 1 s for 2 s.",
+     "main": [
+      1,
+      2,
+      5,
+      4,
+      3
+     ],
+     "over": 1
+    }
+   },
+   {
+    "name": "freeze this frame for 2 seconds: one step",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "freeze this frame for 2 seconds: one undo puts everything back",
+    "ok": true,
+    "detail": "Taken back."
+   },
+   {
+    "name": "mute the video",
+    "ok": true,
+    "detail": {
+     "a": "Muted on all 3 clips.",
+     "main": [
+      6,
+      4,
+      3
+     ],
+     "over": 1
+    }
+   },
+   {
+    "name": "mute the video: one step",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "mute the video: one undo puts everything back",
+    "ok": true,
+    "detail": "Taken back."
+   },
+   {
+    "name": "set the volume of the first clip to 40%",
+    "ok": true,
+    "detail": {
+     "a": "Volume is now 40% on the first clip.",
+     "main": [
+      6,
+      4,
+      3
+     ],
+     "over": 1
+    }
+   },
+   {
+    "name": "set the volume of the first clip to 40%: one step",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "set the volume of the first clip to 40%: one undo puts everything back",
+    "ok": true,
+    "detail": "Taken back."
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "msEach": 887
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 202.1,
+   "decode": 5
+  },
+  "console": [],
+  "seconds": 23.581
+ },
+ {
+  "id": "47-typed/twentyB",
+  "device": "high",
+  "checks": [
+   {
+    "name": "make it cinematic",
+    "ok": true,
+    "detail": {
+     "a": "Cinematic look on all 3 clips.",
+     "main": [
+      6,
+      4,
+      3
+     ],
+     "over": 1
+    }
+   },
+   {
+    "name": "make it cinematic: one step",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "make it cinematic: one undo puts everything back",
+    "ok": true,
+    "detail": "Taken back."
+   },
+   {
+    "name": "black and white",
+    "ok": true,
+    "detail": {
+     "a": "Black and white on all 3 clips.",
+     "main": [
+      6,
+      4,
+      3
+     ],
+     "over": 1
+    }
+   },
+   {
+    "name": "black and white: one step",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "black and white: one undo puts everything back",
+    "ok": true,
+    "detail": "Taken back."
+   },
+   {
+    "name": "add the glitch effect from 0:02 to 0:04",
+    "ok": true,
+    "detail": {
+     "a": "Effect “Signal glitch” from 2 s to 4 s.",
+     "main": [
+      6,
+      4,
+      3
+     ],
+     "over": 2
+    }
+   },
+   {
+    "name": "add the glitch effect from 0:02 to 0:04: one step",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "add the glitch effect from 0:02 to 0:04: one undo puts everything back",
+    "ok": true,
+    "detail": "Taken back."
+   },
+   {
+    "name": "add smooth transitions everywhere",
+    "ok": true,
+    "detail": {
+     "a": "Transition “Mix” at 2 cuts.",
+     "main": [
+      6,
+      4,
+      3
+     ],
+     "over": 1
+    }
+   },
+   {
+    "name": "add smooth transitions everywhere: one step",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "add smooth transitions everywhere: one undo puts everything back",
+    "ok": true,
+    "detail": "Taken back."
+   },
+   {
+    "name": "make it vertical and fill the screen",
+    "ok": true,
+    "detail": {
+     "a": "The shape is now 9:16, for Reels, Shorts. Fills the whole frame on all 3 clips.",
+     "main": [
+      6,
+      4,
+      3
+     ],
+     "over": 1
+    }
+   },
+   {
+    "name": "make it vertical and fill the screen: one step",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "make it vertical and fill the screen: one undo puts everything back",
+    "ok": true,
+    "detail": "Taken back."
+   },
+   {
+    "name": "add text \"Mysore\" at the top in yellow",
+    "ok": true,
+    "detail": {
+     "a": "Added “Mysore” at 1 s.",
+     "main": [
+      6,
+      4,
+      3
+     ],
+     "over": 2
+    }
+   },
+   {
+    "name": "add text \"Mysore\" at the top in yellow: one step",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "add text \"Mysore\" at the top in yellow: one undo puts everything back",
+    "ok": true,
+    "detail": "Taken back."
+   },
+   {
+    "name": "make the text bigger",
+    "ok": true,
+    "detail": {
+     "a": "Text changed: larger.",
+     "main": [
+      6,
+      4,
+      3
+     ],
+     "over": 1
+    }
+   },
+   {
+    "name": "make the text bigger: one step",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "make the text bigger: one undo puts everything back",
+    "ok": true,
+    "detail": "Taken back."
+   },
+   {
+    "name": "add a heart sticker",
+    "ok": true,
+    "detail": {
+     "a": "Added the heart sticker at 1 s.",
+     "main": [
+      6,
+      4,
+      3
+     ],
+     "over": 2
+    }
+   },
+   {
+    "name": "add a heart sticker: one step",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "add a heart sticker: one undo puts everything back",
+    "ok": true,
+    "detail": "Taken back."
+   },
+   {
+    "name": "slowly zoom in",
+    "ok": true,
+    "detail": {
+     "a": "Slowly zooms in on all 3 clips.",
+     "main": [
+      6,
+      4,
+      3
+     ],
+     "over": 1
+    }
+   },
+   {
+    "name": "slowly zoom in: one step",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "slowly zoom in: one undo puts everything back",
+    "ok": true,
+    "detail": "Taken back."
+   },
+   {
+    "name": "ವಿಡಿಯೋ ನಿಧಾನ ಮಾಡಿ",
+    "ok": true,
+    "detail": {
+     "a": "0.5x speed on 3 of them. The video is now 26 s long.",
+     "main": [
+      12,
+      8,
+      6
+     ],
+     "over": 1
+    }
+   },
+   {
+    "name": "ವಿಡಿಯೋ ನಿಧಾನ ಮಾಡಿ: one step",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "ವಿಡಿಯೋ ನಿಧಾನ ಮಾಡಿ: one undo puts everything back",
+    "ok": true,
+    "detail": "Taken back."
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "msEach": 1046
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 213.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 23.425
+ },
+ {
+  "id": "47-typed/music",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the song is as long as the video",
+    "ok": true,
+    "detail": {
+     "songs": [
+      {
+       "kind": "audio",
+       "start": 0,
+       "dur": 13,
+       "y": 0,
+       "scale": 1,
+       "effect": "",
+       "follow": false,
+       "vol": 1,
+       "caption": false
+      }
+     ],
+     "d": 13
+    }
+   },
+   {
+    "name": "and goes down under the voice",
+    "ok": true,
+    "detail": "Added “Sunny side”, as long as the video. The music goes down to 30% in 3 places where someone speaks."
+   },
+   {
+    "name": "one step",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "one undo takes both back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a sound at its moment",
+    "ok": true,
+    "detail": "Added the sound “Whoosh” at 2 s."
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 138.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 11.279
+ },
+ {
+  "id": "47-typed/beat",
+  "device": "high",
+  "checks": [
+   {
+    "name": "cuts lie on the beat",
+    "ok": true,
+    "detail": {
+     "r": {
+      "text": "2 cuts now on the beat.",
+      "tone": "done",
+      "offers": []
+     },
+     "m": [
+      0,
+      2,
+      4
+     ]
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 199,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.494
+ },
+ {
+  "id": "47-typed/asksFirst",
+  "device": "high",
+  "checks": [
+   {
+    "name": "lists every part",
+    "ok": true,
+    "detail": {
+     "rows": 27,
+     "go": "Cut 27, 20 s",
+     "small": 0
+    }
+   },
+   {
+    "name": "nothing is cut yet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "leaving one out is counted",
+    "ok": true,
+    "detail": [
+     "Cut 27, 20 s",
+     "Cut 26, 20 s"
+    ]
+   },
+   {
+    "name": "cuts the rest",
+    "ok": true,
+    "detail": "Cut 26 silent parts, 20 s shorter."
+   },
+   {
+    "name": "one undo",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Cancel changes nothing",
+    "ok": true,
+    "detail": {
+     "text": "Stopped. Nothing was changed.",
+     "tone": "done",
+     "offers": []
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 103.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 8.757
+ },
+ {
+  "id": "47-typed/captions",
+  "device": "high",
+  "checks": [
+   {
+    "name": "captions and the shape",
+    "ok": true,
+    "detail": {
+     "r": {
+      "text": "Made 2 captions in Kannada. Read them once before you export. The shape is now 9:16, for Reels, Shorts.",
+      "tone": "done",
+      "offers": []
+     },
+     "caps": [
+      {
+       "kind": "text",
+       "start": 0.51,
+       "dur": 2.84,
+       "y": 0.3,
+       "scale": 1,
+       "text": "ನಮಸ್ಕಾರ ಮೈಸೂರು ನೀರು",
+       "color": "#ffffff",
+       "effect": "",
+       "follow": false,
+       "vol": 1,
+       "caption": true,
+       "words": 3
+      },
+      {
+       "kind": "text",
+       "start": 4.21,
+       "dur": 1.14,
+       "y": 0.3,
+       "scale": 1,
+       "text": "ಕನ್ನಡ",
+       "color": "#ffffff",
+       "effect": "",
+       "follow": false,
+       "vol": 1,
+       "caption": true,
+       "words": 1
+      }
+     ]
+    }
+   },
+   {
+    "name": "one step",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "finds a said word",
+    "ok": true,
+    "detail": {
+     "g": {
+      "text": "“ಕನ್ನಡ” at 4.2 s. It is said once.",
+      "tone": "done",
+      "offers": []
+     },
+     "at": 4.18
+    }
+   },
+   {
+    "name": "shows the word first",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "cuts it out of the video and out of the caption",
+    "ok": true,
+    "detail": {
+     "words": "ನಮಸ್ಕಾರ ನೀರು ಕನ್ನಡ",
+     "d": 5.08
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 158.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 15.241
+ },
+ {
+  "id": "47-typed/face",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a blur follows the face",
+    "ok": true,
+    "detail": {
+     "text": "Hid the face. Play it once to check that nothing shows.",
+     "tone": "done",
+     "offers": []
+    }
+   },
+   {
+    "name": "one step",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "one undo",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "glasses follow the eyes",
+    "ok": true,
+    "detail": {
+     "text": "Put the sunglasses there, and it follows. Play it once to check.",
+     "tone": "done",
+     "offers": []
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 170.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 40.89
+ },
+ {
+  "id": "47-typed/followUps",
+  "device": "high",
+  "checks": [
+   {
+    "name": "less of the same, not on top",
+    "ok": true,
+    "detail": {
+     "a": {
+      "text": "Brighter on all 3 clips.",
+      "tone": "done",
+      "offers": [
+       "Only on this clip"
+      ]
+     },
+     "m": [
+      0.14,
+      0.14,
+      0.14
+     ]
+    }
+   },
+   {
+    "name": "only there",
+    "ok": true,
+    "detail": {
+     "a": {
+      "text": "Brighter on the second clip.",
+      "tone": "done",
+      "offers": []
+     },
+     "m": [
+      0,
+      0.14,
+      0
+     ]
+    }
+   },
+   {
+    "name": "undo that",
+    "ok": true,
+    "detail": "Took the last change back."
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 136.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 10.195
+ },
+ {
+  "id": "47-typed/notUnderstood",
+  "device": "high",
+  "checks": [
+   {
+    "name": "says so and offers others",
+    "ok": true,
+    "detail": {
+     "text": "Did not understand “frobnicate the wibble”. Did you mean one of these?",
+     "tone": "ask",
+     "offers": [
+      "Cut the silent parts",
+      "Add captions",
+      "Add happy music"
+     ]
+    }
+   },
+   {
+    "name": "a half-read order that deletes is asked first",
+    "ok": true,
+    "detail": {
+     "text": "Not sure what is meant by “delete the frobnicated second clip”.",
+     "tone": "ask",
+     "offers": [
+      "Do it. Result: Deleted the second clip",
+      "Delete this clip",
+      "Delete the last clip"
+     ]
+    }
+   },
+   {
+    "name": "says what it cannot do",
+    "ok": true,
+    "detail": {
+     "text": "Epic Cut cannot take things out of the picture. You can cut the edge off or cover the spot with a sticker.",
+     "tone": "no",
+     "offers": [
+      "Crop the top by 10%",
+      "Crop the bottom by 10%",
+      "Add a square sticker"
+     ]
+    }
+   },
+   {
+    "name": "says why not",
+    "ok": true,
+    "detail": {
+     "text": "There are only 3 clips.",
+     "tone": "no",
+     "offers": []
+    }
+   },
+   {
+    "name": "and nothing was changed",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 80.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 9.737
+ },
+ {
+  "id": "47-typed/noise",
+  "device": "high",
+  "checks": [
+   {
+    "name": "one noisy part is shown",
+    "ok": true,
+    "detail": [
+     "5 s to 8 s"
+    ]
+   },
+   {
+    "name": "about the three seconds go",
+    "ok": true,
+    "detail": [
+     {
+      "id": "cmy3ih53l2h7anc",
+      "start": 0,
+      "dur": 5,
+      "speed": 1,
+      "muted": false,
+      "reverse": false,
+      "still": false,
+      "sat": 0,
+      "exp": 0,
+      "filter": "",
+      "effect": "",
+      "fit": "contain",
+      "vol": 1,
+      "keys": ""
+     },
+     {
+      "id": "cmy3ih7mp3vmb3",
+      "start": 5,
+      "dur": 5,
+      "speed": 1,
+      "muted": false,
+      "reverse": false,
+      "still": false,
+      "sat": 0,
+      "exp": 0,
+      "filter": "",
+      "effect": "",
+      "fit": "contain",
+      "vol": 1,
+      "keys": ""
+     }
+    ]
+   },
+   {
+    "name": "at the right place",
+    "ok": true,
+    "detail": [
+     {
+      "id": "cmy3ih53l2h7anc",
+      "start": 0,
+      "dur": 5,
+      "speed": 1,
+      "muted": false,
+      "reverse": false,
+      "still": false,
+      "sat": 0,
+      "exp": 0,
+      "filter": "",
+      "effect": "",
+      "fit": "contain",
+      "vol": 1,
+      "keys": ""
+     },
+     {
+      "id": "cmy3ih7mp3vmb3",
+      "start": 5,
+      "dur": 5,
+      "speed": 1,
+      "muted": false,
+      "reverse": false,
+      "still": false,
+      "sat": 0,
+      "exp": 0,
+      "filter": "",
+      "effect": "",
+      "fit": "contain",
+      "vol": 1,
+      "keys": ""
+     }
+    ]
+   }
+  ],
+  "measures": {
+   "cut": 3
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 240.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 10.254
+ },
+ {
+  "id": "47-typed/quick",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a letter never holds up the page",
+    "ok": true,
+    "detail": {
+     "middle": 9,
+     "worst": 33.60000000009313
+    }
+   }
+  ],
+  "measures": {
+   "letterMs": 9,
+   "worstLetterMs": 33.6
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 63.3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 8.978
+ },
+ {
+  "id": "47-typed/stops",
+  "device": "high",
+  "checks": [
+   {
+    "name": "Stop ends it and nothing after it is done",
+    "ok": true,
+    "detail": {
+     "text": "Stopped. Nothing was changed.",
+     "tone": "done",
+     "offers": []
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 65.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 9.434
+ },
+ {
+  "id": "60-sound/levelsAndFades",
+  "device": "high",
+  "checks": [
+   {
+    "name": "fades up, holds, fades down",
+    "ok": true,
+    "detail": [
+     0.0107,
+     0.0459,
+     0.0882,
+     0.0883,
+     0.0423,
+     0.0028
+    ]
+   },
+   {
+    "name": "volume keyframes work",
+    "ok": true,
+    "detail": [
+     0.009572471104074156,
+     0.04485600663959624,
+     0.08827350206512152
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 64.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 7.054
+ },
+ {
+  "id": "60-sound/pitchAndSpeed",
+  "device": "high",
+  "checks": [
+   {
+    "name": "normal",
+    "ok": true,
+    "detail": {
+     "f": 440,
+     "rms": 0.0883512843272552
+    }
+   },
+   {
+    "name": "2x keeps pitch",
+    "ok": true,
+    "detail": {
+     "f": 440,
+     "rms": 0.08832288649335018
+    }
+   },
+   {
+    "name": "half keeps pitch",
+    "ok": true,
+    "detail": {
+     "f": 440,
+     "rms": 0.08822529281073296
+    }
+   },
+   {
+    "name": "2x without",
+    "ok": true,
+    "detail": {
+     "f": 880,
+     "rms": 0.08832545558388277
+    }
+   },
+   {
+    "name": "deep",
+    "ok": true,
+    "detail": {
+     "f": 324,
+     "rms": 0.08835271155346731
+    }
+   },
+   {
+    "name": "high",
+    "ok": true,
+    "detail": {
+     "f": 640,
+     "rms": 0.08832425709600014
+    }
+   },
+   {
+    "name": "backwards",
+    "ok": true,
+    "detail": {
+     "f": 440,
+     "rms": 0.0883505717108802
+    }
+   },
+   {
+    "name": "10x keeps pitch",
+    "ok": true,
+    "detail": {
+     "f": 440,
+     "rms": 0.08832653475188484
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 64,
+   "decode": 16
+  },
+  "console": [],
+  "seconds": 19.763
+ },
+ {
+  "id": "60-sound/voices",
+  "device": "high",
+  "checks": [
+   {
+    "name": "all voices sound and never clip",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "plainRms": 0.29147264371752907
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 147.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 12.302
+ },
+ {
+  "id": "60-sound/cutsDoNotClick",
+  "device": "high",
+  "checks": [
+   {
+    "name": "no jump at the cuts",
+    "ok": true,
+    "detail": 0.007228755857795477
+   },
+   {
+    "name": "sound does not dip where a clip was only split",
+    "ok": true,
+    "detail": 0.9876808442513773
+   }
+  ],
+  "measures": {
+   "dipAtSplit": 0.99
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 63,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.331
+ },
+ {
+  "id": "60-sound/surroundSpeech",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the centre channel is heard",
+    "ok": true,
+    "detail": [
+     0.16087595063918633,
+     0.16087595063918633
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 211.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.181
+ },
+ {
+  "id": "60-sound/sameFileManyTracks",
+  "device": "high",
+  "checks": [
+   {
+    "name": "ten overlapping clips of one file are all heard",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "loudness4": 3.99,
+   "loudness8": 8,
+   "loudness10": 10
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 66.6,
+   "decode": 41
+  },
+  "console": [],
+  "seconds": 13.973
+ },
+ {
+  "id": "60-sound/beatsAndWaveform",
+  "device": "high",
+  "checks": [
+   {
+    "name": "waveform has 50 points a second",
+    "ok": true,
+    "detail": 1000
+   },
+   {
+    "name": "finds 120 beats a minute",
+    "ok": true,
+    "detail": 120
+   },
+   {
+    "name": "beats land within 40 ms",
+    "ok": true,
+    "detail": [
+     0,
+     0.5,
+     1,
+     1.5,
+     2,
+     2.5,
+     3,
+     3.5,
+     4,
+     4.5,
+     5,
+     5.5
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 213.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.476
+ },
+ {
+  "id": "60-sound/waveformOfVideo",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a video with sound gets a waveform",
+    "ok": true,
+    "detail": {
+     "n": 400,
+     "loud": 127,
+     "quiet": 0
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 77.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.266
+ },
+ {
+  "id": "60-sound/silence",
+  "device": "high",
+  "checks": [
+   {
+    "name": "takes out the silent seconds",
+    "ok": true,
+    "detail": {
+     "saved": 3.4399999999999995,
+     "n": 4
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 74.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.217
+ },
+ {
+  "id": "60-sound/soundWithoutWorkerDecoder",
+  "device": "high",
+  "checks": [
+   {
+    "name": "not needed on this profile",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 2.711
+ },
+ {
+  "id": "90-live/wholeWay",
+  "device": "high",
+  "checks": [
+   {
+    "name": "edited while it still records",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "live: the right person",
+    "ok": true,
+    "detail": 0.9447194719471947
+   },
+   {
+    "name": "live: in time",
+    "ok": false,
+    "detail": "1 of 2"
+   },
+   {
+    "name": "live: no short shot",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the programme shows what the switches say",
+    "ok": false,
+    "detail": 0.8896210873146623
+   },
+   {
+    "name": "found the sound of most shots",
+    "ok": true,
+    "detail": "48 of 22"
+   },
+   {
+    "name": "picture and sound together",
+    "ok": false,
+    "detail": 32.250000000004775
+   },
+   {
+    "name": "the right person",
+    "ok": true,
+    "detail": 0.9649122807017544
+   },
+   {
+    "name": "nothing twice",
+    "ok": true,
+    "detail": 0.00011672099885373655
+   },
+   {
+    "name": "nothing lost",
+    "ok": false,
+    "detail": 4
+   },
+   {
+    "name": "the recording is no longer marked as cut off",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {
+   "firstEditAt": 122.82019999999996,
+   "live": "{\"person\":0.9447194719471947,\"wide\":0,\"changes\":2,\"inTime\":1,\"off\":\"-3641 0\",\"cuts\":4,\"clean\":2,\"short\":0}",
+   "programme": "{\"behind\":2.9794499999999573,\"most\":4.647849999999977,\"sameAsLog\":0.8896210873146623}",
+   "finishMs": 3047,
+   "said": "Your first cut | 2 min | 22 shots are on the timeline. Every one can be moved, shortened or taken out, with its sound. To show another camera, choose a shot and pick one under Camera. | Add captions | Make an intro | Open the timeline",
+   "files": "cam1-Person_1 001.mp4 23.0, cam2-Person_2 001.mp4 23.0, wide3 001.mp4 23.0, mic4-Person_1 001.m4a 23.0, mic5-Person_2 001.m4a 23.0, cam1-Person_1 002.mp4 23.0, cam2-Person_2 002.mp4 23.0, wide3 002.mp4 23.0, mic4-Person_1 002.m4a 16.5, mic5-Person_2 002.m4a 16.5, cam1-Person_1 003.mp4 23.0, cam2-Person_2 003.mp4 23.0, wide3 003.mp4 23.0, mic4-Person_1 003.m4a 23.0, mic5-Person_2 003.m4a 23.0, cam1-Person_1 004.mp4 23.0, cam2-Person_2 004.mp4 23.0, wide3 004.mp4 23.0, mic4-Person_1 004.m4a 23.0, mic5-Person_2 004.m4a 23.0, cam1-Person_1 005.mp4 23.0, cam2-Person_2 005.mp4 23.0, wide3 005.mp4 23.0, mic4-Person_1 005.m4a 23.0, mic5-Person_2 005.m4a 23.0, cam1-Person_1 006.mp4 23.0, cam2-Person_2 006.mp4 23.0, wide3 006.mp4 23.0, mic4-Person_1 006.m4a 23.0, mic5-Person_2 006.m4a 23.0, cam1-Person_1 007.mp4 16.3, cam2-Person_2 007.mp4 16.3, wide3 007.mp4 16.2, mic4-Person_1 007.m4a 16.3, mic5-Person_2 007.m4a 16.3",
+   "tracks": "[[\"main\",22],[\"audio\",36],[\"audio\",36]]",
+   "pageStoodStill": "[[97.94,310],[114.2,274],[126.33,269],[65.67,255],[109.48,255],[118.78,251],[146.18,249],[145.46,244],[69.89,241],[152.32,233],[129.35,231],[98.69,211]]",
+   "farShots": "[[29.081203278756227,7.518796721243788,0,2.15625,[]],[70.37973344199771,2.260266558002286,0,12.71875,[]],[99.87999999999995,2.019999999999996,1,14.03125,[[\"mic-asha.wav\",142.29625,0.8658320611192102],[\"mic-asha.wav\",142.29625,0.7095966676000398],[\"mic-ravi.wav\",142.29524999999998,0.9097732237872258],[\"mic-ravi.wav\",142.2945,0.7275588155883689]]]]",
+   "pictureToSoundMs": "-2 -2 0 1 1 1 2 2 3 5 6 7 8 8 15 18 24 25 25 25 26 26 27 28 32 35 36 38 38 41 43 43 43 45 63 65 66 66 70 71 72 73 73 74 263 264 265 265",
+   "rightPerson": 0.9649122807017544,
+   "twiceSeconds": 0.00011672099885373655,
+   "missing": "4 of 43: 65 68 69 71"
+  },
+  "state": "FAIL",
+  "tier": {
+   "tier": "low",
+   "draw": 64.5,
+   "decode": 28
+  },
+  "console": [
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  "seconds": 154.475
+ },
+ {
+  "id": "90-live/byHand",
+  "device": "high",
+  "checks": [
+   {
+    "name": "says who chose",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "on until handed back",
+    "ok": true,
+    "detail": "4.8 to 16.8, tapped at 4.8, back at 16.8"
+   },
+   {
+    "name": "the project keeps the camera",
+    "ok": false,
+    "detail": ""
+   }
+  ],
+  "measures": {
+   "behindLife": 4.499399902343749,
+   "switches": "0 camera:2, 4.8 camera:2 hand, 16.8 camera:1",
+   "inProject": "[[11.3,13.9,\"camera:2\"],[14.3,16.5,\"camera:2\"],[\"image\",28.776266897418992,0.09835345072707469]]"
+  },
+  "state": "FAIL",
+  "tier": {
+   "tier": "low",
+   "draw": 81.5,
+   "decode": 0
+  },
+  "console": [
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  "seconds": 55.99
+ },
+ {
+  "id": "90-live/closedTab",
+  "device": "high",
+  "checks": [],
+  "measures": {
+   "recorded": 51.223599999999976,
+   "onTheDisk": "wide3 003.mp4 5397 | wide3 002.mp4 155316 | wide3 001.mp4 167776 | switches.json 181 [{\"t\":0,\"source\":\"camera:2\"},{\"t\":2,\"source\":\"camera:0\"},{\"t | switches.bak.json 181 [{\"t\":0,\"source\":\"camera:2\"},{\"t\":2,\"source\":\"camera:0\"},{\"t | mic5-Person_2 003.m4a 21278 | mic5-Person_2 002.m4a 382133 | mic5-Person_2 001.m4a 578855 | mic4-Person_1 003.m4a 21679 | mic4-Person_1 002.m4a 381933 | mic4-Person_1 001.m4a 578747 | cam2-Person_2 003.mp4 5415 | cam2-Person_2 002.mp4 153840 | cam2-Person_2 001.mp4 167892 | cam1-Person_1 003.mp4 5405 | cam1-Person_1 002.mp4 153641 | cam1-Person_1 001.mp4 166899 | about.json 718 {\"id\":\"my3io3mh\",\"at\":1798234965593,\"seats\":[{\"source\":\"came | about.bak.json 718 {\"id\":\"my3io3mh\",\"at\":1798234965593,\"seats\":[{\"source\":\"came locks epic-project-pmy3io3ja26ykg able true Live 12/25/2026\nSaved on this device\nExport\n0:00\n\nSplit\nCaptions\nFilters\nAdjust\nFormat\nEffects\nText\nAudio\nTransitions\nStickers\nOverlay\nType to edit\n3D space\nTemplates\nMute clips\nMarker\nHide, lock\nEdit clip\nProject"
+  },
+  "state": "FAIL",
+  "why": "Waiting failed: 10000ms exceeded: () => document.querySelector('.live-back')",
+  "tier": null,
+  "console": [],
+  "seconds": 243.992
+ },
+ {
+  "id": "90-live/ownDevices",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "needs EPIC_ARGS, see above",
+  "tier": null,
+  "console": [],
+  "seconds": 2.455
+ }
+]
