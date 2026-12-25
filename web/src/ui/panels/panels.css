@@ -79,3 +79,4 @@ input.px-word { border: 0; max-width: 100%; background: var(--bg); box-shadow: 0
 .px-tabs { grid-area: tabs; display: flex; flex-direction: column; gap: 2px; padding: 6px; overflow-y: auto; scrollbar-width: none; border-inline-start: 1px solid var(--line); }
 .px-tabs button { flex: none; display: grid; justify-items: center; gap: 4px; padding: 8px 0 7px; border-radius: 10px; color: var(--dim); font-size: 11px; line-height: 13px; } .px-tabs button:hover { background: var(--raised); color: var(--ink); } .px-tabs button.on { background: var(--raised); color: var(--ink); }
 @media (max-height: 760px) { .px-tabs button { padding: 5px 0 4px; gap: 2px; } }
+.px-two > * { flex: 1 1 0; min-width: 0; justify-content: center; padding-inline: 8px; }

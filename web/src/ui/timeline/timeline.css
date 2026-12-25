@@ -49,4 +49,4 @@
 .proj-sheet { height: auto; min-height: 0; } .proj-sheet .sheet-body > button { display: flex; align-items: center; gap: 14px; width: 100%; height: 50px; font-size: 16px; font-weight: 500; text-align: start; } .proj-sheet .bad { color: var(--bad); } .proj-sheet .px-in { width: 100%; margin-bottom: 8px; }
 
 .tbar-ways .menu-open { width: 34px; min-width: 34px; height: 32px; } .tbar-ways .menu-list { min-width: 300px; } .tbar-ways [aria-current=true] small { color: var(--hot-2); }
-.tbar { position: relative; z-index: 5; } .time:has(.tbar .menu-list), .tbar:has(.menu-list) { overflow: visible; }
+.tbar { position: relative; z-index: 5; } .time:has(.tbar .menu-list), .tbar:has(.menu-list) { overflow: visible; } .tbar:has(.menu-list) { z-index: 8; } .desk .time:has(.tbar .menu-list) .dock-add { clip-path: inset(0 8px 0 0); }

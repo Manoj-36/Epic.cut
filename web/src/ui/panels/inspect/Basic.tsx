@@ -24,8 +24,8 @@ export const Basic = ({ c }: { c: Clip }) => {
     <>
       <Cameras c={c} />
       <KeyBar c={c} />
-      {media(c) && <div className="px-line"><Chips items={[{ id: 'contain', name: 'Fit' }, { id: 'cover', name: 'Fill' }]} value={c.fit} onChange={(v) => once((q) => { q.fit = v; }, media)} /><span className="grow" /><Btn icon="crop" on={cropping || cropped} onClick={() => set({ mode: cropping ? 'none' : 'crop' })}>{cropping ? 'Done' : 'Crop'}</Btn></div>}
-      {media(c) && <div className="px-line"><Btn icon="zoomIn" onClick={() => startDetail(c)}>Close-up</Btn></div>}
+      {media(c) && <div className="px-line"><Chips items={[{ id: 'contain', name: 'Fit' }, { id: 'cover', name: 'Fill' }]} value={c.fit} onChange={(v) => once((q) => { q.fit = v; }, media)} /></div>}
+      {media(c) && <div className="px-line px-two"><Btn icon="crop" on={cropping || cropped} onClick={() => set({ mode: cropping ? 'none' : 'crop' })}>{cropping ? 'Done' : 'Crop'}</Btn><Btn icon="zoomIn" onClick={() => startDetail(c)}>Close-up</Btn></div>}
       {shape && <Swatch label="Colour" value={c.sticker!.split(':')[nth] ?? '#ffffff'} onChange={(v) => change((q) => { const s = q.sticker!.split(':'); s[s[0] === 'draw' ? 1 : 2] = v; q.sticker = s.join(':'); }, 'shape', (q) => /^(shape|draw):/.test(q.sticker ?? ''))} />}
       <KeySlider c={c} prop="scale" label="Size" min={0.05} max={4} reset={1} />
       <KeySlider c={c} prop="x" label="Left to right" min={-1} max={1} step={0.002} reset={0} />
