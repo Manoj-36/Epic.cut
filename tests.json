@@ -1,0 +1,859 @@
+[
+ {
+  "id": "60-sound/levelsAndFades",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' blob:\".\n\neval@[native code]\n@\n@",
+  "console": [],
+  "seconds": 25.126
+ },
+ {
+  "id": "60-sound/pitchAndSpeed",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' blob:\".\n\neval@[native code]\n@\n@",
+  "console": [],
+  "seconds": 34.19
+ },
+ {
+  "id": "60-sound/voices",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' blob:\".\n\neval@[native code]\n@\n@",
+  "console": [],
+  "seconds": 16.736
+ },
+ {
+  "id": "60-sound/cutsDoNotClick",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' blob:\".\n\neval@[native code]\n@\n@",
+  "console": [],
+  "seconds": 16.107
+ },
+ {
+  "id": "60-sound/surroundSpeech",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' blob:\".\n\neval@[native code]\n@\n@",
+  "console": [],
+  "seconds": 16.044
+ },
+ {
+  "id": "60-sound/sameFileManyTracks",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' blob:\".\n\neval@[native code]\n@\n@",
+  "console": [],
+  "seconds": 16.888
+ },
+ {
+  "id": "60-sound/beatsAndWaveform",
+  "device": "high",
+  "checks": [
+   {
+    "name": "waveform has 50 points a second",
+    "ok": true,
+    "detail": 1000
+   },
+   {
+    "name": "finds 120 beats a minute",
+    "ok": true,
+    "detail": 120
+   },
+   {
+    "name": "beats land within 40 ms",
+    "ok": true,
+    "detail": [
+     0,
+     0.5,
+     1,
+     1.5,
+     2,
+     2.5,
+     3,
+     3.5,
+     4,
+     4.5,
+     5,
+     5.5
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 1.468
+ },
+ {
+  "id": "60-sound/waveformOfVideo",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a video with sound gets a waveform",
+    "ok": true,
+    "detail": {
+     "n": 400,
+     "loud": 127,
+     "quiet": 0
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 19.044
+ },
+ {
+  "id": "60-sound/silence",
+  "device": "high",
+  "checks": [
+   {
+    "name": "takes out the silent seconds",
+    "ok": true,
+    "detail": {
+     "saved": 3.4399999999999995,
+     "n": 4
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 17.846
+ },
+ {
+  "id": "60-sound/soundWithoutWorkerDecoder",
+  "device": "high",
+  "checks": [
+   {
+    "name": "not needed on this profile",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 0.832
+ },
+ {
+  "id": "80-export/mp4",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Buffer has no frame\n@http://127.0.0.1:5290/assets/index-CxjAhyQ8.js:16:17266",
+  "console": [],
+  "seconds": 16.198
+ },
+ {
+  "id": "80-export/toDisk",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Buffer has no frame\n@http://127.0.0.1:5290/assets/index-CxjAhyQ8.js:16:17266",
+  "console": [],
+  "seconds": 17.402
+ },
+ {
+  "id": "80-export/webm",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Buffer has no frame\n@http://127.0.0.1:5290/assets/index-CxjAhyQ8.js:16:17266",
+  "console": [],
+  "seconds": 16.525
+ },
+ {
+  "id": "80-export/wav",
+  "device": "high",
+  "checks": [
+   {
+    "name": "3 s of 48 kHz stereo",
+    "ok": true,
+    "detail": {
+     "streams": [
+      {
+       "codec_name": "pcm_s16le",
+       "codec_type": "audio",
+       "sample_rate": "48000",
+       "channels": 2,
+       "avg_frame_rate": "0/0",
+       "duration": "3.000000",
+       "nb_read_frames": "36"
+      }
+     ],
+     "format": {
+      "format_name": "wav",
+      "duration": "3.000000",
+      "size": "576044"
+     }
+    }
+   },
+   {
+    "name": "it is not silent",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 16.116
+ },
+ {
+  "id": "80-export/syncA",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Buffer has no frame\n@http://127.0.0.1:5290/assets/index-CxjAhyQ8.js:16:17266",
+  "console": [],
+  "seconds": 17.661
+ },
+ {
+  "id": "80-export/syncB",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Buffer has no frame\n@http://127.0.0.1:5290/assets/index-CxjAhyQ8.js:16:17266",
+  "console": [],
+  "seconds": 16.405
+ },
+ {
+  "id": "80-export/syncCurve",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Buffer has no frame\n@http://127.0.0.1:5290/assets/index-CxjAhyQ8.js:16:17266",
+  "console": [],
+  "seconds": 33.553
+ },
+ {
+  "id": "80-export/syncBackwards",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Buffer has no frame\n@http://127.0.0.1:5290/assets/index-CxjAhyQ8.js:16:17266",
+  "console": [],
+  "seconds": 17.108
+ },
+ {
+  "id": "80-export/syncAcrossCuts",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Buffer has no frame\n@http://127.0.0.1:5290/assets/index-CxjAhyQ8.js:16:17266",
+  "console": [],
+  "seconds": 36.822
+ },
+ {
+  "id": "80-export/lateTracks",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Buffer has no frame\n@http://127.0.0.1:5290/assets/index-CxjAhyQ8.js:16:17266",
+  "console": [],
+  "seconds": 16.598
+ },
+ {
+  "id": "80-export/higherFrameRate",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Buffer has no frame\n@http://127.0.0.1:5290/assets/index-CxjAhyQ8.js:16:17266",
+  "console": [],
+  "seconds": 17.249
+ },
+ {
+  "id": "80-export/range",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Buffer has no frame\n@http://127.0.0.1:5290/assets/index-CxjAhyQ8.js:16:17266",
+  "console": [],
+  "seconds": 33.877
+ },
+ {
+  "id": "80-export/portraitWithEverything",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Buffer has no frame\n@http://127.0.0.1:5290/assets/index-CxjAhyQ8.js:16:17266",
+  "console": [],
+  "seconds": 66.924
+ },
+ {
+  "id": "80-export/rightAfterImport",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Buffer has no frame\n@http://127.0.0.1:5290/assets/index-CxjAhyQ8.js:16:17266",
+  "console": [],
+  "seconds": 1.802
+ },
+ {
+  "id": "80-export/longFileKeepsSound",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Buffer has no frame\n@http://127.0.0.1:5290/assets/index-CxjAhyQ8.js:16:17266",
+  "console": [],
+  "seconds": 33.903
+ },
+ {
+  "id": "80-export/cancelMid",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "looking into the workers: not on a virtual phone",
+  "console": [],
+  "seconds": 0.989
+ },
+ {
+  "id": "80-export/cancelEarly",
+  "device": "high",
+  "checks": [
+   {
+    "name": "answers, so the dialog can close",
+    "ok": true,
+    "detail": "cancelled"
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 0.979
+ },
+ {
+  "id": "80-export/workerDies",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "looking into the workers: not on a virtual phone",
+  "console": [],
+  "seconds": 0.909
+ },
+ {
+  "id": "80-export/twiceInARow",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Buffer has no frame\n@http://127.0.0.1:5290/assets/index-CxjAhyQ8.js:16:17266",
+  "console": [],
+  "seconds": 14.055
+ },
+ {
+  "id": "81-export-sheet/stopsReachTheFile",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "b_gravel.mp4 is not among the clips that may be public",
+  "console": [],
+  "seconds": 16.454
+ },
+ {
+  "id": "81-export-sheet/startsAtOnce",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 0.71
+ },
+ {
+  "id": "81-export-sheet/onlyWhatTheDeviceCan",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "b_gravel.mp4 is not among the clips that may be public",
+  "console": [],
+  "seconds": 0.689
+ },
+ {
+  "id": "85-template/fromHome",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' blob:\".\n\neval@[native code]\n@\n@\n@\n@\nPromise@[native code]\n_execute@\nevaluateJavaScriptFunction@",
+  "console": [],
+  "seconds": 2.035
+ },
+ {
+  "id": "85-template/fill",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' blob:\".\n\neval@[native code]\n@\n@\n@\n@\nPromise@[native code]\n_execute@\nevaluateJavaScriptFunction@",
+  "console": [],
+  "seconds": 1.979
+ },
+ {
+  "id": "85-template/stopAndErrors",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' blob:\".\n\neval@[native code]\n@\n@\n@\n@\nPromise@[native code]\n_execute@\nevaluateJavaScriptFunction@",
+  "console": [],
+  "seconds": 2.517
+ },
+ {
+  "id": "85-template/ownVideoStays",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' blob:\".\n\neval@[native code]\n@\n@\n@\n@\nPromise@[native code]\n_execute@\nevaluateJavaScriptFunction@",
+  "console": [],
+  "seconds": 4.646
+ },
+ {
+  "id": "85-template/links",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' blob:\".\n\neval@[native code]\n@\n@\n@\n@\nPromise@[native code]\n_execute@\nevaluateJavaScriptFunction@",
+  "console": [],
+  "seconds": 1.381
+ },
+ {
+  "id": "85-template/reloadWhileAway",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' blob:\".\n\neval@[native code]\n@\n@\n@\n@\nPromise@[native code]\n_execute@\nevaluateJavaScriptFunction@",
+  "console": [],
+  "seconds": 1.359
+ },
+ {
+  "id": "85-template/shared",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited 170 s for () => document.querySelector('.fx-work, .fx-found')",
+  "console": [],
+  "seconds": 172.525
+ },
+ {
+  "id": "95-screen/firstScreen",
+  "device": "high",
+  "checks": [
+   {
+    "name": "opens on the project list",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' blob:\".\n\neval@[native code]\n@\n@\n@\n@\nPromise@[native code]\n_execute@\nevaluateJavaScriptFunction@",
+  "console": [],
+  "seconds": 1.183
+ },
+ {
+  "id": "95-screen/everythingHasAName",
+  "device": "high",
+  "checks": [
+   {
+    "name": "every control on the first editor screen has a name",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 1.436
+ },
+ {
+  "id": "95-screen/touchTargets",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "touch screens only",
+  "console": [],
+  "seconds": 0.666
+ },
+ {
+  "id": "95-screen/playButton",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' blob:\".\n\neval@[native code]\n@\n@\n@\n@\nPromise@[native code]\n_execute@\nevaluateJavaScriptFunction@",
+  "console": [],
+  "seconds": 1.229
+ },
+ {
+  "id": "95-screen/undoRedoButtons",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' blob:\".\n\neval@[native code]\n@\n@\n@\n@\nPromise@[native code]\n_execute@\nevaluateJavaScriptFunction@",
+  "console": [],
+  "seconds": 1.433
+ },
+ {
+  "id": "95-screen/splitButton",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' blob:\".\n\neval@[native code]\n@\n@\n@\n@\nPromise@[native code]\n_execute@\nevaluateJavaScriptFunction@",
+  "console": [],
+  "seconds": 1.56
+ },
+ {
+  "id": "95-screen/deleteButton",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' blob:\".\n\neval@[native code]\n@\n@\n@\n@\nPromise@[native code]\n_execute@\nevaluateJavaScriptFunction@",
+  "console": [],
+  "seconds": 1.405
+ },
+ {
+  "id": "95-screen/tapSelects",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' blob:\".\n\neval@[native code]\n@\n@\n@\n@\nPromise@[native code]\n_execute@\nevaluateJavaScriptFunction@",
+  "console": [],
+  "seconds": 1.275
+ },
+ {
+  "id": "95-screen/nothingSelectedTools",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' blob:\".\n\neval@[native code]\n@\n@\n@\n@\nPromise@[native code]\n_execute@\nevaluateJavaScriptFunction@",
+  "console": [],
+  "seconds": 1.573
+ },
+ {
+  "id": "95-screen/dragTimelineScrubs",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' blob:\".\n\neval@[native code]\n@\n@\n@\n@\nPromise@[native code]\n_execute@\nevaluateJavaScriptFunction@",
+  "console": [],
+  "seconds": 1.396
+ },
+ {
+  "id": "95-screen/pinchZooms",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "touch screens only",
+  "console": [],
+  "seconds": 0.778
+ },
+ {
+  "id": "95-screen/dragEdgeTrims",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' blob:\".\n\neval@[native code]\n@\n@\n@\n@\nPromise@[native code]\n_execute@\nevaluateJavaScriptFunction@",
+  "console": [],
+  "seconds": 1.373
+ },
+ {
+  "id": "95-screen/holdAndDragReorders",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' blob:\".\n\neval@[native code]\n@\n@\n@\n@\nPromise@[native code]\n_execute@\nevaluateJavaScriptFunction@",
+  "console": [],
+  "seconds": 18.153
+ },
+ {
+  "id": "95-screen/panelsOpen",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' blob:\".\n\neval@[native code]\n@\n@\n@\n@\nPromise@[native code]\n_execute@\nevaluateJavaScriptFunction@",
+  "console": [],
+  "seconds": 1.812
+ },
+ {
+  "id": "95-screen/addTextByTapping",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' blob:\".\n\neval@[native code]\n@\n@\n@\n@\nPromise@[native code]\n_execute@\nevaluateJavaScriptFunction@",
+  "console": [],
+  "seconds": 18.075
+ },
+ {
+  "id": "95-screen/speedSlider",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' blob:\".\n\neval@[native code]\n@\n@\n@\n@\nPromise@[native code]\n_execute@\nevaluateJavaScriptFunction@",
+  "console": [],
+  "seconds": 1.963
+ },
+ {
+  "id": "95-screen/exportDialog",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' blob:\".\n\neval@[native code]\n@\n@\n@\n@\nPromise@[native code]\n_execute@\nevaluateJavaScriptFunction@",
+  "console": [],
+  "seconds": 1.333
+ },
+ {
+  "id": "95-screen/keyboard",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "the ArrowRight key: not on a virtual phone",
+  "console": [],
+  "seconds": 1.26
+ },
+ {
+  "id": "95-screen/keepsWorkAfterReload",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited 20 s for () => document.querySelector('.pstate .sr')?.textContent === 'Saved on this device'",
+  "console": [],
+  "seconds": 21.002
+ },
+ {
+  "id": "95-screen/sideways",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones only",
+  "console": [],
+  "seconds": 0.996
+ },
+ {
+  "id": "95-screen/timelineStaysLight",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' blob:\".\n\neval@[native code]\n@\n@\n@\n@\nPromise@[native code]\n_execute@\nevaluateJavaScriptFunction@",
+  "console": [],
+  "seconds": 2.104
+ },
+ {
+  "id": "97-walk/addedIsSeen",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' blob:\".\n\neval@[native code]\n@\n@\n@\n@\nPromise@[native code]\n_execute@\nevaluateJavaScriptFunction@",
+  "console": [],
+  "seconds": 4.137
+ },
+ {
+  "id": "97-walk/edgeUnderCutButton",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the chosen clip got shorter by what was dragged",
+    "ok": true,
+    "detail": [
+     [
+      3,
+      2,
+      3
+     ],
+     1
+    ]
+   },
+   {
+    "name": "one step to undo",
+    "ok": true,
+    "detail": [
+     [
+      3,
+      2,
+      3
+     ],
+     1
+    ]
+   },
+   {
+    "name": "a click on the button opens the transitions",
+    "ok": true,
+    "detail": "transitions"
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 2.776
+ },
+ {
+  "id": "97-walk/sidewaysBar",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones only",
+  "console": [],
+  "seconds": 0.76
+ },
+ {
+  "id": "97-walk/leavingClosesThePanel",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones only",
+  "console": [],
+  "seconds": 0.812
+ },
+ {
+  "id": "97-walk/noRoomLeft",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Cannot read properties of null (reading 'send')",
+  "console": [],
+  "seconds": 0.831
+ },
+ {
+  "id": "98-places/tools",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones only",
+  "console": [],
+  "seconds": 0.725
+ },
+ {
+  "id": "98-places/cornersAreFree",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones only",
+  "console": [],
+  "seconds": 0.721
+ },
+ {
+  "id": "98-places/handlesJoin",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones only",
+  "console": [],
+  "seconds": 0.817
+ },
+ {
+  "id": "98-places/layers",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones only",
+  "console": [],
+  "seconds": 0.755
+ },
+ {
+  "id": "98-places/split",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones only",
+  "console": [],
+  "seconds": 0.708
+ },
+ {
+  "id": "98-places/restAndAdd",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones only",
+  "console": [],
+  "seconds": 0.702
+ },
+ {
+  "id": "98-words/about",
+  "device": "high",
+  "checks": [
+   {
+    "name": "Home names nothing technical",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' blob:\".\n\neval@[native code]\n@\n@\n@\n@\nPromise@[native code]\n_execute@\nevaluateJavaScriptFunction@",
+  "console": [],
+  "seconds": 1.34
+ },
+ {
+  "id": "98-words/tools",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' blob:\".\n\neval@[native code]\n@\n@\n@\n@\nPromise@[native code]\n_execute@\nevaluateJavaScriptFunction@",
+  "console": [],
+  "seconds": 5.834
+ }
+]

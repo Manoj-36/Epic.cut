@@ -1,0 +1,91 @@
+12.8 go 2096 ms slow "http://127.0.0.1:5290/__blank"
+18.3 eval 2471 ms slow "((x) => T.imp(...x))(...[[\"code.mp4\"]])"
+21.4 eval 15083 ms FAILED Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm "(async (a, d, src) => { await T.flush(); const { l, r } = await epic.player.remote.call('mixdown', [a, d]); return (0, eval)(`(${src})`)(l, r, T); })
+38.8 eval 16129 ms slow "((x) => T.imp(...x))(...[[\"code.mp4\"]])"
+55.5 eval 15756 ms FAILED Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm "(async (a, d, src) => { await T.flush(); const { l, r } = await epic.player.remote.call('mixdown', [a, d]); return (0, eval)(`(${src})`)(l, r, T); })
+73.8 eval 14029 ms FAILED Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm "(async (a, d, src) => { await T.flush(); const { l, r } = await epic.player.remote.call('mixdown', [a, d]); return (0, eval)(`(${src})`)(l, r, T); })
+90.5 eval 13825 ms FAILED Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm "(async (a, d, src) => { await T.flush(); const { l, r } = await epic.player.remote.call('mixdown', [a, d]); return (0, eval)(`(${src})`)(l, r, T); })
+106.4 eval 13883 ms FAILED Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm "(async (a, d, src) => { await T.flush(); const { l, r } = await epic.player.remote.call('mixdown', [a, d]); return (0, eval)(`(${src})`)(l, r, T); })
+122.5 eval 14645 ms FAILED Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm "(async (a, d, src) => { await T.flush(); const { l, r } = await epic.player.remote.call('mixdown', [a, d]); return (0, eval)(`(${src})`)(l, r, T); })
+140.3 eval 15480 ms slow "(() => { const f = T.flush; T.flush = () => Promise.race([f(), new Promise((ok) => setTimeout(ok, 2500))]); })(...[])"
+157.0 eval 1510 ms slow "(async (id) => { await new Promise((q) => setTimeout(q, 1500)); const s = epic.get().sound[id]; return { n: s.peaks.length, loud: s.peaks[25], quiet:
+159.4 eval 15055 ms slow "(() => { globalThis.T = tools(); function tools() {\n    const E = window.epic, P = E.player;\n    const file = async (n) => { const r = await fetch(
+178.0 eval 15177 ms FAILED Buffer has no frame
+@http://127.0.0.1:5290/assets/index-CxjAhyQ8.js:16:17266 "(async (p, opt, disk) => {\n    const E = window.epic, job = E.player.export(p ?? E.get().project, opt, disk, (v) => { globalThis.__prog = v; });\n  
+194.7 eval 15834 ms FAILED Buffer has no frame
+@http://127.0.0.1:5290/assets/index-CxjAhyQ8.js:16:17266 "(async (p, opt, disk) => {\n    const E = window.epic, job = E.player.export(p ?? E.get().project, opt, disk, (v) => { globalThis.__prog = v; });\n  
+212.0 eval 15173 ms FAILED Buffer has no frame
+@http://127.0.0.1:5290/assets/index-CxjAhyQ8.js:16:17266 "(async (p, opt, disk) => {\n    const E = window.epic, job = E.player.export(p ?? E.get().project, opt, disk, (v) => { globalThis.__prog = v; });\n  
+228.5 eval 14392 ms slow "(async (p, opt, disk) => {\n    const E = window.epic, job = E.player.export(p ?? E.get().project, opt, disk, (v) => { globalThis.__prog = v; });\n  
+244.6 eval 16425 ms FAILED Buffer has no frame
+@http://127.0.0.1:5290/assets/index-CxjAhyQ8.js:16:17266 "(async (p, opt, disk) => {\n    const E = window.epic, job = E.player.export(p ?? E.get().project, opt, disk, (v) => { globalThis.__prog = v; });\n  
+262.1 eval 15199 ms FAILED Buffer has no frame
+@http://127.0.0.1:5290/assets/index-CxjAhyQ8.js:16:17266 "(async (p, opt, disk) => {\n    const E = window.epic, job = E.player.export(p ?? E.get().project, opt, disk, (v) => { globalThis.__prog = v; });\n  
+278.4 eval 15224 ms slow "(() => { const f = T.flush; T.flush = () => Promise.race([f(), new Promise((ok) => setTimeout(ok, 2500))]); })(...[])"
+294.1 eval 16813 ms FAILED Buffer has no frame
+@http://127.0.0.1:5290/assets/index-CxjAhyQ8.js:16:17266 "(async (p, opt, disk) => {\n    const E = window.epic, job = E.player.export(p ?? E.get().project, opt, disk, (v) => { globalThis.__prog = v; });\n  
+312.2 eval 15781 ms FAILED Buffer has no frame
+@http://127.0.0.1:5290/assets/index-CxjAhyQ8.js:16:17266 "(async (p, opt, disk) => {\n    const E = window.epic, job = E.player.export(p ?? E.get().project, opt, disk, (v) => { globalThis.__prog = v; });\n  
+329.0 eval 16204 ms slow "((x) => T.imp(...x))(...[[\"sync.mp4\"]])"
+345.3 eval 19534 ms FAILED Buffer has no frame
+@http://127.0.0.1:5290/assets/index-CxjAhyQ8.js:16:17266 "(async (p, opt, disk) => {\n    const E = window.epic, job = E.player.export(p ?? E.get().project, opt, disk, (v) => { globalThis.__prog = v; });\n  
+366.4 eval 14991 ms FAILED Buffer has no frame
+@http://127.0.0.1:5290/assets/index-CxjAhyQ8.js:16:17266 "(async (p, opt, disk) => {\n    const E = window.epic, job = E.player.export(p ?? E.get().project, opt, disk, (v) => { globalThis.__prog = v; });\n  
+382.7 eval 16003 ms FAILED Buffer has no frame
+@http://127.0.0.1:5290/assets/index-CxjAhyQ8.js:16:17266 "(async (p, opt, disk) => {\n    const E = window.epic, job = E.player.export(p ?? E.get().project, opt, disk, (v) => { globalThis.__prog = v; });\n  
+399.7 eval 15122 ms slow "(() => { const f = T.flush; T.flush = () => Promise.race([f(), new Promise((ok) => setTimeout(ok, 2500))]); })(...[])"
+415.9 eval 16674 ms FAILED Buffer has no frame
+@http://127.0.0.1:5290/assets/index-CxjAhyQ8.js:16:17266 "(async (p, opt, disk) => {\n    const E = window.epic, job = E.player.export(p ?? E.get().project, opt, disk, (v) => { globalThis.__prog = v; });\n  
+433.5 eval 15078 ms slow "(() => { const f = T.flush; T.flush = () => Promise.race([f(), new Promise((ok) => setTimeout(ok, 2500))]); })(...[])"
+448.6 eval 15989 ms slow "((x) => T.imp(...x))(...[[\"hd.mp4\",\"pic.jpg\",\"gaps.mp4\"]])"
+465.3 eval 34156 ms FAILED Buffer has no frame
+@http://127.0.0.1:5290/assets/index-CxjAhyQ8.js:16:17266 "(async (p, opt, disk) => {\n    const E = window.epic, job = E.player.export(p ?? E.get().project, opt, disk, (v) => { globalThis.__prog = v; });\n  
+500.6 eval 699 ms FAILED Buffer has no frame
+@http://127.0.0.1:5290/assets/index-CxjAhyQ8.js:16:17266 "(async (o) => { const [a] = await epic.importFiles([await T.file('longgop.mp4')]); epic.addAssets([a], 'main', 0); epic.edit((p) => { const c = p.tra
+502.2 eval 16195 ms slow "((x) => T.imp(...x))(...[[\"long.mp4\"]])"
+522.5 eval 12671 ms FAILED Buffer has no frame
+@http://127.0.0.1:5290/assets/index-CxjAhyQ8.js:16:17266 "(async (p, opt, disk) => {\n    const E = window.epic, job = E.player.export(p ?? E.get().project, opt, disk, (v) => { globalThis.__prog = v; });\n  
+539.1 eval 13033 ms FAILED Buffer has no frame
+@http://127.0.0.1:5290/assets/index-CxjAhyQ8.js:16:17266 "(async (p, opt, disk) => {\n    const E = window.epic, job = E.player.export(p ?? E.get().project, opt, disk, (v) => { globalThis.__prog = v; });\n  
+553.1 eval 15255 ms slow "(() => { globalThis.T = tools(); function tools() {\n    const E = window.epic, P = E.player;\n    const file = async (n) => { const r = await fetch(
+568.7 eval 23 ms FAILED no test file b_gravel.mp4: run tests/e2e/make-media.sh
+@
+@
+@ "((x) => T.imp(...x))(...[[\"b_gravel.mp4\"]])"
+570.2 eval 7 ms FAILED no test file b_gravel.mp4: run tests/e2e/make-media.sh
+@
+@
+@ "((x) => T.imp(...x))(...[[\"b_gravel.mp4\"]])"
+572.1 eval 13 ms FAILED Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm "((src, flags, sel, nm, n) => {\n    const name = eval(nm), r = new RegExp(src, flags);\n    const hits = [...document.querySelectorAll(sel)].filter((
+574.1 eval 3 ms FAILED Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm "((src, flags, sel, nm, n) => {\n    const name = eval(nm), r = new RegExp(src, flags);\n    const hits = [...document.querySelectorAll(sel)].filter((
+576.6 eval 11 ms FAILED Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm "((src, flags, sel, nm, n) => {\n    const name = eval(nm), r = new RegExp(src, flags);\n    const hits = [...document.querySelectorAll(sel)].filter((
+581.3 eval 8 ms FAILED Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm "((src, flags, sel, nm, n) => {\n    const name = eval(nm), r = new RegExp(src, flags);\n    const hits = [...document.querySelectorAll(sel)].filter((
+582.7 eval 5 ms FAILED Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm "((src, flags, sel, nm, n) => {\n    const name = eval(nm), r = new RegExp(src, flags);\n    const hits = [...document.querySelectorAll(sel)].filter((
+584.0 eval 6 ms FAILED Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm "((src, flags, sel, nm, n) => {\n    const name = eval(nm), r = new RegExp(src, flags);\n    const hits = [...document.querySelectorAll(sel)].filter((
+586.5 eval 4 ms FAILED JSON.stringify cannot serialize cyclic structures.
+stringify@[native code]
+@ "(() => document.querySelector('.fx-work, .fx-found'))(...[])"
+586.7 eval 40 ms FAILED JSON.stringify cannot serialize cyclic structures.
+stringify@[native code]
+@ "(() => document.querySelector('.fx-work, .fx-found'))(...[])"
+757.7 eval 5 ms FAILED Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm "((src, flags, sel, nm, n) => {\n    const name = eval(nm), r = new RegExp(src, flags);\n    const hits = [...document.querySelectorAll(sel)].filter((
+761.1 eval 10 ms FAILED Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm "((src, flags, sel, nm, n) => {\n    const name = eval(nm), r = new RegExp(src, flags);\n    const hits = [...document.querySelectorAll(sel)].filter((
+762.5 eval 14 ms FAILED Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm "((src, flags, sel, nm, n) => {\n    const name = eval(nm), r = new RegExp(src, flags);\n    const hits = [...document.querySelectorAll(sel)].filter((
+764.1 eval 6 ms FAILED Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm "((src, flags, sel, nm, n) => {\n    const name = eval(nm), r = new RegExp(src, flags);\n    const hits = [...document.querySelectorAll(sel)].filter((
+765.5 eval 4 ms FAILED Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm "((src, flags, sel, nm, n) => {\n    const name = eval(nm), r = new RegExp(src, flags);\n    const hits = [...document.querySelectorAll(sel)].filter((
+766.8 eval 5 ms FAILED Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm "((src, flags, sel, nm, n) => {\n    const name = eval(nm), r = new RegExp(src, flags);\n    const hits = [...document.querySelectorAll(sel)].filter((
+768.3 eval 5 ms FAILED Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm "((s, nm) => { const name = eval(nm); return [...document.querySelectorAll(s)].filter((e) => e.getBoundingClientRect().width > 0).map(name); })(...[\"
+769.7 eval 7 ms FAILED Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm "((src, flags, sel, nm, n) => {\n    const name = eval(nm), r = new RegExp(src, flags);\n    const hits = [...document.querySelectorAll(sel)].filter((
+771.9 eval 5 ms FAILED Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm "((src, flags, sel, nm, n) => {\n    const name = eval(nm), r = new RegExp(src, flags);\n    const hits = [...document.querySelectorAll(sel)].filter((
+772.8 eval 15256 ms slow "(() => { globalThis.T = tools(); function tools() {\n    const E = window.epic, P = E.player;\n    const file = async (n) => { const r = await fetch(
+789.6 eval 7 ms FAILED Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm "((src, flags, sel, nm, n) => {\n    const name = eval(nm), r = new RegExp(src, flags);\n    const hits = [...document.querySelectorAll(sel)].filter((
+791.8 eval 8 ms FAILED Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm "((src, flags, sel, nm, n) => {\n    const name = eval(nm), r = new RegExp(src, flags);\n    const hits = [...document.querySelectorAll(sel)].filter((
+792.8 eval 15601 ms slow "(() => { const f = T.flush; T.flush = () => Promise.race([f(), new Promise((ok) => setTimeout(ok, 2500))]); })(...[])"
+809.9 eval 7 ms FAILED Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm "((src, flags, sel, nm, n) => {\n    const name = eval(nm), r = new RegExp(src, flags);\n    const hits = [...document.querySelectorAll(sel)].filter((
+811.9 eval 5 ms FAILED Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm "((src, flags, sel, nm, n) => {\n    const name = eval(nm), r = new RegExp(src, flags);\n    const hits = [...document.querySelectorAll(sel)].filter((
+813.2 eval 3 ms FAILED Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm "((src, flags, sel, nm, n) => {\n    const name = eval(nm), r = new RegExp(src, flags);\n    const hits = [...document.querySelectorAll(sel)].filter((
+838.6 eval 4 ms FAILED Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm "((src, flags, sel, nm, n) => {\n    const name = eval(nm), r = new RegExp(src, flags);\n    const hits = [...document.querySelectorAll(sel)].filter((
+840.0 eval 2608 ms slow "(() => T.pixels(epic.player.now(), 90, 160).then((d) => [...d]))(...[])"
+842.7 eval 4 ms FAILED Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm "((src, flags, sel, nm, n) => {\n    const name = eval(nm), r = new RegExp(src, flags);\n    const hits = [...document.querySelectorAll(sel)].filter((
+853.7 eval 4 ms FAILED Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm "((src, flags, sel, nm, n) => {\n    const name = eval(nm), r = new RegExp(src, flags);\n    const hits = [...document.querySelectorAll(sel)].filter((
+859.5 eval 12 ms FAILED Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm "((src, flags, sel, nm, n) => {\n    const name = eval(nm), r = new RegExp(src, flags);\n    const hits = [...document.querySelectorAll(sel)].filter((
