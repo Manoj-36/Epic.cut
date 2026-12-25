@@ -103,6 +103,7 @@
 @media (max-width: 860px) {
   /* On a phone the settings hang under the top bar, which stays in reach: its Export button starts. */
   .xback.is-set { inset: calc(var(--sat) + 52px) 0 0; place-items: stretch; background: var(--bg); animation: none; } .xport.is-set { display: block; max-height: none; height: 100%; border-radius: 0; background: var(--bg); box-shadow: none; animation: hang .2s var(--ease); padding-bottom: 0; } @keyframes hang { from { transform: translateY(-14px); opacity: 0; } }
+  .phone .top:has(.menu-list) { position: relative; z-index: 45; }
   .xport.is-set > header, .xport.is-set .xshow, .xport.is-set .xgo { display: none; } .xport.is-set .xside { height: 100%; padding: 0; } .xport.is-set .xopts { max-height: none; padding: 20px 16px calc(28px + var(--sab)); }
 }
 

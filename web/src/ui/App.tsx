@@ -59,7 +59,7 @@ const TopBar = ({ phone }: { phone: boolean }) => {
   return (
     <header className="top">
       <Btn icon={phone ? 'close' : 'home'} title="All projects" onClick={() => { player.pause(); learnFrom(get().project, false); set({ view: 'home', sheet: null }); }} />
-      {phone && <Btn icon="search" title="Find a tool or type an edit" onClick={() => set({ sheet: 'type' })} />}
+      {phone && <Btn icon="search" title="Find a tool or type an edit" onClick={() => set({ sheet: 'type', exportOpen: false })} />}
       <ProjectMenu />
       {!phone && <><Btn icon="undo" title="Undo" disabled={!(can & 1)} onClick={undo} /><Btn icon="redo" title="Redo" disabled={!(can & 2)} onClick={redo} /></>}
       <span className="grow" />
@@ -114,6 +114,7 @@ export const App = () => {
   const fatal = useSyncExternalStore(player.subscribe, () => player.fatal);
   useKeys();
   useEffect(() => { void startStorage(); watchPicking(); }, []);
+  useEffect(() => { if (view === 'home' && exp) set({ exportOpen: false }); }, [view, exp]); // left with the settings open
   if (fatal) return <div className="fatal"><Icon n="info" s={34} /><h1>Epic Cut can't start here</h1><p>{fatal}</p></div>;
   return <>{view === 'home' ? <Home /> : space ? <SpaceWindow /> : phone ? <Phone /> : <Desktop />}{view === 'editor' && <EditSheets />}{exp && <ExportDialog />}<CopyEdit /><Podcast /><Intro /><ImportCard /><Toasts /></>;
 };

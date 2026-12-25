@@ -13,5 +13,5 @@ Deleting (`deleteProject`) only marks the card with the time. The project and it
 
 - Bit rate: `ExportOptions.bitrate` in bits a second goes to the encoder as it is. Without it, `quality` decides (`bitrateFor`), as tests and older callers do. "Recommended" is the stop nearest to `bitrateFor` at normal quality for the size, rate and file type; it follows them until somebody picks another stop.
 - Every stop is asked at `VideoEncoder.isConfigSupported` first (`canEncode`), and what the device refuses is left out.
-- The rate is a target: a still or simple picture may need less, so the file can be smaller than the estimate.
+- The rate is a target: a still or simple picture may need less, so the file can be smaller than the estimate. Measured with Chrome's own H.264 on 3 s of moving gravel at 720P: 5 gave 5.0, 10 gave 9.9, 20 gave 18.2, 50 gave 18.9 (nothing left to improve).
 - HDR is not offered: the engine draws and writes 8-bit SDR pictures.
