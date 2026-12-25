@@ -16,4 +16,16 @@ export default {
     });
     t.measure('ways', r); t.check('at least one way works', typeof r === 'object' && Object.values(r).some((x) => /^2[45]\d,/.test(x)), r);
   },
+  /** Every look at a video begins with small copies of its pictures. A copy that only takes a point here and there flickers on gravel, leaves or hair, and cuts drown in that. */
+  async smallCopies(t) {
+    const r = await t.ev(async () => {
+      const W = 720, H = 1280, S = 48, big = new OffscreenCanvas(W, H), x = big.getContext('2d'), d = x.createImageData(W, H), out = {}; let n = 1; const rnd = () => (n = (n * 16807) % 2147483647) / 2147483647;
+      for (let j = 0; j < H; j += 5) for (let i = 0; i < W; i += 5) { const v = 60 + rnd() * 140; for (let b = 0; b < 5; b++) for (let a = 0; a < 5; a++) { const k = ((j + b) * W + i + a) * 4; d.data[k] = d.data[k + 1] = d.data[k + 2] = v; d.data[k + 3] = 255; } } x.putImageData(d, 0, 0);
+      const grey = new Uint8Array(W * H * 1.5).fill(128); for (let i = 0; i < W * H; i++) grey[i] = 16 + d.data[i * 4] * 0.859; const yuv = new VideoFrame(grey, { format: 'I420', codedWidth: W, codedHeight: H, timestamp: 0 }); // as a decoder hands it over
+      const sd = (c) => { const q = c.getImageData(0, 0, S, S).data; let a = 0, b = 0; for (let i = 0; i < q.length; i += 4) { a += q[i]; b += q[i] * q[i]; } a /= S * S; return +Math.sqrt(b / S / S - a * a).toFixed(1); };
+      for (const [name, src] of [['a canvas', big], ['a picture', await createImageBitmap(big)], ['a drawn video picture', new VideoFrame(big, { timestamp: 0 })], ['a video picture', yuv]]) for (const often of [false, true]) for (const q of ['low', 'medium', 'high']) { const c = new OffscreenCanvas(S, S).getContext('2d', { alpha: false, willReadFrequently: often }); c.imageSmoothingQuality = q; c.drawImage(src, 0, 0, S, S); out[`${name}, ${q}${often ? ', read often' : ''}`] = sd(c); }
+      return out; // the pattern itself has a spread of 40; its true small copy one of about 10
+    });
+    t.measure('spread of the small copy', r); const [a] = await t.ev(() => T.imp('track-thing.mp4')), cuts = await t.ev((a) => epic.player.remote.call('cuts', [a.id, 0, a.duration]), a); t.check('the cut on gravel is found', cuts.length === 1 && Math.abs(cuts[0] - 2.5) < 0.05, cuts);
+  },
 };
