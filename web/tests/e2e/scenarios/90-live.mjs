@@ -6,21 +6,26 @@ import { MEDIA, OUT, skip, sleep } from '../lib.mjs';
 const DIR = path.join(MEDIA, 'podcast'), need = () => { if (!fs.existsSync(path.join(DIR, 'truth.json'))) skip('no test folder: run tests/e2e/make-media.sh'); return JSON.parse(fs.readFileSync(path.join(DIR, 'truth.json'), 'utf8')); };
 const until = (t, f, ms = 60000, ...a) => t.page.waitForFunction(f, { timeout: ms, polling: 250 }, ...a), shot = (t, n) => t.page.screenshot({ path: path.join(OUT, `live-${n}.png`) });
 import { score } from '../../podcast/switch-run.ts';
-const FROM = 20; // second of the made talk at which the recording begins
+const SHORT = Number(process.env.EPIC_SHORT) || 92, FROM = 20; // second of the made talk at which the recording begins
 /** Three cameras and two microphones on one clock. `plug` starts them; they begin at second `from` of the made talk. */
 const plug = (t, truth, stretch) => t.ev(async (devs, from, stretch) => {
   localStorage.setItem('epic-try-live', '1'); localStorage.setItem('epic-live-stretch', String(stretch));
   // Like a real device: everything says when it was taken, also when a busy computer hands it over late.
-  const T = (globalThis.__talk = { t0: 0, now: () => (T.t0 ? (performance.now() - T.t0) / 1000 + from : 0), wav: {} }), c = new OfflineAudioContext(1, 1, 48000), out = {}, cams = [], make = (kind) => { const g = new MediaStreamTrackGenerator({ kind }); return { g, w: g.writable.getWriter() }; };
+  const T = (globalThis.__talk = { t0: 0, now: () => (T.t0 ? (performance.now() - T.t0) / 1000 + from : 0), wav: {} }), c = new OfflineAudioContext(1, 1, 48000), out = {}, cams = [], make = (kind) => { const g = new MediaStreamTrackGenerator({ kind }); return { g }; };
   for (const n of ['mic-asha.wav', 'mic-ravi.wav']) { const b = await c.decodeAudioData(await (await fetch(`/__media/podcast/${n}`)).arrayBuffer()), d = devs.find((x) => x.name === n); T.wav[n] = { x: b.getChannelData(0), rate: b.sampleRate, at: d.at, k: d.k }; out[n] = make('audio'); }
-  for (let i = 0; i < 3; i++) { const v = new OffscreenCanvas(320, 180); cams.push({ v, x: v.getContext('2d'), ...make('video') }); }
-  const N = 960; let heard = Math.floor(performance.now() / 20), seen = Math.floor((performance.now() * 15) / 1000);
-  setInterval(() => {
-    const now = performance.now(), talk = (ms) => (T.t0 && ms >= T.t0 ? (ms - T.t0) / 1000 + from : -1);
-    for (; (heard + 1) * 20 <= now; heard++) for (const [n, o] of Object.entries(out)) { const w = T.wav[n], data = new Float32Array(N), t = talk(heard * 20); for (let i = 0; i < N; i++) { const p = ((t + i / 48000 - w.at) / w.k) * w.rate, j = Math.floor(p); data[i] = t < 0 ? (Math.random() - 0.5) * 0.002 : (w.x[j] ?? 0) * (1 - p + j) + (w.x[j + 1] ?? 0) * (p - j); } void o.w.write(new AudioData({ format: 'f32-planar', sampleRate: 48000, numberOfFrames: N, numberOfChannels: 1, timestamp: heard * 20000, data })).catch(() => {}); }
-    for (; ((seen + 1) * 1000) / 15 <= now; seen++) { const ms = ((seen + 1) * 1000) / 15 /* handed over when it was taken, not a picture later */, t = Math.max(0, talk(ms)), a = Math.floor(t) % 16, b = Math.floor((t % 1) * 16); cams.forEach((k, i) => { k.x.fillStyle = `rgb(${a * 16 + 8},${b * 16 + 8},${40 + i * 80})`; k.x.fillRect(0, 0, 320, 180); void k.w.write(new VideoFrame(k.v, { timestamp: ms * 1000 })).catch(() => {}); }); }
-  }, 10);
-  T.go = () => { T.t0 = performance.now() + 100; };
+  for (let i = 0; i < 3; i++) cams.push(make('video'));
+  // A thread of its own plays the devices, as real ones do not wait for the page either.
+  const play = () => {
+    let out, wavs, cams, t0 = 0, from = 0; const N = 960, clock = () => performance.timeOrigin + performance.now(); let base = 0, heard = 0, seen = 0;
+    self.onmessage = (e) => { const m = e.data; if (m.t0) { t0 = m.t0; return; } ({ out, wavs, from, base } = m); out = out.map((w) => w.getWriter()); cams = m.cams.map((w) => { const v = new OffscreenCanvas(320, 180); return { v, x: v.getContext('2d'), w: w.getWriter() }; }); setInterval(tick, 10); };
+    const tick = () => {
+      const now = clock() - base, talk = (ms) => (t0 && ms + base >= t0 ? (ms + base - t0) / 1000 + from : -1);
+      for (; (heard + 1) * 20 <= now; heard++) out.forEach((o, k) => { const w = wavs[k], data = new Float32Array(N), t = talk(heard * 20); for (let i = 0; i < N; i++) { const p = ((t + i / 48000 - w.at) / w.k) * w.rate, j = Math.floor(p); data[i] = t < 0 ? (Math.random() - 0.5) * 0.002 : (w.x[j] ?? 0) * (1 - p + j) + (w.x[j + 1] ?? 0) * (p - j); } void o.write(new AudioData({ format: 'f32-planar', sampleRate: 48000, numberOfFrames: N, numberOfChannels: 1, timestamp: heard * 20000, data })).catch(() => {}); });
+      for (; ((seen + 1) * 1000) / 15 <= now; seen++) { const ms = ((seen + 1) * 1000) / 15 /* handed over when it was taken, not a picture later */, t = Math.max(0, talk(ms)), a = Math.floor(t) % 16, b = Math.floor((t % 1) * 16); cams.forEach((k, i) => { k.x.fillStyle = `rgb(${a * 16 + 8},${b * 16 + 8},${40 + i * 80})`; k.x.fillRect(0, 0, 320, 180); void k.w.write(new VideoFrame(k.v, { timestamp: ms * 1000 })).catch(() => {}); }); }
+    };
+  };
+  const player = new Worker(URL.createObjectURL(new Blob([`(${play})()`]))), outs = Object.values(out).map((o) => o.g.writable), films = cams.map((k) => k.g.writable); player.postMessage({ out: outs, wavs: Object.values(T.wav), cams: films, from, base: performance.timeOrigin + performance.now() }, [...outs, ...films]);
+  T.go = () => { T.t0 = performance.now() + 100; player.postMessage({ t0: performance.timeOrigin + T.t0 }); };
   const list = [['videoinput', 'Desk camera'], ['videoinput', 'Side camera'], ['videoinput', 'Room camera'], ['audioinput', 'Microphone A'], ['audioinput', 'Microphone B']].map(([kind, label], i) => ({ kind, label, deviceId: `d${i}`, groupId: '' }));
   navigator.mediaDevices.enumerateDevices = async () => list;
   navigator.mediaDevices.getUserMedia = async (o) => { const l = []; if (o.video) l.push(cams[+(o.video.deviceId?.exact.slice(1) ?? 0)].g.clone()); if (o.audio) l.push(Object.values(out)[+(o.audio.deviceId?.exact.slice(1) ?? 3) - 3].g.clone()); return new MediaStream(l); };
@@ -80,7 +85,7 @@ export default {
   }, { open: { editor: false } }),
   /** The tab is gone in the middle: what was recorded is still there, and becomes a cut. */
   closedTab: Object.assign(async (t) => {
-    if (t.d.w < 860) skip('made for laptops'); const truth = need(); await plug(t, truth, 25); await toRecording(t); const begun = await t.ev(() => globalThis.__talk.now()); await until(t, () => globalThis.__talk.now() > 92, 120000); const at = await t.ev(() => globalThis.__talk.now()), w = await switches(t);
+    if (t.d.w < 860) skip('made for laptops'); const truth = need(); await plug(t, truth, 25); await toRecording(t); const begun = await t.ev(() => globalThis.__talk.now()); await until(t, () => globalThis.__talk.now() > SHORT, 120000); const at = await t.ev(() => globalThis.__talk.now()), w = await switches(t);
     const c = await t.page.createCDPSession(); void c.send('Page.crash').catch(() => {}); /* a page that is gone does not answer */ await sleep(1500); const url = t.page.url(); void url;
     t.measure('recorded', at - begun); t.note = 'opened again';
     const page = await t.page.browserContext().newPage(); await page.goto(url); await page.waitForFunction(() => /Podcast/.test(document.body.innerText), { timeout: 60000 }); const press = (r) => page.evaluate((s) => { const b = [...document.querySelectorAll('button')].find((x) => new RegExp(s).test(x.innerText.trim())); b?.click(); return !!b; }, r);

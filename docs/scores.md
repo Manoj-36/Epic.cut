@@ -48,6 +48,7 @@ The rule for every feature: tested on one of the owner's own videos, **90% is th
 | Podcast folder edit: lining up 99 to 100, silences 99, the right person 95.5 to 99.8, short shots 100, length 100, whole sentences 97.6 to 99.6 | **95 and more** | made-up podcasts with a known truth, **not a real one yet** | A folder with two phones and one microphone |
 | Podcast folder edit: clocks that run apart, was 42 to 69 | **99 to 100** | the same, also in hard rooms never used while building; every file's own sound is compared. 42 to 69 is what remains where it cannot be read | Line up two phones that recorded for an hour, listen at the end |
 | Podcast intro: length 100, whole sentences 93 to 99, nothing twice 100, from everywhere 99 to 100, everybody heard 95 to 100, strong moments 93 to 100. Was under 90: four people 82, now **94 to 95**; six minutes 67, now **93**; cameras only 89, now **93.5** (30 to 60 new made-up episodes each) | **93 and more** | made-up podcasts with a known truth ([how](podcast-mode.md)), **not a real one yet** | Make an intro of a talk of your own, listen for half sentences |
+| Podcast live: the camera changes while it records. Right person **99.9**, in time 94 to 96, shots of 2 s or longer 100, clean switches 90 to 96 | **90 and more** | made-up talks of 2 to 4 people, never used while building ([how](podcast-mode.md)); **no real camera or microphone yet** | Two cameras and two microphones on one laptop |
 
 ## No score yet
 
@@ -65,4 +66,5 @@ Works in our own tests, but not scored on his videos. Counts as not done.
 | Typed edits | understands 80 kinds of order | Type "cut the silent parts" |
 | Paste a link | opens Instagram, the person downloads there | |
 | Files kept on the device | tests pass since 23 December, lost on his iPhone before | Close the page, open it an hour later |
-| Podcast live, phone apps, landing page | not on the page yet | |
+| Podcast live with microphones that even out the loudness themselves | right person **41**: the sound does not tell who talks; the cameras have to be tapped | Turn automatic gain off at the microphone |
+| Phone apps, landing page | not on the page yet | |
