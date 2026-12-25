@@ -57,7 +57,7 @@ export default {
   },
   async ownVideoStays(t) {
     const [a] = await imp(t, 'reel.mp4'); await t.ev(() => epic.set({ view: 'editor', panel: 'templates', sheet: 'templates' })); await sleep(2500); const before = await settled(t);
-    await t.ui.press(/^Study reel/); await until(t, () => document.querySelector('.fx-found')); await t.ui.press(/^Discard/); const now = await settled(t);
+    await t.ui.press(/^Study reel/); await until(t, () => document.querySelector('.fx-found')); await t.ui.press(/^Discard/); const now = await settled(t); for (const x of [before, now]) x.caches = x.caches.filter((c) => !/^epic-speech/.test(c)) /* a tool that was fetched, not a clip */;
     t.check('the person\'s own copy is untouched', JSON.stringify(now) === JSON.stringify(before) && (await t.ev((id) => epic.get().project.assets.some((x) => x.id === id), a.id)), { before, now });
   },
   async links(t) {
