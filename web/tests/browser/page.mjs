@@ -41,8 +41,8 @@ const was = await shot(); await f.evaluate(() => { epic.edit((q) => { q.bg.color
 let now = was; for (let i = 0; i < 60 && now.all > 0.85; i++) { now = await shot(); await new Promise((r) => setTimeout(r, 250)); }
 check('cuts out the background and keeps the person', was.all > 0.85 && was.corners > 0.8 && now.corners < 0.05 && now.all > 0.2 && now.all < 0.85, JSON.stringify([was, now]));
 if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
-await f.evaluate(() => epic.set({ exportOpen: true })); await f.waitForSelector('.xport .chips button');
-await f.evaluate(() => { [...document.querySelectorAll('.xport .chips button')].find((x) => x.textContent.includes('480')).click(); }); await new Promise((r) => setTimeout(r, 300));
+await f.evaluate(() => epic.set({ exportOpen: true })); await f.waitForSelector('.xport .stops-names button');
+await f.evaluate(() => { [...document.querySelectorAll('.xport .stops-names button')].find((x) => x.textContent.includes('480')).click(); }); await new Promise((r) => setTimeout(r, 300));
 await f.evaluate(() => { document.querySelector('.xgo .btn').click(); });
 await f.waitForSelector('.xport.is-done, .xport .xerr', { timeout: 100000 });
 const facts = await f.evaluate(async () => { const v = document.querySelector('.xport video'); if (!v) return { err: document.querySelector('.xerr')?.textContent }; if (v.readyState < 2) await new Promise((r) => { v.onloadeddata = r; setTimeout(r, 8000); }); return { w: v.videoWidth, h: v.videoHeight, d: +v.duration.toFixed(2), src: v.src.slice(0, 5), text: document.querySelector('.xfacts')?.textContent }; });

@@ -10,6 +10,7 @@ import { ModeBar } from '../stage/ModeBar.tsx';
 import { addMedia, canKey, hasPicture, openTab, replaceClip, seekInto, selectNear, soundOf, toggleKey, toggleMarker } from './actions.ts';
 import { chosenOf, deleteChosen, useKeySel } from '../keysel.ts';
 import { openTexts } from '../panels/Texts.tsx';
+import { openSpace } from '../space/space.ts';
 import './timeline.css';
 
 type Item = [id: string, icon: string, name: string, run: () => void, bad?: boolean];
@@ -18,7 +19,7 @@ const sheet = (id: string) => () => set({ sheet: id, panel: id });
 const TOOLS: Item[] = [
   ['edit', 'clip', 'Edit', selectNear], ['audio', 'audio', 'Audio', sheet('audio')], ['text', 'text', 'Text', () => set({ sheet: 'text', panel: 'text', texts: false })], ['effects', 'effects', 'Effects', sheet('effects')], ['overlay', 'overlay', 'Overlay', () => void addMedia('overlay', 'video/*,image/*')],
   ['captions', 'captions', 'Captions', sheet('captions')], ['filters', 'filters', 'Filters', sheet('filters')], ['adjust', 'adjust', 'Adjust', sheet('adjust')], ['stickers', 'stickers', 'Stickers', sheet('stickers')], ['transitions', 'transitions', 'Transitions', sheet('transitions')],
-  ['canvas', 'ratio', 'Canvas', () => set({ sheet: 'canvas' })], ['templates', 'templates', 'Templates', sheet('templates')], ['type', 'typed', 'Type', () => set({ sheet: 'type' })], ['marker', 'marker', 'Marker', toggleMarker], ['rows', 'rows', 'Timeline', () => set({ sheet: 'rows' })],
+  ['canvas', 'ratio', 'Canvas', () => set({ sheet: 'canvas' })], ['space', 'space', '3D space', openSpace], ['templates', 'templates', 'Templates', sheet('templates')], ['type', 'typed', 'Type', () => set({ sheet: 'type' })], ['marker', 'marker', 'Marker', toggleMarker], ['rows', 'rows', 'Timeline', () => set({ sheet: 'rows' })],
 ];
 
 export const Dock = () => {

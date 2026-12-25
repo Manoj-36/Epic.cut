@@ -17,13 +17,13 @@ import { Dock } from './timeline/Dock.tsx';
 import { LIBRARY, Library } from './panels/Library.tsx';
 import { Inspector, tabsFor } from './panels/Inspector.tsx';
 import { SpaceSwitch, SpaceWindow } from './space/SpaceWindow.tsx';
-import { closeSpace, openSpace } from './space/space.ts';
+import { closeSpace } from './space/space.ts';
 import { CopyEdit } from './copy/CopyEdit.tsx';
 import { ImportCard, watchPicking } from './importing.tsx';
 import { Home } from './home/Home.tsx';
 import { Podcast } from './podcast/Podcast.tsx';
 import { Intro } from './podcast/Intro.tsx';
-import { ExportDialog, SizeMenu } from './home/ExportDialog.tsx';
+import { ExportDialog, SizeButton, exportNow } from './home/ExportDialog.tsx';
 import { ProjectMenu } from './home/ProjectMenu.tsx';
 import { EditSheets } from './edit/Sheets.tsx';
 import { startStorage } from './home/storage.ts';
@@ -59,13 +59,14 @@ const TopBar = ({ phone }: { phone: boolean }) => {
   return (
     <header className="top">
       <Btn icon={phone ? 'close' : 'home'} title="All projects" onClick={() => { player.pause(); learnFrom(get().project, false); set({ view: 'home', sheet: null }); }} />
+      {phone && <Btn icon="search" title="Find a tool or type an edit" onClick={() => set({ sheet: 'type' })} />}
       <ProjectMenu />
       {!phone && <><Btn icon="undo" title="Undo" disabled={!(can & 1)} onClick={undo} /><Btn icon="redo" title="Redo" disabled={!(can & 2)} onClick={redo} /></>}
       <span className="grow" />
-      {phone ? <Btn icon="space" title="3D space" onClick={openSpace} /> : <><SpaceSwitch on={false} /><span className="grow" /></>}
+      {!phone && <><SpaceSwitch on={false} /><span className="grow" /></>}
       {!phone && <span className="onlyhere" title="Your videos stay on this device. Nothing is uploaded."><Icon n="shield" s={17} />On this device only</span>}
-      <SizeMenu />
-      <Btn kind="accent" icon={phone ? undefined : 'export'} onClick={() => set({ exportOpen: true })}>Export</Btn>
+      <SizeButton />
+      <Btn kind="accent" icon={phone ? undefined : 'export'} onClick={() => (phone ? exportNow() : set({ exportOpen: true }))}>Export</Btn>
     </header>
   );
 };
