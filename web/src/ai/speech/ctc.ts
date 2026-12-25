@@ -6,6 +6,7 @@ import { letters } from '../../core/script.ts';
 import type { Piece } from './cutter.ts';
 import { RATE, evenWave, logMel } from './dsp.ts';
 import { type Graph, type Graphs, floats, logSoftmax, topK } from './graphs.ts';
+import { figures } from './figures.ts';
 import { alike, writes } from './languages.ts';
 import type { CtcModel } from './manifest.ts';
 import type { Sense } from './sense.ts';
@@ -90,7 +91,7 @@ export class Ctc implements Hearing {
     this.g = g; this.m = m; this.vocab = vocab; this.sense = sense; const { ctc } = m;
     this.drop = new Set(ctc.drop ?? ['<unk>', '[UNK]', '<s>', '</s>', '<pad>', '[PAD]']);
     if (ctc.own) { const col = new Map([...vocab].map(([i, s]) => [s, i])); for (const [i, s] of vocab) { const k = alike(lang, s).find((x) => col.has(x)); if (k !== undefined) this.same.push([i, col.get(k)!]); } }
-    if (ctc.own) this.never = [...vocab].filter(([i, s]) => i !== ctc.blank && s !== ctc.space && !writes(lang, s.split(ctc.space).join(''))).map(([i]) => i);
+    if (ctc.own) this.never = [...vocab].filter(([i, s]) => i !== ctc.blank && s !== ctc.space && (!writes(lang, s.split(ctc.space).join('')) || (ctc.spoken && /[0-9]/.test(s)))).map(([i]) => i);
     if (spelling) this.guide = { spelling, tokens: Array.from({ length: Math.max(...vocab.keys()) + 1 }, (_, i) => spelling.symbols((vocab.get(i) ?? '').split(ctc.space).join(' '))), weights: ctc.spelling ?? { weight: 0.2, bonus: 0.4 } };
     this.batch = g.tight && (m.files.head || sense) ? 6 : 1;
   }
@@ -124,7 +125,8 @@ export class Ctc implements Hearing {
     for (const [i, p] of ps.entries()) {
       if (o.stop?.()) return ps.map(() => ({ words: [] }));
       const rows = this.rows(mid[i].t, mid[i].dims, p, lang);
-      out.push({ words: this.read(rows, this.sense ? await this.judge(rows, this.sense) : this.likely(rows, !!o.careful), p) });
+      const words = this.read(rows, this.sense ? await this.judge(rows, this.sense) : this.likely(rows, !!o.careful), p);
+      out.push({ words: this.m.ctc.spoken ? figures(lang, words) : words });
     }
     return out;
   }
