@@ -1,7 +1,7 @@
 import type { Asset, Project } from '../core/model.ts';
 import type { Device } from './device.ts';
 
-export interface ExportOptions { height: number; fps: number; format: 'mp4' | 'webm'; codec: 'avc' | 'hevc' | 'av1' | 'vp9'; quality: number; from?: number; to?: number; audioOnly?: boolean }
+export interface ExportOptions { height: number; fps: number; format: 'mp4' | 'webm'; codec: 'avc' | 'hevc' | 'av1' | 'vp9'; quality: number; /** bits per second; without it `quality` decides */ bitrate?: number; from?: number; to?: number; audioOnly?: boolean }
 /** Measured over the last second of playback: pictures drawn, pictures skipped or shown late, and the preview's size factor. */
 export interface Stats { fps: number; late: number; frames: number; scale: number }
 
