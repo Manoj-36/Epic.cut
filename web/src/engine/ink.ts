@@ -45,15 +45,15 @@ export class Ink {
     return all ? n / all : 0;
   }
   private keep(p: number) {
-    const a = this.from[p], b = this.last[p], k = p * 3, m = this.mean, w = this.was; if (b - a < SHORT - 1 || !a || !strong(m[k], m[k + 1], m[k + 2])) return;
-    const gap = Math.max(Math.abs(m[k] - w[k]), Math.abs(m[k + 1] - w[k + 1]), Math.abs(m[k + 2] - w[k + 2])); if (gap < 36) return;
+    const a = this.from[p], b = this.last[p], k = p * 3, m = this.mean, w = this.was; if (b - a < SHORT - 2 || !a || !strong(m[k], m[k + 1], m[k + 2])) return;
+    const gap = Math.max(Math.abs(m[k] - w[k]), Math.abs(m[k + 1] - w[k + 1]), Math.abs(m[k + 2] - w[k + 2])); if (gap < 36 || (b - a < SHORT - 1 && gap < 115)) return;
     let r = this.r; if (r.n >= MOST) return; if (r.n === r.px.length) r = this.r = grown(r);
     const i = r.n++; r.px[i] = p; r.from[i] = a; r.to[i] = b; r.col[i * 3] = m[k]; r.col[i * 3 + 1] = m[k + 1]; r.col[i * 3 + 2] = m[k + 2]; r.gap[i] = gap;
   }
 
   /** Is a white or grey line that was seen in single pictures also one that came and stayed? Letters on the move are taken for lines there. After `find`. */
   backs(s: StrokeSlot): boolean {
-    const c = rgb(s.color), { w, h, ts, r } = this; if (Math.max(...c) - Math.min(...c) > 100 || !this.head.length) return true; let n = 0, all = 0;
+    const c = rgb(s.color), { w, h, ts, r } = this; if (Math.max(...c) - Math.min(...c) > 100 || !this.head.length) return true; if (Math.hypot(s.box.w * w, s.box.h * h) < Math.hypot(w, h) * 0.13) return false; let n = 0, all = 0;
     for (let i = 1; i < s.pts.length; i++) { const [x0, y0] = s.pts[i - 1], [x1, y1] = s.pts[i], k = Math.max(1, Math.round(Math.hypot((x1 - x0) * w, (y1 - y0) * h) / 2)); for (let j = 0; j < k; j++) { const X = Math.round((x0 + ((x1 - x0) * j) / k) * w), Y = Math.round((y0 + ((y1 - y0) * j) / k) * h); all++; let ok = false;
       for (let dy = -1; dy <= 1 && !ok; dy++) for (let dx = -1; dx <= 1 && !ok; dx++) if (X + dx >= 0 && Y + dy >= 0 && X + dx < w && Y + dy < h) for (let q = this.head[(Y + dy) * w + X + dx]; q >= 0 && !ok; q = this.next[q]) ok = ts[r.from[q]] > s.start - 0.25 && ts[r.from[q]] < s.start + s.draw + 0.3 && Math.max(...c.map((v, m) => Math.abs(v - r.col[q * 3 + m]))) < 70;
       if (ok) n++; } }
@@ -106,17 +106,19 @@ export class Ink {
       // The pen does not stop on its way: some of the line came at every moment. Words that come one by one leave gaps.
       const each = new Int32Array(b.z - b.a + 1); for (const i of all) { const k = r.from[i] - b.a; if (k >= 0 && k < each.length) each[k]++; } if (each.length > 3 && each.filter((n) => n > all.length * 0.03).length < each.length * 0.65) { note('halting'); continue; }
       if (life < 0.26) { note('short'); continue; }
+      if (b.clear < (ink.gap < 90 ? 0.92 : 0.8)) { note('edge'); continue; } // the rim of a thing: beside it is more of the same
       if (len < diag * 0.055 || len < wide * 4.5 || len < span * 0.75) { note('stub'); continue; }
       if (wide > side * 0.045 + 1.5 || b.fat > wide * 1.45 + 1.5) { note('fat'); continue; }
-      const clean = mess <= (wide < 1.7 ? 26 : 12) && b.clear > 0.95 && ink.gap > 80 && mine.length < 3;
+      const clean = mess <= (wide < 1.7 ? 26 : 12) && b.clear > 0.95 && ink.gap > 80 && mine.length < 3, full = sat > 130 && mess <= 14 && ink.gap > 120 && b.clear > 0.85 && len > diag * 0.3; // or a long line in a full colour
       if (Math.max(...col) < 60 && (ink.gap < (len > diag * 0.2 && mess < 7 && up > 0.8 ? 85 : 105) || mess > 12 || b.clear < 0.9 || up < 0.7 || len < diag * 0.1)) { note('dark'); continue; }
       if (grew < step * 1.6 && mine.length > 2 && mid(mine.map((q) => q.y1 - q.y0)) > (b.y1 - b.y0) * 0.45) { note('letters'); continue; }
       if (grew < step * 0.9 && !(len > diag * 0.12 && clean)) { note('sudden'); continue; }
-      if (grew >= step * 0.9 && up < (clean ? (grew < step * 2.6 && len > diag * 0.1 ? 0 : 0.5) : 0.75)) { note('jumbled'); continue; }
-      if (!(sat > (wide < 1.4 && len > diag * 0.2 && up > 0.8 ? 70 : 95) || Math.min(...col) > 185 || Math.max(...col) < 45) || mess > 40) { note('pale'); continue; }
+      if (grew >= step * 0.9 && up < (clean ? (grew < step * 2.6 && len > diag * 0.1 ? 0 : 0.5) : full ? 0.45 : 0.75)) { note('jumbled'); continue; }
+      if (ink.gap < 58 || !(sat > (wide < 1.4 && len > diag * 0.2 && up > 0.8 ? 70 : 95) || Math.min(...col) > 185 || Math.max(...col) < 45) || mess > 40) { note('pale'); continue; }
       // Parts of letters, and the gaps between them, are short and lie among words.
-      const among = all.reduce((n, i) => { const x = ((r.px[i] % w) + 0.5) / w, y = (((r.px[i] / w) | 0) + 0.5) / h; return n + Number(texts.some((q) => q.start < ts[stop] && q.end > ts[b.a] - 0.05 && Math.abs(x - q.x) < q.w * 0.5 + 0.015 && Math.abs(y - q.y) < q.h * 0.5 + 0.015)); }, 0) / all.length;
-      if (among > 0.6 && len < diag * 0.2) { note('among words'); continue; }
+      const among = all.reduce((n, i) => { const x = ((r.px[i] % w) + 0.5) / w, y = (((r.px[i] / w) | 0) + 0.5) / h; return n + Number(texts.some((q) => q.start < ts[stop] && q.end > ts[b.a] - 0.05 && Math.abs(x - q.x) < q.w * 0.5 + 0.004 && Math.abs(y - q.y) < q.h * 0.5 + 0.004)); }, 0) / all.length;
+      const tall = Math.max(0, ...texts.filter((q) => q.start < ts[stop] && q.end > ts[b.a] && q.x + q.w / 2 > b.x0 / w && q.x - q.w / 2 < b.x1 / w && q.y + q.h / 2 > b.y0 / h && q.y - q.h / 2 < b.y1 / h).map((q) => (q.h * h) / (q.text?.split('\n').length || 1)));
+      if (among > 0.6 && len < diag * 0.2 && !(clean && grew > step * 1.6) && !(b.x1 - b.x0 > tall * 2 && mine.length < 3 && up > 0.8)) { note('among'); continue; }
       if (Math.min(...col) > 170 && len > span * 3.4 && up < 0.6 && wide < 3) { note('curly'); continue; }
       note('LINE');
       { const px = new Uint8Array(N); for (const i of all) for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const q = r.px[i] + dy * w + dx; if (q >= 0 && q < N) px[q] = 1; } taken.push({ px, a: b.a, z: stop }); }
