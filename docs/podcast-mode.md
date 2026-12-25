@@ -57,12 +57,21 @@ Minimum for each is 90%. Not measured, because made recordings cannot tell: whet
 | 6 of 5 hours, 4 devices (2601) | 100% (3.6, 8 ms) | 100% (largest 1 ms) | 100% / 83% | 99.9% | 95.8% | 100% | 100% | 98.8% |
 | 3 of 5 hours, 7 devices (2621) | 100% (2.3, 6 ms) | 100% | 100% / 100% | 100% | 99.8% | 100% | 100% | 99.3% |
 
-- **Drift in short recordings misses the goal.** In five minutes a clock cannot be measured to 20 ms an hour from loudness; what is left makes a few ms over the whole recording (see the largest error). In recordings of hours, where drift matters, it is right.
+- Drift in short recordings missed the goal on that day, because it was read from loudness. Put right the day after, see below. The rows above without real samples hold no sound to compare, only loudness, so nothing changes in them; they show what is left when a file's sound cannot be read again.
 - **The end** is the weakest part: chatter that begins right after the last sentence is sometimes kept, up to a few seconds.
 - One thing in the truth was put right after the first scoring: when everybody laughs together after the last sentence, that belongs to the talk. Before, the end counted right in 85% of the first 60 recordings.
 - Outside the measure: with cameras only, that also turn quiet parts up by themselves, the sound no longer tells who talks. The right person then falls to 38% of the time, mostly because the wide camera is shown (56%). The window says so. A microphone for each person solves it.
 - Five hours of four devices: 2 to 4 s of work and at most about 40 MB beside the readings (Node, one thread, busy machine). The project of an hour then has about 715 shots and 2,150 clips; one edit takes 15 to 40 ms.
 - All recordings are made up. No real room, no real voice, no real camera has been tried.
+
+### Results on 25 December, clocks compared by the sound itself
+The same recordings (same seeds, talk and devices), now all with real samples, 4 to 7 minutes long. "Hard rooms" were made for this and never used while building: every device colours the sound, turns quiet parts up and bends loud ones, the walls send ten echoes, and people sway while they talk.
+
+| Recordings | Drift within 20 ms an hour | Lined up (middle, largest error) |
+|---|---|---|
+@@DRIFT@@
+- One device of one recording in 30 was 104 ms an hour off, which is 10 ms at the end of its six minutes.
+- In a hard room the folder edit still lines up, but shows everybody for most of the time: microphones that turn quiet parts up by themselves do not tell who talks (right person 33%).
 
 ## 2. One-minute intro
 A teaser of the best moments of the finished folder edit, about a minute long (the length can be chosen). It reads the timeline as it is now, so what was changed or taken out by hand counts, and works on the timeline's own cuts: camera, microphones and captions of a moment come along. It goes in front of the episode or becomes a project of its own; both are ordinary clips. Later, in this order: kinetic words from the captions, split screens, music cut to the beat. The styles are made by us and filled automatically; they are not invented anew each time.
@@ -94,6 +103,22 @@ Made-up recordings again (`tests/podcast/intro-run.ts`), first through the folde
 | In time | Largest distance between picture and sound of the same moment | 20 ms |
 
 Minimum for each is 90%. Not measured: whether a person would have chosen the same moments. Raised voices and laughter are only signs of a good one.
+
+### Results of the intro on 25 December (seeds never used while building)
+| Episodes | Length | Whole sentences | No cut words | No repeats | Different parts | Everybody heard | Strong moments | Picture and sound apart, at most |
+|---|---|---|---|---|---|---|---|---|
+| 20 of 20 minutes, 1 minute (6001) | 100% | 94.0% | 99.5% | 100% | 100% | 100% | 94.0% | 21 ms |
+| 20 the same, with captions (6101) | 100% | 99.6% | 100% | 100% | 100% | 100% | 94.7% | 26 ms |
+| 15 of 10 minutes, 30 s (6201) | 100% | 97.8% | 100% | 100% | 100% | 100% | 97.8% | 23 ms |
+| 12 of 50 minutes, 90 s (6301) | 100% | 95.2% | 99.5% | 100% | 100% | 100% | 92.9% | 20 ms |
+| 10 of 4 people (6501) | 100% | 96.1% | 99.0% | 100% | 100% | 100% | **82.0%** | 22 ms |
+| 10 without microphones (6401) | 100% | **89.0%** | 96.0% | 100% | 96.0% | 100% | 90.0% | 23 ms |
+| 6 of 6 minutes, real samples (6601) | 100% | 94.8% | 100% | 100% | 96.7% | 100% | **66.7%** | 20 ms |
+
+- Without captions a sentence can only be told by who talks and how long the pause is; a long hesitation in the middle of a sentence looks the same. With captions that have full stops it is right.
+- Few strong moments in a short episode, or many people who all have to be heard, leave less to choose from.
+- Picture and sound: what the folder edit left (its own largest error); the intro adds nothing. These recordings have loudness only, except the last ones.
+- No real talk has been tried. Whether a person would like the same moments is not known.
 
 ## 3. Live
 Several cameras and microphones plugged into one laptop are recorded to disk. Every 5 or 10 minutes the finished stretch is edited in the background with the rules of stage 1, so the edited programme runs a few minutes behind the recording.

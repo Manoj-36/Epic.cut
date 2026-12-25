@@ -120,8 +120,9 @@ export const pickIntro = (h: Heard, wish: IntroWish = {}): Moment[] => {
 };
 
 /** Clips of one moment, moved to `to`: picture, microphones and captions, cut at its beginning and end. */
-const lift = (p: Project, m: Moment, to: number): { track: string; clip: Clip }[] => {
-  const main = mainTrack(p), mine = new Set(main.clips.map((c) => c.group).filter(Boolean)), goes = (c: Clip) => main.clips.includes(c) || c.caption || (c.kind === 'audio' && !!c.group && mine.has(c.group)), cut = p.tracks.map((t) => ({ t, cs: t.clips.filter((c) => goes(c) && c.start < m.b - 0.02 && clipEnd(c) > m.a + 0.02) })).filter((x) => x.cs.length);
+const lift = (p: Project, o: Moment, to: number): { track: string; clip: Clip }[] => {
+  // Right beside a cut the cut itself is taken: nothing shorter than 0.03 s can be cut off, and picture and sound have to begin together.
+  const main = mainTrack(p), cutAt = (t: number) => { for (const c of main.clips) { if (Math.abs(c.start - t) < 0.05) return c.start; if (Math.abs(clipEnd(c) - t) < 0.05) return clipEnd(c); } return t; }, m = { a: cutAt(o.a), b: cutAt(o.b) }, mine = new Set(main.clips.map((c) => c.group).filter(Boolean)), goes = (c: Clip) => main.clips.includes(c) || c.caption || (c.kind === 'audio' && !!c.group && mine.has(c.group)), cut = p.tracks.map((t) => ({ t, cs: t.clips.filter((c) => goes(c) && c.start < m.b - 0.02 && clipEnd(c) > m.a + 0.02) })).filter((x) => x.cs.length);
   // Only the clips in question are cut, on a small copy: an episode has thousands of them.
   const q: Project = { ...p, tracks: cut.map(({ t, cs }) => ({ ...t, clips: twin(cs) })) };
   for (const t of q.tracks) for (const c of [...t.clips]) { const r = c.start < m.a - 0.03 ? split(q, c.id, m.a) : c.id; if (r) split(q, r, m.b); }
