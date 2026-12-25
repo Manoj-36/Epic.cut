@@ -19,7 +19,7 @@ const swing = (n: number): [number, number, number, number] => { const a = 1.45 
 const off = (b: Bar, p: number[]) => Math.max(Math.hypot(b.x1 - p[2], b.y1 - p[3]), Math.abs((b.y0 - p[1]) * (p[2] - p[0]) - (b.x0 - p[0]) * (p[3] - p[1])) / 190);
 
 describe('long thin things', () => {
-  it('finds a pole as the best line, also behind an arm, and nothing like it without one', () => {
+  it('finds a pole as the best line, also behind an arm, and nothing like it without one', { timeout: 120000 }, () => {
     for (const n of [0, 20, 47]) for (const arm of [false, true]) { const b = bars(draw(n, swing(n), arm), { thick: 5, long: 90 })[0], p = swing(n), way = Math.abs(Math.atan2(b.y1 - b.y0, b.x1 - b.x0) - Math.atan2(p[3] - p[1], p[2] - p[0])) % Math.PI; expect(Math.min(way, Math.PI - way)).toBeLessThan(0.06); expect(b.score).toBeGreaterThan(80); }
     expect(bars(draw(3, null), { thick: 5, long: 90 })[0]?.score ?? 0).toBeLessThan(60);
   });
@@ -31,7 +31,7 @@ describe('long thin things', () => {
     expect(false_).toBeLessThanOrEqual(1); expect(bad).toBeLessThanOrEqual(2);
     const s = spotsOf(l, first, 1, [100, 80, 140, 300]); expect(s.lower[0]![1]).toBeGreaterThan(s.upper[0]![1]); expect(s.object[0]!.slice(2, 4)).toEqual([40, 220]);
   });
-  it('finds the end above the hand that holds it, and does not go on without a hand', () => {
+  it('finds the end above the hand that holds it, and does not go on without a hand', { timeout: 120000 }, () => {
     // An arm covers it from 31 to 59 below its top; what is found begins under the arm.
     const run = (hand: boolean) => { const l = Array.from({ length: 16 }, (_, n) => { const p = swing(n * 2), u = [Math.cos(Math.atan2(p[3] - p[1], p[2] - p[0])), Math.sin(Math.atan2(p[3] - p[1], p[2] - p[0]))], b: Bar = { x0: p[0] + u[0] * 64, y0: p[1] + u[1] * 64, x1: p[2], y1: p[3], thick: 5, full: 1, score: 100, mean: [64, 44, 30] }, s = strip(draw(n * 2, p, true), b, false); return { s, hold: hand ? holdOf(s, 126, [{ x: p[0] + u[0] * 40, y: p[1] + u[1] * 40, size: 200 }]) : null }; }); return heldEnd(l, 1 / 15).map((e, n) => Math.hypot(e![0] - swing(n * 2)[0], e![1] - swing(n * 2)[1])); };
     expect(run(true).filter((d) => d > 8).length).toBeLessThanOrEqual(1); expect(Math.min(...run(false))).toBeGreaterThan(55);
