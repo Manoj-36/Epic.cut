@@ -1,6 +1,6 @@
 // The list of all texts: read, jump, change, undo; words that flicker through looks are one row; longer words stay in their place.
 import path from 'node:path';
-import { imp, load, project, put, template } from '../build.mjs';
+import { imp, load, project, put, template, tool } from '../build.mjs';
 import { OUT, sleep } from '../lib.mjs';
 import { mkdirSync } from 'node:fs';
 mkdirSync(OUT, { recursive: true });
@@ -12,7 +12,7 @@ const setUp = async (t) => {
   const [a] = await imp(t, 'hd.mp4'), p = project([a], 1080, 1920); put(p, a, { span: 3 });
   template.applyTemplate(p, { v: 1, id: 'x', name: 'x', ratio: '9:16', duration: 11, bpm: 0, filter: '', adjust: {}, clipCount: 1, slots: [slot], texts: TEXTS }, [a], {}); await load(t, p); await sleep(400);
 };
-const list = async (t) => { if (t.d.touch) { await t.ev(() => [...document.querySelectorAll('.dock-row button')].find((b) => b.textContent.trim() === 'Text').click()); } else await t.ev(() => epic.set({ panel: 'text' })); await t.page.waitForFunction(() => [...document.querySelectorAll('.px button')].some((b) => /^All texts/.test(b.textContent)), { timeout: 20000 }); await sleep(900); await t.ui.press(/^All texts/); await t.page.waitForSelector('.px-text textarea', { timeout: 20000 }); await sleep(250); };
+const list = async (t) => { if (t.d.touch) { await tool(t, 'Text'); } else await t.ev(() => epic.set({ panel: 'text' })); await t.page.waitForFunction(() => [...document.querySelectorAll('.px button')].some((b) => /^All texts/.test(b.textContent)), { timeout: 20000 }); await sleep(900); await t.ui.press(/^All texts/); await t.page.waitForSelector('.px-text textarea', { timeout: 20000 }); await sleep(250); };
 const texts = (t) => t.ev(() => epic.get().project.tracks.flatMap((k) => k.clips).filter((c) => c.text).map((c) => ({ id: c.id, text: c.text.text, start: c.start, x: c.x, y: c.y })));
 const type = async (t, i, s) => { await t.ev((i) => { const e = document.querySelectorAll('.px-text textarea')[i]; e.focus(); e.select(); }, i); await t.page.keyboard.type(s); await sleep(250); };
 /** Width in project pixels and lines of what a text shows. */

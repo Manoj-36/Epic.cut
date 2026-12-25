@@ -1,6 +1,6 @@
 // Everything in a sheet or dialog can be reached with a finger: it fits the screen, it scrolls, and what lies behind stands still.
 import path from 'node:path';
-import { imp, load, project, put, text } from '../build.mjs';
+import { imp, load, project, put, text, tool, tools } from '../build.mjs';
 import { MEDIA, skip, sleep } from '../lib.mjs';
 import { custom, standIn } from './31-cut-points.mjs';
 const SIZES = [[320, 480], [375, 553], [390, 716], [430, 800]]; // small and large phones, less the bars of an app that shows the page inside itself
@@ -42,11 +42,11 @@ export default {
   sheets: async (t) => { finger(t);
     const [a, m] = await imp(t, 'hd.mp4', 'tone.mp3'), p = project([a, m]), c = put(p, a, { span: 3 }); put(p, m, { span: 3 }, 'audio', 0); await load(t, p); const bad = {};
     await size(t, SIZES[1]);
-    const names = [...new Set(await t.ev(() => [...document.querySelectorAll('.dock-row button')].map((b) => b.textContent.trim())))];
-    const open = async (label) => { for (const n of await t.ev(() => [...document.querySelectorAll('.dock-row button')].map((b) => b.textContent.trim()))) { if (!label(n)) continue; await t.ev((x) => [...document.querySelectorAll('.dock-row button')].find((b) => b.textContent.trim() === x)?.click(), n); await sleep(350); await stands(t); if (!(await t.ev(() => !!document.querySelector('.sheet .sheet-body')))) continue; const b = await tryOut(t, '.sheet', '.sheet .sheet-body'); if (b.length) bad[n] = b; seen.push(n); await t.ev(() => epic.set({ sheet: null })); await sleep(150); } }, seen = [];
-    await open(() => true);
-    await t.ev((id) => epic.set({ sel: [id] }), c.id); await sleep(300); await open((n) => !/split|delete|duplicate|detach|overlay|main|mute|off|copy|paste|select|keyframe|freeze|replace/i.test(n));
-    t.measure('looked at', seen); t.check('every sheet can be scrolled to its end', !Object.keys(bad).length && seen.length > 8, bad); void names;
+    const seen = [], open = async (label) => { for (const n of (await tools(t)).all) { if (!label(n)) continue; await tool(t, n); await sleep(350); await stands(t); if (!(await t.ev(() => !!document.querySelector('.sheet .sheet-body')))) continue; const b = await tryOut(t, '.sheet', '.sheet .sheet-body'); if (b.length) bad[n] = b; seen.push(n); await t.ev(() => epic.set({ sheet: null })); await sleep(150); } };
+    await t.ev(() => document.querySelector('.dock-row [aria-label=More]').click()); await stands(t); { const b = await tryOut(t, '.more-sheet', '.more-sheet .sheet-body'); if (b.length) bad.More = b; } await t.ev(() => epic.set({ sheet: null })); await sleep(150);
+    await open((n) => !/edit clip|marker|mute|overlay|3D/i.test(n));
+    await t.ev((id) => epic.set({ sel: [id] }), c.id); await sleep(300); await open((n) => !/split|delete|duplicate|detach|overlay|main|mute|off|copy|paste|select|keyframe$|freeze|replace/i.test(n));
+    t.measure('looked at', seen); t.check('every sheet can be scrolled to its end', !Object.keys(bad).length && seen.length > 8, bad);
   },
   texts: async (t) => { finger(t);
     const p = project([], 360, 640); for (let i = 0; i < 14; i++) text(p, `text ${i}`, { start: i, dur: 1 }); await load(t, p); await size(t, SIZES[1]); await t.ev(() => epic.set({ sheet: 'text', texts: true })); await sleep(400);
@@ -62,6 +62,6 @@ export default {
   },
   exportDialog: async (t) => { finger(t);
     const [a] = await imp(t, 'hd.mp4'), p = project([a]); put(p, a, { span: 3 }); await load(t, p); await t.ev(() => epic.set({ exportOpen: true })); await sleep(500);
-    await all(t, 'the export dialog', async ([innerWidthOf]) => { await t.ev(() => { document.querySelector('.xopts').scrollTop = 0; }); if (process.env.SHOTS) await t.page.screenshot({ path: `${process.env.SHOTS}-export-${innerWidthOf}.png` }); return tryOut(t, '.xport', '.xopts', '.top .btn.accent'); });
+    await all(t, 'the export dialog', async ([innerWidthOf]) => { await t.ev(() => { document.querySelector('.xopts').scrollTop = 0; }); if (process.env.SHOTS) await t.page.screenshot({ path: `${process.env.SHOTS}-export-${innerWidthOf}.png` }); return tryOut(t, '.xport', '.xopts', '.top .go'); });
   },
 };

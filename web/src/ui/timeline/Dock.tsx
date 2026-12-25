@@ -70,9 +70,8 @@ export const Add = () => {
 const More = ({ items, groups, first }: { items: Item[]; groups: Group[]; first: string[] }) => {
   const by = new Map(items.map((i) => [i[0], i])), left = groups.map(([n, ids]) => [n, ids.filter((id) => by.has(id) && !first.includes(id)).map((id) => by.get(id)!)] as const).filter(([, l]) => l.length);
   return (
-    <div className="sheet more-sheet"><header><h2>More</h2><Btn icon="check" title="Done" onClick={() => set({ sheet: null })} /></header>
+    <div className="sheet more-sheet"><header><h2>More</h2>{groups === GROUPS && <ProjectMenu />}<Btn icon="check" title="Done" onClick={() => set({ sheet: null })} /></header>
       <div className="sheet-body">{left.map(([name, list]) => <section key={name}><h3>{name}</h3><div>{list.map(([id, icon, label, run, bad]) => <button type="button" key={id} className={bad ? 'bad' : ''} aria-label={id === 'type' ? 'Type an edit' : undefined} onClick={() => { set({ sheet: null }); run(); }}><Icon n={icon} s={21} /><span>{label}</span></button>)}</div></section>)}
-        {groups === GROUPS && <section><h3>Project</h3><ProjectMenu /></section>}
       </div>
     </div>
   );
@@ -109,7 +108,7 @@ export const Dock = () => {
       (pic || c.kind === 'text' || c.kind === 'sticker') && ['anim', 'anim', 'Animation', tab('anim')],
       snd && ['audio', 'volume', 'Volume', tab('audio')],
       ['del', 'trash', 'Delete', act.remove, true],
-      pic && ['effect', 'effects', 'Video effects', () => { seekInto(primary() ?? c); set({ fxBody: false, sheet: 'i:effect', inspect: 'effect' }); }], pic && ['body', 'body', 'Body effects', () => { seekInto(primary() ?? c); set({ fxBody: true, sheet: 'i:effect', inspect: 'effect' }); }], pic && ['filter', 'filters', 'Filters', tab('filter')], pic && ['adjust', 'adjust', 'Adjust', tab('adjust')],
+      pic && ['effect', 'effects', 'Effects', () => { seekInto(primary() ?? c); set({ fxBody: false, sheet: 'i:effect', inspect: 'effect' }); }], pic && ['body', 'body', 'Body effects', () => { seekInto(primary() ?? c); set({ fxBody: true, sheet: 'i:effect', inspect: 'effect' }); }], pic && ['filter', 'filters', 'Filters', tab('filter')], pic && ['adjust', 'adjust', 'Adjust', tab('adjust')],
       pic && ['cutout', 'cutout', 'Cutout', tab('cutout')], ['dup', 'duplicate', 'Duplicate', act.duplicate],
       c.kind !== 'audio' && ['track', 'follow', 'Follow', tab('track')], pic && ['crop', 'crop', 'Crop', with_('crop')], pic && ['detail', 'zoomIn', 'Close-up', () => startDetail(primary() ?? c)], pic && ['mask', 'mask', 'Mask', with_('mask', 'mask')], pic && ['chroma', 'chroma', 'Green screen', tab('chroma')],
       c.kind !== 'audio' && c.kind !== 'fx' && ['basic', 'opacity', 'Opacity', tab('basic')],
@@ -119,7 +118,7 @@ export const Dock = () => {
       video && snd && !c.muted && ['detach', 'detach', 'Detach audio', act.detach],
       video && snd && ['mute', c.muted ? 'mute' : 'volume', c.muted ? 'Unmute' : 'Mute', () => editClip(c.id, (q) => { q.muted = !q.muted; })],
       pic && ['over', 'overlay', main ? 'To overlay' : 'To main', act.toOverlay],
-      canKey(c) && ['key', 'keyAdd', 'Add keyframe', toggleKey], canKey(c) && ['kf', 'key', 'Keyframes', tab('kf')],
+      canKey(c) && ['key', 'keyAdd', 'Keyframe', toggleKey], canKey(c) && ['kf', 'key', 'Keyframes', tab('kf')],
       ['look', 'brush', 'Copy look', copyLook], looks > 0 && ['paste', 'lookOn', 'Paste look', askLook],
       ['many', 'group', 'Select more', () => { set({ adding: true }); toast('Tap more clips to choose them too.'); }], ['off', c.off ? 'eye' : 'eyeOff', c.off ? 'Switch on' : 'Switch off', act.toggleOff],
       ['type', 'typed', 'Type to edit', () => set({ sheet: 'type' })],

@@ -7,7 +7,7 @@ export interface Row { id: string; kind: TrackKind; y: number; h: number; track:
 export const RULER = { phone: 24, desk: 28 };
 const HEIGHT: Record<'phone' | 'desk', Record<TrackKind, number>> = {
   phone: { main: 64, overlay: 40, text: 38, fx: 38, audio: 40 },
-  desk: { main: 72, overlay: 34, text: 32, fx: 32, audio: 38 },
+  desk: { main: 64, overlay: 34, text: 32, fx: 32, audio: 38 },
 };
 export const GAP = 6;
 

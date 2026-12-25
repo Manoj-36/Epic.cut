@@ -6,7 +6,7 @@ import { type ReactNode, useEffect, useLayoutEffect, useRef, useSyncExternalStor
 import { Btn } from './kit.tsx';
 import { Grip, usePanes } from './Grip.tsx';
 import { Icon } from './icons.tsx';
-import { usePhone } from './phone.ts';
+import { usePhone, useSideways } from './phone.ts';
 import { flipProject } from './edit/switches.ts';
 import { act, askLook, copy, copyLook, cutOut, get, hasCopy, paste, player, redo, select, set, undo, useClip, useStore } from './store.ts';
 import { Stage, shown } from './stage/Stage.tsx';
@@ -92,8 +92,6 @@ const Desktop = () => {
   );
 };
 
-const LAND = matchMedia('(max-height: 520px) and (orientation: landscape)');
-const useLand = () => useSyncExternalStore((f) => { LAND.addEventListener('change', f); return () => LAND.removeEventListener('change', f); }, () => LAND.matches);
 const CALM = matchMedia('(prefers-reduced-motion: reduce)');
 /** When the layers open or fold, the picture and the rows glide to their new places. The page is laid out once; only transforms move. */
 const useGlide = (box: React.RefObject<HTMLDivElement | null>, key: string) => {
@@ -127,7 +125,7 @@ const PhoneTop = ({ tall }: { tall: boolean }) => {
 };
 
 const Phone = () => {
-  const sheet = useStore((s) => s.sheet), clip = useClip(), box = useRef<HTMLDivElement>(null), layers = useLayers(), land = useLand();
+  const sheet = useStore((s) => s.sheet), clip = useClip(), box = useRef<HTMLDivElement>(null), layers = useLayers(), land = useSideways();
   const tall = useStore((s) => s.project.width < s.project.height * 0.9) && !land;
   // Some ids name both a library and an inspector tab ("text", "audio", "adjust"); "i:text" always means the inspector.
   const own = sheet?.startsWith('i:'), id = own ? sheet!.slice(2) : sheet;
