@@ -399,6 +399,7 @@ const meaning = async (f: Footage, t: number, taps: Tap[], id: number): Promise<
       const who = await people(f, t, false, id); let got: Tap[] | null = null;
       for (const b of who.bodies.filter(near).sort((x, y) => (x[2] - x[0]) * (x[3] - x[1]) - (y[2] - y[0]) * (y[3] - y[1])).slice(0, 2)) { const w = await wide({ type: 'suggest', id, from: f, t }, b); if (await fits(w.taps)) { got = w.taps; break; } }
       if (!got && !who.bodies.some(near)) for (const q of (await people(f, t, true, id)).faces!.filter((x) => near(x.box)).slice(0, 2)) if (await fits(q.taps)) { got = q.taps; break; }
+      if (!got) { const g = await c.around(p.v, p.key, one, own), b = g && boundsOf(g); if (b) { const r = Math.max(b[2] - b[0], b[3] - b[1]) * 0.04; got = [[Math.max(0, b[0] - r), Math.max(0, b[1] - r), 2], [Math.min(f.info.width, b[2] + r), Math.min(f.info.height, b[3] + r), 3], ...c.deep(g)]; } }
       if (got) to = got;
     } catch (e) { console.info('cut-out: the tap stays what it was:', String(e).slice(0, 120)); }
     meant = { key, taps: to };

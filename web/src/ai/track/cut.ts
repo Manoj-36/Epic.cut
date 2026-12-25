@@ -132,6 +132,22 @@ export class Cutter {
     }
     return best ?? first!;
   }
+  /**
+   * A finger on something small often lands on a part of it: the window of a car, the lens of a camera. The places a finger's
+   * breadth around are asked too, each alone, on the look that is there already. What several of them agree on, and what
+   * holds the part under the finger, is the thing. Null: the point's own answer stands.
+   */
+  async around(v: View, key: string, q: Tap, own: Grid): Promise<Grid | null> {
+    const n = this.k.side, all = this.whole(), f = await this.features(v, key, all), a = resample(own, all, n).v, d = Math.max(this.W, this.H) * 0.018; let size = 0; for (const x of a) if (x > 0.5) size++;
+    if (size > n * n * 0.02) return null; // large enough: a finger cannot miss it
+    const got: { m: Float32Array; size: number; sure: number; for: number }[] = [];
+    for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1], [0.8, 0.8], [-0.8, 0.8], [0.8, -0.8], [-0.8, -0.8]]) {
+      const p: Tap = [q[0] + x * d, q[1] + y * d, 1]; if (p[0] < 0 || p[1] < 0 || p[0] >= this.W || p[1] >= this.H) continue; const r = await this.tap(f, all, [p]), m = r.mask, c = count(m); if (r.sure < 0.6 || c < Math.max(6, size * 1.3) || c > n * n * 0.04 || m[this.cell(p, all)] <= 0) continue;
+      let holds = 0; for (let i = 0; i < m.length; i++) if (a[i] > 0.5 && m[i] > 0) holds++; if (holds < size * 0.7) continue;
+      const like = got.find((g) => { let both = 0; for (let i = 0; i < m.length; i++) if (m[i] > 0 && g.m[i] > 0) both++; return both > 0.7 * (g.size + c - both); }); if (like) { like.for++; if (r.sure > like.sure) { like.m = m; like.size = c; like.sure = r.sure; } } else got.push({ m, size: c, sure: r.sure, for: 1 });
+    }
+    const best = got.filter((g) => g.for >= 3).sort((x, y) => y.for - x.for || y.sure - x.sure)[0]; return best ? { rect: all, n, v: shares(best.m) } : null;
+  }
   private dot(m: Float32Array, n: number, at: number, v: number) { const r = Math.max(2, Math.round(n / 50)), X = at % n, Y = (at / n) | 0; for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y <= r * r && X + x >= 0 && Y + y >= 0 && X + x < n && Y + y < n) m[(Y + y) * n + X + x] = v; }
   /** The same for an outline of any origin. */
   deep(g: Grid): Tap[] { return this.sure(numbers(g), g.n, g.rect, [-1e6, -1e6, 0]); }
