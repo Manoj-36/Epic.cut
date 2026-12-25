@@ -1,0 +1,52 @@
+pass 35-grading/gradients (high, 4.0s)
+     {"strayFromSmooth":{"nothing":{"mean":0.014,"worst":0.071,"flat":3},"daybreak":{"mean":0.032,"worst":0.124,"flat":3},"streetlamp":{"mean":0.048,"worst":0.201,"flat":12},"haldi":{"mean":0.031,"worst":0.119,"flat":3},"exposure":{"mean":0.064,"worst":0.264,"flat":3},"curve":{"mean":0.039,"worst":0.194,"flat":3},"fade":{"mean":0.104,"worst":0.254,"flat":9}}}
+     device: {"tier":"low","draw":42.3,"decode":0}
+pass 35-grading/wheels (high, 2.0s)
+pass 35-grading/cookedPaths (high, 8.2s)
+     device: {"tier":"low","draw":43.6,"decode":0}
+    ✗ every size and colour setting shows: ["fireworks: colours","goldrain: colours","countdown: colours","garland: colours","detailboxes: colours","detailloops: size","detailloops: colours"]
+FAIL 35-grading/settings (high, 45.7s)
+     device: {"tier":"low","draw":42.9,"decode":0}
+pass 35-grading/tableKept (high, 8.1s)
+     device: {"tier":"low","draw":42.6,"decode":0}
+pass 35-grading/skin (high, 2.0s)
+pass 35-grading/panels (high, 3.8s)
+     device: {"tier":"low","draw":42.6,"decode":0}
+pass 70-play/oneClipHd (high, 7.3s)
+     {"1080p":{"startMs":113,"fps":29.2,"medianGap":33,"p95Gap":48,"worstGap":99,"over50ms":3,"undecoded":8,"scale":0.71,"soundGaps":0,"soundLate":0,"longTasks":1,"longestTask":58,"load":0}}
+     device: {"tier":"low","draw":44.4,"decode":0}
+pass 70-play/typicalEdit (high, 8.0s)
+     {"typical":{"startMs":108,"fps":29.7,"medianGap":33,"p95Gap":41,"worstGap":73,"over50ms":3,"undecoded":4,"scale":0.83,"soundGaps":0,"soundLate":0,"longTasks":0,"longestTask":0,"load":0}}
+     device: {"tier":"low","draw":42.6,"decode":325}
+pass 70-play/tenOverlays (high, 6.2s)
+     {"tenOverlays":{"startMs":107,"fps":23.1,"medianGap":43,"p95Gap":54,"worstGap":148,"over50ms":4,"undecoded":177,"scale":0.4,"soundGaps":0,"soundLate":0,"longTasks":0,"longestTask":0,"load":0},"decodersAtOnce":12,"picturesHeld":67}
+     device: {"tier":"low","draw":43.6,"decode":26}
+pass 70-play/sixtyClips (high, 8.4s)
+     {"sixtyCuts":{"startMs":117,"fps":30,"medianGap":33,"p95Gap":51,"worstGap":52,"over50ms":16,"undecoded":0,"scale":1,"soundGaps":0,"soundLate":0,"longTasks":0,"longestTask":0,"load":0},"decodersAtOnce":2}
+     device: {"tier":"low","draw":42.8,"decode":392}
+pass 70-play/uhd (high, 5.8s)
+     {"4K":{"startMs":135,"fps":10,"medianGap":89,"p95Gap":165,"worstGap":353,"over50ms":23,"undecoded":58,"scale":0.4,"soundGaps":0,"soundLate":0,"longTasks":0,"longestTask":0,"load":0},"picturesHeld":7,"MBinPictures":83}
+     device: {"tier":"low","draw":42.7,"decode":0}
+pass 70-play/fps120 (high, 5.4s)
+     {"120fps":{"startMs":107,"fps":30.1,"medianGap":33,"p95Gap":35,"worstGap":36,"over50ms":0,"undecoded":0,"scale":1,"soundGaps":0,"soundLate":0,"longTasks":0,"longestTask":0,"load":0}}
+     device: {"tier":"low","draw":42.6,"decode":0}
+pass 70-play/reversedAndFast (high, 7.0s)
+     {"reverse then 3x":{"startMs":112,"fps":25.4,"medianGap":34,"p95Gap":68,"worstGap":209,"over50ms":15,"undecoded":30,"scale":0.55,"soundGaps":0,"soundLate":0,"longTasks":0,"longestTask":0,"load":0}}
+     device: {"tier":"low","draw":43.8,"decode":288}
+pass 70-play/cutoutPlaying (high, 7.0s)
+     {"cutout":{"startMs":132,"fps":12.2,"medianGap":80,"p95Gap":86,"worstGap":199,"over50ms":39,"undecoded":88,"scale":0.4,"soundGaps":0,"soundLate":0,"longTasks":1,"longestTask":64,"load":0}}
+     device: {"tier":"low","draw":43.2,"decode":0}
+pass 70-play/editWhilePlaying (high, 5.1s)
+     {"editing":{"startMs":118,"fps":30,"medianGap":33,"p95Gap":35,"worstGap":41,"over50ms":0,"undecoded":0,"scale":1,"soundGaps":0,"soundLate":0,"longTasks":0,"longestTask":0,"load":0}}
+     device: {"tier":"low","draw":42.4,"decode":0}
+pass 70-play/seekWhilePlaying (high, 3.8s)
+     {"msToCarryOn":[146,99,100,98,99,100]}
+     device: {"tier":"mid","draw":0,"decode":117}
+pass 70-play/playPauseHammer (high, 3.5s)
+     device: {"tier":"low","draw":42.4,"decode":0}
+    ✗ longgop.mp4: settles within half a second: {"ms":2619,"settleMs":1066,"picturesPerSecond":14.1,"worstWait":169}
+FAIL 70-play/scrub (high, 18.8s)
+     {"hd.mp4":{"jumpMedian":362,"jumpWorst":489,"ms":2047,"settleMs":383,"picturesPerSecond":13.2,"worstWait":239},"longgop.mp4":{"jumpMedian":764,"jumpWorst":1829,"ms":2619,"settleMs":1066,"picturesPerSecond":14.1,"worstWait":169}}
+     device: {"tier":"low","draw":42.9,"decode":97}
+
+17 passed, 2 failed, 0 skipped on high
