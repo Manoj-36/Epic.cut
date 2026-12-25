@@ -4,7 +4,7 @@ import { imp, load, project, put, text, tool, tools } from '../build.mjs';
 import { MEDIA, skip, sleep } from '../lib.mjs';
 import { custom, standIn } from './31-cut-points.mjs';
 const SIZES = [[320, 480], [375, 553], [390, 716], [430, 800]]; // small and large phones, less the bars of an app that shows the page inside itself
-const until = (t, f) => t.page.waitForFunction(f, { timeout: 60000, polling: 200 });
+const until = (t, f) => t.page.waitForFunction(f, { timeout: 60000, polling: 200 }).catch(async (e) => { throw new Error(`${e.message}, waiting for ${String(f).slice(0, 90)}; on the screen: ${await t.ev(() => document.body.innerText.replace(/\s+/g, ' ').slice(0, 500))}`); });
 const size = async (t, [w, h]) => { await t.page.setViewport({ width: w, height: h, deviceScaleFactor: 2, hasTouch: true, isMobile: true }); await sleep(900); };
 /** Waits until the sheet has stopped sliding: on a busy computer that takes longer. */
 const stands = async (t) => { for (let was = NaN, i = 0; i < 20; i++) { const [y, moves] = await t.ev(() => { const e = document.querySelector('.sheet'); return [e?.getBoundingClientRect().top ?? -1, e?.getAnimations().some((a) => a.playState === 'running') ?? false]; }); if (y === was && !moves) return; was = y; await sleep(120); } };
@@ -52,7 +52,7 @@ export default {
     await all(t, 'the list of all texts', async () => { await t.ev(() => { document.querySelector('.sheet-body').scrollTop = 0; }); return tryOut(t, '.sheet', '.sheet .sheet-body'); });
   },
   cutout: async (t) => { finger(t);
-    await standIn(t, {}); const [a] = await imp(t, 'hd.mp4'), p = project([a], 360, 640), c = put(p, a, { span: 3 }); await load(t, p); await size(t, SIZES[1]); await t.ev((id) => epic.set({ sel: [id], sheet: 'i:cutout', inspect: 'cutout' }), c.id); await until(t, () => !!document.querySelector('.ct-way')); await all(t, 'the first question', async () => tryOut(t, '.sheet', '.sheet .sheet-body')); await custom(t); await until(t, () => !!document.querySelector('.ct-rim')); await sleep(400);
+    await standIn(t, { any: !!process.env.EPIC_BUILT }); const [a] = await imp(t, 'hd.mp4'), p = project([a], 360, 640), c = put(p, a, { span: 3 }); await load(t, p); await size(t, SIZES[1]); await t.ev((id) => epic.set({ sel: [id], sheet: 'i:cutout', inspect: 'cutout' }), c.id); await until(t, () => !!document.querySelector('.ct-way')); await all(t, 'the first question', async () => tryOut(t, '.sheet', '.sheet .sheet-body')); await custom(t); await until(t, () => !!document.querySelector('.ct-rim')); await sleep(400);
     const top = () => t.ev(() => { document.querySelector('.sheet-body').scrollTop = 0; });
     await all(t, 'setting points', async ([, h]) => { await top(); const s = await t.ev(() => { const r = document.querySelector('.ct-stage').getBoundingClientRect(), g = document.querySelector('.ct-go .btn').getBoundingClientRect(), x = document.elementFromPoint(g.x + 20, g.y + g.height / 2); return { h: r.height, go: !!x?.closest('.ct-go'), x: x?.outerHTML?.slice(0, 160) }; }), bad = await tryOut(t, '.sheet', '.sheet .sheet-body'); if (s.h < h * 0.4) bad.push(`the picture is only ${Math.round(s.h)} px high`); if (!s.go) bad.push('Cut out is out of sight: ' + s.x); return bad; });
     // A swipe over the picture itself moves nothing behind it.
