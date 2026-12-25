@@ -1,77 +1,37 @@
 {
- "round": 8,
+ "round": 9,
  "parts": [
   {
-   "name": "edge-mid-follow",
-   "browser": "edge",
-   "serve": "dev",
-   "filter": "^28",
-   "angle": "",
-   "args": "",
-   "tier": "mid"
-  },
-  {
-   "name": "edge-mid-cut",
-   "browser": "edge",
-   "serve": "dev",
-   "filter": "^29",
-   "angle": "",
-   "args": "",
-   "tier": "mid"
-  },
-  {
-   "name": "edge-mid-worn",
-   "browser": "edge",
-   "serve": "dev",
-   "filter": "^36-worn/(hands|face|body|jump|copies)|^48",
-   "angle": "",
-   "args": "",
-   "tier": "mid"
-  },
-  {
-   "name": "edge-mid-more",
+   "name": "edge-english",
    "browser": "edge",
    "serve": "built",
-   "filter": "^85|^40|^50|^70|^12",
+   "filter": "^45-captions/realModel",
    "angle": "",
-   "args": "",
-   "tier": "mid"
+   "args": ""
   },
   {
-   "name": "chrome-high-follow",
-   "browser": "chrome",
+   "name": "edge-devices",
+   "browser": "edge",
    "serve": "dev",
-   "filter": "^28",
+   "filter": "^90-live/ownDevices",
    "angle": "",
-   "args": "",
-   "tier": "high"
+   "args": "--use-fake-ui-for-media-stream --use-fake-device-for-media-stream=device-count=2"
   },
   {
-   "name": "chrome-high-cut",
-   "browser": "chrome",
-   "serve": "dev",
-   "filter": "^29",
-   "angle": "",
-   "args": "",
-   "tier": "high"
-  },
-  {
-   "name": "chrome-high-worn",
-   "browser": "chrome",
-   "serve": "dev",
-   "filter": "^36-worn/(hands|face|body|jump|copies)|^48",
-   "angle": "",
-   "args": "",
-   "tier": "high"
-  },
-  {
-   "name": "chrome-high-more",
+   "name": "chrome-english",
    "browser": "chrome",
    "serve": "built",
-   "filter": "^85|^40|^50|^70|^12",
+   "filter": "^45-captions/realModel",
    "angle": "",
-   "args": "",
-   "tier": "high"
+   "args": ""
+  },
+  {
+   "name": "chrome-devices",
+   "browser": "chrome",
+   "serve": "dev",
+   "filter": "^90-live/ownDevices",
+   "angle": "",
+   "args": "--use-fake-ui-for-media-stream --use-fake-device-for-media-stream=device-count=2"
   }
  ]
 }
