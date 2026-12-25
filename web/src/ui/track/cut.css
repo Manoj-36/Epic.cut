@@ -24,7 +24,7 @@
 
 /* While points are set on a phone the picture gets the room of the time line, and the panel is only as tall as its buttons. */
 @media (min-height: 460px) {
-  .phone:has(.ct-pick) { grid-template: "top" 52px "mid" minmax(0, 1fr) "bar" 0 "time" calc(222px + var(--sab)) "dock" 0 / minmax(0, 1fr); } .phone:has(.ct-pick) :is(.transport, .dock) { visibility: hidden; overflow: hidden; min-height: 0; height: 0; padding: 0; }
+  .phone.phone:has(.ct-pick) { grid-template: "top" 52px "mid" minmax(0, 1fr) "bar" 0 "time" calc(222px + var(--sab)) "under" 0 "dock" 0 / minmax(0, 1fr); } .phone:has(.ct-pick) > .side { display: none; } .phone:has(.ct-pick) :is(.transport, .under, .dock) { visibility: hidden; overflow: hidden; min-height: 0; height: 0; padding: 0; }
   .phone:has(.ct-pick) .sheet { height: calc(222px + var(--sab)); min-height: 0; grid-template-rows: minmax(0, 1fr); animation: none; } .phone:has(.ct-pick) .sheet > header { display: none; } .phone:has(.ct-pick) .sheet-body { padding-top: 10px; }
 }
 @media (max-width: 379px) { .ct-tools [role=radio] .i { display: none; } }

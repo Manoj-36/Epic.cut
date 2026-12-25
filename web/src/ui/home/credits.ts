@@ -30,6 +30,7 @@ export const CREDITS: { title: string; items: Credit[] }[] = [
   ] },
   { title: 'Pictures', items: [
     { name: 'Photos on the filter cards', by: 'their photographers, by way of Wikimedia Commons; each one is listed in previews/sources.json', use: 'Filters', licence: 'CC0 1.0' },
+    { name: 'Photo of the hills on the first screen', by: 'a photographer of Wikimedia Commons', use: 'Shown until the first project is made', licence: 'CC0 1.0' },
     { name: 'Photos of the effects and transitions', by: 'photographers of Wikimedia Commons', use: 'Pictures in the pickers, cut out and set on plain grounds', licence: 'CC0 1.0' },
   ] },
   { title: 'Fonts', items: [

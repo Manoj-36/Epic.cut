@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { ALSO, EFFECTS, OWN_LABELS, OWN_TONES } from '../src/core/catalog.ts';
 import { STAGE_FX, needOf } from '../src/core/wear.ts';
-import { detailsOf, pairsOf } from '../src/engine/details.ts';
+import { detailsOf, pairsOf, withWide } from '../src/engine/details.ts';
 import { understand } from '../src/ai/commands/understand.ts';
 import { fxSource } from '../src/engine/shaders.ts';
 import { ROTO } from '../src/engine/shaders.roto.ts';
@@ -20,6 +20,11 @@ describe('staged effects', () => {
     for (const [x, y, s] of at) expect(b.some((q) => Math.abs((q[0] + q[2]) / 2 - (x + s / 2) / 64) < 0.01 && Math.abs((q[1] + q[3]) / 2 - (y + s / 2) / 48) < 0.012 && Math.abs(q[2] - q[0] - s / 64) < 0.02)).toBe(true);
     const m = boxes(detailsOf(pic(64, 48, at.map(([x, y, s]) => [x + 3, y + 2, s])), 64, 48)); m.forEach((q, i) => { expect(q[0] - b[i][0]).toBeCloseTo(3 / 64, 2); expect(q[1] - b[i][1]).toBeCloseTo(2 / 48, 2); });
     expect(boxes(detailsOf(pic(64, 48, []), 64, 48))).toHaveLength(0);
+  });
+  it('adds one box 0.8 of the height wide where the details gather', () => {
+    const at = [[10, 10, 4], [40, 12, 5], [22, 36, 6]], b = boxes(withWide(detailsOf(pic(64, 48, at), 64, 48), 64 / 48)); expect(b).toHaveLength(4);
+    expect(((b[3][2] - b[3][0]) * 64) / 48).toBeCloseTo(0.8, 2); expect(Math.min(b[3][0], b[3][1])).toBeGreaterThan(0); expect(Math.max(b[3][2], b[3][3])).toBeLessThan(1);
+    expect(boxes(withWide(detailsOf(pic(64, 48, [[10, 10, 4]]), 64, 48), 64 / 48))).toHaveLength(1);
   });
   it('joins only details that lie a fifth to a third of the height apart', () => {
     const o = boxes(pairsOf(detailsOf(pic(64, 48, [[10, 10, 5], [23, 12, 4], [56, 40, 3]]), 64, 48), 64 / 48)); expect(o).toHaveLength(2);

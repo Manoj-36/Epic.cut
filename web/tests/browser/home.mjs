@@ -36,8 +36,9 @@ check('says no to other files', await p.evaluate(async () => { await S.openBacku
 const count = () => p.evaluate(async () => { const d = await (await navigator.storage.getDirectory()).getDirectoryHandle('media'); let n = 0; for await (const _ of d.keys()) n++; return n; });
 await p.evaluate(async () => { for (let i = 0; i < 60 && S.getShelf().copying; i++) await sleep(100); await sleep(500); });
 const n0 = await count();
-await p.evaluate(async (ids) => { epic.set({ view: 'home' }); for (const i of ids) { await S.deleteProject(i); await S.purge(i); } }, [id, copy]);
-await p.evaluate(() => sleep(500)); const n1 = await count();
+await p.evaluate(async (ids) => { epic.set({ view: 'home' }); for (const i of ids) await S.deleteProject(i); }, [id, copy]);
+await p.evaluate(() => sleep(1500)); check('keeps the files of what was deleted lately', (await count()) === n0);
+await p.evaluate(async (ids) => { for (const i of ids) await S.purge(i); await sleep(1500); }, [id, copy]); const n1 = await count();
 check('deletes files nobody uses', n0 === 4 && n1 === 2, `${n0} then ${n1}`);
 await p.evaluate(() => S.freeSpace());
 await p.close(); await fresh();
@@ -46,6 +47,6 @@ check('starts at home when left at home', await p.evaluate(() => epic.get().view
 await p.close();
 p = await b.newPage(); await p.evaluateOnNewDocument(() => { Object.defineProperty(window, 'indexedDB', { get() { throw new DOMException('no', 'SecurityError'); } }); Object.defineProperty(Navigator.prototype, 'storage', { get: () => undefined }); Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('no', 'SecurityError'); } }); });
 watch(p, errors); await p.goto(URL0, { waitUntil: 'load' }); await p.waitForFunction(() => document.querySelector('.note'), { timeout: 60000 }).catch(() => {});
-check('works without storage and says so', await p.evaluate(async () => { const S = await import('/src/ui/home/storage.ts'); await S.createProject('9:16'); epic.edit((q) => { q.bg.color = '#123456'; }); await new Promise((r) => setTimeout(r, 900)); epic.set({ view: 'home' }); await new Promise((r) => setTimeout(r, 300)); return /lasts until you close/.test(document.body.innerText) && S.getShelf().cards.length === 1; }));
+check('works without storage and says so', await p.evaluate(async () => { const S = await import('/src/ui/home/storage.ts'); await S.createProject('9:16'); epic.edit((q) => { q.bg.color = '#123456'; }); await new Promise((r) => setTimeout(r, 900)); epic.set({ view: 'home' }); await new Promise((r) => setTimeout(r, 300)); return /cannot keep your projects/.test(document.body.innerText) && S.getShelf().cards.length === 1; }));
 check('no errors', errors.length === 0, errors.slice(0, 3).join(' | '));
 await b.close(); console.log(failed ? `${failed} failed` : 'all passed'); process.exit(failed ? 1 : 0);

@@ -1,8 +1,9 @@
 // Effects that sit on somebody, measured by the rule in docs/looks.md on footage whose truth is known: a portrait moved along a
 // known path, drawn hands, and a drawn figure. Needs the development server, because it calls the app's own modules.
 import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
 import { exportTo, sleep } from '../lib.mjs';
-import { add, imp, load, model, project, put } from '../build.mjs';
+import { add, catalog, imp, load, model, project, put } from '../build.mjs';
 import * as fresh from '../../fresh.ts';
 import { needOf } from '../../../src/core/wear.ts';
 import { inside, outline, pose } from '../../track/figure.mjs';
@@ -31,6 +32,19 @@ const judge = (id, on, off, at) => {
   for (let i = 0; i < d.length; i++) { const a = d[i] < 0, b = FILLS.has(id) ? c[i] > 24 : c[i] <= 24; if (a && b) both++; if (a || b) any++; if (d[i] < -1.5) { inn++; kept += c[i] / 3; } all += c[i]; if (Math.abs(d[i]) < 0.12 * H) close += c[i]; }
   if (LINES.has(id)) { const R = Math.round(0.03 * H); for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { if (Math.abs(d[y * W + x]) > 0.5) continue; edge++; let m = 0; for (let v = -R; v <= R && m < 24; v += 2) for (let u = -R; u <= R; u += 2) { const X = x + u, Y = y + v; if (X >= 0 && Y >= 0 && X < W && Y < H) m = Math.max(m, c[Y * W + X]); } if (m >= 24) hit++; } }
   return { overlap: (both / any) * 100, line: (hit / Math.max(1, edge)) * 100, close: (close / Math.max(1, all)) * 100, kept: kept / Math.max(1, inn), more: (c.reduce((n, v, i) => n + (d[i] > 2 && v > 24 ? 1 : 0), 0) / d.length) * 100 };
+};
+/** For the drawn effects: a project of the figure, with places of eyes and hands made up where they are needed, and how well an effect sits, in per cent. */
+const MADE = (() => { const spot = (...q) => [[-1, ...q, 0, 1, 20, ...q, 0, 1]]; return { from: -1, to: 20, left: spot(0.25, 0.4, 0.1, 0.1), right: spot(0.75, 0.6, 0.1, 0.1), eyes: spot(0.5, 0.4, 0.14, 0.05), face: spot(0.5, 0.45, 0.2, 0.26) }; })();
+const dressed = (F, id) => { const n = needOf(id), p = F.make('', { matte: n === 'cut' ? F.x.id : undefined }); Object.assign(model.mainTrack(p).clips[0], { effect: id, effectAmount: 0.7, ...(n && n !== 'cut' ? { worn: MADE } : {}) }); return p; };
+const EDGE = new Set(['crayonline', 'dotline', 'stickeredge', 'pulselines', 'runlight']), WORLD = new Set(['heartback', 'paperstars']);
+/** On the line: the outline has a change within 3% of the height, and the inside of the person stays. New worlds: all outside changes. Behind the person: the inside stays. Eyes and hands: what changes most lies round them. Party: seen at all. A middle grey is its own negative and does not count for Negative slash. */
+const seat = (id, on, off, at) => {
+  const q = pose(Math.floor(at * 60 + 0.01) / 60), k = 720 / W, ch = (i) => Math.abs(on[i] - off[i]) + Math.abs(on[i + 1] - off[i + 1]) + Math.abs(on[i + 2] - off[i + 2]), c = new Float32Array(W * H); for (let i = 0; i < c.length; i++) c[i] = ch(i * 4); const part = (a, b) => (100 * a) / Math.max(1, b), need = needOf(id);
+  if (!need) return Math.min(100, part(c.filter((v) => v > 30).length, W * H * 0.04));
+  if (need !== 'cut') { const l = need === 'face' ? [[0.5, 0.4, 0.3]] : [[0.25, 0.4, 0.3], [0.75, 0.6, 0.3]]; const top = Math.max(60, 0.8 * Float32Array.from(c).sort().at(-30)) /* the 30th strongest, so that one glint does not decide */; let a = 0, b = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (c[y * W + x] > top) { b++; if (l.some(([X, Y, r]) => Math.hypot(x - X * W, y - Y * H) < r * W)) a++; } return b < 10 ? 0 : part(a, b); }
+  let inn = 0, kept = 0, out = 0, world = 0, edge = 0, hit = 0; const R = Math.round(0.03 * H);
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const d = inside(q, (x + 0.5) * k, (y + 0.5) * k) / k, v = c[y * W + x]; if (d < -0.012 * H) { inn++; if (v <= 36) kept++; } if (d > 0.03 * H && (id !== 'negaworld' || Math.abs(off[(y * W + x) * 4 + 1] - 127) > 24)) { out++; if (v > 24) world++; } if (EDGE.has(id) && Math.abs(d) < 0.5) { edge++; let m = 0; for (let b = -R; b <= R && m < 24; b += 2) for (let a = -R; a <= R; a += 2) m = Math.max(m, c[Math.min(H - 1, Math.max(0, y + b)) * W + Math.min(W - 1, Math.max(0, x + a))]); if (m >= 24) hit++; } }
+  if (id === 'negaworld') return Math.min(100, part(world, out * 0.4)); if (WORLD.has(id)) return part(world, out); return EDGE.has(id) ? Math.min(part(kept, inn), part(hit, edge)) : world > out * 0.03 ? part(kept, inn) : 0;
 };
 const half = (l, i, n = 3) => l.filter((_, k) => k % n === i);
 export default {
@@ -74,6 +88,31 @@ export default {
       out[id] = diff(jump, Buffer.from(d, 'base64')); if (out[id] > 1.5) bad.push(`${id} ${out[id].toFixed(1)}`); const [none] = await shots(t, F.make('', { effect: '' }), [2.5]); if (diff(jump, none) < 1.5) bad.push(`${id} shows nothing`);
     } low(t, 'jumped to against played up to', out, bad); await clean(t);
   },
+  /** The copies hold the person of their own moment, never the ground behind, and are as fine as the picture they are for even when a small one was drawn just before. */
+  async copies(t) {
+    const F = await figure(t), k = 720 / W, now = 2.6, past = [2.2, 1.1, 0], f = (at) => pose(Math.floor(at * 60 + 0.01) / 60), luma = (d, i) => 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]; const old = await shots(t, F.make(''), past), [plain] = await shots(t, F.make(''), [now]), [on] = await shots(t, F.make('leftbehind'), [now]);
+    let good = 0, all = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const d = (at) => inside(f(at), (x + 0.5) * k, (y + 0.5) * k) / k; if (d(now) < 3) continue; const j = past.findIndex((m) => d(m) < 3); if (j < 0 || d(past[j]) > -2) continue; const i = (y * W + x) * 4, a = luma(old[j], i), b = luma(plain, i); if (Math.abs(a - b) < 24) continue; all++; if (Math.abs(luma(on, i) - a) < Math.abs(luma(on, i) - b)) good++; }
+    t.measure('share of the copies that shows the person', `${((good / all) * 100).toFixed(1)}% of ${all} points`); t.check('the copies show the person', all > 500 && good / all >= 0.97, [good, all]);
+    const bad = [], out = {}; for (const id of ['strobecopies', 'leftbehind']) { const [first] = await shots(t, F.make(id), [now]); await load(t, F.make(id)); const s = await t.ev(async (at, w, h) => { await T.pixels(at, 40, 72); const d = await T.pixels(at, w, h); let s = ''; for (let i = 0; i < d.length; i += 8192) s += String.fromCharCode(...d.subarray(i, i + 8192)); return btoa(s); }, now, W, H); out[id] = diff(first, Buffer.from(s, 'base64')); if (out[id] > 0.6) bad.push(`${id} ${out[id].toFixed(2)}`); } t.measure('after a small drawing, off by', JSON.stringify(out)); t.check('as fine as when drawn at once', !bad.length, bad); await clean(t);
+  },
+  /** The drawn ones and the party ones (engine/shaders.drawn.ts) by the same points: sits right, leaves the person whole, apart from the closest, the same after a jump. */
+  ...Object.fromEntries([0, 1, 2].map((n) => [`drawn${n + 1}`, async (t) => {
+    const F = await figure(t), at = [0.6, 1.4, 2.3], plain = await shots(t, F.make(''), at), sits = {}, bad = [], apart = {}, same = [], jumps = {}, off = [];
+    for (const [id, old] of half(fresh.DRAWN_5.filter((x) => !catalog.WAITING.has(x[0])), n)) {
+      const p = dressed(F, id), on = await shots(t, p, at), was = await shots(t, dressed(F, old), at);
+      /* On the face: round the head only, as for the other face effects. */ const head = needOf(id) === 'face' ? [(0.5 - 0.14) * W, 0.45 * H - 0.182 * W, (0.5 + 0.14) * W, 0.45 * H + 0.182 * W] /* 0.7 of the face's size to each side, as above */ : undefined; apart[id] = Math.max(...on.map((d, i) => diff(d, was[i], head))); if (apart[id] < 8) same.push(`${id} ${apart[id].toFixed(1)}`);
+      await load(t, p); const s = await t.ev(async (l, w, h) => { let d; for (const x of l) d = await T.pixels(x, w, h); let s = ''; for (let i = 0; i < d.length; i += 8192) s += String.fromCharCode(...d.subarray(i, i + 8192)); return btoa(s); }, [2.7, 0.2, 0.9, 2.3], W, H); jumps[id] = diff(on[2], Buffer.from(s, 'base64')); if (jumps[id] > 1.5) off.push(`${id} ${jumps[id].toFixed(1)}`);
+      if (process.env.EPIC_DUMP) on.forEach((d, i) => fs.writeFileSync(`/root/work/dump/${id}-${i}-${W}x${H}.rgba`, d));
+      const j = on.map((d, i) => seat(id, d, plain[i], at[i])), v = Math.min(...j); sits[id] = v; if (v < 90) bad.push(`${id} ${j.map((x) => x.toFixed(0)).join('/')}`);
+    }
+    low(t, 'sits right, per cent', sits, bad); low(t, 'apart from the closest', apart, same); low(t, 'jumped to against played up to', jumps, off); await clean(t);
+  }])),
+  ...Object.fromEntries([0, 1].map((n) => [`drawnFile${n + 1}`, async (t) => {
+    const F = await figure(t), p = F.make(''), at = [], bad = [], d = {}; model.mainTrack(p).clips.length = 0; let s = 0; for (const [id] of half(fresh.DRAWN_5.filter((x) => !catalog.WAITING.has(x[0])), n, 2)) { const c = model.mainTrack(dressed(F, id)).clips[0]; put(p, F.a, { fit: 'cover', in: 0.4, span: 1.2, matte: c.matte, worn: c.worn, effect: id, effectAmount: 0.7 }); at.push([id, s + 0.9]); s += 1.2; }
+    await load(t, p); await sleep(800); const f = await exportTo(t, null, { height: 720, fps: 10, codec: 'avc', format: 'mp4', quality: 1, audioOnly: false }, `drawn${n}.mp4`), pics = await shots(t, p, at.map(([, x]) => (Math.round(x * 10) + 0.02) / 10), 360, 640);
+    at.forEach(([id, x], i) => { const k = Math.round(x * 10), b = execFileSync('ffmpeg', ['-v', 'error', '-i', f.file, '-vf', `select=eq(n\\,${k}),scale=90:160:flags=area`, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { maxBuffer: 1e8 }); let e = 0; for (let y = 0; y < 160; y++) for (let q = 0; q < 90; q++) for (let c = 0; c < 3; c++) { let v = 0; for (let j = 0; j < 4; j++) for (let r = 0; r < 4; r++) v += pics[i][((y * 4 + j) * 360 + q * 4 + r) * 4 + c]; e += Math.abs(v / 16 - b[(y * 90 + q) * 3 + c]); } d[id] = e / b.length; if (d[id] > 8) bad.push(`${id} ${d[id].toFixed(1)}`); });
+    t.measure('file against preview, worst', Object.entries(d).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => `${k} ${v.toFixed(1)}`).join(', ')); t.check(`${at.length} are the same in the file`, !bad.length, bad); await clean(t);
+  }])),
   /** A finished file against what the engine draws for the same moments. */
   ...Object.fromEntries([0, 1, 2].map((n) => [`export${n + 1}`, async (t) => {
     const F = await figure(t), p = F.make(''), at = []; model.mainTrack(p).clips.length = 0; let s = 0; for (const id of half(CUT, n)) { put(p, F.a, { fit: 'cover', in: 0.4, span: 1.6, matte: F.x.id, effect: id, effectAmount: 0.7 }); at.push([id, s + 1.4]); s += 1.6; }

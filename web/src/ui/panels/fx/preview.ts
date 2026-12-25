@@ -90,9 +90,10 @@ export const usePreview = (ref: RefObject<HTMLCanvasElement | null>, kind: Kind,
         const was = performance.now(), s = (was - t0) / 1000;
         const b = await ask(kind, id, kind === 'transition' ? Math.min(0.999, Math.max(0, (s % LOOP) / LOOP * 1.4 - 0.2)) : kind === 'template' ? s : s + 0.05, { w, h, template });
         show(b); b?.close();
-        if (on && b) playing = window.setTimeout(() => void step(), Math.max(4, 33 - (performance.now() - was)));
+        if (on && !dead) playing = window.setTimeout(() => void step(), b ? Math.max(4, 33 - (performance.now() - was)) : 600); // one failed picture is not the end
       };
-      if (quiet) void poster(); else void step();
+      // Chosen before its picture had come: while a clip plays the moving ones rest, and the tile would stay black.
+      if (quiet || !cv.dataset.ok) void poster(); if (!quiet) void step();
       return () => { on = false; clearTimeout(playing); };
     }
     if (shown.current) { void poster(); return () => { on = false; }; }

@@ -1,10 +1,13 @@
 // Desktop toolbar over the timeline.
 import { type CSSProperties } from 'react';
-import { findClip } from '../../core/model.ts';
+import { Menu } from '../home/Menu.tsx';
 import { Btn } from '../kit.tsx';
-import { act, askLook, copyLook, get, set, useStore } from '../store.ts';
+import { act, get, player, set, useStore } from '../store.ts';
 import { flipProject } from '../edit/switches.ts';
-import { soundOf, toggleMarker } from './actions.ts';
+import { toggleMarker } from './actions.ts';
+import { setLayers, useLayers, wanted } from './layers.ts';
+import { Icon } from '../icons.tsx';
+import { clipMenu } from './Timeline.tsx';
 import { live } from './view.ts';
 import './timeline.css';
 
@@ -22,34 +25,37 @@ const ZoomBar = () => {
   );
 };
 
+/** How the timeline behaves, in one place. */
+const Ways = () => {
+  const snap = useStore((s) => s.snap), linked = useStore((s) => s.project.linked), gaps = useStore((s) => s.project.gaps);
+  return <Menu label="How the timeline works" side="end" className="tbar-ways" items={[
+    { name: 'Snap to cuts and beats', icon: 'magnet', on: snap, hint: snap ? 'On' : 'Off', run: () => set({ snap: !snap }) },
+    { name: 'Texts and sounds follow their clip', icon: 'link', on: linked, hint: linked ? 'On' : 'Off', run: () => flipProject('linked') },
+    { name: 'Close gaps between clips', icon: 'pack', on: !gaps, hint: gaps ? 'Off' : 'On', run: () => flipProject('gaps') },
+    { name: 'Marker at the playhead', icon: 'marker', hint: 'M', run: toggleMarker },
+    { name: 'Keyboard shortcuts', icon: 'keys', hint: '?', run: () => set({ sheet: 'keys' }) },
+  ]}><Icon n="adjust" s={18} /></Menu>;
+};
+
 export const TimelineBar = () => {
-  // Only what the buttons depend on, as one string, so drags do not redraw the bar.
-  const [any, kind, sound] = useStore((s) => { const c = findClip(s.project, s.sel.at(-1))?.clip; return `${s.sel.length ? 1 : 0}|${c?.kind ?? ''}|${c && c.kind === 'video' && soundOf(c) && !c.muted ? 1 : 0}`; }).split('|');
-  const typing = useStore((s) => s.sheet === 'type'), snap = useStore((s) => s.snap), linked = useStore((s) => s.project.linked), gaps = useStore((s) => s.project.gaps), looks = useStore((s) => s.looks), video = kind === 'video';
+  const any = useStore((s) => s.sel.length > 0), open = useLayers(), typing = useStore((s) => s.sheet === 'type');
+  // Everything else a clip can do stands in its menu: a right click on it, or this button.
+  const more = () => { const r = document.querySelector('.tbar [title^="More for this clip"]')!.getBoundingClientRect(), id = get().sel.at(-1); if (id) clipMenu.open?.({ x: r.left, y: r.bottom + 6, id, marker: null, t: player.time }); };
   return (
     <div className="tbar" role="toolbar" aria-label="Edit">
-      <Btn small icon="typed" title="Type an edit (Ctrl K)" on={typing} onClick={() => set({ sheet: typing ? null : 'type' })}>Type an edit</Btn>
+      <button type="button" className="under-btn" aria-expanded={open} onClick={() => setLayers(!wanted())}><Icon n="rows" s={18} />{open ? 'Fold layers' : 'Layers'}</button>
       <i />
-      <Btn small icon="split" title="Split at the playhead (S)" onClick={act.split} />
+      <Btn small icon="split" title="Split at the playhead (S)" onClick={act.split}>Split</Btn>
       <Btn small icon="trimL" title="Delete left of the playhead (Q)" onClick={() => act.trimToHead('l')} />
       <Btn small icon="trimR" title="Delete right of the playhead (W)" onClick={() => act.trimToHead('r')} />
-      <Btn small icon="trash" title="Delete (Del)" disabled={any === '0'} onClick={act.remove} />
-      <i />
-      <Btn small icon="duplicate" title="Duplicate (Ctrl D)" disabled={any === '0'} onClick={act.duplicate} />
-      <Btn small icon="freeze" title="Freeze the frame under the playhead" disabled={any === '1' && !video} onClick={act.freeze} />
-      <Btn small icon="reverse" title="Reverse" disabled={!video} onClick={act.reverse} />
-      <Btn small icon="detach" title="Detach sound from the video" disabled={sound === '0'} onClick={act.detach} />
-      <Btn small icon="marker" title="Marker at the playhead (M)" onClick={toggleMarker} />
-      <i />
-      <Btn small icon="brush" title="Copy the look of the clip (Ctrl Alt C)" disabled={any === '0'} onClick={copyLook} />
-      <Btn small icon="lookOn" title="Paste the look on the selected clips (Ctrl Alt V)" disabled={any === '0' || !looks} onClick={askLook} />
+      <Btn small icon="duplicate" title="Duplicate (Ctrl D)" disabled={!any} onClick={act.duplicate} />
+      <Btn small icon="trash" title="Delete (Del)" disabled={!any} onClick={act.remove} />
+      <Btn small icon="more" title="More for this clip (right click)" disabled={!any} onClick={more} />
       <span className="grow" />
-      <Btn small icon="link" title={`Linked clips are ${linked ? 'on: texts, sounds and overlays follow the main clip under them' : 'off'} (L)`} on={linked} onClick={() => flipProject('linked')} />
-      <Btn small icon="pack" title={`The main track ${gaps ? 'may have gaps' : 'closes its gaps'} (P)`} on={!gaps} onClick={() => flipProject('gaps')} />
-      <Btn small icon="magnet" title={`Snapping is ${snap ? 'on' : 'off'} (N)`} on={snap} onClick={() => set({ snap: !snap })} />
+      <Btn small icon="typed" title="Type an edit (Ctrl K)" on={typing} onClick={() => set({ sheet: typing ? null : 'type' })}>Type an edit</Btn>
       <i />
       <ZoomBar />
-      <Btn small icon="keys" title="Keyboard shortcuts (?)" onClick={() => set({ sheet: 'keys' })} />
+      <Ways />
     </div>
   );
 };

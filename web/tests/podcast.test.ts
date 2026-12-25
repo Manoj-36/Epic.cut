@@ -2,6 +2,8 @@
 import { addStretch } from '../src/core/podcast/live.ts';
 import { liveOf } from './podcast/live-run.ts';
 import { switchOf } from './podcast/switch-run.ts';
+import { dice } from './podcast/made.ts';
+import { EAR, First } from '../src/core/podcast/first.ts';
 import { Switcher } from '../src/core/podcast/switch.ts';
 import { shotsOf } from '../src/core/podcast/plan.ts';
 import { describe, expect, it } from 'vitest';
@@ -132,4 +134,14 @@ describe('the camera while it records', () => {
     const k = { people: ['A', 'B'], from: 0, to: 30, turns: [{ who: 0, a: 0, b: 30 }], pauses: [], claps: [], loud: new Uint8Array(1500), sure: 1 }, cams = eyes.map((e, i) => ({ id: e.source, who: e.wide ? -1 : i, has: [[0, 30]] as [number, number][] }));
     expect(shotsOf(k, [[0, 30]], cams, [{ t: 0, cams: ['w'] }, { t: 10, cams: ['b'], hand: true }, { t: 11, cams: ['a'] }])).toEqual([{ cam: 'w', a: 0, b: 10 }, { cam: 'b', a: 10, b: 11 }, { cam: 'a', a: 11, b: 30 }]);
   });
+});
+
+describe('who hears a voice first', () => {
+  it('tells two people apart although both microphones are equally loud and their clocks part', () => {
+    const f = new First(2), r = dice(7), voice = Array.from({ length: 2 }, () => Float32Array.from({ length: EAR * 41 }, () => r() * 2 - 1)), who = (t: number) => Math.floor(t / 4) % 2;
+    // The own voice comes after 1 ms, the other one after 6 ms; the second microphone began 20 ms later and runs a little fast.
+    for (let i = 0; i < 400; i++) for (const m of [0, 1]) f.hear(m, i / 10, Float32Array.from({ length: EAR / 10 }, (_, k) => { const n = i * (EAR / 10) + k, t = (n / EAR) * (m ? 1.00004 : 1) + (m ? 0.02 : 0), w = who(t); return 0.2 * (voice[w][Math.max(0, Math.round((t - (w === m ? 0.001 : 0.006)) * EAR))] ?? 0) + 0.02 * (r() - 0.5); }));
+    expect(f.learn()).toBeGreaterThan(0.8); let good = 0, all = 0; for (let t = 1; t < 39; t += 0.1) { if (t % 4 < 0.4 || t % 4 > 3.6) continue; all++; if (f.tell(0, 1, t) === (who(t) ? -1 : 1)) good++; } expect(good / all).toBeGreaterThan(0.95);
+  });
+  it('says nothing while only one has spoken', () => { const f = new First(2), r = dice(3), v = Float32Array.from({ length: EAR * 20 }, () => r() - 0.5); for (let i = 0; i < 150; i++) for (const m of [0, 1]) f.hear(m, i / 10, v.slice(i * 800 + (m ? 30 : 0), i * 800 + 800 + (m ? 30 : 0))); expect(f.learn()).toBe(0); expect(f.tell(0, 1, 5)).toBe(0); });
 });

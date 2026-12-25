@@ -227,9 +227,10 @@ const enter = async (p: Project, my = ++turn): Promise<boolean> => {
   return true;
 };
 
-export const createProject = async (ratio: string, files: File[] = []) => {
+export const createProject = async (ratio: string, files: File[] = [], name = '', from?: Origin) => {
   await flush();
-  const n = shelf.cards.filter((c) => !c.deleted).length + 1, p = newProject(`Project ${n}`, ratio);
+  const n = shelf.cards.filter((c) => !c.deleted).length + 1, p = newProject(name || `Project ${n}`, ratio);
+  if (from) p.from = from;
   await enter(p);
   put({ opening: null });
   void navigator.storage?.persist?.().catch(() => false);
@@ -340,21 +341,21 @@ export const duplicateProject = async (id: string) => {
   return q.id;
 };
 
-/** How long a deleted project stays in the Trash of this device, in days. */
-export const TRASH_DAYS = 30;
+/** How long a deleted project can be brought back, in days. */
+export const KEPT_DAYS = 30;
 const mark = async (id: string, deleted?: number) => { const was = shelf.cards.find((x) => x.id === id); if (!was) return; const c = { ...was, deleted }; put({ cards: shelf.cards.map((x) => (x.id === id ? c : x)) }); if (shelf.mode === 'device') await writeCard(c); };
 export const restoreProject = (id: string) => mark(id);
-/** Moves a project to the Trash. One with nothing in it only waits for Undo. */
-export const deleteProject = async (id: string, quiet = false) => {
-  const card = shelf.cards.find((c) => c.id === id);
-  if (!card) return;
-  if (dirty?.id === id) await flush();
-  if (get().project.id === id) { player.pause(); set({ view: 'home' }); local.set(OPEN, null); }
-  await mark(id, Date.now());
-  const last = card.clips ? 0 : window.setTimeout(() => void purge(id), 9000);
-  if (!quiet) toast(card.clips ? `Moved "${card.name}" to the Trash` : `Deleted "${card.name}"`, { action: { label: 'Undo', run: () => { clearTimeout(last); void mark(id); } } });
+/** Out of the list at once, back with Undo or from Recently deleted. A project with nothing in it only waits for Undo. */
+export const deleteProjects = async (ids: string[]) => {
+  const gone = shelf.cards.filter((c) => ids.includes(c.id) && !c.deleted); if (!gone.length) return;
+  if (dirty && ids.includes(dirty.id)) await flush();
+  if (ids.includes(get().project.id)) { player.pause(); set({ view: 'home' }); local.set(OPEN, null); }
+  for (const c of gone) await mark(c.id, Date.now());
+  const last = window.setTimeout(() => { for (const c of gone) if (!c.clips && shelf.cards.find((x) => x.id === c.id)?.deleted) void purge(c.id); }, 9000);
+  toast(gone.length === 1 ? `Deleted "${gone[0].name}"` : `Deleted ${gone.length} projects`, { action: { label: 'Undo', run: () => { clearTimeout(last); void (async () => { for (const c of gone) await mark(c.id); })(); } } });
 };
-/** Deletes for good, with the files nothing else uses. */
+export const deleteProject = (id: string) => deleteProjects([id]);
+/** Deletes for good, with the files no other project uses. */
 export const purge = async (id: string) => {
   const own = new Set(shelf.cards.find((c) => c.id === id)?.assets);
   put({ cards: shelf.cards.filter((c) => c.id !== id) });
@@ -407,7 +408,7 @@ export const freeSpace = async () => {
   }
   if (failed.length) { queue.push(...failed.splice(0)); await keepNext(); }
   await measure();
-  toast(freed > 5e5 ? `Freed ${mb(freed)}` : 'Nothing to clean up. Emptying the Trash frees the most.');
+  toast(freed > 5e5 ? `Freed ${mb(freed)}` : 'Nothing to clean up. Recently deleted projects still take their space until you delete them for good.');
   return freed;
 };
 
@@ -490,7 +491,7 @@ const start = async () => {
   else if (last && get().view === 'home' && cards.some((c) => c.id === last && !c.deleted)) await openProject(last).catch(() => put({ opening: null }));
   put({ ready: true });
   void measure();
-  if (shelf.mode === 'device') setTimeout(() => { void (async () => { for (const c of shelf.cards.filter((x) => x.deleted && Date.now() - x.deleted > (x.clips ? TRASH_DAYS * DAY : 15000))) await purge(c.id); if (filesOk) for (const f of await listDir('exports')) await disk(`exports/${f.name}`, null).catch(() => {}); await sweep(); await measure(); })().catch(() => {}); }, 6000);
+  if (shelf.mode === 'device') setTimeout(() => { void (async () => { for (const c of shelf.cards.filter((x) => x.deleted && Date.now() - x.deleted > (x.clips ? KEPT_DAYS * DAY : 15000))) await purge(c.id); if (filesOk) for (const f of await listDir('exports')) await disk(`exports/${f.name}`, null).catch(() => {}); await sweep(); await measure(); })().catch(() => {}); }, 6000);
 };
 const hook = () => {
   onProject.add(changed);

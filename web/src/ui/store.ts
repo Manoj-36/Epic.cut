@@ -177,11 +177,15 @@ export const addExtra = async (kind: Extra['kind'], file: File): Promise<Extra |
   return x;
 };
 
+/** A song that goes on after the last picture would leave a black ending. Said once, with the way out; nothing changes by itself. */
+const offerEnd = () => { if (ops.soundOver(state.project) > 0.5) toast('This sound is longer than your video.', { action: { label: 'End it with the video', run: () => edit(ops.endWithFilm) } }); };
+
 /** Puts assets on the timeline at the playhead and selects the first. */
 export const addAssets = (as: Asset[], to?: 'main' | 'overlay' | 'audio', at = player.now()) => {
   let first: string | null = null;
   edit((p) => { let i = ops.insertIndexAt(p, at), t = at; for (const a of as) { const id = ops.addAsset(p, a, t, to, i); first ??= id; if (a.kind !== 'audio' && to !== 'overlay') i++; else t += a.duration || 3; } });
   if (first) select(first);
+  if (as.some((a) => a.kind === 'audio')) offerEnd();
   return first;
 };
 /** Set while the 3D window is open: it stands a new layer in the scene before it is added. */

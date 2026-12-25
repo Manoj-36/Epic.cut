@@ -33,7 +33,7 @@ const EffectTab = ({ c }: { c: Clip }) => (usePhone() ? <EffectPicker strength={
 const TABS: Record<string, { name: string; icon: string; view: (p: { c: Clip }) => React.JSX.Element | null }> = {
   text: { name: 'Text', icon: 'text', view: Words }, basic: { name: 'Basic', icon: 'canvas', view: Basic }, speed: { name: 'Speed', icon: 'speed', view: Speed }, anim: { name: 'Animate', icon: 'anim', view: Animate },
   audio: { name: 'Sound', icon: 'volume', view: Sound }, adjust: { name: 'Adjust', icon: 'adjust', view: AdjustSide }, filter: { name: 'Filter', icon: 'filters', view: FilterTab }, effect: { name: 'Effect', icon: 'effects', view: EffectTab },
-  kf: { name: 'Keys', icon: 'key', view: Keys }, track: { name: 'Follow', icon: 'follow', view: TrackTab }, cutout: { name: 'Cut out', icon: 'cutout', view: CutoutTab }, mask: { name: 'Mask', icon: 'mask', view: MaskTab }, chroma: { name: 'Chroma', icon: 'chroma', view: ChromaTab },
+  kf: { name: 'Keyframes', icon: 'key', view: Keys }, track: { name: 'Follow', icon: 'follow', view: TrackTab }, cutout: { name: 'Cut out', icon: 'cutout', view: CutoutTab }, mask: { name: 'Mask', icon: 'mask', view: MaskTab }, chroma: { name: 'Green screen', icon: 'chroma', view: ChromaTab },
 };
 const FOR: Record<Clip['kind'], string[]> = {
   video: ['basic', 'kf', 'speed', 'anim', 'audio', 'adjust', 'filter', 'effect', 'track', 'cutout', 'mask', 'chroma'],
@@ -52,10 +52,12 @@ export const Inspector = ({ only }: { only?: string }) => {
   if (!c) return only ? null : <div className="px"><h2>Project</h2><ProjectTab /></div>;
   const tabs = tabsFor(c), id = only ?? (tabs.some((t) => t.id === want) ? want : tabs[0].id), V = TABS[id]?.view;
   return (
-    <div className="px">
-      {!only && <div className="px-tabs" role="tablist">{tabs.map((t) => <button type="button" key={t.id} role="tab" aria-selected={t.id === id} className={t.id === id ? 'on' : ''} onClick={() => set({ inspect: t.id, mode: 'none' })}><Icon n={t.icon} s={19} /><span>{t.name}</span></button>)}</div>}
+    <div className={only ? 'px' : 'px px-side'}>
+      {!only && <div className="px-tabs" role="tablist" aria-orientation="vertical">{tabs.map((t) => <button type="button" key={t.id} role="tab" aria-selected={t.id === id} className={t.id === id ? 'on' : ''} onClick={() => set({ inspect: t.id, mode: 'none' })}><Icon n={t.icon} s={19} /><span>{t.name}</span></button>)}</div>}
+      <div className="px-in-side">
       {many > 1 && <p className="px-many">{many} clips selected. Changes go to all of them.</p>}
       {V && <V key={c.id} c={c} />}
+      </div>
     </div>
   );
 };

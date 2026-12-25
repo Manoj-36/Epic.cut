@@ -17,19 +17,19 @@ import java.util.concurrent.Executors;
 import org.json.JSONObject;
 
 /**
- * Everything the page can ask of the phone, seven words in all: begin, piece, end (save a file), drop, share, awake, leave.
+ * Everything the page can ask of the phone, eight words in all: begin, piece, end (save a file), drop, share, awake, leave, shared.
  * The page gets one end of a private line, handed to the main page of our own address only. Frames, other addresses and
  * scripts from elsewhere never see it, which an object added to every page (addJavascriptInterface) could not promise.
  * A message is "number|word|rest", an answer "number|ok|" or "number|no|why". Web side: web/src/ui/home/shell.ts.
  */
 final class Bridge extends WebMessagePort.WebMessageCallback {
     static final String HELLO = "epic-cut-shell-1";
-    private final Main main; private final Saver saver;
+    private final Main main; private final Saver saver; private final Shared shared;
     private final Handler screen = new Handler(Looper.getMainLooper());
     private final ExecutorService disk = Executors.newSingleThreadExecutor();
     private WebMessagePort port;
 
-    Bridge(Main m) { main = m; saver = new Saver(m.getApplicationContext()); }
+    Bridge(Main m, Shared s) { main = m; shared = s; saver = new Saver(m.getApplicationContext()); }
 
     /** Called when the page has loaded. A page loaded anew gets a new line, and the old one ends. */
     void open(WebView web) {
@@ -43,6 +43,8 @@ final class Bridge extends WebMessagePort.WebMessageCallback {
 
     /** Tells the page that Back was pressed. It closes what is open, or answers "leave". */
     boolean back() { return say("0|back|"); }
+    /** Tells the page that another app shared something. The page then asks for the list. */
+    void shared() { say("0|shared|"); }
     private boolean say(String s) { if (port == null) return false; try { port.postMessage(new WebMessage(s)); return true; } catch (IllegalStateException e) { return false; } }
 
     @Override public void onMessage(WebMessagePort from, WebMessage m) {
@@ -58,7 +60,7 @@ final class Bridge extends WebMessagePort.WebMessageCallback {
                 if (Build.VERSION.SDK_INT < 29) main.may(Manifest.permission.WRITE_EXTERNAL_STORAGE, new Main.Told() { @Override public void told(boolean yes) { if (yes) write(id, word, rest); else say(id + "|no|Epic Cut may not save to this phone. Allow storage for it in the phone's settings."); } });
                 else write(id, word, rest);
                 break;
-            case "piece": case "end": case "drop": write(id, word, rest); break;
+            case "piece": case "end": case "drop": case "shared": write(id, word, rest); break;
             default: say(id + "|no|unknown");
         }
     }
@@ -72,17 +74,18 @@ final class Bridge extends WebMessagePort.WebMessageCallback {
                 if (word.equals("begin")) { JSONObject o = new JSONObject(rest); saver.begin(o.getString("name"), o.getString("mime"), o.getLong("size")); }
                 else if (word.equals("piece")) saver.piece(Base64.decode(rest, Base64.NO_WRAP));
                 else if (word.equals("end")) saver.end();
+                else if (word.equals("shared")) answer += shared.list();
                 else saver.drop();
             } catch (Exception e) {
-                saver.drop(); String why = String.valueOf(e.getMessage());
-                answer = id + "|no|" + (why.contains("ENOSPC") || why.contains("No space") ? "There is not enough free space on this phone." : why);
+                if (!word.equals("shared")) saver.drop(); String why = String.valueOf(e.getMessage());
+                answer = id + "|no|" + (why.contains("ENOSPC") || why.contains("No space") || why.contains("EDQUOT") ? "There is not enough free space on this phone." : why);
             }
             final String text = answer;
             screen.post(new Runnable() { @Override public void run() { if (port == line) say(text); } });
         } });
     }
 
-    private void awake(boolean on) { if (on) main.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else main.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); main.busy = on; }
+    private void awake(boolean on) { if (on) main.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else main.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); main.busy(on); }
 
     /** Shares the file saved last. It is in the album already, so nothing is copied and the other app may read just this one. */
     private boolean share() {

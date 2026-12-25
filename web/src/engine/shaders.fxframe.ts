@@ -8,7 +8,7 @@ const CELLS = 'float n=20./u_sz; vec2 g=vec2(max(1.,floor(n*asp+.5)),n),i=floor(
 
 export const FRAME_FX: Record<string, string> = {
   // Ways: moves in and out | flash at the end | colour first | at once
-  colourframe: `vec4 z=s; float x=u_opt<.5?smoothstep(0.,.4,t)*smoothstep(0.,.4,u_left):1.,m=.12*k*u_sz*x,e=1.-2.*m; vec2 v=.5+c/max(e,.02),d=.5/(u_res*max(e,.02)),w=smoothstep(-d,d,v)*smoothstep(-d,d,1.-v); s=mix(vec4(u_c1,1.),T(clamp(v,0.,1.)),w.x*w.y); if(u_opt>1.5&&u_opt<2.5&&t<.2) s=vec4(u_c1,1.); if(u_opt>.5&&u_opt<2.5){ if(u_left<.0668) s=z; if(u_left<.1001) s.rgb=s.rgb*.2+.8*s.a; }`,
+  colourframe: `vec4 z=s; float x=u_opt<.5?smoothstep(0.,.4,t)*smoothstep(0.,.4,u_left):1.,m=.12*k*u_sz*x,e=1.-2.*m; float n=m*(u_opt>1.5&&u_opt<2.5?1.1:1.); vec2 g=max(vec2(e,1.-m-n),.02),v=(p-m)/g,d=.5/(u_res*g),w=smoothstep(-d,d,v)*smoothstep(-d,d,1.-v); s=mix(vec4(u_c1,1.),T(clamp(v,0.,1.)),w.x*w.y); if(u_opt>1.5&&u_opt<2.5&&t<.2) s=vec4(u_c1,1.); if(u_opt>.5&&u_opt<2.5){ if(u_left<.0668) s=z; if(u_left<.1001) s.rgb=s.rgb*.2+.8*s.a; }`,
   // Ways: moves in and out | flash at the end, first below, then above | at once
   colourbars: `float x=u_opt<.5?smoothstep(0.,.4,t)*smoothstep(0.,.4,u_left):1.,h=.45*k*u_sz*x,d=.5/u_res.y; h=min(h,.5); float b=max(smoothstep(h+d,h-d,p.y),smoothstep(h+d,h-d,1.-p.y)); vec4 z=s; s=mix(s,vec4(u_c1,1.),b); if(u_opt>.5&&u_opt<1.5){ bool lo=p.y>.5; float r=lo?u_left-.2:u_left; if(r<.1001){ if(r<(lo?.0668:.0334)) s=z; if(r>.0001) s.rgb=mix(s.rgb,s.rgb*.2+.8*s.a,b); } }`,
   // Goes under a title: the first colour, black, then the second colour stays.

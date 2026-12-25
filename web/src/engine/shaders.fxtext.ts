@@ -12,7 +12,7 @@ export const LAYOUT_LIB: [string, string][] = [
 const row = (curve: boolean) => `float e=1./u_res.x,H=1./asp; vec2 q=vec2(p.x,p.y*H); float z=min(u_sz,1.42); int n=${curve ? '5' : 'int(clamp(floor(2.5+k*4.2),3.,7.))'}; float N=float(n)-1.;
 float w=.33*z,L=.5-w,R=.5+w,q5=min(1.35,5./float(n))*z,s0=.135*q5,s1=.19*q5,cy=H*.5+.045*z,T0=1.96,m=floor(t/T0),u=t-m*T0; vec2 cut=.3*vec2(min(1.,H),min(1.,asp)); bool even=mod(m,2.)<.5;
 vec3 a=u_c1*u_two; float ink=0.,dark=0.,top=9.,low=-9.,got=0.,num=0.; vec2 at=vec2(0),A=vec2(0); float v0=smoothstep(0.,1.,clamp((u-1.25-.066*N)/.45,0.,1.)); v0=even?v0:1.-v0; float sl=mix(s0,s1,v0);
-for(int i=0;i<7;i++){ if(i>=n) break; float f=float(i)/N,v=smoothstep(0.,1.,clamp((u-1.25-.066*float(i))/.45,0.,1.)); v=even?v:1.-v; float d=mix(1.-f,f,v),s=mix(s0,s1,d*d*(3.-2.*d)),x=L+(R-L-sl)*f,y=cy+(d-.5)*.115*z; vec2 b=vec2(x,y); if(i==0) A=b; top=min(top,y-s); low=max(low,y);
+for(int i=0;i<7;i++){ if(i>=n) break; float f=float(i)/N,v=smoothstep(0.,1.,clamp((u-1.25-.066*float(i))/.45,0.,1.)); v=even?v:1.-v; float d=mix(1.-f,f,v),s=mix(s0,s1,d*d*(3.-2.*d)),x=L+(R-L-sl)*f,y=cy+(d-.5)*${curve ? '.115' : '.1'}*z; vec2 b=vec2(x,y); if(i==0) A=b; top=min(top,y-s); low=max(low,y);
 if(got<.5&&bx(q,b-vec2(0,s),b+vec2(s,0),e)>.5){ got=1.; vec2 r=(q-b+vec2(-s*.5,s*.5))/s; float g=float(i)*2.4+.5; at=vec2(.5)+vec2(.27*cos(g),.25*sin(g))+r*cut; }
 float h=.0066; for(int j=0;j<4;j++){ vec2 o=b+vec2(j%2==0?0.:s,j<2?0.:-s); ink=max(ink,bx(q,o-h,o+h,e)); if(j==0) dark=max(dark,1.-smoothstep(.0022,.0022+e,length(q-o))); }
 float bo=bx(q,b-vec2(0,s)-.001,b+vec2(s,0)+.001,e)-bx(q,b-vec2(0,s)+.001,b+vec2(s,0)-.001,e); ink=max(ink,bo*.8);

@@ -171,6 +171,11 @@ void main(){
   c/=sum; o=vec4(clamp(c.rgb,0.,c.a>.995?1.:c.a),clamp(c.a,0.,1.));
 }`;
 
+/** The same for a hurried picture: the middle of up to 4 by 4 spots, each already the mean of four points. */
+export const QUICKSMALL = `#version 300 es
+precision highp float; in highp vec2 uv; out vec4 o; uniform highp sampler2D u_tex; uniform vec2 u_step,u_n;
+void main(){ vec4 c=vec4(0.); for(int y=0;y<4;y++) for(int x=0;x<4;x++){ vec2 k=vec2(float(x),float(y)); if(k.x<u_n.x&&k.y<u_n.y) c+=texture(u_tex,uv+((k+.5)/u_n-.5)*u_step); } o=c/(u_n.x*u_n.y); }`;
+
 export const GRAD = `#version 300 es
 precision highp float; in vec2 uv; out vec4 o; uniform vec3 u_p,u_q;
 ${DITHER}

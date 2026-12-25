@@ -6,7 +6,6 @@ import { usePhone } from '../phone.ts';
 import { groupOf } from '../../core/groups.ts';
 import { act, addAssets, askLook, copiedLook, copy, copyLook, edit, get, importFiles, paste, player, select, set, splitScenes, toast, useStore } from '../store.ts';
 import { addMedia, jump, soundOf, toggleKey, toggleMarker } from './actions.ts';
-import { Time } from '../stage/Transport.tsx';
 import { keySel, setKeySel } from '../keysel.ts';
 import { rowsOf } from './layout.ts';
 import { clipName, secs } from './paint.ts';
@@ -28,6 +27,9 @@ const Heads = ({ box }: { box: React.RefObject<HTMLDivElement | null> }) => {
     })}</div></div>
   );
 };
+
+/** Opens the menu of the chosen clip from a button. */
+export const clipMenu: { open: ((at: MenuAt) => void) | null } = { open: null };
 
 const MAC = /Mac|iPhone|iPad/.test(navigator.platform);
 const Menu = ({ at, close }: { at: MenuAt; close: () => void }) => {
@@ -86,27 +88,26 @@ const useKeys = () => useEffect(() => {
 const step = (d: 1 | -1) => { const all = rowsOf(get().project, false).flatMap((r) => r.track.clips), i = all.findIndex((c) => c.id === get().sel.at(-1)), c = all[(i + d + all.length) % all.length]; if (c) { select(c.id); player.seek(c.start + 0.001); } };
 
 export const Timeline = () => {
-  const phone = usePhone(), host = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), head = useRef<HTMLDivElement>(null), tip = useRef<HTMLDivElement>(null), add = useRef<HTMLButtonElement>(null), heads = useRef<HTMLDivElement>(null);
-  const [menu, setMenu] = useState<MenuAt | null>(null), busy = useStore((s) => s.importing.length > 0);
+  const phone = usePhone(), host = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), head = useRef<HTMLDivElement>(null), tip = useRef<HTMLDivElement>(null), side = useRef<HTMLCanvasElement>(null), heads = useRef<HTMLDivElement>(null);
+  const [menu, setMenu] = useState<MenuAt | null>(null);
   const [close] = useState(() => () => setMenu(null));
   useKeys();
   useEffect(() => {
-    const v = new TimelineView({ host: host.current!, canvas: canvas.current!, head: head.current!, tip: tip.current!, add: add.current, heads: heads.current }, phone, { menu: setMenu, addMedia: () => void addMedia() });
+    const v = new TimelineView({ host: host.current!, canvas: canvas.current!, head: head.current!, tip: tip.current!, side: side.current, heads: heads.current }, phone, { menu: setMenu, addMedia: () => void addMedia() });
     v.onFiles = (fs, t, main) => { void importFiles(fs).then((as) => { if (as.length) addAssets(as, main ? undefined : as[0].kind === 'audio' ? 'audio' : 'overlay', t); }); };
     v.onAsset = (id, t, main) => { const a = get().project.assets.find((q) => q.id === id); if (a) addAssets([a], a.kind === 'audio' ? 'audio' : main ? 'main' : 'overlay', t); };
-    live.view = v;
+    live.view = v; clipMenu.open = setMenu;
     (window.epic as { timeline?: TimelineView }).timeline = v; // for tests
-    return () => { live.view = null; v.close(); };
+    return () => { live.view = null; clipMenu.open = null; v.close(); };
   }, [phone]);
   return (
     <div className={`timeline${phone ? ' fixed' : ''}`}>
       {!phone && <Heads box={heads} />}
       <div className="tl" ref={host} tabIndex={0} role="application" aria-label="Timeline. Comma and full stop choose a clip, up and down arrows jump between cuts, S splits.">
         <canvas ref={canvas} aria-hidden="true" />
-        <div className="tl-head" ref={head} />
+        {phone && <canvas className="tl-side" ref={side} aria-hidden="true" />}
+        <div className="tl-head" ref={head}></div>
         <div className="tl-tip" ref={tip} />
-        {phone && <div className="tl-now"><Time phone /></div>}
-        {phone && <button type="button" className={`tl-add${busy ? ' busy' : ''}`} ref={add} aria-label="Add videos or photos" onClick={() => void addMedia()}><Icon n="plus" s={24} /></button>}
       </div>
       <Said />
       {menu && <Menu at={menu} close={close} />}

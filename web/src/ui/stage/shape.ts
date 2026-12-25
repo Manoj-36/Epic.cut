@@ -31,6 +31,8 @@ export const flatBox = (p: Project, c: Clip, t: number): Box | null => {
   const q = pose(c, t);
   return { cx: q.cx * p.width, cy: q.cy * p.height, w: Math.abs(s[0] * q.sx), h: Math.abs(s[1] * q.sy), rot: q.rot };
 };
+/** Whether a chosen clip gets handles at a moment: not when it is a text without a word, and not on its last edge when something follows there. */
+export const handled = (p: Project, c: Clip, t: number) => !(c.kind === 'text' && !c.text?.text.trim()) && (t < clipEnd(c) - 1e-3 || !p.tracks.some((k) => k.clips.includes(c) && k.clips.some((q) => q !== c && t >= q.start - 1e-3 && t < clipEnd(q))));
 export const inside = (b: Box, x: number, y: number, slack = 0) => {
   const a = (-b.rot * Math.PI) / 180, dx = x - b.cx, dy = y - b.cy;
   return Math.abs(dx * Math.cos(a) - dy * Math.sin(a)) <= b.w / 2 + slack && Math.abs(dx * Math.sin(a) + dy * Math.cos(a)) <= b.h / 2 + slack;

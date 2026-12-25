@@ -10,8 +10,6 @@
 .px select { height: 30px; padding: 0 6px; border: 0; border-radius: 7px; background: var(--raised); }
 .px input[type=search]::-webkit-search-cancel-button { filter: invert(1) grayscale(1); opacity: .6; }
 
-.px-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(48px, 1fr)); gap: 2px; margin: -2px -6px 8px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
-.px-tabs button { display: grid; justify-items: center; gap: 3px; padding: 7px 0 6px; border-radius: 9px; color: var(--dim); font-size: 11.5px; } .px-tabs button:hover { color: var(--ink); } .px-tabs button.on { background: var(--raised); color: var(--ink); } 
 .px-top { position: sticky; top: -12px; z-index: 3; background: var(--panel); margin: -12px 0 8px; padding: 6px 0 0; } .px-top.px-line { padding: 8px 0; }
 .px-stick { position: sticky; top: -12px; z-index: 3; background: var(--panel); padding: 8px 0; }
 .sheet-body .px-top { top: 0; margin-top: 0; padding-top: 0; } .sheet-body .px-stick { top: 0; } .sheet-body .px-top.px-line { padding: 4px 0; }
@@ -74,3 +72,11 @@ input.px-word { border: 0; max-width: 100%; background: var(--bg); box-shadow: 0
 .px-text { display: grid; grid-template-columns: 66px minmax(0, 1fr) 44px; gap: 4px; align-items: center; border-radius: var(--r2); background: var(--raised); } .px-text.on { box-shadow: inset 0 0 0 1.5px var(--hot); }
 .px-text > button { min-height: 44px; min-width: 44px; border: 0; background: none; color: var(--dim); } .px-text > button:first-child { display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 12.5px; font-variant-numeric: tabular-nums; }
 .px-text textarea { width: 100%; min-height: 44px; padding: 11px 6px; border: 0; background: none; color: inherit; font-size: 16px; line-height: 1.35; resize: none; field-sizing: content; }
+
+/* On a computer the settings of a clip mirror the library: their tools stand down the right edge. */
+.px.px-side { display: grid; grid-template: "in tabs" minmax(0, 1fr) / minmax(0, 1fr) 72px; height: 100%; } .insp:has(> .px-side) { padding: 0; overflow: hidden; }
+.px-in-side { grid-area: in; min-width: 0; overflow-y: auto; padding: 12px 14px; scrollbar-width: thin; scrollbar-color: #ffffff30 transparent; }
+.px-tabs { grid-area: tabs; display: flex; flex-direction: column; gap: 2px; padding: 6px; overflow-y: auto; scrollbar-width: none; border-inline-start: 1px solid var(--line); }
+.px-tabs button { flex: none; display: grid; justify-items: center; gap: 4px; padding: 8px 0 7px; border-radius: 10px; color: var(--dim); font-size: 11px; line-height: 13px; } .px-tabs button:hover { background: var(--raised); color: var(--ink); } .px-tabs button.on { background: var(--raised); color: var(--ink); }
+@media (max-height: 760px) { .px-tabs button { padding: 5px 0 4px; gap: 2px; } }
+.px-two > * { flex: 1 1 0; min-width: 0; justify-content: center; padding-inline: 8px; }

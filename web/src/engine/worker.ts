@@ -35,6 +35,9 @@ let grumbled = -1e9;
 const grumble = (e: unknown) => { console.error(e); const n = performance.now(); if (n - grumbled > 15000) { grumbled = n; post({ type: 'note', key: 'draw', message: String((e as Error).message ?? e) }); } };
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
+/** When the last picture has jumped into Close-up box, in seconds. */
+const STANDS = 0.6;
+
 /** One open decoder and what it last showed. Two clips that follow each other without a gap share one. */
 interface Entry { s: Source; m: Media; key: string; used: number; pic: Picture | null; shown: number }
 
@@ -54,7 +57,7 @@ export class Engine {
 
   /** Source time to show, held inside the file so transitions can borrow or freeze frames past a cut. */
   srcAt(c: Clip, t: number) {
-    const m = this.medias.get(c.assetId!);
+    const m = this.medias.get(c.assetId!); if (c.effect === 'closeupbox' && c.effectAmount >= 0.5) t = Math.min(t, c.start + STANDS / (c.effectSpeed ?? 1)); // the picture in the box stands still
     return clamp(sourceTime(c, t), 0, Math.max(0, (m?.info.duration ?? 1e9) - 0.001));
   }
   /** The file to read for a clip: the light copy while things move, the original otherwise. */
@@ -200,7 +203,8 @@ export class Engine {
   }
 
   /** `sure`: the picture is read, not only looked at, so everything belongs in it however busy the person is. */
-  async exact(p: Project, t: number, stop?: () => boolean, sure = false) {
+  async exact(p: Project, t: number, stop?: () => boolean, sure = false, W = 0, H = 0) {
+    if (W) { this.comp.W = W; this.comp.H = H; } // copies of earlier moments are taken as finely as the picture they are for
     for (const k of p.tracks) if (k.clips.some((c) => needsPeople(c) || livecut(c))) { await this.needCutout(); break; }
     if (p.bg.type === 'image' && p.bg.assetId) await this.medias.get(p.bg.assetId)?.picture();
     // After a jump the copies an effect leaves behind are made up for, the oldest first. Not under a moving finger.
@@ -280,7 +284,7 @@ const outSize = (p: Project): [number, number] => {
   const top = Math.min(1, tune.limits.side / Math.min(p.width, p.height)), fits = Math.abs(view.w * p.height - view.h * p.width) <= 2 * Math.max(p.width, p.height); if (fits && view.w <= p.width * top + 1) return [Math.max(2, view.w), Math.max(2, view.h)];
   const s = Math.min(top, view.w / p.width, view.h / p.height); return [Math.max(2, Math.round(p.width * s)), Math.max(2, Math.round(p.height * s))];
 };
-const draw = (t: number, q = 1, keep = true, quick = !!playing) => { eng.comp.posed = !quick; eng.comp.care = !quick && q === 1 && !eng.loose ? 2 : device.tier === 'low' || q < 0.95 ? 0 : 1; eng.comp.fine = eng.comp.care === 2 || device.tier === 'high' ? 1.03 : device.tier === 'mid' ? 1.25 : 2.5; const p = eng.project!, [w, h] = outSize(p); return eng.comp.render(p, t, eng.pics, q === 1 ? w : Math.max(2, Math.round((w * q) / 2) * 2), q === 1 ? h : Math.max(2, Math.round((h * q) / 2) * 2), w, h, keep); };
+const draw = (t: number, q = 1, keep = true, quick = !!playing) => { eng.comp.posed = !quick; eng.comp.care = !quick && q === 1 && !eng.loose ? 2 : device.tier === 'low' || q < 0.95 ? 0 : 1; eng.comp.rough = quick && q < 0.95; eng.comp.fine = eng.comp.rough ? 8 : eng.comp.care === 2 || device.tier === 'high' ? 1.03 : device.tier === 'mid' ? 1.25 : 2.5; const p = eng.project!, [w, h] = outSize(p); return eng.comp.render(p, t, eng.pics, q === 1 ? w : Math.max(2, Math.round((w * q) / 2) * 2), q === 1 ? h : Math.max(2, Math.round((h * q) / 2) * 2), w, h, keep); };
 
 // ---- paused and scrubbing ----
 let busy = false, again = false;
@@ -308,23 +312,23 @@ const still = async () => {
         if (playing) break;
         const n = performance.now();
         // A finger that moves wants something new at once. After a single jump, drawing every picture on the way would only slow down the decoding.
-        if (n - drawnAt > (n - touched < 120 ? 30 : 160) && eng.comp.free && eng.project && eng.closer(p, t)) { drawnAt = n; eng.loose = true; try { draw(t, dragging ? pace.q : 1); } finally { eng.loose = false; } }
+        if (n - drawnAt > (n - touched < 120 ? 30 : 160) && eng.comp.free && eng.project && eng.closer(p, t)) { drawnAt = n; eng.loose = true; try { draw(t, dragging ? pace.q : 1); post({ type: 'shown' }); } finally { eng.loose = false; } }
         if (stop()) break;
         await Promise.race([job, frame()]);
       }
       if (playing) break;
       if (again) { await Promise.race([job, frame()]); continue; }
-      const light = eng.visible(p, t).some((c) => eng.medias.get(c.assetId!)?.proxy);
-      draw(t); drawnAt = performance.now();
+      const some = p.tracks.some((k) => k.clips.length > 0), light = eng.visible(p, t).some((c) => eng.medias.get(c.assetId!)?.proxy);
+      draw(t); drawnAt = performance.now(); if (light) post({ type: 'shown' });
       if (dragging && eng.visible(p, t).some((c) => eng.comp.owes(c, t).length)) { await sleep(260); if (playing) break; again = true; continue; }
-      if (!light) { post({ type: 'drawn', t }); }
+      if (!light) { post({ type: 'drawn', t, some }); }
       else {
         // Playing and dragging use the light copy. Once the finger rests, bring in the original.
         for (let i = 0; i < 6 && !stop(); i++) await sleep(25);
         if (stop()) continue;
         eng.full = true;
         await eng.exact(p, t, stop);
-        if (!stop()) { draw(t); post({ type: 'drawn', t }); }
+        if (!stop()) { draw(t); post({ type: 'drawn', t, some }); }
         eng.full = false;
       }
     } while (again && !playing);
@@ -475,10 +479,26 @@ const alone = async <T>(f: () => Promise<T>): Promise<T> => {
 
 const stillAt = async (t: number, height: number) => {
   const p = eng.project!, [w, h] = frameSize(p.width, p.height, height), at = Math.min(t, Math.max(0, projectDuration(p) - 1e-4));
-  await eng.exact(p, at);
+  await eng.exact(p, at, undefined, false, w, h);
   eng.comp.render(p, at, eng.pics, w, h, 0, 0);
   const c = new OffscreenCanvas(w, h); c.getContext('2d')!.putImageData(new ImageData(eng.comp.read(w, h), w, h), 0, 0);
   return c.convertToBlob({ type: height > 400 ? 'image/png' : 'image/jpeg', quality: 0.8 });
+};
+
+/**
+ * The picture a project is known by: where the person left it, or, when that is black, white or empty there, the best
+ * of a few early moments. Judged on tiny pictures, drawn once at a size that fills a phone.
+ */
+const coverStill = async () => {
+  const p = eng.project!, all = projectDuration(p), draw = async (t: number, side: number) => { const [w, h] = frameSize(p.width, p.height, side); await eng.exact(p, t, undefined, false, w, h); eng.comp.render(p, t, eng.pics, w, h, 0, 0); return { w, h, d: eng.comp.read(w, h) }; };
+  let best = 0, top = -1;
+  for (const t of [Math.min(now, all - 0.05), all * 0.08, all * 0.2, all * 0.35, all * 0.55].map((x) => Math.max(0, x))) {
+    const { d } = await draw(t, 72); let sum = 0, two = 0, n = 0; for (let i = 0; i < d.length; i += 16) { const y = 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2]; sum += y; two += y * y; n++; }
+    const mean = sum / n, mark = Math.min(Math.sqrt(Math.max(0, two / n - mean * mean)), 40) + Math.min(mean, 60) - Math.max(0, mean - 215); // contrast, and light without glare
+    if (mark > top + 8) { top = mark; best = t; } if (top > 62) break;
+  }
+  const { w, h, d } = await draw(best, 720), c = new OffscreenCanvas(w, h); c.getContext('2d')!.putImageData(new ImageData(d, w, h), 0, 0);
+  return c.convertToBlob({ type: 'image/jpeg', quality: 0.82 });
 };
 
 // ---- calls with an answer ----
@@ -517,11 +537,11 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
   /** A still of any moment and size: PNG when large, JPEG when small. The picture on screen is not touched. */
   snapshot: (_id, t: number, height: number) => alone(() => stillAt(t, height)),
   /** Small JPEG of the moment the playhead is at, for the project list. */
-  cover: () => alone(() => stillAt(now, 240)),
+  cover: () => alone(coverStill),
   /** The picture at a moment as RGBA, for tests and for the colour picker. */
   pixels: (_id, t: number, w: number, h: number, asPreview = false) => alone(async () => {
     const p = eng.project!; eng.full = !asPreview;
-    await eng.exact(p, t, undefined, true);
+    await eng.exact(p, t, undefined, true, w, h);
     eng.comp.render(p, t, eng.pics, w, h, 0, 0);
     return eng.comp.read(w, h);
   }),

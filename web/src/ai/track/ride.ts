@@ -17,6 +17,8 @@ const BONES: { from: number[]; to: number[]; wide: number; joints: number[]; poi
   { from: [29, 31], to: [27], wide: 0.14, joints: [29, 31], point: true }, { from: [30, 32], to: [28], wide: 0.14, joints: [30, 32], point: true },
 ];
 export const HANDS = [1, 2]; // their numbers in this list
+// A frame around a whole trunk means the trunk, and nobody draws it to the point. Its middle lies a little nearer to the shoulders than to the hips; within the first ten looks the place goes half the way there.
+const TRUNK = 3, MIDDLE = 0.45;
 const mid = (b: Body, l: number[]): [number, number] => { let x = 0, y = 0; for (const i of l) { x += b.points[3 * i]; y += b.points[3 * i + 1]; } return [x / l.length, y / l.length]; };
 
 /** The bone that a place on the picture belongs to, by its number. Null when it is not on this person. `off`: how far beside it. */
@@ -41,14 +43,14 @@ const turned = (a: number) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 
 /** The marked frame on its bone, from picture to picture. */
 export class Ride {
-  private at = new Map<number, Bone>(); private from: Bone; private box: Box; private step: number; private u: number; private v: number;
+  private at = new Map<number, Bone>(); private from: Bone; private box: Box; private step: number; private u: number; private v: number; private begin: number | null = null; private lean = 0;
   /** Not a thing on the body but a piece of the body itself, or something as large that sits on it, such as a backpack. */
   readonly whole: boolean;
   /** On a hand, and no larger than one. */
   readonly hand: boolean;
   /** `n`: which bone. `step`: from one picture with a body to the next. */
-  constructor(n: number, first: Bone, box: Box, step: number) { this.hand = HANDS.includes(n) && Math.max(box[2] - box[0], box[3] - box[1]) < first.size * 0.36; this.whole = !BONES[n].point && Math.max(box[2] - box[0], box[3] - box[1]) > first.size * BONES[n].wide * 1.3; this.from = first; this.box = box; this.step = step; [this.u, this.v] = this.local(first, (box[0] + box[2]) / 2, (box[1] + box[3]) / 2); }
-  put(i: number, b: Bone) { this.at.set(i, b); }
+  constructor(n: number, first: Bone, box: Box, step: number) { this.hand = HANDS.includes(n) && Math.max(box[2] - box[0], box[3] - box[1]) < first.size * 0.36; this.whole = !BONES[n].point && Math.max(box[2] - box[0], box[3] - box[1]) > first.size * BONES[n].wide * 1.3; this.from = first; this.box = box; this.step = step; [this.u, this.v] = this.local(first, (box[0] + box[2]) / 2, (box[1] + box[3]) / 2); if (n === TRUNK && this.whole && box[3] - box[1] > first.long * 0.6) this.lean = (MIDDLE - this.u) / 2; }
+  put(i: number, b: Bone) { this.begin ??= i; this.at.set(i, b); }
   private local(b: Bone, x: number, y: number): [number, number] { const c = Math.cos(b.way), s = Math.sin(b.way), p = x - b.x, q = y - b.y; return [(p * c + q * s) / b.long, (q * c - p * s) / b.size]; } // along it by its own length: the middle of a trunk stays its middle
   /** The bone as it was seen, unless that answer is a wild one: far from the middle one of five. */
   private sane(i: number): Bone | null {
@@ -61,7 +63,7 @@ export class Ride {
   }
   /** Where the marked frame is in picture `i` if it stayed on its bone, and how surely that bone shows. */
   spot(i: number): { q: Spot; seen: number; size: number } | null {
-    const b = this.bone(i); if (!b) return null; const c = Math.cos(b.way), s = Math.sin(b.way), k = b.size / this.from.size, u = this.u * b.long, v = this.v * b.size;
+    const b = this.bone(i); if (!b) return null; const c = Math.cos(b.way), s = Math.sin(b.way), k = b.size / this.from.size, u = (this.u + this.lean * Math.min(1, Math.abs(i - (this.begin ?? i)) / (this.step * 10))) * b.long, v = this.v * b.size;
     return { q: [b.x + u * c - v * s, b.y + u * s + v * c, (this.box[2] - this.box[0]) * k, (this.box[3] - this.box[1]) * k, turned(b.way - this.from.way)], seen: b.seen, size: b.size };
   }
   /**

@@ -1,5 +1,5 @@
 // Finds filters, effects, transitions, sounds, songs, stickers and the rest by their name in the app or by an everyday word.
-import { ALSO, ANIM_IN, ANIM_LOOP, EFFECTS, FILTERS, FONTS, SHAPES, SPEED_CURVES, STICKERS, TEXT_PRESETS, TRANSITIONS } from '../../core/catalog.ts';
+import { ALSO, ANIM_IN, ANIM_LOOP, EFFECTS, FILTERS, FONTS, SHAPES, SPEED_CURVES, STICKERS, TEXT_PRESETS, TRANSITIONS, WAITING } from '../../core/catalog.ts';
 import { MUSIC, SOUNDS } from '../../core/sounds.ts';
 import type { Voice } from '../../core/model.ts';
 import type { Mood } from './plan.ts';
@@ -19,7 +19,7 @@ const put = (phrase: string, n: Name) => {
 const list = (k: NameKind, xs: { id: string; name: string }[]) => { for (const x of xs) put(x.name, { k, id: x.id, name: x.name, w: 3 }); };
 // An everyday word with ! in front counts as much as a name.
 const nick = (k: NameKind, all: { id: string; name: string }[], table: string) => {
-  for (const line of table.trim().split('\n')) { const [id, words] = line.trim().split(': '), x = all.find((q) => q.id === id); if (!x) throw new Error(`names: no ${k} ${id}`); for (const w of words.split('|')) put(w.replace('!', ''), { k, id, name: x.name, w: w[0] === '!' ? 3 : 2 }); }
+  for (const line of table.trim().split('\n')) { const [id, words] = line.trim().split(': '), x = all.find((q) => q.id === id); if (WAITING.has(id)) continue; if (!x) throw new Error(`names: no ${k} ${id}`); for (const w of words.split('|')) put(w.replace('!', ''), { k, id, name: x.name, w: w[0] === '!' ? 3 : 2 }); }
 };
 
 list('filter', FILTERS); list('effect', EFFECTS); list('transition', TRANSITIONS); list('in', ANIM_IN); list('loop', ANIM_LOOP);

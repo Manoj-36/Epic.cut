@@ -5,7 +5,7 @@ import path from 'node:path';
 import { parseSync } from 'vite';
 
 const files = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(path.join(d, e.name)) : /\.tsx?$/.test(e.name) && !e.name.endsWith('.d.ts') ? [path.join(d, e.name)] : []));
-const MACHINE = /translate\(|max-width:|[{}|]|;\s|=>|gl_|\bvec[234]\b|precision highp|px "|px Geist/;
+const MACHINE = /translate\(|max-(width|height):|[{}|]|;\s|=>|gl_|\bvec[234]\b|precision highp|px "|px Geist/;
 const QUIET = new Set(['ImportDeclaration', 'ExportAllDeclaration', 'ImportExpression', 'TSLiteralType', 'TSImportType']);
 const isConsole = (n) => n.type === 'CallExpression' && n.callee?.object?.name === 'console';
 const reads = (s) => /[a-z]{2,}[^\w]*\s[^\w]*\w*[a-z]{2,}/i.test(s) || /^[A-Z][a-z]+$/.test(s.trim());

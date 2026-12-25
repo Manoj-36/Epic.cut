@@ -1,5 +1,5 @@
 // The preview: the engine's canvas fitted to the project's shape, and the handles on top.
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { findClip } from '../../core/model.ts';
 import { Icon } from '../icons.tsx';
 import { isPhone } from '../phone.ts';
@@ -29,6 +29,15 @@ const Gone = () => {
   return <div className="st-gone" role="alert"><b>{n > 1 ? `Epic Cut's copies of ${n} files are gone` : "Epic Cut's copy of this file is gone"}</b><p>{n > 1 ? 'The originals' : 'The original'} should still be {isPhone() ? 'in your Photos' : 'where you took it from'}, and all your edits are here. Choose {n > 1 ? 'them' : name && name.length < 28 ? `"${name}"` : 'it'} again to go on.</p><Btn kind="primary" icon="media" onClick={() => void findMissing()}>Choose again</Btn></div>;
 };
 
+/** A slow phone may need a while for the first picture. A black screen without a word looks broken. */
+const Coming = () => {
+  const since = useSyncExternalStore(player.subscribe, () => player.waits), [late, setLate] = useState(false);
+  useEffect(() => { if (!since) { setLate(false); return; } const a = setTimeout(() => setLate(true), Math.max(0, since + 700 - performance.now())), b = setTimeout(() => setLate(false), 60000); return () => { clearTimeout(a); clearTimeout(b); }; }, [since]);
+  return late && since ? <div className="st-coming" role="status"><i className="spin" />Your picture is coming</div> : null;
+};
+
+/** The picture on the screen, for whoever changes the room it has. */
+export const shown: { view: StageView | null } = { view: null };
 export const Stage = () => {
   const root = useRef<HTMLDivElement>(null), view = useRef<StageView | null>(null), full = useStageUi((s) => s.full);
   const [typing, setTyping] = useState<string | null>(null), blank = useStore((s) => !s.project.tracks.some((t) => t.clips.length));
@@ -38,8 +47,8 @@ export const Stage = () => {
     q('.st-frame').prepend(player.canvas);
     const v = new StageView({ host: h, frame: q('.st-frame'), layer: q('.st-layer'), box: q('.st-box'), dots: CORNERS.map((c) => q(`.st-dot.d-${c}`)), rot: q('.st-rot'), gx: q('.st-gx'), gy: q('.st-gy'), tip: q('.st-tip'), mask: q('.st-mask'), maskDots: all('.st-mdot'), crop: q('.st-crop'), cropBox: q('.st-cropbox'), loupe: q('.st-loupe') },
       (id) => { if (isPhone()) set({ sheet: 'i:text', inspect: 'text' }); else { set({ inspect: 'text' }); setTyping(id); } });
-    view.current = v;
-    return () => { v.close(); view.current = null; };
+    view.current = shown.view = v;
+    return () => { v.close(); view.current = shown.view = null; };
   }, []);
   useLayoutEffect(() => { view.current?.relayout(); }, [full]);
   return (
@@ -53,6 +62,7 @@ export const Stage = () => {
         <i className="st-loupe" />
       </div>
       <Gone />
+      <Coming />
       <Marks host={root} />
       <FramingStage host={root} />
       <span className="st-tip" />

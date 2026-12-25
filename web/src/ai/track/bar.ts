@@ -146,3 +146,32 @@ export const strip = (p: Pic, b: Bar, last: boolean): Strip => {
   // Its colour changes along it, with sun and shade. How much, its own inner part tells.
   own.sort((p, q) => p - q); const m = Math.max(60, (own[own.length >> 1] ?? 0) * 1.3); for (let i = 0; i < n; i++) is[i] *= Math.max(0, Math.min(1, (2 * m - like[i]) / m)); return out;
 };
+
+/**
+ * The same stretch as a strip, for an end that no hand is near, where the ground is full of short thin things. The picture is
+ * laid straight along the bar and softened along it, so a blade of grass fades and what goes on in this direction stays; then
+ * the one smooth way along it that differs most from both sides is taken. `is`: that difference, -1 outside the picture.
+ * `tone`: its colour, three numbers a cell.
+ */
+export interface Lane extends Strip { tone: Float32Array }
+export const DEEP = 75; // cells of it inside the end
+export const lane = (p: Pic, b: Bar, last: boolean): Lane => {
+  const L = Math.max(1, size(b)), s = last ? 1 : -1, x = last ? b.x1 : b.x0, y = last ? b.y1 : b.y0, ux = ((b.x1 - b.x0) / L) * s, uy = ((b.y1 - b.y0) / L) * s, N = DEEP + OUT + 1, K = 12, J = 2 * K + 1, G = K + 14, M = 2 * G + 1, { w, h, d } = p, flat = new Float32Array(N * M * 3), off = new Uint8Array(N);
+  for (let n = 0; n < N; n++) {
+    const k = (n - DEEP) * CELL, cx = x + ux * k, cy = y + uy * k; if (k < -L * 0.85 || cx < 2 || cy < 2 || cx > w - 3 || cy > h - 3) { off[n] = 1; continue; }
+    for (let g = -G; g <= G; g++) { const X = Math.min(w - 1.01, Math.max(0, cx - uy * g)), Y = Math.min(h - 1.01, Math.max(0, cy + ux * g)), i = X | 0, j = Y | 0, a = X - i, e = Y - j, q = (j * w + i) * 4, r = q + w * 4, m = (n * M + g + G) * 3; for (let c = 0; c < 3; c++) flat[m + c] = (d[q + c] * (1 - a) + d[q + 4 + c] * a) * (1 - e) + (d[r + c] * (1 - a) + d[r + 4 + c] * a) * e; }
+  }
+  const sums = new Float32Array(N * (M + 1) * 3), one = new Float32Array(M * 3); // softened over seven cells, and added up across, so that any stretch of a row is a difference of two numbers
+  for (let n = 0; n < N; n++) { one.fill(0); let c = 0; for (let j = Math.max(0, n - 3); j <= Math.min(N - 1, n + 3); j++) if (!off[j]) { c++; for (let m = 0, a = j * M * 3; m < M * 3; m++) one[m] += flat[a + m]; } if (c) for (let g = 0, a = n * (M + 1) * 3; g < M * 3; g++) sums[a + g + 3] = sums[a + g] + one[g] / c; }
+  const mean = (n: number, a: number, z: number, c: number) => (sums[(n * (M + 1) + z + 1) * 3 + c] - sums[(n * (M + 1) + a) * 3 + c]) / (z - a + 1);
+  let best: Lane | null = null, top = -1;
+  for (const t of [4, 7, 10]) { // how wide it is here: it comes nearer and goes away
+    const half = Math.max(1, Math.round(t * 0.25)), r = Math.round(t * 0.8 + 1.5), diff = new Float32Array(N * J), from = new Uint8Array(N * J), out: Lane = { x, y, ux, uy, is: new Float32Array(N), side: new Float32Array(N), tone: new Float32Array(N * 3) };
+    for (let n = 0; n < N; n++) if (!off[n]) for (let g = 0; g < J; g++) { const q = g - K + G; let ab = 0, aa = 0, bb = 0; for (let c = 0; c < 3; c++) { const m = mean(n, q - half, q + half, c), a = m - mean(n, q + r, q + r + 2, c), e = m - mean(n, q - r - 2, q - r, c); ab += a * e; aa += a * a; bb += e * e; } const u = Math.sqrt(aa * bb); diff[n * J + g] = ab > 0.3 * u ? Math.sqrt(Math.min(aa, bb)) * Math.min(1, (ab / u) * 1.3) : 0; }
+    let sum = Array.from({ length: J }, (_, g) => -Math.abs(g - K) * 0.3);
+    for (let n = 0; n < N; n++) { const far = 3 + Math.max(0, (n - DEEP) * CELL) * 0.07, now: number[] = []; for (let g = 0; g < J; g++) { let v = -Infinity; for (let m = Math.max(0, g - 1); m <= Math.min(J - 1, g + 1); m++) { const c = sum[m] - (m === g ? 0 : 0.35); if (c > v) { v = c; from[n * J + g] = m; } } now.push(v + Math.min(1, diff[n * J + g] / 30) - (Math.abs(g - K) > far ? 0.5 : 0)); } sum = now; }
+    let g = sum.indexOf(Math.max(...sum)), v = 0; for (let n = N - 1; n >= 0; n--) { out.side[n] = g - K; out.is[n] = off[n] ? -1 : diff[n * J + g]; for (let c = 0; c < 3; c++) out.tone[3 * n + c] = mean(n, g - K + G - half, g - K + G + half, c); g = from[n * J + g]; }
+    for (let n = DEEP - 60; n < DEEP - 3; n++) v += Math.min(60, Math.max(0, out.is[n])); if (v > top * 1.05) { top = v; best = out; }
+  }
+  return best!;
+};

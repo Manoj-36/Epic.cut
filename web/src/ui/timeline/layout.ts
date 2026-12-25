@@ -6,10 +6,10 @@ import type { Sound } from '../store.ts';
 export interface Row { id: string; kind: TrackKind; y: number; h: number; track: Track }
 export const RULER = { phone: 24, desk: 28 };
 const HEIGHT: Record<'phone' | 'desk', Record<TrackKind, number>> = {
-  phone: { main: 56, overlay: 46, text: 36, fx: 36, audio: 40 },
-  desk: { main: 62, overlay: 48, text: 30, fx: 30, audio: 42 },
+  phone: { main: 48, overlay: 36, text: 36, fx: 36, audio: 36 },
+  desk: { main: 54, overlay: 32, text: 30, fx: 30, audio: 32 },
 };
-export const GAP = 5;
+export const GAP = 6;
 
 /** Rows top to bottom: front-most visual track first, the main track under them, then sound. */
 export const rowsOf = (p: Project, phone: boolean): Row[] => {
@@ -20,11 +20,17 @@ export const rowsOf = (p: Project, phone: boolean): Row[] => {
   for (const t of p.tracks) if (t.kind === 'audio') add(t);
   return out;
 };
-/** Empty lanes under the rows of a phone that offer what is still missing: sound, then words. */
-export const LANE = 34;
-export const lanesOf = (p: Project): ('audio' | 'text')[] => {
-  if (!p.tracks.some((t) => t.kind === 'main' && t.clips.length)) return [];
-  return (['audio', 'text'] as const).filter((k) => !p.tracks.some((t) => t.kind === k && t.clips.length));
+/** The same rows folded: only the clips are tall. Each kind above them is one thin line, and the sounds below them are two at most. In the order of rowsOf(). */
+export const foldedOf = (p: Project, phone: boolean, room: number): { y: number; h: number }[] => {
+  const tight = phone && room < 140, pitch = phone ? (tight ? 14 : 16) : 19, line = 6, main = phone ? 48 : 54, full = rowsOf(p, phone);
+  const above = (['text', 'fx', 'overlay'] as const).filter((k) => full.some((r) => r.kind === k && r.track.clips.length)), y0 = above.length * pitch + (above.length ? 3 : 0);
+  let n = -1;
+  return full.map((r) => {
+    if (r.kind === 'main') return { y: y0, h: main };
+    if (!r.track.clips.length) return { y: r.kind === 'audio' ? y0 + main : y0, h: 0 };
+    if (r.kind === 'audio') { n = Math.min(1, n + 1); return { y: y0 + main + 3 + (pitch - line) + n * pitch, h: line }; }
+    return { y: above.indexOf(r.kind) * pitch + (pitch - line) / 2, h: line };
+  });
 };
 export const rowsHeight = (rows: Row[]) => (rows.length ? rows[rows.length - 1].y + rows[rows.length - 1].h : 0);
 

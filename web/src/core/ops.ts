@@ -88,6 +88,16 @@ export const addAsset = (p: Project, a: Asset, at: number, to: 'main' | 'overlay
   return c.id;
 };
 
+/** Where the pictures end: the last thing one can see. A sound alone does not count. */
+export const filmEnd = (p: Project) => p.tracks.reduce((d, t) => (t.kind === 'audio' || t.kind === 'fx' ? d : t.clips.reduce((x, c) => Math.max(x, clipEnd(c)), d)), 0);
+/** How long only sound goes on after the last picture. Nothing without a picture: then it is a sound project. */
+export const soundOver = (p: Project) => { const end = filmEnd(p); return end > 0 ? Math.max(0, projectDuration(p) - end) : 0; };
+/** Ends songs and voices where the pictures end. */
+export const endWithFilm = (p: Project) => {
+  const end = filmEnd(p); if (!end) return;
+  for (const t of p.tracks) if (t.kind === 'audio') { t.clips = t.clips.filter((c) => c.start < end - MIN); for (const c of [...t.clips]) if (clipEnd(c) > end) trim(p, c.id, 'r', end - clipEnd(c)); } else if (t.kind === 'fx') for (const c of t.clips) if (c.start < end) c.dur = Math.min(c.dur, end - c.start);
+};
+
 /** Splits at a timeline time. Returns the id of the right-hand piece. */
 export const split = (p: Project, id: string, t: number): string | null => {
   const f = findClip(p, id);
@@ -119,8 +129,8 @@ export const split = (p: Project, id: string, t: number): string | null => {
     }
     a.span = left; b.span = right;
     retime(a); retime(b);
-    // With a speed curve each half works out its own length. A hair of speed makes the two add up again.
-    if (a.curve) { a.speed *= a.dur / local; b.speed *= b.dur / (total - local); a.dur = local; b.dur = total - local; }
+    // With a speed curve each half works out its own length. A hair more or less all along the curve makes the two add up again, also when the length is worked out anew later.
+    if (a.curve) for (const [c, len] of [[a, local], [b, total - local]] as const) { const k = c.dur / len; c.curve = c.curve!.map(([x, v]) => [x, v * k]); c.dur = len; }
   } else {
     a.dur = local; b.dur = total - local;
     if (a.words) divide(a, b, local);

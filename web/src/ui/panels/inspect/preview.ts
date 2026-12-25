@@ -3,6 +3,7 @@ import { useSyncExternalStore } from 'react';
 import type { Asset } from '../../../core/model.ts';
 import { type SoundInfo, render, wav } from '../../../core/sounds.ts';
 import { addAssets, get, importFiles, player, toast } from '../../store.ts';
+import { here } from '../../home/where.ts';
 
 interface Now { id: string; state: 'making' | 'playing' | 'adding'; dur: number }
 let now: Now | null = null, node: AudioBufferSourceNode | null = null, turn = 0;
@@ -42,7 +43,7 @@ export const hearFile = (a: Asset) => {
   player.pause(); player.unlock();
   const e = (el = new Audio(URL.createObjectURL(blob)));
   const t = turn, done = () => { if (t === turn) put(null); };
-  e.onended = e.onpause = done; e.onerror = () => { done(); toast('This browser cannot play that file on its own. It still works on the timeline.'); };
+  e.onended = e.onpause = done; e.onerror = () => { done(); toast(`This ${here()} cannot play that file on its own. It still works on the timeline.`); };
   put({ id: a.id, state: 'playing', dur: a.duration }); e.play().catch(done);
 };
 export const quiet = () => { hush(); el?.pause(); };

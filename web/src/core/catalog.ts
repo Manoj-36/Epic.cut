@@ -143,8 +143,10 @@ export const lookOf = (a: Adjust, filter: string, amount: number, own = 1) => {
 /** The id names the shader body in engine/shaders.ts. `blur` asks for a blurred copy of the picture: true follows the amount, a number is a fixed width. */
 export interface Effect { id: string; name: string; group: string; blur?: boolean | number; heavy?: boolean }
 /** The ones that read the picture many times. In the preview of a weaker device they are worked out at part of the size. */
-const HEAVY = new Set('bokeh glints spinblur zoomblur streak anamorphic smoothskin oil rays ridges watercolour facets rainbowecho hatch chrome crumple filmroll eyetrails handlight handsparks crowd copyring copyfan vanishing livewire smoulder paperfigure aura chalkline nightfigure eyefire dragshutter sidemelt upsmear oneafterother quickposes halfworld crayonline dotline spraywall doodles scribbled paperstars dashtrail lightwings stickeredge fireworks countdown garland'.split(' '));
+const HEAVY = new Set('bokeh glints spinblur zoomblur streak anamorphic smoothskin oil rays ridges watercolour facets rainbowecho hatch chrome crumple filmroll eyetrails handlight handsparks crowd copyring copyfan vanishing livewire smoulder paperfigure aura chalkline nightfigure eyefire dragshutter sidemelt upsmear oneafterother quickposes halfworld spraywall doodles scribbled paperstars dashtrail stormeyes pulselines heartback stickeredge fireworks garland'.split(' '));
 const E = (id: string, name: string, group: string, blur: boolean | number = false): Effect => ({ id, name, group, blur, heavy: HEAVY.has(id) });
+/** Drawn, but not offered yet: they do not sit right on every person (test 36-worn). */
+export const WAITING = new Set<string>([]);
 export const EFFECTS: Effect[] = [
   E('blur', 'Blur', 'Lens', true), E('glow', 'Glow', 'Lens', 0.6), E('dream', 'Dreamy', 'Lens', 0.7), E('tiltshift', 'Tilt shift', 'Lens', 0.6), E('focusring', 'Focus ring', 'Lens', 0.6),
   E('bokeh', 'Night bokeh', 'Lens'), E('zoomblur', 'Zoom rush', 'Lens'), E('spinblur', 'Spin blur', 'Lens'), E('streak', 'Speed streaks', 'Lens'), E('fisheye', 'Fisheye', 'Lens'),
@@ -181,10 +183,10 @@ export const EFFECTS: Effect[] = [
   E('sidebyside', 'Side by side', 'Clones'), E('mirrortwin', 'Mirror twin', 'Clones'), E('copyring', 'Ring of copies', 'Clones'), E('vanishing', 'Vanishing line', 'Clones'), E('crowd', 'Crowd of one', 'Clones'), E('copyfan', 'Fan of copies', 'Clones'),
   E('strobecopies', 'Strobe trail', 'Clones'), E('leftbehind', 'Left behind', 'Clones'),
   // Drawings, lights and masks round somebody, and what belongs to a party: engine/shaders.drawn.ts.
-  E('crayonline', 'Crayon line', 'Outlines', 0.2), E('dotline', 'Dotted line', 'Outlines', 0.14), E('stickeredge', 'Sticker edge', 'Outlines', 0.12), E('pulselines', 'Ripples of light', 'Outlines', 0.24), E('runlight', 'Running light', 'Outlines', 0.36), E('heartback', 'Heart tunnel', 'Outlines', 0.2),
+ E('crayonline', 'Crayon line', 'Outlines', 0.28), E('dotline', 'Dotted line', 'Outlines', 0.14), E('stickeredge', 'Sticker edge', 'Outlines', 0.12), E('pulselines', 'Ripples of light', 'Outlines', 0.24), E('runlight', 'Running light', 'Outlines', 0.36), E('heartback', 'Heart tunnel', 'Outlines', 0.2),
   E('spraywall', 'Spray wall', 'Graffiti'), E('doodles', 'Doodles', 'Graffiti'), E('scribbled', 'Marker scribble', 'Graffiti'), E('negaworld', 'Negative slash', 'Graffiti'), E('paperstars', 'Paper stars', 'Graffiti', 0.16),
   E('lightwings', 'Wings of light', 'Superpowers', 0.2), E('dashtrail', 'Too fast', 'Superpowers'), E('stormeyes', 'Storm eyes', 'Superpowers'), E('handorbs', 'Energy balls', 'Superpowers'),
-  E('pixelshades', 'Pixel shades', 'Masks'), E('partymask', 'Ball mask', 'Masks'), E('catdoodle', 'Drawn cat', 'Masks'),
+ E('pixelshades', 'Pixel shades', 'Eyes and face'), E('partymask', 'Ball mask', 'Eyes and face'), E('catdoodle', 'Drawn cat', 'Eyes and face'),
   E('fireworks', 'Fireworks', 'Party'), E('goldrain', 'Gold rain', 'Party'), E('countdown', 'Three, two, one', 'Party'), E('garland', 'Fir garland', 'Party'),
   // Coloured frames and grounds; they come in and go out, so they go best on a layer of their own. Shaders in engine/shaders.fxframe.ts.
   E('colourframe', 'Colour frame', 'Frames and grounds'), E('colourbars', 'Colour bars', 'Frames and grounds'), E('colourground', 'Changing ground', 'Frames and grounds'),
@@ -224,7 +226,7 @@ export const OWN_TONES: Record<string, [string, string]> = {
 const oneTone = new Set(['chalkline', 'colourframe', 'colourbars', 'plainground']);
 /** Effects that can be done in more than one way: the names of the ways, the first is what they do until somebody chooses. */
 export const WAYS: Record<string, string[]> = {
-  dotline: ['Dots', 'Stitches'],
+  dotline: ['Dots', 'Stitches'], macrodash: ['All sharp', 'Soft strips above and below'],
   colourframe: ['Moves in and out', 'Ends with a flash', 'Colour first, then flash', 'At once'], colourbars: ['Moves in and out', 'Ends with a flash', 'At once'],
 };
 /** Effects with a word of their own in them, and what it is until somebody writes another. */

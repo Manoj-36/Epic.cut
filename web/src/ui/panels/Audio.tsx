@@ -77,6 +77,8 @@ const Mine = () => {
 
 type Part = 'music' | 'sounds' | 'record' | 'files';
 let lastPart: Part = 'music';
+/** Which part of the sounds opens next. */
+export const startWith = (p: Part) => { lastPart = p; };
 export const Audio = () => {
   const [part, setPart] = useState<Part>(lastPart);
   useEffect(() => () => quiet(), []);

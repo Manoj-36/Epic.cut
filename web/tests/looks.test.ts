@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { needOf } from '../src/core/wear.ts';
-import { EFFECTS, FILTERS, OWN_TONES, type Filter, effectSets, lookOf } from '../src/core/catalog.ts';
+import { EFFECTS, FILTERS, OWN_TONES, WAITING, type Filter, effectSets, lookOf } from '../src/core/catalog.ts';
 import { pasteLook } from '../src/core/look.ts';
 import { FX } from '../src/engine/shaders.ts';
 import { cleanMore } from '../src/core/carry.ts';
@@ -101,9 +101,9 @@ describe('effects', () => {
       expect(s.speed, `${e.id}: speed`).toBe(uses(b, 't') || uses(b, 'u_sp') || uses(b, 'u_cell')); expect(!!s.size, `${e.id}: size`).toBe(uses(b, 'u_sz') || s.size === 'Width'); expect(s.tones || s.one, `${e.id}: colours`).toBe(uses(b, 'u_two') || uses(b, 'u_c1')); if (OWN_TONES[e.id]) expect(uses(b, 'u_c2'), e.id).toBe(s.tones); else if (needOf(e.id)) expect(uses(b, 'u_c1'), e.id).toBe(false);
       expect(!!e.blur, `${e.id}: blurred copy`).toBe(uses(b, 'B') || uses(b, 'Q'));
     }
-    expect(Object.keys(FX).sort()).toEqual(EFFECTS.map((e) => e.id).sort());
+    expect(Object.keys(FX).sort()).toEqual([...EFFECTS.map((e) => e.id), ...WAITING].sort());
   });
-  it('never loses an id that a saved project may hold', () => { const now = new Set([...EFFECTS, ...FILTERS].map((x) => x.id)); expect(IDS.split(' ').filter((x) => !now.has(x))).toEqual([]); });
+  it('never loses an id that a saved project may hold', () => { const now = new Set([...[...EFFECTS, ...FILTERS].map((x) => x.id), ...WAITING]); expect(IDS.split(' ').filter((x) => !now.has(x))).toEqual([]); });
   it('takes speed, size and colours along in templates and copied looks', () => {
     expect(cleanMore({ effectSpeed: 2, effectSize: 0.5 })).toEqual({ effectSpeed: 2, effectSize: 0.5 }); expect(cleanMore({ effectSpeed: 'x', effectSize: 99 })).toBeUndefined();
     const a = newClip('fx', { effect: 'halftone', effectSize: 1.5, tones: ['#000000', '#ffffff'] }), b = newClip('fx', { effect: 'snow', effectSpeed: 2 });

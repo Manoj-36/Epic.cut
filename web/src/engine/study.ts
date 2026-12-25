@@ -133,7 +133,8 @@ const studied = async (m: Media, base: string, progress: (v: number) => void, ca
   if (texts?.length) { const had = texts, { relook } = await import('../ai/text/relook.ts'); texts = await relook(had, { width, height, more, fps: m.info.fps, duration: dur, brief: (navigator.hardwareConcurrency || 4) <= 2, cancelled }).catch((e: Error) => { if (e.message === 'cancelled') throw e; return had; }); }
   if (texts?.length && o.layers) o.layers = wordLayers(o.layers, texts);
   if (text && texts) { const n = cards(o.shots, f, z, texts); o.notes = [...(o.notes ?? []), ...(n ? [`${n === 1 ? 'A coloured card' : `${n} coloured cards`} came back in one plain colour, without the texture.`] : []), ...text.notes]; }
-  const turns = joins.map((j) => j.at), came = ink.find(turns, texts ?? [], dur), strokes = bothWays(came, pen.find(turns, texts ?? [], dur).filter((q) => ink.backs(q)));
+  const turns = joins.map((j) => j.at), came = ink.find(turns, texts ?? [], dur); if (ink.tips.size) texts = texts?.filter((q) => !ink.tips.has(q));
+  const strokes = bothWays(came, pen.find(turns, texts ?? [], dur).filter((q) => ink.backs(q)));
   const all = { ...o, ...(strokes.length ? { strokes } : {}), full: duration, bpm, beats, ...(texts ? { texts } : { words: wordsOf(ds, joins, width / height) }) };
   progress(1);
   // The person's own corrections come last. What was seen stays noted beside them.

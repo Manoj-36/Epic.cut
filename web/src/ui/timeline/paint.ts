@@ -16,7 +16,7 @@ export interface Paint {
 /** The same colours as in theme.css: a canvas cannot read them from there cheaply. */
 export const C = {
   bg: '#000000', row: '#121212', rowMain: '#181818', ink: '#f2f2f2', dim: '#b5b5b5', faint: '#979797', line: 'rgba(255,255,255,.09)', hot: '#266ff0', hotInk: '#ffffff', hotSoft: 'rgba(38,111,240,.2)',
-  text: '#75511d', textInk: '#ffecca', audio: '#1f5b55', wave: '#7fcabd', fx: '#55489a', sticker: '#83395f', media: '#34495e', mark: '#f5cd6b', chip: '#1d1d1d', shade: 'rgba(12,12,12,.72)',
+  text: '#85601f', textInk: '#fff', audio: '#206a57', wave: '#7fcabd', fx: '#5a479c', sticker: '#7d3b63', media: '#34495e', over: '#7d3b63', mark: '#f5cd6b', chip: '#1d1d1d', shade: 'rgba(12,12,12,.72)',
 };
 const FONT = '"Geist Variable", Geist, system-ui, sans-serif';
 export const font = (px: number, w = 500) => `${w} ${px}px ${FONT}`;
@@ -144,16 +144,17 @@ const groupColor = (g: string) => { let v = marks.get(g); if (!v) { if (marks.si
 const FILL: Record<string, string> = { text: C.text, sticker: C.sticker, fx: C.fx, audio: C.audio, video: C.media, image: C.media };
 
 /** One clip. `x`,`w` may lie far outside the canvas; only the part in range is drawn. `behind` is the plain colour it lies on, if it lies on one. */
-export const clip = (p: Paint, k: Clip, x: number, y: number, w: number, h: number, o: { sel?: boolean; off?: boolean; locked?: boolean; bare?: boolean; behind?: string; keys?: { t: number }[] } = {}) => {
+export const clip = (p: Paint, k: Clip, x: number, y: number, w: number, h: number, o: { piece?: boolean; sel?: boolean; off?: boolean; locked?: boolean; bare?: boolean; behind?: string; keys?: { t: number }[] } = {}) => {
   const { c } = p;
   const gap = w > 4 ? 1 : 0; x += gap / 2; w -= gap;
   if (x > p.x1 || x + w < p.x0) return;
   // A clip can be hundreds of thousands of pixels wide; keep path coordinates near the view.
   const L = Math.max(x, p.x0 - 20), R = Math.min(x + w, p.x1 + 20), rad = p.phone ? 7 : 6;
   c.globalAlpha = o.off || k.off ? 0.38 : 1;
-  c.fillStyle = FILL[k.kind];
+  const piece = !!o.piece && (k.kind === 'video' || k.kind === 'image'); // lies over the clips: a named piece with its picture at the left
+  c.fillStyle = piece ? C.over : FILL[k.kind];
   if (w < 5) { c.fillRect(L, y, Math.max(1, R - L), h); c.globalAlpha = 1; if (o.sel) { c.fillStyle = C.hot; c.fillRect(L, y, Math.max(1, R - L), 2); } return; }
-  const picture = k.kind === 'video' || k.kind === 'image', d = p.dpr, X0 = Math.round(L * d) / d, X1 = Math.round(R * d) / d;
+  const picture = !piece && (k.kind === 'video' || k.kind === 'image'), d = p.dpr, X0 = Math.round(L * d) / d, X1 = Math.round(R * d) / d;
   const cover = picture && !!o.behind; // round corners by covering them, where the colour behind is known
   if (cover) c.fillRect(X0, y, X1 - X0, h); else { box(c, X0, y, X1 - X0, h, rad); c.fill(); }
   c.save(); if (cover || !picture) { c.beginPath(); c.rect(X0, y, X1 - X0, h); } c.clip(); // a plain box on whole pixels: the cheapest kind of clipping
@@ -168,6 +169,10 @@ export const clip = (p: Paint, k: Clip, x: number, y: number, w: number, h: numb
       c.fillStyle = 'rgba(12,20,19,.66)'; c.fillRect(L, y + h - sh, R - L, sh);
       wave(p, k, snd.peaks, x, y + h - sh + 1, w, sh - 2, k.muted ? 'rgba(255,255,255,.22)' : C.wave, false);
     }
+  } else if (piece) {
+    const cw = Math.min(h * 1.1, w * 0.6), px = Math.max(x, Math.min(L > x ? L + (p.phone ? 26 : 20) : x, x + w - cw));
+    c.save(); c.beginPath(); c.rect(px, y, cw, h); c.clip(); film(p, { ...k, curve: null, still: true, kind: k.kind } as Clip, px, y, cw, h); c.restore();
+    if (!o.bare && w > cw + 20) { const s = clipName(p.project, k); c.textBaseline = 'middle'; c.textAlign = 'left'; c.font = F12; c.fillStyle = '#fff'; c.fillText(s, px + cw + 8, y + h / 2 + 0.5); if (k.muted === false && snd?.peaks.length && w > cw + 40) wave(p, k, snd.peaks, x, y + h - 9, w, 8, 'rgba(255,255,255,.35)', false); }
   } else if (k.kind === 'audio') {
     if (snd) wave(p, k, snd.peaks, x, y + 15, w, h - 18, k.muted ? 'rgba(255,255,255,.25)' : C.wave, true);
     const bs = beatsOf(k, snd);
@@ -197,13 +202,12 @@ export const clip = (p: Paint, k: Clip, x: number, y: number, w: number, h: numb
     }
     if (w > 22) {
       c.textBaseline = 'middle'; c.textAlign = 'left';
-      if (k.kind === 'text') { icon(c, 'text', tx - 1, y + h / 2 - 7, 14, C.textInk, 2); c.font = F115; c.fillStyle = C.textInk; c.fillText(clipName(p.project, k), tx + 17, y + h / 2 + 0.5); }
+      if (k.kind === 'text') { c.font = F12; c.fillStyle = C.textInk; c.fillText(clipName(p.project, k), tx + 3, y + h / 2 + 0.5); }
       else if (k.kind === 'sticker') { c.drawImage(stickerPic(k.sticker!), tx - 2, y + (h - 24) / 2, 24, 24); }
-      else if (k.kind === 'fx') { icon(c, k.effect ? 'effects' : k.filter ? 'filters' : 'adjust', tx - 1, y + h / 2 - 7, 14, '#fff', 2); c.font = F115; c.fillStyle = '#fff'; c.fillText(fxName(k), tx + 17, y + h / 2 + 0.5); }
+      else if (k.kind === 'fx') { c.font = F12; c.fillStyle = '#fff'; c.fillText(fxName(k), tx + 3, y + h / 2 + 0.5); }
       else if (k.kind === 'audio') { c.font = F11; c.fillStyle = '#dcf5f0'; c.fillText(clipName(p.project, k), tx, y + 9); }
       if (picture && w > 34) {
         let bx = tx - 3; const by = y + 4;
-        if (o.sel && p.phone && R - L > 44) bx += pill(c, bx, by, secs(k.dur), C.shade, '#fff');
         if (k.curve) bx += pill(c, bx, by, 'Curve', C.shade, '#fff', 'speed');
         else if (Math.abs(k.speed - 1) > 0.005) bx += pill(c, bx, by, `${fmt(k.speed)}x`, C.shade, '#fff');
         if (k.reverse) bx += pill(c, bx, by, '', C.shade, '#fff', 'reverse');
@@ -212,7 +216,7 @@ export const clip = (p: Paint, k: Clip, x: number, y: number, w: number, h: numb
         if (k.effect) bx += pill(c, bx, by, '', C.fx, '#fff', 'effects');
         if (k.cutout) bx += pill(c, bx, by, '', C.shade, '#fff', 'cutout');
         if (!p.phone && w > 90) { const s = clipName(p.project, k), a = Math.min(wide(c, s, F11) + 10, R - bx - 6 - lip); if (a > 34) { c.fillStyle = C.shade; box(c, bx, by, a, 15, 4); c.fill(); c.save(); c.beginPath(); c.rect(bx, by, a - 4, 15); c.clip(); c.font = F11; c.fillStyle = '#e9ecef'; c.fillText(s, bx + 5, by + 8); c.restore(); } }
-        if (o.sel && !p.phone) { const s = secs(k.dur), q = wide(c, s, F10) + 8; if (R - L > q + 40 && x + w <= p.x1 + 20) pill(c, x + w - q - 4 - lip, by, s, C.shade, '#fff'); }
+        if (o.sel) { const s = secs(k.dur), q = wide(c, s, F10) + 8; if (R - L > q + 40 && x + w <= p.x1 + 20) pill(c, x + w - q - 4 - lip, by, s, C.shade, '#fff'); }
       } else if (k.kind === 'audio' && w > 80 && (k.curve || Math.abs(k.speed - 1) > 0.005)) pill(c, tx + Math.min(w - 50, wide(c, clipName(p.project, k), F11) + 6), y + 2, k.curve ? 'Curve' : `${fmt(k.speed)}x`, 'rgba(0,0,0,.4)', '#fff');
     }
     const ks = keysOf(k);
@@ -236,7 +240,7 @@ export const clip = (p: Paint, k: Clip, x: number, y: number, w: number, h: numb
   c.globalAlpha = 1;
   if (cover) corners(p, X0, y, X1 - X0, h, rad, o.behind!);
   if (k.off && w > 26) icon(c, 'eyeOff', Math.max(L, x) + (R - L) / 2 - 9, y + h / 2 - 9, 18, '#fff', 2);
-  if (o.sel) { c.strokeStyle = p.phone ? '#fff' : C.hot; c.lineWidth = 2; box(c, L + 0.5, y + 0.5, R - L - 1, h - 1, rad); c.stroke(); }
+  if (o.sel) { c.strokeStyle = C.hot; c.lineWidth = 2; box(c, L + 0.5, y + 0.5, R - L - 1, h - 1, rad); c.stroke(); }
 };
 
 /** Where a key stands on a clip that starts at `x`: the ones at its very ends move in a little, so that they can be seen and touched. */
@@ -249,9 +253,9 @@ export const handles = (p: Paint, x: number, y: number, w: number, h: number, ac
     if (only && e !== only) continue;
     const hx = p.phone ? (e === 'l' ? x - s + 1 : x + w - 1) : e === 'l' ? x : x + w - s;
     if (hx > p.x1 || hx + s < p.x0) continue;
-    c.fillStyle = p.phone ? (active === e ? '#cfe0ff' : '#fff') : active === e ? '#63a0ff' : C.hot;
+    c.fillStyle = active === e ? '#63a0ff' : C.hot;
     c.beginPath(); c.roundRect(hx, y, s, h, e === 'l' ? [7, 0, 0, 7] : [0, 7, 7, 0]); c.fill();
-    c.fillStyle = p.phone ? '#8a8a8a' : C.hotInk; c.beginPath(); c.roundRect(hx + s / 2 - 1, y + h / 2 - (p.phone ? 8 : 7), 2, p.phone ? 16 : 14, 1); c.fill();
+    c.fillStyle = C.hotInk; c.beginPath(); c.roundRect(hx + s / 2 - 1, y + h / 2 - (p.phone ? 8 : 7), 2, p.phone ? 16 : 14, 1); c.fill();
   }
 };
 
@@ -264,54 +268,45 @@ export const cut = (p: Paint, k: Clip, x: number, y: number, h: number, on: bool
     c.fillStyle = 'rgba(255,255,255,.26)'; c.beginPath(); c.moveTo(x - d / 2, y); c.lineTo(x + d / 2, y); c.lineTo(x + d / 2, y + h); c.closePath(); c.fill();
     c.fillStyle = 'rgba(12,12,12,.4)'; c.beginPath(); c.moveTo(x - d / 2, y); c.lineTo(x + d / 2, y + h); c.lineTo(x - d / 2, y + h); c.closePath(); c.fill();
   }
-  c.fillStyle = on ? '#fff' : '#e4e4e4';
+  c.fillStyle = on ? '#fff' : '#f2f2f2';
+  // A plain cut is a slim white mark; with a transition on it, a button with its sign.
+  if (!set) { const b = Math.min(24, h * 0.34); c.strokeStyle = C.bg; c.lineWidth = 2; box(c, x - 2.5, cy - b / 2, 5, b, 2.5); c.stroke(); c.fill(); return; }
   c.strokeStyle = 'rgba(12,12,12,.85)'; c.lineWidth = 2.5;
   box(c, x - s / 2, cy - s / 2, s, s, 7); c.stroke(); c.fill();
-  if (set) icon(c, 'transitions', x - s * 0.36, cy - s * 0.36, s * 0.72, '#171717', 2);
-  else { c.fillStyle = '#171717'; c.beginPath(); c.roundRect(x - 1, cy - 5, 2, 10, 1); c.fill(); }
+  icon(c, 'transitions', x - s * 0.36, cy - s * 0.36, s * 0.72, '#171717', 2);
 };
 export const transName = (id: string) => TRANSITIONS.find((t) => t.id === id)?.name ?? 'Transition';
 
 const label = (t: number, step: number, fps: number) => {
   const m = Math.floor(t / 60 + 1e-9), s = t - m * 60;
-  if (step >= 1) { const q = Math.round(s); return m >= 60 ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}:${String(q).padStart(2, '0')}` : `${String(m).padStart(2, '0')}:${String(q).padStart(2, '0')}`; }
+  if (step >= 1) { const q = Math.round(s); return m >= 60 ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}:${String(q).padStart(2, '0')}` : `${m}:${String(q).padStart(2, '0')}`; }
   const f = Math.round((s % 1) * fps);
-  return f % fps === 0 ? `${String(m).padStart(2, '0')}:${String(Math.round(s)).padStart(2, '0')}` : `${f}f`;
+  return f % fps === 0 ? `${m}:${String(Math.round(s)).padStart(2, '0')}` : `${f}f`;
 };
 /** Time marks along the top. `X` turns seconds into pixels. */
 export const ruler = (p: Paint, X: (t: number) => number, T: (x: number) => number, h: number, end: number) => {
   const { c } = p, [step, n] = rulerStep(p.zoom, p.project.fps), small = step / n;
   c.fillStyle = C.bg; c.fillRect(p.x0, 0, p.x1 - p.x0, h);
   const a = Math.max(0, Math.floor(T(p.x0 - 40) / small)), b = Math.ceil(T(p.x1) / small);
-  c.font = F10; c.textBaseline = 'middle';
-  if (p.phone) { // a name on every mark, one dot between two
-    c.textAlign = 'center'; const from = Math.max(0, Math.floor(T(p.x0 - 40) / step));
-    for (let t = from * step; X(t) <= p.x1 + 40; t += step) { c.fillStyle = t <= end + 0.01 ? C.dim : C.faint; c.fillText(label(t, step, p.project.fps), X(t), h / 2); c.fillStyle = C.faint; c.beginPath(); c.arc(X(t + step / 2), h / 2, 1.1, 0, 7); c.fill(); }
-    c.textAlign = 'left'; return;
-  }
-  c.textAlign = 'left'; c.fillStyle = C.faint;
-  for (let i = a; i <= b; i++) { const x = X(i * small), big = i % n === 0; c.fillRect(Math.round(x * p.dpr) / p.dpr, big ? h - 9 : h - 5, 1, big ? 6 : 2.5); }
-  for (let i = Math.ceil(a / n) * n; i <= b; i += n) { const t = i * small; c.fillStyle = t <= end + 0.01 ? C.dim : C.faint; c.fillText(label(t, step, p.project.fps), X(t) + 4, h / 2 - 1.5); }
+  c.font = F10; c.textBaseline = 'middle'; c.textAlign = 'left';
+  c.fillStyle = C.faint;
+  for (let i = a; i <= b; i++) if (i % n) c.fillRect(X(i * small) - 1, h / 2 - 1, 2, 2);
+  c.textAlign = 'center';
+  for (let i = Math.ceil(a / n) * n; i <= b; i += n) { const t = i * small; c.fillStyle = t <= end + 0.01 ? C.dim : C.faint; c.fillText(label(t, step, p.project.fps), X(t), h / 2 + 0.5); }
+  c.textAlign = 'left';
 };
 
 export const marker = (c: Ctx, x: number, y: number) => { c.fillStyle = C.mark; c.beginPath(); c.moveTo(x - 5, y); c.lineTo(x + 5, y); c.lineTo(x + 5, y + 6); c.lineTo(x, y + 11); c.lineTo(x - 5, y + 6); c.closePath(); c.fill(); };
 
-export const rowChip = (c: Ctx, name: string, x: number, y: number, on: boolean) => {
-  c.fillStyle = on ? '#333333' : C.chip; box(c, x, y, 32, 32, 9); c.fill();
-  icon(c, name, x + 7, y + 7, 18, on ? C.ink : C.dim, 1.8);
-};
-/** Left of the main clips on a phone: all their sound off or on. */
-export const muteAll = (c: Ctx, x: number, y: number, h: number, on: boolean) => {
-  icon(c, on ? 'mute' : 'volume', x + 15, y + h / 2 - 18, 20, on ? C.ink : C.dim, 1.8);
-  c.font = F10; c.fillStyle = on ? C.ink : C.dim; c.textBaseline = 'middle'; c.textAlign = 'center';
-  c.fillText(on ? 'Unmute' : 'Mute', x + 25, y + h / 2 + 9); c.fillText('clips', x + 25, y + h / 2 + 20); c.textAlign = 'left';
-};
-/** An empty lane that offers to add something. */
-export const lane = (p: Paint, kind: 'audio' | 'text', x: number, y: number, h: number) => {
-  const { c } = p, l = Math.max(p.x0 - 10, x); if (l > p.x1) return;
-  c.fillStyle = C.row; box(c, l, y, p.x1 + 10 - l, h, 7); c.fill();
-  icon(c, 'plus', x + 9, y + h / 2 - 8, 16, C.dim, 2); c.font = F115; c.fillStyle = C.dim; c.textBaseline = 'middle'; c.textAlign = 'left';
-  c.fillText(kind === 'audio' ? 'Add audio' : 'Add text', x + 31, y + h / 2 + 0.5);
+/** What stands for a kind of layer: its sign and its colour as a thin line. */
+export const LAYER: Record<string, [sign: string, line: string]> = { text: ['text', '#cfa450'], fx: ['effects', '#9a8ae0'], overlay: ['overlay', '#dd83b1'], main: ['media', '#d6d6d6'], audio: ['audio', '#5bbd9b'], voice: ['voice', '#5bbd9b'] };
+/** Spoken takes have a sign of their own among the sounds. */
+export const layerOf = (p: Project, r: Row) => (r.kind === 'audio' && r.track.clips.length && r.track.clips.every((k) => /voice|record|take|speech/i.test(clipName(p, k))) ? LAYER.voice : LAYER[r.kind]);
+/** A layer on its way between full row and thin line: plain pieces in one colour, each at its true place and length. */
+export const line = (p: Paint, r: Row, y: number, X: (k: Clip) => number, fold: number) => {
+  const { c } = p; c.fillStyle = fold > 0.6 ? layerOf(p.project, r)[1] : r.kind === 'overlay' ? C.over : FILL[r.kind]; c.globalAlpha = r.track.hidden || (r.kind === 'audio' && r.track.muted) ? 0.38 : 1; c.beginPath();
+  for (const k of r.track.clips) { const x = X(k), l = Math.max(x, p.x0 - 10), e = Math.min(x + k.dur * p.zoom - 2, p.x1 + 10); if (e > l) c.roundRect(l, y, Math.max(3, e - l), r.h, Math.min(8, r.h / 2, Math.max(3, e - l) / 2)); }
+  c.fill(); c.globalAlpha = 1;
 };
 export const rowState = (r: Row) => ({ off: r.track.hidden || (r.kind === 'audio' && r.track.muted), locked: r.track.locked });
 export const emptyMain = (p: Paint, x: number, y: number, w: number, h: number) => {

@@ -5,14 +5,16 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'reac
 import { type Project, fmtTime, projectDuration } from '../../core/model.ts';
 import type { ExportOptions } from '../../engine/protocol.ts';
 import type { ExportResult } from '../../engine/export.ts';
-import { AUDIO_RATE, MBPS, canEncode, frameSize, goodMbps } from '../../engine/sizes.ts';
+import { AUDIO_RATE, MBPS, askEncode, frameSize, goodMbps } from '../../engine/sizes.ts';
 import { Icon } from '../icons.tsx';
-import { Btn, Chips, Slider, Toggle } from '../kit.tsx';
-import { get, player, set, useStore } from '../store.ts';
+import { Btn, Chips, Slider, Toggle, left } from '../kit.tsx';
+import { edit, get, player, set, useStore } from '../store.ts';
+import { endWithFilm, filmEnd, soundOver } from '../../core/ops.ts';
 import { Stops } from './Stops.tsx';
 import { isApple } from './offline.ts';
 import { canShare, saveFile, shareFile } from './save.ts';
 import { sizeText } from './storage.ts';
+import { here, inShell } from './where.ts';
 
 type What = 'video' | 'sound' | 'picture';
 type Kind = 'avc' | 'hevc' | 'av1' | 'vp9';
@@ -40,14 +42,13 @@ const useSaved = () => useSyncExternalStore((f) => { subs.add(f); return () => {
 
 let startNow: (() => void) | null = null; // while the settings are open
 /** Exports with the settings as they stand. */
-export const exportNow = () => { if (startNow) startNow(); else { nextExport.go = true; set({ exportOpen: true }); } };
+export const exportNow = () => { if (startNow) startNow(); else { nextExport.go = soundOver(get().project) <= 0.3; /* a song past the last picture: the settings offer an end first, the next tap starts */ set({ exportOpen: true }); } };
 
 /** The size in the top bar. Opens and closes the settings. */
 export const SizeButton = () => {
   const open = useStore((s) => s.exportOpen), v = useSaved().height ?? 1080, name = SHORT.find((s) => s.v === v)?.name ?? `${v}P`;
   return <button type="button" className="size" aria-haspopup="dialog" aria-expanded={open} aria-label={`Export settings, ${name}`} onClick={() => set({ exportOpen: !open })}><span>{name}</span><i className="tri" /></button>;
 };
-const left = (s: number) => (s < 5 ? 'A few seconds left' : s < 55 ? `About ${Math.ceil(s / 5) * 5} seconds left` : s < 90 ? 'About a minute left' : `About ${Math.round(s / 60)} minutes left`);
 
 /** The finished file, wherever the engine put it. */
 const fileOf = async (r: ExportResult): Promise<File> => {
@@ -68,7 +69,7 @@ const stayAwake = () => {
 };
 
 export const ExportDialog = () => {
-  const [p] = useState<Project>(() => get().project), total = projectDuration(p), was = useMemo(saved, []);
+  const [p, setP] = useState<Project>(() => get().project), total = projectDuration(p), was = useMemo(saved, []);
   const [what, setWhat] = useState<What>(() => { const w = nextExport.what; nextExport.what = 'video'; return w; });
   const [height, setHeight] = useState(was.height ?? 1080), [fps, setFps] = useState(was.fps ?? p.fps), [mbps, setMbps] = useState<number | undefined>(was.mbps), [kind, setKind] = useState<Kind>(was.kind ?? 'avc');
   const [go, setGo] = useState(() => { const g = nextExport.go; nextExport.go = false; return g && total > 0; });
@@ -78,21 +79,24 @@ export const ExportDialog = () => {
   const [done, setDone] = useState<{ file: File; url: string; r: ExportResult | null } | null>(null), [error, setError] = useState(''), [saving, setSaving] = useState(''), [slept, setSlept] = useState(false);
   const [cover, setCover] = useState(''), box = useRef<HTMLDivElement>(null);
 
-  useEffect(() => { player.pause(); let u = '', gone = false; player.remote.call<Blob>('snapshot', [player.time, 360]).then((b) => { if (gone) return; u = URL.createObjectURL(b); setCover(u); }, () => {}); return () => { gone = true; if (u) URL.revokeObjectURL(u); }; }, []);
+  useEffect(() => { set({ toasts: get().toasts.filter((x) => x.bad) }); /* an older message must not lie on the buttons here */ player.pause(); let u = '', gone = false; player.remote.call<Blob>('snapshot', [player.time, 360]).then((b) => { if (gone) return; u = URL.createObjectURL(b); setCover(u); }, () => {}); return () => { gone = true; if (u) URL.revokeObjectURL(u); }; }, []);
   // What this device can encode, asked once per rate.
-  useEffect(() => { let off = false; void (async () => { const o: Record<string, boolean> = {}; await Promise.all(SHORT.flatMap(({ v }) => KINDS.map(async (k) => { const [w, h] = frameSize(p.width, p.height, v); o[`${k.id}${v}`] = await canEncode(k.id, w, h, fps); }))); if (!off) setCan(o); })(); return () => { off = true; }; }, [fps]); // eslint-disable-line
+  useEffect(() => { let off = false; void (async () => { const o: Record<string, boolean> = {}; await Promise.all(SHORT.flatMap(({ v }) => KINDS.map(async (k) => { const [w, h] = frameSize(p.width, p.height, v); o[`${k.id}${v}`] = await askEncode(k.id, w, h, fps); }))); if (!off) setCan(o); })(); return () => { off = true; }; }, [fps]); // eslint-disable-line
   const kinds = KINDS.filter((k) => !can || SHORT.some((s) => can[`${k.id}${s.v}`])), sizes = SHORT.filter((s) => !can || can[`${kind}${s.v}`]);
   useEffect(() => { if (!can) return; if (kinds.length && !kinds.some((k) => k.id === kind)) setKind(kinds[0].id); else if (sizes.length && !sizes.some((s) => s.v === height)) setHeight((sizes.filter((s) => s.v <= height).at(-1) ?? sizes[0]).v); }, [can, kind]); // eslint-disable-line
 
   // Only what goes with the chosen size: rates of pictures first, then bits.
   const [w, h] = frameSize(p.width, p.height, height), good = goodMbps(w, h, fps, kind), [fine, setFine] = useState({ fps: RATES, mbps: MBPS });
-  useEffect(() => { let off = false; const all = async (l: number[], f: (v: number) => Promise<boolean>) => { const o = await Promise.all(l.map(f)); return l.filter((_, i) => o[i]); }; void Promise.all([all(RATES, (r) => canEncode(kind, w, h, r)), all(MBPS, (m) => canEncode(kind, w, h, fps, m * 1e6))]).then(([a, b]) => { if (!off) setFine({ fps: a, mbps: b }); }); return () => { off = true; }; }, [kind, w, h, fps]);
+  useEffect(() => { let off = false; const all = async (l: number[], f: (v: number) => Promise<boolean>) => { const o = await Promise.all(l.map(f)); return l.filter((_, i) => o[i]); }; void Promise.all([all(RATES, (r) => askEncode(kind, w, h, r)), all(MBPS, (m) => askEncode(kind, w, h, fps, m * 1e6))]).then(([a, b]) => { if (!off) setFine({ fps: a, mbps: b }); }); return () => { off = true; }; }, [kind, w, h, fps]);
   const bits = !fine.mbps.length || fine.mbps.includes(mbps ?? good) ? mbps ?? good : fine.mbps.filter((m) => m <= (mbps ?? good)).at(-1) ?? fine.mbps[0];
   useEffect(() => { if (!run && !done) keep({ height, fps, kind, mbps }); }, [height, fps, kind, mbps]); // eslint-disable-line
 
   const secs = Math.max(0, (part ? to - from : total));
   const bytes = what === 'sound' ? secs * 48000 * 4 : ((bits * 1e6 + (p.assets.some((a) => a.hasAudio || a.kind === 'audio') ? AUDIO_RATE : 0)) / 8) * secs;
   const big = p.assets.reduce((m, a) => Math.max(m, Math.min(a.width, a.height)), 0);
+
+  /** Only sound after the last picture: the video would end in black. Offered, never done by itself. */
+  const over = what === 'video' && !part ? soundOver(p) : 0, endIt = () => { edit(endWithFilm); const q = get().project; setP(q); setTo(projectDuration(q)); };
 
   const close = () => { job.current?.cancel(); job.current = null; if (done) { URL.revokeObjectURL(done.url); if (done.r) forget(done.r); } set({ exportOpen: false }); };
   const start = async () => {
@@ -110,15 +114,15 @@ export const ExportDialog = () => {
     job.current = j;
     try { const r = await j.done, file = await fileOf(r); setDone({ file, url: URL.createObjectURL(file), r }); if (!part) learnFrom(p, true); } catch (e) {
       const x = e as Error;
-      if (x.message !== 'cancelled') setError(/quota|storage is full/i.test(`${x.name} ${x.message}`) ? `There is not enough free space for this video. It needs about ${sizeText(bytes)}. Free up space or choose a smaller size.` : document.hidden || slept ? 'The export stopped because Epic Cut was not on screen. Keep it open until it is done.' : x.message);
+      if (x.message !== 'cancelled') setError(/quota|storage is full/i.test(`${x.name} ${x.message}`) ? `There is not enough free space for this video. It needs about ${sizeText(bytes)}. Free up space or choose a smaller size.` : !inShell() && (document.hidden || slept) ? 'The export stopped because Epic Cut was not on screen. Keep it open until it is done.' : x.message);
     } finally { sleep(); document.removeEventListener('visibilitychange', hid); job.current = null; setRun(null); }
   };
   // Started from the top bar: waits until it is known what this device can do, then goes.
   useEffect(() => { if (!go || !can) return; if (sizes.length && !can[`${kind}${height}`]) return; setGo(false); if (sizes.length) void start(); else setRun(null); }, [go, can, kind, height]); // eslint-disable-line
   useEffect(() => { startNow = () => { if (!run && !done && total > 0 && !(what === 'video' && can && !sizes.length)) void start(); }; return () => { startNow = null; }; });
   const cancel = () => { job.current?.cancel(); };
-  const save = async () => { if (!done) return; setSaving('Saving'); try { const how = await saveFile(done.file, done.file.name, (v) => setSaving(`Saving ${Math.round(v * 100)}%`)); setSaving(how === 'app' ? 'Saved' : how === 'viewer' ? 'Saved' : how === 'asked' ? 'Look in your downloads. Nothing there? Hold or right-click the video and choose Save.' : isApple() ? 'Saved to Files, in Downloads' : 'Saved to your downloads'); } catch (e) { setSaving(''); setError((e as Error).message); } };
-  const share = async () => { if (!done) return; try { if (await shareFile(done.file)) setSaving('Shared'); } catch { setError('This browser could not open the share sheet. Use Save instead.'); } };
+  const save = async () => { if (!done) return; setSaving('Saving'); try { const how = await saveFile(done.file, done.file.name, (v) => setSaving(`Saving ${Math.round(v * 100)}%`)); setSaving(how === 'app' ? (!inShell() ? 'Saved' : done.file.type.startsWith('audio') ? 'Saved to your music, in Epic Cut' : 'Saved to your gallery, in the album Epic Cut') : how === 'viewer' ? 'Saved' : how === 'asked' ? 'Look in your downloads. Nothing there? Hold or right-click the video and choose Save.' : isApple() ? 'Saved to Files, in Downloads' : 'Saved to your downloads'); } catch (e) { setSaving(''); setError((e as Error).message); } };
+  const share = async () => { if (!done) return; try { if (await shareFile(done.file)) setSaving('Shared'); } catch { setError(`This ${here()} could not open the share sheet. Use Save instead.`); } };
 
   useEffect(() => { const was = document.activeElement as HTMLElement | null; box.current?.focus(); const k = (e: KeyboardEvent) => { if (e.key === 'Escape' && !job.current) close(); }; addEventListener('keydown', k); return () => { removeEventListener('keydown', k); was?.focus?.(); }; }); // eslint-disable-line
   const eta = run && run.at > 0.02 ? ((run.now - run.began) / 1000) * (1 / run.at - 1) : 0, sharable = done && canShare(done.file), shareFirst = sharable && isApple();
@@ -149,8 +153,8 @@ export const ExportDialog = () => {
           <div className="xside">
             <div className="xbar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.floor(run.at * 100)}><i style={{ transform: `scaleX(${run.at})` }} /></div>
             <p className="xname">{run.at > 0.02 ? left(eta) : 'Getting ready'}</p>
-            <p className="xnote">{isApple() ? 'Keep Epic Cut open and on screen. iPhone stops the export if you switch apps or lock the phone.' : 'Keep this page open. You can use other windows meanwhile.'}</p>
-            {slept && <p className="xerr">Epic Cut was in the background for a moment. If the number stands still, stop and start again.</p>}
+            <p className="xnote">{isApple() ? 'Keep Epic Cut open and on screen. iPhone stops the export if you switch apps or lock the phone.' : inShell() ? 'You can use other apps meanwhile. Do not close Epic Cut in the list of recent apps.' : 'Keep this page open. You can use other windows meanwhile.'}</p>
+            {slept && !inShell() && <p className="xerr">Epic Cut was in the background for a moment. If the number stands still, stop and start again.</p>}
             <div className="xgo"><Btn kind="ghost" onClick={cancel}>Stop</Btn></div>
           </div>
         ) : (
@@ -161,7 +165,7 @@ export const ExportDialog = () => {
                 <Stops label="Frame rate" note={RATE_HINT[fps] ?? ''} items={(fine.fps.length ? fine.fps : [fps]).map((v) => ({ v, name: String(v) }))} value={fps} onChange={setFps} />
                 <Stops label="Bitrate (Mbps)" note={`Recommended for this video (${good})`} items={(fine.mbps.length ? fine.mbps : [good]).map((v) => ({ v, name: String(v) }))} value={bits} onChange={(v) => setMbps(v === good ? undefined : v)} />
               </>}
-              <p className="xsize">{total <= 0 ? 'Add a clip first.' : what === 'video' && can && !kinds.length ? 'This browser cannot make videos. Try Chrome, Edge or Safari.' : what === 'picture' ? `A picture of ${w} by ${h}` : <>Estimated file size: {sizeText(bytes)}</>}</p>
+              <p className="xsize">{total <= 0 ? 'Add a clip first.' : what === 'video' && can && !kinds.length ? inShell() ? 'This phone cannot make videos yet. Update "Android System WebView" in the Play Store, then try again.' : 'This browser cannot make videos. Try Chrome, Edge or Safari.' : what === 'picture' ? `A picture of ${w} by ${h}` : <>Estimated file size: {sizeText(bytes)}</>}</p>
               <div className="xmore"><h3>More settings</h3>
                 <div className="xrow"><h4>Save as</h4><Chips items={[{ id: 'video', name: 'Video' }, { id: 'sound', name: 'Sound only' }, { id: 'picture', name: 'This frame' }]} value={what} onChange={(v) => { setWhat(v as What); setError(''); }} /></div>
                 {what === 'video' && <><div className="xrow"><h4>File type</h4><Chips items={kinds} value={kind} onChange={(v) => setKind(v as Kind)} /></div><p className="xnote">{KINDS.find((k) => k.id === kind)!.hint}</p></>}
@@ -174,6 +178,7 @@ export const ExportDialog = () => {
                 </>}
               </div>
             </div>
+            {over > 0.3 && <div className="xover"><p>{`The sound goes on for ${over < 9.95 ? over.toFixed(1) : Math.round(over)} seconds after your last picture. The screen is black there.`}</p><Btn onClick={endIt}>{`End at ${fmtTime(filmEnd(p), p.fps)}`}</Btn></div>}
             {error && <p className="xerr" role="alert">{error}</p>}
             <div className="xgo">
               <Btn kind="accent" icon={what === 'picture' ? 'camera' : 'export'} disabled={total <= 0 || (what === 'video' && !!can && !sizes.length)} onClick={() => void start()}>{what === 'picture' ? 'Make the picture' : 'Export'}</Btn>

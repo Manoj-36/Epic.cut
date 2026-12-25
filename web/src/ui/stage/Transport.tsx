@@ -4,8 +4,9 @@ import { clipEnd, findClip, projectDuration, RATIOS } from '../../core/model.ts'
 import { Btn } from '../kit.tsx';
 import { Icon } from '../icons.tsx';
 import { usePhone } from '../phone.ts';
-import { get, player, primary, redo, undo, usePlaying, useStore } from '../store.ts';
+import { get, player, primary, redo, set, undo, usePlaying, useStore } from '../store.ts';
 import { canKey, jump, jumpKey, keyAt, toggleKey } from '../timeline/actions.ts';
+import { layersOpen, setLayers, useLayers } from '../timeline/layers.ts';
 import { useKeySel } from '../keysel.ts';
 import { CanvasPanel } from './CanvasSheet.tsx';
 import { ModeBar } from './ModeBar.tsx';
@@ -15,8 +16,8 @@ import './stage.css';
 
 export const Time = ({ phone }: { phone: boolean }) => {
   const a = useRef<HTMLSpanElement>(null), dur = useStore((s) => projectDuration(s.project)), fps = useStore((s) => s.project.fps);
-  useHead((t) => { const s = phone ? clock(t, fps).slice(0, -3) : clock(t, fps); if (a.current && a.current.textContent !== s) a.current.textContent = s; }, [fps, phone]);
-  return <span className="tp-time"><span ref={a} style={{ width: `${(dur >= 3600 ? 9 : 7.2) - (phone ? 2.4 : 0)}ch` }}>{phone ? '00:00' : '00:00.00'}</span><small>{phone ? short(dur) : clock(dur, fps)}</small></span>;
+  useHead((t) => { const s = phone ? short(Math.floor(t + 1e-3)) : clock(t, fps); if (a.current && a.current.textContent !== s) a.current.textContent = s; }, [fps, phone]);
+  return <span className={`tp-time${dur >= 600 ? ' long' : ''}`}><span ref={a} style={{ width: `${phone ? short(dur).length - 0.35 : dur >= 3600 ? 9 : 7.2}ch` }}>{phone ? '0:00' : '00:00.00'}</span><small>{phone ? short(dur) : clock(dur, fps)}</small></span>;
 };
 
 /** Adds or removes a keyframe at the playhead; filled when one is there. */
@@ -53,12 +54,21 @@ const Quality = () => {
   return n < 100 ? <span className="tp-note" title="Playing at a smaller size to stay smooth. Exports are always full quality.">Preview {n}%</span> : null;
 };
 
+/** On a phone a keyframe can be set while something is chosen that can move. */
+const PhoneKeys = () => { const keys = useStore((s) => canKey(findClip(s.project, s.sel.at(-1))?.clip ?? null)), mode = useStore((s) => s.mode); return keys && mode === 'none' ? <Keys phone /> : null; };
+
+/** On a phone: unfolds the thin lines of text, effects and sound into rows, and folds them again. */
+const Layers = () => {
+  const open = useLayers(), some = useStore((s) => s.project.tracks.some((t) => t.kind !== 'main' && t.clips.length));
+  return some ? <Btn icon="rows" title={open ? 'Fold layers' : 'Layers'} on={open} onClick={() => { setLayers(!open); if (open && layersOpen()) set({ sel: [], adding: false }); /* a chosen layer holds them open */ }} /> : null;
+};
+
 export const Transport = () => {
   const phone = usePhone(), playing = usePlaying(), [loop, setLoop] = useState(player.loop), mode = useStore((s) => s.mode), can = useStore((s) => (s.past.length ? 1 : 0) + (s.future.length ? 2 : 0));
   const empty = useStore((s) => projectDuration(s.project) === 0);
   const play = <button type="button" className="tp-play" disabled={empty} aria-label={playing ? 'Pause' : 'Play'} title={playing ? 'Pause (Space)' : 'Play (Space)'} onClick={() => player.toggle()}><Icon n={playing ? 'pause' : 'play'} s={phone ? 26 : 22} /></button>;
   if (phone) return (
-    <div className="transport"><div className="tp-side"><Btn icon="full" title="Full-screen preview" disabled={empty} onClick={() => openFull(true)} /><Quality /></div>{play}<div className="tp-side end"><Keys phone /><Btn icon="undo" title="Undo" disabled={!(can & 1)} onClick={undo} /><Btn icon="redo" title="Redo" disabled={!(can & 2)} onClick={redo} /></div></div>
+    <div className="transport"><div className="tp-side"><Btn icon="undo" title="Undo" disabled={!(can & 1)} onClick={undo} /><Btn icon="redo" title="Redo" disabled={!(can & 2)} onClick={redo} /><PhoneKeys /></div>{play}<div className="tp-side end"><Quality /><Time phone /><Btn icon="full" title="Full-screen preview" disabled={empty} onClick={() => openFull(true)} /><Layers /></div></div>
   );
   if (mode !== 'none') return <div className={`transport mode${mode === 'detail' || mode === 'match' ? ' fr' : ''}`}><ModeBar /></div>;
   return (
