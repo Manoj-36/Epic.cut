@@ -130,14 +130,14 @@ export class Ink {
       const inky = Math.max(...col) < 48 && (ink.gap > 50 || sat < 17) && b.clear > 0.8 && b.x0 > 1 && b.y0 > 1 && b.x1 < w - 2 && b.y1 < h - 2 && stop - b.a > 2 && ((ink.mess <= 8 && up >= 0.85 && b.clear > 0.9 && len > diag * (ink.gap < 50 ? 0.13 : 0.1) && b.z - b.a >= 2) || (ink.mess <= 5 && len > diag * 0.2 && (up >= 0.75 || (b.clear > 0.93 && up >= 0.5)))); // black ink, however little darker than the picture: one flat colour, and it came along the line
       if (b.clear < (inky ? 0.8 : len > diag * 0.25 && ink.gap > 150 ? 0.77 : ink.gap < 90 ? 0.92 : 0.8)) { note('edge'); continue; }
       if (len < diag * 0.055 || len < wide * 4.5 || len < span * 0.75) { note('stub'); continue; }
-      if (wide > side * 0.045 + 1.5 || b.fat > wide * 1.45 + (inky && mess < 5 ? 2.5 : 1.5)) { note('fat'); continue; }
+      if (wide > side * 0.045 + 1.5 || b.fat > wide * 1.45 + (inky && mess < 5 && ink.gap < 100 ? 2.5 : 1.5)) { note('fat'); continue; }
       if (grew > 1 && len < diag * 0.15) { note('slow'); continue; } // nobody draws a short line that slowly
-      const clean = mess <= (wide < 1.7 ? 26 : 12) && b.clear > 0.95 && ink.gap > 80 && mine.length < 3, full = ink.gap > 120 && len > diag * 0.3 && (sat > 130 ? mess <= 14 && b.clear > 0.85 : Math.min(...col) > 185 && b.clear > 0.98 && grew > step * 3); // or a long line in a full colour
+      const clean = mess <= (wide < 1.7 ? 26 : 12) && b.clear > 0.95 && ink.gap > 80 && mine.length < 3, full = ink.gap > 120 && len > diag * 0.3 && (sat > 130 ? mess <= 20 && b.clear > 0.85 : Math.min(...col) > 185 && b.clear > 0.98 && grew > step * 3); // or a long line in a full colour
       if (!inky && Math.max(...col) < 60 && (ink.gap < (len > diag * 0.2 && mess < 7 && up > 0.8 ? 85 : 105) || mess > 12 || b.clear < 0.9 || up < 0.7 || len < diag * 0.1)) { note('dark'); continue; }
       if (grew < step * 1.6 && mine.length > 2 && mid(mine.map((q) => q.y1 - q.y0)) > (b.y1 - b.y0) * 0.45) { note('letters'); continue; }
-      if (grew < step * 0.9 && !(len > diag * 0.12 && clean)) { note('sudden'); continue; }
+      if (grew < step * 0.9 && !(len > diag * 0.12 && clean && mine.length === 1)) { note('sudden'); continue; }
       if (!inky && grew >= step * 0.9 && up < (clean ? (grew < step * 2.6 && len > diag * 0.1 ? 0 : 0.5) : full ? (sat > 130 ? 0.45 : 0.55) : 0.75)) { note('jumbled'); continue; }
-      if (!inky && ink.gap < (len > diag * 0.3 && up > 0.9 && b.clear > 0.98 ? 45 : 58) || !(sat > (wide < 1.4 && len > diag * 0.2 && up > 0.8 ? 70 : 95) || Math.min(...col) > 185 || Math.max(...col) < 45) || mess > 40) { note('pale'); continue; }
+      if (!inky && ink.gap < (len > diag * 0.3 && up > 0.9 && b.clear > 0.98 ? 45 : 58) || !(sat > (wide < 1.4 && len > diag * 0.2 && up > 0.8 ? 70 : 95) || Math.min(...col) > 185 || Math.max(...col) < 45) || mess > (mine.length > 2 && b.clear < 0.93 ? 24 : 40)) { note('pale'); continue; }
       // Parts of letters, and the gaps between them, are short and lie among words.
       const among = all.reduce((n, i) => { const x = ((r.px[i] % w) + 0.5) / w, y = (((r.px[i] / w) | 0) + 0.5) / h; return n + Number(texts.some((q) => q.start < ts[stop] && q.end > ts[b.a] - 0.05 && Math.abs(x - q.x) < q.w * 0.5 + 0.004 && Math.abs(y - q.y) < q.h * 0.5 + 0.004)); }, 0) / all.length;
       const tall = Math.max(0, ...texts.filter((q) => q.start < ts[stop] && q.end > ts[b.a] && q.x + q.w / 2 > b.x0 / w && q.x - q.w / 2 < b.x1 / w && q.y + q.h / 2 > b.y0 / h && q.y - q.h / 2 < b.y1 / h).map((q) => (q.h * h) / (q.text?.split('\n').length || 1)));
