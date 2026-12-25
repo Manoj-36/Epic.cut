@@ -1,0 +1,47 @@
+skip 00-smoke/starts (high, 28.5s) looking into the engine: not on a virtual phone
+     {"bootMs":5820}
+FAIL 05-keep/reload (high, 65.1s) waited 30 s for () => window.epic
+pass 05-keep/nothingIsSwept (high, 11.0s)
+FAIL 05-keep/chooseAgain (high, 37.0s) waited 30 s for () => window.epic
+FAIL 05-keep/oneOfTwo (high, 43.0s) waited 30 s for () => window.epic
+skip 05-keep/secondCopy (high, 2.1s) phones by Apple only
+FAIL 05-keep/listsComeBack (high, 192.4s) no answer from the phone in 170 s: script
+FAIL 05-keep/pictures (high, 55.8s) waited too long for the pictures
+FAIL 05-keep/fromBefore (high, 19.8s) t.page.url is not a function
+FAIL 08-updated/withItsOwnCopy (high, 45.4s) waited 30 s for () => window.epic?.openProject
+     {"asked the server for":[],"what happened":"it goes on"}
+FAIL 08-updated/withoutACopy (high, 33.2s) waited 30 s for () => window.epic?.openProject
+FAIL 08-updated/exporting (high, 33.1s) waited 30 s for () => window.epic?.openProject
+    ✗ code.mp4 imports as video: never finished
+    ✗ vp9.webm draws: {"mean":0,"sd":0,"cell":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}
+    ✗ fps1.mp4 draws: {"mean":0,"sd":0,"cell":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}
+    ✗ fps120.mp4 draws: {"mean":0,"sd":0,"cell":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}
+    ✗ odd.mp4 imports as video: never finished
+    ✗ one.mp4 imports as video: never finished
+    ✗ pic.jpg draws: {"mean":0,"sd":0,"cell":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}
+    ✗ alpha.png draws: {"mean":0,"sd":0,"cell":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}
+    ✗ pic.webp draws: {"mean":0,"sd":0,"cell":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}
+    ✗ anim.gif draws: {"mean":0,"sd":0,"cell":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}
+    ✗ big.jpg imports as image: never finished
+    ✗ tone.m4a imports as audio: never finished
+FAIL 10-import/everyKind (high, 460.8s)
+     {"importMs":{"hd.mp4":97,"code.mp4":12004,"rot.mp4":3845,"mute.mp4":265,"clip.mov":253,"clip.mkv":95,"vp9.webm":67,"fps1.mp4":753,"fps120.mp4":1506,"vfr.mp4":861,"odd.mp4":12003,"tiny.mp4":4525,"one.mp4":12003,"offset.mp4":3368,"surround.mp4":60,"longgop.mp4":205,"pic.jpg":74,"alpha.png":411,"pic.webp":84,"anim.gif":1399,"big.jpg":12004,"tone.mp3":5435,"tone.m4a":12009,"beat.wav":3577}}
+pass 10-import/hevcOrClearWords (high, 1.1s)
+pass 10-import/brokenFiles (high, 0.9s)
+     {"cut.mp4":38,"noise.mp4":45,"empty.mp4":29,"renamed.mp4":29,"bad.jpg":29}
+pass 10-import/noType (high, 30.6s)
+    ✗ no frame takes over 3 s: [[1,889,50],[4.9,501,51],[5.2,110,51],[6.5,16294,50],[9,123,51]]
+FAIL 10-import/damagedMiddle (high, 33.9s)
+     {"at,ms,spread":[[1,889,50],[4.9,501,51],[5.2,110,51],[6.5,16294,50],[9,123,51]]}
+skip 10-import/manyPhotos (high, 131.8s) looking into the engine: not on a virtual phone
+pass 20-edit/splitDeleteUndo (high, 34.1s)
+pass 20-edit/moveDuplicateReorder (high, 1.0s)
+pass 20-edit/trims (high, 15.7s)
+pass 20-edit/failedSplitKeepsHistory (high, 1.3s)
+pass 20-edit/importSurvivesRedo (high, 14.5s)
+pass 20-edit/undoStepsPerGesture (high, 1.0s)
+pass 20-edit/playheadAfterShorter (high, 0.9s)
+pass 20-edit/deleteFileInUse (high, 100.9s)
+pass 20-edit/emptyProject (high, 17.2s)
+pass 20-edit/editCostOnBigProject (high, 1.8s)
+     {"msPerEdit":{"median":1,"worst":2}}
