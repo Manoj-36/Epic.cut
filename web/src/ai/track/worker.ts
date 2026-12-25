@@ -21,7 +21,7 @@ import { Cutout } from './lib/cutout.js';
 import { Close, type Stretch, type View, Reader, plan } from './reader.ts';
 import { PointTracker, betterSpot, gripOf } from './point.ts';
 import { followThing, frameTaps, shapeOf } from './thing.ts';
-import { type Hand as Grip, type Hold, between, calm, freeEnd, gripped, gripsAt, guide, handAt, heldBy, heldEnd, holdOf, look, place as exact, rim, spotsOf, stickAt, tipAt, withEnd } from './stick.ts';
+import { type Hand as Grip, type Hold, between, calm, filled, freeEnd, gripped, gripsAt, guide, handAt, heldBy, heldEnd, holdOf, look, pieces, place as exact, rim, spotsOf, stickAt, tipAt, withEnd } from './stick.ts';
 import { type Bar, type Lane, type Look, type Pic, type Strip, lane, strip } from './bar.ts';
 import { bodySpots, faceSpots, steady } from './spots.ts';
 import { HANDS, Ride, boneAt, boneOf, skin } from './ride.ts';
@@ -117,14 +117,14 @@ const track = async (m: Extract<ToTrack, { type: 'track' }>): Promise<{ found: F
   // `start` finds it in the first picture, `rimOf` says where the marked end is there. `strong`: with the better body model.
   const thin = async (q: { i: number; box: Box }, end: number, start: (p: Pic, k: number) => Bar | null, rimOf: (b: Bar, last: boolean, k: number) => [number, number] | undefined, strong: boolean, l: (Spot | null)[], upper: (Spot | null)[], lower: (Spot | null)[], a: number): Promise<boolean> => {
     const pace = dt / m.effort.every, every = Math.max(m.effort.every, Math.round(0.1 / pace)), each = Math.max(m.effort.every, Math.round(1 / 15 / pace)), /* fifteen exact places a second, whatever is followed */ side = Math.min(long, 854), up = end >= q.i, n = Math.abs(end - q.i) + 1, no = (i: number) => (up ? q.i + i : q.i - i), use = (l: number[]) => new Reader(v, { t: s.t, use: [...l].sort((x, y) => x - y) }, side), steps = Array.from({ length: n }, (_, i) => i);
-    const pic = (p: Frame) => ({ w: p.width, h: p.height, d: p.data }), run = (r: Reader) => (up ? r.forward(q.i, end) : r.backward(end, q.i)); let first: Bar | null = null; const looks: Look[] = [];
+    const pic = (p: Frame) => ({ w: p.width, h: p.height, d: p.data }), run = (r: Reader) => (up ? r.forward(q.i, end) : r.backward(end, q.i)); let first: Bar | null = null; const looks: Look[] = [], short: { i: number; p: ReturnType<typeof pieces> }[] = [];
     const r1 = use(steps.filter((i) => i % every === 0 || i === n - 1).map(no));
     const body = await wristTool(strong, m.id).catch(() => null), hands = new Map<number, Grip[]>(); let owner = false;
     for await (const p of run(r1)) {
       if (!first) { first = start(pic(p), r1.k); if (!first) return false; looks.push({ i: p.i, bars: [first] }); total += Math.ceil(n / every); } else looks.push(look(pic(p), first, p.i));
-      const f = first, y = !body ? null : p.i === q.i ? await whose(body, p, (y) => Math.min(...handsOf(y).map((h) => handAt(f, h)))) : owner ? await body.next(p, { dt: every * pace, smooth: false }) : null; if (y) { owner = true; hands.set(p.i, handsOf(y)); } tick();
+      const f = first, y = !body ? null : p.i === q.i ? await whose(body, p, (y) => Math.min(...handsOf(y).map((h) => handAt(f, h)))) : owner ? await body.next(p, { dt: every * pace, smooth: false }) : null; if (y) { owner = true; const h = handsOf(y); hands.set(p.i, h); short.push({ i: p.i, p: pieces(pic(p), h) }); } tick();
     }
-    if (!first) return false; const g = guide(first, looks.map((x) => gripped(x, hands.get(x.i) ?? [])), r1.w, pace), got: (Bar | null)[] = new Array(n).fill(null), near = steps.filter((i) => i % each === 0 || i === n - 1); total -= Math.ceil(n / m.effort.every) - near.length;
+    if (!first) return false; const g = filled(first, guide(first, looks.map((x) => gripped(x, hands.get(x.i) ?? [])), r1.w, pace), short, pace), got: (Bar | null)[] = new Array(n).fill(null), near = steps.filter((i) => i % each === 0 || i === n - 1); total -= Math.ceil(n / m.effort.every) - near.length;
     // The end near the hand that holds it is looked for beyond the arm.
     const held = heldBy(looks.flatMap(({ i }) => { const b = g(i)?.at, h = hands.get(i); return b && h ? [{ b, h }] : []; })), strips: ({ s: Strip; hold: Hold | null } | null)[] = [], free: (Lane | null)[][] = [[], []];
     for await (const p of run(use(near.map(no)))) {

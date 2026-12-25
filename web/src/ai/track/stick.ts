@@ -75,6 +75,35 @@ export const heldBy = (l: { b: Bar; h: Hand[] }[]): 0 | 1 | null => {
 };
 /** How well each line of a look lies in a hand: 1 in it, 0 too far for that. */
 export const gripped = (l: Look, h: Hand[]): Look => (h.length ? { ...l, grip: l.bars.map((b) => Math.max(0, Math.min(1, 1.5 - Math.min(...h.map((x) => handAt(b, x)))))) } : l);
+/** Short pieces of a line that run down from a hand: grass or a leg often leaves no more of it than that, too little to be told from the ground without the hand. */
+export const pieces = (p: Pic, hands: Hand[]): { b: Bar; h: Hand }[] => hands.flatMap((h) => {
+  const r = h.size, X = Math.max(0, Math.round(h.x - r * 0.5)), Y = Math.max(0, Math.round(h.y - r * 0.4)), W = Math.min(p.w, Math.round(h.x + r * 0.5)) - X, H = Math.min(p.h, Math.round(h.y + r * 1.3)) - Y; if (W < 30 || H < 30) return [];
+  const d = new Uint8ClampedArray(W * H * 4); for (let y = 0; y < H; y++) for (let i = 0, a = ((y + Y) * p.w + X) * 4, b = y * W * 4; i < W * 4; i++) d[b + i] = p.d[a + i];
+  return once([3, 4, 6].flatMap((thick) => bars({ w: W, h: H, d }, { thick, long: Math.max(30, r * 0.25), most: 30 }))).map((b) => ({ ...b, x0: b.x0 + X, y0: b.y0 + Y, x1: b.x1 + X, y1: b.y1 + Y })).filter((b) => handAt(b, h) < 1.2).map((b) => ({ b, h }));
+});
+/** The ways through the stretches where `at` knows nothing: of the pieces in the hand those that stay in it alike from look to look, seen from the hand. A stretch with too little of it stays empty: there it is hidden. */
+export const filled = (first: Bar, at: (i: number) => { at: Bar; room: number } | null, l: { i: number; p: { b: Bar; h: Hand }[] }[], pace: number, o = { want: 0.08, tone: 0.0015, turn: 0.8, side: 1, come: 0.15, most: 0.45, slant: 0.1 }): ((i: number) => { at: Bar; room: number } | null) => {
+  const seen: { i: number; b: Bar }[] = [], all = [...l].sort((a, b) => a.i - b.i), down = first.y1 >= first.y0, turned = (b: Bar) => ((b.y1 >= b.y0) === down ? b : { ...b, x0: b.x1, y0: b.y1, x1: b.x0, y1: b.y0 }), angle = (b: Bar) => Math.atan2(b.y1 - b.y0, b.x1 - b.x0), diff = (a: number, b: number) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+  const known = all.flatMap((q) => at(q.i)?.at.mean ?? []), mean = [0, 1, 2].map((c) => (known.length ? median(known.filter((_, i) => i % 3 === c)) : first.mean[c])); // its colour as the clip shows it
+  const flush = (g: typeof all) => {
+    type At = { b: Bar | null; h: Hand | null; side: number; way: number; cost: number; from: number }; const ways: At[][] = []; let was: At[] = [{ b: null, h: null, side: 0, way: 0, cost: 0, from: -1 }];
+    for (const q of g) {
+      const now: At[] = [], gone = was.reduce((m, a, j) => (a.cost + (a.b ? o.come : 0) < was[m].cost + (was[m].b ? o.come : 0) ? j : m), 0); now.push({ b: null, h: null, side: 0, way: 0, cost: was[gone].cost + (was[gone].b ? o.come : 0), from: gone });
+      for (const { b: raw, h } of q.p) {
+        const b = turned(raw), L = len(b), side = ((h.y - b.y0) * (b.x1 - b.x0) - (h.x - b.x0) * (b.y1 - b.y0)) / L / h.size, way = angle(b); let best = Infinity, from = 0;
+        for (const [j, a] of was.entries()) { const c = a.cost + (a.b ? o.turn * Math.max(0, diff(way, a.way) - 0.04) + o.side * Math.abs(side - a.side) + 0.5 * Math.max(0, Math.hypot(h.x - a.h!.x, h.y - a.h!.y) / h.size - 0.15) : o.come); if (c < best) { best = c; from = j; } }
+        now.push({ b, h, side, way, from, cost: best + o.want - Math.min(o.most, b.score / h.size) + o.tone * Math.hypot(...b.mean.map((c, k) => c - mean[k])) + o.slant * Math.max(0, diff(way, Math.PI / 2 * (down ? 1 : -1)) - 0.35) });
+      }
+      ways.push(now); was = now;
+    }
+    let k = was.reduce((m, a, j) => (a.cost < was[m].cost ? j : m), 0); for (let n = ways.length - 1; n >= 0; n--) { const a = ways[n][k]; if (a.b) seen.push({ i: g[n].i, b: a.b }); k = a.from; }
+  };
+  let run: typeof all = []; for (const q of all) if (at(q.i)) { if (run.length) flush(run); run = []; } else run.push(q); if (run.length) flush(run);
+  seen.sort((a, b) => a.i - b.i); return (i) => at(i) ?? (() => {
+    let a: (typeof seen)[0] | null = null, z: (typeof seen)[0] | null = null; for (const q of seen) { if (q.i <= i) a = q; if (q.i >= i && !z) z = q; } if (!a && !z) return null; const one = a ?? z!, two = z ?? a!; if (one === two) return Math.abs(one.i - i) * pace < 0.11 ? { at: one.b, room: one.i === i ? 6 : 12 } : null;
+    return (two.i - one.i) * pace > 0.45 ? null : { at: between(one.b, two.b, (i - one.i) / (two.i - one.i)), room: 10 };
+  })();
+};
 /** The hands at a picture between two that were looked at, at most `step` apart. */
 export const gripsAt = (m: Map<number, Hand[]>, i: number, step: number): Hand[] => {
   let a = i, b = i; while (a > i - step && !m.has(a)) a--; while (b < i + step && !m.has(b)) b++; const p = m.get(a), q = m.get(b); if (!p || !q || a === b) return p ?? q ?? []; const u = (i - a) / (b - a);
