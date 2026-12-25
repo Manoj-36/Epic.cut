@@ -26,7 +26,7 @@ const android = async () => {
     ws.onclose = () => { for (const [, bad] of wait.values()) bad(new Error('the page on the phone went away')); wait = new Map(); };
     await cdp('Page.enable'); await cdp('Runtime.enable');
   };
-  const launch = async () => { await adb('shell', 'input', 'keyevent', 'KEYCODE_HOME'); await sleep(2500); await adb('shell', 'am', 'force-stop', 'com.android.chrome'); await sleep(500); /* as a person does: leave it, then close it */ await adb('reverse', `tcp:${PORT}`, `tcp:${PORT}`); await adb('forward', 'tcp:9222', 'localabstract:chrome_devtools_remote'); await adb('shell', 'am', 'start', '-n', 'com.android.chrome/com.google.android.apps.chrome.Main', '-a', 'android.intent.action.VIEW', '-d', `http://127.0.0.1:${PORT}/__blank`); await sleep(2500); await connect(); };
+  const launch = async () => { if (!(await run('adb', ['get-state'], { timeout: 15000 }).catch(() => null))) { console.log('    the virtual phone itself was gone and is started again'); await run('bash', [new URL('./emu.sh', import.meta.url).pathname], { timeout: 400000 }); } await adb('shell', 'input', 'keyevent', 'KEYCODE_HOME'); await sleep(2500); await adb('shell', 'am', 'force-stop', 'com.android.chrome'); await sleep(500); /* as a person does: leave it, then close it */ await adb('reverse', `tcp:${PORT}`, `tcp:${PORT}`); await adb('forward', 'tcp:9222', 'localabstract:chrome_devtools_remote'); await adb('shell', 'am', 'start', '-n', 'com.android.chrome/com.google.android.apps.chrome.Main', '-a', 'android.intent.action.VIEW', '-d', `http://127.0.0.1:${PORT}/__blank`); await sleep(2500); await connect(); };
   await launch();
   const touch = (type, pts) => cdp('Input.dispatchTouchEvent', { type, touchPoints: pts });
   return {
@@ -61,11 +61,14 @@ const ios = async () => {
   };
 };
 
+/** In front of a worker when a test sets \`__watch\`: what the worker says, and small copies of the pictures it reads. */
+const SEE = `const B=new BroadcastChannel('epic-see');for(const k of['info','warn','error']){const o=console[k];console[k]=(...a)=>{B.postMessage(k+': '+a.map(String).join(' ').slice(0,400));o.apply(console,a)}}
+let n=0;const P=OffscreenCanvasRenderingContext2D.prototype,g=P.getImageData;P.getImageData=function(x,y,w,h,...r){const d=g.call(this,x,y,w,h,...r);if(w===h&&w>=256&&w<=1100&&n<10){n++;const s=256,q=new Uint8Array(s*s*3);for(let i=0;i<s;i++)for(let j=0;j<s;j++){const a=(((i*h/s)|0)*w+((j*w/s)|0))*4,b=(i*s+j)*3;q[b]=d.data[a];q[b+1]=d.data[a+1];q[b+2]=d.data[a+2]}B.postMessage({w,q})}return d};`;
 /** Loaded before the app: tells the front server about every error, and hands files to the app's own file fields. */
 export const PRE = `(()=>{const say=(s)=>{try{navigator.sendBeacon('/__err',String(s).slice(0,600))}catch{}};
 addEventListener('error',(e)=>say('page: '+(e.error&&e.error.stack?e.message+' '+e.error.stack:e.message||'could not load '+(e.target&&(e.target.src||e.target.href)))),true);addEventListener('unhandledrejection',(e)=>say('promise: '+(e.reason&&e.reason.stack?e.reason.message+' '+e.reason.stack:e.reason)));
 for(const k of['error','warn']){const o=console[k];console[k]=(...a)=>{say(k+': '+a.map((x)=>x&&x.stack?x.message+' '+x.stack:typeof x==='object'?JSON.stringify(x):x).join(' '));o.apply(console,a)}}
-const W=Worker;globalThis.Worker=class extends W{constructor(u,o){super(u,o);this.addEventListener('error',(e)=>say('worker '+String(u).split('/').pop()+': '+(e.message||'could not start')))}};
+globalThis.__said=[];globalThis.__sights=[];new BroadcastChannel('epic-see').onmessage=(e)=>{if(typeof e.data==='string')__said.push(e.data);else __sights.push(e.data)};const PRE2=${JSON.stringify(SEE)};const W=Worker,urls=new Map();globalThis.Worker=class extends W{constructor(u,o){const at=new URL(u,document.baseURI);if(at.protocol!=='blob:'&&(o||{}).type==='module'&&globalThis.__watch){at.searchParams.set('entry','1');const real=at.href;if(!urls.has(real)){const p=URL.createObjectURL(new Blob([PRE2],{type:'text/javascript'}));urls.set(real,URL.createObjectURL(new Blob(['import '+JSON.stringify(p)+';import '+JSON.stringify(real)+';'],{type:'text/javascript'})))}super(urls.get(real),o)}else super(u,o);this.addEventListener('error',(e)=>say('worker '+String(u).split('/').pop()+': '+(e.message||'could not start')))}};
 globalThis.__sound=[];globalThis.__long=[];globalThis.__count={};setInterval(()=>{fetch('/__beat',{method:'POST',keepalive:true}).catch(()=>{})},1000);const c=HTMLInputElement.prototype.click;HTMLInputElement.prototype.click=function(){if(this.type==='file'&&globalThis.__choose){globalThis.__chooser=this;return}return c.call(this)};})();`;
 
 const TYPES = { mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', mkv: 'video/x-matroska', wav: 'audio/wav', mp3: 'audio/mpeg', m4a: 'audio/mp4', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif' };
@@ -87,7 +90,8 @@ export const pageOf = async (front, Skip) => {
     screenshot: ({ path: f }) => p.picture(f), workers: () => later('looking into the workers'), setViewport: () => later('another screen size'), createCDPSession: () => later('browser internals'), focus: (s) => p.eval(code((q) => document.querySelector(q).focus(), [s]), CALL),
     keyboard: { type: (s) => p.type(s), press: (k) => (['Enter', 'Escape', 'Backspace'].includes(k) ? p.key(k) : later(`the ${k} key`)), down: () => later('held keys'), up: () => later('held keys') },
     mouse: { move: () => later('a mouse'), down: () => later('a mouse'), up: () => later('a mouse'), wheel: () => later('a mouse') },
-    async waitForFileChooser({ timeout = 20000 } = {}) {
+    waitForFileChooser(o) { const c = this.chooser(o); c.catch(() => {}); return c; }, // who asks for it may stop before it comes
+    async chooser({ timeout = 20000 } = {}) {
       await this.evaluate(() => { globalThis.__choose = true; globalThis.__chooser = null; }); await this.waitForFunction(() => !!globalThis.__chooser, { timeout });
       return { accept: (fs) => this.evaluate(async (names, types) => { const d = new DataTransfer(), i = globalThis.__chooser; for (const n of names) { const b = await (await fetch(`/__media/${n}`)).blob(); d.items.add(new File([b], n, { type: types[n.split('.').pop()] ?? '' })); } globalThis.__choose = false; i.files = d.files; i.dispatchEvent(new Event('change', { bubbles: true })); }, fs.map((f) => path.basename(f)), TYPES) };
     },

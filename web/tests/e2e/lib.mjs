@@ -86,7 +86,7 @@ const startFront = (target) => new Promise((ok) => {
       if (q.url === '/__beat') { front.beats.push(Date.now()); r.writeHead(204).end(); return; }
       if (q.url === '/__long') { r.writeHead(200, { 'content-type': 'text/html' }).end(`<!doctype html><meta name=viewport content="width=device-width"><script src="/__pre.js"></script><title>-</title><div id=b style="height:300px;overflow:auto">${'<p>line</p>'.repeat(200)}</div>${'<p>more</p>'.repeat(200)}`); return; }
       if (q.url === '/__blank') { r.writeHead(200, { 'content-type': 'text/html' }).end('<!doctype html><meta name=viewport content="width=device-width"><title>-</title>'); return; }
-      if (q.url === '/__pre.js') { r.writeHead(200, { 'content-type': 'text/javascript' }).end(phones.PRE); return; }
+      if (q.url === '/__pre.js') { r.writeHead(200, { 'content-type': 'text/javascript' }).end(`globalThis.__watch=${!!process.env.EPIC_WATCH};${phones.PRE}`); return; }
     }
     if (q.url.startsWith('/__media/')) { const f = path.join(MEDIA, path.normalize(decodeURIComponent(q.url.slice(9))).replace(/^(\.\.[/\\])+/, '')); if (!fs.existsSync(f)) { r.writeHead(404).end(); return; } r.writeHead(200, { 'access-control-allow-origin': '*', 'content-type': typeOf(f) || 'application/octet-stream', 'content-length': fs.statSync(f).size }); fs.createReadStream(f).pipe(r); return; }
     front.log.push(q.url); if (front.block?.test(q.url)) { r.writeHead(404).end(); return; }
@@ -211,21 +211,20 @@ export const open = async (env, { path: at = '', editor = true, before, ctx: sam
 
 /** Finds and presses things the way a person would, by role and accessible name. */
 const ui = (page, d, finger) => {
-  const NAME = `(e)=>{const l=e.getAttribute('aria-labelledby');const lab=e.labels&&e.labels[0];return (e.getAttribute('aria-label')||(l&&document.getElementById(l)?.textContent)||(lab&&lab.textContent)||e.textContent||e.title||e.placeholder||'').trim().replace(/\\s+/g,' ')}`;
   const ROLES = { button: 'button,[role=button],[role=tab],[role=menuitem],a[href]', tab: '[role=tab]', slider: 'input[type=range],[role=slider]', textbox: 'input:not([type]),input[type=text],textarea,[contenteditable=true]', switch: 'input[type=checkbox],[role=switch]', any: '*' };
-  const box = (re, role = 'button', nth = 0) => page.evaluate((src, flags, sel, nm, n) => {
-    const name = eval(nm), r = new RegExp(src, flags);
+  const box = (re, role = 'button', nth = 0) => page.evaluate((src, flags, sel, n) => {
+    const name = (e) => { const l=e.getAttribute('aria-labelledby'),lab=e.labels&&e.labels[0];return (e.getAttribute('aria-label')||(l&&document.getElementById(l)?.textContent)||(lab&&lab.textContent)||e.textContent||e.title||e.placeholder||'').trim().replace(/\s+/g,' '); }, r = new RegExp(src, flags);
     const hits = [...document.querySelectorAll(sel)].filter((e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && getComputedStyle(e).visibility !== 'hidden' && r.test(name(e)); });
     const e = hits[n]; if (!e) return null;
     e.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     const b = e.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2, top = document.elementFromPoint(x, y);
     return { x, y, w: b.width, h: b.height, left: b.x, top: b.y, name: name(e), disabled: !!e.disabled || e.getAttribute('aria-disabled') === 'true', covered: !(top && (e.contains(top) || top.contains(e))), by: top ? `${top.tagName}.${top.className?.baseVal ?? top.className}`.slice(0, 60) : 'nothing', count: hits.length };
-  }, re.source, re.flags, ROLES[role] ?? role, NAME, nth);
+  }, re.source, re.flags, ROLES[role] ?? role, nth);
   const need = async (re, role, nth) => { const b = await box(re, role, nth); if (!b) fail(`no ${role ?? 'button'} named ${re} on this screen yet`); return b; };
   const tap = (x, y) => finger ? finger(x, y) : (d.touch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
   return {
     box, need, tap,
-    names: (role = 'button') => page.evaluate((s, nm) => { const name = eval(nm); return [...document.querySelectorAll(s)].filter((e) => e.getBoundingClientRect().width > 0).map(name); }, ROLES[role] ?? role, NAME),
+    names: (role = 'button') => page.evaluate((s) => { const name = (e) => { const l=e.getAttribute('aria-labelledby'),lab=e.labels&&e.labels[0];return (e.getAttribute('aria-label')||(l&&document.getElementById(l)?.textContent)||(lab&&lab.textContent)||e.textContent||e.title||e.placeholder||'').trim().replace(/\s+/g,' '); }; return [...document.querySelectorAll(s)].filter((e) => e.getBoundingClientRect().width > 0).map(name); }, ROLES[role] ?? role),
     /** On a phone a tool that is not in the bottom bar is looked for in More, as a person would. */
     press: async (re, role = 'button', nth = 0) => {
       if (d.touch && role === 'button') { const r = [re.source, re.flags]; if (await page.evaluate(([q, f]) => { const e = [...document.querySelectorAll('.dock-row button')].find((x) => new RegExp(q, f).test(x.innerText.trim())); if (!e) return 0; const g = e.getBoundingClientRect(), w = e.parentElement.getBoundingClientRect(); if (g.left >= w.left && g.right <= w.right) return 0; e.scrollIntoView({ inline: 'center', block: 'nearest' }); return 1; }, r)) await sleep(80); }
