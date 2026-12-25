@@ -61,7 +61,7 @@ const tint = (a: number[], b: number[]) => { const p = a[0] + a[1] + a[2] + 30, 
 const median = (l: number[]) => { const s = [...l].sort((a, b) => a - b); return s[s.length >> 1]; };
 /** Grass and shade cut a piece off an end for a picture or two, or a shadow turns the line. Each end keeps to what the pictures around it say: along the thing always, to the side only when it is far off. The first picture is the one that was marked: it stays as it is. */
 export const calm = (l: (Bar | null)[], r: number): (Bar | null)[] => l.map((b, i) => {
-  if (!b) return b; const L = len(b), ux = (b.x1 - b.x0) / L, uy = (b.y1 - b.y0) / L, near: Bar[] = [], m = Math.min(r, i); for (let k = i - m; k <= Math.min(l.length - 1, i + m); k++) { const q = l[k]; if (q) near.push(along(b, q)); } if (near.length < 3) return b;
+  if (!b) return b; const L = len(b), ux = (b.x1 - b.x0) / L, uy = (b.y1 - b.y0) / L, near: Bar[] = [], m = Math.min(r, i); near.push(b); for (let k = 1; k <= m; k++) { const p = l[i - k], q = l[i + k]; if (p && q) near.push(along(b, p), along(b, q)); } if (near.length < 3) return b; // the same number before and after: at the rim of a stretch, one side alone would pull a moving thing along
   const end = (x: number, y: number, at: (q: Bar) => [number, number]): [number, number] => { const k = median(near.map((q) => (at(q)[0] - x) * ux + (at(q)[1] - y) * uy)), s = median(near.map((q) => (at(q)[1] - y) * ux - (at(q)[0] - x) * uy)), g = Math.abs(s) > 6 ? s : 0; return [x + ux * k - uy * g, y + uy * k + ux * g]; };
   const [x0, y0] = end(b.x0, b.y0, (q) => [q.x0, q.y0]), [x1, y1] = end(b.x1, b.y1, (q) => [q.x1, q.y1]); return { ...b, x0, y0, x1, y1 };
 });
