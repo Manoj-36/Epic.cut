@@ -28,6 +28,9 @@ export const CREDITS: { title: string; items: Credit[] }[] = [
     { name: 'Tesseract core', by: 'Tesseract.js', use: 'Texts in a video', licence: APACHE, packs: ['tesseract.js-core'] },
     { name: 'SCOWL word list', by: 'Kevin Atkinson', use: 'Spelling in English', licence: 'its own free licence' },
   ] },
+  { title: 'Pictures', items: [
+    { name: 'Photos of the effects and transitions', by: 'photographers of Wikimedia Commons', use: 'Pictures in the pickers, cut out and set on plain grounds', licence: 'CC0 1.0' },
+  ] },
   { title: 'Fonts', items: [
     { name: 'Permanent Marker', by: 'Font Diner', use: 'Text', licence: APACHE, packs: ['@fontsource/permanent-marker'] },
     { name: 'Special Elite, Rock Salt', by: 'Astigmatic, Sideshow', use: 'Text', licence: APACHE },

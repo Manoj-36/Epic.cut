@@ -1,0 +1,47 @@
+// Draws the picker pictures of the effects and transitions (previews/effect/ID.webp, previews/transition/ID.webp, 240 by 240) with the app's own engine.
+// From web/, with the development server running:
+//   EPIC_MEDIA=folder-of-shots node tools/tiles.mjs [--only=aura,crowd | --kind=effect] [--part=1/2] [--url=http://127.0.0.1:5190/]
+// The shots are not in git: previews/sources.json says which photos they are and where they come from. NAME.jpg (or .mp4) is the
+// picture, NAME.cells its outline (512 by 512, one byte each; with NAME.path.json beside it the outline moves along that path),
+// NAME.face.json where eyes and face or hands are. What is drawn on which shot, how strongly and at which moment `t`: tools/tiles.json.
+// `by`: go there in steps of so many seconds, for effects that keep copies of earlier moments. `sharp`: more contrast in the small picture.
+import fs from 'node:fs';
+import path from 'node:path';
+import { MEDIA, open, start } from '../tests/e2e/lib.mjs';
+import { imp, project, put } from '../tests/e2e/build.mjs';
+import { packCells, packMatte } from '../src/engine/matte.ts';
+import { LIKES_CUT, needOf } from '../src/core/wear.ts';
+
+const arg = (k, d) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
+const S = 240, OUT = 'previews', MOST = 11 * 1024, only = arg('only', '').split(',').filter(Boolean), kind = arg('kind', ''), [part, of] = arg('part', '1/1').split('/').map(Number);
+/** [kind, id, shot, settings] and for a transition [kind, id, first shot, next shot, settings]. */
+const all = JSON.parse(fs.readFileSync(new URL('./tiles.json', import.meta.url), 'utf8')).filter(([k, id]) => (!only.length || only.includes(id)) && (!kind || k === kind)), n = Math.ceil(all.length / of), jobs = all.slice((part - 1) * n, part * n);
+const env = await start({ url: arg('url', 'http://127.0.0.1:5190/'), device: 'high' }), t = await open(env), shots = new Map(), at = (f) => path.join(MEDIA, f);
+await t.ev(() => epic.player.resize(100, 100));
+const shot = async (name) => {
+  if (shots.has(name)) return shots.get(name);
+  const [asset] = await imp(t, fs.existsSync(at(`${name}.mp4`)) ? `${name}.mp4` : `${name}.jpg`), s = { asset };
+  if (fs.existsSync(at(`${name}.cells`))) {
+    const bytes = packCells(new Uint8Array(fs.readFileSync(at(`${name}.cells`))), 512, 512), way = fs.existsSync(at(`${name}.path.json`)) ? JSON.parse(fs.readFileSync(at(`${name}.path.json`), 'utf8')) : [[0, 0, 0, asset.width, asset.height]];
+    const pack = Buffer.from(await packMatte(asset.width, asset.height, way.map(([t, ...rect]) => ({ t, rect, w: 512, h: 512, bytes }))).arrayBuffer()).toString('base64');
+    s.matte = await t.ev(async (b) => (await import('/src/ui/store.ts')).addExtra('matte', new File([Uint8Array.from(atob(b), (c) => c.charCodeAt(0))], 'true')), pack);
+  }
+  if (fs.existsSync(at(`${name}.face.json`))) s.worn = JSON.parse(fs.readFileSync(at(`${name}.face.json`), 'utf8'));
+  shots.set(name, s); return s;
+};
+for (const [k, id, a, ...rest] of jobs) {
+  const o = rest.at(-1) && typeof rest.at(-1) === 'object' ? rest.at(-1) : {}, { t: when, sharp, by, ...set } = o, one = await shot(a), two = k === 'transition' ? await shot(rest[0]) : null;
+  const p = project([one.asset, ...(two && two !== one ? [two.asset] : [])], 720, 720), long = one.asset.kind === 'video' ? {} : { dur: 6 };
+  const c = put(p, one.asset, { fit: 'cover', ...long, ...(two ? { dur: 3 } : { effect: id, effectAmount: 0.8, ...set }) });
+  if (!two && one.matte && (needOf(id) === 'cut' || LIKES_CUT.has(id))) { p.files = [one.matte]; c.matte = one.matte.id; }
+  if (!two && one.worn && needOf(id) && needOf(id) !== 'cut') c.worn = one.worn;
+  if (two) put(p, two.asset, { fit: 'cover', dur: 3, trans: { id, dur: 1, ...set } });
+  const got = await t.ev(async (p, at, s, most, sharp, by) => {
+    epic.load(p); await T.flush(); if (by) for (let x = 0; x < at; x += by) await T.pixels(Math.ceil(x * p.fps - 0.01) / p.fps, s, s); const d = await T.pixels(at, s * 3, s * 3), c = new OffscreenCanvas(s * 3, s * 3), o = new OffscreenCanvas(s, s), x = o.getContext('2d');
+    c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(d.buffer ?? d), s * 3, s * 3), 0, 0); x.imageSmoothingQuality = 'high'; if (sharp) x.filter = `contrast(${sharp})`; x.drawImage(c, 0, 0, s, s);
+    let b; for (let q = 0.86; q > 0.2; q -= 0.06) { b = await o.convertToBlob({ type: 'image/webp', quality: q }); if (b.size <= most) break; }
+    const u = new Uint8Array(await b.arrayBuffer()); let r = ''; for (let i = 0; i < u.length; i += 8192) r += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(r);
+  }, p, when ?? (two ? 3 : 1.3), S, MOST, sharp, by);
+  fs.mkdirSync(`${OUT}/${k}`, { recursive: true }); fs.writeFileSync(`${OUT}/${k}/${id}.webp`, Buffer.from(got, 'base64')); console.log(k, id, Math.round(got.length * 0.075) / 100, 'KB');
+}
+const q = await t.probe(); console.log(jobs.length, 'tiles, WebGL errors:', q.glErrors.length, t.errors.filter((e) => !/WebSocket/.test(e)).slice(0, 2).join('\n')); await env.stop();
