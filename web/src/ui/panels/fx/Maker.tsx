@@ -13,6 +13,7 @@ import { closeMaker, goAway, layOut, rename, stopMaking, studyAsset, studyFile, 
 import { usePreview } from './preview.ts';
 import { saveTemplate } from './saved.ts';
 import '../fx.css';
+import { here } from '../../home/where.ts';
 
 export { many };
 const nameOf = (id: string) => TRANSITIONS.find((t) => t.id === id)?.name ?? id, fxName = (id: string) => EFFECTS.find((t) => t.id === id)?.name ?? id;
@@ -73,7 +74,7 @@ const useLeft = (at: number, on: boolean) => { const from = useRef(0); if (!on) 
 export const Maker = ({ found }: { found?: ReactNode }) => {
   const m = useMake(), [link, setLink] = useState(''), videos = useStore((s) => (s.view === 'editor' ? s.project.assets : null))?.filter((a) => a.kind === 'video') ?? [];
   const soon = useLeft(m.step === 'work' ? m.at : 0, m.step === 'work' && m.how === 'study');
-  const keep = (t: Template) => { const r = saveTemplate(t); if (!r.kept) toast('This browser will not keep the template after the page closes. Save it as a file too.'); return r.t; };
+  const keep = (t: Template) => { const r = saveTemplate(t); if (!r.kept) toast(`This ${here()} will not keep the template after Epic Cut closes. Save it as a file too.`); return r.t; };
   if (m.step === 'work') return (
     <div className="fx-work" role="status"><p>{m.how === 'fetch' ? 'Reading the video from' : 'Studying'} <b>{m.name}</b></p><i className="fx-line"><i style={{ width: `${Math.max(3, m.at * 100)}%` }} /></i>
       {m.how === 'study' && <p className="fx-small">{m.at < 0.6 ? 'Looking at every frame' : m.at < 0.9 ? 'Working out the edit' : 'Almost there'}. {soon ? `${soon}.` : 'This happens on your device.'}</p>}<Btn onClick={stopMaking}>Stop</Btn></div>

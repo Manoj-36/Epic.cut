@@ -14,6 +14,7 @@ import { Stops } from './Stops.tsx';
 import { isApple } from './offline.ts';
 import { canShare, saveFile, shareFile } from './save.ts';
 import { sizeText } from './storage.ts';
+import { here, inShell } from './where.ts';
 
 type What = 'video' | 'sound' | 'picture';
 type Kind = 'avc' | 'hevc' | 'av1' | 'vp9';
@@ -113,15 +114,15 @@ export const ExportDialog = () => {
     job.current = j;
     try { const r = await j.done, file = await fileOf(r); setDone({ file, url: URL.createObjectURL(file), r }); if (!part) learnFrom(p, true); } catch (e) {
       const x = e as Error;
-      if (x.message !== 'cancelled') setError(/quota|storage is full/i.test(`${x.name} ${x.message}`) ? `There is not enough free space for this video. It needs about ${sizeText(bytes)}. Free up space or choose a smaller size.` : document.hidden || slept ? 'The export stopped because Epic Cut was not on screen. Keep it open until it is done.' : x.message);
+      if (x.message !== 'cancelled') setError(/quota|storage is full/i.test(`${x.name} ${x.message}`) ? `There is not enough free space for this video. It needs about ${sizeText(bytes)}. Free up space or choose a smaller size.` : !inShell() && (document.hidden || slept) ? 'The export stopped because Epic Cut was not on screen. Keep it open until it is done.' : x.message);
     } finally { sleep(); document.removeEventListener('visibilitychange', hid); job.current = null; setRun(null); }
   };
   // Started from the top bar: waits until it is known what this device can do, then goes.
   useEffect(() => { if (!go || !can) return; if (sizes.length && !can[`${kind}${height}`]) return; setGo(false); if (sizes.length) void start(); else setRun(null); }, [go, can, kind, height]); // eslint-disable-line
   useEffect(() => { startNow = () => { if (!run && !done && total > 0 && !(what === 'video' && can && !sizes.length)) void start(); }; return () => { startNow = null; }; });
   const cancel = () => { job.current?.cancel(); };
-  const save = async () => { if (!done) return; setSaving('Saving'); try { const how = await saveFile(done.file, done.file.name, (v) => setSaving(`Saving ${Math.round(v * 100)}%`)); setSaving(how === 'app' ? 'Saved' : how === 'viewer' ? 'Saved' : how === 'asked' ? 'Look in your downloads. Nothing there? Hold or right-click the video and choose Save.' : isApple() ? 'Saved to Files, in Downloads' : 'Saved to your downloads'); } catch (e) { setSaving(''); setError((e as Error).message); } };
-  const share = async () => { if (!done) return; try { if (await shareFile(done.file)) setSaving('Shared'); } catch { setError('This browser could not open the share sheet. Use Save instead.'); } };
+  const save = async () => { if (!done) return; setSaving('Saving'); try { const how = await saveFile(done.file, done.file.name, (v) => setSaving(`Saving ${Math.round(v * 100)}%`)); setSaving(how === 'app' ? (!inShell() ? 'Saved' : done.file.type.startsWith('audio') ? 'Saved to your music, in Epic Cut' : 'Saved to your gallery, in the album Epic Cut') : how === 'viewer' ? 'Saved' : how === 'asked' ? 'Look in your downloads. Nothing there? Hold or right-click the video and choose Save.' : isApple() ? 'Saved to Files, in Downloads' : 'Saved to your downloads'); } catch (e) { setSaving(''); setError((e as Error).message); } };
+  const share = async () => { if (!done) return; try { if (await shareFile(done.file)) setSaving('Shared'); } catch { setError(`This ${here()} could not open the share sheet. Use Save instead.`); } };
 
   useEffect(() => { const was = document.activeElement as HTMLElement | null; box.current?.focus(); const k = (e: KeyboardEvent) => { if (e.key === 'Escape' && !job.current) close(); }; addEventListener('keydown', k); return () => { removeEventListener('keydown', k); was?.focus?.(); }; }); // eslint-disable-line
   const eta = run && run.at > 0.02 ? ((run.now - run.began) / 1000) * (1 / run.at - 1) : 0, sharable = done && canShare(done.file), shareFirst = sharable && isApple();
@@ -152,8 +153,8 @@ export const ExportDialog = () => {
           <div className="xside">
             <div className="xbar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.floor(run.at * 100)}><i style={{ transform: `scaleX(${run.at})` }} /></div>
             <p className="xname">{run.at > 0.02 ? left(eta) : 'Getting ready'}</p>
-            <p className="xnote">{isApple() ? 'Keep Epic Cut open and on screen. iPhone stops the export if you switch apps or lock the phone.' : 'Keep this page open. You can use other windows meanwhile.'}</p>
-            {slept && <p className="xerr">Epic Cut was in the background for a moment. If the number stands still, stop and start again.</p>}
+            <p className="xnote">{isApple() ? 'Keep Epic Cut open and on screen. iPhone stops the export if you switch apps or lock the phone.' : inShell() ? 'You can use other apps meanwhile. Do not close Epic Cut in the list of recent apps.' : 'Keep this page open. You can use other windows meanwhile.'}</p>
+            {slept && !inShell() && <p className="xerr">Epic Cut was in the background for a moment. If the number stands still, stop and start again.</p>}
             <div className="xgo"><Btn kind="ghost" onClick={cancel}>Stop</Btn></div>
           </div>
         ) : (
@@ -164,7 +165,7 @@ export const ExportDialog = () => {
                 <Stops label="Frame rate" note={RATE_HINT[fps] ?? ''} items={(fine.fps.length ? fine.fps : [fps]).map((v) => ({ v, name: String(v) }))} value={fps} onChange={setFps} />
                 <Stops label="Bitrate (Mbps)" note={`Recommended for this video (${good})`} items={(fine.mbps.length ? fine.mbps : [good]).map((v) => ({ v, name: String(v) }))} value={bits} onChange={(v) => setMbps(v === good ? undefined : v)} />
               </>}
-              <p className="xsize">{total <= 0 ? 'Add a clip first.' : what === 'video' && can && !kinds.length ? 'This browser cannot make videos. Try Chrome, Edge or Safari.' : what === 'picture' ? `A picture of ${w} by ${h}` : <>Estimated file size: {sizeText(bytes)}</>}</p>
+              <p className="xsize">{total <= 0 ? 'Add a clip first.' : what === 'video' && can && !kinds.length ? inShell() ? 'This phone cannot make videos yet. Update "Android System WebView" in the Play Store, then try again.' : 'This browser cannot make videos. Try Chrome, Edge or Safari.' : what === 'picture' ? `A picture of ${w} by ${h}` : <>Estimated file size: {sizeText(bytes)}</>}</p>
               <div className="xmore"><h3>More settings</h3>
                 <div className="xrow"><h4>Save as</h4><Chips items={[{ id: 'video', name: 'Video' }, { id: 'sound', name: 'Sound only' }, { id: 'picture', name: 'This frame' }]} value={what} onChange={(v) => { setWhat(v as What); setError(''); }} /></div>
                 {what === 'video' && <><div className="xrow"><h4>File type</h4><Chips items={kinds} value={kind} onChange={(v) => setKind(v as Kind)} /></div><p className="xnote">{KINDS.find((k) => k.id === kind)!.hint}</p></>}

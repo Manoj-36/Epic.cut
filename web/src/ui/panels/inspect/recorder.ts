@@ -1,6 +1,7 @@
 // Records the microphone while the timeline plays, then lays the take where recording began.
 import { type Asset, clamp, findClip } from '../../../core/model.ts';
 import { addAssets, edit, importFiles, player, settle, toast } from '../../store.ts';
+import { inShell } from '../../home/where.ts';
 
 export type RecState = { step: 'idle' } | { step: 'asking' } | { step: 'count'; n: number } | { step: 'on'; since: number; from: number } | { step: 'saving' };
 let state: RecState = { step: 'idle' };
@@ -26,13 +27,13 @@ const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export const startTake = async (o: { hear: boolean; clean: boolean }) => {
   if (state.step !== 'idle') return;
-  if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') { toast('This browser cannot record. Open Epic Cut over a secure address in Safari or Chrome.', { bad: true }); return; }
+  if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') { toast(inShell() ? 'This phone cannot record.' : 'This browser cannot record. Open Epic Cut over a secure address in Safari or Chrome.', { bad: true }); return; }
   stopped = false; player.pause(); const c = player.unlock();
   put({ step: 'asking' });
   try {
     session('play-and-record');
     stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: o.clean, noiseSuppression: o.clean, autoGainControl: o.clean } });
-  } catch (e) { close(); put({ step: 'idle' }); toast(WHY[(e as Error).name] ?? 'The microphone could not be opened.', { bad: true }); return; }
+  } catch (e) { close(); put({ step: 'idle' }); toast(inShell() && (e as Error).name === 'NotAllowedError' ? 'The microphone is blocked. Allow it for Epic Cut in the settings of your phone, then try again.' : WHY[(e as Error).name] ?? 'The microphone could not be opened.', { bad: true }); return; }
   tap = c.createMediaStreamSource(stream); meter = c.createAnalyser(); meter.fftSize = 1024; tap.connect(meter);
   for (let n = 3; n > 0; n--) { put({ step: 'count', n }); await pause(800); if (stopped) { close(); put({ step: 'idle' }); return; } }
 

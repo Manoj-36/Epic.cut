@@ -3,12 +3,12 @@
 // line and this file puts the usual browser functions on it, so nothing else in Epic Cut knows about phones.
 // Anywhere else than in the app this file does nothing. Words on the line: see android/src/app/epiccut/Bridge.java.
 import { learnFrom } from '../panels/fx/lessons.ts';
-import { get, player, set, toast } from '../store.ts';
+import { get, importFiles, player, set, toast } from '../store.ts';
 import { nativeSave } from './save.ts';
+import { createProject, getShelf } from './storage.ts';
+import { HOME, inShell } from './where.ts';
 
-const HOME = 'https://appassets.androidplatform.net', HELLO = 'epic-cut-shell-1';
-/** Only in the app, and only the main page: the frame that reads links must not reach the phone. */
-export const inShell = () => typeof location !== 'undefined' && location.origin === HOME && self === top;
+const HELLO = 'epic-cut-shell-1';
 
 let line: MessagePort | null = null, count = 0, last: File | null = null;
 const open = new Map<string, { ok(v: string): void; no(e: Error): void }>();
@@ -17,7 +17,7 @@ const ask = (word: string, rest = '') => new Promise<string>((ok, no) => { if (!
 const heard = (e: MessageEvent) => {
   const s = String(e.data), a = s.indexOf('|'), b = s.indexOf('|', a + 1); if (b < 0) return;
   const id = s.slice(0, a), word = s.slice(a + 1, b), rest = s.slice(b + 1);
-  if (id === '0') { if (word === 'back') void back(); return; }
+  if (id === '0') { if (word === 'back') void back(); else if (word === 'shared') void takeShared(); return; }
   const o = open.get(id); open.delete(id); if (word === 'ok') o?.ok(rest); else o?.no(new Error(rest));
 };
 
@@ -44,6 +44,20 @@ export const back = async () => {
   } finally { going = false; }
 };
 
+/** Files another app shared to Epic Cut: into the project that is open, or a new one. */
+const takeShared = async () => {
+  try {
+    const list = JSON.parse(await ask('shared')) as { at: string; name: string; type: string }[]; if (!list.length) return;
+    while (!getShelf().ready || getShelf().opening) await wait(100); // the last project may still be opening
+    toast(list.length > 1 ? `Getting ${list.length} files` : 'Getting your file');
+    const files: File[] = [];
+    // One after the other: several long videos at once would be too much for a small phone.
+    for (const f of list) try { const r = await fetch(`./${f.at}`); if (!r.ok) throw new Error(String(r.status)); files.push(new File([await r.blob()], f.name, { type: f.type })); } catch { toast(`${f.name} could not be opened. Save it to this phone first, then add it here.`, { bad: true }); }
+    if (!files.length) return;
+    if (get().view === 'editor') { const n = (await importFiles(files)).length; if (n) toast(n > 1 ? `${n} files are in your media now.` : 'It is in your media now.'); } else await createProject('auto', files);
+  } catch (e) { console.warn('shared files', e); }
+};
+
 /** Puts the phone's functions where the page looks for them. */
 const install = () => {
   let name = '', size = 0;
@@ -64,5 +78,5 @@ if (inShell()) addEventListener('message', (e) => {
   if (e.data !== HELLO || !e.ports[0] || (e.source && e.source !== window)) return;
   e.stopImmediatePropagation();
   for (const o of open.values()) o.no(new Error('The app was started anew.')); open.clear();
-  line?.close(); line = e.ports[0]; line.onmessage = heard; install();
+  line?.close(); line = e.ports[0]; line.onmessage = heard; install(); void takeShared();
 });
