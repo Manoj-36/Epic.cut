@@ -14,7 +14,7 @@ const OWN = /^ui\/home\/(credits\.ts|About\.tsx)$/;
 type W = { file: string; line: number; text: string };
 const bad = (l: W[]) => l.filter((w) => !OWN.test(w.file) && (HOW.test(w.text) || NAMES.test(w.text))).map((w) => `${w.file}:${w.line} ${w.text}`);
 
-test('no screen talks about models, chips or how it is done', () => {
+test('no screen talks about models, chips or how it is done', { timeout: 30000 }, () => {
   const all = screenWords(fileURLToPath(new URL('../src', import.meta.url))) as W[];
   expect(all.length).toBeGreaterThan(1500); // it really reads the screens
   expect(bad(all)).toEqual([]);

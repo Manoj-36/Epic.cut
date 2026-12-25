@@ -4,13 +4,13 @@ import fs from 'node:fs';
 import { standIn } from './31-cut-points.mjs';
 import os from 'node:os';
 import path from 'node:path';
-import { imp, load, model, project, put, text } from '../build.mjs';
+import { imp, load, model, project, put, text, tool } from '../build.mjs';
 import { skip, sleep } from '../lib.mjs';
 const web = path.resolve(import.meta.dirname, '../../..'), HOME = '/models/speech/', phone = (t) => t.d.w <= 860;
 
 /** The clips as numbers, to compare before and after. */
 const look = (t) => t.ev(() => { const s = epic.get(), p = s.project; return { w: p.width, h: p.height, past: s.past.length, sel: s.sel, bg: p.bg.type, markers: p.markers.length, tracks: JSON.stringify(p.tracks), main: p.tracks.find((k) => k.kind === 'main').clips.map((c) => ({ id: c.id, start: +c.start.toFixed(2), dur: +c.dur.toFixed(2), speed: c.speed, muted: c.muted, reverse: c.reverse, still: c.still, sat: c.adjust.saturation, exp: +c.adjust.exposure.toFixed(2), filter: c.filter, effect: c.effect, trans: c.trans?.id, fit: c.fit, vol: c.volume, keys: Object.keys(c.kf).join() })), over: p.tracks.filter((k) => k.kind !== 'main').flatMap((k) => k.clips.map((c) => ({ kind: c.kind, start: +c.start.toFixed(2), dur: +c.dur.toFixed(2), y: c.y, scale: c.scale, text: c.text?.text, color: c.text?.color, sticker: c.sticker, effect: c.effect, follow: !!c.follow, vol: c.volume, caption: !!c.caption, words: c.words?.length }))) }; });
-const open = async (t) => { if (await t.page.$('.ty-line input')) return; if (phone(t)) await t.ui.press(/^type an edit/i); else { await t.page.keyboard.down('Control'); await t.page.keyboard.press('k'); await t.page.keyboard.up('Control'); } await t.page.waitForSelector('.ty-line input', { timeout: 8000 }); await sleep(250); };
+const open = async (t) => { if (await t.page.$('.ty-line input')) return; if (phone(t)) await tool(t, 'Type to edit'); else { await t.page.keyboard.down('Control'); await t.page.keyboard.press('k'); await t.page.keyboard.up('Control'); } await t.page.waitForSelector('.ty-line input', { timeout: 8000 }); await sleep(250); };
 const enter = async (t, s) => { await open(t); await t.page.focus('.ty-line input'); await t.ev(() => { const i = document.querySelector('.ty-line input'); i.select(); }); await t.page.keyboard.type(s); await t.page.keyboard.press('Enter'); };
 const answer = (t) => t.ev(() => ({ text: document.querySelector('.ty-answer .ty-text')?.textContent ?? '', tone: document.querySelector('.ty-answer')?.className.split(' ')[1] ?? '', offers: [...document.querySelectorAll('.ty-offers button')].map((b) => b.textContent) }));
 const settled = (t, s, ms = 45000) => t.page.waitForFunction((x) => !document.querySelector('.ty-busy') && (document.querySelector('.ty-check') || document.querySelector('.ty-said')?.textContent === x), { timeout: ms }, s);

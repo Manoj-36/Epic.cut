@@ -7,7 +7,7 @@ const SIZES = [[320, 480], [375, 553], [390, 716], [430, 800]]; // small and lar
 const until = (t, f) => t.page.waitForFunction(f, { timeout: 60000, polling: 200 });
 const size = async (t, [w, h]) => { await t.page.setViewport({ width: w, height: h, deviceScaleFactor: 2, hasTouch: true, isMobile: true }); await sleep(900); };
 /** Waits until the sheet has stopped sliding: on a busy computer that takes longer. */
-const stands = async (t) => { for (let was = NaN, i = 0; i < 20; i++) { const y = await t.ev(() => document.querySelector('.sheet')?.getBoundingClientRect().top ?? -1); if (y === was) return; was = y; await sleep(120); } };
+const stands = async (t) => { for (let was = NaN, i = 0; i < 20; i++) { const [y, moves] = await t.ev(() => { const e = document.querySelector('.sheet'); return [e?.getBoundingClientRect().top ?? -1, e?.getAnimations().some((a) => a.playState === 'running') ?? false]; }); if (y === was && !moves) return; was = y; await sleep(120); } };
 /** Swipes the list to its end and says what is wrong. `go`: the button that must be in sight all the time. */
 const tryOut = async (t, box, list, go) => {
   const look = () => t.ev((b, l, g) => {
@@ -57,7 +57,7 @@ export default {
     await all(t, 'setting points', async ([, h]) => { await top(); const s = await t.ev(() => { const r = document.querySelector('.ct-stage').getBoundingClientRect(), g = document.querySelector('.ct-go .btn').getBoundingClientRect(), x = document.elementFromPoint(g.x + 20, g.y + g.height / 2); return { h: r.height, go: !!x?.closest('.ct-go'), x: x?.outerHTML?.slice(0, 160) }; }), bad = await tryOut(t, '.sheet', '.sheet .sheet-body'); if (s.h < h * 0.4) bad.push(`the picture is only ${Math.round(s.h)} px high`); if (!s.go) bad.push('Cut out is out of sight: ' + s.x); return bad; });
     // A swipe over the picture itself moves nothing behind it.
     const r = await t.ev(() => { const b = document.querySelector('.ct-stage').getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height * 0.7, b.y + b.height * 0.3]; }); await t.ui.drag(r[0], r[1], r[0], r[2], { steps: 8, wait: 12 }); t.check('nothing scrolls under the picture', await t.ev(() => scrollY === 0 && document.querySelector('#root').scrollTop === 0));
-    await top(); await t.ev(() => document.querySelector('.ct-go .btn').click()); await until(t, () => !!epic.get().project.tracks[0].clips[0].matte); await sleep(500); await stands(t); await all(t, 'after the cut-out', async () => { await stands(t); await top(); return tryOut(t, '.sheet', '.sheet .sheet-body'); });
+    await top(); await t.ev(() => document.querySelector('.ct-go .btn').click()); await until(t, () => !!epic.get().project.tracks[0].clips[0].matte); await until(t, () => !!document.querySelector('.sheet .sheet-body')); await sleep(500); await stands(t); await all(t, 'after the cut-out', async () => { await stands(t); await top(); return tryOut(t, '.sheet', '.sheet .sheet-body'); });
   },
   exportDialog: async (t) => { finger(t);
     const [a] = await imp(t, 'hd.mp4'), p = project([a]); put(p, a, { span: 3 }); await load(t, p); await t.ev(() => epic.set({ exportOpen: true })); await sleep(500);
