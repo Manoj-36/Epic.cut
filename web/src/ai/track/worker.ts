@@ -189,7 +189,7 @@ const track = async (m: Extract<ToTrack, { type: 'track' }>): Promise<{ found: F
           const start = (p: Pic, k: number) => { tip ??= tipAt(p, x * k, y * k); if (!tip) return null; const b = tip.bar; up = tip.last !== b.y0 <= b.y1; other[0] = { l: up ? lower : upper, x: (tip.last ? b.x0 : b.x1) / k, y: (tip.last ? b.y0 : b.y1) / k }; return b; }, rimOf = (_: Bar, last: boolean, k: number): [number, number] | undefined => (tip?.last === last ? [x * k, y * k] : undefined);
           if (!await thin(q, e, start, rimOf, true, none(), upper, lower, a) || (q.i > a && !await thin(q, a, start, rimOf, true, none(), upper, lower, a))) return false; l = up ? upper : lower;
         }
-        if (l.filter(Boolean).length < l.length * 0.4) return false; out[j].splice(0, l.length, ...l.map((s) => s && { x: s[0], y: s[1], k: 1, turn: s[4] }));
+        const here = l[q.i - a]; if (!here || Math.hypot(here[0] - x, here[1] - y) > S * 0.08 || l.filter(Boolean).length < l.length * 0.4) return false; out[j].splice(0, l.length, ...l.map((s) => s && { x: s[0], y: s[1], k: 1, turn: s[4] }));
       }
       return true;
     };

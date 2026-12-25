@@ -28,8 +28,8 @@ export const tipAt = (p: Pic, x: number, y: number): { bar: Bar; last: boolean }
     const q = snap(p, b, b.thick, 4) ?? b, L = len(q); if (L < long || q.score < Math.max(much, L * 0.5)) continue;
     for (const last of [false, true]) {
       const s = last ? 1 : -1, ex = last ? q.x1 : q.x0, ey = last ? q.y1 : q.y0, ux = ((q.x1 - q.x0) / L) * s, uy = ((q.y1 - q.y0) / L) * s, k = (x - ex) * ux + (y - ey) * uy, side = Math.abs((y - ey) * ux - (x - ex) * uy);
-      if (k < -Math.min(36, Math.max(12, L * 0.13)) || k > OUT * CELL * 0.85 || side > 9 + Math.max(0, k) * 0.05) continue;
-      const c = strip(p, q, last).is, at = IN + Math.round(k / CELL), some = (m: number, n: number) => c.slice(m, n).reduce((a, v) => a + v, 0) / (n - m); if (k > 12 && some(at - 7, at) < 0.35 && !(q.score > L * 0.75 && L > long * 1.5 && k < 70 && side < 6)) continue;
+      if (k < -Math.min(36, Math.max(12, L * 0.13)) || k > OUT * CELL * 0.85 || side > 6 + Math.max(0, k) * 0.07) continue;
+      const c = strip(p, q, last).is, at = IN + Math.round(k / CELL), some = (m: number, n: number) => c.slice(m, n).reduce((a, v) => a + v, 0) / (n - m); if (k > 12 && some(at - 7, at) < 0.35) continue;
       if (some(at + 6, at + 18) > 0.75) continue; // it goes on there: not its end
       const v = q.score * (1 - side / 20) * (1 - Math.abs(k) / 200); if (v > top) { top = v; best = { bar: q, last }; }
     }
