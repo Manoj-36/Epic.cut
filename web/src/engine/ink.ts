@@ -103,7 +103,10 @@ export class Ink {
     trace?.('bits', bits.length, 'runs', r.n, 'points', N);
     const near = (a: number[], b: number[], d: number) => Math.abs(a[0] - b[0]) <= d && Math.abs(a[1] - b[1]) <= d && Math.abs(a[2] - b[2]) <= d;
     // Letters: they came together with a word that stands there, in its colour.
-    const wordy = (b: Bit) => { let n = 0; for (const i of b.all) { const x = ((r.px[i] % w) + 0.5) / w, y = (((r.px[i] / w) | 0) + 0.5) / h, t = ts[r.from[i]]; if (texts.some((q) => Math.abs(x - q.x) < q.w * 0.5 + 0.012 && Math.abs(y - q.y) < q.h * 0.5 + 0.012 && t > q.start - 0.25 && t < q.start + 0.35)) n++; } return n / b.all.length; };
+    const wordy = (b: Bit) => {
+      const t0 = ts[b.a] - 0.4, t1 = ts[b.z] + 0.4, close = texts.filter((q) => t1 > q.start - 0.25 && t0 < q.start + 0.35 && b.x1 / w > q.x - q.w * 0.5 - 0.02 && b.x0 / w < q.x + q.w * 0.5 + 0.02 && b.y1 / h > q.y - q.h * 0.5 - 0.02 && b.y0 / h < q.y + q.h * 0.5 + 0.02); if (!close.length) return 0;
+      let n = 0; for (const i of b.all) { const x = ((r.px[i] % w) + 0.5) / w, y = (((r.px[i] / w) | 0) + 0.5) / h, t = ts[r.from[i]]; if (close.some((q) => Math.abs(x - q.x) < q.w * 0.5 + 0.012 && Math.abs(y - q.y) < q.h * 0.5 + 0.012 && t > q.start - 0.25 && t < q.start + 0.35)) n++; } return n / b.all.length;
+    };
     // Or a letter that stands out anew because the picture behind it changed: it lies in a word of its colour.
     const letter = (b: Bit) => [0, 1, 2, 3].some((k) => burst[b.a - k] || hint[b.a - k]) && texts.some((q, i) => tint[i] && near(b.col, tint[i]!, 75) && ts[b.a] > q.start - 0.2 && ts[b.a] < q.end && b.x0 / w > q.x - q.w / 2 - 0.012 && b.x1 / w < q.x + q.w / 2 + 0.012 && b.y0 / h > q.y - q.h / 2 - 0.012 && b.y1 / h < q.y + q.h / 2 + 0.012);
     const good = bits.filter((b) => wordy(b) < 0.5 && !letter(b)).sort((a, b) => b.all.length - a.all.length).slice(0, 1500 + Math.round(ts[ts.length - 1] * 40)), out: StrokeSlot[] = [];
@@ -112,7 +115,7 @@ export class Ink {
     for (const b0 of good) {
       if (used.has(b0) || b0.all.length < 14) continue; if (taken.some((q) => { if (q.a > b0.to || q.z < b0.a) return false; let n = 0; for (const i of b0.all) n += q.px[r.px[i]]; return n > b0.all.length * 0.5; })) continue; used.add(b0); const mine = [b0]; let col = b0.col, a = b0.a, z = b0.z, wide = b0.wide;
       // Where the picture changed while the pen was moving, everything is new at once: only points of this colour that go on from the line are its own.
-      if (b0.clear > 0.8) { const more = [...b0.all], has = new Set(more.map((i) => r.px[i])), most = b0.all.length * 1.5 + 60, was = more.length; for (let c = 0; c < more.length && more.length < was + most; c++) { const p = r.px[more[c]], x = p % w, y = (p / w) | 0; for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const X = x + dx, Y = y + dy, q = Y * w + X; if (X < 0 || Y < 0 || X >= w || Y >= h || has.has(q)) continue; for (let j = head[q]; j >= 0; j = next[j]) if (r.from[j] >= a - 2 && r.from[j] <= z + 3 && !lettered[j] && Math.abs(r.col[j * 3] - col[0]) <= 42 && Math.abs(r.col[j * 3 + 1] - col[1]) <= 42 && Math.abs(r.col[j * 3 + 2] - col[2]) <= 42) { has.add(q); more.push(j); break; } } }
+      if (b0.clear > 0.8) { const more = [...b0.all], has = (begin(1), stamp); for (const i of more) seen[r.px[i]] = has; const most = b0.all.length * 1.5 + 60, was = more.length; for (let c = 0; c < more.length && more.length < was + most; c++) { const p = r.px[more[c]], x = p % w, y = (p / w) | 0; for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const X = x + dx, Y = y + dy, q = Y * w + X; if (X < 0 || Y < 0 || X >= w || Y >= h || seen[q] === has) continue; for (let j = head[q]; j >= 0; j = next[j]) if (r.from[j] >= a - 2 && r.from[j] <= z + 3 && !lettered[j] && Math.abs(r.col[j * 3] - col[0]) <= 42 && Math.abs(r.col[j * 3 + 1] - col[1]) <= 42 && Math.abs(r.col[j * 3 + 2] - col[2]) <= 42) { seen[q] = has; more.push(j); break; } } }
         if (more.length > was && more.length < was + most) { const b = bitOf(more, r, w); b.clear = this.clear(b); if (b.fat <= b0.wide * 1.45 + 1.5 && b.clear > b0.clear - 0.08) { mine[0] = b; a = Math.min(a, b.a); z = Math.max(z, b.z); } } }
       for (let m = 0; m < mine.length; m++) for (const q of good) { if (q.a > z + 3 || q.z < a - 3 || q.to < a + 1 || !near(q.col, col, 52) || used.has(q) || q.fat > wide * 2.2 + 2) continue; const u = mine[m], reach = Math.max(...col) < 60 ? 4 + wide * 1.5 : 5 + wide * 2.5 + side * 0.03; /* much is dark in any picture */ if (q.x0 > u.x1 + reach || q.x1 < u.x0 - reach || q.y0 > u.y1 + reach || q.y1 < u.y0 - reach || apart(u, q, r, w, reach) > reach) continue; used.add(q); mine.push(q); a = Math.min(a, q.a); z = Math.max(z, q.z); }
       const all = [...new Set(mine.flatMap((q) => q.all))], b = mine.length > 1 ? bitOf(all, r, w) : mine[0]; const span = Math.hypot(b.x1 - b.x0, b.y1 - b.y0); if (all.length < 40 || span < diag * 0.05) continue;
@@ -176,7 +179,7 @@ const inkOf = (all: number[], r: Runs) => {
   let area = 0; begin(1); for (let k = 0; k < n; k++) { const p = r.px[all[k]]; if (seen[p] === stamp) continue; seen[p] = stamp; area += Math.min(1, g[all[k]] / Math.max(1, most)); }
   return { col, mess, gap, area };
 };
-const apart = (a: Bit, b: Bit, r: Runs, w: number, reach: number) => { let best = 1e9; const s = a.all.length > 600 ? 2 : 1, q = b.all.length > 600 ? 3 : 1; for (let i = 0; i < a.all.length; i += s) { const p = r.px[a.all[i]], x = p % w, y = (p / w) | 0; if (x < b.x0 - reach || x > b.x1 + reach || y < b.y0 - reach || y > b.y1 + reach) continue; for (let j = 0; j < b.all.length; j += q) { const u = r.px[b.all[j]], d = Math.hypot((u % w) - x, ((u / w) | 0) - y); if (d < best) best = d; } if (best <= 2) return best; } return best; };
+const apart = (a: Bit, b: Bit, r: Runs, w: number, reach: number) => { let best = 1e9; const s = Math.ceil(a.all.length / 260), q = Math.ceil(b.all.length / 260); for (let i = 0; i < a.all.length; i += s) { const p = r.px[a.all[i]], x = p % w, y = (p / w) | 0; if (x < b.x0 - reach || x > b.x1 + reach || y < b.y0 - reach || y > b.y1 + reach) continue; for (let j = 0; j < b.all.length; j += q) { const u = r.px[b.all[j]], d = Math.hypot((u % w) - x, ((u / w) | 0) - y); if (d < best) best = d; } if (best <= 2) return best; } return best; };
 const lengthOf = (l: number[][]) => l.reduce((a, q, k) => (k ? a + Math.hypot(q[0] - l[k - 1][0], q[1] - l[k - 1][1]) : 0), 0);
 
 type Spot = { x: number; y: number; b: number };
@@ -185,7 +188,7 @@ const ordered = (v: number[]) => { let up = 0, all = 0; for (let i = 0; i < v.le
 /** The way the pen went, with the moment at each place. The points are thinned to a middle line first, then walked from the earliest end on. */
 const way = (all: number[], r: Runs, w: number, h: number): [number, number, number][] & { jumps: number; bad: number } => {
   const born = new Map<number, number>(); for (const i of all) { const p = r.px[i], q = born.get(p); if (q === undefined || r.from[i] < q) born.set(p, r.from[i]); }
-  const thin = thinned(new Set(born.keys()), w, h), pts: Spot[] = [...thin].map((p) => ({ x: p % w, y: (p / w) | 0, b: born.get(p) ?? 0 })); if (pts.length < 2) return Object.assign([], { jumps: 0, bad: 1 });
+  const thin = thinned([...born.keys()], w, h), pts: Spot[] = thin.map((p) => ({ x: p % w, y: (p / w) | 0, b: born.get(p) ?? 0 })); if (pts.length < 2) return Object.assign([], { jumps: 0, bad: 1 });
   // A single point's moment is rough; the middle of its neighbours' is better.
   // `seen` holds the number of the point at each place, counted from this bit's stamp on, so that nothing has to be emptied.
   const base = (begin(pts.length + 1), stamp - pts.length); pts.forEach((q, i) => { seen[q.y * w + q.x] = base + i; }); const n = pts.length, gone = new Uint8Array(n);
@@ -214,17 +217,21 @@ const way = (all: number[], r: Runs, w: number, h: number): [number, number, num
 };
 const smooth = (p: [number, number, number][]) => p.map((q, i): [number, number, number] => { if (!i || i === p.length - 1) return q; const a = p[i - 1], b = p[i + 1]; return Math.hypot(a[0] - b[0], a[1] - b[1]) > 5 ? q : [(a[0] + q[0] * 2 + b[0]) / 4, (a[1] + q[1] * 2 + b[1]) / 4, q[2]]; });
 /** Zhang and Suen: takes points off the rim until a line one point wide is left. */
-const thinned = (on: Set<number>, w: number, h: number): Set<number> => {
+/** For each pattern of the eight neighbours: may the point go in the first (1) or the second (2) half of a round. */
+const MAY = Uint8Array.from({ length: 256 }, (_, m) => { const v = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => (m >> k) & 1); let n = 0, turn = 0; for (let k = 0; k < 8; k++) { n += v[k]; if (!v[k] && v[(k + 1) % 8]) turn++; } if (n < 2 || n > 6 || turn !== 1) return 0; return (v[0] * v[2] * v[4] || v[2] * v[4] * v[6] ? 0 : 1) | (v[0] * v[2] * v[6] || v[0] * v[4] * v[6] ? 0 : 2); });
+const thinned = (points: number[], w: number, h: number): number[] => {
+  begin(1); const me = stamp, N = w * h; for (const p of points) seen[p] = me; const on = (q: number) => (seen[q] === me ? 1 : 0);
   // Small holes would become rings: fill them first.
-  const add: number[] = []; for (const p of on) for (const q of [p + 1, p - 1, p + w, p - w]) if (!on.has(q) && q >= 0 && q < w * h) { let n = 0; for (const u of [q + 1, q - 1, q + w, q - w]) if (on.has(u)) n++; if (n >= 3) add.push(q); } for (const q of add) on.add(q);
-  const whole = [...on]; for (let round = 0; round < 40; round++) { let any = false;
-    for (let s = 0; s < 2; s++) { const off: number[] = [];
-      for (const p of on) { const v = [p - w, p - w + 1, p + 1, p + w + 1, p + w, p + w - 1, p - 1, p - w - 1].map((q) => (on.has(q) ? 1 : 0)); let n = 0, turn = 0; for (let k = 0; k < 8; k++) { n += v[k]; if (!v[k] && v[(k + 1) % 8]) turn++; } if (n < 2 || n > 6 || turn !== 1) continue; if (s ? v[0] * v[2] * v[6] || v[0] * v[4] * v[6] : v[0] * v[2] * v[4] || v[2] * v[4] * v[6]) continue; off.push(p); }
-      for (const p of off) on.delete(p); if (off.length) any = true; }
-    if (!any) break; }
+  const add: number[] = []; for (const p of points) for (const q of [p + 1, p - 1, p + w, p - w]) if (q >= 0 && q < N && !on(q) && on(q + 1) + on(q - 1) + on(q + w) + on(q - w) >= 3) add.push(q);
+  const whole = [...points]; for (const q of add) if (!on(q)) { seen[q] = me; whole.push(q); }
+  let left = whole; for (let round = 0; round < 40; round++) { const was = left.length;
+    for (let s = 1; s < 3; s++) { const off: number[] = [], stay: number[] = [];
+      for (const p of left) (MAY[on(p - w) | (on(p - w + 1) << 1) | (on(p + 1) << 2) | (on(p + w + 1) << 3) | (on(p + w) << 4) | (on(p + w - 1) << 5) | (on(p - 1) << 6) | (on(p - w - 1) << 7)] & s ? off : stay).push(p);
+      for (const p of off) seen[p] = 0; left = stay; }
+    if (left.length === was) break; }
   // A slanted line two points wide is eaten up from its end: where nothing is left nearby, points go back in.
-  const by = (p: number, d: number) => { for (let y = -d; y <= d; y++) for (let x = -d; x <= d; x++) if (on.has(p + y * w + x)) return true; return false; }, deep = Math.ceil(whole.length / Math.max(1, on.size) / 2) + 1; for (const p of whole) if (!by(p, Math.max(2, deep))) on.add(p);
-  return on;
+  const d = Math.max(2, Math.ceil(whole.length / Math.max(1, left.length) / 2) + 1), by = (p: number) => { for (let y = -d; y <= d; y++) for (let x = -d; x <= d; x++) if (seen[p + y * w + x] === me) return true; return false; }; for (const p of whole) if (!by(p)) { seen[p] = me; left.push(p); }
+  return left;
 };
 const simple = (p: [number, number, number][], tol: number): [number, number, number][] => {
   if (p.length < 3) return p; const a = p[0], b = p[p.length - 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); let k = 0, far = 0;
