@@ -95,7 +95,7 @@ const startFront = (target) => new Promise((ok) => {
     if (own) { r.writeHead(200, { 'content-type': 'application/octet-stream', 'content-length': own.length }).end(own); return; }
     const t = new URL(q.url, target);
     const up = http.request(t, { method: q.method, headers: { ...q.headers, host: t.host } }, (a) => {
-      if (phones.KIND && /text\/html/.test(a.headers['content-type'] ?? '')) { let b = ''; a.setEncoding('utf8'); a.on('data', (d) => { b += d; }); a.on('end', () => { const h = { ...a.headers }; delete h['content-length']; r.writeHead(a.statusCode, h).end(b.replace('<head>', '<head><script src="/__pre.js"></script>')); }); return; }
+      if (phones.KIND && /text\/html/.test(a.headers['content-type'] ?? '')) { let b = ''; a.setEncoding('utf8'); a.on('data', (d) => { b += d; }); a.on('end', () => { const h = { ...a.headers }; delete h['content-length']; r.writeHead(a.statusCode, h).end((phones.KIND === 'mac' ? b.replace(/<meta[^>]*Content-Security-Policy[^>]*>/, '') /* the tests' own scripts run in the page there, and the policy forbids that */ : b).replace('<head>', '<head><script src="/__pre.js"></script>')); }); return; }
       r.writeHead(a.statusCode, a.headers); a.pipe(r);
     });
     up.on('error', () => r.destroy());
@@ -150,13 +150,13 @@ const openPhone = async (env, { at, editor }) => {
   const s = await page.evaluate(() => ({ w: innerWidth, h: innerHeight, dpr: devicePixelRatio, ua: navigator.userAgent, hc: navigator.hardwareConcurrency, mem: navigator.deviceMemory ?? 0 })), d = { ...s, touch: phones.KIND !== 'mac', cpu: 1, cores: 0, hide: [], phone: true };
   if (editor) await page.evaluate(() => { window.epic?.set({ view: 'editor' }); }); await page.evaluate(TOOLS); await page.evaluate(() => { const f = T.flush; T.flush = () => Promise.race([f(), new Promise((ok) => setTimeout(ok, 2500))]); });
   const hand = phones.hand(page, phone), no = (w) => async () => skip(`${w}: not on a virtual phone`);
-  return { page, cdp: null, errors: front.errs, outside: [], boot, front, d, env, phone, ev: (f, ...a) => page.evaluate(f, ...a), probe: no('looking into the engine'), worker: () => page.workers(), watch: no('counting pictures'), long: async () => [], close: async () => {}, ui: { ...ui(page, d), ...hand, press: ui(page, d, hand.tap).press } };
+  return { page, cdp: { send: no('browser internals') }, errors: front.errs, outside: [], boot, front, d, env, phone, ev: (f, ...a) => page.evaluate(f, ...a), probe: no('looking into the engine'), worker: () => page.workers(), watch: no('counting pictures'), long: async () => [], close: async () => {}, ui: { ...ui(page, d), ...hand, press: ui(page, d, hand.tap).press } };
 };
 
 /** Opens a fresh copy of the app. Returns helpers bound to that page. */
 export const open = async (env, { path: at = '', editor = true, before, ctx: same } = {}) => {
   if (env.phone) return openPhone(env, { at, editor });
-  const { browser, front, d } = env;
+  const { browser, front, d } = env; if (!same) front.block = undefined;
   const ctx = same ?? await browser.createBrowserContext();
   const page = await ctx.newPage();
   const errors = [];

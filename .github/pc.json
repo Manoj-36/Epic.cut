@@ -1,20 +1,187 @@
 {
- "round": 3,
+ "round": 4,
  "parts": [
   {
-   "name": "safari-a",
-   "browser": "safari",
-   "serve": "built",
-   "filter": "^00|^08|^05-keep|^10|^20|^40|^50",
+   "name": "chrome-cut",
+   "browser": "chrome",
+   "serve": "dev",
+   "filter": "^00|^09|^29|^31|^07",
    "angle": "",
-   "args": "",
-   "on": "macos-26"
+   "args": ""
   },
   {
-   "name": "safari-b",
+   "name": "chrome-looks1",
+   "browser": "chrome",
+   "serve": "dev",
+   "filter": "^30-looks/(effects|stacked|effectL)",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "chrome-looks2",
+   "browser": "chrome",
+   "serve": "dev",
+   "filter": "^30-looks/(filters|adjust|masks|blend|transitions|overl|chroma|cutout)",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "chrome-looks3",
+   "browser": "chrome",
+   "serve": "dev",
+   "filter": "^30-looks/(clipA|backg)|^94|^35|^48|^86",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "chrome-worn",
+   "browser": "chrome",
+   "serve": "dev",
+   "filter": "^36|^32",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "chrome-edit",
+   "browser": "chrome",
+   "serve": "dev",
+   "filter": "^25|^33|^43|^41|^60|^99-new",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "chrome-live",
+   "browser": "chrome",
+   "serve": "dev",
+   "filter": "^90-live|^47",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "chrome-keep",
+   "browser": "chrome",
+   "serve": "built",
+   "filter": "^00|^01|^05|^08|^09|^10|^12|^20|^96|^97|^98",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "chrome-keys",
+   "browser": "chrome",
+   "serve": "built",
+   "filter": "^26|^27|^34|^37|^38",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "chrome-follow",
+   "browser": "chrome",
+   "serve": "built",
+   "filter": "^28",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "chrome-words",
+   "browser": "chrome",
+   "serve": "built",
+   "filter": "^40|^42|^45|^46|^87|^89",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "chrome-files",
+   "browser": "chrome",
+   "serve": "built",
+   "filter": "^50|^70|^80|^81",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "chrome-make",
+   "browser": "chrome",
+   "serve": "built",
+   "filter": "^85|^88|^90-robust|^95",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "edge-looks",
+   "browser": "edge",
+   "serve": "dev",
+   "filter": "^30-looks/(blend|transitions[56]|overl|chroma|cutout|clipA|backg)|^94",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "edge-odds",
+   "browser": "edge",
+   "serve": "dev",
+   "filter": "^35|^36-worn/(hands|drawnFile1)|^48-framing/sharp|^31-cut-points/points|^33",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "edge-sound",
+   "browser": "edge",
+   "serve": "dev",
+   "filter": "^47|^60|^90-live",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "edge-keep",
+   "browser": "edge",
+   "serve": "built",
+   "filter": "^08|^10|^12|^20|^96|^97|^98|^27-keys-screen/shapes",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "edge-follow",
+   "browser": "edge",
+   "serve": "built",
+   "filter": "^28",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "edge-words",
+   "browser": "edge",
+   "serve": "built",
+   "filter": "^45",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "edge-warp",
+   "browser": "edge",
+   "serve": "dev",
+   "filter": "^09|^30-looks/(effects[1-7]|filters|masks|blends|transitions[12])",
+   "angle": "d3d11-warp",
+   "args": ""
+  },
+  {
+   "name": "edge-own",
+   "browser": "edge",
+   "serve": "dev",
+   "filter": "^09|^50|^70|^12|^42|^90-robust",
+   "angle": "own",
+   "args": ""
+  },
+  {
+   "name": "edge-scale",
+   "browser": "edge",
+   "serve": "built",
+   "filter": "^95|^42",
+   "angle": "",
+   "args": "--force-device-scale-factor=1.25"
+  },
+  {
+   "name": "safari-what",
    "browser": "safari",
    "serve": "built",
-   "filter": "^60|^80|^81|^85|^95|^97|^98",
+   "filter": "^09|^00|^20|^95|^80-export/(mp4|syncA)",
    "angle": "",
    "args": "",
    "on": "macos-26"

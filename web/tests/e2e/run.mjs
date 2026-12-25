@@ -24,6 +24,7 @@ for (const s of todo) {
   let t = null;
   try {
     t = await open(env, s.fn.open);
+    if (process.env.EPIC_TIER) await t.ev((tier) => { const P = epic.player; let d = P.device; Object.defineProperty(P, 'device', { get: () => d && { ...d, tier }, set: (v) => { d = v; }, configurable: true }); }, process.env.EPIC_TIER); // how the app treats a weaker or a stronger device than this one
     t.check = (name, ok, detail = '') => { r.checks.push({ name, ok: !!ok, detail }); if (!ok) console.log(`    ✗ ${name}${detail !== '' ? `: ${typeof detail === 'string' ? detail : JSON.stringify(detail)}` : ''}`); return !!ok; };
     t.measure = (k, v) => { r.measures[k] = v; };
     await s.fn(t);
@@ -34,10 +35,11 @@ for (const s of todo) {
   const lacks = process.env.EPIC_PC && r.state === 'FAIL' && !r.checks.some((c) => !c.ok) && /(?:no test file |ENOENT.*[\\/]media[\\/])([\w.-]+)/.exec(r.why ?? ''); if (lacks) { r.state = 'skip'; r.why = `${lacks[1]} is not among the clips here`; }
   if (r.state === 'FAIL' && process.env.EPIC_PC) await t?.page.screenshot({ path: path.join(OUT, `fail-${s.id.replace(/\W+/g, '-')}.png`) }).catch(() => {});
   if (r.state === 'FAIL' && process.env.EPIC_PHONE) await env.phone.picture(path.join(OUT, `fail-${s.id.replace(/\W+/g, '-')}.png`)).catch(() => {});
+  if (process.env.EPIC_PC || process.env.EPIC_TIER) r.tier = await t?.ev(() => { const d = window.epic?.player?.device; return d && { tier: d.tier, draw: Math.round(d.draw * 10) / 10, decode: Math.round(d.decode) }; }).catch(() => null);
   r.console = [...new Set(t?.errors ?? [])].slice(0, 8);
   r.seconds = (Date.now() - t0) / 1000;
   results.push(r); { const o = arg('json'); if (o) fs.writeFileSync(o, JSON.stringify(results, null, 1)); }
-  console.log(`${r.state.padEnd(4)} ${r.id} (${device}, ${r.seconds.toFixed(1)}s)${r.why ? ` ${r.why}` : ''}${Object.keys(r.measures).length ? `\n     ${JSON.stringify(r.measures)}` : ''}${r.state === 'FAIL' && r.console.length ? `\n     console: ${r.console.join(' | ').slice(0, 700)}` : ''}`);
+  console.log(`${r.state.padEnd(4)} ${r.id} (${device}, ${r.seconds.toFixed(1)}s)${r.why ? ` ${r.why}` : ''}${Object.keys(r.measures).length ? `\n     ${JSON.stringify(r.measures)}` : ''}${r.tier ? `\n     device: ${JSON.stringify(r.tier)}` : ''}${r.state === 'FAIL' && r.console.length ? `\n     console: ${r.console.join(' | ').slice(0, 700)}` : ''}`);
   await t?.close();
 }
 await env.stop();
