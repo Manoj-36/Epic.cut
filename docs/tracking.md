@@ -99,7 +99,7 @@ The 79% of the day before was one mark that suited the numbers; other marks gave
 
 **A hand marked with Object** now goes to the hand finder. Reckoned outside the browser at 10 pictures a second, with the same mark at 0.8 s: right hand 88.9% of 27 moments (33.3 before), left hand 94.3% of 35 (91.4 before). It is also shown at nearly all moments when the hand is hidden, as Hands does.
 
-**Not yet run through the whole app:** the table above, the hand marked with Object, and a point on an end of a stick were measured with the app's own code, but outside a browser, because no browser was free that night. Head and trunk were not touched.
+**In the app** only the first 4 seconds were run that night, the browsers were taken: the hand marked with Object was right at 4 of 4 moments (12 to 23 points off). Custom point on both ends did **not** go over to the stick finder there and was lost as before; why is still to be found. The table above comes from the app's own code outside a browser. Head and trunk were not touched and not measured again.
 
 A tap on an end is known as one at 49 of 66 checked ends, and 5 of 195 taps on other things were taken for one.
 
