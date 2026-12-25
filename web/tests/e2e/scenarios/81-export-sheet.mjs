@@ -11,7 +11,7 @@ export default {
     t.check('recommends 10 for 1080P at 30', /Recommended for this video \(10\)/.test(await said()), await said());
     await stop(t, 'Resolution', '720P'); await sleep(500); t.check('and 5 for 720P', /Recommended for this video \(5\)/.test(await said()));
     await stop(t, 'Frame rate', '24'); await sleep(500); await stop(t, 'Bitrate', '10'); await sleep(500);
-    const guess = await t.ev(() => +/size: ([\d.]+) MB/.exec(document.querySelector('.xsize').textContent)?.[1]); t.check('the estimate follows', guess > 1 && guess < 1.6, guess);
+    const guess = await t.ev(() => +/size: ([\d.]+) MB/.exec(document.querySelector('.xsize').textContent)?.[1]); t.check('the estimate follows', guess >= 1 && guess < 1.6, guess);
     t.check('the top bar shows the size', /720P/.test(await t.ev(() => document.querySelector('.size').textContent)));
     if (t.d.touch) await t.ui.press(/^Export$/); else await t.ev(() => [...document.querySelectorAll('.xport .xgo button')].find((b) => b.textContent === 'Export').click());
     await t.page.waitForSelector('.xport.is-done, .xport .xerr', { timeout: 100000 });

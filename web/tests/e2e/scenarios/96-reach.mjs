@@ -62,6 +62,6 @@ export default {
   },
   exportDialog: async (t) => { finger(t);
     const [a] = await imp(t, 'hd.mp4'), p = project([a]); put(p, a, { span: 3 }); await load(t, p); await t.ev(() => epic.set({ exportOpen: true })); await sleep(500);
-    await all(t, 'the export dialog', async ([innerWidthOf]) => { await t.ev(() => { document.querySelector('.xopts').scrollTop = 0; }); if (process.env.SHOTS) await t.page.screenshot({ path: `${process.env.SHOTS}-export-${innerWidthOf}.png` }); return tryOut(t, '.xport', '.xopts', '.xgo .btn'); });
+    await all(t, 'the export dialog', async ([innerWidthOf]) => { await t.ev(() => { document.querySelector('.xopts').scrollTop = 0; }); if (process.env.SHOTS) await t.page.screenshot({ path: `${process.env.SHOTS}-export-${innerWidthOf}.png` }); return tryOut(t, '.xport', '.xopts', '.top .btn.accent'); });
   },
 };
