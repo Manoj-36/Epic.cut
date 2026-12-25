@@ -77,7 +77,7 @@ The same recordings (same seeds, talk and devices), now all with real samples, 4
 | 15 in hard rooms (3001) | 100%, was 37% on the same samples | 100% (2.0, 5.8 ms), was 100% (3.5, 18.7 ms) |
 
 - On set 2401 everything else stayed: start 100%, end 90% (was 87%), silences 99.2%, right person 99.7%, shots and length 100%, whole sentences 97.6%.
-- One device of one recording in 150 was 104 ms an hour off, which is 10 ms at the end of its six minutes.
+- One device of one recording in 195 was 104 ms an hour off, which is 10 ms at the end of its six minutes.
 - In a hard room the folder edit still lines up, but shows everybody for most of the time: microphones that turn quiet parts up by themselves do not tell who talks (right person 33%).
 
 ## 2. One-minute intro
