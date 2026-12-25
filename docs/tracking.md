@@ -103,14 +103,17 @@ No gap is bridged: a stretch of shade as dark as the stick still cuts the end of
 | right line found | 88.6 | 90.9 | 87.5 | 93.8 | 72.7 | 76.3 |
 | held end | 72.0 | 90.9 | 62.5 | 81.3 | 57.1 | 68.2 |
 | free end | 62.5 | 64.4 | 67.5 | 70.0 | 38.0 | 48.6 |
+| free end, morning of 25 December | | 76.0 | | 75.0 | | 53.9 |
 
-The 79% of the day before was one mark that suited the numbers; other marks gave 72 in the middle. The free end stays weak: in tall grass nobody can say to the point where a thin stick ends, and grass near it looks like more of it. Of 10 moments with the stick hidden, a line is shown at 5 (4 before).
+**The free end was marked a second time**, on 25 December, before anything of that morning was tuned: enlarged pictures with a ruler and nothing found shown in them. Most marks moved by a few points, four by 33 to 50 (0.8, 14.4, 21.6 and 30.4 s: the stick went on, or had ended earlier, than the first list said). At 0.8 s it goes on 47 points beyond the old mark, so "it goes on past the tap into the grass" was right: the tap was not on the end. Against this second list, marked at four moments: 67.0% of 25 before, 86.0% now; on the 16 new moments 63.6% of 11 before, 75.0% now. Both lists are given everywhere, the first one unchanged. Made-up clips that were never used, not even for looking (seeds 31 to 36, without 33): 68.5 before, 70.4 now. On the clips 21 to 26 the upper end fell from 68.2 to 64.5: in two of them the wrong end is taken for the held one.
+
+Of 10 moments with the stick hidden, a line is shown at 5 (4 before).
 
 **A hand marked with Object** now goes to the hand finder. Reckoned outside the browser at 10 pictures a second, with the same mark at 0.8 s: right hand 88.9% of 27 moments (33.3 before), left hand 94.3% of 35 (91.4 before). It is also shown at nearly all moments when the hand is hidden, as Hands does.
 
 **In the app, the whole clip, 25 December:** right hand marked with Object 96% of 27 moments, left hand 97% of 35, stick 97% of 33, middle of the trunk 87.5% of 40. Ends through Object, within 48 of 720 points: upper 91% of 33, lower 73% of 26. **Custom point on the upper end: 76% of 33** (0 before): it goes over to the stick finder now. It did not in the first try because both ends were marked at once and one that failed took the other down with it; each is judged by itself now. Custom point on the lower end is still lost: the finder sees the stick go on into the grass, 61 points past the tap.
 
-A tap on an end is known as one at 49 of 66 checked ends, and 5 of 195 taps on other things were taken for one.
+A tap on an end is known as one at 56 of 66 checked ends (49 before; upper 25 of 33, lower 31 of 33), and 6 of 195 taps on other things were taken for one (5 before).
 
 Drawn hands (`track-hands.mp4`), through the whole app: 0.8 pixels typical, 15 at worst, also while the hands cross.
 
