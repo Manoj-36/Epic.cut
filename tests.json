@@ -1,0 +1,594 @@
+[
+ {
+  "id": "30-looks/blends",
+  "device": "high",
+  "checks": [
+   {
+    "name": "all blend modes differ from normal",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "drawMs": {
+    "median": 933,
+    "worst": 1178
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 72.9,
+   "decode": 30
+  },
+  "console": [],
+  "seconds": 15.564
+ },
+ {
+  "id": "30-looks/blendOutsideMask",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the corners stay as they were",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 57.5,
+   "decode": 12
+  },
+  "console": [],
+  "seconds": 21.334
+ },
+ {
+  "id": "30-looks/blendHalfOpacity",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a nearly invisible layer hardly changes the picture",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 57.8,
+   "decode": 12
+  },
+  "console": [],
+  "seconds": 20.356
+ },
+ {
+  "id": "30-looks/transitions5",
+  "device": "high",
+  "checks": [
+   {
+    "name": "18 transitions",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors after transitions",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 58.3,
+   "decode": 14
+  },
+  "console": [],
+  "seconds": 118.237
+ },
+ {
+  "id": "30-looks/transitions6",
+  "device": "high",
+  "checks": [
+   {
+    "name": "17 transitions",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors after transitions",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 57.9,
+   "decode": 12
+  },
+  "console": [],
+  "seconds": 110.834
+ },
+ {
+  "id": "30-looks/overlappingTransitions",
+  "device": "high",
+  "checks": [
+   {
+    "name": "both transitions fit in the clip between them",
+    "ok": true,
+    "detail": {
+     "middle": 0.5,
+     "used": 0.45
+    }
+   },
+   {
+    "name": "no WebGL errors after overlapping transitions",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "stepDiff": "0 3 3 3 4 3 4 21 65 136 150 146 143 81 23 1 1 13 43 87 89 90 79 43 17 5 7 6 8 6"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 64.3,
+   "decode": 34
+  },
+  "console": [],
+  "seconds": 21.094
+ },
+ {
+  "id": "30-looks/chroma",
+  "device": "high",
+  "checks": [
+   {
+    "name": "green is gone at the edges",
+    "ok": true,
+    "detail": {
+     "solid": [
+      0,
+      213,
+      1
+     ],
+     "keyed": [
+      128,
+      127,
+      1
+     ]
+    }
+   },
+   {
+    "name": "the red box in the middle keeps its colour",
+    "ok": true,
+    "detail": [
+     232,
+     22,
+     21
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 199.4,
+   "decode": 5
+  },
+  "console": [],
+  "seconds": 5.234
+ },
+ {
+  "id": "30-looks/cutout",
+  "device": "high",
+  "checks": [
+   {
+    "name": "part of the picture became background",
+    "ok": true,
+    "detail": {
+     "px": 0.44976043701171875,
+     "toasts": []
+    }
+   },
+   {
+    "name": "the person is still there",
+    "ok": true,
+    "detail": [
+     [
+      98,
+      90,
+      41
+     ],
+     [
+      129,
+      85,
+      70
+     ]
+    ]
+   },
+   {
+    "name": "no WebGL errors after cut-out",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "backgroundShare": 0.45,
+   "firstMs": 745
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 60.3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.445
+ },
+ {
+  "id": "30-looks/clipAnimations1",
+  "device": "high",
+  "checks": [
+   {
+    "name": "clip animations",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors after animations",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 57.5,
+   "decode": 25
+  },
+  "console": [],
+  "seconds": 134.559
+ },
+ {
+  "id": "30-looks/clipAnimations2",
+  "device": "high",
+  "checks": [
+   {
+    "name": "clip animations",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors after animations",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 104.8,
+   "decode": 16
+  },
+  "console": [],
+  "seconds": 159.129
+ },
+ {
+  "id": "30-looks/clipAnimations3",
+  "device": "high",
+  "checks": [
+   {
+    "name": "clip animations",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors after animations",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 110.3,
+   "decode": 122
+  },
+  "console": [],
+  "seconds": 147.356
+ },
+ {
+  "id": "30-looks/clipAnimations4",
+  "device": "high",
+  "checks": [
+   {
+    "name": "clip animations",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors after animations",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 64.6,
+   "decode": 21
+  },
+  "console": [],
+  "seconds": 125.236
+ },
+ {
+  "id": "30-looks/clipAnimations5",
+  "device": "high",
+  "checks": [
+   {
+    "name": "clip animations",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors after animations",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 61.2,
+   "decode": 13
+  },
+  "console": [],
+  "seconds": 143.014
+ },
+ {
+  "id": "30-looks/clipAnimations6",
+  "device": "high",
+  "checks": [
+   {
+    "name": "clip animations",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors after animations",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 63.1,
+   "decode": 12
+  },
+  "console": [],
+  "seconds": 174.736
+ },
+ {
+  "id": "30-looks/backgrounds",
+  "device": "high",
+  "checks": [
+   {
+    "name": "colour shows above the picture",
+    "ok": true,
+    "detail": [
+     255,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "gradient runs to the second colour",
+    "ok": true,
+    "detail": [
+     [
+      195,
+      0,
+      60
+     ],
+     [
+      59,
+      0,
+      196
+     ]
+    ]
+   },
+   {
+    "name": "blur fills the bars",
+    "ok": true,
+    "detail": [
+     92,
+     92,
+     92
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 57.7,
+   "decode": 18
+  },
+  "console": [],
+  "seconds": 10.32
+ },
+ {
+  "id": "94-panels/onceOnly",
+  "device": "high",
+  "checks": [
+   {
+    "name": "both sides were there to compare",
+    "ok": true,
+    "detail": 38
+   },
+   {
+    "name": "nothing is offered on both sides",
+    "ok": true,
+    "detail": {
+     "n": 0,
+     "some": []
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 163.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 125.429
+ },
+ {
+  "id": "94-panels/chooseAndChange",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the library is on the left, with two whole rows in sight",
+    "ok": true,
+    "detail": {
+     "tiles": 29,
+     "shown": 4
+    }
+   },
+   {
+    "name": "and not on the right",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap on the left changes the layer, its settings are on the right",
+    "ok": true,
+    "detail": {
+     "name": "Tilt shift",
+     "id": "tiltshift",
+     "strength": true
+    }
+   },
+   {
+    "name": "asked for on a clip, it goes onto that clip",
+    "ok": true,
+    "detail": {
+     "on": true,
+     "layers": 1,
+     "sel": [
+      "cmy3j9d3y2hytny"
+     ]
+    }
+   },
+   {
+    "name": "and off again",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a ready style goes onto the chosen text, words kept, nothing added",
+    "ok": true,
+    "detail": {
+     "n": 7,
+     "m": 7
+    }
+   },
+   {
+    "name": "one step back undoes it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 57.3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 17.707
+ },
+ {
+  "id": "94-panels/trackHeads",
+  "device": "high",
+  "checks": [
+   {
+    "name": "every track has its signs in one line inside its row",
+    "ok": true,
+    "detail": [
+     {
+      "row": "tl-headrow row-text",
+      "out": 0,
+      "lines": 1,
+      "eye": 156
+     },
+     {
+      "row": "tl-headrow row-fx",
+      "out": 0,
+      "lines": 1,
+      "eye": 156
+     },
+     {
+      "row": "tl-headrow row-text",
+      "out": 0,
+      "lines": 1,
+      "eye": 156
+     },
+     {
+      "row": "tl-headrow row-main",
+      "out": 0,
+      "lines": 1,
+      "eye": 156
+     },
+     {
+      "row": "tl-headrow row-audio",
+      "out": 0,
+      "lines": 1,
+      "eye": 156
+     }
+    ]
+   },
+   {
+    "name": "and the locks stand below each other",
+    "ok": true,
+    "detail": [
+     156,
+     156,
+     156,
+     156,
+     156
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 64.3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.543
+ }
+]
