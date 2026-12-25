@@ -4,6 +4,7 @@ import { useSyncExternalStore } from 'react';
 import { type Asset, type Clip, type Project, assetOf, clamp, clipEnd, findClip, isTimed, mainTrack, sourceTime, timelineTime } from '../../core/model.ts';
 import { type Found, type Mark, type Path, type Person, type Pick, type What, byHand, choose, nearest, pathOf, pickSide } from '../../core/follow.ts';
 import type { Effort, FromTrack, ToTrack } from '../../ai/track/protocol.ts';
+import { twoHere } from './chip.ts';
 import { isApple } from '../home/offline.ts';
 import { appBase } from '../player.ts';
 import { left } from '../kit.tsx';
@@ -60,7 +61,7 @@ const wake = () => {
   w = new Worker(new URL('../../ai/track/worker.ts', import.meta.url), { type: 'module' });
   w.onmessage = (e: MessageEvent<FromTrack>) => { const m = e.data; if (!wait || m.id !== wait.id) return; if (m.type === 'stage') { wait.stage?.(m); return; } if (m.type === 'part' || m.type === 'held') { wait.part?.(m); return; } const q = wait; wait = null; if (m.type === 'failed') q.no(new Error(m.message)); else q.ok(m); rest(); };
   w.onerror = (e) => { const q = wait; wait = null; quit(); q?.no(new Error(`This tool stopped: ${e.message || 'unknown error'}`)); };
-  w.postMessage({ type: 'look', base: appBase(), careful: careful(), alone } satisfies ToTrack);
+  w.postMessage({ type: 'look', base: appBase(), careful: careful(), alone, two: twoHere() } satisfies ToTrack);
 };
 /** Phones that close a page at a fixed amount of memory, however fast they are. */
 export const careful = () => isApple() || player.device?.tier === 'low';

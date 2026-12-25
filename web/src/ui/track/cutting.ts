@@ -11,7 +11,7 @@ import { addExtra, edit, get, player, previewAs, settle, set, showPreview, toast
 import { type Ground, type Outline, outlineAt, outlineOf } from './outline.ts';
 import { bringTool, toolHere } from './ready.ts';
 import { type Points, changed, markAt, near, noPoints } from './points.ts';
-import { begun as chipBegun, chipHere, noteTime, said as chipSaid } from './chip.ts';
+import { begun as chipBegun, chipHere, noteTime, said as chipSaid, twoBegun } from './chip.ts';
 import { ask, onChip, clipNow, fileTime, footage, idle, notePace, paces, put, quit, trackState } from './track.ts';
 
 export type Tool = 'keep' | 'drop' | 'frame';
@@ -152,7 +152,7 @@ export const cutThrough = async (c: Clip, marks: Taps[], from?: number, back?: H
   };
   const start = performance.now(); let fast = false;
   try {
-    let r = await quick(); fast = !!r; r ??= stopped ? null : await go(use);
+    let r = await quick(); fast = !!r; if (!r && !stopped) { const over = twoBegun(); try { r = await go(use); } finally { over(); } }
     if (!r || r.type !== 'cut' || stopped) return null; notePace('cut', r.ms); if (!isStill(c) && !back && !old) noteTime({ when: Date.now(), clip: c.span, took: (performance.now() - start) / 1000, fast: fast || r.ran.on === 'webgpu' });
     const x = await addExtra('matte', new File([r.matte], `Cut-out of ${a.name}`)); if (!x) return null;
     unsure.set(x.id, r.weak); return { id: x.id, name: a.name, gone: r.gone, looked: r.looked, weak: r.weak };

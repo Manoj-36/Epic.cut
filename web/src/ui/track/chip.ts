@@ -17,11 +17,19 @@ export const chipHere = async (): Promise<{ half: boolean } | null> => {
   if (!isApple() || read() === 'cpu') return null;
   return (asked ??= (async () => { try { const a = await (navigator as { gpu?: { requestAdapter: () => Promise<{ features?: { has: (n: string) => boolean } } | null> } }).gpu?.requestAdapter(); return a ? { half: !!a.features?.has('shader-f16') } : null; } catch { return null; } })());
 };
-/** A run begins. Whoever leaves the page or puts the phone away has not lost it to the chip, so then the note is taken back. */
-export const begun = (): (() => void) => {
-  const was = read(), hold = () => write(document.hidden ? was : 'try'), gone = () => write(was); hold(); document.addEventListener('visibilitychange', hold); addEventListener('pagehide', gone);
-  return () => { document.removeEventListener('visibilitychange', hold); removeEventListener('pagehide', gone); if (read() === 'try') write(was); };
+/** A run begins: `now` puts the note down, `back` takes it away. Whoever leaves the page or puts the phone away has not lost it to the run, so then the note is taken back. */
+const watched = (now: () => void, back: () => void): (() => void) => {
+  const hold = () => (document.hidden ? back() : now()); hold(); document.addEventListener('visibilitychange', hold); addEventListener('pagehide', back);
+  return () => { document.removeEventListener('visibilitychange', hold); removeEventListener('pagehide', back); };
 };
+export const begun = (): (() => void) => { const was = read(), over = watched(() => write('try'), () => write(was)); return () => { over(); if (read() === 'try') write(was); }; };
+
+// Two parts of the processor at work at once take more memory than one. The same note, for that.
+const TWO = 'epic.cut.two', two = (v?: string | null): string | null => { try { if (v) localStorage.setItem(TWO, v); else if (v === null) localStorage.removeItem(TWO); return localStorage.getItem(TWO); } catch { return 'one'; } };
+if (two() === 'try') two('one');
+/** May the cut-out keep two parts of the processor busy here? */
+export const twoHere = (): boolean => two() !== 'one' && (navigator.hardwareConcurrency || 1) > 2 && ((navigator as { deviceMemory?: number }).deviceMemory ?? 4) > 2;
+export const twoBegun = (): (() => void) => { if (!twoHere()) return () => {}; const over = watched(() => two('try'), () => two(null)); return () => { over(); if (two() === 'try') two(null); }; };
 
 /** How long the last cut-outs took on this device, for "About and licences". */
 export interface Took { when: number; clip: number; took: number; fast: boolean } // clip, took: seconds

@@ -17,6 +17,8 @@ import { matteAt, outlinesOf, packCells, packMatte, readMatte } from '../../engi
 import { type Grid, type Rect, boundsOf, overlap, resample, spread, squareAround, trim, windowFor } from './crop.ts';
 import { type Chip, graphicsHere, note, noted, onGraphics, settle } from './chip.ts';
 import { Cutter, type Line, type Marked, type Rest, doubts, join, line, opened } from './cut.ts';
+import { alone as one, shared } from './net/hands.ts';
+import { program } from './net/program.ts';
 import { Cutout } from './lib/cutout.js';
 import { Close, type Stretch, type View, Reader, plan } from './reader.ts';
 import { PointTracker, betterSpot, gripOf } from './point.ts';
@@ -299,7 +301,7 @@ const shelfOf = () => new Shelf(base, 'epic-cutout-2', 'models/cutout');
 const NOT_HERE = 'no-chip'; // the page then starts again without it
 /** Said by the page: a phone or tablet that closes pages at a fixed amount of memory. There the graphics chip is left alone: trying
  *  it means two engines and all models twice in memory at the same moment, which is where an iPhone closed the page. */
-let careful = false, alone = false;
+let careful = false, alone = false, two = false;
 let knife: { size: CutSize; t: Promise<Knife> } | null = null, graphics: Promise<{ half: boolean } | null> | null = null;
 const cutter = (size: Exclude<CutSize, 0>, id: number) => {
   if (knife?.size === size) return knife.t; const was = knife;
@@ -313,7 +315,9 @@ const cutter = (size: Exclude<CutSize, 0>, id: number) => {
     const make = async () => { await get([named(eye), ...list.sizes[size]]); return onGraphics(shelf, read(eye)); };
     let chip = gpu ? await noted(key) : 'wasm', k: Cutout | null = null;
     if (chip === 'webgpu') try { k = await make(); } catch { chip = 'wasm'; void note(key, 'wasm'); }
-    if (!k) { await get([named('encoder.onnx'), ...list.sizes[size]]); k = await Cutout.create(await engine(), read('encoder.onnx'), { executionProviders: ['wasm'] }, 4); } // four earlier pictures in mind instead of seven: a processor spends most of its time on them
+    if (!k) { await get([named('encoder.onnx'), ...list.sizes[size]]); const open = async (kind?: typeof shared) => Cutout.create(await engine(), read('encoder.onnx'), { executionProviders: ['wasm'] }, 4, kind && (async (load, n) => kind({ program: program(), eyes: await load('encoder.onnx'), mind: await load('memory-attention.onnx'), keep: await load('memory-encoder.onnx'), size: n })));
+      if (two) try { k = await open(shared); } catch (e) { two = false; console.info('cut-out: one part alone does the work:', String(e).slice(0, 160)); }
+      try { k ??= await open(one); } catch (e) { console.info('cut-out: the general program does the work:', String(e).slice(0, 160)); } k ??= await open(); } // four earlier pictures in mind instead of seven: a processor spends most of its time on them
     return { size, k, ran: { model: 'EdgeTAM', size, on: chip ?? 'wasm' }, id: key, chip, make };
   })();
   t.catch(() => { knife = null; }); knife = { size, t }; work = null; return t;
@@ -429,7 +433,7 @@ const cut = async (m: Extract<ToTrack, { type: 'cut' }>) => {
   const redo = m.keepBefore && base.size > N * 0.9 && marks.some((q) => q.i === newest) && marks[0].i !== newest;
   if (!redo) base = new Map();
   // How often to look: as often as keeps the wait to a few times the clip's length, but never so seldom that a swinging arm is lost.
-  let begun = 0, done = 0, told = 0; c.looks = c.spent = 0; const step = () => { if (m.every) return Math.max(1, Math.round((m.every * (1 / 30)) / dt)); const ms = c.looks > 2 ? c.spent / c.looks : 0, rate = !ms ? 10 : Math.max(SLOW, Math.min(careful ? 15 : 60, 4500 / ms)); return Math.max(1, Math.round(1 / rate / dt)); };
+  let begun = 0, done = 0, told = 0; c.looks = c.spent = c.hits = 0; const step = () => { if (m.every) return Math.max(1, Math.round((m.every * (1 / 30)) / dt)); const ms = c.looks > 2 ? c.spent / c.looks : 0, rate = !ms ? 10 : Math.max(SLOW, Math.min(careful ? 15 : 60, 4500 / ms)); return Math.max(1, Math.round(1 / rate / dt)); };
   const first = marks[0].i, after = (i: number) => order.find((x) => x > i) ?? N, before = (i: number) => [...order].reverse().find((x) => x < i) ?? 0;
   const total = redo ? after(newest) - before(newest) + 2 : N + 2 + order.reduce((n, i) => n + (i > first ? i - before(i) : i < first ? after(i) - i : 0), 0);
   const tick = () => { const now = performance.now(); if (!begun) begun = now; done++; if (now - told > 120) { told = now; post({ type: 'stage', id: m.id, stage: 'track', done: Math.min(done, total), total, ms: done > 8 ? (now - begun) / (done - 1) : undefined }); } };
@@ -440,7 +444,7 @@ const cut = async (m: Extract<ToTrack, { type: 'cut' }>) => {
   /** From a marked picture to another one, into `to`. Corrections on the way are taken in when `fix` is set. */
   const go = async (i: number, end: number, taps: Tap[], prior: Grid | null, to: Map<number, Line>, fresh: boolean, fix: boolean, safe?: (r: () => Rest) => void) => {
     let r = r0; if (!r || prior || i !== first) { const { img } = await one(i); r = await c.mark(new Close({ info: { ...m.from.info, rotation: 0 } } as Media, []).view(i, img, [0, 0, W, H]), `run${i}`, taps, prior); img.close(); }
-    await r.learn(); c.forget(); c.begin(r, fresh); marked.set(i, r);
+    await r.learn(); c.forget(); c.begin(r, fresh); marked.set(i, r); if (fresh) c.back = [];
     if (end === i) { to.set(i, line(r, t[i])); return; }
     await c.run(end > i ? src.forward(i, end) : src.backward(end, i, () => c.place), r, t, end, step, (n, l) => (to === base ? put(n, l) : to.set(n, l)), tick, fix ? mend(i) : undefined, fix ? order : [], safe);
   };
@@ -461,18 +465,19 @@ const cut = async (m: Extract<ToTrack, { type: 'cut' }>) => {
       await c.run(way === 1 ? src.forward(rest.i, N) : src.backward(0, rest.i, () => c.place), rest.last, t, way === 1 ? N : 0, step, put, tick, undefined, [], safe(way), rest);
     } else await go(first, N, begin, null, base, true, true, safe(1));
     if (first > 0 && way === 1) { c.begin(marked.get(first)!, true); await c.run(src.backward(0, first, () => c.place), marked.get(first)!, t, 0, step, put, tick, mend(first), [...order].reverse(), safe(-1)); }
+    if (order.length === 1) await c.returns((x, y) => (y > x ? src.forward(x, y) : src.backward(y, x, () => c.place)), t, step, put, () => {});
     for (const i of order) if (i !== first) await back(i, i > first ? before(i) : after(i));
   }
-  src.end(); c.forget(); console.info(`cut-out: ${c.looks} looks at ${base.size} pictures, ${Math.round(c.spent / Math.max(1, c.looks))} ms each, ${ran.size} on ${ran.on}`);
+  src.end(); c.forget(); console.info(`cut-out: ${c.looks} looks at ${base.size} pictures, ${Math.round(c.spent / Math.max(1, c.looks))} ms each, ${ran.size} on ${ran.on}${n.k.own?.two ? `, two at work, ${c.hits} guesses right` : ''}`);
   const lines = [...base.keys()].sort((a, b) => a - b).map((i) => base.get(i)!);
   return { matte: packMatte(W, H, lines), ms: done > 8 ? ((performance.now() - begun) / (done - 1)) * Math.max(1, 1 / dt / 31) : 0, gone: lines.filter((l) => l.sure < 0).length, looked: c.looks + 1, weak: [...weak, ...doubts(lines)].sort((a, b) => a - b), ran };
 };
 
 self.onmessage = async (ev: MessageEvent<ToTrack>) => {
   const m = ev.data;
-  if (m.type === 'look') { base = m.base; careful = !!m.careful; alone = !!m.alone; return; }
+  if (m.type === 'look') { base = m.base; careful = !!m.careful; alone = !!m.alone; two = !!m.two; return; }
   /** Work on the graphics chip that fails is done again on the processor, now and from now on. */
-  const safe = async <T,>(f: () => Promise<T>): Promise<T> => { try { return await f(); } catch (e) { const n = await knife?.t.catch(() => null); if (alone || n?.ran.on !== 'webgpu') throw e; console.info('cut-out goes back to the processor:', String(e).slice(0, 200)); await note(n.id, 'wasm'); knife = work = null; return f(); } };
+  const safe = async <T,>(f: () => Promise<T>): Promise<T> => { try { return await f(); } catch (e) { const n = await knife?.t.catch(() => null); if (n?.k.own?.two) { two = false; console.info('cut-out: goes on with one part:', String(e).slice(0, 200)); void n.k.release().catch(() => {}); knife = work = null; return f(); } if (alone || n?.ran.on !== 'webgpu') throw e; console.info('cut-out goes back to the processor:', String(e).slice(0, 200)); await note(n.id, 'wasm'); knife = work = null; return f(); } };
   try {
     if (m.type === 'find') post({ type: 'found', id: m.id, boxes: await find(m) });
     else if (m.type === 'spot') post({ type: 'spotted', id: m.id, ...(await spotAt(m)) });

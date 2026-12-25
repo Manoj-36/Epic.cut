@@ -16,7 +16,7 @@ export interface Prior { matte?: Blob; marks?: Taps[] }
 /** A run through a clip as far as it got, to go on from after the page was closed. Belongs to exactly one clip, stretch and set of points (`key`). */
 export interface Held { key: string; way: 1 | -1; at: number; size: CutSize; rest: unknown; lines: unknown[] }
 export type ToTrack =
-  | { type: 'look'; base: string; careful?: boolean; alone?: boolean } // careful: a phone whose browser closes the page when it takes too much memory. alone: this worker opens the graphics chip and nothing else, so only one engine is ever in memory
+  | { type: 'look'; base: string; careful?: boolean; alone?: boolean; two?: boolean } // two: there are cores and memory for a second worker. careful: a phone whose browser closes the page when it takes too much memory. alone: this worker opens the graphics chip and nothing else, so only one engine is ever in memory
   | { type: 'find'; id: number; from: Footage; what: What; t: number; side: number }
   | { type: 'track'; id: number; from: Footage; what: What; a: number; b: number; cuts: number[]; marks: Mark[]; effort: Effort }
   | { type: 'suggest'; id: number; from: Footage; t: number }

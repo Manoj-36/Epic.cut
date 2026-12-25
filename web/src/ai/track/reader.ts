@@ -93,7 +93,7 @@ export class Reader {
 }
 
 /** One picture that is open: any part of it can be read, at any size, straight from the video's own pixels. */
-export interface View { i: number; grab: (rect: readonly number[], n: number) => Uint8ClampedArray; copy: () => Promise<ImageBitmap>; keep: (rect: readonly number[], n: number) => View; free: () => void } // free: a kept part is not needed any more. copy: all of it, upright. keep: one part of it that stays readable after the picture has gone
+export interface View { i: number; grab: (rect: readonly number[], n: number) => Uint8ClampedArray; copy: () => Promise<ImageBitmap>; keep: (rect: readonly number[], n: number) => View; free: () => void; hold?: () => View } // free: a kept part is not needed any more. copy: all of it, upright. keep: one part of it that stays readable after the picture has gone. hold: the whole of it stays open until it is freed; not more than one or two at a time
 /** All pictures of a stretch one after the other, without a copy of the whole. For the cut-out, which looks closely at one place. */
 export class Close {
   // Canvases are used again and again, one kind for each size. A new one for every picture filled an iPhone's memory within
@@ -118,7 +118,7 @@ export class Close {
     }, copy: () => { const { W, H } = this, k = Math.min(1, 1920 / Math.max(W, H)), s = Math.round(Math.max(W, H) * k), c = new OffscreenCanvas(Math.round(W * k), Math.round(H * k)); this.put(c.getContext('2d', { alpha: false })!, img, [0, 0, Math.max(W, H), Math.max(W, H)], s, own); const out = createImageBitmap(c); void out.finally(() => { c.width = c.height = 1; }).catch(() => {}); return out; } };
   }
   /** Pictures number a to b, both counted. Each is open only until the next is asked for. */
-  async *forward(a: number, b: number): AsyncGenerator<View> { for await (const [i, f] of this.frames(a, b)) yield this.view(i, f); }
+  async *forward(a: number, b: number): AsyncGenerator<View> { for await (const [i, f] of this.frames(a, b)) yield { ...this.view(i, f), hold: () => { const g = f.clone(); return { ...this.view(i, g), free: () => g.close() }; } }; }
   private async *frames(a: number, b: number): AsyncGenerator<[number, VideoFrame]> {
     const { m, t } = this; if (b < a) return; let bad = false, wake: (() => void) | null = null, open: VideoFrame | null = null;
     const slack = t.length > 1 ? ((t[t.length - 1] - t[0]) / (t.length - 1)) * 0.4 : 0.003;
@@ -146,7 +146,7 @@ export class Close {
       const r = where(), x0 = Math.max(0, r[0] - r[2] * 0.3), y0 = Math.max(0, r[1] - r[3] * 0.3), x1 = Math.min(W, r[0] + r[2] * 1.3), y1 = Math.min(H, r[1] + r[3] * 1.3), k = Math.min(1, 1100 / Math.max(x1 - x0, y1 - y0)), w = Math.max(2, Math.round((x1 - x0) * k)), h = Math.max(2, Math.round((y1 - y0) * k)), own = [x0, y0, x1 - x0, y1 - y0];
       const s = Math.max(a, e - Math.max(5, Math.min(23, Math.floor(40e6 / (w * h * 4)))) + 1), run: [number, OffscreenCanvas][] = [];
       for await (const [i, f] of this.frames(s, e)) { const c = new OffscreenCanvas(w, h), x = c.getContext('2d', { alpha: false, willReadFrequently: true })!, K = w / own[2]; x.setTransform(K, 0, 0, h / own[3], -x0 * K, (-y0 * h) / own[3]); x.translate(W / 2, H / 2); const q = this.m.info.rotation; x.rotate((q * Math.PI) / 180); if (q % 180) x.drawImage(f, -H / 2, -W / 2, H, W); else x.drawImage(f, -W / 2, -H / 2, W, H); run.push([i, c]); }
-      while (run.length) { const [i, c] = run.pop()!; yield this.view(i, c, own); c.width = c.height = 1; }
+      while (run.length) { const [i, c] = run.pop()!, free = () => { c.width = c.height = 1; }; let held = false; yield { ...this.view(i, c, own), hold: () => { held = true; return { ...this.view(i, c, own), free }; } }; if (!held) free(); }
       e = s - 1;
     }
   }

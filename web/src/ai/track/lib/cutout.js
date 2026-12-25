@@ -9,34 +9,43 @@
 // Everything here is in window pixels (0..size); Window below says which part of the picture the window shows.
 const MEAN = [0.485, 0.456, 0.406], STD = [0.229, 0.224, 0.225], PTRS = 16;
 
+/** rgba (or rgb) bytes as the encoder wants them. */
+export const numbers = (px, size, ch = 4) => {
+  const n = size * size, a = new Float32Array(3 * n);
+  for (let c = 0; c < 3; c++) {
+    const s = 1 / (255 * STD[c]), b = MEAN[c] / STD[c];
+    for (let i = 0, j = c, o = c * n; i < n; i++, j += ch) a[o + i] = px[j] * s - b;
+  }
+  return a;
+};
+
 /** The memory of one followed object: pictures marked by hand and the last ones that were followed. */
 export class Thing { marked = []; past = []; }
 
 export class Cutout {
-  /** load(name) returns the bytes of a file of the model folder. `memory` = how many earlier pictures are looked at (2 to 7). */
-  static async create(ort, load, options = {}, memory) {
+  /** load(name) returns the bytes of a file of the model folder. `memory` = how many earlier pictures are looked at (2 to 7).
+   *  `own(load, size)`: does the encoder's and the memory's part with a program of its own (net/hands.ts). */
+  static async create(ort, load, options = {}, memory, own) {
     const c = new Cutout(); c.ort = ort;
     c.k = JSON.parse(new TextDecoder().decode(await load('constants.json')));
     c.size = c.k.size; c.side = c.size / 4; c.memory = memory ?? c.k.memory ?? 7;
     // what only another model reads stays on the graphics card
     const gpu = JSON.stringify(options.executionProviders ?? '').includes('webgpu') ? { preferredOutputLocation: 'gpu-buffer' } : {};
     const open = async (name, more) => ort.InferenceSession.create(await load(name + '.onnx'), { extra: { session: { disable_quant_qdq: '1' } }, ...options, ...more }); // unpacks the 8-bit weights once, at loading, not in every run
-    c.encoder = await open('encoder', { ...gpu, freeDimensionOverrides: { size: c.size } }); c.decoder = await open('decoder');
-    c.remember = await open('memory-encoder'); c.attend = await open('memory-attention', gpu);
+    if (own) c.own = await own(load, c.size); else c.encoder = await open('encoder', { ...gpu, freeDimensionOverrides: { size: c.size } });
+    c.decoder = await open('decoder');
+    if (!own) { c.remember = await open('memory-encoder'); c.attend = await open('memory-attention', gpu); }
     c.none = c.#t(new Float32Array(c.side * c.side), [1, 1, c.side, c.side]);
     return c;
   }
-  async release() { for (const s of [this.encoder, this.decoder, this.remember, this.attend]) await s.release(); }
+  async release() { this.own?.close(); for (const s of [this.encoder, this.decoder, this.remember, this.attend]) await s?.release(); }
   #t(data, dims, type = 'float32') { return new this.ort.Tensor(type, data, dims); }
 
   /** rgba (or rgb) bytes of the window, stretched to size x size */
-  async see(px, ch = 4) {
-    const n = this.size * this.size, a = new Float32Array(3 * n);
-    for (let c = 0; c < 3; c++) {
-      const s = 1 / (255 * STD[c]), b = MEAN[c] / STD[c];
-      for (let i = 0, j = c, o = c * n; i < n; i++, j += ch) a[o + i] = px[j] * s - b;
-    }
-    return this.encoder.run({ pixels: this.#t(a, [1, 3, this.size, this.size]) });
+  /** `after`: the picture before is still to be found (`next`); only counts where two are at work. */
+  async see(px, ch = 4, after = false) {
+    if (this.own) { const r = await this.own.see(px, after); return Object.fromEntries(Object.entries(r).map(([k, v]) => [k, this.#t(v.data, v.dims)])); }
+    return this.encoder.run({ pixels: this.#t(numbers(px, this.size, ch), [1, 3, this.size, this.size]) });
   }
   /** WebGPU keeps results on the graphics card: hand them back when a picture is done with. */
   free(seen) { for (const k in seen) seen[k].dispose?.(); }
@@ -51,11 +60,13 @@ export class Cutout {
 
   /** Remember a picture. t = its number in the order of following; byHand = it was marked by a person. */
   async keep(seen, thing, r, t, byHand = false) {
-    const g = this.side;
-    const feed = { feats2: seen.feats2, mask: this.#t(r.mask, [1, 1, g, g]), from_click: this.#t(Float32Array.of(byHand ? 1 : 0), [1]) };
-    if (this.remember.inputNames.includes('score')) feed.score = this.#t(Float32Array.of(r.score), [1]); // SAM 2.1 only
-    const e = await this.remember.run(feed);
-    const m = { t, tokens: await e.tokens.getData(true), pos: await e.tokens_pos.getData(true), pointer: r.pointer };
+    const g = this.side; let m;
+    if (this.own) m = { t, ...this.own.keep(seen.feats2.data, r.mask, byHand), pointer: r.pointer };
+    else {
+      const feed = { feats2: seen.feats2, mask: this.#t(r.mask, [1, 1, g, g]), from_click: this.#t(Float32Array.of(byHand ? 1 : 0), [1]) };
+      if (this.remember.inputNames.includes('score')) feed.score = this.#t(Float32Array.of(r.score), [1]); // SAM 2.1 only
+      const e = await this.remember.run(feed); m = { t, tokens: await e.tokens.getData(true), pos: await e.tokens_pos.getData(true), pointer: r.pointer };
+    }
     if (byHand) thing.marked = [...thing.marked.filter((x) => x.t !== t), m];
     else { thing.past.push(m); if (thing.past.length >= PTRS) thing.past.shift(); }
   }
@@ -79,6 +90,7 @@ export class Cutout {
       k += S;
     }
     for (const [o, m] of pointers) { mem.set(m.pointer, k * 64); for (let i = 0; i < 4; i++) pos.set(ptrpos[o], (k + i) * 64); k += 4; }
+    if (this.own) return this.#t(await this.own.recall(seen.feats2.data, mem, pos, at), [1, 256, this.size / 16, this.size / 16]);
     const r = await this.attend.run({ feats2: seen.feats2, memory: this.#t(mem, [1, M, 64]), memory_pos: this.#t(pos, [1, M, 64]), memory_index: this.#t(at, [M], 'int32') });
     return r.conditioned;
   }

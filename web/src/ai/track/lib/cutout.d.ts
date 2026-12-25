@@ -2,12 +2,14 @@ import type { Ort } from '../../speech/graphs.ts';
 export interface Seen { readonly feats2: unknown }
 export interface Answer { mask: Float32Array; side: number; score: number; sure: number; pointer: Float32Array }
 export interface Memory { t: number; tokens: Float32Array; pos: Float32Array; pointer: Float32Array }
+import type { Own } from '../net/hands.ts';
+export function numbers(px: Uint8ClampedArray | Uint8Array, size: number, ch?: number): Float32Array;
 export class Thing { marked: Memory[]; past: Memory[] }
 export class Cutout {
-  static create(ort: Ort, load: (name: string) => Promise<Uint8Array>, options?: Record<string, unknown>, memory?: number): Promise<Cutout>;
-  size: number; side: number; memory: number;
+  static create(ort: Ort, load: (name: string) => Promise<Uint8Array>, options?: Record<string, unknown>, memory?: number, own?: (load: (name: string) => Promise<Uint8Array>, size: number) => Promise<Own>): Promise<Cutout>;
+  own?: Own; size: number; side: number; memory: number;
   release(): Promise<void>;
-  see(px: Uint8ClampedArray | Uint8Array, ch?: number): Promise<Seen>;
+  see(px: Uint8ClampedArray | Uint8Array, ch?: number, after?: boolean): Promise<Seen>;
   free(seen: Seen): void;
   tap(seen: Seen, points: [number, number][], labels: number[], prior?: Float32Array | null, thing?: Thing | null): Promise<Answer>;
   next(seen: Seen, thing: Thing): Promise<Answer>;
