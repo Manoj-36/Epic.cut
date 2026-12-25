@@ -1,0 +1,36 @@
+pass 09-canvas/intoAFrame (high, 4.2s)
+     {"ways":{"webgl canvas":"255,0,0,255","webgl canvas, flushed":"255,0,0,255","flat canvas":"255,0,0,255","webgl canvas, handed over as a picture":"OperationError: Failed to construct 'VideoFrame': Failed to create video frame","webgl canvas drawn on a flat one":"255,0,0,255","read back":"255,0,0,255","webgl canvas, made a picture":"255,0,0,255","can":{"avc1.640028":true,"avc1.42001f":true,"hvc1.1.6.L93.B0":false,"vp09.00.31.08":true},"chip":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"}}
+     device: {"tier":"low","draw":66.8,"decode":0}
+pass 09-canvas/smallCopies (high, 13.7s)
+     {"spread of the small copy":{"a canvas, low":36.8,"a canvas, medium":36.8,"a canvas, high":36.8,"a canvas, low, read often":36.7,"a canvas, medium, read often":8.3,"a canvas, high, read often":8.3,"a picture, low":36.8,"a picture, medium":36.8,"a picture, high":36.8,"a picture, low, read often":36.7,"a picture, medium, read often":8.3,"a picture, high, read often":8.3,"a drawn video picture, low":36.8,"a drawn video picture, medium":36.8,"a drawn video picture, high":36.8,"a drawn video picture, low, read often":36.7,"a drawn video picture, medium, read often":8.3,"a drawn video picture, high, read often":8.3,"a video picture, low":36.8,"a video picture, medium":36.8,"a video picture, high":36.8,"a video picture, low, read often":36.8,"a video picture, medium, read often":8.3,"a video picture, high, read often":8.3},"takes ordinary memory for that":true}
+     device: {"tier":"low","draw":138.7,"decode":0}
+    ✗ and while playing: {"worst":0.492,"points":[627,353],"place":[627,353]}
+FAIL 12-sharp/wires (high, 7.1s)
+     {"unevenness":{"paused":0.056,"playing":0.492}}
+     device: {"tier":"low","draw":57.2,"decode":0}
+pass 28-follow/face (high, 53.2s)
+     {"ms for 5 s of video, all in":37824,"sunglasses":{"typical":1,"worst":2.5,"on":[226,103],"keys":59}}
+     device: {"tier":"low","draw":181.7,"decode":3}
+pass 28-follow/several (high, 71.1s)
+     {"the tapped face, then after the cut":{"d":{"typical":0.8,"worst":1.6,"on":[226,103]},"e":{"typical":0.9,"worst":13.6,"on":[225,103]},"keys":27}}
+     device: {"tier":"low","draw":98.3,"decode":11}
+pass 28-follow/point (high, 58.1s)
+     {"ms for the clip":28709,"star on the point":{"typical":0.7,"worst":2.6,"on":[270,264],"keys":17},"two points":{"typical":0.7,"worst":2.2,"on":[255,261],"grows":0.683,"want":0.697}}
+     device: {"tier":"low","draw":155.9,"decode":8}
+pass 28-follow/object (high, 165.8s)
+     {"cuts in it":[2.5],"star on the car":{"typical":2.3,"worst":4.8,"on":[256,261],"keys":17},"told":["cut-out: its files are here"],"after following again from 2 s":{"typical":1.6,"worst":4.8,"on":[257,261]},"after the cut":{"typical":1.4,"worst":9.5,"on":[257,259]}}
+     device: {"tier":"low","draw":57.6,"decode":10}
+FAIL 28-follow/hands (high, 174.3s) waited too long for the run: [[],"Following64%About 1:24 leftStop",[]]
+     device: {"tier":"low","draw":61.5,"decode":3}
+pass 28-follow/textFollows (high, 81.8s)
+     {"text":{"typical":2.1,"worst":7.4,"on":[134,-39],"keys":38}}
+     device: {"tier":"low","draw":64.2,"decode":0}
+pass 70-play/oneClipHd (high, 11.7s)
+     {"1080p":{"startMs":165,"fps":4.1,"medianGap":237,"p95Gap":355,"worstGap":355,"over50ms":18,"undecoded":134,"scale":0.4,"soundGaps":0,"soundLate":0,"longTasks":0,"longestTask":0,"load":0}}
+     device: {"tier":"low","draw":57.5,"decode":0}
+pass 87-learned/remembers (high, 10.6s)
+     device: {"tier":"low","draw":57.4,"decode":0}
+pass 87-learned/forgetsAndStops (high, 15.1s)
+     device: {"tier":"low","draw":57.7,"decode":0}
+
+10 passed, 2 failed, 0 skipped on high
