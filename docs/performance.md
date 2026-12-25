@@ -135,7 +135,17 @@ One canvas. Scrolling only moves it; it is painted again when something on it ch
 
 ### Storage
 
-IndexedDB holds projects, covers and waveforms; private files hold media (`media/`), light copies (`light/`) and exports (`exports/`, emptied at the next start). A file counts as kept only once its copy is complete and noted. Without storage the app works from memory and says so.
+IndexedDB holds projects, covers and waveforms; private files hold media (`media/`), light copies (`light/`) and exports (`exports/`, emptied at the next start). A file counts as kept only once its copy was read back and noted.
+
+Phones by Apple have lost files between two visits (seen twice on the owner's iPhone in December; the cause there is not proven). What holds against it, in `ui/home/keep.ts` and `mirror.ts`:
+
+- Every copy has a name of its own (`media/<id>~<time>`), so nothing is ever copied onto itself, and the old one goes when the new one was read back.
+- On phones by Apple a second copy lies in the database. A page shown inside another page also gets one in the page cache: measured in WebKitGTK 2.52, such a page finds its database and small notes emptied at every start of the app, while the cache stays, and has a tenth of the room. Files over 600 MB get no copy in the cache.
+- The lists of projects and files lie a second time in the private files and the cache, and come back when the database was emptied (not when the person deleted everything: a mark in the database tells the two apart).
+- Each place counts its visits. A place that was emptied is no longer used for further copies. About and licences shows the counts ("What stays here between visits") and which clips were found missing and why.
+- A clip chosen again is known by size, or by kind, length and shape (`match.ts`); one of several is enough.
+
+Tests: `05-keep`, `06-phones`, `07-projects/lostClips`, `tests/missing.test.ts`. Without storage the app works from memory and says so.
 
 ### Offline and privacy
 
