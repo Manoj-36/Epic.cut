@@ -116,7 +116,7 @@ const track = async (m: Extract<ToTrack, { type: 'track' }>): Promise<{ found: F
   // A stick is only a few cells wide in an outline, and lost easily; but it is straight, and is looked for as that.
   // `start` finds it in the first picture, `rimOf` says where the marked end is there. `strong`: with the better body model.
   const thin = async (q: { i: number; box: Box }, end: number, start: (p: Pic, k: number) => Bar | null, rimOf: (b: Bar, last: boolean, k: number) => [number, number] | undefined, strong: boolean, l: (Spot | null)[], upper: (Spot | null)[], lower: (Spot | null)[], a: number): Promise<boolean> => {
-    const pace = dt / m.effort.every, every = Math.max(m.effort.every, Math.round(0.1 / pace)), side = Math.min(long, 854), up = end >= q.i, n = Math.abs(end - q.i) + 1, no = (i: number) => (up ? q.i + i : q.i - i), use = (l: number[]) => new Reader(v, { t: s.t, use: [...l].sort((x, y) => x - y) }, side), steps = Array.from({ length: n }, (_, i) => i);
+    const pace = dt / m.effort.every, every = Math.max(m.effort.every, Math.round(0.1 / pace)), each = Math.max(m.effort.every, Math.round(1 / 15 / pace)), /* fifteen exact places a second, whatever is followed */ side = Math.min(long, 854), up = end >= q.i, n = Math.abs(end - q.i) + 1, no = (i: number) => (up ? q.i + i : q.i - i), use = (l: number[]) => new Reader(v, { t: s.t, use: [...l].sort((x, y) => x - y) }, side), steps = Array.from({ length: n }, (_, i) => i);
     const pic = (p: Frame) => ({ w: p.width, h: p.height, d: p.data }), run = (r: Reader) => (up ? r.forward(q.i, end) : r.backward(end, q.i)); let first: Bar | null = null; const looks: Look[] = [];
     const r1 = use(steps.filter((i) => i % every === 0 || i === n - 1).map(no));
     const body = await wristTool(strong, m.id).catch(() => null), hands = new Map<number, Grip[]>(); let owner = false;
@@ -124,14 +124,14 @@ const track = async (m: Extract<ToTrack, { type: 'track' }>): Promise<{ found: F
       if (!first) { first = start(pic(p), r1.k); if (!first) return false; looks.push({ i: p.i, bars: [first] }); total += Math.ceil(n / every); } else looks.push(look(pic(p), first, p.i));
       const f = first, y = !body ? null : p.i === q.i ? await whose(body, p, (y) => Math.min(...handsOf(y).map((h) => handAt(f, h)))) : owner ? await body.next(p, { dt: every * pace, smooth: false }) : null; if (y) { owner = true; hands.set(p.i, handsOf(y)); } tick();
     }
-    if (!first) return false; const g = guide(first, looks.map((x) => gripped(x, hands.get(x.i) ?? [])), r1.w, pace), got: (Bar | null)[] = new Array(n).fill(null), near = steps.filter((i) => i % m.effort.every === 0 || i === n - 1);
+    if (!first) return false; const g = guide(first, looks.map((x) => gripped(x, hands.get(x.i) ?? [])), r1.w, pace), got: (Bar | null)[] = new Array(n).fill(null), near = steps.filter((i) => i % each === 0 || i === n - 1); total -= Math.ceil(n / m.effort.every) - near.length;
     // The end near the hand that holds it is looked for beyond the arm.
     const held = heldBy(looks.flatMap(({ i }) => { const b = g(i)?.at, h = hands.get(i); return b && h ? [{ b, h }] : []; })), strips: ({ s: Strip; hold: Hold | null } | null)[] = [], free: (Lane | null)[][] = [[], []];
     for await (const p of run(use(near.map(no)))) {
       const w = g(p.i), b = w && (exact(pic(p), w, first.thick) ?? (w.room <= 6 ? w.at : null)); if (b) got[Math.abs(p.i - q.i)] = b;
       for (const n of [0, 1]) if (held !== n) free[n].push(b && lane(pic(p), b, !!n)); else { const s = b && strip(pic(p), b, !!n); strips.push(s && b ? { s, hold: holdOf(s, Math.hypot(b.x1 - b.x0, b.y1 - b.y0), gripsAt(hands, p.i, every)) } : null); } tick();
     }
-    for (const n of [0, 1]) { const mark = rimOf(first, !!n, r1.k), way = m.effort.every * pace, l = held === n ? heldEnd(strips, way, mark) : freeEnd(free[n], way, mark); for (const [j, e] of l.entries()) { const b = got[near[j]]; if (b && e) got[near[j]] = withEnd(b, !!n, e); } }
+    for (const n of [0, 1]) { const mark = rimOf(first, !!n, r1.k), way = each * pace, l = held === n ? heldEnd(strips, way, mark) : freeEnd(free[n], way, mark); for (const [j, e] of l.entries()) { const b = got[near[j]]; if (b && e) got[near[j]] = withEnd(b, !!n, e); } }
     for (let k = 1; k < near.length; k++) { const x = got[near[k - 1]], y = got[near[k]]; if (x && y) for (let i = near[k - 1] + 1; i < near[k]; i++) got[i] = between(x, y, (i - near[k - 1]) / (near[k] - near[k - 1])); }
     const o = spotsOf(calm(got, Math.max(2, Math.round(0.17 / pace))), first, r1.k, q.box); for (let i = 0; i < n; i++) { const j = no(i) - a; l[j] = o.object[i]; upper[j] = o.upper[i]; lower[j] = o.lower[i]; } return true;
   };

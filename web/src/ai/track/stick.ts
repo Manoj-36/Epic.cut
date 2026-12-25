@@ -3,7 +3,7 @@
 // the whole run is known before anything is decided, a moment behind a leg or against dark ground is not the end of it.
 import type { Spot } from '../../core/follow.ts';
 import type { Box } from './lib/track-common.js';
-import { type Bar, CELL, DEEP, IN, type Lane, type Look, OUT, type Pic, type Strip, bars, once, snap, strip, wayOf } from './bar.ts';
+import { type Bar, CELL, DEEP, IN, type Lane, type Look, OUT, type Pic, type Strip, bars, lane, once, snap, strip, wayOf } from './bar.ts';
 
 const len = (b: Bar) => Math.hypot(b.x1 - b.x0, b.y1 - b.y0);
 /** With its beginning where `a` has its beginning. */
@@ -28,10 +28,13 @@ export const tipAt = (p: Pic, x: number, y: number): { bar: Bar; last: boolean }
     const q = snap(p, b, b.thick, 4) ?? b, L = len(q); if (L < long || q.score < Math.max(much, L * 0.5)) continue;
     for (const last of [false, true]) {
       const s = last ? 1 : -1, ex = last ? q.x1 : q.x0, ey = last ? q.y1 : q.y0, ux = ((q.x1 - q.x0) / L) * s, uy = ((q.y1 - q.y0) / L) * s, k = (x - ex) * ux + (y - ey) * uy, side = Math.abs((y - ey) * ux - (x - ex) * uy);
-      if (k < -Math.min(36, Math.max(12, L * 0.13)) || k > OUT * CELL * 0.85 || side > 6 + Math.max(0, k) * 0.07) continue;
-      const c = strip(p, q, last).is, at = IN + Math.round(k / CELL), some = (m: number, n: number) => c.slice(m, n).reduce((a, v) => a + v, 0) / (n - m); if (k > 12 && some(at - 7, at) < 0.35) continue;
+      if (k < -Math.min(36, Math.max(12, L * 0.13)) || k > OUT * CELL * 0.85 || side > (L > p.w * 0.25 ? 9 + Math.max(0, k) * 0.12 : 6 + Math.max(0, k) * 0.07)) continue; // an arm is straight too, but shorter: there less is let pass
+      const c = strip(p, q, last).is, at = IN + Math.round(k / CELL), some = (m: number, n: number) => c.slice(m, n).reduce((a, v) => a + v, 0) / (n - m);
+      if (side > 9 + Math.max(0, k) * 0.07 || (k > 12 && some(at - 7, at) < 0.35)) { // not plain to see up to the tap: then one smooth, clear way has to lead there
+        const e = lane(p, q, last), z = DEEP + Math.round(k / CELL), clear = (m: number, n: number) => e.is.slice(m, n).filter((v) => v > 14).length / (n - m), off = (y - ey) * ux - (x - ex) * uy; if (Math.abs(off - e.side[z]) > 8 || clear(DEEP - 20, z - 2) < 0.75 || clear(z - 12, z - 2) < 0.6) continue;
+      }
       if (some(at + 6, at + 18) > 0.75) continue; // it goes on there: not its end
-      const v = q.score * (1 - side / 20) * (1 - Math.abs(k) / 200); if (v > top) { top = v; best = { bar: q, last }; }
+      const v = q.score * (1 - side / 40) * (1 - Math.abs(k) / 200); if (v > top) { top = v; best = { bar: q, last }; }
     }
   }
   return best;
@@ -53,9 +56,9 @@ export const guide = (first: Bar, looks: Look[], w: number, pace: number, o?: Pa
 export const place = (p: Pic, g: { at: Bar; room: number }, thick: number): Bar | null => { let best: Bar | null = null; for (const t of new Set([Math.max(3, thick * 0.7), Math.max(4, thick)])) { const q = snap(p, g.at, t, g.room); if (q && (!best || q.score > best.score)) best = q; } return best && along(g.at, best); };
 
 const median = (l: number[]) => { const s = [...l].sort((a, b) => a - b); return s[s.length >> 1]; };
-/** Grass and shade cut a piece off an end for a picture or two, or a shadow turns the line. Each end keeps to what the pictures around it say: along the thing always, to the side only when it is far off. */
+/** Grass and shade cut a piece off an end for a picture or two, or a shadow turns the line. Each end keeps to what the pictures around it say: along the thing always, to the side only when it is far off. The first picture is the one that was marked: it stays as it is. */
 export const calm = (l: (Bar | null)[], r: number): (Bar | null)[] => l.map((b, i) => {
-  if (!b) return b; const L = len(b), ux = (b.x1 - b.x0) / L, uy = (b.y1 - b.y0) / L, near: Bar[] = []; for (let k = Math.max(0, i - r); k <= Math.min(l.length - 1, i + r); k++) { const q = l[k]; if (q) near.push(along(b, q)); } if (near.length < 3) return b;
+  if (!b) return b; const L = len(b), ux = (b.x1 - b.x0) / L, uy = (b.y1 - b.y0) / L, near: Bar[] = [], m = Math.min(r, i); for (let k = i - m; k <= Math.min(l.length - 1, i + m); k++) { const q = l[k]; if (q) near.push(along(b, q)); } if (near.length < 3) return b;
   const end = (x: number, y: number, at: (q: Bar) => [number, number]): [number, number] => { const k = median(near.map((q) => (at(q)[0] - x) * ux + (at(q)[1] - y) * uy)), s = median(near.map((q) => (at(q)[1] - y) * ux - (at(q)[0] - x) * uy)), g = Math.abs(s) > 6 ? s : 0; return [x + ux * k - uy * g, y + uy * k + ux * g]; };
   const [x0, y0] = end(b.x0, b.y0, (q) => [q.x0, q.y0]), [x1, y1] = end(b.x1, b.y1, (q) => [q.x1, q.y1]); return { ...b, x0, y0, x1, y1 };
 });
