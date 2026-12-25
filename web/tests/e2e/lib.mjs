@@ -106,11 +106,11 @@ const startFront = (target) => new Promise((ok) => {
 
 export const start = async ({ url, device = 'high' }) => {
   if (phones.KIND) { const front = await startFront(url), p = await phones.phone(); return { front, device, d: { touch: true }, url, phone: p, stop: async () => { await p.stop(); front.stop(); } }; }
-  const puppeteer = (await import(pathToFileURL(createRequire(path.join(MODULES, 'x.js')).resolve('puppeteer-core')).href)).default;
+  const puppeteer = (process.env.EPIC_DRIVER === 'own' ? await import('../pc/browser.mjs') : await import(pathToFileURL(createRequire(path.join(MODULES, 'x.js')).resolve('puppeteer-core')).href)).default;
   const d = DEVICES[device];
   if (!d) throw new Error(`No device "${device}". Use ${Object.keys(DEVICES).join(', ')}.`);
   const front = await startFront(url);
-  const args = [...(process.env.EPIC_ARGS?.split(' ') ?? []), ...(process.env.EPIC_GPU ? ['--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader'] : []), '--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--mute-audio', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1', '--js-flags=--expose-gc', '--enable-precise-memory-info'];
+  const args = [...(process.env.EPIC_ARGS?.split(' ') ?? []), ...(process.env.EPIC_GPU ? ['--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader'] : []), '--no-sandbox', ...(process.env.EPIC_ANGLE === 'own' ? [] : ['--use-gl=angle', `--use-angle=${process.env.EPIC_ANGLE || 'swiftshader'}`, '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']), '--autoplay-policy=no-user-gesture-required', '--mute-audio', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1', '--js-flags=--expose-gc', '--enable-precise-memory-info'];
   // Fewer cores slow the workers and the software GPU too, which CPU throttling alone does not.
   const first = +(process.env.EPIC_CORE || 0), cores = d.cores && d.cores < os.cpus().length ? `${first}-${Math.min(first + d.cores, os.cpus().length) - 1}` : null; // EPIC_CORE: which one to start at, so two tests need not share
   let bin = CHROME;

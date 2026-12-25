@@ -1,0 +1,11 @@
+#!/bin/bash
+# Runs a part of the tests in a real Edge or Chrome on this PC: run.sh NAME, with BROWSER, SERVE (built or dev) and FILTER set. Results go to $EPIC_OUT.
+cd "$(dirname "$0")/../.."; export EPIC_DRIVER=own EPIC_PC=1 EPIC_BUILT= ; [ -n "$EPIC_ANGLE" ] || unset EPIC_ANGLE; [ -n "$EPIC_ARGS" ] || unset EPIC_ARGS
+case "$BROWSER" in edge) export EPIC_CHROME='C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe';; *) export EPIC_CHROME='C:\Program Files\Google\Chrome\Application\chrome.exe';; esac
+if [ "$SERVE" = dev ]; then cp -r ../pack/dist/models/. public/models/; node node_modules/vite/bin/vite.js --port 5291 --strictPort > "$EPIC_OUT/server.txt" 2>&1 & S=$!
+else export EPIC_BUILT=1; node tests/phones/serve.mjs ../pack/dist 5291 & S=$!; fi
+for i in $(seq 60); do curl -s -o /dev/null http://127.0.0.1:5291/ && break; sleep 1; done; U=http://127.0.0.1:5291/
+node tests/pc/what.mjs $U > "$EPIC_OUT/pc.txt" 2>&1; cat "$EPIC_OUT/pc.txt"
+[ "$SERVE" = dev ] && node tests/e2e/run.mjs '^00-smoke' --url=$U > /dev/null 2>&1 # the first visit makes the dev server prepare its parts and load the page twice
+node tests/e2e/run.mjs "$FILTER" --device=high --url=$U --json="$EPIC_OUT/tests.json" 2>&1 | tee "$EPIC_OUT/log.txt"
+kill $S; exit 0

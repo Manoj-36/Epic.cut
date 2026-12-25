@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { add, imp, load, model, ops, project, put, text } from '../build.mjs';
-import { codesOf, exportTo, probeFile, sleep } from '../lib.mjs';
+import { MEDIA, codesOf, exportTo, probeFile, sleep } from '../lib.mjs';
 
 const O = { height: 360, fps: 30, format: 'mp4', codec: 'avc', quality: 0.5 };
 const starts = (t) => t.ev(() => Object.fromEntries(epic.get().project.tracks.flatMap((k) => k.clips.map((c) => [c.id, +c.start.toFixed(3)]))));
@@ -159,7 +159,7 @@ export default {
   },
   /** Moving GIF and WebP: every picture at its time, see-through parts stay so, it starts over, and the file has it too. */
   async movingPictures(t) {
-    const [g, m, w] = await imp(t, 'anim.gif', 'moves.gif', 'moves.webp'), { execFileSync } = await import('node:child_process'), dir = new URL('../../media/', import.meta.url).pathname;
+    const [g, m, w] = await imp(t, 'anim.gif', 'moves.gif', 'moves.webp'), { execFileSync } = await import('node:child_process'), dir = `${MEDIA}/`;
     const p = project([g, m, w], 640, 360), c = put(p, g, { dur: 5 }); p.bg.color = '#0000ff'; await load(t, p);
     const want = execFileSync('ffmpeg', ['-v', 'error', '-i', dir + 'anim.gif', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { maxBuffer: 1e9 }), S = 200, F = S * S * 3, bad = [];
     for (const [at, k] of [[0, 0], [0.35, 3], [1.05, 10], [1.95, 19], [2.15, 1], [4.55, 5]]) {

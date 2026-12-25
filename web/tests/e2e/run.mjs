@@ -2,7 +2,7 @@
 // The filter matches "file/name" and may be a regular expression. Exit code 1 when something failed.
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { OUT, Skip, open, start } from './lib.mjs';
 
 const arg = (k, d) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
@@ -10,7 +10,7 @@ const filter = process.argv.slice(2).find((a) => !a.startsWith('--')) ?? '';
 const device = arg('device', 'high'), url = arg('url', process.env.EPIC_URL || 'http://127.0.0.1:5190/');
 const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'scenarios');
 const re = new RegExp(filter, 'i'), all = [];
-for (const f of fs.readdirSync(dir).sort()) if (f.endsWith('.mjs') && (process.env.EPIC_PHONE || !f.startsWith('99-phone'))) for (const [name, fn] of Object.entries((await import(path.join(dir, f))).default)) all.push({ id: `${f.slice(0, -4)}/${name}`, fn });
+for (const f of fs.readdirSync(dir).sort()) if (f.endsWith('.mjs') && (process.env.EPIC_PHONE || !f.startsWith('99-phone'))) for (const [name, fn] of Object.entries((await import(pathToFileURL(path.join(dir, f)).href)).default)) all.push({ id: `${f.slice(0, -4)}/${name}`, fn });
 const todo = all.filter((s) => re.test(s.id));
 if (process.argv.includes('--list')) { for (const s of todo) console.log(s.id); process.exit(0); }
 if (!todo.length) { console.error(`Nothing matches "${filter}".`); process.exit(2); }
@@ -31,6 +31,8 @@ for (const s of todo) {
   } catch (e) {
     if (e instanceof Skip) { r.state = r.checks.some((c) => !c.ok) ? 'FAIL' : 'skip'; r.why = e.message; } else { r.state = 'FAIL'; r.why = String(e.message ?? e).slice(0, 600); }
   }
+  const lacks = process.env.EPIC_PC && r.state === 'FAIL' && !r.checks.some((c) => !c.ok) && /no test file (\S+?):/.exec(r.why ?? ''); if (lacks) { r.state = 'skip'; r.why = `${lacks[1]} is not among the clips that may be public`; }
+  if (r.state === 'FAIL' && process.env.EPIC_PC) await t?.page.screenshot({ path: path.join(OUT, `fail-${s.id.replace(/\W+/g, '-')}.png`) }).catch(() => {});
   if (r.state === 'FAIL' && process.env.EPIC_PHONE) await env.phone.picture(path.join(OUT, `fail-${s.id.replace(/\W+/g, '-')}.png`)).catch(() => {});
   r.console = [...new Set(t?.errors ?? [])].slice(0, 8);
   r.seconds = (Date.now() - t0) / 1000;
