@@ -104,6 +104,26 @@ export const filled = (first: Bar, at: (i: number) => { at: Bar; room: number } 
     return (two.i - one.i) * pace > 0.45 ? null : { at: between(one.b, two.b, (i - one.i) / (two.i - one.i)), room: 10 };
   })();
 };
+/**
+ * Where the way of the whole run stops, the thing often still shows for some looks: it swings behind a leg, and what is left is short and
+ * dark, too little to be chosen among all the lines of a picture. But it is known where it was just before. From both rims of a stretch
+ * without it, lines are taken that go through the place where it was held and turn no faster than a hand turns it. Two looks without one end it.
+ */
+export const onward = (at: (i: number) => { at: Bar; room: number } | null, looks: Look[], short: { i: number; p: { b: Bar }[] }[], w: number, pace: number, held: 0 | 1 | null, o = { least: 0.055, turn: 1.1, side: 0.14, miss: 2, most: 1 }): ((i: number) => { at: Bar; room: number } | null) => {
+  const l = [...looks].sort((a, b) => a.i - b.i), more = new Map(short.map((q) => [q.i, q.p.map((x) => x.b)])), was = l.map((q) => at(q.i)?.at ?? null), now = [...was], angle = (b: Bar) => Math.atan2(b.y1 - b.y0, b.x1 - b.x0);
+  for (const d of [1, -1]) for (let r = d > 0 ? 0 : l.length - 1; l[r]; r += d) {
+    if (!was[r] || !l[r + d] || was[r + d]) continue; let last = was[r]!, ago = 0, miss = 0;
+    for (let n = r + d; l[n] && !was[n] && miss < o.miss && Math.abs(l[n].i - l[r].i) * pace <= o.most; n += d) {
+      ago = Math.abs(l[n].i - l[n - d].i) * pace * (miss + 1); const L = len(last), [px, py] = held === 1 ? [last.x1, last.y1] : [last.x0, last.y0]; let best: Bar | null = null, top = 0; // it turns about the hand, or about the end that is seen best
+      for (const raw of [...l[n].bars, ...(more.get(l[n].i) ?? [])]) {
+        const b = along(last, raw), m = len(b), t = Math.abs(Math.atan2(Math.sin(angle(b) - angle(last)), Math.cos(angle(b) - angle(last)))), ux = (b.x1 - b.x0) / m, uy = (b.y1 - b.y0) / m, side = Math.abs((py - b.y0) * ux - (px - b.x0) * uy), k = Math.max(0, held === 1 ? (px - b.x1) * ux + (py - b.y1) * uy : (b.x0 - px) * ux + (b.y0 - py) * uy);
+        if (b.score < w * o.least || t > o.turn * ago || side > 3 + w * o.side * ago || k > L * 0.5) continue; const v = b.score * (1 - t / (o.turn * ago) / 2) * (1 - side / (3 + w * o.side * ago) / 2); if (v > top) { top = v; best = b; }
+      }
+      if (best) { now[n] = best; last = best; miss = 0; } else miss++;
+    }
+  }
+  return (i) => at(i) ?? (() => { let a = -1, z = -1; for (const [n, q] of l.entries()) { if (!now[n]) continue; if (q.i <= i) a = n; if (q.i >= i && z < 0) z = n; } if (a < 0 || z < 0) return null; if (a === z) return { at: now[a]!, room: 6 }; const gap = (l[z].i - l[a].i) * pace; return gap > 0.35 ? null : { at: between(now[a]!, along(now[a]!, now[z]!), (i - l[a].i) / (l[z].i - l[a].i)), room: 6 + Math.min(14, gap * 20) }; })();
+};
 /** The hands at a picture between two that were looked at, at most `step` apart. */
 export const gripsAt = (m: Map<number, Hand[]>, i: number, step: number): Hand[] => {
   let a = i, b = i; while (a > i - step && !m.has(a)) a--; while (b < i + step && !m.has(b)) b++; const p = m.get(a), q = m.get(b); if (!p || !q || a === b) return p ?? q ?? []; const u = (i - a) / (b - a);
