@@ -5,13 +5,14 @@ import { type Clip, type Project, type Taps, assetOf, clamp, clipEnd, findClip, 
 import type { CutSize } from '../../ai/track/protocol.ts';
 import { readMatte } from '../../engine/matte.ts';
 import { doing, dropCut, holdCut } from '../home/stops.ts';
-import type { Held } from '../../ai/track/protocol.ts';
+import type { Held, Shape } from '../../ai/track/protocol.ts';
 import { isPhone } from '../phone.ts';
 import { addExtra, edit, get, player, previewAs, settle, set, showPreview, toast } from '../store.ts';
 import { type Ground, type Outline, outlineAt, outlineOf } from './outline.ts';
 import { bringTool, toolHere } from './ready.ts';
 import { type Points, changed, markAt, near, noPoints } from './points.ts';
-import { ask, clipNow, fileTime, footage, idle, notePace, paces, put, quit, trackState } from './track.ts';
+import { begun as chipBegun, chipHere, noteTime, said as chipSaid } from './chip.ts';
+import { ask, onChip, clipNow, fileTime, footage, idle, notePace, paces, put, quit, trackState } from './track.ts';
 
 export type Tool = 'keep' | 'drop' | 'frame';
 interface S {
@@ -139,10 +140,20 @@ export const cutThrough = async (c: Clip, marks: Taps[], from?: number, back?: H
   tell(back?.at ?? 0, guessOf(c, from)); await idle(); // The preview gives back what it does not need right now.
   if (stopped) return null; if (player.device?.tier !== 'high') await player.remote.call('rest').catch(() => {});
   const old = from !== undefined && c.matte ? player.blobs.get(c.matte) : undefined;
+  const go = (first: Taps[], proof?: Shape) => ask({ type: 'cut', from: footage(a), a: c.in, b: c.in + (c.still ? 0.02 : c.span), marks: first, size: SIZE, every: 0, ...(proof ? { proof } : {}), ...(old ? { keepBefore: { t: from!, matte: old } } : back ? { back } : {}) },
+    (m) => { if (m.stage === 'track') tell(m.done / m.total, m.ms ? ((m.total - m.done) * m.ms) / 1000 : null); }, (m) => { if (stopped) return; if (m.type === 'part') void show.add(m.from, m.to, m.matte); else holdCut({ project, clip: c.id, held: { ...m.held, key } }); });
+  /** On the graphics chip, alone in its worker. Null: it is not there or no help, and the processor does it. */
+  const quick = async () => {
+    if (isStill(c) || !(await chipHere())) return null; const [m, ...rest] = use, known = chipSaid() === 'gpu'; let first = use, proof: Shape | undefined;
+    // What a single tap means is found out by the processor's tools, and on the first run so is what the chip must see.
+    if (!known || (m.taps[0]?.[2] === 1 && !m.taps.some((q) => q[2] > 1))) { const r = await ask({ type: 'peek', from: footage(a), at: m, size: SIZE }); if (r.type !== 'peeked') return null; first = [{ ...m, taps: r.meant }, ...rest]; if (!known) proof = r; }
+    if (stopped) return null; onChip(true); const over = chipBegun();
+    try { const r = await go(first, proof); over(); chipSaid('gpu'); return r; } catch (e) { over(); if (stopped || (e as Error).message === 'cancelled') throw e; console.info('cut-out goes on without the graphics chip:', String(e).slice(0, 160)); chipSaid('cpu'); return null; } finally { onChip(false); }
+  };
+  const start = performance.now(); let fast = false;
   try {
-    const r = await ask({ type: 'cut', from: footage(a), a: c.in, b: c.in + (c.still ? 0.02 : c.span), marks: use, size: SIZE, every: 0, ...(old ? { keepBefore: { t: from!, matte: old } } : back ? { back } : {}) },
-      (m) => { if (m.stage === 'track') tell(m.done / m.total, m.ms ? ((m.total - m.done) * m.ms) / 1000 : null); }, (m) => { if (stopped) return; if (m.type === 'part') void show.add(m.from, m.to, m.matte); else holdCut({ project, clip: c.id, held: { ...m.held, key } }); });
-    if (r.type !== 'cut' || stopped) return null; notePace('cut', r.ms);
+    let r = await quick(); fast = !!r; r ??= stopped ? null : await go(use);
+    if (!r || r.type !== 'cut' || stopped) return null; notePace('cut', r.ms); if (!isStill(c) && !back && !old) noteTime({ when: Date.now(), clip: c.span, took: (performance.now() - start) / 1000, fast: fast || r.ran.on === 'webgpu' });
     const x = await addExtra('matte', new File([r.matte], `Cut-out of ${a.name}`)); if (!x) return null;
     unsure.set(x.id, r.weak); return { id: x.id, name: a.name, gone: r.gone, looked: r.looked, weak: r.weak };
   } catch (e) { const m = (e as Error).message; if (!stopped && m !== 'cancelled') throw e; return null; } finally { show.end(); if (!stopped) { put({ job: null }); doing(''); dropCut(); } }

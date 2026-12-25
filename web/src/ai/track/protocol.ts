@@ -16,7 +16,7 @@ export interface Prior { matte?: Blob; marks?: Taps[] }
 /** A run through a clip as far as it got, to go on from after the page was closed. Belongs to exactly one clip, stretch and set of points (`key`). */
 export interface Held { key: string; way: 1 | -1; at: number; size: CutSize; rest: unknown; lines: unknown[] }
 export type ToTrack =
-  | { type: 'look'; base: string; careful?: boolean } // careful: a phone whose browser closes the page when it takes too much memory
+  | { type: 'look'; base: string; careful?: boolean; alone?: boolean } // careful: a phone whose browser closes the page when it takes too much memory. alone: this worker opens the graphics chip and nothing else, so only one engine is ever in memory
   | { type: 'find'; id: number; from: Footage; what: What; t: number; side: number }
   | { type: 'track'; id: number; from: Footage; what: What; a: number; b: number; cuts: number[]; marks: Mark[]; effort: Effort }
   | { type: 'suggest'; id: number; from: Footage; t: number }
@@ -24,14 +24,16 @@ export type ToTrack =
   | { type: 'peek'; id: number; from: Footage; at: Taps; size: CutSize; prior?: Prior }
   // marks: the first says what the thing is, the others correct what was followed up to them. every: look at each n-th
   // picture, 0 for as many as this device has time for. keepBefore: only the mark at t is new, the rest comes from this outline.
-  | { type: 'cut'; id: number; from: Footage; a: number; b: number; marks: Taps[]; size: CutSize; every: number; keepBefore?: { t: number; matte: Blob }; back?: Held }; // back: go on with a run that was cut short
+  | { type: 'cut'; id: number; from: Footage; a: number; b: number; marks: Taps[]; size: CutSize; every: number; keepBefore?: { t: number; matte: Blob }; back?: Held; proof?: Shape }; // back: go on with a run that was cut short. proof: what the processor made of the first mark; the graphics chip must see the same
+/** An outline as the page keeps it: cells 0 to 255, w by h of them over rect. */
+export interface Shape { w: number; h: number; rect: [number, number, number, number]; cells: Uint8Array }
 export type FromTrack =
   | { type: 'stage'; id: number; stage: 'fetch' | 'open' | 'track'; done: number; total: number; ms?: number; ran?: Ran } // ms: measured time per picture
   | { type: 'found'; id: number; boxes: [number, number, number, number][] }
   | { type: 'spotted'; id: number; grip: number; better: [number, number] | null } // grip: under 1 there is too little to hold on to
   | { type: 'done'; id: number; found: Found; ms: number }
   | { type: 'suggested'; id: number; box: [number, number, number, number] | null; taps: Tap[] }
-  | { type: 'peeked'; id: number; w: number; h: number; rect: [number, number, number, number]; cells: Uint8Array; share: number; ran: Ran } // cells: 0 to 255, w by h of them over rect; share: part of the picture that is kept
+  | { type: 'peeked'; id: number; w: number; h: number; rect: [number, number, number, number]; cells: Uint8Array; share: number; ran: Ran; meant: Tap[] } // meant: what the points were taken to mean. cells: 0 to 255, w by h of them over rect; share: part of the picture that is kept
   | { type: 'held'; id: number; held: Held }
   | { type: 'part'; id: number; from: number; to: number; matte: Blob }
   | { type: 'cut'; id: number; matte: Blob; ms: number; gone: number; looked: number; weak: number[]; ran: Ran } // ms: for each of at most 31 pictures a second. gone: pictures in which the object was not seen. weak: moments to check

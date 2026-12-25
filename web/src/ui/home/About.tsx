@@ -1,4 +1,5 @@
 // "About and licences": the one place for the names of what the app is built with.
+import { times } from '../track/chip.ts';
 import { useEffect, useRef, useState } from 'react';
 import { Btn } from '../kit.tsx';
 import { appBase } from '../player.ts';
@@ -18,6 +19,9 @@ const Kept = () => {
 
 /** When the phone closed the page by itself, and during what. Stays on this device, to be read off when something keeps going wrong. */
 const Stops = () => { const l = stops(); return l.length ? <section><h3>Closed by the phone</h3><p>The last times the phone or browser closed Epic Cut by itself, and what was going on. Only this device knows.</p><ul>{l.map((x, i) => <li key={i}><b>{x.doing}</b><span>{x.when ? new Date(x.when).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : 'before the last update'}</span></li>)}</ul></section> : null; };
+
+/** How long the last cut-outs took here. */
+const Times = () => { const l = times(), s = (v: number) => `${v < 10 ? v.toFixed(1) : Math.round(v)} s`; return l.length ? <section><h3>Cut out, how long it took</h3><ul>{l.map((x) => <li key={x.when}><b>{s(x.took)}{x.fast ? ', the fast way' : ''}</b><span>for {s(x.clip)} of video, {new Date(x.when).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</span></li>)}</ul></section> : null; };
 
 /** What this browser remembers from one visit to the next, and which clips it lost. Read off when clips go missing: a place with a lower number was emptied. */
 const Memory = () => {
@@ -41,7 +45,7 @@ export const About = ({ close }: { close: () => void }) => {
           <p>Epic Cut edits on this device. Nothing you add leaves it. Faces are found, never recognised.</p>
           <p>It is built with the work of others. Thank you.</p>
           {CREDITS.map((g) => <section key={g.title}><h3>{g.title}</h3><ul>{g.items.map((i) => <li key={i.name}><b>{i.name}{i.by ? <small> by {i.by}</small> : null}</b><span>{i.use}. {i.licence}</span></li>)}</ul></section>)}
-          <Kept /><Memory /><Stops />
+          <Kept /><Memory /><Times /><Stops />
           {full === null ? <Btn onClick={show}>Show the full licence texts</Btn> : <pre tabIndex={0} aria-label="Licence texts">{full}</pre>}
         </div>
       </div>

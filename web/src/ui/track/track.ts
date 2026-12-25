@@ -52,15 +52,18 @@ export const fileTime = (c: Clip, t = player.time) => sourceTime(c, clamp(t, c.s
 
 let w: Worker | null = null, bye = 0, n = 0, wait: { id: number; ok: (m: FromTrack) => void; no: (e: Error) => void; stage?: (m: Extract<FromTrack, { type: 'stage' }>) => void; part?: (m: Extract<FromTrack, { type: 'part' | 'held' }>) => void } | null = null;
 export const quit = () => { clearTimeout(bye); w?.terminate(); w = null; const q = wait; wait = null; q?.no(new Error('cancelled')); };
+let alone = false;
+/** One worker for the graphics chip or one for everything else, never both: the memory of an engine only comes back when its worker ends. */
+export const onChip = (v: boolean) => { if (alone === v) return; alone = v; quit(); };
 const wake = () => {
   clearTimeout(bye); if (w) return;
   w = new Worker(new URL('../../ai/track/worker.ts', import.meta.url), { type: 'module' });
   w.onmessage = (e: MessageEvent<FromTrack>) => { const m = e.data; if (!wait || m.id !== wait.id) return; if (m.type === 'stage') { wait.stage?.(m); return; } if (m.type === 'part' || m.type === 'held') { wait.part?.(m); return; } const q = wait; wait = null; if (m.type === 'failed') q.no(new Error(m.message)); else q.ok(m); rest(); };
   w.onerror = (e) => { const q = wait; wait = null; quit(); q?.no(new Error(`This tool stopped: ${e.message || 'unknown error'}`)); };
-  w.postMessage({ type: 'look', base: appBase(), careful: careful() } satisfies ToTrack);
+  w.postMessage({ type: 'look', base: appBase(), careful: careful(), alone } satisfies ToTrack);
 };
 /** Phones that close a page at a fixed amount of memory, however fast they are. */
-const careful = () => isApple() || player.device?.tier === 'low';
+export const careful = () => isApple() || player.device?.tier === 'low';
 /** When the question before has its answer. */
 export const idle = async () => { while (wait) await new Promise((r) => setTimeout(r, 25)); };
 /** The memory of a model only comes back when its worker ends. */

@@ -24,6 +24,8 @@ export const standIn = (t, o = {}) => t.ev((o) => {
     } }; return w;
   };
 }, o);
+/** The sheet has slid into its place: a tap on a moving button lands beside it. */
+const still = async (t) => { let was = -1; for (let i = 0; i < 40; i++) { await sleep(120); const y = await t.ev(() => document.querySelector('.sheet')?.getBoundingClientRect().top ?? 0); if (y === was) return; was = y; } };
 const clip = (t) => t.ev(() => { const c = epic.get().project.tracks[0].clips[0]; return { cutout: c.cutout, matte: c.matte, marks: c.cutMarks, edge: c.cutEdge, id: c.id, past: epic.get().past.length }; });
 const dots = (t) => t.ev(() => [...document.querySelectorAll('.ct-dot')].map((d) => { const b = d.getBoundingClientRect(); return { n: d.textContent, off: d.classList.contains('off'), x: b.x + b.width / 2, y: b.y + b.height / 2 }; }));
 /** Where a place of the picture (as shares of it) is on the screen, while it is not zoomed. */
@@ -41,7 +43,7 @@ export default {
   /** Auto takes what was found; Done puts it on a layer of its own above the clip, which stays as it was. */
   async auto(t) {
     const { c } = await begin(t, {}); await t.ev((x, p) => { epic.select(x); epic.set(p ? { sheet: 'i:cutout', inspect: 'cutout' } : { inspect: 'cutout' }); return T.flush(); }, c.id, phone(t)); await until(t, () => !!document.querySelector('.ct-way button:not(:disabled)') && !!document.querySelector('.ct-rim'), 'the suggestion');
-    t.check('both ways are offered', await t.ev(() => /Auto[^]*Custom/.test(document.querySelector('.ct-way').textContent))); await t.ev(() => document.querySelector('.ct-way button').click()); await until(t, () => !!epic.get().project.tracks[0].clips[0].matte, 'the cut-out'); await sleep(300);
+    t.check('both ways are offered', await t.ev(() => /Auto[^]*Custom/.test(document.querySelector('.ct-way').textContent))); await until(t, () => { const b = document.querySelector('.ct-way button:not(:disabled)'); b?.click(); return !!b; }, 'the button'); await until(t, () => !!epic.get().project.tracks[0].clips[0].matte, 'the cut-out'); await still(t);
     await t.ui.press(/^done, as its own layer/i); await sleep(400); const l = await t.ev(() => epic.get().project.tracks.filter((k) => k.kind !== 'audio').map((k) => k.clips.map((q) => ({ cut: q.cutout, matte: !!q.matte, start: q.start, dur: q.dur })))); const all = l.flat();
     t.check('one layer cut out, over the clip as it was', all.length === 2 && all.filter((q) => q.cut && q.matte).length === 1 && all.filter((q) => !q.cut && !q.matte).length === 1 && Math.abs(all[0].dur - all[1].dur) < 0.02, l);
     await t.ui.press(/^undo/i); await sleep(200); t.check('undo makes it one clip again', (await t.ev(() => epic.get().project.tracks.flatMap((k) => k.clips).filter((q) => q.kind === 'video').length)) === 1); t.check('no errors', !t.errors.length, t.errors.slice(0, 2));

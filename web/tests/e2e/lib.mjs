@@ -113,7 +113,7 @@ export const open = async (env, { path: at = '', editor = true, before, ctx: sam
   const ctx = same ?? await browser.createBrowserContext();
   const page = await ctx.newPage();
   const errors = [];
-  page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warn') errors.push(m.text().slice(0, 500)); });
+  page.on('console', (m) => { if ((m.type() === 'error' || m.type() === 'warn') && !/WebGPU Context Provider/.test(m.text()) /* asked for a graphics chip, and this browser has none */) errors.push(m.text().slice(0, 500)); });
   page.on('pageerror', (e) => errors.push(`page: ${String(e?.stack ?? e).slice(0, 500)}`));
   const outside = [];
   page.on('request', (q) => { const u = q.url(); if (!u.startsWith(front.url) && !/^(data|blob):/.test(u)) outside.push(u); });
