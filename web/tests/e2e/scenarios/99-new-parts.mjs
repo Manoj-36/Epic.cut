@@ -1,6 +1,7 @@
 // Faults found by going through everything that came in on 24 December as a beginner would, so that they stay away.
 import { imp, load, project, put } from '../build.mjs';
-import { skip, sleep } from '../lib.mjs';
+import path from 'node:path';
+import { MEDIA, skip, sleep } from '../lib.mjs';
 const phone = (t) => t.d.w <= 860;
 const ready = async (t, n = 1) => { const [a] = await imp(t, 'code.mp4'), p = project([a], 1080, 1920), cs = Array.from({ length: n }, (_, i) => put(p, a, { in: i * 2, span: 2 })); await load(t, p); await t.ev(() => epic.player.seek(1)); await sleep(400); return cs; };
 /** Which part of a thing on the screen can be seen, in its scrolling row: 1 is all of it. */
@@ -43,4 +44,9 @@ export default {
   async showsWhatIsEdited(t) {
     if (!phone(t)) skip('phones only'); const [a, b] = await ready(t, 2); void b; await t.ev((id) => { epic.player.seek(3); epic.select(id); }, a.id); await sleep(400); await t.ui.press(/^effects$/i); await sleep(500); const r = await t.ev((id) => { const c = epic.get().project.tracks.flatMap((k) => k.clips).find((q) => q.id === id); return [epic.player.now(), c.start, c.start + c.dur]; }, a.id); t.check('the playhead went to the chosen clip', r[0] >= r[1] && r[0] < r[2], r);
   },
+  /** After choosing the first videos a phone showed the tools of one clip, and Audio, Text and Captions were out of sight. */
+  allToolsAfterImport: Object.assign(async (t) => {
+    if (!phone(t)) skip('phones only'); await t.page.waitForFunction(() => /Choose clips/.test(document.body.textContent)); await sleep(500); const [c] = await Promise.all([t.page.waitForFileChooser({ timeout: 20000 }), t.ui.press(/^choose clips$/i)]); await c.accept([path.join(MEDIA, 'code.mp4')]);
+    await t.page.waitForFunction(() => epic.get().view === 'editor' && epic.get().project.tracks[0].clips.length && !epic.get().importing.length, { timeout: 60000 }); await sleep(700); for (const re of [/^audio$/i, /^text$/i, /^effects$/i, /^captions$/i]) t.check(`${re.source} is there`, !!(await t.ui.box(re))); t.check('no clip is chosen', (await t.ev(() => epic.get().sel.length)) === 0);
+  }, { open: { editor: false } }),
 };

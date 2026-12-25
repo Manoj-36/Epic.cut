@@ -13,6 +13,9 @@ Only what is still open. Checked on 23 December 2026 on branch `pace`, by hand t
 | 7 | A project made from a template starts with one or two steps to undo; undoing them leaves an empty project | low |
 | 9 | On the `low` profile the page stands still for 500 to 670 ms while it starts (`90-robust/startup` allows 400). Measured on a busy machine, the same before and after the work of 24 December; to be repeated on a quiet one | middle |
 | 8 | Sound files chosen while filling a template are kept in Media but nothing says so | low |
+| 10 | Seen once on a PC under very heavy load, not repeated since: after Effects, Eyes and face, Flame eyes the tile of Flame eyes stayed black in the list, while the same picture beside the settings was right. The drawing of all these tiles is sound by itself (every effect for people, five moments each) | low |
+| 11 | After choosing two videos on the iPhone profile the preview stayed black for about 30 s, with 40 jobs waiting for 4 cores. To be timed on a quiet machine | middle |
+| 12 | An empty caption shows its four handles in one heap on the picture until something is typed | low |
 
 ## To be watched on real phones
 
@@ -25,6 +28,10 @@ Only what is still open. Checked on 23 December 2026 on branch `pace`, by hand t
 The preview on a PC broke thin lines into dashes and smeared leaves (found by the owner). See `performance.md`, A sharp preview.
 
 A sticker or a title that flies in could not be seen after it was added. Dragging the edge of a clip in the middle of its height on a computer did nothing, because the cut button lies there. With the device full the sign still said everything was saved, the message offered no way out, and the file was not tried again. Sideways, the running time ran under the Play button. A panel left open was still open on the next visit. All are guarded by `97-walk`.
+
+## Found by walking through the new parts on 25 December and fixed
+
+Guarded by `99-new-parts`. On a phone: the strength of an effect had a slider of 77 points; the settings of an effect lay over all groups with no way on, and showed only the first of its ways; the chosen group slid out of its row; two rows of buttons left half a row of transitions in sight; "Project 1" was cut; numbers were cut in their boxes; after choosing videos only the tools of one clip were to be seen; the tools of a clip opened while the picture showed another one. Everywhere: Close-up called 1.7x sharp and named 1.6x as the most; Nearer or farther in 3D space showed numbers like -179; words in 3D space had to be deleted by hand first; an effect for people looked for them in the chosen clip, not in the one on the screen.
 
 ## Found on virtual phones on 24 December and fixed
 
