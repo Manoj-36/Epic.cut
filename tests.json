@@ -1,0 +1,944 @@
+[
+ {
+  "id": "35-grading/gradients",
+  "device": "high",
+  "checks": [
+   {
+    "name": "soft gradients have no steps",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "strayFromSmooth": {
+    "nothing": {
+     "mean": 0.014,
+     "worst": 0.071,
+     "flat": 3
+    },
+    "daybreak": {
+     "mean": 0.032,
+     "worst": 0.124,
+     "flat": 3
+    },
+    "streetlamp": {
+     "mean": 0.048,
+     "worst": 0.201,
+     "flat": 12
+    },
+    "haldi": {
+     "mean": 0.031,
+     "worst": 0.119,
+     "flat": 3
+    },
+    "exposure": {
+     "mean": 0.064,
+     "worst": 0.264,
+     "flat": 3
+    },
+    "curve": {
+     "mean": 0.039,
+     "worst": 0.194,
+     "flat": 3
+    },
+    "fade": {
+     "mean": 0.104,
+     "worst": 0.254,
+     "flat": 9
+    }
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 24.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.667
+ },
+ {
+  "id": "35-grading/wheels",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the middle wheel turns grey towards red",
+    "ok": true,
+    "detail": {
+     "was": [
+      128,
+      128,
+      128
+     ],
+     "red": [
+      161,
+      120,
+      120
+     ]
+    }
+   },
+   {
+    "name": "undo takes it back",
+    "ok": true,
+    "detail": {
+     "was": [
+      128,
+      128,
+      128
+     ],
+     "back": [
+      128,
+      128,
+      128
+     ]
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 1.217
+ },
+ {
+  "id": "35-grading/cookedPaths",
+  "device": "high",
+  "checks": [
+   {
+    "name": "one filter looks the same whichever program draws it",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 24.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.83
+ },
+ {
+  "id": "35-grading/settings",
+  "device": "high",
+  "checks": [
+   {
+    "name": "every size and colour setting shows",
+    "ok": false,
+    "detail": [
+     "fireworks: colours",
+     "goldrain: colours",
+     "countdown: colours",
+     "garland: colours",
+     "detailboxes: colours",
+     "detailloops: size",
+     "detailloops: colours"
+    ]
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "tier": {
+   "tier": "low",
+   "draw": 24.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 27.968
+ },
+ {
+  "id": "35-grading/tableKept",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the table works",
+    "ok": true,
+    "detail": [
+     64,
+     129,
+     192
+    ]
+   },
+   {
+    "name": "and after closing and opening the page",
+    "ok": true,
+    "detail": [
+     64,
+     129,
+     192
+    ]
+   },
+   {
+    "name": "and on a copy from the backup file",
+    "ok": true,
+    "detail": [
+     64,
+     129,
+     192
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 24.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.828
+ },
+ {
+  "id": "35-grading/skin",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the face changes, the helmet and the flag do not",
+    "ok": true,
+    "detail": {
+     "face": 2.76,
+     "helmet": 0.01,
+     "flag": 0.52
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 1.213
+ },
+ {
+  "id": "35-grading/panels",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a filter is picked",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "holding Compare shows the picture without it, letting go brings it back",
+    "ok": true,
+    "detail": {
+     "before": 128.74021527776085,
+     "dark": 100.83048611111111,
+     "held": 128.74021527776085,
+     "after": 100.83048611111111
+    }
+   },
+   {
+    "name": "comparing changes nothing",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the last used are kept",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "favourites",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "an effect shows its own settings",
+    "ok": true,
+    "detail": [
+     "Dot size",
+     "Dark colour",
+     "Light colour"
+    ]
+   },
+   {
+    "name": "another effect starts with its own settings",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 24.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.553
+ },
+ {
+  "id": "70-play/oneClipHd",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it started",
+    "ok": true,
+    "detail": 81
+   },
+   {
+    "name": "it is still playing",
+    "ok": true,
+    "detail": 4.5
+   },
+   {
+    "name": "no gaps in the sound",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "no sound came late",
+    "ok": true,
+    "detail": 0
+   }
+  ],
+  "measures": {
+   "1080p": {
+    "startMs": 81,
+    "fps": 28.7,
+    "medianGap": 33,
+    "p95Gap": 55,
+    "worstGap": 56,
+    "over50ms": 8,
+    "undecoded": 6,
+    "scale": 0.95,
+    "soundGaps": 0,
+    "soundLate": 0,
+    "longTasks": 0,
+    "longestTask": 0,
+    "load": 0
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 26,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.339
+ },
+ {
+  "id": "70-play/typicalEdit",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it started",
+    "ok": true,
+    "detail": 110
+   },
+   {
+    "name": "it is still playing",
+    "ok": true,
+    "detail": 5.03
+   },
+   {
+    "name": "no gaps in the sound",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "no sound came late",
+    "ok": true,
+    "detail": 0
+   }
+  ],
+  "measures": {
+   "typical": {
+    "startMs": 110,
+    "fps": 28.8,
+    "medianGap": 34,
+    "p95Gap": 41,
+    "worstGap": 73,
+    "over50ms": 2,
+    "undecoded": 7,
+    "scale": 0.9,
+    "soundGaps": 0,
+    "soundLate": 0,
+    "longTasks": 0,
+    "longestTask": 0,
+    "load": 0
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 25.9,
+   "decode": 356
+  },
+  "console": [],
+  "seconds": 7.217
+ },
+ {
+  "id": "70-play/tenOverlays",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it started",
+    "ok": true,
+    "detail": 102
+   },
+   {
+    "name": "it is still playing",
+    "ok": true,
+    "detail": 3.54
+   },
+   {
+    "name": "no gaps in the sound",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "no sound came late",
+    "ok": true,
+    "detail": 0
+   }
+  ],
+  "measures": {
+   "tenOverlays": {
+    "startMs": 102,
+    "fps": 29.2,
+    "medianGap": 33,
+    "p95Gap": 42,
+    "worstGap": 81,
+    "over50ms": 2,
+    "undecoded": 5,
+    "scale": 0.7,
+    "soundGaps": 0,
+    "soundLate": 0,
+    "longTasks": 0,
+    "longestTask": 0,
+    "load": 0
+   },
+   "decodersAtOnce": 12,
+   "picturesHeld": 67
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 26.4,
+   "decode": 77
+  },
+  "console": [],
+  "seconds": 5.665
+ },
+ {
+  "id": "70-play/sixtyClips",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it started",
+    "ok": true,
+    "detail": 101
+   },
+   {
+    "name": "it is still playing",
+    "ok": true,
+    "detail": 6.01
+   },
+   {
+    "name": "no gaps in the sound",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "no sound came late",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "decoders are closed behind the playhead",
+    "ok": true,
+    "detail": {
+     "decoders": 2,
+     "maxDecoders": 2,
+     "frames": 10,
+     "maxFrames": 10,
+     "decodeErrors": 0,
+     "heldMB": 0,
+     "glErrors": [],
+     "lost": false
+    }
+   }
+  ],
+  "measures": {
+   "sixtyCuts": {
+    "startMs": 101,
+    "fps": 30,
+    "medianGap": 33,
+    "p95Gap": 35,
+    "worstGap": 35,
+    "over50ms": 0,
+    "undecoded": 0,
+    "scale": 1,
+    "soundGaps": 0,
+    "soundLate": 0,
+    "longTasks": 0,
+    "longestTask": 0,
+    "load": 0
+   },
+   "decodersAtOnce": 2
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 26.3,
+   "decode": 629
+  },
+  "console": [],
+  "seconds": 7.708
+ },
+ {
+  "id": "70-play/uhd",
+  "device": "high",
+  "checks": [],
+  "measures": {
+   "4K": {
+    "startMs": 110,
+    "fps": 18.4,
+    "medianGap": 47,
+    "p95Gap": 53,
+    "worstGap": 209,
+    "over50ms": 6,
+    "undecoded": 57,
+    "scale": 0.4,
+    "soundGaps": 0,
+    "soundLate": 0,
+    "longTasks": 0,
+    "longestTask": 0,
+    "load": 0
+   },
+   "picturesHeld": 7,
+   "MBinPictures": 83
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 26.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.465
+ },
+ {
+  "id": "70-play/fps120",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it started",
+    "ok": true,
+    "detail": 101
+   },
+   {
+    "name": "it is still playing",
+    "ok": true,
+    "detail": 3
+   },
+   {
+    "name": "no gaps in the sound",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "no sound came late",
+    "ok": true,
+    "detail": 0
+   }
+  ],
+  "measures": {
+   "120fps": {
+    "startMs": 101,
+    "fps": 30.1,
+    "medianGap": 33,
+    "p95Gap": 35,
+    "worstGap": 35,
+    "over50ms": 0,
+    "undecoded": 0,
+    "scale": 1,
+    "soundGaps": 0,
+    "soundLate": 0,
+    "longTasks": 0,
+    "longestTask": 0,
+    "load": 0
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 26.3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.142
+ },
+ {
+  "id": "70-play/reversedAndFast",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it started",
+    "ok": true,
+    "detail": 117
+   },
+   {
+    "name": "it is still playing",
+    "ok": true,
+    "detail": 4.44
+   },
+   {
+    "name": "no gaps in the sound",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "no sound came late",
+    "ok": true,
+    "detail": 0
+   }
+  ],
+  "measures": {
+   "reverse then 3x": {
+    "startMs": 117,
+    "fps": 26.9,
+    "medianGap": 34,
+    "p95Gap": 65,
+    "worstGap": 120,
+    "over50ms": 13,
+    "undecoded": 30,
+    "scale": 0.71,
+    "soundGaps": 0,
+    "soundLate": 0,
+    "longTasks": 0,
+    "longestTask": 0,
+    "load": 0
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 26.6,
+   "decode": 301
+  },
+  "console": [],
+  "seconds": 6.437
+ },
+ {
+  "id": "70-play/cutoutPlaying",
+  "device": "high",
+  "checks": [],
+  "measures": {
+   "cutout": {
+    "startMs": 85,
+    "fps": 19.5,
+    "medianGap": 49,
+    "p95Gap": 54,
+    "worstGap": 106,
+    "over50ms": 26,
+    "undecoded": 87,
+    "scale": 0.4,
+    "soundGaps": 0,
+    "soundLate": 0,
+    "longTasks": 0,
+    "longestTask": 0,
+    "load": 0
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 25.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.647
+ },
+ {
+  "id": "70-play/editWhilePlaying",
+  "device": "high",
+  "checks": [
+   {
+    "name": "keeps playing through six edits",
+    "ok": true,
+    "detail": {
+     "startMs": 105,
+     "fps": 30,
+     "medianGap": 33,
+     "p95Gap": 35,
+     "worstGap": 37,
+     "over50ms": 0,
+     "undecoded": 0,
+     "scale": 1,
+     "soundGaps": 0,
+     "soundLate": 0,
+     "longTasks": 0,
+     "longestTask": 0,
+     "playing": true,
+     "at": 3.25,
+     "load": 0
+    }
+   },
+   {
+    "name": "sound has no gaps",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "nothing went wrong in the console",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "editing": {
+    "startMs": 105,
+    "fps": 30,
+    "medianGap": 33,
+    "p95Gap": 35,
+    "worstGap": 37,
+    "over50ms": 0,
+    "undecoded": 0,
+    "scale": 1,
+    "soundGaps": 0,
+    "soundLate": 0,
+    "longTasks": 0,
+    "longestTask": 0,
+    "load": 0
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 24.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.393
+ },
+ {
+  "id": "70-play/seekWhilePlaying",
+  "device": "high",
+  "checks": [
+   {
+    "name": "carries on within half a second each time",
+    "ok": true,
+    "detail": [
+     114,
+     99,
+     100,
+     98,
+     98,
+     99
+    ]
+   },
+   {
+    "name": "still playing after 25 quick seeks",
+    "ok": true,
+    "detail": {
+     "startMs": 104,
+     "fps": 33.4,
+     "medianGap": 19,
+     "p95Gap": 88,
+     "worstGap": 105,
+     "over50ms": 8,
+     "undecoded": 0,
+     "scale": 1,
+     "soundGaps": 0,
+     "soundLate": 0,
+     "longTasks": 0,
+     "longestTask": 0,
+     "playing": true,
+     "at": 9.51,
+     "load": 0,
+     "extra": [
+      114,
+      99,
+      100,
+      98,
+      98,
+      99
+     ]
+    }
+   },
+   {
+    "name": "clean console",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "msToCarryOn": [
+    114,
+    99,
+    100,
+    98,
+    98,
+    99
+   ]
+  },
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 2.996
+ },
+ {
+  "id": "70-play/playPauseHammer",
+  "device": "high",
+  "checks": [
+   {
+    "name": "ends paused and answers",
+    "ok": true,
+    "detail": {
+     "playing": false,
+     "look": {
+      "mean": 24.94258680555376,
+      "sd": 46.14690877877282,
+      "cell": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       49,
+       77,
+       106,
+       60,
+       88,
+       117,
+       48,
+       75,
+       105,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    }
+   },
+   {
+    "name": "no decoders left behind",
+    "ok": true,
+    "detail": {
+     "decoders": 1,
+     "maxDecoders": 1,
+     "frames": 6,
+     "maxFrames": 6,
+     "decodeErrors": 0,
+     "heldMB": 0,
+     "glErrors": [],
+     "lost": false
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 25.3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.744
+ },
+ {
+  "id": "70-play/scrub",
+  "device": "high",
+  "checks": [
+   {
+    "name": "hd.mp4: a jump shows within a second",
+    "ok": true,
+    "detail": [
+     128,
+     194,
+     223,
+     229,
+     254,
+     260,
+     262,
+     289
+    ]
+   },
+   {
+    "name": "hd.mp4: settles within half a second",
+    "ok": true,
+    "detail": {
+     "ms": 1889,
+     "settleMs": 348,
+     "picturesPerSecond": 19.1,
+     "worstWait": 168
+    }
+   },
+   {
+    "name": "longgop.mp4: a jump shows within a second",
+    "ok": true,
+    "detail": [
+     167,
+     215,
+     333,
+     431,
+     478,
+     565,
+     762,
+     892
+    ]
+   },
+   {
+    "name": "longgop.mp4: settles within half a second",
+    "ok": false,
+    "detail": {
+     "ms": 2037,
+     "settleMs": 536,
+     "picturesPerSecond": 22.6,
+     "worstWait": 196
+    }
+   }
+  ],
+  "measures": {
+   "hd.mp4": {
+    "jumpMedian": 254,
+    "jumpWorst": 289,
+    "ms": 1889,
+    "settleMs": 348,
+    "picturesPerSecond": 19.1,
+    "worstWait": 168
+   },
+   "longgop.mp4": {
+    "jumpMedian": 478,
+    "jumpWorst": 892,
+    "ms": 2037,
+    "settleMs": 536,
+    "picturesPerSecond": 22.6,
+    "worstWait": 196
+   }
+  },
+  "state": "FAIL",
+  "tier": {
+   "tier": "low",
+   "draw": 24.7,
+   "decode": 220
+  },
+  "console": [],
+  "seconds": 12.736
+ }
+]
