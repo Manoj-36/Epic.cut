@@ -24,7 +24,7 @@ export interface State {
   /** Files on their way into the project, those done of the same batch included. `quiet`: made by the app, not brought by the person. */
   importing: { name: string; done: boolean; size: number; quiet?: boolean }[];
   /** The device's file chooser is open, or it has given files that are not being read yet. */
-  picking: null | 'wait' | 'got';
+  picking: null | 'open' /* perhaps still choosing */ | 'wait' | 'got';
   toasts: Toast[];
   mode: 'none' | 'crop' | 'mask' | 'pick' | 'detail' | 'match'; // what the stage handles do
   space: boolean; // the 3D window is open (ui/space)

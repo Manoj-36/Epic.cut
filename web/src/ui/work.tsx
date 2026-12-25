@@ -27,7 +27,7 @@ export const glide = () => { let top = 0, base = 0, t = performance.now(), was =
 
 const R = 46, ROUND = 2 * Math.PI * R;
 /** The mark at work: its two parts slide apart along the cut and close again, inside the ring that fills. */
-export const Turning = ({ at, live, num, s = 104 }: { at: number | null; live?: () => number; num?: React.RefObject<HTMLElement | null>; s?: number }) => {
+export const Turning = ({ at, live, num, s = 76 }: { at: number | null; live?: () => number; num?: React.RefObject<HTMLElement | null>; s?: number }) => {
   const ring = useRef<SVGCircleElement>(null), me = useRef({ at, live }); me.current = { at, live };
   useEffect(() => {
     const g = glide(); let h = 0, said = -1; const f = () => { const { at, live } = me.current, k = g(live ? live() : at ?? 0); if (ring.current) ring.current.style.strokeDashoffset = `${ROUND * (1 - Math.max(0.012, k))}`; const p = Math.floor(k * 100); if (p !== said && num?.current) { said = p; num.current.textContent = `${p}%`; } h = requestAnimationFrame(f); };
