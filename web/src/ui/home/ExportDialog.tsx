@@ -7,7 +7,8 @@ import type { ExportResult } from '../../engine/export.ts';
 import { AUDIO_RATE, bitrateFor, canEncode, frameSize } from '../../engine/sizes.ts';
 import { Icon } from '../icons.tsx';
 import { Btn, Chips, Slider, Tabs, Toggle } from '../kit.tsx';
-import { get, player, set, useStore } from '../store.ts';
+import { edit, get, player, set, useStore } from '../store.ts';
+import { endWithFilm, filmEnd, soundOver } from '../../core/ops.ts';
 import { Menu } from './Menu.tsx';
 import { isApple } from './offline.ts';
 import { canShare, saveFile, shareFile } from './save.ts';
@@ -60,7 +61,7 @@ const stayAwake = () => {
 };
 
 export const ExportDialog = () => {
-  const [p] = useState<Project>(() => get().project), total = projectDuration(p), was = useMemo(saved, []);
+  const [p, setP] = useState<Project>(() => get().project), total = projectDuration(p), was = useMemo(saved, []);
   const [what, setWhat] = useState<What>(() => { const w = nextExport.what; nextExport.what = 'video'; return w; });
   const [height, setHeight] = useState(was.height ?? 1080), [fps, setFps] = useState(was.fps ?? p.fps), [quality, setQuality] = useState(was.quality ?? 0.5), [kind, setKind] = useState<Kind>(was.kind ?? 'avc');
   const [part, setPart] = useState(false), [from, setFrom] = useState(0), [to, setTo] = useState(total);
@@ -78,6 +79,9 @@ export const ExportDialog = () => {
   const secs = Math.max(0, (part ? to - from : total)), [w, h] = frameSize(p.width, p.height, height);
   const bytes = what === 'sound' ? secs * 48000 * 4 : ((bitrateFor(w, h, fps, kind, quality) * 0.92 + AUDIO_RATE) / 8) * secs;
   const big = p.assets.reduce((m, a) => Math.max(m, Math.min(a.width, a.height)), 0);
+
+  /** Only sound after the last picture: the video would end in black. Offered, never done by itself. */
+  const over = what === 'video' && !part ? soundOver(p) : 0, endIt = () => { edit(endWithFilm); const q = get().project; setP(q); setTo(projectDuration(q)); };
 
   const close = () => { job.current?.cancel(); job.current = null; if (done) { URL.revokeObjectURL(done.url); if (done.r) forget(done.r); } set({ exportOpen: false }); };
   const start = async () => {
@@ -156,6 +160,7 @@ export const ExportDialog = () => {
                 <Slider label="To" value={to} min={0} max={total} step={0.05} fmt={(v) => fmtTime(v, p.fps)} parse={parseTime(p.fps)} onChange={(v) => { setTo(Math.max(0.1, v)); if (v < from + 0.1) setFrom(Math.max(0, v - 0.1)); }} />
               </>}
             </div>
+            {over > 0.3 && <div className="xover"><p>{`The sound goes on for ${over < 9.95 ? over.toFixed(1) : Math.round(over)} seconds after your last picture. The screen is black there.`}</p><Btn onClick={endIt}>{`End at ${fmtTime(filmEnd(p), p.fps)}`}</Btn></div>}
             {error && <p className="xerr" role="alert">{error}</p>}
             <div className="xgo">
               <Btn kind="accent" icon={what === 'picture' ? 'camera' : 'export'} disabled={total <= 0 || (what === 'video' && !!can && !sizes.length)} onClick={() => void start()}>{what === 'picture' ? 'Make the picture' : 'Export'}</Btn>

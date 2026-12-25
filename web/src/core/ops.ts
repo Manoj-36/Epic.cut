@@ -88,6 +88,16 @@ export const addAsset = (p: Project, a: Asset, at: number, to: 'main' | 'overlay
   return c.id;
 };
 
+/** Where the pictures end: the last thing one can see. A sound alone does not count. */
+export const filmEnd = (p: Project) => p.tracks.reduce((d, t) => (t.kind === 'audio' || t.kind === 'fx' ? d : t.clips.reduce((x, c) => Math.max(x, clipEnd(c)), d)), 0);
+/** How long only sound goes on after the last picture. Nothing without a picture: then it is a sound project. */
+export const soundOver = (p: Project) => { const end = filmEnd(p); return end > 0 ? Math.max(0, projectDuration(p) - end) : 0; };
+/** Ends songs and voices where the pictures end. */
+export const endWithFilm = (p: Project) => {
+  const end = filmEnd(p); if (!end) return;
+  for (const t of p.tracks) if (t.kind === 'audio') { t.clips = t.clips.filter((c) => c.start < end - MIN); for (const c of [...t.clips]) if (clipEnd(c) > end) trim(p, c.id, 'r', end - clipEnd(c)); } else if (t.kind === 'fx') for (const c of t.clips) if (c.start < end) c.dur = Math.min(c.dur, end - c.start);
+};
+
 /** Splits at a timeline time. Returns the id of the right-hand piece. */
 export const split = (p: Project, id: string, t: number): string | null => {
   const f = findClip(p, id);

@@ -9,7 +9,7 @@ import { show as showFraming } from './framing.ts';
 import { edit, editClip, get, hold, player, previewAs, primary, select, set, settle, showPreview, subscribe, tapSelect } from '../store.ts';
 import { isPhone, tick } from '../phone.ts';
 import { onFonts } from '../../engine/fonts.ts';
-import { type Box, boxAt, extent, forgetText, inside, pickAt } from './shape.ts';
+import { type Box, boxAt, handled, extent, forgetText, inside, pickAt } from './shape.ts';
 import { setStageUi, stageUi } from './ui.ts';
 
 export interface Parts { host: HTMLElement; frame: HTMLElement; layer: HTMLElement; box: HTMLElement; dots: HTMLElement[]; rot: HTMLElement; gx: HTMLElement; gy: HTMLElement; tip: HTMLElement; mask: HTMLElement; maskDots: HTMLElement[]; crop: HTMLElement; cropBox: HTMLElement; loupe: HTMLElement }
@@ -92,7 +92,8 @@ export class StageView {
     const f = findClip(s.project, s.sel[0]);
     return f && !f.track.hidden ? f : null;
   }
-  private boxNow(): { c: Clip; b: Box; locked: boolean } | null { const f = this.target(); const b = f && (f.clip.kind !== 'fx' || get().mode === 'mask') && boxAt(get().project, f.clip, player.time); return f && b ? { c: f.clip, b, locked: f.track.locked } : null; }
+  /** The frame for the handles. On a cut the picture is already the next clip's, so this one has none there; text without a word yet has nothing to hold. */
+  private boxNow(): { c: Clip; b: Box; locked: boolean } | null { const f = this.target(); if (f && !handled(get().project, f.clip, player.time)) return null; const b = f && (f.clip.kind !== 'fx' || get().mode === 'mask') && boxAt(get().project, f.clip, player.time); return f && b ? { c: f.clip, b, locked: f.track.locked } : null; }
 
   private place() {
     const { el } = this, { mode, project: p } = get(), q = player.playing ? null : this.boxNow();

@@ -24,6 +24,16 @@ describe('main track', () => {
   });
 });
 
+describe('a song longer than the film', () => {
+  const made = () => { const { p } = setup(2); ops.addAsset(p, asset('song', 45, 'audio'), 3); ops.addAsset(p, asset('late', 5, 'audio'), 30); return p; };
+  it('is measured, and ended only when asked', () => {
+    const p = made(); expect(projectDuration(p)).toBe(48); expect(ops.filmEnd(p)).toBe(20); expect(ops.soundOver(p)).toBe(28);
+    ops.endWithFilm(p); ops.normalize(p); const l = p.tracks.filter((t) => t.kind === 'audio').flatMap((t) => t.clips);
+    expect(projectDuration(p)).toBeCloseTo(20, 3); expect(l.map((c) => c.start)).toEqual([3]); expect(l[0].in).toBe(0); expect(l[0].span).toBeCloseTo(17, 3); expect(ops.soundOver(p)).toBeCloseTo(0, 3);
+  });
+  it('is fine without any picture', () => { const p = newProject(); ops.addAsset(p, asset('song', 45, 'audio'), 0); expect(ops.soundOver(p)).toBe(0); ops.endWithFilm(p); expect(projectDuration(p)).toBe(45); });
+});
+
 describe('split', () => {
   const check = (mut: (c: ReturnType<typeof newClip>) => void) => {
     const { p, ids } = setup(1);
