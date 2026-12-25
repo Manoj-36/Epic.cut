@@ -128,3 +128,6 @@ CHROME=... node web/tools/cutout/check-page.mjs SMALL expected.json   # the same
 - One tap often takes a part (the shirt); a second tap or a frame gives the whole person.
 - Gaps narrower than about 1/190 of the window (768) can close for a moment.
 - Outlines of thin, fast things (stick, fingers) come and go.
+
+
+**A faster way that was not faster, 25 December.** Branch `cutfast` keeps the next look ready beside the current one. On a quiet machine, five seconds of the hard clip (299 pictures): as it is now 30 looks of 2.9 s, 101 and 107 s all in; `cutfast` 51 looks of 1.9 s, 110 s all in, with the same average outline (90.0 and 90.0). It looks more often and gains no time, so it was not taken over. What counts is the time of one look, and that is a matter of the graphics chip: on a real phone it is unknown until somebody measures it there.
