@@ -308,23 +308,23 @@ const still = async () => {
         if (playing) break;
         const n = performance.now();
         // A finger that moves wants something new at once. After a single jump, drawing every picture on the way would only slow down the decoding.
-        if (n - drawnAt > (n - touched < 120 ? 30 : 160) && eng.comp.free && eng.project && eng.closer(p, t)) { drawnAt = n; eng.loose = true; try { draw(t, dragging ? pace.q : 1); } finally { eng.loose = false; } }
+        if (n - drawnAt > (n - touched < 120 ? 30 : 160) && eng.comp.free && eng.project && eng.closer(p, t)) { drawnAt = n; eng.loose = true; try { draw(t, dragging ? pace.q : 1); post({ type: 'shown' }); } finally { eng.loose = false; } }
         if (stop()) break;
         await Promise.race([job, frame()]);
       }
       if (playing) break;
       if (again) { await Promise.race([job, frame()]); continue; }
-      const light = eng.visible(p, t).some((c) => eng.medias.get(c.assetId!)?.proxy);
-      draw(t); drawnAt = performance.now();
+      const some = p.tracks.some((k) => k.clips.length > 0), light = eng.visible(p, t).some((c) => eng.medias.get(c.assetId!)?.proxy);
+      draw(t); drawnAt = performance.now(); if (light) post({ type: 'shown' });
       if (dragging && eng.visible(p, t).some((c) => eng.comp.owes(c, t).length)) { await sleep(260); if (playing) break; again = true; continue; }
-      if (!light) { post({ type: 'drawn', t }); }
+      if (!light) { post({ type: 'drawn', t, some }); }
       else {
         // Playing and dragging use the light copy. Once the finger rests, bring in the original.
         for (let i = 0; i < 6 && !stop(); i++) await sleep(25);
         if (stop()) continue;
         eng.full = true;
         await eng.exact(p, t, stop);
-        if (!stop()) { draw(t); post({ type: 'drawn', t }); }
+        if (!stop()) { draw(t); post({ type: 'drawn', t, some }); }
         eng.full = false;
       }
     } while (again && !playing);

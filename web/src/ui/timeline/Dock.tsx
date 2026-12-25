@@ -21,7 +21,7 @@ const sheet = (id: string) => () => set({ sheet: id, panel: id });
 const TOOLS: Item[] = [
   ['edit', 'clip', 'Edit', selectNear], ['audio', 'audio', 'Audio', sheet('audio')], ['text', 'text', 'Text', () => set({ sheet: 'text', panel: 'text', texts: false })], ['effects', 'effects', 'Effects', sheet('fx')], ['overlay', 'overlay', 'Overlay', () => void addMedia('overlay', 'video/*,image/*')],
   ['captions', 'captions', 'Captions', sheet('captions')], ['filters', 'filters', 'Filters', sheet('filters')], ['adjust', 'adjust', 'Adjust', sheet('adjust')], ['stickers', 'stickers', 'Stickers', sheet('stickers')], ['transitions', 'transitions', 'Transitions', sheet('transitions')],
-  ['canvas', 'ratio', 'Canvas', () => set({ sheet: 'canvas' })], ['space', 'space', '3D space', openSpace], ['templates', 'templates', 'Templates', sheet('templates')], ['type', 'typed', 'Type', () => set({ sheet: 'type' })], ['marker', 'marker', 'Marker', toggleMarker], ['rows', 'rows', 'Timeline', () => set({ sheet: 'rows' })],
+  ['canvas', 'ratio', 'Canvas', () => set({ sheet: 'canvas' })], ['space', 'space', '3D space', openSpace], ['templates', 'templates', 'Templates', sheet('templates')], ['type', 'typed', 'Type to edit', () => set({ sheet: 'type' })], ['marker', 'marker', 'Marker', toggleMarker], ['rows', 'rows', 'Timeline', () => set({ sheet: 'rows' })],
 ];
 
 /** Effects opens a short row of its own: on the picture, or on the person in it. For the chosen clip, or over everything. */
@@ -57,7 +57,7 @@ export const Dock = () => {
       ['del', 'trash', 'Delete', act.remove],
       pic && ['effect', 'effects', 'Effects', () => { seekInto(primary() ?? c); set({ sheet: 'i:fx' }); }], pic && ['filter', 'filters', 'Filters', tab('filter')], pic && ['adjust', 'adjust', 'Adjust', tab('adjust')],
       pic && ['cutout', 'cutout', 'Cutout', tab('cutout')], ['dup', 'duplicate', 'Duplicate', act.duplicate],
-      c.kind !== 'audio' && ['track', 'follow', 'Follow', tab('track')], pic && ['crop', 'crop', 'Crop', with_('crop')], pic && ['detail', 'zoomIn', 'Close-up', () => startDetail(primary() ?? c)], pic && ['mask', 'mask', 'Mask', with_('mask', 'mask')], pic && ['chroma', 'chroma', 'Chroma', tab('chroma')],
+      c.kind !== 'audio' && ['track', 'follow', 'Follow', tab('track')], pic && ['crop', 'crop', 'Crop', with_('crop')], pic && ['detail', 'zoomIn', 'Close-up', () => startDetail(primary() ?? c)], pic && ['mask', 'mask', 'Mask', with_('mask', 'mask')], pic && ['chroma', 'chroma', 'Green screen', tab('chroma')],
       c.kind !== 'audio' && c.kind !== 'fx' && ['basic', 'opacity', 'Opacity', tab('basic')],
       pic && ['replace', 'replace', 'Replace', () => void replaceClip(c)],
       moves && ['reverse', 'reverse', c.reverse ? 'Forwards' : 'Reverse', act.reverse], video && ['freeze', 'freeze', 'Freeze', act.freeze],
@@ -65,10 +65,10 @@ export const Dock = () => {
       video && snd && !c.muted && ['detach', 'detach', 'Detach audio', act.detach],
       video && snd && ['mute', c.muted ? 'mute' : 'volume', c.muted ? 'Unmute' : 'Mute', () => editClip(c.id, (q) => { q.muted = !q.muted; })],
       pic && ['over', 'overlay', main ? 'To overlay' : 'To main', act.toOverlay],
-      canKey(c) && ['kf', 'key', 'Keys', tab('kf')], canKey(c) && ['key', 'keyAdd', 'Keyframe', toggleKey],
+      canKey(c) && ['key', 'keyAdd', 'Add keyframe', toggleKey], canKey(c) && ['kf', 'key', 'Keyframes', tab('kf')],
       ['look', 'brush', 'Copy look', copyLook], looks > 0 && ['paste', 'lookOn', 'Paste look', askLook],
       ['many', 'group', 'Select more', () => { set({ adding: true }); toast('Tap more clips to choose them too.'); }], ['off', c.off ? 'eye' : 'eyeOff', c.off ? 'Switch on' : 'Switch off', act.toggleOff],
-      ['type', 'typed', 'Type', () => set({ sheet: 'type' })],
+      ['type', 'typed', 'Type to edit', () => set({ sheet: 'type' })],
     ];
     items = all.filter((x): x is Item => !!x);
   }

@@ -13,8 +13,9 @@ const calm = () => { turn++; if (get().picking) set({ picking: null }); };
 export const watchPicking = () => {
   addEventListener('click', (e) => {
     const i = e.target as HTMLInputElement; if (!(i instanceof HTMLInputElement) || i.type !== 'file' || !FOOTAGE.test(i.accept)) return;
-    const mine = ++turn, wait = () => { if (mine === turn && !get().picking) set({ picking: 'wait' }); };
-    const got = () => { if (mine !== turn) return; if (!i.files?.length) { calm(); return; } set({ picking: 'got' }); setTimeout(() => { if (mine === turn && !get().importing.length) calm(); }, 2500); };
+    let here = false; // a small file can be in before the card was due: then it must not come any more
+    const mine = ++turn, wait = () => { if (mine === turn && !here && !get().picking) set({ picking: 'wait' }); };
+    const got = () => { if (mine !== turn) return; here = true; if (!i.files?.length) { calm(); return; } set({ picking: 'got' }); setTimeout(() => { if (mine === turn && !get().importing.length) calm(); }, 2500); };
     // Before the field's own handler, which empties it.
     i.addEventListener('change', got, { once: true, capture: true }); i.addEventListener('cancel', () => { if (mine === turn) calm(); }, { once: true });
     // A phone covers the page with its chooser, so the card waits behind it. On a computer it only comes when the window is back and the files are not.

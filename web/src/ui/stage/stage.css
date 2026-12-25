@@ -48,3 +48,5 @@
 .tp-keys .auto { position: relative; } .tp-keys .auto::after { content: ''; position: absolute; right: 6px; top: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--hot); }
 
 .st-gone { position: absolute; inset: 0; z-index: 6; display: grid; place-content: center; justify-items: center; gap: 8px; padding: 12px 16px; text-align: center; background: color-mix(in srgb, var(--bg) 82%, transparent); overflow: auto; } .st-gone p { margin: 0; max-width: 330px; color: var(--dim); font-size: var(--f2); line-height: 1.4; } .st-gone .btn { pointer-events: auto; }
+.st-coming { position: absolute; left: 50%; top: 50%; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 9px 14px 9px 11px; border-radius: 999px; background: #000b; color: #fff; font-size: 13px; transform: translate(-50%, -50%); pointer-events: none; white-space: nowrap; }
+.st-coming .spin { position: static; flex: none; width: 18px; height: 18px; margin: 0; border-width: 2px; }

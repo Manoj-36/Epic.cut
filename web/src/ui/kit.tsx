@@ -44,3 +44,6 @@ export const Section = ({ title, children, right }: { title?: string; children: 
   <section className="sec">{(title || right) && <header><h3>{title}</h3>{right}</header>}{children}</section>
 );
 export const Empty = ({ icon, children }: { icon: string; children: ReactNode }) => <div className="empty"><Icon n={icon} s={30} /><p>{children}</p></div>;
+
+/** How long something still takes, as a person would say it. */
+export const left = (s: number) => (s < 5 ? 'A few seconds left' : s < 55 ? `About ${Math.ceil(s / 5) * 5} seconds left` : s < 90 ? 'About a minute left' : `About ${Math.round(s / 60)} minutes left`);

@@ -136,9 +136,10 @@ export const bringTables = async (t: Template) => {
 /** Puts the template on the timeline with open places, in this project or in a new one when started from the home screen. */
 export const layOut = async (t: Template) => {
   player.pause();
-  if (get().view === 'home') { const p = await createProject(t.ratio); edit((q) => { q.name = t.name; q.from = 'template'; }); void p; }
+  const fresh = get().view === 'home'; if (fresh) await createProject(t.ratio, [], t.name, 'template');
   const tables = await bringTables(t);
   edit((p) => { applyTemplate(p, t, [], { tables }); p.template = t; });
+  if (fresh) set({ past: [] }); // the project begins with its template: undoing it would leave an empty one
   player.seek(0); run++; put({ step: 'idle' }); open = null; tell();
   set(isPhone() ? { sheet: 'templates' } : { panel: 'templates' });
 };

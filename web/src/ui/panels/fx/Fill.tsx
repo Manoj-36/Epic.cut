@@ -21,7 +21,8 @@ export const Fill = () => {
   const open = all.filter((r) => !r.assetId), pics = assets.filter((a) => a.kind !== 'audio'), songs = assets.filter((a) => a.kind === 'audio'), row = all.find((r) => r.n === on), song = get().project.tracks.find((t) => t.kind === 'audio')?.clips[0]?.assetId ?? '';
   const spare = pics.filter((a) => !all.some((r) => r.assetId === a.id));
   const add = async (f: File[], n = 0) => {
-    setBusy(true); const got = (await importFiles(n ? f.slice(0, 1) : f)).filter((a) => a.kind !== 'audio'); setBusy(false);
+    setBusy(true); const all = await importFiles(n ? f.slice(0, 1) : f), got = all.filter((a) => a.kind !== 'audio'); setBusy(false);
+    if (all.length > got.length) toast(tpl ? 'Your song is under Music, below the places.' : 'Your song is in Audio.');
     if (got.length) put(got, n);
   };
   const put = (as: Asset[], n = 0) => {

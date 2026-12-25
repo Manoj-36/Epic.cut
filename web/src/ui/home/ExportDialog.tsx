@@ -5,10 +5,11 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'reac
 import { type Project, fmtTime, projectDuration } from '../../core/model.ts';
 import type { ExportOptions } from '../../engine/protocol.ts';
 import type { ExportResult } from '../../engine/export.ts';
-import { AUDIO_RATE, MBPS, canEncode, frameSize, goodMbps } from '../../engine/sizes.ts';
+import { AUDIO_RATE, MBPS, askEncode, frameSize, goodMbps } from '../../engine/sizes.ts';
 import { Icon } from '../icons.tsx';
-import { Btn, Chips, Slider, Toggle } from '../kit.tsx';
-import { get, player, set, useStore } from '../store.ts';
+import { Btn, Chips, Slider, Toggle, left } from '../kit.tsx';
+import { edit, get, player, set, useStore } from '../store.ts';
+import { endWithFilm, filmEnd, soundOver } from '../../core/ops.ts';
 import { Stops } from './Stops.tsx';
 import { isApple } from './offline.ts';
 import { canShare, saveFile, shareFile } from './save.ts';
@@ -47,7 +48,6 @@ export const SizeButton = () => {
   const open = useStore((s) => s.exportOpen), v = useSaved().height ?? 1080, name = SHORT.find((s) => s.v === v)?.name ?? `${v}P`;
   return <button type="button" className="size" aria-haspopup="dialog" aria-expanded={open} aria-label={`Export settings, ${name}`} onClick={() => set({ exportOpen: !open })}><span>{name}</span><i className="tri" /></button>;
 };
-const left = (s: number) => (s < 5 ? 'A few seconds left' : s < 55 ? `About ${Math.ceil(s / 5) * 5} seconds left` : s < 90 ? 'About a minute left' : `About ${Math.round(s / 60)} minutes left`);
 
 /** The finished file, wherever the engine put it. */
 const fileOf = async (r: ExportResult): Promise<File> => {
@@ -68,7 +68,7 @@ const stayAwake = () => {
 };
 
 export const ExportDialog = () => {
-  const [p] = useState<Project>(() => get().project), total = projectDuration(p), was = useMemo(saved, []);
+  const [p, setP] = useState<Project>(() => get().project), total = projectDuration(p), was = useMemo(saved, []);
   const [what, setWhat] = useState<What>(() => { const w = nextExport.what; nextExport.what = 'video'; return w; });
   const [height, setHeight] = useState(was.height ?? 1080), [fps, setFps] = useState(was.fps ?? p.fps), [mbps, setMbps] = useState<number | undefined>(was.mbps), [kind, setKind] = useState<Kind>(was.kind ?? 'avc');
   const [go, setGo] = useState(() => { const g = nextExport.go; nextExport.go = false; return g && total > 0; });
@@ -78,21 +78,24 @@ export const ExportDialog = () => {
   const [done, setDone] = useState<{ file: File; url: string; r: ExportResult | null } | null>(null), [error, setError] = useState(''), [saving, setSaving] = useState(''), [slept, setSlept] = useState(false);
   const [cover, setCover] = useState(''), box = useRef<HTMLDivElement>(null);
 
-  useEffect(() => { player.pause(); let u = '', gone = false; player.remote.call<Blob>('snapshot', [player.time, 360]).then((b) => { if (gone) return; u = URL.createObjectURL(b); setCover(u); }, () => {}); return () => { gone = true; if (u) URL.revokeObjectURL(u); }; }, []);
+  useEffect(() => { set({ toasts: get().toasts.filter((x) => x.bad) }); /* an older message must not lie on the buttons here */ player.pause(); let u = '', gone = false; player.remote.call<Blob>('snapshot', [player.time, 360]).then((b) => { if (gone) return; u = URL.createObjectURL(b); setCover(u); }, () => {}); return () => { gone = true; if (u) URL.revokeObjectURL(u); }; }, []);
   // What this device can encode, asked once per rate.
-  useEffect(() => { let off = false; void (async () => { const o: Record<string, boolean> = {}; await Promise.all(SHORT.flatMap(({ v }) => KINDS.map(async (k) => { const [w, h] = frameSize(p.width, p.height, v); o[`${k.id}${v}`] = await canEncode(k.id, w, h, fps); }))); if (!off) setCan(o); })(); return () => { off = true; }; }, [fps]); // eslint-disable-line
+  useEffect(() => { let off = false; void (async () => { const o: Record<string, boolean> = {}; await Promise.all(SHORT.flatMap(({ v }) => KINDS.map(async (k) => { const [w, h] = frameSize(p.width, p.height, v); o[`${k.id}${v}`] = await askEncode(k.id, w, h, fps); }))); if (!off) setCan(o); })(); return () => { off = true; }; }, [fps]); // eslint-disable-line
   const kinds = KINDS.filter((k) => !can || SHORT.some((s) => can[`${k.id}${s.v}`])), sizes = SHORT.filter((s) => !can || can[`${kind}${s.v}`]);
   useEffect(() => { if (!can) return; if (kinds.length && !kinds.some((k) => k.id === kind)) setKind(kinds[0].id); else if (sizes.length && !sizes.some((s) => s.v === height)) setHeight((sizes.filter((s) => s.v <= height).at(-1) ?? sizes[0]).v); }, [can, kind]); // eslint-disable-line
 
   // Only what goes with the chosen size: rates of pictures first, then bits.
   const [w, h] = frameSize(p.width, p.height, height), good = goodMbps(w, h, fps, kind), [fine, setFine] = useState({ fps: RATES, mbps: MBPS });
-  useEffect(() => { let off = false; const all = async (l: number[], f: (v: number) => Promise<boolean>) => { const o = await Promise.all(l.map(f)); return l.filter((_, i) => o[i]); }; void Promise.all([all(RATES, (r) => canEncode(kind, w, h, r)), all(MBPS, (m) => canEncode(kind, w, h, fps, m * 1e6))]).then(([a, b]) => { if (!off) setFine({ fps: a, mbps: b }); }); return () => { off = true; }; }, [kind, w, h, fps]);
+  useEffect(() => { let off = false; const all = async (l: number[], f: (v: number) => Promise<boolean>) => { const o = await Promise.all(l.map(f)); return l.filter((_, i) => o[i]); }; void Promise.all([all(RATES, (r) => askEncode(kind, w, h, r)), all(MBPS, (m) => askEncode(kind, w, h, fps, m * 1e6))]).then(([a, b]) => { if (!off) setFine({ fps: a, mbps: b }); }); return () => { off = true; }; }, [kind, w, h, fps]);
   const bits = !fine.mbps.length || fine.mbps.includes(mbps ?? good) ? mbps ?? good : fine.mbps.filter((m) => m <= (mbps ?? good)).at(-1) ?? fine.mbps[0];
   useEffect(() => { if (!run && !done) keep({ height, fps, kind, mbps }); }, [height, fps, kind, mbps]); // eslint-disable-line
 
   const secs = Math.max(0, (part ? to - from : total));
   const bytes = what === 'sound' ? secs * 48000 * 4 : ((bits * 1e6 + (p.assets.some((a) => a.hasAudio || a.kind === 'audio') ? AUDIO_RATE : 0)) / 8) * secs;
   const big = p.assets.reduce((m, a) => Math.max(m, Math.min(a.width, a.height)), 0);
+
+  /** Only sound after the last picture: the video would end in black. Offered, never done by itself. */
+  const over = what === 'video' && !part ? soundOver(p) : 0, endIt = () => { edit(endWithFilm); const q = get().project; setP(q); setTo(projectDuration(q)); };
 
   const close = () => { job.current?.cancel(); job.current = null; if (done) { URL.revokeObjectURL(done.url); if (done.r) forget(done.r); } set({ exportOpen: false }); };
   const start = async () => {
@@ -174,6 +177,7 @@ export const ExportDialog = () => {
                 </>}
               </div>
             </div>
+            {over > 0.3 && <div className="xover"><p>{`The sound goes on for ${over < 9.95 ? over.toFixed(1) : Math.round(over)} seconds after your last picture. The screen is black there.`}</p><Btn onClick={endIt}>{`End at ${fmtTime(filmEnd(p), p.fps)}`}</Btn></div>}
             {error && <p className="xerr" role="alert">{error}</p>}
             <div className="xgo">
               <Btn kind="accent" icon={what === 'picture' ? 'camera' : 'export'} disabled={total <= 0 || (what === 'video' && !!can && !sizes.length)} onClick={() => void start()}>{what === 'picture' ? 'Make the picture' : 'Export'}</Btn>

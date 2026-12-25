@@ -47,7 +47,7 @@ export class TimelineView {
   pressMs = 330; // how long a finger rests before a clip lifts
   private c: CanvasRenderingContext2D;
   private sx = 0; private sy = 0; private ox = 0; private spare = 0;
-  private syTo: number | null = null; private sxTo: number | null = null;
+  private had = false; private syTo: number | null = null; private sxTo: number | null = null;
   private dirty = true; private raf = 0; private last = 0; private odd = false;
   private rows: Row[] = []; private rowFor: unknown = null;
   private cur = new Map<string, number>(); private aim: Map<string, number> | null = null; private easing = false;
@@ -148,7 +148,8 @@ export class TimelineView {
     const p = get().project;
     this.dur = projectDuration(p);
     if (p.tracks !== this.rowFor) { this.rowFor = p.tracks; this.rows = rowsOf(p, this.phone); }
-    if (p.id !== this.pid) { this.pid = p.id; this.cur.clear(); this.sx = 0; this.sy = 0; const m = this.rows.find((r) => r.kind === 'main'); if (m && this.maxSy) this.sy = clamp(m.y - this.room * 0.45, 0, this.maxSy); }
+    const full = mainTrack(p).clips.length > 0, first = full && !this.had; this.had = full; // a whole edit laid out at once: its film in sight, not the lines and texts above it
+    if (p.id !== this.pid || first) { this.pid = p.id; this.cur.clear(); this.sx = 0; this.sy = 0; const m = this.rows.find((r) => r.kind === 'main'); if (m && this.maxSy) this.sy = clamp(m.y - this.room * 0.45, 0, this.maxSy); }
     this.sy = clamp(this.sy, 0, this.maxSy);
   }
   /** Brings the selected clip's row into view. */

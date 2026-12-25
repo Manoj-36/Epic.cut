@@ -4,18 +4,10 @@ Only what is still open. Checked on 23 December 2026 on branch `pace`, by hand t
 
 | # | Bug | Weight |
 | --- | --- | --- |
-| 1 | After splitting a clip with a speed curve on an overlay track, the halves can overlap by up to 3 ms, because each half works out its length from its own table | low |
 | 2 | Colours of a video can shift by about 2 of 255 between the two ways a frame is copied to the graphics chip (`partly` in `compositor.ts`). Which way is used depends on a time measured at the start | low |
 | 3 | Inside a page that refuses downloads and offers no way of its own to save, the app cannot find out that nothing was saved. It says where to look and what to do instead | low |
-| 4 | A song longer than the film makes the whole project longer: the export ends with a black picture while the song plays on. Nothing says so before the export | middle |
 | 5 | A 4K video needs up to a second before it first moves on a slow device without a video chip, because the first frames are timed in both ways of copying (`partly`) | low |
-| 6 | Undo and redo clear the selection, so an open tool panel closes or changes | low |
-| 7 | A project made from a template starts with one or two steps to undo; undoing them leaves an empty project | low |
 | 9 | On the `low` profile the page stands still for 500 to 670 ms while it starts (`90-robust/startup` allows 400). Measured on a busy machine, the same before and after the work of 24 December; to be repeated on a quiet one | middle |
-| 8 | Sound files chosen while filling a template are kept in Media but nothing says so | low |
-| 10 | Seen once on a PC under very heavy load, not repeated since: after Effects, Eyes and face, Flame eyes the tile of Flame eyes stayed black in the list, while the same picture beside the settings was right. The drawing of all these tiles is sound by itself (every effect for people, five moments each) | low |
-| 11 | After choosing two videos on the iPhone profile the preview stayed black for about 30 s, with 40 jobs waiting for 4 cores. To be timed on a quiet machine | middle |
-| 12 | An empty caption shows its four handles in one heap on the picture until something is typed | low |
 
 ## To be watched on real phones
 
@@ -33,13 +25,25 @@ A sticker or a title that flies in could not be seen after it was added. Draggin
 
 Guarded by `99-new-parts`. On a phone: the strength of an effect had a slider of 77 points; the settings of an effect lay over all groups with no way on, and showed only the first of its ways; the chosen group slid out of its row; two rows of buttons left half a row of transitions in sight; "Project 1" was cut; numbers were cut in their boxes; after choosing videos only the tools of one clip were to be seen; the tools of a clip opened while the picture showed another one. Everywhere: Close-up called 1.7x sharp and named 1.6x as the most; Nearer or farther in 3D space showed numbers like -179; words in 3D space had to be deleted by hand first; an effect for people looked for them in the chosen clip, not in the one on the screen.
 
+## Second walk on 25 December, fixed
+
+Also in `99-new-parts`, and `tests/ops.test.ts`.
+
+- **The export window** stood still for more than two seconds on a phone, because the browser was asked 20 times what it can write. A worker asks now, once (`askEncode` in `engine/sizes.ts`). The levels of H.264 were worked out from pixels only, so 2K was never offered and a tall recording (1080 by 2340, or any size a little taller than 9:16) got only 480p and 4K.
+- **A song longer than the film** made a black ending. Adding one offers "End it with the video", and the export window says how long the black part is, with a button to end there. Nothing is cut by itself, old projects stay as they are.
+- **The preview after an import**: 0.6 s at a load of 10 with two videos (it had been 30 s with 40 jobs waiting). When it takes longer than 0.7 s the stage says that the picture is coming (`waits` in `ui/player.ts`).
+- **A black tile for a chosen effect** (seen as Flame eyes): moving tiles rest while the film plays, and one chosen before its picture had come showed nothing. One failed picture also ended the movement for good.
+- **The card "Getting your files"** came after a small file was already in, and then stayed. In windows with steps it lay on the button or on the progress.
+- **Halves of a clip with a speed curve** on an overlay track could overlap by a few thousandths of a second once their length was worked out anew: the correction changed a speed that a curve does not use.
+- After Match edit or a template a phone showed only the rows above the film. The name given to a new project was a step to undo, and undoing a template chosen on the first screen left an empty project. An empty caption had handles. "Project 1" was cut at 360 points. Podcast on a phone's first screen says that it is for a laptop before one taps it.
+
 ## Found on virtual phones on 24 December and fixed
 
 - **A paused clip stayed blank on Android** until Play, after it was trimmed or jumped past a later keyframe, and the cut-out screen was black. Chrome there never gives a picture again from a decoder that was reset before its first one came out. `FrameSource.restart()` now closes such a decoder and opens another (`owes`, `letGo` in `media.ts`); a decoder that has shown something is reset as before. A decoder is also closed when a file can no longer be read, which was forgotten. Guarded by `web/tests/decoder.test.ts` and `06-phones/jump`, both with a stand-in for the silent decoder. Twenty quick jumps take as long as before (`hd.mp4`, median about 240 ms against 305 ms), with one decoder open.
 
 - **Projects and files were not kept on an iPhone with iOS 18.6** (seen under test, which acts like a private tab): Safari there refuses a Blob in IndexedDB and refuses writing private files. Covers are now stored as numbers, and a cover that is refused never stops the project. Files that the private folder refuses are stored in the database in pieces of 4 MB, up to 300 MB each; read back they are ordinary files again, but a phone may hold them in memory, so larger ones are not kept this way. Where nothing at all is taken, Home says it once, before any work, with the way out (an ordinary tab, or a backup), and editing goes on. A fault in the middle of the work is said once, not every five seconds, and saving goes on by itself when it works again. What older versions kept still opens. Guarded by `06-phones` (`blobsRefused`, `nothingKept`, `stopsKeeping`, `oldKeeping`).
 - **A page closed while its project was still opening came back at Home**, because that looked like a crash. Leaving in the ordinary way no longer counts as one (`06-phones/leftWhileOpening`).
-- Still open, seen once on an iPhone 17 and not understood: after playing to the end, the handles of the first clip lay over the second clip's picture. By the code they are hidden outside the clip's time.
+- **The handles of the first clip over the picture of the second**, seen once on an iPhone 17: exactly at a cut the picture is already the next clip's, but a clip counted as seen until its last edge. Now it has handles there only when nothing follows (`handled` in `ui/stage/shape.ts`).
 
 - **The screens talked about models and technique.** The rule and its place for names are in `brand-and-ui.md`, Words; guarded by `web/tests/plainwords.test.ts` and `98-words`.
 
