@@ -545,7 +545,7 @@ export class TimelineView {
       case 'marker': this.seek(get().project.markers[h.i]); break;
       case 'chip': { const { id, kind } = h.row, what = h.what; tick(); edit((p) => { const t = p.tracks.find((q) => q.id === id)!; if (what === 'lock') t.locked = !t.locked; else if (kind === 'main' || kind === 'audio') t.muted = !t.muted; else t.hidden = !t.hidden; }); break; }
       case 'start': this.hooks.addMedia(); break;
-      case 'lines': tick(); setLayers(true); if (h.id) select(h.id); break;
+      case 'lines': tick(); setLayers(true); if (h.id) select(h.id, get().adding); break;
       case 'ruler': this.seek(this.T(x)); break;
       case 'empty': if (!g.add) { if (get().sel.length) { const s = get().sheet; set({ sel: [], sheet: s?.startsWith('i:') ? null : s }); } if (mouse) this.seek(Math.max(0, this.T(x))); }
     }

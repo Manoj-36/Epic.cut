@@ -42,7 +42,7 @@ export default {
   sheets: async (t) => { finger(t);
     const [a, m] = await imp(t, 'hd.mp4', 'tone.mp3'), p = project([a, m]), c = put(p, a, { span: 3 }); put(p, m, { span: 3 }, 'audio', 0); await load(t, p); const bad = {};
     await size(t, SIZES[1]);
-    const seen = [], open = async (label) => { for (const n of (await tools(t)).all) { if (!label(n)) continue; await tool(t, n); await sleep(350); await stands(t); if (!(await t.ev(() => !!document.querySelector('.sheet .sheet-body')))) continue; const b = await tryOut(t, '.sheet', '.sheet .sheet-body'); if (b.length) bad[n] = b; seen.push(n); await t.ev(() => epic.set({ sheet: null })); await sleep(150); } };
+    const seen = [], open = async (label) => { for (const n of (await tools(t)).all) { if (!label(n)) continue; await tool(t, n); await sleep(350); await stands(t); if (!(await t.ev(() => !!document.querySelector('.sheet .sheet-body')))) { await t.ev(() => epic.set({ sheet: null })); await sleep(150); continue; } const b = await tryOut(t, '.sheet', '.sheet .sheet-body'); if (b.length) bad[n] = b; seen.push(n); await t.ev(() => epic.set({ sheet: null })); await sleep(150); } };
     await t.ev(() => document.querySelector('.dock-row [aria-label=More]').click()); await stands(t); { const b = await tryOut(t, '.more-sheet', '.more-sheet .sheet-body'); if (b.length) bad.More = b; } await t.ev(() => epic.set({ sheet: null })); await sleep(150);
     await open((n) => !/edit clip|marker|mute|overlay|3D/i.test(n));
     await t.ev((id) => epic.set({ sel: [id] }), c.id); await sleep(300); await open((n) => !/split|delete|duplicate|detach|overlay|main|mute|off|copy|paste|select|keyframe$|freeze|replace/i.test(n));
