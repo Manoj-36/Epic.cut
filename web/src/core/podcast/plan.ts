@@ -8,10 +8,12 @@ import { type Talk, bounds, still, whoAt } from './talk.ts';
 export interface Said { a: number; b: number; text: string }
 /** A camera: `who` is a number of the people, -1 for the wide one, -2 for somebody unknown. `has`: the stretches it recorded. */
 export interface Cam { id: string; who: number; has: Stretch[] }
+/** A choice made during a live recording: from `t` on one of these cameras (all files of one device) is on. */
+export interface Pick { t: number; cams: string[]; hand?: boolean }
 export interface Shot { cam: string; a: number; b: number }
 /** A part of the talk about one thing. `on`: it is in the cut. */
 export interface Topic { a: number; b: number; title: string; on: boolean }
-export interface Wish { length?: number /* seconds; all of the talk when missing */; pause?: number /* longest pause that stays */; said?: Said[]; off?: Stretch[] /* parts that must stay out */; from?: number; to?: number }
+export interface Wish { length?: number /* seconds; all of the talk when missing */; pause?: number /* longest pause that stays */; said?: Said[]; off?: Stretch[] /* parts that must stay out */; from?: number; to?: number; picks?: Pick[] }
 export interface Cut { from: number; to: number; keep: Stretch[]; shots: Shot[]; topics: Topic[]; length: number }
 
 export const PAUSE = 0.5, PAD = 0.1, SHORTEST = 2;
@@ -123,25 +125,28 @@ const turnFrom = (k: Talk, t: number) => { let lo = 0, hi = k.turns.length; whil
 
 // ---------- which camera ----------
 
-/** Shows the one who talks, everybody when several do, and now and then another picture in a long answer. */
-export const shotsOf = (k: Talk, keep: Stretch[], cams: Cam[]): Shot[] => {
+/**
+ * Shows the one who talks, everybody when several do, and now and then another picture in a long answer. With `picks` the
+ * cameras chosen during the recording stay as they were; those chosen by hand also when little is left of them.
+ */
+export const shotsOf = (k: Talk, keep: Stretch[], cams: Cam[], picks?: Pick[]): Shot[] => {
   if (!cams.length) return [];
   const sees = (c: Cam, a: number, b: number) => c.has.some(([x, y]) => x <= a + 0.02 && y >= b - 0.02), wide = cams.filter((c) => c.who === -1), tells = k.sure > 0.25;
   /** The best camera for a stretch that really recorded it. */
   const best = (who: number, a: number, b: number, not = ''): string | null => { const order = [...(who >= 0 ? cams.filter((c) => c.who === who) : []), ...wide, ...cams.filter((c) => c.who !== -1 && c.who !== who)].filter((c) => c.id !== not); return (order.find((c) => sees(c, a, b)) ?? null)?.id ?? null; };
   // First the plain wish, piece by piece in the time of the result. `t` is where the piece begins there.
-  interface Piece { cam: string; who: number; a: number; b: number; t: number }
+  interface Piece { cam: string; who: number; a: number; b: number; t: number; hand?: boolean }
   const ps: Piece[] = []; let t = 0; const edges = cams.flatMap((c) => c.has.flat()).sort((a, b) => a - b);
   for (const [a, b] of keep) {
-    const cuts = [a, b]; for (let i = turnFrom(k, a); i < k.turns.length && k.turns[i].a < b; i++) { const g = near(k, k.turns[i].a, 0.5), x = g ? Math.max(g[0], g[1] - 0.12) : k.turns[i].a; if (x > a + 0.02 && x < b - 0.02) cuts.push(x); } for (const e of edges) if (e > a + 0.02 && e < b - 0.02) cuts.push(e);
+    const cuts = [a, b]; if (picks) { for (const p of picks) if (p.t > a + 0.02 && p.t < b - 0.02) cuts.push(p.t); } else for (let i = turnFrom(k, a); i < k.turns.length && k.turns[i].a < b; i++) { const g = near(k, k.turns[i].a, 0.5), x = g ? Math.max(g[0], g[1] - 0.12) : k.turns[i].a; if (x > a + 0.02 && x < b - 0.02) cuts.push(x); } for (const e of edges) if (e > a + 0.02 && e < b - 0.02) cuts.push(e);
     cuts.sort((x, y) => x - y);
-    for (let i = 1; i < cuts.length; i++) { const x = cuts[i - 1], y = cuts[i]; if (y - x < 1e-6) continue; const w = whoAt(k, (x + y) / 2), who = !tells || (w?.both && wide.length) ? -1 : w?.who ?? -1; ps.push({ cam: best(who, x, y) ?? '', who, a: x, b: y, t }); t += y - x; }
+    for (let i = 1; i < cuts.length; i++) { const x = cuts[i - 1], y = cuts[i]; if (y - x < 1e-6) continue; const w = whoAt(k, (x + y) / 2), who = !tells || (w?.both && wide.length) ? -1 : w?.who ?? -1; const p = picks?.findLast((q) => q.t <= x + 0.02), own = p && cams.find((c) => p.cams.includes(c.id) && sees(c, x, y)); ps.push({ cam: own?.id ?? best(who, x, y) ?? '', who, a: x, b: y, t, ...(own && p.hand ? { hand: true } : {}) }); t += y - x; }
   }
   const run = () => { const rs: { cam: string; from: number; to: number; i: number; j: number }[] = []; ps.forEach((p, i) => { const l = rs.at(-1); if (l && l.cam === p.cam) { l.to = p.t + p.b - p.a; l.j = i; } else rs.push({ cam: p.cam, from: p.t, to: p.t + p.b - p.a, i, j: i }); }); return rs; };
   const can = (cam: string, i: number, j: number) => { const c = cams.find((x) => x.id === cam); if (!c) return false; for (let q = i; q <= j; q++) if (!sees(c, ps[q].a, ps[q].b)) return false; return true; };
   // The shortest shot goes to its neighbour until none is too short: a word thrown in does not turn the picture.
   for (let guard = ps.length; guard > 0; guard--) {
-    const rs = run(); if (rs.length < 2) break; let s = -1; for (let i = 0; i < rs.length; i++) if (rs[i].to - rs[i].from < SHORTEST && (s < 0 || rs[i].to - rs[i].from < rs[s].to - rs[s].from) && (rs[i - 1] && can(rs[i - 1].cam, rs[i].i, rs[i].j) || rs[i + 1] && can(rs[i + 1].cam, rs[i].i, rs[i].j))) s = i;
+    const rs = run(); if (rs.length < 2) break; let s = -1; for (let i = 0; i < rs.length; i++) if (rs[i].to - rs[i].from < SHORTEST && !ps[rs[i].i].hand && (s < 0 || rs[i].to - rs[i].from < rs[s].to - rs[s].from) && (rs[i - 1] && can(rs[i - 1].cam, rs[i].i, rs[i].j) || rs[i + 1] && can(rs[i + 1].cam, rs[i].i, rs[i].j))) s = i;
     if (s < 0) break;
     const r = rs[s], l = rs[s - 1], n = rs[s + 1], L = l && can(l.cam, r.i, r.j), N = n && can(n.cam, r.i, r.j), to = L && (!N || l.to - l.from >= n.to - n.from) ? l.cam : n.cam;
     for (let q = r.i; q <= r.j; q++) ps[q].cam = to;
@@ -151,7 +156,7 @@ export const shotsOf = (k: Talk, keep: Stretch[], cams: Cam[]): Shot[] => {
   let looks = 0;
   for (const r of run()) {
     const marks: { from: number; to: number; cam: string }[] = []; let last = r.from;
-    if (r.cam && cams.length > 1) for (let q = r.i + 1; q <= r.j; q++) {
+    if (r.cam && cams.length > 1 && !picks) for (let q = r.i + 1; q <= r.j; q++) {
       const p = ps[q], join = Math.abs(p.a - ps[q - 1].b) > 1e-6, waited = p.t - last, left = r.to - p.t;
       if (waited < (tells ? LONGEST * 0.6 : 7) || left < LOOK + SHORTEST || !join || looks + LOOK > (!tells ? 0.5 : wide.length ? 0.18 : 0.08) * Math.max(60, p.t + LOOK)) continue;
       let e = q; while (e < r.j && ps[e].t + ps[e].b - ps[e].a < p.t + LOOK * 0.7) e++;
@@ -164,4 +169,4 @@ export const shotsOf = (k: Talk, keep: Stretch[], cams: Cam[]): Shot[] => {
   return out;
 };
 
-export const planPodcast = (k: Talk, cams: Cam[], wish: Wish = {}): Cut => { const { from, to, keep, topics } = keepOf(k, wish); return { from, to, keep, topics, shots: shotsOf(k, keep, cams), length: sum(keep) }; };
+export const planPodcast = (k: Talk, cams: Cam[], wish: Wish = {}): Cut => { const { from, to, keep, topics } = keepOf(k, wish); return { from, to, keep, topics, shots: shotsOf(k, keep, cams, wish.picks), length: sum(keep) }; };

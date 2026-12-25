@@ -17,7 +17,7 @@ export interface Talk {
   known?: Known;
 }
 /** What was learned from a long stretch about how loud everybody is in every microphone. With it, a few seconds can be judged. */
-export interface Known { floors: number[]; tops: number[][]; at: number[][]; gap: number[][]; sure: number }
+export interface Known { floors: number[]; tops: number[][]; at: number[][]; gap: number[][]; clear: number[][] /* how sure for each pair */; sure: number }
 
 /** One device's readings on the common clock. */
 const laid = (l: Lane, from: number, n: number): Uint8Array => {
@@ -41,14 +41,25 @@ const twoHeaps = (d: Float32Array, use: Uint8Array) => {
   return { at: m, gap: hi - lo, apart: (hi - lo) / (Math.sqrt(v / Math.max(1, c)) + 0.05) };
 };
 
+/** Whose microphone is the loudest one at each moment, after everybody's own voice was made equally loud. */
+const whoseMic = (L: Float32Array[], live: Uint8Array): Int8Array => {
+  const o = new Int8Array(live.length).fill(-1), g = L.map(() => 0);
+  for (let r = 0; r < 4; r++) {
+    const s = L.map(() => [0, 0]); for (let i = 0; i < o.length; i++) { if (!live[i]) continue; let w = 0; for (let k = 1; k < L.length; k++) if (L[k][i] - g[k] > L[w][i] - g[w]) w = k; o[i] = w; s[w][0] += L[w][i]; s[w][1]++; }
+    const known = s.filter((x) => x[1] > 30), usual = known.reduce((q, x) => q + x[0] / x[1], 0) / Math.max(1, known.length); s.forEach((x, w) => { g[w] = x[1] > 30 ? x[0] / x[1] : usual; });
+  }
+  return o;
+};
+
 /** Listens to the lanes: one for each person, best their own microphone, otherwise the camera in front of them. `extra` lanes are only heard for pauses. */
-export const talkOf = (lanes: Lane[], from: number, to: number, extra: Lane[] = [], known?: Known): Talk => {
+export const talkOf = (lanes: Lane[], from: number, to: number, extra: Lane[] = [], known?: Known, near = false /* every lane is that person's own microphone, and somebody may not have spoken yet */): Talk => {
   const n = Math.max(1, Math.floor((to - from) * RATE)), vs = lanes.map((l) => laid(l, from, n)), P = lanes.length, floors = known?.floors ?? vs.map((v) => share(v, 0.1)), L = vs.map((v, w) => levels(v, floors[w])), m = L[0]?.length ?? 0;
   // When anybody talks: well over the quiet of at least one device.
   const live = new Uint8Array(m), tops = known?.tops ?? L.map((l) => { const s = Float32Array.from(l).sort(); return [s[Math.floor(m * 0.1)], s[Math.floor(m * 0.95)]]; });
   for (let i = 0; i < m; i++) for (let w = 0; w < P; w++) if (L[w][i] > tops[w][0] + Math.max(5, (tops[w][1] - tops[w][0]) * 0.4)) live[i] = 1;
-  const at: number[][] = known?.at ?? [], gap: number[][] = known?.gap ?? []; let sure = known?.sure ?? (P > 1 ? 1 : 0);
-  for (let a = 0; a < P && !known; a++) { at.push([]); gap.push([]); for (let b = 0; b < P; b++) { if (b === a) { at[a].push(0); gap[a].push(1); continue; } if (b < a) { at[a].push(-at[b][a]); gap[a].push(gap[b][a]); continue; } const d = new Float32Array(m); for (let i = 0; i < m; i++) d[i] = L[a][i] - L[b][i]; const h = twoHeaps(d, live); at[a].push(h.at); gap[a].push(h.gap); sure = Math.min(sure, h.gap < 1.5 ? 0 : Math.max(0, Math.min(1, (h.apart - 2.4) / 1.2))); } }
+  const top = near && !known ? whoseMic(L, live) : null;
+  const at: number[][] = known?.at ?? [], gap: number[][] = known?.gap ?? [], pair: number[][] = known?.clear ?? lanes.map(() => []); let sure = known?.sure ?? (P > 1 ? 1 : 0);
+  for (let a = 0; a < P && !known; a++) { at.push([]); gap.push([]); for (let b = 0; b < P; b++) { if (b === a) { at[a].push(0); gap[a].push(1); continue; } if (b < a) { at[a].push(-at[b][a]); gap[a].push(gap[b][a]); continue; } const d = new Float32Array(m); for (let i = 0; i < m; i++) d[i] = L[a][i] - L[b][i]; const h = twoHeaps(d, top ? live.map((v, i) => (v && (top[i] === a || top[i] === b) ? 1 : 0)) : live); at[a].push(h.at); gap[a].push(h.gap); pair[a][b] = pair[b][a] = h.gap < 1.5 ? 0 : Math.max(0, Math.min(1, (h.apart - 2.4) / 1.2)); sure = Math.min(sure, pair[a][b]); } }
   // The likeliest way through: staying with one person is free, changing costs as much as 0.8 s of clear voice, so a listener's "mm" is no turn.
   const cost = 8, score = new Float32Array(Math.max(1, P)), back = new Int8Array(m * Math.max(1, P)), who = new Int8Array(m);
   for (let i = 0; i < m && P > 1; i++) {
@@ -77,7 +88,7 @@ export const talkOf = (lanes: Lane[], from: number, to: number, extra: Lane[] = 
   // Claps: far louder than any voice in most devices, and gone at once.
   const claps: number[] = [], loudest = all.map((v) => share(v, 0.985));
   for (let i = 2; i < n - 8; i++) { let k = 0; for (let w = 0; w < all.length; w++) if (all[w][i] > Math.max(90, loudest[w] * 1.35) && all[w][i + 6] < all[w][i] * 0.3 && all[w][i - 2] < all[w][i] * 0.4) k++; if (k > all.length / 2) { claps.push(from + i / RATE); i += 10; } }
-  return { people: lanes.map((l) => l.who), from, to, turns, pauses: pauses.filter(([a, b]) => b - a >= 0.2), claps, loud, sure, known: known ?? { floors, tops, at, gap, sure } };
+  return { people: lanes.map((l) => l.who), from, to, turns, pauses: pauses.filter(([a, b]) => b - a >= 0.2), claps, loud, sure, known: known ?? { floors, tops, at, gap, clear: pair, sure } };
 };
 export const whoAt = (k: Talk, t: number): Turn | undefined => { let lo = 0, hi = k.turns.length; while (lo < hi) { const m = (lo + hi) >> 1; if (k.turns[m].a <= t) lo = m + 1; else hi = m; } return k.turns[lo - 1]; };
 

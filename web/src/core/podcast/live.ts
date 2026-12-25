@@ -6,8 +6,9 @@ import { normalize } from '../ops.ts';
 import { type Part, buildPodcast } from './build.ts';
 import { type Source, talkIn } from './index.ts';
 import { type Read, SOUND, fineTune, lag } from './fine.ts';
-import { type Cam, type Cut, planPodcast } from './plan.ts';
+import { type Cam, type Cut, type Pick, planPodcast } from './plan.ts';
 import { type Line, type Placed, MATCHED, RATE, lineUp } from './sync.ts';
+import type { Switch } from './switch.ts';
 import { type Talk, bounds } from './talk.ts';
 
 /** A file of one device. `began`: seconds since the recording began, by the computer's clock, right to a tenth or so. */
@@ -51,7 +52,7 @@ const place = async (s: LiveState, files: LiveFile[], read?: Read): Promise<Map<
 };
 
 /** Takes the files of the next stretch. `last`: the recording has ended. */
-export const grow = async (s: LiveState, files: LiveFile[], o: { read?: Read; last?: boolean; wait?: number /* seconds of talk before the programme begins; a fifth of what makes its beginning sure */ } = {}): Promise<Grown> => {
+export const grow = async (s: LiveState, files: LiveFile[], o: { read?: Read; last?: boolean; wait?: number /* seconds of talk before the programme begins; a fifth of what makes its beginning sure */; log?: Switch[] /* the cameras chosen while it was recorded */; pause?: number } = {}): Promise<Grown> => {
   const lines = await place(s, files, o.read); for (const f of files) s.files.push({ ...f, line: lines.get(f.id)! });
   const end = (f: { line: Line; dur: number }) => f.line.at + f.dur * f.line.k, heard = s.files.filter((f) => f.role === 'mic' || f.role === 'camera' || f.role === 'wide');
   // As far as every microphone has got; a camera that stopped sooner is no reason to wait.
@@ -69,7 +70,9 @@ export const grow = async (s: LiveState, files: LiveFile[], o: { read?: Read; la
   const nothing: Grown = { cut: null, talk, lines, last: !!o.last };
   if (!sure || stop - start < (o.last ? 0.5 : s.begun ? 5 : o.wait ?? WAIT)) return nothing; // before the talk has begun for good, it waits for more
   const cams = heard.filter((f) => f.role !== 'mic').map((f): Cam => ({ id: f.id, who: f.role === 'wide' ? -1 : f.who && talk.people.includes(f.who) ? talk.people.indexOf(f.who) : -2, has: [[f.line.at, end(f)]] }));
-  const cut = planPodcast(talk, cams, { from: start, to: stop }); s.begun = true; s.upTo = stop;
+  // The switches were made by the computer's clock; the programme follows the first microphone, which may run a little differently.
+  const lead = files.find((f) => f.role === 'mic') ?? files[0], shift = lead ? lines.get(lead.id)!.at - lead.began : 0, picks = o.log?.length ? o.log.map((x): Pick => ({ t: x.t + shift, cams: heard.filter((f) => f.source === x.source).map((f) => f.id), hand: x.hand })) : undefined;
+  const cut = planPodcast(talk, cams, { from: start, to: stop, pause: o.pause, picks }); s.begun = true; s.upTo = stop;
   s.files = s.files.filter((f) => end(f) > stop - BACK - 5);
   return { cut, talk, lines, last: !!o.last };
 };

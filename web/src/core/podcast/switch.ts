@@ -33,20 +33,32 @@ export class Switcher {
   on(t: number): string { let s = this.log[0]?.source ?? ''; for (let i = this.log.length - 1; i >= 0; i--) if (this.log[i].t <= t + 1e-6) { s = this.log[i].source; break; } return s; }
   /** A tap: this camera from now on. Null: Epic Cut chooses again. */
   take(source: string | null) { if (source === null) { this.held = false; return; } this.held = true; this.put(source, true); }
+  /** A camera is gone: another one takes over. */
+  lose(source: string) { this.eyes = this.eyes.filter((e) => e.source !== source); if (this.eyes.length && this.log.at(-1)?.source === source) { this.held = false; this.put((this.eyes.find((e) => e.wide) ?? this.eyes[0]).source); } }
   /** Decides everything that is old enough. Gives back whether something changed. */
   step(now = this.now): boolean {
     const n = this.log.length, last = this.log.at(-1); if (now - this.at < DELAY + STEP) return false;
-    if (now - this.learned > (now < 60 ? 2 : 6)) { this.learned = now; const k = talkOf(this.lanes(), Math.max(0, now - LEARN), now).known!; if (this.ears.length > 1) { this.known = k; this.sure = k.sure; } }
+    if (now - this.learned > (now < 60 ? 2 : 6)) { this.learned = now; this.learn(talkOf(this.lanes(), Math.max(0, now - LEARN), now, [], undefined, true).known!); }
     const from = Math.max(0, this.at - SEE + 4), k = talkOf(this.lanes(), from, now, [], this.known ?? undefined), turns = this.sure > 0.25 ? this.turnsOf(k.turns) : [];
     // A turn begins in the pause before its first word.
-    const begins = turns.map((t) => { let x = t.a, d = 0.6; for (const [a, b] of k.pauses) { const e = Math.max(0, a - t.a, t.a - b); if (e < d) { d = e; x = Math.max(a, b - 0.12); } } return x; });
+    const begins = turns.map((t) => { let x = t.a, d = 0.4; for (const [a, b] of k.pauses) { const e = Math.max(0, a - t.a, t.a - b); if (e < d) { d = e; x = Math.max(a, b - 0.12); } } return x; });
     while (now - this.at >= DELAY + STEP) {
       this.at = Math.round((this.at + STEP) * 100) / 100; if (this.held || this.eyes.length < 2) continue;
       const l = this.log.at(-1)!, long = this.at - l.t; if (long < SHORTEST) continue;
       if (this.ears.length < 2) { if (long > ALONE && k.pauses.some(([a, b]) => a < this.at && b > this.at)) this.put(this.eyes[(this.eyes.findIndex((e) => e.source === l.source) + 1) % this.eyes.length].source); continue; }
+      if (this.sure <= 0.25) { const w = this.eyes.find((e) => e.wide)?.source; if (w && w !== l.source) this.put(w); continue; }
       let i = turns.length - 1; while (i > 0 && begins[i] > this.at) i--; const t = turns[i]; if (!t) continue; const want = this.eye(t); if (want && want !== l.source) this.put(want);
     }
     return this.log.length !== n || this.log.at(-1) !== last;
+  }
+  /**
+   * Two people can be told apart by what was heard only once both have spoken. Until then everybody counts as louder in
+   * their own microphone: one heap of values far from the middle is one voice, not two.
+   */
+  private learn(k: Known) {
+    let sure = 1; const P = k.at.length; if (P < 2) return;
+    for (let a = 0; a < P; a++) for (let b = 0; b < a; b++) { if (Math.abs(k.at[a][b]) > k.gap[a][b] / 2) { k.at[a][b] = k.at[b][a] = 0; k.gap[a][b] = k.gap[b][a] = Math.max(16, k.gap[a][b]); } else sure = Math.min(sure, k.clear[a][b]); }
+    this.known = { ...k, sure }; this.sure = sure;
   }
   /** Turns long enough to be seen. The last one may still go on. */
   private turnsOf(ts: Turn[]): Turn[] { const o: Turn[] = []; ts.forEach((t, i) => { const l = o.at(-1); if (i && i < ts.length - 1 && t.b - t.a < SHORTEST * 0.6) return; if (l && l.who === t.who && !!l.both === !!t.both) return; o.push(t); }); return o; }

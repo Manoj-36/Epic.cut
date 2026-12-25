@@ -7,6 +7,7 @@ import { Btn } from '../kit.tsx';
 import { usePhone } from '../phone.ts';
 import { player, set, toast } from '../store.ts';
 import { closePodcast, introReady, openIntro, openPodcast, useLiveOpen } from './open.ts';
+import { Mixer } from './Mixer.tsx';
 import { type Found, type Seat, bringBack, canRecord, cutOff, forgetTape, openDevice, roomFor, startTape, stopTape, throwAway, useTape } from './tape.ts';
 import '../panels/fx.css';
 import '../copy/copy.css';
@@ -31,7 +32,7 @@ const Loud = ({ row }: { row: Seat }) => {
 };
 
 const Flow = () => {
-  const tape = useTape(), phone = usePhone(), box = useRef<HTMLDivElement>(null), [rows, setRows] = useState<Row[] | null>(null), [busy, setBusy] = useState(''), [found, setFound] = useState<Found[]>([]), [room, setRoom] = useState(Infinity), [now, setNow] = useState(Date.now()), able = canRecord();
+  const tape = useTape(), phone = usePhone(), box = useRef<HTMLDivElement>(null), [rows, setRows] = useState<Row[] | null>(null), [busy, setBusy] = useState(''), [found, setFound] = useState<Found[]>([]), [room, setRoom] = useState(Infinity), [now, setNow] = useState(Date.now()), able = canRecord(), [pauses, setPauses] = useState(true);
   useEffect(() => { box.current?.focus(); if (tape.state === 'off') void cutOff().then(setFound); }, []);
   useEffect(() => { if (tape.state !== 'on') return; const t = window.setInterval(() => setNow(Date.now()), 500); return () => clearInterval(t); }, [tape.state]);
   const use = (rows ?? []).filter((r) => r.on), mics = use.filter((r) => r.role === 'mic'), cams = use.filter((r) => r.role !== 'mic'), people = [...new Set((rows ?? []).map((r) => r.who).filter(Boolean))];
@@ -46,12 +47,12 @@ const Flow = () => {
       setRows([...v.map((d, i): Row => { const wide = v.length > a.length && i === v.length - 1; return { on: true, source: `camera:${i}`, role: wide ? 'wide' : 'camera', who: wide ? '' : `Person ${i + 1}`, device: d.deviceId, label: name(d, i, 'Camera') }; }), ...a.map((d, i): Row => ({ on: true, source: `mic:${i}`, role: 'mic', who: `Person ${i + 1}`, device: d.deviceId, label: name(d, i, 'Microphone') }))]);
     } catch (e) { toast(why(e), { bad: true }); } finally { setBusy(''); }
   };
-  const start = async () => { setBusy('Starting'); try { const seats = use.map(({ on: _, ...s }) => s); setRows([]); await new Promise((ok) => setTimeout(ok, 300)); await startTape(seats); setNow(Date.now()); } catch (e) { setRows(rows); toast(why(e), { bad: true }); } finally { setBusy(''); } };
+  const start = async () => { setBusy('Starting'); try { const seats = use.map(({ on: _, ...s }) => s); setRows([]); await new Promise((ok) => setTimeout(ok, 300)); await startTape(seats, pauses ? undefined : 1e6); setNow(Date.now()); } catch (e) { setRows(rows); toast(why(e), { bad: true }); } finally { setBusy(''); } };
   const back = async (id: string) => { setFound([]); await bringBack(id).catch(() => toast('This recording could not be opened.', { bad: true })); };
   const close = () => { if (tape.state === 'on' || tape.state === 'ending') return; forgetTape(); closePodcast(); }, secs = Math.max(0, (now - tape.since) / 1000), step = tape.state === 'off' ? (rows ? 1 : 0) : tape.state === 'done' ? 3 : 2;
   return (
     <div className="xback ce-back">
-      <div className="fx-over ce pod" role="dialog" aria-modal="true" aria-labelledby="live-h" tabIndex={-1} ref={box} onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Escape' && step === 0) close(); }}>
+      <div className={`fx-over ce pod${step === 2 && tape.state === 'on' ? ' wide' : ''}`} role="dialog" aria-modal="true" aria-labelledby="live-h" tabIndex={-1} ref={box} onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Escape' && step === 0) close(); }}>
         <header><i /><div><h2 id="live-h">{['Record now', 'What is plugged in', tape.state === 'ending' ? 'Finishing' : 'Recording', 'Your first cut'][step]}</h2></div>{step === 2 ? <i /> : <Btn icon="close" title="Close" onClick={close} />}</header>
         <div className="fx-over-in">
           {phone ? <p className="pod-say">Recording with several cameras needs a laptop or a desktop computer. Open Epic Cut there and choose Podcast.</p>
@@ -59,7 +60,7 @@ const Flow = () => {
             : busy ? <div className="pod-work" role="status"><p>{busy}</p><i className="pod-busy" /></div>
             : step === 0 ? <>
               {found.map((f) => <div key={f.id} className="live-back"><p>{`A recording of ${long(f.secs)} from ${new Date(f.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })} was cut off. It is still on this computer.`}</p><Btn onClick={() => { setFound(found.filter((x) => x !== f)); void throwAway(f.id); }}>Delete it</Btn><Btn kind="accent" onClick={() => void back(f.id)}>Bring it back</Btn></div>)}
-              <p className="pod-say">Plug all cameras and microphones into this computer. While you talk, Epic Cut records everything and edits what is already finished: it cuts the pauses and shows whoever is talking.</p>
+              <p className="pod-say">Plug all cameras and microphones into this computer. While you talk, Epic Cut records everything and edits what is already finished: it cuts the pauses and shows whoever is talking. You can choose a camera yourself at any time.</p>
               <ul className="pod-tips"><li><b>One microphone for each person</b>Then it is clear who talks</li><li><b>A camera for each person, or one for everyone</b>Two or three are enough</li><li><b>Plugged into power, lid open</b>A long talk needs a lot of the battery</li></ul>
               <p className="fx-small">Everything stays on this computer. Nothing is sent anywhere.</p></>
             : step === 1 ? <>
@@ -70,11 +71,13 @@ const Flow = () => {
                 <datalist id="live-people">{people.map((p) => <option key={p} value={p} />)}</datalist></ul>
               <div className="live-cams">{cams.map((r) => <Look key={r.source} row={r} />)}</div>
               <ul className="live-mics">{mics.map((r) => <Loud key={r.source} row={r} />)}</ul>
-              {mics.length < 2 && <p className="pod-note"><Icon n="info" s={17} />With one microphone the sound does not tell who is talking, so the cameras take turns.</p>}
+              {mics.length < 2 && <p className="pod-note"><Icon n="info" s={17} />With one microphone the sound does not tell who is talking, so the cameras take turns. You can choose one at any time while it records.</p>}
+              <label className="live-pause"><input type="checkbox" checked={pauses} onChange={(e) => setPauses(e.target.checked)} />Cut the pauses in the finished video</label>
               {room < 4 * 3600 && <p className="pod-note"><Icon n="info" s={17} />{`There is room for about ${long(room)} on this computer.`}</p>}</>
             : step === 2 ? <>
-              <div className="live-now" role="status"><b><i className="live-dot" />{fmtTime(tape.state === 'on' ? secs : Math.max(secs, tape.edited))}</b><p>{tape.programme > 0 ? `The first ${long(tape.edited)} are edited: ${long(tape.programme)} in ${tape.shots} shots.` : tape.state === 'on' ? 'The first part is edited once the talk has run for some minutes.' : 'The talk is being edited.'}<br /><small>{tape.state === 'on' ? 'Everything is saved on this computer every second.' : 'The last part is being edited. This takes a moment.'}</small></p></div>
-              {tape.state === 'on' && <><div className="live-cams">{tape.seats.filter((s) => s.role !== 'mic').map((s) => <Look key={s.source} row={s} />)}</div><ul className="live-mics">{tape.seats.filter((s) => s.role === 'mic').map((s) => <Loud key={s.source} row={s} />)}</ul></>}
+              {tape.state === 'on' && <Mixer seats={tape.seats} gone={tape.gone} />}
+              <div className="live-now"><b><i className="live-dot" />{fmtTime(tape.state === 'on' ? secs : Math.max(secs, tape.edited))}</b><p>{tape.programme > 0 ? `The first ${long(tape.edited)} are edited: ${long(tape.programme)} in ${tape.shots} shots.` : tape.state === 'on' ? 'The first part is edited once the talk has run for some minutes.' : 'The talk is being edited.'}<br /><small>{tape.state === 'on' ? `Everything is saved on this computer every second.${tape.room < Infinity ? ` There is room for ${long(Math.max(0, tape.room))} more.` : ''}` : 'The last part is being edited. This takes a moment.'}</small></p></div>
+              {tape.state === 'on' && tape.room < 600 && <p className="pod-note"><Icon n="info" s={17} />{`The disk is nearly full: about ${long(tape.room)} are left.`}</p>}
               {tape.gone.map((g) => <p key={g} className="pod-note"><Icon n="info" s={17} />{`${g} was unplugged. The others go on recording.`}</p>)}{tape.late && <p className="pod-note"><Icon n="info" s={17} />This computer is busy, so some pictures are left out. The sound is complete. Closing other programs helps.</p>}{tape.bad && <p className="pod-note"><Icon n="info" s={17} />{tape.bad}</p>}</>
             : <div className="pod-done"><p className="pod-big">{tape.programme > 0 ? long(tape.programme) : 'Nothing was said'}</p><p>{tape.programme > 0 ? `${tape.shots} shots are on the timeline. Every one can be moved, shortened or taken out, with its sound. To show another camera, choose a shot and pick one under Camera.` : 'The recording is in your project, but nobody was heard in it.'}</p>{tape.unsure && <p className="pod-note"><Icon n="info" s={17} />The sound does not tell clearly who is talking, so the cameras take turns. A microphone for each person helps.</p>}{tape.bad && <p className="pod-note"><Icon n="info" s={17} />{tape.bad}</p>}</div>}
         </div>

@@ -5,11 +5,12 @@
 // second n x `every` of the recording and runs `lap` seconds into the next one. A file is in order at every moment: a closed
 // tab or an empty battery costs the last second or two.
 import { AudioSample, AudioSampleSource, Mp4OutputFormat, Output, StreamTarget, type StreamTargetChunk, type VideoCodec, VideoSample, VideoSampleSource, canEncodeVideo } from 'mediabunny';
+import { Peaks } from './analyze.ts';
 import { place } from './files.ts';
 declare const self: DedicatedWorkerGlobalScope;
 export interface ReelJob { taken: ReadableStream<VideoFrame | AudioData>; video: boolean; path: string /* without number and ending */; every: number; lap: number; width: number; height: number }
 export type ReelAsk = ReelJob | { from: number /* the clock's ms at which the recording begins */ } | { to: number };
-export type ReelTold = { warm: true } | { file: number; name: string; soon: number /* seconds by which the file really begins sooner, known once it is over */ } | { over: number /* files */ } | { bad: string } | { late: number /* pictures left out because the computer is busy */ };
+export type ReelTold = { warm: true } | { file: number; name: string; soon: number /* seconds by which the file really begins sooner, known once it is over */ } | { over: number /* files */ } | { bad: string } | { late: number /* pictures left out because the computer is busy */ } | { loud: number[] /* 50 a second, as for the waveform */; at: number /* second of the recording of the first one */ };
 const say = (m: ReelTold) => self.postMessage(m), clock = () => performance.timeOrigin + performance.now(), number = (n: number) => String(n + 1).padStart(3, '0');
 
 interface Film { no: number; name: string; out: Output; at: number; add: (d: VideoFrame | AudioData, t: number) => Promise<void>; busy: number; off: number; best: number; next: number; end: FileSystemSyncAccessHandle }
@@ -23,6 +24,12 @@ const film = async (no: number): Promise<Film> => {
   await out.start(); made = Math.max(made, no + 1); return { no, name, out, at: no * job.every, add, busy: 0, off, best: Infinity, next: -1, end };
 };
 const close = async (f: Film) => { films = films.filter((x) => x !== f); await f.out.finalize().catch(() => {}); f.end.close(); if (f.best < Infinity) off = f.best; say({ file: f.no, name: f.name, soon: f.best < Infinity ? f.off - f.best : 0 }); };
+/** How loud a microphone is, for the meters and for choosing the camera while it records. */
+let ear: Peaks | null = null, wave = new Float32Array(0);
+const listen = (d: AudioData, end: number) => {
+  ear ??= new Peaks(d.sampleRate); if (wave.length !== d.numberOfFrames) wave = new Float32Array(d.numberOfFrames); d.copyTo(wave, { planeIndex: 0, format: 'f32-planar' }); ear.push(wave, wave);
+  if (ear.peaks.length >= 5) { say({ loud: ear.peaks, at: Math.max(0, end - ear.peaks.length / 50) }); ear.peaks = []; }
+};
 const run = async () => {
   if (job.video) for (const c of ['avc', 'vp9', 'vp8'] as VideoCodec[]) if (await canEncodeVideo(c, { width: job.width, height: job.height, bitrate: 4e6 })) { codec = c; break; }
   if (job.video && !codec) throw new Error('This computer cannot pack a video.');
@@ -35,6 +42,7 @@ const run = async () => {
     first ||= clock(); if (!seen && clock() - first > 500) { seen = 1; say({ warm: true }); }
     const now = d.timestamp / 1e6 + off - from / 1000; if (!(now + long > 0) || clock() < from) { d.close(); continue; }
     if (d.timestamp / 1e6 + off > to / 1000) { d.close(); break; }
+    if (!job.video) listen(d as AudioData, now + long);
     const no = Math.max(0, Math.floor(now / job.every)); if (no >= made) films.push(await film(no));
     for (const f of [...films]) {
       if (now > f.at + job.every + job.lap) { await close(f); continue; } if (now < f.at) continue;
