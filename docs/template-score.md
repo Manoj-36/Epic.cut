@@ -137,3 +137,7 @@ Still wrong on reel 2, in points of its total (each part counts an eighth):
 - About 2: place and width of words that move, lean or are half covered.
 - About 1: weight and colour.
 - Less than 1: one cut too many at 15.95 s, where the camera swings.
+
+### 25 December: drawn lines
+
+Only this part was scored again, with the line finder run alone on reel 2 and the words of an earlier study: 52.1 → **66.7**. Four of the 14 lines are missing (7 before) and three were found that are not on the list (3 before). Missing: one that lasts 0.16 s, two thin red ones while the picture zooms, an underline that comes with its word. How it works and the exam on practice videos: [practice-videos.md](practice-videos.md#drawn-lines-25-december). The whole study in the browser has to be scored again on a quiet computer, and timed: following every point costs about 14 s of computing for reel 2 (39 s long) on the build computer, on top of what was there.
