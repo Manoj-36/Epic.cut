@@ -2,6 +2,7 @@
 // about a moment only when it is DELAY seconds old: by then it is known who really talks and where the pause before the
 // first word was, so the picture changes there and not in the middle of a word. A tapped camera stays until it is handed
 // back. The list of switches is what the programme shows and what the project is cut from. See docs/podcast-mode.md, "Live".
+import { First } from './first.ts';
 import { RATE } from './sync.ts';
 import { type Known, type Lane, type Turn, talkOf } from './talk.ts';
 
@@ -15,9 +16,9 @@ export class Switcher {
   log: Switch[] = [];
   /** Whether the sound tells who talks, 0 to 1. */
   sure = 0;
-  private ears: { who: string; v: Uint8Array; n: number }[]; private eyes: Eye[]; private at = 0; private held = false; private known: Known | null = null; private learned = -Infinity;
+  private ears: { who: string; v: Uint8Array; n: number }[]; private eyes: Eye[]; private at = 0; private held = false; private known: Known | null = null; private learned = -Infinity; private first: First; private early = 0; private byTime = false;
   constructor(mics: string[] /* whom each microphone belongs to */, eyes: Eye[]) {
-    this.ears = mics.map((who) => ({ who, v: new Uint8Array(RATE * 600), n: 0 })); this.eyes = eyes;
+    this.ears = mics.map((who) => ({ who, v: new Uint8Array(RATE * 600), n: 0 })); this.eyes = eyes; this.first = new First(mics.length);
     if (eyes.length) this.log.push({ t: 0, source: (eyes.find((e) => e.wide) ?? eyes[0]).source });
   }
   /** Loudness readings of a microphone, 50 a second, the first one at second `at` of the recording. */
@@ -25,6 +26,8 @@ export class Switcher {
     const e = this.ears[mic], i = Math.round(at * RATE), from = Math.abs(i - e.n) <= 4 ? e.n : Math.max(e.n, i); if (from + v.length > e.v.length) { const w = new Uint8Array(Math.max(from + v.length, e.v.length * 2)); w.set(e.v); e.v = w; }
     for (let k = from < i ? 0 : from - i > 4 ? from - i : 0, j = from; k < v.length; k++, j++) { e.v[j] = v[k]; e.n = j + 1; }
   }
+  /** The sound itself, EAR samples a second. It tells who talks when the microphones even out loudness by themselves. */
+  sound(mic: number, at: number, x: Float32Array) { if (this.ears.length > 1) this.first.hear(mic, at, x); }
   /** The latest second that every microphone has reached. One that has stopped is not waited for. */
   get now() { const most = Math.max(0, ...this.ears.map((e) => e.n)); return Math.min(...this.ears.map((e) => e.n).filter((n) => n > most - RATE * 2), most) / RATE; }
   /** The last moment that is decided: what the programme shows now. */
@@ -38,8 +41,8 @@ export class Switcher {
   /** Decides everything that is old enough. Gives back whether something changed. */
   step(now = this.now): boolean {
     const n = this.log.length, last = this.log.at(-1); if (now - this.at < DELAY + STEP) return false;
-    if (now - this.learned > (now < 60 ? 2 : 6)) { this.learned = now; this.learn(talkOf(this.lanes(), Math.max(0, now - LEARN), now, [], undefined, true).known!); }
-    const from = Math.max(0, this.at - SEE + 4), k = talkOf(this.lanes(), from, now, [], this.known ?? undefined), turns = this.sure > 0.25 ? this.turnsOf(k.turns) : [];
+    if (now - this.learned > (now < 60 ? 2 : 6)) { this.learned = now; this.learn(talkOf(this.lanes(), Math.max(0, now - LEARN), now, [], undefined, true).known!); this.early = this.first.learn(); this.byTime = this.sure < 0.6 && this.early > 0.25; if (this.byTime) this.sure = this.early; }
+    const from = Math.max(0, this.at - SEE + 4), k = talkOf(this.lanes(), from, now, [], this.known ?? undefined, false, this.byTime ? (a, b, t) => this.first.tell(a, b, t) : undefined), turns = this.sure > 0.25 ? this.turnsOf(k.turns) : [];
     // A turn begins in the pause before its first word.
     const begins = turns.map((t) => { let x = t.a, d = 0.4; for (const [a, b] of k.pauses) { const e = Math.max(0, a - t.a, t.a - b); if (e < d) { d = e; x = Math.max(a, b - 0.12); } } return x; });
     while (now - this.at >= DELAY + STEP) {

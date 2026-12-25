@@ -52,7 +52,7 @@ const whoseMic = (L: Float32Array[], live: Uint8Array): Int8Array => {
 };
 
 /** Listens to the lanes: one for each person, best their own microphone, otherwise the camera in front of them. `extra` lanes are only heard for pauses. */
-export const talkOf = (lanes: Lane[], from: number, to: number, extra: Lane[] = [], known?: Known, near = false /* every lane is that person's own microphone, and somebody may not have spoken yet */): Talk => {
+export const talkOf = (lanes: Lane[], from: number, to: number, extra: Lane[] = [], known?: Known, near = false /* every lane is that person's own microphone, and somebody may not have spoken yet */, first?: (a: number, b: number, t: number) => number /* who hears it before whom, 1 to -1, in place of loudness */): Talk => {
   const n = Math.max(1, Math.floor((to - from) * RATE)), vs = lanes.map((l) => laid(l, from, n)), P = lanes.length, floors = known?.floors ?? vs.map((v) => share(v, 0.1)), L = vs.map((v, w) => levels(v, floors[w])), m = L[0]?.length ?? 0;
   // When anybody talks: well over the quiet of at least one device.
   const live = new Uint8Array(m), tops = known?.tops ?? L.map((l) => { const s = Float32Array.from(l).sort(); return [s[Math.floor(m * 0.1)], s[Math.floor(m * 0.95)]]; });
@@ -66,7 +66,7 @@ export const talkOf = (lanes: Lane[], from: number, to: number, extra: Lane[] = 
     let top = 0; for (let w = 1; w < P; w++) if (score[w] > score[top]) top = w;
     const best = score[top];
     for (let w = 0; w < P; w++) {
-      let e = 0; if (live[i]) { e = 1; for (let b = 0; b < P; b++) if (b !== w) e = Math.min(e, (L[w][i] - L[b][i] - at[w][b]) / Math.max(1, gap[w][b] / 2)); e = Math.max(-1, e); }
+      let e = 0; if (live[i]) { e = 1; for (let b = 0; b < P; b++) if (b !== w) e = Math.min(e, first ? first(w, b, from + ((i + 0.5) * HOP) / RATE) : (L[w][i] - L[b][i] - at[w][b]) / Math.max(1, gap[w][b] / 2)); e = Math.max(-1, e); }
       const stay = score[w] >= best - cost; back[i * P + w] = stay ? w : top; score[w] = (stay ? score[w] : best - cost) + e;
     }
     for (let w = 0; w < P; w++) score[w] -= best;
@@ -74,7 +74,7 @@ export const talkOf = (lanes: Lane[], from: number, to: number, extra: Lane[] = 
   if (P > 1) { let w = 0; for (let k = 1; k < P; k++) if (score[k] > score[w]) w = k; for (let i = m - 1; i >= 0; i--) { who[i] = w; w = back[i * P + w]; } }
   // Several at once: each as loud as when speaking alone, for a second and a half. Only microphones that hear the others softly can tell.
   const own = L.map((l, w) => { const s: number[] = []; for (let i = 0; i < m; i += 3) if (live[i] && who[i] === w) s.push(l[i]); s.sort((a, b) => a - b); return s.length > 20 ? s[Math.floor(s.length * 0.4)] : Infinity; });
-  const many = new Uint8Array(m); const clear = Math.min(...gap.flatMap((g, a) => g.filter((_, b) => b !== a))); if (P > 1 && clear > 14) { const W = 15; for (let i = 0; i + W <= m; i += 2) { let k = 0; for (let w = 0; w < P; w++) { let c = 0; for (let j = i; j < i + W; j++) if (L[w][j] > own[w] - 4) c++; if (c >= W * 0.65) k++; } if (k > 1) many.fill(1, i, i + W); } }
+  const many = new Uint8Array(m); const clear = Math.min(...gap.flatMap((g, a) => g.filter((_, b) => b !== a))); if (P > 1 && clear > 14 && !first) { const W = 15; for (let i = 0; i + W <= m; i += 2) { let k = 0; for (let w = 0; w < P; w++) { let c = 0; for (let j = i; j < i + W; j++) if (L[w][j] > own[w] - 4) c++; if (c >= W * 0.65) k++; } if (k > 1) many.fill(1, i, i + W); } }
   const turns: Turn[] = []; for (let i = 0; i < m; i++) { const l = turns.at(-1), both = !!many[i]; if (l && l.who === who[i] && !!l.both === both) l.b = from + ((i + 1) * HOP) / RATE; else turns.push({ who: P ? who[i] : -1, a: from + (i * HOP) / RATE, b: from + ((i + 1) * HOP) / RATE, ...(both ? { both } : {}) }); }
   if (turns.length) turns[turns.length - 1].b = to;
   // Everybody equally loud on one track; the pauses are found there with the same rules as "cut the silent parts".

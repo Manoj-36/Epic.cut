@@ -1,14 +1,15 @@
 // The measure for switching while the recording runs, as fixed in docs/podcast-mode.md: the microphones of a made-up talk
 // are handed over a tenth of a second at a time. node --experimental-strip-types tests/podcast/switch-run.ts FIRST LAST '{"minutes":10,"real":true}'
 import { type Switch, Switcher } from '../../src/core/podcast/switch.ts';
-import { dice, devices, loudness, record, script } from './made.ts';
+import { EAR } from '../../src/core/podcast/first.ts';
+import { SR, dice, devices, loudness, record, script } from './made.ts';
 declare const process: { argv: string[] };
 
 export interface SwitchWay { minutes?: number; people?: number; real?: boolean; hard?: boolean; wide?: boolean }
 export const switchOf = (seed: number, o: SwitchWay = {}) => {
   const s = script(seed, o.minutes ?? 10, o.people ?? 2 + (seed % 2)), r = dice(seed * 3 + 5), ds = devices(s, seed, o).filter((d) => d.name.startsWith('mic')).map((d) => { const at = r() * 0.03; return { ...d, at, dur: (s.len - at) / d.k }; }), all = o.real || o.hard ? record(s, ds, seed, o.hard) : ds.map((d) => ({ ...d, peaks: loudness(s, d, seed) })), names = ds.map((d) => d.name.slice(4, -4));
   const sw = new Switcher(names, [...names.map((who, i) => ({ source: `camera:${i}`, who, wide: false })), ...(o.wide === false ? [] : [{ source: 'wide', who: '', wide: true }])]), ms: number[] = [];
-  for (let i = 0; i * 0.1 < s.len; i++) { for (const [w, d] of all.entries()) { const a = Math.round((i * 5) / d.k), b = Math.min(d.peaks.length, Math.round(((i + 1) * 5) / d.k)); if (b > a) sw.hear(w, d.at + (a / 50) * d.k, d.peaks.subarray(a, b)); } const t0 = performance.now(); sw.step(); ms.push(performance.now() - t0); }
+  for (let i = 0; i * 0.1 < s.len; i++) { for (const [w, d] of all.entries()) { const a = Math.round((i * 5) / d.k), b = Math.min(d.peaks.length, Math.round(((i + 1) * 5) / d.k)); if (b > a && 'x' in d) { const z = (SR / EAR) | 0, x = new Float32Array(((b - a) * SR) / 50 / z); for (let j = 0; j < x.length; j++) for (let e = 0; e < z; e++) x[j] += ((d.x as Float32Array)[(a * SR) / 50 + j * z + e] ?? 0) / z; sw.sound(w, d.at + (a / 50) * d.k, x); } if (b > a) sw.hear(w, d.at + (a / 50) * d.k, d.peaks.subarray(a, b)); } const t0 = performance.now(); sw.step(); ms.push(performance.now() - t0); }
   return { ...score(s, sw.log, sw.shown), ms, log: sw.log, sure: sw.sure };
 };
 const cam = (x: string) => (x === 'wide' ? -1 : Number(x.split(':')[1]));
