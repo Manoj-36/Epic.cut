@@ -16,8 +16,8 @@ The rule for every feature: tested on one of the owner's own videos, **90% is th
 | Lower end of the stick, through Object | **73** within 48 of 720 points (62 before); 70 on moments the tuning never saw. Upper end **91** in the app, 81 on moments the tuning never saw. At 6.4 s the stick is not found | his clip, 33 checked moments, the whole clip in the app; on made-up clips 68 and 49 | Mark the stick with Object, attach something to Upper end |
 | Captions, Tamil | **61** | recorded speech, not his video: share of words without any mistake | Speak ten sentences and count wrong words |
 | Captions, Telugu | **71** | the same | the same |
-| Captions, Kannada, everyday talk | **28** | phone conversations, not his video: words without any mistake (letters: 65). Was 16 and 40 | Speak as with a friend and count wrong words. His own Kannada video is still to come |
-| Captions, Kannada, read aloud | **82** | recorded speech, not his video (letters: 96). Was 78. With street noise 74. A 905 MB version for strong computers: 85, with noise 81 | Read ten sentences aloud. His target: 95, better 98. [What was done and what is left](captions.md#kannada) |
+| Captions, Kannada, everyday talk | **31** | phone conversations, not his video: words without any mistake (letters: 67). Was 28, before that 16 | Speak as with a friend and count wrong words. His own Kannada video is still to come |
+| Captions, Kannada, read aloud | **82** | recorded speech, not his video (letters: 96). Was 78. On a second set, IISc Bangalore's: 79 (letters: 97), was 74. With street noise 75. A 905 MB version for strong computers: 85, with noise 81 | Read ten sentences aloud. His target: 95, better 98. [What was done and what is left](captions.md#kannada) |
 | Captions, Malayalam | **78** | the same | the same |
 | Captions, Hindi | **79** | the same | the same |
 | Template from a video, reel 1: look of the text 80, timing 83, place 87, picture by picture 89 | **80 to 89** | reel 1 | The fastest cuts lose their blur; one cut at 4.0 s is missing |
