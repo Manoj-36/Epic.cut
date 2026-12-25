@@ -1,0 +1,42 @@
+pass 28-follow/face (high, 15.4s)
+     {"ms for 5 s of video, all in":5357,"sunglasses":{"typical":1,"worst":2.5,"on":[226,103],"keys":59}}
+     device: {"tier":"low","draw":71.9,"decode":55}
+pass 28-follow/several (high, 16.6s)
+     {"the tapped face, then after the cut":{"d":{"typical":0.8,"worst":1.6,"on":[226,103]},"e":{"typical":0.9,"worst":13.6,"on":[225,103]},"keys":28}}
+     device: {"tier":"low","draw":33.7,"decode":33}
+pass 28-follow/point (high, 15.7s)
+     {"ms for the clip":3803,"star on the point":{"typical":0.7,"worst":2.6,"on":[270,264],"keys":17},"two points":{"typical":0.7,"worst":2.2,"on":[255,261],"grows":0.683,"want":0.697}}
+     device: {"tier":"low","draw":34.1,"decode":18}
+pass 28-follow/object (high, 19.1s)
+     {"cuts in it":[2.5],"star on the car":{"typical":2.3,"worst":4.8,"on":[256,261],"keys":17},"told":["cut-out: its files are here"],"after following again from 2 s":{"typical":1.6,"worst":4.8,"on":[257,261]},"after the cut":{"typical":1.4,"worst":9.5,"on":[257,259]}}
+     device: {"tier":"low","draw":33.9,"decode":82}
+    ✗ it tells that the hand was away: Add files Samples 00:06 track-hands
+    ✗ the star stays on the hand while the hands cross: {"typical":149.9,"worst":351.7,"on":[265,408]}
+    ✗ and is on it again after it was away: {"typical":0.6,"worst":3.9,"on":[242,213]}
+    ✗ hidden while the hand is away
+    ✗ it stays on the fingertip: [{"typical":1.2,"worst":158.8,"on":[180,111]},[176,112]]
+    ✗ the other hand needs no new run: {"typical":14.1,"worst":442.6,"on":[274,235]}
+FAIL 28-follow/hands (high, 43.0s)
+     {"star on the left hand, and when it is back":{"d":{"typical":149.9,"worst":351.7,"on":[265,408]},"e":{"typical":0.6,"worst":3.9,"on":[242,213]},"keys":145},"star on the first finger":{"typical":1.2,"worst":158.8,"on":[180,111]},"the other hand":{"typical":14.1,"worst":442.6,"on":[274,235]}}
+     device: {"tier":"low","draw":33.9,"decode":18}
+pass 28-follow/textFollows (high, 10.2s)
+     {"text":{"typical":2.1,"worst":7.4,"on":[134,-39],"keys":38}}
+     device: {"tier":"low","draw":34.1,"decode":33}
+pass 36-worn/body1 (high, 17.3s)
+     {"sits on the outline":"nightfigure 93.4, smoulder 99.6, colourechoes 99.8, copyfan 100.0, copyring 100.0, aura 100.0","apart from the closest":"nightfigure 17.0, copyfan 18.9, smoulder 21.5, colourechoes 46.8, copyring 47.1, aura 103.1"}
+     device: {"tier":"low","draw":33.6,"decode":70}
+pass 36-worn/body2 (high, 17.5s)
+     {"sits on the outline":"bodyscan 92.1, dotbody 94.5, strobecopies 100.0, vanishing 100.0, sidebyside 100.0, chalkline 100.0","apart from the closest":"sidebyside 20.7, bodyscan 21.5, vanishing 23.7, chalkline 71.0, strobecopies 72.8, dotbody 82.6"}
+     device: {"tier":"low","draw":33.7,"decode":70}
+pass 36-worn/body3 (high, 18.1s)
+     {"sits on the outline":"greyworld 97.5, paperfigure 99.0, leftbehind 100.0, crowd 100.0, mirrortwin 100.0, livewire 100.0","apart from the closest":"greyworld 12.6, mirrortwin 27.8, livewire 33.8, paperfigure 55.6, leftbehind 63.6, crowd 64.4"}
+     device: {"tier":"low","draw":33.7,"decode":54}
+pass 36-worn/face (high, 27.1s)
+     {"ms to find the face in 5 s":6551,"letters it adds to the project":6553,"eyes off, share of the face, typical / 95% / worst":["2.2%","3.2%","4.0%"],"apart from the closest":"eyestars 8.5, facefocus 15.7, eyefire 15.9, eyeglow 29.1, eyetrails 39.6, bigeyes 45.6"}
+     device: {"tier":"low","draw":33.9,"decode":41}
+    ✗ on the hand: [0.23550822124743012,0.19573356148052937]
+FAIL 36-worn/hands (high, 32.0s)
+     {"ms to find the hands":25769,"distance to the middle of the drawn hand, typical / 95%":["4.0%","23.6%"],"trembling about that":"19.6%","apart from the closest":"handsparks 10.7, handlight 51.3"}
+     device: {"tier":"low","draw":34.3,"decode":0}
+
+9 passed, 2 failed, 0 skipped on high
