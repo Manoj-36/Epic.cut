@@ -14,10 +14,12 @@ const json = (f) => { try { return JSON.parse(fs.readFileSync(path.join(from, f)
 fs.mkdirSync(to, { recursive: true });
 const write = (f, b) => { const at = path.join(to, f); if (!fs.existsSync(at) || !fs.readFileSync(at).equals(b)) { fs.writeFileSync(`${at}.new`, b); fs.renameSync(`${at}.new`, at); } };
 
+// Each file starts with a mark of its own: it is a pack, not the first picture in it.
+const MARK = Buffer.from('EPICTILE');
 const files = [], pack = (name, list) => {
-  const at = {}; let parts = [], size = 0, n = 1;
-  const close = () => { if (!parts.length) return; const b = Buffer.concat(parts), f = `${name}${n++}-${createHash('sha256').update(b).digest('hex').slice(0, 8)}.bin`; write(f, b); files.push(f); parts = []; size = 0; };
-  for (const [key, file] of list) { const b = fs.readFileSync(file); if (size && size + b.length > MOST) close(); at[key] = [files.length, size, b.length]; parts.push(b); size += b.length; }
+  const at = {}; let parts = [MARK], size = MARK.length, n = 1;
+  const close = () => { if (parts.length < 2) return; const b = Buffer.concat(parts), f = `${name}${n++}-${createHash('sha256').update(b).digest('hex').slice(0, 8)}.bin`; write(f, b); files.push(f); parts = [MARK]; size = MARK.length; };
+  for (const [key, file] of list) { const b = fs.readFileSync(file); if (parts.length > 1 && size + b.length > MOST) close(); at[key] = [files.length, size, b.length]; parts.push(b); size += b.length; }
   close(); return at;
 };
 const tiles = {}, loops = {}, sheets = json('loops.json'), missing = {};

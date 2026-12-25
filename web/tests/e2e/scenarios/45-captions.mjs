@@ -55,7 +55,7 @@ export default {
     await t.ui.press(/^undo/i); await sleep(100); t.check('undo brings the word back', (await caps(t)).map((x) => x.text).join(' ') === SAID); await t.ui.press(/^undo/i); await sleep(100); t.check('undo once more takes all captions away', !(await caps(t)).length);
     // The model is on the device now.
     t.front.log.length = 0; await show(t); await t.page.waitForFunction(() => /Generate captions/.test(document.body.textContent), { timeout: 15000 }); await make(t);
-    t.check('works again without downloading anything', (await caps(t)).map((x) => x.text).join(' ') === SAID && !t.front.log.some((u) => /\.bin|\.wasm(?!.*url)/.test(u)), t.front.log.slice(0, 5));
+    t.check('works again without downloading anything', (await caps(t)).map((x) => x.text).join(' ') === SAID && !t.front.log.some((u) => /\.bin|\.wasm($|\?)/.test(u)), [(await caps(t)).map((x) => x.text).join(' '), t.front.log.filter((u) => /\.bin|\.wasm($|\?)/.test(u))]);
   },
   async offlineBuilt(t) {
     // Only the built app has the service worker that answers without a network.
