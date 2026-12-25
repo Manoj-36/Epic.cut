@@ -1,6 +1,6 @@
 # Podcast mode
 
-Stage 1, the folder edit, is built, and so is the first version of stage 2, the intro, whose buttons are still hidden (see "How the intro works"). Stage 3 is a plan.
+Stage 1, the folder edit, and the first version of stage 2, the intro, are built and on. Stage 3, live, LIVESTATE
 
 For laptops and desktops. It comes after the features now under way. Three stages, in the order agreed with the owner: folder edit, one-minute intro, live. In every stage the result is an ordinary project: each cut, angle, caption and overlay can be changed by hand.
 
@@ -88,10 +88,11 @@ A teaser of the best moments of the finished folder edit, about a minute long (t
 |---|---|---|
 | Listen | `core/podcast/intro.ts`, `hearEdit` | The loudness of the microphones is laid out along the timeline; who talks and where nobody does is worked out as in stage 1. With one sound for everybody, the shots tell who talks |
 | Where thoughts end | same | At full stops when there are captions with full stops. Otherwise where one person ends and another begins, or at a pause; how long a pause was before the folder edit cut it is known from the cameras' clocks |
-| Strong moments | `pickIntro` | A voice that stays clearly louder than is usual for that person, everybody laughing (with the sentence before it), a question at the end. A moment lasts 3 to 16 s |
+| Strong moments | `pickIntro` | A voice that stays clearly louder than is usual for that person, everybody laughing (with the sentence before it), a question at the end. A moment lasts 3 to 16 s, up to 24 s in a short episode |
 | Choosing | same | The episode in ten or more small parts, at most one moment from each, at least one from each fifth, everybody heard, as long as wished. All combinations are weighed, not only the best ones one by one. The strongest comes first, the others in the order they were said |
+| Short episodes | same | Shorter than twelve times the intro: there are few strong moments, so fewer and longer ones do, each from another fifth of the episode. Where one small part ends and the next begins is chance, so up to five ways to lay these lines are tried and the best is taken |
 | Clips | `introInFront`, `introAlone` | Shots, microphones and captions of a moment, cut at its ends; a slow move closer, a flash between moments, the name of each person when first seen, black before the episode. Made again, it takes the place of the earlier one |
-| Window | `ui/podcast/Intro.tsx` | Hidden until the browser test (`89-podcast/intro`) has passed as a whole: `introReady` in `ui/podcast/open.ts`. "Make an intro" at the end of the folder edit and in the project's menu. Each moment can be heard and changed for another one |
+| Window | `ui/podcast/Intro.tsx` | "Make an intro" at the end of the folder edit and in the project's menu. Each moment can be heard and changed for another one |
 
 Not built yet: large moving words from the captions, split screens, music cut to the beat.
 
@@ -122,8 +123,29 @@ Minimum for each is 90%. Not measured: whether a person would have chosen the sa
 | 10 without microphones (6401) | 100% | **89.0%** | 96.0% | 100% | 96.0% | 100% | 90.0% | 5 ms |
 | 6 of 6 minutes, real samples (6601) | 100% | 94.8% | 100% | 100% | 96.7% | 100% | **66.7%** | 8 ms |
 
+### Second round, 25 December: what was under 90
+The table above is the first round. Tuned on seeds 100 to 220; the measure is unchanged. "Fresh" seeds were used for nothing before.
+
+| Episodes | Whole sentences | No cut words | Different parts | Everybody heard | Strong moments |
+|---|---|---|---|---|---|
+| 30 of 10 minutes, intro of 30 s, fresh (8201, 8221) | 95.1% | 100% | 100% | 100% | 97.8% |
+| 30 of 6 minutes, fresh (8601) | 95.5% | 99.4% | 100% | 100% | **93.3%** |
+| 6 of 6 minutes, real samples (6601), was 66.7 | 97.1% | 100% | 100% | 100% | **83.3%** (20 moments in all, so one is 5 points) |
+| 30 of 4 people, fresh (8501) | 93.2% | 100% | 100% | 100% | **95.4%** |
+| 20 of 4 people, only 8 minutes long, fresh (8551) | 97.2% | 99.4% | 100% | 97.5% | **93.8%** |
+| 10 of 4 people (6501), was 82.0 | 97.3% | 99.0% | 100% | 100% | **100%** |
+| 60 without microphones, fresh (7441, 8401) | **93.5%** | 98.9% | 98.7% | 95.0% | 94.5% |
+| 10 without microphones (6401), was 89.0 | **93.3%** | 99.0% | 100% | 100% | 98.0% |
+| 20 of 20 minutes (6001), was 94.0 and 94.0 | 96.2% | 100% | 100% | 100% | 97.0% |
+| 20 of 20 minutes, fresh (8001) | 93.6% | 99.0% | 100% | 100% | 96.0% |
+| 20 with captions, fresh (8101) | 98.7% | 99.0% | 100% | 100% | 94.5% |
+| 6 of 50 minutes, 90 s, fresh (8301) | 93.7% | 100% | 100% | 100% | 100% |
+
+Length 100%, nothing twice 100%, picture and sound at most 10 ms apart in all of them.
+
+- What helped: fewer and longer moments in a short episode; several ways to lay the small parts; and how likely a pause is the end of a sentence, now counted on made recordings (a pause of a third of a second lies inside a sentence five times out of six) instead of guessed.
+
 - Without captions a sentence can only be told by who talks and how long the pause is; a long hesitation in the middle of a sentence looks the same. With captions that have full stops it is right.
-- Few strong moments in a short episode, or many people who all have to be heard, leave less to choose from.
 - Picture and sound: what the folder edit left. A first scoring showed 20 to 26 ms, because sound was not moved with the picture when a moment began right beside a cut; put right, and scored again.
 - No real talk has been tried. Whether a person would like the same moments is not known.
 
@@ -144,6 +166,20 @@ Made-up recordings as before, handed over in stretches of five minutes: every de
 | Time | Work for one stretch, as a share of its length | under 20% |
 | Closed tab | In the browser: the tab is closed without a warning in the middle of a recording. After opening again: share of the recorded seconds that are there and can be played, up to 5 s before the end | 100% |
 
+### How live works
+| Step | Where | What it does |
+|---|---|---|
+| Recording | `engine/reel.worker.ts` | One thread for each camera and microphone. It takes pictures and sound straight from the device, packs them and writes them to the browser's own disk space, in files that are in order at every second. Files last five minutes and overlap by three seconds |
+| One clock | same | Every picture and piece of sound says when it was taken; the shortest way one took to arrive in the whole file tells how that clock fits to the computer's. The browser's own recorder (MediaRecorder) was tried first: it put picture and sound up to a second apart when the computer was busy |
+| The next stretch | `core/podcast/live.ts`, `grow` | Puts the new files in place (the first microphone follows its own file before, by the seconds both have; the others by sound, and by the computer's clock where the sound says nothing), listens to the last 15 minutes and edits up to the best pause of the last minute. What lies behind that pause waits for the next stretch |
+| The beginning | same | Chatter can last longer than a stretch, so the programme begins once the same beginning was found twice in a row and the talk has gone on for eight minutes since. The first part is therefore edited 10 to 15 minutes after the talk began, everything later 5 to 6 minutes after it was said |
+| Joining | `addStretch` | The new shots go behind the others, every microphone on its own track; other cameras can be chosen for each shot as in the folder edit |
+| The window | `ui/podcast/Live.tsx`, `ui/podcast/tape.ts` | What is plugged in, pictures and loudness, start; time, what is edited; the finished cut. The computer is kept awake; a camera that is unplugged is named and the others go on; a full disk ends the recording and keeps it |
+| Closed tab | `cutOff`, `bringBack` | A note beside the files says whose they are. Next time the window offers to bring the recording back; all of it is edited again from the start |
+
+Needs Chrome or Edge on a computer. The files belong to the project and go with it when it is deleted.
+
+LIVERESULTS
 ## What is not proven yet, to be tried before building
 | Question | What we know | What to try |
 |---|---|---|

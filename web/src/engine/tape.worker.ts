@@ -7,4 +7,5 @@ const run = async (m: TapeJob) => {
   const { dir, name } = await place(m.path, 'text' in m); if (!('text' in m)) { await dir.removeEntry(name, { recursive: true }); return; }
   const h = await (await dir.getFileHandle(name, { create: true })).createSyncAccessHandle(); h.truncate(0); h.write(new TextEncoder().encode(m.text), { at: 0 }); h.flush(); h.close();
 };
-self.onmessage = (e: MessageEvent<TapeJob>) => { const m = e.data; run(m).then(() => self.postMessage({ id: m.id }), (x: Error) => self.postMessage({ id: m.id, bad: x.name })); };
+let line: Promise<unknown> = Promise.resolve(); // one after the other: a file can be open for writing only once
+self.onmessage = (e: MessageEvent<TapeJob>) => { const m = e.data; line = line.then(() => run(m)).then(() => self.postMessage({ id: m.id }), (x: Error) => self.postMessage({ id: m.id, bad: x.name })); };

@@ -14,7 +14,7 @@ import { edit, get, importFiles, listen, listening, player, settle } from '../st
 
 /** A camera or a microphone and whom it belongs to. */
 export interface Seat { source: string; role: 'camera' | 'wide' | 'mic'; who: string; device: string; label: string }
-interface Kept { id: string; at: number; seats: Seat[]; every: number }
+interface Kept { id: string; at: number; seats: Seat[]; every: number; /** Seconds by which a file began sooner than planned. */ soon: Record<string, number> }
 type Files = { seat: number; name: string; began: number }[]; // one stretch
 export interface Tape {
   state: 'off' | 'on' | 'ending' | 'done'; seats: Seat[]; since: number;
@@ -39,6 +39,8 @@ const write = (m: Job<TapeJob>) => new Promise<void>((ok, no) => {
   const id = ++jobs; waits.set(id, { ok, no }); disk.postMessage({ ...m, id });
 });
 const folder = async (id: string) => (await (await navigator.storage.getDirectory()).getDirectoryHandle(FOLDER)).getDirectoryHandle(id);
+
+const note = (k: Kept) => write({ path: `${FOLDER}/${k.id}/about.json`, text: JSON.stringify(k) });
 
 // ---------- editing in the background ----------
 interface Desk { job: Worker; parts: Part[]; tracks: Map<string, string>; kept: Kept; line: Promise<void>; over: boolean }
@@ -78,21 +80,21 @@ const nameOf = (s: Seat, i: number) => `${s.role === 'mic' ? 'mic' : s.role === 
 /** Hands over every stretch of which all devices have finished their file. */
 const hand = (d: Desk) => {
   const every = d.kept.every, most = Math.max(0, ...reels.map((r) => r.files.length)), done = reels.every((r) => r.over);
-  for (; sent < most && (done || (tape.state === 'on' && reels.every((r) => r.over || r.files[sent]))); sent++) queue(d, reels.flatMap((r) => (r.files[sent] ? [{ seat: r.seat, name: r.files[sent], began: sent * every }] : [])), done && sent === most - 1);
+  for (; sent < most && (done || (tape.state === 'on' && reels.every((r) => r.over || r.files[sent]))); sent++) queue(d, reels.flatMap((r) => (r.files[sent] ? [{ seat: r.seat, name: r.files[sent], began: sent * every - (d.kept.soon[r.files[sent]] ?? 0) }] : [])), done && sent === most - 1);
 };
 
 export const startTape = async (seats: Seat[]): Promise<void> => {
   const open: { seat: number; stream: MediaStream }[] = [], shut = () => { for (const o of open) for (const t of o.stream.getTracks()) t.stop(); };
   try { for (const [i, s] of seats.entries()) open.push({ seat: i, stream: await openDevice(s.role === 'mic' ? 'audio' : 'video', s.device) }); } catch (e) { shut(); throw e; }
   const p = await createProject('16:9'); edit((q) => { q.name = `Live ${new Date().toLocaleDateString()}`; });
-  const kept: Kept = { id: Date.now().toString(36), at: Date.now(), seats, every: STRETCH() }, d = (desk = newDesk(kept)); sent = 0; put({ ...OFF, seats, project: p.id });
+  const kept: Kept = { id: Date.now().toString(36), at: Date.now(), seats, every: STRETCH(), soon: {} }, d = (desk = newDesk(kept)); sent = 0; put({ ...OFF, seats, project: p.id });
   void navigator.locks.request(`epic-live-${kept.id}`, () => new Promise<void>((ok) => { unlock = ok; })); void navigator.storage.persist?.().catch(() => false); void navigator.wakeLock?.request('screen').then((l) => { awake = l; }, () => {});
-  await write({ path: `${FOLDER}/${kept.id}/about.json`, text: JSON.stringify(kept) });
+  await note(kept);
   const warm: Promise<void>[] = []; reels = open.map(({ seat, stream }) => {
     const track = stream.getTracks()[0], video = seats[seat].role !== 'mic', set = track.getSettings(), r: Reel = { seat, stream, files: [], over: false, work: new Worker(new URL('../../engine/reel.worker.ts', import.meta.url), { type: 'module' }) }, taken = new (taker()!)({ track }).readable;
     warm.push(new Promise<void>((ok, no) => {
       const gone = (s: string) => { r.over = true; no(new Error(s)); if (tape.state === 'on' || tape.state === 'ending') { put(s === 'full' ? { bad: 'The disk is full. The recording has stopped; everything until now is kept.' } : { gone: [...tape.gone, seats[seat].label] }); if (s === 'full') void stopTape(); hand(d); } };
-      r.work.onmessage = (e: MessageEvent<ReelTold>) => { const m = e.data; if ('warm' in m) ok(); else if ('file' in m) { r.files[m.file] = m.name; hand(d); } else if ('over' in m) { r.over = true; if (tape.state === 'on') put({ gone: [...tape.gone, seats[seat].label] }); hand(d); if (tape.state === 'on' && reels.every((x) => x.over)) void stopTape(); } else if ('late' in m) put({ late: true }); else gone(m.bad); }; r.work.onerror = () => gone('The recorder stopped.');
+      r.work.onmessage = (e: MessageEvent<ReelTold>) => { const m = e.data; if ('warm' in m) ok(); else if ('file' in m) { r.files[m.file] = m.name; kept.soon[m.name] = m.soon; void note(kept).catch(() => {}); hand(d); } else if ('over' in m) { r.over = true; if (tape.state === 'on') put({ gone: [...tape.gone, seats[seat].label] }); hand(d); if (tape.state === 'on' && reels.every((x) => x.over)) void stopTape(); } else if ('late' in m) put({ late: true }); else gone(m.bad); }; r.work.onerror = () => gone('The recorder stopped.');
     }));
     const ask: ReelAsk = { taken, video, path: `${FOLDER}/${kept.id}/${nameOf(seats[seat], seat)}`, every: kept.every, lap: LAP, width: set.width ?? 1920, height: set.height ?? 1080 }; r.work.postMessage(ask, [taken as unknown as Transferable]); return r;
   });
@@ -122,7 +124,7 @@ export const cutOff = async (): Promise<Found[]> => {
 /** Edits a recording that was cut off, from its first stretch on, into a new project. */
 export const bringBack = async (id: string): Promise<void> => {
   const dir = await folder(id), kept = JSON.parse(await (await (await dir.getFileHandle('about.json')).getFile()).text()) as Kept, all: Files[] = [];
-  for await (const n of (dir as unknown as { keys(): AsyncIterable<string> }).keys()) { const m = n.match(/ (\d{3,})\.\w+$/); if (!m) continue; const no = Number(m[1]) - 1, seat = kept.seats.findIndex((s, i) => n.startsWith(`${nameOf(s, i)} `)); if (seat >= 0) (all[no] ??= []).push({ seat, name: n, began: no * kept.every }); }
+  for await (const n of (dir as unknown as { keys(): AsyncIterable<string> }).keys()) { const m = n.match(/ (\d{3,})\.\w+$/); if (!m) continue; const no = Number(m[1]) - 1, seat = kept.seats.findIndex((s, i) => n.startsWith(`${nameOf(s, i)} `)); if (seat >= 0) (all[no] ??= []).push({ seat, name: n, began: no * kept.every - (kept.soon?.[n] ?? 0) }); }
   const p = await createProject('16:9'); edit((q) => { q.name = `Live ${new Date(kept.at).toLocaleDateString()}`; });
   const d = (desk = newDesk(kept)); put({ ...OFF, state: 'ending', seats: kept.seats, since: kept.at, project: p.id }); for (let i = 0; i < all.length; i++) queue(d, (all[i] ?? []).sort((a, b) => a.seat - b.seat), i === all.length - 1); await d.line; await finish(d);
 };

@@ -51,7 +51,7 @@ const place = async (s: LiveState, files: LiveFile[], read?: Read): Promise<Map<
 };
 
 /** Takes the files of the next stretch. `last`: the recording has ended. */
-export const grow = async (s: LiveState, files: LiveFile[], o: { read?: Read; last?: boolean; wait?: number /* seconds of talk before the programme begins */ } = {}): Promise<Grown> => {
+export const grow = async (s: LiveState, files: LiveFile[], o: { read?: Read; last?: boolean; wait?: number /* seconds of talk before the programme begins; a fifth of what makes its beginning sure */ } = {}): Promise<Grown> => {
   const lines = await place(s, files, o.read); for (const f of files) s.files.push({ ...f, line: lines.get(f.id)! });
   const end = (f: { line: Line; dur: number }) => f.line.at + f.dur * f.line.k, heard = s.files.filter((f) => f.role === 'mic' || f.role === 'camera' || f.role === 'wide');
   // As far as every microphone has got; a camera that stopped sooner is no reason to wait.
@@ -63,8 +63,9 @@ export const grow = async (s: LiveState, files: LiveFile[], o: { read?: Read; la
     let top = -1; stop = -1; const real = talk.turns.filter((t) => t.b - t.a > 1.2), turn = real.filter((t, i) => i && t.who !== real[i - 1].who).map((t) => t.a);
     for (const [x, y] of talk.pauses) { const m = (x + y) / 2; if (m < to - TAIL || m > to - EDGE || m <= start) continue; const v = Math.min(2, y - x) + (turn.some((t) => Math.abs(t - m) < 0.6) ? 0.8 : 0); if (v > top) { top = v; stop = m; } }
   }
-  // Chatter before the talk can last longer than a stretch. The programme begins when the same beginning was found twice.
-  const sure = s.begun || o.last || Math.abs(a - s.seems) < 1 || to - from > BACK; if (!s.begun) s.seems = a;
+  // Chatter before the talk can last longer than a stretch. The programme begins when the same
+  // beginning was found twice and the talk has gone on for eight minutes since.
+  const sure = s.begun || o.last || (Math.abs(a - s.seems) < 1 && to - a > (o.wait ?? WAIT) * 4.8) || to - from > BACK; if (!s.begun) s.seems = a;
   const nothing: Grown = { cut: null, talk, lines, last: !!o.last };
   if (!sure || stop - start < (o.last ? 0.5 : s.begun ? 5 : o.wait ?? WAIT)) return nothing; // before the talk has begun for good, it waits for more
   const cams = heard.filter((f) => f.role !== 'mic').map((f): Cam => ({ id: f.id, who: f.role === 'wide' ? -1 : f.who && talk.people.includes(f.who) ? talk.people.indexOf(f.who) : -2, has: [[f.line.at, end(f)]] }));

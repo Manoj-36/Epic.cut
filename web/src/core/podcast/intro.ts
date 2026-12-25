@@ -126,7 +126,7 @@ const pickWith = (h: Heard, wish: IntroWish, each: number, { raised, by, n }: Re
     for (let s = 0; s < width; s++) { if (now[s] <= none / 2) continue; const w = Math.floor(s / masks), m = first ? (s % masks) % people : s % masks; put(w * masks + m, now[s] - (last && m < people && !brief ? SKIP : 0), -1, s); for (let i = 0; i < l.length; i++) if (w + l[i].len <= cap) put((w + l[i].len) * masks + (m | l[i].mask | people), now[s] + l[i].worth - (brief && m >= people ? SKIP : 0), i, s); }
     back.push({ pick, prev }); now = next;
   }
-  let at = -1, top = none; for (let s = 0; s < width; s++) { if (now[s] <= none / 2) continue; let on = 0; for (let q = (s % masks) % people; q; q >>= 1) on += q & 1; const val = now[s] + on * HEARD - Math.max(0, want * 0.95 - Math.floor(s / masks) * step) * SHORT; if (val > top) { top = val; at = s; } }
+  let at = -1, top = none; for (let s = 0; s < width; s++) { if (now[s] <= none / 2) continue; let on = 0; for (let q = (s % masks) % people; q; q >>= 1) on += q & 1; const val = now[s] + on * HEARD - Math.max(0, want * 0.95 - Math.floor(s / masks) * step) * SHORT - (Math.floor(s / masks) * step < want * 0.92 ? HEARD : 0); if (val > top) { top = val; at = s; } }
   const out: Moment[] = [];
   for (let no = parts - 1; no >= 0 && at >= 0; no--) { const i = back[no].pick[at]; if (i >= 0) { const { mask: _, len: __, ...o } = few[no][i]; out.unshift(o); } at = back[no].prev[at]; }
   if (out.length > 2) { let b = 0; out.forEach((m, i) => { if (m.worth > out[b].worth) b = i; }); out.unshift(...out.splice(b, 1)); }

@@ -9,10 +9,10 @@ import { place } from './files.ts';
 declare const self: DedicatedWorkerGlobalScope;
 export interface ReelJob { taken: ReadableStream<VideoFrame | AudioData>; video: boolean; path: string /* without number and ending */; every: number; lap: number; width: number; height: number }
 export type ReelAsk = ReelJob | { from: number /* the clock's ms at which the recording begins */ } | { to: number };
-export type ReelTold = { warm: true } | { file: number; name: string } | { over: number /* files */ } | { bad: string } | { late: number /* pictures left out because the computer is busy */ };
+export type ReelTold = { warm: true } | { file: number; name: string; soon: number /* seconds by which the file really begins sooner, known once it is over */ } | { over: number /* files */ } | { bad: string } | { late: number /* pictures left out because the computer is busy */ };
 const say = (m: ReelTold) => self.postMessage(m), clock = () => performance.timeOrigin + performance.now(), number = (n: number) => String(n + 1).padStart(3, '0');
 
-interface Film { no: number; name: string; out: Output; at: number; add: (d: VideoFrame | AudioData, t: number) => Promise<void>; busy: number; off: number; next: number; end: FileSystemSyncAccessHandle }
+interface Film { no: number; name: string; out: Output; at: number; add: (d: VideoFrame | AudioData, t: number) => Promise<void>; busy: number; off: number; best: number; next: number; end: FileSystemSyncAccessHandle }
 let job: ReelJob, codec: VideoCodec | null = null, from = Infinity, to = Infinity, off = Infinity, films: Film[] = [], made = 0, late = 0, ended = false;
 const film = async (no: number): Promise<Film> => {
   const name = `${job.path.split('/').at(-1)} ${number(no)}.${job.video ? 'mp4' : 'm4a'}`, { dir } = await place(`${job.path}`, true), end = await (await dir.getFileHandle(name, { create: true })).createSyncAccessHandle(); end.truncate(0);
@@ -20,16 +20,17 @@ const film = async (no: number): Promise<Film> => {
   let add: Film['add'];
   if (job.video) { const s = new VideoSampleSource({ codec: codec!, bitrate: Math.min(8e6, Math.max(6e5, job.width * job.height * 4)), keyFrameInterval: 2, latencyMode: 'realtime' }); out.addVideoTrack(s); add = async (d, t) => { const v = new VideoSample(d as VideoFrame, { timestamp: t }); try { await s.add(v); } finally { v.close(); } }; }
   else { const s = new AudioSampleSource({ codec: 'opus', bitrate: 160000 }); out.addAudioTrack(s); add = async (d, t) => { const v = new AudioSample(d as AudioData); v.setTimestamp(t); try { await s.add(v); } finally { v.close(); } }; }
-  await out.start(); made = Math.max(made, no + 1); return { no, name, out, at: no * job.every, add, busy: 0, off, next: -1, end };
+  await out.start(); made = Math.max(made, no + 1); return { no, name, out, at: no * job.every, add, busy: 0, off, best: Infinity, next: -1, end };
 };
-const close = async (f: Film) => { films = films.filter((x) => x !== f); await f.out.finalize().catch(() => {}); f.end.close(); say({ file: f.no, name: f.name }); };
+const close = async (f: Film) => { films = films.filter((x) => x !== f); await f.out.finalize().catch(() => {}); f.end.close(); if (f.best < Infinity) off = f.best; say({ file: f.no, name: f.name, soon: f.best < Infinity ? f.off - f.best : 0 }); };
 const run = async () => {
   if (job.video) for (const c of ['avc', 'vp9', 'vp8'] as VideoCodec[]) if (await canEncodeVideo(c, { width: job.width, height: job.height, bitrate: 4e6 })) { codec = c; break; }
-  if (job.video && !codec) throw new Error('No encoder.');
+  if (job.video && !codec) throw new Error('This computer cannot pack a video.');
   const r = job.taken.getReader(); let first = 0, seen = 0;
   for (;;) {
     const { value: d, done } = await r.read(); if (done || !d) break;
     const long = job.video ? 0 : (d as AudioData).numberOfFrames / (d as AudioData).sampleRate, here = clock() / 1000 - d.timestamp / 1e6 - long; off = Math.min(off, here);
+    for (const f of films) f.best = Math.min(f.best, here);
     // Half a second of listening tells how long a picture is on its way at least.
     first ||= clock(); if (!seen && clock() - first > 500) { seen = 1; say({ warm: true }); }
     const now = d.timestamp / 1e6 + off - from / 1000; if (!(now + long > 0) || clock() < from) { d.close(); continue; }
