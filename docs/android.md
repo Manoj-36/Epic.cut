@@ -34,7 +34,7 @@ The result is `epic-cut-test.apk` in that folder (never in the repo). `MODELS` h
 - **Files going out.** Videos to Movies, pictures to Pictures, sound to Music, the rest to Downloads, each in "Epic Cut". Pieces of 786 KB, the next one sent when the last is on the disk. An unfinished file never shows and is removed.
 - **Share** first saves to the album, then opens the phone's share sheet with that one file.
 - **The line** is a message port, given only to the main page at our own address. It knows seven words: begin, piece, end, drop, share, awake, leave. Frames never see it. An object added with `addJavascriptInterface` would have been visible to them.
-- **Back** closes menu or window, then the sheet, then lets go of the clip, then goes to the projects, then leaves the app in the background. It never breaks a running export.
+- **Back** closes menu or window, then the sheet, then lets go of the chosen clip, then goes to the projects, then leaves the app in the background. It never breaks a running export.
 - **Permissions.** Microphone when Record is pressed. Up to Android 9 storage at the first save. The app has no use for the camera, so it does not ask for it.
 - **In the background** the page rests, except during an export. That goes on as long as Android lets it. A lasting notice (foreground service) that would secure it is not built.
 - **If the page's process is ended** for memory, the page starts anew and opens the project where it was; after four times within a minute the app closes.
@@ -56,6 +56,13 @@ Captions are **not** in it: the Kannada files are 298 MB, the small English ones
 - `android/test.sh`: 69 checks of addresses, types, ranges and the policy, which must be word for word the one in `vite.config.ts`. Part of every build.
 - `build.sh` itself: signature (v2, v3), alignment, every web file present and unsqueezed.
 - `web/tests/browser/shell.mjs`: Chrome on the computer opens the site **out of the built APK** through the real `Site.java`; a stand-in plays the phone. Several files at once, Back at every step, save in pieces compared by fingerprint, full phone, share, screen kept on, a frame that tries to get the line, 50 MB in one go.
+
+## Not built yet
+
+- Taking a video that another app shares to Epic Cut (the web app does it with its service worker, which the shell does not have).
+- A lasting notice that keeps an export going in the background for certain.
+- The full screen button of the finished video in the export window.
+- The export window's words are still those for a browser ("Keep this page open").
 
 ## Not tested, because there is no phone here
 
