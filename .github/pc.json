@@ -1,37 +1,37 @@
 {
- "round": 9,
+ "round": 10,
  "parts": [
   {
-   "name": "edge-english",
+   "name": "edge-soft",
    "browser": "edge",
-   "serve": "built",
-   "filter": "^45-captions/realModel",
-   "angle": "",
+   "serve": "dev",
+   "filter": "^09|^28|^12|^87|^70-play/oneClipHd",
+   "angle": "swiftshader",
    "args": ""
   },
   {
-   "name": "edge-devices",
+   "name": "edge-soft2",
    "browser": "edge",
    "serve": "dev",
-   "filter": "^90-live/ownDevices",
-   "angle": "",
-   "args": "--use-fake-ui-for-media-stream --use-fake-device-for-media-stream=device-count=2"
-  },
-  {
-   "name": "chrome-english",
-   "browser": "chrome",
-   "serve": "built",
-   "filter": "^45-captions/realModel",
-   "angle": "",
+   "filter": "^85|^88|^35-grading/settings",
+   "angle": "swiftshader",
    "args": ""
   },
   {
-   "name": "chrome-devices",
+   "name": "chrome-soft",
    "browser": "chrome",
    "serve": "dev",
-   "filter": "^90-live/ownDevices",
-   "angle": "",
-   "args": "--use-fake-ui-for-media-stream --use-fake-device-for-media-stream=device-count=2"
+   "filter": "^09|^28|^12|^87|^70-play/oneClipHd",
+   "angle": "swiftshader",
+   "args": ""
+  },
+  {
+   "name": "chrome-soft2",
+   "browser": "chrome",
+   "serve": "dev",
+   "filter": "^85|^88|^35-grading/settings",
+   "angle": "swiftshader",
+   "args": ""
   }
  ]
 }
