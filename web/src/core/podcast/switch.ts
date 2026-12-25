@@ -16,7 +16,7 @@ export class Switcher {
   log: Switch[] = [];
   /** Whether the sound tells who talks, 0 to 1. */
   sure = 0;
-  private ears: { who: string; v: Uint8Array; n: number }[]; private eyes: Eye[]; private at = 0; private held = false; private known: Known | null = null; private learned = -Infinity; private first: First; private early = 0; private byTime = false; gaps: number[] = []; private own: number[] = [];
+  private ears: { who: string; v: Uint8Array; n: number }[]; private eyes: Eye[]; private at = 0; private held = false; private known: Known | null = null; private learned = -Infinity; private first: First; private early = 0; private byTime = false; private own: number[] = [];
   constructor(mics: string[] /* whom each microphone belongs to */, eyes: Eye[]) {
     this.ears = mics.map((who) => ({ who, v: new Uint8Array(RATE * 600), n: 0 })); this.eyes = eyes; this.first = new First(mics.length);
     if (eyes.length) this.log.push({ t: 0, source: (eyes.find((e) => e.wide) ?? eyes[0]).source });
@@ -41,7 +41,7 @@ export class Switcher {
   /** Decides everything that is old enough. Gives back whether something changed. */
   step(now = this.now): boolean {
     const n = this.log.length, last = this.log.at(-1); if (now - this.at < DELAY + STEP) return false;
-    if (now - this.learned > (now < 60 ? 2 : 6)) { this.learned = now; const long = talkOf(this.lanes(), Math.max(0, now - LEARN), now, [], undefined, true); this.learn(long.known!); this.usual(long); this.early = this.first.learn(); const apart = Math.min(...long.known!.gap.flatMap((g, a) => g.filter((_, b) => b !== a))); /* TMP */ this.gaps = [apart, this.sure, this.early]; this.byTime = this.early > 0.25 && (this.sure < 0.6 || apart < 20 /* dB: microphones that leave the loudness alone hear their neighbour far softer */); if (this.byTime) this.sure = this.early; }
+    if (now - this.learned > (now < 60 ? 2 : 6)) { this.learned = now; const long = talkOf(this.lanes(), Math.max(0, now - LEARN), now, [], undefined, true); this.learn(long.known!); this.usual(long); this.early = this.first.learn(); const apart = Math.min(...long.known!.gap.flatMap((g, a) => g.filter((_, b) => b !== a))); this.byTime = this.early > 0.25 && (this.sure < 0.6 || apart < 20 /* dB: microphones that leave the loudness alone hear their neighbour far softer */); if (this.byTime) this.sure = this.early; }
     const from = Math.max(0, this.at - SEE + 4), k = talkOf(this.lanes(), from, now, [], this.known ?? undefined, false, this.byTime ? (a, b, t) => this.first.tell(a, b, t) : undefined), turns = this.sure > 0.25 ? this.turnsOf(k.turns) : [];
     const begins = turns.map((t, i) => this.begin(t, turns[i - 1], k.pauses));
     while (now - this.at >= DELAY + STEP) {
