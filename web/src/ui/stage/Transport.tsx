@@ -4,8 +4,9 @@ import { clipEnd, findClip, projectDuration, RATIOS } from '../../core/model.ts'
 import { Btn } from '../kit.tsx';
 import { Icon } from '../icons.tsx';
 import { usePhone } from '../phone.ts';
-import { get, player, primary, redo, undo, usePlaying, useStore } from '../store.ts';
+import { get, player, primary, redo, set, undo, usePlaying, useStore } from '../store.ts';
 import { canKey, jump, jumpKey, keyAt, toggleKey } from '../timeline/actions.ts';
+import { layersOpen, setLayers, useLayers } from '../timeline/layers.ts';
 import { useKeySel } from '../keysel.ts';
 import { CanvasPanel } from './CanvasSheet.tsx';
 import { ModeBar } from './ModeBar.tsx';
@@ -53,13 +54,13 @@ const Quality = () => {
   return n < 100 ? <span className="tp-note" title="Playing at a smaller size to stay smooth. Exports are always full quality.">Preview {n}%</span> : null;
 };
 
-/** Beside the picture on a phone: the whole screen for it, and a keyframe while a clip is chosen. */
-export const Beside = ({ words }: { words: boolean }) => {
-  const empty = useStore((s) => projectDuration(s.project) === 0), keys = useStore((s) => canKey(findClip(s.project, s.sel.at(-1))?.clip ?? null)), mode = useStore((s) => s.mode);
-  return <>
-    {keys && mode === 'none' && <div className="side key"><Keys phone />{words && <span aria-hidden="true">Keyframe</span>}</div>}
-    <button type="button" className="side whole" disabled={empty} aria-label="Full-screen preview" onClick={() => openFull(true)}><Icon n="full" s={22} />{words && <span>Full screen</span>}</button>
-  </>;
+/** On a phone a keyframe can be set while something is chosen that can move. */
+const PhoneKeys = () => { const keys = useStore((s) => canKey(findClip(s.project, s.sel.at(-1))?.clip ?? null)), mode = useStore((s) => s.mode); return keys && mode === 'none' ? <Keys phone /> : null; };
+
+/** On a phone: unfolds the thin lines of text, effects and sound into rows, and folds them again. */
+const Layers = () => {
+  const open = useLayers(), some = useStore((s) => s.project.tracks.some((t) => t.kind !== 'main' && t.clips.length));
+  return some ? <Btn icon="rows" title={open ? 'Fold layers' : 'Layers'} on={open} onClick={() => { setLayers(!open); if (open && layersOpen()) set({ sel: [], adding: false }); /* a chosen layer holds them open */ }} /> : null;
 };
 
 export const Transport = () => {
@@ -67,7 +68,7 @@ export const Transport = () => {
   const empty = useStore((s) => projectDuration(s.project) === 0);
   const play = <button type="button" className="tp-play" disabled={empty} aria-label={playing ? 'Pause' : 'Play'} title={playing ? 'Pause (Space)' : 'Play (Space)'} onClick={() => player.toggle()}><Icon n={playing ? 'pause' : 'play'} s={phone ? 26 : 22} /></button>;
   if (phone) return (
-    <div className="transport"><div className="tp-side"><Btn icon="undo" title="Undo" disabled={!(can & 1)} onClick={undo} /><Btn icon="redo" title="Redo" disabled={!(can & 2)} onClick={redo} /><Quality /></div>{play}<div className="tp-side end"><Time phone /></div></div>
+    <div className="transport"><div className="tp-side"><Btn icon="undo" title="Undo" disabled={!(can & 1)} onClick={undo} /><Btn icon="redo" title="Redo" disabled={!(can & 2)} onClick={redo} /><PhoneKeys /></div>{play}<div className="tp-side end"><Quality /><Time phone /><Btn icon="full" title="Full-screen preview" disabled={empty} onClick={() => openFull(true)} /><Layers /></div></div>
   );
   if (mode !== 'none') return <div className={`transport mode${mode === 'detail' || mode === 'match' ? ' fr' : ''}`}><ModeBar /></div>;
   return (

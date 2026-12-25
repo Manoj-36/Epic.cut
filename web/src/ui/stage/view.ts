@@ -61,7 +61,7 @@ export class StageView {
   private layout() {
     const r = this.el.host.getBoundingClientRect(), p = get().project; if (!r.width || !r.height) return;
     this.W = r.width; this.H = r.height;
-    const pad = stageUi().full ? 0 : isPhone() ? 5 : 14, side = !stageUi().full && this.el.host.closest('.phone.tall') ? 78 : pad /* room for the buttons beside an upright picture */, k = Math.min((this.W - side * 2) / p.width, (this.H - pad * 2) / p.height);
+    const pad = stageUi().full ? 0 : isPhone() ? 5 : 14, side = !stageUi().full && this.el.host.closest('.phone.tall') ? 60 : pad /* room for the buttons beside an upright picture */, k = Math.min((this.W - side * 2) / p.width, (this.H - pad * 2) / p.height);
     // All in whole points of the screen, also where one of them is not a whole pixel of the page (a PC set to 125 or 150%). Otherwise the browser shifts the picture by a part of a point, and it goes soft.
     const D = devicePixelRatio || 1, whole = (v: number) => Math.round(v * D) / D, on = (v: number, from: number) => Math.round((from + v) * D) / D - from;
     this.fw = Math.max(1, whole(p.width * k)); this.fh = Math.max(1, whole(p.height * k));

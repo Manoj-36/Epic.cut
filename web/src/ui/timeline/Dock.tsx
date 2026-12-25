@@ -1,4 +1,4 @@
-// The phone's bottom bar: five tools that follow what is chosen, More with everything else, and the blue piece that adds something.
+// The phone's bottom bar: one row of tools that follows what is chosen and scrolls sideways to the rest, and the blue piece that adds something.
 import { useEffect, useRef } from 'react';
 import { findClip } from '../../core/model.ts';
 import { EFFECTS } from '../../core/catalog.ts';
@@ -12,40 +12,32 @@ import { ModeBar } from '../stage/ModeBar.tsx';
 import { addMedia, canKey, hasPicture, openTab, replaceClip, seekInto, selectNear, soundOf, toggleKey, toggleMarker } from './actions.ts';
 import { chosenOf, deleteChosen, useKeySel } from '../keysel.ts';
 import { openTexts } from '../panels/Texts.tsx';
-import { setLayers, useLayers } from './layers.ts';
 import { openSpace } from '../space/space.ts';
-import { ProjectMenu } from '../home/ProjectMenu.tsx';
+import { ProjectSheet } from '../home/ProjectMenu.tsx';
 import { startWith } from '../panels/Audio.tsx';
 import { isPhone } from '../phone.ts';
-import { Btn } from '../kit.tsx';
 import './timeline.css';
 
 type Item = [id: string, icon: string, name: string, run: () => void, bad?: boolean];
-type Group = [name: string, ids: string[]];
 const sheet = (id: string) => () => set({ sheet: id, panel: id });
-/** Everything there is while nothing is chosen. */
+/** Cuts at the playhead. With nothing chosen before, nothing is chosen after. */
+const cut = () => { const had = get().sel.length; act.split(); if (!had) set({ sel: [] }); };
+/** Everything there is while nothing is chosen, the most used first. */
 const TOOLS: Item[] = [
+  ['split', 'split', 'Split', () => { set({ sheet: null }); cut(); }],
   ['captions', 'captions', 'Captions', sheet('captions')], ['filters', 'filters', 'Filters', sheet('filters')], ['adjust', 'adjust', 'Adjust', sheet('adjust')], ['canvas', 'ratio', 'Format', () => set({ sheet: 'canvas' })],
-  ['text', 'text', 'Text', () => set({ sheet: 'text', panel: 'text', texts: false })], ['audio', 'audio', 'Audio', sheet('audio')], ['effects', 'effects', 'Effects', sheet('fx')], ['stickers', 'stickers', 'Stickers', sheet('stickers')], ['transitions', 'transitions', 'Transitions', sheet('transitions')], ['overlay', 'overlay', 'Overlay', () => { set({ sheet: null }); void addMedia('overlay', 'video/*,image/*'); }],
-  ['space', 'space', '3D space', () => { set({ sheet: null }); openSpace(); }], ['templates', 'templates', 'Templates', sheet('templates')], ['type', 'typed', 'Type to edit', () => set({ sheet: 'type' })],
-  ['edit', 'clip', 'Edit clip', () => { set({ sheet: null }); selectNear(); }], ['marker', 'marker', 'Marker', () => { set({ sheet: null }); toggleMarker(); }], ['quiet', 'mute', 'Mute clips', () => { set({ sheet: null }); flipSound(); }], ['rows', 'rows', 'Hide, lock', () => set({ sheet: 'rows' })],
+  ['effects', 'effects', 'Effects', sheet('fx')], ['text', 'text', 'Text', () => set({ sheet: 'text', panel: 'text', texts: false })], ['audio', 'audio', 'Audio', sheet('audio')], ['transitions', 'transitions', 'Transitions', sheet('transitions')], ['stickers', 'stickers', 'Stickers', sheet('stickers')], ['overlay', 'overlay', 'Overlay', () => { set({ sheet: null }); void addMedia('overlay', 'video/*,image/*'); }],
+  ['type', 'typed', 'Type to edit', () => set({ sheet: 'type' })], ['space', 'space', '3D space', () => { set({ sheet: null }); openSpace(); }], ['templates', 'templates', 'Templates', sheet('templates')],
+  ['quiet', 'mute', 'Mute clips', () => { set({ sheet: null }); flipSound(); }], ['marker', 'marker', 'Marker', () => { set({ sheet: null }); toggleMarker(); }], ['rows', 'rows', 'Hide, lock', () => set({ sheet: 'rows' })], ['edit', 'clip', 'Edit clip', () => { set({ sheet: null }); selectNear(); }],
+  ['project', 'folder', 'Project', () => set({ sheet: 'project' })],
 ];
-const FIRST = ['captions', 'filters', 'adjust', 'canvas'];
-const GROUPS: Group[] = [['Look', ['captions', 'filters', 'adjust', 'canvas', 'effects', 'stickers', 'transitions']], ['Add', ['text', 'audio', 'overlay']], ['Faster', ['type', 'templates', 'space']], ['Timeline', ['edit', 'marker', 'quiet', 'rows']]];
 const flipSound = () => { edit((p) => { const t = p.tracks.find((q) => q.kind === 'main')!; t.muted = !t.muted; }); settle(); };
 
-/** The five that matter most for what is chosen. Delete is always the last one before More. */
-const FIVE: Record<string, string[]> = {
+/** What matters most for what is chosen comes first, then Delete, then all the rest. */
+const FIRST: Record<string, string[]> = {
   video: ['split', 'speed', 'audio', 'filter', 'anim'], image: ['split', 'anim', 'filter', 'adjust', 'effect'], text: ['text', 'anim', 'split', 'dup'], sticker: ['anim', 'basic', 'split', 'dup'],
   audio: ['audio', 'speed', 'split', 'dup'], fx: ['effect', 'filter', 'adjust', 'mask', 'dup'], many: ['more', 'split', 'group', 'ungroup', 'dup'],
 };
-const CLIP_GROUPS: Group[] = [
-  ['Look', ['effect', 'body', 'filter', 'adjust', 'anim', 'cutout', 'mask', 'chroma', 'basic', 'look', 'paste']],
-  ['Picture', ['text', 'texts', 'crop', 'detail', 'track', 'replace', 'dup', 'over']],
-  ['Time and sound', ['split', 'speed', 'reverse', 'freeze', 'scenes', 'audio', 'mute', 'detach', 'key', 'kf', 'unkey']],
-  ['This clip', ['more', 'many', 'group', 'ungroup', 'off', 'type', 'del']],
-];
-
 /** What can be put into the video: the blue piece opens it. */
 const ADD: Item[] = [
   ['media', 'media', 'Video or photo', () => void addMedia()], ['audio', 'audio', 'Sound', sheet('audio')],
@@ -66,17 +58,6 @@ export const Add = () => {
   </>;
 };
 
-/** Everything that is not in the row, in groups. */
-const More = ({ items, groups, first }: { items: Item[]; groups: Group[]; first: string[] }) => {
-  const by = new Map(items.map((i) => [i[0], i])), left = groups.map(([n, ids]) => [n, ids.filter((id) => by.has(id) && !first.includes(id)).map((id) => by.get(id)!)] as const).filter(([, l]) => l.length);
-  return (
-    <div className="sheet more-sheet"><header><h2>More</h2>{groups === GROUPS && <ProjectMenu />}<Btn icon="check" title="Done" onClick={() => set({ sheet: null })} /></header>
-      <div className="sheet-body">{left.map(([name, list]) => <section key={name}><h3>{name}</h3><div>{list.map(([id, icon, label, run, bad]) => <button type="button" key={id} className={bad ? 'bad' : ''} aria-label={id === 'type' ? 'Type an edit' : undefined} onClick={() => { set({ sheet: null }); run(); }}><Icon n={icon} s={21} /><span>{label}</span></button>)}</div></section>)}
-      </div>
-    </div>
-  );
-};
-
 /** Effects opens a short row of its own: on the picture, or on the person in it. For the chosen clip, or over everything. */
 const kinds = (own: boolean): Item[] => ([['video', 'effects', 'Video effects', false], ['body', 'body', 'Body effects', true]] as const).map(([id, icon, name, fxBody]) => [id, icon, name, () => { set({ fxBody, ...(own ? { sheet: 'i:effect', inspect: 'effect' } : { sheet: 'effects', panel: 'effects' }) }); }]);
 
@@ -88,7 +69,7 @@ export const Dock = () => {
   const main = useStore((s) => findClip(s.project, s.sel.at(-1))?.track.kind === 'main');
   const kind = many > 1 || adding ? 'many' : clip?.kind ?? '';
   useEffect(() => { row.current?.scrollTo({ left: 0 }); }, [kind]);
-  let items = TOOLS, first = FIRST, groups = GROUPS;
+  let items = TOOLS;
   if (clip) {
     const c = clip, pic = hasPicture(c), video = c.kind === 'video', moves = video && !c.still, snd = soundOf(c), tab = (id: string) => () => { if (c.kind !== 'audio' && id !== 'audio') seekInto(primary() ?? c); /* what is changed has to be in the picture */ openTab(id); };
     const with_ = (m: 'crop' | 'mask', id?: string) => () => { seekInto(primary() ?? c); set({ mode: m, sheet: id ? `i:${id}` : null, ...(id ? { inspect: id } : {}) }); };
@@ -123,44 +104,27 @@ export const Dock = () => {
       ['many', 'group', 'Select more', () => { set({ adding: true }); toast('Tap more clips to choose them too.'); }], ['off', c.off ? 'eye' : 'eyeOff', c.off ? 'Switch on' : 'Switch off', act.toggleOff],
       ['type', 'typed', 'Type to edit', () => set({ sheet: 'type' })],
     ];
-    items = all.filter((x): x is Item => !!x); groups = CLIP_GROUPS;
-    first = [...(picked ? ['unkey'] : []), ...FIVE[kind]].filter((id) => items.some((i) => i[0] === id)).slice(0, 4); first.push('del');
+    const have = all.filter((x): x is Item => !!x), first = [...(picked ? ['unkey'] : []), ...FIRST[kind]].map((id) => have.find((i) => i[0] === id)).filter((x): x is Item => !!x).slice(0, 4);
+    first.push(have.find((i) => i[0] === 'del')!); items = [...first, ...have.filter((i) => !first.includes(i))];
   }
   const fx = on === 'fx' || on === 'i:fx' || on === 'effects' || (on === 'i:effect' && clip?.kind !== 'fx');
   if (fx) items = kinds(on!.startsWith('i:'));
-  const row_ = fx ? items : first.map((id) => items.find((i) => i[0] === id)!), more = on === 'more' && mode === 'none';
+  const back = fx ? 'Back to all tools' : clip ? 'Done' : '';
   return (
     <>
       {mode !== 'none' && !on ? <div className={`dock${mode === 'detail' || mode === 'match' ? ' fr' : ''}`}><ModeBar /></div> : (
-        <nav className={`dock${clip ? ' has' : ''}${fx ? ' few' : ''}`} aria-label={fx ? 'Kinds of effects' : clip ? 'Clip tools' : 'Tools'}>
-          {fx && <button type="button" className="dock-back" aria-label="Back to all tools" onClick={() => set({ sheet: null })}><Icon n="back" s={22} /></button>}
-          <div className="dock-row" ref={row}>
-            {row_.map(([id, icon, name, run]) => <button type="button" key={id} className={on === id || on === `i:${id}` ? 'on' : ''} onClick={run}><Icon n={icon} s={24} /><span>{SHORT[name] ?? name}</span></button>)}
-            {!fx && <button type="button" aria-label="More" aria-expanded={more} onClick={() => set({ sheet: 'more' })}><Icon n="more" s={24} /><span>More</span></button>}
+        <nav className={`dock${back ? ' has' : ''}${fx ? ' few' : ''}`} aria-label={fx ? 'Kinds of effects' : clip ? 'Clip tools' : 'Tools'}>
+          {back && <button type="button" className="dock-back" aria-label={back} title={back} onClick={() => set(fx ? { sheet: null } : { sel: [], sheet: null, mode: 'none', adding: false })}><Icon n="back" s={22} /></button>}
+          <div className="dock-row" ref={row} onWheel={(e) => { if (!e.deltaX) e.currentTarget.scrollLeft += e.deltaY; }}>
+            {items.map(([id, icon, name, run, bad]) => <button type="button" key={id} className={`${on === id || on === `i:${id}` ? 'on' : ''}${bad ? ' bad' : ''}`} aria-label={SHORT[name] ? name : undefined} onClick={run}><Icon n={icon} s={24} /><span>{SHORT[name] ?? name}</span></button>)}
           </div>
           <Add />
         </nav>
       )}
-      {more && <More items={items} groups={groups} first={first} />}
       {on === 'canvas' && <CanvasSheet />}
+      {on === 'project' && <ProjectSheet />}
     </>
   );
 };
 /** Names that would not fit under a sign in the row. */
-const SHORT: Record<string, string> = { Animation: 'Animate', 'Switch off': 'Off', 'Switch on': 'On', 'Select more': 'Select' };
-
-/** The row under the timeline: on the playhead the scissors, beside them the layers, or what is chosen. */
-export const Under = () => {
-  const open = useLayers(), layers = useStore((s) => s.project.tracks.some((t) => t.kind !== 'main' && t.clips.length)), empty = useStore((s) => !s.project.tracks.some((t) => t.clips.length));
-  const what = useStore((s) => { const f = findClip(s.project, s.sel.at(-1)); return !f ? '' : s.sel.length > 1 ? `${s.sel.length} chosen` : `${KIND[f.clip.kind] ?? 'Clip'}, ${f.clip.dur.toFixed(1)} s`; });
-  return (
-    <div className="under">
-      {what ? <span className="under-what">{what}</span> : layers ? <button type="button" className="under-btn" aria-expanded={open} onClick={() => setLayers(!open)}><Icon n="rows" s={20} />{open ? 'Fold layers' : 'Layers'}</button> : <span />}
-      <Cut disabled={empty} />
-      {what ? <button type="button" className="under-btn end" onClick={() => set({ sel: [], sheet: null, mode: 'none', adding: false })}>Done</button> : <span />}
-    </div>
-  );
-};
-const KIND: Record<string, string> = { text: 'Text', audio: 'Sound', fx: 'Effect', sticker: 'Sticker', image: 'Photo' };
-/** Cuts at the playhead: what is chosen, or the clip under it. With nothing chosen before, nothing is chosen after. */
-export const Cut = ({ disabled }: { disabled?: boolean }) => <button type="button" className="cut" disabled={disabled} aria-label="Cut here" title="Cut here (S)" onClick={() => { const had = get().sel.length; act.split(); if (!had) set({ sel: [] }); }}><Icon n="scissors" s={24} /></button>;
+const SHORT: Record<string, string> = { Animation: 'Animate', 'Switch off': 'Off', 'Switch on': 'On', 'Select more': 'Select', 'Type to edit': 'Type edit' };

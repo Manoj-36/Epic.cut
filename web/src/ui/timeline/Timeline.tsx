@@ -6,7 +6,6 @@ import { usePhone } from '../phone.ts';
 import { groupOf } from '../../core/groups.ts';
 import { act, addAssets, askLook, copiedLook, copy, copyLook, edit, get, importFiles, paste, player, select, set, splitScenes, toast, useStore } from '../store.ts';
 import { addMedia, jump, soundOf, toggleKey, toggleMarker } from './actions.ts';
-import { Cut } from './Dock.tsx';
 import { keySel, setKeySel } from '../keysel.ts';
 import { rowsOf } from './layout.ts';
 import { clipName, secs } from './paint.ts';
@@ -105,7 +104,7 @@ export const Timeline = () => {
       <div className="tl" ref={host} tabIndex={0} role="application" aria-label="Timeline. Comma and full stop choose a clip, up and down arrows jump between cuts, S splits.">
         <canvas ref={canvas} aria-hidden="true" />
         {phone && <canvas className="tl-side" ref={side} aria-hidden="true" />}
-        <div className="tl-head" ref={head}>{!phone && <Cut />}</div>
+        <div className="tl-head" ref={head}></div>
         <div className="tl-tip" ref={tip} />
       </div>
       <Said />

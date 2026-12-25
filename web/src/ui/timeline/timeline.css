@@ -1,8 +1,5 @@
 /* The timeline, its desktop toolbar, and the phone's bottom bar. */
-.cut { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: #f2f2f2; color: #101010; transition: transform var(--quick); } .cut:active { transform: scale(.93); } .cut:disabled { opacity: .3; }
-.under { grid-area: under; display: grid; grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr); align-items: center; padding: 0 8px; font-size: 14px; font-weight: 500; } .under-what { padding-left: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .under-btn { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; justify-self: start; font-weight: 500; white-space: nowrap; border-radius: 10px; } .under-btn.end { justify-self: end; } .under-btn:active { background: var(--raised); }
-.tl-head .cut { position: absolute; left: -20px; bottom: 5px; width: 42px; height: 42px; pointer-events: auto; }
 .tl-head::after { content: ''; position: absolute; inset: 0; background: inherit; z-index: -1; }
 .timeline { position: relative; display: grid; grid-template-columns: 160px minmax(0, 1fr); min-height: 0; height: 100%; }
 .timeline.fixed { grid-template-columns: minmax(0, 1fr); }
@@ -31,21 +28,22 @@
 .tbar-zoom { display: flex; align-items: center; gap: 4px; width: 250px; } .tbar-zoom input { flex: 1; }
 
 .dock { grid-area: dock; display: flex; align-items: stretch; height: calc(var(--dock) + var(--sab)); padding-bottom: var(--sab); background: var(--bg); }
-.dock-row { flex: 1; display: flex; padding-left: 4px; }
-.dock-row button { flex: 1 1 0; min-width: 44px; display: grid; align-content: center; justify-items: center; gap: 5px; color: var(--ink); font-size: 11.5px; font-weight: 500; letter-spacing: -.01em; line-height: 14px; white-space: nowrap; border-radius: 10px; } .dock-row button:active, .dock-row button.on { background: var(--raised); }
-.dock-back { flex: none; width: 46px; margin: 7px 0 7px 7px; display: grid; place-items: center; border-radius: 11px; background: var(--raised); color: var(--ink); }
+.dock-row { flex: 1; min-width: 0; display: flex; padding-right: 10px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x; --row: 5.4; } .dock-row::-webkit-scrollbar { display: none; } .dock.has .dock-row { --row: 4.45; }
+/* The width leaves the last sign half behind the blue piece, so it shows that there is more. */
+.dock-row button { flex: 0 0 auto; min-width: calc(100% / var(--row)); padding: 0 6px; display: grid; align-content: center; justify-items: center; gap: 5px; color: var(--ink); font-size: 11.5px; font-weight: 500; letter-spacing: -.01em; line-height: 14px; white-space: nowrap; border-radius: 10px; } .dock-row button:active, .dock-row button.on { background: var(--raised); } .dock-row .bad { color: var(--bad); } .dock.few .dock-row button { min-width: 0; flex: 1; }
+.dock-back { flex: none; width: 40px; margin: 8px 2px 8px 6px; display: grid; place-items: center; border-radius: 11px; background: var(--raised); color: var(--ink); }
 /* The blue piece runs out of the picture at the right, in the same place in every state. */
 .dock-add { flex: none; align-self: center; } .dock .dock-add { width: 86px; margin-right: -8px; padding-right: 4px; z-index: 7; } .dock .dock-add::before { inset: 0 -10px 0 9px; } .dock-add.busy .i { animation: tlspin 1s linear infinite; } @keyframes tlspin { to { transform: rotate(360deg); } }
 .phone:has(.add-sheet) .dock { z-index: 7; } .phone:has(.add-sheet) .dock-row { visibility: hidden; } .phone { overflow: hidden; }
 .add-veil { position: fixed; inset: 0; background: #0009; z-index: 5; }
 .add-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: grid; grid-template-columns: 1fr 1fr; padding: 12px 8px calc(72px + var(--sab)); border-radius: 20px 20px 0 0; background: #141414; animation: rise var(--calm) var(--ease); }
 .add-sheet button { display: flex; align-items: center; gap: 14px; height: 54px; padding: 0 14px; font-size: 16px; font-weight: 500; text-align: start; border-radius: 12px; } .add-sheet button:active { background: var(--raised); } .add-sheet .i { color: var(--hot-2); }
-.more-sheet { height: auto; min-height: 0; max-height: min(62%, 540px); } .more-sheet .sheet-body { padding-bottom: calc(20px + var(--sab)); } .more-sheet section { padding-top: 6px; } .more-sheet .pmenu { flex: 1; justify-content: flex-end; font-size: 13.5px; color: var(--dim); } .more-sheet h3 { font-size: 13px; font-weight: 500; color: var(--faint); padding: 2px 0; } .more-sheet section > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.more-sheet section > div > button { display: flex; align-items: center; gap: 8px; height: 46px; font-size: 13.5px; font-weight: 500; text-align: start; white-space: nowrap; letter-spacing: -.01em; } .more-sheet .bad { color: var(--bad); }
 /* On a computer the piece stands in the corner of the timeline, and what it opens above it. */
 .desk .time { position: relative; } .desk .dock-add { position: absolute; right: -8px; bottom: 6px; width: 92px; z-index: 7; } .desk .dock-add::before { inset: 0 -10px 0 9px; }
 .desk .add-veil { background: none; z-index: 30; } .desk .add-sheet { left: auto; right: 16px; bottom: 78px; width: 380px; padding: 8px; border-radius: 16px; background: var(--pop); box-shadow: 0 14px 50px #000c, inset 0 0 0 1px var(--line2); z-index: 31; } .desk .add-sheet button { height: 44px; font-size: 14px; } .desk .add-sheet button:hover { background: var(--hover); }
 .tbar .under-btn { height: 32px; font-size: 13px; padding: 0 10px; min-width: 112px; }
-@media (max-width: 379px) { .dock .dock-add { width: 76px; } .dock-row { padding-left: 0; } .dock-row button { font-size: 11px; letter-spacing: -.03em; } .add-sheet button { font-size: 15px; gap: 10px; padding: 0 10px; } }
-@media (max-height: 520px) and (orientation: landscape) { .phone { --under: 44px; --dock: 56px; } .phone .cut { width: 42px; height: 42px; justify-self: center; } .add-sheet { grid-template-columns: repeat(4, 1fr); } .add-sheet button { height: 44px; font-size: 14px; } }
+@media (max-width: 379px) { .dock .dock-add { width: 76px; } .dock-row button { font-size: 11px; letter-spacing: -.03em; } .add-sheet button { font-size: 15px; gap: 10px; padding: 0 10px; } }
+@media (max-height: 520px) and (orientation: landscape) { .phone { --dock: 56px; } .phone.open { --under: 44px; } .add-sheet { grid-template-columns: repeat(4, 1fr); } .add-sheet button { height: 44px; font-size: 14px; } }
 @media (pointer: coarse) { .tl-headrow b { display: none; } .timeline:not(.fixed) { grid-template-columns: 146px minmax(0, 1fr); } .tl-headrow button { width: 36px; height: 100%; } .tbar .btn.small.square { width: 40px; height: 38px; } }
+
+.proj-sheet { height: auto; min-height: 0; } .proj-sheet .sheet-body > button { display: flex; align-items: center; gap: 14px; width: 100%; height: 50px; font-size: 16px; font-weight: 500; text-align: start; } .proj-sheet .bad { color: var(--bad); } .proj-sheet .px-in { width: 100%; margin-bottom: 8px; }

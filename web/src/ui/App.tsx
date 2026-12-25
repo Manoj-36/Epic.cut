@@ -10,11 +10,11 @@ import { usePhone, useSideways } from './phone.ts';
 import { flipProject } from './edit/switches.ts';
 import { act, askLook, copy, copyLook, cutOut, get, hasCopy, paste, player, redo, select, set, undo, useClip, useStore } from './store.ts';
 import { Stage, shown } from './stage/Stage.tsx';
-import { Beside, Transport } from './stage/Transport.tsx';
+import { Transport } from './stage/Transport.tsx';
 import { Timeline } from './timeline/Timeline.tsx';
 import { TimelineBar } from './timeline/TimelineBar.tsx';
 import { useLayers } from './timeline/layers.ts';
-import { Add, Dock, Under } from './timeline/Dock.tsx';
+import { Add, Dock } from './timeline/Dock.tsx';
 import { LIBRARY, Library } from './panels/Library.tsx';
 import { Inspector, tabsFor } from './panels/Inspector.tsx';
 import { SpaceSwitch, SpaceWindow } from './space/SpaceWindow.tsx';
@@ -109,19 +109,17 @@ const useGlide = (box: React.RefObject<HTMLDivElement | null>, key: string) => {
 };
 
 const leave = () => { player.pause(); learnFrom(get().project, false); set({ view: 'home', sheet: null }); };
-/** An upright picture leaves room at its sides, so nothing lies over it: the way back, Export and two buttons stand beside it. A wide one gets a slim line on top, and so do the settings for the export. */
+/** An upright picture leaves room at its sides, so nothing lies over it: the way back and Export stand beside it. A wide one gets a slim line on top, and so do the settings for the export. */
 const PhoneTop = ({ tall }: { tall: boolean }) => {
   const open = useStore((s) => s.exportOpen), name = useStore((s) => s.project.name), beside = tall && !open;
-  return <>
+  return (
     <header className={`top${beside ? ' beside' : ''}`}>
       <Btn icon="back" title={open ? 'Back to the timeline' : 'All projects'} onClick={() => (open ? set({ exportOpen: false }) : leave())} />
       {beside ? <Saved /> : open ? <b className="top-name">{name}</b> : <ProjectMenu />}
       <span className="grow" />
-      {!tall && !open && <Beside words={false} />}
       <button type="button" className="go" onClick={() => (open ? exportNow() : set({ exportOpen: true }))}>Export</button>
     </header>
-    {beside && <Beside words />}
-  </>;
+  );
 };
 
 const Phone = () => {
@@ -132,14 +130,13 @@ const Phone = () => {
   const lib = !own && LIBRARY.find((t) => t.id === id), tab = clip && tabsFor(clip).find((t) => t.id === id);
   const open = lib || tab;
   const roomy = layers && !open; // a panel needs the picture large more than the rows
-  useGlide(box, `${roomy}${tall}`);
+  useGlide(box, `${roomy}${tall}${!!open}`);
   return (
     <div className={`phone${open ? ' open' : ''}${tall ? ' tall' : ''}${roomy ? ' layers' : ''}`} ref={box}>
       <PhoneTop tall={tall} />
       <main className="mid"><Stage /></main>
       <Transport />
       <section className="time"><Timeline /></section>
-      <Under />
       <Dock />
       {open && <Sheet title={open.name}>{lib ? <Library id={lib.id} /> : <Inspector only={tab!.id} />}</Sheet>}
     </div>
