@@ -6,7 +6,7 @@ import { clipEnd, mainTrack } from '../../core/model.ts';
 import type { Part } from '../../core/podcast/build.ts';
 import { type Grown, type LiveFile, addStretch } from '../../core/podcast/live.ts';
 import type { LiveJob, LiveTold } from '../../core/podcast/live.worker.ts';
-import { type Switch, Switcher } from '../../core/podcast/switch.ts';
+import { DELAY, type Switch, Switcher } from '../../core/podcast/switch.ts';
 import type { Piece } from '../../core/podcast/worker.ts';
 import type { ReelAsk, ReelTold } from '../../engine/reel.worker.ts';
 import type { TapeJob } from '../../engine/tape.worker.ts';
@@ -79,9 +79,9 @@ export const openDevice = (kind: 'video' | 'audio', device: string): Promise<Med
 export const roomFor = async (seats: Seat[]) => { const e = await navigator.storage.estimate().catch(() => null), n = seats.reduce((s, x) => s + (x.role === 'mic' ? 20000 : 1.02e6), 0); return e?.quota ? ((e.quota - (e.usage ?? 0)) * 0.95) / Math.max(1, n) : Infinity; };
 
 // ---------- which camera is on ----------
-let sw: Switcher | null = null, begun = 0; const loud: number[] = [];
+const BEHIND = DELAY + 0.35; let sw: Switcher | null = null, begun = 0; const loud: number[] = [];
 /** The switches so far, second by second of the recording, and the hand on them. `take(null)` hands back to Epic Cut. */
-export const mixer = { now: () => (clock() - begun) / 1000, on: (t: number) => sw?.on(t) ?? '', hand: () => !!sw?.hand, take: (source: string | null) => { if (!sw || !desk) return; sw.take(source); void noteLog(desk.kept, sw.log).catch(() => {}); }, stream: (source: string) => reels.find((r) => tape.seats[r.seat]?.source === source)?.stream ?? null, loud: (source: string) => loud[tape.seats.findIndex((s) => s.source === source)] ?? 0 };
+export const mixer = { now: () => (clock() - begun) / 1000, /** The moment the programme shows: never one that is not decided yet. */ shown: () => Math.max(0, Math.min((clock() - begun) / 1000 - BEHIND, sw?.shown ?? 0)), on: (t: number) => sw?.on(t) ?? '', hand: () => !!sw?.hand, take: (source: string | null) => { if (!sw || !desk) return; sw.take(source); void noteLog(desk.kept, sw.log).catch(() => {}); }, stream: (source: string) => reels.find((r) => tape.seats[r.seat]?.source === source)?.stream ?? null, loud: (source: string) => loud[tape.seats.findIndex((s) => s.source === source)] ?? 0 };
 const nap = (ms: number) => new Promise((ok) => setTimeout(ok, ms)), clock = () => performance.timeOrigin + performance.now();
 const nameOf = (s: Seat, i: number) => `${s.role === 'mic' ? 'mic' : s.role === 'wide' ? 'wide' : 'cam'}${i + 1}${s.who ? `-${s.who.replace(/[^\p{L}\p{M}\p{N}]+/gu, '_')}` : ''}`;
 /** Hands over every stretch of which all devices have finished their file. */

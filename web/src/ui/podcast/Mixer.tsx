@@ -2,10 +2,9 @@
 // moment later than life, so a change of camera lies in the pause before the first word. A tap on a camera puts it on; it
 // stays until "Auto" is tapped. Keys: 1 to 9 for the cameras, 0 for Auto. See core/podcast/switch.ts.
 import { useEffect, useRef, useState } from 'react';
-import { DELAY } from '../../core/podcast/switch.ts';
 import { type Seat, mixer } from './tape.ts';
 
-const FPS = 15, W = 480, H = 270, BEHIND = DELAY + 0.35, KEEP = Math.ceil(FPS * (BEHIND + 0.4));
+const FPS = 15, W = 480, H = 270, KEEP = FPS * 3 /* seconds of pictures, so also a late decision finds its picture */;
 interface Past { at: number; v: HTMLCanvasElement }
 const cover = (x: CanvasRenderingContext2D, s: CanvasImageSource, w: number, h: number) => { const k = Math.max(W / w, H / h); x.drawImage(s, (W - w * k) / 2, (H - h * k) / 2, w * k, h * k); };
 
@@ -16,9 +15,9 @@ export const Mixer = ({ seats, gone }: { seats: Seat[]; gone: string[] }) => {
     const past = new Map<string, Past[]>(), x = big.current!.getContext('2d')!; let n = 0;
     for (const s of cams) { const v = films.current.get(s.source), m = mixer.stream(s.source); if (v && m) { v.srcObject = m; void v.play().catch(() => {}); } past.set(s.source, Array.from({ length: KEEP }, () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return { at: -1, v: c }; })); }
     const t = window.setInterval(() => {
-      const now = mixer.now(), then = now - BEHIND, slot = n++ % KEEP;
+      const now = mixer.now(), then = mixer.shown(), slot = n++ % KEEP;
       for (const s of cams) { const v = films.current.get(s.source), p = past.get(s.source)![slot]; if (!v?.videoWidth) { p.at = -1; continue; } cover(p.v.getContext('2d')!, v, v.videoWidth, v.videoHeight); p.at = now; }
-      const source = mixer.on(Math.max(0, then)), hand = mixer.hand(); let best: Past | null = null; for (const p of past.get(source) ?? []) if (p.at >= 0 && (!best || Math.abs(p.at - then) < Math.abs(best.at - then))) best = p; if (best) x.drawImage(best.v, 0, 0);
+      const source = mixer.on(then), hand = mixer.hand(); let best: Past | null = null; for (const p of past.get(source) ?? []) if (p.at >= 0 && (!best || Math.abs(p.at - then) < Math.abs(best.at - then))) best = p; if (best) x.drawImage(best.v, 0, 0);
       setAir((a) => (a.hand === hand && (a.source === source || hand) ? a : { source, hand }));
       for (const m of mics) bars.current.get(m.source)?.style.setProperty('--loud', String(Math.min(1, mixer.loud(m.source) * 1.6)));
     }, 1000 / FPS);
