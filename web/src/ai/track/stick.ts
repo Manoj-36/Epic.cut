@@ -28,10 +28,10 @@ export const tipAt = (p: Pic, x: number, y: number): { bar: Bar; last: boolean }
     const q = snap(p, b, b.thick, 4) ?? b, L = len(q); if (L < long || q.score < Math.max(much, L * 0.5)) continue;
     for (const last of [false, true]) {
       const s = last ? 1 : -1, ex = last ? q.x1 : q.x0, ey = last ? q.y1 : q.y0, ux = ((q.x1 - q.x0) / L) * s, uy = ((q.y1 - q.y0) / L) * s, k = (x - ex) * ux + (y - ey) * uy, side = Math.abs((y - ey) * ux - (x - ex) * uy);
-      if (k < -Math.min(36, Math.max(12, L * 0.13)) || k > OUT * CELL * 0.85 || side > (L > p.w * 0.25 ? 9 + Math.max(0, k) * 0.12 : 6 + Math.max(0, k) * 0.07)) continue; // an arm is straight too, but shorter: there less is let pass
+      if (k < -Math.min(36, Math.max(12, L * 0.13)) || k > OUT * CELL * 0.85 || side > (L > p.w * 0.25 ? 14 + Math.max(0, k) * 0.12 : 6 + Math.max(0, k) * 0.07)) continue; // a finger is some ten points off; an arm is straight too, but shorter: there less is let pass
       const c = strip(p, q, last).is, at = IN + Math.round(k / CELL), some = (m: number, n: number) => c.slice(m, n).reduce((a, v) => a + v, 0) / (n - m);
-      if (side > 9 + Math.max(0, k) * 0.07 || (k > 12 && some(at - 7, at) < 0.35)) { // not plain to see up to the tap: then one smooth, clear way has to lead there
-        const e = lane(p, q, last), z = DEEP + Math.round(k / CELL), clear = (m: number, n: number) => e.is.slice(m, n).filter((v) => v > 14).length / (n - m), off = (y - ey) * ux - (x - ex) * uy; if (Math.abs(off - e.side[z]) > 8 || clear(DEEP - 20, z - 2) < 0.75 || clear(z - 12, z - 2) < 0.6) continue;
+      if (side > 14 + Math.max(0, k) * 0.07 || (k > 12 && some(at - 7, at) < 0.35)) { // not plain to see up to the tap: then one smooth, clear way has to lead there
+        const e = lane(p, q, last), z = DEEP + Math.round(k / CELL), clear = (m: number, n: number) => e.is.slice(m, n).filter((v) => v > 14).length / (n - m), off = (y - ey) * ux - (x - ex) * uy; if (Math.abs(off - e.side[z]) > 13 || clear(DEEP - 20, z - 2) < 0.75 || clear(z - 12, z - 2) < 0.6) continue;
       }
       if (some(at + 6, at + 18) > 0.75) continue; // it goes on there: not its end
       const v = q.score * (1 - side / 40) * (1 - Math.abs(k) / 200); if (v > top) { top = v; best = { bar: q, last }; }
@@ -52,13 +52,16 @@ export const guide = (first: Bar, looks: Look[], w: number, pace: number, o?: Pa
   };
 };
 
-/** Its exact place in one picture. */
-export const place = (p: Pic, g: { at: Bar; room: number }, thick: number): Bar | null => { let best: Bar | null = null; for (const t of new Set([Math.max(3, thick * 0.7), Math.max(4, thick)])) { const q = snap(p, g.at, t, g.room); if (q && (!best || q.score > best.score)) best = q; } return best && along(g.at, best); };
+const LEAST = 0.25; // where it was not seen for a quarter of a second, any short line would do: so much of it has to show there
+/** Its exact place in one picture. A thin thing is looked for in the same two widths wherever it was marked: marked close to the camera it seems wider than it is for most of the clip. */
+export const place = (p: Pic, g: { at: Bar; room: number }, thick: number): Bar | null => { let best: Bar | null = null; for (const t of thick < 7 ? [3, 4] : [thick * 0.7, thick]) { const q = snap(p, g.at, t, g.room); if (q && (!best || q.score > best.score)) best = q; } return best && (g.room < 11 || best.score > len(g.at) * LEAST) ? along(g.at, best) : null; };
 
+/** How far two colours are apart when light and shade are left out: a stick in the shade is dark, but does not turn blue as a sleeve is. */
+const tint = (a: number[], b: number[]) => { const p = a[0] + a[1] + a[2] + 30, q = b[0] + b[1] + b[2] + 30; return Math.hypot(a[0] / p - b[0] / q, a[1] / p - b[1] / q, a[2] / p - b[2] / q); };
 const median = (l: number[]) => { const s = [...l].sort((a, b) => a - b); return s[s.length >> 1]; };
 /** Grass and shade cut a piece off an end for a picture or two, or a shadow turns the line. Each end keeps to what the pictures around it say: along the thing always, to the side only when it is far off. The first picture is the one that was marked: it stays as it is. */
 export const calm = (l: (Bar | null)[], r: number): (Bar | null)[] => l.map((b, i) => {
-  if (!b) return b; const L = len(b), ux = (b.x1 - b.x0) / L, uy = (b.y1 - b.y0) / L, near: Bar[] = [], m = Math.min(r, i); for (let k = i - m; k <= Math.min(l.length - 1, i + m); k++) { const q = l[k]; if (q) near.push(along(b, q)); } if (near.length < 3) return b;
+  if (!b) return b; const L = len(b), ux = (b.x1 - b.x0) / L, uy = (b.y1 - b.y0) / L, near: Bar[] = [], m = Math.min(r, i); near.push(b); for (let k = 1; k <= m; k++) { const p = l[i - k], q = l[i + k]; if (p && q) near.push(along(b, p), along(b, q)); } if (near.length < 3) return b; // the same number before and after: at the rim of a stretch, one side alone would pull a moving thing along
   const end = (x: number, y: number, at: (q: Bar) => [number, number]): [number, number] => { const k = median(near.map((q) => (at(q)[0] - x) * ux + (at(q)[1] - y) * uy)), s = median(near.map((q) => (at(q)[1] - y) * ux - (at(q)[0] - x) * uy)), g = Math.abs(s) > 6 ? s : 0; return [x + ux * k - uy * g, y + uy * k + ux * g]; };
   const [x0, y0] = end(b.x0, b.y0, (q) => [q.x0, q.y0]), [x1, y1] = end(b.x1, b.y1, (q) => [q.x1, q.y1]); return { ...b, x0, y0, x1, y1 };
 });
@@ -82,7 +85,7 @@ export const pieces = (p: Pic, hands: Hand[]): { b: Bar; h: Hand }[] => hands.fl
   return once([3, 4, 6].flatMap((thick) => bars({ w: W, h: H, d }, { thick, long: Math.max(30, r * 0.25), most: 30 }))).map((b) => ({ ...b, x0: b.x0 + X, y0: b.y0 + Y, x1: b.x1 + X, y1: b.y1 + Y })).filter((b) => handAt(b, h) < 1.2).map((b) => ({ b, h }));
 });
 /** The ways through the stretches where `at` knows nothing: of the pieces in the hand those that stay in it alike from look to look, seen from the hand. A stretch with too little of it stays empty: there it is hidden. */
-export const filled = (first: Bar, at: (i: number) => { at: Bar; room: number } | null, l: { i: number; p: { b: Bar; h: Hand }[] }[], pace: number, o = { want: 0.08, tone: 0.0015, turn: 0.8, side: 1, come: 0.15, most: 0.45, slant: 0.1 }): ((i: number) => { at: Bar; room: number } | null) => {
+export const filled = (first: Bar, at: (i: number) => { at: Bar; room: number } | null, l: { i: number; p: { b: Bar; h: Hand }[] }[], pace: number, o = { want: 0.08, tone: 0.0015, hue: 1.5, turn: 0.8, side: 1, come: 0.15, most: 0.45, slant: 0.1 }): ((i: number) => { at: Bar; room: number } | null) => {
   const seen: { i: number; b: Bar }[] = [], all = [...l].sort((a, b) => a.i - b.i), down = first.y1 >= first.y0, turned = (b: Bar) => ((b.y1 >= b.y0) === down ? b : { ...b, x0: b.x1, y0: b.y1, x1: b.x0, y1: b.y0 }), angle = (b: Bar) => Math.atan2(b.y1 - b.y0, b.x1 - b.x0), diff = (a: number, b: number) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
   const known = all.flatMap((q) => at(q.i)?.at.mean ?? []), mean = [0, 1, 2].map((c) => (known.length ? median(known.filter((_, i) => i % 3 === c)) : first.mean[c])); // its colour as the clip shows it
   const flush = (g: typeof all) => {
@@ -92,7 +95,7 @@ export const filled = (first: Bar, at: (i: number) => { at: Bar; room: number } 
       for (const { b: raw, h } of q.p) {
         const b = turned(raw), L = len(b), side = ((h.y - b.y0) * (b.x1 - b.x0) - (h.x - b.x0) * (b.y1 - b.y0)) / L / h.size, way = angle(b); let best = Infinity, from = 0;
         for (const [j, a] of was.entries()) { const c = a.cost + (a.b ? o.turn * Math.max(0, diff(way, a.way) - 0.04) + o.side * Math.abs(side - a.side) + 0.5 * Math.max(0, Math.hypot(h.x - a.h!.x, h.y - a.h!.y) / h.size - 0.15) : o.come); if (c < best) { best = c; from = j; } }
-        now.push({ b, h, side, way, from, cost: best + o.want - Math.min(o.most, b.score / h.size) + o.tone * Math.hypot(...b.mean.map((c, k) => c - mean[k])) + o.slant * Math.max(0, diff(way, Math.PI / 2 * (down ? 1 : -1)) - 0.35) });
+        now.push({ b, h, side, way, from, cost: best + o.want - Math.min(o.most, b.score / h.size) + o.tone * Math.hypot(...b.mean.map((c, k) => c - mean[k])) + o.hue * Math.max(0, tint(b.mean, mean) - 0.06) + o.slant * Math.max(0, diff(way, Math.PI / 2 * (down ? 1 : -1)) - 0.35) });
       }
       ways.push(now); was = now;
     }
@@ -103,6 +106,26 @@ export const filled = (first: Bar, at: (i: number) => { at: Bar; room: number } 
     let a: (typeof seen)[0] | null = null, z: (typeof seen)[0] | null = null; for (const q of seen) { if (q.i <= i) a = q; if (q.i >= i && !z) z = q; } if (!a && !z) return null; const one = a ?? z!, two = z ?? a!; if (one === two) return Math.abs(one.i - i) * pace < 0.11 ? { at: one.b, room: one.i === i ? 6 : 12 } : null;
     return (two.i - one.i) * pace > 0.45 ? null : { at: between(one.b, two.b, (i - one.i) / (two.i - one.i)), room: 10 };
   })();
+};
+/**
+ * Where the way of the whole run stops, the thing often still shows for some looks: it swings behind a leg, and what is left is short and
+ * dark, too little to be chosen among all the lines of a picture. But it is known where it was just before. From both rims of a stretch
+ * without it, lines are taken that go through the place where it was held and turn no faster than a hand turns it. Two looks without one end it.
+ */
+export const onward = (at: (i: number) => { at: Bar; room: number } | null, looks: Look[], short: { i: number; p: { b: Bar }[] }[], w: number, pace: number, held: 0 | 1 | null, o = { least: 0.055, part: 0.3, tint: 0.12, turn: 1.1, side: 0.14, miss: 2, most: 1 }): ((i: number) => { at: Bar; room: number } | null) => {
+  const l = [...looks].sort((a, b) => a.i - b.i), more = new Map(short.map((q) => [q.i, q.p.map((x) => x.b)])), was = l.map((q) => { const g = at(q.i); return g && g.room <= 6 ? g.at : null; }), now = [...was], angle = (b: Bar) => Math.atan2(b.y1 - b.y0, b.x1 - b.x0);
+  for (const d of [1, -1]) for (let r = d > 0 ? 0 : l.length - 1; l[r]; r += d) {
+    if (!was[r] || !l[r + d] || was[r + d]) continue; let last = was[r]!, ago = 0, miss = 0;
+    for (let n = r + d; l[n] && !was[n] && miss < o.miss && Math.abs(l[n].i - l[r].i) * pace <= o.most; n += d) {
+      ago = Math.abs(l[n].i - l[n - d].i) * pace * (miss + 1); const L = len(last), [px, py] = held === 1 ? [last.x1, last.y1] : [last.x0, last.y0]; let best: Bar | null = null, top = 0; // it turns about the hand, or about the end that is seen best
+      for (const raw of [...l[n].bars, ...(more.get(l[n].i) ?? [])]) {
+        const b = along(last, raw), m = len(b), t = Math.abs(Math.atan2(Math.sin(angle(b) - angle(last)), Math.cos(angle(b) - angle(last)))), ux = (b.x1 - b.x0) / m, uy = (b.y1 - b.y0) / m, side = Math.abs((py - b.y0) * ux - (px - b.x0) * uy), k = Math.max(0, held === 1 ? (px - b.x1) * ux + (py - b.y1) * uy : (b.x0 - px) * ux + (b.y0 - py) * uy);
+        if (b.score < Math.max(w * o.least, Math.min(L, len(was[r]!)) * o.part) || tint(b.mean, was[r]!.mean) > o.tint || t > o.turn * ago || side > 3 + w * o.side * ago || k > L * 0.5) continue; const v = b.score * (1 - t / (o.turn * ago) / 2) * (1 - side / (3 + w * o.side * ago) / 2); if (v > top) { top = v; best = b; }
+      }
+      if (best) { now[n] = best; last = best; miss = 0; } else miss++;
+    }
+  }
+  return (i) => { let a = -1, z = -1; for (const [n, q] of l.entries()) { if (!now[n]) continue; if (q.i <= i) a = n; if (q.i >= i && z < 0) z = n; } if (a < 0 || z < 0) return null; if (a === z) return { at: now[a]!, room: 6 }; const gap = (l[z].i - l[a].i) * pace; return gap > 1.2 ? null : { at: between(now[a]!, along(now[a]!, now[z]!), (i - l[a].i) / (l[z].i - l[a].i)), room: 6 + Math.min(14, gap * 20) }; };
 };
 /** The hands at a picture between two that were looked at, at most `step` apart. */
 export const gripsAt = (m: Map<number, Hand[]>, i: number, step: number): Hand[] => {
@@ -162,7 +185,7 @@ export const freeEnd = (l: (Lane | null)[], pace: number, mark?: [number, number
     for (const [i, s] of l.entries()) {
       ago += pace; if (!s) continue; const here = Array.from({ length: N }, (_, n) => at(s, n)), now: number[] = [], from = new Uint8Array(N), dt = Math.max(1, ago * 15), p = is[i]!, q = like[i]!, t = by[(i / STEP) | 0], root = Math.sqrt(dt); let on = 0, low = 0; if (cost) for (let m = 1; m < N; m++) if (cost[m] < cost[low]) low = m;
       for (let n = 0; n < N; n++) {
-        on += p[n] === 255 ? -1 : Math.max(-o.cap, Math.min(o.cap, (all[p[n]] + t[p[n]] + all[A + q[n]] + t[A + q[n]]) / 2 + o.lean)); let v = on * w; if (!i && mark) v -= Math.min(o.most, Math.max(0, Math.hypot(here[n][0] - mark[0], here[n][1] - mark[1]) - 8) * o.sure);
+        const none = p[n] === 255 && n < DEEP; if (none) on = 0; else on += p[n] === 255 ? -1 : Math.max(-o.cap, Math.min(o.cap, (all[p[n]] + t[p[n]] + all[A + q[n]] + t[A + q[n]]) / 2 + o.lean)); let v = none ? -20 : on * w; /* a short piece does not end before it begins */ if (!i && mark) v -= Math.min(o.most, Math.max(0, Math.hypot(here[n][0] - mark[0], here[n][1] - mark[1]) - 8) * o.sure);
         let b = 0; if (cost) { b = cost[low] + o.jump / root; from[n] = low; for (let m = 0; m < N; m++) { if (cost[m] >= b) continue; const c = cost[m] + Math.min(o.jump, o.move * Math.max(0, Math.hypot(here[n][0] - was[m][0], here[n][1] - was[m][1]) - o.free * dt)) / root; if (c < b) { b = c; from[n] = m; } } } now.push(b - v);
       }
       cost = now; was = here; ago = 0; back.push({ i, from });

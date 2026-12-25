@@ -52,7 +52,7 @@ const both = (a: Record<Side, Wrist>, b: Record<Side, Wrist>, last?: Record<Side
 
 export class HandTracker {
   private ort!: Runtime; private palms!: Net; private net!: Net;
-  private hands: (Hand & { move: [number, number]; age: number })[] = []; private n = 0; private id = 0; private lost = -99; private tile = 0; private rest = [0, 0];
+  private hands: (Hand & { move: [number, number]; age: number; off: number; own: number })[] = []; private n = 0; private id = 0; private lost = -99; private tile = 0; private rest = [0, 0];
   static async create(ort: unknown, load: Load, o: object = {}) { const t = new HandTracker(); t.ort = ort as Runtime; t.palms = await t.ort.InferenceSession.create(await load('hand-finder.onnx'), o); t.net = await t.ort.InferenceSession.create(await load('hand-points.onnx'), o); return t; }
   /** At a cut, or before another stretch. */
   cut() { this.hands = []; this.n = 0; this.lost = -99; this.rest = [0, 0]; }
@@ -87,9 +87,9 @@ export class HandTracker {
   async next(f: Frame, hints: Wrist[] = [], most = 4): Promise<Hand[]> {
     const had = this.hands, now: typeof this.hands = [];
     const take = (r: Awaited<ReturnType<HandTracker['points']>>, was?: (typeof this.hands)[number]) => {
-      const roi = roiOf(r.points), move: [number, number] = was ? [roi.cx - was.roi.cx, roi.cy - was.roi.cy] : [0, 0], h = { id: was?.id ?? ++this.id, ...r, roi, size: roi.size / 2, move, age: (was?.age ?? 0) + 1 };
-      // Two on one hand: when hands cross, the one that has come further than it could is the wrong one.
-      const twin = now.findIndex((x) => apart(x.roi, roi) < 0.18); if (twin >= 0) { const x = now[twin]; if ((was ? Math.hypot(...move) / roi.size : 9) < (x.age > 1 ? Math.hypot(...x.move) / x.roi.size : 9)) now[twin] = h; return; }
+      const roi = roiOf(r.points), move: [number, number] = was ? [roi.cx - was.roi.cx, roi.cy - was.roi.cy] : [0, 0], h = { id: was?.id ?? ++this.id, ...r, roi, size: roi.size / 2, move, age: (was?.age ?? 0) + 1, off: !was ? 9 : (was.age > 1 ? Math.hypot(move[0] - was.move[0], move[1] - was.move[1]) : Math.hypot(...move)) / roi.size + (was.age > 4 ? Math.abs(r.right - was.own) * 0.5 : 0), own: was ? was.own + (r.right - was.own) * 0.15 : r.right };
+      // Two on one hand: when hands cross, the wrong one is the one that did not go on as it had been going, or that has turned from a left hand into a right one.
+      const twin = now.findIndex((x) => apart(x.roi, roi) < 0.18); if (twin >= 0) { if (h.off < now[twin].off) now[twin] = h; return; }
       now.push(h);
     };
     for (const h of had) {

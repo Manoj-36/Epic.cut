@@ -24,7 +24,7 @@ import { lapsClear, lapsSay } from './laps.ts';
 import { Close, type Stretch, type View, Reader, plan } from './reader.ts';
 import { PointTracker, betterSpot, gripOf } from './point.ts';
 import { followThing, frameTaps, shapeOf } from './thing.ts';
-import { type Hand as Grip, type Hold, between, calm, filled, freeEnd, gripped, gripsAt, guide, handAt, heldBy, heldEnd, holdOf, look, pieces, place as exact, rim, spotsOf, stickAt, tipAt, withEnd } from './stick.ts';
+import { type Hand as Grip, type Hold, between, calm, filled, freeEnd, gripped, gripsAt, guide, handAt, heldBy, heldEnd, holdOf, look, onward, pieces, place as exact, rim, spotsOf, stickAt, tipAt, withEnd } from './stick.ts';
 import { type Bar, type Lane, type Look, type Pic, type Strip, lane, strip } from './bar.ts';
 import { bodySpots, faceSpots, steady } from './spots.ts';
 import { HANDS, Ride, boneAt, boneOf, skin } from './ride.ts';
@@ -130,9 +130,9 @@ const track = async (m: Extract<ToTrack, { type: 'track' }>): Promise<{ found: F
       if (!first) { first = start(pic(p), r1.k); if (!first) return false; looks.push({ i: p.i, bars: [first] }); total += Math.ceil(n / every); } else looks.push(look(pic(p), first, p.i));
       const f = first, y = !body ? null : p.i === q.i ? await whose(body, p, (y) => Math.min(...handsOf(y).map((h) => handAt(f, h)))) : owner ? await body.next(p, { dt: every * pace, smooth: false }) : null; if (y) { owner = true; const h = handsOf(y); hands.set(p.i, h); short.push({ i: p.i, p: pieces(pic(p), h) }); } tick();
     }
-    if (!first) return false; const g = filled(first, guide(first, looks.map((x) => gripped(x, hands.get(x.i) ?? [])), r1.w, pace), short, pace), got: (Bar | null)[] = new Array(n).fill(null), near = steps.filter((i) => i % each === 0 || i === n - 1); total -= Math.ceil(n / m.effort.every) - near.length;
+    if (!first) return false; const way = guide(first, looks.map((x) => gripped(x, hands.get(x.i) ?? [])), r1.w, pace), holder = (at: typeof way) => heldBy(looks.flatMap(({ i }) => { const b = at(i)?.at, h = hands.get(i); return b && h ? [{ b, h }] : []; })), g = filled(first, onward(way, looks, short, r1.w, pace, holder(way)), short, pace), got: (Bar | null)[] = new Array(n).fill(null), near = steps.filter((i) => i % each === 0 || i === n - 1); total -= Math.ceil(n / m.effort.every) - near.length;
     // The end near the hand that holds it is looked for beyond the arm.
-    const held = heldBy(looks.flatMap(({ i }) => { const b = g(i)?.at, h = hands.get(i); return b && h ? [{ b, h }] : []; })), strips: ({ s: Strip; hold: Hold | null } | null)[] = [], free: (Lane | null)[][] = [[], []];
+    const held = holder(g), strips: ({ s: Strip; hold: Hold | null } | null)[] = [], free: (Lane | null)[][] = [[], []];
     for await (const p of run(use(near.map(no)))) {
       const w = g(p.i), b = w && (exact(pic(p), w, first.thick) ?? (w.room <= 6 ? w.at : null)); if (b) got[Math.abs(p.i - q.i)] = b;
       for (const n of [0, 1]) if (held !== n) free[n].push(b && lane(pic(p), b, !!n)); else { const s = b && strip(pic(p), b, !!n); strips.push(s && b ? { s, hold: holdOf(s, Math.hypot(b.x1 - b.x0, b.y1 - b.y0), gripsAt(hands, p.i, every)) } : null); } tick();
