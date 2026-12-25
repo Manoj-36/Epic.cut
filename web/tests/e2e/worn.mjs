@@ -1,4 +1,4 @@
-// Labelled contact sheets of the effects that sit on somebody: node tests/e2e/worn.mjs eyes|body|clones --out=file.png [--ids=a,b] [--part=1/2] [--url=…]
+// Labelled contact sheets of the effects that sit on somebody: node tests/e2e/worn.mjs eyes|body|clones|drawn --out=file.png [--ids=a,b] [--part=1/2] [--url=…]
 // Only free test pictures: NASA's portrait (public domain) with its outline, moved along a path, drawn hands, a drawn figure.
 import fs from 'node:fs';
 import { MEDIA, open, start } from './lib.mjs';
@@ -12,7 +12,7 @@ const mask = new Float32Array(new Uint8Array(fs.readFileSync(`${MEDIA}/astro.png
 const give = (b) => t.ev(async (s) => { const S = await import('/src/ui/store.ts'); return S.addExtra('matte', new File([Uint8Array.from(atob(s), (c) => c.charCodeAt(0))], 'true')); }, b.toString('base64')), mFig = await give(await outline(3)), mAstro = await give(whole);
 await t.ev(() => epic.player.resize(100, 100));
 const find = async (a, id) => { const p = project([a], 720, 1280); put(p, a, { fit: 'cover' }); return t.ev(async (p, id) => { epic.load(p); await T.flush(); const M = await import('/src/ui/track/wear.ts'), c = epic.get().project.tracks[0].clips[0]; await M.putOn(c, id, 0.7); return epic.get().project.tracks[0].clips[0].worn; }, p, id); };
-const GROUP = { eyes: 'Eyes and face', body: 'Body', clones: 'Clones' }[what], all = catalog.EFFECTS.filter((e) => e.group === GROUP && (!only.length || only.includes(e.id))), n = Math.ceil(all.length / of), list = all.slice((part - 1) * n, part * n);
+const GROUP = { eyes: ['Eyes and face'], body: ['Body'], clones: ['Clones'], drawn: ['Outlines', 'Graffiti', 'Superpowers', 'Masks'] }[what], all = catalog.EFFECTS.filter((e) => GROUP.includes(e.group) && (!only.length || only.includes(e.id))), n = Math.ceil(all.length / of), list = all.slice((part - 1) * n, part * n);
 const wFace = list.some((e) => needOf(e.id) === 'face') ? await find(face, 'eyeglow') : null, wHand = list.some((e) => needOf(e.id) === 'hands') ? await find(hand, 'handlight') : null, MOVES = new Set(['strobecopies', 'leftbehind', 'colourechoes', 'chalkline', 'crowd', 'sidebyside', 'copyfan', 'copyring']), rows = [];
 for (const [i, e] of list.entries()) {
   const make = (id) => { const p = project([face, hand, fig, astro], 720, 900); p.files = [mFig, mAstro].filter(Boolean); const need = needOf(e.id), o = id ? { effect: id, effectAmount: +opt('amount', 0.7) } : {}; if (need === 'face') put(p, face, { fit: 'cover', scale: 1.15, worn: wFace, ...o }); else if (need === 'hands') put(p, hand, { fit: 'cover', worn: wHand, ...o }); else if (MOVES.has(e.id) || (e.group === 'Body' && i % 3 === 2)) put(p, fig, { fit: 'cover', scale: 1.2, matte: mFig.id, ...o }); else put(p, astro, { fit: 'cover', dur: 4, matte: mAstro.id, ...o }); return p; };

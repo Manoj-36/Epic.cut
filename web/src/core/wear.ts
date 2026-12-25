@@ -9,7 +9,9 @@ export const FACE_FX = L('eyeglow eyetrails eyestars eyefire bigeyes eyedive eye
 export const BODY_FX = L('aura chalkline colourechoes dotbody greyworld nightfigure livewire bodyscan paperfigure smoulder'), CLONE_FX = L('sidebyside mirrortwin copyring vanishing crowd copyfan strobecopies leftbehind');
 /** Somebody taken out of the picture and set on a stage, engine/shaders.roto.ts. */
 export const STAGE_FX = L('plainground measured closeupbox whitefigure halfworld oneafterother quickposes lightdisc');
-const NEED = new Map<string, Need>([...FACE_FX.map((x) => [x, 'face'] as const), ...HAND_FX.map((x) => [x, 'hands'] as const), ...[...BODY_FX, ...CLONE_FX, ...STAGE_FX].map((x) => [x, 'cut'] as const)]);
+/** Drawings, lights and masks round somebody, engine/shaders.drawn.ts. */
+export const DRAWN_CUT = L('crayonline dotline stickeredge pulselines runlight heartback spraywall doodles scribbled negaworld paperstars lightwings dashtrail'), DRAWN_FACE = L('stormeyes pixelshades partymask catdoodle'), DRAWN_HAND = L('handorbs');
+const NEED = new Map<string, Need>([...[...FACE_FX, ...DRAWN_FACE].map((x) => [x, 'face'] as const), ...[...HAND_FX, ...DRAWN_HAND].map((x) => [x, 'hands'] as const), ...[...BODY_FX, ...CLONE_FX, ...STAGE_FX, ...DRAWN_CUT].map((x) => [x, 'cut'] as const)]);
 /** What an effect has to know, or nothing for all the others. */
 export const needOf = (id: string): Need | undefined => NEED.get(id);
 /** Copies of earlier pictures: seconds between two of them. The four last ones are kept. */
@@ -19,7 +21,7 @@ export const PASTS: Record<string, number> = { openshutter: 0.04 };
 /** These work on any picture, and better with the outline of a person where the clip has one. */
 export const LIKES_CUT = new Set(['backlit']);
 /** Trails of two places (the eyes, the hands): seconds between two of 16 points. `grid`: at steady moments, for things that are born there. */
-export const TRAIL: Record<string, { dt: number; grid?: boolean }> = { eyetrails: { dt: 0.035 }, handlight: { dt: 0.06 }, handsparks: { dt: 0.075, grid: true } };
+export const TRAIL: Record<string, { dt: number; grid?: boolean }> = { eyetrails: { dt: 0.035 }, handlight: { dt: 0.06 }, handsparks: { dt: 0.075, grid: true }, handorbs: { dt: 0.06 } };
 
 /** Stretches in which a thing was seen, each a flat list of seven numbers a moment: time, middle, width, height, turn, and how much it shows (it fades at the edges of a gap). */
 export type Stretch = number[];
