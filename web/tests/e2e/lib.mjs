@@ -130,7 +130,7 @@ export const open = async (env, { path: at = '', editor = true, before, ctx: sam
   await page.evaluate(() => (window.epic?.player ?? window.player).ready);
   const boot = Date.now() - t0;
   if (editor) await page.evaluate(() => window.epic?.set({ view: 'editor' }));
-  await page.evaluate(() => { globalThis.T = tools(); function tools() {
+  const kit = () => page.evaluate(() => { globalThis.T = tools(); function tools() {
     const E = window.epic, P = E.player;
     const file = async (n) => { const r = await fetch(`/__media/${n}`); if (!r.ok) throw new Error(`no test file ${n}: run tests/e2e/make-media.sh`); const b = await r.blob(); return new File([b], n, { type: b.type === 'application/octet-stream' ? '' : b.type }); };
     const flush = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0))));
@@ -151,10 +151,11 @@ export const open = async (env, { path: at = '', editor = true, before, ctx: sam
       freq: (x, a, n, lo, hi, step = 2, rate = 48000) => { let best = 0, f = 0; for (let q = lo; q <= hi; q += step) { let c = 0, s = 0; for (let i = 0; i < n; i++) { const w = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / n), p = (2 * Math.PI * q * i) / rate; c += x[a + i] * Math.cos(p) * w; s += x[a + i] * Math.sin(p) * w; } const m = c * c + s * s; if (m > best) { best = m; f = q; } } return f; },
     };
   } });
+  await kit();
   const engine = () => page.workers()[0];
   return {
     page, cdp, errors, outside, boot, front, d, env,
-    ev: (f, ...a) => page.evaluate(f, ...a),
+    ev: (f, ...a) => page.evaluate(f, ...a).catch(async (e) => { if (!/T is not defined/.test(e.message)) throw e; await kit(); return page.evaluate(f, ...a); }), // the kit goes with a reload
     /** Counters and WebGL state inside the first engine worker. */
     probe: async (n = 0) => { const w = page.workers()[n]; return w ? w.evaluate(() => { const e = []; const g = globalThis.__gl; for (let i = 0; g && i < 8; i++) { const x = g.getError(); if (!x) break; e.push(x); } return { ...globalThis.__count, heldMB: Math.round(globalThis.__heldMB?.() ?? 0), glErrors: e, lost: g?.isContextLost() ?? null }; }) : null; },
     worker: engine,

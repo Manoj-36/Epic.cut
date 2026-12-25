@@ -12,7 +12,7 @@ export const useOfflineReady = () => useSyncExternalStore(sub, () => ready);
 export const useInstall = () => useSyncExternalStore(sub, () => ask);
 export const install = async () => { const a = ask; ask = null; tell(); await a?.prompt(); };
 export const installed = () => matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
-export const isApple = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+export { isApple } from './apple.ts';
 
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ask = e as typeof ask; tell(); });
 addEventListener('appinstalled', () => { ask = null; tell(); });

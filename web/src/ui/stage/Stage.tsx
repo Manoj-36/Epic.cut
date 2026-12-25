@@ -1,6 +1,6 @@
 // The preview: the engine's canvas fitted to the project's shape, and the handles on top.
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { findClip } from '../../core/model.ts';
+import { findClip, fmtTime } from '../../core/model.ts';
 import { Icon } from '../icons.tsx';
 import { isPhone } from '../phone.ts';
 import { editClip, player, set, settle, useStore } from '../store.ts';
@@ -10,6 +10,7 @@ import { StageView } from './view.ts';
 import { FramingStage } from './Framing.tsx';
 import { Marks } from '../track/Marks.tsx';
 import { findMissing, useShelf } from '../home/storage.ts';
+import { useKept } from '../media/pick.ts';
 import { Btn } from '../kit.tsx';
 import './stage.css';
 
@@ -23,10 +24,11 @@ const Inline = ({ id, close }: { id: string; close: () => void }) => {
   return <div className="st-inline"><textarea ref={ref} rows={2} value={text} aria-label="Text" onChange={(e) => { const v = e.target.value; editClip(id, (c) => { c.text!.text = v; }, 'type'); }} onBlur={close} onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Escape' || (e.key === 'Enter' && (e.metaKey || e.ctrlKey))) close(); }} /><button type="button" aria-label="Done" onPointerDown={(e) => { e.preventDefault(); close(); }}><Icon n="check" s={20} /></button></div>;
 };
 
-/** A project whose files are no longer kept here. Says what is lost, which is only the copy, and leads straight to the picker. */
+/** A project whose files are no longer kept here. Says which, shows them where a small picture is left, and leads straight to the picker. */
 const Gone = () => {
-  const n = useShelf((s) => s.missing.length), name = useShelf((s) => s.missing[0]?.name ?? ''), opening = useShelf((s) => s.opening); if (!n || opening) return null;
-  return <div className="st-gone" role="alert"><b>{n > 1 ? `Epic Cut's copies of ${n} files are gone` : "Epic Cut's copy of this file is gone"}</b><p>{n > 1 ? 'The originals' : 'The original'} should still be {isPhone() ? 'in your Photos' : 'where you took it from'}, and all your edits are here. Choose {n > 1 ? 'them' : name && name.length < 28 ? `"${name}"` : 'it'} again to go on.</p><Btn kind="primary" icon="media" onClick={() => void findMissing()}>Choose again</Btn></div>;
+  const l = useShelf((s) => s.missing), opening = useShelf((s) => s.opening), pics = useKept(l.slice(0, 4).map((a) => a.id)), n = l.length; if (!n || opening) return null; const [some, these] = n > 1 ? [`${n} clips are`, 'them'] : ['This clip is', 'it'];
+  return <div className="st-gone" role="alert"><div className="st-lost" aria-hidden="true">{l.slice(0, 4).map((a, i) => <span key={a.id}>{pics[i] ? <img src={pics[i]!} alt="" /> : <Icon n={a.kind === 'audio' ? 'audio' : 'media'} s={20} />}{a.kind !== 'image' && <b>{fmtTime(a.duration)}</b>}</span>)}{n > 4 && <span>+{n - 4}</span>}</div>
+    <b>{some} not kept in Epic Cut any more</b><p>{isPhone() ? 'Look in your Photos' : 'Look where you took it from'} and choose {these} again. {n > 1 ? 'One is enough to go on with that one. ' : ''}Your edits are all here.</p><Btn kind="primary" icon="media" onClick={() => void findMissing()}>Choose again</Btn></div>;
 };
 
 /** A slow phone may need a while for the first picture. A black screen without a word looks broken. */

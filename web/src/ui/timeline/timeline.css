@@ -51,4 +51,4 @@
 .tbar-ways .menu-open { width: 34px; min-width: 34px; height: 32px; } .tbar-ways .menu-list { min-width: 300px; } .tbar-ways [aria-current=true] small { color: var(--hot-2); }
 .tbar { position: relative; z-index: 5; } .time:has(.tbar .menu-list), .tbar:has(.menu-list) { overflow: visible; } .tbar:has(.menu-list) { z-index: 8; } .desk .time:has(.tbar .menu-list) .dock-add { clip-path: inset(0 8px 0 0); }
 /* The plus stands at the end of the clip row and stays there while the clips run past under it. */
-.tl-plus { position: absolute; top: 0; right: 0; width: 50px; height: 44px; margin-right: -6px; padding-right: 4px; z-index: 3; } .tl-plus::before { inset: 0 -8px 0 4px; } .tl-plus[hidden] { display: none; } .desk .tl-plus { width: 54px; }
+.tl-plus { position: absolute; top: 0; right: 8px; width: 44px; height: 44px; z-index: 3; } .tl-plus::before { inset: 4px; } .tl-plus[hidden] { display: none; }

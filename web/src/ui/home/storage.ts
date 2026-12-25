@@ -4,14 +4,19 @@
 // are kept as an ArrayBuffer, and files, as a second way, as ArrayBuffers of a few megabytes each.
 import { useSyncExternalStore } from 'react';
 import { type Asset, type Clip, type Extra, type Origin, type Project, RATIOS, newClip, newProject, projectDuration, uid } from '../../core/model.ts';
-import { type Sound, addAssets, get, importFiles, listen, load, takeIn, onAsset, onExtra, onProject, player, select, set, subscribe, toast } from '../store.ts';
+import { type Sound, addAssets, get, importFiles, listen, load, takeIn, onAsset, onExtra, onProject, onTheWay, player, select, set, subscribe, toast } from '../store.ts';
 import { isPhone } from '../phone.ts';
 import { fontId, ownFont } from '../../engine/fonts.ts';
+import { fitOf, pairUp } from './match.ts';
+import { long } from './rows.ts';
 import { erase, keys, openDb, read, readAll, write } from './db.ts';
+import { type FileRecord, area, cacheSweep, cameFrom, copyIn, disk, dropCopy, further, idOf, isFull, isKept, isWhole, leaveIn, listDir, ownerOf, readBack, root, strayOf, worth } from './keep.ts';
+import { bringLists, mirror, mirrorNow, noteLost, noteVisit } from './mirror.ts';
+import { isApple } from './apple.ts';
+export { type Place, cameFrom } from './keep.ts';
 
 /** What Home shows of a project without opening it. */
 export interface Card { id: string; name: string; created: number; modified: number; duration: number; width: number; height: number; clips: number; bytes: number; cover: Blob | null; assets: string[]; deleted?: number; from?: Origin }
-interface FileRecord { id: string; name: string; type: string; size: number; where: 'opfs' | 'db' | 'folder' /* read where it lies, in a folder the person opened */; parts?: number /* kept in the database in so many pieces */; idle?: number /* since when no project uses it */ }
 export interface Shelf {
   ready: boolean;
   /** 'device': kept between visits. 'memory': gone when the tab closes. */
@@ -19,7 +24,7 @@ export interface Shelf {
   cards: Card[];
   usage: number; quota: number;
   saved: 'yes' | 'saving' | 'no';
-  copying: { name: string; at: number } | null;
+  copying: { id: string; name: string; size: number; at: number } | null;
   /** Assets of the open project whose file is not on this device. */
   missing: Asset[];
   opening: string | null;
@@ -38,50 +43,9 @@ const mb = (n: number) => (n >= 1e9 ? `${(n / 1e9).toFixed(1)} GB` : n >= 1e6 ? 
 export const sizeText = mb;
 
 // ---- files ----
-let filesOk = false; // private file system available
-let copier: Worker | null = null, jobs = 0;
-const open = new Map<number, { ok: () => void; no: (e: Error) => void; at?: (v: number) => void }>();
 const failed: typeof queue = []; // tried again once there is more room
-const disk = (path: string, blob: Blob | null, at?: (v: number) => void) => new Promise<void>((ok, no) => {
-  if (!copier) {
-    copier = new Worker(new URL('../../engine/files.worker.ts', import.meta.url), { type: 'module' });
-    copier.onmessage = (e: MessageEvent<{ id: number; ok?: boolean; at?: number; name?: string; message?: string }>) => { const m = e.data, j = open.get(m.id); if (m.at !== undefined) { j?.at?.(m.at); return; } open.delete(m.id); if (m.ok) j?.ok(); else { const x = new Error(m.message); x.name = m.name ?? 'Error'; j?.no(x); } };
-    copier.onerror = () => { for (const j of open.values()) j.no(new Error('The copy stopped.')); open.clear(); copier = null; };
-  }
-  const id = ++jobs; open.set(id, { ok, no, at }); copier.postMessage({ id, path, blob });
-});
-const root = () => navigator.storage.getDirectory();
-const dir = async (name: string) => { try { return await (await root()).getDirectoryHandle(name); } catch { return null; } };
-const listDir = async (name: string) => { const d = await dir(name), out: { name: string; size: number; at: number }[] = []; if (d) for await (const [n, h] of (d as unknown as { entries(): AsyncIterable<[string, FileSystemHandle]> }).entries()) if (h.kind === 'file') { const f = await (h as FileSystemFileHandle).getFile(); out.push({ name: n, size: f.size, at: f.lastModified }); }; return out; };
-
-// The second way: pieces in the database. Only one is in the page's memory at a time. Read back, they may all be, so there is a limit.
-const PIECE = 4 * 2 ** 20, MOST = 300e6;
-const inPieces = async (id: string, b: Blob, at: (v: number) => void) => {
-  if (b.size > MOST) throw new Error('Too large for the second way.');
-  const n = Math.max(1, Math.ceil(b.size / PIECE));
-  try { for (let i = 0; i < n; i++) { await write('blobs', `${id}/${i}`, await b.slice(i * PIECE, (i + 1) * PIECE).arrayBuffer()); at((i + 1) / n); } } catch (e) { await dropPieces(id, n).catch(() => {}); throw e; }
-  return n;
-};
-const dropPieces = async (id: string, n = 0) => { await erase('blobs', id); for (let i = 0; i < n; i++) await erase('blobs', `${id}/${i}`); };
-const fromDb = async (r: FileRecord): Promise<Blob | null> => {
-  if (!r.parts) return (await read<Blob>('blobs', r.id)) ?? null; // as older versions kept it
-  const l: Blob[] = []; for (let i = 0; i < r.parts; i++) { const x = await read<ArrayBuffer>('blobs', `${r.id}/${i}`); if (!x) return null; l.push(new Blob([x])); }
-  return new Blob(l, { type: r.type });
-};
-const inPlace = async (r: FileRecord) => { if (r.where === 'folder') return !!(await read('blobs', r.id)); if (r.where === 'db') return r.parts ? !!(await read('blobs', `${r.id}/${r.parts - 1}`)) : (await read<Blob>('blobs', r.id))?.size === r.size; return (await stored(r.id).catch(() => null))?.size === r.size; };
-const isFull = (e: unknown) => (e as Error).name === 'QuotaExceededError';
 const TAB = 'This may be a private tab. To keep your work, open Epic Cut in an ordinary tab, or save a backup before you close this one.';
 let saidLoose = false; // said once, not for every file
-
-/** Files from a folder the person opened (Podcast). Hours of video are not copied: the browser remembers where they lie. Null when it cannot. */
-export const cameFrom = new WeakMap<Blob, Place | null>();
-export interface Place { dir: FileSystemDirectoryHandle; file: FileSystemFileHandle }
-type Asks = FileSystemHandle & { queryPermission?(o: object): Promise<string>; requestPermission?(o: object): Promise<string> };
-/** Reads a file in its folder. After a restart the browser asks the person once whether the page may look into the folder again; without a tap it may not ask. */
-const inFolder = async (id: string): Promise<File | null> => { const at = await read<Place>('blobs', id); if (!at) return null; const d = at.dir as Asks, may = { mode: 'read' }; if (d.queryPermission && (await d.queryPermission(may)) !== 'granted' && (await d.requestPermission!(may)) !== 'granted') throw new Error('Not allowed to read the folder.'); return at.file.getFile(); };
-
-/** A recording made here lies in the browser's own space and goes with its project. A file in a folder of the person is never touched. */
-const dropOwn = async (id: string) => { try { const at = await read<Place>('blobs', id); if (at && (await (await root()).resolve(at.file))) await at.dir.removeEntry(at.file.name); } catch { /* gone already */ } };
 
 const queue: { a: { id: string; name: string }; b: Blob }[] = [];
 let copying = false;
@@ -92,15 +56,11 @@ const keepNext = async () => {
     const { a, b } = queue.shift()!;
     try {
       // On the list is not enough: the copy itself may be gone while its entry stayed.
-      const r = await read<FileRecord>('files', a.id); if (r && r.size === b.size && (await inPlace(r))) continue;
+      const r = await read<FileRecord>('files', a.id); if (r && r.size === b.size && (await isWhole(r))) continue;
       const from = cameFrom.get(b);
       if (from === null) { put({ loose: [...new Set([...shelf.loose, a.id])] }); continue; }
-      if (from) { await write('blobs', a.id, from); await write('files', a.id, { id: a.id, name: a.name, type: b.type, size: b.size, where: 'folder' } satisfies FileRecord); continue; }
-      const at = (v: number) => put({ copying: { name: a.name, at: v } }); at(0);
-      let parts: number | undefined;
-      try { if (!filesOk) throw new Error('No private files here.'); await disk(`media/${a.id}`, b, at); if (!(await same(b, await stored(a.id)))) throw new Error('The copy cannot be read back.'); }
-      catch (e) { if (isFull(e)) throw e; if (filesOk) await disk(`media/${a.id}`, null).catch(() => {}); parts = await inPieces(a.id, b, at); }
-      await write('files', a.id, { id: a.id, name: a.name, type: b.type, size: b.size, where: parts ? 'db' : 'opfs', parts } satisfies FileRecord);
+      if (from) { await write('files', a.id, await leaveIn(a, b, from)); mirror(); continue; }
+      const now = await copyIn(a, b, (v) => put({ copying: { id: a.id, name: a.name, size: b.size, at: v } })); await write('files', a.id, now); if (r) await dropCopy(r, now).catch(() => {}); mirror();
       if (shelf.loose.includes(a.id)) put({ loose: shelf.loose.filter((x) => x !== a.id) });
     } catch (e) {
       // Some browsers give a full disk another name, so the room that is left counts too.
@@ -116,29 +76,24 @@ const keepNext = async () => {
 };
 
 const nap = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
-const stored = async (id: string) => (await (await (await root()).getDirectoryHandle('media')).getFileHandle(id)).getFile();
-/** The same size, beginning and end: enough to know that a copy was written and can be read. */
-const same = async (a: Blob, b: Blob) => { if (a.size !== b.size) return false; for (const at of [0, Math.max(0, a.size - 4096)]) { const [x, y] = await Promise.all([a, b].map(async (f) => new Uint8Array(await f.slice(at, at + 4096).arrayBuffer()))); if (x.some((v, i) => v !== y[i])) return false; } return true; };
-/** Files that are here but could not be read this time. Phones refuse now and then, right after waking up for example. */
+/** Files that are here but could not be read this time. */
 const shy = new Set<string>();
+/** What the last try to read a file said, for the list in About and licences. */
+const whys = new Map<string, string>();
 const fileOf = async (id: string, was?: { name: string; size: number }): Promise<Blob | null> => {
   const held = player.blobs.get(id);
   if (held) return held;
-  shy.delete(id);
-  for (let n = 0; n < 3; n++) {
+  shy.delete(id); whys.delete(id); let why = '', shut = false, r: FileRecord | undefined;
+  for (let n = 0; n < 4; n++) {
     if (n) await nap(250 * n);
     try {
-      const r = await read<FileRecord>('files', id);
-      if (r?.where === 'folder') { const f = await inFolder(id); return f && f.size === r.size ? f : null; }
-      if (r?.where === 'db') { const b = await fromDb(r); return b && b.size === r.size ? new File([b], r.name, { type: r.type }) : null; }
-      // A copy whose entry in the list was never written, because the page was closed at that moment, counts too.
-      if (!r && (!was || !filesOk)) return null;
-      const f = await stored(id), size = r?.size ?? was!.size; if (f.size !== size) return null;
-      if (!r) await write('files', id, { id, name: was!.name, type: '', size, where: 'opfs' } satisfies FileRecord);
-      return new File([f], r?.name ?? was!.name, { type: r?.type ?? '' });
-    } catch (e) { if ((e as Error).name === 'NotFoundError') return null; }
+      r = await read<FileRecord>('files', id); shut = false;
+      if (!r) { const path = was && (await strayOf(id, was.size)); if (!path) { why = 'never kept'; break; } r = { id, name: was!.name, type: '', size: was!.size, where: 'opfs', path }; await write('files', id, r); }
+      const got = await readBack(r); if (got.file) { if (got.hurt) { queue.push({ a: { id, name: r.name }, b: got.file }); void keepNext(); } return got.file; }
+      why = got.why; shut = got.refused; if (!shut) break;
+    } catch (e) { shut = true; why = `list: ${(e as Error).name}`; }
   }
-  shy.add(id); return null;
+  whys.set(id, why); if (shut) shy.add(id); noteLost({ name: r?.name ?? was?.name ?? id, why, kept: r?.at }); return null;
 };
 
 const measure = async () => { try { const e = await navigator.storage.estimate(); put({ usage: e.usage ?? 0, quota: e.quota ?? 0 }); } catch { /* not told */ } };
@@ -166,7 +121,7 @@ export const flush = () => {
   put({ cards: [card, ...shelf.cards.filter((c) => c.id !== p.id)] });
   if (shelf.mode !== 'device') { memory.set(p.id, p); put({ saved: 'yes' }); return writing; }
   writing = writing.then(async () => {
-    try { await write('projects', p.id, p); await writeCard(card); saidUnsaved = false; if (!dirty) put({ saved: 'yes' }); }
+    try { await write('projects', p.id, p); await writeCard(card); saidUnsaved = false; if (!dirty) put({ saved: 'yes' }); mirror(); }
     catch (e) { put({ saved: 'no' }); if (!saidUnsaved) { saidUnsaved = true; toast(isFull(e) ? 'This device is out of space, so the last changes are not saved.' : `The last changes could not be saved. ${TAB}`, { bad: true }); } dirty ??= p; timer = window.setTimeout(flush, 5000); }
   });
   return writing;
@@ -178,7 +133,7 @@ const changed = (p: Project) => { dirty = p; if (shelf.saved !== 'saving') put({
 
 const saveCover = async () => {
   const p = get().project, card = shelf.cards.find((c) => c.id === p.id);
-  if (!card || !projectDuration(p)) return;
+  if (!card || !projectDuration(p) || (card.cover && shelf.missing.length)) return; // without its files the picture would be black
   try {
     const cover = await player.remote.call<Blob>('cover'), now = shelf.cards.find((c) => c.id === p.id);
     if (!now || get().project.id !== p.id) return;
@@ -245,12 +200,13 @@ const shapeLike = (v: Asset) => { const r = RATIOS.reduce((x, y) => (Math.abs(Ma
 
 /** Every video, photo and sound that some project on this device uses and whose file is here, the last used project first. */
 export interface Known { a: Asset; bytes: number }
-export const knownFiles = async (): Promise<Known[]> => {
-  const have = new Map((await readAll<FileRecord>('files').catch(() => [])).map((r) => [r.id, r])), out = new Map<string, Known>(), now = get().project;
+/** `gone`: what projects use and this device has no copy of any more. */
+export const knownFiles = async (): Promise<{ here: Known[]; gone: Asset[] }> => {
+  const have = new Map((await readAll<FileRecord>('files').catch(() => [])).map((r) => [r.id, r])), out = new Map<string, Known>(), gone = new Map<string, Asset>(), now = get().project;
   for (const id of [now.id, ...shelf.cards.filter((c) => !c.deleted && c.id !== now.id).sort((x, y) => y.modified - x.modified).map((c) => c.id)]) {
-    const p = id === now.id ? now : await projectOf(id).catch(() => undefined); if (p) for (const a of [...(p.assets ?? [])].reverse()) if (!a.builtin && !out.has(a.id) && (have.has(a.id) || player.blobs.has(a.id)) && have.get(a.id)?.where !== 'folder') out.set(a.id, { a, bytes: a.size });
+    const p = id === now.id ? now : await projectOf(id).catch(() => undefined); if (p) for (const a of [...(p.assets ?? [])].reverse()) if (!a.builtin && !out.has(a.id) && !gone.has(a.id) && have.get(a.id)?.where !== 'folder') { const r = have.get(a.id); if (player.blobs.has(a.id) || (r && (await isKept(r)))) out.set(a.id, { a, bytes: a.size }); else gone.set(a.id, a); }
   }
-  return [...out.values()];
+  return { here: [...out.values()], gone: [...gone.values()] };
 };
 export const fileFor = (a: Asset) => fileOf(a.id, a);
 /** A new project with files that were already looked at. `fresh` ones are copied to this device, the others are here. */
@@ -302,30 +258,28 @@ const retry = async () => {
   put({ missing: left }); toast(left.length ? 'Still not readable. Close this page and open it again.' : 'All files are back.', { bad: !!left.length }); if (!left.length) mend();
 };
 /** What a file is, without taking it into the project. */
-const lookAt = async (f: File): Promise<Asset | null> => { const id = uid('q'); try { return await player.importFile(id, f, f.name); } catch { return null; } finally { await player.forget(id).catch(() => {}); } };
-/**
- * Lets the person choose files again whose copy here is gone. A phone hands a video out under another name and size than
- * last time, so kind, length and shape count where those do not fit. All edits stay.
- */
+const lookAt = async (f: File): Promise<Asset | string> => { const id = uid('q'); try { return await player.importFile(id, f, f.name); } catch (e) { return (e as Error).message; } finally { await player.forget(id).catch(() => {}); } };
+const told = (a: Asset) => (a.kind === 'image' ? 'a photo' : `a ${a.kind === 'audio' ? 'sound' : 'video'} of ${long(a.duration)}`), list = (l: string[]) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}` : l[0] ?? '');
+/** Puts a file in the place of a missing one, with everything that was done to it. */
+const standIn = async (a: Asset, f: File, b: Asset | null) => {
+  const now: Asset = b ? { ...b, id: a.id, name: a.name } : a; await player.restore(now, f);
+  if (b) { const swap = (p: Project): Project => ({ ...p, assets: p.assets.map((x) => (x.id === a.id ? now : x)) }); set({ project: swap(get().project), past: get().past.map(swap), future: get().future.map(swap) }); changed(get().project); }
+  queue.push({ a: now, b: f }); void keepNext(); listen(now); put({ missing: shelf.missing.filter((x) => x.id !== a.id) }); if (!shelf.missing.length) mend();
+};
+/** Lets the person choose files again whose copy here is gone. One of them is enough to go on with that one. All edits stay. */
 export const findMissing = async () => {
-  const files = await pickFiles(shelf.missing.some((a) => a.kind === 'audio') ? MEDIA : 'video/*,image/*'), left: Asset[] = [];
-  if (!files.length) return;
-  const seen = new Map<File, Asset | null>(), look = async (f: File) => { if (!seen.has(f)) seen.set(f, await lookAt(f)); return seen.get(f)!; };
-  const like = (a: Asset, b: Asset) => a.kind === b.kind && Math.abs(a.duration - b.duration) < 0.15 && (a.kind === 'audio' || Math.abs(Math.log((a.width / a.height) * (b.height / b.width))) < 0.03);
-  for (const a of shelf.missing) {
-    let f = files.find((x) => x.name === a.name && x.size === a.size) ?? files.find((x) => x.size === a.size), now: Asset = a;
-    if (!f) for (const x of files) { const b = await look(x); if (b && like(a, b)) { f = x; now = { ...b, id: a.id, name: a.name }; break; } }
-    if (!f) { left.push(a); continue; }
-    try {
-      await player.restore(now, f);
-      if (now !== a) { const swap = (p: Project): Project => ({ ...p, assets: p.assets.map((x) => (x.id === a.id ? now : x)) }); set({ project: swap(get().project), past: get().past.map(swap), future: get().future.map(swap) }); changed(get().project); }
-      queue.push({ a, b: f }); void keepNext(); listen(now);
-    } catch { left.push(a); player.blobs.delete(a.id); }
-  }
-  put({ missing: left });
-  const one = left[0], n = one && Math.round(one.duration);
-  toast(!one ? 'Your files are back, with all edits.' : left.length > 1 ? `${left.length} files are still missing.` : `That is another file. Choose ${one.kind === 'image' ? `the picture "${one.name}"` : `"${one.name}", which is ${n < 90 ? `${n} s` : `${Math.round(n / 60)} min`} long`}.`, { bad: !!left.length });
-  if (!left.length) mend();
+  const files = await pickFiles(shelf.missing.some((a) => a.kind === 'audio') ? MEDIA : 'video/*,image/*'); if (!files.length) return;
+  const way = onTheWay(files), got: { f: File; b: Asset | null; why?: string }[] = [];
+  try {
+    for (const [i, f] of files.entries()) { const b = shelf.missing.some((a) => fitOf(a, f, null) !== null) ? null : await lookAt(f); got.push(typeof b === 'string' ? { f, b: null, why: b } : { f, b }); if (i < files.length - 1) way.step(i); }
+    const before = shelf.missing.length, pairs = pairUp(shelf.missing, got); for (const [a, x] of pairs) try { await standIn(a, x.f, x.b); } catch (e) { x.b = null; toast((e as Error).message, { bad: true }); player.blobs.delete(a.id); }
+    const left = shelf.missing, back = before - left.length, spare = got.filter((x) => ![...pairs.values()].some((q) => q.f === x.f)), odd = spare[0]; if (!left.length) { toast('Your clips are back, with all edits.'); return; }
+    const need = `Still missing: ${list(left.slice(0, 3).map(told))}${left.length > 3 ? ` and ${left.length - 3} more` : ''}.`;
+    if (back) { toast(`${back === 1 ? 'One clip is' : `${back} clips are`} back. ${need}`, { action: { label: 'Choose', run: () => void findMissing() } }); return; }
+    if (odd?.why) { toast(odd.why, { bad: true }); return; }
+    const one = odd?.b && left.filter((a) => a.kind === odd.b!.kind), may = one?.length === 1 ? one[0] : null; // somebody who trimmed the original in Photos means it all the same
+    toast(`${odd?.b ? `You chose ${told(odd.b)}. ` : ''}${need}`, { bad: true, action: may ? { label: 'Use it anyway', run: () => void standIn(may, odd.f, odd.b).catch((e: Error) => toast(e.message, { bad: true })) } : { label: 'Choose', run: () => void findMissing() } });
+  } finally { way.end(); }
 };
 /** An outline that is gone can be worked out again from the points it was made with. */
 const mend = () => {
@@ -381,7 +335,7 @@ export const purge = async (id: string) => {
   if (get().project.id === id) { await player.clear(); set({ project: newProject(), past: [], future: [], sel: [], sound: {} }); }
   if (shelf.mode !== 'device') return;
   await erase('projects', id); await erase('cards', id);
-  await sweep(own);
+  await sweep(own); mirror();
   void measure();
 };
 
@@ -403,13 +357,14 @@ const sweep = async (sure: Set<string> | 'all' = new Set()) => {
   for (const r of files) {
     if (used.has(r.id)) { if (r.idle) await write('files', r.id, { ...r, idle: undefined }); continue; }
     if (sure !== 'all' && !sure.has(r.id) && now - (r.idle ?? now) < DAY) { if (!r.idle) await write('files', r.id, { ...r, idle: now }); continue; }
-    freed += r.size; await erase('files', r.id); await erase('sounds', r.id); if (r.where === 'folder') await dropOwn(r.id); if (r.where !== 'opfs') await dropPieces(r.id, r.parts); else await disk(`media/${r.id}`, null).catch(() => {});
+    freed += r.size; await erase('files', r.id); await erase('sounds', r.id); await erase('blobs', `pic-${r.id}`); await dropCopy(r);
   }
-  const known = new Set(files.map((r) => r.id));
-  if (!copying) for (const k of await keys('blobs').catch(() => [])) { const id = k.split('/')[0]; if (!known.has(id) && !used.has(id)) await erase('blobs', k); } // the same, in pieces
-  if (filesOk && !copying) {
+  const known = new Set(files.map((r) => r.id)), paths = new Map(files.filter((r) => r.where === 'opfs').map((r) => [r.id, r.path ?? r.id]));
+  if (!copying) for (const k of await keys('blobs').catch(() => [])) { const id = ownerOf(k); if (id !== 'cut-held' && !known.has(id) && !used.has(id)) await erase('blobs', k); } // the same, in pieces
+  if (!copying) await cacheSweep(new Set([...known, ...used]));
+  if (area.ok && !copying) {
     const old = sure === 'all' ? 6e5 : DAY;
-    for (const f of await listDir('media')) if (!known.has(f.name) && !used.has(f.name) && now - f.at > old) { freed += f.size; await disk(`media/${f.name}`, null).catch(() => {}); } // left by a copy that was cut short
+    for (const f of await listDir('media')) if (now - f.at > old && f.name !== paths.get(idOf(f.name)) && (known.has(idOf(f.name)) || !used.has(idOf(f.name)))) { freed += f.size; await disk(`media/${f.name}`, null).catch(() => {}); } // left by a copy that was cut short
     for (const f of await listDir('light')) if (!used.has(f.name.replace(/\.2\.mp4$/, ''))) { freed += f.size; await disk(`light/${f.name}`, null).catch(() => {}); }
   }
   return freed;
@@ -419,7 +374,7 @@ const sweep = async (sure: Set<string> | 'all' = new Set()) => {
 export const freeSpace = async () => {
   if (shelf.mode !== 'device') return 0;
   let freed = await sweep('all');
-  if (filesOk) {
+  if (area.ok) {
     const open = new Set(player.light.keys());
     for (const f of await listDir('light')) if (!open.has(f.name.replace(/\.2\.mp4$/, ''))) { freed += f.size; await disk(`light/${f.name}`, null).catch(() => {}); }
     if (!get().exportOpen) for (const f of await listDir('exports')) { freed += f.size; await disk(`exports/${f.name}`, null).catch(() => {}); }
@@ -495,11 +450,13 @@ export const startStorage = () => (started ??= start());
 const start = async () => {
   try {
     await openDb();
-    try { await (await root()).getDirectoryHandle('media', { create: true }); filesOk = true; } catch { filesOk = false; }
+    try { await (await root()).getDirectoryHandle('media', { create: true }); area.ok = true; } catch { area.ok = false; }
     // Some private tabs open the database and then refuse every word in it. Better to know before any work is done.
     try { await write('blobs', '~try', 'x'); await erase('blobs', '~try'); shelf = { ...shelf, mode: 'device' }; } catch (e) { if (isFull(e)) shelf = { ...shelf, mode: 'device' }; }
   } catch { put({ ready: true, mode: 'memory' }); hook(); return; }
   if (shelf.mode === 'device') set({ stored: true });
+  const back = shelf.mode === 'device' ? await bringLists().catch(() => 0) : 0; if (back) toast(back > 1 ? `${back} projects are back. The browser had emptied its list.` : 'Your project is back. The browser had emptied its list.');
+  void noteVisit().catch(() => {});
   void navigator.storage?.persist?.().catch(() => false);
   hook();
   const cards = await readCards().catch(() => [] as Card[]);
@@ -509,7 +466,12 @@ const start = async () => {
   else if (last && get().view === 'home' && cards.some((c) => c.id === last && !c.deleted)) await openProject(last).catch(() => put({ opening: null }));
   put({ ready: true });
   void measure();
-  if (shelf.mode === 'device') setTimeout(() => { void (async () => { for (const c of shelf.cards.filter((x) => x.deleted && Date.now() - x.deleted > (x.clips ? KEPT_DAYS * DAY : 15000))) await purge(c.id); if (filesOk) for (const f of await listDir('exports')) await disk(`exports/${f.name}`, null).catch(() => {}); await sweep(); await measure(); })().catch(() => {}); }, 6000);
+  if (shelf.mode === 'device') setTimeout(() => { void (async () => { for (const c of shelf.cards.filter((x) => x.deleted && Date.now() - x.deleted > (x.clips ? KEPT_DAYS * DAY : 15000))) await purge(c.id); if (area.ok) for (const f of await listDir('exports')) await disk(`exports/${f.name}`, null).catch(() => {}); await sweep(); await measure(); await protect(); await mirrorNow(); })().catch(() => {}); }, 6000);
+};
+/** Files kept by an older version have one copy. Where a second one is worth having they get it, one after the other, while nothing plays. */
+const protect = async () => {
+  if (!isApple()) return; const live = new Set(shelf.cards.filter((c) => !c.deleted).flatMap((c) => c.assets));
+  for (const r of await readAll<FileRecord>('files')) { if (((r.twin || !worth.database) && (r.cached || !worth.cache)) || r.where === 'folder' || !live.has(r.id)) continue; while (player.playing || copying || document.hidden) await nap(1500); const got = await readBack(r); if (!got.file || copying || (await read<FileRecord>('files', r.id))?.at !== r.at) continue; copying = true; try { if (await further(r, got.file)) await write('files', r.id, r); } catch { return; } finally { copying = false; } }
 };
 const hook = () => {
   onProject.add(changed);
@@ -523,7 +485,7 @@ const hook = () => {
   });
   // Phones may close a hidden tab without warning, so everything is written the moment it is left.
   // Leaving in the middle of opening is not a crash: the next visit goes on with the same project.
-  const left = () => { local.set(TRY, null); void flush(); };
+  const left = () => { local.set(TRY, null); void flush().then(mirrorNow); };
   document.addEventListener('visibilitychange', () => { if (document.hidden) left(); else if (shelf.opening && local.get(OPEN) === shelf.opening) local.set(TRY, shelf.opening); });
   addEventListener('pagehide', left);
   setInterval(() => { if (get().view === 'editor' && !player.playing && shelf.cards.find((c) => c.id === get().project.id)?.cover === null) void saveCover(); }, 8000);

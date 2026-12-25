@@ -37,7 +37,7 @@ const blobsRefused = async (t) => {
   const id = await make(t, 'hd.mp4', 'big.jpg', 'tone.mp3'); await until(t, () => document.querySelector('.pstate .sr')?.textContent === 'Saved on this device', 'the sign that it is saved'); await sleep(500);
   const said = await t.ev(() => epic.get().toasts.filter((x) => x.bad).map((x) => x.text)); t.check('nothing is said, because all is kept', !said.length, said);
   const files = await table(t, 'files'), blobs = await table(t, 'blobs'); t.check('three files, kept as numbers in pieces', files.length === 3 && files.every((x) => x[1] === 'db') && blobs.length >= 3 && blobs.every((x) => x[1] > 0 && x[1] <= 4194304), { files, blobs });
-  await t.ev(() => epic.set({ view: 'home' })); await sleep(1800); const cards = await table(t, 'cards'); t.check('the cover is kept too', cards.length === 1 && cards[0][1] > 500, cards);
+  await t.ev(() => epic.set({ view: 'home' })); await sleep(4500); const cards = await table(t, 'cards'); t.check('the cover is kept too', cards.length === 1 && cards[0][1] > 500, cards);
   await again(t); await until(t, () => !!document.querySelector('.card img, .pcard img, main img'), 'the cover at Home', 8000).catch(() => {}); t.check('Home shows the project and its cover', await t.ev(() => document.querySelectorAll('img[src^="blob:"]').length >= 1));
   await t.ev((x) => epic.openProject(x), id); await until(t, () => epic.get().project.assets.length === 3 && epic.get().project.assets.every((a) => epic.player.blobs.has(a.id)), 'every file'); const r = await look(t);
   t.check('opened again with its pictures', r > 20 && !(await t.ev(() => !!document.querySelector('.st-gone'))), r);

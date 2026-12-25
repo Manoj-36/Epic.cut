@@ -44,7 +44,7 @@ export const Turning = ({ at, live, num, s = 104 }: { at: number | null; live?: 
 /** Mark, line and count together, for the box and for windows that show their own work. */
 export const WorkFace = ({ say, at, live, note }: { say: string; at: number | null; live?: () => number; note?: string }) => {
   const num = useRef<HTMLElement>(null);
-  return <div className="wk-face" role="status"><Turning at={at} live={live} num={num} /><p>{say} <b ref={num} aria-hidden="true">0%</b></p>{note && <small>{note}</small>}</div>;
+  return <div className="wk-face" role="status"><Turning at={at} live={live} num={num} /><p>{say} <b ref={num} aria-hidden="true" hidden={at === null && !live}>0%</b></p>{note && <small>{note}</small>}</div>;
 };
 
 const Box = ({ w }: { w: Row }) => {
@@ -61,7 +61,7 @@ const Box = ({ w }: { w: Row }) => {
 };
 const Chip = ({ w }: { w: Row }) => {
   const num = useRef<HTMLElement>(null);
-  return <button type="button" className="wk-chip" aria-label={`${w.say}. Show it large`} onClick={() => { if (w.open) w.open(); else mini(w.id, false); }}><Turning at={w.at} live={w.live} num={num} s={26} /><span>{w.say}</span><b ref={num} aria-hidden="true">0%</b></button>;
+  return <button type="button" className="wk-chip" aria-label={`${w.say}. Show it large`} onClick={() => { if (w.open) w.open(); else mini(w.id, false); }}><Turning at={w.at} live={w.live} num={num} s={26} /><span>{w.say}</span><b ref={num} aria-hidden="true" hidden={w.at === null && !w.live}>0%</b></button>;
 };
 /** Lies over everything. Of several works one box is open; the others wait as chips. */
 export const Works = () => { const l = useRows(), big = l.findLast((r) => !r.mini), small = l.filter((r) => r !== big); return <>{small.length > 0 && <div className="wk-chips">{small.map((w) => <Chip key={w.id} w={w} />)}</div>}{big && <Box key={big.id} w={big} />}</>; };

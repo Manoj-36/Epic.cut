@@ -67,6 +67,6 @@ export default {
   async after30Days(t) {
     await fill(t, [['Old', 'astro.png'], ['Lately', 'pic.jpg'], ['Stays', 'pic.jpg']]);
     await t.ev(async () => { const D = await import('/src/ui/home/db.ts'); for (const c of await D.readAll('cards')) if (c.name !== 'Stays') await D.write('cards', c.id, { ...c, deleted: Date.now() - (c.name === 'Old' ? 31 : 29) * 864e5 }); });
-    await t.page.reload({ waitUntil: 'load' }); await t.page.waitForFunction('window.epic'); t.check('goes after 30 days', await until(t, async () => (await kept(t)).cards === 2), await kept(t)); await t.ev(() => epic.set({ view: 'home' })); await sleep(300); await projects(t); t.check('the other one is there', (await names(t)).join() === 'Stays', await names(t)); t.check('the late one can still be brought back', /Recently deleted\s*1/.test(await text(t, '.shelf-gone')), await text(t, '.shelf-gone'));
+    await t.page.reload({ waitUntil: 'load' }); await t.page.waitForFunction('window.epic'); await t.ev(() => !!T); t.check('goes after 30 days', await until(t, async () => (await kept(t)).cards === 2), await kept(t)); await t.ev(() => epic.set({ view: 'home' })); await sleep(300); await projects(t); t.check('the other one is there', (await names(t)).join() === 'Stays', await names(t)); t.check('the late one can still be brought back', /Recently deleted\s*1/.test(await text(t, '.shelf-gone')), await text(t, '.shelf-gone'));
   },
 };

@@ -4,6 +4,7 @@ import { Btn } from '../kit.tsx';
 import { appBase } from '../player.ts';
 import { CREDITS } from './credits.ts';
 import { stops } from './stops.ts';
+import { lostFiles, visits } from './mirror.ts';
 import { langOf } from '../../ai/speech/languages.ts';
 import { forgetModel, lookUp, useSpeech } from '../panels/inspect/speech.ts';
 
@@ -18,6 +19,16 @@ const Kept = () => {
 /** When the phone closed the page by itself, and during what. Stays on this device, to be read off when something keeps going wrong. */
 const Stops = () => { const l = stops(); return l.length ? <section><h3>Closed by the phone</h3><p>The last times the phone or browser closed Epic Cut by itself, and what was going on. Only this device knows.</p><ul>{l.map((x, i) => <li key={i}><b>{x.doing}</b><span>{x.when ? new Date(x.when).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : 'before the last update'}</span></li>)}</ul></section> : null; };
 
+/** What this browser remembers from one visit to the next, and which clips it lost. Read off when clips go missing: a place with a lower number was emptied. */
+const Memory = () => {
+  const [q, setQ] = useState<StorageEstimate & { kept?: boolean }>({}), v = visits, l = lostFiles(), day = (t: number) => new Date(t).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }), gb = (n = 0) => (n > 1e9 ? `${(n / 1e9).toFixed(1)} GB` : `${Math.round(n / 1e6)} MB`);
+  useEffect(() => { void Promise.all([navigator.storage?.estimate?.(), navigator.storage?.persisted?.()]).then(([e, kept]) => setQ({ ...e, kept }), () => {}); }, []);
+  return <section><h3>What stays here between visits</h3><p>Visits each place remembers. All should say the same.</p><ul>
+    <li><b>Clips</b><span>{v.files || 'not possible here'}</span></li><li><b>Projects</b><span>{v.database || 'not possible here'}</span></li><li><b>Second list</b><span>{v.cache || 'not possible here'}</span></li><li><b>Small notes</b><span>{v.notes}, since {day(v.since || Date.now())}</span></li>
+    <li><b>Room</b><span>{gb(q.usage)} of {gb(q.quota)}{q.kept ? ', safe from cleaning' : ''}{window.top === window ? '' : ', page inside a page'}</span></li>
+    {l.map((x) => <li key={x.t + x.name}><b>{x.name}</b><span>missing {day(x.t)} ({x.why}{x.kept ? `, kept ${day(x.kept)}` : ''})</span></li>)}</ul></section>;
+};
+
 export const About = ({ close }: { close: () => void }) => {
   const box = useRef<HTMLDivElement>(null), [full, setFull] = useState<string | null>(null);
   useEffect(() => { const was = document.activeElement as HTMLElement | null; box.current?.focus(); const k = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); }; addEventListener('keydown', k); return () => { removeEventListener('keydown', k); was?.focus?.(); }; }, []);
@@ -30,7 +41,7 @@ export const About = ({ close }: { close: () => void }) => {
           <p>Epic Cut edits on this device. Nothing you add leaves it. Faces are found, never recognised.</p>
           <p>It is built with the work of others. Thank you.</p>
           {CREDITS.map((g) => <section key={g.title}><h3>{g.title}</h3><ul>{g.items.map((i) => <li key={i.name}><b>{i.name}{i.by ? <small> by {i.by}</small> : null}</b><span>{i.use}. {i.licence}</span></li>)}</ul></section>)}
-          <Kept /><Stops />
+          <Kept /><Memory /><Stops />
           {full === null ? <Btn onClick={show}>Show the full licence texts</Btn> : <pre tabIndex={0} aria-label="Licence texts">{full}</pre>}
         </div>
       </div>

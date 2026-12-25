@@ -40,6 +40,7 @@ export const PickPage = () => {
           <button type="button" className="pk-tile pk-more" onClick={() => void bringIn()}><span className="pk-plus"><Icon n="plus" s={26} /></span><span>{matchMedia('(pointer: coarse)').matches ? 'From your phone' : 'From this computer'}</span></button>
           {s.waiting > 0 && Array.from({ length: Math.min(6, s.waiting) }, (_, i) => <div key={`w${i}`} className="pk-tile pk-wait"><Turning at={0} s={40} /></div>)}
           {list.map((x) => <Tile key={x.a.id} x={x} n={s.picked.indexOf(x.a.id) + 1} one={!!s.ask!.one} />)}
+          {s.gone.length > 0 && !s.waiting && <p className="pk-gone">{s.gone.length === 1 ? 'One clip of an earlier video is' : `${s.gone.length} clips of earlier videos are`} not kept here any more. The originals should still be {matchMedia('(pointer: coarse)').matches ? 'in your Photos' : 'where you took them from'}: open the video and choose them again.</p>}
         </Wall>
         <footer className={n ? 'has' : ''}>
           {n > 0 && <div className="pk-strip" ref={strip}>{chosen.map((x) => <button type="button" key={x.a.id} aria-label={`Take out ${plain(x.a.name)}`} onClick={() => toggle(x.a.id)}>{picOf(x.a.id) ? <img src={picOf(x.a.id)!} alt="" /> : <Icon n={x.a.kind === 'audio' ? 'audio' : 'media'} s={20} />}{x.a.kind !== 'image' && <b>{fmtTime(x.a.duration)}</b>}<i><Icon n="close" s={12} /></i></button>)}</div>}

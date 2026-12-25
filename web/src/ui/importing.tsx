@@ -2,6 +2,7 @@
 // first turns a video from Photos into a file, which takes seconds and is told to nobody but the person looking at a still screen.
 import { useEffect, useRef, useState } from 'react';
 import { endWork, showWork } from './work.tsx';
+import { useShelf } from './home/storage.ts';
 import { get, set, useStore } from './store.ts';
 
 const FOOTAGE = /video|image|audio/;
@@ -18,8 +19,9 @@ export const watchPicking = () => {
     const got = () => { if (mine !== turn) return; here = true; if (!i.files?.length) { calm(); return; } set({ picking: 'got' }); setTimeout(() => { if (mine === turn && !get().importing.length) calm(); }, 2500); };
     // Before the field's own handler, which empties it.
     i.addEventListener('change', got, { once: true, capture: true }); i.addEventListener('cancel', () => { if (mine === turn) calm(); }, { once: true });
-    // A phone covers the page with its chooser, so the card waits behind it. On a computer it only comes when the window is back and the files are not.
-    if (matchMedia('(pointer: coarse)').matches) { setTimeout(wait, 500); if (!tellsCancel) setTimeout(() => addEventListener('pointerdown', () => { if (mine === turn && get().picking === 'wait') calm(); }, { once: true, capture: true }), 700); } else addEventListener('focus', () => setTimeout(wait, 300), { once: true });
+    // Nothing before something was chosen: a phone's menu leaves the page in sight. The box comes when the window is back and the files are not, or with the files.
+    // Not every phone gives the window back its focus: the first touch on the page says just as well that the menu is gone.
+    addEventListener('focus', () => setTimeout(wait, 300), { once: true }); setTimeout(() => addEventListener('pointerdown', () => { if (mine === turn && !tellsCancel && get().picking === 'wait') calm(); else setTimeout(wait, 300); }, { once: true, capture: true }), 700);
   }, true);
 };
 
@@ -35,8 +37,11 @@ export const ImportCard = () => {
   const note = name ?? (long && picking === 'wait' ? `${matchMedia('(pointer: coarse)').matches ? 'Your phone' : 'This device'} is getting them ready. Long videos take a moment.` : 'This takes a moment.');
   useEffect(() => {
     if (!on || !due || document.querySelector('.fx-work, .pod-work')) { endWork('import'); return; }
-    showWork({ id: 'import', say, note, at: 0, live: busy ? () => { const q = at.current; return (q.top = Math.max(q.top, batch(q.done, q.n, performance.now() - q.t, q.size))); } : undefined, stop: busy ? undefined : calm, hide: true });
+    showWork({ id: 'import', say, note, at: busy ? 0 : null, live: busy ? () => { const q = at.current; return (q.top = Math.max(q.top, batch(q.done, q.n, performance.now() - q.t, q.size))); } : undefined, stop: busy ? undefined : calm, hide: true });
   }, [on, due, say, note, busy]);
   useEffect(() => () => endWork('import'), []);
+  // The clip is there already; its copy for the next visit takes a little longer. Whoever closes the page meanwhile should know.
+  const copy = useShelf((q) => q.copying), id = copy?.id, [slow, setSlow] = useState(false); useEffect(() => { setSlow(false); if (!id) return; const h = setTimeout(() => setSlow(true), 1500); return () => clearTimeout(h); }, [id]);
+  useEffect(() => { if (copy && slow) showWork({ id: 'copy', say: 'Keeping your clips here', note: 'Stay until this is done, and they are there next time too.', at: copy.at, hide: true }, true); else endWork('copy'); }, [copy, slow]);
   return null;
 };

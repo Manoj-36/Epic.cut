@@ -148,10 +148,15 @@ export const listen = (a: Asset) => {
   listening.set(a.id, player.peaks<Sound>(a, (v) => put({ peaks: v, bpm: 0, beats: [] })).then(put, () => {}));
 };
 
+/** Files on their way in, for the box that shows how far they are. The whole batch stays listed until its last file is in, so "2 of 3" stays true. */
+export const onTheWay = (l: { name: string; size: number; quiet?: boolean }[]) => {
+  const rows = l.map((f) => ({ name: f.name, done: false, size: f.size, quiet: f.quiet })); set({ importing: [...state.importing, ...rows], picking: null });
+  return { step: (i: number) => { const was = rows[i]; if (!was || was.done) return; rows[i] = { ...was, done: true }; set({ importing: state.importing.map((r) => (r === was ? rows[i] : r)) }); }, end: () => set({ importing: state.importing.filter((r) => !rows.includes(r as (typeof rows)[number])), picking: null }) };
+};
+
 /** Adds files to the project's library. Returns the assets that worked. */
 export const importFiles = async (files: (File | { blob: Blob; name: string; builtin?: boolean })[]): Promise<Asset[]> => {
-  const out: Asset[] = [], rows = files.map((f) => ({ name: f.name, done: false, size: (f instanceof File ? f : f.blob).size, quiet: !(f instanceof File) && !!f.builtin } as State['importing'][number]));
-  set({ importing: [...state.importing, ...rows], picking: null });
+  const out: Asset[] = [], way = onTheWay(files.map((f) => ({ name: f.name, size: (f instanceof File ? f : f.blob).size, quiet: !(f instanceof File) && !!f.builtin })));
   for (const [i, f] of files.entries()) {
     const blob = f instanceof File ? f : f.blob, name = f.name;
     try {
@@ -165,10 +170,9 @@ export const importFiles = async (files: (File | { blob: Blob; name: string; bui
       out.push(a);
       listen(a);
     } catch (e) { toast((e as Error).message, { bad: true }); }
-    // The whole batch stays listed until its last file is in, so "2 of 3" stays true.
-    const was = rows[i]; rows[i] = { ...was, done: true }; set({ importing: state.importing.map((r) => (r === was ? rows[i] : r)) });
+    way.step(i);
   }
-  set({ importing: state.importing.filter((r) => !rows.includes(r)) });
+  way.end();
   return out;
 };
 
