@@ -166,6 +166,18 @@ Made-up recordings as before, handed over in stretches of five minutes: every de
 | Time | Work for one stretch, as a share of its length | under 20% |
 | Closed tab | In the browser: the tab is closed without a warning in the middle of a recording. After opening again: share of the recorded seconds that are there and can be played, up to 5 s before the end | 100% |
 
+### The measure for switching while it runs (fixed on 25 December, before anything was built)
+The programme that is shown during the recording. Made-up talks (`tests/podcast/switch-run.ts`), handed over a tenth of a second at a time as microphones would, so nothing from later can be known. Everything counts on the clock of the recording: the programme is shown a little later than life, and a switch lies at a moment of the recording, not at the moment at which it was decided. Seeds for scoring are not used while building.
+
+| Measure | How it is counted | Goal |
+|---|---|---|
+| Right person | As in stage 1: of the time between start and end of the talk in which one person talks, the share with that person's camera or the wide one; wide counts up to a quarter | 95% |
+| In time | Another person begins and talks for two seconds or longer: the picture changes between a tenth of a second before the last word of the one before and 0.3 s after the first word of the new one. How early or late the others are is told in ms | 90% |
+| Clean switches | Share of the switches that do not lie inside a stretch of voice (more than 0.1 s from its beginning and its end) | 90% |
+| Short shots | Share of shots of 2 s or longer, those chosen by hand left out | 100% |
+| By hand | A tapped camera is on until it is handed back, in the programme and in the project | 100% |
+| Files | All devices recorded in full, also when the tab is closed: as in the measure for live above | 100% |
+
 ### How live works
 | Step | Where | What it does |
 |---|---|---|
