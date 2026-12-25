@@ -23,7 +23,7 @@ const until = (f, ...a) => p.waitForFunction(f, { timeout: 45000 }, ...a);
 const back = async () => { await p.evaluate(() => { phone.port.postMessage('0|back|'); }); await new Promise((r) => setTimeout(r, 450)); };
 
 await p.goto(`${HOME}/`, { waitUntil: 'load' }); await until(() => window.epic && [...document.querySelectorAll('button')].some((x) => x.textContent.trim() === 'New video' && !x.disabled));
-check('opens from the package', true);
+check('opens from the package', true, await p.evaluate(() => { const r = [...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')]; return `${r.length} files, ${Math.round(r.reduce((n, x) => n + x.decodedBodySize, 0) / 1000)} KB, first picture after ${Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? 0)} ms, ready after ${Math.round(performance.now())} ms`; }));
 check('WebCodecs and private files allowed', await p.evaluate(async () => isSecureContext && 'VideoEncoder' in window && !!await navigator.storage.getDirectory()));
 check('no service worker', await p.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length === 0));
 check('no way out', await p.evaluate(() => fetch('https://example.com/').then(() => false, () => true)));
