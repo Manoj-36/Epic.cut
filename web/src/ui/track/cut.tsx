@@ -81,7 +81,7 @@ const Pick = ({ c }: { c: Clip }) => {
         {p.part && p.whole ? <Btn icon="close" title="Cancel" onClick={() => stopCut(true)} /> : <Btn kind="ghost" onClick={() => stopCut(true)}>Cancel</Btn>}
       </div>
       <p className="ct-sr" role="status">{busy ? '' : `${n} ${n === 1 ? 'point' : 'points'}, ${here} on this picture.${seen ? ` ${Math.round(seen.share * 100)}% of the picture is kept.` : ''}`}</p>
-      <p className="ct-hint">{left !== null && left > 2 ? `Takes about ${secs(left)}.` : ''} {p.part ? 'What comes before stays.' : 'Two fingers zoom. Drag a dot to move it.'}</p>
+      <p className="ct-hint">{left !== null && left > 2 ? `Takes about ${secs(left)}.` : ''} {p.part ? 'What comes before stays.' : `${matchMedia('(pointer: coarse)').matches ? 'Two fingers zoom' : 'The mouse wheel zooms'}. Drag a dot to move it.`}</p>
       <Quick />
     </div>
   );

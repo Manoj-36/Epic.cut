@@ -1,0 +1,62 @@
+# Epic Cut on real Windows machines, in Edge and in Chrome, on GitHub's standard runners only (free for a public repository).
+# The app is served inside the runner: nothing gets a public address, no key or token is needed. Runs when .github/pc.json changes.
+name: PC
+on:
+  push:
+    branches: [pctests]
+    paths: ['.github/pc.json']
+permissions:
+  contents: write # only for the branches pc-results-*, where the lists and pictures of a run go
+jobs:
+  app:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    outputs: { parts: "${{ steps.p.outputs.parts }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: phones-site, path: site }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - id: p
+        run: echo "parts=$(jq -c '.parts' .github/pc.json)" >> "$GITHUB_OUTPUT"
+      - run: for i in 1 2 3; do sudo timeout 90 apt-get update -qq; sudo timeout 120 apt-get install -y -qq ffmpeg && break; done > /dev/null; ffmpeg -version | head -1
+      - run: mv site/media web/tests/media && cp -r site/site/models/. web/public/models/ && cd web && npm ci --silent && npx vite build | tail -3 && bash tests/e2e/make-media.sh | tail -60
+      - run: cd web && npx rolldown tests/space/film.ts --platform node --format esm -o /tmp/film.mjs > /dev/null && node /tmp/film.mjs tests/media; python3 -c 'import PIL' 2>/dev/null && python3 tests/track/make_hands.py tests/media/track-hands.mp4; ls tests/media | wc -l
+      - run: mkdir pack && mv web/dist pack/dist && mv web/tests/media pack/media
+      - uses: actions/upload-artifact@v4
+        with: { name: app, path: pack, retention-days: 1, compression-level: 1 }
+  units:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env: { EPIC_OUT: "${{ github.workspace }}/out" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: mkdir -p out && cd web && npm ci --silent && (npx tsc --noEmit; echo "types $?"; npx vitest run 2>&1 | tail -80) | tee ../out/log.txt
+      - if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: web/tests/pc/keep.sh units
+  pc:
+    needs: app
+    runs-on: ${{ matrix.p.on || 'windows-latest' }}
+    timeout-minutes: 32
+    defaults: { run: { shell: bash } }
+    strategy: { fail-fast: false, matrix: { p: "${{ fromJSON(needs.app.outputs.parts) }}" } }
+    env: { EPIC_OUT: "${{ github.workspace }}/out", BROWSER: "${{ matrix.p.browser }}", FILTER: "${{ matrix.p.filter }}", SERVE: "${{ matrix.p.serve }}", EPIC_ANGLE: "${{ matrix.p.angle }}", EPIC_ARGS: "${{ matrix.p.args }}", EPIC_TIER: "${{ matrix.p.tier }}", EPIC_TIER_ONCE: "${{ matrix.p.once }}" }
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: app, path: pack }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: mkdir -p out && mv pack/media web/tests/media && (which ffprobe || for i in 1 2 3; do { if [ "$RUNNER_OS" = macOS ]; then HOMEBREW_NO_AUTO_UPDATE=1 brew install -q ffmpeg; else choco install ffmpeg -y --no-progress; fi; } > /dev/null 2>&1 && break; done) && cd web && npm ci --silent && which ffprobe
+      - if: runner.os == 'macOS'
+        run: sudo safaridriver --enable
+      - run: web/tests/pc/run.sh "${{ matrix.p.name }}"
+        timeout-minutes: 25
+      - if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: web/tests/pc/keep.sh "${{ matrix.p.name }}"

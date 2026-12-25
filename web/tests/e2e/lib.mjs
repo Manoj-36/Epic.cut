@@ -92,10 +92,10 @@ const startFront = (target) => new Promise((ok) => {
     front.log.push(q.url); if (front.block?.test(q.url)) { r.writeHead(404).end(); return; }
     if (front.offline) { q.socket.destroy(); return; }
     const own = front.fake[q.url.split('?')[0]]; if (own && front.slow && /\.bin$/.test(q.url.split('?')[0])) { r.writeHead(200, { 'content-type': 'application/octet-stream', 'content-length': own.length }); let at = 0; const n = Math.ceil(own.length / 20), h = setInterval(() => { r.write(own.subarray(at, at += n)); if (at >= own.length) { clearInterval(h); r.end(); } }, front.slow); r.on('close', () => clearInterval(h)); return; }
-    if (own) { r.writeHead(200, { 'content-type': 'application/octet-stream', 'content-length': own.length }).end(own); return; }
+    if (own) { r.writeHead(200, { 'content-type': /\.js(\?|$)/.test(q.url) ? 'text/javascript' : 'application/octet-stream', 'content-length': own.length }).end(own); return; }
     const t = new URL(q.url, target);
     const up = http.request(t, { method: q.method, headers: { ...q.headers, host: t.host } }, (a) => {
-      if (phones.KIND && /text\/html/.test(a.headers['content-type'] ?? '')) { let b = ''; a.setEncoding('utf8'); a.on('data', (d) => { b += d; }); a.on('end', () => { const h = { ...a.headers }; delete h['content-length']; r.writeHead(a.statusCode, h).end(b.replace('<head>', '<head><script src="/__pre.js"></script>')); }); return; }
+      if (phones.KIND && /text\/html/.test(a.headers['content-type'] ?? '')) { let b = ''; a.setEncoding('utf8'); a.on('data', (d) => { b += d; }); a.on('end', () => { const h = { ...a.headers }; delete h['content-length']; r.writeHead(a.statusCode, h).end((phones.KIND === 'mac' ? b.replace(/<meta[^>]*Content-Security-Policy[^>]*>/, '') /* the tests' own scripts run in the page there, and the policy forbids that */ : b).replace('<head>', '<head><script src="/__pre.js"></script>')); }); return; }
       r.writeHead(a.statusCode, a.headers); a.pipe(r);
     });
     up.on('error', () => r.destroy());
@@ -105,12 +105,12 @@ const startFront = (target) => new Promise((ok) => {
 });
 
 export const start = async ({ url, device = 'high' }) => {
-  if (phones.KIND) { const front = await startFront(url), p = await phones.phone(); return { front, device, d: { touch: true }, url, phone: p, stop: async () => { await p.stop(); front.stop(); } }; }
-  const puppeteer = (await import(pathToFileURL(createRequire(path.join(MODULES, 'x.js')).resolve('puppeteer-core')).href)).default;
+  if (phones.KIND) { const front = await startFront(url), p = await phones.phone(); return { front, device, d: { touch: phones.KIND !== 'mac' }, url, phone: p, stop: async () => { await p.stop(); front.stop(); } }; }
+  const puppeteer = (process.env.EPIC_DRIVER === 'own' ? await import('../pc/browser.mjs') : await import(pathToFileURL(createRequire(path.join(MODULES, 'x.js')).resolve('puppeteer-core')).href)).default;
   const d = DEVICES[device];
   if (!d) throw new Error(`No device "${device}". Use ${Object.keys(DEVICES).join(', ')}.`);
   const front = await startFront(url);
-  const args = [...(process.env.EPIC_ARGS?.split(' ') ?? []), ...(process.env.EPIC_GPU ? ['--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader'] : []), '--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--mute-audio', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1', '--js-flags=--expose-gc', '--enable-precise-memory-info'];
+  const args = [...(process.env.EPIC_ARGS?.split(' ') ?? []), ...(process.env.EPIC_GPU ? ['--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader'] : []), '--no-sandbox', ...(process.env.EPIC_ANGLE === 'own' ? [] : ['--use-gl=angle', `--use-angle=${process.env.EPIC_ANGLE || 'swiftshader'}`, '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']), '--autoplay-policy=no-user-gesture-required', '--mute-audio', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1', '--js-flags=--expose-gc', '--enable-precise-memory-info'];
   // Fewer cores slow the workers and the software GPU too, which CPU throttling alone does not.
   const first = +(process.env.EPIC_CORE || 0), cores = d.cores && d.cores < os.cpus().length ? `${first}-${Math.min(first + d.cores, os.cpus().length) - 1}` : null; // EPIC_CORE: which one to start at, so two tests need not share
   let bin = CHROME;
@@ -147,16 +147,16 @@ const openPhone = async (env, { at, editor }) => {
   const { front } = env, { page, phone } = await phones.pageOf(front, Skip); front.errs.length = 0; front.fake = {}; front.offline = false; front.block = undefined;
   await page.goto(`${front.url}__blank`).catch(async () => { await phone.again(); await page.goto(`${front.url}__blank`); }); await phones.wipe(page); front.errs.length = 0;
   const t0 = Date.now(); await page.goto(front.url + at); await page.waitForFunction('!!(window.epic || window.player)', { timeout: 60000 }); await page.evaluate(() => (window.epic?.player ?? window.player).ready.then(() => 0)); const boot = Date.now() - t0;
-  const s = await page.evaluate(() => ({ w: innerWidth, h: innerHeight, dpr: devicePixelRatio, ua: navigator.userAgent, hc: navigator.hardwareConcurrency, mem: navigator.deviceMemory ?? 0 })), d = { ...s, touch: true, cpu: 1, cores: 0, hide: [], phone: true };
+  const s = await page.evaluate(() => ({ w: innerWidth, h: innerHeight, dpr: devicePixelRatio, ua: navigator.userAgent, hc: navigator.hardwareConcurrency, mem: navigator.deviceMemory ?? 0 })), d = { ...s, touch: phones.KIND !== 'mac', cpu: 1, cores: 0, hide: [], phone: true };
   if (editor) await page.evaluate(() => { window.epic?.set({ view: 'editor' }); }); await page.evaluate(TOOLS); await page.evaluate(() => { const f = T.flush; T.flush = () => Promise.race([f(), new Promise((ok) => setTimeout(ok, 2500))]); });
   const hand = phones.hand(page, phone), no = (w) => async () => skip(`${w}: not on a virtual phone`);
-  return { page, cdp: null, errors: front.errs, outside: [], boot, front, d, env, phone, ev: (f, ...a) => page.evaluate(f, ...a), probe: no('looking into the engine'), worker: () => page.workers(), watch: no('counting pictures'), long: async () => [], close: async () => {}, ui: { ...ui(page, d), ...hand, press: ui(page, d, hand.tap).press } };
+  return { page, cdp: { send: no('browser internals') }, errors: front.errs, outside: [], boot, front, d, env, phone, ev: (f, ...a) => page.evaluate(f, ...a), probe: no('looking into the engine'), worker: () => page.workers(), watch: no('counting pictures'), long: async () => [], close: async () => {}, ui: { ...ui(page, d), ...hand, press: ui(page, d, hand.tap).press } };
 };
 
 /** Opens a fresh copy of the app. Returns helpers bound to that page. */
 export const open = async (env, { path: at = '', editor = true, before, ctx: same } = {}) => {
   if (env.phone) return openPhone(env, { at, editor });
-  const { browser, front, d } = env;
+  const { browser, front, d } = env; if (!same) { front.block = undefined; front.offline = false; front.slow = 0; front.fake = {}; } // a test that stopped half way leaves nothing behind for the next
   const ctx = same ?? await browser.createBrowserContext();
   const page = await ctx.newPage();
   const errors = [];
@@ -166,6 +166,8 @@ export const open = async (env, { path: at = '', editor = true, before, ctx: sam
   page.on('request', (q) => { const u = q.url(); if (!u.startsWith(front.url) && !/^(data|blob):/.test(u)) outside.push(u); });
   const seed = `(${prelude})(${JSON.stringify(d)});${before ? `(${before})();` : ''}`; // `before`: one more fault of some phone, in the page and every worker
   await page.evaluateOnNewDocument(`globalThis.__prelude=${JSON.stringify(seed)};${seed}(${pageOnly})();`);
+  // How the app treats a weaker or a stronger device than this one, on every visit; with EPIC_TIER_ONCE only until the page is closed, as a device may be judged otherwise the next time.
+  if (process.env.EPIC_TIER && !(same && process.env.EPIC_TIER_ONCE)) await page.evaluateOnNewDocument(`{ const k = setInterval(() => { const P = globalThis.epic?.player; if (!P) return; clearInterval(k); let d = P.device; Object.defineProperty(P, 'device', { get: () => d && { ...d, tier: ${JSON.stringify(process.env.EPIC_TIER)} }, set: (v) => { d = v; }, configurable: true }); }, 5); }`);
   if (d.ua) await page.setUserAgent({ userAgent: d.ua });
   // 0: as the browser was told, for a PC whose screen is set to 125 or 150%.
   await page.setViewport({ width: d.w, height: d.h, deviceScaleFactor: /force-device-scale/.test(process.env.EPIC_ARGS ?? '') ? 0 : d.dpr, hasTouch: d.touch, isMobile: d.touch });

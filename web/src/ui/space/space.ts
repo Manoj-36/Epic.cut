@@ -3,6 +3,7 @@ import { useSyncExternalStore } from 'react';
 import { type Clip, type Project, type Space, assetOf, clamp, clipEnd, findClip, mainTrack, timelineTime } from '../../core/model.ts';
 import { type SceneFile, knows, readScene, stretchAt } from '../../core/space.ts';
 import type { FromSpace, ToSpace } from '../../ai/space/protocol.ts';
+import { askNewer } from '../newer.ts';
 import { addExtra, editClip, get, landing, player, quietly, select, set, settle, toast } from '../store.ts';
 import { canFollow, footage, under } from '../track/track.ts';
 import { type Look, type StandOn, found, lookAt, standing } from './place.ts';
@@ -42,7 +43,7 @@ const ask = (m: Ask, at?: (part: number) => void) => new Promise<FromSpace>((ok,
   if (!w) {
     w = new Worker(new URL('../../ai/space/worker.ts', import.meta.url), { type: 'module' });
     w.onmessage = (e: MessageEvent<FromSpace>) => { const r = e.data; if (!wait || r.id !== wait.id) return; if (r.type === 'at') { wait.at?.(r.part); return; } const q = wait; wait = null; bye = window.setTimeout(() => { if (!wait) quit(); }, 20000); if (r.type === 'failed') q.no(new Error(r.message)); else q.ok(r); };
-    w.onerror = (e) => { console.warn('space', e.message); const q = wait; wait = null; quit(); q?.no(new Error('stopped')); };
+    w.onerror = (e) => { console.warn('space', e.message); const q = wait; wait = null; quit(); void askNewer(); q?.no(new Error('stopped')); };
   }
   wait = { id: ++n, ok, no, at }; w.postMessage({ ...m, id: n });
 });

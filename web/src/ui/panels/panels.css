@@ -12,6 +12,7 @@
 
 .px-top { position: sticky; top: -12px; z-index: 3; background: var(--panel); margin: -12px 0 8px; padding: 6px 0 0; } .px-top.px-line { padding: 8px 0; }
 .px-stick { position: sticky; top: -12px; z-index: 3; background: var(--panel); padding: 8px 0; }
+/* what is scrolled to, by a key or from outside, does not stop under the row that stays */ :is(.px-top, .px-stick) ~ * :is(button, input, a) { scroll-margin-top: 60px; }
 .sheet-body .px-top { top: 0; margin-top: 0; padding-top: 0; } .sheet-body .px-stick { top: 0; } .sheet-body .px-top.px-line { padding: 4px 0; }
 
 .px-key { display: grid; place-items: center; width: 30px; height: 26px; margin: 0 -4px 0 0; } .px-key path { fill: none; stroke: var(--faint); stroke-width: 1.6; stroke-linejoin: round; } .px-key:hover path { stroke: var(--ink); } .px-key.some path { stroke: var(--hot); } .px-key.on path { stroke: var(--hot); fill: var(--hot); }

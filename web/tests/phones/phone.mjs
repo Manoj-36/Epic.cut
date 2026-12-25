@@ -1,6 +1,7 @@
 // Runs the same tests on a virtual phone: Chrome on an Android emulator, or Safari on an iOS Simulator. Both are driven
 // from this computer, with nothing to install: Chrome through its own debugging port, Safari through Apple's safaridriver.
 // EPIC_PHONE=android (emulator running, adb on the path) or EPIC_PHONE=ios (EPIC_UDID names a booted Simulator).
+// EPIC_PHONE=mac is Safari on this Mac itself, with a mouse: not a phone, but driven the same way.
 import { execFile, execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -43,7 +44,7 @@ const ios = async () => {
   const udid = process.env.EPIC_UDID, D = 'http://127.0.0.1:4455', log = fs.openSync(process.env.EPIC_DRIVER_LOG || '/dev/null', 'w'), drv = spawn('safaridriver', ['-p', '4455'], { stdio: ['ignore', log, log] }); await sleep(1500);
   const call = async (m, p, b) => { const r = await fetch(D + p, { method: m, headers: { 'content-type': 'application/json' }, ...(b ? { body: JSON.stringify(b) } : {}) }), j = await r.json().catch(() => ({})); if (!r.ok || j.value?.error) throw new Error(`${p.split('/').slice(3).join('/')}: ${j.value?.error ?? r.status} ${j.value?.message ?? ''}`.slice(0, 500)); return j.value; };
   let S, caps;
-  const begin = async () => { let err; for (let i = 0; i < 6; i++) { try { const v = await call('POST', '/session', { capabilities: { alwaysMatch: { browserName: 'Safari', platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceUDID': udid } } }); S = `/session/${v.sessionId}`; caps = v.capabilities; await call('POST', `${S}/timeouts`, { script: CALL, pageLoad: 90000, implicit: 0 }); return; } catch (e) { err = e; console.log(`    Safari did not start: ${String(e.message).slice(0, 300)}`); await sleep(6000); } } throw err; };
+  const begin = async () => { let err; for (let i = 0; i < 6; i++) { try { const v = await call('POST', '/session', { capabilities: { alwaysMatch: KIND === 'mac' ? { browserName: 'safari' } : { browserName: 'Safari', platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceUDID': udid } } }); S = `/session/${v.sessionId}`; caps = v.capabilities; await call('POST', `${S}/timeouts`, { script: CALL, pageLoad: 90000, implicit: 0 }); if (KIND === 'mac') await call('POST', `${S}/window/rect`, { x: 0, y: 0, width: 1400, height: 960 }).catch(() => {}); return; } catch (e) { err = e; console.log(`    Safari did not start: ${String(e.message).slice(0, 300)}`); await sleep(6000); } } throw err; };
   await begin();
   return {
     async eval(c, ms) { return open(await late(call('POST', `${S}/execute/async`, { script: `const cb=arguments[arguments.length-1];${wrap(c)}.then(cb)`, args: [] }), ms, 'script')); },
@@ -51,12 +52,12 @@ const ios = async () => {
     async fingers(steps) {
       const n = steps[0].pts.length, actions = Array.from({ length: n }, (_, f) => {
         const a = []; steps.forEach((s, k) => { if (s.pts) a.push({ type: 'pointerMove', duration: k ? steps[k - 1].wait ?? 8 : 0, x: Math.round(s.pts[f][0]), y: Math.round(s.pts[f][1]), origin: 'viewport' }); if (k === 0) { a.push({ type: 'pointerDown', button: 0 }); if (s.wait) a.push({ type: 'pause', duration: s.wait }); } });
-        a.push({ type: 'pointerUp', button: 0 }); return { type: 'pointer', id: `finger${f}`, parameters: { pointerType: 'touch' }, actions: a }; });
+        a.push({ type: 'pointerUp', button: 0 }); return { type: 'pointer', id: `finger${f}`, parameters: { pointerType: KIND === 'mac' ? 'mouse' : 'touch' }, actions: a }; });
       await late(call('POST', `${S}/actions`, { actions }), 45000, 'a finger'); await call('DELETE', `${S}/actions`).catch(() => {});
     },
     async type(s) { const e = await call('GET', `${S}/element/active`); await call('POST', `${S}/element/${Object.values(e)[0]}/value`, { text: s }); },
     async key(k) { await this.type({ Enter: '\uE007', Escape: '\uE00C', Backspace: '\uE003' }[k] ?? k); },
-    picture: (f) => run('xcrun', ['simctl', 'io', udid, 'screenshot', f]), again: async () => { await call('DELETE', S).catch(() => {}); await sleep(1000); await begin(); }, stop: async () => { await call('DELETE', S).catch(() => {}); drv.kill(); },
+    picture: async (f) => (KIND === 'mac' ? fs.writeFileSync(f, Buffer.from(await call('GET', `${S}/screenshot`), 'base64')) : run('xcrun', ['simctl', 'io', udid, 'screenshot', f])), again: async () => { await call('DELETE', S).catch(() => {}); await sleep(1000); await begin(); }, stop: async () => { await call('DELETE', S).catch(() => {}); drv.kill(); },
   };
 };
 
@@ -73,7 +74,7 @@ const TRACE = process.env.EPIC_OUT && KIND ? path.join(process.env.EPIC_OUT, 'tr
 /** Writes down what was asked of the phone and how long it took. */
 const traced = (p) => { if (!TRACE) return p; for (const k of ['eval', 'go', 'reload', 'fingers', 'type', 'key', 'again', 'picture']) { const f = p[k].bind(p); p[k] = async (...a) => { const t = Date.now(), note = (s) => fs.appendFileSync(TRACE, `${((t - T0) / 1000).toFixed(1)} ${k} ${Date.now() - t} ms ${s} ${JSON.stringify(a[0] ?? '').slice(0, 150)}\n`); try { const r = await f(...a); if (Date.now() - t > 1500) note('slow'); return r; } catch (e) { note(`FAILED ${e.message.slice(0, 200)}`); throw e; } }; } return p; };
 /** The phone, started once. */
-export const phone = async () => (the ??= traced(await (KIND === 'ios' ? ios() : android())));
+export const phone = async () => (the ??= traced(await (KIND === 'android' ? android() : ios())));
 /** A page that looks to the tests like the one they know from the computer. */
 export const pageOf = async (front, Skip) => {
   const p = await phone(), later = (what) => { throw new Skip(`${what}: not on a virtual phone`); };

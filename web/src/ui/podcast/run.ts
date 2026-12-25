@@ -6,6 +6,7 @@ import type { Cut, Wish } from '../../core/podcast/plan.ts';
 import type { Role, Understood } from '../../core/podcast/roles.ts';
 import type { Ready } from '../../core/podcast/index.ts';
 import type { Piece, Told } from '../../core/podcast/worker.ts';
+import { askNewer } from '../newer.ts';
 import { cameFrom } from '../home/storage.ts';
 import { edit, get, listen, listening, player, settle } from '../store.ts';
 
@@ -51,7 +52,7 @@ export const firstCut = async (rows: Row[], wish: Wish, say: (what: string, at: 
   return new Promise((ok, no) => {
     const w = new Worker(new URL('../../core/podcast/worker.ts', import.meta.url), { type: 'module' }), stop = () => { w.terminate(); end = null; }; end = () => { stop(); no(new Stopped()); };
     w.onmessage = (e: MessageEvent<Told>) => { const m = e.data; if ('need' in m) void player.piece(m.id, m.from, m.to).catch(() => null).then((x) => w.postMessage({ n: m.need, x: x?.x ?? null, rate: x?.rate ?? 48000, skip: x?.skip ?? 0 } satisfies Piece, x ? [x.x.buffer] : [])); else if ('step' in m) say(m.step < 0.9 ? 'Lining up cameras and microphones' : 'Choosing the pictures', 0.8 + m.step * 0.2); else { stop(); if ('done' in m) ok(m.done); else no(new Error(m.bad)); } };
-    w.onerror = () => { stop(); no(new Error('The cut could not be worked out. Try it again.')); }; w.postMessage({ all: job, wish });
+    w.onerror = () => { void askNewer(); stop(); no(new Error('The cut could not be worked out. Try it again.')); }; w.postMessage({ all: job, wish });
   });
 };
 

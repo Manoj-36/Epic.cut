@@ -17,6 +17,7 @@ export const buildPodcast = (p: Project, parts: Part[], cut: Cut, talk: Talk): v
   const inside = (x: Part, a: number, b: number): [number, number] | null => { const s = Math.max(a, x.line.at), e = Math.min(b, x.line.at + x.asset.duration * x.line.k); return e - s > 0.02 ? [s, e] : null; };
   for (const s of cut.shots.length ? cut.shots : cut.keep.map(([a, b]) => ({ cam: '', a, b }))) {
     const cam = cams.find((x) => x.asset.id === s.cam), dur = s.b - s.a, group = uid('g');
+    if (!cam && cams.length && dur < 0.25) continue; // the cameras stop a moment before the microphones: no dark blink for that
     main.clips.push(cam ? newClip('video', { assetId: cam.asset.id, start: t, dur, span: dur, in: Math.max(0, Math.min(cam.asset.duration - dur, (s.a - cam.line.at) / cam.line.k)), muted: true, fit: 'cover', group }) : newClip('image', { solid: '#101114', start: t, dur, group }));
     const speak = new Set(talk.turns.filter((x) => x.b > s.a && x.a < s.b && (x.both || Math.min(x.b, s.b) - Math.max(x.a, s.a) > 0.3)).flatMap((x) => (x.both ? talk.people : [talk.people[x.who]])));
     for (const m of sounds) {

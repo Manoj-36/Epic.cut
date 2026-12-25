@@ -1,0 +1,29 @@
+{
+ "round": 12,
+ "parts": [
+  {
+   "name": "edge-hands-warp",
+   "browser": "edge",
+   "serve": "dev",
+   "filter": "^28|^36-worn/(hands|face|body)",
+   "angle": "d3d11-warp",
+   "args": ""
+  },
+  {
+   "name": "chrome-hands-warp",
+   "browser": "chrome",
+   "serve": "dev",
+   "filter": "^28|^36-worn/(hands|face|body)",
+   "angle": "d3d11-warp",
+   "args": ""
+  },
+  {
+   "name": "chrome-hands-own",
+   "browser": "chrome",
+   "serve": "dev",
+   "filter": "^28|^36-worn/(hands|face|body)",
+   "angle": "",
+   "args": ""
+  }
+ ]
+}

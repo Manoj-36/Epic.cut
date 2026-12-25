@@ -13,7 +13,7 @@ const serve = async (t, ...recipes) => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'epic-sp-'));
   for (const r of recipes) execFileSync(process.execPath, [path.join(web, 'tools/speech-pack.mjs'), path.join(web, `tests/fixtures/speech/${r}.json`), `--dir=${d}`]);
   t.front.fake = {};
-  for (const f of fs.readdirSync(d, { recursive: true })) if (fs.statSync(path.join(d, f)).isFile()) t.front.fake[HOME + f] = fs.readFileSync(path.join(d, f));
+  for (const f of fs.readdirSync(d, { recursive: true })) if (fs.statSync(path.join(d, f)).isFile()) t.front.fake[HOME + f.replaceAll('\\', '/')] = fs.readFileSync(path.join(d, f));
   fs.rmSync(d, { recursive: true });
   await list(t);
 };
@@ -64,6 +64,7 @@ export default {
     await ready(t, 'talk.mp4', 'recipe'); await pick(t, 'ಕನ್ನಡ'); await make(t); t.check('makes captions behind the policy', (await caps(t)).map((x) => x.text).join(' ') === SAID);
     t.front.offline = true; await t.page.reload({ waitUntil: 'load' }); await t.page.waitForFunction(() => window.epic, { timeout: 30000 }); await t.ev(() => epic.player.ready);
     await t.ev(async () => { epic.set({ view: 'editor' }); const [a] = await epic.importFiles([new File([await (await fetch('/__media/talk.mp4')).blob()], 'talk.mp4', { type: 'video/mp4' })]); epic.addAssets([a]); epic.set({ sel: [], panel: 'captions', sheet: 'captions' }); globalThis.T = { flush: () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))) }; });
+    await sleep(300); if (await t.ui.box(/^Make$/)) await t.ui.press(/^Make$/); // the captions from before are listed first
     await t.page.waitForFunction(() => /Generate captions/.test(document.body.textContent), { timeout: 20000 }); await make(t); t.front.offline = false;
     t.check('and again after a restart without a network', (await caps(t)).map((x) => x.text).join(' ') === `${SAID} ${SAID}`, await t.ev(() => epic.get().toasts.map((x) => x.text))); // the project from before the restart, with a second clip
   },
@@ -114,7 +115,7 @@ export default {
   /** Real models and a computer voice: EPIC_MODELS=folder that speech-pack.mjs wrote to, EPIC_SPEAK=en or kn. */
   async realModel(t) {
     const d = process.env.EPIC_MODELS; if (!d) skip('set EPIC_MODELS to try real models');
-    t.front.fake = {}; for (const f of fs.readdirSync(d, { recursive: true })) if (fs.statSync(path.join(d, f)).isFile()) t.front.fake[HOME + f] = fs.readFileSync(path.join(d, f));
+    t.front.fake = {}; for (const f of fs.readdirSync(d, { recursive: true })) if (fs.statSync(path.join(d, f)).isFile()) t.front.fake[HOME + f.replaceAll('\\', '/')] = fs.readFileSync(path.join(d, f));
     await list(t); await ready(t, 'say.mp4'); const kn = process.env.EPIC_SPEAK === 'kn'; await pick(t, kn ? 'ಕನ್ನಡ' : 'English'); const t0 = Date.now(); await t.ui.press(/generate/i); await t.long(); let hear = 0;
     while (await t.ev(() => !!document.querySelector('.px-live'))) { if (!hear && await t.ev(() => /Writing/.test(document.body.textContent))) hear = Date.now(); await sleep(200); }
     const c = await caps(t); t.measure('downloadAndOpen', (hear - t0) / 1000); t.measure('hear', (Date.now() - hear) / 1000); t.measure('longestTaskMs', Math.max(0, ...(await t.long()).map((l) => l.ms))); t.measure('text', c.map((x) => x.text).join(' | ')); t.measure('toasts', await t.ev(() => epic.get().toasts.map((x) => x.text)));

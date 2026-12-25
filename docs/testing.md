@@ -40,8 +40,16 @@ The whole suite takes well over ten minutes. On the shared build machine, run it
 | `EPIC_CHROME` | `/root/browser/chrome-headless-shell-linux64/chrome-headless-shell` | |
 | `EPIC_PUPPETEER` | `/root/work/node_modules` | folder that holds puppeteer-core |
 | `EPIC_OUT` | `scratch/out` | exports and pictures |
+| `EPIC_DRIVER` | - | `own` drives the browser with `tests/pc/browser.mjs`, without puppeteer-core |
+| `EPIC_ANGLE` | `swiftshader` | what WebGL draws with; `own` leaves it to the browser, as people have it; `d3d11-warp` on Windows |
+| `EPIC_TIER` | - | `low`, `mid` or `high`: the app treats this device as weaker or stronger. Computers without a graphics chip count as `low`, so what better ones do needs this |
+| `EPIC_BUILT` | - | set to 1 when `--url` serves the built app |
 
 Several copies of the project that share one `node_modules` must not share Vite's cache. Give each server its own `cacheDir`.
+
+### On real PCs
+
+`.github/workflows/pc.yml` runs the suite on GitHub's standard Windows machines, in the Edge and the Chrome that people get, and in Safari on a Mac as far as that goes. It starts when `.github/pc.json` changes on the branch `pctests`; that file says which parts run where (`dev` for tests that need `/src/`, `built` for the others). The lists, the measures and a picture of every failure come back as branches `pc-results-NAME`. Those machines have no graphics chip, so they tell nothing about speed on a PC that has one.
 
 ### What the parts cover
 

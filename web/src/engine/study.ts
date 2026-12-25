@@ -17,6 +17,7 @@ import { onlyWords, settle } from './settle.ts';
 import { type Lesson, applyLessons } from '../core/learned.ts';
 import { Strokes, joinStrokes } from './strokes.ts';
 import { Ink, bothWays } from './ink.ts';
+import { shrinks } from './shrinks.ts';
 import { moreOf } from '../ai/text/more.ts';
 
 export const STUDY_MAX = 180; // seconds; longer videos are studied up to here
@@ -37,7 +38,7 @@ const put = (x: Ctx, img: Img, rotation: number, X: number, Y: number, W: number
 export class Sheet {
   private x: Ctx; private ts: number[] = [];
   constructor(private w: number, private h: number, private cols: number, private rows: number, private out: (d: Uint8ClampedArray, t: number) => void) {
-    this.x = new OffscreenCanvas(w * cols, h * rows).getContext('2d', { alpha: false, willReadFrequently: rows * cols === 1 })!;
+    this.x = new OffscreenCanvas(w * cols, h * rows).getContext('2d', shrinks(rows * cols === 1))!;
     this.x.imageSmoothingQuality = 'medium';
   }
   add(img: Img, rotation: number, t: number, bars: Bars) { const i = this.ts.length; put(this.x, img, rotation, (i % this.cols) * this.w, Math.floor(i / this.cols) * this.h, this.w, this.h, bars); this.ts.push(t); if (this.ts.length === this.cols * this.rows) this.read(); }
@@ -147,7 +148,7 @@ export const studyVideo = async (m: Media, base: string, progress: (v: number) =
 export interface Scan { t: number[]; sharp: number[]; motion: number[]; luma: number[]; people: number[]; cx: number[]; cy: number[] }
 /** A quick look through a clip for the automatic tools: about two moments a second, fewer in long videos. */
 export const scanClip = async (m: Media, look: ((c: OffscreenCanvas) => { share: number; cx: number; cy: number }) | null, progress: (v: number) => void, cancelled: () => boolean): Promise<Scan> => {
-  const o: Scan = { t: [], sharp: [], motion: [], luma: [], people: [], cx: [], cy: [] }, side = 256, cv = new OffscreenCanvas(side, side), x = cv.getContext('2d', { alpha: false })!, tiny = new OffscreenCanvas(S, S).getContext('2d', { alpha: false, willReadFrequently: true })!;
+  const o: Scan = { t: [], sharp: [], motion: [], luma: [], people: [], cx: [], cy: [] }, side = 256, cv = new OffscreenCanvas(side, side), x = cv.getContext('2d', shrinks())!, tiny = new OffscreenCanvas(S, S).getContext('2d', { alpha: false, willReadFrequently: true })!;
   x.imageSmoothingQuality = 'medium'; tiny.imageSmoothingQuality = 'medium';
   const dur = m.info.duration, gap = Math.max(0.4, dur / 240);
   let last: Feat | null = null, shot = 0;

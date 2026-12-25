@@ -132,7 +132,7 @@ export const follow = async (c: Clip, marks: Mark[], o: { what?: What; range?: [
     let cuts = cutsOf.get(key);
     if (!cuts) {
       const j = player.remote.call<number[]>('cuts', [a.id, c.in, b], ((v: number) => say(v * 0.12, null, 'Looking for cuts')) as never); cutJob = j.id;
-      cuts = await j.catch((e: Error) => { if (stopped) throw e; return []; }); cutJob = 0; cutsOf.set(key, cuts);
+      cuts = await j.then((x) => { cutsOf.set(key, x); return x; }, (e: Error) => { if (stopped) throw e; console.info('follow: could not look for cuts:', e.message); return []; }); cutJob = 0; // a look that failed is not kept: the next run tries again
     }
     if (stopped) return null;
     const r = await ask({ type: 'track', from, what, a: o.range?.[0] ?? c.in, b: o.range?.[1] ?? b, cuts, marks, effort: effort(what) }, (m) => {

@@ -4,6 +4,7 @@
 import { BufferTarget, Mp4OutputFormat, Output, StreamTarget, type StreamTargetChunk, VideoSample, VideoSampleSource, canEncodeVideo } from 'mediabunny';
 import type { Device } from './device.ts';
 import { FrameSource, Media, tune } from './media.ts';
+import { shrinks } from './shrinks.ts';
 
 export const PROXY_DIR = 'light';
 /** Copies of another make are thrown away: the first ones were small and rough. */
@@ -84,7 +85,7 @@ export class Proxies {
     const out = new Output({ format: new Mp4OutputFormat({ fastStart: hd ? false : 'in-memory' }), target });
     const enc = new VideoSampleSource({ codec: 'avc', bitrate, keyFrameInterval: NEAR, latencyMode: 'quality' } as never);
     out.addVideoTrack(enc);
-    const cv = new OffscreenCanvas(w, h), x = cv.getContext('2d', { alpha: false })!; x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; // without this thin lines break into dashes
+    const cv = new OffscreenCanvas(w, h), x = cv.getContext('2d', shrinks())!; x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; // without this thin lines break into dashes
     let src: FrameSource | null = null, last = -1, ok = false;
     try {
       await out.start();
