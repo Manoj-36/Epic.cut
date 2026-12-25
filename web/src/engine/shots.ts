@@ -228,7 +228,7 @@ const melts = (f: Feat[], frames: (s: number) => number): { i: number; w: number
   const out: { i: number; w: number; v: number }[] = [], w = Math.round(frames(0.23)), q = Math.round(w / 2); if (w < 4) return out;
   for (let i = w; i + w < f.length; i++) {
     const A = f[i - w].g, B = f[i + w].g, at: number[] = []; for (let k = 0; k < A.length; k++) if (Math.abs(B[k] - A[k]) > 28) at.push(k); if (at.length < A.length * 0.28) continue;
-    const share = (j: number, want: number) => { const g = f[j].g; let n = 0; for (const k of at) if (Math.abs((g[k] - A[k]) / (B[k] - A[k]) - want) < 0.2) n++; return n / at.length; }, by = (0.55 * q) / w, v = Math.min(share(i, 0.5), share(i - q, 0.5 - by), share(i + q, 0.5 + by)); if (v < 0.5) continue;
+    const share = (j: number, want: number) => { const g = f[j].g; let n = 0; for (const k of at) if (Math.abs((g[k] - A[k]) / (B[k] - A[k]) - want) < 0.2) n++; return n / at.length; }, by = (0.55 * q) / w, v = Math.min(share(i, 0.5), share(i - q, 0.5 - by), share(i + q, 0.5 + by)); if (v < 0.55) continue;
     const l = out[out.length - 1]; if (l && f[i].t - f[l.i].t < 0.25) { if (v > l.v) out[out.length - 1] = { i, w, v }; } else out.push({ i, w, v });
   }
   return out;
@@ -477,7 +477,7 @@ export const findShots = (f: Feat[], asp = 1): Cut[] => {
   }
   for (const { i, w, v } of melts(f, frames)) {
     const near = kept.filter((c) => c.b > i - w * 1.1 && c.a < i + w * 1.1 && Math.abs((c.a + c.b) / 2 - i) < w * 1.3), firm = near.find((c) => c.kind === 'cut'); trace?.('melt', f[i].t, v, near.map((c) => c.id).join());
-    if (near.some((c) => c.kind === 'hole' || /^(white|flash|flare|black)/.test(c.id)) || near.some((c) => c.id === 'mix' && Math.abs(c.at - f[i].t) < 0.12) || (firm && Math.abs(firm.b - i) > w * 0.6)) continue;
+    if (near.some((c) => c.kind === 'hole' || (c.err < 0.24 && /^(whip|slide|zoom|spin|push|cover|uncover|wipe)/.test(c.id)) || /^(white|flash|flare|black)/.test(c.id)) || near.some((c) => c.id === 'mix' && Math.abs(c.at - f[i].t) < 0.12) || (firm && Math.abs(firm.b - i) > w * 0.6)) continue;
     const c: Found = { a: i - w, b: i + w, kind: 'soft', id: 'mix', err: 0.1, dur: f[i + w].t - f[i - w].t, at: firm ? f[firm.b].t : f[i].t }; for (const q of near) kept.splice(kept.indexOf(q), 1); const k = kept.findIndex((q) => q.a > c.a); if (k < 0) kept.push(c); else kept.splice(k, 0, c);
   }
   // A guess at something special that fits badly, without a single jump in it: one picture melts into the other.
