@@ -101,7 +101,46 @@ What was changed:
 - Drawn lines go on when the picture behind them changes, are kept apart from words of another colour, and may be shorter or thinner.
 - Starts and ends of words are looked up in every frame instead of ten times a second.
 
-What is left, the largest first: the look of words (weight, and words of one line in different fonts), place and size of single letters and overlapping words, dissolves close to another cut, thin white lines that touch white words.
+What was left then: the look of words, place and size of single letters, dissolves close to another cut, thin white lines that touch white words.
+
+### 25 December: every word looked at by itself
+
+`ai/text/relook.ts` is a second look at the letters after the words are known. Each word is cut out of the sharpest pictures the video has, not out of the 480 points wide copies, and without its line.
+
+- **Weight** is told by how much of its area is ink, against our plain font from thin to fat; the bounds were set with 28 other fonts, none of them from the exam. **Serif or not** is told by which family of fonts lies better over the letters. **Colour, lean, place and size** come from the same cut-out.
+- A line whose words differ in colour, weight or kind of font becomes several texts.
+- **Start and end** of each word: how far its place is on the way from what lies around it to its own colour, picture by picture. A word in the same place before or after it sets the limit. A fade that is none is taken away. Slow devices (two cores) keep the times they had.
+- A **dissolve** close to a cut, or while words come or go, is found by its mixture: most points a quarter, then half, then three quarters on the way (`melts` in `shots.ts`). Bright words beside a cut are no flash any more, and words that come one by one are no wipe (`onlyWords` in `settle.ts`).
+- A **picture on top** whose end is seen clearly is followed back to the picture in which it came, also over a cut behind it.
+
+Measured as in the night before: the words as the browser had read them then, everything else worked out again without a browser (`tests/text/node`).
+
+| Part | Tuned on, 8 | Old exam, 8 | New exam, 5 |
+| --- | --- | --- | --- |
+| Cuts | 94.6 → 97.1 | 100 → 100 | 95.3 → 98.2 |
+| Transitions | 97.5 → 100 | 100 → 100 | 86.0 → 91.0 |
+| Layers | 100 → 100 | none in them | 83.3 → 83.3 |
+| Words | 94.3 (same) | 92.6 (same) | 92.5 (same) |
+| Text timing | 89.3 → 91.9 | 88.2 → 88.9 | 84.1 → 86.8 |
+| Text place and size | 88.0 → 90.5 | 87.7 → 91.0 | 81.4 → 85.4 |
+| Text look | 81.2 → 90.3 | 83.4 → 86.5 | 77.7 → 81.1 |
+| Drawn lines | 66.7 (same) | 33.3 (same) | 75.0 (same) |
+| **All, mean of the videos** | **89.1 → 92.0** | **89.8 → 91.0** | **85.5 → 88.3** |
+
+The two exams were scored three times on this day, always only as means of the parts. The colour, weight and serif rules were last changed between them, for faults on the tuning set, on reel 2 and on the 28 fonts.
+
+A third exam, `held-16` to `held-20`, was made for this (`make.py FOLDER --n=24`), and scored once, at the end. Its words were read by the same reader without a browser, so its level cannot be compared with the other two, only before and after:
+
+| Third exam, 5 | Cuts | Transitions | Layers (1) | Words | Timing | Place | Look | Drawn lines (3) | **All** |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Before | 97.1 | 95.0 | 100 | 92.7 | 84.0 | 83.0 | 81.3 | 65.1 | **87.8** |
+| Now | 100 | 100 | 100 | 92.7 | 86.0 | 84.6 | 85.5 | 65.1 | **89.9** |
+
+Over all 18 videos the tuning never saw: 88.0 → **89.9**, lowest video of the third exam 81.3. The two reels of the template score, in the same way: reel 1 89.9 → 90.4, reel 2 83.0 → 82.9 (look 78.1 → 77.1). On the 148 short films of `tests/study` transitions found 92.2 → 94.1%, nothing worse.
+
+**90 is reached on the old exam (91.0), not on the new one (88.3) and only just not on the third (89.9).** Not measured: how long the second look takes on a quiet machine, and a whole run in the browser (the machine was so busy that one ran into its time limit).
+
+What is left, the largest first: look, place and size of big leaning words that lie over each other and of single letters or digits; words half covered by others, which are read wrong or not at all; drawn thin white lines that touch white words; pictures on top over a busy background.
 
 `tests/copy.test.ts` keeps building above 95 for each made recipe, and checks that the measure notices a shifted cut, other words, another colour, another speed and a missing transition.
 
