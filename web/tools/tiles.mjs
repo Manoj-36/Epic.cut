@@ -2,7 +2,7 @@
 // From web/, with the development server running:
 //   EPIC_MEDIA=folder-of-shots node tools/tiles.mjs [--only=aura,crowd | --kind=effect] [--new: only what has none yet] [--part=1/2] [--url=http://127.0.0.1:5190/]
 // The shots are not in git: previews/sources.json says which photos they are and where they come from. NAME.jpg (or .mp4) is the
-// picture, NAME.cells its outline (512 by 512, one byte each; with NAME.path.json beside it the outline moves along that path),
+// picture, NAME.cells its outline (512 by 512, one byte each; with NAME.path.json, [second, left, top, right, bottom] in pixels of the picture, beside it the outline moves along that path),
 // NAME.face.json where eyes and face or hands are. What is drawn on which shot, how strongly and at which moment `t`: tools/tiles.json.
 // `mix`: laid over the moments that much later, so a movement shows. `bands`: upright strips of these moments side by side. `by`: go there in steps of so many seconds, for effects that keep copies of earlier moments. `look`: tries 24 moments so far apart and takes one of the strongest. `sharp`: more contrast in the small picture.
 import fs from 'node:fs';
@@ -24,7 +24,7 @@ const shot = async (name) => {
   const [asset] = await imp(t, fs.existsSync(at(`${name}.mp4`)) ? `${name}.mp4` : `${name}.jpg`), s = { asset };
   if (fs.existsSync(at(`${name}.cells`))) {
     const bytes = packCells(new Uint8Array(fs.readFileSync(at(`${name}.cells`))), 512, 512), way = fs.existsSync(at(`${name}.path.json`)) ? JSON.parse(fs.readFileSync(at(`${name}.path.json`), 'utf8')) : [[0, 0, 0, asset.width, asset.height]];
-    const pack = Buffer.from(await packMatte(asset.width, asset.height, way.map(([t, ...rect]) => ({ t, rect, w: 512, h: 512, bytes }))).arrayBuffer()).toString('base64');
+    const pack = Buffer.from(await packMatte(asset.width, asset.height, way.map(([t, l, o, r, b]) => ({ t, rect: [l, o, r - l, b - o], w: 512, h: 512, bytes }))).arrayBuffer()).toString('base64');
     s.matte = await t.ev(async (b) => (await import('/src/ui/store.ts')).addExtra('matte', new File([Uint8Array.from(atob(b), (c) => c.charCodeAt(0))], 'true')), pack);
   }
   if (fs.existsSync(at(`${name}.face.json`))) s.worn = JSON.parse(fs.readFileSync(at(`${name}.face.json`), 'utf8'));

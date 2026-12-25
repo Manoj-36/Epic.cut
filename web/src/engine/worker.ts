@@ -203,7 +203,8 @@ export class Engine {
   }
 
   /** `sure`: the picture is read, not only looked at, so everything belongs in it however busy the person is. */
-  async exact(p: Project, t: number, stop?: () => boolean, sure = false) {
+  async exact(p: Project, t: number, stop?: () => boolean, sure = false, W = 0, H = 0) {
+    if (W) { this.comp.W = W; this.comp.H = H; } // copies of earlier moments are taken as finely as the picture they are for
     for (const k of p.tracks) if (k.clips.some((c) => needsPeople(c) || livecut(c))) { await this.needCutout(); break; }
     if (p.bg.type === 'image' && p.bg.assetId) await this.medias.get(p.bg.assetId)?.picture();
     // After a jump the copies an effect leaves behind are made up for, the oldest first. Not under a moving finger.
@@ -478,7 +479,7 @@ const alone = async <T>(f: () => Promise<T>): Promise<T> => {
 
 const stillAt = async (t: number, height: number) => {
   const p = eng.project!, [w, h] = frameSize(p.width, p.height, height), at = Math.min(t, Math.max(0, projectDuration(p) - 1e-4));
-  await eng.exact(p, at);
+  await eng.exact(p, at, undefined, false, w, h);
   eng.comp.render(p, at, eng.pics, w, h, 0, 0);
   const c = new OffscreenCanvas(w, h); c.getContext('2d')!.putImageData(new ImageData(eng.comp.read(w, h), w, h), 0, 0);
   return c.convertToBlob({ type: height > 400 ? 'image/png' : 'image/jpeg', quality: 0.8 });
@@ -524,7 +525,7 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
   /** The picture at a moment as RGBA, for tests and for the colour picker. */
   pixels: (_id, t: number, w: number, h: number, asPreview = false) => alone(async () => {
     const p = eng.project!; eng.full = !asPreview;
-    await eng.exact(p, t, undefined, true);
+    await eng.exact(p, t, undefined, true, w, h);
     eng.comp.render(p, t, eng.pics, w, h, 0, 0);
     return eng.comp.read(w, h);
   }),
