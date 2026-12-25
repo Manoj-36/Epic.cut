@@ -22,6 +22,7 @@ export const EffectMore = ({ c, all }: { c: Clip; all?: boolean /* every setting
   return (
     <>
       {stray && <p className="fx-say">This one sits on a person, so it only shows on a clip. Choose it again with the playhead on a video.</p>}
+      {c.effect === 'colourground' && <p className="fx-say">This covers the picture with colour, for a title on top.</p>}
       {need && <><p className="fx-say">{need === 'cut' ? 'It is not known yet where the person is in this clip.' : need === 'face' ? 'It is not known yet where the face is in this clip.' : 'It is not known yet where the hands are in this clip.'}</p><Btn icon="track" kind="primary" disabled={busy} onClick={() => void putOn(c, c.effect, c.effectAmount)}>{need === 'cut' ? 'Find the person' : need === 'face' ? 'Find the face' : 'Find the hands'}</Btn></>}
       {likes && <><p className="fx-say">Dark things become the figure. For a person in normal light, let the app find them.</p><Btn icon="track" disabled={busy} onClick={() => void putOn(c, c.effect, c.effectAmount, undefined, 'cut')}>Find the person</Btn></>}
       {some && !all && <Btn icon={open && isPhone() ? 'back' : 'adjust'} title={open ? 'Fewer settings' : 'More settings'} on={open && !isPhone()} onClick={() => { setOpen(!open); if (open && isPhone()) requestAnimationFrame(() => document.querySelector('.sheet .fx-grid .tile.on')?.scrollIntoView({ block: 'center' })); }} />}
