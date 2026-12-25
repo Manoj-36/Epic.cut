@@ -26,6 +26,18 @@ jobs:
       - run: mkdir pack && mv web/dist pack/dist && mv web/tests/media pack/media
       - uses: actions/upload-artifact@v4
         with: { name: app, path: pack, retention-days: 1, compression-level: 1 }
+  units:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env: { EPIC_OUT: "${{ github.workspace }}/out" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: mkdir -p out && cd web && npm ci --silent && (npx tsc --noEmit; echo "types $?"; npx vitest run 2>&1 | tail -80) | tee ../out/log.txt
+      - if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: web/tests/pc/keep.sh units
   pc:
     needs: app
     runs-on: ${{ matrix.p.on || 'windows-latest' }}
