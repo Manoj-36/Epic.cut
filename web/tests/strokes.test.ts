@@ -39,6 +39,17 @@ describe('drawn lines', () => {
     // The same line, half seen in single pictures, does not come twice.
     const half = { ...k, box: { ...k.box, w: k.box.w / 2, x: k.box.x - k.box.w / 4 } }; expect(bothWays(found, [half])).toHaveLength(1); expect(bothWays([half], found)[0].box.w).toBeCloseTo(k.box.w);
   }, 40000);
+  it('takes the tip of an arrow for a piece of the line, even when it was read as a 7, and lets a real 7 be', () => {
+    const w = 270, h = 480, seven = { text: '7', start: 0.9, end: 3, x: 0.7, y: 0.32, w: 0.09, h: 0.06, style: { color: '#50e696' } }, real = { ...seven, x: 0.3, y: 0.7 }, s = new Ink(w, h);
+    for (let k = 0; k < 34; k++) {
+      const t = k / 10, d = new Uint8Array(w * h * 4); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4, v = 50 + ((x + y * 2 + k * 5) % 60); d[i] = v; d[i + 1] = v; d[i + 2] = v + 10; }
+      const dot = (x: number, y: number) => { for (let v = -2; v <= 2; v++) for (let u = -2; u <= 2; u++) { const i = ((Math.round(y) + v) * w + Math.round(x) + u) * 4; d[i] = 80; d[i + 1] = 230; d[i + 2] = 150; } };
+      const pen = Math.min(1, (t - 0.45) / 0.5) * 170; if (t > 0.49 && t < 3) for (let q = 0; q < pen; q++) { if (q < 120) dot(80 + q, 220 - q * 0.65); else if (q < 145) dot(200 - (q - 120), 142); else dot(200, 142 + (q - 145)); }
+      if (t > 0.89 && t < 3) for (let q = 0; q < 24; q++) { dot(70 + q, 324); dot(94 - q * 0.6, 324 + q); }
+      s.push(d, t);
+    }
+    const found = s.find([], [seven, real], 3.4); expect(found).toHaveLength(1); expect(found[0].box.w * w).toBeGreaterThan(110); expect([...s.tips]).toEqual([seven]);
+  }, 40000);
   it('becomes a sticker that draws itself, in its place, and survives a file', () => {
     const line = { start: 1, end: 2, draw: 0.4, color: '#c00010', width: 0.01, pts: [[0.2, 0.3], [0.5, 0.35], [0.8, 0.3]] as [number, number][], box: { x: 0.5, y: 0.325, w: 0.6, h: 0.05 } };
     expect(cleanStrokes([line, { ...line, color: 'red' }, null, { ...line, pts: [[1, 'x']] }])).toEqual([line]);

@@ -166,6 +166,26 @@ Look was the largest loss over the 21 videos not used for tuning: look 2.1 point
 
 The faults of the first four exams were listed one by one on this day, and blinking texts were found there, so they are not unseen any more. The three videos `held-13` to `held-15` were scored once before and once after. All of it was worked out in Node, not in a browser; the fourth exam and the three new ones count drawn lines the harder way, with how they were drawn. **95 is not reached on any set.**
 
+### 25 December, 12:20: drawn lines and words read twice
+
+**The numbers for drawn lines above were too low, because of how they were worked out.** Without a browser only one of the two ways of finding lines was run (`strokes.ts`); the app runs both (`strokes.ts` and `ink.ts`, joined in `study.ts`). The way without a browser now goes the same way. The measure itself was not changed. So the table has three rows: as it was worked out before, the same code worked out rightly, and the new code.
+
+| All, mean of the videos | Old exam, 8 | New exam, 5 | Third, 5 | Fourth, 5 | Never scored before, 3 | Tuned on, 14 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Before, only one way | 92.7 | 91.2 | 91.1 | 82.6 | 90.7 | 92.3 |
+| Before, both ways as in the app | 94.1 | 92.1 | 93.6 | 87.2 | 93.2 | 95.5 |
+| **Now** | **94.8** | **92.6** | **93.6** | **89.8** | **93.2** | **96.1** |
+
+What was changed:
+
+- `ink.ts`: the tip of a drawn arrow is easily read as a 7. A single letter whose points go on into a longer line of the same colour that was there first belongs to the line, and is no word. Curled marks in a row of words that came at once are digits nobody read; three and more in a row are a word nobody read; dark marks at the rim are the picture.
+- `ai/text/twins.ts`: a piece of a line that was read whole goes, the lost end of a line comes back, a digit inside a word of another script is part of that word, words that came one by one get their own moments.
+- `relook.ts`: words in other scripts get their start and end from every picture too, not only Latin ones.
+
+The practice videos that are mostly drawn lines (11 of them, `tests/practice/pens.py`) are the same as before: 82.2. On the three videos never looked at before this round (`held-13` to `held-15`) the new code itself changes nothing (93.2 before and after); what rose there is only the right working out. Their faults were listed at the end of this round, so they are used up as well: the next check needs new ones. Nothing of this was run in a browser. **95 is reached only on the videos the rules were tuned on.**
+
+What is left over the first four exams (23 videos), in points of the mean: look 1.7, timing 1.5, place 1.4, words 0.7, layers 0.7, drawn lines 0.4, transitions 0.4, cuts 0.2. The first three are mostly lost on words that lie over each other or stand for under 0.2 seconds. A word read wrong loses all four parts at once, so the way to 95 is a better reading of single letters, digits and words over each other. The fourth exam also loses to a picture on top whose end was missed and a dissolve that was placed 0.13 s late.
+
 `tests/copy.test.ts` keeps building above 95 for each made recipe, and checks that the measure notices a shifted cut, other words, another colour, another speed and a missing transition.
 
 ## Limits

@@ -21,6 +21,8 @@ const ROUND = [[4, 0], [-4, 0], [0, 4], [0, -4], [3, 3], [3, -3], [-3, 3], [-3, 
 
 export class Ink {
   readonly w: number; readonly h: number; private ts: number[] = []; private views: Uint8Array[] = []; private head = new Int32Array(0); private next = new Int32Array(0); private born: number[] = []; private r: Runs;
+  /** Texts that are no words: the tip of a drawn arrow is easily read as a 7. Known after `find`. */
+  readonly tips = new Set<Word>(); private texts: Word[] = []; private rims: { box: number[]; a: number; z: number; col: number[] }[] = [];
   private mean: Uint8Array; private was: Uint8Array; private wait: Uint8Array; private from: Uint16Array; private last: Uint16Array; private miss: Uint8Array;
   constructor(w: number, h: number) { this.w = w; this.h = h; const n = w * h, k = 65536; this.mean = new Uint8Array(n * 3); this.was = new Uint8Array(n * 3); this.wait = new Uint8Array(n * 3); this.from = new Uint16Array(n); this.last = new Uint16Array(n); this.miss = new Uint8Array(n); this.r = { n: 0, px: new Int32Array(k), from: new Uint16Array(k), to: new Uint16Array(k), col: new Uint8Array(k * 3), gap: new Uint8Array(k) }; }
 
@@ -58,20 +60,38 @@ export class Ink {
 
   /** Is a white or grey line that was seen in single pictures also one that came and stayed? Letters on the move are taken for lines there. After `find`. */
   backs(s: StrokeSlot): boolean {
-    const c = rgb(s.color), { w, h, ts, r } = this; if (Math.max(...c) - Math.min(...c) > 100 || !this.head.length) return true; if (Math.hypot(s.box.w * w, s.box.h * h) < Math.hypot(w, h) * 0.13) return false; let n = 0, all = 0;
+    const c = rgb(s.color), { w, h, ts, r } = this; const { x, y, w: bw, h: bh } = s.box; if (s.draw < 0.2 && this.digit({ x0: (x - bw / 2) * w, y0: (y - bh / 2) * h, x1: (x + bw / 2) * w, y1: (y + bh / 2) * h }, lengthOf(s.pts.map(([u, v]) => [u * w, v * h])), s.start)) return false;
+    // Looked at here over time it was the rim of a thing.
+    if (this.rims.some((q) => { const u = Math.min(q.box[2], x + bw / 2) - Math.max(q.box[0], x - bw / 2), v = Math.min(q.box[3], y + bh / 2) - Math.max(q.box[1], y - bh / 2), A = (q.box[2] - q.box[0]) * (q.box[3] - q.box[1]); return u > 0 && v > 0 && u * v > (A + bw * bh - u * v) * 0.6 && q.a < s.end && q.z > s.start && Math.max(...c.map((k, m) => Math.abs(k - q.col[m]))) < 80; })) return false;
+    if (Math.max(...c) - Math.min(...c) > 100 || !this.head.length) return true; if (Math.hypot(s.box.w * w, s.box.h * h) < Math.hypot(w, h) * 0.13) return false; let n = 0, all = 0;
     for (let i = 1; i < s.pts.length; i++) { const [x0, y0] = s.pts[i - 1], [x1, y1] = s.pts[i], k = Math.max(1, Math.round(Math.hypot((x1 - x0) * w, (y1 - y0) * h) / 2)); for (let j = 0; j < k; j++) { const X = Math.round((x0 + ((x1 - x0) * j) / k) * w), Y = Math.round((y0 + ((y1 - y0) * j) / k) * h); all++; let ok = false;
-      for (let dy = -1; dy <= 1 && !ok; dy++) for (let dx = -1; dx <= 1 && !ok; dx++) if (X + dx >= 0 && Y + dy >= 0 && X + dx < w && Y + dy < h) for (let q = this.head[(Y + dy) * w + X + dx]; q >= 0 && !ok; q = this.next[q]) ok = ts[r.from[q]] > s.start - 0.25 && ts[r.from[q]] < s.start + s.draw + 0.3 && Math.max(...c.map((v, m) => Math.abs(v - r.col[q * 3 + m]))) < 70;
+      for (let dy = -1; dy <= 1 && !ok; dy++) for (let dx = -1; dx <= 1 && !ok; dx++) if (X + dx >= 0 && Y + dy >= 0 && X + dx < w && Y + dy < h) for (let q = this.head[(Y + dy) * w + X + dx]; q >= 0 && !ok; q = this.next[q]) ok = this.born[r.from[q]] < w * h * 0.3 && ts[r.from[q]] > s.start - 0.25 && ts[r.from[q]] < s.start + s.draw + 0.3 && Math.max(...c.map((v, m) => Math.abs(v - r.col[q * 3 + m]))) < 70;
       if (ok) n++; } }
     return n > all * 0.5;
   }
 
-  find(cuts: number[], texts: Word[], end: number, trace?: (...x: unknown[]) => void): StrokeSlot[] {
+  /** A letter or digit nobody read: curled, and in one row with words that came at about that time. It counts when it was there at once. */
+  private digit(b: { x0: number; y0: number; x1: number; y1: number }, len: number, t: number) {
+    const { w, h } = this, y = (b.y0 + b.y1) / 2; return len > Math.hypot(b.x1 - b.x0, b.y1 - b.y0) * 1.9 && this.texts.some((q) => { const n = q.text?.split('\n').length || 1, H = (q.h * h) / n, off = Math.max(b.x0 - (q.x + q.w / 2) * w, (q.x - q.w / 2) * w - b.x1); return Math.abs(q.start - t) < 0.5 && Math.abs(y - q.y * h) < H * 0.5 * n && off < H * 1.5 && b.y1 - b.y0 < H * 3; });
+  }
+  /** Is this one letter a piece of a line: do its points go on well beyond it, in the same colour, and were they there first? */
+  private tip(q: Word): boolean {
+    const c = q.style?.color ?? '', { w, h, ts, r, head, next } = this; if ([...(q.text ?? '').replace(/[^\p{L}\p{N}]/gu, '')].length !== 1 || !/^#[0-9a-f]{6}$/i.test(c)) return false;
+    const col = rgb(c), x0 = (q.x - q.w / 2) * w - 2, x1 = (q.x + q.w / 2) * w + 2, y0 = (q.y - q.h / 2) * h - 2, y1 = (q.y + q.h / 2) * h + 2, all: number[] = [], had = new Set<number>(), like = (j: number, k: number[], d: number) => Math.max(...k.map((v, m) => Math.abs(v - r.col[j * 3 + m]))) <= d;
+    for (let y = Math.max(0, Math.ceil(y0)); y <= Math.min(h - 1, y1); y++) for (let x = Math.max(0, Math.ceil(x0)); x <= Math.min(w - 1, x1); x++) for (let j = head[y * w + x]; j >= 0; j = next[j]) if (ts[r.from[j]] > q.start - 0.4 && ts[r.from[j]] < q.start + 0.4 && like(j, col, 60)) { all.push(j); had.add(j); }
+    const own = all.length; if (own < 6) return false; const born = mid(all.map((j) => r.from[j])); let out = 0, first = 0, far = 0; // the shaft of an arrow is longer than its tip
+    for (let k = 0; k < all.length && all.length < own + 4000; k++) { const i = all[k], p = r.px[i], x = p % w, y = (p / w) | 0; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; for (let j = head[Y * w + X]; j >= 0; j = next[j]) { if (had.has(j) || Math.abs(r.from[j] - r.from[i]) > 2 || !like(j, col, 60)) continue; had.add(j); all.push(j); if (X < x0 || X > x1 || Y < y0 || Y > y1) { out++; far = Math.max(far, x0 - X, X - x1, y0 - Y, Y - y1); if (r.from[j] < born) first++; } } } }
+    return out > own * 0.5 && first > out * 0.5 && far > Math.max(x1 - x0, y1 - y0) * 0.8;
+  }
+
+  find(cuts: number[], words: Word[], end: number, trace?: (...x: unknown[]) => void): StrokeSlot[] {
     const { w, h, ts } = this, N = w * h; if (ts.length < 4) return []; for (let p = 0; p < N; p++) this.keep(p);
     this.r = byPoint(this.r, N);
     const r = this.r, head = this.head = new Int32Array(N).fill(-1), next = this.next = new Int32Array(r.n), step = (ts[ts.length - 1] - ts[0]) / (ts.length - 1), diag = Math.hypot(w, h), side = Math.min(w, h);
     for (let i = 0; i < r.n; i++) { next[i] = head[r.px[i]]; head[r.px[i]] = i; }
     // Moments between which the picture changes: a line does not run on over a cut unless it is there in full on both sides.
     const cutAt = (i: number) => i > 0 && cuts.some((c) => c > ts[i - 1] + 0.01 && c <= ts[i] + 0.01), done = new Uint8Array(r.n), bits: Bit[] = [], hint = new Uint8Array(ts.length + 1); for (let i = 0; i < ts.length; i++) if (cutAt(i)) hint[i] = 1;
+    const texts = words.filter((q) => { const no = this.tip(q); if (no) this.tips.add(q); return !no; }); this.texts = texts;
     // Letters: points that took a word's colour in its place as it came. A ring that touches them must not run on into them.
     const tint = texts.map((q) => { const c = q.style?.color ?? ''; return /^#[0-9a-f]{6}$/i.test(c) ? rgb(c) : null; }), lettered = new Uint8Array(r.n), burst = this.born.map((n) => n > N * 0.3);
     texts.forEach((q, i) => {
@@ -117,10 +137,13 @@ export class Ink {
       // The pen does not stop on its way: some of the line came at every moment. Words that come one by one leave gaps.
       const each = new Int32Array(b.z - b.a + 1); for (const i of all) { const k = r.from[i] - b.a; if (k >= 0 && k < each.length) each[k]++; } if (each.length > 3 && each.filter((n) => n > all.length * 0.03).length < each.length * 0.65) { note('halting'); continue; }
       if (life < 0.26) { note('short'); continue; }
-      if (b.clear < (len > diag * 0.25 && ink.gap > 150 ? 0.77 : ink.gap < 90 ? 0.92 : 0.8) || b.y1 < 5 || b.x1 < 5 || b.y0 > h - 6 || b.x0 > w - 6) { note('edge'); continue; } // the rim of a thing: beside it is more of the same
+      // A letter or digit nobody read: curled, there at once, and in one row with words that came at about that time.
+      if (grew < step * 1.6 && this.digit(b, len, ts[b.a])) { note('digit'); continue; }
+      if (b.clear < (len > diag * 0.25 && ink.gap > 150 ? 0.77 : ink.gap < 90 ? 0.92 : 0.8) || b.y1 < 5 || b.x1 < 5 || b.y0 > h - 6 || b.x0 > w - 6) { if (b.clear < 0.75 && ink.gap > 100) this.rims.push({ box: [b.x0 / w, b.y0 / h, b.x1 / w, b.y1 / h], a: ts[b.a], z: ts[stop], col }); note('edge'); continue; } // the rim of a thing: beside it is more of the same
       if (len < diag * 0.055 || len < wide * 4.5 || len < span * 0.75) { note('stub'); continue; }
       if (wide > side * 0.045 + 1.5 || b.fat > wide * 1.45 + 1.5) { note('fat'); continue; }
       const clean = mess <= (wide < 1.7 ? 26 : 12) && b.clear > 0.95 && ink.gap > 80 && mine.length < 3, full = ink.gap > 120 && len > diag * 0.3 && (sat > 130 ? mess <= 14 && b.clear > 0.85 : Math.min(...col) > 185 && b.clear > 0.98 && grew > step * 3); // or a long line in a full colour
+      if (Math.max(...col) < 60 && (b.x0 < w * 0.05 || b.x1 > w * 0.95 || b.y0 < h * 0.04 || b.y1 > h * 0.96) && len < diag * 0.2) { note('dark rim'); continue; } // pictures are often dark there
       if (Math.max(...col) < 60 && (ink.gap < (len > diag * 0.2 && mess < 7 && up > 0.8 ? 85 : 105) || mess > 12 || b.clear < 0.9 || up < 0.7 || len < diag * 0.1)) { note('dark'); continue; }
       if (grew < step * 1.6 && mine.length > 2 && mid(mine.map((q) => q.y1 - q.y0)) > (b.y1 - b.y0) * 0.45) { note('letters'); continue; }
       if (grew < step * 0.9 && !(len > diag * 0.12 && clean)) { note('sudden'); continue; }
@@ -136,6 +159,8 @@ export class Ink {
       const start = Math.max(0, ts[b.a] - step * 0.5), cut = cuts.find((c) => c > ts[stop] - 0.02 && c < ts[stop] + step * 2.6), over = stop >= ts.length - 2 ? end : cut ?? ts[stop] + step * (has[stop + 1] > top * 0.08 ? 1.1 : 0.5), /* the last of it still fading */ xs = line.map((q) => q[0] / w), ys = line.map((q) => q[1] / h), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
       out.push({ start, end: over, draw: Math.max(0.1, Math.min(grew + step * 0.5, over - start)), color: '#' + col.map((v) => Math.round(v).toString(16).padStart(2, '0')).join(''), width: Math.max(0.0025, Math.min(0.06, wide / side)), pts: line.map((q) => [+(q[0] / w).toFixed(4), +(q[1] / h).toFixed(4)]), box: { x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: Math.max(0.004, x1 - x0), h: Math.max(0.004, y1 - y0) } });
     }
+    // Only where the line itself was found; everything else was a word after all.
+    for (const q of this.tips) if (!out.some((s) => s.start < q.end && s.end > q.start && Math.abs(s.box.x - q.x) < s.box.w / 2 + 0.01 && Math.abs(s.box.y - q.y) < s.box.h / 2 + 0.01)) this.tips.delete(q);
     return out.slice(0, 60).sort((a, b) => a.start - b.start);
   }
 }
@@ -220,5 +245,7 @@ export const bothWays = (ink: StrokeSlot[], ridge: StrokeSlot[]): StrokeSlot[] =
     const k = same.sort((x, y) => size(y.a) - size(x.a))[0]; if (size(b) <= size(k.a) * 1.25) continue;
     const early = Math.min(q.start, ...same.map((x) => out[x.i].start)), to = q.end; for (const i of same.map((x) => x.i).sort((x, y) => y - x)) out.splice(i, 1); out.push({ ...q, start: early, draw: Math.min(to - early, q.draw + q.start - early) });
   }
-  return out.sort((a, b) => a.start - b.start).slice(0, 60);
+  // Three and more side by side in one row, of one colour and there from one moment on: the letters of a word nobody read.
+  const mate = (a: StrokeSlot, b: StrokeSlot) => Math.abs(a.start - b.start) < 0.12 && Math.abs(a.end - b.end) < 0.2 && Math.max(...rgb(a.color).map((v, k) => Math.abs(v - rgb(b.color)[k]))) < 70 && Math.abs(a.box.y - b.box.y) < Math.min(a.box.h, b.box.h) * 0.5 && (a === b || Math.abs(a.box.x - b.box.x) > (a.box.w + b.box.w) * 0.4) && Math.max(a.box.h, b.box.h) < Math.min(a.box.h, b.box.h) * 2.2;
+  return out.filter((a) => out.filter((b) => mate(a, b)).length < 3).sort((a, b) => a.start - b.start).slice(0, 60);
 };

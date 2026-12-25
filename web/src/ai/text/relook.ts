@@ -1,5 +1,6 @@
 // A second look at the letters of texts whose words, times and places are already known. Each word is cut out of the sharpest pictures the video has,
 // by itself, so that a word in another weight, font or colour than its neighbours keeps its own look.
+import { oneByOne, twins } from './twins.ts';
 import { DEFAULT_TEXT, type TextStyle } from '../../core/model.ts';
 import { type Look, type Yuv, lookOf } from './look.ts';
 import { type Box, type Patch, cropOf, cut, dataOf, distance, hex, inkBox, median, yuvOf } from './pixels.ts';
@@ -53,6 +54,12 @@ export const probe = (text: string, ps: Patch[], skip: Uint8Array | undefined, s
   return best;
 };
 
+/** The letters of a word as they stand in the picture, whatever they say: enough to tell when they come and go. */
+const outline = (ps: Patch[], skip: Uint8Array, sharp: number): Probe | null => {
+  const { w, h } = ps[0], l = lookOf(ps, PAD, undefined, skip).filter((q) => !q.hollow).sort((a, b) => b.score - a.score)[0]; if (!l) return null; const letters = share(ps, l, Math.max(2, Math.min(6, sharp * 1.3))), box = inkBox(letters, w, h, 0.5); if (!box) return null;
+  return { text: '', fit: 0.6, sans: 0, serif: 0, own: '', r: 0, rs: 0, mine: 0, w, lean: 0, tint: hex(...l.tint), fill: hex(...l.fill), look: Math.max(0.31, l.score), box, tall: h - 2 * PAD, font: { font: 'Geist', weight: 400 } as FontFit, edge: false, letters };
+};
+
 /** An upright piece of a picture, without touching the rest of it. */
 const patchOf = (pic: Picture, b: Box, w: number, h: number): Patch => { const c = cropOf(pic, b, 1); return cut(c, { ...b, cx: b.cx - c.x0, cy: b.cy - c.y0 }, w, h); };
 
@@ -64,7 +71,7 @@ const BACK = 0.5, ON = 0.4;
 const edges = async (seen: Seen2[], o: Around, W: number) => {
   const step = 1 / Math.min(30, o.fps || 30), when = new Map<number, (() => void)[]>(); let pic: ImageData | null = null; const done: (() => void)[] = [];
   for (const { f, words } of seen) {
-    const len = f.end - f.start; if (f.path || f.animLoop || (f.animIn && f.animIn !== 'fade') || (f.animOut && f.animOut !== 'fade')) continue;
+    const len = f.end - f.start; const foreign = !!words[0]?.got && !words[0].got.text; if (f.path || (f.animLoop && !foreign) || (f.animIn && f.animIn !== 'fade') || (f.animOut && f.animOut !== 'fade')) continue;
     for (const { p, got } of words) {
       if (!got?.letters || got.fit < 0.5 || got.look < 0.3) continue; const { w, letters } = got, h = got.tall + 2 * PAD, n = w * h, s = (p.h * W) / ROWS, b: Box = { cx: p.cx * W, cy: p.cy * W, w: w * s, h: h * s, a: p.a }, core: number[] = [], rim: number[] = [], near = distance(letters.map((v) => (v > 0.45 ? 1 : 0)), w, h);
       for (let y = PAD - 12; y < h - PAD + 12; y++) for (let x = PAD - 12; x < w - PAD + 12; x++) { const i = y * w + x; if (letters[i] > 0.75) core.push(i); else if (near[i] > 4 && near[i] < 12) rim.push(i); } if (core.length < 20 || rim.length < 20) continue;
@@ -93,7 +100,7 @@ const edges = async (seen: Seen2[], o: Around, W: number) => {
 };
 export const lookAgain = async (texts: FoundText[], o: Around): Promise<Seen2[]> => {
   const k = 1080 / Math.min(o.width, o.height), PW = Math.round(o.width * k), PH = Math.round(o.height * k), W = Math.min(1080, o.width);
-  const jobs = texts.map((f) => { const some = !f.animLoop && !f.path && !!f.style && !/[^\u0000-\u024f\u2000-\u20bf]/.test(f.text), words = some ? wordsOf(f, PW, PH).flat() : [], a = f.start + (f.animIn ? f.animInDur * 0.8 : 0), b = f.end - (f.animOut ? f.animOutDur * 0.8 : 0), n = b - a > 0.2 ? 2 : 1; return { f, words, at: words.length ? (n === 1 ? [0.5] : [0.3, 0.8]).map((q) => a + (b - a) * q) : [], ps: words.map((): Patch[] => []), skip: words.map((): Uint8Array[] => []) }; });
+  const jobs = texts.map((f) => { const some = !f.animLoop && !f.path && !!f.style && !/[^\u0000-\u024f\u2000-\u20bf]/.test(f.text), foreign = /[^\u0000-\u024f\u2000-\u20bf]/.test(f.text) && !f.path && !!f.style && !f.text.includes('\n'), words = some ? wordsOf(f, PW, PH).flat() : foreign ? [{ text: f.text, cx: f.x, cy: (f.y * PH) / PW, w: f.w, h: (f.h * PH) / PW, a: (f.rot * Math.PI) / 180 }] : [], a = f.start + (f.animIn ? f.animInDur * 0.8 : 0), b = f.end - (f.animOut ? f.animOutDur * 0.8 : 0), n = b - a > 0.2 ? 2 : 1; return { f, foreign, words, at: words.length ? (n === 1 ? [0.5] : [0.3, 0.8]).map((q) => a + (b - a) * q) : [], ps: words.map((): Patch[] => []), skip: words.map((): Uint8Array[] => []) }; });
   const step = 1 / 15, when = new Map<number, typeof jobs>(); for (const j of jobs) for (const t of j.at) { const q = j.f.end - j.f.start > 0.5 ? Math.round(t / step) * step : t, l = when.get(q); if (l) l.push(j); else when.set(q, [j]); }
   for (const t of [...when.keys()].sort((a, b) => a - b)) {
     if (o.cancelled?.()) throw new Error('cancelled'); const pic = await o.more(t, W); if (!pic) continue; const F = { w: pic.width, h: pic.height };
@@ -108,9 +115,12 @@ export const lookAgain = async (texts: FoundText[], o: Around): Promise<Seen2[]>
     }
   }
   const seen: Seen2[] = jobs.map((j) => ({ f: j.f, words: j.words.map((p, i) => { const ps = j.ps[i]; if (!ps.length) return { p, got: null }; const m = new Uint8Array(ps[0].w * ps[0].h); for (const s of j.skip[i]) for (let e = 0; e < m.length; e++) if (s[e]) m[e] = 1;
+    if (j.foreign) return { p, got: outline(ps, m, ROWS / (p.h * W)) };
     return { p, got: probe(j.f.style.upper ? p.text.toUpperCase() : p.text, ps, m, ROWS / (p.h * W), yuvOf(/^#[0-9a-f]{6}/i.test(j.f.style.color ?? '') ? j.f.style.color! : '#fafafa'), [j.f.style.font ?? 'Geist', j.f.style.weight ?? 400, !!j.f.style.italic]) }; }) }));
   const te = performance.now(); if (!o.brief) await edges(seen, o, Math.min(W, 480)); // when a word comes shows on small pictures just as well
-  (globalThis as any).TT = { ...((globalThis as any).TT ?? {}), edges: Math.round(performance.now() - te) }; /*TIMES*/ /* slow devices keep the times they had */ for (const { words } of seen) for (const { got } of words) delete got?.letters; return seen;
+  (globalThis as any).TT = { ...((globalThis as any).TT ?? {}), edges: Math.round(performance.now() - te) }; /*TIMES*/ /* slow devices keep the times they had */ for (const { words } of seen) for (const { got } of words) delete got?.letters;
+  // Of words in other scripts only the moments are taken: which font they are in cannot be told this way.
+  jobs.forEach((j, i) => { if (!j.foreign) return; const g = seen[i].words[0]?.got, f = { ...j.f }; if (g?.from !== undefined && g.from < f.end - 0.05) f.start = +g.from.toFixed(3); if (g?.to !== undefined && g.to > f.start + 0.05) f.end = +g.to.toFixed(3); if (g?.hardIn && f.animIn === 'fade') f.animIn = ''; if (g?.hardOut && f.animOut === 'fade') f.animOut = ''; seen[i] = { f, words: [] }; }); return seen;
 };
 
 const PLAIN = new Set(['Geist', 'Poppins', 'Montserrat', 'Archivo Black', 'Oswald', 'Anton', 'Bebas Neue']), SERIFS = new Set(['Lora', 'Playfair Display', 'DM Serif Display', 'Cinzel']);
@@ -141,14 +151,17 @@ export const decide = (seen: Seen2[], PW: number, PH: number): FoundText[] => {
   let rows = Math.max(0, ...seen.map((q) => q.f.row ?? 0));
   const says = seen.map(({ words }) => words.map(({ p, got }): Say => ({ p, got, sure: got && got.fit > ([...p.text].length < 3 ? 0.36 : 0.42) ? (got.fit - 0.3) * Math.min(4, [...p.text].length) * Math.max(0.15, Math.min(1, got.look * 1.5)) : 0, kind: got && got.serif - got.sans > (got.r > 480 ? -0.03 : 0.005) + Math.max(0, 0.6 - got.fit) * 0.25 ? 'serif' : 'sans', heft: got ? got.r : 0, tint: got ? yuvOf(got.tint) : [0, 128, 128] })));
   kinds(says.flat());
-  return whole(seen.flatMap(({ f }, n): FoundText[] => {
-    const all = says[n]; if (!all.some((w) => w.sure > 0.1)) return [f];
+  return twins(whole(seen.flatMap(({ f }, n): FoundText[] => {
+    const all = says[n];
+    // Words that came one by one are texts of their own, each with its moment. Those that were also read alone are there already.
+    if (!f.animIn && !f.animLoop && f.text.includes(' ') && !f.text.includes('\n')) { const ps = wordsOf(f, PW, PH).flat(), came = oneByOne(f, ps.map((p) => ({ text: p.text, x: p.cx, y: (p.cy * PW) / PH })), seen.map((q) => q.f)); if (came) { const line = f.row ?? ++rows; return ps.flatMap((p, i) => (came[i].alone ? [] : [{ ...styled({ ...f, path: undefined }, [{ p, got: null, sure: 0, kind: 'sans', heft: 0, tint: [0, 128, 128] }], true, line, PW, PH), start: came[i].at }])); } }
+    if (!all.some((w) => w.sure > 0.1)) return [f];
     const one = !f.text.includes('\n'), firm = (w: Say) => w.sure > 0.35, runs: Say[][] = [];
     const apart = (a: Say, b: Say) => gap(a.tint, b.tint) > 75 || (a.kind !== b.kind && Math.min(Math.abs(a.got!.serif - a.got!.sans), Math.abs(b.got!.serif - b.got!.sans)) > 0.05 && Math.min(a.got!.fit, b.got!.fit) > 0.6) || (Math.abs(a.heft - b.heft) > 280 && Math.min(a.heft, b.heft) < 480 && Math.max(a.heft, b.heft) > 600 && Math.min(a.got!.fit, b.got!.fit) > 0.6);
-    for (const w of all) { const l = runs[runs.length - 1], last = l?.filter(firm).pop(); if (l && (!one || f.path || f.animLoop || (f.animIn && f.animIn !== 'fade') || !firm(w) || !last || !apart(last, w))) l.push(w); else runs.push([w]); }
+    for (const w of all) { const l = runs[runs.length - 1], last = l?.filter(firm).pop(); if (l && (!one || f.path || f.animLoop || (f.animIn && f.animIn !== 'fade') || !firm(w) || !last || (!apart(last, w) && !(w.got!.from! - last.got!.from! > 0.09)))) l.push(w); else runs.push([w]); }
     const row = runs.length > 1 ? (f.row ?? ++rows) : f.row;
     return runs.map((ws) => styled(f, ws, runs.length > 1, row, PW, PH));
-  }));
+  })));
 };
 const styled = (f: FoundText, ws: Say[], part: boolean, row: number | undefined, PW: number, PH: number): FoundText => {
   // Most words of a line go together. They may come one by one: then the first one counts.
@@ -179,4 +192,4 @@ const styled = (f: FoundText, ws: Say[], part: boolean, row: number | undefined,
   }
   return { ...f, text, style: st, x: X - (ink.dx * c - ink.dy * s) * k, y: ((Y - (ink.dx * s + ink.dy * c) * k) * PW) / PH, w, h: (h * PW) / PH, ...(row ? { row } : {}) };
 };
-export const relook = async (texts: FoundText[], o: Around): Promise<FoundText[]> => { const k = 1080 / Math.min(o.width, o.height); return decide(await lookAgain(texts, o), Math.round(o.width * k), Math.round(o.height * k)); };
+export const relook = async (texts: FoundText[], o: Around): Promise<FoundText[]> => { const k = 1080 / Math.min(o.width, o.height); return decide(await lookAgain(twins(texts, true), o), Math.round(o.width * k), Math.round(o.height * k)); };
