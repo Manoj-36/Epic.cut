@@ -34,7 +34,7 @@
 .dock-back { flex: none; width: 40px; margin: 8px 2px 8px 6px; display: grid; place-items: center; border-radius: 11px; background: var(--raised); color: var(--ink); }
 /* The blue piece runs out of the picture at the right, in the same place in every state. */
 .dock-add { flex: none; align-self: center; } .dock .dock-add { width: 86px; margin-right: -8px; padding-right: 4px; z-index: 7; } .dock .dock-add::before { inset: 0 -10px 0 9px; } .dock-add.busy .i { animation: tlspin 1s linear infinite; } @keyframes tlspin { to { transform: rotate(360deg); } }
-.phone:has(.add-sheet) .dock { z-index: 7; } .phone:has(.add-sheet) .dock-row { visibility: hidden; } .phone { overflow: hidden; }
+.phone:has(.add-sheet) .dock { z-index: 7; } .phone:has(.add-sheet) .dock-row { visibility: hidden; } .phone { overflow: hidden; overflow: clip; }
 .add-veil { position: fixed; inset: 0; background: #0009; z-index: 5; }
 .add-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: grid; grid-template-columns: 1fr 1fr; padding: 12px 8px calc(72px + var(--sab)); border-radius: 20px 20px 0 0; background: #141414; animation: rise var(--calm) var(--ease); }
 .add-sheet button { display: flex; align-items: center; gap: 14px; height: 54px; padding: 0 14px; font-size: 16px; font-weight: 500; text-align: start; border-radius: 12px; } .add-sheet button:active { background: var(--raised); } .add-sheet .i { color: var(--hot-2); }

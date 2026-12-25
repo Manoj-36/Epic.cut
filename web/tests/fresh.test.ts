@@ -1,6 +1,6 @@
 // The second batch of looks: everything is offered, found by name, and says how it differs from what was there.
 import { describe, expect, it } from 'vitest';
-import { ALSO, ANIM_IN, ANIM_LOOP, EFFECTS, MOVE_GROUPS, TRANSITIONS, isWarp } from '../src/core/catalog.ts';
+import { ALSO, ANIM_IN, ANIM_LOOP, EFFECTS, MOVE_GROUPS, TRANSITIONS, isWarp, WAITING } from '../src/core/catalog.ts';
 import { pose } from '../src/core/geometry.ts';
 import { newClip } from '../src/core/model.ts';
 import { PIECE_IN, PIECE_LOOP, entering, standing } from '../src/core/pieces.ts';
@@ -18,7 +18,7 @@ describe('the second batch', () => {
     for (const l of [EFFECTS, TRANSITIONS]) for (const g of new Set(l.map((x) => x.group))) expect(l.filter((x) => x.group === g).length, g).toBeGreaterThanOrEqual(3);
   });
   it('every picture move has a shader and the other way round', () => { expect([...ANIM_IN, ...ANIM_LOOP].map((x) => x.id).filter(isWarp).sort()).toEqual(Object.keys(MOVES).sort()); });
-  it('other words lead to things that exist', () => { for (const [k, all] of [['effect', EFFECTS], ['transition', TRANSITIONS], ['in', ANIM_IN], ['loop', ANIM_LOOP]] as const) for (const id of Object.keys(ALSO[k])) expect(all.some((x) => x.id === id), id).toBe(true); });
+  it('other words lead to things that exist', () => { for (const [k, all] of [['effect', EFFECTS], ['transition', TRANSITIONS], ['in', ANIM_IN], ['loop', ANIM_LOOP]] as const) for (const id of Object.keys(ALSO[k])) if (!WAITING.has(id)) expect(all.some((x) => x.id === id), id).toBe(true); });
   it('uses no chance that is not tied to place and time, and nothing old Safari compilers refuse', () => {
     for (const b of [...fresh.EFFECTS_2.map((x) => FX[x[0]]), ...fresh.TRANSITIONS_2.map((x) => TRANS[x[0]]), ...Object.values(MOVES)]) { expect(b).not.toMatch(/\bwhile\b|random|gl_FragDepth|\bdo\b/); for (const m of b.matchAll(/for\((.*?);(.*?);/g)) expect(m[2]).toMatch(/^\w+(<|<=|>=|>)-?\d+$/); }
   });

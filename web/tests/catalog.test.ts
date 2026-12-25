@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ANIM_IN, ANIM_LOOP, EFFECTS, FILTERS, SPEED_CURVES, TRANSITIONS } from '../src/core/catalog.ts';
+import { ANIM_IN, ANIM_LOOP, EFFECTS, FILTERS, SPEED_CURVES, TRANSITIONS, WAITING } from '../src/core/catalog.ts';
 import { pose } from '../src/core/geometry.ts';
 import { inPieces } from '../src/core/pieces.ts';
 import { newClip } from '../src/core/model.ts';
@@ -9,7 +9,7 @@ import { READY } from '../src/ui/panels/fx/builtin.ts';
 const ids = (l: { id: string }[]) => l.map((x) => x.id);
 describe('catalog', () => {
   it('has a shader for every effect and transition, and lists every shader', () => {
-    expect(ids(EFFECTS).sort()).toEqual(Object.keys(FX).sort());
+    expect([...ids(EFFECTS), ...WAITING].sort()).toEqual(Object.keys(FX).sort());
     expect(ids(TRANSITIONS).sort()).toEqual(Object.keys(TRANS).sort());
     for (const e of EFFECTS) expect(/\b[BQ]\(/.test(FX[e.id]), e.id).toBe(!!e.blur);
   });

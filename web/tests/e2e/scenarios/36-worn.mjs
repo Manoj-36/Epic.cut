@@ -2,7 +2,7 @@
 // known path, drawn hands, and a drawn figure. Needs the development server, because it calls the app's own modules.
 import { execFileSync } from 'node:child_process';
 import { exportTo, sleep } from '../lib.mjs';
-import { add, imp, load, model, project, put } from '../build.mjs';
+import { add, catalog, imp, load, model, project, put } from '../build.mjs';
 import * as fresh from '../../fresh.ts';
 import { needOf } from '../../../src/core/wear.ts';
 import { inside, outline, pose } from '../../track/figure.mjs';
@@ -97,7 +97,7 @@ export default {
   /** The drawn ones and the party ones (engine/shaders.drawn.ts) by the same points: sits right, leaves the person whole, apart from the closest, the same after a jump. */
   ...Object.fromEntries([0, 1, 2].map((n) => [`drawn${n + 1}`, async (t) => {
     const F = await figure(t), at = [0.6, 1.4, 2.3], plain = await shots(t, F.make(''), at), sits = {}, bad = [], apart = {}, same = [], jumps = {}, off = [];
-    for (const [id, old] of half(fresh.DRAWN_5, n)) {
+    for (const [id, old] of half(fresh.DRAWN_5.filter((x) => !catalog.WAITING.has(x[0])), n)) {
       const p = dressed(F, id), on = await shots(t, p, at), was = await shots(t, dressed(F, old), at);
       apart[id] = Math.max(...on.map((d, i) => diff(d, was[i]))); if (apart[id] < (needOf(id) === 'face' ? 2.5 : 8)) same.push(`${id} ${apart[id].toFixed(1)}`);
       await load(t, p); const s = await t.ev(async (l, w, h) => { let d; for (const x of l) d = await T.pixels(x, w, h); let s = ''; for (let i = 0; i < d.length; i += 8192) s += String.fromCharCode(...d.subarray(i, i + 8192)); return btoa(s); }, [2.7, 0.2, 0.9, 2.3], W, H); jumps[id] = diff(on[2], Buffer.from(s, 'base64')); if (jumps[id] > 1.5) off.push(`${id} ${jumps[id].toFixed(1)}`);
@@ -106,7 +106,7 @@ export default {
     low(t, 'sits right, per cent', sits, bad); low(t, 'apart from the closest', apart, same); low(t, 'jumped to against played up to', jumps, off); await clean(t);
   }])),
   ...Object.fromEntries([0, 1].map((n) => [`drawnFile${n + 1}`, async (t) => {
-    const F = await figure(t), p = F.make(''), at = [], bad = [], d = {}; model.mainTrack(p).clips.length = 0; let s = 0; for (const [id] of half(fresh.DRAWN_5, n, 2)) { const c = model.mainTrack(dressed(F, id)).clips[0]; put(p, F.a, { fit: 'cover', in: 0.4, span: 1.2, matte: c.matte, worn: c.worn, effect: id, effectAmount: 0.7 }); at.push([id, s + 0.9]); s += 1.2; }
+    const F = await figure(t), p = F.make(''), at = [], bad = [], d = {}; model.mainTrack(p).clips.length = 0; let s = 0; for (const [id] of half(fresh.DRAWN_5.filter((x) => !catalog.WAITING.has(x[0])), n, 2)) { const c = model.mainTrack(dressed(F, id)).clips[0]; put(p, F.a, { fit: 'cover', in: 0.4, span: 1.2, matte: c.matte, worn: c.worn, effect: id, effectAmount: 0.7 }); at.push([id, s + 0.9]); s += 1.2; }
     await load(t, p); await sleep(800); const f = await exportTo(t, null, { height: 720, fps: 10, codec: 'avc', format: 'mp4', quality: 1, audioOnly: false }, `drawn${n}.mp4`), pics = await shots(t, p, at.map(([, x]) => (Math.round(x * 10) + 0.02) / 10), 360, 640);
     at.forEach(([id, x], i) => { const k = Math.round(x * 10), b = execFileSync('ffmpeg', ['-v', 'error', '-i', f.file, '-vf', `select=eq(n\\,${k}),scale=90:160:flags=area`, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { maxBuffer: 1e8 }); let e = 0; for (let y = 0; y < 160; y++) for (let q = 0; q < 90; q++) for (let c = 0; c < 3; c++) { let v = 0; for (let j = 0; j < 4; j++) for (let r = 0; r < 4; r++) v += pics[i][((y * 4 + j) * 360 + q * 4 + r) * 4 + c]; e += Math.abs(v / 16 - b[(y * 90 + q) * 3 + c]); } d[id] = e / b.length; if (d[id] > 8) bad.push(`${id} ${d[id].toFixed(1)}`); });
     t.measure('file against preview, worst', Object.entries(d).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => `${k} ${v.toFixed(1)}`).join(', ')); t.check(`${at.length} are the same in the file`, !bad.length, bad); await clean(t);

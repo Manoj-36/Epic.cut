@@ -92,3 +92,5 @@
 .fx-ready { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; width: 100%; padding: 14px 16px; border-radius: var(--r); background: var(--raised); text-align: start; } .fx-ready:hover { background: var(--hover); } .fx-ready b { display: block; font-weight: 600; } .fx-ready small { color: var(--dim); font-size: var(--f2); } .fx-or { margin: 20px 0 6px; }
 /* A picture on its way breathes, so that an empty square does not look like a fault. The canvas is 8 points wide until it comes. */
 :is(.fx-grid, .ce-pic, .fx-place, .fx-strip, .ce-look, .fx-screen) canvas[width="8"] { background: #ffffff24; animation: fxcome 1.2s ease-in-out infinite alternate; } @keyframes fxcome { from { opacity: .15; } }
+
+@media (max-width: 345px) { .fx-card b, .fx-card span:last-child { font-size: 10.5px; letter-spacing: -.02em; } }

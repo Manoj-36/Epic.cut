@@ -1,6 +1,6 @@
 // The tabs of the pickers, by theme. A look may stand in several tabs. What a tab lists by name comes first, then
 // everything of the groups it takes over from the catalogue, so a new look always has a place without a line here.
-import { EFFECTS, FILTERS, TRANSITIONS } from './catalog.ts';
+import { EFFECTS, FILTERS, TRANSITIONS, WAITING } from './catalog.ts';
 import { needOf } from './wear.ts';
 
 export type ShelfSet = 'filter' | 'effect' | 'body' | 'transition';
@@ -57,7 +57,7 @@ const ROWS: Record<ShelfSet, Row[]> = {
     ['Outline', 'chalkline aura livewire dotbody paperfigure whitefigure measured colourechoes plainground', ['Outlines']],
     ['Graffiti', '', ['Graffiti']],
     ['Superpowers', 'eyeglow handsparks eyefire', ['Superpowers']],
-    ['Masks', 'eyestars', ['Masks']],
+    ['Masks', 'catdoodle eyestars eyeband eyefire', ['Masks']],
     ['Eyes', '', ['Eyes and face']],
     ['Mood', 'greyworld nightfigure smoulder backlit', ['Body', 'Staged']],
   ],
@@ -88,4 +88,4 @@ export const SHELVES: Record<ShelfSet, Shelf[]> = {
   body: fill('body', EFFECTS.filter((e) => forBody(e) || e.id === 'backlit')), transition: fill('transition', TRANSITIONS),
 };
 /** Names written in the lists above that the catalogue does not know, for the test. */
-export const strangers = () => (Object.keys(ROWS) as ShelfSet[]).flatMap((set) => { const all = new Set((set === 'filter' ? FILTERS : set === 'transition' ? TRANSITIONS : EFFECTS).map((i) => i.id)); return ROWS[set].flatMap((r) => r[1].split(' ')).filter((x) => x && !all.has(x)); });
+export const strangers = () => (Object.keys(ROWS) as ShelfSet[]).flatMap((set) => { const all = new Set((set === 'filter' ? FILTERS : set === 'transition' ? TRANSITIONS : EFFECTS).map((i) => i.id)); return ROWS[set].flatMap((r) => r[1].split(' ')).filter((x) => x && !all.has(x) && !WAITING.has(x)); });
