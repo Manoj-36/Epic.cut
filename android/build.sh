@@ -40,10 +40,13 @@ java8 -cp "$w/stubs" -d "$w/classes" $(find "$here/src" "$w/gen" -name '*.java')
 dalvik-exchange --dex --min-sdk-version=24 --output="$w/dex/classes.dex" "$w/classes" 2> >(grep -v '^Picked up' >&2)
 
 echo "4 The package"
-# Nothing is squeezed, so that files are read straight from the package: a larger download, a quicker start. The site is added by
+# Files are not squeezed, so that they are read straight from the package: a larger download, a quicker start. Only the WebAssembly
+# is, which shrinks to a quarter and is not needed for the start. The site is added by
 # jar and not by aapt, because aapt unpacks files that end in .gz and changes their names.
 pack -0 '' -F "$w/raw.apk"
-(cd "$w" && jar --update --file raw.apk --no-compress --no-manifest -C dex classes.dex -C . assets 2> >(grep -v '^Picked up' >&2))
+(cd "$w" && find assets -name '*.wasm' > wasm.txt && tar cf - -T wasm.txt | (mkdir tight && tar xf - -C tight) && xargs rm < wasm.txt
+ jar --update --file raw.apk --no-compress --no-manifest -C dex classes.dex -C . assets 2> >(grep -v '^Picked up' >&2)
+ jar --update --file raw.apk --no-manifest -C tight assets 2> >(grep -v '^Picked up' >&2))
 zipalign -f -p 4 "$w/raw.apk" "$w/even.apk"
 [ -f "$key" ] || keytool -genkeypair -keystore "$key" -storepass android -keypass android -alias debug -dname "CN=Epic Cut test build" -keyalg RSA -keysize 2048 -validity 10000 >/dev/null 2>&1
 apksigner sign --ks "$key" --ks-pass pass:android --ks-key-alias debug --min-sdk-version 24 --out "$out/epic-cut-test.apk" "$w/even.apk" 2> >(grep -v '^Picked up' >&2)
@@ -52,7 +55,7 @@ echo "5 A look at the result"
 apksigner verify --min-sdk-version 24 "$out/epic-cut-test.apk" 2>/dev/null && echo "signature good"
 zipalign -c -p 4 "$out/epic-cut-test.apk" && echo "files on even places"
 aapt dump badging "$out/epic-cut-test.apk" 2>/dev/null | grep -E '^(package|sdkVersion|targetSdkVersion|uses-permission|launchable|application:)'
-want=$(find "$w/assets/web" -type f | wc -l); have=$(unzip -l "$out/epic-cut-test.apk" | grep ' assets/web/' | grep -vc '/$'); [ "$want" = "$have" ] || { echo "Only $have of $want files are in the package."; exit 1; }
-squeezed=$(unzip -v "$out/epic-cut-test.apk" | grep -E ' (assets/|resources.arsc)' | grep -v '/$' | grep -vc ' Stored ' || true); [ "$squeezed" = 0 ] || { echo "$squeezed files are squeezed and could not be read."; exit 1; }
+want=$(find "$w/assets/web" "$w/tight" -type f | wc -l); have=$(unzip -l "$out/epic-cut-test.apk" | grep ' assets/web/' | grep -vc '/$'); [ "$want" = "$have" ] || { echo "Only $have of $want files are in the package."; exit 1; }
+squeezed=$(unzip -v "$out/epic-cut-test.apk" | grep -E ' (assets/|resources.arsc)' | grep -v '/$\|\.wasm$' | grep -vc ' Stored ' || true); [ "$squeezed" = 0 ] || { echo "$squeezed files are squeezed and could not be read."; exit 1; }
 [ -n "${KEEP:-}" ] || rm -rf "$w"
 echo "$have files, $(du -h "$out/epic-cut-test.apk" | cut -f1): $out/epic-cut-test.apk"

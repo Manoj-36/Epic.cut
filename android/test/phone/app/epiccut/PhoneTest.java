@@ -42,7 +42,7 @@ public final class PhoneTest {
 
     public static void main(String[] a) throws Exception {
         dir = Files.createTempDirectory("phone").toFile(); AssetManager.root = new File(dir, "assets"); ContentResolver.root = new File(dir, "albums"); Environment.root = new File(dir, "sd"); new File(AssetManager.root, "web").mkdirs(); ContentResolver.root.mkdirs();
-        Files.writeString(new File(AssetManager.root, "web/index.html").toPath(), "<title>Epic Cut</title>"); WebView.agent = NEW;
+        Files.writeString(new File(AssetManager.root, "web/index.html").toPath(), "<title>Epic Cut</title>"); Files.writeString(new File(AssetManager.root, "web/a.wasm").toPath(), "machine"); WebView.agent = NEW;
         // Turning cannot be tried here. What can go wrong is a change that the manifest forgets: Android would then start the screen anew.
         String manifest = Files.readString(new File(a[0]).toPath()); for (String c : "orientation screenSize smallestScreenSize screenLayout keyboardHidden uiMode density fontScale locale layoutDirection".split(" ")) is("handles " + c, manifest.matches("(?s).*configChanges=\"[^\"]*\\b" + c + "\\b.*"), true);
         for (int sdk : new int[] {24, 28, 29, 34, 36}) { start(sdk); choose(sdk); save(sdk); }
@@ -52,7 +52,7 @@ public final class PhoneTest {
 
     private static void start(int sdk) throws Exception {
         Main m = open(sdk, null, null); WebView w = web(); is(sdk + " opens our page", w.url, "https://appassets.androidplatform.net/"); is("one page", WebView.ALL.size(), 1);
-        is("the page from the package", text(get(w, w.url, null)), "<title>Epic Cut</title>"); is("a piece", text(get(w, w.url + "index.html", "bytes=1-5")), "title"); is("nothing else", get(w, "https://example.com/", null).status, 403); is("no such file", get(w, w.url + "nope", null).status, 404); is("own memory", get(w, "blob:https://appassets.androidplatform.net/1", null), null);
+        is("the page from the package", text(get(w, w.url, null)), "<title>Epic Cut</title>"); is("a piece", text(get(w, w.url + "index.html", "bytes=1-5")), "title"); is("a squeezed file", text(get(w, w.url + "a.wasm", null)), "machine"); is("its length", get(w, w.url + "a.wasm", null).headers.get("Content-Length"), "7"); is("nothing else", get(w, "https://example.com/", null).status, 403); is("no such file", get(w, w.url + "nope", null).status, 404); is("own memory", get(w, "blob:https://appassets.androidplatform.net/1", null), null);
         loaded(); is("the line goes to our address only", w.hello, "epic-cut-shell-1 https://appassets.androidplatform.net");
         is("rests behind", w.rests, false); m.onPause(); m.onStop(); is("rests behind", w.rests, true); m.onStart(); m.onResume(); is("goes on", w.rests, false); is("the same page", WebView.ALL.size(), 1);
         m.onDestroy(); is("page ended", w.dead, true); is("line ended", w.line.closed, true);

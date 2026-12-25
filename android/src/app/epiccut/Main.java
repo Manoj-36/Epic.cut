@@ -58,8 +58,9 @@ public final class Main extends Activity {
         } });
         setContentView(frame);
         site = new Site(new Site.Files() {
-            // Files lie in the package as they are, not squeezed, so their length is known and they are read straight from it.
-            @Override public long size(String path) { try (AssetFileDescriptor f = getAssets().openFd("web/" + path)) { return f.getLength(); } catch (IOException e) { return -1; } }
+            // Files lie in the package as they are and are read straight from it. Only the WebAssembly is squeezed; a fresh stream of those says how long they are.
+            @Override public long size(String path) { try (AssetFileDescriptor f = getAssets().openFd("web/" + path)) { return f.getLength(); } catch (IOException e) { /* squeezed, or not there */ }
+                try (InputStream f = getAssets().open("web/" + path)) { return f.available(); } catch (IOException e) { return -1; } }
             @Override public InputStream open(String path) throws IOException { return getAssets().open("web/" + path, android.content.res.AssetManager.ACCESS_STREAMING); }
         });
         shared = new Shared(this);
