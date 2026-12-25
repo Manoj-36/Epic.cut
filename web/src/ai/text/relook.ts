@@ -7,7 +7,7 @@ import { canvas } from './render.ts';
 import { type FontFit, fitsOf, inkOf, slantOf } from './style.ts';
 import type { FoundText, Picture } from './types.ts';
 
-const ROWS = 56, PAD = 31; // letters in a cut-out, and the room around them
+const ROWS = 44, PAD = 24; // letters in a cut-out, and the room around them
 const gap = (a: Yuv, b: Yuv) => Math.hypot(a[0] - b[0], (a[1] - b[1]) * 1.5, (a[2] - b[2]) * 1.5);
 export interface Probe { text: string; fit: number; sans: number; serif: number; own: string; r: number; rs: number; mine: number; w: number; lean: number; tint: string; fill: string; look: number; box: [number, number, number, number]; tall: number; font: FontFit; edge: boolean; letters?: Float32Array; from?: number; to?: number; hardIn?: boolean; hardOut?: boolean }
 /** One word of a found text: where it stands, in shares of the picture's width. */
@@ -40,8 +40,8 @@ const share = (ps: Patch[], look: Look, reach: number): Float32Array => {
 /** Measures one word. `skip`: places of other words. `sharp`: cut-out pixels for each pixel of the video. */
 export const probe = (text: string, ps: Patch[], skip: Uint8Array | undefined, sharp: number, known: Yuv, now: [string, number, boolean]): Probe | null => {
   let best: Probe | null = null, top = 0; const { w, h } = ps[0];
-  const looks = [...lookOf(ps, PAD, undefined, skip), ...(ps.length > 1 ? lookOf([ps[ps.length - 1]], PAD, undefined, skip) : []), ...lookOf(ps, PAD, known, skip)];
-  for (const l of looks) {
+  // The next way of cutting the letters out is only tried where the one before did not do.
+  for (const way of [() => lookOf(ps, PAD, undefined, skip), () => (ps.length > 1 ? lookOf([ps[ps.length - 1]], PAD, undefined, skip) : []), () => lookOf(ps, PAD, known, skip)]) for (const l of top > 0.75 ? [] : way()) {
     if (l.hollow || top > 0.75) continue; const reach = Math.max(2, Math.min(6, sharp * 1.3)), letters = share(ps, l, reach), look = { ...l, letters }, lean = slantOf(l), box = inkBox(letters, w, h, 0.5); if (!box || Math.abs((box[0] + box[2] - w) / 2) > (w - 2 * PAD) * 0.4 + 5) continue; /* that would be a neighbour */
     const s = fitsOf(text, look, lean, SANS), t = fitsOf(text, look, lean, SERIF), a = s[0], b = t[0]; if (!a) continue; const fit = Math.max(a.fit, b?.fit ?? 0);
     const by = (l: FontFit[], f: string, k: number) => l.find((q) => q.font === f && q.weight === k)?.ink ?? 1, g = [200, 400, 600, 800].map((k) => by(s, 'Geist', k)); let r = 800 + (200 * (1 - g[3])) / Math.max(0.05, g[3] - g[2]); for (let i = 0; i < 3; i++) if (1 < g[i + 1]) { r = 200 + 200 * i + (200 * (1 - g[i])) / Math.max(0.02, g[i + 1] - g[i]); break; }
@@ -57,7 +57,7 @@ const patchOf = (pic: Picture, b: Box, w: number, h: number): Patch => { const c
 export interface Around { width: number; height: number; more: (t: number, width: number) => Promise<Picture | null>; fps?: number; duration: number; brief?: boolean; cancelled?: () => boolean; log?: (what: string, data?: unknown) => void }
 export interface Seen2 { f: FoundText; words: { p: Piece; got: Probe | null }[] }
 /** Looks at every word of the texts. */
-const BACK = 0.7, ON = 0.4;
+const BACK = 0.5, ON = 0.4;
 /** When each word is there, picture by picture round its first and its last moment: its own colour in the shape of its own letters, and not beside them. */
 const edges = async (seen: Seen2[], o: Around, W: number) => {
   const step = 1 / Math.min(30, o.fps || 30), when = new Map<number, (() => void)[]>(); let pic: ImageData | null = null; const done: (() => void)[] = [];
@@ -67,9 +67,9 @@ const edges = async (seen: Seen2[], o: Around, W: number) => {
       if (!got?.letters || got.fit < 0.5 || got.look < 0.3) continue; const { w, letters } = got, h = got.tall + 2 * PAD, n = w * h, s = (p.h * W) / ROWS, b: Box = { cx: p.cx * W, cy: p.cy * W, w: w * s, h: h * s, a: p.a }, core: number[] = [], rim: number[] = [], near = distance(letters.map((v) => (v > 0.45 ? 1 : 0)), w, h);
       for (let y = PAD - 12; y < h - PAD + 12; y++) for (let x = PAD - 12; x < w - PAD + 12; x++) { const i = y * w + x; if (letters[i] > 0.75) core.push(i); else if (near[i] > 4 && near[i] < 12) rim.push(i); } if (core.length < 20 || rim.length < 20) continue;
       // A few hundred points are enough, straight from the picture.
-      const some = (at: number[], most: number) => { const by = Math.max(1, at.length / most), out: [number, number][] = [], c = Math.cos(b.a), e = Math.sin(b.a); for (let q = 0; q < at.length; q += by) { const i = at[Math.floor(q)], u = ((i % w) + 0.5 - w / 2) * s, v = (((i / w) | 0) + 0.5 - h / 2) * s; out.push([Math.floor(b.cx + u * c - v * e), Math.floor(b.cy + u * e + v * c)]); } return out; }, pc = some(core, 200), pr = some(rim, 160);
+      const some = (at: number[], most: number) => { const by = Math.max(1, at.length / most), out: [number, number][] = [], c = Math.cos(b.a), e = Math.sin(b.a); for (let q = 0; q < at.length; q += by) { const i = at[Math.floor(q)], u = ((i % w) + 0.5 - w / 2) * s, v = (((i / w) | 0) + 0.5 - h / 2) * s; out.push([(b.cx + u * c - v * e) / W, (b.cy + u * e + v * c) / W]); } return out; }, pc = some(core, 200), pr = some(rim, 160);
       // How far the letters' places are from what is beside them, on the way from there to the letters' colour. That grows evenly while a word fades in.
-      const row = new Map<number, number>(), raw = new Map<number, Yuv>(), value = (): Yuv => { const { data: d, width: pw, height: ph } = pic!, mean = (at: [number, number][]) => { let n = 0; const o = [0, 0, 0]; for (const [x, y] of at) { if (x < 0 || y < 0 || x >= pw || y >= ph) continue; n++; const i = (y * pw + x) * 4; for (let q = 0; q < 3; q++) o[q] += d[i + q]; } return o.map((v) => v / Math.max(1, n)); }, A = mean(pc), B = mean(pr); return [A[0] - B[0], A[1] - B[1], A[2] - B[2]]; };
+      const row = new Map<number, number>(), raw = new Map<number, Yuv>(), value = (): Yuv => { const { data: d, width: pw, height: ph } = pic!, mean = (at: [number, number][]) => { let n = 0; const o = [0, 0, 0]; for (const [u, v] of at) { const x = Math.floor(u * pw), y = Math.floor(v * pw); if (x < 0 || y < 0 || x >= pw || y >= ph) continue; n++; const i = (y * pw + x) * 4; for (let q = 0; q < 3; q++) o[q] += d[i + q]; } return o.map((v) => v / Math.max(1, n)); }, A = mean(pc), B = mean(pr); return [A[0] - B[0], A[1] - B[1], A[2] - B[2]]; };
       const ask = (t: number) => { const k = Math.round(t / step), T = k * step; if (row.has(k) || T < 0 || T > o.duration - step * 0.6) return; row.set(k, 0); raw.set(k, [0, 0, 0]); const l = when.get(k) ?? []; l.push(() => raw.set(k, value())); when.set(k, l); };
       const mid = (f.start + f.end) / 2; for (let t = f.start - BACK; t <= Math.min(mid, f.start + (words.length > 1 ? 1.5 : 0.5)); t += step) ask(t); for (let t = Math.max(mid, f.end - 0.5); t <= f.end + BACK; t += step) ask(t); for (const q of [0.35, 0.5, 0.65]) ask(f.start + len * q);
       done.push(() => {
@@ -91,7 +91,7 @@ const edges = async (seen: Seen2[], o: Around, W: number) => {
 };
 export const lookAgain = async (texts: FoundText[], o: Around): Promise<Seen2[]> => {
   const k = 1080 / Math.min(o.width, o.height), PW = Math.round(o.width * k), PH = Math.round(o.height * k), W = Math.min(1080, o.width);
-  const jobs = texts.map((f) => { const some = !f.animLoop && !f.path && !!f.style && !/[^\u0000-\u024f\u2000-\u20bf]/.test(f.text), words = some ? wordsOf(f, PW, PH).flat() : [], a = f.start + (f.animIn ? f.animInDur * 0.8 : 0), b = f.end - (f.animOut ? f.animOutDur * 0.8 : 0), n = b - a > 0.5 ? 3 : b - a > 0.2 ? 2 : 1; return { f, words, at: words.length ? (n === 1 ? [0.5] : n === 2 ? [0.35, 0.7] : [0.3, 0.6, 0.88]).map((q) => a + (b - a) * q) : [], ps: words.map((): Patch[] => []), skip: words.map((): Uint8Array[] => []) }; });
+  const jobs = texts.map((f) => { const some = !f.animLoop && !f.path && !!f.style && !/[^\u0000-\u024f\u2000-\u20bf]/.test(f.text), words = some ? wordsOf(f, PW, PH).flat() : [], a = f.start + (f.animIn ? f.animInDur * 0.8 : 0), b = f.end - (f.animOut ? f.animOutDur * 0.8 : 0), n = b - a > 0.2 ? 2 : 1; return { f, words, at: words.length ? (n === 1 ? [0.5] : [0.3, 0.8]).map((q) => a + (b - a) * q) : [], ps: words.map((): Patch[] => []), skip: words.map((): Uint8Array[] => []) }; });
   const step = 1 / 15, when = new Map<number, typeof jobs>(); for (const j of jobs) for (const t of j.at) { const q = j.f.end - j.f.start > 0.5 ? Math.round(t / step) * step : t, l = when.get(q); if (l) l.push(j); else when.set(q, [j]); }
   for (const t of [...when.keys()].sort((a, b) => a - b)) {
     if (o.cancelled?.()) throw new Error('cancelled'); const pic = await o.more(t, W); if (!pic) continue; const F = { w: pic.width, h: pic.height };
@@ -107,7 +107,8 @@ export const lookAgain = async (texts: FoundText[], o: Around): Promise<Seen2[]>
   }
   const seen: Seen2[] = jobs.map((j) => ({ f: j.f, words: j.words.map((p, i) => { const ps = j.ps[i]; if (!ps.length) return { p, got: null }; const m = new Uint8Array(ps[0].w * ps[0].h); for (const s of j.skip[i]) for (let e = 0; e < m.length; e++) if (s[e]) m[e] = 1;
     return { p, got: probe(j.f.style.upper ? p.text.toUpperCase() : p.text, ps, m, ROWS / (p.h * W), yuvOf(/^#[0-9a-f]{6}/i.test(j.f.style.color ?? '') ? j.f.style.color! : '#fafafa'), [j.f.style.font ?? 'Geist', j.f.style.weight ?? 400, !!j.f.style.italic]) }; }) }));
-  if (!o.brief) await edges(seen, o, W); /* slow devices keep the times they had */ for (const { words } of seen) for (const { got } of words) delete got?.letters; return seen;
+  if (!o.brief) await edges(seen, o, Math.min(W, 480)); // when a word comes shows on small pictures just as well
+  /* slow devices keep the times they had */ for (const { words } of seen) for (const { got } of words) delete got?.letters; return seen;
 };
 
 const PLAIN = new Set(['Geist', 'Poppins', 'Montserrat', 'Archivo Black', 'Oswald', 'Anton', 'Bebas Neue']), SERIFS = new Set(['Lora', 'Playfair Display', 'DM Serif Display', 'Cinzel']);

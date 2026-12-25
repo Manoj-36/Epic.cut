@@ -21,6 +21,14 @@ const SHORT = new Set('a i is it to of in we my on at as he or by do so if me up
 const SAME = 24, NEW = 42;
 const gap = (a: ArrayLike<number>, b: ArrayLike<number>) => Math.hypot(a[0] - b[0], (a[1] - b[1]) * 1.5, (a[2] - b[2]) * 1.5);
 
+/** One word found twice in one place, one right after the other or both at a time, is one. */
+const once = (l: FoundText[]): FoundText[] => {
+  const out = l.map((f) => f); for (let i = 0; i < out.length; i++) for (let j = 0; j < out.length; j++) {
+    const a = out[i], b = out[j]; if (i === j || a.path || b.path || a.text.includes('\n') || plain(a.text) !== plain(b.text) || !plain(a.text) || a.start > b.start || b.start - a.end > 0.2 || b.end - b.start < 0.05 || Math.abs(a.x - b.x) > Math.max(a.w, b.w) * 0.3 || Math.abs(a.y - b.y) > Math.max(a.h, b.h) * 0.45 || Math.abs(Math.log(a.h / b.h)) > 0.45) continue;
+    if (b.start > a.end - 0.05 && (a.style.font !== b.style.font && a.end - a.start < 0.6)) continue; /* set anew in other letters */ const lead = b.end - b.start > (a.end - a.start) * 1.5 ? b : a; out[i] = { ...lead, start: a.start, end: Math.max(a.end, b.end), animIn: a.animIn, animInDur: a.animInDur, animOut: a.end > b.end ? a.animOut : b.animOut, animOutDur: a.end > b.end ? a.animOutDur : b.animOutDur }; out.splice(j, 1); i = -1; break;
+  } return out;
+};
+
 export class Arrivals {
   readonly all: Batch[] = [];
   private times: number[] = []; private ring: Frame[] = []; private live: Batch[] = [];
@@ -109,15 +117,10 @@ export class Arrivals {
   async mend(texts: FoundText[], nets: Pick<Nets, 'find' | 'latin'>, words: Lexicon, PW: number, PH: number, stop: () => void = () => {}): Promise<FoundText[]> {
     interface One { f: FoundText; p: Piece; k: number }
     const latin = (f: FoundText) => !f.path && !/[^\u0000-\u024f\u2000-\u20bf]/.test(f.text), ones: One[] = texts.filter(latin).flatMap((f) => wordsOf(f, PW, PH).flat().map((p, k) => ({ f, p, k }))), tints = texts.filter((f) => /^#[0-9a-f]{6}/i.test(f.style.color ?? '')).map((f) => ({ f, c: yuvOf(f.style.color!.slice(0, 7)) }));
-    /** How far inside a word's place something lies: along and across, 1 at its rim. */
-    const inside = (p: Piece, x: number, y: number): [number, number] => { const C = Math.cos(p.a), S = Math.sin(p.a), dx = x - p.cx, dy = y - p.cy; return [(dx * C + dy * S) / (p.w / 2 + 0.004), (-dx * S + dy * C) / (p.h / 2 + 0.004)]; };
     const came: Came[] = []; let asked = 0;
     for (const b of this.all) {
-      this.log?.('batch', `${b.t.toFixed(2)}-${b.to.toFixed(2)} ${hex(...b.tint)} ${b.shapes.length} ${b.shapes.slice(0, 6).map((s) => `${s.x0 + b.x0},${s.y0 + b.y0},${s.x1 + b.x0},${s.y1 + b.y0}`).join(' ')}`); if (b.to - b.t < 0.05) continue; const mine = tints.filter(({ f, c }) => gap(c, b.tint) < 55 && f.start < b.t + 5 && f.end > b.t - 5); if (!mine.length) continue;
-      // Whatever came just when, and just where, a known word begins, is that word.
-      const by = ones.filter((o) => Math.abs(o.f.start - b.t) < 0.22 && words.known(o.p.text) > 0.9), at = b.shapes.map((s) => { const x = ((s.x0 + s.x1) / 2 + b.x0) / b.W, y = ((s.y0 + s.y1) / 2 + b.y0) / b.W; return by.find((o) => inside(o.p, x, y).every((v) => Math.abs(v) < 1.15)); }), tall = Math.max(...b.shapes.map((s) => s.y1 - s.y0));
-      const rest = b.shapes.filter((s, i) => !at[i] && s.y1 - s.y0 > tall * 0.4).length, full = [...new Set(at.filter(Boolean) as One[])].every((o) => { const us = b.shapes.flatMap((s, i) => (at[i] === o ? [inside(o.p, (s.x0 + b.x0) / b.W, o.p.cy)[0], inside(o.p, (s.x1 + b.x0) / b.W, o.p.cy)[0]] : [])); const vs = b.shapes.filter((_, i) => at[i] === o), v = (Math.max(...vs.map((s) => s.y1)) - Math.min(...vs.map((s) => s.y0))) / b.W / (o.p.h * Math.cos(o.p.a) + o.p.w * Math.abs(Math.sin(o.p.a))); return Math.max(...us) - Math.min(...us) > 1.55 && v > 0.75 && v < 1.3; });
-      void rest; void full; stop(); asked++; const got = await this.read(b, nets, words); this.log?.('raw', `${b.t.toFixed(2)}-${b.to.toFixed(2)} ${hex(...b.tint)} ${b.shapes.length} ${b.clean.w}x${b.clean.h}+${b.x0}+${b.y0}: ${got.map((g) => `${g.text} ${g.conf.toFixed(2)}${g.lone ? ' lone' : ''}`).join(', ')}`);
+      this.log?.('batch', `${b.t.toFixed(2)}-${b.to.toFixed(2)} ${hex(...b.tint)} ${b.shapes.length} ${b.shapes.slice(0, 6).map((s) => `${s.x0 + b.x0},${s.y0 + b.y0},${s.x1 + b.x0},${s.y1 + b.y0}`).join(' ')}`); if (b.to - b.t < 0.05) continue; const thin = b.shapes.some((s) => s.n >= 12 && s.n < (s.y1 - s.y0) * 4.5), mine = tints.filter(({ f, c }) => gap(c, b.tint) < (thin ? 100 : 55) && f.start < b.t + 5 && f.end > b.t - 5); if (!mine.length) continue;
+      stop(); asked++; const got = await this.read(b, nets, words); this.log?.('raw', `${b.t.toFixed(2)}-${b.to.toFixed(2)} ${hex(...b.tint)} ${b.shapes.length} ${b.clean.w}x${b.clean.h}+${b.x0}+${b.y0}: ${got.map((g) => `${g.text} ${g.conf.toFixed(2)}${g.lone ? ' lone' : ''}`).join(', ')}`);
       came.push(...got.filter((g) => g.lone ? g.conf > 0.88 : (g.known > 0.99 && g.conf > (plain(g.text).length < 3 ? 0.93 : 0.88)) || (g.conf > 0.985 && plain(g.text).length > 3)));
     }
     this.log?.('came', came.map((g) => `${g.from.toFixed(2)}-${g.to.toFixed(2)} ${g.text} ${g.conf.toFixed(2)} @${g.x.toFixed(2)},${g.y.toFixed(2)} ${g.w.toFixed(3)}x${g.h.toFixed(3)} ${((g.a * 180) / Math.PI).toFixed(0)}° ${hex(...g.tint)}`)); this.log?.('asked', `${asked} of ${this.all.length}`);
@@ -126,35 +129,43 @@ export class Arrivals {
     const over = (g: Came, p: Piece) => { const C = Math.cos(g.a), S = Math.sin(g.a), dx = p.cx - g.x, dy = p.cy - g.y, u = Math.abs(dx * C + dy * S), v = Math.abs(-dx * S + dy * C), a = Math.min(g.w, p.w, Math.max(0, (g.w + p.w) / 2 - u)), b = Math.min(g.h, p.h, Math.max(0, (g.h + p.h) / 2 - v)); return (a * b) / Math.min(g.w * g.h, p.w * p.h); };
     const hits = came.map((g) => ones.filter((o) => o.f.start < g.to && o.f.end > g.from && over(g, o.p) > 0.3)), gone = new Set<FoundText>(), fresh: Came[] = [], say = (o: string) => this.log?.('mend', o);
     const right = (g: Came, k: number) => {
-      if (hits[k].some((o) => plain(o.p.text) === plain(g.text) || plain(o.f.text) === plain(g.text))) return true; const own = g.text.split(' ').map((t) => hits[k].filter((o) => plain(o.p.text) === plain(t)).sort((a, b) => Math.abs(a.f.start - g.from) - Math.abs(b.f.start - g.from))[0]); if (own.length < 2 || own.some((o) => !o)) return false;
+      if (hits[k].some((o) => plain(o.p.text) === plain(g.text) || plain(o.f.text) === plain(g.text) || (g.text.includes(' ') && Math.abs(o.f.start - g.from) < 0.3 && ` ${o.f.text.toLowerCase()} `.includes(` ${g.text.toLowerCase()} `)))) return true; const own = g.text.split(' ').map((t) => hits[k].filter((o) => plain(o.p.text) === plain(t)).sort((a, b) => Math.abs(a.f.start - g.from) - Math.abs(b.f.start - g.from))[0]); if (own.length < 2 || own.some((o) => !o)) return false;
       // All of its words are there. One text for them only if they came as one and just do not end as one.
       const a = own.map((o) => o.f.start), z = own.map((o) => o.f.end); return Math.max(...a) - Math.min(...a) > 0.15 || Math.max(...z) - Math.min(...z) < 0.25;
     };
     for (const [k, g] of came.entries()) {
       if (right(g, k)) continue; const brief = g.to - g.from < 0.35, same = hits[k].filter((o) => Math.abs(o.f.start - g.from) < 0.22 && !(brief && words.known(o.p.text) > 0.9 && o.f.confidence > 0.8 && !plain(o.p.text).includes(plain(g.text)) && !plain(g.text).includes(plain(o.p.text))));
-      if (g.lone && !came.some((o) => o !== g && Math.abs(o.y - g.y) < g.h * 0.8 && gap(o.tint, g.tint) < 40) && !ones.some((o) => Math.abs(o.p.cy - g.y) < Math.max(o.p.h, g.h) && Math.abs(Math.log(o.p.h / g.h)) < 0.8 && o.f.start < g.from + 1.5 && o.f.end > g.from - 1.5)) continue; // a sign all by itself, far from any writing
-      if (hits[k].some((o) => words.known(o.f.text) >= g.known && plain(g.text).length > 3 && kin(o.f.text, g.text) > 0.75 && Math.abs(o.f.start - g.from) < 0.3)) continue; // the same words, read no better
+      if (g.lone && ((g.conf < 0.95 && g.text !== 'i') || !ones.some((o) => Math.abs(o.p.cy - g.y) < Math.max(o.p.h, g.h) * 0.8 && Math.abs(o.p.cx - g.x) < Math.max(o.p.h, g.h) * 4 + o.p.w / 2 && Math.abs(Math.log(o.p.h / g.h)) < 0.7 && o.f.start < g.from + 1.2 && o.f.end > g.from - 0.6))) continue; // a sign all by itself, far from any writing
+      if (hits[k].some((o) => (words.known(o.f.text) > g.known || (words.known(o.f.text) === g.known && plain(o.f.text).length >= plain(g.text).length)) && plain(g.text).length > 3 && kin(o.f.text, g.text) > 0.75 && Math.abs(o.f.start - g.from) < 0.3)) continue; // the same words, read no better
       // A piece of a word that was read whole and well: only if the rest of that word came at another moment.
       const more = (o: One) => came.some((r) => r !== g && (Math.abs(r.from - g.from) > 0.05 || gap(r.tint, g.tint) > 50) && over(r, o.p) > 0.25 && Math.hypot(r.x - g.x, r.y - g.y) > Math.min(r.w, g.w) * 0.3);
-      if (same.some((o) => words.known(o.p.text) > 0.99 && o.f.confidence > 0.8 && plain(o.p.text).length > plain(g.text).length && plain(o.p.text).includes(plain(g.text)) && !more(o))) continue;
+      if (same.some((o) => words.known(o.p.text) > 0.99 && o.f.confidence > 0.8 && plain(o.p.text).length > plain(g.text).length && plain(o.p.text).includes(plain(g.text)) && !more(o) && g.w < o.p.w * (1 - 0.5 / plain(o.p.text).length))) continue; // as wide as the longer word: then that had a letter too many
       if (hits[k].some((o) => !same.includes(o) && o.f.end - o.f.start > 0.3 && Math.abs(Math.log(o.p.h / g.h)) < 0.3 && plain(o.p.text).includes(plain(g.text)) && o.f.start < g.from)) continue; // it was there before
       for (const o of same) if (over(g, o.p) > 0.45) gone.add(o.f); fresh.push(g); say(`${g.from.toFixed(2)} ${g.text} for ${same.map((o) => o.f.text).join(' & ') || 'nothing'}`);
+    }
+    // The first letters of a word that came later were taken for the end of the one before it: `is old` was `i sold`.
+    for (const g of fresh) for (const o of ones) {
+      const t = plain(o.p.text), k = plain(g.text); if (gone.has(o.f) || o.f.text.includes(' ') || o.f.text.includes('\n') || t.length < 2 || o.f.start > g.from - 0.1 || o.f.end < g.from || Math.abs(o.p.cy - g.y) > g.h * 0.5) continue; let n = 0; for (let q = 1; q < t.length; q++) if (k.startsWith(t.slice(-q))) n = q;
+      const l = o.p.cx - o.p.w / 2, z = g.x - g.w / 2, w = z - l - g.h * 0.12; if (!n || w <= 0 || o.p.cx + o.p.w / 2 < z + g.h * 0.08 || o.p.cx > g.x) continue; const rest = o.p.text.slice(0, -n); if (words.known(rest) < 0.99) continue;
+      gone.add(o.f); say(`${rest} for ${o.p.text}`); texts = [...texts, { ...o.f, text: rest, x: l + w / 2, w, style: { ...o.f.style, text: rest } }];
     }
     // Words that were read well: their size and place come from here, where nothing else is in the way.
     const put = (f: FoundText, g: Came): FoundText => { const style = { ...DEFAULT_TEXT, ...f.style, text: f.text }, one = inkOf(style, PW, PH), size = Math.max(8, Math.round(style.size * Math.max(0.3, Math.min(3, one.w > 0 ? (f.text.length < 2 ? (g.h * PW) / one.h : (g.w * PW) / one.w) : 1)))); style.size = size; const ink = inkOf(style, PW, PH), C = Math.cos(g.a), S = Math.sin(g.a); return { ...f, x: g.x - (ink.dx * C - ink.dy * S) / PW, y: (g.y * PW - (ink.dx * S + ink.dy * C)) / PH, w: g.w, h: (g.h * PW) / PH, rot: +((g.a * 180) / Math.PI).toFixed(1), style: { ...f.style, size } }; };
     texts = texts.map((f) => {
       if (gone.has(f) || f.path || f.text.includes('\n') || !latin(f)) return f; const g = came.filter((g, k) => !fresh.includes(g) && hits[k].some((o) => o.f === f) && plain(g.text) === plain(f.text) && Math.abs(g.from - f.start) < 0.4).sort((a, b) => b.conf - a.conf)[0]; if (!g) return f;
-      const w = (g.w / f.w), h = (g.h * PW) / PH / f.h; if (w > 0.9 && w < 1.11 && h > 0.88 && h < 1.14) return f; say(`${f.start.toFixed(2)} ${f.text}: ${w.toFixed(2)} times as wide, ${h.toFixed(2)} as high`); return put(f, g);
+      const w = (g.w / f.w), h = (g.h * PW) / PH / f.h; const late = g.from - f.start > 0.25, long = f.end - g.to > 0.4 && g.to - g.from > 0.15 && g.to < this.times[this.times.length - 1] - 0.25 && !this.all.some((b) => b.t > g.to && b.t < f.end && gap(b.tint, g.tint) < 60 && b.shapes.some((s) => Math.abs((s.x0 + s.x1) / 2 + b.x0 - g.x * b.W) < (g.w * b.W) / 2 && Math.abs((s.y0 + s.y1) / 2 + b.y0 - g.y * b.W) < (g.h * b.W) / 2)) /* it only flickers */; const short = g.to - f.end > 0.3 && !texts.some((o) => o !== f && o.start > f.end - 0.15 && o.start < g.to && Math.abs(o.x - g.x) < (o.w + g.w) * 0.35 && Math.abs((o.y * PH) / PW - g.y) < ((o.h * PH) / PW + g.h) * 0.35);
+      if (late || long || short) { f = { ...f, ...(late ? { start: +(g.from - 0.03).toFixed(3), animIn: '' } : {}), ...(long || short ? { end: +(g.to + 0.05).toFixed(3), animOut: '' } : {}) }; say(`${f.text} is there ${f.start}-${f.end}`); }
+      if (w > 0.9 && w < 1.11 && h > 0.88 && h < 1.14) return f; say(`${f.start.toFixed(2)} ${f.text}: ${w.toFixed(2)} times as wide, ${h.toFixed(2)} as high`); return put(f, g);
     });
     // A doubtful word for which nothing came is none.
     const cuts = this.all; texts = texts.filter((f) => { if (f.confidence > 0.8 || !latin(f) || f.text.includes('\n') || f.h * PH < PW * 0.045 || [-0.15, 0.1, 0.25].some((d) => !this.times.some((t) => Math.abs(t - f.start - d) < 0.11))) return true; const x = f.x, y = (f.y * PH) / PW; const some = cuts.some((b) => Math.abs(b.t - f.start) < 0.4 && b.shapes.some((s) => Math.abs((s.x0 + s.x1) / 2 + b.x0 - x * b.W) < (f.w * b.W) / 2 && Math.abs((s.y0 + s.y1) / 2 + b.y0 - y * b.W) < (f.h * b.W * PH) / PW / 2)); if (!some) say(`${f.text} never came`); return some; });
-    if (!fresh.length) return texts;
+    if (!fresh.length) return once(texts);
     // Of a text that goes, the words that nothing new stands for remain.
     const left = texts.flatMap((f): FoundText[] => { if (!gone.has(f)) return [f]; const own = ones.filter((o) => o.f === f), keep = own.filter((o) => !came.some((g) => over(g, o.p) > 0.4 && Math.abs(g.from - f.start) < 1.5)); if (!keep.length || f.text.includes('\n')) return keep.length > own.length / 2 ? [f] : []; return keep.filter((o) => words.known(o.p.text) > 0.9 && plain(o.p.text).length > 1).map((o) => ({ ...f, text: o.p.text, x: o.p.cx, y: (o.p.cy * PW) / PH, w: o.p.w, style: { ...f.style, text: o.p.text } })); });
     for (const g of [...came].filter((g, k) => fresh.includes(g) || (right(g, k) && hits[k].filter((o) => plain(o.p.text) === plain(g.text) || plain(o.f.text) === plain(g.text)).every((o) => gone.has(o.f))))) {
       const style = { ...DEFAULT_TEXT, font: 'Geist', weight: 500, italic: false, text: g.text, stroke: 0, shadow: 0, bgOn: false, color: hex(...g.tint), size: 100 }, one = inkOf(style, PW, PH); style.size = Math.max(8, Math.round(100 * Math.min(4, one.w > 0 ? (g.w * PW) / one.w : 1))); const ink = inkOf(style, PW, PH), C = Math.cos(g.a), S = Math.sin(g.a);
       left.push({ text: g.text, start: +Math.max(0, g.from - 0.03).toFixed(3), end: +(g.to + 0.05).toFixed(3), x: g.x - (ink.dx * C - ink.dy * S) / PW, y: (g.y * PW - (ink.dx * S + ink.dy * C)) / PH, w: g.w, h: (g.h * PW) / PH, rot: +((g.a * 180) / Math.PI).toFixed(1), style, animIn: '', animInDur: 0.5, animOut: '', animOutDur: 0.5, animLoop: '', confidence: +Math.min(0.95, g.conf).toFixed(2) });
     }
-    return left.sort((a, b) => a.start - b.start || a.y - b.y);
+    return once(left).sort((a, b) => a.start - b.start || a.y - b.y);
   }
 }
