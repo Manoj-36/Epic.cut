@@ -17,7 +17,7 @@ import './stage.css';
 export const Time = ({ phone }: { phone: boolean }) => {
   const a = useRef<HTMLSpanElement>(null), dur = useStore((s) => projectDuration(s.project)), fps = useStore((s) => s.project.fps);
   useHead((t) => { const s = phone ? short(Math.floor(t + 1e-3)) : clock(t, fps); if (a.current && a.current.textContent !== s) a.current.textContent = s; }, [fps, phone]);
-  return <span className="tp-time"><span ref={a} style={{ width: `${phone ? short(dur).length - 0.35 : dur >= 3600 ? 9 : 7.2}ch` }}>{phone ? '0:00' : '00:00.00'}</span><small>{phone ? short(dur) : clock(dur, fps)}</small></span>;
+  return <span className={`tp-time${dur >= 600 ? ' long' : ''}`}><span ref={a} style={{ width: `${phone ? short(dur).length - 0.35 : dur >= 3600 ? 9 : 7.2}ch` }}>{phone ? '0:00' : '00:00.00'}</span><small>{phone ? short(dur) : clock(dur, fps)}</small></span>;
 };
 
 /** Adds or removes a keyframe at the playhead; filled when one is there. */
