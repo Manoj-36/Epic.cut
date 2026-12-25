@@ -47,7 +47,7 @@ Read from CapCut's own help pages and guides, from other guides, and from a scre
 | Clones | Copies, rows, fans, frozen moments | have: Clones | 3 |
 | Grounds behind a person | Hearts, colour, collage | have: Heart tunnel, On plain ground, Paper stars | 2 |
 | Superpowers | Eyes and hands with light, wings, speed trails | have: Superpowers, Lit eyes, Sparks from hands. No powers that start by a gesture | 3 |
-| Masks | Glasses and masks that sit on the face | partly: Pixel shades, Ball mask; no animal ears, no hats | 2 |
+| Masks | Glasses and masks that sit on the face | partly: Pixel shades, Ball mask, Drawn cat; no hats, no animals in 3D | 2 |
 | Moods and roles | Small animated signs over the head, costumes | missing | 1 |
 | Body turned to glass, liquid, fire | The person as a material | partly: Made of stars, Smoulder, Dotted person | 2 |
 | Pictures made to move by a model (hug, dance, talk) | A server makes a new video | missing: nothing leaves the device | 2 |
@@ -87,7 +87,7 @@ Read from CapCut's own help pages and guides, from other guides, and from a scre
 | Moving | Keys for place, size, turn, opacity, volume, looks, masks, text style; own easing curves; motion blur |
 | Following | Face, body or any object; stickers, texts and blurs stick to it |
 | Cut-out | People in one tap, any object by a frame, green screen, masks |
-| Looks | 115 filters, 211 effects, 107 transitions, wheels, curves, single colours, LUT files, twelve blends |
+| Looks | 115 filters, 212 effects, 107 transitions, wheels, curves, single colours, LUT files, twelve blends |
 | Text | 37 styles, 25 fonts, 57 ways in and out, 30 loops, pieces by letter, word or line, Kannada and other Indian scripts joined correctly |
 | Sound | Levels, fades, pitch, voices, beats, music that steps back under speech |
 | Canvas | Eight shapes, colour, blend, blur or picture behind, turning a wide video into a tall one that follows the person |

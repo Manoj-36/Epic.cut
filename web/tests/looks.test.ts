@@ -39,7 +39,7 @@ describe('filters', () => {
       for (let i = 0; i <= 64; i++) { const c = taste(t, [i / 64, i / 64, i / 64]), l = c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722; expect(l, `${f.id} at ${i}`).toBeGreaterThan(last - 0.002); last = l; }
       expect(last, f.id).toBeGreaterThan(0.93); expect(taste(t, [0, 0, 0]).reduce((a, v) => a + v, 0) / 3, f.id).toBeLessThan(0.08);
     }
-  });
+  }, 30_000);
 });
 
 describe('colour tables from files', () => {

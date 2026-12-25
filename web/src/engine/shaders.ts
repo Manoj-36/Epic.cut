@@ -6,7 +6,7 @@ import { DRAG, LENS, LENS_HEAD } from './shaders.lens.ts';
 import { LAYOUTS, LAYOUT_LIB } from './shaders.fxtext.ts';
 import { WORN, WORN_HEAD } from './shaders.worn.ts';
 import { FRAME_FX, FRAME_LIB, FRAME_TRANS } from './shaders.fxframe.ts';
-import { DOODLE_HEAD, DRAWN, DRAWN_HEAD, EYE_HEAD, OVER, PARTY } from './shaders.drawn.ts';
+import { DOODLE_HEAD, DRAWN, DRAWN_HEAD, EYE_HEAD, OVER, PARTY, SPRAY_HEAD } from './shaders.drawn.ts';
 import { NOTE, ONE, ROTO, ROTO_HEAD, WATER } from './shaders.roto.ts';
 
 export const QUAD = `#version 300 es
@@ -355,7 +355,7 @@ const fxHead = (id: string, body: string) => `uniform sampler2D u_tex,u_blur; un
 vec4 T(vec2 p){ return texture(u_tex,p); }
 vec4 B(vec2 p){ return texture(u_blur,p); }
 ${DITHER}
-${WORN[id] || DRAWN[id] || ROTO[id] ? WORN_HEAD : LENS_HEAD[id] ?? ''}${DRAWN[id] || PARTY[id] ? helpers(id, body) : ''}${libFor(body + (ROTO[id] ? ROTO_HEAD : ''))}${ROTO[id] ? ROTO_HEAD : ''}`;
+${WORN[id] || DRAWN[id] || ROTO[id] ? WORN_HEAD : LENS_HEAD[id] ?? ''}${DRAWN[id] || PARTY[id] ? helpers(id, body) : ''}${libFor(body + (ROTO[id] ? ROTO_HEAD : ''))}${body.includes('hand(') ? SPRAY_HEAD : ''}${ROTO[id] ? ROTO_HEAD : ''}`;
 /** `way`, for the staged ones (stage.ts): 'far' where nobody can be, 'near' where somebody may be, both without reading a picture that will be covered. */
 export const fxSource = (id: string, way: '' | 'far' | 'near' = '') => {
   const body = FX[id];

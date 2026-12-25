@@ -102,5 +102,6 @@ export const DRAWN_5 = [
   ['negaworld', 'invert', 'the world is a negative, and a slanted stripe swaps the two'], ['paperstars', 'paperfigure', 'the person in black and white paper on coloured paper with torn stars'],
   ['lightwings', 'aura', 'two wings with feathers of light beat behind the person'], ['dashtrail', 'streak', 'the person drags torn stripes of light to one side'], ['stormeyes', 'eyeglow', 'sparks jump out of both eyes'], ['handorbs', 'handlight', 'a ball of light with small ones round it floats at each hand'],
   ['pixelshades', 'eyeband', 'blocky dark glasses drop onto the eyes'], ['partymask', 'eyeband', 'a gilded mask sits on the face and turns with it'],
+  ['catdoodle', 'eyestars', 'cat ears, nose and whiskers in a trembling line sit on the face'],
   ['fireworks', 'confetti', 'rockets burst in the upper half, their trails fall'], ['goldrain', 'sparkle', 'gold dust, glints and soft round lights fall'], ['countdown', 'confetti', 'three, two, one, then a burst of paper'], ['garland', 'printframe', 'fir twigs, red balls and blinking lights along all edges'],
 ];

@@ -1,6 +1,6 @@
 # Filters, colour and effects
 
-78 filters in eleven groups, 163 effects in fourteen, 101 transitions in eleven, colour tables from files, wheels, curves and single colours. All names, recipes and shaders are our own; nothing was taken from another app or preset pack, so there is no licence to keep.
+115 filters in eleven groups, 163 effects in fourteen, 101 transitions in eleven, colour tables from files, wheels, curves and single colours. All names, recipes and shaders are our own; nothing was taken from another app or preset pack, so there is no licence to keep.
 
 ## Where things are
 
@@ -179,3 +179,10 @@ Smoulder, Fan of copies, Crowd of one and Vanishing line were over a limit at fi
 - **Earlier moments.** Trails and coloured shadows are read from the record and the outline file, so any moment looks the same however one got there. Strobe trail and Left behind keep the last four pictures of the person at steady moments of the clip, in one texture. After a jump the engine fetches the missing ones (`Compositor.owes`, `Engine.exact`); under a moving finger they come once it rests.
 - **Adding one.** A line in `EFFECTS`, its need in `core/wear.ts`, its body in `WORN`, words in `ALSO`, two colours in `OWN_TONES` if it has any, a line in `WORN_3` of `tests/fresh.ts`.
 - On a layer over everything these effects draw nothing, and the panel says why. In a template the effect stays, and the panel offers to find the person in the new clip.
+
+## Edges of a look, drawings, wings, masks and party (25 December)
+
+- **Filters with edges.** `look.frame` names one of `FRAMES` in `core/catalog.ts`: a worn print, a film strip with holes, a booth picture, an instant print, a rough gate, burnt edges, frost. The layer shader draws it after all colours (`edges()` in `engine/shaders.ts`). `seenOf` in `compositor.ts` says which part of the clip the canvas shows, so the edge is never cut off when a clip fills the canvas, and it does not shrink while a clip slides in. How strong the filter is also says how much the edge covers.
+- **Drawn effects.** `engine/shaders.drawn.ts`. `DRAWN` sits on somebody and reads the same as the older ones (`WORN_HEAD`); its needs are `DRAWN_CUT`, `DRAWN_FACE` and `DRAWN_HAND` in `core/wear.ts`. `PARTY` needs nobody and works in what the canvas shows (`u_seen`), so garland and countdown stay whole.
+- **Adding one.** A body, a line in `EFFECTS`, two colours in `OWN_TONES`, a word for its size, everyday words in `ALSO`, a line in `DRAWN_5` of `tests/fresh.ts`. Look at it with `node tests/e2e/worn.mjs drawn --ids=…`.
+- **Limits.** Spray wall and Doodles are drawn in the first two seconds, Pixel shades drop in the first 0.7: at the very start of a clip little is there. Wings are set by the height of the outline, so half a person gets wings by half a height. What they cost on a weak phone is measured by `cost.mjs`, not here.
