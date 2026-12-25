@@ -17,8 +17,8 @@ const BONES: { from: number[]; to: number[]; wide: number; joints: number[]; poi
   { from: [29, 31], to: [27], wide: 0.14, joints: [29, 31], point: true }, { from: [30, 32], to: [28], wide: 0.14, joints: [30, 32], point: true },
 ];
 export const HANDS = [1, 2]; // their numbers in this list
-// A frame around a whole trunk means the trunk, and nobody draws it to the point. Its middle lies a little nearer to the shoulders than to the hips; within the first ten looks the place goes half the way there.
-const TRUNK = 3, MIDDLE = 0.45;
+// A frame around a whole trunk means the trunk, and nobody draws it to the point. Its middle lies a little nearer to the shoulders than to the hips; within the first ten looks the place goes most of the way there. A frame around the chest or the belly alone is shorter and stays where it is.
+const TRUNK = 3, MIDDLE = 0.45, LEAN = 0.85;
 const mid = (b: Body, l: number[]): [number, number] => { let x = 0, y = 0; for (const i of l) { x += b.points[3 * i]; y += b.points[3 * i + 1]; } return [x / l.length, y / l.length]; };
 
 /** The bone that a place on the picture belongs to, by its number. Null when it is not on this person. `off`: how far beside it. */
@@ -49,12 +49,12 @@ export class Ride {
   /** On a hand, and no larger than one. */
   readonly hand: boolean;
   /** `n`: which bone. `step`: from one picture with a body to the next. */
-  constructor(n: number, first: Bone, box: Box, step: number) { this.hand = HANDS.includes(n) && Math.max(box[2] - box[0], box[3] - box[1]) < first.size * 0.36; this.whole = !BONES[n].point && Math.max(box[2] - box[0], box[3] - box[1]) > first.size * BONES[n].wide * 1.3; this.from = first; this.box = box; this.step = step; [this.u, this.v] = this.local(first, (box[0] + box[2]) / 2, (box[1] + box[3]) / 2); if (n === TRUNK && this.whole && box[3] - box[1] > first.long * 0.6) this.lean = (MIDDLE - this.u) / 2; }
+  constructor(n: number, first: Bone, box: Box, step: number) { this.hand = HANDS.includes(n) && Math.max(box[2] - box[0], box[3] - box[1]) < first.size * 0.36; this.whole = !BONES[n].point && Math.max(box[2] - box[0], box[3] - box[1]) > first.size * BONES[n].wide * 1.3; this.from = first; this.box = box; this.step = step; [this.u, this.v] = this.local(first, (box[0] + box[2]) / 2, (box[1] + box[3]) / 2); if (n === TRUNK && this.whole && box[3] - box[1] > first.long * 0.8) this.lean = (MIDDLE - this.u) * LEAN; }
   put(i: number, b: Bone) { this.begin ??= i; this.at.set(i, b); }
   private local(b: Bone, x: number, y: number): [number, number] { const c = Math.cos(b.way), s = Math.sin(b.way), p = x - b.x, q = y - b.y; return [(p * c + q * s) / b.long, (q * c - p * s) / b.size]; } // along it by its own length: the middle of a trunk stays its middle
   /** The bone as it was seen, unless that answer is a wild one: far from the middle one of five. */
   private sane(i: number): Bone | null {
-    const own = this.at.get(i); if (!own) return null; const near = [-2, -1, 0, 1, 2].flatMap((k) => this.at.get(i + k * this.step) ?? []), m = (f: (b: Bone) => number) => median(near.map(f));
+    const own = this.at.get(i); if (!own) return null; const near = [-2, -1, 0, 1, 2].flatMap((k) => this.at.get(i + k * this.step) ?? []), m = (f: (b: Bone) => number) => median(near.map(f)); if (near.length < 3) return own; // of two nobody can say which is the wild one
     return Math.hypot(m((b) => b.x) - own.x, m((b) => b.y) - own.y) < own.size * 0.15 && Math.abs(m((b) => turned(b.way - own.way))) < 0.5 ? own : null;
   }
   private bone(i: number): Bone | null {

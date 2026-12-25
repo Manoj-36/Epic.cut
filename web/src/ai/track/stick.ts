@@ -28,10 +28,10 @@ export const tipAt = (p: Pic, x: number, y: number): { bar: Bar; last: boolean }
     const q = snap(p, b, b.thick, 4) ?? b, L = len(q); if (L < long || q.score < Math.max(much, L * 0.5)) continue;
     for (const last of [false, true]) {
       const s = last ? 1 : -1, ex = last ? q.x1 : q.x0, ey = last ? q.y1 : q.y0, ux = ((q.x1 - q.x0) / L) * s, uy = ((q.y1 - q.y0) / L) * s, k = (x - ex) * ux + (y - ey) * uy, side = Math.abs((y - ey) * ux - (x - ex) * uy);
-      if (k < -Math.min(36, Math.max(12, L * 0.13)) || k > OUT * CELL * 0.85 || side > (L > p.w * 0.25 ? 9 + Math.max(0, k) * 0.12 : 6 + Math.max(0, k) * 0.07)) continue; // an arm is straight too, but shorter: there less is let pass
+      if (k < -Math.min(36, Math.max(12, L * 0.13)) || k > OUT * CELL * 0.85 || side > (L > p.w * 0.25 ? 14 + Math.max(0, k) * 0.12 : 6 + Math.max(0, k) * 0.07)) continue; // a finger is some ten points off; an arm is straight too, but shorter: there less is let pass
       const c = strip(p, q, last).is, at = IN + Math.round(k / CELL), some = (m: number, n: number) => c.slice(m, n).reduce((a, v) => a + v, 0) / (n - m);
-      if (side > 9 + Math.max(0, k) * 0.07 || (k > 12 && some(at - 7, at) < 0.35)) { // not plain to see up to the tap: then one smooth, clear way has to lead there
-        const e = lane(p, q, last), z = DEEP + Math.round(k / CELL), clear = (m: number, n: number) => e.is.slice(m, n).filter((v) => v > 14).length / (n - m), off = (y - ey) * ux - (x - ex) * uy; if (Math.abs(off - e.side[z]) > 8 || clear(DEEP - 20, z - 2) < 0.75 || clear(z - 12, z - 2) < 0.6) continue;
+      if (side > 14 + Math.max(0, k) * 0.07 || (k > 12 && some(at - 7, at) < 0.35)) { // not plain to see up to the tap: then one smooth, clear way has to lead there
+        const e = lane(p, q, last), z = DEEP + Math.round(k / CELL), clear = (m: number, n: number) => e.is.slice(m, n).filter((v) => v > 14).length / (n - m), off = (y - ey) * ux - (x - ex) * uy; if (Math.abs(off - e.side[z]) > 13 || clear(DEEP - 20, z - 2) < 0.75 || clear(z - 12, z - 2) < 0.6) continue;
       }
       if (some(at + 6, at + 18) > 0.75) continue; // it goes on there: not its end
       const v = q.score * (1 - side / 40) * (1 - Math.abs(k) / 200); if (v > top) { top = v; best = { bar: q, last }; }
@@ -52,8 +52,8 @@ export const guide = (first: Bar, looks: Look[], w: number, pace: number, o?: Pa
   };
 };
 
-/** Its exact place in one picture. */
-export const place = (p: Pic, g: { at: Bar; room: number }, thick: number): Bar | null => { let best: Bar | null = null; for (const t of new Set([Math.max(3, thick * 0.7), Math.max(4, thick)])) { const q = snap(p, g.at, t, g.room); if (q && (!best || q.score > best.score)) best = q; } return best && along(g.at, best); };
+/** Its exact place in one picture. A thin thing is looked for in the same two widths wherever it was marked: marked close to the camera it seems wider than it is for most of the clip. */
+export const place = (p: Pic, g: { at: Bar; room: number }, thick: number): Bar | null => { let best: Bar | null = null; for (const t of thick < 7 ? [3, 4] : [thick * 0.7, thick]) { const q = snap(p, g.at, t, g.room); if (q && (!best || q.score > best.score)) best = q; } return best && along(g.at, best); };
 
 const median = (l: number[]) => { const s = [...l].sort((a, b) => a - b); return s[s.length >> 1]; };
 /** Grass and shade cut a piece off an end for a picture or two, or a shadow turns the line. Each end keeps to what the pictures around it say: along the thing always, to the side only when it is far off. The first picture is the one that was marked: it stays as it is. */
