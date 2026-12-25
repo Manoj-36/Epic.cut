@@ -133,19 +133,22 @@ const kinds = (all: Say[]) => {
 /** What several words are most likely written in, taken together. */
 const kindOfAll = (ws: Say[]) => { const l = ws.filter((w) => w.odds); if (!l.length) return null; const sum = KINDS.map((_, i) => l.reduce((a, w) => a + Math.log(w.odds![i] + 1e-3) * Math.min(1, w.sure), 0)), part = (of: (k: (typeof KINDS)[number]) => number, n: number) => { const top = Math.max(...sum), v = Array(n).fill(0); KINDS.forEach((k, i) => (v[of(k)] += Math.exp(sum[i] - top))); return v.indexOf(Math.max(...v)); }; return { heft: part((k) => k.heft, 3), serif: part((k) => k.serif, 2) === 1, lean: part((k) => k.lean, 2) === 1 }; };
 
+/** The same words in the same place again after a blink are one text that flickers, not two. */
+const whole = (texts: FoundText[]): FoundText[] => { const out: FoundText[] = []; for (const f of [...texts].sort((a, b) => a.start - b.start)) { const was = out.find((q) => q.text === f.text && f.start - q.end < 0.36 && f.start > q.end - 0.05 && Math.abs(q.x - f.x) < 0.02 && Math.abs(q.y - f.y) < 0.02 && Math.abs(q.w - f.w) < 0.15 * f.w); if (was) { was.end = f.end; was.animLoop ||= 'blink'; was.animOut = f.animOut; was.animOutDur = f.animOutDur; } else out.push({ ...f }); } return texts.length === out.length ? texts : out; };
+
 /** The texts with the look their letters really have. A line whose words differ becomes several texts. */
 export const decide = (seen: Seen2[], PW: number, PH: number): FoundText[] => {
   let rows = Math.max(0, ...seen.map((q) => q.f.row ?? 0));
   const says = seen.map(({ words }) => words.map(({ p, got }): Say => ({ p, got, sure: got && got.fit > ([...p.text].length < 3 ? 0.36 : 0.42) ? (got.fit - 0.3) * Math.min(4, [...p.text].length) * Math.max(0.15, Math.min(1, got.look * 1.5)) : 0, kind: got && got.serif - got.sans > (got.r > 480 ? -0.03 : 0.005) + Math.max(0, 0.6 - got.fit) * 0.25 ? 'serif' : 'sans', heft: got ? got.r : 0, tint: got ? yuvOf(got.tint) : [0, 128, 128] })));
   kinds(says.flat());
-  return seen.flatMap(({ f }, n): FoundText[] => {
+  return whole(seen.flatMap(({ f }, n): FoundText[] => {
     const all = says[n]; if (!all.some((w) => w.sure > 0.1)) return [f];
     const one = !f.text.includes('\n'), firm = (w: Say) => w.sure > 0.35, runs: Say[][] = [];
     const apart = (a: Say, b: Say) => gap(a.tint, b.tint) > 75 || (a.kind !== b.kind && Math.min(Math.abs(a.got!.serif - a.got!.sans), Math.abs(b.got!.serif - b.got!.sans)) > 0.05 && Math.min(a.got!.fit, b.got!.fit) > 0.6) || (Math.abs(a.heft - b.heft) > 280 && Math.min(a.heft, b.heft) < 480 && Math.max(a.heft, b.heft) > 600 && Math.min(a.got!.fit, b.got!.fit) > 0.6);
     for (const w of all) { const l = runs[runs.length - 1], last = l?.filter(firm).pop(); if (l && (!one || f.path || f.animLoop || (f.animIn && f.animIn !== 'fade') || !firm(w) || !last || !apart(last, w))) l.push(w); else runs.push([w]); }
     const row = runs.length > 1 ? (f.row ?? ++rows) : f.row;
     return runs.map((ws) => styled(f, ws, runs.length > 1, row, PW, PH));
-  });
+  }));
 };
 const styled = (f: FoundText, ws: Say[], part: boolean, row: number | undefined, PW: number, PH: number): FoundText => {
   // Most words of a line go together. They may come one by one: then the first one counts.

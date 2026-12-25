@@ -152,7 +152,19 @@ What is left, the largest first: look, place and size of big leaning words that 
 - Letters that ran together are parted where every part is a common word (`wehadav anandno plan`). Names stay whole.
 - Only marks that could change something are read, at most 20 and 3 more for each second of video. Pictures are those the quick reading fetches anyway.
 
-@@TABLE@@
+### 25 December, noon: what kind of letters
+
+Look was the largest loss over the 21 videos not used for tuning: look 2.1 points, drawn lines 1.9, timing 1.7, place 1.4, words 0.9, layers 0.8, transitions 0.5, cuts 0.3 (points of the mean score lost to each part).
+
+- `ai/text/hand.ts` is a very small net of our own (22,000 numbers, 29 kB as text). It says of each cut-out word how likely it is light, regular or bold, with serifs, leaning. It learned from 52,000 words drawn with the files of 113 open font families, none of which the practice videos use, blurred and damaged. Making it again: `tests/text/hand`. About 4 ms of processor time a word.
+- The same words in the same place again after a blink are one text with the loop Blink.
+
+| Look / all | Old exam, 8 | New exam, 5 | Third, 5 | Fourth, 5 | Never scored before, 3 | Tuned on, 14 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Before | 87.4 / 91.9 | 85.2 / 90.7 | 86.0 / 91.0 | 84.3 / 82.2 | 90.7 / 90.6 | 92.2 / 92.1 |
+| Now | 90.3 / 92.7 | 89.2 / 91.2 | 86.6 / 91.1 | 87.4 / 82.6 | 91.9 / 90.8 | 93.8 / 92.3 |
+
+The faults of the first four exams were listed one by one on this day, and blinking texts were found there, so they are not unseen any more. The three videos `held-13` to `held-15` were scored once before and once after. All of it was worked out in Node, not in a browser; the fourth exam and the three new ones count drawn lines the harder way, with how they were drawn. **95 is not reached on any set.**
 
 `tests/copy.test.ts` keeps building above 95 for each made recipe, and checks that the measure notices a shifted cut, other words, another colour, another speed and a missing transition.
 
