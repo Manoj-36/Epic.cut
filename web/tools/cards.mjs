@@ -1,4 +1,5 @@
 // Packs the finished pictures of the pickers (previews/filter|effect|transition/ID.webp, 240 x 240) into a few files the app reads:
+// (vite.config.ts runs it before every start and build, so public/previews is not kept in the repo)
 //   node tools/cards.mjs            writes public/previews/*.bin and public/previews/index.json, and says what has no picture yet
 // previews/bands.json      {"filterId":"#rrggbb"}, the colour under a filter's picture
 // previews/loops.json      {"effect/ID":{"n":frames,"cols":columns,"fps":12}} for previews/effect/ID.loop.webp, frames in one sheet
@@ -10,11 +11,12 @@ import { SHELVES } from '../src/core/shelves.ts';
 
 const web = path.join(import.meta.dirname, '..'), from = path.join(web, 'previews'), to = path.join(web, 'public/previews'), MOST = 300 * 1024;
 const json = (f) => { try { return JSON.parse(fs.readFileSync(path.join(from, f), 'utf8')); } catch { return {}; } };
-fs.rmSync(to, { recursive: true, force: true }); fs.mkdirSync(to, { recursive: true });
+fs.mkdirSync(to, { recursive: true });
+const write = (f, b) => { const at = path.join(to, f); if (!fs.existsSync(at) || !fs.readFileSync(at).equals(b)) { fs.writeFileSync(`${at}.new`, b); fs.renameSync(`${at}.new`, at); } };
 
 const files = [], pack = (name, list) => {
   const at = {}; let parts = [], size = 0, n = 1;
-  const close = () => { if (!parts.length) return; const b = Buffer.concat(parts), f = `${name}${n++}-${createHash('sha256').update(b).digest('hex').slice(0, 8)}.bin`; fs.writeFileSync(path.join(to, f), b); files.push(f); parts = []; size = 0; };
+  const close = () => { if (!parts.length) return; const b = Buffer.concat(parts), f = `${name}${n++}-${createHash('sha256').update(b).digest('hex').slice(0, 8)}.bin`; write(f, b); files.push(f); parts = []; size = 0; };
   for (const [key, file] of list) { const b = fs.readFileSync(file); if (size && size + b.length > MOST) close(); at[key] = [files.length, size, b.length]; parts.push(b); size += b.length; }
   close(); return at;
 };
@@ -26,7 +28,8 @@ for (const [kind, sets] of [['filter', ['filter']], ['effect', ['effect', 'body'
   const moving = ids.filter((id) => sheets[`${kind}/${id}`] && fs.existsSync(pic(id, '.loop.webp')));
   for (const [k, v] of Object.entries(pack(`loop-${kind}`, moving.map((id) => [`${kind}/${id}`, pic(id, '.loop.webp')])))) loops[k] = [...v, sheets[k].n, sheets[k].cols, sheets[k].fps];
 }
-fs.writeFileSync(path.join(to, 'index.json'), JSON.stringify({ files, tiles, loops, bands: json('bands.json') }));
+write('index.json', Buffer.from(JSON.stringify({ files, tiles, loops, bands: json('bands.json') })));
+for (const f of fs.readdirSync(to)) if (f !== 'index.json' && !files.includes(f) && !f.endsWith('.new')) fs.rmSync(path.join(to, f), { force: true });
 const kb = files.reduce((n, f) => n + fs.statSync(path.join(to, f)).size, 0) >> 10;
 console.log(`${Object.keys(tiles).length} pictures, ${Object.keys(loops).length} moving, in ${files.length} files, ${kb} KB`);
 for (const [k, l] of Object.entries(missing)) if (l.length) console.log(`${k}: ${l.length} without a picture: ${l.slice(0, 12).join(' ')}${l.length > 12 ? ' …' : ''}`);

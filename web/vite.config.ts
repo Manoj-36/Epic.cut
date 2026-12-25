@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -63,6 +64,9 @@ const offline = (): Plugin => {
   };
 };
 
+/** Packs the pictures of the pickers, so that what is served is always what lies in previews/. */
+const cards = (): Plugin => ({ name: 'epic-cards', config() { execFileSync(process.execPath, ['--no-warnings', join(import.meta.dirname, 'tools/cards.mjs')], { stdio: 'pipe' }); } });
+
 const ABOUT = 'A video editor that runs entirely on the viewer\'s own device: a preview, a timeline with several tracks, cuts, trims, transitions, effects, filters, text, stickers, music, templates, background removal and export to MP4. Dark, touch-friendly screens for phones and computers. Also known as a mobile-style video editor, clip maker or reel maker.';
 /** For claude.ai pages: words the page can be found by, and none of the files that only an installed app needs. */
 const page = (): Plugin => ({
@@ -73,7 +77,7 @@ const page = (): Plugin => ({
 // `vite build --mode page` leaves out the policy and the service worker, for hosts that bring their own.
 export default defineConfig(({ mode }) => ({
   base: './',
-  plugins: [react(), once(), ...(mode === 'page' ? [page()] : [offline()])],
+  plugins: [cards(), react(), once(), ...(mode === 'page' ? [page()] : [offline()])],
   worker: { format: 'es' },
   build: { target: 'es2022', assetsInlineLimit: 0, chunkSizeWarningLimit: 1200 },
   server: { host: '127.0.0.1', port: 5173 },
