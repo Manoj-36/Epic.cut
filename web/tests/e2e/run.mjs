@@ -31,7 +31,7 @@ for (const s of todo) {
   } catch (e) {
     if (e instanceof Skip) { r.state = r.checks.some((c) => !c.ok) ? 'FAIL' : 'skip'; r.why = e.message; } else { r.state = 'FAIL'; r.why = String(e.message ?? e).slice(0, 600); }
   }
-  const lacks = process.env.EPIC_PC && r.state === 'FAIL' && !r.checks.some((c) => !c.ok) && /no test file (\S+?):/.exec(r.why ?? ''); if (lacks) { r.state = 'skip'; r.why = `${lacks[1]} is not among the clips that may be public`; }
+  const lacks = process.env.EPIC_PC && r.state === 'FAIL' && !r.checks.some((c) => !c.ok) && /(?:no test file |ENOENT.*[\\/]media[\\/])([\w.-]+)/.exec(r.why ?? ''); if (lacks) { r.state = 'skip'; r.why = `${lacks[1]} is not among the clips here`; }
   if (r.state === 'FAIL' && process.env.EPIC_PC) await t?.page.screenshot({ path: path.join(OUT, `fail-${s.id.replace(/\W+/g, '-')}.png`) }).catch(() => {});
   if (r.state === 'FAIL' && process.env.EPIC_PHONE) await env.phone.picture(path.join(OUT, `fail-${s.id.replace(/\W+/g, '-')}.png`)).catch(() => {});
   r.console = [...new Set(t?.errors ?? [])].slice(0, 8);

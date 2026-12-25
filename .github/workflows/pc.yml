@@ -22,6 +22,7 @@ jobs:
         run: echo "parts=$(jq -c '.parts' .github/pc.json)" >> "$GITHUB_OUTPUT"
       - run: for i in 1 2 3; do sudo timeout 90 apt-get update -qq; sudo timeout 120 apt-get install -y -qq ffmpeg && break; done > /dev/null; ffmpeg -version | head -1
       - run: mv site/media web/tests/media && cp -r site/site/models/. web/public/models/ && cd web && npm ci --silent && npx vite build | tail -3 && bash tests/e2e/make-media.sh | tail -60
+      - run: cd web && npx rolldown tests/space/film.ts --platform node --format esm -o /tmp/film.mjs > /dev/null && node /tmp/film.mjs tests/media; python3 -c 'import PIL' 2>/dev/null && python3 tests/track/make_hands.py tests/media/track-hands.mp4; ls tests/media | wc -l
       - run: mkdir pack && mv web/dist pack/dist && mv web/tests/media pack/media
       - uses: actions/upload-artifact@v4
         with: { name: app, path: pack, retention-days: 1, compression-level: 1 }

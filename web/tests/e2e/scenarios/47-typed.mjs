@@ -30,7 +30,7 @@ const D = (m) => m.main.reduce((n, c) => n + c.dur, 0), last = (m) => m.over.at(
 /** Stand-in speech models that understand whistles, as in 45-captions. */
 const speech = async (t) => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'epic-ty-')); execFileSync(process.execPath, [path.join(web, 'tools/speech-pack.mjs'), path.join(web, 'tests/fixtures/speech/recipe.json'), `--dir=${d}`]); t.front.fake = {};
-  for (const f of fs.readdirSync(d, { recursive: true })) if (fs.statSync(path.join(d, f)).isFile()) t.front.fake[HOME + f] = fs.readFileSync(path.join(d, f)); fs.rmSync(d, { recursive: true });
+  for (const f of fs.readdirSync(d, { recursive: true })) if (fs.statSync(path.join(d, f)).isFile()) t.front.fake[HOME + f.replaceAll('\\', '/')] = fs.readFileSync(path.join(d, f)); fs.rmSync(d, { recursive: true });
 };
 
 export default {

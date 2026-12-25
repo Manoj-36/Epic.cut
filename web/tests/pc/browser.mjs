@@ -14,7 +14,8 @@ const KEYS = { Enter: [13, '\r'], Escape: [27], Backspace: [8], Tab: [9], Delete
 const SIGNS = { '-': [189, 'Minus'], '=': [187, 'Equal'], '[': [219, 'BracketLeft'], ']': [221, 'BracketRight'], '\\': [220, 'Backslash'], ';': [186, 'Semicolon'], "'": [222, 'Quote'], ',': [188, 'Comma'], '.': [190, 'Period'], '/': [191, 'Slash'], '`': [192, 'Backquote'] };
 const UPPER = { '_': '-', '+': '=', '{': '[', '}': ']', '|': '\\', ':': ';', '"': "'", '<': ',', '>': '.', '?': '/', '~': '`', '!': '1', '@': '2', '#': '3', $: '4', '%': '5', '^': '6', '&': '7', '*': '8', '(': '9', ')': '0' };
 const BITS = { Alt: 1, Control: 2, Meta: 4, Shift: 8 };
-const keyOf = (k) => {
+const keyOf = (k, held = 0) => {
+  if (/^Key[A-Z]$/.test(k)) k = held & 8 ? k[3] : k[3].toLowerCase(); else if (/^Digit\d$/.test(k)) k = k[5];
   if (KEYS[k]) return { key: k, code: KEYS[k][2] ?? k, vk: KEYS[k][0], text: KEYS[k][1] ?? '' };
   const low = UPPER[k] ?? k.toLowerCase();
   if (/^[a-z]$/.test(low)) return { key: k, code: `Key${low.toUpperCase()}`, vk: low.toUpperCase().charCodeAt(0), text: k };
@@ -55,8 +56,8 @@ class Page extends Place {
     super(ctx.wire, sid); this.ctx = ctx; this.target = target; this.own = []; this.say = { console: [], pageerror: [], request: [], worker: [] }; this.at = 'about:blank'; this.loads = new Set(); this.held = 0; this.mx = 0; this.my = 0; this.down = 0;
     this.wire.ears.set(sid, (m, p) => this.heard(m, p, this)); const page = this;
     this.keyboard = {
-      async down(k) { const d = keyOf(k); if (!d) throw new Error(`no key ${k}`); page.held |= BITS[k] ?? 0; const text = page.held & ~8 ? '' : d.text; await page.client.send('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', modifiers: page.held, windowsVirtualKeyCode: d.vk, code: d.code, key: d.key, text, unmodifiedText: text }); },
-      async up(k) { const d = keyOf(k); page.held &= ~(BITS[k] ?? 0); await page.client.send('Input.dispatchKeyEvent', { type: 'keyUp', modifiers: page.held, windowsVirtualKeyCode: d.vk, code: d.code, key: d.key }); },
+      async down(k) { const d = keyOf(k, page.held); if (!d) throw new Error(`no key ${k}`); page.held |= BITS[k] ?? 0; const text = page.held & ~8 ? '' : d.text; await page.client.send('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', modifiers: page.held, windowsVirtualKeyCode: d.vk, code: d.code, key: d.key, text, unmodifiedText: text }); },
+      async up(k) { const d = keyOf(k, page.held); page.held &= ~(BITS[k] ?? 0); await page.client.send('Input.dispatchKeyEvent', { type: 'keyUp', modifiers: page.held, windowsVirtualKeyCode: d.vk, code: d.code, key: d.key }); },
       async press(k) { await this.down(k); await this.up(k); },
       async type(s) { for (const c of s) { if (keyOf(c)) await this.press(c); else await page.client.send('Input.insertText', { text: c }); } },
     };
