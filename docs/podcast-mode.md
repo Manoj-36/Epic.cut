@@ -69,14 +69,15 @@ The same recordings (same seeds, talk and devices), now all with real samples, 4
 
 | Recordings | Drift within 20 ms an hour | Lined up (middle, largest error) |
 |---|---|---|
-| 30, two or three people (2401) | 99.3%, was 42% on the same samples | 100% (2.1, 9.9 ms), was 99.3% (3.9, 24 ms) |
+| 60, two or three people (2001) | 100%, was 49% from loudness | 100% (2.0, 9.9 ms) |
+| 30, the same (2401) | 99.3%, was 42% on the same samples | 100% (2.1, 9.9 ms), was 99.3% (3.9, 24 ms) |
 | 30, with the text (2101) | 100%, was 46% from loudness | 100% (1.8, 9.6 ms) |
 | 30, no microphones (2201) | 100%, was 69% from loudness | 100% (1.8, 5.8 ms) |
 | 30, no wide camera (2331) | 100%, was 55% from loudness | 100% (1.7, 9.6 ms) |
 | 15 in hard rooms (3001) | 100%, was 37% on the same samples | 100% (2.0, 5.8 ms), was 100% (3.5, 18.7 ms) |
 
 - On set 2401 everything else stayed: start 100%, end 90% (was 87%), silences 99.2%, right person 99.7%, shots and length 100%, whole sentences 97.6%.
-- One device of one recording in 30 was 104 ms an hour off, which is 10 ms at the end of its six minutes.
+- One device of one recording in 150 was 104 ms an hour off, which is 10 ms at the end of its six minutes.
 - In a hard room the folder edit still lines up, but shows everybody for most of the time: microphones that turn quiet parts up by themselves do not tell who talks (right person 33%).
 
 ## 2. One-minute intro
