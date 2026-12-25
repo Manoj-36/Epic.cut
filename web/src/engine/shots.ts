@@ -221,6 +221,19 @@ const rushAt = (f: Feat[], i: number, frames: (s: number) => number, lo: number,
   return { id, err: 0.3, a: Math.min(s, i - 2), b: Math.max(e, i + 1) };
 };
 
+/** Moments at which one picture melts into the next in less than half a second, also where words come or go at the same time, or another cut is near.
+ * There most points are a mixture of what they were before and what they are after, and all of them by the same share: a quarter, a half, three quarters.
+ * Things that move, or a cut, never look like that. */
+const melts = (f: Feat[], frames: (s: number) => number): { i: number; w: number; v: number }[] => {
+  const out: { i: number; w: number; v: number }[] = [], w = Math.round(frames(0.23)), q = Math.round(w / 2); if (w < 4) return out;
+  for (let i = w; i + w < f.length; i++) {
+    const A = f[i - w].g, B = f[i + w].g, at: number[] = []; for (let k = 0; k < A.length; k++) if (Math.abs(B[k] - A[k]) > 28) at.push(k); if (at.length < A.length * 0.28) continue;
+    const share = (j: number, want: number) => { const g = f[j].g; let n = 0; for (const k of at) if (Math.abs((g[k] - A[k]) / (B[k] - A[k]) - want) < 0.2) n++; return n / at.length; }, by = (0.55 * q) / w, v = Math.min(share(i, 0.5), share(i - q, 0.5 - by), share(i + q, 0.5 + by)); if (v < 0.55) continue;
+    const l = out[out.length - 1]; if (l && f[i].t - f[l.i].t < 0.25) { if (v > l.v) out[out.length - 1] = { i, w, v }; } else out.push({ i, w, v });
+  }
+  return out;
+};
+
 /** A lesser change close to a cut, such as light coming and going. */
 const weak = (f: Feat[], q: Cut, c: Cut) => !q.id && !q.lead && dist(f[q.a], f[q.b]) < 0.55 * dist(f[c.a], f[c.b]) && Math.abs(q.b - c.b) > 1;
 /** Coloured light, or a flash, laid over a plain cut: what the pictures near the cut have on top of the calm ones further off. */
@@ -230,12 +243,14 @@ const glowAt = (f: Feat[], c: Cut, frames: (s: number) => number, all: Cut[]): C
   let top = [0, 0, 0], sum = 0; const lit: { k: number; v: number }[] = [];
   for (let k = one + 1; k < two; k++) { const e = more(k, k <= c.a ? one : two), v = Math.max(...e); lit.push({ k, v }); if (v > sum) { sum = v; top = e; } }
   if (sum < 20) return null;
+  // Light falls on most of the picture. Bright words that come or go are only where they are.
+  { const k = lit.find((q) => q.v === sum)!.k, e = k <= c.a ? one : two, g = Array.from({ length: 256 }, (_, i) => Math.max(0, ...[0, 1, 2].map((q) => f[k].rgb[i * 3 + q] - f[e].rgb[i * 3 + q]))); if (g.filter((v) => v > sum * 0.3).length < 96) return null; }
   // Light only ever adds. Where parts got darker as well, the picture itself changed.
   const at = lit.find((q) => q.v === sum)!.k, side = at <= c.a ? one : two; let less = 0; for (let i = 0; i < 768; i++) less += Math.max(0, f[side].rgb[i] - f[at].rgb[i]); if (less / 256 > (top[0] + top[1] + top[2]) * 0.22) return null;
   // Footage that moves differs further out as well; light is strongest at the cut and gone at both ends.
   const rest = median(lit.filter((q) => q.k < one + w * 0.4 || q.k > two - w * 0.4).map((q) => q.v)); if (sum < rest * 3 + 12 || Math.abs(at - c.b) > w * 0.6) return null;
   const on = lit.filter((q) => q.v > sum * 0.3), a = Math.min(c.a, on[0].k - 1), b = Math.max(c.b, on[on.length - 1].k + 1), warm = top[0] > top[2] * 1.45;
-  if (b - a < 3) return null;
+  if (b - a < 3 || (!warm && f[at].luma < Math.max(f[one].luma, f[two].luma) + 14)) return null;
   return { ...c, id: warm ? 'leak' : 'flashcut', dur: f[b].t - f[a].t, at: f[c.b].t };
 };
 
@@ -459,6 +474,11 @@ export const findShots = (f: Feat[], asp = 1): Cut[] => {
     else if (firm) { const s = firm === l ? c : l; kept[kept.length - 1] = s.kind === 'soft' && s.err < 0.3 && D2(s.a, s.b) > 1.2 * d[firm.b] ? s : firm; }
     else if (l.kind === 'soft' && c.kind === 'soft') kept[kept.length - 1] = u.dur < 1.7 && (u.err < 0.3 || u.dur < 0.6) ? { ...u, kind: 'soft' } : D2(c.a, c.b) > D2(l.a, l.b) ? c : l;
     else kept[kept.length - 1] = l.kind === 'burst' ? l : c;
+  }
+  for (const { i, w, v } of melts(f, frames)) {
+    const near = kept.filter((c) => c.b > i - w * 1.1 && c.a < i + w * 1.1 && Math.abs((c.a + c.b) / 2 - i) < w * 1.3), firm = near.find((c) => c.kind === 'cut'); trace?.('melt', f[i].t, v, near.map((c) => c.id).join());
+    if (near.some((c) => c.kind === 'hole' || (c.err < 0.24 && /^(whip|slide|zoom|spin|push|cover|uncover|wipe)/.test(c.id)) || /^(white|flash|flare|black)/.test(c.id)) || near.some((c) => c.id === 'mix' && Math.abs(c.at - f[i].t) < 0.12) || (firm && Math.abs(firm.b - i) > w * 0.6)) continue;
+    const c: Found = { a: i - w, b: i + w, kind: 'soft', id: 'mix', err: 0.1, dur: f[i + w].t - f[i - w].t, at: firm ? f[firm.b].t : f[i].t }; for (const q of near) kept.splice(kept.indexOf(q), 1); const k = kept.findIndex((q) => q.a > c.a); if (k < 0) kept.push(c); else kept.splice(k, 0, c);
   }
   // A guess at something special that fits badly, without a single jump in it: one picture melts into the other.
   for (const [k, c] of kept.entries()) if (/^(soft|burst)$/.test(c.kind) && c.err > 0.29 && /^(zoom|pixelate|mosaic|glitch|spin|tunnel|shatter|blocks)/.test(c.id) && Math.max(...d.subarray(c.a + 1, c.b + 1)) < 0.2) kept[k] = { ...c, id: 'mix' };
