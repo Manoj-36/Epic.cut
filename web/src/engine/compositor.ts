@@ -1,6 +1,6 @@
 // WebGL2 compositor. Draws a project at a moment into a canvas, from pictures handed to it.
 import { FEW } from './shaders.roto.ts';
-import { detailsOf, pairsOf } from './details.ts';
+import { detailsOf, pairsOf, withWide } from './details.ts';
 import { KEEPS, LIKES_CUT, PASTS, STAGE_FX, TRAIL, type Worn, fileAt, lies, needOf, sparks, wornAt } from '../core/wear.ts';
 import { CUT_EDGE, type Clip, type Grade, type Project, type TextStyle, assetOf, clamp, clipEnd, keyed, live, mainTrack, newClip, sourceTime } from '../core/model.ts';
 import { EFFECTS, effectSets, FILTERS, OWN_LABELS, OWN_TONES, lookOf, TRANSITIONS, TRANS_SETS } from '../core/catalog.ts';
@@ -109,8 +109,8 @@ export class Compositor {
   tables = new Map<string, Table>();
   private frame = 0;
   private swept = 0;
-  private W = 0;
-  private H = 0;
+  W = 0;
+  H = 0;
   lost = false;
   /** Called after the graphics chip came back and everything on it has to be made again. */
   onRestore: () => void = () => {};
@@ -480,7 +480,7 @@ export class Compositor {
   /** Boxes round the details of a picture, found anew in every picture, so any moment looks the same however one got there. */
   private details(src: Tex, pairs = false): Float32Array {
     const gl = this.gl, wide = src.w >= src.h, w = wide ? 64 : Math.max(16, Math.round((64 * src.w) / src.h)), h = wide ? Math.max(16, Math.round((64 * src.h) / src.w)) : 64, f = this.fbo('details', w, h), p = this.prog('few', FEW), d = new Uint8Array(w * h * 4);
-    gl.disable(gl.BLEND); gl.useProgram(p.p); this.into(f); this.bind(0, src.t); gl.uniform1i(p.u.u_tex, 0); gl.uniform2f(p.u.u_px, 1 / w, 1 / h); this.draw(p, FULL); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, d); const all = detailsOf(d, w, h); return pairs ? pairsOf(all, src.w / src.h) : all;
+    gl.disable(gl.BLEND); gl.useProgram(p.p); this.into(f); this.bind(0, src.t); gl.uniform1i(p.u.u_tex, 0); gl.uniform2f(p.u.u_px, 1 / w, 1 / h); this.draw(p, FULL); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, d); const all = detailsOf(d, w, h); return pairs ? pairsOf(all, src.w / src.h) : withWide(all, src.w / src.h);
   }
 
   private ride(p: Prog, o: Rider, tones?: [string, string]) {
@@ -528,7 +528,9 @@ export class Compositor {
     gl.colorMask(true, true, true, true); return f;
   }
   /** Copies of the person at steady earlier moments: which ones there are, by clip. */
-  private kept = new Map<string, { key: string; n: number[]; late: number[] }>();
+  private kept = new Map<string, { key: string; n: number[]; late: number[]; fine?: number[] }>();
+  /** How finely a copy is kept, in pixels of the canvas: one taken for a small picture is taken again for a large one. */
+  private fineness = () => this.W * Math.min(1, (this.blurMax < 720 ? 720 : 1200) / Math.max(1, this.W, this.H));
   private keptKey = (c: Clip) => `${c.effect}|${c.effectSpeed ?? 1}|${PASTS[c.effect] ? c.effectSize ?? 1 : ''}|${c.matte}|${c.assetId}|${c.start}|${c.in}|${c.span}|${c.reverse}|${JSON.stringify(c.crop)}|${c.flipH}|${c.flipV}|${JSON.stringify(c.cutEdge ?? 0)}|${JSON.stringify(c.curve ?? 0)}`;
   /** Copy `i` belongs to the first picture of the project at or after its moment, so playing, jumping and exporting take the same one. */
   private keepAt = (i: number, step: number) => Math.ceil(i * step * this.fps - 0.01) / this.fps;
@@ -540,7 +542,7 @@ export class Compositor {
       return [7, 6, 5, 4, 3, 2, 1, 0].map((j) => n - j).filter((i) => i >= 0 && !had.includes(i)).map((i) => c.start + this.keepAt(i, step));
     }
     const step = KEEPS[c.effect] && KEEPS[c.effect] / (c.effectSpeed ?? 1), m = c.matte && this.mattes.get(c.matte); if (!step || c.effectAmount <= 0 || (c.matte && !m) || (!c.matte && !this.cutout) || c.kind !== 'video' || c.still) return [];
-    const k = this.kept.get(c.id), had = k && k.key === this.keptKey(c) && this.fbos.has(`${c.id}:ring`) ? k.n.filter((_, i) => k.late[i] < 0.4 / this.fps) : [], n = this.keepNow(t - c.start, step); return [3, 2, 1, 0].map((j) => n - j).filter((i) => i >= 0 && !had.includes(i)).map((i) => c.start + this.keepAt(i, step));
+    const k = this.kept.get(c.id), had = k && k.key === this.keptKey(c) && this.fbos.has(`${c.id}:ring`) ? k.n.filter((_, i) => k.late[i] < 0.4 / this.fps && k.fine![i] > 0.6 * this.fineness()) : [], n = this.keepNow(t - c.start, step); return [3, 2, 1, 0].map((j) => n - j).filter((i) => i >= 0 && !had.includes(i)).map((i) => c.start + this.keepAt(i, step));
   }
   private pastStep = (c: Clip) => PASTS[c.effect] * (c.effectSize ?? 1);
   /** The last pictures of a clip, small, in rows of four, for smears over time. Which ones are taken follows the same rule as the copies above. */
@@ -554,10 +556,10 @@ export class Compositor {
   private ring(c: Clip, man: Tex, t: number): { ring: Tex; cells: number[] } {
     const gl = this.gl, step = KEEPS[c.effect] / (c.effectSpeed ?? 1), l = (t - c.start) / step + 1e-4, n = this.keepNow(t - c.start, step), key = this.keptKey(c), long = this.blurMax < 720 ? 720 : 1200, s = long / Math.max(man.w, man.h), name = `${c.id}:ring`, w = Math.round((man.w * s) / 2) * 2, h = Math.round((man.h * s) / 2) * 2;
     const had = this.fbos.get(name), f = had && Math.abs(had.w - 2 * w) < 9 && Math.abs(had.h - 2 * h) < 9 ? had : this.fbo(name, 2 * w, 2 * h); let k = this.kept.get(c.id);
-    if (!k || k.key !== key || f !== had) { k = { key, n: [-9, -9, -9, -9], late: [0, 0, 0, 0] }; this.kept.set(c.id, k); }
-    const at = (i: number) => [i & 1, (i >> 1) & 1], slot = n & 3, late = t - c.start - this.keepAt(n, step);
+    if (!k || k.key !== key || f !== had) { k = { key, n: [-9, -9, -9, -9], late: [0, 0, 0, 0], fine: [0, 0, 0, 0] }; this.kept.set(c.id, k); }
+    const at = (i: number) => [i & 1, (i >> 1) & 1], slot = n & 3, late = t - c.start - this.keepAt(n, step), fine = this.fineness();
     // A copy is of the first picture at or after its moment. One that comes much too late, after a jump, is not taken: the engine then asks for the right picture.
-    if (n >= 0 && late < 0.13 && (k.n[slot] !== n || (k.late[slot] > 0.4 / this.fps && late < k.late[slot] - 0.001))) { const [x, y] = at(slot), p = this.prog('copy', COPY); gl.bindFramebuffer(gl.FRAMEBUFFER, f.f); this.up = 1; gl.viewport((x * f.w) / 2, (y * f.h) / 2, f.w / 2, f.h / 2); gl.disable(gl.BLEND); gl.useProgram(p.p); this.bind(0, man.t); gl.uniform1i(p.u.u_tex, 0); gl.uniform1f(p.u.u_dim, 1); this.draw(p, FULL); k.n[slot] = n; k.late[slot] = late; }
+    if (n >= 0 && late < 0.13 && (k.n[slot] !== n || (k.late[slot] > 0.4 / this.fps && late < k.late[slot] - 0.001) || (late < 0.4 / this.fps && fine > 1.5 * k.fine![slot]))) { const [x, y] = at(slot), p = this.prog('copy', COPY); gl.bindFramebuffer(gl.FRAMEBUFFER, f.f); this.up = 1; gl.viewport((x * f.w) / 2, (y * f.h) / 2, f.w / 2, f.h / 2); gl.disable(gl.BLEND); gl.useProgram(p.p); this.bind(0, man.t); gl.uniform1i(p.u.u_tex, 0); gl.uniform1f(p.u.u_dim, 1); this.draw(p, FULL); k.n[slot] = n; k.late[slot] = late; k.fine![slot] = fine; }
     const cells: number[] = []; for (let j = 3; j >= 0; j--) { const i = n - j, [x, y] = at(i & 3), there = i >= 0 && k.n[i & 3] === i; cells.push(x, y, there ? l - i : -1); } return { ring: f, cells };
   }
   /** Takes the copy of an earlier moment without showing anything. */

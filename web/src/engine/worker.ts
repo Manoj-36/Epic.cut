@@ -35,6 +35,9 @@ let grumbled = -1e9;
 const grumble = (e: unknown) => { console.error(e); const n = performance.now(); if (n - grumbled > 15000) { grumbled = n; post({ type: 'note', key: 'draw', message: String((e as Error).message ?? e) }); } };
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
+/** When the last picture has jumped into Close-up box, in seconds. */
+const STANDS = 0.6;
+
 /** One open decoder and what it last showed. Two clips that follow each other without a gap share one. */
 interface Entry { s: Source; m: Media; key: string; used: number; pic: Picture | null; shown: number }
 
@@ -54,7 +57,7 @@ export class Engine {
 
   /** Source time to show, held inside the file so transitions can borrow or freeze frames past a cut. */
   srcAt(c: Clip, t: number) {
-    const m = this.medias.get(c.assetId!);
+    const m = this.medias.get(c.assetId!); if (c.effect === 'closeupbox' && c.effectAmount >= 0.5) t = Math.min(t, c.start + STANDS / (c.effectSpeed ?? 1)); // the picture in the box stands still
     return clamp(sourceTime(c, t), 0, Math.max(0, (m?.info.duration ?? 1e9) - 0.001));
   }
   /** The file to read for a clip: the light copy while things move, the original otherwise. */
@@ -200,7 +203,8 @@ export class Engine {
   }
 
   /** `sure`: the picture is read, not only looked at, so everything belongs in it however busy the person is. */
-  async exact(p: Project, t: number, stop?: () => boolean, sure = false) {
+  async exact(p: Project, t: number, stop?: () => boolean, sure = false, W = 0, H = 0) {
+    if (W) { this.comp.W = W; this.comp.H = H; } // copies of earlier moments are taken as finely as the picture they are for
     for (const k of p.tracks) if (k.clips.some((c) => needsPeople(c) || livecut(c))) { await this.needCutout(); break; }
     if (p.bg.type === 'image' && p.bg.assetId) await this.medias.get(p.bg.assetId)?.picture();
     // After a jump the copies an effect leaves behind are made up for, the oldest first. Not under a moving finger.
@@ -475,7 +479,7 @@ const alone = async <T>(f: () => Promise<T>): Promise<T> => {
 
 const stillAt = async (t: number, height: number) => {
   const p = eng.project!, [w, h] = frameSize(p.width, p.height, height), at = Math.min(t, Math.max(0, projectDuration(p) - 1e-4));
-  await eng.exact(p, at);
+  await eng.exact(p, at, undefined, false, w, h);
   eng.comp.render(p, at, eng.pics, w, h, 0, 0);
   const c = new OffscreenCanvas(w, h); c.getContext('2d')!.putImageData(new ImageData(eng.comp.read(w, h), w, h), 0, 0);
   return c.convertToBlob({ type: height > 400 ? 'image/png' : 'image/jpeg', quality: 0.8 });
@@ -521,7 +525,7 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
   /** The picture at a moment as RGBA, for tests and for the colour picker. */
   pixels: (_id, t: number, w: number, h: number, asPreview = false) => alone(async () => {
     const p = eng.project!; eng.full = !asPreview;
-    await eng.exact(p, t, undefined, true);
+    await eng.exact(p, t, undefined, true, w, h);
     eng.comp.render(p, t, eng.pics, w, h, 0, 0);
     return eng.comp.read(w, h);
   }),

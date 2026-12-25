@@ -81,7 +81,7 @@ export const exportProject = async (eng: Engine, o: ExportOptions, toDisk: boole
       if (cancelled()) throw new Error('cancelled');
       const t = from + (i + 0.02) / o.fps; // just inside the frame, so rounding never shows the one before
       eng.warm(p, t, true);
-      await eng.exact(p, t);
+      await eng.exact(p, t, undefined, false, W, H);
       await audioTo(i / o.fps + 0.6);
       eng.comp.render(p, t, eng.pics, W, H, W, H, false);
       const s = new VideoSample(eng.comp.canvas, { timestamp: i / o.fps, duration: 1 / o.fps });
