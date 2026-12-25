@@ -33,6 +33,10 @@ export const twoBegun = (): (() => void) => { if (!twoHere()) return () => {}; c
 
 /** How long the last cut-outs took on this device, for "About and licences". */
 export interface Took { when: number; clip: number; took: number; fast: boolean } // clip, took: seconds
-const TIMES = 'epic.cut.times';
+const TIMES = 'epic.cut.times', WRONG = 'epic.cut.trouble';
+/** What went wrong with the last cut-outs, for "About and licences". Stays on this device. */
+export interface Trouble { when: number; why: string }
+export const troubles = (): Trouble[] => { try { const l = JSON.parse(localStorage.getItem(WRONG) ?? '[]'); return Array.isArray(l) ? l : []; } catch { return []; } };
+export const noteTrouble = (why: string) => { try { localStorage.setItem(WRONG, JSON.stringify([{ when: Date.now(), why: why.slice(0, 160) }, ...troubles()].slice(0, 5))); } catch { /* not kept */ } };
 export const times = (): Took[] => { try { const l = JSON.parse(localStorage.getItem(TIMES) ?? '[]'); return Array.isArray(l) ? l : []; } catch { return []; } };
 export const noteTime = (t: Took) => { try { localStorage.setItem(TIMES, JSON.stringify([t, ...times()].slice(0, 5))); } catch { /* not kept */ } };

@@ -18,9 +18,10 @@ import { type Item, Menu } from './Menu.tsx';
 import { applyUpdate, install, installed, isApple, startOffline, useInstall, useOfflineReady, useUpdate } from './offline.ts';
 import { ORDERS, type Order, Projects, bringBackup } from './Projects.tsx';
 import { openPick } from '../media/pick.ts';
-import { createProject, freeSpace, getShelf, openBackup, openSample, sizeText, useShelf } from './storage.ts';
+import { createProject, flush, freeSpace, getShelf, openBackup, openSample, sizeText, useShelf } from './storage.ts';
+import { beforeReload, watchNewer } from '../newer.ts';
 
-void startOffline();
+void startOffline(); beforeReload(() => flush()); watchNewer();
 void takeShared(); comeBack();
 
 /** Tools that begin with a video or a picture. Each opens right at its settings, with the project in the shape of the file. */

@@ -9,6 +9,7 @@ import { isApple } from '../home/offline.ts';
 import { appBase } from '../player.ts';
 import { left } from '../kit.tsx';
 import { endWork, showWork } from '../work.tsx';
+import { NEWER, isOld } from '../newer.ts';
 import { get, player, toast } from '../store.ts';
 
 type Box = [number, number, number, number];
@@ -53,15 +54,17 @@ export const fileTime = (c: Clip, t = player.time) => sourceTime(c, clamp(t, c.s
 
 let w: Worker | null = null, bye = 0, n = 0, wait: { id: number; ok: (m: FromTrack) => void; no: (e: Error) => void; stage?: (m: Extract<FromTrack, { type: 'stage' }>) => void; part?: (m: Extract<FromTrack, { type: 'part' | 'held' }>) => void } | null = null;
 export const quit = () => { clearTimeout(bye); w?.terminate(); w = null; const q = wait; wait = null; q?.no(new Error('cancelled')); };
-let alone = false;
+let alone = false, gentle = false;
+/** A start that failed is tried once more with nothing but the plainest way of working. */
+export const startOver = (plain: boolean) => { gentle = plain; quit(); };
 /** One worker for the graphics chip or one for everything else, never both: the memory of an engine only comes back when its worker ends. */
 export const onChip = (v: boolean) => { if (alone === v) return; alone = v; quit(); };
 const wake = () => {
   clearTimeout(bye); if (w) return;
   w = new Worker(new URL('../../ai/track/worker.ts', import.meta.url), { type: 'module' });
   w.onmessage = (e: MessageEvent<FromTrack>) => { const m = e.data; if (!wait || m.id !== wait.id) return; if (m.type === 'stage') { wait.stage?.(m); return; } if (m.type === 'part' || m.type === 'held') { wait.part?.(m); return; } const q = wait; wait = null; if (m.type === 'failed') q.no(new Error(m.message)); else q.ok(m); rest(); };
-  w.onerror = (e) => { const q = wait; wait = null; quit(); q?.no(new Error(`This tool stopped: ${e.message || 'unknown error'}`)); };
-  w.postMessage({ type: 'look', base: appBase(), careful: careful(), alone, two: twoHere() } satisfies ToTrack);
+  w.onerror = (e) => { const q = wait; wait = null; quit(); void isOld().then((old) => q?.no(new Error(old ? NEWER : `This tool stopped: ${e.message || 'unknown error'}`))); };
+  w.postMessage({ type: 'look', base: appBase(), careful: careful(), alone, two: !gentle && twoHere(), plain: gentle } satisfies ToTrack);
 };
 /** Phones that close a page at a fixed amount of memory, however fast they are. */
 export const careful = () => isApple() || player.device?.tier === 'low';
@@ -76,9 +79,11 @@ export const footage = (a: Asset) => { const file = player.blobs.get(a.id); if (
 /** Weak phones look at every second picture of a smaller copy; what lies between is filled in evenly. */
 export const effort = (what: What): Effort => { const tier = player.device?.tier ?? 'mid'; if (what === 'point') return { every: 1, side: tier === 'low' ? 360 : 480 }; /* the shorter side */ if (what === 'hands') return { every: tier === 'high' ? 1 : 2, side: tier === 'low' ? 640 : 960 }; /* hands are small */ return tier === 'low' ? { every: 2, side: 480 } : tier === 'mid' ? { every: what === 'body' ? 2 : 1, side: 640, looks: 2 } : { every: 1, side: 720, looks: 2 }; };
 const PACE = 'epic.track';
+/** Goes up when the work itself has become faster: what an earlier version noted would be far off. */
+const CUT = 'cut3';
 export type Work = What | 'cut';
-export const paces = (): Partial<Record<Work, number>> => { try { return JSON.parse(localStorage.getItem(PACE) ?? '{}') as Partial<Record<Work, number>>; } catch { return {}; } };
-export const notePace = (w: Work, ms: number) => { if (ms) try { localStorage.setItem(PACE, JSON.stringify({ ...paces(), [w]: Math.round(ms * 10) / 10 })); } catch { /* private window */ } };
+export const paces = (): Partial<Record<Work, number>> => { try { const l = JSON.parse(localStorage.getItem(PACE) ?? '{}') as Record<string, number>; return { ...l, cut: l[CUT] } as Partial<Record<Work, number>>; } catch { return {}; } };
+export const notePace = (w: Work, ms: number) => { if (ms) try { localStorage.setItem(PACE, JSON.stringify({ ...paces(), [w === 'cut' ? CUT : w]: Math.round(ms * 10) / 10 })); } catch { /* private window */ } };
 /** Seconds a run over this clip will take, from the last run on this device. Null before the first. */
 export const guessOf = (c: Clip, what: What) => { const ms = paces()[what], a = assetOf(get().project, c); return ms && a ? (Math.min(a.fps || 30, 31) / effort(what).every) * c.span * ms / 1000 : null; };
 

@@ -13,6 +13,7 @@ import { type Bounds, type Grid, type Rect, boundsOf, overlap, resample, roomIn,
 import { type Grey, around, carry, flow, greyOf, steps } from './flow.ts';
 import { type Answer, type Cutout, type Memory, type Seen, Thing } from './lib/cutout.js';
 import type { View } from './reader.ts';
+import { lap } from './laps.ts';
 import { shares, tidy } from './tidy.ts';
 
 export type Line = Outline & { sure: number }; // one picture's outline, packed, and how sure the model was
@@ -153,7 +154,7 @@ export class Cutter {
   async next(v: View, last: Look, crop: Rect, part = false, seen: Promise<Seen> | null = null): Promise<Look> {
     const n = this.k.side, turn = ++this.turn; let tried = false;
     for (let go = 0; ; go++) {
-      const f = await (seen ?? this.k.see(v.grab(crop, this.k.size))), all: Answer[] = []; seen = null; for (const t of this.things) all.push(await this.k.next(f, t)); const [r] = all;
+      let a = performance.now(); const f = await (seen ?? this.k.see(v.grab(crop, this.k.size))), all: Answer[] = []; a = lap('waiting for the look', a); seen = null; for (const t of this.things) all.push(await this.k.next(f, t)); const [r] = all; a = lap('remembering and outline', a);
       const keep = async (from?: Float32Array) => { for (const [i, t] of this.things.entries()) { const a = all[i]; if (from) for (let q = 0; q < n * n; q++) if (from[q] <= -11.9 && a.mask[q] > from[q]) a.mask[q] = from[q]; await this.k.keep(f, t, a, turn); } this.k.free(f); };
       if (r.score <= 0 && !part && last.seen && !tried && crop.some((x, i) => Math.abs(x - this.whole()[i]) > 0.5)) { tried = true; crop = this.whole(); this.k.free(f); continue; } // not where it should be: perhaps it went quickly, so the whole picture is looked at
       if (r.score <= 0) { this.k.free(f); /* nothing to keep in mind: a memory of empty pictures makes it harder to know the thing again */ return this.look(v, crop, r, new Float32Array(n * n).fill(-12), all.map((a) => a.mask)); }
@@ -172,7 +173,7 @@ export class Cutter {
         // Steady: small differences to the outline that came along are mostly the model's own trembling.
         for (let i = 0; i < e.v.length; i++) { const d = Math.abs(e.v[i] - g.v[i]); if (d < 0.45) g.v[i] += (e.v[i] - g.v[i]) * 0.4 * (1 - d / 0.45); }
       }
-      now = greyOf(v.grab(crop, this.fine), this.fine); await keep(raw); return { grid: g, sure, seen: true, crop, grey: steps(now), like, parts: all.map((a) => a.mask) };
+      now = greyOf(v.grab(crop, this.fine), this.fine); a = lap('tidying', a); await keep(raw); lap('learning', a); return { grid: g, sure, seen: true, crop, grey: steps(now), like, parts: all.map((a) => a.mask) };
     }
   }
   /**
@@ -217,7 +218,7 @@ export class Cutter {
     /** All pictures up to the next one to look at. Those between are kept a little wider than the window, which may still move. */
     const read = async (at: number, crop: Rect): Promise<{ v: View; wait: View[] } | null> => {
       const way = Math.sign(end - at) || 1, stop = stops.find((s) => (s - at) * way > 0), goal = Math.min(...[at + way * Math.max(1, Math.round(step() * ease)), end, ...(stop === undefined ? [] : [stop])].map((x) => x * way)) * way, wait: View[] = [], wide: Rect = [crop[0] - crop[2] / 8, crop[1] - crop[3] / 8, crop[2] * 1.25, crop[3] * 1.25];
-      if (at !== end) for (;;) { const { value: v, done } = await it.next(); if (done) break; if ((goal - v.i) * way > 0) { wait.push(v.keep(wide, Math.round(n * 1.25))); tick(); continue; } return { v: v.hold?.() ?? v, wait }; }
+      let a = performance.now(); if (at !== end) for (;;) { const { value: v, done } = await it.next(); a = lap('reading', a); if (done) break; if ((goal - v.i) * way > 0) { wait.push(v.keep(wide, Math.round(n * 1.25))); a = lap('keeping', a); tick(); continue; } return { v: v.hold?.() ?? v, wait }; }
       for (const w of wait) w.free(); return null;
     };
     /** Where the thing is `far` pictures after the look `l`, if it goes on as before. */
@@ -234,7 +235,7 @@ export class Cutter {
           let now = await timed(v, last, crop, false, seen);
           const fixed = await fix?.(v, now), like = last.seen && now.seen ? now.like ?? 1 : last.seen === now.seen ? 1 : 0;
           let a = last, ia = from, rest = wait, miss = false; if (like < 0.72) for (let k = 1; k < wait.length; k += 2) { const w = wait[k], m = await timed(w, a, last.crop, true); if (!m.seen && now.seen) { miss = true; continue; } this.between(a, m, w, rest.slice(0, rest.indexOf(w)), ia, w.i, t, put); put(w.i, pack(m.grid, t[w.i], m.seen ? m.sure : -1)); a = m; ia = w.i; rest = wait.slice(k + 1); }
-          this.between(a, now, close, rest, ia, v.i, t, put); if (fixed) now = fixed;
+          const c = performance.now(); this.between(a, now, close, rest, ia, v.i, t, put); lap('between', c); if (fixed) now = fixed;
           ease = like > 0.93 ? Math.min(1.25, ease * 1.2) /* less than when one does it alone: the next look is planned before this one says how quickly it goes */ : like < 0.84 ? Math.max(0.5, ease * 0.6) : ease + (1 - ease) * 0.3;
           const e = now.seen ? boundsOf(now.grid) : null; drift = b && e ? [(e[0] + e[2] - b[0] - b[2]) / 2 / far, (e[1] + e[3] - b[1] - b[3]) / 2 / far] : [0, 0];
           put(v.i, pack(now.grid, t[v.i], now.seen ? now.sure : -1)); last = now; this.place = now.crop; from = v.i; tick();

@@ -1,7 +1,7 @@
 // The first screen and the projects on it: open, order, every way to begin; choosing, renaming, deleting, which can be taken
 // back at once or for 30 days, and gives the space back only when a project is deleted for good.
 import { sleep } from '../lib.mjs';
-import { choose } from '../build.mjs';
+import { choose, imp } from '../build.mjs';
 const names = (t) => t.ev(() => [...document.querySelectorAll('.rows .row-text strong')].map((x) => x.textContent));
 const kept = (t) => t.ev(async () => { const D = await import('/src/ui/home/db.ts'); return { projects: (await D.keys('projects')).length, cards: (await D.keys('cards')).length, files: (await D.keys('files')).length }; });
 const fill = async (t, list) => {
@@ -71,5 +71,13 @@ export default {
     await fill(t, [['Old', 'astro.png'], ['Lately', 'pic.jpg'], ['Stays', 'pic.jpg']]);
     await t.ev(async () => { const D = await import('/src/ui/home/db.ts'); for (const c of await D.readAll('cards')) if (c.name !== 'Stays') await D.write('cards', c.id, { ...c, deleted: Date.now() - (c.name === 'Old' ? 31 : 29) * 864e5 }); });
     await t.page.reload({ waitUntil: 'load' }); await t.page.waitForFunction('window.epic'); await t.ev(() => !!T); t.check('goes after 30 days', await until(t, async () => (await kept(t)).cards === 2), await kept(t)); await t.ev(() => epic.set({ view: 'home' })); await sleep(300); t.check('the other one is there', (await names(t)).join() === 'Stays', await names(t)); t.check('the late one can still be brought back', /Recently deleted\s*1/.test(await text(t, '.shelf-gone')), await text(t, '.shelf-gone'));
+  },
+  /** Dec 26, a real iPhone: home said "1 clip missing" although the project opened with its clip. A file that is still being copied, or that the phone will not hand out for a moment, is not missing. */
+  async notMissing(t) {
+    const [a] = await imp(t, 'hd.mp4'); await t.ev((x) => { epic.addAssets([x], undefined, 0); epic.set({ view: 'home' }); }, a); await sleep(2500);
+    const rows = () => t.ev(() => [...document.querySelectorAll('.row-text')].map((r) => r.textContent).join(' | '));
+    await t.ev(() => { const F = FileSystemFileHandle.prototype, D = FileSystemDirectoryHandle.prototype; globalThis.__F = [F.getFile, D.getFileHandle]; F.getFile = async () => { throw new DOMException('busy', 'UnknownError'); }; D.getFileHandle = async () => { throw new DOMException('busy', 'UnknownError'); }; void epic.createProject('9:16').then(() => { globalThis.__made = 1; epic.set({ view: 'home' }); }); }); await sleep(4500); t.check('a new project opens although the files are refused', await t.ev(() => globalThis.__made === 1));
+    t.check('refused for a moment is not called missing', !/missing/.test(await rows()), await rows()); await t.ev(() => { [FileSystemFileHandle.prototype.getFile, FileSystemDirectoryHandle.prototype.getFileHandle] = globalThis.__F; });
+    await t.ev(() => { void epic.createProject('1:1').then(() => epic.set({ view: 'home' })); }); await sleep(2000); const names = (await rows()).match(/Project \d+/g) ?? []; t.check('no two projects get the same name', new Set(names).size === names.length, names);
   },
 };

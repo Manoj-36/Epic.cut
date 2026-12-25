@@ -6,6 +6,7 @@ import { type Clip, assetOf, clamp } from '../../core/model.ts';
 import { Btn } from '../kit.tsx';
 import { isPhone, tick } from '../phone.ts';
 import { WorkFace } from '../work.tsx';
+import { reopen } from '../newer.ts';
 import { get, player, usePlaying, useStore, useTime } from '../store.ts';
 import { cutState, hereOf, look, say, setPoints, stepPoints, timeIn, tolOf, useCut } from './cutting.ts';
 import { coverOf, lineOf } from './outline.ts';
@@ -142,7 +143,7 @@ const Points = ({ c }: { c: Clip }) => {
       {nums.map((q) => <button type="button" key={q.i} data-i={q.i} className={`ct-dot${q.keep ? '' : ' off'}${q.i === sel ? ' on' : ''}`} aria-pressed={q.i === sel} aria-label={`Point ${q.n}, ${q.keep ? 'keep' : 'remove'}`} onClick={() => say({ sel: q.i === cutState().sel ? null : q.i })}><b>{q.n}</b></button>)}
       <canvas ref={lens} className="ct-lens" aria-hidden="true" />
       {hint && still && !busy && !chosen && <span className="ct-say">{hint}</span>}
-      {wrong && !busy && <div className="ct-bar" role="alert"><span>The outline could not be worked out.</span><Btn icon="redo" onClick={() => void look()}>Try again</Btn></div>}
+      {wrong && !busy && <div className="ct-bar" role="alert">{wrong === 'old' ? <><span>Epic Cut was updated while it was open.</span><Btn icon="redo" onClick={reopen}>Open again</Btn></> : <><span>The outline could not be worked out.</span><Btn icon="redo" onClick={() => void look()}>Try again</Btn></>}</div>}
       {(busy || !still || fetch !== null) && (opening ? <div className="ct-busy big"><WorkFace say={guess === 'looking' ? 'Finding who or what this is about' : 'Getting ready'} at={null} live={() => { const q = cutState(); return q.guess === 'looking' ? 0.62 : q.fetch !== null ? q.fetch * 0.6 : 0.02; }} /></div> : <span className="ct-busy">Looking…</span>)}
       {chosen && <div className={`ct-bar${low ? ' up' : ''}`} role="toolbar" aria-label={`Point ${chosen.n}`}><Btn icon={chosen.keep ? 'minus' : 'plus'} onClick={() => setPoints(flipTap(pts, here!.t, chosen.i))}>{chosen.keep ? 'Make it Remove' : 'Make it Keep'}</Btn><Btn icon="trash" title={`Delete point ${chosen.n}`} onClick={() => setPoints(dropTap(pts, here!.t, chosen.i), { sel: null })} /></div>}
       {!chosen && !wrong && tool === 'frame' && frame && <div className="ct-bar" role="toolbar" aria-label="Frame"><Btn icon="trash" onClick={() => setPoints(setFrame(pts, here!.t, null))}>Delete the frame</Btn></div>}

@@ -48,12 +48,12 @@ const TAB = 'This may be a private tab. To keep your work, open Epic Cut in an o
 let saidLoose = false; // said once, not for every file
 
 const queue: { a: { id: string; name: string }; b: Blob }[] = [];
-let copying = false;
+let copying = false, hand = ''; // hand: what is being copied right now
 const keepNext = async () => {
   if (copying || shelf.mode !== 'device') return;
   copying = true;
   while (queue.length) {
-    const { a, b } = queue.shift()!;
+    const { a, b } = queue.shift()!; hand = a.id;
     try {
       // On the list is not enough: the copy itself may be gone while its entry stayed.
       const r = await read<FileRecord>('files', a.id); if (r && r.size === b.size && (await isWhole(r))) continue;
@@ -70,7 +70,7 @@ const keepNext = async () => {
       else if (!saidLoose) { saidLoose = true; toast(`"${a.name}" works now, but it cannot be kept after you close this page. ${TAB}`, { bad: true }); }
     }
   }
-  copying = false;
+  copying = false; hand = '';
   put({ copying: null });
   void measure();
 };
@@ -184,7 +184,7 @@ const enter = async (p: Project, my = ++turn): Promise<boolean> => {
 
 export const createProject = async (ratio: string, files: File[] = [], name = '', from?: Origin) => {
   await flush();
-  const n = shelf.cards.filter((c) => !c.deleted).length + 1, p = newProject(name || `Project ${n}`, ratio);
+  const n = 1 + Math.max(0, ...shelf.cards.filter((c) => !c.deleted).map((c) => +(/^Project (\d+)$/.exec(c.name)?.[1] ?? 0))), p = newProject(name || `Project ${n}`, ratio);
   if (from) p.from = from;
   await enter(p);
   put({ opening: null });
@@ -206,7 +206,18 @@ export const knownFiles = async (): Promise<{ here: Known[]; gone: Asset[] }> =>
   for (const id of [now.id, ...shelf.cards.filter((c) => !c.deleted && c.id !== now.id).sort((x, y) => y.modified - x.modified).map((c) => c.id)]) {
     const p = id === now.id ? now : await projectOf(id).catch(() => undefined); if (p) for (const a of [...(p.assets ?? [])].reverse()) if (!a.builtin && !out.has(a.id) && !gone.has(a.id) && have.get(a.id)?.where !== 'folder') { const r = have.get(a.id); if (player.blobs.has(a.id) || (r && (await isKept(r)))) out.set(a.id, { a, bytes: a.size }); else gone.set(a.id, a); }
   }
+  // Nothing is called missing on one look: what is still being copied, or what the phone would not hand out just now, is
+  // here. The same way of finding a file is used as when a project is opened.
+  for (const a of [...gone.values()]) if (onItsWay(a.id) || (await isThere(a))) { gone.delete(a.id); out.set(a.id, { a, bytes: a.size }); }
   return { here: [...out.values()], gone: [...gone.values()] };
+};
+const onItsWay = (id: string) => hand === id || queue.some((q) => q.a.id === id) || failed.some((q) => q.a.id === id);
+const isThere = async (a: Asset): Promise<boolean> => {
+  for (let n = 0; n < 3; n++) {
+    if (n) await nap(300 * n);
+    try { const r = await read<FileRecord>('files', a.id); if (!r) return onItsWay(a.id) || !!(await strayOf(a.id, a.size)); const got = await readBack(r); if (got.file) return true; if (!got.refused) return false; } catch { /* the list itself would not open: ask again */ }
+  }
+  return true; // it was refused each time, which is not the same as gone
 };
 export const fileFor = (a: Asset) => fileOf(a.id, a);
 /** A new project with files that were already looked at. `fresh` ones are copied to this device, the others are here. */

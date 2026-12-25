@@ -7,12 +7,13 @@ import { readMatte } from '../../engine/matte.ts';
 import { doing, dropCut, holdCut } from '../home/stops.ts';
 import type { Held, Shape } from '../../ai/track/protocol.ts';
 import { isPhone } from '../phone.ts';
-import { addExtra, edit, get, player, previewAs, settle, set, showPreview, toast } from '../store.ts';
+import { addExtra, edit, get, player, previewAs, settle, set, showPreview, subscribe, toast } from '../store.ts';
 import { type Ground, type Outline, outlineAt, outlineOf } from './outline.ts';
 import { bringTool, toolHere } from './ready.ts';
 import { type Points, changed, markAt, near, noPoints } from './points.ts';
-import { begun as chipBegun, chipHere, noteTime, said as chipSaid, twoBegun } from './chip.ts';
-import { ask, onChip, clipNow, fileTime, footage, idle, notePace, paces, put, quit, trackState } from './track.ts';
+import { begun as chipBegun, chipHere, noteTime, noteTrouble, said as chipSaid, twoBegun } from './chip.ts';
+import { NEWER, askNewer } from '../newer.ts';
+import { ask, onChip, clipNow, fileTime, footage, idle, notePace, paces, put, quit, startOver, trackState } from './track.ts';
 
 export type Tool = 'keep' | 'drop' | 'frame';
 interface S {
@@ -24,7 +25,7 @@ interface S {
   fresh: string | null; // a clip that was just cut out and waits for the choice where the result goes
   busy: boolean; guess: 'no' | 'looking' | 'found' | 'none'; fetch: number | null;
   still: boolean; // the picture itself has arrived
-  wrong: boolean; // the last look failed, so nothing is known about what is kept
+  wrong: false | 'failed' | 'old'; // the last look failed, so nothing is known about what is kept; old: because the page is older than its files
 }
 const REST: S = { id: null, pts: noPoints(), from: [], tool: 'keep', ground: 'dim', sel: null, seen: null, busy: false, guess: 'no', fetch: null, still: false, fresh: null, way: false, wrong: false };
 let s = REST;
@@ -57,7 +58,7 @@ export const weakOf = (c: Clip) => (c.matte ? marksIn(c, (unsure.get(c.matte) ??
 // ---------- setting points ----------
 
 let shown: { at: Taps; t: number; prior: string | undefined } | null = null; // the question the outline in view answers
-const drafts = new Map<string, { pts: Points; from: Taps[] }>(); // left without finishing, for coming back
+const drafts = new Map<string, { pts: Points; from: Taps[] }>(); // left without finishing, for coming back while the project is open
 /** While points are set the engine shows the bare picture: whole, upright and without any look. */
 const bare = (id: string) => (p: Project): Project => {
   const c = findClip(p, id)?.clip, a = c && assetOf(p, c); if (!c || !a) return p;
@@ -76,6 +77,12 @@ export const stopCut = (forget = false) => {
   if (forget) drafts.delete(s.id); else if (s.pts.past.length) drafts.set(s.id, { pts: s.pts, from: s.from });
   say({ ...REST, ground: s.ground }); previewAs.f = null; showPreview();
 };
+/** Points belong to one clip of one project: with another project all of them are gone, and so is a run that still works on the old one. */
+let mine = get().project.id; subscribe(() => {
+  const id = get().project.id; if (id === mine) return; mine = id;
+  drafts.clear(); unsure.clear(); shown = null; open = null; previewAs.f = null; s = { ...REST, ground: s.ground }; for (const f of subs) f();
+  const j = trackState().job; if (j) { j.stop(); toast(`${j.name === 'Cutting out' ? 'The cut-out' : j.name} was stopped, because another project was opened.`); }
+});
 export const setPoints = (pts: Points, more: Partial<S> = {}) => { say({ pts, ...more, ...(pts.past.length ? { way: false } : {}) }); void look(); };
 export const hereOf = (c: Clip, l = s.pts.marks) => markAt(l, timeIn(c), tolOf(c));
 /** Undo and redo lead to the picture they change. */
@@ -87,8 +94,8 @@ const correcting = (m: Taps) => m !== s.pts.marks[0] || !s.from.length;
 export const plan = (c: Clip): { from: number | null; part: boolean; whole: boolean } => { const d = changed(s.from, s.pts.marks), first = s.from[0]; if (!c.matte || isStill(c)) return { from: null, part: false, whole: true }; const same = !first || !d.some((t) => Math.abs(t - first.t) < 1e-3); return { from: d[0] ?? null, part: !!d.length && !!s.pts.marks.length && same, whole: !!d.length && !!first }; };
 
 /** Shows what is kept on the picture in view. While one look runs, only the last wish waits. */
-export const look = async () => {
-  if (s.busy || !s.id) return; const id = s.id; say({ busy: true, wrong: false });
+export const look = async (again = false): Promise<void> => {
+  if (s.busy || !s.id) return; const id = s.id; let retry = false; say({ busy: true, wrong: false });
   const stage = (m: { stage: string; done: number; total: number }) => { if (s.id === id) say({ fetch: m.stage === 'fetch' && m.done < m.total ? m.done / m.total : null }); };
   try {
     // The tool's files come by themselves as soon as a project is open. If they are still on their way, this waits for the same ones.
@@ -103,14 +110,19 @@ export const look = async () => {
         if (s.id !== id) return; if (r.type === 'peeked' && (still() || (hereOf(c) && Math.abs(timeIn(clipNow(id)!) - t) < 1e-3))) { shown = { at, t, prior: c.matte }; say({ seen: { ...outlineOf(r), t }, fetch: null }); }
       } else if (!pts.marks.length && !pts.past.length && s.guess === 'no') {
         say({ guess: 'looking', seen: null }); let taps: Taps['taps'] = [];
-        try { const r = await ask({ type: 'suggest', from: footage(a), t }, stage); if (r.type === 'suggested') taps = r.taps; } catch (e) { if ((e as Error).message === 'cancelled') return; } // without a suggestion a tap does it
+        try { const r = await ask({ type: 'suggest', from: footage(a), t }, stage); if (r.type === 'suggested') taps = r.taps; } catch (e) { if ((e as Error).message === 'cancelled') return; if ((e as Error).message === NEWER) throw e; } // without a suggestion a tap does it
         if (s.id !== id) return;
         if (taps.length && !s.pts.marks.length && !s.pts.past.length) say({ guess: 'found', pts: noPoints([{ t, taps }]) }); else say({ guess: taps.length ? 'no' : 'none' });
         continue;
       } else if (c.matte) { const o = await stored(c, t); if (s.id !== id) return; if (still()) say({ seen: o && { ...o, t } }); } else say({ seen: null });
       if (still()) break;
     }
-  } catch (e) { if (s.id === id && (e as Error).message !== 'cancelled') { console.error('look', e); say({ wrong: true, seen: null }); shown = null; } } finally { if (s.id === id) say({ busy: false, fetch: null }); }
+  } catch (e) {
+    const why = (e as Error).message; if (s.id !== id || why === 'cancelled') return; console.warn('look', e); shown = null; if (again || why === NEWER) noteTrouble(why);
+    // Once more from the start, and in the plainest way, before anybody is told.
+    if (!again && why !== NEWER) { retry = true; startOver(true); return; }
+    const old = why === NEWER || (await askNewer()); if (s.id === id) say({ wrong: old ? 'old' : 'failed', seen: null });
+  } finally { if (s.id === id) say({ busy: false, fetch: null }); if (retry) void look(true); }
 };
 
 // ---------- the run ----------
@@ -140,8 +152,8 @@ export const cutThrough = async (c: Clip, marks: Taps[], from?: number, back?: H
   tell(back?.at ?? 0, guessOf(c, from)); await idle(); // The preview gives back what it does not need right now.
   if (stopped) return null; if (player.device?.tier !== 'high') await player.remote.call('rest').catch(() => {});
   const old = from !== undefined && c.matte ? player.blobs.get(c.matte) : undefined;
-  const go = (first: Taps[], proof?: Shape) => ask({ type: 'cut', from: footage(a), a: c.in, b: c.in + (c.still ? 0.02 : c.span), marks: first, size: SIZE, every: 0, ...(proof ? { proof } : {}), ...(old ? { keepBefore: { t: from!, matte: old } } : back ? { back } : {}) },
-    (m) => { if (m.stage === 'track') tell(m.done / m.total, m.ms ? ((m.total - m.done) * m.ms) / 1000 : null); }, (m) => { if (stopped) return; if (m.type === 'part') void show.add(m.from, m.to, m.matte); else holdCut({ project, clip: c.id, held: { ...m.held, key } }); });
+  let sofar: Held | undefined; const go = (first: Taps[], proof?: Shape) => ask({ type: 'cut', from: footage(a), a: c.in, b: c.in + (c.still ? 0.02 : c.span), marks: first, size: SIZE, every: 0, ...(proof ? { proof } : {}), ...(old ? { keepBefore: { t: from!, matte: old } } : back ? { back } : {}) },
+    (m) => { if (m.stage === 'track') tell(m.done / m.total, m.ms ? ((m.total - m.done) * m.ms) / 1000 : null); }, (m) => { if (stopped) return; if (m.type === 'part') void show.add(m.from, m.to, m.matte); else { sofar = { ...m.held, key }; holdCut({ project, clip: c.id, held: sofar }); } });
   /** On the graphics chip, alone in its worker. Null: it is not there or no help, and the processor does it. */
   const quick = async () => {
     if (isStill(c) || !(await chipHere())) return null; const [m, ...rest] = use, known = chipSaid() === 'gpu'; let first = use, proof: Shape | undefined;
@@ -152,11 +164,14 @@ export const cutThrough = async (c: Clip, marks: Taps[], from?: number, back?: H
   };
   const start = performance.now(); let fast = false;
   try {
-    let r = await quick(); fast = !!r; if (!r && !stopped) { const over = twoBegun(); try { r = await go(use); } finally { over(); } }
+    let r = await quick(); fast = !!r; if (!r && !stopped) { const over = twoBegun(); try { r = await go(use); } catch (e) {
+      // Once more in the plainest way, from where it was.
+      const why = (e as Error).message; if (stopped || why === 'cancelled' || why === NEWER || /^(This (video|picture)|There is n|"|busy)/.test(why)) throw e; noteTrouble(why); startOver(true); back = sofar ?? back; r = await go(use);
+    } finally { over(); } }
     if (!r || r.type !== 'cut' || stopped) return null; notePace('cut', r.ms); if (!isStill(c) && !back && !old) noteTime({ when: Date.now(), clip: c.span, took: (performance.now() - start) / 1000, fast: fast || r.ran.on === 'webgpu' });
     const x = await addExtra('matte', new File([r.matte], `Cut-out of ${a.name}`)); if (!x) return null;
     unsure.set(x.id, r.weak); return { id: x.id, name: a.name, gone: r.gone, looked: r.looked, weak: r.weak };
-  } catch (e) { const m = (e as Error).message; if (!stopped && m !== 'cancelled') throw e; return null; } finally { show.end(); if (!stopped) { put({ job: null }); doing(''); dropCut(); } }
+  } catch (e) { const m = (e as Error).message; if (!stopped && m !== 'cancelled') { noteTrouble(m); if (m === NEWER) { await askNewer(); return null; } throw e; } return null; } finally { show.end(); if (!stopped) { put({ job: null }); doing(''); dropCut(); } }
 };
 const took = (ms: number) => (ms < 90e3 ? `${Math.max(1, Math.round(ms / 1000))} s` : `${Math.round(ms / 60e3)} min`);
 /** Goes on with a cut-out during which the browser closed the page. */

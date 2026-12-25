@@ -1,5 +1,5 @@
 // "About and licences": the one place for the names of what the app is built with.
-import { times } from '../track/chip.ts';
+import { times, troubles } from '../track/chip.ts';
 import { useEffect, useRef, useState } from 'react';
 import { Btn } from '../kit.tsx';
 import { appBase } from '../player.ts';
@@ -23,6 +23,9 @@ const Stops = () => { const l = stops(); return l.length ? <section><h3>Closed b
 /** How long the last cut-outs took here. */
 const Times = () => { const l = times(), s = (v: number) => `${v < 10 ? v.toFixed(1) : Math.round(v)} s`; return l.length ? <section><h3>Cut out, how long it took</h3><ul>{l.map((x) => <li key={x.when}><b>{s(x.took)}{x.fast ? ', the fast way' : ''}</b><span>for {s(x.clip)} of video, {new Date(x.when).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</span></li>)}</ul></section> : null; };
 
+/** What went wrong in Cut out lately, in the words of the program: to be read off when it keeps failing. */
+const Wrong = () => { const l = troubles(); return l.length ? <section><h3>Cut out, what went wrong</h3><ul>{l.map((x) => <li key={x.when}><b>{x.why}</b><span>{new Date(x.when).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</span></li>)}</ul></section> : null; };
+
 /** What this browser remembers from one visit to the next, and which clips it lost. Read off when clips go missing: a place with a lower number was emptied. */
 const Memory = () => {
   const [q, setQ] = useState<StorageEstimate & { kept?: boolean }>({}), v = visits, l = lostFiles(), day = (t: number) => new Date(t).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }), gb = (n = 0) => (n > 1e9 ? `${(n / 1e9).toFixed(1)} GB` : `${Math.round(n / 1e6)} MB`);
@@ -45,7 +48,7 @@ export const About = ({ close }: { close: () => void }) => {
           <p>Epic Cut edits on this device. Nothing you add leaves it. Faces are found, never recognised.</p>
           <p>It is built with the work of others. Thank you.</p>
           {CREDITS.map((g) => <section key={g.title}><h3>{g.title}</h3><ul>{g.items.map((i) => <li key={i.name}><b>{i.name}{i.by ? <small> by {i.by}</small> : null}</b><span>{i.use}. {i.licence}</span></li>)}</ul></section>)}
-          <Kept /><Memory /><Times /><Stops />
+          <Kept /><Memory /><Times /><Wrong /><Stops />
           {full === null ? <Btn onClick={show}>Show the full licence texts</Btn> : <pre tabIndex={0} aria-label="Licence texts">{full}</pre>}
         </div>
       </div>
