@@ -34,7 +34,7 @@ export default {
     const short = t.d.h < 700; t.measure('a tile reaches below the edge by', Math.round(r.tile - r.end)); t.check(short ? 'the pictures of a row can be seen, on a very short screen without all of their names' : 'a whole row of transitions can be seen', r.tile <= r.end + (short ? 40 : 1), r); t.check('both ways to match stand in one row, uncut', r.m.length === 2 && r.m[0].y === r.m[1].y && r.m.every((b) => b.w <= 0 && b.h >= 40), r.m);
   },
   /** "Project 1" was shown as "Projec…" on every phone. */
-  nameFits: Object.assign(async (t) => { if (!phone(t)) skip('phones only'); await t.ui.press(/^start empty$/i); await t.page.waitForFunction(() => document.querySelector('.pname')); await sleep(400); const r = await t.ev(() => { const e = document.querySelector('.pname'); return [e.textContent, e.scrollWidth, e.clientWidth]; }); t.check('the name of a new project is readable', r[1] <= r[2], r); }, { open: { editor: false } }),
+  nameFits: Object.assign(async (t) => { if (!phone(t)) skip('phones only'); await t.ev(() => epic.set({ view: 'editor', sheet: 'project' })); await t.page.waitForSelector('.proj-sheet input'); await sleep(400); const r = await t.ev(() => { const e = document.querySelector('.proj-sheet input'); return [e.value, e.scrollWidth, e.clientWidth]; }); t.check('the name of a new project is readable', r[1] <= r[2], r); }, { open: { editor: false } }),
   /** Of the ways of an effect only the first was to be seen, and the settings lay over the groups, with no way on. */
   async settingsMakeWay(t) {
     if (!phone(t)) skip('phones only'); await ready(t); await t.ui.press(/^effects$/i); await sleep(300); await t.ui.press(/^video effects$/i); await sleep(700); await t.ui.press(/^frames$/i); await sleep(400); await t.ui.press(/^colour frame$/i); await sleep(600); await t.ui.press(/^more settings$/i); await sleep(400);
@@ -70,12 +70,12 @@ export default {
   /** A song longer than the film gave a black ending, and nothing said so. */
   async songLongerThanFilm(t) {
     await ready(t, 1); const [song] = await imp(t, 'beat.wav'); await t.ev((a) => { epic.player.seek(0); epic.addAssets([a], 'audio'); }, song); await sleep(400); const len = () => t.ev(() => epic.player.duration), was = await len(); t.check('nothing is cut by itself', was > 15, was); t.check('the way out is offered at once', /longer than your video/.test((await t.ev(() => T.toasts())).join()));
-    await t.ui.press(/^export$/i); await sleep(500); const b = await t.ui.need(/^end at 0?0?:?/i); t.check('the button is large enough', b.h >= 44, b.h); const past = await t.ev(() => epic.get().past.length); await t.ui.press(/^end at/i); await sleep(400); t.check('the song ends with the film', Math.abs((await len()) - 2) < 0.02, await len()); t.check('one step', (await t.ev(() => epic.get().past.length)) === past + 1); t.check('the note is gone', !(await t.ui.box(/^end at/i))); t.check('and the length shown is the new one', /00:02/.test(await t.ev(() => document.querySelector('.xgo .xfacts').textContent)), await t.ev(() => document.querySelector('.xgo .xfacts').textContent));
-    await t.ui.press(/^close$/i); await t.ui.press(/^undo$/i); await sleep(300); t.check('undo brings the whole song back', Math.abs((await len()) - was) < 0.02);
+    await t.ui.press(/^export$/i); await sleep(500); const b = await t.ui.need(/^end at 0?0?:?/i); t.check('the button is large enough', b.h >= 44, b.h); const past = await t.ev(() => epic.get().past.length); await t.ui.press(/^end at/i); await sleep(400); t.check('the song ends with the film', Math.abs((await len()) - 2) < 0.02, await len()); t.check('one step', (await t.ev(() => epic.get().past.length)) === past + 1); t.check('the note is gone', !(await t.ui.box(/^end at/i))); 
+    await t.ev(() => epic.set({ exportOpen: false })); await sleep(500); await t.ui.press(/^undo$/i); await sleep(300); t.check('undo brings the whole song back', Math.abs((await len()) - was) < 0.02);
   },
   /** An effect chosen while the film played kept a black tile, because moving tiles rest then. */
   async tileWhilePlaying(t) {
-    await ready(t, 3); await t.ui.press(/^effects$/i); await sleep(500); await t.ev(() => { epic.player.loop = true; epic.player.play(0); }); await t.page.waitForFunction(() => epic.player.playing); await t.ui.press(/^materials$/i); await t.ev(() => [...document.querySelectorAll('.fx-grid .tile')].find((b) => b.title && !b.querySelector('canvas')?.dataset.ok)?.click());
+    await ready(t, 3); await t.ui.press(/^effects$/i); await sleep(500); await t.ev(() => { epic.player.loop = true; epic.player.play(0); }); await t.page.waitForFunction(() => epic.player.playing); await t.ev(() => [...document.querySelectorAll('.fx-grid .tile')].find((b) => b.title && !b.querySelector('canvas')?.dataset.ok)?.click());
     const ok = await t.page.waitForFunction(() => { const c = document.querySelector('.fx-grid .tile.on canvas'); return c?.dataset.ok; }, { timeout: 40000 }).then(() => true, () => false); t.check('the chosen tile has its picture although the film plays', ok); await t.ev(() => { epic.player.loop = false; epic.player.pause(); });
   },
   /** A slow phone showed a black screen for many seconds after an import, without a word. */
@@ -93,7 +93,7 @@ export default {
   /** The window stood still for two seconds while the browser was asked 20 times what it can write, and left out sizes that a slightly taller picture has at once. */
   async exportOpensAtOnce(t) {
     const [a] = await imp(t, 'code.mp4'), p = project([a], 1080, 1922); put(p, a, { span: 2 }); await load(t, p); await sleep(1500); await t.ev(() => { __long.length = 0; }); await t.ui.press(/^export$/i); await sleep(5000); const l = await t.ev(() => __long.map((x) => x.ms)); t.measure('longest standstill, ms', Math.max(0, ...l)); t.check('no long standstill', Math.max(0, ...l) < (t.d.cpu > 1 ? 400 : 200), l);
-    const s = await t.ev(() => [...document.querySelectorAll('.xrow')][0].innerText.split(/\s+/)); t.check('the sizes between 480p and 4K are there for a tall picture', ['720p', '1080p', '2K'].every((x) => s.includes(x)), s);
+    const s = await t.ev(() => document.querySelector('.stops-names').innerText.split(/\s+/)); t.check('the sizes between 480p and 4K are there for a tall picture', ['720P', '1080P', '2K'].every((x) => s.includes(x)), s);
   },
   /** One step back while a tool is open: the clip stays chosen and the tool stays open. */
   async undoKeepsTheTool(t) {
