@@ -65,7 +65,9 @@ Other footage, for measuring only, not in the repo: three clips of the Nepali Si
 | left hand | 77.1% | 91.4% | 3 of 35 | 2 of 6 |
 | right hand, holding the stick | 3.7% | 33.3% (before the hand finder took over, see below) | 8 of 27 | 5 of 14 |
 
-*What the trunk's number means.* The list names the middle of the trunk, judged by eye in each picture; the app carries along the spot that was marked. At 0.8 s he is close to the camera and the frame lies a third of the way down his trunk; later the list marks a little lower than that, so nearly all that is left is one steady difference of 21 points, with 9 around it. Marked at each of the 40 moments in turn, the same bones give 97.5% in the middle (mean 95.9, worst 45, when only his shoulders show). The comparison was not changed: 87.5 is the number for the mark that has been used all along.
+*What the trunk's number means.* The list names the middle of the trunk, judged by eye in each picture; the app carries along the spot that was marked. At 0.8 s he is close to the camera and the frame lies a third of the way down his trunk; later the list marks a little lower than that, so nearly all that is left is one steady difference of 21 points, with 9 around it. Marked at each of the 40 moments in turn, the same bones gave 93.4% on average, 40 at worst.
+
+*Since 25 December* a frame around the whole of a trunk leans on shoulders and hips: nobody draws such a frame to the point, so within the first ten looks (a second) the place goes half the way to the middle of the trunk, 45% of the way from shoulders to hips. A badge or a pocket, a smaller frame, stays where it was put. The old mark now gives TRUNKAPP, marks at the 40 moments 96.1% on average and 92.5 at worst. The 45% comes from this man; on 12 other moments marked by eye before the measuring both ways give 100%.
 
 The outline of a frame around a trunk takes the whole person sooner or later. The outline of a hand likes to run over onto the sleeve or the body; what is several times too large at once, or is found again away from the bone it had been on, is thrown away. A thing that leaves a hand just while its outline is lost is therefore not found again: mark it again. For the hands themselves, Hands is better.
 
@@ -83,9 +85,16 @@ His hiking clip, 33 moments checked by hand: 60.6% before, 90.9% now, typical di
 
 **The held end.** A sleeve or an elbow hides a stretch of the stick, and it goes on above the hand. So when a hand is near one end most of the time, what lies along the line beyond that end is read cell by cell (thin, seen from both sides, in the stick's own colours), and a piece after a gap counts if the hand is in the gap or below it and the piece does not reach far past the hand. One picture says little: the best way of that end through all pictures is chosen, beginning where the drawn frame ends. It does not end below the hand, and the further beyond the hand, the more has to be seen of it. When the forearm goes on along the line, what is seen there is the arm: the hand is the end then. A hand that is not seen for a moment is still there; without any hand nothing is bridged, grass and shade look like more stick too easily.
 
-**The free end** is chosen through all pictures too, without bridging. How much of a cell has to look like the stick follows from how well its inner part is seen.
+**The free end** lies in grass and shade, where a hundred thin short things look a little like more stick (`lane` in `bar.ts`, `freeEnd` in `stick.ts`).
 
-**A point on an end.** An end has nothing to hold on to, the ground behind it changes all the time. When the spot tapped with Custom point is the end of something thin and straight, the whole of it is followed and the point stays on its end. Not on weak devices, and not when the thing is found in less than 40% of the pictures: then the spot is followed as any other.
+1. In every picture the stretch around the end is laid straight along the stick and softened along it over 28 points of 720: a blade of grass fades, what goes on in this direction stays. Then the one smooth way along it that differs most from both sides is taken, at three widths, because the stick comes nearer and goes away.
+2. What the stick looks like, and what lies beyond its end, is learned from the clip itself: how clear a cell of two points is against both sides, and how like the stick's own inner part in colour, each counted before and beyond the end. Half of it counts the whole clip, half the two seconds around, since the ground changes on a walk.
+3. With that the best way of the end through all pictures is chosen; from the better way it learns again; three rounds. In the first round the stick's look is taken from further in, because the line that was found may run far out into the grass.
+4. The marked picture is known: the end is where the frame ends, or where the tap was, and stays there.
+
+No gap is bridged: a stretch of shade as dark as the stick still cuts the end off.
+
+**A point on an end.** An end has nothing to hold on to, the ground behind it changes all the time. When the spot tapped with Custom point is the end of something thin and straight, the whole of it is followed and the point stays on its end. Not on weak devices, and not when the thing is found in less than 40% of the pictures: then the spot is followed as any other. When the tap lies a little beyond what was found, one smooth, clear way has to lead to it.
 
 **Measured, night of 24 December.** Outside the browser, with the same code and pictures, marked at four different moments, within 48 of 720 points. "New moments" are 16 others of his clip, marked by eye before anything was changed and not looked at for tuning; "made-up" are clips of `tests/track/stick.mjs` with known ends (seeds 21 to 26, never used for tuning).
 
@@ -94,14 +103,23 @@ His hiking clip, 33 moments checked by hand: 60.6% before, 90.9% now, typical di
 | right line found | 88.6 | 90.9 | 87.5 | 93.8 | 72.7 | 76.3 |
 | held end | 72.0 | 90.9 | 62.5 | 81.3 | 57.1 | 68.2 |
 | free end | 62.5 | 64.4 | 67.5 | 70.0 | 38.0 | 48.6 |
+| free end, morning of 25 December | | 76.0 | | 75.0 | | 53.9 |
 
-The 79% of the day before was one mark that suited the numbers; other marks gave 72 in the middle. The free end stays weak: in tall grass nobody can say to the point where a thin stick ends, and grass near it looks like more of it. Of 10 moments with the stick hidden, a line is shown at 5 (4 before).
+**The free end was marked a second time**, on 25 December, before anything of that morning was tuned: enlarged pictures with a ruler and nothing found shown in them. Most marks moved by a few points, four by 33 to 50 (0.8, 14.4, 21.6 and 30.4 s: the stick went on, or had ended earlier, than the first list said). At 0.8 s it goes on 47 points beyond the old mark, so "it goes on past the tap into the grass" was right: the tap was not on the end. Against this second list, marked at four moments: 67.0% of 25 before, 86.0% now; on the 16 new moments 63.6% of 11 before, 75.0% now. Both lists are given everywhere, the first one unchanged. Made-up clips that were never used, not even for looking (seeds 31 to 36, without 33): 68.5 before, 70.4 now. On the clips 21 to 26 the upper end fell from 68.2 to 64.5: in two of them the wrong end is taken for the held one.
+
+Of 10 moments with the stick hidden, a line is shown at 5 (4 before).
 
 **A hand marked with Object** now goes to the hand finder. Reckoned outside the browser at 10 pictures a second, with the same mark at 0.8 s: right hand 88.9% of 27 moments (33.3 before), left hand 94.3% of 35 (91.4 before). It is also shown at nearly all moments when the hand is hidden, as Hands does.
 
 **In the app, the whole clip, 25 December:** right hand marked with Object 96% of 27 moments, left hand 97% of 35, stick 97% of 33, middle of the trunk 87.5% of 40. Ends through Object, within 48 of 720 points: upper 91% of 33, lower 73% of 26. **Custom point on the upper end: 76% of 33** (0 before): it goes over to the stick finder now. It did not in the first try because both ends were marked at once and one that failed took the other down with it; each is judged by itself now. Custom point on the lower end is still lost: the finder sees the stick go on into the grass, 61 points past the tap.
 
-A tap on an end is known as one at 49 of 66 checked ends, and 5 of 195 taps on other things were taken for one.
+**Short pieces in the hand, 25 December, noon.** Where grass or a leg leaves no whole line, short lines that run down from the hand are looked for, and those that stay in it alike from look to look fill the stretch (`pieces` and `filled` in `stick.ts`); its colour is learned from the moments where the whole stick shows. The stick is now found at 6.4 and 12.0 s. Reckoned outside the browser, **not yet run in the app**, marked at 0.8, 8.0, 17.6 and 28.8 s, against the second list of marks, within 48 of 720 points: lower end 84, 92, 92 and 92% of 25 (mean 90, 86 before); upper end 88, 100, 100 and 97% of 33 (mean 96.2). On 16 and 11 moments that were not used: upper end 81, lower end 80 (75 before). With the stick hidden a line is still shown at 4 of 8. Marked at 0.8 s, as in the app's test, it is the weakest of the four (lower 80, upper 85 before); why is not known yet.
+
+Made-up clips that were never used (seeds 41 and 42): the same with and without it, lower end 53 and 88, so only his clip shows a gain.
+
+Tried and left out: keeping the lower end near the place where the line was seen to stop (no gain at three strengths), and holding on to the expected line where only a short one is seen (upper end better by one unused moment, lower end worse by three when marked at 17.6 s). A fixed length was looked at too: seen from behind, the visible stick is between 0.6 and 1.7 times the size measured for the person, because it swings towards and away from the camera and its end is in the grass, so the length alone does not say where the end is.
+
+A tap on an end is known as one at 56 of 66 checked ends (49 before; upper 25 of 33, lower 31 of 33), and 6 of 195 taps on other things were taken for one (5 before).
 
 Drawn hands (`track-hands.mp4`), through the whole app: 0.8 pixels typical, 15 at worst, also while the hands cross.
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { type Bar, type Look, type Pic, bars, strip, wayOf } from '../src/ai/track/bar.ts';
-import { calm, freeEnd, gripped, guide, handAt, heldBy, heldEnd, holdOf, look, place, spotsOf, stickAt, tipAt } from '../src/ai/track/stick.ts';
+import { type Bar, type Look, type Pic, bars, lane, strip, wayOf } from '../src/ai/track/bar.ts';
+import { calm, filled, freeEnd, gripped, guide, handAt, heldBy, heldEnd, holdOf, look, pieces, place, spotsOf, stickAt, tipAt } from '../src/ai/track/stick.ts';
 
 const W = 240, H = 426;
 /** Speckled ground, the same in every picture but shifted, with a pole on it whose ends are known. An arm lies across a piece of it when `arm` says so. */
@@ -31,13 +31,23 @@ describe('long thin things', () => {
     expect(false_).toBeLessThanOrEqual(1); expect(bad).toBeLessThanOrEqual(2);
     const s = spotsOf(l, first, 1, [100, 80, 140, 300]); expect(s.lower[0]![1]).toBeGreaterThan(s.upper[0]![1]); expect(s.object[0]!.slice(2, 4)).toEqual([40, 220]);
   });
+  it('fills a stretch with the short piece that stays in the hand, and leaves it empty when there is none', { timeout: 120000 }, () => {
+    const p0 = swing(0), first: Bar = { x0: p0[0], y0: p0[1], x1: p0[2], y1: p0[3], thick: 5, full: 1, score: 150, mean: [70, 50, 35] }, hand = (n: number) => { const p = swing(n); return { x: p[0] + (p[2] - p[0]) * 0.1, y: p[1] + (p[3] - p[1]) * 0.1, size: 170 }; };
+    const short = (n: number): [number, number, number, number] => { const p = swing(n); return [p[0], p[1], p[0] + (p[2] - p[0]) * 0.45, p[1] + (p[3] - p[1]) * 0.45]; }, way = (there: boolean) => filled(first, () => null, Array.from({ length: 9 }, (_, k) => ({ i: k * 3, p: pieces(draw(k * 3, there ? short(k * 3) : null), [hand(k * 3)]) })), 1 / 30);
+    const got = way(true), none = way(false); let seen = 0, wrong = 0; for (let k = 0; k < 9; k++) { const w = got(k * 3), p = swing(k * 3); if (w) seen++; if (w && Math.abs(Math.atan2(w.at.y1 - w.at.y0, w.at.x1 - w.at.x0) - Math.atan2(p[3] - p[1], p[2] - p[0])) > 0.12) wrong++; if (none(k * 3)) wrong++; }
+    expect(seen).toBeGreaterThanOrEqual(7); expect(wrong).toBeLessThanOrEqual(1);
+  });
   it('finds the end above the hand that holds it, and does not go on without a hand', { timeout: 120000 }, () => {
     // An arm covers it from 31 to 59 below its top; what is found begins under the arm.
     const run = (hand: boolean) => { const l = Array.from({ length: 16 }, (_, n) => { const p = swing(n * 2), u = [Math.cos(Math.atan2(p[3] - p[1], p[2] - p[0])), Math.sin(Math.atan2(p[3] - p[1], p[2] - p[0]))], b: Bar = { x0: p[0] + u[0] * 64, y0: p[1] + u[1] * 64, x1: p[2], y1: p[3], thick: 5, full: 1, score: 100, mean: [64, 44, 30] }, s = strip(draw(n * 2, p, true), b, false); return { s, hold: hand ? holdOf(s, 126, [{ x: p[0] + u[0] * 40, y: p[1] + u[1] * 40, size: 200 }]) : null }; }); return heldEnd(l, 1 / 15).map((e, n) => Math.hypot(e![0] - swing(n * 2)[0], e![1] - swing(n * 2)[1])); };
     expect(run(true).filter((d) => d > 8).length).toBeLessThanOrEqual(1); expect(Math.min(...run(false))).toBeGreaterThan(55);
   });
   it('chooses the free end through all pictures: one that shade cut short, or grass made longer, does not count', { timeout: 120000 }, () => {
-    const l = Array.from({ length: 16 }, (_, n) => { const p = swing(n * 2), a = Math.atan2(p[3] - p[1], p[2] - p[0]), k = n === 5 ? -40 : n === 9 ? 24 : 0, b: Bar = { x0: p[0], y0: p[1], x1: p[2] + Math.cos(a) * k, y1: p[3] + Math.sin(a) * k, thick: 5, full: 1, score: 100, mean: [64, 44, 30] }; return strip(draw(n * 2, p), b, true); });
+    const l = Array.from({ length: 16 }, (_, n) => { const p = swing(n * 2), a = Math.atan2(p[3] - p[1], p[2] - p[0]), k = n === 5 ? -40 : n === 9 ? 24 : 0, b: Bar = { x0: p[0], y0: p[1], x1: p[2] + Math.cos(a) * k, y1: p[3] + Math.sin(a) * k, thick: 5, full: 1, score: 100, mean: [64, 44, 30] }; return lane(draw(n * 2, p), b, true); });
+    expect(freeEnd(l, 1 / 15).filter((e, n) => Math.hypot(e![0] - swing(n * 2)[2], e![1] - swing(n * 2)[3]) > 12).length).toBeLessThanOrEqual(1);
+  });
+  it('learns what the ground looks like: found much too long in every picture, it is still cut at its end', { timeout: 120000 }, () => {
+    const l = Array.from({ length: 16 }, (_, n) => { const p = swing(n * 2), a = Math.atan2(p[3] - p[1], p[2] - p[0]), b: Bar = { x0: p[0], y0: p[1], x1: p[2] + Math.cos(a) * 50, y1: p[3] + Math.sin(a) * 50, thick: 5, full: 1, score: 100, mean: [64, 44, 30] }; return lane(draw(n * 2, p), b, true); });
     expect(freeEnd(l, 1 / 15).filter((e, n) => Math.hypot(e![0] - swing(n * 2)[2], e![1] - swing(n * 2)[3]) > 12).length).toBeLessThanOrEqual(1);
   });
   it('a tap on an end finds the pole, also past the hand, and a tap elsewhere does not', { timeout: 120000 }, () => {
