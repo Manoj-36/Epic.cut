@@ -71,6 +71,10 @@ describe('the project', async () => {
   /** The largest distance, in ms, between what is seen and what is heard. */
   const apart = (q: typeof p) => { let m = 0; for (const c of mainTrack(q).clips) { const g = q.angles!.find((x) => x.assetId === c.assetId)!, t = c.start + c.dur / 2, now = g.at + sourceTime(c, t) * g.k; for (const tr of q.tracks) if (tr.kind === 'audio') for (const a of tr.clips) if (a.start <= t && clipEnd(a) > t) { const l = ready.placed.get(a.assetId!)!; m = Math.max(m, Math.abs(l.at + sourceTime(a, t) * l.k - now) * 1000); } } return m; };
   it('has picture and sound of the same moment everywhere', () => { expect(mainTrack(p).clips.length).toBeGreaterThan(5); expect(apart(p)).toBeLessThan(3); for (const c of p.tracks.flatMap((t) => t.clips)) { const a = p.assets.find((x) => x.id === c.assetId)!; expect(c.in).toBeGreaterThanOrEqual(0); expect(c.in + c.span).toBeLessThanOrEqual(a.duration + 1e-6); } });
+  it('does not go dark for a moment where the cameras stopped before the microphones', () => {
+    const q = newProject('Podcast', '16:9'), last = cut.shots[cut.shots.length - 1]; q.assets = p.assets; buildPodcast(q, all.map((x, i) => ({ asset: q.assets[i], role: x.role, who: x.who, source: x.source, line: ready.placed.get(x.id)! })), { ...cut, shots: [...cut.shots, { cam: '', a: last.b, b: last.b + 0.06 }] }, ready.talk);
+    expect(mainTrack(q).clips.length).toBe(cut.shots.length); expect(mainTrack(q).clips.every((c) => c.kind === 'video')).toBe(true);
+  });
   it('stays in time when a moment is taken out', () => { const q = twin(p), id = mainTrack(q).clips[3].id; remove(q, withGroups(q, [id])); relink(p, p, q); expect(mainTrack(q).clips.length).toBe(mainTrack(p).clips.length - 1); expect(apart(q)).toBeLessThan(3); });
   it('shows another camera in time', () => {
     const q = twin(p), c = mainTrack(q).clips[2], list = anglesFor(q, c), other = list.find((x) => !x.now)!; expect(list.length).toBe(new Set(p.angles!.map((a) => a.source)).size);
