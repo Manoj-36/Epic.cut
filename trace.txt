@@ -1,0 +1,12 @@
+10.4 go 2248 ms slow "http://127.0.0.1:5290/__blank"
+13.1 go 1600 ms slow "http://127.0.0.1:5290/"
+18.2 eval 16572 ms slow "(async () => {\n      const work = async () => {\n        const out = {}, say = (k, f) => { try { out[k] = f() ?? 'fine'; } catch (e) { out[k] = `${e
+37.5 eval 15588 ms FAILED Cannot create ImageBitmap from canvas that can't be rendered
+createImageBitmap@[native code]
+@
+@
+@
+@
+Promise@[native code]
+_execute@
+evaluateJavaScriptFunction@ "(async () => {\n      const W = 720, H = 1280, S = 48, big = new OffscreenCanvas(W, H), x = big.getContext('2d'), d = x.createImageData(W, H), out = 

@@ -1,0 +1,69 @@
+[
+ {
+  "id": "09-canvas/intoAFrame",
+  "device": "high",
+  "checks": [
+   {
+    "name": "at least one way works",
+    "ok": false,
+    "detail": {
+     "webgl canvas": "InvalidStateError: Buffer has no frame",
+     "webgl canvas, flushed": "InvalidStateError: Buffer has no frame",
+     "flat canvas": "InvalidStateError: Buffer has no frame",
+     "webgl canvas, handed over as a picture": "InvalidStateError: Buffer has no frame",
+     "webgl canvas drawn on a flat one": "InvalidStateError: Buffer has no frame",
+     "read back": "InvalidStateError: The object is in an invalid state.",
+     "webgl canvas, made a picture": "InvalidStateError: Cannot create ImageBitmap from canvas that can't be rendered",
+     "can": {
+      "avc1.640028": true,
+      "avc1.42001f": true,
+      "hvc1.1.6.L93.B0": true,
+      "vp09.00.31.08": true
+     },
+     "chip": null
+    }
+   }
+  ],
+  "measures": {
+   "ways": {
+    "webgl canvas": "InvalidStateError: Buffer has no frame",
+    "webgl canvas, flushed": "InvalidStateError: Buffer has no frame",
+    "flat canvas": "InvalidStateError: Buffer has no frame",
+    "webgl canvas, handed over as a picture": "InvalidStateError: Buffer has no frame",
+    "webgl canvas drawn on a flat one": "InvalidStateError: Buffer has no frame",
+    "read back": "InvalidStateError: The object is in an invalid state.",
+    "webgl canvas, made a picture": "InvalidStateError: Cannot create ImageBitmap from canvas that can't be rendered",
+    "can": {
+     "avc1.640028": true,
+     "avc1.42001f": true,
+     "hvc1.1.6.L93.B0": true,
+     "vp09.00.31.08": true
+    },
+    "chip": null
+   }
+  },
+  "state": "FAIL",
+  "tier": {
+   "tier": "mid",
+   "draw": 4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 25.947
+ },
+ {
+  "id": "09-canvas/smallCopies",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Cannot create ImageBitmap from canvas that can't be rendered\ncreateImageBitmap@[native code]\n@\n@\n@\n@\nPromise@[native code]\n_execute@\nevaluateJavaScriptFunction@",
+  "tier": {
+   "tier": "mid",
+   "draw": 2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 16.888
+ }
+]
