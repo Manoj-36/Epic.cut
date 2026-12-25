@@ -27,15 +27,21 @@ const cut = (key: string, [f, from, size]: At) => {
 };
 const quiet = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** The picture of a tile once it is near the screen, and its moving one while `live`. `failed`: the live picture has to stand in. */
-export const useTile = (ref: RefObject<HTMLElement | null>, kind: Kind, id: string, live: boolean) => {
-  const all = useTiles(), at = all?.tiles[`${kind}/${id}`], roll = all?.loops[`${kind}/${id}`], [near, setNear] = useState(false), [src, setSrc] = useState(''), [film, setFilm] = useState(''), [failed, setFailed] = useState(false);
+/** The picture of a tile once it is near the screen, and its moving one while `live`, or with `wall` while it is in sight. `failed`: the live picture has to stand in. */
+export const useTile = (ref: RefObject<HTMLElement | null>, kind: Kind, id: string, live: boolean, wall = false) => {
+  const all = useTiles(), at = all?.tiles[`${kind}/${id}`], roll = all?.loops[`${kind}/${id}`], [near, setNear] = useState(false), [src, setSrc] = useState(''), [film, setFilm] = useState(''), [failed, setFailed] = useState(false), [sight, setSight] = useState(false), move = live || (wall && sight);
   useEffect(() => {
     if (!at || near || !ref.current) return;
     const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); setNear(true); } }, { rootMargin: '160px' });
     io.observe(ref.current); return () => io.disconnect();
   }, [ref, at, near]);
   useEffect(() => { if (!at || !near) return; let on = true; cut(`${kind}/${id}`, at).then((u) => { if (on) setSrc(u); }, () => { if (on) setFailed(true); }); return () => { on = false; }; }, [at, near, kind, id]);
-  useEffect(() => { if (!live || !roll || quiet()) { setFilm(''); return; } let on = true; cut(`loop/${kind}/${id}`, [roll[0], roll[1], roll[2]]).then((u) => { if (on) setFilm(u); }, () => {}); return () => { on = false; }; }, [live, roll, kind, id]);
+  // A moment after it came into sight: tiles that fly past while scrolling stay as they are.
+  useEffect(() => {
+    if (!wall || !roll || !ref.current) { setSight(false); return; } let h = 0;
+    const io = new IntersectionObserver((es) => { clearTimeout(h); const e = es.at(-1)!; if (e.intersectionRatio < 0.5) setSight(false); else h = window.setTimeout(() => setSight(true), 280); }, { threshold: [0, 0.5] });
+    io.observe(ref.current); return () => { clearTimeout(h); io.disconnect(); };
+  }, [ref, wall, roll]);
+  useEffect(() => { if (!move || !roll || quiet()) { setFilm(''); return; } let on = true; cut(`loop/${kind}/${id}`, [roll[0], roll[1], roll[2]]).then((u) => { if (on) setFilm(u); }, () => {}); return () => { on = false; }; }, [move, roll, kind, id]);
   return { ready: !!all, has: !!at && !failed, src: failed ? '' : src, film, roll, bad: () => setFailed(true) };
 };

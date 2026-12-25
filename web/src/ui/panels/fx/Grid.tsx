@@ -1,6 +1,6 @@
 // The picker used for effects, filters and transitions: tabs by theme, search, favourites and a wall of pictures.
 // On a phone its top line stands in the line of the sheet's tick (fx.css), and everything else scrolls under it.
-import { type CSSProperties, type ReactNode, createContext, useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { type CSSProperties, type ReactNode, createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Btn } from '../../kit.tsx';
 import { Icon } from '../../icons.tsx';
 import { usePhone } from '../../phone.ts';
@@ -8,7 +8,8 @@ import { useSwipe } from '../../swipe.ts';
 import { ALSO } from '../../../core/catalog.ts';
 import { mainTrack } from '../../../core/model.ts';
 import { SHELVES, type ShelfSet } from '../../../core/shelves.ts';
-import { useStore } from '../../store.ts';
+import { guess } from '../../../engine/device.ts';
+import { usePlaying, useStore } from '../../store.ts';
 import { takeSample, usePreview } from './preview.ts';
 import { useTile, useTiles } from './tiles.ts';
 import type { Kind } from './preview.worker.ts';
@@ -45,24 +46,29 @@ const Live = ({ kind, id, on }: { kind: Kind; id: string; on: boolean }) => {
   useEffect(() => { void takeSample(); }, [from]);
   usePreview(cv, kind, id, on); return <canvas ref={cv} width={8} height={8} />;
 };
+/** One clock for all moving pictures, so that they are drawn in one go. It only runs while there are some. */
+const reels = new Set<(i: number) => void>(); let turns = 0, clock = 0;
+const reel = (f: (i: number) => void) => { reels.add(f); if (!clock) clock = window.setInterval(() => { turns++; for (const g of reels) g(turns); }, 1000 / 12); return () => { reels.delete(f); if (!reels.size) { clearInterval(clock); clock = 0; } }; };
 /** The moving picture: frames in one sheet, shown one after another. */
-const Film = ({ src, n, cols, fps }: { src: string; n: number; cols: number; fps: number }) => {
+const Film = ({ src, n, cols }: { src: string; n: number; cols: number }) => {
   const box = useRef<HTMLElement>(null), rows = Math.ceil(n / cols);
-  useEffect(() => { let i = 0; const t = setInterval(() => { i = (i + 1) % n; const x = i % cols, y = Math.floor(i / cols); if (box.current) box.current.style.backgroundPosition = `${cols > 1 ? (x / (cols - 1)) * 100 : 0}% ${rows > 1 ? (y / (rows - 1)) * 100 : 0}%`; }, 1000 / fps); return () => clearInterval(t); }, [n, cols, rows, fps]);
+  useEffect(() => { const from = turns; return reel((k) => { const i = (k - from) % n, x = i % cols, y = Math.floor(i / cols); if (box.current) box.current.style.backgroundPosition = `${cols > 1 ? (x / (cols - 1)) * 100 : 0}% ${rows > 1 ? (y / (rows - 1)) * 100 : 0}%`; }); }, [n, cols, rows]);
   return <i ref={box} className="fx-film" style={{ backgroundImage: `url(${src})`, backgroundSize: `${cols * 100}% ${rows * 100}%` }} />;
 };
+/** Moving pictures on the wall of a phone, where no mouse can point at one. Not beside a playing film, which needs the phone for itself, and not on a weak one. */
+const useWall = () => { const phone = usePhone(), playing = usePlaying(), weak = useMemo(() => guess().tier === 'low', []); return phone && !playing && !weak; };
 /** The picture of a look: the finished one, else a live one. */
-export const Pic = ({ kind, id, live = false, children }: { kind: Kind; id: string; live?: boolean; children?: ReactNode }) => {
-  const box = useRef<HTMLSpanElement>(null), { ready, has, src, film, roll, bad } = useTile(box, kind, id, live);
-  return <span className="tile-pic" ref={box}>{ready && !has && <Live kind={kind} id={id} on={live} />}{src && <img src={src} alt="" draggable={false} onError={bad} />}{film && roll && <Film src={film} n={roll[3]} cols={roll[4]} fps={roll[5]} />}{children}</span>;
+export const Pic = ({ kind, id, live = false, wall = false, children }: { kind: Kind; id: string; live?: boolean; wall?: boolean /* moves while it is in sight */; children?: ReactNode }) => {
+  const box = useRef<HTMLSpanElement>(null), { ready, has, src, film, roll, bad } = useTile(box, kind, id, live, wall);
+  return <span className="tile-pic" ref={box}>{ready && !has && <Live kind={kind} id={id} on={live} />}{src && <img src={src} alt="" draggable={false} onError={bad} />}{film && roll && <Film key={film} src={film} n={roll[3]} cols={roll[4]} />}{children}</span>;
 };
 
-const FxTile = ({ kind, item, on, kept, band, onPick }: { kind: Kind; item: Item; on: boolean; kept: boolean; band?: string; onPick: () => void }) => {
+const FxTile = ({ kind, item, on, kept, band, wall, onPick }: { kind: Kind; item: Item; on: boolean; kept: boolean; band?: string; wall: boolean; onPick: () => void }) => {
   const [over, setOver] = useState(false);
   return (
     <button type="button" className={`tile fx-tile${band ? ' fx-card' : ''}${on ? ' on' : ''}`} style={band ? { '--band': band } as CSSProperties : undefined} aria-pressed={on} onClick={onPick} title={item.name}
       onPointerEnter={(e) => { if (e.pointerType === 'mouse') setOver(true); }} onPointerLeave={() => setOver(false)}>
-      <Pic kind={kind} id={item.id} live={over}>{kept && <i className="fx-kept"><Icon n="bookmark" s={12} /></i>}{on && <i className="fx-set"><Icon n="adjust" s={24} /></i>}</Pic><span className="tile-name">{item.name}</span>
+      <Pic kind={kind} id={item.id} live={over} wall={wall}>{kept && <i className="fx-kept"><Icon n="bookmark" s={12} /></i>}{on && <i className="fx-set"><Icon n="adjust" s={24} /></i>}</Pic><span className="tile-name">{item.name}</span>
     </button>
   );
 };
@@ -72,7 +78,7 @@ export const Grid = ({ kind, set = kind as ShelfSet, items, value, onPick, none,
   bare?: boolean /* what is chosen has its settings elsewhere */; kind: Kind; set?: ShelfSet /* which tabs */; items: Item[]; value: string; onPick: (id: string) => void; none?: boolean;
   head?: ReactNode /* the top line, in place of the search field */; lead?: ReactNode /* above the pictures, scrolls with them */; children?: ReactNode;
 }) => {
-  const shelves = SHELVES[set], phone = usePhone(), { stars, toggle } = useStars(kind), { recent, used } = useRecent(kind), bands = useTiles()?.bands;
+  const shelves = SHELVES[set], phone = usePhone(), { stars, toggle } = useStars(kind), { recent, used } = useRecent(kind), bands = useTiles()?.bands, moving = useWall();
   const [tab, setTab] = useState(() => (shelves.find((s) => !value || s.ids.includes(value)) ?? shelves[0]).name), [q, setQ] = useState(''), [looking, setLooking] = useState(false), [shown, setShown] = useState(recent) /* stands still while choosing from it */, [open, setOpen] = useState(false);
   const top = useRef<HTMLDivElement>(null), row = useRef<HTMLDivElement>(null), grid = useRef<HTMLDivElement>(null), wall = useRef<HTMLDivElement>(null), again = recent.length > 0;
   useEffect(() => { if (value) grid.current?.querySelector('.tile.on')?.scrollIntoView({ block: phone ? 'center' : 'nearest' }); }, []);
@@ -110,7 +116,7 @@ export const Grid = ({ kind, set = kind as ShelfSet, items, value, onPick, none,
         <div className="fx-wall" ref={wall}>
         <div className={`grid fx-grid${kind === 'filter' ? ' fx-cards' : ''}`} ref={grid}>
           {none && !find && tab !== FAV && tab !== RECENT && <button type="button" className={`tile fx-no${kind === 'filter' ? ' fx-card' : ''}${value ? '' : ' on'}`} aria-pressed={!value} onClick={() => onPick('')}><span className="tile-pic fx-none"><Icon n="ban" s={26} /></span><span className="tile-name">None</span></button>}
-          {list.map((i) => <FxTile key={i.id} kind={kind} item={i} on={i.id === value} kept={stars.includes(i.id)} band={kind === 'filter' ? bands?.[i.id] ?? BAND[i.group] ?? '#4a4a4a' : undefined} onPick={() => { if (i.id === value && phone) { setOpen(!open); return; } if (i.id !== value) used(i.id); onPick(i.id); }} />)}
+          {list.map((i) => <FxTile key={i.id} kind={kind} item={i} wall={moving} on={i.id === value} kept={stars.includes(i.id)} band={kind === 'filter' ? bands?.[i.id] ?? BAND[i.group] ?? '#4a4a4a' : undefined} onPick={() => { if (i.id === value && phone) { setOpen(!open); return; } if (i.id !== value) used(i.id); onPick(i.id); }} />)}
         </div>
         {!list.length && <p className="fx-note">{find ? 'Nothing by that name.' : 'Choose one you like, then tap the bookmark to keep it here.'}</p>}
         </div>
