@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { type Bar, type Look, type Pic, bars, lane, strip, wayOf } from '../src/ai/track/bar.ts';
-import { calm, filled, freeEnd, gripped, guide, handAt, heldBy, heldEnd, holdOf, look, pieces, place, spotsOf, stickAt, tipAt } from '../src/ai/track/stick.ts';
+import { calm, filled, freeEnd, gripped, guide, handAt, heldBy, heldEnd, holdOf, look, onward, pieces, place, spotsOf, stickAt, tipAt } from '../src/ai/track/stick.ts';
 
 const W = 240, H = 426;
 /** Speckled ground, the same in every picture but shifted, with a pole on it whose ends are known. An arm lies across a piece of it when `arm` says so. */
@@ -59,6 +59,14 @@ describe('long thin things', () => {
     const bar = (x: number, score: number): Bar => ({ x0: x, y0: 100, x1: x, y1: 260, thick: 5, full: 1, score, mean: [60, 45, 30] }), first = bar(100, 150), hand = [{ x: 104, y: 110, size: 150 }], looks = [{ i: 0, bars: [first] }, ...Array.from({ length: 8 }, (_, n) => ({ i: 3 * n + 3, bars: [bar(135, 95), bar(100, 80)] }))];
     expect(gripped(looks[1], hand).grip![1]).toBeGreaterThan(0.9); expect(gripped(looks[1], hand).grip![0]).toBeLessThan(0.6); expect(gripped(looks[1], [])).toBe(looks[1]);
     expect(wayOf(first, looks.map((l) => gripped(l, hand)), W).every((b) => b?.x0 === 100)).toBe(true);
+  });
+  it('goes on from the rim of a stretch without it, as far as a hand can turn it, and leaves the edge of a blue sleeve alone', () => {
+    const line = (turn: number, long: number, mean: [number, number, number]): Bar => ({ x0: 100, y0: 100, x1: 100 + Math.sin(turn) * long, y1: 100 + Math.cos(turn) * long, thick: 4, full: 1, score: long * 0.9, mean }), wood: [number, number, number] = [120, 95, 60], dark: [number, number, number] = [60, 47, 28];
+    const looks: Look[] = [0, 3, 6, 9, 12].map((i) => ({ i, bars: i < 6 ? [line(0, 150, wood)] : i < 9 ? [line(0.08, 60, dark), line(1.2, 140, wood)] : [line(0.1, 60, [40, 45, 75])] })), known = (i: number) => (i <= 3 ? { at: looks[0].bars[0], room: 6 } : null), g = onward(known, looks, [], W, 1 / 30, 0);
+    expect(g(3)!.at.y1).toBeCloseTo(250, 0); expect(g(6)!.at.x1).toBeCloseTo(100 + Math.sin(0.08) * 60, 1); expect(g(9)).toBeNull(); expect(g(12)).toBeNull();
+  });
+  it('does not pull a moving end along at the rim of a stretch', () => {
+    const l = Array.from({ length: 12 }, (_, i): Bar | null => (i < 4 ? null : { x0: 50, y0: 40 + i * 12, x1: 60, y1: 240 + i * 12, thick: 4, full: 1, score: 100, mean: [0, 0, 0] })); expect(calm(l, 5)[4]!.y0).toBeCloseTo(88, 0); expect(calm(l, 5)[7]!.y0).toBeCloseTo(124, 0);
   });
   it('says which end is held', () => {
     const b: Bar = { x0: 100, y0: 100, x1: 100, y1: 300, thick: 5, full: 1, score: 100, mean: [0, 0, 0] }, h = (x: number, y: number) => ({ x, y, size: 100 });
