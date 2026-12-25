@@ -242,6 +242,7 @@ const track = async (m: Extract<ToTrack, { type: 'track' }>): Promise<{ found: F
       }
       const x = (q.box[0] + q.box[2]) / 2, y = (q.box[1] + q.box[3]) / 2, z = Math.max(q.box[2] - q.box[0], q.box[3] - q.box[1]); let best: { at: (Spot | null)[]; dx: number; dy: number } | null = null, off = z;
       for (const at of palms.l) for (let j = -3; j <= 3; j++) { const p = at[q.i - a + j]; if (p && Math.hypot(x - p[0], y - p[1]) + Math.abs(j) < off) { off = Math.hypot(x - p[0], y - p[1]) + Math.abs(j); best = { at, dx: x - p[0], dy: y - p[1] }; } }
+      if (best && Math.abs(best.dx) < (q.box[2] - q.box[0]) / 2 && Math.abs(best.dy) < (q.box[3] - q.box[1]) / 2) best.dx = best.dy = 0; // drawn around the hand: its middle counts. Drawn beside it, as around a watch: it keeps that distance
       return best && best.at.filter(Boolean).length > best.at.length * 0.3 ? best : null;
     };
     /** How much of an outline lies outside the frame that was drawn. */
