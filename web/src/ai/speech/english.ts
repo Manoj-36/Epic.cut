@@ -17,7 +17,7 @@ export class English {
 
   /** An English word that came out a letter off, as the only common word it can be. Names and new words stay as they were heard. */
   mend(w: string): string {
-    if (w.length < 5 || this.rank.has(w)) return w;
+    if (w.length < 4 || this.rank.has(w)) return w;
     let best = '', cost = 9, tie = false;
     for (let n = w.length - 1; n <= w.length + 1; n++) for (const x of this.by.get(w[0] + n) ?? []) {
       const d = apart(w, x, w.length > 7 ? 2 : 1); if (d > (w.length > 7 ? 2 : 1)) continue;

@@ -1,7 +1,48 @@
 {
-  "id": "kannada-300m-3", "type": "ctc", "name": "Omnilingual ASR CTC 300M v2 by Meta, taught everyday Kannada and shrunk for Epic Cut. Sentences judged by Goldfish kan_knda. Spelling from AI4Bharat Sangraha (CC BY 4.0), speech from SPRING-INX (SPRING Lab, IIT Madras), FLEURS and Simple Voice Questions (Google, CC BY 4.0) and the MILE Kannada corpus (IISc Bangalore, CC BY 2.0)",
-  "source": "huggingface.co/hf-audio/omniasr-ctc-300m-v2, huggingface.co/goldfish-models/kan_knda_1000mb", "licence": "Apache 2.0", "languages": ["kn"], "precision": "4 and 8 bit", "webgpu": "yes", "memoryMB": 900, "maxSeconds": 20,
-  "scores": { "kn": { "wer": 0.18, "cer": 0.04, "clips": 200, "set": "FLEURS, read aloud" } },
-  "files": { "model": "phone.onnx", "vocab": "vocab.json", "spelling.kn": "spelling/kn.eclm", "sense.kn": "sense.kn.onnx", "sense.kn.words": "words.kn.json" },
-  "ctc": { "blank": 0, "space": " ", "frame": 0.02, "own": true, "spoken": true, "spelling": { "weight": 0.2, "bonus": 0.4 }, "beam": 16, "sense": { "weight": 0.7, "readings": 24, "beam": 64 } }
+ "id": "kannada-300m-4",
+ "type": "ctc",
+ "name": "Omnilingual ASR CTC 300M v2 by Meta, taught everyday Kannada with its English words and shrunk for Epic Cut. Sentences judged by Goldfish kan_knda. Spelling from AI4Bharat Sangraha (CC BY 4.0), speech from SPRING-INX (SPRING Lab, IIT Madras), FLEURS and Simple Voice Questions (Google, CC BY 4.0) and the MILE Kannada corpus (IISc Bangalore, CC BY 2.0)",
+ "source": "huggingface.co/hf-audio/omniasr-ctc-300m-v2, huggingface.co/goldfish-models/kan_knda_1000mb",
+ "licence": "Apache 2.0",
+ "languages": [
+  "kn"
+ ],
+ "precision": "4 and 8 bit",
+ "webgpu": "yes",
+ "memoryMB": 900,
+ "maxSeconds": 20,
+ "scores": {
+  "kn": {
+   "wer": 0.18,
+   "cer": 0.04,
+   "clips": 200,
+   "set": "FLEURS, read aloud"
+  }
+ },
+ "files": {
+  "model": "phone.onnx",
+  "vocab": "vocab.json",
+  "spelling.kn": "spelling/kn.eclm",
+  "sense.kn": "sense.kn.onnx",
+  "sense.kn.words": "words.kn.json",
+  "english.kn": "english.kn.json"
+ },
+ "ctc": {
+  "blank": 0,
+  "space": " ",
+  "frame": 0.02,
+  "own": true,
+  "spoken": true,
+  "spelling": {
+   "weight": 0.2,
+   "bonus": 0.4
+  },
+  "beam": 16,
+  "sense": {
+   "weight": 0.7,
+   "readings": 24,
+   "beam": 64
+  },
+  "latin": true
+ }
 }
