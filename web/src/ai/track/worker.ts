@@ -389,7 +389,7 @@ const meaning = async (f: Footage, t: number, taps: Tap[], id: number): Promise<
   const one = taps[0]; if (!one || one[2] !== 1 || taps.some((q) => q[2] > 1)) return taps;
   const key = `${f.id}|${t.toFixed(4)}|${one}`; if (meant?.key !== key) {
     let to: Tap[] = [one]; try {
-      const { c } = await cutting(f, 0, id), p = await picture(f, t), on = (g: Grid) => { // on it, or a finger's breadth beside it
+      const { c } = await cutting(f, knife?.size ?? 0, id) /* the size at work: another one would close it under the hands of whoever asks */, p = await picture(f, t), on = (g: Grid) => { // on it, or a finger's breadth beside it
         const r = Math.max(f.info.width, f.info.height) * 0.018, at = (u: number, w: number) => { const x = Math.floor(((u - g.rect[0]) / g.rect[2]) * g.n), y = Math.floor(((w - g.rect[1]) / g.rect[3]) * g.n); return x >= 0 && y >= 0 && x < g.n && y < g.n && g.v[y * g.n + x] > 0.5; };
         return at(one[0], one[1]) || [[1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]].some(([x, y]) => at(one[0] + x * r, one[1] + y * r)); };
       const own = (await c.mark(p.v, p.key, [one], null)).grid, all: Rect = [0, 0, f.info.width, f.info.height], a = resample(own, all, 128).v; let size = 0; for (const v of a) if (v > 0.5) size++;

@@ -36,6 +36,7 @@ export const lookBack = async (resume: (clip: string, held: Held) => void) => {
   if (was) add(was);
   document.addEventListener('visibilitychange', () => { if (document.hidden) calm(); else mark(); }); addEventListener('pagehide', calm); subscribe(mark); player.subscribe(mark); mark();
   if (!was) return; const h = await heldCut(), here = h && get().view === 'editor' && get().project.id === h.project;
-  if (here) toast(`Your phone closed Epic Cut at ${Math.round(h.held.at * 100)}% of the cut-out. Nothing is lost.`, { action: { label: 'Carry on', run: () => resume(h.clip, h.held) } });
-  else if (/^Cut out/.test(was.doing)) toast(`Your phone closed Epic Cut during ${was.doing}. Your project is safe.`, {});
+  const who = () => (matchMedia('(pointer: coarse)').matches ? 'phone' : 'browser');
+  if (here) toast(`Your ${who()} closed Epic Cut at ${Math.round(h.held.at * 100)}% of the cut-out. Nothing is lost.`, { action: { label: 'Carry on', run: () => resume(h.clip, h.held) } });
+  else if (/^Cut out/.test(was.doing)) toast(`Your ${who()} closed Epic Cut during ${was.doing}. Your project is safe.`, {});
 };

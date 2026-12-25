@@ -166,6 +166,8 @@ export const open = async (env, { path: at = '', editor = true, before, ctx: sam
   page.on('request', (q) => { const u = q.url(); if (!u.startsWith(front.url) && !/^(data|blob):/.test(u)) outside.push(u); });
   const seed = `(${prelude})(${JSON.stringify(d)});${before ? `(${before})();` : ''}`; // `before`: one more fault of some phone, in the page and every worker
   await page.evaluateOnNewDocument(`globalThis.__prelude=${JSON.stringify(seed)};${seed}(${pageOnly})();`);
+  // How the app treats a weaker or a stronger device than this one, on every visit; with EPIC_TIER_ONCE only until the page is closed, as a device may be judged otherwise the next time.
+  if (process.env.EPIC_TIER && !(same && process.env.EPIC_TIER_ONCE)) await page.evaluateOnNewDocument(`{ const k = setInterval(() => { const P = globalThis.epic?.player; if (!P) return; clearInterval(k); let d = P.device; Object.defineProperty(P, 'device', { get: () => d && { ...d, tier: ${JSON.stringify(process.env.EPIC_TIER)} }, set: (v) => { d = v; }, configurable: true }); }, 5); }`);
   if (d.ua) await page.setUserAgent({ userAgent: d.ua });
   // 0: as the browser was told, for a PC whose screen is set to 125 or 150%.
   await page.setViewport({ width: d.w, height: d.h, deviceScaleFactor: /force-device-scale/.test(process.env.EPIC_ARGS ?? '') ? 0 : d.dpr, hasTouch: d.touch, isMobile: d.touch });

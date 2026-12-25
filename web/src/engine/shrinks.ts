@@ -1,6 +1,7 @@
 // Whether a canvas that lies on the graphics chip averages when a picture is drawn on it many times smaller. Chrome and Edge
-// 159 only take a point here and there then, whatever smoothing was asked for: gravel, leaves and hair flicker in the small
-// copies, cuts drown in that, and thin lines break into dashes. A canvas in ordinary memory averages in every browser.
+// 159 over Vulkan in software only take a point here and there then, whatever smoothing was asked for (seen Dec 2026; over
+// Direct3D they do it right). Gravel, leaves and hair flicker in such copies, cuts drown in that, and thin lines break into
+// dashes. A canvas in ordinary memory averages in every browser, so it is asked once, and that one is taken where needed.
 let fine: boolean | null = null;
 const averages = (): boolean => {
   if (fine !== null) return fine;

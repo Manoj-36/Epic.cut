@@ -18,7 +18,7 @@ const Kept = () => {
 };
 
 /** When the phone closed the page by itself, and during what. Stays on this device, to be read off when something keeps going wrong. */
-const Stops = () => { const l = stops(); return l.length ? <section><h3>Closed by the phone</h3><p>The last times the phone or browser closed Epic Cut by itself, and what was going on. Only this device knows.</p><ul>{l.map((x, i) => <li key={i}><b>{x.doing}</b><span>{x.when ? new Date(x.when).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : 'before the last update'}</span></li>)}</ul></section> : null; };
+const Stops = () => { const l = stops(); return l.length ? <section><h3>Closed by the {matchMedia('(pointer: coarse)').matches ? 'phone' : 'browser'}</h3><p>The last times the phone or browser closed Epic Cut by itself, and what was going on. Only this device knows.</p><ul>{l.map((x, i) => <li key={i}><b>{x.doing}</b><span>{x.when ? new Date(x.when).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : 'before the last update'}</span></li>)}</ul></section> : null; };
 
 /** How long the last cut-outs took here. */
 const Times = () => { const l = times(), s = (v: number) => `${v < 10 ? v.toFixed(1) : Math.round(v)} s`; return l.length ? <section><h3>Cut out, how long it took</h3><ul>{l.map((x) => <li key={x.when}><b>{s(x.took)}{x.fast ? ', the fast way' : ''}</b><span>for {s(x.clip)} of video, {new Date(x.when).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</span></li>)}</ul></section> : null; };

@@ -24,7 +24,6 @@ for (const s of todo) {
   let t = null;
   try {
     t = await open(env, s.fn.open);
-    if (process.env.EPIC_TIER) await t.ev((tier) => { const P = epic.player; let d = P.device; Object.defineProperty(P, 'device', { get: () => d && { ...d, tier }, set: (v) => { d = v; }, configurable: true }); }, process.env.EPIC_TIER); // how the app treats a weaker or a stronger device than this one
     t.check = (name, ok, detail = '') => { r.checks.push({ name, ok: !!ok, detail }); if (!ok) console.log(`    ✗ ${name}${detail !== '' ? `: ${typeof detail === 'string' ? detail : JSON.stringify(detail)}` : ''}`); return !!ok; };
     t.measure = (k, v) => { r.measures[k] = v; };
     await s.fn(t);
