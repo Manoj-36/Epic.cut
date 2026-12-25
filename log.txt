@@ -1,0 +1,13 @@
+pass 09-canvas/intoAFrame (high, 2.5s)
+     {"ways":{"webgl canvas":"255,0,0,255","webgl canvas, flushed":"255,0,0,255","flat canvas":"255,0,0,255","webgl canvas, handed over as a picture":"OperationError: Failed to construct 'VideoFrame': Failed to create video frame","webgl canvas drawn on a flat one":"255,0,0,255","read back":"255,0,0,255","webgl canvas, made a picture":"255,0,0,255","can":{"avc1.640028":true,"avc1.42001f":true,"hvc1.1.6.L93.B0":false,"vp09.00.31.08":true},"chip":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"}}
+     device: {"tier":"low","draw":38.8,"decode":0}
+    ✗ the cut on gravel is found: []
+FAIL 09-canvas/smallCopies (high, 6.0s)
+     {"spread of the small copy":{"a canvas, low":36.8,"a canvas, medium":36.8,"a canvas, high":36.8,"a canvas, low, read often":36.7,"a canvas, medium, read often":8.3,"a canvas, high, read often":8.3,"a picture, low":36.8,"a picture, medium":36.8,"a picture, high":36.8,"a picture, low, read often":36.7,"a picture, medium, read often":8.3,"a picture, high, read often":8.3,"a drawn video picture, low":36.8,"a drawn video picture, medium":36.8,"a drawn video picture, high":36.8,"a drawn video picture, low, read often":36.7,"a drawn video picture, medium, read often":8.3,"a drawn video picture, high, read often":8.3,"a video picture, low":36.8,"a video picture, medium":36.8,"a video picture, high":36.8,"a video picture, low, read often":36.8,"a video picture, medium, read often":8.3,"a video picture, high, read often":8.3}}
+     device: {"tier":"low","draw":57.8,"decode":0}
+    ✗ hidden after the cut, where it was not marked: [{"t":0,"v":1,"e":"hold"},{"t":3.96667,"v":0,"e":"hold"}]
+FAIL 28-follow/object (high, 89.8s) waited too long for marked again: [[],null,[]]
+     {"cuts in it":[],"star on the car":{"typical":2.4,"worst":4.9,"on":[256,261],"keys":27},"told":["cut-out: its files are here"],"after following again from 2 s":{"typical":1.8,"worst":5.1,"on":[258,261]}}
+     device: {"tier":"low","draw":41.2,"decode":8}
+
+1 passed, 2 failed, 0 skipped on high
