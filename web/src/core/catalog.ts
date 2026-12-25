@@ -181,8 +181,8 @@ export const EFFECTS: Effect[] = [
   E('sidebyside', 'Side by side', 'Clones'), E('mirrortwin', 'Mirror twin', 'Clones'), E('copyring', 'Ring of copies', 'Clones'), E('vanishing', 'Vanishing line', 'Clones'), E('crowd', 'Crowd of one', 'Clones'), E('copyfan', 'Fan of copies', 'Clones'),
   E('strobecopies', 'Strobe trail', 'Clones'), E('leftbehind', 'Left behind', 'Clones'),
   // Drawings, lights and masks round somebody, and what belongs to a party: engine/shaders.drawn.ts.
-  E('crayonline', 'Crayon line', 'Outlines', 0.16), E('dotline', 'Dotted line', 'Outlines', 0.14), E('stickeredge', 'Sticker edge', 'Outlines', 0.12), E('pulselines', 'Ripples of light', 'Outlines', 0.85), E('runlight', 'Running light', 'Outlines', 0.12), E('heartback', 'Heart tunnel', 'Outlines', 0.2),
-  E('spraywall', 'Spray wall', 'Graffiti'), E('doodles', 'Doodles', 'Graffiti'), E('scribbled', 'Marker scribble', 'Graffiti', 0.6), E('negaworld', 'Negative slash', 'Graffiti'), E('paperstars', 'Paper stars', 'Graffiti', 0.16),
+  E('crayonline', 'Crayon line', 'Outlines', 0.2), E('dotline', 'Dotted line', 'Outlines', 0.14), E('stickeredge', 'Sticker edge', 'Outlines', 0.12), E('pulselines', 'Ripples of light', 'Outlines', 0.24), E('runlight', 'Running light', 'Outlines', 0.12), E('heartback', 'Heart tunnel', 'Outlines', 0.2),
+  E('spraywall', 'Spray wall', 'Graffiti'), E('doodles', 'Doodles', 'Graffiti'), E('scribbled', 'Marker scribble', 'Graffiti'), E('negaworld', 'Negative slash', 'Graffiti'), E('paperstars', 'Paper stars', 'Graffiti', 0.16),
   E('lightwings', 'Wings of light', 'Superpowers', 0.2), E('dashtrail', 'Too fast', 'Superpowers'), E('stormeyes', 'Storm eyes', 'Superpowers'), E('handorbs', 'Energy balls', 'Superpowers'),
   E('pixelshades', 'Pixel shades', 'Masks'), E('partymask', 'Ball mask', 'Masks'),
   E('fireworks', 'Fireworks', 'Party'), E('goldrain', 'Gold rain', 'Party'), E('countdown', 'Three, two, one', 'Party'), E('garland', 'Fir garland', 'Party'),
