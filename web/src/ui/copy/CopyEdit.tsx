@@ -10,7 +10,7 @@ import { Btn, Chips, Slider, Toggle } from '../kit.tsx';
 import { isPhone } from '../phone.ts';
 import { edit, get, importFiles, listen, player, set, settle, toast, undo, useStore } from '../store.ts';
 import { scan } from '../panels/fx/auto.ts';
-import { closeMaker, stopMaking, useMake, useMakeOpen } from '../panels/fx/make.ts';
+import { closeMaker, stopMaking, useMake, useMakeOpen, useTucked } from '../panels/fx/make.ts';
 import { Maker } from '../panels/fx/Maker.tsx';
 import { FileBtn, Pic } from '../panels/fx/PickMedia.tsx';
 import { usePreview } from '../panels/fx/preview.ts';
@@ -174,6 +174,7 @@ const Flow = () => {
     return () => { on = false; clearTimeout(timer); if (job) void player.remote.call('cancel', [(job as Promise<unknown> & { id: number }).id]); };
   }, [next]);
 
+  const hid = useTucked();
   const close = () => { const p = get().project; closeMaker(); if (ours && p.id === ours && !p.assets.length && !mainTrack(p).clips.length) void deleteProject(ours); };
   const forward = async () => {
     if (step === 1 && get().view === 'home') { setBusy(true); try { const p = await createProject(found!.t.ratio, [], found!.t.name.replace(/ style$/, ', my version'), 'copy'); setOurs(p.id); } finally { setBusy(false); } }
@@ -188,7 +189,7 @@ const Flow = () => {
   };
   const nothing = !PARTS.some((p) => on.has(p)), last = step === 3;
   return (
-    <div className="xback ce-back" onPointerDown={(e) => { if (e.target === e.currentTarget && step < 2 && m.step !== 'work') close(); }}>
+    <div className="xback ce-back" hidden={hid} onPointerDown={(e) => { if (e.target === e.currentTarget && step < 2 && m.step !== 'work') close(); }}>
       <div className="fx-over ce" role="dialog" aria-modal="true" aria-labelledby="ce-h" tabIndex={-1} ref={box} onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Escape' && step < 2) close(); }}>
         <header>{step > 0 ? <Btn icon="back" title="One step back" onClick={() => { if (step > 1) { setAt(step - 1); return; } stopMaking(); setOn(new Set(PARTS)); setChoices({}); }} /> : <i />}<div><h2 id="ce-h">{step ? STEPS[step] : 'Match edit'}</h2><p>{`Step ${step + 1} of 4`}</p></div><Btn icon="close" title="Close" onClick={close} /></header>
         <i className="ce-steps" aria-hidden="true">{STEPS.map((s, i) => <i key={s} className={i <= step ? 'on' : ''} />)}</i>

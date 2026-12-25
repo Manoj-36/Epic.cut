@@ -7,6 +7,7 @@ import { createProject, deleteProject } from '../home/storage.ts';
 import { Icon } from '../icons.tsx';
 import { Btn, Chips, Toggle } from '../kit.tsx';
 import { usePhone } from '../phone.ts';
+import { WorkFace } from '../work.tsx';
 import { edit, get, importFiles, player, set, toast } from '../store.ts';
 import { closePodcast, introReady, liveReady, openIntro, openLive, usePodcastOpen } from './open.ts';
 import { type Row, Stopped, firstCut, pickFolder, putCut, remembers } from './run.ts';
@@ -70,7 +71,7 @@ const Flow = () => {
         <header><i /><div><h2 id="pod-h">{title}</h2></div><Btn icon="close" title="Close" onClick={close} /></header>
         <div className="fx-over-in">
           {phone ? <p className="pod-say">Podcast needs a laptop or a desktop computer. Hours of video from several cameras are too much for a phone. Open Epic Cut there and choose Podcast.</p>
-            : work ? <div className="pod-work" role="status"><p>{work.what}</p><progress max={1} value={work.at} aria-label={work.what} /><small>{`${Math.round(work.at * 100)}%`}</small><Btn onClick={() => halt.current?.()}>Cancel</Btn></div>
+            : work ? <div className="pod-work"><WorkFace say={work.what} at={work.at} /><Btn onClick={() => halt.current?.()}>Cancel</Btn></div>
             : step === 0 ? <>
               <p className="pod-say">Put everything into one folder: the videos of all cameras, the sound of the microphones, and pictures such as a logo. Epic Cut lines them up by their sound, starts where the talk starts, cuts the pauses and shows whoever is talking.</p>
               <ul className="pod-tips"><li><b>cam1-asha.mp4, cam2-ravi.mp4</b>A camera on one person</li><li><b>wide.mp4</b>A camera on everyone</li><li><b>mic-asha.wav, mic-ravi.wav</b>One microphone for each person works best</li><li><b>logo.png, name-asha.png</b>Pictures on top</li></ul>

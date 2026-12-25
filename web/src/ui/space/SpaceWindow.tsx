@@ -5,6 +5,7 @@ import { type Clip, assetOf, clipEnd, DEFAULT_TEXT, newClip } from '../../core/m
 import { clipFromAsset } from '../../core/ops.ts';
 import type { SceneFile } from '../../core/space.ts';
 import { Icon } from '../icons.tsx';
+import { WorkFace } from '../work.tsx';
 import { Btn, Chips, Slider, Toggle } from '../kit.tsx';
 import { usePhone } from '../phone.ts';
 import { act, addClip, editClip, get, importFiles, player, redo, select, set, settle, undo, usePlaying, useStore, useTime } from '../store.ts';
@@ -57,7 +58,7 @@ const Tools = () => {
   useTime(); const playing = usePlaying(), p = useStore((s) => s.project), sel = useStore((s) => s.sel.at(-1)); useSpace((q) => q.n);
   const job = useSpace((q) => q.job), wrong = useSpace((q) => q.wrong), hand = useSpace((q) => q.foot), foot = footNow(p), f = sceneFor(foot), all = footages(p), mine = things(p, foot), c = mine.find((q) => q.id === sel) ?? null, l = foot && f ? lookAt(p, f, foot, player.time, 0.5, 0.5) : null;
   const pick = all.length > 1 && !job && <div className="sp-clips" role="group" aria-label="Clip">{all.map((q, i) => <button type="button" key={q.id} className={foot?.id === q.id ? 'on' : ''} aria-pressed={foot?.id === q.id} onClick={() => { say({ foot: hand === q.id ? null : q.id, wrong: '' }); if (player.time < q.start || player.time >= clipEnd(q)) player.seek(q.start + 1e-3); }}>{ready(q) && <Icon n="check" s={15} />}Clip {i + 1}</button>)}</div>;
-  if (job) return <div className="sp-work" role="status"><h3>Working out the camera</h3><div className="sp-bar"><i style={{ width: `${Math.max(2, job.at * 100)}%` }} /></div><p>{Math.round(job.at * 100)}%{job.left !== null ? `, ${sec(job.left)}` : ''}. Only once for this clip.</p><Btn onClick={stopWork}>Cancel</Btn></div>;
+  if (job) return <div className="sp-work"><WorkFace say="Working out the camera" at={job.at} note={`${job.left !== null ? `${sec(job.left)}. ` : ''}Only once for this clip.`} /><Btn onClick={stopWork}>Cancel</Btn></div>;
   if (!foot) return <>{pick}<p className="sp-hint">There is no video at this moment. Choose a clip, or move to one.</p></>;
   if (!f || !ready(foot)) return <>{pick}<div className="sp-work"><h3>{f ? 'This clip shows more than before' : 'Put things into the scene of this clip'}</h3><p>{wrong || (f ? 'The camera has to be worked out for the new part too.' : 'Text and pictures then stay where you put them while the camera moves. First, the way the camera moved is worked out, on this device.')}</p><Btn kind="primary" icon="space" onClick={() => void workOut(foot)}>{wrong ? 'Try again' : 'Work out the camera'}</Btn></div></>;
   const lost = l && !holdsAt(f, l), kind = l ? f.shots[l.shot]?.kind : 'moves';

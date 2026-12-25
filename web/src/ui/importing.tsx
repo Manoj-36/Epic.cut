@@ -1,7 +1,7 @@
-// From the moment files are picked until they are in the project, one card says so. Picking needs watching too: an iPhone
+// From the moment files are picked until they are in the project, one box says so. Picking needs watching too: an iPhone
 // first turns a video from Photos into a file, which takes seconds and is told to nobody but the person looking at a still screen.
 import { useEffect, useRef, useState } from 'react';
-import { Icon } from './icons.tsx';
+import { endWork, showWork } from './work.tsx';
 import { get, set, useStore } from './store.ts';
 
 const FOOTAGE = /video|image|audio/;
@@ -26,21 +26,17 @@ export const watchPicking = () => {
 /** 0 to 1 for a batch: what is done, and a share of the file at work that grows with time and never quite reaches its end. */
 export const batch = (done: number, n: number, ms: number, bytes: number) => (n ? Math.min(0.98, (done + 0.92 * (1 - Math.exp(-ms / (500 + bytes / 4e5)))) / n) : 0);
 
+/** Says it in the box all long work has. A small file is in before the box is due. */
 export const ImportCard = () => {
-  const picking = useStore((s) => s.picking), rows = useStore((s) => s.importing).filter((r) => !r.quiet), bar = useRef<HTMLElement>(null), num = useRef<HTMLElement>(null), [long, setLong] = useState(false);
-  const done = rows.filter((r) => r.done).length, now = rows.find((r) => !r.done), on = !!picking || !!now, at = useRef({ row: now, t: 0, top: 0 });
-  useEffect(() => { setLong(false); at.current.top = 0; if (!on) return; const h = setTimeout(() => setLong(true), 4000); return () => clearTimeout(h); }, [on]);
+  const picking = useStore((s) => s.picking), all = useStore((s) => s.importing), rows = all.filter((r) => !r.quiet), at = useRef({ row: null as unknown, t: 0, top: 0, done: 0, n: 0, size: 0 }), [long, setLong] = useState(false), [due, setDue] = useState(false);
+  const done = rows.filter((r) => r.done).length, now = rows.find((r) => !r.done), on = !!picking || !!now, a = at.current; if (now && a.row !== now) { a.row = now; a.t = performance.now(); a.size = now.size; } a.done = done; a.n = rows.length;
+  useEffect(() => { setLong(false); setDue(false); at.current.top = 0; if (!on) return; const h = setTimeout(() => setLong(true), 4000), k = setTimeout(() => setDue(true), get().picking === 'wait' ? 0 : 400); return () => { clearTimeout(h); clearTimeout(k); }; }, [on]);
+  const say = now && rows.length > 1 ? `Importing ${done + 1} of ${rows.length}` : now || picking === 'got' ? 'Importing' : 'Getting your files', name = now?.name, busy = !!now;
+  const note = name ?? (long && picking === 'wait' ? `${matchMedia('(pointer: coarse)').matches ? 'Your phone' : 'This device'} is getting them ready. Long videos take a moment.` : 'This takes a moment.');
   useEffect(() => {
-    if (!now) return; at.current.row = now; at.current.t = performance.now(); let h = 0;
-    const f = () => { const a = at.current, k = (a.top = Math.max(a.top, batch(done, rows.length, performance.now() - a.t, now.size))); if (bar.current) bar.current.style.transform = `scaleX(${k})`; if (num.current) num.current.textContent = `${Math.floor(k * 100)}%`; h = requestAnimationFrame(f); }; f(); return () => cancelAnimationFrame(h);
-  }, [now, done, rows.length]);
-  if (!on) return null;
-  const say = now ? (rows.length > 1 ? `Importing ${done + 1} of ${rows.length}` : 'Importing') : picking === 'got' ? 'Importing' : 'Getting your files';
-  return (
-    <div className="imp" role="status">
-      <div className="imp-top"><b>{say}</b>{now ? <span ref={num} aria-hidden="true" /> : picking === 'wait' && <button type="button" aria-label="Hide this" onClick={calm}><Icon n="close" s={18} /></button>}</div>
-      <div className={`imp-bar${now ? '' : ' wait'}`} aria-hidden="true"><i ref={bar} /></div>
-      <small>{now ? now.name : long && picking === 'wait' ? `${matchMedia('(pointer: coarse)').matches ? 'Your phone' : 'This device'} is getting them ready. Long videos take a moment.` : 'This takes a moment.'}</small>
-    </div>
-  );
+    if (!on || !due || document.querySelector('.fx-work, .pod-work')) { endWork('import'); return; }
+    showWork({ id: 'import', say, note, at: 0, live: busy ? () => { const q = at.current; return (q.top = Math.max(q.top, batch(q.done, q.n, performance.now() - q.t, q.size))); } : undefined, stop: busy ? undefined : calm, hide: true });
+  }, [on, due, say, note, busy]);
+  useEffect(() => () => endWork('import'), []);
+  return null;
 };

@@ -4,6 +4,7 @@ import { type ReactNode, Suspense, lazy, useEffect, useRef, useState } from 'rea
 import { LOOK_PARTS, type LookPart, partsFor } from '../../core/look.ts';
 import { Btn, Toggle } from '../kit.tsx';
 import { Icon } from '../icons.tsx';
+import { endWork, showWork } from '../work.tsx';
 import { isPhone, usePhone } from '../phone.ts';
 import { applyLook, copiedLook, edit, lookTargets, set, useStore } from '../store.ts';
 import { flipProject } from './switches.ts';
@@ -71,8 +72,7 @@ const KeysSheet = () => (
 );
 
 const Work = () => {
-  const w = useStore((s) => s.work); if (!w) return null;
-  return <div className="ed-work" role="status"><div><span>{w.name}</span><b>{Math.round(w.at * 100)}%</b></div><i><i style={{ transform: `scaleX(${Math.max(0.02, w.at)})` }} /></i><Btn small onClick={w.stop}>Stop</Btn></div>;
+  const w = useStore((s) => s.work); useEffect(() => { if (w) showWork({ id: 'job', say: w.name, at: w.at, stop: w.stop, hide: true }); else endWork('job'); }, [w]); useEffect(() => () => endWork('job'), []); return null;
 };
 const Sheet = () => { const s = useStore((q) => q.sheet); return s === 'look' ? <LookSheet /> : s === 'rows' ? <RowsSheet /> : s === 'keys' ? <KeysSheet /> : s === 'type' ? <Suspense fallback={<Coming />}><TypeEdit /></Suspense> : null; };
 export const EditSheets = () => <><Sheet /><Work /></>;

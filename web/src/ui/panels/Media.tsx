@@ -4,6 +4,7 @@ import { type Asset, fmtTime } from '../../core/model.ts';
 import { Btn, Empty } from '../kit.tsx';
 import { Icon } from '../icons.tsx';
 import { isPhone, usePhone } from '../phone.ts';
+import { endWork, showWork } from '../work.tsx';
 import { addAssets, edit, get, importFiles, onAsset, player, set, settle, toast, useStore } from '../store.ts';
 import { AssetPic } from './inspect/AssetPic.tsx';
 import { FilePick } from './inspect/FilePick.tsx';
@@ -49,6 +50,7 @@ export const Media = () => {
     } catch (e) { toast((e as Error).message || 'The sample clips could not be made here.', { bad: true }); }
     setDemo(null);
   };
+  useEffect(() => { if (demo !== null) showWork({ id: 'samples', say: 'Making sample clips', at: demo, hide: true }); else endWork('samples'); }, [demo]); useEffect(() => () => endWork('samples'), []);
   const relink = (a: Asset) => { want.current = a; lost.current!.click(); };
   const found = async (f: File) => {
     const a = want.current!;
@@ -60,9 +62,8 @@ export const Media = () => {
     <div className={`px px-drop${over ? ' over' : ''}`} onDragEnter={(e) => { if (files(e)) { e.preventDefault(); setOver((n) => n + 1); } }} onDragOver={(e) => { if (files(e)) e.preventDefault(); }} onDragLeave={(e) => { if (files(e)) setOver((n) => Math.max(0, n - 1)); }} onDrop={(e) => { if (files(e)) { e.preventDefault(); setOver(0); void bring([...e.dataTransfer.files]); } }}>
       <div className="px-line px-first">
         <FilePick kind="primary" icon="plus" accept="video/*,image/*,audio/*" multiple onFiles={(fs) => void bring(fs)}>Add files</FilePick>
-        <Btn icon="wand" disabled={demo !== null} onClick={() => void sample()}>{demo === null ? (assets.length ? 'Samples' : 'Try sample clips') : `Making clips ${Math.round(demo * 100)}%`}</Btn>
+        <Btn icon="wand" disabled={demo !== null} onClick={() => void sample()}>{demo === null ? (assets.length ? 'Samples' : 'Try sample clips') : 'Making clips'}</Btn>
       </div>
-      {demo !== null && <div className="px-bar"><i style={{ transform: `scaleX(${demo})` }} /></div>}
       {gone > 0 && <p className="px-hint">{gone === 1 ? 'One file is' : `${gone} files are`} missing on this device. Tap it to choose the file again.</p>}
       {assets.length > 0 ? <div className="px-assets">{assets.map((a) => <Tile key={a.id} a={a} used={used.has(a.id)} missing={!player.blobs.has(a.id)} relink={relink} />)}</div>
         : !rows.length && demo === null && <Empty icon="media">{phone ? 'Add videos, pictures or sound from this phone. They stay on it.' : 'Drop videos, pictures or sound here, paste them, or add files. They stay on this device.'}</Empty>}

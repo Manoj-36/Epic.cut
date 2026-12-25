@@ -5,11 +5,13 @@ import { many } from '../../../core/copy.ts';
 import { fmtTime } from '../../../core/model.ts';
 import type { Study, Template } from '../../../core/template.ts';
 import { Icon } from '../../icons.tsx';
+import { WorkFace } from '../../work.tsx';
+import { isPhone } from '../../phone.ts';
 import { Btn, left } from '../../kit.tsx';
 import { set, toast, useStore } from '../../store.ts';
 import { createProject } from '../../home/storage.ts';
 import { FileBtn, Pic } from './PickMedia.tsx';
-import { closeMaker, goAway, layOut, rename, stopMaking, studyAsset, studyFile, studyLink, useMake, useMakeOpen } from './make.ts';
+import { closeMaker, goAway, layOut, rename, shows, stopMaking, studyAsset, studyFile, studyLink, tuck, useMake, useMakeOpen, useTucked } from './make.ts';
 import { usePreview } from './preview.ts';
 import { saveTemplate } from './saved.ts';
 import '../fx.css';
@@ -73,11 +75,12 @@ const useLeft = (at: number, on: boolean) => { const from = useRef(0); if (!on) 
 /** `found`: another screen for what was found, in place of saving or using the template. */
 export const Maker = ({ found }: { found?: ReactNode }) => {
   const m = useMake(), [link, setLink] = useState(''), videos = useStore((s) => (s.view === 'editor' ? s.project.assets : null))?.filter((a) => a.kind === 'video') ?? [];
+  useEffect(() => shows(), []); const over = useMakeOpen(), aside = () => { if (over) tuck(true); else set(isPhone() ? { sheet: null } : { panel: 'media' }); };
   const soon = useLeft(m.step === 'work' ? m.at : 0, m.step === 'work' && m.how === 'study');
   const keep = (t: Template) => { const r = saveTemplate(t); if (!r.kept) toast(`This ${here()} will not keep the template after Epic Cut closes. Save it as a file too.`); return r.t; };
   if (m.step === 'work') return (
-    <div className="fx-work" role="status"><p>{m.how === 'fetch' ? 'Reading the video from' : 'Studying'} <b>{m.name}</b></p><i className="fx-line"><i style={{ width: `${Math.max(3, m.at * 100)}%` }} /></i>
-      {m.how === 'study' && <p className="fx-small">{m.at < 0.6 ? 'Looking at every frame' : m.at < 0.9 ? 'Working out the edit' : 'Almost there'}. {soon ? `${soon}.` : 'This happens on your device.'}</p>}<Btn onClick={stopMaking}>Stop</Btn></div>
+    <div className="fx-work"><WorkFace say={m.how === 'fetch' ? 'Reading the video' : m.at < 0.6 ? 'Looking at every frame' : m.at < 0.9 ? 'Working out the edit' : 'Almost there'} at={m.at} note={m.how === 'study' ? soon ? `${soon}.` : 'This happens on your device.' : m.name} />
+      <div className="fx-acts"><Btn onClick={aside}>Minimize</Btn><Btn kind="ghost" onClick={stopMaking}>Stop</Btn></div></div>
   );
   if (m.step === 'found' && found) return found;
   if (m.step === 'found') { const no = gaps(m.s); return (
@@ -106,8 +109,8 @@ export const Maker = ({ found }: { found?: ReactNode }) => {
 const ready = async () => { await createProject('9:16'); set({ panel: 'templates', sheet: 'templates' }); };
 /** The same steps over the home screen. */
 export const MakerDialog = () => {
-  const open = useMakeOpen() === 'template', { step } = useMake(), box = useRef<HTMLDivElement>(null);
+  const open = useMakeOpen() === 'template', hid = useTucked(), { step } = useMake(), box = useRef<HTMLDivElement>(null);
   useEffect(() => { if (!open) return; const was = document.activeElement as HTMLElement | null; box.current?.focus(); const k = (e: KeyboardEvent) => { if (e.key === 'Escape') closeMaker(); }; addEventListener('keydown', k); return () => { removeEventListener('keydown', k); was?.focus?.(); }; }, [open]);
   if (!open) return null;
-  return <div className="xback" onPointerDown={(e) => { if (e.target === e.currentTarget) closeMaker(); }}><div className="fx-over" role="dialog" aria-modal="true" aria-labelledby="mk-h" tabIndex={-1} ref={box}><header><h2 id="mk-h">Templates</h2><Btn icon="close" title="Close" onClick={closeMaker} /></header><div className="fx-over-in">{(step === 'idle' || step === 'stopped') && <><button type="button" className="fx-ready" onClick={() => { closeMaker(); void ready(); }}><Icon n="templates" s={22} /><span><b>Use a template</b><small>Ready ones, and yours. Just add your clips.</small></span><Icon n="next" s={18} /></button><h3 className="fx-or">Create a template</h3></>}{step !== 'away' && <p className="fx-small">Choose a finished video. You get its edit, ready for your own clips.</p>}<Maker /></div></div></div>;
+  return <div className="xback" hidden={hid} onPointerDown={(e) => { if (e.target === e.currentTarget) closeMaker(); }}><div className="fx-over" role="dialog" aria-modal="true" aria-labelledby="mk-h" tabIndex={-1} ref={box}><header><h2 id="mk-h">Templates</h2><Btn icon="close" title="Close" onClick={closeMaker} /></header><div className="fx-over-in">{(step === 'idle' || step === 'stopped') && <><button type="button" className="fx-ready" onClick={() => { closeMaker(); void ready(); }}><Icon n="templates" s={22} /><span><b>Use a template</b><small>Ready ones, and yours. Just add your clips.</small></span><Icon n="next" s={18} /></button><h3 className="fx-or">Create a template</h3></>}{step !== 'away' && <p className="fx-small">Choose a finished video. You get its edit, ready for your own clips.</p>}<Maker /></div></div></div>;
 };

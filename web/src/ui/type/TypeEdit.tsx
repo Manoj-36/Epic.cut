@@ -7,6 +7,7 @@ import { factsOf, say } from '../../ai/commands/pick.ts';
 import { Icon } from '../icons.tsx';
 import { Btn } from '../kit.tsx';
 import { usePhone } from '../phone.ts';
+import { Turning } from '../work.tsx';
 import { player, set, useStore } from '../store.ts';
 import { type Offer, canUndo, decide, draftWas, flip, run, stop, takeBack, typed, useTyped } from './run.ts';
 import './type.css';
@@ -51,7 +52,7 @@ const Field = ({ phone }: { phone: boolean }) => {
         <button type="submit" className="btn primary square" aria-label="Do it" title="Do it (Enter)" disabled={!draft.trim() || !!busy || !!check}><Icon n="next" s={20} /></button>
       </form>
       <div id="ty-answer" role="status" aria-live="polite">
-        {busy && <div className="ty-busy"><div><span>{busy.name}</span>{busy.at !== null && <b>{Math.round(busy.at * 100)}%</b>}</div><i><i className={busy.at === null ? 'any' : ''} style={{ transform: busy.at === null ? undefined : `scaleX(${Math.max(0.02, busy.at)})` }} /></i><Btn onClick={stop}>Stop</Btn></div>}
+        {busy && <div className="ty-busy"><Turning at={busy.at} s={40} /><span>{busy.name}{busy.at !== null && <> <b>{Math.round(busy.at * 100)}%</b></>}</span><Btn onClick={stop}>Stop</Btn></div>}
         {!busy && !check && answer && (
           <div className={`ty-answer ${answer.tone}`}>
             {answer.said && <p className="ty-said" dir="auto">{answer.said}</p>}

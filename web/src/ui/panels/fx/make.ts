@@ -10,6 +10,7 @@ import { lessons } from './lessons.ts';
 import { createProject } from '../../home/storage.ts';
 import { isPhone } from '../../phone.ts';
 import { appBase } from '../../player.ts';
+import { endWork, showWork } from '../../work.tsx';
 import { addExtra, edit, get, player, set, toast } from '../../store.ts';
 
 export type Make =
@@ -22,7 +23,19 @@ type Flow = 'template' | 'copy';
 let state: Make = { step: 'idle' }, open: Flow | null = null, run = 0, stopNow: (() => void) | null = null;
 const subs = new Set<() => void>(), tell = () => { for (const f of subs) f(); }, sub = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 const AWAY = 'epic-away', forget = () => { try { sessionStorage.removeItem(AWAY); } catch { /* no storage, nothing to forget */ } };
-const put = (m: Make) => { if (state.step === 'away' && m.step !== 'away') forget(); state = m; tell(); };
+/** Minimized: the window of the study steps aside, a chip says how far it is, and a tap on it, or on the word at the end, brings the window back. */
+let tucked = false; const seen = new Set<object>(); // seen: places on the screen that show the study
+export const useTucked = () => useSyncExternalStore(sub, () => tucked);
+export const tuck = (on: boolean) => { tucked = on; tell(); chip(); };
+/** A panel shows the study while it is open. Without one the chip does. */
+export const shows = () => { const me = {}; seen.add(me); chip(); return () => { seen.delete(me); chip(); }; };
+const back = () => { if (open) tuck(false); else { tucked = false; if (get().view === 'editor') set(isPhone() ? { sheet: 'templates' } : { panel: 'templates' }); else openMaker(); tell(); chip(); } };
+const chip = () => { if (state.step === 'work' && (tucked || !seen.size)) showWork({ id: 'study', say: state.how === 'fetch' ? 'Reading the video' : 'Studying the video', at: state.at, stop: stopMaking, hide: true, open: back }, true); else endWork('study'); };
+const put = (m: Make) => {
+  if (state.step === 'away' && m.step !== 'away') forget(); const was = state.step, away = tucked || !seen.size; state = m;
+  if (was === 'work' && m.step !== 'work' && away) { if (m.step === 'found' || m.step === 'stopped') toast(m.step === 'found' ? 'The video is studied.' : m.title, { action: { label: 'Go on', run: back } }); else tucked = false; }
+  tell(); chip();
+};
 /** Leaves for another app. A phone may close this page meanwhile, so where the person was is noted until they are back. */
 export const goAway = (site: string, href: string, went = true) => { if (went) try { sessionStorage.setItem(AWAY, JSON.stringify({ site, href, at: Date.now(), flow: open })); } catch { /* the page may still be there */ } put({ step: 'away', site, href, went }); };
 /** After a reload: opens the same screen again, one tap from choosing the saved video. */
@@ -30,7 +43,7 @@ export const comeBack = () => { try { const x = JSON.parse(sessionStorage.getIte
 export const useMake = () => useSyncExternalStore(sub, () => state);
 /** The same flow shown over the home screen. */
 export const useMakeOpen = () => useSyncExternalStore(sub, () => open);
-export const openMaker = (flow: Flow = 'template') => { open = flow; tell(); };
+export const openMaker = (flow: Flow = 'template') => { open = flow; tucked = false; tell(); };
 export const closeMaker = () => { stopMaking(); open = null; tell(); };
 /** "Match edit" (ui/copy) takes the same way in and goes on by itself from what was found. */
 export const openCopy = () => { if (state.step !== 'idle') stopMaking(); openMaker('copy'); };

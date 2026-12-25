@@ -1,7 +1,7 @@
 // The pickers with their pictures while the film plays: they open, scroll and take a choice without holding the preview up.
 import os from 'node:os';
 import { imp, load, project, put } from '../build.mjs';
-import { sleep } from '../lib.mjs';
+import { skip, sleep } from '../lib.mjs';
 const ready = async (t) => { const [a] = await imp(t, 'hd.mp4'), p = project([a], 1080, 1920); for (let i = 0; i < 3; i++) put(p, a, { fit: 'cover' }); await load(t, p); await sleep(900); };
 const said = (r) => Object.fromEntries(['fps', 'p95Gap', 'worstGap', 'soundGaps', 'longTasks', 'longestTask', 'load'].map((k) => [k, r[k]]));
 const through = async (t, kind, sheet, open) => {
@@ -18,6 +18,17 @@ const through = async (t, kind, sheet, open) => {
 export default {
   async filters(t) { await through(t, 'filters', 'filters', () => epic.set({ sheet: 'filters', panel: 'filters' })); },
   async effects(t) { await through(t, 'effects', 'effects', () => epic.set({ sheet: 'effects', panel: 'effects', fxBody: false })); },
+  /** A sideways swipe over the pictures goes to the tab beside it, both ways, and is no tap; up and down still scrolls. */
+  async swipe(t) {
+    if (!t.d.touch) skip('touch screens only'); await ready(t); const on = () => t.ev(() => document.querySelector('.fx-tabs .on')?.innerText ?? '*'), box = () => t.ev(() => { const r = document.querySelector('.sheet .fx-wall').getBoundingClientRect(); return [r.x, r.y, r.width]; });
+    for (const id of ['effects', 'filters']) {
+      await t.ev((id) => epic.set({ sheet: id, panel: id, fxBody: false }), id); await sleep(700); const names = await t.ev(() => [...document.querySelectorAll('.fx-tabs button')].map((b) => b.innerText)), i = names.indexOf(await on()), [x, y, w] = await box(), go = async (d) => { await t.ui.drag(x + w / 2 - d * 70, y + 60, x + w / 2 + d * 70, y + 66, { steps: 8, wait: 14 }); await sleep(450); return on(); }, was = await t.ev(() => JSON.stringify(epic.get().project.tracks.map((k) => k.clips.map((c) => [c.effect, c.filter]))));
+      const next = await go(-1), more = await go(-1), back = await go(1); t.check(`${id}: a swipe to the left goes on, to the right goes back`, next === names[i + 1] && more === names[i + 2] && back === names[i + 1], [names.slice(0, 4), next, more, back]);
+      t.check(`${id}: the pictures stand still afterwards`, await t.ev(() => { const e = document.querySelector('.fx-wall'); return !e.style.transform && !e.style.opacity; })); t.check(`${id}: nothing was chosen by it`, was === (await t.ev(() => JSON.stringify(epic.get().project.tracks.map((k) => k.clips.map((c) => [c.effect, c.filter]))))));
+      const top = await t.ev(() => { const b = document.querySelector('.sheet-body'); b.scrollTop = 0; return b.scrollHeight - b.clientHeight; }); if (top > 60) { await t.ui.drag(x + w / 2, y + 120, x + w / 2 + 6, y + 20, { steps: 8, wait: 14 }); await sleep(400); t.check(`${id}: up and down still scrolls`, (await t.ev(() => document.querySelector('.sheet-body').scrollTop)) > 30); }
+      const cut = await t.ev(() => [...document.querySelectorAll('.fx-tile .tile-name')].filter((e) => e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1).map((e) => e.innerText)); t.check(`${id}: every name is whole`, !cut.length, cut);
+    }
+  },
   /** One long hold-up, as when a sheet opens on a slow phone: the picture gets rougher, and must come back to its pace instead of staying slow for good. */
   async afterHoldUp(t) {
     await ready(t); const alone = await t.watch(0, 2500), w = t.page.workers()[0]; await t.ev(() => { epic.player.loop = true; epic.player.play(0); }); await sleep(800);

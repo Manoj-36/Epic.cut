@@ -12,7 +12,7 @@ export interface Work {
   stop?: () => void; // the cross. Without it the work cannot be stopped half way
   hide?: boolean; // Minimize makes sense: other things can be done meanwhile
   note?: string; // one more quiet line
-  open?: () => void; // what a tap on the chip does besides opening the box
+  open?: () => void; // where a tap on the chip leads, for work that has its own window. Without it the box opens
 }
 interface Row extends Work { mini: boolean; since: number }
 let rows: Row[] = []; const subs = new Set<() => void>(), tell = () => { for (const f of subs) f(); };
@@ -61,7 +61,7 @@ const Box = ({ w }: { w: Row }) => {
 };
 const Chip = ({ w }: { w: Row }) => {
   const num = useRef<HTMLElement>(null);
-  return <button type="button" className="wk-chip" aria-label={`${w.say}. Show it large`} onClick={() => { w.open?.(); mini(w.id, false); }}><Turning at={w.at} live={w.live} num={num} s={26} /><span>{w.say}</span><b ref={num} aria-hidden="true">0%</b></button>;
+  return <button type="button" className="wk-chip" aria-label={`${w.say}. Show it large`} onClick={() => { if (w.open) w.open(); else mini(w.id, false); }}><Turning at={w.at} live={w.live} num={num} s={26} /><span>{w.say}</span><b ref={num} aria-hidden="true">0%</b></button>;
 };
 /** Lies over everything. Of several works one box is open; the others wait as chips. */
 export const Works = () => { const l = useRows(), big = l.findLast((r) => !r.mini), small = l.filter((r) => r !== big); return <>{small.length > 0 && <div className="wk-chips">{small.map((w) => <Chip key={w.id} w={w} />)}</div>}{big && <Box key={big.id} w={big} />}</>; };

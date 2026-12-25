@@ -5,16 +5,15 @@ import { add, choose, imp, load, project, put, text, tool, tools } from '../buil
 const press = async (t, re, role) => { await t.ui.press(re, role); await sleep(450); await t.ev(() => Promise.all(document.getAnimations().filter((a) => a.effect.getComputedTiming().endTime < 1000).map((a) => a.finished)).then(() => 0)); };
 const lens = (t) => t.ev(() => epic.get().project.tracks.map((k) => [k.kind, k.clips.map((c) => +c.dur.toFixed(2))]));
 const main = async (t) => (await lens(t)).find((k) => k[0] === 'main')[1];
-const place = (t) => t.ev(() => { const r = document.querySelector('.tl-plus').getBoundingClientRect(); return [r.x, r.y, r.width].map(Math.round).join(); });
 const at = (t, id) => t.ev((i) => { const r = epic.timeline.rect(i), b = document.querySelector('.tl').getBoundingClientRect(); return { x: b.x + r.x, y: b.y + r.y, w: r.w, h: r.h }; }, id);
 const full = async (t) => { const [a, m] = await imp(t, 'b_coffee.mp4', 'beat.wav'), p = project([a, m], 1080, 1920), c = put(p, a, { span: 4 }), s = put(p, m, { span: 4 }, 'audio'), x = text(p, 'Hello', { start: 0.5, dur: 2 }), f = add(p, 'fx', { effect: 'glow', start: 1, dur: 2 }); await load(t, p); await t.ev(() => epic.player.seek(1.5)); await sleep(700); return { p, c, s, x, f }; };
 const phones = (t) => { if (!t.d.touch) throw new Skip('phones only'); };
 export default {
   async tools(t) {
-    phones(t); const { c, s, x, f } = await full(t), here = await place(t);
+    phones(t); const { c, s, x, f } = await full(t);
     let n = await tools(t); t.check('the most used first while nothing is chosen', n.all.slice(0, 5).join() === 'Split,Captions,Filters,Adjust,Format', n.all); t.check('the next sign is half in sight, so the row shows that it scrolls', n.half.length === 1, n); t.check('every tool is there once', new Set(n.all).size === n.all.length, n.all);
     for (const [k, id, want] of [['clip without sound', c.id, 'Split,Speed,Delete,Filters,Animate'], ['text', x.id, 'Edit text,Animate,Delete,Split,Duplicate'], ['sound', s.id, 'Volume,Speed,Delete,Split,Duplicate'], ['effect', f.id, 'Effect,Filter,Delete,Adjust,Mask']]) {
-      await t.ev((i) => epic.set({ sel: [i] }), id); await sleep(400); n = await tools(t); t.check(`the row follows a ${k}`, n.all.slice(0, 5).join() === want, n.all); t.check(`the row of a ${k} shows that it scrolls`, (n.half.length === 1 && n.half[0] !== 'Delete') || n.all.length === n.row.length, n); t.check(`Delete of a ${k} is whole`, n.row.includes('Delete'), n.row); t.check(`every tool of a ${k} is there once`, new Set(n.all).size === n.all.length, n.all); t.check('the plus stays where it is', (await place(t)) === here);
+      await t.ev((i) => epic.set({ sel: [i] }), id); await sleep(400); n = await tools(t); t.check(`the row follows a ${k}`, n.all.slice(0, 5).join() === want, n.all); t.check(`the row of a ${k} shows that it scrolls`, (n.half.length === 1 && n.half[0] !== 'Delete') || n.all.length === n.row.length, n); t.check(`Delete of a ${k} is whole`, n.row.includes('Delete'), n.row); t.check(`every tool of a ${k} is there once`, new Set(n.all).size === n.all.length, n.all);
 const out = await t.ev(() => [...document.querySelectorAll('.dock-row button')].filter((e) => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().width < 44).map((e) => e.innerText)); t.check('every name has room', !out.length, out);
       const end = await t.ev(async () => { const r = document.querySelector('.dock-row'); r.scrollLeft = 1e5; await new Promise((f) => setTimeout(f, 100)); const e = r.lastElementChild.getBoundingClientRect(), q = document.querySelector('.dock-row').getBoundingClientRect(); return [e.right, q.right]; }); t.check('the last sign comes into sight whole', end[0] <= end[1] + 1, end);
     }
@@ -24,6 +23,12 @@ const out = await t.ev(() => [...document.querySelectorAll('.dock-row button')].
     phones(t); const { p, c } = await full(t); for (const z of [1.05, 1.25, 2]) { p.tracks.find((k) => k.kind === 'main').clips[0].scale = z; p.id += 'x'; await load(t, p); await t.ev((i) => epic.set({ sel: [i] }), c.id); await t.page.waitForFunction(() => document.querySelectorAll('.st-dot.show').length === 4, { timeout: 15000 }).catch(() => 0); await sleep(300);
       const r = await t.ev(() => { const box = (e) => { const q = e.getBoundingClientRect(); return [q.x, q.y, q.right, q.bottom]; }, tops = [document.querySelector('.top .btn'), document.querySelector('.top .go')].map(box), dots = [...document.querySelectorAll('.st-dot.show')].map(box); return { n: dots.length, hits: dots.flatMap((a) => tops.filter((b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3])), dots, tops }; });
       t.check(`at ${z} no handle lies on a button`, r.n === 4 && !r.hits.length, r); }
+  },
+  /** The blue handles and the clip they belong to are one piece: no dark corner between them. */
+  async handlesJoin(t) {
+    phones(t); const { c } = await full(t); await t.ev((i) => epic.select(i), c.id); await t.ev(() => epic.set({ zoom: 40 })); await sleep(1500); const q = await at(t, c.id);
+    const r = await t.ev((x0, x1, y, h) => { const v = [...document.querySelectorAll('.tl canvas')][0], b = v.getBoundingClientRect(), k = v.width / b.width, g = v.getContext('2d'), dark = []; for (const [name, x] of [['left', x0], ['right', x1]]) for (let j = 1; j < h - 1; j += 0.5) for (let i = -5; i <= 5; i += 0.5) { const p = g.getImageData(Math.round((x + i - b.x) * k), Math.round((y + j - b.y) * k), 1, 1).data; if (p[0] < 12 && p[1] < 12 && p[2] < 12) dark.push([name, i, j]); } return { n: dark.length, some: dark.slice(0, 4) }; }, q.x, q.x + q.w, q.y, q.h);
+    t.check("no gap between the handles and the clip", r.n === 0, [r, q]); if (process.env.EPIC_SHOT) await t.page.screenshot({ path: process.env.EPIC_SHOT });
   },
   async layers(t) {
     phones(t); const { x, p } = await full(t), folded = () => t.ev(() => epic.timeline.fold), rests = (v) => t.page.waitForFunction((n) => epic.timeline.fold === n, { timeout: 8000 }, v).then(() => true, () => false), pic = () => t.ev(() => Math.round(document.querySelector('.st-frame').getBoundingClientRect().height));

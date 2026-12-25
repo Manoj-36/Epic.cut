@@ -14,7 +14,6 @@
 /* On a phone the curve stands beside its colours, so both fit into the sheet. */
 @media (max-width: 860px) { .ed-cv { display: grid; grid-template-columns: 84px minmax(0, 210px); gap: 10px; justify-content: center; align-items: center; margin: 8px 0; } .ed-cv .ed-ch { grid-template-columns: 1fr; margin: 0; gap: 4px; } .ed-ch button { height: 44px; } }
 .ed-four { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .ed-four .btn { min-height: 40px; }
-.ed-work { position: fixed; left: 50%; bottom: calc(96px + var(--sab)); z-index: 45; width: min(360px, calc(100% - 32px)); transform: translateX(-50%); display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 12px; padding: 12px 14px; border-radius: 14px; background: var(--pop); box-shadow: 0 8px 30px #000a; } .ed-work > div { display: flex; justify-content: space-between; } .ed-work b { font-variant-numeric: tabular-nums; } .ed-work > i { grid-row: 2; height: 4px; border-radius: 4px; background: var(--fill); overflow: hidden; } .ed-work > i > i { display: block; height: 100%; background: var(--hot); transform-origin: 0 0; transition: transform .2s; } .ed-work .btn { grid-row: 1 / 3; grid-column: 2; min-height: 44px; }
 
 /* Colour wheels: hue runs clockwise from red on the right, as in core/grade.ts. */
 .ed-wheels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 6px 0 4px; } .ed-wheels > div { display: grid; justify-items: center; gap: 4px; }
