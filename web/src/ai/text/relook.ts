@@ -42,7 +42,7 @@ export const probe = (text: string, ps: Patch[], skip: Uint8Array | undefined, s
   let best: Probe | null = null, top = 0; const { w, h } = ps[0];
   const looks = [...lookOf(ps, PAD, undefined, skip), ...(ps.length > 1 ? lookOf([ps[ps.length - 1]], PAD, undefined, skip) : []), ...lookOf(ps, PAD, known, skip)];
   for (const l of looks) {
-    if (l.hollow || top > 0.75) continue; const reach = Math.max(2, Math.min(6, sharp * 1.3)), letters = share(ps, l, reach), look = { ...l, letters }, lean = slantOf(l), box = inkBox(letters, w, h, 0.5); if (!box) continue;
+    if (l.hollow || top > 0.75) continue; const reach = Math.max(2, Math.min(6, sharp * 1.3)), letters = share(ps, l, reach), look = { ...l, letters }, lean = slantOf(l), box = inkBox(letters, w, h, 0.5); if (!box || Math.abs((box[0] + box[2] - w) / 2) > (w - 2 * PAD) * 0.4 + 5) continue; /* that would be a neighbour */
     const s = fitsOf(text, look, lean, SANS), t = fitsOf(text, look, lean, SERIF), a = s[0], b = t[0]; if (!a) continue; const fit = Math.max(a.fit, b?.fit ?? 0);
     const by = (l: FontFit[], f: string, k: number) => l.find((q) => q.font === f && q.weight === k)?.ink ?? 1, g = [200, 400, 600, 800].map((k) => by(s, 'Geist', k)); let r = 800 + (200 * (1 - g[3])) / Math.max(0.05, g[3] - g[2]); for (let i = 0; i < 3; i++) if (1 < g[i + 1]) { r = 200 + 200 * i + (200 * (1 - g[i])) / Math.max(0.02, g[i + 1] - g[i]); break; }
     const p = by(t, 'Lora', 400), q = by(t, 'Lora', 700), rs = 400 + (300 * (1 - p)) / Math.max(0.03, q - p);
@@ -150,7 +150,7 @@ const styled = (f: FoundText, ws: Say[], part: boolean, row: number | undefined,
   const a = (f.rot * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), one = !text.includes('\n'), k = 1 / PW, old = inkOf(f.style, PW, PH), sure = one && ws.every((w) => w.got && w.got.look > 0.3 && w.got.fit > ([...w.p.text].length < 3 ? 0.45 : 0.55));
   const put = ws.map((w) => { const g = w.got, q = w.p.h / ROWS, u = w.p.cx * c + w.p.cy * s, v = -w.p.cx * s + w.p.cy * c; if (!sure || !g) return [u - w.p.w / 2, v - w.p.h / 2, u + w.p.w / 2, v + w.p.h / 2]; const h = g.tall + 2 * PAD; return [u + (g.box[0] - g.w / 2) * q, v + (g.box[1] - h / 2) * q, u + (g.box[2] - g.w / 2) * q, v + (g.box[3] - h / 2) * q]; });
   const B = [Math.min(...put.map((q) => q[0])), Math.min(...put.map((q) => q[1])), Math.max(...put.map((q) => q[2])), Math.max(...put.map((q) => q[3]))], bw = B[2] - B[0], bh = B[3] - B[1], u = (B[0] + B[2]) / 2, v = (B[1] + B[3]) / 2, ow = part ? bw : f.w, oh = (f.h * PH) / PW;
-  const wide = ws.every((q) => q.got && q.got.fit > 0.62) ? 2.3 : 1.7, fresh = sure && bw > ow * 0.6 && bw < ow * wide && bh > oh * 0.6 && bh < oh * 1.9;
+  const wide = ws.every((q) => q.got && q.got.fit > 0.55) ? 2.3 : 1.7, fresh = sure && bw > ow * 0.6 && bw < ow * wide && bh > oh * 0.6 && bh < oh * 1.9;
   if (!fresh && !part && st.font === f.style.font && st.weight === f.style.weight && !!st.italic === !!f.style.italic) return { ...f, style: st, ...(row ? { row } : {}) };
   let X: number, Y: number, w: number, h: number; if (fresh || part) { X = u * c - v * s; Y = u * s + v * c; w = bw; h = fresh ? bh : oh; } else { X = f.x + (old.dx * c - old.dy * s) * k; Y = (f.y * PH) / PW + (old.dx * s + old.dy * c) * k; w = f.w; h = oh; }
   let ink = inkOf(st, PW, PH); const n = [...text].length; if (ink.w > 1 && ink.h > 1) {

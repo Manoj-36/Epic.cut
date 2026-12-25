@@ -14,7 +14,7 @@ const real = globalThis.fetch;
 globalThis.fetch = async (u, o) => (String(u).startsWith('file:') ? new Response(fs.readFileSync(new URL(u))) : real(u, o));
 globalThis.self ??= globalThis;
 // Fonts with one file for every weight are given as separate files here, because this canvas only knows their middle weight.
-const place = process.env.EPIC_MODULES ?? path.join(import.meta.dirname, '..', '..', '..'), fixed = (dir, f) => [300, 400, 500, 600, 700, 800, 900].map((w) => path.join(place, 'node_modules/@fontsource', dir, 'files', `${f}-${w}-normal.woff2`)).filter((x) => fs.existsSync(x));
+const place = process.env.EPIC_MODULES ?? path.join(import.meta.dirname, '..', '..', '..'), fixed = (dir, f) => [200, 300, 400, 500, 600, 700, 800, 900].map((w) => path.join(place, 'node_modules/@fontsource', dir, 'files', `${f}-${w}-normal.woff2`)).filter((x) => fs.existsSync(x));
 const weights = (f) => +/-(\d+)-normal/.exec(f)[1];
 for (const [n, d, k] of [['Geist', 'geist', 'geist-latin'], ['Noto Sans Kannada', 'noto-sans-kannada', 'noto-sans-kannada-kannada']]) for (const f of fixed(d, k)) add(n, fs.readFileSync(f), weights(f), weights(f), false);
 globalThis.FontFace = class { constructor(n, d, o = {}) { this.n = n; this.d = d; this.o = o; } async load() { if (this.n !== 'Geist' && this.n !== 'Noto Sans Kannada') { const [lo, hi = lo] = (this.o.weight ?? '400').split(' ').map(Number); add(this.n, this.d, lo, hi, this.o.style === 'italic'); } return this; } };
