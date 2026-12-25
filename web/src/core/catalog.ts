@@ -224,7 +224,7 @@ export const OWN_TONES: Record<string, [string, string]> = {
 const oneTone = new Set(['chalkline', 'colourframe', 'colourbars', 'plainground']);
 /** Effects that can be done in more than one way: the names of the ways, the first is what they do until somebody chooses. */
 export const WAYS: Record<string, string[]> = {
-  dotline: ['Dots', 'Stitches'],
+  dotline: ['Dots', 'Stitches'], macrodash: ['All sharp', 'Soft strips above and below'],
   colourframe: ['Moves in and out', 'Ends with a flash', 'Colour first, then flash', 'At once'], colourbars: ['Moves in and out', 'Ends with a flash', 'At once'],
 };
 /** Effects with a word of their own in them, and what it is until somebody writes another. */

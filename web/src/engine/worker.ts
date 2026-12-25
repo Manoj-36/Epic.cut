@@ -35,6 +35,9 @@ let grumbled = -1e9;
 const grumble = (e: unknown) => { console.error(e); const n = performance.now(); if (n - grumbled > 15000) { grumbled = n; post({ type: 'note', key: 'draw', message: String((e as Error).message ?? e) }); } };
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
+/** When the last picture has jumped into Close-up box, in seconds. */
+const STANDS = 0.6;
+
 /** One open decoder and what it last showed. Two clips that follow each other without a gap share one. */
 interface Entry { s: Source; m: Media; key: string; used: number; pic: Picture | null; shown: number }
 
@@ -54,7 +57,7 @@ export class Engine {
 
   /** Source time to show, held inside the file so transitions can borrow or freeze frames past a cut. */
   srcAt(c: Clip, t: number) {
-    const m = this.medias.get(c.assetId!);
+    const m = this.medias.get(c.assetId!); if (c.effect === 'closeupbox' && c.effectAmount >= 0.5) t = Math.min(t, c.start + STANDS / (c.effectSpeed ?? 1)); // the picture in the box stands still
     return clamp(sourceTime(c, t), 0, Math.max(0, (m?.info.duration ?? 1e9) - 0.001));
   }
   /** The file to read for a clip: the light copy while things move, the original otherwise. */

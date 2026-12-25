@@ -1,6 +1,6 @@
 // WebGL2 compositor. Draws a project at a moment into a canvas, from pictures handed to it.
 import { FEW } from './shaders.roto.ts';
-import { detailsOf, pairsOf } from './details.ts';
+import { detailsOf, pairsOf, withWide } from './details.ts';
 import { KEEPS, LIKES_CUT, PASTS, STAGE_FX, TRAIL, type Worn, fileAt, lies, needOf, sparks, wornAt } from '../core/wear.ts';
 import { CUT_EDGE, type Clip, type Grade, type Project, type TextStyle, assetOf, clamp, clipEnd, keyed, live, mainTrack, newClip, sourceTime } from '../core/model.ts';
 import { EFFECTS, effectSets, FILTERS, OWN_LABELS, OWN_TONES, lookOf, TRANSITIONS, TRANS_SETS } from '../core/catalog.ts';
@@ -480,7 +480,7 @@ export class Compositor {
   /** Boxes round the details of a picture, found anew in every picture, so any moment looks the same however one got there. */
   private details(src: Tex, pairs = false): Float32Array {
     const gl = this.gl, wide = src.w >= src.h, w = wide ? 64 : Math.max(16, Math.round((64 * src.w) / src.h)), h = wide ? Math.max(16, Math.round((64 * src.h) / src.w)) : 64, f = this.fbo('details', w, h), p = this.prog('few', FEW), d = new Uint8Array(w * h * 4);
-    gl.disable(gl.BLEND); gl.useProgram(p.p); this.into(f); this.bind(0, src.t); gl.uniform1i(p.u.u_tex, 0); gl.uniform2f(p.u.u_px, 1 / w, 1 / h); this.draw(p, FULL); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, d); const all = detailsOf(d, w, h); return pairs ? pairsOf(all, src.w / src.h) : all;
+    gl.disable(gl.BLEND); gl.useProgram(p.p); this.into(f); this.bind(0, src.t); gl.uniform1i(p.u.u_tex, 0); gl.uniform2f(p.u.u_px, 1 / w, 1 / h); this.draw(p, FULL); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, d); const all = detailsOf(d, w, h); return pairs ? pairsOf(all, src.w / src.h) : withWide(all, src.w / src.h);
   }
 
   private ride(p: Prog, o: Rider, tones?: [string, string]) {

@@ -21,6 +21,13 @@ export const detailsOf = (d: Uint8Array, w: number, h: number): Float32Array => 
   all.sort((a, b) => b.s - a.s).slice(0, MOST).forEach((q, i) => out.set(q.b.map((x) => Math.max(0, Math.min(1, x))), i * 4)); return out;
 };
 
+/** The same with one wide box round where the details gather, 0.8 of the picture's height across (less on an upright one). It takes the place of the weakest when all are in use. `asp`: width by height. */
+export const withWide = (d: Float32Array, asp: number): Float32Array => {
+  const out = d.slice(); let n = 0, m = 0, x = 0, y = 0, q = 0; for (let i = 0; i < MOST && d[i * 4 + 2] > d[i * 4]; i++) { const cx = (d[i * 4] + d[i * 4 + 2]) / 2, cy = (d[i * 4 + 1] + d[i * 4 + 3]) / 2, a = 0.02 + (d[i * 4 + 2] - d[i * 4]) * (d[i * 4 + 3] - d[i * 4 + 1]); n++; m += a; x += a * cx; y += a * cy; q += a * cy * cy; }
+  if (n < 2) return out; x /= m; y /= m; const w = Math.min(0.9, 0.8 / asp) / 2, h = Math.min(0.2, Math.max(0.1, 1.4 * Math.sqrt(Math.max(0, q / m - y * y)))); x = Math.max(w + 0.02, Math.min(0.98 - w, x)); y = Math.max(h + 0.04, Math.min(0.98 - h, y));
+  out.set([x - w, y - h, x + w, y + h], 4 * Math.min(n, MOST - 1)); return out;
+};
+
 /** The six strongest details that can be joined, in pairs: each with the one that lies nearest to 0.28 of the picture's height from it, less on an upright one. `asp`: width by height. */
 export const pairsOf = (d: Float32Array, asp: number): Float32Array => {
   const out = new Float32Array(d.length), left = Array.from({ length: d.length / 4 }, (_, i) => [...d.subarray(i * 4, i * 4 + 4)]).filter((b) => b[2] > b[0]), off = (a: number[], b: number[]) => Math.hypot(((a[0] + a[2] - b[0] - b[2]) / 2) * asp, (a[1] + a[3] - b[1] - b[3]) / 2), z = Math.min(1, asp * 1.3); let n = 0;
