@@ -69,7 +69,7 @@ vec4 edges(vec2 f,float a,float n){
   if(n<4.5){ float b=hole(q+vec2(0,.052),h-vec2(.05,.102),.006); return vec4(vec3(.965,.958,.935)-.035*g-.22*smoothstep(.006,0.,b),smoothstep(-px,px,b)); }
   if(n<5.5){ float b=hole(q,h-.03,.055)+(noise(q*34.)-.5)*.008+(g-.5)*.005; return vec4(vec3(.012,.01,.009),max(smoothstep(-.002,.004,b),.55*smoothstep(-.045,.0,b))); }
   if(n<6.5){ float b=e-.02-.1*fbm(q*3.2+4.)*(.5+.8*noise(q*2.+1.))+.012*g,o=smoothstep(.055,-.005,b); vec3 y=mix(vec3(.98,.55,.16),mix(vec3(.45,.13,.03),vec3(.05,.025,.02),smoothstep(.006,-.02,b)),smoothstep(.05,.008,b)); return vec4(y,o*o); }
-  float k=min(length(d*vec2(1.,1.1)),e*2.1)-.05-.24*fbm(q*4.+2.),l=abs(noise(q*vec2(26.,9.)+fbm(q*9.)*7.)-.5)*2.; float o=smoothstep(.06,-.12,k); return vec4(vec3(.9,.95,1.),o*(.55+.45*smoothstep(.3,.0,l))*(.8+.3*g));
+  float k=min(length(d*vec2(1.,1.1)),e*1.9)-.1-.36*fbm(q*4.+2.),l=abs(noise(q*vec2(26.,9.)+fbm(q*9.)*7.)-.5)*2.; float o=smoothstep(.06,-.12,k); return vec4(vec3(.9,.95,1.),min(1.,o*(.62+.6*smoothstep(.34,.0,l))*(.8+.3*g)));
 }
 float sdHeart(vec2 p){ p.x=abs(p.x); p.y=-p.y+.5; if(p.y+p.x>1.) return length(p-vec2(.25,.75))-sqrt(2.)/4.; return sqrt(min(dot(p-vec2(0,1),p-vec2(0,1)),dot(p-.5*max(p.x+p.y,0.),p-.5*max(p.x+p.y,0.))))*sign(p.x-p.y); }
 float sdStar(vec2 p){ const vec2 k1=vec2(.809,-.588),k2=vec2(-.809,-.588); p.x=abs(p.x); p.y=-p.y; p-=2.*max(dot(k1,p),0.)*k1; p-=2.*max(dot(k2,p),0.)*k2; p.x=abs(p.x); p.y-=1.; vec2 ba=.45*vec2(-k1.y,k1.x)-vec2(0,1); float h=clamp(dot(p,ba)/dot(ba,ba),0.,1.); return length(p-ba*h)*sign(p.y*ba.x-p.x*ba.y); }
