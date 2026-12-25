@@ -12,7 +12,7 @@ import '../fx.css';
 
 export interface Item { id: string; name: string; group: string }
 /** Effects for people come first: they are what most look for. The rest stays in the order of the catalogue. */
-const FIRST = ['Eyes and face', 'Body', 'Clones'];
+const FIRST = ['Eyes and face', 'Body', 'Outlines', 'Graffiti', 'Superpowers', 'Masks', 'Clones'];
 export const inRow = (groups: string[]) => [...FIRST.filter((g) => groups.includes(g)), ...groups.filter((g) => !FIRST.includes(g))];
 const read = (k: string): string[] => { try { const v = JSON.parse(localStorage.getItem(k) ?? '[]'); return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []; } catch { return []; } };
 const write = (k: string, v: string[]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage is off: kept until the page closes */ } };
