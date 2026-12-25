@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type Bar, type Look, type Pic, bars, strip, wayOf } from '../src/ai/track/bar.ts';
+import { type Bar, type Look, type Pic, bars, lane, strip, wayOf } from '../src/ai/track/bar.ts';
 import { calm, freeEnd, gripped, guide, handAt, heldBy, heldEnd, holdOf, look, place, spotsOf, stickAt, tipAt } from '../src/ai/track/stick.ts';
 
 const W = 240, H = 426;
@@ -37,7 +37,7 @@ describe('long thin things', () => {
     expect(run(true).filter((d) => d > 8).length).toBeLessThanOrEqual(1); expect(Math.min(...run(false))).toBeGreaterThan(55);
   });
   it('chooses the free end through all pictures: one that shade cut short, or grass made longer, does not count', { timeout: 120000 }, () => {
-    const l = Array.from({ length: 16 }, (_, n) => { const p = swing(n * 2), a = Math.atan2(p[3] - p[1], p[2] - p[0]), k = n === 5 ? -40 : n === 9 ? 24 : 0, b: Bar = { x0: p[0], y0: p[1], x1: p[2] + Math.cos(a) * k, y1: p[3] + Math.sin(a) * k, thick: 5, full: 1, score: 100, mean: [64, 44, 30] }; return strip(draw(n * 2, p), b, true); });
+    const l = Array.from({ length: 16 }, (_, n) => { const p = swing(n * 2), a = Math.atan2(p[3] - p[1], p[2] - p[0]), k = n === 5 ? -40 : n === 9 ? 24 : 0, b: Bar = { x0: p[0], y0: p[1], x1: p[2] + Math.cos(a) * k, y1: p[3] + Math.sin(a) * k, thick: 5, full: 1, score: 100, mean: [64, 44, 30] }; return lane(draw(n * 2, p), b, true); });
     expect(freeEnd(l, 1 / 15).filter((e, n) => Math.hypot(e![0] - swing(n * 2)[2], e![1] - swing(n * 2)[3]) > 12).length).toBeLessThanOrEqual(1);
   });
   it('a tap on an end finds the pole, also past the hand, and a tap elsewhere does not', { timeout: 120000 }, () => {

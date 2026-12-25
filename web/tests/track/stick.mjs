@@ -2,7 +2,7 @@
 // Grass, stones and shade behind it, a camera that shakes, an arm and a hand over it, moments when it is hidden behind the
 // body. The hand's place comes with the errors a body model makes. Prints the share of pictures in which each end is right.
 import { fileURLToPath } from 'node:url';
-const [from = '1', count = '6', code = fileURLToPath(new URL('../../', import.meta.url))] = process.argv.slice(2), S = await import(`${code}/src/ai/track/stick.ts`), { strip } = await import(`${code}/src/ai/track/bar.ts`);
+const [from = '1', count = '6', code = fileURLToPath(new URL('../../', import.meta.url))] = process.argv.slice(2), S = await import(`${code}/src/ai/track/stick.ts`), { strip, lane } = await import(`${code}/src/ai/track/bar.ts`);
 const W = 480, H = 854, N = 90, NEAR = 32; // 48 of 720
 const random = (s) => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const mix = (a, b, u) => a.map((v, i) => v + (b[i] - v) * u);
@@ -33,7 +33,7 @@ for (let q = +from; q < +from + +count; q++) {
   if (!first) { console.log(q, 'no line at the mark'); for (let n = 2; n < N; n += 2) if (!at(n).away) all[0]++; continue; }
   const looks = [{ i: 0, bars: [first] }]; for (let n = 3; n < N; n += 3) looks.push(S.look(draw(n), first, n)); const g = S.guide(first, S.gripped ? looks.map((l) => S.gripped(l, hands.get(l.i))) : looks, W, 1 / 30), near = [], got = [], strips = [[], []];
   const held = S.heldBy(looks.flatMap(({ i }) => { const b = g(i)?.at; return b ? [{ b, h: hands.get(i) }] : []; })), box = [Math.min(s[0], s[2]) - 6, s[1], Math.max(s[0], s[2]) + 6, s[3]];
-  for (let n = 0; n < N; n += 2) { const p = draw(n), w = g(n), b = w && (S.place(p, w, first.thick) ?? (w.room <= 6 ? w.at : null)); near.push(n); got.push(b); for (const m of [0, 1]) { const x = b && strip(p, b, !!m); strips[m].push(x ? { s: x, hold: held === m ? S.holdOf(x, Math.hypot(b.x1 - b.x0, b.y1 - b.y0), S.gripsAt(hands, n, 3)) : null } : null); } }
+  for (let n = 0; n < N; n += 2) { const p = draw(n), w = g(n), b = w && (S.place(p, w, first.thick) ?? (w.room <= 6 ? w.at : null)); near.push(n); got.push(b); for (const m of [0, 1]) { const x = b && (held !== m && lane ? lane : strip)(p, b, !!m); strips[m].push(x ? { s: x, hold: held === m ? S.holdOf(x, Math.hypot(b.x1 - b.x0, b.y1 - b.y0), S.gripsAt(hands, n, 3)) : null } : null); } }
   for (const m of [0, 1]) { const mark = S.rim(first, box, !!m), l = held === m ? S.heldEnd(strips[m], 1 / 15, mark) : S.freeEnd ? S.freeEnd(strips[m].map((x) => x && x.s), 1 / 15, mark) : []; for (const [j, e] of l.entries()) if (got[j] && e) got[j] = S.withEnd(got[j], !!m, e); }
   const c = S.calm(got, 3), t = [0, 0, 0, 0, 0, 0]; near.forEach((n, j) => { const a = at(n), b = c[j]; if (a.away) { t[4]++; if (b) t[5]++; return; } t[0]++; if (!b) return; const e = b.y0 < b.y1 ? [b.x0, b.y0, b.x1, b.y1] : [b.x1, b.y1, b.x0, b.y0], x = a.stick, L = Math.hypot(x[2] - x[0], x[3] - x[1]), off = Math.abs(((e[0] + e[2]) / 2 - x[0]) * (x[3] - x[1]) - ((e[1] + e[3]) / 2 - x[1]) * (x[2] - x[0])) / L; if (off < 10) t[1]++; if (Math.hypot(e[0] - x[0], e[1] - x[1]) <= NEAR) t[2]++; if (Math.hypot(e[2] - x[2], e[3] - x[3]) <= NEAR) t[3]++; });
   t.forEach((v, i) => { all[i] += v; }); const f = (i) => ((100 * t[i]) / t[0]).toFixed(0); console.log(`${q}: line ${f(1)} upper ${f(2)} lower ${f(3)} shown while hidden ${t[5]} of ${t[4]}, held ${held}`);

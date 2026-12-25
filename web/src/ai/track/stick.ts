@@ -3,7 +3,7 @@
 // the whole run is known before anything is decided, a moment behind a leg or against dark ground is not the end of it.
 import type { Spot } from '../../core/follow.ts';
 import type { Box } from './lib/track-common.js';
-import { type Bar, CELL, IN, type Look, OUT, type Pic, type Strip, bars, once, snap, strip, wayOf } from './bar.ts';
+import { type Bar, CELL, DEEP, IN, type Lane, type Look, OUT, type Pic, type Strip, bars, once, snap, strip, wayOf } from './bar.ts';
 
 const len = (b: Bar) => Math.hypot(b.x1 - b.x0, b.y1 - b.y0);
 /** With its beginning where `a` has its beginning. */
@@ -53,11 +53,11 @@ export const guide = (first: Bar, looks: Look[], w: number, pace: number, o?: Pa
 export const place = (p: Pic, g: { at: Bar; room: number }, thick: number): Bar | null => { let best: Bar | null = null; for (const t of new Set([Math.max(3, thick * 0.7), Math.max(4, thick)])) { const q = snap(p, g.at, t, g.room); if (q && (!best || q.score > best.score)) best = q; } return best && along(g.at, best); };
 
 const median = (l: number[]) => { const s = [...l].sort((a, b) => a - b); return s[s.length >> 1]; };
-/** Grass and shade cut a piece off an end for a picture or two. Each end keeps to what the pictures around it say, measured along the thing. */
+/** Grass and shade cut a piece off an end for a picture or two, or a shadow turns the line. Each end keeps to what the pictures around it say: along the thing always, to the side only when it is far off. */
 export const calm = (l: (Bar | null)[], r: number): (Bar | null)[] => l.map((b, i) => {
-  if (!b) return b; const L = len(b), ux = (b.x1 - b.x0) / L, uy = (b.y1 - b.y0) / L, a: number[] = [], z: number[] = []; let n = 0;
-  for (let k = Math.max(0, i - r); k <= Math.min(l.length - 1, i + r); k++) { const q = l[k]; if (!q) continue; a.push(q.x0 * ux + q.y0 * uy); z.push(q.x1 * ux + q.y1 * uy); n++; } if (n < 3) return b;
-  const m = b.x0 * ux + b.y0 * uy, p = median(a) - m, q = median(z) - (m + L); return { ...b, x0: b.x0 + ux * p, y0: b.y0 + uy * p, x1: b.x1 + ux * q, y1: b.y1 + uy * q };
+  if (!b) return b; const L = len(b), ux = (b.x1 - b.x0) / L, uy = (b.y1 - b.y0) / L, near: Bar[] = []; for (let k = Math.max(0, i - r); k <= Math.min(l.length - 1, i + r); k++) { const q = l[k]; if (q) near.push(along(b, q)); } if (near.length < 3) return b;
+  const end = (x: number, y: number, at: (q: Bar) => [number, number]): [number, number] => { const k = median(near.map((q) => (at(q)[0] - x) * ux + (at(q)[1] - y) * uy)), s = median(near.map((q) => (at(q)[1] - y) * ux - (at(q)[0] - x) * uy)), g = Math.abs(s) > 6 ? s : 0; return [x + ux * k - uy * g, y + uy * k + ux * g]; };
+  const [x0, y0] = end(b.x0, b.y0, (q) => [q.x0, q.y0]), [x1, y1] = end(b.x1, b.y1, (q) => [q.x1, q.y1]); return { ...b, x0, y0, x1, y1 };
 });
 
 /** A hand that holds it, measured along a strip from the end that was found: how far on, and how large the person is. */
@@ -105,21 +105,39 @@ export const heldEnd = (l: ({ s: Strip; hold: Hold | null } | null)[], pace: num
   if (!cost) return out; let n = cost.indexOf(Math.min(...cost)); for (let j = back.length - 1; j >= 0; j--) { const { i, from } = back[j]; out[i] = at(l[i]!.s, n); n = from[n]; } return out;
 };
 
-/** The other end, that no hand is near: grass and shade cover it for moments and look like more of it, so it is chosen through all pictures too, but no gap is bridged. */
-export const freeEnd = (l: (Strip | null)[], pace: number, mark?: [number, number], o = { mid: 0.6, move: 0.12, free: 5 }): ([number, number] | null)[] => {
-  const N = IN + OUT + 1, w = Math.min(1, pace * 15), out: ([number, number] | null)[] = l.map(() => null), at = (s: Strip, n: number): [number, number] => { const k = (n - IN) * CELL, d = s.side[n]; return [s.x + s.ux * k - s.uy * d, s.y + s.uy * k + s.ux * d]; };
-  // How much its own cells look like it, and how much the ground far beyond the end does, over the whole clip: the line is drawn between the two.
-  const mean = (q: (Strip | null)[], from: number, to: number) => { let a = 0, c = 0; for (const s of q) if (s) for (let n = from; n < to; n++) { a += s.is[n]; c++; } return c ? a / c : 0; }, inner = mean(l, IN - 20, IN - 6), floor = Math.min(inner * 0.8, mean(l, N - 25, N));
-  let cost: number[] | null = null, was: [number, number][] = [], ago = 0; const back: { i: number; from: Uint8Array }[] = [];
-  for (const [i, s] of l.entries()) {
-    ago += pace; if (!s) continue; const here = Array.from({ length: N }, (_, n) => at(s, n)), now: number[] = [], from = new Uint8Array(N), dt = Math.max(1, ago * 15); let on = 0; const level = floor + o.mid * (inner - floor);
-    for (let n = 0; n < N; n++) {
-      on += s.is[n] - level; let v = on; if (!i && mark) v -= Math.min(10, Math.max(0, Math.hypot(here[n][0] - mark[0], here[n][1] - mark[1]) - 8) * 0.3);
-      let b = 0; if (cost) { b = Infinity; for (let m = 0; m < N; m++) { const c = cost[m] + Math.min(10, o.move * Math.max(0, Math.hypot(here[n][0] - was[m][0], here[n][1] - was[m][1]) - o.free * dt)) / Math.sqrt(dt); if (c < b) { b = c; from[n] = m; } } } now.push(b - v * w);
+const TONE = [12, 22, 35, 50], CLEAR = [1, 4, 8, 14, 22, 35], bin = (x: number, l: number[]) => { let i = 0; while (i < l.length && x >= l[i]) i++; return i; };
+/**
+ * The other end, that no hand is near: grass and shade cover it for moments and look like more of it, so it is chosen through
+ * all pictures too, but no gap is bridged. What the thing looks like, and what lies beyond its end, is learned from the clip
+ * itself: how often a cell on either side of the end is that clear, and that like its inner part in colour. That gives a
+ * better way of the end, which tells the two sides apart better; three rounds. The ground changes on a walk, so half of what
+ * is asked is what it looks like within two seconds. `mark`: where it ends in the first picture.
+ */
+export const freeEnd = (l: (Lane | null)[], pace: number, mark?: [number, number], o = { tone: 0.7, clear: 0.4, cap: 2, move: 0.12, free: 5, rounds: 3, near: 2, jump: 10, sure: 1, most: 30, lean: 0.25, skip: 8, deep: 30, reach: 45 }): ([number, number] | null)[] => {
+  const N = DEEP + OUT + 1, w = Math.min(1, pace * 15), out: ([number, number] | null)[] = l.map(() => null), at = (s: Strip, n: number): [number, number] => { const k = (n - DEEP) * CELL, d = s.side[n]; return [s.x + s.ux * k - s.uy * d, s.y + s.uy * k + s.ux * d]; };
+  const is = l.map((s) => s && s.is.map((v) => (v < 0 ? 255 : bin(v, CLEAR)))), like: (Uint8Array | null)[] = l.map(() => null);
+  // How far each cell's colour is from the piece just before the end that was found; at first from a piece further in, since that end may lie far out in the grass.
+  const tones = (first: boolean) => l.forEach((s, i) => { if (!s) return; const own = [0, 1, 2].map((c) => { const q: number[] = []; for (let n = first ? 0 : DEEP - 28; n < DEEP - (first ? o.deep : 6); n++) if (s.is[n] >= 0) q.push(s.tone[3 * n + c]); return q.length ? median(q) : 0; }); like[i] = Uint8Array.from({ length: N }, (_, n) => bin(Math.hypot(s.tone[3 * n] - own[0], s.tone[3 * n + 1] - own[1], s.tone[3 * n + 2] - own[2]), TONE)); });
+  const A = CLEAR.length + 1, B = TONE.length + 1, STEP = 5, half = Math.round(o.near / pace); let way: (number | null)[] = l.map((s) => s && DEEP);
+  // For each kind of cell: how much more often it lies before the end than beyond it.
+  const learn = (from: number, to: number, first: boolean): Float32Array => {
+    const t = new Float32Array(2 * (A + B)).fill(3); for (let i = Math.max(0, from); i < Math.min(l.length, to); i++) { const e = way[i], p = is[i], q = like[i]; if (e === null || !p || !q) continue; for (let n = first ? 0 : Math.max(0, e - o.reach); n < (first ? N : Math.min(N, e + 40)); n++) { if (p[n] === 255 || (first ? n > DEEP - o.deep && n < N - 30 : n >= e - 1 && n <= e + o.skip)) continue; const m = n < e ? 0 : A + B; t[m + p[n]]++; t[m + A + q[n]]++; } }
+    const part = (m: number, n: number) => { let a = 0; for (let i = 0; i < n; i++) a += t[m + i]; for (let i = 0; i < n; i++) t[m + i] /= a; }; for (const m of [0, A + B]) { part(m, A); part(m + A, B); } return Float32Array.from({ length: A + B }, (_, i) => Math.log(t[i] / t[A + B + i]) * (i < A ? o.clear : o.tone));
+  };
+  for (let round = 0; round < o.rounds; round++) {
+    const first = !round; tones(first); const all = learn(0, l.length, first), by: Float32Array[] = []; for (let i = 0; i < l.length; i += STEP) by.push(learn(i - half, i + half + 1, first));
+    let cost: number[] | null = null, was: [number, number][] = [], ago = 0; const back: { i: number; from: Uint8Array }[] = [];
+    for (const [i, s] of l.entries()) {
+      ago += pace; if (!s) continue; const here = Array.from({ length: N }, (_, n) => at(s, n)), now: number[] = [], from = new Uint8Array(N), dt = Math.max(1, ago * 15), p = is[i]!, q = like[i]!, t = by[(i / STEP) | 0], root = Math.sqrt(dt); let on = 0, low = 0; if (cost) for (let m = 1; m < N; m++) if (cost[m] < cost[low]) low = m;
+      for (let n = 0; n < N; n++) {
+        on += p[n] === 255 ? -1 : Math.max(-o.cap, Math.min(o.cap, (all[p[n]] + t[p[n]] + all[A + q[n]] + t[A + q[n]]) / 2 + o.lean)); let v = on * w; if (!i && mark) v -= Math.min(o.most, Math.max(0, Math.hypot(here[n][0] - mark[0], here[n][1] - mark[1]) - 8) * o.sure);
+        let b = 0; if (cost) { b = cost[low] + o.jump / root; from[n] = low; for (let m = 0; m < N; m++) { if (cost[m] >= b) continue; const c = cost[m] + Math.min(o.jump, o.move * Math.max(0, Math.hypot(here[n][0] - was[m][0], here[n][1] - was[m][1]) - o.free * dt)) / root; if (c < b) { b = c; from[n] = m; } } } now.push(b - v);
+      }
+      cost = now; was = here; ago = 0; back.push({ i, from });
     }
-    cost = now; was = here; ago = 0; back.push({ i, from });
+    if (!cost) return out; let n = cost.indexOf(Math.min(...cost)); for (let j = back.length - 1; j >= 0; j--) { way[back[j].i] = n; n = back[j].from[n]; }
   }
-  if (!cost) return out; let n = cost.indexOf(Math.min(...cost)); for (let j = back.length - 1; j >= 0; j--) { const { i, from } = back[j]; out[i] = at(l[i]!, n); n = from[n]; } return out;
+  for (const [i, n] of way.entries()) if (n !== null && l[i]) out[i] = at(l[i]!, n); return out;
 };
 
 /** The three places that things can hold on to: all of it, and its two ends. */
