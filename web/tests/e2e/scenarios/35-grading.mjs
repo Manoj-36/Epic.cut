@@ -1,5 +1,7 @@
 // Colour work measured: no visible steps in soft gradients, and wheels, filters and tables do what they say on screen.
 import { add, catalog, imp, load, model, project, put } from '../build.mjs';
+import { OUT } from '../lib.mjs';
+import { needOf } from '../../../src/core/wear.ts';
 
 /** A dark evening sky, where steps show first, with a filter or grade laid over it. */
 const sky = (o) => { const p = project([], 640, 360); Object.assign(p.bg, { type: 'gradient', color: '#0c1220', color2: '#41506a' }); if (o) add(p, 'fx', { start: 0, dur: 3, effect: '', ...o }); return p; };
@@ -43,7 +45,7 @@ export default {
   async settings(t) {
     const [a] = await imp(t, 'pic.jpg'), p = project([a], 640, 360), c = put(p, a, { dur: 3, fit: 'cover' }), bad = [];
     const draw = async (o) => { for (const k of ['effectSpeed', 'effectSize', 'tones']) delete c[k]; Object.assign(c, o); await load(t, p); return t.ev(async (first) => { const d = await T.pixels(1.3, 320, 180); if (first) { globalThis.__one = d; return 0; } return T.diff(d, __one); }, !o); };
-    for (const e of catalog.EFFECTS) { const s = catalog.effectSets(e.id); if (!s.size && !s.tones) continue; Object.assign(c, { effect: e.id, effectAmount: 0.7 }); await draw(null); if (s.size && e.id !== 'smoothskin' /* no face in this picture */ && await draw({ effectSize: 2 }) < 0.25) bad.push(`${e.id}: size`); if (s.tones && await draw({ tones: ['#ff0000', '#00ff00'] }) < 5) bad.push(`${e.id}: colours`); }
+    for (const e of catalog.EFFECTS) { const s = catalog.effectSets(e.id); if ((!s.size && !s.tones) || needOf(e.id)) continue; /* what is worn needs a person who was found: 36-worn */ Object.assign(c, { effect: e.id, effectAmount: 0.7 }); await draw(null); if (s.size && e.id !== 'smoothskin' /* no face in this picture */ && await draw({ effectSize: 2 }) < 0.25) bad.push(`${e.id}: size`); if (s.tones && await draw({ tones: ['#ff0000', '#00ff00'] }) < 5) bad.push(`${e.id}: colours`); }
     c.effect = 'wave'; await draw(null); if (await draw({ effectSpeed: 2 }) < 1) bad.push('speed');
     t.check('every size and colour setting shows', !bad.length, bad); const q = await t.probe(); t.check('no WebGL errors', !q.glErrors.length, q.glErrors);
   },
@@ -74,10 +76,10 @@ export default {
     const cmp = await t.page.$('.fx-compare'), box = await cmp.boundingBox(); await t.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await t.page.mouse.down(); const held = await seen(); await t.page.mouse.up(); const after = await seen();
     t.check('holding Compare shows the picture without it, letting go brings it back', Math.abs(held - before) < 1.5 && Math.abs(after - dark) < 1.5 && Math.abs(dark - before) > 5, { before, dark, held, after }); t.check('comparing changes nothing', (await clip()).filter === 'noir');
     t.check('the last used are kept', await press('Recent') && await t.ev(() => document.querySelectorAll('.fx-tile').length === 1)); t.check('favourites', await press('Favourite') && await press('Favourites') && await t.ev(() => document.querySelectorAll('.fx-tile').length === 1));
-    await t.page.screenshot({ path: `scratch/out/looks-filter-${t.d.name ?? (phone ? 'phone' : 'desk')}.png` });
+    await t.page.screenshot({ path: `${OUT}/looks-filter-${t.d.name ?? (phone ? 'phone' : 'desk')}.png` });
     await inspect('effect'); await t.page.waitForSelector('.fx-tabs'); await press('Retro'); await t.page.waitForFunction(() => [...document.querySelectorAll('.fx-tile')].some((x) => x.title === 'Halftone')); await press('Halftone'); await press('More settings'); await t.ev(() => T.flush());
     const labels = await t.ev(() => [...document.querySelectorAll('.fx-sets label')].map((x) => x.textContent.trim())); t.check('an effect shows its own settings', labels.some((x) => /Dot size/.test(x)) && labels.some((x) => /Dark colour/.test(x)), labels);
-    await t.page.screenshot({ path: `scratch/out/looks-effect-${phone ? 'phone' : 'desk'}.png` }); for (const tab of ['wheels', 'curves']) { await inspect('adjust'); await t.page.waitForSelector('.px .chips, .sheet .chips'); await t.ev((n) => [...document.querySelectorAll('.chips button')].find((x) => x.textContent.trim().toLowerCase() === n)?.click(), tab); await t.ev(() => T.flush()); await t.page.screenshot({ path: `scratch/out/looks-${tab}-${phone ? 'phone' : 'desk'}.png` }); }
+    await t.page.screenshot({ path: `${OUT}/looks-effect-${phone ? 'phone' : 'desk'}.png` }); for (const tab of ['wheels', 'curves']) { await inspect('adjust'); await t.page.waitForSelector('.px .chips, .sheet .chips'); await t.ev((n) => [...document.querySelectorAll('.chips button')].find((x) => x.textContent.trim().toLowerCase() === n)?.click(), tab); await t.ev(() => T.flush()); await t.page.screenshot({ path: `${OUT}/looks-${tab}-${phone ? 'phone' : 'desk'}.png` }); }
     await t.ev((id) => { epic.editClip(id, (q) => { q.effectSize = 1.7; }); }, c.id); await inspect('effect'); await t.page.waitForSelector('.fx-tabs'); await press('Nature'); await t.page.waitForFunction(() => [...document.querySelectorAll('.fx-tile')].some((x) => x.title === 'Snow')); await press('Snow'); const n = await clip(); t.check('another effect starts with its own settings', n.effect === 'snow' && n.effectSize === undefined, n.effectSize);
   },
 };
