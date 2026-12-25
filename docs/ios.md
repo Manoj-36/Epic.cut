@@ -2,7 +2,7 @@
 
 A thin shell, the twin of the Android one (`docs/android.md`): one screen with the system's own web view, and the very same web app inside the package. No second code base, no network, no account, no library. Folder `ios/`, about 500 lines of Swift. Built from Linux or Windows with [xtool](https://github.com/xtool-org/xtool), no Mac needed.
 
-**State, 25 December: the code is written, and the web side was tested on a computer. The Swift code has never been compiled, let alone run on an iPhone.** Compiling needs Apple's SDK, which only the owner can get. Expect the first build to show some mistakes to fix.
+**State, 25 December: the code is written, and a small part of the web side was tested on a computer, without a browser. The Swift code has never been compiled, let alone run on an iPhone.** Compiling needs Apple's SDK, which only the owner can get. Expect the first build to show some mistakes to fix.
 
 ## What only you can do
 
@@ -73,7 +73,8 @@ A third way gives a true `https://` address through a proxy inside the app (iOS 
 
 - `ios/test.sh`: the policy is word for word the one of the web app, Info.plist is whole. Where Swift is installed also `ShellTests` (addresses, ranges, answers, names, messages). **They have not run yet:** Ubuntu's archive, pip and npm offer no Swift.
 - All Swift files were parsed without a mistake by `tree-sitter-swift`. That finds a missing bracket, not a wrong type or name.
-- `web/tests/browser/shell-ios.mjs`: Chrome on the computer opens the folder `build.sh` made; the script of `Phone.swift` runs in a world of its own; a stand-in plays the phone. RESULT
+- `web/tests/browser/shell-ios.mjs`: Chrome on the computer opens the folder `build.sh` made; the script of `Phone.swift` runs in a world of its own; a stand-in plays the phone. **Written, but not run yet:** on 25 December no browser slot came free. Run it before relying on it.
+- `web/tests/shell-ios.test.ts` (part of `npx vitest run`, passes): share and save send the right files down the line, a second share sends nothing again, ticks arrive.
 
 ## First things to try on an iPhone
 
