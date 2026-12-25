@@ -224,9 +224,9 @@ const enter = async (p: Project, my = ++turn): Promise<boolean> => {
   return true;
 };
 
-export const createProject = async (ratio: string, files: File[] = []) => {
+export const createProject = async (ratio: string, files: File[] = [], name = '') => {
   await flush();
-  const n = shelf.cards.filter((c) => !c.deleted).length + 1, p = newProject(`Project ${n}`, ratio);
+  const n = shelf.cards.filter((c) => !c.deleted).length + 1, p = newProject(name || `Project ${n}`, ratio);
   await enter(p);
   put({ opening: null });
   void navigator.storage?.persist?.().catch(() => false);

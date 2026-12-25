@@ -70,7 +70,7 @@ export const ExportDialog = () => {
   const [done, setDone] = useState<{ file: File; url: string; r: ExportResult | null } | null>(null), [error, setError] = useState(''), [saving, setSaving] = useState(''), [slept, setSlept] = useState(false);
   const [cover, setCover] = useState(''), box = useRef<HTMLDivElement>(null);
 
-  useEffect(() => { player.pause(); let u = '', gone = false; player.remote.call<Blob>('snapshot', [player.time, 360]).then((b) => { if (gone) return; u = URL.createObjectURL(b); setCover(u); }, () => {}); return () => { gone = true; if (u) URL.revokeObjectURL(u); }; }, []);
+  useEffect(() => { set({ toasts: get().toasts.filter((x) => x.bad) }); /* an older message must not lie on the buttons here */ player.pause(); let u = '', gone = false; player.remote.call<Blob>('snapshot', [player.time, 360]).then((b) => { if (gone) return; u = URL.createObjectURL(b); setCover(u); }, () => {}); return () => { gone = true; if (u) URL.revokeObjectURL(u); }; }, []);
   // What this device can encode, asked once per rate.
   useEffect(() => { let off = false; void (async () => { const o: Record<string, boolean> = {}; await Promise.all(SHORT.flatMap(({ v }) => KINDS.map(async (k) => { const [w, h] = frameSize(p.width, p.height, v); o[`${k.id}${v}`] = await canEncode(k.id, w, h, fps, quality); }))); if (!off) setCan(o); })(); return () => { off = true; }; }, [fps]); // eslint-disable-line
   const kinds = KINDS.filter((k) => !can || SHORT.some((s) => can[`${k.id}${s.v}`])), sizes = SHORT.filter((s) => !can || can[`${kind}${s.v}`]);

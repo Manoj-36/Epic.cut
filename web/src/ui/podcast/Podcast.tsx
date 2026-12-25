@@ -49,7 +49,7 @@ const Flow = () => {
     let files: File[] | null = null; try { files = await pickFolder(); } catch (e) { console.error(e); toast('The folder could not be read. Try it again.', { bad: true }); } if (!files) return;
     if (!files.length) { toast('No videos, sounds or pictures were found in this folder.', { bad: true }); return; }
     let go = true; halt.current = () => { go = false; setWork({ what: 'Stopping', at: 0 }); }; const names = files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })), out: Row['asset'][] = [];
-    const p = await createProject('16:9'); ours.current = p.id; edit((q) => { q.name = 'Podcast'; });
+    const p = await createProject('16:9', [], 'Podcast'); ours.current = p.id;
     for (let i = 0; i < names.length && go; i++) { setWork({ what: `Opening ${names[i].name}`, at: i / names.length }); out.push(...(await importFiles([names[i]]))); }
     halt.current = null; setWork(null); if (!go) { leave(); return; } if (!out.length) return;
     const roles = understand(out.map((a) => ({ id: a.id, name: a.name, kind: a.kind }))); setRows(out.map((asset, i) => ({ ...roles[i], asset }))); setStep(1);

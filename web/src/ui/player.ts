@@ -54,6 +54,9 @@ export class Player {
   playing = false;
   loop = false;
   duration = 0;
+  /** Since when the first picture of a project is on its way, 0 once it is there. */
+  waits = 0;
+  private came() { if (this.waits) { this.waits = 0; this.emit(); } }
   stats: Stats | null = null;
   /** What the engine found out about this device; decides preview size and more. */
   device: Device | null = savedDevice();
@@ -96,7 +99,8 @@ export class Player {
       switch (m.type) {
         case 'ready': ok(); break;
         case 'fatal': this.fatal = m.message; no(new Error(m.message)); this.emit(); break;
-        case 'primed': if (m.id === this.playId) { this.primed.picture = true; this.maybe(); } break;
+        case 'drawn': this.came(); break;
+        case 'primed': this.came(); if (m.id === this.playId) { this.primed.picture = true; this.maybe(); } break;
         case 'ended': this.stop(); this.sound.send({ type: 'pause', t: this.time }); if (this.loop) this.play(0); else { this.time = this.duration; this.emit(); } break;
         case 'thumb': this.onThumb(m.asset, m.step, m.i, m.img); break;
         case 'needPcm': void decodePiece(this.remote, m); break;
@@ -130,6 +134,7 @@ export class Player {
   private sent = new Map<string, Clip>();
   /** Sends the project. Clips the engine already has, unchanged, go as their id only. */
   setProject(p: Project, duration: number) {
+    if (duration > 0 ? !this.duration : !!this.waits) { this.waits = duration > 0 ? performance.now() : 0; this.emit(); }
     this.duration = duration;
     const now = new Map<string, Clip>();
     const tracks = p.tracks.map((t) => ({ ...t, clips: t.clips.map((c) => { now.set(c.id, c); return this.sent.get(c.id) === c ? c.id : c; }) }));
@@ -250,7 +255,7 @@ export class Player {
   /** Lets go of a file that no project uses any more. */
   forget(id: string) { this.blobs.delete(id); this.light.delete(id); void this.sound.call('forget', [id]); return this.remote.call('forget', [id]); }
   /** Empties the engine before another project is opened. */
-  clear() { this.pause(); this.blobs.clear(); this.light.clear(); void this.sound.call('clear'); return this.remote.call('clear'); }
+  clear() { this.pause(); this.duration = 0; this.came(); this.blobs.clear(); this.light.clear(); void this.sound.call('clear'); return this.remote.call('clear'); }
   /** Hands a colour table or font to the engine; fonts are needed on the page too, to measure text. */
   async giveExtra(x: Extra, blob: Blob) { if (x.kind === 'font') await loadOwnFont(x.id, blob); await this.remote.call('extra', [x, blob]); this.blobs.set(x.id, blob); }
   restore(a: Asset, blob: Blob) { this.blobs.set(a.id, blob); if (a.hasAudio) void this.sound.call('add', [a.id, blob]); return this.remote.call('restore', [a.id, blob, a.name, a]); }

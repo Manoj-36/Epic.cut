@@ -107,6 +107,8 @@ input[type=range]::-moz-range-thumb { width: 17px; height: 17px; border: 0; bord
 
 /* ---------- files on their way in ---------- */
 .imp { position: fixed; z-index: 49; top: calc(env(safe-area-inset-top) + 64px); left: 50%; width: min(300px, calc(100% - 32px)); margin-left: calc(min(300px, 100% - 32px) / -2); padding: 12px 14px; border-radius: var(--r); background: var(--pop); box-shadow: 0 8px 30px #000a, inset 0 0 0 1px var(--line); animation: rise var(--calm) var(--ease); }
+/* In a window with steps of its own the card must not lie on them. */
+body:has(.fx-over) .imp { top: auto; bottom: calc(env(safe-area-inset-bottom) + 84px); } body:has(.fx-work, .pod-work) .imp { display: none; }
 .imp-top { display: flex; align-items: center; justify-content: space-between; min-height: 24px; font-variant-numeric: tabular-nums; } .imp-top button { display: grid; place-items: center; width: 44px; height: 44px; margin: -10px -14px -10px 0; color: var(--dim); } .imp small { display: block; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .imp-bar { height: 5px; border-radius: 5px; background: var(--fill); overflow: hidden; margin: 8px 0; } .imp-bar i { display: block; height: 100%; border-radius: 5px; background: var(--hot); transform: scaleX(0); transform-origin: left; } .imp-bar.wait + small { white-space: normal; } .imp-bar.wait i { width: 35%; transform: none; animation: impgo 1.3s ease-in-out infinite alternate; } @keyframes impgo { from { transform: translateX(-20%); } to { transform: translateX(206%); } }
 
