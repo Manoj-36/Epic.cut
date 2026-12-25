@@ -41,7 +41,7 @@ const useSaved = () => useSyncExternalStore((f) => { subs.add(f); return () => {
 
 let startNow: (() => void) | null = null; // while the settings are open
 /** Exports with the settings as they stand. */
-export const exportNow = () => { if (startNow) startNow(); else { nextExport.go = true; set({ exportOpen: true }); } };
+export const exportNow = () => { if (startNow) startNow(); else { nextExport.go = soundOver(get().project) <= 0.3; /* a song past the last picture: the settings offer an end first, the next tap starts */ set({ exportOpen: true }); } };
 
 /** The size in the top bar. Opens and closes the settings. */
 export const SizeButton = () => {
