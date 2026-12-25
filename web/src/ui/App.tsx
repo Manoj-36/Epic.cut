@@ -26,7 +26,7 @@ import { Podcast } from './podcast/Podcast.tsx';
 import { Intro } from './podcast/Intro.tsx';
 import { ExportDialog, SizeButton, exportNow } from './home/ExportDialog.tsx';
 import { Live } from './podcast/Live.tsx';
-import { ProjectMenu } from './home/ProjectMenu.tsx';
+import { ProjectMenu, Saved } from './home/ProjectMenu.tsx';
 import { EditSheets } from './edit/Sheets.tsx';
 import { startStorage } from './home/storage.ts';
 
@@ -115,7 +115,7 @@ const PhoneTop = ({ tall }: { tall: boolean }) => {
   return <>
     <header className={`top${beside ? ' beside' : ''}`}>
       <Btn icon="back" title={open ? 'Back to the timeline' : 'All projects'} onClick={() => (open ? set({ exportOpen: false }) : leave())} />
-      {!beside && (open ? <b className="top-name">{name}</b> : <ProjectMenu />)}
+      {beside ? <Saved /> : open ? <b className="top-name">{name}</b> : <ProjectMenu />}
       <span className="grow" />
       {!tall && !open && <Beside words={false} />}
       <button type="button" className="go" onClick={() => (open ? exportNow() : set({ exportOpen: true }))}>Export</button>

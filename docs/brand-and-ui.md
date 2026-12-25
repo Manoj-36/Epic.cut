@@ -44,17 +44,50 @@ Video editors judge colour by eye, so the room around the picture must have none
 
 ## Layout
 
-**Phone** (up to 860 px, or a phone on its side). Rule of the owner: the timeline page stands like CapCut's and VN's, since most people come from there and get lost when a tool sits elsewhere. The places are theirs, the icons, names, colours and drawings are ours. The same goes for every phone screen to come. Top to bottom:
-- close, project name, export size, Export;
-- the picture on black;
-- full screen at the left, play in the middle, keyframe, undo and redo at the right;
-- the time now and in all at the left end of the ruler;
-- the timeline on black, the playhead in the middle from under the ruler down, **Mute clips** left of the main clips, a white plus at the right edge, and under the clips the lanes **Add audio** and **Add text** until there is some;
-- the tools, seven at a time: Edit, Audio, Text, Effects, Overlay, Captions, Filters, then Adjust, Stickers, Transitions, Canvas, Templates, Type, Marker, Timeline.
+**Phone** (up to 860 px, or a phone on its side). The owner chose this design on 25 December. Top to bottom:
+- **The picture.** An upright one has nothing over it: the way back and Export stand beside it, Full screen below them, and Keyframe at the left while something is chosen. A wide or square one gets a slim line on top with the name of the project (`PhoneTop` in `App.tsx`). Export opens the settings; its button then starts.
+- **One row that never moves:** undo, redo, play, the time.
+- **Ruler and strip.** Folded, only the clips are tall. Text, effects and overlays above them and sounds below are thin lines in their colours, each piece at its true place and length, one line for a kind and two for sounds. A tap anywhere on the lines, or **Layers**, opens them into full rows; a tap on a piece also chooses it. Opened, the picture is smaller, and many rows scroll. **Fold layers** closes them. The choice is kept for every project (`timeline/layers.ts`). While a text, effect, overlay or sound is chosen the rows are open in any case.
+- **The scissors** on the playhead cut at that moment: what is chosen, else the clip there. Beside them stands Layers, or what is chosen, how long it is, and Done.
+- **The bottom bar:** at most five tools and More, and at the right, always in the same place, the blue piece **Add**.
 
-When a clip is selected its own tools take their place, with a back button that stays put: Split, Speed, Animation, Volume, Delete, then the looks and the rest. Hiding and locking a track is in Timeline; a row shows a switch beside it only while it is off or locked. A panel is a sheet as tall as timeline and tools together, with a tick at the right to close it, so the picture never moves or gets covered. In a picker the groups stay on top while the tiles scroll, and it opens at the tile in use. On its side the picture stands left and the timeline right.
+How it moves: opening or folding lays the page out once. The picture and the rows then glide with transforms (`useGlide`), and the rows change height on the canvas (`fold` in `timeline/view.ts`). The signs at the left are a small canvas of their own that stands still while the big one is pushed along.
 
-**Computer and tablet:** tools down the left edge, library, picture, settings, timeline across the bottom. The gaps between panes can be dragged (`Grip.tsx`), or focused and moved with the arrow keys; a double click resets. Sizes are kept on the device; the picture keeps at least 340 px.
+A panel is a sheet as tall as strip, scissors and bar together, with a tick at the right to close it, so the picture never gets covered. On its side the picture stands left and the strip right.
+
+White pill (`.go`) = go on. Blue slanted piece (`.piece`) = make or add something. Blue outline or handles = what is chosen. Nothing else is blue.
+
+### Where every tool is (phone)
+Every tool of the former bar, timeline, play row and top bar, ticked off. `98-places`, `95-screen` and `96-reach` press them.
+
+| Tool | Now | |
+| --- | --- | --- |
+| Captions, Filters, Adjust, Canvas (now Format) | bar | ✓ |
+| Text, Audio, Effects (video, body), Stickers, Overlay, Templates | Add, and More | ✓ |
+| Videos and photos (white plus) | Add | ✓ |
+| Voice recording | Add, Your voice; Audio, Record | ✓ |
+| Transitions | the mark between two clips; More | ✓ |
+| Type to edit, 3D space, Marker | More | ✓ |
+| Edit (choose the clip at the playhead) | a tap on it; More, Edit clip | ✓ |
+| Timeline (hide, lock, linked, gaps, snapping) | More, Hide, lock | ✓ |
+| Mute clips | More | ✓ |
+| Switch a hidden, silent or locked row back | its sign at the left, rows open | ✓ |
+| Lanes Add audio, Add text | gone, Add does it | ✓ |
+| Undo, redo, play, time | the row under the picture | ✓ |
+| Full screen, keyframe | beside the picture; on the line of a wide one | ✓ |
+| Project name and its menu, saved or not | the line on top; upright: More, top right. A warning always shows beside the way back | ✓ |
+| Export size | the settings that Export opens | ✓ |
+| Back from a clip | Done, or a tap beside the clips | ✓ |
+| Clip: Split, Speed, Volume, Filters, Delete | bar | ✓ |
+| Clip: Effects, Body effects, Adjust, Animation, Cutout, Mask, Green screen, Opacity, Copy look, Paste look | More, Look | ✓ |
+| Clip: Crop, Close-up, Follow, Replace, Duplicate, To overlay or main | More, Picture | ✓ |
+| Clip: Reverse, Freeze, Split scenes, Mute, Detach audio, Keyframe, Keyframes | More, Time and sound | ✓ |
+| Clip: Select more, Group, Ungroup, Switch off, Type to edit | More, This clip | ✓ |
+| Text: Edit text, Animation, Split, Duplicate, Delete | bar; All texts in More | ✓ |
+| Sound: Volume, Speed, Split, Duplicate, Delete | bar | ✓ |
+| Effect: Effect, Filter, Adjust, Mask, Delete | bar; the rest in More | ✓ |
+
+**Computer and tablet:** tools down the left edge, library, picture, settings, timeline across the bottom. The same scissors stand on the playhead, the same piece Add in the corner of the timeline, and Fold layers at the left of its tools; the rows start open there and carry their names. The gaps between panes can be dragged (`Grip.tsx`), or focused and moved with the arrow keys; a double click resets. Sizes are kept on the device; the picture keeps at least 340 px.
 
 **Fingers:** `--tap` is 44 px on touch screens. Chips and small buttons look 40 px and answer to 44 px through an unseen edge.
 
