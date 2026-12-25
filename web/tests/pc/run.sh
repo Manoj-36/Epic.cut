@@ -1,7 +1,7 @@
 #!/bin/bash
 # Runs a part of the tests in a real Edge or Chrome on this PC: run.sh NAME, with BROWSER, SERVE (built or dev) and FILTER set. Results go to $EPIC_OUT.
 cd "$(dirname "$0")/../.."; export EPIC_DRIVER=own EPIC_PC=1 EPIC_BUILT= ; [ -n "$EPIC_ARGS" ] || unset EPIC_ARGS
-export EPIC_ANGLE=${EPIC_ANGLE:-own} # as the browser chooses by itself: on these machines, which have no graphics chip, that is Direct3D in software
+[ -n "$EPIC_TIER" ] || unset EPIC_TIER; export EPIC_ANGLE=${EPIC_ANGLE:-own} # as the browser chooses by itself: on these machines, which have no graphics chip, that is Direct3D in software
 case "$BROWSER" in safari) export EPIC_PHONE=mac EPIC_DRIVER_LOG="$EPIC_OUT/driver.txt";; edge) export EPIC_CHROME='C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe';; *) export EPIC_CHROME='C:\Program Files\Google\Chrome\Application\chrome.exe';; esac
 if [ "$SERVE" = dev ]; then cp -r ../pack/dist/models/. public/models/; node node_modules/vite/bin/vite.js --port 5291 --strictPort > "$EPIC_OUT/server.txt" 2>&1 & S=$!
 else export EPIC_BUILT=1; node tests/phones/serve.mjs ../pack/dist 5291 & S=$!; fi

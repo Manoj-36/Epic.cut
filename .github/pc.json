@@ -1,69 +1,77 @@
 {
- "round": 7,
+ "round": 8,
  "parts": [
   {
-   "name": "edge-warp",
+   "name": "edge-mid-follow",
    "browser": "edge",
    "serve": "dev",
-   "filter": "^09|^28|^12|^85|^87|^88",
-   "angle": "d3d11-warp",
-   "args": ""
+   "filter": "^28",
+   "angle": "",
+   "args": "",
+   "tier": "mid"
   },
   {
-   "name": "edge-soft",
+   "name": "edge-mid-cut",
    "browser": "edge",
    "serve": "dev",
-   "filter": "^09|^28-follow/object",
-   "angle": "swiftshader",
-   "args": ""
+   "filter": "^29",
+   "angle": "",
+   "args": "",
+   "tier": "mid"
   },
   {
-   "name": "edge-rest",
+   "name": "edge-mid-worn",
    "browser": "edge",
    "serve": "dev",
-   "filter": "^35|^70",
+   "filter": "^36-worn/(hands|face|body|jump|copies)|^48",
    "angle": "",
-   "args": ""
+   "args": "",
+   "tier": "mid"
   },
   {
-   "name": "edge-live",
+   "name": "edge-mid-more",
    "browser": "edge",
-   "serve": "dev",
-   "filter": "^90-live",
+   "serve": "built",
+   "filter": "^85|^40|^50|^70|^12",
    "angle": "",
-   "args": ""
+   "args": "",
+   "tier": "mid"
   },
   {
-   "name": "chrome-warp",
+   "name": "chrome-high-follow",
    "browser": "chrome",
    "serve": "dev",
-   "filter": "^09|^28|^12|^85|^87|^88",
-   "angle": "d3d11-warp",
-   "args": ""
-  },
-  {
-   "name": "chrome-soft",
-   "browser": "chrome",
-   "serve": "dev",
-   "filter": "^09|^28-follow/object",
-   "angle": "swiftshader",
-   "args": ""
-  },
-  {
-   "name": "chrome-rest",
-   "browser": "chrome",
-   "serve": "dev",
-   "filter": "^35|^70",
+   "filter": "^28",
    "angle": "",
-   "args": ""
+   "args": "",
+   "tier": "high"
   },
   {
-   "name": "chrome-live",
+   "name": "chrome-high-cut",
    "browser": "chrome",
    "serve": "dev",
-   "filter": "^90-live",
+   "filter": "^29",
    "angle": "",
-   "args": ""
+   "args": "",
+   "tier": "high"
+  },
+  {
+   "name": "chrome-high-worn",
+   "browser": "chrome",
+   "serve": "dev",
+   "filter": "^36-worn/(hands|face|body|jump|copies)|^48",
+   "angle": "",
+   "args": "",
+   "tier": "high"
+  },
+  {
+   "name": "chrome-high-more",
+   "browser": "chrome",
+   "serve": "built",
+   "filter": "^85|^40|^50|^70|^12",
+   "angle": "",
+   "args": "",
+   "tier": "high"
   }
  ]
 }

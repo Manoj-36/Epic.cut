@@ -44,7 +44,7 @@ jobs:
     timeout-minutes: 32
     defaults: { run: { shell: bash } }
     strategy: { fail-fast: false, matrix: { p: "${{ fromJSON(needs.app.outputs.parts) }}" } }
-    env: { EPIC_OUT: "${{ github.workspace }}/out", BROWSER: "${{ matrix.p.browser }}", FILTER: "${{ matrix.p.filter }}", SERVE: "${{ matrix.p.serve }}", EPIC_ANGLE: "${{ matrix.p.angle }}", EPIC_ARGS: "${{ matrix.p.args }}" }
+    env: { EPIC_OUT: "${{ github.workspace }}/out", BROWSER: "${{ matrix.p.browser }}", FILTER: "${{ matrix.p.filter }}", SERVE: "${{ matrix.p.serve }}", EPIC_ANGLE: "${{ matrix.p.angle }}", EPIC_ARGS: "${{ matrix.p.args }}", EPIC_TIER: "${{ matrix.p.tier }}" }
     steps:
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
