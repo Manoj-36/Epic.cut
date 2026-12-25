@@ -26,11 +26,13 @@ export const greedy = (rows: Float32Array[], blank: number): number[] => {
 
 /** Judges texts by their spelling while they are searched for. `tokens`: what each column writes, null for what it does not know. */
 export interface Guide { spelling: Spelling; tokens: (number[] | null)[]; weights: Weights }
+/** Which script each column writes: 0 none, or a number per script. A word keeps to one script: "oಟ್ಟಿಗೆ" is no word. */
+export type Scripts = Uint8Array;
 interface Text { id: number; up: Text | null; next: Map<number, Text>; ctx: number[]; extra: number; b: number; n: number; nb: number; nn: number } // b, n: chance of ending in a blank, or in the last token
 /** Adds up all the ways of saying the same text before choosing, which now and then beats the most likely single way. */
-export const beamSearch = (rows: Float32Array[], blank: number, width: number, choices = 14, guide?: Guide): number[] => search(rows, blank, width, choices, guide)[0].ids;
+export const beamSearch = (rows: Float32Array[], blank: number, width: number, choices = 14, guide?: Guide, script?: Scripts): number[] => search(rows, blank, width, choices, guide, script)[0].ids;
 /** The same, with every text that was still in the running at the end, best first, and what each is worth. */
-export const search = (rows: Float32Array[], blank: number, width: number, choices = 14, guide?: Guide): { ids: number[]; worth: number }[] => {
+export const search = (rows: Float32Array[], blank: number, width: number, choices = 14, guide?: Guide, script?: Scripts): { ids: number[]; worth: number }[] => {
   const none = -Infinity, text = (id: number, up: Text | null, ctx: number[], extra: number): Text => ({ id, up, next: new Map(), ctx, extra, b: none, n: none, nb: none, nn: none });
   const longer = (x: Text, c: number) => { let y = x.next.get(c); if (!y) { const g = guide?.spelling.add(x.ctx, guide.tokens[c], guide.weights); y = text(c, x, g?.after ?? x.ctx, x.extra + (g?.score ?? 0)); x.next.set(c, y); } return y; };
   const space = (c: number) => { const t = guide?.tokens[c]; return !!t && t.length === 1 && t[0] === SPACE; }, worth = (x: Text) => add(x.b, x.n) + x.extra, root = text(-1, null, [SPACE], 0);
@@ -43,6 +45,7 @@ export const search = (rows: Float32Array[], blank: number, width: number, choic
       x.nb = add(x.nb, all + r[blank]); next.add(x);
       for (const [c, v] of top) {
         if (c === blank || (space(c) && (!x.up || space(x.id)))) continue; // never two spaces, nor one at the front
+        if (script && x.up && script[c] && script[x.id] && script[c] !== script[x.id]) continue;
         if (c === x.id) x.nn = add(x.nn, x.n + v);
         const from = c === x.id ? x.b : all;
         if (from > none) { const y = longer(x, c); y.nn = add(y.nn, from + v); next.add(y); }
@@ -88,11 +91,14 @@ export class Ctc implements Hearing {
   /** Columns that mean the same sound in another script, and the column their chance belongs to. A model with one alphabet
    *  for all picks the script by itself, and for everyday Kannada it often picks Hindi's or Telugu's. Thrown away, those words were gaps. */
   private same: [number, number][] = [];
+  /** With English letters allowed, which script each column writes. */
+  private script?: Scripts;
   constructor(g: Graphs, m: CtcModel, vocab: Map<number, string>, lang: string, spelling?: Spelling, sense?: Sense, english?: English) {
     this.english = english; this.g = g; this.m = m; this.vocab = vocab; this.sense = sense; const { ctc } = m;
     this.drop = new Set(ctc.drop ?? ['<unk>', '[UNK]', '<s>', '</s>', '<pad>', '[PAD]']);
     if (ctc.own) { const col = new Map([...vocab].map(([i, s]) => [s, i])); for (const [i, s] of vocab) { const k = alike(lang, s).find((x) => col.has(x)); if (k !== undefined) this.same.push([i, col.get(k)!]); } }
-    if (ctc.own) this.never = [...vocab].filter(([i, s]) => i !== ctc.blank && s !== ctc.space && (!writes(lang, s.split(ctc.space).join('')) || (ctc.spoken && /[0-9]/.test(s)))).map(([i]) => i);
+    if (ctc.own) this.never = [...vocab].filter(([i, s]) => i !== ctc.blank && s !== ctc.space && ((!writes(lang, s.split(ctc.space).join('')) && !(ctc.latin && /^[a-z]+$/.test(s))) || (ctc.spoken && /[0-9]/.test(s)))).map(([i]) => i);
+    if (ctc.latin) { const n = Math.max(...vocab.keys()) + 1; this.script = new Uint8Array(n); for (const [i, t] of vocab) this.script[i] = /^[a-z]+$/.test(t) ? 1 : /^[\u0900-\u0dff]+$/.test(t) ? 2 : 0; }
     if (spelling) this.guide = { spelling, tokens: Array.from({ length: Math.max(...vocab.keys()) + 1 }, (_, i) => spelling.symbols((vocab.get(i) ?? '').split(ctc.space).join(' '))), weights: ctc.spelling ?? { weight: 0.2, bonus: 0.4 } };
     this.batch = g.tight && (m.files.head || sense) ? 6 : 1;
   }
@@ -141,12 +147,12 @@ export class Ctc implements Hearing {
 
   private likely(rows: Float32Array[], careful: boolean): number[] {
     const { ctc } = this.m, width = careful ? 32 : ctc.beam ?? (this.guide ? 16 : 8);
-    return width > 1 || this.guide ? beamSearch(rows, ctc.blank, width, 14, this.guide) : greedy(rows, ctc.blank);
+    return width > 1 || this.guide ? beamSearch(rows, ctc.blank, width, 14, this.guide, this.script) : greedy(rows, ctc.blank);
   }
 
   /** Lets the language model choose among the best readings. */
   async judge(rows: Float32Array[], sense: Sense): Promise<number[]> {
-    const { ctc } = this.m, how = ctc.sense ?? { weight: 0.4 }, all = search(rows, ctc.blank, how.beam ?? 64, 14, this.guide).slice(0, how.readings ?? 24);
+    const { ctc } = this.m, how = ctc.sense ?? { weight: 0.4 }, all = search(rows, ctc.blank, how.beam ?? 64, 14, this.guide, this.script).slice(0, how.readings ?? 24);
     const said = all.map((x) => x.ids.map((i) => { const s = this.vocab.get(i) ?? ''; return this.drop.has(s) ? '' : s; }).join('').split(ctc.space).join(' ').trim().normalize('NFC'));
     if (all.length < 2 || !said[0]) return all[0].ids;
     const v = await sense.chance(said);
