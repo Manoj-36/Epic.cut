@@ -179,3 +179,8 @@ Smoulder, Fan of copies, Crowd of one and Vanishing line were over a limit at fi
 - **Earlier moments.** Trails and coloured shadows are read from the record and the outline file, so any moment looks the same however one got there. Strobe trail and Left behind keep the last four pictures of the person at steady moments of the clip, in one texture. After a jump the engine fetches the missing ones (`Compositor.owes`, `Engine.exact`); under a moving finger they come once it rests.
 - **Adding one.** A line in `EFFECTS`, its need in `core/wear.ts`, its body in `WORN`, words in `ALSO`, two colours in `OWN_TONES` if it has any, a line in `WORN_3` of `tests/fresh.ts`.
 - On a layer over everything these effects draw nothing, and the panel says why. In a template the effect stays, and the panel offers to find the person in the new clip.
+
+## The pictures on the filter cards
+- `web/previews/filter/ID.webp` (240 by 240, 11 KB at most) is a free photo with the real filter on it, drawn by the engine: `tools/tiles.mjs`. Which photo stands for which filter, where its subject is and how close the crop goes: `web/previews/tiles.json`. The photos themselves are not in git; `web/previews/sources.json` holds the address and licence (all CC0) of each.
+- `web/previews/bands.json`: the colour under the picture, worked out from it, or set by hand in `tiles.json` where that was dull. White letters on it have a contrast of at least 4.5 to 1.
+- **A new filter:** choose a photo that suits it (a face, a place or a thing that is clear at 80 pixels), add it to `tiles.json` and `sources.json`, run `node tools/tiles.mjs --only=ID`. `tests/tiles.test.ts` checks the rest.
