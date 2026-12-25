@@ -31,6 +31,11 @@ export const boneAt = (b: Body, x: number, y: number): { n: number; off: number 
 /** That bone in a picture that is `k` times the size of the file's. */
 export const boneOf = (b: Body, n: number, k = 1): Bone => { const q = BONES[n], [x, y] = mid(b, q.from), [X, Y] = mid(b, q.to); return { x: x / k, y: y / k, way: Math.atan2(Y - y, X - x), long: q.point ? b.size / k : Math.max(1, Math.hypot(X - x, Y - y) / k), size: b.size / k, seen: Math.min(...q.joints.map((i) => b.seen[i])) }; };
 
+/** Is this the colour of skin, light or dark? Four numbers a point; `on`: which points count. */
+export const skin = (d: ArrayLike<number>, on: (i: number) => boolean): number => {
+  let n = 0, yes = 0; for (let i = 0; i < d.length / 4; i++) { if (!on(i)) continue; n++; const r = d[4 * i], g = d[4 * i + 1], b = d[4 * i + 2], s = r + g + b; if (s > 60 && r > g && g > b * 0.85 && r / s > 0.36 && r / s < 0.6 && r - b > 12) yes++; } return n ? yes / n : 0;
+};
+
 const median = (l: number[]) => { const s = [...l].sort((a, b) => a - b); return (s[(s.length - 1) >> 1] + s[s.length >> 1]) / 2; };
 const turned = (a: number) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 
@@ -39,8 +44,10 @@ export class Ride {
   private at = new Map<number, Bone>(); private from: Bone; private box: Box; private step: number; private u: number; private v: number;
   /** Not a thing on the body but a piece of the body itself, or something as large that sits on it, such as a backpack. */
   readonly whole: boolean;
+  /** On a hand, and no larger than one. */
+  readonly hand: boolean;
   /** `n`: which bone. `step`: from one picture with a body to the next. */
-  constructor(n: number, first: Bone, box: Box, step: number) { this.whole = !BONES[n].point && Math.max(box[2] - box[0], box[3] - box[1]) > first.size * BONES[n].wide * 1.3; this.from = first; this.box = box; this.step = step; [this.u, this.v] = this.local(first, (box[0] + box[2]) / 2, (box[1] + box[3]) / 2); }
+  constructor(n: number, first: Bone, box: Box, step: number) { this.hand = HANDS.includes(n) && Math.max(box[2] - box[0], box[3] - box[1]) < first.size * 0.36; this.whole = !BONES[n].point && Math.max(box[2] - box[0], box[3] - box[1]) > first.size * BONES[n].wide * 1.3; this.from = first; this.box = box; this.step = step; [this.u, this.v] = this.local(first, (box[0] + box[2]) / 2, (box[1] + box[3]) / 2); }
   put(i: number, b: Bone) { this.at.set(i, b); }
   private local(b: Bone, x: number, y: number): [number, number] { const c = Math.cos(b.way), s = Math.sin(b.way), p = x - b.x, q = y - b.y; return [(p * c + q * s) / b.long, (q * c - p * s) / b.size]; } // along it by its own length: the middle of a trunk stays its middle
   /** The bone as it was seen, unless that answer is a wild one: far from the middle one of five. */

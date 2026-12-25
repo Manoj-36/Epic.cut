@@ -26,6 +26,7 @@ On a video: choose Face, Body, Hands or Object, tap or draw on the picture, pres
 - **Small or dark hands** have no readable fingers. Then the wrists of the body model stand in (two body models together, except on weak devices). Only the whole hand can be followed there; the panel says so. A hand behind the body keeps its guessed place, it is not hidden. When the hands seen do not fit the body, the body is not listened to.
 - **Objects.** The outline model (EdgeTAM at 512, the cut-out's own files, 25 MB on first use) looks twice a second, four times while the thing is lost. The drawn frame moves, grows and, for long things, turns with the outline. Weak devices, and any device where that model does not load, use the light tracker alone.
 - **Things on a person.** The body models look at the marked picture too. When the mark lies on somebody, its place is written down against the nearest bone (15 looks a second). A trunk, a thigh or a backpack has no outline that stays its own, the whole person is taken for it sooner or later: these follow the bone alone. A hand, a head or a cap keeps its outline; when that is lost, it is looked for at the bone first, and the bone stands in for it, but only if the thing was on that bone before and after the gap and the joints show. At the end of a clip it stands in for 1.5 seconds at most. A thing that is thrown or put down is not on its bone any more and is left alone.
+- **A bare hand, marked with Object.** When the frame lies on a hand, is no larger than one, and a hand is read in it or most of the outline has the colour of skin, the hand finder follows it. A cup or a phone in the hand keeps its own outline.
 - **Correct it.** Drag the layer right at the first wrong picture, then "Follow again from here": keys before stay.
 - **Weak phones** look at every second picture of a 480 pixel copy. The gaps are filled in.
 - Results are remembered until the page closes; the keys stay in the project (`clip.follow` says what they came from).
@@ -36,7 +37,7 @@ Cutting out a person or thing: [cutout.md](cutout.md).
 
 ## Tests
 
-`npx vitest run tests/follow.test.ts`; `tests/e2e/run.mjs '^28'`; `tests/track/make.mjs` draws the test videos with known paths, `tests/track/measure.mjs` prints the errors in pixels.
+`npx vitest run tests/follow.test.ts`; `tests/e2e/run.mjs '^28'`; `tests/track/make.mjs` draws the test videos with known paths, `tests/track/measure.mjs` prints the errors in pixels; `tests/track/stick.mjs` makes clips of somebody with a stick and says how often each end is right (no browser needed).
 
 Measured on the build computer (4 cores shared with other work, software graphics), 720 x 1280 videos of 5 seconds, in pixels of that size:
 
@@ -62,7 +63,7 @@ Other footage, for measuring only, not in the repo: three clips of the Nepali Si
 | middle of the trunk | 72.5% | 87.5% | 1 of 40 | 0 of 1 |
 | head | 92.5% | 97.5% | 1 of 40 | 0 of 1 |
 | left hand | 77.1% | 91.4% | 3 of 35 | 2 of 6 |
-| right hand, holding the stick | 3.7% | 33.3% | 8 of 27 | 5 of 14 |
+| right hand, holding the stick | 3.7% | 33.3% (before the hand finder took over, see below) | 8 of 27 | 5 of 14 |
 
 *What the trunk's number means.* The list names the middle of the trunk, judged by eye in each picture; the app carries along the spot that was marked. At 0.8 s he is close to the camera and the frame lies a third of the way down his trunk; later the list marks a little lower than that, so nearly all that is left is one steady difference of 21 points, with 9 around it. Marked at each of the 40 moments in turn, the same bones give 97.5% in the middle (mean 95.9, worst 45, when only his shoulders show). The comparison was not changed: 87.5 is the number for the mark that has been used all along.
 
@@ -78,9 +79,29 @@ A stick is two or three cells wide in an outline and was lost all the time. When
 
 His hiking clip, 33 moments checked by hand: 60.6% before, 90.9% now, typical distance 3 points of 720, shown while hidden twice in 8. The result is the same wherever it is marked (four different moments: 91% each). It takes 85 ms a picture instead of 133 on the build computer. Things can hold on to all of it, its upper or its lower end.
 
-**The held end.** A sleeve or an elbow hides a stretch of the stick, and it goes on above the hand. So when a hand is near one end most of the time, what lies along the line beyond that end is read cell by cell (thin, seen from both sides, in the stick's own colours), and a piece after a gap counts if the hand is in the gap or below it and the piece does not reach far past the hand. One picture says little: the best way of that end through all pictures is chosen, beginning where the drawn frame ends. Without a hand nothing is bridged; grass and shade look like more stick too easily.
+**In the hand.** The body model says where the hands of the person with the stick are. A line that lies in a hand is preferred, and what was gone for a while comes back in the hand, wherever that is by then.
 
-**Measured.** The held end: 79% of 33 moments within 48 of 720 points, 42% before; tuned on this clip. The numbers were found on this same clip; `tests/stick.test.ts` checks it on made-up pictures with another pole.
+**The held end.** A sleeve or an elbow hides a stretch of the stick, and it goes on above the hand. So when a hand is near one end most of the time, what lies along the line beyond that end is read cell by cell (thin, seen from both sides, in the stick's own colours), and a piece after a gap counts if the hand is in the gap or below it and the piece does not reach far past the hand. One picture says little: the best way of that end through all pictures is chosen, beginning where the drawn frame ends. It does not end below the hand, and the further beyond the hand, the more has to be seen of it. When the forearm goes on along the line, what is seen there is the arm: the hand is the end then. A hand that is not seen for a moment is still there; without any hand nothing is bridged, grass and shade look like more stick too easily.
+
+**The free end** is chosen through all pictures too, without bridging. How much of a cell has to look like the stick follows from how well its inner part is seen.
+
+**A point on an end.** An end has nothing to hold on to, the ground behind it changes all the time. When the spot tapped with Custom point is the end of something thin and straight, the whole of it is followed and the point stays on its end. Not on weak devices, and not when the thing is found in less than 40% of the pictures: then the spot is followed as any other.
+
+**Measured, night of 24 December.** Outside the browser, with the same code and pictures, marked at four different moments, within 48 of 720 points. "New moments" are 16 others of his clip, marked by eye before anything was changed and not looked at for tuning; "made-up" are clips of `tests/track/stick.mjs` with known ends (seeds 21 to 26, never used for tuning).
+
+| | his 33 moments, before | now | 16 new moments, before | now | made-up, before | now |
+| --- | --- | --- | --- | --- | --- | --- |
+| right line found | 88.6 | 90.9 | 87.5 | 93.8 | 72.7 | 76.3 |
+| held end | 72.0 | 90.9 | 62.5 | 81.3 | 57.1 | 68.2 |
+| free end | 62.5 | 64.4 | 67.5 | 70.0 | 38.0 | 48.6 |
+
+The 79% of the day before was one mark that suited the numbers; other marks gave 72 in the middle. The free end stays weak: in tall grass nobody can say to the point where a thin stick ends, and grass near it looks like more of it. Of 10 moments with the stick hidden, a line is shown at 5 (4 before).
+
+**A hand marked with Object** now goes to the hand finder. Reckoned outside the browser at 10 pictures a second, with the same mark at 0.8 s: right hand 88.9% of 27 moments (33.3 before), left hand 94.3% of 35 (91.4 before). It is also shown at nearly all moments when the hand is hidden, as Hands does.
+
+**In the app** only the first 4 seconds were run that night, the browsers were taken: the hand marked with Object was right at 4 of 4 moments (12 to 23 points off). Custom point on both ends did **not** go over to the stick finder there and was lost as before; why is still to be found. The table above comes from the app's own code outside a browser. Head and trunk were not touched and not measured again.
+
+A tap on an end is known as one at 49 of 66 checked ends, and 5 of 195 taps on other things were taken for one.
 
 Drawn hands (`track-hands.mp4`), through the whole app: 0.8 pixels typical, 15 at worst, also while the hands cross.
 
