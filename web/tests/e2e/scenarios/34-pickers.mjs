@@ -18,4 +18,10 @@ const through = async (t, kind, sheet, open) => {
 export default {
   async filters(t) { await through(t, 'filters', 'filters', () => epic.set({ sheet: 'filters', panel: 'filters' })); },
   async effects(t) { await through(t, 'effects', 'effects', () => epic.set({ sheet: 'effects', panel: 'effects', fxBody: false })); },
+  /** One long hold-up, as when a sheet opens on a slow phone: the picture gets rougher, and must come back to its pace instead of staying slow for good. */
+  async afterHoldUp(t) {
+    await ready(t); const alone = await t.watch(0, 2500), w = t.page.workers()[0]; await t.ev(() => { epic.player.loop = true; epic.player.play(0); }); await sleep(800);
+    await w.evaluate(() => { const e = performance.now() + 1500; while (performance.now() < e); }); await sleep(3500); const s = await t.ev(() => epic.player.stats); await t.ev(() => { epic.player.loop = false; epic.player.pause(); });
+    t.measure('pictures a second before and after', [alone.fps, Math.round(s.fps)]); t.check('back to its pace after a hold-up', s.fps >= alone.fps * 0.8, [alone.fps, s.fps, s.scale]);
+  },
 };

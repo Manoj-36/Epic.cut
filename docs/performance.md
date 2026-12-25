@@ -271,3 +271,7 @@ Already good and left alone: dragging the timeline with 100 clips and 40 caption
 - Before Safari 18.4 Bluetooth delay is unknown, so picture and sound can be apart.
 - iPhone stops an export when the app leaves the screen. The export window says so.
 - HEVC plays only where the browser has it. Desktop Firefox and some Linux builds do not.
+
+## The trap of the rough picture (25 December)
+
+While playing, a device that falls behind gets a smaller picture (`pace` in `engine/worker.ts`). Large footage shown small went through two fine passes that count every point (`smaller()` in `engine/compositor.ts`), and those began only once the picture was small enough. So the rougher picture cost more than the good one: after one hold-up of a second, such as a sheet opening, a clip in 1080p stayed at 8 pictures a second for good. Below 95% size the passes are now left out up to 4.2 times smaller, and above that one quick pass takes their place (`QUICKSMALL`). `34-pickers/afterHoldUp` holds the worker for 1.5 s and wants the old pace back.

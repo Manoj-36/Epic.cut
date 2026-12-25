@@ -197,7 +197,7 @@ const ui = (page, d) => {
     /** On a phone a tool that is not in the bottom bar is looked for in More, as a person would. */
     press: async (re, role = 'button', nth = 0) => {
       if (d.touch && role === 'button') { const r = [re.source, re.flags]; if (await page.evaluate(([q, f]) => { const e = [...document.querySelectorAll('.dock-row button')].find((x) => new RegExp(q, f).test(x.innerText.trim())); if (!e) return 0; const g = e.getBoundingClientRect(), w = e.parentElement.getBoundingClientRect(); if (g.left >= w.left && g.right <= w.right) return 0; e.scrollIntoView({ inline: 'center', block: 'nearest' }); return 1; }, r)) await sleep(80); }
-      const b = await need(re, role, nth); if (b.covered) throw new Error(`"${b.name}" is covered by ${b.by}`); if (b.disabled) throw new Error(`"${b.name}" is switched off`); await tap(b.x, b.y); await page.evaluate(() => T.flush()); return b; },
+      let b = await need(re, role, nth); for (let i = 0; i < 12; i++) { await sleep(60); const c = await need(re, role, nth); const same = Math.abs(c.x - b.x) + Math.abs(c.y - b.y) < 1; b = c; if (same) break; } /* a panel still slides in */ if (b.covered) throw new Error(`"${b.name}" is covered by ${b.by}`); if (b.disabled) throw new Error(`"${b.name}" is switched off`); await tap(b.x, b.y); await page.evaluate(() => T.flush()); return b; },
     /** One finger or mouse drag in small steps. */
     drag: async (x0, y0, x1, y1, { steps = 12, hold = 0, wait = 8 } = {}) => {
       const at = (i) => [x0 + ((x1 - x0) * i) / steps, y0 + ((y1 - y0) * i) / steps];

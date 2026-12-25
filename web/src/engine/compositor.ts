@@ -17,7 +17,7 @@ import { type Matte, matteAt, placed } from './matte.ts';
 import { cover, fills } from './hidden.ts';
 import { CARE, type Care, SLIDE, SMEAR, SMEAR_V, type Way, shutter, slide, wayOf } from './smear.ts';
 import { nearly, nearness } from './shaders.near.ts';
-import { COPY, DETAIL, DITHER, DOWN, FX, GRAD, QUAD, SMALLER, TRANS, UP, fxSource, stepSource, guided, layerSource, moveSource, transSource } from './shaders.ts';
+import { COPY, DETAIL, DITHER, DOWN, FX, GRAD, QUAD, QUICKSMALL, SMALLER, TRANS, UP, fxSource, stepSource, guided, layerSource, moveSource, transSource } from './shaders.ts';
 import { FLOW_SEE, FLOW_STEP, MOVES } from './shaders.more.ts';
 
 export type Img = VideoFrame | ImageBitmap | OffscreenCanvas | ImageData | null; // null: keep the texture already uploaded
@@ -151,7 +151,7 @@ export class Compositor {
     gl.disable(gl.DEPTH_TEST);
     this.aside = gl.getExtension('KHR_parallel_shader_compile');
     this.ahead = true;
-    this.layerProg(false, false); this.prog('copy', COPY); this.prog('smaller', SMALLER); this.prog('grad', GRAD);
+    this.layerProg(false, false); this.prog('copy', COPY); this.prog('smaller', SMALLER); this.prog('quicksmall', QUICKSMALL); this.prog('grad', GRAD);
     this.prog('plain', PLAIN, PLAIN_V); this.ahead = false;
   }
 
@@ -306,11 +306,15 @@ export class Compositor {
     return t;
   }
   private sizes = new Map<string, { w: number; h: number; key: string }>();
+  /** Playing on a device that falls behind. */
+  rough = false;
   /** A picture at about the size it is shown at, `sx` and `sy` times its own. While that size changes in play, as in a zoom, it goes in steps, so that not every picture needs new memory. */
   private smaller(id: string, tex: Tex, key: string, sx: number, sy: number): Tex {
     if (Math.max(sx, sy) * this.fine > 1 || !tex.w) return tex;
-    const gl = this.gl, slot = `${id}:small`, last = this.sizes.get(slot), ew = Math.max(2, Math.round(tex.w * Math.min(1, sx))), eh = Math.max(2, Math.round(tex.h * Math.min(1, sy))), still = this.care === 2 || !last || (last.w === ew && last.h === eh), step = (v: number, top: number) => (still ? v : Math.min(top, Math.ceil(v / 64) * 64)), w = step(ew, tex.w), h = step(eh, tex.h), all = `${key}|${w}|${h}`;
+    const gl = this.gl, slot = `${id}:small`, last = this.sizes.get(slot), ew = Math.max(2, Math.round(tex.w * Math.min(1, sx))), eh = Math.max(2, Math.round(tex.h * Math.min(1, sy))), still = this.care === 2 || !last || (last.w === ew && last.h === eh), step = (v: number, top: number) => (still ? v : Math.min(top, Math.ceil(v / 64) * 64)), w = step(ew, tex.w), h = step(eh, tex.h), all = `${key}|${w}|${h}${this.rough ? '~' : ''}`;
     const had = this.fbos.get(slot); if (last?.key === all && had?.w === w && had.h === h) { last.w = ew; last.h = eh; return had; }
+    // A device that falls behind draws a rougher picture. It must cost less then, or it never catches up: one look at a few points instead of two fine passes.
+    if (this.rough) { const p = this.prog('quicksmall', QUICKSMALL), out = this.fbo(slot, w, h); gl.useProgram(p.p); gl.disable(gl.BLEND); gl.uniform1i(p.u.u_tex, 0); this.into(out); this.bind(0, tex.t); gl.uniform2f(p.u.u_step, 1 / w, 1 / h); gl.uniform2f(p.u.u_n, Math.min(4, Math.ceil(tex.w / w / 2)), Math.min(4, Math.ceil(tex.h / h / 2))); this.draw(p, FULL); this.sizes.set(slot, { w: ew, h: eh, key: all }); return out; }
     const p = this.prog('smaller', SMALLER), half = this.fbo(`${id}:half`, w, tex.h), out = this.fbo(slot, w, h); gl.useProgram(p.p); gl.disable(gl.BLEND); gl.uniform1i(p.u.u_tex, 0); gl.uniform1f(p.u.u_a, this.fine < 1.1 ? 3 : 2);
     this.into(half); this.bind(0, tex.t); gl.uniform2f(p.u.u_dir, 1, 0); gl.uniform1f(p.u.u_n, tex.w); gl.uniform1f(p.u.u_k, tex.w / w); this.draw(p, FULL);
     this.into(out); this.bind(0, half.t); gl.uniform2f(p.u.u_dir, 0, 1); gl.uniform1f(p.u.u_n, tex.h); gl.uniform1f(p.u.u_k, tex.h / h); this.draw(p, FULL);

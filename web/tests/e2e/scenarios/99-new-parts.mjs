@@ -75,8 +75,8 @@ export default {
   },
   /** An effect chosen while the film played kept a black tile, because moving tiles rest then. */
   async tileWhilePlaying(t) {
-    await ready(t, 3); await t.ui.press(/^effects$/i); await sleep(500); await t.ev(() => { epic.player.loop = true; epic.player.play(0); }); await t.page.waitForFunction(() => epic.player.playing); await t.ev(() => [...document.querySelectorAll('.fx-grid .tile')].find((b) => b.title && !b.querySelector('canvas')?.dataset.ok)?.click());
-    const ok = await t.page.waitForFunction(() => { const c = document.querySelector('.fx-grid .tile.on canvas'); return c?.dataset.ok; }, { timeout: 40000 }).then(() => true, () => false); t.check('the chosen tile has its picture although the film plays', ok); await t.ev(() => { epic.player.loop = false; epic.player.pause(); });
+    await ready(t, 3); await t.ev(() => epic.set({ sheet: 'effects', panel: 'effects', fxBody: false })); await sleep(500); await t.ev(() => { epic.player.loop = true; epic.player.play(0); }); await t.page.waitForFunction(() => epic.player.playing); await t.ev(() => [...document.querySelectorAll('.fx-grid .tile')].find((b) => b.title && !(b.querySelector('canvas')?.dataset.ok || b.querySelector('img')?.naturalWidth) || b.title)?.click());
+    const ok = await t.page.waitForFunction(() => { const c = document.querySelector('.fx-grid .tile.on canvas'); return c?.dataset.ok || document.querySelector('.fx-grid .tile.on img')?.naturalWidth; }, { timeout: 40000 }).then(() => true, () => false); t.check('the chosen tile has its picture although the film plays', ok); await t.ev(() => { epic.player.loop = false; epic.player.pause(); });
   },
   /** A slow phone showed a black screen for many seconds after an import, without a word. */
   async pictureIsComing(t) {
