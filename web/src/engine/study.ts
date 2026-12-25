@@ -135,7 +135,8 @@ const studied = async (m: Media, base: string, progress: (v: number) => void, ca
   o.notes = [...(o.notes ?? []), `TIMES finish ${Math.round(T1 - T0)} relook ${Math.round(performance.now() - T1)} ${JSON.stringify((globalThis as any).TT ?? {})}`]; /*TIMES*/
   if (texts?.length && o.layers) o.layers = wordLayers(o.layers, texts);
   if (text && texts) { const n = cards(o.shots, f, z, texts); o.notes = [...(o.notes ?? []), ...(n ? [`${n === 1 ? 'A coloured card' : `${n} coloured cards`} came back in one plain colour, without the texture.`] : []), ...text.notes]; }
-  const [thick, thin] = pens.map(({ pen }) => pen.find(joins.map((j) => j.at), texts ?? [], dur)), came = ink.find(joins.map((j) => j.at), texts ?? [], dur), strokes = bothWays(came, joinStrokes(thick, thin).filter((q) => ink.backs(q)));
+  const came = ink.find(joins.map((j) => j.at), texts ?? [], dur); if (ink.tips.size) texts = texts?.filter((q) => !ink.tips.has(q));
+  const [thick, thin] = pens.map(({ pen }) => pen.find(joins.map((j) => j.at), texts ?? [], dur)), strokes = bothWays(came, joinStrokes(thick, thin).filter((q) => ink.backs(q)));
   const all = { ...o, ...(strokes.length ? { strokes } : {}), full: duration, bpm, beats, ...(texts ? { texts } : { words: wordsOf(ds, joins, width / height) }) };
   progress(1);
   // The person's own corrections come last. What was seen stays noted beside them.
