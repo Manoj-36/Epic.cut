@@ -57,7 +57,7 @@ const ROWS: Record<ShelfSet, Row[]> = {
     ['Outline', 'chalkline aura livewire dotbody paperfigure whitefigure measured colourechoes plainground', ['Outlines']],
     ['Graffiti', '', ['Graffiti']],
     ['Superpowers', 'eyeglow handsparks eyefire', ['Superpowers']],
-    ['Masks', 'catdoodle eyestars eyeband eyefire', ['Masks']],
+    ['Masks', 'catdoodle partymask pixelshades eyestars eyeband eyefire'],
     ['Eyes', '', ['Eyes and face']],
     ['Mood', 'greyworld nightfigure smoulder backlit', ['Body', 'Staged']],
   ],

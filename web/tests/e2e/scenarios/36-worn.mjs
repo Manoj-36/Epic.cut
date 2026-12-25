@@ -1,6 +1,7 @@
 // Effects that sit on somebody, measured by the rule in docs/looks.md on footage whose truth is known: a portrait moved along a
 // known path, drawn hands, and a drawn figure. Needs the development server, because it calls the app's own modules.
 import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
 import { exportTo, sleep } from '../lib.mjs';
 import { add, catalog, imp, load, model, project, put } from '../build.mjs';
 import * as fresh from '../../fresh.ts';
@@ -40,7 +41,7 @@ const EDGE = new Set(['crayonline', 'dotline', 'stickeredge', 'pulselines', 'run
 const seat = (id, on, off, at) => {
   const q = pose(Math.floor(at * 60 + 0.01) / 60), k = 720 / W, ch = (i) => Math.abs(on[i] - off[i]) + Math.abs(on[i + 1] - off[i + 1]) + Math.abs(on[i + 2] - off[i + 2]), c = new Float32Array(W * H); for (let i = 0; i < c.length; i++) c[i] = ch(i * 4); const part = (a, b) => (100 * a) / Math.max(1, b), need = needOf(id);
   if (!need) return Math.min(100, part(c.filter((v) => v > 30).length, W * H * 0.04));
-  if (need !== 'cut') { const l = need === 'face' ? [[0.5, 0.4, 0.3]] : [[0.25, 0.4, 0.3], [0.75, 0.6, 0.3]]; const top = Math.max(60, 0.8 * c.reduce((m, v) => Math.max(m, v), 0)); let a = 0, b = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (c[y * W + x] > top) { b++; if (l.some(([X, Y, r]) => Math.hypot(x - X * W, y - Y * H) < r * W)) a++; } return b < 10 ? 0 : part(a, b); }
+  if (need !== 'cut') { const l = need === 'face' ? [[0.5, 0.4, 0.3]] : [[0.25, 0.4, 0.3], [0.75, 0.6, 0.3]]; const top = Math.max(60, 0.8 * Float32Array.from(c).sort().at(-30)) /* the 30th strongest, so that one glint does not decide */; let a = 0, b = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (c[y * W + x] > top) { b++; if (l.some(([X, Y, r]) => Math.hypot(x - X * W, y - Y * H) < r * W)) a++; } return b < 10 ? 0 : part(a, b); }
   let inn = 0, kept = 0, out = 0, world = 0, edge = 0, hit = 0; const R = Math.round(0.03 * H);
   for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const d = inside(q, (x + 0.5) * k, (y + 0.5) * k) / k, v = c[y * W + x]; if (d < -0.012 * H) { inn++; if (v <= 36) kept++; } if (d > 0.03 * H && (id !== 'negaworld' || Math.abs(off[(y * W + x) * 4 + 1] - 127) > 24)) { out++; if (v > 24) world++; } if (EDGE.has(id) && Math.abs(d) < 0.5) { edge++; let m = 0; for (let b = -R; b <= R && m < 24; b += 2) for (let a = -R; a <= R; a += 2) m = Math.max(m, c[Math.min(H - 1, Math.max(0, y + b)) * W + Math.min(W - 1, Math.max(0, x + a))]); if (m >= 24) hit++; } }
   if (id === 'negaworld') return Math.min(100, part(world, out * 0.4)); if (WORLD.has(id)) return part(world, out); return EDGE.has(id) ? Math.min(part(kept, inn), part(hit, edge)) : world > out * 0.03 ? part(kept, inn) : 0;
@@ -99,8 +100,9 @@ export default {
     const F = await figure(t), at = [0.6, 1.4, 2.3], plain = await shots(t, F.make(''), at), sits = {}, bad = [], apart = {}, same = [], jumps = {}, off = [];
     for (const [id, old] of half(fresh.DRAWN_5.filter((x) => !catalog.WAITING.has(x[0])), n)) {
       const p = dressed(F, id), on = await shots(t, p, at), was = await shots(t, dressed(F, old), at);
-      apart[id] = Math.max(...on.map((d, i) => diff(d, was[i]))); if (apart[id] < (needOf(id) === 'face' ? 2.5 : 8)) same.push(`${id} ${apart[id].toFixed(1)}`);
+      /* On the face: round the head only, as for the other face effects. */ const head = needOf(id) === 'face' ? [(0.5 - 0.14) * W, 0.45 * H - 0.182 * W, (0.5 + 0.14) * W, 0.45 * H + 0.182 * W] /* 0.7 of the face's size to each side, as above */ : undefined; apart[id] = Math.max(...on.map((d, i) => diff(d, was[i], head))); if (apart[id] < 8) same.push(`${id} ${apart[id].toFixed(1)}`);
       await load(t, p); const s = await t.ev(async (l, w, h) => { let d; for (const x of l) d = await T.pixels(x, w, h); let s = ''; for (let i = 0; i < d.length; i += 8192) s += String.fromCharCode(...d.subarray(i, i + 8192)); return btoa(s); }, [2.7, 0.2, 0.9, 2.3], W, H); jumps[id] = diff(on[2], Buffer.from(s, 'base64')); if (jumps[id] > 1.5) off.push(`${id} ${jumps[id].toFixed(1)}`);
+      if (process.env.EPIC_DUMP) on.forEach((d, i) => fs.writeFileSync(`/root/work/dump/${id}-${i}-${W}x${H}.rgba`, d));
       const j = on.map((d, i) => seat(id, d, plain[i], at[i])), v = Math.min(...j); sits[id] = v; if (v < 90) bad.push(`${id} ${j.map((x) => x.toFixed(0)).join('/')}`);
     }
     low(t, 'sits right, per cent', sits, bad); low(t, 'apart from the closest', apart, same); low(t, 'jumped to against played up to', jumps, off); await clean(t);
