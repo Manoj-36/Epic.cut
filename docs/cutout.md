@@ -76,9 +76,29 @@ checks them against `public/models/cutout/manifest.json` (`--note` writes that a
 
 **Limits**
 - Never run on a real phone or a real graphics chip. WebGPU was only checked for the right answer.
-- On the processor it is slow: see the table. The app's page is not isolated, so the runtime gets one thread.
+- On the processor it is slow, even with the program of its own (below).
+- The graphics chip of an iPhone was never measured.
 - Gaps narrower than one or two cells can keep a rim of ground, and dark ground right beside dark clothes can leave small burrs.
 - A correction that adds a second thing keeps it apart only within the same run. Corrected again later, it is part of the whole and thin things may get lost sooner.
+
+### On a processor (Dec 25)
+Phones without a usable graphics chip do all of it on the processor, and there most of the time goes into three networks: looking at a picture, remembering, and keeping. `src/ai/track/net/` works those out with a small program of its own (`net.c`, built by `net/build.sh` into `program.ts`; reads the same model files) instead of the general runtime, which now only runs the small decoder. It gives the same numbers to 3 or more decimals (`tests/cutnet.test.ts`), and saves time by
+
+- keeping a few pixels close by while they go through several steps, and rounding (gelu) four numbers at a time;
+- joining steps that are only additions and multiplications in a row;
+- leaving out shares of memory below a ten-thousandth, and the 94% of the wide layer that are zero.
+
+Where there are three cores or more, a second worker (`net/half.worker.ts`) looks at the next picture while the first still works on this one, at the place where the thing will likely be, and takes a quarter of the remembering. A guess that was wrong is done again; on the hiking clip 9 of 10 are right. A note (`epic.cut.two`) keeps a phone from doing that again after its browser closed the page in the middle.
+
+Somebody who leaves the picture and comes back is found a few pictures late; `Cutter.returns` then goes back from there to the first picture that shows them. Empty pictures are not kept in mind any more.
+
+| Same 3.2 s of the hiking clip, iPhone profile, build computer, processor only | Seconds | Milliseconds a look |
+|---|---|---|
+| Before (768) | 177 | 5700 |
+| 512 | 73 | 2420 |
+| 512, program of its own, two workers | 42 (38 to 45 in turns with the row above, which then took 65 to 67) | 1100 |
+
+Quality on the whole hiking clip (32 s) against 11 outlines checked by hand, overlap and share of the edge within 3 pixels: 768 before 96.7 and 93.7; 512 with one worker 95.9 and 92.1; 512 with two workers 95.4 and 90.6. Against the outline of the 768 run in 315 pictures all 512 ways are alike: 94.1 to 94.4.
 
 ## Models
 Which models cut a person or thing out of a clip, how they were chosen, and how to change them. Files: `/mnt/project-files/epic-cut-models/cutout/v2` (README and checksums there; models are not in the repo).
