@@ -36,7 +36,8 @@ Measured on 24 and 25 December 2026 on clips nobody trained or tuned on. A word 
 | Before | 78.3 % (95.7) | 72.0 % (93.9) | 44.2 % (78.0) | 72.4 % (93.0) | 17.4 % (50.6) |
 | `kannada-300m-1`, 376 MB | 81.7 % (96.2) | 73.7 % (93.6) | 61.1 % (88.6) | 73.9 % (93.5) | 28.5 % (65.2) |
 | `kannada-300m-2`, 376 MB | 81.5 % (96.0) | 78.8 % (97.0) | 65.0 % (89.4) | 75.0 % (93.4) | 31.0 % (66.5) |
-| `kannada-300m-3`, 376 MB, now in `kannada.json` | **82.0 %** (96.0) | **77.4 %** (94.5) | **66.6 %** (89.4) | **76.5 %** (94.1) | **32.4 %** (66.3) |
+| `kannada-300m-3`, 376 MB | 82.0 % (96.0) | 77.4 % (94.5) | 66.6 % (89.4) | 76.5 % (94.1) | 32.4 % (66.3) |
+| `kannada-300m-4`, 378 MB, now in `kannada.json` | **80.9 %** (95.0) | **76.4 %** (93.2) | **66.5 %** (88.5) | **76.0 %** (93.2) | **40.8 %** (74.3) |
 | `kannada-large.json`, 905 MB | 85.0 % (96.8) | not measured | not measured | 81.3 % (95.8) | 27.5 % (62.4) |
 
 "Before" is the shared 300M model with letters of other scripts already folded into Kannada; as the app first ran it, without that, it had 77.9, 72.0 (noise) and 16.4 % (talk). The scores are right to about 2 to 3 points, the questions and the noise set to about 5. The second version heard 29 more hours, 40 % of them from 40 hours of the MILE corpus: 5 points more on its own kind of reading, 1 to 4 on the rest, nothing on FLEURS. So more reading alone does not lift the FLEURS score any more.
@@ -44,6 +45,15 @@ Measured on 24 and 25 December 2026 on clips nobody trained or tuned on. A word 
 The third version writes numbers right more often: 76 % of the 105 numbers above ten in all five sets, before 41 %. MILE writes its numbers in words, so figures count as wrong there; with both ways of writing accepted the third version has 82.8, 79.1, 67.0, 76.9 and 32.5 % (the second: 81.9, 78.7, 65.7, 75.5 and 31.0). A few forms were added to the number rules after reading these results; that moved no score by more than 0.4 points on the strict count.
 
 When spaces do not count, the third version has 88.8, 85.6, 74.5, 82.5 and 42.8 %. Of the 18.5 % of FLEURS words the second gets wrong, 4.8 are numbers or English letters, 3.4 the same sound spelled another way (often the reference is the one misspelled), 3.2 only a space, 7 really misheard. **No version reaches 90 % by the strict count, and everyday talk is far from it.** The everyday set is phone conversation in many dialects; its writers spell freely and put English words in English letters, which always counts as wrong here (accepting them in Kannada letters gives 34.8 %).
+
+**English words inside Kannada (fourth version).** People who speak Kannada say "color grading" or "download link" in every other sentence and want to read those words in English letters. The fourth version writes them so: it was taught 9 more hours with every English word of its training texts in English letters (a word list turns ones written in Kannada letters, like ಫೋನ್, into "phone"), the recipe allows small English letters (`latin`), a word keeps to one script, and `english.ts` with the file `english.kn` (Kannada spellings of about 4,000 English words, and 41,000 English words to mend one that came out a letter off) puts right what is left and joins a Kannada ending: "videoದಲ್ಲಿ". The sentence model was taught the same mixed text. The rule for scoring: every English word in English letters on both sides, its Kannada ending joined, names and Indian words in Kannada letters. By that rule, on the same clips:
+
+| Words right, both sides by the English rule | FLEURS | MILE | Questions | Noise | Everyday | English words of everyday talk (191) | His own video, 59 s (estimate) | English words of his video (90) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `kannada-300m-3` with the same word list | 81.3 % | 77.0 % | 66.3 % | 74.7 % | 36.6 % | 47.6 % | 40.7 % | 22.2 % |
+| `kannada-300m-4` | 80.7 % | 77.0 % | 67.3 % | 74.4 % | 41.3 % | 63.4 % | 55.2 % | 55.6 % |
+
+The strict count above drops about a point on read speech only because those references write English words in Kannada letters. His video has no checked text: the text it is measured against was written once from listening and not changed afterwards, and words added to the list after the video came in were left out of the list for this measurement (with them: 56.4 % and 57.8 %). The first version had 19.8 % of its words and 7.8 % of its English words right by this rule. Kannada words of his video came out right less often than with the third version (59.8 % against 65.9 %), while on everyday talk they rose (47.8 % against 44.5 %); one 59 second clip says little alone. Of Kannada words, 1 to 2 % are turned into English by mistake.
 
 What was wrong, biggest first:
 
