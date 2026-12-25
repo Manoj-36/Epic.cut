@@ -12,7 +12,7 @@ const proj = (t) => t.ev(() => epic.get().project), sel = (t) => t.ev(() => epic
 const panel = async (t, id) => { await t.ev((x, p) => { epic.select(x); epic.set(p ? { sheet: 'i:track', inspect: 'track' } : { inspect: 'track' }); return T.flush(); }, id, phone(t)); await sleep(phone(t) ? 700 : 250); };
 const until = async (t, f, ms, what, ...a) => { const t0 = Date.now(); while (!(await t.ev(f, ...a))) { if (Date.now() - t0 > ms) throw new Error(`waited too long for ${what}: ${JSON.stringify(await t.ev(() => [T.toasts(), document.querySelector('.tk-job')?.textContent, [...document.querySelectorAll('.hint')].map((e) => e.textContent.slice(0, 60))]))}`); await sleep(120); } return Date.now() - t0; };
 const says = (t, s, ms = 60000) => until(t, (x) => document.body.textContent.includes(x), ms, s, s);
-const ran = async (t) => { await sleep(150); const ms = await until(t, () => !document.querySelector('.tk-job'), 150000, 'the run'); await sleep(200); return ms; };
+const ran = async (t) => { await sleep(150); const ms = await until(t, () => !document.querySelector('.tk-job'), 150000, 'the run'); await sleep(t.d.cpu > 4 ? 900 : 200); return ms; };
 /** A video over the whole canvas, its Follow panel open at a moment. */
 const film = async (t, name, at = 0.5) => { const [a] = await imp(t, name), p = project([a], W, H), c = put(p, a, { fit: 'cover' }); await load(t, p); await seek(t, at); await panel(t, c.id); return c; };
 /** Where a place of the canvas is on the screen. */
