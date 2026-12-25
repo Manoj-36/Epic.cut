@@ -1,0 +1,12 @@
+pass 00-smoke/starts (high, 4.4s)
+     {"bootMs":1286,"worker":{"decoders":2,"maxDecoders":4,"frames":8,"maxFrames":8,"decodeErrors":0,"heldMB":0,"glErrors":[],"lost":false}}
+pass 01-device/profile (high, 2.5s)
+     {"pageBurnMs":160,"workerBurnMs":144,"touch":{"touch":0,"w":1366,"h":860}}
+FAIL 31-cut-points/auto (high, 25.3s) waited too long for the suggestion: [[],"Add filesSamples00:10b_astro"]
+FAIL 31-cut-points/points (high, 26.8s) waited too long for the suggestion: [[],"Add filesSamples00:10b_astro"]
+FAIL 31-cut-points/fingers (high, 34.7s) waited too long for the question: [[],"Add filesSamples00:10b_astro"]
+FAIL 31-cut-points/through (high, 38.4s) waited too long for the suggestion: [[],"Add filesSamples00:10b_astro"]
+FAIL 31-cut-points/reopen (high, 33.2s) waited too long for the suggestion: [[],"Add filesSamples00:10b_astro"]
+FAIL 31-cut-points/otherProject (high, 32.8s) waited too long for the question: [[],"Add filesSamples00:10b_astro"]
+
+2 passed, 6 failed, 0 skipped on high

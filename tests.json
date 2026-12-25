@@ -1,0 +1,223 @@
+[
+ {
+  "id": "00-smoke/starts",
+  "device": "high",
+  "checks": [
+   {
+    "name": "imports a video",
+    "ok": true,
+    "detail": {
+     "id": "amy3grouf23pg3",
+     "kind": "video",
+     "name": "code.mp4",
+     "size": 230266,
+     "duration": 10,
+     "width": 640,
+     "height": 360,
+     "rotation": 0,
+     "fps": 30,
+     "hasAudio": true,
+     "codec": "avc"
+    }
+   },
+   {
+    "name": "puts it on the timeline",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "draws a picture",
+    "ok": true,
+    "detail": {
+     "mean": 25.452826388888756,
+     "sd": 46.79570722756731,
+     "cell": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      59,
+      87,
+      116,
+      57,
+      85,
+      114,
+      45,
+      72,
+      103,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": {
+     "decoders": 2,
+     "maxDecoders": 4,
+     "frames": 8,
+     "maxFrames": 8,
+     "decodeErrors": 0,
+     "heldMB": 0,
+     "glErrors": [],
+     "lost": false
+    }
+   }
+  ],
+  "measures": {
+   "bootMs": 1286,
+   "worker": {
+    "decoders": 2,
+    "maxDecoders": 4,
+    "frames": 8,
+    "maxFrames": 8,
+    "decodeErrors": 0,
+    "heldMB": 0,
+    "glErrors": [],
+    "lost": false
+   }
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 4.39
+ },
+ {
+  "id": "01-device/profile",
+  "device": "high",
+  "checks": [
+   {
+    "name": "page: cores reported",
+    "ok": true,
+    "detail": {
+     "hc": 8,
+     "ad": "function",
+     "ae": "function",
+     "vd": "function",
+     "disk": "function",
+     "cw": true
+    }
+   },
+   {
+    "name": "page: sound decoder there",
+    "ok": true,
+    "detail": {
+     "hc": 8,
+     "ad": "function",
+     "ae": "function",
+     "vd": "function",
+     "disk": "function",
+     "cw": true
+    }
+   },
+   {
+    "name": "worker: cores reported",
+    "ok": true,
+    "detail": {
+     "hc": 8,
+     "ad": "function",
+     "ae": "function",
+     "vd": "function",
+     "disk": "undefined",
+     "cw": true
+    }
+   },
+   {
+    "name": "worker: sound decoder there",
+    "ok": true,
+    "detail": {
+     "hc": 8,
+     "ad": "function",
+     "ae": "function",
+     "vd": "function",
+     "disk": "undefined",
+     "cw": true
+    }
+   }
+  ],
+  "measures": {
+   "pageBurnMs": 160,
+   "workerBurnMs": 144,
+   "touch": {
+    "touch": 0,
+    "w": 1366,
+    "h": 860
+   }
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 2.506
+ },
+ {
+  "id": "31-cut-points/auto",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited too long for the suggestion: [[],\"Add filesSamples00:10b_astro\"]",
+  "console": [],
+  "seconds": 25.306
+ },
+ {
+  "id": "31-cut-points/points",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited too long for the suggestion: [[],\"Add filesSamples00:10b_astro\"]",
+  "console": [],
+  "seconds": 26.792
+ },
+ {
+  "id": "31-cut-points/fingers",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited too long for the question: [[],\"Add filesSamples00:10b_astro\"]",
+  "console": [],
+  "seconds": 34.747
+ },
+ {
+  "id": "31-cut-points/through",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited too long for the suggestion: [[],\"Add filesSamples00:10b_astro\"]",
+  "console": [],
+  "seconds": 38.395
+ },
+ {
+  "id": "31-cut-points/reopen",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited too long for the suggestion: [[],\"Add filesSamples00:10b_astro\"]",
+  "console": [],
+  "seconds": 33.188
+ },
+ {
+  "id": "31-cut-points/otherProject",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited too long for the question: [[],\"Add filesSamples00:10b_astro\"]",
+  "console": [],
+  "seconds": 32.808
+ }
+]
