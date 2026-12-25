@@ -109,7 +109,7 @@ Say what happens, in plain words: "Choose clips", "Open a sample", "Everything s
 - when something fails: what to do now. The technical words go to the console;
 - where accuracy is limited: "Read every line before you export", with one plain number if it was measured.
 
-Names and licences have one place, **About and licences** at the foot of the home screen (`About.tsx`). The list is `credits.ts`; a new package or model needs a line there (the same test checks packages), then `node tools/licences.mjs` gathers the full texts into `public/licences.txt`.
+Names and licences have one place, **About and licences** behind the three dots of the first screen (`About.tsx`). The list is `credits.ts`; a new package or model needs a line there (the same test checks packages), then `node tools/licences.mjs` gathers the full texts into `public/licences.txt`.
 
 ## Pictures of the screens
 

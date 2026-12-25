@@ -3,7 +3,7 @@ import { Icon } from '../icons.tsx';
 
 export interface Item { name: string; icon: string; run: () => void; hint?: string; danger?: boolean; on?: boolean }
 /** A button that opens a short list of actions. Closes on a tap elsewhere or Escape, and works with the arrow keys. */
-export const Menu = ({ items, label, children, side = 'end', className = '' }: { className?: string; items: Item[]; label: string; children: ReactNode; side?: 'start' | 'end' }) => {
+export const Menu = ({ items, label, children, side = 'end', className = '', foot }: { className?: string; foot?: ReactNode; items: Item[]; label: string; children: ReactNode; side?: 'start' | 'end' }) => {
   const [open, setOpen] = useState(false), box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
@@ -21,7 +21,7 @@ export const Menu = ({ items, label, children, side = 'end', className = '' }: {
   return (
     <div className={`menu from-${side} ${className}`} ref={box}>
       <button type="button" className="menu-open" aria-haspopup="menu" aria-expanded={open} aria-label={label} title={label} onClick={() => setOpen(!open)}>{children}</button>
-      {open && <div className="menu-list" role="menu">{items.map((i) => <button type="button" role="menuitem" aria-current={i.on} key={i.name} className={i.danger ? 'danger' : ''} onClick={() => { setOpen(false); i.run(); }}><Icon n={i.icon} s={19} />{i.name}{i.hint && <small>{i.hint}</small>}</button>)}</div>}
+      {open && <div className="menu-list" role="menu">{items.map((i) => <button type="button" role="menuitem" aria-current={i.on} key={i.name} className={i.danger ? 'danger' : ''} onClick={() => { setOpen(false); i.run(); }}><Icon n={i.icon} s={19} />{i.name}{i.hint && <small>{i.hint}</small>}</button>)}{foot && <p className="menu-foot">{foot}</p>}</div>}
     </div>
   );
 };

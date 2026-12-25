@@ -1,9 +1,13 @@
 # First screen, library and export settings
 
 ## First screen
-`ui/home/Home.tsx`, one page for phone and computer: new project with its shapes, ways to begin, the list of projects. The kind of a project is `Project.from` (`template`, `copy` for Match edit, `podcast`), also written on its card; no screen shows it yet.
+`ui/home/Home.tsx` is the first screen, one markup for phone and computer (from 700 px wide the picture stands left, the words right). `Hero.tsx` shows the last twelve projects large: the browser swipes them (scroll snap), only the names are moved by hand with a transform, and only the pictures next to the visible one are loaded. Below stand four ways to begin, **All tools** (one tool with a file, or an empty project in a shape), **Projects**, the blue piece for a new video, and **Templates**. The three dots hold Install, Free up space, Open a backup, the sample, and About.
 
-Deleting (`deleteProject`) says so in a message with Undo. After 9 seconds, or at the next start when the page was closed before, the project goes for good, with the files nothing else uses.
+`Projects.tsx` shows every project in its own shape: `rows.ts` lays them out in rows of equal height, grouped Today, This week and by month. Search, order, holding one (or right-click, or Select) to choose several: rename, copy, export, save a backup file, delete. The kind of a project is `Project.from` (`template`, `copy` for Match edit, `podcast`), also written on its card; no screen shows it yet.
+
+The picture of a project (`coverStill` in `engine/worker.ts`, 720 px on the short side) is the moment where it was left; when that is dark, white or empty, the best of four early ones. Projects made before have their small picture until they are left again.
+
+Deleting says so in a message with Undo. The project then stays under **Recently deleted**, the last line of Projects, for 30 days (`KEPT_DAYS`): bring back, or delete for good, which frees the files nothing else uses. After 30 days it goes at the next start. A project with nothing in it goes after 9 seconds. The mark is `Card.deleted`, so older projects need nothing.
 
 ## Export settings
 `ui/home/ExportDialog.tsx` with `Stops.tsx`, the slider with named stops. On a phone the settings hang under the top bar and the Export button beside the size starts at once with the last settings (`exportNow`). On a computer both open the window.

@@ -23,7 +23,7 @@ const heard = (e: MessageEvent) => {
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** What is open right now, in a few words, to see whether a press of Escape did something. */
-const seen = () => { const s = get(); return [s.view, s.sheet, s.mode, s.space, s.exportOpen, s.sel.length, document.querySelectorAll('[role=dialog],[role=menu],[aria-expanded=true],.fullbar').length].join(); };
+const seen = () => { const s = get(); return [s.view, s.sheet, s.mode, s.space, s.exportOpen, s.sel.length, document.querySelectorAll('[role=dialog],[role=alertdialog],[role=menu],[aria-expanded=true],.fullbar').length, document.querySelector<HTMLElement>('.shelf')?.dataset.at].join(); };
 const escape = async () => {
   const was = seen(), top = [...document.querySelectorAll<HTMLElement>('[role=dialog]')].at(-1), at = document.activeElement;
   (top && !top.contains(at) ? top : at ?? document.body).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true }));

@@ -485,6 +485,22 @@ const stillAt = async (t: number, height: number) => {
   return c.convertToBlob({ type: height > 400 ? 'image/png' : 'image/jpeg', quality: 0.8 });
 };
 
+/**
+ * The picture a project is known by: where the person left it, or, when that is black, white or empty there, the best
+ * of a few early moments. Judged on tiny pictures, drawn once at a size that fills a phone.
+ */
+const coverStill = async () => {
+  const p = eng.project!, all = projectDuration(p), draw = async (t: number, side: number) => { const [w, h] = frameSize(p.width, p.height, side); await eng.exact(p, t, undefined, false, w, h); eng.comp.render(p, t, eng.pics, w, h, 0, 0); return { w, h, d: eng.comp.read(w, h) }; };
+  let best = 0, top = -1;
+  for (const t of [Math.min(now, all - 0.05), all * 0.08, all * 0.2, all * 0.35, all * 0.55].map((x) => Math.max(0, x))) {
+    const { d } = await draw(t, 72); let sum = 0, two = 0, n = 0; for (let i = 0; i < d.length; i += 16) { const y = 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2]; sum += y; two += y * y; n++; }
+    const mean = sum / n, mark = Math.min(Math.sqrt(Math.max(0, two / n - mean * mean)), 40) + Math.min(mean, 60) - Math.max(0, mean - 215); // contrast, and light without glare
+    if (mark > top + 8) { top = mark; best = t; } if (top > 62) break;
+  }
+  const { w, h, d } = await draw(best, 720), c = new OffscreenCanvas(w, h); c.getContext('2d')!.putImageData(new ImageData(d, w, h), 0, 0);
+  return c.convertToBlob({ type: 'image/jpeg', quality: 0.82 });
+};
+
 // ---- calls with an answer ----
 const cancels = new Set<number>();
 const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
@@ -521,7 +537,7 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
   /** A still of any moment and size: PNG when large, JPEG when small. The picture on screen is not touched. */
   snapshot: (_id, t: number, height: number) => alone(() => stillAt(t, height)),
   /** Small JPEG of the moment the playhead is at, for the project list. */
-  cover: () => alone(() => stillAt(now, 240)),
+  cover: () => alone(coverStill),
   /** The picture at a moment as RGBA, for tests and for the colour picker. */
   pixels: (_id, t: number, w: number, h: number, asPreview = false) => alone(async () => {
     const p = eng.project!; eng.full = !asPreview;
