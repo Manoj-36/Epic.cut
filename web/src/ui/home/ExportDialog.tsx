@@ -23,7 +23,7 @@ const KINDS: { id: Kind; name: string; hint: string }[] = [
   { id: 'vp9', name: 'WebM', hint: 'For websites and Android. iPhones may not play it.' },
 ];
 const SHORT = [{ v: 480, name: '480P' }, { v: 720, name: '720P' }, { v: 1080, name: '1080P' }, { v: 1440, name: '2K' }, { v: 2160, name: '4K' }];
-const SIZE_HINT: Record<number, string> = { 480: 'Smallest file', 720: 'Quick to send', 1080: 'Sharp on every phone, best for social', 1440: 'Sharper on big screens', 2160: 'The finest picture, a large file' };
+const SIZE_HINT: Record<number, string> = { 480: 'Smallest file', 720: 'Quick to send', 1080: 'Best for phones and social', 1440: 'Sharper on big screens', 2160: 'The finest picture, a large file' };
 const RATES = [24, 25, 30, 50, 60];
 const RATE_HINT: Record<number, string> = { 24: 'The look of films', 25: 'As on European TV', 30: 'Smooth, the usual choice', 50: 'Very smooth', 60: 'Smoothest playback' };
 const KEY = 'epic.export';
