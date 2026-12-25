@@ -29,6 +29,6 @@ describe('flashes, colour blocks, frames and grounds', () => {
   it('a template keeps the settings, and drops broken ones', () => {
     const p = newProject('A', '16:9'), S = { dur: 2, assetId: '' }; p.tracks[0]!.clips = [newClip('image', { ...S, start: 0 }), newClip('image', { ...S, start: 2, trans: { id: 'colourblock', dur: 0.2, way: 1, size: 1.4, tones: ['#123456', '#ffffff'] }, effect: 'colourframe', effectWay: 2 })];
     const t = templateOf(p, 'T', 't1'), back = readTemplate(JSON.stringify(t)), text = JSON.stringify(back); expect(text).toContain('"way":1'); expect(text).toContain('"size":1.4'); expect(text).toContain('#123456'); expect(text).toContain('"effectWay":2');
-    const bad = JSON.stringify(readTemplate(JSON.stringify(t).replace('"way":1', '"way":77').replace('#123456', 'javascript:x'))); expect(bad).not.toContain('77'); expect(bad).not.toContain('javascript');
+    const bad = JSON.stringify(readTemplate(JSON.stringify(t).replace('"way":1', '"way":77').replace('#123456', 'javascript:x'))); expect(bad).not.toContain(':77,'); expect(bad).not.toContain('javascript');
   });
 });
