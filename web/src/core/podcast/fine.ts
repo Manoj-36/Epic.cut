@@ -7,8 +7,9 @@
 import { type Heard, type Line, type Placed, RATE, fft } from './sync.ts';
 
 export const SOUND = 16000; // samples a second
-/** One channel at SOUND. `from` in seconds of the file. Null when it cannot be read. */
-export type Read = (id: string, from: number, secs: number) => Promise<Float32Array | null>;
+/** One channel as it is in the file, `rate` samples a second; `from` (seconds of the file) lies `skip` seconds after its first sample. */
+export interface Raw { x: Float32Array; rate: number; skip: number }
+export type Read = (id: string, from: number, secs: number) => Promise<Raw | null>;
 const N = 32768, SECS = N / SOUND, REACH = 0.06, MANY = 48, EDGE = 0.36, LEAST = 60, CLOSE = 1.2e-4;
 
 const hill = Float32Array.from({ length: N }, (_, i) => 0.5 - 0.5 * Math.cos((2 * Math.PI * (i + 0.5)) / N));
@@ -63,8 +64,19 @@ const moments = (a: Heard, la: Line, b: Heard, lb: Line, from: number, to: numbe
   }
   return out;
 };
-/** The samples as they would be if the file ran on the common clock. */
-const even = (x: Float32Array, k: number, shift: number): Float32Array => { const o = new Float32Array(N); for (let i = 0; i < N; i++) { const p = shift + i / k, j = Math.floor(p), f = p - j; if (j >= 0) o[i] = (x[j] ?? 0) * (1 - f) + (x[j + 1] ?? 0) * f; } return o; };
+const FINE = 32, banks = new Map<number, { half: number; w: Float32Array[] }>();
+/** Weights that bring sound of this rate to SOUND, for 32 places between two samples. Short ones: what counts here is when, not how it sounds. */
+const bank = (rate: number) => {
+  let b = banks.get(rate); if (b) return b; const r = Math.max(1, rate / SOUND), half = Math.ceil(4 * r);
+  b = { half, w: Array.from({ length: FINE + 1 }, (_, p) => { let s = 0; const w = Float32Array.from({ length: half * 2 }, (_, i) => { const d = i - half + 1 - p / FINE, y = (Math.PI * d * 0.92) / r, k = Math.abs(d) / half, v = k >= 1 ? 0 : (Math.abs(y) < 1e-9 ? 1 : Math.sin(y) / y) * (0.5 + 0.5 * Math.cos(Math.PI * k)); s += v; return v; }); return w.map((v) => v / s); }) };
+  banks.set(rate, b); return b;
+};
+/** The samples at SOUND as they would be if the file ran on the common clock. */
+const even = ({ x, rate }: Raw, k: number, first: number): Float32Array => {
+  const o = new Float32Array(N), { half, w } = bank(rate), step = rate / SOUND / k;
+  for (let i = 0; i < N; i++) { const p = first * rate + i * step, j = Math.floor(p), q = w[Math.round((p - j) * FINE)], at = j - half + 1; let v = 0; for (let n = Math.max(0, -at), e = Math.min(q.length, x.length - at); n < e; n++) v += q[n] * x[at + n]; o[i] = v; }
+  return o;
+};
 
 /** Puts the places right that `lineUp` found. Whatever the sound does not tell clearly stays as it was. */
 export const fineTune = async (all: Heard[], placed: Placed[], read: Read, o: { step?: (done: number) => void } = {}): Promise<Placed[]> => {
@@ -72,7 +84,7 @@ export const fineTune = async (all: Heard[], placed: Placed[], read: Read, o: { 
   const lead = placed.find((p) => p.sure > 0 && p.at === 0 && p.k === 1); if (!lead) return placed;
   const ready = [lead.id], left = placed.filter((p) => p.sure > 0 && p !== lead).map((p) => p.id), shared = (a: string, b: string) => Math.min(end(a), end(b)) - Math.max(by.get(a)!.at, by.get(b)!.at);
   const piece = async (id: string, t: number) => { // `t` on the common clock
-    const p = by.get(id)!, s = (t - p.at) / p.k, from = Math.max(0, Math.floor(s * SOUND) / SOUND), raw = await read(id, from, SECS + 0.01).catch(() => null); return raw && raw.length > N * 0.9 ? even(raw, p.k, (s - from) * SOUND) : null;
+    const p = by.get(id)!, s = Math.max(0, (t - p.at) / p.k), raw = await read(id, s, SECS + 0.01).catch(() => null); return raw && raw.x.length > SECS * raw.rate * 0.9 ? even(raw, p.k, raw.skip) : null;
   };
   let no = 0;
   while (left.length) {

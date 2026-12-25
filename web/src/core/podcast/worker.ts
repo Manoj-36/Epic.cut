@@ -3,14 +3,13 @@
 import { type Ready, type Source, cutOf, hear } from './index.ts';
 import type { Cut, Wish } from './plan.ts';
 import type { Read } from './fine.ts';
-import { to16k } from '../../ai/speech/dsp.ts';
 declare const self: DedicatedWorkerGlobalScope;
 export interface Job { all: Source[]; wish: Wish }
 /** A piece of real sound the window was asked for. */
 export interface Piece { n: number; x: Float32Array | null; rate: number; skip: number }
 export type Told = { step: number } | { need: number; id: string; from: number; to: number } | { done: { ready: Ready; cut: Cut } } | { bad: string };
 const waits = new Map<number, (p: Piece) => void>(), say = (m: Told) => self.postMessage(m); let asks = 0;
-const read: Read = async (id, from, secs) => { const n = ++asks, p = await new Promise<Piece>((ok) => { waits.set(n, ok); say({ need: n, id, from, to: from + secs }); }); return p.x && to16k(p.x, p.rate, p.skip, Math.round(secs * 16000)); };
+const read: Read = async (id, from, secs) => { const n = ++asks, p = await new Promise<Piece>((ok) => { waits.set(n, ok); say({ need: n, id, from, to: from + secs }); }); return p.x && { x: p.x, rate: p.rate, skip: p.skip }; };
 self.onmessage = async (e: MessageEvent<Job | Piece>) => {
   if ('n' in e.data) { waits.get(e.data.n)?.(e.data); waits.delete(e.data.n); return; }
   const { all, wish } = e.data;
