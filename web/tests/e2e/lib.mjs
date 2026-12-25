@@ -92,7 +92,7 @@ const startFront = (target) => new Promise((ok) => {
     front.log.push(q.url); if (front.block?.test(q.url)) { r.writeHead(404).end(); return; }
     if (front.offline) { q.socket.destroy(); return; }
     const own = front.fake[q.url.split('?')[0]]; if (own && front.slow && /\.bin$/.test(q.url.split('?')[0])) { r.writeHead(200, { 'content-type': 'application/octet-stream', 'content-length': own.length }); let at = 0; const n = Math.ceil(own.length / 20), h = setInterval(() => { r.write(own.subarray(at, at += n)); if (at >= own.length) { clearInterval(h); r.end(); } }, front.slow); r.on('close', () => clearInterval(h)); return; }
-    if (own) { r.writeHead(200, { 'content-type': 'application/octet-stream', 'content-length': own.length }).end(own); return; }
+    if (own) { r.writeHead(200, { 'content-type': /\.js(\?|$)/.test(q.url) ? 'text/javascript' : 'application/octet-stream', 'content-length': own.length }).end(own); return; }
     const t = new URL(q.url, target);
     const up = http.request(t, { method: q.method, headers: { ...q.headers, host: t.host } }, (a) => {
       if (phones.KIND && /text\/html/.test(a.headers['content-type'] ?? '')) { let b = ''; a.setEncoding('utf8'); a.on('data', (d) => { b += d; }); a.on('end', () => { const h = { ...a.headers }; delete h['content-length']; r.writeHead(a.statusCode, h).end((phones.KIND === 'mac' ? b.replace(/<meta[^>]*Content-Security-Policy[^>]*>/, '') /* the tests' own scripts run in the page there, and the policy forbids that */ : b).replace('<head>', '<head><script src="/__pre.js"></script>')); }); return; }

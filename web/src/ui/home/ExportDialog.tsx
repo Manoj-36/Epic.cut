@@ -8,6 +8,7 @@ import type { ExportResult } from '../../engine/export.ts';
 import { AUDIO_RATE, MBPS, askEncode, frameSize, goodMbps } from '../../engine/sizes.ts';
 import { Icon } from '../icons.tsx';
 import { Btn, Chips, Slider, Toggle, left } from '../kit.tsx';
+import { NEWER, askNewer } from '../newer.ts';
 import { edit, get, player, set, useStore } from '../store.ts';
 import { endWithFilm, filmEnd, soundOver } from '../../core/ops.ts';
 import { Stops } from './Stops.tsx';
@@ -114,7 +115,7 @@ export const ExportDialog = () => {
     job.current = j;
     try { const r = await j.done, file = await fileOf(r); setDone({ file, url: URL.createObjectURL(file), r }); if (!part) learnFrom(p, true); } catch (e) {
       const x = e as Error;
-      if (x.message !== 'cancelled') setError(/quota|storage is full/i.test(`${x.name} ${x.message}`) ? `There is not enough free space for this video. It needs about ${sizeText(bytes)}. Free up space or choose a smaller size.` : !inShell() && (document.hidden || slept) ? 'The export stopped because Epic Cut was not on screen. Keep it open until it is done.' : x.message);
+      if (x.message !== 'cancelled') setError(await askNewer() ? NEWER : /quota|storage is full/i.test(`${x.name} ${x.message}`) ? `There is not enough free space for this video. It needs about ${sizeText(bytes)}. Free up space or choose a smaller size.` : !inShell() && (document.hidden || slept) ? 'The export stopped because Epic Cut was not on screen. Keep it open until it is done.' : x.message);
     } finally { sleep(); document.removeEventListener('visibilitychange', hid); job.current = null; setRun(null); }
   };
   // Started from the top bar: waits until it is known what this device can do, then goes.

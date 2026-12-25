@@ -10,6 +10,7 @@ import { isApple } from '../../home/offline.ts';
 import { edit, get, player, settle } from '../../store.ts';
 import { endWork, showWork } from '../../work.tsx';
 import { langOf } from '../../../ai/speech/languages.ts';
+import { NEWER, askNewer } from '../../newer.ts';
 import { addCaps, capsOf } from './captions.ts';
 import { timelineOf } from './timing.ts';
 import { Whole } from './whole.ts';
@@ -92,9 +93,9 @@ const wake = () => {
     if (m.type === 'seen') { put({ langs: m.langs }); rest(); } else if (m.type === 'need') {
       const r = await player.piece(m.asset, m.from, m.to).catch(() => null);
       send({ type: 'sound', n: m.n, x: r?.x ?? null, rate: r?.rate ?? 48000, skip: r?.skip ?? 0 }, r ? [r.x.buffer] : []);
-    } else on?.(m);
+    } else { if (m.type === 'failed') void askNewer(); on?.(m); }
   };
-  w.onerror = (e) => { const f = on; quit(); f?.({ type: 'failed', id: jobs, message: 'Listening stopped. Try again.' }); console.error('speech', e.message); };
+  w.onerror = (e) => { const f = on, id = jobs; quit(); void askNewer().then((old) => f?.({ type: 'failed', id, message: old ? NEWER : 'Listening stopped. Try again.' })); console.error('speech', e.message); };
   send({ type: 'look', base: appBase(), memoryMB: memory(), tight: isApple() || (player.device?.tier ?? 'mid') !== 'high' });
 };
 const quit = () => { clearTimeout(bye); w?.terminate(); w = null; };
