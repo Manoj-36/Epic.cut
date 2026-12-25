@@ -26,6 +26,6 @@ export default {
       for (const [name, src] of [['a canvas', big], ['a picture', await createImageBitmap(big)], ['a drawn video picture', new VideoFrame(big, { timestamp: 0 })], ['a video picture', yuv]]) for (const often of [false, true]) for (const q of ['low', 'medium', 'high']) { const c = new OffscreenCanvas(S, S).getContext('2d', { alpha: false, willReadFrequently: often }); c.imageSmoothingQuality = q; c.drawImage(src, 0, 0, S, S); out[`${name}, ${q}${often ? ', read often' : ''}`] = sd(c); }
       return out; // the pattern itself has a spread of 40; its true small copy one of about 10
     });
-    t.measure('spread of the small copy', r); const [a] = await t.ev(() => T.imp('track-thing.mp4')), cuts = await t.ev((a) => epic.player.remote.call('cuts', [a.id, 0, a.duration]), a); t.check('the cut on gravel is found', cuts.length === 1 && Math.abs(cuts[0] - 2.5) < 0.05, cuts);
+    t.measure('spread of the small copy', r); const [a] = await t.ev(() => T.imp('track-thing.mp4')), cuts = await t.ev((a) => epic.player.remote.call('cuts', [a.id, 0, a.duration]), a); t.measure('takes ordinary memory for that', await t.ev(() => import('/src/engine/shrinks.ts').then((m) => m.shrinks().willReadFrequently, () => 'not told by the built page'))); t.check('the cut on gravel is found', cuts.length === 1 && Math.abs(cuts[0] - 2.5) < 0.05, cuts);
   },
 };

@@ -82,21 +82,21 @@ export const studyAsset = (a: Asset) => void study(bare(a.name), (p) => player.r
 
 /** Sites that show videos but do not hand the file to other pages. For these nothing is asked of the network. */
 const SITES: [RegExp, string][] = [[/(^|\.)instagram\.com$/, 'Instagram'], [/(^|\.)(youtube\.com|youtu\.be)$/, 'YouTube'], [/(^|\.)tiktok\.com$/, 'TikTok'], [/(^|\.)(facebook\.com|fb\.watch)$/, 'Facebook'], [/(^|\.)(x\.com|twitter\.com)$/, 'X'], [/(^|\.)snapchat\.com$/, 'Snapchat'], [/(^|\.)vimeo\.com$/, 'Vimeo'], [/(^|\.)(sharechat\.com|mojapp\.in)$/, 'ShareChat'], [/(^|\.)pinterest\.\w+$|(^|\.)pin\.it$/, 'Pinterest']];
-const SAVE = 'Save the video to your phone first, with the app\'s own save or download button. Then choose the file here.';
+const save = () => `Save the video to your ${matchMedia('(pointer: coarse)').matches ? 'phone' : 'computer'} first, with the app's own save or download button. Then choose the file here.`;
 const LIMIT = 400 * 2 ** 20;
 /** Reads a pasted link. Only a link straight to a video file can be fetched, and only when its site lets web pages read it. */
 export const studyLink = async (text: string) => {
   let url: URL; try { url = new URL(/^[a-z]+:\/\//i.test(text.trim()) ? text.trim() : `https://${text.trim()}`); if (!/^https?:$/.test(url.protocol) || !url.hostname.includes('.')) throw 0; } catch { put({ step: 'stopped', title: 'That is not a link', text: 'Paste a whole address, or choose a file.', pick: true }); return; }
   const reel = reelOf(url); if (reel) { goAway('Instagram', reel, false); return; }
   const site = SITES.find(([r]) => r.test(url.hostname))?.[1];
-  if (site) { put({ step: 'stopped', title: `${site} does not hand its videos to other apps`, text: SAVE, pick: true }); return; }
+  if (site) { put({ step: 'stopped', title: `${site} does not hand its videos to other apps`, text: save(), pick: true }); return; }
   stopNow?.(); const mine = ++run; put({ step: 'work', name: url.hostname, at: 0, how: 'fetch' });
   const r = await fetchFile(url.href, (at) => { if (mine === run) put({ step: 'work', name: url.hostname, at, how: 'fetch' }); });
   if (mine !== run) return;
   if (r instanceof Blob) { const n = decodeURIComponent(url.pathname.split('/').pop() || 'video.mp4'); studyFile(new File([r], n, { type: r.type.startsWith('video/') ? r.type : 'video/mp4' })); return; }
   put({
     host: { step: 'stopped', title: 'Links cannot be opened on this page', text: 'The page Epic Cut runs in here does not let it read from other addresses. Save the video first, then choose the file.', pick: true },
-    page: { step: 'stopped', title: 'This link opens a page, not a video file', text: SAVE, pick: true },
+    page: { step: 'stopped', title: 'This link opens a page, not a video file', text: save(), pick: true },
     big: { step: 'stopped', title: 'This video is too large to read from a link', text: 'Save it on this device, then choose the file.', pick: true },
     closed: { step: 'stopped', title: 'The video could not be read from this link', text: 'Its site does not let other web pages read it, or there is no connection. Save the video first, then choose the file.', pick: true },
   }[r] as Make);

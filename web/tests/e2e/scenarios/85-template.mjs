@@ -61,13 +61,14 @@ export default {
     t.check('the person\'s own copy is untouched', JSON.stringify(now) === JSON.stringify(before) && (await t.ev((id) => epic.get().project.assets.some((x) => x.id === id), a.id)), { before, now });
   },
   async links(t) {
+    await t.ev(() => Promise.race([navigator.serviceWorker?.ready, new Promise((ok) => setTimeout(ok, 8000))])); // the app's own copy is fetched first
     await t.ev(() => epic.set({ view: 'editor', panel: 'templates', sheet: 'templates' })); await sleep(400);
     const paste = async (u) => { await t.ev((v) => { const i = document.querySelector('.fx-link input'), set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, v); i.dispatchEvent(new Event('input', { bubbles: true })); }, u); await sleep(150); await t.ui.press(/^Read it/); };
     const n = t.outside.length, seen = t.front.log.length;
     await paste('https://www.instagram.com/reels/abc123/?igsh=who_shared_it'); await until(t, () => document.querySelector('.fx-away')); const ig = await t.ev(() => ({ text: document.querySelector('.fx-away').innerText, href: document.querySelector('.fx-away a').href, rel: document.querySelector('.fx-away a').rel, tall: [...document.querySelectorAll('.fx-away .btn')].map((x) => x.offsetHeight) })); if (process.env.SHOTS) await t.page.screenshot({ path: `${process.env.SHOTS}-${t.env.device}-reel.png` });
     t.check('opens the reel in its own app, without who shared it', ig.href === 'https://www.instagram.com/reel/abc123/' && /noreferrer/.test(ig.rel) && /Share, then Download/.test(ig.text) && ig.tall.every((h) => h >= 44), ig); t.check('asks the network for nothing', t.outside.length === n && !t.front.log.slice(seen).some((x) => /link\.html/.test(x)));
     await t.ui.press(/^Back/); await sleep(200);
-    await paste('https://youtu.be/abc12345'); await until(t, () => document.querySelector('.fx-stopped')); t.check('other sites say to save it first', /Save the video to your phone first/.test(await t.ev(() => document.querySelector('.fx-stopped').innerText)));
+    await paste('https://youtu.be/abc12345'); await until(t, () => document.querySelector('.fx-stopped')); t.check('other sites say to save it first', (t.d.touch ? /Save the video to your phone first/ : /Save the video to your computer first/).test(await t.ev(() => document.querySelector('.fx-stopped').innerText)));
     await paste(`${t.front.url}__media/reel.mp4`); await until(t, () => document.querySelector('.fx-found, .fx-stopped') && !document.querySelector('.fx-work')); t.check('a link to a video file is read and studied', await t.ev(() => !!document.querySelector('.fx-found')), await t.ev(() => document.querySelector('.fx-stopped')?.innerText)); await t.ui.press(/^Discard/);
     await paste(`${t.front.url}index.html`); await until(t, () => document.querySelector('.fx-stopped')); t.measure('page link', await t.ev(() => document.querySelector('.fx-stopped').innerText));
     t.check('the frame is gone', !(await t.ev(() => !!document.querySelector('iframe'))));
