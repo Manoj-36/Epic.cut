@@ -6,7 +6,7 @@ import { usePhone } from '../phone.ts';
 import { groupOf } from '../../core/groups.ts';
 import { act, addAssets, askLook, copiedLook, copy, copyLook, edit, get, importFiles, paste, player, select, set, splitScenes, toast, useStore } from '../store.ts';
 import { addMedia, jump, soundOf, toggleKey, toggleMarker } from './actions.ts';
-import { Time } from '../stage/Transport.tsx';
+import { Cut } from './Dock.tsx';
 import { keySel, setKeySel } from '../keysel.ts';
 import { rowsOf } from './layout.ts';
 import { clipName, secs } from './paint.ts';
@@ -15,6 +15,7 @@ import './timeline.css';
 
 const KIND: Record<string, [string, string]> = { main: ['media', 'Main video'], overlay: ['overlay', 'Overlay'], text: ['text', 'Text'], fx: ['effects', 'Effects'], audio: ['audio', 'Sound'] };
 
+const HEAD: Record<string, string> = { main: 'Clips', overlay: 'Overlay', text: 'Text', fx: 'Effects', audio: 'Sound' };
 const Heads = ({ box }: { box: React.RefObject<HTMLDivElement | null> }) => {
   // A string of what matters, so dragging a clip does not redraw this.
   const sig = useStore((s) => s.project.tracks.map((t) => `${t.id}:${+t.muted}${+t.hidden}${+t.locked}${t.clips.length ? 1 : 0}`).join());
@@ -24,7 +25,7 @@ const Heads = ({ box }: { box: React.RefObject<HTMLDivElement | null> }) => {
   return (
     <div className="tl-heads"><div ref={box}>{rows.map(({ id, kind, y, h, track: t }) => {
       const name = KIND[kind][1], b = (k: 'muted' | 'hidden' | 'locked', on: string, off: string, a: string, z: string) => <button type="button" className={t[k] ? 'on' : ''} aria-pressed={t[k]} aria-label={`${t[k] ? z : a} ${name.toLowerCase()} track`} title={t[k] ? z : a} onClick={() => flip(id, k)}><Icon n={t[k] ? on : off} s={16} /></button>;
-      return <div key={id} className={`tl-headrow row-${kind}`} style={{ top: y, height: h }} title={name}><Icon n={KIND[kind][0]} s={17} /><span className="grow" />{(kind === 'main' || kind === 'overlay' || kind === 'audio') && b('muted', 'mute', 'volume', 'Mute', 'Unmute')}{kind !== 'audio' && b('hidden', 'eyeOff', 'eye', 'Hide', 'Show')}{b('locked', 'lock', 'lock', 'Lock', 'Unlock')}</div>;
+      return <div key={id} className={`tl-headrow row-${kind}`} style={{ top: y, height: h }} title={name}><Icon n={KIND[kind][0]} s={17} /><b>{HEAD[kind]}</b><span className="grow" />{(kind === 'main' || kind === 'overlay' || kind === 'audio') && b('muted', 'mute', 'volume', 'Mute', 'Unmute')}{kind !== 'audio' && b('hidden', 'eyeOff', 'eye', 'Hide', 'Show')}{b('locked', 'lock', 'lock', 'Lock', 'Unlock')}</div>;
     })}</div></div>
   );
 };
@@ -86,12 +87,12 @@ const useKeys = () => useEffect(() => {
 const step = (d: 1 | -1) => { const all = rowsOf(get().project, false).flatMap((r) => r.track.clips), i = all.findIndex((c) => c.id === get().sel.at(-1)), c = all[(i + d + all.length) % all.length]; if (c) { select(c.id); player.seek(c.start + 0.001); } };
 
 export const Timeline = () => {
-  const phone = usePhone(), host = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), head = useRef<HTMLDivElement>(null), tip = useRef<HTMLDivElement>(null), add = useRef<HTMLButtonElement>(null), heads = useRef<HTMLDivElement>(null);
-  const [menu, setMenu] = useState<MenuAt | null>(null), busy = useStore((s) => s.importing.length > 0);
+  const phone = usePhone(), host = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), head = useRef<HTMLDivElement>(null), tip = useRef<HTMLDivElement>(null), side = useRef<HTMLCanvasElement>(null), heads = useRef<HTMLDivElement>(null);
+  const [menu, setMenu] = useState<MenuAt | null>(null);
   const [close] = useState(() => () => setMenu(null));
   useKeys();
   useEffect(() => {
-    const v = new TimelineView({ host: host.current!, canvas: canvas.current!, head: head.current!, tip: tip.current!, add: add.current, heads: heads.current }, phone, { menu: setMenu, addMedia: () => void addMedia() });
+    const v = new TimelineView({ host: host.current!, canvas: canvas.current!, head: head.current!, tip: tip.current!, side: side.current, heads: heads.current }, phone, { menu: setMenu, addMedia: () => void addMedia() });
     v.onFiles = (fs, t, main) => { void importFiles(fs).then((as) => { if (as.length) addAssets(as, main ? undefined : as[0].kind === 'audio' ? 'audio' : 'overlay', t); }); };
     v.onAsset = (id, t, main) => { const a = get().project.assets.find((q) => q.id === id); if (a) addAssets([a], a.kind === 'audio' ? 'audio' : main ? 'main' : 'overlay', t); };
     live.view = v;
@@ -103,10 +104,9 @@ export const Timeline = () => {
       {!phone && <Heads box={heads} />}
       <div className="tl" ref={host} tabIndex={0} role="application" aria-label="Timeline. Comma and full stop choose a clip, up and down arrows jump between cuts, S splits.">
         <canvas ref={canvas} aria-hidden="true" />
-        <div className="tl-head" ref={head} />
+        {phone && <canvas className="tl-side" ref={side} aria-hidden="true" />}
+        <div className="tl-head" ref={head}>{!phone && <Cut />}</div>
         <div className="tl-tip" ref={tip} />
-        {phone && <div className="tl-now"><Time phone /></div>}
-        {phone && <button type="button" className={`tl-add${busy ? ' busy' : ''}`} ref={add} aria-label="Add videos or photos" onClick={() => void addMedia()}><Icon n="plus" s={24} /></button>}
       </div>
       <Said />
       {menu && <Menu at={menu} close={close} />}

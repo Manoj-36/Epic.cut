@@ -5,6 +5,8 @@ import { Btn } from '../kit.tsx';
 import { act, askLook, copyLook, get, set, useStore } from '../store.ts';
 import { flipProject } from '../edit/switches.ts';
 import { soundOf, toggleMarker } from './actions.ts';
+import { setLayers, useLayers, wanted } from './layers.ts';
+import { Icon } from '../icons.tsx';
 import { live } from './view.ts';
 import './timeline.css';
 
@@ -25,9 +27,11 @@ const ZoomBar = () => {
 export const TimelineBar = () => {
   // Only what the buttons depend on, as one string, so drags do not redraw the bar.
   const [any, kind, sound] = useStore((s) => { const c = findClip(s.project, s.sel.at(-1))?.clip; return `${s.sel.length ? 1 : 0}|${c?.kind ?? ''}|${c && c.kind === 'video' && soundOf(c) && !c.muted ? 1 : 0}`; }).split('|');
-  const typing = useStore((s) => s.sheet === 'type'), snap = useStore((s) => s.snap), linked = useStore((s) => s.project.linked), gaps = useStore((s) => s.project.gaps), looks = useStore((s) => s.looks), video = kind === 'video';
+  const open = useLayers(), typing = useStore((s) => s.sheet === 'type'), snap = useStore((s) => s.snap), linked = useStore((s) => s.project.linked), gaps = useStore((s) => s.project.gaps), looks = useStore((s) => s.looks), video = kind === 'video';
   return (
     <div className="tbar" role="toolbar" aria-label="Edit">
+      <button type="button" className="under-btn" aria-expanded={open} onClick={() => setLayers(!wanted())}><Icon n="rows" s={18} />{open ? 'Fold layers' : 'Layers'}</button>
+      <i />
       <Btn small icon="typed" title="Type an edit (Ctrl K)" on={typing} onClick={() => set({ sheet: typing ? null : 'type' })}>Type an edit</Btn>
       <i />
       <Btn small icon="split" title="Split at the playhead (S)" onClick={act.split} />

@@ -15,8 +15,8 @@ import './stage.css';
 
 export const Time = ({ phone }: { phone: boolean }) => {
   const a = useRef<HTMLSpanElement>(null), dur = useStore((s) => projectDuration(s.project)), fps = useStore((s) => s.project.fps);
-  useHead((t) => { const s = clock(t, fps); if (a.current && a.current.textContent !== s) a.current.textContent = s; }, [fps]);
-  return <span className="tp-time"><span ref={a} style={{ width: `${dur >= 3600 ? 9 : 7.2}ch` }}>00:00.00</span><small>{phone ? short(dur) : clock(dur, fps)}</small></span>;
+  useHead((t) => { const s = phone ? short(Math.floor(t + 1e-3)) : clock(t, fps); if (a.current && a.current.textContent !== s) a.current.textContent = s; }, [fps, phone]);
+  return <span className="tp-time"><span ref={a} style={{ width: `${phone ? short(dur).length - 0.35 : dur >= 3600 ? 9 : 7.2}ch` }}>{phone ? '0:00' : '00:00.00'}</span><small>{phone ? short(dur) : clock(dur, fps)}</small></span>;
 };
 
 /** Adds or removes a keyframe at the playhead; filled when one is there. */
@@ -53,12 +53,21 @@ const Quality = () => {
   return n < 100 ? <span className="tp-note" title="Playing at a smaller size to stay smooth. Exports are always full quality.">Preview {n}%</span> : null;
 };
 
+/** Beside the picture on a phone: the whole screen for it, and a keyframe while a clip is chosen. */
+export const Beside = ({ words }: { words: boolean }) => {
+  const empty = useStore((s) => projectDuration(s.project) === 0), keys = useStore((s) => canKey(findClip(s.project, s.sel.at(-1))?.clip ?? null)), mode = useStore((s) => s.mode);
+  return <>
+    {keys && mode === 'none' && <div className="side key"><Keys phone />{words && <span aria-hidden="true">Keyframe</span>}</div>}
+    <button type="button" className="side whole" disabled={empty} aria-label="Full-screen preview" onClick={() => openFull(true)}><Icon n="full" s={22} />{words && <span>Full screen</span>}</button>
+  </>;
+};
+
 export const Transport = () => {
   const phone = usePhone(), playing = usePlaying(), [loop, setLoop] = useState(player.loop), mode = useStore((s) => s.mode), can = useStore((s) => (s.past.length ? 1 : 0) + (s.future.length ? 2 : 0));
   const empty = useStore((s) => projectDuration(s.project) === 0);
   const play = <button type="button" className="tp-play" disabled={empty} aria-label={playing ? 'Pause' : 'Play'} title={playing ? 'Pause (Space)' : 'Play (Space)'} onClick={() => player.toggle()}><Icon n={playing ? 'pause' : 'play'} s={phone ? 26 : 22} /></button>;
   if (phone) return (
-    <div className="transport"><div className="tp-side"><Btn icon="full" title="Full-screen preview" disabled={empty} onClick={() => openFull(true)} /><Quality /></div>{play}<div className="tp-side end"><Keys phone /><Btn icon="undo" title="Undo" disabled={!(can & 1)} onClick={undo} /><Btn icon="redo" title="Redo" disabled={!(can & 2)} onClick={redo} /></div></div>
+    <div className="transport"><div className="tp-side"><Btn icon="undo" title="Undo" disabled={!(can & 1)} onClick={undo} /><Btn icon="redo" title="Redo" disabled={!(can & 2)} onClick={redo} /><Quality /></div>{play}<div className="tp-side end"><Time phone /></div></div>
   );
   if (mode !== 'none') return <div className={`transport mode${mode === 'detail' || mode === 'match' ? ' fr' : ''}`}><ModeBar /></div>;
   return (

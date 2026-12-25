@@ -36,6 +36,8 @@ const Coming = () => {
   return late && since ? <div className="st-coming" role="status"><i className="spin" />Your picture is coming</div> : null;
 };
 
+/** The picture on the screen, for whoever changes the room it has. */
+export const shown: { view: StageView | null } = { view: null };
 export const Stage = () => {
   const root = useRef<HTMLDivElement>(null), view = useRef<StageView | null>(null), full = useStageUi((s) => s.full);
   const [typing, setTyping] = useState<string | null>(null), blank = useStore((s) => !s.project.tracks.some((t) => t.clips.length));
@@ -45,8 +47,8 @@ export const Stage = () => {
     q('.st-frame').prepend(player.canvas);
     const v = new StageView({ host: h, frame: q('.st-frame'), layer: q('.st-layer'), box: q('.st-box'), dots: CORNERS.map((c) => q(`.st-dot.d-${c}`)), rot: q('.st-rot'), gx: q('.st-gx'), gy: q('.st-gy'), tip: q('.st-tip'), mask: q('.st-mask'), maskDots: all('.st-mdot'), crop: q('.st-crop'), cropBox: q('.st-cropbox'), loupe: q('.st-loupe') },
       (id) => { if (isPhone()) set({ sheet: 'i:text', inspect: 'text' }); else { set({ inspect: 'text' }); setTyping(id); } });
-    view.current = v;
-    return () => { v.close(); view.current = null; };
+    view.current = shown.view = v;
+    return () => { v.close(); view.current = shown.view = null; };
   }, []);
   useLayoutEffect(() => { view.current?.relayout(); }, [full]);
   return (
