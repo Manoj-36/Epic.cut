@@ -2,7 +2,6 @@
 import { describe, expect, it } from 'vitest';
 import { settle } from '../src/engine/settle.ts';
 import { wordLayers } from '../src/engine/layers.ts';
-import { joinStrokes } from '../src/engine/strokes.ts';
 import { smallSize, type Moment } from '../src/engine/frames.ts';
 
 const z = smallSize(9 / 16), word = { x: 0.5, y: 0.5, w: 0.5, h: 0.12 };
@@ -22,4 +21,3 @@ describe('words are no pictures on top', () => {
   it('quick words after one another in one place', () => { const ws = [0, 1, 2, 3].map((k) => ({ start: 1 + k * 0.25, end: 1.25 + k * 0.25, x: 0.5, y: 0.5, w: 0.15, h: 0.08 })); expect(wordLayers([layer], ws)).toEqual([]); });
   it('a small caption on a picture leaves the picture', () => { const big = { ...layer, box: { x: 0.5, y: 0.5, w: 0.5, h: 0.4 } }; expect(wordLayers([big], [{ start: 1, end: 2, x: 0.5, y: 0.65, w: 0.3, h: 0.04 }])).toEqual([big]); });
 });
-it('the same line seen in both sizes is one line', () => { const s = { start: 1, end: 3, draw: 0.3, color: '#ffdc3c', width: 0.01, pts: [[0.2, 0.5], [0.6, 0.5]] as [number, number][], box: { x: 0.4, y: 0.5, w: 0.4, h: 0.01 } }; expect(joinStrokes([s], [{ ...s, start: 1.05 }])).toHaveLength(1); });

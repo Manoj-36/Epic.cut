@@ -27,8 +27,6 @@ const without = (p: Piece, cut: (n: number, k: number) => boolean, w: number, wh
 };
 const span = (p: Piece) => Math.hypot(p.x1 - p.x0, p.y1 - p.y0);
 
-/** How much of a line lies outside words of its own colour. */
-const quality = new WeakMap<StrokeSlot, number>();
 export class Strokes {
   readonly w: number; readonly h: number; private f: Moment[] = []; next = 0; static readonly STEP = 0.1;
   /** `long`: the longer side of the pictures that are searched. Thick lines are found in small ones, thin ones only in larger ones. */
@@ -115,7 +113,7 @@ export class Strokes {
       // A line that runs up to the edge of the search goes on to the edge of the picture.
       for (const [q, r] of [[0, 1], [line.length - 1, line.length - 2]]) { const [x, y] = line[q], [u, v] = line[r], d = Math.hypot(x - u, y - v) || 1; if (x < REACH + 3 || y < REACH + 3 || x > w - REACH - 3 || y > h - REACH - 3) line[q] = [x + ((x - u) / d) * 6, y + ((y - v) / d) * 6]; }
       const xs = line.map((q) => q[0] / w), ys = line.map((q) => q[1] / h), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-      const slot: StrokeSlot = { start, end: stop, draw: Math.max(0.1, Math.min(f[drawn.i].t - start, stop - start)), color: '#' + p.col.map((v) => Math.round(v).toString(16).padStart(2, '0')).join(''), width: Math.max(0.003, Math.min(0.05, (thick * 0.8) / Math.min(w, h))), pts: xs.map((x, k) => [+x.toFixed(4), +ys[k].toFixed(4)]), box: { x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: Math.max(0.004, x1 - x0), h: Math.max(0.004, y1 - y0) } }; quality.set(slot, own / p.px.length); out.push(slot);
+      const slot: StrokeSlot = { start, end: stop, draw: Math.max(0.1, Math.min(f[drawn.i].t - start, stop - start)), color: '#' + p.col.map((v) => Math.round(v).toString(16).padStart(2, '0')).join(''), width: Math.max(0.003, Math.min(0.05, (thick * 0.8) / Math.min(w, h))), pts: xs.map((x, k) => [+x.toFixed(4), +ys[k].toFixed(4)]), box: { x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: Math.max(0.004, x1 - x0), h: Math.max(0.004, y1 - y0) } }; out.push(slot);
     }
     // Pieces of one line that were followed apart: the longer one stays.
     out.sort((a, b) => b.pts.length - a.pts.length);
@@ -123,15 +121,6 @@ export class Strokes {
     return out.filter((s, i) => !out.slice(0, i).some((q) => q.start < s.end && q.end > s.start && s.box.x - s.box.w / 2 > q.box.x - q.box.w / 2 - 0.01 && s.box.x + s.box.w / 2 < q.box.x + q.box.w / 2 + 0.01 && s.box.y - s.box.h / 2 > q.box.y - q.box.h / 2 - 0.01 && s.box.y + s.box.h / 2 < q.box.y + q.box.h / 2 + 0.01 && kept(s, q))).slice(0, 60).sort((a, b) => a.start - b.start);
   }
 }
-
-/** What was found in small pictures, and what only larger ones show. */
-export const joinStrokes = (a: StrokeSlot[], b: StrokeSlot[]): StrokeSlot[] => {
-  const over = (p: StrokeSlot, q: StrokeSlot) => { const w = Math.min(p.box.x + p.box.w / 2, q.box.x + q.box.w / 2) - Math.max(p.box.x - p.box.w / 2, q.box.x - q.box.w / 2) + 0.01, h = Math.min(p.box.y + p.box.h / 2, q.box.y + q.box.h / 2) - Math.max(p.box.y - p.box.h / 2, q.box.y - q.box.h / 2) + 0.01; return p.start < q.end && q.start < p.end && w > 0 && h > 0 ? (w * h) / Math.min((p.box.w + 0.01) * (p.box.h + 0.01), (q.box.w + 0.01) * (q.box.h + 0.01)) : 0; };
-  // The same line in both: the one that shows more of it, but not one that is half letters.
-  const apart = (p: string, q: string) => Math.max(...[1, 3, 5].map((i) => Math.abs(parseInt(p.slice(i, i + 2), 16) - parseInt(q.slice(i, i + 2), 16))));
-  const out = [...a]; for (const q of b) { const i = out.findIndex((p) => over(p, q) > 0.5); if (i < 0) { out.push(q); continue; } const u = quality.get(out[i]) ?? 1, v = quality.get(q) ?? 1; if (apart(out[i].color, q.color) > 70 && Math.abs(u - v) > 0.15) { if (v > u) out[i] = q; } else if (q.box.w * q.box.h > out[i].box.w * out[i].box.h * 1.3) out[i] = q; }
-  return out.sort((p, q) => p.start - q.start).slice(0, 60);
-};
 
 /** The way the pen went: from where the line was seen first, always on to the nearest part that is not yet passed, straight ahead rather than back. */
 const pathOf = (c: Chain, full: number, w: number): [number, number][] => {

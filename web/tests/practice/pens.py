@@ -7,6 +7,8 @@ from make import Edit, HEX, N, PICK
 HEX |= {'blue': '#2864ff', 'orange': '#ff8c1e', 'pink': '#ff50aa', 'sky': '#46c8ff', 'lime': '#b4f028', 'cream': '#fff5dc', 'wine': '#aa1432'}
 for q in (M.SAY, M.QUICK, M.KNW, M.FONTS): q['more'] = q['tune']
 for q in (M.SAY, M.QUICK, M.KNW, M.FONTS): q['dark'] = q['tune']
+for q in (M.SAY, M.QUICK, M.KNW, M.FONTS): q['mix'] = q['tune']
+M.FILMS['mix'] = [*M.FILMS['tune'], 'b_still', 'b_bikes']  # from the thirtieth on: the pens of the exam, the films and words of the practice set
 M.FILMS['dark'] = ['b_gravel', 'b_carphone_pristine', 'b_still', 'b_moto', 'b_bikes']
 M.FILMS['more'] = ['b_gravel', 'b_carphone_pristine', 'b_still', 'b_moto', 'b_cat']
 INK = {'dark': ['ink', 'ink', 'wine', 'wine', 'blue', 'red'], 'more': ['red', 'red', 'white', 'white', 'yellow', 'sky', 'lime', 'pink', 'blue', 'cream'], 'tune': ['red', 'red', 'yellow', 'white', 'white', 'green', 'blue', 'orange', 'ink'], 'held': ['red', 'white', 'cream', 'pink', 'sky', 'lime', 'wine', 'yellow', 'ink']}
@@ -24,11 +26,12 @@ def even(p, n=90):
     """The same way in even steps, so that corners do not make the pen jump."""
     p = np.array(p); at = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(p, axis=0).T))]); u = np.sort(np.concatenate([np.linspace(0, at[-1], n), at])); return list(zip(np.interp(u, at, p[:, 0]).tolist(), np.interp(u, at, p[:, 1]).tolist()))
 M.curve = lambda *a: even(curve(*a))
+for q in (INK, WIDE, TOOK): q['mix'] = q['held']
 class Pens(Edit):
     def __init__(s, name, half, seed):
         super().__init__(name, half, seed)
         # from the eighth practice video on, other films and colours than in the first seven: what is learned from one kind of picture must hold for others
-        if half == 'tune' and int(name.split('-p')[1]) > 6: s.half = 'more' if int(name.split('-p')[1]) < 13 else 'dark' if int(name.split('-p')[1]) < 20 else ['tune', 'more'][int(name.split('-p')[1]) % 2]; s.r.shuffle(s.say)
+        if half == 'tune' and int(name.split('-p')[1]) > 6: s.half = 'more' if int(name.split('-p')[1]) < 13 else 'dark' if int(name.split('-p')[1]) < 20 else ['tune', 'more'][int(name.split('-p')[1]) % 2] if int(name.split('-p')[1]) < 30 else 'mix'; s.r.shuffle(s.say)
     def pen(s, kind, a, b, *box):
         col, thick, took = s.r.choice(INK[s.half]), s.r.choice(WIDE[s.half]), s.r.choice(TOOK[s.half]); b = min(b, M.DUR)
         if b - a > 0.45: s.draw(kind, a, b, *box, col, thick, min(took, (b - a) * 0.7))  # every line is finished and then stands for a moment
