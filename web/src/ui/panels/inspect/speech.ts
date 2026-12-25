@@ -8,6 +8,8 @@ import type { FromSpeech, LangState, Stretch, ToSpeech } from '../../../ai/speec
 import { appBase } from '../../player.ts';
 import { isApple } from '../../home/offline.ts';
 import { edit, get, player, settle } from '../../store.ts';
+import { endWork, showWork } from '../../work.tsx';
+import { langOf } from '../../../ai/speech/languages.ts';
 import { addCaps, capsOf } from './captions.ts';
 import { timelineOf } from './timing.ts';
 import { Whole } from './whole.ts';
@@ -17,7 +19,10 @@ export interface Job { id: number; lang: string; stage: 'fetch' | 'open' | 'hear
 interface S { langs: LangState[] | null; job: Job | null }
 
 let s: S = { langs: null, job: null };
-const subs = new Set<() => void>(), put = (p: Partial<S>) => { s = { ...s, ...p }; for (const f of subs) f(); };
+const subs = new Set<() => void>(), put = (p: Partial<S>) => {
+  s = { ...s, ...p }; for (const f of subs) f(); if (!('job' in p)) return; const j = s.job;
+  if (j) showWork({ id: 'speech', say: j.one ? 'Listening again' : `${langOf(j.lang).name} captions`, at: null, live: wholeNow, stop: stopSpeech, hide: true, note: 'You can go on editing.' }); else endWork('speech');
+};
 export const useSpeech = () => useSyncExternalStore((f) => { subs.add(f); return () => { subs.delete(f); }; }, () => s);
 export const speechState = () => s;
 

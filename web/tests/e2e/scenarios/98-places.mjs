@@ -1,22 +1,22 @@
-// The phone's editor: one row of tools that follows what is chosen and scrolls sideways, the blue Add piece, folded layers and Split at the playhead.
+// The phone's editor: one row of tools that follows what is chosen and scrolls sideways, the blue plus on the clips, folded layers and Split at the playhead.
 import { Skip, sleep } from '../lib.mjs';
-import { add, imp, load, project, put, text, tool, tools } from '../build.mjs';
+import { add, choose, imp, load, project, put, text, tool, tools } from '../build.mjs';
 /** Panels slide in: a tap waits until they stand. */
 const press = async (t, re, role) => { await t.ui.press(re, role); await sleep(450); await t.ev(() => Promise.all(document.getAnimations().filter((a) => a.effect.getComputedTiming().endTime < 1000).map((a) => a.finished)).then(() => 0)); };
 const lens = (t) => t.ev(() => epic.get().project.tracks.map((k) => [k.kind, k.clips.map((c) => +c.dur.toFixed(2))]));
 const main = async (t) => (await lens(t)).find((k) => k[0] === 'main')[1];
-const place = (t) => t.ev(() => { const r = document.querySelector('.dock-add').getBoundingClientRect(); return [r.x, r.y, r.width].map(Math.round).join(); });
+const place = (t) => t.ev(() => { const r = document.querySelector('.tl-plus').getBoundingClientRect(); return [r.x, r.y, r.width].map(Math.round).join(); });
 const at = (t, id) => t.ev((i) => { const r = epic.timeline.rect(i), b = document.querySelector('.tl').getBoundingClientRect(); return { x: b.x + r.x, y: b.y + r.y, w: r.w, h: r.h }; }, id);
 const full = async (t) => { const [a, m] = await imp(t, 'b_coffee.mp4', 'beat.wav'), p = project([a, m], 1080, 1920), c = put(p, a, { span: 4 }), s = put(p, m, { span: 4 }, 'audio'), x = text(p, 'Hello', { start: 0.5, dur: 2 }), f = add(p, 'fx', { effect: 'glow', start: 1, dur: 2 }); await load(t, p); await t.ev(() => epic.player.seek(1.5)); await sleep(700); return { p, c, s, x, f }; };
 const phones = (t) => { if (!t.d.touch) throw new Skip('phones only'); };
 export default {
   async tools(t) {
     phones(t); const { c, s, x, f } = await full(t), here = await place(t);
-    let n = await tools(t); t.check('the most used first while nothing is chosen', n.all.slice(0, 5).join() === 'Split,Captions,Filters,Adjust,Format', n.all); t.check('the next sign is cut by Add, so the row shows that it scrolls', n.half.length === 1, n); t.check('every tool is there once', new Set(n.all).size === n.all.length, n.all);
+    let n = await tools(t); t.check('the most used first while nothing is chosen', n.all.slice(0, 5).join() === 'Split,Captions,Filters,Adjust,Format', n.all); t.check('the next sign is half in sight, so the row shows that it scrolls', n.half.length === 1, n); t.check('every tool is there once', new Set(n.all).size === n.all.length, n.all);
     for (const [k, id, want] of [['clip without sound', c.id, 'Split,Speed,Delete,Filters,Animate'], ['text', x.id, 'Edit text,Animate,Delete,Split,Duplicate'], ['sound', s.id, 'Volume,Speed,Delete,Split,Duplicate'], ['effect', f.id, 'Effect,Filter,Delete,Adjust,Mask']]) {
-      await t.ev((i) => epic.set({ sel: [i] }), id); await sleep(400); n = await tools(t); t.check(`the row follows a ${k}`, n.all.slice(0, 5).join() === want, n.all); t.check(`the row of a ${k} shows that it scrolls`, (n.half.length === 1 && n.half[0] !== 'Delete') || n.all.length === n.row.length, n); t.check(`Delete of a ${k} is whole`, n.row.includes('Delete'), n.row); t.check(`every tool of a ${k} is there once`, new Set(n.all).size === n.all.length, n.all); t.check('Add stays where it is', (await place(t)) === here);
+      await t.ev((i) => epic.set({ sel: [i] }), id); await sleep(400); n = await tools(t); t.check(`the row follows a ${k}`, n.all.slice(0, 5).join() === want, n.all); t.check(`the row of a ${k} shows that it scrolls`, (n.half.length === 1 && n.half[0] !== 'Delete') || n.all.length === n.row.length, n); t.check(`Delete of a ${k} is whole`, n.row.includes('Delete'), n.row); t.check(`every tool of a ${k} is there once`, new Set(n.all).size === n.all.length, n.all); t.check('the plus stays where it is', (await place(t)) === here);
 const out = await t.ev(() => [...document.querySelectorAll('.dock-row button')].filter((e) => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().width < 44).map((e) => e.innerText)); t.check('every name has room', !out.length, out);
-      const end = await t.ev(async () => { const r = document.querySelector('.dock-row'); r.scrollLeft = 1e5; await new Promise((f) => setTimeout(f, 100)); const e = r.lastElementChild.getBoundingClientRect(), q = document.querySelector('.dock-add').getBoundingClientRect(); return [e.right, q.left + 9]; }); t.check('the last sign comes out from under Add', end[0] <= end[1] + 1, end);
+      const end = await t.ev(async () => { const r = document.querySelector('.dock-row'); r.scrollLeft = 1e5; await new Promise((f) => setTimeout(f, 100)); const e = r.lastElementChild.getBoundingClientRect(), q = document.querySelector('.dock-row').getBoundingClientRect(); return [e.right, q.right]; }); t.check('the last sign comes into sight whole', end[0] <= end[1] + 1, end);
     }
   },
   /** A clip larger than the picture: its handles stay clear of the way back and of Export. */
@@ -47,8 +47,9 @@ const out = await t.ev(() => [...document.querySelectorAll('.dock-row button')].
     phones(t); await full(t); const muted = () => t.ev(() => epic.get().project.tracks.find((k) => k.kind === 'main').muted);
     await tool(t, 'Mute clips'); await sleep(300); t.check('Mute clips takes the sound off the main clips', await muted()); await press(t, /^undo/i); t.check('undo gives it back', !(await muted()));
     await tool(t, 'Hide, lock'); await sleep(500); await t.ui.press(/^Lock main video track/); t.check('a track can be locked', await t.ev(() => epic.get().project.tracks.find((k) => k.kind === 'main').locked)); await t.ui.press(/^Unlock main video track/); await t.ev(() => epic.set({ sheet: null })); await sleep(300);
-    await press(t, /^Add$/); const n = await t.ev(() => [...document.querySelectorAll('.add-sheet button')].map((b) => b.innerText.trim())); t.check('Add offers all there is to put in', ['Video or photo', 'Sound', 'Text', 'Your voice', 'Effect', 'Sticker', 'Picture on top', 'Template'].every((w) => n.includes(w)), n);
-    await press(t, /^Close$/); t.check('the same piece closes it', !(await t.ev(() => !!document.querySelector('.add-sheet'))));
-    for (const [name, id] of [['Text', 'text'], ['Sound', 'audio'], ['Effect', 'effects'], ['Sticker', 'stickers']]) { await press(t, /^Add$/); await press(t, new RegExp(`^${name}$`), '.add-sheet button'); t.check(`${name} opens its panel`, (await t.ev(() => epic.get().sheet)) === id); await t.ev(() => epic.set({ sheet: null })); await sleep(350); }
+    // The plus on the clips opens the page for choosing: what is on this device already, and the phone's own chooser. The strip shows what is chosen, in order.
+    const before = (await main(t)).length; await choose(t, () => press(t, /^Add clips$/), ['astro.png', 'code.mp4'], false); const q = await t.ev(() => ({ strip: document.querySelectorAll('.pk-strip button').length, ticks: [...document.querySelectorAll('.pk-tile.on .pk-tick')].map((b) => b.innerText).sort().join(), all: document.querySelectorAll('.pk-tile').length, fits: document.querySelector('.pk').scrollWidth <= innerWidth })); t.check('what is chosen stands in the strip and is numbered', q.strip === 2 && q.ticks === '1,2' && q.all >= 4 && q.fits, q);
+    await press(t, /^Videos$/, 'tab'); t.check('Videos shows no photos', await t.ev(() => ![...document.querySelectorAll('.pk-tile')].some((b) => /^astro/.test(b.getAttribute('aria-label') ?? '')))); await t.ev(() => document.querySelector('.pk-strip button').click()); await sleep(200); t.check('a tap in the strip takes one out', (await t.ev(() => document.querySelectorAll('.pk-strip button').length)) === 1);
+    await press(t, /^Add$/); await sleep(600); t.check('Add puts it on the timeline', (await main(t)).length === before + 2 || (await main(t)).length === before + 1, await main(t)); t.check('and the page is gone', !(await t.ev(() => !!document.querySelector('.pk'))));
   },
 };

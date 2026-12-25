@@ -1,5 +1,5 @@
 // Faults found by going through everything that came in on 24 December as a beginner would, so that they stay away.
-import { imp, load, project, put } from '../build.mjs';
+import { choose, imp, load, project, put } from '../build.mjs';
 import path from 'node:path';
 import { MEDIA, skip, sleep } from '../lib.mjs';
 const phone = (t) => t.d.w <= 860;
@@ -57,7 +57,7 @@ export default {
   },
   /** After choosing the first videos a phone showed the tools of one clip, and Audio, Text and Captions were out of sight. */
   allToolsAfterImport: Object.assign(async (t) => {
-    if (!phone(t)) skip('phones only'); await t.page.waitForFunction(() => /Choose clips/.test(document.body.textContent)); await sleep(500); const [c] = await Promise.all([t.page.waitForFileChooser({ timeout: 20000 }), t.ui.press(/^choose clips$/i)]); await c.accept([path.join(MEDIA, 'code.mp4')]);
+    if (!phone(t)) skip('phones only'); await t.page.waitForFunction(() => /Choose clips/.test(document.body.textContent)); await sleep(500); await choose(t, () => t.ui.press(/^choose clips$/i), ['code.mp4']);
     await t.page.waitForFunction(() => epic.get().view === 'editor' && epic.get().project.tracks[0].clips.length && !epic.get().importing.length, { timeout: 60000 }); await sleep(700); for (const re of [/^audio$/i, /^text$/i, /^effects$/i, /^captions$/i]) t.check(`${re.source} is there`, !!(await t.ui.box(re))); t.check('no clip is chosen', (await t.ev(() => epic.get().sel.length)) === 0);
   }, { open: { editor: false } }),
   /** A caption without a word showed its four handles in one heap, and at a cut the handles of the first clip lay over the picture of the second. */

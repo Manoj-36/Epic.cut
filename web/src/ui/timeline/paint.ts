@@ -45,10 +45,12 @@ export const icon = (c: Ctx, name: string, x: number, y: number, s: number, colo
   q.stroke(p);
 });
 /** Rounds the corners of something already drawn by covering them with the colour behind it. */
-const corners = (p: Paint, x: number, y: number, w: number, h: number, r: number, bg: string) => {
+/** At which ends a clip meets a trim handle beside it. There it is square, so that both are one piece without a gap. */
+export interface Ends { l?: boolean; r?: boolean }
+const corners = (p: Paint, x: number, y: number, w: number, h: number, r: number, bg: string, join: Ends = {}) => {
   const d = p.dpr, l = Math.round(x * d) / d, t = Math.round(y * d) / d, z = Math.round((x + w) * d) / d, b = Math.round((y + h) * d) / d;
   const at = (n: number, X: number, Y: number) => { if (X > p.x0 - r && X < p.x1) sprite(p.c, `corner${n}${bg}${r}`, X, Y, r, (q) => { q.fillStyle = bg; q.beginPath(); q.rect(0, 0, r, r); q.arc(n & 1 ? 0 : r, n & 2 ? 0 : r, r, 0, 7); q.fill('evenodd'); }); };
-  at(0, l, t); at(1, z - r, t); at(2, l, b - r); at(3, z - r, b - r);
+  if (!join.l) { at(0, l, t); at(2, l, b - r); } if (!join.r) { at(1, z - r, t); at(3, z - r, b - r); }
 };
 
 const widths = new Map<string, number>();
@@ -144,19 +146,19 @@ const groupColor = (g: string) => { let v = marks.get(g); if (!v) { if (marks.si
 const FILL: Record<string, string> = { text: C.text, sticker: C.sticker, fx: C.fx, audio: C.audio, video: C.media, image: C.media };
 
 /** One clip. `x`,`w` may lie far outside the canvas; only the part in range is drawn. `behind` is the plain colour it lies on, if it lies on one. */
-export const clip = (p: Paint, k: Clip, x: number, y: number, w: number, h: number, o: { piece?: boolean; sel?: boolean; off?: boolean; locked?: boolean; bare?: boolean; behind?: string; keys?: { t: number }[] } = {}) => {
-  const { c } = p;
+export const clip = (p: Paint, k: Clip, x: number, y: number, w: number, h: number, o: { piece?: boolean; sel?: boolean; off?: boolean; locked?: boolean; bare?: boolean; behind?: string; keys?: { t: number }[]; join?: Ends } = {}) => {
+  const { c } = p, join = p.phone ? o.join ?? {} : {};
   const gap = w > 4 ? 1 : 0; x += gap / 2; w -= gap;
   if (x > p.x1 || x + w < p.x0) return;
   // A clip can be hundreds of thousands of pixels wide; keep path coordinates near the view.
-  const L = Math.max(x, p.x0 - 20), R = Math.min(x + w, p.x1 + 20), rad = p.phone ? 7 : 6;
+  const L = Math.max(x, p.x0 - 20), R = Math.min(x + w, p.x1 + 20), rad = p.phone ? 7 : 6, round = (r: number) => { const q = Math.min(r, (R - L) / 2, h / 2), a = join.l ? 0 : q, b = join.r ? 0 : q; return [a, b, b, a]; };
   c.globalAlpha = o.off || k.off ? 0.38 : 1;
   const piece = !!o.piece && (k.kind === 'video' || k.kind === 'image'); // lies over the clips: a named piece with its picture at the left
   c.fillStyle = piece ? C.over : FILL[k.kind];
   if (w < 5) { c.fillRect(L, y, Math.max(1, R - L), h); c.globalAlpha = 1; if (o.sel) { c.fillStyle = C.hot; c.fillRect(L, y, Math.max(1, R - L), 2); } return; }
   const picture = !piece && (k.kind === 'video' || k.kind === 'image'), d = p.dpr, X0 = Math.round(L * d) / d, X1 = Math.round(R * d) / d;
   const cover = picture && !!o.behind; // round corners by covering them, where the colour behind is known
-  if (cover) c.fillRect(X0, y, X1 - X0, h); else { box(c, X0, y, X1 - X0, h, rad); c.fill(); }
+  if (cover) c.fillRect(X0, y, X1 - X0, h); else { c.beginPath(); c.roundRect(X0, y, X1 - X0, h, round(rad)); c.fill(); }
   c.save(); if (cover || !picture) { c.beginPath(); c.rect(X0, y, X1 - X0, h); } c.clip(); // a plain box on whole pixels: the cheapest kind of clipping
   const snd = k.assetId ? p.sound[k.assetId] : undefined;
   const lip = o.sel && !p.phone ? 9 : 0; // the trim handles sit inside the clip on the desktop
@@ -238,9 +240,9 @@ export const clip = (p: Paint, k: Clip, x: number, y: number, w: number, h: numb
   if (k.group && !o.bare) { c.fillStyle = groupColor(k.group); c.fillRect(L, y, R - L, 3); }
   c.restore();
   c.globalAlpha = 1;
-  if (cover) corners(p, X0, y, X1 - X0, h, rad, o.behind!);
+  if (cover) corners(p, X0, y, X1 - X0, h, rad, o.behind!, join);
   if (k.off && w > 26) icon(c, 'eyeOff', Math.max(L, x) + (R - L) / 2 - 9, y + h / 2 - 9, 18, '#fff', 2);
-  if (o.sel) { c.strokeStyle = C.hot; c.lineWidth = 2; box(c, L + 0.5, y + 0.5, R - L - 1, h - 1, rad); c.stroke(); }
+  if (o.sel) { c.strokeStyle = C.hot; c.lineWidth = 2; c.beginPath(); c.roundRect(L + 0.5, y + 1, R - L - 1, h - 2, round(rad)); c.stroke(); }
 };
 
 /** Where a key stands on a clip that starts at `x`: the ones at its very ends move in a little, so that they can be seen and touched. */
@@ -251,7 +253,7 @@ export const handles = (p: Paint, x: number, y: number, w: number, h: number, ac
   const { c } = p, s = p.phone ? 15 : 9;
   for (const e of ['l', 'r'] as const) {
     if (only && e !== only) continue;
-    const hx = p.phone ? (e === 'l' ? x - s + 1 : x + w - 1) : e === 'l' ? x : x + w - s;
+    const hx = p.phone ? (e === 'l' ? x - s + 2 : x + w - 2) : e === 'l' ? x : x + w - s;
     if (hx > p.x1 || hx + s < p.x0) continue;
     c.fillStyle = active === e ? '#63a0ff' : C.hot;
     c.beginPath(); c.roundRect(hx, y, s, h, e === 'l' ? [7, 0, 0, 7] : [0, 7, 7, 0]); c.fill();

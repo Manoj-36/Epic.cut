@@ -25,6 +25,10 @@ export const line = (r: { grid: Grid; sure: number }, t: number) => pack(r.grid,
 export const opened = (l: Outline, rect: Rect, n: number): Grid => spread({ rect: l.rect, w: l.w, h: l.h, cells: unpackCells(l.bytes, l.w, l.h) }, rect, n);
 const blend = (a: Grid, b: Grid, u: number): Grid => ({ ...a, v: a.v.map((v, i) => v + (b.v[i] - v) * u) });
 
+/** All that following needs to go on from one picture: plain numbers, so that they can be stored and handed to another worker. */
+export interface Rest { i: number; last: Look; ease: number; drift: [number, number]; long: number; turn: number; things: { marked: Memory[]; past: Memory[] }[] }
+const own = (m: Memory): Memory => ({ ...m, tokens: m.tokens.slice(), pos: m.pos.slice(), pointer: m.pointer.slice() }); // never a window onto the model's whole memory
+
 /** A picture that was marked, and what later pictures need to know of it. */
 export interface Marked extends Look { minds: Memory[]; learn: () => Promise<Memory[]> } // minds: empty until learnt, which takes a while and is only needed for following
 const most = (a: Float32Array[]) => { const m = Float32Array.from(a[0]); for (const b of a.slice(1)) for (let i = 0; i < m.length; i++) if (b[i] > m[i]) m[i] = b[i]; return m; };
@@ -139,6 +143,8 @@ export class Cutter {
 
   /** Makes a mark the thing to follow. `fresh`: nothing from before counts. */
   begin(m: Marked, fresh: boolean) { const old = fresh ? [] : this.things; this.things = m.minds.map((x, i) => { const t = new Thing(); t.marked = [...(old[i]?.marked ?? []), x].slice(-3); return t; }); }
+  /** Goes on from where another worker stopped. */
+  resume(r: Rest) { this.long = r.long; this.turn = r.turn; this.things = r.things.map((q) => Object.assign(new Thing(), { marked: q.marked, past: q.past })); }
   /** The last look was at something else: it is not kept in mind. */
   unlearn() { for (const t of this.things) t.past.pop(); }
   /** Looks for the thing in one more picture. `part`: only a part of the picture is there. */
@@ -170,8 +176,8 @@ export class Cutter {
    * Follows through pictures that come one after the other in either direction. The first has been marked. `step()` says
    * how far the next look may be. Every picture's outline goes to `put`.
    */
-  async run(views: AsyncIterable<View>, last: Look, t: number[], end: number, step: () => number, put: (i: number, l: Line) => void, tick: () => void, fix?: (v: View, now: Look) => Promise<Look | null>, stops: number[] = []) {
-    this.place = last.crop; let from = -1, wait: View[] = [], ease = 1, drift: [number, number] = [0, 0];
+  async run(views: AsyncIterable<View>, last: Look, t: number[], end: number, step: () => number, put: (i: number, l: Line) => void, tick: () => void, fix?: (v: View, now: Look) => Promise<Look | null>, stops: number[] = [], held?: (r: () => Rest) => void, back?: Rest) {
+    this.place = last.crop; let from = -1, wait: View[] = [], ease = back?.ease ?? 1, drift: [number, number] = back?.drift ?? [0, 0];
     const timed = async (v: View, before: Look, crop: Rect, part = false) => { const a = performance.now(), r = await this.next(v, before, crop, part); this.looks++; this.spent += performance.now() - a; return r; };
     for await (const v of views) {
       if (from < 0) { from = v.i; put(v.i, pack(last.grid, t[v.i], last.sure)); tick(); continue; }
@@ -185,7 +191,8 @@ export class Cutter {
       // Calm stretches need fewer looks, quick ones more.
       ease = like > 0.93 ? Math.min(2, ease * 1.2) : like < 0.84 ? Math.max(0.5, ease * 0.6) : ease + (1 - ease) * 0.3;
       const e = now.seen ? boundsOf(now.grid) : null; drift = b && e ? [(e[0] + e[2] - b[0] - b[2]) / 2 / far, (e[1] + e[3] - b[1] - b[3]) / 2 / far] : [0, 0]; // it will likely go on like that
-      put(v.i, pack(now.grid, t[v.i], now.seen ? now.sure : -1)); last = now; this.place = now.crop; from = v.i; wait = []; tick();
+      put(v.i, pack(now.grid, t[v.i], now.seen ? now.sure : -1)); last = now; this.place = now.crop; from = v.i; close.free(); for (const w of wait) w.free(); wait = []; tick();
+      const i = v.i; held?.(() => ({ i, last: now, ease, drift, long: this.long, turn: this.turn, things: this.things.map((q) => ({ marked: q.marked.map(own), past: q.past.map(own) })) }));
     }
   }
   /** Outlines for the pictures between two looks: both are carried to each picture, and where they differ the nearer and better fitting one counts more. */

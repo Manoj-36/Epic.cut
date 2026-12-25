@@ -17,22 +17,24 @@ import { First, Hero, Logo } from './Hero.tsx';
 import { type Item, Menu } from './Menu.tsx';
 import { applyUpdate, install, installed, isApple, startOffline, useInstall, useOfflineReady, useUpdate } from './offline.ts';
 import { Projects, bringBackup } from './Projects.tsx';
-import { MEDIA, createProject, freeSpace, openBackup, openSample, pickFiles, sizeText, useShelf } from './storage.ts';
+import { openPick } from '../media/pick.ts';
+import { createProject, freeSpace, getShelf, openBackup, openSample, sizeText, useShelf } from './storage.ts';
 
 void startOffline();
 void takeShared(); comeBack();
 
 /** Tools that begin with a video or a picture. Each opens right at its settings, with the project in the shape of the file. */
-const begin = async (accept: string, then: () => void) => { const [f] = await pickFiles(accept, false); if (!f) return; await createProject('auto', [f]); if (get().project.tracks.some((t) => t.clips.length)) then(); };
+const none = () => !getShelf().cards.some((c) => !c.deleted);
+const begin = (accept: string, name: string, then: () => void) => openPick({ title: name, go: 'Next', one: true, ratio: 'auto', photos: accept === PICTURE, sounds: accept === SPOKEN, then: () => { if (get().project.tracks.some((t) => t.clips.length)) then(); } }, none());
 const VIDEO = 'video/*,.mp4,.mov,.webm,.mkv,.m4v', PICTURE = `${VIDEO},image/*`, SPOKEN = `${VIDEO},audio/*,.m4a`;
 const sheet = (id: string) => () => set({ panel: id, sheet: id });
 const clip = (id: string) => () => { select(get().project.tracks.flatMap((t) => t.clips)[0]?.id ?? null); openTab(id); };
 const TOOLS: [icon: string, name: string, run: () => void][] = [
-  ['cutout', 'Remove background', () => void begin(PICTURE, clip('cutout'))], ['effects', 'Effects', () => void begin(PICTURE, sheet('effects'))], ['filters', 'Filters', () => void begin(PICTURE, sheet('filters'))],
-  ['text', 'Text', () => void begin(PICTURE, () => set({ sheet: 'text', panel: 'text', texts: false }))], ['adjust', 'Adjust colours', () => void begin(PICTURE, sheet('adjust'))], ['speed', 'Speed', () => void begin(VIDEO, clip('speed'))],
-  ['follow', 'Follow something', () => void begin(VIDEO, clip('track'))], ['space', '3D space', () => void begin(VIDEO, openSpace)],
+  ['cutout', 'Remove background', () => begin(PICTURE, 'Remove background', clip('cutout'))], ['effects', 'Effects', () => begin(PICTURE, 'Effects', sheet('effects'))], ['filters', 'Filters', () => begin(PICTURE, 'Filters', sheet('filters'))],
+  ['text', 'Text', () => begin(PICTURE, 'Text', () => set({ sheet: 'text', panel: 'text', texts: false }))], ['adjust', 'Adjust colours', () => begin(PICTURE, 'Adjust colours', sheet('adjust'))], ['speed', 'Speed', () => begin(VIDEO, 'Speed', clip('speed'))],
+  ['follow', 'Follow something', () => begin(VIDEO, 'Follow something', clip('track'))], ['space', '3D space', () => begin(VIDEO, '3D space', openSpace)],
 ];
-const WAYS: [icon: string, name: string, run: () => void][] = [['copy', 'Copy the edit of a reel', openCopy], ['captions', 'Add captions', () => void begin(SPOKEN, sheet('captions'))], ['mic', 'Edit a podcast', openPodcast]];
+const WAYS: [icon: string, name: string, run: () => void][] = [['copy', 'Copy the edit of a reel', openCopy], ['captions', 'Add captions', () => begin(SPOKEN, 'Add captions', sheet('captions'))], ['mic', 'Edit a podcast', openPodcast]];
 const SIZES = [{ id: 'auto', w: 1080, h: 1080, hint: 'Same as clip' }, ...RATIOS];
 
 /** Every other way to begin: with one tool, or with a shape. */
@@ -66,7 +68,7 @@ export const Home = () => {
   const ready = useShelf((s) => s.ready), mode = useShelf((s) => s.mode), usage = useShelf((s) => s.usage), opening = useShelf((s) => s.opening), all = useShelf((s) => s.cards), importing = useStore((s) => s.importing.length);
   const canInstall = useInstall(), offline = useOfflineReady(), update = useUpdate(), phone = usePhone();
   const cards = all.filter((c) => !c.deleted), busy = !!opening || importing > 0, go = (p: Page) => { page = p; setAt(p); };
-  const start = async (ratio = 'auto') => { const f = await pickFiles(MEDIA); if (f.length) await createProject(ratio, f); };
+  const start = (ratio = 'auto') => openPick({ title: 'New video', go: 'Start', ratio }, none());
   const demo = async () => { setSample(0); try { await openSample(setSample); } catch (e) { toast(`The sample could not be made here. ${(e as Error).message}`, { bad: true }); } setSample(-1); };
   const drop = (e: React.DragEvent) => { e.preventDefault(); setOver(false); const f = [...e.dataTransfer.files]; if (f.length === 1 && f[0].name.endsWith('.epiccut')) void openBackup(f[0]); else if (f.length) void createProject('auto', f); };
   const more: Item[] = [
@@ -84,18 +86,18 @@ export const Home = () => {
   </>;
   return (
     <div className="home" onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOver(false); }} onDrop={drop}>
-      {at === 'projects' ? <Projects back={() => go('home')} start={() => void start()} busy={busy} notes={notes} /> : (
+      {at === 'projects' ? <Projects back={() => go('home')} start={() => start()} busy={busy} notes={notes} /> : (
         <main className="front">
-          {cards.length ? <Hero cards={cards} busy={busy} top={top} /> : ready ? <First busy={busy} sample={sample} start={() => void start()} demo={() => void demo()} top={top} phone={phone} /> : <section className="hero">{top}</section>}
+          {cards.length ? <Hero cards={cards} busy={busy} top={top} /> : ready ? <First busy={busy} sample={sample} start={() => start()} demo={() => void demo()} top={top} phone={phone} /> : <section className="hero">{top}</section>}
           <div className="front-side">
             {notes}
             <div className="front-ask"><h2>What are you making?</h2><button type="button" onClick={() => setTools(true)}>All tools</button></div>
-            <nav className="ways" aria-label="What are you making?">{([['media', 'Edit clips', () => void start()], ...WAYS] as typeof WAYS).map(([icon, name, run]) => <button type="button" key={name} disabled={busy} onClick={run}><span>{name}</span><Icon n={icon} s={24} /></button>)}</nav>
-            <footer className="front-foot"><button type="button" onClick={() => go('projects')}>Projects</button><button type="button" className="piece" disabled={busy} aria-label="New video" title="New video" onClick={() => void start()}><Icon n="plus" s={30} /></button><button type="button" onClick={() => openMaker()}>Templates</button></footer>
+            <nav className="ways" aria-label="What are you making?">{([['media', 'Edit clips', () => start()], ...WAYS] as typeof WAYS).map(([icon, name, run]) => <button type="button" key={name} disabled={busy} onClick={run}><span>{name}</span><Icon n={icon} s={24} /></button>)}</nav>
+            <footer className="front-foot"><button type="button" onClick={() => go('projects')}>Projects</button><button type="button" className="piece" disabled={busy} aria-label="New video" title="New video" onClick={() => start()}><Icon n="plus" s={30} /></button><button type="button" onClick={() => openMaker()}>Templates</button></footer>
           </div>
         </main>)}
       {over && <div className="drop-here" aria-hidden="true">Let go to start with these files</div>}
-      {tools && <Tools close={() => setTools(false)} start={(r) => void start(r)} busy={busy} />}
+      {tools && <Tools close={() => setTools(false)} start={(r) => start(r)} busy={busy} />}
       <MakerDialog />
       {about && <About close={() => setAbout(false)} />}
     </div>

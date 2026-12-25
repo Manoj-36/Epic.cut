@@ -17,8 +17,6 @@ import './cut.css';
 const TOOLS: { id: Tool; name: string; icon: string }[] = [{ id: 'keep', name: 'Keep', icon: 'plus' }, { id: 'drop', name: 'Remove', icon: 'minus' }, { id: 'frame', name: 'Frame', icon: 'crop' }];
 const GROUNDS: { id: Ground; name: string }[] = [{ id: 'dim', name: 'Darken the rest' }, { id: 'check', name: 'Show on a checker' }, { id: 'black', name: 'Show on black' }, { id: 'white', name: 'Show on white' }];
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`, on = (c: Clip, t: number) => clock(Math.max(0, t - c.in));
-/** Said while the big first download runs. */
-const First = () => { const on = useCut((q) => q.fetch !== null); return on ? <Hint>Only the first time: about 40 MB. It stays on this device.</Hint> : null; };
 const quick = () => { stopCut(); once((q) => { q.cutout = true; delete q.matte; delete q.cutMarks; }, (q) => q.kind === 'video' || q.kind === 'image'); };
 const Quick = () => <div className="ct-quick"><Btn small kind="ghost" onClick={quick}>Quick, people only</Btn><small>At once, but rougher around hands and hair.</small></div>;
 
@@ -57,7 +55,6 @@ const Way = ({ c }: { c: Clip }) => {
   const { guess, pts, seen } = useCut((q) => q), ready = !!pts.marks.length && !!seen, none = guess === 'none';
   return (
     <div className="ct-pick">
-      <First />
       <div className="ct-way">
         <button type="button" disabled={!ready} onClick={() => void run(c)}><Icon n="wand" s={24} /><b>Auto</b><small>{ready ? 'Cut out what is lit up now' : none ? 'Nothing stands out here' : 'Looking for the main person or thing'}</small></button>
         <button type="button" onClick={() => say({ way: false })}><Icon n="cutout" s={24} /><b>Custom</b><small>Tap what to keep, and what not</small></button>
@@ -73,7 +70,6 @@ const Pick = ({ c }: { c: Clip }) => {
   const here = numbered(hereOf(c)).length, n = pts.marks.reduce((k, m) => k + numbered(m).length, 0), p = plan(c), none = !marksIn(c, pts.marks).length, left = guessOf(c, p.part ? p.from! : undefined);
   return (
     <div className="ct-pick">
-      <First />
       <div className="ct-tools"><div role="radiogroup" aria-label="What a tap does">{TOOLS.map((t) => <button type="button" key={t.id} role="radio" aria-checked={tool === t.id} className={`${t.id}${tool === t.id ? ' on' : ''}`} onClick={() => say({ tool: t.id, sel: null })}><Icon n={t.icon} s={18} />{t.name}</button>)}</div>
         <Btn icon="undo" title="Undo the last point" disabled={!pts.past.length} onClick={() => stepPoints(c, undoPoints(pts))} /><Btn icon="redo" title="Redo the point" disabled={!pts.future.length} onClick={() => stepPoints(c, redoPoints(pts))} /></div>
       {!isStill(c) && <Strip c={c} />}

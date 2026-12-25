@@ -1,0 +1,55 @@
+// The page for choosing clips, the same for a new video and for adding to one: pictures of everything at hand, a tick on
+// each, what is chosen in a strip below, and one button that takes it.
+import { useEffect, useRef, useState } from 'react';
+import { fmtTime } from '../../core/model.ts';
+import { Btn } from '../kit.tsx';
+import { Icon } from '../icons.tsx';
+import { useSwipe } from '../swipe.ts';
+import { Turning } from '../work.tsx';
+import { type Item, bringIn, closePick, finish, itemsOf, picOf, takeFiles, toggle, usePick, wantPic } from './pick.ts';
+import './pick.css';
+
+const TABS = [['all', 'All'], ['video', 'Videos'], ['image', 'Photos']] as const;
+type Tab = (typeof TABS)[number][0];
+const plain = (n: string) => n.replace(/\.\w{2,4}$/, '');
+
+const Tile = ({ x, n, one }: { x: Item; n: number; one: boolean }) => {
+  const e = useRef<HTMLButtonElement>(null), p = picOf(x.a.id);
+  useEffect(() => { if (p !== null) return; const o = new IntersectionObserver((l) => { if (l.some((q) => q.isIntersecting)) { wantPic(x); o.disconnect(); } }, { rootMargin: '200px' }); o.observe(e.current!); return () => o.disconnect(); }, [x.a.id, p]); // eslint-disable-line
+  return (
+    <button type="button" ref={e} className={`pk-tile${n ? ' on' : ''}`} aria-pressed={!!n} aria-label={`${plain(x.a.name)}${x.a.kind === 'video' ? `, ${fmtTime(x.a.duration)}` : ''}`} onClick={() => toggle(x.a.id)}>
+      {p ? <img src={p} alt="" draggable={false} /> : <Icon n={x.a.kind === 'audio' ? 'audio' : 'media'} s={24} />}
+      <i className="pk-tick">{n ? (one ? <Icon n="check" s={15} /> : n) : null}</i>{x.a.kind !== 'image' && <b>{fmtTime(x.a.duration)}</b>}
+    </button>
+  );
+};
+
+export const PickPage = () => {
+  const s = usePick(), [tab, setTab] = useState<Tab>('all'), box = useRef<HTMLDivElement>(null), wall = useRef<HTMLDivElement>(null), strip = useRef<HTMLDivElement>(null), n = s.picked.length, tabs = TABS.filter((t) => t[0] !== 'image' || s.ask?.photos !== false);
+  const to = (w: 1 | -1) => tabs[tabs.findIndex((t) => t[0] === tab) + w]?.[0], open = !!s.ask;
+  useEffect(() => { if (!open) return; setTab('all'); const was = document.activeElement as HTMLElement | null; box.current?.focus({ preventScroll: true }); const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); closePick(); } }; addEventListener('keydown', k, true); return () => { removeEventListener('keydown', k, true); was?.focus?.({ preventScroll: true }); }; }, [open]);
+  useEffect(() => { const e = strip.current; if (e) e.scrollTo({ left: e.scrollWidth, behavior: 'smooth' }); }, [n]);
+  if (!s.ask) return null;
+  const all = itemsOf(s), list = all.filter((x) => tab === 'all' || x.a.kind === tab), chosen = s.picked.map((id) => all.find((x) => x.a.id === id)).filter((x): x is Item => !!x), time = chosen.reduce((t, x) => t + (x.a.kind === 'image' ? 3 : x.a.duration), 0);
+  return (
+    <div className="pk-back" onPointerDown={(e) => { if (e.target === e.currentTarget) closePick(); }} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); void takeFiles([...e.dataTransfer.files]); }}>
+      <div className="pk" role="dialog" aria-modal="true" aria-labelledby="pk-h" tabIndex={-1} ref={box}>
+        <header><Btn icon="close" title="Close" onClick={closePick} /><h2 id="pk-h">{s.ask.title}</h2><i /></header>
+        <div className="pk-tabs" role="tablist">{tabs.map(([id, name]) => <button type="button" key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>{name}</button>)}</div>
+        <Wall box={wall} to={to} set={setTab}>
+          <button type="button" className="pk-tile pk-more" onClick={() => void bringIn()}><span className="pk-plus"><Icon n="plus" s={26} /></span><span>{matchMedia('(pointer: coarse)').matches ? 'From your phone' : 'From this computer'}</span></button>
+          {s.waiting > 0 && Array.from({ length: Math.min(6, s.waiting) }, (_, i) => <div key={`w${i}`} className="pk-tile pk-wait"><Turning at={0} s={40} /></div>)}
+          {list.map((x) => <Tile key={x.a.id} x={x} n={s.picked.indexOf(x.a.id) + 1} one={!!s.ask!.one} />)}
+        </Wall>
+        <footer className={n ? 'has' : ''}>
+          {n > 0 && <div className="pk-strip" ref={strip}>{chosen.map((x) => <button type="button" key={x.a.id} aria-label={`Take out ${plain(x.a.name)}`} onClick={() => toggle(x.a.id)}>{picOf(x.a.id) ? <img src={picOf(x.a.id)!} alt="" /> : <Icon n={x.a.kind === 'audio' ? 'audio' : 'media'} s={20} />}{x.a.kind !== 'image' && <b>{fmtTime(x.a.duration)}</b>}<i><Icon n="close" s={12} /></i></button>)}</div>}
+          <div className="pk-go"><span>{n ? `${n} ${n === 1 ? 'clip' : 'clips'}, ${fmtTime(time)}` : 'Tap what you want, in the order you want it.'}</span><button type="button" className="go" disabled={!n || s.busy || s.waiting > 0} onClick={() => void finish()}>{s.ask.go}</button></div>
+        </footer>
+      </div>
+    </div>
+  );
+};
+const Wall = ({ box, to, set, children }: { box: React.RefObject<HTMLDivElement | null>; to: (w: 1 | -1) => Tab | undefined; set: (t: Tab) => void; children: React.ReactNode }) => {
+  useSwipe(box, (w) => !!to(w), (w) => { const t = to(w); if (t) set(t); });
+  return <div className="pk-scroll"><div className="pk-wall" ref={box}>{children}</div></div>;
+};

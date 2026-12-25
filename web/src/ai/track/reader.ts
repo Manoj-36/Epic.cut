@@ -93,12 +93,17 @@ export class Reader {
 }
 
 /** One picture that is open: any part of it can be read, at any size, straight from the video's own pixels. */
-export interface View { i: number; grab: (rect: readonly number[], n: number) => Uint8ClampedArray; copy: () => Promise<ImageBitmap>; keep: (rect: readonly number[], n: number) => View } // copy: all of it, upright. keep: one part of it that stays readable after the picture has gone
+export interface View { i: number; grab: (rect: readonly number[], n: number) => Uint8ClampedArray; copy: () => Promise<ImageBitmap>; keep: (rect: readonly number[], n: number) => View; free: () => void } // free: a kept part is not needed any more. copy: all of it, upright. keep: one part of it that stays readable after the picture has gone
 /** All pictures of a stretch one after the other, without a copy of the whole. For the cut-out, which looks closely at one place. */
 export class Close {
-  private x = new OffscreenCanvas(1, 1).getContext('2d', { alpha: false, willReadFrequently: true })!;
+  // Canvases are used again and again, one kind for each size. A new one for every picture filled an iPhone's memory within
+  // seconds: a browser frees them only when it tidies up, and a worker that is busy all the time never gives it the moment.
+  private desk = new Map<number, OffscreenCanvasRenderingContext2D>(); private spare = new Map<number, OffscreenCanvasRenderingContext2D[]>();
+  private sheet(n: number) { return new OffscreenCanvas(n, n).getContext('2d', { alpha: false, willReadFrequently: true })!; }
   private m: Media; private t: number[]; private W: number; private H: number;
   constructor(m: Media, t: number[]) { this.m = m; this.t = t; this.W = m.info.width; this.H = m.info.height; }
+  /** Gives the memory of all canvases back at once. */
+  end() { for (const x of [...this.desk.values(), ...[...this.spare.values()].flat()]) x.canvas.width = x.canvas.height = 1; this.desk.clear(); this.spare.clear(); }
   /** `img` drawn so that `rect` fills n by n pixels, pressed together if it is not square. What lies over the picture's rim is grey, as the model expects. */
   private put(x: OffscreenCanvasRenderingContext2D, img: CanvasImageSource, rect: readonly number[], n: number, own?: readonly number[]) {
     const k = n / rect[2], q = n / rect[3]; x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#7c7468'; x.fillRect(0, 0, n, n); x.imageSmoothingQuality = Math.min(k, q) < 0.6 ? 'medium' : 'low'; x.setTransform(k, 0, 0, q, -rect[0] * k, -rect[1] * q);
@@ -107,7 +112,10 @@ export class Close {
     if (r % 180) x.drawImage(img, -H / 2, -W / 2, H, W); else x.drawImage(img, -W / 2, -H / 2, W, H);
   }
   view(i: number, img: CanvasImageSource, own?: readonly number[]): View {
-    return { i, grab: (rect, n) => { const x = this.x, c = x.canvas; if (c.width !== n) c.width = c.height = n; this.put(x, img, rect, n, own); return x.getImageData(0, 0, n, n).data; }, keep: (rect, n) => { const c = new OffscreenCanvas(n, n); this.put(c.getContext('2d', { alpha: false, willReadFrequently: true })!, img, rect, n, own); return this.view(i, c, rect); }, copy: () => { const { W, H } = this, k = Math.min(1, 1920 / Math.max(W, H)), s = Math.round(Math.max(W, H) * k), c = new OffscreenCanvas(Math.round(W * k), Math.round(H * k)); this.put(c.getContext('2d', { alpha: false })!, img, [0, 0, Math.max(W, H), Math.max(W, H)], s, own); return createImageBitmap(c); } };
+    return { i, free: () => {}, grab: (rect, n) => { let x = this.desk.get(n); if (!x) this.desk.set(n, (x = this.sheet(n))); this.put(x, img, rect, n, own); return x.getImageData(0, 0, n, n).data; }, keep: (rect, n) => {
+      const l = this.spare.get(n) ?? [], x = l.pop() ?? this.sheet(n); this.spare.set(n, l); this.put(x, img, rect, n, own); let used = true;
+      return { ...this.view(i, x.canvas, rect), free: () => { if (used) { used = false; l.push(x); } } };
+    }, copy: () => { const { W, H } = this, k = Math.min(1, 1920 / Math.max(W, H)), s = Math.round(Math.max(W, H) * k), c = new OffscreenCanvas(Math.round(W * k), Math.round(H * k)); this.put(c.getContext('2d', { alpha: false })!, img, [0, 0, Math.max(W, H), Math.max(W, H)], s, own); const out = createImageBitmap(c); void out.finally(() => { c.width = c.height = 1; }).catch(() => {}); return out; } };
   }
   /** Pictures number a to b, both counted. Each is open only until the next is asked for. */
   async *forward(a: number, b: number): AsyncGenerator<View> { for await (const [i, f] of this.frames(a, b)) yield this.view(i, f); }

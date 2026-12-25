@@ -14,12 +14,14 @@ import { Transport } from './stage/Transport.tsx';
 import { Timeline } from './timeline/Timeline.tsx';
 import { TimelineBar } from './timeline/TimelineBar.tsx';
 import { useLayers } from './timeline/layers.ts';
-import { Add, Dock } from './timeline/Dock.tsx';
+import { Dock } from './timeline/Dock.tsx';
 import { LIBRARY, Library } from './panels/Library.tsx';
 import { Inspector, tabsFor } from './panels/Inspector.tsx';
 import { SpaceSwitch, SpaceWindow } from './space/SpaceWindow.tsx';
 import { closeSpace } from './space/space.ts';
 import { CopyEdit } from './copy/CopyEdit.tsx';
+import { Works } from './work.tsx';
+import { PickPage } from './media/PickPage.tsx';
 import { ImportCard, watchPicking } from './importing.tsx';
 import { Home } from './home/Home.tsx';
 import { Podcast } from './podcast/Podcast.tsx';
@@ -29,6 +31,9 @@ import { Live } from './podcast/Live.tsx';
 import { ProjectMenu, Saved } from './home/ProjectMenu.tsx';
 import { EditSheets } from './edit/Sheets.tsx';
 import { startStorage } from './home/storage.ts';
+import { lookBack } from './home/stops.ts';
+import { carryOn } from './track/cutting.ts';
+import { bringSoon } from './track/ready.ts';
 
 const Toasts = () => {
   const ts = useStore((s) => s.toasts);
@@ -87,7 +92,7 @@ const Desktop = () => {
       <main className="mid"><Stage /><Transport /></main>
       <aside className="insp"><Inspector /></aside>
       <Grip box={box} pane="lib" label="Width of the library" /><Grip box={box} pane="insp" label="Width of the settings" /><Grip box={box} pane="time" label="Height of the timeline" />
-      <section className="time"><TimelineBar /><Timeline /><Add /></section>
+      <section className="time"><TimelineBar /><Timeline /></section>
     </div>
   );
 };
@@ -147,8 +152,8 @@ export const App = () => {
   const phone = usePhone(), view = useStore((s) => s.view), exp = useStore((s) => s.exportOpen), space = useStore((s) => s.space);
   const fatal = useSyncExternalStore(player.subscribe, () => player.fatal);
   useKeys();
-  useEffect(() => { void startStorage(); watchPicking(); }, []);
+  useEffect(() => { void startStorage().then(() => lookBack((id, h) => void carryOn(id, h))); watchPicking(); bringSoon(); }, []);
   useEffect(() => { if (view === 'home' && exp) set({ exportOpen: false }); }, [view, exp]); // left with the settings open
   if (fatal) return <div className="fatal"><Icon n="info" s={34} /><h1>Epic Cut can't start here</h1><p>{fatal}</p></div>;
-  return <>{view === 'home' ? <Home /> : space ? <SpaceWindow /> : phone ? <Phone /> : <Desktop />}{view === 'editor' && <EditSheets />}{exp && <ExportDialog />}<CopyEdit /><Podcast /><Intro /><Live /><ImportCard /><Toasts /></>;
+  return <>{view === 'home' ? <Home /> : space ? <SpaceWindow /> : phone ? <Phone /> : <Desktop />}{view === 'editor' && <EditSheets />}{exp && <ExportDialog />}<CopyEdit /><Podcast /><Intro /><Live /><PickPage /><ImportCard /><Works /><Toasts /></>;
 };

@@ -4,6 +4,7 @@ import { type CSSProperties, type ReactNode, createContext, useContext, useEffec
 import { Btn } from '../../kit.tsx';
 import { Icon } from '../../icons.tsx';
 import { usePhone } from '../../phone.ts';
+import { useSwipe } from '../../swipe.ts';
 import { ALSO } from '../../../core/catalog.ts';
 import { mainTrack } from '../../../core/model.ts';
 import { SHELVES, type ShelfSet } from '../../../core/shelves.ts';
@@ -73,7 +74,7 @@ export const Grid = ({ kind, set = kind as ShelfSet, items, value, onPick, none,
 }) => {
   const shelves = SHELVES[set], phone = usePhone(), { stars, toggle } = useStars(kind), { recent, used } = useRecent(kind), bands = useTiles()?.bands;
   const [tab, setTab] = useState(() => (shelves.find((s) => !value || s.ids.includes(value)) ?? shelves[0]).name), [q, setQ] = useState(''), [looking, setLooking] = useState(false), [shown, setShown] = useState(recent) /* stands still while choosing from it */, [open, setOpen] = useState(false);
-  const top = useRef<HTMLDivElement>(null), row = useRef<HTMLDivElement>(null), grid = useRef<HTMLDivElement>(null), again = recent.length > 0;
+  const top = useRef<HTMLDivElement>(null), row = useRef<HTMLDivElement>(null), grid = useRef<HTMLDivElement>(null), wall = useRef<HTMLDivElement>(null), again = recent.length > 0;
   useEffect(() => { if (value) grid.current?.querySelector('.tile.on')?.scrollIntoView({ block: phone ? 'center' : 'nearest' }); }, []);
   // The bar with the settings must not lie over what they belong to.
   useEffect(() => {
@@ -88,7 +89,8 @@ export const Grid = ({ kind, set = kind as ShelfSet, items, value, onPick, none,
   const go = (name: string) => { setTab(name); setShown(recent); const b = grid.current?.closest('.sheet-body, .lib'); if (b && top.current) { const gap = grid.current!.getBoundingClientRect().top - top.current.getBoundingClientRect().bottom; if (gap < 0) b.scrollTop += gap - 4; } };
   const byId = (ids: string[]) => ids.map((s) => items.find((i) => i.id === s)).filter((i): i is Item => !!i), find = q.trim().toLowerCase();
   const list = find ? items.filter((i) => `${i.name} ${i.group} ${kind in ALSO ? ALSO[kind as 'effect' | 'transition'][i.id] ?? '' : ''}`.toLowerCase().includes(find)) : byId(tab === FAV ? stars : tab === RECENT ? shown : shelves.find((s) => s.name === tab)?.ids ?? shelves[0].ids);
-  const names = shelves.map((s) => s.name); if (again) names.splice(1, 0, RECENT);
+  const names = shelves.map((s) => s.name); if (again) names.splice(1, 0, RECENT); const all = [FAV, ...names], beside = (way: 1 | -1) => (find || looking ? undefined : all[all.indexOf(tab) + way]);
+  useSwipe(wall, (way) => beside(way) !== undefined, (way) => { const n = beside(way); if (n) go(n); });
   const what = kind === 'effect' ? 'effects' : kind === 'filter' ? 'filters' : 'transitions', fold = phone && !!head /* the search field takes the place of the tabs */;
   const field = <label className="fx-find"><Icon n="search" s={18} /><input type="search" autoFocus={looking} placeholder={`Search ${what}`} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.stopPropagation()} aria-label="Search" />{looking && <Btn icon="close" title="Close search" onClick={() => { setLooking(false); setQ(''); }} />}</label>;
   const kept = stars.includes(value);
@@ -105,11 +107,13 @@ export const Grid = ({ kind, set = kind as ShelfSet, items, value, onPick, none,
           </div>}
         </div>
         {lead && !find && <div className="fx-lead">{lead}</div>}
+        <div className="fx-wall" ref={wall}>
         <div className={`grid fx-grid${kind === 'filter' ? ' fx-cards' : ''}`} ref={grid}>
           {none && !find && tab !== FAV && tab !== RECENT && <button type="button" className={`tile fx-no${kind === 'filter' ? ' fx-card' : ''}${value ? '' : ' on'}`} aria-pressed={!value} onClick={() => onPick('')}><span className="tile-pic fx-none"><Icon n="ban" s={26} /></span><span className="tile-name">None</span></button>}
           {list.map((i) => <FxTile key={i.id} kind={kind} item={i} on={i.id === value} kept={stars.includes(i.id)} band={kind === 'filter' ? bands?.[i.id] ?? BAND[i.group] ?? '#4a4a4a' : undefined} onPick={() => { if (i.id === value && phone) { setOpen(!open); return; } if (i.id !== value) used(i.id); onPick(i.id); }} />)}
         </div>
         {!list.length && <p className="fx-note">{find ? 'Nothing by that name.' : 'Choose one you like, then tap the bookmark to keep it here.'}</p>}
+        </div>
         {!bare && value && <div className={`fx-bar${open ? ' open' : ''}`}><div className="fx-bar-top"><b>{items.find((i) => i.id === value)?.name ?? ''}</b><button type="button" className={`fx-fav${kept ? ' on' : ''}`} aria-pressed={kept} title={kept ? 'Remove from favourites' : 'Add to favourites'} aria-label="Favourite" onClick={() => toggle(value)}><Icon n="bookmark" s={20} /></button></div>{children}</div>}
       </div>
     </Open.Provider>

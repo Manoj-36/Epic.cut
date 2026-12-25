@@ -18,7 +18,7 @@ import { Thumbs } from './thumbs.ts';
 import { picksAt } from '../../core/keys.ts';
 import { type KeyDrag, chooseKeys, chosenOf, clearKeys, dragKeys, dropKeys, grabKeys, keySel, onKeySel } from '../keysel.ts';
 
-export interface Parts { host: HTMLElement; canvas: HTMLCanvasElement; head: HTMLElement; tip: HTMLElement; side: HTMLCanvasElement | null; heads: HTMLElement | null }
+export interface Parts { host: HTMLElement; canvas: HTMLCanvasElement; head: HTMLElement; tip: HTMLElement; side: HTMLCanvasElement | null; heads: HTMLElement | null; plus?: HTMLButtonElement | null }
 export interface MenuAt { x: number; y: number; id: string | null; marker: number | null; t: number }
 interface Hooks { menu: (m: MenuAt) => void; addMedia: () => void }
 
@@ -269,7 +269,7 @@ export class TimelineView {
         if (mv && mv.skip.has(k.id)) { if (mv.to.k !== 'main' || !main) { c.globalAlpha = 0.25; c.fillStyle = '#fff'; c.beginPath(); c.roundRect(x, y, k.dur * this.zoom, r.h, 7); if (!main) c.fill(); c.globalAlpha = 1; } continue; }
         const w = k.dur * this.zoom, on = sel.has(k.id);
         c.globalAlpha = fade;
-        drawClip(q, k, x, y, w, r.h, { sel: on, ...st, off: st.off || (main ? false : fade < 0.9), behind: fade === 1 || main ? C.bg : undefined, piece: r.kind === 'overlay', keys: on && k.id === prim ? chosenOf(k) : undefined });
+        drawClip(q, k, x, y, w, r.h, { sel: on, ...st, off: st.off || (main ? false : fade < 0.9), behind: fade === 1 || main ? C.bg : undefined, piece: r.kind === 'overlay', keys: on && k.id === prim ? chosenOf(k) : undefined, join: !on || mv || st.locked || this.packed !== 0 ? undefined : k.id === prim && s.sel.length === 1 ? { l: true, r: true } : ends ? { l: ends.l.id === k.id, r: ends.r.id === k.id } : undefined });
         if (on && k.id === prim && s.sel.length === 1 && !st.locked) hx = [k, x, y, w, r.h];
         else if (ends && !mv && !st.locked && this.packed === 0) for (const e of ['l', 'r'] as const) if (ends[e].id === k.id) handles(q, x, y, w, r.h, g?.m === 'trim' ? g.edge : null, e);
       }
@@ -292,10 +292,11 @@ export class TimelineView {
     if (!live) this.thumbs.end(g ? 60 : 90); else this.thumbs.end(160);
     this.signs();
   }
-  private headFor = '';
+  private headFor = ''; private plusFor = '-';
   /** The small signs at the left, which stand still while the time runs past under them. */
   private signs() {
-    const { heads, side } = this.el, dy = this.top - this.sy;
+    const { heads, side, plus } = this.el, dy = this.top - this.sy;
+    if (plus) { const m = this.rows.find((r) => r.kind === 'main'), any = !!m?.track.clips.length && this.packed < 0.5, y = m ? Math.round(this.rowY(m) + m.h / 2 - 22) : 0; const key = any ? `${y}` : ''; if (key !== this.plusFor) { this.plusFor = key; plus.hidden = !any; plus.style.transform = `translateY(${y}px)`; } }
     if (heads) {
       heads.style.transform = `translateY(${dy}px)`; const key = `${this.fold}|${this.rows.map((r) => r.id + r.h)}`;
       if (key !== this.headFor) { this.headFor = key; heads.classList.toggle('folded', this.fold > 0); this.rows.forEach((r, i) => { const e = heads.children[i] as HTMLElement | undefined; if (e) { const h = Math.max(r.h, 16); e.style.top = `${r.y + (r.h - h) / 2}px`; e.style.height = `${h}px`; } }); }

@@ -167,6 +167,12 @@ export const importFiles = async (files: (File | { blob: Blob; name: string; bui
   return out;
 };
 
+/** Takes a file into the library that was looked at before, on the page for choosing clips. `fresh`: it is not kept on this device yet. */
+export const takeIn = async (a: Asset, blob: Blob, fresh: boolean) => {
+  if (!player.blobs.has(a.id)) await player.restore(a, blob); if (state.project.assets.some((x) => x.id === a.id)) return; const more = (q: Project) => ({ ...q, assets: [...q.assets, a] });
+  set({ project: more(state.project), past: state.past.map(more), future: state.future.map(more) }); push(); for (const g of onProject) g(state.project); if (fresh) for (const g of onAsset) g(a, blob); listen(a);
+};
+
 /** Adds a colour table or a font from a file to the project. Like footage it stays when edits are undone. */
 export const addExtra = async (kind: Extra['kind'], file: File): Promise<Extra | null> => {
   const x: Extra = { id: uid('x'), kind, name: file.name.replace(/\.\w{2,5}$/, '').slice(0, 60), size: file.size }, more = (p: Project) => ({ ...p, files: [...p.files, x] });

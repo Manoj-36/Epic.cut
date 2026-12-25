@@ -108,9 +108,9 @@ export const start = async ({ url, device = 'high' }) => {
 };
 
 /** Opens a fresh copy of the app. Returns helpers bound to that page. */
-export const open = async (env, { path: at = '', editor = true, before } = {}) => {
+export const open = async (env, { path: at = '', editor = true, before, ctx: same } = {}) => {
   const { browser, front, d } = env;
-  const ctx = await browser.createBrowserContext();
+  const ctx = same ?? await browser.createBrowserContext();
   const page = await ctx.newPage();
   const errors = [];
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warn') errors.push(m.text().slice(0, 500)); });
@@ -173,6 +173,8 @@ export const open = async (env, { path: at = '', editor = true, before } = {}) =
     },
     long: () => page.evaluate(() => globalThis.__long.splice(0)),
     close: () => ctx.close().catch(() => {}),
+    /** The browser closes the page by itself, as an iPhone does when memory runs out. Returns the next visit. */
+    crash: async () => { void cdp.send('Page.crash').catch(() => {}); await sleep(800); void page.close().catch(() => {}); return open(env, { before, ctx, editor: false }); },
     ui: ui(page, d),
   };
 };

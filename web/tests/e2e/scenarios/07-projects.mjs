@@ -1,7 +1,7 @@
 // The first screen and the projects: carry on, swipe, every way to begin; choosing, renaming, deleting, which can be taken
 // back at once or for 30 days, and gives the space back only when a project is deleted for good.
-import path from 'node:path';
-import { MEDIA, sleep } from '../lib.mjs';
+import { sleep } from '../lib.mjs';
+import { choose } from '../build.mjs';
 const names = (t) => t.ev(() => [...document.querySelectorAll('.cards .card-foot strong')].map((x) => x.textContent));
 const kept = (t) => t.ev(async () => { const D = await import('/src/ui/home/db.ts'); return { projects: (await D.keys('projects')).length, cards: (await D.keys('cards')).length, files: (await D.keys('files')).length }; });
 const fill = async (t, list) => {
@@ -14,7 +14,7 @@ export default {
   firstStart: Object.assign(async (t) => {
     t.check('invites to a first video', /Your first video/.test(await text(t, '.hero')) && /They stay on this/.test(await text(t, '.hero')), await text(t, '.hero'));
     t.check('nothing sticks out at the side', await t.ev(() => document.querySelector('.home').scrollWidth <= innerWidth)); if (t.d.touch) t.check('large enough for a finger', !(await small(t)).length, await small(t));
-    const [c] = await Promise.all([t.page.waitForFileChooser({ timeout: 20000 }), t.ui.press(/^Choose clips$/)]); await c.accept([path.join(MEDIA, 'astro.png')]);
+    await choose(t, () => t.ui.press(/^Choose clips$/), ['astro.png']);
     t.check('the clips open in the editor', await until(t, () => t.ev(() => epic.get().view === 'editor' && epic.get().project.tracks[0].clips.length === 1))); t.check('no complaints', !t.errors.length, t.errors);
   }, { open: { editor: false } }),
   async carryOn(t) {
@@ -29,7 +29,7 @@ export default {
   },
   // Each word leads to the real thing.
   async everyWay(t) {
-    const pick = async (press, file) => { const [c] = await Promise.all([t.page.waitForFileChooser({ timeout: 20000 }), press()]); await c.accept([path.join(MEDIA, file)]); await until(t, () => t.ev(() => epic.get().view === 'editor' && epic.get().project.tracks.some((k) => k.clips.length))); await sleep(700); };
+    const pick = async (press, file) => { await choose(t, press, [file]); await until(t, () => t.ev(() => epic.get().view === 'editor' && epic.get().project.tracks.some((k) => k.clips.length))); await sleep(700); };
     const home = async () => { await t.ev(() => epic.set({ view: 'home', sheet: null, sel: [] })); await sleep(400); }, now = () => t.ev(() => { const s = epic.get(); return { panel: s.panel, sheet: s.sheet, inspect: s.inspect }; });
     await home(); await pick(() => t.ui.press(/^Edit clips$/), 'code.mp4'); t.check('Edit clips', (await t.ev(() => epic.get().view)) === 'editor'); await home();
     await t.ui.press(/^Copy the edit of a reel$/); await sleep(500); t.check('Copy the edit of a reel', !!(await text(t, '.ce'))); await t.page.keyboard.press('Escape'); await sleep(300);

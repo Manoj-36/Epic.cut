@@ -6,6 +6,8 @@ import { type Found, type Mark, type Path, type Person, type Pick, type What, by
 import type { Effort, FromTrack, ToTrack } from '../../ai/track/protocol.ts';
 import { isApple } from '../home/offline.ts';
 import { appBase } from '../player.ts';
+import { left } from '../kit.tsx';
+import { endWork, showWork } from '../work.tsx';
 import { get, player, toast } from '../store.ts';
 
 type Box = [number, number, number, number];
@@ -24,7 +26,10 @@ interface S {
 }
 let s: S = { what: 'face', part: 'face', marking: null, boxes: null, mark: null, pair: false, grip: null, job: null, wear: null, n: 0 };
 const subs = new Set<() => void>();
-export const put = (p: Partial<S>) => { s = { ...s, ...p }; for (const f of subs) f(); };
+export const put = (p: Partial<S>) => {
+  s = { ...s, ...p }; for (const f of subs) f(); if (!('job' in p) && !('wear' in p)) return; const j = s.job;
+  if (j) showWork({ id: 'track', say: s.wear?.say ?? j.name, at: j.at, stop: j.stop, hide: true, note: j.left !== null && j.left > 20 ? `${left(j.left)}. You can go on editing.` : 'You can go on editing.' }); else endWork('track');
+};
 export const useTrack = <T,>(f: (s: S) => T): T => useSyncExternalStore((g) => { subs.add(g); return () => { subs.delete(g); }; }, () => f(s));
 export const trackState = () => s;
 
@@ -45,19 +50,21 @@ export const fileTime = (c: Clip, t = player.time) => sourceTime(c, clamp(t, c.s
 
 // ---------- the worker ----------
 
-let w: Worker | null = null, bye = 0, n = 0, wait: { id: number; ok: (m: FromTrack) => void; no: (e: Error) => void; stage?: (m: Extract<FromTrack, { type: 'stage' }>) => void; part?: (m: Extract<FromTrack, { type: 'part' }>) => void } | null = null;
+let w: Worker | null = null, bye = 0, n = 0, wait: { id: number; ok: (m: FromTrack) => void; no: (e: Error) => void; stage?: (m: Extract<FromTrack, { type: 'stage' }>) => void; part?: (m: Extract<FromTrack, { type: 'part' | 'held' }>) => void } | null = null;
 export const quit = () => { clearTimeout(bye); w?.terminate(); w = null; const q = wait; wait = null; q?.no(new Error('cancelled')); };
 const wake = () => {
   clearTimeout(bye); if (w) return;
   w = new Worker(new URL('../../ai/track/worker.ts', import.meta.url), { type: 'module' });
-  w.onmessage = (e: MessageEvent<FromTrack>) => { const m = e.data; if (!wait || m.id !== wait.id) return; if (m.type === 'stage') { wait.stage?.(m); return; } if (m.type === 'part') { wait.part?.(m); return; } const q = wait; wait = null; if (m.type === 'failed') q.no(new Error(m.message)); else q.ok(m); rest(); };
+  w.onmessage = (e: MessageEvent<FromTrack>) => { const m = e.data; if (!wait || m.id !== wait.id) return; if (m.type === 'stage') { wait.stage?.(m); return; } if (m.type === 'part' || m.type === 'held') { wait.part?.(m); return; } const q = wait; wait = null; if (m.type === 'failed') q.no(new Error(m.message)); else q.ok(m); rest(); };
   w.onerror = (e) => { const q = wait; wait = null; quit(); q?.no(new Error(`This tool stopped: ${e.message || 'unknown error'}`)); };
-  w.postMessage({ type: 'look', base: appBase() } satisfies ToTrack);
+  w.postMessage({ type: 'look', base: appBase(), careful: careful() } satisfies ToTrack);
 };
+/** Phones that close a page at a fixed amount of memory, however fast they are. */
+const careful = () => isApple() || player.device?.tier === 'low';
 /** When the question before has its answer. */
 export const idle = async () => { while (wait) await new Promise((r) => setTimeout(r, 25)); };
 /** The memory of a model only comes back when its worker ends. */
-const rest = () => { clearTimeout(bye); bye = window.setTimeout(() => { if (!wait) quit(); }, isApple() || player.device?.tier === 'low' ? 8000 : 60000); };
+const rest = () => { clearTimeout(bye); bye = window.setTimeout(() => { if (!wait) quit(); }, careful() ? 8000 : 60000); };
 type Ask = Extract<ToTrack, { id: number }>;
 export const ask = (m: Ask extends infer A ? (A extends Ask ? Omit<A, 'id'> : never) : never, stage?: NonNullable<typeof wait>['stage'], part?: NonNullable<typeof wait>['part']) => new Promise<FromTrack>((ok, no) => { if (wait) { no(new Error('busy')); return; } wake(); wait = { id: ++n, ok, no, stage, part }; w!.postMessage({ ...m, id: n }); });
 

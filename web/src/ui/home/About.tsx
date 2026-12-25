@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Btn } from '../kit.tsx';
 import { appBase } from '../player.ts';
 import { CREDITS } from './credits.ts';
+import { stops } from './stops.ts';
 import { langOf } from '../../ai/speech/languages.ts';
 import { forgetModel, lookUp, useSpeech } from '../panels/inspect/speech.ts';
 
@@ -13,6 +14,9 @@ const Kept = () => {
   if (!sets.size) return null;
   return <section><h3>Files for captions</h3><p>They are brought in the first time captions are made in a language, stay on this device, and then work without internet.</p><ul>{[...sets].map(([id, s]) => <li key={id} className="ab-kept"><b>{s.names.join(', ')}</b><span>{Math.round(s.size / 1e6)} MB{s.here ? ', on this device' : ', not on this device yet'}</span>{s.here && <Btn small disabled={!!job} onClick={() => forgetModel(id)}>Remove</Btn>}</li>)}</ul></section>;
 };
+
+/** When the phone closed the page by itself, and during what. Stays on this device, to be read off when something keeps going wrong. */
+const Stops = () => { const l = stops(); return l.length ? <section><h3>Closed by the phone</h3><p>The last times the phone or browser closed Epic Cut by itself, and what was going on. Only this device knows.</p><ul>{l.map((x, i) => <li key={i}><b>{x.doing}</b><span>{x.when ? new Date(x.when).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : 'before the last update'}</span></li>)}</ul></section> : null; };
 
 export const About = ({ close }: { close: () => void }) => {
   const box = useRef<HTMLDivElement>(null), [full, setFull] = useState<string | null>(null);
@@ -26,7 +30,7 @@ export const About = ({ close }: { close: () => void }) => {
           <p>Epic Cut edits on this device. Nothing you add leaves it. Faces are found, never recognised.</p>
           <p>It is built with the work of others. Thank you.</p>
           {CREDITS.map((g) => <section key={g.title}><h3>{g.title}</h3><ul>{g.items.map((i) => <li key={i.name}><b>{i.name}{i.by ? <small> by {i.by}</small> : null}</b><span>{i.use}. {i.licence}</span></li>)}</ul></section>)}
-          <Kept />
+          <Kept /><Stops />
           {full === null ? <Btn onClick={show}>Show the full licence texts</Btn> : <pre tabIndex={0} aria-label="Licence texts">{full}</pre>}
         </div>
       </div>

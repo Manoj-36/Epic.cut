@@ -5,7 +5,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { type Clip, assetOf, clamp } from '../../core/model.ts';
 import { Btn } from '../kit.tsx';
 import { isPhone, tick } from '../phone.ts';
-import { get, player, set, usePlaying, useStore, useTime } from '../store.ts';
+import { WorkFace } from '../work.tsx';
+import { get, player, usePlaying, useStore, useTime } from '../store.ts';
 import { cutState, hereOf, look, say, setPoints, stepPoints, timeIn, tolOf, useCut } from './cutting.ts';
 import { coverOf, lineOf } from './outline.ts';
 import { addTap, closeStep, dropTap, flipTap, frameOf, moveTap, numbered, redoPoints, setFrame, undoPoints } from './points.ts';
@@ -17,17 +18,10 @@ const LOUPE = 116, FAR = 6;
 /** On the stage: the points, or, while a cut-out runs and its panel is closed, how far it is. */
 export const CutStage = () => { const id = useCut((q) => q.id), c = useStore(() => clipNow(id)); return c ? <Points key={c.id} c={c} /> : <Pill />; };
 
+/** An effect on somebody waits for what is being looked for. Once the looking runs, it shows itself like any other work. */
 const Pill = () => {
-  const wear = useTrack((q) => q.wear); if (wear) return <Wearing say={wear.say} />; return <CutPill />;
-};
-/** What an effect on somebody is waiting for. */
-const Wearing = ({ say }: { say: string }) => {
-  const job = useTrack((q) => q.job);
-  return <div className="ct-pill ct-wear" role="status" onPointerDown={(e) => e.stopPropagation()}><span>{say}{job && job.at > 0.005 ? <b> {Math.round(job.at * 100)}%</b> : null}</span><button type="button" onClick={() => { if (job) job.stop(); else forgetWish(); }}>Stop</button></div>;
-};
-const CutPill = () => {
-  const job = useTrack((q) => q.job), seen = useStore((q) => q.sheet === 'i:cutout' || (!isPhone() && q.inspect === 'cutout' && q.sel.at(-1) === job?.cut)); if (!job?.cut || seen) return null;
-  return <div className="ct-pill" role="status" onPointerDown={(e) => e.stopPropagation()}><button type="button" onClick={() => set({ sel: [job.cut!], inspect: 'cutout', sheet: isPhone() ? 'i:cutout' : get().sheet })}>{job.name} <b>{Math.round(job.at * 100)}%</b></button><button type="button" onClick={job.stop}>Stop</button></div>;
+  const wear = useTrack((q) => q.wear), job = useTrack((q) => q.job); if (!wear || job) return null;
+  return <div className="ct-pill ct-wear" role="status" onPointerDown={(e) => e.stopPropagation()}><span>{wear.say}</span><button type="button" onClick={forgetWish}>Stop</button></div>;
 };
 
 interface View { z: number; cx: number; cy: number }
@@ -138,6 +132,7 @@ const Points = ({ c }: { c: Clip }) => {
     return () => { cancelAnimationFrame(raf); o.disconnect(); removeEventListener('keydown', key, true); m.ask = () => {}; };
   }, [c.id, a, c.flipH, c.flipV]);
 
+  const opening = !pts.marks.length && !pts.past.length && !seen && guess !== 'none'; // the first moments, before anything is kept
   const hint = wrong ? '' : guess === 'found' && !pts.past.length && seen ? 'This is kept. Not right? Tap with Keep or Remove.' : !pts.marks.length ? (c.matte ? 'Tap with Keep or Remove to correct this picture.' : 'Tap what you want to keep.') : here && fresh && seen.share < 0.0005 ? 'Nothing was found there. Draw a frame around it.' : !here && !c.matte ? 'Points on this picture correct what is followed up to here.' : '';
   const low = chosen && me.current.H > 0 ? (() => { const m = me.current!, k = Math.min(m.W / a.width, m.H / a.height) * m.v.z; return ((chosen.y - m.v.cy) * k * (c.flipV ? -1 : 1)) > m.H * 0.18; })() : false;
   return (
@@ -148,7 +143,7 @@ const Points = ({ c }: { c: Clip }) => {
       <canvas ref={lens} className="ct-lens" aria-hidden="true" />
       {hint && still && !busy && !chosen && <span className="ct-say">{hint}</span>}
       {wrong && !busy && <div className="ct-bar" role="alert"><span>The outline could not be worked out.</span><Btn icon="redo" onClick={() => void look()}>Try again</Btn></div>}
-      {(busy || !still || fetch !== null) && <span className="ct-busy">{fetch !== null ? `Downloading ${Math.round(fetch * 100)}%` : 'Looking…'}</span>}
+      {(busy || !still || fetch !== null) && (opening ? <div className="ct-busy big"><WorkFace say={guess === 'looking' ? 'Finding who or what this is about' : 'Getting ready'} at={null} live={() => { const q = cutState(); return q.guess === 'looking' ? 0.62 : q.fetch !== null ? q.fetch * 0.6 : 0.02; }} /></div> : <span className="ct-busy">Looking…</span>)}
       {chosen && <div className={`ct-bar${low ? ' up' : ''}`} role="toolbar" aria-label={`Point ${chosen.n}`}><Btn icon={chosen.keep ? 'minus' : 'plus'} onClick={() => setPoints(flipTap(pts, here!.t, chosen.i))}>{chosen.keep ? 'Make it Remove' : 'Make it Keep'}</Btn><Btn icon="trash" title={`Delete point ${chosen.n}`} onClick={() => setPoints(dropTap(pts, here!.t, chosen.i), { sel: null })} /></div>}
       {!chosen && !wrong && tool === 'frame' && frame && <div className="ct-bar" role="toolbar" aria-label="Frame"><Btn icon="trash" onClick={() => setPoints(setFrame(pts, here!.t, null))}>Delete the frame</Btn></div>}
       <div className="ct-zoom">{!isPhone() && <><Btn icon="zoomOut" title="Smaller" disabled={!zoomed} onClick={() => me.current!.zoom(me.current!.v.z / 1.5)} /><Btn icon="zoomIn" title="Larger" onClick={() => me.current!.zoom(me.current!.v.z * 1.5)} /></>}{zoomed && <Btn icon="fit" title="Whole picture" onClick={() => me.current!.zoom(1)} />}</div>

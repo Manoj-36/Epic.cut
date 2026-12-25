@@ -4,8 +4,12 @@ import { useSyncExternalStore } from 'react';
 import { type Clip, type Project, type Taps, assetOf, clamp, clipEnd, findClip, mainTrack, timelineTime } from '../../core/model.ts';
 import type { CutSize } from '../../ai/track/protocol.ts';
 import { readMatte } from '../../engine/matte.ts';
-import { addExtra, edit, get, player, previewAs, settle, showPreview, toast } from '../store.ts';
+import { doing, dropCut, holdCut } from '../home/stops.ts';
+import type { Held } from '../../ai/track/protocol.ts';
+import { isPhone } from '../phone.ts';
+import { addExtra, edit, get, player, previewAs, settle, set, showPreview, toast } from '../store.ts';
 import { type Ground, type Outline, outlineAt, outlineOf } from './outline.ts';
+import { bringTool, toolHere } from './ready.ts';
 import { type Points, changed, markAt, near, noPoints } from './points.ts';
 import { ask, clipNow, fileTime, footage, idle, notePace, paces, put, quit, trackState } from './track.ts';
 
@@ -86,6 +90,8 @@ export const look = async () => {
   if (s.busy || !s.id) return; const id = s.id; say({ busy: true, wrong: false });
   const stage = (m: { stage: string; done: number; total: number }) => { if (s.id === id) say({ fetch: m.stage === 'fetch' && m.done < m.total ? m.done / m.total : null }); };
   try {
+    // The tool's files come by themselves as soon as a project is open. If they are still on their way, this waits for the same ones.
+    if (!toolHere()) await bringTool((v) => { if (s.id === id) say({ fetch: v }); }); if (s.id === id) say({ fetch: null });
     await idle();
     for (;;) {
       const c = clipNow(id), a = c && assetOf(get().project, c); if (!c || !a || s.id !== id) return;
@@ -124,29 +130,39 @@ const parts = (id: string) => {
   };
 };
 
-/** Cuts the thing out through the clip and stores the outline. `from`: pictures before that time keep the outline they have. */
-export const cutThrough = async (c: Clip, marks: Taps[], from?: number): Promise<Made | null> => {
+const keyOf = (c: Clip, use: Taps[]) => JSON.stringify([c.assetId, c.in, c.span, use]);
+/** Cuts the thing out through the clip and stores the outline. `from`: pictures before that time keep the outline they have. `back`: goes on with a run that the closing of the page cut short. */
+export const cutThrough = async (c: Clip, marks: Taps[], from?: number, back?: Held): Promise<Made | null> => {
   const a = assetOf(get().project, c), use = marksIn(c, marks); if (!a || !use.length) return null; if (trackState().job) { toast('One thing at a time. Wait for the other job or stop it.'); return null; }
-  let stopped = false; const show = parts(c.id), stop = () => { stopped = true; show.end(); quit(); put({ job: null }); }, tell = (at: number, left: number | null, name = 'Cutting out') => { if (!stopped) put({ job: { name, at, left, stop, cut: c.id } }); };
-  tell(0, guessOf(c, from)); await idle(); if (stopped) return null; const old = from !== undefined && c.matte ? player.blobs.get(c.matte) : undefined;
+  let stopped = false; const show = parts(c.id), stop = () => { stopped = true; doing(''); dropCut(); show.end(); quit(); put({ job: null }); }, tell = (at: number, left: number | null, name = 'Cutting out') => { if (stopped) return; put({ job: { name, at, left, stop, cut: c.id } }); doing(`Cut out, at ${Math.round(at * 100)}%`); };
+  const key = keyOf(c, use), project = get().project.id; if (back?.key !== key) back = undefined;
+  tell(back?.at ?? 0, guessOf(c, from)); await idle(); // The preview gives back what it does not need right now.
+  if (stopped) return null; if (player.device?.tier !== 'high') await player.remote.call('rest').catch(() => {});
+  const old = from !== undefined && c.matte ? player.blobs.get(c.matte) : undefined;
   try {
-    const r = await ask({ type: 'cut', from: footage(a), a: c.in, b: c.in + (c.still ? 0.02 : c.span), marks: use, size: SIZE, every: 0, ...(old ? { keepBefore: { t: from!, matte: old } } : {}) },
-      (m) => { if (m.stage === 'fetch') tell(m.done / m.total, null, 'Downloading, only the first time'); else if (m.stage === 'track') tell(m.done / m.total, m.ms ? ((m.total - m.done) * m.ms) / 1000 : null); }, (m) => { if (!stopped) void show.add(m.from, m.to, m.matte); });
+    const r = await ask({ type: 'cut', from: footage(a), a: c.in, b: c.in + (c.still ? 0.02 : c.span), marks: use, size: SIZE, every: 0, ...(old ? { keepBefore: { t: from!, matte: old } } : back ? { back } : {}) },
+      (m) => { if (m.stage === 'track') tell(m.done / m.total, m.ms ? ((m.total - m.done) * m.ms) / 1000 : null); }, (m) => { if (stopped) return; if (m.type === 'part') void show.add(m.from, m.to, m.matte); else holdCut({ project, clip: c.id, held: { ...m.held, key } }); });
     if (r.type !== 'cut' || stopped) return null; notePace('cut', r.ms);
     const x = await addExtra('matte', new File([r.matte], `Cut-out of ${a.name}`)); if (!x) return null;
     unsure.set(x.id, r.weak); return { id: x.id, name: a.name, gone: r.gone, looked: r.looked, weak: r.weak };
-  } catch (e) { const m = (e as Error).message; if (!stopped && m !== 'cancelled') throw e; return null; } finally { show.end(); if (!stopped) put({ job: null }); }
+  } catch (e) { const m = (e as Error).message; if (!stopped && m !== 'cancelled') throw e; return null; } finally { show.end(); if (!stopped) { put({ job: null }); doing(''); dropCut(); } }
 };
 const took = (ms: number) => (ms < 90e3 ? `${Math.max(1, Math.round(ms / 1000))} s` : `${Math.round(ms / 60e3)} min`);
+/** Goes on with a cut-out during which the browser closed the page. */
+export const carryOn = async (id: string, held: Held) => {
+  const c = clipNow(id); let use: Taps[] = []; try { use = (JSON.parse(held.key) as [string, number, number, Taps[]])[3]; } catch { /* another version wrote it */ }
+  if (!c || !use.length || keyOf(c, use) !== held.key) { toast('The clip was changed meanwhile. Start the cut-out again.'); dropCut(); return; } await run(c, undefined, { marks: use, held });
+};
 /** The button: cut out with the points as they are, one step to undo. */
-export const run = async (c: Clip, from?: number) => {
-  const marks = s.pts.marks, was = new Set(get().project.tracks.flatMap((t) => t.clips.map((q) => q.id))), a = c.in, b = c.in + c.span; if (!marks.length) return;
-  stopCut(); const begun = performance.now(); // the points wait there if this is stopped
+export const run = async (c: Clip, from?: number, back?: { marks: Taps[]; held: Held }) => {
+  const marks = back?.marks ?? s.pts.marks, was = new Set(get().project.tracks.flatMap((t) => t.clips.map((q) => q.id))), a = c.in, b = c.in + c.span; if (!marks.length) return;
+  stopCut(); const shut = isPhone() && get().sheet === 'i:cutout'; if (shut) set({ sheet: null }); const begun = performance.now(); // the box in the middle shows how far it is, and the screen is free for other edits // the points wait there if this is stopped
   try {
-    const r = await cutThrough(c, marks, from); if (!r) return; drafts.delete(c.id);
+    const r = await cutThrough(c, marks, from, back?.held); if (!r) { if (shut && !get().sheet && get().view === 'editor') set({ sel: [c.id], inspect: 'cutout', sheet: 'i:cutout' }); return; } drafts.delete(c.id);
     // Clips that were split off meanwhile get the same outline.
     const all = get().project.tracks.flatMap((t) => t.clips).filter((q) => q.id === c.id || (!was.has(q.id) && q.assetId === c.assetId && q.kind === c.kind && q.in >= a - 0.01 && q.in + q.span <= b + 0.01)); if (!all.length) return;
     settle(); edit((p) => { for (const q of all) { const k = findClip(p, q.id)?.clip; if (k) { k.cutout = true; k.matte = r.id; k.cutMarks = marks; } } }); settle(); say({ fresh: c.id });
+    if (isPhone() && !get().sheet && !player.playing && (!get().sel.length || get().sel.at(-1) === c.id)) set({ sel: [c.id], inspect: 'cutout', sheet: 'i:cutout' }); // where the result goes is chosen there
     toast(r.gone > r.looked * 0.02 ? 'Cut out. In some pictures it was not seen and is empty there. Play it once to check.' : isStill(c) ? 'Cut out.' : `Cut out in ${took(performance.now() - begun)}. Play it once to check the edges.`);
   } catch (e) { toast((e as Error).message, { bad: true, action: { label: 'Try again', run: () => { const q = clipNow(c.id); if (q) startCut(q); } } }); }
 };

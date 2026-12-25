@@ -12,11 +12,11 @@ import { FaceTracker } from './lib/face-track.js';
 import { type Wrist, HandShot, HandTracker, boxOf, wristsOf } from './hands.ts';
 import { ObjectTracker, type Seen, joinTracks } from './lib/object-track.js';
 import type { Box, Frame } from './lib/track-common.js';
-import type { CutSize, Footage, FromTrack, Ran, Tap, Taps, ToTrack } from './protocol.ts';
+import type { CutSize, Footage, FromTrack, Held, Ran, Tap, Taps, ToTrack } from './protocol.ts';
 import { matteAt, outlinesOf, packCells, packMatte, readMatte } from '../../engine/matte.ts';
 import { type Grid, type Rect, boundsOf, resample, spread, squareAround, trim, windowFor } from './crop.ts';
 import { type Chip, graphicsHere, note, noted, onGraphics, settle } from './chip.ts';
-import { Cutter, type Line, type Marked, doubts, join, line, opened } from './cut.ts';
+import { Cutter, type Line, type Marked, type Rest, doubts, join, line, opened } from './cut.ts';
 import { Cutout } from './lib/cutout.js';
 import { Close, type Stretch, type View, Reader, plan } from './reader.ts';
 import { PointTracker, betterSpot, gripOf } from './point.ts';
@@ -59,6 +59,9 @@ const tool = <K extends keyof Tools>(k: K, id: number): Promise<Tools[K]> => {
   }
   return t;
 };
+
+/** Closes a tool, so that its room in the engine's memory, which never shrinks, serves the next one. */
+const letGo = async (k: keyof Tools) => { const t = open[k]; delete open[k]; try { const x = (await t) as unknown as Record<string, { release?: () => Promise<void> }>; for (const s of Object.values(x)) await s?.release?.(); } catch { /* it never opened */ } };
 
 const handsOf = (b: Body): Grip[] => HANDS.map((n) => boneOf(b, n)).filter((h) => h.seen > 0.15);
 let held: { id: string; m: Media } | null = null;
@@ -293,13 +296,16 @@ const track = async (m: Extract<ToTrack, { type: 'track' }>): Promise<{ found: F
 interface Knife { size: CutSize; k: Cutout; ran: Ran; id: string; chip: Chip | null; make: () => Promise<Cutout> }
 type Files = { path: string; size: number; sha256: string }[];
 const shelfOf = () => new Shelf(base, 'epic-cutout-2', 'models/cutout');
+/** Said by the page: a phone or tablet that closes pages at a fixed amount of memory. There the graphics chip is left alone: trying
+ *  it means two engines and all models twice in memory at the same moment, which is where an iPhone closed the page. */
+let careful = false;
 let knife: { size: CutSize; t: Promise<Knife> } | null = null, graphics: Promise<{ half: boolean } | null> | null = null;
 const cutter = (size: Exclude<CutSize, 0>, id: number) => {
   if (knife?.size === size) return knife.t; const was = knife;
   const t = (async (): Promise<Knife> => {
     void was?.t.then((n) => n.k.release(), () => {}); // one size at a time
     const shelf = shelfOf(), r = await fetch(new URL('models/cutout/manifest.json', base), { credentials: 'same-origin' }).catch(() => null); if (!r?.ok) throw new Error('This tool could not be loaded. Check the connection and try again.');
-    const list = (await r.json()) as { shared: Files; sizes: Record<string, Files> }, gpu = await (graphics ??= graphicsHere()), all = [...list.shared, ...list.sizes[size]], named = (n: string) => all.find((p) => p.path.endsWith(`/${n}`))!;
+    const list = (await r.json()) as { shared: Files; sizes: Record<string, Files> }, gpu = careful ? null : await (graphics ??= graphicsHere()), all = [...list.shared, ...list.sizes[size]], named = (n: string) => all.find((p) => p.path.endsWith(`/${n}`))!;
     const get = async (parts: Files) => { const total = parts.reduce((n, p) => n + p.size, 0); try { await shelf.fetch(parts, (done) => post({ type: 'stage', id, stage: 'fetch', done, total })); } catch (e) { throw e instanceof NoRoom ? new Error('There is not enough free space on this device for this tool (25 MB).') : e instanceof NoNetwork ? new Error('This tool could not be loaded. Check the connection and try again.') : e; } };
     const read = (eye: string) => (n: string) => shelf.read({ parts: [named(n === 'encoder.onnx' ? eye : n)] }), key = `${size}|${all.map((p) => p.sha256.slice(0, 6)).join('')}|${navigator.userAgent}`, eye = gpu?.half ? 'encoder-f16.onnx' : 'encoder.onnx';
     const make = async () => { await get([named(eye), ...list.sizes[size]]); return onGraphics(shelf, read(eye)); };
@@ -317,7 +323,7 @@ const cutting = async (f: Footage, size: CutSize, id: number) => { const n = awa
 let most: 0 | 62 | 31 = 0, fine = 0;
 /** Before a long run: is the graphics chip better at this? Tried once per device, on a picture with the object in its middle. */
 const chooseChip = async (n: Knife, px: () => Uint8ClampedArray, id: number) => {
-  if (n.chip) return; post({ type: 'stage', id, stage: 'open', done: 0, total: 1 });
+  if (n.chip) return; post({ type: 'stage', id, stage: 'open', done: 0, total: 1, ran: { ...n.ran, on: 'webgpu' } });
   const s = await settle(n.id, n.k, n.make, px()); n.chip = s.chip; n.ran.on = s.chip; if (s.ms) console.info(`cut-out: ${s.chip}, a picture takes ${s.ms.map((v) => Math.round(v)).join(' ms on the graphics chip, ')} ms on the processor`);
   if (n.k !== s.k) { n.k = s.k; work = null; }
 };
@@ -334,43 +340,71 @@ const picture = async (f: Footage, t: number) => {
 const earlier = async (b: Blob, f: Footage, t: number): Promise<Grid | null> => { const m = await readMatte(b), { i } = matteAt(m, t), { width: W, height: H } = f.info, [x, y, w, h] = m.rect.subarray(4 * i, 4 * i + 4), rect: Rect = [x * W, y * H, w * W, h * H], c = m.get(i); return c.some((v) => v > 127) ? spread({ rect, w: m.size[2 * i], h: m.size[2 * i + 1], cells: c }, squareAround(rect[0], rect[1], rect[0] + rect[2], rect[1] + rect[3], 1.2, 32), 192) : null; };
 /** Where the thing marked on another picture is in this one: found from the first mark alone. Kept for the next point. */
 let found: { key: string; grid: Grid | null } | null = null;
-const fromMark = async (f: Footage, mark: Taps, c: Cutter, t: number): Promise<Grid | null> => {
-  const key = JSON.stringify([f.id, mark, t]); if (found?.key === key) return found.grid; const a = await picture(f, mark.t), r = await c.mark(a.v, a.key, mark.taps, null); await r.learn(); c.begin(r, true);
+const fromMark = async (f: Footage, mark: Taps, c: Cutter, t: number, id: number): Promise<Grid | null> => {
+  const key = JSON.stringify([f.id, mark, t]); if (found?.key === key) return found.grid; const taps = await meaning(f, mark.t, mark.taps, id), a = await picture(f, mark.t), r = await c.mark(a.v, a.key, taps, null); await r.learn(); c.begin(r, true);
   const p = await picture(f, t), all: Rect = [0, 0, f.info.width, f.info.height]; let x = await c.next(p.v, { ...r, seen: false }, all); const b = x.seen ? boundsOf(x.grid) : null; if (b) { c.begin(r, true); const y = await c.next(p.v, { ...r, seen: false }, windowFor(b, f.info.width, f.info.height)); if (y.seen) x = y; }
   found = { key, grid: b ? x.grid : null }; return found.grid;
 };
 const peek = async (m: Extract<ToTrack, { type: 'peek' }>) => {
-  const { c, ran } = await cutting(m.from, m.size, m.id), other = m.prior?.marks?.[0], prior = m.prior?.matte ? await earlier(m.prior.matte, m.from, m.at.t) : other && Math.abs(other.t - m.at.t) > 1e-3 && !m.at.taps.some((q) => q[2] > 1) ? await fromMark(m.from, other, c, m.at.t) : null, p = await picture(m.from, m.at.t), r = await c.mark(p.v, p.key, m.at.taps, prior), o = trim(r.grid); let n = 0; for (const v of o.cells) if (v > 127) n++;
+  const { c, ran } = await cutting(m.from, m.size, m.id), other = m.prior?.marks?.[0], prior = m.prior?.matte ? await earlier(m.prior.matte, m.from, m.at.t) : other && Math.abs(other.t - m.at.t) > 1e-3 && !m.at.taps.some((q) => q[2] > 1) ? await fromMark(m.from, other, c, m.at.t, m.id) : null, p = await picture(m.from, m.at.t), r = await c.mark(p.v, p.key, prior || other ? m.at.taps : await meaning(m.from, m.at.t, m.at.taps, m.id), prior), o = trim(r.grid); let n = 0; for (const v of o.cells) if (v > 127) n++;
   return { w: o.w, h: o.h, rect: o.rect, cells: o.cells, share: n ? (n / o.cells.length) * ((o.rect[2] * o.rect[3]) / (m.from.info.width * m.from.info.height)) : 0, ran };
 };
 const framed = (b: Box): Tap[] => [[b[0], b[1], 2], [b[2], b[3], 3], [(b[0] + b[2]) / 2, b[1] * 0.55 + b[3] * 0.45, 1]];
 /** The body finder knows how tall somebody is, not how far the arms reach, and the model leaves out what lies outside a frame. So the first answer is asked for once more by points deep inside it, without a frame; if that is the same thing and only reaches further, its frame counts. */
 const wide = async (m: Extract<ToTrack, { type: 'suggest' }>, b: Box): Promise<{ box: Box; taps: Tap[] }> => {
   const old = { box: b, taps: framed(b) }, { width: W, height: H } = m.from.info, { c } = await cutting(m.from, 0, m.id), p = await picture(m.from, m.t), all: Rect = [0, 0, W, H], n = 128;
-  const a = (await c.mark(p.v, p.key, framed(b), null)).grid, e = boundsOf(a); if (!e) return old; const taps = c.deep(a); if (taps.length < 2) return old;
+  const a = (await c.mark(p.v, p.key, framed(b), null)).grid; const e = boundsOf(a); if (!e) return old; const taps = c.deep(a); if (taps.length < 2) return old;
   const g = (await c.mark(p.v, p.key, taps, null)).grid, f = boundsOf(g); if (!f) return old;
   const x = resample(a, all, n).v, y = resample(g, all, n).v; let was = 0, is = 0, both = 0; for (let i = 0; i < x.length; i++) { was += x[i]; is += y[i]; both += Math.min(x[i], y[i]); }
   if (both < was * 0.85 || is > was * 1.5) return old; const r = Math.max(f[2] - f[0], f[3] - f[1]) * 0.02, box: Box = [Math.max(0, f[0] - r), Math.max(0, f[1] - r), Math.min(W, f[2] + r), Math.min(H, f[3] + r)];
   return { box, taps: [[box[0], box[1], 2], [box[2], box[3], 3], ...c.deep(g)] };
 };
+/** The people in a picture: frames around bodies, and of who shows only the upper part, a point on the face and one on the chest. Kept for the picture that is open. */
+let folk: { key: string; bodies: Box[]; faces: { box: Box; taps: Tap[] }[] | null } | null = null;
+const people = async (f: Footage, t: number, faces: boolean, id: number) => {
+  const { width: W, height: H } = f.info, p = await picture(f, t), n = 640, s = Math.max(W, H), all: Rect = [(W - s) / 2, (H - s) / 2, s, s], k = s / n, inside = (b: Box): Box => [Math.max(0, all[0] + b[0] * k), Math.max(0, all[1] + b[1] * k), Math.min(W, all[0] + b[2] * k), Math.min(H, all[1] + b[3] * k)];
+  const pic = folk?.key === p.key && (!faces || folk.faces) ? null : { data: p.v.grab(all, n), width: n, height: n };
+  if (folk?.key !== p.key) { folk = { key: p.key, bodies: (await (await tool('body', id)).find(pic!)).map(({ roi: q }): Box => { const h = q.size / 2.5; return inside([q.cx - h * 0.5, q.cy - h * 1.05, q.cx + h * 0.5, q.cy + h * 1.05]); }), faces: null }; if (careful) await letGo('body'); }
+  if (faces && !folk.faces) {
+    folk.faces = (await (await tool('face', id)).find(pic!, { side: 640 })).map((q) => { const b = inside(q.box), w = b[2] - b[0], h = b[3] - b[1], x = (b[0] + b[2]) / 2; return { box: [Math.max(0, x - w * 1.8), Math.max(0, b[1] - h * 0.6), Math.min(W, x + w * 1.8), Math.min(H, b[3] + h * 4)], taps: [[x, (b[1] + b[3]) / 2, 1], ...(b[3] + h * 0.9 < H ? [[x, b[3] + h * 0.9, 1]] : [])] as Tap[] }; }); if (careful) await letGo('face');
+  }
+  return folk;
+};
 /** Who or what the picture is most likely about, so that the tool can open with something already chosen. */
 const suggest = async (m: Extract<ToTrack, { type: 'suggest' }>) => {
-  const { width: W, height: H } = m.from.info, p = await picture(m.from, m.t), n = 640, s = Math.max(W, H), all: Rect = [(W - s) / 2, (H - s) / 2, s, s], pic = { data: p.v.grab(all, n), width: n, height: n }, k = s / n, inside = (b: Box): Box => [Math.max(0, all[0] + b[0] * k), Math.max(0, all[1] + b[1] * k), Math.min(W, all[0] + b[2] * k), Math.min(H, all[1] + b[3] * k)];
-  // The largest one near the middle counts.
-  const best = (l: Box[]) => l.map((b) => ({ b, s: Math.sqrt(Math.max(0, b[2] - b[0]) * Math.max(0, b[3] - b[1])) * (1 - Math.abs((b[0] + b[2]) / 2 / W - 0.5)) })).sort((x, y) => y.s - x.s)[0]?.b ?? null;
-  const bodies = (await (await tool('body', m.id)).find(pic)).map(({ roi: q }): Box => { const h = q.size / 2.5; return inside([q.cx - h * 0.5, q.cy - h * 1.05, q.cx + h * 0.5, q.cy + h * 1.05]); });
-  let box = best(bodies); if (box) return await wide(m, box);
-  box = best((await (await tool('face', m.id)).find(pic, { side: 640 })).map((f) => inside(f.box))); if (!box) return { box: null, taps: [] };
-  // From a face to the person: the point on the face and one on the chest.
-  const w = box[2] - box[0], h = box[3] - box[1], x = (box[0] + box[2]) / 2; return { box: [Math.max(0, x - w * 1.8), Math.max(0, box[1] - h * 0.6), Math.min(W, x + w * 1.8), Math.min(H, box[3] + h * 4)] as Box, taps: [[x, (box[1] + box[3]) / 2, 1], ...(box[3] + h * 0.9 < H ? [[x, box[3] + h * 0.9, 1]] : [])] as Tap[] };
+  const W = m.from.info.width, worth = (b: Box) => Math.sqrt(Math.max(0, b[2] - b[0]) * Math.max(0, b[3] - b[1])) * (1 - Math.abs((b[0] + b[2]) / 2 / W - 0.5)); // the largest one near the middle counts
+  const box = [...(await people(m.from, m.t, false, m.id)).bodies].sort((x, y) => worth(y) - worth(x))[0]; if (box) return await wide(m, box);
+  return [...(await people(m.from, m.t, true, m.id)).faces!].sort((x, y) => worth(y.box) - worth(x.box))[0] ?? { box: null, taps: [] };
+};
+/** A first tap on somebody means all of them. The model alone answers a single point with what lies nearest around it: the shirt, or one arm. Whoever wants only that draws a frame, or takes the rest away. */
+let meant: { key: string; taps: Tap[] } | null = null;
+const meaning = async (f: Footage, t: number, taps: Tap[], id: number): Promise<Tap[]> => {
+  const one = taps[0]; if (!one || one[2] !== 1 || taps.some((q) => q[2] > 1)) return taps;
+  const key = `${f.id}|${t.toFixed(4)}|${one}`; if (meant?.key !== key) {
+    let to: Tap[] = [one]; try {
+      const { c } = await cutting(f, 0, id), p = await picture(f, t), on = (g: Grid) => { // on it, or a finger's breadth beside it
+        const r = Math.max(f.info.width, f.info.height) * 0.018, at = (u: number, w: number) => { const x = Math.floor(((u - g.rect[0]) / g.rect[2]) * g.n), y = Math.floor(((w - g.rect[1]) / g.rect[3]) * g.n); return x >= 0 && y >= 0 && x < g.n && y < g.n && g.v[y * g.n + x] > 0.5; };
+        return at(one[0], one[1]) || [[1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]].some(([x, y]) => at(one[0] + x * r, one[1] + y * r)); };
+      const own = (await c.mark(p.v, p.key, [one], null)).grid, all: Rect = [0, 0, f.info.width, f.info.height], a = resample(own, all, 128).v; let size = 0; for (const v of a) if (v > 0.5) size++;
+      const near = (b: Box) => { const w = (b[2] - b[0]) * 0.2, h = (b[3] - b[1]) * 0.1; return one[0] > b[0] - w && one[0] < b[2] + w && one[1] > b[1] - h && one[1] < b[3] + h; };
+      // The person counts when the tap is on them and what the point alone found is a part of them.
+      const fits = async (taps: Tap[]) => { const g = (await c.mark(p.v, p.key, taps, null)).grid; if (!on(g)) return false; const b = resample(g, all, 128).v; let both = 0, is = 0; for (let i = 0; i < b.length; i++) if (b[i] > 0.5) { is++; if (a[i] > 0.5) both++; } return both > size * 0.6 && is > size * 1.1; };
+      const who = await people(f, t, false, id); let got: Tap[] | null = null;
+      for (const b of who.bodies.filter(near).sort((x, y) => (x[2] - x[0]) * (x[3] - x[1]) - (y[2] - y[0]) * (y[3] - y[1])).slice(0, 2)) { const w = await wide({ type: 'suggest', id, from: f, t }, b); if (await fits(w.taps)) { got = w.taps; break; } }
+      if (!got && !who.bodies.some(near)) for (const q of (await people(f, t, true, id)).faces!.filter((x) => near(x.box)).slice(0, 2)) if (await fits(q.taps)) { got = q.taps; break; }
+      if (got) to = got;
+    } catch (e) { console.info('cut-out: the tap stays what it was:', String(e).slice(0, 120)); }
+    meant = { key, taps: to };
+  }
+  return [...meant.taps, ...taps.slice(1)];
 };
 const SLOW = 7; // looks a second below which a swinging arm would be lost
 const cut = async (m: Extract<ToTrack, { type: 'cut' }>) => {
-  let { c, n, ran } = await cutting(m.from, m.size, m.id); const { width: W, height: H } = m.from.info;
-  if (m.from.info.kind === 'image') { const p = await picture(m.from, 0), r = await c.mark(p.v, p.key, m.marks[0].taps, null), o = trim(r.grid); return { matte: packMatte(W, H, [{ t: 0, ...o, bytes: packCells(o.cells, o.w, o.h) }]), ms: 0, gone: r.seen ? 0 : 1, looked: 1, weak: [], ran }; }
-  const p0 = await picture(m.from, m.marks[0].t); most ||= c.pace(p0.v); fine = c.fine; let r0: Marked | null = await c.mark(p0.v, p0.key, m.marks[0].taps, null); const b0 = boundsOf(r0.grid), close = () => p0.v.grab(b0 ? windowFor(b0, W, H) : [0, 0, W, H], n.k.size), used = n.k;
+  let { c, n, ran } = await cutting(m.from, m.size || m.back?.size || 0, m.id); const { width: W, height: H } = m.from.info, begin = await meaning(m.from, m.from.info.kind === 'image' ? 0 : m.marks[0].t, m.marks[0].taps, m.id);
+  if (m.from.info.kind === 'image') { const p = await picture(m.from, 0), r = await c.mark(p.v, p.key, begin, null), o = trim(r.grid); return { matte: packMatte(W, H, [{ t: 0, ...o, bytes: packCells(o.cells, o.w, o.h) }]), ms: 0, gone: r.seen ? 0 : 1, looked: 1, weak: [], ran }; }
+  const p0 = await picture(m.from, m.marks[0].t); most ||= c.pace(p0.v); fine = c.fine; let r0: Marked | null = await c.mark(p0.v, p0.key, begin, null); const b0 = boundsOf(r0.grid), close = () => p0.v.grab(b0 ? windowFor(b0, W, H) : [0, 0, W, H], n.k.size), used = n.k;
   await chooseChip(n, close, m.id);
-  if (!m.size) {
+  if (!m.size && !m.back) {
     // On the graphics chip there is time for the finest look, except on phones, where memory is short. A processor that would
     // need more than four minutes gets by with the coarsest. All that follows a look takes about twice as long again.
     if (n.k !== used) { const f = await n.k.see(close()), a = performance.now(); n.k.free(f); n.k.free(await n.k.see(close())); c.eye = performance.now() - a; }
@@ -397,11 +431,11 @@ const cut = async (m: Extract<ToTrack, { type: 'cut' }>) => {
   const mend = (not: number) => async (p: View, now: { grid: Grid; seen: boolean; crop: Rect; parts: Float32Array[] }) => { const q = p.i !== not ? fixes.get(p.i) : undefined; if (!q) return null; const x = await c.mark(p, `run${p.i}`, q, now.seen ? now.grid : null, { crop: now.crop, m: now.parts }); await x.learn(); c.forget(); c.begin(x, false); marked.set(p.i, x); return x; };
   const one = async (i: number) => { for (const k of [i, i + 1, i - 1, i + 2]) if (k >= 0 && k <= N) for await (const p of src.forward(k, k)) return { v: p, img: await p.copy() }; throw new Error('This picture could not be read.'); };
   /** From a marked picture to another one, into `to`. Corrections on the way are taken in when `fix` is set. */
-  const go = async (i: number, end: number, taps: Tap[], prior: Grid | null, to: Map<number, Line>, fresh: boolean, fix: boolean) => {
+  const go = async (i: number, end: number, taps: Tap[], prior: Grid | null, to: Map<number, Line>, fresh: boolean, fix: boolean, safe?: (r: () => Rest) => void) => {
     let r = r0; if (!r || prior || i !== first) { const { img } = await one(i); r = await c.mark(new Close({ info: { ...m.from.info, rotation: 0 } } as Media, []).view(i, img, [0, 0, W, H]), `run${i}`, taps, prior); img.close(); }
     await r.learn(); c.forget(); c.begin(r, fresh); marked.set(i, r);
     if (end === i) { to.set(i, line(r, t[i])); return; }
-    await c.run(end > i ? src.forward(i, end) : src.backward(end, i, () => c.place), r, t, end, step, (n, l) => (to === base ? put(n, l) : to.set(n, l)), tick, fix ? mend(i) : undefined, fix ? order : []);
+    await c.run(end > i ? src.forward(i, end) : src.backward(end, i, () => c.place), r, t, end, step, (n, l) => (to === base ? put(n, l) : to.set(n, l)), tick, fix ? mend(i) : undefined, fix ? order : [], safe);
   };
   const marked = new Map<number, Awaited<ReturnType<Cutter['mark']>>>(), weak: number[] = [];
   /** From a correction back to the mark next to it on the other side. */
@@ -411,17 +445,25 @@ const cut = async (m: Extract<ToTrack, { type: 'cut' }>) => {
     await go(newest, right, taps, boundsOf(prior) ? prior : null, side, true, false); if (right === N && !order.includes(N)) for (const [i, l] of side) base.set(i, l); else join(base, side, newest, right);
     await back(newest, left);
   } else {
-    await go(first, N, marks[0].taps, null, base, true, true); if (first > 0) { c.begin(marked.get(first)!, true); await c.run(src.backward(0, first, () => c.place), marked.get(first)!, t, 0, step, put, tick, mend(first), [...order].reverse()); }
+    // A phone's browser may close the page at any moment. What is needed to go on from here is handed out every few seconds.
+    let kept = performance.now(); const safe = (way: 1 | -1) => (order.length > 1 || m.keepBefore ? undefined : (r: () => Rest) => { const now = performance.now(); if (now - kept < 6000) return; kept = now; post({ type: 'held', id: m.id, held: { key: '', way, at: done / total, size: n.size, rest: r(), lines: [...base] } }); });
+    const old = order.length === 1 && !m.keepBefore ? m.back : undefined, rest = old?.rest as Rest | undefined; let r = null as Marked | null;
+    const way = old?.way ?? 1; if (old && rest) {
+      for (const [i, l] of old.lines as [number, Line][]) base.set(i, l); done = shown = base.size;
+      if (way === 1 && first > 0) { r = r0; if (!r) { const p = await picture(m.from, m.marks[0].t); r = await c.mark(p.v, p.key, begin, null); } await r.learn(); marked.set(first, r); } c.forget(); c.resume(rest);
+      await c.run(way === 1 ? src.forward(rest.i, N) : src.backward(0, rest.i, () => c.place), rest.last, t, way === 1 ? N : 0, step, put, tick, undefined, [], safe(way), rest);
+    } else await go(first, N, begin, null, base, true, true, safe(1));
+    if (first > 0 && way === 1) { c.begin(marked.get(first)!, true); await c.run(src.backward(0, first, () => c.place), marked.get(first)!, t, 0, step, put, tick, mend(first), [...order].reverse(), safe(-1)); }
     for (const i of order) if (i !== first) await back(i, i > first ? before(i) : after(i));
   }
-  c.forget(); console.info(`cut-out: ${c.looks} looks at ${base.size} pictures, ${Math.round(c.spent / Math.max(1, c.looks))} ms each, ${ran.size} on ${ran.on}`);
+  src.end(); c.forget(); console.info(`cut-out: ${c.looks} looks at ${base.size} pictures, ${Math.round(c.spent / Math.max(1, c.looks))} ms each, ${ran.size} on ${ran.on}`);
   const lines = [...base.keys()].sort((a, b) => a - b).map((i) => base.get(i)!);
   return { matte: packMatte(W, H, lines), ms: done > 8 ? ((performance.now() - begun) / (done - 1)) * Math.max(1, 1 / dt / 31) : 0, gone: lines.filter((l) => l.sure < 0).length, looked: c.looks + 1, weak: [...weak, ...doubts(lines)].sort((a, b) => a - b), ran };
 };
 
 self.onmessage = async (ev: MessageEvent<ToTrack>) => {
   const m = ev.data;
-  if (m.type === 'look') { base = m.base; return; }
+  if (m.type === 'look') { base = m.base; careful = !!m.careful; return; }
   /** Work on the graphics chip that fails is done again on the processor, now and from now on. */
   const safe = async <T,>(f: () => Promise<T>): Promise<T> => { try { return await f(); } catch (e) { const n = await knife?.t.catch(() => null); if (n?.ran.on !== 'webgpu') throw e; console.info('cut-out goes back to the processor:', String(e).slice(0, 200)); await note(n.id, 'wasm'); knife = work = null; return f(); } };
   try {

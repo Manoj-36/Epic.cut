@@ -4,7 +4,7 @@
 // are kept as an ArrayBuffer, and files, as a second way, as ArrayBuffers of a few megabytes each.
 import { useSyncExternalStore } from 'react';
 import { type Asset, type Clip, type Extra, type Origin, type Project, RATIOS, newClip, newProject, projectDuration, uid } from '../../core/model.ts';
-import { type Sound, addAssets, get, importFiles, listen, load, onAsset, onExtra, onProject, player, select, set, subscribe, toast } from '../store.ts';
+import { type Sound, addAssets, get, importFiles, listen, load, takeIn, onAsset, onExtra, onProject, player, select, set, subscribe, toast } from '../store.ts';
 import { isPhone } from '../phone.ts';
 import { fontId, ownFont } from '../../engine/fonts.ts';
 import { erase, keys, openDb, read, readAll, write } from './db.ts';
@@ -236,9 +236,27 @@ export const createProject = async (ratio: string, files: File[] = [], name = ''
   void navigator.storage?.persist?.().catch(() => false);
   if (!files.length) return p;
   const as = await importFiles(files), v = as.find((a) => a.kind !== 'audio');
-  if (ratio === 'auto' && v) { const r = RATIOS.reduce((x, y) => (Math.abs(Math.log((y.w / y.h) * (v.height / v.width))) < Math.abs(Math.log((x.w / x.h) * (v.height / v.width))) ? y : x)); set({ project: { ...get().project, width: r.w, height: r.h } }); }
+  if (ratio === 'auto' && v) shapeLike(v);
   if (as.length) { addAssets(as, undefined, 0); if (isPhone()) select(null); }
   return p;
+};
+/** The usual shape nearest to that of a video or photo. */
+const shapeLike = (v: Asset) => { const r = RATIOS.reduce((x, y) => (Math.abs(Math.log((y.w / y.h) * (v.height / v.width))) < Math.abs(Math.log((x.w / x.h) * (v.height / v.width))) ? y : x)); set({ project: { ...get().project, width: r.w, height: r.h } }); };
+
+/** Every video, photo and sound that some project on this device uses and whose file is here, the last used project first. */
+export interface Known { a: Asset; bytes: number }
+export const knownFiles = async (): Promise<Known[]> => {
+  const have = new Map((await readAll<FileRecord>('files').catch(() => [])).map((r) => [r.id, r])), out = new Map<string, Known>(), now = get().project;
+  for (const id of [now.id, ...shelf.cards.filter((c) => !c.deleted && c.id !== now.id).sort((x, y) => y.modified - x.modified).map((c) => c.id)]) {
+    const p = id === now.id ? now : await projectOf(id).catch(() => undefined); if (p) for (const a of [...(p.assets ?? [])].reverse()) if (!a.builtin && !out.has(a.id) && (have.has(a.id) || player.blobs.has(a.id)) && have.get(a.id)?.where !== 'folder') out.set(a.id, { a, bytes: a.size });
+  }
+  return [...out.values()];
+};
+export const fileFor = (a: Asset) => fileOf(a.id, a);
+/** A new project with files that were already looked at. `fresh` ones are copied to this device, the others are here. */
+export const createWith = async (ratio: string, use: { a: Asset; blob: Blob; fresh: boolean }[]) => {
+  const p = await createProject(ratio); for (const x of use) await takeIn(x.a, x.blob, x.fresh); const as = use.map((x) => x.a), v = as.find((a) => a.kind !== 'audio');
+  if (ratio === 'auto' && v) shapeLike(v); addAssets(as, undefined, 0); if (isPhone()) select(null); return p;
 };
 
 export const openProject = async (id: string) => {
