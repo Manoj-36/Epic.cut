@@ -1,0 +1,59 @@
+// English words in the middle of another language. People who speak Kannada say "color grading" or "download link" in every
+// other sentence, and want to read those words in English letters. The model writes them so by itself most of the time. This puts
+// right what is left: an English word in Kannada letters is written in its own, one that came out a letter off is mended, and an
+// ending that belongs to the word stays with it: "videoದಲ್ಲಿ".
+import type { Word } from '../../core/words.ts';
+
+/** What the file "english.kn" holds: words by how common they are, how English words are written in the other script, and endings. */
+export interface EnglishFile { v: 1; words: string[]; own: Record<string, string>; ends: string[]; loose: string[]; bent: [string, string][] }
+
+export class English {
+  private rank = new Map<string, number>(); private by = new Map<string, string[]>(); private own: Map<string, string>; private ends: string[]; private loose: Set<string>; private bent: [string, string][];
+  constructor(f: EnglishFile) {
+    if (f?.v !== 1) throw new Error('Captions could not be loaded. Try again.');
+    f.words.forEach((l, k) => { for (const w of l.split(' ')) if (w && !this.rank.has(w)) { this.rank.set(w, k); const s = `${w[0]}${w.length}`; (this.by.get(s) ?? this.by.set(s, []).get(s)!).push(w); } });
+    this.own = new Map(Object.entries(f.own)); this.ends = [...f.ends].sort((a, b) => b.length - a.length); this.loose = new Set(f.loose); this.bent = f.bent;
+  }
+
+  /** An English word that came out a letter off, as the only common word it can be. Names and new words stay as they were heard. */
+  mend(w: string): string {
+    if (w.length < 5 || this.rank.has(w)) return w;
+    let best = '', cost = 9, tie = false;
+    for (let n = w.length - 1; n <= w.length + 1; n++) for (const x of this.by.get(w[0] + n) ?? []) {
+      const d = apart(w, x, w.length > 7 ? 2 : 1); if (d > (w.length > 7 ? 2 : 1)) continue;
+      const c = d + this.rank.get(x)! * 0.4; if (c < cost - 1e-6) { best = x; cost = c; tie = false; } else if (c < cost + 1e-6) tie = true;
+    }
+    return best && !tie ? best : w;
+  }
+
+  /** One word with its ending. */
+  word(t: string): string {
+    const m = /^([a-z]+)(.*)$/.exec(t); if (m) return this.mend(m[1]) + m[2];
+    const whole = this.own.get(t); if (whole) return whole;
+    for (const e of this.ends) if (t.length - e.length >= 3 && t.endsWith(e)) { const x = this.own.get(t.slice(0, -e.length)); if (x) return x + e; }
+    for (const [e, as] of this.bent) if (t.length - e.length >= 3 && t.endsWith(e)) { const x = this.own.get(t.slice(0, -e.length) + '್'); if (x) return x + as; }
+    return t;
+  }
+
+  /** The words of a caption. An ending that was written apart joins the English word before it. */
+  tidy(ws: Word[]): Word[] {
+    const out: Word[] = [];
+    for (const w of ws) {
+      const l = out[out.length - 1];
+      if (l && this.loose.has(w.text) && /^[a-z]+$/.test(l.text)) out[out.length - 1] = { ...l, text: l.text + w.text, end: w.end, p: Math.min(l.p ?? 1, w.p ?? 1) };
+      else out.push({ ...w, text: this.word(w.text) });
+    }
+    return out;
+  }
+}
+
+/** How many letters two words differ in, given up on past `most`. */
+const apart = (a: string, b: string, most: number): number => {
+  let v = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const w = [i]; let low = i;
+    for (let j = 1; j <= b.length; j++) { w[j] = Math.min(v[j]! + 1, w[j - 1]! + 1, v[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1)); low = Math.min(low, w[j]!); }
+    if (low > most) return most + 1; v = w;
+  }
+  return v[b.length];
+};

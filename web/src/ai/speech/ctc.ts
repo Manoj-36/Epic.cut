@@ -6,6 +6,7 @@ import { letters } from '../../core/script.ts';
 import type { Piece } from './cutter.ts';
 import { RATE, evenWave, logMel } from './dsp.ts';
 import { type Graph, type Graphs, floats, logSoftmax, topK } from './graphs.ts';
+import type { English } from './english.ts';
 import { figures } from './figures.ts';
 import { alike, writes } from './languages.ts';
 import type { CtcModel } from './manifest.ts';
@@ -81,14 +82,14 @@ const SLOWEST = 0.7;
 
 export class Ctc implements Hearing {
   batch: number;
-  private g: Graphs; private m: CtcModel; private vocab: Map<number, string>; private guide?: Guide; private sense?: Sense; private drop: Set<string>;
+  private g: Graphs; private m: CtcModel; private vocab: Map<number, string>; private guide?: Guide; private sense?: Sense; private english?: English; private drop: Set<string>;
   /** Columns a language may not use, when all languages share one alphabet. */
   private never: number[] = [];
   /** Columns that mean the same sound in another script, and the column their chance belongs to. A model with one alphabet
    *  for all picks the script by itself, and for everyday Kannada it often picks Hindi's or Telugu's. Thrown away, those words were gaps. */
   private same: [number, number][] = [];
-  constructor(g: Graphs, m: CtcModel, vocab: Map<number, string>, lang: string, spelling?: Spelling, sense?: Sense) {
-    this.g = g; this.m = m; this.vocab = vocab; this.sense = sense; const { ctc } = m;
+  constructor(g: Graphs, m: CtcModel, vocab: Map<number, string>, lang: string, spelling?: Spelling, sense?: Sense, english?: English) {
+    this.english = english; this.g = g; this.m = m; this.vocab = vocab; this.sense = sense; const { ctc } = m;
     this.drop = new Set(ctc.drop ?? ['<unk>', '[UNK]', '<s>', '</s>', '<pad>', '[PAD]']);
     if (ctc.own) { const col = new Map([...vocab].map(([i, s]) => [s, i])); for (const [i, s] of vocab) { const k = alike(lang, s).find((x) => col.has(x)); if (k !== undefined) this.same.push([i, col.get(k)!]); } }
     if (ctc.own) this.never = [...vocab].filter(([i, s]) => i !== ctc.blank && s !== ctc.space && (!writes(lang, s.split(ctc.space).join('')) || (ctc.spoken && /[0-9]/.test(s)))).map(([i]) => i);
@@ -125,7 +126,8 @@ export class Ctc implements Hearing {
     for (const [i, p] of ps.entries()) {
       if (o.stop?.()) return ps.map(() => ({ words: [] }));
       const rows = this.rows(mid[i].t, mid[i].dims, p, lang);
-      const words = this.read(rows, this.sense ? await this.judge(rows, this.sense) : this.likely(rows, !!o.careful), p);
+      const read = this.read(rows, this.sense ? await this.judge(rows, this.sense) : this.likely(rows, !!o.careful), p);
+      const words = this.english?.tidy(read) ?? read;
       out.push({ words: this.m.ctc.spoken ? figures(lang, words) : words });
     }
     return out;

@@ -6,6 +6,7 @@ import { Cutter, FPS, LAP, type Piece, voiced, Ear } from './cutter.ts';
 import { RATE } from './dsp.ts';
 import type { Fetcher, Graphs } from './graphs.ts';
 import type { SpeechModel } from './manifest.ts';
+import { English } from './english.ts';
 import { Pieces, Sense } from './sense.ts';
 import { Spelling } from './spelling.ts';
 import { stitch } from './stitch.ts';
@@ -20,7 +21,7 @@ export const hearing = async (m: SpeechModel, g: Graphs, read: Fetcher, lang: st
   const text = new TextDecoder().decode(await read(m.type === 'whisper' ? 'tokenizer' : 'vocab'));
   if (m.type === 'whisper') return new Whisper(g, m, new ByteText(readVocab(text)));
   const spelling = m.files[`spelling.${lang}`] && new Spelling(await read(`spelling.${lang}`)), sense = m.files[`sense.${lang}`] && new Sense(g, `sense.${lang}`, new Pieces(new TextDecoder().decode(await read(`sense.${lang}.words`))));
-  return new Ctc(g, m, readVocab(text, lang), lang, spelling, sense);
+  return new Ctc(g, m, readVocab(text, lang), lang, spelling, sense, m.files[`english.${lang}`] && new English(JSON.parse(new TextDecoder().decode(await read(`english.${lang}`)))));
 };
 
 /** Cuts a piece that held too many words into two at its quietest place near the middle. */

@@ -37,7 +37,7 @@ export interface WhisperModel extends Base {
 }
 export interface CtcModel extends Base {
   type: 'ctc';
-  /** model (or encoder and head), vocab, and if there are any, per language, a spelling file "spelling.kn" and a language model "sense.kn" with its "sense.kn.words". */
+  /** model (or encoder and head), vocab, and if there are any, per language, a spelling file "spelling.kn" a language model "sense.kn" with its "sense.kn.words", and "english.kn" for English words in that language. */
   mel?: MelRecipe; // missing: the graph takes the wave itself
   ctc: {
     blank: number;
@@ -57,7 +57,7 @@ export type SpeechModel = WhisperModel | CtcModel;
 export interface Manifest { v: 1; models: SpeechModel[] }
 
 /** Every part of a model, or only what one language of it needs: what belongs to other languages is left out. */
-export const partsOf = (m: SpeechModel, lang?: string) => Object.entries(m.files).filter(([k]) => { const l = k.match(/^(?:spelling|sense)\.([a-z]+)/)?.[1]; return !lang || !l || l === lang; }).flatMap(([, f]) => f.parts);
+export const partsOf = (m: SpeechModel, lang?: string) => Object.entries(m.files).filter(([k]) => { const l = k.match(/^(?:spelling|sense|english)\.([a-z]+)/)?.[1]; return !lang || !l || l === lang; }).flatMap(([, f]) => f.parts);
 export const sizeOf = (m: SpeechModel, lang?: string) => partsOf(m, lang).reduce((n, p) => n + p.size, 0);
 
 /** Refuses a list that would fail later in a way nobody could explain. */
