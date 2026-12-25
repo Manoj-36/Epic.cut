@@ -11,12 +11,12 @@ const until = async (t, f, n = 200) => { for (let i = 0; i < n; i++) { if (await
 const text = (t, q) => t.ev((q) => document.querySelector(q)?.innerText ?? '', q), projects = async (t) => { await t.ui.press(/^Projects$/); await sleep(400); };
 const small = (t) => t.ev(() => [...document.querySelectorAll('.home button')].filter((b) => { const r = b.getBoundingClientRect(); return r.width && (r.height < 43.5 || r.width < 40); }).map((b) => b.getAttribute('aria-label') || b.innerText));
 export default {
-  async firstStart(t) {
+  firstStart: Object.assign(async (t) => {
     t.check('invites to a first video', /Your first video/.test(await text(t, '.hero')) && /They stay on this/.test(await text(t, '.hero')), await text(t, '.hero'));
     t.check('nothing sticks out at the side', await t.ev(() => document.querySelector('.home').scrollWidth <= innerWidth)); if (t.d.touch) t.check('large enough for a finger', !(await small(t)).length, await small(t));
     const [c] = await Promise.all([t.page.waitForFileChooser({ timeout: 20000 }), t.ui.press(/^Choose clips$/)]); await c.accept([path.join(MEDIA, 'astro.png')]);
     t.check('the clips open in the editor', await until(t, () => t.ev(() => epic.get().view === 'editor' && epic.get().project.tracks[0].clips.length === 1))); t.check('no complaints', !t.errors.length, t.errors);
-  },
+  }, { open: { editor: false } }),
   async carryOn(t) {
     await fill(t, [['Alpha', 'astro.png'], ['Beta', 'pic.jpg'], ['Gamma', 'astro.png']]); const on = () => text(t, '.hero-names .on');
     t.check('the last project first', (await on()) === 'Gamma', await on()); t.check('with its picture', await t.ev(() => !!document.querySelector('.hero-pic img')?.src));
@@ -31,7 +31,7 @@ export default {
   async everyWay(t) {
     const pick = async (press, file) => { const [c] = await Promise.all([t.page.waitForFileChooser({ timeout: 20000 }), press()]); await c.accept([path.join(MEDIA, file)]); await until(t, () => t.ev(() => epic.get().view === 'editor' && epic.get().project.tracks.some((k) => k.clips.length))); await sleep(700); };
     const home = async () => { await t.ev(() => epic.set({ view: 'home', sheet: null, sel: [] })); await sleep(400); }, now = () => t.ev(() => { const s = epic.get(); return { panel: s.panel, sheet: s.sheet, inspect: s.inspect }; });
-    await pick(() => t.ui.press(/^Edit clips$/), 'code.mp4'); await home();
+    await home(); await pick(() => t.ui.press(/^Edit clips$/), 'code.mp4'); t.check('Edit clips', (await t.ev(() => epic.get().view)) === 'editor'); await home();
     await t.ui.press(/^Copy the edit of a reel$/); await sleep(500); t.check('Copy the edit of a reel', !!(await text(t, '.ce'))); await t.page.keyboard.press('Escape'); await sleep(300);
     await t.ui.press(/^Edit a podcast$/); await sleep(500); t.check('Edit a podcast', /Podcast/.test(await text(t, '[aria-modal=true]'))); await t.page.keyboard.press('Escape'); await sleep(300);
     await t.ui.press(/^Templates$/); await sleep(500); t.check('Templates', /Templates/.test(await text(t, '[aria-modal=true]'))); await t.page.keyboard.press('Escape'); await sleep(300);
