@@ -4,6 +4,7 @@ test('the iPhone app gets files for Photos and files for the share sheet apart',
   const at = '../'.repeat(import.meta.url.split('/web/')[1].split('/').length - 1), heard: ((e: unknown) => void)[] = [], nav: Record<string, unknown> = {}, got: string[] = [];
   vi.doMock(`${at}src/ui/store.ts`, () => ({ get: vi.fn(), player: {}, set: vi.fn(), toast: vi.fn() })); vi.doMock(`${at}src/ui/panels/fx/lessons.ts`, () => ({ learnFrom: vi.fn() }));
   vi.stubGlobal('location', { origin: 'null', protocol: 'epiccut:', host: 'localhost' }); vi.stubGlobal('self', globalThis); vi.stubGlobal('top', globalThis); vi.stubGlobal('window', globalThis); vi.stubGlobal('navigator', nav);
+  vi.stubGlobal('epic', {}); // what the parts hang on for tests, set by the store that is left out here
   vi.stubGlobal('addEventListener', (_: string, f: (e: unknown) => void) => heard.push(f));
   vi.stubGlobal('FileReader', class { result = ''; onload = () => {}; readAsDataURL(b: Blob) { void b.arrayBuffer().then((a) => { this.result = `data:;base64,${btoa(String.fromCharCode(...new Uint8Array(a)))}`; this.onload(); }); } });
   await import(/* @vite-ignore */ `${at}src/ui/home/shell.ts`);
