@@ -6,3 +6,5 @@ export const openIntro = () => put('intro');
 export const closePodcast = () => put('');
 export const usePodcastOpen = () => use() === 'podcast';
 export const useIntroOpen = () => use() === 'intro';
+/** The intro has not been seen through to its end in a browser yet, so its two buttons stay hidden. To try it: localStorage.setItem('epic-try-intro', '1'). To show them to everybody: return true. */
+export const introReady = () => { try { return localStorage.getItem('epic-try-intro') === '1'; } catch { return false; } };

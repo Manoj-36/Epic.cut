@@ -1,6 +1,6 @@
 # Podcast mode
 
-Stage 1, the folder edit, and the first version of stage 2, the intro, are built. Stage 3 is a plan.
+Stage 1, the folder edit, is built, and so is the first version of stage 2, the intro, whose buttons are still hidden (see "How the intro works"). Stage 3 is a plan.
 
 For laptops and desktops. It comes after the features now under way. Three stages, in the order agreed with the owner: folder edit, one-minute intro, live. In every stage the result is an ordinary project: each cut, angle, caption and overlay can be changed by hand.
 
@@ -69,7 +69,13 @@ The same recordings (same seeds, talk and devices), now all with real samples, 4
 
 | Recordings | Drift within 20 ms an hour | Lined up (middle, largest error) |
 |---|---|---|
-@@DRIFT@@
+| 30, two or three people (2401) | 99.3%, was 42% on the same samples | 100% (2.1, 9.9 ms), was 99.3% (3.9, 24 ms) |
+| 30, with the text (2101) | 100%, was 46% from loudness | 100% (1.8, 9.6 ms) |
+| 30, no microphones (2201) | 100%, was 69% from loudness | 100% (1.8, 5.8 ms) |
+| 30, no wide camera (2331) | 100%, was 55% from loudness | 100% (1.7, 9.6 ms) |
+| 15 in hard rooms (3001) | 100%, was 37% on the same samples | 100% (2.0, 5.8 ms), was 100% (3.5, 18.7 ms) |
+
+- On set 2401 everything else stayed: start 100%, end 90% (was 87%), silences 99.2%, right person 99.7%, shots and length 100%, whole sentences 97.6%.
 - One device of one recording in 30 was 104 ms an hour off, which is 10 ms at the end of its six minutes.
 - In a hard room the folder edit still lines up, but shows everybody for most of the time: microphones that turn quiet parts up by themselves do not tell who talks (right person 33%).
 
@@ -84,7 +90,7 @@ A teaser of the best moments of the finished folder edit, about a minute long (t
 | Strong moments | `pickIntro` | A voice that stays clearly louder than is usual for that person, everybody laughing (with the sentence before it), a question at the end. A moment lasts 3 to 16 s |
 | Choosing | same | The episode in ten or more small parts, at most one moment from each, at least one from each fifth, everybody heard, as long as wished. All combinations are weighed, not only the best ones one by one. The strongest comes first, the others in the order they were said |
 | Clips | `introInFront`, `introAlone` | Shots, microphones and captions of a moment, cut at its ends; a slow move closer, a flash between moments, the name of each person when first seen, black before the episode. Made again, it takes the place of the earlier one |
-| Window | `ui/podcast/Intro.tsx` | "Make an intro" at the end of the folder edit and in the project's menu. Each moment can be heard and changed for another one |
+| Window | `ui/podcast/Intro.tsx` | Hidden until the browser test (`89-podcast/intro`) has passed as a whole: `introReady` in `ui/podcast/open.ts`. "Make an intro" at the end of the folder edit and in the project's menu. Each moment can be heard and changed for another one |
 
 Not built yet: large moving words from the captions, split screens, music cut to the beat.
 
@@ -113,7 +119,7 @@ Minimum for each is 90%. Not measured: whether a person would have chosen the sa
 | 12 of 50 minutes, 90 s (6301) | 100% | 95.2% | 99.5% | 100% | 100% | 100% | 92.9% | 7 ms |
 | 10 of 4 people (6501) | 100% | 96.1% | 99.0% | 100% | 100% | 100% | **82.0%** | 7 ms |
 | 10 without microphones (6401) | 100% | **89.0%** | 96.0% | 100% | 96.0% | 100% | 90.0% | 5 ms |
-| 6 of 6 minutes, real samples (6601) | 100% | 94.8% | 100% | 100% | 96.7% | 100% | **66.7%** | 20 ms |
+| 6 of 6 minutes, real samples (6601) | 100% | 94.8% | 100% | 100% | 96.7% | 100% | **66.7%** | 8 ms |
 
 - Without captions a sentence can only be told by who talks and how long the pause is; a long hesitation in the middle of a sentence looks the same. With captions that have full stops it is right.
 - Few strong moments in a short episode, or many people who all have to be heard, leave less to choose from.

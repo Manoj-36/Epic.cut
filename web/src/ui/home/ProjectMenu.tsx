@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../icons.tsx';
 import { toast, useStore } from '../store.ts';
 import { Menu } from './Menu.tsx';
-import { openIntro } from '../podcast/open.ts';
+import { introReady, openIntro } from '../podcast/open.ts';
 import { saveFile } from './save.ts';
 import { deleteProject, duplicateProject, findMissing, makeBackup, openProject, renameProject, sizeText, useShelf } from './storage.ts';
 
@@ -24,7 +24,7 @@ export const ProjectMenu = () => {
         : <Menu label="Project" side="start" items={[
           { name: 'Rename', icon: 'edit', run: () => setEditing(true) },
           { name: 'Duplicate', icon: 'duplicate', run: () => void duplicateProject(id).then((n) => { if (n) void openProject(n); }) },
-          ...(podcast ? [{ name: 'Make an intro', icon: 'voice', run: openIntro }] : []),
+          ...(podcast && introReady() ? [{ name: 'Make an intro', icon: 'voice', run: openIntro }] : []),
           { name: 'Save a backup file', icon: 'download', run: () => void backup(id) },
           ...(missing ? [{ name: `Find ${missing} missing file${missing > 1 ? 's' : ''}`, icon: 'search', run: () => void findMissing() }] : []),
           { name: 'Delete project', icon: 'trash', danger: true, run: () => void deleteProject(id) },

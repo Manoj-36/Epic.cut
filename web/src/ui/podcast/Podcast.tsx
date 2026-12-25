@@ -8,7 +8,7 @@ import { Icon } from '../icons.tsx';
 import { Btn, Chips, Toggle } from '../kit.tsx';
 import { usePhone } from '../phone.ts';
 import { edit, get, importFiles, player, set, toast } from '../store.ts';
-import { closePodcast, openIntro, usePodcastOpen } from './open.ts';
+import { closePodcast, introReady, openIntro, usePodcastOpen } from './open.ts';
 import { type Row, Stopped, firstCut, pickFolder, putCut, remembers } from './run.ts';
 import '../panels/fx.css';
 import '../copy/copy.css';
@@ -85,7 +85,7 @@ const Flow = () => {
               {done.unsure && <p className="pod-note"><Icon n="info" s={17} />The sound does not tell clearly who is talking, so the cameras take turns. A microphone for each person helps.</p>}
               {done.lost.length > 0 && <p className="pod-note"><Icon n="info" s={17} />{`Left out, because the sound fits to none of the others: ${done.lost.join(', ')}.`}</p>}</div>}
         </div>
-        {!phone && !work && <footer>{step === 0 ? <Btn kind="accent" icon="folder" onClick={() => void folder()}>Choose a folder</Btn> : step === 1 ? <Btn kind="accent" disabled={!hears || (own !== '' && !(parseFloat(own.replace(',', '.')) > 0))} onClick={() => void start()}>Make the first cut</Btn> : <div className="pod-end"><Btn onClick={() => setStep(1)}>Change something</Btn><Btn onClick={() => { closePodcast(); set({ panel: 'captions', sheet: 'captions' }); }}>Add captions</Btn>{done && done.to >= 40 && <Btn onClick={openIntro}>Make an intro</Btn>}<Btn kind="accent" onClick={closePodcast}>Open the timeline</Btn></div>}</footer>}
+        {!phone && !work && <footer>{step === 0 ? <Btn kind="accent" icon="folder" onClick={() => void folder()}>Choose a folder</Btn> : step === 1 ? <Btn kind="accent" disabled={!hears || (own !== '' && !(parseFloat(own.replace(',', '.')) > 0))} onClick={() => void start()}>Make the first cut</Btn> : <div className="pod-end"><Btn onClick={() => setStep(1)}>Change something</Btn><Btn onClick={() => { closePodcast(); set({ panel: 'captions', sheet: 'captions' }); }}>Add captions</Btn>{introReady() && done && done.to >= 40 && <Btn onClick={openIntro}>Make an intro</Btn>}<Btn kind="accent" onClick={closePodcast}>Open the timeline</Btn></div>}</footer>}
       </div>
     </div>
   );
