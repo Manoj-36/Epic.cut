@@ -67,4 +67,5 @@ Works in our own tests, but not scored on his videos. Counts as not done.
 | Paste a link | opens Instagram, the person downloads there | |
 | Files kept on the device | tests pass since 23 December, lost on his iPhone before | Close the page, open it an hour later |
 | Podcast live with microphones that even out the loudness themselves | right person **41**: the sound does not tell who talks; the cameras have to be tapped | Turn automatic gain off at the microphone |
+| Podcast live when the tab is closed in the middle | test does not pass: the recording was not offered again | not yet |
 | Phone apps, landing page | not on the page yet | |

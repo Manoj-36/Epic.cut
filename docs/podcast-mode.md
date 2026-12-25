@@ -210,7 +210,12 @@ Needs Chrome or Edge on a computer. The files belong to the project and go with 
 - "Clean" is close to its limit: one turn in ten begins while the one before still talks.
 - One decision takes 0.1 ms, every few seconds 6 to 9 ms, 81 ms at most (busy machine).
 
-BROWSER
+### In the browser, 25 December (`tests/e2e/scenarios/90-live.mjs`, busy machine)
+Three cameras and two microphones played by the page, 92 seconds, files of 20 s:
+- **Passes:** the camera changed at both changes of speaker in time; right person live 97.7%, in the finished project 99.8%; the programme showed what the switches say in 99.7% of 360 looks, about 2 s behind life; nothing twice; every device has all its files, the last one as long as the recording. A tapped camera stayed on until it was handed back, in the programme and in the project.
+- **Does not pass yet, `wholeWay`:** one shot of 17 had a picture 0.9 s old, and its sound could not be recognised, just when a finished stretch was being edited. The page of the test plays the devices itself and stands still for that moment, which real devices do not; but that this is the cause is a guess, not shown. Moving the made devices to a thread of their own was tried and gave no pictures at all.
+- **Does not pass yet, `closedTab`:** the tab was ended after 70 s, but the opened page did not offer the recording within 10 s. Why is not known. So "nothing lost when the tab is closed" is **not proven**.
+- Not tried: real cameras and microphones, an hour of recording in the browser, a plug pulled out in the browser (only in the unit tests).
 
 ### Phones as wireless cameras: what it would take
 Not built. The picture has to come from the phone to the laptop, and a page alone cannot find another device.
