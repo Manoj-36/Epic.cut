@@ -1,4 +1,5 @@
 // The ready-made pictures of the filter cards: one for every filter, light enough, with a band on which white letters can be read, and a source for every photo.
+// @ts-expect-error the tests run in Node, whose types the app does not install
 import fs from 'node:fs';
 import { expect, test } from 'vitest';
 import { FILTERS } from '../src/core/catalog.ts';

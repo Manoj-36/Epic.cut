@@ -43,6 +43,14 @@ export default {
     t.check('every setting can be reached, with the name of the effect', top.over <= 0 && top.name > 0, top); t.check('and the chosen picture stays in sight above them', top.seen > (t.d.h < 700 ? 0.6 : 0.97), top);
     await t.ui.press(/^fewer settings$/i); await sleep(500); const on = await t.ui.need(/^colour frame$/i); t.check('back at the list, at the chosen one', !on.covered, on.by); await t.ui.press(/^texture$/i); await sleep(400); const b = await t.ui.need(/^stained glass$/i); t.check('another group shows its effects', !b.covered, b.by);
   },
+  /** From a layer over everything onto the clip in the picture and back, each one step to undo. */
+  async effectMoves(t) {
+    if (!phone(t)) skip('phones only'); const [a] = await ready(t); await t.ev(() => epic.player.seek(0.5)); await t.ui.press(/^effects$/i); await sleep(400); await t.ui.press(/^video effects$/i); await sleep(900); await t.ui.press(/^glow$/i); await sleep(600);
+    const now = () => t.ev((id) => { const c = epic.get().project.tracks.flatMap((k) => k.clips); return { layers: c.filter((q) => q.kind === 'fx').map((q) => q.effect), clip: c.find((q) => q.id === id).effect, steps: epic.get().past.length }; }, a.id);
+    const one = await now(); t.check('it starts as a layer', one.layers[0] === 'glow' && !one.clip, one); await t.ev(() => [...document.querySelectorAll('.fx-tile')].find((e) => e.title === 'Glow').click()); await sleep(500);
+    await t.ui.press(/^this clip$/i); await sleep(600); const two = await now(); t.check('then it is on the clip, in one step', !two.layers.length && two.clip === 'glow' && two.steps === one.steps + 1, two);
+    if (!(await t.ui.box(/^over everything$/i))) await t.ui.press(/^more settings$/i); await sleep(400); await t.ui.press(/^over everything$/i); await sleep(600); const three = await now(); t.check('and back', three.layers[0] === 'glow' && !three.clip && three.steps === two.steps + 1, three);
+  },
   /** The tools of a chosen clip opened while the picture showed another one, so nothing seemed to happen. */
   async showsWhatIsEdited(t) {
     if (!phone(t)) skip('phones only'); const [a, b] = await ready(t, 2); void b; await t.ev((id) => { epic.player.seek(3); epic.select(id); }, a.id); await sleep(400); await t.ui.press(/^effects$/i); await sleep(500); const r = await t.ev((id) => { const c = epic.get().project.tracks.flatMap((k) => k.clips).find((q) => q.id === id); return [epic.player.now(), c.start, c.start + c.dur]; }, a.id); t.check('the playhead went to the chosen clip', r[0] >= r[1] && r[0] < r[2], r);
