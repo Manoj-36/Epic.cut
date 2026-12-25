@@ -84,4 +84,9 @@ export default {
     const [a] = await imp(t, 'code.mp4'), p = project([a], 1080, 1922); put(p, a, { span: 2 }); await load(t, p); await sleep(1500); await t.ev(() => { __long.length = 0; }); await t.ui.press(/^export$/i); await sleep(5000); const l = await t.ev(() => __long.map((x) => x.ms)); t.measure('longest standstill, ms', Math.max(0, ...l)); t.check('no long standstill', Math.max(0, ...l) < (t.d.cpu > 1 ? 400 : 200), l);
     const s = await t.ev(() => [...document.querySelectorAll('.xrow')][0].innerText.split(/\s+/)); t.check('the sizes between 480p and 4K are there for a tall picture', ['720p', '1080p', '2K'].every((x) => s.includes(x)), s);
   },
+  /** One step back while a tool is open: the clip stays chosen and the tool stays open. */
+  async undoKeepsTheTool(t) {
+    const [a] = await ready(t, 2); await t.ev((id) => { epic.select(id); }, a.id); await sleep(300); await t.ev((id) => epic.editClip(id, (c) => { c.filter = 'mono'; }), a.id); if (phone(t)) await t.ui.press(/^filters$/i); await sleep(500); await t.ui.press(/^undo$/i); await sleep(400);
+    const r = await t.ev((id) => { const s = epic.get(); return { sel: s.sel.join() === id, sheet: s.sheet, filter: s.project.tracks.flatMap((k) => k.clips).find((c) => c.id === id).filter }; }, a.id); t.check('undone, with the clip still chosen', r.sel && !r.filter, r); if (phone(t)) t.check('and the tool still open', !!r.sheet, r);
+  },
 };
