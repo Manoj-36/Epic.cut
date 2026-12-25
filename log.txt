@@ -1,0 +1,92 @@
+pass 12-sharp/wires (high, 3.3s)
+     {"unevenness":{"paused":0.012,"playing":0.012}}
+     device: {"tier":"high","draw":28.8,"decode":0}
+pass 40-text/presets (high, 3.4s)
+     device: {"tier":"high","draw":28.3,"decode":0}
+pass 40-text/animations (high, 17.6s)
+     device: {"tier":"high","draw":28.5,"decode":0}
+pass 40-text/longWords (high, 1.3s)
+     device: {"tier":"high","draw":28.5,"decode":0}
+pass 40-text/hugeText (high, 0.8s)
+     {"ms":39}
+pass 40-text/scripts (high, 2.4s)
+     device: {"tier":"high","draw":28.5,"decode":0}
+pass 40-text/stickers (high, 25.3s)
+     device: {"tier":"high","draw":28.2,"decode":0}
+pass 50-time/speeds (high, 3.2s)
+     device: {"tier":"high","draw":28.7,"decode":239}
+pass 50-time/curves (high, 7.3s)
+     device: {"tier":"high","draw":28.9,"decode":143}
+pass 50-time/reverse (high, 2.1s)
+     device: {"tier":"high","draw":28.5,"decode":347}
+pass 50-time/firstReversedFrame (high, 0.9s)
+     device: {"tier":"high","draw":0,"decode":243}
+pass 50-time/splitReversed (high, 1.1s)
+     device: {"tier":"high","draw":0,"decode":370}
+pass 50-time/freeze (high, 1.0s)
+     device: {"tier":"high","draw":0,"decode":82}
+pass 50-time/tinyClips (high, 1.6s)
+     device: {"tier":"high","draw":28.7,"decode":169}
+pass 50-time/sameFileThreeTimes (high, 0.9s)
+     device: {"tier":"high","draw":0,"decode":33}
+pass 50-time/sequential (high, 2.3s)
+     device: {"tier":"high","draw":28.6,"decode":194}
+pass 50-time/oddRates (high, 2.8s)
+     {"fps1.mp4":167,"fps120.mp4":253,"vfr.mp4":166,"offset.mp4":133,"longgop.mp4":936}
+     device: {"tier":"high","draw":28.5,"decode":157}
+pass 50-time/keyframes (high, 0.9s)
+pass 70-play/oneClipHd (high, 6.2s)
+     {"1080p":{"startMs":110,"fps":29.3,"medianGap":34,"p95Gap":51,"worstGap":68,"over50ms":7,"undecoded":4,"scale":0.89,"soundGaps":0,"soundLate":0,"longTasks":0,"longestTask":0,"load":0}}
+     device: {"tier":"high","draw":28,"decode":0}
+pass 70-play/typicalEdit (high, 7.0s)
+     {"typical":{"startMs":106,"fps":28.6,"medianGap":34,"p95Gap":46,"worstGap":87,"over50ms":4,"undecoded":8,"scale":0.71,"soundGaps":0,"soundLate":0,"longTasks":0,"longestTask":0,"load":0}}
+     device: {"tier":"high","draw":30.2,"decode":426}
+pass 70-play/tenOverlays (high, 5.3s)
+     {"tenOverlays":{"startMs":110,"fps":29.5,"medianGap":32,"p95Gap":49,"worstGap":91,"over50ms":3,"undecoded":5,"scale":0.65,"soundGaps":0,"soundLate":0,"longTasks":0,"longestTask":0,"load":0},"decodersAtOnce":12,"picturesHeld":67}
+     device: {"tier":"high","draw":28.4,"decode":31}
+pass 70-play/sixtyClips (high, 7.4s)
+     {"sixtyCuts":{"startMs":101,"fps":30,"medianGap":33,"p95Gap":34,"worstGap":35,"over50ms":0,"undecoded":0,"scale":1,"soundGaps":0,"soundLate":0,"longTasks":0,"longestTask":0,"load":0},"decodersAtOnce":2}
+     device: {"tier":"high","draw":28.6,"decode":472}
+pass 70-play/uhd (high, 4.2s)
+     {"4K":{"startMs":83,"fps":14.6,"medianGap":56,"p95Gap":231,"worstGap":237,"over50ms":28,"undecoded":56,"scale":0.4,"soundGaps":0,"soundLate":0,"longTasks":0,"longestTask":0,"load":0},"picturesHeld":7,"MBinPictures":83}
+     device: {"tier":"high","draw":28.9,"decode":0}
+pass 70-play/fps120 (high, 4.4s)
+     {"120fps":{"startMs":111,"fps":29.9,"medianGap":33,"p95Gap":44,"worstGap":51,"over50ms":1,"undecoded":0,"scale":1,"soundGaps":0,"soundLate":0,"longTasks":0,"longestTask":0,"load":0}}
+     device: {"tier":"high","draw":28.2,"decode":0}
+pass 70-play/reversedAndFast (high, 6.1s)
+     {"reverse then 3x":{"startMs":106,"fps":27.2,"medianGap":33,"p95Gap":67,"worstGap":135,"over50ms":12,"undecoded":29,"scale":0.71,"soundGaps":0,"soundLate":0,"longTasks":0,"longestTask":0,"load":0}}
+     device: {"tier":"high","draw":28.5,"decode":205}
+pass 70-play/cutoutPlaying (high, 6.0s)
+     {"cutout":{"startMs":104,"fps":16.8,"medianGap":57,"p95Gap":65,"worstGap":144,"over50ms":56,"undecoded":81,"scale":0.4,"soundGaps":0,"soundLate":0,"longTasks":1,"longestTask":67,"load":0}}
+     device: {"tier":"high","draw":28.3,"decode":0}
+pass 70-play/editWhilePlaying (high, 4.0s)
+     {"editing":{"startMs":113,"fps":30.1,"medianGap":33,"p95Gap":50,"worstGap":51,"over50ms":4,"undecoded":0,"scale":1,"soundGaps":0,"soundLate":0,"longTasks":0,"longestTask":0,"load":0}}
+     device: {"tier":"high","draw":28.4,"decode":0}
+pass 70-play/seekWhilePlaying (high, 2.6s)
+     {"msToCarryOn":[114,100,98,98,99,100]}
+     device: {"tier":"high","draw":0,"decode":167}
+pass 70-play/playPauseHammer (high, 2.4s)
+     device: {"tier":"high","draw":28.5,"decode":0}
+pass 70-play/scrub (high, 13.5s)
+     {"hd.mp4":{"jumpMedian":318,"jumpWorst":375,"ms":1889,"settleMs":339,"picturesPerSecond":17.5,"worstWait":163},"longgop.mp4":{"jumpMedian":624,"jumpWorst":1225,"ms":1737,"settleMs":247,"picturesPerSecond":15,"worstWait":413}}
+     device: {"tier":"high","draw":27.9,"decode":137}
+pass 85-template/fromHome (high, 21.2s)
+     {"found":["3 shots in 00:06, 1.5 seconds each on average","3 plain cuts","Split screen with 2 panels and 1 picture on top of the main one","Music at 120 beats a minute. The cuts do not follow the beat","3 shots with a zoom or pan","Looks: Fade to black","A light colour change","The template holds only the edit, not the video. Grain, glow and dark corners are left out.","Use it now","Save for later"]}
+     device: {"tier":"high","draw":28.7,"decode":0}
+pass 85-template/fill (high, 25.7s)
+     {"found":["3 shots in 00:06, 1.5 seconds each on average","3 plain cuts","Split screen with 2 panels and 1 picture on top of the main one","Music at 120 beats a minute. The cuts do not follow the beat","3 shots with a zoom or pan","Looks: Fade to black","A light colour change","The template holds only the edit, not the video. Grain, glow and dark corners are left out.","Use it now","Save for later"],"places":[[1,1.2,false],[2,1.5,true],[3,1.2,true],[4,1.8,false],[5,1,true],[6,1.5,false]]}
+     device: {"tier":"high","draw":28.3,"decode":0}
+pass 85-template/stopAndErrors (high, 7.7s)
+     {"broken file":"This video could not be studied\n\nEpic Cut could not read \"noise.mp4\". Try an MP4, MOV or WebM file."}
+     device: {"tier":"high","draw":28.2,"decode":0}
+pass 85-template/ownVideoStays (high, 27.1s)
+     device: {"tier":"high","draw":28.2,"decode":0}
+pass 85-template/links (high, 19.9s)
+     {"page link":"The video could not be read from this link\n\nIts site does not let other web pages read it, or there is no connection. Save the video first, then choose the file."}
+     device: {"tier":"high","draw":28.5,"decode":0}
+pass 85-template/reloadWhileAway (high, 3.5s)
+     device: {"tier":"low","draw":27.8,"decode":0}
+pass 85-template/shared (high, 22.4s)
+     device: {"tier":"low","draw":28.4,"decode":0}
+
+37 passed, 0 failed, 0 skipped on high
