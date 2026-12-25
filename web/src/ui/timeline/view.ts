@@ -93,7 +93,7 @@ export class TimelineView {
   private get lanes() { return this.phone && this.packed < 0.5 && this.g?.m !== 'move' ? lanesOf(get().project) : []; }
   private get tall() { return rowsHeight(this.rows) + this.lanes.length * (LANE + GAP); }
   private laneY(i: number) { return this.top - this.sy + rowsHeight(this.rows) + GAP + i * (LANE + GAP); }
-  private get top() { const free = this.room - this.tall; return this.rh + (free < 16 ? 8 : this.phone ? free / 2 : Math.min(34, free / 2)); }
+  private get top() { const free = this.room - this.tall; return this.rh + (free < 16 ? 8 : Math.min(this.phone ? 16 : 34, free / 2)); }
   private get maxSy() { return Math.max(0, this.tall + 16 - this.room); }
   private rowY(r: Row) { return this.top + r.y - this.sy; }
   private get maxSx() { return Math.max(0, this.dur * this.zoom - this.W * 0.4); }

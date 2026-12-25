@@ -1,14 +1,15 @@
-// Export: choose, wait, then save or share. The work happens in its own worker, so this window stays quick.
+// Export: choose, wait, then save or share. On a phone the settings drop down from the size button in the top bar and
+// the Export button beside it starts at once; on a computer both open this window. The work happens in its own worker, so this window stays quick.
 import { learnFrom } from '../panels/fx/lessons.ts';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { type Project, fmtTime, projectDuration } from '../../core/model.ts';
 import type { ExportOptions } from '../../engine/protocol.ts';
 import type { ExportResult } from '../../engine/export.ts';
-import { AUDIO_RATE, bitrateFor, canEncode, frameSize } from '../../engine/sizes.ts';
+import { AUDIO_RATE, MBPS, canEncode, frameSize, goodMbps } from '../../engine/sizes.ts';
 import { Icon } from '../icons.tsx';
-import { Btn, Chips, Slider, Tabs, Toggle } from '../kit.tsx';
+import { Btn, Chips, Slider, Toggle } from '../kit.tsx';
 import { get, player, set, useStore } from '../store.ts';
-import { Menu } from './Menu.tsx';
+import { Stops } from './Stops.tsx';
 import { isApple } from './offline.ts';
 import { canShare, saveFile, shareFile } from './save.ts';
 import { sizeText } from './storage.ts';
@@ -21,23 +22,30 @@ const KINDS: { id: Kind; name: string; hint: string }[] = [
   { id: 'av1', name: 'MP4 AV1', hint: 'Smallest file. Slow to make, and older devices cannot play it.' },
   { id: 'vp9', name: 'WebM', hint: 'For websites and Android. iPhones may not play it.' },
 ];
-const SHORT = [{ v: 480, name: '480p' }, { v: 720, name: '720p' }, { v: 1080, name: '1080p' }, { v: 1440, name: '2K' }, { v: 2160, name: '4K' }];
-const SIZE_HINT: Record<number, string> = { 480: 'Smallest file', 720: 'Quick to send', 1080: 'Best for social', 1440: 'Sharper', 2160: 'Largest file' };
+const SHORT = [{ v: 480, name: '480P' }, { v: 720, name: '720P' }, { v: 1080, name: '1080P' }, { v: 1440, name: '2K' }, { v: 2160, name: '4K' }];
+const SIZE_HINT: Record<number, string> = { 480: 'Smallest file', 720: 'Quick to send', 1080: 'Best for phones and social', 1440: 'Sharper on big screens', 2160: 'The finest picture, a large file' };
 const RATES = [24, 25, 30, 50, 60];
+const RATE_HINT: Record<number, string> = { 24: 'The look of films', 25: 'As on European TV', 30: 'Smooth, the usual choice', 50: 'Very smooth', 60: 'Smoothest playback' };
 const KEY = 'epic.export';
-type Choice = Partial<{ height: number; quality: number; kind: Kind; fps: number }>;
+type Choice = Partial<{ height: number; mbps: number; kind: Kind; fps: number }>;
 let chosen: Choice | null = null; // also holds them where the browser refuses to store anything
 /** The last export choices. The size can also be set from the editor's top bar. */
 const saved = (): Choice => { if (!chosen) { try { chosen = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Choice; } catch { chosen = {}; } } return chosen; };
 /** Settings for the next time the window opens; `what` is only for that one time. */
-export const nextExport: { what: What } = { what: 'video' };
+export const nextExport: { what: What; go: boolean } = { what: 'video', go: false };
 export const keepExport = (c: { height?: number }) => keep(c);
-const keep = (c: Choice) => { chosen = { ...saved(), ...c }; try { localStorage.setItem(KEY, JSON.stringify(chosen)); } catch { /* blocked */ } };
+const subs = new Set<() => void>();
+const keep = (c: Choice) => { chosen = { ...saved(), ...c }; try { localStorage.setItem(KEY, JSON.stringify(chosen)); } catch { /* blocked */ } for (const f of subs) f(); };
+const useSaved = () => useSyncExternalStore((f) => { subs.add(f); return () => { subs.delete(f); }; }, saved);
 
-export const SizeMenu = () => {
-  const [v, setV] = useState(() => saved().height ?? 1080), open = useStore((s) => s.exportOpen);
-  useEffect(() => { if (!open) setV(saved().height ?? 1080); }, [open]);
-  return <Menu label="Export size" className="size" items={SHORT.map((s) => ({ name: s.name, hint: SIZE_HINT[s.v], icon: s.v === v ? 'check' : 'none', on: s.v === v, run: () => { keep({ height: s.v }); setV(s.v); } }))}><span>{SHORT.find((s) => s.v === v)?.name ?? `${v}p`}</span><Icon n="down" s={14} /></Menu>;
+let startNow: (() => void) | null = null; // while the settings are open
+/** Exports with the settings as they stand. */
+export const exportNow = () => { if (startNow) startNow(); else { nextExport.go = true; set({ exportOpen: true }); } };
+
+/** The size in the top bar. Opens and closes the settings. */
+export const SizeButton = () => {
+  const open = useStore((s) => s.exportOpen), v = useSaved().height ?? 1080, name = SHORT.find((s) => s.v === v)?.name ?? `${v}P`;
+  return <button type="button" className="size" aria-haspopup="dialog" aria-expanded={open} aria-label={`Export settings, ${name}`} onClick={() => set({ exportOpen: !open })}><span>{name}</span><i className="tri" /></button>;
 };
 const left = (s: number) => (s < 5 ? 'A few seconds left' : s < 55 ? `About ${Math.ceil(s / 5) * 5} seconds left` : s < 90 ? 'About a minute left' : `About ${Math.round(s / 60)} minutes left`);
 
@@ -62,21 +70,28 @@ const stayAwake = () => {
 export const ExportDialog = () => {
   const [p] = useState<Project>(() => get().project), total = projectDuration(p), was = useMemo(saved, []);
   const [what, setWhat] = useState<What>(() => { const w = nextExport.what; nextExport.what = 'video'; return w; });
-  const [height, setHeight] = useState(was.height ?? 1080), [fps, setFps] = useState(was.fps ?? p.fps), [quality, setQuality] = useState(was.quality ?? 0.5), [kind, setKind] = useState<Kind>(was.kind ?? 'avc');
+  const [height, setHeight] = useState(was.height ?? 1080), [fps, setFps] = useState(was.fps ?? p.fps), [mbps, setMbps] = useState<number | undefined>(was.mbps), [kind, setKind] = useState<Kind>(was.kind ?? 'avc');
+  const [go, setGo] = useState(() => { const g = nextExport.go; nextExport.go = false; return g && total > 0; });
   const [part, setPart] = useState(false), [from, setFrom] = useState(0), [to, setTo] = useState(total);
   const [can, setCan] = useState<Record<string, boolean> | null>(null);
-  const [run, setRun] = useState<{ at: number; fps: number; began: number; now: number } | null>(null), job = useRef<{ cancel: () => void } | null>(null);
+  const [run, setRun] = useState<{ at: number; fps: number; began: number; now: number } | null>(() => (go ? { at: 0, fps: 0, began: performance.now(), now: performance.now() } : null)), job = useRef<{ cancel: () => void } | null>(null);
   const [done, setDone] = useState<{ file: File; url: string; r: ExportResult | null } | null>(null), [error, setError] = useState(''), [saving, setSaving] = useState(''), [slept, setSlept] = useState(false);
   const [cover, setCover] = useState(''), box = useRef<HTMLDivElement>(null);
 
   useEffect(() => { player.pause(); let u = '', gone = false; player.remote.call<Blob>('snapshot', [player.time, 360]).then((b) => { if (gone) return; u = URL.createObjectURL(b); setCover(u); }, () => {}); return () => { gone = true; if (u) URL.revokeObjectURL(u); }; }, []);
   // What this device can encode, asked once per rate.
-  useEffect(() => { let off = false; void (async () => { const o: Record<string, boolean> = {}; await Promise.all(SHORT.flatMap(({ v }) => KINDS.map(async (k) => { const [w, h] = frameSize(p.width, p.height, v); o[`${k.id}${v}`] = await canEncode(k.id, w, h, fps, quality); }))); if (!off) setCan(o); })(); return () => { off = true; }; }, [fps]); // eslint-disable-line
+  useEffect(() => { let off = false; void (async () => { const o: Record<string, boolean> = {}; await Promise.all(SHORT.flatMap(({ v }) => KINDS.map(async (k) => { const [w, h] = frameSize(p.width, p.height, v); o[`${k.id}${v}`] = await canEncode(k.id, w, h, fps); }))); if (!off) setCan(o); })(); return () => { off = true; }; }, [fps]); // eslint-disable-line
   const kinds = KINDS.filter((k) => !can || SHORT.some((s) => can[`${k.id}${s.v}`])), sizes = SHORT.filter((s) => !can || can[`${kind}${s.v}`]);
   useEffect(() => { if (!can) return; if (kinds.length && !kinds.some((k) => k.id === kind)) setKind(kinds[0].id); else if (sizes.length && !sizes.some((s) => s.v === height)) setHeight((sizes.filter((s) => s.v <= height).at(-1) ?? sizes[0]).v); }, [can, kind]); // eslint-disable-line
 
-  const secs = Math.max(0, (part ? to - from : total)), [w, h] = frameSize(p.width, p.height, height);
-  const bytes = what === 'sound' ? secs * 48000 * 4 : ((bitrateFor(w, h, fps, kind, quality) * 0.92 + AUDIO_RATE) / 8) * secs;
+  // Only what goes with the chosen size: rates of pictures first, then bits.
+  const [w, h] = frameSize(p.width, p.height, height), good = goodMbps(w, h, fps, kind), [fine, setFine] = useState({ fps: RATES, mbps: MBPS });
+  useEffect(() => { let off = false; const all = async (l: number[], f: (v: number) => Promise<boolean>) => { const o = await Promise.all(l.map(f)); return l.filter((_, i) => o[i]); }; void Promise.all([all(RATES, (r) => canEncode(kind, w, h, r)), all(MBPS, (m) => canEncode(kind, w, h, fps, m * 1e6))]).then(([a, b]) => { if (!off) setFine({ fps: a, mbps: b }); }); return () => { off = true; }; }, [kind, w, h, fps]);
+  const bits = !fine.mbps.length || fine.mbps.includes(mbps ?? good) ? mbps ?? good : fine.mbps.filter((m) => m <= (mbps ?? good)).at(-1) ?? fine.mbps[0];
+  useEffect(() => { if (!run && !done) keep({ height, fps, kind, mbps }); }, [height, fps, kind, mbps]); // eslint-disable-line
+
+  const secs = Math.max(0, (part ? to - from : total));
+  const bytes = what === 'sound' ? secs * 48000 * 4 : ((bits * 1e6 + (p.assets.some((a) => a.hasAudio || a.kind === 'audio') ? AUDIO_RATE : 0)) / 8) * secs;
   const big = p.assets.reduce((m, a) => Math.max(m, Math.min(a.width, a.height)), 0);
 
   const close = () => { job.current?.cancel(); job.current = null; if (done) { URL.revokeObjectURL(done.url); if (done.r) forget(done.r); } set({ exportOpen: false }); };
@@ -87,8 +102,7 @@ export const ExportDialog = () => {
       try { const b = await player.remote.call<Blob>('snapshot', [player.time, Math.max(480, height)]), f = new File([b], `${p.name.replace(/[^\p{L}\p{N} _-]+/gu, '').trim() || 'Epic Cut'} ${fmtTime(player.time, p.fps).replace(/[:.]/g, '-')}.png`, { type: 'image/png' }); setDone({ file: f, url: URL.createObjectURL(f), r: null }); } catch (e) { setError((e as Error).message); }
       setRun(null); return;
     }
-    keep({ height, quality, kind, fps });
-    const o: ExportOptions = { height, fps, format: kind === 'vp9' ? 'webm' : 'mp4', codec: kind, quality, audioOnly: what === 'sound', ...(part ? { from, to } : {}) };
+    const o: ExportOptions = { height, fps, format: kind === 'vp9' ? 'webm' : 'mp4', codec: kind, quality: 0.5, bitrate: bits * 1e6, audioOnly: what === 'sound', ...(part ? { from, to } : {}) };
     const began = performance.now(), sleep = stayAwake(), hid = () => { if (document.hidden) setSlept(true); };
     document.addEventListener('visibilitychange', hid);
     setRun({ at: 0, fps: 0, began, now: began });
@@ -99,6 +113,9 @@ export const ExportDialog = () => {
       if (x.message !== 'cancelled') setError(/quota|storage is full/i.test(`${x.name} ${x.message}`) ? `There is not enough free space for this video. It needs about ${sizeText(bytes)}. Free up space or choose a smaller size.` : document.hidden || slept ? 'The export stopped because Epic Cut was not on screen. Keep it open until it is done.' : x.message);
     } finally { sleep(); document.removeEventListener('visibilitychange', hid); job.current = null; setRun(null); }
   };
+  // Started from the top bar: waits until it is known what this device can do, then goes.
+  useEffect(() => { if (!go || !can) return; if (sizes.length && !can[`${kind}${height}`]) return; setGo(false); if (sizes.length) void start(); else setRun(null); }, [go, can, kind, height]); // eslint-disable-line
+  useEffect(() => { startNow = () => { if (!run && !done && total > 0 && !(what === 'video' && can && !sizes.length)) void start(); }; return () => { startNow = null; }; });
   const cancel = () => { job.current?.cancel(); };
   const save = async () => { if (!done) return; setSaving('Saving'); try { const how = await saveFile(done.file, done.file.name, (v) => setSaving(`Saving ${Math.round(v * 100)}%`)); setSaving(how === 'app' ? 'Saved' : how === 'viewer' ? 'Saved' : how === 'asked' ? 'Look in your downloads. Nothing there? Hold or right-click the video and choose Save.' : isApple() ? 'Saved to Files, in Downloads' : 'Saved to your downloads'); } catch (e) { setSaving(''); setError((e as Error).message); } };
   const share = async () => { if (!done) return; try { if (await shareFile(done.file)) setSaving('Shared'); } catch { setError('This browser could not open the share sheet. Use Save instead.'); } };
@@ -107,8 +124,8 @@ export const ExportDialog = () => {
   const eta = run && run.at > 0.02 ? ((run.now - run.began) / 1000) * (1 / run.at - 1) : 0, sharable = done && canShare(done.file), shareFirst = sharable && isApple();
 
   return (
-    <div className="xback" onPointerDown={(e) => { if (e.target === e.currentTarget && !run) close(); }}>
-      <div className={`xport${done ? ' is-done' : ''}`} role="dialog" aria-modal="true" aria-labelledby="x-h" tabIndex={-1} ref={box}>
+    <div className={`xback${run || done ? '' : ' is-set'}`} onPointerDown={(e) => { if (e.target === e.currentTarget && !run) close(); }}>
+      <div className={`xport${done ? ' is-done' : run ? '' : ' is-set'}`} role="dialog" aria-modal={!!(run || done)} aria-labelledby="x-h" tabIndex={-1} ref={box}>
         <header><h2 id="x-h">{done ? 'Ready' : run ? 'Exporting' : 'Export'}</h2><Btn icon="close" title={run ? 'Stop and close' : 'Close'} onClick={close} /></header>
         <div className="xshow" style={{ '--ar': `${p.width} / ${p.height}`, '--wide': p.width / p.height } as React.CSSProperties}>
           {done ? done.file.type.startsWith('video') ? <video src={done.url} controls playsInline preload="metadata" /> : done.file.type.startsWith('audio') ? <div className="xsound"><Icon n="audio" s={40} /><audio src={done.url} controls /></div> : <img src={done.url} alt="The exported frame" />
@@ -138,28 +155,28 @@ export const ExportDialog = () => {
           </div>
         ) : (
           <div className="xside">
-            <Tabs items={[{ id: 'video', name: 'Video', icon: 'media' }, { id: 'sound', name: 'Sound only', icon: 'audio' }, { id: 'picture', name: 'This frame', icon: 'camera' }]} value={what} onChange={(v) => { setWhat(v as What); setError(''); }} />
             <div className="xopts">
-              {what !== 'sound' && <div className="xrow"><h3>Size</h3><Chips items={sizes.map((s) => ({ id: String(s.v), name: s.name }))} value={String(height)} onChange={(v) => setHeight(+v)} /></div>}
-              {what !== 'sound' && big > 0 && height > big * 1.4 && <p className="xnote">Your clips are smaller than this. A bigger file will not look sharper.</p>}
+              {what !== 'sound' && <Stops label="Resolution" note={big > 0 && height > big * 1.4 ? 'Larger than your clips, so not sharper' : SIZE_HINT[height]} items={sizes.map((s) => ({ v: s.v, name: s.name }))} value={height} onChange={setHeight} />}
               {what === 'video' && <>
-                <div className="xrow"><h3>Frames a second</h3><Chips items={RATES.map((r) => ({ id: String(r), name: String(r) }))} value={String(fps)} onChange={(v) => setFps(+v)} /></div>
-                <Slider label="Quality" value={quality} min={0} max={1} step={0.05} reset={0.5} onChange={setQuality} />
-                <div className="xrow"><h3>File type</h3><Chips items={kinds} value={kind} onChange={(v) => setKind(v as Kind)} /></div>
-                <p className="xnote">{KINDS.find((k) => k.id === kind)!.hint}</p>
+                <Stops label="Frame rate" note={RATE_HINT[fps] ?? ''} items={(fine.fps.length ? fine.fps : [fps]).map((v) => ({ v, name: String(v) }))} value={fps} onChange={setFps} />
+                <Stops label="Bitrate (Mbps)" note={`Recommended for this video (${good})`} items={(fine.mbps.length ? fine.mbps : [good]).map((v) => ({ v, name: String(v) }))} value={bits} onChange={(v) => setMbps(v === good ? undefined : v)} />
               </>}
-              {what === 'sound' && <p className="xnote">A WAV file with everything you hear: clips, music, fades and voice effects.</p>}
-              {what === 'picture' && <p className="xnote">A PNG picture of the frame at {fmtTime(player.time, p.fps)}.</p>}
-              {what !== 'picture' && total > 0.3 && <Toggle label="Only a part" value={part} onChange={(v) => { setPart(v); if (!v) { setFrom(0); setTo(total); } }} />}
-              {what !== 'picture' && part && <>
-                <Slider label="From" value={from} min={0} max={total} step={0.05} fmt={(v) => fmtTime(v, p.fps)} parse={parseTime(p.fps)} onChange={(v) => { setFrom(Math.min(v, total - 0.1)); if (v > to - 0.1) setTo(Math.min(total, v + 0.1)); }} />
-                <Slider label="To" value={to} min={0} max={total} step={0.05} fmt={(v) => fmtTime(v, p.fps)} parse={parseTime(p.fps)} onChange={(v) => { setTo(Math.max(0.1, v)); if (v < from + 0.1) setFrom(Math.max(0, v - 0.1)); }} />
-              </>}
+              <p className="xsize">{total <= 0 ? 'Add a clip first.' : what === 'video' && can && !kinds.length ? 'This browser cannot make videos. Try Chrome, Edge or Safari.' : what === 'picture' ? `A picture of ${w} by ${h}` : <>Estimated file size: {sizeText(bytes)}</>}</p>
+              <div className="xmore"><h3>More settings</h3>
+                <div className="xrow"><h4>Save as</h4><Chips items={[{ id: 'video', name: 'Video' }, { id: 'sound', name: 'Sound only' }, { id: 'picture', name: 'This frame' }]} value={what} onChange={(v) => { setWhat(v as What); setError(''); }} /></div>
+                {what === 'video' && <><div className="xrow"><h4>File type</h4><Chips items={kinds} value={kind} onChange={(v) => setKind(v as Kind)} /></div><p className="xnote">{KINDS.find((k) => k.id === kind)!.hint}</p></>}
+                {what === 'sound' && <p className="xnote">A WAV file with everything you hear: clips, music, fades and voice effects.</p>}
+                {what === 'picture' && <p className="xnote">A PNG picture of the frame at {fmtTime(player.time, p.fps)}.</p>}
+                {what !== 'picture' && total > 0.3 && <Toggle label="Only a part" value={part} onChange={(v) => { setPart(v); if (!v) { setFrom(0); setTo(total); } }} />}
+                {what !== 'picture' && part && <>
+                  <Slider label="From" value={from} min={0} max={total} step={0.05} fmt={(v) => fmtTime(v, p.fps)} parse={parseTime(p.fps)} onChange={(v) => { setFrom(Math.min(v, total - 0.1)); if (v > to - 0.1) setTo(Math.min(total, v + 0.1)); }} />
+                  <Slider label="To" value={to} min={0} max={total} step={0.05} fmt={(v) => fmtTime(v, p.fps)} parse={parseTime(p.fps)} onChange={(v) => { setTo(Math.max(0.1, v)); if (v < from + 0.1) setFrom(Math.max(0, v - 0.1)); }} />
+                </>}
+              </div>
             </div>
             {error && <p className="xerr" role="alert">{error}</p>}
             <div className="xgo">
               <Btn kind="accent" icon={what === 'picture' ? 'camera' : 'export'} disabled={total <= 0 || (what === 'video' && !!can && !sizes.length)} onClick={() => void start()}>{what === 'picture' ? 'Make the picture' : 'Export'}</Btn>
-              <span className="xfacts">{total <= 0 ? 'Add a clip first.' : what === 'video' && can && !kinds.length ? 'This browser cannot make videos. Try Chrome, Edge or Safari.' : what === 'picture' ? `${w} by ${h}` : `${fmtTime(secs)}, about ${sizeText(bytes)}`}</span>
             </div>
           </div>
         )}

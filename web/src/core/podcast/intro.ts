@@ -11,15 +11,16 @@ import { type Lane, type Talk, talkOf } from './talk.ts';
 type Loud = (assetId: string) => ArrayLike<number> | null | undefined;
 /** A place where a moment may begin or end. `end`/`begin`: seconds of the timeline; `sure`: 0 to 1, that a thought ends here; `far`: something was left out of the talk here. */
 interface Edge { end: number; begin: number; sure: number; far: boolean }
-export interface Heard { talk: Talk; edges: Edge[]; dur: number; asks: number[] /* ends of questions */ }
+export interface Heard { talk: Talk; edges: Edge[]; dur: number; asks: number[] /* ends of questions */; blur?: boolean /* one sound for everybody: it is less sure where a sentence ends */ }
 export type Why = 'laugh' | 'loud' | 'question' | 'calm';
 export interface Moment { a: number; b: number; who: number[]; why: Why; worth: number }
 
-const LEAST = 3, MOST = 16, USUAL = 9.5, FAR = 6;
-// What counts: PULL for a raised voice; WHOLE is what a beginning or an end costs that may lie in the middle of a sentence; ONE what
-// every further moment costs, because a few whole thoughts are better than many bits; HEARD for every person. LINE: from how much
+const LEAST = 3, MOST = 16, LONG = 24 /* in a short episode */, USUAL = 9.5, FAR = 6;
+// What counts: PULL for a raised voice, LAUGH for everybody laughing; WHOLE is what a beginning or an end costs that may lie in the middle of a sentence; ONE what
+// every further moment costs, because a few whole thoughts are better than many bits; HEARD for every person; SKIP is lost for
+// a part of the episode without a moment (or, where a few long ones have to do, for a second one from the same part), SHORT for every missing second. LINE: from how much
 // more power than usual on a voice counts as raised, TOP: more than this counts no further, FULL: neither does the whole.
-const PULL = 4, WHOLE = 16, ONE = 8, HEARD = 30, LINE = 1.3, TOP = 5, FULL = 4;
+const PULL = 7.5, LAUGH = 14, WHOLE = 20, ONE = 20, SKIP = 14, SHORT = 4, HEARD = 30, LINE = 1.3, TOP = 5, FULL = 4;
 const mid = (v: number[]) => { const s = [...v].sort((a, b) => a - b); return s[s.length >> 1] ?? 0; };
 
 /** Who talks when on the timeline, and where thoughts end. Null when nobody is heard. */
@@ -39,7 +40,8 @@ export const hearEdit = (p: Project, loud: Loud): Heard | null => {
   }
   const talk = talkOf(lanes, 0, dur);
   // One sound for everybody tells nothing about who talks. The folder edit showed the one who does, so the pictures tell.
-  if (lanes.length < 2) {
+  const blur = lanes.length < 2; // and they turn a little before or after the voice does
+  if (blur) {
     const names = [...new Set(p.angles?.map((g) => g.name).filter((n) => n !== 'Everyone'))], seen = new Map(p.angles?.map((g) => [g.assetId, names.indexOf(g.name)])), turns: Talk['turns'] = [];
     for (const c of main) { const who = seen.get(c.assetId ?? '') ?? -1, l = turns.at(-1); if (l && (who < 0 || who === l.who || c.dur < 1)) l.b = clipEnd(c); else turns.push({ who: Math.max(0, who), a: l ? c.start : 0, b: clipEnd(c) }); }
     if (names.length > 1 && new Set(turns.map((t) => t.who)).size > 1) { talk.turns = turns; talk.people = names; }
@@ -63,16 +65,16 @@ export const hearEdit = (p: Project, loud: Loud): Heard | null => {
   for (const [i, o] of spots.entries()) {
     const len = o.b - o.a + o.gone, m = (o.a + o.b) / 2; if (len < 0.24) continue;
     while (s < stops.length - 1 && clipEnd(stops[s]) < o.a - 0.3) s++; const stop = written && stops[s] && Math.abs(clipEnd(stops[s]) - m) < Math.max(0.35, (o.b - o.a) / 2 + 0.2);
-    edges.push({ end: Math.min(m, o.a + 0.12), begin: Math.max(m, o.b - 0.1), sure: written ? (stop ? 1 : 0) : o.gone >= FAR ? 0.95 : change.has(i) ? 1 : Math.max(0, Math.min(0.85, (len - 0.15) / 0.42)), far: o.gone >= FAR });
+    edges.push({ end: Math.min(m, o.a + 0.12), begin: Math.max(m, o.b - 0.1), sure: written ? (stop ? 1 : 0) : o.gone >= FAR ? 0.9 : change.has(i) ? (blur ? Math.min(1, 0.6 + len * 0.8) : 1) : Math.max(0, Math.min(0.81, (len - 0.25) / 0.4)), far: o.gone >= FAR });
   }
   edges.push({ end: dur, begin: dur, sure: 1, far: true });
-  return { talk, edges, dur, asks: caps.filter((c) => /[?？]\s*$/.test(c.text!.text)).map(clipEnd) };
+  return { talk, edges, dur, asks: caps.filter((c) => /[?？]\s*$/.test(c.text!.text)).map(clipEnd), blur };
 };
 
 export interface IntroWish { length?: number; not?: [number, number][] /* moments the person did not want */ }
-/** The moments of the intro: at least one from each part of the episode, the strongest first, the others in the order they were said. */
-export const pickIntro = (h: Heard, wish: IntroWish = {}): Moment[] => {
-  const { talk: k, dur } = h, want = Math.min(wish.length ?? 60, dur * 0.5), P = Math.max(1, k.people.length), S = 5, n = Math.floor(k.loud.length / S);
+/** How long and how clearly a voice is raised between two moments, against what is usual for the one who speaks. */
+export const raisedIn = (h: Heard) => {
+  const k = h.talk, P = Math.max(1, k.people.length), S = 5, n = Math.floor(k.loud.length / S);
   // Loudness against what is usual for the one who speaks, in steps of a tenth of a second.
   const who = new Int8Array(n), both = new Uint8Array(n), v = new Float32Array(n), talks = new Uint8Array(n);
   for (const t of k.turns) for (let i = Math.round((t.a * RATE) / S), e = Math.min(n, Math.round((t.b * RATE) / S)); i < e; i++) { who[i] = Math.max(0, t.who); both[i] = t.both ? 1 : 0; }
@@ -85,26 +87,38 @@ export const pickIntro = (h: Heard, wish: IntroWish = {}): Moment[] => {
   for (let i = 0; i + W <= n; i += W / 2) { let q = 0, c = 0; for (let j = i; j < i + W; j++) if (power[j]) { q += power[j]; c++; } if (c > W * 0.6) usual.push(q / c); }
   const calm = mid(usual) || 1; for (let i = 0; i < n; i++) if (power[i]) power[i] = ((Math.min(power[i] / calm, TOP) - LINE) * S) / RATE;
   const raised = (x: number, y: number) => { let q = 0, top = 0; for (let i = x; i < y; i++) { q = Math.max(0, q + power[i]); if (q > top) top = q; } return top; };
-  const laughs = k.turns.filter((t) => t.both && t.b - t.a >= 1.4), brief = want < USUAL * 4.75 /* too short for all five parts of the episode */, each = Math.max(2, Math.ceil((want / USUAL / 5) * 1.7)), parts = 5 * each, step = 0.25, cap = Math.round((want * 1.06) / step), people = 1 << Math.min(P, 5), masks = people * 2 /* and whether this part of the episode has a moment already */, size = dur / parts;
+  return { raised, by, n };
+};
+/**
+ * The moments of the intro: at least one from each part of the episode, the strongest first, the others in the order they were said.
+ * A moment lies inside one small part of the episode. Where the lines between those fall is chance, so a few ways to lay them are tried.
+ */
+export const pickIntro = (h: Heard, wish: IntroWish = {}): Moment[] => {
+  const ear = raisedIn(h), usual = Math.max(2, Math.ceil((Math.min(wish.length ?? 60, h.dur * 0.5) / USUAL / 5) * 1.7)), ways = [usual, 1, 2, 3, 4].filter((e, i, a) => a.indexOf(e) === i && e <= usual).map((e) => pickWith(h, wish, e, ear));
+  return ways.reduce((a, b) => (b.val > a.val + 0.5 ? b : a)).ms;
+};
+const pickWith = (h: Heard, wish: IntroWish, each: number, { raised, by, n }: ReturnType<typeof raisedIn>): { ms: Moment[]; val: number } => {
+  const { talk: k, dur } = h, want = Math.min(wish.length ?? 60, dur * 0.5), P = Math.max(1, k.people.length), S = 5;
+  const laughs = k.turns.filter((t) => t.both && t.b - t.a >= 1.4), short = dur < want * 12 /* little to choose from: fewer, longer moments may do */, most = short ? LONG : MOST, brief = short || want < USUAL * 4.75 /* too short for all five parts of the episode */, parts = 5 * each, step = 0.25, cap = Math.round((want * 1.06) / step), people = 1 << Math.min(P, 5), masks = people * 2 /* and whether this part of the episode has a moment already */, size = dur / parts;
   interface Pick extends Moment { mask: number; len: number }
   const lists: Pick[][] = Array.from({ length: parts }, () => []), E = h.edges, late = dur > 180 ? 8 : 0; // the hello is no moment
   for (let i = 0; i < E.length - 1; i++) {
     if (E[i].sure < 0.3 || E[i].begin < late) continue;
     for (let j = i + 1; j < E.length; j++) {
-      const a = E[i].begin, b = E[j].end, d = b - a; if (d > MOST) break;
+      const a = E[i].begin, b = E[j].end, d = b - a; if (d > most) break;
       if (d >= LEAST && E[j].sure >= 0.3 && !(wish.not ?? []).some(([x, y]) => Math.min(b, y) - Math.max(a, x) > Math.min(d, y - x) * 0.3)) {
         const no = Math.min(parts - 1, Math.floor((a + b) / 2 / size)); if (a >= no * size - 1 && b <= (no + 1) * size + 1) {
           const x = Math.floor((a * RATE) / S), y = Math.min(n, Math.ceil((b * RATE) / S)); 
-          const loud = Math.min(FULL, raised(x, y)), laugh = laughs.some((t) => t.a >= a - 0.1 && t.b <= b + 0.5 && t.a - a > 1.5), ask = h.asks.some((t) => t > b - 1 && t < b + 0.5), cost = (1 - E[i].sure + 1 - E[j].sure) * WHOLE;
+          const loud = Math.min(FULL, raised(x, y)), laugh = laughs.some((t) => t.a >= a - 0.1 && t.b <= b + 0.5 && t.a - a > 1.5), ask = h.asks.some((t) => t > b - 1 && t < b + 0.5), cost = (1 - E[i].sure + 1 - E[j].sure) * (h.blur ? WHOLE * 1.7 : WHOLE);
           let mask = 0; const heard: number[] = []; for (let w = 0; w < P; w++) { const c = by[w][y] - by[w][x]; if (c >= 2.4) { mask |= 1 << Math.min(w, 4); heard.push(w); } }
-          lists[no].push({ a, b, len: Math.max(1, Math.round(d / step)), who: heard, mask, worth: loud * PULL + (laugh ? 3 : 0) + (ask ? 0.8 : 0) - cost - ONE, why: laugh ? 'laugh' : loud > 1 ? 'loud' : ask ? 'question' : 'calm' });
+          lists[no].push({ a, b, len: Math.max(1, Math.round(d / step)), who: heard, mask, worth: loud * PULL + (laugh ? LAUGH : 0) + (ask ? 0.8 : 0) - cost - ONE, why: laugh ? 'laugh' : loud > 1 ? 'loud' : ask ? 'question' : 'calm' });
         }
       }
       if (E[j].far) break; // nothing goes on over a place where a part was left out
     }
   }
   // At most one from each small part and at least one from each large one, together as long as wished, everybody heard, worth as much as can be.
-  const none = -1e9, width = (cap + 1) * masks, SKIP = 6, back: { pick: Int16Array; prev: Int32Array }[] = []; let now = new Float32Array(width).fill(none); now[0] = 0;
+  const none = -1e9, width = (cap + 1) * masks,  back: { pick: Int16Array; prev: Int32Array }[] = []; let now = new Float32Array(width).fill(none); now[0] = 0;
   const few = lists.map((l) => { const n = new Map<string, number>(); return l.sort((x, y) => y.worth - x.worth).filter((m) => { const key = `${m.mask} ${m.len >> 2}`, c = n.get(key) ?? 0; n.set(key, c + 1); return c < 2; }); });
   for (const [no, l] of few.entries()) {
     const first = no % each === 0, last = no % each === each - 1;
@@ -112,11 +126,11 @@ export const pickIntro = (h: Heard, wish: IntroWish = {}): Moment[] => {
     for (let s = 0; s < width; s++) { if (now[s] <= none / 2) continue; const w = Math.floor(s / masks), m = first ? (s % masks) % people : s % masks; put(w * masks + m, now[s] - (last && m < people && !brief ? SKIP : 0), -1, s); for (let i = 0; i < l.length; i++) if (w + l[i].len <= cap) put((w + l[i].len) * masks + (m | l[i].mask | people), now[s] + l[i].worth - (brief && m >= people ? SKIP : 0), i, s); }
     back.push({ pick, prev }); now = next;
   }
-  let at = -1, top = none; for (let s = 0; s < width; s++) { if (now[s] <= none / 2) continue; let on = 0; for (let q = (s % masks) % people; q; q >>= 1) on += q & 1; const val = now[s] + on * HEARD - Math.max(0, want * 0.95 - Math.floor(s / masks) * step) * 1.5; if (val > top) { top = val; at = s; } }
+  let at = -1, top = none; for (let s = 0; s < width; s++) { if (now[s] <= none / 2) continue; let on = 0; for (let q = (s % masks) % people; q; q >>= 1) on += q & 1; const val = now[s] + on * HEARD - Math.max(0, want * 0.95 - Math.floor(s / masks) * step) * SHORT - (Math.floor(s / masks) * step < want * 0.92 ? HEARD : 0); if (val > top) { top = val; at = s; } }
   const out: Moment[] = [];
   for (let no = parts - 1; no >= 0 && at >= 0; no--) { const i = back[no].pick[at]; if (i >= 0) { const { mask: _, len: __, ...o } = few[no][i]; out.unshift(o); } at = back[no].prev[at]; }
   if (out.length > 2) { let b = 0; out.forEach((m, i) => { if (m.worth > out[b].worth) b = i; }); out.unshift(...out.splice(b, 1)); }
-  return out;
+  return { ms: out, val: top };
 };
 
 /** Clips of one moment, moved to `to`: picture, microphones and captions, cut at its beginning and end. */

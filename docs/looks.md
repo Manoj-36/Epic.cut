@@ -1,6 +1,6 @@
 # Filters, colour and effects
 
-78 filters in eleven groups, 163 effects in fourteen, 101 transitions in eleven, colour tables from files, wheels, curves and single colours. All names, recipes and shaders are our own; nothing was taken from another app or preset pack, so there is no licence to keep.
+115 filters in eleven groups, 163 effects in fourteen, 101 transitions in eleven, colour tables from files, wheels, curves and single colours. All names, recipes and shaders are our own; nothing was taken from another app or preset pack, so there is no licence to keep.
 
 ## Where things are
 
@@ -180,3 +180,21 @@ Smoulder, Fan of copies, Crowd of one and Vanishing line were over a limit at fi
 - **Earlier moments.** Trails and coloured shadows are read from the record and the outline file, so any moment looks the same however one got there. Strobe trail and Left behind keep the last four pictures of the person at steady moments of the clip, in one texture. After a jump the engine fetches the missing ones (`Compositor.owes`, `Engine.exact`); under a moving finger they come once it rests.
 - **Adding one.** A line in `EFFECTS`, its need in `core/wear.ts`, its body in `WORN`, words in `ALSO`, two colours in `OWN_TONES` if it has any, a line in `WORN_3` of `tests/fresh.ts`.
 - On a layer over everything these effects draw nothing, and the panel says why. In a template the effect stays, and the panel offers to find the person in the new clip.
+
+## The pickers and their pictures
+- `core/shelves.ts` puts every look into tabs by theme: lists of ids, and the catalogue groups a tab takes over whole. A look may stand in several. A new look appears in the tab of its group without a line there; a group without a tab gets one under its own name. `tests/shelves.test.ts` checks that nothing is missing. What needs a person stands in the body set.
+- `panels/fx/Grid.tsx` is the one picker for filters, effects and transitions; `fx.css` holds the sizes (four to a row on a phone; a filter card is 100 by 137 with the name in a band, `previews/bands.json`). A tap chooses and shows the strength, a second tap opens the rest of the settings under the pictures.
+- Finished pictures lie in `web/previews/KIND/ID.webp`, a moving one beside it as `ID.loop.webp` (`previews/loops.json`). `tools/cards.mjs` packs them into `public/previews/*.bin`; `vite.config.ts` runs it before every start and build, so restart the development server after adding some. The packs are kept offline, moving ones from their first use on. `panels/fx/tiles.ts` reads them. A look without a picture, or with one that cannot be read, shows the live one from `preview.ts`.
+- `tools/filter-tiles.mjs` draws the filter cards, `tools/tiles.mjs` the effects and transitions.
+- On a phone, Effects opens a row with Video effects and Body effects. Whether an effect lies over everything or on the clip is changed in its settings, which moves it in one undo step.
+## The pictures on the filter cards
+- `web/previews/filter/ID.webp` (240 by 240, 11 KB at most) is a free photo with the real filter on it, drawn by the engine: `tools/filter-tiles.mjs`. Which photo stands for which filter, where its subject is and how close the crop goes: `web/previews/tiles.json`. The photos themselves are not in git; `web/previews/sources.json` holds the address and licence (all CC0) of each.
+- `web/previews/bands.json`: the colour under the picture, worked out from it, or set by hand in `tiles.json` where that was dull. White letters on it have a contrast of at least 4.5 to 1.
+- **A new filter:** choose a photo that suits it (a face, a place or a thing that is clear at 80 pixels), add it to `tiles.json` and `sources.json`, run `node tools/filter-tiles.mjs --only=ID`. `tests/tiles.test.ts` checks the rest.
+
+## Edges of a look, drawings, wings, masks and party (25 December)
+
+- **Filters with edges.** `look.frame` names one of `FRAMES` in `core/catalog.ts`: a worn print, a film strip with holes, a booth picture, an instant print, a rough gate, burnt edges, frost. The layer shader draws it after all colours (`edges()` in `engine/shaders.ts`). `seenOf` in `compositor.ts` says which part of the clip the canvas shows, so the edge is never cut off when a clip fills the canvas, and it does not shrink while a clip slides in. How strong the filter is also says how much the edge covers.
+- **Drawn effects.** `engine/shaders.drawn.ts`. `DRAWN` sits on somebody and reads the same as the older ones (`WORN_HEAD`); its needs are `DRAWN_CUT`, `DRAWN_FACE` and `DRAWN_HAND` in `core/wear.ts`. `PARTY` needs nobody and works in what the canvas shows (`u_seen`), so garland and countdown stay whole.
+- **Adding one.** A body, a line in `EFFECTS`, two colours in `OWN_TONES`, a word for its size, everyday words in `ALSO`, a line in `DRAWN_5` of `tests/fresh.ts`. Look at it with `node tests/e2e/worn.mjs drawn --ids=…`.
+- **Limits.** Spray wall and Doodles are drawn in the first two seconds, Pixel shades drop in the first 0.7: at the very start of a clip little is there. Wings are set by the height of the outline, so half a person gets wings by half a height. What they cost on a weak phone is measured by `cost.mjs`, not here.

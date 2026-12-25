@@ -2,7 +2,9 @@
 import { type Adjust, type TextStyle, DEFAULT_TEXT } from './model.ts';
 import type { Recipe } from './recipes.ts';
 
-export interface Look extends Partial<Adjust> { mono?: number; sh?: [number, number, number]; hi?: [number, number, number] }
+export interface Look extends Partial<Adjust> { mono?: number; frame?: keyof typeof FRAMES; sh?: [number, number, number]; hi?: [number, number, number] }
+/** Edges that belong to a look, drawn by the layer shader inside what is seen of the clip: a worn print, a strip of film with holes, the white rim of a booth picture, an instant print, a rough film gate, burnt edges, frost. */
+export const FRAMES = { worn: 1, strip: 2, booth: 3, instant: 4, gate: 5, burnt: 6, frost: 7 } as const;
 /** `look` is worked out by the layer shader. Newer filters have a recipe for their colours instead (core/recipes.ts) and use `look` only for dark edges, grain and sharpness. */
 export interface Filter { id: string; name: string; group: string; look: Look; cook?: Recipe }
 
@@ -14,6 +16,10 @@ export const FILTERS: Filter[] = [
   F('monsoon', 'Monsoon', 'Everyday', { contrast: 0.1, saturation: 0.18, temp: -0.12, tint: -0.08, shadows: 0.1, fade: 0.08 }),
   F('meadow', 'Meadow', 'Everyday', { exposure: 0.06, contrast: 0.1, saturation: 0.26, tint: -0.1, temp: 0.08, shadows: 0.12 }),
   C('freshair', 'Fresh air', 'Everyday', { ev: 0.12, punch: 0.14, vib: 0.22, warm: -0.05, black: 0.01, skin: 0.6, only: [[250, 45, 0, 1.12, 0]] }, { sharpen: 0.12 }),
+  C('asitwas', 'As it was', 'Natural', { ev: 0.1, punch: 0.1, vib: 0.1, black: 0.008, skin: 0.8 }),
+  C('windowseat', 'Window seat', 'Natural', { ev: 0.2, punch: 0.12, sat: 0.92, warm: 0.04, hi: [85, 0.012], lo: [230, 0.01], skin: 0.75, only: [[140, 45, 6, 0.85, 0]] }),
+  C('barefoot', 'Barefoot', 'Natural', { ev: 0.14, punch: 0.14, warm: 0.1, sat: 0.95, lo: [120, 0.012], hi: [82, 0.018], skin: 0.65, only: [[130, 45, -10, 0.9, 0], [250, 50, -8, 0.85, 0.01]] }),
+  C('greenleaf', 'Green leaf', 'Natural', { ev: 0.12, punch: 0.2, vib: 0.1, lo: [170, 0.018], hi: [95, 0.01], skin: 0.85, only: [[125, 45, 10, 1.12, 0], [250, 45, -6, 0.95, 0]] }),
   C('kindlight', 'Kind light', 'Portrait', { ev: 0.34, punch: 0.06, curve: [[0, 0.02], [0.3, 0.33], [0.7, 0.74], [1, 0.985]], sat: 0.94, warm: 0.05, skin: 0.8, only: [[140, 45, 0, 0.75, 0], [250, 50, 0, 0.8, 0.01]] }),
   C('lampglow', 'Lamp glow', 'Portrait', { ev: 0.1, punch: 0.14, warm: 0.18, vib: 0.1, lo: [40, 0.01], hi: [80, 0.014], skin: 0.65 }, { vignette: 0.14 }),
   C('studioday', 'Studio day', 'Portrait', { ev: 0.14, punch: 0.24, at: 0.5, sat: 0.96, warm: -0.03, skin: 0.85, only: [[250, 50, 0, 0.85, 0]] }, { sharpen: 0.18 }),
@@ -25,15 +31,26 @@ export const FILTERS: Filter[] = [
   C('powder', 'Powder', 'Soft', { ev: 0.4, punch: -0.06, black: 0.06, sat: 0.82, lo: [330, 0.018], mid: [350, 0.012], hi: [10, 0.018], skin: 0.92, only: [[140, 50, 12, 0.7, 0.02]] }),
   C('paleshore', 'Pale shore', 'Soft', { ev: 0.36, punch: -0.04, black: 0.04, sat: 0.84, lo: [215, 0.024], mid: [205, 0.012], hi: [90, 0.014], skin: 0.95, only: [[250, 50, -18, 0.85, 0.02], [140, 45, 14, 0.7, 0.01]] }),
   C('lullaby', 'Lullaby', 'Soft', { ev: 0.12, punch: -0.14, black: 0.07, white: 0.97, sat: 0.8, warm: 0.12, lo: [45, 0.02], mid: [70, 0.01], hi: [80, 0.022], skin: 0.65 }),
+  C('condensed', 'Condensed milk', 'Creamy', { ev: 0.56, punch: -0.04, black: 0.055, white: 0.985, sat: 0.84, warm: 0.16, lo: [60, 0.022], mid: [75, 0.018], hi: [84, 0.04], skin: 0.5, only: [[250, 55, -16, 0.6, 0.02]] }),
+  C('vanilla', 'Vanilla', 'Creamy', { ev: 0.42, punch: 0.06, black: 0.035, sat: 0.88, warm: 0.12, lo: [55, 0.024], mid: [86, 0.014], hi: [92, 0.05], skin: 0.5, only: [[140, 45, -8, 0.72, 0.01], [250, 50, -10, 0.65, 0]] }),
+  C('caramel', 'Caramel', 'Creamy', { ev: 0.1, punch: 0.18, black: 0.025, sat: 0.9, warm: 0.16, lo: [42, 0.026], mid: [58, 0.014], hi: [78, 0.022], skin: 0.65, only: [[140, 50, -24, 0.7, 0], [250, 55, -20, 0.55, 0]] }),
+  C('strawberry', 'Strawberry milk', 'Creamy', { ev: 0.48, punch: 0.02, black: 0.05, sat: 0.92, green: -0.14, lo: [352, 0.034], mid: [0, 0.016], hi: [15, 0.028], skin: 0.75, only: [[15, 35, -4, 1.1, 0.01], [140, 45, 10, 0.6, 0.02]] }),
   C('tadka', 'Tadka', 'Food', { ev: 0.12, punch: 0.26, warm: 0.12, vib: 0.12, skin: 0.78, only: [[35, 28, 0, 1, 0.01], [90, 30, -4, 1.15, 0.01], [135, 35, -4, 1.1, 0]] }, { sharpen: 0.2 }),
   C('fresh', 'Fresh cut', 'Food', { ev: 0.28, punch: 0.16, warm: -0.02, vib: 0.18, skin: 0.75, only: [[130, 45, 4, 1.25, 0.02], [28, 24, 0, 1.12, 0]] }, { sharpen: 0.22 }),
   C('bakery', 'Bakery', 'Food', { ev: 0.26, punch: 0.08, black: 0.025, sat: 0.95, warm: 0.2, lo: [55, 0.014], mid: [75, 0.01], hi: [82, 0.026], skin: 0.65, only: [[250, 55, 0, 0.6, 0]] }),
   C('mango', 'Mango season', 'Food', { ev: 0.18, punch: 0.18, warm: 0.1, vib: 0.15, skin: 0.8, only: [[85, 36, -4, 1.28, 0.02], [140, 40, -10, 1.1, 0]] }),
+  C('biscuit', 'Biscuit', 'Pets', { ev: 0.2, punch: 0.18, warm: 0.1, vib: 0.08, hi: [80, 0.018], skin: 0.7, only: [[60, 32, 0, 1.12, 0.01], [140, 45, -6, 0.85, 0]] }, { sharpen: 0.3 }),
+  C('softpaws', 'Soft paws', 'Pets', { ev: 0.32, punch: 0.04, black: 0.03, sat: 0.86, warm: 0.06, lo: [20, 0.014], hi: [70, 0.018], skin: 0.8, only: [[250, 50, -10, 0.8, 0.01]] }),
+  C('blackcoat', 'Dark fur', 'Pets', { ev: 0.3, punch: 0.12, at: 0.7, curve: [[0, 0.01], [0.2, 0.27], [0.6, 0.64], [1, 0.99]], vib: 0.12, lo: [255, 0.012], skin: 0.75 }, { sharpen: 0.4 }),
   C('ghatroad', 'Ghat road', 'Travel', { ev: 0.04, punch: 0.2, black: 0.02, sat: 0.96, lo: [195, 0.034], mid: [170, 0.008], hi: [95, 0.01], skin: 0.88, only: [[130, 45, 12, 1.1, -0.02], [250, 45, -8, 0.9, 0]] }),
   C('harbour', 'Blue harbour', 'Travel', { ev: 0.08, punch: 0.18, vib: 0.12, lo: [240, 0.03], hi: [75, 0.008], skin: 0.8, only: [[250, 50, -8, 1.25, -0.01], [200, 35, 4, 1.15, 0]] }),
   C('laterite', 'Red earth', 'Travel', { punch: 0.2, warm: 0.12, sat: 1, lo: [30, 0.024], mid: [50, 0.008], hi: [72, 0.022], skin: 0.65, only: [[45, 26, 0, 1.12, 0], [130, 45, -8, 0.85, 0], [250, 50, -14, 0.9, 0]] }),
   C('clearsky', 'Clear sky', 'Travel', { ev: 0.16, punch: 0.2, vib: 0.28, skin: 0.8, only: [[255, 45, -6, 1.2, -0.02], [130, 45, 4, 1.12, 0.01]] }, { sharpen: 0.15 }),
   C('backwater', 'Backwater', 'Travel', { ev: 0.05, punch: 0.1, black: 0.03, sat: 0.92, lo: [190, 0.03], mid: [165, 0.012], hi: [105, 0.018], skin: 0.95, only: [[130, 45, 10, 1, -0.01]] }),
+  C('firstsnow', 'First snow', 'Winter', { ev: 0.3, punch: 0.16, sat: 0.84, warm: -0.12, lo: [250, 0.026], hi: [235, 0.012], skin: 0.75, only: [[140, 50, 16, 0.6, 0], [28, 28, 0, 1.1, 0]] }, { sharpen: 0.15 }),
+  C('frostedpane', 'Frosted pane', 'Winter', { ev: 0.24, punch: 0.1, black: 0.03, sat: 0.7, warm: -0.18, lo: [240, 0.036], mid: [228, 0.012], hi: [215, 0.016], skin: 0.6 }, { frame: 'frost' }),
+  C('cocoa', 'Hot cocoa', 'Winter', { ev: 0.08, punch: 0.18, black: 0.025, sat: 0.82, warm: 0.2, lo: [35, 0.03], mid: [55, 0.014], hi: [78, 0.026], skin: 0.45, only: [[250, 55, -10, 0.6, 0]] }, { vignette: 0.16 }),
+  C('coldmorning', 'Cold morning', 'Winter', { ev: 0.16, punch: 0.14, black: 0.02, sat: 0.86, lo: [252, 0.046], mid: [265, 0.008], hi: [62, 0.028], skin: 0.5 }),
   F('nightdrive', 'Night drive', 'Night', { exposure: -0.1, contrast: 0.25, saturation: 0.12, temp: -0.2, sh: [-0.02, 0, 0.1], hi: [0.05, -0.02, 0.06], vignette: 0.3 }),
   F('ultraviolet', 'Ultraviolet', 'Night', { contrast: 0.2, saturation: 0.15, tint: 0.3, temp: -0.18, sh: [0.06, -0.04, 0.14] }),
   F('neonrain', 'Neon rain', 'Night', { exposure: -0.05, contrast: 0.3, saturation: 0.35, temp: -0.12, tint: 0.14, sh: [-0.05, 0, 0.12], hi: [0.09, -0.03, 0.05], vignette: 0.25 }),
@@ -46,6 +63,12 @@ export const FILTERS: Filter[] = [
   C('silk', 'Silk and gold', 'Festival', { ev: 0.06, punch: 0.26, warm: 0.08, vib: 0.1, lo: [10, 0.03], hi: [85, 0.03], skin: 0.6, only: [[25, 30, 0, 1.16, -0.01], [85, 34, -4, 1.18, 0.01], [330, 40, 8, 1.1, 0]] }),
   C('diya', 'Diya light', 'Festival', { ev: 0.06, punch: 0.24, at: 0.35, warm: 0.3, lo: [30, 0.04], mid: [62, 0.024], hi: [80, 0.045], skin: 0.4 }, { vignette: 0.28 }),
   C('mandap', 'Mandap', 'Festival', { ev: 0.42, punch: 0.04, black: 0.03, sat: 0.94, hi: [65, 0.02], lo: [350, 0.016], skin: 0.75, only: [[25, 28, 0, 1.12, 0], [140, 45, 8, 0.85, 0.01]] }),
+  C('fairylights', 'Fairy lights', 'Christmas', { ev: 0.1, punch: 0.24, at: 0.38, warm: 0.16, vib: 0.1, lo: [20, 0.026], hi: [78, 0.034], skin: 0.5, only: [[25, 30, 0, 1.2, 0], [140, 45, 14, 0.95, -0.03]] }, { vignette: 0.18 }),
+  C('pinewood', 'Pine and berry', 'Christmas', { ev: 0.02, punch: 0.28, sat: 0.92, lo: [160, 0.034], hi: [70, 0.024], skin: 0.5, only: [[22, 30, -4, 1.3, -0.01], [135, 48, 18, 1.05, -0.05]] }, { vignette: 0.2 }),
+  C('gingerbread', 'Gingerbread', 'Christmas', { ev: 0.18, punch: 0.16, black: 0.02, sat: 0.92, warm: 0.2, lo: [40, 0.03], mid: [62, 0.014], hi: [82, 0.03], skin: 0.45, only: [[25, 30, 4, 1.12, 0]] }),
+  C('midnightgold', 'Midnight gold', 'New Year', { ev: 0.04, punch: 0.34, at: 0.36, sat: 0.74, lo: [272, 0.05], mid: [70, 0.03], hi: [84, 0.075], skin: 0.25, only: [[85, 40, 0, 1.3, 0.01], [250, 50, 14, 0.7, -0.02]] }, { vignette: 0.24 }),
+  C('champagne', 'Champagne', 'New Year', { ev: 0.34, punch: 0.14, black: 0.025, sat: 0.68, lo: [50, 0.02], mid: [75, 0.02], hi: [88, 0.05], skin: 0.45 }),
+  C('rosecountdown', 'Rose and silver', 'New Year', { ev: 0.16, punch: 0.24, sat: 0.84, lo: [310, 0.03], mid: [350, 0.012], hi: [220, 0.012], skin: 0.55, only: [[15, 35, -6, 1.12, 0]] }),
   F('golden', 'Golden hour', 'Cinema', { exposure: 0.06, contrast: 0.12, saturation: 0.2, temp: 0.38, vignette: 0.2, hi: [0.07, 0.04, -0.05] }),
   F('ember', 'Ember', 'Cinema', { contrast: 0.28, saturation: 0.1, temp: 0.3, shadows: -0.15, vignette: 0.35, sh: [0.03, -0.01, -0.03] }),
   F('tealfire', 'Teal and fire', 'Cinema', { contrast: 0.22, saturation: 0.08, sh: [-0.07, 0.02, 0.08], hi: [0.09, 0.03, -0.07] }),
@@ -54,6 +77,8 @@ export const FILTERS: Filter[] = [
   F('dune', 'Dune', 'Cinema', { contrast: 0.12, saturation: -0.3, temp: 0.3, highlights: -0.1, fade: 0.1, hi: [0.06, 0.03, -0.04] }),
   F('slate', 'Slate', 'Cinema', { exposure: -0.04, contrast: 0.2, saturation: -0.32, temp: -0.14, sh: [-0.02, 0.01, 0.05], vignette: 0.2 }),
   F('duskblue', 'Blue dusk', 'Cinema', { exposure: -0.12, contrast: 0.12, saturation: -0.06, temp: -0.34, tint: 0.06, sh: [-0.02, 0, 0.09], hi: [0.05, 0.01, -0.02] }),
+  C('sodium', 'Sodium night', 'Cinema', { ev: -0.04, punch: 0.3, at: 0.38, sat: 0.72, warm: 0.12, lo: [130, 0.02], mid: [80, 0.024], hi: [72, 0.03], skin: 0.25, only: [[250, 55, -30, 0.5, 0]] }, { vignette: 0.24, grain: 0.08 }),
+  C('northern', 'Northern', 'Cinema', { punch: 0.24, at: 0.46, sat: 0.6, warm: -0.12, lo: [225, 0.04], mid: [215, 0.02], hi: [190, 0.012], black: 0.012, skin: 0.35 }, { vignette: 0.16 }),
   F('thriller', 'Thriller', 'Cinema', { exposure: -0.06, contrast: 0.34, saturation: -0.2, tint: -0.14, sh: [-0.04, 0.03, 0.03], hi: [0.03, 0.03, -0.04], vignette: 0.35 }),
   C('coppersea', 'Copper and sea', 'Cinema', { punch: 0.26, at: 0.44, sat: 0.94, lo: [215, 0.042], mid: [200, 0.006], hi: [62, 0.03], skin: 0.35, only: [[250, 55, -40, 0.9, 0], [130, 45, 26, 0.7, 0]] }),
   C('overcast', 'Overcast', 'Cinema', { ev: -0.06, punch: 0.18, sat: 0.66, lo: [230, 0.034], mid: [225, 0.012], hi: [215, 0.012], black: 0.02, skin: 0.3 }, { vignette: 0.15 }),
@@ -72,6 +97,20 @@ export const FILTERS: Filter[] = [
   C('lantern', 'Lantern slide', 'Film', { punch: 0.42, at: 0.46, vib: 0.12, sat: 1.06, lo: [285, 0.012], hi: [70, 0.008], skin: 0.3, only: [[250, 45, 6, 1.12, -0.03], [28, 24, 0, 1.1, -0.01]] }, { grain: 0.06 }),
   C('matinee', 'Matinee', 'Film', { ev: 0.1, punch: 0.08, black: 0.06, white: 0.96, sat: 0.84, warm: 0.08, lo: [175, 0.036], mid: [60, 0.012], hi: [62, 0.034], skin: 0.35 }, { grain: 0.14 }),
   C('contact', 'Contact print', 'Film', { ev: 0.05, punch: 0.3, black: 0.05, white: 0.98, sat: 0.72, lo: [245, 0.04], hi: [98, 0.03], skin: 0.35 }, { grain: 0.16, vignette: 0.1 }),
+  C('boxbrownie', 'Paper album', 'Film', { ev: 0.08, punch: 0.1, black: 0.075, white: 0.95, sat: 0.62, warm: 0.2, lo: [70, 0.026], mid: [80, 0.018], hi: [85, 0.034], skin: 0.25 }, { grain: 0.2, vignette: 0.16, frame: 'worn' }),
+  C('sprockets', 'Film strip', 'Film', { ev: 0.04, punch: 0.26, black: 0.02, sat: 0.95, lo: [205, 0.03], hi: [72, 0.026], skin: 0.4, only: [[250, 50, -10, 0.95, 0]] }, { grain: 0.12, frame: 'strip' }),
+  C('gateweave', 'Rough gate', 'Film', { ev: 0.02, punch: 0.3, black: 0.035, white: 0.97, sat: 0.78, warm: 0.12, lo: [150, 0.02], mid: [75, 0.01], hi: [80, 0.034], skin: 0.3 }, { grain: 0.24, vignette: 0.22, frame: 'gate' }),
+  C('singed', 'Singed edge', 'Film', { ev: 0.06, punch: 0.22, black: 0.03, sat: 0.84, warm: 0.24, lo: [35, 0.034], hi: [76, 0.036], skin: 0.25 }, { grain: 0.18, frame: 'burnt' }),
+  C('snapshot', 'Snapshot', 'Film', { ev: 0.16, punch: 0.06, black: 0.055, white: 0.97, sat: 0.86, lo: [200, 0.032], mid: [160, 0.01], hi: [80, 0.03], skin: 0.35 }, { grain: 0.08, frame: 'instant' }),
+  C('ektar', 'Red roll', 'Film', { ev: 0.04, punch: 0.3, vib: 0.16, sat: 1.04, warm: 0.04, lo: [265, 0.016], hi: [70, 0.012], skin: 0.5, only: [[25, 30, 2, 1.2, -0.01], [250, 45, -6, 1.12, -0.02]] }, { grain: 0.08 }),
+  C('coolstock', 'Green roll', 'Film', { ev: 0.12, punch: 0.18, black: 0.03, sat: 0.88, green: 0.06, lo: [165, 0.034], mid: [150, 0.01], hi: [60, 0.018], skin: 0.45, only: [[130, 45, 14, 0.9, 0]] }, { grain: 0.12 }),
+  C('oldccd', 'First digicam', 'Digital camera', { ev: 0.14, punch: 0.34, at: 0.52, sat: 1.02, warm: -0.12, lo: [262, 0.03], hi: [215, 0.01], black: 0.018, skin: 0.4, only: [[28, 26, -4, 1.16, 0.01]] }, { sharpen: 0.5, grain: 0.12, vignette: 0.14 }),
+  C('partyflash', 'Party flash', 'Digital camera', { ev: 0.44, punch: 0.6, at: 0.4, sat: 0.98, lo: [285, 0.04], hi: [100, 0.018], skin: 0.4 }, { sharpen: 0.4, vignette: 0.7, grain: 0.12 }),
+  C('flipphone', 'Flip phone', 'Digital camera', { ev: 0.06, punch: 0.2, black: 0.05, white: 0.95, sat: 0.72, green: 0.05, lo: [235, 0.04], mid: [195, 0.012], hi: [105, 0.022], skin: 0.3 }, { sharpen: 0.35, grain: 0.3 }),
+  C('memorycard', 'Memory card', 'Digital camera', { ev: 0.22, punch: 0.26, vib: 0.2, green: -0.06, lo: [300, 0.02], mid: [330, 0.008], hi: [200, 0.012], skin: 0.5, only: [[250, 50, 8, 1.15, 0]] }, { sharpen: 0.45, grain: 0.08 }),
+  C('fourposes', 'Four poses', 'Photo booth', { mono: [0.5, 0.42, 0.08], ev: 0.24, punch: 0.36, at: 0.46, black: 0.02 }, { grain: 0.14, frame: 'booth' }),
+  C('mallbooth', 'Mall booth', 'Photo booth', { ev: 0.34, punch: 0.2, sat: 0.9, green: -0.05, lo: [330, 0.022], hi: [350, 0.01], skin: 0.75 }, { sharpen: 0.2, frame: 'booth' }),
+  C('stationbooth', 'Station booth', 'Photo booth', { ev: 0.2, punch: 0.28, black: 0.03, sat: 0.82, lo: [195, 0.04], hi: [78, 0.03], skin: 0.35 }, { grain: 0.1, vignette: 0.1, frame: 'booth' }),
   F('ink', 'Ink', 'Black and white', { mono: 1, contrast: 0.45, shadows: -0.1 }),
   F('mist', 'Mist', 'Black and white', { mono: 1, contrast: -0.12, fade: 0.3, exposure: 0.08 }),
   F('noir', 'Noir', 'Black and white', { mono: 1, exposure: -0.1, contrast: 0.6, vignette: 0.55, grain: 0.25 }),
@@ -97,14 +136,14 @@ export const lookOf = (a: Adjust, filter: string, amount: number, own = 1) => {
   return {
     exposure: v('exposure'), contrast: v('contrast'), saturation: v('saturation'), temp: v('temp'), tint: v('tint'),
     highlights: v('highlights'), shadows: v('shadows'), fade: v('fade'), vignette: v('vignette'), sharpen: v('sharpen'), grain: v('grain'),
-    mono: (f.mono ?? 0) * amount, sh: z(f.sh), hi: z(f.hi),
+    mono: (f.mono ?? 0) * amount, sh: z(f.sh), hi: z(f.hi), frame: f.frame && amount > 0 ? FRAMES[f.frame] : 0,
   };
 };
 
 /** The id names the shader body in engine/shaders.ts. `blur` asks for a blurred copy of the picture: true follows the amount, a number is a fixed width. */
 export interface Effect { id: string; name: string; group: string; blur?: boolean | number; heavy?: boolean }
 /** The ones that read the picture many times. In the preview of a weaker device they are worked out at part of the size. */
-const HEAVY = new Set('bokeh glints spinblur zoomblur streak anamorphic smoothskin oil rays ridges watercolour facets rainbowecho hatch chrome crumple filmroll eyetrails handlight handsparks crowd copyring copyfan vanishing livewire smoulder paperfigure aura chalkline nightfigure eyefire dragshutter sidemelt upsmear oneafterother quickposes halfworld'.split(' '));
+const HEAVY = new Set('bokeh glints spinblur zoomblur streak anamorphic smoothskin oil rays ridges watercolour facets rainbowecho hatch chrome crumple filmroll eyetrails handlight handsparks crowd copyring copyfan vanishing livewire smoulder paperfigure aura chalkline nightfigure eyefire dragshutter sidemelt upsmear oneafterother quickposes halfworld crayonline dotline spraywall doodles scribbled paperstars dashtrail lightwings stickeredge fireworks countdown garland'.split(' '));
 const E = (id: string, name: string, group: string, blur: boolean | number = false): Effect => ({ id, name, group, blur, heavy: HEAVY.has(id) });
 export const EFFECTS: Effect[] = [
   E('blur', 'Blur', 'Lens', true), E('glow', 'Glow', 'Lens', 0.6), E('dream', 'Dreamy', 'Lens', 0.7), E('tiltshift', 'Tilt shift', 'Lens', 0.6), E('focusring', 'Focus ring', 'Lens', 0.6),
@@ -141,6 +180,12 @@ export const EFFECTS: Effect[] = [
   E('nightfigure', 'Made of stars', 'Body', 0.1), E('bodyscan', 'Body scan', 'Body'), E('paperfigure', 'Paper figure', 'Body', 0.12), E('smoulder', 'Smoulder', 'Body', 0.1), E('handlight', 'Light painting', 'Body'), E('handsparks', 'Sparks from hands', 'Body'),
   E('sidebyside', 'Side by side', 'Clones'), E('mirrortwin', 'Mirror twin', 'Clones'), E('copyring', 'Ring of copies', 'Clones'), E('vanishing', 'Vanishing line', 'Clones'), E('crowd', 'Crowd of one', 'Clones'), E('copyfan', 'Fan of copies', 'Clones'),
   E('strobecopies', 'Strobe trail', 'Clones'), E('leftbehind', 'Left behind', 'Clones'),
+  // Drawings, lights and masks round somebody, and what belongs to a party: engine/shaders.drawn.ts.
+  E('crayonline', 'Crayon line', 'Outlines', 0.2), E('dotline', 'Dotted line', 'Outlines', 0.14), E('stickeredge', 'Sticker edge', 'Outlines', 0.12), E('pulselines', 'Ripples of light', 'Outlines', 0.24), E('runlight', 'Running light', 'Outlines', 0.36), E('heartback', 'Heart tunnel', 'Outlines', 0.2),
+  E('spraywall', 'Spray wall', 'Graffiti'), E('doodles', 'Doodles', 'Graffiti'), E('scribbled', 'Marker scribble', 'Graffiti'), E('negaworld', 'Negative slash', 'Graffiti'), E('paperstars', 'Paper stars', 'Graffiti', 0.16),
+  E('lightwings', 'Wings of light', 'Superpowers', 0.2), E('dashtrail', 'Too fast', 'Superpowers'), E('stormeyes', 'Storm eyes', 'Superpowers'), E('handorbs', 'Energy balls', 'Superpowers'),
+  E('pixelshades', 'Pixel shades', 'Masks'), E('partymask', 'Ball mask', 'Masks'), E('catdoodle', 'Drawn cat', 'Masks'),
+  E('fireworks', 'Fireworks', 'Party'), E('goldrain', 'Gold rain', 'Party'), E('countdown', 'Three, two, one', 'Party'), E('garland', 'Fir garland', 'Party'),
   // Coloured frames and grounds; they come in and go out, so they go best on a layer of their own. Shaders in engine/shaders.fxframe.ts.
   E('colourframe', 'Colour frame', 'Frames and grounds'), E('colourbars', 'Colour bars', 'Frames and grounds'), E('colourground', 'Changing ground', 'Frames and grounds'),
   // From creators' videos, on the whole picture: engine/shaders.lens.ts.
@@ -154,10 +199,11 @@ export const EFFECTS: Effect[] = [
 ];
 
 /** What else can be set besides the strength. Everything that moves by itself has a speed (`still` lists the rest), `size` names what the size changes. */
-const still = new Set('squaresign crt blur glow dream tiltshift focusring bokeh zoomblur spinblur streak fisheye fringe crisp smoothskin halation anamorphic pixel bits letters halftone news riso pocket poster blackout riser bars printframe torn mirror quadmirror tiles duo sketch comic oil relief engrave thermal infra invert glasspanes ribbed frost leds onecolour watercolour blueprint contour knit bricks glassblocks bigeyes facelock facefocus dotbody colourechoes handlight openshutter upsmear tintneg filmneg backlit whitebloom detailboxes detailloops'.split(' '));
+const still = new Set('squaresign crt blur glow dream tiltshift focusring bokeh zoomblur spinblur streak fisheye fringe crisp smoothskin halation anamorphic pixel bits letters halftone news riso pocket poster blackout riser bars printframe torn mirror quadmirror tiles duo sketch comic oil relief engrave thermal infra invert glasspanes ribbed frost leds onecolour watercolour blueprint contour knit bricks glassblocks bigeyes facelock facefocus dotbody colourechoes handlight openshutter upsmear tintneg filmneg backlit whitebloom detailboxes detailloops stickeredge'.split(' '));
 const size: Record<string, string> = Object.fromEntries(([['Width', 'glow dream halation'], ['Clear area', 'tiltshift focusring focuslines spotlight'], ['Length', 'anamorphic glints pull'], ['Knob size', 'bricks'], ['Dot size', 'halftone riso leds comic bits pixel pocket'], ['Line width', 'news engrave ribbed hatch blueprint ridges'], ['Stitch size', 'knit'], ['Block size', 'glassblocks'], ['Spread', 'facets rainbowecho watercolour chrome'], ['Border', 'printframe torn'], ['Piece size', 'shards glasspanes'],
   ['Length', 'openshutter dragshutter upsmear'], ['Melted part', 'sidemelt'], ['Light size', 'backlit'], ['Band height', 'colourband'], ['Bloom', 'whitebloom'],
   ['Eye size', 'bigeyes'], ['Lit area', 'facelight'], ['Clear area', 'facefocus'], ['Thickness', 'colourframe'], ['Height', 'colourbars'], ['Zoom', 'facelock eyeband'], ['Line width', 'aura chalkline livewire handlight'], ['Border', 'paperfigure'], ['Dot size', 'dotbody'], ['Spread', 'colourechoes sidebyside mirrortwin copyring vanishing copyfan smoulder'], ['Length', 'eyetrails'], ['Size', 'eyeglow eyestars eyefire handsparks nightfigure bodyscan crowd'],
+  ['Line width', 'crayonline dotline runlight scribbled'], ['Border', 'stickeredge'], ['Spacing', 'pulselines'], ['Length', 'dashtrail'], ['Size', 'heartback spraywall doodles paperstars lightwings stormeyes handorbs pixelshades partymask catdoodle fireworks goldrain countdown garland'],
   ['Size', 'plainground measured closeupbox detailboxes detailloops halfworld oneafterother quickposes lightdisc'],
   ['Size', 'planet trimirror loupe grain letters code lights sparkle snow embers fireflies confetti petals hearts dust bubbles rain drops wave undersea'], ['Smoothness', 'smoothskin'], ['Size', 'detailrow detailcurve squaresign']] as const).flatMap(([n, l]) => l.split(' ').map((id) => [id, n])));
 const twoTone = new Set(['halftone', 'duotone', 'letters', 'photocopy', 'hatch', 'blueprint', 'contour']);
@@ -166,6 +212,10 @@ export const OWN_TONES: Record<string, [string, string]> = {
   eyeglow: ['#2f7bff', '#eaf6ff'], eyetrails: ['#ff5a2a', '#fff1c9'], eyestars: ['#ffb400', '#fff6c2'], eyefire: ['#ff3d0a', '#ffd34d'], eyeband: ['#ffb7c9', '#ffffff'], facelight: ['#ffd9a0', '#fff3dc'],
   aura: ['#ff3fb4', '#3fd0ff'], chalkline: ['#fffaf0', '#ffffff'], livewire: ['#2f8bff', '#b45cff'], colourechoes: ['#ff2e63', '#22d3ee'], dotbody: ['#3a10a8', '#ffd84a'], nightfigure: ['#1a1060', '#ff5fa8'], bodyscan: ['#5dffb0', '#06281c'],
   paperfigure: ['#d9482b', '#ffd9a8'], smoulder: ['#e8ecf6', '#6a5cff'], handlight: ['#ff9a1f', '#ff2fa0'], handsparks: ['#ff6a13', '#fff0b8'], copyfan: ['#ff3d7f', '#2fb8ff'],
+  crayonline: ['#ff4f3d', '#ffd23f'], dotline: ['#ffffff', '#ffe14d'], stickeredge: ['#ffffff', '#ff4fa0'], pulselines: ['#ff3fd0', '#38c8ff'], runlight: ['#38b6ff', '#ff5ad0'], heartback: ['#ff2f6e', '#ff9ac4'],
+  spraywall: ['#ff2f87', '#ffd400'], doodles: ['#ffe14d', '#ff6fae'], scribbled: ['#ffd400', '#ff3d5a'], paperstars: ['#2f6fe0', '#ffd23f'], lightwings: ['#4fb4ff', '#f2e6ff'], dashtrail: ['#2f8bff', '#b06cff'],
+  stormeyes: ['#5a8cff', '#ffffff'], handorbs: ['#3f7bff', '#c9f3ff'], pixelshades: ['#0c0d10', '#ffffff'], partymask: ['#8c1030', '#f0c25a'], catdoodle: ['#ffffff', '#ff8fb8'],
+  fireworks: ['#ff4d6d', '#ffcf5a'], goldrain: ['#ffb43a', '#fff0b8'], countdown: ['#ff3d6e', '#ffd84a'], garland: ['#d3202c', '#ffcf5a'],
   colourframe: ['#e0301e', '#ffffff'], colourbars: ['#e0301e', '#ffffff'], colourground: ['#e0301e', '#f1ebf4'],
   tintneg: ['#eee2e1', '#147388'], backlit: ['#990010', '#121319'], colourband: ['#96081a', '#ffaaa0'], boldink: ['#862523', '#eaccce'],
   plainground: ['#f1ebf5', '#ffffff'], measured: ['#f1ebf5', '#d8172f'], closeupbox: ['#040306', '#d8172f'], detailboxes: ['#d0102a', '#ffffff'], detailloops: ['#d0102a', '#ffffff'], whitefigure: ['#c41c04', '#ffffff'], halfworld: ['#1e6e82', '#ffffff'], oneafterother: ['#b91830', '#5c0a18'], quickposes: ['#a5142a', '#3a0610'], lightdisc: ['#fbe9ea', '#08161c'],
@@ -174,6 +224,7 @@ export const OWN_TONES: Record<string, [string, string]> = {
 const oneTone = new Set(['chalkline', 'colourframe', 'colourbars', 'plainground']);
 /** Effects that can be done in more than one way: the names of the ways, the first is what they do until somebody chooses. */
 export const WAYS: Record<string, string[]> = {
+  dotline: ['Dots', 'Stitches'],
   colourframe: ['Moves in and out', 'Ends with a flash', 'Colour first, then flash', 'At once'], colourbars: ['Moves in and out', 'Ends with a flash', 'At once'],
 };
 /** Effects with a word of their own in them, and what it is until somebody writes another. */
@@ -263,6 +314,12 @@ export const ALSO: Record<'effect' | 'transition' | 'in' | 'loop', Record<string
     facelock: 'face lock|lock the face|face locked', facelight: 'face spotlight|light beam on the face', facefocus: 'blur everything but the face|only face sharp|face focus',
     aura: 'glowing body|body glow|glow outline|neon outline|aura|body outline', chalkline: 'hand drawn outline|drawn outline|scribble outline|doodle outline', livewire: 'electric outline|electricity|electric line|lightning outline|electric body', colourechoes: 'body echo|coloured shadows|colored shadows|colour echoes|color shadows', dotbody: 'halftone body|halftone person|dotted body', greyworld: 'gray world|grey world behind me|only the person in colour|only the person in color',
     nightfigure: 'galaxy body|space body|stars in the body|starry body', bodyscan: 'scanner line|x-ray scan|scan the body|scan line on the body', paperfigure: 'paper cutout|paper cut-out|sticker person|white outline sticker', smoulder: 'smoke from the body|smoking body|body smoke|smolder', handlight: 'hand light|hand trails|light from the hands|light trails from the hands|hand light trails', handsparks: 'hand sparks|sparkling hands|fire hands|sparks from the hands',
+    crayonline: 'crayon|crayon outline|wax crayon|crayon drawing', dotline: 'dotted outline|dots around me|stitched outline|dashed outline|stitches', stickeredge: 'sticker|sticker outline|white border around me|sticker border|thick white outline', pulselines: 'neon ripples|light waves|glowing lines|glowing lines around the body|pulsing outline', runlight: 'light running around me|moving outline|chasing light|tracing light', heartback: 'heart background|hearts behind me|love background',
+    spraywall: 'graffiti|spray paint|graffiti wall|graffiti background|spray', doodles: 'little doodles|cute drawings|hand drawn doodles|drawings around me', scribbled: 'scribble|scribbles|scribble background|marker lines|highlighter', negaworld: 'negative background|inverted background|negative slice', paperstars: 'collage|paper collage|scrapbook|star collage|paper cut stars|blue collage',
+    lightwings: 'wings|angel wings|glowing wings|butterfly wings|fairy wings', dashtrail: 'super speed|speed trail|flash runner|speedster|light speed trail', stormeyes: 'lightning eyes|electric eyes|lightning from the eyes|thunder eyes', handorbs: 'energy ball|energy in the hands|power hands|magic hands|plasma hands|glowing hands',
+    pixelshades: 'sunglasses|pixel sunglasses|pixel glasses|cool glasses|meme glasses', partymask: 'mask|masquerade|carnival mask|party mask|masquerade mask',
+    catdoodle: 'cat|cat ears|cat face|kitty|whiskers|animal ears',
+    fireworks: 'firework|new year fireworks', goldrain: 'gold glitter|golden glitter|gold sparkle|new year sparkle|glitter rain', countdown: 'countdown|3 2 1|new year countdown|confetti countdown|count down', garland: 'christmas frame|festive frame|christmas garland|christmas lights|fairy light frame',
     detailrow: 'crops in a row|row of crops|detail crops|picture details|details in a row', detailcurve: 'crops on a curve|curved path|curved row|details along a curve', squaresign: 'glyph mosaic|mosaic sign|pixel sign|square mosaic|pixel flower',
     sidebyside: 'clone|clones|clone effect|row of copies|copies of me|row of clones|row of clone', mirrortwin: 'twin|twins|my twin|mirrored twin|double me', copyring: 'circle of clones|clones in a circle|clone in a circle|copies in a circle', vanishing: 'shrinking copies|shrinking clones|line of clones|line of clone', crowd: 'army of me|many of me|clone army|crowd of clones|crowd of clone', copyfan: 'fan of clones|clone fan', strobecopies: 'delayed clones|delayed clone|motion copies|multiple exposure|delayed copies|motion trail', leftbehind: 'freeze and leave copies|frozen copies|freeze clones|frozen clones|frozen clone|frozen copy|freeze copies',
     openshutter: 'low shutter|slow shutter|low shutter motion|long exposure|motion smear', dragshutter: 'shutter drag|low shutter blur|sideways smear|whip smear', macrodash: 'macro push in|push in|macro zoom|zoom into the close-up', sidemelt: 'lens distortion|lens warp|distorted lens|smeared side', upsmear: 'directional blur|direction blur|one way smear',

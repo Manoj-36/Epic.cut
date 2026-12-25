@@ -49,6 +49,7 @@ Several copies of the project that share one `node_modules` must not share Vite'
 | --- | --- |
 | `00`, `01` | starts, draws; the device profile took hold |
 | `06-phones` | faults of real phones, acted out: a decoder that goes silent, a browser that refuses to keep Blobs, private files or anything, a page left while opening |
+| `07-library` | the list of projects: search, order, choosing several, the Trash, 30 days, the question before deleting for good |
 | `10-import` | every kind of file, broken files, files without a type, many photos |
 | `20-edit` | split, trim, move, duplicate, delete, undo, empty projects, cost of an edit |
 | `25-editing` | linked clips, gaps, groups, looks, curves, colour tables, blends, moving strengths, scenes, fonts, music under speech, moving pictures, old projects |
@@ -56,6 +57,7 @@ Several copies of the project that share one `node_modules` must not share Vite'
 | `32-cutline` | the cut-out against an outline that is known: edges, export, corrections, cost while playing; needs the development server |
 | `26-keys`, `27-keys-screen` | shapes, every moving property, motion blur; keys and speed graph by hand, export against preview, a long project |
 | `35-grading` | steps in gradients, wheels, colour tables kept, effect settings, compare, last used, smooth skin |
+| `81-export-sheet` | the export settings: every stop reaches the file (size, rate, bit rate), a start from the top bar, only what the device can do |
 | `30-looks` | every effect, filter, transition, mask, blend, clip animation, green screen, background removal |
 | `40-text` | styles, animations, long and huge text, Kannada, emoji, Arabic, stickers |
 | `41-letters` | text that moves in pieces: every move, 16 scripts cut and uncut, stand-in fonts, own fonts, export against preview |

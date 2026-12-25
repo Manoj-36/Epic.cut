@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/geist/wght.css';
 import './ui/theme.css';
 import { App } from './ui/App.tsx';
+import './ui/home/shell.ts';
 import { allFonts } from './engine/fonts.ts';
 import { appBase } from './ui/player.ts';
 

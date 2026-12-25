@@ -8,7 +8,7 @@ import { Icon } from '../icons.tsx';
 import { Btn, Chips, Toggle } from '../kit.tsx';
 import { usePhone } from '../phone.ts';
 import { edit, get, importFiles, player, set, toast } from '../store.ts';
-import { closePodcast, introReady, openIntro, usePodcastOpen } from './open.ts';
+import { closePodcast, introReady, liveReady, openIntro, openLive, usePodcastOpen } from './open.ts';
 import { type Row, Stopped, firstCut, pickFolder, putCut, remembers } from './run.ts';
 import '../panels/fx.css';
 import '../copy/copy.css';
@@ -49,7 +49,7 @@ const Flow = () => {
     let files: File[] | null = null; try { files = await pickFolder(); } catch (e) { console.error(e); toast('The folder could not be read. Try it again.', { bad: true }); } if (!files) return;
     if (!files.length) { toast('No videos, sounds or pictures were found in this folder.', { bad: true }); return; }
     let go = true; halt.current = () => { go = false; setWork({ what: 'Stopping', at: 0 }); }; const names = files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })), out: Row['asset'][] = [];
-    const p = await createProject('16:9'); ours.current = p.id; edit((q) => { q.name = 'Podcast'; });
+    const p = await createProject('16:9'); ours.current = p.id; edit((q) => { q.name = 'Podcast'; q.from = 'podcast'; });
     for (let i = 0; i < names.length && go; i++) { setWork({ what: `Opening ${names[i].name}`, at: i / names.length }); out.push(...(await importFiles([names[i]]))); }
     halt.current = null; setWork(null); if (!go) { leave(); return; } if (!out.length) return;
     const roles = understand(out.map((a) => ({ id: a.id, name: a.name, kind: a.kind }))); setRows(out.map((asset, i) => ({ ...roles[i], asset }))); setStep(1);
@@ -85,7 +85,7 @@ const Flow = () => {
               {done.unsure && <p className="pod-note"><Icon n="info" s={17} />The sound does not tell clearly who is talking, so the cameras take turns. A microphone for each person helps.</p>}
               {done.lost.length > 0 && <p className="pod-note"><Icon n="info" s={17} />{`Left out, because the sound fits to none of the others: ${done.lost.join(', ')}.`}</p>}</div>}
         </div>
-        {!phone && !work && <footer>{step === 0 ? <Btn kind="accent" icon="folder" onClick={() => void folder()}>Choose a folder</Btn> : step === 1 ? <Btn kind="accent" disabled={!hears || (own !== '' && !(parseFloat(own.replace(',', '.')) > 0))} onClick={() => void start()}>Make the first cut</Btn> : <div className="pod-end"><Btn onClick={() => setStep(1)}>Change something</Btn><Btn onClick={() => { closePodcast(); set({ panel: 'captions', sheet: 'captions' }); }}>Add captions</Btn>{introReady() && done && done.to >= 40 && <Btn onClick={openIntro}>Make an intro</Btn>}<Btn kind="accent" onClick={closePodcast}>Open the timeline</Btn></div>}</footer>}
+        {!phone && !work && <footer>{step === 0 ? (liveReady() ? <div className="pod-two"><Btn icon="camera" onClick={openLive}>Record now</Btn><Btn kind="accent" icon="folder" onClick={() => void folder()}>Choose a folder</Btn></div> : <Btn kind="accent" icon="folder" onClick={() => void folder()}>Choose a folder</Btn>) : step === 1 ? <Btn kind="accent" disabled={!hears || (own !== '' && !(parseFloat(own.replace(',', '.')) > 0))} onClick={() => void start()}>Make the first cut</Btn> : <div className="pod-end"><Btn onClick={() => setStep(1)}>Change something</Btn><Btn onClick={() => { closePodcast(); set({ panel: 'captions', sheet: 'captions' }); }}>Add captions</Btn>{introReady() && done && done.to >= 40 && <Btn onClick={openIntro}>Make an intro</Btn>}<Btn kind="accent" onClick={closePodcast}>Open the timeline</Btn></div>}</footer>}
       </div>
     </div>
   );

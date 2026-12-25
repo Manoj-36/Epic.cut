@@ -13,6 +13,7 @@ import { SpeechMaker, lastLang } from './inspect/SpeechMaker.tsx';
 import { again, lookUp, stopSpeech, talking, useSpeech } from './inspect/speech.ts';
 import { speechRuns, timelineOf } from './inspect/timing.ts';
 import { offsets, sameWords, spokenAt, wordsOf } from '../../core/words.ts';
+import { saveSmall } from '../home/save.ts';
 
 const clock = (t: number) => `${fmtTime(t)}.${Math.floor((t % 1) * 10)}`;
 
@@ -166,7 +167,7 @@ export const Captions = () => {
     let n = 0; edit((q) => { n = addCaps(q, lines).length; }); settle(); setView('lines');
     toast(n === lines.length ? `Added ${n} captions` : `Added ${n} of ${lines.length} captions. The rest overlap ones already here.`);
   };
-  const save = (kind: 'srt' | 'vtt' | 'txt') => { const [make, type] = { srt: [srtOf, 'application/x-subrip'], vtt: [vttOf, 'text/vtt'], txt: [txtOf, 'text/plain'] }[kind] as [(p: Project) => string, string], a = document.createElement('a'), u = URL.createObjectURL(new Blob([make(get().project)], { type })); a.href = u; a.download = `${p.name.replace(/[\\/:*?"<>|]/g, ' ').trim() || 'captions'}.${kind}`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); };
+  const save = (kind: 'srt' | 'vtt' | 'txt') => { const [make, type] = { srt: [srtOf, 'application/x-subrip'], vtt: [vttOf, 'text/vtt'], txt: [txtOf, 'text/plain'] }[kind] as [(p: Project) => string, string]; saveSmall(new Blob([make(get().project)], { type }), `${p.name.replace(/[\\/:*?"<>|]/g, ' ').trim() || 'captions'}.${kind}`); };
   const add = () => { const t = player.now(); let id: string | undefined; edit((q) => { [id] = addCaps(q, [{ start: t, end: t + 2, text: '' }]); }); settle(); if (id) { select(id); setView('lines'); focusLine(id); } else toast('There is already a caption here.'); };
   return (
     <div className="px">

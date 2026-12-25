@@ -2,7 +2,9 @@
 import { type Adjust, ZERO_ADJUST, newClip } from '../../core/model.ts';
 import { lookOf } from '../../core/catalog.ts';
 import { Btn, Section } from '../kit.tsx';
+import { usePhone } from '../phone.ts';
 import { addClip } from '../store.ts';
+import { LookTop } from './fx/LookTabs.tsx';
 import { Hint, openTab } from './inspect/shared.tsx';
 
 const STARTS: { name: string; adjust: Partial<Adjust> }[] = [
@@ -14,6 +16,7 @@ const css = (a: Partial<Adjust>) => { const k = lookOf({ ...ZERO_ADJUST, ...a },
 
 export const AdjustLayer = () => (
   <div className="px">
+    {usePhone() && <LookTop at="adjust" />}
     <div className="px-line px-first px-wide"><Btn kind="primary" icon="plus" onClick={() => add()}>Add adjustment layer</Btn></div>
     <Hint>It changes the colour of everything under it. Drag it on the timeline to choose where it applies.</Hint>
     <Section title="Start from">

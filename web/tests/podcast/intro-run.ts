@@ -7,7 +7,7 @@ import { type Moment, hearEdit, introAlone, introInFront, pickIntro } from '../.
 import { type Way, go } from './run.ts';
 declare const process: { argv: string[] };
 
-export interface Judged { length: number; whole: number; clean: number; once: number; parts: number; heard: number; strong: number; apart: number; ms: number; moments: Moment[]; front: Project; alone: Project; edit: Project; wrong: string[] }
+export interface Judged { length: number; whole: number; clean: number; once: number; parts: number; heard: number; strong: number; apart: number; ms: number; moments: Moment[]; good: boolean[]; front: Project; alone: Project; edit: Project; wrong: string[] }
 export const introOf = async (seed: number, o: Way & { intro?: number } = {}, made?: Awaited<ReturnType<typeof go>>): Promise<Judged> => {
   const { all, ready, cut, ds, script: s } = made ?? (await go(seed, { highs: true, ...o })), want = o.intro ?? 60, p = newProject('Podcast', '16:9');
   p.assets = all.map((x, i): Asset => ({ id: x.id, kind: x.role === 'mic' ? 'audio' : 'video', name: ds[i].name, size: 1, duration: x.dur, width: 1920, height: 1080, rotation: 0, fps: 30, hasAudio: true, codec: 'x' }));
@@ -26,8 +26,8 @@ export const introOf = async (seed: number, o: Way & { intro?: number } = {}, ma
   let ends = 0; for (const r of runs) for (const t of [r.a, r.b]) if (!talk.some((x) => t > x.a + 0.1 && t < x.b - 0.1)) ends++;
   const sorted = [...kept].sort((a, b) => a[0] - b[0]); let twice = 0; for (let i = 1; i < sorted.length; i++) twice += Math.max(0, sorted[i - 1][1] - sorted[i][0]);
   const dur = clipEnd(mainTrack(p).clips.at(-1)!), touched = new Set(moments.map((m) => Math.min(4, Math.floor(((m.a + m.b) / 2 / dur) * 5)))).size, people = Array.from({ length: s.people }, (_, w) => talk.filter((x) => x.who === w).reduce((q, x) => q + over(x.a, x.b), 0));
-  const strong = runs.filter((r) => { const inside = (x: { a: number; b: number }) => Math.min(x.b, r.b) - Math.max(x.a, r.a) > 0.6; return talk.some((x) => x.high && inside(x)) || s.says.some((x) => x.kind === 'mm' && x.loud === 1.1 && x.b - x.a > 1 && inside(x)); }).length;
-  return { length: total / Math.min(want, dur * 0.5) - 1, whole: whole / heard, clean: ends / runs.length / 2, once: 1 - twice / total, parts: touched / Math.min(5, moments.length), heard: people.filter((x) => x >= 2).length / s.people, strong: strong / runs.length, apart, ms, moments, front, alone, edit: p, wrong };
+  const good = runs.map((r) => { const inside = (x: { a: number; b: number }) => Math.min(x.b, r.b) - Math.max(x.a, r.a) > 0.6; return talk.some((x) => x.high && inside(x)) || s.says.some((x) => x.kind === 'mm' && x.loud === 1.1 && x.b - x.a > 1 && inside(x)); }), strong = good.filter(Boolean).length;
+  return { length: total / Math.min(want, dur * 0.5) - 1, whole: whole / heard, clean: ends / runs.length / 2, once: 1 - twice / total, parts: touched / Math.min(5, moments.length), heard: people.filter((x) => x >= 2).length / s.people, strong: strong / runs.length, apart, ms, moments, good, front, alone, edit: p, wrong };
 };
 
 if (process.argv[1]?.endsWith('intro-run.ts')) {

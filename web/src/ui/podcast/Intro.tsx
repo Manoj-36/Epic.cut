@@ -42,7 +42,7 @@ const Flow = () => {
   const front = () => { quiet(); let len = 0; edit((p) => { len = introInFront(p, found!); }); settle(); closePodcast(); player.seek(0); set({ sel: [] }); toast(`The intro is in front of the episode, ${Math.round(len)} s long.`); };
   const alone = async () => {
     quiet(); setWork('Making the project');
-    try { const { p } = base.current!, q = introAlone(p, found!, `${p.name} intro`); await flush(); await addProject(q); closePodcast(); await openProject(q.id); toast(`This is "${q.name}". The episode is still among your projects.`); } catch (e) { console.error(e); if (alive.current) setWork(''); toast('The project could not be made. Try it again.', { bad: true }); }
+    try { const { p } = base.current!, q = introAlone(p, found!, `${p.name} intro`); q.from = 'podcast'; await flush(); await addProject(q); closePodcast(); await openProject(q.id); toast(`This is "${q.name}". The episode is still among your projects.`); } catch (e) { console.error(e); if (alive.current) setWork(''); toast('The project could not be made. Try it again.', { bad: true }); }
   };
   const total = found?.reduce((s, m) => s + m.b - m.a, 0) ?? 0, p = base.current?.p;
   const says = (m: Moment) => p?.tracks.flatMap((t) => t.clips.filter((c) => c.caption && c.text && c.start < m.b - 0.3 && clipEnd(c) > m.a + 0.3)).sort((a, b) => a.start - b.start).map((c) => c.text!.text).join(' ') ?? '';
