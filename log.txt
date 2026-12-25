@@ -1,0 +1,50 @@
+pass 42-sharp-text/wide (high, 9.4s)
+     {"points":[784,441,1.25],"wider":{"plain":1,"kannada":1,"small":1,"outlined":1,"shadowed":0.999,"big":1,"scaled":1,"less":1.01,"odd":1,"turned":0.999},"diff":{"plain":0.3,"kannada":1.6,"small":5,"outlined":0.2,"shadowed":0.3,"big":1.4,"scaled":0.2,"less":5.4,"odd":0.8,"turned":6.1}}
+pass 42-sharp-text/tall (high, 7.6s)
+     {"points":[274,488,1.25],"wider":{"plain":0.999,"kannada":1.003,"small":0.997,"outlined":0.999,"shadowed":0.999,"big":1.021,"scaled":1.001,"less":0.999,"odd":1,"turned":1.002},"diff":{"plain":0.9,"kannada":0.9,"small":1.5,"outlined":0.8,"shadowed":1,"big":2.6,"scaled":2.4,"less":0.3,"odd":0.2,"turned":5.5}}
+pass 42-sharp-text/file (high, 21.9s)
+     {"wider":{"plain 1080":1,"kannada 1080":1,"scaled 1080":0.998,"turned 1080":1,"odd 1080":1,"plain 2160":1,"kannada 2160":0.999,"scaled 2160":1.001,"turned 2160":1,"odd 2160":1}}
+pass 42-sharp-text/moving (high, 14.7s)
+     {"wider":{"float":0.765,"float, larger":0.835,"sail":0.783,"wave":1}}
+pass 95-screen/firstScreen (high, 4.1s)
+     device: {"tier":"low","draw":60.8,"decode":0}
+pass 95-screen/everythingHasAName (high, 3.9s)
+     device: {"tier":"low","draw":539.8,"decode":0}
+skip 95-screen/touchTargets (high, 2.5s) touch screens only
+pass 95-screen/playButton (high, 5.9s)
+     device: {"tier":"low","draw":179.4,"decode":10}
+pass 95-screen/undoRedoButtons (high, 4.4s)
+     device: {"tier":"low","draw":196.7,"decode":0}
+pass 95-screen/splitButton (high, 3.9s)
+     device: {"tier":"low","draw":330.1,"decode":0}
+pass 95-screen/deleteButton (high, 3.7s)
+     device: {"tier":"low","draw":189.8,"decode":0}
+pass 95-screen/tapSelects (high, 5.2s)
+     device: {"tier":"low","draw":92,"decode":0}
+pass 95-screen/nothingSelectedTools (high, 4.9s)
+     device: {"tier":"low","draw":69.7,"decode":0}
+pass 95-screen/dragTimelineScrubs (high, 7.2s)
+     device: {"tier":"low","draw":61.8,"decode":0}
+skip 95-screen/pinchZooms (high, 1.9s) touch screens only
+pass 95-screen/dragEdgeTrims (high, 10.8s)
+     device: {"tier":"low","draw":71.3,"decode":14}
+pass 95-screen/holdAndDragReorders (high, 8.0s)
+     device: {"tier":"low","draw":206.9,"decode":4}
+pass 95-screen/panelsOpen (high, 13.5s)
+     device: {"tier":"low","draw":59.1,"decode":0}
+pass 95-screen/addTextByTapping (high, 5.6s)
+     device: {"tier":"low","draw":192.6,"decode":0}
+pass 95-screen/speedSlider (high, 7.9s)
+     device: {"tier":"low","draw":59.6,"decode":0}
+pass 95-screen/exportDialog (high, 5.1s)
+     device: {"tier":"low","draw":57.4,"decode":0}
+pass 95-screen/keyboard (high, 6.3s)
+     device: {"tier":"low","draw":200.4,"decode":0}
+pass 95-screen/keepsWorkAfterReload (high, 6.2s)
+     device: {"tier":"low","draw":117.3,"decode":0}
+skip 95-screen/sideways (high, 1.6s) phones only
+pass 95-screen/timelineStaysLight (high, 8.6s)
+     {"pageFrames":{"paints":104,"paintMedian":1.2,"paintP95":2,"idleP95":17,"median":16,"p95":18,"worst":33,"longTasks":0,"longest":0}}
+     device: {"tier":"low","draw":319.7,"decode":0}
+
+22 passed, 0 failed, 3 skipped on high
