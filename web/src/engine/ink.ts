@@ -9,13 +9,18 @@ type Word = { text?: string; start: number; end: number; x: number; y: number; w
 interface Runs { n: number; px: Int32Array; from: Uint16Array; to: Uint16Array; col: Uint8Array; gap: Uint8Array }
 const TOL = 34, SHORT = 3, MOST = 5e6, LOOK = 4;
 const grown = (r: Runs): Runs => { const k = r.px.length * 2, copy = <T extends Int32Array | Uint16Array | Uint8Array>(a: T, b: T) => { b.set(a); return b; }; return { n: r.n, px: copy(r.px, new Int32Array(k)), from: copy(r.from, new Uint16Array(k)), to: copy(r.to, new Uint16Array(k)), col: copy(r.col, new Uint8Array(k * 3)), gap: copy(r.gap, new Uint8Array(k)) }; };
+/** The same stretches, those of one point side by side, oldest first: looking round a point then stays in one place of the memory. */
+const byPoint = (r: Runs, points: number): Runs => {
+  const at = new Int32Array(points + 1), o: Runs = { n: r.n, px: new Int32Array(r.n), from: new Uint16Array(r.n), to: new Uint16Array(r.n), col: new Uint8Array(r.n * 3), gap: new Uint8Array(r.n) }; for (let i = 0; i < r.n; i++) at[r.px[i] + 1]++; for (let p = 0; p < points; p++) at[p + 1] += at[p];
+  for (let i = 0; i < r.n; i++) { const k = at[r.px[i]]++; o.px[k] = r.px[i]; o.from[k] = r.from[i]; o.to[k] = r.to[i]; o.gap[k] = r.gap[i]; o.col[k * 3] = r.col[i * 3]; o.col[k * 3 + 1] = r.col[i * 3 + 1]; o.col[k * 3 + 2] = r.col[i * 3 + 2]; } return o;
+};
 /** Could this be ink: a full colour, near white, or near black. */
 const strong = (r: number, g: number, b: number) => { const hi = Math.max(r, g, b), lo = Math.min(r, g, b); return hi - lo > 62 || lo > 158 || hi < 48; };
 
 const ROUND = [[4, 0], [-4, 0], [0, 4], [0, -4], [3, 3], [3, -3], [-3, 3], [-3, -3]];
 
 export class Ink {
-  readonly w: number; readonly h: number; private ts: number[] = []; private views: Uint8Array[] = []; private head = new Int32Array(0); private next = new Int32Array(0); private born: number[] = []; private r: Runs;
+  readonly w: number; readonly h: number; private ts: number[] = []; private views: Uint8Array[] = []; private words = new Uint8Array(0); private head = new Int32Array(0); private next = new Int32Array(0); private born: number[] = []; private r: Runs;
   private mean: Uint8Array; private was: Uint8Array; private wait: Uint8Array; private from: Uint16Array; private last: Uint16Array; private miss: Uint8Array;
   constructor(w: number, h: number) { this.w = w; this.h = h; const n = w * h, k = 65536; this.mean = new Uint8Array(n * 3); this.was = new Uint8Array(n * 3); this.wait = new Uint8Array(n * 3); this.from = new Uint16Array(n); this.last = new Uint16Array(n); this.miss = new Uint8Array(n); this.r = { n: 0, px: new Int32Array(k), from: new Uint16Array(k), to: new Uint16Array(k), col: new Uint8Array(k * 3), gap: new Uint8Array(k) }; }
 
@@ -41,7 +46,7 @@ export class Ink {
   private clear(b: Bit) {
     const { w, h, r } = this, W = w >> 1, H = h >> 1, on = new Set<number>(); for (const i of b.all) on.add(r.px[i]); let n = 0, all = 0; const i0 = Math.min(this.views.length - 1, Math.ceil((b.a + (b.z - b.a) * 0.8) / LOOK)), v = this.views[i0], s = Math.max(1, b.all.length >> 9);
     for (let k = 0; k < b.all.length; k += s) { const p = r.px[b.all[k]], x = p % w, y = (p / w) | 0;
-      for (const [dx, dy] of ROUND) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= w - 1 || Y >= h - 1) continue; const q = Y * w + X; if (on.has(q) || on.has(q + 1) || on.has(q - 1) || on.has(q + w) || on.has(q - w)) continue; const c = (Math.min(H - 1, Y >> 1) * W + Math.min(W - 1, X >> 1)) * 3; all++; if (Math.max(Math.abs(v[c] - b.col[0]), Math.abs(v[c + 1] - b.col[1]), Math.abs(v[c + 2] - b.col[2])) > 55) n++; } }
+      for (const [dx, dy] of ROUND) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= w - 1 || Y >= h - 1) continue; const q = Y * w + X; if (on.has(q) || on.has(q + 1) || on.has(q - 1) || on.has(q + w) || on.has(q - w) || this.words[q]) continue; const c = (Math.min(H - 1, Y >> 1) * W + Math.min(W - 1, X >> 1)) * 3; all++; if (Math.max(Math.abs(v[c] - b.col[0]), Math.abs(v[c + 1] - b.col[1]), Math.abs(v[c + 2] - b.col[2])) > 55) n++; } }
     return all ? n / all : 0;
   }
   private keep(p: number) {
@@ -62,6 +67,7 @@ export class Ink {
 
   find(cuts: number[], texts: Word[], end: number, trace?: (...x: unknown[]) => void): StrokeSlot[] {
     const { w, h, ts } = this, N = w * h; if (ts.length < 4) return []; for (let p = 0; p < N; p++) this.keep(p);
+    this.r = byPoint(this.r, N); this.words = new Uint8Array(N);
     const r = this.r, head = this.head = new Int32Array(N).fill(-1), next = this.next = new Int32Array(r.n), step = (ts[ts.length - 1] - ts[0]) / (ts.length - 1), diag = Math.hypot(w, h), side = Math.min(w, h);
     for (let i = 0; i < r.n; i++) { next[i] = head[r.px[i]]; head[r.px[i]] = i; }
     // Moments between which the picture changes: a line does not run on over a cut unless it is there in full on both sides.
@@ -72,7 +78,7 @@ export class Ink {
       const x0 = Math.max(0, Math.floor((q.x - q.w / 2 - 0.003) * w)), x1 = Math.min(w - 1, Math.ceil((q.x + q.w / 2 + 0.003) * w)), y0 = Math.max(0, Math.floor((q.y - q.h / 2 - 0.003) * h)), y1 = Math.min(h - 1, Math.ceil((q.y + q.h / 2 + 0.003) * h)), mine: number[] = [], at = new Map<number, number>();
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) for (let j = head[y * w + x]; j >= 0; j = next[j]) { const t = ts[r.from[j]]; if (t > q.start - 0.16 && t < q.start + 0.36 && (!tint[i] || Math.max(...tint[i]!.map((v, k) => Math.abs(v - r.col[j * 3 + k]))) < 75)) { mine.push(j); at.set(r.from[j], (at.get(r.from[j]) ?? 0) + 1); } }
       // Most of the letters came at one moment. What follows later under the word is not a letter any more.
-      const peak = [...at].reduce((a, b) => (b[1] > a[1] ? b : a), [0, 0])[0]; for (const j of mine) if (r.from[j] <= peak + 1) lettered[j] = done[j] = 1;
+      const peak = [...at].reduce((a, b) => (b[1] > a[1] ? b : a), [0, 0])[0]; for (const j of mine) if (r.from[j] <= peak + 1) { lettered[j] = done[j] = 1; this.words[r.px[j]] = 1; }
     });
     // Points beside each other that took the same colour at nearly the same moment.
     // The strongest points come first: they are ink through and through, those on the rim are mixed with what is behind and could lead astray.
@@ -82,12 +88,12 @@ export class Ink {
       for (let c = 0; c < all.length; c++) {
         const i = all[c], p = r.px[i], x = p % w, y = (p / w) | 0, k = i * 3;
         for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= w || Y >= h) continue;
-          for (let j = head[Y * w + X]; j >= 0; j = next[j]) { if (done[j] || burst[r.from[j]] || Math.abs(r.from[j] - r.from[i]) > 2 || r.from[j] > r.to[i] || r.from[i] > r.to[j]) continue; const q = j * 3; if (Math.abs(r.col[q] - r.col[k]) > 46 || Math.abs(r.col[q + 1] - r.col[k + 1]) > 46 || Math.abs(r.col[q + 2] - r.col[k + 2]) > 46 || Math.max(Math.abs(r.col[q] - r.col[S]), Math.abs(r.col[q + 1] - r.col[S + 1]), Math.abs(r.col[q + 2] - r.col[S + 2])) > 80) continue; done[j] = 1; all.push(j); } }
+          for (let j = head[Y * w + X]; j >= 0; j = next[j]) { if (r.to[j] < r.from[i]) break; if (done[j] || burst[r.from[j]] || Math.abs(r.from[j] - r.from[i]) > 2 || r.from[j] > r.to[i] || r.from[i] > r.to[j]) continue; const q = j * 3; if (Math.abs(r.col[q] - r.col[k]) > 46 || Math.abs(r.col[q + 1] - r.col[k + 1]) > 46 || Math.abs(r.col[q + 2] - r.col[k + 2]) > 46 || Math.max(Math.abs(r.col[q] - r.col[S]), Math.abs(r.col[q + 1] - r.col[S + 1]), Math.abs(r.col[q + 2] - r.col[S + 2])) > 80) continue; done[j] = 1; all.push(j); } }
       }
       if (all.length < 9 || all.length > N * 0.07) continue; const b = bitOf(all, r, w); if (Math.hypot(b.x1 - b.x0, b.y1 - b.y0) < 5 || b.fat > side * 0.06 + 2) continue; b.clear = this.clear(b); if (b.clear < 0.55) continue; bits.push(b);
     }
     trace?.('bits', bits.length, 'runs', r.n);
-    const near = (a: number[], b: number[], d: number) => Math.max(...a.map((v, k) => Math.abs(v - b[k]))) <= d;
+    const near = (a: number[], b: number[], d: number) => Math.abs(a[0] - b[0]) <= d && Math.abs(a[1] - b[1]) <= d && Math.abs(a[2] - b[2]) <= d;
     // Letters: they came together with a word that stands there, in its colour.
     const wordy = (b: Bit) => { let n = 0; for (const i of b.all) { const x = ((r.px[i] % w) + 0.5) / w, y = (((r.px[i] / w) | 0) + 0.5) / h, t = ts[r.from[i]]; if (texts.some((q) => Math.abs(x - q.x) < q.w * 0.5 + 0.012 && Math.abs(y - q.y) < q.h * 0.5 + 0.012 && t > q.start - 0.25 && t < q.start + 0.35)) n++; } return n / b.all.length; };
     // Or a letter that stands out anew because the picture behind it changed: it lies in a word of its colour.
@@ -98,9 +104,9 @@ export class Ink {
     for (const b0 of good) {
       if (used.has(b0) || b0.all.length < 14) continue; if (taken.some((q) => { if (q.a > b0.to || q.z < b0.a) return false; let n = 0; for (const i of b0.all) n += q.px[r.px[i]]; return n > b0.all.length * 0.5; })) continue; used.add(b0); const mine = [b0]; let col = b0.col, a = b0.a, z = b0.z, wide = b0.wide;
       // Where the picture changed while the pen was moving, everything is new at once: only points of this colour that go on from the line are its own.
-      if (b0.clear > 0.8) { const more = [...b0.all], has = new Set(more.map((i) => r.px[i])), most = b0.all.length * 1.5 + 60, was = more.length; for (let c = 0; c < more.length && more.length < was + most; c++) { const p = r.px[more[c]], x = p % w, y = (p / w) | 0; for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const X = x + dx, Y = y + dy, q = Y * w + X; if (X < 0 || Y < 0 || X >= w || Y >= h || has.has(q)) continue; for (let j = head[q]; j >= 0; j = next[j]) if (!lettered[j] && r.from[j] >= a - 2 && r.from[j] <= z + 3 && near([r.col[j * 3], r.col[j * 3 + 1], r.col[j * 3 + 2]], col, 42)) { has.add(q); more.push(j); break; } } }
+      if (b0.clear > 0.8) { const more = [...b0.all], has = new Set(more.map((i) => r.px[i])), most = b0.all.length * 1.5 + 60, was = more.length; for (let c = 0; c < more.length && more.length < was + most; c++) { const p = r.px[more[c]], x = p % w, y = (p / w) | 0; for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const X = x + dx, Y = y + dy, q = Y * w + X; if (X < 0 || Y < 0 || X >= w || Y >= h || has.has(q)) continue; for (let j = head[q]; j >= 0; j = next[j]) if (r.from[j] >= a - 2 && r.from[j] <= z + 3 && !lettered[j] && Math.abs(r.col[j * 3] - col[0]) <= 42 && Math.abs(r.col[j * 3 + 1] - col[1]) <= 42 && Math.abs(r.col[j * 3 + 2] - col[2]) <= 42) { has.add(q); more.push(j); break; } } }
         if (more.length > was && more.length < was + most) { const b = bitOf(more, r, w); b.clear = this.clear(b); if (b.fat <= b0.wide * 1.45 + 1.5 && b.clear > b0.clear - 0.08) { mine[0] = b; a = Math.min(a, b.a); z = Math.max(z, b.z); } } }
-      for (let m = 0; m < mine.length; m++) for (const q of good) { if (used.has(q) || !near(q.col, col, 52) || q.a > z + 3 || q.z < a - 3 || q.to < a + 1 || q.fat > wide * 2.2 + 2) continue; const u = mine[m], reach = 5 + wide * 2.5 + side * 0.03; if (q.x0 > u.x1 + reach || q.x1 < u.x0 - reach || q.y0 > u.y1 + reach || q.y1 < u.y0 - reach || apart(u, q, r, w, reach) > reach) continue; used.add(q); mine.push(q); a = Math.min(a, q.a); z = Math.max(z, q.z); }
+      for (let m = 0; m < mine.length; m++) for (const q of good) { if (q.a > z + 3 || q.z < a - 3 || q.to < a + 1 || !near(q.col, col, 52) || used.has(q) || q.fat > wide * 2.2 + 2) continue; const u = mine[m], reach = 5 + wide * 2.5 + side * 0.03; if (q.x0 > u.x1 + reach || q.x1 < u.x0 - reach || q.y0 > u.y1 + reach || q.y1 < u.y0 - reach || apart(u, q, r, w, reach) > reach) continue; used.add(q); mine.push(q); a = Math.min(a, q.a); z = Math.max(z, q.z); }
       const all = [...new Set(mine.flatMap((q) => q.all))], b = mine.length > 1 ? bitOf(all, r, w) : mine[0]; const span = Math.hypot(b.x1 - b.x0, b.y1 - b.y0); if (all.length < 40 || span < diag * 0.05) continue;
       if (mine.length > 1) b.clear = this.clear(b); const line = way(all, r, w, h), len = lengthOf(line), ink = inkOf(all, r); col = ink.col; wide = ink.area / Math.max(1, len);
       // When it is there: as long as a good part of its points have its colour.
