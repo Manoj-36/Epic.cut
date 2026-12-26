@@ -101,7 +101,7 @@ export const pageOf = async (front, Skip) => {
 };
 /** Forgets what the last test left on the phone. The AI files stay, as they would for a person. */
 export const wipe = (page) => page.evaluate(async () => {
-  localStorage.clear(); sessionStorage.clear();
+  localStorage.clear(); sessionStorage.clear(); for (const n of ['epic-lists', 'epic-files']) await caches.delete(n).catch(() => {}); // or the last test's project opens again, without its files
   for (const n of ['epic-cut', ...((await indexedDB.databases?.()) ?? []).map((d) => d.name)]) await new Promise((ok) => { const q = indexedDB.deleteDatabase(n); q.onsuccess = q.onerror = q.onblocked = ok; });
   try { const r = await navigator.storage.getDirectory(); for await (const n of r.keys()) await r.removeEntry(n, { recursive: true }).catch(() => {}); } catch { /* nothing kept */ }
 });
