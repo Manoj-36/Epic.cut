@@ -21,7 +21,7 @@ interface S { langs: LangState[] | null; job: Job | null }
 
 let s: S = { langs: null, job: null };
 const subs = new Set<() => void>(), put = (p: Partial<S>) => {
-  s = { ...s, ...p }; for (const f of subs) f(); if (!('job' in p)) return; const j = s.job;
+  s = { ...s, ...p }; for (const f of subs) f(); if (!('job' in p)) return; const j = s.job; player.tight('speech', !!j);
   if (j) showWork({ id: 'speech', say: j.one ? 'Listening again' : `${langOf(j.lang).name} captions`, at: null, live: wholeNow, stop: stopSpeech, hide: true, note: 'You can go on editing.' }); else endWork('speech');
 };
 export const useSpeech = () => useSyncExternalStore((f) => { subs.add(f); return () => { subs.delete(f); }; }, () => s);

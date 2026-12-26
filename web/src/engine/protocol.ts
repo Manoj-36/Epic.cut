@@ -16,6 +16,7 @@ export type ToWorker =
   | { type: 'thumbs'; want: { asset: string; step: number; i: number }[] }
   | { type: 'pcm'; id: number; l: Float32Array | null; r: Float32Array | null; rate: number }
   | { type: 'hidden'; hidden: boolean }
+  | { type: 'tight'; on: boolean } // other work needs the device: no light copies meanwhile, and a phone closes what it does not need right now
   | { type: 'device'; device: Device }
   | { type: 'rpc'; id: number; call: string; args: unknown[] };
 

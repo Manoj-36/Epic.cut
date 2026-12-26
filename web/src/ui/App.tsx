@@ -153,6 +153,7 @@ export const App = () => {
   const fatal = useSyncExternalStore(player.subscribe, () => player.fatal);
   useKeys();
   useEffect(() => { void startStorage().then(() => lookBack((id, h) => void carryOn(id, h))); watchPicking(); bringSoon(); }, []);
+  useEffect(() => { player.away(view === 'home'); }, [view]);
   useEffect(() => { if (view === 'home' && exp) set({ exportOpen: false }); }, [view, exp]); // left with the settings open
   if (fatal) return <div className="fatal"><Icon n="info" s={34} /><h1>Epic Cut can't start here</h1><p>{fatal}</p></div>;
   return <>{view === 'home' ? <Home /> : space ? <SpaceWindow /> : phone ? <Phone /> : <Desktop />}{view === 'editor' && <EditSheets />}{exp && <ExportDialog />}<CopyEdit /><Podcast /><Intro /><Live /><PickPage /><ImportCard /><Works /><Toasts /></>;

@@ -29,7 +29,7 @@ interface S {
 let s: S = { what: 'face', part: 'face', marking: null, boxes: null, mark: null, pair: false, grip: null, job: null, wear: null, n: 0 };
 const subs = new Set<() => void>();
 export const put = (p: Partial<S>) => {
-  s = { ...s, ...p }; for (const f of subs) f(); if (!('job' in p) && !('wear' in p)) return; const j = s.job;
+  s = { ...s, ...p }; for (const f of subs) f(); if (!('job' in p) && !('wear' in p)) return; const j = s.job; player.tight('track', !!j);
   if (j) showWork({ id: 'track', say: s.wear?.say ?? j.name, at: j.at, stop: j.stop, hide: true, note: j.left !== null && j.left > 20 ? `${left(j.left)}. You can go on editing.` : 'You can go on editing.' }); else endWork('track');
 };
 export const useTrack = <T,>(f: (s: S) => T): T => useSyncExternalStore((g) => { subs.add(g); return () => { subs.delete(g); }; }, () => f(s));
