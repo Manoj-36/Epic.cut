@@ -1,0 +1,78 @@
+[
+ {
+  "id": "33-space/marks",
+  "device": "iphone-2-13-mini-e",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "ENOENT: no such file or directory, open '/Users/runner/work/Epic.cut/Epic.cut/web/tests/media/space-walk.json'",
+  "console": [],
+  "seconds": 12.364
+ },
+ {
+  "id": "33-space/surface",
+  "device": "iphone-2-13-mini-e",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "ENOENT: no such file or directory, open '/Users/runner/work/Epic.cut/Epic.cut/web/tests/media/space-walk.json'",
+  "console": [],
+  "seconds": 4.232
+ },
+ {
+  "id": "98-edit/reel",
+  "device": "iphone-2-13-mini-e",
+  "checks": [
+   {
+    "name": "every step of the edit works",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "what the film holds": {
+    "clips": 12,
+    "tracks": 6,
+    "seconds": 25.81195833333334
+   },
+   "file": {
+    "streams": [
+     {
+      "codec_name": "h264",
+      "codec_type": "video",
+      "width": 360,
+      "height": 640,
+      "avg_frame_rate": "24/1",
+      "start_time": "0.000000",
+      "duration": "25.791667",
+      "nb_read_frames": "619"
+     },
+     {
+      "codec_name": "aac",
+      "codec_type": "audio",
+      "sample_rate": "48000",
+      "channels": 2,
+      "avg_frame_rate": "0/0",
+      "start_time": "0.000000",
+      "duration": "25.813333",
+      "nb_read_frames": "1210"
+     }
+    ],
+    "format": {
+     "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+     "duration": "25.813333",
+     "size": "1970831"
+    }
+   },
+   "steps that work": "50 of 50",
+   "slow here": [
+    "animate 17 s",
+    "export sheet 17 s",
+    "the finished file 15 s"
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 239.663
+ }
+]
