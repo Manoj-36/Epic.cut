@@ -1,0 +1,700 @@
+[
+ {
+  "id": "99-phone/what",
+  "device": "android-5-large-a2",
+  "checks": [],
+  "measures": {
+   "phone": {
+    "w": 448,
+    "h": 894,
+    "dpr": 3,
+    "ua": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Mobile Safari/537.36",
+    "hc": 4,
+    "mem": 4,
+    "touch": true,
+    "cpu": 1,
+    "cores": 0,
+    "phone": true
+   },
+   "boot ms": 5990,
+   "can": {
+    "VideoDecoder": true,
+    "VideoEncoder": true,
+    "AudioDecoder": true,
+    "AudioEncoder": true,
+    "ImageDecoder": true,
+    "OffscreenCanvas": true,
+    "showSaveFilePicker": true,
+    "SharedArrayBuffer": false,
+    "Translator": false,
+    "secure": true,
+    "webgpu": false,
+    "h264 in": true,
+    "h264 out": false,
+    "hevc in": true,
+    "hevc out": false,
+    "vp9 in": true,
+    "vp9 out": true,
+    "av1 in": true,
+    "av1 out": false,
+    "writable": true,
+    "quotaMB": 5614
+   }
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 13.792
+ },
+ {
+  "id": "99-phone/walk",
+  "device": "android-5-large-a2",
+  "checks": [
+   {
+    "name": "the first screen is not wider than the phone",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "the preview shows the video",
+    "ok": true,
+    "detail": 10234
+   },
+   {
+    "name": "the picture shows",
+    "ok": true,
+    "detail": {
+     "mean": 41.014675347224625,
+     "sd": 70.61136167294495,
+     "cell": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      121,
+      123,
+      1,
+      121,
+      123,
+      123,
+      116,
+      128,
+      236,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "Play plays",
+    "ok": true,
+    "detail": [
+     true,
+     0.48329836744312477
+    ]
+   },
+   {
+    "name": "Split makes two",
+    "ok": true,
+    "detail": 3
+   },
+   {
+    "name": "the bar has its tools",
+    "ok": true,
+    "detail": [
+     "Split",
+     "Captions",
+     "Filters",
+     "Adjust",
+     "Format",
+     "Effects",
+     "Text",
+     "Audio",
+     "Transitions",
+     "Stickers",
+     "Overlay",
+     "Type to edit",
+     "3D space",
+     "Templates",
+     "Mute clips",
+     "Marker",
+     "Hide, lock",
+     "Edit clip",
+     "Project"
+    ]
+   },
+   {
+    "name": "Captions opens a sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Captions is not wider than its sheet",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "Captions: a finger scrolls the sheet to its end",
+    "ok": true,
+    "detail": {
+     "top": 513,
+     "left": 513,
+     "x": 224,
+     "y": 614,
+     "h": 280,
+     "wide": 0
+    }
+   },
+   {
+    "name": "Filters opens a sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Filters is not wider than its sheet",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "Filters: a finger scrolls the sheet to its end",
+    "ok": true,
+    "detail": {
+     "top": 667,
+     "left": 667,
+     "x": 224,
+     "y": 481.34375,
+     "h": 412.65625,
+     "wide": 0
+    }
+   },
+   {
+    "name": "Adjust opens a sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Adjust is not wider than its sheet",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "Adjust: a finger scrolls the sheet to its end",
+    "ok": true,
+    "detail": {
+     "top": 66,
+     "left": 66,
+     "x": 224,
+     "y": 481.34375,
+     "h": 412.65625,
+     "wide": 0
+    }
+   },
+   {
+    "name": "Format opens a sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Format is not wider than its sheet",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "Format: a finger scrolls the sheet to its end",
+    "ok": true,
+    "detail": {
+     "top": 382,
+     "left": 382,
+     "x": 224,
+     "y": 680,
+     "h": 214,
+     "wide": 0
+    }
+   },
+   {
+    "name": "Text opens a sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Text is not wider than its sheet",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "Text: a finger scrolls the sheet to its end",
+    "ok": true,
+    "detail": {
+     "top": 1070,
+     "left": 1070,
+     "x": 224,
+     "y": 614,
+     "h": 280,
+     "wide": 0
+    }
+   },
+   {
+    "name": "Audio opens a sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Audio is not wider than its sheet",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "Audio: a finger scrolls the sheet to its end",
+    "ok": true,
+    "detail": {
+     "top": 567,
+     "left": 567,
+     "x": 224,
+     "y": 614,
+     "h": 280,
+     "wide": 0
+    }
+   },
+   {
+    "name": "Transitions opens a sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Transitions is not wider than its sheet",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "Transitions: a finger scrolls the sheet to its end",
+    "ok": true,
+    "detail": {
+     "top": 543,
+     "left": 543,
+     "x": 224,
+     "y": 481.34375,
+     "h": 412.65625,
+     "wide": 0
+    }
+   },
+   {
+    "name": "Stickers opens a sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Stickers is not wider than its sheet",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "Stickers: a finger scrolls the sheet to its end",
+    "ok": true,
+    "detail": {
+     "top": 90,
+     "left": 90,
+     "x": 224,
+     "y": 614,
+     "h": 280,
+     "wide": 0
+    }
+   },
+   {
+    "name": "Type to edit opens a sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Type to edit is not wider than its sheet",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "Type to edit: a finger scrolls the sheet to its end",
+    "ok": true,
+    "detail": {
+     "top": 128,
+     "left": 128,
+     "x": 224,
+     "y": 344,
+     "h": 214,
+     "wide": 0
+    }
+   },
+   {
+    "name": "Templates opens a sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Templates is not wider than its sheet",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "Templates: a finger scrolls the sheet to its end",
+    "ok": true,
+    "detail": {
+     "top": 1617,
+     "left": 1617,
+     "x": 224,
+     "y": 614,
+     "h": 280,
+     "wide": 0
+    }
+   },
+   {
+    "name": "Hide, lock opens a sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Hide, lock is not wider than its sheet",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "Project opens a sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Project is not wider than its sheet",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "a title is added",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms to the editor with two videos": 3179,
+   "ms until the preview shows after adding": 10234,
+   "canvases": [
+    [
+     "view",
+     438,
+     246,
+     853,
+     480
+    ],
+    [
+     "",
+     808,
+     172,
+     1616,
+     344
+    ],
+    [
+     "tl-side",
+     52,
+     172,
+     104,
+     344
+    ]
+   ],
+   "ms until 0.4 s has played": 2704,
+   "tools in the bar": [
+    "Split",
+    "Captions",
+    "Filters",
+    "Adjust",
+    "Format",
+    "Effects",
+    "Text",
+    "Audio",
+    "Transitions",
+    "Stickers",
+    "Overlay",
+    "Type to edit",
+    "3D space",
+    "Templates",
+    "Mute clips",
+    "Marker",
+    "Hide, lock",
+    "Edit clip",
+    "Project"
+   ],
+   "Effects opens no sheet": [
+    "fx",
+    "editor",
+    null
+   ],
+   "Overlay opens no sheet": [
+    null,
+    "editor",
+    "Add on top\nAll\nVideos\nPhotos\nFrom your phone\n0:05\n0:06\nTap w"
+   ],
+   "Edit clip opens no sheet": [
+    null,
+    "editor",
+    null
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 219.074
+ },
+ {
+  "id": "99-phone/closeAndOpen",
+  "device": "android-5-large-a2",
+  "checks": [
+   {
+    "name": "the preview shows after a reload",
+    "ok": true,
+    "detail": 5499
+   },
+   {
+    "name": "everything is there after a reload",
+    "ok": true,
+    "detail": {
+     "id": "pmy3t80ea4hegk",
+     "have": [
+      true,
+      true,
+      true
+     ],
+     "gone": false
+    }
+   },
+   {
+    "name": "the preview shows after closing the browser and opening it again",
+    "ok": true,
+    "detail": 6172
+   },
+   {
+    "name": "everything is there after closing the browser and opening it again",
+    "ok": true,
+    "detail": {
+     "id": "pmy3t80ea4hegk",
+     "have": [
+      true,
+      true,
+      true
+     ],
+     "gone": false
+    }
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms until the preview shows after a reload": 5499,
+   "ms until every file is back after a reload": 53,
+   "remembered before closing": {
+    "open": "pmy3t80ea4hegk",
+    "opening": null
+   },
+   "remembered after closing": {
+    "open": "pmy3t80ea4hegk",
+    "opening": null
+   },
+   "first thing after opening again": [
+    "editor",
+    []
+   ],
+   "ms until the preview shows after closing the browser and opening it again": 6172,
+   "ms until every file is back after closing the browser and opening it again": 23
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 51.615
+ },
+ {
+  "id": "99-phone/points",
+  "device": "android-5-large-a2",
+  "checks": [
+   {
+    "name": "the first outline works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the picture keeps clear of the back arrow and Export at the start",
+    "ok": true,
+    "detail": {
+     "stage": {
+      "x": 0,
+      "y": 52,
+      "r": 448,
+      "b": 658
+     },
+     "back": {
+      "x": 4,
+      "y": 4,
+      "r": 48,
+      "b": 48
+     },
+     "go": {
+      "x": 391,
+      "y": 7,
+      "r": 445,
+      "b": 45
+     },
+     "hint": {
+      "x": 16,
+      "y": 876,
+      "r": 432,
+      "b": 894
+     },
+     "h": 894,
+     "w": 448
+    }
+   },
+   {
+    "name": "the hint is whole",
+    "ok": true,
+    "detail": {
+     "x": 16,
+     "y": 876,
+     "r": 432,
+     "b": 894
+    }
+   },
+   {
+    "name": "a tap sets a point",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "two fingers make it larger",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the picture keeps clear of the back arrow and Export while zoomed",
+    "ok": true,
+    "detail": {
+     "stage": {
+      "x": 0,
+      "y": 52,
+      "r": 448,
+      "b": 658
+     },
+     "back": {
+      "x": 4,
+      "y": 4,
+      "r": 48,
+      "b": 48
+     },
+     "go": {
+      "x": 391,
+      "y": 7,
+      "r": 445,
+      "b": 45
+     },
+     "hint": {
+      "x": 16,
+      "y": 876,
+      "r": 432,
+      "b": 894
+     },
+     "h": 894,
+     "w": 448
+    }
+   },
+   {
+    "name": "zooming leaves no point",
+    "ok": true,
+    "detail": 1
+   },
+   {
+    "name": "what is kept still stands out when zoomed",
+    "ok": true,
+    "detail": [
+     13074,
+     245
+    ]
+   },
+   {
+    "name": "another project starts without points",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "dark and light points of the zoomed picture": [
+    13074,
+    245
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 39.852
+ },
+ {
+  "id": "99-phone/updated",
+  "device": "android-5-large-a2",
+  "checks": [
+   {
+    "name": "never \"could not be worked out\"",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Open again brings the project back",
+    "ok": true,
+    "detail": {
+     "id": "pmy3t9uyi0wbce",
+     "clips": 1,
+     "gone": false
+    }
+   }
+  ],
+  "measures": {
+   "copies let go": [
+    1,
+    [
+     "epic-cut-4379f0dcd02d",
+     "epic-lists",
+     "epic-cutout-2",
+     "epic-cutout-chip",
+     "epic-speech-1"
+    ]
+   ],
+   "after the reload": {
+    "view": "editor",
+    "clips": 1,
+    "name": "Untitled",
+    "rows": [],
+    "toasts": []
+   },
+   "it says so, or goes on all the same": [
+    "says so",
+    305
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 20.882
+ }
+]
