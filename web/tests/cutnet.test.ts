@@ -1,7 +1,8 @@
 // The cut-out's own program: its sums against plain ones, and its networks against the general runtime where the model files are here.
 // @ts-expect-error the tests run in Node, whose types the app does not install
 import fs from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { unpack } from '../src/ai/pack.ts';
 import { Desk, eyesOf, keepOf, mindOf, readNet } from '../src/ai/track/net/net.ts';
 import { graphOf } from '../src/ai/track/net/graph.ts';
 import { program } from '../src/ai/track/net/program.ts';
@@ -19,24 +20,25 @@ describe('sums of the cut-out', () => {
   });
 });
 
-const M = new URL('../public/models/cutout/', import.meta.url).pathname, here = fs.existsSync(`${M}shared/encoder.onnx`);
+const M = new URL('../public/models/cutout/', import.meta.url).pathname, here = fs.existsSync(`${M}shared/encoder.bin`);
 describe.runIf(here)('networks of the cut-out', () => {
-  const size = 512, s = 32, read = (n: string) => new Uint8Array(fs.readFileSync(M + n)), runtime = async () => { const ort = await import('onnxruntime-web/wasm'); ort.env.wasm.numThreads = 1; ort.env.logLevel = 'error'; return ort; }, open = async (n: string, more = {}) => (await runtime()).InferenceSession.create(read(n), { executionProviders: ['wasm'], extra: { session: { disable_quant_qdq: '1' } }, ...more });
+  const size = 512, s = 32, files = new Map<string, Uint8Array>(), read = (n: string) => files.get(n)!, runtime = async () => { const ort = await import('onnxruntime-web/wasm'); ort.env.wasm.numThreads = 1; ort.env.logLevel = 'error'; return ort; }, open = async (n: string, more = {}) => (await runtime()).InferenceSession.create(read(n), { executionProviders: ['wasm'], extra: { session: { disable_quant_qdq: '1' } }, ...more });
+  beforeAll(async () => { for (const n of ['shared/encoder.bin', '512/decoder.bin', '768/decoder.bin', '1024/decoder.bin', '512/memory-encoder.bin', '512/memory-attention.bin']) files.set(n, await unpack(new Uint8Array(fs.readFileSync(M + n)))); });
   it('see the same in a picture', async () => {
-    const ort = await runtime(), px = new Uint8ClampedArray(size * size * 4).map((_, i) => 127 + 90 * Math.sin(i / 71) * Math.cos(i / 9001)), r = await (await open('shared/encoder.onnx', { freeDimensionOverrides: { size } })).run({ pixels: new ort.Tensor('float32', numbers(px, size), [1, 3, size, size]) }), o = eyesOf(await Desk.open(program() as BufferSource), readNet(read('shared/encoder.onnx')), size)(px);
+    const ort = await runtime(), px = new Uint8ClampedArray(size * size * 4).map((_, i) => 127 + 90 * Math.sin(i / 71) * Math.cos(i / 9001)), r = await (await open('shared/encoder.bin', { freeDimensionOverrides: { size } })).run({ pixels: new ort.Tensor('float32', numbers(px, size), [1, 3, size, size]) }), o = eyesOf(await Desk.open(program() as BufferSource), readNet(read('shared/encoder.bin')), size)(px);
     for (const k of ['feats0', 'feats1', 'feats2']) { expect(o[k].dims).toEqual([...r[k].dims]); expect(off(o[k].data, r[k].data as Float32Array)).toBeLessThan(1e-3); }
   }, 60000);
   it('remember the same, and in two halves as in one', async () => {
-    const ort = await runtime(), g = 128, f = some(256 * s * s), mask = Float32Array.from({ length: g * g }, (_, i) => 8 * Math.sin((i % g) / 9) * Math.cos(Math.floor(i / g) / 11)), keep = keepOf(await Desk.open(program() as BufferSource), readNet(read('512/memory-encoder.onnx')), s), S = await open('512/memory-encoder.onnx'), T = (d: Float32Array, dims: number[]) => new ort.Tensor('float32', d, dims);
+    const ort = await runtime(), g = 128, f = some(256 * s * s), mask = Float32Array.from({ length: g * g }, (_, i) => 8 * Math.sin((i % g) / 9) * Math.cos(Math.floor(i / g) / 11)), keep = keepOf(await Desk.open(program() as BufferSource), readNet(read('512/memory-encoder.bin')), s), S = await open('512/memory-encoder.bin'), T = (d: Float32Array, dims: number[]) => new ort.Tensor('float32', d, dims);
     for (const hand of [0, 1]) { const r = await S.run({ feats2: T(f, [1, 256, s, s]), mask: T(mask, [1, 1, g, g]), from_click: T(Float32Array.of(hand), [1]) }), o = keep(f, mask, !!hand); expect(off(o.tokens, r.tokens.data as Float32Array)).toBeLessThan(5e-3); expect(off(o.pos, r.tokens_pos.data as Float32Array)).toBeLessThan(1e-6); }
     const o = keep(f, mask, false), k = JSON.parse(fs.readFileSync(`${M}512/constants.json`, 'utf8')) as { places: number[]; none: number }, m = 512 + 4, mem = new Float32Array(m * 64), pos = new Float32Array(m * 64), at = new Int32Array(m).fill(k.none); mem.set(o.tokens); mem.set(some(256, 9), 512 * 64); pos.set(o.pos); at.set(k.places);
-    const r = (await (await open('512/memory-attention.onnx')).run({ feats2: T(f, [1, 256, s, s]), memory: T(mem, [1, m, 64]), memory_pos: T(pos, [1, m, 64]), memory_index: new ort.Tensor('int32', at, [m]) })).conditioned.data as Float32Array;
-    const mind = mindOf(await Desk.open(program() as BufferSource), readNet(read('512/memory-attention.onnx')), s), N = s * s; mind.start(mem, pos, at); let x = mind.first(f), y = x.slice(); for (const q of [0, 1] as const) { x = mind.round(q, x, 0, N); const z = new Float32Array(N * 256); z.set(mind.round(q, y, 0, 600)); z.set(mind.round(q, y, 600, N), 600 * 256); y = z; }
+    const r = (await (await open('512/memory-attention.bin')).run({ feats2: T(f, [1, 256, s, s]), memory: T(mem, [1, m, 64]), memory_pos: T(pos, [1, m, 64]), memory_index: new ort.Tensor('int32', at, [m]) })).conditioned.data as Float32Array;
+    const mind = mindOf(await Desk.open(program() as BufferSource), readNet(read('512/memory-attention.bin')), s), N = s * s; mind.start(mem, pos, at); let x = mind.first(f), y = x.slice(); for (const q of [0, 1] as const) { x = mind.round(q, x, 0, N); const z = new Float32Array(N * 256); z.set(mind.round(q, y, 0, 600)); z.set(mind.round(q, y, 600, N), 600 * 256); y = z; }
     expect(off(x, y)).toBeLessThan(1e-4); expect(off(mind.last(x), r)).toBeLessThan(0.1);
   }, 60000);
   it('draw the same outline, with one point or several, a mask before it, and again after other pictures', async () => {
     for (const kind of [512, 768]) {
-      const g = kind / 4, q = kind / 16, r = await open(`${kind}/decoder.onnx`), own = graphOf(await Desk.open(program() as BufferSource), readNet(read(`${kind}/decoder.onnx`)), ['mask', 'iou', 'score', 'pointer']); const ort = await runtime();
+      const g = kind / 4, q = kind / 16, r = await open(`${kind}/decoder.bin`), own = graphOf(await Desk.open(program() as BufferSource), readNet(read(`${kind}/decoder.bin`)), ['mask', 'iou', 'score', 'pointer']); const ort = await runtime();
       for (const [n, prior, multi] of [[1, 0, 1], [3, 1, 0], [2, 0, 0], [1, 0, 1]]) {
         const f: Record<string, [Float32Array | Int32Array, number[]]> = { feats0: [some(32 * g * g), [1, 32, g, g]], feats1: [some(16 * g * g), [1, 64, g / 2, g / 2]], feats2: [some(256 * q * q), [1, 256, q, q]], points: [some(n * 2, 7).map((x) => kind / 2 + x * 100), [1, 1, n, 2]], labels: [Int32Array.from({ length: n }, (_, i) => (i + 1) % 2), [1, 1, n]], prior: [some(g * g, 4), [1, 1, g, g]], use_prior: [Float32Array.of(prior), [1]], multi: [Float32Array.of(multi), [1]] };
         const want = await r.run(Object.fromEntries(Object.entries(f).map(([k, [d, s]]) => [k, new ort.Tensor(k === 'labels' ? 'int32' : 'float32', d as never, s)])) as never) as unknown as Record<string, { data: Float32Array; dims: number[] }>, got = own(Object.fromEntries(Object.entries(f).map(([k, [data, dims]]) => [k, { data, dims }])));
@@ -46,7 +48,7 @@ describe.runIf(here)('networks of the cut-out', () => {
   }, 90000);
   it('draw the same while every request for room moves all that is there', async () => {
     const plain = await Desk.open(program() as BufferSource), moving = await Desk.open(program() as BufferSource), room = moving.room.bind(moving); moving.room = (n) => { room(17000); return room(n); };
-    const net = readNet(read('512/decoder.onnx')), names = ['mask', 'iou', 'score', 'pointer'], a = graphOf(plain, net, names), b = graphOf(moving, net, names), g = 128, q = 32;
+    const net = readNet(read('512/decoder.bin')), names = ['mask', 'iou', 'score', 'pointer'], a = graphOf(plain, net, names), b = graphOf(moving, net, names), g = 128, q = 32;
     for (const n of [1, 4, 9, 2]) {
       const f = { feats0: { data: some(32 * g * g), dims: [1, 32, g, g] }, feats1: { data: some(16 * g * g), dims: [1, 64, g / 2, g / 2] }, feats2: { data: some(256 * q * q), dims: [1, 256, q, q] }, points: { data: some(n * 2, 7).map((x) => 256 + x * 100), dims: [1, 1, n, 2] }, labels: { data: Int32Array.from({ length: n }, (_, i) => (i + 1) % 2), dims: [1, 1, n] }, prior: { data: some(g * g, 4), dims: [1, 1, g, g] }, use_prior: { data: Float32Array.of(1), dims: [1] }, multi: { data: Float32Array.of(0), dims: [1] } };
       const x = a(f), y = b(f); for (const k of names) expect(off(y[k].data, x[k].data)).toBe(0);

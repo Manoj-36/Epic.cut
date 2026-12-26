@@ -1,6 +1,7 @@
 // Keeps model files on the device. They come from the app's own folder, part by part, are checked, and stay until a
 // newer version of the app no longer lists them. A broken download goes on where it stopped.
 import { type Manifest, type ModelFile, type Part, partsOf } from './manifest.ts';
+import { unpack } from '../pack.ts';
 import { unwrap } from './wrap.ts';
 
 const NAME = 'epic-speech-1'; // not "epic-cut-…", or the service worker would clear it with each new version
@@ -56,7 +57,7 @@ export class Shelf {
     const id = new URL(url, this.base).pathname.split('/').pop()!;
     let b = await this.find(id);
     if (!b) { b = await this.load(new URL(url, this.base).href, got); await this.keep(id, b); }
-    return new Uint8Array(await b.arrayBuffer());
+    return unpack(new Uint8Array(await b.arrayBuffer())); // the runtimes travel zipped
   }
   /** A whole file, put together from its parts with only one part extra in memory. */
   async read(f: ModelFile): Promise<Uint8Array> {

@@ -56,10 +56,10 @@ From points to an outline for every picture, and from that to a clean edge on th
 
 **The edge.** An outline is only one or two hundred cells across. `cutedge.ts` lays it onto the edge in the real picture: pixels of like colour decide together on which side they are, first at three times the outline's size, then at full size in a narrow band. Where thing and ground differ clearly, a pixel's colour also says how much of each is in it (hair, blur). Then the ground's colour is taken out of the edge (`clean`). `soft` and `grow` come last. Flat areas cost one look at the outline. While a weak device plays, the steps run at a lower size; paused and exported pictures get all of it. The quick people finder goes through the same steps.
 
-**Files of the models.** 57 MB for all sizes, not in git; a device fetches 21 to 25 MB on first use.
+**Files of the models.** 39 MB for all sizes, not in git. They travel packed (`tools/pack-models.py`, put together again by `web/src/ai/pack.ts`): each weight is a whole number of steps, one step for each channel, and a layer gets finer steps the more it matters (`tools/pack-feel.py`), all of it zipped. A phone fetches 15.6 MB for the outline and 4.7 MB for the shape of a person instead of 21 and 6.4. The runtimes are zipped when the app is built (`zipped` in `vite.config.ts`): 3.8 MB instead of 14.8, and 7.1 instead of 28.7 for a graphics chip. The files are called .bin and not .gz, because some servers unzip a .gz on their own and its size is then not what the list says.
 
 ```
-cd web && node tools/cutout-pack.mjs --from=/path/to/epic-cut-models/cutout/v2
+cd web && node tools/cutout-pack.mjs --from=/path/to/epic-cut-models/cutout/v3
 ```
 
 checks them against `public/models/cutout/manifest.json` (`--note` writes that anew). Without them the tool says that it could not be loaded.
@@ -124,7 +124,7 @@ Somebody who leaves the picture and comes back is found a few pictures late; `Cu
 Quality on the whole hiking clip (32 s) against 11 outlines checked by hand, overlap and share of the edge within 3 pixels: 768 before 96.7 and 93.7; 512 with one worker 95.9 and 92.1; 512 with two workers 95.4 and 90.6. Against the outline of the 768 run in 315 pictures all 512 ways are alike: 94.1 to 94.4.
 
 ## Models
-Which models cut a person or thing out of a clip, how they were chosen, and how to change them. Files: `/mnt/project-files/epic-cut-models/cutout/v2` (README and checksums there; models are not in the repo).
+Which models cut a person or thing out of a clip, how they were chosen, and how to change them. Files: `/mnt/project-files/epic-cut-models/cutout/v2`, packed in `v3` (README and checksums there; models are not in the repo).
 
 ### The choice
 EdgeTAM, Meta's small relative of Segment Anything 2 (Apache 2.0), at 768 on phones and at 1024 on computers and strong phones, always inside a window that moves with the object. 512 is the way out for slow devices without WebGPU. The 10 MB image part is the same file for all three sizes.
