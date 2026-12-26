@@ -1,0 +1,48 @@
+pass 47-typed/background (high, 6.3s)
+     device: {"tier":"low","draw":24.4,"decode":0}
+pass 47-typed/backgroundQuick (high, 2.7s)
+     device: {"tier":"low","draw":24.6,"decode":0}
+pass 47-typed/opens (high, 3.0s)
+     device: {"tier":"low","draw":25.8,"decode":0}
+pass 47-typed/twentyA (high, 5.1s)
+     {"msEach":117}
+     device: {"tier":"low","draw":24.3,"decode":171}
+pass 47-typed/twentyB (high, 5.3s)
+     {"msEach":140}
+     device: {"tier":"low","draw":24.4,"decode":230}
+pass 47-typed/music (high, 3.5s)
+     device: {"tier":"low","draw":24.3,"decode":0}
+pass 47-typed/beat (high, 1.7s)
+     device: {"tier":"low","draw":25.4,"decode":0}
+pass 47-typed/asksFirst (high, 2.9s)
+     device: {"tier":"low","draw":26.2,"decode":0}
+pass 47-typed/captions (high, 4.6s)
+     device: {"tier":"low","draw":24.8,"decode":0}
+pass 47-typed/face (high, 4.5s)
+     device: {"tier":"low","draw":24.3,"decode":0}
+pass 47-typed/followUps (high, 2.3s)
+     device: {"tier":"low","draw":24.5,"decode":0}
+pass 47-typed/notUnderstood (high, 2.4s)
+     device: {"tier":"low","draw":24.7,"decode":0}
+pass 47-typed/noise (high, 2.3s)
+     {"cut":3}
+     device: {"tier":"low","draw":24.5,"decode":0}
+pass 47-typed/quick (high, 2.7s)
+     {"letterMs":5.1,"worstLetterMs":7}
+     device: {"tier":"low","draw":24.7,"decode":0}
+pass 47-typed/stops (high, 2.5s)
+     device: {"tier":"low","draw":24.3,"decode":0}
+    ✗ live: in time: 1 of 2
+    ✗ the programme shows what the switches say: 0.9449339207048458
+FAIL 90-live/wholeWay (high, 99.8s)
+     {"firstEditAt":84.694,"live":"{\"person\":0.9513201320132013,\"wide\":0,\"changes\":2,\"inTime\":1,\"off\":\"-3206 0\",\"cuts\":4,\"clean\":3,\"short\":0}","programme":"{\"behind\":2.4513499999999766,\"most\":3.013850000000005,\"sameAsLog\":0.9449339207048458}","finishMs":504,"said":"Your first cut | 1 min | 17 shots are on the timeline. Every one can be moved, shortened or taken out, with its sound. To show another camera, choose a shot and pick one under Camera. | Add captions | Make an intro | Open the timeline","files":"cam1-Person_1 001.mp4 23.0, cam2-Person_2 001.mp4 23.0, wide3 001.mp4 23.0, mic4-Person_1 001.m4a 23.0, mic5-Person_2 001.m4a 23.0, cam1-Person_1 002.mp4 23.0, cam2-Person_2 002.mp4 23.0, wide3 002.mp4 23.0, mic4-Person_1 002.m4a 19.6, mic5-Person_2 002.m4a 19.6, cam1-Person_1 003.mp4 23.0, cam2-Person_2 003.mp4 23.0, wide3 003.mp4 23.0, mic4-Person_1 003.m4a 23.0, mic5-Person_2 003.m4a 23.0, cam1-Person_1 004.mp4 23.0, cam2-Person_2 004.mp4 23.0, wide3 004.mp4 23.0, mic4-Person_1 004.m4a 23.0, mic5-Person_2 004.m4a 23.0, cam1-Person_1 005.mp4 11.1, cam2-Person_2 005.mp4 11.1, wide3 005.mp4 11.1, mic4-Person_1 005.m4a 11.2, mic5-Person_2 005.m4a 11.2","tracks":"[[\"main\",17],[\"audio\",24],[\"audio\",24]]","pageStoodStill":"[]","farShots":"[]","pictureToSoundMs":"-18 -17 -17 -17 -16 -16 -13 -9 2 4 9 9 14 14 14 14 24 26 27 28 28 28 29 29 31 31 31 34 42 46 58 60 64 64 65 66 70 71","rightPerson":0.9503205128205128,"twiceSeconds":0.0001629836929240014,"missing":"0 of 43: "}
+     device: {"tier":"low","draw":25.4,"decode":80}
+     console: Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
+pass 90-live/byHand (high, 38.6s)
+     {"behindLife":5.592300048828125,"switches":"0 camera:2, 2.1 camera:0, 3.5 camera:2 hand, 13.8 camera:0, 17.95 camera:1","inProject":"[[12.2,13.8,\"camera:2\"]]"}
+     device: {"tier":"low","draw":24.7,"decode":0}
+FAIL 90-live/closedTab (high, 226.4s) Waiting failed: 10000ms exceeded: () => document.querySelector('.live-back')
+     {"recorded":39.2745,"onTheDisk":"wide3 002.mp4 81582 | wide3 001.mp4 168229 | switches.json 121 [{\"t\":0,\"source\":\"camera:2\"},{\"t\":2.1,\"source\":\"camera:1\"},{ | switches.bak.json 121 [{\"t\":0,\"source\":\"camera:2\"},{\"t\":2.1,\"source\":\"camera:1\"},{ | mic5-Person_2 002.m4a 217617 | mic5-Person_2 001.m4a 577589 | mic4-Person_1 002.m4a 217839 | mic4-Person_1 001.m4a 577889 | cam2-Person_2 002.mp4 81242 | cam2-Person_2 001.mp4 168308 | cam1-Person_1 002.mp4 81162 | cam1-Person_1 001.mp4 167997 | about.json 718 {\"id\":\"my3r48iu\",\"at\":1798249155366,\"seats\":[{\"source\":\"came | about.bak.json 718 {\"id\":\"my3r48iu\",\"at\":1798249155366,\"seats\":[{\"source\":\"came locks epic-project-pmy3r48ht2n7fj able true Live 12/26/2026\nSaved on this device\nEdit\n3D space\nOn this device only\n1080P\nExport\nMedia\nAudio\nText\nStickers\nEffects\nTransitions\nCaptions\nFilters\nAdjust\nTemplates\nAdd files\nSamples\n\n5 files are missing on this device. Tap it to choose the file again.\n\n00:27\nFind file\ncam1-Person_1 001\n00:27\nFind fi"}
+skip 90-live/ownDevices (high, 1.0s) needs EPIC_ARGS, see above
+
+16 passed, 2 failed, 1 skipped on high
