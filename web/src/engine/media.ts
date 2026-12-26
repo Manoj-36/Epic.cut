@@ -5,7 +5,7 @@ import { type Asset, uid } from '../core/model.ts';
 import { LIMITS, type Limits } from './device.ts';
 import { stereo } from './sound.ts';
 import { type Moving, loadMoving } from './moving.ts';
-import { still } from './still.ts';
+import { drifts, still } from './still.ts';
 
 /** Shared settings, changed by the worker once it knows the device. */
 export const tune: { limits: Limits; quick?: boolean } = { limits: LIMITS.mid }; // quick: it plays, so a picture that is a moment late does less harm than a wait
@@ -329,7 +329,7 @@ export class FrameSource implements Source {
   }
   /** Later pictures are out, this one is not. Some files hold pictures that a decoder swallows. */
   private passed(us: number) { const f = this.frames; return f.length > 1 && f[f.length - 1].timestamp > us + 400; }
-  private outOfOrder = false; private lastOut = -Infinity;
+  private outOfOrder = false; private lastOut = -Infinity; private copied = 0; // when a picture was last copied
   private heard = 0; // when the decoder last gave a picture
   private settled(x: number, us: number, no: number) {
     const f = this.pick(x);
@@ -375,7 +375,9 @@ export class FrameSource implements Source {
     this.runN++;
     const ts = us / 1e6;
     if (ts < this.low - EPS) f.close();
-    else {
+    // Every kept picture is copied on Android. On the way to a far one a glance now and then is enough.
+    else if (drifts() && ts < this.target - 0.1 && this.frames.length && performance.now() - this.copied < 70) f.close();
+    else { this.copied = performance.now();
       let k = this.frames.length;
       while (k && this.frames[k - 1].timestamp > us) k--;
       this.frames.splice(k, 0, still(f, !tune.quick && ts >= this.target - 0.05));
