@@ -386,7 +386,7 @@ const pace = {
 };
 
 const play = async (t: number, id: number) => {
-  playing = id; running = false; now = t; clock = { t, at: wall() };
+  playing = id; tune.quick = true; running = false; now = t; clock = { t, at: wall() };
   const p = eng.project!;
   eng.poke();
   while (busy) { await sleep(3); if (playing !== id) return; }
@@ -406,7 +406,7 @@ const play = async (t: number, id: number) => {
     if (running && !hidden) try {
       const q = eng.project, T = Math.max(t, clockNow()), end = projectDuration(q);
       now = Math.min(T, end);
-      if (T >= end) { playing = 0; now = end; post({ type: 'ended' }); void still(); return; }
+      if (T >= end) { playing = 0; tune.quick = false; now = end; post({ type: 'ended' }); void still(); return; }
       // Draw once per picture of the project, at the very moments the export uses. Drawing more often only heats the phone.
       const k = Math.floor(T * q.fps + 1e-4);
       if (k !== shown && eng.comp.free) {
@@ -624,7 +624,7 @@ self.onmessage = async (ev: MessageEvent<ToWorker>) => {
     case 'seek': now = m.t; touched = performance.now(); if (!playing) void still(); break;
     case 'play': touched = performance.now(); if (eng.project) void play(m.t, m.id); break;
     case 'sync': if (playing) sync(m.t, m.at); break;
-    case 'pause': playing = 0; running = false; now = m.t; touched = performance.now(); void still(); break;
+    case 'pause': playing = 0; tune.quick = false; running = false; now = m.t; touched = performance.now(); void still(); break;
     case 'hidden':
       hidden = m.hidden;
       // Phones close pages in the background that hold the most memory first.

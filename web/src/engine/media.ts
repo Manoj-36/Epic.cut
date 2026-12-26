@@ -8,7 +8,7 @@ import { type Moving, loadMoving } from './moving.ts';
 import { still } from './still.ts';
 
 /** Shared settings, changed by the worker once it knows the device. */
-export const tune: { limits: Limits } = { limits: LIMITS.mid };
+export const tune: { limits: Limits; quick?: boolean } = { limits: LIMITS.mid }; // quick: it plays, so a picture that is a moment late does less harm than a wait
 const META = { metadataOnly: true } as const;
 const MB = 2 ** 20;
 
@@ -378,7 +378,7 @@ export class FrameSource implements Source {
     else {
       let k = this.frames.length;
       while (k && this.frames[k - 1].timestamp > us) k--;
-      this.frames.splice(k, 0, still(f));
+      this.frames.splice(k, 0, still(f, !tune.quick && ts >= this.target - 0.05));
       if (ts <= this.target + EPS) this.trim();
       else if (this.runN > 10 && this.runAt) { const s = (this.runN * 1000) / Math.max(1, performance.now() - this.runAt); this.m.speed = this.m.speed ? this.m.speed * 0.6 + s * 0.4 : s; this.runAt = 0; }
       else this.runAt = 0;
