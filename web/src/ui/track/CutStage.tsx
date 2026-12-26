@@ -8,7 +8,7 @@ import { isPhone, tick } from '../phone.ts';
 import { WorkFace } from '../work.tsx';
 import { reopen } from '../newer.ts';
 import { get, player, usePlaying, useStore, useTime } from '../store.ts';
-import { cutState, hereOf, look, say, setPoints, stepPoints, timeIn, tolOf, useCut } from './cutting.ts';
+import { byItself, cutState, hereOf, look, say, setPoints, stepPoints, timeIn, tolOf, useCut } from './cutting.ts';
 import { coverOf, lineOf } from './outline.ts';
 import { addTap, closeStep, dropTap, flipTap, frameOf, moveTap, numbered, redoPoints, setFrame, undoPoints } from './points.ts';
 import { grab } from './grab.ts';
@@ -29,7 +29,7 @@ interface View { z: number; cx: number; cy: number }
 const Points = ({ c }: { c: Clip }) => {
   const root = useRef<HTMLDivElement>(null), cv = useRef<HTMLCanvasElement>(null), lens = useRef<HTMLCanvasElement>(null), box = useRef<HTMLDivElement>(null), rim = useRef<HTMLDivElement>(null);
   const { pts, tool, sel, seen, ground, busy, fetch, guess, still, wrong } = useCut((q) => q), t = useTime(), playing = usePlaying(), a = assetOf(get().project, c)!, [zoomed, setZoomed] = useState(false);
-  const at = timeIn(c, t), here = hereOf(c), nums = numbered(here), frame = frameOf(here), chosen = nums.find((q) => q.i === sel), fresh = !!seen && Math.abs(seen.t - at) < tolOf(c);
+  const at = timeIn(c, t), here = hereOf(c), nums = numbered(here).filter((q) => !byItself(here!.taps[q.i])).map((q, i) => ({ ...q, n: i + 1 })), frame = frameOf(here), chosen = nums.find((q) => q.i === sel), fresh = !!seen && Math.abs(seen.t - at) < tolOf(c);
   const me = useRef<{ v: View; W: number; H: number; pic: HTMLCanvasElement | null; first: HTMLCanvasElement | null; cover: HTMLCanvasElement | null; line: Path2D | null; ask: () => void; dots: () => void; zoom: (k: number, x?: number, y?: number) => void } | null>(null);
   me.current ??= { v: { z: 1, cx: a.width / 2, cy: a.height / 2 }, W: 1, H: 1, pic: null, first: grab(), cover: null, line: null, ask: () => {}, dots: () => {}, zoom: () => {} };
 
