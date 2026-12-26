@@ -7,7 +7,7 @@ import { Btn, Section, Slider, Toggle } from '../kit.tsx';
 import { Hint, change, once, secs } from '../panels/inspect/shared.tsx';
 import { tick } from '../phone.ts';
 import { get, player, useStore, useTime } from '../store.ts';
-import { type Tool, cutState, goTo, guessOf, hereOf, isStill, marksIn, plan, run, say, setPoints, startCut, stepPoints, stopCut, timeIn, tolOf, useCut, weakOf } from './cutting.ts';
+import { type Tool, byItself, cutState, goTo, guessOf, hereOf, isStill, marksIn, plan, run, say, setPoints, startCut, stepPoints, stopCut, timeIn, tolOf, useCut, weakOf } from './cutting.ts';
 import type { Ground } from './outline.ts';
 import { clearAll, nextTo, numbered, redoPoints, undoPoints } from './points.ts';
 import { useTrack } from './track.ts';
@@ -34,7 +34,7 @@ const Film = ({ c }: { c: Clip }) => {
 /** The clip from end to end: drag to any picture, dots are pictures with points, yellow ones are worth a check. */
 const Strip = ({ c }: { c: Clip }) => {
   const ref = useRef<HTMLDivElement>(null), marks = useCut((q) => q.pts.marks), t = timeIn(c, useTime()), tol = tolOf(c), at = (v: number) => { const u = clamp((v - c.in) / Math.max(1e-3, c.span), 0, 1); return (c.reverse ? 1 - u : u) * 100; };
-  const pts = marksIn(c, marks).map((m) => m.t), weak = weakOf(c).filter((w) => !pts.some((p) => Math.abs(p - w) < 0.05)), all = [...pts, ...weak], prev = nextTo(all, t, c.reverse ? 1 : -1, tol), next = nextTo(all, t, c.reverse ? -1 : 1, tol);
+  const pts = marksIn(c, marks).filter((m) => !m.taps.every(byItself)).map((m) => m.t), weak = weakOf(c).filter((w) => !pts.some((p) => Math.abs(p - w) < 0.05)), all = [...pts, ...weak], prev = nextTo(all, t, c.reverse ? 1 : -1, tol), next = nextTo(all, t, c.reverse ? -1 : 1, tol);
   const go = (x: number) => { const r = ref.current!.getBoundingClientRect(), u = clamp((x - r.left) / r.width, 0, 1), v = c.in + (c.reverse ? 1 - u : u) * c.span, reach = (9 / r.width) * c.span, near = all.filter((q) => Math.abs(q - v) < reach).sort((a, b) => Math.abs(a - v) - Math.abs(b - v))[0]; if (cutState().sel !== null) say({ sel: null }); if (near !== undefined && Math.abs(near - timeIn(c)) > tol) tick(); goTo(c, near ?? v); };
   const fps = assetOf(get().project, c)?.fps || 30;
   return (

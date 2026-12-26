@@ -29,6 +29,9 @@ interface S {
 }
 const REST: S = { id: null, pts: noPoints(), from: [], tool: 'keep', ground: 'dim', sel: null, seen: null, busy: false, guess: 'no', fetch: null, still: false, fresh: null, way: false, wrong: false };
 let s = REST;
+/** The points the tool set by itself when it opened. They are not shown: somebody who never tapped takes them for leftovers of another project. */
+const own = new Set<string>(); const placeOf = (q: readonly number[]) => `${q[0].toFixed(2)},${q[1].toFixed(2)},${q[2]}`;
+export const byItself = (q: readonly number[]) => own.has(placeOf(q));
 const subs = new Set<() => void>();
 export const say = (p: Partial<S>) => { s = { ...s, ...p }; for (const f of subs) f(); };
 export const useCut = <T,>(f: (s: S) => T): T => useSyncExternalStore((g) => { subs.add(g); return () => { subs.delete(g); }; }, () => f(s));
@@ -112,7 +115,7 @@ export const look = async (again = false): Promise<void> => {
         say({ guess: 'looking', seen: null }); let taps: Taps['taps'] = [];
         try { const r = await ask({ type: 'suggest', from: footage(a), t }, stage); if (r.type === 'suggested') taps = r.taps; } catch (e) { if ((e as Error).message === 'cancelled') return; if ((e as Error).message === NEWER) throw e; } // without a suggestion a tap does it
         if (s.id !== id) return;
-        if (taps.length && !s.pts.marks.length && !s.pts.past.length) say({ guess: 'found', pts: noPoints([{ t, taps }]) }); else say({ guess: taps.length ? 'no' : 'none' });
+        if (taps.length && !s.pts.marks.length && !s.pts.past.length) { own.clear(); for (const q of taps) own.add(placeOf(q)); say({ guess: 'found', pts: noPoints([{ t, taps }]) }); } else say({ guess: taps.length ? 'no' : 'none' });
         continue;
       } else if (c.matte) { const o = await stored(c, t); if (s.id !== id) return; if (still()) say({ seen: o && { ...o, t } }); } else say({ seen: null });
       if (still()) break;

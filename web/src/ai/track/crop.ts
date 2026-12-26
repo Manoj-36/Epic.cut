@@ -12,11 +12,14 @@ export const boundsOf = (g: Grid, over = 0.5): Bounds | null => {
   return c < 0 ? null : [x + (a / n) * w, y + (b / n) * h, x + ((c + 1) / n) * w, y + ((d + 1) / n) * h];
 };
 export type Bounds = [x0: number, y0: number, x1: number, y1: number];
-const ROOM = 1.6, LEAST = 128;
-/** The window for an object: 1.6 times its longer side, inside the picture. A tall picture may give one that is taller than wide. */
-export const windowFor = (b: Bounds, W: number, H: number, room = ROOM): Rect => { const s = Math.max(LEAST, Math.max(b[2] - b[0], b[3] - b[1]) * room), w = Math.min(s, W), h = Math.min(s, H); return [Math.max(0, Math.min(W - w, (b[0] + b[2] - w) / 2)), Math.max(0, Math.min(H - h, (b[1] + b[3] - h) / 2)), w, h]; };
+const LEAST = 128;
+/** How close a window lies: its length by the thing's, how much narrower than long it may be (the model sees every window as a square, so a standing person fills more of it), and from what length on it is drawn anew. */
+export interface Close { room: number; slim: number; loose: number }
+export const WIDE: Close = { room: 1.6, slim: 1, loose: 2.2 }, TIGHT: Close = { room: 1.4, slim: 2, loose: 1.9 };
+/** The window for an object: some more than its longer side, inside the picture. A tall picture may give one that is taller than wide. */
+export const windowFor = (b: Bounds, W: number, H: number, room = 0, c = WIDE): Rect => { const x = b[2] - b[0], y = b[3] - b[1], l = Math.max(x, y), k = room || c.room, s = Math.max(LEAST, l * k), side = (v: number) => Math.min(s, Math.max(s / c.slim, v * k + l * 0.25)), w = Math.min(side(x), W), h = Math.min(side(y), H); return [Math.max(0, Math.min(W - w, (b[0] + b[2] - w) / 2)), Math.max(0, Math.min(H - h, (b[1] + b[3] - h) / 2)), w, h]; };
 /** Whether the object still has room in its window: a tenth of its length to each side where the picture goes on, and not far too much. `full`: its length when all of it showed. */
-export const roomIn = (r: Rect, b: Bounds, W: number, H: number, share = 0.1, full = 0): boolean => { const long = Math.max(b[2] - b[0], b[3] - b[1]), d = long * share; return (r[0] < 1 || b[0] - r[0] >= d) && (r[1] < 1 || b[1] - r[1] >= d) && (r[0] + r[2] > W - 1 || r[0] + r[2] - b[2] >= d) && (r[1] + r[3] > H - 1 || r[1] + r[3] - b[3] >= d) && Math.max(r[2], r[3]) <= Math.max(LEAST * 1.3, 2.2 * Math.max(long, full)); };
+export const roomIn = (r: Rect, b: Bounds, W: number, H: number, share = 0.1, full = 0, loose = WIDE.loose): boolean => { const long = Math.max(b[2] - b[0], b[3] - b[1]), d = long * share; return (r[0] < 1 || b[0] - r[0] >= d) && (r[1] < 1 || b[1] - r[1] >= d) && (r[0] + r[2] > W - 1 || r[0] + r[2] - b[2] >= d) && (r[1] + r[3] > H - 1 || r[1] + r[3] - b[3] >= d) && Math.max(r[2], r[3]) <= Math.max(LEAST * 1.3, loose * Math.max(long, full)); };
 /** The value of a grid at a place, evenly between its cells. Outside it is 0. */
 export const at = (g: Grid, x: number, y: number): number => {
   const n = g.n, u = ((x - g.rect[0]) / g.rect[2]) * n - 0.5, w = ((y - g.rect[1]) / g.rect[3]) * n - 0.5; if (!(u > -1 && w > -1 && u < n && w < n)) return 0;

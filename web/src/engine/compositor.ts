@@ -267,6 +267,8 @@ export class Compositor {
     const fb = gl.createFramebuffer()!;
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+    // Emptied by hand: Chrome 113 and older lose the first drawing into a new picture otherwise, and a still preview stays black.
+    const cut = gl.isEnabled(gl.SCISSOR_TEST); if (cut) gl.disable(gl.SCISSOR_TEST); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); if (cut) gl.enable(gl.SCISSOR_TEST);
     f = { t, f: fb, w, h, key: name };
     this.fbos.set(name, f);
     return f;

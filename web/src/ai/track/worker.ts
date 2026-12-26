@@ -14,7 +14,7 @@ import { ObjectTracker, type Seen, joinTracks } from './lib/object-track.js';
 import type { Box, Frame } from './lib/track-common.js';
 import type { CutSize, Footage, FromTrack, Held, Ran, Tap, Taps, ToTrack } from './protocol.ts';
 import { matteAt, outlinesOf, packCells, packMatte, readMatte } from '../../engine/matte.ts';
-import { type Grid, type Rect, boundsOf, overlap, resample, spread, squareAround, trim, windowFor } from './crop.ts';
+import { TIGHT, type Grid, type Rect, boundsOf, overlap, resample, spread, squareAround, trim, windowFor } from './crop.ts';
 import { type Chip, graphicsHere, note, noted, onGraphics, settle } from './chip.ts';
 import { Cutter, type Line, type Marked, type Rest, doubts, join, line, opened } from './cut.ts';
 import { alone as one, shared } from './net/hands.ts';
@@ -222,7 +222,7 @@ const track = async (m: Extract<ToTrack, { type: 'track' }>): Promise<{ found: F
     const r = new Reader(v, s, Math.min(1280, Math.max(256, (long * 88) / Math.min(...size))));
     const { width: W, height: H } = m.from.info, near = Math.round(Math.min(960, Math.max(256, (long * 88) / Math.min(...size)))), step = Math.max(1, Math.round(1 / (m.effort.looks || 1) / (dt / m.effort.every)));
     // The outline model is a large file. Without it, or on a device that cannot run it, the light tracker does the work alone.
-    let fine: Cutter | null = null; if (m.effort.looks) try { const p = await picture(m.from, s.t[marks[0].i]), n = await cutter(512, m.id); await chooseChip(n, () => p.v.grab([0, 0, W, H], n.k.size), m.id); work = null; fine = new Cutter(n.k, W, H); fine.fine = 96; } catch (e) { console.info('follow: without the outline model:', String(e).slice(0, 200)); }
+    let fine: Cutter | null = null; if (m.effort.looks) try { const p = await picture(m.from, s.t[marks[0].i]), n = await cutter(512, m.id); await chooseChip(n, () => p.v.grab([0, 0, W, H], n.k.size), m.id); work = null; n.k.memory = 4; fine = new Cutter(n.k, W, H); fine.fine = 96; } catch (e) { console.info('follow: without the outline model:', String(e).slice(0, 200)); }
     // Is it on a person? Then its bone is followed too, from the mark to `end`.
     const rider = async (q: { i: number; box: Box }, end: number): Promise<Ride | null> => {
       let b: BodyTracker; try { b = await wristTool(m.effort.side >= 720, m.id); } catch { return null; }
@@ -325,7 +325,9 @@ const cutter = (size: Exclude<CutSize, 0>, id: number) => {
 };
 /** The one that cuts, kept with what it saw last, so that one more point on the same picture is quick. */
 let work: { id: string; c: Cutter; n: Knife } | null = null;
-const cutting = async (f: Footage, size: CutSize, id: number) => { const n = await cutter(size || (careful ? 512 : 768), id); if (work?.id !== f.id || work.n !== n) work = { id: f.id, c: new Cutter(n.k, f.info.width, f.info.height), n }; if (fine) work.c.fine = fine; return { c: work.c, n, ran: n.ran }; };
+const cutting = async (f: Footage, size: CutSize, id: number) => { const n = await cutter(size || (careful ? 512 : 768), id); if (work?.id !== f.id || work.n !== n) { work = { id: f.id, c: new Cutter(n.k, f.info.width, f.info.height), n }; work.c.close = TIGHT; work.c.again = true; }
+  if (n.chip === 'wasm') { n.k.memory = 3; work.c.rests = 1; } // the processor remembers fewer pictures, and not each calm one
+  if (fine) work.c.fine = fine; return { c: work.c, n, ran: n.ran }; };
 /** Found out once: how many pictures a second get an outline of their own, and in how many cells movement is looked for. */
 let most: 0 | 62 | 31 = 0, fine = 0;
 /** Before a long run: is the graphics chip better at this? Tried once per device, on a picture with the object in its middle. */
@@ -406,7 +408,7 @@ const meaning = async (f: Footage, t: number, taps: Tap[], id: number): Promise<
   }
   return [...meant.taps, ...taps.slice(1)];
 };
-const SLOW = 7; // looks a second below which a swinging arm would be lost
+const SLOW = 5; // looks a second below which a swinging arm would be lost
 const cut = async (m: Extract<ToTrack, { type: 'cut' }>) => {
   let { c, n, ran } = await cutting(m.from, m.size || m.back?.size || 0, m.id); const { width: W, height: H } = m.from.info, begin = await meaning(m.from, m.from.info.kind === 'image' ? 0 : m.marks[0].t, m.marks[0].taps, m.id);
   if (m.from.info.kind === 'image') { const p = await picture(m.from, 0), r = await c.mark(p.v, p.key, begin, null), o = trim(r.grid); return { matte: packMatte(W, H, [{ t: 0, ...o, bytes: packCells(o.cells, o.w, o.h) }]), ms: 0, gone: r.seen ? 0 : 1, looked: 1, weak: [], ran }; }
@@ -448,11 +450,11 @@ const cut = async (m: Extract<ToTrack, { type: 'cut' }>) => {
     let r = r0; if (!r || prior || i !== first) { const { img } = await one(i); r = await c.mark(new Close({ info: { ...m.from.info, rotation: 0 } } as Media, []).view(i, img, [0, 0, W, H]), `run${i}`, taps, prior); img.close(); }
     await r.learn(); c.forget(); c.begin(r, fresh); marked.set(i, r); if (fresh) c.back = [];
     if (end === i) { to.set(i, line(r, t[i])); return; }
-    await c.run(end > i ? src.forward(i, end) : src.backward(end, i, () => c.place), r, t, end, step, (n, l) => (to === base ? put(n, l) : to.set(n, l)), tick, fix ? mend(i) : undefined, fix ? order : [], safe);
+    await c.run(end > i ? src.forward(i, end) : src.backward(end, i, (n) => c.coming(n)), r, t, end, step, (n, l) => (to === base ? put(n, l) : to.set(n, l)), tick, fix ? mend(i) : undefined, fix ? order : [], safe);
   };
   const marked = new Map<number, Awaited<ReturnType<Cutter['mark']>>>(), weak: number[] = [];
   /** From a correction back to the mark next to it on the other side. */
-  const back = async (i: number, end: number) => { const r = marked.get(i)!, side = new Map<number, Line>(); if (i === end) return; c.begin(r, true); const views = end > i ? src.forward(i, end) : src.backward(end, i, () => c.place); await c.run(views, r, t, end, step, (n, l) => side.set(n, l), tick); const { worst } = join(base, side, i, end); if (worst < 0.75) weak.push(t[Math.round((i + end) / 2)]); };
+  const back = async (i: number, end: number) => { const r = marked.get(i)!, side = new Map<number, Line>(); if (i === end) return; c.begin(r, true); const views = end > i ? src.forward(i, end) : src.backward(end, i, (n) => c.coming(n)); await c.run(views, r, t, end, step, (n, l) => side.set(n, l), tick); const { worst } = join(base, side, i, end); if (worst < 0.75) weak.push(t[Math.round((i + end) / 2)]); };
   if (redo) {
     const p = base.get(newest)!, prior = opened(p, squareAround(p.rect[0], p.rect[1], p.rect[0] + p.rect[2], p.rect[1] + p.rect[3], 1.2, 32), 192), taps = marks.find((q) => q.i === newest)!.taps, right = after(newest), left = before(newest), side = new Map<number, Line>();
     await go(newest, right, taps, boundsOf(prior) ? prior : null, side, true, false); if (right === N && !order.includes(N)) for (const [i, l] of side) base.set(i, l); else join(base, side, newest, right);
@@ -464,10 +466,10 @@ const cut = async (m: Extract<ToTrack, { type: 'cut' }>) => {
     const way = old?.way ?? 1; if (old && rest) {
       for (const [i, l] of old.lines as [number, Line][]) base.set(i, l); done = shown = base.size;
       if (way === 1 && first > 0) { r = r0; if (!r) { const p = await picture(m.from, m.marks[0].t); r = await c.mark(p.v, p.key, begin, null); } await r.learn(); marked.set(first, r); } c.forget(); c.resume(rest);
-      await c.run(way === 1 ? src.forward(rest.i, N) : src.backward(0, rest.i, () => c.place), rest.last, t, way === 1 ? N : 0, step, put, tick, undefined, [], safe(way), rest);
+      await c.run(way === 1 ? src.forward(rest.i, N) : src.backward(0, rest.i, (n) => c.coming(n)), rest.last, t, way === 1 ? N : 0, step, put, tick, undefined, [], safe(way), rest);
     } else await go(first, N, begin, null, base, true, true, safe(1));
-    if (first > 0 && way === 1) { c.begin(marked.get(first)!, true); await c.run(src.backward(0, first, () => c.place), marked.get(first)!, t, 0, step, put, tick, mend(first), [...order].reverse(), safe(-1)); }
-    if (order.length === 1) await c.returns((x, y) => (y > x ? src.forward(x, y) : src.backward(y, x, () => c.place)), t, step, put, () => {});
+    if (first > 0 && way === 1) { c.begin(marked.get(first)!, true); await c.run(src.backward(0, first, (n) => c.coming(n)), marked.get(first)!, t, 0, step, put, tick, mend(first), [...order].reverse(), safe(-1)); }
+    if (order.length === 1) await c.returns((x, y) => (y > x ? src.forward(x, y) : src.backward(y, x, (n) => c.coming(n))), t, step, put, () => {});
     for (const i of order) if (i !== first) await back(i, i > first ? before(i) : after(i));
   }
   src.end(); c.forget(); console.info(`cut-out: ${c.looks} looks at ${base.size} pictures, ${Math.round(c.spent / Math.max(1, c.looks))} ms each, ${ran.size} on ${ran.on}${n.k.own?.two ? `, two at work, ${c.hits} guesses right` : ''}; ${lapsSay(c.looks)}`);
