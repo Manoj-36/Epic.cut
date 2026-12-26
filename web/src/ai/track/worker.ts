@@ -452,7 +452,7 @@ const cut = async (m: Extract<ToTrack, { type: 'cut' }>) => {
   if (!redo) base = new Map();
   // How often to look: as often as keeps the wait to a few times the clip's length, but never so seldom that a swinging arm is lost.
   // A processor looks equally often however quick it happens to be: on the 10 second clip more looks (6 to 10 a second) were no better, only slower.
-  c.limbs = m.marks.some((q) => q.taps.some((x) => !x[2])) ? null : limbsOf(c, m.id); // whoever took a foot away does not want it back
+  c.limbs = careful || m.marks.some((q) => q.taps.some((x) => !x[2])) ? null : limbsOf(c, m.id); // whoever took a foot away does not want it back; a phone has no memory to spare for the body tracker beside this
   let begun = 0, done = 0, told = 0; c.looks = c.spent = c.hits = 0; lapsClear(); const step = () => { if (m.every) return Math.max(1, Math.round((m.every * (1 / 30)) / dt)); const ms = c.looks > 2 ? c.spent / c.looks : 0, rate = !ms ? 10 : n.chip === 'wasm' ? SLOW : Math.max(SLOW, Math.min(careful ? 15 : 60, 4500 / ms)); return Math.max(1, Math.round(1 / rate / dt)); };
   const first = marks[0].i, after = (i: number) => order.find((x) => x > i) ?? N, before = (i: number) => [...order].reverse().find((x) => x < i) ?? 0;
   const total = redo ? after(newest) - before(newest) + 2 : N + 2 + order.reduce((n, i) => n + (i > first ? i - before(i) : i < first ? after(i) - i : 0), 0);
@@ -488,7 +488,7 @@ const cut = async (m: Extract<ToTrack, { type: 'cut' }>) => {
     if (order.length === 1) await c.returns((x, y) => (y > x ? src.forward(x, y) : src.backward(y, x, (n) => c.coming(n))), t, step, put, () => {});
     for (const i of order) if (i !== first) await back(i, i > first ? before(i) : after(i));
   }
-  src.end(); c.forget(); c.limbs = null; if (careful) await letGo('body'); console.info(`cut-out: ${c.looks} looks at ${base.size} pictures, ${Math.round(c.spent / Math.max(1, c.looks))} ms each, ${ran.size} on ${ran.on}${n.k.own?.two ? `, two at work, ${c.hits} guesses right` : ''}; ${lapsSay(c.looks)}`);
+  src.end(); c.forget(); c.limbs = null; console.info(`cut-out: ${c.looks} looks at ${base.size} pictures, ${Math.round(c.spent / Math.max(1, c.looks))} ms each, ${ran.size} on ${ran.on}${n.k.own?.two ? `, two at work, ${c.hits} guesses right` : ''}; ${lapsSay(c.looks)}`);
   // A picture that the decoder never handed out takes the outline of its neighbour, or the thing would be gone there.
   const never = t.map((_, i) => i).filter((i) => !base.has(i)); if (never.length) console.info(`cut-out: ${never.length} of ${N + 1} pictures never came: ${never.slice(0, 12).join(' ')}`);
   if (!m.keepBefore) for (const i of never) for (const k of [i + 1, i - 1, i + 2, i - 2, i + 3]) { const l = base.get(k); if (l) { base.set(i, { ...l, t: t[i] }); break; } }
