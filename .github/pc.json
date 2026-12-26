@@ -1,5 +1,5 @@
 {
- "round": 15,
+ "round": 16,
  "parts": [
   {
    "name": "edge-cut",
@@ -82,23 +82,6 @@
    "args": ""
   },
   {
-   "name": "edge-high-cut",
-   "browser": "edge",
-   "serve": "dev",
-   "filter": "^29-cutout",
-   "angle": "",
-   "args": "",
-   "tier": "high"
-  },
-  {
-   "name": "edge-warp",
-   "browser": "edge",
-   "serve": "dev",
-   "filter": "^28-follow/(hands|object)|^29-cutout/(object|picture)|^09",
-   "angle": "d3d11-warp",
-   "args": ""
-  },
-  {
    "name": "chrome-high-cut",
    "browser": "chrome",
    "serve": "dev",
@@ -108,11 +91,43 @@
    "tier": "high"
   },
   {
-   "name": "chrome-warp",
+   "name": "chrome-looks",
    "browser": "chrome",
    "serve": "dev",
-   "filter": "^28-follow/(hands|object)|^29-cutout/(object|picture)|^09",
-   "angle": "d3d11-warp",
+   "filter": "^26|^27|^30|^32|^34|^35",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "chrome-worn",
+   "browser": "chrome",
+   "serve": "dev",
+   "filter": "^36|^37|^38",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "chrome-time",
+   "browser": "chrome",
+   "serve": "dev",
+   "filter": "^47|^48|^50|^70|^80|^81",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "chrome-copy",
+   "browser": "chrome",
+   "serve": "dev",
+   "filter": "^85|^86|^88",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "chrome-robust",
+   "browser": "chrome",
+   "serve": "dev",
+   "filter": "^90-robust|^94|^95",
+   "angle": "",
    "args": ""
   }
  ]
