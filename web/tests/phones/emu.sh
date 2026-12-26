@@ -2,7 +2,7 @@
 # Starts the emulator that android.sh made, also a second time when it went away. Android 16 does that on GitHub's machines now and then.
 . "$HOME/emu.env"; pkill -f qemu-system; sleep 2
 # On Android 13 and 14 with their old Chrome not even a plain canvas showed on this emulator, until its graphics ran inside the browser's own process (flags.sh tried sixteen ways).
-GPU=swiftshader_indirect; [ "$API" = 34 ] && [ -z "$PLAIN" ] && GPU=swangle_indirect
+GPU=swiftshader_indirect; [ "$API" != 35 ] && [ -z "$PLAIN" ] && GPU=swangle_indirect # with the plain one the whole emulator fell over on 13 and 16 during Cut out
 nohup emulator -avd p -no-window -gpu $GPU -no-snapshot -noaudio -no-boot-anim -cores "$CORES" -memory "$RAM" >> "$EPIC_OUT/emulator.txt" 2>&1 &
 E=$!; for i in $(seq 1 60); do [ "$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; kill -0 $E 2>/dev/null || { [ $GPU = swiftshader_indirect ] || { echo "not with $GPU"; PLAIN=1 exec bash "$0"; }; echo "the emulator stopped"; tail -40 "$EPIC_OUT/emulator.txt"; exit 1; }; [ $i = 60 ] && { echo "no start in 5 minutes"; adb devices; tail -40 "$EPIC_OUT/emulator.txt"; exit 1; }; sleep 5; done
 adb root > /dev/null; sleep 4; adb wait-for-device
