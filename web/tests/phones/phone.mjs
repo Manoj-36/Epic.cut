@@ -28,9 +28,10 @@ const android = async () => {
   };
   const launch = async () => { if (!(await run('adb', ['get-state'], { timeout: 15000 }).catch(() => null))) { console.log('    the virtual phone itself was gone and is started again'); await run('bash', [new URL('./emu.sh', import.meta.url).pathname], { timeout: 400000 }); } await adb('shell', 'input', 'keyevent', 'KEYCODE_HOME'); await sleep(2500); await adb('shell', 'am', 'force-stop', 'com.android.chrome'); await sleep(500); /* as a person does: leave it, then close it */ await adb('reverse', `tcp:${PORT}`, `tcp:${PORT}`); await adb('forward', 'tcp:9222', 'localabstract:chrome_devtools_remote'); await adb('shell', 'am', 'start', '-n', 'com.android.chrome/com.google.android.apps.chrome.Main', '-a', 'android.intent.action.VIEW', '-d', `http://127.0.0.1:${PORT}/__blank`); await sleep(2500); await connect(); };
   await launch();
-  const touch = (type, pts) => cdp('Input.dispatchTouchEvent', { type, touchPoints: pts });
+  const still = async (e) => { if (/no answer/.test(e.message)) console.log(`    the page stands still; what the phone is busy with:\n${String(await adb('shell', 'top -b -n 1 -m 8').catch(() => '')).slice(0, 1500)}`); throw e; };
+  const touch = (type, pts) => late(cdp('Input.dispatchTouchEvent', { type, touchPoints: pts }), 90000, 'a finger').catch(still);
   return {
-    async eval(c, ms) { const r = await late(cdp('Runtime.evaluate', { expression: wrap(c), awaitPromise: true, returnByValue: true, userGesture: false }), ms, 'script'); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text); return open(r.result.value); },
+    async eval(c, ms) { const r = await late(cdp('Runtime.evaluate', { expression: wrap(c), awaitPromise: true, returnByValue: true, userGesture: false }), Math.min(ms, 300000), 'script').catch(still); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text); return open(r.result.value); },
     go: (u) => cdp('Page.navigate', { url: u }), reload: () => cdp('Page.reload'),
     async fingers(steps) { for (const [k, s] of steps.entries()) { await touch(k === 0 ? 'touchStart' : k === steps.length - 1 && !s.pts ? 'touchEnd' : 'touchMove', (s.pts ?? []).map(([x, y], id) => ({ x, y, id }))); if (s.wait) await sleep(s.wait); } },
     type: (s) => cdp('Input.insertText', { text: s }),

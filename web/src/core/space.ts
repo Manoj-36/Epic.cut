@@ -88,6 +88,8 @@ export const turned = (s: Space): Quat => { let q = s.turn; for (const [k, by] o
 export const slipAt = (h: number[] | undefined, at: number): [number, number] => {
   if (!h || h.length < 3) return [0, 0]; let lo = 0, hi = h.length / 3 - 1; while (lo < hi - 1) { const m = (lo + hi) >> 1; if (h[m * 3] <= at) lo = m; else hi = m; } const a = lo * 3, b = hi * 3, k = hi > lo ? clamp((at - h[a]) / (h[b] - h[a] || 1), 0, 1) : 0; return [mix(h[a + 1], h[b + 1], k), mix(h[a + 2], h[b + 2], k)];
 };
+/** How much larger and how far turned about its middle a thing is made at a time of the file. */
+const growAt = ({ hold: h, grow: g }: Space, at: number): [number, number] => { if (!h || !g || g.length * 3 !== h.length * 2) return [0, 0]; const l: number[] = []; for (let k = 0; k < h.length / 3; k++) l.push(h[k * 3], g[k * 2], g[k * 2 + 1]); return slipAt(l, at); };
 /**
  * Where the flat sheet of a layer that stands in a scene comes to lie: from the canvas (0..1), on which the layer lives as ever, to the
  * canvas on which it is seen. `at`: the time in the file of the picture that is shown, when it is known. Null when it cannot be seen.
@@ -95,7 +97,8 @@ export const slipAt = (h: number[] | undefined, at: number): [number, number] =>
 export const sheetOf = (p: Project, f: SceneFile, s: Space, foot: Clip, t: number, at = sourceTime(foot, t)): M3 | null => {
   const shot = f.shots[s.shot]; if (!shot || shotAt(f, at) !== s.shot) return null; const on = stretchAt(shot, at); if (!on || on !== (stretchAt(shot, s.t) ?? on)) return null;
   const wide = p.width / p.height, m = onPicture(shot, { at: s.at, turn: turned(s), size: s.size * Math.max(1, 1 / wide) }, at, wide); if (!m) return null;
-  const [dx, dy] = slipAt(s.hold, at), long = Math.max(f.w, f.h); return mulM(laid(p, foot, f.w, f.h, t), dx || dy ? mulM([1, 0, 0, 0, 1, 0, (dx * long) / f.w, (dy * long) / f.h, 1], m) : m);
+  const [dx, dy] = slipAt(s.hold, at), [a, b] = growAt(s, at), long = Math.max(f.w, f.h), kx = long / f.w, ky = long / f.h, all = laid(p, foot, f.w, f.h, t); if (!dx && !dy && !a && !b) return mulM(all, m);
+  const [x, y] = mapM(m, 0.5, 0.5); return mulM(all, mulM([1 + a, (b * ky) / kx, 0, (-b * kx) / ky, 1 + a, 0, dx * kx - a * x + (b * kx * y) / ky, dy * ky - (b * ky * x) / kx - a * y, 1], m)); // about its own middle
 };
 /** The same between clip coordinates (-1..1), as the drawing needs it. */
 export const inClip = (m: M3): M3 => mulM(mulM([2, 0, 0, 0, 2, 0, -1, -1, 1], m), [0.5, 0, 0, 0, 0.5, 0, 0.5, 0.5, 1]);
