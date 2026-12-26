@@ -1,7 +1,7 @@
 // The reading and drawing of a clip's pictures, done by a worker of its own (brush.worker.ts). For the cut-out with two at work.
 import type { Asset } from '../../../core/model.ts';
 import type { Grey } from '../flow.ts';
-import type { View, Walk } from '../reader.ts';
+import type { Moved, View, Walk } from '../reader.ts';
 import type { FromBrush, ToBrush } from './brush.worker.ts';
 
 /** Said when it fails: then all is read and drawn in the cut-out's own worker. */
@@ -26,13 +26,16 @@ export class Brush {
   private say(m: ToBrush, move: Transferable[] = []) { if (!this.bad) this.w.postMessage(m, move); }
   private fail(why: string) { if (this.bad) return; this.bad = new Error(/^(This (video|picture)|Only a)/.test(why) ? why : `${NO_BRUSH}: ${why}`); this.w.terminate(); for (const q of this.wait.values()) q.no(this.bad); this.wait.clear(); this.lost(this.bad); }
   private ask<T extends FromBrush['type']>(m: (q: number) => ToBrush): Promise<Extract<FromBrush, { type: T }>> { const p = new Promise<Extract<FromBrush, { type: T }>>((ok, no) => { if (this.bad) { no(this.bad); return; } const q = ++this.n; this.wait.set(q, { ok: ok as (m: never) => void, no }); this.say(m(q)); }); p.catch(() => {}); return p; }
+  /** Pictures drawn for the shape of a person, by its worker number `to`, go here. */
+  link(to: number, port: MessagePort) { this.say({ type: 'link', to: to + 1, port }, [port]); }
   close() { this.bad ??= new Error('cancelled'); this.w.terminate(); for (const q of this.wait.values()) q.no(this.bad); this.wait.clear(); }
   private view(i: number, id: number): View {
     let used = true; const own = (rect: R): R => [...rect];
     return {
       i, free: () => { if (used) { used = false; this.say({ type: 'free', id }); } }, grab: () => { throw new Error('This picture is drawn elsewhere.'); }, copy: () => Promise.reject(new Error('This picture is drawn elsewhere.')),
       px: async (rect, n) => (await this.ask<'px'>((q) => ({ type: 'px', q, id, rect: own(rect), n }))).px, grey: async (rect, n): Promise<Grey[]> => (await this.ask<'grey'>((q) => ({ type: 'grey', q, id, rect: own(rect), n }))).grey,
-      eyes: (rect, n) => { const ticket = ++this.ids; this.say({ type: 'eyes', ticket, id, rect: own(rect), n }); return ticket; },
+      moved: async (rect, n, to, where): Promise<Moved> => (await this.ask<'moved'>((q) => ({ type: 'moved', q, id, rect: own(rect), n, to, where }))).r,
+      eyes: (rect, n) => { const ticket = ++this.ids; this.say({ type: 'eyes', ticket, id, rect: own(rect), n, to: 0 }); return ticket; }, send: (rect, n) => (to) => { const ticket = ++this.ids; this.say({ type: 'eyes', ticket, id, rect: own(rect), n, to: to + 1 }); return ticket; },
       keep: (rect, n) => { const to = (this.ids += 1); this.say({ type: 'keep', from: id, id: to, rect: own(rect), n }); return this.view(i, to); },
     };
   }

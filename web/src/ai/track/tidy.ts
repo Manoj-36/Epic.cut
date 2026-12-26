@@ -34,4 +34,4 @@ export const tidy = (score: Float32Array, n: number, o: { before?: Grid | null; 
   return score;
 };
 /** The model's numbers as a share from 0 to 1. Steep: inside a thing the model is often only a little sure, and it must still be solid. */
-export const shares = (score: ArrayLike<number>): Float32Array => Float32Array.from(score, (v) => Math.max(0, Math.min(1, v / 5 + 0.5)));
+export const shares = (score: ArrayLike<number>): Float32Array => { const out = new Float32Array(score.length); for (let i = 0; i < out.length; i++) out[i] = Math.max(0, Math.min(1, score[i] / 5 + 0.5)); return out; };
