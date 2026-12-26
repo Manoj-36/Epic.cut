@@ -126,7 +126,7 @@ const TOOLS = () => { globalThis.T = tools(); function tools() {
     const flush = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0))));
     return {
       file, flush,
-      imp: async (...ns) => { const out = []; for (const n of ns) out.push(...await E.importFiles([await file(n)])); await flush(); return out; },
+      imp: async (...ns) => { const out = []; for (const n of ns) { const f = await file(n), got = await E.importFiles([f]); if (!got.length) throw new Error(`${n} (${f.size} bytes) was not taken in: ${E.get().toasts.map((t) => t.text).join(' | ')}`); out.push(...got); } await flush(); return out; },
       toasts: () => E.get().toasts.map((t) => t.text),
       load: async (p) => { E.load(p); await flush(); },
       pixels: async (t, w, h) => { await flush(); return P.remote.call('pixels', [t, w, h]); },
