@@ -1,0 +1,410 @@
+[
+ {
+  "id": "99-phone/cutout",
+  "device": "iphone-2-13-mini-d",
+  "checks": [
+   {
+    "name": "the first outline works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap sets a point",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "the outline of the tap works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the Track object button is on the screen",
+    "ok": true,
+    "detail": [
+     148.6328125,
+     578,
+     true
+    ]
+   },
+   {
+    "name": "the progress box says what is happening",
+    "ok": true,
+    "detail": "\nCutting out 56%\nYou can go on editing.\nMinimize\n"
+   },
+   {
+    "name": "the clip has an outline",
+    "ok": true,
+    "detail": [
+     "Cut out in 20 s. Play it once to check the edges."
+    ]
+   },
+   {
+    "name": "the car is still there, nearly all of it",
+    "ok": true,
+    "detail": [
+     [
+      0.1,
+      0.9
+     ],
+     [
+      0.3,
+      0.91
+     ],
+     [
+      0.6,
+      0.88
+     ]
+    ]
+   },
+   {
+    "name": "the ground is gone",
+    "ok": true,
+    "detail": [
+     [
+      0.1,
+      209,
+      57224
+     ],
+     [
+      0.3,
+      180,
+      57300
+     ],
+     [
+      0.6,
+      163,
+      57319
+     ]
+    ]
+   },
+   {
+    "name": "Done puts it on its own layer",
+    "ok": true,
+    "detail": [
+     false,
+     true
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms to the first suggestion, files included": 338,
+   "ms for one tap": 1628,
+   "where the tap went, what is kept": {
+    "red": 12,
+    "dot": [
+     190,
+     303
+    ],
+    "stage": [
+     0,
+     52,
+     375,
+     340
+    ],
+    "says": "\n1\n"
+   },
+   "the workers said": [],
+   "ms for the whole clip here, not a phone's speed": 9660,
+   "and during the run": [
+    "info: cut-out: 14 looks at 24 pictures, 1158 ms each, 512 on wasm, two at work, 3 guesses right; reading 9, keeping 0, waiting for the look 439, remembering and outline 437, tidying 86, learning 135, between 4"
+   ],
+   "red points of the car, green points of the ground": [
+    [
+     0.1,
+     209,
+     57224
+    ],
+    [
+     0.3,
+     180,
+     57300
+    ],
+    [
+     0.6,
+     163,
+     57319
+    ]
+   ],
+   "red points before": [
+    231,
+    197,
+    186
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 55.052
+ },
+ {
+  "id": "99-phone/cutoutLong",
+  "device": "iphone-2-13-mini-d",
+  "checks": [
+   {
+    "name": "the first outline works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap sets a point",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "the outline of the tap works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the Track object button is on the screen",
+    "ok": true,
+    "detail": [
+     148.6328125,
+     578,
+     true
+    ]
+   },
+   {
+    "name": "the progress box says what is happening",
+    "ok": true,
+    "detail": "\nCutting out 7%\nAbout 3 minutes left. You can go on editing.\nMinimize\n"
+   },
+   {
+    "name": "the clip has an outline",
+    "ok": true,
+    "detail": [
+     "Cut out. In some pictures it was not seen and is empty there. Play it once to check."
+    ]
+   },
+   {
+    "name": "the car is still there, nearly all of it",
+    "ok": true,
+    "detail": [
+     [
+      0.5,
+      0.9
+     ],
+     [
+      1.5,
+      0.91
+     ],
+     [
+      3,
+      0.88
+     ],
+     [
+      7,
+      0.95
+     ],
+     [
+      8.5,
+      0.91
+     ],
+     [
+      9.5,
+      0.93
+     ],
+     [
+      11,
+      0.9
+     ],
+     [
+      12.5,
+      0.86
+     ],
+     [
+      13.5,
+      0.91
+     ]
+    ]
+   },
+   {
+    "name": "the ground is gone",
+    "ok": true,
+    "detail": [
+     [
+      0.5,
+      421,
+      56962
+     ],
+     [
+      1.5,
+      324,
+      57063
+     ],
+     [
+      3,
+      215,
+      57248
+     ],
+     [
+      7,
+      213,
+      57269
+     ],
+     [
+      8.5,
+      343,
+      57042
+     ],
+     [
+      9.5,
+      413,
+      56975
+     ],
+     [
+      11,
+      446,
+      56933
+     ],
+     [
+      12.5,
+      160,
+      57340
+     ],
+     [
+      13.5,
+      348,
+      57024
+     ]
+    ]
+   },
+   {
+    "name": "nothing else is kept while the car is away",
+    "ok": true,
+    "detail": [
+     [
+      4.5,
+      0,
+      57600
+     ],
+     [
+      5.5,
+      0,
+      57600
+     ]
+    ]
+   },
+   {
+    "name": "Done puts it on its own layer",
+    "ok": true,
+    "detail": [
+     false,
+     true
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms to the first suggestion, files included": 48,
+   "ms for one tap": 1866,
+   "where the tap went, what is kept": {
+    "red": 11,
+    "dot": [
+     190,
+     303
+    ],
+    "stage": [
+     0,
+     52,
+     375,
+     340
+    ],
+    "says": "\n1\n"
+   },
+   "the workers said": [],
+   "ms for the whole clip here, not a phone's speed": 215189,
+   "and during the run": [
+    "info: cut-out: 242 looks at 450 pictures, 887 ms each, 512 on wasm, two at work, 115 guesses right; reading 11, keeping 1, waiting for the look 285, remembering and outline 395, tidying 62, learning 140, between 11"
+   ],
+   "red points of the car, green points of the ground": [
+    [
+     0.5,
+     421,
+     56962
+    ],
+    [
+     1.5,
+     324,
+     57063
+    ],
+    [
+     3,
+     215,
+     57248
+    ],
+    [
+     7,
+     213,
+     57269
+    ],
+    [
+     8.5,
+     343,
+     57042
+    ],
+    [
+     9.5,
+     413,
+     56975
+    ],
+    [
+     11,
+     446,
+     56933
+    ],
+    [
+     12.5,
+     160,
+     57340
+    ],
+    [
+     13.5,
+     348,
+     57024
+    ]
+   ],
+   "red points before": [
+    468,
+    356,
+    245,
+    224,
+    379,
+    445,
+    494,
+    187,
+    383
+   ],
+   "while the car is away": [
+    [
+     4.5,
+     0,
+     57600
+    ],
+    [
+     5.5,
+     0,
+     57600
+    ]
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 266.59
+ }
+]
