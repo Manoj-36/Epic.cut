@@ -1,0 +1,262 @@
+INFO         | Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+INFO         | Graphics backend: gfxstream
+INFO         | Found systemPath /usr/local/lib/android/sdk/system-images/android-33/google_apis/x86_64/
+INFO         | Saving last run QEMU version for the AVD to 2
+##############################################################################
+##                        WARNING - ACTION REQUIRED                         ##
+##  Consider using the '-metrics-collection' flag to help improve the       ##
+##  emulator by sending anonymized usage data. Or use the '-no-metrics'     ##
+##  flag to bypass this warning and turn off the metrics collection.        ##
+##  In a future release this warning will turn into a one-time blocking     ##
+##  prompt to ask for explicit user input regarding metrics collection.     ##
+##                                                                          ##
+##  Please see '-help-metrics-collection' for more details. You can use     ##
+##  '-metrics-to-file' or '-metrics-to-console' flags to see what type of   ##
+##  data is being collected by emulator as part of usage statistics.        ##
+##############################################################################
+INFO         | Guest GLES Driver: Auto (ext controls)
+INFO         | emuglConfig_init: vulkan_mode_selected:swiftshader gles_mode_selected:swangle
+INFO         | Checking system compatibility:
+INFO         |   Checking: hasSufficientDiskSpace
+INFO         |      Ok: Disk space requirements to run avd: `p` are met
+INFO         |   Checking: hasSufficientHwGpu
+INFO         |      Ok: Hardware GPU compatibility checks are not required
+INFO         |   Checking: hasSufficientSystem
+INFO         |      Ok: System requirements to run avd: `p` are met
+WARNING      | Feature QuickbootFileBacked is disabled due to stability issues, if you really want that, the environment variable ANDROID_EMU_FORCE_QUICKBOOT_FILE_BACKED need to set to 1
+WARNING      | Failed to open /home/runner/.android/adbkey
+WARNING      | adbkey generation failed
+INFO         | Storing crashdata in: /tmp/android-runner/emu-crash-37.3.10.db, detection is enabled for process: 3789
+INFO         | Initializing gfxstream backend
+INFO         | startOpenglesRendererImpl: gpu info
+INFO         | 
+INFO         | initIcdPaths: ICD set to 'swiftshader', using Swiftshader ICD
+INFO         | Setting ICD filenames for the loader = /usr/local/lib/android/sdk/emulator/lib64/vulkan/vk_swiftshader_icd.json
+INFO         | SharedLibrary::open for [/usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/lib64/vulkan/libvulkan.so]
+INFO         | SharedLibrary::open for [/usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/lib64/vulkan/libvulkan.so.1]
+INFO         | SharedLibrary::open for [/usr/local/lib/android/sdk/emulator/lib64/vulkan/libvulkan.so]
+INFO         | Added library: /usr/local/lib/android/sdk/emulator/lib64/vulkan/libvulkan.so
+INFO         | Selecting Vulkan device: SwiftShader Device (Subzero), Version: 1.3.0
+INFO         | Using Vulkan externalMemoryMode: OpaqueFd for VkEmulation
+INFO         | Format VK_FORMAT_G10X6_B10X6R10X6_2PLANE_422_UNORM_3PACK16 does not support YCbCr sampler conversion
+INFO         | SharedLibrary::open for [libX11]
+WARNING      | Could not open libX11.so, try libX11.so.6
+INFO         | SharedLibrary::open for [libX11.so.6]
+INFO         | SharedLibrary::open for [libX11-xcb]
+WARNING      | Could not open libX11-xcb.so, try libX11-xcb.so.1
+INFO         | SharedLibrary::open for [libX11-xcb.so.1]
+INFO         | queryConfigs: Host EGL config 0x5588c0523af0 was not added
+INFO         | queryConfigs: Host EGL config 0x5588c04121c0 was not added
+INFO         | queryConfigs: Host EGL config 0x5588c0412020 was not added
+INFO         | queryConfigs: Host EGL config 0x5588c0523e30 was not added
+INFO         | queryConfigs: Host EGL config 0x5588c0523bc0 was not added
+INFO         | queryConfigs: Host EGL config 0x5588c0412290 was not added
+INFO         | queryConfigs: Host EGL config 0x5588c04120f0 was not added
+INFO         | queryConfigs: Host EGL config 0x5588c0523f00 was not added
+INFO         | queryConfigs: Host EGL config 0x5588c0523d60 was not added
+INFO         | Initializing VkEmulation features:
+INFO         |     glInteropSupported: false
+INFO         |     useDeferredCommands: true
+INFO         |     createResourceWithRequirements: true
+INFO         |     useVulkanComposition: false
+INFO         |     useVulkanNativeSwapchain: false
+INFO         |     enable guestRenderDoc: false
+INFO         |     enable Ycbcr emulation: false
+INFO         |     guestVulkanOnly: false
+INFO         |     useDedicatedAllocations: false
+INFO         |     guestVulkanMaxApiVersion: 1.3.0
+INFO         |     enableProtectedMemoryEmulation: false
+INFO         |     VulkanDisableShaderFloatControls2: disabled ((vk_util::extensionSupported(mDeviceInfo.extensions, VK_KHR_SHADER_FLOAT_CONTROLS_2_EXTENSION_NAME) || mDeviceInfo.physdevProps.apiVersion >= VK_API_VERSION_1_4) && mDeviceInfo.physdevProps.vendorID == 0x1010)
+INFO         | Graphics Adapter Vendor Google (Google Inc. (Google))
+INFO         | Graphics Adapter Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))
+INFO         | Graphics API Version OpenGL ES 3.0 (OpenGL ES 3.1.0 (ANGLE 2.1.17841 git hash: 5fa2e61da947))
+INFO         | Graphics API Extensions GL_OES_EGL_sync GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_depth24 GL_OES_depth32 GL_OES_element_index_uint GL_OES_texture_float GL_OES_texture_float_linear GL_OES_compressed_paletted_texture GL_OES_compressed_ETC1_RGB8_texture GL_OES_depth_texture GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_packed_depth_stencil GL_OES_vertex_half_float GL_OES_standard_derivatives GL_OES_texture_npot GL_OES_rgb8_rgba8 GL_OVR_multiview2 GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_texture_format_BGRA8888 GL_APPLE_texture_format_BGRA8888 GL_EXT_draw_buffers_indexed GL_EXT_clip_cull_distance 
+INFO         | Graphics Device Extensions N/A
+INFO         | Disabling sparse binding feature support
+ERROR        | Setting read-only feature 'GLAsyncSwap' to '0'
+INFO         | Feature 'GLAsyncSwap' (50) is overridden to 'disabled'
+INFO         | Sending adb public key [QAAAAMvqbrcdVS4cK/bPdMm8Pe3rthJkhxs5rcG5IIWhOeCgd1/nY6taVgbYB5PCk596gv3314IPI6/1+e57Vx0TBdoLQMH5aqWBYfDvpmatLlkCUxjqqZJPow3ksC3I53a+n+Zx1WxhPWnVWbsVqB9iIsqMbr/mJW4MdamJGl92lNq/xBTvXQy5YtlMfcX09tfwxGo/hqury39ZNPvFzH/2NP6LwelLtne/UEyDE8HtaALuDLKGvPkqQ/r+iHaNZXAStxCTS6fh/vc4yMovBUgEPkGKbVcr5Vb3cp4vvwYOqg0MjHz16ZUHPE4bBPcgYrXktEh2K39I8YAculxgmLYc8MZa+OTJ/DEihgdVelHVRq2h6vatj3N/HRKU39Dg2yfuGoFIqUL2BogINwwin6flOPWLTH+EP2kdKJL6C578ufCZ0zDI5gmTNcyZ1bVqMGYMp4MftEye+vr8sJe9hFT8V2RrgkUHSn25+E5+Jwh22Z4dY42K92exZFPF2d14qPwNBOhW3rruSutfnU5x/gge96BDI0RkDXCIBAsa9FmT5T8J0GGxfDGTcabaS/JKoLI/d7Ze7Tla/DeCZ3t3zV2h/V3aqFZs3ZQhSai5FBkddWVGXl7J6vw6dKGpGRJRV9vDo194YA/eQvunFecD21vJuWKH/c9uY9EpR7wzXLvzHwTdojHkTgEAAQA= runner@unknown]
+INFO         | Userspace boot properties:
+INFO         |   androidboot.boot_devices=pci0000:00/0000:00:03.0 pci0000:00/0000:00:06.0
+INFO         |   androidboot.dalvik.vm.heapsize=512m
+INFO         |   androidboot.debug.hwui.renderer=skiagl
+INFO         |   androidboot.debug.sf.nobootanimation=1
+INFO         |   androidboot.hardware=ranchu
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196609
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAMvqbrcdVS4cK/bPdMm8Pe3rthJkhxs5rcG5IIWhOeCgd1/nY6taVgbYB5PCk596gv3314IPI6/1+e57Vx0TBdoLQMH5aqWBYfDvpmatLlkCUxjqqZJPow3ksC3I53a+n+Zx1WxhPWnVWbsVqB9iIsqMbr/mJW4MdamJGl92lNq/xBTvXQy5YtlMfcX09tfwxGo/hqury39ZNPvFzH/2NP6LwelLtne/UEyDE8HtaALuDLKGvPkqQ/r+iHaNZXAStxCTS6fh/vc4yMovBUgEPkGKbVcr5Vb3cp4vvwYOqg0MjHz16ZUHPE4bBPcgYrXktEh2K39I8YAculxgmLYc8MZa+OTJ/DEihgdVelHVRq2h6vatj3N/HRKU39Dg2yfuGoFIqUL2BogINwwin6flOPWLTH+EP2kdKJL6C578ufCZ0zDI5gmTNcyZ1bVqMGYMp4MftEye+vr8sJe9hFT8V2RrgkUHSn25+E5+Jwh22Z4dY42K92exZFPF2d14qPwNBOhW3rruSutfnU5x/gge96BDI0RkDXCIBAsa9FmT5T8J0GGxfDGTcabaS/JKoLI/d7Ze7Tla/DeCZ3t3zV2h/V3aqFZs3ZQhSai5FBkddWVGXl7J6vw6dKGpGRJRV9vDo194YA/eQvunFecD21vJuWKH/c9uY9EpR7wzXLvzHwTdojHkTgEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=p
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4202496
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=720x1280
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=cc2acf6c582b63336b71fe51ed136e1a7a577e9e868ae7ba916ef6b3965324e5
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6592
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7fb8e1401000 as it is in the protected range from 0x7fb861400000 to 0x7fb8e1600000
+INFO         | Monitoring duration of emulator setup.
+WARNING      | The emulator now requires a signed jwt token for gRPC access! Use the -grpc flag if you really want an open unprotected grpc port
+INFO         | Using security allow list from: /usr/local/lib/android/sdk/emulator/lib/emulator_access.json
+INFO         | The active JSON Web Key Sets can be found here: /run/user/1001/avd/running/3789/jwks/57e5be2d-706d-4d06-8de0-c219fc570109/active.jwk
+INFO         | Scanning /run/user/1001/avd/running/3789/jwks/57e5be2d-706d-4d06-8de0-c219fc570109 for jwk keys.
+INFO         | Started GRPC server at 127.0.0.1:8554, security: Local, auth: +token
+INFO         | Advertising in: /run/user/1001/avd/running/pid_3789.ini
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 720x1280, dpi: 320x320 
+INFO         | setDisplayActiveConfig: id:0, 720x1280
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 57580 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+dlopen "libcuda.so" failed!
+dlopen "libcuda.so" failed!
+dlopen "libcuda.so" failed!
+Failed to call cuInit, cannot use nvidia cuvid decoder for h264 stream
+[h264 @ 0x5588eaaaa900] no frame!
+[h264 @ 0x5588eaaaa900] no frame!
+[h264 @ 0x5588e16b7200] no frame!
+[h264 @ 0x5588e16b7200] no frame!
+[h264 @ 0x558904a26000] no frame!
+[h264 @ 0x558904a26000] no frame!
+[h264 @ 0x558904a28400] no frame!
+[h264 @ 0x558904a28400] no frame!
+[h264 @ 0x5588e5f5a480] no frame!
+[h264 @ 0x5588e5f5a480] no frame!
+[h264 @ 0x558904bb8400] no frame!
+[h264 @ 0x558904bb8400] no frame!
+[h264 @ 0x5588ebab8880] no frame!
+[h264 @ 0x5588ebab8880] no frame!
+[h264 @ 0x5588ea530400] no frame!
+[h264 @ 0x5588ea530400] no frame!
+[h264 @ 0x5588c6f21180] no frame!
+[h264 @ 0x5588c6f21180] no frame!
+[h264 @ 0x5588dea8b680] no frame!
+[h264 @ 0x5588dea8b680] no frame!
+[h264 @ 0x558902433180] no frame!
+[h264 @ 0x558902433180] no frame!
+[h264 @ 0x5588e8977f80] no frame!
+[h264 @ 0x5588e8977f80] no frame!
+[h264 @ 0x55890ca6df80] no frame!
+[h264 @ 0x55890ca6df80] no frame!
+[h264 @ 0x5588ebc0a900] no frame!
+[h264 @ 0x5588ebc0a900] no frame!
+[h264 @ 0x5588e92fed00] no frame!
+[h264 @ 0x5588e92fed00] no frame!
+[h264 @ 0x5588e0eda900] no frame!
+[h264 @ 0x5588e0eda900] no frame!
+[h264 @ 0x558904a27200] no frame!
+[h264 @ 0x558904a27200] no frame!
+[h264 @ 0x5588e16b9180] no frame!
+[h264 @ 0x5588e16b9180] no frame!
+[h264 @ 0x5588e32e4900] no frame!
+[h264 @ 0x5588e32e4900] no frame!
+[h264 @ 0x5588dea8d600] no frame!
+[h264 @ 0x5588dea8d600] no frame!
+[h264 @ 0x5588c88f0d80] no frame!
+[h264 @ 0x5588c88f0d80] no frame!
+[h264 @ 0x5588c88f1b00] no frame!
+[h264 @ 0x5588c88f1b00] no frame!
+[h264 @ 0x5588f378ba80] no frame!
+[h264 @ 0x5588f378ba80] no frame!
+[h264 @ 0x5588e8982900] no frame!
+[h264 @ 0x5588e8982900] no frame!
+[h264 @ 0x5588e6b27200] no frame!
+[h264 @ 0x5588e6b27200] no frame!
+[h264 @ 0x5588dea8a480] no frame!
+[h264 @ 0x5588dea8a480] no frame!
+[h264 @ 0x5588e2950880] no frame!
+[h264 @ 0x5588e2950880] no frame!
+[h264 @ 0x5588c6f21600] no frame!
+[h264 @ 0x5588c6f21600] no frame!
+[h264 @ 0x558902431b00] no frame!
+[h264 @ 0x558902431b00] no frame!
+[h264 @ 0x5588e8984880] no frame!
+[h264 @ 0x5588e8984880] no frame!
+[h264 @ 0x558902ad5600] no frame!
+[h264 @ 0x558902ad5600] no frame!
+[h264 @ 0x5588e0eee480] no frame!
+[h264 @ 0x5588e0eee480] no frame!
+[h264 @ 0x5588e0547600] no frame!
+[h264 @ 0x5588e0547600] no frame!
+[h264 @ 0x5588eaaabb00] no frame!
+[h264 @ 0x5588eaaabb00] no frame!
+[h264 @ 0x5588e6b28400] no frame!
+[h264 @ 0x5588e6b28400] no frame!
+[h264 @ 0x5588e0546d00] no frame!
+[h264 @ 0x5588e0546d00] no frame!
+[h264 @ 0x558902431b00] no frame!
+[h264 @ 0x558902431b00] no frame!
+[h264 @ 0x558904a28880] no frame!
+[h264 @ 0x558904a28880] no frame!
+[h264 @ 0x5589026e2d80] no frame!
+[h264 @ 0x5589026e2d80] no frame!
+[h264 @ 0x5588ea52e900] no frame!
+[h264 @ 0x5588ea52e900] no frame!
+[h264 @ 0x5588c6f20d00] no frame!
+[h264 @ 0x5588c6f20d00] no frame!
+[h264 @ 0x5588d585e880] no frame!
+[h264 @ 0x5588d585e880] no frame!
+[h264 @ 0x5588ebbbb600] no frame!
+[h264 @ 0x5588ebbbb600] no frame!
+[h264 @ 0x5588d7cf9200] no frame!
+[h264 @ 0x5588d7cf9200] no frame!
+[h264 @ 0x5588e8982d80] no frame!
+[h264 @ 0x5588e8982d80] no frame!
+[h264 @ 0x5588ed0af180] no frame!
+[h264 @ 0x5588ed0af180] no frame!
+[h264 @ 0x5588ec609b00] no frame!
+[h264 @ 0x5588ec609b00] no frame!
+[h264 @ 0x5588ec5e4400] no frame!
+[h264 @ 0x5588ec5e4400] no frame!
+[h264 @ 0x5588ec608000] no frame!
+[h264 @ 0x5588ec608000] no frame!
+[h264 @ 0x5588ec450480] no frame!
+[h264 @ 0x5588ec450480] no frame!
+[h264 @ 0x5588d798ed80] no frame!
+[h264 @ 0x5588d798ed80] no frame!
+[h264 @ 0x5588d834d600] no frame!
+[h264 @ 0x5588d834d600] no frame!
+[h264 @ 0x5588e525b680] no frame!
+[h264 @ 0x5588e525b680] no frame!
+[h264 @ 0x5588d6271a80] no frame!
+[h264 @ 0x5588d6271a80] no frame!
+[h264 @ 0x5588ed0acd80] no frame!
+[h264 @ 0x5588ed0acd80] no frame!
+[h264 @ 0x5588ec603680] no frame!
+[h264 @ 0x5588ec603680] no frame!
+[h264 @ 0x5588c8891f80] no frame!
+[h264 @ 0x5588c8891f80] no frame!
+[h264 @ 0x5588ee020d80] no frame!
+[h264 @ 0x5588ee020d80] no frame!
+[h264 @ 0x5588d626ed80] no frame!
+[h264 @ 0x5588d626ed80] no frame!
+[h264 @ 0x558904a26000] no frame!
+[h264 @ 0x558904a26000] no frame!
+[h264 @ 0x5588d626e000] no frame!
+[h264 @ 0x5588d626e000] no frame!
+[h264 @ 0x5588e06af680] no frame!
+[h264 @ 0x5588e06af680] no frame!
+[h264 @ 0x5588c6f21a80] no frame!
+[h264 @ 0x5588c6f21a80] no frame!
+[h264 @ 0x5588e0ef1180] no frame!
+[h264 @ 0x5588e0ef1180] no frame!
+[h264 @ 0x5588ed0acd80] no frame!
+[h264 @ 0x5588ed0acd80] no frame!
+[h264 @ 0x5588ed283a80] no frame!
+[h264 @ 0x5588ed283a80] no frame!
