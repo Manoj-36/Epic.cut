@@ -1,0 +1,390 @@
+[
+ {
+  "id": "99-phone/cutoutLong",
+  "device": "iphone-3-16-s",
+  "checks": [
+   {
+    "name": "the first outline works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap sets a point",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "the outline of the tap works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the Track object button is on the screen",
+    "ok": true,
+    "detail": [
+     157.6328125,
+     609,
+     true
+    ]
+   },
+   {
+    "name": "the progress box says what is happening",
+    "ok": true,
+    "detail": "\nCutting out 0%\nYou can go on editing.\nMinimize\n"
+   },
+   {
+    "name": "the clip has an outline",
+    "ok": true,
+    "detail": [
+     "Cut out. In some pictures it was not seen and is empty there. Play it once to check."
+    ]
+   },
+   {
+    "name": "the car is still there, nearly all of it",
+    "ok": true,
+    "detail": [
+     [
+      0.5,
+      0.9
+     ],
+     [
+      1.5,
+      0.91
+     ],
+     [
+      3,
+      0.88
+     ],
+     [
+      7,
+      0.92
+     ],
+     [
+      8.5,
+      0.91
+     ],
+     [
+      9.5,
+      0.92
+     ],
+     [
+      11,
+      0.9
+     ],
+     [
+      12.5,
+      0.86
+     ],
+     [
+      13.5,
+      0.88
+     ]
+    ]
+   },
+   {
+    "name": "the ground is gone",
+    "ok": true,
+    "detail": [
+     [
+      0.5,
+      420,
+      56971
+     ],
+     [
+      1.5,
+      325,
+      57072
+     ],
+     [
+      3,
+      215,
+      57271
+     ],
+     [
+      7,
+      206,
+      57282
+     ],
+     [
+      8.5,
+      343,
+      57042
+     ],
+     [
+      9.5,
+      410,
+      56981
+     ],
+     [
+      11,
+      447,
+      56926
+     ],
+     [
+      12.5,
+      161,
+      57336
+     ],
+     [
+      13.5,
+      338,
+      57088
+     ]
+    ]
+   },
+   {
+    "name": "nothing else is kept while the car is away",
+    "ok": true,
+    "detail": [
+     [
+      4.5,
+      0,
+      57600
+     ],
+     [
+      5.5,
+      0,
+      57600
+     ]
+    ]
+   },
+   {
+    "name": "Done puts it on its own layer",
+    "ok": true,
+    "detail": [
+     false,
+     true
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms to the first suggestion, files included": 3844,
+   "ms for one tap": 6972,
+   "where the tap went, what is kept": {
+    "red": 14,
+    "dot": [
+     199,
+     326
+    ],
+    "stage": [
+     0,
+     52,
+     393,
+     371
+    ],
+    "says": "\n1\n"
+   },
+   "the workers said": [],
+   "ms for the whole clip here, not a phone's speed": 228631,
+   "and during the run": [
+    "info: cut-out: no person, 0.63",
+    "info: cut-out: 246 looks at 450 pictures, 974 ms each, 512 on wasm, two at work, 110 guesses right; figure 1, reading 92, keeping 0, waiting for the look 425, remembering and outline 351, tidying 59, learning 134, between 12, waiting for outlines between 0, waiting for pictures 1"
+   ],
+   "red points of the car, green points of the ground": [
+    [
+     0.5,
+     420,
+     56971
+    ],
+    [
+     1.5,
+     325,
+     57072
+    ],
+    [
+     3,
+     215,
+     57271
+    ],
+    [
+     7,
+     206,
+     57282
+    ],
+    [
+     8.5,
+     343,
+     57042
+    ],
+    [
+     9.5,
+     410,
+     56981
+    ],
+    [
+     11,
+     447,
+     56926
+    ],
+    [
+     12.5,
+     161,
+     57336
+    ],
+    [
+     13.5,
+     338,
+     57088
+    ]
+   ],
+   "red points before": [
+    468,
+    356,
+    245,
+    224,
+    379,
+    445,
+    494,
+    187,
+    383
+   ],
+   "while the car is away": [
+    [
+     4.5,
+     0,
+     57600
+    ],
+    [
+     5.5,
+     0,
+     57600
+    ]
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 343.642
+ },
+ {
+  "id": "99-phone/cutoutPerson",
+  "device": "iphone-3-16-s",
+  "checks": [
+   {
+    "name": "a tap sets a point",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "a tap sets a point",
+    "ok": true,
+    "detail": [
+     1,
+     2
+    ]
+   },
+   {
+    "name": "a tap sets a point",
+    "ok": true,
+    "detail": [
+     2,
+     3
+    ]
+   },
+   {
+    "name": "the clip has an outline",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "it is seen as a person",
+    "ok": true,
+    "detail": [
+     "info: cut-out: a person, 0.95",
+     "info: cut-out: a person, 0.94",
+     "info: cut-out: 24 looks at 140 pictures, 1016 ms each, 512 on wasm, two at work, 16 guesses right; figure 1551, reading 312, keeping 3, waiting for the look 173, remembering and outline 554, tidying 161, learning 125, between 36, waiting for outlines between 0, waiting for pictures 19"
+    ]
+   },
+   {
+    "name": "the outline fits all the way",
+    "ok": true,
+    "detail": [
+     [
+      0.2,
+      95.3
+     ],
+     [
+      0.6,
+      95.8
+     ],
+     [
+      1,
+      93.4
+     ],
+     [
+      1.4,
+      94.6
+     ],
+     [
+      1.8,
+      96.1
+     ],
+     [
+      2.2,
+      95.3
+     ],
+     [
+      2.6,
+      95.1
+     ]
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms for the whole clip here, not a phone's speed": 27740,
+   "during the run": [
+    "info: cut-out: a person, 0.95",
+    "info: cut-out: a person, 0.94",
+    "info: cut-out: 24 looks at 140 pictures, 1016 ms each, 512 on wasm, two at work, 16 guesses right; figure 1551, reading 312, keeping 3, waiting for the look 173, remembering and outline 554, tidying 161, learning 125, between 36, waiting for outlines between 0, waiting for pictures 19"
+   ],
+   "how much of the outline is right, %": [
+    [
+     0.2,
+     95.3
+    ],
+    [
+     0.6,
+     95.8
+    ],
+    [
+     1,
+     93.4
+    ],
+    [
+     1.4,
+     94.6
+    ],
+    [
+     1.8,
+     96.1
+    ],
+    [
+     2.2,
+     95.3
+    ],
+    [
+     2.6,
+     95.1
+    ]
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 54.747
+ }
+]
