@@ -1,0 +1,410 @@
+[
+ {
+  "id": "30-looks/filters",
+  "device": "high",
+  "checks": [
+   {
+    "name": "124 filters draw",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors after filters",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "drawMs": {
+    "median": 223,
+    "worst": 550
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 27.4,
+   "decode": 124
+  },
+  "console": [],
+  "seconds": 32.26
+ },
+ {
+  "id": "30-looks/adjustments",
+  "device": "high",
+  "checks": [
+   {
+    "name": "every slider does something at its ends",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "drawMs": {
+    "median": 44,
+    "worst": 45
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 27.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.553
+ },
+ {
+  "id": "30-looks/masks",
+  "device": "high",
+  "checks": [
+   {
+    "name": "all masks cut",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "drawMs": {
+    "median": 207,
+    "worst": 632
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 27.1,
+   "decode": 143
+  },
+  "console": [],
+  "seconds": 4.619
+ },
+ {
+  "id": "30-looks/blends",
+  "device": "high",
+  "checks": [
+   {
+    "name": "all blend modes differ from normal",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "drawMs": {
+    "median": 337,
+    "worst": 364
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 27.3,
+   "decode": 90
+  },
+  "console": [],
+  "seconds": 3.356
+ },
+ {
+  "id": "30-looks/blendOutsideMask",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the corners stay as they were",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 27.2,
+   "decode": 118
+  },
+  "console": [],
+  "seconds": 2.945
+ },
+ {
+  "id": "30-looks/blendHalfOpacity",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a nearly invisible layer hardly changes the picture",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 27.1,
+   "decode": 132
+  },
+  "console": [],
+  "seconds": 2.878
+ },
+ {
+  "id": "30-looks/transitions1",
+  "device": "high",
+  "checks": [
+   {
+    "name": "18 transitions",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors after transitions",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 27,
+   "decode": 110
+  },
+  "console": [],
+  "seconds": 12.247
+ },
+ {
+  "id": "30-looks/transitions2",
+  "device": "high",
+  "checks": [
+   {
+    "name": "18 transitions",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors after transitions",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 26.7,
+   "decode": 112
+  },
+  "console": [],
+  "seconds": 12.353
+ },
+ {
+  "id": "30-looks/transitions3",
+  "device": "high",
+  "checks": [
+   {
+    "name": "18 transitions",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors after transitions",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 26.7,
+   "decode": 126
+  },
+  "console": [],
+  "seconds": 12.054
+ },
+ {
+  "id": "30-looks/transitions4",
+  "device": "high",
+  "checks": [
+   {
+    "name": "18 transitions",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors after transitions",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 27.1,
+   "decode": 129
+  },
+  "console": [],
+  "seconds": 12.254
+ },
+ {
+  "id": "30-looks/transitions5",
+  "device": "high",
+  "checks": [
+   {
+    "name": "18 transitions",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors after transitions",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 26.2,
+   "decode": 119
+  },
+  "console": [],
+  "seconds": 12.481
+ },
+ {
+  "id": "30-looks/transitions6",
+  "device": "high",
+  "checks": [
+   {
+    "name": "17 transitions",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors after transitions",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 26.8,
+   "decode": 104
+  },
+  "console": [],
+  "seconds": 11.739
+ },
+ {
+  "id": "30-looks/overlappingTransitions",
+  "device": "high",
+  "checks": [
+   {
+    "name": "both transitions fit in the clip between them",
+    "ok": true,
+    "detail": {
+     "middle": 0.5,
+     "used": 0.45
+    }
+   },
+   {
+    "name": "no WebGL errors after overlapping transitions",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "stepDiff": "0 3 3 3 4 3 4 21 65 135 150 146 143 81 23 1 0 13 43 87 89 90 79 43 17 5 7 6 8 6"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 26.6,
+   "decode": 261
+  },
+  "console": [],
+  "seconds": 3.623
+ },
+ {
+  "id": "30-looks/chroma",
+  "device": "high",
+  "checks": [
+   {
+    "name": "green is gone at the edges",
+    "ok": true,
+    "detail": {
+     "solid": [
+      0,
+      213,
+      2
+     ],
+     "keyed": [
+      128,
+      127,
+      1
+     ]
+    }
+   },
+   {
+    "name": "the red box in the middle keeps its colour",
+    "ok": true,
+    "detail": [
+     232,
+     22,
+     21
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 1.436
+ },
+ {
+  "id": "30-looks/cutout",
+  "device": "high",
+  "checks": [
+   {
+    "name": "part of the picture became background",
+    "ok": true,
+    "detail": {
+     "px": 0.4497184753417969,
+     "toasts": []
+    }
+   },
+   {
+    "name": "the person is still there",
+    "ok": true,
+    "detail": [
+     [
+      98,
+      90,
+      41
+     ],
+     [
+      129,
+      85,
+      70
+     ]
+    ]
+   },
+   {
+    "name": "no WebGL errors after cut-out",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "backgroundShare": 0.45,
+   "firstMs": 411
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 27.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 1.69
+ }
+]
