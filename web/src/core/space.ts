@@ -50,8 +50,8 @@ export const standOn = (at: V3, n: V3, size: number, up: V3 = [0, -1, 0], ahead:
 
 // ---------- the file that is kept, and where a layer of the project comes to lie ----------
 
-/** One stretch between two cuts. sure: how well each picture is held, 0 to 1. points: a few hundred corners, six numbers each: place (x, y, z and 1, or 0 for endlessly far), in how many pictures it was seen, and how far off it is. up: what is up in the scene. */
-export interface Shot extends Scene { sure: number[]; points: number[]; up: V3 }
+/** One stretch between two cuts. sure: how well each picture is held, 0 to 1. points: a few hundred corners, six numbers each: place (x, y, z and 1, or 0 for endlessly far), in how many pictures it was seen, and how far off it is. span: the first and the last picture each corner was seen in (missing in older files). up: what is up in the scene. */
+export interface Shot extends Scene { sure: number[]; points: number[]; span?: number[]; up: V3 }
 export interface SceneFile { v: 1; w: number; h: number; from: number; to: number; shots: Shot[] }
 export const readScene = (text: string): SceneFile => { const f = JSON.parse(text) as SceneFile; if (f?.v !== 1 || !Array.isArray(f.shots)) throw new Error('The camera of this clip could not be read.'); return f; };
 /** The shot a time of the file belongs to, or the nearest one. */
@@ -81,8 +81,9 @@ export const laid = (p: Project, c: Clip, w: number, h: number, t: number): M3 =
   const cw = 1 - k.crop.l - k.crop.r, ch = 1 - k.crop.t - k.crop.b, fx = c.flipH ? -1 : 1, fy = c.flipV ? -1 : 1;
   return mulM(box, [fx / cw, 0, 0, 0, fy / ch, 0, (c.flipH ? 1 : 0) - (fx * k.crop.l) / cw, (c.flipV ? 1 : 0) - (fy * k.crop.t) / ch, 1]);
 };
-/** The turn of a thing with its swing. */
-export const turned = (s: Space): Quat => { const a = ((s.swing ?? 0) * Math.PI) / 360, y = Math.sin(a), w = Math.cos(a), [q, r, u, v] = s.turn; return [q * w - u * y, r * w + v * y, u * w + q * y, v * w - r * y]; };
+const mulQ = ([a, b, c, d]: Quat, [e, f, g, h]: Quat): Quat => [d * e + a * h + b * g - c * f, d * f - a * g + b * h + c * e, d * g + a * f - b * e + c * h, d * h - a * e - b * f - c * g];
+/** The turn of a thing with what was added by hand: around its upright line, around its level line, and in its own plane. */
+export const turned = (s: Space): Quat => { let q = s.turn; for (const [k, by] of [[1, s.swing], [0, s.lean], [2, s.spin]] as const) if (by) { const a = (by * Math.PI) / 360, o: Quat = [0, 0, 0, Math.cos(a)]; o[k] = Math.sin(a); q = mulQ(q, o); } return q; };
 /** The slip that is taken out at a time of the file, in shares of the picture's longer side. */
 export const slipAt = (h: number[] | undefined, at: number): [number, number] => {
   if (!h || h.length < 3) return [0, 0]; let lo = 0, hi = h.length / 3 - 1; while (lo < hi - 1) { const m = (lo + hi) >> 1; if (h[m * 3] <= at) lo = m; else hi = m; } const a = lo * 3, b = hi * 3, k = hi > lo ? clamp((at - h[a]) / (h[b] - h[a] || 1), 0, 1) : 0; return [mix(h[a + 1], h[b + 1], k), mix(h[a + 2], h[b + 2], k)];

@@ -164,9 +164,10 @@ export interface Clip {
 }
 
 /** A flat layer that stands in a scene. at: its middle, turn: its own right, down and away from the one who looks (x, y, z, w), size: how wide a whole picture's width is there.
- *  All else of the layer (place on the canvas, scale, rotation, moves) happens on that flat sheet. shot: which part of the footage, between two cuts; t: the time in the file it was put there, since places hold only within one stretch. swing: turned around its upright line, in degrees. behind: people walk in front of it.
+ *  All else of the layer (place on the canvas, scale, rotation, moves) happens on that flat sheet. shot: which part of the footage, between two cuts; t: the time in the file it was put there, since places hold only within one stretch. swing, lean, spin: turned around its upright line, around its level line and in its own plane, in degrees. behind: people walk in front of it.
+ *  on: things with the same mark lie on one sheet and share where it is: a surface, and the texts and pictures on it. deep: how thick a text stands off its sheet, 0 to 1.
  *  hold: small slips taken out: time in the file and two shares of the picture's longer side, again and again (ai/space/hold.ts). */
-export interface Space { scene: string; shot: number; t: number; at: [number, number, number]; turn: [number, number, number, number]; size: number; stand: 'wall' | 'ground' | 'free'; /** Stands upright with its foot on the ground, so it grows from there. */ foot?: boolean; swing?: number; behind?: boolean; hold?: number[] }
+export interface Space { scene: string; shot: number; t: number; at: [number, number, number]; turn: [number, number, number, number]; size: number; stand: 'wall' | 'ground' | 'free'; /** Stands upright with its foot on the ground, so it grows from there. */ foot?: boolean; swing?: number; lean?: number; spin?: number; behind?: boolean; on?: string; deep?: number; hold?: number[] }
 
 /** `level`: where a picture track stands among the others when it was moved up or down; its kind decides when missing. */
 export interface Track { id: string; kind: TrackKind; level?: number; muted: boolean; hidden: boolean; locked: boolean; clips: Clip[] }
