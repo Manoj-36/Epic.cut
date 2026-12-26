@@ -250,12 +250,14 @@ export const openProject = async (id: string) => {
   const used = new Set(p.tracks.flatMap((t) => t.clips.map((c) => c.assetId)));
   // What is on the timeline first, so there is a picture as soon as possible.
   const order = [...p.assets].sort((a, b) => +used.has(b.id) - +used.has(a.id)), missing: Asset[] = [];
+  const mine = () => my === turn && get().project.id === id; // another project was opened meanwhile: its player is not ours, and what fails there is not missing here
   for (const a of order) {
-    if (get().project.id !== id) return;
-    const b = await fileOf(a.id, a);
+    if (!mine()) return;
+    const b = await fileOf(a.id, a); if (!mine()) return;
     if (!b) { missing.push(a); continue; }
-    try { await player.restore(a, b); } catch { missing.push(a); player.blobs.delete(a.id); }
+    try { await player.restore(a, b); } catch { if (!mine()) return; missing.push(a); player.blobs.delete(a.id); }
   }
+  if (!mine()) return;
   put({ missing, opening: null });
   place({ opening: null });
   if (missing.some((a) => shy.has(a.id))) toast('Some files could not be read just now. They are still here.', { bad: true, action: { label: 'Try again', run: () => void retry() } });

@@ -22,6 +22,14 @@ export default {
     const r = await t.ev(() => ({ have: epic.get().project.assets.map((a) => epic.player.blobs.has(a.id)), gone: !!document.querySelector('.st-gone') }));
     t.check('all files are there after a reload', r.have.length === 2 && r.have.every(Boolean) && !r.gone, r);
   },
+  /** One project opened, and at once another one: what could not be read of the first is not missing in the second. */
+  async quickChange(t) {
+    const a = await make(t, 'hd.mp4'), b = await make(t, 'code.mp4'), r = await t.ev(async ([a, b]) => {
+      const P = epic.player, was = P.restore, out = []; for (const ms of [20, 80, 140]) { epic.set({ view: 'home' }); P.restore = async function (q, f) { if (epic.get().project.id !== a) return was.call(this, q, f); await new Promise((r) => setTimeout(r, 400)); throw new Error('refused just now'); }; // a phone that is slow to hand out a file, and then does not
+        const p = epic.openProject(a).catch(() => {}); for (let i = 0; i < 200 && epic.get().project.id !== a; i++) await new Promise((r) => setTimeout(r, 10)); await new Promise((r) => setTimeout(r, ms)); const early = epic.get().project.id === a; await epic.openProject(b); epic.set({ view: 'editor' }); await p; await new Promise((r) => setTimeout(r, 700)); out.push({ early, right: epic.get().project.id === b, gone: document.querySelector('.st-gone')?.innerText.slice(0, 60) ?? '', have: epic.get().project.assets.map((q) => P.blobs.has(q.id)) }); }
+      P.restore = was; return out; }, [a, b]);
+    t.check('the first was still being read', r.some((x) => x.early), r); t.check('no clip is called missing', r.every((x) => x.right && !x.gone && x.have.every(Boolean)), r);
+  },
   /** The list of projects could not be read, or another page's list was older: nothing may be deleted for that. */
   async nothingIsSwept(t) {
     await make(t, 'hd.mp4'); await db(t, 'cards', 'clear'); await t.page.reload({ waitUntil: 'load' }); await t.page.waitForFunction(() => window.epic, { timeout: 30000 }); await sleep(8500);
@@ -29,7 +37,7 @@ export default {
     t.check('the video is still kept', f.length === 1 && n === 1, { listed: f.length, stored: n });
   },
   async chooseAgain(t) {
-    await make(t, 'hd.mp4'); await t.ev(() => { epic.edit((p) => { const c = p.tracks[0].clips[0]; c.span = c.dur = Math.min(1, c.dur); c.adjust.exposure = 0.3; }); epic.settle?.(); }); await sleep(4200); await wipeAll(t); await again(t);
+    await make(t, 'hd.mp4'); await t.ev(() => { epic.edit((p) => { const c = p.tracks[0].clips[0]; c.span = c.dur = Math.min(1, c.dur); c.adjust.exposure = 0.3; }); epic.settle?.(); }); await sleep(4200); await wipeAll(t); await again(t); await until(t, () => !!document.querySelector('.st-lost img'), 'the picture of the lost clip').catch(() => {});
     const said = await t.ev(() => [document.querySelector('.st-gone')?.innerText ?? '', !!document.querySelector('.st-lost img')]); t.check('it says that only the copy is gone, and shows which clip it was', /not kept in Epic Cut any more/.test(said[0]) && /edits are all here/.test(said[0]) && said[1], said);
     await choose(t, 'code.mp4', 'IMG_1.MOV'); await t.ev(() => document.querySelector('.st-gone button').click()); await sleep(2500);
     const other = await t.ev(() => !!document.querySelector('.st-gone')); t.check('another video is refused, and it says what is needed', other && /You chose a video of .*Still missing: a video of/.test(await t.ev(() => epic.get().toasts.map((x) => x.text).join(' '))), await t.ev(() => epic.get().toasts.map((x) => x.text)));
@@ -68,7 +76,7 @@ export default {
     await t.page.evaluate(async () => { await caches.delete('epic-lists'); const m = await (await navigator.storage.getDirectory()).getDirectoryHandle('media'), d = await new Promise((ok) => { const q = indexedDB.open('epic-cut', 1); q.onsuccess = () => ok(q.result); }), all = await new Promise((ok) => { const q = d.transaction('files').objectStore('files').getAll(); q.onsuccess = () => ok(q.result); });
       for (const r of all) await (await m.getFileHandle(r.path)).move(r.id);
       await new Promise((ok) => { const x = d.transaction(['files', 'blobs', 'sounds'], 'readwrite'); for (const r of all) { x.objectStore('files').put({ id: r.id, name: r.name, type: r.type, size: r.size, where: 'opfs' }, r.id); x.objectStore('blobs').delete(`${r.id}~2`); } x.objectStore('sounds').delete('~visits'); x.oncomplete = ok; }); d.close(); });
-    await t.page.goto(new URL('/', t.page.url()).href, { waitUntil: 'load' }); await t.page.waitForFunction(() => window.epic, { timeout: 30000 }); await until(t, () => epic.get().view === 'editor' && epic.get().project.assets.length === 2, 'the project'); await sleep(900);
+    await t.page.goto(new URL('/', t.page.url()).href, { waitUntil: 'load' }); await t.page.waitForFunction(() => window.epic, { timeout: 30000 }); await until(t, () => epic.get().view === 'editor' && epic.get().project.assets.length === 2, 'the project'); await sleep(900); await until(t, () => epic.get().project.assets.every((a) => epic.player.blobs.has(a.id)), 'the clips').catch(() => {});
     t.check('all clips are there', await t.ev(() => !document.querySelector('.st-gone') && epic.get().project.assets.every((a) => epic.player.blobs.has(a.id)))); for (let i = 0; i < 25; i++) { await sleep(1000); if (i > 8 && (t.env.device !== 'iphone' || (await db(t, 'files')).every((r) => r.twin))) break; } const l = await db(t, 'files'), f = await files(t); t.check('and still kept after the clean-up', l.length === 2 && l.every((r) => f.some((x) => x[0] === (r.path ?? r.id) && x[1] === r.size)), [l, f]); if (t.env.device === 'iphone') t.check('with a second copy now', l.every((r) => r.twin), l);
   },
 };
