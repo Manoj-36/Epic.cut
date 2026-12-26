@@ -1,0 +1,295 @@
+[
+ {
+  "id": "99-phone/ownTime",
+  "device": "android-1-small-low-end-time",
+  "checks": [
+   {
+    "name": "each picture shows its own time, from 0",
+    "ok": false,
+    "detail": "0: 43, 1: 14, 2: 6, 3: 5, 4: 4, 5: 4, 6: 3"
+   },
+   {
+    "name": "each picture shows its own time, from 60",
+    "ok": true,
+    "detail": "0: 19"
+   }
+  ],
+  "measures": {
+   "no-preference from 0": {
+    "pictures": 79,
+    "of": 79,
+    "ms": 18066,
+    "err": "",
+    "format": [
+     "RGBA"
+    ],
+    "pictures off when read at once": "0: 43, 1: 14, 2: 6, 3: 5, 4: 4, 5: 4, 6: 3",
+    "and a little later": "0: 1, 2: 6, 3: 11, 4: 6, 5: 4, 6: 2, 7: 3, 8: 2, 9: 2, 10: 1",
+    "farthest off, of the picture": "0.024",
+    "some": [
+     [
+      2.533333,
+      [
+       0.387,
+       0.737,
+       179
+      ],
+      [
+       0.364,
+       0.731,
+       183
+      ],
+      "RGBA"
+     ],
+     [
+      2.566667,
+      [
+       0.375,
+       0.734,
+       183
+      ],
+      [
+       0.364,
+       0.731,
+       183
+      ],
+      "RGBA"
+     ],
+     [
+      2.6,
+      [
+       0.364,
+       0.731,
+       183
+      ],
+      null,
+      "RGBA"
+     ]
+    ]
+   },
+   "no-preference from 60": {
+    "pictures": 19,
+    "of": "a part",
+    "ms": 5167,
+    "err": "",
+    "format": [
+     "RGBA"
+    ],
+    "pictures off when read at once": "0: 19",
+    "and a little later": "0: 1, 2: 1, 3: 5, 4: 1, 5: 1",
+    "farthest off, of the picture": "0.015",
+    "some": [
+     [
+      2.533333,
+      [
+       0.387,
+       0.737,
+       179
+      ],
+      null,
+      "RGBA"
+     ],
+     [
+      2.566667,
+      [
+       0.375,
+       0.734,
+       183
+      ],
+      [
+       0.364,
+       0.731,
+       183
+      ],
+      "RGBA"
+     ],
+     [
+      2.6,
+      [
+       0.364,
+       0.731,
+       183
+      ],
+      null,
+      "RGBA"
+     ]
+    ]
+   },
+   "prefer-software from 0": {
+    "pictures": 0,
+    "of": 79,
+    "ms": 37,
+    "err": "OperationError: Unsupported configuration. Check isConfigSupported() prior to calling configure().",
+    "format": [],
+    "pictures off when read at once": "",
+    "and a little later": "",
+    "farthest off, of the picture": "-Infinity",
+    "some": []
+   },
+   "prefer-software from 60": {
+    "pictures": 0,
+    "of": "a part",
+    "ms": 43,
+    "err": "OperationError: Unsupported configuration. Check isConfigSupported() prior to calling configure().",
+    "format": [],
+    "pictures off when read at once": "",
+    "and a little later": "",
+    "farthest off, of the picture": "-Infinity",
+    "some": []
+   },
+   "prefer-hardware from 0": {
+    "pictures": 79,
+    "of": 79,
+    "ms": 11102,
+    "err": "",
+    "format": [
+     "RGBA"
+    ],
+    "pictures off when read at once": "0: 43, 1: 14, 2: 6, 3: 5, 4: 4, 5: 4, 6: 3",
+    "and a little later": "0: 1, 2: 3, 3: 15, 4: 7, 5: 4, 6: 3, 7: 5, 8: 1, 9: 1",
+    "farthest off, of the picture": "0.024",
+    "some": [
+     [
+      2.533333,
+      [
+       0.387,
+       0.737,
+       179
+      ],
+      [
+       0.364,
+       0.731,
+       183
+      ],
+      "RGBA"
+     ],
+     [
+      2.566667,
+      [
+       0.375,
+       0.734,
+       183
+      ],
+      null,
+      "RGBA"
+     ],
+     [
+      2.6,
+      [
+       0.364,
+       0.731,
+       183
+      ],
+      [
+       0.364,
+       0.731,
+       183
+      ],
+      "RGBA"
+     ]
+    ]
+   },
+   "prefer-hardware from 60": {
+    "pictures": 19,
+    "of": "a part",
+    "ms": 3461,
+    "err": "",
+    "format": [
+     "RGBA"
+    ],
+    "pictures off when read at once": "0: 19",
+    "and a little later": "0: 1, 1: 1, 2: 1, 4: 1, 5: 1, 7: 1, 8: 1",
+    "farthest off, of the picture": "0.015",
+    "some": [
+     [
+      2.533333,
+      [
+       0.387,
+       0.737,
+       179
+      ],
+      [
+       0.364,
+       0.731,
+       183
+      ],
+      "RGBA"
+     ],
+     [
+      2.566667,
+      [
+       0.375,
+       0.734,
+       183
+      ],
+      [
+       0.364,
+       0.731,
+       183
+      ],
+      "RGBA"
+     ],
+     [
+      2.6,
+      [
+       0.364,
+       0.731,
+       183
+      ],
+      null,
+      "RGBA"
+     ]
+    ]
+   }
+  },
+  "state": "FAIL",
+  "console": [],
+  "seconds": 48.73
+ },
+ {
+  "id": "99-phone/what",
+  "device": "android-1-small-low-end-time",
+  "checks": [],
+  "measures": {
+   "phone": {
+    "w": 360,
+    "h": 560,
+    "dpr": 2,
+    "ua": "Mozilla/5.0 (Linux; Android 13; sdk_gphone64_x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/109.0.0.0 Mobile Safari/537.36",
+    "hc": 2,
+    "mem": 2,
+    "touch": true,
+    "cpu": 1,
+    "cores": 0,
+    "phone": true
+   },
+   "boot ms": 3333,
+   "can": {
+    "VideoDecoder": true,
+    "VideoEncoder": true,
+    "AudioDecoder": true,
+    "AudioEncoder": true,
+    "ImageDecoder": true,
+    "OffscreenCanvas": true,
+    "showSaveFilePicker": false,
+    "SharedArrayBuffer": false,
+    "Translator": false,
+    "secure": true,
+    "webgpu": false,
+    "h264 in": true,
+    "h264 out": false,
+    "hevc in": true,
+    "hevc out": false,
+    "vp9 in": true,
+    "vp9 out": true,
+    "av1 in": true,
+    "av1 out": false,
+    "writable": true,
+    "quotaMB": 5614
+   }
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 12.171
+ }
+]
