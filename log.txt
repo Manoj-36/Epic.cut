@@ -1,0 +1,109 @@
+pass 50-time/speeds (high, 3.3s)
+     device: {"tier":"low","draw":26.6,"decode":360}
+pass 50-time/curves (high, 6.8s)
+     device: {"tier":"low","draw":28.9,"decode":170}
+pass 50-time/reverse (high, 1.6s)
+     device: {"tier":"low","draw":24.8,"decode":558}
+pass 50-time/firstReversedFrame (high, 0.8s)
+     device: {"tier":"high","draw":0,"decode":395}
+pass 50-time/splitReversed (high, 1.1s)
+     device: {"tier":"low","draw":26.4,"decode":533}
+pass 50-time/freeze (high, 0.9s)
+     device: {"tier":"mid","draw":0,"decode":120}
+pass 50-time/tinyClips (high, 1.4s)
+     device: {"tier":"high","draw":0,"decode":190}
+pass 50-time/sameFileThreeTimes (high, 0.8s)
+     device: {"tier":"low","draw":0,"decode":38}
+pass 50-time/sequential (high, 2.2s)
+     device: {"tier":"low","draw":28.4,"decode":221}
+pass 50-time/oddRates (high, 2.4s)
+     {"fps1.mp4":179,"fps120.mp4":196,"vfr.mp4":149,"offset.mp4":134,"longgop.mp4":751}
+     device: {"tier":"low","draw":27,"decode":187}
+pass 50-time/keyframes (high, 0.8s)
+pass 70-play/oneClipHd (high, 6.1s)
+     {"1080p":{"startMs":129,"fps":28.7,"medianGap":33,"p95Gap":59,"worstGap":61,"over50ms":8,"undecoded":8,"scale":0.78,"soundGaps":0,"soundLate":0,"longTasks":0,"longestTask":0,"load":0}}
+     device: {"tier":"low","draw":26.7,"decode":0}
+pass 70-play/typicalEdit (high, 6.9s)
+     {"typical":{"startMs":108,"fps":29,"medianGap":34,"p95Gap":47,"worstGap":50,"over50ms":1,"undecoded":6,"scale":0.92,"soundGaps":0,"soundLate":0,"longTasks":0,"longestTask":0,"load":0}}
+     device: {"tier":"low","draw":26.8,"decode":526}
+pass 70-play/tenOverlays (high, 5.3s)
+     {"tenOverlays":{"startMs":107,"fps":29.6,"medianGap":33,"p95Gap":43,"worstGap":85,"over50ms":1,"undecoded":6,"scale":0.65,"soundGaps":0,"soundLate":0,"longTasks":0,"longestTask":0,"load":0},"decodersAtOnce":12,"picturesHeld":97}
+     device: {"tier":"low","draw":26.9,"decode":35}
+pass 70-play/sixtyClips (high, 7.4s)
+     {"sixtyCuts":{"startMs":77,"fps":29.9,"medianGap":33,"p95Gap":35,"worstGap":48,"over50ms":0,"undecoded":0,"scale":1,"soundGaps":0,"soundLate":0,"longTasks":0,"longestTask":0,"load":0},"decodersAtOnce":2}
+     device: {"tier":"low","draw":26.6,"decode":590}
+pass 70-play/uhd (high, 4.2s)
+     {"4K":{"startMs":84,"fps":15,"medianGap":56,"p95Gap":202,"worstGap":203,"over50ms":31,"undecoded":58,"scale":0.4,"soundGaps":0,"soundLate":0,"longTasks":0,"longestTask":0,"load":0},"picturesHeld":7,"MBinPictures":83}
+     device: {"tier":"low","draw":26.5,"decode":0}
+pass 70-play/fps120 (high, 4.4s)
+     {"120fps":{"startMs":117,"fps":30.1,"medianGap":33,"p95Gap":35,"worstGap":52,"over50ms":1,"undecoded":0,"scale":1,"soundGaps":0,"soundLate":0,"longTasks":0,"longestTask":0,"load":0}}
+     device: {"tier":"low","draw":27.4,"decode":0}
+pass 70-play/reversedAndFast (high, 6.0s)
+     {"reverse then 3x":{"startMs":113,"fps":26.6,"medianGap":34,"p95Gap":66,"worstGap":119,"over50ms":15,"undecoded":29,"scale":0.67,"soundGaps":0,"soundLate":0,"longTasks":0,"longestTask":0,"load":0}}
+     device: {"tier":"low","draw":26.8,"decode":276}
+pass 70-play/cutoutPlaying (high, 5.9s)
+     {"cutout":{"startMs":85,"fps":19.4,"medianGap":50,"p95Gap":56,"worstGap":112,"over50ms":29,"undecoded":76,"scale":0.4,"soundGaps":0,"soundLate":0,"longTasks":1,"longestTask":51,"load":0}}
+     device: {"tier":"low","draw":26.6,"decode":0}
+pass 70-play/editWhilePlaying (high, 3.9s)
+     {"editing":{"startMs":109,"fps":30,"medianGap":33,"p95Gap":36,"worstGap":38,"over50ms":0,"undecoded":0,"scale":1,"soundGaps":0,"soundLate":0,"longTasks":0,"longestTask":0,"load":0}}
+     device: {"tier":"low","draw":26.3,"decode":0}
+pass 70-play/seekWhilePlaying (high, 2.5s)
+     {"msToCarryOn":[113,99,99,99,99,99]}
+     device: {"tier":"high","draw":0,"decode":203}
+pass 70-play/playPauseHammer (high, 2.3s)
+     device: {"tier":"low","draw":27.3,"decode":0}
+    ✗ longgop.mp4: settles within half a second: {"ms":2094,"settleMs":586,"picturesPerSecond":21,"worstWait":263}
+FAIL 70-play/scrub (high, 13.3s)
+     {"hd.mp4":{"jumpMedian":290,"jumpWorst":343,"ms":1887,"settleMs":291,"picturesPerSecond":19.1,"worstWait":127},"longgop.mp4":{"jumpMedian":554,"jumpWorst":1072,"ms":2094,"settleMs":586,"picturesPerSecond":21,"worstWait":263}}
+     device: {"tier":"low","draw":26.6,"decode":145}
+pass 80-export/mp4 (high, 1.8s)
+     {"speed":{"seconds":0.7,"framesPerSecond":215,"codec":"avc","audio":"aac","kB":531}}
+     device: {"tier":"low","draw":27.7,"decode":0}
+pass 80-export/toDisk (high, 1.3s)
+     {"usedDisk":true}
+     device: {"tier":"low","draw":27.9,"decode":0}
+pass 80-export/webm (high, 1.5s)
+     {"webm: sound minus picture, s":[0,0,0]}
+     device: {"tier":"low","draw":27.5,"decode":0}
+pass 80-export/wav (high, 1.1s)
+     device: {"tier":"low","draw":27.4,"decode":0}
+pass 80-export/syncA (high, 2.6s)
+     {"plain: sound minus picture, s":[0,0,0,0,0,0,0],"trimmed: sound minus picture, s":[-0.017,-0.017,-0.017,-0.017,-0.017]}
+     device: {"tier":"low","draw":28.4,"decode":0}
+pass 80-export/syncB (high, 2.4s)
+     {"2x: sound minus picture, s":[0.017,0.009,0.018,0.011,0.015,0.013,0.013],"half: sound minus picture, s":[-0.007,-0.005]}
+     device: {"tier":"low","draw":27.9,"decode":0}
+pass 80-export/syncCurve (high, 1.9s)
+     {"curve: sound minus picture, s":[0.001,-0.005,-0.009,-0.018,0,0.001,-0.003]}
+     device: {"tier":"low","draw":27.1,"decode":0}
+pass 80-export/syncBackwards (high, 1.6s)
+     device: {"tier":"low","draw":26.9,"decode":166}
+pass 80-export/syncAcrossCuts (high, 1.5s)
+     {"five cuts: sound minus picture, s":[0,0,-0.001,-0.001,0]}
+     device: {"tier":"low","draw":27.6,"decode":112}
+pass 80-export/lateTracks (high, 2.0s)
+     device: {"tier":"low","draw":34,"decode":0}
+pass 80-export/higherFrameRate (high, 1.4s)
+     device: {"tier":"low","draw":27.9,"decode":0}
+pass 80-export/range (high, 1.3s)
+     device: {"tier":"low","draw":27.7,"decode":0}
+pass 80-export/portraitWithEverything (high, 6.6s)
+     {"speed":{"framesPerSecond":14.9}}
+     device: {"tier":"low","draw":27.1,"decode":0}
+pass 80-export/rightAfterImport (high, 2.2s)
+     device: {"tier":"low","draw":27.4,"decode":0}
+pass 80-export/longFileKeepsSound (high, 5.3s)
+     device: {"tier":"low","draw":27.1,"decode":0}
+pass 80-export/cancelMid (high, 2.9s)
+     {"cancelMs":45}
+     device: {"tier":"low","draw":27.2,"decode":0}
+pass 80-export/cancelEarly (high, 0.9s)
+pass 80-export/workerDies (high, 1.9s)
+     device: {"tier":"low","draw":26.3,"decode":0}
+pass 80-export/twiceInARow (high, 1.4s)
+     device: {"tier":"low","draw":26.8,"decode":0}
+skip 81-export-sheet/stopsReachTheFile (high, 0.6s) b_gravel.mp4 is not among the clips here
+pass 81-export-sheet/startsAtOnce (high, 0.6s)
+skip 81-export-sheet/onlyWhatTheDeviceCan (high, 0.6s) b_gravel.mp4 is not among the clips here
+
+42 passed, 1 failed, 2 skipped on high
