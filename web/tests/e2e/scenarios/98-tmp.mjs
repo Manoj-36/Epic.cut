@@ -1,3 +1,0 @@
-import { imp, load, project, put } from '../build.mjs'; import { exportTo } from '../lib.mjs';
-export default { async g(t) { const [v] = await imp(t, 'code.mp4'); const go = async (n, p, h, o = {}) => { const t0 = Date.now(); const r = await exportTo(t, p, { height: h, fps: 30, format: 'mp4', codec: 'avc', quality: 0.6, ...o }, 'x.mp4'); console.log(t.errors.join('|').slice(0,300), n, h, ((Date.now() - t0) / 1000).toFixed(1), JSON.stringify(Object.fromEntries(Object.entries(r).filter(([k, v]) => k !== 'file' && JSON.stringify(v ?? '').length < 200)))); };
-  for (const [s, h] of [[2, 640]]) { const p = project([v], 1080, 1920); put(p, v, { fit: 'cover', span: s }); await go(`${s}s`, p, h); } } };
