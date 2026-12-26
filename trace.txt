@@ -1,0 +1,10 @@
+9.4 eval 2304 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+11.9 eval 6369 ms slow "((x) => T.imp(...x))(...[[\"code.mp4\",\"figure.mp4\",\"pic.jpg\",\"beat.wav\"]])"
+40.3 eval 2199 ms slow "((q) => T.load(q))(...[{\"v\":1,\"id\":\"pmy4wmh8t0hmc3\",\"name\":\"Test\",\"created\":1798318870733,\"modified\":1798318870733,\"width\":1080,\"hei
+89.1 eval 90 ms FAILED no tool Audio
+Error: no tool Audio
+    at <anonymous>:1:154
+    at <anonymous>:1:252
+    at <anonymous>:1:410 "((n) => { const b = [...document.querySelectorAll('.dock-row button')].find((x) => x.innerText.trim() === n); if (!b) throw new Error(`no tool ${n}`)
+466.8 fingers 2051 ms slow [{"pts":[[44.00000190734863,629.7000122070312]],"wait":50},{}]
+498.9 eval 2876 ms slow "(async () => { const d = await T.pixels(1, 60, 100); let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 60) n++; retur
