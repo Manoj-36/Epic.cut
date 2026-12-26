@@ -79,6 +79,8 @@ export const readManifest = (raw: unknown): Manifest => {
 };
 
 export interface Reach { webgpu: boolean; memoryMB: number }
+/** What captions may use, in MB. The large kinds are for computers only: a phone with much memory still gives one page little of it. */
+export const roomFor = (d: { apple: boolean; phone: boolean; gb: number }) => (d.apple ? 1000 : d.gb <= 2 ? 500 : d.phone || d.gb <= 4 ? 1200 : 4000);
 export type Choice = { model: SpeechModel; why?: undefined } | { model: null; why: 'none' | 'webgpu' | 'memory' };
 /** The best measured model for a language that this device can run. A model without a score comes last. */
 export const pick = (m: Manifest, lang: string, dev: Reach): Choice => {
