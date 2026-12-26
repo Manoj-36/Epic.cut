@@ -1,0 +1,1064 @@
+[
+ {
+  "id": "32-cutline/drawn",
+  "device": "high",
+  "checks": [
+   {
+    "name": "finer than its cells of 9 pixels",
+    "ok": true,
+    "detail": [
+     [
+      0.01,
+      98,
+      0.62,
+      99
+     ],
+     [
+      0.41,
+      98.3,
+      0.51,
+      99
+     ],
+     [
+      0.68,
+      97.4,
+      0.73,
+      99
+     ]
+    ]
+   },
+   {
+    "name": "narrower and wider do what they say",
+    "ok": true,
+    "detail": [
+     14085,
+     19567,
+     26314
+    ]
+   },
+   {
+    "name": "the export looks like the preview",
+    "ok": true,
+    "detail": 0.000003264133698916308
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "time, overlap %, edge error px, arms %": [
+    [
+     0.01,
+     98,
+     0.62,
+     99
+    ],
+    [
+     0.41,
+     98.3,
+     0.51,
+     99
+    ],
+    [
+     0.68,
+     97.4,
+     0.73,
+     99
+    ]
+   ],
+   "size when narrower, as it is, wider": [
+    14085,
+    19567,
+    26314
+   ],
+   "pixels that differ in the export, %": 0.0003264133698916308
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.2,
+   "decode": 55
+  },
+  "console": [],
+  "seconds": 11.264
+ },
+ {
+  "id": "32-cutline/plays",
+  "device": "high",
+  "checks": [
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "without": {
+    "fps": 30,
+    "worstGap": 35,
+    "soundLate": 0
+   },
+   "with": {
+    "fps": 30,
+    "worstGap": 36,
+    "soundLate": 0
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 11.419
+ },
+ {
+  "id": "32-cutline/figure",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the figure and nothing else, all the way",
+    "ok": true,
+    "detail": [
+     [
+      0.01,
+      98.5,
+      0.48,
+      99
+     ],
+     [
+      0.21,
+      98.9,
+      0.34,
+      99
+     ],
+     [
+      0.36,
+      97.7,
+      0.67,
+      95
+     ],
+     [
+      0.51,
+      98.7,
+      0.37,
+      99
+     ],
+     [
+      0.66,
+      95.1,
+      1.43,
+      91
+     ],
+     [
+      0.81,
+      95.2,
+      1.4,
+      92
+     ],
+     [
+      0.96,
+      98.1,
+      0.53,
+      98
+     ],
+     [
+      1.11,
+      96.9,
+      0.84,
+      96
+     ],
+     [
+      1.26,
+      97.3,
+      0.73,
+      96
+     ],
+     [
+      1.38,
+      97.3,
+      0.7,
+      97
+     ]
+    ]
+   },
+   {
+    "name": "small on disk",
+    "ok": true,
+    "detail": 27005
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": [
+     [],
+     []
+    ]
+   },
+   {
+    "name": "it exports",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {
+   "ms for the first look, for one more point": [
+    4341,
+    156
+   ],
+   "cut": {
+    "type": "cut",
+    "id": 3,
+    "matte": 37807,
+    "ms": 430.23707734162457,
+    "gone": 0,
+    "looked": 10,
+    "weak": [],
+    "ran": {
+     "model": "EdgeTAM",
+     "size": 768,
+     "on": "wasm"
+    },
+    "all": 19278,
+    "run": 18450
+   },
+   "time, overlap %, edge error px, arms %": [
+    [
+     0.01,
+     98.5,
+     0.48,
+     99
+    ],
+    [
+     0.21,
+     98.9,
+     0.34,
+     99
+    ],
+    [
+     0.36,
+     97.7,
+     0.67,
+     95
+    ],
+    [
+     0.51,
+     98.7,
+     0.37,
+     99
+    ],
+    [
+     0.66,
+     95.1,
+     1.43,
+     91
+    ],
+    [
+     0.81,
+     95.2,
+     1.4,
+     92
+    ],
+    [
+     0.96,
+     98.1,
+     0.53,
+     98
+    ],
+    [
+     1.11,
+     96.9,
+     0.84,
+     96
+    ],
+    [
+     1.26,
+     97.3,
+     0.73,
+     96
+    ],
+    [
+     1.38,
+     97.3,
+     0.7,
+     97
+    ]
+   ],
+   "mean overlap, edge error": [
+    97.37,
+    0.75
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.1,
+   "decode": 47
+  },
+  "console": [],
+  "seconds": 44.291
+ },
+ {
+  "id": "32-cutline/corrects",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the head was there",
+    "ok": true,
+    "detail": [
+     [
+      0.05,
+      255,
+      255
+     ],
+     [
+      0.3,
+      255,
+      255
+     ],
+     [
+      0.4,
+      255,
+      255
+     ],
+     [
+      0.6,
+      255,
+      255
+     ]
+    ]
+   },
+   {
+    "name": "one point takes it away, the body stays",
+    "ok": true,
+    "detail": [
+     [
+      0.05,
+      0,
+      255
+     ],
+     [
+      0.3,
+      0,
+      255
+     ],
+     [
+      0.4,
+      0,
+      255
+     ],
+     [
+      0.6,
+      0,
+      255
+     ]
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "time, head, body: before, after": [
+    [
+     [
+      0.05,
+      255,
+      255
+     ],
+     [
+      0.3,
+      255,
+      255
+     ],
+     [
+      0.4,
+      255,
+      255
+     ],
+     [
+      0.6,
+      255,
+      255
+     ]
+    ],
+    [
+     [
+      0.05,
+      0,
+      255
+     ],
+     [
+      0.3,
+      0,
+      255
+     ],
+     [
+      0.4,
+      0,
+      255
+     ],
+     [
+      0.6,
+      0,
+      255
+     ]
+    ]
+   ],
+   "ms": [
+    17107,
+    1345,
+    17970,
+    [],
+    []
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.9,
+   "decode": 48
+  },
+  "console": [],
+  "seconds": 41.912
+ },
+ {
+  "id": "36-worn/body1",
+  "device": "high",
+  "checks": [
+   {
+    "name": "sits on the outline: 6",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "apart from the closest: 6",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "sits on the outline": "nightfigure 93.4, smoulder 96.0, colourechoes 99.8, copyring 100.0, copyfan 100.0, aura 100.0",
+   "apart from the closest": "nightfigure 17.0, smoulder 24.3, copyfan 32.7, colourechoes 46.8, copyring 47.1, aura 90.6"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.8,
+   "decode": 68
+  },
+  "console": [],
+  "seconds": 17.267
+ },
+ {
+  "id": "36-worn/body2",
+  "device": "high",
+  "checks": [
+   {
+    "name": "sits on the outline: 6",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "apart from the closest: 6",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "sits on the outline": "bodyscan 92.1, dotbody 94.5, strobecopies 100.0, vanishing 100.0, sidebyside 100.0, chalkline 100.0",
+   "apart from the closest": "bodyscan 21.5, vanishing 23.7, sidebyside 34.5, strobecopies 66.6, chalkline 71.1, dotbody 82.6"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.6,
+   "decode": 73
+  },
+  "console": [],
+  "seconds": 18.318
+ },
+ {
+  "id": "36-worn/body3",
+  "device": "high",
+  "checks": [
+   {
+    "name": "sits on the outline: 6",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "apart from the closest: 6",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "sits on the outline": "greyworld 97.6, paperfigure 99.0, leftbehind 100.0, crowd 100.0, mirrortwin 100.0, livewire 100.0",
+   "apart from the closest": "greyworld 12.6, mirrortwin 27.8, livewire 33.8, paperfigure 55.6, leftbehind 63.5, crowd 64.4"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.9,
+   "decode": 73
+  },
+  "console": [],
+  "seconds": 16.148
+ },
+ {
+  "id": "36-worn/face",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it is on",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "within 5% of the face at 95% of the moments",
+    "ok": true,
+    "detail": 0.0316793918163416
+   },
+   {
+    "name": "apart from the closest: 10",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the next one needs no new look",
+    "ok": true,
+    "detail": 18
+   },
+   {
+    "name": "one undo takes effect and places away",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms to find the face in 5 s": 4211,
+   "letters it adds to the project": 6511,
+   "eyes off, share of the face, typical / 95% / worst": [
+    "2.3%",
+    "3.2%",
+    "4.1%"
+   ],
+   "apart from the closest": "eyestars 8.5, facefocus 15.7, eyefire 15.9, eyeglow 29.2, eyetrails 39.5, bigeyes 45.7"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.8,
+   "decode": 53
+  },
+  "console": [],
+  "seconds": 21.571
+ },
+ {
+  "id": "36-worn/hands",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it is on",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "on the hand",
+    "ok": true,
+    "detail": [
+     0.044370333272956995,
+     0.00782494482713915
+    ]
+   },
+   {
+    "name": "apart from the closest: 2",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms to find the hands": 21581,
+   "distance to the middle of the drawn hand, typical / 95%": [
+    "3.7%",
+    "4.4%"
+   ],
+   "trembling about that": "0.8%",
+   "apart from the closest": "handsparks 10.8, handlight 60.5"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.2,
+   "decode": 47
+  },
+  "console": [],
+  "seconds": 26.964
+ },
+ {
+  "id": "36-worn/flow",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "b_grass.mp4 is not among the clips here",
+  "tier": null,
+  "console": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "seconds": 1.97
+ },
+ {
+  "id": "36-worn/jump",
+  "device": "high",
+  "checks": [
+   {
+    "name": "jumped to against played up to: 4",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "jumped to against played up to": "strobecopies 0.0, leftbehind 0.0, colourechoes 0.0, livewire 0.0"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.2,
+   "decode": 85
+  },
+  "console": [],
+  "seconds": 21.799
+ },
+ {
+  "id": "36-worn/copies",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the copies show the person",
+    "ok": true,
+    "detail": [
+     6902,
+     6906
+    ]
+   },
+   {
+    "name": "as fine as when drawn at once",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "share of the copies that shows the person": "99.9% of 6906 points",
+   "after a small drawing, off by": "{\"strobecopies\":0,\"leftbehind\":0.0780368381076389}"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.2,
+   "decode": 73
+  },
+  "console": [],
+  "seconds": 8.999
+ },
+ {
+  "id": "36-worn/drawn1",
+  "device": "high",
+  "checks": [
+   {
+    "name": "sits right, per cent: 8",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "apart from the closest: 8",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "jumped to against played up to: 8",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "sits right, per cent": "crayonline 93.7, pulselines 100.0, spraywall 100.0, negaworld 100.0, dashtrail 100.0, pixelshades 100.0",
+   "apart from the closest": "crayonline 34.0, fireworks 39.7, negaworld 41.6, spraywall 45.3, dashtrail 53.6, pulselines 55.6",
+   "jumped to against played up to": "crayonline 0.0, pulselines 0.0, spraywall 0.0, negaworld 0.0, dashtrail 0.0, pixelshades 0.0"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.2,
+   "decode": 66
+  },
+  "console": [],
+  "seconds": 25.653
+ },
+ {
+  "id": "36-worn/drawn2",
+  "device": "high",
+  "checks": [
+   {
+    "name": "sits right, per cent: 7",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "apart from the closest: 7",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "jumped to against played up to: 7",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "sits right, per cent": "runlight 99.9, paperstars 100.0, dotline 100.0, doodles 100.0, stormeyes 100.0, partymask 100.0",
+   "apart from the closest": "goldrain 19.0, dotline 35.6, stormeyes 44.6, doodles 58.9, runlight 60.8, partymask 73.3",
+   "jumped to against played up to": "dotline 0.0, runlight 0.0, doodles 0.0, paperstars 0.0, stormeyes 0.0, partymask 0.0"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.3,
+   "decode": 76
+  },
+  "console": [],
+  "seconds": 22.671
+ },
+ {
+  "id": "36-worn/drawn3",
+  "device": "high",
+  "checks": [
+   {
+    "name": "sits right, per cent: 7",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "apart from the closest: 7",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "jumped to against played up to: 7",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "sits right, per cent": "stickeredge 100.0, heartback 100.0, scribbled 100.0, lightwings 100.0, handorbs 100.0, catdoodle 100.0",
+   "apart from the closest": "catdoodle 12.0, handorbs 38.0, countdown 42.4, stickeredge 45.5, lightwings 49.6, scribbled 62.0",
+   "jumped to against played up to": "stickeredge 0.0, heartback 0.0, scribbled 0.0, lightwings 0.0, handorbs 0.0, catdoodle 0.0"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.7,
+   "decode": 71
+  },
+  "console": [],
+  "seconds": 22.457
+ },
+ {
+  "id": "36-worn/drawnFile1",
+  "device": "high",
+  "checks": [
+   {
+    "name": "11 are the same in the file",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "file against preview, worst": "scribbled 4.2, dashtrail 1.8, fireworks 1.6, paperstars 1.0"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.7,
+   "decode": 67
+  },
+  "console": [],
+  "seconds": 26.506
+ },
+ {
+  "id": "36-worn/drawnFile2",
+  "device": "high",
+  "checks": [
+   {
+    "name": "11 are the same in the file",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "file against preview, worst": "goldrain 1.1, heartback 1.1, doodles 1.0, lightwings 1.0"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.1,
+   "decode": 69
+  },
+  "console": [],
+  "seconds": 22.465
+ },
+ {
+  "id": "36-worn/export1",
+  "device": "high",
+  "checks": [
+   {
+    "name": "6 are the same in the file",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "file against preview, worst": "colourechoes 1.3, copyring 0.8, smoulder 0.8, copyfan 0.8"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.8,
+   "decode": 87
+  },
+  "console": [],
+  "seconds": 22.566
+ },
+ {
+  "id": "36-worn/export2",
+  "device": "high",
+  "checks": [
+   {
+    "name": "6 are the same in the file",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "file against preview, worst": "dotbody 1.1, bodyscan 0.8, sidebyside 0.7, vanishing 0.6"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.5,
+   "decode": 94
+  },
+  "console": [],
+  "seconds": 20.803
+ },
+ {
+  "id": "36-worn/export3",
+  "device": "high",
+  "checks": [
+   {
+    "name": "6 are the same in the file",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "file against preview, worst": "paperfigure 3.6, greyworld 2.0, crowd 0.8, livewire 0.7"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.2,
+   "decode": 94
+  },
+  "console": [],
+  "seconds": 22.744
+ },
+ {
+  "id": "36-worn/exportFace",
+  "device": "high",
+  "checks": [
+   {
+    "name": "10 are the same in the file",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "file against preview, worst": "bigeyes 1.9, eyefire 1.7, eyestars 1.6, eyedive 1.6"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.6,
+   "decode": 53
+  },
+  "console": [],
+  "seconds": 14.333
+ }
+]
