@@ -5,6 +5,7 @@
 import cpuFile from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url';
 import { Media } from '../../engine/media.ts';
 import type { Found, Person, Spot } from '../../core/follow.ts';
+import { makeRoom } from '../room.ts';
 import type { Ort } from '../speech/graphs.ts';
 import { NoNetwork, NoRoom, Shelf } from '../speech/shelf.ts';
 import { type Body, BodyTracker } from './lib/body-track.js';
@@ -46,7 +47,7 @@ let runtime: Promise<Ort> | null = null;
 const engine = () => (runtime ??= (async () => {
   // The same file as the captions use, kept in the same place.
   const bytes = await new Shelf(base).file(cpuFile, () => {}), ort = (await import('onnxruntime-web/wasm')) as unknown as Ort;
-  ort.env.logLevel = 'error'; ort.env.wasm.wasmBinary = bytes.buffer as ArrayBuffer;
+  makeRoom(); ort.env.logLevel = 'error'; ort.env.wasm.wasmBinary = bytes.buffer as ArrayBuffer;
   ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.max(1, Math.min(2, (navigator.hardwareConcurrency || 2) - 1)) : 1; // more than two brought nothing
   return ort;
 })().catch((e) => { runtime = null; throw e; }));
