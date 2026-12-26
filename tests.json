@@ -1,0 +1,662 @@
+[
+ {
+  "id": "09-canvas/intoAFrame",
+  "device": "high",
+  "checks": [
+   {
+    "name": "at least one way works",
+    "ok": true,
+    "detail": {
+     "webgl canvas": "255,0,0,255",
+     "webgl canvas, flushed": "255,0,0,255",
+     "flat canvas": "255,0,0,255",
+     "webgl canvas, handed over as a picture": "OperationError: Failed to construct 'VideoFrame': Failed to create video frame",
+     "webgl canvas drawn on a flat one": "255,0,0,255",
+     "read back": "255,0,0,255",
+     "webgl canvas, made a picture": "255,0,0,255",
+     "can": {
+      "avc1.640028": true,
+      "avc1.42001f": true,
+      "hvc1.1.6.L93.B0": false,
+      "vp09.00.31.08": true
+     },
+     "chip": "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+   }
+  ],
+  "measures": {
+   "ways": {
+    "webgl canvas": "255,0,0,255",
+    "webgl canvas, flushed": "255,0,0,255",
+    "flat canvas": "255,0,0,255",
+    "webgl canvas, handed over as a picture": "OperationError: Failed to construct 'VideoFrame': Failed to create video frame",
+    "webgl canvas drawn on a flat one": "255,0,0,255",
+    "read back": "255,0,0,255",
+    "webgl canvas, made a picture": "255,0,0,255",
+    "can": {
+     "avc1.640028": true,
+     "avc1.42001f": true,
+     "hvc1.1.6.L93.B0": false,
+     "vp09.00.31.08": true
+    },
+    "chip": "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+   }
+  },
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 2.712
+ },
+ {
+  "id": "09-canvas/smallCopies",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the cut on gravel is found",
+    "ok": true,
+    "detail": [
+     2.5
+    ]
+   }
+  ],
+  "measures": {
+   "spread of the small copy": {
+    "a canvas, low": 36.7,
+    "a canvas, medium": 6.5,
+    "a canvas, high": 6.5,
+    "a canvas, low, read often": 36.7,
+    "a canvas, medium, read often": 8.3,
+    "a canvas, high, read often": 8.3,
+    "a picture, low": 36.7,
+    "a picture, medium": 6.5,
+    "a picture, high": 6.5,
+    "a picture, low, read often": 36.7,
+    "a picture, medium, read often": 8.3,
+    "a picture, high, read often": 8.3,
+    "a drawn video picture, low": 36.7,
+    "a drawn video picture, medium": 6.5,
+    "a drawn video picture, high": 6.5,
+    "a drawn video picture, low, read often": 36.7,
+    "a drawn video picture, medium, read often": 8.3,
+    "a drawn video picture, high, read often": 8.3,
+    "a video picture, low": 36.7,
+    "a video picture, medium": 6.5,
+    "a video picture, high": 6.5,
+    "a video picture, low, read often": 36.8,
+    "a video picture, medium, read often": 8.3,
+    "a video picture, high, read often": 8.3
+   },
+   "takes ordinary memory for that": false
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.558
+ },
+ {
+  "id": "28-follow/object",
+  "device": "high",
+  "checks": [
+   {
+    "name": "Stop ends it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the star stays on the car",
+    "ok": true,
+    "detail": {
+     "typical": 2.3,
+     "worst": 4.8,
+     "on": [
+      256,
+      261
+     ]
+    }
+   },
+   {
+    "name": "hidden after the cut, where it was not marked",
+    "ok": true,
+    "detail": [
+     {
+      "t": 0,
+      "v": 1,
+      "e": "hold"
+     },
+     {
+      "t": 2.5,
+      "v": 0,
+      "e": "hold"
+     }
+    ]
+   },
+   {
+    "name": "keys before stay",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and it still stays on",
+    "ok": true,
+    "detail": {
+     "typical": 1.6,
+     "worst": 4.8,
+     "on": [
+      257,
+      261
+     ]
+    }
+   },
+   {
+    "name": "seen in both parts",
+    "ok": true,
+    "detail": [
+     {
+      "typical": 1.4,
+      "worst": 9.5,
+      "on": [
+       257,
+       259
+      ]
+     },
+     [
+      {
+       "t": 0,
+       "v": 1,
+       "e": "hold"
+      },
+      {
+       "t": 3.96667,
+       "v": 0,
+       "e": "hold"
+      }
+     ]
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "cuts in it": [
+    2.5
+   ],
+   "star on the car": {
+    "typical": 2.3,
+    "worst": 4.8,
+    "on": [
+     256,
+     261
+    ],
+    "keys": 17
+   },
+   "told": [
+    "cut-out: its files are here"
+   ],
+   "after following again from 2 s": {
+    "typical": 1.6,
+    "worst": 4.8,
+    "on": [
+     257,
+     261
+    ]
+   },
+   "after the cut": {
+    "typical": 1.4,
+    "worst": 9.5,
+    "on": [
+     257,
+     259
+    ]
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.7,
+   "decode": 61
+  },
+  "console": [],
+  "seconds": 16.741
+ },
+ {
+  "id": "28-follow/hands",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it tells that the hand was away",
+    "ok": true,
+    "detail": "Add files Samples 00:06 track-hands"
+   },
+   {
+    "name": "the star stays on the hand while the hands cross",
+    "ok": true,
+    "detail": {
+     "typical": 0.9,
+     "worst": 2.9,
+     "on": [
+      242,
+      213
+     ]
+    }
+   },
+   {
+    "name": "and is on it again after it was away",
+    "ok": true,
+    "detail": {
+     "typical": 0.3,
+     "worst": 0.9,
+     "on": [
+      242,
+      212
+     ]
+    }
+   },
+   {
+    "name": "hidden while the hand is away",
+    "ok": true,
+    "detail": [
+     {
+      "t": 0,
+      "v": 1,
+      "e": "hold"
+     },
+     {
+      "t": 4.16667,
+      "v": 0,
+      "e": "hold"
+     },
+     {
+      "t": 5.06667,
+      "v": 1,
+      "e": "hold"
+     }
+    ]
+   },
+   {
+    "name": "it stays on the fingertip",
+    "ok": true,
+    "detail": [
+     {
+      "typical": 1,
+      "worst": 3.2,
+      "on": [
+       180,
+       112
+      ]
+     },
+     [
+      176,
+      112
+     ]
+    ]
+   },
+   {
+    "name": "the other hand needs no new run",
+    "ok": true,
+    "detail": {
+     "typical": 0.9,
+     "worst": 2.2,
+     "on": [
+      270,
+      215
+     ]
+    }
+   },
+   {
+    "name": "a blur follows it too",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "nothing went out",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "star on the left hand, and when it is back": {
+    "d": {
+     "typical": 0.9,
+     "worst": 2.9,
+     "on": [
+      242,
+      213
+     ]
+    },
+    "e": {
+     "typical": 0.3,
+     "worst": 0.9,
+     "on": [
+      242,
+      212
+     ]
+    },
+    "keys": 39
+   },
+   "seen and not seen": [
+    [
+     0,
+     1
+    ],
+    [
+     4.17,
+     0
+    ],
+    [
+     5.07,
+     1
+    ]
+   ],
+   "star on the first finger": {
+    "typical": 1,
+    "worst": 3.2,
+    "on": [
+     180,
+     112
+    ]
+   },
+   "the other hand": {
+    "typical": 0.9,
+    "worst": 2.2,
+    "on": [
+     270,
+     215
+    ]
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.7,
+   "decode": 29
+  },
+  "console": [],
+  "seconds": 29.449
+ },
+ {
+  "id": "29-cutout/object",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the kept part is shown on the car",
+    "ok": true,
+    "detail": [
+     [
+      0.5177777777777778,
+      0.7550104166666667,
+      0.005208333333333334
+     ],
+     0.017235040880375682,
+     0.24553857928440462
+    ]
+   },
+   {
+    "name": "the clip has an outline of its own",
+    "ok": true,
+    "detail": {
+     "c": {
+      "id": "cmy3tev5a8c5h9",
+      "kind": "video",
+      "start": 0,
+      "dur": 1.2,
+      "in": 1.9,
+      "span": 1.2,
+      "speed": 1,
+      "curve": null,
+      "reverse": false,
+      "still": false,
+      "keepPitch": true,
+      "volume": 1,
+      "fadeIn": 0,
+      "fadeOut": 0,
+      "muted": false,
+      "voice": "none",
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "rotation": 0,
+      "opacity": 1,
+      "flipH": false,
+      "flipV": false,
+      "fit": "cover",
+      "crop": {
+       "l": 0,
+       "t": 0,
+       "r": 0,
+       "b": 0
+      },
+      "adjust": {
+       "exposure": 0,
+       "contrast": 0,
+       "saturation": 0,
+       "temp": 0,
+       "tint": 0,
+       "highlights": 0,
+       "shadows": 0,
+       "fade": 0,
+       "vignette": 0,
+       "sharpen": 0,
+       "grain": 0
+      },
+      "filter": "",
+      "filterAmount": 1,
+      "effect": "",
+      "effectAmount": 0.6,
+      "blend": "normal",
+      "mask": {
+       "shape": "none",
+       "x": 0,
+       "y": 0,
+       "w": 0.6,
+       "h": 0.6,
+       "rotation": 0,
+       "feather": 0.05,
+       "invert": false
+      },
+      "chroma": {
+       "on": false,
+       "color": "#00ff00",
+       "similarity": 0.35,
+       "smooth": 0.1
+      },
+      "cutout": true,
+      "animIn": "",
+      "animInDur": 0.5,
+      "animOut": "",
+      "animOutDur": 0.5,
+      "animLoop": "",
+      "trans": null,
+      "kf": {},
+      "assetId": "amy3tev4322vuq",
+      "matte": "xmy3tgk8b3nenp",
+      "cutMarks": [
+       {
+        "t": 2.1999999999999997,
+        "taps": [
+         [
+          325.8245628238342,
+          923.5001416774611,
+          2
+         ],
+         [
+          420.04634876943004,
+          991.2003116904145,
+          3
+         ],
+         [
+          372.9,
+          957.7,
+          1
+         ]
+        ]
+       }
+      ]
+     },
+     "files": [
+      {
+       "id": "xmy3tgk8b3nenp",
+       "kind": "matte",
+       "name": "Cut-out of track-thing",
+       "size": 30999
+      }
+     ],
+     "pace": "{\"cut3\":1909.9}"
+    }
+   },
+   {
+    "name": "undo brings the ground back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the car stays and the ground goes, also before the tap and after the cut",
+    "ok": true,
+    "detail": [
+     [
+      0.03,
+      99,
+      41
+     ],
+     [
+      0.3,
+      96,
+      42
+     ],
+     [
+      0.5,
+      99,
+      39
+     ],
+     [
+      0.75,
+      100,
+      43
+     ],
+     [
+      1.1,
+      99,
+      41
+     ]
+    ]
+   },
+   {
+    "name": "it exports",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "nothing went out, no errors",
+    "ok": true,
+    "detail": [
+     [],
+     []
+    ]
+   }
+  ],
+  "measures": {
+   "ms to the first suggestion, tool included": 1089,
+   "ms to the outline": 3462,
+   "ms for a frame as well": 314,
+   "ms for 1.2 s of video": 68922,
+   "file": {
+    "bytes": 30999,
+    "pace": "{\"cut3\":1909.9}"
+   },
+   "red kept, else kept (% of the car)": [
+    [
+     0.03,
+     99,
+     41
+    ],
+    [
+     0.3,
+     96,
+     42
+    ],
+    [
+     0.5,
+     99,
+     39
+    ],
+    [
+     0.75,
+     100,
+     43
+    ],
+    [
+     1.1,
+     99,
+     41
+    ]
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.4,
+   "decode": 44
+  },
+  "console": [],
+  "seconds": 87.595
+ },
+ {
+  "id": "29-cutout/picture",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the person is kept without a tap",
+    "ok": true,
+    "detail": [
+     0.6328664839041112,
+     0.5907774747517791,
+     0.40741319444444446
+    ]
+   },
+   {
+    "name": "the face is solid",
+    "ok": true,
+    "detail": 1
+   },
+   {
+    "name": "the whole person stays, the wall, the flag and the rocket go",
+    "ok": true,
+    "detail": {
+     "lost": [],
+     "left": []
+    }
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "kept without a tap: middle and share": [
+    "0.63",
+    "0.59",
+    "0.41"
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "high",
+   "draw": 28.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 12.154
+ }
+]
