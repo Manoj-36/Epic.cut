@@ -1,0 +1,305 @@
+[
+ {
+  "id": "48-framing/steady",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the first second is no worse than the rest",
+    "ok": true,
+    "detail": [
+     [
+      1.95,
+      1.66,
+      1.65,
+      1.6,
+      1.66,
+      1.78,
+      1.62,
+      1.66
+     ],
+     [
+      1.95,
+      1.84,
+      1.89,
+      1.73,
+      1.77,
+      1.94,
+      1.74,
+      1.83
+     ]
+    ]
+   }
+  ],
+  "measures": {
+   "quality 1: off by, at pictures 2,8,15,31,45,61,75,88": [
+    [
+     1.95,
+     1.66,
+     1.65,
+     1.6,
+     1.66,
+     1.78,
+     1.62,
+     1.66
+    ],
+    "7203 kbit/s"
+   ],
+   "quality 0.6: off by, at pictures 2,8,15,31,45,61,75,88": [
+    [
+     1.95,
+     1.84,
+     1.89,
+     1.73,
+     1.77,
+     1.94,
+     1.74,
+     1.83
+    ],
+    "4973 kbit/s"
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 12.285
+ },
+ {
+  "id": "48-framing/sharp",
+  "device": "high",
+  "checks": [
+   {
+    "name": "track-face: sharp at 2.5 times",
+    "ok": true,
+    "detail": {
+     "limit": {
+      "sharp": 0.887,
+      "off": 3.6,
+      "halo": 0
+     },
+     "plain": {
+      "sharp": 0.759,
+      "off": 5.86,
+      "halo": 0
+     },
+     "tool": {
+      "sharp": 0.965,
+      "off": 5.48,
+      "halo": 0.05
+     }
+    }
+   },
+   {
+    "name": "track-face: nearer to the real picture than plain drawing, no halos",
+    "ok": true,
+    "detail": {
+     "limit": {
+      "sharp": 0.887,
+      "off": 3.6,
+      "halo": 0
+     },
+     "plain": {
+      "sharp": 0.759,
+      "off": 5.86,
+      "halo": 0
+     },
+     "tool": {
+      "sharp": 0.965,
+      "off": 5.48,
+      "halo": 0.05
+     }
+    }
+   },
+   {
+    "name": "the export shows the preview",
+    "ok": false,
+    "detail": [
+     {
+      "file": {
+       "sharp": 0.932,
+       "off": 5.33,
+       "halo": 0.05
+      },
+      "apart": {
+       "sharp": 0.962,
+       "off": 3.32,
+       "halo": 0.01
+      }
+     },
+     {
+      "sharp": 1.002,
+      "off": 1.75,
+      "halo": 0
+     }
+    ]
+   },
+   {
+    "name": "b_astro: sharp at 2.5 times",
+    "ok": true,
+    "detail": {
+     "limit": {
+      "sharp": 0.88,
+      "off": 2.75,
+      "halo": 0
+     },
+     "plain": {
+      "sharp": 0.749,
+      "off": 4.89,
+      "halo": 0
+     },
+     "tool": {
+      "sharp": 0.943,
+      "off": 4.42,
+      "halo": 0.12
+     }
+    }
+   },
+   {
+    "name": "b_astro: nearer to the real picture than plain drawing, no halos",
+    "ok": true,
+    "detail": {
+     "limit": {
+      "sharp": 0.88,
+      "off": 2.75,
+      "halo": 0
+     },
+     "plain": {
+      "sharp": 0.749,
+      "off": 4.89,
+      "halo": 0
+     },
+     "tool": {
+      "sharp": 0.943,
+      "off": 4.42,
+      "halo": 0.12
+     }
+    }
+   },
+   {
+    "name": "figure: sharp at 2.5 times",
+    "ok": true,
+    "detail": {
+     "limit": {
+      "sharp": 0.912,
+      "off": 3.08,
+      "halo": 0
+     },
+     "plain": {
+      "sharp": 0.808,
+      "off": 5.21,
+      "halo": 0
+     },
+     "tool": {
+      "sharp": 1.03,
+      "off": 5.06,
+      "halo": 0
+     }
+    }
+   },
+   {
+    "name": "figure: nearer to the real picture than plain drawing, no halos",
+    "ok": true,
+    "detail": {
+     "limit": {
+      "sharp": 0.912,
+      "off": 3.08,
+      "halo": 0
+     },
+     "plain": {
+      "sharp": 0.808,
+      "off": 5.21,
+      "halo": 0
+     },
+     "tool": {
+      "sharp": 1.03,
+      "off": 5.06,
+      "halo": 0
+     }
+    }
+   }
+  ],
+  "measures": {
+   "track-face": {
+    "limit": {
+     "sharp": 0.887,
+     "off": 3.6,
+     "halo": 0
+    },
+    "plain": {
+     "sharp": 0.759,
+     "off": 5.86,
+     "halo": 0
+    },
+    "tool": {
+     "sharp": 0.965,
+     "off": 5.48,
+     "halo": 0.05
+    }
+   },
+   "the export, and that of the footage itself": [
+    {
+     "file": {
+      "sharp": 0.932,
+      "off": 5.33,
+      "halo": 0.05
+     },
+     "apart": {
+      "sharp": 0.962,
+      "off": 3.32,
+      "halo": 0.01
+     }
+    },
+    {
+     "sharp": 1.002,
+     "off": 1.75,
+     "halo": 0
+    }
+   ],
+   "b_astro": {
+    "limit": {
+     "sharp": 0.88,
+     "off": 2.75,
+     "halo": 0
+    },
+    "plain": {
+     "sharp": 0.749,
+     "off": 4.89,
+     "halo": 0
+    },
+    "tool": {
+     "sharp": 0.943,
+     "off": 4.42,
+     "halo": 0.12
+    }
+   },
+   "figure": {
+    "limit": {
+     "sharp": 0.912,
+     "off": 3.08,
+     "halo": 0
+    },
+    "plain": {
+     "sharp": 0.808,
+     "off": 5.21,
+     "halo": 0
+    },
+    "tool": {
+     "sharp": 1.03,
+     "off": 5.06,
+     "halo": 0
+    }
+   }
+  },
+  "state": "FAIL",
+  "tier": {
+   "tier": "low",
+   "draw": 28.5,
+   "decode": 41
+  },
+  "console": [],
+  "seconds": 26.2
+ }
+]
