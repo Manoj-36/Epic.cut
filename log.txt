@@ -1,0 +1,52 @@
+pass 47-typed/background (high, 6.4s)
+     device: {"tier":"low","draw":44.2,"decode":0}
+pass 47-typed/backgroundQuick (high, 3.5s)
+     device: {"tier":"low","draw":43.5,"decode":0}
+pass 47-typed/opens (high, 3.8s)
+     device: {"tier":"low","draw":43.6,"decode":0}
+pass 47-typed/twentyA (high, 6.5s)
+     {"msEach":175}
+     device: {"tier":"low","draw":43.1,"decode":89}
+pass 47-typed/twentyB (high, 6.7s)
+     {"msEach":198}
+     device: {"tier":"low","draw":44.1,"decode":43}
+pass 47-typed/music (high, 5.3s)
+     device: {"tier":"low","draw":43.2,"decode":0}
+pass 47-typed/beat (high, 2.5s)
+     device: {"tier":"low","draw":43.8,"decode":0}
+pass 47-typed/asksFirst (high, 3.8s)
+     device: {"tier":"low","draw":43.7,"decode":0}
+pass 47-typed/captions (high, 5.9s)
+     device: {"tier":"low","draw":43.9,"decode":0}
+pass 47-typed/face (high, 7.3s)
+     device: {"tier":"low","draw":43.9,"decode":0}
+pass 47-typed/followUps (high, 3.3s)
+     device: {"tier":"low","draw":43.8,"decode":0}
+pass 47-typed/notUnderstood (high, 3.3s)
+     device: {"tier":"low","draw":43.4,"decode":0}
+pass 47-typed/noise (high, 3.1s)
+     {"cut":3}
+     device: {"tier":"low","draw":43.7,"decode":0}
+pass 47-typed/quick (high, 3.5s)
+     {"letterMs":6.3,"worstLetterMs":8.3}
+     device: {"tier":"low","draw":43.8,"decode":0}
+pass 47-typed/stops (high, 3.4s)
+     device: {"tier":"low","draw":44.1,"decode":0}
+    ✗ live: the right person: 0.778052805280528
+    ✗ live: in time: 0 of 2
+    ✗ the programme shows what the switches say: 0.9183222958057395
+    ✗ the right person: 0.7784911717495987
+FAIL 90-live/wholeWay (high, 102.4s)
+     {"firstEditAt":84.97010000000003,"live":"{\"person\":0.778052805280528,\"wide\":0,\"changes\":2,\"inTime\":0,\"off\":\"-4417 -13041\",\"cuts\":4,\"clean\":1,\"short\":0}","programme":"{\"behind\":2.4582499999999925,\"most\":3.0592499999999987,\"sameAsLog\":0.9183222958057395}","finishMs":527,"said":"Your first cut | 1 min | 16 shots are on the timeline. Every one can be moved, shortened or taken out, with its sound. To show another camera, choose a shot and pick one under Camera. | Add captions | Make an intro | Open the timeline","files":"cam1-Person_1 001.mp4 23.0, cam2-Person_2 001.mp4 23.0, wide3 001.mp4 23.0, mic4-Person_1 001.m4a 23.0, mic5-Person_2 001.m4a 23.0, cam1-Person_1 002.mp4 23.0, cam2-Person_2 002.mp4 23.0, wide3 002.mp4 23.0, mic4-Person_1 002.m4a 18.3, mic5-Person_2 002.m4a 18.3, cam1-Person_1 003.mp4 23.0, cam2-Person_2 003.mp4 23.0, wide3 003.mp4 23.0, mic4-Person_1 003.m4a 23.0, mic5-Person_2 003.m4a 23.0, cam1-Person_1 004.mp4 23.0, cam2-Person_2 004.mp4 23.0, wide3 004.mp4 23.0, mic4-Person_1 004.m4a 23.0, mic5-Person_2 004.m4a 23.0, cam1-Person_1 005.mp4 10.8, cam2-Person_2 005.mp4 10.8, wide3 005.mp4 10.8, mic4-Person_1 005.m4a 10.9, mic5-Person_2 005.m4a 10.9","tracks":"[[\"main\",16],[\"audio\",22],[\"audio\",22]]","pageStoodStill":"[]","farShots":"[]","pictureToSoundMs":"-13 -12 0 0 0 1 16 18 19 21 21 22 26 27 35 36 43 48 50 50 51 52 54 55 55 55 56 60 66 67 77 79 79 79 82 83","rightPerson":0.7784911717495987,"twiceSeconds":0.0000644648700642847,"missing":"0 of 43: "}
+     device: {"tier":"low","draw":43.9,"decode":60}
+     console: Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
+pass 90-live/byHand (high, 40.0s)
+     {"behindLife":4.082900146484374,"switches":"0 camera:2, 2 camera:0, 4.8 camera:2 hand, 12.8 camera:0, 16.8 camera:1, 24.8 camera:0, 26.8 camera:1","inProject":"[[12,12.8,\"camera:2\"]]"}
+     device: {"tier":"low","draw":43.3,"decode":7}
+    ✗ mic4: all but the last second (and half a second the test needs to end the tab): -5.262683333333378
+    ✗ mic5: all but the last second (and half a second the test needs to end the tab): -5.26351666666671
+FAIL 90-live/closedTab (high, 216.6s)
+     {"recorded":36.79110000000004,"says":"A recording of 31 s from Dec 26, 2026, 1:40 AM was cut off. It is still on this computer.\n\nDelete it\nBring it back","files":"cam1-Person_1 001.mp4 28.0, cam2-Person_2 001.mp4 28.0, wide3 001.mp4 28.0, mic4-Person_1 001.m4a 28.0, mic5-Person_2 001.m4a 28.0, cam1-Person_1 002.mp4 11.2, cam2-Person_2 002.mp4 11.2, wide3 002.mp4 11.2, mic4-Person_1 002.m4a 6.5, mic5-Person_2 002.m4a 6.5","switches":3}
+skip 90-live/ownDevices (high, 1.8s) needs EPIC_ARGS, see above
+
+16 passed, 2 failed, 1 skipped on high
