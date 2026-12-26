@@ -1,0 +1,36 @@
+[
+ {
+  "id": "99-phone/chip",
+  "device": "mac-26-w",
+  "checks": [],
+  "measures": {
+   "the chip": {
+    "page": true,
+    "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+    "cores": 4,
+    "adapter": null,
+    "worker": [
+     true,
+     false,
+     null
+    ]
+   },
+   "chip": {
+    "ms": 6,
+    "ok": false,
+    "right": [],
+    "note": [
+     null,
+     null,
+     "[{\"when\":1798298330420,\"why\":\"Cannot create ImageBitmap from canvas that can't be rendered\"},{\"when\":1798298329430,\"why\":\"Cannot create ImageBitmap from canvas that can't be rendered\"},{\"when\":1798298328440,\"why\":\"Cannot create ImageBitmap from canvas that can't be rendered\"}]"
+    ],
+    "said": [],
+    "toasts": []
+   }
+  },
+  "state": "FAIL",
+  "why": "waited too long for the picture with points: [[],null,\"Saved on this device\",[]]",
+  "console": [],
+  "seconds": 250.976
+ }
+]
