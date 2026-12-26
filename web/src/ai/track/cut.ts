@@ -234,10 +234,7 @@ export class Cutter {
     this.place = last.crop; this.lost = !last.seen; this.trend = [0, 0]; let gone = -1, was = -1, from = -1, wait: View[] = [], ease = back?.ease ?? 1, drift: [number, number] = back?.drift ?? [0, 0], root: View | null = null, more = this.spare(last.crop, null, 0);
     const n = this.k.size, base = (v: View, crop: Rect) => { root?.free(); root = v.keep(this.wider(crop, 0.6), Math.round(this.fine * 2.2)); };
     const timed = async (v: View, before: Look, crop: Rect, part = false) => { const a = performance.now(), r = await this.next(v, before, crop, part); this.looks++; this.spent += performance.now() - a; return r; };
-    for await (const v of views) {
-      if (from < 0) { from = was = v.i; base(v, last.crop); put(v.i, pack(last.grid, t[v.i], last.sure)); tick(); continue; }
-      const way = Math.sign(end - from) || 1, stop = stops.find((s) => (s - v.i) * way >= 0), goal = Math.min(...[from + way * Math.max(1, Math.round(step() * ease)), end, ...(stop === undefined ? [] : [stop])].map((x) => x * way)) * way;
-      if (v.i !== goal && (goal - v.i) * way > 0) { wait.push(v.keep(this.wider(last.crop, more), kept(n * (1 + 2 * more)))); tick(); continue; }
+    const look = async (v: View) => {
       const b = last.seen ? boundsOf(last.grid) : null, far = v.i - from, there: Bounds | null = b && [b[0] + drift[0] * far, b[1] + drift[1] * far, b[2] + drift[0] * far, b[3] + drift[1] * far], crop = there ? this.towards(last.crop, there) : this.seek(v.i); let now = await timed(v, last, crop);
       const fixed = await fix?.(v, now), like = last.seen && now.seen ? now.like ?? 1 : last.seen === now.seen ? 1 : 0;
       // Where a lot has changed since the last look, the pictures between are looked at as well, every second one.
@@ -248,7 +245,14 @@ export class Cutter {
       const e = now.seen ? boundsOf(now.grid) : null; drift = b && e ? [(e[0] + e[2] - b[0] - b[2]) / 2 / far, (e[1] + e[3] - b[1] - b[3]) / 2 / far] : [0, 0]; this.trend = drift; // it will likely go on like that
       put(v.i, pack(now.grid, t[v.i], now.seen ? now.sure : -1)); last = now; more = this.spare(now.crop, drift, step() * ease); this.lost = !now.seen; if (now.seen) this.place = now.crop; from = v.i; for (const w of wait) w.free(); wait = []; tick();
       const i = v.i, rest1 = (): Rest => ({ i, last: now, ease, drift, long: this.long, turn: this.turn, things: this.things.map((q) => ({ marked: q.marked.map(own), past: q.past.map(own) })) }); held?.(rest1); if (now.seen) { if (miss && gone < 0) gone = was; if (gone >= 0 && Math.abs(i - gone) > 1) this.back.push({ gone, at: i, last: now, rest: rest1() }); gone = -1; } else if (gone < 0) gone = was; was = now.seen ? i : was;
+    };
+    for await (const v of views) {
+      if (from < 0) { from = was = v.i; base(v, last.crop); put(v.i, pack(last.grid, t[v.i], last.sure)); tick(); continue; }
+      const way = Math.sign(end - from) || 1, stop = stops.find((s) => (s - v.i) * way >= 0), goal = Math.min(...[from + way * Math.max(1, Math.round(step() * ease)), end, ...(stop === undefined ? [] : [stop])].map((x) => x * way)) * way;
+      if (v.i !== goal && (goal - v.i) * way > 0) { wait.push(v.keep(this.wider(last.crop, more), kept(n * (1 + 2 * more)))); tick(); continue; }
+      await look(v);
     }
+    const v = wait.pop(); if (v) { await look(v); v.free(); } // the last ones never came, some decoders lose a few: the way ends at the last that did
   }
   /** Somebody who comes back into the picture is found a few pictures late. From where that was the way is followed back to the first picture that shows them. `put` gets only outlines that hold something. */
   async returns(views: (from: number, to: number) => AsyncIterable<View>, t: number[], step: () => number, put: (i: number, l: Line) => void, tick: () => void) {
@@ -270,7 +274,7 @@ export class Cutter {
     const read = async (at: number, crop: Rect): Promise<{ v: View; wait: View[] } | null> => {
       const way = Math.sign(end - at) || 1, stop = stops.find((s) => (s - at) * way > 0), goal = Math.min(...[at + way * Math.max(1, Math.round(step() * ease)), end, ...(stop === undefined ? [] : [stop])].map((x) => x * way)) * way, wait: View[] = [], more = this.spare(crop, moves ? drift : null, step() * ease), wide = more > 0.125 ? this.wider(crop, more) : ([crop[0] - crop[2] / 8, crop[1] - crop[3] / 8, crop[2] * 1.25, crop[3] * 1.25] as Rect);
       let a = performance.now(); if (at !== end) for (;;) { const { value: v, done } = await it.next(); a = lap('reading', a); if (done) break; if ((goal - v.i) * way > 0) { wait.push(v.keep(wide, kept(n * (1 + 2 * more)))); a = lap('keeping', a); tick(); continue; } return { v: v.hold?.() ?? v, wait }; }
-      for (const w of wait) w.free(); return null;
+      const v = wait.pop(); return v ? { v, wait } : null; // the last ones never came, some decoders lose a few: the way ends at the last that did
     };
     /** Where the thing is `far` pictures after the look `l`, if it goes on as before. */
     const later = (l: Look, far: number): Bounds | null => { const b = l.seen ? boundsOf(l.grid) : null; return b && [b[0] + drift[0] * far, b[1] + drift[1] * far, b[2] + drift[0] * far, b[3] + drift[1] * far]; };
