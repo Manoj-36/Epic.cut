@@ -68,8 +68,8 @@ const leftWhileOpening = async (t) => {
   await make(t, 'hd.mp4', 'big.jpg'); await until(t, () => document.querySelector('.pstate .sr')?.textContent === 'Saved on this device', 'the first save'); await sleep(400);
   await t.page.reload({ waitUntil: 'load' }); await t.page.waitForFunction(() => localStorage.getItem('epic.opening'), { timeout: 15000, polling: 5 }); await again(t);
   await until(t, () => epic.get().view === 'editor' && epic.get().project.assets.length === 2, 'the project', 8000).catch(() => {}); t.check('left while opening: the project opens', await t.ev(() => epic.get().view === 'editor'));
-  await until(t, () => !localStorage.getItem('epic.opening'), 'the end of opening'); // killed while opening, with the browser's quick store still a minute behind: the database knows it
-  await t.ev(async () => { const d = await new Promise((r) => { const q = indexedDB.open('epic-cut', 1); q.onsuccess = () => r(q.result); }), x = d.transaction('blobs', 'readwrite'); x.objectStore('blobs').put({ id: epic.get().project.id }, 'opening-now'); await new Promise((r) => { x.oncomplete = r; }); d.close(); });
+  await until(t, () => !localStorage.getItem('epic.opening'), 'the end of opening');
+  await t.ev(async () => { const d = await new Promise((r) => { const q = indexedDB.open('epic-cut', 1); q.onsuccess = () => r(q.result); }), x = d.transaction('blobs', 'readwrite'); x.objectStore('blobs').put({ id: epic.get().project.id }, 'opening-now'); await new Promise((r) => { x.oncomplete = r; }); d.close(); localStorage.setItem('epic.opening', epic.get().project.id); }); // killed while opening
   const u = await t.crash(); await u.page.waitForFunction(() => !!window.epic, { timeout: 30000 }); await sleep(1500);
   t.check('after a crash: Home, with the project in the list', await u.page.evaluate(() => epic.get().view === 'home' && !!document.querySelector('.row')));
 };

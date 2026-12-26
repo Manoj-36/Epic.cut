@@ -48,7 +48,7 @@ const place = (p: Partial<Now>) => {
   now = { ...now, ...p };
   for (const k of ['open', 'opening'] as const) if (k in p) { const v = now[k]; local.set(k === 'open' ? OPEN : TRY, v); if (shelf.mode === 'device') noted = noted.then(() => write('blobs', NOTE[k], { id: v })).catch(() => {}); }
 };
-const placed = async (): Promise<Now> => { const of = async (k: keyof Now, old: string) => { const n = shelf.mode === 'device' ? await read<{ id: string | null }>('blobs', NOTE[k]).catch(() => undefined) : undefined; return n ? n.id : local.get(old); }; return { open: await of('open', OPEN), opening: await of('opening', TRY) }; };
+const placed = async (): Promise<Now> => { const of = async (k: keyof Now, old: string) => { const n = shelf.mode === 'device' ? await read<{ id: string | null }>('blobs', NOTE[k]).catch(() => undefined) : undefined; return n ? n.id : local.get(old); }; return { open: await of('open', OPEN), opening: (await of('opening', TRY)) === local.get(TRY) ? local.get(TRY) : null }; }; // leaving in the middle of opening takes the note back, but the database may not get that word in time: both have to say so
 const mb = (n: number) => (n >= 1e9 ? `${(n / 1e9).toFixed(1)} GB` : n >= 1e6 ? `${Math.round(n / 1e6)} MB` : `${Math.max(1, Math.round(n / 1e3))} KB`);
 export const sizeText = mb;
 
