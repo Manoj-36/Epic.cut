@@ -1,4 +1,5 @@
 // The reader's own files, fetched from the app itself and only when a video is studied.
+import { unpack } from '../pack.ts';
 import { makeRoom } from '../room.ts';
 import runtime from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url';
 import finder from '../../../node_modules/@gutenye/ocr-models/assets/ch_PP-OCRv4_det_infer.onnx?url';
@@ -17,7 +18,7 @@ export const LANGS = {
   kn: { code: 'kan', name: 'Kannada', file: kan }, hi: { code: 'hin', name: 'Hindi', file: hin }, ta: { code: 'tam', name: 'Tamil', file: tam },
   te: { code: 'tel', name: 'Telugu', file: tel }, ml: { code: 'mal', name: 'Malayalam', file: mal },
 };
-export const fetchFile = async (base: string, url: string) => { const r = await fetch(new URL(url, base)); if (!r.ok) throw new Error(`The text reader could not load a part of itself (${r.status}).`); return r.arrayBuffer(); };
+export const fetchFile = async (base: string, url: string) => { const r = await fetch(new URL(url, base)); if (!r.ok) throw new Error(`The text reader could not load a part of itself (${r.status}).`); return (await unpack(new Uint8Array(await r.arrayBuffer()))).buffer as ArrayBuffer; };
 
 type Ort = typeof import('onnxruntime-web/wasm');
 let ort: Promise<Ort> | null = null;

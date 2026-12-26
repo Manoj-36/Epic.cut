@@ -3,6 +3,7 @@
 import type { EncodedPacket } from 'mediabunny';
 import type { Media } from '../../engine/media.ts';
 import { still } from '../../engine/still.ts';
+import { type Flow, type Grey, flow, greyOf, steps } from './flow.ts';
 import type { Frame } from './lib/track-common.js';
 
 export interface Pic extends Frame { i: number }
@@ -94,7 +95,10 @@ export class Reader {
 }
 
 /** One picture that is open: any part of it can be read, at any size, straight from the video's own pixels. */
-export interface View { i: number; grab: (rect: readonly number[], n: number) => Uint8ClampedArray; copy: () => Promise<ImageBitmap>; keep: (rect: readonly number[], n: number) => View; free: () => void; hold?: () => View } // free: a kept part is not needed any more. copy: all of it, upright. keep: one part of it that stays readable after the picture has gone. hold: the whole of it stays open until it is freed; not more than one or two at a time
+export interface Moved { grey: Grey[]; ways: Flow[] }
+export interface View { i: number; grab: (rect: readonly number[], n: number) => Uint8ClampedArray; px: (rect: readonly number[], n: number) => Promise<Uint8ClampedArray>; grey: (rect: readonly number[], n: number) => Promise<Grey[]>; moved: (rect: readonly number[], n: number, to: Grey[][], where: Uint8Array) => Promise<Moved>; eyes: (rect: readonly number[], n: number) => Uint8ClampedArray | number; send?: (rect: readonly number[], n: number) => (to: number) => number; copy: () => Promise<ImageBitmap>; keep: (rect: readonly number[], n: number) => View; free: () => void; hold?: () => View } // px, grey: the same for a picture that may be open in another worker (net/brush.ts), where `grab` is not to be had; also what they ask for is drawn before a `free` that comes after. moved: that, and where each cell was in other pictures of the same part. eyes: for the model alone, as numbers or as a ticket for them. send: the same for the shape of a person (net/figure.ts). free: a kept part is not needed any more. copy: all of it, upright. keep: one part of it that stays readable after the picture has gone. hold: the whole of it stays open until it is freed; not more than one or two at a time
+/** Pictures one after the other. `on`: up to picture `goal` at once; those on the way are kept as `rect` (`thin`: only every second one, counted from there). */
+export interface Walk extends AsyncGenerator<View, undefined, undefined> { on?: (goal: number, thin: number | null, rect: readonly number[], n: number) => Promise<{ v: View | null; wait: View[]; left: number[] }> }
 /** All pictures of a stretch one after the other, without a copy of the whole. For the cut-out, which looks closely at one place. */
 export class Close {
   // Canvases are used again and again, one kind for each size. A new one for every picture filled an iPhone's memory within
@@ -113,13 +117,14 @@ export class Close {
     if (r % 180) x.drawImage(img, -H / 2, -W / 2, H, W); else x.drawImage(img, -W / 2, -H / 2, W, H);
   }
   view(i: number, img: CanvasImageSource, own?: readonly number[]): View {
-    return { i, free: () => {}, grab: (rect, n) => { let x = this.desk.get(n); if (!x) this.desk.set(n, (x = this.sheet(n))); this.put(x, img, rect, n, own); return x.getImageData(0, 0, n, n).data; }, keep: (rect, n) => {
+    const grab = (rect: readonly number[], n: number) => { let x = this.desk.get(n); if (!x) this.desk.set(n, (x = this.sheet(n))); this.put(x, img, rect, n, own); return x.getImageData(0, 0, n, n).data; };
+    return { i, free: () => {}, grab, px: async (rect, n) => grab(rect, n), grey: async (rect, n) => steps(greyOf(grab(rect, n), n)), moved: async (rect, n, to, where) => { const g = steps(greyOf(grab(rect, n), n)); return { grey: g, ways: to.map((x) => flow(g, x, where)) }; }, eyes: grab, keep: (rect, n) => {
       const l = this.spare.get(n) ?? [], x = l.pop() ?? this.sheet(n); this.spare.set(n, l); this.put(x, img, rect, n, own); let used = true;
       return { ...this.view(i, x.canvas, rect), free: () => { if (used) { used = false; l.push(x); } } };
-    }, copy: () => { const { W, H } = this, k = Math.min(1, 1920 / Math.max(W, H)), s = Math.round(Math.max(W, H) * k), c = new OffscreenCanvas(Math.round(W * k), Math.round(H * k)); this.put(c.getContext('2d', { alpha: false })!, img, [0, 0, Math.max(W, H), Math.max(W, H)], s, own); const out = createImageBitmap(c); void out.finally(() => { c.width = c.height = 1; }).catch(() => {}); return out; } };
+    }, copy: () => { const { W, H } = this, k = Math.min(1, 1920 / Math.max(W, H)), s = Math.round(Math.max(W, H) * k), c = new OffscreenCanvas(Math.round(W * k), Math.round(H * k)); this.put(c.getContext('2d', { alpha: false, willReadFrequently: true /* it is only ever read, and Safari on a virtual Mac cannot hand out one that its graphics chip holds */ })!, img, [0, 0, Math.max(W, H), Math.max(W, H)], s, own); const out = createImageBitmap(c); void out.finally(() => { c.width = c.height = 1; }).catch(() => {}); return out; } };
   }
   /** Pictures number a to b, both counted. Each is open only until the next is asked for. */
-  async *forward(a: number, b: number): AsyncGenerator<View> { for await (const [i, f] of this.frames(a, b)) yield { ...this.view(i, f), hold: () => { const g = f.clone(); return { ...this.view(i, g), free: () => g.close() }; } }; }
+  async *forward(a: number, b: number): AsyncGenerator<View, undefined, undefined> { for await (const [i, f] of this.frames(a, b)) yield { ...this.view(i, f), hold: () => { const g = f.clone(); return { ...this.view(i, g), free: () => g.close() }; } }; }
   private async *frames(a: number, b: number): AsyncGenerator<[number, VideoFrame]> {
     const { m, t } = this; if (b < a) return; let bad = false, wake: (() => void) | null = null, open: VideoFrame | null = null;
     const slack = t.length > 1 ? ((t[t.length - 1] - t[0]) / (t.length - 1)) * 0.4 : 0.003;
@@ -140,11 +145,11 @@ export class Close {
     } finally { open?.close(); for (const f of line.rest()) f.close(); if (dec.state !== 'closed') dec.close(); }
   }
   /** The same from b down to a. Short runs are read forwards, only the part `where()` says, and handed out from the end. */
-  async *backward(a: number, b: number, where: (pictures: number) => readonly number[]): AsyncGenerator<View> {
+  async *backward(a: number, b: number, where: (pictures: number) => readonly number[] | Promise<readonly number[]>): AsyncGenerator<View, undefined, undefined> {
     const { W, H } = this;
     for (let e = b; e >= a;) {
       // The place may drift during a run, so the part that is kept is a good deal wider.
-      const r = where(Math.min(24, e - a + 1)), room = Math.max(W, H) * 0.12, px = Math.max(r[2] * 0.3, room), py = Math.max(r[3] * 0.3, room), x0 = Math.max(0, r[0] - px), y0 = Math.max(0, r[1] - py), x1 = Math.min(W, r[0] + r[2] + px), y1 = Math.min(H, r[1] + r[3] + py), k = Math.min(1, 1100 / Math.max(x1 - x0, y1 - y0)), w = Math.max(2, Math.round((x1 - x0) * k)), h = Math.max(2, Math.round((y1 - y0) * k)), own = [x0, y0, x1 - x0, y1 - y0];
+      const r = await where(Math.min(24, e - a + 1)), room = Math.max(W, H) * 0.12, px = Math.max(r[2] * 0.3, room), py = Math.max(r[3] * 0.3, room), x0 = Math.max(0, r[0] - px), y0 = Math.max(0, r[1] - py), x1 = Math.min(W, r[0] + r[2] + px), y1 = Math.min(H, r[1] + r[3] + py), k = Math.min(1, 1100 / Math.max(x1 - x0, y1 - y0)), w = Math.max(2, Math.round((x1 - x0) * k)), h = Math.max(2, Math.round((y1 - y0) * k)), own = [x0, y0, x1 - x0, y1 - y0];
       const s = Math.max(a, e - Math.max(5, Math.min(23, Math.floor(40e6 / (w * h * 4)))) + 1), run: [number, OffscreenCanvas][] = [];
       for await (const [i, f] of this.frames(s, e)) { const c = new OffscreenCanvas(w, h), x = c.getContext('2d', { alpha: false, willReadFrequently: true })!, K = w / own[2]; x.setTransform(K, 0, 0, h / own[3], -x0 * K, (-y0 * h) / own[3]); x.translate(W / 2, H / 2); const q = this.m.info.rotation; x.rotate((q * Math.PI) / 180); if (q % 180) x.drawImage(f, -H / 2, -W / 2, H, W); else x.drawImage(f, -W / 2, -H / 2, W, H); run.push([i, c]); }
       while (run.length) { const [i, c] = run.pop()!, free = () => { c.width = c.height = 1; }; let held = false; yield { ...this.view(i, c, own), hold: () => { held = true; return { ...this.view(i, c, own), free }; } }; if (!held) free(); }

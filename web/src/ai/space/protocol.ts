@@ -5,8 +5,8 @@ import type { Under } from './surface.ts';
 
 export type ToSpace =
   | { type: 'solve'; id: number; from: Footage; a: number; b: number; side: number }
-  | { type: 'spot'; id: number; from: Footage; file: SceneFile; shot: number; i: number; u: number; v: number; side: number }
-  | { type: 'hold'; id: number; from: Footage; file: SceneFile; shot: number; i: number; u: number; v: number; at: number[]; side: number }; // at: the place in space of that spot
+  | { type: 'spot'; id: number; from: Footage; file: SceneFile; shot: number; i: number; u: number; v: number; side: number; known?: Under } // known: the surface there, when it was marked
+  | { type: 'hold'; id: number; from: Footage; file: SceneFile; shot: number; i: number; spots: { u: number; v: number; at: number[]; from?: number; to?: number }[]; side: number }; // spots: places in picture i and in space; from, to: the pictures in which the scan saw them
 export type FromSpace =
   | { type: 'at'; id: number; part: number } // 0 to 1
   | { type: 'solved'; id: number; file: SceneFile; ms: number }

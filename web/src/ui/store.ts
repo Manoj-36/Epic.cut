@@ -5,6 +5,7 @@ import { type Asset, type Clip, type Extra, type Project, assetOf, clipEnd, find
 import * as ops from '../core/ops.ts';
 import { attached, relink } from '../core/link.ts';
 import * as groups from '../core/groups.ts';
+import { resheet } from '../core/surface.ts';
 import { type LookPart, partsFor, pasteLook } from '../core/look.ts';
 import { Player } from './player.ts';
 
@@ -113,8 +114,11 @@ export const editClip = (id: string, fn: (c: Clip) => void, merge = '') => {
 
 export const load = (p: Project, view: State['view'] = 'editor') => { lastMerge = ''; set({ project: p, past: [], future: [], sel: [], view, sheet: null, mode: 'none', space: false }); push(); player.pause(); player.time = 0; player.remote.send({ type: 'seek', t: 0 }); player.emit(); };
 const swap = (p: Project, past: Project[], future: Project[]) => { lastMerge = ''; if (one) one.any = false; const ids = new Set(p.tracks.flatMap((t) => t.clips.map((c) => c.id))); set({ project: p, past, future, sel: state.sel.filter((x) => ids.has(x)) }); push(); for (const f of onProject) f(p); };
-export const undo = () => { const p = state.past.at(-1); if (p) swap(p, state.past.slice(0, -1), [state.project, ...state.future]); };
-export const redo = () => { const p = state.future[0]; if (p) swap(p, [...state.past, state.project], state.future.slice(1)); };
+/** Steps that a window keeps of its own between those of the project, such as the marked points of the 3D window. undo and redo say whether they had one to take. moved: the project went a step, `from` is what it was. can: 1 one to undo, 2 one to redo. */
+export const between: { undo?: () => boolean; redo?: () => boolean; moved?: (from: Project) => void; can?: () => number } = {};
+export const canStep = (s: State) => (s.past.length ? 1 : 0) | (s.future.length ? 2 : 0) | (between.can?.() ?? 0);
+export const undo = () => { if (between.undo?.()) return; const p = state.past.at(-1), was = state.project; if (p) { swap(p, state.past.slice(0, -1), [was, ...state.future]); between.moved?.(was); } };
+export const redo = () => { if (between.redo?.()) return; const p = state.future[0], was = state.project; if (p) { swap(p, [...state.past, was], state.future.slice(1)); between.moved?.(was); } };
 
 let tn = 1;
 /** Errors of the machine room are of no use to anyone reading them. They wait behind Details, for a report. */
@@ -203,14 +207,14 @@ export const addAssets = (as: Asset[], to?: 'main' | 'overlay' | 'audio', at = p
   if (as.some((a) => a.kind === 'audio')) offerEnd();
   return first;
 };
-/** Set while the 3D window is open: it stands a new layer in the scene before it is added. */
-export const landing: { f: ((c: Clip) => void) | null } = { f: null };
+/** Set while the 3D window is open: it stands a new layer in the scene before it is added, and says between which other layers it goes. */
+export const landing: { f: ((c: Clip) => void) | null; put?: (p: Project, c: Clip) => void } = { f: null };
 /** Changes the project in all steps at once, for what was found out about a file rather than done to the edit: undo leaves it alone. */
 export const quietly = (fn: (p: Project) => Project) => { set({ project: fn(state.project), past: state.past.map(fn), future: state.future.map(fn) }); push(); for (const g of onProject) g(state.project); };
 /** Puts a ready-made clip (text, sticker, effect layer) at the playhead. One that flies in cannot be seen in its first
  *  moment, so the playhead goes on to where it has arrived. */
 export const addClip = (c: Clip) => {
-  c.start = Math.max(0, player.now()); landing.f?.(c); edit((p) => { ops.place(p, c); }); select(c.id);
+  c.start = Math.max(0, player.now()); landing.f?.(c); edit((p) => { (landing.put ?? ops.place)(p, c); }); select(c.id);
   if (!player.playing && c.animIn && !c.space) player.seek(c.start + Math.min(c.animInDur, c.dur / 2) + 1e-3);
   return c.id;
 };
@@ -235,7 +239,7 @@ export const act = {
   },
   duplicate: () => {
     const ids = targets(); let made: string[] = []; if (!ids.length) return;
-    edit((p) => { if (ids.length > 1) made = groups.duplicateAll(p, ids); else { const n = ops.duplicate(p, ids[0]); if (n) { made = [n]; delete findClip(p, n)!.clip.group; } } });
+    edit((p) => { if (ids.length > 1) made = groups.duplicateAll(p, ids); else { const n = ops.duplicate(p, ids[0]); if (n) { made = [n]; delete findClip(p, n)!.clip.group; } } resheet(made.map((id) => findClip(p, id)!.clip)); });
     if (made.length) set({ sel: made });
   },
   trimToHead: (edge: 'l' | 'r') => {
@@ -288,7 +292,7 @@ export const askLook = () => { if (!look) toast('Copy the look of a clip first.'
 let clipboard: Clip[] = [];
 export const hasCopy = () => clipboard.length > 0;
 export const copy = () => { clipboard = structuredClone(state.sel.map((id) => findClip(state.project, id)?.clip).filter((c): c is Clip => !!c)); if (clipboard.length) toast(clipboard.length > 1 ? `Copied ${clipboard.length} clips` : 'Copied'); };
-export const paste = () => { if (!clipboard.length) return; const t = player.now(), base = Math.min(...clipboard.map((c) => c.start)); const made = structuredClone(clipboard); groups.remark(made); edit((p) => { for (const c of made) { c.id = uid(); c.start = t + c.start - base; c.trans = null; ops.place(p, c); } }); set({ sel: made.map((c) => c.id) }); };
+export const paste = () => { if (!clipboard.length) return; const t = player.now(), base = Math.min(...clipboard.map((c) => c.start)); const made = structuredClone(clipboard); groups.remark(made); resheet(made); edit((p) => { for (const c of made) { c.id = uid(); c.start = t + c.start - base; c.trans = null; ops.place(p, c); } }); set({ sel: made.map((c) => c.id) }); };
 export const cutOut = () => { const more = attached(state.project, state.sel); if (more.length) set({ sel: [...more, ...state.sel] }); copy(); const ids = state.sel; if (ids.length) edit((p) => ops.remove(p, ids)); };
 
 declare global { interface Window { epic: unknown } }

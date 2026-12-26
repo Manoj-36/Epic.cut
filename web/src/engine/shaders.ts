@@ -37,7 +37,7 @@ uniform vec4 u_a, u_b, u_c; // exposure contrast saturation temp | tint highligh
 uniform vec3 u_sh, u_hi;
 uniform bool u_adj, u_soft, u_cutOn, u_keyOn, u_vigCanvas;
 uniform vec4 u_cutBox; uniform vec4 u_key; uniform float u_keyS; // rgb + similarity
-uniform int u_mask; uniform vec4 u_mbox; uniform vec3 u_mopt; uniform float u_asp,u_round; // centre+size | rotation feather invert
+uniform int u_mask; uniform vec4 u_mbox; uniform vec3 u_mopt; uniform float u_asp,u_round,u_slant; // centre+size | rotation feather invert
 uniform vec4 u_reveal; uniform vec4 u_edge; uniform float u_edgeK,u_edgeA; // the edges of a look: the part of the clip they stand in | which one with how strong, width to height
 uniform float u_lift; // 1 for the darken blend, where clear must act as white
 #ifdef TABLE
@@ -136,7 +136,7 @@ void main(){
     else if(u_mask==3) d=(length(p/b)-1.)*min(b.x,b.y);
     else if(u_mask==4){ float r=u_round*min(b.x,b.y); vec2 e=abs(p)-b+r; d=length(max(e,0.))+min(max(e.x,e.y),0.)-r; }
     else if(u_mask==5) d=sdHeart(p/(b*2.)*1.05)*min(b.x,b.y)*2.; else d=sdStar(p/b)*min(b.x,b.y);
-    float f=max(.0015,u_mopt.y*.5); float m=1.-smoothstep(-f,f,d);
+    float f=max(u_slant>0.?max(.0004,fwidth(d)*.75):.0015,u_mopt.y*.5); float m=1.-smoothstep(-f,f,d);
     al*=mix(m,1.-m,u_mopt.z);
   }
   vec2 e0=smoothstep(u_reveal.xy-.02,u_reveal.xy+.001,uv), e1=1.-smoothstep(u_reveal.zw-.001,u_reveal.zw+.02,uv);

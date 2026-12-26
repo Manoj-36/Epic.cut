@@ -25,14 +25,15 @@
 /* While points are set on a phone the picture gets the room of the time line, and the panel is only as tall as its buttons. */
 @media (min-height: 460px) {
   /* The back arrow and Export keep their own row: the picture, also a zoomed one, never runs under them. */
-  .phone.phone:has(.ct-pick) .top { grid-area: top; position: relative; inset: auto; align-self: stretch; height: auto; pointer-events: auto; background: var(--bg); z-index: 4; }
+  .phone.phone:has(.ct-pick) .top { grid-area: top; position: relative; inset: auto; align-self: stretch; height: auto; pointer-events: auto; background: var(--bg); z-index: 4; padding: 0 16px 0 6px; } .phone.phone:has(.ct-pick) .top .go { width: auto; height: 40px; padding: 0 15px; font-size: 14px; }
   .phone.phone:has(.ct-pick) { grid-template: "top" 52px "mid" minmax(0, 1fr) "bar" 0 "time" calc(236px + var(--sab)) "under" 0 "dock" 0 / minmax(0, 1fr); } .phone:has(.ct-pick) > .side { display: none; } .phone:has(.ct-pick) :is(.transport, .under, .dock) { visibility: hidden; overflow: hidden; min-height: 0; height: 0; padding: 0; }
-  .phone:has(.ct-pick) .sheet { height: calc(236px + var(--sab)); min-height: 0; grid-template-rows: minmax(0, 1fr); animation: none; } .phone:has(.ct-pick) .sheet > header { display: none; } .phone:has(.ct-pick) .sheet-body { padding-top: 10px; }
+  .phone:has(.ct-pick) .sheet { height: calc(236px + var(--sab)); min-height: 0; grid-template-rows: minmax(0, 1fr); animation: none; } .phone:has(.ct-pick) .sheet > header { display: none; } .phone:has(.ct-pick) .sheet-body { padding-top: 10px; } .phone .sheet .ct-tools ~ .ct-quick { display: none; } /* it was offered one step before, and has no room here */
 }
 @media (max-width: 379px) { .ct-tools [role=radio] .i { display: none; } }
 /* The settings beside the picture on a computer are narrower than a phone. */
 .ct-pick { container-type: inline-size; }
-@container (max-width: 319px) { .ct-tools, .ct-go { flex-wrap: wrap; justify-content: flex-end; } .ct-tools > [role=radiogroup] { flex: 1 0 100%; margin: 0; } .ct-go .btn:first-child { flex: 1 0 100%; } .ct-go .btn { flex: 1 1 auto; } }
+@container (max-width: 319px) { .ct-tools [role=radio] .i { display: none; } }
+@container (max-width: 279px) { .ct-tools, .ct-go { flex-wrap: wrap; justify-content: flex-end; } .ct-tools > [role=radiogroup] { flex: 1 0 100%; margin: 0; } .ct-go .btn:first-child { flex: 1 0 100%; } .ct-go .btn { flex: 1 1 auto; } }
 .ct-wear { max-width: calc(100% - 16px); white-space: normal; } .ct-wear > span { padding: 9px 2px 9px 16px; font-size: 13px; line-height: 1.35; }
 
 .ct-busy.big { inset: 0; top: 0; left: 0; transform: none; display: grid; place-items: center; background: #0000008c; border-radius: 0; box-shadow: none; pointer-events: none; padding: 0 20px; max-width: none; }

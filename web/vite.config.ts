@@ -1,7 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { type Plugin, defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
@@ -14,7 +15,7 @@ const POLICY = [
 ].join('; ');
 
 /** Big files that only captions, the text reader and following need, and fonts for scripts beyond the app's own. Fetched when someone uses them, not in advance. */
-const LATER = /^previews\/loop-|^models\/speech\/(?!manifest\.json$)|^models\/cutout\/(?!manifest\.json$)|^models\/tracking\/.*\.onnx$|ort-wasm-.*\.wasm$|tesseract-core-.*\.wasm$|\.traineddata.*\.gz$|PP-OCR.*\.onnx$|finder5.*\.onnx$|ppocr_keys.*\.txt$|more-[^/]*\.woff2$|noto-sans-(?!kannada|tamil|telugu|malayalam)[a-z-]+-wght-normal.*\.woff2$/;
+const LATER = /^previews\/loop-|^models\/speech\/(?!manifest\.json$)|^models\/cutout\/(?!manifest\.json$)|^models\/tracking\/.*\.(onnx|bin)$|ort-wasm-.*\.bin$|tesseract-core-.*\.bin$|\.traineddata.*\.gz$|PP-OCR.*\.onnx$|finder5.*\.onnx$|ppocr_keys.*\.txt$|more-[^/]*\.woff2$|noto-sans-(?!kannada|tamil|telugu|malayalam)[a-z-]+-wght-normal.*\.woff2$/;
 /** The script side of the runtime they share. The service worker keeps it from its first use on. */
 const GLUE = /\/ort\.[^/]*\.js$/;
 const walk = (d: string): string[] => readdirSync(d).flatMap((n) => { const f = join(d, n); return statSync(f).isDirectory() ? walk(f) : [f]; });
@@ -68,6 +69,18 @@ const offline = (): Plugin => {
   };
 };
 
+/** The big programs that the tools share travel zipped, whatever the server does: 15 MB are 4 then, and 29 are 7. The app unzips what begins like a zipped file (src/ai/pack.ts). */
+const PROGRAMS = ['onnxruntime-web/ort-wasm-simd-threaded.wasm', 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm', 'tesseract.js-core/tesseract-core-simd-lstm.wasm'];
+const zipped = (): Plugin => ({
+  name: 'epic-zipped', enforce: 'pre',
+  config() {
+    const mods = join(import.meta.dirname, 'node_modules'), dir = join(mods, '.epic'); mkdirSync(dir, { recursive: true });
+    return { resolve: { alias: PROGRAMS.map((p) => { const [pack, file] = p.split('/'), from = [join(mods, pack, 'dist', file), join(mods, pack, file)].find((f) => existsSync(f))!, to = join(dir, file.replace(/\.wasm$/, '.bin')); if (!existsSync(to) || statSync(to).mtimeMs < statSync(from).mtimeMs) writeFileSync(to, gzipSync(readFileSync(from), { level: 9 })); return { find: `${p}?url`, replacement: `${to}?url` }; }) } };
+  },
+  // The runtime names its own copy of the program, which would then lie beside the zipped one. It always gets it from the app.
+  transform: (code, id) => (id.includes('onnxruntime-web') && code.includes('new URL("ort-wasm') ? { code: code.replace(/new URL\("ort-wasm[\w.-]+",import\.meta\.url\)\.href/g, '"ort"'), map: null } : null),
+});
+
 /** Packs the pictures of the pickers, so that what is served is always what lies in previews/. */
 const cards = (): Plugin => ({ name: 'epic-cards', config() { execFileSync(process.execPath, ['--no-warnings', join(import.meta.dirname, 'tools/cards.mjs')], { stdio: 'pipe' }); } });
 
@@ -81,8 +94,8 @@ const page = (): Plugin => ({
 // `vite build --mode page` leaves out the policy and the service worker, for hosts that bring their own.
 export default defineConfig(({ mode }) => ({
   base: './',
-  plugins: [cards(), react(), once(), ...(mode === 'page' ? [page()] : [offline()])],
-  worker: { format: 'es' },
+  plugins: [cards(), react(), zipped(), once(), ...(mode === 'page' ? [page()] : [offline()])],
+  worker: { format: 'es', plugins: () => [zipped()] },
   build: { target: 'es2022', assetsInlineLimit: 0, chunkSizeWarningLimit: 1200 },
   server: { host: '127.0.0.1', port: 5173 },
 }));

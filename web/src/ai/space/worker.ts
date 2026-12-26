@@ -5,7 +5,7 @@ import type { Footage } from '../track/protocol.ts';
 import { Reader, plan } from '../track/reader.ts';
 import { CutFinder } from './cuts.ts';
 import { fileOf, solvedOf } from './keep.ts';
-import { type Held, holdFrom } from './hold.ts';
+import { type Held, holdOf } from './hold.ts';
 import { beside, probe } from './probe.ts';
 import type { FromSpace, ToSpace } from './protocol.ts';
 import { PointTracker } from '../track/point.ts';
@@ -18,7 +18,7 @@ const media = async (f: Footage) => { if (held?.id !== f.id) { held?.m.close(); 
 const READ = 0.6; // share of the time that goes into looking at the pictures
 
 const work = async (q: Extract<ToSpace, { type: 'solve' }>) => {
-  const begun = performance.now(), m = await media(q.from), s = await plan(m, q.a, q.b, 1), src = new Reader(m, s, q.side), trails = new TrailMaker(src.w, src.h), cuts = new CutFinder(), n = s.t.length, t: number[] = []; if (n < 8) throw new Error('This clip is too short for 3D space.');
+  const begun = performance.now(), m = await media(q.from), s = await plan(m, q.a, q.b, 1), src = new Reader(m, s, q.side), trails = new TrailMaker(src.w, src.h), cuts = new CutFinder(), n = s.t.length, t: number[] = []; if (n < 8) throw new Error('This clip is too short for 3D text.');
   let said = 0; const say = (part: number) => { const now = performance.now(); if (now - said > 120 || part >= 1) { said = now; post({ type: 'at', id: q.id, part }); } };
   for await (const p of src.forward(0, n - 1)) { const pic = { w: p.width, h: p.height, d: p.data }; trails.add(pic); cuts.add(pic, s.t[p.i]); t.push(s.t[p.i]); say((READ * t.length) / n); }
   trails.out.cuts = cuts.done(m.info.width / m.info.height, trails.out.cuts);
@@ -31,14 +31,17 @@ const spot = async (q: Extract<ToSpace, { type: 'spot' }>) => {
   const m = await media(q.from), shot = q.file.shots[q.shot], s = solvedOf(shot), want = beside(s, q.i, q.u, q.v).filter((k) => Math.abs(k - q.i) <= NEAR), all = [q.i, ...want].sort((a, b) => a - b), src = new Reader(m, { t: shot.t, use: all }, q.side), got = new Map<number, { w: number; h: number; d: Uint8ClampedArray }>();
   for await (const p of src.forward(all[0], all[all.length - 1])) got.set(p.i, { w: p.width, h: p.height, d: p.data });
   const here = got.get(q.i); if (!here) throw new Error('This picture could not be read.');
-  post({ type: 'spot', id: q.id, at: probe(s, q.i, q.u, q.v, here, want.filter((k) => got.has(k)).map((i) => ({ i, s: got.get(i)! }))) });
+  post({ type: 'spot', id: q.id, at: probe(s, q.i, q.u, q.v, here, want.filter((k) => got.has(k)).map((i) => ({ i, s: got.get(i)! })), q.known) });
 };
 const LONG = 20; // seconds to each side of the spot that are looked through once more
 const hold = async (q: Extract<ToSpace, { type: 'hold' }>) => {
-  const m = await media(q.from), shot = q.file.shots[q.shot], { t } = shot, src = new Reader(m, { t, use: t.map((_, i) => i) }, q.side), L = Math.max(src.w, src.h), out: Held[] = [], to = (v: number, w: number) => v * L + w / 2;
+  const m = await media(q.from), shot = q.file.shots[q.shot], { t } = shot, src = new Reader(m, { t, use: t.map((_, i) => i) }, q.side), L = Math.max(src.w, src.h), out: Held[][] = q.spots.map(() => []), to = (v: number, w: number) => v * L + w / 2;
   let a = q.i, b = q.i; while (a > 0 && t[q.i] - t[a - 1] <= LONG) a--; while (b < t.length - 1 && t[b + 1] - t[q.i] <= LONG) b++;
-  for (const end of [b, a]) { if (end === q.i) continue; const f = new PointTracker(); let first = true; for await (const p of end > q.i ? src.forward(q.i, end) : src.backward(end, q.i)) { const pic = { w: p.width, h: p.height, d: p.data }; if (first) { f.start(pic, to(q.u, src.w), to(q.v, src.h)); first = false; continue; } const s = f.next(pic); if (f.lost > 45) break; out.push({ i: p.i, u: (s.x - src.w / 2) / L, v: (s.y - src.h / 2) / L, sure: s.sure }); } }
-  post({ type: 'held', id: q.id, hold: holdFrom(solvedOf(shot), q.at, out, t, q.i) });
+  for (const end of [b, a]) {
+    if (end === q.i) continue; const all = q.spots.map((s, k) => ({ s, k, f: new PointTracker() })); let first = true, left = all;
+    for await (const p of end > q.i ? src.forward(q.i, end) : src.backward(end, q.i)) { const pic = { w: p.width, h: p.height, d: p.data }; if (first) { for (const { s, f } of all) f.start(pic, to(s.u, src.w), to(s.v, src.h)); first = false; continue; } for (const { k, f } of left) { const s = f.next(pic); if (f.lost <= 45) out[k].push({ i: p.i, u: (s.x - src.w / 2) / L, v: (s.y - src.h / 2) / L, sure: s.sure }); } left = left.filter(({ f }) => f.lost <= 45); if (!left.length) break; }
+  }
+  post({ type: 'held', id: q.id, hold: holdOf(solvedOf(shot), q.spots.map(({ at, from, to }, k) => ({ at, from, to, l: out[k] })), t, q.i) });
 };
 self.onmessage = async (e: MessageEvent<ToSpace>) => {
   const q = e.data;

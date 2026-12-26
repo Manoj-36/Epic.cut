@@ -4,17 +4,18 @@ import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { type Line, join } from '../src/ai/track/cut.ts';
 import { packCells } from '../src/engine/matte.ts';
+import { unpack } from '../src/ai/pack.ts';
 import { bodyOf } from '../src/ai/track/net/body.ts';
 import { Desk, readNet } from '../src/ai/track/net/net.ts';
 import { program } from '../src/ai/track/net/program.ts';
 
-const FILE = new URL('../public/models/tracking/body-points-full.onnx', import.meta.url).pathname;
+const FILE = new URL('../public/models/tracking/body-points-full.bin', import.meta.url).pathname;
 describe.runIf(fs.existsSync(FILE))('the shape of a person', () => {
   it('is the same as from the general runtime', async () => {
     const S = 256, px = new Uint8ClampedArray(S * S * 4).map((_, i) => { const p = i >> 2, x = (p % S) / S - 0.5, y = Math.floor(p / S) / S - 0.5; return x * x * 9 + y * y * 2 < 0.4 ? 60 + 40 * Math.sin(i / 7) : 190 + 40 * Math.sin(i / 71) * Math.cos(i / 9001); });
-    const ort = await import('onnxruntime-web/wasm'); ort.env.wasm.numThreads = 1; ort.env.logLevel = 'error'; const net = await ort.InferenceSession.create(new Uint8Array(fs.readFileSync(FILE)), { executionProviders: ['wasm'] });
+    const ort = await import('onnxruntime-web/wasm'); ort.env.wasm.numThreads = 1; ort.env.logLevel = 'error'; const net = await ort.InferenceSession.create(await unpack(new Uint8Array(fs.readFileSync(FILE))), { executionProviders: ['wasm'] });
     const a = new Float32Array(S * S * 3); for (let i = 0, o = 0; i < px.length; i += 4) for (let c = 0; c < 3; c++) a[o++] = px[i + c] / 255; const r = Object.values(await net.run({ [net.inputNames[0]]: new ort.Tensor('float32', a, [1, S, S, 3]) })).find((v) => v.data.length === S * S)!.data as Float32Array;
-    const m = bodyOf(await Desk.open(program() as BufferSource), readNet(new Uint8Array(fs.readFileSync(FILE))))(px); let worst = 0; for (let i = 0; i < m.length; i++) worst = Math.max(worst, Math.abs(m[i] - 255 / (1 + Math.exp(-r[i])))); expect(worst).toBeLessThan(2.5);
+    const m = bodyOf(await Desk.open(program() as BufferSource), readNet(await unpack(new Uint8Array(fs.readFileSync(FILE)))))(px); let worst = 0; for (let i = 0; i < m.length; i++) worst = Math.max(worst, Math.abs(m[i] - 255 / (1 + Math.exp(-r[i])))); expect(worst).toBeLessThan(2.5);
   }, 60000);
 });
 

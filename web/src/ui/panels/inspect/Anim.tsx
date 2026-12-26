@@ -94,6 +94,11 @@ const Pieces = ({ c, slot, id }: { c: Clip; slot: Slot; id: string }) => {
 /** Moves that only come and go: there is nothing to make stronger. */
 const STEADY = /^(type|lfade|wfade|p-(cursor|slit|fill|line))$/;
 
+/** Plays from one moment to another and stands still there: it shows what was picked, and must not run on through the whole video. Playing or stopping by hand ends the watch. */
+let part = 0; const playPart = (from: number, to: number) => {
+  const n = ++part; setTimeout(() => { if (n !== part) return; player.play(from); let on = false; const watch = () => { if (n !== part) return; if (player.playing) { on = true; if (player.now() >= to) { player.pause(); return; } } else if (on) return; requestAnimationFrame(watch); }; watch(); }, 60);
+};
+
 export const Animate = ({ c }: { c: Clip }) => {
   const [slot, setSlot] = useState<Slot>('in'), [group, setGroup] = useState('all');
   const isText = c.kind === 'text', list: Anim[] = (slot === 'loop' ? ANIM_LOOP : ANIM_IN).filter((a) => isText || !a.text);
@@ -103,7 +108,7 @@ export const Animate = ({ c }: { c: Clip }) => {
   const pick = (id: string) => {
     once((q) => { if (slot === 'in') q.animIn = id; else if (slot === 'out') q.animOut = id; else q.animLoop = id; if (q.pieces?.[slot]) { const o = { ...q.pieces }; delete o[slot]; q.pieces = o; } });
     // Play the part that just changed.
-    if (id) { const at = slot === 'out' ? Math.max(c.start, c.start + c.dur - c.animOutDur - 0.3) : c.start; setTimeout(() => player.play(at), 60); }
+    if (id) { const at = slot === 'out' ? Math.max(c.start, c.start + c.dur - c.animOutDur - 0.3) : c.start; playPart(at, Math.min(c.start + c.dur - 0.05, slot === 'loop' ? at + 2.5 : slot === 'in' ? at + c.animInDur + 0.5 : Infinity)); }
   };
   const ordered = isText ? [...(slot === 'loop' ? PIECE_LOOP : PIECE_IN), ...list.filter((a) => a.text), ...list.filter((a) => !a.text)] : list;
   const groups = MOVE_GROUPS[slot === 'loop' ? 'loop' : 'in'].filter(([, ids]) => ordered.some((a) => ids.includes(a.id))), ids = groups.find(([n]) => n === group)?.[1], shown = ids ? ordered.filter((a) => ids.includes(a.id)) : ordered;
