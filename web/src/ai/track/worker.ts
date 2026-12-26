@@ -2,6 +2,7 @@
 // The tracking worker. It looks once at every picture of a clip, or every second one on a slow phone, and answers with
 // places over time. It is apart from the preview's worker, and ending it stops the work and gives all memory back.
 // Nothing is stored and nothing is sent anywhere: the models know where a face is, not whose it is.
+import { type Figures, figures } from './net/figure.ts';
 import cpuFile from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url';
 import { Media } from '../../engine/media.ts';
 import type { Found, Person, Spot } from '../../core/follow.ts';
@@ -28,7 +29,6 @@ import { followThing, frameTaps, shapeOf } from './thing.ts';
 import { type Hand as Grip, type Hold, between, calm, filled, freeEnd, gripped, gripsAt, guide, handAt, heldBy, heldEnd, holdOf, look, onward, pieces, place as exact, rim, spotsOf, stickAt, tipAt, withEnd } from './stick.ts';
 import { type Bar, type Lane, type Look, type Pic, type Strip, lane, strip } from './bar.ts';
 import { bodySpots, faceSpots, steady } from './spots.ts';
-import { ends } from './limbs.ts';
 import { HANDS, Ride, boneAt, boneOf, skin } from './ride.ts';
 declare const self: DedicatedWorkerGlobalScope;
 
@@ -327,21 +327,11 @@ const cutter = (size: Exclude<CutSize, 0>, id: number) => {
   t.catch(() => { knife = null; }); knife = { size, t }; work = null; return t;
 };
 /** The one that cuts, kept with what it saw last, so that one more point on the same picture is quick. */
+let body: Figures | null = null;
 let work: { id: string; c: Cutter; n: Knife } | null = null;
 const cutting = async (f: Footage, size: CutSize, id: number) => { const n = await cutter(size || (careful ? 512 : 768), id); if (work?.id !== f.id || work.n !== n) { work = { id: f.id, c: new Cutter(n.k, f.info.width, f.info.height), n }; work.c.close = TIGHT; work.c.again = true; }
   if (n.chip === 'wasm') { n.k.memory = 3; work.c.rests = 1; } // the processor remembers fewer pictures, and not each calm one
   if (fine) work.c.fine = fine; return { c: work.c, n, ran: n.ran }; };
-/** Looks for feet while a cut-out runs. When the first looks show no body, or the tracker cannot be had, it stops asking. */
-const limbsOf = (c: Cutter, id: number): Cutter['limbs'] => {
-  let none = 0, some = 0;
-  return async (px, side, box, holds) => {
-    try {
-      const b = await tool('body', id); b.start(box); const r = (await b.next({ data: px, width: side, height: side } as never, { smooth: '' } as never)) as { score: number; points: Float32Array; seen: Float32Array } | null;
-      if (r && r.score >= 0.7) { some++; return ends(r.points, r.seen, box, holds); } if (++none > 3 && !some) c.limbs = null;
-    } catch (e) { c.limbs = null; console.info('cut-out: goes on without looking for feet:', String(e).slice(0, 120)); }
-    return [];
-  };
-};
 /** Found out once: how many pictures a second get an outline of their own, and in how many cells movement is looked for. */
 let most: 0 | 62 | 31 = 0, fine = 0;
 /** Before a long run: is the graphics chip better at this? Tried once per device, on a picture with the object in its middle. */
@@ -426,7 +416,7 @@ const SLOW = 5; // looks a second below which a swinging arm would be lost
 const cut = async (m: Extract<ToTrack, { type: 'cut' }>) => {
   let { c, n, ran } = await cutting(m.from, m.size || m.back?.size || 0, m.id); const { width: W, height: H } = m.from.info, begin = await meaning(m.from, m.from.info.kind === 'image' ? 0 : m.marks[0].t, m.marks[0].taps, m.id);
   if (m.from.info.kind === 'image') { const p = await picture(m.from, 0), r = await c.mark(p.v, p.key, begin, null), o = trim(r.grid); return { matte: packMatte(W, H, [{ t: 0, ...o, bytes: packCells(o.cells, o.w, o.h) }]), ms: 0, gone: r.seen ? 0 : 1, looked: 1, weak: [], ran }; }
-  const p0 = await picture(m.from, m.marks[0].t); most ||= c.pace(p0.v); if (careful) most = 31; fine = c.fine; let r0: Marked | null = await c.mark(p0.v, p0.key, begin, null); const b0 = boundsOf(r0.grid), close = () => p0.v.grab(b0 ? windowFor(b0, W, H) : [0, 0, W, H], n.k.size), used = n.k;
+  const p0 = await picture(m.from, m.marks[0].t); most ||= c.pace(p0.v); most = 62; fine = c.fine; let r0: Marked | null = await c.mark(p0.v, p0.key, begin, null); const b0 = boundsOf(r0.grid), close = () => p0.v.grab(b0 ? windowFor(b0, W, H) : [0, 0, W, H], n.k.size), used = n.k;
   await chooseChip(n, close, m.id);
   if (!m.size && !m.back && !careful) {
     // On the graphics chip there is time for the finest look, except on phones, where memory is short. A processor that would
@@ -448,36 +438,37 @@ const cut = async (m: Extract<ToTrack, { type: 'cut' }>) => {
   const marks = m.marks.map((q) => ({ i: at(q.t), taps: q.taps })), dt = N ? (t[N] - t[0]) / N : 1, fixes = new Map(marks.slice(1).map((q) => [q.i, q.taps])), order = [...new Set(marks.map((q) => q.i))].sort((a, b) => a - b);
   let base = new Map<number, Line>(); const newest = m.keepBefore ? at(m.keepBefore.t) : -1;
   if (m.keepBefore) for (const o of await outlinesOf(m.keepBefore.matte).catch(() => [])) { const i = at(o.t); if (Math.abs(t[i] - o.t) < dt) base.set(i, { ...o, t: t[i], sure: 1 }); }
-  const redo = m.keepBefore && base.size > N * 0.9 && marks.some((q) => q.i === newest) && marks[0].i !== newest;
+  const redo = m.keepBefore && t.filter((_, i) => base.has(i) || (base.has(i - 1) && base.has(i + 1))).length > N * 0.9 && marks.some((q) => q.i === newest) && marks[0].i !== newest;
   if (!redo) base = new Map();
   // How often to look: as often as keeps the wait to a few times the clip's length, but never so seldom that a swinging arm is lost.
   // A processor looks equally often however quick it happens to be: on the 10 second clip more looks (6 to 10 a second) were no better, only slower.
-  c.limbs = careful || m.marks.some((q) => q.taps.some((x) => !x[2])) ? null : limbsOf(c, m.id); // whoever took a foot away does not want it back; a phone has no memory to spare for the body tracker beside this
-  let begun = 0, done = 0, told = 0; c.looks = c.spent = c.hits = 0; lapsClear(); const step = () => { if (m.every) return Math.max(1, Math.round((m.every * (1 / 30)) / dt)); const ms = c.looks > 2 ? c.spent / c.looks : 0, rate = !ms ? 10 : n.chip === 'wasm' ? SLOW : Math.max(SLOW, Math.min(careful ? 15 : 60, 4500 / ms)); return Math.max(1, Math.round(1 / rate / dt)); };
+  // Whoever took a foot away does not want it back: with such a point the shape of a person says nothing.
+  c.left.clear(); body?.close(); body = m.marks.some((q) => q.taps.some((x) => !x[2])) ? null : await load('body-points-full.onnx').then((f) => figures(f, two ? (careful ? 1 : 2) : 0)).catch(() => null); c.figure = body && body.see;
+  let begun = 0, done = 0, told = 0; c.looks = c.spent = c.hits = 0; lapsClear(); const step = () => { if (m.every) return Math.max(1, Math.round((m.every * (1 / 30)) / dt)); const ms = c.looks > 2 ? c.spent / c.looks : 0, rate = !ms ? 10 : n.chip === 'wasm' ? SLOW / (c.person && !c.lost ? 1.15 : 1) : Math.max(SLOW, Math.min(careful ? 15 : 60, 4500 / ms)); return Math.max(1, Math.round(1 / rate / dt)); };
   const first = marks[0].i, after = (i: number) => order.find((x) => x > i) ?? N, before = (i: number) => [...order].reverse().find((x) => x < i) ?? 0;
   const total = redo ? after(newest) - before(newest) + 2 : N + 2 + order.reduce((n, i) => n + (i > first ? i - before(i) : i < first ? after(i) - i : 0), 0);
   const tick = () => { const now = performance.now(); if (!begun) begun = now; done++; if (now - told > 120) { told = now; post({ type: 'stage', id: m.id, stage: 'track', done: Math.min(done, total), total, ms: done > 8 ? (now - begun) / (done - 1) : undefined }); } };
   // What is finished so far can be looked at while the rest is still being worked on.
-  let shown = 0; const put = (n: number, l: Line) => { base.set(n, l); if ((base.size - shown) * dt < 1.4) return; shown = base.size; let a = n, b = n; while (base.has(a - 1)) a--; while (base.has(b + 1)) b++; post({ type: 'part', id: m.id, from: t[a], to: t[b], matte: packMatte(W, H, Array.from({ length: b - a + 1 }, (_, k) => base.get(a + k)!)) }); };
+  let shown = 0; const lay = (to: Map<number, Line>) => (n: number, l: Line | null) => { if (l) to.set(n, l); else to.delete(n); }, put = (n: number, l: Line | null) => { lay(base)(n, l); if ((base.size - shown) * dt < 1.4) return; shown = base.size; let a = n, b = n; const has = (i: number) => base.has(i) || c.left.has(i); while (has(a - 1)) a--; while (has(b + 1)) b++; while (!base.has(a)) a++; while (!base.has(b)) b--; post({ type: 'part', id: m.id, from: t[a], to: t[b], matte: packMatte(W, H, Array.from({ length: b - a + 1 }, (_, k) => base.get(a + k)!).filter(Boolean)) }); };
   const mend = (not: number) => async (p: View, now: { grid: Grid; seen: boolean; crop: Rect; parts: Float32Array[] }) => { const q = p.i !== not ? fixes.get(p.i) : undefined; if (!q) return null; const x = await c.mark(p, `run${p.i}`, q, now.seen ? now.grid : null, { crop: now.crop, m: now.parts }); await x.learn(); c.forget(); c.begin(x, false); marked.set(p.i, x); return x; };
   const one = async (i: number) => { for (const k of [i, i + 1, i - 1, i + 2]) if (k >= 0 && k <= N) for await (const p of src.forward(k, k)) return { v: p, img: await p.copy() }; throw new Error('This picture could not be read.'); };
   /** From a marked picture to another one, into `to`. Corrections on the way are taken in when `fix` is set. */
-  const go = async (i: number, end: number, taps: Tap[], prior: Grid | null, to: Map<number, Line>, fresh: boolean, fix: boolean, safe?: (r: () => Rest) => void) => {
+  const go = async (i: number, end: number, taps: Tap[], prior: Grid | null, to: Map<number, Line>, fresh: boolean, fix: boolean, safe?: (r: () => Rest, ready: Promise<unknown>) => void) => {
     let r = r0; if (!r || prior || i !== first) { const { img } = await one(i); r = await c.mark(new Close({ info: { ...m.from.info, rotation: 0 } } as Media, []).view(i, img, [0, 0, W, H]), `run${i}`, taps, prior); img.close(); }
     await r.learn(); c.forget(); c.begin(r, fresh); marked.set(i, r); if (fresh) c.back = [];
     if (end === i) { to.set(i, line(r, t[i])); return; }
-    await c.run(end > i ? src.forward(i, end) : src.backward(end, i, (n) => c.coming(n)), r, t, end, step, (n, l) => (to === base ? put(n, l) : to.set(n, l)), tick, fix ? mend(i) : undefined, fix ? order : [], safe);
+    await c.run(end > i ? src.forward(i, end) : src.backward(end, i, (n) => c.coming(n)), r, t, end, step, to === base ? put : lay(to), tick, fix ? mend(i) : undefined, fix ? order : [], safe);
   };
   const marked = new Map<number, Awaited<ReturnType<Cutter['mark']>>>(), weak: number[] = [];
   /** From a correction back to the mark next to it on the other side. */
-  const back = async (i: number, end: number) => { const r = marked.get(i)!, side = new Map<number, Line>(); if (i === end) return; c.begin(r, true); const views = end > i ? src.forward(i, end) : src.backward(end, i, (n) => c.coming(n)); await c.run(views, r, t, end, step, (n, l) => side.set(n, l), tick); const { worst } = join(base, side, i, end); if (worst < 0.75) weak.push(t[Math.round((i + end) / 2)]); };
+  const back = async (i: number, end: number) => { const r = marked.get(i)!, side = new Map<number, Line>(); if (i === end) return; c.begin(r, true); const views = end > i ? src.forward(i, end) : src.backward(end, i, (n) => c.coming(n)); await c.run(views, r, t, end, step, lay(side), tick); const { worst } = join(base, side, i, end); if (worst < 0.75) weak.push(t[Math.round((i + end) / 2)]); };
   if (redo) {
     const p = base.get(newest)!, prior = opened(p, squareAround(p.rect[0], p.rect[1], p.rect[0] + p.rect[2], p.rect[1] + p.rect[3], 1.2, 32), 192), taps = marks.find((q) => q.i === newest)!.taps, right = after(newest), left = before(newest), side = new Map<number, Line>();
     await go(newest, right, taps, boundsOf(prior) ? prior : null, side, true, false); if (right === N && !order.includes(N)) for (const [i, l] of side) base.set(i, l); else join(base, side, newest, right);
     await back(newest, left);
   } else {
     // A phone's browser may close the page at any moment. What is needed to go on from here is handed out every few seconds.
-    let kept = performance.now(); const safe = (way: 1 | -1) => (order.length > 1 || m.keepBefore ? undefined : (r: () => Rest) => { const now = performance.now(); if (now - kept < 6000) return; kept = now; post({ type: 'held', id: m.id, held: { key: '', way, at: done / total, size: n.size, rest: r(), lines: [...base] } }); });
+    let kept = performance.now(); const safe = (way: 1 | -1) => (order.length > 1 || m.keepBefore ? undefined : (r: () => Rest, ready: Promise<unknown>) => { const now = performance.now(); if (now - kept < 6000) return; kept = now; const at = done / total, rest = r(); void ready.then(() => post({ type: 'held', id: m.id, held: { key: '', way, at, size: n.size, rest, lines: [...base] } }), () => {}); });
     const old = order.length === 1 && !m.keepBefore ? m.back : undefined, rest = old?.rest as Rest | undefined; let r = null as Marked | null;
     const way = old?.way ?? 1; if (old && rest) {
       for (const [i, l] of old.lines as [number, Line][]) base.set(i, l); done = shown = base.size;
@@ -488,9 +479,9 @@ const cut = async (m: Extract<ToTrack, { type: 'cut' }>) => {
     if (order.length === 1) await c.returns((x, y) => (y > x ? src.forward(x, y) : src.backward(y, x, (n) => c.coming(n))), t, step, put, () => {});
     for (const i of order) if (i !== first) await back(i, i > first ? before(i) : after(i));
   }
-  src.end(); c.forget(); c.limbs = null; console.info(`cut-out: ${c.looks} looks at ${base.size} pictures, ${Math.round(c.spent / Math.max(1, c.looks))} ms each, ${ran.size} on ${ran.on}${n.k.own?.two ? `, two at work, ${c.hits} guesses right` : ''}; ${lapsSay(c.looks)}`);
+  src.end(); c.forget(); c.figure = null; body?.close(); body = null; console.info(`cut-out: ${c.looks} looks at ${base.size} pictures, ${Math.round(c.spent / Math.max(1, c.looks))} ms each, ${ran.size} on ${ran.on}${n.k.own?.two ? `, two at work, ${c.hits} guesses right` : ''}; ${lapsSay(c.looks)}`);
   // A picture that the decoder never handed out takes the outline of its neighbour, or the thing would be gone there.
-  const never = t.map((_, i) => i).filter((i) => !base.has(i)); if (never.length) console.info(`cut-out: ${never.length} of ${N + 1} pictures never came: ${never.slice(0, 12).join(' ')}`);
+  const never = t.map((_, i) => i).filter((i) => !base.has(i) && !c.left.has(i)); if (never.length) console.info(`cut-out: ${never.length} of ${N + 1} pictures never came: ${never.slice(0, 12).join(' ')}`);
   if (!m.keepBefore) for (const i of never) for (const k of [i + 1, i - 1, i + 2, i - 2, i + 3]) { const l = base.get(k); if (l) { base.set(i, { ...l, t: t[i] }); break; } }
   const lines = [...base.keys()].sort((a, b) => a - b).map((i) => base.get(i)!);
   return { matte: packMatte(W, H, lines), ms: done > 8 ? ((performance.now() - begun) / (done - 1)) * Math.max(1, 1 / dt / 31) : 0, gone: lines.filter((l) => l.sure < 0).length, looked: c.looks + 1, weak: [...weak, ...doubts(lines)].sort((a, b) => a - b), ran };

@@ -46,7 +46,9 @@ export class Cutout {
 
   /** rgba (or rgb) bytes of the window, stretched to size x size */
   /** `after`: the picture before is still to be found (`next`); only counts where two are at work. */
-  async see(px, ch = 4, after = false) {
+  /** The oldest picture that still waits its turn is needed now. */
+  hurry() { this.own?.hurry?.(); }
+  async see(px, ch = 4, after = 0) {
     if (this.own) { const r = await this.own.see(px, after); return Object.fromEntries(Object.entries(r).map(([k, v]) => [k, this.#t(v.data, v.dims)])); }
     return this.encoder.run({ pixels: this.#t(numbers(px, this.size, ch), [1, 3, this.size, this.size]) });
   }
