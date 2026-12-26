@@ -54,6 +54,9 @@ export const fileTime = (c: Clip, t = player.time) => sourceTime(c, clamp(t, c.s
 
 let w: Worker | null = null, bye = 0, n = 0, wait: { id: number; ok: (m: FromTrack) => void; no: (e: Error) => void; stage?: (m: Extract<FromTrack, { type: 'stage' }>) => void; part?: (m: Extract<FromTrack, { type: 'part' | 'held' }>) => void } | null = null;
 export const quit = () => { clearTimeout(bye); w?.terminate(); w = null; const q = wait; wait = null; q?.no(new Error('cancelled')); };
+// A browser may keep a page that was left for a while, together with a worker that holds hundreds of megabytes: the next page then found no room
+// (iPhone 17 Pro Max, the second cut-out after a reload). Nothing is called cancelled on the way out, so a cut-out goes on from its note.
+globalThis.addEventListener?.('pagehide', () => { clearTimeout(bye); w?.terminate(); }); globalThis.addEventListener?.('pageshow', (e) => { if ((e as PageTransitionEvent).persisted) quit(); });
 let alone = false, gentle = false;
 /** A start that failed is tried once more with nothing but the plainest way of working. */
 export const startOver = (plain: boolean) => { gentle = plain; quit(); };

@@ -99,6 +99,7 @@ const wake = () => {
   send({ type: 'look', base: appBase(), memoryMB: memory(), tight: isApple() || (player.device?.tier ?? 'mid') !== 'high' });
 };
 const quit = () => { clearTimeout(bye); w?.terminate(); w = null; };
+globalThis.addEventListener?.('pagehide', () => { clearTimeout(bye); w?.terminate(); }); globalThis.addEventListener?.('pageshow', (e) => { if ((e as PageTransitionEvent).persisted) { const f = on, id = jobs; quit(); f?.({ type: 'failed', id, message: 'Listening stopped. Try again.' }); } }); // its memory is needed by the page that comes next
 /** Memory taken for a model only comes back when its worker ends. Soon on small devices, a little later on others, in case another line is tried. */
 const rest = () => { clearTimeout(bye); if (!s.job) bye = window.setTimeout(() => { if (!s.job) quit(); }, isApple() || player.device?.tier === 'low' ? 4000 : 45000); };
 /** Finds out which languages work here. Costs a small file, no model. */
