@@ -1,0 +1,20 @@
+pass 09-canvas/intoAFrame (high, 2.8s)
+     {"ways":{"webgl canvas":"255,0,0,255","webgl canvas, flushed":"255,0,0,255","flat canvas":"255,0,0,255","webgl canvas, handed over as a picture":"OperationError: Failed to construct 'VideoFrame': Failed to create video frame","webgl canvas drawn on a flat one":"255,0,0,255","read back":"255,0,0,255","webgl canvas, made a picture":"255,0,0,255","can":{"avc1.640028":true,"avc1.42001f":true,"hvc1.1.6.L93.B0":false,"vp09.00.31.08":true},"chip":"ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11)"}}
+     device: {"tier":"low","draw":42.3,"decode":0}
+pass 09-canvas/smallCopies (high, 4.7s)
+     {"spread of the small copy":{"a canvas, low":36.7,"a canvas, medium":6.5,"a canvas, high":6.5,"a canvas, low, read often":36.7,"a canvas, medium, read often":8.3,"a canvas, high, read often":8.3,"a picture, low":36.7,"a picture, medium":6.5,"a picture, high":6.5,"a picture, low, read often":36.7,"a picture, medium, read often":8.3,"a picture, high, read often":8.3,"a drawn video picture, low":36.7,"a drawn video picture, medium":6.5,"a drawn video picture, high":6.5,"a drawn video picture, low, read often":36.7,"a drawn video picture, medium, read often":8.3,"a drawn video picture, high, read often":8.3,"a video picture, low":36.7,"a video picture, medium":6.5,"a video picture, high":6.5,"a video picture, low, read often":36.8,"a video picture, medium, read often":8.3,"a video picture, high, read often":8.3},"takes ordinary memory for that":false}
+     device: {"tier":"low","draw":40.6,"decode":0}
+pass 28-follow/object (high, 19.6s)
+     {"cuts in it":[2.5],"star on the car":{"typical":2.3,"worst":4.8,"on":[256,261],"keys":17},"told":["cut-out: its files are here"],"after following again from 2 s":{"typical":1.6,"worst":4.8,"on":[257,261]},"after the cut":{"typical":1.4,"worst":9.5,"on":[257,259]}}
+     device: {"tier":"low","draw":52.5,"decode":68}
+pass 28-follow/hands (high, 35.2s)
+     {"star on the left hand, and when it is back":{"d":{"typical":0.9,"worst":2.9,"on":[242,213]},"e":{"typical":0.3,"worst":0.9,"on":[242,212]},"keys":39},"seen and not seen":[[0,1],[4.17,0],[5.07,1]],"star on the first finger":{"typical":1,"worst":3.2,"on":[180,112]},"the other hand":{"typical":0.9,"worst":2.2,"on":[270,215]}}
+     device: {"tier":"low","draw":40.7,"decode":33}
+pass 29-cutout/object (high, 69.3s)
+     {"ms to the first suggestion, tool included":1462,"ms to the outline":3945,"ms for a frame as well":316,"ms for 1.2 s of video":45969,"file":{"bytes":30711,"pace":"{\"cut3\":1258.2}"},"red kept, else kept (% of the car)":[[0.03,100,44],[0.1,100,46],[0.18,100,47],[0.3,100,45],[0.5,99,40],[0.75,100,48],[1.1,99,45]]}
+     device: {"tier":"high","draw":39.8,"decode":28}
+pass 29-cutout/picture (high, 13.2s)
+     {"kept without a tap: middle and share":["0.63","0.59","0.41"]}
+     device: {"tier":"high","draw":40.5,"decode":0}
+
+6 passed, 0 failed, 0 skipped on high
