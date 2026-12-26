@@ -1,0 +1,515 @@
+[
+ {
+  "id": "99-phone/follow",
+  "device": "android-5-large-b2",
+  "checks": [
+   {
+    "name": "the glasses stay on the eyes",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms to find the face, files included": 6809,
+   "ms for 5 s of video": 95428,
+   "distance from the eyes, of 512 (typical, worst)": [
+    10.3,
+    12.1
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 123.08
+ },
+ {
+  "id": "99-phone/cutout",
+  "device": "android-5-large-b2",
+  "checks": [
+   {
+    "name": "the first outline works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap sets a point",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "the outline of the tap works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the Track object button is on the screen",
+    "ok": true,
+    "detail": [
+     186.515625,
+     844,
+     true
+    ]
+   },
+   {
+    "name": "the progress box says what is happening",
+    "ok": true,
+    "detail": "Cutting out 16%\n\nYou can go on editing.\nMinimize"
+   },
+   {
+    "name": "the clip has an outline",
+    "ok": true,
+    "detail": [
+     "Cut out in 2 min. Play it once to check the edges."
+    ]
+   },
+   {
+    "name": "the car is still there, nearly all of it",
+    "ok": true,
+    "detail": [
+     [
+      0.1,
+      0.91
+     ],
+     [
+      0.3,
+      0.95
+     ],
+     [
+      0.6,
+      0.9
+     ]
+    ]
+   },
+   {
+    "name": "the ground is gone",
+    "ok": true,
+    "detail": [
+     [
+      0.1,
+      207,
+      57244
+     ],
+     [
+      0.3,
+      182,
+      57286
+     ],
+     [
+      0.6,
+      163,
+      57305
+     ]
+    ]
+   },
+   {
+    "name": "Done puts it on its own layer",
+    "ok": true,
+    "detail": [
+     false,
+     true
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms to the first suggestion, files included": 23,
+   "ms for one tap": 3502,
+   "where the tap went, what is kept": {
+    "red": 25,
+    "dot": [
+     229.80001831054688,
+     502.20001220703125
+    ],
+    "stage": [
+     0,
+     52,
+     448,
+     606
+    ],
+    "says": "1"
+   },
+   "the workers said": [],
+   "ms for the whole clip here, not a phone's speed": 109581,
+   "red points of the car, green points of the ground": [
+    [
+     0.1,
+     207,
+     57244
+    ],
+    [
+     0.3,
+     182,
+     57286
+    ],
+    [
+     0.6,
+     163,
+     57305
+    ]
+   ],
+   "red points before": [
+    227,
+    192,
+    181
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 148.448
+ },
+ {
+  "id": "99-phone/cutoutLong",
+  "device": "android-5-large-b2",
+  "checks": [
+   {
+    "name": "the first outline works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap sets a point",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "the outline of the tap works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the Track object button is on the screen",
+    "ok": true,
+    "detail": [
+     186.515625,
+     844,
+     true
+    ]
+   },
+   {
+    "name": "the progress box says what is happening",
+    "ok": true,
+    "detail": "Cutting out 1%\n\nYou can go on editing.\nMinimize"
+   },
+   {
+    "name": "the clip has an outline",
+    "ok": true,
+    "detail": [
+     "Cut out. In some pictures it was not seen and is empty there. Play it once to check."
+    ]
+   },
+   {
+    "name": "the car is still there, nearly all of it",
+    "ok": true,
+    "detail": [
+     [
+      0.5,
+      0.93
+     ],
+     [
+      1.5,
+      0.89
+     ],
+     [
+      3,
+      0.88
+     ],
+     [
+      7,
+      0.94
+     ],
+     [
+      8.5,
+      0.93
+     ],
+     [
+      9.5,
+      0.94
+     ],
+     [
+      11,
+      0.93
+     ],
+     [
+      12.5,
+      0.82
+     ],
+     [
+      13.5,
+      0.92
+     ]
+    ]
+   },
+   {
+    "name": "the ground is gone",
+    "ok": true,
+    "detail": [
+     [
+      0.5,
+      420,
+      56956
+     ],
+     [
+      1.5,
+      311,
+      57121
+     ],
+     [
+      3,
+      212,
+      57276
+     ],
+     [
+      7,
+      205,
+      57285
+     ],
+     [
+      8.5,
+      341,
+      57087
+     ],
+     [
+      9.5,
+      413,
+      56975
+     ],
+     [
+      11,
+      452,
+      56914
+     ],
+     [
+      12.5,
+      149,
+      57347
+     ],
+     [
+      13.5,
+      338,
+      57076
+     ]
+    ]
+   },
+   {
+    "name": "nothing else is kept while the car is away",
+    "ok": true,
+    "detail": [
+     [
+      4.5,
+      0,
+      57600
+     ],
+     [
+      5.5,
+      0,
+      57600
+     ]
+    ]
+   },
+   {
+    "name": "Done puts it on its own layer",
+    "ok": true,
+    "detail": [
+     false,
+     true
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms to the first suggestion, files included": 11,
+   "ms for one tap": 5789,
+   "where the tap went, what is kept": {
+    "red": 35,
+    "dot": [
+     229.80001831054688,
+     502.20001220703125
+    ],
+    "stage": [
+     0,
+     52,
+     448,
+     606
+    ],
+    "says": "1"
+   },
+   "the workers said": [],
+   "ms for the whole clip here, not a phone's speed": 384499,
+   "red points of the car, green points of the ground": [
+    [
+     0.5,
+     420,
+     56956
+    ],
+    [
+     1.5,
+     311,
+     57121
+    ],
+    [
+     3,
+     212,
+     57276
+    ],
+    [
+     7,
+     205,
+     57285
+    ],
+    [
+     8.5,
+     341,
+     57087
+    ],
+    [
+     9.5,
+     413,
+     56975
+    ],
+    [
+     11,
+     452,
+     56914
+    ],
+    [
+     12.5,
+     149,
+     57347
+    ],
+    [
+     13.5,
+     338,
+     57076
+    ]
+   ],
+   "red points before": [
+    450,
+    349,
+    241,
+    219,
+    367,
+    441,
+    487,
+    181,
+    367
+   ],
+   "while the car is away": [
+    [
+     4.5,
+     0,
+     57600
+    ],
+    [
+     5.5,
+     0,
+     57600
+    ]
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 441.884
+ },
+ {
+  "id": "99-phone/captions",
+  "device": "android-5-large-b2",
+  "checks": [
+   {
+    "name": "it wrote what was said",
+    "ok": true,
+    "detail": "Today we are going to visit the palace in the middle of the city, after a lunch we will walk to the market."
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms for English, 79 MB of files included": 12131,
+   "heard": "Today we are going to visit the palace in the middle of the city, after a lunch we will walk to the market."
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 23.555
+ },
+ {
+  "id": "99-phone/exportTime",
+  "device": "android-5-large-b2",
+  "checks": [
+   {
+    "name": "every picture of the file is the one of its moment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "pictures, farthest off": [
+    75,
+    "0.025"
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 20.946
+ },
+ {
+  "id": "99-phone/exportIt",
+  "device": "android-5-large-b2",
+  "checks": [
+   {
+    "name": "H.264 where the phone can write it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a whole video with sound comes out",
+    "ok": true,
+    "detail": [
+     [
+      "vp9",
+      "60"
+     ],
+     [
+      "aac",
+      "93"
+     ]
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "told about the format": {
+    "codec": "vp9",
+    "toasts": []
+   },
+   "ms for 2 s": 16900,
+   "kind of picture": "vp9"
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 23.581
+ }
+]
