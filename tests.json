@@ -1,0 +1,2888 @@
+[
+ {
+  "id": "25-editing/linked",
+  "device": "high",
+  "checks": [
+   {
+    "name": "both texts moved with their clips",
+    "ok": true,
+    "detail": {
+     "cmy4en6ka2hpfy": 0,
+     "cmy4en6kc3orhr": 1,
+     "cmy4en6kc4pssx": 3,
+     "cmy4en6kd5j95e": 1.5,
+     "cmy4en6ke77zug": 3.5
+    }
+   },
+   {
+    "name": "one undo puts everything back",
+    "ok": true,
+    "detail": {
+     "cmy4en6ka2hpfy": 0,
+     "cmy4en6kc3orhr": 2,
+     "cmy4en6kc4pssx": 4,
+     "cmy4en6kd5j95e": 2.5,
+     "cmy4en6ke77zug": 4.5
+    }
+   },
+   {
+    "name": "deleting a clip takes its text along and says so",
+    "ok": true,
+    "detail": {
+     "s": {
+      "cmy4en6ka2hpfy": 0,
+      "cmy4en6kc4pssx": 2,
+      "cmy4en6ke77zug": 2.5
+     },
+     "r": [
+      "Also removed the linked clip that was over it"
+     ]
+    }
+   },
+   {
+    "name": "with the switch off they stay",
+    "ok": true,
+    "detail": {
+     "cmy4en6ka2hpfy": 0,
+     "cmy4en6kc3orhr": 1,
+     "cmy4en6kc4pssx": 3,
+     "cmy4en6kd5j95e": 2.5,
+     "cmy4en6ke77zug": 4.5
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.163
+ },
+ {
+  "id": "25-editing/gaps",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the gap shows the background colour",
+    "ok": true,
+    "detail": [
+     32,
+     64,
+     96
+    ]
+   },
+   {
+    "name": "the clip after the gap is in the right place",
+    "ok": true,
+    "detail": 135
+   },
+   {
+    "name": "180 frames",
+    "ok": true,
+    "detail": 180
+   },
+   {
+    "name": "frames before and after are right",
+    "ok": true,
+    "detail": [
+     0,
+     59,
+     120,
+     179
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.999
+ },
+ {
+  "id": "25-editing/offClips",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the sticker shows",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "switched off it is gone and the video shows",
+    "ok": true,
+    "detail": 30
+   },
+   {
+    "name": "a main clip that is off is a stretch of background",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "and silent",
+    "ok": true,
+    "detail": 0
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 2.205
+ },
+ {
+  "id": "25-editing/curvesAndColours",
+  "device": "high",
+  "checks": [
+   {
+    "name": "plain grey",
+    "ok": true,
+    "detail": [
+     128,
+     128,
+     128
+    ]
+   },
+   {
+    "name": "master curve lifts the middle to 75%",
+    "ok": true,
+    "detail": [
+     192,
+     192,
+     192
+    ]
+   },
+   {
+    "name": "the red curve changes red alone",
+    "ok": true,
+    "detail": [
+     65,
+     129,
+     129
+    ]
+   },
+   {
+    "name": "red without strength is grey",
+    "ok": true,
+    "detail": [
+     128,
+     128,
+     128
+    ]
+   },
+   {
+    "name": "the aqua sliders leave red alone",
+    "ok": true,
+    "detail": [
+     224,
+     32,
+     32
+    ]
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 2.162
+ },
+ {
+  "id": "25-editing/colourTable",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the file is in the project",
+    "ok": true,
+    "detail": {
+     "name": "swap",
+     "files": 1
+    }
+   },
+   {
+    "name": "red and blue change places",
+    "ok": true,
+    "detail": [
+     64,
+     129,
+     192
+    ]
+   },
+   {
+    "name": "half strength is half way",
+    "ok": true,
+    "detail": [
+     129,
+     129,
+     129
+    ]
+   },
+   {
+    "name": "the finished file has it too",
+    "ok": true,
+    "detail": [
+     62,
+     130,
+     191
+    ]
+   },
+   {
+    "name": "a wrong file is refused in words",
+    "ok": true,
+    "detail": {
+     "y": null,
+     "said": [
+      "This is not a colour table (.cube) that Epic Cut can read."
+     ]
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.96
+ },
+ {
+  "id": "25-editing/deepBlends",
+  "device": "high",
+  "checks": [
+   {
+    "name": "all six match",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.914
+ },
+ {
+  "id": "25-editing/movingStrengths",
+  "device": "high",
+  "checks": [
+   {
+    "name": "adjustments fade in",
+    "ok": true,
+    "detail": [
+     [
+      64,
+      64,
+      64
+     ],
+     [
+      112,
+      112,
+      112
+     ],
+     [
+      185,
+      185,
+      185
+     ]
+    ]
+   },
+   {
+    "name": "a mask moves over the middle",
+    "ok": true,
+    "detail": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      64,
+      64,
+      64
+     ]
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 2.031
+ },
+ {
+  "id": "25-editing/backgroundPicture",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the picture fills the space round the video",
+    "ok": true,
+    "detail": [
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      63,
+      91,
+      119,
+      41,
+      69,
+      98,
+      37,
+      63,
+      94,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      171,
+      157,
+      144,
+      169,
+      148,
+      126,
+      207,
+      198,
+      193,
+      73,
+      97,
+      123,
+      53,
+      76,
+      105,
+      46,
+      70,
+      99,
+      171,
+      93,
+      92,
+      157,
+      98,
+      80,
+      39,
+      31,
+      31
+     ]
+    ]
+   },
+   {
+    "name": "it is in the file",
+    "ok": true,
+    "detail": 110064
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.277
+ },
+ {
+  "id": "25-editing/scenes",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the clip is split at its scene changes",
+    "ok": true,
+    "detail": {
+     "n": [
+      0,
+      2,
+      4,
+      6
+     ],
+     "said": [
+      "Split into 4 clips"
+     ],
+     "work": null
+    }
+   }
+  ],
+  "measures": {
+   "cuts": {
+    "n": [
+     0,
+     2,
+     4,
+     6
+    ],
+    "said": [
+     "Split into 4 clips"
+    ],
+    "work": null
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.495
+ },
+ {
+  "id": "25-editing/copyLook",
+  "device": "high",
+  "checks": [
+   {
+    "name": "only the chosen parts went over",
+    "ok": true,
+    "detail": [
+     [
+      "golden",
+      "glow",
+      0.7,
+      "pop",
+      0.3
+     ],
+     [
+      "golden",
+      "",
+      1,
+      "pop",
+      1
+     ],
+     [
+      "golden",
+      "",
+      1,
+      "pop",
+      1
+     ]
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 2.003
+ },
+ {
+  "id": "25-editing/order",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the later one is in front",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "brought forwards",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 1.937
+ },
+ {
+  "id": "25-editing/sameInFile",
+  "device": "high",
+  "checks": [
+   {
+    "name": "195 frames",
+    "ok": true,
+    "detail": 195
+   },
+   {
+    "name": "the same frame fits best everywhere",
+    "ok": true,
+    "detail": [
+     {
+      "f": 0,
+      "off": [
+       null,
+       0.82,
+       8
+      ]
+     },
+     {
+      "f": 17,
+      "off": [
+       8.81,
+       1.21,
+       11.27
+      ]
+     },
+     {
+      "f": 45,
+      "off": [
+       10.44,
+       2.52,
+       12.57
+      ]
+     },
+     {
+      "f": 59,
+      "off": [
+       10.85,
+       3.18,
+       44.34
+      ]
+     },
+     {
+      "f": 60,
+      "off": [
+       44.41,
+       1.02,
+       2.98
+      ]
+     },
+     {
+      "f": 88,
+      "off": [
+       3.42,
+       1.24,
+       3.9
+      ]
+     },
+     {
+      "f": 119,
+      "off": [
+       2.98,
+       1.12,
+       13.13
+      ]
+     },
+     {
+      "f": 125,
+      "off": [
+       0.64,
+       0.64,
+       0.72
+      ]
+     },
+     {
+      "f": 136,
+      "off": [
+       8.26,
+       1.44,
+       10.47
+      ]
+     },
+     {
+      "f": 160,
+      "off": [
+       7.94,
+       0.87,
+       10.19
+      ]
+     },
+     {
+      "f": 194,
+      "off": [
+       7.88,
+       0.72,
+       null
+      ]
+     }
+    ]
+   },
+   {
+    "name": "and its colours are the same but for what the video format loses (2.5 of 255 without any look)",
+    "ok": true,
+    "detail": [
+     {
+      "f": 0,
+      "off": [
+       null,
+       0.82,
+       8
+      ]
+     },
+     {
+      "f": 17,
+      "off": [
+       8.81,
+       1.21,
+       11.27
+      ]
+     },
+     {
+      "f": 45,
+      "off": [
+       10.44,
+       2.52,
+       12.57
+      ]
+     },
+     {
+      "f": 59,
+      "off": [
+       10.85,
+       3.18,
+       44.34
+      ]
+     },
+     {
+      "f": 60,
+      "off": [
+       44.41,
+       1.02,
+       2.98
+      ]
+     },
+     {
+      "f": 88,
+      "off": [
+       3.42,
+       1.24,
+       3.9
+      ]
+     },
+     {
+      "f": 119,
+      "off": [
+       2.98,
+       1.12,
+       13.13
+      ]
+     },
+     {
+      "f": 125,
+      "off": [
+       0.64,
+       0.64,
+       0.72
+      ]
+     },
+     {
+      "f": 136,
+      "off": [
+       8.26,
+       1.44,
+       10.47
+      ]
+     },
+     {
+      "f": 160,
+      "off": [
+       7.94,
+       0.87,
+       10.19
+      ]
+     },
+     {
+      "f": 194,
+      "off": [
+       7.88,
+       0.72,
+       null
+      ]
+     }
+    ]
+   }
+  ],
+  "measures": {
+   "difference to the frame before, the same, the next": [
+    {
+     "f": 0,
+     "off": [
+      null,
+      0.82,
+      8
+     ]
+    },
+    {
+     "f": 17,
+     "off": [
+      8.81,
+      1.21,
+      11.27
+     ]
+    },
+    {
+     "f": 45,
+     "off": [
+      10.44,
+      2.52,
+      12.57
+     ]
+    },
+    {
+     "f": 59,
+     "off": [
+      10.85,
+      3.18,
+      44.34
+     ]
+    },
+    {
+     "f": 60,
+     "off": [
+      44.41,
+      1.02,
+      2.98
+     ]
+    },
+    {
+     "f": 88,
+     "off": [
+      3.42,
+      1.24,
+      3.9
+     ]
+    },
+    {
+     "f": 119,
+     "off": [
+      2.98,
+      1.12,
+      13.13
+     ]
+    },
+    {
+     "f": 125,
+     "off": [
+      0.64,
+      0.64,
+      0.72
+     ]
+    },
+    {
+     "f": 136,
+     "off": [
+      8.26,
+      1.44,
+      10.47
+     ]
+    },
+    {
+     "f": 160,
+     "off": [
+      7.94,
+      0.87,
+      10.19
+     ]
+    },
+    {
+     "f": 194,
+     "off": [
+      7.88,
+      0.72,
+      null
+     ]
+    }
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.5,
+   "decode": 246
+  },
+  "console": [],
+  "seconds": 6.951
+ },
+ {
+  "id": "25-editing/musicUnderSpeech",
+  "device": "high",
+  "checks": [
+   {
+    "name": "down to 30% under the words and the same elsewhere",
+    "ok": true,
+    "detail": {
+     "before": [
+      0.08394757223598798,
+      0.0839463883662435,
+      0.08394595279776172
+     ],
+     "after": [
+      0.08394757223598798,
+      0.02518391650874042,
+      0.08394595279776172
+     ]
+    }
+   }
+  ],
+  "measures": {
+   "level": {
+    "before": [
+     0.08394757223598798,
+     0.0839463883662435,
+     0.08394595279776172
+    ],
+    "after": [
+     0.08394757223598798,
+     0.02518391650874042,
+     0.08394595279776172
+    ]
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.9,
+   "decode": 0
+  },
+  "console": [
+   "page: TypeError: Cannot read properties of null (reading 'text')\n    at clipName (http://127.0.0.1:54041/src/ui/timeline/paint.ts:212:62)\n    at clip (http://127.0.0.1:54041/src/ui/timeline/paint.ts:373:16)\n    at TimelineView.paint (http://127.0.0.1:54041/src/ui/timeline/view.ts:530:5)\n    at frame (http://127.0.0.1:54041/src/ui/timeline/view.ts:398:68)"
+  ],
+  "seconds": 3.908
+ },
+ {
+  "id": "25-editing/ownFont",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the words are drawn in it",
+    "ok": true,
+    "detail": {
+     "was": 347,
+     "now": 248,
+     "same": 251
+    }
+   },
+   {
+    "name": "a wrong file is refused in words",
+    "ok": true,
+    "detail": [
+     null,
+     [
+      "x.ttf: This is not a font file. TTF, OTF, WOFF and WOFF2 work."
+     ]
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 2.078
+ },
+ {
+  "id": "25-editing/templateWithTable",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the table came along",
+    "ok": true,
+    "detail": {
+     "files": [
+      "swap"
+     ],
+     "lut": true,
+     "at": 0.2
+    }
+   },
+   {
+    "name": "and colours the new clip the same way",
+    "ok": true,
+    "detail": [
+     [
+      139,
+      114,
+      87,
+      124,
+      97,
+      71,
+      91,
+      59,
+      36,
+      113,
+      81,
+      50,
+      116,
+      84,
+      53,
+      117,
+      84,
+      53,
+      113,
+      81,
+      50,
+      116,
+      84,
+      53,
+      117,
+      84,
+      53
+     ],
+     [
+      139,
+      114,
+      87,
+      124,
+      97,
+      71,
+      91,
+      59,
+      36,
+      113,
+      81,
+      50,
+      116,
+      84,
+      53,
+      117,
+      84,
+      53,
+      113,
+      81,
+      50,
+      116,
+      84,
+      53,
+      117,
+      84,
+      53
+     ]
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 2.222
+ },
+ {
+  "id": "25-editing/movingPictures",
+  "device": "high",
+  "checks": [
+   {
+    "name": "each moment shows the right picture of the GIF",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "moves.gif: the square travels and leaves nothing behind",
+    "ok": true,
+    "detail": [
+     [
+      2,
+      122,
+      129
+     ],
+     [
+      202,
+      322,
+      129
+     ],
+     [
+      442,
+      562,
+      129
+     ],
+     [
+      202,
+      322,
+      129
+     ]
+    ]
+   },
+   {
+    "name": "moves.webp: the square travels and leaves nothing behind",
+    "ok": true,
+    "detail": [
+     [
+      2,
+      122,
+      129
+     ],
+     [
+      202,
+      322,
+      129
+     ],
+     [
+      442,
+      562,
+      129
+     ],
+     [
+      202,
+      322,
+      129
+     ]
+    ]
+   },
+   {
+    "name": "and in the finished file",
+    "ok": true,
+    "detail": [
+     200,
+     323
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.975
+ },
+ {
+  "id": "25-editing/linkedCost",
+  "device": "high",
+  "checks": [
+   {
+    "name": "under 8 ms",
+    "ok": true,
+    "detail": {
+     "median": 3,
+     "worst": 15
+    }
+   }
+  ],
+  "measures": {
+   "msPerLinkedTrim": {
+    "median": 3,
+    "worst": 15
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.784
+ },
+ {
+  "id": "25-editing/oldProject",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it opens with everything filled in",
+    "ok": true,
+    "detail": {
+     "files": [],
+     "linked": true,
+     "gaps": false,
+     "n": 3,
+     "said": [
+      "Opened \"Test\""
+     ]
+    }
+   },
+   {
+    "name": "and can be edited",
+    "ok": true,
+    "detail": {
+     "cmy4eoa7kf6tl60": 0,
+     "cmy4eoa7kf72w4l": 1,
+     "cmy4eoa7kf853ev": 3,
+     "cmy4eoa7lf9mi5f": 1.5
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 1.95
+ },
+ {
+  "id": "25-editing/groupOnScreen",
+  "device": "high",
+  "checks": [
+   {
+    "name": "both are grouped and selected",
+    "ok": true,
+    "detail": {
+     "sel": [
+      "cmy4eobr5fg86j1",
+      "cmy4eobr5fid0hi"
+     ],
+     "g": [
+      "cmy4eobr5fg86j1",
+      "cmy4eobr5fid0hi"
+     ],
+     "adding": false
+    }
+   },
+   {
+    "name": "tapping one selects both",
+    "ok": true,
+    "detail": 2
+   },
+   {
+    "name": "dragging one moves both",
+    "ok": true,
+    "detail": {
+     "cmy4eobr5fdxo72": 0,
+     "cmy4eobr5feezow": 2,
+     "cmy4eobr5ff6eu1": 4,
+     "cmy4eobr5fg86j1": 2,
+     "cmy4eobr5fid0hi": 3.5
+    }
+   },
+   {
+    "name": "the end of the group can be trimmed",
+    "ok": true,
+    "detail": {
+     "d": 0.5,
+     "st": {
+      "cmy4eobr5fdxo72": 0,
+      "cmy4eobr5feezow": 2,
+      "cmy4eobr5ff6eu1": 4,
+      "cmy4eobr5fg86j1": 2,
+      "cmy4eobr5fid0hi": 3.5
+     }
+    }
+   },
+   {
+    "name": "another tap chooses just that clip",
+    "ok": true,
+    "detail": 1
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.8,
+   "decode": 92
+  },
+  "console": [],
+  "seconds": 6.553
+ },
+ {
+  "id": "33-space/walk",
+  "device": "high",
+  "checks": [
+   {
+    "name": "one shot that moves",
+    "ok": true,
+    "detail": 1
+   },
+   {
+    "name": "it stands in the scene",
+    "ok": true,
+    "detail": [
+     0,
+     5
+    ]
+   },
+   {
+    "name": "it stands in the scene",
+    "ok": true,
+    "detail": [
+     0,
+     5
+    ]
+   },
+   {
+    "name": "it stands in the scene",
+    "ok": true,
+    "detail": [
+     0,
+     5
+    ]
+   },
+   {
+    "name": "it stands in the scene",
+    "ok": true,
+    "detail": [
+     0,
+     5
+    ]
+   },
+   {
+    "name": "at least 90% within 6",
+    "ok": true,
+    "detail": {
+     "all": 100,
+     "each": [
+      [
+       100,
+       0.1,
+       0.3,
+       "wall",
+       1.27
+      ],
+      [
+       100,
+       0.1,
+       0.4,
+       "wall",
+       1.27
+      ],
+      [
+       100,
+       0.2,
+       0.4,
+       "ground",
+       1.27
+      ],
+      [
+       100,
+       0.1,
+       1,
+       "ground",
+       1.27
+      ]
+     ]
+    }
+   },
+   {
+    "name": "the engine draws it there",
+    "ok": true,
+    "detail": [
+     0.402441017302992,
+     0.7920138821615728
+    ]
+   },
+   {
+    "name": "nothing went out",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms to work out 5 s": 3331,
+   "scene": {
+    "kind": [
+     "moves"
+    ],
+    "lens": [
+     "0.72"
+    ],
+    "left": [
+     0.26
+    ]
+   },
+   "within 6 of 720": 100,
+   "drawn against worked out": [
+    0.4,
+    0.8
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34,
+   "decode": 42
+  },
+  "console": [],
+  "seconds": 23.511
+ },
+ {
+  "id": "33-space/things",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it lies on the ground",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a finger moves it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "to where the finger went",
+    "ok": true,
+    "detail": [
+     0.6190730023514613,
+     0.7960096636795385
+    ]
+   },
+   {
+    "name": "one undo takes the move back",
+    "ok": true,
+    "detail": [
+     "0.013718841243204888,0.514741049788306,1.4135591667993905",
+     "0.013718841243204888,0.514741049788306,1.4135591667993905",
+     2,
+     [
+      2,
+      null,
+      "0.015700466737696688,0.4632182640747,1.5058006450904253"
+     ]
+    ]
+   },
+   {
+    "name": "the camera stays known after undo",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "back in the editor",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the export shows the same",
+    "ok": true,
+    "detail": [
+     1.8,
+     2.5,
+     2.1
+    ]
+   },
+   {
+    "name": "it is still a layer of the scene",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "export against preview, steps of 255": [
+    1.8,
+    2.5,
+    2.1
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.1,
+   "decode": 46
+  },
+  "console": [],
+  "seconds": 21.649
+ },
+ {
+  "id": "33-space/play",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it plays",
+    "ok": true,
+    "detail": {
+     "startMs": 181,
+     "fps": 30,
+     "medianGap": 34,
+     "p95Gap": 36,
+     "worstGap": 39,
+     "over50ms": 0,
+     "undecoded": 0,
+     "scale": 1,
+     "soundGaps": 0,
+     "soundLate": 0,
+     "longTasks": 1,
+     "longestTask": 58,
+     "playing": true,
+     "at": 4.02,
+     "load": 0
+    }
+   }
+  ],
+  "measures": {
+   "two texts in the scene": {
+    "startMs": 181,
+    "fps": 30,
+    "medianGap": 34,
+    "p95Gap": 36,
+    "worstGap": 39,
+    "over50ms": 0,
+    "undecoded": 0,
+    "scale": 1,
+    "soundGaps": 0,
+    "soundLate": 0,
+    "longTasks": 1,
+    "longestTask": 58,
+    "playing": true,
+    "at": 4.02,
+    "load": 0
+   },
+   "the same texts flat": {
+    "startMs": 89,
+    "fps": 30,
+    "medianGap": 33,
+    "p95Gap": 36,
+    "worstGap": 41,
+    "over50ms": 0,
+    "undecoded": 0,
+    "scale": 1,
+    "soundGaps": 0,
+    "soundLate": 0,
+    "longTasks": 0,
+    "longestTask": 0,
+    "playing": true,
+    "at": 4.01,
+    "load": 0
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.9,
+   "decode": 31
+  },
+  "console": [],
+  "seconds": 18.272
+ },
+ {
+  "id": "33-space/cut",
+  "device": "high",
+  "checks": [
+   {
+    "name": "two shots",
+    "ok": true,
+    "detail": [
+     75,
+     75
+    ]
+   },
+   {
+    "name": "it lives in the second shot only",
+    "ok": true,
+    "detail": [
+     2.5,
+     1
+    ]
+   },
+   {
+    "name": "at least 90% within 6",
+    "ok": true,
+    "detail": 100
+   }
+  ],
+  "measures": {
+   "within 6 of 720": 100
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.4,
+   "decode": 29
+  },
+  "console": [],
+  "seconds": 10.5
+ },
+ {
+  "id": "33-space/stops",
+  "device": "high",
+  "checks": [
+   {
+    "name": "cancelled without a word",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "nothing was kept",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "says why in plain words",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.1,
+   "decode": 30
+  },
+  "console": [
+   "space Error: This clip is too short for 3D space.\n    at work (http://127.0.0.1:54041/src/ai/space/worker.ts?worker_file=&type=module&entry=1:29:19)\n    at async self.onmessage (http://127.0.0.1:54041/src/ai/space/worker.ts?worker_file=&type=module&entry=1:128:3)",
+   "space Error: This clip is too short for 3D space.\n    at w.onmessage (http://127.0.0.1:54041/src/ui/space/space.ts:92:34)"
+  ],
+  "seconds": 5.024
+ },
+ {
+  "id": "41-letters/waysIn",
+  "device": "high",
+  "checks": [
+   {
+    "name": "all 48 moves (animIn) move and settle",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 11.052
+ },
+ {
+  "id": "41-letters/waysOut",
+  "device": "high",
+  "checks": [
+   {
+    "name": "all 48 moves (animOut) move and settle",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 11.014
+ },
+ {
+  "id": "41-letters/loops",
+  "device": "high",
+  "checks": [
+   {
+    "name": "all 18 moves (animLoop) move and settle",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.033
+ },
+ {
+  "id": "41-letters/whole",
+  "device": "high",
+  "checks": [
+   {
+    "name": "Kannada is the same in pieces",
+    "ok": true,
+    "detail": [
+     0,
+     0
+    ]
+   },
+   {
+    "name": "Hindi is the same in pieces",
+    "ok": true,
+    "detail": [
+     0,
+     0
+    ]
+   },
+   {
+    "name": "Tamil is the same in pieces",
+    "ok": true,
+    "detail": [
+     0,
+     0
+    ]
+   },
+   {
+    "name": "Telugu is the same in pieces",
+    "ok": true,
+    "detail": [
+     0,
+     0
+    ]
+   },
+   {
+    "name": "Malayalam is the same in pieces",
+    "ok": true,
+    "detail": [
+     0,
+     0
+    ]
+   },
+   {
+    "name": "Bengali is the same in pieces",
+    "ok": true,
+    "detail": [
+     0,
+     0
+    ]
+   },
+   {
+    "name": "Gujarati is the same in pieces",
+    "ok": true,
+    "detail": [
+     0,
+     0
+    ]
+   },
+   {
+    "name": "Punjabi is the same in pieces",
+    "ok": true,
+    "detail": [
+     0,
+     0
+    ]
+   },
+   {
+    "name": "Odia is the same in pieces",
+    "ok": true,
+    "detail": [
+     0,
+     0
+    ]
+   },
+   {
+    "name": "Sinhala is the same in pieces",
+    "ok": true,
+    "detail": [
+     0,
+     0
+    ]
+   },
+   {
+    "name": "Arabic is the same in pieces",
+    "ok": true,
+    "detail": [
+     0,
+     0
+    ]
+   },
+   {
+    "name": "Urdu is the same in pieces",
+    "ok": true,
+    "detail": [
+     0,
+     0
+    ]
+   },
+   {
+    "name": "Hebrew is the same in pieces",
+    "ok": true,
+    "detail": [
+     0,
+     0
+    ]
+   },
+   {
+    "name": "Thai is the same in pieces",
+    "ok": true,
+    "detail": [
+     0,
+     0
+    ]
+   },
+   {
+    "name": "Russian is the same in pieces",
+    "ok": true,
+    "detail": [
+     0,
+     0
+    ]
+   },
+   {
+    "name": "emoji is the same in pieces",
+    "ok": true,
+    "detail": [
+     0,
+     0
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 7.887
+ },
+ {
+  "id": "41-letters/standIns",
+  "device": "high",
+  "checks": [
+   {
+    "name": "nothing is fetched for Latin and Kannada",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "the Arabic font is here once it is needed",
+    "ok": true,
+    "detail": true
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.949
+ },
+ {
+  "id": "41-letters/exportIsPreview",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the file shows the letters where the preview does",
+    "ok": true,
+    "detail": [
+     1.7,
+     0.9,
+     9.2,
+     0.9,
+     1.6,
+     1.6,
+     1.4,
+     1
+    ]
+   }
+  ],
+  "measures": {
+   "off": 9.2
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.623
+ },
+ {
+  "id": "41-letters/ownFonts",
+  "device": "high",
+  "checks": [
+   {
+    "name": "page.ttf is refused with a reason",
+    "ok": true,
+    "detail": {
+     "said": [
+      "page.ttf: This is not a font file. TTF, OTF, WOFF and WOFF2 work."
+     ]
+    }
+   },
+   {
+    "name": "half.woff2 is refused with a reason",
+    "ok": true,
+    "detail": {
+     "said": [
+      "half.woff2: Part of this font file is missing. Download or copy it again."
+     ]
+    }
+   },
+   {
+    "name": "many.ttc is refused with a reason",
+    "ok": true,
+    "detail": {
+     "said": [
+      "many.ttc: This file holds several fonts in one (TTC). Save the one you want as TTF or OTF and add that."
+     ]
+    }
+   },
+   {
+    "name": "broken.ttf is refused with a reason",
+    "ok": true,
+    "detail": {
+     "said": [
+      "broken.ttf: This font file is damaged, or this browser cannot read it."
+     ]
+    }
+   },
+   {
+    "name": "a good one is taken",
+    "ok": true,
+    "detail": {
+     "id": "xmy4er4c669ofe",
+     "said": [
+      "broken.ttf: This font file is damaged, or this browser cannot read it."
+     ]
+    }
+   },
+   {
+    "name": "the text uses it",
+    "ok": true,
+    "detail": "own-xmy4er4c669ofe"
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [
+   "OTS parsing error: excessive (or zero) number of tables"
+  ],
+  "seconds": 2.265
+ },
+ {
+  "id": "41-staged/draws",
+  "device": "high",
+  "checks": [
+   {
+    "name": "every one is seen",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "measured: the words can be changed",
+    "ok": true,
+    "detail": 0.6426595052083334
+   },
+   {
+    "name": "closeupbox: the words can be changed",
+    "ok": true,
+    "detail": 6.705385561342593
+   },
+   {
+    "name": "whitefigure: the words can be changed",
+    "ok": true,
+    "detail": 1.3281950774016205
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.6,
+   "decode": 73
+  },
+  "console": [],
+  "seconds": 12.894
+ },
+ {
+  "id": "41-staged/sits",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the figure and the left stay",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the right is another place",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a jump changes nothing",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "figure / left half changed by, right half another": "0.0 / 0.0 / 100%"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.7,
+   "decode": 80
+  },
+  "console": [],
+  "seconds": 9.353
+ },
+ {
+  "id": "41-staged/export1",
+  "device": "high",
+  "checks": [
+   {
+    "name": "5 are the same in the file",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "file against preview": "detailboxes 1.5, plainground 0.8, closeupbox 1.0, halfworld 1.3, quickposes 1.1"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.5,
+   "decode": 91
+  },
+  "console": [],
+  "seconds": 13.249
+ },
+ {
+  "id": "41-staged/export2",
+  "device": "high",
+  "checks": [
+   {
+    "name": "5 are the same in the file",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "file against preview": "detailloops 0.8, measured 0.8, whitefigure 1.6, oneafterother 2.1, lightdisc 1.3"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.6,
+   "decode": 74
+  },
+  "console": [],
+  "seconds": 13.032
+ },
+ {
+  "id": "43-fonts/latin1",
+  "device": "high",
+  "checks": [
+   {
+    "name": "9 fonts are drawn with their own letters",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "off": 0.1
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.625
+ },
+ {
+  "id": "43-fonts/latin2",
+  "device": "high",
+  "checks": [
+   {
+    "name": "9 fonts are drawn with their own letters",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "off": 0.1
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.599
+ },
+ {
+  "id": "43-fonts/latin3",
+  "device": "high",
+  "checks": [
+   {
+    "name": "9 fonts are drawn with their own letters",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "off": 0.1
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.585
+ },
+ {
+  "id": "43-fonts/kannada",
+  "device": "high",
+  "checks": [
+   {
+    "name": "8 fonts are drawn with their own letters",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "off": 0.1
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.65
+ },
+ {
+  "id": "43-fonts/wanted",
+  "device": "high",
+  "checks": [
+   {
+    "name": "every folder of fonts is in the list",
+    "ok": true,
+    "detail": [
+     35,
+     35
+    ]
+   },
+   {
+    "name": "nothing is fetched before it is wanted",
+    "ok": true,
+    "detail": 0
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.379
+ },
+ {
+  "id": "43-fonts/joined",
+  "device": "high",
+  "checks": [
+   {
+    "name": "Kannada is the same in pieces, in every font",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 56.837
+ },
+ {
+  "id": "43-fonts/file",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the file has the same letters",
+    "ok": true,
+    "detail": [
+     2.1,
+     0.9,
+     1.7,
+     0.8,
+     1.7,
+     1,
+     1.6,
+     1
+    ]
+   }
+  ],
+  "measures": {
+   "off": [
+    2.1,
+    0.9,
+    1.7,
+    0.8,
+    1.7,
+    1,
+    1.6,
+    1
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.411
+ },
+ {
+  "id": "60-sound/levelsAndFades",
+  "device": "high",
+  "checks": [
+   {
+    "name": "fades up, holds, fades down",
+    "ok": true,
+    "detail": [
+     0.0107,
+     0.0459,
+     0.0882,
+     0.0883,
+     0.0423,
+     0.0028
+    ]
+   },
+   {
+    "name": "volume keyframes work",
+    "ok": true,
+    "detail": [
+     0.009572471104074156,
+     0.04485600663959624,
+     0.08827350206512152
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.344
+ },
+ {
+  "id": "60-sound/pitchAndSpeed",
+  "device": "high",
+  "checks": [
+   {
+    "name": "normal",
+    "ok": true,
+    "detail": {
+     "f": 440,
+     "rms": 0.0883512843272552
+    }
+   },
+   {
+    "name": "2x keeps pitch",
+    "ok": true,
+    "detail": {
+     "f": 440,
+     "rms": 0.08832288649335018
+    }
+   },
+   {
+    "name": "half keeps pitch",
+    "ok": true,
+    "detail": {
+     "f": 440,
+     "rms": 0.08822529281073296
+    }
+   },
+   {
+    "name": "2x without",
+    "ok": true,
+    "detail": {
+     "f": 880,
+     "rms": 0.08832545558388277
+    }
+   },
+   {
+    "name": "deep",
+    "ok": true,
+    "detail": {
+     "f": 324,
+     "rms": 0.08835271155346731
+    }
+   },
+   {
+    "name": "high",
+    "ok": true,
+    "detail": {
+     "f": 640,
+     "rms": 0.08832425709600014
+    }
+   },
+   {
+    "name": "backwards",
+    "ok": true,
+    "detail": {
+     "f": 440,
+     "rms": 0.0883505717108802
+    }
+   },
+   {
+    "name": "10x keeps pitch",
+    "ok": true,
+    "detail": {
+     "f": 440,
+     "rms": 0.08832653475188484
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.7,
+   "decode": 252
+  },
+  "console": [],
+  "seconds": 9.22
+ },
+ {
+  "id": "60-sound/voices",
+  "device": "high",
+  "checks": [
+   {
+    "name": "all voices sound and never clip",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "plainRms": 0.29147264371752907
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.722
+ },
+ {
+  "id": "60-sound/cutsDoNotClick",
+  "device": "high",
+  "checks": [
+   {
+    "name": "no jump at the cuts",
+    "ok": true,
+    "detail": 0.007228755857795477
+   },
+   {
+    "name": "sound does not dip where a clip was only split",
+    "ok": true,
+    "detail": 0.9876808442513773
+   }
+  ],
+  "measures": {
+   "dipAtSplit": 0.99
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.674
+ },
+ {
+  "id": "60-sound/surroundSpeech",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the centre channel is heard",
+    "ok": true,
+    "detail": [
+     0.16087595063918633,
+     0.16087595063918633
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.465
+ },
+ {
+  "id": "60-sound/sameFileManyTracks",
+  "device": "high",
+  "checks": [
+   {
+    "name": "ten overlapping clips of one file are all heard",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "loudness4": 3.99,
+   "loudness8": 8,
+   "loudness10": 10
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.951
+ },
+ {
+  "id": "60-sound/beatsAndWaveform",
+  "device": "high",
+  "checks": [
+   {
+    "name": "waveform has 50 points a second",
+    "ok": true,
+    "detail": 1000
+   },
+   {
+    "name": "finds 120 beats a minute",
+    "ok": true,
+    "detail": 120
+   },
+   {
+    "name": "beats land within 40 ms",
+    "ok": true,
+    "detail": [
+     0,
+     0.5,
+     1,
+     1.5,
+     2,
+     2.5,
+     3,
+     3.5,
+     4,
+     4.5,
+     5,
+     5.5
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.487
+ },
+ {
+  "id": "60-sound/waveformOfVideo",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a video with sound gets a waveform",
+    "ok": true,
+    "detail": {
+     "n": 400,
+     "loud": 127,
+     "quiet": 0
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.926
+ },
+ {
+  "id": "60-sound/silence",
+  "device": "high",
+  "checks": [
+   {
+    "name": "takes out the silent seconds",
+    "ok": true,
+    "detail": {
+     "saved": 3.4399999999999995,
+     "n": 4
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.824
+ },
+ {
+  "id": "60-sound/soundWithoutWorkerDecoder",
+  "device": "high",
+  "checks": [
+   {
+    "name": "not needed on this profile",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 1.803
+ },
+ {
+  "id": "99-new-parts/effectBar",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones only",
+  "tier": null,
+  "console": [],
+  "seconds": 1.819
+ },
+ {
+  "id": "99-new-parts/stopFits",
+  "device": "high",
+  "checks": [
+   {
+    "name": "Stop keeps clear of the edge",
+    "ok": true,
+    "detail": {
+     "left": 14,
+     "w": 55.171875,
+     "h": 44
+    }
+   },
+   {
+    "name": "and is large enough for a thumb",
+    "ok": true,
+    "detail": {
+     "left": 14,
+     "w": 55.171875,
+     "h": 44
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.4,
+   "decode": 33
+  },
+  "console": [],
+  "seconds": 2.651
+ },
+ {
+  "id": "99-new-parts/closeUpNumber",
+  "device": "high",
+  "checks": [
+   {
+    "name": "what is called sharp is not above the most",
+    "ok": true,
+    "detail": {
+     "now": 1.5,
+     "most": null,
+     "sharp": false,
+     "w": "This video is too small for a sharp close-up."
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.1,
+   "decode": 38
+  },
+  "console": [],
+  "seconds": 3.831
+ },
+ {
+  "id": "99-new-parts/transitionsInSight",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones only",
+  "tier": null,
+  "console": [],
+  "seconds": 1.826
+ },
+ {
+  "id": "99-new-parts/nameFits",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones only",
+  "tier": null,
+  "console": [],
+  "seconds": 1.744
+ },
+ {
+  "id": "99-new-parts/settingsMakeWay",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones only",
+  "tier": null,
+  "console": [],
+  "seconds": 1.829
+ },
+ {
+  "id": "99-new-parts/effectMoves",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones only",
+  "tier": null,
+  "console": [],
+  "seconds": 1.867
+ },
+ {
+  "id": "99-new-parts/showsWhatIsEdited",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones only",
+  "tier": null,
+  "console": [],
+  "seconds": 1.866
+ },
+ {
+  "id": "99-new-parts/allToolsAfterImport",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones only",
+  "tier": null,
+  "console": [],
+  "seconds": 1.748
+ },
+ {
+  "id": "99-new-parts/handlesOnlyWhereSeen",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a clip in the picture has handles",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "none at the cut, where the next clip is seen",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the next clip has them there",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and keeps them at the very end",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "played to the end, the first clip has none",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a text without a word has none",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "they come with the first word",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.3,
+   "decode": 63
+  },
+  "console": [],
+  "seconds": 4.5
+ },
+ {
+  "id": "99-new-parts/songLongerThanFilm",
+  "device": "high",
+  "checks": [
+   {
+    "name": "nothing is cut by itself",
+    "ok": true,
+    "detail": 20
+   },
+   {
+    "name": "the way out is offered at once",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the button is large enough",
+    "ok": true,
+    "detail": 44
+   },
+   {
+    "name": "the song ends with the film",
+    "ok": true,
+    "detail": 2
+   },
+   {
+    "name": "one step",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the note is gone",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "undo brings the whole song back",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.6,
+   "decode": 41
+  },
+  "console": [],
+  "seconds": 4.959
+ },
+ {
+  "id": "99-new-parts/tileWhilePlaying",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the chosen tile has its picture although the film plays",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.8,
+   "decode": 31
+  },
+  "console": [],
+  "seconds": 2.939
+ },
+ {
+  "id": "99-new-parts/pictureIsComing",
+  "device": "high",
+  "checks": [
+   {
+    "name": "gone once the picture is there",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "nothing flashes up on a quick device",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a slow one is told",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the next picture takes the note away",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.5,
+   "decode": 33
+  },
+  "console": [],
+  "seconds": 3.513
+ },
+ {
+  "id": "99-new-parts/quickFileAndWholeEdit",
+  "device": "high",
+  "checks": [
+   {
+    "name": "no card is left",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.528
+ },
+ {
+  "id": "99-new-parts/exportOpensAtOnce",
+  "device": "high",
+  "checks": [
+   {
+    "name": "no long standstill",
+    "ok": true,
+    "detail": [
+     50
+    ]
+   },
+   {
+    "name": "the sizes between 480p and 4K are there for a tall picture",
+    "ok": true,
+    "detail": [
+     "480P",
+     "720P",
+     "1080P",
+     "2K",
+     "4K"
+    ]
+   }
+  ],
+  "measures": {
+   "longest standstill, ms": 50
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 8.61
+ },
+ {
+  "id": "99-new-parts/undoKeepsTheTool",
+  "device": "high",
+  "checks": [
+   {
+    "name": "undone, with the clip still chosen",
+    "ok": true,
+    "detail": {
+     "sel": true,
+     "sheet": null,
+     "filter": ""
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.807
+ }
+]
