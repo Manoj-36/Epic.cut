@@ -1,0 +1,13 @@
+    Safari did not start: fetch failed
+    Safari did not start: : session not created Could not create a session: The session timed out while connecting to a Safari instance. The following asynchronous operation timed out: Finding or launching a compatible remote Safari and waiting for its RWIApplication to appear.
+    Safari did not start: : session not created Could not create a session: The session timed out while connecting to a Safari instance. The following asynchronous operation timed out: Finding or launching a compatible remote Safari and waiting for its RWIApplication to appear.
+pass 99-phone/what (iphone-5-17-pro-max-a, 30.2s)
+     {"phone":{"w":440,"h":796,"dpr":3,"ua":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1","hc":4,"mem":0,"touch":true,"cpu":1,"cores":0,"phone":true},"boot ms":8225,"can":{"VideoDecoder":true,"VideoEncoder":true,"AudioDecoder":true,"AudioEncoder":true,"ImageDecoder":false,"OffscreenCanvas":true,"showSaveFilePicker":false,"SharedArrayBuffer":false,"Translator":false,"secure":true,"webgpu":false,"h264 in":true,"h264 out":true,"hevc in":true,"hevc out":true,"vp9 in":true,"vp9 out":true,"av1 in":false,"av1 out":false,"writable":true,"quotaMB":41232}}
+pass 99-phone/walk (iphone-5-17-pro-max-a, 161.6s)
+     {"ms to the editor with two videos":23523,"ms until the preview shows after adding":6759,"canvases":[["view",430,242,853,480],["",800,159,1600,318],["tl-side",52,159,104,318]],"ms until 0.4 s has played":679,"tools in the bar":["Split","Captions","Filters","Adjust","Format","Effects","Text","Audio","Transitions","Stickers","Overlay","Type to edit","3D space","Templates","Mute clips","Marker","Hide, lock","Edit clip","Project"],"Effects opens no sheet":["fx","editor",null],"Overlay opens no sheet":[null,"editor","Add on top\nAll\nVideos\nPhotos\n\nFrom your phone\n0:05\n0:06\nTap "],"Edit clip opens no sheet":[null,"editor",null]}
+FAIL 99-phone/closeAndOpen (iphone-5-17-pro-max-a, 43.4s) waited too long for the sign that it is saved: [[],null,[]]
+pass 99-phone/points (iphone-5-17-pro-max-a, 44.8s)
+     {"dark and light points of the zoomed picture, red kept, red not kept":[12987,290,185,12]}
+FAIL 99-phone/updated (iphone-5-17-pro-max-a, 36.7s) waited too long for the sign that it is saved: [[],null,[]]
+
+3 passed, 2 failed, 0 skipped on iphone-5-17-pro-max-a

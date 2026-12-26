@@ -1,0 +1,610 @@
+[
+ {
+  "id": "99-phone/what",
+  "device": "iphone-5-17-pro-max-a",
+  "checks": [],
+  "measures": {
+   "phone": {
+    "w": 440,
+    "h": 796,
+    "dpr": 3,
+    "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1",
+    "hc": 4,
+    "mem": 0,
+    "touch": true,
+    "cpu": 1,
+    "cores": 0,
+    "phone": true
+   },
+   "boot ms": 8225,
+   "can": {
+    "VideoDecoder": true,
+    "VideoEncoder": true,
+    "AudioDecoder": true,
+    "AudioEncoder": true,
+    "ImageDecoder": false,
+    "OffscreenCanvas": true,
+    "showSaveFilePicker": false,
+    "SharedArrayBuffer": false,
+    "Translator": false,
+    "secure": true,
+    "webgpu": false,
+    "h264 in": true,
+    "h264 out": true,
+    "hevc in": true,
+    "hevc out": true,
+    "vp9 in": true,
+    "vp9 out": true,
+    "av1 in": false,
+    "av1 out": false,
+    "writable": true,
+    "quotaMB": 41232
+   }
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 30.192
+ },
+ {
+  "id": "99-phone/walk",
+  "device": "iphone-5-17-pro-max-a",
+  "checks": [
+   {
+    "name": "the first screen is not wider than the phone",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "the preview shows the video",
+    "ok": true,
+    "detail": 6759
+   },
+   {
+    "name": "the picture shows",
+    "ok": true,
+    "detail": {
+     "mean": 40.84057986111517,
+     "sd": 67.77393455203529,
+     "cell": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      121,
+      116,
+      0,
+      120,
+      124,
+      122,
+      116,
+      133,
+      236,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "Play plays",
+    "ok": true,
+    "detail": [
+     true,
+     0.5279999999999927
+    ]
+   },
+   {
+    "name": "Split makes two",
+    "ok": true,
+    "detail": 3
+   },
+   {
+    "name": "the bar has its tools",
+    "ok": true,
+    "detail": [
+     "Split",
+     "Captions",
+     "Filters",
+     "Adjust",
+     "Format",
+     "Effects",
+     "Text",
+     "Audio",
+     "Transitions",
+     "Stickers",
+     "Overlay",
+     "Type to edit",
+     "3D space",
+     "Templates",
+     "Mute clips",
+     "Marker",
+     "Hide, lock",
+     "Edit clip",
+     "Project"
+    ]
+   },
+   {
+    "name": "Captions opens a sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Captions is not wider than its sheet",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "Captions: the sheet scrolls to its end",
+    "ok": true,
+    "detail": {
+     "top": 565,
+     "left": 565,
+     "x": 220,
+     "y": 533,
+     "h": 263,
+     "wide": 0
+    }
+   },
+   {
+    "name": "Filters opens a sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Filters is not wider than its sheet",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "Filters: the sheet scrolls to its end",
+    "ok": true,
+    "detail": {
+     "top": 688,
+     "left": 688,
+     "x": 220,
+     "y": 421.5625,
+     "h": 374.4375,
+     "wide": 0
+    }
+   },
+   {
+    "name": "Adjust opens a sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Adjust is not wider than its sheet",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "Adjust: the sheet scrolls to its end",
+    "ok": true,
+    "detail": {
+     "top": 100,
+     "left": 100,
+     "x": 220,
+     "y": 421.5625,
+     "h": 374.4375,
+     "wide": 0
+    }
+   },
+   {
+    "name": "Format opens a sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Format is not wider than its sheet",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "Format: the sheet scrolls to its end",
+    "ok": true,
+    "detail": {
+     "top": 382,
+     "left": 382,
+     "x": 220,
+     "y": 582,
+     "h": 214,
+     "wide": 0
+    }
+   },
+   {
+    "name": "Text opens a sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Text is not wider than its sheet",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "Text: the sheet scrolls to its end",
+    "ok": true,
+    "detail": {
+     "top": 1067,
+     "left": 1067,
+     "x": 220,
+     "y": 533,
+     "h": 263,
+     "wide": 0
+    }
+   },
+   {
+    "name": "Audio opens a sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Audio is not wider than its sheet",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "Audio: the sheet scrolls to its end",
+    "ok": true,
+    "detail": {
+     "top": 584,
+     "left": 584,
+     "x": 220,
+     "y": 533,
+     "h": 263,
+     "wide": 0
+    }
+   },
+   {
+    "name": "Transitions opens a sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Transitions is not wider than its sheet",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "Transitions: the sheet scrolls to its end",
+    "ok": true,
+    "detail": {
+     "top": 571,
+     "left": 571,
+     "x": 220,
+     "y": 421.5625,
+     "h": 374.4375,
+     "wide": 0
+    }
+   },
+   {
+    "name": "Stickers opens a sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Stickers is not wider than its sheet",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "Stickers: the sheet scrolls to its end",
+    "ok": true,
+    "detail": {
+     "top": 191,
+     "left": 191,
+     "x": 220,
+     "y": 533,
+     "h": 263,
+     "wide": 0
+    }
+   },
+   {
+    "name": "Type to edit opens a sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Type to edit is not wider than its sheet",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "Type to edit: the sheet scrolls to its end",
+    "ok": true,
+    "detail": {
+     "top": 24,
+     "left": 24,
+     "x": 220,
+     "y": 477.84375,
+     "h": 318.15625,
+     "wide": 0
+    }
+   },
+   {
+    "name": "Templates opens a sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Templates is not wider than its sheet",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "Templates: the sheet scrolls to its end",
+    "ok": true,
+    "detail": {
+     "top": 1604,
+     "left": 1604,
+     "x": 220,
+     "y": 533,
+     "h": 263,
+     "wide": 0
+    }
+   },
+   {
+    "name": "Hide, lock opens a sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Hide, lock is not wider than its sheet",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "Project opens a sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Project is not wider than its sheet",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "a title is added",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms to the editor with two videos": 23523,
+   "ms until the preview shows after adding": 6759,
+   "canvases": [
+    [
+     "view",
+     430,
+     242,
+     853,
+     480
+    ],
+    [
+     "",
+     800,
+     159,
+     1600,
+     318
+    ],
+    [
+     "tl-side",
+     52,
+     159,
+     104,
+     318
+    ]
+   ],
+   "ms until 0.4 s has played": 679,
+   "tools in the bar": [
+    "Split",
+    "Captions",
+    "Filters",
+    "Adjust",
+    "Format",
+    "Effects",
+    "Text",
+    "Audio",
+    "Transitions",
+    "Stickers",
+    "Overlay",
+    "Type to edit",
+    "3D space",
+    "Templates",
+    "Mute clips",
+    "Marker",
+    "Hide, lock",
+    "Edit clip",
+    "Project"
+   ],
+   "Effects opens no sheet": [
+    "fx",
+    "editor",
+    null
+   ],
+   "Overlay opens no sheet": [
+    null,
+    "editor",
+    "Add on top\nAll\nVideos\nPhotos\n\nFrom your phone\n0:05\n0:06\nTap "
+   ],
+   "Edit clip opens no sheet": [
+    null,
+    "editor",
+    null
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 161.611
+ },
+ {
+  "id": "99-phone/closeAndOpen",
+  "device": "iphone-5-17-pro-max-a",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited too long for the sign that it is saved: [[],null,[]]",
+  "console": [],
+  "seconds": 43.424
+ },
+ {
+  "id": "99-phone/points",
+  "device": "iphone-5-17-pro-max-a",
+  "checks": [
+   {
+    "name": "the first outline works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the picture keeps clear of the back arrow and Export at the start",
+    "ok": true,
+    "detail": {
+     "stage": {
+      "x": 0,
+      "y": 52,
+      "r": 440,
+      "b": 560
+     },
+     "back": {
+      "x": 4,
+      "y": 4,
+      "r": 48,
+      "b": 48
+     },
+     "go": {
+      "x": 383,
+      "y": 7,
+      "r": 437,
+      "b": 45
+     },
+     "hint": {
+      "x": 16,
+      "y": 778,
+      "r": 424,
+      "b": 796
+     },
+     "h": 796,
+     "w": 440
+    }
+   },
+   {
+    "name": "the hint is whole",
+    "ok": true,
+    "detail": {
+     "x": 16,
+     "y": 778,
+     "r": 424,
+     "b": 796
+    }
+   },
+   {
+    "name": "a tap sets a point",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "two fingers make it larger",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the picture keeps clear of the back arrow and Export while zoomed",
+    "ok": true,
+    "detail": {
+     "stage": {
+      "x": 0,
+      "y": 52,
+      "r": 440,
+      "b": 560
+     },
+     "back": {
+      "x": 4,
+      "y": 4,
+      "r": 48,
+      "b": 48
+     },
+     "go": {
+      "x": 383,
+      "y": 7,
+      "r": 437,
+      "b": 45
+     },
+     "hint": {
+      "x": 16,
+      "y": 778,
+      "r": 424,
+      "b": 796
+     },
+     "h": 796,
+     "w": 440
+    }
+   },
+   {
+    "name": "zooming leaves no point",
+    "ok": true,
+    "detail": 1
+   },
+   {
+    "name": "what is kept still stands out when zoomed: the whole car, not a part",
+    "ok": true,
+    "detail": [
+     12987,
+     290,
+     185,
+     12
+    ]
+   },
+   {
+    "name": "another project starts without points",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "dark and light points of the zoomed picture, red kept, red not kept": [
+    12987,
+    290,
+    185,
+    12
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 44.828
+ },
+ {
+  "id": "99-phone/updated",
+  "device": "iphone-5-17-pro-max-a",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited too long for the sign that it is saved: [[],null,[]]",
+  "console": [],
+  "seconds": 36.667
+ }
+]
