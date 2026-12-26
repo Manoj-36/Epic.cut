@@ -1,0 +1,34 @@
+pass 85-template/fromHome (high, 27.7s)
+     {"found":["3 shots in 00:06, 1.5 seconds each on average","3 plain cuts","Split screen with 2 panels and 1 picture on top of the main one","Music at 120 beats a minute. The cuts do not follow the beat","3 shots with a zoom or pan","Looks: Fade to black","A light colour change","The template holds only the edit, not the video. Grain, glow and dark corners are left out.","Use it now","Save for later"]}
+     device: {"tier":"low","draw":34,"decode":0}
+pass 85-template/fill (high, 29.7s)
+     {"found":["3 shots in 00:06, 1.5 seconds each on average","3 plain cuts","Split screen with 2 panels and 1 picture on top of the main one","Music at 120 beats a minute. The cuts do not follow the beat","3 shots with a zoom or pan","Looks: Fade to black","A light colour change","The template holds only the edit, not the video. Grain, glow and dark corners are left out.","Use it now","Save for later"],"places":[[1,1.2,false],[2,1.5,true],[3,1.2,true],[4,1.8,false],[5,1,true],[6,1.5,false]]}
+     device: {"tier":"low","draw":33.4,"decode":0}
+pass 85-template/stopAndErrors (high, 8.9s)
+     {"broken file":"This video could not be studied\n\nEpic Cut could not read \"noise.mp4\". Try an MP4, MOV or WebM file."}
+     device: {"tier":"low","draw":44.5,"decode":0}
+pass 85-template/ownVideoStays (high, 27.4s)
+     device: {"tier":"low","draw":34,"decode":0}
+pass 85-template/links (high, 31.7s)
+     {"page link":"The video could not be read from this link\n\nIts site does not let other web pages read it, or there is no connection. Save the video first, then choose the file."}
+     device: {"tier":"low","draw":33.3,"decode":0}
+pass 85-template/reloadWhileAway (high, 6.0s)
+     device: {"tier":"low","draw":33.9,"decode":0}
+    ✗ nothing left: {"files":[],"bytes":0,"caches":["epic-lists","epic-cutout-2","epic-cutout-chip"],"records":{"epic-cut/blobs":["opening-now"],"epic-cut/cards":[],"epic-cut/files":[],"epic-cut/projects":[],"epic-cut/sounds":["~visits"]},"local":["epic.now","epic.stops.look","epic.visits"]}
+FAIL 85-template/shared (high, 27.7s)
+     device: {"tier":"low","draw":33.8,"decode":0}
+pass 86-texts/change (high, 8.7s)
+     device: {"tier":"low","draw":33.7,"decode":0}
+pass 86-texts/addAndFree (high, 5.8s)
+     device: {"tier":"low","draw":33.4,"decode":54}
+pass 86-texts/afterUse (high, 3.7s)
+     device: {"tier":"low","draw":34,"decode":0}
+pass 88-copy/wholeWay (high, 32.0s)
+     {"breakdown":["What to copy","Step 2 of 4","Match everything","Cuts","3 shots in 6 s","the shortest 1.2 s, the longest 1.8 s","Transitions","Plain cuts only","Texts","No texts found","Effects and colours","Fade to black","a light colour change","Pictures and lines on top","3 pictures on top or side by side","7 drawn lines","Speed and movement","3 shots with a zoom or pan","Music and voice","Music with about 120 beats a minute. The sound of the video is not copied. You add your own.","Next: my shots"],"places":["A moving shot, a person, close 1 1.2 s","Shown small, a person, close 2 1.5 s","Shown small, a person, close 3 1.2 s","A moving shot, a person, further away 4 1.8 s","Shown small, a person, close 5 1.0 s","A moving shot 6 1.5 s"],"pictures of the places, s":0.213,"notes":"There are 6 places and 4 shots, so some come again, where possible with another part. Add more for a livelier edit.\nPlace 3: the shot is too short, so its last picture stands still at the end, up to 1.1 s.","song":["Add a song or a voice","The sound of the video you showed is not used. You can also go on without any.","beat","00:20, 120 beats a minute","When does the picture cut?","Like the video","On the beats of my song","The timing stays as it was.","Keep the sound of my shots","Voices and noises in your own videos"],"lengths":[1.2,1.5,1.12,1.8,1,1.5]}
+     device: {"tier":"low","draw":33.2,"decode":371}
+pass 88-copy/someParts (high, 26.9s)
+     device: {"tier":"low","draw":34,"decode":0}
+pass 88-copy/leaving (high, 5.8s)
+     device: {"tier":"low","draw":33.9,"decode":0}
+
+12 passed, 1 failed, 0 skipped on high
