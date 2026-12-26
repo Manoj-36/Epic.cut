@@ -6,10 +6,11 @@ import type { Own } from '../net/hands.ts';
 export function numbers(px: Uint8ClampedArray | Uint8Array, size: number, ch?: number): Float32Array;
 export class Thing { marked: Memory[]; past: Memory[] }
 export class Cutout {
-  static create(ort: Ort, load: (name: string) => Promise<Uint8Array>, options?: Record<string, unknown>, memory?: number, own?: (load: (name: string) => Promise<Uint8Array>, size: number) => Promise<Own>): Promise<Cutout>;
-  own?: Own; size: number; side: number; memory: number;
+  static create(ort: Ort | null, load: (name: string) => Promise<Uint8Array>, options?: Record<string, unknown>, memory?: number, own?: (load: (name: string) => Promise<Uint8Array>, size: number) => Promise<Own>): Promise<Cutout>;
+  own?: Own; size: number; side: number; memory: number; usual?: number; // memory: how many earlier pictures are looked at. usual: what it is when nobody changed it
   release(): Promise<void>;
-  see(px: Uint8ClampedArray | Uint8Array, ch?: number, after?: boolean): Promise<Seen>;
+  see(px: Uint8ClampedArray | Uint8Array, ch?: number, after?: number): Promise<Seen>;
+  hurry(): void;
   free(seen: Seen): void;
   tap(seen: Seen, points: [number, number][], labels: number[], prior?: Float32Array | null, thing?: Thing | null): Promise<Answer>;
   next(seen: Seen, thing: Thing): Promise<Answer>;

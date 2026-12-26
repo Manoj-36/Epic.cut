@@ -20,12 +20,15 @@ const GLUE = /\/ort\.[^/]*\.js$/;
 const walk = (d: string): string[] => readdirSync(d).flatMap((n) => { const f = join(d, n); return statSync(f).isDirectory() ? walk(f) : [f]; });
 
 /**
- * Gives every worker a tiny first file that fetches the real one by its address. Later parts of a worker import shared
- * code from its main file, and Safari runs that file a second time then, because it knows a worker's own first file
- * under no address: the copy takes over the messages and knows nothing of what was said before. Messages that come
- * before the real file is there wait and are handed over in their order.
+ * Starts every worker with one tiny first file that fetches the real one, whose name the worker is given as its own name.
+ * The name stands behind the # of the address too, but Safari gives two workers that start in the same moment one and the same
+ * address when the file comes from the copy on the device: the sound worker ran the picture engine then.
+ * Later parts of a worker import shared code from its main file, and Safari runs that file a second time then, because it knows
+ * a worker's own first file under no address: the copy takes over the messages and knows nothing of what was said before.
+ * Messages that come before the real file is there wait and are handed over in their order.
  */
-const START = (file: string) => `const q=[],h=e=>{e.stopImmediatePropagation();q.push(e)};addEventListener("message",h);import("./${file}").then(()=>{removeEventListener("message",h);for(const e of q)dispatchEvent(new MessageEvent("message",{data:e.data,ports:[...e.ports]}))},e=>setTimeout(()=>{throw e}));`;
+const START = `const f=self.name||self.location.hash.slice(1),q=[],h=e=>{e.stopImmediatePropagation();q.push(e)};addEventListener("message",h);(/^[\\w.-]*worker-[\\w-]+\\.js$/.test(f)?import("./"+f):Promise.reject(Error("no such worker"))).then(()=>{removeEventListener("message",h);for(const e of q)dispatchEvent(new MessageEvent("message",{data:e.data,ports:[...e.ports]}))},e=>setTimeout(()=>{throw e}));`;
+const START_FILE = `start-${createHash('sha256').update(START).digest('hex').slice(0, 8)}.js`; // a changed one gets a new name, or a phone may go on with the old copy
 const once = (): Plugin => ({
   name: 'epic-workers-once', apply: 'build', enforce: 'post',
   generateBundle: {
@@ -34,10 +37,11 @@ const once = (): Plugin => ({
       const files = Object.keys(bundle).filter((n) => /worker-[\w-]+\.js$/.test(n)), seen = new Set<string>();
       for (const b of Object.values(bundle)) {
         const was = b.type === 'chunk' ? b.code : b.fileName.endsWith('.js') ? String(typeof b.source === 'string' ? b.source : new TextDecoder().decode(b.source)) : ''; let now = was;
-        for (const f of files) { const n = f.split('/').pop()!; now = now.replace(new RegExp(`(new URL\\([\`"'](?:[^\`"']*/)?)(${n.replaceAll('.', '\\.')}[\`"'])`, 'g'), (_m, a: string, c: string) => { seen.add(f); return `${a}start-${c}`; }); }
+        for (const f of files) { const n = f.split('/').pop()!; now = now.replace(new RegExp(`(new URL\\((?:new URL\\()?[\`"'](?:[^\`"']*/)?)(${n.replaceAll('.', '\\.')})([\`"'][^{}]{0,120}?\\{type:[\`"']module[\`"'])`, 'g'), (_m, a: string, c: string, z: string) => { seen.add(f); return `${a}${START_FILE}#${c}${z},name:"${c}"`; }); }
         if (now !== was) { if (b.type === 'chunk') b.code = now; else b.source = now; }
       }
-      for (const f of files) { if (!seen.has(f)) this.error(`Nothing starts ${f}: look at how the bundler writes the address of a worker now.`); const parts = f.split('/'), n = parts.pop()!; this.emitFile({ type: 'asset', fileName: [...parts, `start-${n}`].join('/'), source: START(n) }); }
+      for (const f of files) if (!seen.has(f)) this.error(`Nothing starts ${f}: look at how the bundler writes the address of a worker now.`);
+      if (files.length) this.emitFile({ type: 'asset', fileName: `${files[0].split('/').slice(0, -1).join('/')}/${START_FILE}`, source: START });
     },
   },
 });

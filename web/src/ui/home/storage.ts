@@ -41,14 +41,14 @@ const OPEN = 'epic.open', TRY = 'epic.opening';
 const local = { get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k: string, v: string | null) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* blocked */ } } };
 /**
  * Which project is open, and which is being opened. Chrome on Android writes the quick store down up to a minute late: closed by
- * then, the last project was forgotten or an older one came up. The database has it at once, so it is asked first.
+ * then, the last project was forgotten or an older one came up. The database has it at once, so it is asked first. Safari's quick store is quick.
  */
 const NOTE = { open: 'open-now', opening: 'opening-now' } as const; interface Now { open: string | null; opening: string | null } let now: Now = { open: null, opening: null }, noted: Promise<unknown> = Promise.resolve();
 const place = (p: Partial<Now>) => {
   now = { ...now, ...p };
-  for (const k of ['open', 'opening'] as const) if (k in p) { const v = now[k]; local.set(k === 'open' ? OPEN : TRY, v); if (shelf.mode === 'device') noted = noted.then(() => write('blobs', NOTE[k], { id: v })).catch(() => {}); }
+  for (const k of ['open', 'opening'] as const) if (k in p) { const v = now[k]; local.set(k === 'open' ? OPEN : TRY, v); if (shelf.mode === 'device' && !isApple()) noted = noted.then(() => write('blobs', NOTE[k], { id: v })).catch(() => {}); }
 };
-const placed = async (): Promise<Now> => { const of = async (k: keyof Now, old: string) => { const n = shelf.mode === 'device' ? await read<{ id: string | null }>('blobs', NOTE[k]).catch(() => undefined) : undefined; return n ? n.id : local.get(old); }; return { open: await of('open', OPEN), opening: (await of('opening', TRY)) === local.get(TRY) ? local.get(TRY) : null }; }; // leaving in the middle of opening takes the note back, but the database may not get that word in time: both have to say so
+const placed = async (): Promise<Now> => { const of = async (k: keyof Now, old: string) => { const n = shelf.mode === 'device' && !isApple() ? await read<{ id: string | null }>('blobs', NOTE[k]).catch(() => undefined) : undefined; return n ? n.id : local.get(old); }; return { open: await of('open', OPEN), opening: (await of('opening', TRY)) === local.get(TRY) ? local.get(TRY) : null }; }; // leaving in the middle of opening takes the note back, but the database may not get that word in time: both have to say so
 const mb = (n: number) => (n >= 1e9 ? `${(n / 1e9).toFixed(1)} GB` : n >= 1e6 ? `${Math.round(n / 1e6)} MB` : `${Math.max(1, Math.round(n / 1e3))} KB`);
 export const sizeText = mb;
 
@@ -473,7 +473,7 @@ const start = async () => {
     await openDb();
     try { await (await root()).getDirectoryHandle('media', { create: true }); area.ok = true; } catch { area.ok = false; }
     // Some private tabs open the database and then refuse every word in it. Better to know before any work is done.
-    try { await write('blobs', '~try', 'x'); await erase('blobs', '~try'); shelf = { ...shelf, mode: 'device' }; } catch (e) { if (isFull(e)) shelf = { ...shelf, mode: 'device' }; }
+    try { await Promise.race([write('blobs', '~try', 'x').then(() => erase('blobs', '~try')), nap(5000)]); /* no answer is not a no: another page may still hold the store, and what is saved now is written when it lets go */ shelf = { ...shelf, mode: 'device' }; } catch (e) { if (isFull(e)) shelf = { ...shelf, mode: 'device' }; }
   } catch { put({ ready: true, mode: 'memory' }); hook(); return; }
   if (shelf.mode === 'device') set({ stored: true });
   now = await placed();

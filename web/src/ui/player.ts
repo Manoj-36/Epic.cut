@@ -86,6 +86,12 @@ export class Player {
   private stuck = 0;
   private lastCt = -1;
   private broken = false; // the sound output has to be made anew at the next tap
+  private off = false; private seen: Listener = () => {};
+  /** The editor has been left for the home screen, or is back. A phone gets the memory of the decoders back, as when the page is in the background. */
+  away(off: boolean) { if (off !== this.off) { this.off = off; this.seen(); } }
+  private jobs = new Set<string>();
+  /** Cut out, tracking or captions are at work: nothing else that costs much is done beside them. */
+  tight(who: string, on: boolean) { const was = this.jobs.size; if (on) this.jobs.add(who); else this.jobs.delete(who); if (!was !== !this.jobs.size) this.remote.send({ type: 'tight', on: this.jobs.size > 0 }); }
   onThumb: (a: string, step: number, i: number, img: ImageBitmap) => void = () => {};
   onNote: (key: string, msg: string) => void = () => {};
   ready: Promise<void>;
@@ -123,7 +129,7 @@ export class Player {
     if (!this.canvas.transferControlToOffscreen) { this.fatal = 'Epic Cut needs a newer browser. On iPhone, update to iOS 17 or later.'; no(new Error(this.fatal)); return; }
     const off = this.canvas.transferControlToOffscreen();
     this.remote.send({ type: 'init', canvas: off, base: appBase(), device: this.device, without: without() }, [off]);
-    const seen = () => { if (document.hidden && this.playing) this.pause(); this.remote.send({ type: 'hidden', hidden: document.hidden }); };
+    const seen = () => { if (document.hidden && this.playing) this.pause(); this.remote.send({ type: 'hidden', hidden: document.hidden || this.off }); }; this.seen = seen;
     document.addEventListener('visibilitychange', seen);
     addEventListener('pagehide', () => { if (this.playing) this.pause(); });
     addEventListener('pageshow', seen);

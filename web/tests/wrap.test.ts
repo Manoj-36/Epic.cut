@@ -16,6 +16,6 @@ test('bytes come back exactly, whatever the length', async () => {
 });
 test('a wrapped part may only point at the own host', () => {
   const p = (url: string) => ({ v: 1, models: [{ id: 'x', type: 'ctc', languages: ['kn'], sampleRate: 16000, ctc: { blank: 0, space: ' ', frame: 0.02 }, files: { model: { parts: [{ path: 'a', size: 1, sha256: 'a'.repeat(64), wrapped: { url, size: 2 } }] }, vocab: { parts: [{ path: 'b', size: 1, sha256: 'b'.repeat(64) }] } } }] });
-  expect(() => readManifest(p('/_blob/abc'))).not.toThrow();
-  for (const u of ['//evil.example/a', 'https://evil.example/a', 'x', '/a?b']) expect(() => readManifest(p(u))).toThrow();
+  for (const u of ['/_blob/abc', 'models/speech/abc.txt']) expect(() => readManifest(p(u))).not.toThrow();
+  for (const u of ['//evil.example/a', 'https://evil.example/a', 'javascript:x', '../x', 'a/../../x', '/a?b']) expect(() => readManifest(p(u))).toThrow();
 });

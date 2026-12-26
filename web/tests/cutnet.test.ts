@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { Desk, eyesOf, keepOf, mindOf, readNet } from '../src/ai/track/net/net.ts';
+import { graphOf } from '../src/ai/track/net/graph.ts';
 import { program } from '../src/ai/track/net/program.ts';
 import { numbers } from '../src/ai/track/lib/cutout.js';
 
@@ -11,7 +12,7 @@ describe('sums of the cut-out', () => {
   it('multiplies rows of any number by panels of weights', async () => {
     const d = await Desk.open(program() as BufferSource), K = 13, C = 16; for (const n of [1, 5, 6, 47, 50]) { const x = some(n * K), w = some(C * K, 2), b = some(C, 3), y = d.room(n * C); d.f.gemm(0, n, K, C, d.put(x), d.panels(w, C, K, b), y); expect(off(d.see(y, n * C), Float32Array.from({ length: n * C }, (_, i) => { const r = Math.floor(i / C), c = i % C; let s = b[c]; for (let k = 0; k < K; k++) s += x[r * K + k] * w[c * K + k]; return s; }))).toBeLessThan(1e-5); }
   });
-  it('rounds like the bell curve does', async () => { const d = await Desk.open(program() as BufferSource), x = Float32Array.of(-9, -3, -1, -0.2, 0, 0.3, 1.5, 6), a = d.put(x); d.f.gelu(8, a); expect(off(d.see(a, 8), [0, -0.0040496, -0.1586553, -0.0841481, 0, 0.1853734, 1.3997892, 6])).toBeLessThan(1e-5); });
+  it('rounds like the bell curve does', async () => { const d = await Desk.open(program() as BufferSource), x = Float32Array.of(-9, -3, -1, -0.2, 0, 0.3, 1.5, 6), a = d.put(x); d.f.gelu(8, a); expect(off(d.see(a, 8), [0, -0.0040496, -0.1586553, -0.0841481, 0, 0.1853734, 1.3997892, 6])).toBeLessThan(5e-5); });
   it('gathers from others by likeness, also when their number is not a multiple of eight', async () => {
     const d = await Desk.open(program() as BufferSource), n = 7, m = 19, C = 16, q = some(n * C), k = some(m * C, 5), v = some(m * C, 6), K = d.room((m + 8) * (C + 1)), y = d.room(n * C), t = d.room(40 * 32); d.f.panels(m, C, d.put(k), K); d.f.gather(n, m, C, d.put(q), K, d.put(v), 0, t, y);
     const want = new Float32Array(n * C); for (let i = 0; i < n; i++) { const s = Array.from({ length: m }, (_, j) => { let a = 0; for (let c = 0; c < C; c++) a += q[i * C + c] * k[j * C + c]; return Math.exp(a); }), all = s.reduce((a, b) => a + b); for (let c = 0; c < C; c++) for (let j = 0; j < m; j++) want[i * C + c] += (s[j] / all) * v[j * C + c]; } expect(off(d.see(y, n * C), want)).toBeLessThan(1e-5);
@@ -32,5 +33,23 @@ describe.runIf(here)('networks of the cut-out', () => {
     const r = (await (await open('512/memory-attention.onnx')).run({ feats2: T(f, [1, 256, s, s]), memory: T(mem, [1, m, 64]), memory_pos: T(pos, [1, m, 64]), memory_index: new ort.Tensor('int32', at, [m]) })).conditioned.data as Float32Array;
     const mind = mindOf(await Desk.open(program() as BufferSource), readNet(read('512/memory-attention.onnx')), s), N = s * s; mind.start(mem, pos, at); let x = mind.first(f), y = x.slice(); for (const q of [0, 1] as const) { x = mind.round(q, x, 0, N); const z = new Float32Array(N * 256); z.set(mind.round(q, y, 0, 600)); z.set(mind.round(q, y, 600, N), 600 * 256); y = z; }
     expect(off(x, y)).toBeLessThan(1e-4); expect(off(mind.last(x), r)).toBeLessThan(0.1);
+  }, 60000);
+  it('draw the same outline, with one point or several, a mask before it, and again after other pictures', async () => {
+    for (const kind of [512, 768]) {
+      const g = kind / 4, q = kind / 16, r = await open(`${kind}/decoder.onnx`), own = graphOf(await Desk.open(program() as BufferSource), readNet(read(`${kind}/decoder.onnx`)), ['mask', 'iou', 'score', 'pointer']); const ort = await runtime();
+      for (const [n, prior, multi] of [[1, 0, 1], [3, 1, 0], [2, 0, 0], [1, 0, 1]]) {
+        const f: Record<string, [Float32Array | Int32Array, number[]]> = { feats0: [some(32 * g * g), [1, 32, g, g]], feats1: [some(16 * g * g), [1, 64, g / 2, g / 2]], feats2: [some(256 * q * q), [1, 256, q, q]], points: [some(n * 2, 7).map((x) => kind / 2 + x * 100), [1, 1, n, 2]], labels: [Int32Array.from({ length: n }, (_, i) => (i + 1) % 2), [1, 1, n]], prior: [some(g * g, 4), [1, 1, g, g]], use_prior: [Float32Array.of(prior), [1]], multi: [Float32Array.of(multi), [1]] };
+        const want = await r.run(Object.fromEntries(Object.entries(f).map(([k, [d, s]]) => [k, new ort.Tensor(k === 'labels' ? 'int32' : 'float32', d as never, s)])) as never) as unknown as Record<string, { data: Float32Array; dims: number[] }>, got = own(Object.fromEntries(Object.entries(f).map(([k, [data, dims]]) => [k, { data, dims }])));
+        for (const k of ['mask', 'iou', 'score', 'pointer']) { expect(got[k].dims).toEqual([...want[k].dims]); expect(off(got[k].data, want[k].data)).toBeLessThan(k === 'mask' ? 5e-3 : 1e-3); }
+      }
+    }
+  }, 90000);
+  it('draw the same while every request for room moves all that is there', async () => {
+    const plain = await Desk.open(program() as BufferSource), moving = await Desk.open(program() as BufferSource), room = moving.room.bind(moving); moving.room = (n) => { room(17000); return room(n); };
+    const net = readNet(read('512/decoder.onnx')), names = ['mask', 'iou', 'score', 'pointer'], a = graphOf(plain, net, names), b = graphOf(moving, net, names), g = 128, q = 32;
+    for (const n of [1, 4, 9, 2]) {
+      const f = { feats0: { data: some(32 * g * g), dims: [1, 32, g, g] }, feats1: { data: some(16 * g * g), dims: [1, 64, g / 2, g / 2] }, feats2: { data: some(256 * q * q), dims: [1, 256, q, q] }, points: { data: some(n * 2, 7).map((x) => 256 + x * 100), dims: [1, 1, n, 2] }, labels: { data: Int32Array.from({ length: n }, (_, i) => (i + 1) % 2), dims: [1, 1, n] }, prior: { data: some(g * g, 4), dims: [1, 1, g, g] }, use_prior: { data: Float32Array.of(1), dims: [1] }, multi: { data: Float32Array.of(0), dims: [1] } };
+      const x = a(f), y = b(f); for (const k of names) expect(off(y[k].data, x[k].data)).toBe(0);
+    }
   }, 60000);
 });

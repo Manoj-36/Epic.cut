@@ -29,7 +29,7 @@ interface S {
 let s: S = { what: 'face', part: 'face', marking: null, boxes: null, mark: null, pair: false, grip: null, job: null, wear: null, n: 0 };
 const subs = new Set<() => void>();
 export const put = (p: Partial<S>) => {
-  s = { ...s, ...p }; for (const f of subs) f(); if (!('job' in p) && !('wear' in p)) return; const j = s.job;
+  s = { ...s, ...p }; for (const f of subs) f(); if (!('job' in p) && !('wear' in p)) return; const j = s.job; player.tight('track', !!j);
   if (j) showWork({ id: 'track', say: s.wear?.say ?? j.name, at: j.at, stop: j.stop, hide: true, note: j.left !== null && j.left > 20 ? `${left(j.left)}. You can go on editing.` : 'You can go on editing.' }); else endWork('track');
 };
 export const useTrack = <T,>(f: (s: S) => T): T => useSyncExternalStore((g) => { subs.add(g); return () => { subs.delete(g); }; }, () => f(s));
@@ -54,9 +54,15 @@ export const fileTime = (c: Clip, t = player.time) => sourceTime(c, clamp(t, c.s
 
 let w: Worker | null = null, bye = 0, n = 0, wait: { id: number; ok: (m: FromTrack) => void; no: (e: Error) => void; stage?: (m: Extract<FromTrack, { type: 'stage' }>) => void; part?: (m: Extract<FromTrack, { type: 'part' | 'held' }>) => void } | null = null;
 export const quit = () => { clearTimeout(bye); w?.terminate(); w = null; const q = wait; wait = null; q?.no(new Error('cancelled')); };
+// A browser may keep a page that was left for a while, together with a worker that holds hundreds of megabytes: the next page then found no room
+// (iPhone 17 Pro Max, the second cut-out after a reload). Nothing is called cancelled on the way out, so a cut-out goes on from its note.
+globalThis.addEventListener?.('pagehide', () => { clearTimeout(bye); w?.terminate(); }); globalThis.addEventListener?.('pageshow', (e) => { if ((e as PageTransitionEvent).persisted) quit(); });
 let alone = false, gentle = false;
 /** A start that failed is tried once more with nothing but the plainest way of working. */
 export const startOver = (plain: boolean) => { gentle = plain; quit(); };
+let short = -1e9;
+/** After a failure. No memory right after the page was opened again is mostly the last page's, which comes back within a moment: then once more the usual way, or everything would stay slow until the page is closed. */
+export const again = async (why: string) => { const wait = /out of memory/i.test(why) && !gentle && performance.now() - short > 60000; startOver(!wait); if (wait) { short = performance.now(); await new Promise((r) => setTimeout(r, 1500)); } };
 /** One worker for the graphics chip or one for everything else, never both: the memory of an engine only comes back when its worker ends. */
 export const onChip = (v: boolean) => { if (alone === v) return; alone = v; quit(); };
 const wake = () => {

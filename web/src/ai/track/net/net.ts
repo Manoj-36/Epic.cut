@@ -2,30 +2,32 @@
 // processor that takes half the time: a few pixels go through several steps while they are close by, and numbers that
 // count nothing are left out. The files are the same ones; only what these two networks need of the format is read here.
 interface Tens { dims: number[]; type: number; raw: Uint8Array }
-interface Node1 { op: string; in: string[]; out: string[]; at: Record<string, number | number[]> }
-export interface Net { nodes: Node1[]; num: (name: string) => Float32Array; dims: (name: string) => number[] }
+export interface Node1 { op: string; in: string[]; out: string[]; at: Record<string, number | number[]> }
+export interface Net { nodes: Node1[]; num: (name: string) => Float32Array; dims: (name: string) => number[]; has: (name: string) => boolean }
 
 /** Reads the nodes and numbers of a network file. */
 export const readNet = (file: Uint8Array): Net => {
   const text = new TextDecoder(), v = new DataView(file.buffer, file.byteOffset, file.byteLength);
+  /** A number of any length and where the next thing starts. Below zero it takes ten bytes, more than a plain number holds exactly. */
+  const long = (i: number): [number, number] => { let n = 0, m = 1; const a = i; for (;;) { const c = file[i++]; n += (c & 127) * m; if (c < 128) break; m *= 128; } if (i - a > 7) { let v = 0n; for (let k = i - 1; k >= a; k--) v = (v << 7n) | BigInt(file[k] & 127); n = Number(BigInt.asIntN(64, v)); } return [n, i]; };
   const fields = (a: number, b: number, f: (no: number, from: number, to: number, val: number) => void) => {
-    let i = a; const vary = () => { let n = 0, m = 1; for (;;) { const c = file[i++]; n += (c & 127) * m; if (c < 128) return n; m *= 128; } };
+    let i = a; const vary = () => { const q = long(i); i = q[1]; return q[0]; };
     while (i < b) { const k = vary(), no = Math.floor(k / 8), w = k % 8; if (w === 0) { const x = vary(); f(no, i, i, x); } else if (w === 2) { const n = vary(); f(no, i, i + n, n); i += n; } else if (w === 5) { f(no, i, i + 4, v.getFloat32(i, true)); i += 4; } else if (w === 1) { f(no, i, i + 8, 0); i += 8; } else throw new Error('not a network file'); }
   };
-  const str = (a: number, b: number) => text.decode(file.subarray(a, b)), whole = (n: number) => (n > 2 ** 52 ? n - 2 ** 64 : n), list = (l: number[], a: number, b: number, x: number) => { if (a === b) l.push(whole(x)); else for (let i = a; i < b;) { let n = 0, m = 1; for (;;) { const c = file[i++]; n += (c & 127) * m; if (c < 128) break; m *= 128; } l.push(whole(n)); } };
+  const str = (a: number, b: number) => text.decode(file.subarray(a, b)), list = (l: number[], a: number, b: number, x: number) => { if (a === b) l.push(x); else for (let i = a; i < b;) { const [n, z] = long(i); i = z; l.push(n); } };
   const nodes: Node1[] = [], num = new Map<string, Tens>(), from = new Map<string, Node1>();
   fields(0, file.length, (no, a, b) => { if (no !== 7) return; fields(a, b, (no, a, b) => {
     if (no === 5) { const t: Tens = { dims: [], type: 0, raw: new Uint8Array() }; let name = ''; fields(a, b, (no, a, b, x) => { if (no === 1) list(t.dims, a, b, x); else if (no === 2) t.type = x; else if (no === 8) name = str(a, b); else if (no === 9) t.raw = file.subarray(a, b); }); num.set(name, t); }
-    if (no === 1) { const n: Node1 = { op: '', in: [], out: [], at: {} }; fields(a, b, (no, a, b) => { if (no === 1) n.in.push(str(a, b)); else if (no === 2) n.out.push(str(a, b)); else if (no === 4) n.op = str(a, b); else if (no === 5) { let k = '', one: number | null = null; const l: number[] = []; fields(a, b, (no, a, b, x) => { if (no === 1) k = str(a, b); else if (no === 2) one = x; else if (no === 3) one = whole(x); else if (no === 8) list(l, a, b, x); }); n.at[k] = l.length ? l : one ?? 0; } }); nodes.push(n); from.set(n.out[0], n); }
+    if (no === 1) { const n: Node1 = { op: '', in: [], out: [], at: {} }; fields(a, b, (no, a, b) => { if (no === 1) n.in.push(str(a, b)); else if (no === 2) n.out.push(str(a, b)); else if (no === 4) n.op = str(a, b); else if (no === 5) { let k = '', one: number | null = null; const l: number[] = []; fields(a, b, (no, a, b, x) => { if (no === 1) k = str(a, b); else if (no === 2) one = x; else if (no === 3) one = x; else if (no === 8) list(l, a, b, x); }); n.at[k] = l.length ? l : one ?? 0; } }); nodes.push(n); from.set(n.out[0], n); }
   }); });
   const root = (name: string): Tens | undefined => num.get(name) ?? (['Cast', 'DequantizeLinear'].includes(from.get(name)?.op ?? '') ? root(from.get(name)!.in[0]) : undefined);
   const get = (name: string): Float32Array => {
     const t = num.get(name); if (!t) { const n = from.get(name); if (n?.op === 'Cast') return get(n.in[0]); if (n?.op !== 'DequantizeLinear') throw new Error(`no numbers called ${name}`); const x = get(n.in[0]), s = get(n.in[1]), z = n.in[2] ? get(n.in[2]) : null, d = root(name)!.dims, ax = s.length > 1 ? ((n.at.axis as number) ?? 1) : 0, after = d.slice(ax + 1).reduce((a, b) => a * b, 1); return x.map((q, i) => { const k = s.length > 1 ? Math.floor(i / after) % s.length : 0; return (q - (z?.[k] ?? 0)) * s[k]; }); }
-    const b = t.raw.slice(), n = t.dims.reduce((a, b) => a * b, 1); if (t.type === 1) return new Float32Array(b.buffer); if (t.type === 3) return Float32Array.from(new Int8Array(b.buffer)); if (t.type === 2) return Float32Array.from(b);
+    const b = t.raw.slice(), n = t.dims.reduce((a, b) => a * b, 1); if (t.type === 1) return new Float32Array(b.buffer); if (t.type === 3) return Float32Array.from(new Int8Array(b.buffer)); if (t.type === 2 || t.type === 9) return Float32Array.from(b); if (t.type === 6) return Float32Array.from(new Int32Array(b.buffer)); if (t.type === 7) return Float32Array.from(new BigInt64Array(b.buffer), Number);
     if (t.type === 10) { const u = new Uint16Array(b.buffer), out = new Float32Array(n); for (let i = 0; i < n; i++) { const h = u[i], e = (h >> 10) & 31, m = h & 1023; out[i] = (h & 0x8000 ? -1 : 1) * (e ? (1 + m / 1024) * 2 ** (e - 15) : m * 2 ** -24); } return out; }
     throw new Error(`numbers of kind ${t.type}`);
   };
-  return { nodes, num: get, dims: (name) => root(name)?.dims ?? [] };
+  return { nodes, num: get, dims: (name) => root(name)?.dims ?? [], has: (name) => !!root(name) };
 };
 
 type F = (...a: number[]) => number;
