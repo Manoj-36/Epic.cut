@@ -20,12 +20,13 @@ const GLUE = /\/ort\.[^/]*\.js$/;
 const walk = (d: string): string[] => readdirSync(d).flatMap((n) => { const f = join(d, n); return statSync(f).isDirectory() ? walk(f) : [f]; });
 
 /**
- * Starts every worker with one tiny first file that fetches the real one, whose name stands behind the #. Later parts of a worker import shared
+ * Starts every worker with one tiny first file that fetches the real one, whose name stands behind the #
+ * (of this file, not only of the worker: a host may start workers through a file of its own that imports this one). Later parts of a worker import shared
  * code from its main file, and Safari runs that file a second time then, because it knows a worker's own first file
  * under no address: the copy takes over the messages and knows nothing of what was said before. Messages that come
  * before the real file is there wait and are handed over in their order.
  */
-const START = `const f=self.location.hash.slice(1),q=[],h=e=>{e.stopImmediatePropagation();q.push(e)};addEventListener("message",h);(/^[\\w.-]*worker-[\\w-]+\\.js$/.test(f)?import("./"+f):Promise.reject(Error("no such worker"))).then(()=>{removeEventListener("message",h);for(const e of q)dispatchEvent(new MessageEvent("message",{data:e.data,ports:[...e.ports]}))},e=>setTimeout(()=>{throw e}));`;
+const START = `const f=(new URL(import.meta.url).hash||self.location.hash).slice(1),q=[],h=e=>{e.stopImmediatePropagation();q.push(e)};addEventListener("message",h);(/^[\\w.-]*worker-[\\w-]+\\.js$/.test(f)?import("./"+f):Promise.reject(Error("no such worker"))).then(()=>{removeEventListener("message",h);for(const e of q)dispatchEvent(new MessageEvent("message",{data:e.data,ports:[...e.ports]}))},e=>setTimeout(()=>{throw e}));`;
 const once = (): Plugin => ({
   name: 'epic-workers-once', apply: 'build', enforce: 'post',
   generateBundle: {
