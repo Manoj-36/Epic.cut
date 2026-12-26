@@ -1,0 +1,63 @@
+[
+ {
+  "id": "99-phone/cutout",
+  "device": "android-2-tall-low-end-n",
+  "checks": [
+   {
+    "name": "the first outline works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap sets a point",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "the outline of the tap works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the Track object button is on the screen",
+    "ok": true,
+    "detail": [
+     142.515625,
+     670,
+     true
+    ]
+   },
+   {
+    "name": "the progress box says what is happening",
+    "ok": true,
+    "detail": "Cutting out 0%\n\nYou can go on editing.\nMinimize"
+   }
+  ],
+  "measures": {
+   "ms to the first suggestion, files included": 13344,
+   "ms for one tap": 5866,
+   "where the tap went, what is kept": {
+    "red": 20,
+    "dot": [
+     184.10000610351562,
+     372
+    ],
+    "stage": [
+     0,
+     52,
+     360,
+     432
+    ],
+    "says": "1"
+   },
+   "the workers said": []
+  },
+  "state": "FAIL",
+  "why": "the page on the phone went away",
+  "console": [],
+  "seconds": 130.888
+ }
+]
