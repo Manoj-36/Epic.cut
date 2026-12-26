@@ -1,0 +1,1846 @@
+[
+ {
+  "id": "40-text/presets",
+  "device": "high",
+  "checks": [
+   {
+    "name": "39 presets show",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.398
+ },
+ {
+  "id": "40-text/animations",
+  "device": "high",
+  "checks": [
+   {
+    "name": "all text animations move and settle",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 17.989
+ },
+ {
+  "id": "40-text/longWords",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a web address wraps inside the frame",
+    "ok": true,
+    "detail": {
+     "n": 3714,
+     "x0": 0.05555555555555555,
+     "x1": 0.95,
+     "y0": 0.4,
+     "y1": 0.6
+    }
+   },
+   {
+    "name": "Japanese wraps inside the frame",
+    "ok": true,
+    "detail": {
+     "n": 3440,
+     "x0": 0.05555555555555555,
+     "x1": 0.95,
+     "y0": 0.39375,
+     "y1": 0.59375
+    }
+   },
+   {
+    "name": "Thai wraps inside the frame",
+    "ok": true,
+    "detail": {
+     "n": 2861,
+     "x0": 0.044444444444444446,
+     "x1": 0.9611111111111111,
+     "y0": 0.409375,
+     "y1": 0.56875
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 1.568
+ },
+ {
+  "id": "40-text/hugeText",
+  "device": "high",
+  "checks": [
+   {
+    "name": "draws",
+    "ok": true,
+    "detail": {
+     "sd": 94.17596852618783,
+     "ms": 60,
+     "toasts": []
+    }
+   },
+   {
+    "name": "80 lines are all there when shrunk to fit",
+    "ok": true,
+    "detail": {
+     "shown": 1,
+     "want": 0.506
+    }
+   }
+  ],
+  "measures": {
+   "ms": 60
+  },
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 1.08
+ },
+ {
+  "id": "40-text/scripts",
+  "device": "high",
+  "checks": [
+   {
+    "name": "Kannada",
+    "ok": true,
+    "detail": {
+     "n": 5635,
+     "x0": 0.05555555555555555,
+     "x1": 0.9444444444444444,
+     "y0": 0.34375,
+     "y1": 0.634375
+    }
+   },
+   {
+    "name": "Kannada with wave",
+    "ok": true,
+    "detail": {
+     "n": 5635,
+     "x0": 0.05555555555555555,
+     "x1": 0.9444444444444444,
+     "y0": 0.3375,
+     "y1": 0.64375
+    }
+   },
+   {
+    "name": "Kannada with karaoke",
+    "ok": true,
+    "detail": {
+     "n": 5588,
+     "x0": 0.05555555555555555,
+     "x1": 0.9444444444444444,
+     "y0": 0.34375,
+     "y1": 0.634375
+    }
+   },
+   {
+    "name": "Kannada in a Latin font",
+    "ok": true,
+    "detail": {
+     "n": 1244,
+     "x0": 0.2833333333333333,
+     "x1": 0.7166666666666667,
+     "y0": 0.44375,
+     "y1": 0.553125
+    }
+   },
+   {
+    "name": "Kannada in a Latin font with wave",
+    "ok": true,
+    "detail": {
+     "n": 1244,
+     "x0": 0.2833333333333333,
+     "x1": 0.7166666666666667,
+     "y0": 0.4375,
+     "y1": 0.55
+    }
+   },
+   {
+    "name": "Kannada in a Latin font with karaoke",
+    "ok": true,
+    "detail": {
+     "n": 1189,
+     "x0": 0.2833333333333333,
+     "x1": 0.7166666666666667,
+     "y0": 0.44375,
+     "y1": 0.553125
+    }
+   },
+   {
+    "name": "emoji",
+    "ok": true,
+    "detail": {
+     "n": 1525,
+     "x0": 0.23333333333333334,
+     "x1": 0.7388888888888889,
+     "y0": 0.446875,
+     "y1": 0.5375
+    }
+   },
+   {
+    "name": "emoji with wave",
+    "ok": true,
+    "detail": {
+     "n": 1525,
+     "x0": 0.23333333333333334,
+     "x1": 0.7388888888888889,
+     "y0": 0.4375,
+     "y1": 0.534375
+    }
+   },
+   {
+    "name": "emoji with karaoke",
+    "ok": true,
+    "detail": {
+     "n": 1503,
+     "x0": 0.23333333333333334,
+     "x1": 0.7388888888888889,
+     "y0": 0.446875,
+     "y1": 0.5375
+    }
+   },
+   {
+    "name": "Arabic",
+    "ok": true,
+    "detail": {
+     "n": 1755,
+     "x0": 0.06666666666666667,
+     "x1": 0.9277777777777778,
+     "y0": 0.45625,
+     "y1": 0.5625
+    }
+   },
+   {
+    "name": "Arabic with wave",
+    "ok": true,
+    "detail": {
+     "n": 1778,
+     "x0": 0.06666666666666667,
+     "x1": 0.9277777777777778,
+     "y0": 0.45,
+     "y1": 0.5625
+    }
+   },
+   {
+    "name": "Arabic with karaoke",
+    "ok": true,
+    "detail": {
+     "n": 1725,
+     "x0": 0.06666666666666667,
+     "x1": 0.9277777777777778,
+     "y0": 0.45625,
+     "y1": 0.5625
+    }
+   },
+   {
+    "name": "only spaces",
+    "ok": true,
+    "detail": {
+     "n": 0,
+     "x0": 1,
+     "x1": 0,
+     "y0": 1,
+     "y1": 0
+    }
+   },
+   {
+    "name": "only spaces with wave",
+    "ok": true,
+    "detail": {
+     "n": 0,
+     "x0": 1,
+     "x1": 0,
+     "y0": 1,
+     "y1": 0
+    }
+   },
+   {
+    "name": "only spaces with karaoke",
+    "ok": true,
+    "detail": {
+     "n": 0,
+     "x0": 1,
+     "x1": 0,
+     "y0": 1,
+     "y1": 0
+    }
+   },
+   {
+    "name": "empty",
+    "ok": true,
+    "detail": {
+     "n": 0,
+     "x0": 1,
+     "x1": 0,
+     "y0": 1,
+     "y1": 0
+    }
+   },
+   {
+    "name": "empty with wave",
+    "ok": true,
+    "detail": {
+     "n": 0,
+     "x0": 1,
+     "x1": 0,
+     "y0": 1,
+     "y1": 0
+    }
+   },
+   {
+    "name": "empty with karaoke",
+    "ok": true,
+    "detail": {
+     "n": 0,
+     "x0": 1,
+     "x1": 0,
+     "y0": 1,
+     "y1": 0
+    }
+   },
+   {
+    "name": "mixed",
+    "ok": true,
+    "detail": {
+     "n": 4327,
+     "x0": 0.17222222222222222,
+     "x1": 0.8277777777777777,
+     "y0": 0.346875,
+     "y1": 0.65
+    }
+   },
+   {
+    "name": "mixed with wave",
+    "ok": true,
+    "detail": {
+     "n": 4328,
+     "x0": 0.17222222222222222,
+     "x1": 0.8277777777777777,
+     "y0": 0.34375,
+     "y1": 0.659375
+    }
+   },
+   {
+    "name": "mixed with karaoke",
+    "ok": true,
+    "detail": {
+     "n": 4256,
+     "x0": 0.17222222222222222,
+     "x1": 0.8277777777777777,
+     "y0": 0.346875,
+     "y1": 0.65
+    }
+   },
+   {
+    "name": "Kannada keeps its joined shapes when animated",
+    "ok": true,
+    "detail": [
+     0.43333333333333335,
+     0.43333333333333335
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.577
+ },
+ {
+  "id": "40-text/stickers",
+  "device": "high",
+  "checks": [
+   {
+    "name": "all stickers and shapes show",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 25.46
+ },
+ {
+  "id": "42-sharp-text/wide",
+  "device": "high",
+  "checks": [
+   {
+    "name": "plain is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.6,
+     "own": 1.6,
+     "wider": 1.001,
+     "diff": 0.8
+    }
+   },
+   {
+    "name": "kannada is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.68,
+     "own": 1.69,
+     "wider": 0.999,
+     "diff": 2.7
+    }
+   },
+   {
+    "name": "small is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.34,
+     "own": 1.34,
+     "wider": 1.002,
+     "diff": 2.2
+    }
+   },
+   {
+    "name": "outlined is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.6,
+     "own": 1.6,
+     "wider": 1.001,
+     "diff": 0.7
+    }
+   },
+   {
+    "name": "shadowed is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.32,
+     "own": 1.32,
+     "wider": 1.002,
+     "diff": 0.8
+    }
+   },
+   {
+    "name": "big is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.62,
+     "own": 1.66,
+     "wider": 0.974,
+     "diff": 2.6
+    }
+   },
+   {
+    "name": "scaled is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.63,
+     "own": 1.63,
+     "wider": 0.999,
+     "diff": 0.9
+    }
+   },
+   {
+    "name": "less is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.51,
+     "own": 1.52,
+     "wider": 0.994,
+     "diff": 3.4
+    }
+   },
+   {
+    "name": "odd is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.64,
+     "own": 1.64,
+     "wider": 1.002,
+     "diff": 1.1
+    }
+   },
+   {
+    "name": "turned is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.65,
+     "own": 1.66,
+     "wider": 0.996,
+     "diff": 7.2
+    }
+   }
+  ],
+  "measures": {
+   "points": [
+    627,
+    353,
+    1
+   ],
+   "wider": {
+    "plain": 1.001,
+    "kannada": 0.999,
+    "small": 1.002,
+    "outlined": 1.001,
+    "shadowed": 1.002,
+    "big": 0.974,
+    "scaled": 0.999,
+    "less": 0.994,
+    "odd": 1.002,
+    "turned": 0.996
+   },
+   "diff": {
+    "plain": 0.8,
+    "kannada": 2.7,
+    "small": 2.2,
+    "outlined": 0.7,
+    "shadowed": 0.8,
+    "big": 2.6,
+    "scaled": 0.9,
+    "less": 3.4,
+    "odd": 1.1,
+    "turned": 7.2
+   }
+  },
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 5.182
+ },
+ {
+  "id": "42-sharp-text/tall",
+  "device": "high",
+  "checks": [
+   {
+    "name": "plain is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.58,
+     "own": 1.58,
+     "wider": 0.998,
+     "diff": 2.9
+    }
+   },
+   {
+    "name": "kannada is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.62,
+     "own": 1.61,
+     "wider": 1.002,
+     "diff": 2.1
+    }
+   },
+   {
+    "name": "small is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.26,
+     "own": 1.26,
+     "wider": 0.999,
+     "diff": 0.8
+    }
+   },
+   {
+    "name": "outlined is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.58,
+     "own": 1.57,
+     "wider": 1.002,
+     "diff": 2.7
+    }
+   },
+   {
+    "name": "shadowed is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.28,
+     "own": 1.26,
+     "wider": 1.013,
+     "diff": 2.9
+    }
+   },
+   {
+    "name": "big is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.63,
+     "own": 1.63,
+     "wider": 1.006,
+     "diff": 3.5
+    }
+   },
+   {
+    "name": "scaled is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.62,
+     "own": 1.63,
+     "wider": 0.996,
+     "diff": 1.4
+    }
+   },
+   {
+    "name": "less is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.45,
+     "own": 1.47,
+     "wider": 0.986,
+     "diff": 0.9
+    }
+   },
+   {
+    "name": "odd is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.58,
+     "own": 1.57,
+     "wider": 1,
+     "diff": 0.3
+    }
+   },
+   {
+    "name": "turned is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.58,
+     "own": 1.59,
+     "wider": 0.998,
+     "diff": 6
+    }
+   }
+  ],
+  "measures": {
+   "points": [
+    220,
+    390,
+    1
+   ],
+   "wider": {
+    "plain": 0.998,
+    "kannada": 1.002,
+    "small": 0.999,
+    "outlined": 1.002,
+    "shadowed": 1.013,
+    "big": 1.006,
+    "scaled": 0.996,
+    "less": 0.986,
+    "odd": 1,
+    "turned": 0.998
+   },
+   "diff": {
+    "plain": 2.9,
+    "kannada": 2.1,
+    "small": 0.8,
+    "outlined": 2.7,
+    "shadowed": 2.9,
+    "big": 3.5,
+    "scaled": 1.4,
+    "less": 0.9,
+    "odd": 0.3,
+    "turned": 6
+   }
+  },
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 4.807
+ },
+ {
+  "id": "42-sharp-text/file",
+  "device": "high",
+  "checks": [
+   {
+    "name": "plain 1080 is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.64,
+     "own": 1.64,
+     "wider": 0.998,
+     "diff": 0.1
+    }
+   },
+   {
+    "name": "kannada 1080 is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.75,
+     "own": 1.75,
+     "wider": 0.998,
+     "diff": 0.1
+    }
+   },
+   {
+    "name": "scaled 1080 is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.36,
+     "own": 1.36,
+     "wider": 1.001,
+     "diff": 0.8
+    }
+   },
+   {
+    "name": "turned 1080 is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.7,
+     "own": 1.7,
+     "wider": 0.998,
+     "diff": 0.1
+    }
+   },
+   {
+    "name": "odd 1080 is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.65,
+     "own": 1.65,
+     "wider": 0.999,
+     "diff": 2
+    }
+   },
+   {
+    "name": "plain 2160 is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.66,
+     "own": 1.66,
+     "wider": 0.999,
+     "diff": 0.1
+    }
+   },
+   {
+    "name": "kannada 2160 is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.78,
+     "own": 1.79,
+     "wider": 0.998,
+     "diff": 0.1
+    }
+   },
+   {
+    "name": "scaled 2160 is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.37,
+     "own": 1.36,
+     "wider": 1.001,
+     "diff": 1.1
+    }
+   },
+   {
+    "name": "turned 2160 is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.71,
+     "own": 1.71,
+     "wider": 0.999,
+     "diff": 1.3
+    }
+   },
+   {
+    "name": "odd 2160 is sharp",
+    "ok": true,
+    "detail": {
+     "edge": 1.66,
+     "own": 1.66,
+     "wider": 0.999,
+     "diff": 0.2
+    }
+   }
+  ],
+  "measures": {
+   "wider": {
+    "plain 1080": 0.998,
+    "kannada 1080": 0.998,
+    "scaled 1080": 1.001,
+    "turned 1080": 0.998,
+    "odd 1080": 0.999,
+    "plain 2160": 0.999,
+    "kannada 2160": 0.998,
+    "scaled 2160": 1.001,
+    "turned 2160": 0.999,
+    "odd 2160": 0.999
+   }
+  },
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 17.277
+ },
+ {
+  "id": "42-sharp-text/moving",
+  "device": "high",
+  "checks": [
+   {
+    "name": "float stays sharp while playing",
+    "ok": true,
+    "detail": {
+     "edge": 1.25,
+     "own": 1.6,
+     "wider": 0.78,
+     "diff": 47.8
+    }
+   },
+   {
+    "name": "float, larger stays sharp while playing",
+    "ok": true,
+    "detail": {
+     "edge": 1.32,
+     "own": 1.65,
+     "wider": 0.802,
+     "diff": 34.3
+    }
+   },
+   {
+    "name": "sail stays sharp while playing",
+    "ok": true,
+    "detail": {
+     "edge": 1.26,
+     "own": 1.6,
+     "wider": 0.784,
+     "diff": 59.7
+    }
+   },
+   {
+    "name": "wave stays sharp while playing",
+    "ok": true,
+    "detail": {
+     "edge": 1.6,
+     "own": 1.6,
+     "wider": 1.002,
+     "diff": 44.8
+    }
+   }
+  ],
+  "measures": {
+   "wider": {
+    "float": 0.78,
+    "float, larger": 0.802,
+    "sail": 0.784,
+    "wave": 1.002
+   }
+  },
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 7.6
+ },
+ {
+  "id": "45-captions/withoutModel",
+  "device": "high",
+  "checks": [
+   {
+    "name": "nothing for captions is loaded before they are opened",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "Kannada comes first, then its neighbours, Hindi and English",
+    "ok": true,
+    "detail": [
+     "kn",
+     "ta",
+     "te",
+     "ml",
+     "hi",
+     "en"
+    ]
+   },
+   {
+    "name": "says plainly that it cannot and offers no button",
+    "ok": true,
+    "detail": {
+     "langs": [
+      "kn",
+      "ta",
+      "te",
+      "ml",
+      "hi",
+      "en"
+     ],
+     "note": "Epic Cut cannot write Kannada captions by itself yet. You can type along below, or open a subtitle file.",
+     "go": false
+    }
+   },
+   {
+    "name": "the runtime stays away",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 38.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 1.265
+ },
+ {
+  "id": "45-captions/makeAndCorrect",
+  "device": "high",
+  "checks": [
+   {
+    "name": "writes what was said",
+    "ok": true,
+    "detail": [
+     {
+      "id": "cmy4evzqu62wen",
+      "start": 0.51,
+      "dur": 2.84,
+      "text": "ನಮಸ್ಕಾರ ಮೈಸೂರು ನೀರು",
+      "words": [
+       {
+        "text": "ನಮಸ್ಕಾರ",
+        "at": 0.51,
+        "p": 0.999999999328697
+       },
+       {
+        "text": "ಮೈಸೂರು",
+        "at": 1.51,
+        "p": 0.9999999991092304
+       },
+       {
+        "text": "ನೀರು",
+        "at": 2.51,
+        "p": 0.9999999991174988
+       }
+      ]
+     },
+     {
+      "id": "cmy4evzqu8z025",
+      "start": 4.21,
+      "dur": 1.1400000000000006,
+      "text": "ಕನ್ನಡ",
+      "words": [
+       {
+        "text": "ಕನ್ನಡ",
+        "at": 4.21,
+        "p": 0.9999999991139686
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "each word at its moment",
+    "ok": true,
+    "detail": [
+     {
+      "text": "ನಮಸ್ಕಾರ",
+      "at": 0.51,
+      "p": 0.999999999328697
+     },
+     {
+      "text": "ಮೈಸೂರು",
+      "at": 1.51,
+      "p": 0.9999999991092304
+     },
+     {
+      "text": "ನೀರು",
+      "at": 2.51,
+      "p": 0.9999999991174988
+     },
+     {
+      "text": "ಕನ್ನಡ",
+      "at": 4.21,
+      "p": 0.9999999991139686
+     }
+    ]
+   },
+   {
+    "name": "asks no other site",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "a tapped word is corrected and keeps its time",
+    "ok": true,
+    "detail": [
+     {
+      "text": "ನಮಸ್ಕಾರ",
+      "at": 0.51,
+      "p": 0.999999999328697
+     },
+     {
+      "text": "ಬೆಂಗಳೂರು",
+      "at": 1.51
+     },
+     {
+      "text": "ನೀರು",
+      "at": 2.51,
+      "p": 0.9999999991174988
+     },
+     {
+      "text": "ಕನ್ನಡ",
+      "at": 4.21,
+      "p": 0.9999999991139686
+     }
+    ]
+   },
+   {
+    "name": "and the next word is open",
+    "ok": true,
+    "detail": "<input class=\"px-word\" dir=\"auto\" size=\"5\" aria-label=\"Correct the word ನೀರು\" enterkeyhint=\"next\" autocapitalize=\"off\" value=\"ನೀರು\">"
+   },
+   {
+    "name": "undo brings the word back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "undo once more takes all captions away",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "works again without downloading anything",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "seconds": 0.945
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.7,
+   "decode": 37
+  },
+  "console": [],
+  "seconds": 4.491
+ },
+ {
+  "id": "45-captions/offlineBuilt",
+  "device": "high",
+  "checks": [
+   {
+    "name": "makes captions behind the policy",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and again after a restart without a network",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.306
+ },
+ {
+  "id": "45-captions/speedAndCuts",
+  "device": "high",
+  "checks": [
+   {
+    "name": "only what is left of the video is written, where it plays now",
+    "ok": true,
+    "detail": {
+     "c": [
+      {
+       "id": "cmy4ew6q079tdh",
+       "start": 0.81,
+       "dur": 1.14,
+       "text": "ಕನ್ನಡ",
+       "words": [
+        {
+         "text": "ಕನ್ನಡ",
+         "at": 0.81,
+         "p": 0.9999999991139686
+        }
+       ]
+      }
+     ],
+     "start": 3.4
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34,
+   "decode": 38
+  },
+  "console": [],
+  "seconds": 2.987
+ },
+ {
+  "id": "45-captions/oneBar",
+  "device": "high",
+  "checks": [
+   {
+    "name": "nothing about files before",
+    "ok": true,
+    "detail": "Captions from speechಕನ್ನಡKannadaதமிழ்Tamil · Not yetతెలుగుTelugu · Not yetമലയാളംMalayalam · Not yetहिन्दीHindi · Not yetEnglishNot yetFew wordsTwo linesLong linesGenerate captionsRead every line before you export."
+   },
+   {
+    "name": "starts at the left end",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "never goes back",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "keeps moving",
+    "ok": true,
+    "detail": 48.29999999998836
+   },
+   {
+    "name": "it says that it prepares, and moves meanwhile",
+    "ok": true,
+    "detail": 329
+   },
+   {
+    "name": "nothing about files on the way",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and the captions are there",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the second time brings nothing in",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the captions come in the end",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "steps": 352,
+   "longest without moving, ms": 48,
+   "where the first part ends": 1
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 10.763
+ },
+ {
+  "id": "45-captions/longAndStop",
+  "device": "high",
+  "checks": [
+   {
+    "name": "lines arrive while it listens",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "what was heard before Stop is kept",
+    "ok": true,
+    "detail": {
+     "n": 4,
+     "at": "Writing Kannada captions29%"
+    }
+   },
+   {
+    "name": "nothing is lost or doubled in two and a half minutes",
+    "ok": true,
+    "detail": {
+     "n": 96,
+     "off": -1
+    }
+   }
+  ],
+  "measures": {
+   "secondsFor144": 2.47,
+   "longestTaskMs": 0
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.165
+ },
+ {
+  "id": "45-captions/whisperKind",
+  "device": "high",
+  "checks": [
+   {
+    "name": "words with times from where it listened",
+    "ok": true,
+    "detail": [
+     {
+      "text": "ಕನ್ನಡ",
+      "at": 0.48,
+      "p": 0.9999999790593063
+     },
+     {
+      "text": "ನಮಸ್ಕಾರ",
+      "at": 1.33,
+      "p": 0.9999998765816264
+     },
+     {
+      "text": "ನೀರು",
+      "at": 2.09,
+      "p": 0.9999998750738335
+     },
+     {
+      "text": "ran",
+      "at": 2.33,
+      "p": 0.9999987229614559
+     },
+     {
+      "text": "the",
+      "at": 4.180000000000001,
+      "p": 0.999999960991233
+     },
+     {
+      "text": "big",
+      "at": 4.430000000000001,
+      "p": 0.9999999184082531
+     },
+     {
+      "text": "house",
+      "at": 4.790000000000001,
+      "p": 0.999999795657835
+     }
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.963
+ },
+ {
+  "id": "45-captions/oneLineAgain",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the line is heard anew and stays where it was",
+    "ok": true,
+    "detail": {
+     "id": "cmy4ewo966npq9",
+     "start": 0.51,
+     "dur": 2.84,
+     "text": "ನಮಸ್ಕಾರ ಮೈಸೂರು ನೀರು",
+     "words": [
+      {
+       "text": "ನಮಸ್ಕಾರ",
+       "at": 0.51,
+       "p": 0.999999999328697
+      },
+      {
+       "text": "ಮೈಸೂರು",
+       "at": 1.5099999999999998,
+       "p": 0.9999999991092304
+      },
+      {
+       "text": "ನೀರು",
+       "at": 2.51,
+       "p": 0.9999999991174988
+      }
+     ]
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.158
+ },
+ {
+  "id": "45-captions/badDownloads",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a damaged part is refused",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a cut connection is said plainly",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the next try works",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34,
+   "decode": 0
+  },
+  "console": [
+   "speech Error: Some files arrived damaged. Try again.\n    at ra.fetch (http://127.0.0.1:53313/assets/worker-D1jGmfHg.js:2:30186)\n    at async io (http://127.0.0.1:53313/assets/worker-D1jGmfHg.js:2:33844)\n    at async $ (http://127.0.0.1:53313/assets/worker-D1jGmfHg.js:2:34879)\n    at async self.onmessage (http://127.0.0.1:53313/assets/worker-D1jGmfHg.js:2:35838)",
+   "Failed to load resource: net::ERR_FAILED",
+   "speech z\n    at ra.bring (http://127.0.0.1:53313/assets/worker-D1jGmfHg.js:2:29535)\n    at async ra.load (http://127.0.0.1:53313/assets/worker-D1jGmfHg.js:2:29311)\n    at async ra.fetch (http://127.0.0.1:53313/assets/worker-D1jGmfHg.js:2:29878)\n    at async io (http://127.0.0.1:53313/assets/worker-D1jGmfHg.js:2:33844)\n    at async $ (http://127.0.0.1:53313/assets/worker-D1jGmfHg.js:2:34879)\n    at async self.onmessage (http://127.0.0.1:53313/assets/worker-D1jGmfHg.js:2:35838)"
+  ],
+  "seconds": 14.048
+ },
+ {
+  "id": "45-captions/realModel",
+  "device": "high",
+  "checks": [
+   {
+    "name": "writes the sentence",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {
+   "downloadAndOpen": 1.143,
+   "hear": 5.526,
+   "longestTaskMs": 0,
+   "text": "Today we are going to visit the | palace in the middle of the city, | after a lunch we will walk to the market.",
+   "toasts": []
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 8.414
+ },
+ {
+  "id": "45-captions/pictures",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 0.94
+ },
+ {
+  "id": "46-importing/slowPhone",
+  "device": "high",
+  "checks": [
+   {
+    "name": "nothing shows while the chooser is open",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "soon",
+    "ok": true,
+    "detail": 327
+   },
+   {
+    "name": "says so, inside the screen",
+    "ok": true,
+    "detail": {
+     "text": "Preparing your clips This takes a moment. Minimize",
+     "in": true,
+     "w": 216
+    }
+   },
+   {
+    "name": "no made-up number",
+    "ok": true,
+    "detail": "Preparing your clips This takes a moment. Minimize"
+   },
+   {
+    "name": "explains when it takes long",
+    "ok": true,
+    "detail": {
+     "text": "Preparing your clips This device is getting them ready. Long videos take a moment. Minimize",
+     "in": true,
+     "w": 216
+    }
+   },
+   {
+    "name": "there all the way to the timeline",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "counts the files",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the bar never goes back",
+    "ok": true,
+    "detail": 4
+   },
+   {
+    "name": "gone when they are there",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {
+   "ms until something shows once it closed": 327,
+   "ms from the answer to the timeline": 74
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.9,
+   "decode": 0
+  },
+  "console": [
+   "page: TypeError: Cannot read properties of null (reading 'push')\n    at f (<anonymous>:1:229)"
+  ],
+  "seconds": 8.837
+ },
+ {
+  "id": "46-importing/silentPhone",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "iPhones only",
+  "tier": null,
+  "console": [],
+  "seconds": 0.87
+ },
+ {
+  "id": "46-importing/noStrayCard",
+  "device": "high",
+  "checks": [
+   {
+    "name": "gone after closing the chooser",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "gone after a file that cannot be read, which is said",
+    "ok": true,
+    "detail": [
+     "Epic Cut could not read \"broken.mp4\". Try an MP4, MOV or WebM file."
+    ]
+   },
+   {
+    "name": "nothing comes late",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and nothing stays after an import",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.414
+ },
+ {
+  "id": "46-importing/fromDisk",
+  "device": "high",
+  "checks": [
+   {
+    "name": "in before a card was due",
+    "ok": true,
+    "detail": [
+     -1,
+     4,
+     31
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 1.798
+ },
+ {
+  "id": "87-learned/remembers",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the corrected word is on the list",
+    "ok": true,
+    "detail": [
+     "mysoru is MYSURU Used where the reading is unsure"
+    ]
+   },
+   {
+    "name": "it is kept on the device",
+    "ok": true,
+    "detail": {
+     "v": 1,
+     "learn": true,
+     "taught": [
+      {
+       "id": "s-one",
+       "at": 1798289155875,
+       "fixes": [
+        {
+         "kind": "word",
+         "from": "mysoru",
+         "to": "MYSURU"
+        }
+       ],
+       "kept": []
+      }
+     ],
+     "off": []
+    }
+   },
+   {
+    "name": "one lesson is taken out",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and is gone",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the same edit does not bring it back",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no word of it is left in the storage",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.005
+ },
+ {
+  "id": "87-learned/forgetsAndStops",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a transition waits until it was corrected in three videos",
+    "ok": true,
+    "detail": [
+     "mysoru is MYSURU Used where the reading is unsure",
+     "whip is Plain cut Not used until you correct it in 3 videos"
+    ]
+   },
+   {
+    "name": "all is forgotten",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "and undo brings it back",
+    "ok": true,
+    "detail": [
+     "mysoru is MYSURU Used where the reading is unsure",
+     "whip is Plain cut Not used until you correct it in 3 videos"
+    ]
+   },
+   {
+    "name": "nothing is learned while it is switched off",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.776
+ },
+ {
+  "id": "89-podcast/wholeWay",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the table understands the names",
+    "ok": true,
+    "detail": [
+     "cam-wide.mp4: Camera on everyone",
+     "cam1-asha.mp4: Camera on one person Asha",
+     "cam2-ravi.mp4: Camera on one person Ravi",
+     "logo.png: Picture on top",
+     "mic-asha.wav: Microphone Asha",
+     "mic-ravi.wav: Microphone Ravi"
+    ]
+   },
+   {
+    "name": "as long as wished",
+    "ok": true,
+    "detail": 73.33999999999988
+   },
+   {
+    "name": "starts where the talk starts",
+    "ok": true,
+    "detail": -0.00015166409060896058
+   },
+   {
+    "name": "no shot under 2 s",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "picture and sound within 20 ms",
+    "ok": true,
+    "detail": 0.0064098376696080095
+   },
+   {
+    "name": "the right person",
+    "ok": true,
+    "detail": 1
+   },
+   {
+    "name": "the shot offers all cameras",
+    "ok": true,
+    "detail": [
+     "Everyone",
+     "Asha",
+     "Ravi"
+    ]
+   },
+   {
+    "name": "another camera, the same moment",
+    "ok": true,
+    "detail": [
+     "amy4exs5t4wuin",
+     0.001812886738470354
+    ]
+   }
+  ],
+  "measures": {
+   "table": [
+    "cam-wide.mp4: Camera on everyone",
+    "cam1-asha.mp4: Camera on one person Asha",
+    "cam2-ravi.mp4: Camera on one person Ravi",
+    "logo.png: Picture on top",
+    "mic-asha.wav: Microphone Asha",
+    "mic-ravi.wav: Microphone Ravi"
+   ],
+   "seconds": 4.833,
+   "said": "73 s from 4 min\n\n16 shots are on the timeline. Every one can be moved, shortened or taken out, with its sound. To show another camera, choose a shot and pick one under Camera.",
+   "length": 73.33999999999988,
+   "pictureAndSoundApartMs": 6.4098376696080095,
+   "rightPerson": 1,
+   "pixel": [
+    123,
+    59,
+    47,
+    255
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 9.852
+ },
+ {
+  "id": "89-podcast/comesBack",
+  "device": "high",
+  "checks": [
+   {
+    "name": "nothing was copied",
+    "ok": true,
+    "detail": 0
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.21
+ },
+ {
+  "id": "89-podcast/cancelled",
+  "device": "high",
+  "checks": [
+   {
+    "name": "back at the table, nothing on the timeline",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "back on the first screen",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.299
+ },
+ {
+  "id": "89-podcast/intro",
+  "device": "high",
+  "checks": [
+   {
+    "name": "found some",
+    "ok": true,
+    "detail": 2
+   },
+   {
+    "name": "a moment can be heard",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and stopped",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "another moment comes",
+    "ok": true,
+    "detail": "at 00:00, 8 s | at 01:48, 20 s"
+   },
+   {
+    "name": "stands in front",
+    "ok": true,
+    "detail": 27.89999999999997
+   },
+   {
+    "name": "names are shown",
+    "ok": true,
+    "detail": "Asha,Ravi"
+   },
+   {
+    "name": "takes the place of the first",
+    "ok": true,
+    "detail": "31.059999999999974 31.059999999999953"
+   },
+   {
+    "name": "two steps back and it is gone",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a project of its own",
+    "ok": true,
+    "detail": 31.059999999999953
+   }
+  ],
+  "measures": {
+   "cutMs": 5023,
+   "foundMs": 141,
+   "moments": "at 00:28, 15 s | at 01:23, 16 s",
+   "front": "{\"id\":\"pmy4ey40v2jpd7\",\"name\":\"Podcast\",\"len\":156.53999999999982,\"intro\":27.89999999999997,\"texts\":[\"Asha\",\"Ravi\"],\"sounds\":2,\"clips\":32,\"ok\":true}",
+   "alone": "{\"id\":\"pmy4eyfrv56901b\",\"name\":\"Podcast intro\",\"len\":31.059999999999953,\"intro\":0,\"texts\":[\"Asha\",\"Ravi\"],\"sounds\":2,\"clips\":4,\"ok\":true}"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34,
+   "decode": 173
+  },
+  "console": [],
+  "seconds": 18.105
+ },
+ {
+  "id": "89-podcast/phone",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "for phones",
+  "tier": null,
+  "console": [],
+  "seconds": 1.088
+ }
+]
