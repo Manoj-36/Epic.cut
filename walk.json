@@ -1,0 +1,326 @@
+[
+ {
+  "id": "99-phone/cutout",
+  "device": "android-1-small-low-end-n",
+  "checks": [
+   {
+    "name": "the first outline works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap sets a point",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "the outline of the tap works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the Track object button is on the screen",
+    "ok": true,
+    "detail": [
+     142.515625,
+     510,
+     true
+    ]
+   },
+   {
+    "name": "the progress box says what is happening",
+    "ok": true,
+    "detail": "Cutting out 0%\n\nYou can go on editing.\nMinimize"
+   }
+  ],
+  "measures": {
+   "ms to the first suggestion, files included": 19246,
+   "ms for one tap": 10923,
+   "where the tap went, what is kept": {
+    "red": 9,
+    "dot": [
+     182.5,
+     252.39999389648438
+    ],
+    "stage": [
+     0,
+     52,
+     360,
+     272
+    ],
+    "says": "1"
+   },
+   "the workers said": []
+  },
+  "state": "FAIL",
+  "why": "the page on the phone went away",
+  "console": [],
+  "seconds": 176.92
+ },
+ {
+  "id": "99-phone/cutoutLong",
+  "device": "android-1-small-low-end-n",
+  "checks": [
+   {
+    "name": "the first outline works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap sets a point",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "the outline of the tap works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the Track object button is on the screen",
+    "ok": true,
+    "detail": [
+     142.515625,
+     510,
+     true
+    ]
+   },
+   {
+    "name": "the progress box says what is happening",
+    "ok": true,
+    "detail": "Cutting out 0%\n\nYou can go on editing.\nMinimize"
+   },
+   {
+    "name": "the clip has an outline",
+    "ok": true,
+    "detail": [
+     "Cut out. In some pictures it was not seen and is empty there. Play it once to check."
+    ]
+   },
+   {
+    "name": "the car is still there, nearly all of it",
+    "ok": true,
+    "detail": [
+     [
+      0.5,
+      0.93
+     ],
+     [
+      1.5,
+      0.89
+     ],
+     [
+      3,
+      0.88
+     ],
+     [
+      7,
+      0.92
+     ],
+     [
+      8.5,
+      0.93
+     ],
+     [
+      9.5,
+      0.93
+     ],
+     [
+      11,
+      0.91
+     ],
+     [
+      12.5,
+      0.81
+     ],
+     [
+      13.5,
+      0.91
+     ]
+    ]
+   },
+   {
+    "name": "the ground is gone",
+    "ok": true,
+    "detail": [
+     [
+      0.5,
+      417,
+      56954
+     ],
+     [
+      1.5,
+      311,
+      57120
+     ],
+     [
+      3,
+      213,
+      57274
+     ],
+     [
+      7,
+      202,
+      57284
+     ],
+     [
+      8.5,
+      340,
+      57092
+     ],
+     [
+      9.5,
+      409,
+      56978
+     ],
+     [
+      11,
+      443,
+      56919
+     ],
+     [
+      12.5,
+      147,
+      57351
+     ],
+     [
+      13.5,
+      334,
+      57088
+     ]
+    ]
+   },
+   {
+    "name": "nothing else is kept while the car is away",
+    "ok": true,
+    "detail": [
+     [
+      4.5,
+      0,
+      57600
+     ],
+     [
+      5.5,
+      0,
+      57600
+     ]
+    ]
+   },
+   {
+    "name": "Done puts it on its own layer",
+    "ok": true,
+    "detail": [
+     false,
+     true
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms to the first suggestion, files included": 33,
+   "ms for one tap": 14725,
+   "where the tap went, what is kept": {
+    "red": 9,
+    "dot": [
+     182.5,
+     252.39999389648438
+    ],
+    "stage": [
+     0,
+     52,
+     360,
+     272
+    ],
+    "says": "1"
+   },
+   "the workers said": [],
+   "ms for the whole clip here, not a phone's speed": 518233,
+   "and during the run": [
+    "info: cut-out: 233 looks at 450 pictures, 1863 ms each, 512 on wasm; waiting for the look 705, remembering and outline 782, tidying 108, learning 233"
+   ],
+   "red points of the car, green points of the ground": [
+    [
+     0.5,
+     417,
+     56954
+    ],
+    [
+     1.5,
+     311,
+     57120
+    ],
+    [
+     3,
+     213,
+     57274
+    ],
+    [
+     7,
+     202,
+     57284
+    ],
+    [
+     8.5,
+     340,
+     57092
+    ],
+    [
+     9.5,
+     409,
+     56978
+    ],
+    [
+     11,
+     443,
+     56919
+    ],
+    [
+     12.5,
+     147,
+     57351
+    ],
+    [
+     13.5,
+     334,
+     57088
+    ]
+   ],
+   "red points before": [
+    450,
+    349,
+    241,
+    219,
+    367,
+    441,
+    487,
+    181,
+    367
+   ],
+   "while the car is away": [
+    [
+     4.5,
+     0,
+     57600
+    ],
+    [
+     5.5,
+     0,
+     57600
+    ]
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 610.607
+ }
+]
