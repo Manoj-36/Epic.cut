@@ -1,33 +1,53 @@
 {
  "android": [
   {
-   "name": "android-1-small-low-end-flags",
+   "name": "android-1-small-low-end-time",
    "api": 33,
    "size": "720x1280",
    "dpi": 320,
    "ram": 2048,
    "cores": 2,
-   "walk": "^99-phone/(what|walk|closeAndOpen|points|updated)$",
+   "walk": "^99-phone/(what|ownTime)$",
    "short": "1"
   },
   {
-   "name": "android-2-tall-low-end-flags",
+   "name": "android-2-tall-low-end-time",
    "api": 34,
    "size": "720x1600",
    "dpi": 320,
    "ram": 2048,
    "cores": 2,
-   "walk": "^99-phone/(what|walk|closeAndOpen|points|updated)$",
+   "walk": "^99-phone/(what|ownTime)$",
    "short": "1"
   },
   {
-   "name": "android-5-large-again",
+   "name": "android-3-cheap-time",
+   "api": 35,
+   "size": "720x1612",
+   "dpi": 300,
+   "ram": 3072,
+   "cores": 4,
+   "walk": "^99-phone/(what|ownTime)$",
+   "short": "1"
+  },
+  {
+   "name": "android-4-normal-time",
+   "api": 36,
+   "size": "1080x2400",
+   "dpi": 420,
+   "ram": 4096,
+   "cores": 4,
+   "walk": "^99-phone/(what|ownTime)$",
+   "short": "1"
+  },
+  {
+   "name": "android-5-large-time",
    "api": 36,
    "size": "1344x2992",
    "dpi": 480,
    "ram": 6144,
    "cores": 4,
-   "walk": "^99-phone/(closeAndOpen|walk)$",
+   "walk": "^99-phone/(what|ownTime)$",
    "short": "1"
   }
  ],

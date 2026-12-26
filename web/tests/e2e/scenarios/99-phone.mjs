@@ -1,5 +1,6 @@
 // The main way through the app on a virtual phone, by taps, with a picture of every step. Run by tests/phones/run.sh only.
 import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
 import path from 'node:path';
 import { choose, imp, load, model, project, put, tool, tools } from '../build.mjs';
 import { OUT, exportTo, probeFile, skip, sleep } from '../lib.mjs';
@@ -49,6 +50,28 @@ const track = async (t, file, o, at, ats, away = []) => {
 };
 export default {
   first0: first('track-thing.mp4', {}, 2.2), firstIn: first('track-thing.mp4', { in: 1.9, span: 0.8 }, 0.3), firstInLong: first('track-thing.mp4', { in: 1.9, span: 2.5 }, 0.3), firstEnd: first('track-thing.mp4', { in: 0, span: 2.7 }, 2.2), firstIn1: first('track-thing.mp4', { in: 1, span: 1.5 }, 0.3), firstHd: first('hd.mp4', { in: 1.9, span: 0.8 }, 0.3), firstCode: first('code.mp4', { in: 1.9, span: 0.8 }, 0.3),
+  /** Does a decoded picture show what its time says? The car's place is known for every moment. Read at once and read again a little later, in a worker as Cut out does. */
+  async ownTime(t) { only(t);
+    const { Input, ALL_FORMATS, BufferSource, EncodedPacketSink } = await import('mediabunny'), i = new Input({ formats: ALL_FORMATS, source: new BufferSource(fs.readFileSync(new URL('../../media/track-thing.mp4', import.meta.url))) }), v = await i.getPrimaryVideoTrack(), c = await v.getDecoderConfig(), P = [];
+    for await (const k of new EncodedPacketSink(v).packets()) { if (k.timestamp > 2.6) break; P.push([k.type, Math.round(k.timestamp * 1e6), Buffer.from(k.data).toString('base64')]); }
+    await t.ev(() => { globalThis.PK = []; }); for (let k = 0; k < P.length; k += 6) await t.ev((q) => { PK.push(...q); }, P.slice(k, k + 6));
+    const cfg = { codec: c.codec, codedWidth: c.codedWidth, codedHeight: c.codedHeight, d: c.description ? Buffer.from(c.description).toString('base64') : null };
+    for (const how of ['no-preference', 'prefer-software', 'prefer-hardware']) for (const from of [0, 60]) {
+      const r = await t.ev(async (cfg, how, from) => {
+        const code = `onmessage=async(e)=>{const{pk,cfg,how,from}=e.data,un=(s)=>Uint8Array.from(atob(s),(c)=>c.charCodeAt(0)),ctx=()=>new OffscreenCanvas(180,320).getContext('2d',{alpha:false,willReadFrequently:true}),a=ctx(),b=ctx(),at=(x,f)=>{x.drawImage(f,0,0,180,320);const d=x.getImageData(0,0,180,320).data;let n=0,sx=0,sy=0;for(let i=0;i<d.length;i+=4)if(d[i]-Math.max(d[i+1],d[i+2])>70){n++;sx+=(i/4)%180;sy+=((i/4)/180)|0}return n?[+(sx/n/180).toFixed(3),+(sy/n/320).toFixed(3),n]:null};
+          const c={codec:cfg.codec,codedWidth:cfg.codedWidth,codedHeight:cfg.codedHeight,hardwareAcceleration:how};if(cfg.d)c.description=un(cfg.d);let ok=false;try{ok=(await VideoDecoder.isConfigSupported(c)).supported}catch(x){ok=String(x)}if(ok!==true){postMessage({ok});return}
+          const out=[];let err='',wait=[];const t0=performance.now(),dec=new VideoDecoder({output:(f)=>{const r=[f.timestamp/1e6,at(a,f),null,f.format];out.push(r);if(wait.length<2){const g=f.clone();wait.push(new Promise((y)=>setTimeout(()=>{try{r[2]=at(b,g)}catch(x){r[2]=String(x)}g.close();y()},90)));wait.at(-1).then(()=>{wait.shift()})}f.close()},error:(x)=>{err=String(x)}});
+          try{dec.configure(c);for(let i=0;i<pk.length;i++){while(dec.decodeQueueSize>=2&&!err)await new Promise((y)=>setTimeout(y,5));if(err)break;dec.decode(new EncodedVideoChunk({type:pk[i][0],timestamp:pk[i][1],data:un(pk[i][2])}));}await dec.flush()}catch(x){err=err||String(x)}await Promise.all(wait);postMessage({ok,err,ms:Math.round(performance.now()-t0),out})}`;
+        const w = new Worker(URL.createObjectURL(new Blob([code]))); let s = PK; if (from) { let k = from; while (k > 0 && PK[k][0] !== 'key') k--; s = PK.slice(k); }
+        return new Promise((y) => { const h = setTimeout(() => { w.terminate(); y({ ok: 'no answer in 60 s' }); }, 60000); w.onmessage = (e) => { clearTimeout(h); w.terminate(); y(e.data); }; w.onerror = (e) => { clearTimeout(h); y({ ok: String(e.message) }); }; w.postMessage({ pk: s, cfg, how, from }); });
+      }, cfg, how, from);
+      if (r.ok !== true || !r.out) { t.measure(`${how} from ${from}`, r); continue; }
+      // which time does the picture really show? the nearest place on the car's way, within a second
+      const off = (q, at) => { const [x, y] = paths.thing(at); return Math.hypot(0.5 + x - q[0], 0.5 + y - q[1]); }, real = (q, at) => { if (!q || typeof q === 'string') return null; let b = null, d = 9; for (let s = Math.max(0, at - 1); s < at + 1; s += 1 / 60) { const [x, y] = paths.thing(s), e = Math.hypot(0.5 + x - q[0], 0.5 + y - q[1]); if (e < d) { d = e; b = s; } } return off(q, at) < 0.02 ? 0 : Math.round((b - at) * 30); }, now = r.out.map((o) => real(o[1], o[0])), far = Math.max(...r.out.map((o) => (o[1] ? off(o[1], o[0]) : 9))).toFixed(3), late = r.out.filter((o) => o[2]).map((o) => real(o[2], o[0])), tally = (l) => Object.entries(l.reduce((m, k) => { m[k] = (m[k] ?? 0) + 1; return m; }, {})).map(([k, n]) => `${k}: ${n}`).join(', ');
+      t.measure(`${how} from ${from}`, { pictures: r.out.length, of: from ? 'a part' : P.length, ms: r.ms, err: r.err, format: [...new Set(r.out.map((o) => o[3]))], 'pictures off when read at once': tally(now), 'and a little later': tally(late), 'farthest off, of the picture': far, some: r.out.slice(-3) });
+      if (how === 'no-preference') t.check(`each picture shows its own time, from ${from}`, now.every((k) => k !== null && Math.abs(k) <= 1), tally(now));
+    }
+  },
   /** What this browser can do, so that a failure can be told from a missing feature. */
   async what(t) { only(t);
     t.measure('phone', { ...t.d, hide: undefined }); t.measure('boot ms', t.boot);
