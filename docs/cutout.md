@@ -91,7 +91,17 @@ Phones without a usable graphics chip do all of it on the processor, and there m
 
 Where there are three cores or more, a second worker (`net/half.worker.ts`) takes half of the remembering. As soon as the thing is found in a picture it looks at the next one, at the place where the thing will be, while the first worker tidies this one, learns it and carries it over to the pictures between. A place that turns out wrong is looked at again (1 in 10). Before Dec 26 it guessed the place one picture earlier, and 4 in 10 were wrong: 20 to 28% slower with the same outline (10 second clip from three starting points: 93.9 before, 93.6 now, single runs 93.4 to 94.7; 31 checked moments).
 
-**Feet** (`limbs.ts`). A quick foot is what the outline loses first. The small body tracker says where heels and toes are, and those that the outline does not reach though it holds the leg become points of the second question that each look asks anyway. Nobody is asked on phones (the body tracker needs the general runtime beside all else, and a phone closes pages that take too much memory), when points were set to take something away, or when the first looks show no body. A note (`epic.cut.two`) keeps a phone from doing that again after its browser closed the page in the middle.
+**The shape of a person** (`net/body.ts`, `net/figure.ts`). The small body tracker also draws a rough outline of whoever stands in its square, 256 by 256. It remembers nobody, so it never forgets a shoe or a raised hand, and it takes 55 ms and 37 MB, worked out by the same `net.c` (equal to the general runtime, `tests/figure.test.ts`). When the marked thing is a whole person (both outlines alike to 80%) its share is 40% at every look and up to 60% halfway between two looks; a shape that is less than 60% alike counts nothing (somebody else, or half hidden), and neither does one after a point that took something away. Two small workers do this beside the rest, one on phones. The shape also says where the person is in the next picture before this one is done, so the look at it begins earlier and is never at the wrong place (46 of 47; in the jump of the 10 second clip there were three tries for each look before). With it 3.6 looks a second are enough instead of 5 and more.
+
+**Sixty pictures a second.** Only every second picture had an outline of its own, and the mean of two neighbours is wrong in a jump or when the camera shakes (83% right at the jump). Now the others get one too where their neighbours are less than 80% alike; elsewhere they are left out of the file (`Cutter.left`), and after a calm look they are not even kept.
+
+| His 10 second clip, 60 pictures a second, build computer | Seconds | Right, 31 checked moments | The jump at 4 s |
+|---|---|---|---|
+| Before, in turns | 112, 115 | 93.7 (single runs to 94.7) | 83 |
+| With the shape and all pictures in quick stretches | 71 to 91 | 94.3 | 93 |
+| The same with as many looks as before | 121 | 95.0 | 96 |
+
+A note (`epic.cut.two`) keeps a phone from starting a second worker again after its browser closed the page in the middle.
 
 Somebody who leaves the picture and comes back is found a few pictures late; `Cutter.returns` then goes back from there to the first picture that shows them. Empty pictures are not kept in mind any more.
 
