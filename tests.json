@@ -1,0 +1,404 @@
+[
+ {
+  "id": "29-cutout/object",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the kept part is shown on the car",
+    "ok": true,
+    "detail": [
+     [
+      0.5169965277777778,
+      0.75658203125,
+      0.005555555555555555
+     ],
+     0.017235040880375682,
+     0.24553857928440462
+    ]
+   },
+   {
+    "name": "the clip has an outline of its own",
+    "ok": true,
+    "detail": {
+     "c": {
+      "id": "cmy3tdh2028srk",
+      "kind": "video",
+      "start": 0,
+      "dur": 1.2,
+      "in": 1.9,
+      "span": 1.2,
+      "speed": 1,
+      "curve": null,
+      "reverse": false,
+      "still": false,
+      "keepPitch": true,
+      "volume": 1,
+      "fadeIn": 0,
+      "fadeOut": 0,
+      "muted": false,
+      "voice": "none",
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "rotation": 0,
+      "opacity": 1,
+      "flipH": false,
+      "flipV": false,
+      "fit": "cover",
+      "crop": {
+       "l": 0,
+       "t": 0,
+       "r": 0,
+       "b": 0
+      },
+      "adjust": {
+       "exposure": 0,
+       "contrast": 0,
+       "saturation": 0,
+       "temp": 0,
+       "tint": 0,
+       "highlights": 0,
+       "shadows": 0,
+       "fade": 0,
+       "vignette": 0,
+       "sharpen": 0,
+       "grain": 0
+      },
+      "filter": "",
+      "filterAmount": 1,
+      "effect": "",
+      "effectAmount": 0.6,
+      "blend": "normal",
+      "mask": {
+       "shape": "none",
+       "x": 0,
+       "y": 0,
+       "w": 0.6,
+       "h": 0.6,
+       "rotation": 0,
+       "feather": 0.05,
+       "invert": false
+      },
+      "chroma": {
+       "on": false,
+       "color": "#00ff00",
+       "similarity": 0.35,
+       "smooth": 0.1
+      },
+      "cutout": true,
+      "animIn": "",
+      "animInDur": 0.5,
+      "animOut": "",
+      "animOutDur": 0.5,
+      "animLoop": "",
+      "trans": null,
+      "kf": {},
+      "assetId": "amy3tdh0224x06",
+      "matte": "xmy3tf3y63srla",
+      "cutMarks": [
+       {
+        "t": 2.1999999999999997,
+        "taps": [
+         [
+          325.8245628238342,
+          923.5001416774611,
+          2
+         ],
+         [
+          420.04634876943004,
+          991.2003116904145,
+          3
+         ],
+         [
+          372.9,
+          957.7,
+          1
+         ]
+        ]
+       }
+      ]
+     },
+     "files": [
+      {
+       "id": "xmy3tf3y63srla",
+       "kind": "matte",
+       "name": "Cut-out of track-thing",
+       "size": 35742
+      }
+     ],
+     "pace": "{\"cut3\":1825.2}"
+    }
+   },
+   {
+    "name": "undo brings the ground back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the car stays and the ground goes, also before the tap and after the cut",
+    "ok": true,
+    "detail": [
+     [
+      0.03,
+      100,
+      45
+     ],
+     [
+      0.3,
+      100,
+      46
+     ],
+     [
+      0.5,
+      100,
+      42
+     ],
+     [
+      0.75,
+      100,
+      50
+     ],
+     [
+      1.1,
+      100,
+      45
+     ]
+    ]
+   },
+   {
+    "name": "it exports",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "nothing went out, no errors",
+    "ok": true,
+    "detail": [
+     [],
+     []
+    ]
+   }
+  ],
+  "measures": {
+   "ms to the first suggestion, tool included": 1112,
+   "ms to the outline": 3621,
+   "ms for a frame as well": 315,
+   "ms for 1.2 s of video": 65825,
+   "file": {
+    "bytes": 35742,
+    "pace": "{\"cut3\":1825.2}"
+   },
+   "red kept, else kept (% of the car)": [
+    [
+     0.03,
+     100,
+     45
+    ],
+    [
+     0.3,
+     100,
+     46
+    ],
+    [
+     0.5,
+     100,
+     42
+    ],
+    [
+     0.75,
+     100,
+     50
+    ],
+    [
+     1.1,
+     100,
+     45
+    ]
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "high",
+   "draw": 28.1,
+   "decode": 48
+  },
+  "console": [],
+  "seconds": 84.691
+ },
+ {
+  "id": "29-cutout/picture",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the person is kept without a tap",
+    "ok": true,
+    "detail": [
+     0.6328883207877669,
+     0.5907855773327653,
+     0.40746527777777775
+    ]
+   },
+   {
+    "name": "the face is solid",
+    "ok": true,
+    "detail": 1
+   },
+   {
+    "name": "the whole person stays, the wall, the flag and the rocket go",
+    "ok": true,
+    "detail": {
+     "lost": [],
+     "left": []
+    }
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "kept without a tap: middle and share": [
+    "0.63",
+    "0.59",
+    "0.41"
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "high",
+   "draw": 27.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 11.747
+ },
+ {
+  "id": "29-cutout/closed",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it says that the phone closed it, and where",
+    "ok": true,
+    "detail": {
+     "toast": "Your browser closed Epic Cut at 46% of the cut-out. Nothing is lost.\nCarry on",
+     "list": "[{\"doing\":\"Cut out, at 46%\",\"when\":1798253064845}]"
+    }
+   },
+   {
+    "name": "the car stays and the ground goes, before and after the place where it stopped",
+    "ok": true,
+    "detail": [
+     [
+      0.03,
+      100,
+      73
+     ],
+     [
+      0.4,
+      100,
+      70
+     ],
+     [
+      0.7,
+      100,
+      72
+     ],
+     [
+      1,
+      100,
+      72
+     ],
+     [
+      1.45,
+      100,
+      69
+     ]
+    ]
+   },
+   {
+    "name": "the note is gone",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms to half of it": 15017,
+   "ms for the rest": 38499,
+   "red kept, else kept (% of the car)": [
+    [
+     0.03,
+     100,
+     73
+    ],
+    [
+     0.4,
+     100,
+     70
+    ],
+    [
+     0.7,
+     100,
+     72
+    ],
+    [
+     1,
+     100,
+     72
+    ],
+    [
+     1.45,
+     100,
+     69
+    ]
+   ]
+  },
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 69.563
+ },
+ {
+  "id": "29-cutout/troubles",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it says so once, in plain words, and claims nothing",
+    "ok": true,
+    "detail": "Test\nSaved on this device\nEdit\n3D space\nOn this device only\n1080P\nExport\nMedia\nAudio\nText\nStickers\nEffects\nTransitions\nCaptions\nFilters\nAdjust\nTemplates\nAdd files\nSamples\nastro\n1\nThe outline could not be worked out.\nTry again\n00:00.00\n00:02.00\nOriginal\nBasic\nKeyframes\nAnimate\nAdjust\nFilter\nEffect\nFollow\nCut out\nMask\nGreen screen\nKeep\nRemove\nFrame\nClear all\nCut out\nCancel\n\n1 point, 1 on this pictur"
+   },
+   {
+    "name": "Try again works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "with the point set before",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the lost outline is made again from its points",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "high",
+   "draw": 28.7,
+   "decode": 0
+  },
+  "console": [
+   "track SyntaxError: Unexpected token 'h', \"https://no\"... is not valid JSON",
+   "look Error: Unexpected token 'h', \"https://no\"... is not valid JSON\n    at w.onmessage (http://127.0.0.1:56202/src/ui/track/track.ts:109:33)"
+  ],
+  "seconds": 17.495
+ }
+]
