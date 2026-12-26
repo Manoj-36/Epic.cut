@@ -1,0 +1,147 @@
+[
+ {
+  "id": "99-phone/cutout",
+  "device": "android-5-large-n",
+  "checks": [
+   {
+    "name": "the first outline works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap sets a point",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "the outline of the tap works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the Track object button is on the screen",
+    "ok": true,
+    "detail": [
+     186.515625,
+     844,
+     true
+    ]
+   },
+   {
+    "name": "the progress box says what is happening",
+    "ok": true,
+    "detail": "Cutting out 0%\n\nYou can go on editing.\nMinimize"
+   },
+   {
+    "name": "the clip has an outline",
+    "ok": true,
+    "detail": [
+     "Cut out in 2 min. Play it once to check the edges."
+    ]
+   },
+   {
+    "name": "the car is still there, nearly all of it",
+    "ok": true,
+    "detail": [
+     [
+      0.1,
+      0.94
+     ],
+     [
+      0.3,
+      0.93
+     ],
+     [
+      0.6,
+      0.84
+     ]
+    ]
+   },
+   {
+    "name": "the ground is gone",
+    "ok": true,
+    "detail": [
+     [
+      0.1,
+      214,
+      57219
+     ],
+     [
+      0.3,
+      178,
+      57309
+     ],
+     [
+      0.6,
+      152,
+      57351
+     ]
+    ]
+   },
+   {
+    "name": "Done puts it on its own layer",
+    "ok": true,
+    "detail": [
+     false,
+     true
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms to the first suggestion, files included": 9,
+   "ms for one tap": 12991,
+   "where the tap went, what is kept": {
+    "red": 25,
+    "dot": [
+     229.80001831054688,
+     502.20001220703125
+    ],
+    "stage": [
+     0,
+     52,
+     448,
+     606
+    ],
+    "says": "1"
+   },
+   "the workers said": [],
+   "ms for the whole clip here, not a phone's speed": 133950,
+   "and during the run": [
+    "info: cut-out: 14 looks at 24 pictures, 6914 ms each, 512 on wasm, two at work, 5 guesses right; reading 665, keeping 464, waiting for the look 2100, remembering and outline 2583, tidying 1024, learning 736, between 184"
+   ],
+   "red points of the car, green points of the ground": [
+    [
+     0.1,
+     214,
+     57219
+    ],
+    [
+     0.3,
+     178,
+     57309
+    ],
+    [
+     0.6,
+     152,
+     57351
+    ]
+   ],
+   "red points before": [
+    227,
+    192,
+    181
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 230.787
+ }
+]
