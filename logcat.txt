@@ -1,0 +1,463 @@
+12-26 01:42:34.316     0     0 I init    : starting service 'android-hardware-media-c2-goldfish-hal-1-0'...
+12-26 01:43:01.689   442   504 D MediaCodecList: Allowing only non-surface-encoder OMX codecs
+12-26 01:43:01.695   442   504 D MediaCodecList: ignored failed builder
+12-26 01:43:01.699   442   504 I Codec2Client: Available Codec2 services: "default" "software"
+12-26 01:43:01.712   330   356 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+12-26 01:43:01.730   330   356 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_hevcdec.so
+12-26 01:43:01.732   330   356 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_vp8dec.so
+12-26 01:43:01.733   330   356 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_vp9dec.so
+12-26 01:43:02.032   442   504 D MediaCodecsXmlParser: parsing /apex/com.android.media.swcodec/etc/media_codecs.xml...
+12-26 01:43:02.033   442   504 D MediaCodecsXmlParser: disabling c2.android.gsm.decoder
+12-26 01:43:02.033   442   504 D MediaCodecsXmlParser: disabling c2.android.mpeg2.decoder
+12-26 01:43:02.033   442   504 I MediaCodecsXmlParser: Did not find media_codecs_performance.xml in search path
+12-26 01:43:02.034   442   504 I MediaCodecsXmlParser: Did not find media_codecs_c2.xml in search path
+12-26 01:43:02.034   442   504 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs_performance_c2.xml...
+12-26 01:43:02.034   442   504 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs.xml...
+12-26 01:43:02.034   442   504 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 85 of /vendor/etc/media_codecs.xml
+12-26 01:43:02.034   442   504 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 88 of /vendor/etc/media_codecs.xml
+12-26 01:43:02.035   442   504 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 91 of /vendor/etc/media_codecs.xml
+12-26 01:43:02.035   442   504 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 95 of /vendor/etc/media_codecs.xml
+12-26 01:43:02.035   442   504 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 98 of /vendor/etc/media_codecs.xml
+12-26 01:43:02.035   442   504 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 101 of /vendor/etc/media_codecs.xml
+12-26 01:43:02.035   442   504 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 104 of /vendor/etc/media_codecs.xml
+12-26 01:43:02.035   442   504 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs_google_audio.xml...
+12-26 01:43:02.035   442   504 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs_google_telephony.xml...
+12-26 01:43:02.036   442   504 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs_google_video.xml...
+12-26 01:43:02.036   442   504 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs_performance.xml...
+12-26 01:43:02.042   442   504 I MediaCodecsXmlParser: Did not find media_codecs_shaping.xml in search path
+12-26 01:43:02.044   442   504 I MediaCodecsXmlParser: Did not find media_codecs_shaping.xml in search path
+12-26 01:43:02.046   330   356 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+12-26 01:43:02.048   330   356 E Codec2-FilterWrapper: plugin not OK: -19
+12-26 01:43:02.048   442   504 I Codec2InfoBuilder: adding type 'video/avc'
+12-26 01:43:02.050   330   356 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_hevcdec.so
+12-26 01:43:02.050   442   504 I Codec2InfoBuilder: adding type 'video/hevc'
+12-26 01:43:02.051   330   356 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_vp8dec.so
+12-26 01:43:02.051   442   504 I Codec2InfoBuilder: adding type 'video/x-vnd.on2.vp8'
+12-26 01:43:02.051   330   356 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_vp9dec.so
+12-26 01:43:02.052   442   504 I Codec2InfoBuilder: adding type 'video/x-vnd.on2.vp9'
+12-26 01:43:02.053   442   504 I Codec2InfoBuilder: adding type 'audio/mp4a-latm'
+12-26 01:43:02.054   442   504 I Codec2InfoBuilder: adding type 'audio/mp4a-latm'
+12-26 01:43:02.055   442   504 I Codec2InfoBuilder: adding type 'audio/3gpp'
+12-26 01:43:02.056   442   504 I Codec2InfoBuilder: adding type 'audio/3gpp'
+12-26 01:43:02.057   442   504 I Codec2InfoBuilder: adding type 'audio/amr-wb'
+12-26 01:43:02.058   442   504 I Codec2InfoBuilder: adding type 'audio/amr-wb'
+12-26 01:43:02.058   442   504 I Codec2InfoBuilder: adding type 'video/av01'
+12-26 01:43:02.060   442   504 I Codec2InfoBuilder: adding type 'video/avc'
+12-26 01:43:02.061   442   504 I Codec2InfoBuilder: adding type 'video/avc'
+12-26 01:43:02.062   442   504 I Codec2InfoBuilder: adding type 'audio/flac'
+12-26 01:43:02.063   442   504 I Codec2InfoBuilder: adding type 'audio/flac'
+12-26 01:43:02.064   442   504 I Codec2InfoBuilder: adding type 'audio/g711-alaw'
+12-26 01:43:02.066   442   504 I Codec2InfoBuilder: adding type 'audio/g711-mlaw'
+12-26 01:43:02.067   442   504 D Codec2InfoBuilder: codec entry for 'c2.android.gsm.decoder' is disabled
+12-26 01:43:02.069   442   504 I Codec2InfoBuilder: adding type 'video/3gpp'
+12-26 01:43:02.070   442   504 I Codec2InfoBuilder: adding type 'video/3gpp'
+12-26 01:43:02.073   442   504 I Codec2InfoBuilder: adding type 'video/hevc'
+12-26 01:43:02.075   442   504 I Codec2InfoBuilder: adding type 'video/hevc'
+12-26 01:43:02.078   442   504 I Codec2InfoBuilder: adding type 'audio/mpeg'
+12-26 01:43:02.084   442   504 D Codec2InfoBuilder: codec entry for 'c2.android.mpeg2.decoder' is disabled
+12-26 01:43:02.089   442   504 I Codec2InfoBuilder: adding type 'video/mp4v-es'
+12-26 01:43:02.091   442   504 I Codec2InfoBuilder: adding type 'video/mp4v-es'
+12-26 01:43:02.096   442   504 I Codec2InfoBuilder: adding type 'audio/opus'
+12-26 01:43:02.097   442   504 I Codec2InfoBuilder: adding type 'audio/opus'
+12-26 01:43:02.098   442   504 I Codec2InfoBuilder: adding type 'audio/raw'
+12-26 01:43:02.099   442   504 I Codec2InfoBuilder: adding type 'audio/vorbis'
+12-26 01:43:02.100   442   504 I Codec2InfoBuilder: adding type 'video/x-vnd.on2.vp8'
+12-26 01:43:02.102   442   504 I Codec2InfoBuilder: adding type 'video/x-vnd.on2.vp8'
+12-26 01:43:02.104   442   504 I Codec2InfoBuilder: adding type 'video/x-vnd.on2.vp9'
+12-26 01:43:02.113   442   504 I Codec2InfoBuilder: adding type 'video/x-vnd.on2.vp9'
+12-26 01:43:02.118   460   773 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 01:43:02.121   460   788 I Codec2Client: Available Codec2 services: "default" "software"
+12-26 01:43:02.138   460   788 D MediaCodec: flushMediametrics
+12-26 01:43:02.139   460   788 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 01:43:02.140   460   788 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 01:43:02.140   460   788 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 01:43:02.200   460   773 D MediaCodec: flushMediametrics
+12-26 01:43:02.203   460   773 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 01:43:02.241   460   824 D MediaCodec: flushMediametrics
+12-26 01:43:02.242   460   824 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 01:43:02.242   460   824 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 01:43:02.242   460   824 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 01:43:02.255   460   824 D CCodecBufferChannel: [c2.android.vorbis.decoder#789] MediaCodec discarded an unknown buffer
+12-26 01:43:02.255   460   824 D CCodecBufferChannel: [c2.android.vorbis.decoder#789] MediaCodec discarded an unknown buffer
+12-26 01:43:02.255   460   824 D CCodecBufferChannel: [c2.android.vorbis.decoder#789] MediaCodec discarded an unknown buffer
+12-26 01:43:02.259   460   773 D MediaCodec: flushMediametrics
+12-26 01:43:02.267   460   773 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 01:43:02.286   460   832 D MediaCodec: flushMediametrics
+12-26 01:43:02.287   460   832 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 01:43:02.300   460   832 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 01:43:02.300   460   832 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 01:43:02.367   460   773 D MediaCodec: flushMediametrics
+12-26 01:43:02.371   460   773 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 01:43:02.382   460   844 D MediaCodec: flushMediametrics
+12-26 01:43:02.384   460   844 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 01:43:02.386   460   844 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 01:43:02.386   460   844 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 01:43:02.401   460   844 D CCodecBufferChannel: [c2.android.vorbis.decoder#901] MediaCodec discarded an unknown buffer
+12-26 01:43:02.401   460   844 D CCodecBufferChannel: [c2.android.vorbis.decoder#901] MediaCodec discarded an unknown buffer
+12-26 01:43:02.401   460   844 D CCodecBufferChannel: [c2.android.vorbis.decoder#901] MediaCodec discarded an unknown buffer
+12-26 01:43:02.402   460   773 D MediaCodec: flushMediametrics
+12-26 01:43:02.404   460   773 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 01:43:02.418   460   850 D MediaCodec: flushMediametrics
+12-26 01:43:02.418   460   850 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 01:43:02.422   460   850 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 01:43:02.422   460   850 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 01:43:02.448   460   850 D CCodecBufferChannel: [c2.android.vorbis.decoder#843] MediaCodec discarded an unknown buffer
+12-26 01:43:02.489   460   850 D MediaCodec: flushMediametrics
+12-26 01:43:02.503   460   773 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 01:43:02.515   460   856 D MediaCodec: flushMediametrics
+12-26 01:43:02.518   460   856 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 01:43:02.521   460   856 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 01:43:02.521   460   856 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 01:43:02.573   460   856 D CCodecBufferChannel: [c2.android.vorbis.decoder#606] MediaCodec discarded an unknown buffer
+12-26 01:43:02.573   460   856 D CCodecBufferChannel: [c2.android.vorbis.decoder#606] MediaCodec discarded an unknown buffer
+12-26 01:43:02.573   460   856 D CCodecBufferChannel: [c2.android.vorbis.decoder#606] MediaCodec discarded an unknown buffer
+12-26 01:43:02.602   460   773 D MediaCodec: flushMediametrics
+12-26 01:43:02.911   460   502 I ActivityManager: Process WebViewLoader-x86_64 (pid 866) has died: psvc PER 
+12-26 01:43:04.184   758  1129 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 01:43:04.205   758  1130 I Codec2Client: Available Codec2 services: "default" "software"
+12-26 01:43:04.216   758  1130 D MediaCodec: flushMediametrics
+12-26 01:43:04.217   758  1130 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 01:43:04.220   758  1130 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 01:43:04.220   758  1130 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 01:43:04.270   758  1129 D MediaCodec: flushMediametrics
+12-26 01:43:04.273   758  1129 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 01:43:04.320   758  1147 D MediaCodec: flushMediametrics
+12-26 01:43:04.323   758  1147 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 01:43:04.357   758  1147 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 01:43:04.357   758  1147 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 01:43:04.569   758  1147 D CCodecBufferChannel: [c2.android.vorbis.decoder#315] MediaCodec discarded an unknown buffer
+12-26 01:43:04.579   758  1129 D MediaCodec: flushMediametrics
+12-26 01:43:04.587   758  1129 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 01:43:04.651   758  1185 D MediaCodec: flushMediametrics
+12-26 01:43:04.652   758  1185 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 01:43:04.653   758  1185 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 01:43:04.653   758  1185 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 01:43:04.670   758  1129 D MediaCodec: flushMediametrics
+12-26 01:43:11.331  1572  1572 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 01:43:11.331  1572  1572 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 01:43:11.366  1572  1920 D CCodec  : allocate(c2.goldfish.hevc.decoder)
+12-26 01:43:11.367  1572  1920 I Codec2Client: Available Codec2 services: "default" "software"
+12-26 01:43:11.369   330   356 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_hevcdec.so
+12-26 01:43:11.372  1572  1920 I CCodec  : Created component [c2.goldfish.hevc.decoder]
+12-26 01:43:11.378  1572  1919 D MediaCodec: flushMediametrics
+12-26 01:43:11.379  1572  1920 D CCodec  : [c2.goldfish.hevc.decoder] buffers are bound to CCodec for this session
+12-26 01:43:11.380  1572  1920 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 01:43:11.384  1572  1919 D MediaCodec: flushMediametrics
+12-26 01:43:11.393  1572  1919 D MediaCodec: flushMediametrics
+12-26 01:43:13.797  1661  2283 W chromium: [1226/014313.797291:WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+12-26 01:43:16.181   460   518 I ActivityManager: Start proc 2576:com.android.chrome/u0a126 for service {com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService}
+12-26 01:43:17.573   460   518 I ActivityManager: Start proc 2734:com.google.android.webview:webview_service/u0a123 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-26 01:43:17.897  1656  2367 W A       : 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+12-26 01:43:25.113   460   518 I ActivityManager: Start proc 3429:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai0 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:0}
+12-26 01:43:25.135   460   518 I ActivityManager: Start proc 3430:com.android.chrome:privileged_process0/u0a126 for service {com.android.chrome/org.chromium.content.app.PrivilegedProcessService0}
+12-26 01:43:25.388  1056  1301 W .gms.persistent: Verification of void org.chromium.net.impl.ImplVersion.<init>() took 119.231ms (33.55 bytecodes/s) (1344B approximate peak alloc)
+12-26 01:43:25.493  2529  2690 W id.gms.unstable: Long monitor contention with owner CronetInit (3391) at void il.run()(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):3) waiters=0 in iu org.chromium.net.impl.CronetUrlRequestContext.b(java.lang.String, org.chromium.net.UrlRequest$Callback, java.util.concurrent.Executor, int, java.util.Collection, boolean, boolean, boolean, boolean, int, boolean, int, org.chromium.net.RequestFinishedInfo$Listener, int, long) for 310ms
+12-26 01:43:25.554  3152  3224 E PhenotypeFlagCommitter: 	at si3.b(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:57)
+12-26 01:43:25.554  3152  3224 E PhenotypeFlagCommitter: 	at xe2.a(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:57)
+12-26 01:43:25.554  3152  3224 E PhenotypeFlagCommitter: 	at ie2.a(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:18)
+12-26 01:43:25.554  3152  3224 E PhenotypeFlagCommitter: 	at Jc0.<init>(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:11)
+12-26 01:43:25.554  3152  3224 E PhenotypeFlagCommitter: 	at l62.b(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:28)
+12-26 01:43:25.554  3152  3224 E PhenotypeFlagCommitter: 	at an.call(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:10)
+12-26 01:43:25.554  3152  3224 E PhenotypeFlagCommitter: 	at bn.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:26)
+12-26 01:43:25.554  3152  3224 E PhenotypeFlagCommitter: 	at ki3.g(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:54)
+12-26 01:43:25.554  3152  3224 E PhenotypeFlagCommitter: 	at ii3.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:3)
+12-26 01:43:25.554  3152  3224 E PhenotypeFlagCommitter: 	at nQ.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:8)
+12-26 01:43:25.640  3430  3472 E cr_ChromiumAndroidLinker: ReserveAddressWithHint: Address range starting at 0x7fbfc3b90000 was not free to use
+12-26 01:43:25.657  3430  3472 E cr_ChromiumAndroidLinker: RelroIsIdentical: Incoming RELRO size does not match RELRO of the loaded library
+12-26 01:43:25.657  3430  3472 E cr_ChromiumAndroidLinker: CompareRelroAndReplaceItBy: RELRO is not identical
+12-26 01:43:25.960  3429  3429 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 isIsolated=true
+12-26 01:43:26.888  3152  3152 W .android.chrome: Long monitor contention with owner GoogleApiHandler (3269) at boolean uU0.a(rU0, android.content.ServiceConnection, java.lang.String)(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:76) waiters=0 in void sU0.onServiceConnected(android.content.ComponentName, android.os.IBinder) for 103ms
+12-26 01:43:26.973  2529  2529 W id.gms.unstable: Long monitor contention with owner ChromiumNet (3428) at boolean android.os.MessageQueue.enqueueMessage(android.os.Message, long)(MessageQueue.java:600) waiters=0 in android.os.Message android.os.MessageQueue.next() for 947ms
+12-26 01:43:26.977  1252  1252 W gle.android.gms: Long monitor contention with owner ChromiumNet (3513) at boolean android.os.MessageQueue.enqueueMessage(android.os.Message, long)(MessageQueue.java:600) waiters=0 in android.os.Message android.os.MessageQueue.next() for 648ms
+12-26 01:43:26.977  1252  3137 W gle.android.gms: Long monitor contention with owner ChromiumNet (3513) at boolean android.os.MessageQueue.enqueueMessage(android.os.Message, long)(MessageQueue.java:600) waiters=1 in boolean android.os.MessageQueue.enqueueMessage(android.os.Message, long) for 598ms
+12-26 01:43:26.978  1252  2098 W gle.android.gms: Long monitor contention with owner ChromiumNet (3513) at boolean android.os.MessageQueue.enqueueMessage(android.os.Message, long)(MessageQueue.java:600) waiters=2 in boolean android.os.MessageQueue.enqueueMessage(android.os.Message, long) for 599ms
+12-26 01:43:26.978  1252  3420 W gle.android.gms: Long monitor contention with owner ChromiumNet (3513) at boolean android.os.MessageQueue.enqueueMessage(android.os.Message, long)(MessageQueue.java:600) waiters=3 in boolean android.os.MessageQueue.enqueueMessage(android.os.Message, long) for 549ms
+12-26 01:43:26.988  1252  1879 W gle.android.gms: Long monitor contention with owner ChromiumNet (3513) at boolean android.os.MessageQueue.enqueueMessage(android.os.Message, long)(MessageQueue.java:600) waiters=4 in void android.os.MessageQueue.removeMessages(android.os.Handler, int, java.lang.Object) for 541ms
+12-26 01:43:33.303   460  1918 I ActivityManager: Killing 3429:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a126i-9000 (adj 0): isolated not needed
+12-26 01:43:33.579   460   516 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-26 01:43:33.579   460   516 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-26 01:43:33.579   460   516 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-26 01:43:33.986   460   516 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-26 01:43:33.986   460   516 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-26 01:43:33.986   460   516 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-26 01:43:35.041   460   516 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-26 01:43:35.041   460   516 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-26 01:43:35.041   460   516 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-26 01:43:35.117   460   516 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-26 01:43:35.117   460   516 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-26 01:43:35.117   460   516 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-26 01:43:35.581   460   516 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-26 01:43:35.582   460   516 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-26 01:43:35.582   460   516 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-26 01:43:35.627   460   518 I ActivityManager: Start proc 3974:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai1 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:0}
+12-26 01:43:36.255   460   518 I ActivityManager: Start proc 4062:com.android.chrome:privileged_process0/u0a126 for service {com.android.chrome/org.chromium.content.app.PrivilegedProcessService0}
+12-26 01:43:36.413  3974  3974 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 isIsolated=true
+12-26 01:43:36.734  4062  4129 E cr_ChromiumAndroidLinker: ReserveAddressWithHint: Address range starting at 0x7fbfc3e2b000 was not free to use
+12-26 01:43:36.778  4062  4129 E cr_ChromiumAndroidLinker: RelroIsIdentical: Incoming RELRO size does not match RELRO of the loaded library
+12-26 01:43:36.782  4062  4129 E cr_ChromiumAndroidLinker: CompareRelroAndReplaceItBy: RELRO is not identical
+12-26 01:43:37.175  3895  3923 E PhenotypeFlagCommitter: 	at si3.b(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:57)
+12-26 01:43:37.175  3895  3923 E PhenotypeFlagCommitter: 	at xe2.a(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:57)
+12-26 01:43:37.175  3895  3923 E PhenotypeFlagCommitter: 	at ie2.a(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:18)
+12-26 01:43:37.175  3895  3923 E PhenotypeFlagCommitter: 	at Jc0.<init>(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:11)
+12-26 01:43:37.175  3895  3923 E PhenotypeFlagCommitter: 	at l62.b(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:28)
+12-26 01:43:37.175  3895  3923 E PhenotypeFlagCommitter: 	at an.call(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:10)
+12-26 01:43:37.175  3895  3923 E PhenotypeFlagCommitter: 	at bn.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:26)
+12-26 01:43:37.175  3895  3923 E PhenotypeFlagCommitter: 	at ki3.g(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:54)
+12-26 01:43:37.175  3895  3923 E PhenotypeFlagCommitter: 	at ii3.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:3)
+12-26 01:43:37.175  3895  3923 E PhenotypeFlagCommitter: 	at nQ.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:8)
+12-26 01:43:37.552  2814  3161 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-26 01:43:41.898  2814  3198 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-26 01:43:41.898  2814  3198 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-26 01:43:41.898  2814  3198 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-26 01:43:41.898  2814  3198 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-26 01:43:41.906  2814  3198 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-26 01:43:41.906  2814  3198 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-26 01:43:41.906  2814  3198 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-26 01:43:41.906  2814  3198 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-26 01:43:41.906  2814  3198 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-26 01:43:41.906  2814  3198 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-26 01:43:41.906  2814  3198 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-26 01:43:41.906  2814  3198 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-26 01:43:41.916  2814  3198 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-26 01:43:41.916  2814  3198 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-26 01:43:41.916  2814  3198 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-26 01:43:41.916  2814  3198 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-26 01:43:41.917  2814  3198 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-26 01:43:41.917  2814  3198 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-26 01:43:41.917  2814  3198 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-26 01:43:41.917  2814  3198 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-26 01:43:41.917  2814  3198 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-26 01:43:41.917  2814  3198 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-26 01:43:41.917  2814  3198 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-26 01:43:41.917  2814  3198 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-26 01:43:42.343  2814  4528 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@2046476
+12-26 01:43:46.164   460   685 I ActivityManager: Killing 3974:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a126i-8999 (adj 0): isolated not needed
+12-26 01:43:47.063   460   518 I ActivityManager: Start proc 4836:com.android.chrome/u0a126 for service {com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService}
+12-26 01:43:47.850   460   518 I ActivityManager: Start proc 4899:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai2 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:0}
+12-26 01:43:48.044  4899  4899 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 isIsolated=true
+12-26 01:43:48.405   460   518 I ActivityManager: Start proc 4972:com.android.chrome:privileged_process0/u0a126 for service {com.android.chrome/org.chromium.content.app.PrivilegedProcessService0}
+12-26 01:43:48.520  4972  4992 E cr_ChromiumAndroidLinker: ReserveAddressWithHint: Address range starting at 0x7fbfc3eef000 was not free to use
+12-26 01:43:48.542  4972  4992 E cr_ChromiumAndroidLinker: RelroIsIdentical: Incoming RELRO size does not match RELRO of the loaded library
+12-26 01:43:48.542  4972  4992 E cr_ChromiumAndroidLinker: CompareRelroAndReplaceItBy: RELRO is not identical
+12-26 01:43:49.686  4836  4852 E PhenotypeFlagCommitter: 	at si3.b(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:57)
+12-26 01:43:49.686  4836  4852 E PhenotypeFlagCommitter: 	at xe2.a(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:57)
+12-26 01:43:49.686  4836  4852 E PhenotypeFlagCommitter: 	at ie2.a(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:18)
+12-26 01:43:49.686  4836  4852 E PhenotypeFlagCommitter: 	at Jc0.<init>(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:11)
+12-26 01:43:49.686  4836  4852 E PhenotypeFlagCommitter: 	at l62.b(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:28)
+12-26 01:43:49.686  4836  4852 E PhenotypeFlagCommitter: 	at an.call(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:10)
+12-26 01:43:49.686  4836  4852 E PhenotypeFlagCommitter: 	at bn.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:26)
+12-26 01:43:49.686  4836  4852 E PhenotypeFlagCommitter: 	at ki3.g(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:54)
+12-26 01:43:49.686  4836  4852 E PhenotypeFlagCommitter: 	at ii3.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:3)
+12-26 01:43:49.686  4836  4852 E PhenotypeFlagCommitter: 	at nQ.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:8)
+12-26 01:43:50.788  2814  3069 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-26 01:43:52.892  2814  3149 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-26 01:43:55.037  2814  3161 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-26 01:43:59.124   460  1640 I ActivityManager: Killing 4899:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a126i-8998 (adj 0): isolated not needed
+12-26 01:44:00.967   460   518 I ActivityManager: Start proc 5519:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai3 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:0}
+12-26 01:44:01.248  5519  5519 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 isIsolated=true
+12-26 01:44:01.535  2814  3149 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-26 01:44:01.651   460   518 I ActivityManager: Start proc 5562:com.android.chrome:privileged_process0/u0a126 for service {com.android.chrome/org.chromium.content.app.PrivilegedProcessService0}
+12-26 01:44:01.804  5562  5581 E cr_ChromiumAndroidLinker: ReserveAddressWithHint: Address range starting at 0x7fbfc359f000 was not free to use
+12-26 01:44:01.821  5562  5581 E cr_ChromiumAndroidLinker: RelroIsIdentical: Incoming RELRO size does not match RELRO of the loaded library
+12-26 01:44:01.821  5562  5581 E cr_ChromiumAndroidLinker: CompareRelroAndReplaceItBy: RELRO is not identical
+12-26 01:44:02.856  5471  5492 E PhenotypeFlagCommitter: 	at si3.b(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:57)
+12-26 01:44:02.856  5471  5492 E PhenotypeFlagCommitter: 	at xe2.a(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:57)
+12-26 01:44:02.856  5471  5492 E PhenotypeFlagCommitter: 	at ie2.a(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:18)
+12-26 01:44:02.856  5471  5492 E PhenotypeFlagCommitter: 	at Jc0.<init>(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:11)
+12-26 01:44:02.856  5471  5492 E PhenotypeFlagCommitter: 	at l62.b(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:28)
+12-26 01:44:02.856  5471  5492 E PhenotypeFlagCommitter: 	at an.call(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:10)
+12-26 01:44:02.856  5471  5492 E PhenotypeFlagCommitter: 	at bn.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:26)
+12-26 01:44:02.856  5471  5492 E PhenotypeFlagCommitter: 	at ki3.g(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:54)
+12-26 01:44:02.856  5471  5492 E PhenotypeFlagCommitter: 	at ii3.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:3)
+12-26 01:44:02.856  5471  5492 E PhenotypeFlagCommitter: 	at nQ.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:8)
+12-26 01:44:06.376   460  1952 I ActivityManager: Process com.google.android.apps.maps:server_recovery_process (pid 4501) has died: fg  RCVR
+12-26 01:44:06.871   460   807 I ActivityManager: Process com.google.android.apps.maps:server_recovery_process (pid 5681) has died: fg  RCVR
+12-26 01:44:07.170   460  1069 I ActivityManager: Process com.google.android.apps.maps:server_recovery_process (pid 5714) has died: fg  RCVR
+12-26 01:44:07.375   460  1708 I ActivityManager: Process com.google.android.apps.maps:server_recovery_process (pid 5732) has died: fg  RCVR
+12-26 01:44:07.554   460  1069 I ActivityManager: Process com.google.android.apps.maps:server_recovery_process (pid 5751) has died: fg  RCVR
+12-26 01:44:07.734   460  1948 I ActivityManager: Process com.google.android.apps.maps:server_recovery_process (pid 5770) has died: fg  RCVR
+12-26 01:44:07.991   460  1726 I ActivityManager: Process com.google.android.apps.maps:server_recovery_process (pid 5788) has died: fg  RCVR
+12-26 01:44:08.123   460  2042 I ActivityManager: Process com.google.android.apps.maps:server_recovery_process (pid 5805) has died: fg  RCVR
+12-26 01:44:08.376   460  1953 I ActivityManager: Process com.google.android.apps.maps:server_recovery_process (pid 5823) has died: fg  RCVR
+12-26 01:44:08.633   460  1708 I ActivityManager: Process com.google.android.apps.maps:server_recovery_process (pid 5854) has died: fg  RCVR
+12-26 01:44:08.748   460  1948 I ActivityManager: Process com.google.android.apps.maps:server_recovery_process (pid 5871) has died: fg  RCVR
+12-26 01:44:08.830   460  1069 I ActivityManager: Process com.google.android.apps.maps:server_recovery_process (pid 5889) has died: fg  RCVR
+12-26 01:44:08.983   460  1475 I ActivityManager: Process com.google.android.apps.maps:server_recovery_process (pid 5907) has died: fg  RCVR
+12-26 01:44:09.126   460  1975 I ActivityManager: Process com.google.android.apps.maps:server_recovery_process (pid 5924) has died: fg  RCVR
+12-26 01:44:09.239   460  1475 I ActivityManager: Process com.google.android.apps.maps:server_recovery_process (pid 5942) has died: fg  RCVR
+12-26 01:44:09.339   460  2042 I ActivityManager: Process com.google.android.apps.maps:server_recovery_process (pid 5959) has died: fg  RCVR
+12-26 01:44:09.440   460  2042 I ActivityManager: Process com.google.android.apps.maps:server_recovery_process (pid 5977) has died: fg  RCVR
+12-26 01:44:09.655   460  1975 I ActivityManager: Process com.google.android.apps.maps:server_recovery_process (pid 5994) has died: fg  RCVR
+12-26 01:44:11.975   460  1207 I ActivityManager: Killing 5519:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a126i-8997 (adj 0): isolated not needed
+12-26 01:44:13.858   460   518 I ActivityManager: Start proc 6160:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai4 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:0}
+12-26 01:44:13.896  6160  6160 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 isIsolated=true
+12-26 01:44:14.611   460   518 I ActivityManager: Start proc 6196:com.android.chrome:privileged_process0/u0a126 for service {com.android.chrome/org.chromium.content.app.PrivilegedProcessService0}
+12-26 01:44:14.942  6196  6217 E cr_ChromiumAndroidLinker: ReserveAddressWithHint: Address range starting at 0x7fbfc3b3e000 was not free to use
+12-26 01:44:14.968  6196  6217 E cr_ChromiumAndroidLinker: RelroIsIdentical: Incoming RELRO size does not match RELRO of the loaded library
+12-26 01:44:14.968  6196  6217 E cr_ChromiumAndroidLinker: CompareRelroAndReplaceItBy: RELRO is not identical
+12-26 01:44:17.166   121   121 I lowmemorykiller: lmkd data connection established
+12-26 01:44:17.190   121   121 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-26 01:44:17.190   121   121 I lowmemorykiller: Properties reinitilized
+12-26 01:44:17.191  6341  6341 I lowmemorykiller: lmkd updated properties successfully
+12-26 01:44:17.191   121   121 I lowmemorykiller: lmkd data connection dropped
+12-26 01:44:17.191   121   121 I lowmemorykiller: closing lmkd data connection
+12-26 01:44:17.205   121   121 I lowmemorykiller: Kill 'com.android.carrierconfig' (1756), uid 10146, oom_score_adj 999 to free 46544kB rss, 27672kB swap; reason: device is not responding
+12-26 01:44:17.228   460  1618 I ActivityManager: Process com.android.carrierconfig (pid 1756) has died: cch+99 CEM 
+12-26 01:44:19.171  2814  3149 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-26 01:44:19.387   460  1618 I ActivityManager: Process com.google.android.apps.maps:server_recovery_process (pid 6367) has died: fg  RCVR
+12-26 01:44:19.394  2814  3069 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 60
+12-26 01:44:19.467   460  1618 I ActivityManager: Process com.google.android.apps.maps:server_recovery_process (pid 6388) has died: fg  RCVR
+12-26 01:44:19.536   460  1968 I ActivityManager: Process com.google.android.apps.maps:server_recovery_process (pid 6405) has died: fg  RCVR
+12-26 01:44:21.292   460  1934 I ActivityManager: Process com.google.android.apps.maps:server_recovery_process (pid 6429) has died: fg  RCVR
+12-26 01:44:21.350   460  1207 I ActivityManager: Process com.google.android.apps.maps:server_recovery_process (pid 6450) has died: fg  RCVR
+12-26 01:44:21.423   460  1934 I ActivityManager: Process com.google.android.apps.maps:server_recovery_process (pid 6468) has died: fg  RCVR
+12-26 01:44:23.722   460   501 I ActivityManager: Process com.google.android.apps.maps:server_recovery_process (pid 6516) has died: fg  RCVR
+12-26 01:44:23.999   460   685 I ActivityManager: Process com.google.android.apps.maps:server_recovery_process (pid 6537) has died: fg  RCVR
+12-26 01:44:24.684   460  1977 I ActivityManager: Killing 6160:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a126i-8996 (adj 0): isolated not needed
+12-26 01:44:26.554  2814  3161 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-26 01:44:26.652   460   518 I ActivityManager: Start proc 6685:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai5 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:0}
+12-26 01:44:26.768  6685  6685 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 isIsolated=true
+12-26 01:44:27.202   460   518 I ActivityManager: Start proc 6717:com.android.chrome:privileged_process0/u0a126 for service {com.android.chrome/org.chromium.content.app.PrivilegedProcessService0}
+12-26 01:44:27.394  6717  6737 E cr_ChromiumAndroidLinker: ReserveAddressWithHint: Address range starting at 0x7fbfc406f000 was not free to use
+12-26 01:44:27.418  6717  6737 E cr_ChromiumAndroidLinker: RelroIsIdentical: Incoming RELRO size does not match RELRO of the loaded library
+12-26 01:44:27.418  6717  6737 E cr_ChromiumAndroidLinker: CompareRelroAndReplaceItBy: RELRO is not identical
+12-26 01:44:31.861   460   501 I ActivityManager: Process com.google.android.gms.ui (pid 5179) has died: cch+95 CEM 
+12-26 01:44:31.928   460   501 I ActivityManager: Process com.google.android.gms.persistent (pid 1056) has died: fg  BTOP
+12-26 01:44:32.008   460  1069 I ActivityManager: Process com.google.android.gms (pid 1252) has died: fg  BTOP
+12-26 01:44:32.025   460  1954 I ActivityManager: Killing 6685:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a126i-8995 (adj 0): isolated not needed
+12-26 01:44:32.138   460   843 I ActivityManager: Process com.android.chrome:privileged_process0 (pid 6717) has died: fg  SVC 
+12-26 01:44:32.642   460   752 I ActivityManager: Process com.google.android.apps.maps:server_recovery_process (pid 6889) has died: fg  RCVR
+12-26 01:44:32.793   460  2042 I ActivityManager: Process com.google.android.apps.maps:server_recovery_process (pid 6956) has died: fg  RCVR
+12-26 01:44:33.332   460   685 I ActivityManager: Process com.google.android.apps.maps:server_recovery_process (pid 7053) has died: fg  RCVR
+12-26 01:44:33.491   460   685 I ActivityManager: Process com.google.android.apps.maps:server_recovery_process (pid 7078) has died: fg  RCVR
+12-26 01:44:37.195  2814  3149 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-26 01:44:39.876   460   518 I ActivityManager: Start proc 7319:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai0 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:0}
+12-26 01:44:40.234  7319  7319 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 isIsolated=true
+12-26 01:44:40.303   460   518 I ActivityManager: Start proc 7356:com.android.chrome:privileged_process0/u0a126 for service {com.android.chrome/org.chromium.content.app.PrivilegedProcessService0}
+12-26 01:44:41.668  7248  7267 E PhenotypeFlagCommitter: 	at si3.b(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:57)
+12-26 01:44:41.668  7248  7267 E PhenotypeFlagCommitter: 	at xe2.a(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:57)
+12-26 01:44:41.668  7248  7267 E PhenotypeFlagCommitter: 	at ie2.a(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:18)
+12-26 01:44:41.668  7248  7267 E PhenotypeFlagCommitter: 	at Jc0.<init>(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:11)
+12-26 01:44:41.668  7248  7267 E PhenotypeFlagCommitter: 	at l62.b(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:28)
+12-26 01:44:41.668  7248  7267 E PhenotypeFlagCommitter: 	at an.call(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:10)
+12-26 01:44:41.668  7248  7267 E PhenotypeFlagCommitter: 	at bn.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:26)
+12-26 01:44:41.668  7248  7267 E PhenotypeFlagCommitter: 	at ki3.g(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:54)
+12-26 01:44:41.668  7248  7267 E PhenotypeFlagCommitter: 	at ii3.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:3)
+12-26 01:44:41.668  7248  7267 E PhenotypeFlagCommitter: 	at nQ.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:8)
+12-26 01:44:48.751   460  1975 I ActivityManager: Process com.google.android.apps.maps:server_recovery_process (pid 7547) has died: fg  RCVR
+12-26 01:44:48.964   460  1977 I ActivityManager: Process com.google.android.apps.maps:server_recovery_process (pid 7566) has died: fg  RCVR
+12-26 01:44:50.372   460  1976 I ActivityManager: Killing 7319:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a126i-9000 (adj 0): isolated not needed
+12-26 01:44:51.904   460   518 I ActivityManager: Start proc 7656:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai1 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:0}
+12-26 01:44:51.942  7656  7656 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 isIsolated=true
+12-26 01:44:52.278  2814  3149 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-26 01:44:52.513  7682  7682 E chromium: [1226/014452.512175:ERROR:file_io_posix.cc(144)] open /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq: Permission denied (13)
+12-26 01:44:52.527  7618  7618 F libc    : Fatal signal 5 (SIGTRAP), code 128 (SI_KERNEL), fault addr 0x0 in tid 7618 (.android.chrome), pid 7618 (.android.chrome)
+12-26 01:44:52.913   460  1075 I ActivityManager: Process com.android.chrome (pid 7618) has died: prcp TOP 
+12-26 01:44:52.923   460  1075 I ActivityManager: Killing 7656:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a126i-8999 (adj 0): isolated not needed
+12-26 01:44:53.375   460  1640 I ActivityManager: Process com.google.android.apps.maps:server_recovery_process (pid 7700) has died: fg  RCVR
+12-26 01:44:53.560   460   828 I ActivityManager: Process com.google.android.apps.maps:server_recovery_process (pid 7718) has died: fg  RCVR
+12-26 01:44:56.440   460  1968 I ActivityManager: Process com.google.android.apps.maps:server_recovery_process (pid 7790) has died: fg  RCVR
+12-26 01:44:56.537   460  2042 I ActivityManager: Process com.google.android.apps.maps:server_recovery_process (pid 7808) has died: fg  RCVR
+12-26 01:45:05.033   460   518 I ActivityManager: Start proc 7931:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai0 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:0}
+12-26 01:45:05.040   460   518 I ActivityManager: Start proc 7935:com.android.chrome:privileged_process0/u0a126 for service {com.android.chrome/org.chromium.content.app.PrivilegedProcessService0}
+12-26 01:45:05.092  7931  7931 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 isIsolated=true
+12-26 01:45:06.242  7860  7921 E chromium: [ERROR:directory_reader_posix.cc(42)] opendir /data/user/0/com.android.chrome/cache/Crashpad/attachments/96381ff9-cb2c-4d7d-b77c-78173c8e6cb3: No such file or directory (2)
+12-26 01:45:06.518  7860  7879 E PhenotypeFlagCommitter: 	at si3.b(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:57)
+12-26 01:45:06.518  7860  7879 E PhenotypeFlagCommitter: 	at xe2.a(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:57)
+12-26 01:45:06.518  7860  7879 E PhenotypeFlagCommitter: 	at ie2.a(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:18)
+12-26 01:45:06.518  7860  7879 E PhenotypeFlagCommitter: 	at Jc0.<init>(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:11)
+12-26 01:45:06.518  7860  7879 E PhenotypeFlagCommitter: 	at l62.b(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:28)
+12-26 01:45:06.518  7860  7879 E PhenotypeFlagCommitter: 	at an.call(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:10)
+12-26 01:45:06.518  7860  7879 E PhenotypeFlagCommitter: 	at bn.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:26)
+12-26 01:45:06.518  7860  7879 E PhenotypeFlagCommitter: 	at ki3.g(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:54)
+12-26 01:45:06.518  7860  7879 E PhenotypeFlagCommitter: 	at ii3.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:3)
+12-26 01:45:06.518  7860  7879 E PhenotypeFlagCommitter: 	at nQ.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:8)
+12-26 01:45:07.745   460   685 I ActivityManager: Process com.google.android.apps.maps:server_recovery_process (pid 8025) has died: fg  RCVR
+12-26 01:45:07.783  2814  3149 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 60
+12-26 01:45:07.791  2814  3149 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 60
+12-26 01:45:07.819  2814  3077 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 60
+12-26 01:45:09.586   460  1475 I ActivityManager: Process com.google.android.apps.maps:server_recovery_process (pid 8070) has died: fg  RCVR
+12-26 01:45:15.404   460  1069 I ActivityManager: Killing 7931:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a126i-9000 (adj 0): isolated not needed
+12-26 01:45:15.473  2814  3149 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-26 01:45:15.490  2814  3149 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 60
+12-26 01:45:16.826   460   518 I ActivityManager: Start proc 8166:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai1 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:0}
+12-26 01:45:16.881  8166  8166 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 isIsolated=true
+12-26 01:45:17.250  8128  8197 E chromium: [ERROR:gpu_init.cc(162)] Vulkan not supported with in process gpu
+12-26 01:45:19.437  8128  8128 W chromium: [WARNING:controller_impl.cc(1190)] Background download complete, client: 6, completion type: 0, file size:265059
+12-26 01:45:19.451  8128  8128 W chromium: [WARNING:controller_impl.cc(1190)] Background download complete, client: 6, completion type: 0, file size:5398
+12-26 01:45:19.472   460   518 I ActivityManager: Start proc 8225:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0ai2 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:1}
+12-26 01:45:19.478   460   518 I ActivityManager: Start proc 8226:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2/u0ai3 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:2}
+12-26 01:45:19.520  8225  8225 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1 isIsolated=true
+12-26 01:45:19.520  8226  8226 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2 isIsolated=true
+12-26 01:45:19.523  8128  8128 W chromium: [WARNING:controller_impl.cc(1190)] Background download complete, client: 6, completion type: 0, file size:5225
+12-26 01:45:19.549  8128  8128 W chromium: [WARNING:controller_impl.cc(1190)] Background download complete, client: 6, completion type: 0, file size:5112
+12-26 01:45:19.563   460   518 I ActivityManager: Start proc 8261:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3/u0ai4 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:3}
+12-26 01:45:19.590  8128  8128 W chromium: [WARNING:controller_impl.cc(1190)] Background download complete, client: 6, completion type: 0, file size:5154
+12-26 01:45:19.606  8226  8250 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-26 01:45:19.607   460  1069 I ActivityManager: Killing 8226:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2/u0a126i-8997 (adj 0): isolated not needed
+12-26 01:45:19.613  8128  8128 W chromium: [WARNING:controller_impl.cc(1190)] Background download complete, client: 6, completion type: 0, file size:45147
+12-26 01:45:19.619  8128  8128 W chromium: [WARNING:compositor_view.cc(342)] Child process died (type=6) pid=8226)
+12-26 01:45:19.635   460   518 I ActivityManager: Start proc 8276:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4/u0ai5 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:4}
+12-26 01:45:19.648   460   518 I ActivityManager: Start proc 8281:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5/u0ai6 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:5}
+12-26 01:45:19.659  8225  8251 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-26 01:45:19.663   460   685 I ActivityManager: Killing 8225:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0a126i-8998 (adj 0): isolated not needed
+12-26 01:45:19.667  8128  8128 W chromium: [WARNING:compositor_view.cc(342)] Child process died (type=6) pid=8225)
+12-26 01:45:19.670   460   518 I ActivityManager: Start proc 8302:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:6/u0ai7 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:6}
+12-26 01:45:19.686  8261  8261 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3 isIsolated=true
+12-26 01:45:19.687  8276  8276 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4 isIsolated=true
+12-26 01:45:19.703  8281  8281 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5 isIsolated=true
+12-26 01:45:19.725  8261  8317 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-26 01:45:19.746  8128  8128 W chromium: [WARNING:compositor_view.cc(342)] Child process died (type=6) pid=8261)
+12-26 01:45:19.755   460   502 I ActivityManager: Process com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3 (pid 8261) has died: vis BTOP
+12-26 01:45:19.757   460   502 W ActivityManager: Scheduling restart of crashed service com.android.chrome/org.chromium.content.app.SandboxedProcessService0:3 in 1000ms for connection
+12-26 01:45:19.760  8281  8323 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-26 01:45:19.772  2814  3077 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 60
+12-26 01:45:19.772  8276  8318 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-26 01:45:19.786  8302  8302 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:6 isIsolated=true
+12-26 01:45:19.790   460  1069 I ActivityManager: Killing 8281:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5/u0a126i-8994 (adj 0): isolated not needed
+12-26 01:45:19.794   460   502 I ActivityManager: Killing 8276:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4/u0a126i-8995 (adj 0): isolated not needed
+12-26 01:45:19.808  8128  8128 W chromium: [WARNING:compositor_view.cc(342)] Child process died (type=6) pid=8281)
+12-26 01:45:19.810  8128  8128 W chromium: [WARNING:compositor_view.cc(342)] Child process died (type=6) pid=8276)
+12-26 01:45:19.818  8302  8346 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-26 01:45:19.821   460   502 I ActivityManager: Killing 8302:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:6/u0a126i-8993 (adj 0): isolated not needed
+12-26 01:45:19.823  8128  8128 W chromium: [WARNING:compositor_view.cc(342)] Child process died (type=6) pid=8302)
+12-26 01:45:27.734   460  1618 E ProcessStats: Executing service ServiceState{1097dd7 org.chromium.content.app.SandboxedProcessService0 pkg=com.android.chrome proc=1be3a63} without owner
+12-26 01:45:27.742   460  1618 E ProcessStats: Binding service ServiceState{1097dd7 org.chromium.content.app.SandboxedProcessService0 pkg=com.android.chrome proc=1be3a63} without owner
+12-26 01:45:27.743   460  1618 E ProcessStats: Starting service ServiceState{1097dd7 org.chromium.content.app.SandboxedProcessService0 pkg=com.android.chrome proc=1be3a63} without owner
+12-26 01:45:27.744   460  1618 E ProcessStats: Binding service ServiceState{1097dd7 org.chromium.content.app.SandboxedProcessService0 pkg=com.android.chrome proc=1be3a63} without owner
+12-26 01:45:27.756   460  1618 I ActivityManager: Killing 8166:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a126i-8999 (adj 0): isolated not needed
+12-26 01:45:29.052   460   518 I ActivityManager: Start proc 8419:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai8 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:0}
+12-26 01:45:29.094  8419  8419 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 isIsolated=true
+12-26 01:45:29.425   460   518 I ActivityManager: Start proc 8450:com.android.chrome:privileged_process0/u0a126 for service {com.android.chrome/org.chromium.content.app.PrivilegedProcessService0}
+12-26 01:45:29.621  8450  8471 E chromium: [ERROR:gl_display.cc(508)] EGL Driver message (Error) eglDestroyContext: eglMakeCurrent failed
+12-26 01:45:29.622  8450  8471 E chromium: [ERROR:gl_context_egl.cc(384)] eglDestroyContext failed with error EGL_BAD_MATCH
+12-26 01:45:40.094   460  1475 I ActivityManager: Killing 8419:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a126i-8992 (adj 0): isolated not needed
+12-26 01:45:41.583   460   518 I ActivityManager: Start proc 8663:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:0}
+12-26 01:45:41.644  8663  8663 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 isIsolated=true
+12-26 01:45:41.997   460   518 I ActivityManager: Start proc 8696:com.android.chrome:privileged_process0/u0a126 for service {com.android.chrome/org.chromium.content.app.PrivilegedProcessService0}
+12-26 01:45:42.116  8696  8717 E chromium: [ERROR:gl_display.cc(508)] EGL Driver message (Error) eglDestroyContext: eglMakeCurrent failed
+12-26 01:45:42.116  8696  8717 E chromium: [ERROR:gl_context_egl.cc(384)] eglDestroyContext failed with error EGL_BAD_MATCH
+12-26 01:45:52.445   460   502 I ActivityManager: Killing 8663:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a126i-8991 (adj 0): isolated not needed
+12-26 01:45:53.756   460   518 I ActivityManager: Start proc 8833:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai10 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:0}
+12-26 01:45:53.795  8833  8833 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 isIsolated=true
+12-26 01:45:54.153   460   518 I ActivityManager: Start proc 8865:com.android.chrome:privileged_process0/u0a126 for service {com.android.chrome/org.chromium.content.app.PrivilegedProcessService0}
+12-26 01:45:54.203  8865  8884 E cr_ChromiumAndroidLinker: ReserveAddressWithHint: Address range starting at 0x7fbfc48d7000 was not free to use
+12-26 01:45:54.218  8865  8884 E cr_ChromiumAndroidLinker: RelroIsIdentical: Incoming RELRO size does not match RELRO of the loaded library
+12-26 01:45:54.218  8865  8884 E cr_ChromiumAndroidLinker: CompareRelroAndReplaceItBy: RELRO is not identical
+12-26 01:45:54.281  8865  8884 E chromium: [ERROR:gl_display.cc(508)] EGL Driver message (Error) eglDestroyContext: eglMakeCurrent failed
+12-26 01:45:54.281  8865  8884 E chromium: [ERROR:gl_context_egl.cc(384)] eglDestroyContext failed with error EGL_BAD_MATCH
+12-26 01:46:04.691   460  1475 I ActivityManager: Killing 8833:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a126i-8990 (adj 0): isolated not needed
+12-26 01:46:06.039   460   518 I ActivityManager: Start proc 8984:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai11 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:0}
+12-26 01:46:06.074  8984  8984 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 isIsolated=true
+12-26 01:46:06.407   460   518 I ActivityManager: Start proc 9015:com.android.chrome:privileged_process0/u0a126 for service {com.android.chrome/org.chromium.content.app.PrivilegedProcessService0}
+12-26 01:46:16.951   460  2042 I ActivityManager: Killing 8984:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a126i-8989 (adj 0): isolated not needed
+12-26 01:46:18.287   460   518 I ActivityManager: Start proc 9130:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai12 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:0}
+12-26 01:46:18.347  9130  9130 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 isIsolated=true
+12-26 01:46:18.679   460   518 I ActivityManager: Start proc 9161:com.android.chrome:privileged_process0/u0a126 for service {com.android.chrome/org.chromium.content.app.PrivilegedProcessService0}
+12-26 01:46:18.721  9161  9181 E cr_ChromiumAndroidLinker: ReserveAddressWithHint: Address range starting at 0x7fbfc314f000 was not free to use
+12-26 01:46:18.738  9161  9181 E cr_ChromiumAndroidLinker: RelroIsIdentical: Incoming RELRO size does not match RELRO of the loaded library
+12-26 01:46:18.738  9161  9181 E cr_ChromiumAndroidLinker: CompareRelroAndReplaceItBy: RELRO is not identical
+12-26 01:46:29.259   460  1069 I ActivityManager: Killing 9130:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a126i-8988 (adj 0): isolated not needed
+12-26 01:46:30.539   460   518 I ActivityManager: Start proc 9289:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai13 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:0}
+12-26 01:46:30.583  9289  9289 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 isIsolated=true
+12-26 01:46:30.939   460   518 I ActivityManager: Start proc 9321:com.android.chrome:privileged_process0/u0a126 for service {com.android.chrome/org.chromium.content.app.PrivilegedProcessService0}

@@ -1,0 +1,16 @@
+1 
+2 --disable-features=AndroidSurfaceControl
+3 --disable-features=AndroidSurfaceControl,AImageReader
+4 --disable-gpu-rasterization
+5 --disable-features=Vulkan,SkiaGraphite,AndroidSurfaceControl
+6 --disable-gpu-memory-buffer-compositor-resources --disable-features=AndroidSurfaceControl
+7 --disable-features=UseSkiaRenderer,AndroidSurfaceControl
+8 --disable-gpu
+9 --disable-accelerated-2d-canvas
+10 --in-process-gpu
+11 --use-gl=angle --use-angle=gles
+12 --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader
+13 --use-gl=angle --use-angle=vulkan
+14 --ignore-gpu-blocklist --disable-gpu-driver-bug-workarounds
+15 --disable-gpu-compositing
+16 --enable-features=Vulkan --use-vulkan=native
