@@ -1,0 +1,190 @@
+pass 26-keys/shapes (high, 3.1s)
+     device: {"tier":"low","draw":37.1,"decode":0}
+pass 26-keys/everythingMoves (high, 12.2s)
+     device: {"tier":"low","draw":36.9,"decode":0}
+pass 26-keys/blurLength (high, 2.2s)
+     {"soft pixels along the row and the column":{"side 0":[2,2],"side 0.5":[14,2],"side 1":[29,2],"down 0":[2,1],"down 0.5":[2,15],"down 1":[2,29]}}
+     device: {"tier":"low","draw":36.2,"decode":0}
+pass 26-keys/blurKinds (high, 6.6s)
+     {"zoom":{"d":4.27,"sd":[84,83],"mean":[128,128]},"turn":{"d":17.11,"sd":[70,63],"mean":[119,119]},"slidein":{"d":15.89,"sd":[58,54],"mean":[117,117]},"shake":{"d":5.5,"sd":[66,65],"mean":[128,128]},"masked":{"d":15.35,"sd":[54,44],"mean":[104,104]},"overlayBlend":{"d":22.04,"sd":[49,39],"mean":[90,90]},"effect":{"d":32.6,"sd":[66,53],"mean":[127,126]},"colour":{"d":27.65,"sd":[70,58],"mean":[138,136]}}
+     device: {"tier":"low","draw":36.4,"decode":0}
+pass 26-keys/stillStaysSharp (high, 2.6s)
+     device: {"tier":"low","draw":36.6,"decode":0}
+pass 26-keys/rushedFootage (high, 2.2s)
+     {"bits of the frame number":{"sharp":[15,246,246,246,246,246,246,15,15,15],"mix":[108,154,107,107,107,107,107,154,15,15]}}
+     device: {"tier":"mid","draw":0,"decode":123}
+pass 26-keys/changeBlur (high, 2.3s)
+     {"hardest edge between columns and between rows":{"sharp":[151,127],"blurred":[149,9]}}
+     device: {"tier":"low","draw":37,"decode":0}
+pass 27-keys-screen/onTheTimeline (high, 3.6s)
+     device: {"tier":"low","draw":37,"decode":0}
+pass 27-keys-screen/panel (high, 6.2s)
+     device: {"tier":"low","draw":36.3,"decode":0}
+pass 27-keys-screen/shapes (high, 4.0s)
+     device: {"tier":"low","draw":37.1,"decode":0}
+pass 27-keys-screen/bySelf (high, 3.0s)
+     device: {"tier":"low","draw":36.2,"decode":0}
+pass 27-keys-screen/speedGraph (high, 4.1s)
+     device: {"tier":"low","draw":36.1,"decode":0}
+pass 27-keys-screen/exportIsPreview (high, 10.6s)
+     {"difference to the same frame, the one before and the one after, 0 to 255":{"0.35":[2.31,23.92,24.44],"0.8":[3.31,9.11,9.98],"1.45":[4.82,5.78,5.3],"1.95":[3.19,19.95,28.4],"2.05":[4.83,31.64,32.29],"2.7":[1.12,10.47,3.23],"3.3":[0.63,3.36,4.82],"3.9":[0.62,4.56,0.62]}}
+     device: {"tier":"low","draw":36.6,"decode":0}
+pass 27-keys-screen/longProject (high, 23.8s)
+     {"36 clips and more, 258 keys":{"no keys":{"fps":21,"medianGap":33,"p95Gap":35,"worstGap":995,"scale":1,"soundGaps":0,"undecoded":2,"load":0},"keys":{"fps":28.7,"medianGap":33,"p95Gap":51,"worstGap":70,"scale":0.9,"soundGaps":0,"undecoded":4,"load":0},"keys and motion blur":{"fps":29.5,"medianGap":33,"p95Gap":35,"worstGap":70,"scale":0.9,"soundGaps":0,"undecoded":3,"load":0}},"one step of a dragged key, ms":{"median":0.3,"worst":1.2}}
+     device: {"tier":"low","draw":35.8,"decode":330}
+pass 30-looks/effects1 (high, 11.2s)
+     {"drawMs":{"median":334,"worst":388}}
+     device: {"tier":"low","draw":36.6,"decode":110}
+pass 30-looks/effects2 (high, 11.5s)
+     {"drawMs":{"median":342,"worst":417}}
+     device: {"tier":"low","draw":36.2,"decode":111}
+pass 30-looks/effects3 (high, 13.6s)
+     {"drawMs":{"median":254,"worst":254}}
+     device: {"tier":"low","draw":36.2,"decode":114}
+pass 30-looks/effects4 (high, 11.8s)
+     {"drawMs":{"median":358,"worst":421}}
+     device: {"tier":"low","draw":36.7,"decode":109}
+pass 30-looks/effects5 (high, 11.6s)
+     {"drawMs":{"median":358,"worst":460}}
+     device: {"tier":"low","draw":36.7,"decode":109}
+pass 30-looks/effects6 (high, 14.3s)
+     {"drawMs":{"median":387,"worst":1361}}
+     device: {"tier":"low","draw":36.5,"decode":101}
+pass 30-looks/effects7 (high, 7.9s)
+     {"drawMs":{"median":353,"worst":497}}
+     device: {"tier":"low","draw":36.1,"decode":102}
+pass 30-looks/effectsFull1 (high, 17.6s)
+     {"drawMs":{"median":289,"worst":342}}
+     device: {"tier":"low","draw":36.5,"decode":79}
+pass 30-looks/effectsFull2 (high, 18.8s)
+     {"drawMs":{"median":290,"worst":1217}}
+     device: {"tier":"low","draw":36.3,"decode":79}
+pass 30-looks/effectsFull3 (high, 19.1s)
+     {"drawMs":{"median":297,"worst":1254}}
+     device: {"tier":"low","draw":36.5,"decode":79}
+pass 30-looks/effectsFull4 (high, 8.1s)
+     {"drawMs":{"median":318,"worst":1259}}
+     device: {"tier":"low","draw":36.6,"decode":69}
+pass 30-looks/effectLayers1 (high, 16.2s)
+     {"drawMs":{"median":328,"worst":373}}
+     device: {"tier":"low","draw":36.7,"decode":109}
+pass 30-looks/effectLayers2 (high, 17.3s)
+     {"drawMs":{"median":257,"worst":257}}
+     device: {"tier":"low","draw":36.8,"decode":112}
+pass 30-looks/effectLayers3 (high, 16.4s)
+     {"drawMs":{"median":334,"worst":369}}
+     device: {"tier":"low","draw":36.6,"decode":109}
+pass 30-looks/effectLayers4 (high, 16.6s)
+     {"drawMs":{"median":336,"worst":407}}
+     device: {"tier":"low","draw":36.6,"decode":107}
+pass 30-looks/effectLayers5 (high, 3.8s)
+     {"drawMs":{"median":347,"worst":362}}
+     device: {"tier":"low","draw":36.4,"decode":107}
+pass 30-looks/stackedLayers (high, 2.8s)
+pass 30-looks/filters (high, 46.7s)
+     {"drawMs":{"median":335,"worst":910}}
+     device: {"tier":"low","draw":36.5,"decode":98}
+pass 30-looks/adjustments (high, 3.2s)
+     {"drawMs":{"median":47,"worst":50}}
+     device: {"tier":"low","draw":36.5,"decode":0}
+pass 30-looks/masks (high, 7.0s)
+     {"drawMs":{"median":307,"worst":1046}}
+     device: {"tier":"low","draw":36.4,"decode":76}
+pass 30-looks/blends (high, 4.8s)
+     {"drawMs":{"median":423,"worst":468}}
+     device: {"tier":"low","draw":36.4,"decode":68}
+pass 30-looks/blendOutsideMask (high, 4.3s)
+     device: {"tier":"low","draw":36.5,"decode":78}
+pass 30-looks/blendHalfOpacity (high, 4.0s)
+     device: {"tier":"low","draw":36.8,"decode":102}
+pass 30-looks/transitions1 (high, 12.8s)
+     device: {"tier":"low","draw":37,"decode":95}
+pass 30-looks/transitions2 (high, 13.1s)
+     device: {"tier":"low","draw":36.6,"decode":168}
+pass 30-looks/transitions3 (high, 13.0s)
+     device: {"tier":"low","draw":36.8,"decode":143}
+pass 30-looks/transitions4 (high, 13.5s)
+     device: {"tier":"low","draw":36.6,"decode":144}
+pass 30-looks/transitions5 (high, 14.2s)
+     device: {"tier":"low","draw":36.6,"decode":151}
+pass 30-looks/transitions6 (high, 14.2s)
+     device: {"tier":"low","draw":36.8,"decode":121}
+pass 30-looks/overlappingTransitions (high, 5.3s)
+     {"stepDiff":"0 3 3 3 4 3 4 21 65 135 150 146 143 81 23 1 0 13 43 87 89 90 79 43 17 5 7 6 8 6"}
+     device: {"tier":"low","draw":36.9,"decode":152}
+pass 30-looks/chroma (high, 2.4s)
+pass 30-looks/cutout (high, 3.0s)
+     {"backgroundShare":0.45,"firstMs":734}
+     device: {"tier":"low","draw":36.5,"decode":0}
+pass 30-looks/clipAnimations1 (high, 16.1s)
+     device: {"tier":"low","draw":36.8,"decode":131}
+pass 30-looks/clipAnimations2 (high, 17.2s)
+     device: {"tier":"low","draw":36.8,"decode":138}
+pass 30-looks/clipAnimations3 (high, 17.2s)
+     device: {"tier":"low","draw":36.4,"decode":148}
+pass 30-looks/clipAnimations4 (high, 17.5s)
+     device: {"tier":"low","draw":37.2,"decode":144}
+pass 30-looks/clipAnimations5 (high, 18.4s)
+     device: {"tier":"low","draw":36.5,"decode":146}
+pass 30-looks/clipAnimations6 (high, 18.6s)
+     device: {"tier":"low","draw":36.7,"decode":182}
+pass 30-looks/backgrounds (high, 2.6s)
+     device: {"tier":"low","draw":36.4,"decode":133}
+pass 32-cutline/drawn (high, 9.9s)
+     {"time, overlap %, edge error px, arms %":[[0.01,98,0.62,99],[0.41,98.3,0.51,99],[0.68,97.4,0.73,99]],"size when narrower, as it is, wider":[14085,19567,26314],"pixels that differ in the export, %":0.0003264133698916308}
+     device: {"tier":"low","draw":36.2,"decode":54}
+pass 32-cutline/plays (high, 11.1s)
+     {"without":{"fps":30,"worstGap":35,"soundLate":0},"with":{"fps":30.2,"worstGap":49,"soundLate":0}}
+     device: {"tier":"low","draw":36.6,"decode":0}
+pass 32-cutline/figure (high, 44.9s)
+     {"ms for the first look, for one more point":[4202,164],"cut":{"type":"cut","id":3,"matte":37697,"ms":460.7804119704609,"gone":0,"looked":10,"weak":[],"ran":{"model":"EdgeTAM","size":768,"on":"wasm"},"all":20456,"run":19760},"time, overlap %, edge error px, arms %":[[0.01,98.5,0.48,99],[0.21,98.9,0.34,99],[0.36,97.7,0.67,95],[0.51,98.7,0.37,99],[0.66,95.1,1.43,91],[0.81,95.2,1.4,92],[0.96,98.1,0.53,98],[1.11,96.9,0.83,96],[1.26,97.2,0.75,96],[1.38,97.4,0.69,97]],"mean overlap, edge error":[97.37,0.75]}
+     device: {"tier":"low","draw":36.4,"decode":48}
+pass 32-cutline/corrects (high, 42.6s)
+     {"time, head, body: before, after":[[[0.05,255,255],[0.3,255,255],[0.4,255,255],[0.6,255,255]],[[0.05,0,255],[0.3,0,255],[0.4,0,255],[0.6,0,255]]],"ms":[17243,1427,18763,[],[]]}
+     device: {"tier":"low","draw":36.5,"decode":46}
+pass 34-fresh/transitionEnds (high, 32.5s)
+     {"largest step at an end":"0.25","closest to an older transition":"flood 17.0, crystalball 40.7, drops 52.8, morph 57.3"}
+     device: {"tier":"low","draw":36.9,"decode":0}
+pass 34-fresh/effectsApart (high, 7.6s)
+     {"closest to an older effect":"watercolour 33.2, bricks 35.1, pull 36.1, glassblocks 41.5"}
+     device: {"tier":"low","draw":36.7,"decode":0}
+pass 34-fresh/pictureMoves (high, 8.0s)
+     {"closest to an older move":"m-unroll 8.2, m-rings 14.8, m-boil 17.7, m-tiles 18.6"}
+     device: {"tier":"low","draw":37.7,"decode":0}
+pass 34-fresh/textMoves (high, 8.3s)
+     {"share of ink apart from an older move, in percent":"p-under 38.2, p-outline 50.2, p-sundial 52.8, p-halves 54.9"}
+     device: {"tier":"low","draw":36.3,"decode":0}
+skip 34-fresh/exportTransitions1 (high, 1.7s) b_moto.mp4 is not among the clips here
+skip 34-fresh/exportTransitions2 (high, 1.7s) b_moto.mp4 is not among the clips here
+skip 34-fresh/exportTransitions3 (high, 1.8s) b_moto.mp4 is not among the clips here
+skip 34-fresh/exportEffects1 (high, 1.7s) b_moto.mp4 is not among the clips here
+skip 34-fresh/exportEffects2 (high, 1.7s) b_moto.mp4 is not among the clips here
+skip 34-fresh/exportEffects3 (high, 1.8s) b_moto.mp4 is not among the clips here
+skip 34-fresh/exportMoves1 (high, 1.8s) b_moto.mp4 is not among the clips here
+skip 34-fresh/exportMoves2 (high, 1.7s) b_moto.mp4 is not among the clips here
+skip 34-fresh/exportMoves3 (high, 1.8s) b_moto.mp4 is not among the clips here
+pass 34-pickers/filters (high, 11.6s)
+     {"film alone":{"fps":29.1,"p95Gap":37,"worstGap":86,"soundGaps":0,"longTasks":0,"longestTask":0,"load":0},"with the filters open":{"fps":30,"p95Gap":43,"worstGap":63,"soundGaps":0,"longTasks":1,"longestTask":72,"load":0,"pictures":100,"picked":30,"drawn":[2,71,116],"ms":3918,"live":0,"tiles":25}}
+     device: {"tier":"low","draw":37.2,"decode":0}
+pass 34-pickers/effects (high, 10.6s)
+     {"film alone":{"fps":29,"p95Gap":37,"worstGap":86,"soundGaps":0,"longTasks":1,"longestTask":50,"load":0},"with the effects open":{"fps":30.3,"p95Gap":49,"worstGap":54,"soundGaps":0,"longTasks":0,"longestTask":0,"load":0,"pictures":91,"picked":35,"drawn":[2,71,118],"ms":3941,"live":0,"tiles":40}}
+     device: {"tier":"low","draw":36.5,"decode":0}
+skip 34-pickers/swipe (high, 1.7s) touch screens only
+pass 34-pickers/afterHoldUp (high, 11.2s)
+     {"pictures a second before and after":[28.6,30]}
+     device: {"tier":"low","draw":36.6,"decode":0}
+pass 35-grading/gradients (high, 2.2s)
+     {"strayFromSmooth":{"nothing":{"mean":0.014,"worst":0.071,"flat":3},"daybreak":{"mean":0.032,"worst":0.124,"flat":3},"streetlamp":{"mean":0.048,"worst":0.201,"flat":12},"haldi":{"mean":0.031,"worst":0.119,"flat":3},"exposure":{"mean":0.064,"worst":0.264,"flat":3},"curve":{"mean":0.039,"worst":0.194,"flat":3},"fade":{"mean":0.104,"worst":0.254,"flat":9}}}
+     device: {"tier":"low","draw":36.9,"decode":0}
+pass 35-grading/wheels (high, 1.9s)
+pass 35-grading/cookedPaths (high, 7.5s)
+     device: {"tier":"low","draw":36.3,"decode":0}
+pass 35-grading/settings (high, 42.8s)
+     device: {"tier":"low","draw":36.9,"decode":0}
+pass 35-grading/tableKept (high, 8.0s)
+     device: {"tier":"low","draw":36.6,"decode":0}
+pass 35-grading/skin (high, 1.9s)
+pass 35-grading/panels (high, 3.8s)
+     device: {"tier":"low","draw":36.7,"decode":0}
+
+71 passed, 0 failed, 10 skipped on high
