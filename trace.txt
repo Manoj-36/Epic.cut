@@ -1,0 +1,12 @@
+11.4 eval 3613 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+15.3 eval 3305 ms slow "(() => { const f = T.flush; T.flush = () => Promise.race([f(), new Promise((ok) => setTimeout(ok, 2500))]); })(...[])"
+18.6 eval 3996 ms slow "(async () => { const d = document.createElement('div'); d.id = 'bare'; d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#000;displa
+27.2 picture 2406 ms slow "/home/runner/work/Epic.cut/Epic.cut/out/walk-02-home.png"
+47.2 eval 3114 ms slow "(() => T.look(1))(...[])"
+53.2 fingers 3308 ms slow [{"pts":[[192.0000171661377,515.266695022583]],"wait":50},{}]
+57.6 eval 1828 ms slow "((x) => { epic.select(x); epic.player.seek(2); return T.flush(); })(...[\"cmy4el4nk65u9l\"])"
+122.5 fingers 1831 ms slow [{"pts":[[192.00001525878906,705.4400024414062]],"wait":16},{"pts":[[192.00001525878906,686.4800033569336]],"wait":12},{"pts":[[192.00001525878906,667
+130.2 fingers 3056 ms slow [{"pts":[[192.00001525878906,705.4400024414062]],"wait":16},{"pts":[[192.00001525878906,686.4800033569336]],"wait":12},{"pts":[[192.00001525878906,667
+156.9 picture 2440 ms slow "/home/runner/work/Epic.cut/Epic.cut/out/look.png"
+159.3 eval 170020 ms FAILED no answer from the phone in 170 s: script "(() => { const r = document.querySelector('canvas.view').getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, vw: innerWidth, v
+359.5 eval 1924 ms slow "(() => epic.player.ready.then(() => 0))(...[])"
