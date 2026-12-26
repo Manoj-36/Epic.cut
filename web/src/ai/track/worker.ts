@@ -2,6 +2,7 @@
 // The tracking worker. It looks once at every picture of a clip, or every second one on a slow phone, and answers with
 // places over time. It is apart from the preview's worker, and ending it stops the work and gives all memory back.
 // Nothing is stored and nothing is sent anywhere: the models know where a face is, not whose it is.
+import { unpack } from '../pack.ts';
 import { type Figures, figures } from './net/figure.ts';
 import cpuFile from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url';
 import { Media } from '../../engine/media.ts';
@@ -34,7 +35,7 @@ import { HANDS, Ride, boneAt, boneOf, skin } from './ride.ts';
 declare const self: DedicatedWorkerGlobalScope;
 
 const post = (m: FromTrack) => self.postMessage(m);
-const SIZE: Record<string, number> = { 'face-finder.onnx': 131289, 'face-points.onnx': 2551406, 'body-finder.onnx': 3224386, 'body-points.onnx': 2830304, 'object-box.onnx': 227041, 'hand-finder.onnx': 2333141, 'hand-points.onnx': 5478604, 'body-points-full.onnx': 6444589 };
+const SIZE: Record<string, number> = { 'face-finder.onnx': 131289, 'face-points.onnx': 2551406, 'body-finder.onnx': 3224386, 'body-points.onnx': 2830304, 'object-box.onnx': 227041, 'hand-finder.onnx': 2333141, 'hand-points.onnx': 5478604, 'body-points-full.bin': 4697518 };
 const NEEDS = { face: ['face-finder.onnx', 'face-points.onnx'], body: ['body-finder.onnx', 'body-points.onnx'], hands: ['hand-finder.onnx', 'hand-points.onnx'], object: ['object-box.onnx'] } as const;
 let base = '';
 
@@ -43,7 +44,7 @@ const load = async (name: string) => {
   try { r = await fetch(new URL(`models/tracking/${name}`, base), { credentials: 'same-origin' }); } catch { throw new Error('This tool could not be loaded. Check the connection and try again.'); }
   if (!r.ok) throw new Error('This tool could not be loaded. Check the connection and try again.');
   const b = new Uint8Array(await r.arrayBuffer()); if (b.length !== SIZE[name]) throw new Error('This tool arrived incomplete. Try again.');
-  return b;
+  return unpack(b);
 };
 let runtime: Promise<Ort> | null = null;
 const engine = () => (runtime ??= (async () => {
@@ -73,7 +74,7 @@ const handsOf = (b: Body): Grip[] => HANDS.map((n) => boneOf(b, n)).filter((h) =
 let held: { id: string; m: Media } | null = null;
 /** The larger body model finds wrists better. Only for hands, and not on weak devices. */
 let strong: Promise<BodyTracker> | null = null;
-const wristTool = async (fine: boolean, id: number) => { if (!fine) return tool('body', id); strong ??= engine().then((ort) => BodyTracker.create(ort, (n) => load(n === 'body-points.onnx' ? 'body-points-full.onnx' : n), { executionProviders: ['wasm'] })); strong.catch(() => { strong = null; }); return strong; };
+const wristTool = async (fine: boolean, id: number) => { if (!fine) return tool('body', id); strong ??= engine().then((ort) => BodyTracker.create(ort, (n) => load(n === 'body-points.onnx' ? 'body-points-full.bin' : n), { executionProviders: ['wasm'] })); strong.catch(() => { strong = null; }); return strong; };
 const media = async (f: Footage) => { if (held?.id !== f.id) { held?.m.close(); held = null; held = { id: f.id, m: await Media.open(f.file, f.info.name, f.id, f.info) }; } if (!held.m.packets) throw new Error('Only a video can be followed.'); return held.m; };
 
 const find = async (m: Extract<ToTrack, { type: 'find' }>) => {
@@ -313,10 +314,10 @@ const cutter = (size: Exclude<CutSize, 0>, id: number) => {
   const t = (async (): Promise<Knife> => {
     void was?.t.then((n) => n.k.release(), () => {}); // one size at a time
     const shelf = shelfOf(), r = await fetch(new URL('models/cutout/manifest.json', base), { credentials: 'same-origin' }).catch(() => null); if (!r?.ok) throw new Error('This tool could not be loaded. Check the connection and try again.');
-    const list = (await r.json()) as { shared: Files; sizes: Record<string, Files> }, gpu = careful && !alone ? null : await (graphics ??= graphicsHere()), all = [...list.shared, ...list.sizes[size]], named = (n: string) => all.find((p) => p.path.endsWith(`/${n}`))!;
+    const list = (await r.json()) as { shared: Files; sizes: Record<string, Files> }, gpu = careful && !alone ? null : await (graphics ??= graphicsHere()), all = [...list.shared, ...list.sizes[size]], named = (n: string) => all.find((p) => p.path.endsWith(`/${n.replace('.onnx', '.bin')}`))!;
     const get = async (parts: Files) => { const total = parts.reduce((n, p) => n + p.size, 0); try { await shelf.fetch(parts, (done) => post({ type: 'stage', id, stage: 'fetch', done, total })); } catch (e) { throw e instanceof NoRoom ? new Error('There is not enough free space on this device for this tool (25 MB).') : e instanceof NoNetwork ? new Error('This tool could not be loaded. Check the connection and try again.') : e; } };
-    const read = (eye: string) => (n: string) => shelf.read({ parts: [named(n === 'encoder.onnx' ? eye : n)] }), key = `${size}|${all.map((p) => p.sha256.slice(0, 6)).join('')}|${navigator.userAgent}`, eye = gpu?.half ? 'encoder-f16.onnx' : 'encoder.onnx';
-    if (alone) { if (!gpu) throw new Error(NOT_HERE); const eye = gpu.half ? 'encoder-f16.onnx' : 'encoder.onnx'; await get([named(eye), ...list.sizes[size]]); return { size, k: await onGraphics(shelf, (n) => shelf.read({ parts: [named(n === 'encoder.onnx' ? eye : n)] })), ran: { model: 'EdgeTAM', size, on: 'webgpu' }, id: '', chip: 'webgpu', make: () => Promise.reject(new Error(NOT_HERE)) }; }
+    const read = (eye: string) => (n: string) => shelf.read({ parts: [named(n === 'encoder.onnx' ? eye : n)] }).then(unpack), key = `${size}|${all.map((p) => p.sha256.slice(0, 6)).join('')}|${navigator.userAgent}`, eye = gpu?.half ? 'encoder-f16.onnx' : 'encoder.onnx';
+    if (alone) { if (!gpu) throw new Error(NOT_HERE); const eye = gpu.half ? 'encoder-f16.onnx' : 'encoder.onnx'; await get([named(eye), ...list.sizes[size]]); return { size, k: await onGraphics(shelf, (n) => shelf.read({ parts: [named(n === 'encoder.onnx' ? eye : n)] }).then(unpack)), ran: { model: 'EdgeTAM', size, on: 'webgpu' }, id: '', chip: 'webgpu', make: () => Promise.reject(new Error(NOT_HERE)) }; }
     const make = async () => { await get([named(eye), ...list.sizes[size]]); return onGraphics(shelf, read(eye)); };
     let chip = gpu ? await noted(key) : 'wasm', k: Cutout | null = null;
     if (chip === 'webgpu') try { k = await make(); } catch { chip = 'wasm'; void note(key, 'wasm'); }
@@ -447,7 +448,7 @@ const cut = async (m: Extract<ToTrack, { type: 'cut' }>) => {
   // How often to look: as often as keeps the wait to a few times the clip's length, but never so seldom that a swinging arm is lost.
   // A processor looks equally often however quick it happens to be: on the 10 second clip more looks (6 to 10 a second) were no better, only slower.
   // Whoever took a foot away does not want it back: with such a point the shape of a person says nothing.
-  c.left.clear(); body?.close(); body = m.marks.some((q) => q.taps.some((x) => !x[2])) ? null : await load('body-points-full.onnx').then((f) => figures(f, two ? (careful ? 1 : 2) : 0)).catch(() => null); c.figure = body && body.see; c.known = (person) => { if (person) body?.more((to, port) => brush?.link(to, port)); else { body?.close(); body = null; } };
+  c.left.clear(); body?.close(); body = m.marks.some((q) => q.taps.some((x) => !x[2])) ? null : await load('body-points-full.bin').then((f) => figures(f, two ? (careful ? 1 : 2) : 0)).catch(() => null); c.figure = body && body.see; c.known = (person) => { if (person) body?.more((to, port) => brush?.link(to, port)); else { body?.close(); body = null; } };
   let begun = 0, done = 0, told = 0; c.looks = c.spent = c.hits = 0; lapsClear(); const step = () => { if (m.every) return Math.max(1, Math.round((m.every * (1 / 30)) / dt)); const ms = c.looks > 2 ? c.spent / c.looks : 0, rate = !ms ? 10 : n.chip === 'wasm' ? SLOW / (c.person && !c.lost ? 1.15 : 1) : Math.max(SLOW, Math.min(careful ? 15 : 60, 4500 / ms)); return Math.max(1, Math.round(1 / rate / dt)); };
   const first = marks[0].i, after = (i: number) => order.find((x) => x > i) ?? N, before = (i: number) => [...order].reverse().find((x) => x < i) ?? 0;
   const total = redo ? after(newest) - before(newest) + 2 : N + 2 + order.reduce((n, i) => n + (i > first ? i - before(i) : i < first ? after(i) - i : 0), 0);
