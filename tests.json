@@ -1,0 +1,82 @@
+[
+ {
+  "id": "70-play/scrub",
+  "device": "high",
+  "checks": [
+   {
+    "name": "hd.mp4: a jump shows within a second",
+    "ok": true,
+    "detail": [
+     171,
+     176,
+     215,
+     287,
+     291,
+     298,
+     325,
+     338
+    ]
+   },
+   {
+    "name": "hd.mp4: settles within half a second",
+    "ok": true,
+    "detail": {
+     "ms": 1870,
+     "settleMs": 313,
+     "picturesPerSecond": 18.7,
+     "worstWait": 167
+    }
+   },
+   {
+    "name": "longgop.mp4: a jump shows within a second",
+    "ok": true,
+    "detail": [
+     245,
+     267,
+     393,
+     525,
+     546,
+     674,
+     804,
+     1108
+    ]
+   },
+   {
+    "name": "longgop.mp4: settles within half a second",
+    "ok": false,
+    "detail": {
+     "ms": 2099,
+     "settleMs": 584,
+     "picturesPerSecond": 20.5,
+     "worstWait": 167
+    }
+   }
+  ],
+  "measures": {
+   "hd.mp4": {
+    "jumpMedian": 291,
+    "jumpWorst": 338,
+    "ms": 1870,
+    "settleMs": 313,
+    "picturesPerSecond": 18.7,
+    "worstWait": 167
+   },
+   "longgop.mp4": {
+    "jumpMedian": 546,
+    "jumpWorst": 1108,
+    "ms": 2099,
+    "settleMs": 584,
+    "picturesPerSecond": 20.5,
+    "worstWait": 167
+   }
+  },
+  "state": "FAIL",
+  "tier": {
+   "tier": "low",
+   "draw": 28.2,
+   "decode": 133
+  },
+  "console": [],
+  "seconds": 14.266
+ }
+]
