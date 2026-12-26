@@ -116,6 +116,7 @@ export default {
   async realModel(t) {
     const d = process.env.EPIC_MODELS; if (!d) skip('set EPIC_MODELS to try real models');
     t.front.fake = {}; for (const f of fs.readdirSync(d, { recursive: true })) if (fs.statSync(path.join(d, f)).isFile()) t.front.fake[HOME + f.replaceAll('\\', '/')] = fs.readFileSync(path.join(d, f));
+    if (process.env.EPIC_WRAPPED) for (const [u, f] of Object.entries(JSON.parse(fs.readFileSync(process.env.EPIC_WRAPPED, 'utf8')))) t.front.fake[u] = fs.readFileSync(f); // parts that lie at addresses of their own, as text
     await list(t); await ready(t, 'say.mp4'); const kn = process.env.EPIC_SPEAK === 'kn'; await pick(t, kn ? 'ಕನ್ನಡ' : 'English'); const t0 = Date.now(); await t.ui.press(/generate/i); await t.long(); let hear = 0;
     while (await t.ev(() => !!document.querySelector('.px-live'))) { if (!hear && await t.ev(() => /Writing/.test(document.body.textContent))) hear = Date.now(); await sleep(200); }
     const c = await caps(t); t.measure('downloadAndOpen', (hear - t0) / 1000); t.measure('hear', (Date.now() - hear) / 1000); t.measure('longestTaskMs', Math.max(0, ...(await t.long()).map((l) => l.ms))); t.measure('text', c.map((x) => x.text).join(' | ')); t.measure('toasts', await t.ev(() => epic.get().toasts.map((x) => x.text)));

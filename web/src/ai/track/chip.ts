@@ -2,6 +2,7 @@
 // both, once per device and version of the models: only if the graphics chip gives the same outline and is clearly
 // faster is it used from then on. Any error later puts the work back on the processor without a word.
 import gpuFile from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm?url';
+import { makeRoom } from '../room.ts';
 import type { Ort } from '../speech/graphs.ts';
 import type { Shelf } from '../speech/shelf.ts';
 import { type Answer, Cutout, Thing } from './lib/cutout.js';
@@ -17,7 +18,7 @@ export const graphicsHere = async (): Promise<{ half: boolean } | null> => { try
 
 let graphic: Promise<Ort> | null = null;
 export const onGraphics = async (shelf: Shelf, read: Read): Promise<Cutout> => {
-  graphic ??= (async () => { const bytes = await shelf.file(gpuFile, () => {}), ort = (await import('onnxruntime-web/webgpu')) as unknown as Ort; ort.env.logLevel = 'error'; ort.env.wasm.wasmBinary = bytes.buffer as ArrayBuffer; ort.env.wasm.numThreads = 1; return ort; })();
+  graphic ??= (async () => { makeRoom(); const bytes = await shelf.file(gpuFile, () => {}), ort = (await import('onnxruntime-web/webgpu')) as unknown as Ort; ort.env.logLevel = 'error'; ort.env.wasm.wasmBinary = bytes.buffer as ArrayBuffer; ort.env.wasm.numThreads = 1; return ort; })();
   try { return await Cutout.create(await graphic, read, { executionProviders: ['webgpu'] }); } catch (e) { graphic = null; throw e; }
 };
 /** How much of two answers is the same, from 0 to 1. */

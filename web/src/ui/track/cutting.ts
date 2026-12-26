@@ -97,7 +97,7 @@ const correcting = (m: Taps) => m !== s.pts.marks[0] || !s.from.length;
 export const plan = (c: Clip): { from: number | null; part: boolean; whole: boolean } => { const d = changed(s.from, s.pts.marks), first = s.from[0]; if (!c.matte || isStill(c)) return { from: null, part: false, whole: true }; const same = !first || !d.some((t) => Math.abs(t - first.t) < 1e-3); return { from: d[0] ?? null, part: !!d.length && !!s.pts.marks.length && same, whole: !!d.length && !!first }; };
 
 /** Shows what is kept on the picture in view. While one look runs, only the last wish waits. */
-export const look = async (again = false): Promise<void> => {
+export const look = async (again = 0): Promise<void> => {
   if (s.busy || !s.id) return; const id = s.id; let retry = false; say({ busy: true, wrong: false });
   const stage = (m: { stage: string; done: number; total: number }) => { if (s.id === id) say({ fetch: m.stage === 'fetch' && m.done < m.total ? m.done / m.total : null }); };
   try {
@@ -121,11 +121,11 @@ export const look = async (again = false): Promise<void> => {
       if (still()) break;
     }
   } catch (e) {
-    const why = (e as Error).message; if (s.id !== id || why === 'cancelled') return; console.warn('look', e); shown = null; if (again || why === NEWER) noteTrouble(why);
-    // Once more from the start, and in the plainest way, before anybody is told.
-    if (!again && why !== NEWER) { retry = true; await onceMore(why); return; }
+    const why = (e as Error).message; if (s.id !== id || why === 'cancelled') return; console.warn('look', e); shown = null; if (again || why === NEWER) noteTrouble(why); const full = /out of memory/i.test(why);
+    // Once more from the start, and in the plainest way, before anybody is told. Without memory twice: the second time after a pause, the third time in the plainest way.
+    if (again < (full ? 2 : 1) && why !== NEWER) { retry = true; await onceMore(why); return; }
     const old = why === NEWER || (await askNewer()); if (s.id === id) say({ wrong: old ? 'old' : 'failed', seen: null });
-  } finally { if (s.id === id) say({ busy: false, fetch: null }); if (retry) void look(true); }
+  } finally { if (s.id === id) say({ busy: false, fetch: null }); if (retry) void look(again + 1); }
 };
 
 // ---------- the run ----------
@@ -167,10 +167,10 @@ export const cutThrough = async (c: Clip, marks: Taps[], from?: number, back?: H
   };
   const start = performance.now(); let fast = false;
   try {
-    let r = await quick(); fast = !!r; if (!r && !stopped) { const over = twoBegun(); try { r = await go(use); } catch (e) {
-      // Once more in the plainest way, from where it was.
-      const why = (e as Error).message; if (stopped || why === 'cancelled' || why === NEWER || /^(This (video|picture)|There is n|"|busy)/.test(why)) throw e; noteTrouble(why); await onceMore(why); if (stopped) return null; back = sofar ?? back; r = await go(use);
-    } finally { over(); } }
+    let r = await quick(); fast = !!r; if (!r && !stopped) { const over = twoBegun(); try { for (let tries = 0; !r; tries++) try { r = await go(use); } catch (e) {
+      // Once more in the plainest way, from where it was. Without memory twice, as above.
+      const why = (e as Error).message; if (stopped || why === 'cancelled' || why === NEWER || /^(This (video|picture)|There is n|"|busy)/.test(why) || tries >= (/out of memory/i.test(why) ? 2 : 1)) throw e; noteTrouble(why); await onceMore(why); if (stopped) return null; back = sofar ?? back;
+    } } finally { over(); } }
     if (!r || r.type !== 'cut' || stopped) return null; notePace('cut', r.ms); if (!isStill(c) && !back && !old) noteTime({ when: Date.now(), clip: c.span, took: (performance.now() - start) / 1000, fast: fast || r.ran.on === 'webgpu' });
     const x = await addExtra('matte', new File([r.matte], `Cut-out of ${a.name}`)); if (!x) return null;
     unsure.set(x.id, r.weak); return { id: x.id, name: a.name, gone: r.gone, looked: r.looked, weak: r.weak };

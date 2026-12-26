@@ -9,6 +9,7 @@ import { LANGS } from './languages.ts';
 import { hearing, listen, longest } from './listen.ts';
 import { type Manifest, RUNTIME, type SpeechModel, partsOf, pick, readManifest, sizeOf } from './manifest.ts';
 import type { FromSpeech, LangState, ToSpeech } from './protocol.ts';
+import { makeRoom } from '../room.ts';
 import { NoNetwork, NoRoom, Shelf } from './shelf.ts';
 declare const self: DedicatedWorkerGlobalScope;
 
@@ -43,7 +44,7 @@ const load = (gpu: boolean, got: (n: number) => void) => (runtime ??= (async () 
   const bytes = await shelf.file(FILES[gpu ? 'gpu' : 'cpu'], got);
   const ort = (gpu ? await import('onnxruntime-web/webgpu') : await import('onnxruntime-web/wasm')) as unknown as Ort;
   ort.env.logLevel = 'error';
-  ort.env.wasm.wasmBinary = bytes.buffer as ArrayBuffer;
+  makeRoom(); ort.env.wasm.wasmBinary = bytes.buffer as ArrayBuffer;
   // More threads need memory that several workers share, which browsers only give to isolated pages.
   ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)) : 1;
   return ort;

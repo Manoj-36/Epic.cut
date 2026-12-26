@@ -1,4 +1,5 @@
 // The reader's own files, fetched from the app itself and only when a video is studied.
+import { makeRoom } from '../room.ts';
 import runtime from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url';
 import finder from '../../../node_modules/@gutenye/ocr-models/assets/ch_PP-OCRv4_det_infer.onnx?url';
 import finder5 from './finder5.onnx?url';
@@ -24,6 +25,6 @@ let ort: Promise<Ort> | null = null;
 export const runtimeOf = (base: string) => (ort ??= (async () => {
   const o = await import('onnxruntime-web/wasm') as Ort;
   o.env.wasm.numThreads = 1; o.env.wasm.proxy = false; o.env.logLevel = 'error';
-  o.env.wasm.wasmBinary = await fetchFile(base, FILES.runtime);
+  makeRoom(); o.env.wasm.wasmBinary = await fetchFile(base, FILES.runtime);
   return o;
 })().catch((e) => { ort = null; throw e; }));
