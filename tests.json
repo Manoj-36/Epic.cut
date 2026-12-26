@@ -1,0 +1,2747 @@
+[
+ {
+  "id": "26-keys/shapes",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the square stands where the model says",
+    "ok": true,
+    "detail": [
+     [
+      "linear",
+      0.5,
+      232,
+      232
+     ],
+     [
+      "linear",
+      1.2,
+      333,
+      333
+     ],
+     [
+      "in",
+      0.5,
+      164,
+      165
+     ],
+     [
+      "in",
+      1.2,
+      222,
+      222
+     ],
+     [
+      "outS",
+      0.5,
+      380,
+      380
+     ],
+     [
+      "outS",
+      1.2,
+      445,
+      445
+     ],
+     [
+      "backOut",
+      0.5,
+      395,
+      395
+     ],
+     [
+      "backOut",
+      1.2,
+      476,
+      477
+     ],
+     [
+      "elasticOut",
+      0.5,
+      422,
+      423
+     ],
+     [
+      "elasticOut",
+      1.2,
+      443,
+      444
+     ],
+     [
+      "bounceOut",
+      0.5,
+      296,
+      296
+     ],
+     [
+      "bounceOut",
+      1.2,
+      382,
+      382
+     ],
+     [
+      "spring",
+      0.5,
+      502,
+      502
+     ],
+     [
+      "spring",
+      1.2,
+      448,
+      448
+     ],
+     [
+      "curve",
+      0.5,
+      427,
+      427
+     ],
+     [
+      "curve",
+      1.2,
+      463,
+      463
+     ],
+     [
+      "hold",
+      0.5,
+      160,
+      160
+     ],
+     [
+      "hold",
+      1.2,
+      160,
+      160
+     ]
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.219
+ },
+ {
+  "id": "26-keys/everythingMoves",
+  "device": "high",
+  "checks": [
+   {
+    "name": "every property changes the picture between its keys",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 11.116
+ },
+ {
+  "id": "26-keys/blurLength",
+  "device": "high",
+  "checks": [
+   {
+    "name": "no blur: hard edges",
+    "ok": true,
+    "detail": {
+     "side 0": [
+      2,
+      2
+     ],
+     "side 0.5": [
+      14,
+      2
+     ],
+     "side 1": [
+      29,
+      2
+     ],
+     "down 0": [
+      2,
+      1
+     ],
+     "down 0.5": [
+      2,
+      15
+     ],
+     "down 1": [
+      2,
+      29
+     ]
+    }
+   },
+   {
+    "name": "half: about one picture of way on both edges",
+    "ok": true,
+    "detail": {
+     "side 0": [
+      2,
+      2
+     ],
+     "side 0.5": [
+      14,
+      2
+     ],
+     "side 1": [
+      29,
+      2
+     ],
+     "down 0": [
+      2,
+      1
+     ],
+     "down 0.5": [
+      2,
+      15
+     ],
+     "down 1": [
+      2,
+      29
+     ]
+    }
+   },
+   {
+    "name": "full: two",
+    "ok": true,
+    "detail": {
+     "side 0": [
+      2,
+      2
+     ],
+     "side 0.5": [
+      14,
+      2
+     ],
+     "side 1": [
+      29,
+      2
+     ],
+     "down 0": [
+      2,
+      1
+     ],
+     "down 0.5": [
+      2,
+      15
+     ],
+     "down 1": [
+      2,
+      29
+     ]
+    }
+   },
+   {
+    "name": "only along the way",
+    "ok": true,
+    "detail": {
+     "side 0": [
+      2,
+      2
+     ],
+     "side 0.5": [
+      14,
+      2
+     ],
+     "side 1": [
+      29,
+      2
+     ],
+     "down 0": [
+      2,
+      1
+     ],
+     "down 0.5": [
+      2,
+      15
+     ],
+     "down 1": [
+      2,
+      29
+     ]
+    }
+   }
+  ],
+  "measures": {
+   "soft pixels along the row and the column": {
+    "side 0": [
+     2,
+     2
+    ],
+    "side 0.5": [
+     14,
+     2
+    ],
+    "side 1": [
+     29,
+     2
+    ],
+    "down 0": [
+     2,
+     1
+    ],
+    "down 0.5": [
+     2,
+     15
+    ],
+    "down 1": [
+     2,
+     29
+    ]
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 1.395
+ },
+ {
+  "id": "26-keys/blurKinds",
+  "device": "high",
+  "checks": [
+   {
+    "name": "each kind of movement is blurred and stays about as bright",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no graphics errors",
+    "ok": true,
+    "detail": {
+     "decoders": 0,
+     "maxDecoders": 0,
+     "frames": 0,
+     "maxFrames": 0,
+     "decodeErrors": 0,
+     "heldMB": 7,
+     "glErrors": [],
+     "lost": false
+    }
+   }
+  ],
+  "measures": {
+   "zoom": {
+    "d": 4.27,
+    "sd": [
+     84,
+     83
+    ],
+    "mean": [
+     128,
+     128
+    ]
+   },
+   "turn": {
+    "d": 17.11,
+    "sd": [
+     70,
+     63
+    ],
+    "mean": [
+     119,
+     119
+    ]
+   },
+   "slidein": {
+    "d": 15.89,
+    "sd": [
+     58,
+     54
+    ],
+    "mean": [
+     117,
+     117
+    ]
+   },
+   "shake": {
+    "d": 5.5,
+    "sd": [
+     66,
+     65
+    ],
+    "mean": [
+     128,
+     128
+    ]
+   },
+   "masked": {
+    "d": 15.35,
+    "sd": [
+     54,
+     44
+    ],
+    "mean": [
+     104,
+     104
+    ]
+   },
+   "overlayBlend": {
+    "d": 22.04,
+    "sd": [
+     49,
+     39
+    ],
+    "mean": [
+     90,
+     90
+    ]
+   },
+   "effect": {
+    "d": 32.6,
+    "sd": [
+     66,
+     53
+    ],
+    "mean": [
+     127,
+     126
+    ]
+   },
+   "colour": {
+    "d": 27.65,
+    "sd": [
+     70,
+     58
+    ],
+    "mean": [
+     138,
+     136
+    ]
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.577
+ },
+ {
+  "id": "26-keys/stillStaysSharp",
+  "device": "high",
+  "checks": [
+   {
+    "name": "nothing moves, nothing changes",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "a jump is not smeared",
+    "ok": true,
+    "detail": 0
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 1.818
+ },
+ {
+  "id": "26-keys/rushedFootage",
+  "device": "high",
+  "checks": [
+   {
+    "name": "low bits are a mix of pictures, high bits stay",
+    "ok": true,
+    "detail": {
+     "sharp": {
+      "bits": [
+       15,
+       246,
+       246,
+       246,
+       246,
+       246,
+       246,
+       15,
+       15,
+       15
+      ]
+     },
+     "mix": {
+      "bits": [
+       108,
+       154,
+       107,
+       107,
+       107,
+       107,
+       107,
+       154,
+       15,
+       15
+      ]
+     }
+    }
+   },
+   {
+    "name": "backwards too",
+    "ok": true,
+    "detail": {
+     "bits": [
+      92,
+      92,
+      131,
+      246,
+      15,
+      246,
+      15,
+      246,
+      15,
+      15
+     ]
+    }
+   }
+  ],
+  "measures": {
+   "bits of the frame number": {
+    "sharp": [
+     15,
+     246,
+     246,
+     246,
+     246,
+     246,
+     246,
+     15,
+     15,
+     15
+    ],
+    "mix": [
+     108,
+     154,
+     107,
+     107,
+     107,
+     107,
+     107,
+     154,
+     15,
+     15
+    ]
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "high",
+   "draw": 0,
+   "decode": 208
+  },
+  "console": [],
+  "seconds": 1.49
+ },
+ {
+  "id": "26-keys/changeBlur",
+  "device": "high",
+  "checks": [
+   {
+    "name": "edges across the way go soft, edges along it stay hard",
+    "ok": true,
+    "detail": {
+     "s": [
+      151,
+      127
+     ],
+     "m": [
+      149,
+      9
+     ]
+    }
+   }
+  ],
+  "measures": {
+   "hardest edge between columns and between rows": {
+    "sharp": [
+     151,
+     127
+    ],
+    "blurred": [
+     149,
+     9
+    ]
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 1.501
+ },
+ {
+  "id": "27-keys-screen/onTheTimeline",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a tap on a diamond goes to it and chooses its keys",
+    "ok": true,
+    "detail": {
+     "now": 2.5,
+     "picks": [
+      {
+       "prop": "x",
+       "t": 2.5
+      },
+      {
+       "prop": "scale",
+       "t": 2.5
+      }
+     ]
+    }
+   },
+   {
+    "name": "dragging moves all keys of that moment",
+    "ok": true,
+    "detail": {
+     "x": [
+      {
+       "t": 0.5,
+       "v": -0.2,
+       "e": "ease"
+      },
+      {
+       "t": 1.5,
+       "v": 0.2,
+       "e": "linear"
+      },
+      {
+       "t": 2,
+       "v": 0,
+       "e": "linear"
+      }
+     ],
+     "scale": [
+      {
+       "t": 0.5,
+       "v": 0.5,
+       "e": "ease"
+      },
+      {
+       "t": 2,
+       "v": 1,
+       "e": "linear"
+      }
+     ]
+    }
+   },
+   {
+    "name": "the playhead goes along",
+    "ok": true,
+    "detail": 2
+   },
+   {
+    "name": "Delete takes the keys and not the clip",
+    "ok": true,
+    "detail": {
+     "x": [
+      {
+       "t": 0.5,
+       "v": -0.2,
+       "e": "ease"
+      },
+      {
+       "t": 1.5,
+       "v": 0.2,
+       "e": "linear"
+      }
+     ],
+     "scale": [
+      {
+       "t": 0.5,
+       "v": 0.5,
+       "e": "ease"
+      }
+     ]
+    }
+   },
+   {
+    "name": "one undo brings them back",
+    "ok": true,
+    "detail": [
+     {
+      "x": [
+       {
+        "t": 0.5,
+        "v": -0.2,
+        "e": "ease"
+       },
+       {
+        "t": 1.5,
+        "v": 0.2,
+        "e": "linear"
+       },
+       {
+        "t": 2.5,
+        "v": 0,
+        "e": "linear"
+       }
+      ],
+      "scale": [
+       {
+        "t": 0.5,
+        "v": 0.5,
+        "e": "ease"
+       },
+       {
+        "t": 2.5,
+        "v": 1,
+        "e": "linear"
+       }
+      ]
+     },
+     1
+    ]
+   },
+   {
+    "name": "no keys panel in the way",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.731
+ },
+ {
+  "id": "27-keys-screen/panel",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a first key covers place, size, turn and opacity",
+    "ok": true,
+    "detail": [
+     "x",
+     "y",
+     "scale",
+     "rotation",
+     "opacity"
+    ]
+   },
+   {
+    "name": "back to the key before",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and on to the next",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a lane moves its own key only",
+    "ok": true,
+    "detail": {
+     "x": [
+      {
+       "t": 0.5,
+       "v": 0,
+       "e": "ease"
+      },
+      {
+       "t": 2,
+       "v": 0.3,
+       "e": "ease"
+      }
+     ],
+     "y": [
+      {
+       "t": 0.5,
+       "v": 0,
+       "e": "ease"
+      }
+     ],
+     "scale": [
+      {
+       "t": 0.5,
+       "v": 1,
+       "e": "ease"
+      },
+      {
+       "t": 2.6,
+       "v": 1.8,
+       "e": "ease"
+      }
+     ],
+     "rotation": [
+      {
+       "t": 0.5,
+       "v": 0,
+       "e": "ease"
+      }
+     ],
+     "opacity": [
+      {
+       "t": 0.5,
+       "v": 1,
+       "e": "ease"
+      }
+     ]
+    }
+   },
+   {
+    "name": "a box chooses keys on many lanes",
+    "ok": true,
+    "detail": [
+     {
+      "prop": "scale",
+      "t": 2.6
+     },
+     {
+      "prop": "x",
+      "t": 2
+     }
+    ]
+   },
+   {
+    "name": "a tap adds more",
+    "ok": true,
+    "detail": [
+     {
+      "prop": "scale",
+      "t": 2.6
+     },
+     {
+      "prop": "x",
+      "t": 2
+     },
+     {
+      "prop": "x",
+      "t": 0.5
+     },
+     {
+      "prop": "y",
+      "t": 0.5
+     },
+     {
+      "prop": "scale",
+      "t": 0.5
+     },
+     {
+      "prop": "rotation",
+      "t": 0.5
+     },
+     {
+      "prop": "opacity",
+      "t": 0.5
+     }
+    ]
+   },
+   {
+    "name": "pasted on the other clip at the playhead, with the same spacing",
+    "ok": true,
+    "detail": {
+     "scale": [
+      {
+       "t": 0.3999999999999999,
+       "v": 1,
+       "e": "ease"
+      },
+      {
+       "t": 2.5,
+       "v": 1.8,
+       "e": "ease"
+      }
+     ],
+     "x": [
+      {
+       "t": 0.3999999999999999,
+       "v": 0,
+       "e": "ease"
+      },
+      {
+       "t": 1.9,
+       "v": 0.3,
+       "e": "ease"
+      }
+     ],
+     "y": [
+      {
+       "t": 0.3999999999999999,
+       "v": 0,
+       "e": "ease"
+      }
+     ],
+     "rotation": [
+      {
+       "t": 0.3999999999999999,
+       "v": 0,
+       "e": "ease"
+      }
+     ],
+     "opacity": [
+      {
+       "t": 0.3999999999999999,
+       "v": 1,
+       "e": "ease"
+      }
+     ]
+    }
+   },
+   {
+    "name": "and deleted again",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "undone twice",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.19
+ },
+ {
+  "id": "27-keys-screen/shapes",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a shape goes to the movements under the playhead",
+    "ok": true,
+    "detail": {
+     "x": [
+      {
+       "t": 0.5,
+       "v": -0.2,
+       "e": "bounceOut"
+      },
+      {
+       "t": 1.5,
+       "v": 0.2,
+       "e": "linear"
+      },
+      {
+       "t": 2.5,
+       "v": 0,
+       "e": "linear"
+      }
+     ],
+     "scale": [
+      {
+       "t": 0.5,
+       "v": 0.5,
+       "e": "bounceOut"
+      },
+      {
+       "t": 2.5,
+       "v": 1,
+       "e": "linear"
+      }
+     ]
+    }
+   },
+   {
+    "name": "or to all",
+    "ok": true,
+    "detail": {
+     "x": [
+      {
+       "t": 0.5,
+       "v": -0.2,
+       "e": "bounceOut"
+      },
+      {
+       "t": 1.5,
+       "v": 0.2,
+       "e": "bounceOut"
+      },
+      {
+       "t": 2.5,
+       "v": 0,
+       "e": "bounceOut"
+      }
+     ],
+     "scale": [
+      {
+       "t": 0.5,
+       "v": 0.5,
+       "e": "bounceOut"
+      },
+      {
+       "t": 2.5,
+       "v": 1,
+       "e": "bounceOut"
+      }
+     ]
+    }
+   },
+   {
+    "name": "dragging a handle makes a curve of its own",
+    "ok": true,
+    "detail": {
+     "t": 0.5,
+     "v": -0.2,
+     "e": "curve",
+     "b": [
+      0.5257714751880518,
+      0.8230069707276323,
+      0.35,
+      1
+     ]
+    }
+   },
+   {
+    "name": "in one undo step",
+    "ok": true,
+    "detail": [
+     3,
+     4
+    ]
+   },
+   {
+    "name": "motion blur slider",
+    "ok": true,
+    "detail": 0.61
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.09
+ },
+ {
+  "id": "27-keys-screen/bySelf",
+  "device": "high",
+  "checks": [
+   {
+    "name": "changes at two moments make two keys",
+    "ok": true,
+    "detail": {
+     "rotation": [
+      {
+       "t": 0.3,
+       "v": 10,
+       "e": "ease"
+      },
+      {
+       "t": 2,
+       "v": 80,
+       "e": "ease"
+      }
+     ]
+    }
+   },
+   {
+    "name": "off again: plain values",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.189
+ },
+ {
+  "id": "27-keys-screen/speedGraph",
+  "device": "high",
+  "checks": [
+   {
+    "name": "keys stay with their picture",
+    "ok": true,
+    "detail": [
+     {
+      "t": 0.2499932228401726,
+      "v": 0,
+      "e": "linear"
+     },
+     {
+      "t": 3.0049550992549445,
+      "v": 0.3,
+      "e": "linear"
+     }
+    ]
+   },
+   {
+    "name": "a point follows the finger",
+    "ok": true,
+    "detail": [
+     [
+      0,
+      4
+     ],
+     [
+      0.35,
+      4
+     ],
+     [
+      0.4400002077255438,
+      1.60000000140494
+     ],
+     [
+      0.65,
+      0.35
+     ],
+     [
+      0.8,
+      4
+     ],
+     [
+      1,
+      4
+     ]
+    ]
+   },
+   {
+    "name": "keys still with their picture",
+    "ok": true,
+    "detail": [
+     {
+      "t": 0.24993907617867023,
+      "v": 0,
+      "e": "linear"
+     },
+     {
+      "t": 2.0484389480653773,
+      "v": 0.3,
+      "e": "linear"
+     }
+    ]
+   },
+   {
+    "name": "a tap adds a point",
+    "ok": true,
+    "detail": [
+     [
+      0,
+      4
+     ],
+     [
+      0.1700002769673917,
+      0.49999988596605605
+     ],
+     [
+      0.35,
+      4
+     ],
+     [
+      0.4400002077255438,
+      1.60000000140494
+     ],
+     [
+      0.65,
+      0.35
+     ],
+     [
+      0.8,
+      4
+     ],
+     [
+      1,
+      4
+     ]
+    ]
+   },
+   {
+    "name": "and it can go again",
+    "ok": true,
+    "detail": [
+     [
+      0,
+      4
+     ],
+     [
+      0.35,
+      4
+     ],
+     [
+      0.4400002077255438,
+      1.60000000140494
+     ],
+     [
+      0.65,
+      0.35
+     ],
+     [
+      0.8,
+      4
+     ],
+     [
+      1,
+      4
+     ]
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.192
+ },
+ {
+  "id": "27-keys-screen/exportIsPreview",
+  "device": "high",
+  "checks": [
+   {
+    "name": "every frame looks as in the preview",
+    "ok": true,
+    "detail": {
+     "0.35": [
+      2.31,
+      23.92,
+      24.44
+     ],
+     "0.8": [
+      3.31,
+      9.11,
+      9.98
+     ],
+     "1.45": [
+      4.82,
+      5.78,
+      5.3
+     ],
+     "1.95": [
+      3.19,
+      19.95,
+      28.4
+     ],
+     "2.05": [
+      4.83,
+      31.64,
+      32.29
+     ],
+     "2.7": [
+      1.12,
+      10.47,
+      3.23
+     ],
+     "3.3": [
+      0.63,
+      3.36,
+      4.82
+     ],
+     "3.9": [
+      0.62,
+      4.56,
+      0.62
+     ]
+    }
+   },
+   {
+    "name": "and is the right one",
+    "ok": true,
+    "detail": {
+     "0.35": [
+      2.31,
+      23.92,
+      24.44
+     ],
+     "0.8": [
+      3.31,
+      9.11,
+      9.98
+     ],
+     "1.45": [
+      4.82,
+      5.78,
+      5.3
+     ],
+     "1.95": [
+      3.19,
+      19.95,
+      28.4
+     ],
+     "2.05": [
+      4.83,
+      31.64,
+      32.29
+     ],
+     "2.7": [
+      1.12,
+      10.47,
+      3.23
+     ],
+     "3.3": [
+      0.63,
+      3.36,
+      4.82
+     ],
+     "3.9": [
+      0.62,
+      4.56,
+      0.62
+     ]
+    }
+   }
+  ],
+  "measures": {
+   "difference to the same frame, the one before and the one after, 0 to 255": {
+    "0.35": [
+     2.31,
+     23.92,
+     24.44
+    ],
+    "0.8": [
+     3.31,
+     9.11,
+     9.98
+    ],
+    "1.45": [
+     4.82,
+     5.78,
+     5.3
+    ],
+    "1.95": [
+     3.19,
+     19.95,
+     28.4
+    ],
+    "2.05": [
+     4.83,
+     31.64,
+     32.29
+    ],
+    "2.7": [
+     1.12,
+     10.47,
+     3.23
+    ],
+    "3.3": [
+     0.63,
+     3.36,
+     4.82
+    ],
+    "3.9": [
+     0.62,
+     4.56,
+     0.62
+    ]
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 9.288
+ },
+ {
+  "id": "27-keys-screen/longProject",
+  "device": "high",
+  "checks": [
+   {
+    "name": "keys cost next to nothing while playing",
+    "ok": true,
+    "detail": {
+     "no keys": {
+      "fps": 24.1,
+      "medianGap": 33,
+      "p95Gap": 35,
+      "worstGap": 996,
+      "scale": 1,
+      "soundGaps": 0,
+      "undecoded": 2,
+      "load": 0
+     },
+     "keys": {
+      "fps": 29,
+      "medianGap": 33,
+      "p95Gap": 37,
+      "worstGap": 67,
+      "scale": 0.9,
+      "soundGaps": 0,
+      "undecoded": 3,
+      "load": 0
+     },
+     "keys and motion blur": {
+      "fps": 29.5,
+      "medianGap": 33,
+      "p95Gap": 35,
+      "worstGap": 68,
+      "scale": 0.89,
+      "soundGaps": 0,
+      "undecoded": 3,
+      "load": 0
+     }
+    }
+   },
+   {
+    "name": "motion blur is affordable",
+    "ok": true,
+    "detail": {
+     "no keys": {
+      "fps": 24.1,
+      "medianGap": 33,
+      "p95Gap": 35,
+      "worstGap": 996,
+      "scale": 1,
+      "soundGaps": 0,
+      "undecoded": 2,
+      "load": 0
+     },
+     "keys": {
+      "fps": 29,
+      "medianGap": 33,
+      "p95Gap": 37,
+      "worstGap": 67,
+      "scale": 0.9,
+      "soundGaps": 0,
+      "undecoded": 3,
+      "load": 0
+     },
+     "keys and motion blur": {
+      "fps": 29.5,
+      "medianGap": 33,
+      "p95Gap": 35,
+      "worstGap": 68,
+      "scale": 0.89,
+      "soundGaps": 0,
+      "undecoded": 3,
+      "load": 0
+     }
+    }
+   },
+   {
+    "name": "sound has no holes",
+    "ok": true,
+    "detail": {
+     "no keys": {
+      "fps": 24.1,
+      "medianGap": 33,
+      "p95Gap": 35,
+      "worstGap": 996,
+      "scale": 1,
+      "soundGaps": 0,
+      "undecoded": 2,
+      "load": 0
+     },
+     "keys": {
+      "fps": 29,
+      "medianGap": 33,
+      "p95Gap": 37,
+      "worstGap": 67,
+      "scale": 0.9,
+      "soundGaps": 0,
+      "undecoded": 3,
+      "load": 0
+     },
+     "keys and motion blur": {
+      "fps": 29.5,
+      "medianGap": 33,
+      "p95Gap": 35,
+      "worstGap": 68,
+      "scale": 0.89,
+      "soundGaps": 0,
+      "undecoded": 3,
+      "load": 0
+     }
+    }
+   },
+   {
+    "name": "a dragged key keeps up",
+    "ok": true,
+    "detail": {
+     "median": 0.3,
+     "worst": 1.3
+    }
+   }
+  ],
+  "measures": {
+   "36 clips and more, 258 keys": {
+    "no keys": {
+     "fps": 24.1,
+     "medianGap": 33,
+     "p95Gap": 35,
+     "worstGap": 996,
+     "scale": 1,
+     "soundGaps": 0,
+     "undecoded": 2,
+     "load": 0
+    },
+    "keys": {
+     "fps": 29,
+     "medianGap": 33,
+     "p95Gap": 37,
+     "worstGap": 67,
+     "scale": 0.9,
+     "soundGaps": 0,
+     "undecoded": 3,
+     "load": 0
+    },
+    "keys and motion blur": {
+     "fps": 29.5,
+     "medianGap": 33,
+     "p95Gap": 35,
+     "worstGap": 68,
+     "scale": 0.89,
+     "soundGaps": 0,
+     "undecoded": 3,
+     "load": 0
+    }
+   },
+   "one step of a dragged key, ms": {
+    "median": 0.3,
+    "worst": 1.3
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.8,
+   "decode": 300
+  },
+  "console": [],
+  "seconds": 22.986
+ },
+ {
+  "id": "34-fresh/transitionEnds",
+  "device": "high",
+  "checks": [
+   {
+    "name": "every transition begins on the first picture and ends on the second",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "closest to an older transition: 17 looks",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "largest step at an end": "0.25",
+   "closest to an older transition": "flood 17.0, crystalball 40.7, drops 52.8, morph 57.3"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 30.785
+ },
+ {
+  "id": "34-fresh/effectsApart",
+  "device": "high",
+  "checks": [
+   {
+    "name": "none is blank",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "closest to an older effect: 18 looks",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "closest to an older effect": "watercolour 33.2, bricks 35.1, pull 36.1, glassblocks 41.5"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.856
+ },
+ {
+  "id": "34-fresh/pictureMoves",
+  "device": "high",
+  "checks": [
+   {
+    "name": "ways in and out meet the resting picture",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "closest to an older move: 15 looks",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "closest to an older move": "m-unroll 8.2, m-rings 14.8, m-boil 17.7, m-tiles 18.6"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 7.092
+ },
+ {
+  "id": "34-fresh/textMoves",
+  "device": "high",
+  "checks": [
+   {
+    "name": "texts come to rest where they stand",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "share of ink apart from an older move, in percent: 14 looks",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "share of ink apart from an older move, in percent": "p-under 38.2, p-outline 50.2, p-sundial 52.8, p-halves 54.9"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 7.504
+ },
+ {
+  "id": "34-fresh/exportTransitions1",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "b_moto.mp4 is not among the clips here",
+  "tier": null,
+  "console": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "seconds": 0.987
+ },
+ {
+  "id": "34-fresh/exportTransitions2",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "b_moto.mp4 is not among the clips here",
+  "tier": null,
+  "console": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "seconds": 0.904
+ },
+ {
+  "id": "34-fresh/exportTransitions3",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "b_moto.mp4 is not among the clips here",
+  "tier": null,
+  "console": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "seconds": 0.904
+ },
+ {
+  "id": "34-fresh/exportEffects1",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "b_moto.mp4 is not among the clips here",
+  "tier": null,
+  "console": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "seconds": 0.96
+ },
+ {
+  "id": "34-fresh/exportEffects2",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "b_moto.mp4 is not among the clips here",
+  "tier": null,
+  "console": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "seconds": 0.934
+ },
+ {
+  "id": "34-fresh/exportEffects3",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "b_moto.mp4 is not among the clips here",
+  "tier": null,
+  "console": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "seconds": 0.958
+ },
+ {
+  "id": "34-fresh/exportMoves1",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "b_moto.mp4 is not among the clips here",
+  "tier": null,
+  "console": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "seconds": 0.916
+ },
+ {
+  "id": "34-fresh/exportMoves2",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "b_moto.mp4 is not among the clips here",
+  "tier": null,
+  "console": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "seconds": 0.918
+ },
+ {
+  "id": "34-fresh/exportMoves3",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "b_moto.mp4 is not among the clips here",
+  "tier": null,
+  "console": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "seconds": 0.923
+ },
+ {
+  "id": "34-pickers/filters",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the film goes on",
+    "ok": true,
+    "detail": true
+   },
+   {
+    "name": "no gaps in the sound",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "pictures come at least half as often as without the sheet",
+    "ok": true,
+    "detail": [
+     29.3,
+     25.6
+    ]
+   },
+   {
+    "name": "the page never stands still for long",
+    "ok": true,
+    "detail": 94
+   },
+   {
+    "name": "no complaints",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "film alone": {
+    "fps": 29.3,
+    "p95Gap": 36,
+    "worstGap": 82,
+    "soundGaps": 0,
+    "longTasks": 1,
+    "longestTask": 65,
+    "load": 0
+   },
+   "with the filters open": {
+    "fps": 25.6,
+    "p95Gap": 37,
+    "worstGap": 581,
+    "soundGaps": 0,
+    "longTasks": 1,
+    "longestTask": 94,
+    "load": 0,
+    "pictures": 69,
+    "picked": 11,
+    "drawn": [
+     2,
+     70,
+     98
+    ],
+    "ms": 3865,
+    "live": 0,
+    "tiles": 25
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 9.77
+ },
+ {
+  "id": "34-pickers/effects",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the film goes on",
+    "ok": true,
+    "detail": true
+   },
+   {
+    "name": "no gaps in the sound",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "pictures come at least half as often as without the sheet",
+    "ok": true,
+    "detail": [
+     29.2,
+     29.8
+    ]
+   },
+   {
+    "name": "the page never stands still for long",
+    "ok": true,
+    "detail": 97
+   },
+   {
+    "name": "no complaints",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "film alone": {
+    "fps": 29.2,
+    "p95Gap": 35,
+    "worstGap": 82,
+    "soundGaps": 0,
+    "longTasks": 0,
+    "longestTask": 0,
+    "load": 0
+   },
+   "with the effects open": {
+    "fps": 29.8,
+    "p95Gap": 47,
+    "worstGap": 77,
+    "soundGaps": 0,
+    "longTasks": 1,
+    "longestTask": 97,
+    "load": 0,
+    "pictures": 61,
+    "picked": 13,
+    "drawn": [
+     2,
+     70,
+     114
+    ],
+    "ms": 3862,
+    "live": 0,
+    "tiles": 40
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 9.664
+ },
+ {
+  "id": "34-pickers/swipe",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "touch screens only",
+  "tier": null,
+  "console": [],
+  "seconds": 0.815
+ },
+ {
+  "id": "34-pickers/afterHoldUp",
+  "device": "high",
+  "checks": [
+   {
+    "name": "back to its pace after a hold-up",
+    "ok": true,
+    "detail": [
+     28.9,
+     30.024213075060533,
+     0.4242640687119285
+    ]
+   }
+  ],
+  "measures": {
+   "pictures a second before and after": [
+    28.9,
+    30
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 10.338
+ },
+ {
+  "id": "37-lens/apart",
+  "device": "high",
+  "checks": [
+   {
+    "name": "none is blank",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "apart from the closest: 11 effects",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "apart from the closest": "dragshutter 12.1, sidemelt 15.8, openshutter 22.9, upsmear 24.1, backlit 28.6, tintneg 40.9, whitebloom 49.9, filmneg 55.1, colourband 62.8, macrodash 64.2, boldink 79.9"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.1,
+   "decode": 34
+  },
+  "console": [],
+  "seconds": 17.391
+ },
+ {
+  "id": "37-lens/jump",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the same however it was reached",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "it shows",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "played, from later, against none": "0.00 / 0.00 / 6.93"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.8,
+   "decode": 28
+  },
+  "console": [],
+  "seconds": 9.03
+ },
+ {
+  "id": "37-lens/export1",
+  "device": "high",
+  "checks": [
+   {
+    "name": "file against preview: 6 effects",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "file against preview": "upsmear 0.5, filmneg 0.8, macrodash 0.8, openshutter 1.1, whitebloom 1.1, colourband 1.7"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34,
+   "decode": 66
+  },
+  "console": [],
+  "seconds": 11.197
+ },
+ {
+  "id": "37-lens/export2",
+  "device": "high",
+  "checks": [
+   {
+    "name": "file against preview: 5 effects",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "file against preview": "sidemelt 0.5, dragshutter 0.5, backlit 2.2, tintneg 2.8, boldink 3.5"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.2,
+   "decode": 56
+  },
+  "console": [],
+  "seconds": 8.401
+ },
+ {
+  "id": "38-frames/momentsBetweenShots",
+  "device": "high",
+  "checks": [
+   {
+    "name": "hard flash: one old and two new pictures under a veil that leaves a fifth",
+    "ok": true,
+    "detail": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      0.2,
+      203.989
+     ],
+     [
+      0.201,
+      203.944
+     ],
+     [
+      0.201,
+      203.944
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ]
+   },
+   {
+    "name": "negative cut, way 0: only the pictures 3 are negatives",
+    "ok": true,
+    "detail": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      -1,
+      255
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ]
+   },
+   {
+    "name": "negative cut, way 1: only the pictures 4,5 are negatives",
+    "ok": true,
+    "detail": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      -1,
+      255
+     ],
+     [
+      -1,
+      255
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ]
+   },
+   {
+    "name": "colour block: the box stands where it should for three pictures",
+    "ok": true,
+    "detail": [
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0.257,
+      0.739,
+      0.25,
+      0.745
+     ],
+     [
+      0.257,
+      0.739,
+      0.25,
+      0.745
+     ],
+     [
+      0.257,
+      0.739,
+      0.25,
+      0.745
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ]
+    ]
+   },
+   {
+    "name": "… goes pale, then drops to a band",
+    "ok": true,
+    "detail": [
+     [
+      0.001
+     ],
+     [
+      0.001
+     ],
+     [
+      0.009
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0.238
+     ],
+     [
+      0.076
+     ],
+     [
+      0
+     ]
+    ]
+   },
+   {
+    "name": "half a picture of colour stands for five pictures",
+    "ok": true,
+    "detail": [
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0.5
+     ],
+     [
+      0.5
+     ],
+     [
+      0.5
+     ],
+     [
+      0.5
+     ],
+     [
+      0.5
+     ]
+    ]
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.665
+ },
+ {
+  "id": "38-frames/momentsOfBlocksAndGrounds",
+  "device": "high",
+  "checks": [
+   {
+    "name": "colour smash: more than half at once, stands, then fills in three steps",
+    "ok": true,
+    "detail": [
+     0.528,
+     0.528,
+     0.528,
+     0.528,
+     0.799,
+     0.959,
+     0.989,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   {
+    "name": "colour, black, white: three flat grounds of twelve pictures, no fades",
+    "ok": true,
+    "detail": "?cccccccccccbbbbbbbbbbbbwwwwwwwwwwww"
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "smash covers": "0.528 0.528 0.528 0.528 0.799 0.959 0.989 1 1 1 1 1 1 1 1"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.674
+ },
+ {
+  "id": "38-frames/momentsRoundAShot",
+  "device": "high",
+  "checks": [
+   {
+    "name": "colour frame: there at once, even on all sides, then one pale picture, two of the full shot, clean",
+    "ok": true,
+    "detail": [
+     [
+      0.07,
+      0.51,
+      46.247
+     ],
+     [
+      0.07,
+      0.51,
+      46.247
+     ],
+     [
+      0.07,
+      0.51,
+      46.247
+     ],
+     [
+      0.07,
+      0.51,
+      46.247
+     ],
+     [
+      0.07,
+      0.51,
+      46.247
+     ],
+     [
+      0.07,
+      0.51,
+      46.247
+     ],
+     [
+      0.07,
+      0.51,
+      46.247
+     ],
+     [
+      0.07,
+      0.51,
+      46.247
+     ],
+     [
+      0.07,
+      0.51,
+      46.247
+     ],
+     [
+      0.07,
+      0.51,
+      46.247
+     ],
+     [
+      0.07,
+      0.51,
+      46.247
+     ],
+     [
+      0,
+      0.102,
+      213.248
+     ],
+     [
+      0,
+      0.2,
+      204
+     ],
+     [
+      0,
+      0.2,
+      204
+     ],
+     [
+      0,
+      1,
+      0
+     ]
+    ]
+   },
+   {
+    "name": "colour first: six pictures full of colour, then a wider frame",
+    "ok": true,
+    "detail": [
+     [
+      1,
+      1,
+      1,
+      1
+     ],
+     [
+      1,
+      1,
+      1,
+      1
+     ],
+     [
+      0.114,
+      0.114,
+      0.112,
+      0.122
+     ]
+    ]
+   },
+   {
+    "name": "colour bars: a good quarter above and below, the shot between them untouched",
+    "ok": true,
+    "detail": [
+     [
+      0,
+      0,
+      0.27,
+      0.27
+     ],
+     [
+      0,
+      0,
+      0.27,
+      0.27
+     ],
+     [
+      0,
+      0,
+      0.27,
+      0.27
+     ],
+     [
+      0,
+      0,
+      0.27,
+      0.27
+     ],
+     [
+      0,
+      0,
+      0.27,
+      0.27
+     ]
+    ]
+   },
+   {
+    "name": "… the lower one goes first, the upper one 0.2 s later, each with a flash",
+    "ok": true,
+    "detail": [
+     [
+      0.27,
+      0.184,
+      48.104,
+      0.059,
+      213.61
+     ],
+     [
+      0.27,
+      0.184,
+      48.104,
+      0.2,
+      204
+     ],
+     [
+      0.27,
+      0.184,
+      48.104,
+      0.2,
+      204
+     ],
+     [
+      0.27,
+      0.184,
+      48.104,
+      1,
+      0
+     ],
+     [
+      0.27,
+      0.184,
+      48.104,
+      1,
+      0
+     ],
+     [
+      0.27,
+      0.184,
+      48.104,
+      1,
+      0
+     ],
+     [
+      0,
+      0.037,
+      213.62,
+      1,
+      0
+     ],
+     [
+      0,
+      0.037,
+      213.62,
+      1,
+      0
+     ],
+     [
+      0,
+      0.2,
+      204.002,
+      1,
+      0
+     ],
+     [
+      0,
+      1,
+      0,
+      1,
+      0
+     ]
+    ]
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.756
+ },
+ {
+  "id": "38-frames/cleanEndsAndApart",
+  "device": "high",
+  "checks": [
+   {
+    "name": "every way begins on the first picture and ends on the second",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "each differs from its closest older relative",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "largest step at an end": "0.00",
+   "closest to an older one": "hardflash 56, negcut 152, colourblock 119, blocksin 99, coloursmash 115, groundflip 164, colourframe 89, colourbars 54, colourground 205"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 14.251
+ },
+ {
+  "id": "38-frames/inTheFile",
+  "device": "high",
+  "checks": [
+   {
+    "name": "20 are the same in the file",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "file against preview, worst": "colourframe 0 3.8, negcut 1 3.4, negcut 2 3.4, negcut 0 3.3"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 15.113
+ }
+]

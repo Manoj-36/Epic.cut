@@ -1,0 +1,92 @@
+pass 26-keys/shapes (high, 2.2s)
+     device: {"tier":"low","draw":33.9,"decode":0}
+pass 26-keys/everythingMoves (high, 11.1s)
+     device: {"tier":"low","draw":33.5,"decode":0}
+pass 26-keys/blurLength (high, 1.4s)
+     {"soft pixels along the row and the column":{"side 0":[2,2],"side 0.5":[14,2],"side 1":[29,2],"down 0":[2,1],"down 0.5":[2,15],"down 1":[2,29]}}
+     device: {"tier":"low","draw":33.8,"decode":0}
+pass 26-keys/blurKinds (high, 5.6s)
+     {"zoom":{"d":4.27,"sd":[84,83],"mean":[128,128]},"turn":{"d":17.11,"sd":[70,63],"mean":[119,119]},"slidein":{"d":15.89,"sd":[58,54],"mean":[117,117]},"shake":{"d":5.5,"sd":[66,65],"mean":[128,128]},"masked":{"d":15.35,"sd":[54,44],"mean":[104,104]},"overlayBlend":{"d":22.04,"sd":[49,39],"mean":[90,90]},"effect":{"d":32.6,"sd":[66,53],"mean":[127,126]},"colour":{"d":27.65,"sd":[70,58],"mean":[138,136]}}
+     device: {"tier":"low","draw":34,"decode":0}
+pass 26-keys/stillStaysSharp (high, 1.8s)
+     device: {"tier":"low","draw":34.2,"decode":0}
+pass 26-keys/rushedFootage (high, 1.5s)
+     {"bits of the frame number":{"sharp":[15,246,246,246,246,246,246,15,15,15],"mix":[108,154,107,107,107,107,107,154,15,15]}}
+     device: {"tier":"high","draw":0,"decode":208}
+pass 26-keys/changeBlur (high, 1.5s)
+     {"hardest edge between columns and between rows":{"sharp":[151,127],"blurred":[149,9]}}
+     device: {"tier":"low","draw":34.3,"decode":0}
+pass 27-keys-screen/onTheTimeline (high, 2.7s)
+     device: {"tier":"low","draw":33.2,"decode":0}
+pass 27-keys-screen/panel (high, 5.2s)
+     device: {"tier":"low","draw":33.5,"decode":0}
+pass 27-keys-screen/shapes (high, 3.1s)
+     device: {"tier":"low","draw":33.8,"decode":0}
+pass 27-keys-screen/bySelf (high, 2.2s)
+     device: {"tier":"low","draw":34.1,"decode":0}
+pass 27-keys-screen/speedGraph (high, 3.2s)
+     device: {"tier":"low","draw":33.3,"decode":0}
+pass 27-keys-screen/exportIsPreview (high, 9.3s)
+     {"difference to the same frame, the one before and the one after, 0 to 255":{"0.35":[2.31,23.92,24.44],"0.8":[3.31,9.11,9.98],"1.45":[4.82,5.78,5.3],"1.95":[3.19,19.95,28.4],"2.05":[4.83,31.64,32.29],"2.7":[1.12,10.47,3.23],"3.3":[0.63,3.36,4.82],"3.9":[0.62,4.56,0.62]}}
+     device: {"tier":"low","draw":34.1,"decode":0}
+pass 27-keys-screen/longProject (high, 23.0s)
+     {"36 clips and more, 258 keys":{"no keys":{"fps":24.1,"medianGap":33,"p95Gap":35,"worstGap":996,"scale":1,"soundGaps":0,"undecoded":2,"load":0},"keys":{"fps":29,"medianGap":33,"p95Gap":37,"worstGap":67,"scale":0.9,"soundGaps":0,"undecoded":3,"load":0},"keys and motion blur":{"fps":29.5,"medianGap":33,"p95Gap":35,"worstGap":68,"scale":0.89,"soundGaps":0,"undecoded":3,"load":0}},"one step of a dragged key, ms":{"median":0.3,"worst":1.3}}
+     device: {"tier":"low","draw":34.8,"decode":300}
+pass 34-fresh/transitionEnds (high, 30.8s)
+     {"largest step at an end":"0.25","closest to an older transition":"flood 17.0, crystalball 40.7, drops 52.8, morph 57.3"}
+     device: {"tier":"low","draw":33.8,"decode":0}
+pass 34-fresh/effectsApart (high, 6.9s)
+     {"closest to an older effect":"watercolour 33.2, bricks 35.1, pull 36.1, glassblocks 41.5"}
+     device: {"tier":"low","draw":33.9,"decode":0}
+pass 34-fresh/pictureMoves (high, 7.1s)
+     {"closest to an older move":"m-unroll 8.2, m-rings 14.8, m-boil 17.7, m-tiles 18.6"}
+     device: {"tier":"low","draw":34.6,"decode":0}
+pass 34-fresh/textMoves (high, 7.5s)
+     {"share of ink apart from an older move, in percent":"p-under 38.2, p-outline 50.2, p-sundial 52.8, p-halves 54.9"}
+     device: {"tier":"low","draw":33.9,"decode":0}
+skip 34-fresh/exportTransitions1 (high, 1.0s) b_moto.mp4 is not among the clips here
+skip 34-fresh/exportTransitions2 (high, 0.9s) b_moto.mp4 is not among the clips here
+skip 34-fresh/exportTransitions3 (high, 0.9s) b_moto.mp4 is not among the clips here
+skip 34-fresh/exportEffects1 (high, 1.0s) b_moto.mp4 is not among the clips here
+skip 34-fresh/exportEffects2 (high, 0.9s) b_moto.mp4 is not among the clips here
+skip 34-fresh/exportEffects3 (high, 1.0s) b_moto.mp4 is not among the clips here
+skip 34-fresh/exportMoves1 (high, 0.9s) b_moto.mp4 is not among the clips here
+skip 34-fresh/exportMoves2 (high, 0.9s) b_moto.mp4 is not among the clips here
+skip 34-fresh/exportMoves3 (high, 0.9s) b_moto.mp4 is not among the clips here
+pass 34-pickers/filters (high, 9.8s)
+     {"film alone":{"fps":29.3,"p95Gap":36,"worstGap":82,"soundGaps":0,"longTasks":1,"longestTask":65,"load":0},"with the filters open":{"fps":25.6,"p95Gap":37,"worstGap":581,"soundGaps":0,"longTasks":1,"longestTask":94,"load":0,"pictures":69,"picked":11,"drawn":[2,70,98],"ms":3865,"live":0,"tiles":25}}
+     device: {"tier":"low","draw":33.8,"decode":0}
+pass 34-pickers/effects (high, 9.7s)
+     {"film alone":{"fps":29.2,"p95Gap":35,"worstGap":82,"soundGaps":0,"longTasks":0,"longestTask":0,"load":0},"with the effects open":{"fps":29.8,"p95Gap":47,"worstGap":77,"soundGaps":0,"longTasks":1,"longestTask":97,"load":0,"pictures":61,"picked":13,"drawn":[2,70,114],"ms":3862,"live":0,"tiles":40}}
+     device: {"tier":"low","draw":33.5,"decode":0}
+skip 34-pickers/swipe (high, 0.8s) touch screens only
+pass 34-pickers/afterHoldUp (high, 10.3s)
+     {"pictures a second before and after":[28.9,30]}
+     device: {"tier":"low","draw":33.9,"decode":0}
+pass 37-lens/apart (high, 17.4s)
+     {"apart from the closest":"dragshutter 12.1, sidemelt 15.8, openshutter 22.9, upsmear 24.1, backlit 28.6, tintneg 40.9, whitebloom 49.9, filmneg 55.1, colourband 62.8, macrodash 64.2, boldink 79.9"}
+     device: {"tier":"low","draw":34.1,"decode":34}
+pass 37-lens/jump (high, 9.0s)
+     {"played, from later, against none":"0.00 / 0.00 / 6.93"}
+     device: {"tier":"low","draw":33.8,"decode":28}
+pass 37-lens/export1 (high, 11.2s)
+     {"file against preview":"upsmear 0.5, filmneg 0.8, macrodash 0.8, openshutter 1.1, whitebloom 1.1, colourband 1.7"}
+     device: {"tier":"low","draw":34,"decode":66}
+pass 37-lens/export2 (high, 8.4s)
+     {"file against preview":"sidemelt 0.5, dragshutter 0.5, backlit 2.2, tintneg 2.8, boldink 3.5"}
+     device: {"tier":"low","draw":33.2,"decode":56}
+pass 38-frames/momentsBetweenShots (high, 4.7s)
+     device: {"tier":"low","draw":33.6,"decode":0}
+pass 38-frames/momentsOfBlocksAndGrounds (high, 3.7s)
+     {"smash covers":"0.528 0.528 0.528 0.528 0.799 0.959 0.989 1 1 1 1 1 1 1 1"}
+     device: {"tier":"low","draw":34.4,"decode":0}
+pass 38-frames/momentsRoundAShot (high, 3.8s)
+     device: {"tier":"low","draw":33.8,"decode":0}
+pass 38-frames/cleanEndsAndApart (high, 14.3s)
+     {"largest step at an end":"0.00","closest to an older one":"hardflash 56, negcut 152, colourblock 119, blocksin 99, coloursmash 115, groundflip 164, colourframe 89, colourbars 54, colourground 205"}
+     device: {"tier":"low","draw":33.9,"decode":0}
+pass 38-frames/inTheFile (high, 15.1s)
+     {"file against preview, worst":"colourframe 0 3.8, negcut 1 3.4, negcut 2 3.4, negcut 0 3.3"}
+     device: {"tier":"low","draw":34.1,"decode":0}
+
+30 passed, 0 failed, 10 skipped on high
