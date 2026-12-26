@@ -44,4 +44,12 @@ describe.runIf(here)('networks of the cut-out', () => {
       }
     }
   }, 90000);
+  it('draw the same while every request for room moves all that is there', async () => {
+    const plain = await Desk.open(program() as BufferSource), moving = await Desk.open(program() as BufferSource), room = moving.room.bind(moving); moving.room = (n) => { room(17000); return room(n); };
+    const net = readNet(read('512/decoder.onnx')), names = ['mask', 'iou', 'score', 'pointer'], a = graphOf(plain, net, names), b = graphOf(moving, net, names), g = 128, q = 32;
+    for (const n of [1, 4, 9, 2]) {
+      const f = { feats0: { data: some(32 * g * g), dims: [1, 32, g, g] }, feats1: { data: some(16 * g * g), dims: [1, 64, g / 2, g / 2] }, feats2: { data: some(256 * q * q), dims: [1, 256, q, q] }, points: { data: some(n * 2, 7).map((x) => 256 + x * 100), dims: [1, 1, n, 2] }, labels: { data: Int32Array.from({ length: n }, (_, i) => (i + 1) % 2), dims: [1, 1, n] }, prior: { data: some(g * g, 4), dims: [1, 1, g, g] }, use_prior: { data: Float32Array.of(1), dims: [1] }, multi: { data: Float32Array.of(0), dims: [1] } };
+      const x = a(f), y = b(f); for (const k of names) expect(off(y[k].data, x[k].data)).toBe(0);
+    }
+  }, 60000);
 });

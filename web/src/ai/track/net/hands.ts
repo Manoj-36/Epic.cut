@@ -17,7 +17,7 @@ export const alone = async (f: Files): Promise<Own> => {
   const h = await hands(f), keep = await keeper(f), draw = await drawer(f);
   return { two: false, keep, draw, see: async (px) => h.see(px), recall: async (feats, mem, pos, at) => { const m = h.mind, N = feats.length / 256; m.start(mem, pos, at); let x = m.first(feats); for (const r of [0, 1] as const) x = m.round(r, x, 0, N); return m.last(x); }, close: () => {} };
 };
-const SHARE = 0.63; // of the remembering that stays here; the second worker also does all of the looking
+const SHARE = 0.5; // of the remembering that stays here; the second worker also does all of the looking
 export const shared = async (f: Files): Promise<Own> => {
   const C = 256, mind = mindOf(await Desk.open(f.program.slice() as BufferSource), readNet(f.mind), f.size / 16), keep = await keeper(f), draw = await drawer(f); delete f.keep; delete f.draw;
   return new Promise<Own>((ok, no) => {
