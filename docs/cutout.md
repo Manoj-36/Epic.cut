@@ -89,7 +89,9 @@ Phones without a usable graphics chip do all of it on the processor, and there m
 - joining steps that are only additions and multiplications in a row;
 - leaving out shares of memory below a ten-thousandth, and the 94% of the wide layer that are zero.
 
-Where there are three cores or more, a second worker (`net/half.worker.ts`) looks at the next picture while the first still works on this one, at the place where the thing will likely be, and takes a quarter of the remembering. A guess that was wrong is done again; on the hiking clip 9 of 10 are right. A note (`epic.cut.two`) keeps a phone from doing that again after its browser closed the page in the middle.
+Where there are three cores or more, a second worker (`net/half.worker.ts`) takes half of the remembering. As soon as the thing is found in a picture it looks at the next one, at the place where the thing will be, while the first worker tidies this one, learns it and carries it over to the pictures between. A place that turns out wrong is looked at again (1 in 10). Before Dec 26 it guessed the place one picture earlier, and 4 in 10 were wrong: 20 to 28% slower with the same outline (10 second clip from three starting points: 93.9 before, 93.6 now, single runs 93.4 to 94.7; 31 checked moments).
+
+**Feet** (`limbs.ts`). A quick foot is what the outline loses first. The small body tracker says where heels and toes are, and those that the outline does not reach though it holds the leg become points of the second question that each look asks anyway. Nobody is asked when points were set to take something away, or when the first looks show no body. A note (`epic.cut.two`) keeps a phone from doing that again after its browser closed the page in the middle.
 
 Somebody who leaves the picture and comes back is found a few pictures late; `Cutter.returns` then goes back from there to the first picture that shows them. Empty pictures are not kept in mind any more.
 

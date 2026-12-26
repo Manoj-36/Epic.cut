@@ -28,6 +28,7 @@ const walk = (d: string): string[] => readdirSync(d).flatMap((n) => { const f = 
  * Messages that come before the real file is there wait and are handed over in their order.
  */
 const START = `const f=self.name||self.location.hash.slice(1),q=[],h=e=>{e.stopImmediatePropagation();q.push(e)};addEventListener("message",h);(/^[\\w.-]*worker-[\\w-]+\\.js$/.test(f)?import("./"+f):Promise.reject(Error("no such worker"))).then(()=>{removeEventListener("message",h);for(const e of q)dispatchEvent(new MessageEvent("message",{data:e.data,ports:[...e.ports]}))},e=>setTimeout(()=>{throw e}));`;
+const START_FILE = `start-${createHash('sha256').update(START).digest('hex').slice(0, 8)}.js`; // a changed one gets a new name, or a phone may go on with the old copy
 const once = (): Plugin => ({
   name: 'epic-workers-once', apply: 'build', enforce: 'post',
   generateBundle: {
@@ -36,11 +37,11 @@ const once = (): Plugin => ({
       const files = Object.keys(bundle).filter((n) => /worker-[\w-]+\.js$/.test(n)), seen = new Set<string>();
       for (const b of Object.values(bundle)) {
         const was = b.type === 'chunk' ? b.code : b.fileName.endsWith('.js') ? String(typeof b.source === 'string' ? b.source : new TextDecoder().decode(b.source)) : ''; let now = was;
-        for (const f of files) { const n = f.split('/').pop()!; now = now.replace(new RegExp(`(new URL\\((?:new URL\\()?[\`"'](?:[^\`"']*/)?)(${n.replaceAll('.', '\\.')})([\`"'][^{}]{0,120}?\\{type:[\`"']module[\`"'])`, 'g'), (_m, a: string, c: string, z: string) => { seen.add(f); return `${a}start.js#${c}${z},name:"${c}"`; }); }
+        for (const f of files) { const n = f.split('/').pop()!; now = now.replace(new RegExp(`(new URL\\((?:new URL\\()?[\`"'](?:[^\`"']*/)?)(${n.replaceAll('.', '\\.')})([\`"'][^{}]{0,120}?\\{type:[\`"']module[\`"'])`, 'g'), (_m, a: string, c: string, z: string) => { seen.add(f); return `${a}${START_FILE}#${c}${z},name:"${c}"`; }); }
         if (now !== was) { if (b.type === 'chunk') b.code = now; else b.source = now; }
       }
       for (const f of files) if (!seen.has(f)) this.error(`Nothing starts ${f}: look at how the bundler writes the address of a worker now.`);
-      if (files.length) this.emitFile({ type: 'asset', fileName: `${files[0].split('/').slice(0, -1).join('/')}/start.js`, source: START });
+      if (files.length) this.emitFile({ type: 'asset', fileName: `${files[0].split('/').slice(0, -1).join('/')}/${START_FILE}`, source: START });
     },
   },
 });
