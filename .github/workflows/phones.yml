@@ -46,7 +46,7 @@ jobs:
     runs-on: ${{ matrix.p.mac }}
     timeout-minutes: 40
     strategy: { fail-fast: false, matrix: { p: "${{ fromJSON(needs.plan.outputs.ios) }}" } }
-    env: { EPIC_PHONE: ios, EPIC_OUT: "${{ github.workspace }}/out", SITE: "${{ github.workspace }}/site/site", SHORT: "${{ matrix.p.short }}", WALK: "${{ matrix.p.walk }}", FILTER: "${{ matrix.p.filter }}", LIMIT: "${{ matrix.p.limit }}" }
+    env: { EPIC_PHONE: "${{ matrix.p.kind || 'ios' }}", EPIC_OUT: "${{ github.workspace }}/out", SITE: "${{ github.workspace }}/site/site", SHORT: "${{ matrix.p.short }}", WALK: "${{ matrix.p.walk }}", FILTER: "${{ matrix.p.filter }}", LIMIT: "${{ matrix.p.limit }}" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -54,8 +54,9 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: mkdir -p out && mv site/media web/tests/media && (cd web && npm ci --silent) & HOMEBREW_NO_AUTO_UPDATE=1 brew install -q ffmpeg > /dev/null 2>&1; wait; which ffprobe
-      - run: |
-          sudo safaridriver --enable
+      - run: sudo safaridriver --enable
+      - if: matrix.p.kind != 'mac'
+        run: |
           for i in 1 2 3; do U=$(perl -e 'alarm 330; exec @ARGV' web/tests/phones/ios.sh "${{ matrix.p.phone }}" ${{ matrix.p.ios }} | tail -1); [ ${#U} -eq 36 ] && break; echo "the Simulator did not start, once more"; xcrun simctl shutdown all; xcrun simctl delete all; done
           echo "EPIC_UDID=$U" >> "$GITHUB_ENV"
       - run: |
