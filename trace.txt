@@ -1,0 +1,9 @@
+11.0 go 2343 ms slow "http://127.0.0.1:5290/"
+14.9 eval 4068 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+19.3 eval 2348 ms slow "((x) => T.imp(...x))(...[[\"track-thing.mp4\"]])"
+24.1 eval 23897 ms slow "(async (ats) => { const out = []; for (const at of ats) { const d = await T.pixels(at, 180, 320); let r = 0, g = 0; for (let i = 0; i < d.length; i +
+159.1 eval 64 ms FAILED the page on the phone went away "(() => !document.querySelector('.tk-job, .wk, .wk-chip'))(...[])"
+159.2 picture 2322 ms slow "/home/runner/work/Epic.cut/Epic.cut/out/fail-99-phone-cutout.png"
+161.5 go 1 ms FAILED the phone browser is gone "http://127.0.0.1:5290/__blank"
+161.5 again 8007 ms slow ""
+171.0 eval 1658 ms slow "(async () => {\n  localStorage.clear(); sessionStorage.clear();\n  for (const n of ['epic-cut', ...((await indexedDB.databases?.()) ?? []).map((d) =>
