@@ -3,6 +3,7 @@
 //   node tools/speech-pack.mjs --remove=ID
 // The recipe is the model's entry in the manifest, with plain paths (from FOLDER, else the recipe's own) in place of parts:
 //   "files": { "model": "model.onnx", "model.data": { "path": "model.onnx.data", "external": "model.onnx.data" }, "vocab": "vocab.json", "spelling.kn": "kn.eclm" }
+// A file may name the size of its own parts in bytes: { "path": "pc.onnx", "part": 29000000 }.
 // docs/captions.md has whole examples.
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
@@ -20,7 +21,7 @@ if (!/^[\w.-]+$/.test(id ?? '') || /^\.+$/.test(id)) { console.error('A model ne
 const files = {}, chunks = [];
 for (const [k, v] of Object.entries(recipe?.files ?? {})) {
   const data = fs.readFileSync(path.resolve(flags.from ?? path.dirname(from), typeof v === 'string' ? v : v.path)), parts = [];
-  for (let at = 0; at < data.length; at += PART) { const b = data.subarray(at, at + PART), p = `${id}/${k}.${parts.length}.bin`; parts.push({ path: p, size: b.length, sha256: createHash('sha256').update(b).digest('hex') }); chunks.push([p, b]); }
+  const step = v.part ?? PART; for (let at = 0; at < data.length; at += step) { const b = data.subarray(at, at + step), p = `${id}/${k}.${parts.length}.bin`; parts.push({ path: p, size: b.length, sha256: createHash('sha256').update(b).digest('hex') }); chunks.push([p, b]); }
   files[k] = { parts, ...(v.external ? { external: v.external } : {}) };
 }
 // What was measured stays true as long as the files are the same.
