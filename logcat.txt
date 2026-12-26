@@ -1,0 +1,218 @@
+12-26 06:04:28.141   132   132 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-26 06:04:28.142   132   132 I lowmemorykiller: Process polling is supported
+12-26 06:04:28.147   132   132 I lowmemorykiller: Process reaper initialized with 2 threads in the pool
+12-26 06:04:32.187     0     0 I init    : starting service 'android-hardware-media-c2-goldfish-hal-1-0'...
+12-26 06:04:32.194     0     0 I init    : ... started service 'android-hardware-media-c2-goldfish-hal-1-0' has pid 353
+12-26 06:04:32.153   353   353 W android.hardware.media.c2@1.0-service-goldfish: Could not read additional policy file '/vendor/etc/seccomp_policy/codec2.vendor.ext.policy'
+12-26 06:04:32.154   353   353 D android.hardware.media.c2@1.0-service-goldfish: Instantiating Codec2's Goldfish IComponentStore service...
+12-26 06:04:32.157   353   353 I android.hardware.media.c2@1.0-service-goldfish: Codec2's IComponentStore service created.
+12-26 06:04:32.634   336   336 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 06:04:33.226   481   481 I CodecServiceRegistrant: Creating software Codec2 service...
+12-26 06:04:33.241   481   481 I CodecServiceRegistrant: Preferred Codec2 store is set to "default".
+12-26 06:04:33.241   481   481 I CodecServiceRegistrant: Software Codec2 service created and registered.
+12-26 06:04:33.933   336   336 D nativeloader: InitDefaultPublicLibraries for_preload=0: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libclang_rt.hwasan-aarch64-android.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 06:04:38.339   132   132 I lowmemorykiller: lmkd data connection established
+12-26 06:04:45.328   473   500 D MediaCodecList: Allowing only non-surface-encoder OMX codecs
+12-26 06:04:45.328   473   500 D MediaCodecList: ignored failed builder
+12-26 06:04:45.329   473   500 I Codec2Client: Available Codec2 services: "default" "software"
+12-26 06:04:45.329   353   381 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+12-26 06:04:45.332   353   381 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_hevcdec.so
+12-26 06:04:45.333   353   381 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_vp8dec.so
+12-26 06:04:45.334   353   381 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_vp9dec.so
+12-26 06:04:45.435   473   500 D MediaCodecsXmlParser: parsing /apex/com.android.media.swcodec/etc/media_codecs.xml...
+12-26 06:04:45.435   473   500 D MediaCodecsXmlParser: disabling c2.android.gsm.decoder
+12-26 06:04:45.435   473   500 D MediaCodecsXmlParser: disabling c2.android.mpeg2.decoder
+12-26 06:04:45.435   473   500 D MediaCodecsXmlParser: disabling c2.android.av1.encoder
+12-26 06:04:45.436   473   500 I MediaCodecsXmlParser: codec c2.android.av1.encoder enabled, device sdk 35 >= required 34
+12-26 06:04:45.436   473   500 I MediaCodecsXmlParser: Did not find media_codecs_performance.xml in search path
+12-26 06:04:45.436   473   500 I MediaCodecsXmlParser: Did not find media_codecs_c2.xml in search path
+12-26 06:04:45.436   473   500 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs_performance_c2.xml...
+12-26 06:04:45.436   473   500 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs.xml...
+12-26 06:04:45.436   473   500 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 85 of /vendor/etc/media_codecs.xml
+12-26 06:04:45.436   473   500 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 88 of /vendor/etc/media_codecs.xml
+12-26 06:04:45.436   473   500 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 91 of /vendor/etc/media_codecs.xml
+12-26 06:04:45.436   473   500 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 95 of /vendor/etc/media_codecs.xml
+12-26 06:04:45.436   473   500 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 98 of /vendor/etc/media_codecs.xml
+12-26 06:04:45.436   473   500 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 101 of /vendor/etc/media_codecs.xml
+12-26 06:04:45.436   473   500 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 104 of /vendor/etc/media_codecs.xml
+12-26 06:04:45.437   473   500 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs_google_tv.xml...
+12-26 06:04:45.437   473   500 D MediaCodecsXmlParser: unable to open media codecs configuration xml file: /vendor/etc/media_codecs_google_tv.xml
+12-26 06:04:45.437   473   500 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs_google_audio.xml...
+12-26 06:04:45.437   473   500 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs_google_telephony.xml...
+12-26 06:04:45.437   473   500 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs_google_video.xml...
+12-26 06:04:45.438   473   500 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs_performance.xml...
+12-26 06:04:45.438   473   500 I MediaCodecsXmlParser: Did not find media_codecs_shaping.xml in search path
+12-26 06:04:45.438   473   500 I MediaCodecsXmlParser: Did not find media_codecs_shaping.xml in search path
+12-26 06:04:45.439   353   381 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+12-26 06:04:45.439   353   381 E Codec2-FilterWrapper: plugin not OK: -19
+12-26 06:04:45.443   473   500 I Codec2InfoBuilder: adding type 'video/avc'
+12-26 06:04:45.444   353   381 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_hevcdec.so
+12-26 06:04:45.445   473   500 I Codec2InfoBuilder: adding type 'video/hevc'
+12-26 06:04:45.449   353   353 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_vp8dec.so
+12-26 06:04:45.450   473   500 I Codec2InfoBuilder: adding type 'video/x-vnd.on2.vp8'
+12-26 06:04:45.451   353   353 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_vp9dec.so
+12-26 06:04:45.451   473   500 I Codec2InfoBuilder: adding type 'video/x-vnd.on2.vp9'
+12-26 06:04:45.454   473   500 I Codec2InfoBuilder: adding type 'audio/mp4a-latm'
+12-26 06:04:45.458   473   500 I Codec2InfoBuilder: adding type 'audio/mp4a-latm'
+12-26 06:04:45.458   473   500 I Codec2InfoBuilder: adding type 'audio/3gpp'
+12-26 06:04:45.459   473   500 I Codec2InfoBuilder: adding type 'audio/3gpp'
+12-26 06:04:45.459   473   500 I Codec2InfoBuilder: adding type 'audio/amr-wb'
+12-26 06:04:45.459   473   500 I Codec2InfoBuilder: adding type 'audio/amr-wb'
+12-26 06:04:45.460   473   500 I Codec2InfoBuilder: adding type 'video/av01'
+12-26 06:04:45.462   473   500 I Codec2InfoBuilder: adding type 'video/av01'
+12-26 06:04:45.463   473   500 I Codec2InfoBuilder: adding type 'video/avc'
+12-26 06:04:45.466   473   500 I Codec2InfoBuilder: adding type 'video/avc'
+12-26 06:04:45.468   473   500 I Codec2InfoBuilder: adding type 'audio/flac'
+12-26 06:04:45.469   473   500 I Codec2InfoBuilder: adding type 'audio/flac'
+12-26 06:04:45.469   473   500 I Codec2InfoBuilder: adding type 'audio/g711-alaw'
+12-26 06:04:45.470   473   500 I Codec2InfoBuilder: adding type 'audio/g711-mlaw'
+12-26 06:04:45.470   473   500 D Codec2InfoBuilder: codec entry for 'c2.android.gsm.decoder' is disabled
+12-26 06:04:45.470   473   500 I Codec2InfoBuilder: adding type 'video/3gpp'
+12-26 06:04:45.472   473   500 I Codec2InfoBuilder: adding type 'video/3gpp'
+12-26 06:04:45.473   473   500 I Codec2InfoBuilder: adding type 'video/hevc'
+12-26 06:04:45.474   473   500 I Codec2InfoBuilder: adding type 'video/hevc'
+12-26 06:04:45.475   473   500 I Codec2InfoBuilder: adding type 'audio/mpeg'
+12-26 06:04:45.475   473   500 D Codec2InfoBuilder: codec entry for 'c2.android.mpeg2.decoder' is disabled
+12-26 06:04:45.476   473   500 I Codec2InfoBuilder: adding type 'video/mp4v-es'
+12-26 06:04:45.477   473   500 I Codec2InfoBuilder: adding type 'video/mp4v-es'
+12-26 06:04:45.477   473   500 I Codec2InfoBuilder: adding type 'audio/opus'
+12-26 06:04:45.478   473   500 I Codec2InfoBuilder: adding type 'audio/opus'
+12-26 06:04:45.478   473   500 I Codec2InfoBuilder: adding type 'audio/raw'
+12-26 06:04:45.478   473   500 I Codec2InfoBuilder: adding type 'audio/vorbis'
+12-26 06:04:45.479   473   500 I Codec2InfoBuilder: adding type 'video/x-vnd.on2.vp8'
+12-26 06:04:45.479   473   500 I Codec2InfoBuilder: adding type 'video/x-vnd.on2.vp8'
+12-26 06:04:45.480   473   500 I Codec2InfoBuilder: adding type 'video/x-vnd.on2.vp9'
+12-26 06:04:45.481   473   500 I Codec2InfoBuilder: adding type 'video/x-vnd.on2.vp9'
+12-26 06:04:45.481   522   827 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 06:04:45.484   522   853 I Codec2Client: Available Codec2 services: "default" "software"
+12-26 06:04:45.489   522   853 D MediaCodec: flushMediametrics
+12-26 06:04:45.489   522   853 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 06:04:45.494   522   853 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 06:04:45.494   522   853 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 06:04:45.511   522   827 D MediaCodec: flushMediametrics
+12-26 06:04:45.518   522   827 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 06:04:45.525   522   893 D MediaCodec: flushMediametrics
+12-26 06:04:45.526   522   893 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 06:04:45.526   522   893 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 06:04:45.526   522   893 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 06:04:45.550   522   827 D MediaCodec: flushMediametrics
+12-26 06:04:45.553   522   827 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 06:04:45.563   522   905 D MediaCodec: flushMediametrics
+12-26 06:04:45.563   522   905 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 06:04:45.564   522   905 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 06:04:45.565   522   905 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 06:04:45.581   522   827 D MediaCodec: flushMediametrics
+12-26 06:04:45.584   522   827 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 06:04:45.587   522   911 D MediaCodec: flushMediametrics
+12-26 06:04:45.587   522   911 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 06:04:45.588   522   911 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 06:04:45.588   522   911 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 06:04:45.595   522   827 D MediaCodec: flushMediametrics
+12-26 06:04:45.597   522   827 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 06:04:45.603   522   914 D MediaCodec: flushMediametrics
+12-26 06:04:45.603   522   914 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 06:04:45.604   522   914 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 06:04:45.604   522   914 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 06:04:45.623   522   914 D CCodecBufferChannel: [c2.android.vorbis.decoder#183] MediaCodec discarded an unknown buffer
+12-26 06:04:45.623   522   914 D CCodecBufferChannel: [c2.android.vorbis.decoder#183] MediaCodec discarded an unknown buffer
+12-26 06:04:45.627   522   827 D MediaCodec: flushMediametrics
+12-26 06:04:45.630   522   827 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 06:04:45.640   522   930 D MediaCodec: flushMediametrics
+12-26 06:04:45.640   522   930 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 06:04:45.676   522   930 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 06:04:45.676   522   930 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 06:04:45.734   522   827 D MediaCodec: flushMediametrics
+12-26 06:04:45.846   522   935 I ActivityManager: Process WebViewLoader-x86_64 (pid 948) has died: psvc PER 
+12-26 06:04:46.782   825  1213 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 06:04:46.799   825  1221 I Codec2Client: Available Codec2 services: "default" "software"
+12-26 06:04:46.807   825  1221 D MediaCodec: flushMediametrics
+12-26 06:04:46.807   825  1221 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 06:04:46.815   825  1221 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 06:04:46.815   825  1221 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 06:04:46.832   825  1221 D CCodecBufferChannel: [c2.android.vorbis.decoder#45] MediaCodec discarded an unknown buffer
+12-26 06:04:46.840   825  1213 D MediaCodec: flushMediametrics
+12-26 06:04:46.862   825  1213 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 06:04:46.878   825  1291 D MediaCodec: flushMediametrics
+12-26 06:04:46.878   825  1291 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 06:04:46.889   825  1291 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 06:04:46.889   825  1291 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 06:04:46.899   825  1291 D CCodecBufferChannel: [c2.android.vorbis.decoder#869] MediaCodec discarded an unknown buffer
+12-26 06:04:46.899   825  1291 D CCodecBufferChannel: [c2.android.vorbis.decoder#869] MediaCodec discarded an unknown buffer
+12-26 06:04:46.899   825  1291 D CCodecBufferChannel: [c2.android.vorbis.decoder#869] MediaCodec discarded an unknown buffer
+12-26 06:04:46.918   825  1213 D MediaCodec: flushMediametrics
+12-26 06:04:46.923   825  1213 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 06:04:46.938   825  1305 D MediaCodec: flushMediametrics
+12-26 06:04:46.950   825  1305 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 06:04:46.954   825  1305 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 06:04:46.954   825  1305 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 06:04:46.961   825  1305 D CCodecBufferChannel: [c2.android.vorbis.decoder#512] MediaCodec discarded an unknown buffer
+12-26 06:04:46.961   825  1305 D CCodecBufferChannel: [c2.android.vorbis.decoder#512] MediaCodec discarded an unknown buffer
+12-26 06:04:46.961   825  1305 D CCodecBufferChannel: [c2.android.vorbis.decoder#512] MediaCodec discarded an unknown buffer
+12-26 06:04:46.963   825  1213 D MediaCodec: flushMediametrics
+12-26 06:04:50.518  1585  1585 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 06:04:50.518  1585  1585 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 06:04:50.647  1585  2059 D CCodec  : allocate(c2.goldfish.hevc.decoder)
+12-26 06:04:50.674  1585  2059 I Codec2Client: Available Codec2 services: "default" "software"
+12-26 06:04:50.734   353   864 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_hevcdec.so
+12-26 06:04:50.735  1585  2059 I CCodec  : Created component [c2.goldfish.hevc.decoder]
+12-26 06:04:50.737  1585  2058 D MediaCodec: flushMediametrics
+12-26 06:04:50.739  1585  2059 D CCodec  : [c2.goldfish.hevc.decoder] buffers are bound to CCodec for this session
+12-26 06:04:50.744  1585  2059 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 06:04:50.764  1585  2058 D MediaCodec: flushMediametrics
+12-26 06:04:50.765  1585  2058 D MediaCodec: flushMediametrics
+12-26 06:04:50.765  1585  2058 W MediaCodec: no metrics handle found
+12-26 06:04:52.356  1593  2342 W chromium: [1226/060452.356811:WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+12-26 06:04:53.122   522   551 I ActivityManager: Start proc 2468:com.android.chrome/u0a149 for service {com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService}
+12-26 06:04:55.825   522   551 I ActivityManager: Start proc 2841:com.google.android.webview:webview_service/u0a137 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-26 06:04:57.733  2841  2841 W JobService: onNetworkChanged() not implemented in org.chromium.android_webview.services.AwVariationsSeedFetcher. Must override in a subclass.
+12-26 06:04:58.634   522   551 I ActivityManager: Start proc 3229:com.android.chrome/u0a149 for service {com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService}
+12-26 06:05:03.052   825   861 V WindowManagerShell: Transition requested: android.os.BinderProxy@c16b062 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.VIEW dat=http://127.0.0.1:5290/... flg=0x10000000 cmp=com.android.chrome/com.google.android.apps.chrome.Main } baseActivity=ComponentInfo{com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity} topActivity=ComponentInfo{com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity} origActivity=ComponentInfo{com.android.chrome/com.google.android.apps.chrome.Main} realActivity=ComponentInfo{com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity} numActivities=1 lastActiveTime=40308 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@d3325f3} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{14962b0 com.google.android.apps.chrome.Main} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-26 06:05:03.301   522   540 V WindowManager: Sent Transition #7 createdAt=12-26 06:05:02.981 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.VIEW dat=http://127.0.0.1:5290/... flg=0x10000000 cmp=com.android.chrome/com.google.android.apps.chrome.Main } baseActivity=ComponentInfo{com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity} topActivity=ComponentInfo{com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity} origActivity=ComponentInfo{com.android.chrome/com.google.android.apps.chrome.Main} realActivity=ComponentInfo{com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity} numActivities=1 lastActiveTime=40308 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{817b095 Task{a0db2de #8 type=standard A=10149:com.android.chrome}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{221c5aa com.google.android.apps.chrome.Main} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-26 06:05:05.105  3869  3895 W .android.chrome: Long monitor contention with owner CrAsyncTask #1 (3892) at boolean sy0.g(java.lang.String)(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:62) waiters=0 in boolean sy0.g(java.lang.String) for 869ms
+12-26 06:05:05.657   522   551 I ActivityManager: Start proc 4105:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai0 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:0}
+12-26 06:05:06.116  3869  3869 I chromium: [INFO:policy_logger.cc(142)] :components/enterprise/browser/controller/chrome_browser_cloud_management_controller.cc(272) Deferring CBCM Controller Initialization until it is unblocked.
+12-26 06:05:06.132  3869  4147 E chromium: [ERROR:gpu_init.cc(165)] Vulkan not supported with in process gpu
+12-26 06:05:06.361  4105  4105 I cr_SplitCompatApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 isIsolated=true
+12-26 06:05:07.099  3869  4014 E PhenotypeFlagCommitter: 	at jj3.b(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:57)
+12-26 06:05:07.099  3869  4014 E PhenotypeFlagCommitter: 	at wd2.a(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:77)
+12-26 06:05:07.099  3869  4014 E PhenotypeFlagCommitter: 	at hd2.a(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:20)
+12-26 06:05:07.099  3869  4014 E PhenotypeFlagCommitter: 	at D80.<init>(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:11)
+12-26 06:05:07.099  3869  4014 E PhenotypeFlagCommitter: 	at l52.b(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:36)
+12-26 06:05:07.099  3869  4014 E PhenotypeFlagCommitter: 	at Ji.call(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:10)
+12-26 06:05:07.099  3869  4014 E PhenotypeFlagCommitter: 	at Ki.run(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:26)
+12-26 06:05:14.894   522   549 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-26 06:05:14.894   522   549 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-26 06:05:14.894   522   549 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-26 06:05:16.654  4315  4420 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-26 06:05:18.190  3869  3869 W chromium: [WARNING:controller_impl.cc(1188)] Background download complete, client: 6, completion type: 0, file size:265059
+12-26 06:05:18.217  3869  3869 W chromium: [WARNING:controller_impl.cc(1188)] Background download complete, client: 6, completion type: 0, file size:5398
+12-26 06:05:18.269   522   551 I ActivityManager: Start proc 4671:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0ai1 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:1}
+12-26 06:05:18.368   522   551 I ActivityManager: Start proc 4675:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2/u0ai2 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:2}
+12-26 06:05:18.372  3869  3869 W chromium: [WARNING:controller_impl.cc(1188)] Background download complete, client: 6, completion type: 0, file size:5225
+12-26 06:05:18.425  3869  3869 W chromium: [WARNING:controller_impl.cc(1188)] Background download complete, client: 6, completion type: 0, file size:5112
+12-26 06:05:18.442   522   551 I ActivityManager: Start proc 4688:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3/u0ai3 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:3}
+12-26 06:05:18.464  4671  4671 I cr_SplitCompatApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1 isIsolated=true
+12-26 06:05:18.478   522   551 I ActivityManager: Start proc 4701:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4/u0ai4 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:4}
+12-26 06:05:18.506  4688  4688 I cr_SplitCompatApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3 isIsolated=true
+12-26 06:05:18.522  4675  4675 I cr_SplitCompatApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2 isIsolated=true
+12-26 06:05:18.572  4701  4701 I cr_SplitCompatApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4 isIsolated=true
+12-26 06:05:18.626  4688  4719 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-26 06:05:18.631   522  1782 I ActivityManager: Killing 4688:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3/u0a149i-8997 (adj 0): isolated not needed
+12-26 06:05:18.643  3869  3869 W chromium: [WARNING:controller_impl.cc(1188)] Background download complete, client: 6, completion type: 0, file size:5154
+12-26 06:05:18.709  3869  3869 W chromium: [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=4688)
+12-26 06:05:18.712   522   551 I ActivityManager: Start proc 4741:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5/u0ai5 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:5}
+12-26 06:05:18.735  4671  4710 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-26 06:05:18.742   522   992 I ActivityManager: Killing 4671:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0a149i-8999 (adj 0): isolated not needed
+12-26 06:05:18.809  3869  3869 W chromium: [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=4671)
+12-26 06:05:18.835  4741  4741 I cr_SplitCompatApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5 isIsolated=true
+12-26 06:05:18.848  3869  3869 W chromium: [WARNING:controller_impl.cc(1188)] Background download complete, client: 6, completion type: 0, file size:45147
+12-26 06:05:19.008   522  3335 I ActivityManager: Killing 4701:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4/u0a149i-8996 (adj 0): isolated not needed
+12-26 06:05:19.028  4675  4721 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-26 06:05:19.041   522   992 I ActivityManager: Killing 4675:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2/u0a149i-8998 (adj 0): isolated not needed
+12-26 06:05:19.113   522   551 I ActivityManager: Start proc 4771:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:6/u0ai6 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:6}
+12-26 06:05:19.121  3869  3869 W chromium: [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=4701)
+12-26 06:05:19.133  3869  3869 W chromium: [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=4675)
+12-26 06:05:19.154  4741  4764 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-26 06:05:19.173   522   536 W ActivityManager: Exception when unbinding service com.android.chrome/org.chromium.content.app.SandboxedProcessService0:5
+12-26 06:05:19.175  3869  3869 W chromium: [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=4741)
+12-26 06:05:19.181   522   536 I ActivityManager: Killing 4741:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5/u0a149i-8995 (adj 905): isolated not needed
