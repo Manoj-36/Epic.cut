@@ -1,0 +1,92 @@
+[
+ {
+  "id": "29-cutout/closed",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it says that the phone closed it, and where",
+    "ok": true,
+    "detail": {
+     "toast": "Your browser closed Epic Cut at 39% of the cut-out. Nothing is lost.\nCarry on",
+     "list": "[{\"doing\":\"Cut out, at 46%\",\"when\":1798249003964}]"
+    }
+   },
+   {
+    "name": "the car stays and the ground goes, before and after the place where it stopped",
+    "ok": true,
+    "detail": [
+     [
+      0.03,
+      100,
+      74
+     ],
+     [
+      0.4,
+      100,
+      70
+     ],
+     [
+      0.7,
+      100,
+      72
+     ],
+     [
+      1,
+      100,
+      72
+     ],
+     [
+      1.45,
+      100,
+      69
+     ]
+    ]
+   },
+   {
+    "name": "the note is gone",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms to half of it": 17927,
+   "ms for the rest": 52766,
+   "red kept, else kept (% of the car)": [
+    [
+     0.03,
+     100,
+     74
+    ],
+    [
+     0.4,
+     100,
+     70
+    ],
+    [
+     0.7,
+     100,
+     72
+    ],
+    [
+     1,
+     100,
+     72
+    ],
+    [
+     1.45,
+     100,
+     69
+    ]
+   ]
+  },
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 91.383
+ }
+]
