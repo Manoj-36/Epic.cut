@@ -13,7 +13,7 @@ import { bringTool, toolHere } from './ready.ts';
 import { type Points, changed, markAt, near, noPoints } from './points.ts';
 import { begun as chipBegun, chipHere, noteTime, noteTrouble, said as chipSaid, twoBegun } from './chip.ts';
 import { NEWER, askNewer } from '../newer.ts';
-import { ask, onChip, clipNow, fileTime, footage, idle, notePace, paces, put, quit, startOver, trackState } from './track.ts';
+import { again as onceMore, ask, onChip, clipNow, fileTime, footage, idle, notePace, paces, put, quit, trackState } from './track.ts';
 
 export type Tool = 'keep' | 'drop' | 'frame';
 interface S {
@@ -123,7 +123,7 @@ export const look = async (again = false): Promise<void> => {
   } catch (e) {
     const why = (e as Error).message; if (s.id !== id || why === 'cancelled') return; console.warn('look', e); shown = null; if (again || why === NEWER) noteTrouble(why);
     // Once more from the start, and in the plainest way, before anybody is told.
-    if (!again && why !== NEWER) { retry = true; startOver(true); return; }
+    if (!again && why !== NEWER) { retry = true; await onceMore(why); return; }
     const old = why === NEWER || (await askNewer()); if (s.id === id) say({ wrong: old ? 'old' : 'failed', seen: null });
   } finally { if (s.id === id) say({ busy: false, fetch: null }); if (retry) void look(true); }
 };
@@ -169,7 +169,7 @@ export const cutThrough = async (c: Clip, marks: Taps[], from?: number, back?: H
   try {
     let r = await quick(); fast = !!r; if (!r && !stopped) { const over = twoBegun(); try { r = await go(use); } catch (e) {
       // Once more in the plainest way, from where it was.
-      const why = (e as Error).message; if (stopped || why === 'cancelled' || why === NEWER || /^(This (video|picture)|There is n|"|busy)/.test(why)) throw e; noteTrouble(why); startOver(true); back = sofar ?? back; r = await go(use);
+      const why = (e as Error).message; if (stopped || why === 'cancelled' || why === NEWER || /^(This (video|picture)|There is n|"|busy)/.test(why)) throw e; noteTrouble(why); await onceMore(why); if (stopped) return null; back = sofar ?? back; r = await go(use);
     } finally { over(); } }
     if (!r || r.type !== 'cut' || stopped) return null; notePace('cut', r.ms); if (!isStill(c) && !back && !old) noteTime({ when: Date.now(), clip: c.span, took: (performance.now() - start) / 1000, fast: fast || r.ran.on === 'webgpu' });
     const x = await addExtra('matte', new File([r.matte], `Cut-out of ${a.name}`)); if (!x) return null;

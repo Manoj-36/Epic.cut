@@ -299,6 +299,7 @@ const track = async (m: Extract<ToTrack, { type: 'track' }>): Promise<{ found: F
 interface Knife { size: CutSize; k: Cutout; ran: Ran; id: string; chip: Chip | null; make: () => Promise<Cutout> }
 type Files = { path: string; size: number; sha256: string }[];
 const shelfOf = () => new Shelf(base, 'epic-cutout-2', 'models/cutout');
+const NONE = /no available backend/; // the engine itself found no memory: nothing else will work in this worker
 const NOT_HERE = 'no-chip'; // the page then starts again without it
 /** Said by the page: a phone or tablet that closes pages at a fixed amount of memory. There the graphics chip is left alone: trying
  *  it means two engines and all models twice in memory at the same moment, which is where an iPhone closed the page. */
@@ -317,8 +318,8 @@ const cutter = (size: Exclude<CutSize, 0>, id: number) => {
     let chip = gpu ? await noted(key) : 'wasm', k: Cutout | null = null;
     if (chip === 'webgpu') try { k = await make(); } catch { chip = 'wasm'; void note(key, 'wasm'); }
     if (!k) { await get([named('encoder.onnx'), ...list.sizes[size]]); const open = async (kind?: typeof shared) => Cutout.create(await engine(), read('encoder.onnx'), { executionProviders: ['wasm'] }, 4, kind && (async (load, n) => kind({ program: program(), eyes: await load('encoder.onnx'), mind: await load('memory-attention.onnx'), keep: await load('memory-encoder.onnx'), size: n })));
-      if (two) try { k = await open(shared); } catch (e) { two = false; console.info('cut-out: one part alone does the work:', String(e).slice(0, 160)); }
-      if (!plain) try { k ??= await open(one); } catch (e) { console.info('cut-out: the general program does the work:', String(e).slice(0, 160)); } k ??= await open(); } // four earlier pictures in mind instead of seven: a processor spends most of its time on them
+      if (two) try { k = await open(shared); } catch (e) { if (NONE.test(String(e))) throw e; two = false; console.info('cut-out: one part alone does the work:', String(e).slice(0, 160)); }
+      if (!plain) try { k ??= await open(one); } catch (e) { if (NONE.test(String(e))) throw e; console.info('cut-out: the general program does the work:', String(e).slice(0, 160)); } k ??= await open(); } // four earlier pictures in mind instead of seven: a processor spends most of its time on them
     return { size, k, ran: { model: 'EdgeTAM', size, on: chip ?? 'wasm' }, id: key, chip, make };
   })();
   t.catch(() => { knife = null; }); knife = { size, t }; work = null; return t;

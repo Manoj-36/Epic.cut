@@ -60,6 +60,9 @@ globalThis.addEventListener?.('pagehide', () => { clearTimeout(bye); w?.terminat
 let alone = false, gentle = false;
 /** A start that failed is tried once more with nothing but the plainest way of working. */
 export const startOver = (plain: boolean) => { gentle = plain; quit(); };
+let short = -1e9;
+/** After a failure. No memory right after the page was opened again is mostly the last page's, which comes back within a moment: then once more the usual way, or everything would stay slow until the page is closed. */
+export const again = async (why: string) => { const wait = /out of memory/i.test(why) && !gentle && performance.now() - short > 60000; startOver(!wait); if (wait) { short = performance.now(); await new Promise((r) => setTimeout(r, 1500)); } };
 /** One worker for the graphics chip or one for everything else, never both: the memory of an engine only comes back when its worker ends. */
 export const onChip = (v: boolean) => { if (alone === v) return; alone = v; quit(); };
 const wake = () => {
