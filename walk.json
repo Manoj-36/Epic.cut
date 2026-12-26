@@ -1,0 +1,295 @@
+[
+ {
+  "id": "99-phone/what",
+  "device": "iphone-2-13-mini-a",
+  "checks": [],
+  "measures": {
+   "phone": {
+    "w": 375,
+    "h": 628,
+    "dpr": 3,
+    "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1",
+    "hc": 4,
+    "mem": 0,
+    "touch": true,
+    "cpu": 1,
+    "cores": 0,
+    "phone": true
+   },
+   "boot ms": 2593,
+   "can": {
+    "VideoDecoder": true,
+    "VideoEncoder": true,
+    "AudioDecoder": false,
+    "AudioEncoder": false,
+    "ImageDecoder": false,
+    "OffscreenCanvas": true,
+    "showSaveFilePicker": false,
+    "SharedArrayBuffer": false,
+    "Translator": false,
+    "secure": true,
+    "webgpu": false,
+    "h264 in": true,
+    "h264 out": true,
+    "hevc in": true,
+    "hevc out": true,
+    "vp9 in": true,
+    "vp9 out": true,
+    "av1 in": false,
+    "av1 out": false,
+    "writable": false,
+    "quotaMB": 1049
+   }
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 17.235
+ },
+ {
+  "id": "99-phone/walk",
+  "device": "iphone-2-13-mini-a",
+  "checks": [
+   {
+    "name": "the first screen is not wider than the phone",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "the preview shows the video",
+    "ok": true,
+    "detail": 9994
+   },
+   {
+    "name": "the picture shows",
+    "ok": true,
+    "detail": {
+     "mean": 40.84056423611517,
+     "sd": 67.77390244762395,
+     "cell": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      121,
+      116,
+      0,
+      120,
+      124,
+      122,
+      116,
+      133,
+      236,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "Play plays",
+    "ok": true,
+    "detail": [
+     true,
+     9.485916666666668
+    ]
+   }
+  ],
+  "measures": {
+   "ms to the editor with two videos": 12373,
+   "ms until the preview shows after adding": 9994,
+   "canvases": [
+    [
+     "view",
+     365,
+     205,
+     730,
+     411
+    ],
+    [
+     "",
+     735,
+     154,
+     1470,
+     308
+    ],
+    [
+     "tl-side",
+     52,
+     154,
+     104,
+     308
+    ]
+   ],
+   "ms until 0.4 s has played": 7609
+  },
+  "state": "FAIL",
+  "why": "no button named /^pause/i on this screen yet",
+  "console": [],
+  "seconds": 56.8
+ },
+ {
+  "id": "99-phone/closeAndOpen",
+  "device": "iphone-2-13-mini-a",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited too long for the sign that it is saved: [[],null,[]]",
+  "console": [],
+  "seconds": 45.092
+ },
+ {
+  "id": "99-phone/points",
+  "device": "iphone-2-13-mini-a",
+  "checks": [
+   {
+    "name": "the first outline works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the picture keeps clear of the back arrow and Export at the start",
+    "ok": true,
+    "detail": {
+     "stage": {
+      "x": 0,
+      "y": 52,
+      "r": 375,
+      "b": 392
+     },
+     "back": {
+      "x": 4,
+      "y": 4,
+      "r": 48,
+      "b": 48
+     },
+     "go": {
+      "x": 318,
+      "y": 7,
+      "r": 372,
+      "b": 45
+     },
+     "hint": {
+      "x": 16,
+      "y": 610,
+      "r": 359,
+      "b": 628
+     },
+     "h": 628,
+     "w": 375
+    }
+   },
+   {
+    "name": "the hint is whole",
+    "ok": true,
+    "detail": {
+     "x": 16,
+     "y": 610,
+     "r": 359,
+     "b": 628
+    }
+   },
+   {
+    "name": "a tap sets a point",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "two fingers make it larger",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the picture keeps clear of the back arrow and Export while zoomed",
+    "ok": true,
+    "detail": {
+     "stage": {
+      "x": 0,
+      "y": 52,
+      "r": 375,
+      "b": 392
+     },
+     "back": {
+      "x": 4,
+      "y": 4,
+      "r": 48,
+      "b": 48
+     },
+     "go": {
+      "x": 318,
+      "y": 7,
+      "r": 372,
+      "b": 45
+     },
+     "hint": {
+      "x": 16,
+      "y": 610,
+      "r": 359,
+      "b": 628
+     },
+     "h": 628,
+     "w": 375
+    }
+   },
+   {
+    "name": "zooming leaves no point",
+    "ok": true,
+    "detail": 1
+   },
+   {
+    "name": "what is kept still stands out when zoomed: the whole car, not a part",
+    "ok": true,
+    "detail": [
+     13069,
+     221,
+     136,
+     15
+    ]
+   },
+   {
+    "name": "another project starts without points",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "dark and light points of the zoomed picture, red kept, red not kept": [
+    13069,
+    221,
+    136,
+    15
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 53.433
+ },
+ {
+  "id": "99-phone/updated",
+  "device": "iphone-2-13-mini-a",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited too long for the sign that it is saved: [[],null,[]]",
+  "console": [],
+  "seconds": 34.772
+ }
+]
