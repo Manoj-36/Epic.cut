@@ -1,0 +1,166 @@
+[
+ {
+  "id": "99-phone/what",
+  "device": "iphone-5-17-pro-max-i",
+  "checks": [],
+  "measures": {
+   "phone": {
+    "w": 440,
+    "h": 796,
+    "dpr": 3,
+    "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1",
+    "hc": 4,
+    "mem": 0,
+    "touch": true,
+    "cpu": 1,
+    "cores": 0,
+    "phone": true
+   },
+   "boot ms": 6021,
+   "can": {
+    "VideoDecoder": true,
+    "VideoEncoder": true,
+    "AudioDecoder": true,
+    "AudioEncoder": true,
+    "ImageDecoder": false,
+    "OffscreenCanvas": true,
+    "showSaveFilePicker": false,
+    "SharedArrayBuffer": false,
+    "Translator": false,
+    "secure": true,
+    "webgpu": false,
+    "h264 in": true,
+    "h264 out": true,
+    "hevc in": true,
+    "hevc out": true,
+    "vp9 in": true,
+    "vp9 out": true,
+    "av1 in": false,
+    "av1 out": false,
+    "writable": true,
+    "quotaMB": 41232
+   }
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 40.335
+ },
+ {
+  "id": "99-phone/closeAndOpen",
+  "device": "iphone-5-17-pro-max-i",
+  "checks": [
+   {
+    "name": "the preview shows after a reload",
+    "ok": true,
+    "detail": 23980
+   },
+   {
+    "name": "everything is there after a reload",
+    "ok": true,
+    "detail": {
+     "id": "pmy3xvnma4w0ql",
+     "have": [
+      true,
+      true,
+      true
+     ],
+     "gone": false
+    }
+   },
+   {
+    "name": "the preview shows after closing the browser and opening it again",
+    "ok": true,
+    "detail": 4943
+   },
+   {
+    "name": "everything is there after closing the browser and opening it again",
+    "ok": true,
+    "detail": {
+     "id": "pmy3xvnma4w0ql",
+     "have": [
+      true,
+      true,
+      true
+     ],
+     "gone": false
+    }
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms until the preview shows after a reload": 23980,
+   "ms until every file is back after a reload": 8,
+   "remembered before closing": {
+    "open": "pmy3xvnma4w0ql",
+    "opening": null
+   },
+   "remembered after closing": {
+    "open": "pmy3xvnma4w0ql",
+    "opening": null
+   },
+   "first thing after opening again": [
+    "editor",
+    []
+   ],
+   "ms until the preview shows after closing the browser and opening it again": 4943,
+   "ms until every file is back after closing the browser and opening it again": 8
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 79.682
+ },
+ {
+  "id": "99-phone/updated",
+  "device": "iphone-5-17-pro-max-i",
+  "checks": [
+   {
+    "name": "never \"could not be worked out\"",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Open again brings the project back",
+    "ok": true,
+    "detail": {
+     "id": "pmy3xx467044cz",
+     "clips": 1,
+     "gone": false
+    }
+   }
+  ],
+  "measures": {
+   "copies let go": [
+    1,
+    [
+     "epic-lists",
+     "epic-cutout-2",
+     "epic-cutout-chip",
+     "epic-cut-5b101df8e4c2",
+     "epic-files",
+     "epic-speech-1"
+    ]
+   ],
+   "after the reload": {
+    "view": "editor",
+    "clips": 1,
+    "name": "Untitled",
+    "rows": [],
+    "toasts": []
+   },
+   "it says so, or goes on all the same": [
+    "says so",
+    769
+   ]
+  },
+  "state": "pass",
+  "console": [
+   "worker start-worker-scdb9wB3.js: could not start",
+   "warn: look Epic Cut was updated while it was open. Open it again to go on. @http://127.0.0.1:5290/assets/index-DZQ5RtgT.js:17:136615"
+  ],
+  "seconds": 22.374
+ }
+]
