@@ -1,0 +1,119 @@
+[
+ {
+  "id": "99-phone/closeAndOpen",
+  "device": "android-1-small-low-end-u",
+  "checks": [
+   {
+    "name": "the preview shows after a reload",
+    "ok": true,
+    "detail": 5809
+   },
+   {
+    "name": "everything is there after a reload",
+    "ok": true,
+    "detail": {
+     "id": "pmy4h5d5y4rmby",
+     "have": [
+      true,
+      true,
+      true
+     ],
+     "gone": false
+    }
+   },
+   {
+    "name": "the preview shows after closing the browser and opening it again",
+    "ok": true,
+    "detail": 4367
+   },
+   {
+    "name": "everything is there after closing the browser and opening it again",
+    "ok": true,
+    "detail": {
+     "id": "pmy4h5d5y4rmby",
+     "have": [
+      true,
+      true,
+      true
+     ],
+     "gone": false
+    }
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms until the preview shows after a reload": 5809,
+   "ms until every file is back after a reload": 112,
+   "remembered before closing": {
+    "open": "pmy4h5d5y4rmby",
+    "opening": null
+   },
+   "remembered after closing": {
+    "open": "pmy4h5d5y4rmby",
+    "opening": null
+   },
+   "first thing after opening again": [
+    "editor",
+    []
+   ],
+   "ms until the preview shows after closing the browser and opening it again": 4367,
+   "ms until every file is back after closing the browser and opening it again": 8
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 53.733
+ },
+ {
+  "id": "99-phone/updated",
+  "device": "android-1-small-low-end-u",
+  "checks": [
+   {
+    "name": "never \"could not be worked out\"",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Open again brings the project back",
+    "ok": true,
+    "detail": {
+     "id": "pmy4h6cs40afjb",
+     "clips": 1,
+     "gone": false
+    }
+   }
+  ],
+  "measures": {
+   "copies let go": [
+    1,
+    [
+     "epic-cut-c7b41a7f5984",
+     "epic-cutout-2",
+     "epic-cutout-chip",
+     "epic-speech-1",
+     "epic-lists"
+    ]
+   ],
+   "after the reload": {
+    "view": "editor",
+    "clips": 1,
+    "name": "Untitled",
+    "rows": [],
+    "toasts": []
+   },
+   "it says so, or goes on all the same": [
+    "says so",
+    493
+   ]
+  },
+  "state": "pass",
+  "console": [
+   "worker start-b44b04f4.js#worker-DY_7RhNr.js: could not start",
+   "warn: look Epic Cut was updated while it was open. Open it again to go on. Error: Epic Cut was updated while it was open. Open it again to go on.\n    at http://127.0.0.1:5290/assets/index-9aoMkxlW.js:17:137292"
+  ],
+  "seconds": 22.148
+ }
+]

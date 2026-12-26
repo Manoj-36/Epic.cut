@@ -1,0 +1,4 @@
+11.7 eval 2858 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+46.0 again 7400 ms slow ""
+72.3 eval 1850 ms slow "(() => epic.player.ready.then(() => 0))(...[])"
+76.2 eval 2381 ms slow "(async () => { for (const x of (await navigator.serviceWorker?.getRegistrations?.()) ?? []) await x.unregister(); for (const x of await caches.keys()
