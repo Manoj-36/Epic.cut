@@ -1,0 +1,98 @@
+pass 00-smoke/starts (high, 1.2s)
+     {"bootMs":457,"worker":{"decoders":1,"maxDecoders":2,"frames":6,"maxFrames":6,"decodeErrors":0,"heldMB":0,"glErrors":[],"lost":false}}
+pass 01-device/profile (high, 0.6s)
+     {"pageBurnMs":35,"workerBurnMs":35,"touch":{"touch":0,"w":1366,"h":860}}
+pass 05-keep/reload (high, 2.8s)
+     device: {"tier":"low","draw":24.9,"decode":0}
+pass 05-keep/quickChange (high, 5.7s)
+     device: {"tier":"low","draw":24.5,"decode":0}
+pass 05-keep/nothingIsSwept (high, 10.0s)
+     device: {"tier":"low","draw":24.5,"decode":0}
+pass 05-keep/chooseAgain (high, 12.0s)
+     device: {"tier":"low","draw":24.5,"decode":0}
+pass 05-keep/oneOfTwo (high, 7.2s)
+     device: {"tier":"low","draw":24.2,"decode":0}
+skip 05-keep/secondCopy (high, 0.5s) phones by Apple only
+pass 05-keep/listsComeBack (high, 6.0s)
+     device: {"tier":"low","draw":24.6,"decode":0}
+pass 05-keep/pictures (high, 17.1s)
+     device: {"tier":"low","draw":24.6,"decode":0}
+pass 05-keep/fromBefore (high, 14.8s)
+     device: {"tier":"low","draw":25.9,"decode":0}
+pass 08-updated/withItsOwnCopy (high, 5.8s)
+     {"the first use of Cut out":"works"}
+     device: {"tier":"low","draw":24.6,"decode":0}
+pass 08-updated/withoutACopy (high, 11.7s)
+     device: {"tier":"low","draw":24.5,"decode":0}
+pass 08-updated/exporting (high, 6.6s)
+     {"what happened":"The export stopped."}
+     device: {"tier":"low","draw":24.7,"decode":0}
+pass 09-canvas/intoAFrame (high, 0.5s)
+     {"ways":{"webgl canvas":"255,0,0,255","webgl canvas, flushed":"255,0,0,255","flat canvas":"255,0,0,255","webgl canvas, handed over as a picture":"255,0,0,255","webgl canvas drawn on a flat one":"255,0,0,255","read back":"255,0,0,255","webgl canvas, made a picture":"255,0,0,255","can":{"avc1.640028":true,"avc1.42001f":true,"hvc1.1.6.L93.B0":false,"vp09.00.31.08":true},"chip":"ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11)"}}
+pass 09-canvas/smallCopies (high, 1.0s)
+     {"spread of the small copy":{"a canvas, low":36.7,"a canvas, medium":8.3,"a canvas, high":8.3,"a canvas, low, read often":36.7,"a canvas, medium, read often":8.3,"a canvas, high, read often":8.3,"a picture, low":36.7,"a picture, medium":8.3,"a picture, high":8.3,"a picture, low, read often":36.7,"a picture, medium, read often":8.3,"a picture, high, read often":8.3,"a drawn video picture, low":13.4,"a drawn video picture, medium":13.4,"a drawn video picture, high":13.4,"a drawn video picture, low, read often":13.4,"a drawn video picture, medium, read often":13.4,"a drawn video picture, high, read often":13.4,"a video picture, low":13.4,"a video picture, medium":13.4,"a video picture, high":13.4,"a video picture, low, read often":13.4,"a video picture, medium, read often":13.4,"a video picture, high, read often":13.4},"takes ordinary memory for that":"not told by the built page"}
+     device: {"tier":"low","draw":24.5,"decode":0}
+pass 10-import/everyKind (high, 3.8s)
+     {"importMs":{"hd.mp4":50,"code.mp4":109,"rot.mp4":31,"mute.mp4":27,"clip.mov":28,"clip.mkv":34,"vp9.webm":34,"fps1.mp4":29,"fps120.mp4":28,"vfr.mp4":38,"odd.mp4":36,"tiny.mp4":30,"one.mp4":27,"offset.mp4":31,"surround.mp4":27,"longgop.mp4":42,"pic.jpg":73,"alpha.png":55,"pic.webp":28,"anim.gif":41,"big.jpg":98,"tone.mp3":51,"tone.m4a":48,"beat.wav":37}}
+     device: {"tier":"low","draw":24.9,"decode":181}
+pass 10-import/hevcOrClearWords (high, 0.5s)
+pass 10-import/brokenFiles (high, 0.5s)
+     {"cut.mp4":12,"noise.mp4":7,"empty.mp4":3,"renamed.mp4":3,"bad.jpg":2}
+pass 10-import/noType (high, 0.5s)
+pass 10-import/damagedMiddle (high, 0.9s)
+     {"at,ms,spread":[[1,33,50],[4.9,84,50],[5.2,20,50],[6.5,41,50],[9,42,51]]}
+pass 10-import/manyPhotos (high, 2.4s)
+     {"photos":12,"heldMB":187}
+     device: {"tier":"low","draw":24.7,"decode":0}
+pass 12-sharp/wires (high, 2.4s)
+     {"unevenness":{"paused":0.012,"playing":0.012}}
+     device: {"tier":"low","draw":24.7,"decode":0}
+pass 20-edit/splitDeleteUndo (high, 0.7s)
+pass 20-edit/moveDuplicateReorder (high, 0.6s)
+pass 20-edit/trims (high, 0.6s)
+pass 20-edit/failedSplitKeepsHistory (high, 0.6s)
+pass 20-edit/importSurvivesRedo (high, 0.6s)
+pass 20-edit/undoStepsPerGesture (high, 0.6s)
+pass 20-edit/playheadAfterShorter (high, 0.6s)
+pass 20-edit/deleteFileInUse (high, 2.2s)
+pass 20-edit/emptyProject (high, 0.7s)
+pass 20-edit/editCostOnBigProject (high, 1.1s)
+     {"msPerEdit":{"median":0.2,"worst":1.2}}
+     device: {"tier":"low","draw":24.8,"decode":0}
+skip 96-reach/found (high, 0.4s) touch screens only
+skip 96-reach/inEditor (high, 0.5s) touch screens only
+skip 96-reach/sheets (high, 0.5s) touch screens only
+skip 96-reach/texts (high, 0.5s) touch screens only
+skip 96-reach/cutout (high, 0.5s) touch screens only
+skip 96-reach/exportDialog (high, 0.5s) touch screens only
+pass 97-walk/addedIsSeen (high, 5.2s)
+     device: {"tier":"low","draw":24.3,"decode":101}
+pass 97-walk/edgeUnderCutButton (high, 2.5s)
+     device: {"tier":"low","draw":24.5,"decode":219}
+skip 97-walk/sidewaysBar (high, 0.5s) phones only
+skip 97-walk/leavingClosesThePanel (high, 0.5s) phones only
+pass 97-walk/noRoomLeft (high, 1.2s)
+     device: {"tier":"low","draw":24.4,"decode":0}
+pass 98-edit/reel (high, 0.5s)
+pass 98-every/none (high, 0.5s)
+pass 98-every/noneMore (high, 0.5s)
+pass 98-every/video (high, 0.5s)
+pass 98-every/videoMore (high, 0.5s)
+pass 98-every/overlay (high, 0.5s)
+pass 98-every/overlayMore (high, 0.5s)
+pass 98-every/photo (high, 0.5s)
+pass 98-every/text (high, 0.5s)
+pass 98-every/sticker (high, 0.5s)
+pass 98-every/sound (high, 0.5s)
+skip 98-places/tools (high, 0.5s) phones only
+skip 98-places/cornersAreFree (high, 0.5s) phones only
+skip 98-places/handlesJoin (high, 0.5s) phones only
+skip 98-places/layers (high, 0.5s) phones only
+skip 98-places/split (high, 0.5s) phones only
+skip 98-places/restAndAdd (high, 0.5s) phones only
+pass 98-words/about (high, 2.8s)
+     device: {"tier":"low","draw":24.5,"decode":0}
+pass 98-words/tools (high, 6.9s)
+     device: {"tier":"low","draw":24.2,"decode":0}
+
+48 passed, 0 failed, 15 skipped on high
