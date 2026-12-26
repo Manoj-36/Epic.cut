@@ -1,0 +1,1500 @@
+12-26 08:10:36.296  3435  3627 W MediaCodec: no metrics handle found
+12-26 08:10:36.298  3435  6839 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-26 08:10:36.299   353   380 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+12-26 08:10:36.301  3435  6839 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-26 08:10:36.301  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 36:7B:47:1E:25:AC:46:B4:A6:6E:57:96:F6:CD:E6:49
+12-26 08:10:36.308  3435  6838 I MediaCodec: MediaCodec will operate in async mode
+12-26 08:10:36.309  3435  6838 D MediaCodec: flushMediametrics
+12-26 08:10:36.309  3435  6838 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517515
+12-26 08:10:36.309  3435  6839 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-26 08:10:36.310  3435  6839 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 08:10:36.312  3435  3627 D MediaCodec: keep callback message for reclaim
+12-26 08:10:36.313  3435  6839 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 08:10:36.313  3435  6839 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 08:10:36.313  3435  6839 W Codec2Client: query -- param skipped: index = 1610614798.
+12-26 08:10:36.313  3435  6839 W Codec2Client: query -- param skipped: index = 2684356609.
+12-26 08:10:36.314  3435  6839 D CCodecBufferChannel: [c2.goldfish.h264.decoder#358] Created input block pool with allocatorID 16 => poolID 54 - OK (0)
+12-26 08:10:36.314  3435  6839 D CCodecBufferChannel: [c2.goldfish.h264.decoder#358] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-26 08:10:36.314  3435  6839 I CCodecBufferChannel: [c2.goldfish.h264.decoder#358] Created output block pool with allocatorID 18 => poolID 54 - OK
+12-26 08:10:36.315  3435  6839 D CCodecBufferChannel: [c2.goldfish.h264.decoder#358] Configured output block pool ids 54 => OK
+12-26 08:10:36.315  3435  6839 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:10:36.315  3435  6839 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:10:36.315  3435  6839 D Codec2Client: setOutputSurface -- generation=3517515 consumer usage=0x900
+12-26 08:10:36.343  3435  6839 D Codec2Client: Surface configure completed
+12-26 08:10:36.345  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 36:7B:47:1E:25:AC:46:B4:A6:6E:57:96:F6:CD:E6:49
+12-26 08:10:36.354  3435  4706 D CCodecBufferChannel: [c2.goldfish.h264.decoder#358] Ignoring stale input buffer done callback: last flush index = 0, frameIndex = 0
+12-26 08:10:36.372  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 1A:09:A0:28:E9:2B:A6:E2:2D:8E:EA:93:CC:E6:70:75
+12-26 08:10:36.417  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 1A:09:A0:28:E9:2B:A6:E2:2D:8E:EA:93:CC:E6:70:75
+12-26 08:10:36.480  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. AA:87:06:5A:38:1B:33:9F:FC:02:6D:54:D1:9B:23:3B
+12-26 08:10:36.549  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. AA:87:06:5A:38:1B:33:9F:FC:02:6D:54:D1:9B:23:3B
+12-26 08:10:36.619  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 14:81:29:38:46:E0:F2:7C:F5:CB:0C:F3:22:1B:DF:73
+12-26 08:10:36.685  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 14:81:29:38:46:E0:F2:7C:F5:CB:0C:F3:22:1B:DF:73
+12-26 08:10:36.756  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 62:DE:CB:3A:3A:0D:71:40:83:68:A9:0E:A2:15:32:17
+12-26 08:10:36.773  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 62:DE:CB:3A:3A:0D:71:40:83:68:A9:0E:A2:15:32:17
+12-26 08:10:36.796  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. B6:DD:B7:B0:8F:54:83:63:6B:37:B0:71:2D:05:17:6B
+12-26 08:10:36.814  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. B6:DD:B7:B0:8F:54:83:63:6B:37:B0:71:2D:05:17:6B
+12-26 08:10:36.930  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. DE:91:F0:63:17:95:24:BC:F9:E8:C9:80:C5:58:D1:5D
+12-26 08:10:36.951  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. DE:91:F0:63:17:95:24:BC:F9:E8:C9:80:C5:58:D1:5D
+12-26 08:10:36.975  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. E8:60:E8:C2:84:55:B3:C3:8B:74:81:0D:C6:E6:CF:5D
+12-26 08:10:36.996  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. E8:60:E8:C2:84:55:B3:C3:8B:74:81:0D:C6:E6:CF:5D
+12-26 08:10:37.020  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 48:2B:8D:CB:87:A9:25:39:F1:F3:BC:74:9C:EA:67:6F
+12-26 08:10:37.039  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 48:2B:8D:CB:87:A9:25:39:F1:F3:BC:74:9C:EA:67:6F
+12-26 08:10:37.065  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. AE:40:A1:38:4F:E1:01:BC:9B:A5:D2:53:B7:FA:BA:93
+12-26 08:10:37.086  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. AE:40:A1:38:4F:E1:01:BC:9B:A5:D2:53:B7:FA:BA:93
+12-26 08:10:38.291  3435  3627 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-26 08:10:38.293  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:10:38.296  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:10:38.306  3435  6847 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-26 08:10:38.308  3435  6847 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-26 08:10:38.314  3435  6846 I MediaCodec: MediaCodec will operate in async mode
+12-26 08:10:38.314  3435  6846 D MediaCodec: flushMediametrics
+12-26 08:10:38.314  3435  6846 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517516
+12-26 08:10:38.314  3435  6847 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-26 08:10:38.315  3435  6847 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 08:10:38.318  3435  3627 D MediaCodec: keep callback message for reclaim
+12-26 08:10:38.318  3435  6847 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 08:10:38.318  3435  6847 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 08:10:38.318  3435  6847 W Codec2Client: query -- param skipped: index = 1610614798.
+12-26 08:10:38.318  3435  6847 W Codec2Client: query -- param skipped: index = 2684356609.
+12-26 08:10:38.319  3435  6847 D CCodecBufferChannel: [c2.goldfish.h264.decoder#814] Created input block pool with allocatorID 16 => poolID 55 - OK (0)
+12-26 08:10:38.319  3435  6847 D CCodecBufferChannel: [c2.goldfish.h264.decoder#814] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-26 08:10:38.319  3435  6847 I CCodecBufferChannel: [c2.goldfish.h264.decoder#814] Created output block pool with allocatorID 18 => poolID 55 - OK
+12-26 08:10:38.319  3435  6847 D CCodecBufferChannel: [c2.goldfish.h264.decoder#814] Configured output block pool ids 55 => OK
+12-26 08:10:38.319  3435  6847 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:10:38.319  3435  6847 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:10:38.319  3435  6847 D Codec2Client: setOutputSurface -- generation=3517516 consumer usage=0x900
+12-26 08:10:38.321  3435  6847 D Codec2Client: Surface configure completed
+12-26 08:10:38.331  3435  4706 D CCodecBufferChannel: [c2.goldfish.h264.decoder#814] Ignoring stale input buffer done callback: last flush index = 0, frameIndex = 0
+12-26 08:10:41.465  3435  3627 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-26 08:10:41.467  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:10:41.468  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:10:41.468  3435  6852 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-26 08:10:41.471  3435  6852 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-26 08:10:41.479  3435  6851 I MediaCodec: MediaCodec will operate in async mode
+12-26 08:10:41.479  3435  6851 D MediaCodec: flushMediametrics
+12-26 08:10:41.479  3435  6851 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517517
+12-26 08:10:41.479  3435  6852 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-26 08:10:41.480  3435  6852 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 08:10:41.484  3435  3627 D MediaCodec: keep callback message for reclaim
+12-26 08:10:41.484  3435  6852 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 08:10:41.484  3435  6852 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 08:10:41.484  3435  6852 W Codec2Client: query -- param skipped: index = 1610614798.
+12-26 08:10:41.484  3435  6852 W Codec2Client: query -- param skipped: index = 2684356609.
+12-26 08:10:41.485  3435  6852 D CCodecBufferChannel: [c2.goldfish.h264.decoder#511] Created input block pool with allocatorID 16 => poolID 56 - OK (0)
+12-26 08:10:41.485  3435  6852 D CCodecBufferChannel: [c2.goldfish.h264.decoder#511] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-26 08:10:41.485  3435  6852 I CCodecBufferChannel: [c2.goldfish.h264.decoder#511] Created output block pool with allocatorID 18 => poolID 56 - OK
+12-26 08:10:41.485  3435  6852 D CCodecBufferChannel: [c2.goldfish.h264.decoder#511] Configured output block pool ids 56 => OK
+12-26 08:10:41.485  3435  6852 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:10:41.485  3435  6852 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:10:41.485  3435  6852 D Codec2Client: setOutputSurface -- generation=3517517 consumer usage=0x900
+12-26 08:10:41.502  3435  6852 D Codec2Client: Surface configure completed
+12-26 08:10:41.524  3435  4706 D CCodecBufferChannel: [c2.goldfish.h264.decoder#511] Ignoring stale input buffer done callback: last flush index = 0, frameIndex = 0
+12-26 08:10:47.649  3435  3627 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-26 08:10:47.664  3435  6846 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517518
+12-26 08:10:47.665  3435  6846 D Codec2-OutputBufferQueue: remote graphic buffer migration 2/2
+12-26 08:10:47.666  3435  4706 W Codec2-OutputBufferQueue: receiving stale buffer: generation 3517518 , diff 2 : slot 6
+12-26 08:10:47.671  3435  6846 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:10:47.671  3435  6846 D Codec2Client: setOutputSurface -- generation=3517518 consumer usage=0x900
+12-26 08:10:47.681  3435  6846 D Codec2Client: Surface configure completed
+12-26 08:10:47.682  3435  6846 D CCodecBufferChannel: [c2.goldfish.h264.decoder#814] MediaCodec discarded an unknown buffer
+12-26 08:10:47.682  3435  6846 D CCodecBufferChannel: [c2.goldfish.h264.decoder#814] MediaCodec discarded an unknown buffer
+12-26 08:10:47.682  3435  6846 D CCodecBufferChannel: [c2.goldfish.h264.decoder#814] MediaCodec discarded an unknown buffer
+12-26 08:10:47.682  3435  6846 D CCodecBufferChannel: [c2.goldfish.h264.decoder#814] MediaCodec discarded an unknown buffer
+12-26 08:10:47.683  3435  6846 D CCodecBufferChannel: [c2.goldfish.h264.decoder#814] MediaCodec discarded an unknown buffer
+12-26 08:10:47.683  3435  6846 D CCodecBufferChannel: [c2.goldfish.h264.decoder#814] MediaCodec discarded an unknown buffer
+12-26 08:10:47.683  3435  3627 W cr_MediaCodecBridge: Codec released
+12-26 08:10:47.709  3435  6846 D MediaCodec: flushMediametrics
+12-26 08:10:47.710  3435  6846 D MediaCodec: flushMediametrics
+12-26 08:10:47.710  3435  6846 W MediaCodec: no metrics handle found
+12-26 08:10:47.715  3435  3627 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-26 08:10:47.717  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:10:47.717  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:10:47.725  3435  6857 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-26 08:10:47.727  3435  6857 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-26 08:10:47.732  3435  6856 I MediaCodec: MediaCodec will operate in async mode
+12-26 08:10:47.733  3435  6856 D MediaCodec: flushMediametrics
+12-26 08:10:47.733  3435  6856 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517519
+12-26 08:10:47.770  3435  6857 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-26 08:10:47.774  3435  6857 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 08:10:47.774  3435  3627 D MediaCodec: keep callback message for reclaim
+12-26 08:10:47.775  3435  6857 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 08:10:47.775  3435  6857 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 08:10:47.775  3435  6857 W Codec2Client: query -- param skipped: index = 1610614798.
+12-26 08:10:47.775  3435  6857 W Codec2Client: query -- param skipped: index = 2684356609.
+12-26 08:10:47.775  3435  6857 D CCodecBufferChannel: [c2.goldfish.h264.decoder#870] Created input block pool with allocatorID 16 => poolID 57 - OK (0)
+12-26 08:10:47.775  3435  6857 D CCodecBufferChannel: [c2.goldfish.h264.decoder#870] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-26 08:10:47.776  3435  6857 I CCodecBufferChannel: [c2.goldfish.h264.decoder#870] Created output block pool with allocatorID 18 => poolID 57 - OK
+12-26 08:10:47.776  3435  6857 D CCodecBufferChannel: [c2.goldfish.h264.decoder#870] Configured output block pool ids 57 => OK
+12-26 08:10:47.776  3435  6857 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:10:47.776  3435  6857 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:10:47.776  3435  6857 D Codec2Client: setOutputSurface -- generation=3517519 consumer usage=0x900
+12-26 08:10:47.784  3435  6857 D Codec2Client: Surface configure completed
+12-26 08:10:47.784  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 57:1A:A7:03:25:42:EB:E2:BA:BF:BF:32:4C:3C:51:4F
+12-26 08:10:47.798  3435  4706 D CCodecBufferChannel: [c2.goldfish.h264.decoder#870] Ignoring stale input buffer done callback: last flush index = 0, frameIndex = 0
+12-26 08:10:48.174  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 08:38:B2:E7:18:65:19:DC:6E:BB:8C:7D:77:EC:6B:8B
+12-26 08:10:48.212  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 08:38:B2:E7:18:65:19:DC:6E:BB:8C:7D:77:EC:6B:8B
+12-26 08:10:48.366  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 86:85:FE:75:0A:8E:B0:8D:4A:1C:AB:DC:F0:22:93:5F
+12-26 08:10:48.414  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 86:85:FE:75:0A:8E:B0:8D:4A:1C:AB:DC:F0:22:93:5F
+12-26 08:10:48.520  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 50:3B:14:64:C6:08:D5:8F:8B:F4:8C:D3:DC:B7:FF:0B
+12-26 08:10:48.547  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 50:3B:14:64:C6:08:D5:8F:8B:F4:8C:D3:DC:B7:FF:0B
+12-26 08:10:48.573  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 6D:26:26:38:6C:D6:C4:00:2F:C3:70:0B:1B:1C:DD:BD
+12-26 08:10:48.594  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 6D:26:26:38:6C:D6:C4:00:2F:C3:70:0B:1B:1C:DD:BD
+12-26 08:10:48.620  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 97:AC:05:4C:F1:F9:D9:5A:87:AC:AA:E4:BE:95:FB:A9
+12-26 08:10:48.642  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 97:AC:05:4C:F1:F9:D9:5A:87:AC:AA:E4:BE:95:FB:A9
+12-26 08:10:48.671  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 82:0D:27:D9:93:77:10:21:C6:0F:84:96:30:61:78:C5
+12-26 08:10:48.706  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 82:0D:27:D9:93:77:10:21:C6:0F:84:96:30:61:78:C5
+12-26 08:10:48.734  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. B4:20:83:49:05:93:2D:F3:81:B8:16:D5:4B:4F:CC:11
+12-26 08:10:48.759  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. B4:20:83:49:05:93:2D:F3:81:B8:16:D5:4B:4F:CC:11
+12-26 08:10:50.792  3435  3627 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-26 08:10:50.793  3435  6851 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517520
+12-26 08:10:50.794  3435  6851 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:10:50.794  3435  6851 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:10:50.795  3435  6851 D Codec2Client: setOutputSurface -- generation=3517520 consumer usage=0x900
+12-26 08:10:50.797  3435  6851 D Codec2Client: Surface configure completed
+12-26 08:10:50.807  3435  6851 D CCodecBufferChannel: [c2.goldfish.h264.decoder#511] MediaCodec discarded an unknown buffer
+12-26 08:10:50.807  3435  6851 D CCodecBufferChannel: [c2.goldfish.h264.decoder#511] MediaCodec discarded an unknown buffer
+12-26 08:10:50.808  3435  6851 D CCodecBufferChannel: [c2.goldfish.h264.decoder#511] MediaCodec discarded an unknown buffer
+12-26 08:10:50.808  3435  6851 D CCodecBufferChannel: [c2.goldfish.h264.decoder#511] MediaCodec discarded an unknown buffer
+12-26 08:10:50.809  3435  3627 W cr_MediaCodecBridge: Codec released
+12-26 08:10:50.810  3435  3627 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-26 08:10:50.810  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:10:50.811  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:10:50.812  3435  3627 D MediaCodec: MediaCodec::reclaim(0x74ff95b77970) c2.goldfish.h264.decoder
+12-26 08:10:50.813  3435  6851 D MediaCodec: flushMediametrics
+12-26 08:10:50.813  3435  3627 D MediaCodec: MediaCodec looper is gone, skip reclaim
+12-26 08:10:50.815  3435  3627 D MediaCodec: flushMediametrics
+12-26 08:10:50.815  3435  3627 W MediaCodec: no metrics handle found
+12-26 08:10:50.817  3435  6868 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-26 08:10:50.819  3435  6868 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-26 08:10:50.826  3435  6867 I MediaCodec: MediaCodec will operate in async mode
+12-26 08:10:50.827  3435  6867 D MediaCodec: flushMediametrics
+12-26 08:10:50.828  3435  6867 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517521
+12-26 08:10:50.828  3435  6868 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-26 08:10:50.829  3435  6868 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 08:10:50.834  3435  3627 D MediaCodec: keep callback message for reclaim
+12-26 08:10:50.834  3435  6868 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 08:10:50.834  3435  6868 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 08:10:50.834  3435  6868 W Codec2Client: query -- param skipped: index = 1610614798.
+12-26 08:10:50.834  3435  6868 W Codec2Client: query -- param skipped: index = 2684356609.
+12-26 08:10:50.835  3435  6868 D CCodecBufferChannel: [c2.goldfish.h264.decoder#97] Created input block pool with allocatorID 16 => poolID 58 - OK (0)
+12-26 08:10:50.835  3435  6868 D CCodecBufferChannel: [c2.goldfish.h264.decoder#97] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-26 08:10:50.835  3435  6868 I CCodecBufferChannel: [c2.goldfish.h264.decoder#97] Created output block pool with allocatorID 18 => poolID 58 - OK
+12-26 08:10:50.835  3435  6868 D CCodecBufferChannel: [c2.goldfish.h264.decoder#97] Configured output block pool ids 58 => OK
+12-26 08:10:50.835  3435  6868 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:10:50.836  3435  6868 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:10:50.836  3435  6868 D Codec2Client: setOutputSurface -- generation=3517521 consumer usage=0x900
+12-26 08:10:50.850  3435  6868 D Codec2Client: Surface configure completed
+12-26 08:10:50.933  3435  4706 D CCodecBufferChannel: [c2.goldfish.h264.decoder#97] Ignoring stale input buffer done callback: last flush index = 0, frameIndex = 0
+12-26 08:10:53.158  3435  3627 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-26 08:10:53.158  3435  6856 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517522
+12-26 08:10:53.158  3435  6856 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:10:53.158  3435  6856 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:10:53.158  3435  6856 D Codec2Client: setOutputSurface -- generation=3517522 consumer usage=0x900
+12-26 08:10:53.160  3435  6856 D Codec2Client: Surface configure completed
+12-26 08:10:53.162  3435  6856 D CCodecBufferChannel: [c2.goldfish.h264.decoder#870] MediaCodec discarded an unknown buffer
+12-26 08:10:53.162  3435  6856 D CCodecBufferChannel: [c2.goldfish.h264.decoder#870] MediaCodec discarded an unknown buffer
+12-26 08:10:53.162  3435  6856 D CCodecBufferChannel: [c2.goldfish.h264.decoder#870] MediaCodec discarded an unknown buffer
+12-26 08:10:53.162  3435  6856 D CCodecBufferChannel: [c2.goldfish.h264.decoder#870] MediaCodec discarded an unknown buffer
+12-26 08:10:53.163  3435  3627 W cr_MediaCodecBridge: Codec released
+12-26 08:10:53.172  3435  6856 D MediaCodec: flushMediametrics
+12-26 08:10:53.173  3435  6856 D MediaCodec: flushMediametrics
+12-26 08:10:53.173  3435  6856 W MediaCodec: no metrics handle found
+12-26 08:10:53.181  3435  3627 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-26 08:10:53.182  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:10:53.182  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:10:53.182  3435  6874 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-26 08:10:53.184  3435  6874 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-26 08:10:53.188  3435  6873 I MediaCodec: MediaCodec will operate in async mode
+12-26 08:10:53.188  3435  6873 D MediaCodec: flushMediametrics
+12-26 08:10:53.189  3435  6873 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517523
+12-26 08:10:53.189  3435  6874 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-26 08:10:53.189  3435  6874 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 08:10:53.194  3435  3627 D MediaCodec: keep callback message for reclaim
+12-26 08:10:53.196  3435  6874 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 08:10:53.196  3435  6874 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 08:10:53.196  3435  6874 W Codec2Client: query -- param skipped: index = 1610614798.
+12-26 08:10:53.196  3435  6874 W Codec2Client: query -- param skipped: index = 2684356609.
+12-26 08:10:53.197  3435  6874 D CCodecBufferChannel: [c2.goldfish.h264.decoder#460] Created input block pool with allocatorID 16 => poolID 59 - OK (0)
+12-26 08:10:53.197  3435  6874 D CCodecBufferChannel: [c2.goldfish.h264.decoder#460] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-26 08:10:53.197  3435  6874 I CCodecBufferChannel: [c2.goldfish.h264.decoder#460] Created output block pool with allocatorID 18 => poolID 59 - OK
+12-26 08:10:53.197  3435  6874 D CCodecBufferChannel: [c2.goldfish.h264.decoder#460] Configured output block pool ids 59 => OK
+12-26 08:10:53.197  3435  6874 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:10:53.197  3435  6874 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:10:53.197  3435  6874 D Codec2Client: setOutputSurface -- generation=3517523 consumer usage=0x900
+12-26 08:10:53.206  3435  6874 D Codec2Client: Surface configure completed
+12-26 08:10:53.615  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 64:E9:CC:07:E8:AF:6A:9B:93:70:8C:8A:9A:12:47:51
+12-26 08:10:53.735  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 64:E9:CC:07:E8:AF:6A:9B:93:70:8C:8A:9A:12:47:51
+12-26 08:10:54.034  3435  3627 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-26 08:10:54.035  3435  6873 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517524
+12-26 08:10:54.038  3435  6873 D Codec2-OutputBufferQueue: remote graphic buffer migration 1/1
+12-26 08:10:54.041  3435  6873 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:10:54.041  3435  6873 D Codec2Client: setOutputSurface -- generation=3517524 consumer usage=0x900
+12-26 08:10:54.082  3435  6873 D Codec2Client: Surface configure completed
+12-26 08:10:54.098  3435  6873 D CCodecBufferChannel: [c2.goldfish.h264.decoder#460] MediaCodec discarded an unknown buffer
+12-26 08:10:54.098  3435  6873 D CCodecBufferChannel: [c2.goldfish.h264.decoder#460] MediaCodec discarded an unknown buffer
+12-26 08:10:54.098  3435  6873 D CCodecBufferChannel: [c2.goldfish.h264.decoder#460] MediaCodec discarded an unknown buffer
+12-26 08:10:54.119  3435  3627 W cr_MediaCodecBridge: Codec released
+12-26 08:10:54.124  3435  6873 D MediaCodec: flushMediametrics
+12-26 08:10:54.130  3435  6873 D MediaCodec: flushMediametrics
+12-26 08:10:54.130  3435  6873 W MediaCodec: no metrics handle found
+12-26 08:10:54.138  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 9A:0C:87:39:32:3B:3A:B3:AB:12:2B:AC:18:1E:3C:A7
+12-26 08:10:54.158  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 9A:0C:87:39:32:3B:3A:B3:AB:12:2B:AC:18:1E:3C:A7
+12-26 08:10:54.179  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. C2:8C:0E:2F:5A:9E:89:0F:2C:13:3C:6B:2C:6E:23:19
+12-26 08:10:54.197  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. C2:8C:0E:2F:5A:9E:89:0F:2C:13:3C:6B:2C:6E:23:19
+12-26 08:10:54.220  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. A5:C7:21:ED:A9:90:F3:DB:B2:F6:CF:38:3C:CE:D6:C7
+12-26 08:10:54.238  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. A5:C7:21:ED:A9:90:F3:DB:B2:F6:CF:38:3C:CE:D6:C7
+12-26 08:10:54.259  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. ED:A5:6A:0A:43:90:19:A4:D8:88:3F:A9:05:B0:9B:9B
+12-26 08:10:54.275  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. ED:A5:6A:0A:43:90:19:A4:D8:88:3F:A9:05:B0:9B:9B
+12-26 08:10:54.297  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. F0:0E:BA:27:A6:39:55:76:35:2C:A7:C5:08:CF:42:4D
+12-26 08:10:54.316  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. F0:0E:BA:27:A6:39:55:76:35:2C:A7:C5:08:CF:42:4D
+12-26 08:10:54.342  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. DA:6F:A8:35:06:72:CE:28:8F:83:25:8A:C9:3E:CB:FD
+12-26 08:10:54.361  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. DA:6F:A8:35:06:72:CE:28:8F:83:25:8A:C9:3E:CB:FD
+12-26 08:10:54.382  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 4A:C3:57:7E:1B:AB:B9:23:CE:2F:DF:97:5A:E1:3B:D3
+12-26 08:10:54.401  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 4A:C3:57:7E:1B:AB:B9:23:CE:2F:DF:97:5A:E1:3B:D3
+12-26 08:10:54.423  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 13:BA:2A:55:99:F4:19:BF:B8:AB:51:38:C5:16:9A:D7
+12-26 08:10:54.442  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 13:BA:2A:55:99:F4:19:BF:B8:AB:51:38:C5:16:9A:D7
+12-26 08:18:49.037  3435  3627 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-26 08:18:49.039  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 04:07:15:52:F7:8F:0F:72:6C:09:B9:24:DA:7D:11:2B
+12-26 08:18:49.040  3435  6867 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517525
+12-26 08:18:49.040  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18532)] [.WebGL-0x25be0389dc00]GL ERROR :GL_INVALID_OPERATION : DoCreateAndTexStorage2DSharedImageINTERNAL: invalid mailbox name
+12-26 08:18:49.040  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18552)] [.WebGL-0x25be0389dc00]GL ERROR :GL_INVALID_OPERATION : DoBeginSharedImageAccessCHROMIUM: bound texture is not a shared image
+12-26 08:18:49.040  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(17737)] [.WebGL-0x25be0389dc00]GL ERROR :GL_INVALID_VALUE : glCopySubTextureCHROMIUM: invalid source texture target binding
+12-26 08:18:49.041  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18580)] [.WebGL-0x25be0389dc00]GL ERROR :GL_INVALID_OPERATION : DoEndSharedImageAccessCHROMIUM: bound texture is not a shared image
+12-26 08:18:49.041  3435  6867 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:18:49.042  3435  6867 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:18:49.042  3435  6867 D Codec2Client: setOutputSurface -- generation=3517525 consumer usage=0x900
+12-26 08:18:49.048  3435  6867 D Codec2Client: Surface configure completed
+12-26 08:18:49.051  3435  6867 D CCodecBufferChannel: [c2.goldfish.h264.decoder#97] MediaCodec discarded an unknown buffer
+12-26 08:18:49.051  3435  6867 D CCodecBufferChannel: [c2.goldfish.h264.decoder#97] MediaCodec discarded an unknown buffer
+12-26 08:18:49.052  3435  3627 W cr_MediaCodecBridge: Codec released
+12-26 08:18:49.054  3435  6867 D MediaCodec: flushMediametrics
+12-26 08:18:49.054  3435  6867 D MediaCodec: flushMediametrics
+12-26 08:18:49.055  3435  6867 W MediaCodec: no metrics handle found
+12-26 08:18:49.076  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. FC:DF:F3:74:20:A9:4A:1E:2D:3C:0C:75:A3:BE:B7:A9
+12-26 08:18:49.076  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18532)] [.WebGL-0x25be0389dc00]GL ERROR :GL_INVALID_OPERATION : DoCreateAndTexStorage2DSharedImageINTERNAL: invalid mailbox name
+12-26 08:18:49.076  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18552)] [.WebGL-0x25be0389dc00]GL ERROR :GL_INVALID_OPERATION : DoBeginSharedImageAccessCHROMIUM: bound texture is not a shared image
+12-26 08:18:49.077  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(17737)] [.WebGL-0x25be0389dc00]GL ERROR :GL_INVALID_VALUE : glCopySubTextureCHROMIUM: invalid source texture target binding
+12-26 08:18:49.077  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18580)] [.WebGL-0x25be0389dc00]GL ERROR :GL_INVALID_OPERATION : DoEndSharedImageAccessCHROMIUM: bound texture is not a shared image
+12-26 08:18:49.095  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. FC:DF:F3:74:20:A9:4A:1E:2D:3C:0C:75:A3:BE:B7:A9
+12-26 08:18:49.095  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18532)] [.WebGL-0x25be0389dc00]GL ERROR :GL_INVALID_OPERATION : DoCreateAndTexStorage2DSharedImageINTERNAL: invalid mailbox name
+12-26 08:18:49.096  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18552)] [.WebGL-0x25be0389dc00]GL ERROR :GL_INVALID_OPERATION : DoBeginSharedImageAccessCHROMIUM: bound texture is not a shared image
+12-26 08:18:49.096  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(17737)] [.WebGL-0x25be0389dc00]GL ERROR :GL_INVALID_VALUE : glCopySubTextureCHROMIUM: invalid source texture target binding
+12-26 08:18:49.096  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18580)] [.WebGL-0x25be0389dc00]GL ERROR :GL_INVALID_OPERATION : DoEndSharedImageAccessCHROMIUM: bound texture is not a shared image
+12-26 08:18:49.116  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. F6:D8:29:DD:24:A8:44:BF:56:CC:52:E1:1F:DF:36:0B
+12-26 08:18:49.117  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18532)] [.WebGL-0x25be0389dc00]GL ERROR :GL_INVALID_OPERATION : DoCreateAndTexStorage2DSharedImageINTERNAL: invalid mailbox name
+12-26 08:18:49.117  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18552)] [.WebGL-0x25be0389dc00]GL ERROR :GL_INVALID_OPERATION : DoBeginSharedImageAccessCHROMIUM: bound texture is not a shared image
+12-26 08:18:49.117  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(17737)] [.WebGL-0x25be0389dc00]GL ERROR :GL_INVALID_VALUE : glCopySubTextureCHROMIUM: invalid source texture target binding
+12-26 08:18:49.117  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18580)] [.WebGL-0x25be0389dc00]GL ERROR :GL_INVALID_OPERATION : DoEndSharedImageAccessCHROMIUM: bound texture is not a shared image
+12-26 08:18:49.136  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. F6:D8:29:DD:24:A8:44:BF:56:CC:52:E1:1F:DF:36:0B
+12-26 08:18:49.137  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18532)] [.WebGL-0x25be0389dc00]GL ERROR :GL_INVALID_OPERATION : DoCreateAndTexStorage2DSharedImageINTERNAL: invalid mailbox name
+12-26 08:18:49.137  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18552)] [.WebGL-0x25be0389dc00]GL ERROR :GL_INVALID_OPERATION : DoBeginSharedImageAccessCHROMIUM: bound texture is not a shared image
+12-26 08:18:49.137  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(17737)] [.WebGL-0x25be0389dc00]GL ERROR :GL_INVALID_VALUE : glCopySubTextureCHROMIUM: invalid source texture target binding
+12-26 08:18:49.138  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18580)] [.WebGL-0x25be0389dc00]GL ERROR :GL_INVALID_OPERATION : DoEndSharedImageAccessCHROMIUM: bound texture is not a shared image
+12-26 08:18:54.044  3435  3627 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-26 08:18:54.045  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:18:54.045  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:18:54.054  3435  6957 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-26 08:18:54.059  3435  6957 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-26 08:18:54.071  3435  6956 I MediaCodec: MediaCodec will operate in async mode
+12-26 08:18:54.077  3435  6956 D MediaCodec: flushMediametrics
+12-26 08:18:54.077  3435  6956 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517526
+12-26 08:18:54.077  3435  6957 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-26 08:18:54.086  3435  6957 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 08:18:54.087  3435  3627 D MediaCodec: keep callback message for reclaim
+12-26 08:18:54.089  3435  6957 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 08:18:54.089  3435  6957 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 08:18:54.089  3435  6957 W Codec2Client: query -- param skipped: index = 1610614798.
+12-26 08:18:54.093  3435  6957 W Codec2Client: query -- param skipped: index = 2684356609.
+12-26 08:18:54.093  3435  6957 D CCodecBufferChannel: [c2.goldfish.h264.decoder#293] Created input block pool with allocatorID 16 => poolID 60 - OK (0)
+12-26 08:18:54.093  3435  6957 D CCodecBufferChannel: [c2.goldfish.h264.decoder#293] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-26 08:18:54.094  3435  6957 I CCodecBufferChannel: [c2.goldfish.h264.decoder#293] Created output block pool with allocatorID 18 => poolID 60 - OK
+12-26 08:18:54.094  3435  6957 D CCodecBufferChannel: [c2.goldfish.h264.decoder#293] Configured output block pool ids 60 => OK
+12-26 08:18:54.094  3435  6957 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:18:54.094  3435  6957 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:18:54.094  3435  6957 D Codec2Client: setOutputSurface -- generation=3517526 consumer usage=0x900
+12-26 08:18:54.103  3435  6957 D Codec2Client: Surface configure completed
+12-26 08:18:54.113  3435  4706 D CCodecBufferChannel: [c2.goldfish.h264.decoder#293] Ignoring stale input buffer done callback: last flush index = 0, frameIndex = 0
+12-26 08:19:24.188  3435  3627 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-26 08:19:24.190  3435  6956 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517527
+12-26 08:19:24.190  3435  6956 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:19:24.190  3435  6956 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:19:24.191  3435  6956 D Codec2Client: setOutputSurface -- generation=3517527 consumer usage=0x900
+12-26 08:19:24.233  3435  6956 D Codec2Client: Surface configure completed
+12-26 08:19:24.234  3435  6956 D CCodecBufferChannel: [c2.goldfish.h264.decoder#293] MediaCodec discarded an unknown buffer
+12-26 08:19:24.235  3435  6956 D CCodecBufferChannel: [c2.goldfish.h264.decoder#293] MediaCodec discarded an unknown buffer
+12-26 08:19:24.235  3435  6956 D CCodecBufferChannel: [c2.goldfish.h264.decoder#293] MediaCodec discarded an unknown buffer
+12-26 08:19:24.235  3435  6956 D CCodecBufferChannel: [c2.goldfish.h264.decoder#293] MediaCodec discarded an unknown buffer
+12-26 08:19:24.236  3435  3627 W cr_MediaCodecBridge: Codec released
+12-26 08:19:24.249  3435  6956 D MediaCodec: flushMediametrics
+12-26 08:19:24.250  3435  6956 D MediaCodec: flushMediametrics
+12-26 08:19:24.250  3435  6956 W MediaCodec: no metrics handle found
+12-26 08:19:24.302  3435  3627 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-26 08:19:24.302  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:19:24.303  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:19:24.303  3435  6962 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-26 08:19:24.305  3435  6962 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-26 08:19:24.312  3435  6961 I MediaCodec: MediaCodec will operate in async mode
+12-26 08:19:24.313  3435  6961 D MediaCodec: flushMediametrics
+12-26 08:19:24.313  3435  6961 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517528
+12-26 08:19:24.313  3435  6962 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-26 08:19:24.315  3435  6962 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 08:19:24.328  3435  3627 D MediaCodec: keep callback message for reclaim
+12-26 08:19:24.331  3435  6962 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 08:19:24.331  3435  6962 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 08:19:24.331  3435  6962 W Codec2Client: query -- param skipped: index = 1610614798.
+12-26 08:19:24.331  3435  6962 W Codec2Client: query -- param skipped: index = 2684356609.
+12-26 08:19:24.332  3435  6962 D CCodecBufferChannel: [c2.goldfish.h264.decoder#761] Created input block pool with allocatorID 16 => poolID 61 - OK (0)
+12-26 08:19:24.332  3435  6962 D CCodecBufferChannel: [c2.goldfish.h264.decoder#761] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-26 08:19:24.332  3435  6962 I CCodecBufferChannel: [c2.goldfish.h264.decoder#761] Created output block pool with allocatorID 18 => poolID 61 - OK
+12-26 08:19:24.332  3435  6962 D CCodecBufferChannel: [c2.goldfish.h264.decoder#761] Configured output block pool ids 61 => OK
+12-26 08:19:24.332  3435  6962 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:19:24.332  3435  6962 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:19:24.332  3435  6962 D Codec2Client: setOutputSurface -- generation=3517528 consumer usage=0x900
+12-26 08:19:24.355  3435  6962 D Codec2Client: Surface configure completed
+12-26 08:19:24.363  3435  4706 D CCodecBufferChannel: [c2.goldfish.h264.decoder#761] Ignoring stale input buffer done callback: last flush index = 0, frameIndex = 0
+12-26 08:19:52.711  3435  3627 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-26 08:19:52.711  3435  6961 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517529
+12-26 08:19:52.712  3435  6961 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:19:52.713  3435  6961 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:19:52.713  3435  6961 D Codec2Client: setOutputSurface -- generation=3517529 consumer usage=0x900
+12-26 08:19:52.714  3435  6961 D Codec2Client: Surface configure completed
+12-26 08:19:52.716  3435  6961 D CCodecBufferChannel: [c2.goldfish.h264.decoder#761] MediaCodec discarded an unknown buffer
+12-26 08:19:52.716  3435  6961 D CCodecBufferChannel: [c2.goldfish.h264.decoder#761] MediaCodec discarded an unknown buffer
+12-26 08:19:52.716  3435  6961 D CCodecBufferChannel: [c2.goldfish.h264.decoder#761] MediaCodec discarded an unknown buffer
+12-26 08:19:52.716  3435  6961 D CCodecBufferChannel: [c2.goldfish.h264.decoder#761] MediaCodec discarded an unknown buffer
+12-26 08:19:52.716  3435  3627 W cr_MediaCodecBridge: Codec released
+12-26 08:19:52.716  3435  3627 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-26 08:19:52.718  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:19:52.718  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:19:52.718  3435  3627 D MediaCodec: MediaCodec::reclaim(0x74ff95bc5d00) c2.goldfish.h264.decoder
+12-26 08:19:52.722  3435  6961 D MediaCodec: flushMediametrics
+12-26 08:19:52.722  3435  3627 D MediaCodec: MediaCodec looper is gone, skip reclaim
+12-26 08:19:52.723  3435  3627 D MediaCodec: flushMediametrics
+12-26 08:19:52.723  3435  3627 W MediaCodec: no metrics handle found
+12-26 08:19:52.723  3435  6979 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-26 08:19:52.726  3435  6979 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-26 08:19:52.739  3435  6978 I MediaCodec: MediaCodec will operate in async mode
+12-26 08:19:52.740  3435  6978 D MediaCodec: flushMediametrics
+12-26 08:19:52.740  3435  6978 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517530
+12-26 08:19:52.744  3435  6979 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-26 08:19:52.745  3435  6979 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 08:19:52.745  3435  3627 D MediaCodec: keep callback message for reclaim
+12-26 08:19:52.749  3435  6979 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 08:19:52.749  3435  6979 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 08:19:52.749  3435  6979 W Codec2Client: query -- param skipped: index = 1610614798.
+12-26 08:19:52.750  3435  6979 W Codec2Client: query -- param skipped: index = 2684356609.
+12-26 08:19:52.750  3435  6979 D CCodecBufferChannel: [c2.goldfish.h264.decoder#761] Created input block pool with allocatorID 16 => poolID 62 - OK (0)
+12-26 08:19:52.750  3435  6979 D CCodecBufferChannel: [c2.goldfish.h264.decoder#761] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-26 08:19:52.750  3435  6979 I CCodecBufferChannel: [c2.goldfish.h264.decoder#761] Created output block pool with allocatorID 18 => poolID 62 - OK
+12-26 08:19:52.750  3435  6979 D CCodecBufferChannel: [c2.goldfish.h264.decoder#761] Configured output block pool ids 62 => OK
+12-26 08:19:52.750  3435  6979 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:19:52.750  3435  6979 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:19:52.750  3435  6979 D Codec2Client: setOutputSurface -- generation=3517530 consumer usage=0x900
+12-26 08:19:52.768  3435  6979 D Codec2Client: Surface configure completed
+12-26 08:19:52.778  3435  4706 D CCodecBufferChannel: [c2.goldfish.h264.decoder#761] Ignoring stale input buffer done callback: last flush index = 0, frameIndex = 0
+12-26 08:20:21.717  3435  3627 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-26 08:20:21.718  3435  6978 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517531
+12-26 08:20:21.719  3435  6978 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:20:21.719  3435  6978 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:20:21.719  3435  6978 D Codec2Client: setOutputSurface -- generation=3517531 consumer usage=0x900
+12-26 08:20:21.721  3435  6978 D Codec2Client: Surface configure completed
+12-26 08:20:21.723  3435  6978 D CCodecBufferChannel: [c2.goldfish.h264.decoder#761] MediaCodec discarded an unknown buffer
+12-26 08:20:21.723  3435  6978 D CCodecBufferChannel: [c2.goldfish.h264.decoder#761] MediaCodec discarded an unknown buffer
+12-26 08:20:21.724  3435  6978 D CCodecBufferChannel: [c2.goldfish.h264.decoder#761] MediaCodec discarded an unknown buffer
+12-26 08:20:21.724  3435  6978 D CCodecBufferChannel: [c2.goldfish.h264.decoder#761] MediaCodec discarded an unknown buffer
+12-26 08:20:21.729  3435  3627 W cr_MediaCodecBridge: Codec released
+12-26 08:20:21.743  3435  6978 D MediaCodec: flushMediametrics
+12-26 08:20:21.748  3435  3627 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-26 08:20:21.749  3435  6978 D MediaCodec: flushMediametrics
+12-26 08:20:21.749  3435  6978 W MediaCodec: no metrics handle found
+12-26 08:20:21.750  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:20:21.750  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:20:21.756  3435  6984 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-26 08:20:21.762  3435  6984 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-26 08:20:21.770  3435  6983 I MediaCodec: MediaCodec will operate in async mode
+12-26 08:20:21.770  3435  6983 D MediaCodec: flushMediametrics
+12-26 08:20:21.770  3435  6983 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517532
+12-26 08:20:21.770  3435  6984 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-26 08:20:21.771  3435  6984 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 08:20:21.776  3435  3627 D MediaCodec: keep callback message for reclaim
+12-26 08:20:21.777  3435  6984 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 08:20:21.777  3435  6984 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 08:20:21.777  3435  6984 W Codec2Client: query -- param skipped: index = 1610614798.
+12-26 08:20:21.777  3435  6984 W Codec2Client: query -- param skipped: index = 2684356609.
+12-26 08:20:21.777  3435  6984 D CCodecBufferChannel: [c2.goldfish.h264.decoder#876] Created input block pool with allocatorID 16 => poolID 63 - OK (0)
+12-26 08:20:21.778  3435  6984 D CCodecBufferChannel: [c2.goldfish.h264.decoder#876] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-26 08:20:21.778  3435  6984 I CCodecBufferChannel: [c2.goldfish.h264.decoder#876] Created output block pool with allocatorID 18 => poolID 63 - OK
+12-26 08:20:21.778  3435  6984 D CCodecBufferChannel: [c2.goldfish.h264.decoder#876] Configured output block pool ids 63 => OK
+12-26 08:20:21.778  3435  6984 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:20:21.778  3435  6984 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:20:21.778  3435  6984 D Codec2Client: setOutputSurface -- generation=3517532 consumer usage=0x900
+12-26 08:20:21.785  3435  6984 D Codec2Client: Surface configure completed
+12-26 08:20:42.537  3435  3627 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-26 08:20:42.537  3435  6983 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517533
+12-26 08:20:42.537  3435  6983 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:20:42.538  3435  6983 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:20:42.538  3435  6983 D Codec2Client: setOutputSurface -- generation=3517533 consumer usage=0x900
+12-26 08:20:42.539  3435  6983 D Codec2Client: Surface configure completed
+12-26 08:20:42.540  3435  6983 D CCodecBufferChannel: [c2.goldfish.h264.decoder#876] MediaCodec discarded an unknown buffer
+12-26 08:20:42.540  3435  6983 D CCodecBufferChannel: [c2.goldfish.h264.decoder#876] MediaCodec discarded an unknown buffer
+12-26 08:20:42.541  3435  6983 D CCodecBufferChannel: [c2.goldfish.h264.decoder#876] MediaCodec discarded an unknown buffer
+12-26 08:20:42.542  3435  6983 D CCodecBufferChannel: [c2.goldfish.h264.decoder#876] MediaCodec discarded an unknown buffer
+12-26 08:20:42.542  3435  3627 W cr_MediaCodecBridge: Codec released
+12-26 08:20:42.545  3435  3627 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-26 08:20:42.548  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:20:42.548  3435  6983 D MediaCodec: flushMediametrics
+12-26 08:20:42.549  3435  6983 D MediaCodec: flushMediametrics
+12-26 08:20:42.549  3435  6983 W MediaCodec: no metrics handle found
+12-26 08:20:42.550  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:20:42.551  3435  6992 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-26 08:20:42.552  3435  6992 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-26 08:20:42.557  3435  6991 I MediaCodec: MediaCodec will operate in async mode
+12-26 08:20:42.558  3435  6991 D MediaCodec: flushMediametrics
+12-26 08:20:42.558  3435  6991 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517534
+12-26 08:20:42.558  3435  6992 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-26 08:20:42.559  3435  6992 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 08:20:42.560  3435  3627 D MediaCodec: keep callback message for reclaim
+12-26 08:20:42.560  3435  6992 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 08:20:42.560  3435  6992 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 08:20:42.560  3435  6992 W Codec2Client: query -- param skipped: index = 1610614798.
+12-26 08:20:42.560  3435  6992 W Codec2Client: query -- param skipped: index = 2684356609.
+12-26 08:20:42.561  3435  6992 D CCodecBufferChannel: [c2.goldfish.h264.decoder#761] Created input block pool with allocatorID 16 => poolID 64 - OK (0)
+12-26 08:20:42.561  3435  6992 D CCodecBufferChannel: [c2.goldfish.h264.decoder#761] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-26 08:20:42.562  3435  6992 I CCodecBufferChannel: [c2.goldfish.h264.decoder#761] Created output block pool with allocatorID 18 => poolID 64 - OK
+12-26 08:20:42.562  3435  6992 D CCodecBufferChannel: [c2.goldfish.h264.decoder#761] Configured output block pool ids 64 => OK
+12-26 08:20:42.562  3435  6992 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:20:42.562  3435  6992 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:20:42.562  3435  6992 D Codec2Client: setOutputSurface -- generation=3517534 consumer usage=0x900
+12-26 08:20:42.567  3435  6992 D Codec2Client: Surface configure completed
+12-26 08:20:42.575  3435  4706 D CCodecBufferChannel: [c2.goldfish.h264.decoder#761] Ignoring stale input buffer done callback: last flush index = 0, frameIndex = 0
+12-26 08:21:04.190  3435  3627 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-26 08:21:04.191  3435  6991 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517535
+12-26 08:21:04.192  3435  6991 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:21:04.192  3435  6991 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:21:04.192  3435  6991 D Codec2Client: setOutputSurface -- generation=3517535 consumer usage=0x900
+12-26 08:21:04.193  3435  6991 D Codec2Client: Surface configure completed
+12-26 08:21:04.195  3435  6991 D CCodecBufferChannel: [c2.goldfish.h264.decoder#761] MediaCodec discarded an unknown buffer
+12-26 08:21:04.195  3435  6991 D CCodecBufferChannel: [c2.goldfish.h264.decoder#761] MediaCodec discarded an unknown buffer
+12-26 08:21:04.195  3435  6991 D CCodecBufferChannel: [c2.goldfish.h264.decoder#761] MediaCodec discarded an unknown buffer
+12-26 08:21:04.195  3435  6991 D CCodecBufferChannel: [c2.goldfish.h264.decoder#761] MediaCodec discarded an unknown buffer
+12-26 08:21:04.196  3435  3627 W cr_MediaCodecBridge: Codec released
+12-26 08:21:04.196  3435  3627 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-26 08:21:04.197  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:21:04.197  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:21:04.197  3435  3627 D MediaCodec: MediaCodec::reclaim(0x74ff95bc5d00) c2.goldfish.h264.decoder
+12-26 08:21:04.199  3435  6991 D MediaCodec: flushMediametrics
+12-26 08:21:04.201  3435  3627 D MediaCodec: MediaCodec looper is gone, skip reclaim
+12-26 08:21:04.201  3435  3627 D MediaCodec: flushMediametrics
+12-26 08:21:04.201  3435  3627 W MediaCodec: no metrics handle found
+12-26 08:21:04.205  3435  6997 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-26 08:21:04.206  3435  6997 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-26 08:21:04.216  3435  6996 I MediaCodec: MediaCodec will operate in async mode
+12-26 08:21:04.217  3435  6996 D MediaCodec: flushMediametrics
+12-26 08:21:04.217  3435  6996 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517536
+12-26 08:21:04.217  3435  6997 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-26 08:21:04.218  3435  6997 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 08:21:04.226  3435  3627 D MediaCodec: keep callback message for reclaim
+12-26 08:21:04.226  3435  6997 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 08:21:04.226  3435  6997 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 08:21:04.226  3435  6997 W Codec2Client: query -- param skipped: index = 1610614798.
+12-26 08:21:04.227  3435  6997 W Codec2Client: query -- param skipped: index = 2684356609.
+12-26 08:21:04.227  3435  6997 D CCodecBufferChannel: [c2.goldfish.h264.decoder#581] Created input block pool with allocatorID 16 => poolID 65 - OK (0)
+12-26 08:21:04.227  3435  6997 D CCodecBufferChannel: [c2.goldfish.h264.decoder#581] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-26 08:21:04.228  3435  6997 I CCodecBufferChannel: [c2.goldfish.h264.decoder#581] Created output block pool with allocatorID 18 => poolID 65 - OK
+12-26 08:21:04.228  3435  6997 D CCodecBufferChannel: [c2.goldfish.h264.decoder#581] Configured output block pool ids 65 => OK
+12-26 08:21:04.228  3435  6997 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:21:04.228  3435  6997 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:21:04.228  3435  6997 D Codec2Client: setOutputSurface -- generation=3517536 consumer usage=0x900
+12-26 08:21:04.232  3435  6997 D Codec2Client: Surface configure completed
+12-26 08:21:26.898  3435  3627 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-26 08:21:26.899  3435  6996 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517537
+12-26 08:21:26.900  3435  6996 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:21:26.900  3435  6996 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:21:26.901  3435  6996 D Codec2Client: setOutputSurface -- generation=3517537 consumer usage=0x900
+12-26 08:21:26.902  3435  6996 D Codec2Client: Surface configure completed
+12-26 08:21:26.903  3435  6996 D CCodecBufferChannel: [c2.goldfish.h264.decoder#581] MediaCodec discarded an unknown buffer
+12-26 08:21:26.904  3435  6996 D CCodecBufferChannel: [c2.goldfish.h264.decoder#581] MediaCodec discarded an unknown buffer
+12-26 08:21:26.904  3435  6996 D CCodecBufferChannel: [c2.goldfish.h264.decoder#581] MediaCodec discarded an unknown buffer
+12-26 08:21:26.904  3435  6996 D CCodecBufferChannel: [c2.goldfish.h264.decoder#581] MediaCodec discarded an unknown buffer
+12-26 08:21:26.906  3435  3627 W cr_MediaCodecBridge: Codec released
+12-26 08:21:26.906  3435  3627 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-26 08:21:26.907  3435  6996 D MediaCodec: flushMediametrics
+12-26 08:21:26.907  3435  6996 D MediaCodec: flushMediametrics
+12-26 08:21:26.907  3435  6996 W MediaCodec: no metrics handle found
+12-26 08:21:26.910  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:21:26.910  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:21:26.913  3435  7003 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-26 08:21:26.914  3435  7003 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-26 08:21:26.922  3435  7002 I MediaCodec: MediaCodec will operate in async mode
+12-26 08:21:26.922  3435  7002 D MediaCodec: flushMediametrics
+12-26 08:21:26.922  3435  7002 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517538
+12-26 08:21:26.922  3435  7003 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-26 08:21:26.923  3435  7003 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 08:21:26.928  3435  3627 D MediaCodec: keep callback message for reclaim
+12-26 08:21:26.928  3435  7003 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 08:21:26.928  3435  7003 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 08:21:26.928  3435  7003 W Codec2Client: query -- param skipped: index = 1610614798.
+12-26 08:21:26.928  3435  7003 W Codec2Client: query -- param skipped: index = 2684356609.
+12-26 08:21:26.928  3435  7003 D CCodecBufferChannel: [c2.goldfish.h264.decoder#428] Created input block pool with allocatorID 16 => poolID 66 - OK (0)
+12-26 08:21:26.928  3435  7003 D CCodecBufferChannel: [c2.goldfish.h264.decoder#428] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-26 08:21:26.928  3435  7003 I CCodecBufferChannel: [c2.goldfish.h264.decoder#428] Created output block pool with allocatorID 18 => poolID 66 - OK
+12-26 08:21:26.928  3435  7003 D CCodecBufferChannel: [c2.goldfish.h264.decoder#428] Configured output block pool ids 66 => OK
+12-26 08:21:26.928  3435  7003 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:21:26.929  3435  7003 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:21:26.929  3435  7003 D Codec2Client: setOutputSurface -- generation=3517538 consumer usage=0x900
+12-26 08:21:26.934  3435  7003 D Codec2Client: Surface configure completed
+12-26 08:21:32.488  3435  3627 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-26 08:21:32.489  3435  7002 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517539
+12-26 08:21:32.489  3435  7002 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:21:32.490  3435  7002 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:21:32.490  3435  7002 D Codec2Client: setOutputSurface -- generation=3517539 consumer usage=0x900
+12-26 08:21:32.491  3435  7002 D Codec2Client: Surface configure completed
+12-26 08:21:32.492  3435  7002 D CCodecBufferChannel: [c2.goldfish.h264.decoder#428] MediaCodec discarded an unknown buffer
+12-26 08:21:32.492  3435  7002 D CCodecBufferChannel: [c2.goldfish.h264.decoder#428] MediaCodec discarded an unknown buffer
+12-26 08:21:32.492  3435  7002 D CCodecBufferChannel: [c2.goldfish.h264.decoder#428] MediaCodec discarded an unknown buffer
+12-26 08:21:32.492  3435  7002 D CCodecBufferChannel: [c2.goldfish.h264.decoder#428] MediaCodec discarded an unknown buffer
+12-26 08:21:32.492  3435  3627 W cr_MediaCodecBridge: Codec released
+12-26 08:21:32.501  3435  7002 D MediaCodec: flushMediametrics
+12-26 08:21:32.501  3435  7002 D MediaCodec: flushMediametrics
+12-26 08:21:32.501  3435  7002 W MediaCodec: no metrics handle found
+12-26 08:21:39.969  3435  3688 D MediaCodec: keep callback message for reclaim
+12-26 08:21:39.971  3435  6838 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 08:21:39.971  3435  6838 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 08:21:39.971  3435  6838 W Codec2Client: query -- param skipped: index = 1610614798.
+12-26 08:21:39.973  3435  3627 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-26 08:21:39.973  3435  6838 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517540
+12-26 08:21:39.974  3435  6838 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:21:39.974  3435  6838 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:21:39.974  3435  6838 D Codec2Client: setOutputSurface -- generation=3517540 consumer usage=0x900
+12-26 08:21:39.975  3435  6838 D Codec2Client: Surface configure completed
+12-26 08:21:39.977  3435  6838 D CCodecBufferChannel: [c2.goldfish.h264.decoder#358] MediaCodec discarded an unknown buffer
+12-26 08:21:39.978  3435  6838 D CCodecBufferChannel: [c2.goldfish.h264.decoder#358] MediaCodec discarded an unknown buffer
+12-26 08:21:39.978  3435  6838 D CCodecBufferChannel: [c2.goldfish.h264.decoder#358] MediaCodec discarded an unknown buffer
+12-26 08:21:39.978  3435  6838 D CCodecBufferChannel: [c2.goldfish.h264.decoder#358] MediaCodec discarded an unknown buffer
+12-26 08:21:39.978  3435  3627 W cr_MediaCodecBridge: Codec released
+12-26 08:21:39.979  3435  6838 D MediaCodec: flushMediametrics
+12-26 08:21:39.980  3435  6838 D MediaCodec: flushMediametrics
+12-26 08:21:39.980  3435  6838 W MediaCodec: no metrics handle found
+12-26 08:21:39.989  3435  3627 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-26 08:21:39.990  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:21:39.990  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:21:39.991  3435  7015 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-26 08:21:39.992   353  4910 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+12-26 08:21:39.993  3435  7015 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-26 08:21:40.000  3435  7014 I MediaCodec: MediaCodec will operate in async mode
+12-26 08:21:40.001  3435  7014 D MediaCodec: flushMediametrics
+12-26 08:21:40.001  3435  7014 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517541
+12-26 08:21:40.001  3435  7015 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-26 08:21:40.002  3435  7015 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 08:21:40.008  3435  3627 D MediaCodec: keep callback message for reclaim
+12-26 08:21:40.008  3435  7015 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 08:21:40.008  3435  7015 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 08:21:40.008  3435  7015 W Codec2Client: query -- param skipped: index = 1610614798.
+12-26 08:21:40.008  3435  7015 W Codec2Client: query -- param skipped: index = 2684356609.
+12-26 08:21:40.008  3435  7015 D CCodecBufferChannel: [c2.goldfish.h264.decoder#92] Created input block pool with allocatorID 16 => poolID 67 - OK (0)
+12-26 08:21:40.008  3435  7015 D CCodecBufferChannel: [c2.goldfish.h264.decoder#92] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-26 08:21:40.009  3435  7015 I CCodecBufferChannel: [c2.goldfish.h264.decoder#92] Created output block pool with allocatorID 18 => poolID 67 - OK
+12-26 08:21:40.009  3435  7015 D CCodecBufferChannel: [c2.goldfish.h264.decoder#92] Configured output block pool ids 67 => OK
+12-26 08:21:40.009  3435  7015 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:21:40.009  3435  7015 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:21:40.009  3435  7015 D Codec2Client: setOutputSurface -- generation=3517541 consumer usage=0x900
+12-26 08:21:40.015  3435  7015 D Codec2Client: Surface configure completed
+12-26 08:21:43.086  3435  3688 D MediaCodec: keep callback message for reclaim
+12-26 08:21:43.088  3435  7014 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 08:21:43.088  3435  7014 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 08:21:43.088  3435  7014 W Codec2Client: query -- param skipped: index = 1610614798.
+12-26 08:21:43.093  3435  7015 D CCodecBufferChannel: [c2.goldfish.h264.decoder#92] flushed work; ignored.
+12-26 08:21:43.093  3435  7015 D CCodecBufferChannel: [c2.goldfish.h264.decoder#92] Discard frames from previous generation.
+12-26 08:21:43.107  3435  3627 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-26 08:21:43.107  3435  7014 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517542
+12-26 08:21:43.108  3435  7014 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:21:43.109  3435  7014 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:21:43.109  3435  7014 D Codec2Client: setOutputSurface -- generation=3517542 consumer usage=0x900
+12-26 08:21:43.110  3435  7014 D Codec2Client: Surface configure completed
+12-26 08:21:43.113  3435  7014 D CCodecBufferChannel: [c2.goldfish.h264.decoder#92] MediaCodec discarded an unknown buffer
+12-26 08:21:43.113  3435  7014 D CCodecBufferChannel: [c2.goldfish.h264.decoder#92] MediaCodec discarded an unknown buffer
+12-26 08:21:43.114  3435  7014 D CCodecBufferChannel: [c2.goldfish.h264.decoder#92] MediaCodec discarded an unknown buffer
+12-26 08:21:43.114  3435  7014 D CCodecBufferChannel: [c2.goldfish.h264.decoder#92] MediaCodec discarded an unknown buffer
+12-26 08:21:43.114  3435  3627 W cr_MediaCodecBridge: Codec released
+12-26 08:21:43.115  3435  3627 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-26 08:21:43.126  3435  7014 D MediaCodec: flushMediametrics
+12-26 08:21:43.127  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:21:43.127  3435  7014 D MediaCodec: flushMediametrics
+12-26 08:21:43.127  3435  7014 W MediaCodec: no metrics handle found
+12-26 08:21:43.127  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:21:43.130  3435  7020 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-26 08:21:43.131   353  7001 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+12-26 08:21:43.132  3435  7020 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-26 08:21:43.134  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 0C:83:70:11:7F:60:C9:49:DE:FC:8A:E4:B5:8F:11:71
+12-26 08:21:43.136  3435  7019 I MediaCodec: MediaCodec will operate in async mode
+12-26 08:21:43.136  3435  7019 D MediaCodec: flushMediametrics
+12-26 08:21:43.136  3435  7019 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517543
+12-26 08:21:43.136  3435  7020 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-26 08:21:43.137  3435  7020 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 08:21:43.137  3435  3627 D MediaCodec: keep callback message for reclaim
+12-26 08:21:43.138  3435  7020 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 08:21:43.138  3435  7020 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 08:21:43.138  3435  7020 W Codec2Client: query -- param skipped: index = 1610614798.
+12-26 08:21:43.138  3435  7020 W Codec2Client: query -- param skipped: index = 2684356609.
+12-26 08:21:43.138  3435  7020 D CCodecBufferChannel: [c2.goldfish.h264.decoder#581] Created input block pool with allocatorID 16 => poolID 68 - OK (0)
+12-26 08:21:43.138  3435  7020 D CCodecBufferChannel: [c2.goldfish.h264.decoder#581] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-26 08:21:43.138  3435  7020 I CCodecBufferChannel: [c2.goldfish.h264.decoder#581] Created output block pool with allocatorID 18 => poolID 68 - OK
+12-26 08:21:43.138  3435  7020 D CCodecBufferChannel: [c2.goldfish.h264.decoder#581] Configured output block pool ids 68 => OK
+12-26 08:21:43.138  3435  7020 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:21:43.138  3435  7020 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:21:43.138  3435  7020 D Codec2Client: setOutputSurface -- generation=3517543 consumer usage=0x900
+12-26 08:21:43.146  3435  7020 D Codec2Client: Surface configure completed
+12-26 08:21:43.156  3435  4706 D CCodecBufferChannel: [c2.goldfish.h264.decoder#581] Ignoring stale input buffer done callback: last flush index = 0, frameIndex = 0
+12-26 08:21:43.170  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. C8:76:62:9B:B1:46:9F:00:F7:4C:AD:43:8F:27:36:41
+12-26 08:21:43.243  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. C8:76:62:9B:B1:46:9F:00:F7:4C:AD:43:8F:27:36:41
+12-26 08:21:43.305  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. D7:91:19:C5:CE:FB:2C:C3:7B:F9:AA:84:49:8A:FF:2D
+12-26 08:21:43.378  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. D7:91:19:C5:CE:FB:2C:C3:7B:F9:AA:84:49:8A:FF:2D
+12-26 08:21:43.496  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. BB:74:65:9B:AB:42:40:83:F6:0D:B2:4F:DD:16:68:75
+12-26 08:21:43.560  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. BB:74:65:9B:AB:42:40:83:F6:0D:B2:4F:DD:16:68:75
+12-26 08:21:43.645  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. EB:E4:5B:95:DC:DD:B5:14:DD:64:86:3C:C7:2E:A7:A9
+12-26 08:21:43.708  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. EB:E4:5B:95:DC:DD:B5:14:DD:64:86:3C:C7:2E:A7:A9
+12-26 08:21:43.787  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 32:40:51:29:E7:BB:DC:5B:55:E1:6A:C1:34:E4:61:DB
+12-26 08:21:43.805  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 32:40:51:29:E7:BB:DC:5B:55:E1:6A:C1:34:E4:61:DB
+12-26 08:21:44.617  3435  3688 D MediaCodec: keep callback message for reclaim
+12-26 08:21:44.617  3435  7019 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 08:21:44.618  3435  7019 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 08:21:44.618  3435  7019 W Codec2Client: query -- param skipped: index = 1610614798.
+12-26 08:21:44.634  3435  4706 D CCodecBufferChannel: [c2.goldfish.h264.decoder#581] Ignoring stale input buffer done callback: last flush index = 29, frameIndex = 27
+12-26 08:21:44.635  3435  7020 D CCodecBufferChannel: [c2.goldfish.h264.decoder#581] flushed work; ignored.
+12-26 08:21:44.635  3435  7020 D CCodecBufferChannel: [c2.goldfish.h264.decoder#581] Discard frames from previous generation.
+12-26 08:21:44.637  3435  3627 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-26 08:21:44.637  3435  7019 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517544
+12-26 08:21:44.638  3435  7019 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:21:44.639  3435  7019 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:21:44.639  3435  7019 D Codec2Client: setOutputSurface -- generation=3517544 consumer usage=0x900
+12-26 08:21:44.646  3435  7019 D Codec2Client: Surface configure completed
+12-26 08:21:44.650  3435  7019 D CCodecBufferChannel: [c2.goldfish.h264.decoder#581] MediaCodec discarded an unknown buffer
+12-26 08:21:44.652  3435  7019 D CCodecBufferChannel: [c2.goldfish.h264.decoder#581] MediaCodec discarded an unknown buffer
+12-26 08:21:44.652  3435  7019 D CCodecBufferChannel: [c2.goldfish.h264.decoder#581] MediaCodec discarded an unknown buffer
+12-26 08:21:44.652  3435  7019 D CCodecBufferChannel: [c2.goldfish.h264.decoder#581] MediaCodec discarded an unknown buffer
+12-26 08:21:44.652  3435  3627 W cr_MediaCodecBridge: Codec released
+12-26 08:21:44.655  3435  7019 D MediaCodec: flushMediametrics
+12-26 08:21:44.655  3435  7019 D MediaCodec: flushMediametrics
+12-26 08:21:44.655  3435  7019 W MediaCodec: no metrics handle found
+12-26 08:21:44.661  3435  3627 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-26 08:21:44.662  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:21:44.662  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:21:44.663  3435  7025 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-26 08:21:44.664   353  4910 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+12-26 08:21:44.664  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 5E:2E:C5:52:01:98:E2:1A:B4:96:3B:F8:82:B5:6F:CF
+12-26 08:21:44.665  3435  7025 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-26 08:21:44.669  3435  7024 I MediaCodec: MediaCodec will operate in async mode
+12-26 08:21:44.670  3435  7024 D MediaCodec: flushMediametrics
+12-26 08:21:44.670  3435  7024 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517545
+12-26 08:21:44.670  3435  7025 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-26 08:21:44.671  3435  7025 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 08:21:44.674  3435  3627 D MediaCodec: keep callback message for reclaim
+12-26 08:21:44.675  3435  7025 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 08:21:44.675  3435  7025 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 08:21:44.675  3435  7025 W Codec2Client: query -- param skipped: index = 1610614798.
+12-26 08:21:44.675  3435  7025 W Codec2Client: query -- param skipped: index = 2684356609.
+12-26 08:21:44.676  3435  7025 D CCodecBufferChannel: [c2.goldfish.h264.decoder#877] Created input block pool with allocatorID 16 => poolID 69 - OK (0)
+12-26 08:21:44.677  3435  7025 D CCodecBufferChannel: [c2.goldfish.h264.decoder#877] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-26 08:21:44.677  3435  7025 I CCodecBufferChannel: [c2.goldfish.h264.decoder#877] Created output block pool with allocatorID 18 => poolID 69 - OK
+12-26 08:21:44.677  3435  7025 D CCodecBufferChannel: [c2.goldfish.h264.decoder#877] Configured output block pool ids 69 => OK
+12-26 08:21:44.677  3435  7025 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:21:44.677  3435  7025 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:21:44.677  3435  7025 D Codec2Client: setOutputSurface -- generation=3517545 consumer usage=0x900
+12-26 08:21:44.683  3435  7025 D Codec2Client: Surface configure completed
+12-26 08:21:44.729  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. A8:1E:15:C3:BA:81:22:53:4B:72:CA:27:C9:99:BD:6F
+12-26 08:21:44.783  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. A8:1E:15:C3:BA:81:22:53:4B:72:CA:27:C9:99:BD:6F
+12-26 08:21:44.846  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 51:D3:C5:A7:6F:C8:D0:27:8D:73:A2:1E:75:1C:CF:39
+12-26 08:21:44.918  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 51:D3:C5:A7:6F:C8:D0:27:8D:73:A2:1E:75:1C:CF:39
+12-26 08:21:44.980  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 04:85:62:BF:27:02:42:CD:BD:55:80:BA:D0:30:F5:93
+12-26 08:21:45.051  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 04:85:62:BF:27:02:42:CD:BD:55:80:BA:D0:30:F5:93
+12-26 08:21:45.115  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 1A:D5:80:7D:17:AA:5F:CF:2D:5E:00:C7:7B:12:60:31
+12-26 08:21:45.164  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 1A:D5:80:7D:17:AA:5F:CF:2D:5E:00:C7:7B:12:60:31
+12-26 08:21:45.255  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 1D:0D:BA:08:79:9A:1F:48:9E:A2:D6:F8:2F:99:73:01
+12-26 08:21:45.299  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 1D:0D:BA:08:79:9A:1F:48:9E:A2:D6:F8:2F:99:73:01
+12-26 08:21:48.208  3435  3627 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-26 08:21:48.209  3435  7024 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517546
+12-26 08:21:48.209  3435  7024 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:21:48.210  3435  7024 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:21:48.210  3435  7024 D Codec2Client: setOutputSurface -- generation=3517546 consumer usage=0x900
+12-26 08:21:48.228  3435  7024 D Codec2Client: Surface configure completed
+12-26 08:21:48.230  3435  7024 D CCodecBufferChannel: [c2.goldfish.h264.decoder#877] MediaCodec discarded an unknown buffer
+12-26 08:21:48.231  3435  7024 D CCodecBufferChannel: [c2.goldfish.h264.decoder#877] MediaCodec discarded an unknown buffer
+12-26 08:21:48.231  3435  7024 D CCodecBufferChannel: [c2.goldfish.h264.decoder#877] MediaCodec discarded an unknown buffer
+12-26 08:21:48.231  3435  7024 D CCodecBufferChannel: [c2.goldfish.h264.decoder#877] MediaCodec discarded an unknown buffer
+12-26 08:21:48.232  3435  3627 W cr_MediaCodecBridge: Codec released
+12-26 08:21:48.233  3435  3627 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-26 08:21:48.233  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:21:48.233  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 8C:95:51:C5:35:C6:17:C3:59:1C:B1:A0:A6:14:57:45
+12-26 08:21:48.233  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:21:48.238  3435  7024 D MediaCodec: flushMediametrics
+12-26 08:21:48.239  3435  7024 D MediaCodec: flushMediametrics
+12-26 08:21:48.239  3435  7024 W MediaCodec: no metrics handle found
+12-26 08:21:48.245  3435  7030 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-26 08:21:48.246   353  4910 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+12-26 08:21:48.247  3435  7030 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-26 08:21:48.260  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 50:72:B1:19:1E:CC:E7:13:5F:2C:3F:A2:D1:5D:66:41
+12-26 08:21:48.260  3435  7029 I MediaCodec: MediaCodec will operate in async mode
+12-26 08:21:48.261  3435  7029 D MediaCodec: flushMediametrics
+12-26 08:21:48.261  3435  7029 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517547
+12-26 08:21:48.261  3435  7030 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-26 08:21:48.262  3435  7030 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 08:21:48.267  3435  3627 D MediaCodec: keep callback message for reclaim
+12-26 08:21:48.270  3435  7030 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 08:21:48.270  3435  7030 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 08:21:48.270  3435  7030 W Codec2Client: query -- param skipped: index = 1610614798.
+12-26 08:21:48.270  3435  7030 W Codec2Client: query -- param skipped: index = 2684356609.
+12-26 08:21:48.271  3435  7030 D CCodecBufferChannel: [c2.goldfish.h264.decoder#886] Created input block pool with allocatorID 16 => poolID 70 - OK (0)
+12-26 08:21:48.271  3435  7030 D CCodecBufferChannel: [c2.goldfish.h264.decoder#886] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-26 08:21:48.271  3435  7030 I CCodecBufferChannel: [c2.goldfish.h264.decoder#886] Created output block pool with allocatorID 18 => poolID 70 - OK
+12-26 08:21:48.271  3435  7030 D CCodecBufferChannel: [c2.goldfish.h264.decoder#886] Configured output block pool ids 70 => OK
+12-26 08:21:48.271  3435  7030 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:21:48.271  3435  7030 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:21:48.271  3435  7030 D Codec2Client: setOutputSurface -- generation=3517547 consumer usage=0x900
+12-26 08:21:48.286  3435  7030 D Codec2Client: Surface configure completed
+12-26 08:21:48.291  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 50:72:B1:19:1E:CC:E7:13:5F:2C:3F:A2:D1:5D:66:41
+12-26 08:21:48.299  3435  4706 D CCodecBufferChannel: [c2.goldfish.h264.decoder#886] Ignoring stale input buffer done callback: last flush index = 0, frameIndex = 0
+12-26 08:21:48.317  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 2E:AF:8E:B7:36:C4:87:22:65:18:18:BB:7E:CA:42:47
+12-26 08:21:48.365  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 2E:AF:8E:B7:36:C4:87:22:65:18:18:BB:7E:CA:42:47
+12-26 08:21:48.432  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. EA:5F:49:D2:5D:F3:AB:74:4B:39:E0:E8:DB:35:77:61
+12-26 08:21:48.470  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. EA:5F:49:D2:5D:F3:AB:74:4B:39:E0:E8:DB:35:77:61
+12-26 08:21:48.541  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 5D:3F:46:47:78:9B:E8:77:C7:73:51:FC:32:4C:96:8F
+12-26 08:21:48.587  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 5D:3F:46:47:78:9B:E8:77:C7:73:51:FC:32:4C:96:8F
+12-26 08:21:51.193  3435  3627 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-26 08:21:51.194  3435  7029 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517548
+12-26 08:21:51.194  3435  7029 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:21:51.194  3435  7029 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:21:51.194  3435  7029 D Codec2Client: setOutputSurface -- generation=3517548 consumer usage=0x900
+12-26 08:21:51.196  3435  7029 D Codec2Client: Surface configure completed
+12-26 08:21:51.198  3435  7029 D CCodecBufferChannel: [c2.goldfish.h264.decoder#886] MediaCodec discarded an unknown buffer
+12-26 08:21:51.199  3435  7029 D CCodecBufferChannel: [c2.goldfish.h264.decoder#886] MediaCodec discarded an unknown buffer
+12-26 08:21:51.199  3435  7029 D CCodecBufferChannel: [c2.goldfish.h264.decoder#886] MediaCodec discarded an unknown buffer
+12-26 08:21:51.199  3435  7029 D CCodecBufferChannel: [c2.goldfish.h264.decoder#886] MediaCodec discarded an unknown buffer
+12-26 08:21:51.203  3435  3627 W cr_MediaCodecBridge: Codec released
+12-26 08:21:51.204  3435  7029 D MediaCodec: flushMediametrics
+12-26 08:21:51.205  3435  7029 D MediaCodec: flushMediametrics
+12-26 08:21:51.205  3435  7029 W MediaCodec: no metrics handle found
+12-26 08:21:51.213  3435  3627 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-26 08:21:51.213  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:21:51.213  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:21:51.218  3435  7035 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-26 08:21:51.221   353  4910 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+12-26 08:21:51.223  3435  7035 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-26 08:21:51.228  3435  7034 I MediaCodec: MediaCodec will operate in async mode
+12-26 08:21:51.228  3435  7034 D MediaCodec: flushMediametrics
+12-26 08:21:51.228  3435  7034 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517549
+12-26 08:21:51.228  3435  7035 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-26 08:21:51.229  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 3E:1F:BE:DC:0D:82:EE:22:E4:E4:C8:32:DE:DE:9F:95
+12-26 08:21:51.229  3435  7035 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 08:21:51.230  3435  3627 D MediaCodec: keep callback message for reclaim
+12-26 08:21:51.230  3435  7035 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 08:21:51.230  3435  7035 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 08:21:51.230  3435  7035 W Codec2Client: query -- param skipped: index = 1610614798.
+12-26 08:21:51.230  3435  7035 W Codec2Client: query -- param skipped: index = 2684356609.
+12-26 08:21:51.230  3435  7035 D CCodecBufferChannel: [c2.goldfish.h264.decoder#190] Created input block pool with allocatorID 16 => poolID 71 - OK (0)
+12-26 08:21:51.230  3435  7035 D CCodecBufferChannel: [c2.goldfish.h264.decoder#190] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-26 08:21:51.230  3435  7035 I CCodecBufferChannel: [c2.goldfish.h264.decoder#190] Created output block pool with allocatorID 18 => poolID 71 - OK
+12-26 08:21:51.230  3435  7035 D CCodecBufferChannel: [c2.goldfish.h264.decoder#190] Configured output block pool ids 71 => OK
+12-26 08:21:51.230  3435  7035 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:21:51.231  3435  7035 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:21:51.231  3435  7035 D Codec2Client: setOutputSurface -- generation=3517549 consumer usage=0x900
+12-26 08:21:51.239  3435  7035 D Codec2Client: Surface configure completed
+12-26 08:21:51.249  3435  4706 D CCodecBufferChannel: [c2.goldfish.h264.decoder#190] Ignoring stale input buffer done callback: last flush index = 0, frameIndex = 0
+12-26 08:21:51.286  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 6E:23:5B:BB:86:13:ED:A8:C4:7A:81:B5:05:F6:36:4B
+12-26 08:21:51.330  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 6E:23:5B:BB:86:13:ED:A8:C4:7A:81:B5:05:F6:36:4B
+12-26 08:21:51.420  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. B0:4C:F8:03:0C:55:94:7F:0C:7C:3A:C4:FF:9D:C2:A5
+12-26 08:21:51.474  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. B0:4C:F8:03:0C:55:94:7F:0C:7C:3A:C4:FF:9D:C2:A5
+12-26 08:21:51.515  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 4A:A4:AB:0D:65:A0:DE:D1:27:37:1C:89:A5:DF:05:0F
+12-26 08:21:51.554  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 4A:A4:AB:0D:65:A0:DE:D1:27:37:1C:89:A5:DF:05:0F
+12-26 08:21:51.576  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 1C:38:2C:B7:5A:62:96:18:49:28:7F:AF:5E:C9:91:8F
+12-26 08:21:51.595  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 1C:38:2C:B7:5A:62:96:18:49:28:7F:AF:5E:C9:91:8F
+12-26 08:21:51.617  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 9A:69:39:6E:57:48:2A:EC:72:EE:82:36:5F:CB:CD:33
+12-26 08:21:51.636  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 9A:69:39:6E:57:48:2A:EC:72:EE:82:36:5F:CB:CD:33
+12-26 08:21:54.088  3435  3627 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-26 08:21:54.089  3435  7034 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517550
+12-26 08:21:54.090  3435  7034 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:21:54.090  3435  7034 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:21:54.090  3435  7034 D Codec2Client: setOutputSurface -- generation=3517550 consumer usage=0x900
+12-26 08:21:54.101  3435  7034 D Codec2Client: Surface configure completed
+12-26 08:21:54.104  3435  7034 D CCodecBufferChannel: [c2.goldfish.h264.decoder#190] MediaCodec discarded an unknown buffer
+12-26 08:21:54.104  3435  7034 D CCodecBufferChannel: [c2.goldfish.h264.decoder#190] MediaCodec discarded an unknown buffer
+12-26 08:21:54.104  3435  7034 D CCodecBufferChannel: [c2.goldfish.h264.decoder#190] MediaCodec discarded an unknown buffer
+12-26 08:21:54.104  3435  7034 D CCodecBufferChannel: [c2.goldfish.h264.decoder#190] MediaCodec discarded an unknown buffer
+12-26 08:21:54.104  3435  3627 W cr_MediaCodecBridge: Codec released
+12-26 08:21:54.107  3435  7034 D MediaCodec: flushMediametrics
+12-26 08:21:54.107  3435  7034 D MediaCodec: flushMediametrics
+12-26 08:21:54.107  3435  7034 W MediaCodec: no metrics handle found
+12-26 08:21:54.117  3435  3627 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-26 08:21:54.118  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:21:54.118  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:21:54.125  3435  7040 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-26 08:21:54.127   353  4910 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+12-26 08:21:54.129  3435  7040 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-26 08:21:54.130  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 5C:7C:A3:16:B5:E3:FA:72:88:BA:B8:C9:13:02:5C:17
+12-26 08:21:54.136  3435  7039 I MediaCodec: MediaCodec will operate in async mode
+12-26 08:21:54.136  3435  7039 D MediaCodec: flushMediametrics
+12-26 08:21:54.136  3435  7039 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517551
+12-26 08:21:54.136  3435  7040 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-26 08:21:54.141  3435  7040 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 08:21:54.141  3435  3627 D MediaCodec: keep callback message for reclaim
+12-26 08:21:54.141  3435  7040 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 08:21:54.141  3435  7040 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 08:21:54.141  3435  7040 W Codec2Client: query -- param skipped: index = 1610614798.
+12-26 08:21:54.142  3435  7040 W Codec2Client: query -- param skipped: index = 2684356609.
+12-26 08:21:54.142  3435  7040 D CCodecBufferChannel: [c2.goldfish.h264.decoder#605] Created input block pool with allocatorID 16 => poolID 72 - OK (0)
+12-26 08:21:54.142  3435  7040 D CCodecBufferChannel: [c2.goldfish.h264.decoder#605] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-26 08:21:54.142  3435  7040 I CCodecBufferChannel: [c2.goldfish.h264.decoder#605] Created output block pool with allocatorID 18 => poolID 72 - OK
+12-26 08:21:54.142  3435  7040 D CCodecBufferChannel: [c2.goldfish.h264.decoder#605] Configured output block pool ids 72 => OK
+12-26 08:21:54.142  3435  7040 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:21:54.142  3435  7040 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:21:54.142  3435  7040 D Codec2Client: setOutputSurface -- generation=3517551 consumer usage=0x900
+12-26 08:21:54.152  3435  7040 D Codec2Client: Surface configure completed
+12-26 08:21:54.154  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 5C:7C:A3:16:B5:E3:FA:72:88:BA:B8:C9:13:02:5C:17
+12-26 08:21:54.165  3435  4706 D CCodecBufferChannel: [c2.goldfish.h264.decoder#605] Ignoring stale input buffer done callback: last flush index = 0, frameIndex = 0
+12-26 08:21:54.209  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 64:88:55:48:7F:E7:19:C4:9D:66:0C:CE:B1:69:90:6F
+12-26 08:21:54.262  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 64:88:55:48:7F:E7:19:C4:9D:66:0C:CE:B1:69:90:6F
+12-26 08:21:56.750  3435  3688 D MediaCodec: keep callback message for reclaim
+12-26 08:21:56.751  3435  7039 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 08:21:56.751  3435  7039 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 08:21:56.751  3435  7039 W Codec2Client: query -- param skipped: index = 1610614798.
+12-26 08:21:56.772  3435  3627 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-26 08:21:56.772  3435  7039 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517552
+12-26 08:21:56.774  3435  7039 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:21:56.774  3435  7039 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:21:56.774  3435  7039 D Codec2Client: setOutputSurface -- generation=3517552 consumer usage=0x900
+12-26 08:21:56.776  3435  7039 D Codec2Client: Surface configure completed
+12-26 08:21:56.783  3435  7039 D CCodecBufferChannel: [c2.goldfish.h264.decoder#605] MediaCodec discarded an unknown buffer
+12-26 08:21:56.783  3435  7039 D CCodecBufferChannel: [c2.goldfish.h264.decoder#605] MediaCodec discarded an unknown buffer
+12-26 08:21:56.784  3435  7039 D CCodecBufferChannel: [c2.goldfish.h264.decoder#605] MediaCodec discarded an unknown buffer
+12-26 08:21:56.784  3435  7039 D CCodecBufferChannel: [c2.goldfish.h264.decoder#605] MediaCodec discarded an unknown buffer
+12-26 08:21:56.784  3435  3627 W cr_MediaCodecBridge: Codec released
+12-26 08:21:56.784  3435  3627 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-26 08:21:56.792  3435  7039 D MediaCodec: flushMediametrics
+12-26 08:21:56.792  3435  7039 D MediaCodec: flushMediametrics
+12-26 08:21:56.793  3435  7039 W MediaCodec: no metrics handle found
+12-26 08:21:56.793  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:21:56.793  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:21:56.796  3435  7046 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-26 08:21:56.796  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 88:57:85:F6:8D:13:F5:7B:2F:43:EF:E7:FA:C6:A2:33
+12-26 08:21:56.802   353  7001 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+12-26 08:21:56.804  3435  7046 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-26 08:21:56.809  3435  7045 I MediaCodec: MediaCodec will operate in async mode
+12-26 08:21:56.810  3435  7045 D MediaCodec: flushMediametrics
+12-26 08:21:56.810  3435  7045 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517553
+12-26 08:21:56.810  3435  7046 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-26 08:21:56.811  3435  7046 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 08:21:56.816  3435  3627 D MediaCodec: keep callback message for reclaim
+12-26 08:21:56.817  3435  7046 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 08:21:56.817  3435  7046 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 08:21:56.817  3435  7046 W Codec2Client: query -- param skipped: index = 1610614798.
+12-26 08:21:56.817  3435  7046 W Codec2Client: query -- param skipped: index = 2684356609.
+12-26 08:21:56.817  3435  7046 D CCodecBufferChannel: [c2.goldfish.h264.decoder#600] Created input block pool with allocatorID 16 => poolID 73 - OK (0)
+12-26 08:21:56.818  3435  7046 D CCodecBufferChannel: [c2.goldfish.h264.decoder#600] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-26 08:21:56.818  3435  7046 I CCodecBufferChannel: [c2.goldfish.h264.decoder#600] Created output block pool with allocatorID 18 => poolID 73 - OK
+12-26 08:21:56.818  3435  7046 D CCodecBufferChannel: [c2.goldfish.h264.decoder#600] Configured output block pool ids 73 => OK
+12-26 08:21:56.818  3435  7046 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:21:56.818  3435  7046 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:21:56.818  3435  7046 D Codec2Client: setOutputSurface -- generation=3517553 consumer usage=0x900
+12-26 08:21:56.826  3435  7046 D Codec2Client: Surface configure completed
+12-26 08:21:56.827  3435  3627 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-26 08:21:56.828  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:21:56.828  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:21:56.829  3435  7049 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-26 08:21:56.830  3435  7049 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-26 08:21:56.834  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 88:57:85:F6:8D:13:F5:7B:2F:43:EF:E7:FA:C6:A2:33
+12-26 08:21:56.838  3435  4706 D CCodecBufferChannel: [c2.goldfish.h264.decoder#600] Ignoring stale input buffer done callback: last flush index = 0, frameIndex = 0
+12-26 08:21:56.879  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. D2:54:A6:CE:4E:AB:3B:E4:24:55:26:83:F2:CB:BA:2F
+12-26 08:21:56.900  3435  7048 I MediaCodec: MediaCodec will operate in async mode
+12-26 08:21:56.902  3435  7048 D MediaCodec: flushMediametrics
+12-26 08:21:56.902  3435  7048 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517554
+12-26 08:21:56.902  3435  7049 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-26 08:21:56.903  3435  7049 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 08:21:56.904  3435  3627 D MediaCodec: keep callback message for reclaim
+12-26 08:21:56.908  3435  7049 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 08:21:56.908  3435  7049 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 08:21:56.908  3435  7049 W Codec2Client: query -- param skipped: index = 1610614798.
+12-26 08:21:56.908  3435  7049 W Codec2Client: query -- param skipped: index = 2684356609.
+12-26 08:21:56.908  3435  7049 D CCodecBufferChannel: [c2.goldfish.h264.decoder#801] Created input block pool with allocatorID 16 => poolID 74 - OK (0)
+12-26 08:21:56.908  3435  7049 D CCodecBufferChannel: [c2.goldfish.h264.decoder#801] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-26 08:21:56.909  3435  7049 I CCodecBufferChannel: [c2.goldfish.h264.decoder#801] Created output block pool with allocatorID 18 => poolID 74 - OK
+12-26 08:21:56.909  3435  7049 D CCodecBufferChannel: [c2.goldfish.h264.decoder#801] Configured output block pool ids 74 => OK
+12-26 08:21:56.909  3435  7049 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:21:56.909  3435  7049 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:21:56.909  3435  7049 D Codec2Client: setOutputSurface -- generation=3517554 consumer usage=0x900
+12-26 08:21:56.939  3435  7049 D Codec2Client: Surface configure completed
+12-26 08:21:57.020  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. D2:54:A6:CE:4E:AB:3B:E4:24:55:26:83:F2:CB:BA:2F
+12-26 08:21:57.166  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. C5:E6:E3:1D:CA:04:14:3B:A3:C5:63:8A:C1:52:2D:77
+12-26 08:21:57.234  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. C5:E6:E3:1D:CA:04:14:3B:A3:C5:63:8A:C1:52:2D:77
+12-26 08:21:57.337  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. BF:1A:BD:1A:B1:77:E7:6F:EE:28:F9:7E:94:C8:85:B3
+12-26 08:21:57.367  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. BF:1A:BD:1A:B1:77:E7:6F:EE:28:F9:7E:94:C8:85:B3
+12-26 08:21:59.239  3435  3627 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-26 08:21:59.239  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:21:59.240  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:21:59.246  3435  7053 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-26 08:21:59.248  3435  7053 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-26 08:21:59.255  3435  7052 I MediaCodec: MediaCodec will operate in async mode
+12-26 08:21:59.255  3435  7052 D MediaCodec: flushMediametrics
+12-26 08:21:59.255  3435  7052 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517555
+12-26 08:21:59.256  3435  7053 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-26 08:21:59.256  3435  7053 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 08:21:59.257  3435  3627 D MediaCodec: keep callback message for reclaim
+12-26 08:21:59.257  3435  7053 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 08:21:59.257  3435  7053 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 08:21:59.257  3435  7053 W Codec2Client: query -- param skipped: index = 1610614798.
+12-26 08:21:59.257  3435  7053 W Codec2Client: query -- param skipped: index = 2684356609.
+12-26 08:21:59.258  3435  7053 D CCodecBufferChannel: [c2.goldfish.h264.decoder#350] Created input block pool with allocatorID 16 => poolID 75 - OK (0)
+12-26 08:21:59.258  3435  7053 D CCodecBufferChannel: [c2.goldfish.h264.decoder#350] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-26 08:21:59.258  3435  7053 I CCodecBufferChannel: [c2.goldfish.h264.decoder#350] Created output block pool with allocatorID 18 => poolID 75 - OK
+12-26 08:21:59.258  3435  7053 D CCodecBufferChannel: [c2.goldfish.h264.decoder#350] Configured output block pool ids 75 => OK
+12-26 08:21:59.258  3435  7053 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:21:59.258  3435  7053 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:21:59.258  3435  7053 D Codec2Client: setOutputSurface -- generation=3517555 consumer usage=0x900
+12-26 08:21:59.265  3435  7053 D Codec2Client: Surface configure completed
+12-26 08:21:59.287  3435  4706 D CCodecBufferChannel: [c2.goldfish.h264.decoder#350] Ignoring stale input buffer done callback: last flush index = 0, frameIndex = 0
+12-26 08:22:01.680  3435  3628 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-26 08:22:01.680  3435  7052 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517556
+12-26 08:22:01.680  3435  7052 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:22:01.680  3435  7052 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:22:01.680  3435  7052 D Codec2Client: setOutputSurface -- generation=3517556 consumer usage=0x900
+12-26 08:22:01.681  3435  7052 D Codec2Client: Surface configure completed
+12-26 08:22:01.682  3435  7052 D CCodecBufferChannel: [c2.goldfish.h264.decoder#350] MediaCodec discarded an unknown buffer
+12-26 08:22:01.682  3435  7052 D CCodecBufferChannel: [c2.goldfish.h264.decoder#350] MediaCodec discarded an unknown buffer
+12-26 08:22:01.682  3435  7052 D CCodecBufferChannel: [c2.goldfish.h264.decoder#350] MediaCodec discarded an unknown buffer
+12-26 08:22:01.682  3435  7052 D CCodecBufferChannel: [c2.goldfish.h264.decoder#350] MediaCodec discarded an unknown buffer
+12-26 08:22:01.682  3435  3628 W cr_MediaCodecBridge: Codec released
+12-26 08:22:01.682  3435  3628 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-26 08:22:01.683  3435  7048 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517557
+12-26 08:22:01.689  3435  7048 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:22:01.689  3435  7048 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:22:01.689  3435  7048 D Codec2Client: setOutputSurface -- generation=3517557 consumer usage=0x900
+12-26 08:22:01.704  3435  7052 D MediaCodec: flushMediametrics
+12-26 08:22:01.705  3435  7052 D MediaCodec: flushMediametrics
+12-26 08:22:01.705  3435  7052 W MediaCodec: no metrics handle found
+12-26 08:22:01.725  3435  7048 D Codec2Client: Surface configure completed
+12-26 08:22:01.726  3435  7048 D CCodecBufferChannel: [c2.goldfish.h264.decoder#801] MediaCodec discarded an unknown buffer
+12-26 08:22:01.727  3435  7048 D CCodecBufferChannel: [c2.goldfish.h264.decoder#801] MediaCodec discarded an unknown buffer
+12-26 08:22:01.727  3435  7048 D CCodecBufferChannel: [c2.goldfish.h264.decoder#801] MediaCodec discarded an unknown buffer
+12-26 08:22:01.727  3435  7048 D CCodecBufferChannel: [c2.goldfish.h264.decoder#801] MediaCodec discarded an unknown buffer
+12-26 08:22:01.728  3435  3628 W cr_MediaCodecBridge: Codec released
+12-26 08:22:01.729  3435  3628 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-26 08:22:01.729  3435  7045 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517558
+12-26 08:22:01.730  3435  7045 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:22:01.730  3435  7045 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:22:01.730  3435  7045 D Codec2Client: setOutputSurface -- generation=3517558 consumer usage=0x900
+12-26 08:22:01.734  3435  7045 D Codec2Client: Surface configure completed
+12-26 08:22:01.736  3435  7045 D CCodecBufferChannel: [c2.goldfish.h264.decoder#600] MediaCodec discarded an unknown buffer
+12-26 08:22:01.738  3435  7045 D CCodecBufferChannel: [c2.goldfish.h264.decoder#600] MediaCodec discarded an unknown buffer
+12-26 08:22:01.738  3435  7045 D CCodecBufferChannel: [c2.goldfish.h264.decoder#600] MediaCodec discarded an unknown buffer
+12-26 08:22:01.738  3435  7045 D CCodecBufferChannel: [c2.goldfish.h264.decoder#600] MediaCodec discarded an unknown buffer
+12-26 08:22:01.739  3435  3628 W cr_MediaCodecBridge: Codec released
+12-26 08:22:01.750  3435  7048 D MediaCodec: flushMediametrics
+12-26 08:22:01.751  3435  7048 D MediaCodec: flushMediametrics
+12-26 08:22:01.751  3435  7048 W MediaCodec: no metrics handle found
+12-26 08:22:01.763  3435  7045 D MediaCodec: flushMediametrics
+12-26 08:22:01.763  3435  7045 D MediaCodec: flushMediametrics
+12-26 08:22:01.763  3435  7045 W MediaCodec: no metrics handle found
+12-26 08:22:04.045  3435  3627 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-26 08:22:04.046  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:22:04.046  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:22:04.059  3435  7070 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-26 08:22:04.062   353  7001 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+12-26 08:22:04.064  3435  7070 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-26 08:22:04.071  3435  7069 I MediaCodec: MediaCodec will operate in async mode
+12-26 08:22:04.072  3435  7069 D MediaCodec: flushMediametrics
+12-26 08:22:04.072  3435  7069 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517559
+12-26 08:22:04.072  3435  7070 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-26 08:22:04.075  3435  7070 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 08:22:04.075  3435  3627 D MediaCodec: keep callback message for reclaim
+12-26 08:22:04.080  3435  7070 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 08:22:04.080  3435  7070 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 08:22:04.080  3435  7070 W Codec2Client: query -- param skipped: index = 1610614798.
+12-26 08:22:04.080  3435  7070 W Codec2Client: query -- param skipped: index = 2684356609.
+12-26 08:22:04.080  3435  7070 D CCodecBufferChannel: [c2.goldfish.h264.decoder#723] Created input block pool with allocatorID 16 => poolID 76 - OK (0)
+12-26 08:22:04.081  3435  7070 D CCodecBufferChannel: [c2.goldfish.h264.decoder#723] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-26 08:22:04.081  3435  7070 I CCodecBufferChannel: [c2.goldfish.h264.decoder#723] Created output block pool with allocatorID 18 => poolID 76 - OK
+12-26 08:22:04.082  3435  7070 D CCodecBufferChannel: [c2.goldfish.h264.decoder#723] Configured output block pool ids 76 => OK
+12-26 08:22:04.082  3435  7070 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:22:04.082  3435  7070 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:22:04.082  3435  7070 D Codec2Client: setOutputSurface -- generation=3517559 consumer usage=0x900
+12-26 08:22:04.103  3435  7070 D Codec2Client: Surface configure completed
+12-26 08:22:04.169  3435  4706 D CCodecBufferChannel: [c2.goldfish.h264.decoder#723] Ignoring stale input buffer done callback: last flush index = 0, frameIndex = 0
+12-26 08:22:04.447  3435  3627 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-26 08:22:04.449  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:22:04.454  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:22:04.475  3435  7074 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-26 08:22:04.477  3435  7074 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-26 08:22:04.490  3435  7073 I MediaCodec: MediaCodec will operate in async mode
+12-26 08:22:04.494  3435  7073 D MediaCodec: flushMediametrics
+12-26 08:22:04.494  3435  7073 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517560
+12-26 08:22:04.495  3435  7074 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-26 08:22:04.496  3435  7074 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 08:22:04.496  3435  3627 D MediaCodec: keep callback message for reclaim
+12-26 08:22:04.496  3435  7074 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 08:22:04.496  3435  7074 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 08:22:04.496  3435  7074 W Codec2Client: query -- param skipped: index = 1610614798.
+12-26 08:22:04.496  3435  7074 W Codec2Client: query -- param skipped: index = 2684356609.
+12-26 08:22:04.497  3435  7074 D CCodecBufferChannel: [c2.goldfish.h264.decoder#13] Created input block pool with allocatorID 16 => poolID 77 - OK (0)
+12-26 08:22:04.497  3435  7074 D CCodecBufferChannel: [c2.goldfish.h264.decoder#13] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-26 08:22:04.497  3435  7074 I CCodecBufferChannel: [c2.goldfish.h264.decoder#13] Created output block pool with allocatorID 18 => poolID 77 - OK
+12-26 08:22:04.497  3435  7074 D CCodecBufferChannel: [c2.goldfish.h264.decoder#13] Configured output block pool ids 77 => OK
+12-26 08:22:04.497  3435  7074 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:22:04.497  3435  7074 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:22:04.497  3435  7074 D Codec2Client: setOutputSurface -- generation=3517560 consumer usage=0x900
+12-26 08:22:04.524  3435  7074 D Codec2Client: Surface configure completed
+12-26 08:22:04.541  3435  4706 D CCodecBufferChannel: [c2.goldfish.h264.decoder#13] Ignoring stale input buffer done callback: last flush index = 0, frameIndex = 0
+12-26 08:22:07.987  3435  3628 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-26 08:22:07.987  3435  7073 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517561
+12-26 08:22:07.988  3435  7073 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:22:07.989  3435  7073 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:22:07.989  3435  7073 D Codec2Client: setOutputSurface -- generation=3517561 consumer usage=0x900
+12-26 08:22:07.991  3435  7073 D Codec2Client: Surface configure completed
+12-26 08:22:07.995  3435  7073 D CCodecBufferChannel: [c2.goldfish.h264.decoder#13] MediaCodec discarded an unknown buffer
+12-26 08:22:07.996  3435  7073 D CCodecBufferChannel: [c2.goldfish.h264.decoder#13] MediaCodec discarded an unknown buffer
+12-26 08:22:08.000  3435  7073 D CCodecBufferChannel: [c2.goldfish.h264.decoder#13] MediaCodec discarded an unknown buffer
+12-26 08:22:08.030  3435  7073 D CCodecBufferChannel: [c2.goldfish.h264.decoder#13] MediaCodec discarded an unknown buffer
+12-26 08:22:08.038  3435  3628 W cr_MediaCodecBridge: Codec released
+12-26 08:22:08.067  3435  7073 D MediaCodec: flushMediametrics
+12-26 08:22:08.089  3435  7073 D MediaCodec: flushMediametrics
+12-26 08:22:08.089  3435  7073 W MediaCodec: no metrics handle found
+12-26 08:22:10.941  3435  3627 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-26 08:22:10.941  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:22:10.941  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:22:10.964  3435  7079 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-26 08:22:10.966  3435  7079 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-26 08:22:10.988  3435  7078 I MediaCodec: MediaCodec will operate in async mode
+12-26 08:22:10.989  3435  7078 D MediaCodec: flushMediametrics
+12-26 08:22:10.989  3435  7078 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517562
+12-26 08:22:10.989  3435  7079 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-26 08:22:10.990  3435  7079 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 08:22:10.991  3435  3627 D MediaCodec: keep callback message for reclaim
+12-26 08:22:10.992  3435  7079 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 08:22:10.992  3435  7079 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 08:22:10.992  3435  7079 W Codec2Client: query -- param skipped: index = 1610614798.
+12-26 08:22:10.992  3435  7079 W Codec2Client: query -- param skipped: index = 2684356609.
+12-26 08:22:10.992  3435  7079 D CCodecBufferChannel: [c2.goldfish.h264.decoder#123] Created input block pool with allocatorID 16 => poolID 78 - OK (0)
+12-26 08:22:10.993  3435  7079 D CCodecBufferChannel: [c2.goldfish.h264.decoder#123] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-26 08:22:10.993  3435  7079 I CCodecBufferChannel: [c2.goldfish.h264.decoder#123] Created output block pool with allocatorID 18 => poolID 78 - OK
+12-26 08:22:10.993  3435  7079 D CCodecBufferChannel: [c2.goldfish.h264.decoder#123] Configured output block pool ids 78 => OK
+12-26 08:22:10.993  3435  7079 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:22:10.993  3435  7079 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:22:10.994  3435  7079 D Codec2Client: setOutputSurface -- generation=3517562 consumer usage=0x900
+12-26 08:22:11.001  3435  7079 D Codec2Client: Surface configure completed
+12-26 08:22:12.227  3435  3627 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-26 08:22:12.229  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:22:12.230  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:22:12.248  3435  7083 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-26 08:22:12.254  3435  7083 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-26 08:22:12.265  3435  7082 I MediaCodec: MediaCodec will operate in async mode
+12-26 08:22:12.267  3435  7082 D MediaCodec: flushMediametrics
+12-26 08:22:12.267  3435  7082 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517563
+12-26 08:22:12.267  3435  7083 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-26 08:22:12.269  3435  7083 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 08:22:12.276  3435  3627 D MediaCodec: keep callback message for reclaim
+12-26 08:22:12.276  3435  7083 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 08:22:12.276  3435  7083 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 08:22:12.276  3435  7083 W Codec2Client: query -- param skipped: index = 1610614798.
+12-26 08:22:12.277  3435  7083 W Codec2Client: query -- param skipped: index = 2684356609.
+12-26 08:22:12.277  3435  7083 D CCodecBufferChannel: [c2.goldfish.h264.decoder#591] Created input block pool with allocatorID 16 => poolID 79 - OK (0)
+12-26 08:22:12.278  3435  7083 D CCodecBufferChannel: [c2.goldfish.h264.decoder#591] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-26 08:22:12.278  3435  7083 I CCodecBufferChannel: [c2.goldfish.h264.decoder#591] Created output block pool with allocatorID 18 => poolID 79 - OK
+12-26 08:22:12.278  3435  7083 D CCodecBufferChannel: [c2.goldfish.h264.decoder#591] Configured output block pool ids 79 => OK
+12-26 08:22:12.278  3435  7083 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:22:12.278  3435  7083 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:22:12.278  3435  7083 D Codec2Client: setOutputSurface -- generation=3517563 consumer usage=0x900
+12-26 08:22:12.281  3435  7083 D Codec2Client: Surface configure completed
+12-26 08:22:12.337  3435  4706 D CCodecBufferChannel: [c2.goldfish.h264.decoder#591] Ignoring stale input buffer done callback: last flush index = 0, frameIndex = 0
+12-26 08:22:16.065  3435  3627 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-26 08:22:16.068  3435  7078 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517564
+12-26 08:22:16.071  3435  7078 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:22:16.071  3435  7078 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:22:16.071  3435  7078 D Codec2Client: setOutputSurface -- generation=3517564 consumer usage=0x900
+12-26 08:22:16.078  3435  7078 D Codec2Client: Surface configure completed
+12-26 08:22:16.078  3435  7078 D CCodecBufferChannel: [c2.goldfish.h264.decoder#123] MediaCodec discarded an unknown buffer
+12-26 08:22:16.079  3435  7078 D CCodecBufferChannel: [c2.goldfish.h264.decoder#123] MediaCodec discarded an unknown buffer
+12-26 08:22:16.079  3435  7078 D CCodecBufferChannel: [c2.goldfish.h264.decoder#123] MediaCodec discarded an unknown buffer
+12-26 08:22:16.079  3435  7078 D CCodecBufferChannel: [c2.goldfish.h264.decoder#123] MediaCodec discarded an unknown buffer
+12-26 08:22:16.079  3435  3627 W cr_MediaCodecBridge: Codec released
+12-26 08:22:16.100  3435  7078 D MediaCodec: flushMediametrics
+12-26 08:22:16.100  3435  7078 D MediaCodec: flushMediametrics
+12-26 08:22:16.100  3435  7078 W MediaCodec: no metrics handle found
+12-26 08:22:17.410  3435  3627 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-26 08:22:17.410  3435  7082 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517565
+12-26 08:22:17.414  3435  7082 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:22:17.415  3435  7082 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:22:17.415  3435  7082 D Codec2Client: setOutputSurface -- generation=3517565 consumer usage=0x900
+12-26 08:22:17.429  3435  7082 D Codec2Client: Surface configure completed
+12-26 08:22:17.431  3435  7082 D CCodecBufferChannel: [c2.goldfish.h264.decoder#591] MediaCodec discarded an unknown buffer
+12-26 08:22:17.432  3435  7082 D CCodecBufferChannel: [c2.goldfish.h264.decoder#591] MediaCodec discarded an unknown buffer
+12-26 08:22:17.432  3435  7082 D CCodecBufferChannel: [c2.goldfish.h264.decoder#591] MediaCodec discarded an unknown buffer
+12-26 08:22:17.432  3435  7082 D CCodecBufferChannel: [c2.goldfish.h264.decoder#591] MediaCodec discarded an unknown buffer
+12-26 08:22:17.432  3435  3627 W cr_MediaCodecBridge: Codec released
+12-26 08:22:17.433  3435  3627 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-26 08:22:17.434  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:22:17.434  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:22:17.434  3435  3627 D MediaCodec: MediaCodec::reclaim(0x74ff95bbd1f0) c2.goldfish.h264.decoder
+12-26 08:22:17.445  3435  7082 D MediaCodec: flushMediametrics
+12-26 08:22:17.445  3435  3627 D MediaCodec: MediaCodec looper is gone, skip reclaim
+12-26 08:22:17.445  3435  3627 D MediaCodec: flushMediametrics
+12-26 08:22:17.445  3435  3627 W MediaCodec: no metrics handle found
+12-26 08:22:17.448  3435  7090 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-26 08:22:17.449  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. E1:5D:2F:28:09:D7:E5:DA:A1:6A:EE:F2:EF:70:D0:BD
+12-26 08:22:17.450  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18532)] [.WebGL-0x25be10ddd500]GL ERROR :GL_INVALID_OPERATION : DoCreateAndTexStorage2DSharedImageINTERNAL: invalid mailbox name
+12-26 08:22:17.450  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18552)] [.WebGL-0x25be10ddd500]GL ERROR :GL_INVALID_OPERATION : DoBeginSharedImageAccessCHROMIUM: bound texture is not a shared image
+12-26 08:22:17.450  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(17737)] [.WebGL-0x25be10ddd500]GL ERROR :GL_INVALID_VALUE : glCopySubTextureCHROMIUM: invalid source texture target binding
+12-26 08:22:17.450  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18580)] [.WebGL-0x25be10ddd500]GL ERROR :GL_INVALID_OPERATION : DoEndSharedImageAccessCHROMIUM: bound texture is not a shared image
+12-26 08:22:17.450  3435  7090 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-26 08:22:17.456  3435  7089 I MediaCodec: MediaCodec will operate in async mode
+12-26 08:22:17.457  3435  7089 D MediaCodec: flushMediametrics
+12-26 08:22:17.457  3435  7089 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517566
+12-26 08:22:17.457  3435  7090 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-26 08:22:17.458  3435  7090 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 08:22:17.463  3435  3627 D MediaCodec: keep callback message for reclaim
+12-26 08:22:17.463  3435  7090 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 08:22:17.464  3435  7090 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 08:22:17.464  3435  7090 W Codec2Client: query -- param skipped: index = 1610614798.
+12-26 08:22:17.464  3435  7090 W Codec2Client: query -- param skipped: index = 2684356609.
+12-26 08:22:17.464  3435  7090 D CCodecBufferChannel: [c2.goldfish.h264.decoder#876] Created input block pool with allocatorID 16 => poolID 80 - OK (0)
+12-26 08:22:17.464  3435  7090 D CCodecBufferChannel: [c2.goldfish.h264.decoder#876] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-26 08:22:17.464  3435  7090 I CCodecBufferChannel: [c2.goldfish.h264.decoder#876] Created output block pool with allocatorID 18 => poolID 80 - OK
+12-26 08:22:17.464  3435  7090 D CCodecBufferChannel: [c2.goldfish.h264.decoder#876] Configured output block pool ids 80 => OK
+12-26 08:22:17.465  3435  7090 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:22:17.465  3435  7090 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:22:17.465  3435  7090 D Codec2Client: setOutputSurface -- generation=3517566 consumer usage=0x900
+12-26 08:22:17.474  3435  7090 D Codec2Client: Surface configure completed
+12-26 08:22:17.485  3435  4706 D CCodecBufferChannel: [c2.goldfish.h264.decoder#876] Ignoring stale input buffer done callback: last flush index = 0, frameIndex = 0
+12-26 08:22:18.068  3435  3688 D MediaCodec: keep callback message for reclaim
+12-26 08:22:18.069  3435  7089 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 08:22:18.069  3435  7089 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 08:22:18.069  3435  7089 W Codec2Client: query -- param skipped: index = 1610614798.
+12-26 08:22:18.086  3435  3627 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-26 08:22:18.086  3435  7089 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517567
+12-26 08:22:18.087  3435  7089 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:22:18.087  3435  7089 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:22:18.087  3435  7089 D Codec2Client: setOutputSurface -- generation=3517567 consumer usage=0x900
+12-26 08:22:18.089  3435  7089 D Codec2Client: Surface configure completed
+12-26 08:22:18.090  3435  7089 D CCodecBufferChannel: [c2.goldfish.h264.decoder#876] MediaCodec discarded an unknown buffer
+12-26 08:22:18.090  3435  7089 D CCodecBufferChannel: [c2.goldfish.h264.decoder#876] MediaCodec discarded an unknown buffer
+12-26 08:22:18.090  3435  7089 D CCodecBufferChannel: [c2.goldfish.h264.decoder#876] MediaCodec discarded an unknown buffer
+12-26 08:22:18.090  3435  7089 D CCodecBufferChannel: [c2.goldfish.h264.decoder#876] MediaCodec discarded an unknown buffer
+12-26 08:22:18.091  3435  3627 W cr_MediaCodecBridge: Codec released
+12-26 08:22:18.094  3435  7089 D MediaCodec: flushMediametrics
+12-26 08:22:18.094  3435  7089 D MediaCodec: flushMediametrics
+12-26 08:22:18.094  3435  7089 W MediaCodec: no metrics handle found
+12-26 08:22:18.095  3435  3627 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-26 08:22:18.097  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:22:18.097  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:22:18.105  3435  7095 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-26 08:22:18.113  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 7B:4B:95:60:0C:D8:2F:19:35:EE:C7:34:C6:78:10:89
+12-26 08:22:18.114  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18532)] [.WebGL-0x25be10ddd500]GL ERROR :GL_INVALID_OPERATION : DoCreateAndTexStorage2DSharedImageINTERNAL: invalid mailbox name
+12-26 08:22:18.114  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18552)] [.WebGL-0x25be10ddd500]GL ERROR :GL_INVALID_OPERATION : DoBeginSharedImageAccessCHROMIUM: bound texture is not a shared image
+12-26 08:22:18.114  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(17737)] [.WebGL-0x25be10ddd500]GL ERROR :GL_INVALID_VALUE : glCopySubTextureCHROMIUM: invalid source texture target binding
+12-26 08:22:18.114  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18580)] [.WebGL-0x25be10ddd500]GL ERROR :GL_INVALID_OPERATION : DoEndSharedImageAccessCHROMIUM: bound texture is not a shared image
+12-26 08:22:18.115  3435  7095 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-26 08:22:18.122  3435  7094 I MediaCodec: MediaCodec will operate in async mode
+12-26 08:22:18.123  3435  7094 D MediaCodec: flushMediametrics
+12-26 08:22:18.123  3435  7094 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517568
+12-26 08:22:18.123  3435  7095 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-26 08:22:18.124  3435  7095 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 08:22:18.130  3435  3627 D MediaCodec: keep callback message for reclaim
+12-26 08:22:18.130  3435  7095 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 08:22:18.130  3435  7095 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 08:22:18.131  3435  7095 W Codec2Client: query -- param skipped: index = 1610614798.
+12-26 08:22:18.131  3435  7095 W Codec2Client: query -- param skipped: index = 2684356609.
+12-26 08:22:18.131  3435  7095 D CCodecBufferChannel: [c2.goldfish.h264.decoder#587] Created input block pool with allocatorID 16 => poolID 81 - OK (0)
+12-26 08:22:18.132  3435  7095 D CCodecBufferChannel: [c2.goldfish.h264.decoder#587] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-26 08:22:18.132  3435  7095 I CCodecBufferChannel: [c2.goldfish.h264.decoder#587] Created output block pool with allocatorID 18 => poolID 81 - OK
+12-26 08:22:18.132  3435  7095 D CCodecBufferChannel: [c2.goldfish.h264.decoder#587] Configured output block pool ids 81 => OK
+12-26 08:22:18.133  3435  7095 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:22:18.133  3435  7095 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:22:18.133  3435  7095 D Codec2Client: setOutputSurface -- generation=3517568 consumer usage=0x900
+12-26 08:22:18.146  3435  7095 D Codec2Client: Surface configure completed
+12-26 08:22:18.159  3435  4706 D CCodecBufferChannel: [c2.goldfish.h264.decoder#587] Ignoring stale input buffer done callback: last flush index = 0, frameIndex = 0
+12-26 08:22:19.575  3435  3627 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-26 08:22:19.576  3435  7094 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517569
+12-26 08:22:19.576  3435  7094 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:22:19.576  3435  7094 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:22:19.577  3435  7094 D Codec2Client: setOutputSurface -- generation=3517569 consumer usage=0x900
+12-26 08:22:19.579  3435  7094 D Codec2Client: Surface configure completed
+12-26 08:22:19.581  3435  7094 D CCodecBufferChannel: [c2.goldfish.h264.decoder#587] MediaCodec discarded an unknown buffer
+12-26 08:22:19.581  3435  7094 D CCodecBufferChannel: [c2.goldfish.h264.decoder#587] MediaCodec discarded an unknown buffer
+12-26 08:22:19.581  3435  7094 D CCodecBufferChannel: [c2.goldfish.h264.decoder#587] MediaCodec discarded an unknown buffer
+12-26 08:22:19.581  3435  7094 D CCodecBufferChannel: [c2.goldfish.h264.decoder#587] MediaCodec discarded an unknown buffer
+12-26 08:22:19.581  3435  3627 W cr_MediaCodecBridge: Codec released
+12-26 08:22:19.584  3435  3627 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-26 08:22:19.584  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:22:19.584  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:22:19.585  3435  3627 D MediaCodec: MediaCodec::reclaim(0x74ff95b75da0) c2.goldfish.h264.decoder
+12-26 08:22:19.592  3435  7094 D MediaCodec: flushMediametrics
+12-26 08:22:19.593  3435  3627 D MediaCodec: MediaCodec looper is gone, skip reclaim
+12-26 08:22:19.593  3435  3627 D MediaCodec: flushMediametrics
+12-26 08:22:19.593  3435  3627 W MediaCodec: no metrics handle found
+12-26 08:22:19.600  3435  7100 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-26 08:22:19.602  3435  7100 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-26 08:22:19.603  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 0C:0B:62:CD:73:D2:A8:0B:DD:42:82:87:76:64:2D:6D
+12-26 08:22:19.603  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18532)] [.WebGL-0x25be10ddd500]GL ERROR :GL_INVALID_OPERATION : DoCreateAndTexStorage2DSharedImageINTERNAL: invalid mailbox name
+12-26 08:22:19.603  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18552)] [.WebGL-0x25be10ddd500]GL ERROR :GL_INVALID_OPERATION : DoBeginSharedImageAccessCHROMIUM: bound texture is not a shared image
+12-26 08:22:19.603  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(17737)] [.WebGL-0x25be10ddd500]GL ERROR :GL_INVALID_VALUE : glCopySubTextureCHROMIUM: invalid source texture target binding
+12-26 08:22:19.603  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18580)] [.WebGL-0x25be10ddd500]GL ERROR :GL_INVALID_OPERATION : DoEndSharedImageAccessCHROMIUM: bound texture is not a shared image
+12-26 08:22:19.606  3435  7099 I MediaCodec: MediaCodec will operate in async mode
+12-26 08:22:19.606  3435  7099 D MediaCodec: flushMediametrics
+12-26 08:22:19.606  3435  7099 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517570
+12-26 08:22:19.606  3435  7100 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-26 08:22:19.610  3435  7100 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 08:22:19.613  3435  3627 D MediaCodec: keep callback message for reclaim
+12-26 08:22:19.614  3435  7100 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 08:22:19.614  3435  7100 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 08:22:19.614  3435  7100 W Codec2Client: query -- param skipped: index = 1610614798.
+12-26 08:22:19.614  3435  7100 W Codec2Client: query -- param skipped: index = 2684356609.
+12-26 08:22:19.614  3435  7100 D CCodecBufferChannel: [c2.goldfish.h264.decoder#654] Created input block pool with allocatorID 16 => poolID 82 - OK (0)
+12-26 08:22:19.614  3435  7100 D CCodecBufferChannel: [c2.goldfish.h264.decoder#654] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-26 08:22:19.614  3435  7100 I CCodecBufferChannel: [c2.goldfish.h264.decoder#654] Created output block pool with allocatorID 18 => poolID 82 - OK
+12-26 08:22:19.614  3435  7100 D CCodecBufferChannel: [c2.goldfish.h264.decoder#654] Configured output block pool ids 82 => OK
+12-26 08:22:19.614  3435  7100 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:22:19.614  3435  7100 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:22:19.615  3435  7100 D Codec2Client: setOutputSurface -- generation=3517570 consumer usage=0x900
+12-26 08:22:19.632  3435  7100 D Codec2Client: Surface configure completed
+12-26 08:22:19.982  3435  7099 D CCodecBufferChannel: [c2.goldfish.h264.decoder#654] MediaCodec discarded an unknown buffer
+12-26 08:22:19.982  3435  7099 D CCodecBufferChannel: [c2.goldfish.h264.decoder#654] MediaCodec discarded an unknown buffer
+12-26 08:22:19.984  3435  3688 D MediaCodec: keep callback message for reclaim
+12-26 08:22:19.985  3435  7099 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 08:22:19.986  3435  7099 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 08:22:19.989  3435  7099 W Codec2Client: query -- param skipped: index = 1610614798.
+12-26 08:22:19.996  3435  3627 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-26 08:22:19.996  3435  7099 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517571
+12-26 08:22:19.997  3435  7099 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:22:19.997  3435  7099 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:22:19.997  3435  7099 D Codec2Client: setOutputSurface -- generation=3517571 consumer usage=0x900
+12-26 08:22:19.998  3435  7099 D Codec2Client: Surface configure completed
+12-26 08:22:19.999  3435  7099 D CCodecBufferChannel: [c2.goldfish.h264.decoder#654] MediaCodec discarded an unknown buffer
+12-26 08:22:20.000  3435  7099 D CCodecBufferChannel: [c2.goldfish.h264.decoder#654] MediaCodec discarded an unknown buffer
+12-26 08:22:20.000  3435  7099 D CCodecBufferChannel: [c2.goldfish.h264.decoder#654] MediaCodec discarded an unknown buffer
+12-26 08:22:20.000  3435  7099 D CCodecBufferChannel: [c2.goldfish.h264.decoder#654] MediaCodec discarded an unknown buffer
+12-26 08:22:20.000  3435  3627 W cr_MediaCodecBridge: Codec released
+12-26 08:22:20.007  3435  7099 D MediaCodec: flushMediametrics
+12-26 08:22:20.008  3435  7099 D MediaCodec: flushMediametrics
+12-26 08:22:20.008  3435  7099 W MediaCodec: no metrics handle found
+12-26 08:22:20.011  3435  3627 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-26 08:22:20.011  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:22:20.011  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:22:20.024  3435  7105 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-26 08:22:20.026  3435  7105 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-26 08:22:20.030  3435  7104 I MediaCodec: MediaCodec will operate in async mode
+12-26 08:22:20.030  3435  7104 D MediaCodec: flushMediametrics
+12-26 08:22:20.030  3435  7104 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517572
+12-26 08:22:20.031  3435  7105 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-26 08:22:20.031  3435  7105 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 08:22:20.035  3435  3627 D MediaCodec: keep callback message for reclaim
+12-26 08:22:20.035  3435  7105 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 08:22:20.035  3435  7105 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 08:22:20.035  3435  7105 W Codec2Client: query -- param skipped: index = 1610614798.
+12-26 08:22:20.035  3435  7105 W Codec2Client: query -- param skipped: index = 2684356609.
+12-26 08:22:20.035  3435  7105 D CCodecBufferChannel: [c2.goldfish.h264.decoder#876] Created input block pool with allocatorID 16 => poolID 83 - OK (0)
+12-26 08:22:20.035  3435  7105 D CCodecBufferChannel: [c2.goldfish.h264.decoder#876] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-26 08:22:20.035  3435  7105 I CCodecBufferChannel: [c2.goldfish.h264.decoder#876] Created output block pool with allocatorID 18 => poolID 83 - OK
+12-26 08:22:20.035  3435  7105 D CCodecBufferChannel: [c2.goldfish.h264.decoder#876] Configured output block pool ids 83 => OK
+12-26 08:22:20.035  3435  7105 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:22:20.035  3435  7105 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:22:20.036  3435  7105 D Codec2Client: setOutputSurface -- generation=3517572 consumer usage=0x900
+12-26 08:22:20.041  3435  7105 D Codec2Client: Surface configure completed
+12-26 08:22:20.047  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 5F:20:B3:74:1D:69:FA:F1:18:D7:72:85:82:27:EB:AD
+12-26 08:22:20.048  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18532)] [.WebGL-0x25be10ddd500]GL ERROR :GL_INVALID_OPERATION : DoCreateAndTexStorage2DSharedImageINTERNAL: invalid mailbox name
+12-26 08:22:20.048  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18552)] [.WebGL-0x25be10ddd500]GL ERROR :GL_INVALID_OPERATION : DoBeginSharedImageAccessCHROMIUM: bound texture is not a shared image
+12-26 08:22:20.048  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(17737)] [.WebGL-0x25be10ddd500]GL ERROR :GL_INVALID_VALUE : glCopySubTextureCHROMIUM: invalid source texture target binding
+12-26 08:22:20.048  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18580)] [.WebGL-0x25be10ddd500]GL ERROR :GL_INVALID_OPERATION : DoEndSharedImageAccessCHROMIUM: bound texture is not a shared image
+12-26 08:22:21.650  3435  3627 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-26 08:22:21.650  3435  7104 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517573
+12-26 08:22:21.651  3435  7104 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:22:21.651  3435  7104 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:22:21.651  3435  7104 D Codec2Client: setOutputSurface -- generation=3517573 consumer usage=0x900
+12-26 08:22:21.653  3435  7104 D Codec2Client: Surface configure completed
+12-26 08:22:21.654  3435  7104 D CCodecBufferChannel: [c2.goldfish.h264.decoder#876] MediaCodec discarded an unknown buffer
+12-26 08:22:21.654  3435  7104 D CCodecBufferChannel: [c2.goldfish.h264.decoder#876] MediaCodec discarded an unknown buffer
+12-26 08:22:21.654  3435  7104 D CCodecBufferChannel: [c2.goldfish.h264.decoder#876] MediaCodec discarded an unknown buffer
+12-26 08:22:21.654  3435  7104 D CCodecBufferChannel: [c2.goldfish.h264.decoder#876] MediaCodec discarded an unknown buffer
+12-26 08:22:21.655  3435  3627 W cr_MediaCodecBridge: Codec released
+12-26 08:22:21.658  3435  3627 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-26 08:22:21.664  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:22:21.664  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:22:21.665  3435  7104 D MediaCodec: flushMediametrics
+12-26 08:22:21.666  3435  7104 D MediaCodec: flushMediametrics
+12-26 08:22:21.666  3435  7104 W MediaCodec: no metrics handle found
+12-26 08:22:21.673  3435  7110 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-26 08:22:21.675  3435  7110 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-26 08:22:21.677  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 06:5F:72:D9:43:0F:BA:CD:2A:CA:4B:78:3F:4B:E8:19
+12-26 08:22:21.678  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18532)] [.WebGL-0x25be10ddd500]GL ERROR :GL_INVALID_OPERATION : DoCreateAndTexStorage2DSharedImageINTERNAL: invalid mailbox name
+12-26 08:22:21.678  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18552)] [.WebGL-0x25be10ddd500]GL ERROR :GL_INVALID_OPERATION : DoBeginSharedImageAccessCHROMIUM: bound texture is not a shared image
+12-26 08:22:21.678  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(17737)] [.WebGL-0x25be10ddd500]GL ERROR :GL_INVALID_VALUE : glCopySubTextureCHROMIUM: invalid source texture target binding
+12-26 08:22:21.678  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18580)] [.WebGL-0x25be10ddd500]GL ERROR :GL_INVALID_OPERATION : DoEndSharedImageAccessCHROMIUM: bound texture is not a shared image
+12-26 08:22:21.683  3435  7109 I MediaCodec: MediaCodec will operate in async mode
+12-26 08:22:21.684  3435  7109 D MediaCodec: flushMediametrics
+12-26 08:22:21.684  3435  7109 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517574
+12-26 08:22:21.684  3435  7110 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-26 08:22:21.685  3435  7110 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 08:22:21.694  3435  3627 D MediaCodec: keep callback message for reclaim
+12-26 08:22:21.694  3435  7110 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 08:22:21.694  3435  7110 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 08:22:21.694  3435  7110 W Codec2Client: query -- param skipped: index = 1610614798.
+12-26 08:22:21.694  3435  7110 W Codec2Client: query -- param skipped: index = 2684356609.
+12-26 08:22:21.697  3435  7110 D CCodecBufferChannel: [c2.goldfish.h264.decoder#123] Created input block pool with allocatorID 16 => poolID 84 - OK (0)
+12-26 08:22:21.698  3435  7110 D CCodecBufferChannel: [c2.goldfish.h264.decoder#123] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-26 08:22:21.698  3435  7110 I CCodecBufferChannel: [c2.goldfish.h264.decoder#123] Created output block pool with allocatorID 18 => poolID 84 - OK
+12-26 08:22:21.698  3435  7110 D CCodecBufferChannel: [c2.goldfish.h264.decoder#123] Configured output block pool ids 84 => OK
+12-26 08:22:21.698  3435  7110 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:22:21.698  3435  7110 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:22:21.698  3435  7110 D Codec2Client: setOutputSurface -- generation=3517574 consumer usage=0x900
+12-26 08:22:21.706  3435  7110 D Codec2Client: Surface configure completed
+12-26 08:22:22.081  3435  3627 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-26 08:22:22.081  3435  7109 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517575
+12-26 08:22:22.082  3435  7109 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:22:22.082  3435  7109 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:22:22.082  3435  7109 D Codec2Client: setOutputSurface -- generation=3517575 consumer usage=0x900
+12-26 08:22:22.084  3435  7109 D Codec2Client: Surface configure completed
+12-26 08:22:22.085  3435  7109 D CCodecBufferChannel: [c2.goldfish.h264.decoder#123] MediaCodec discarded an unknown buffer
+12-26 08:22:22.085  3435  7109 D CCodecBufferChannel: [c2.goldfish.h264.decoder#123] MediaCodec discarded an unknown buffer
+12-26 08:22:22.085  3435  7109 D CCodecBufferChannel: [c2.goldfish.h264.decoder#123] MediaCodec discarded an unknown buffer
+12-26 08:22:22.085  3435  7109 D CCodecBufferChannel: [c2.goldfish.h264.decoder#123] MediaCodec discarded an unknown buffer
+12-26 08:22:22.086  3435  3627 W cr_MediaCodecBridge: Codec released
+12-26 08:22:22.095  3435  7109 D MediaCodec: flushMediametrics
+12-26 08:22:22.096  3435  7109 D MediaCodec: flushMediametrics
+12-26 08:22:22.096  3435  7109 W MediaCodec: no metrics handle found
+12-26 08:22:22.100  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. AD:EA:31:88:7E:6E:F3:ED:4E:F2:7C:94:D7:6E:86:15
+12-26 08:22:22.101  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18532)] [.WebGL-0x25be10ddd500]GL ERROR :GL_INVALID_OPERATION : DoCreateAndTexStorage2DSharedImageINTERNAL: invalid mailbox name
+12-26 08:22:22.101  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18552)] [.WebGL-0x25be10ddd500]GL ERROR :GL_INVALID_OPERATION : DoBeginSharedImageAccessCHROMIUM: bound texture is not a shared image
+12-26 08:22:22.101  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(17737)] [.WebGL-0x25be10ddd500]GL ERROR :GL_INVALID_VALUE : glCopySubTextureCHROMIUM: invalid source texture target binding
+12-26 08:22:22.101  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18580)] [.WebGL-0x25be10ddd500]GL ERROR :GL_INVALID_OPERATION : DoEndSharedImageAccessCHROMIUM: bound texture is not a shared image
+12-26 08:22:22.124  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. AD:EA:31:88:7E:6E:F3:ED:4E:F2:7C:94:D7:6E:86:15
+12-26 08:22:22.124  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18532)] [.WebGL-0x25be10ddd500]GL ERROR :GL_INVALID_OPERATION : DoCreateAndTexStorage2DSharedImageINTERNAL: invalid mailbox name
+12-26 08:22:22.124  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18552)] [.WebGL-0x25be10ddd500]GL ERROR :GL_INVALID_OPERATION : DoBeginSharedImageAccessCHROMIUM: bound texture is not a shared image
+12-26 08:22:22.125  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(17737)] [.WebGL-0x25be10ddd500]GL ERROR :GL_INVALID_VALUE : glCopySubTextureCHROMIUM: invalid source texture target binding
+12-26 08:22:22.125  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18580)] [.WebGL-0x25be10ddd500]GL ERROR :GL_INVALID_OPERATION : DoEndSharedImageAccessCHROMIUM: bound texture is not a shared image
+12-26 08:22:23.689  3435  3627 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-26 08:22:23.689  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:22:23.690  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:22:23.690  3435  7115 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-26 08:22:23.692  3435  7115 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-26 08:22:23.701  3435  7114 I MediaCodec: MediaCodec will operate in async mode
+12-26 08:22:23.702  3435  7114 D MediaCodec: flushMediametrics
+12-26 08:22:23.702  3435  7114 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517576
+12-26 08:22:23.702  3435  7115 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-26 08:22:23.703  3435  7115 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 08:22:23.705  3435  3627 D MediaCodec: keep callback message for reclaim
+12-26 08:22:23.706  3435  7115 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 08:22:23.706  3435  7115 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 08:22:23.706  3435  7115 W Codec2Client: query -- param skipped: index = 1610614798.
+12-26 08:22:23.706  3435  7115 W Codec2Client: query -- param skipped: index = 2684356609.
+12-26 08:22:23.706  3435  7115 D CCodecBufferChannel: [c2.goldfish.h264.decoder#708] Created input block pool with allocatorID 16 => poolID 85 - OK (0)
+12-26 08:22:23.707  3435  7115 D CCodecBufferChannel: [c2.goldfish.h264.decoder#708] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-26 08:22:23.707  3435  7115 I CCodecBufferChannel: [c2.goldfish.h264.decoder#708] Created output block pool with allocatorID 18 => poolID 85 - OK
+12-26 08:22:23.707  3435  7115 D CCodecBufferChannel: [c2.goldfish.h264.decoder#708] Configured output block pool ids 85 => OK
+12-26 08:22:23.707  3435  7115 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:22:23.707  3435  7115 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:22:23.707  3435  7115 D Codec2Client: setOutputSurface -- generation=3517576 consumer usage=0x900
+12-26 08:22:23.710  3435  7115 D Codec2Client: Surface configure completed
+12-26 08:22:23.719  3435  4706 D CCodecBufferChannel: [c2.goldfish.h264.decoder#708] Ignoring stale input buffer done callback: last flush index = 0, frameIndex = 0
+12-26 08:22:27.835  3435  3627 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-26 08:22:27.836  3435  7069 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517577
+12-26 08:22:27.836  3435  7069 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:22:27.836  3435  7069 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:22:27.837  3435  7069 D Codec2Client: setOutputSurface -- generation=3517577 consumer usage=0x900
+12-26 08:22:27.854  3435  7069 D Codec2Client: Surface configure completed
+12-26 08:22:27.856  3435  7069 D CCodecBufferChannel: [c2.goldfish.h264.decoder#723] MediaCodec discarded an unknown buffer
+12-26 08:22:27.856  3435  7069 D CCodecBufferChannel: [c2.goldfish.h264.decoder#723] MediaCodec discarded an unknown buffer
+12-26 08:22:27.857  3435  7069 D CCodecBufferChannel: [c2.goldfish.h264.decoder#723] MediaCodec discarded an unknown buffer
+12-26 08:22:27.857  3435  7069 D CCodecBufferChannel: [c2.goldfish.h264.decoder#723] MediaCodec discarded an unknown buffer
+12-26 08:22:27.858  3435  3627 W cr_MediaCodecBridge: Codec released
+12-26 08:22:27.858  3435  3627 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-26 08:22:27.858  3435  7114 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517578
+12-26 08:22:27.860  3435  7114 D Codec2-OutputBufferQueue: remote graphic buffer migration 2/2
+12-26 08:22:27.860  3435  7114 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:22:27.860  3435  7114 D Codec2Client: setOutputSurface -- generation=3517578 consumer usage=0x900
+12-26 08:22:27.872  3435  7069 D MediaCodec: flushMediametrics
+12-26 08:22:27.875  3435  7069 D MediaCodec: flushMediametrics
+12-26 08:22:27.875  3435  7069 W MediaCodec: no metrics handle found
+12-26 08:22:27.882  3435  7114 D Codec2Client: Surface configure completed
+12-26 08:22:27.884  3435  7114 D CCodecBufferChannel: [c2.goldfish.h264.decoder#708] MediaCodec discarded an unknown buffer
+12-26 08:22:27.884  3435  7114 D CCodecBufferChannel: [c2.goldfish.h264.decoder#708] MediaCodec discarded an unknown buffer
+12-26 08:22:27.884  3435  7114 D CCodecBufferChannel: [c2.goldfish.h264.decoder#708] MediaCodec discarded an unknown buffer
+12-26 08:22:27.884  3435  7114 D CCodecBufferChannel: [c2.goldfish.h264.decoder#708] MediaCodec discarded an unknown buffer
+12-26 08:22:27.884  3435  7114 D CCodecBufferChannel: [c2.goldfish.h264.decoder#708] MediaCodec discarded an unknown buffer
+12-26 08:22:27.885  3435  7114 D CCodecBufferChannel: [c2.goldfish.h264.decoder#708] MediaCodec discarded an unknown buffer
+12-26 08:22:27.885  3435  3627 W cr_MediaCodecBridge: Codec released
+12-26 08:22:27.891  3435  7114 D MediaCodec: flushMediametrics
+12-26 08:22:27.891  3435  7114 D MediaCodec: flushMediametrics
+12-26 08:22:27.891  3435  7114 W MediaCodec: no metrics handle found
+12-26 08:22:27.894  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. 0B:81:AA:2A:5C:4B:10:BE:85:80:FB:8F:87:9B:2F:C5
+12-26 08:22:27.895  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18532)] [.WebGL-0x25be10ddd500]GL ERROR :GL_INVALID_OPERATION : DoCreateAndTexStorage2DSharedImageINTERNAL: invalid mailbox name
+12-26 08:22:27.895  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18552)] [.WebGL-0x25be10ddd500]GL ERROR :GL_INVALID_OPERATION : DoBeginSharedImageAccessCHROMIUM: bound texture is not a shared image
+12-26 08:22:27.895  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(17737)] [.WebGL-0x25be10ddd500]GL ERROR :GL_INVALID_VALUE : glCopySubTextureCHROMIUM: invalid source texture target binding
+12-26 08:22:27.895  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18580)] [.WebGL-0x25be10ddd500]GL ERROR :GL_INVALID_OPERATION : DoEndSharedImageAccessCHROMIUM: bound texture is not a shared image
+12-26 08:22:27.953  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. A9:C3:B9:2A:8C:E1:02:19:E0:FC:92:82:B4:D2:11:A9
+12-26 08:22:27.954  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18532)] [.WebGL-0x25be10ddd500]GL ERROR :GL_INVALID_OPERATION : DoCreateAndTexStorage2DSharedImageINTERNAL: invalid mailbox name
+12-26 08:22:27.954  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18552)] [.WebGL-0x25be10ddd500]GL ERROR :GL_INVALID_OPERATION : DoBeginSharedImageAccessCHROMIUM: bound texture is not a shared image
+12-26 08:22:27.954  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(17737)] [.WebGL-0x25be10ddd500]GL ERROR :GL_INVALID_VALUE : glCopySubTextureCHROMIUM: invalid source texture target binding
+12-26 08:22:27.954  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18580)] [.WebGL-0x25be10ddd500]GL ERROR :GL_INVALID_OPERATION : DoEndSharedImageAccessCHROMIUM: bound texture is not a shared image
+12-26 08:22:27.972  3435  3678 E chromium: [ERROR:shared_image_manager.cc(169)] SharedImageManager::ProduceGLTexture: Trying to produce a representation from a non-existent mailbox. A9:C3:B9:2A:8C:E1:02:19:E0:FC:92:82:B4:D2:11:A9
+12-26 08:22:27.973  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18532)] [.WebGL-0x25be10ddd500]GL ERROR :GL_INVALID_OPERATION : DoCreateAndTexStorage2DSharedImageINTERNAL: invalid mailbox name
+12-26 08:22:27.973  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18552)] [.WebGL-0x25be10ddd500]GL ERROR :GL_INVALID_OPERATION : DoBeginSharedImageAccessCHROMIUM: bound texture is not a shared image
+12-26 08:22:27.974  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(17737)] [.WebGL-0x25be10ddd500]GL ERROR :GL_INVALID_VALUE : glCopySubTextureCHROMIUM: invalid source texture target binding
+12-26 08:22:27.974  3435  3678 E chromium: [ERROR:gles2_cmd_decoder.cc(18580)] [.WebGL-0x25be10ddd500]GL ERROR :GL_INVALID_OPERATION : DoEndSharedImageAccessCHROMIUM: bound texture is not a shared image
+12-26 08:22:28.915  3435  3627 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-26 08:22:28.915  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:22:28.916  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:22:28.925  3435  7129 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-26 08:22:28.927   353  2030 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+12-26 08:22:28.928  3435  7129 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-26 08:22:28.934  3435  7128 I MediaCodec: MediaCodec will operate in async mode
+12-26 08:22:28.937  3435  7128 D MediaCodec: flushMediametrics
+12-26 08:22:28.937  3435  7128 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517579
+12-26 08:22:28.937  3435  7129 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-26 08:22:28.938  3435  7129 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 08:22:28.941  3435  3627 D MediaCodec: keep callback message for reclaim
+12-26 08:22:28.941  3435  7129 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 08:22:28.941  3435  7129 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 08:22:28.941  3435  7129 W Codec2Client: query -- param skipped: index = 1610614798.
+12-26 08:22:28.941  3435  7129 W Codec2Client: query -- param skipped: index = 2684356609.
+12-26 08:22:28.941  3435  7129 D CCodecBufferChannel: [c2.goldfish.h264.decoder#953] Created input block pool with allocatorID 16 => poolID 86 - OK (0)
+12-26 08:22:28.941  3435  7129 D CCodecBufferChannel: [c2.goldfish.h264.decoder#953] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-26 08:22:28.942  3435  7129 I CCodecBufferChannel: [c2.goldfish.h264.decoder#953] Created output block pool with allocatorID 18 => poolID 86 - OK
+12-26 08:22:28.942  3435  7129 D CCodecBufferChannel: [c2.goldfish.h264.decoder#953] Configured output block pool ids 86 => OK
+12-26 08:22:28.942  3435  7129 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:22:28.942  3435  7129 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:22:28.942  3435  7129 D Codec2Client: setOutputSurface -- generation=3517579 consumer usage=0x900
+12-26 08:22:28.951  3435  7129 D Codec2Client: Surface configure completed
+12-26 08:22:28.965  3435  4706 D CCodecBufferChannel: [c2.goldfish.h264.decoder#953] Ignoring stale input buffer done callback: last flush index = 0, frameIndex = 0
+12-26 08:22:29.106  3435  3627 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-26 08:22:29.107  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:22:29.108  3435  3627 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-26 08:22:29.119  3435  7133 D CCodec  : allocate(c2.goldfish.h264.decoder)
+12-26 08:22:29.127  3435  7133 I CCodec  : Created component [c2.goldfish.h264.decoder]
+12-26 08:22:29.191  3435  7132 I MediaCodec: MediaCodec will operate in async mode
+12-26 08:22:29.240  3435  7132 D MediaCodec: flushMediametrics
+12-26 08:22:29.240  3435  7132 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517580
+12-26 08:22:29.240  3435  7133 D CCodec  : [c2.goldfish.h264.decoder] buffers are bound to CCodec for this session
+12-26 08:22:29.241  3435  7133 W Codec2Client: query -- param skipped: index = 1107298332.
+12-26 08:22:29.246  3435  3627 D MediaCodec: keep callback message for reclaim
+12-26 08:22:29.247  3435  7133 W Codec2Client: query -- param skipped: index = 1342179345.
+12-26 08:22:29.247  3435  7133 W Codec2Client: query -- param skipped: index = 2415921170.
+12-26 08:22:29.247  3435  7133 W Codec2Client: query -- param skipped: index = 1610614798.
+12-26 08:22:29.247  3435  7133 W Codec2Client: query -- param skipped: index = 2684356609.
+12-26 08:22:29.248  3435  7133 D CCodecBufferChannel: [c2.goldfish.h264.decoder#708] Created input block pool with allocatorID 16 => poolID 87 - OK (0)
+12-26 08:22:29.248  3435  7133 D CCodecBufferChannel: [c2.goldfish.h264.decoder#708] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-26 08:22:29.249  3435  7133 I CCodecBufferChannel: [c2.goldfish.h264.decoder#708] Created output block pool with allocatorID 18 => poolID 87 - OK
+12-26 08:22:29.249  3435  7133 D CCodecBufferChannel: [c2.goldfish.h264.decoder#708] Configured output block pool ids 87 => OK
+12-26 08:22:29.249  3435  7133 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:22:29.249  3435  7133 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:22:29.249  3435  7133 D Codec2Client: setOutputSurface -- generation=3517580 consumer usage=0x900
+12-26 08:22:29.250  3435  7133 D Codec2Client: Surface configure completed
+12-26 08:22:29.393  3435  4706 D CCodecBufferChannel: [c2.goldfish.h264.decoder#708] Ignoring stale input buffer done callback: last flush index = 0, frameIndex = 0
+12-26 08:22:31.008  3435  3627 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-26 08:22:31.008  3435  7132 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3517581
+12-26 08:22:31.008  3435  7132 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-26 08:22:31.009  3435  7132 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-26 08:22:31.009  3435  7132 D Codec2Client: setOutputSurface -- generation=3517581 consumer usage=0x900
+12-26 08:22:31.010  3435  7132 D Codec2Client: Surface configure completed
+12-26 08:22:31.012  3435  7132 D CCodecBufferChannel: [c2.goldfish.h264.decoder#708] MediaCodec discarded an unknown buffer
+12-26 08:22:31.012  3435  7132 D CCodecBufferChannel: [c2.goldfish.h264.decoder#708] MediaCodec discarded an unknown buffer
+12-26 08:22:31.012  3435  7132 D CCodecBufferChannel: [c2.goldfish.h264.decoder#708] MediaCodec discarded an unknown buffer
+12-26 08:22:31.012  3435  7132 D CCodecBufferChannel: [c2.goldfish.h264.decoder#708] MediaCodec discarded an unknown buffer
+12-26 08:22:31.013  3435  3627 W cr_MediaCodecBridge: Codec released
+12-26 08:22:31.029  3435  7132 D MediaCodec: flushMediametrics
+12-26 08:22:31.029  3435  7132 D MediaCodec: flushMediametrics
+12-26 08:22:31.029  3435  7132 W MediaCodec: no metrics handle found
