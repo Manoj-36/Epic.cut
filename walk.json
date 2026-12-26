@@ -1,0 +1,418 @@
+[
+ {
+  "id": "99-phone/cutout",
+  "device": "iphone-5-17-pro-max-k",
+  "checks": [
+   {
+    "name": "the first outline works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap sets a point",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "the outline of the tap works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the Track object button is on the screen",
+    "ok": true,
+    "detail": [
+     181.1328125,
+     746,
+     true
+    ]
+   },
+   {
+    "name": "the progress box says what is happening",
+    "ok": true,
+    "detail": "\nCutting out 0%\nYou can go on editing.\nMinimize\n"
+   },
+   {
+    "name": "the clip has an outline",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the car is still there, nearly all of it",
+    "ok": true,
+    "detail": [
+     [
+      0.1,
+      0.89
+     ],
+     [
+      0.3,
+      0.92
+     ],
+     [
+      0.6,
+      0.91
+     ]
+    ]
+   },
+   {
+    "name": "the ground is gone",
+    "ok": true,
+    "detail": [
+     [
+      0.1,
+      206,
+      57221
+     ],
+     [
+      0.3,
+      183,
+      57300
+     ],
+     [
+      0.6,
+      170,
+      57314
+     ]
+    ]
+   },
+   {
+    "name": "Done puts it on its own layer",
+    "ok": true,
+    "detail": [
+     false,
+     true
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms to the first suggestion, files included": 4301,
+   "ms for one tap": 6296,
+   "where the tap went, what is kept": {
+    "red": 21,
+    "dot": [
+     224.8000030517578,
+     428.8999938964844
+    ],
+    "stage": [
+     0,
+     52,
+     440,
+     508
+    ],
+    "says": "\n1\n"
+   },
+   "the workers said": [],
+   "ms for the whole clip here, not a phone's speed": 1745,
+   "and during the run": [
+    "info: cut-out: 14 looks at 24 pictures, 2046 ms each, 512 on wasm, two at work, 3 guesses right; reading 15, keeping 1, waiting for the look 1093, remembering and outline 506, tidying 150, learning 204, between 6"
+   ],
+   "red points of the car, green points of the ground": [
+    [
+     0.1,
+     206,
+     57221
+    ],
+    [
+     0.3,
+     183,
+     57300
+    ],
+    [
+     0.6,
+     170,
+     57314
+    ]
+   ],
+   "red points before": [
+    231,
+    198,
+    186
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 133.27
+ },
+ {
+  "id": "99-phone/cutoutLong",
+  "device": "iphone-5-17-pro-max-k",
+  "checks": [
+   {
+    "name": "the first outline works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap sets a point",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "the outline of the tap works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the Track object button is on the screen",
+    "ok": true,
+    "detail": [
+     181.1328125,
+     746,
+     true
+    ]
+   },
+   {
+    "name": "the progress box says what is happening",
+    "ok": true,
+    "detail": "\nCutting out 0%\nYou can go on editing.\nMinimize\n"
+   },
+   {
+    "name": "the clip has an outline",
+    "ok": true,
+    "detail": [
+     "Cut out. In some pictures it was not seen and is empty there. Play it once to check."
+    ]
+   },
+   {
+    "name": "the car is still there, nearly all of it",
+    "ok": true,
+    "detail": [
+     [
+      0.5,
+      0.89
+     ],
+     [
+      1.5,
+      0.91
+     ],
+     [
+      3,
+      0.89
+     ],
+     [
+      7,
+      0.94
+     ],
+     [
+      8.5,
+      0.88
+     ],
+     [
+      9.5,
+      0.92
+     ],
+     [
+      11,
+      0.94
+     ],
+     [
+      12.5,
+      0.84
+     ],
+     [
+      13.5,
+      0.9
+     ]
+    ]
+   },
+   {
+    "name": "the ground is gone",
+    "ok": true,
+    "detail": [
+     [
+      0.5,
+      415,
+      56962
+     ],
+     [
+      1.5,
+      324,
+      57068
+     ],
+     [
+      3,
+      218,
+      57242
+     ],
+     [
+      7,
+      210,
+      57264
+     ],
+     [
+      8.5,
+      335,
+      57091
+     ],
+     [
+      9.5,
+      410,
+      56972
+     ],
+     [
+      11,
+      465,
+      56843
+     ],
+     [
+      12.5,
+      157,
+      57336
+     ],
+     [
+      13.5,
+      346,
+      57018
+     ]
+    ]
+   },
+   {
+    "name": "nothing else is kept while the car is away",
+    "ok": true,
+    "detail": [
+     [
+      4.5,
+      0,
+      57600
+     ],
+     [
+      5.5,
+      0,
+      57600
+     ]
+    ]
+   },
+   {
+    "name": "Done puts it on its own layer",
+    "ok": true,
+    "detail": [
+     false,
+     true
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms to the first suggestion, files included": 84,
+   "ms for one tap": 5001,
+   "where the tap went, what is kept": {
+    "red": 20,
+    "dot": [
+     224.8000030517578,
+     428.8999938964844
+    ],
+    "stage": [
+     0,
+     52,
+     440,
+     508
+    ],
+    "says": "\n1\n"
+   },
+   "the workers said": [
+    "error: TypeError: undefined is not an object (evaluating '$.comp.care=2')",
+    "error: TypeError: undefined is not an object (evaluating '$.comp.care=2')",
+    "error: TypeError: undefined is not an object (evaluating '$.comp.care=2')",
+    "error: TypeError: undefined is not an object (evaluating '$.comp.care=2')"
+   ],
+   "ms for the whole clip here, not a phone's speed": 354108,
+   "and during the run": [
+    "error: TypeError: undefined is not an object (evaluating '$.comp.care=2')",
+    "error: TypeError: undefined is not an object (evaluating '$.comp.care=2')",
+    "error: TypeError: undefined is not an object (evaluating '$.comp.care=2')",
+    "error: TypeError: undefined is not an object (evaluating '$.comp.care=2')",
+    "error: TypeError: undefined is not an object (evaluating '$.comp.care=2')",
+    "info: cut-out: 247 looks at 450 pictures, 1389 ms each, 512 on wasm, two at work, 115 guesses right; reading 37, keeping 1, waiting for the look 625, remembering and outline 486, tidying 100, learning 168, between 11"
+   ],
+   "red points of the car, green points of the ground": [
+    [
+     0.5,
+     415,
+     56962
+    ],
+    [
+     1.5,
+     324,
+     57068
+    ],
+    [
+     3,
+     218,
+     57242
+    ],
+    [
+     7,
+     210,
+     57264
+    ],
+    [
+     8.5,
+     335,
+     57091
+    ],
+    [
+     9.5,
+     410,
+     56972
+    ],
+    [
+     11,
+     465,
+     56843
+    ],
+    [
+     12.5,
+     157,
+     57336
+    ],
+    [
+     13.5,
+     346,
+     57018
+    ]
+   ],
+   "red points before": [
+    468,
+    356,
+    245,
+    224,
+    379,
+    445,
+    494,
+    187,
+    383
+   ],
+   "while the car is away": [
+    [
+     4.5,
+     0,
+     57600
+    ],
+    [
+     5.5,
+     0,
+     57600
+    ]
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 448.88
+ }
+]
