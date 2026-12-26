@@ -1,0 +1,1609 @@
+[
+ {
+  "id": "30-looks/clipAnimations1",
+  "device": "high",
+  "checks": [
+   {
+    "name": "clip animations",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors after animations",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 42.3,
+   "decode": 119
+  },
+  "console": [],
+  "seconds": 18.34
+ },
+ {
+  "id": "30-looks/clipAnimations2",
+  "device": "high",
+  "checks": [
+   {
+    "name": "clip animations",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors after animations",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 44.2,
+   "decode": 135
+  },
+  "console": [],
+  "seconds": 17.938
+ },
+ {
+  "id": "30-looks/clipAnimations3",
+  "device": "high",
+  "checks": [
+   {
+    "name": "clip animations",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors after animations",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 43.7,
+   "decode": 129
+  },
+  "console": [],
+  "seconds": 17.669
+ },
+ {
+  "id": "30-looks/clipAnimations4",
+  "device": "high",
+  "checks": [
+   {
+    "name": "clip animations",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors after animations",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 43.1,
+   "decode": 142
+  },
+  "console": [],
+  "seconds": 18.205
+ },
+ {
+  "id": "30-looks/clipAnimations5",
+  "device": "high",
+  "checks": [
+   {
+    "name": "clip animations",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors after animations",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 44.5,
+   "decode": 141
+  },
+  "console": [],
+  "seconds": 19.204
+ },
+ {
+  "id": "30-looks/clipAnimations6",
+  "device": "high",
+  "checks": [
+   {
+    "name": "clip animations",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors after animations",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 42.4,
+   "decode": 42
+  },
+  "console": [],
+  "seconds": 21.749
+ },
+ {
+  "id": "30-looks/backgrounds",
+  "device": "high",
+  "checks": [
+   {
+    "name": "colour shows above the picture",
+    "ok": true,
+    "detail": [
+     255,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "gradient runs to the second colour",
+    "ok": true,
+    "detail": [
+     [
+      195,
+      0,
+      60
+     ],
+     [
+      59,
+      0,
+      196
+     ]
+    ]
+   },
+   {
+    "name": "blur fills the bars",
+    "ok": true,
+    "detail": [
+     92,
+     92,
+     92
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 42.7,
+   "decode": 117
+  },
+  "console": [],
+  "seconds": 2.898
+ },
+ {
+  "id": "35-grading/gradients",
+  "device": "high",
+  "checks": [
+   {
+    "name": "soft gradients have no steps",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "strayFromSmooth": {
+    "nothing": {
+     "mean": 0.014,
+     "worst": 0.071,
+     "flat": 3
+    },
+    "daybreak": {
+     "mean": 0.032,
+     "worst": 0.124,
+     "flat": 3
+    },
+    "streetlamp": {
+     "mean": 0.048,
+     "worst": 0.201,
+     "flat": 12
+    },
+    "haldi": {
+     "mean": 0.031,
+     "worst": 0.119,
+     "flat": 3
+    },
+    "exposure": {
+     "mean": 0.064,
+     "worst": 0.264,
+     "flat": 3
+    },
+    "curve": {
+     "mean": 0.039,
+     "worst": 0.194,
+     "flat": 3
+    },
+    "fade": {
+     "mean": 0.104,
+     "worst": 0.254,
+     "flat": 9
+    }
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 42.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.824
+ },
+ {
+  "id": "35-grading/wheels",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the middle wheel turns grey towards red",
+    "ok": true,
+    "detail": {
+     "was": [
+      128,
+      128,
+      128
+     ],
+     "red": [
+      161,
+      120,
+      120
+     ]
+    }
+   },
+   {
+    "name": "undo takes it back",
+    "ok": true,
+    "detail": {
+     "was": [
+      128,
+      128,
+      128
+     ],
+     "back": [
+      128,
+      128,
+      128
+     ]
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 1.885
+ },
+ {
+  "id": "35-grading/cookedPaths",
+  "device": "high",
+  "checks": [
+   {
+    "name": "one filter looks the same whichever program draws it",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 44.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 8.504
+ },
+ {
+  "id": "35-grading/settings",
+  "device": "high",
+  "checks": [
+   {
+    "name": "every size and colour setting shows",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 43.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 52.097
+ },
+ {
+  "id": "35-grading/tableKept",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the table works",
+    "ok": true,
+    "detail": [
+     64,
+     129,
+     192
+    ]
+   },
+   {
+    "name": "and after closing and opening the page",
+    "ok": true,
+    "detail": [
+     64,
+     129,
+     192
+    ]
+   },
+   {
+    "name": "and on a copy from the backup file",
+    "ok": true,
+    "detail": [
+     64,
+     129,
+     192
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 42.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 8.205
+ },
+ {
+  "id": "35-grading/skin",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the face changes, the helmet and the flag do not",
+    "ok": true,
+    "detail": {
+     "face": 2.76,
+     "helmet": 0.01,
+     "flag": 0.52
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 2.646
+ },
+ {
+  "id": "35-grading/panels",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a filter is picked",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "holding Compare shows the picture without it, letting go brings it back",
+    "ok": true,
+    "detail": {
+     "before": 128.74021527776085,
+     "dark": 100.83048611111111,
+     "held": 128.74021527776085,
+     "after": 100.83048611111111
+    }
+   },
+   {
+    "name": "comparing changes nothing",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the last used are kept",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "favourites",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "an effect shows its own settings",
+    "ok": true,
+    "detail": [
+     "Dot size",
+     "Dark colour",
+     "Light colour"
+    ]
+   },
+   {
+    "name": "another effect starts with its own settings",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 42.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.243
+ },
+ {
+  "id": "48-framing/closeup",
+  "device": "high",
+  "checks": [
+   {
+    "name": "before the tap: the bar fits and the picture is free",
+    "ok": true,
+    "detail": {
+     "out": false,
+     "over": false,
+     "l": [
+      {
+       "n": "Cancel",
+       "h": 36,
+       "out": false
+      }
+     ],
+     "wide": false,
+     "tall": 364
+    }
+   },
+   {
+    "name": "after the tap: the bar fits and the picture is free",
+    "ok": true,
+    "detail": {
+     "out": false,
+     "over": false,
+     "l": [
+      {
+       "n": "One second",
+       "h": 30,
+       "out": false
+      },
+      {
+       "n": "From here on",
+       "h": 30,
+       "out": false
+      },
+      {
+       "n": "Whole clip",
+       "h": 30,
+       "out": false
+      },
+      {
+       "n": "Other place",
+       "h": 36,
+       "out": false
+      },
+      {
+       "n": "Cancel",
+       "h": 36,
+       "out": false
+      },
+      {
+       "n": "Done",
+       "h": 36,
+       "out": false
+      }
+     ],
+     "wide": false,
+     "tall": 258
+    }
+   },
+   {
+    "name": "says that it is sharp",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "nothing is written before Done",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a second of close-up in the middle, one step to undo",
+    "ok": true,
+    "detail": [
+     {
+      "id": "cmy3r7cns1uqbo9",
+      "start": 0,
+      "dur": 1,
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "crop": {
+       "l": 0,
+       "t": 0,
+       "r": 0,
+       "b": 0
+      }
+     },
+     {
+      "id": "cmy3r7qwf4rgx5",
+      "start": 1,
+      "dur": 1,
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "crop": {
+       "l": 0.3646484375,
+       "t": 0.3222222054543221,
+       "r": 0.4595703125,
+       "b": 0.1222222389901223
+      }
+     },
+     {
+      "id": "cmy3r7qwf5wl1t",
+      "start": 2,
+      "dur": 1,
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "crop": {
+       "l": 0,
+       "t": 0,
+       "r": 0,
+       "b": 0
+      }
+     },
+     {
+      "id": "cmy3r7cnu1vdwlo",
+      "start": 3,
+      "dur": 1,
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "crop": {
+       "l": 0,
+       "t": 0,
+       "r": 0,
+       "b": 0
+      }
+     }
+    ]
+   },
+   {
+    "name": "shows the tapped place in the middle, 1.8 times as large",
+    "ok": true,
+    "detail": {
+     "e": 0.22898910984848486,
+     "plain": 84.78190104166667,
+     "m": 264
+    }
+   },
+   {
+    "name": "one undo brings the shot back",
+    "ok": true,
+    "detail": [
+     {
+      "id": "cmy3r7cns1uqbo9",
+      "start": 0,
+      "dur": 3,
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "crop": {
+       "l": 0,
+       "t": 0,
+       "r": 0,
+       "b": 0
+      }
+     },
+     {
+      "id": "cmy3r7cnu1vdwlo",
+      "start": 3,
+      "dur": 1,
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "crop": {
+       "l": 0,
+       "t": 0,
+       "r": 0,
+       "b": 0
+      }
+     }
+    ]
+   },
+   {
+    "name": "says plainly that the video is too small",
+    "ok": true,
+    "detail": "This video is too small for a sharp close-up."
+   },
+   {
+    "name": "Cancel changes nothing",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {
+   "difference to the same place enlarged": {
+    "e": 0.22898910984848486,
+    "plain": 84.78190104166667,
+    "m": 264
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 44.1,
+   "decode": 126
+  },
+  "console": [],
+  "seconds": 30.452
+ },
+ {
+  "id": "48-framing/match",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "b_coffee.mp4 is not among the clips here",
+  "tier": null,
+  "console": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "seconds": 1.761
+ },
+ {
+  "id": "48-framing/run",
+  "device": "high",
+  "checks": [
+   {
+    "name": "takes the quick run, not the long shot after it",
+    "ok": true,
+    "detail": "This cutSeveral shotsFinds the person in every shot and lays them all on the first one.ShotsCancelLine up 5 shots"
+   },
+   {
+    "name": "a run: the bar fits and the picture is free",
+    "ok": true,
+    "detail": {
+     "out": false,
+     "over": false,
+     "l": [
+      {
+       "n": "This cut",
+       "h": 30,
+       "out": false
+      },
+      {
+       "n": "Several shots",
+       "h": 30,
+       "out": false
+      },
+      {
+       "n": "Cancel",
+       "h": 36,
+       "out": false
+      },
+      {
+       "n": "Line up 5 shots",
+       "h": 36,
+       "out": false
+      }
+     ],
+     "wide": false,
+     "tall": 258
+    }
+   },
+   {
+    "name": "says which shot it looks at",
+    "ok": true,
+    "detail": "shot 2 of 5"
+   },
+   {
+    "name": "Cancel stops it and changes nothing",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "one step, and it says how many",
+    "ok": true,
+    "detail": [
+     "All 5 shots lined up."
+    ]
+   },
+   {
+    "name": "the shot after the run is as it was",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "within 3% of the place and 10% of the size at every cut",
+    "ok": true,
+    "detail": [
+     {
+      "x": 0.0013,
+      "y": -0.0012,
+      "size": 0.9825
+     },
+     {
+      "x": 0.0044,
+      "y": -0.0015,
+      "size": 1.04
+     },
+     {
+      "x": 0,
+      "y": 0,
+      "size": 1
+     }
+    ]
+   },
+   {
+    "name": "no edge shows",
+    "ok": true,
+    "detail": [
+     {
+      "id": "cmy3r81fk1yffw3",
+      "start": 0,
+      "dur": 0.25,
+      "x": 0,
+      "y": 0.038273890079601136,
+      "scale": 1.0805477801592023,
+      "crop": {
+       "l": 0,
+       "t": 0,
+       "r": 0,
+       "b": 0
+      }
+     },
+     {
+      "id": "cmy3r81fk1zwk7z",
+      "start": 0.25,
+      "dur": 0.25,
+      "x": 0.0000031075123357038326,
+      "y": 0.0314862449169123,
+      "scale": 1.7693579443803522,
+      "crop": {
+       "l": 0,
+       "t": 0,
+       "r": 0,
+       "b": 0
+      }
+     },
+     {
+      "id": "cmy3r81fk20g5ay",
+      "start": 0.5,
+      "dur": 0.25,
+      "x": -0.1978585346204797,
+      "y": -0.27745290205531276,
+      "scale": 1.5549058041106256,
+      "crop": {
+       "l": 0,
+       "t": 0,
+       "r": 0,
+       "b": 0
+      }
+     },
+     {
+      "id": "cmy3r81fk21kznb",
+      "start": 0.75,
+      "dur": 0.25,
+      "x": 0.007991174019104208,
+      "y": 0.04918607154967894,
+      "scale": 2.8094908816127386,
+      "crop": {
+       "l": 0,
+       "t": 0,
+       "r": 0,
+       "b": 0
+      }
+     },
+     {
+      "id": "cmy3r81fk22ffew",
+      "start": 1,
+      "dur": 0.25,
+      "x": -6.938893903907228e-17,
+      "y": 0.03827389007960113,
+      "scale": 1.0805477801592023,
+      "crop": {
+       "l": 0,
+       "t": 0,
+       "r": 0,
+       "b": 0
+      }
+     }
+    ]
+   },
+   {
+    "name": "one undo brings all back",
+    "ok": true,
+    "detail": [
+     {
+      "id": "cmy3r81fk1yffw3",
+      "start": 0,
+      "dur": 0.25,
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "crop": {
+       "l": 0,
+       "t": 0,
+       "r": 0,
+       "b": 0
+      }
+     },
+     {
+      "id": "cmy3r81fk1zwk7z",
+      "start": 0.25,
+      "dur": 0.25,
+      "x": 0.1,
+      "y": 0.04,
+      "scale": 1.2,
+      "crop": {
+       "l": 0,
+       "t": 0,
+       "r": 0,
+       "b": 0
+      }
+     },
+     {
+      "id": "cmy3r81fk20g5ay",
+      "start": 0.5,
+      "dur": 0.25,
+      "x": -0.08,
+      "y": 0.06,
+      "scale": 1.3,
+      "crop": {
+       "l": 0,
+       "t": 0,
+       "r": 0,
+       "b": 0
+      }
+     },
+     {
+      "id": "cmy3r81fk21kznb",
+      "start": 0.75,
+      "dur": 0.25,
+      "x": 0.06,
+      "y": -0.05,
+      "scale": 1.7,
+      "crop": {
+       "l": 0,
+       "t": 0,
+       "r": 0,
+       "b": 0
+      }
+     },
+     {
+      "id": "cmy3r81fk22ffew",
+      "start": 1,
+      "dur": 0.25,
+      "x": -0.05,
+      "y": 0.02,
+      "scale": 1.4,
+      "crop": {
+       "l": 0,
+       "t": 0,
+       "r": 0,
+       "b": 0
+      }
+     },
+     {
+      "id": "cmy3r81fk23qok8",
+      "start": 1.25,
+      "dur": 2,
+      "x": 0.2,
+      "y": 0,
+      "scale": 1,
+      "crop": {
+       "l": 0,
+       "t": 0,
+       "r": 0,
+       "b": 0
+      }
+     }
+    ]
+   }
+  ],
+  "measures": {
+   "seconds for 5 shots": 0.793,
+   "left over against the first shot": [
+    {
+     "x": 0.0013,
+     "y": -0.0012,
+     "size": 0.9825
+    },
+    {
+     "x": 0.0044,
+     "y": -0.0015,
+     "size": 1.04
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "size": 1
+    }
+   ],
+   "all enlarged by": 1.0805477801592023
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 76.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 7.322
+ },
+ {
+  "id": "48-framing/sharp",
+  "device": "high",
+  "checks": [
+   {
+    "name": "track-face: sharp at 2.5 times",
+    "ok": true,
+    "detail": {
+     "limit": {
+      "sharp": 0.887,
+      "off": 3.6,
+      "halo": 0
+     },
+     "plain": {
+      "sharp": 0.759,
+      "off": 5.87,
+      "halo": 0
+     },
+     "tool": {
+      "sharp": 0.965,
+      "off": 5.48,
+      "halo": 0.05
+     }
+    }
+   },
+   {
+    "name": "track-face: nearer to the real picture than plain drawing, no halos",
+    "ok": true,
+    "detail": {
+     "limit": {
+      "sharp": 0.887,
+      "off": 3.6,
+      "halo": 0
+     },
+     "plain": {
+      "sharp": 0.759,
+      "off": 5.87,
+      "halo": 0
+     },
+     "tool": {
+      "sharp": 0.965,
+      "off": 5.48,
+      "halo": 0.05
+     }
+    }
+   },
+   {
+    "name": "the export shows the preview",
+    "ok": false,
+    "detail": [
+     {
+      "file": {
+       "sharp": 0.93,
+       "off": 5.33,
+       "halo": 0.05
+      },
+      "apart": {
+       "sharp": 0.961,
+       "off": 3.22,
+       "halo": 0.01
+      }
+     },
+     {
+      "sharp": 1.001,
+      "off": 1.68,
+      "halo": 0
+     }
+    ]
+   },
+   {
+    "name": "b_astro: sharp at 2.5 times",
+    "ok": true,
+    "detail": {
+     "limit": {
+      "sharp": 0.879,
+      "off": 2.75,
+      "halo": 0
+     },
+     "plain": {
+      "sharp": 0.748,
+      "off": 4.88,
+      "halo": 0
+     },
+     "tool": {
+      "sharp": 0.942,
+      "off": 4.42,
+      "halo": 0.12
+     }
+    }
+   },
+   {
+    "name": "b_astro: nearer to the real picture than plain drawing, no halos",
+    "ok": true,
+    "detail": {
+     "limit": {
+      "sharp": 0.879,
+      "off": 2.75,
+      "halo": 0
+     },
+     "plain": {
+      "sharp": 0.748,
+      "off": 4.88,
+      "halo": 0
+     },
+     "tool": {
+      "sharp": 0.942,
+      "off": 4.42,
+      "halo": 0.12
+     }
+    }
+   },
+   {
+    "name": "figure: sharp at 2.5 times",
+    "ok": true,
+    "detail": {
+     "limit": {
+      "sharp": 0.912,
+      "off": 3.09,
+      "halo": 0
+     },
+     "plain": {
+      "sharp": 0.808,
+      "off": 5.22,
+      "halo": 0
+     },
+     "tool": {
+      "sharp": 1.03,
+      "off": 5.07,
+      "halo": 0
+     }
+    }
+   },
+   {
+    "name": "figure: nearer to the real picture than plain drawing, no halos",
+    "ok": true,
+    "detail": {
+     "limit": {
+      "sharp": 0.912,
+      "off": 3.09,
+      "halo": 0
+     },
+     "plain": {
+      "sharp": 0.808,
+      "off": 5.22,
+      "halo": 0
+     },
+     "tool": {
+      "sharp": 1.03,
+      "off": 5.07,
+      "halo": 0
+     }
+    }
+   }
+  ],
+  "measures": {
+   "track-face": {
+    "limit": {
+     "sharp": 0.887,
+     "off": 3.6,
+     "halo": 0
+    },
+    "plain": {
+     "sharp": 0.759,
+     "off": 5.87,
+     "halo": 0
+    },
+    "tool": {
+     "sharp": 0.965,
+     "off": 5.48,
+     "halo": 0.05
+    }
+   },
+   "the export, and that of the footage itself": [
+    {
+     "file": {
+      "sharp": 0.93,
+      "off": 5.33,
+      "halo": 0.05
+     },
+     "apart": {
+      "sharp": 0.961,
+      "off": 3.22,
+      "halo": 0.01
+     }
+    },
+    {
+     "sharp": 1.001,
+     "off": 1.68,
+     "halo": 0
+    }
+   ],
+   "b_astro": {
+    "limit": {
+     "sharp": 0.879,
+     "off": 2.75,
+     "halo": 0
+    },
+    "plain": {
+     "sharp": 0.748,
+     "off": 4.88,
+     "halo": 0
+    },
+    "tool": {
+     "sharp": 0.942,
+     "off": 4.42,
+     "halo": 0.12
+    }
+   },
+   "figure": {
+    "limit": {
+     "sharp": 0.912,
+     "off": 3.09,
+     "halo": 0
+    },
+    "plain": {
+     "sharp": 0.808,
+     "off": 5.22,
+     "halo": 0
+    },
+    "tool": {
+     "sharp": 1.03,
+     "off": 5.07,
+     "halo": 0
+    }
+   }
+  },
+  "state": "FAIL",
+  "tier": {
+   "tier": "low",
+   "draw": 42.7,
+   "decode": 41
+  },
+  "console": [],
+  "seconds": 31.279
+ },
+ {
+  "id": "48-framing/matchFace",
+  "device": "high",
+  "checks": [
+   {
+    "name": "within 3% of the place and 10% of the size",
+    "ok": true,
+    "detail": [
+     {
+      "id": "cmy3r8v7q3awjtf",
+      "start": 10,
+      "dur": 10,
+      "x": -2.7755575615628914e-17,
+      "y": 4.163336342344337e-17,
+      "scale": 1,
+      "crop": {
+       "l": 0,
+       "t": 0,
+       "r": 0,
+       "b": 0
+      }
+     },
+     []
+    ]
+   }
+  ],
+  "measures": {
+   "left over after finding": {
+    "id": "cmy3r8v7q3awjtf",
+    "start": 10,
+    "dur": 10,
+    "x": -2.7755575615628914e-17,
+    "y": 4.163336342344337e-17,
+    "scale": 1,
+    "crop": {
+     "l": 0,
+     "t": 0,
+     "r": 0,
+     "b": 0
+    }
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 42.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.909
+ },
+ {
+  "id": "86-texts/change",
+  "device": "high",
+  "checks": [
+   {
+    "name": "one row for each text, in order, the flicker as one",
+    "ok": true,
+    "detail": [
+     "OPENING",
+     "one two\nthree",
+     "small",
+     "line 1"
+    ]
+   },
+   {
+    "name": "all looks of the word changed together",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "longer words stay as wide and on as many lines as the old ones",
+    "ok": true,
+    "detail": {
+     "was": {
+      "w": 545.4000854492188,
+      "n": 1,
+      "em": 120
+     },
+     "now": {
+      "w": 538.6434326171875,
+      "n": 1,
+      "em": 31.5
+     }
+    }
+   },
+   {
+    "name": "the row shows its moment and is chosen",
+    "ok": true,
+    "detail": {
+     "t": 1.4,
+     "sel": 1
+    }
+   },
+   {
+    "name": "shorter words keep the size",
+    "ok": true,
+    "detail": {
+     "was": {
+      "w": 545.4000854492188,
+      "n": 1,
+      "em": 120
+     },
+     "now": {
+      "w": 163.9199981689453,
+      "n": 1,
+      "em": 120
+     }
+    }
+   },
+   {
+    "name": "Kannada fits too",
+    "ok": true,
+    "detail": {
+     "was": {
+      "w": 545.4000854492188,
+      "n": 1,
+      "em": 120
+     },
+     "now": {
+      "w": 543.6449584960938,
+      "n": 1,
+      "em": 45
+     }
+    }
+   },
+   {
+    "name": "two lines stay two lines",
+    "ok": true,
+    "detail": {
+     "w2": {
+      "w": 469.1999206542969,
+      "n": 2,
+      "em": 120
+     },
+     "now": {
+      "w": 470.89971923828125,
+      "n": 2,
+      "em": 57
+     }
+    }
+   },
+   {
+    "name": "undo goes back through the changes",
+    "ok": true,
+    "detail": [
+     "OPENING",
+     "OPENING",
+     "OPENING",
+     "OPENING",
+     "small"
+    ]
+   },
+   {
+    "name": "no clip came or went",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 42.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 9.056
+ },
+ {
+  "id": "86-texts/addAndFree",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a new text at the playhead, not on top of another",
+    "ok": true,
+    "detail": {
+     "id": "cmy3r97kdn3l05",
+     "text": "New words",
+     "start": 3,
+     "x": 0,
+     "y": -0.10625000000000001
+    }
+   },
+   {
+    "name": "its field is ready to type in",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "set free, the words get their full size",
+    "ok": true,
+    "detail": {
+     "w": {
+      "w": 545.4000854492188,
+      "n": 1,
+      "em": 120
+     },
+     "f": {
+      "w": 885.1204223632812,
+      "n": 2,
+      "em": 120
+     }
+    }
+   },
+   {
+    "name": "deleting a row takes all its looks",
+    "ok": true,
+    "detail": 21
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 42.9,
+   "decode": 46
+  },
+  "console": [],
+  "seconds": 5.923
+ },
+ {
+  "id": "86-texts/afterUse",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the template offers its texts",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 42.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.624
+ },
+ {
+  "id": "94-panels/onceOnly",
+  "device": "high",
+  "checks": [
+   {
+    "name": "both sides were there to compare",
+    "ok": true,
+    "detail": 43
+   },
+   {
+    "name": "nothing is offered on both sides",
+    "ok": true,
+    "detail": {
+     "n": 0,
+     "some": []
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 43.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 27.735
+ },
+ {
+  "id": "94-panels/chooseAndChange",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the library is on the left, with two whole rows in sight",
+    "ok": true,
+    "detail": {
+     "tiles": 40,
+     "shown": 8
+    }
+   },
+   {
+    "name": "and not on the right",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap on the left changes the layer, its settings are on the right",
+    "ok": true,
+    "detail": {
+     "name": "Tilt shift",
+     "id": "tiltshift",
+     "strength": true
+    }
+   },
+   {
+    "name": "asked for on a clip, it goes onto that clip",
+    "ok": true,
+    "detail": {
+     "on": true,
+     "layers": 1,
+     "sel": [
+      "cmy3r9yus6cwbrp"
+     ]
+    }
+   },
+   {
+    "name": "and off again",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a ready style goes onto the chosen text, words kept, nothing added",
+    "ok": true,
+    "detail": {
+     "n": 7,
+     "m": 7
+    }
+   },
+   {
+    "name": "one step back undoes it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 42.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 8.437
+ },
+ {
+  "id": "94-panels/trackHeads",
+  "device": "high",
+  "checks": [
+   {
+    "name": "every track has its signs in one line inside its row",
+    "ok": true,
+    "detail": [
+     {
+      "row": "tl-headrow row-text",
+      "out": 0,
+      "lines": 1,
+      "eye": 156
+     },
+     {
+      "row": "tl-headrow row-fx",
+      "out": 0,
+      "lines": 1,
+      "eye": 156
+     },
+     {
+      "row": "tl-headrow row-text",
+      "out": 0,
+      "lines": 1,
+      "eye": 156
+     },
+     {
+      "row": "tl-headrow row-main",
+      "out": 0,
+      "lines": 1,
+      "eye": 156
+     },
+     {
+      "row": "tl-headrow row-audio",
+      "out": 0,
+      "lines": 1,
+      "eye": 156
+     }
+    ]
+   },
+   {
+    "name": "and the locks stand below each other",
+    "ok": true,
+    "detail": [
+     156,
+     156,
+     156,
+     156,
+     156
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 43.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.718
+ }
+]
