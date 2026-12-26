@@ -200,10 +200,11 @@ export class Cutter {
   unlearn() { for (const t of this.things) t.past.pop(); }
   /** Looks for the thing in one more picture. `part`: only a part of the picture is there. */
   async next(v: View, last: Look, crop: Rect, part = false, seen: Promise<Seen> | null = null): Promise<Look> {
-    const n = this.k.side, turn = ++this.turn; let tried = false;
+    const n = this.k.side, turn = ++this.turn; let tried = false, had: Rect | null = null; // had: a window it was found in, though it reached the rim there
     for (let go = 0; ; go++) {
       let a = performance.now(); const f = await (seen ?? this.k.see(v.grab(crop, this.k.size))), all: Answer[] = []; a = lap('waiting for the look', a); seen = null; for (const t of this.things) all.push(await this.k.next(f, t)); const [r] = all; a = lap('remembering and outline', a);
       const keep = async (from?: Float32Array) => { for (const [i, t] of this.things.entries()) { const a = all[i]; if (from) for (let q = 0; q < n * n; q++) if (from[q] <= -11.9 && a.mask[q] > from[q]) a.mask[q] = from[q]; await this.k.keep(f, t, a, turn); } this.k.free(f); };
+      if (r.score <= 0 && had) { crop = had; had = null; tried = true; go = 3; this.k.free(f); continue; } // something small is lost on a wider view: then the nearer one counts, rim or not
       if (r.score <= 0 && !part && last.seen && !tried && crop.some((x, i) => Math.abs(x - this.whole()[i]) > 0.5)) { tried = true; crop = this.whole(); this.k.free(f); continue; } // not where it should be: perhaps it went quickly, so the whole picture is looked at
       if (r.score <= 0) { this.k.free(f); /* nothing to keep in mind: a memory of empty pictures makes it harder to know the thing again */ return this.look(v, crop, r, new Float32Array(n * n).fill(-12), all.map((a) => a.mask)); }
       if (this.again && !part && r.sure > 0.5) await this.surer(f, r);
@@ -214,7 +215,7 @@ export class Cutter {
       let sent: Grid | null = null, now = greyOf(v.grab(last.crop, this.fine), this.fine);
       if (last.seen) { const from = resample(last.grid, last.crop, this.fine); sent = { rect: last.crop, n: this.fine, v: carry(from.v, flow(steps(now), last.grey, around([from.v], this.fine, 16))) }; }
       const raw = tidy(g.v, g.n, { before: sent, here: crop }); g.v = shares(raw); const b = boundsOf(g);
-      if (b && !part && go < 3 && !this.fits(crop, b, 0.02)) { crop = go ? this.whole() : this.window(b); this.k.free(f); continue; } // it reached the rim: once more with more room
+      if (b && !part && go < 3 && !this.fits(crop, b, 0.02)) { had = crop; crop = go === 2 ? this.whole() : go ? this.wider(this.window(b), 0.5) : this.window(b); this.k.free(f); continue; } // it reached the rim: once more with more room
       let sure = r.sure, like: number | undefined;
       if (sent) {
         const e = resample(sent, crop, g.n); let both = 0, any = 0; for (let i = 0; i < e.v.length; i++) { both += Math.min(e.v[i], g.v[i]); any += Math.max(e.v[i], g.v[i]); }

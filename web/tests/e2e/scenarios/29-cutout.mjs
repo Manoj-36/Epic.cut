@@ -30,7 +30,7 @@ export default {
     await press(t, 'Track object'); await sleep(300); t.measure('ms for 1.2 s of video', await until(t, () => !document.querySelector('.tk-job, .wk, .wk-chip'), 160000, 'the cut-out')); await sleep(1200); await shot(t, '2-done');
     const q = await t.ev(() => { const p = epic.get().project; return { c: p.tracks[0].clips[0], files: p.files, pace: localStorage.getItem('epic.track') }; }); t.measure('file', { bytes: q.files[0]?.size, pace: q.pace }); t.check('the clip has an outline of its own', q.c.cutout && q.c.matte === q.files[0]?.id && q.files[0].size < 60000, q);
     await t.ui.press(/^undo/i); t.check('undo brings the ground back', !(await t.ev(() => epic.get().project.tracks[0].clips[0].matte))); await t.ui.press(/^redo/i);
-    const r = await judge(t, p, [0.03, 0.3, 0.5, 0.75, 1.1]); t.measure('red kept, else kept (% of the car)', r); t.check('the car stays and the ground goes, also before the tap and after the cut', r.every(([, k, m]) => k > 82 && m < 95), r);
+    const r = await judge(t, p, [0.03, 0.1, 0.18, 0.3, 0.5, 0.75, 1.1]); t.measure('red kept, else kept (% of the car)', r); t.check('the car stays and the ground goes, also before the tap and after the cut', r.every(([, k, m]) => k > 82 && m < 95), r);
     const e = await exportTo(t, null, { height: 640, fps: 30, format: 'mp4', codec: 'avc', quality: 0.6 }, `cut-${t.d.w}.mp4`).catch((x) => ({ error: String(x) })); t.check('it exports', !e.error, e.error);
     t.check('nothing went out, no errors', !t.outside.length && !t.errors.length, [t.outside, t.errors.slice(0, 3)]);
   },
