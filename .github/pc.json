@@ -1,20 +1,118 @@
 {
- "round": 14,
+ "round": 15,
  "parts": [
   {
-   "name": "edge-steady",
+   "name": "edge-cut",
    "browser": "edge",
    "serve": "dev",
-   "filter": "^48-framing/(steady|sharp)$",
+   "filter": "^00|^09|^29|^31|^07",
    "angle": "",
    "args": ""
   },
   {
-   "name": "chrome-steady",
+   "name": "edge-edit",
+   "browser": "edge",
+   "serve": "dev",
+   "filter": "^25|^33|^43|^41|^60|^99-new",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "edge-keep",
+   "browser": "edge",
+   "serve": "built",
+   "filter": "^00|^01|^05|^08|^09|^10|^12|^20|^96|^97|^98",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "edge-follow",
+   "browser": "edge",
+   "serve": "built",
+   "filter": "^28",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "edge-words",
+   "browser": "edge",
+   "serve": "built",
+   "filter": "^40|^42|^45|^46|^87|^89",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "chrome-cut",
    "browser": "chrome",
    "serve": "dev",
-   "filter": "^48-framing/(steady|sharp)$",
+   "filter": "^00|^09|^29|^31|^07",
    "angle": "",
+   "args": ""
+  },
+  {
+   "name": "chrome-edit",
+   "browser": "chrome",
+   "serve": "dev",
+   "filter": "^25|^33|^43|^41|^60|^99-new",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "chrome-keep",
+   "browser": "chrome",
+   "serve": "built",
+   "filter": "^00|^01|^05|^08|^09|^10|^12|^20|^96|^97|^98",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "chrome-follow",
+   "browser": "chrome",
+   "serve": "built",
+   "filter": "^28",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "chrome-words",
+   "browser": "chrome",
+   "serve": "built",
+   "filter": "^40|^42|^45|^46|^87|^89",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "edge-high-cut",
+   "browser": "edge",
+   "serve": "dev",
+   "filter": "^29-cutout",
+   "angle": "",
+   "args": "",
+   "tier": "high"
+  },
+  {
+   "name": "edge-warp",
+   "browser": "edge",
+   "serve": "dev",
+   "filter": "^28-follow/(hands|object)|^29-cutout/(object|picture)|^09",
+   "angle": "d3d11-warp",
+   "args": ""
+  },
+  {
+   "name": "chrome-high-cut",
+   "browser": "chrome",
+   "serve": "dev",
+   "filter": "^29-cutout",
+   "angle": "",
+   "args": "",
+   "tier": "high"
+  },
+  {
+   "name": "chrome-warp",
+   "browser": "chrome",
+   "serve": "dev",
+   "filter": "^28-follow/(hands|object)|^29-cutout/(object|picture)|^09",
+   "angle": "d3d11-warp",
    "args": ""
   }
  ]
