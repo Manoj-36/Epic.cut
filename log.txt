@@ -1,0 +1,37 @@
+pass 30-looks/filters (high, 36.1s)
+     {"drawMs":{"median":251,"worst":687}}
+     device: {"tier":"low","draw":35.7,"decode":116}
+pass 30-looks/adjustments (high, 2.8s)
+     {"drawMs":{"median":43,"worst":65}}
+     device: {"tier":"low","draw":28,"decode":0}
+pass 30-looks/masks (high, 5.5s)
+     {"drawMs":{"median":233,"worst":813}}
+     device: {"tier":"low","draw":28.3,"decode":87}
+pass 30-looks/blends (high, 3.7s)
+     {"drawMs":{"median":370,"worst":393}}
+     device: {"tier":"mid","draw":0,"decode":79}
+pass 30-looks/blendOutsideMask (high, 3.4s)
+     device: {"tier":"low","draw":28.1,"decode":94}
+pass 30-looks/blendHalfOpacity (high, 3.3s)
+     device: {"tier":"low","draw":28.4,"decode":112}
+pass 30-looks/transitions1 (high, 13.1s)
+     device: {"tier":"low","draw":28.4,"decode":98}
+pass 30-looks/transitions2 (high, 13.3s)
+     device: {"tier":"low","draw":28.3,"decode":133}
+pass 30-looks/transitions3 (high, 13.4s)
+     device: {"tier":"low","draw":28.2,"decode":111}
+pass 30-looks/transitions4 (high, 13.3s)
+     device: {"tier":"low","draw":28.4,"decode":144}
+pass 30-looks/transitions5 (high, 13.8s)
+     device: {"tier":"low","draw":28.2,"decode":144}
+pass 30-looks/transitions6 (high, 13.1s)
+     device: {"tier":"low","draw":31.6,"decode":129}
+pass 30-looks/overlappingTransitions (high, 4.0s)
+     {"stepDiff":"0 3 3 3 4 3 4 21 65 135 150 146 143 81 23 1 0 13 43 87 89 90 79 43 17 5 7 6 8 6"}
+     device: {"tier":"low","draw":28.5,"decode":190}
+pass 30-looks/chroma (high, 1.7s)
+pass 30-looks/cutout (high, 2.1s)
+     {"backgroundShare":0.45,"firstMs":543}
+     device: {"tier":"low","draw":27.9,"decode":0}
+
+15 passed, 0 failed, 0 skipped on high
