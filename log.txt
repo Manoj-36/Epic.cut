@@ -1,0 +1,13 @@
+pass 99-phone/what (android-1-small-low-end-a2, 9.6s)
+     {"phone":{"w":360,"h":560,"dpr":2,"ua":"Mozilla/5.0 (Linux; Android 13; sdk_gphone64_x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/109.0.0.0 Mobile Safari/537.36","hc":2,"mem":2,"touch":true,"cpu":1,"cores":0,"phone":true},"boot ms":4919,"can":{"VideoDecoder":true,"VideoEncoder":true,"AudioDecoder":true,"AudioEncoder":true,"ImageDecoder":true,"OffscreenCanvas":true,"showSaveFilePicker":false,"SharedArrayBuffer":false,"Translator":false,"secure":true,"webgpu":false,"h264 in":true,"h264 out":false,"hevc in":true,"hevc out":false,"vp9 in":true,"vp9 out":true,"av1 in":true,"av1 out":false,"writable":true,"quotaMB":5614}}
+pass 99-phone/walk (android-1-small-low-end-a2, 141.3s)
+     {"ms to the editor with two videos":4189,"ms until the preview shows after adding":12244,"canvases":[["view",350,197,700,394],["",720,154,1440,308],["tl-side",52,154,104,308]],"ms until 0.4 s has played":1723,"tools in the bar":["Split","Captions","Filters","Adjust","Format","Effects","Text","Audio","Transitions","Stickers","Overlay","Type to edit","3D space","Templates","Mute clips","Marker","Hide, lock","Edit clip","Project"],"Effects opens no sheet":["fx","editor",null],"Overlay opens no sheet":[null,"editor","Add on top\nAll\nVideos\nPhotos\nFrom this computer\n0:05\n0:06\nTa"],"Edit clip opens no sheet":[null,"editor",null]}
+pass 99-phone/closeAndOpen (android-1-small-low-end-a2, 37.6s)
+     {"ms until the preview shows after a reload":3639,"ms until every file is back after a reload":11,"remembered before closing":{"open":"pmy3t6oqu49mtn","opening":null},"remembered after closing":{"open":"pmy3t6oqu49mtn","opening":null},"first thing after opening again":["editor",[]],"ms until the preview shows after closing the browser and opening it again":3844,"ms until every file is back after closing the browser and opening it again":11}
+    ✗ what is kept still stands out when zoomed: [13322,145]
+FAIL 99-phone/points (android-1-small-low-end-a2, 29.7s)
+     {"dark and light points of the zoomed picture":[13322,145]}
+pass 99-phone/updated (android-1-small-low-end-a2, 13.1s)
+     {"copies let go":[1,["epic-cut-4379f0dcd02d","epic-lists","epic-cutout-2","epic-cutout-chip","epic-speech-1"]],"after the reload":{"view":"editor","clips":1,"name":"Untitled","rows":[],"toasts":[]},"it says so, or goes on all the same":["says so",6]}
+
+4 passed, 1 failed, 0 skipped on android-1-small-low-end-a2
