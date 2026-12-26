@@ -1,0 +1,19 @@
+15.6 go 5436 ms slow "http://127.0.0.1:5290/__blank"
+23.7 eval 1701 ms slow "({r:document.readyState,u:location.href})"
+27.3 eval 4565 ms slow "((x) => T.imp(...x))(...[[\"code.mp4\",\"figure.mp4\",\"pic.jpg\",\"beat.wav\"]])"
+147.7 eval 3795 ms slow "(() => { const e = document.activeElement; if (/INPUT|TEXTAREA|SELECT/.test(e?.tagName ?? '')) e.blur(); })(...[])"
+163.8 fingers 1916 ms slow [{"pts":[[54.2421875,487.2421875]],"wait":50},{}]
+186.5 fingers 7727 ms slow [{"pts":[[173.5703125,23]],"wait":50},{}]
+206.2 eval 1588 ms slow "(() => E.state())(...[])"
+245.9 go 3799 ms slow "http://127.0.0.1:5290/__blank"
+262.2 eval 1548 ms slow "(() => E.state())(...[])"
+328.5 eval 294 ms FAILED no tool Audio
+@
+@
+@
+@
+@
+@
+Promise@[native code]
+_execute@
+evaluateJavaScriptFunction@ "((n) => { const b = [...document.querySelectorAll('.dock-row button')].find((x) => x.innerText.trim() === n); if (!b) throw new Error(`no tool ${n}`)
