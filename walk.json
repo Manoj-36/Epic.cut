@@ -1,0 +1,344 @@
+[
+ {
+  "id": "99-phone/cutout",
+  "device": "iphone-4-17-v",
+  "checks": [
+   {
+    "name": "the first outline works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap sets a point",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "the outline of the tap works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the Track object button is on the screen",
+    "ok": true,
+    "detail": [
+     162.1328125,
+     664,
+     true
+    ]
+   },
+   {
+    "name": "the progress box says what is happening",
+    "ok": true,
+    "detail": "\nCutting out 0%\nYou can go on editing.\nMinimize\n"
+   },
+   {
+    "name": "the clip has an outline",
+    "ok": true,
+    "detail": [
+     "Cut out in 42 s. Play it once to check the edges."
+    ]
+   },
+   {
+    "name": "the car is still there, nearly all of it",
+    "ok": true,
+    "detail": [
+     [
+      0.1,
+      0.89
+     ],
+     [
+      0.3,
+      0.92
+     ],
+     [
+      0.6,
+      0.89
+     ]
+    ]
+   },
+   {
+    "name": "the ground is gone",
+    "ok": true,
+    "detail": [
+     [
+      0.1,
+      206,
+      57221
+     ],
+     [
+      0.3,
+      183,
+      57300
+     ],
+     [
+      0.6,
+      166,
+      57317
+     ]
+    ]
+   },
+   {
+    "name": "Done puts it on its own layer",
+    "ok": true,
+    "detail": [
+     false,
+     true
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms to the first suggestion, files included": 9834,
+   "ms for one tap": 5105,
+   "where the tap went, what is kept": {
+    "red": 17,
+    "dot": [
+     205,
+     367.6000061035156
+    ],
+    "stage": [
+     0,
+     52,
+     402,
+     426
+    ],
+    "says": "\n1\n"
+   },
+   "the workers said": [],
+   "ms for the whole clip here, not a phone's speed": 11666,
+   "and during the run": [
+    "info: cut-out: no person, 0.42",
+    "info: cut-out: 14 looks at 24 pictures, 1735 ms each, 512 on wasm, two at work, 5 guesses right; figure 292, reading 85, keeping 0, waiting for the look 808, remembering and outline 622, tidying 114, learning 156, between 5, waiting for outlines between 0, waiting for pictures 1"
+   ],
+   "red points of the car, green points of the ground": [
+    [
+     0.1,
+     206,
+     57221
+    ],
+    [
+     0.3,
+     183,
+     57300
+    ],
+    [
+     0.6,
+     166,
+     57317
+    ]
+   ],
+   "red points before": [
+    231,
+    198,
+    186
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 193.262
+ },
+ {
+  "id": "99-phone/cutoutPerson",
+  "device": "iphone-4-17-v",
+  "checks": [
+   {
+    "name": "a tap sets a point",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "a tap sets a point",
+    "ok": true,
+    "detail": [
+     1,
+     2
+    ]
+   },
+   {
+    "name": "a tap sets a point",
+    "ok": true,
+    "detail": [
+     2,
+     3
+    ]
+   },
+   {
+    "name": "the clip has an outline",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "it is seen as a person",
+    "ok": true,
+    "detail": [
+     "info: cut-out: a person, 0.95",
+     "info: cut-out: a person, 0.95",
+     "info: cut-out: 24 looks at 141 pictures, 1210 ms each, 512 on wasm, two at work, 16 guesses right; figure 1913, reading 326, keeping 44, waiting for the look 258, remembering and outline 632, tidying 174, learning 141, between 38, waiting for outlines between 0, waiting for pictures 29"
+    ]
+   },
+   {
+    "name": "the person is on the screen after every jump",
+    "ok": true,
+    "detail": [
+     [
+      0.3,
+      1270
+     ],
+     [
+      1.1,
+      1078
+     ],
+     [
+      0.7,
+      1160
+     ],
+     [
+      1.9,
+      887
+     ],
+     [
+      0.5,
+      1188
+     ],
+     [
+      2.4,
+      785
+     ],
+     [
+      1.5,
+      979
+     ],
+     [
+      0.9,
+      1124
+     ]
+    ]
+   },
+   {
+    "name": "the outline fits all the way",
+    "ok": true,
+    "detail": [
+     [
+      0.2,
+      95.3
+     ],
+     [
+      0.6,
+      95.8
+     ],
+     [
+      1,
+      93.5
+     ],
+     [
+      1.4,
+      95
+     ],
+     [
+      1.8,
+      94.2
+     ],
+     [
+      2.2,
+      95.7
+     ],
+     [
+      2.6,
+      94.9
+     ]
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms for the whole clip here, not a phone's speed": 42275,
+   "during the run": [
+    "info: cut-out: a person, 0.95",
+    "info: cut-out: a person, 0.95",
+    "info: cut-out: 24 looks at 141 pictures, 1210 ms each, 512 on wasm, two at work, 16 guesses right; figure 1913, reading 326, keeping 44, waiting for the look 258, remembering and outline 632, tidying 174, learning 141, between 38, waiting for outlines between 0, waiting for pictures 29"
+   ],
+   "points of the person on the screen itself, of 14400": [
+    [
+     0.3,
+     1270
+    ],
+    [
+     1.1,
+     1078
+    ],
+    [
+     0.7,
+     1160
+    ],
+    [
+     1.9,
+     887
+    ],
+    [
+     0.5,
+     1188
+    ],
+    [
+     2.4,
+     785
+    ],
+    [
+     1.5,
+     979
+    ],
+    [
+     0.9,
+     1124
+    ]
+   ],
+   "how much of the outline is right, %": [
+    [
+     0.2,
+     95.3
+    ],
+    [
+     0.6,
+     95.8
+    ],
+    [
+     1,
+     93.5
+    ],
+    [
+     1.4,
+     95
+    ],
+    [
+     1.8,
+     94.2
+    ],
+    [
+     2.2,
+     95.7
+    ],
+    [
+     2.6,
+     94.9
+    ]
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 113.788
+ }
+]
