@@ -1,0 +1,274 @@
+[
+ {
+  "id": "99-phone/cutout",
+  "device": "android-3-cheap-look",
+  "checks": [
+   {
+    "name": "the first outline works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap sets a point",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "the outline of the tap works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the Track object button is on the screen",
+    "ok": true,
+    "detail": [
+     154.5166778564453,
+     706.2667255401611,
+     true
+    ]
+   },
+   {
+    "name": "the progress box says what is happening",
+    "ok": true,
+    "detail": "Cutting out 11%\n\nYou can go on editing.\nMinimize"
+   },
+   {
+    "name": "the clip has an outline",
+    "ok": true,
+    "detail": [
+     "Cut out. In some pictures it was not seen and is empty there. Play it once to check."
+    ]
+   },
+   {
+    "name": "the car is still there, nearly all of it",
+    "ok": false,
+    "detail": [
+     [
+      0.1,
+      0
+     ],
+     [
+      0.3,
+      0.08
+     ],
+     [
+      0.6,
+      0
+     ]
+    ]
+   },
+   {
+    "name": "the ground is gone",
+    "ok": true,
+    "detail": [
+     [
+      0.1,
+      0,
+      57533
+     ],
+     [
+      0.3,
+      15,
+      57530
+     ],
+     [
+      0.6,
+      0,
+      57600
+     ]
+    ]
+   },
+   {
+    "name": "Done puts it on its own layer",
+    "ok": true,
+    "detail": [
+     false,
+     true
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms to the first suggestion, files included": 5965,
+   "ms for one tap": 8271,
+   "where the tap went, what is kept": {
+    "red": 0,
+    "dot": [
+     196.40001106262207,
+     399.10000801086426
+    ],
+    "stage": [
+     0,
+     52.000003814697266,
+     384.0000305175781,
+     468.2666931152344
+    ],
+    "says": "1"
+   },
+   "the workers said": [],
+   "ms for the whole clip here, not a phone's speed": 48408,
+   "red points of the car, green points of the ground": [
+    [
+     0.1,
+     0,
+     57533
+    ],
+    [
+     0.3,
+     15,
+     57530
+    ],
+    [
+     0.6,
+     0,
+     57600
+    ]
+   ],
+   "red points before": [
+    227,
+    192,
+    181
+   ]
+  },
+  "state": "FAIL",
+  "console": [],
+  "seconds": 115.607
+ },
+ {
+  "id": "99-phone/points",
+  "device": "android-3-cheap-look",
+  "checks": [
+   {
+    "name": "the first outline works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the picture keeps clear of the back arrow and Export at the start",
+    "ok": true,
+    "detail": {
+     "stage": {
+      "x": 0,
+      "y": 52.000003814697266,
+      "r": 384.0000305175781,
+      "b": 520.2666969299316
+     },
+     "back": {
+      "x": 4,
+      "y": 4,
+      "r": 48.000003814697266,
+      "b": 48.000003814697266
+     },
+     "go": {
+      "x": 327.0000305175781,
+      "y": 7.000000476837158,
+      "r": 381.0000343322754,
+      "b": 45.000004291534424
+     },
+     "hint": {
+      "x": 16,
+      "y": 738.2667236328125,
+      "r": 368.0000305175781,
+      "b": 756.2667236328125
+     },
+     "h": 756,
+     "w": 384
+    }
+   },
+   {
+    "name": "the hint is whole",
+    "ok": true,
+    "detail": {
+     "x": 16,
+     "y": 738.2667236328125,
+     "r": 368.0000305175781,
+     "b": 756.2667236328125
+    }
+   },
+   {
+    "name": "a tap sets a point",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "two fingers make it larger",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the picture keeps clear of the back arrow and Export while zoomed",
+    "ok": true,
+    "detail": {
+     "stage": {
+      "x": 0,
+      "y": 52.000003814697266,
+      "r": 384.0000305175781,
+      "b": 520.2666969299316
+     },
+     "back": {
+      "x": 4,
+      "y": 4,
+      "r": 48.000003814697266,
+      "b": 48.000003814697266
+     },
+     "go": {
+      "x": 327.0000305175781,
+      "y": 7.000000476837158,
+      "r": 381.0000343322754,
+      "b": 45.000004291534424
+     },
+     "hint": {
+      "x": 16,
+      "y": 738.2667236328125,
+      "r": 368.0000305175781,
+      "b": 756.2667236328125
+     },
+     "h": 756,
+     "w": 384
+    }
+   },
+   {
+    "name": "zooming leaves no point",
+    "ok": true,
+    "detail": 1
+   },
+   {
+    "name": "what is kept still stands out when zoomed",
+    "ok": true,
+    "detail": [
+     13105,
+     238
+    ]
+   },
+   {
+    "name": "another project starts without points",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "dark and light points of the zoomed picture": [
+    13105,
+    238
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 27.037
+ }
+]
