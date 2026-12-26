@@ -69,6 +69,14 @@ export default {
     t.check('no edge shows', c.slice(0, 5).every((q) => q.scale / 2 - Math.abs(q.x) > 0.499 && q.scale / 2 - Math.abs(q.y) > 0.499), c.slice(0, 5)); await keep(t, 'run-done');
     await t.ui.press(/^undo/i); await sleep(200); const u = await clips(t); t.check('one undo brings all back', u.every((q, i) => q.x === old[i].x && q.y === old[i].y && q.scale === old[i].scale), u);
   },
+  /** What the file loses against the preview, picture by picture: the first second is the hardest for the program that packs it. */
+  async steady(t) {
+    const [a] = await imp(t, 'track-face.mp4'), p = project([a], 720, 1280); put(p, a, { span: 3, fit: 'cover' }); await load(t, p); const at = [2, 8, 15, 31, 45, 61, 75, 88], all = [];
+    for (const quality of [1, 0.6]) { const x = await exportTo(t, null, { height: 720, fps: 30, format: 'mp4', codec: 'avc', quality }, `steady-${quality}.mp4`), off = [];
+      for (const n of at) { const raw = execFileSync('ffmpeg', ['-v', 'error', '-i', x.file, '-vf', `select=eq(n\\,${n}),scale=360:640`, '-frames:v', '1', '-pix_fmt', 'rgba', '-f', 'rawvideo', '-'], { maxBuffer: 1e8 }); off.push(await t.ev(async (b, s) => { const f = new Uint8Array(await (await fetch(`data:application/octet-stream;base64,${b}`)).arrayBuffer()), q = await T.pixels(s, 720, 1280); let d = 0; for (let y = 0; y < 640; y++) for (let x = 0; x < 360; x++) for (let c = 0; c < 3; c++) { const i = y * 2880 * 2 + x * 8 + c; d += Math.abs((q[i] + q[i + 4] + q[i + 2880] + q[i + 2884]) / 4 - f[(y * 360 + x) * 4 + c]); } return +(d / 691200).toFixed(2); }, raw.toString('base64'), n / 30)); }
+      all.push(off); t.measure(`quality ${quality}: off by, at pictures ${at}`, [off, `${Math.round(fs.statSync(x.file).size * 8 / 3e3)} kbit/s`]); }
+    t.check('the first second is no worse than the rest', all.every((o) => Math.max(...o.slice(0, 4)) < Math.max(...o.slice(4)) + 0.6), all);
+  },
   /** Full HD video 2.5 times closer: as sharp as the limit the tool always had, 1.67 times drawn plainly, and nearer to the real picture than plain drawing. */
   async sharp(t) {
     const names = REAL.filter((n) => (t.d.cpu === 1 || /cat|rocket/.test(n)) && fs.existsSync(path.join(MEDIA, `near-${n}-288.mp4`))); if (!names.length) throw new Skip('no near-*.mp4, run make-media.sh'); await t.ev(measure);
