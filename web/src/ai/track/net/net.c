@@ -178,3 +178,9 @@ EX(total) float total(int n, const float *x) { V s = K1(0); int i = 0; for (; i 
 // Squares of s by s pixels, each as one row, and back from rows of 2 by 2 to maps.
 EX(cut) void cut(int C, int H, int W, int s, const float *x, float *y) { for (int j = 0; j < H; j += s) for (int i = 0; i < W; i += s) for (int c = 0; c < C; c++) for (int e = 0; e < s; e++) for (int g = 0; g < s; g++) *y++ = x[(c * H + j + e) * W + i + g]; }
 EX(paste) void paste(int C, int h, int w, const float *x, float *y) { const int W = w * 2, K = C * 4; for (int c = 0; c < C; c++) for (int j = 0; j < h; j++) { float *o = y + (c * h * 2 + j * 2) * W; const float *p = x + j * w * K + c * 4; for (int i = 0; i < w; i++, p += K) { o[i * 2] = p[0]; o[i * 2 + 1] = p[1]; o[W + i * 2] = p[2]; o[W + i * 2 + 1] = p[3]; } } }
+// A picture of W by W, C numbers a pixel, drawn twice as large with soft steps.
+EX(soft) void soft(int W, int C, const float *x, float *y) {
+  for (int j = 0; j < 2 * W; j++) { int a = (j + 1) / 2 - 1, b = a + 1; const V v = K1(j & 1 ? .25f : .75f), v1 = K1(j & 1 ? .75f : .25f); if (a < 0) a = 0; if (b >= W) b = W - 1; const float *p = x + a * W * C, *q = x + b * W * C;
+    for (int i = 0; i < 2 * W; i++, y += C) { int s = (i + 1) / 2 - 1, t = s + 1; const V u = K1(i & 1 ? .25f : .75f), u1 = K1(i & 1 ? .75f : .25f); if (s < 0) s = 0; if (t >= W) t = W - 1;
+      for (int c = 0; c < C; c += 4) ST(y + c, A(M(v1, A(M(u1, L(p + s * C + c)), M(u, L(p + t * C + c)))), M(v, A(M(u1, L(q + s * C + c)), M(u, L(q + t * C + c)))))); } }
+}
