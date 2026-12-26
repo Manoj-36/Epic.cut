@@ -12,7 +12,7 @@ import type { Trails } from './trails';
 /** Pictures are measured from their middle in units of the longer side. A camera takes a point p to turn * p + place * w. */
 export interface Pose { r: number[]; t: number[] } // r: nine numbers, rows
 export type Kind = 'moves' | 'turns' | 'still';
-export interface Solved { kind: Kind; f: number; poses: Pose[]; sure: number[]; points: { p: number[]; seen: number; err: number; n: number }[]; err: number; whole: [number, number][] } // sure: 0..1 for each picture; err in points of 720; seen: number of the trail; whole: stretches (first and last picture) through which places hold together
+export interface Solved { kind: Kind; f: number; poses: Pose[]; sure: number[]; points: { p: number[]; seen: number; err: number; n: number; from?: number; to?: number }[]; err: number; whole: [number, number][] } // sure: 0..1 for each picture; err in points of 720; seen: number of the trail; from, to: first and last picture it was seen in, where that is known; whole: stretches (first and last picture) through which places hold together
 
 type Obs = { c: number; p: number; u: number; v: number };
 const I3 = () => [1, 0, 0, 0, 1, 0, 0, 0, 1];

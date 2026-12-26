@@ -1,6 +1,6 @@
-// Made-up clips with a known camera, for measuring the 3D space: textured flat pieces, drawn point by point.
-import { turnBy, mul3, type Pose } from '../../src/ai/space/solve';
-import type { Shot } from '../../src/ai/track/point';
+// Made-up clips with a known camera, for measuring the 3D text window: textured flat pieces, drawn point by point.
+import { turnBy, mul3, type Pose } from '../../src/ai/space/solve.ts';
+import type { Shot } from '../../src/ai/track/point.ts';
 
 interface Flat { o: number[]; a: number[]; b: number[]; tex: number; per: number; walk?: number[] } // a corner, two sides at right angles, look, metres per sheet, metres a second
 export interface Clip { name: string; f: number; n: number; walls: Flat[]; at: (t: number) => { eye: number[]; yaw: number; pitch: number; roll: number }; blur: number; noise: number }

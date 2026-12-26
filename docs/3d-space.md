@@ -60,6 +60,21 @@ When the clip cannot carry it, the window says so plainly: "The picture shakes o
 
 The lenses of the made-up clips were spread out after the first run (0.62 to 1.2), because six of nine had been the very lens the solve begins with.
 
+## The measure for points, surfaces and texts (fixed on 26 December, before building)
+
+Three sets. Nothing is left out: a picture without a camera, or a surface that could not be made, counts as wrong. The goal is 95 each.
+
+**(a) Made-up clips, true camera known** (`tests/space/marks.ts`, the same nine). In a picture a quarter into the clip, and only with what the kept file holds: for every flat piece of the scene that shows at least three points there, a surface is made in three ways: one point tapped, three points tapped, a loop drawn around the middle of the piece. The loop takes every point inside it, also those of something behind. Then, in all pictures where the true place is inside the picture:
+- *points*: the marked points themselves, drawn against true,
+- *text*: the four corners of a text as wide as 80% of the surface, against the places on the true piece that they covered when it was made,
+- *angle*: the way the surface faces against the true one. The score is the share of surfaces within 5 degrees. It cannot be known when the camera only turns or stands still, so there it is given as not known, not as right.
+
+Points and text count as right within 6 points of 720.
+
+**(b) In the app, by taps and loops** (`33-space`), as a strong computer, an iPhone and a weak Android phone: the share of drawn points within 6 of 720 of the thing they belong to, in every picture of the made-up walk; the four corners of a text on a surface made with a loop, the same way; the export against the preview.
+
+**(c) Real footage, private.** Texts put on the ground and on far hills of the hiking clips: the share within 6 of 720 against marks made by eye, and against where the spots were followed.
+
 ## Results, 24 December, first round
 
 | Made-up clip | within 6 | half of all | 95% |
