@@ -43,7 +43,7 @@ export const LIGHT_FX: Record<string, string> = {
   lights: `vec3 z=vec3(0); float F=smoothstep(.12,.55,length(c*vec2(min(asp,1.2),1.))); for(int i=0;i<4;i++){ float f=float(i),g=(1.7+f*f*.9+f*.8)/u_sz; vec2 q=p*vec2(asp,1.)*g*rot(f*.7+.2)+vec2(sin(t*.23+f)*.35+f*3.7,t*(.06+.05*f)+f*7.),n=floor(q); float h=hash(n+f*5.),R=.2+.12*hash(n+f+8.); vec2 r=fract(q)-.5-(vec2(hash(n+f+2.),hash(n+f+4.))-.5)*(.94-2.*R);
  float d=length(r)/R,b=.34-.09*f,a=pow(.5+.5*sin(t*(.7+.9*h)+h*40.),2.)*step(.22,h)*mix(.36+.12*f,1.,step(2.5,f)); if(i==3) d*=1.9; vec3 e=smoothstep(vec3(1.+b)+vec3(.05,0.,-.05),vec3(1.-b)+vec3(.05,0.,-.05),vec3(d))*(.62+.38*smoothstep(.45,.95,d)); if(i==3) e=vec3(exp(-d*d*3.)+.5*exp(-d*9.));
  vec3 y=h<.62?vec3(1.,.72,.36):h<.82?vec3(1.,.52,.5):h<.92?vec3(1.,.9,.72):vec3(.45,.86,.95); z=1.-(1.-z)*(1.-min(e*a*y,vec3(1))); }
- vec3 b=mix(s.rgb,s.rgb*vec3(1.03,.94,.84),k); b=mix(b,1.-(1.-b)*(1.-vec3(1.,.55,.25)*.22*F*s.a),k); s.rgb=1.-(1.-b)*(1.-min(z*(.35+F)*k*2.3,vec3(1))*s.a);`,
+ vec3 b=mix(s.rgb,s.rgb*vec3(1.03,.94,.84),k); b=mix(b,1.-(1.-b)*(1.-vec3(1.,.55,.25)*.22*F*s.a),k); s.rgb=1.-(1.-b)*(1.-min(z*(.14+F)*k*2.5,vec3(1))*s.a);`,
 
   // ---- new ----
   /** Red, green and blue each come from another moment: what stands still is untouched, what moves pulls colours behind it. */
