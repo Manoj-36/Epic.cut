@@ -91,16 +91,25 @@ Phones without a usable graphics chip do all of it on the processor, and there m
 
 Where there are three cores or more, a second worker (`net/half.worker.ts`) takes half of the remembering. As soon as the thing is found in a picture it looks at the next one, at the place where the thing will be, while the first worker tidies this one, learns it and carries it over to the pictures between. A place that turns out wrong is looked at again (1 in 10). Before Dec 26 it guessed the place one picture earlier, and 4 in 10 were wrong: 20 to 28% slower with the same outline (10 second clip from three starting points: 93.9 before, 93.6 now, single runs 93.4 to 94.7; 31 checked moments).
 
-**The shape of a person** (`net/body.ts`, `net/figure.ts`). The small body tracker also draws a rough outline of whoever stands in its square, 256 by 256. It remembers nobody, so it never forgets a shoe or a raised hand, and it takes 55 ms and 37 MB, worked out by the same `net.c` (equal to the general runtime, `tests/figure.test.ts`). When the marked thing is a whole person (both outlines alike to 80%) its share is 40% at every look and up to 60% halfway between two looks; a shape that is less than 60% alike counts nothing (somebody else, or half hidden), and neither does one after a point that took something away. Two small workers do this beside the rest, one on phones. The shape also says where the person is in the next picture before this one is done, so the look at it begins earlier and is never at the wrong place (46 of 47; in the jump of the 10 second clip there were three tries for each look before). With it 3.6 looks a second are enough instead of 5 and more.
+**The shape of a person** (`net/body.ts`, `net/figure.ts`). The small body tracker also draws a rough outline of whoever stands in its square, 256 by 256. It takes 55 ms and 37 MB, worked out by the same `net.c` (equal to the general runtime, `tests/figure.test.ts`). It is used when the marked thing is a whole person (both outlines alike to 80%) and no point took anything away. One or two small workers do this beside the rest. The shape alone is only 92 to 93% right: it misses pale shoes on pale ground and takes a bag in the hand along. So it never replaces the outline, it helps in three ways:
 
-**Sixty pictures a second.** Only every second picture had an outline of its own, and the mean of two neighbours is wrong in a jump or when the camera shakes (83% right at the jump). Now the others get one too where their neighbours are less than 80% alike; elsewhere they are left out of the file (`Cutter.left`), and after a calm look they are not even kept.
+- **Where the next picture's window goes.** The shape tells it long before the picture in front is done, so two pictures are planned ahead (`plan` in `cut.ts`), and the second worker does not wait. How many pictures must have been remembered before a look begins goes with it (`after`); `hurry` lets the oldest one pass when it is needed now.
+- **What got lost at a look.** Where the shape shows a hand or a foot that was there a moment ago and that the look lacks, the look is asked once more with a point on it (`lacks`, `surer`). Parts that were not there before are left alone: that was the bag, or the ground between two feet.
+- **Between two looks,** where what comes from both sides is less than 92% alike (`AGREE`). Only differences thicker than an edge count (`apart`), and it adds more than it takes away.
 
-| His 10 second clip, 60 pictures a second, build computer | Seconds | Right, 31 checked moments | The jump at 4 s |
-|---|---|---|---|
-| Before, in turns | 112, 115 | 93.7 (single runs to 94.7) | 83 |
-| With the shape and all pictures in quick stretches | 71 to 91 | 94.3 | 93 |
-| The same with as many looks as before | 121 | 95.0 | 96 |
+**Sixty pictures a second.** Only every second picture had an outline of its own, and the mean of two neighbours is wrong in a jump or when the camera shakes. Now the others get one too, from their two neighbours, where these are less than 90% alike; elsewhere they are left out of the file (`Cutter.left`), and after a calm look they are not even kept.
 
+How often it looks: about 4 times a second at a person who moves calmly, up to 12 times a second where two looks differ a lot (`torn`).
+
+| Build computer, processor only, iPhone profile | On the page before | Now |
+|---|---|---|
+| 5 quick seconds of a clip with 60 pictures a second, in turns | 78.9, 81.7 s | 71.2, 65.4 s |
+| The same clip, 10 s, 31 checked moments | 93.7 | 94.0 |
+| The jump in it, worst moment | 82.9 | 87.2 |
+| Hiking clip, first and second 8 s, overlap | 96.8, 91.8 | 95.7, 93.3 |
+| Exact outlines of every picture (three clips of a public test set, measuring only): somebody jumping, dancing, breakdancing; overlap / edge | 93.1/91.9, 84.4/73.9, 86.6/77.4 | 93.5/92.6, 86.7/77.1, 87.2/77.7 |
+
+Single runs differ by up to 1 point, because how far a look is ahead depends on the computer's speed at that moment.
 A note (`epic.cut.two`) keeps a phone from starting a second worker again after its browser closed the page in the middle.
 
 Somebody who leaves the picture and comes back is found a few pictures late; `Cutter.returns` then goes back from there to the first picture that shows them. Empty pictures are not kept in mind any more.

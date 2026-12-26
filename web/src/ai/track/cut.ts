@@ -71,7 +71,8 @@ export class Cutter {
   private seen: { key: string; crop: Rect; f: Promise<Seen> }[] = [];
   private last: { key: string; asked: string; got: Marked }[] = []; // the last answers on one picture, for one more point or one less
   private things: Thing[] = []; private turn = 0; // the last few pictures the model has looked at
-  constructor(k: Cutout, W: number, H: number) { this.k = k; this.W = W; this.H = H; }
+  private usual: number;
+  constructor(k: Cutout, W: number, H: number) { this.k = k; this.usual = k.usual ??= k.memory; this.W = W; this.H = H; }
   /** Where the thing came back into the picture: from the last one it was seen in to the one it was found in again, and all that is needed to go back from there. */
   back: { gone: number; at: number; last: Look; rest: Rest }[] = [];
   hits = 0; looks = 0; spent = 0; // looks since the caller set them back, and what they took together, in milliseconds
@@ -87,7 +88,7 @@ export class Cutter {
   /** The person around `b`, or null when it is none. */
   private async body(v: View, b: Bounds, room = 1.25): Promise<Grid | null> { const rect = squareAround(...b, room, 32), a = performance.now(), m = await this.figure!(v.grab(rect, 256)); lap('figure', a); return { rect, n: 256, v: Float32Array.from(m, (x) => x / 255) }; }
   /** Is it a whole person that is followed? Then the shape of a person says more about quick hands and feet than memory does. */
-  private async isPerson(v: View, last: Look) { this.person = false; const b = this.figure && last.seen && boundsOf(last.grid); if (!b) return; const g = await this.body(v, b), like = g ? overlap(resample(last.grid, g.rect, 256), g) : 0; this.person = like > 0.8; console.info(`cut-out: ${this.person ? 'a person' : 'no person'}, ${like.toFixed(2)}`); }
+  private async isPerson(v: View, last: Look) { this.person = false; this.k.memory = this.usual; const b = this.figure && last.seen && boundsOf(last.grid); if (!b) return; const g = await this.body(v, b), like = g ? overlap(resample(last.grid, g.rect, 256), g) : 0; this.person = like > 0.8; this.k.memory = this.person ? 3 : this.usual; /* with the shape beside it fewer earlier pictures do as well */ console.info(`cut-out: ${this.person ? 'a person' : 'no person'}, ${like.toFixed(2)}`); }
   /** Half the width, in cells, from which on a difference is more than an edge. */
   private thick(b: Bounds, rect: Rect, n: number) { return Math.max(1, (Math.max(b[2] - b[0], b[3] - b[1]) / rect[2]) * n * THICK); }
   /** Hands and feet that the shape of the person shows and the outline `m` has lost since the last look. */
@@ -345,7 +346,7 @@ export class Cutter {
       d.early ??= shape && Promise.all([d.after, shape]).then(async ([o, s]) => {
         const e = s && boundsOf(s); if (!o || !e) return false; const more = o.v.i - d.v.i, dx = b ? ((e[0] + e[2] - b[0] - b[2]) / 2 / far) * more : 0, dy = b ? ((e[1] + e[3] - b[1] - b[3]) / 2 / far) * more : 0;
         // It may have gone another way: the first try has more room around it, and as long as the shape is cut off the next one lies around what was found.
-        let g = await this.body(o.v, [e[0] + dx / 2, e[1] + dy / 2, e[2] + dx / 2, e[3] + dy / 2], 1.7), q = g && boundsOf(g); for (let k = 0; k < 3 && q && (!k || !roomIn(g!.rect, q, 1e9, 1e9, 0.03, 0, 9)); k++) { g = await this.body(o.v, q); q = g && boundsOf(g); }
+        let g = await this.body(o.v, [e[0] + dx / 2, e[1] + dy / 2, e[2] + dx / 2, e[3] + dy / 2], 1.7), q = g && boundsOf(g); for (let k = 0; k < 3 && q && !roomIn(g!.rect, q, 1e9, 1e9, 0.03, 0, 9); k++) { g = await this.body(o.v, q); q = g && boundsOf(g); }
         if (!g || !q || Math.max(q[2] - q[0], q[3] - q[1]) < 0.6 * Math.max(e[2] - e[0], e[3] - e[1])) return false; o.shape = Promise.resolve(g);
         const was = this.long, rim = q[0] < 4 || q[1] < 4 || q[2] > this.W - 4 || q[3] > this.H - 4, c = rim ? this.towards(crop, q) : this.fits(crop, q, 0.1) ? crop : this.window(q); this.long = was; const f = this.k.see(o.v.grab(c, n), 4, Math.max(0, minds - this.asked)); this.later.add(f); f.catch(() => {}).finally(() => this.later.delete(f)); o.guess = { crop: c, f, seen: true };
         if (deep > 1) plan(o, c, o.shape, e, more, minds + 1, deep - 1); return true;
