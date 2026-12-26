@@ -1,0 +1,3030 @@
+[
+ {
+  "id": "00-smoke/starts",
+  "device": "high",
+  "checks": [
+   {
+    "name": "imports a video",
+    "ok": true,
+    "detail": {
+     "id": "amy4h5a692yvog",
+     "kind": "video",
+     "name": "code.mp4",
+     "size": 230266,
+     "duration": 10,
+     "width": 640,
+     "height": 360,
+     "rotation": 0,
+     "fps": 30,
+     "hasAudio": true,
+     "codec": "avc"
+    }
+   },
+   {
+    "name": "puts it on the timeline",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "draws a picture",
+    "ok": true,
+    "detail": {
+     "mean": 25.441399305554132,
+     "sd": 46.78081220184481,
+     "cell": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      59,
+      87,
+      116,
+      57,
+      85,
+      114,
+      45,
+      72,
+      103,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": {
+     "decoders": 1,
+     "maxDecoders": 2,
+     "frames": 6,
+     "maxFrames": 6,
+     "decodeErrors": 0,
+     "heldMB": 0,
+     "glErrors": [],
+     "lost": false
+    }
+   }
+  ],
+  "measures": {
+   "bootMs": 921,
+   "worker": {
+    "decoders": 1,
+    "maxDecoders": 2,
+    "frames": 6,
+    "maxFrames": 6,
+    "decodeErrors": 0,
+    "heldMB": 0,
+    "glErrors": [],
+    "lost": false
+   }
+  },
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 1.672
+ },
+ {
+  "id": "01-device/profile",
+  "device": "high",
+  "checks": [
+   {
+    "name": "page: cores reported",
+    "ok": true,
+    "detail": {
+     "hc": 8,
+     "ad": "function",
+     "ae": "function",
+     "vd": "function",
+     "disk": "function",
+     "cw": true
+    }
+   },
+   {
+    "name": "page: sound decoder there",
+    "ok": true,
+    "detail": {
+     "hc": 8,
+     "ad": "function",
+     "ae": "function",
+     "vd": "function",
+     "disk": "function",
+     "cw": true
+    }
+   },
+   {
+    "name": "worker: cores reported",
+    "ok": true,
+    "detail": {
+     "hc": 8,
+     "ad": "function",
+     "ae": "function",
+     "vd": "function",
+     "disk": "undefined",
+     "cw": true
+    }
+   },
+   {
+    "name": "worker: sound decoder there",
+    "ok": true,
+    "detail": {
+     "hc": 8,
+     "ad": "function",
+     "ae": "function",
+     "vd": "function",
+     "disk": "undefined",
+     "cw": true
+    }
+   }
+  ],
+  "measures": {
+   "pageBurnMs": 37,
+   "workerBurnMs": 36,
+   "touch": {
+    "touch": 0,
+    "w": 1366,
+    "h": 860
+   }
+  },
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 1.026
+ },
+ {
+  "id": "05-keep/reload",
+  "device": "high",
+  "checks": [
+   {
+    "name": "all files are there after a reload",
+    "ok": true,
+    "detail": {
+     "have": [
+      true,
+      true
+     ],
+     "gone": false
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 40.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.686
+ },
+ {
+  "id": "05-keep/quickChange",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the first was still being read",
+    "ok": true,
+    "detail": [
+     {
+      "early": true,
+      "right": true,
+      "gone": "",
+      "have": [
+       true
+      ]
+     },
+     {
+      "early": true,
+      "right": true,
+      "gone": "",
+      "have": [
+       true
+      ]
+     },
+     {
+      "early": true,
+      "right": true,
+      "gone": "",
+      "have": [
+       true
+      ]
+     }
+    ]
+   },
+   {
+    "name": "no clip is called missing",
+    "ok": true,
+    "detail": [
+     {
+      "early": true,
+      "right": true,
+      "gone": "",
+      "have": [
+       true
+      ]
+     },
+     {
+      "early": true,
+      "right": true,
+      "gone": "",
+      "have": [
+       true
+      ]
+     },
+     {
+      "early": true,
+      "right": true,
+      "gone": "",
+      "have": [
+       true
+      ]
+     }
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 41.3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.386
+ },
+ {
+  "id": "05-keep/nothingIsSwept",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the video is still kept",
+    "ok": true,
+    "detail": {
+     "listed": 1,
+     "stored": 1
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 40.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 10.63
+ },
+ {
+  "id": "05-keep/chooseAgain",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it says that only the copy is gone, and shows which clip it was",
+    "ok": true,
+    "detail": [
+     "00:06\nThis clip is not kept in Epic Cut any more\n\nLook where you took it from and choose it again. Your edits are all here.\n\nChoose again",
+     true
+    ]
+   },
+   {
+    "name": "another video is refused, and it says what is needed",
+    "ok": true,
+    "detail": [
+     "You chose a video of 0:10. Still missing: a video of 0:06."
+    ]
+   },
+   {
+    "name": "the picked video is in place with all edits",
+    "ok": true,
+    "detail": {
+     "span": 1,
+     "exposure": 0.3,
+     "have": true,
+     "assets": 1
+    }
+   },
+   {
+    "name": "and it stays",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 41.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 13.015
+ },
+ {
+  "id": "05-keep/oneOfTwo",
+  "device": "high",
+  "checks": [
+   {
+    "name": "both are missing",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the chosen one is back, and only that one",
+    "ok": true,
+    "detail": [
+     [
+      "hd.mp4",
+      false
+     ],
+     [
+      "code.mp4",
+      true
+     ]
+    ]
+   },
+   {
+    "name": "it says what is still missing",
+    "ok": true,
+    "detail": "One clip is back. Still missing: a video of 0:06."
+   },
+   {
+    "name": "it stays over a restart",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 41.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 8.094
+ },
+ {
+  "id": "05-keep/secondCopy",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones by Apple only",
+  "tier": null,
+  "console": [
+   "Failed to load resource: net::ERR_NO_BUFFER_SPACE",
+   "font Poppins TypeError: Failed to fetch\n    at http://127.0.0.1:52207/assets/index-9aoMkxlW.js:16:15340\n    at Array.map (<anonymous>)\n    at cu (http://127.0.0.1:52207/assets/index-9aoMkxlW.js:16:15282)\n    at mu (http://127.0.0.1:52207/assets/index-9aoMkxlW.js:16:15627)\n    at hu (http://127.0.0.1:52207/assets/index-9aoMkxlW.js:16:15657)\n    at http://127.0.0.1:52207/assets/index-9aoMkxlW.js:30:150067"
+  ],
+  "seconds": 0.922
+ },
+ {
+  "id": "05-keep/listsComeBack",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the project is in the list again",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "with its files",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 43.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 7.053
+ },
+ {
+  "id": "05-keep/pictures",
+  "device": "high",
+  "checks": [
+   {
+    "name": "two clips, each with its picture",
+    "ok": true,
+    "detail": [
+     [
+      "big",
+      true
+     ],
+     [
+      "hd, 0:06",
+      true
+     ]
+    ]
+   },
+   {
+    "name": "the lost one is told, not offered",
+    "ok": true,
+    "detail": "One clip of an earlier video is not kept here any more. The originals should still be where you took them from: open the video and choose them again."
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 42.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 17.944
+ },
+ {
+  "id": "05-keep/fromBefore",
+  "device": "high",
+  "checks": [
+   {
+    "name": "all clips are there",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and still kept after the clean-up",
+    "ok": true,
+    "detail": [
+     [
+      {
+       "id": "amy4h6saj4gipg",
+       "name": "hd.mp4",
+       "type": "video/mp4",
+       "size": 4716601,
+       "where": "opfs"
+      },
+      {
+       "id": "amy4h6sbc5s15i",
+       "name": "big.jpg",
+       "type": "image/jpeg",
+       "size": 564405,
+       "where": "opfs"
+      }
+     ],
+     [
+      [
+       "amy4h6sbc5s15i",
+       564405
+      ],
+      [
+       "amy4h6saj4gipg",
+       4716601
+      ]
+     ]
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 41.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 15.425
+ },
+ {
+  "id": "08-updated/withItsOwnCopy",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it works from its own copy, or says that it was updated: it never says that the outline failed",
+    "ok": true,
+    "detail": "works"
+   }
+  ],
+  "measures": {
+   "the first use of Cut out": "works"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 41,
+   "decode": 0
+  },
+  "console": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "track s4\n    at c4.bring (http://127.0.0.1:52207/assets/worker-DY_7RhNr.js:470:17697)\n    at async c4.load (http://127.0.0.1:52207/assets/worker-DY_7RhNr.js:470:17440)\n    at async c4.file (http://127.0.0.1:52207/assets/worker-DY_7RhNr.js:470:18511)\n    at async http://127.0.0.1:52207/assets/worker-DY_7RhNr.js:473:35020"
+  ],
+  "seconds": 6.73
+ },
+ {
+  "id": "08-updated/withoutACopy",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it says that it was updated, not that the outline failed",
+    "ok": true,
+    "detail": "updated"
+   },
+   {
+    "name": "one press brings the project back whole",
+    "ok": true,
+    "detail": {
+     "id": "pmy4h78zq01duy",
+     "clips": 1,
+     "have": true,
+     "gone": false
+    }
+   },
+   {
+    "name": "and now Cut out works",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 41.4,
+   "decode": 0
+  },
+  "console": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "look Error: Epic Cut was updated while it was open. Open it again to go on.\n    at http://127.0.0.1:52207/assets/index-9aoMkxlW.js:17:137292"
+  ],
+  "seconds": 11.712
+ },
+ {
+  "id": "08-updated/exporting",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it says that Epic Cut was updated, and offers to open it again",
+    "ok": true,
+    "detail": [
+     "Epic Cut was updated while it was open. Open it again to go on.",
+     true
+    ]
+   }
+  ],
+  "measures": {
+   "what happened": "The export stopped."
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 40.4,
+   "decode": 0
+  },
+  "console": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "seconds": 5.931
+ },
+ {
+  "id": "09-canvas/intoAFrame",
+  "device": "high",
+  "checks": [
+   {
+    "name": "at least one way works",
+    "ok": true,
+    "detail": {
+     "webgl canvas": "255,0,0,255",
+     "webgl canvas, flushed": "255,0,0,255",
+     "flat canvas": "255,0,0,255",
+     "webgl canvas, handed over as a picture": "255,0,0,255",
+     "webgl canvas drawn on a flat one": "255,0,0,255",
+     "read back": "255,0,0,255",
+     "webgl canvas, made a picture": "255,0,0,255",
+     "can": {
+      "avc1.640028": true,
+      "avc1.42001f": true,
+      "hvc1.1.6.L93.B0": false,
+      "vp09.00.31.08": true
+     },
+     "chip": "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+   }
+  ],
+  "measures": {
+   "ways": {
+    "webgl canvas": "255,0,0,255",
+    "webgl canvas, flushed": "255,0,0,255",
+    "flat canvas": "255,0,0,255",
+    "webgl canvas, handed over as a picture": "255,0,0,255",
+    "webgl canvas drawn on a flat one": "255,0,0,255",
+    "read back": "255,0,0,255",
+    "webgl canvas, made a picture": "255,0,0,255",
+    "can": {
+     "avc1.640028": true,
+     "avc1.42001f": true,
+     "hvc1.1.6.L93.B0": false,
+     "vp09.00.31.08": true
+    },
+    "chip": "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+   }
+  },
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 0.952
+ },
+ {
+  "id": "09-canvas/smallCopies",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the cut on gravel is found",
+    "ok": true,
+    "detail": [
+     2.5
+    ]
+   }
+  ],
+  "measures": {
+   "spread of the small copy": {
+    "a canvas, low": 36.7,
+    "a canvas, medium": 8.3,
+    "a canvas, high": 8.3,
+    "a canvas, low, read often": 36.7,
+    "a canvas, medium, read often": 8.3,
+    "a canvas, high, read often": 8.3,
+    "a picture, low": 36.7,
+    "a picture, medium": 8.3,
+    "a picture, high": 8.3,
+    "a picture, low, read often": 36.7,
+    "a picture, medium, read often": 8.3,
+    "a picture, high, read often": 8.3,
+    "a drawn video picture, low": 13.4,
+    "a drawn video picture, medium": 13.4,
+    "a drawn video picture, high": 13.4,
+    "a drawn video picture, low, read often": 13.4,
+    "a drawn video picture, medium, read often": 13.4,
+    "a drawn video picture, high, read often": 13.4,
+    "a video picture, low": 13.4,
+    "a video picture, medium": 13.4,
+    "a video picture, high": 13.4,
+    "a video picture, low, read often": 13.4,
+    "a video picture, medium, read often": 13.4,
+    "a video picture, high, read often": 13.4
+   },
+   "takes ordinary memory for that": "not told by the built page"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 40,
+   "decode": 0
+  },
+  "console": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "seconds": 1.738
+ },
+ {
+  "id": "10-import/everyKind",
+  "device": "high",
+  "checks": [
+   {
+    "name": "hd.mp4 imports as video",
+    "ok": true,
+    "detail": {
+     "id": "amy4h7p4q2lt2w",
+     "kind": "video",
+     "name": "hd.mp4",
+     "size": 4716601,
+     "duration": 6,
+     "width": 1920,
+     "height": 1080,
+     "rotation": 0,
+     "fps": 30,
+     "hasAudio": true,
+     "codec": "avc"
+    }
+   },
+   {
+    "name": "hd.mp4 draws",
+    "ok": true,
+    "detail": {
+     "mean": 128.55080555555375,
+     "sd": 66.10623272360385,
+     "cell": [
+      126,
+      129,
+      1,
+      127,
+      120,
+      135,
+      131,
+      130,
+      242,
+      123,
+      134,
+      7,
+      127,
+      126,
+      130,
+      123,
+      133,
+      251,
+      129,
+      129,
+      1,
+      127,
+      130,
+      128,
+      108,
+      147,
+      243
+     ]
+    }
+   },
+   {
+    "name": "code.mp4 imports as video",
+    "ok": true,
+    "detail": {
+     "id": "amy4h7phu3v16e",
+     "kind": "video",
+     "name": "code.mp4",
+     "size": 230266,
+     "duration": 10,
+     "width": 640,
+     "height": 360,
+     "rotation": 0,
+     "fps": 30,
+     "hasAudio": true,
+     "codec": "avc"
+    }
+   },
+   {
+    "name": "code.mp4 draws",
+    "ok": true,
+    "detail": {
+     "mean": 76.26157638889289,
+     "sd": 49.98895901027537,
+     "cell": [
+      75,
+      101,
+      127,
+      55,
+      80,
+      109,
+      58,
+      82,
+      111,
+      44,
+      75,
+      108,
+      48,
+      79,
+      112,
+      52,
+      83,
+      115,
+      44,
+      75,
+      108,
+      48,
+      79,
+      112,
+      52,
+      83,
+      115
+     ]
+    }
+   },
+   {
+    "name": "rot.mp4 imports as video",
+    "ok": true,
+    "detail": {
+     "id": "amy4h7ppj4hyod",
+     "kind": "video",
+     "name": "rot.mp4",
+     "size": 297123,
+     "duration": 3,
+     "width": 640,
+     "height": 360,
+     "rotation": 270,
+     "fps": 30,
+     "hasAudio": false,
+     "codec": "avc"
+    }
+   },
+   {
+    "name": "rot.mp4 draws",
+    "ok": true,
+    "detail": {
+     "mean": 127.18509722222248,
+     "sd": 66.58732613282353,
+     "cell": [
+      124,
+      132,
+      224,
+      116,
+      130,
+      140,
+      135,
+      132,
+      15,
+      122,
+      129,
+      251,
+      127,
+      130,
+      125,
+      134,
+      120,
+      6,
+      123,
+      129,
+      250,
+      128,
+      130,
+      125,
+      105,
+      128,
+      2
+     ]
+    }
+   },
+   {
+    "name": "mute.mp4 imports as video",
+    "ok": true,
+    "detail": {
+     "id": "amy4h7pwg50mxd",
+     "kind": "video",
+     "name": "mute.mp4",
+     "size": 373385,
+     "duration": 4,
+     "width": 640,
+     "height": 360,
+     "rotation": 0,
+     "fps": 30,
+     "hasAudio": false,
+     "codec": "avc"
+    }
+   },
+   {
+    "name": "mute.mp4 draws",
+    "ok": true,
+    "detail": {
+     "mean": 127.43562499999794,
+     "sd": 66.71292413121986,
+     "cell": [
+      106,
+      130,
+      2,
+      126,
+      126,
+      129,
+      125,
+      131,
+      251,
+      129,
+      128,
+      1,
+      128,
+      126,
+      129,
+      140,
+      123,
+      226,
+      122,
+      143,
+      11,
+      114,
+      121,
+      144,
+      110,
+      145,
+      244
+     ]
+    }
+   },
+   {
+    "name": "clip.mov imports as video",
+    "ok": true,
+    "detail": {
+     "id": "amy4h7q0j6l6l3",
+     "kind": "video",
+     "name": "clip.mov",
+     "size": 359527,
+     "duration": 2,
+     "width": 640,
+     "height": 360,
+     "rotation": 0,
+     "fps": 30,
+     "hasAudio": true,
+     "codec": "avc"
+    }
+   },
+   {
+    "name": "clip.mov draws",
+    "ok": true,
+    "detail": {
+     "mean": 127.50101388888721,
+     "sd": 66.69330167161732,
+     "cell": [
+      106,
+      130,
+      2,
+      126,
+      126,
+      129,
+      125,
+      131,
+      251,
+      130,
+      142,
+      4,
+      125,
+      126,
+      130,
+      124,
+      131,
+      251,
+      130,
+      127,
+      2,
+      112,
+      130,
+      142,
+      125,
+      130,
+      226
+     ]
+    }
+   },
+   {
+    "name": "clip.mkv imports as video",
+    "ok": true,
+    "detail": {
+     "id": "amy4h7q4a78cd2",
+     "kind": "video",
+     "name": "clip.mkv",
+     "size": 181119,
+     "duration": 2,
+     "width": 640,
+     "height": 360,
+     "rotation": 0,
+     "fps": 30,
+     "hasAudio": false,
+     "codec": "avc"
+    }
+   },
+   {
+    "name": "clip.mkv draws",
+    "ok": true,
+    "detail": {
+     "mean": 127.50101388888721,
+     "sd": 66.69330167161732,
+     "cell": [
+      106,
+      130,
+      2,
+      126,
+      126,
+      129,
+      125,
+      131,
+      251,
+      130,
+      142,
+      4,
+      125,
+      126,
+      130,
+      124,
+      131,
+      251,
+      130,
+      127,
+      2,
+      112,
+      130,
+      142,
+      125,
+      130,
+      226
+     ]
+    }
+   },
+   {
+    "name": "vp9.webm imports as video",
+    "ok": true,
+    "detail": {
+     "id": "amy4h7q8085rgk",
+     "kind": "video",
+     "name": "vp9.webm",
+     "size": 327195,
+     "duration": 3,
+     "width": 640,
+     "height": 360,
+     "rotation": 0,
+     "fps": 30,
+     "hasAudio": true,
+     "codec": "vp9"
+    }
+   },
+   {
+    "name": "vp9.webm draws",
+    "ok": true,
+    "detail": {
+     "mean": 127.1629236111105,
+     "sd": 66.49734359508741,
+     "cell": [
+      106,
+      130,
+      2,
+      126,
+      126,
+      129,
+      125,
+      131,
+      250,
+      135,
+      123,
+      6,
+      125,
+      125,
+      130,
+      124,
+      131,
+      251,
+      134,
+      134,
+      15,
+      114,
+      126,
+      143,
+      126,
+      133,
+      224
+     ]
+    }
+   },
+   {
+    "name": "fps1.mp4 imports as video",
+    "ok": true,
+    "detail": {
+     "id": "amy4h7qc296ybp",
+     "kind": "video",
+     "name": "fps1.mp4",
+     "size": 98217,
+     "duration": 8,
+     "width": 640,
+     "height": 360,
+     "rotation": 0,
+     "fps": 1,
+     "hasAudio": false,
+     "codec": "avc"
+    }
+   },
+   {
+    "name": "fps1.mp4 draws",
+    "ok": true,
+    "detail": {
+     "mean": 127.01887499999557,
+     "sd": 66.5142112476908,
+     "cell": [
+      100,
+      126,
+      22,
+      130,
+      109,
+      141,
+      126,
+      131,
+      250,
+      129,
+      127,
+      1,
+      130,
+      126,
+      125,
+      133,
+      139,
+      218,
+      130,
+      127,
+      2,
+      126,
+      130,
+      128,
+      110,
+      145,
+      243
+     ]
+    }
+   },
+   {
+    "name": "fps120.mp4 imports as video",
+    "ok": true,
+    "detail": {
+     "id": "amy4h7qfka1txs",
+     "kind": "video",
+     "name": "fps120.mp4",
+     "size": 850887,
+     "duration": 4,
+     "width": 640,
+     "height": 360,
+     "rotation": 0,
+     "fps": 120,
+     "hasAudio": true,
+     "codec": "avc"
+    }
+   },
+   {
+    "name": "fps120.mp4 draws",
+    "ok": true,
+    "detail": {
+     "mean": 127.46013888888719,
+     "sd": 66.69063018256695,
+     "cell": [
+      106,
+      130,
+      2,
+      126,
+      126,
+      130,
+      126,
+      131,
+      251,
+      129,
+      128,
+      1,
+      128,
+      126,
+      129,
+      140,
+      123,
+      226,
+      122,
+      143,
+      11,
+      114,
+      121,
+      144,
+      110,
+      145,
+      243
+     ]
+    }
+   },
+   {
+    "name": "vfr.mp4 imports as video",
+    "ok": true,
+    "detail": {
+     "id": "amy4h7qivbiw9u",
+     "kind": "video",
+     "name": "vfr.mp4",
+     "size": 484148,
+     "duration": 6,
+     "width": 640,
+     "height": 360,
+     "rotation": 0,
+     "fps": 30,
+     "hasAudio": false,
+     "codec": "avc"
+    }
+   },
+   {
+    "name": "vfr.mp4 draws",
+    "ok": true,
+    "detail": {
+     "mean": 127.5504374999999,
+     "sd": 66.59136113330823,
+     "cell": [
+      106,
+      130,
+      3,
+      127,
+      111,
+      143,
+      140,
+      131,
+      220,
+      115,
+      143,
+      17,
+      125,
+      126,
+      130,
+      123,
+      132,
+      251,
+      130,
+      127,
+      1,
+      126,
+      130,
+      128,
+      110,
+      144,
+      244
+     ]
+    }
+   },
+   {
+    "name": "odd.mp4 imports as video",
+    "ok": true,
+    "detail": {
+     "id": "amy4h7qmacpx90",
+     "kind": "video",
+     "name": "odd.mp4",
+     "size": 178595,
+     "duration": 2,
+     "width": 642,
+     "height": 358,
+     "rotation": 0,
+     "fps": 30,
+     "hasAudio": false,
+     "codec": "avc"
+    }
+   },
+   {
+    "name": "odd.mp4 draws",
+    "ok": true,
+    "detail": {
+     "mean": 128.07149305555373,
+     "sd": 66.42779553766255,
+     "cell": [
+      106,
+      131,
+      2,
+      129,
+      127,
+      128,
+      126,
+      130,
+      251,
+      130,
+      142,
+      4,
+      127,
+      127,
+      129,
+      124,
+      131,
+      251,
+      130,
+      127,
+      2,
+      114,
+      131,
+      140,
+      126,
+      130,
+      226
+     ]
+    }
+   },
+   {
+    "name": "tiny.mp4 imports as video",
+    "ok": true,
+    "detail": {
+     "id": "amy4h7qpqdog7n",
+     "kind": "video",
+     "name": "tiny.mp4",
+     "size": 5356,
+     "duration": 0.06666666666666667,
+     "width": 320,
+     "height": 180,
+     "rotation": 0,
+     "fps": 30,
+     "hasAudio": false,
+     "codec": "avc"
+    }
+   },
+   {
+    "name": "tiny.mp4 draws",
+    "ok": true,
+    "detail": {
+     "mean": 121.92224305555021,
+     "sd": 67.16061685201103,
+     "cell": [
+      92,
+      86,
+      5,
+      95,
+      134,
+      145,
+      124,
+      131,
+      252,
+      127,
+      127,
+      1,
+      124,
+      135,
+      131,
+      142,
+      97,
+      234,
+      133,
+      122,
+      7,
+      126,
+      129,
+      128,
+      117,
+      138,
+      245
+     ]
+    }
+   },
+   {
+    "name": "one.mp4 imports as video",
+    "ok": true,
+    "detail": {
+     "id": "amy4h7qsqeis9f",
+     "kind": "video",
+     "name": "one.mp4",
+     "size": 4267,
+     "duration": 0.03333333333333333,
+     "width": 320,
+     "height": 180,
+     "rotation": 0,
+     "fps": 30,
+     "hasAudio": false,
+     "codec": "avc"
+    }
+   },
+   {
+    "name": "one.mp4 draws",
+    "ok": true,
+    "detail": {
+     "mean": 121.9680069444388,
+     "sd": 67.05728966029726,
+     "cell": [
+      93,
+      86,
+      6,
+      93,
+      138,
+      145,
+      124,
+      131,
+      252,
+      128,
+      127,
+      1,
+      125,
+      132,
+      129,
+      142,
+      96,
+      235,
+      130,
+      124,
+      4,
+      126,
+      130,
+      127,
+      118,
+      137,
+      246
+     ]
+    }
+   },
+   {
+    "name": "offset.mp4 imports as video",
+    "ok": true,
+    "detail": {
+     "id": "amy4h7qvfftov0",
+     "kind": "video",
+     "name": "offset.mp4",
+     "size": 130887,
+     "duration": 3.5,
+     "width": 320,
+     "height": 180,
+     "rotation": 0,
+     "fps": 30,
+     "hasAudio": true,
+     "codec": "avc"
+    }
+   },
+   {
+    "name": "offset.mp4 draws",
+    "ok": true,
+    "detail": {
+     "mean": 123.07781249999802,
+     "sd": 68.11396396904696,
+     "cell": [
+      88,
+      83,
+      5,
+      127,
+      127,
+      128,
+      123,
+      136,
+      244,
+      129,
+      143,
+      7,
+      125,
+      125,
+      130,
+      125,
+      130,
+      252,
+      137,
+      126,
+      19,
+      99,
+      126,
+      158,
+      148,
+      111,
+      208
+     ]
+    }
+   },
+   {
+    "name": "surround.mp4 imports as video",
+    "ok": true,
+    "detail": {
+     "id": "amy4h7qyzg158e",
+     "kind": "video",
+     "name": "surround.mp4",
+     "size": 207827,
+     "duration": 4,
+     "width": 320,
+     "height": 180,
+     "rotation": 0,
+     "fps": 30,
+     "hasAudio": true,
+     "codec": "avc"
+    }
+   },
+   {
+    "name": "surround.mp4 draws",
+    "ok": true,
+    "detail": {
+     "mean": 123.59484027777654,
+     "sd": 68.10937458248074,
+     "cell": [
+      90,
+      84,
+      5,
+      125,
+      125,
+      129,
+      123,
+      136,
+      244,
+      127,
+      127,
+      1,
+      136,
+      125,
+      130,
+      156,
+      115,
+      201,
+      115,
+      157,
+      23,
+      100,
+      113,
+      161,
+      117,
+      138,
+      246
+     ]
+    }
+   },
+   {
+    "name": "longgop.mp4 imports as video",
+    "ok": true,
+    "detail": {
+     "id": "amy4h7r34hftvf",
+     "kind": "video",
+     "name": "longgop.mp4",
+     "size": 6831004,
+     "duration": 20,
+     "width": 1280,
+     "height": 720,
+     "rotation": 0,
+     "fps": 30,
+     "hasAudio": true,
+     "codec": "avc"
+    }
+   },
+   {
+    "name": "longgop.mp4 draws",
+    "ok": true,
+    "detail": {
+     "mean": 128.1362013888854,
+     "sd": 66.21701110439314,
+     "cell": [
+      123,
+      129,
+      1,
+      126,
+      125,
+      130,
+      127,
+      129,
+      252,
+      128,
+      129,
+      1,
+      126,
+      127,
+      129,
+      120,
+      127,
+      251,
+      137,
+      124,
+      6,
+      122,
+      137,
+      123,
+      108,
+      147,
+      242
+     ]
+    }
+   },
+   {
+    "name": "pic.jpg imports as image",
+    "ok": true,
+    "detail": {
+     "id": "amy4h7rnci5hq0",
+     "kind": "image",
+     "name": "pic.jpg",
+     "size": 78886,
+     "duration": 0,
+     "width": 1600,
+     "height": 1200,
+     "rotation": 0,
+     "fps": 0,
+     "hasAudio": false,
+     "codec": "image/jpeg"
+    }
+   },
+   {
+    "name": "pic.jpg draws",
+    "ok": true,
+    "detail": {
+     "mean": 96.11000694443729,
+     "sd": 79.60329801411332,
+     "cell": [
+      94,
+      68,
+      1,
+      125,
+      128,
+      131,
+      63,
+      96,
+      158,
+      95,
+      66,
+      0,
+      127,
+      127,
+      128,
+      64,
+      94,
+      155,
+      95,
+      65,
+      0,
+      124,
+      134,
+      125,
+      53,
+      105,
+      152
+     ]
+    }
+   },
+   {
+    "name": "alpha.png imports as image",
+    "ok": true,
+    "detail": {
+     "id": "amy4h7ruzjro90",
+     "kind": "image",
+     "name": "alpha.png",
+     "size": 3361,
+     "duration": 0,
+     "width": 400,
+     "height": 400,
+     "rotation": 0,
+     "fps": 0,
+     "hasAudio": false,
+     "codec": "image/png"
+    }
+   },
+   {
+    "name": "alpha.png draws",
+    "ok": true,
+    "detail": {
+     "mean": 3.585722222222209,
+     "sd": 8.735720509020906,
+     "cell": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      54,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      216,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      54,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "pic.webp imports as image",
+    "ok": true,
+    "detail": {
+     "id": "amy4h7s0eklnuf",
+     "kind": "image",
+     "name": "pic.webp",
+     "size": 15282,
+     "duration": 0,
+     "width": 800,
+     "height": 600,
+     "rotation": 0,
+     "fps": 0,
+     "hasAudio": false,
+     "codec": "image/webp"
+    }
+   },
+   {
+    "name": "pic.webp draws",
+    "ok": true,
+    "detail": {
+     "mean": 95.91968750000038,
+     "sd": 79.57914684825944,
+     "cell": [
+      90,
+      69,
+      1,
+      121,
+      130,
+      133,
+      64,
+      95,
+      158,
+      95,
+      66,
+      0,
+      125,
+      127,
+      129,
+      68,
+      90,
+      153,
+      95,
+      65,
+      1,
+      124,
+      134,
+      125,
+      54,
+      105,
+      152
+     ]
+    }
+   },
+   {
+    "name": "anim.gif imports as image",
+    "ok": true,
+    "detail": {
+     "id": "amy4h7s4cl7fyz",
+     "kind": "image",
+     "name": "anim.gif",
+     "size": 91479,
+     "duration": 0,
+     "width": 200,
+     "height": 200,
+     "rotation": 0,
+     "fps": 0,
+     "hasAudio": false,
+     "codec": "image/gif"
+    }
+   },
+   {
+    "name": "anim.gif draws",
+    "ok": true,
+    "detail": {
+     "mean": 66.18581249999944,
+     "sd": 75.7685611984023,
+     "cell": [
+      48,
+      13,
+      1,
+      107,
+      83,
+      120,
+      17,
+      68,
+      84,
+      71,
+      32,
+      0,
+      123,
+      124,
+      131,
+      16,
+      69,
+      85,
+      71,
+      17,
+      0,
+      104,
+      133,
+      138,
+      31,
+      57,
+      67
+     ]
+    }
+   },
+   {
+    "name": "big.jpg imports as image",
+    "ok": true,
+    "detail": {
+     "id": "amy4h7s83mxtek",
+     "kind": "image",
+     "name": "big.jpg",
+     "size": 564405,
+     "duration": 0,
+     "width": 4096,
+     "height": 2731,
+     "rotation": 0,
+     "fps": 0,
+     "hasAudio": false,
+     "codec": "image/jpeg"
+    }
+   },
+   {
+    "name": "big.jpg draws",
+    "ok": true,
+    "detail": {
+     "mean": 107.56288194443758,
+     "sd": 76.17388055299318,
+     "cell": [
+      104,
+      90,
+      0,
+      128,
+      126,
+      130,
+      86,
+      106,
+      192,
+      104,
+      90,
+      0,
+      129,
+      127,
+      129,
+      85,
+      107,
+      189,
+      104,
+      90,
+      0,
+      127,
+      133,
+      125,
+      73,
+      119,
+      183
+     ]
+    }
+   },
+   {
+    "name": "tone.mp3 imports as audio",
+    "ok": true,
+    "detail": {
+     "id": "amy4h7sh6n5mop",
+     "kind": "audio",
+     "name": "tone.mp3",
+     "size": 193141,
+     "duration": 12.017392290249433,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "fps": 0,
+     "hasAudio": true,
+     "codec": "mp3"
+    }
+   },
+   {
+    "name": "tone.m4a imports as audio",
+    "ok": true,
+    "detail": {
+     "id": "amy4h7sluogzag",
+     "kind": "audio",
+     "name": "tone.m4a",
+     "size": 106935,
+     "duration": 12,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "fps": 0,
+     "hasAudio": true,
+     "codec": "aac"
+    }
+   },
+   {
+    "name": "beat.wav imports as audio",
+    "ok": true,
+    "detail": {
+     "id": "amy4h7snyp2quy",
+     "kind": "audio",
+     "name": "beat.wav",
+     "size": 1764078,
+     "duration": 20,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "fps": 0,
+     "hasAudio": true,
+     "codec": "pcm-s16"
+    }
+   }
+  ],
+  "measures": {
+   "importMs": {
+    "hd.mp4": 51,
+    "code.mp4": 141,
+    "rot.mp4": 44,
+    "mute.mp4": 42,
+    "clip.mov": 42,
+    "clip.mkv": 40,
+    "vp9.webm": 40,
+    "fps1.mp4": 42,
+    "fps120.mp4": 35,
+    "vfr.mp4": 32,
+    "odd.mp4": 25,
+    "tiny.mp4": 34,
+    "one.mp4": 28,
+    "offset.mp4": 30,
+    "surround.mp4": 36,
+    "longgop.mp4": 52,
+    "pic.jpg": 59,
+    "alpha.png": 88,
+    "pic.webp": 41,
+    "anim.gif": 29,
+    "big.jpg": 168,
+    "tone.mp3": 84,
+    "tone.m4a": 39,
+    "beat.wav": 71
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 40.5,
+   "decode": 72
+  },
+  "console": [],
+  "seconds": 5.564
+ },
+ {
+  "id": "10-import/hevcOrClearWords",
+  "device": "high",
+  "checks": [
+   {
+    "name": "says which format is the problem",
+    "ok": true,
+    "detail": [
+     "This browser cannot play the HEVC (H.265) video in \"hevc.mp4\". Save it as H.264 MP4 and add it again."
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 0.913
+ },
+ {
+  "id": "10-import/brokenFiles",
+  "device": "high",
+  "checks": [
+   {
+    "name": "cut.mp4 is refused, not left hanging",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "cut.mp4 gets a message a person can read, with the file name",
+    "ok": true,
+    "detail": "Epic Cut could not read \"cut.mp4\". Try an MP4, MOV or WebM file."
+   },
+   {
+    "name": "cut.mp4 leaves no import row behind",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "noise.mp4 is refused, not left hanging",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "noise.mp4 gets a message a person can read, with the file name",
+    "ok": true,
+    "detail": "Epic Cut could not read \"noise.mp4\". Try an MP4, MOV or WebM file."
+   },
+   {
+    "name": "noise.mp4 leaves no import row behind",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "empty.mp4 is refused, not left hanging",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "empty.mp4 gets a message a person can read, with the file name",
+    "ok": true,
+    "detail": "Epic Cut could not read \"empty.mp4\". Try an MP4, MOV or WebM file."
+   },
+   {
+    "name": "empty.mp4 leaves no import row behind",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "renamed.mp4 is refused, not left hanging",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "renamed.mp4 gets a message a person can read, with the file name",
+    "ok": true,
+    "detail": "Epic Cut could not read \"renamed.mp4\". Try an MP4, MOV or WebM file."
+   },
+   {
+    "name": "renamed.mp4 leaves no import row behind",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "bad.jpg is refused, not left hanging",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "bad.jpg gets a message a person can read, with the file name",
+    "ok": true,
+    "detail": "This browser cannot open the picture \"bad.jpg\". Save it as JPG or PNG and add it again."
+   },
+   {
+    "name": "bad.jpg leaves no import row behind",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {
+   "cut.mp4": 10,
+   "noise.mp4": 13,
+   "empty.mp4": 4,
+   "renamed.mp4": 5,
+   "bad.jpg": 4
+  },
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 0.938
+ },
+ {
+  "id": "10-import/noType",
+  "device": "high",
+  "checks": [
+   {
+    "name": "pic.jpg without a type still imports",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "pic.webp without a type still imports",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "code.mp4 without a type still imports",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "tone.mp3 without a type still imports",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 0.939
+ },
+ {
+  "id": "10-import/damagedMiddle",
+  "device": "high",
+  "checks": [
+   {
+    "name": "imports",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no frame takes over 3 s",
+    "ok": true,
+    "detail": [
+     [
+      1,
+      34,
+      50
+     ],
+     [
+      4.9,
+      130,
+      50
+     ],
+     [
+      5.2,
+      13,
+      50
+     ],
+     [
+      6.5,
+      90,
+      50
+     ],
+     [
+      9,
+      25,
+      51
+     ]
+    ]
+   },
+   {
+    "name": "the good part after the damage shows",
+    "ok": true,
+    "detail": [
+     9,
+     25,
+     51
+    ]
+   }
+  ],
+  "measures": {
+   "at,ms,spread": [
+    [
+     1,
+     34,
+     50
+    ],
+    [
+     4.9,
+     130,
+     50
+    ],
+    [
+     5.2,
+     13,
+     50
+    ],
+    [
+     6.5,
+     90,
+     50
+    ],
+    [
+     9,
+     25,
+     51
+    ]
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 40.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 1.336
+ },
+ {
+  "id": "10-import/manyPhotos",
+  "device": "high",
+  "checks": [
+   {
+    "name": "12 photos stay under 200 MB uncompressed",
+    "ok": true,
+    "detail": "114 MB"
+   }
+  ],
+  "measures": {
+   "photos": 12,
+   "heldMB": 114
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 40.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.731
+ },
+ {
+  "id": "12-sharp/wires",
+  "device": "high",
+  "checks": [
+   {
+    "name": "wires stay lines when paused",
+    "ok": true,
+    "detail": {
+     "worst": 0.012,
+     "points": [
+      627,
+      353
+     ],
+     "place": [
+      627,
+      353
+     ]
+    }
+   },
+   {
+    "name": "and while playing",
+    "ok": true,
+    "detail": {
+     "worst": 0.012,
+     "points": [
+      627,
+      353
+     ],
+     "place": [
+      627,
+      353
+     ]
+    }
+   },
+   {
+    "name": "the canvas has the points it covers, unless the device is slow",
+    "ok": true,
+    "detail": {
+     "worst": 0.012,
+     "points": [
+      627,
+      353
+     ],
+     "place": [
+      627,
+      353
+     ]
+    }
+   }
+  ],
+  "measures": {
+   "unevenness": {
+    "paused": 0.012,
+    "playing": 0.012
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 40.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.886
+ },
+ {
+  "id": "20-edit/splitDeleteUndo",
+  "device": "high",
+  "checks": [
+   {
+    "name": "split makes four clips",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the picture at the cut is unchanged",
+    "ok": true,
+    "detail": 60
+   },
+   {
+    "name": "delete closes the gap",
+    "ok": true,
+    "detail": [
+     [
+      0,
+      2,
+      "cmy4h81vi2d9m3w"
+     ],
+     [
+      2,
+      1,
+      "cmy4h81vk2ehpd0"
+     ],
+     [
+      3,
+      2,
+      "cmy4h81vk2fuemt"
+     ]
+    ]
+   },
+   {
+    "name": "undo brings it back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "redo takes it away again",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 1.172
+ },
+ {
+  "id": "20-edit/moveDuplicateReorder",
+  "device": "high",
+  "checks": [
+   {
+    "name": "first clip is now last",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "duplicate sits next to its source",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "moves up to an overlay track",
+    "ok": true,
+    "detail": [
+     [
+      "main",
+      [
+       [
+        0,
+        2,
+        "cmy4h82uh356m9"
+       ],
+       [
+        2,
+        2,
+        "cmy4h82tf2k2kp9"
+       ],
+       [
+        4,
+        2,
+        "cmy4h82tf2ihi65"
+       ]
+      ]
+     ],
+     [
+      "overlay",
+      [
+       [
+        0,
+        2,
+        "cmy4h82tf2jex25"
+       ]
+      ]
+     ]
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 1.048
+ },
+ {
+  "id": "20-edit/trims",
+  "device": "high",
+  "checks": [
+   {
+    "name": "length and place follow",
+    "ok": true,
+    "detail": [
+     [
+      0,
+      2,
+      "cmy4h83m82nz7n9"
+     ],
+     [
+      2,
+      1,
+      "cmy4h83m82oq5wi"
+     ],
+     [
+      3,
+      2,
+      "cmy4h83m82phzyf"
+     ]
+    ]
+   },
+   {
+    "name": "shows the right source frame after the trim",
+    "ok": true,
+    "detail": 45
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 1.03
+ },
+ {
+  "id": "20-edit/failedSplitKeepsHistory",
+  "device": "high",
+  "checks": [
+   {
+    "name": "history is the same length",
+    "ok": true,
+    "detail": {
+     "before": [
+      1,
+      1
+     ],
+     "after": [
+      1,
+      1
+     ]
+    }
+   },
+   {
+    "name": "redo still redoes the real edit",
+    "ok": true,
+    "detail": 3
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 1.08
+ },
+ {
+  "id": "20-edit/importSurvivesRedo",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the new file is still in the library after redo",
+    "ok": true,
+    "detail": {
+     "before": 2,
+     "after": 2,
+     "there": true
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 1.099
+ },
+ {
+  "id": "20-edit/undoStepsPerGesture",
+  "device": "high",
+  "checks": [
+   {
+    "name": "one slider drag is one undo step",
+    "ok": true,
+    "detail": 1
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 0.93
+ },
+ {
+  "id": "20-edit/playheadAfterShorter",
+  "device": "high",
+  "checks": [
+   {
+    "name": "playhead is not past the end",
+    "ok": true,
+    "detail": {
+     "now": 2,
+     "dur": 2
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 1.013
+ },
+ {
+  "id": "20-edit/deleteFileInUse",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the engine keeps answering",
+    "ok": true,
+    "detail": {
+     "mean": 0,
+     "sd": 0,
+     "cell": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "and works with a new file",
+    "ok": true,
+    "detail": {
+     "mean": 40.94193055555481,
+     "sd": 70.52658158863454,
+     "cell": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      122,
+      122,
+      2,
+      120,
+      124,
+      122,
+      115,
+      128,
+      236,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 3.161
+ },
+ {
+  "id": "20-edit/emptyProject",
+  "device": "high",
+  "checks": [
+   {
+    "name": "every command is harmless",
+    "ok": true,
+    "detail": {
+     "playing": false,
+     "now": 0,
+     "look": {
+      "mean": 0,
+      "sd": 0,
+      "cell": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "past": 0
+    }
+   },
+   {
+    "name": "commands that did nothing leave no undo steps",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "export says there is nothing to export",
+    "ok": true,
+    "detail": "There is nothing on the timeline to export."
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 1.12
+ },
+ {
+  "id": "20-edit/editCostOnBigProject",
+  "device": "high",
+  "checks": [
+   {
+    "name": "one slider step costs under 8 ms of page time",
+    "ok": true,
+    "detail": {
+     "median": 0.3,
+     "worst": 3
+    }
+   }
+  ],
+  "measures": {
+   "msPerEdit": {
+    "median": 0.3,
+    "worst": 3
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 41.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 1.533
+ },
+ {
+  "id": "96-reach/found",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "touch screens only",
+  "tier": null,
+  "console": [],
+  "seconds": 0.843
+ },
+ {
+  "id": "96-reach/inEditor",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "touch screens only",
+  "tier": null,
+  "console": [],
+  "seconds": 0.877
+ },
+ {
+  "id": "96-reach/sheets",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "touch screens only",
+  "tier": null,
+  "console": [],
+  "seconds": 0.841
+ },
+ {
+  "id": "96-reach/texts",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "touch screens only",
+  "tier": null,
+  "console": [],
+  "seconds": 0.848
+ },
+ {
+  "id": "96-reach/cutout",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "touch screens only",
+  "tier": null,
+  "console": [],
+  "seconds": 0.831
+ },
+ {
+  "id": "96-reach/exportDialog",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "touch screens only",
+  "tier": null,
+  "console": [],
+  "seconds": 0.832
+ },
+ {
+  "id": "97-walk/addedIsSeen",
+  "device": "high",
+  "checks": [
+   {
+    "name": "Stickers: what was added is on the picture",
+    "ok": true,
+    "detail": {
+     "diff": 0.909976851851852,
+     "now": 2,
+     "start": 2,
+     "end": 5,
+     "still": 0.909976851851852
+    }
+   },
+   {
+    "name": "Stickers: the playhead is still on it",
+    "ok": true,
+    "detail": {
+     "diff": 0.909976851851852,
+     "now": 2,
+     "start": 2,
+     "end": 5
+    }
+   },
+   {
+    "name": "Text: what was added is on the picture",
+    "ok": true,
+    "detail": {
+     "diff": 24.267916666666665,
+     "now": 2.501,
+     "start": 2,
+     "end": 5,
+     "still": 5.929652777777778
+    }
+   },
+   {
+    "name": "Text: the playhead is still on it",
+    "ok": true,
+    "detail": {
+     "diff": 24.267916666666665,
+     "now": 2.501,
+     "start": 2,
+     "end": 5
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 40.6,
+   "decode": 53
+  },
+  "console": [],
+  "seconds": 5.843
+ },
+ {
+  "id": "97-walk/edgeUnderCutButton",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the chosen clip got shorter by what was dragged",
+    "ok": true,
+    "detail": [
+     [
+      3,
+      2,
+      3
+     ],
+     1
+    ]
+   },
+   {
+    "name": "one step to undo",
+    "ok": true,
+    "detail": [
+     [
+      3,
+      2,
+      3
+     ],
+     1
+    ]
+   },
+   {
+    "name": "a click on the button opens the transitions",
+    "ok": true,
+    "detail": "transitions"
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 40.9,
+   "decode": 58
+  },
+  "console": [],
+  "seconds": 2.793
+ },
+ {
+  "id": "97-walk/sidewaysBar",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones only",
+  "tier": null,
+  "console": [],
+  "seconds": 0.835
+ },
+ {
+  "id": "97-walk/leavingClosesThePanel",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones only",
+  "tier": null,
+  "console": [],
+  "seconds": 0.84
+ },
+ {
+  "id": "97-walk/noRoomLeft",
+  "device": "high",
+  "checks": [
+   {
+    "name": "says so and offers to make room",
+    "ok": true,
+    "detail": [
+     [
+      "Not enough space to keep \"hd.mp4\". You can edit with it now, but it will be missing next time.",
+      "Free up space"
+     ]
+    ]
+   },
+   {
+    "name": "the sign does not claim everything is kept",
+    "ok": true,
+    "detail": "Saved, but a file could not be kept on this device"
+   },
+   {
+    "name": "the clip can still be edited",
+    "ok": true,
+    "detail": {
+     "mean": 40.958932291666684,
+     "sd": 70.59324493379991,
+     "cell": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      120,
+      123,
+      1,
+      120,
+      123,
+      122,
+      116,
+      128,
+      235,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 40.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 1.735
+ },
+ {
+  "id": "98-places/tools",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones only",
+  "tier": null,
+  "console": [],
+  "seconds": 0.883
+ },
+ {
+  "id": "98-places/cornersAreFree",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones only",
+  "tier": null,
+  "console": [],
+  "seconds": 0.826
+ },
+ {
+  "id": "98-places/handlesJoin",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones only",
+  "tier": null,
+  "console": [],
+  "seconds": 0.875
+ },
+ {
+  "id": "98-places/layers",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones only",
+  "tier": null,
+  "console": [],
+  "seconds": 0.796
+ },
+ {
+  "id": "98-places/split",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones only",
+  "tier": null,
+  "console": [],
+  "seconds": 0.842
+ },
+ {
+  "id": "98-places/restAndAdd",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones only",
+  "tier": null,
+  "console": [],
+  "seconds": 0.86
+ },
+ {
+  "id": "98-words/about",
+  "device": "high",
+  "checks": [
+   {
+    "name": "Home names nothing technical",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "lists models, libraries and fonts with their licences",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "fits the screen and scrolls",
+    "ok": true,
+    "detail": {
+     "in": true,
+     "wide": 0,
+     "more": true
+    }
+   },
+   {
+    "name": "the full texts open",
+    "ok": true,
+    "detail": "@fontsource-variable/geist\n  Copyright 2024 The Geist Project Authors (https://g"
+   },
+   {
+    "name": "Escape closes it",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 40.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.257
+ },
+ {
+  "id": "98-words/tools",
+  "device": "high",
+  "checks": [
+   {
+    "name": "no tool talks about how it works",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 40.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 7.803
+ }
+]
