@@ -64,7 +64,7 @@ const ios = async () => {
 
 /** In front of a worker when a test sets \`__watch\`: what the worker says, and small copies of the pictures it reads. */
 const SEE = `const B=new BroadcastChannel('epic-see');for(const k of['info','warn','error']){const o=console[k];console[k]=(...a)=>{B.postMessage(k+': '+a.map(String).join(' ').slice(0,400));o.apply(console,a)}}
-let n=0;const P=OffscreenCanvasRenderingContext2D.prototype,g=P.getImageData;P.getImageData=function(x,y,w,h,...r){const d=g.call(this,x,y,w,h,...r);if(w===h&&w>=256&&w<=1100&&n<10){n++;const s=256,q=new Uint8Array(s*s*3);for(let i=0;i<s;i++)for(let j=0;j<s;j++){const a=(((i*h/s)|0)*w+((j*w/s)|0))*4,b=(i*s+j)*3;q[b]=d.data[a];q[b+1]=d.data[a+1];q[b+2]=d.data[a+2]}B.postMessage({w,q})}return d};`;
+let n=0;const P=OffscreenCanvasRenderingContext2D.prototype,g=P.getImageData;P.getImageData=function(x,y,w,h,...r){const d=g.call(this,x,y,w,h,...r);if(w===h&&w>=256&&w<=1100&&n<10){n++;const s=n<6?w:256,q=new Uint8Array(s*s*3);for(let i=0;i<s;i++)for(let j=0;j<s;j++){const a=(((i*h/s)|0)*w+((j*w/s)|0))*4,b=(i*s+j)*3;q[b]=d.data[a];q[b+1]=d.data[a+1];q[b+2]=d.data[a+2]}B.postMessage({w,s,q})}return d};`;
 /** Loaded before the app: tells the front server about every error, and hands files to the app's own file fields. */
 export const PRE = `(()=>{const say=(s)=>{try{navigator.sendBeacon('/__err',String(s).slice(0,600))}catch{}};
 addEventListener('error',(e)=>say('page: '+(e.error&&e.error.stack?e.message+' '+e.error.stack:e.message||'could not load '+(e.target&&(e.target.src||e.target.href)))),true);addEventListener('unhandledrejection',(e)=>say('promise: '+(e.reason&&e.reason.stack?e.reason.message+' '+e.reason.stack:e.reason)));
