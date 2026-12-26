@@ -1,0 +1,69 @@
+pass 40-text/presets (high, 3.8s)
+     device: {"tier":"low","draw":28.7,"decode":0}
+pass 40-text/animations (high, 17.7s)
+     device: {"tier":"low","draw":28,"decode":0}
+pass 40-text/longWords (high, 1.9s)
+     device: {"tier":"low","draw":28.2,"decode":0}
+pass 40-text/hugeText (high, 0.8s)
+     {"ms":37}
+pass 40-text/scripts (high, 2.7s)
+     device: {"tier":"low","draw":28.3,"decode":0}
+pass 40-text/stickers (high, 25.4s)
+     device: {"tier":"low","draw":28.3,"decode":0}
+pass 42-sharp-text/wide (high, 4.9s)
+     {"points":[627,353,1],"wider":{"plain":1.001,"kannada":0.999,"small":1.002,"outlined":1.001,"shadowed":1.002,"big":0.974,"scaled":0.999,"less":0.994,"odd":1.002,"turned":0.996},"diff":{"plain":0.8,"kannada":2.7,"small":2.2,"outlined":0.7,"shadowed":0.8,"big":2.6,"scaled":0.9,"less":3.4,"odd":1.1,"turned":7.2}}
+pass 42-sharp-text/tall (high, 4.5s)
+     {"points":[220,390,1],"wider":{"plain":0.998,"kannada":1.002,"small":0.999,"outlined":1.002,"shadowed":1.013,"big":1.006,"scaled":0.996,"less":0.986,"odd":1,"turned":0.998},"diff":{"plain":2.9,"kannada":2.1,"small":0.8,"outlined":2.7,"shadowed":2.9,"big":3.5,"scaled":1.4,"less":0.9,"odd":0.3,"turned":6}}
+pass 42-sharp-text/file (high, 15.3s)
+     {"wider":{"plain 1080":0.998,"kannada 1080":0.998,"scaled 1080":1.001,"turned 1080":0.998,"odd 1080":0.999,"plain 2160":0.999,"kannada 2160":0.998,"scaled 2160":1.001,"turned 2160":0.999,"odd 2160":0.999}}
+pass 42-sharp-text/moving (high, 7.3s)
+     {"wider":{"float":0.78,"float, larger":0.803,"sail":0.795,"wave":1.002}}
+pass 45-captions/withoutModel (high, 1.0s)
+pass 45-captions/makeAndCorrect (high, 4.2s)
+     {"seconds":0.863}
+     device: {"tier":"low","draw":28.3,"decode":43}
+pass 45-captions/offlineBuilt (high, 3.8s)
+     device: {"tier":"low","draw":27.9,"decode":0}
+pass 45-captions/speedAndCuts (high, 2.6s)
+     device: {"tier":"low","draw":28,"decode":82}
+pass 45-captions/oneBar (high, 10.3s)
+     {"steps":340,"longest without moving, ms":50,"where the first part ends":8}
+     device: {"tier":"low","draw":28.3,"decode":0}
+pass 45-captions/longAndStop (high, 5.2s)
+     {"secondsFor144":1.953,"longestTaskMs":0}
+     device: {"tier":"low","draw":28.8,"decode":0}
+pass 45-captions/whisperKind (high, 2.4s)
+     device: {"tier":"low","draw":28.3,"decode":0}
+pass 45-captions/oneLineAgain (high, 2.8s)
+     device: {"tier":"low","draw":28.3,"decode":0}
+pass 45-captions/badDownloads (high, 13.6s)
+     device: {"tier":"low","draw":28.3,"decode":0}
+pass 45-captions/realModel (high, 6.9s)
+     {"downloadAndOpen":0.933,"hear":4.482,"longestTaskMs":0,"text":"Today we are going to visit the | palace in the middle of the city, | after a lunch we will walk to the market.","toasts":[]}
+     device: {"tier":"low","draw":27.9,"decode":0}
+pass 45-captions/pictures (high, 0.6s)
+pass 46-importing/slowPhone (high, 8.8s)
+     {"ms until something shows once it closed":324,"ms from the answer to the timeline":69}
+     device: {"tier":"low","draw":28.6,"decode":0}
+skip 46-importing/silentPhone (high, 0.7s) iPhones only
+pass 46-importing/noStrayCard (high, 5.3s)
+     device: {"tier":"low","draw":28.2,"decode":0}
+pass 46-importing/fromDisk (high, 1.6s)
+     device: {"tier":"low","draw":28.3,"decode":0}
+pass 87-learned/remembers (high, 3.7s)
+     device: {"tier":"low","draw":29.2,"decode":0}
+pass 87-learned/forgetsAndStops (high, 4.5s)
+     device: {"tier":"low","draw":28.8,"decode":0}
+pass 89-podcast/wholeWay (high, 8.0s)
+     {"table":["cam-wide.mp4: Camera on everyone","cam1-asha.mp4: Camera on one person Asha","cam2-ravi.mp4: Camera on one person Ravi","logo.png: Picture on top","mic-asha.wav: Microphone Asha","mic-ravi.wav: Microphone Ravi"],"seconds":3.387,"said":"73 s from 4 min\n\n16 shots are on the timeline. Every one can be moved, shortened or taken out, with its sound. To show another camera, choose a shot and pick one under Camera.","length":73.33999999999988,"pictureAndSoundApartMs":6.4098376696080095,"rightPerson":1,"pixel":[123,59,47,255]}
+     device: {"tier":"low","draw":28.2,"decode":0}
+pass 89-podcast/comesBack (high, 2.0s)
+     device: {"tier":"low","draw":28.6,"decode":0}
+pass 89-podcast/cancelled (high, 3.0s)
+     device: {"tier":"low","draw":28.8,"decode":0}
+pass 89-podcast/intro (high, 15.8s)
+     {"cutMs":3374,"foundMs":119,"moments":"at 00:28, 15 s | at 01:23, 16 s","front":"{\"id\":\"pmy4ez1sm2qywc\",\"name\":\"Podcast\",\"len\":156.53999999999982,\"intro\":27.89999999999997,\"texts\":[\"Asha\",\"Ravi\"],\"sounds\":2,\"clips\":32,\"ok\":true}","alone":"{\"id\":\"pmy4ezc0f56t3ud\",\"name\":\"Podcast intro\",\"len\":31.059999999999953,\"intro\":0,\"texts\":[\"Asha\",\"Ravi\"],\"sounds\":2,\"clips\":4,\"ok\":true}"}
+     device: {"tier":"low","draw":32,"decode":211}
+skip 89-podcast/phone (high, 0.6s) for phones
+
+30 passed, 0 failed, 2 skipped on high
