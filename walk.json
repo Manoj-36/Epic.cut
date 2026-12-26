@@ -1,0 +1,281 @@
+[
+ {
+  "id": "99-phone/cutout",
+  "device": "android-2-tall-low-end-p2",
+  "checks": [
+   {
+    "name": "the first outline works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap sets a point",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "the outline of the tap works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the Track object button is on the screen",
+    "ok": true,
+    "detail": [
+     142.515625,
+     670,
+     true
+    ]
+   },
+   {
+    "name": "the progress box says what is happening",
+    "ok": true,
+    "detail": "Cutting out 0%\n\nYou can go on editing.\nMinimize"
+   },
+   {
+    "name": "the clip has an outline",
+    "ok": true,
+    "detail": [
+     "Cut out in 2 min. Play it once to check the edges."
+    ]
+   },
+   {
+    "name": "the car is still there, nearly all of it",
+    "ok": true,
+    "detail": [
+     [
+      0.1,
+      0.94
+     ],
+     [
+      0.3,
+      0.93
+     ],
+     [
+      0.6,
+      0.88
+     ]
+    ]
+   },
+   {
+    "name": "the ground is gone",
+    "ok": true,
+    "detail": [
+     [
+      0.1,
+      214,
+      57219
+     ],
+     [
+      0.3,
+      178,
+      57309
+     ],
+     [
+      0.6,
+      159,
+      57353
+     ]
+    ]
+   },
+   {
+    "name": "Done puts it on its own layer",
+    "ok": true,
+    "detail": [
+     false,
+     true
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms to the first suggestion, files included": 5554,
+   "ms for one tap": 5371,
+   "where the tap went, what is kept": {
+    "red": 20,
+    "dot": [
+     184.10000610351562,
+     372
+    ],
+    "stage": [
+     0,
+     52,
+     360,
+     432
+    ],
+    "says": "1"
+   },
+   "the workers said": [],
+   "ms for the whole clip here, not a phone's speed": 92383,
+   "and during the run": [
+    "info: cut-out: 14 looks at 24 pictures, 5132 ms each, 512 on wasm; waiting for the look 2022, remembering and outline 2104, tidying 367, learning 430"
+   ],
+   "red points of the car, green points of the ground": [
+    [
+     0.1,
+     214,
+     57219
+    ],
+    [
+     0.3,
+     178,
+     57309
+    ],
+    [
+     0.6,
+     159,
+     57353
+    ]
+   ],
+   "red points before": [
+    227,
+    192,
+    181
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 142.651
+ },
+ {
+  "id": "99-phone/points",
+  "device": "android-2-tall-low-end-p2",
+  "checks": [
+   {
+    "name": "the first outline works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the picture keeps clear of the back arrow and Export at the start",
+    "ok": true,
+    "detail": {
+     "stage": {
+      "x": 0,
+      "y": 52,
+      "r": 360,
+      "b": 484
+     },
+     "back": {
+      "x": 4,
+      "y": 4,
+      "r": 48,
+      "b": 48
+     },
+     "go": {
+      "x": 303,
+      "y": 7,
+      "r": 357,
+      "b": 45
+     },
+     "hint": {
+      "x": 16,
+      "y": 702,
+      "r": 344,
+      "b": 720
+     },
+     "h": 720,
+     "w": 360
+    }
+   },
+   {
+    "name": "the hint is whole",
+    "ok": true,
+    "detail": {
+     "x": 16,
+     "y": 702,
+     "r": 344,
+     "b": 720
+    }
+   },
+   {
+    "name": "a tap sets a point",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "two fingers make it larger",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the picture keeps clear of the back arrow and Export while zoomed",
+    "ok": true,
+    "detail": {
+     "stage": {
+      "x": 0,
+      "y": 52,
+      "r": 360,
+      "b": 484
+     },
+     "back": {
+      "x": 4,
+      "y": 4,
+      "r": 48,
+      "b": 48
+     },
+     "go": {
+      "x": 303,
+      "y": 7,
+      "r": 357,
+      "b": 45
+     },
+     "hint": {
+      "x": 16,
+      "y": 702,
+      "r": 344,
+      "b": 720
+     },
+     "h": 720,
+     "w": 360
+    }
+   },
+   {
+    "name": "zooming leaves no point",
+    "ok": true,
+    "detail": 1
+   },
+   {
+    "name": "what is kept still stands out when zoomed: the whole car, not a part",
+    "ok": true,
+    "detail": [
+     13121,
+     234,
+     205,
+     18
+    ]
+   },
+   {
+    "name": "another project starts without points",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "dark and light points of the zoomed picture, red kept, red not kept": [
+    13121,
+    234,
+    205,
+    18
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 24.967
+ }
+]
