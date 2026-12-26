@@ -8,7 +8,7 @@ const stored = (t) => t.ev(async () => {
   const walk = async (d, p) => { for await (const [n, h] of d.entries()) if (h.kind === 'directory') { if (n !== 'lists') await walk(h, `${p}${n}/`); /* the list of projects lies here a second time */ } else { const f = await h.getFile(); out.files.push(p + n); out.bytes += f.size; } };
   try { await walk(await navigator.storage.getDirectory(), ''); } catch { /* none here */ }
   for (const k of await caches.keys()) if (!k.startsWith('epic-cut-')) out.caches.push(k);
-  for (const { name } of await indexedDB.databases()) { const db = await new Promise((r) => { const q = indexedDB.open(name); q.onsuccess = () => r(q.result); }); for (const s of db.objectStoreNames) out.records[`${name}/${s}`] = await new Promise((r) => { const q = db.transaction(s).objectStore(s).getAllKeys(); q.onsuccess = () => r(q.result.map(String)); }); db.close(); }
+  for (const { name } of await indexedDB.databases()) { const db = await new Promise((r) => { const q = indexedDB.open(name); q.onsuccess = () => r(q.result); }); for (const s of db.objectStoreNames) out.records[`${name}/${s}`] = await new Promise((r) => { const q = db.transaction(s).objectStore(s).getAllKeys(); q.onsuccess = () => r(q.result.map(String).filter((k) => !/^open(ing)?-now$/.test(k))); /* which project is open, noted for the next visit */ }); db.close(); }
   return out;
 });
 const choose = async (t, press, file) => { const [c] = await Promise.all([t.page.waitForFileChooser({ timeout: 20000 }), press()]); await c.accept([path.join(MEDIA, file)]); };
