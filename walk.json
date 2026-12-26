@@ -1,0 +1,261 @@
+[
+ {
+  "id": "99-phone/closeAndOpen",
+  "device": "android-4-normal-l",
+  "checks": [
+   {
+    "name": "the preview shows after a reload",
+    "ok": true,
+    "detail": 10788
+   },
+   {
+    "name": "everything is there after a reload",
+    "ok": true,
+    "detail": {
+     "id": "pmy41wk644dlqt",
+     "have": [
+      true,
+      true,
+      true
+     ],
+     "gone": false
+    }
+   },
+   {
+    "name": "the preview shows after closing the browser and opening it again",
+    "ok": true,
+    "detail": 6257
+   },
+   {
+    "name": "everything is there after closing the browser and opening it again",
+    "ok": true,
+    "detail": {
+     "id": "pmy41wk644dlqt",
+     "have": [
+      true,
+      true,
+      true
+     ],
+     "gone": false
+    }
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms until the preview shows after a reload": 10788,
+   "ms until every file is back after a reload": 3,
+   "remembered before closing": {
+    "open": "pmy41wk644dlqt",
+    "opening": null
+   },
+   "remembered after closing": {
+    "open": null,
+    "opening": null
+   },
+   "first thing after opening again": [
+    "editor",
+    []
+   ],
+   "ms until the preview shows after closing the browser and opening it again": 6257,
+   "ms until every file is back after closing the browser and opening it again": 16
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 60.975
+ },
+ {
+  "id": "99-phone/cutout",
+  "device": "android-4-normal-l",
+  "checks": [
+   {
+    "name": "the first outline works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap sets a point",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "the outline of the tap works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the Track object button is on the screen",
+    "ok": true,
+    "detail": [
+     168.61309814453125,
+     761.047607421875,
+     true
+    ]
+   },
+   {
+    "name": "the progress box says what is happening",
+    "ok": true,
+    "detail": "Cutting out 0%\n\nYou can go on editing.\nMinimize"
+   },
+   {
+    "name": "the clip has an outline",
+    "ok": true,
+    "detail": [
+     "Cut out in 2 min. Play it once to check the edges."
+    ]
+   },
+   {
+    "name": "the car is still there, nearly all of it",
+    "ok": true,
+    "detail": [
+     [
+      0.1,
+      0.93
+     ],
+     [
+      0.3,
+      0.95
+     ],
+     [
+      0.6,
+      0.9
+     ]
+    ]
+   },
+   {
+    "name": "the ground is gone",
+    "ok": true,
+    "detail": [
+     [
+      0.1,
+      210,
+      57213
+     ],
+     [
+      0.3,
+      182,
+      57286
+     ],
+     [
+      0.6,
+      163,
+      57305
+     ]
+    ]
+   },
+   {
+    "name": "Done puts it on its own layer",
+    "ok": true,
+    "detail": [
+     false,
+     true
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms to the first suggestion, files included": 6,
+   "ms for one tap": 4594,
+   "where the tap went, what is kept": {
+    "red": 23,
+    "dot": [
+     211,
+     440.0999755859375
+    ],
+    "stage": [
+     0,
+     52,
+     412.19049072265625,
+     523.047607421875
+    ],
+    "says": "1"
+   },
+   "the workers said": [],
+   "ms for the whole clip here, not a phone's speed": 109087,
+   "and during the run": [
+    "info: cut-out: 13 looks at 24 pictures, 7150 ms each, 768 on wasm, two at work, 3 guesses right; reading 242, keeping 197, waiting for the look 2487, remembering and outline 3170, tidying 448, learning 865, between 76"
+   ],
+   "red points of the car, green points of the ground": [
+    [
+     0.1,
+     210,
+     57213
+    ],
+    [
+     0.3,
+     182,
+     57286
+    ],
+    [
+     0.6,
+     163,
+     57305
+    ]
+   ],
+   "red points before": [
+    227,
+    192,
+    181
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 144.489
+ },
+ {
+  "id": "99-phone/updated",
+  "device": "android-4-normal-l",
+  "checks": [
+   {
+    "name": "never \"could not be worked out\"",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Open again brings the project back",
+    "ok": true,
+    "detail": {
+     "id": "pmy420s300cn5v",
+     "clips": 1,
+     "gone": false
+    }
+   }
+  ],
+  "measures": {
+   "copies let go": [
+    1,
+    [
+     "epic-cut-aed9075672d1",
+     "epic-lists",
+     "epic-cutout-2",
+     "epic-cutout-chip",
+     "epic-speech-1"
+    ]
+   ],
+   "after the reload": {
+    "view": "editor",
+    "clips": 1,
+    "name": "Untitled",
+    "rows": [],
+    "toasts": []
+   },
+   "it says so, or goes on all the same": [
+    "says so",
+    231
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 16.384
+ }
+]
