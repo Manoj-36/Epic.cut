@@ -1,0 +1,47 @@
+pass 00-smoke/starts (high, 2.4s)
+     {"bootMs":1473,"worker":{"decoders":1,"maxDecoders":1,"frames":6,"maxFrames":6,"decodeErrors":0,"heldMB":0,"glErrors":[],"lost":false}}
+pass 07-projects/firstStart (high, 2.5s)
+     device: {"tier":"low","draw":35.2,"decode":0}
+pass 07-projects/openAndOrder (high, 6.2s)
+     device: {"tier":"low","draw":35.5,"decode":0}
+pass 07-projects/lostClips (high, 7.0s)
+pass 07-projects/everyWay (high, 48.0s)
+     device: {"tier":"low","draw":35.9,"decode":0}
+pass 07-projects/deleteAndUndo (high, 19.0s)
+     device: {"tier":"low","draw":35.4,"decode":0}
+pass 07-projects/holdAndRename (high, 5.8s)
+     device: {"tier":"low","draw":35.7,"decode":0}
+pass 07-projects/after30Days (high, 10.0s)
+     device: {"tier":"low","draw":35.3,"decode":0}
+pass 07-projects/notMissing (high, 10.7s)
+     device: {"tier":"low","draw":35.9,"decode":0}
+pass 09-canvas/intoAFrame (high, 1.6s)
+     {"ways":{"webgl canvas":"255,0,0,255","webgl canvas, flushed":"255,0,0,255","flat canvas":"255,0,0,255","webgl canvas, handed over as a picture":"255,0,0,255","webgl canvas drawn on a flat one":"255,0,0,255","read back":"255,0,0,255","webgl canvas, made a picture":"255,0,0,255","can":{"avc1.640028":true,"avc1.42001f":true,"hvc1.1.6.L93.B0":false,"vp09.00.31.08":true},"chip":"ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11)"}}
+pass 09-canvas/smallCopies (high, 2.4s)
+     {"spread of the small copy":{"a canvas, low":36.7,"a canvas, medium":8.3,"a canvas, high":8.3,"a canvas, low, read often":36.7,"a canvas, medium, read often":8.3,"a canvas, high, read often":8.3,"a picture, low":36.7,"a picture, medium":8.3,"a picture, high":8.3,"a picture, low, read often":36.7,"a picture, medium, read often":8.3,"a picture, high, read often":8.3,"a drawn video picture, low":13.4,"a drawn video picture, medium":13.4,"a drawn video picture, high":13.4,"a drawn video picture, low, read often":13.4,"a drawn video picture, medium, read often":13.4,"a drawn video picture, high, read often":13.4,"a video picture, low":13.4,"a video picture, medium":13.4,"a video picture, high":13.4,"a video picture, low, read often":13.4,"a video picture, medium, read often":13.4,"a video picture, high, read often":13.4},"takes ordinary memory for that":false}
+     device: {"tier":"low","draw":35.5,"decode":0}
+pass 29-cutout/object (high, 62.0s)
+     {"ms to the first suggestion, tool included":1096,"ms to the outline":2985,"ms for a frame as well":310,"ms for 1.2 s of video":41854,"file":{"bytes":35561,"pace":"{\"cut3\":1152.7}"},"red kept, else kept (% of the car)":[[0.03,100,45],[0.1,100,47],[0.18,100,49],[0.3,100,46],[0.5,100,42],[0.75,100,49],[1.1,100,45]]}
+     device: {"tier":"low","draw":35.6,"decode":49}
+pass 29-cutout/picture (high, 11.6s)
+     {"kept without a tap: middle and share":["0.63","0.59","0.41"]}
+     device: {"tier":"high","draw":36.4,"decode":0}
+pass 29-cutout/closed (high, 36.4s)
+     {"ms to half of it":6099,"ms for the rest":13505,"red kept, else kept (% of the car)":[[0.03,100,73],[0.4,100,71],[0.7,100,70],[1,100,73],[1.45,100,68]]}
+pass 29-cutout/troubles (high, 13.3s)
+     device: {"tier":"low","draw":36.1,"decode":0}
+pass 31-cut-points/auto (high, 5.4s)
+     device: {"tier":"low","draw":36.6,"decode":33}
+pass 31-cut-points/points (high, 6.0s)
+     {"picture, share of the height":"0.49"}
+     device: {"tier":"low","draw":36.1,"decode":10}
+pass 31-cut-points/fingers (high, 3.2s)
+     device: {"tier":"low","draw":36.4,"decode":13}
+pass 31-cut-points/through (high, 20.2s)
+     device: {"tier":"low","draw":36.2,"decode":54}
+pass 31-cut-points/reopen (high, 9.4s)
+     device: {"tier":"low","draw":36.1,"decode":32}
+pass 31-cut-points/otherProject (high, 7.4s)
+     device: {"tier":"low","draw":35.9,"decode":11}
+
+21 passed, 0 failed, 0 skipped on high

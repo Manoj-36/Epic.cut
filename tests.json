@@ -1,0 +1,2004 @@
+[
+ {
+  "id": "00-smoke/starts",
+  "device": "high",
+  "checks": [
+   {
+    "name": "imports a video",
+    "ok": true,
+    "detail": {
+     "id": "amy4g8waf2qnqd",
+     "kind": "video",
+     "name": "code.mp4",
+     "size": 230266,
+     "duration": 10,
+     "width": 640,
+     "height": 360,
+     "rotation": 0,
+     "fps": 30,
+     "hasAudio": true,
+     "codec": "avc"
+    }
+   },
+   {
+    "name": "puts it on the timeline",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "draws a picture",
+    "ok": true,
+    "detail": {
+     "mean": 25.441399305554132,
+     "sd": 46.78081220184481,
+     "cell": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      59,
+      87,
+      116,
+      57,
+      85,
+      114,
+      45,
+      72,
+      103,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": {
+     "decoders": 1,
+     "maxDecoders": 1,
+     "frames": 6,
+     "maxFrames": 6,
+     "decodeErrors": 0,
+     "heldMB": 0,
+     "glErrors": [],
+     "lost": false
+    }
+   }
+  ],
+  "measures": {
+   "bootMs": 1473,
+   "worker": {
+    "decoders": 1,
+    "maxDecoders": 1,
+    "frames": 6,
+    "maxFrames": 6,
+    "decodeErrors": 0,
+    "heldMB": 0,
+    "glErrors": [],
+    "lost": false
+   }
+  },
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 2.437
+ },
+ {
+  "id": "07-projects/firstStart",
+  "device": "high",
+  "checks": [
+   {
+    "name": "invites to a first video",
+    "ok": true,
+    "detail": "Projects\nNo projects yet\n\nWhat you make is kept here, on this computer.\n\nTry a sample"
+   },
+   {
+    "name": "nothing sticks out at the side",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the clips open in the editor",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no complaints",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 35.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.472
+ },
+ {
+  "id": "07-projects/openAndOrder",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the last project first",
+    "ok": true,
+    "detail": [
+     "Gamma",
+     "Beta",
+     "Alpha"
+    ]
+   },
+   {
+    "name": "each with its picture",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "says how long and when",
+    "ok": true,
+    "detail": "0:03 · Today, 1:22 PM"
+   },
+   {
+    "name": "nothing sticks out at the side",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "ordered by name",
+    "ok": true,
+    "detail": [
+     "Alpha",
+     "Beta",
+     "Gamma"
+    ]
+   },
+   {
+    "name": "a tap opens it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no complaints",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 35.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.152
+ },
+ {
+  "id": "07-projects/lostClips",
+  "device": "high",
+  "checks": [
+   {
+    "name": "both rows say it",
+    "ok": true,
+    "detail": "Beta\n0:03 · 1 clip missing\nAlpha\n0:10 · 1 clip missing"
+   },
+   {
+    "name": "and still have their pictures",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 7.049
+ },
+ {
+  "id": "07-projects/everyWay",
+  "device": "high",
+  "checks": [
+   {
+    "name": "New video",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Match edit",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Podcast",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Templates",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Captions",
+    "ok": true,
+    "detail": {
+     "panel": "captions",
+     "sheet": "captions",
+     "inspect": "basic"
+    }
+   },
+   {
+    "name": "Cut out",
+    "ok": true,
+    "detail": {
+     "panel": "captions",
+     "sheet": "i:cutout",
+     "inspect": "cutout"
+    }
+   },
+   {
+    "name": "Effects",
+    "ok": true,
+    "detail": {
+     "panel": "effects",
+     "sheet": "effects",
+     "inspect": "cutout"
+    }
+   },
+   {
+    "name": "Filters",
+    "ok": true,
+    "detail": {
+     "panel": "filters",
+     "sheet": "filters",
+     "inspect": "cutout"
+    }
+   },
+   {
+    "name": "Text",
+    "ok": true,
+    "detail": {
+     "panel": "text",
+     "sheet": "text",
+     "inspect": "cutout"
+    }
+   },
+   {
+    "name": "Match edit, under All tools",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Podcast, under All tools",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Templates, under All tools",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Captions, under All tools",
+    "ok": true,
+    "detail": {
+     "panel": "captions",
+     "sheet": "captions",
+     "inspect": "cutout"
+    }
+   },
+   {
+    "name": "Cut out, under All tools",
+    "ok": true,
+    "detail": {
+     "panel": "captions",
+     "sheet": "i:cutout",
+     "inspect": "cutout"
+    }
+   },
+   {
+    "name": "Effects, under All tools",
+    "ok": true,
+    "detail": {
+     "panel": "effects",
+     "sheet": "effects",
+     "inspect": "cutout"
+    }
+   },
+   {
+    "name": "Filters, under All tools",
+    "ok": true,
+    "detail": {
+     "panel": "filters",
+     "sheet": "filters",
+     "inspect": "cutout"
+    }
+   },
+   {
+    "name": "Text, under All tools",
+    "ok": true,
+    "detail": {
+     "panel": "text",
+     "sheet": "text",
+     "inspect": "cutout"
+    }
+   },
+   {
+    "name": "Adjust colours, under All tools",
+    "ok": true,
+    "detail": {
+     "panel": "adjust",
+     "sheet": "adjust",
+     "inspect": "cutout"
+    }
+   },
+   {
+    "name": "Speed, under All tools",
+    "ok": true,
+    "detail": {
+     "panel": "adjust",
+     "sheet": "i:speed",
+     "inspect": "speed"
+    }
+   },
+   {
+    "name": "Follow something, under All tools",
+    "ok": true,
+    "detail": {
+     "panel": "adjust",
+     "sheet": "i:track",
+     "inspect": "track"
+    }
+   },
+   {
+    "name": "3D space, under All tools",
+    "ok": true,
+    "detail": {
+     "panel": "adjust",
+     "sheet": null,
+     "inspect": "track"
+    }
+   },
+   {
+    "name": "no complaints",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 35.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 47.969
+ },
+ {
+  "id": "07-projects/deleteAndUndo",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the last edited first",
+    "ok": true,
+    "detail": [
+     "Gamma",
+     "Beta",
+     "Alpha"
+    ]
+   },
+   {
+    "name": "counts what is chosen",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "gone from the list",
+    "ok": true,
+    "detail": [
+     "Gamma"
+    ]
+   },
+   {
+    "name": "and it says so",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Undo brings them back",
+    "ok": true,
+    "detail": [
+     "Gamma",
+     "Beta",
+     "Alpha"
+    ]
+   },
+   {
+    "name": "its files stay for 30 days",
+    "ok": true,
+    "detail": {
+     "before": {
+      "projects": 3,
+      "cards": 3,
+      "files": 3
+     },
+     "after": {
+      "projects": 3,
+      "cards": 3,
+      "files": 3
+     }
+    }
+   },
+   {
+    "name": "stands under Recently deleted",
+    "ok": true,
+    "detail": "Recently deleted\n1\n\nKept for 30 days. They take 425 KB.\n\nAlpha\n30 days left"
+   },
+   {
+    "name": "comes back",
+    "ok": true,
+    "detail": [
+     "Gamma",
+     "Beta",
+     "Alpha"
+    ]
+   },
+   {
+    "name": "asks before what cannot be taken back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "then its place is free",
+    "ok": true,
+    "detail": {
+     "before": {
+      "projects": 3,
+      "cards": 3,
+      "files": 3
+     },
+     "after": {
+      "projects": 2,
+      "cards": 2,
+      "files": 2
+     }
+    }
+   },
+   {
+    "name": "no complaints",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 35.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 18.951
+ },
+ {
+  "id": "07-projects/holdAndRename",
+  "device": "high",
+  "checks": [
+   {
+    "name": "holding a project chooses it",
+    "ok": true,
+    "detail": "Cancel\n1 selected\nAll"
+   },
+   {
+    "name": "has its new name",
+    "ok": true,
+    "detail": [
+     "Holiday",
+     "Alpha"
+    ]
+   },
+   {
+    "name": "search finds by name",
+    "ok": true,
+    "detail": [
+     "Alpha"
+    ]
+   },
+   {
+    "name": "Escape closes the search",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 35.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.766
+ },
+ {
+  "id": "07-projects/after30Days",
+  "device": "high",
+  "checks": [
+   {
+    "name": "goes after 30 days",
+    "ok": true,
+    "detail": {
+     "projects": 2,
+     "cards": 2,
+     "files": 2
+    }
+   },
+   {
+    "name": "the other one is there",
+    "ok": true,
+    "detail": [
+     "Stays"
+    ]
+   },
+   {
+    "name": "the late one can still be brought back",
+    "ok": true,
+    "detail": "Recently deleted 1, 79 KB"
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 35.3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 9.996
+ },
+ {
+  "id": "07-projects/notMissing",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a new project opens although the files are refused",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "refused for a moment is not called missing",
+    "ok": true,
+    "detail": "Untitled0:06 · Today, 1:24 PM"
+   },
+   {
+    "name": "no two projects get the same name",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 35.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 10.66
+ },
+ {
+  "id": "09-canvas/intoAFrame",
+  "device": "high",
+  "checks": [
+   {
+    "name": "at least one way works",
+    "ok": true,
+    "detail": {
+     "webgl canvas": "255,0,0,255",
+     "webgl canvas, flushed": "255,0,0,255",
+     "flat canvas": "255,0,0,255",
+     "webgl canvas, handed over as a picture": "255,0,0,255",
+     "webgl canvas drawn on a flat one": "255,0,0,255",
+     "read back": "255,0,0,255",
+     "webgl canvas, made a picture": "255,0,0,255",
+     "can": {
+      "avc1.640028": true,
+      "avc1.42001f": true,
+      "hvc1.1.6.L93.B0": false,
+      "vp09.00.31.08": true
+     },
+     "chip": "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+   }
+  ],
+  "measures": {
+   "ways": {
+    "webgl canvas": "255,0,0,255",
+    "webgl canvas, flushed": "255,0,0,255",
+    "flat canvas": "255,0,0,255",
+    "webgl canvas, handed over as a picture": "255,0,0,255",
+    "webgl canvas drawn on a flat one": "255,0,0,255",
+    "read back": "255,0,0,255",
+    "webgl canvas, made a picture": "255,0,0,255",
+    "can": {
+     "avc1.640028": true,
+     "avc1.42001f": true,
+     "hvc1.1.6.L93.B0": false,
+     "vp09.00.31.08": true
+    },
+    "chip": "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+   }
+  },
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 1.571
+ },
+ {
+  "id": "09-canvas/smallCopies",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the cut on gravel is found",
+    "ok": true,
+    "detail": [
+     2.5
+    ]
+   }
+  ],
+  "measures": {
+   "spread of the small copy": {
+    "a canvas, low": 36.7,
+    "a canvas, medium": 8.3,
+    "a canvas, high": 8.3,
+    "a canvas, low, read often": 36.7,
+    "a canvas, medium, read often": 8.3,
+    "a canvas, high, read often": 8.3,
+    "a picture, low": 36.7,
+    "a picture, medium": 8.3,
+    "a picture, high": 8.3,
+    "a picture, low, read often": 36.7,
+    "a picture, medium, read often": 8.3,
+    "a picture, high, read often": 8.3,
+    "a drawn video picture, low": 13.4,
+    "a drawn video picture, medium": 13.4,
+    "a drawn video picture, high": 13.4,
+    "a drawn video picture, low, read often": 13.4,
+    "a drawn video picture, medium, read often": 13.4,
+    "a drawn video picture, high, read often": 13.4,
+    "a video picture, low": 13.4,
+    "a video picture, medium": 13.4,
+    "a video picture, high": 13.4,
+    "a video picture, low, read often": 13.4,
+    "a video picture, medium, read often": 13.4,
+    "a video picture, high, read often": 13.4
+   },
+   "takes ordinary memory for that": false
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 35.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.382
+ },
+ {
+  "id": "29-cutout/object",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the kept part is shown on the car",
+    "ok": true,
+    "detail": [
+     [
+      0.5169965277777778,
+      0.75658203125,
+      0.005555555555555555
+     ],
+     0.017235040880375682,
+     0.24553857928440462
+    ]
+   },
+   {
+    "name": "the clip has an outline of its own",
+    "ok": true,
+    "detail": {
+     "c": {
+      "id": "cmy4gbczd2y6pb",
+      "kind": "video",
+      "start": 0,
+      "dur": 1.2,
+      "in": 1.9,
+      "span": 1.2,
+      "speed": 1,
+      "curve": null,
+      "reverse": false,
+      "still": false,
+      "keepPitch": true,
+      "volume": 1,
+      "fadeIn": 0,
+      "fadeOut": 0,
+      "muted": false,
+      "voice": "none",
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "rotation": 0,
+      "opacity": 1,
+      "flipH": false,
+      "flipV": false,
+      "fit": "cover",
+      "crop": {
+       "l": 0,
+       "t": 0,
+       "r": 0,
+       "b": 0
+      },
+      "adjust": {
+       "exposure": 0,
+       "contrast": 0,
+       "saturation": 0,
+       "temp": 0,
+       "tint": 0,
+       "highlights": 0,
+       "shadows": 0,
+       "fade": 0,
+       "vignette": 0,
+       "sharpen": 0,
+       "grain": 0
+      },
+      "filter": "",
+      "filterAmount": 1,
+      "effect": "",
+      "effectAmount": 0.6,
+      "blend": "normal",
+      "mask": {
+       "shape": "none",
+       "x": 0,
+       "y": 0,
+       "w": 0.6,
+       "h": 0.6,
+       "rotation": 0,
+       "feather": 0.05,
+       "invert": false
+      },
+      "chroma": {
+       "on": false,
+       "color": "#00ff00",
+       "similarity": 0.35,
+       "smooth": 0.1
+      },
+      "cutout": true,
+      "animIn": "",
+      "animInDur": 0.5,
+      "animOut": "",
+      "animOutDur": 0.5,
+      "animLoop": "",
+      "trans": null,
+      "kf": {},
+      "assetId": "amy4gbcy92om70",
+      "matte": "xmy4gcgu239mif",
+      "cutMarks": [
+       {
+        "t": 2.1999999999999997,
+        "taps": [
+         [
+          325.8245628238342,
+          923.5001416774611,
+          2
+         ],
+         [
+          420.04634876943004,
+          991.2003116904145,
+          3
+         ],
+         [
+          372.9,
+          957.7,
+          1
+         ]
+        ]
+       }
+      ]
+     },
+     "files": [
+      {
+       "id": "xmy4gcgu239mif",
+       "kind": "matte",
+       "name": "Cut-out of track-thing",
+       "size": 35561
+      }
+     ],
+     "pace": "{\"cut3\":1152.7}"
+    }
+   },
+   {
+    "name": "undo brings the ground back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the car stays and the ground goes, also before the tap and after the cut",
+    "ok": true,
+    "detail": [
+     [
+      0.03,
+      100,
+      45
+     ],
+     [
+      0.1,
+      100,
+      47
+     ],
+     [
+      0.18,
+      100,
+      49
+     ],
+     [
+      0.3,
+      100,
+      46
+     ],
+     [
+      0.5,
+      100,
+      42
+     ],
+     [
+      0.75,
+      100,
+      49
+     ],
+     [
+      1.1,
+      100,
+      45
+     ]
+    ]
+   },
+   {
+    "name": "it exports",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "nothing went out, no errors",
+    "ok": true,
+    "detail": [
+     [],
+     []
+    ]
+   }
+  ],
+  "measures": {
+   "ms to the first suggestion, tool included": 1096,
+   "ms to the outline": 2985,
+   "ms for a frame as well": 310,
+   "ms for 1.2 s of video": 41854,
+   "file": {
+    "bytes": 35561,
+    "pace": "{\"cut3\":1152.7}"
+   },
+   "red kept, else kept (% of the car)": [
+    [
+     0.03,
+     100,
+     45
+    ],
+    [
+     0.1,
+     100,
+     47
+    ],
+    [
+     0.18,
+     100,
+     49
+    ],
+    [
+     0.3,
+     100,
+     46
+    ],
+    [
+     0.5,
+     100,
+     42
+    ],
+    [
+     0.75,
+     100,
+     49
+    ],
+    [
+     1.1,
+     100,
+     45
+    ]
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 35.6,
+   "decode": 49
+  },
+  "console": [],
+  "seconds": 62.011
+ },
+ {
+  "id": "29-cutout/picture",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the person is kept without a tap",
+    "ok": true,
+    "detail": [
+     0.6328883207877669,
+     0.5907855773327653,
+     0.40746527777777775
+    ]
+   },
+   {
+    "name": "the face is solid",
+    "ok": true,
+    "detail": 1
+   },
+   {
+    "name": "the whole person stays, the wall, the flag and the rocket go",
+    "ok": true,
+    "detail": {
+     "lost": [],
+     "left": []
+    }
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "kept without a tap: middle and share": [
+    "0.63",
+    "0.59",
+    "0.41"
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "high",
+   "draw": 36.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 11.587
+ },
+ {
+  "id": "29-cutout/closed",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it says that the phone closed it, and where",
+    "ok": true,
+    "detail": {
+     "toast": "Your browser closed Epic Cut at 54% of the cut-out. Nothing is lost.\nCarry on",
+     "list": "[{\"doing\":\"Cut out, at 57%\",\"when\":1798291566095}]"
+    }
+   },
+   {
+    "name": "the car stays and the ground goes, before and after the place where it stopped",
+    "ok": true,
+    "detail": [
+     [
+      0.03,
+      100,
+      73
+     ],
+     [
+      0.4,
+      100,
+      71
+     ],
+     [
+      0.7,
+      100,
+      70
+     ],
+     [
+      1,
+      100,
+      73
+     ],
+     [
+      1.45,
+      100,
+      68
+     ]
+    ]
+   },
+   {
+    "name": "the note is gone",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms to half of it": 6099,
+   "ms for the rest": 13505,
+   "red kept, else kept (% of the car)": [
+    [
+     0.03,
+     100,
+     73
+    ],
+    [
+     0.4,
+     100,
+     71
+    ],
+    [
+     0.7,
+     100,
+     70
+    ],
+    [
+     1,
+     100,
+     73
+    ],
+    [
+     1.45,
+     100,
+     68
+    ]
+   ]
+  },
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 36.444
+ },
+ {
+  "id": "29-cutout/troubles",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it says so once, in plain words, and claims nothing",
+    "ok": true,
+    "detail": "Test\nSaved on this device\nEdit\n3D space\nOn this device only\n1080P\nExport\nMedia\nAudio\nText\nStickers\nEffects\nTransitions\nCaptions\nFilters\nAdjust\nTemplates\nAdd files\nSamples\nastro\n1\nThe outline could not be worked out.\nTry again\n00:00.00\n00:02.00\nOriginal\nBasic\nKeyframes\nAnimate\nAdjust\nFilter\nEffect\nFollow\nCut out\nMask\nGreen screen\nKeep\nRemove\nFrame\nClear all\nCut out\nCancel\n\n1 point, 1 on this pictur"
+   },
+   {
+    "name": "Try again works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "with the point set before",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the lost outline is made again from its points",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 36.1,
+   "decode": 0
+  },
+  "console": [
+   "track SyntaxError: Unexpected token 'h', \"https://no\"... is not valid JSON",
+   "look Error: Unexpected token 'h', \"https://no\"... is not valid JSON\n    at w.onmessage (http://127.0.0.1:63879/src/ui/track/track.ts:129:33)"
+  ],
+  "seconds": 13.283
+ },
+ {
+  "id": "31-cut-points/auto",
+  "device": "high",
+  "checks": [
+   {
+    "name": "both ways are offered",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "one layer cut out, over the clip as it was",
+    "ok": true,
+    "detail": [
+     [
+      {
+       "cut": false,
+       "matte": false,
+       "start": 0,
+       "dur": 2
+      }
+     ],
+     [
+      {
+       "cut": true,
+       "matte": true,
+       "start": 0,
+       "dur": 2
+      }
+     ]
+    ]
+   },
+   {
+    "name": "undo makes it one clip again",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 36.6,
+   "decode": 33
+  },
+  "console": [],
+  "seconds": 5.386
+ },
+ {
+  "id": "31-cut-points/points",
+  "device": "high",
+  "checks": [
+   {
+    "name": "something is kept without a tap",
+    "ok": true,
+    "detail": [
+     {
+      "type": "suggest",
+      "t": 0.3,
+      "id": 1
+     },
+     {
+      "type": "peek",
+      "at": {
+       "t": 0.3,
+       "taps": [
+        [
+         251.99999999999997,
+         384,
+         2
+        ],
+        [
+         468,
+         1024,
+         3
+        ]
+       ]
+      },
+      "size": 0,
+      "id": 2
+     }
+    ]
+   },
+   {
+    "name": "the picture has most of the screen and all buttons are in sight",
+    "ok": true,
+    "detail": {
+     "share": 0.4863372093023256,
+     "g": [
+      [
+       "Keep",
+       67,
+       40,
+       true
+      ],
+      [
+       "Remove",
+       80,
+       40,
+       true
+      ],
+      [
+       "Frame",
+       73,
+       40,
+       true
+      ],
+      [
+       "Undo the last point",
+       44,
+       44,
+       true
+      ],
+      [
+       "Redo the point",
+       44,
+       44,
+       true
+      ],
+      [
+       "Previous picture with points",
+       40,
+       44,
+       true
+      ],
+      [
+       "Next picture with points",
+       40,
+       44,
+       true
+      ],
+      [
+       "Darken the rest",
+       40,
+       44,
+       true
+      ],
+      [
+       "Show on a checker",
+       40,
+       44,
+       true
+      ],
+      [
+       "Show on black",
+       40,
+       44,
+       true
+      ],
+      [
+       "Show on white",
+       40,
+       44,
+       true
+      ],
+      [
+       "Clear all",
+       65,
+       30,
+       true
+      ],
+      [
+       "Track object",
+       228,
+       44,
+       true
+      ],
+      [
+       "Cancel",
+       228,
+       44,
+       true
+      ]
+     ]
+    }
+   },
+   {
+    "name": "three numbered points, the last removes",
+    "ok": true,
+    "detail": [
+     {
+      "n": "1",
+      "off": false,
+      "x": 629.359375,
+      "y": 183.89999389648438
+     },
+     {
+      "n": "2",
+      "off": false,
+      "x": 640.1593627929688,
+      "y": 338.3999938964844
+     },
+     {
+      "n": "3",
+      "off": true,
+      "x": 694.5593872070312,
+      "y": 261.1000061035156
+     }
+    ]
+   },
+   {
+    "name": "the last question holds all of them",
+    "ok": true,
+    "detail": [
+     {
+      "type": "peek",
+      "at": {
+       "t": 0.3,
+       "taps": [
+        [
+         251.99999999999997,
+         384,
+         2
+        ],
+        [
+         468,
+         1024,
+         3
+        ],
+        [
+         144.4,
+         384.2,
+         1
+        ]
+       ]
+      },
+      "size": 0,
+      "id": 3
+     },
+     {
+      "type": "peek",
+      "at": {
+       "t": 0.3,
+       "taps": [
+        [
+         251.99999999999997,
+         384,
+         2
+        ],
+        [
+         468,
+         1024,
+         3
+        ],
+        [
+         144.4,
+         384.2,
+         1
+        ],
+        [
+         180.4,
+         896.6,
+         1
+        ],
+        [
+         360.5,
+         640.4,
+         0
+        ]
+       ]
+      },
+      "size": 0,
+      "id": 4
+     }
+    ]
+   },
+   {
+    "name": "four ways to look at the edge",
+    "ok": true,
+    "detail": [
+     14,
+     54,
+     4,
+     71
+    ]
+   },
+   {
+    "name": "undo takes one back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Ctrl+Z means the points",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "redo brings them back",
+    "ok": true,
+    "detail": [
+     {
+      "n": "1",
+      "off": false,
+      "x": 629.359375,
+      "y": 183.89999389648438
+     },
+     {
+      "n": "2",
+      "off": false,
+      "x": 640.1593627929688,
+      "y": 338.3999938964844
+     },
+     {
+      "n": "3",
+      "off": true,
+      "x": 694.5593872070312,
+      "y": 261.1000061035156
+     }
+    ]
+   },
+   {
+    "name": "a dragged dot moves",
+    "ok": true,
+    "detail": [
+     {
+      "n": "1",
+      "off": false,
+      "x": 629.359375,
+      "y": 183.89999389648438
+     },
+     {
+      "n": "1",
+      "off": false,
+      "x": 669.359375,
+      "y": 213.89999389648438
+     }
+    ]
+   },
+   {
+    "name": "a dot can be turned round",
+    "ok": true,
+    "detail": [
+     {
+      "n": "1",
+      "off": false,
+      "x": 669.359375,
+      "y": 213.89999389648438
+     },
+     {
+      "n": "2",
+      "off": true,
+      "x": 640.1593627929688,
+      "y": 338.3999938964844
+     },
+     {
+      "n": "3",
+      "off": true,
+      "x": 694.5593872070312,
+      "y": 261.1000061035156
+     }
+    ]
+   },
+   {
+    "name": "and deleted",
+    "ok": true,
+    "detail": [
+     {
+      "n": "1",
+      "off": false,
+      "x": 669.359375,
+      "y": 213.89999389648438
+     },
+     {
+      "n": "2",
+      "off": true,
+      "x": 694.5593872070312,
+      "y": 261.1000061035156
+     }
+    ]
+   },
+   {
+    "name": "clear takes everything",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and undo brings it back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a frame can be drawn",
+    "ok": true,
+    "detail": {
+     "type": "peek",
+     "at": {
+      "t": 0.3,
+      "taps": [
+       [
+        72.33160621761658,
+        128.08290155440415,
+        2
+       ],
+       [
+        432.56476683937825,
+        768.4974093264249,
+        3
+       ],
+       [
+        277.0984455958549,
+        483.8134512629534,
+        1
+       ],
+       [
+        360.5,
+        640.4,
+        0
+       ]
+      ]
+     },
+     "size": 0,
+     "id": 13
+    }
+   },
+   {
+    "name": "no errors, nothing went out",
+    "ok": true,
+    "detail": [
+     [],
+     []
+    ]
+   }
+  ],
+  "measures": {
+   "picture, share of the height": "0.49"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 36.1,
+   "decode": 10
+  },
+  "console": [],
+  "seconds": 5.982
+ },
+ {
+  "id": "31-cut-points/fingers",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the wheel makes it larger",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a click lands under the pointer",
+    "ok": true,
+    "detail": [
+     [
+      {
+       "n": "1",
+       "off": false,
+       "x": 694.5593872070312,
+       "y": 299.79998779296875
+      }
+     ],
+     694.515625,
+     299.75
+    ]
+   },
+   {
+    "name": "and stays on its place of the picture",
+    "ok": true,
+    "detail": [
+     [
+      {
+       "n": "1",
+       "off": false,
+       "x": 694.4593505859375,
+       "y": 299.6000061035156
+      }
+     ],
+     694.515625,
+     299.75
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 36.4,
+   "decode": 13
+  },
+  "console": [],
+  "seconds": 3.2
+ },
+ {
+  "id": "31-cut-points/through",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it says how far it is and that editing goes on",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "stopping leaves the clip alone",
+    "ok": true,
+    "detail": {
+     "cutout": false,
+     "id": "cmy4gebhznjui5",
+     "past": 0
+    }
+   },
+   {
+    "name": "and the points are still there",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "made small, a small sign stays",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the finished part already shows",
+    "ok": true,
+    "detail": [
+     [
+      0,
+      255,
+      0
+     ],
+     [
+      "Cutting out56%",
+      0.3,
+      "cut"
+     ]
+    ]
+   },
+   {
+    "name": "the points are kept in the clip",
+    "ok": true,
+    "detail": {
+     "cutout": true,
+     "matte": "xmy4gehn33sdye",
+     "marks": [
+      {
+       "t": 0.3,
+       "taps": [
+        [
+         251.99999999999997,
+         384,
+         2
+        ],
+        [
+         468,
+         1024,
+         3
+        ],
+        [
+         144.4,
+         384.2,
+         1
+        ]
+       ]
+      }
+     ],
+     "id": "cmy4gebhznjui5",
+     "past": 2
+    }
+   },
+   {
+    "name": "it offers the unsure moment and the edges",
+    "ok": true,
+    "detail": [
+     "TestSaved on this deviceEdit3D spaceOn this device only1080PExportMediaAudioTextStickersEffectsTransitionsCaptionsFiltersAdjustTemplatesAdd filesSamples00:10b_astro00:00.0900:02.00OriginalBasicKeyframesSpeedAnimateSoundAdjustFilterEffectFollowCut outMaskGreen screenPlay it and look at the edges.Done, as its own layerRemove the background hereCorrect with pointsCheck these momentsThese may be wrong",
+     3
+    ]
+   },
+   {
+    "name": "one press goes there",
+    "ok": true,
+    "detail": 1.5001
+   },
+   {
+    "name": "the edge is part of the clip",
+    "ok": true,
+    "detail": {
+     "soft": 0.69,
+     "grow": 0,
+     "clean": 0.7
+    }
+   },
+   {
+    "name": "no points here yet, but the outline there is shown",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "one tap corrects what is kept there",
+    "ok": true,
+    "detail": {
+     "type": "peek",
+     "at": {
+      "t": 1.5001,
+      "taps": [
+       [
+        360.5,
+        640.4,
+        0
+       ]
+      ]
+     },
+     "size": 0,
+     "prior": [
+      "matte"
+     ],
+     "id": 7
+    }
+   },
+   {
+    "name": "both ways to go on are offered",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "it jumps to the other picture with points",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "only the rest is done again",
+    "ok": true,
+    "detail": [
+     {
+      "type": "cut",
+      "a": 0,
+      "b": 2,
+      "marks": [
+       {
+        "t": 0.3,
+        "taps": [
+         [
+          251.99999999999997,
+          384,
+          2
+         ],
+         [
+          468,
+          1024,
+          3
+         ],
+         [
+          144.4,
+          384.2,
+          1
+         ]
+        ]
+       },
+       {
+        "t": 1.5001,
+        "taps": [
+         [
+          360.5,
+          640.4,
+          0
+         ]
+        ]
+       }
+      ],
+      "size": 0,
+      "every": 0,
+      "keepBefore": {
+       "t": 1.5001
+      },
+      "id": 10
+     },
+     {
+      "cutout": true,
+      "matte": "xmy4geoot42934",
+      "marks": [
+       {
+        "t": 0.3,
+        "taps": [
+         [
+          251.99999999999997,
+          384,
+          2
+         ],
+         [
+          468,
+          1024,
+          3
+         ],
+         [
+          144.4,
+          384.2,
+          1
+         ]
+        ]
+       },
+       {
+        "t": 1.5001,
+        "taps": [
+         [
+          360.5,
+          640.4,
+          0
+         ]
+        ]
+       }
+      ],
+      "edge": {
+       "soft": 0.69,
+       "grow": 0,
+       "clean": 0.7
+      },
+      "id": "cmy4gebhznjui5",
+      "past": 4
+     }
+    ]
+   },
+   {
+    "name": "the points are saved with the project",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "one undo takes the correction back",
+    "ok": true,
+    "detail": {
+     "cutout": true,
+     "matte": "xmy4gehn33sdye",
+     "marks": [
+      {
+       "t": 0.3,
+       "taps": [
+        [
+         251.99999999999997,
+         384,
+         2
+        ],
+        [
+         468,
+         1024,
+         3
+        ],
+        [
+         144.4,
+         384.2,
+         1
+        ]
+       ]
+      }
+     ],
+     "edge": {
+      "soft": 0.69,
+      "grow": 0,
+      "clean": 0.7
+     },
+     "id": "cmy4gebhznjui5",
+     "past": 3
+    }
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 36.2,
+   "decode": 54
+  },
+  "console": [],
+  "seconds": 20.195
+ },
+ {
+  "id": "31-cut-points/reopen",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the project can be opened again",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the project opens with its cut-out",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and with its points",
+    "ok": true,
+    "detail": [
+     {
+      "n": "1",
+      "off": false,
+      "x": 629.359375,
+      "y": 183.89999389648438
+     }
+    ]
+   },
+   {
+    "name": "no question who is meant this time",
+    "ok": true,
+    "detail": [
+     {
+      "type": "peek",
+      "at": {
+       "t": 0.3,
+       "taps": [
+        [
+         251.99999999999997,
+         384,
+         2
+        ],
+        [
+         468,
+         1024,
+         3
+        ],
+        [
+         144.4,
+         384.2,
+         1
+        ]
+       ]
+      },
+      "size": 0,
+      "id": 1
+     }
+    ]
+   },
+   {
+    "name": "cancel leaves the cut-out as it is",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 36.1,
+   "decode": 32
+  },
+  "console": [],
+  "seconds": 9.394
+ },
+ {
+  "id": "31-cut-points/otherProject",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a point is set",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the new project starts without points",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "and so does the first one when it is opened again",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 35.9,
+   "decode": 11
+  },
+  "console": [],
+  "seconds": 7.406
+ }
+]
