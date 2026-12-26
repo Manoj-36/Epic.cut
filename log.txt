@@ -1,0 +1,18 @@
+    Safari did not start: fetch failed
+pass 99-phone/follow (iphone-5-17-pro-max-b, 97.9s)
+     {"ms to find the face, files included":3368,"ms for 5 s of video":31487,"distance from the eyes, of 512 (typical, worst)":[10.3,12]}
+    ✗ the progress box says what is happening
+    ✗ the car is still there, nearly all of it: [[0.1,0],[0.3,0.92],[0.6,0.89]]
+FAIL 99-phone/cutout (iphone-5-17-pro-max-b, 68.0s)
+     {"ms to the first suggestion, files included":20,"ms for one tap":2923,"where the tap went, what is kept":{"red":21,"dot":[224.8000030517578,428.8999938964844],"stage":[0,52,440,508],"says":"\n1\n"},"the workers said":[],"ms for the whole clip here, not a phone's speed":10,"red points of the car, green points of the ground":[[0.1,0,57600],[0.3,183,57300],[0.6,165,57316]],"red points before":[231,198,186],"the same once more, and beside it: time, red":[[0.02,0],[0.06,0],[0.1,0],[0.14,0],[0.18,172],[0.22,155],[0.26,200],[0.3,183],[0.34,175],[0.38,180],[0.52,168],[0.56,161],[0.6,165],[0.64,166],[0.68,170]]}
+    ✗ the car is still there, nearly all of it: [[0.5,0],[1.5,0],[3,0.89],[7,0.94],[8.5,0.92],[9.5,0.94],[11,0.92],[12.5,0.87],[13.5,0.9]]
+FAIL 99-phone/cutoutLong (iphone-5-17-pro-max-b, 570.6s)
+     {"ms to the first suggestion, files included":41,"ms for one tap":7646,"where the tap went, what is kept":{"red":20,"dot":[224.8000030517578,428.8999938964844],"stage":[0,52,440,508],"says":"\n1\n"},"the workers said":["info: cut-out: one part alone does the work: Error: no available backend found. ERR: [wasm] RangeError: Out of memory","info: cut-out: the general program does the work: Error: no available backend found. ERR: [wasm] RangeError: Out of memory","warn: track Error: no available backend found. ERR: [wasm] RangeError: Out of memory"],"ms for the whole clip here, not a phone's speed":396482,"red points of the car, green points of the ground":[[0.5,0,57600],[1.5,0,57600],[3,218,57241],[7,210,57265],[8.5,349,57028],[9.5,417,56910],[11,455,56874],[12.5,162,57332],[13.5,345,57028]],"red points before":[468,356,245,224,379,445,494,187,383],"the same once more, and beside it: time, red":[[0.42,0],[0.46,0],[0.5,0],[0.54,0],[0.58,0],[1.42,0],[1.46,0],[1.5,0],[1.54,0],[1.58,0],[2.92,192],[2.96,207],[3,218],[3.04,222],[3.08,230],[6.92,229],[6.96,224],[7,210],[7.04,213],[7.08,187],[8.42,327],[8.46,314],[8.5,349],[8.54,363],[8.58,358],[9.42,429],[9.46,434],[9.5,417],[9.54,413],[9.58,398],[10.92,449],[10.96,464],[11,455],[11.04,429],[11.08,456],[12.42,167],[12.46,166],[12.5,162],[12.54,166],[12.58,171],[13.42,316],[13.46,331],[13.5,345],[13.54,355],[13.58,352]],"while the car is away":[[4.5,0,57600],[5.5,0,57600]]}
+pass 99-phone/captions (iphone-5-17-pro-max-b, 329.6s)
+     {"ms for English, 79 MB of files included":399,"heard":"Today we are going to visit the palace in the middle of the city, after a lunch we will walk to the market."}
+pass 99-phone/exportTime (iphone-5-17-pro-max-b, 12.5s)
+     {"pictures, farthest off":[75,"0.025"]}
+pass 99-phone/exportIt (iphone-5-17-pro-max-b, 10.9s)
+     {"told about the format":{"codec":"avc","toasts":[]},"ms for 2 s":3082,"kind of picture":"h264"}
+
+4 passed, 2 failed, 0 skipped on iphone-5-17-pro-max-b
