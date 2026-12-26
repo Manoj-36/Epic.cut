@@ -1,0 +1,92 @@
+[
+ {
+  "id": "99-phone/cutout",
+  "device": "iphone-5-17-pro-max-d",
+  "checks": [
+   {
+    "name": "the first outline works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap sets a point",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "the outline of the tap works",
+    "ok": false,
+    "detail": "The outline could not be worked out.Try again"
+   }
+  ],
+  "measures": {
+   "ms to the first suggestion, files included": 2699,
+   "ms for one tap": 7249,
+   "where the tap went, what is kept": {
+    "red": 25,
+    "dot": [
+     224.8000030517578,
+     428.8999938964844
+    ],
+    "stage": [
+     0,
+     52,
+     440,
+     508
+    ],
+    "says": "\n1\nThe outline could not be worked out.\n\nTry again\n"
+   }
+  },
+  "state": "FAIL",
+  "console": [],
+  "seconds": 100.784
+ },
+ {
+  "id": "99-phone/cutoutLong",
+  "device": "iphone-5-17-pro-max-d",
+  "checks": [
+   {
+    "name": "the first outline works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap sets a point",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "the outline of the tap works",
+    "ok": false,
+    "detail": "The outline could not be worked out.Try again"
+   }
+  ],
+  "measures": {
+   "ms to the first suggestion, files included": 25,
+   "ms for one tap": 3478,
+   "where the tap went, what is kept": {
+    "red": 25,
+    "dot": [
+     224.8000030517578,
+     428.8999938964844
+    ],
+    "stage": [
+     0,
+     52,
+     440,
+     508
+    ],
+    "says": "\n1\nThe outline could not be worked out.\n\nTry again\n"
+   }
+  },
+  "state": "FAIL",
+  "console": [],
+  "seconds": 49.075
+ }
+]
