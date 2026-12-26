@@ -6,7 +6,7 @@ import type { Own } from '../net/hands.ts';
 export function numbers(px: Uint8ClampedArray | Uint8Array, size: number, ch?: number): Float32Array;
 export class Thing { marked: Memory[]; past: Memory[] }
 export class Cutout {
-  static create(ort: Ort, load: (name: string) => Promise<Uint8Array>, options?: Record<string, unknown>, memory?: number, own?: (load: (name: string) => Promise<Uint8Array>, size: number) => Promise<Own>): Promise<Cutout>;
+  static create(ort: Ort | null, load: (name: string) => Promise<Uint8Array>, options?: Record<string, unknown>, memory?: number, own?: (load: (name: string) => Promise<Uint8Array>, size: number) => Promise<Own>): Promise<Cutout>;
   own?: Own; size: number; side: number; memory: number;
   release(): Promise<void>;
   see(px: Uint8ClampedArray | Uint8Array, ch?: number, after?: boolean): Promise<Seen>;

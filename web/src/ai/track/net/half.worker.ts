@@ -4,7 +4,7 @@
 import { type Hands, hands } from './hands.ts';
 import type { Out } from './net.ts';
 declare const self: DedicatedWorkerGlobalScope;
-export interface Files { program: Uint8Array; eyes: Uint8Array; mind: Uint8Array; keep?: Uint8Array; size: number }
+export interface Files { program: Uint8Array; eyes: Uint8Array; mind: Uint8Array; keep?: Uint8Array; draw?: Uint8Array; size: number }
 export type ToHalf = ({ type: 'open' } & Files) | { type: 'see'; n: number; px: Uint8ClampedArray; after: boolean } // after: a `mind` for the picture before comes first
   | { type: 'mind'; n: number; feats: Float32Array; mem: Float32Array; pos: Float32Array; at: Int32Array; from: number } | { type: 'rows'; x: Float32Array };
 export type FromHalf = { type: 'ready' } | { type: 'seen'; n: number; out: Out } | { type: 'rows'; n: number; x: Float32Array } | { type: 'bad'; message: string };
