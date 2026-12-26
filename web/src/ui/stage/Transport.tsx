@@ -4,7 +4,7 @@ import { clipEnd, findClip, projectDuration, RATIOS } from '../../core/model.ts'
 import { Btn } from '../kit.tsx';
 import { Icon } from '../icons.tsx';
 import { usePhone } from '../phone.ts';
-import { get, player, primary, redo, set, undo, usePlaying, useStore } from '../store.ts';
+import { canStep, get, player, primary, redo, set, undo, usePlaying, useStore } from '../store.ts';
 import { canKey, jump, jumpKey, keyAt, toggleKey } from '../timeline/actions.ts';
 import { layersOpen, setLayers, useLayers } from '../timeline/layers.ts';
 import { useKeySel } from '../keysel.ts';
@@ -64,7 +64,7 @@ const Layers = () => {
 };
 
 export const Transport = () => {
-  const phone = usePhone(), playing = usePlaying(), [loop, setLoop] = useState(player.loop), mode = useStore((s) => s.mode), can = useStore((s) => (s.past.length ? 1 : 0) + (s.future.length ? 2 : 0));
+  const phone = usePhone(), playing = usePlaying(), [loop, setLoop] = useState(player.loop), mode = useStore((s) => s.mode), can = useStore(canStep);
   const empty = useStore((s) => projectDuration(s.project) === 0);
   const play = <button type="button" className="tp-play" disabled={empty} aria-label={playing ? 'Pause' : 'Play'} title={playing ? 'Pause (Space)' : 'Play (Space)'} onClick={() => player.toggle()}><Icon n={playing ? 'pause' : 'play'} s={phone ? 26 : 22} /></button>;
   if (phone) return (

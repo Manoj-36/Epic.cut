@@ -18,7 +18,7 @@ const media = async (f: Footage) => { if (held?.id !== f.id) { held?.m.close(); 
 const READ = 0.6; // share of the time that goes into looking at the pictures
 
 const work = async (q: Extract<ToSpace, { type: 'solve' }>) => {
-  const begun = performance.now(), m = await media(q.from), s = await plan(m, q.a, q.b, 1), src = new Reader(m, s, q.side), trails = new TrailMaker(src.w, src.h), cuts = new CutFinder(), n = s.t.length, t: number[] = []; if (n < 8) throw new Error('This clip is too short for 3D space.');
+  const begun = performance.now(), m = await media(q.from), s = await plan(m, q.a, q.b, 1), src = new Reader(m, s, q.side), trails = new TrailMaker(src.w, src.h), cuts = new CutFinder(), n = s.t.length, t: number[] = []; if (n < 8) throw new Error('This clip is too short for 3D text.');
   let said = 0; const say = (part: number) => { const now = performance.now(); if (now - said > 120 || part >= 1) { said = now; post({ type: 'at', id: q.id, part }); } };
   for await (const p of src.forward(0, n - 1)) { const pic = { w: p.width, h: p.height, d: p.data }; trails.add(pic); cuts.add(pic, s.t[p.i]); t.push(s.t[p.i]); say((READ * t.length) / n); }
   trails.out.cuts = cuts.done(m.info.width / m.info.height, trails.out.cuts);
@@ -31,7 +31,7 @@ const spot = async (q: Extract<ToSpace, { type: 'spot' }>) => {
   const m = await media(q.from), shot = q.file.shots[q.shot], s = solvedOf(shot), want = beside(s, q.i, q.u, q.v).filter((k) => Math.abs(k - q.i) <= NEAR), all = [q.i, ...want].sort((a, b) => a - b), src = new Reader(m, { t: shot.t, use: all }, q.side), got = new Map<number, { w: number; h: number; d: Uint8ClampedArray }>();
   for await (const p of src.forward(all[0], all[all.length - 1])) got.set(p.i, { w: p.width, h: p.height, d: p.data });
   const here = got.get(q.i); if (!here) throw new Error('This picture could not be read.');
-  post({ type: 'spot', id: q.id, at: probe(s, q.i, q.u, q.v, here, want.filter((k) => got.has(k)).map((i) => ({ i, s: got.get(i)! }))) });
+  post({ type: 'spot', id: q.id, at: probe(s, q.i, q.u, q.v, here, want.filter((k) => got.has(k)).map((i) => ({ i, s: got.get(i)! })), q.known) });
 };
 const LONG = 20; // seconds to each side of the spot that are looked through once more
 const hold = async (q: Extract<ToSpace, { type: 'hold' }>) => {

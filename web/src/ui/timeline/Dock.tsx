@@ -27,7 +27,7 @@ const TOOLS: Item[] = [
   ['split', 'split', 'Split', () => { set({ sheet: null }); cut(); }],
   ['captions', 'captions', 'Captions', sheet('captions')], ['filters', 'filters', 'Filters', sheet('filters')], ['adjust', 'adjust', 'Adjust', sheet('adjust')], ['canvas', 'ratio', 'Format', () => set({ sheet: 'canvas' })],
   ['effects', 'effects', 'Effects', sheet('fx')], ['text', 'text', 'Text', () => set({ sheet: 'text', panel: 'text', texts: false })], ['audio', 'audio', 'Audio', sheet('audio')], ['transitions', 'transitions', 'Transitions', sheet('transitions')], ['stickers', 'stickers', 'Stickers', sheet('stickers')], ['overlay', 'overlay', 'Overlay', () => { set({ sheet: null }); addMedia('overlay'); }],
-  ['type', 'typed', 'Type to edit', () => set({ sheet: 'type' })], ['space', 'space', '3D space', () => { set({ sheet: null }); openSpace(); }], ['templates', 'templates', 'Templates', sheet('templates')],
+  ['type', 'typed', 'Type to edit', () => set({ sheet: 'type' })], ['space', 'space', '3D text', () => { set({ sheet: null }); openSpace(); }], ['templates', 'templates', 'Templates', sheet('templates')],
   ['quiet', 'mute', 'Mute clips', () => { set({ sheet: null }); flipSound(); }], ['marker', 'marker', 'Marker', () => { set({ sheet: null }); toggleMarker(); }], ['rows', 'rows', 'Hide, lock', () => set({ sheet: 'rows' })], ['edit', 'clip', 'Edit clip', () => { set({ sheet: null }); selectNear(); }],
   ['project', 'folder', 'Project', () => set({ sheet: 'project' })],
 ];

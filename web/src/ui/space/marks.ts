@@ -65,6 +65,9 @@ const framed = (f: SceneFile, shot: number, o: Pick<Through, 'i' | 'slope' | 'n'
 /** At a place without a point: what lies under the finger there. */
 export const targetAt = (f: SceneFile, l: Look, a = under(solvedOf(f.shots[l.shot]), l.i, l.u, l.v)): Target => made(f, l.shot, l.i, [...a.p] as V3, a.n, 0.6, 0.34, { off: new Set(), flat: true, far: false, look: { u: l.u, v: l.v } });
 
+/** The same target once the pictures were asked how far its middle is: nearer or farther on the same line of sight, when that is sure and not something else in front. */
+export const settled = (f: SceneFile, q: Target, a: { p: number[]; sure: number }): Target => { const s = solvedOf(f.shots[q.shot]), e = eye(s.poses[q.i]), to = less(q.at, e, 1), k = dot(less(a.p, e, 1), to) / dot(to, to); return a.sure < 0.5 || !(k > 0.75 && k < 1.33) || q.far ? q : { ...q, at: e.map((v, j) => v + to[j] * k) as V3, size: q.size * k }; };
+
 /** The sheet of a target as a layer keeps it. */
 export const sheetFor = (f: SceneFile, q: Target, scene: string): Space => ({ scene, shot: q.shot, t: f.shots[q.shot].t[q.i], at: q.at, turn: q.turn, size: q.size, stand: q.on });
 /** From the canvas to a sheet and back is one matrix; a place on the canvas as a place on the sheet (0..1). */

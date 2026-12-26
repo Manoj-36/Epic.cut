@@ -17,8 +17,8 @@ export const upOf = (s: Solved): V3 => {
   let most = -1; for (const a of found) { const l = found.filter((b) => dot(a, b) > 0.985); if (l.length > most && l.length >= found.length * 0.35) { most = l.length; const q = [0, 1, 2].map((k) => l.reduce((z, b) => z + b[k], 0)); up = q.map((v) => v / len(q)); } }
   return up as V3;
 };
-/** How many corners are kept: 800 for a clip of up to ten seconds, and some more for every further one, as each is seen for a while only. */
-const most = (seconds: number) => Math.round(800 + 25 * Math.max(0, seconds - 10));
+/** How many corners are kept: 800 for a clip of up to ten seconds, and 60 more for every further one, as each is seen for a while only. */
+const most = (seconds: number) => Math.round(800 + 60 * Math.max(0, seconds - 10));
 /** The corners worth keeping: at every moment the best one of every part of the picture, then the best of the rest. */
 const best = (s: Solved, part: Trails, limit: number): { points: number[]; span: number[] } => {
   const all = s.points.flatMap((q) => { const l = part.list[q.seen]; return l && q.err < 3 && q.p.every(Number.isFinite) ? [{ q, from: l.from, to: l.from + l.xy.length / 2 - 1, xy: l.xy, worth: q.n / (0.5 + q.err) }] : []; }).sort((a, b) => b.worth - a.worth), took = new Set<(typeof all)[number]>();
