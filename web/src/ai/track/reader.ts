@@ -2,6 +2,7 @@
 // Only as many pictures are open as the trackers can keep up with.
 import type { EncodedPacket } from 'mediabunny';
 import type { Media } from '../../engine/media.ts';
+import { still } from '../../engine/still.ts';
 import type { Frame } from './lib/track-common.js';
 
 export interface Pic extends Frame { i: number }
@@ -63,7 +64,7 @@ export class Reader {
     const line = new InOrder<Pic>(want.map((i) => t[i]), half * 0.999);
     const dec = new VideoDecoder({
       output: (f) => {
-        try { const k = line.find(f.timestamp / 1e6 - m.base); if (k >= 0) line.put(k, { ...this.copy(f), i: want[k] }); } catch (e) { bad = e as Error; } finally { f.close(); wake?.(); }
+        try { const k = line.find(f.timestamp / 1e6 - m.base); if (k >= 0) { f = still(f, true); line.put(k, { ...this.copy(f), i: want[k] }); } } catch (e) { bad = e as Error; } finally { f.close(); wake?.(); }
       },
       error: (e) => { bad = e; wake?.(); },
     });
@@ -122,7 +123,7 @@ export class Close {
   private async *frames(a: number, b: number): AsyncGenerator<[number, VideoFrame]> {
     const { m, t } = this; if (b < a) return; let bad = false, wake: (() => void) | null = null, open: VideoFrame | null = null;
     const slack = t.length > 1 ? ((t[t.length - 1] - t[0]) / (t.length - 1)) * 0.4 : 0.003;
-    const line = new InOrder<VideoFrame>(t.slice(a, b + 1), slack), dec = new VideoDecoder({ output: (f) => { const k = line.find(f.timestamp / 1e6 - m.base); if (k >= 0) line.put(k, f); else f.close(); wake?.(); }, error: () => { bad = true; wake?.(); } });
+    const line = new InOrder<VideoFrame>(t.slice(a, b + 1), slack), dec = new VideoDecoder({ output: (f) => { const k = line.find(f.timestamp / 1e6 - m.base); if (k >= 0) line.put(k, still(f, true)); else f.close(); wake?.(); }, error: () => { bad = true; wake?.(); } });
     dec.ondequeue = () => wake?.();
     try {
       dec.configure({ ...m.config!, hardwareAcceleration: 'no-preference' });

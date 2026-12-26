@@ -1,10 +1,12 @@
 // Frames of a video file for the reader: a walk through the whole file, then single frames asked for in mostly rising order.
 import { ALL_FORMATS, BlobSource, Input, type InputVideoTrack, type VideoSample, VideoSampleSink } from 'mediabunny';
+import { settle } from '../../engine/still.ts';
 
 export class VideoReader {
   private it: AsyncGenerator<VideoSample, void, unknown> | null = null; private at = Infinity; private now: VideoSample | null = null; private ahead: VideoSample | null = null; private x: OffscreenCanvasRenderingContext2D | null = null; private sink: VideoSampleSink;
   private constructor(track: InputVideoTrack, readonly duration: number, readonly w: number, readonly h: number, private input: Input) { this.sink = new VideoSampleSink(track); }
   static async open(file: Blob) {
+    settle();
     const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS }), track = await input.getPrimaryVideoTrack();
     if (!track) throw new Error('There is no picture in this file.');
     return new VideoReader(track, await input.computeDuration(), track.displayWidth, track.displayHeight, input);
