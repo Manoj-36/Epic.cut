@@ -473,6 +473,9 @@ const cut = async (m: Extract<ToTrack, { type: 'cut' }>) => {
     for (const i of order) if (i !== first) await back(i, i > first ? before(i) : after(i));
   }
   src.end(); c.forget(); console.info(`cut-out: ${c.looks} looks at ${base.size} pictures, ${Math.round(c.spent / Math.max(1, c.looks))} ms each, ${ran.size} on ${ran.on}${n.k.own?.two ? `, two at work, ${c.hits} guesses right` : ''}; ${lapsSay(c.looks)}`);
+  // A picture that the decoder never handed out takes the outline of its neighbour, or the thing would be gone there.
+  const never = t.map((_, i) => i).filter((i) => !base.has(i)); if (never.length) console.info(`cut-out: ${never.length} of ${N + 1} pictures never came: ${never.slice(0, 12).join(' ')}`);
+  if (!m.keepBefore) for (const i of never) for (const k of [i + 1, i - 1, i + 2, i - 2, i + 3]) { const l = base.get(k); if (l) { base.set(i, { ...l, t: t[i] }); break; } }
   const lines = [...base.keys()].sort((a, b) => a - b).map((i) => base.get(i)!);
   return { matte: packMatte(W, H, lines), ms: done > 8 ? ((performance.now() - begun) / (done - 1)) * Math.max(1, 1 / dt / 31) : 0, gone: lines.filter((l) => l.sure < 0).length, looked: c.looks + 1, weak: [...weak, ...doubts(lines)].sort((a, b) => a - b), ran };
 };
