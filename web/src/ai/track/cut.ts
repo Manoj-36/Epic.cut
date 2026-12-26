@@ -84,11 +84,11 @@ export class Cutter {
   close: Close = WIDE;
   again = false; // each answer is asked for once more, with a frame around it
   /** The shape of a person in a square picture, 256 cells a side, 0 to 1. Null: nobody there. (figure.ts) */
-  figure: ((px: Uint8ClampedArray) => Promise<Uint8Array>) | null = null; person = false;
+  figure: ((px: Uint8ClampedArray) => Promise<Uint8Array>) | null = null; person = false; known: ((person: boolean) => void) | null = null; // known: told as soon as it is clear whether shapes are of use, for they take up memory
   /** The person around `b`, or null when it is none. */
   private async body(v: View, b: Bounds, room = 1.25): Promise<Grid | null> { const rect = squareAround(...b, room, 32), a = performance.now(), m = await this.figure!(v.grab(rect, 256)); lap('figure', a); return { rect, n: 256, v: Float32Array.from(m, (x) => x / 255) }; }
   /** Is it a whole person that is followed? Then the shape of a person says more about quick hands and feet than memory does. */
-  private async isPerson(v: View, last: Look) { this.person = false; this.k.memory = this.usual; const b = this.figure && last.seen && boundsOf(last.grid); if (!b) return; const g = await this.body(v, b), like = g ? overlap(resample(last.grid, g.rect, 256), g) : 0; this.person = like > 0.8; this.k.memory = this.person ? 3 : this.usual; /* with the shape beside it fewer earlier pictures do as well */ console.info(`cut-out: ${this.person ? 'a person' : 'no person'}, ${like.toFixed(2)}`); }
+  private async isPerson(v: View, last: Look) { this.person = false; this.k.memory = this.usual; const b = this.figure && last.seen && boundsOf(last.grid); if (!b) return; const g = await this.body(v, b), like = g ? overlap(resample(last.grid, g.rect, 256), g) : 0; this.person = like > 0.8; this.k.memory = this.person ? 3 : this.usual; /* with the shape beside it fewer earlier pictures do as well */ this.known?.(this.person); if (!this.person) this.figure = null; console.info(`cut-out: ${this.person ? 'a person' : 'no person'}, ${like.toFixed(2)}`); }
   /** Half the width, in cells, from which on a difference is more than an edge. */
   private thick(b: Bounds, rect: Rect, n: number) { return Math.max(1, (Math.max(b[2] - b[0], b[3] - b[1]) / rect[2]) * n * THICK); }
   /** Hands and feet that the shape of the person shows and the outline `m` has lost since the last look. */
