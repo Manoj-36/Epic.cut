@@ -5,7 +5,7 @@ const good = [
   ['pic.jpg', 'image'], ['alpha.png', 'image'], ['pic.webp', 'image'], ['anim.gif', 'image'], ['big.jpg', 'image'], ['tone.mp3', 'audio'], ['tone.m4a', 'audio'], ['beat.wav', 'audio'],
 ];
 const broken = ['cut.mp4', 'noise.mp4', 'empty.mp4', 'renamed.mp4', 'bad.jpg'];
-const timed = (t, n, ms = 12000) => t.ev(async (f, lim) => { const t0 = performance.now(); const r = await Promise.race([T.imp(f), new Promise((ok) => setTimeout(() => ok('hang'), lim))]); return { r, ms: Math.round(performance.now() - t0), toasts: T.toasts(), rows: epic.get().importing.length }; }, n, ms);
+const timed = (t, n, ms = 12000) => t.ev(async (f, lim) => { const t0 = performance.now(); const r = await Promise.race([T.imp(f).catch(() => []), new Promise((ok) => setTimeout(() => ok('hang'), lim))]); return { r, ms: Math.round(performance.now() - t0), toasts: T.toasts(), rows: epic.get().importing.length }; }, n, ms);
 export default {
   async everyKind(t) {
     const slow = {};

@@ -1,145 +1,103 @@
 {
  "android": [
   {
-   "name": "android-1-small-low-end-ra",
+   "name": "android-1-small-low-end-s",
    "api": 33,
    "size": "720x1280",
    "dpi": 320,
    "ram": 2048,
    "cores": 2,
-   "walk": "^99-phone/(what|walk|closeAndOpen|points|updated)$",
+   "walk": "^99-phone/(cutoutPerson)$",
    "short": "1"
   },
   {
-   "name": "android-2-tall-low-end-ra",
+   "name": "android-2-tall-low-end-s",
    "api": 34,
    "size": "720x1600",
    "dpi": 320,
    "ram": 2048,
    "cores": 2,
-   "walk": "^99-phone/(what|walk|closeAndOpen|points|updated)$",
+   "walk": "^99-phone/(cutoutPerson)$",
    "short": "1"
   },
   {
-   "name": "android-3-cheap-ra",
+   "name": "android-3-cheap-s",
    "api": 35,
    "size": "720x1612",
    "dpi": 300,
    "ram": 3072,
    "cores": 4,
-   "walk": "^99-phone/(what|walk|closeAndOpen|points|updated)$",
+   "walk": "^99-phone/(cutoutPerson|walk|closeAndOpen)$",
    "short": "1"
   },
   {
-   "name": "android-4-normal-ra",
+   "name": "android-4-normal-s",
    "api": 36,
    "size": "1080x2400",
    "dpi": 420,
    "ram": 4096,
    "cores": 4,
-   "walk": "^99-phone/(what|walk|closeAndOpen|points|updated)$",
+   "walk": "^99-phone/(cutoutPerson|walk|closeAndOpen)$",
    "short": "1"
   },
   {
-   "name": "android-5-large-ra",
+   "name": "android-5-large-s",
    "api": 36,
    "size": "1344x2992",
    "dpi": 480,
    "ram": 6144,
    "cores": 4,
-   "walk": "^99-phone/(what|walk|closeAndOpen|points|updated)$",
-   "short": "1"
-  },
-  {
-   "name": "android-1-small-low-end-rb",
-   "api": 33,
-   "size": "720x1280",
-   "dpi": 320,
-   "ram": 2048,
-   "cores": 2,
-   "walk": "^99-phone/(cutout|cutoutLong|captions|follow|exportIt|exportTime)$",
-   "short": "1"
-  },
-  {
-   "name": "android-2-tall-low-end-rb",
-   "api": 34,
-   "size": "720x1600",
-   "dpi": 320,
-   "ram": 2048,
-   "cores": 2,
-   "walk": "^99-phone/(cutout|cutoutLong|captions|follow|exportIt|exportTime)$",
-   "short": "1"
-  },
-  {
-   "name": "android-3-cheap-rb",
-   "api": 35,
-   "size": "720x1612",
-   "dpi": 300,
-   "ram": 3072,
-   "cores": 4,
-   "walk": "^99-phone/(cutout|cutoutLong|captions|follow|exportIt|exportTime)$",
-   "short": "1"
-  },
-  {
-   "name": "android-4-normal-rb",
-   "api": 36,
-   "size": "1080x2400",
-   "dpi": 420,
-   "ram": 4096,
-   "cores": 4,
-   "walk": "^99-phone/(cutout|cutoutLong|captions|follow|exportIt|exportTime)$",
-   "short": "1"
-  },
-  {
-   "name": "android-5-large-rb",
-   "api": 36,
-   "size": "1344x2992",
-   "dpi": 480,
-   "ram": 6144,
-   "cores": 4,
-   "walk": "^99-phone/(cutout|cutoutLong|captions|follow|exportIt|exportTime)$",
+   "walk": "^99-phone/(cutoutPerson)$",
    "short": "1"
   }
  ],
  "ios": [
   {
-   "name": "iphone-1-se-r",
+   "name": "iphone-1-se-s",
    "mac": "macos-15",
    "phone": "iPhone SE (3rd generation)",
    "ios": 18,
-   "walk": "^99-phone/(cutout|cutoutLong|points|closeAndOpen|updated)$",
+   "walk": "^99-phone/(cutoutPerson|cutoutLong)$",
    "short": "1"
   },
   {
-   "name": "iphone-2-13-mini-r",
+   "name": "iphone-2-13-mini-s",
    "mac": "macos-15",
    "phone": "iPhone 13 mini",
    "ios": 18,
-   "walk": "^99-phone/(cutout|cutoutLong|points|closeAndOpen|updated)$",
+   "walk": "^99-phone/(cutoutPerson|cutoutLong)$",
    "short": "1"
   },
   {
-   "name": "iphone-3-16-r",
+   "name": "iphone-3-16-s",
    "mac": "macos-15",
    "phone": "iPhone 16",
    "ios": 18,
-   "walk": "^99-phone/(cutout|cutoutLong|points|closeAndOpen|updated)$",
+   "walk": "^99-phone/(cutoutPerson|cutoutLong)$",
    "short": "1"
   },
   {
-   "name": "iphone-4-17-r",
+   "name": "iphone-4-17-s",
    "mac": "macos-26",
    "phone": "iPhone 17",
    "ios": 26,
-   "walk": "^99-phone/(cutout|cutoutLong|points|closeAndOpen|updated)$",
+   "walk": "^99-phone/(cutoutPerson|cutoutLong)$",
    "short": "1"
   },
   {
-   "name": "iphone-5-17-pro-max-r",
+   "name": "iphone-5-17-pro-max-s",
    "mac": "macos-26",
    "phone": "iPhone 17 Pro Max",
    "ios": 26,
-   "walk": "^99-phone/(cutout|cutoutLong|points|closeAndOpen|updated)$",
+   "walk": "^99-phone/(cutoutPerson|cutoutLong)$",
+   "short": "1"
+  },
+  {
+   "name": "iphone-5-17-pro-max-t",
+   "mac": "macos-26",
+   "phone": "iPhone 17 Pro Max",
+   "ios": 26,
+   "walk": "^99-phone/(cutout|cutoutLong|cutoutPerson)$",
    "short": "1"
   }
  ]

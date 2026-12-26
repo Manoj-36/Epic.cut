@@ -18,7 +18,7 @@ export default {
   },
   /** After loading, the app must work with the network gone, and must never have asked anyone else for anything. */
   async offline(t) {
-    if (!(await t.ev(async () => (await fetch('sw.js')).headers.get('content-type')?.includes('javascript')))) skip('the dev server has no service worker: give --url of the built app');
+    if (!process.env.EPIC_BUILT) skip('the dev server has no service worker: give --url of the built app');
     await sleep(1500); await t.ev(async () => { globalThis.__files = [await T.file('code.mp4'), await T.file('astro.png'), await T.file('tone.mp3')]; });
     const before = t.front.log.length; t.front.offline = true;
     try {

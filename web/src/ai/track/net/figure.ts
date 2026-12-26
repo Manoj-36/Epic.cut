@@ -13,20 +13,22 @@ export const figureOf = async (file: Uint8Array): Promise<Figure> => {
     return see(px, m > 0.3 || !n ? 1 : Math.min(10, 0.42 / m));
   };
 };
-export interface Figures { see: (px: Uint8ClampedArray) => Promise<Uint8Array>; close: () => void }
-/** `many` workers that take turns. Where none starts, it is done here. */
+/** `more` starts the workers: until they are there, and where none starts, it is done here. */
+export interface Figures { see: (px: Uint8ClampedArray) => Promise<Uint8Array>; more: () => void; close: () => void }
+/** `many` workers that take turns, from `more` on: a clip without a person needs none, and each takes up memory. */
 export const figures = async (file: Uint8Array, many: number): Promise<Figures> => {
-  let here: Promise<Figure> | null = null; const self1 = async (px: Uint8ClampedArray) => (await (here ??= figureOf(file)))(px);
-  interface Job { px: Uint8ClampedArray; ok: (m: Uint8Array) => void } const line: Job[] = [], free: { w: Worker; job: Job | null }[] = []; let all: { w: Worker; job: Job | null }[] = [], n = 0;
-  const pump = () => { while (line.length && free.length) { const h = free.shift()!, j = (h.job = line.shift()!); h.w.postMessage({ type: 'see', n: ++n, px: j.px } satisfies ToFigure); } if (!all.length) for (const j of line.splice(0)) void self1(j.px).then(j.ok); };
-  const drop = (h: { w: Worker; job: Job | null }) => { h.w.terminate(); all = all.filter((x) => x !== h); const i = free.indexOf(h); if (i >= 0) free.splice(i, 1); if (h.job) { line.unshift(h.job); h.job = null; } pump(); };
-  await Promise.all(Array.from({ length: many }, () => new Promise<void>((ok) => {
-    try {
-      const w = new Worker(new URL('./figure.worker.ts', import.meta.url), { type: 'module' }), h: { w: Worker; job: Job | null } = { w, job: null }, late = setTimeout(() => { drop(h); ok(); }, 20000); all.push(h);
-      w.onerror = (e) => { e.preventDefault(); clearTimeout(late); drop(h); ok(); };
-      w.onmessage = (e: MessageEvent<FromFigure>) => { const m = e.data; if (m.type === 'bad') { clearTimeout(late); drop(h); ok(); return; } if (m.type === 'ready') { clearTimeout(late); ok(); } else { h.job?.ok(m.m); h.job = null; } free.push(h); pump(); };
+  let here: Promise<Figure> | null = null, over = false; const self1 = async (px: Uint8ClampedArray) => (await (here ??= figureOf(file)))(px);
+  interface Job { px: Uint8ClampedArray; ok: (m: Uint8Array) => void; no: (e: unknown) => void } interface Hand { w: Worker; job: Job | null; ready: boolean }
+  const line: Job[] = []; let all: Hand[] = [], n = 0; const some = () => all.some((h) => h.ready);
+  const pump = () => { for (const h of all) if (h.ready && !h.job && line.length) { const j = (h.job = line.shift()!); h.w.postMessage({ type: 'see', n: ++n, px: j.px } satisfies ToFigure); } if (!some()) for (const j of line.splice(0)) self1(j.px).then(j.ok, j.no); };
+  const drop = (h: Hand) => { h.w.terminate(); all = all.filter((x) => x !== h); if (h.job) { line.unshift(h.job); h.job = null; } pump(); };
+  return {
+    see: (px) => (some() ? new Promise((ok, no) => { line.push({ px, ok, no }); pump(); }) : self1(px)),
+    more: () => { if (over || all.length) return; for (let i = 0; i < many; i++) try {
+      const w = new Worker(new URL('./figure.worker.ts', import.meta.url), { type: 'module' }), h: Hand = { w, job: null, ready: false }; all.push(h);
+      w.onerror = (e) => { e.preventDefault(); drop(h); }; w.onmessage = (e: MessageEvent<FromFigure>) => { const m = e.data; if (m.type === 'bad') { drop(h); return; } if (m.type === 'ready') { h.ready = true; here = null; } else { h.job?.ok(m.m); h.job = null; } pump(); };
       w.postMessage({ type: 'open', file } satisfies ToFigure);
-    } catch { ok(); }
-  })));
-  return { see: (px) => (all.length ? new Promise((ok) => { line.push({ px, ok }); pump(); }) : self1(px)), close: () => { for (const h of all) h.w.terminate(); all = []; free.length = 0; } };
+    } catch { /* it goes on here */ } },
+    close: () => { over = true; for (const h of all) h.w.terminate(); all = []; here = null; },
+  };
 };
