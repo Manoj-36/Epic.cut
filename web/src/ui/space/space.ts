@@ -1,21 +1,28 @@
-// The state of the 3D window: which footage, how far the camera is worked out, and what the finger is on. What it makes are layers of the project.
+// The state of the 3D text window: which footage, how far the scan is, and which points are marked. What it makes are layers of the project.
 import { useSyncExternalStore } from 'react';
-import { type Clip, type Project, type Space, assetOf, clamp, clipEnd, findClip, mainTrack, timelineTime } from '../../core/model.ts';
+import { type Clip, type Project, type Space, assetOf, clamp, clipEnd, findClip, mainTrack, newClip, timelineTime, DEFAULT_TEXT } from '../../core/model.ts';
+import { isSurface, newSurface, onSame, placeOn, shareSheet, sheetOnly, sizeOf, surfaceOf } from '../../core/surface.ts';
 import { type SceneFile, knows, readScene, stretchAt } from '../../core/space.ts';
 import type { FromSpace, ToSpace } from '../../ai/space/protocol.ts';
+import { solvedOf } from '../../ai/space/keep.ts';
+import { seenAt } from '../../ai/space/surface.ts';
 import { askNewer } from '../newer.ts';
-import { addExtra, editClip, get, landing, player, quietly, select, set, settle, toast } from '../store.ts';
+import { addClip, addExtra, between, edit, editClip, get, landing, player, quietly, select, set, settle, toast } from '../store.ts';
+import { baseSize } from '../stage/shape.ts';
 import { canFollow, footage, under } from '../track/track.ts';
+import { type Target, dotsAt, settled, sheetFor, targetAt, targetOf } from './marks.ts';
 import { type Look, type StandOn, found, lookAt, standing } from './place.ts';
 
 interface S {
   foot: string | null; // the clip chosen by hand; else the one under the playhead
   job: { clip: string; at: number; left: number | null } | null; // left: seconds
-  wrong: string; add: 'sticker' | 'shape' | null;
-  spot: [number, number]; // where the next thing goes, on the canvas
+  wrong: string; add: 'sticker' | null;
+  shot: number; marks: readonly number[]; // the marked points, by their numbers in one shot of the scene
+  spot: Look | null; // a place without a point that was tapped instead
+  target: Target | null; // the surface that these give
   n: number; // goes up when a scene is ready
 }
-const REST: S = { foot: null, job: null, wrong: '', add: null, spot: [0.5, 0.55], n: 0 };
+const NONE = { shot: 0, marks: [], spot: null, target: null }, REST: S = { foot: null, job: null, wrong: '', add: null, ...NONE, n: 0 };
 let s = REST; const subs = new Set<() => void>();
 export const say = (p: Partial<S>) => { s = { ...s, ...p }; for (const f of subs) f(); };
 export const useSpace = <T,>(f: (s: S) => T): T => useSyncExternalStore((g) => { subs.add(g); return () => { subs.delete(g); }; }, () => f(s));
@@ -56,14 +63,36 @@ export const workOut = async (c: Clip) => {
   const a = assetOf(get().project, c); if (!a || s.job) return; player.pause(); const from = performance.now(), home = get().project.id; say({ job: { clip: c.id, at: 0, left: null }, wrong: '' });
   try {
     const r = await ask({ type: 'solve', from: footage(a), a: c.in, b: c.in + c.span, side: side() }, (part) => say({ job: { clip: c.id, at: part, left: part > 0.08 ? ((performance.now() - from) / 1000 / part) * (1 - part) : null } }));
-    if (r.type !== 'solved' || get().project.id !== home) return; console.info(`3D space: ${(r.ms / 1000).toFixed(1)} s for ${c.span.toFixed(1)} s`);
-    const text = JSON.stringify(r.file), x = await addExtra('scene', new File([text], `Camera of ${a.name}`)); if (!x) return; open.set(x.id, r.file);
+    if (r.type !== 'solved' || get().project.id !== home) return; console.info(`3D text: ${(r.ms / 1000).toFixed(1)} s for ${c.span.toFixed(1)} s`);
+    const text = JSON.stringify(r.file), x = await addExtra('scene', new File([text], `Camera of ${a.name}`)); if (!x) return; open.set(x.id, r.file); clearMarks();
     // Kept with every piece of this footage that it covers, whatever is undone later: it is found out about the footage, not a change to it.
     const old = c.scene; quietly((q) => ({ ...q, tracks: q.tracks.map((k) => ({ ...k, clips: k.clips.map((d) => (d.assetId === c.assetId && d.kind === 'video' && !d.still && (d.id === c.id || (!d.scene && knows(r.file, d))) && (d.id !== c.id || d.scene === old) ? { ...d, scene: x.id } : d)) })) }));
-    say({ n: s.n + 1 }); if (!get().space) toast('The camera of your clip is worked out.', { action: { label: 'Open 3D space', run: openSpace } });
+    say({ n: s.n + 1 }); if (!get().space) toast('Your clip is scanned.', { action: { label: 'Open 3D text', run: openSpace } });
   } catch (e) { if ((e as Error).message !== 'cancelled') { console.warn('space', e); say({ wrong: plain(e as Error) }); } } finally { say({ job: null }); }
 };
 export const stopWork = () => quit();
+
+// ---------- marking ----------
+type Marked = Pick<S, 'shot' | 'marks' | 'spot' | 'target'>;
+/** Marks are steps too: each is remembered with how many steps the project had, so that undo takes everything back in the order it was done. */
+let past: { was: Marked; at: number }[] = [], next: { was: Marked; at: number }[] = []; const made = new Map<string, Marked>(); // made: the marks that a surface or a text was made from, by its id
+const steps = () => get().past.length, now = (): Marked => ({ shot: s.shot, marks: s.marks, spot: s.spot, target: s.target }), show = (m: Marked) => { say(m); set({}); };
+const mark = (m: Marked) => { past = [...past.slice(-60), { was: now(), at: steps() }]; next = []; if (get().sel.length) select(null); show(m); };
+export const clearMarks = () => { past = []; next = []; made.clear(); say(NONE); };
+const hasClip = (p: Project, id: string) => !!findClip(p, id);
+between.undo = () => { if (!get().space) return false; const l = past.at(-1); if (!l || l.at !== steps()) return false; past = past.slice(0, -1); next = [...next, { was: now(), at: l.at }]; show(l.was); return true; };
+between.redo = () => { if (!get().space) return false; const l = next.at(-1); if (!l || l.at !== steps()) return false; next = next.slice(0, -1); past = [...past, { was: now(), at: l.at }]; show(l.was); return true; };
+between.can = () => (!get().space ? 0 : (past.at(-1)?.at === steps() ? 1 : 0) | (next.at(-1)?.at === steps() ? 2 : 0));
+between.moved = (from) => { if (!get().space) return; const p = get().project; for (const [id, m] of made) if (hasClip(from, id) !== hasClip(p, id)) { show(hasClip(p, id) ? NONE : m); return; } };
+
+const here = () => { const p = get().project, foot = footNow(p), f = sceneFor(foot); return foot && f ? { p, foot, f } : null; };
+/** Marks these points, together with those marked before when `add` is set. */
+export const markPoints = (shot: number, i: number, ks: number[], add: boolean) => { const o = here(); if (!o || !ks.length) return; const marks = [...new Set([...(add && s.shot === shot ? s.marks : []), ...ks])]; mark({ shot, marks, spot: null, target: targetOf(o.f, shot, i, marks) }); };
+/** A tap on a point: marked, or not any more. */
+export const tapPoint = (shot: number, i: number, k: number) => { const o = here(); if (!o) return; const was = s.shot === shot ? s.marks : [], marks = was.includes(k) ? was.filter((q) => q !== k) : [...was, k]; mark({ shot, marks, spot: null, target: marks.length ? targetOf(o.f, shot, i, marks) : null }); };
+/** A tap where no point is: that place itself. */
+export const tapPlace = (l: Look) => { const o = here(); if (o) mark({ shot: l.shot, marks: [], spot: l, target: targetAt(o.f, l) }); };
+export const unmark = () => { if (s.marks.length || s.spot) mark(NONE); };
 
 // ---------- things ----------
 /** What stands in the scene of a clip. */
@@ -72,41 +101,87 @@ export const things = (p: Project, c: Clip | null): Clip[] => (c?.scene ? p.trac
 export const seenIn = (f: SceneFile, shot: number, t: number, c: Clip): [number, number] => { const q = f.shots[shot], [a, b] = stretchAt(q, t) ?? [q.t[0], q.t[q.t.length - 1]], x = timelineTime(c, clamp(a, c.in, c.in + c.span)), y = timelineTime(c, clamp(b, c.in, c.in + c.span)); return [clamp(Math.min(x, y), c.start, clipEnd(c)), clamp(Math.max(x, y) + 0.05, c.start, clipEnd(c))]; };
 export const half = (c: Clip) => (c.kind === 'text' ? 0.06 * c.scale : c.kind === 'sticker' ? 0.15 * c.scale : 0.25 * c.scale);
 
-/** A new layer lands in the scene, at the marked spot. */
-const land = (c: Clip) => {
-  const p = get().project, t = player.now(), foot = footNow(p, t), f = sceneFor(foot); if (!foot || !f || !['text', 'sticker', 'image', 'video'].includes(c.kind)) return;
-  const l = lookAt(p, f, foot, t, s.spot[0], s.spot[1]); if (!l) return; const u = found(f, l), on: StandOn = f.shots[l.shot].kind === 'moves' ? 'wall' : 'free';
-  if (c.kind === 'image' || c.kind === 'video') c.scale = 0.5; c.space = standing(f, l, u, on, foot.scene!, undefined, half(c));
-  const [a, b] = seenIn(f, l.shot, c.space.t, foot); if (b - a > 0.2 && c.kind !== 'video') { c.dur = b - a; c.start = a; }
-  void exact(c.id, l, on);
+/** A surface on what is marked. */
+export const createSurface = () => {
+  const o = here(), q = s.target; if (!o || !q) return; const { p, foot, f } = o, c = newSurface(p, { ...sheetFor(f, q, foot.scene!) }, q.w, q.h), m = now(); lasts(c, f, foot, q.shot); settle(); made.set(c.id, m);
+  edit((x) => { placeOn(x, c); }); say(NONE); select(c.id); settle(); void finer(c.id, q, m);
 };
-/** The same place to a fine point, a moment later: its distance from the pictures beside this one, then the small slips of the whole clip. */
-export const exact = async (id: string, l: Look, on: StandOn) => {
-  const p = get().project, foot = footNow(p), f = sceneFor(foot), a = foot && assetOf(p, foot), of = () => findClip(get().project, id)?.clip.space?.at.join(); if (!foot || !f || !a || !f.shots[l.shot].whole.length) return;
+/** A layer of the scene lasts as long as its place holds. */
+const lasts = (c: Clip, f: SceneFile, foot: Clip, shot: number) => { const [a, b] = seenIn(f, shot, c.space!.t, foot); if (b - a > 0.2) { c.start = a; c.dur = b - a; } };
+/** Fits a layer into a part of its sheet, w by h, and below what lies there already. */
+const fitInto = (p: Project, c: Clip, w: number, h: number, on: Clip[]) => {
+  const size = (d: Clip) => { const b = baseSize(p, d) ?? [p.width * 0.3, p.width * 0.3]; return [b[0] / p.width, b[1] / p.width]; }, [bw, bh] = size(c), wide = p.width / p.height;
+  c.scale = clamp(Math.min((0.8 * w) / bw, ((on.length ? 0.3 : 0.62) * h) / bh), 0.03, 6); const mine = bh * c.scale, taken = on.map((d) => { const k = size(d)[1] * d.scale; return [d.y / wide - k / 2, d.y / wide + k / 2]; });
+  for (const y of [0, 1, -1, 2, -2, 3, -3].map((k) => k * mine * 1.15)) if (Math.abs(y) + mine / 2 <= h / 2 + 1e-6 && taken.every(([a, b]) => y + mine / 2 <= a || y - mine / 2 >= b)) { c.y = y * wide; return; } c.y = 0;
+};
+/** A new layer lands on the chosen surface, or without one on what is marked. */
+const land = (c: Clip) => {
+  const o = here(); if (!o || !['text', 'sticker', 'image', 'video'].includes(c.kind) || isSurface(c)) return; const { p, foot, f } = o, sel = findClip(p, get().sel.at(-1))?.clip, on = sel?.space?.on ? sel : null;
+  if (on) {
+    const under = surfaceOf(p, on), [w, h] = under ? sizeOf(p, under) : [0.8, 0.5], first = under ?? on; c.space = sheetOnly(on.space!); fitInto(p, c, w, h, onSame(p, on).filter((d) => !isSurface(d))); if (c.kind !== 'video') { c.start = first.start; c.dur = first.dur; } return;
+  }
+  const q = s.target ?? middle(o); if (!q) return; const m = now(); c.space = sheetFor(f, q, foot.scene!); fitInto(p, c, Math.max(q.w, 0.5), Math.max(q.h, 0.3), []); if (c.kind !== 'video') lasts(c, f, foot, q.shot); made.set(c.id, m); say(NONE); void finer(c.id, q, m);
+};
+/** Nothing is marked: a little below the middle of the picture. */
+const middle = ({ p, foot, f }: { p: Project; foot: Clip; f: SceneFile }) => { const l = lookAt(p, f, foot, player.now(), 0.5, 0.55); return l && targetAt(f, l); };
+export const addText = () => { addClip(newClip('text', { text: { ...DEFAULT_TEXT } })); settle(); };
+
+/** The same place to a fine point, a moment later: how far it is, from the pictures beside this one, then the small slips of the whole clip, from following a spot on it. */
+const finer = async (id: string, q: Target, m: Marked) => {
+  const o = here(); if (!o) return; const { f } = o, one = !m.marks.length, few = m.marks.length < 3, /* more marks know better how far it is than one look */ look = { shot: q.shot, i: q.i, ...q.look };
+  await later(id, f, look, async (put, same, rest) => {
+    let to = q; if (f.shots[q.shot].kind === 'moves' && !q.far && few) {
+      const r = await ask({ type: 'spot', ...rest, ...(one ? {} : { known: { p: [...q.at], n: q.n, sure: 1 } }) }).catch(() => null); if (r?.type !== 'spot' || !same()) return;
+      if (!one) to = settled(f, q, r.at); else if (r.at.sure >= 0.3) to = targetAt(f, look, r.at); const { at, turn, size, stand } = sheetFor(f, to, ''); if (to !== q) put((x) => ({ ...x, at, turn, size, stand }));
+    }
+    // what is followed: up to four marked points near the middle that lie on the surface, or the place itself
+    const g = grips(f, q, m.marks); const h = await hold(rest, g.length ? g : [{ ...q.look, at: [...to.at] }]); if (h && same()) put((x) => ({ ...x, hold: h }));
+  });
+};
+interface Spot { u: number; v: number; at: number[]; from?: number; to?: number }
+type Rest = { from: ReturnType<typeof footage>; file: SceneFile; shot: number; i: number; u: number; v: number; side: number };
+const hold = async ({ from, file, shot, i, side }: Rest, spots: Spot[]) => { const r = await ask({ type: 'hold', from, file, shot, i, side, spots }).catch(() => null); return r?.type === 'held' ? r.hold : null; };
+const placed = (p: number[]) => p.slice(0, 3).map((x) => x / Math.max(p[3], 1e-6));
+const grips = (f: SceneFile, q: Target, marks: readonly number[]): Spot[] => { const v = solvedOf(f.shots[q.shot]); return marks.flatMap((k) => { if (q.off.has(k)) return []; const { p, err, n, from, to } = v.points[k], at = placed(p), z = seenAt(v, q.i, at); return z && Math.abs(z[0]) < 0.5 && Math.abs(z[1]) < 0.5 ? [{ d: Math.hypot(z[0] - q.look.u, z[1] - q.look.v) + 0.05 * err + 0.5 / n, u: z[0], v: z[1], at, from, to }] : []; }).sort((a, b) => a.d - b.d).slice(0, 4).map(({ d: _, ...o }) => o); };
+let turn = 0, last = 0;
+/** Asks the worker about a thing after it was put down. Its answers are taken only while nothing else was wished for and the thing lies where it lay. */
+const later = async (id: string, f: SceneFile, l: Look, job: (put: (fn: (s: Space) => Space) => void, same: () => boolean, rest: Rest) => Promise<void>) => {
+  const p = get().project, foot = footNow(p), a = foot && assetOf(p, foot), of = () => findClip(get().project, id)?.clip.space?.at.join(); if (!foot || !a || !f.shots[l.shot].whole.length) return;
   await new Promise((r) => setTimeout(r, 60)); let was = of(); const mine = (last = ++turn), same = () => !!was && mine === last && was === of(); while (wait && same()) await new Promise((r) => setTimeout(r, 80)); if (!same()) return; // only the last wish counts
-  const from = footage(a), rest = { from, file: f, shot: l.shot, i: l.i, u: l.u, v: l.v, side: side() }, put = (fn: (s: Space) => Space) => { const at = was; quietly((q) => ({ ...q, tracks: q.tracks.map((k) => (k.clips.some((d) => d.id === id && d.space?.at.join() === at) ? { ...k, clips: k.clips.map((d) => (d.id === id ? { ...d, space: fn(d.space!) } : d)) } : k)) })); was = of(); };
+  const put = (fn: (s: Space) => Space) => { const at = was, key = findClip(get().project, id)?.clip.space?.on, hit = (d: Clip) => !!d.space && d.space.at.join() === at && (d.id === id || (!!key && d.space.on === key)); quietly((q) => ({ ...q, tracks: q.tracks.map((k) => (k.clips.some(hit) ? { ...k, clips: k.clips.map((d) => (hit(d) ? { ...d, space: fn(d.space!) } : d)) } : k)) })); was = of(); };
+  await job(put, same, { from: footage(a), file: f, shot: l.shot, i: l.i, u: l.u, v: l.v, side: side() });
+};
+/** Where a thing stands upright, on the ground or free, worked out anew at a spot. */
+export const exact = (id: string, l: Look, on: StandOn) => { const p = get().project, foot = footNow(p), f = sceneFor(foot); return !foot || !f ? undefined : later(id, f, l, async (put, same, rest) => {
   let u = found(f, l); if (f.shots[l.shot].kind === 'moves') {
     const r = await ask({ type: 'spot', ...rest }).catch(() => null); if (r?.type !== 'spot' || !same()) return;
     if (r.at.sure >= 0.3) { u = r.at; const c = findClip(get().project, id)!.clip, next = standing(f, l, u, on, foot.scene!, undefined, half(c)); put((s) => ({ ...s, at: next.at, turn: next.turn, size: next.size, foot: next.foot })); }
   }
-  const h = await ask({ type: 'hold', ...rest, at: [...u.p] }).catch(() => null); if (h?.type === 'held' && same()) put((s) => ({ ...s, hold: h.hold }));
+  const h = await hold(rest, [{ u: l.u, v: l.v, at: [...u.p] }]); if (h && same()) put((s) => ({ ...s, hold: h }));
+}); };
+/** After a thing was moved along its surface by hand: the small slips at its new place, from the points of the scan next to it. */
+export const holdAgain = (id: string) => {
+  const p = get().project, foot = footNow(p), f = sceneFor(foot), c = findClip(p, id)?.clip; if (!foot || !f || !c?.space || c.space.hold) return; const got = dotsAt(p, f, foot, player.time), v = solvedOf(f.shots[c.space.shot]), z = got && got.shot === c.space.shot && seenAt(v, got.i, c.space.at); if (!got || !z || Math.abs(z[0]) > 0.5 || Math.abs(z[1]) > 0.5) return;
+  const near = got.dots.flatMap(({ k }) => { const { p: q, from, to } = v.points[k], at = placed(q), y = seenAt(v, got.i, at), d = y ? Math.hypot(y[0] - z[0], y[1] - z[1]) : 1; return y && d < 0.12 ? [{ d, u: y[0], v: y[1], at, from, to }] : []; }).sort((a, b) => a.d - b.d).slice(0, 4).map(({ d: _, ...o }) => o), all: Spot[] = near.length ? near : [{ u: z[0], v: z[1], at: [...c.space.at] }];
+  void later(id, f, { shot: got.shot, i: got.i, u: z[0], v: z[1] }, async (put, same, rest) => { const h = await hold(rest, all); if (h && same()) put((x) => ({ ...x, hold: h })); });
 };
-let turn = 0, last = 0;
 /** Puts a thing on another spot, or on the same one in another way. */
 export const putAt = (id: string, x: number, y: number, on?: StandOn) => {
   const p = get().project, c = findClip(p, id)?.clip, foot = footNow(p), f = sceneFor(foot); if (!c?.space || !foot || !f) return; const l = lookAt(p, f, foot, player.time, x, y); if (!l) return;
-  const how = on ?? c.space.stand, next = standing(f, l, found(f, l), how, c.space.scene, undefined, half(c)); settle(); editClip(id, (q) => { q.space = { ...next, swing: on ? 0 : q.space!.swing, behind: q.space!.behind }; }); settle(); void exact(id, l, how);
+  const how = on ?? c.space.stand, at = found(f, l), next = standing(f, l, at, how, c.space.scene, undefined, half(c)); settle(); editClip(id, (q) => { q.space = { ...next, swing: on ? 0 : q.space!.swing, behind: q.space!.behind, deep: q.space!.deep }; }); settle(); void exact(id, l, how);
 };
 export const change = (id: string, fn: (s: Space, c: Clip) => void, merge = '') => editClip(id, (c) => {
   if (!c.space) return; const h = half(c), at = c.space.at; fn(c.space, c); const by = (half(c) - h) * c.space.size, up = by && c.space.foot && c.space.at === at ? sceneFor(footNow(get().project))?.shots[c.space.shot]?.up : null;
   if (up) c.space.at = at.map((v, i) => v + up[i] * by) as typeof at; // what stands on the ground grows from its foot
 }, merge);
+/** Changes where a sheet is or how it is turned, with everything that lies on it. */
+export const changeSheet = (id: string, fn: (s: Space) => void, merge = '') => { const c = findClip(get().project, id)?.clip; if (!c?.space?.on) { change(id, fn, merge); return; } edit((p) => { const d = findClip(p, id)?.clip; if (!d?.space) return false; fn(d.space); shareSheet(p, d); }, merge && `${merge}:${id}`); };
 
 // ---------- in and out ----------
 export const openSpace = () => {
-  const p = get().project; if (!footages(p).length) { toast('Add a video first. Then text and pictures can stand in it.'); return; } player.pause();
-  const c = findClip(p, get().sel.at(-1))?.clip, foot = c && canFollow(c) && !c.space ? c : null; say({ ...REST, job: s.job, n: s.n, foot: foot?.id ?? null });
+  const p = get().project; if (!footages(p).length) { toast('Add a video first. Then text can stand in it.'); return; } player.pause();
+  const c = findClip(p, get().sel.at(-1))?.clip, foot = c && canFollow(c) && !c.space ? c : null; clearMarks(); say({ ...REST, job: s.job, n: s.n, foot: foot?.id ?? null });
   const at = foot ?? under(p, player.time) ?? mainTrack(p).clips.find(canFollow) ?? footages(p)[0]; if (player.time < at.start || player.time >= clipEnd(at)) player.seek(at.start + 1e-3);
-  if (!c?.space) select(null); landing.f = land; set({ space: true, sheet: null, mode: 'none' });
+  if (!c?.space) select(null); landing.f = land; landing.put = placeOn; set({ space: true, sheet: null, mode: 'none' });
 };
-export const closeSpace = () => { landing.f = null; say({ add: null, wrong: '' }); set({ space: false, sheet: null, mode: 'none' }); };
+export const closeSpace = () => { landing.f = null; delete landing.put; clearMarks(); say({ add: null, wrong: '' }); set({ space: false, sheet: null, mode: 'none' }); };

@@ -13,9 +13,9 @@ export const beside = (s: Solved, i: number, u: number, v: number): number[] => 
 const R = 8, M = 2 * R + 1;
 const grey = (s: Shot, x: number, y: number) => { const i = x | 0, j = y | 0; if (x < 0 || y < 0 || i > s.w - 2 || j > s.h - 2) return -1; const a = x - i, b = y - j, o = (j * s.w + i) * 4, d = s.d, g = (k: number) => d[k] * 0.299 + d[k + 1] * 0.587 + d[k + 2] * 0.114; return (g(o) * (1 - a) + g(o + 4) * a) * (1 - b) + (g(o + s.w * 4) * (1 - a) + g(o + s.w * 4 + 4) * a) * b; };
 
-/** here: the picture that was tapped. others: pictures by number, see beside. */
-export const probe = (s: Solved, i: number, u: number, v: number, here: Shot, others: { i: number; s: Shot }[]): Under => {
-  const first = under(s, i, u, v); if (s.kind !== 'moves' || others.length < 2) return first;
+/** here: the picture that was tapped. others: pictures by number, see beside. known: the surface there, when it was marked. */
+export const probe = (s: Solved, i: number, u: number, v: number, here: Shot, others: { i: number; s: Shot }[], known?: Under): Under => {
+  const first = known ?? under(s, i, u, v); if (s.kind !== 'moves' || others.length < 2) return first;
   const L = Math.max(here.w, here.h), q = s.poses[i], e = eye(q), { r } = q, cx = u * L + here.w / 2 - 0.5, cy = v * L + here.h / 2 - 0.5, back = (a: number, b: number) => { const x = a / s.f, y = b / s.f; return [r[0] * x + r[3] * y + r[6], r[1] * x + r[4] * y + r[7], r[2] * x + r[5] * y + r[8]]; }, dot = (a: number[], b: number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   const ray = back(u, v), ref = new Float64Array(M * M), rays: number[][] = [], w = new Float64Array(M * M); let mean = 0, W = 0;
   for (let y = -R, k = 0; y <= R; y++) for (let x = -R; x <= R; x++, k++) { rays.push(back(u + x / L, v + y / L)); const g = grey(here, cx + x, cy + y); if (g < 0) return first; ref[k] = g; w[k] = Math.exp(-(x * x + y * y) / (2 * 25)); W += w[k]; mean += g * w[k]; }

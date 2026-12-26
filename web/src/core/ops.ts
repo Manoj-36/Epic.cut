@@ -13,6 +13,8 @@ export const MIN = 0.1;
 /** Which kinds of track stand in front of which, unless a track was moved by hand. */
 const order: Record<TrackKind, number> = { main: 0, overlay: 1, fx: 2, text: 3, audio: 4 };
 
+/** How high a layer stands among the others. */
+export const heightOf = (t: Track) => t.level ?? order[t.kind];
 /** Whether the main track closes up by itself. With the switch off it behaves like any other track. */
 const packs = (p: Project, t: Track) => t.kind === 'main' && !p.gaps;
 

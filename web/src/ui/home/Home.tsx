@@ -38,7 +38,7 @@ const SMALL: Way[] = [
 ];
 const TOOLS: Way[] = [
   ...SMALL, ['copy', 'Match edit', openCopy], ['adjust', 'Adjust colours', () => begin(PICTURE, 'Adjust colours', sheet('adjust'))], ['speed', 'Speed', () => begin(VIDEO, 'Speed', clip('speed'))],
-  ['follow', 'Follow something', () => begin(VIDEO, 'Follow something', clip('track'))], ['space', '3D space', () => begin(VIDEO, '3D space', openSpace)],
+  ['follow', 'Follow something', () => begin(VIDEO, 'Follow something', clip('track'))], ['space', '3D text', () => begin(VIDEO, '3D text', openSpace)],
 ];
 const SIZES = [{ id: 'auto', w: 1080, h: 1080, hint: 'Same as clip' }, ...RATIOS];
 
