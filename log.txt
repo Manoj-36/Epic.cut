@@ -1,0 +1,54 @@
+pass 30-looks/clipAnimations1 (high, 15.7s)
+     device: {"tier":"low","draw":28.4,"decode":205}
+pass 30-looks/clipAnimations2 (high, 14.9s)
+     device: {"tier":"low","draw":28.6,"decode":141}
+pass 30-looks/clipAnimations3 (high, 14.9s)
+     device: {"tier":"low","draw":28.6,"decode":144}
+pass 30-looks/clipAnimations4 (high, 15.1s)
+     device: {"tier":"low","draw":28.6,"decode":144}
+pass 30-looks/clipAnimations5 (high, 16.0s)
+     device: {"tier":"low","draw":28.4,"decode":145}
+pass 30-looks/clipAnimations6 (high, 18.3s)
+     device: {"tier":"low","draw":28.4,"decode":68}
+pass 30-looks/backgrounds (high, 2.2s)
+pass 35-grading/gradients (high, 2.3s)
+     {"strayFromSmooth":{"nothing":{"mean":0.014,"worst":0.071,"flat":3},"daybreak":{"mean":0.032,"worst":0.124,"flat":3},"streetlamp":{"mean":0.048,"worst":0.201,"flat":12},"haldi":{"mean":0.031,"worst":0.119,"flat":3},"exposure":{"mean":0.064,"worst":0.264,"flat":3},"curve":{"mean":0.039,"worst":0.194,"flat":3},"fade":{"mean":0.104,"worst":0.254,"flat":9}}}
+     device: {"tier":"low","draw":28.3,"decode":0}
+pass 35-grading/wheels (high, 1.5s)
+pass 35-grading/cookedPaths (high, 5.8s)
+     device: {"tier":"low","draw":28.6,"decode":0}
+pass 35-grading/settings (high, 35.2s)
+     device: {"tier":"low","draw":28.4,"decode":0}
+pass 35-grading/tableKept (high, 7.5s)
+     device: {"tier":"low","draw":28,"decode":0}
+pass 35-grading/skin (high, 1.6s)
+pass 35-grading/panels (high, 3.2s)
+     device: {"tier":"low","draw":28.4,"decode":0}
+pass 48-framing/closeup (high, 18.9s)
+     {"difference to the same place enlarged":{"e":0.22898910984848486,"plain":84.78190104166667,"m":264}}
+     device: {"tier":"low","draw":28.4,"decode":77}
+skip 48-framing/match (high, 1.4s) b_coffee.mp4 is not among the clips here
+pass 48-framing/run (high, 6.8s)
+     {"seconds for 5 shots":0.724,"left over against the first shot":[{"x":0.0013,"y":-0.0012,"size":0.9825},{"x":0.0044,"y":-0.0015,"size":1.04},{"x":0,"y":0,"size":1}],"all enlarged by":1.0805477801592023}
+     device: {"tier":"low","draw":27.9,"decode":0}
+    ✗ the export shows the preview: [{"file":{"sharp":0.929,"off":5.34,"halo":0.05},"apart":{"sharp":0.96,"off":3.21,"halo":0.01}},{"sharp":1.001,"off":1.72,"halo":0}]
+FAIL 48-framing/sharp (high, 26.2s)
+     {"track-face":{"limit":{"sharp":0.887,"off":3.6,"halo":0},"plain":{"sharp":0.759,"off":5.87,"halo":0},"tool":{"sharp":0.965,"off":5.48,"halo":0.05}},"the export, and that of the footage itself":[{"file":{"sharp":0.929,"off":5.34,"halo":0.05},"apart":{"sharp":0.96,"off":3.21,"halo":0.01}},{"sharp":1.001,"off":1.72,"halo":0}],"b_astro":{"limit":{"sharp":0.879,"off":2.75,"halo":0},"plain":{"sharp":0.748,"off":4.88,"halo":0},"tool":{"sharp":0.942,"off":4.42,"halo":0.12}},"figure":{"limit":{"sharp":0.912,"off":3.09,"halo":0},"plain":{"sharp":0.808,"off":5.22,"halo":0},"tool":{"sharp":1.03,"off":5.07,"halo":0}}}
+     device: {"tier":"low","draw":28.6,"decode":44}
+pass 48-framing/matchFace (high, 4.1s)
+     {"left over after finding":{"id":"cmy3r0a1z3a1zep","start":10,"dur":10,"x":-2.7755575615628914e-17,"y":4.163336342344337e-17,"scale":1,"crop":{"l":0,"t":0,"r":0,"b":0}}}
+     device: {"tier":"low","draw":27.8,"decode":0}
+pass 86-texts/change (high, 7.9s)
+     device: {"tier":"low","draw":28.3,"decode":0}
+pass 86-texts/addAndFree (high, 5.5s)
+     device: {"tier":"low","draw":28,"decode":51}
+pass 86-texts/afterUse (high, 3.3s)
+     device: {"tier":"low","draw":28,"decode":0}
+pass 94-panels/onceOnly (high, 26.1s)
+     device: {"tier":"low","draw":28.1,"decode":0}
+pass 94-panels/chooseAndChange (high, 8.0s)
+     device: {"tier":"low","draw":28,"decode":0}
+pass 94-panels/trackHeads (high, 2.3s)
+     device: {"tier":"low","draw":28.4,"decode":0}
+
+23 passed, 1 failed, 1 skipped on high
