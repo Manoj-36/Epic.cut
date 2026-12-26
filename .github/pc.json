@@ -1,14 +1,6 @@
 {
- "round": 17,
+ "round": 18,
  "parts": [
-  {
-   "name": "edge-cut",
-   "browser": "edge",
-   "serve": "dev",
-   "filter": "^00|^09|^29|^31|^07",
-   "angle": "",
-   "args": ""
-  },
   {
    "name": "edge-keep",
    "browser": "edge",
@@ -18,59 +10,10 @@
    "args": ""
   },
   {
-   "name": "edge-follow",
-   "browser": "edge",
-   "serve": "built",
-   "filter": "^28",
-   "angle": "",
-   "args": ""
-  },
-  {
-   "name": "chrome-cut",
-   "browser": "chrome",
-   "serve": "dev",
-   "filter": "^00|^09|^29|^31|^07",
-   "angle": "",
-   "args": ""
-  },
-  {
    "name": "chrome-keep",
    "browser": "chrome",
    "serve": "built",
    "filter": "^00|^01|^05|^08|^09|^10|^12|^20|^96|^97|^98",
-   "angle": "",
-   "args": ""
-  },
-  {
-   "name": "chrome-follow",
-   "browser": "chrome",
-   "serve": "built",
-   "filter": "^28",
-   "angle": "",
-   "args": ""
-  },
-  {
-   "name": "chrome-high-cut",
-   "browser": "chrome",
-   "serve": "dev",
-   "filter": "^29-cutout",
-   "angle": "",
-   "args": "",
-   "tier": "high"
-  },
-  {
-   "name": "chrome-worn",
-   "browser": "chrome",
-   "serve": "dev",
-   "filter": "^36|^37|^38",
-   "angle": "",
-   "args": ""
-  },
-  {
-   "name": "chrome-copy",
-   "browser": "chrome",
-   "serve": "dev",
-   "filter": "^85|^86|^88",
    "angle": "",
    "args": ""
   },
