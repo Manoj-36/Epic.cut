@@ -271,12 +271,12 @@ let view = { w: 540, h: 960 };
 let now = 0;
 let playing = 0; // id of the current play request, 0 when paused
 let clock = { t: 0, at: 0 };
-let hidden = false;
+let hidden = false, tight = false;
 let touched = 0; // when the person last did something that moved the picture
 const wall = () => performance.timeOrigin + performance.now();
 const raf = (f: () => void) => (typeof self.requestAnimationFrame === 'function' ? self.requestAnimationFrame(f) : setTimeout(f, 1000 / 60));
 const frame = () => new Promise<void>((r) => { let k = false; const f = () => { if (!k) { k = true; r(); } }; raf(f); setTimeout(f, 50); });
-const proxies = new Proxies(() => !playing && !busy && !thumbing && !hidden && !eng.exporting && performance.now() - touched > 2500, () => device, (asset, done) => { post({ type: 'proxy', asset, done }); if (done === 1 && !playing) void still(); });
+const proxies = new Proxies(() => !playing && !busy && !thumbing && !hidden && !tight && !eng.exporting && performance.now() - touched > 2500, () => device, (asset, done) => { post({ type: 'proxy', asset, done }); if (done === 1 && !playing) void still(); });
 
 /** Size of the canvas on screen. It stays the same while playing; a slow device draws smaller and stretches the result. */
 const outSize = (p: Project): [number, number] => {
@@ -625,6 +625,7 @@ self.onmessage = async (ev: MessageEvent<ToWorker>) => {
     case 'play': touched = performance.now(); if (eng.project) void play(m.t, m.id); break;
     case 'sync': if (playing) sync(m.t, m.at); break;
     case 'pause': playing = 0; tune.quick = false; running = false; now = m.t; touched = performance.now(); void still(); break;
+    case 'tight': tight = m.on; if (tight && !busy && !playing && device.tier !== 'high') eng.rest(); break;
     case 'hidden':
       hidden = m.hidden;
       // Phones close pages in the background that hold the most memory first.
