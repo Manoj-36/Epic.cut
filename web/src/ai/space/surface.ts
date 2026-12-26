@@ -42,6 +42,7 @@ const exactness = (s: Solved, i: number, k: number, e: number[]): number => {
 /** Which way a slope of picture i faces, in the scene. */
 const facing = (s: Solved, i: number, [a, b, c]: number[]) => { const { r } = s.poses[i], x = [-a * s.f, -b * s.f, -c], l = Math.hypot(...x) || 1; return [0, 1, 2].map((k) => (r[k] * x[0] + r[k + 3] * x[1] + r[k + 6] * x[2]) / l); };
 const HELP = 5; // from so many marks on they speak for themselves
+const ROUGH = 0.007; // of the distance, one step of unevenness that is let pass
 type Seen = { u: number; v: number; d: number; by: number; w: number };
 /**
  * The flat surface that most of the marked corners agree on. As in `under` this is a plain slope of one over the distance, which is as exact for a hill as for
@@ -62,15 +63,20 @@ export const through = (s: Solved, i: number, marks: number[]): Through | null =
     for (const { o, k, far } of near) { const w = 0.12 * Math.exp(-((far / reach) ** 2)); if (w < 0.02) continue; o.by = slip(k); o.w = w; all.push(o); }
   }
   const N = all.length, loose = (Math.max(D, usual) * 4) / s.f /* steeper than about 80 degrees is seldom marked, since it hardly shows */, miss = ([a, b, z]: number[], o: Seen) => (a * o.u + b * o.v + z - o.d) / o.by, prior = ([a, b]: number[]) => (a * a + b * b) / loose ** 2, votes = (m: number[]) => all.reduce((z, o) => z + o.w / (1 + miss(m, o) ** 2 / 4), 0) - 0.3 * Math.min(4, prior(m));
-  let best: number[] = [0, 0, D], most = votes(best), seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, take = (m: number[]) => { const v = votes(m); if (v > most) { most = v; best = m; } };
-  for (const o of l.slice(0, 60)) take([0, 0, o.d]);
+  let best: number[] = [0, 0, D], most = votes(best), seed = 11, off: boolean[] = [], on: Seen[] = []; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, take = (m: number[]) => { const v = votes(m); if (v > most) { most = v; best = m; } };
   const three = (A: Seen, B: Seen, C: Seen) => { const k = (B.u - A.u) * (C.v - A.v) - (C.u - A.u) * (B.v - A.v); if (Math.abs(k) < 1e-5) return; const a = ((B.d - A.d) * (C.v - A.v) - (C.d - A.d) * (B.v - A.v)) / k, b = ((C.d - A.d) * (B.u - A.u) - (B.d - A.d) * (C.u - A.u)) / k; take([a, b, A.d - a * A.u - b * A.v]); };
-  if (N > 2) { if (N < 13) for (let a = 0; a < N; a++) for (let b = a + 1; b < N; b++) for (let z = b + 1; z < N; z++) three(all[a], all[b], all[z]); else for (let go = 0; go < 360; go++) { const a = Math.floor(rnd() * (n < HELP && go & 1 ? n : N)), b = Math.floor(rnd() * N), z = Math.floor(rnd() * N); if (a !== b && b !== z && a !== z) three(all[a], all[b], all[z]); } }
-  for (let go = 0; go < 12; go++) { // all that lie on it, together
-    const g = 1 / (loose * (1 + prior(best))) ** 2, m = [g, 0, 0, g, 0, 0], y = [0, 0, 0]; for (const o of all) { const w = o.w / (1 + miss(best, o) ** 2 / 4) ** 2 / o.by ** 2; m[0] += w * o.u * o.u; m[1] += w * o.u * o.v; m[2] += w * o.u; m[3] += w * o.v * o.v; m[4] += w * o.v; m[5] += w; y[0] += w * o.u * o.d; y[1] += w * o.v * o.d; y[2] += w * o.d; }
-    const x = solve3(m, y); if (!x) break; best = x;
+  // First as strict as the points allow. Real ground is rough: when too few agree on one surface, more and more unevenness is let pass, up to a fiftieth of the distance.
+  const strict = new Map(all.map((o) => [o, o.by])), lies = (o: Seen) => Math.abs(miss(best, o)) < 4.5 || Math.abs(miss(best, o)) * o.by < 0.006 * D;
+  for (const slack of n < 5 ? [1] : [1, 2.5, 6]) {
+    for (const o of all) o.by = Math.max(strict.get(o)!, Math.min(strict.get(o)! * slack, ROUGH * D)); best = [0, 0, D]; most = votes(best); for (const o of l.slice(0, 60)) take([0, 0, o.d]);
+    if (N > 2) { if (N < 13) for (let a = 0; a < N; a++) for (let b = a + 1; b < N; b++) for (let z = b + 1; z < N; z++) three(all[a], all[b], all[z]); else for (let go = 0; go < 360; go++) { const a = Math.floor(rnd() * (n < HELP && go & 1 ? n : N)), b = Math.floor(rnd() * N), z = Math.floor(rnd() * N); if (a !== b && b !== z && a !== z) three(all[a], all[b], all[z]); } }
+    for (let go = 0; go < 12; go++) { // all that lie on it, together
+      const g = 1 / (loose * (1 + prior(best))) ** 2, m = [g, 0, 0, g, 0, 0], y = [0, 0, 0]; for (const o of all) { const w = o.w / (1 + miss(best, o) ** 2 / 4) ** 2 / o.by ** 2; m[0] += w * o.u * o.u; m[1] += w * o.u * o.v; m[2] += w * o.u; m[3] += w * o.v * o.v; m[4] += w * o.v; m[5] += w; y[0] += w * o.u * o.d; y[1] += w * o.v * o.d; y[2] += w * o.d; }
+      const x = solve3(m, y); if (!x) break; best = x;
+    }
+    off = at.map((o) => !o || !lies(o)); on = l.filter(lies); if (on.length >= 0.75 * marks.length) break;
   }
-  const lies = (o: Seen) => Math.abs(miss(best, o)) < 4.5 || Math.abs(miss(best, o)) * o.by < 0.006 * D, off = at.map((o) => !o || !lies(o)), on = l.filter(lies); if (!on.length) return null;
+  if (!on.length) return null;
   if (on.some((o) => best[0] * o.u + best[1] * o.v + best[2] <= 0)) { const z = on.reduce((a, o) => a + o.d, 0) / on.length; best = [0, 0, Math.max(z, 1e-6)]; } // endlessly far: it faces the one who looks
   return { i, slope: best as [number, number, number], n: facing(s, i, best), off, share: on.length / marks.length, far: D < usual * 1.5 };
 };

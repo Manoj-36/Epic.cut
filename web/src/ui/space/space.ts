@@ -128,23 +128,24 @@ export const addText = () => { addClip(newClip('text', { text: { ...DEFAULT_TEXT
 
 /** The same place to a fine point, a moment later: how far it is, from the pictures beside this one, then the small slips of the whole clip, from following a spot on it. */
 const finer = async (id: string, q: Target, m: Marked) => {
-  const o = here(); if (!o) return; const { f } = o, one = !m.marks.length, look = { shot: q.shot, i: q.i, ...q.look };
-  const ok = await later(id, f, look, async (put, same, rest) => {
-    let to = q; if (f.shots[q.shot].kind === 'moves' && !q.far) {
+  const o = here(); if (!o) return; const { f } = o, one = !m.marks.length, few = m.marks.length < 3, /* more marks know better how far it is than one look */ look = { shot: q.shot, i: q.i, ...q.look };
+  await later(id, f, look, async (put, same, rest) => {
+    let to = q; if (f.shots[q.shot].kind === 'moves' && !q.far && few) {
       const r = await ask({ type: 'spot', ...rest, ...(one ? {} : { known: { p: [...q.at], n: q.n, sure: 1 } }) }).catch(() => null); if (r?.type !== 'spot' || !same()) return;
       if (!one) to = settled(f, q, r.at); else if (r.at.sure >= 0.3) to = targetAt(f, look, r.at); const { at, turn, size, stand } = sheetFor(f, to, ''); if (to !== q) put((x) => ({ ...x, at, turn, size, stand }));
     }
-    // what is followed: the marked point nearest to the middle that lies on the surface, or the place itself
-    const g = grip(f, q, m.marks); const h = await ask({ type: 'hold', ...rest, ...(g ?? { at: [...to.at] }) }).catch(() => null); if (h?.type === 'held' && same()) put((x) => ({ ...x, hold: h.hold }));
-  }); void ok;
+    // what is followed: up to four marked points near the middle that lie on the surface, or the place itself
+    const g = grips(f, q, m.marks); const h = await hold(rest, g.length ? g : [{ ...q.look, at: [...to.at] }]); if (h && same()) put((x) => ({ ...x, hold: h }));
+  });
 };
-const grip = (f: SceneFile, q: Target, marks: readonly number[]) => {
-  const v = solvedOf(f.shots[q.shot]); let best: { u: number; v: number; at: number[] } | null = null, far = Infinity;
-  for (const k of marks) { if (q.off.has(k)) continue; const { p, err, n } = v.points[k], at = p.slice(0, 3).map((x) => x / Math.max(p[3], 1e-6)), z = seenAt(v, q.i, at); if (!z || Math.abs(z[0]) > 0.5 || Math.abs(z[1]) > 0.5) continue; const d = Math.hypot(z[0] - q.look.u, z[1] - q.look.v) + 0.05 * err + 0.5 / n; if (d < far) { far = d; best = { u: z[0], v: z[1], at }; } } return best;
-};
+interface Spot { u: number; v: number; at: number[]; from?: number; to?: number }
+type Rest = { from: ReturnType<typeof footage>; file: SceneFile; shot: number; i: number; u: number; v: number; side: number };
+const hold = async ({ from, file, shot, i, side }: Rest, spots: Spot[]) => { const r = await ask({ type: 'hold', from, file, shot, i, side, spots }).catch(() => null); return r?.type === 'held' ? r.hold : null; };
+const placed = (p: number[]) => p.slice(0, 3).map((x) => x / Math.max(p[3], 1e-6));
+const grips = (f: SceneFile, q: Target, marks: readonly number[]): Spot[] => { const v = solvedOf(f.shots[q.shot]); return marks.flatMap((k) => { if (q.off.has(k)) return []; const { p, err, n, from, to } = v.points[k], at = placed(p), z = seenAt(v, q.i, at); return z && Math.abs(z[0]) < 0.5 && Math.abs(z[1]) < 0.5 ? [{ d: Math.hypot(z[0] - q.look.u, z[1] - q.look.v) + 0.05 * err + 0.5 / n, u: z[0], v: z[1], at, from, to }] : []; }).sort((a, b) => a.d - b.d).slice(0, 4).map(({ d: _, ...o }) => o); };
 let turn = 0, last = 0;
 /** Asks the worker about a thing after it was put down. Its answers are taken only while nothing else was wished for and the thing lies where it lay. */
-const later = async (id: string, f: SceneFile, l: Look, job: (put: (fn: (s: Space) => Space) => void, same: () => boolean, rest: { from: ReturnType<typeof footage>; file: SceneFile; shot: number; i: number; u: number; v: number; side: number }) => Promise<void>) => {
+const later = async (id: string, f: SceneFile, l: Look, job: (put: (fn: (s: Space) => Space) => void, same: () => boolean, rest: Rest) => Promise<void>) => {
   const p = get().project, foot = footNow(p), a = foot && assetOf(p, foot), of = () => findClip(get().project, id)?.clip.space?.at.join(); if (!foot || !a || !f.shots[l.shot].whole.length) return;
   await new Promise((r) => setTimeout(r, 60)); let was = of(); const mine = (last = ++turn), same = () => !!was && mine === last && was === of(); while (wait && same()) await new Promise((r) => setTimeout(r, 80)); if (!same()) return; // only the last wish counts
   const put = (fn: (s: Space) => Space) => { const at = was, key = findClip(get().project, id)?.clip.space?.on, hit = (d: Clip) => !!d.space && d.space.at.join() === at && (d.id === id || (!!key && d.space.on === key)); quietly((q) => ({ ...q, tracks: q.tracks.map((k) => (k.clips.some(hit) ? { ...k, clips: k.clips.map((d) => (hit(d) ? { ...d, space: fn(d.space!) } : d)) } : k)) })); was = of(); };
@@ -156,13 +157,13 @@ export const exact = (id: string, l: Look, on: StandOn) => { const p = get().pro
     const r = await ask({ type: 'spot', ...rest }).catch(() => null); if (r?.type !== 'spot' || !same()) return;
     if (r.at.sure >= 0.3) { u = r.at; const c = findClip(get().project, id)!.clip, next = standing(f, l, u, on, foot.scene!, undefined, half(c)); put((s) => ({ ...s, at: next.at, turn: next.turn, size: next.size, foot: next.foot })); }
   }
-  const h = await ask({ type: 'hold', ...rest, at: [...u.p] }).catch(() => null); if (h?.type === 'held' && same()) put((s) => ({ ...s, hold: h.hold }));
+  const h = await hold(rest, [{ u: l.u, v: l.v, at: [...u.p] }]); if (h && same()) put((s) => ({ ...s, hold: h }));
 }); };
-/** After a thing was moved along its surface by hand: the small slips at its new place, from the point of the scan next to it. */
+/** After a thing was moved along its surface by hand: the small slips at its new place, from the points of the scan next to it. */
 export const holdAgain = (id: string) => {
   const p = get().project, foot = footNow(p), f = sceneFor(foot), c = findClip(p, id)?.clip; if (!foot || !f || !c?.space || c.space.hold) return; const got = dotsAt(p, f, foot, player.time), v = solvedOf(f.shots[c.space.shot]), z = got && got.shot === c.space.shot && seenAt(v, got.i, c.space.at); if (!got || !z || Math.abs(z[0]) > 0.5 || Math.abs(z[1]) > 0.5) return;
-  let best: { u: number; v: number; at: number[] } | null = null, far = 0.09; for (const { k } of got.dots) { const { p: q } = v.points[k], at = q.slice(0, 3).map((x) => x / Math.max(q[3], 1e-6)), y = seenAt(v, got.i, at); if (!y) continue; const d = Math.hypot(y[0] - z[0], y[1] - z[1]); if (d < far) { far = d; best = { u: y[0], v: y[1], at }; } }
-  const g = best ?? { u: z[0], v: z[1], at: [...c.space.at] }; void later(id, f, { shot: got.shot, i: got.i, u: g.u, v: g.v }, async (put, same, rest) => { const h = await ask({ type: 'hold', ...rest, at: g.at }).catch(() => null); if (h?.type === 'held' && same()) put((x) => ({ ...x, hold: h.hold })); });
+  const near = got.dots.flatMap(({ k }) => { const { p: q, from, to } = v.points[k], at = placed(q), y = seenAt(v, got.i, at), d = y ? Math.hypot(y[0] - z[0], y[1] - z[1]) : 1; return y && d < 0.12 ? [{ d, u: y[0], v: y[1], at, from, to }] : []; }).sort((a, b) => a.d - b.d).slice(0, 4).map(({ d: _, ...o }) => o), all: Spot[] = near.length ? near : [{ u: z[0], v: z[1], at: [...c.space.at] }];
+  void later(id, f, { shot: got.shot, i: got.i, u: z[0], v: z[1] }, async (put, same, rest) => { const h = await hold(rest, all); if (h && same()) put((x) => ({ ...x, hold: h })); });
 };
 /** Puts a thing on another spot, or on the same one in another way. */
 export const putAt = (id: string, x: number, y: number, on?: StandOn) => {
