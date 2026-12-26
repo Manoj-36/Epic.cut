@@ -1,0 +1,11 @@
+    Safari did not start: fetch failed
+pass 99-phone/what (iphone-1-se-a, 14.7s)
+     {"phone":{"w":375,"h":547,"dpr":2,"ua":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1","hc":4,"mem":0,"touch":true,"cpu":1,"cores":0,"phone":true},"boot ms":4863,"can":{"VideoDecoder":true,"VideoEncoder":true,"AudioDecoder":false,"AudioEncoder":false,"ImageDecoder":false,"OffscreenCanvas":true,"showSaveFilePicker":false,"SharedArrayBuffer":false,"Translator":false,"secure":true,"webgpu":false,"h264 in":true,"h264 out":true,"hevc in":true,"hevc out":true,"vp9 in":true,"vp9 out":true,"av1 in":false,"av1 out":false,"writable":false,"quotaMB":1049}}
+pass 99-phone/walk (iphone-1-se-a, 126.4s)
+     {"ms to the editor with two videos":4914,"ms until the preview shows after adding":3119,"canvases":[["view",365,206,730,411],["",735,154,1470,308],["tl-side",52,154,104,308]],"ms until 0.4 s has played":1012,"tools in the bar":["Split","Captions","Filters","Adjust","Format","Effects","Text","Audio","Transitions","Stickers","Overlay","Type to edit","3D space","Templates","Mute clips","Marker","Hide, lock","Edit clip","Project"],"Effects opens no sheet":["fx","editor",null],"Overlay opens no sheet":[null,"editor","Add on top\nAll\nVideos\nPhotos\n\nFrom your phone\n0:05\n0:06\nTap "],"Edit clip opens no sheet":[null,"editor",null]}
+FAIL 99-phone/closeAndOpen (iphone-1-se-a, 41.3s) waited too long for the sign that it is saved: [[],null,[]]
+pass 99-phone/points (iphone-1-se-a, 32.5s)
+     {"dark and light points of the zoomed picture, red kept, red not kept":[13229,179,92,19]}
+FAIL 99-phone/updated (iphone-1-se-a, 34.9s) waited too long for the sign that it is saved: [[],null,[]]
+
+3 passed, 2 failed, 0 skipped on iphone-1-se-a
