@@ -40,6 +40,7 @@ Measured on 24 and 25 December 2026 on clips nobody trained or tuned on. A word 
 | `kannada-300m-4`, 378 MB, now in `kannada.json` | **80.9 %** (95.0) | **76.4 %** (93.2) | **66.5 %** (88.5) | **76.0 %** (93.2) | **40.8 %** (74.3) |
 | `kannada-1b-1`, 905 MB, for strong computers | 85.0 % (96.8) | not measured | not measured | 81.3 % (95.8) | 27.5 % (62.4) |
 | `kannada-1b-2`, 908 MB, now in `kannada-large.json` | **84.4 %** (96.4) | **77.5 %** (94.1) | **68.4 %** (90.1) | **80.9 %** (95.6) | **36.2 %** (72.8) |
+| the same with every weight in 4 bits, 645 MB (pc.onnx 529 MB) | 84.0 % (96.3) | 76.8 % (94.1) | 65.2 % (88.3) | 81.1 % (95.5) | 34.9 % (71.8) |
 
 "Before" is the shared 300M model with letters of other scripts already folded into Kannada; as the app first ran it, without that, it had 77.9, 72.0 (noise) and 16.4 % (talk). The scores are right to about 2 to 3 points, the questions and the noise set to about 5. The second version heard 29 more hours, 40 % of them from 40 hours of the MILE corpus: 5 points more on its own kind of reading, 1 to 4 on the rest, nothing on FLEURS. So more reading alone does not lift the FLEURS score any more.
 
@@ -55,6 +56,8 @@ When spaces do not count, the third version has 88.8, 85.6, 74.5, 82.5 and 42.8 
 | `kannada-300m-4` | 80.7 % | 77.0 % | 67.3 % | 74.4 % | 41.3 % | 63.4 % | 55.2 % | 55.6 % |
 | `kannada-1b-1`, the large one before | not measured | not measured | not measured | not measured | not measured | not measured | 43.0 % | 25.6 % |
 | `kannada-1b-2`, the large one taught the same way (only its upper 14 layers, for memory) | 83.7 % | 77.6 % | 70.0 % | 79.3 % | 37.0 % | 57.1 % | 69.8 % | 64.4 % |
+
+Shrinking the large one: with every weight in 4 bits its model file is 529 MB instead of 792 MB; it runs as fast (288 s for his 59 s video on one thread, 286 before) in 1.6 GB of memory instead of 2.6 GB, and on his video gets 66.9 % of words and 62.2 % of English words. Feed-forward weights in 2 bits (433 MB) cost 5 points on read and 9 on everyday speech, so that one was dropped. Files: epic-cut-models/captions/kannada-large-2-small.
 
 The strict count above drops about a point on read speech only because those references write English words in Kannada letters. His video has no checked text: the text it is measured against was written once from listening and not changed afterwards, and words added to the list after the video came in were left out of the list for this measurement (with them: 56.4 % and 57.8 %). The first version had 19.8 % of its words and 7.8 % of its English words right by this rule. Kannada words of his video came out right less often than with the third version (59.8 % against 65.9 %), while on everyday talk they rose (47.8 % against 44.5 %); one 59 second clip says little alone. Of Kannada words, 1 to 2 % are turned into English by mistake.
 
