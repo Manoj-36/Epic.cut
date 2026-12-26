@@ -60,6 +60,14 @@ export default {
     t.check('the note is gone', await page.evaluate(async () => { const d = await new Promise((r) => { const q = indexedDB.open('epic-cut', 1); q.onsuccess = () => r(q.result); }); return new Promise((r) => { const q = d.transaction('blobs').objectStore('blobs').get('cut-held'); q.onsuccess = () => r(!q.result); }); })); t.check('no errors', !u.errors.length, u.errors.slice(0, 3));
   },
   /** The tool's files cannot be read at first, and later the finished outline is gone from the device. */
+  /** The part that reads and draws beside the main work cannot start: the main work then does it all, and nobody hears of it. */
+  async alone(t) {
+    if (!(await t.ev(async () => { const r = await fetch('models/cutout/512/constants.json'); return r.ok && (r.headers.get('content-type') ?? '').includes('json'); }))) skip('no cut-out files here');
+    if (process.env.EVERY_LOG) t.page.on('console', (m) => console.log('  page>', m.text().slice(0, 200))); t.front.block = /brush\.worker/; const [a] = await imp(t, 'track-thing.mp4'), p = project([a], W, H), c = put(p, a, { fit: 'cover', in: 1.9, span: 0.6 }); await load(t, p); await t.ev(() => epic.player.seek(0.3)); await panel(t, c.id); await looked(t, 'the suggestion');
+    if (await t.ev(() => !document.querySelector('.ct-views .btn').disabled)) await press(t, 'Clear all'); const [x, y, s] = paths.thing(2.2), at = await spot(t, 0.5 + x, 0.5 + y + 0.004 * s); await t.ui.tap(at.x, at.y); await looked(t, 'the outline');
+    await press(t, 'Track object'); await sleep(300); await until(t, () => !document.querySelector('.tk-job, .wk, .wk-chip'), 160000, 'the cut-out'); await sleep(800); t.check('the clip has its outline', await t.ev(() => !!epic.get().project.tracks[0].clips[0].matte), await t.ev(() => T.toasts())); t.check('it was tried first', t.front.log.some((u) => /brush/.test(u)), t.front.log.filter((u) => /worker/.test(u)).slice(-6));
+    const bad = t.errors.filter((e) => !/brush|Failed to load/.test(e)); t.check('nothing else goes wrong', !bad.length, bad.slice(0, 3));
+  },
   async troubles(t) {
     if (!(await t.ev(async () => { const r = await fetch('models/cutout/512/constants.json'); return r.ok && (r.headers.get('content-type') ?? '').includes('json'); }))) skip('no cut-out files here');
     const list = '/models/cutout/manifest.json'; t.front.fake[list] = 'https://nothing.here/x.json is not a list';
