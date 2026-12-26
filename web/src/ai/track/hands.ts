@@ -127,8 +127,8 @@ export class HandShot {
   }
   /** One line for each hand. With one person in the picture these are a left and a right one, however often they leave. */
   done(): HandLine[] {
-    // Hands alone in the picture can make the body model see somebody who is not there. Where most hands are nowhere near its wrists, it is not listened to.
-    if (this.off > 8 && this.off > this.fits && this.fits + this.off > this.n * 0.2) this.wrists = []; else for (const p of this.pieces.values()) p.right += p.body;
+    // Hands alone in the picture can make the body model see somebody who is not there. Where a third of the hands are nowhere near its wrists, it is not listened to: some always lie near one by chance.
+    if (this.off > 3 && this.off * 2 > this.fits && this.fits + this.off > this.n * 0.2) this.wrists = []; else for (const p of this.pieces.values()) p.right += p.body;
     const all = [...this.pieces.values()].filter((p) => p.at.size > 2 || this.n < 4).sort((a, b) => b.at.size - a.at.size), busy = new Map<number, number>(); for (const p of all) for (const i of p.at.keys()) busy.set(i, (busy.get(i) ?? 0) + 1);
     let crowd = 0; for (const n of busy.values()) if (n > 2) crowd++;
     const crowded = crowd > busy.size * 0.05, clash = (a: Piece, b: Piece) => { let n = 0; for (const i of a.at.keys()) if (b.at.has(i)) n++; return n > 2; }, sideOf = (p: Piece): Side => (p.right > 0 ? 'right' : 'left'), lines: { side: Side; list: Piece[] }[] = [];
