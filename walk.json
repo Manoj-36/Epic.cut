@@ -1,0 +1,573 @@
+[
+ {
+  "id": "99-phone/follow",
+  "device": "iphone-3-16-b",
+  "checks": [
+   {
+    "name": "the glasses stay on the eyes",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms to find the face, files included": 2545,
+   "ms for 5 s of video": 10614,
+   "distance from the eyes, of 512 (typical, worst)": [
+    10.3,
+    12.1
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 47.709
+ },
+ {
+  "id": "99-phone/cutout",
+  "device": "iphone-3-16-b",
+  "checks": [
+   {
+    "name": "the first outline works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap sets a point",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "the outline of the tap works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the Track object button is on the screen",
+    "ok": true,
+    "detail": [
+     157.6328125,
+     609,
+     true
+    ]
+   },
+   {
+    "name": "the progress box says what is happening",
+    "ok": false,
+    "detail": ""
+   },
+   {
+    "name": "the clip has an outline",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the car is still there, nearly all of it",
+    "ok": false,
+    "detail": [
+     [
+      0.1,
+      0
+     ],
+     [
+      0.3,
+      0.92
+     ],
+     [
+      0.6,
+      0.89
+     ]
+    ]
+   },
+   {
+    "name": "the ground is gone",
+    "ok": true,
+    "detail": [
+     [
+      0.1,
+      0,
+      57600
+     ],
+     [
+      0.3,
+      183,
+      57300
+     ],
+     [
+      0.6,
+      166,
+      57321
+     ]
+    ]
+   },
+   {
+    "name": "Done puts it on its own layer",
+    "ok": true,
+    "detail": [
+     false,
+     true
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms to the first suggestion, files included": 751,
+   "ms for one tap": 2804,
+   "where the tap went, what is kept": {
+    "red": 13,
+    "dot": [
+     199,
+     326
+    ],
+    "stage": [
+     0,
+     52,
+     393,
+     371
+    ],
+    "says": "\n1\n"
+   },
+   "the workers said": [],
+   "ms for the whole clip here, not a phone's speed": 411,
+   "red points of the car, green points of the ground": [
+    [
+     0.1,
+     0,
+     57600
+    ],
+    [
+     0.3,
+     183,
+     57300
+    ],
+    [
+     0.6,
+     166,
+     57321
+    ]
+   ],
+   "red points before": [
+    231,
+    198,
+    186
+   ],
+   "the same once more, and beside it: time, red": [
+    [
+     0.02,
+     0
+    ],
+    [
+     0.06,
+     0
+    ],
+    [
+     0.1,
+     0
+    ],
+    [
+     0.14,
+     0
+    ],
+    [
+     0.18,
+     172
+    ],
+    [
+     0.22,
+     154
+    ],
+    [
+     0.26,
+     199
+    ],
+    [
+     0.3,
+     183
+    ],
+    [
+     0.34,
+     175
+    ],
+    [
+     0.38,
+     180
+    ],
+    [
+     0.52,
+     167
+    ],
+    [
+     0.56,
+     161
+    ],
+    [
+     0.6,
+     166
+    ],
+    [
+     0.64,
+     167
+    ],
+    [
+     0.68,
+     170
+    ]
+   ]
+  },
+  "state": "FAIL",
+  "console": [],
+  "seconds": 75.065
+ },
+ {
+  "id": "99-phone/cutoutLong",
+  "device": "iphone-3-16-b",
+  "checks": [
+   {
+    "name": "the first outline works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap sets a point",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "the outline of the tap works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the Track object button is on the screen",
+    "ok": true,
+    "detail": [
+     157.6328125,
+     609,
+     true
+    ]
+   },
+   {
+    "name": "the progress box says what is happening",
+    "ok": true,
+    "detail": "\nCutting out 2%\nYou can go on editing.\nMinimize\n"
+   },
+   {
+    "name": "the clip has an outline",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the car is still there, nearly all of it",
+    "ok": true,
+    "detail": [
+     [
+      0.5,
+      0.89
+     ],
+     [
+      1.5,
+      0.9
+     ],
+     [
+      3,
+      0.89
+     ],
+     [
+      7,
+      0.95
+     ],
+     [
+      8.5,
+      0.89
+     ],
+     [
+      9.5,
+      0.93
+     ],
+     [
+      11,
+      0.9
+     ],
+     [
+      12.5,
+      0.88
+     ],
+     [
+      13.5,
+      0.9
+     ]
+    ]
+   },
+   {
+    "name": "the ground is gone",
+    "ok": true,
+    "detail": [
+     [
+      0.5,
+      418,
+      56975
+     ],
+     [
+      1.5,
+      322,
+      57031
+     ],
+     [
+      3,
+      217,
+      57263
+     ],
+     [
+      7,
+      212,
+      57265
+     ],
+     [
+      8.5,
+      338,
+      57086
+     ],
+     [
+      9.5,
+      414,
+      56983
+     ],
+     [
+      11,
+      443,
+      56934
+     ],
+     [
+      12.5,
+      164,
+      57344
+     ],
+     [
+      13.5,
+      345,
+      57057
+     ]
+    ]
+   },
+   {
+    "name": "nothing else is kept while the car is away",
+    "ok": true,
+    "detail": [
+     [
+      4.5,
+      0,
+      57600
+     ],
+     [
+      5.5,
+      0,
+      57600
+     ]
+    ]
+   },
+   {
+    "name": "Done puts it on its own layer",
+    "ok": true,
+    "detail": [
+     false,
+     true
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms to the first suggestion, files included": 33,
+   "ms for one tap": 5866,
+   "where the tap went, what is kept": {
+    "red": 14,
+    "dot": [
+     199,
+     326
+    ],
+    "stage": [
+     0,
+     52,
+     393,
+     371
+    ],
+    "says": "\n1\n"
+   },
+   "the workers said": [],
+   "ms for the whole clip here, not a phone's speed": 275484,
+   "red points of the car, green points of the ground": [
+    [
+     0.5,
+     418,
+     56975
+    ],
+    [
+     1.5,
+     322,
+     57031
+    ],
+    [
+     3,
+     217,
+     57263
+    ],
+    [
+     7,
+     212,
+     57265
+    ],
+    [
+     8.5,
+     338,
+     57086
+    ],
+    [
+     9.5,
+     414,
+     56983
+    ],
+    [
+     11,
+     443,
+     56934
+    ],
+    [
+     12.5,
+     164,
+     57344
+    ],
+    [
+     13.5,
+     345,
+     57057
+    ]
+   ],
+   "red points before": [
+    468,
+    356,
+    245,
+    224,
+    379,
+    445,
+    494,
+    187,
+    383
+   ],
+   "while the car is away": [
+    [
+     4.5,
+     0,
+     57600
+    ],
+    [
+     5.5,
+     0,
+     57600
+    ]
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 339.755
+ },
+ {
+  "id": "99-phone/captions",
+  "device": "iphone-3-16-b",
+  "checks": [
+   {
+    "name": "it wrote what was said",
+    "ok": true,
+    "detail": "Today we are going to visit the palace in the middle of the city, after a lunch we will walk to the market."
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms for English, 79 MB of files included": 9534,
+   "heard": "Today we are going to visit the palace in the middle of the city, after a lunch we will walk to the market."
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 37.242
+ },
+ {
+  "id": "99-phone/exportTime",
+  "device": "iphone-3-16-b",
+  "checks": [
+   {
+    "name": "every picture of the file is the one of its moment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "pictures, farthest off": [
+    75,
+    "0.025"
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 10.375
+ },
+ {
+  "id": "99-phone/exportIt",
+  "device": "iphone-3-16-b",
+  "checks": [
+   {
+    "name": "H.264 where the phone can write it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a whole video with sound comes out",
+    "ok": true,
+    "detail": [
+     [
+      "h264",
+      "60"
+     ],
+     [
+      "aac",
+      "94"
+     ]
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "told about the format": {
+    "codec": "avc",
+    "toasts": []
+   },
+   "ms for 2 s": 3115,
+   "kind of picture": "h264"
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 10.526
+ }
+]
