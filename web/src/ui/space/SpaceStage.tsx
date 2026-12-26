@@ -43,7 +43,7 @@ export const SpaceStage = () => {
     /** The points that show at a moment, and which shot and picture they are of. */
     const look = (t: number, F: ReturnType<typeof frame>) => {
       const p = get().project, foot = footNow(p, t), file = sceneFor(foot), s = spaceState(); if (!foot || !file || s.job) return null;
-      const all = dotsAt(p, file, foot, t, new Set(s.marks)); if (!all) return { p, foot, file, shot: -1, i: 0, dots: [] as Dot[], keep: NOBODY }; const keep = all.shot === s.shot ? new Set(s.marks) : NOBODY, dots = thin(all.dots, F.w, F.h, F.w < 340 ? 15 : 17, was, keep); was = new Set(dots.map((d) => d.k)); return { p, foot, file, shot: all.shot, i: all.i, dots, keep };
+      const all = dotsAt(p, file, foot, t, new Set(s.marks)); if (!all) return { p, foot, file, shot: -1, i: 0, dots: [] as Dot[], every: [] as Dot[], keep: NOBODY }; const keep = all.shot === s.shot ? new Set(s.marks) : NOBODY, dots = thin(all.dots, F.w, F.h, F.w < 340 ? 15 : 17, was, keep); was = new Set(dots.map((d) => d.k)); return { p, foot, file, shot: all.shot, i: all.i, dots, every: all.dots, keep };
     };
     const draw = () => {
       raf = 0; if (stale) { f = frame(); stale = false; } const live = player.playing, t = live ? player.now() : player.time, c = chosen(), s = spaceState(), o = live && c ? null : look(t, f); if (live) raf = requestAnimationFrame(draw);
@@ -112,7 +112,7 @@ export const SpaceStage = () => {
       if (!on.delete(q.pointerId)) return; q.stopPropagation(); if (two) { if (!on.size) { two = null; busy = false; settle(); wake(); } return; } const o = g; g = null; if (busy) { busy = false; settle(); if (o?.how === 'move') holdAgain(o.id); } wake();
       if (o?.how === 'move' && !o.far && o.hit && q.type !== 'pointercancel') { select(o.hit); return; } // a tap goes on to what lies on it
       if (!o || q.type === 'pointercancel' || (o.how !== 'tap' && o.how !== 'loop')) return; const s = look(player.time, f); if (!s || s.shot < 0) return;
-      if (o.how === 'loop') { const ks = inLoop(s.dots, o.way.map(canvas)); if (ks.length) { tick(); markPoints(s.shot, s.i, ks, o.add); } return; }
+      if (o.how === 'loop') { const ks = inLoop(s.every, o.way.map(canvas)); /* also those that only had no room on a small screen */ if (ks.length) { tick(); markPoints(s.shot, s.i, ks, o.add); } return; }
       const [a, b] = canvas([o.x, o.y]); if (a < 0 || b < 0 || a > 1 || b > 1) return; tick(); if (o.hit) { select(o.hit); return; } if (o.id) { select(null); return; } let best: Dot | null = null, far = q.pointerType === 'mouse' ? 13 : 24; for (const d of s.dots) { const y = Math.hypot((d.x - a) * f.w, (d.y - b) * f.h); if (y < far) { far = y; best = d; } }
       if (best) tapPoint(s.shot, s.i, best.k); else { const l = lookAt(s.p, s.file, s.foot, player.time, a, b); if (l) tapPlace(l); }
     };

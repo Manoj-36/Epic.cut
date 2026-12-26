@@ -24,12 +24,12 @@ export const dotsAt = (p: Project, f: SceneFile, foot: Clip, t: number, keep?: R
   }
   return { shot, i, dots };
 };
-/** So few that a finger can take one: no two nearer than `gap` points of the page. Those shown before stay as long as they can, so nothing flickers while it plays. */
+/** So few that a finger can take one: no two nearer than `gap` points of the page. Marked ones may lie closer together. Those shown before stay as long as they can, so nothing flickers while it plays. */
 export const thin = (dots: Dot[], w: number, h: number, gap: number, was?: ReadonlySet<number>, keep?: ReadonlySet<number>): Dot[] => {
   const cell = gap, W = Math.ceil(w / cell) + 1, grid = new Map<number, Dot[]>(), out: Dot[] = [], rank = (d: Dot) => (keep?.has(d.k) ? 3 : was?.has(d.k) ? 1.5 : 0) + d.sure;
   for (const d of [...dots].sort((a, b) => rank(b) - rank(a))) {
-    const X = d.x * w, Y = d.y * h, cx = Math.floor(X / cell), cy = Math.floor(Y / cell), g = was?.has(d.k) ? gap * 0.7 : gap; let near = false;
-    if (!keep?.has(d.k)) for (let j = -1; j < 2 && !near; j++) for (let i = -1; i < 2 && !near; i++) for (const o of grid.get((cy + j) * W + cx + i) ?? []) if (Math.hypot(o.x * w - X, o.y * h - Y) < g) { near = true; break; }
+    const X = d.x * w, Y = d.y * h, cx = Math.floor(X / cell), cy = Math.floor(Y / cell), g = keep?.has(d.k) ? gap * 0.5 : was?.has(d.k) ? gap * 0.7 : gap; let near = false;
+    for (let j = -1; j < 2 && !near; j++) for (let i = -1; i < 2 && !near; i++) for (const o of grid.get((cy + j) * W + cx + i) ?? []) if (Math.hypot(o.x * w - X, o.y * h - Y) < g) { near = true; break; }
     if (near) continue; out.push(d); const o = cy * W + cx, l = grid.get(o); if (l) l.push(d); else grid.set(o, [d]);
   }
   return out;
