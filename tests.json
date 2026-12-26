@@ -1,0 +1,1248 @@
+[
+ {
+  "id": "90-robust/memory",
+  "device": "high",
+  "checks": [
+   {
+    "name": "memory levels off",
+    "ok": true,
+    "detail": [
+     {
+      "round": 1,
+      "pageMB": 16.5,
+      "workerMB": 17.4,
+      "decoders": 0,
+      "pictures": 0
+     },
+     {
+      "round": 9,
+      "pageMB": 17.3,
+      "workerMB": 18.8,
+      "decoders": 0,
+      "pictures": 0
+     }
+    ]
+   },
+   {
+    "name": "no decoders left open",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "no pictures left open",
+    "ok": true,
+    "detail": 0
+   }
+  ],
+  "measures": {
+   "rounds": [
+    {
+     "round": 1,
+     "pageMB": 16.5,
+     "workerMB": 17.4,
+     "decoders": 0,
+     "pictures": 0
+    },
+    {
+     "round": 5,
+     "pageMB": 17.2,
+     "workerMB": 18.1,
+     "decoders": 0,
+     "pictures": 0
+    },
+    {
+     "round": 9,
+     "pageMB": 17.3,
+     "workerMB": 18.8,
+     "decoders": 0,
+     "pictures": 0
+    }
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 12.839
+ },
+ {
+  "id": "90-robust/offline",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "the dev server has no service worker: give --url of the built app",
+  "tier": null,
+  "console": [],
+  "seconds": 1.343
+ },
+ {
+  "id": "90-robust/graphicsLost",
+  "device": "high",
+  "checks": [
+   {
+    "name": "context came back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "draws the same picture again",
+    "ok": true,
+    "detail": {
+     "before": [
+      31.406944444444594,
+      61.23641657518121
+     ],
+     "after": [
+      31.406944444444594,
+      61.23641657518121
+     ]
+    }
+   },
+   {
+    "name": "no WebGL errors after it",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no trouble in the console",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.357
+ },
+ {
+  "id": "90-robust/startup",
+  "device": "high",
+  "checks": [
+   {
+    "name": "no page freeze over 400 ms while starting",
+    "ok": true,
+    "detail": [
+     {
+      "at": 622,
+      "ms": 69
+     },
+     {
+      "at": 1157,
+      "ms": 65
+     }
+    ]
+   }
+  ],
+  "measures": {
+   "bootMs": 1158,
+   "longTasks": [
+    {
+     "at": 622,
+     "ms": 69
+    },
+    {
+     "at": 1157,
+     "ms": 65
+    }
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.858
+ },
+ {
+  "id": "90-robust/pageStaysFreeOnImport",
+  "device": "high",
+  "checks": [
+   {
+    "name": "no page freeze over 100 ms while importing",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "longTasks": []
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 27.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.622
+ },
+ {
+  "id": "90-robust/thumbnails",
+  "device": "high",
+  "checks": [
+   {
+    "name": "hd.mp4: all 20 arrive within 8 s",
+    "ok": true,
+    "detail": 20
+   },
+   {
+    "name": "hd.mp4: right shape",
+    "ok": true,
+    "detail": [
+     0,
+     171,
+     96,
+     25
+    ]
+   },
+   {
+    "name": "code.mp4: all 20 arrive within 8 s",
+    "ok": true,
+    "detail": 20
+   },
+   {
+    "name": "code.mp4: right shape",
+    "ok": true,
+    "detail": [
+     0,
+     114,
+     64,
+     4
+    ]
+   },
+   {
+    "name": "longgop.mp4: all 20 arrive within 8 s",
+    "ok": true,
+    "detail": 20
+   },
+   {
+    "name": "longgop.mp4: right shape",
+    "ok": true,
+    "detail": [
+     0,
+     114,
+     64,
+     16
+    ]
+   }
+  ],
+  "measures": {
+   "hd.mp4": {
+    "firstMs": 25,
+    "lastMs": 473,
+    "arrived": 20
+   },
+   "code.mp4": {
+    "firstMs": 4,
+    "lastMs": 78,
+    "arrived": 20
+   },
+   "longgop.mp4": {
+    "firstMs": 16,
+    "lastMs": 748,
+    "arrived": 20
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 27.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.693
+ },
+ {
+  "id": "94-panels/onceOnly",
+  "device": "high",
+  "checks": [
+   {
+    "name": "both sides were there to compare",
+    "ok": true,
+    "detail": 43
+   },
+   {
+    "name": "nothing is offered on both sides",
+    "ok": true,
+    "detail": {
+     "n": 0,
+     "some": []
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 27.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 24.866
+ },
+ {
+  "id": "94-panels/chooseAndChange",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the library is on the left, with two whole rows in sight",
+    "ok": true,
+    "detail": {
+     "tiles": 40,
+     "shown": 8
+    }
+   },
+   {
+    "name": "and not on the right",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap on the left changes the layer, its settings are on the right",
+    "ok": true,
+    "detail": {
+     "name": "Tilt shift",
+     "id": "tiltshift",
+     "strength": true
+    }
+   },
+   {
+    "name": "asked for on a clip, it goes onto that clip",
+    "ok": true,
+    "detail": {
+     "on": true,
+     "layers": 1,
+     "sel": [
+      "cmy4h6iwemx1vt"
+     ]
+    }
+   },
+   {
+    "name": "and off again",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a ready style goes onto the chosen text, words kept, nothing added",
+    "ok": true,
+    "detail": {
+     "n": 7,
+     "m": 7
+    }
+   },
+   {
+    "name": "one step back undoes it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 7.865
+ },
+ {
+  "id": "94-panels/trackHeads",
+  "device": "high",
+  "checks": [
+   {
+    "name": "every track has its signs in one line inside its row",
+    "ok": true,
+    "detail": [
+     {
+      "row": "tl-headrow row-text",
+      "out": 0,
+      "lines": 1,
+      "eye": 156
+     },
+     {
+      "row": "tl-headrow row-fx",
+      "out": 0,
+      "lines": 1,
+      "eye": 156
+     },
+     {
+      "row": "tl-headrow row-text",
+      "out": 0,
+      "lines": 1,
+      "eye": 156
+     },
+     {
+      "row": "tl-headrow row-main",
+      "out": 0,
+      "lines": 1,
+      "eye": 156
+     },
+     {
+      "row": "tl-headrow row-audio",
+      "out": 0,
+      "lines": 1,
+      "eye": 156
+     }
+    ]
+   },
+   {
+    "name": "and the locks stand below each other",
+    "ok": true,
+    "detail": [
+     156,
+     156,
+     156,
+     156,
+     156
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.146
+ },
+ {
+  "id": "95-screen/firstScreen",
+  "device": "high",
+  "checks": [
+   {
+    "name": "opens on the project list",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap on Start empty opens the editor",
+    "ok": true,
+    "detail": [
+     "All projects",
+     "Project",
+     "Undo",
+     "Redo",
+     "Edit",
+     "3D space",
+     "Export settings, 1080P",
+     "Export",
+     "Media",
+     "Audio",
+     "Text",
+     "Stickers",
+     "Effects",
+     "Transitions",
+     "Captions",
+     "Filters",
+     "Adjust",
+     "Templates",
+     "Add files",
+     "Try sample clips",
+     "Previous cut (Up)",
+     "Play",
+     "Next cut (Down)",
+     "Add a keyframe",
+     "Loop is off",
+     "9:16",
+     "Full-screen preview",
+     "9:16, Reels, Shorts",
+     "16:9, YouTube",
+     "1:1, Square",
+     "4:5, Feed",
+     "3:4, Portrait",
+     "4:3, Classic",
+     "21:9, Cinema",
+     "24",
+     "25",
+     "30",
+     "50",
+     "60",
+     "Colour",
+     "Blur",
+     "Two colours",
+     "Picture",
+     "Fold layers",
+     "Split",
+     "Delete left of the playhead (Q)",
+     "Delete right of the playhead (W)",
+     "Duplicate (Ctrl D)",
+     "Delete (Del)",
+     "More for this clip (right click)",
+     "Type an edit",
+     "Zoom out (minus key)",
+     "Zoom in (equals key)",
+     "Fit the whole project (Shift Z)",
+     "How the timeline works",
+     "Mute main video track",
+     "Hide main video track",
+     "Lock main video track"
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.222
+ },
+ {
+  "id": "95-screen/everythingHasAName",
+  "device": "high",
+  "checks": [
+   {
+    "name": "every control on the first editor screen has a name",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 1.734
+ },
+ {
+  "id": "95-screen/touchTargets",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "touch screens only",
+  "tier": null,
+  "console": [],
+  "seconds": 1.216
+ },
+ {
+  "id": "95-screen/playButton",
+  "device": "high",
+  "checks": [
+   {
+    "name": "plays",
+    "ok": true,
+    "detail": {
+     "view": "editor",
+     "sel": [],
+     "sheet": null,
+     "panel": "media",
+     "playing": true,
+     "now": 0.8406666666666666,
+     "zoom": 60,
+     "past": 0,
+     "clips": [
+      [
+       "main",
+       3
+      ]
+     ],
+     "main": [
+      [
+       "cmy4h6vc41gkiv3",
+       0,
+       2
+      ],
+      [
+       "cmy4h6vc51hzkcr",
+       2,
+       2
+      ],
+      [
+       "cmy4h6vc51i6exy",
+       4,
+       2
+      ]
+     ]
+    }
+   },
+   {
+    "name": "stops",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "stays put",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28,
+   "decode": 462
+  },
+  "console": [],
+  "seconds": 3.319
+ },
+ {
+  "id": "95-screen/undoRedoButtons",
+  "device": "high",
+  "checks": [
+   {
+    "name": "undo",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "redo",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.133
+ },
+ {
+  "id": "95-screen/splitButton",
+  "device": "high",
+  "checks": [
+   {
+    "name": "cuts at the playhead",
+    "ok": true,
+    "detail": [
+     [
+      "cmy4h6zkj1qvwpl",
+      0,
+      1
+     ],
+     [
+      "cmy4h706e39th1",
+      1,
+      1
+     ],
+     [
+      "cmy4h6zkj1rapun",
+      2,
+      2
+     ],
+     [
+      "cmy4h6zkj1s0df3",
+      4,
+      2
+     ]
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 27.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.106
+ },
+ {
+  "id": "95-screen/deleteButton",
+  "device": "high",
+  "checks": [
+   {
+    "name": "removes the clip and closes the gap",
+    "ok": true,
+    "detail": [
+     [
+      "cmy4h71791vpf1e",
+      0,
+      2
+     ],
+     [
+      "cmy4h71791xvcjq",
+      2,
+      2
+     ]
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 27.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.022
+ },
+ {
+  "id": "95-screen/tapSelects",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.14
+ },
+ {
+  "id": "95-screen/nothingSelectedTools",
+  "device": "high",
+  "checks": [
+   {
+    "name": "offers Media",
+    "ok": true,
+    "detail": "All projects, Project, Undo, Redo, Edit, 3D space, Export settings, 1080P, Export, Media, Audio, Text, Stickers, Effects, Transitions, Captions, Filters, Adjust, Templates, Add files, Samples, Add code.mp4 to the timeline, Add code.mp4 on top of the video, Previous cut (Up), Play, Next cut (Down), Add a keyframe, Loop is off, 9:16, Full-screen preview, 9:16, Reels, Shorts, 16:9, YouTube, 1:1, Square, 4:5, Feed, 3:4, Portrait, 4:3, Classic, 21:9, Cinema, 24, 25, 30, 50, 60, Colour, Blur, Two colours, Picture, Fold layers, Split, Delete left of the playhead (Q), Delete right of the playhead (W), Duplicate (Ctrl D), Delete (Del), More for this clip (right click), Type an edit, Zoom out (minus key), Zoom in (equals key), Fit the whole project (Shift Z), How the timeline works, Mute main video track, Hide main video track, Lock main video track, Add clips"
+   },
+   {
+    "name": "offers Audio",
+    "ok": true,
+    "detail": "All projects, Project, Undo, Redo, Edit, 3D space, Export settings, 1080P, Export, Media, Audio, Text, Stickers, Effects, Transitions, Captions, Filters, Adjust, Templates, Add files, Samples, Add code.mp4 to the timeline, Add code.mp4 on top of the video, Previous cut (Up), Play, Next cut (Down), Add a keyframe, Loop is off, 9:16, Full-screen preview, 9:16, Reels, Shorts, 16:9, YouTube, 1:1, Square, 4:5, Feed, 3:4, Portrait, 4:3, Classic, 21:9, Cinema, 24, 25, 30, 50, 60, Colour, Blur, Two colours, Picture, Fold layers, Split, Delete left of the playhead (Q), Delete right of the playhead (W), Duplicate (Ctrl D), Delete (Del), More for this clip (right click), Type an edit, Zoom out (minus key), Zoom in (equals key), Fit the whole project (Shift Z), How the timeline works, Mute main video track, Hide main video track, Lock main video track, Add clips"
+   },
+   {
+    "name": "offers Text",
+    "ok": true,
+    "detail": "All projects, Project, Undo, Redo, Edit, 3D space, Export settings, 1080P, Export, Media, Audio, Text, Stickers, Effects, Transitions, Captions, Filters, Adjust, Templates, Add files, Samples, Add code.mp4 to the timeline, Add code.mp4 on top of the video, Previous cut (Up), Play, Next cut (Down), Add a keyframe, Loop is off, 9:16, Full-screen preview, 9:16, Reels, Shorts, 16:9, YouTube, 1:1, Square, 4:5, Feed, 3:4, Portrait, 4:3, Classic, 21:9, Cinema, 24, 25, 30, 50, 60, Colour, Blur, Two colours, Picture, Fold layers, Split, Delete left of the playhead (Q), Delete right of the playhead (W), Duplicate (Ctrl D), Delete (Del), More for this clip (right click), Type an edit, Zoom out (minus key), Zoom in (equals key), Fit the whole project (Shift Z), How the timeline works, Mute main video track, Hide main video track, Lock main video track, Add clips"
+   },
+   {
+    "name": "offers Stickers",
+    "ok": true,
+    "detail": "All projects, Project, Undo, Redo, Edit, 3D space, Export settings, 1080P, Export, Media, Audio, Text, Stickers, Effects, Transitions, Captions, Filters, Adjust, Templates, Add files, Samples, Add code.mp4 to the timeline, Add code.mp4 on top of the video, Previous cut (Up), Play, Next cut (Down), Add a keyframe, Loop is off, 9:16, Full-screen preview, 9:16, Reels, Shorts, 16:9, YouTube, 1:1, Square, 4:5, Feed, 3:4, Portrait, 4:3, Classic, 21:9, Cinema, 24, 25, 30, 50, 60, Colour, Blur, Two colours, Picture, Fold layers, Split, Delete left of the playhead (Q), Delete right of the playhead (W), Duplicate (Ctrl D), Delete (Del), More for this clip (right click), Type an edit, Zoom out (minus key), Zoom in (equals key), Fit the whole project (Shift Z), How the timeline works, Mute main video track, Hide main video track, Lock main video track, Add clips"
+   },
+   {
+    "name": "offers Effects",
+    "ok": true,
+    "detail": "All projects, Project, Undo, Redo, Edit, 3D space, Export settings, 1080P, Export, Media, Audio, Text, Stickers, Effects, Transitions, Captions, Filters, Adjust, Templates, Add files, Samples, Add code.mp4 to the timeline, Add code.mp4 on top of the video, Previous cut (Up), Play, Next cut (Down), Add a keyframe, Loop is off, 9:16, Full-screen preview, 9:16, Reels, Shorts, 16:9, YouTube, 1:1, Square, 4:5, Feed, 3:4, Portrait, 4:3, Classic, 21:9, Cinema, 24, 25, 30, 50, 60, Colour, Blur, Two colours, Picture, Fold layers, Split, Delete left of the playhead (Q), Delete right of the playhead (W), Duplicate (Ctrl D), Delete (Del), More for this clip (right click), Type an edit, Zoom out (minus key), Zoom in (equals key), Fit the whole project (Shift Z), How the timeline works, Mute main video track, Hide main video track, Lock main video track, Add clips"
+   },
+   {
+    "name": "offers Transitions",
+    "ok": true,
+    "detail": "All projects, Project, Undo, Redo, Edit, 3D space, Export settings, 1080P, Export, Media, Audio, Text, Stickers, Effects, Transitions, Captions, Filters, Adjust, Templates, Add files, Samples, Add code.mp4 to the timeline, Add code.mp4 on top of the video, Previous cut (Up), Play, Next cut (Down), Add a keyframe, Loop is off, 9:16, Full-screen preview, 9:16, Reels, Shorts, 16:9, YouTube, 1:1, Square, 4:5, Feed, 3:4, Portrait, 4:3, Classic, 21:9, Cinema, 24, 25, 30, 50, 60, Colour, Blur, Two colours, Picture, Fold layers, Split, Delete left of the playhead (Q), Delete right of the playhead (W), Duplicate (Ctrl D), Delete (Del), More for this clip (right click), Type an edit, Zoom out (minus key), Zoom in (equals key), Fit the whole project (Shift Z), How the timeline works, Mute main video track, Hide main video track, Lock main video track, Add clips"
+   },
+   {
+    "name": "offers Captions",
+    "ok": true,
+    "detail": "All projects, Project, Undo, Redo, Edit, 3D space, Export settings, 1080P, Export, Media, Audio, Text, Stickers, Effects, Transitions, Captions, Filters, Adjust, Templates, Add files, Samples, Add code.mp4 to the timeline, Add code.mp4 on top of the video, Previous cut (Up), Play, Next cut (Down), Add a keyframe, Loop is off, 9:16, Full-screen preview, 9:16, Reels, Shorts, 16:9, YouTube, 1:1, Square, 4:5, Feed, 3:4, Portrait, 4:3, Classic, 21:9, Cinema, 24, 25, 30, 50, 60, Colour, Blur, Two colours, Picture, Fold layers, Split, Delete left of the playhead (Q), Delete right of the playhead (W), Duplicate (Ctrl D), Delete (Del), More for this clip (right click), Type an edit, Zoom out (minus key), Zoom in (equals key), Fit the whole project (Shift Z), How the timeline works, Mute main video track, Hide main video track, Lock main video track, Add clips"
+   },
+   {
+    "name": "offers Filters",
+    "ok": true,
+    "detail": "All projects, Project, Undo, Redo, Edit, 3D space, Export settings, 1080P, Export, Media, Audio, Text, Stickers, Effects, Transitions, Captions, Filters, Adjust, Templates, Add files, Samples, Add code.mp4 to the timeline, Add code.mp4 on top of the video, Previous cut (Up), Play, Next cut (Down), Add a keyframe, Loop is off, 9:16, Full-screen preview, 9:16, Reels, Shorts, 16:9, YouTube, 1:1, Square, 4:5, Feed, 3:4, Portrait, 4:3, Classic, 21:9, Cinema, 24, 25, 30, 50, 60, Colour, Blur, Two colours, Picture, Fold layers, Split, Delete left of the playhead (Q), Delete right of the playhead (W), Duplicate (Ctrl D), Delete (Del), More for this clip (right click), Type an edit, Zoom out (minus key), Zoom in (equals key), Fit the whole project (Shift Z), How the timeline works, Mute main video track, Hide main video track, Lock main video track, Add clips"
+   },
+   {
+    "name": "offers Adjust",
+    "ok": true,
+    "detail": "All projects, Project, Undo, Redo, Edit, 3D space, Export settings, 1080P, Export, Media, Audio, Text, Stickers, Effects, Transitions, Captions, Filters, Adjust, Templates, Add files, Samples, Add code.mp4 to the timeline, Add code.mp4 on top of the video, Previous cut (Up), Play, Next cut (Down), Add a keyframe, Loop is off, 9:16, Full-screen preview, 9:16, Reels, Shorts, 16:9, YouTube, 1:1, Square, 4:5, Feed, 3:4, Portrait, 4:3, Classic, 21:9, Cinema, 24, 25, 30, 50, 60, Colour, Blur, Two colours, Picture, Fold layers, Split, Delete left of the playhead (Q), Delete right of the playhead (W), Duplicate (Ctrl D), Delete (Del), More for this clip (right click), Type an edit, Zoom out (minus key), Zoom in (equals key), Fit the whole project (Shift Z), How the timeline works, Mute main video track, Hide main video track, Lock main video track, Add clips"
+   },
+   {
+    "name": "offers Templates",
+    "ok": true,
+    "detail": "All projects, Project, Undo, Redo, Edit, 3D space, Export settings, 1080P, Export, Media, Audio, Text, Stickers, Effects, Transitions, Captions, Filters, Adjust, Templates, Add files, Samples, Add code.mp4 to the timeline, Add code.mp4 on top of the video, Previous cut (Up), Play, Next cut (Down), Add a keyframe, Loop is off, 9:16, Full-screen preview, 9:16, Reels, Shorts, 16:9, YouTube, 1:1, Square, 4:5, Feed, 3:4, Portrait, 4:3, Classic, 21:9, Cinema, 24, 25, 30, 50, 60, Colour, Blur, Two colours, Picture, Fold layers, Split, Delete left of the playhead (Q), Delete right of the playhead (W), Duplicate (Ctrl D), Delete (Del), More for this clip (right click), Type an edit, Zoom out (minus key), Zoom in (equals key), Fit the whole project (Shift Z), How the timeline works, Mute main video track, Hide main video track, Lock main video track, Add clips"
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.012
+ },
+ {
+  "id": "95-screen/dragTimelineScrubs",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the playhead follows the finger",
+    "ok": true,
+    "detail": 3.5
+   },
+   {
+    "name": "it does not start playing",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 27.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.55
+ },
+ {
+  "id": "95-screen/pinchZooms",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "touch screens only",
+  "tier": null,
+  "console": [],
+  "seconds": 1.21
+ },
+ {
+  "id": "95-screen/dragEdgeTrims",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the right clip is chosen",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "it got shorter by what was dragged",
+    "ok": true,
+    "detail": [
+     [
+      "cmy4h79nf2fmxa3",
+      0,
+      1.4
+     ],
+     [
+      "cmy4h79ng2gwjan",
+      1.4,
+      2
+     ],
+     [
+      "cmy4h79ng2hsklr",
+      3.4,
+      2
+     ]
+    ]
+   },
+   {
+    "name": "the next clip closed up",
+    "ok": true,
+    "detail": [
+     [
+      "cmy4h79nf2fmxa3",
+      0,
+      1.4
+     ],
+     [
+      "cmy4h79ng2gwjan",
+      1.4,
+      2
+     ],
+     [
+      "cmy4h79ng2hsklr",
+      3.4,
+      2
+     ]
+    ]
+   },
+   {
+    "name": "one undo step",
+    "ok": true,
+    "detail": 1
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 27.8,
+   "decode": 130
+  },
+  "console": [],
+  "seconds": 3.983
+ },
+ {
+  "id": "95-screen/holdAndDragReorders",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the first clip moved later",
+    "ok": true,
+    "detail": [
+     [
+      "cmy4h7cqm2l19mi",
+      0,
+      2
+     ],
+     [
+      "cmy4h7cqm2kp9t2",
+      2,
+      2
+     ],
+     [
+      "cmy4h7cqm2mv1ej",
+      4,
+      2
+     ]
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.2,
+   "decode": 128
+  },
+  "console": [],
+  "seconds": 4.414
+ },
+ {
+  "id": "95-screen/panelsOpen",
+  "device": "high",
+  "checks": [
+   {
+    "name": "all library panels open and hold something",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 27.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 8.026
+ },
+ {
+  "id": "95-screen/addTextByTapping",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a text clip appears",
+    "ok": true,
+    "detail": [
+     [
+      "main",
+      3
+     ],
+     [
+      "text",
+      1
+     ]
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 27.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.849
+ },
+ {
+  "id": "95-screen/speedSlider",
+  "device": "high",
+  "checks": [
+   {
+    "name": "speed and length change together",
+    "ok": true,
+    "detail": [
+     6.534477604526047,
+     0.3060688429959142,
+     1
+    ]
+   },
+   {
+    "name": "the drag is one undo step",
+    "ok": true,
+    "detail": 1
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.879
+ },
+ {
+  "id": "95-screen/exportDialog",
+  "device": "high",
+  "checks": [
+   {
+    "name": "offers sizes and frame rates",
+    "ok": true,
+    "detail": [
+     "All projects",
+     "Project",
+     "Undo",
+     "Redo",
+     "Edit",
+     "3D space",
+     "Export settings, 1080P",
+     "Export",
+     "Media",
+     "Audio",
+     "Text",
+     "Stickers",
+     "Effects",
+     "Transitions",
+     "Captions",
+     "Filters",
+     "Adjust",
+     "Templates",
+     "Add files",
+     "Samples",
+     "Add code.mp4 to the timeline",
+     "Add code.mp4 on top of the video",
+     "Previous cut (Up)",
+     "Play",
+     "Next cut (Down)",
+     "Add a keyframe",
+     "Loop is off",
+     "9:16",
+     "Full-screen preview",
+     "9:16, Reels, Shorts",
+     "16:9, YouTube",
+     "1:1, Square",
+     "4:5, Feed",
+     "3:4, Portrait",
+     "4:3, Classic",
+     "21:9, Cinema",
+     "24",
+     "25",
+     "30",
+     "50",
+     "60",
+     "Colour",
+     "Blur",
+     "Two colours",
+     "Picture",
+     "Fold layers",
+     "Split",
+     "Delete left of the playhead (Q)",
+     "Delete right of the playhead (W)",
+     "Duplicate (Ctrl D)",
+     "Delete (Del)",
+     "More for this clip (right click)",
+     "Type an edit",
+     "Zoom out (minus key)",
+     "Zoom in (equals key)",
+     "Fit the whole project (Shift Z)",
+     "How the timeline works",
+     "Mute main video track",
+     "Hide main video track",
+     "Lock main video track",
+     "Add clips",
+     "Close",
+     "480P",
+     "720P",
+     "1080P",
+     "2K",
+     "4K",
+     "24",
+     "25",
+     "30",
+     "50",
+     "60",
+     "5",
+     "10",
+     "20",
+     "50",
+     "100",
+     "Video",
+     "Sound only",
+     "This frame",
+     "MP4",
+     "MP4 HEVC",
+     "MP4 AV1",
+     "WebM",
+     "Export"
+    ]
+   },
+   {
+    "name": "says nothing is uploaded or shows a file size",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.446
+ },
+ {
+  "id": "95-screen/keyboard",
+  "device": "high",
+  "checks": [
+   {
+    "name": "right arrow steps one frame",
+    "ok": true,
+    "detail": 0.03333333333333333
+   },
+   {
+    "name": "S splits",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Delete removes",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Ctrl Z undoes",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "End goes to the end",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Space plays",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Space stops",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Space on a focused button presses it",
+    "ok": true,
+    "detail": {
+     "before": 1,
+     "after": 0,
+     "playing": false
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.1,
+   "decode": 101
+  },
+  "console": [],
+  "seconds": 3.938
+ },
+ {
+  "id": "95-screen/keepsWorkAfterReload",
+  "device": "high",
+  "checks": [
+   {
+    "name": "opens where the person left off",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the project and its clip are back",
+    "ok": true,
+    "detail": {
+     "id": "pmy4h7vbh0z2p3",
+     "n": 1,
+     "files": 1
+    }
+   },
+   {
+    "name": "and its picture",
+    "ok": true,
+    "detail": 255
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.192
+ },
+ {
+  "id": "95-screen/sideways",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "phones only",
+  "tier": null,
+  "console": [],
+  "seconds": 1.273
+ },
+ {
+  "id": "95-screen/timelineStaysLight",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the page itself needs under 8 ms for a repaint",
+    "ok": true,
+    "detail": 0.5
+   },
+   {
+    "name": "no freeze over 200 ms",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "pageFrames": {
+    "paints": 104,
+    "paintMedian": 0.5,
+    "paintP95": 0.7,
+    "idleP95": 18,
+    "median": 17,
+    "p95": 18,
+    "worst": 19,
+    "longTasks": 0,
+    "longest": 0
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.648
+ }
+]
