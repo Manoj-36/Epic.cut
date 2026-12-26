@@ -15,5 +15,5 @@ hw.cpu.ncore=$5
 hw.keyboard=yes
 disk.dataPartition.size=9G
 X
-export CORES=$5 RAM=$4; { echo "export CORES=$5 RAM=$4 EPIC_OUT='$EPIC_OUT' ANDROID_AVD_HOME='$ANDROID_AVD_HOME' PATH='$PATH'"; } > "$HOME/emu.env"; bash "$(dirname "$0")/emu.sh"
+export CORES=$5 RAM=$4; { echo "export API=$1 CORES=$5 RAM=$4 EPIC_OUT='$EPIC_OUT' ANDROID_AVD_HOME='$ANDROID_AVD_HOME' PATH='$PATH'"; } > "$HOME/emu.env"; bash "$(dirname "$0")/emu.sh"
 { adb shell getprop ro.product.model; adb shell getprop ro.build.version.release; adb shell wm size; adb shell wm density; adb shell dumpsys package com.android.chrome | grep -m1 versionName; adb shell grep MemTotal /proc/meminfo; adb shell df -h /data; nproc; free -m; } | tee "$EPIC_OUT/phone.txt"

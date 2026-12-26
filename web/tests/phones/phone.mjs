@@ -57,7 +57,8 @@ const ios = async () => {
     },
     async type(s) { const e = await call('GET', `${S}/element/active`); await call('POST', `${S}/element/${Object.values(e)[0]}/value`, { text: s }); },
     async key(k) { await this.type({ Enter: '\uE007', Escape: '\uE00C', Backspace: '\uE003' }[k] ?? k); },
-    picture: async (f) => (KIND === 'mac' ? fs.writeFileSync(f, Buffer.from(await call('GET', `${S}/screenshot`), 'base64')) : run('xcrun', ['simctl', 'io', udid, 'screenshot', f])), again: async () => { await call('DELETE', S).catch(() => {}); await sleep(1000); await begin(); }, stop: async () => { await call('DELETE', S).catch(() => {}); drv.kill(); },
+    picture: async (f) => (KIND === 'mac' ? fs.writeFileSync(f, Buffer.from(await call('GET', `${S}/screenshot`), 'base64')) : run('xcrun', ['simctl', 'io', udid, 'screenshot', f])), /** A person closes the tab and opens the app again. A new session of the driver forgets everything, like a private tab, so the old tab is closed and a new one opened. */
+    again: async () => { try { const old = await call('GET', `${S}/window`), w = await call('POST', `${S}/window/new`, { type: 'tab' }); await call('DELETE', `${S}/window`); void old; await call('POST', `${S}/window`, { handle: w.handle }); } catch (e) { console.log('    no new tab from the driver, so Safari starts anew:', String(e.message).slice(0, 160)); await call('DELETE', S).catch(() => {}); await sleep(1000); await begin(); } }, stop: async () => { await call('DELETE', S).catch(() => {}); drv.kill(); },
   };
 };
 
@@ -104,9 +105,11 @@ export const wipe = (page) => page.evaluate(async () => {
   for (const n of ['epic-cut', ...((await indexedDB.databases?.()) ?? []).map((d) => d.name)]) await new Promise((ok) => { const q = indexedDB.deleteDatabase(n); q.onsuccess = q.onerror = q.onblocked = ok; });
   try { const r = await navigator.storage.getDirectory(); for await (const n of r.keys()) await r.removeEntry(n, { recursive: true }).catch(() => {}); } catch { /* nothing kept */ }
 });
+let tip;
 /** Taps and drags with one or two fingers. */
 export const hand = (page, p) => ({
-  tap: (x, y) => p.fingers([{ pts: [[x, y]], wait: 50 }, {}]),
+  /** Safari 26 lays a tip of its own over the lower half of the page for a first-time user, and it swallows the finger. There the page is told directly. */
+  tap: async (x, y) => { if (KIND === 'ios' && (tip ??= await page.evaluate(() => +(navigator.userAgent.match(/Version\/(\d+)/)?.[1] ?? 0) >= 26))) return page.evaluate((x, y) => { const e = document.elementFromPoint(x, y), o = { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, pointerId: 5, pointerType: 'touch', isPrimary: true }; e.dispatchEvent(new PointerEvent('pointerdown', { ...o, buttons: 1 })); e.dispatchEvent(new PointerEvent('pointerup', o)); (e.closest('button,a,label,input,[role]') ?? e).click(); }, x, y); return p.fingers([{ pts: [[x, y]], wait: 50 }, {}]); },
   async drag(x0, y0, x1, y1, { steps = 12, hold = 0, wait = 8 } = {}) { const at = (i) => [x0 + ((x1 - x0) * i) / steps, y0 + ((y1 - y0) * i) / steps]; await p.fingers([{ pts: [at(0)], wait: hold || 16 }, ...Array.from({ length: steps }, (_, i) => ({ pts: [at(i + 1)], wait })), {}]); await page.evaluate(() => T.flush()); },
   async pinch(_c, x, y, from, to, steps = 10) { const q = (r) => [[x - r, y], [x + r, y]]; await p.fingers([{ pts: q(from), wait: 16 }, ...Array.from({ length: steps }, (_, i) => ({ pts: q(from + ((to - from) * (i + 1)) / steps), wait: 16 })), {}]); await page.evaluate(() => T.flush()); },
 });
