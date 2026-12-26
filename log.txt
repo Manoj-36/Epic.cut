@@ -1,0 +1,64 @@
+pass 32-cutline/drawn (high, 10.4s)
+     {"time, overlap %, edge error px, arms %":[[0.01,98,0.62,99],[0.41,98.3,0.51,99],[0.68,97.4,0.73,99]],"size when narrower, as it is, wider":[14085,19567,26314],"pixels that differ in the export, %":0.0003264133698916308}
+     device: {"tier":"low","draw":35.1,"decode":84}
+pass 32-cutline/plays (high, 11.0s)
+     {"without":{"fps":30,"worstGap":51,"soundLate":0},"with":{"fps":30,"worstGap":35,"soundLate":0}}
+     device: {"tier":"low","draw":30.8,"decode":0}
+pass 32-cutline/figure (high, 47.4s)
+     {"ms for the first look, for one more point":[4554,159],"cut":{"type":"cut","id":3,"matte":55931,"ms":553.8492032646715,"gone":0,"looked":12,"weak":[],"ran":{"model":"EdgeTAM","size":768,"on":"wasm"},"all":24190,"run":23751},"time, overlap %, edge error px, arms %":[[0.01,98.5,0.48,99],[0.21,98.9,0.34,99],[0.36,97.4,0.76,94],[0.51,95.6,1.28,89],[0.66,94.7,1.52,90],[0.81,98.5,0.42,99],[0.96,97.6,0.65,97],[1.11,98,0.55,98],[1.26,96.9,0.82,95],[1.38,97.7,0.61,97]],"mean overlap, edge error":[97.38,0.74]}
+     device: {"tier":"low","draw":30.6,"decode":67}
+pass 32-cutline/corrects (high, 39.2s)
+     {"time, head, body: before, after":[[[0.05,255,255],[0.3,255,255],[0.4,255,255],[0.6,255,255]],[[0.05,0,255],[0.3,0,255],[0.4,0,255],[0.6,0,255]]],"ms":[16754,1353,16166,[],[]]}
+     device: {"tier":"low","draw":34.8,"decode":53}
+pass 36-worn/body1 (high, 16.3s)
+     {"sits on the outline":"nightfigure 93.4, smoulder 96.0, colourechoes 99.8, copyring 100.0, copyfan 100.0, aura 100.0","apart from the closest":"nightfigure 17.0, smoulder 24.3, copyfan 32.7, colourechoes 46.8, copyring 47.1, aura 90.6"}
+     device: {"tier":"low","draw":34.3,"decode":76}
+pass 36-worn/body2 (high, 17.6s)
+     {"sits on the outline":"bodyscan 92.1, dotbody 94.5, strobecopies 100.0, vanishing 100.0, sidebyside 100.0, chalkline 100.0","apart from the closest":"bodyscan 21.5, vanishing 23.7, sidebyside 34.5, strobecopies 66.6, chalkline 71.1, dotbody 82.6"}
+     device: {"tier":"low","draw":34.5,"decode":75}
+pass 36-worn/body3 (high, 14.5s)
+     {"sits on the outline":"greyworld 97.6, paperfigure 99.0, leftbehind 100.0, crowd 100.0, mirrortwin 100.0, livewire 100.0","apart from the closest":"greyworld 12.6, mirrortwin 27.8, livewire 33.8, paperfigure 55.6, leftbehind 63.5, crowd 64.4"}
+     device: {"tier":"low","draw":33.9,"decode":78}
+pass 36-worn/face (high, 20.6s)
+     {"ms to find the face in 5 s":4157,"letters it adds to the project":6511,"eyes off, share of the face, typical / 95% / worst":["2.3%","3.2%","4.1%"],"apart from the closest":"eyestars 8.5, facefocus 15.7, eyefire 15.9, eyeglow 29.2, eyetrails 39.5, bigeyes 45.7"}
+     device: {"tier":"low","draw":30.8,"decode":50}
+pass 36-worn/hands (high, 24.9s)
+     {"ms to find the hands":19996,"distance to the middle of the drawn hand, typical / 95%":["3.7%","4.4%"],"trembling about that":"0.8%","apart from the closest":"handsparks 10.8, handlight 60.5"}
+     device: {"tier":"low","draw":30.6,"decode":48}
+skip 36-worn/flow (high, 1.6s) b_grass.mp4 is not among the clips here
+pass 36-worn/jump (high, 20.6s)
+     {"jumped to against played up to":"strobecopies 0.0, leftbehind 0.0, colourechoes 0.0, livewire 0.0"}
+     device: {"tier":"low","draw":33.2,"decode":87}
+pass 36-worn/copies (high, 8.7s)
+     {"share of the copies that shows the person":"99.9% of 6906 points","after a small drawing, off by":"{\"strobecopies\":0,\"leftbehind\":0.08355486834490741}"}
+     device: {"tier":"low","draw":34.6,"decode":57}
+pass 36-worn/drawn1 (high, 25.8s)
+     {"sits right, per cent":"crayonline 93.7, pulselines 100.0, spraywall 100.0, negaworld 100.0, dashtrail 100.0, pixelshades 100.0","apart from the closest":"crayonline 34.0, fireworks 39.7, negaworld 41.6, spraywall 45.3, dashtrail 53.6, pulselines 55.6","jumped to against played up to":"crayonline 0.0, pulselines 0.0, spraywall 0.0, negaworld 0.0, dashtrail 0.0, pixelshades 0.0"}
+     device: {"tier":"low","draw":33.3,"decode":78}
+pass 36-worn/drawn2 (high, 22.0s)
+     {"sits right, per cent":"runlight 99.9, paperstars 100.0, dotline 100.0, doodles 100.0, stormeyes 100.0, partymask 100.0","apart from the closest":"goldrain 19.0, dotline 35.6, stormeyes 44.6, doodles 58.9, runlight 60.8, partymask 73.3","jumped to against played up to":"dotline 0.0, runlight 0.0, doodles 0.0, paperstars 0.0, stormeyes 0.0, partymask 0.0"}
+     device: {"tier":"low","draw":32.6,"decode":79}
+pass 36-worn/drawn3 (high, 21.8s)
+     {"sits right, per cent":"stickeredge 100.0, heartback 100.0, scribbled 100.0, lightwings 100.0, handorbs 100.0, catdoodle 100.0","apart from the closest":"catdoodle 12.0, handorbs 38.0, countdown 42.4, stickeredge 45.5, lightwings 49.6, scribbled 62.0","jumped to against played up to":"stickeredge 0.0, heartback 0.0, scribbled 0.0, lightwings 0.0, handorbs 0.0, catdoodle 0.0"}
+     device: {"tier":"low","draw":35.2,"decode":72}
+    ✗ 11 are the same in the file: ["scribbled 9.3"]
+FAIL 36-worn/drawnFile1 (high, 25.7s)
+     {"file against preview, worst":"scribbled 9.3, spraywall 2.5, paperstars 2.2, fireworks 2.1"}
+     device: {"tier":"low","draw":34.6,"decode":52}
+pass 36-worn/drawnFile2 (high, 21.0s)
+     {"file against preview, worst":"doodles 2.2, garland 1.8, heartback 1.6, lightwings 1.3"}
+     device: {"tier":"low","draw":33.2,"decode":51}
+pass 36-worn/export1 (high, 21.6s)
+     {"file against preview, worst":"colourechoes 1.3, copyring 0.8, smoulder 0.8, copyfan 0.8"}
+     device: {"tier":"low","draw":32.9,"decode":96}
+pass 36-worn/export2 (high, 20.2s)
+     {"file against preview, worst":"dotbody 1.1, bodyscan 0.8, sidebyside 0.8, vanishing 0.6"}
+     device: {"tier":"low","draw":33.3,"decode":104}
+pass 36-worn/export3 (high, 22.3s)
+     {"file against preview, worst":"paperfigure 3.6, greyworld 2.0, crowd 0.8, livewire 0.7"}
+     device: {"tier":"low","draw":34.4,"decode":93}
+pass 36-worn/exportFace (high, 14.1s)
+     {"file against preview, worst":"bigeyes 1.8, eyefire 1.7, eyestars 1.6, eyetrails 1.6"}
+     device: {"tier":"low","draw":33.1,"decode":54}
+
+19 passed, 1 failed, 1 skipped on high
