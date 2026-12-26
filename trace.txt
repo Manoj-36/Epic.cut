@@ -1,0 +1,11 @@
+13.4 eval 3285 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+20.0 eval 23891 ms slow "(async (cfg, how, from) => {\n        const code = `onmessage=async(e)=>{const{pk,cfg,how,from}=e.data,un=(s)=>Uint8Array.from(atob(s),(c)=>c.charCod
+44.0 eval 5314 ms slow "(async (cfg, how, from) => {\n        const code = `onmessage=async(e)=>{const{pk,cfg,how,from}=e.data,un=(s)=>Uint8Array.from(atob(s),(c)=>c.charCod
+53.1 eval 5792 ms slow "((x) => T.imp(...x))(...[[\"track-thing.mp4\"]])"
+59.4 eval 1855 ms slow "((x, w) => { epic.select(x); epic.set({ sheet: `i:${w}`, inspect: w }); return T.flush(); })(...[\"cmy3s9sxt23z6v\",\"cutout\"])"
+62.1 eval 19217 ms slow "(async (ats) => { const out = []; for (const at of ats) { const d = await T.pixels(at, 180, 320); let r = 0, g = 0; for (let i = 0; i < d.length; i +
+81.9 picture 1694 ms slow "/home/runner/work/Epic.cut/Epic.cut/out/walk-01-cutout-points.png"
+188.1 eval 2031 ms slow "(async (ats) => { const out = []; for (const at of ats) { const d = await T.pixels(at, 180, 320); let r = 0, g = 0; for (let i = 0; i < d.length; i +
+193.3 picture 1837 ms slow "/home/runner/work/Epic.cut/Epic.cut/out/walk-09-cutout-result.png"
+219.2 picture 1509 ms slow "/home/runner/work/Epic.cut/Epic.cut/out/walk-10-points-one.png"
+232.8 eval 30054 ms slow "(async (p, opt, disk) => {\n    const E = window.epic, job = E.player.export(p ?? E.get().project, opt, disk, (v) => { globalThis.__prog = v; });\n  

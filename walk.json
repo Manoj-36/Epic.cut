@@ -1,0 +1,505 @@
+[
+ {
+  "id": "99-phone/ownTime",
+  "device": "android-3-cheap-sure",
+  "checks": [
+   {
+    "name": "a copy shows its own time, also later, from 0",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "a copy shows its own time, also later, from 60",
+    "ok": true,
+    "detail": 0
+   }
+  ],
+  "measures": {
+   "no-preference from 0": {
+    "pictures": 79,
+    "of": 79,
+    "ms": 23685,
+    "err": "",
+    "format": [
+     "RGBA"
+    ],
+    "pictures off when read at once": "0: 22, 1: 7, 2: 3, 3: 3, 4: 1, 5: 2, 6: 2",
+    "and a little later": "0: 4, 1: 1, 2: 7, 3: 16, 4: 6, 5: 5, 6: 3, 7: 2, 8: 3, 9: 2, 11: 1, 12: 1, 13: 1",
+    "farthest off, of the picture": "0.024",
+    "held, a moment later": "0: 6, 1: 2, 2: 8, 3: 16, 4: 4, 5: 4, 6: 3, 7: 3, 8: 2, 9: 1, 11: 1, 12: 1, 13: 1",
+    "a copy on the graphics chip, later": "0: 29, 1: 8, 2: 4, 3: 3, 4: 4, 5: 2, 6: 2",
+    "a copy in memory, later": "0: 29, 1: 8, 2: 4, 3: 3, 4: 4, 5: 2, 6: 2",
+    "a bitmap, later": "0: 29, 1: 8, 2: 4, 3: 3, 4: 4, 5: 2, 6: 2",
+    "some": [
+     [
+      2.533333,
+      [
+       0.387,
+       0.737,
+       179
+      ],
+      [
+       0.364,
+       0.731,
+       183
+      ],
+      "RGBA",
+      [
+       0.387,
+       0.737,
+       179
+      ],
+      [
+       0.387,
+       0.737,
+       179
+      ],
+      [
+       0.364,
+       0.731,
+       183
+      ],
+      [
+       0.387,
+       0.737,
+       179
+      ]
+     ],
+     [
+      2.566667,
+      null,
+      [
+       0.364,
+       0.731,
+       183
+      ],
+      "RGBA",
+      [
+       0.375,
+       0.734,
+       183
+      ],
+      [
+       0.375,
+       0.734,
+       183
+      ],
+      [
+       0.364,
+       0.731,
+       183
+      ],
+      [
+       0.375,
+       0.734,
+       183
+      ]
+     ],
+     [
+      2.6,
+      [
+       0.364,
+       0.731,
+       183
+      ],
+      null,
+      "RGBA",
+      null,
+      null,
+      null
+     ]
+    ]
+   },
+   "no-preference from 60": {
+    "pictures": 19,
+    "of": "a part",
+    "ms": 5268,
+    "err": "",
+    "format": [
+     "RGBA"
+    ],
+    "pictures off when read at once": "0: 10",
+    "and a little later": "0: 2, 2: 3, 3: 4, 6: 2, 7: 1",
+    "farthest off, of the picture": "0.015",
+    "held, a moment later": "0: 3, 2: 2, 3: 4, 5: 1, 6: 2",
+    "a copy on the graphics chip, later": "0: 12",
+    "a copy in memory, later": "0: 12",
+    "a bitmap, later": "0: 12",
+    "some": [
+     [
+      2.533333,
+      [
+       0.387,
+       0.737,
+       179
+      ],
+      [
+       0.364,
+       0.731,
+       183
+      ],
+      "RGBA",
+      [
+       0.387,
+       0.737,
+       179
+      ],
+      [
+       0.387,
+       0.737,
+       179
+      ],
+      [
+       0.364,
+       0.731,
+       183
+      ],
+      [
+       0.387,
+       0.737,
+       179
+      ]
+     ],
+     [
+      2.566667,
+      null,
+      [
+       0.364,
+       0.731,
+       183
+      ],
+      "RGBA",
+      [
+       0.375,
+       0.734,
+       183
+      ],
+      [
+       0.375,
+       0.734,
+       183
+      ],
+      [
+       0.364,
+       0.731,
+       183
+      ],
+      [
+       0.375,
+       0.734,
+       183
+      ]
+     ],
+     [
+      2.6,
+      [
+       0.364,
+       0.731,
+       183
+      ],
+      null,
+      "RGBA",
+      null,
+      null,
+      null
+     ]
+    ]
+   }
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 39.284
+ },
+ {
+  "id": "99-phone/cutout",
+  "device": "android-3-cheap-sure",
+  "checks": [
+   {
+    "name": "the first outline works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap sets a point",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "the outline of the tap works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the Track object button is on the screen",
+    "ok": true,
+    "detail": [
+     154.5166778564453,
+     706.2667255401611,
+     true
+    ]
+   },
+   {
+    "name": "the progress box says what is happening",
+    "ok": true,
+    "detail": "Cutting out 4%\n\nYou can go on editing.\nMinimize"
+   },
+   {
+    "name": "the clip has an outline",
+    "ok": true,
+    "detail": [
+     "Cut out in 87 s. Play it once to check the edges."
+    ]
+   },
+   {
+    "name": "the car is still there, nearly all of it",
+    "ok": true,
+    "detail": [
+     [
+      0.1,
+      0.91
+     ],
+     [
+      0.3,
+      0.92
+     ],
+     [
+      0.6,
+      0.89
+     ]
+    ]
+   },
+   {
+    "name": "the ground is gone",
+    "ok": true,
+    "detail": [
+     [
+      0.1,
+      206,
+      57252
+     ],
+     [
+      0.3,
+      177,
+      57311
+     ],
+     [
+      0.6,
+      161,
+      57326
+     ]
+    ]
+   },
+   {
+    "name": "Done puts it on its own layer",
+    "ok": true,
+    "detail": [
+     false,
+     true
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms to the first suggestion, files included": 6,
+   "ms for one tap": 9146,
+   "where the tap went, what is kept": {
+    "red": 20,
+    "dot": [
+     196.40001106262207,
+     399.10000801086426
+    ],
+    "stage": [
+     0,
+     52.000003814697266,
+     384.0000305175781,
+     468.2666931152344
+    ],
+    "says": "1"
+   },
+   "the workers said": [],
+   "ms for the whole clip here, not a phone's speed": 83455,
+   "red points of the car, green points of the ground": [
+    [
+     0.1,
+     206,
+     57252
+    ],
+    [
+     0.3,
+     177,
+     57311
+    ],
+    [
+     0.6,
+     161,
+     57326
+    ]
+   ],
+   "red points before": [
+    227,
+    192,
+    181
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 145.826
+ },
+ {
+  "id": "99-phone/points",
+  "device": "android-3-cheap-sure",
+  "checks": [
+   {
+    "name": "the first outline works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the picture keeps clear of the back arrow and Export at the start",
+    "ok": true,
+    "detail": {
+     "stage": {
+      "x": 0,
+      "y": 52.000003814697266,
+      "r": 384.0000305175781,
+      "b": 520.2666969299316
+     },
+     "back": {
+      "x": 4,
+      "y": 4,
+      "r": 48.000003814697266,
+      "b": 48.000003814697266
+     },
+     "go": {
+      "x": 327.0000305175781,
+      "y": 7.000000476837158,
+      "r": 381.0000343322754,
+      "b": 45.000004291534424
+     },
+     "hint": {
+      "x": 16,
+      "y": 738.2667236328125,
+      "r": 368.0000305175781,
+      "b": 756.2667236328125
+     },
+     "h": 756,
+     "w": 384
+    }
+   },
+   {
+    "name": "the hint is whole",
+    "ok": true,
+    "detail": {
+     "x": 16,
+     "y": 738.2667236328125,
+     "r": 368.0000305175781,
+     "b": 756.2667236328125
+    }
+   },
+   {
+    "name": "a tap sets a point",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "two fingers make it larger",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the picture keeps clear of the back arrow and Export while zoomed",
+    "ok": true,
+    "detail": {
+     "stage": {
+      "x": 0,
+      "y": 52.000003814697266,
+      "r": 384.0000305175781,
+      "b": 520.2666969299316
+     },
+     "back": {
+      "x": 4,
+      "y": 4,
+      "r": 48.000003814697266,
+      "b": 48.000003814697266
+     },
+     "go": {
+      "x": 327.0000305175781,
+      "y": 7.000000476837158,
+      "r": 381.0000343322754,
+      "b": 45.000004291534424
+     },
+     "hint": {
+      "x": 16,
+      "y": 738.2667236328125,
+      "r": 368.0000305175781,
+      "b": 756.2667236328125
+     },
+     "h": 756,
+     "w": 384
+    }
+   },
+   {
+    "name": "zooming leaves no point",
+    "ok": true,
+    "detail": 1
+   },
+   {
+    "name": "what is kept still stands out when zoomed",
+    "ok": true,
+    "detail": [
+     13110,
+     235
+    ]
+   },
+   {
+    "name": "another project starts without points",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "dark and light points of the zoomed picture": [
+    13110,
+    235
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 34.984
+ },
+ {
+  "id": "99-phone/exportTime",
+  "device": "android-3-cheap-sure",
+  "checks": [
+   {
+    "name": "every picture of the file is the one of its moment",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "pictures, farthest off": [
+    75,
+    "0.025"
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 33.23
+ }
+]
