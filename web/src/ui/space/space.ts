@@ -130,7 +130,7 @@ export const addText = () => { addClip(newClip('text', { text: { ...DEFAULT_TEXT
 const finer = async (id: string, q: Target, m: Marked) => {
   const o = here(); if (!o) return; const { f } = o, one = !m.marks.length, look = { shot: q.shot, i: q.i, ...q.look };
   const ok = await later(id, f, look, async (put, same, rest) => {
-    let to = q; if (f.shots[q.shot].kind === 'moves' && !q.far && (one || m.marks.length > 2)) {
+    let to = q; if (f.shots[q.shot].kind === 'moves' && !q.far) {
       const r = await ask({ type: 'spot', ...rest, ...(one ? {} : { known: { p: [...q.at], n: q.n, sure: 1 } }) }).catch(() => null); if (r?.type !== 'spot' || !same()) return;
       if (!one) to = settled(f, q, r.at); else if (r.at.sure >= 0.3) to = targetAt(f, look, r.at); const { at, turn, size, stand } = sheetFor(f, to, ''); if (to !== q) put((x) => ({ ...x, at, turn, size, stand }));
     }

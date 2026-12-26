@@ -28,6 +28,10 @@ export const seat = (c: Clip): { m: M3; at: P2[]; mid: P2; box: Box } | null => 
 const within = (l: P2[], x: number, y: number) => { let on = false; for (let i = 0, j = l.length - 1; i < l.length; j = i++) if (l[i][1] > y !== l[j][1] > y && x < ((l[j][0] - l[i][0]) * (y - l[i][1])) / (l[j][1] - l[i][1]) + l[i][0]) on = !on; return on; };
 const rankOf = (d: Dot) => (d.sure > 0.55 ? 0 : d.sure > 0.25 ? 1 : 2), INKS = ['#6fd3ff', '#a7b8ff', '#f0c062'], SIZES = [2.9, 2.5, 2.1]; // sure, fairly sure, not so sure
 
+/** A dot with its dark rim, painted once for each size of the screen: a hundred little pictures are far cheaper to put down than as many circles. */
+const stamps = new Map<string, HTMLCanvasElement>();
+const stamp = (rank: number, n: number) => { const k = `${rank} ${n}`, had = stamps.get(k); if (had) return had; const c = document.createElement('canvas'), x = c.getContext('2d')!; c.width = c.height = n; x.scale(n / 9, n / 9); x.fillStyle = '#000000a8'; x.beginPath(); x.arc(4.5, 4.5, 3.9, 0, 7); x.fill(); x.fillStyle = INKS[rank]; x.beginPath(); x.arc(4.5, 4.5, SIZES[rank], 0, 7); x.fill(); stamps.set(k, c); return c; };
+
 export const SpaceStage = () => {
   const root = useRef<HTMLDivElement>(null), cv = useRef<HTMLCanvasElement>(null), n = useSpace((q) => q.n);
   useEffect(() => {
@@ -44,8 +48,9 @@ export const SpaceStage = () => {
     const draw = () => {
       raf = 0; if (stale) { f = frame(); stale = false; } const live = player.playing, t = live ? player.now() : player.time, c = chosen(), s = spaceState(), o = live && c ? null : look(t, f); if (live) raf = requestAnimationFrame(draw);
       const key = live ? `${o ? `${o.foot.id} ${o.shot} ${o.i}` : '-'}` : ''; if (live && key === picture) return; picture = key; // nothing new while this picture stands
-      const d = Math.min(3, devicePixelRatio || 1), w = Math.round(f.W * d), h = Math.round(f.H * d); if (v.width !== w || v.height !== h) { v.width = w; v.height = h; } x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, f.W, f.H); shown = o?.dots ?? []; const tell = `${shown.length}`; if (tell !== said) e.dataset.points = said = tell; if (!o) return;
-      x.save(); x.beginPath(); x.rect(f.x, f.y, f.w, f.h); x.clip(); const { p, foot, file } = o, to = ([a, b]: ArrayLike<number> & Iterable<number>): P2 => [f.x + a * f.w, f.y + b * f.h];
+      // Only over the picture itself, and coarser while it plays: a weak phone has the video to draw at the same time.
+      const d = Math.min(live ? 1.5 : 3, devicePixelRatio || 1), w = Math.round(f.w * d), h = Math.round(f.h * d); if (v.width !== w || v.height !== h) { v.width = w; v.height = h; } x.setTransform(d, 0, 0, d, -f.x * d, -f.y * d); x.clearRect(f.x, f.y, f.w, f.h); shown = o?.dots ?? []; const tell = `${shown.length}`; if (tell !== said) e.dataset.points = said = tell; if (!o) return;
+      const { p, foot, file } = o, to = ([a, b]: ArrayLike<number> & Iterable<number>): P2 => [f.x + a * f.w, f.y + b * f.h];
       const path = (l: P2[]) => { x.beginPath(); l.forEach((q, i) => (i ? x.lineTo(...q) : x.moveTo(...q))); x.closePath(); };
       const lines = (m: M3, all: P2[][]) => {
         for (const [wide, ink] of [[2.6, '#0006'], [1.1, '#ffffffd0']] as const) { x.lineWidth = wide; x.strokeStyle = ink; x.beginPath(); for (const l of all) { let on = false; for (const g of l) { const q = mapM(m, ...g); if (q[2] <= 1e-6 || Math.abs(q[0]) > 9 || Math.abs(q[1]) > 9) { on = false; continue; } const z = to(q); if (on) x.lineTo(...z); else x.moveTo(...z); on = true; } } x.stroke(); }
@@ -65,13 +70,12 @@ export const SpaceStage = () => {
           if (s.spot) { const z = to(mapM(m, 0.5, 0.5)); x.beginPath(); x.arc(z[0], z[1], 8, 0, 7); x.lineWidth = 5; x.strokeStyle = '#000a'; x.stroke(); x.lineWidth = 2.5; x.strokeStyle = '#fff'; x.stroke(); }
         }
         const small = f.w < 340 ? 0.9 : 1, dot = (l: Dot[], r: number) => { x.beginPath(); for (const z of l) { const [X, Y] = to([z.x, z.y]); x.moveTo(X + r, Y); x.arc(X, Y, r, 0, 7); } }, free = shown.filter((z) => !o.keep.has(z.k)), taken = shown.filter((z) => o.keep.has(z.k));
-        x.fillStyle = '#000000a8'; dot(free, 3.9 * small); x.fill(); for (const g of [0, 1, 2]) { x.fillStyle = INKS[g]; dot(free.filter((z) => rankOf(z) === g), SIZES[g] * small); x.fill(); }
+        for (const z of free) { const [X, Y] = to([z.x, z.y]), r = 4.5 * small; x.drawImage(stamp(rankOf(z), Math.round(9 * small * d)), X - r, Y - r, 2 * r, 2 * r); }
         const off = taken.filter((z) => s.target?.off.has(z.k)), good = taken.filter((z) => !s.target?.off.has(z.k)); x.fillStyle = '#000b'; dot(taken, 7); x.fill(); x.fillStyle = '#fff'; dot(good, 5.6); x.fill(); x.fillStyle = '#266ff0'; dot(good, 3.2); x.fill(); x.fillStyle = '#ff6b6b'; dot(off, 5.2); x.fill();
         if (g?.how === 'loop' && g.way.length > 1) { path(g.way); x.fillStyle = '#266ff02e'; x.fill(); x.setLineDash([7, 5]); x.lineWidth = 4; x.strokeStyle = '#0008'; x.stroke(); x.lineWidth = 2; x.strokeStyle = '#fff'; x.stroke(); x.setLineDash([]); }
       }
-      x.restore();
     };
-    const wake = () => { if (!raf) raf = requestAnimationFrame(draw); }, measure = () => { stale = true; picture = ''; wake(); };
+    const wake = () => { if (!raf) raf = requestAnimationFrame(draw); }, measure = () => { stale = true; const q = frame(); Object.assign(v.style, { left: `${q.x}px`, top: `${q.y}px`, width: `${q.w}px`, height: `${q.h}px` }); picture = ''; wake(); };
 
     // ---------- fingers and mouse ----------
     const on = new Map<number, P2>(); let busy = false;
@@ -88,9 +92,9 @@ export const SpaceStage = () => {
       const px = (z: P2): P2 => [f.x + z[0] * f.w, f.y + z[1] * f.h], s = c && seat(c), base: Grip = { how: 'tap', id: c?.id ?? '', x: p[0], y: p[1], dx: 0, dy: 0, far: false, s: c?.scale ?? 1, r: c?.rotation ?? 0, size: c?.space?.size ?? 1, d0: 1, mid: [0, 0], way: [p], add: q.pointerType !== 'mouse' || q.shiftKey };
       if (q.shiftKey) { g = base; return; } // with Shift the points are meant, whatever lies over them
       if (c && s) { const mid = px(s.mid); if (spread(s.at.map(px)).some(([X, Y]) => Math.hypot(X - p[0], Y - p[1]) < NEAR) && Math.hypot(mid[0] - p[0], mid[1] - p[1]) > 12) { g = { ...base, how: 'size', mid, d0: Math.max(8, Math.hypot(p[0] - mid[0], p[1] - mid[1])) }; return; } }
-      const [a, b] = canvas(p), all = things(get().project, footNow()).reverse(), hit = (c && s && !isSurface(c) && within(s.at, a, b) ? c : null) ?? all.find((z) => { const y = seat(z); return y && within(y.at, a, b); });
+      const [a, b] = canvas(p), all = things(get().project, footNow()).reverse(), top = all.find((z) => { const y = seat(z); return y && within(y.at, a, b); }), hit = c && s && within(s.at, a, b) ? c : top; // what is chosen is moved, whatever lies on it
       if (hit && !c) { g = { ...base, hit: hit.id }; return; } // nothing is chosen: a tap chooses it, a drag still draws a loop around points
-      if (hit) { const mid = px(seat(hit)!.mid); if (hit.id !== c?.id) select(hit.id); g = { ...base, how: 'move', id: hit.id, dx: mid[0] - p[0], dy: mid[1] - p[1] }; } else g = base;
+      if (hit) { const mid = px(seat(hit)!.mid); if (hit.id !== c?.id) select(hit.id); g = { ...base, how: 'move', id: hit.id, hit: top && top.id !== hit.id ? top.id : undefined, dx: mid[0] - p[0], dy: mid[1] - p[1] }; } else g = base;
     };
     const move = (q: PointerEvent) => {
       if (!on.has(q.pointerId)) return; q.stopPropagation(); const p = place(q); on.set(q.pointerId, p);
@@ -106,6 +110,7 @@ export const SpaceStage = () => {
     };
     const up = (q: PointerEvent) => {
       if (!on.delete(q.pointerId)) return; q.stopPropagation(); if (two) { if (!on.size) { two = null; busy = false; settle(); wake(); } return; } const o = g; g = null; if (busy) { busy = false; settle(); if (o?.how === 'move') holdAgain(o.id); } wake();
+      if (o?.how === 'move' && !o.far && o.hit && q.type !== 'pointercancel') { select(o.hit); return; } // a tap goes on to what lies on it
       if (!o || q.type === 'pointercancel' || (o.how !== 'tap' && o.how !== 'loop')) return; const s = look(player.time, f); if (!s || s.shot < 0) return;
       if (o.how === 'loop') { const ks = inLoop(s.dots, o.way.map(canvas)); if (ks.length) { tick(); markPoints(s.shot, s.i, ks, o.add); } return; }
       const [a, b] = canvas([o.x, o.y]); if (a < 0 || b < 0 || a > 1 || b > 1) return; tick(); if (o.hit) { select(o.hit); return; } if (o.id) { select(null); return; } let best: Dot | null = null, far = q.pointerType === 'mouse' ? 13 : 24; for (const d of s.dots) { const y = Math.hypot((d.x - a) * f.w, (d.y - b) * f.h); if (y < far) { far = y; best = d; } }

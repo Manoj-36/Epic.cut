@@ -1,6 +1,6 @@
 // What lies under a finger. The corners around the place are looked at as they lie in one picture: on a flat surface one over
 // their distance changes evenly from side to side, so the surface is a plain slope there. The slope that most near corners agree on wins.
-import { eye, type Pose, type Solved } from './solve';
+import { eye, type Pose, type Solved } from './solve.ts';
 
 export interface Under { p: number[]; n: number[]; sure: number } // place in space, direction the surface faces (towards the camera), 0..1
 
