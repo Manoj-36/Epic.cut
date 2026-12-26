@@ -42,7 +42,7 @@ export default {
     const s = await t.ev(() => ({ langs: [...document.querySelectorAll('.px-langs b')].map((b) => b.lang), note: document.querySelector('.px-note')?.textContent ?? '', go: [...document.querySelectorAll('button')].some((b) => /generate/i.test(b.textContent)) }));
     t.check('Kannada comes first, then its neighbours, Hindi and English', s.langs.join() === 'kn,ta,te,ml,hi,en', s.langs);
     t.check('says plainly that it cannot and offers no button', /cannot write Kannada captions/.test(s.note) && !s.go, s);
-    t.check('the runtime stays away', !t.front.log.some((u) => /ort-wasm.*\.wasm(?!.*url)/.test(u)));
+    t.check('the runtime stays away', !t.front.log.some((u) => /ort-wasm.*\.(wasm|bin)(?!.*url)/.test(u)));
   },
   async makeAndCorrect(t) {
     await ready(t, 'talk.mp4', 'recipe'); await pick(t, 'ಕನ್ನಡ'); const t0 = Date.now(); await make(t); t.measure('seconds', (Date.now() - t0) / 1000);

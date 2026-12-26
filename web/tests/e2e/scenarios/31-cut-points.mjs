@@ -48,6 +48,10 @@ export default {
     t.check('one layer cut out, over the clip as it was', all.length === 2 && all.filter((q) => q.cut && q.matte).length === 1 && all.filter((q) => !q.cut && !q.matte).length === 1 && Math.abs(all[0].dur - all[1].dur) < 0.02, l);
     await t.ui.press(/^undo/i); await sleep(900); t.check('undo makes it one clip again', (await t.ev(() => epic.get().project.tracks.flatMap((k) => k.clips).filter((q) => q.kind === 'video').length)) === 1); t.check('no errors', !t.errors.length, t.errors.slice(0, 2));
   },
+  /** The part that reads and draws beside the main work cannot start: the main work then does it all. */
+  async alone(t) {
+    t.front.block = /brush\.worker/; const { c } = await begin(t, {}); await t.ev((x, p) => { epic.select(x); epic.set(p ? { sheet: 'i:cutout', inspect: 'cutout' } : { inspect: 'cutout' }); return T.flush(); }, c.id, phone(t)); await until(t, () => { const b = document.querySelector('.ct-way button'); if (!b || b.disabled || !document.querySelector('.ct-rim')) return false; b.click(); return true; }, 'the button'); await until(t, () => !!epic.get().project.tracks[0].clips[0].matte, 'the cut-out'); t.check('it was asked for', t.front.log.some((u) => /brush/.test(u)), t.front.log.filter((u) => /worker/.test(u)).slice(-6)); const bad = t.errors.filter((e) => !/brush|Failed to load/.test(e)); t.check('nothing else goes wrong', !bad.length, bad.slice(0, 3));
+  },
   async points(t) {
     const { c } = await begin(t, {}); await openTool(t, c.id); await until(t, () => !!document.querySelector('.ct-rim'), 'the suggestion'); await rest(t); await shot(t, '1-open');
     t.check('something is kept without a tap', await t.ev(() => T.asked.map((q) => q.type).join() === 'suggest,peek' && /This is kept/.test(document.querySelector('.ct-stage').textContent)), await t.ev(() => T.asked));
