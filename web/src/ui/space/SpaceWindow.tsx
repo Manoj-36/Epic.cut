@@ -63,7 +63,7 @@ const Lie = ({ c, f, foot, plain }: { c: Clip; f: SceneFile; foot: Clip; plain?:
     {plain && <Slider label="Turn" value={sp.spin ?? 0} min={-180} max={180} {...degrees} onChange={(v) => changeSheet(c.id, (s) => { s.spin = v; }, 'space-spin')} />}
     <Slider label="Swing left or right" value={sp.swing ?? 0} min={-85} max={85} {...degrees} onChange={(v) => changeSheet(c.id, (s) => { s.swing = v; }, 'space-swing')} />
     <Slider label="Lean back or forward" value={sp.lean ?? 0} min={-85} max={85} {...degrees} onChange={(v) => changeSheet(c.id, (s) => { s.lean = v; }, 'space-lean')} />
-    {deep && <Slider label="Nearer or farther" value={far + 3} min={0} max={6} fmt={(v) => String(Math.round((v / 6) * 100))} parse={(s) => (parseFloat(s) * 6) / 100} onChange={(v) => l && changeSheet(c.id, (s) => { s.at = putFar(f, s, l, v - 3); delete s.hold; }, 'space-far')} />}
+    {deep && <Slider label="Nearer or farther" value={far + 3} min={0} max={6} fmt={(v) => String(Math.round((v / 6) * 100))} parse={(s) => (parseFloat(s) * 6) / 100} onChange={(v) => l && changeSheet(c.id, (s) => { s.at = putFar(f, s, l, v - 3); delete s.hold; delete s.grow; }, 'space-far')} />}
   </>;
 };
 const Behind = ({ c, foot }: { c: Clip; foot: Clip }) => <Toggle label="People walk in front" hint={foot.matte ? 'What you cut out of this clip stays in front.' : 'Found by itself. Cut the person out first for clean edges.'} value={!!c.space!.behind} onChange={(v) => { settle(); changeSheet(c.id, (s) => { s.behind = v; }); }} />;

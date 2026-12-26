@@ -105,7 +105,7 @@ export const SpaceStage = () => {
       else {
         const pr = get().project, foot = footNow(pr), file = sceneFor(foot), [a, b] = canvas([p[0] + o.dx, p[1] + o.dy]); if (!foot || !file) return;
         if (c.space.on && !isSurface(c)) { const y = seat(c), back = y && undoM(y.m), z = back && mapM(back, a, b); if (z && Math.abs(z[0]) < 4 && Math.abs(z[1]) < 4) change(c.id, (_, w) => { w.x = z[0] - 0.5; w.y = z[1] - 0.5; }, 'space-move'); return; }
-        const l = lookAt(pr, file, foot, player.time, a, b); if (l && l.shot === c.space.shot) { const at = along(file, c.space, l); if (at) changeSheet(c.id, (w) => { w.at = at; delete w.hold; }, 'space-move'); }
+        const l = lookAt(pr, file, foot, player.time, a, b); if (l && l.shot === c.space.shot) { const at = along(file, c.space, l); if (at) changeSheet(c.id, (w) => { w.at = at; delete w.hold; delete w.grow; }, 'space-move'); }
       }
     };
     const up = (q: PointerEvent) => {
@@ -116,7 +116,7 @@ export const SpaceStage = () => {
       const [a, b] = canvas([o.x, o.y]); if (a < 0 || b < 0 || a > 1 || b > 1) return; tick(); if (o.hit) { select(o.hit); return; } if (o.id) { select(null); return; } let best: Dot | null = null, far = q.pointerType === 'mouse' ? 13 : 24; for (const d of s.dots) { const y = Math.hypot((d.x - a) * f.w, (d.y - b) * f.h); if (y < far) { far = y; best = d; } }
       if (best) tapPoint(s.shot, s.i, best.k); else { const l = lookAt(s.p, s.file, s.foot, player.time, a, b); if (l) tapPlace(l); }
     };
-    const wheel = (q: WheelEvent) => { const c = chosen(); q.preventDefault(); q.stopPropagation(); if (!c) return; const p = get().project, foot = footNow(p), file = sceneFor(foot), l = foot && file && lookAt(p, file, foot, player.time, 0.5, 0.5); if (!l || !file || l.shot !== c.space!.shot) return; const d = clamp(-q.deltaY, -60, 60) * 0.004; if (q.ctrlKey || q.shiftKey || (c.space!.on && !isSurface(c)) || file.shots[l.shot].kind !== 'moves') grow(c, { s: c.scale, size: c.space!.size }, Math.exp(d), 'space-wheel'); else changeSheet(c.id, (s) => { s.at = putFar(file, s, l, clamp(farOf(file, s, l) - d, -4, 4)); delete s.hold; }, 'space-wheel'); };
+    const wheel = (q: WheelEvent) => { const c = chosen(); q.preventDefault(); q.stopPropagation(); if (!c) return; const p = get().project, foot = footNow(p), file = sceneFor(foot), l = foot && file && lookAt(p, file, foot, player.time, 0.5, 0.5); if (!l || !file || l.shot !== c.space!.shot) return; const d = clamp(-q.deltaY, -60, 60) * 0.004; if (q.ctrlKey || q.shiftKey || (c.space!.on && !isSurface(c)) || file.shots[l.shot].kind !== 'moves') grow(c, { s: c.scale, size: c.space!.size }, Math.exp(d), 'space-wheel'); else changeSheet(c.id, (s) => { s.at = putFar(file, s, l, clamp(farOf(file, s, l) - d, -4, 4)); delete s.hold; delete s.grow; }, 'space-wheel'); };
     const ends = new AbortController(), o1 = { signal: ends.signal }; e.addEventListener('pointerdown', down, o1); e.addEventListener('pointermove', move, o1); e.addEventListener('pointerup', up, o1); e.addEventListener('pointercancel', up, o1); e.addEventListener('wheel', wheel, { ...o1, passive: false });
     const fresh = () => { picture = ''; wake(); }, offs = [subscribe(fresh), player.subscribe(fresh)], o = new ResizeObserver(measure); o.observe(e); const fr = e.parentElement!.querySelector('.st-frame'); if (fr) o.observe(fr); measure(); const late = window.setTimeout(measure, 200);
     return () => { ends.abort(); cancelAnimationFrame(raf); clearTimeout(late); for (const f of offs) f(); o.disconnect(); };
