@@ -110,6 +110,7 @@ How often it looks: about 4 times a second at a person who moves calmly, up to 1
 | Exact outlines of every picture (three clips of a public test set, measuring only): somebody jumping, dancing, breakdancing; overlap / edge | 93.1/91.9, 84.4/73.9, 86.6/77.4 | 93.5/92.6, 86.7/77.1, 87.2/77.7 |
 
 Single runs differ by up to 1 point, because how far a look is ahead depends on the computer's speed at that moment.
+
 A note (`epic.cut.two`) keeps a phone from starting a second worker again after its browser closed the page in the middle.
 
 Somebody who leaves the picture and comes back is found a few pictures late; `Cutter.returns` then goes back from there to the first picture that shows them. Empty pictures are not kept in mind any more.
