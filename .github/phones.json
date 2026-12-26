@@ -1,44 +1,95 @@
 {
- "android": [],
+ "android": [
+  {
+   "name": "android-1-small-low-end-j",
+   "api": 33,
+   "size": "720x1280",
+   "dpi": 320,
+   "ram": 2048,
+   "cores": 2,
+   "walk": "^99-phone/(cutout|cutoutLong)$",
+   "short": "1"
+  },
+  {
+   "name": "android-2-tall-low-end-j",
+   "api": 34,
+   "size": "720x1600",
+   "dpi": 320,
+   "ram": 2048,
+   "cores": 2,
+   "walk": "^99-phone/(cutout|cutoutLong)$",
+   "short": "1"
+  },
+  {
+   "name": "android-3-cheap-j",
+   "api": 35,
+   "size": "720x1612",
+   "dpi": 300,
+   "ram": 3072,
+   "cores": 4,
+   "walk": "^99-phone/(cutout|cutoutLong)$",
+   "short": "1"
+  },
+  {
+   "name": "android-4-normal-j",
+   "api": 36,
+   "size": "1080x2400",
+   "dpi": 420,
+   "ram": 4096,
+   "cores": 4,
+   "walk": "^99-phone/(cutout|cutoutLong)$",
+   "short": "1"
+  },
+  {
+   "name": "android-5-large-j",
+   "api": 36,
+   "size": "1344x2992",
+   "dpi": 480,
+   "ram": 6144,
+   "cores": 4,
+   "walk": "^99-phone/(cutout|cutoutLong)$",
+   "short": "1"
+  }
+ ],
  "ios": [
   {
-   "name": "iphone-1-se-i",
+   "name": "iphone-1-se-j",
    "mac": "macos-15",
    "phone": "iPhone SE (3rd generation)",
    "ios": 18,
-   "walk": "^99-phone/(what|closeAndOpen|updated)$",
+   "walk": "^99-phone/(cutout|cutoutLong)$",
    "short": "1"
   },
   {
-   "name": "iphone-2-13-mini-i",
+   "name": "iphone-2-13-mini-j",
    "mac": "macos-15",
    "phone": "iPhone 13 mini",
    "ios": 18,
-   "walk": "^99-phone/(what|closeAndOpen|updated)$",
+   "walk": "^99-phone/(cutout|cutoutLong)$",
    "short": "1"
   },
   {
-   "name": "iphone-3-16-i",
+   "name": "iphone-3-16-j",
    "mac": "macos-15",
    "phone": "iPhone 16",
    "ios": 18,
-   "walk": "^99-phone/(what|closeAndOpen|updated)$",
+   "walk": "^99-phone/(cutout|cutoutLong)$",
    "short": "1"
   },
   {
-   "name": "iphone-4-17-i",
+   "name": "iphone-4-17-j",
    "mac": "macos-26",
    "phone": "iPhone 17",
    "ios": 26,
-   "walk": "^99-phone/(what|closeAndOpen|updated)$",
+   "walk": "^99-phone/(cutout|cutoutLong)$",
    "short": "1"
   },
   {
-   "name": "iphone-5-17-pro-max-i",
+   "name": "iphone-5-17-pro-max-j",
    "mac": "macos-26",
    "phone": "iPhone 17 Pro Max",
    "ios": 26,
-   "walk": "^99-phone/(what|closeAndOpen|updated)$",
+   "walk": "^99-phone/(cutout|cutoutLong)$",
    "short": "1"
   }
  ]
