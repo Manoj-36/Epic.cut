@@ -13,6 +13,12 @@ EX(grow) int grow(unsigned bytes) { unsigned have = __builtin_wasm_memory_size(0
 #define M(a, b) wasm_f32x4_mul(a, b)
 #define A(a, b) wasm_f32x4_add(a, b)
 #define SB(a, b) wasm_f32x4_sub(a, b)
+// a times b on top of c. Newer browsers do both in one step (build.sh makes a program with it and one without).
+#ifdef __wasm_relaxed_simd__
+#define FM(a, b, c) wasm_f32x4_relaxed_madd(a, b, c)
+#else
+#define FM(a, b, c) wasm_f32x4_add(wasm_f32x4_mul(a, b), c)
+#endif
 
 #define R1(X) X(0)
 #define R2(X) R1(X) X(1)
@@ -21,7 +27,7 @@ EX(grow) int grow(unsigned bytes) { unsigned have = __builtin_wasm_memory_size(0
 #define R5(X) R4(X) X(4)
 #define R6(X) R5(X) X(5)
 #define DEF(r) V a##r = b0, c##r = b1; const float *x##r = x + r * xs;
-#define STEP(r) { V s = S1(x##r + k); a##r = A(a##r, M(s, w0)); c##r = A(c##r, M(s, w1)); }
+#define STEP(r) { V s = S1(x##r + k); a##r = FM(s, w0, a##r); c##r = FM(s, w1, c##r); }
 #define OUT(r) ST(y + r * ys, a##r); ST(y + r * ys + 4, c##r);
 #define ADDTO(r) ST(y + r * ys, A(a##r, L(y + r * ys))); ST(y + r * ys + 4, A(c##r, L(y + r * ys + 4)));
 #define KERN(NAME, R, END) static void NAME(int K, const float *x, int xs, const float *w, float *y, int ys) { \
@@ -38,7 +44,7 @@ static void rows(int add, int n, int K, int C, const float *x, int xs, const flo
 // y (n by C) = x (n by K) times the weights, plus the offsets; `add`: on top of what is in y.
 EX(gemm) void gemm(int add, int n, int K, int C, const float *x, const float *w, float *y) { for (int i = 0; i < n; i += 48) rows(add, n - i < 48 ? n - i : 48, K, C, x + i * K, K, w, y + i * C, C); }
 
-static inline V fma3(V a, V b, V c) { return A(M(a, b), c); }
+static inline V fma3(V a, V b, V c) { return FM(a, b, c); }
 static inline V vexp(V x) { // for x from -87 to 87
   x = wasm_f32x4_pmax(wasm_f32x4_pmin(x, K1(87.f)), K1(-87.f));
   V n = wasm_f32x4_nearest(M(x, K1(1.44269504088896341f))), r = SB(SB(x, M(n, K1(0.693359375f))), M(n, K1(-2.12194440e-4f)));
@@ -46,13 +52,12 @@ static inline V vexp(V x) { // for x from -87 to 87
   p = A(A(M(M(r, r), p), r), K1(1.f));
   return wasm_i32x4_add(p, wasm_i32x4_shl(wasm_i32x4_trunc_sat_f32x4(n), 23));
 }
-// x times the share of a bell curve below x.
+// x times the share of a bell curve below x: what the curve takes off beyond |x| is a sum of powers, right to 0.00003.
 static void gelu_(int n, float *x) {
   for (int i = 0; i < n; i += 4) {
-    V v = L(x + i), z = M(wasm_f32x4_abs(v), K1(0.70710678118f)), t = wasm_f32x4_div(K1(1.f), fma3(z, K1(0.3275911f), K1(1.f)));
-    V p = fma3(t, K1(1.061405429f), K1(-1.453152027f)); p = fma3(p, t, K1(1.421413741f)); p = fma3(p, t, K1(-0.284496736f)); p = fma3(p, t, K1(0.254829592f));
-    V q = M(M(M(p, t), vexp(wasm_f32x4_neg(M(z, z)))), K1(0.5f)); // the share beyond |x|
-    ST(x + i, SB(wasm_f32x4_pmax(v, K1(0.f)), M(wasm_f32x4_abs(v), q)));
+    V v = L(x + i), u = wasm_f32x4_pmin(wasm_f32x4_abs(v), K1(4.3f)), q = K1(8.72459198e-07f);
+    q = FM(q, u, K1(-3.60963277e-05f)); q = FM(q, u, K1(0.000570488986f)); q = FM(q, u, K1(-0.00468211048f)); q = FM(q, u, K1(0.0217357798f)); q = FM(q, u, K1(-0.0551188433f)); q = FM(q, u, K1(0.0572844101f)); q = FM(q, u, K1(0.0220952164f)); q = FM(q, u, K1(0.0198995269f)); q = FM(q, u, K1(-0.403499964f)); q = FM(q, u, K1(0.500406332f)); q = FM(q, u, K1(-5.97645407e-06f));
+    ST(x + i, SB(wasm_f32x4_pmax(v, K1(0.f)), q));
   }
 }
 EX(gelu) void gelu(int n, float *x) { gelu_(n, x); }
@@ -67,9 +72,9 @@ EX(deep) void deep(int k, int W, int H, int C, int step, const float *x, const f
     for (int v = 0, q = 0; v < k; v++) for (int u = 0; u < k; u++, q++) { int X = i + u - r, Y = j + v - r; at[q] = X < 0 || Y < 0 || X >= W || Y >= H ? zero : x + (Y * W + X) * C; }
     if (n == 9) for (int c = 0; c < C; c += 4) {
       V s = L(b + c);
-#define T(q) s = A(s, M(L(at[q] + c), L(w + q * C + c)));
+#define T(q) s = FM(L(at[q] + c), L(w + q * C + c), s);
       T(0) T(1) T(2) T(3) T(4) T(5) T(6) T(7) T(8) ST(y + c, s);
-    } else for (int c = 0; c < C; c += 8) { V s = L(b + c), z = L(b + c + 4); for (int q = 0; q < n; q++) { s = A(s, M(L(at[q] + c), L(w + q * C + c))); z = A(z, M(L(at[q] + c + 4), L(w + q * C + c + 4))); } ST(y + c, s); ST(y + c + 4, z); }
+    } else for (int c = 0; c < C; c += 8) { V s = L(b + c), z = L(b + c + 4); for (int q = 0; q < n; q++) { s = FM(L(at[q] + c), L(w + q * C + c), s); z = FM(L(at[q] + c + 4), L(w + q * C + c + 4), z); } ST(y + c, s); ST(y + c + 4, z); }
   }
 }
 // All channels over 3 by 3 pixels, every second pixel.
@@ -102,7 +107,7 @@ EX(turn) void turn(int n, int C, const float *x, float *y) { for (int c = 0; c <
 EX(norm) void norm(int n, int C, const float *x, const float *g, const float *b, float *y, float tiny) {
   for (int i = 0; i < n; i++, x += C, y += C) {
     V s = K1(0), q = K1(0); for (int c = 0; c < C; c += 4) s = A(s, L(x + c)); float m = (wasm_f32x4_extract_lane(s, 0) + wasm_f32x4_extract_lane(s, 1) + wasm_f32x4_extract_lane(s, 2) + wasm_f32x4_extract_lane(s, 3)) / C;
-    for (int c = 0; c < C; c += 4) { V d = SB(L(x + c), K1(m)); q = A(q, M(d, d)); } float v = (wasm_f32x4_extract_lane(q, 0) + wasm_f32x4_extract_lane(q, 1) + wasm_f32x4_extract_lane(q, 2) + wasm_f32x4_extract_lane(q, 3)) / C;
+    for (int c = 0; c < C; c += 4) { V d = SB(L(x + c), K1(m)); q = FM(d, d, q); } float v = (wasm_f32x4_extract_lane(q, 0) + wasm_f32x4_extract_lane(q, 1) + wasm_f32x4_extract_lane(q, 2) + wasm_f32x4_extract_lane(q, 3)) / C;
     V k = K1(1.f / __builtin_sqrtf(v + tiny)); for (int c = 0; c < C; c += 4) ST(y + c, A(M(M(SB(L(x + c), K1(m)), k), L(g + c)), L(b + c)));
   }
 }
@@ -124,8 +129,8 @@ EX(gather) void gather(int n, int m, int C, const float *q, const float *keys, c
       int *ix = (int *)(t + 36 * m8), k = 0; float lost = 0, cut = least * sum; for (int j = 0; j < m; j++) { ix[k] = j; int on = s[j] > cut; k += on; if (!on) lost += s[j]; } used += k; float one = 1.f / (sum - lost);
       float *o = y + (i + r) * C; for (int c = 0; c < C; c += 4) ST(o + c, K1(0));
       int a = 0; for (; a + 4 <= k; a += 4) { const float *v0 = val + ix[a] * C, *v1 = val + ix[a + 1] * C, *v2 = val + ix[a + 2] * C, *v3 = val + ix[a + 3] * C; V p0 = K1(s[ix[a]] * one), p1_ = K1(s[ix[a + 1]] * one), p2_ = K1(s[ix[a + 2]] * one), p3_ = K1(s[ix[a + 3]] * one);
-        for (int c = 0; c < C; c += 4) ST(o + c, A(L(o + c), A(A(M(p0, L(v0 + c)), M(p1_, L(v1 + c))), A(M(p2_, L(v2 + c)), M(p3_, L(v3 + c)))))); }
-      for (; a < k; a++) { const float *v0 = val + ix[a] * C; V p0 = K1(s[ix[a]] * one); for (int c = 0; c < C; c += 4) ST(o + c, A(L(o + c), M(p0, L(v0 + c)))); }
+        for (int c = 0; c < C; c += 4) ST(o + c, FM(p3_, L(v3 + c), FM(p2_, L(v2 + c), FM(p1_, L(v1 + c), FM(p0, L(v0 + c), L(o + c)))))); }
+      for (; a < k; a++) { const float *v0 = val + ix[a] * C; V p0 = K1(s[ix[a]] * one); for (int c = 0; c < C; c += 4) ST(o + c, FM(p0, L(v0 + c), L(o + c))); }
     } }
 }
 // x += (relu(z w1)) w2, with w2 row by row: most of the wide numbers are zero, and those are left out.
@@ -135,8 +140,41 @@ EX(wide) void wide(int n, int C, int H, const float *z, float *x, const float *w
     for (int r = 0; r < m; r++) { const float *s = t + r * H; float *o = x + (i + r) * C; int ix[2052], k = 0; for (int j = 0; j < H; j++) { ix[k] = j; k += s[j] > 0; } used += k; V acc;
       for (int c = 0; c < C; c += 4) ST(o + c, A(L(o + c), L(b + c)));
       int a = 0; for (; a + 4 <= k; a += 4) { const float *v0 = w2 + ix[a] * C, *v1 = w2 + ix[a + 1] * C, *v2 = w2 + ix[a + 2] * C, *v3 = w2 + ix[a + 3] * C; V p0 = S1(s + ix[a]), p1_ = S1(s + ix[a + 1]), p2_ = S1(s + ix[a + 2]), p3_ = S1(s + ix[a + 3]);
-        for (int c = 0; c < C; c += 4) ST(o + c, A(L(o + c), A(A(M(p0, L(v0 + c)), M(p1_, L(v1 + c))), A(M(p2_, L(v2 + c)), M(p3_, L(v3 + c)))))); }
-      for (; a < k; a++) { const float *v0 = w2 + ix[a] * C; V p0 = S1(s + ix[a]); for (int c = 0; c < C; c += 4) ST(o + c, A(L(o + c), M(p0, L(v0 + c)))); } } }
+        for (int c = 0; c < C; c += 4) ST(o + c, FM(p3_, L(v3 + c), FM(p2_, L(v2 + c), FM(p1_, L(v1 + c), FM(p0, L(v0 + c), L(o + c)))))); }
+      for (; a < k; a++) { const float *v0 = w2 + ix[a] * C; V p0 = S1(s + ix[a]); for (int c = 0; c < C; c += 4) ST(o + c, FM(p0, L(v0 + c), L(o + c))); } } }
 }
 void *memset(void *p, int v, unsigned long n) { unsigned char *q = p; while (n--) *q++ = v; return p; }
 void *memcpy(void *d, const void *s, unsigned long n) { unsigned char *q = d; const unsigned char *r = s; while (n--) *q++ = *r++; return d; }
+
+// For the small third network (graph.ts), step by step. Four sizes, how far apart in x each of them lies; y is without gaps.
+EX(perm) void perm(int a, int b, int c, int d, int sa, int sb, int sc, int sd, const float *x, float *y) {
+  for (int i = 0; i < a; i++) for (int j = 0; j < b; j++) for (int k = 0; k < c; k++) { const float *p = x + i * sa + j * sb + k * sc; for (int l = 0; l < d; l++, p += sd) *y++ = *p; }
+}
+// y (n by C) = a (n by K) times b (K by C). t: room for (C + 8) * (K + 1) + (C + 8) * 48.
+EX(times) void times(int n, int K, int C, const float *a, const float *b, float *t, float *y) {
+  const int C8 = (C + 7) & ~7; float *p = t, *z = t + C8 * (K + 1);
+  for (int c = 0; c < C; c += 8) { ST(p, K1(0)); ST(p + 4, K1(0)); p += 8; if (c + 8 <= C) for (int k = 0; k < K; k++, p += 8) { ST(p, L(b + k * C + c)); ST(p + 4, L(b + k * C + c + 4)); } else for (int k = 0; k < K; k++, p += 8) for (int d = 0; d < 8; d++) p[d] = c + d < C ? b[k * C + c + d] : 0; }
+  for (int i = 0; i < n; i += 48) { int m = n - i < 48 ? n - i : 48; if (C8 == C) rows(0, m, K, C, a + i * K, K, t, y + i * C, C); else { rows(0, m, K, C8, a + i * K, K, t, z, C8); for (int r = 0; r < m; r++) for (int c = 0; c < C; c++) y[(i + r) * C + c] = z[r * C8 + c]; } }
+}
+// Shares that add up to one in every row.
+EX(shares) void shares(int n, int C, const float *x, float *y) {
+  for (int i = 0; i < n; i++, x += C, y += C) { float top = x[0]; for (int c = 1; c < C; c++) if (x[c] > top) top = x[c]; float sum = 0; int c = 0; V z = K1(0);
+    for (; c + 4 <= C; c += 4) { V e = vexp(SB(L(x + c), K1(top))); ST(y + c, e); z = A(z, e); }
+    if (c < C) { float q[4] = {-1e30f, -1e30f, -1e30f, -1e30f}; for (int d = c; d < C; d++) q[d - c] = x[d] - top; V e = vexp(L(q)); ST(q, e); for (int d = c; d < C; d++) { y[d] = q[d - c]; sum += y[d]; } }
+    sum += wasm_f32x4_extract_lane(z, 0) + wasm_f32x4_extract_lane(z, 1) + wasm_f32x4_extract_lane(z, 2) + wasm_f32x4_extract_lane(z, 3); sum = 1.f / sum; for (c = 0; c < C; c++) y[c] *= sum; }
+}
+
+// Two rows of numbers into one, number by number; a step of 0 takes the same number all along.
+#define PAIR(E) for (; i + 4 <= n; i += 4) { V p = ia ? L(a + i) : u, q = ib ? L(b + i) : v; ST(y + i, E); }
+#define PAIR1(E) for (; i < n; i++) { float p = a[ia ? i : 0], q = b[ib ? i : 0]; y[i] = E; }
+#define ON(E) wasm_v128_and(E, K1(1.f))
+EX(pair) void pair(int op, int n, const float *a, int ia, const float *b, int ib, float *y) {
+  V u = S1(a), v = S1(b); int i = 0;
+  if (op == 0) { PAIR(A(p, q)) PAIR1(p + q) } else if (op == 1) { PAIR(M(p, q)) PAIR1(p * q) } else if (op == 2) { PAIR(SB(p, q)) PAIR1(p - q) } else if (op == 3) { PAIR(wasm_f32x4_div(p, q)) PAIR1(p / q) }
+  else if (op == 4) { PAIR(ON(wasm_f32x4_gt(p, q))) PAIR1(p > q) } else if (op == 5) { PAIR(ON(wasm_f32x4_lt(p, q))) PAIR1(p < q) } else if (op == 6) { PAIR(ON(wasm_f32x4_ge(p, q))) PAIR1(p >= q) } else { PAIR1(p != 0 && q != 0) }
+}
+EX(clip) void clip(int n, const float *x, float lo, float hi, float *y) { int i = 0; for (; i + 4 <= n; i += 4) ST(y + i, wasm_f32x4_pmin(wasm_f32x4_pmax(L(x + i), K1(lo)), K1(hi))); for (; i < n; i++) y[i] = x[i] < lo ? lo : x[i] > hi ? hi : x[i]; }
+EX(total) float total(int n, const float *x) { V s = K1(0); int i = 0; for (; i + 4 <= n; i += 4) s = A(s, L(x + i)); float t = wasm_f32x4_extract_lane(s, 0) + wasm_f32x4_extract_lane(s, 1) + wasm_f32x4_extract_lane(s, 2) + wasm_f32x4_extract_lane(s, 3); for (; i < n; i++) t += x[i]; return t; }
+// Squares of s by s pixels, each as one row, and back from rows of 2 by 2 to maps.
+EX(cut) void cut(int C, int H, int W, int s, const float *x, float *y) { for (int j = 0; j < H; j += s) for (int i = 0; i < W; i += s) for (int c = 0; c < C; c++) for (int e = 0; e < s; e++) for (int g = 0; g < s; g++) *y++ = x[(c * H + j + e) * W + i + g]; }
+EX(paste) void paste(int C, int h, int w, const float *x, float *y) { const int W = w * 2, K = C * 4; for (int c = 0; c < C; c++) for (int j = 0; j < h; j++) { float *o = y + (c * h * 2 + j * 2) * W; const float *p = x + j * w * K + c * 4; for (int i = 0; i < w; i++, p += K) { o[i * 2] = p[0]; o[i * 2 + 1] = p[1]; o[W + i * 2] = p[2]; o[W + i * 2 + 1] = p[3]; } } }

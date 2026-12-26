@@ -19,11 +19,14 @@ let shelf!: Shelf, list: Manifest = { v: 1, models: [] }, reach = { webgpu: fals
 let ready: Promise<void> = Promise.resolve();
 /** Models that failed on this graphics chip. */
 const noChip = new Set<string>();
+/** Models that this device could not hold after all. The next best one takes over. */
+const tooBig = new Set<string>();
+const best = (lang: string) => pick({ ...list, models: list.models.filter((m) => !tooBig.has(m.id)) }, lang, reach);
 let kept: { key: string; graphs: Graphs } | null = null;
 
 const useGpu = (m: SpeechModel) => reach.webgpu && m.webgpu !== 'no';
 const state = async (lang: string): Promise<LangState> => {
-  const c = pick(list, lang, reach);
+  const c = best(lang);
   if (!c.model) return { lang, why: c.why };
   const m = c.model, rt = useGpu(m) ? 'gpu' : 'cpu', left = (await shelf.missing(partsOf(m, lang))).reduce((n, p) => n + p.size, 0) + ((await shelf.has(FILES[rt].split('/').pop()!)) ? 0 : RUNTIME[rt]);
   return { lang, model: { id: m.id, name: m.name, licence: m.licence, precision: m.precision, size: sizeOf(m, lang), left, score: m.scores?.[lang] } };
@@ -58,6 +61,7 @@ const sound = async (asset: string, from: number, to: number) => {
   return to16k(m.x, m.rate, m.skip, Math.round((to - from) * 16000));
 };
 
+let spoke = false; // words were written in this run
 let short = 0; // bytes that have to be free
 /** Takes a model off the device. Models can share a part, such as the alphabet: one that another model here needs stays. */
 const drop = async (m: SpeechModel) => {
@@ -73,7 +77,7 @@ const outgrown = async (now: SpeechModel, lang: string) => {
 };
 
 const start = async (m: Extract<ToSpeech, { type: 'start' }>) => {
-  const c = pick(list, m.lang, reach);
+  const c = best(m.lang);
   if (!c.model) throw new Error('Captions for this language are not in this version of Epic Cut.');
   const model = c.model, gpu = useGpu(model), all = (await state(m.lang)).model!.left;
   let got = 0, said = 0;
@@ -94,7 +98,7 @@ const start = async (m: Extract<ToSpeech, { type: 'start' }>) => {
     post({ type: 'stage', id: m.id, stage: 'hear', done, total });
     for (const [i, s] of m.stretches.entries()) {
       for await (const b of listen(h, { from: s.from, to: s.to, lang: m.lang, longest: longest(model, m.lang), careful: m.careful, sound: (a, z) => sound(s.asset, a, z) })) {
-        if (b.words.length) { written = true; post({ type: 'words', id: m.id, stretch: i, words: b.words }); }
+        if (b.words.length) { written = spoke = true; post({ type: 'words', id: m.id, stretch: i, words: b.words }); }
         post({ type: 'stage', id: m.id, stage: 'hear', done: done + b.upTo - s.from, total });
       }
       done += s.to - s.from;
@@ -107,10 +111,22 @@ const start = async (m: Extract<ToSpeech, { type: 'start' }>) => {
   }
 };
 
+const full = (e: unknown) => /out of memory|allocat|bad_alloc/i.test(String(e));
+/** The large kinds are not for every computer. One without the room for them gets the next best, and is not asked again when it was the memory. */
+const begin = async (m: Extract<ToSpeech, { type: 'start' }>): Promise<void> => {
+  const model = best(m.lang).model; spoke = false;
+  try { await start(m); } catch (e) {
+    if (!model || spoke || !(e instanceof NoRoom || full(e))) throw e;
+    tooBig.add(model.id); if (!best(m.lang).model) { tooBig.delete(model.id); throw e; }
+    console.warn('speech: too large for this device, using the next best', model.id, e); if (full(e)) post({ type: 'less' });
+    await kept?.graphs.close().catch(() => {}); kept = null; await drop(model); return begin(m);
+  }
+};
+
 const plainly = (e: unknown) =>
   e instanceof NoNetwork ? 'The internet connection dropped. Check it and try again. It goes on where it stopped.'
     : e instanceof NoRoom ? `There is not enough free space on this device for these captions. Free about ${Math.max(1, Math.ceil(short / 1e8)) * 100} MB, then try again.`
-      : /out of memory|allocat|bad_alloc/i.test(String(e)) ? 'This device ran out of memory while listening. Close other apps and tabs, then try again.' : (e as Error)?.message ?? String(e);
+      : full(e) ? 'This device ran out of memory while listening. Close other apps and tabs, then try again.' : (e as Error)?.message ?? String(e);
 
 self.onmessage = async (ev: MessageEvent<ToSpeech>) => {
   const m = ev.data;
@@ -120,7 +136,7 @@ self.onmessage = async (ev: MessageEvent<ToSpeech>) => {
     case 'forget': { await ready; const x = list.models.find((q) => q.id === m.model); if (x) await drop(x); await tell(); break; }
     case 'start':
       await ready;
-      try { await start(m); post({ type: 'end', id: m.id }); } catch (e) { console.warn('speech', e); post({ type: 'failed', id: m.id, message: plainly(e) }); }
+      try { await begin(m); post({ type: 'end', id: m.id }); } catch (e) { console.warn('speech', e); post({ type: 'failed', id: m.id, message: plainly(e) }); }
       await tell();
   }
 };

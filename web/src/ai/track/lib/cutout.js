@@ -19,21 +19,24 @@ export const numbers = (px, size, ch = 4) => {
   return a;
 };
 
+/** Numbers with their sizes, as the runtime's own kind, where there is no runtime. */
+class Plain { constructor(type, data, dims) { this.type = type; this.data = data; this.dims = dims; } async getData() { return this.data; } dispose() {} }
+
 /** The memory of one followed object: pictures marked by hand and the last ones that were followed. */
 export class Thing { marked = []; past = []; }
 
 export class Cutout {
   /** load(name) returns the bytes of a file of the model folder. `memory` = how many earlier pictures are looked at (2 to 7).
-   *  `own(load, size)`: does the encoder's and the memory's part with a program of its own (net/hands.ts). */
+   *  `own(load, size)`: does all of it with a program of its own (net/hands.ts), without the general runtime: `ort` may be null then. */
   static async create(ort, load, options = {}, memory, own) {
-    const c = new Cutout(); c.ort = ort;
+    const c = new Cutout(); c.ort = ort ?? { Tensor: Plain };
     c.k = JSON.parse(new TextDecoder().decode(await load('constants.json')));
     c.size = c.k.size; c.side = c.size / 4; c.memory = memory ?? c.k.memory ?? 7;
     // what only another model reads stays on the graphics card
     const gpu = JSON.stringify(options.executionProviders ?? '').includes('webgpu') ? { preferredOutputLocation: 'gpu-buffer' } : {};
     const open = async (name, more) => ort.InferenceSession.create(await load(name + '.onnx'), { extra: { session: { disable_quant_qdq: '1' } }, ...options, ...more }); // unpacks the 8-bit weights once, at loading, not in every run
     if (own) c.own = await own(load, c.size); else c.encoder = await open('encoder', { ...gpu, freeDimensionOverrides: { size: c.size } });
-    c.decoder = await open('decoder');
+    if (own) c.decoder = { run: async (x) => Object.fromEntries(Object.entries(c.own.draw(x)).map(([k, v]) => [k, c.#t(v.data, v.dims)])), release: () => {} }; else c.decoder = await open('decoder');
     if (!own) { c.remember = await open('memory-encoder'); c.attend = await open('memory-attention', gpu); }
     c.none = c.#t(new Float32Array(c.side * c.side), [1, 1, c.side, c.side]);
     return c;

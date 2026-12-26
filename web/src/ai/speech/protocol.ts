@@ -19,5 +19,6 @@ export type FromSpeech =
   | { type: 'stage'; id: number; stage: 'fetch' | 'open' | 'hear'; done: number; total: number }
   | { type: 'need'; n: number; asset: string; from: number; to: number }
   | { type: 'words'; id: number; stretch: number; words: Word[] }
+  | { type: 'less' } // the large kind was too much for this device's memory
   | { type: 'end'; id: number }
   | { type: 'failed'; id: number; message: string };

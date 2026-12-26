@@ -7,6 +7,8 @@ import { type Fit, type Line, type Word, linesOf } from '../../../core/words.ts'
 import type { FromSpeech, LangState, Stretch, ToSpeech } from '../../../ai/speech/protocol.ts';
 import { appBase } from '../../player.ts';
 import { isApple } from '../../home/offline.ts';
+import { isPhone } from '../../home/apple.ts';
+import { roomFor } from '../../../ai/speech/manifest.ts';
 import { edit, get, player, settle } from '../../store.ts';
 import { endWork, showWork } from '../../work.tsx';
 import { langOf } from '../../../ai/speech/languages.ts';
@@ -81,16 +83,17 @@ export const wholeNow = () => whole?.at(performance.now()) ?? 0;
 
 let w: Worker | null = null, bye = 0, jobs = 0, on: ((m: FromSpeech) => void) | null = null;
 const send = (m: ToSpeech, tr: Transferable[] = []) => w?.postMessage(m, tr);
+const LESS = 'epic.hear.less', less = (now?: true) => { try { if (now) localStorage.setItem(LESS, '1'); return !!localStorage.getItem(LESS); } catch { return false; } };
 /** Memory a browser tab can be expected to give a model on this device. A guess: iPhones tell nothing and close tabs that take
  *  too much, others tell their memory roughly, and for the rest the device class has to do. */
-const memory = () => { const d = player.device, gb = d?.memory ?? { low: 2, mid: 4, high: 8 }[d?.tier ?? 'mid']; return isApple() ? 1000 : gb <= 2 ? 500 : gb <= 4 ? 1200 : 4000; };
+const memory = () => { const d = player.device, gb = d?.memory ?? { low: 2, mid: 4, high: 8 }[d?.tier ?? 'mid']; return Math.min(less() ? 1200 : 9999, roomFor({ apple: isApple(), phone: isPhone(), gb })); };
 const wake = () => {
   clearTimeout(bye);
   if (w) return;
   w = new Worker(new URL('../../../ai/speech/worker.ts', import.meta.url), { type: 'module' });
   w.onmessage = async (e: MessageEvent<FromSpeech>) => {
     const m = e.data;
-    if (m.type === 'seen') { put({ langs: m.langs }); rest(); } else if (m.type === 'need') {
+    if (m.type === 'seen') { put({ langs: m.langs }); rest(); } else if (m.type === 'less') less(true); else if (m.type === 'need') {
       const r = await player.piece(m.asset, m.from, m.to).catch(() => null);
       send({ type: 'sound', n: m.n, x: r?.x ?? null, rate: r?.rate ?? 48000, skip: r?.skip ?? 0 }, r ? [r.x.buffer] : []);
     } else { if (m.type === 'failed') void askNewer(); on?.(m); }

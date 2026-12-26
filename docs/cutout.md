@@ -82,9 +82,10 @@ checks them against `public/models/cutout/manifest.json` (`--note` writes that a
 - A correction that adds a second thing keeps it apart only within the same run. Corrected again later, it is part of the whole and thin things may get lost sooner.
 
 ### On a processor (Dec 25)
-Phones without a usable graphics chip do all of it on the processor, and there most of the time goes into three networks: looking at a picture, remembering, and keeping. `src/ai/track/net/` works those out with a small program of its own (`net.c`, built by `net/build.sh` into `program.ts`; reads the same model files) instead of the general runtime, which now only runs the small decoder. It gives the same numbers to 3 or more decimals (`tests/cutnet.test.ts`), and saves time by
+Phones without a usable graphics chip do all of it on the processor, and there most of the time goes into four networks: looking at a picture, remembering, drawing the outline, and keeping. `src/ai/track/net/` works all of them out with a small program of its own (`net.c`, built by `net/build.sh` into `program.ts`; reads the same model files). The general runtime is not even loaded then; it is only the way out where the small program fails. The three heavy ones are written out in `net.ts`, the small one that draws the outline runs step by step in `graph.ts`. The numbers are the same to 3 or more decimals (`tests/cutnet.test.ts`), and time is saved by
 
-- keeping a few pixels close by while they go through several steps, and rounding (gelu) four numbers at a time;
+- multiplying and adding in one step where the browser can (relaxed SIMD: the build holds the program twice, and `program()` picks): 1.4 times as fast in the plain sums;
+- keeping a few pixels close by while they go through several steps, and rounding (gelu) four numbers at a time, with a short sum of powers instead of a division and an exponential;
 - joining steps that are only additions and multiplications in a row;
 - leaving out shares of memory below a ten-thousandth, and the 94% of the wide layer that are zero.
 

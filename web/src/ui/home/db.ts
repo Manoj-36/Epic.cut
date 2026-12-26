@@ -15,11 +15,20 @@ export const openDb = () => (db ??= new Promise<IDBDatabase>((ok, no) => {
   q.onerror = () => no(q.error); q.onblocked = () => no(new Error('blocked'));
 })).catch((e) => { db = null; throw e; });
 
+const SAFARI = typeof navigator !== 'undefined' && /AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Android/.test(navigator.userAgent);
 const run = async <T,>(s: StoreName, mode: IDBTransactionMode, f: (o: IDBObjectStore) => IDBRequest<T> | void): Promise<T> => {
   for (let n = 0; ; n++) {
     const d = await openDb();
     try {
-      return await new Promise<T>((ok, no) => { const t = d.transaction(s, mode), r = f(t.objectStore(s)); t.commit?.(); /* A page that is left right now may never get to say that it is done. Safari puts it to sleep as it is, and an unfinished one kept every later page waiting for the store. */ t.oncomplete = () => ok(r ? r.result : (undefined as T)); t.onerror = () => no(t.error); t.onabort = () => no(t.error ?? new Error('stopped')); });
+      return await new Promise<T>((ok, no) => {
+        const t = d.transaction(s, mode), r = f(t.objectStore(s)); let over = false;
+        // A page that is left right now may never get to say that it is done: Safari puts it to sleep as it is, and an unfinished one, a
+        // read too, kept every later page waiting for the store. Chrome may call a large read complete before its answer is there.
+        if (mode === 'readwrite' || SAFARI) t.commit?.();
+        const done = () => { if (!r) ok(undefined as T); else if (r.readyState === 'done') ok(r.result); else over = true; };
+        t.oncomplete = done; if (r) r.onsuccess = () => { if (over) done(); };
+        t.onerror = () => no(t.error); t.onabort = () => no(t.error ?? new Error('stopped'));
+      });
     } catch (e) { if (n || (e as DOMException).name !== 'InvalidStateError') throw e; db = null; } // the connection had gone: once more with a new one
   }
 };
