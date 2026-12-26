@@ -19,7 +19,7 @@ const run = async <T,>(s: StoreName, mode: IDBTransactionMode, f: (o: IDBObjectS
   for (let n = 0; ; n++) {
     const d = await openDb();
     try {
-      return await new Promise<T>((ok, no) => { const t = d.transaction(s, mode), r = f(t.objectStore(s)); t.oncomplete = () => ok(r ? r.result : (undefined as T)); t.onerror = () => no(t.error); t.onabort = () => no(t.error ?? new Error('stopped')); });
+      return await new Promise<T>((ok, no) => { const t = d.transaction(s, mode), r = f(t.objectStore(s)); if (mode === 'readwrite') t.commit?.(); /* A page that is left right now may never get to say that it is done. Safari puts it to sleep as it is, and an unfinished change kept every later page waiting for the store. */ t.oncomplete = () => ok(r ? r.result : (undefined as T)); t.onerror = () => no(t.error); t.onabort = () => no(t.error ?? new Error('stopped')); });
     } catch (e) { if (n || (e as DOMException).name !== 'InvalidStateError') throw e; db = null; } // the connection had gone: once more with a new one
   }
 };
