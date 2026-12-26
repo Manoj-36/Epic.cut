@@ -5,6 +5,7 @@ import { type Asset, uid } from '../core/model.ts';
 import { LIMITS, type Limits } from './device.ts';
 import { stereo } from './sound.ts';
 import { type Moving, loadMoving } from './moving.ts';
+import { still } from './still.ts';
 
 /** Shared settings, changed by the worker once it knows the device. */
 export const tune: { limits: Limits } = { limits: LIMITS.mid };
@@ -377,7 +378,7 @@ export class FrameSource implements Source {
     else {
       let k = this.frames.length;
       while (k && this.frames[k - 1].timestamp > us) k--;
-      this.frames.splice(k, 0, f);
+      this.frames.splice(k, 0, still(f));
       if (ts <= this.target + EPS) this.trim();
       else if (this.runN > 10 && this.runAt) { const s = (this.runN * 1000) / Math.max(1, performance.now() - this.runAt); this.m.speed = this.m.speed ? this.m.speed * 0.6 + s * 0.4 : s; this.runAt = 0; }
       else this.runAt = 0;
