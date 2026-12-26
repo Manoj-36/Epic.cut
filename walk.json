@@ -1,0 +1,198 @@
+[
+ {
+  "id": "99-phone/cutoutPerson",
+  "device": "android-3-cheap-v",
+  "checks": [
+   {
+    "name": "a tap sets a point",
+    "ok": true,
+    "detail": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "a tap sets a point",
+    "ok": true,
+    "detail": [
+     1,
+     2
+    ]
+   },
+   {
+    "name": "a tap sets a point",
+    "ok": true,
+    "detail": [
+     2,
+     3
+    ]
+   },
+   {
+    "name": "the clip has an outline",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "it is seen as a person",
+    "ok": true,
+    "detail": [
+     "info: cut-out: a person, 0.94",
+     "info: cut-out: a person, 0.94",
+     "info: cut-out: 23 looks at 139 pictures, 1367 ms each, 512 on wasm; figure 824, waiting for the look 502, remembering and outline 499, tidying 212, learning 146"
+    ]
+   },
+   {
+    "name": "the person is on the screen after every jump",
+    "ok": true,
+    "detail": [
+     [
+      0.3,
+      1269
+     ],
+     [
+      1.1,
+      1069
+     ],
+     [
+      0.7,
+      1210
+     ],
+     [
+      1.9,
+      1065
+     ],
+     [
+      0.5,
+      1204
+     ],
+     [
+      2.4,
+      825
+     ],
+     [
+      1.5,
+      987
+     ],
+     [
+      0.9,
+      1127
+     ]
+    ]
+   },
+   {
+    "name": "the outline fits all the way",
+    "ok": true,
+    "detail": [
+     [
+      0.2,
+      96.4
+     ],
+     [
+      0.6,
+      93.7
+     ],
+     [
+      1,
+      95.4
+     ],
+     [
+      1.4,
+      94.9
+     ],
+     [
+      1.8,
+      95.4
+     ],
+     [
+      2.2,
+      95.1
+     ],
+     [
+      2.6,
+      95.9
+     ]
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms for the whole clip here, not a phone's speed": 55328,
+   "during the run": [
+    "info: cut-out: a person, 0.94",
+    "info: cut-out: a person, 0.94",
+    "info: cut-out: 23 looks at 139 pictures, 1367 ms each, 512 on wasm; figure 824, waiting for the look 502, remembering and outline 499, tidying 212, learning 146"
+   ],
+   "points of the person on the screen itself, of 14400": [
+    [
+     0.3,
+     1269
+    ],
+    [
+     1.1,
+     1069
+    ],
+    [
+     0.7,
+     1210
+    ],
+    [
+     1.9,
+     1065
+    ],
+    [
+     0.5,
+     1204
+    ],
+    [
+     2.4,
+     825
+    ],
+    [
+     1.5,
+     987
+    ],
+    [
+     0.9,
+     1127
+    ]
+   ],
+   "how much of the outline is right, %": [
+    [
+     0.2,
+     96.4
+    ],
+    [
+     0.6,
+     93.7
+    ],
+    [
+     1,
+     95.4
+    ],
+    [
+     1.4,
+     94.9
+    ],
+    [
+     1.8,
+     95.4
+    ],
+    [
+     2.2,
+     95.1
+    ],
+    [
+     2.6,
+     95.9
+    ]
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 117.32
+ }
+]
