@@ -14,7 +14,7 @@ import { ObjectTracker, type Seen, joinTracks } from './lib/object-track.js';
 import type { Box, Frame } from './lib/track-common.js';
 import type { CutSize, Footage, FromTrack, Held, Ran, Tap, Taps, ToTrack } from './protocol.ts';
 import { matteAt, outlinesOf, packCells, packMatte, readMatte } from '../../engine/matte.ts';
-import { type Grid, type Rect, boundsOf, overlap, resample, spread, squareAround, trim, windowFor } from './crop.ts';
+import { TIGHT, type Grid, type Rect, boundsOf, overlap, resample, spread, squareAround, trim, windowFor } from './crop.ts';
 import { type Chip, graphicsHere, note, noted, onGraphics, settle } from './chip.ts';
 import { Cutter, type Line, type Marked, type Rest, doubts, join, line, opened } from './cut.ts';
 import { alone as one, shared } from './net/hands.ts';
@@ -222,7 +222,7 @@ const track = async (m: Extract<ToTrack, { type: 'track' }>): Promise<{ found: F
     const r = new Reader(v, s, Math.min(1280, Math.max(256, (long * 88) / Math.min(...size))));
     const { width: W, height: H } = m.from.info, near = Math.round(Math.min(960, Math.max(256, (long * 88) / Math.min(...size)))), step = Math.max(1, Math.round(1 / (m.effort.looks || 1) / (dt / m.effort.every)));
     // The outline model is a large file. Without it, or on a device that cannot run it, the light tracker does the work alone.
-    let fine: Cutter | null = null; if (m.effort.looks) try { const p = await picture(m.from, s.t[marks[0].i]), n = await cutter(512, m.id); await chooseChip(n, () => p.v.grab([0, 0, W, H], n.k.size), m.id); work = null; fine = new Cutter(n.k, W, H); fine.fine = 96; } catch (e) { console.info('follow: without the outline model:', String(e).slice(0, 200)); }
+    let fine: Cutter | null = null; if (m.effort.looks) try { const p = await picture(m.from, s.t[marks[0].i]), n = await cutter(512, m.id); await chooseChip(n, () => p.v.grab([0, 0, W, H], n.k.size), m.id); work = null; n.k.memory = 4; fine = new Cutter(n.k, W, H); fine.fine = 96; } catch (e) { console.info('follow: without the outline model:', String(e).slice(0, 200)); }
     // Is it on a person? Then its bone is followed too, from the mark to `end`.
     const rider = async (q: { i: number; box: Box }, end: number): Promise<Ride | null> => {
       let b: BodyTracker; try { b = await wristTool(m.effort.side >= 720, m.id); } catch { return null; }
@@ -325,7 +325,9 @@ const cutter = (size: Exclude<CutSize, 0>, id: number) => {
 };
 /** The one that cuts, kept with what it saw last, so that one more point on the same picture is quick. */
 let work: { id: string; c: Cutter; n: Knife } | null = null;
-const cutting = async (f: Footage, size: CutSize, id: number) => { const n = await cutter(size || (careful ? 512 : 768), id); if (work?.id !== f.id || work.n !== n) work = { id: f.id, c: new Cutter(n.k, f.info.width, f.info.height), n }; if (fine) work.c.fine = fine; return { c: work.c, n, ran: n.ran }; };
+const cutting = async (f: Footage, size: CutSize, id: number) => { const n = await cutter(size || (careful ? 512 : 768), id); if (work?.id !== f.id || work.n !== n) { work = { id: f.id, c: new Cutter(n.k, f.info.width, f.info.height), n }; work.c.close = TIGHT; work.c.again = true; }
+  if (n.chip === 'wasm') { n.k.memory = 3; work.c.rests = 1; } // the processor remembers fewer pictures, and not each calm one
+  if (fine) work.c.fine = fine; return { c: work.c, n, ran: n.ran }; };
 /** Found out once: how many pictures a second get an outline of their own, and in how many cells movement is looked for. */
 let most: 0 | 62 | 31 = 0, fine = 0;
 /** Before a long run: is the graphics chip better at this? Tried once per device, on a picture with the object in its middle. */
@@ -406,7 +408,7 @@ const meaning = async (f: Footage, t: number, taps: Tap[], id: number): Promise<
   }
   return [...meant.taps, ...taps.slice(1)];
 };
-const SLOW = 7; // looks a second below which a swinging arm would be lost
+const SLOW = 5; // looks a second below which a swinging arm would be lost
 const cut = async (m: Extract<ToTrack, { type: 'cut' }>) => {
   let { c, n, ran } = await cutting(m.from, m.size || m.back?.size || 0, m.id); const { width: W, height: H } = m.from.info, begin = await meaning(m.from, m.from.info.kind === 'image' ? 0 : m.marks[0].t, m.marks[0].taps, m.id);
   if (m.from.info.kind === 'image') { const p = await picture(m.from, 0), r = await c.mark(p.v, p.key, begin, null), o = trim(r.grid); return { matte: packMatte(W, H, [{ t: 0, ...o, bytes: packCells(o.cells, o.w, o.h) }]), ms: 0, gone: r.seen ? 0 : 1, looked: 1, weak: [], ran }; }
