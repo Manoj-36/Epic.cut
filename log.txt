@@ -1,0 +1,13 @@
+pass 99-phone/what (android-5-large-a, 13.7s)
+     {"phone":{"w":448,"h":894,"dpr":3,"ua":"Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Mobile Safari/537.36","hc":4,"mem":4,"touch":true,"cpu":1,"cores":0,"phone":true},"boot ms":4571,"can":{"VideoDecoder":true,"VideoEncoder":true,"AudioDecoder":true,"AudioEncoder":true,"ImageDecoder":true,"OffscreenCanvas":true,"showSaveFilePicker":true,"SharedArrayBuffer":false,"Translator":false,"secure":true,"webgpu":false,"h264 in":true,"h264 out":false,"hevc in":true,"hevc out":false,"vp9 in":true,"vp9 out":true,"av1 in":true,"av1 out":false,"writable":true,"quotaMB":5614}}
+pass 99-phone/walk (android-5-large-a, 139.7s)
+     {"ms to the editor with two videos":3014,"ms until the preview shows after adding":10666,"canvases":[["view",438,246,853,480],["",808,172,1616,344],["tl-side",52,172,104,344]],"ms until 0.4 s has played":2327,"tools in the bar":["Split","Captions","Filters","Adjust","Format","Effects","Text","Audio","Transitions","Stickers","Overlay","Type to edit","3D space","Templates","Mute clips","Marker","Hide, lock","Edit clip","Project"],"Effects opens no sheet":["fx","editor",null],"Overlay opens no sheet":[null,"editor","Add on top\nAll\nVideos\nPhotos\nFrom your phone\n0:05\n0:06\nTap w"],"Edit clip opens no sheet":[null,"editor",null]}
+pass 99-phone/closeAndOpen (android-5-large-a, 45.4s)
+     {"ms until the preview shows after a reload":5853,"ms until every file is back after a reload":21,"remembered before closing":{"open":"pmy3sns5g4s59c","opening":null},"remembered after closing":{"open":"pmy3sns5g4s59c","opening":null},"first thing after opening again":["editor",[]],"ms until the preview shows after closing the browser and opening it again":7847,"ms until every file is back after closing the browser and opening it again":48}
+FAIL 99-phone/points (android-5-large-a, 161.5s) the phone browser is gone
+     {"dark and light points of the zoomed picture":[13076,245]}
+    the virtual phone itself was gone and is started again
+pass 99-phone/updated (android-5-large-a, 111.1s)
+     {"copies let go":[1,["epic-cut-36a72389091a","epic-lists","epic-cutout-2","epic-cutout-chip","epic-speech-1"]],"after the reload":{"view":"editor","clips":1,"name":"Untitled","rows":[],"toasts":[]},"it says so, or goes on all the same":["says so",1768]}
+
+4 passed, 1 failed, 0 skipped on android-5-large-a
