@@ -1,0 +1,128 @@
+[
+ {
+  "id": "33-space/marks",
+  "device": "android-4-normal-e",
+  "checks": [
+   {
+    "name": "points on the ground",
+    "ok": true,
+    "detail": 31
+   },
+   {
+    "name": "a tap marks one",
+    "ok": true,
+    "detail": 1
+   },
+   {
+    "name": "a second tap takes it back",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "several",
+    "ok": true,
+    "detail": 4
+   },
+   {
+    "name": "undo takes one mark back",
+    "ok": true,
+    "detail": 3
+   },
+   {
+    "name": "redo brings it again",
+    "ok": true,
+    "detail": 4
+   },
+   {
+    "name": "a surface",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "undo: no surface, the marks are back",
+    "ok": true,
+    "detail": 4
+   },
+   {
+    "name": "redo: the surface again",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "cleared",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Cannot read properties of undefined (reading 'touchStart')",
+  "console": [],
+  "seconds": 79.737
+ },
+ {
+  "id": "33-space/surface",
+  "device": "android-4-normal-e",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Cannot read properties of undefined (reading 'touchStart')",
+  "console": [],
+  "seconds": 41.319
+ },
+ {
+  "id": "98-edit/reel",
+  "device": "android-4-normal-e",
+  "checks": [
+   {
+    "name": "every step of the edit works",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "what the film holds": {
+    "clips": 12,
+    "tracks": 6,
+    "seconds": 25.81903423169332
+   },
+   "file": {
+    "programs": [],
+    "streams": [
+     {
+      "codec_name": "vp9",
+      "codec_type": "video",
+      "width": 360,
+      "height": 640,
+      "avg_frame_rate": "24/1",
+      "start_time": "0.000000",
+      "duration": "25.833333",
+      "nb_read_frames": "620"
+     },
+     {
+      "codec_name": "aac",
+      "codec_type": "audio",
+      "sample_rate": "48000",
+      "channels": 2,
+      "avg_frame_rate": "0/0",
+      "start_time": "0.000000",
+      "duration": "25.813333",
+      "nb_read_frames": "1210"
+     }
+    ],
+    "format": {
+     "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+     "duration": "25.833333",
+     "size": "1634827"
+    }
+   },
+   "steps that work": "50 of 50",
+   "slow here": [
+    "the finished file 61 s"
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 233.291
+ }
+]
