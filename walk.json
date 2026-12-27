@@ -1,0 +1,394 @@
+[
+ {
+  "id": "33-space/points",
+  "device": "iphone-2-13-mini-s",
+  "checks": [
+   {
+    "name": "one shot that moves",
+    "ok": true,
+    "detail": 1
+   },
+   {
+    "name": "at least 95% of all points lie on their things",
+    "ok": true,
+    "detail": 96.2
+   },
+   {
+    "name": "always enough to take",
+    "ok": true,
+    "detail": [
+     67,
+     68,
+     69,
+     73,
+     75,
+     79,
+     81,
+     83,
+     84,
+     86,
+     87,
+     88,
+     85,
+     88,
+     84,
+     86,
+     84,
+     85,
+     83,
+     87,
+     87,
+     87,
+     87,
+     87,
+     85,
+     86,
+     84,
+     84,
+     86,
+     86,
+     87,
+     90,
+     90,
+     84,
+     88,
+     88,
+     86,
+     86,
+     86,
+     82,
+     83,
+     79,
+     80,
+     79,
+     77,
+     86,
+     82,
+     89,
+     87,
+     90
+    ]
+   },
+   {
+    "name": "points are shown in picture 0",
+    "ok": true,
+    "detail": 75
+   },
+   {
+    "name": "points are shown in picture 40",
+    "ok": true,
+    "detail": 89
+   },
+   {
+    "name": "points are shown in picture 90",
+    "ok": true,
+    "detail": 86
+   },
+   {
+    "name": "points are shown in picture 140",
+    "ok": true,
+    "detail": 88
+   },
+   {
+    "name": "they are painted there",
+    "ok": true,
+    "detail": [
+     0.81,
+     0.83,
+     0.91,
+     0.97
+    ]
+   },
+   {
+    "name": "they stay while it plays",
+    "ok": true,
+    "detail": [
+     true,
+     91
+    ]
+   },
+   {
+    "name": "nothing went out",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms to scan 5 s": 9797,
+   "scene": {
+    "kind": "moves",
+    "lens": "0.70",
+    "left": 0.26,
+    "points": 557,
+    "kb": 38
+   },
+   "points within 6 of 720": 96.2,
+   "points to be seen, least and most": [
+    67,
+    90
+   ],
+   "painted where the sums say": [
+    0.81,
+    0.83,
+    0.91,
+    0.97
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 36.146
+ },
+ {
+  "id": "33-space/marks",
+  "device": "iphone-2-13-mini-s",
+  "checks": [
+   {
+    "name": "points on the ground",
+    "ok": true,
+    "detail": 17
+   },
+   {
+    "name": "a tap marks one",
+    "ok": true,
+    "detail": 1
+   },
+   {
+    "name": "a second tap takes it back",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "several",
+    "ok": true,
+    "detail": 4
+   },
+   {
+    "name": "undo takes one mark back",
+    "ok": true,
+    "detail": 3
+   },
+   {
+    "name": "redo brings it again",
+    "ok": true,
+    "detail": 4
+   },
+   {
+    "name": "a surface",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "undo: no surface, the marks are back",
+    "ok": true,
+    "detail": 4
+   },
+   {
+    "name": "redo: the surface again",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "cleared",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a loop marks what is in it",
+    "ok": true,
+    "detail": 25
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "points in the loop": 25,
+   "a loop over ground and wall says": "92 points marked /  / Clear / These points do not lie on one flat surface. The red ones are off it. Tap them to unmark them, or mark points that are closer together."
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 26.281
+ },
+ {
+  "id": "33-space/surface",
+  "device": "iphone-2-13-mini-s",
+  "checks": [
+   {
+    "name": "ground: the text stays put, at least 95%",
+    "ok": true,
+    "detail": 100
+   },
+   {
+    "name": "ground: within 5 degrees",
+    "ok": true,
+    "detail": 3.367442846964714
+   },
+   {
+    "name": "ground: one sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "ground: the text lies over the surface",
+    "ok": true,
+    "detail": [
+     1,
+     2
+    ]
+   },
+   {
+    "name": "wall: the text stays put, at least 95%",
+    "ok": true,
+    "detail": 100
+   },
+   {
+    "name": "wall: within 5 degrees",
+    "ok": true,
+    "detail": 1.1896288655683755
+   },
+   {
+    "name": "wall: one sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "wall: the text lies over the surface",
+    "ok": true,
+    "detail": [
+     2,
+     4
+    ]
+   },
+   {
+    "name": "the engine draws it there",
+    "ok": true,
+    "detail": [
+     0.21399103423950086,
+     0.16609228714163224,
+     1.201491023425003
+    ]
+   },
+   {
+    "name": "a tap on the text chooses it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a finger moves the text on the surface",
+    "ok": true,
+    "detail": [
+     [
+      0.5864560261389489,
+      0.362849018052459,
+      5.277442494724109
+     ],
+     [
+      0.48644790564012563,
+      0.33284716059978753,
+      5.244719603105062
+     ]
+    ]
+   },
+   {
+    "name": "the surface stays",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "chosen in the row",
+    "ok": true,
+    "detail": [
+     "cmy58smfya5f4e",
+     "cmy58smfya5f4e"
+    ]
+   },
+   {
+    "name": "a finger moves the surface, and the text goes along",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "one undo takes that back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Turn turns both",
+    "ok": true,
+    "detail": [
+     25,
+     25
+    ]
+   },
+   {
+    "name": "Swing left or right turns both",
+    "ok": true,
+    "detail": [
+     20,
+     20
+    ]
+   },
+   {
+    "name": "Lean back or forward turns both",
+    "ok": true,
+    "detail": [
+     -15,
+     -15
+    ]
+   },
+   {
+    "name": "width and height",
+    "ok": true,
+    "detail": [
+     0.6,
+     0.4
+    ]
+   },
+   {
+    "name": "hidden, only the text is seen",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a second text on the same surface, not over the first",
+    "ok": true,
+    "detail": [
+     0,
+     0.03636402734377764
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ground: surface and text within 6 of 720, degrees off": [
+    98.9,
+    100,
+    3.4
+   ],
+   "wall: surface and text within 6 of 720, degrees off": [
+    100,
+    100,
+    1.2
+   ],
+   "drawn against worked out": [
+    0.2,
+    0.2,
+    1.2
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 31.152
+ }
+]
