@@ -1,0 +1,70 @@
+[
+ {
+  "id": "33-space/surface",
+  "device": "android-2-tall-roomy-x",
+  "checks": [
+   {
+    "name": "ground: the text stays put, at least 95%",
+    "ok": true,
+    "detail": 100
+   },
+   {
+    "name": "ground: within 5 degrees",
+    "ok": true,
+    "detail": 1.947362925387978
+   },
+   {
+    "name": "ground: one sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "ground: the text lies over the surface",
+    "ok": true,
+    "detail": [
+     1,
+     2
+    ]
+   },
+   {
+    "name": "wall: the text stays put, at least 95%",
+    "ok": true,
+    "detail": 100
+   },
+   {
+    "name": "wall: within 5 degrees",
+    "ok": true,
+    "detail": 1.3670884481258836
+   },
+   {
+    "name": "wall: one sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "wall: the text lies over the surface",
+    "ok": true,
+    "detail": [
+     2,
+     4
+    ]
+   }
+  ],
+  "measures": {
+   "ground: surface and text within 6 of 720, degrees off": [
+    89,
+    100,
+    1.9
+   ],
+   "wall: surface and text within 6 of 720, degrees off": [
+    100,
+    100,
+    1.4
+   ]
+  },
+  "state": "FAIL",
+  "why": "the page on the phone went away",
+  "console": [],
+  "seconds": 134.836
+ }
+]

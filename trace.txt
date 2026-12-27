@@ -1,0 +1,10 @@
+9.6 eval 3242 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+62.2 eval 34 ms FAILED Failed to fetch dynamically imported module: http://127.0.0.1:5290/src/ui/stage/shape.ts
+TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:5290/src/ui/stage/shape.ts "(async (x) => { const { baseSize } = await import('/src/ui/stage/shape.ts'), p = epic.get().project, c = p.tracks.flatMap((k) => k.clips).find((q) =>
+66.7 eval 2 ms FAILED Failed to fetch dynamically imported module: http://127.0.0.1:5290/src/ui/stage/shape.ts
+TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:5290/src/ui/stage/shape.ts "(async (x) => { const { baseSize } = await import('/src/ui/stage/shape.ts'), p = epic.get().project, c = p.tracks.flatMap((k) => k.clips).find((q) =>
+66.8 eval 2309 ms slow "(async (id, s, w, h) => { const p = epic.get().project, a = await T.pixels(s, w, h), q = structuredClone(p); q.tracks = q.tracks.map((k) => ({ ...k, 
+69.1 eval 44090 ms FAILED the page on the phone went away "(async (id, s, w, h) => { const p = epic.get().project, a = await T.pixels(s, w, h), q = structuredClone(p); q.tracks = q.tracks.map((k) => ({ ...k, 
+113.2 picture 30056 ms FAILED Command failed: adb exec-out screencap -p
+error: no devices/emulators found
+ "/home/runner/work/Epic.cut/Epic.cut/out/fail-33-space-surface.png"
