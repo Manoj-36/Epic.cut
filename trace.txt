@@ -1,0 +1,8 @@
+12.0 eval 4932 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+17.5 eval 1563 ms slow "((x) => T.imp(...x))(...[[\"space-walk.mp4\"]])"
+74.4 eval 37 ms FAILED Failed to fetch dynamically imported module: http://127.0.0.1:5290/src/ui/stage/shape.ts
+TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:5290/src/ui/stage/shape.ts "(async (x) => { const { baseSize } = await import('/src/ui/stage/shape.ts'), p = epic.get().project, c = p.tracks.flatMap((k) => k.clips).find((q) =>
+78.3 eval 40688 ms FAILED the page on the phone went away "(() => epic.get().project)(...[])"
+119.0 picture 30066 ms FAILED Command failed: adb exec-out screencap -p
+error: no devices/emulators found
+ "/home/runner/work/Epic.cut/Epic.cut/out/fail-33-space-surface.png"
