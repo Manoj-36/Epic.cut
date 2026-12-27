@@ -1,0 +1,14 @@
+15.0 go 3312 ms slow "http://127.0.0.1:5290/__blank"
+22.9 eval 2097 ms slow "((x) => T.imp(...x))(...[[\"code.mp4\",\"figure.mp4\",\"pic.jpg\",\"beat.wav\"]])"
+36.5 eval 1861 ms slow "(() => { const e = document.activeElement; if (/INPUT|TEXTAREA|SELECT/.test(e?.tagName ?? '')) e.blur(); })(...[])"
+138.4 eval 159 ms FAILED no tool Audio
+@
+@
+@
+@
+@
+@
+Promise@[native code]
+_execute@
+evaluateJavaScriptFunction@ "((n) => { const b = [...document.querySelectorAll('.dock-row button')].find((x) => x.innerText.trim() === n); if (!b) throw new Error(`no tool ${n}`)
+162.6 eval 1690 ms slow "((n) => { const b = [...document.querySelectorAll('.dock-row button')].find((x) => x.innerText.trim() === n); if (!b) throw new Error(`no tool ${n}`)
