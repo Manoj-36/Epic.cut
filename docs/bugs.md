@@ -21,6 +21,20 @@ The preview on a PC broke thin lines into dashes and smeared leaves (found by th
 
 A sticker or a title that flies in could not be seen after it was added. Dragging the edge of a clip in the middle of its height on a computer did nothing, because the cut button lies there. With the device full the sign still said everything was saved, the message offered no way out, and the file was not tried again. Sideways, the running time ran under the Play button. A panel left open was still open on the next visit. All are guarded by `97-walk`.
 
+## Found on ten virtual phones on 26 December and fixed
+
+One video edited with every tool, and every button pressed that a finger can reach (`98-edit`, `98-every`, about 600 presses on a phone).
+
+- A picked animation went on playing through the whole film. It stops after its own part now (`playPart` in `Anim.tsx`).
+- "Preview 40%" lay on the time and the full screen button. It lies on the picture now.
+- Messages lay on the buttons of an open panel. They stand at the top while a panel is open.
+- A long list ("Hide, lock") ran out of the top of a small screen, with Done out of reach.
+- Android's own row "Copy, Share, Select all" stayed on the screen after a text field was gone (`ui/letgo.ts`).
+
+- **Opening Export could close the page on a phone with 2 GB.** The window asked the browser 20 things about sizes and kinds at once, and a browser builds a whole encoder for each: 980 MB for a moment. They are asked one at a time now, away from the page, and 2K and 4K WebM are answered by the 1080 one: 140 to 170 MB (`engine/sizes.ts`, guarded by `tests/sizes.test.ts`).
+
+Still open: on the largest virtual Android (Android 16, Chrome 133 of early 2025) the tab was ended twice in some 1500 presses, each time by the same check inside Chrome's own media thread, with 3.5 GB of memory free. The same presses ran through in the next round. Not seen on the other phones.
+
 ## Found by walking through the new parts on 25 December and fixed
 
 Guarded by `99-new-parts`. On a phone: the strength of an effect had a slider of 77 points; the settings of an effect lay over all groups with no way on, and showed only the first of its ways; the chosen group slid out of its row; two rows of buttons left half a row of transitions in sight; "Project 1" was cut; numbers were cut in their boxes; after choosing videos only the tools of one clip were to be seen; the tools of a clip opened while the picture showed another one. Everywhere: Close-up called 1.7x sharp and named 1.6x as the most; Nearer or farther in 3D space showed numbers like -179; words in 3D space had to be deleted by hand first; an effect for people looked for them in the chosen clip, not in the one on the screen.

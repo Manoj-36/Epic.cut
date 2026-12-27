@@ -1,6 +1,6 @@
 # Score sheet
 
-The rule for every feature: tested on one of the owner's own videos, **90% is the minimum, 95% the target**. Below 90 it goes back into work and stays marked here. A measure is written down before tuning and is never softened. Weakest first. State of 25 December 2026.
+The rule for every feature: tested on one of the owner's own videos, **90% is the minimum, 95% the target**. Below 90 it goes back into work and stays marked here. A measure is written down before tuning and is never softened. Weakest first. State of 27 December 2026.
 
 "His clip" is the 32 s hiking clip, "reel 1" the 22.5 s one, "reel 2" the 39 s one full of words. All three stay outside this repository. **Nothing here has been measured on a real phone.** Everything ran on the build computer in Chrome, partly dressed as an iPhone.
 
@@ -22,6 +22,8 @@ The rule for every feature: tested on one of the owner's own videos, **90% is th
 | Captions, Hindi | **79** | the same | the same |
 | Template from a video, reel 1: look of the text 80, timing 83, place 87, picture by picture 89 | **80 to 89** | reel 1 | The fastest cuts lose their blur; one cut at 4.0 s is missing |
 
+| 3D text on a surface from marked points, a long clip | **87** within 6 of 720 points, twelve loops (73 from the scan alone). By a single tap: **93**. Weakest: loops around ground that is not one flat surface, 67 | his 32.5 s clip, followed up to 20 s to each side ([how](3d-space.md)) | Loop a piece of the path, put a title on it, walk on |
+| Cut out, his 10 s clip, at its weakest moment | **83 to 88** from run to run, once 90: a raised foot, a hand in a jump. All 31 checked moments together: **93.6** | his 10 s clip, overlap with outlines checked by hand, in the app | Look at the shoes while he jumps |
 | Podcast folder edit: where talk starts and ends | **87 to 100** | the same | Look for a cut-off first word |
 
 ## 90 and above
@@ -40,6 +42,8 @@ The rule for every feature: tested on one of the owner's own videos, **90% is th
 | Cuts found | **94.5 and 96.8** | reel 1 and reel 2 | |
 | Transitions found | **96.4 and 93.8** | reel 1 and reel 2 | |
 | Cut out: outline right within 3 pixels | **96** | his clip, 11 pictures checked by hand; model run outside the browser | Arms out, stick, legs crossing. The stick's thin end fades for a moment |
+| Cut out, his long clip, overlap | **97.5 and 94.0** in two parts of it | his 32.5 s clip, checked by hand, in the app | |
+| 3D text on a surface from marked points, a short clip | **98.8** within 6 of 720 points, nine loops; made-up clips 98 to 100 | his 10 s clip ([how](3d-space.md)) | Mark points on the ground, create a surface, add text |
 | New effects, first batch (24 December) | **100**: 18 of 18 pass all six points of [the rule](looks.md#the-second-batch-and-how-it-is-scored) | made-up projects with public test pictures, **not his videos**; Chrome as a strong device, a weak one and an iPhone | Tell which look cheap |
 | New transitions, first batch | **94**: 16 of 17. Below: Morph, whose middle is a muddle when the two pictures have nothing in common | the same | Morph between two faces, then between two unlike pictures |
 | New picture animations, first batch | **100**: 15 of 15 | the same | |
