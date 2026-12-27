@@ -69,7 +69,7 @@ export default {
   },
   /** A song longer than the film gave a black ending, and nothing said so. */
   async songLongerThanFilm(t) {
-    await ready(t, 1); const [song] = await imp(t, 'beat.wav'); await t.ev((a) => { epic.player.seek(0); epic.addAssets([a], 'audio'); }, song); await sleep(400); const len = () => t.ev(() => epic.player.duration), was = await len(); t.check('nothing is cut by itself', was > 15, was); t.check('the way out is offered at once', /longer than your video/.test((await t.ev(() => T.toasts())).join()));
+    await ready(t, 1); const [song] = await imp(t, 'beat.wav'); await t.ev((a) => { epic.player.seek(0); epic.addAssets([a], 'audio'); }, song); await t.page.waitForFunction(() => epic.player.duration > 2.5, { timeout: 5000 }).catch(() => {}); await sleep(200); const len = () => t.ev(() => epic.player.duration), was = await len(); t.check('nothing is cut by itself', was > 15, was); t.check('the way out is offered at once', /longer than your video/.test((await t.ev(() => T.toasts())).join()));
     await t.ui.press(/^export$/i); await sleep(500); const b = await t.ui.need(/^end at 0?0?:?/i); t.check('the button is large enough', b.h >= 44, b.h); const past = await t.ev(() => epic.get().past.length); await t.ui.press(/^end at/i); await sleep(400); t.check('the song ends with the film', Math.abs((await len()) - 2) < 0.02, await len()); t.check('one step', (await t.ev(() => epic.get().past.length)) === past + 1); t.check('the note is gone', !(await t.ui.box(/^end at/i))); 
     await t.ev(() => epic.set({ exportOpen: false })); await sleep(500); await t.ui.press(/^undo$/i); await sleep(300); t.check('undo brings the whole song back', Math.abs((await len()) - was) < 0.02);
   },

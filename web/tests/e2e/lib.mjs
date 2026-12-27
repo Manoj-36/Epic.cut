@@ -236,6 +236,8 @@ const ui = (page, d, finger) => {
       else { await page.mouse.move(x0, y0); await page.mouse.down(); if (hold) await sleep(hold); for (let i = 1; i <= steps; i++) { await page.mouse.move(...at(i)); await sleep(wait); } await page.mouse.up(); }
       await page.evaluate(() => T.flush());
     },
+    /** Along these places without letting go. */
+    path: async (l, wait = 8) => { if (d.touch) { await page.touchscreen.touchStart(...l[0]); for (const q of l.slice(1)) { await page.touchscreen.touchMove(...q); await sleep(wait); } await page.touchscreen.touchEnd(); } else { await page.mouse.move(...l[0]); await page.mouse.down(); for (const q of l.slice(1)) { await page.mouse.move(...q); await sleep(wait); } await page.mouse.up(); } },
     /** Two fingers moving apart or together around a point. */
     pinch: async (cdp, x, y, from, to, steps = 10) => {
       const p = (r) => [{ x: x - r, y, id: 0 }, { x: x + r, y, id: 1 }];
