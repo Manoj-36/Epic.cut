@@ -1,0 +1,12 @@
+12.8 eval 3559 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+16.8 eval 4698 ms slow "((x) => T.imp(...x))(...[[\"space-walk.mp4\"]])"
+21.6 eval 2534 ms slow "((x) => { epic.player.seek(x); return T.flush(); })(...[1])"
+52.5 eval 2016 ms slow "(() => T.flush())(...[])"
+55.2 eval 9 ms FAILED Failed to fetch dynamically imported module: http://127.0.0.1:5290/src/ui/stage/shape.ts
+TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:5290/src/ui/stage/shape.ts "(async (x) => { const { baseSize } = await import('/src/ui/stage/shape.ts'), p = epic.get().project, c = p.tracks.flatMap((k) => k.clips).find((q) =>
+55.4 fingers 1664 ms slow [{"pts":[[239.76,154.35000000000002]],"wait":16},{"pts":[[236.83513741379838,166.20080173427925]],"wait":16},{"pts":[[228.34685558384686,176.891564425
+60.0 eval 2 ms FAILED Failed to fetch dynamically imported module: http://127.0.0.1:5290/src/ui/stage/shape.ts
+TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:5290/src/ui/stage/shape.ts "(async (x) => { const { baseSize } = await import('/src/ui/stage/shape.ts'), p = epic.get().project, c = p.tracks.flatMap((k) => k.clips).find((q) =>
+60.1 eval 3103 ms slow "(async (id, s, w, h) => { const p = epic.get().project, a = await T.pixels(s, w, h), q = structuredClone(p); q.tracks = q.tracks.map((k) => ({ ...k, 
+63.2 eval 3021 ms slow "(async (id, s, w, h) => { const p = epic.get().project, a = await T.pixels(s, w, h), q = structuredClone(p); q.tracks = q.tracks.map((k) => ({ ...k, 
+66.2 eval 6237 ms slow "(async (id, s, w, h) => { const p = epic.get().project, a = await T.pixels(s, w, h), q = structuredClone(p); q.tracks = q.tracks.map((k) => ({ ...k, 
