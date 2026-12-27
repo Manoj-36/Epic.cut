@@ -41,7 +41,7 @@ const hold = async (q: Extract<ToSpace, { type: 'hold' }>) => {
     if (end === q.i) continue; const all = q.spots.map((s, k) => ({ s, k, f: new PointTracker() })); let first = true, left = all;
     for await (const p of end > q.i ? src.forward(q.i, end) : src.backward(end, q.i)) { const pic = { w: p.width, h: p.height, d: p.data }; if (first) { for (const { s, f } of all) f.start(pic, to(s.u, src.w), to(s.v, src.h)); first = false; continue; } for (const { k, f } of left) { const s = f.next(pic); if (f.lost <= 45) out[k].push({ i: p.i, u: (s.x - src.w / 2) / L, v: (s.y - src.h / 2) / L, sure: s.sure }); } left = left.filter(({ f }) => f.lost <= 45); if (!left.length) break; }
   }
-  post({ type: 'held', id: q.id, hold: holdOf(solvedOf(shot), q.spots.map(({ at, from, to }, k) => ({ at, from, to, l: out[k] })), t, q.i) });
+  post({ type: 'held', id: q.id, ...holdOf(solvedOf(shot), q.spots.map(({ at, from, to }, k) => ({ at, from, to, l: out[k] })), t, q.i, q.at) });
 };
 self.onmessage = async (e: MessageEvent<ToSpace>) => {
   const q = e.data;

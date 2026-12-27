@@ -4,7 +4,7 @@ import { type Asset, type Clip, type Project, newClip, newProject, mainTrack } f
 import { type SceneFile, type Shot, footOf, inClip, laid, mapM, mulM, readScene, sheetOf, slipAt, undoM } from '../src/core/space';
 import { fileOf, partOf, solvedOf } from '../src/ai/space/keep';
 import { seenAt } from '../src/ai/space/surface';
-import { holdFrom } from '../src/ai/space/hold';
+import { holdFrom, holdOf } from '../src/ai/space/hold';
 import { solve } from '../src/ai/space/solve';
 import { along, farOf, found, lookAt, putFar, standing } from '../src/ui/space/place';
 import { split } from '../src/core/ops';
@@ -53,6 +53,11 @@ describe('small slips', () => {
   it('are taken out when slow and small, and the thing moves by them', () => {
     const h = holdFrom(q, at, seen((i) => [(i - 10) * 0.0004, 0]), shot.t, 10); expect(slipAt(h, shot.t[50])[0]).toBeCloseTo(0.016, 2); expect(Math.abs(slipAt(h, shot.t[10])[0])).toBeLessThan(0.001);
     const { p, foot } = made(), s = { scene: 's', shot: 0, t: 0.3, at: [0.4, 0.2, 4] as [number, number, number], turn: [0, 0, 0, 1] as [number, number, number, number], size: 1, stand: 'free' as const }, a = mapM(sheetOf(p, file, s, foot, 1.8)!, 0.5, 0.5), b = mapM(sheetOf(p, file, { ...s, hold: h }, foot, 1.8)!, 0.5, 0.5); expect(b[0] - a[0]).toBeCloseTo((slipAt(h, 1.8)[0] * L) / W, 4);
+  });
+  it('of a wide surface make it grow and turn as well, and one spot that went astray changes nothing', () => {
+    const spread = [[0, 0], [0.12, 0.02], [-0.1, 0.05], [0.03, 0.11], [-0.04, -0.09], [0.09, -0.08]].map(([x, y]) => [at[0] + x * 8, at[1] + y * 8, at[2]]), k = (i: number) => (i - 10) / 60, spots = spread.map((p3, n) => ({ at: p3, l: Array.from({ length: N }, (_, i) => { const p = seenAt(q, i, p3)!, c = seenAt(q, i, at)!, a = 0.08 * k(i), b = 0.04 * k(i), u = p[0] - c[0], v = p[1] - c[1]; return { i, u: p[0] + a * u - b * v + 0.004 * k(i) + (n === 5 ? 0.0004 * (i - 10) : 0), v: p[1] + b * u + a * v, sure: 1 }; }).filter((z) => z.i !== 10) }));
+    const h = holdOf(q, spots, shot.t, 10, at), { p, foot } = made(), s = { scene: 's', shot: 0, t: 0.3, at: [0.4, 0.2, 4] as [number, number, number], turn: [0, 0, 0, 1] as [number, number, number, number], size: 1, stand: 'free' as const }, T = shot.t[55], a = sheetOf(p, file, s, foot, T)!, b = sheetOf(p, file, { ...s, ...h }, foot, T)!, wide = (m: number[]) => { const l = mapM(m, 0.4, 0.5), r = mapM(m, 0.6, 0.5); return [(r[0] - l[0]) * W, (r[1] - l[1]) * H]; }, [x0, y0] = wide(a), [x1, y1] = wide(b);
+    expect(Math.hypot(x1, y1) / Math.hypot(x0, y0)).toBeCloseTo(Math.hypot(1.06, 0.03), 1); expect(Math.atan2(y1, x1) - Math.atan2(y0, x0)).toBeCloseTo(0.0283, 2); expect((mapM(b, 0.5, 0.5)[0] - mapM(a, 0.5, 0.5)[0]) * W / L).toBeCloseTo(0.003, 2);
   });
   it('are left alone when there are none, when they leap, and when nobody is sure', () => { expect(holdFrom(q, at, seen(() => [0, 0]), shot.t, 10)).toEqual([]); expect(holdFrom(q, at, seen((i) => (i > 10 ? [0.03, 0] : [0, 0])), shot.t, 10).every((v, k) => k % 3 === 0 || Math.abs(v) < 0.002)).toBe(true); expect(holdFrom(q, at, seen((i) => [i * 0.0004, 0], 0.1), shot.t, 10)).toEqual([]); });
 });

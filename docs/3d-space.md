@@ -40,7 +40,7 @@ All of it is our own code; nothing was added from outside, there is no model and
 
 ## Small slips
 
-The sums hold a whole clip together, but over many seconds a place drifts by some points. So the spot a thing was put on is also followed by itself (`track/point.ts`). What lies between the two moves the thing, if it is small (4.5% of the picture), sure and slow, evened out over a third of a second and kept as four numbers a second. It is dropped when the thing is moved by hand along its surface or in depth.
+The sums hold a whole clip together, but over many seconds a place drifts by some points. So the spot a thing was put on is also followed by itself (`track/point.ts`). What lies between the two moves the thing, if it is small (4.5% of the picture), sure and slow, evened out over a third of a second and kept four times a second. A surface is followed at up to eight of its points, wide apart, and at its middle. From how they move together it is moved, and also made a little larger or smaller and turned about its middle, since a far hill or the ground ahead drifts in size too. Points that disagree with the rest count little, and when fewer than half agree nothing is taken out. For a point the scan saw for less than five seconds, what the follower says otherwise in that time is the follower's own slide; for longer ones it is the scan's slip. It is dropped when the thing is moved by hand along its surface or in depth.
 
 ## The screen
 
@@ -74,6 +74,12 @@ Points and text count as right within 6 points of 720.
 **(b) In the app, by taps and loops** (`33-space`), as a strong computer, an iPhone and a weak Android phone: the share of drawn points within 6 of 720 of the thing they belong to, in every picture of the made-up walk; the four corners of a text on a surface made with a loop, the same way; the export against the preview.
 
 **(c) Real footage, private.** Texts put on the ground and on far hills of the hiking clips: the share within 6 of 720 against marks made by eye, and against where the spots were followed.
+
+## Results, 27 December: scan, marks, surfaces, text
+
+- **(a)** text 98 to 100% on the made-up clips.
+- **(b)** as an iPhone and as a weak Android phone: points 100%, text on a surface made with a loop 99.7 to 100%.
+- **(c)** the 10 s clip, nine loops: 98.8% within 6 of 720 (97.9% from the scan alone). The 32.5 s clip, twelve loops, followed up to 20 s to each side: 87% (73% from the scan alone; 84% when surfaces were only moved, not sized and turned). By a single tap, nine places: 93%. The weakest are a field with few points (67%) and a far hill marked with four points of different distance (67%): there the ground is not one flat surface.
 
 ## Results, 24 December, first round
 

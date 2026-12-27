@@ -3,7 +3,7 @@ import { type Clip, type Project, type Space, assetOf } from '../../core/model.t
 import { type M3, type Quat, type SceneFile, type V3, cameraAt, laid, mapM, quatOf, shotAt } from '../../core/space.ts';
 import { solvedOf } from '../../ai/space/keep.ts';
 import { eye } from '../../ai/space/solve.ts';
-import { type Through, meets, through, under } from '../../ai/space/surface.ts';
+import { type Through, meets, seenAt, through, under } from '../../ai/space/surface.ts';
 import { type Look, pictureAt, shownAt } from './place.ts';
 
 const dot = (a: number[], b: number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a: number[], b: number[]) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -72,3 +72,15 @@ export const settled = (f: SceneFile, q: Target, a: { p: number[]; sure: number 
 export const sheetFor = (f: SceneFile, q: Target, scene: string): Space => ({ scene, shot: q.shot, t: f.shots[q.shot].t[q.i], at: q.at, turn: q.turn, size: q.size, stand: q.on });
 /** From the canvas to a sheet and back is one matrix; a place on the canvas as a place on the sheet (0..1). */
 export const onSheet = (back: M3, x: number, y: number): [number, number] | null => { const q = mapM(back, x, y); return Number.isFinite(q[0]) && Number.isFinite(q[1]) ? [q[0], q[1]] : null; };
+
+/** Something of the scan that is followed through the clip once more: where it is in the picture, and in space. from, to: the pictures the scan saw it in. */
+export interface Spot { u: number; v: number; at: number[]; from?: number; to?: number }
+const GRIPS = 8; // so many are followed; together they tell how a surface moves, grows and turns
+const placed = (p: number[]) => p.slice(0, 3).map((x) => x / Math.max(p[3], 1e-6));
+/** The points by which a surface is held: the best one near its middle, then always the one farthest from those there are, good ones first. */
+export const grips = (f: SceneFile, q: Pick<Target, 'shot' | 'i' | 'look'> & { off?: ReadonlySet<number> }, marks: readonly number[], most = GRIPS): Spot[] => {
+  const v = solvedOf(f.shots[q.shot]), l = marks.flatMap((k) => { if (q.off?.has(k)) return []; const { p, err, n, from, to } = v.points[k], at = placed(p), z = seenAt(v, q.i, at); return z && Math.abs(z[0]) < 0.5 && Math.abs(z[1]) < 0.5 ? [{ bad: 0.05 * err + 0.5 / n, u: z[0], v: z[1], at, from, to }] : []; });
+  const out: typeof l = [], away = (o: (typeof l)[number]) => Math.min(...out.map((x) => Math.hypot(x.u - o.u, x.v - o.v)));
+  while (out.length < most && l.length) { let best = 0, top = -Infinity; l.forEach((o, k) => { const w = out.length ? away(o) - o.bad : -Math.hypot(o.u - q.look.u, o.v - q.look.v) - o.bad; if (w > top) { top = w; best = k; } }); out.push(l.splice(best, 1)[0]); if (!l.some((o) => away(o) > 0.004)) break; }
+  return out.map(({ bad: _, ...o }) => o);
+};

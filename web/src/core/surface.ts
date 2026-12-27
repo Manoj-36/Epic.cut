@@ -14,7 +14,7 @@ export const setSize = (p: Pick<Project, 'width' | 'height'>, c: Clip, w: number
 export const newSurface = (p: Pick<Project, 'width' | 'height'>, space: Space, w: number, h: number): Clip => { const c = newClip('image', { solid: SURFACE, opacity: 0.9, space: { ...space, on: uid('s') } }); c.mask = { shape: 'rect', x: 0, y: 0, w: 1, h: 1, rotation: 0, feather: 0, invert: false, round: 0.12 }; setSize(p, c, w, h); return c; };
 
 /** What things on one sheet share: where it is, how it is turned and how large it is, and whether people walk in front. */
-const SHARED = ['scene', 'shot', 't', 'at', 'turn', 'size', 'stand', 'swing', 'lean', 'spin', 'behind', 'hold', 'on'] as const;
+const SHARED = ['scene', 'shot', 't', 'at', 'turn', 'size', 'stand', 'swing', 'lean', 'spin', 'behind', 'hold', 'grow', 'on'] as const;
 export const sheetOnly = (s: Space): Space => { const o = {} as Record<string, unknown>; for (const k of SHARED) if (s[k] !== undefined) o[k] = structuredClone(s[k]); return o as unknown as Space; };
 /** Everything on the sheet of a thing, itself included. */
 export const onSame = (p: Project, c: Clip): Clip[] => (c.space?.on ? p.tracks.flatMap((k) => k.clips.filter((d) => d.space?.on === c.space!.on)) : [c]);
