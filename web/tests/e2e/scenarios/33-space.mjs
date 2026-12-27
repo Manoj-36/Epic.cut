@@ -19,7 +19,7 @@ const spot = (t, x, y) => t.ev((x, y) => { const b = document.querySelector('.st
 const scene = async (t, id) => space.readScene(await t.ev((x) => epic.player.blobs.get(x).text(), id));
 const film = async (t, name) => { if (!fs.existsSync(path.join(MEDIA, `${name}.mp4`))) skip('make the film first: tests/space/film.ts'); const [a] = await imp(t, `${name}.mp4`), p = project([a], W, H), c = put(p, a, { fit: 'cover' }); await load(t, p); await seek(t, 1); return { c, truth: JSON.parse(fs.readFileSync(path.join(MEDIA, `${name}.json`), 'utf8')) }; };
 const open = async (t) => { await t.ui.press(/^3D text$/, phone(t) ? 'button' : 'tab'); await sleep(400); };
-const work = async (t) => { await t.ui.press(/^scan the video$/i); await sleep(400); await shot(t, 'work'); const ms = await until(t, () => !!epic.get().project.tracks.find((k) => k.kind === 'main').clips[0].scene, 90000, 'the scan'); await sleep(300); return ms + 400; };
+const work = async (t) => { await t.ui.press(/^scan the video$/i); await sleep(400); await shot(t, 'work'); const ms = await until(t, () => !!epic.get().project.tracks.find((k) => k.kind === 'main').clips[0].scene, t.phone ? 280000 : 90000, 'the scan'); await sleep(300); return ms + 400; };
 const tapAt = async (t, x, y) => { const q = await spot(t, x, y); await t.ui.tap(q.x, q.y); await sleep(250); };
 /** A loop drawn with the finger or the mouse. */
 const loop = async (t, cx, cy, rx, ry, shift = false) => {
