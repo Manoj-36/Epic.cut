@@ -33,6 +33,8 @@ One video edited with every tool, and every button pressed that a finger can rea
 
 - **Opening Export could close the page on a phone with 2 GB.** The window asked the browser 20 things about sizes and kinds at once, and a browser builds a whole encoder for each: 980 MB for a moment. They are asked one at a time now, away from the page, and 2K and 4K WebM are answered by the 1080 one: 140 to 170 MB (`engine/sizes.ts`, guarded by `tests/sizes.test.ts`).
 
+Not the app: with the system images of Android 13 and 14 the whole virtual phone, not only the browser, shut itself down at the end of the 3D text test (`33-space/surface`), four times of four, also with 4 GB of memory. The same two small phones with 2 GB and the image of Android 15 pass, with 740 MB free at worst.
+
 Still open: on the largest virtual Android (Android 16, Chrome 133 of early 2025) the tab was ended twice in some 1500 presses, each time by the same check inside Chrome's own media thread, with 3.5 GB of memory free. The same presses ran through in the next round. Not seen on the other phones.
 
 ## Found by walking through the new parts on 25 December and fixed
