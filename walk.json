@@ -1,0 +1,80 @@
+[
+ {
+  "id": "33-space/marks",
+  "device": "android-5-large-e",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited too long for the scan",
+  "console": [],
+  "seconds": 120.933
+ },
+ {
+  "id": "33-space/surface",
+  "device": "android-5-large-e",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited too long for the scan",
+  "console": [],
+  "seconds": 109.255
+ },
+ {
+  "id": "98-edit/reel",
+  "device": "android-5-large-e",
+  "checks": [
+   {
+    "name": "every step of the edit works",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "what the film holds": {
+    "clips": 12,
+    "tracks": 6,
+    "seconds": 25.905555126451635
+   },
+   "file": {
+    "programs": [],
+    "streams": [
+     {
+      "codec_name": "vp9",
+      "codec_type": "video",
+      "width": 360,
+      "height": 640,
+      "avg_frame_rate": "24/1",
+      "start_time": "0.000000",
+      "duration": "25.916667",
+      "nb_read_frames": "622"
+     },
+     {
+      "codec_name": "aac",
+      "codec_type": "audio",
+      "sample_rate": "48000",
+      "channels": 2,
+      "avg_frame_rate": "0/0",
+      "start_time": "0.000000",
+      "duration": "25.898667",
+      "nb_read_frames": "1214"
+     }
+    ],
+    "format": {
+     "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+     "duration": "25.916667",
+     "size": "1640384"
+    }
+   },
+   "steps that work": "50 of 50",
+   "slow here": [
+    "body effect 18 s",
+    "type words 17 s",
+    "type to edit 15 s",
+    "the finished file 86 s"
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 369.472
+ }
+]
