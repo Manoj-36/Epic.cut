@@ -1,0 +1,7 @@
+10.4 eval 1792 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+63.4 eval 49 ms FAILED Failed to fetch dynamically imported module: http://127.0.0.1:5290/src/ui/stage/shape.ts
+TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:5290/src/ui/stage/shape.ts "(async (x) => { const { baseSize } = await import('/src/ui/stage/shape.ts'), p = epic.get().project, c = p.tracks.flatMap((k) => k.clips).find((q) =>
+68.1 eval 52825 ms FAILED the page on the phone went away "(() => epic.get().sel.at(-1))(...[])"
+121.0 picture 30074 ms FAILED Command failed: adb exec-out screencap -p
+error: no devices/emulators found
+ "/home/runner/work/Epic.cut/Epic.cut/out/fail-33-space-surface.png"
