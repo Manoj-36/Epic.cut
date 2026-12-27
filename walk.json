@@ -1,0 +1,219 @@
+[
+ {
+  "id": "33-space/points",
+  "device": "android-5-large-u",
+  "checks": [
+   {
+    "name": "one shot that moves",
+    "ok": true,
+    "detail": 1
+   },
+   {
+    "name": "at least 95% of all points lie on their things",
+    "ok": true,
+    "detail": 96.3
+   },
+   {
+    "name": "always enough to take",
+    "ok": true,
+    "detail": [
+     130,
+     141,
+     143,
+     154,
+     156,
+     161,
+     162,
+     164,
+     161,
+     167,
+     165,
+     173,
+     170,
+     169,
+     163,
+     169,
+     170,
+     173,
+     171,
+     169,
+     167,
+     166,
+     165,
+     165,
+     166,
+     166,
+     165,
+     162,
+     158,
+     166,
+     166,
+     170,
+     167,
+     172,
+     167,
+     169,
+     172,
+     176,
+     172,
+     172,
+     172,
+     175,
+     172,
+     171,
+     169,
+     173,
+     171,
+     172,
+     167,
+     165
+    ]
+   },
+   {
+    "name": "points are shown in picture 0",
+    "ok": true,
+    "detail": 139
+   },
+   {
+    "name": "points are shown in picture 40",
+    "ok": true,
+    "detail": 167
+   },
+   {
+    "name": "points are shown in picture 90",
+    "ok": true,
+    "detail": 167
+   },
+   {
+    "name": "points are shown in picture 140",
+    "ok": true,
+    "detail": 170
+   },
+   {
+    "name": "they are painted there",
+    "ok": true,
+    "detail": [
+     0.92,
+     0.96,
+     0.95,
+     1
+    ]
+   },
+   {
+    "name": "they stay while it plays",
+    "ok": true,
+    "detail": [
+     true,
+     167
+    ]
+   },
+   {
+    "name": "nothing went out",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms to scan 5 s": 84612,
+   "scene": {
+    "kind": "moves",
+    "lens": "0.70",
+    "left": 0.26,
+    "points": 529,
+    "kb": 36
+   },
+   "points within 6 of 720": 96.3,
+   "points to be seen, least and most": [
+    130,
+    176
+   ],
+   "painted where the sums say": [
+    0.92,
+    0.96,
+    0.95,
+    1
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 111.285
+ },
+ {
+  "id": "33-space/marks",
+  "device": "android-5-large-u",
+  "checks": [
+   {
+    "name": "points on the ground",
+    "ok": true,
+    "detail": 35
+   },
+   {
+    "name": "a tap marks one",
+    "ok": true,
+    "detail": 1
+   },
+   {
+    "name": "a second tap takes it back",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "several",
+    "ok": true,
+    "detail": 4
+   },
+   {
+    "name": "undo takes one mark back",
+    "ok": true,
+    "detail": 3
+   },
+   {
+    "name": "redo brings it again",
+    "ok": true,
+    "detail": 4
+   },
+   {
+    "name": "a surface",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "undo: no surface, the marks are back",
+    "ok": true,
+    "detail": 4
+   },
+   {
+    "name": "redo: the surface again",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "cleared",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a loop marks what is in it",
+    "ok": true,
+    "detail": 26
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "points in the loop": 26,
+   "a loop over ground and wall says": "94 points marked /  / Clear / "
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 85.393
+ }
+]
