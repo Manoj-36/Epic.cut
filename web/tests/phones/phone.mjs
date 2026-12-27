@@ -109,6 +109,8 @@ export const wipe = (page) => page.evaluate(async () => {
 export const hand = (page, p) => ({
   tap: (x, y) => p.fingers([{ pts: [[x, y]], wait: 50 }, {}]),
   async drag(x0, y0, x1, y1, { steps = 12, hold = 0, wait = 8 } = {}) { const at = (i) => [x0 + ((x1 - x0) * i) / steps, y0 + ((y1 - y0) * i) / steps]; await p.fingers([{ pts: [at(0)], wait: hold || 16 }, ...Array.from({ length: steps }, (_, i) => ({ pts: [at(i + 1)], wait })), {}]); await page.evaluate(() => T.flush()); },
+  /** Along these places without letting go. */
+  async path(l, wait = 16) { await p.fingers([...l.map((q) => ({ pts: [q], wait })), {}]); await page.evaluate(() => T.flush()); },
   async pinch(_c, x, y, from, to, steps = 10) { const q = (r) => [[x - r, y], [x + r, y]]; await p.fingers([{ pts: q(from), wait: 16 }, ...Array.from({ length: steps }, (_, i) => ({ pts: q(from + ((to - from) * (i + 1)) / steps), wait: 16 })), {}]); await page.evaluate(() => T.flush()); },
 });
 void execFileSync;

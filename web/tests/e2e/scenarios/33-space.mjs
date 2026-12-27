@@ -24,8 +24,7 @@ const tapAt = async (t, x, y) => { const q = await spot(t, x, y); await t.ui.tap
 /** A loop drawn with the finger or the mouse. */
 const loop = async (t, cx, cy, rx, ry, shift = false) => {
   const l = []; for (let k = 0; k <= 20; k++) { const a = (k / 20) * 2 * Math.PI, q = await spot(t, cx + Math.cos(a) * rx, cy + Math.sin(a) * ry); l.push([q.x, q.y]); }
-  if (t.d.touch) { await t.page.touchscreen.touchStart(...l[0]); for (const q of l.slice(1)) { await t.page.touchscreen.touchMove(...q); await sleep(8); } await t.page.touchscreen.touchEnd(); }
-  else { if (shift) await t.page.keyboard.down('Shift'); await t.page.mouse.move(...l[0]); await t.page.mouse.down(); for (const q of l.slice(1)) { await t.page.mouse.move(...q); await sleep(8); } await t.page.mouse.up(); if (shift) await t.page.keyboard.up('Shift'); } await sleep(300);
+  if (shift) await t.page.keyboard.down('Shift'); await t.ui.path(l); if (shift) await t.page.keyboard.up('Shift'); await sleep(300);
 };
 const count = (t) => t.ev(() => { const m = /(\d+) points? marked/.exec(document.querySelector('.sp-tools').textContent); return m ? +m[1] : 0; });
 /** A thing's place is made more exact for a while after it was put down. */
