@@ -1,59 +1,67 @@
 {
- "round": 20,
+ "round": 21,
  "parts": [
   {
-   "name": "edge-carryon1",
-   "browser": "edge",
+   "name": "chrome-space",
+   "browser": "chrome",
    "serve": "dev",
-   "filter": "^29-cutout/closed",
+   "filter": "^33-",
    "angle": "",
    "args": ""
   },
   {
-   "name": "edge-carryon2",
-   "browser": "edge",
+   "name": "chrome-export",
+   "browser": "chrome",
    "serve": "dev",
-   "filter": "^29-cutout/closed",
+   "filter": "^80-",
    "angle": "",
    "args": ""
   },
   {
-   "name": "edge-carryon3",
-   "browser": "edge",
+   "name": "chrome-edit",
+   "browser": "chrome",
    "serve": "dev",
-   "filter": "^29-cutout/closed",
+   "filter": "^98-edit",
    "angle": "",
    "args": ""
   },
   {
-   "name": "edge-carryon4",
-   "browser": "edge",
+   "name": "chrome-new",
+   "browser": "chrome",
    "serve": "dev",
-   "filter": "^29-cutout/closed",
+   "filter": "^99-new-parts",
    "angle": "",
    "args": ""
   },
   {
-   "name": "edge-carryon5",
+   "name": "edge-space",
    "browser": "edge",
    "serve": "dev",
-   "filter": "^29-cutout/closed",
+   "filter": "^33-",
    "angle": "",
    "args": ""
   },
   {
-   "name": "edge-carryon6",
+   "name": "edge-export",
    "browser": "edge",
    "serve": "dev",
-   "filter": "^29-cutout/closed",
+   "filter": "^80-",
    "angle": "",
    "args": ""
   },
   {
-   "name": "edge-scrub",
+   "name": "edge-edit",
    "browser": "edge",
-   "serve": "built",
-   "filter": "^70-play/scrub",
+   "serve": "dev",
+   "filter": "^98-edit",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "edge-new",
+   "browser": "edge",
+   "serve": "dev",
+   "filter": "^99-new-parts",
    "angle": "",
    "args": ""
   }
