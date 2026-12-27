@@ -1,0 +1,197 @@
+[
+ {
+  "id": "33-space/points",
+  "device": "iphone-1-se-v",
+  "checks": [
+   {
+    "name": "one shot that moves",
+    "ok": true,
+    "detail": 1
+   },
+   {
+    "name": "at least 95% of all points lie on their things",
+    "ok": true,
+    "detail": 96.2
+   },
+   {
+    "name": "always enough to take",
+    "ok": true,
+    "detail": [
+     44,
+     47,
+     47,
+     47,
+     48,
+     50,
+     51,
+     53,
+     51,
+     51,
+     52,
+     55,
+     54,
+     55,
+     50,
+     54,
+     53,
+     54,
+     52,
+     56,
+     55,
+     54,
+     54,
+     55,
+     53,
+     57,
+     54,
+     51,
+     51,
+     53,
+     54,
+     55,
+     54,
+     59,
+     55,
+     57,
+     57,
+     58,
+     59,
+     59,
+     58,
+     59,
+     57,
+     54,
+     56,
+     57,
+     53,
+     53,
+     50,
+     52
+    ]
+   },
+   {
+    "name": "points are shown in picture 0",
+    "ok": true,
+    "detail": 44
+   },
+   {
+    "name": "points are shown in picture 40",
+    "ok": true,
+    "detail": 52
+   },
+   {
+    "name": "points are shown in picture 90",
+    "ok": true,
+    "detail": 56
+   },
+   {
+    "name": "points are shown in picture 140",
+    "ok": true,
+    "detail": 53
+   },
+   {
+    "name": "they are painted there",
+    "ok": true,
+    "detail": [
+     1,
+     0.98,
+     1,
+     1
+    ]
+   },
+   {
+    "name": "they stay while it plays",
+    "ok": true,
+    "detail": [
+     true,
+     56
+    ]
+   },
+   {
+    "name": "nothing went out",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms to scan 5 s": 5815,
+   "scene": {
+    "kind": "moves",
+    "lens": "0.70",
+    "left": 0.26,
+    "points": 557,
+    "kb": 38
+   },
+   "points within 6 of 720": 96.2,
+   "points to be seen, least and most": [
+    44,
+    59
+   ],
+   "painted where the sums say": [
+    1,
+    0.98,
+    1,
+    1
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 20.358
+ },
+ {
+  "id": "98-edit/reel",
+  "device": "iphone-1-se-v",
+  "checks": [
+   {
+    "name": "every step of the edit works",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "what the film holds": {
+    "clips": 12,
+    "tracks": 6,
+    "seconds": 25.801291666666675
+   },
+   "file": {
+    "streams": [
+     {
+      "codec_name": "h264",
+      "codec_type": "video",
+      "width": 360,
+      "height": 640,
+      "avg_frame_rate": "24/1",
+      "start_time": "0.000000",
+      "duration": "25.791667",
+      "nb_read_frames": "619"
+     },
+     {
+      "codec_name": "aac",
+      "codec_type": "audio",
+      "sample_rate": "48000",
+      "channels": 2,
+      "avg_frame_rate": "0/0",
+      "start_time": "0.000000",
+      "duration": "25.813333",
+      "nb_read_frames": "1210"
+     }
+    ],
+    "format": {
+     "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+     "duration": "25.813333",
+     "size": "1961327"
+    }
+   },
+   "steps that work": "50 of 50"
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 199.5
+ }
+]
