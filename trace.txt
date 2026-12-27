@@ -1,0 +1,20 @@
+31.1 go 7287 ms slow "http://127.0.0.1:5290/__blank"
+42.6 eval 2520 ms slow "({r:document.readyState,u:location.href})"
+45.2 eval 2533 ms slow "(async () => {\n  localStorage.clear(); sessionStorage.clear(); for (const n of ['epic-lists', 'epic-files']) await caches.delete(n).catch(() => {});
+47.7 go 4818 ms slow "http://127.0.0.1:5290/"
+55.5 eval 1982 ms slow "(() => { globalThis.T = tools(); function tools() {\n    const E = window.epic, P = E.player;\n    const file = async (n) => { const r = await fetch(
+57.7 eval 3522 ms slow "((x) => T.imp(...x))(...[[\"space-walk.mp4\"]])"
+65.4 eval 2628 ms slow "(() => T.flush())(...[])"
+68.5 eval 9124 ms slow "(() => !!epic.get().project.tracks.find((k) => k.kind === 'main').clips[0].scene)(...[])"
+89.7 picture 14705 ms slow "/Users/runner/work/Epic.cut/Epic.cut/out/fail-33-space-marks.png"
+112.0 eval 10281 ms slow "(() => !!epic.get().project.tracks.find((k) => k.kind === 'main').clips[0].scene)(...[])"
+123.8 picture 14320 ms slow "/Users/runner/work/Epic.cut/Epic.cut/out/fail-33-space-surface.png"
+138.2 go 2325 ms slow "http://127.0.0.1:5290/__blank"
+140.9 go 2051 ms slow "http://127.0.0.1:5290/"
+149.0 picture 3196 ms slow "/Users/runner/work/Epic.cut/Epic.cut/out/edit-01-imported.png"
+198.2 eval 2116 ms slow "((x, y) => { const e = document.elementFromPoint(x, y), o = { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, pointerId: 5, 
+218.3 picture 5824 ms slow "/Users/runner/work/Epic.cut/Epic.cut/out/edit-02-overlay.png"
+232.2 eval 3811 ms slow "(async (at) => { const d = await T.pixels(at ?? epic.player.time, 54, 96); let n = 0, s = 0; for (let i = 0; i < d.length; i += 4) { const v = d[i] +
+246.4 picture 2742 ms slow "/Users/runner/work/Epic.cut/Epic.cut/out/edit-03-text.png"
+300.4 picture 2573 ms slow "/Users/runner/work/Epic.cut/Epic.cut/out/edit-08-finished.png"
+305.6 eval 9442 ms slow "(async (p, opt, disk) => {\n    const E = window.epic, job = E.player.export(p ?? E.get().project, opt, disk, (v) => { globalThis.__prog = v; });\n  
