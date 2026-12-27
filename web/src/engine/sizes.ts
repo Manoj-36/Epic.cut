@@ -23,12 +23,17 @@ export const canEncode = async (codec: string, w: number, h: number, fps: number
 
 let asker: Worker | null = null, n = 0;
 const known = new Map<string, Promise<boolean>>(), waiting = new Map<number, { ok: (yes: boolean) => void; q: Parameters<typeof canEncode> }>();
+/** One question at a time: twenty at once took a gigabyte for a moment, and small phones closed the page (seen on a virtual one with 2 GB). */
+let line: Promise<unknown> = Promise.resolve();
+export const inTurn = <T,>(f: () => Promise<T>): Promise<T> => { const p = line.then(f); line = p.catch(() => {}); return p; };
 /** The same, asked once and away from the page. Where that is not possible the page asks. */
 export const askEncode = (...q: Parameters<typeof canEncode>): Promise<boolean> => {
+  // Browsers build a whole encoder for every answer, and one for WebM at 4K takes 400 MB. It has no limit of its own, so a smaller one answers for it; with 2 GB of memory such a film could not be written anyway.
+  if (q[0] === 'vp9' && q[1] * q[2] > 2228224) { if (((navigator as { deviceMemory?: number }).deviceMemory ?? 8) <= 2) return Promise.resolve(false); const [w, h] = frameSize(q[1], q[2], 1080), k = Math.min(1, Math.sqrt(2228224 / (w * h))); q = ['vp9', Math.floor((w * k) / 2) * 2, Math.floor((h * k) / 2) * 2, q[3], ...(q[4] ? [Math.min(q[4], 20e6)] : [])] as typeof q; }
   const key = q.join(), was = known.get(key); if (was) return was;
   const p = new Promise<boolean>((ok) => {
     waiting.set(++n, { ok, q });
-    const here = () => { const l = [...waiting.values()]; waiting.clear(); asker?.terminate(); asker = null; for (const w of l) void canEncode(...w.q).then(w.ok); };
+    const here = () => { const l = [...waiting.values()]; waiting.clear(); asker?.terminate(); asker = null; for (const w of l) void inTurn(() => canEncode(...w.q)).then(w.ok); };
     try {
       if (!asker) { asker = new Worker(new URL('./sizes.worker.ts', import.meta.url), { type: 'module' }); asker.onmessage = (e: MessageEvent<{ n: number; ok: boolean }>) => { waiting.get(e.data.n)?.ok(e.data.ok); waiting.delete(e.data.n); if (!waiting.size) { asker?.terminate(); asker = null; } }; asker.onerror = here; }
       asker.postMessage({ n, q });
