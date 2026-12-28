@@ -1,0 +1,20 @@
+13.6 eval 3923 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+17.9 eval 7543 ms slow "((x) => T.imp(...x))(...[[\"space-walk.mp4\"]])"
+79.0 fingers 1581 ms slow [{"pts":[[253.7813531494141,339.13836318969726]],"wait":16},{"pts":[[250.75755924510065,349.7685487392405]],"wait":16},{"pts":[[241.98216754752556,359
+83.2 fingers 3932 ms slow [{"pts":[[70.66666889190674,608.300048828125]],"wait":50},{}]
+87.9 eval 30 ms FAILED Failed to fetch dynamically imported module: http://127.0.0.1:5290/src/ui/stage/shape.ts
+TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:5290/src/ui/stage/shape.ts "(async (x) => { const { baseSize } = await import('/src/ui/stage/shape.ts'), p = epic.get().project, c = p.tracks.flatMap((k) => k.clips).find((q) =>
+88.4 fingers 1675 ms slow [{"pts":[[261.5040203857422,170.57834823608397]],"wait":16},{"pts":[[258.1022522433896,184.39758945049016]],"wait":16},{"pts":[[248.22993658361762,196
+93.2 eval 10 ms FAILED Failed to fetch dynamically imported module: http://127.0.0.1:5290/src/ui/stage/shape.ts
+TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:5290/src/ui/stage/shape.ts "(async (x) => { const { baseSize } = await import('/src/ui/stage/shape.ts'), p = epic.get().project, c = p.tracks.flatMap((k) => k.clips).find((q) =>
+93.3 eval 4274 ms slow "(async (id, s, w, h) => { const p = epic.get().project, a = await T.pixels(s, w, h), q = structuredClone(p); q.tracks = q.tracks.map((k) => ({ ...k, 
+97.6 eval 4146 ms slow "(async (id, s, w, h) => { const p = epic.get().project, a = await T.pixels(s, w, h), q = structuredClone(p); q.tracks = q.tracks.map((k) => ({ ...k, 
+101.8 eval 7577 ms slow "(async (id, s, w, h) => { const p = epic.get().project, a = await T.pixels(s, w, h), q = structuredClone(p); q.tracks = q.tracks.map((k) => ({ ...k, 
+110.0 fingers 2079 ms slow [{"pts":[[192.24374362886368,171.67252060700162]],"wait":16},{"pts":[[193.85263263643205,172.53252068329556]],"wait":8},{"pts":[[195.4615216440004,173
+164.1 fingers 1801 ms slow [{"pts":[[357.0000305175781,629.8000507354736]],"wait":16},{"pts":[[351.50003000895185,629.8000507354736]],"wait":8},{"pts":[[346.0000295003255,629.80
+168.9 fingers 1740 ms slow [{"pts":[[43.50000152587891,629.9333515167236]],"wait":16},{"pts":[[55.87500267028809,629.9333515167236]],"wait":8},{"pts":[[68.25000381469727,629.933
+177.3 fingers 2201 ms slow [{"pts":[[356.00003242492676,481.2000141143799]],"wait":50},{}]
+182.9 fingers 4487 ms slow [{"pts":[[106.36709594726561,629.6666889190674]],"wait":16},{"pts":[[119.00317306518554,629.6666889190674]],"wait":8},{"pts":[[131.63925018310545,629.
+222.4 eval 5952 ms slow "(async (at) => { const d = await T.pixels(at ?? epic.player.time, 54, 96); let n = 0, s = 0; for (let i = 0; i < d.length; i += 4) { const v = d[i] +
+235.8 eval 1808 ms slow "(async (at) => { const d = await T.pixels(at ?? epic.player.time, 54, 96); let n = 0, s = 0; for (let i = 0; i < d.length; i += 4) { const v = d[i] +
+290.2 eval 75931 ms slow "(async (p, opt, disk) => {\n    const E = window.epic, job = E.player.export(p ?? E.get().project, opt, disk, (v) => { globalThis.__prog = v; });\n  
