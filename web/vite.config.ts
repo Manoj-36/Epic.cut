@@ -91,14 +91,11 @@ const page = (): Plugin => ({
   transformIndexHtml: { order: 'post', handler: (html) => html.replace('</title>', `</title>\n<meta name="claude:search" content="${ABOUT}">`).replace(/<link rel="(manifest|apple-touch-icon)"[^>]*>\n?/g, '') },
 });
 
-/** Every page and worker of that build reads its large files as text, see src/core/wrapped.ts. */
-const wrapped = (): Plugin => ({ name: 'epic-wrapped', transform: (code, id) => (/\/src\/(main\.tsx|.*worker\.ts)$/.test(id.split('?')[0]) ? { code: `import ${JSON.stringify(join(import.meta.dirname, 'src/core/wrapped.ts'))};\n${code}`, map: null } : null) });
-
 // `vite build --mode page` leaves out the policy and the service worker, for hosts that bring their own.
 export default defineConfig(({ mode }) => ({
   base: './',
-  plugins: [cards(), react(), zipped(), once(), ...(mode === 'page' ? [page(), wrapped()] : [offline()])],
-  worker: { format: 'es', plugins: () => [zipped(), ...(mode === 'page' ? [wrapped()] : [])] },
+  plugins: [cards(), react(), zipped(), once(), ...(mode === 'page' ? [page()] : [offline()])],
+  worker: { format: 'es', plugins: () => [zipped()] },
   build: { target: 'es2022', assetsInlineLimit: 0, chunkSizeWarningLimit: 1200 },
   server: { host: '127.0.0.1', port: 5173 },
 }));

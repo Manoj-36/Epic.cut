@@ -12,7 +12,7 @@ const scene = { v: 1, w: PW, h: PH, from: 0, to: 3, shots: [{ kind: 'still', len
 const figure = async (t) => {
   const [a] = await imp(t, 'figure.mp4'), b = (await outline(3)).toString('base64');
   const [x, s] = await t.ev(async (m, s) => [await epic.addExtra('matte', new File([Uint8Array.from(atob(m), (c) => c.charCodeAt(0))], 'true')), await epic.addExtra('scene', new File([s], 'still'))], b, JSON.stringify(scene));
-  return { a, make: () => { const p = project([a], PW, PH); p.files = [x, s]; put(p, a, { fit: 'cover', span: 2.8, matte: x.id, scene: s.id }); return p; }, x, s };
+  return { a, make: () => { const p = project([a], PW, PH); p.files = [x, s]; put(p, a, { id: 'foot', fit: 'cover', span: 2.8, matte: x.id, scene: s.id }); return p; } /* the same clip each time, as when somebody goes on editing: its video stays open */, x, s };
 };
 const lean = (deg) => { const a = (deg * Math.PI) / 360; return [Math.sin(a), 0, 0, Math.cos(a)]; };
 /** Places for texts: facing the viewer behind the figure, lying on the ground to its right, and small above. */
@@ -35,7 +35,7 @@ export default {
   async repeat(t) {
     const F = await figure(t), bad = [], few = []; let n = 0;
     for (const over of ['none', 'below', 'above']) for (const how of [[1, 0, 0], [0, 1, 0], [1, 1, 0], [1, 0, 1]]) {
-      const build = (k) => { const p = F.make(), cut = () => put(p, F.a, { fit: 'cover', span: 2.8, cutout: true, matte: F.x.id, scale: 0.5, x: -0.2, y: -0.25 }, 'overlay', 0); if (over === 'below') cut(); const cs = how.slice(0, k).map((b, i) => text(F, p, i, b)); if (over === 'above') { const c = cut(); for (let i = 0; i < 9 && ops.restack(p, c.id, 'up'); i++); } ops.normalize(p); return { p, cs }; };
+      const build = (k) => { const p = F.make(), cut = () => put(p, F.a, { id: 'over', fit: 'cover', span: 2.8, cutout: true, matte: F.x.id, scale: 0.5, x: -0.2, y: -0.25 }, 'overlay', 0); if (over === 'below') cut(); const cs = how.slice(0, k).map((b, i) => text(F, p, i, b)); if (over === 'above') { const c = cut(); for (let i = 0; i < 9 && ops.restack(p, c.id, 'up'); i++); } ops.normalize(p); return { p, cs }; };
       let was = await pixels(t, build(1).p, AT, `${over} ${how} 1`); for (let k = 2; k <= how.length; k++) { const { p, cs } = build(k), now = await pixels(t, p, AT, `${over} ${how} ${k}`), l = changed(was, now), away = astray(p, cs[k - 1], l); n++; if (away > 12) bad.push(`${over} ${how.slice(0, k)}: ${away} of ${l.length}`); if (l.length < 30) few.push(`${over} ${how.slice(0, k)}: ${l.length}`); was = now; }
     }
     t.check(`a further text brings nothing but itself: ${n} ways`, !bad.length, bad); t.check('and it is seen', !few.length, few);
