@@ -1,0 +1,841 @@
+[
+ {
+  "id": "80-export/mp4",
+  "device": "high",
+  "checks": [
+   {
+    "name": "H.264, 640 by 360",
+    "ok": true,
+    "detail": {
+     "codec_name": "h264",
+     "codec_type": "video",
+     "width": 640,
+     "height": 360,
+     "avg_frame_rate": "30/1",
+     "start_time": "0.000000",
+     "duration": "5.000000",
+     "nb_read_frames": "150"
+    }
+   },
+   {
+    "name": "150 frames",
+    "ok": true,
+    "detail": "150"
+   },
+   {
+    "name": "5 seconds",
+    "ok": true,
+    "detail": "5.013333"
+   },
+   {
+    "name": "AAC at 48 kHz",
+    "ok": true,
+    "detail": {
+     "codec_name": "aac",
+     "codec_type": "audio",
+     "sample_rate": "48000",
+     "channels": 2,
+     "avg_frame_rate": "0/0",
+     "start_time": "0.000000",
+     "duration": "5.013333",
+     "nb_read_frames": "235"
+    }
+   },
+   {
+    "name": "every frame is the right one, once",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no complaints",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "speed": {
+    "seconds": 1.2,
+    "framesPerSecond": 129,
+    "codec": "avc",
+    "audio": "aac",
+    "kB": 531
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.575
+ },
+ {
+  "id": "80-export/toDisk",
+  "device": "high",
+  "checks": [
+   {
+    "name": "60 frames",
+    "ok": true,
+    "detail": {
+     "codec_name": "h264",
+     "codec_type": "video",
+     "width": 640,
+     "height": 360,
+     "avg_frame_rate": "30/1",
+     "start_time": "0.000000",
+     "duration": "2.000000",
+     "nb_read_frames": "60"
+    }
+   },
+   {
+    "name": "has sound",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {
+   "usedDisk": true
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.5,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.272
+ },
+ {
+  "id": "80-export/webm",
+  "device": "high",
+  "checks": [
+   {
+    "name": "WebM with Opus, or MP4 with sound where there is no Opus",
+    "ok": true,
+    "detail": {
+     "streams": [
+      {
+       "codec_name": "vp9",
+       "codec_type": "video",
+       "width": 640,
+       "height": 360,
+       "avg_frame_rate": "24/1",
+       "start_time": "0.000000",
+       "nb_read_frames": "96"
+      },
+      {
+       "codec_name": "opus",
+       "codec_type": "audio",
+       "sample_rate": "48000",
+       "channels": 2,
+       "avg_frame_rate": "0/0",
+       "start_time": "0.000000",
+       "nb_read_frames": "201"
+      }
+     ],
+     "format": {
+      "format_name": "matroska,webm",
+      "duration": "4.020000",
+      "size": "70784"
+     }
+    }
+   },
+   {
+    "name": "96 frames",
+    "ok": true,
+    "detail": "96"
+   },
+   {
+    "name": "webm: flashes and beeps found",
+    "ok": true,
+    "detail": {
+     "flash": [
+      1,
+      2,
+      3
+     ],
+     "beep": [
+      1,
+      2,
+      3
+     ]
+    }
+   },
+   {
+    "name": "webm: in sync within 45 ms",
+    "ok": true,
+    "detail": [
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  "measures": {
+   "webm: sound minus picture, s": [
+    0,
+    0,
+    0
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.552
+ },
+ {
+  "id": "80-export/wav",
+  "device": "high",
+  "checks": [
+   {
+    "name": "3 s of 48 kHz stereo",
+    "ok": true,
+    "detail": {
+     "streams": [
+      {
+       "codec_name": "pcm_s16le",
+       "codec_type": "audio",
+       "sample_rate": "48000",
+       "channels": 2,
+       "avg_frame_rate": "0/0",
+       "duration": "3.000000",
+       "nb_read_frames": "36"
+      }
+     ],
+     "format": {
+      "format_name": "wav",
+      "duration": "3.000000",
+      "size": "576044"
+     }
+    }
+   },
+   {
+    "name": "it is not silent",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.086
+ },
+ {
+  "id": "80-export/syncA",
+  "device": "high",
+  "checks": [
+   {
+    "name": "plain: flashes and beeps found",
+    "ok": true,
+    "detail": {
+     "flash": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "beep": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ]
+    }
+   },
+   {
+    "name": "plain: in sync within 45 ms",
+    "ok": true,
+    "detail": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "trimmed: flashes and beeps found",
+    "ok": true,
+    "detail": {
+     "flash": [
+      0.466667,
+      1.466667,
+      2.466667,
+      3.466667,
+      4.466667
+     ],
+     "beep": [
+      0.45,
+      1.45,
+      2.45,
+      3.45,
+      4.45
+     ]
+    }
+   },
+   {
+    "name": "trimmed: in sync within 45 ms",
+    "ok": true,
+    "detail": [
+     -0.017,
+     -0.017,
+     -0.017,
+     -0.017,
+     -0.017
+    ]
+   }
+  ],
+  "measures": {
+   "plain: sound minus picture, s": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "trimmed: sound minus picture, s": [
+    -0.017,
+    -0.017,
+    -0.017,
+    -0.017,
+    -0.017
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.919
+ },
+ {
+  "id": "80-export/syncB",
+  "device": "high",
+  "checks": [
+   {
+    "name": "2x: flashes and beeps found",
+    "ok": true,
+    "detail": {
+     "flash": [
+      0.5,
+      1,
+      1.5,
+      2,
+      2.5,
+      3,
+      3.5
+     ],
+     "beep": [
+      0.517,
+      1.009,
+      1.518,
+      2.011,
+      2.515,
+      3.013,
+      3.513
+     ]
+    }
+   },
+   {
+    "name": "2x: in sync within 45 ms",
+    "ok": true,
+    "detail": [
+     0.017,
+     0.009,
+     0.018,
+     0.011,
+     0.015,
+     0.013,
+     0.013
+    ]
+   },
+   {
+    "name": "half: flashes and beeps found",
+    "ok": true,
+    "detail": {
+     "flash": [
+      2,
+      4
+     ],
+     "beep": [
+      1.993,
+      3.995
+     ]
+    }
+   },
+   {
+    "name": "half: in sync within 80 ms",
+    "ok": true,
+    "detail": [
+     -0.007,
+     -0.005
+    ]
+   }
+  ],
+  "measures": {
+   "2x: sound minus picture, s": [
+    0.017,
+    0.009,
+    0.018,
+    0.011,
+    0.015,
+    0.013,
+    0.013
+   ],
+   "half: sound minus picture, s": [
+    -0.007,
+    -0.005
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.718
+ },
+ {
+  "id": "80-export/syncCurve",
+  "device": "high",
+  "checks": [
+   {
+    "name": "curve: flashes and beeps found",
+    "ok": true,
+    "detail": {
+     "flash": [
+      1.433333,
+      2.866667,
+      4.3,
+      5.666667,
+      6.266667,
+      6.766667,
+      7.266667
+     ],
+     "beep": [
+      1.434,
+      2.862,
+      4.291,
+      5.649,
+      6.267,
+      6.768,
+      7.264
+     ]
+    }
+   },
+   {
+    "name": "curve: in sync within 45 ms",
+    "ok": true,
+    "detail": [
+     0.001,
+     -0.005,
+     -0.009,
+     -0.018,
+     0,
+     0.001,
+     -0.003
+    ]
+   }
+  ],
+  "measures": {
+   "curve: sound minus picture, s": [
+    0.001,
+    -0.005,
+    -0.009,
+    -0.018,
+    0,
+    0.001,
+    -0.003
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.91
+ },
+ {
+  "id": "80-export/syncBackwards",
+  "device": "high",
+  "checks": [
+   {
+    "name": "flashes and beeps in the same places",
+    "ok": true,
+    "detail": {
+     "flash": [
+      0.433333,
+      1.433333,
+      2.433333,
+      3.433333
+     ],
+     "beep": [
+      0.4,
+      1.4,
+      2.4,
+      3.4
+     ]
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.4,
+   "decode": 187
+  },
+  "console": [],
+  "seconds": 2.534
+ },
+ {
+  "id": "80-export/syncAcrossCuts",
+  "device": "high",
+  "checks": [
+   {
+    "name": "five cuts: flashes and beeps found",
+    "ok": true,
+    "detail": {
+     "flash": [
+      0.2,
+      0.933333,
+      1.666667,
+      2.4,
+      3.133333
+     ],
+     "beep": [
+      0.2,
+      0.933,
+      1.666,
+      2.399,
+      3.133
+     ]
+    }
+   },
+   {
+    "name": "five cuts: in sync within 45 ms",
+    "ok": true,
+    "detail": [
+     0,
+     0,
+     -0.001,
+     -0.001,
+     0
+    ]
+   }
+  ],
+  "measures": {
+   "five cuts: sound minus picture, s": [
+    0,
+    0,
+    -0.001,
+    -0.001,
+    0
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28,
+   "decode": 155
+  },
+  "console": [],
+  "seconds": 2.451
+ },
+ {
+  "id": "80-export/lateTracks",
+  "device": "high",
+  "checks": [
+   {
+    "name": "length matches",
+    "ok": true,
+    "detail": [
+     "3.520000",
+     3.5
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.988
+ },
+ {
+  "id": "80-export/higherFrameRate",
+  "device": "high",
+  "checks": [
+   {
+    "name": "120 frames at 60",
+    "ok": true,
+    "detail": {
+     "codec_name": "h264",
+     "codec_type": "video",
+     "width": 640,
+     "height": 360,
+     "avg_frame_rate": "60/1",
+     "start_time": "0.000000",
+     "duration": "2.000000",
+     "nb_read_frames": "120"
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.405
+ },
+ {
+  "id": "80-export/range",
+  "device": "high",
+  "checks": [
+   {
+    "name": "starts at frame 90 and holds 60",
+    "ok": true,
+    "detail": [
+     90,
+     60
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.213
+ },
+ {
+  "id": "80-export/portraitWithEverything",
+  "device": "high",
+  "checks": [
+   {
+    "name": "540 by 960, 75 frames",
+    "ok": true,
+    "detail": {
+     "codec_name": "h264",
+     "codec_type": "video",
+     "width": 540,
+     "height": 960,
+     "avg_frame_rate": "30/1",
+     "start_time": "0.000000",
+     "duration": "2.500000",
+     "nb_read_frames": "75"
+    }
+   },
+   {
+    "name": "no black frames",
+    "ok": true,
+    "detail": "66.2"
+   }
+  ],
+  "measures": {
+   "speed": {
+    "framesPerSecond": 13.6
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 8.08
+ },
+ {
+  "id": "80-export/rightAfterImport",
+  "device": "high",
+  "checks": [
+   {
+    "name": "has its picture",
+    "ok": true,
+    "detail": {
+     "audio": "aac",
+     "frames": 30
+    }
+   },
+   {
+    "name": "has its sound",
+    "ok": true,
+    "detail": {
+     "audio": "aac",
+     "frames": 30
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.229
+ },
+ {
+  "id": "80-export/longFileKeepsSound",
+  "device": "high",
+  "checks": [
+   {
+    "name": "has a sound track",
+    "ok": true,
+    "detail": "aac"
+   },
+   {
+    "name": "it is not silent",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.303
+ },
+ {
+  "id": "80-export/cancelMid",
+  "device": "high",
+  "checks": [
+   {
+    "name": "stops",
+    "ok": true,
+    "detail": {
+     "end": "cancelled",
+     "ms": 33
+    }
+   },
+   {
+    "name": "its worker is gone",
+    "ok": true,
+    "detail": [
+     "blob:http://127.0.0.1:63092/c4b4bf6c-4b16-4730-b039-bbd89ac2b217",
+     "blob:http://127.0.0.1:63092/aad9016e-aedb-4cf5-98ea-9892569a782e",
+     "blob:http://127.0.0.1:63092/7436c4bf-f9a9-44c6-9824-e87fcf44cf1f"
+    ]
+   },
+   {
+    "name": "the preview still draws",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {
+   "cancelMs": 33
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.63
+ },
+ {
+  "id": "80-export/cancelEarly",
+  "device": "high",
+  "checks": [
+   {
+    "name": "answers, so the dialog can close",
+    "ok": true,
+    "detail": "cancelled"
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 1.545
+ },
+ {
+  "id": "80-export/workerDies",
+  "device": "high",
+  "checks": [
+   {
+    "name": "says so instead of waiting for ever",
+    "ok": true,
+    "detail": "error: Uncaught Error: test crash"
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.5,
+   "decode": 0
+  },
+  "console": [
+   "page: Error: test crash\n    at <anonymous>:1:35"
+  ],
+  "seconds": 2.389
+ },
+ {
+  "id": "80-export/twiceInARow",
+  "device": "high",
+  "checks": [
+   {
+    "name": "one.mp4 has 30 frames",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "two.mp4 has 30 frames",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 29.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 2.598
+ }
+]

@@ -1,0 +1,48 @@
+pass 80-export/mp4 (high, 4.6s)
+     {"speed":{"seconds":1.2,"framesPerSecond":129,"codec":"avc","audio":"aac","kB":531}}
+     device: {"tier":"low","draw":28.9,"decode":0}
+pass 80-export/toDisk (high, 2.3s)
+     {"usedDisk":true}
+     device: {"tier":"low","draw":28.5,"decode":0}
+pass 80-export/webm (high, 2.6s)
+     {"webm: sound minus picture, s":[0,0,0]}
+     device: {"tier":"low","draw":28.7,"decode":0}
+pass 80-export/wav (high, 2.1s)
+     device: {"tier":"low","draw":28.6,"decode":0}
+pass 80-export/syncA (high, 3.9s)
+     {"plain: sound minus picture, s":[0,0,0,0,0,0,0],"trimmed: sound minus picture, s":[-0.017,-0.017,-0.017,-0.017,-0.017]}
+     device: {"tier":"low","draw":28.2,"decode":0}
+pass 80-export/syncB (high, 3.7s)
+     {"2x: sound minus picture, s":[0.017,0.009,0.018,0.011,0.015,0.013,0.013],"half: sound minus picture, s":[-0.007,-0.005]}
+     device: {"tier":"low","draw":28.9,"decode":0}
+pass 80-export/syncCurve (high, 2.9s)
+     {"curve: sound minus picture, s":[0.001,-0.005,-0.009,-0.018,0,0.001,-0.003]}
+     device: {"tier":"low","draw":28.7,"decode":0}
+pass 80-export/syncBackwards (high, 2.5s)
+     device: {"tier":"low","draw":28.4,"decode":187}
+pass 80-export/syncAcrossCuts (high, 2.5s)
+     {"five cuts: sound minus picture, s":[0,0,-0.001,-0.001,0]}
+     device: {"tier":"low","draw":28,"decode":155}
+pass 80-export/lateTracks (high, 3.0s)
+     device: {"tier":"low","draw":28.6,"decode":0}
+pass 80-export/higherFrameRate (high, 2.4s)
+     device: {"tier":"low","draw":28.6,"decode":0}
+pass 80-export/range (high, 2.2s)
+     device: {"tier":"low","draw":28.2,"decode":0}
+pass 80-export/portraitWithEverything (high, 8.1s)
+     {"speed":{"framesPerSecond":13.6}}
+     device: {"tier":"low","draw":28.7,"decode":0}
+pass 80-export/rightAfterImport (high, 3.2s)
+     device: {"tier":"low","draw":28.3,"decode":0}
+pass 80-export/longFileKeepsSound (high, 6.3s)
+     device: {"tier":"low","draw":28.4,"decode":0}
+pass 80-export/cancelMid (high, 3.6s)
+     {"cancelMs":33}
+     device: {"tier":"low","draw":28.6,"decode":0}
+pass 80-export/cancelEarly (high, 1.5s)
+pass 80-export/workerDies (high, 2.4s)
+     device: {"tier":"low","draw":28.5,"decode":0}
+pass 80-export/twiceInARow (high, 2.6s)
+     device: {"tier":"low","draw":29.4,"decode":0}
+
+19 passed, 0 failed, 0 skipped on high
