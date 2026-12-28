@@ -1,0 +1,21 @@
+pass 33-space/axes (android-1-small-low-end-l, 67.1s)
+    the page stands still; what the phone is busy with:
+Tasks: 326 total,   1 running, 325 sleeping,   0 stopped,   0 zombie
+  Mem:  2532420K total,  2241624K used,   290796K free,    13692K buffers
+ Swap:  1899308K total,   630528K used,  1268780K free,  1036424K cached
+200%cpu   4%user   0%nice   8%sys 188%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 6268 root         20   0  10G 4.9M 3.9M R  3.8   0.2   0:00.01 top -b -n 1 -m 8
+  397 system       20   0  10G 3.7M 3.4M S  3.8   0.1   0:02.94 android.hardware.sensors-service.multihal
+ 4204 u0_a140      20   0  15G  98M  77M S  0.0   3.9   0:00.19 com.google.android.settings.intelligence
+ 4142 u0_a184      20   0  15G  75M  51M S  0.0   3.0   0:00.11 com.google.android.ext.services
+ 3944 u0_a135      20   0  15G 120M  88M S  0.0   4.8   0:00.45 com.google.android.apps.messaging:rcs
+ 3654 root         20   0    0    0    0 I  0.0   0.0   0:00.00 [kworker/1:3-kdmflush/254:46]
+ 3500 u0_a165      20   0  15G  88M  66M S  0.0   3.5   0:00.12 com.google.android.marvin.talkback
+ 3488 u0_a202      20   0  15G  67M  47M S  0.0   2.7   0:00.03 com.google.android.healthconnect.controller
+
+FAIL 39-layers/repeat (android-1-small-low-end-l, 240.1s) no answer from the phone in 170 s: script
+pass 39-layers/order (android-1-small-low-end-l, 17.7s)
+pass 39-layers/drag (android-1-small-low-end-l, 13.9s)
+
+3 passed, 1 failed, 0 skipped on android-1-small-low-end-l
