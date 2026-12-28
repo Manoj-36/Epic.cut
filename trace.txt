@@ -1,0 +1,26 @@
+20.8 eval 2664 ms slow "((x) => T.imp(...x))(...[[\"space-walk.mp4\"]])"
+25.1 eval 1957 ms slow "(() => T.flush())(...[])"
+115.1 fingers 4240 ms slow [{"pts":[[300.86000671386716,406.59334167480466]],"wait":16},{"pts":[[297.1063677239362,419.76776651600494]],"wait":16},{"pts":[[286.21288309161844,43
+122.4 eval 12 ms FAILED Failed to fetch dynamically imported module: http://127.0.0.1:5290/src/ui/stage/shape.ts
+TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:5290/src/ui/stage/shape.ts "(async (x) => { const { baseSize } = await import('/src/ui/stage/shape.ts'), p = epic.get().project, c = p.tracks.flatMap((k) => k.clips).find((q) =>
+122.8 fingers 3648 ms slow [{"pts":[[310.44667358398436,197.6900033569336]],"wait":16},{"pts":[[306.22382972031204,214.81675565049395]],"wait":16},{"pts":[[293.9686595089545,230
+129.5 eval 1 ms FAILED Failed to fetch dynamically imported module: http://127.0.0.1:5290/src/ui/stage/shape.ts
+TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:5290/src/ui/stage/shape.ts "(async (x) => { const { baseSize } = await import('/src/ui/stage/shape.ts'), p = epic.get().project, c = p.tracks.flatMap((k) => k.clips).find((q) =>
+129.6 eval 1911 ms slow "(async (id, s, w, h) => { const p = epic.get().project, a = await T.pixels(s, w, h), q = structuredClone(p); q.tracks = q.tracks.map((k) => ({ ...k, 
+131.5 eval 2626 ms slow "(async (id, s, w, h) => { const p = epic.get().project, a = await T.pixels(s, w, h), q = structuredClone(p); q.tracks = q.tracks.map((k) => ({ ...k, 
+134.1 eval 3263 ms slow "(async (id, s, w, h) => { const p = epic.get().project, a = await T.pixels(s, w, h), q = structuredClone(p); q.tracks = q.tracks.map((k) => ({ ...k, 
+138.4 fingers 1870 ms slow [{"pts":[[224.41312668119528,199.55828989908508]],"wait":16},{"pts":[[226.41034894580304,200.62412325784973]],"wait":8},{"pts":[[228.40757121041077,20
+141.4 fingers 2775 ms slow [{"pts":[[189.73524036426105,185.24302638757464]],"wait":16},{"pts":[[188.73662923195718,188.08524867761372]],"wait":8},{"pts":[[187.7380180996533,190
+179.9 fingers 2065 ms slow [{"pts":[[224,671]],"wait":16},{"pts":[[217.43333333333334,671]],"wait":8},{"pts":[[210.86666666666667,671]],"wait":8},{"pts":[[204.3,671]],"wait":8},
+191.6 fingers 2445 ms slow [{"pts":[[224,674.34375]],"wait":16},{"pts":[[232.20833333333334,674.34375]],"wait":8},{"pts":[[240.41666666666666,674.34375]],"wait":8},{"pts":[[248.
+202.7 fingers 3298 ms slow [{"pts":[[421,754]],"wait":16},{"pts":[[414.43333333333334,754]],"wait":8},{"pts":[[407.8666666666667,754]],"wait":8},{"pts":[[401.3,754]],"wait":8},{
+209.6 fingers 3349 ms slow [{"pts":[[46.7,753.9271240234375]],"wait":16},{"pts":[[61.475,753.9271240234375]],"wait":8},{"pts":[[76.25,753.9271240234375]],"wait":8},{"pts":[[91.0
+224.6 fingers 7091 ms slow [{"pts":[[121.75949367088607,754]],"wait":16},{"pts":[[136.84620253164556,754]],"wait":8},{"pts":[[151.93291139240506,754]],"wait":8},{"pts":[[167.019
+274.6 picture 2526 ms slow "/home/runner/work/Epic.cut/Epic.cut/out/edit-04-words.png"
+277.1 eval 1870 ms slow "(() => T.flush())(...[])"
+279.3 eval 3454 ms slow "(async (at) => { const d = await T.pixels(at ?? epic.player.time, 54, 96); let n = 0, s = 0; for (let i = 0; i < d.length; i += 4) { const v = d[i] +
+309.6 eval 2702 ms slow "(() => T.flush())(...[])"
+324.8 fingers 2150 ms slow [{"pts":[[406,374]],"wait":50},{}]
+328.5 eval 2079 ms slow "(() => T.flush())(...[])"
+330.9 eval 2388 ms slow "(async (at) => { const d = await T.pixels(at ?? epic.player.time, 54, 96); let n = 0, s = 0; for (let i = 0; i < d.length; i += 4) { const v = d[i] +
+347.5 eval 61399 ms slow "(async (p, opt, disk) => {\n    const E = window.epic, job = E.player.export(p ?? E.get().project, opt, disk, (v) => { globalThis.__prog = v; });\n  
