@@ -1,0 +1,232 @@
+[
+ {
+  "id": "33-space/surface",
+  "device": "iphone-1-se-o",
+  "checks": [
+   {
+    "name": "ground: the text stays put, at least 95%",
+    "ok": true,
+    "detail": 100
+   },
+   {
+    "name": "ground: within 5 degrees",
+    "ok": true,
+    "detail": 1.277237578225392
+   },
+   {
+    "name": "ground: one sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "ground: the text lies over the surface",
+    "ok": true,
+    "detail": [
+     1,
+     2
+    ]
+   },
+   {
+    "name": "wall: the text stays put, at least 95%",
+    "ok": true,
+    "detail": 100
+   },
+   {
+    "name": "wall: within 5 degrees",
+    "ok": true,
+    "detail": 2.1124374299919895
+   },
+   {
+    "name": "wall: one sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "wall: the text lies over the surface",
+    "ok": true,
+    "detail": [
+     2,
+     4
+    ]
+   },
+   {
+    "name": "the engine draws it there",
+    "ok": true,
+    "detail": [
+     0.4416434611311221,
+     0.4307605958202332,
+     1.0631710663840248
+    ]
+   },
+   {
+    "name": "a tap on the text chooses it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a finger moves the text on the surface",
+    "ok": true,
+    "detail": [
+     [
+      0.6183318931125449,
+      0.3565625141216522,
+      5.362148444421804
+     ],
+     [
+      0.5209790375966417,
+      0.3267111121590058,
+      5.334158594064824
+     ]
+    ]
+   },
+   {
+    "name": "the surface stays",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "chosen in the row",
+    "ok": true,
+    "detail": [
+     "cmy7lkkifareeh",
+     "cmy7lkkifareeh"
+    ]
+   },
+   {
+    "name": "a finger moves the surface, and the text goes along",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "one undo takes that back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Tilt Z turns both",
+    "ok": true,
+    "detail": [
+     25,
+     25
+    ]
+   },
+   {
+    "name": "Tilt Y turns both",
+    "ok": true,
+    "detail": [
+     20,
+     20
+    ]
+   },
+   {
+    "name": "Tilt X turns both",
+    "ok": true,
+    "detail": [
+     -15,
+     -15
+    ]
+   },
+   {
+    "name": "width and height",
+    "ok": true,
+    "detail": [
+     0.6,
+     0.4
+    ]
+   },
+   {
+    "name": "hidden, only the text is seen",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a second text on the same surface, not over the first",
+    "ok": true,
+    "detail": [
+     0,
+     0.03611459519797622
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ground: surface and text within 6 of 720, degrees off": [
+    94.5,
+    100,
+    1.3
+   ],
+   "wall: surface and text within 6 of 720, degrees off": [
+    100,
+    100,
+    2.1
+   ],
+   "drawn against worked out": [
+    0.4,
+    0.4,
+    1.1
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 46.005
+ },
+ {
+  "id": "98-edit/reel",
+  "device": "iphone-1-se-o",
+  "checks": [
+   {
+    "name": "every step of the edit works",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "what the film holds": {
+    "clips": 12,
+    "tracks": 6,
+    "seconds": 25.811958333333333
+   },
+   "file": {
+    "streams": [
+     {
+      "codec_name": "h264",
+      "codec_type": "video",
+      "width": 360,
+      "height": 640,
+      "avg_frame_rate": "24/1",
+      "start_time": "0.000000",
+      "duration": "25.791667",
+      "nb_read_frames": "619"
+     },
+     {
+      "codec_name": "aac",
+      "codec_type": "audio",
+      "sample_rate": "48000",
+      "channels": 2,
+      "avg_frame_rate": "0/0",
+      "start_time": "0.000000",
+      "duration": "25.813333",
+      "nb_read_frames": "1210"
+     }
+    ],
+    "format": {
+     "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+     "duration": "25.813333",
+     "size": "1975015"
+    }
+   },
+   "steps that work": "50 of 50",
+   "slow here": [
+    "sound 20 s",
+    "the finished file 17 s"
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 202.49
+ }
+]

@@ -1,0 +1,20 @@
+17.4 go 4747 ms slow "http://127.0.0.1:5290/__blank"
+23.2 go 2386 ms slow "http://127.0.0.1:5290/"
+26.5 eval 1785 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+28.9 eval 1710 ms slow "((x) => T.imp(...x))(...[[\"space-walk.mp4\"]])"
+45.2 eval 105 ms FAILED TypeError: Importing a module script failed. "(async (x) => { const { baseSize } = await import('/src/ui/stage/shape.ts'), p = epic.get().project, c = p.tracks.flatMap((k) => k.clips).find((q) =>
+51.7 eval 60 ms FAILED TypeError: Importing a module script failed. "(async (x) => { const { baseSize } = await import('/src/ui/stage/shape.ts'), p = epic.get().project, c = p.tracks.flatMap((k) => k.clips).find((q) =>
+69.3 picture 8365 ms slow "/Users/runner/work/Epic.cut/Epic.cut/out/edit-01-imported.png"
+134.7 picture 3654 ms slow "/Users/runner/work/Epic.cut/Epic.cut/out/edit-02-overlay.png"
+148.4 eval 3010 ms slow "(async (at) => { const d = await T.pixels(at ?? epic.player.time, 54, 96); let n = 0, s = 0; for (let i = 0; i < d.length; i += 4) { const v = d[i] +
+159.9 picture 2551 ms slow "/Users/runner/work/Epic.cut/Epic.cut/out/edit-03-text.png"
+167.0 picture 2161 ms slow "/Users/runner/work/Epic.cut/Epic.cut/out/edit-04-words.png"
+177.6 picture 1749 ms slow "/Users/runner/work/Epic.cut/Epic.cut/out/edit-05-colour.png"
+184.6 picture 2181 ms slow "/Users/runner/work/Epic.cut/Epic.cut/out/edit-06-stickers.png"
+189.2 picture 1733 ms slow "/Users/runner/work/Epic.cut/Epic.cut/out/edit-07-audio.png"
+192.7 eval 3169 ms slow "(() => epic.get().project)(...[])"
+195.9 eval 12048 ms slow "(() => T.flush())(...[])"
+231.6 picture 3490 ms slow "/Users/runner/work/Epic.cut/Epic.cut/out/edit-08-finished.png"
+236.9 picture 2227 ms slow "/Users/runner/work/Epic.cut/Epic.cut/out/edit-09-export.png"
+240.0 eval 14994 ms slow "(async (p, opt, disk) => {\n    const E = window.epic, job = E.player.export(p ?? E.get().project, opt, disk, (v) => { globalThis.__prog = v; });\n  
+259.3 picture 3491 ms slow "/Users/runner/work/Epic.cut/Epic.cut/out/edit-10-home.png"
