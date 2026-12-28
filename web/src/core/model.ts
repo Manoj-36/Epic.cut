@@ -50,6 +50,7 @@ export const PROPS: Record<KfProp, Prop> = {
   cropL: P('crop', 'l', 0, 0.98), cropT: P('crop', 't', 0, 0.98), cropR: P('crop', 'r', 0, 0.98), cropB: P('crop', 'b', 0, 0.98),
   'adjust.exposure': P('adjust', 'exposure', -1, 1), 'adjust.contrast': P('adjust', 'contrast', -1, 1), 'adjust.saturation': P('adjust', 'saturation', -1, 1), 'adjust.temp': P('adjust', 'temp', -1, 1), 'adjust.tint': P('adjust', 'tint', -1, 1),
   'adjust.highlights': P('adjust', 'highlights', -1, 1), 'adjust.shadows': P('adjust', 'shadows', -1, 1), 'adjust.fade': P('adjust', 'fade', 0, 1), 'adjust.vignette': P('adjust', 'vignette', 0, 1), 'adjust.sharpen': P('adjust', 'sharpen', 0, 1), 'adjust.grain': P('adjust', 'grain', 0, 1),
+  'adjust.bright': P('adjust', 'bright', -1, 1), 'adjust.whites': P('adjust', 'whites', -1, 1), 'adjust.blacks': P('adjust', 'blacks', -1, 1), 'adjust.brilliance': P('adjust', 'brilliance', -1, 1), 'adjust.clarity': P('adjust', 'clarity', -1, 1),
   'chroma.similarity': P('chroma', 'similarity', 0, 1), 'chroma.smooth': P('chroma', 'smooth', 0, 1),
   'text.size': P('text', 'size', 4, 1000), 'text.spacing': P('text', 'spacing', -0.5, 3), 'text.lineHeight': P('text', 'lineHeight', 0.3, 5), 'text.stroke': P('text', 'stroke', 0, 1), 'text.shadow': P('text', 'shadow', 0, 1),
   'text.color': INK('color'), 'text.gradient': INK('gradient'), 'text.strokeColor': INK('strokeColor'), 'text.bg': INK('bg'),
@@ -61,10 +62,22 @@ const POSED = new Set<string>(['x', 'y', 'scale', 'rotation', 'opacity', 'volume
 export interface Adjust {
   exposure: number; contrast: number; saturation: number; temp: number; tint: number;
   highlights: number; shadows: number; fade: number; vignette: number; sharpen: number; grain: number;
+  bright?: number; whites?: number; blacks?: number; brilliance?: number; clarity?: number; // newer: missing in older projects, which means 0
 }
+/** Light and colour worked out from the clip itself, kept apart from the sliders so that each can be made weaker or taken off. */
+export interface Auto { by: Partial<Adjust>; all?: number /* strength of Auto adjust, 0 to 1 */; color?: number /* strength of Color correction: only warmth, hue and saturation */ }
+const TONES = new Set(['temp', 'tint', 'saturation']);
+/** The person's own settings and the automatic ones together. */
+export const adjustOf = (c: Pick<Clip, 'adjust' | 'auto'>): Adjust => {
+  if (!c.auto) return c.adjust;
+  const o: Adjust = { ...c.adjust }, { by, all = 0, color = 0 } = c.auto;
+  for (const [k, v] of Object.entries(by ?? {}) as [keyof Adjust, number][]) o[k] = (o[k] ?? 0) + v * (TONES.has(k) ? Math.max(all, color) : all);
+  return o;
+};
 export const ZERO_ADJUST: Adjust = {
   exposure: 0, contrast: 0, saturation: 0, temp: 0, tint: 0,
   highlights: 0, shadows: 0, fade: 0, vignette: 0, sharpen: 0, grain: 0,
+  bright: 0, whites: 0, blacks: 0, brilliance: 0, clarity: 0,
 };
 
 /** Finer colour work. Every part may be missing. The engine turns all of it into one lookup table (core/grade.ts). */
@@ -147,6 +160,7 @@ export interface Clip {
   // Left out when not used, so big projects stay small.
   group?: string; // clips with the same mark are chosen, moved, trimmed and deleted together
   off?: boolean; // stays on the timeline but is neither seen nor heard
+  auto?: Auto; // what Auto adjust found, on top of the person's own settings
   adjustAmount?: number; // strength of all adjustments together, 1 when missing
   grade?: Grade; // curves, single colours and a colour table
   motion?: number; // motion blur, 0 to 1, for everything that makes the clip move

@@ -2,7 +2,7 @@
 import { FEW } from './shaders.roto.ts';
 import { detailsOf, pairsOf, withWide } from './details.ts';
 import { KEEPS, LIKES_CUT, PASTS, STAGE_FX, TRAIL, type Worn, bodyAt, fileAt, lies, needOf, sparks, wornAt } from '../core/wear.ts';
-import { CUT_EDGE, type Clip, type Grade, type Project, type TextStyle, assetOf, clamp, clipEnd, keyed, live, mainTrack, newClip, sourceTime } from '../core/model.ts';
+import { CUT_EDGE, type Clip, type Grade, type Project, type TextStyle, adjustOf, assetOf, clamp, clipEnd, keyed, live, mainTrack, newClip, sourceTime } from '../core/model.ts';
 import { EFFECTS, effectSets, FILTERS, OWN_LABELS, OWN_TONES, lookOf, TRANSITIONS, TRANS_SETS } from '../core/catalog.ts';
 import { type Pose, fitted, pose } from '../core/geometry.ts';
 import { SIZE, type Table, bake, graded } from '../core/grade.ts';
@@ -274,8 +274,9 @@ export class Compositor {
     return f;
   }
 
+  private onto: Fbo | null = null; // what is being drawn on now
   private into(f: Fbo | null, clear?: [number, number, number, number]) {
-    const gl = this.gl;
+    const gl = this.gl; this.onto = f;
     gl.bindFramebuffer(gl.FRAMEBUFFER, f?.f ?? null);
     this.up = f && f.f ? 1 : -1;
     gl.viewport(0, 0, f?.w ?? this.canvas.width, f?.h ?? this.canvas.height);
@@ -682,6 +683,9 @@ export class Compositor {
       gl.disable(gl.BLEND); gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST);
       this.into(from); gl.enable(gl.BLEND);
     }
+    // Clarity compares each point with what is around it, so it needs a soft copy of the picture first.
+    const clear = c.adjust.clarity ?? 0, to = this.onto, was = clear ? gl.isEnabled(gl.BLEND) : false, wide = clear ? this.blur(tex.t, tex.w, tex.h, 0.4, 'clar') : null;
+    if (wide) { this.into(to); if (was) gl.enable(gl.BLEND); else gl.disable(gl.BLEND); }
     const near = this.tilt ? 0 : (o.near ?? 0), p = this.layerProg(tab, deep >= 0, look, near > 0), u = p.u;
     gl.useProgram(p.p); if (near) gl.uniform1f(u.u_near, near);
     if (tab) this.bindTable(p, c);
@@ -695,12 +699,14 @@ export class Compositor {
     gl.uniform2f(u.u_flip, c.flipH && !o.full ? 1 : 0, c.flipV && !o.full ? 1 : 0);
     gl.uniform1f(u.u_rot, (o.rotation ?? 0) / 90);
     gl.uniform1f(u.u_op, po.opacity); gl.uniform1f(u.u_time, time);
-    const k = lookOf(c.adjust, c.filter, c.filterAmount, c.adjustAmount);
-    const on = k.mono || k.sh.some(Boolean) || k.hi.some(Boolean) || k.exposure || k.contrast || k.saturation || k.temp || k.tint || k.highlights || k.shadows || k.fade || k.vignette || k.sharpen || k.grain;
+    const k = lookOf(adjustOf(c), c.filter, c.filterAmount, c.adjustAmount), more = k.bright || k.whites || k.blacks || k.brilliance;
+    const on = k.mono || k.sh.some(Boolean) || k.hi.some(Boolean) || k.exposure || k.contrast || k.saturation || k.temp || k.tint || k.highlights || k.shadows || k.fade || k.vignette || k.sharpen || k.grain || k.clarity || more;
     gl.uniform1i(u.u_adj, on ? 1 : 0); gl.uniform1i(u.u_soft, on || tab || look ? 1 : 0);
     gl.uniform4f(u.u_a, k.exposure, k.contrast, k.saturation, k.temp);
     gl.uniform4f(u.u_b, k.tint, k.highlights, k.shadows, k.fade);
     gl.uniform4f(u.u_c, k.vignette, k.sharpen, k.grain, k.mono);
+    gl.uniform4f(u.u_d, k.bright, k.whites, k.blacks, k.brilliance); gl.uniform1i(u.u_ends, more ? 1 : 0);
+    gl.uniform1f(u.u_clar, wide ? k.clarity : 0); if (wide) this.bind(5, wide.t); gl.uniform1i(u.u_wide, wide ? 5 : 0);
     gl.uniform3fv(u.u_sh, k.sh); gl.uniform3fv(u.u_hi, k.hi);
     // The edges of a look stand where the canvas ends when the clip reaches past it, however the clip is moving.
     if (k.frame) { const v = seenOf(c, po, w, h, W, H, o.full); gl.uniform4f(u.u_edge, v[0], v[1], v[2], v[3]); gl.uniform1f(u.u_edgeA, (v[2] * w * Math.abs(po.sx)) / (v[3] * h * Math.abs(po.sy))); }
@@ -742,6 +748,7 @@ export class Compositor {
     if (o.cut || (c.filter && c.filterAmount > 0 && !(looked(c) && !Object.keys(looked(c)!.look).length)) || (c.chroma.on && !o.plain) || c.mask.shape !== 'none') return false;
     if (po.reveal[0] || po.reveal[1] || po.reveal[2] < 1 || po.reveal[3] < 1) return false;
     for (const k in c.adjust) if (c.adjust[k as keyof typeof c.adjust]) return false;
+    if (c.auto && (c.auto.all || c.auto.color)) return false;
     return true;
   }
   private plain(tex: Tex, c: Clip, po: Pose, w: number, h: number, W: number, H: number, o: { rotation?: number; cut?: Cut | null; plain?: boolean; full?: boolean; mix?: boolean; near?: number }) {
@@ -1230,5 +1237,5 @@ const OVER = new Set<Clip['blend']>(['normal', 'screen', 'add', 'multiply', 'lig
 /** The background behind a main clip cannot be seen. */
 const calmFill = (p: Project, c: Clip, t: number) => t >= c.start + (c.animIn ? c.animInDur : 0) && t < clipEnd(c) - (c.animOut ? c.animOutDur : 0) && fills(p, c);
 const FLAT: Pose = { cx: 0.5, cy: 0.5, sx: 1, sy: 1, rot: 0, opacity: 1, blur: 0, glitch: 0, reveal: [0, 0, 1, 1], letters: null };
-const ZERO = { exposure: 0, contrast: 0, saturation: 0, temp: 0, tint: 0, highlights: 0, shadows: 0, fade: 0, vignette: 0, sharpen: 0, grain: 0 };
+const ZERO = { exposure: 0, contrast: 0, saturation: 0, temp: 0, tint: 0, highlights: 0, shadows: 0, fade: 0, vignette: 0, sharpen: 0, grain: 0, bright: 0, whites: 0, blacks: 0, brilliance: 0, clarity: 0 };
 export { assetOf };

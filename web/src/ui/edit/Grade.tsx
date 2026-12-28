@@ -65,7 +65,7 @@ export const Curves = ({ c }: { c: Clip }) => {
 };
 
 // ---------- colour wheels ----------
-const WHEELS: { id: WheelId; name: string }[] = [{ id: 'lo', name: 'Shadows' }, { id: 'mid', name: 'Middle' }, { id: 'hi', name: 'Highlights' }];
+const WHEELS: { id: WheelId; name: string }[] = [{ id: 'lo', name: 'Shadows' }, { id: 'mid', name: 'Midtones' }, { id: 'hi', name: 'Highlights' }];
 let lastWheel: WheelId = 'mid';
 export const Wheels = ({ c }: { c: Clip }) => {
   const [on, setOn] = useState(lastWheel), all = c.grade?.wheels ?? {}, now = all[on] ?? [0, 0, 0], name = WHEELS.find((w) => w.id === on)!.name;
@@ -103,8 +103,8 @@ export const Colours = ({ c }: { c: Clip }) => {
   return (
     <>
       <div className="ed-hues" role="group" aria-label="Which colour">{HUES.map((x, j) => <button type="button" key={x.id} className={j === i ? 'on' : ''} aria-pressed={j === i} aria-label={`${x.name}${rows?.[j].some(Boolean) ? ', changed' : ''}`} title={x.name} onClick={() => { lastHue = j; setI(j); }}><i style={{ background: x.dot }} />{rows?.[j].some(Boolean) && <b />}</button>)}</div>
-      <Slider label={`${h.name}: tone`} value={row[0]} min={-1} max={1} reset={0} onChange={(v) => put(0, v)} />
-      <Slider label={`${h.name}: strength`} value={row[1]} min={-1} max={1} reset={0} onChange={(v) => put(1, v)} />
+      <Slider label={`${h.name}: hue`} value={row[0]} min={-1} max={1} reset={0} onChange={(v) => put(0, v)} />
+      <Slider label={`${h.name}: saturation`} value={row[1]} min={-1} max={1} reset={0} onChange={(v) => put(1, v)} />
       <Slider label={`${h.name}: brightness`} value={row[2]} min={-1} max={1} reset={0} onChange={(v) => put(2, v)} />
       <div className="px-line"><Btn small disabled={!row.some(Boolean)} onClick={() => once(write((g) => { if (g.hsl) g.hsl[i] = [0, 0, 0]; }), seen)}>Reset {h.name.toLowerCase()}</Btn><span className="grow" /><Btn small disabled={!hasHsl(c.grade)} onClick={() => once(write((g) => { delete g.hsl; }), seen)}>Reset all</Btn></div>
     </>
@@ -128,6 +128,6 @@ export const Tables = ({ c }: { c: Clip }) => {
   );
 };
 
-export type GradeTab = 'basic' | 'wheels' | 'curves' | 'colours' | 'table';
-export const GRADE_TABS: { id: GradeTab; name: string }[] = [{ id: 'basic', name: 'Basic' }, { id: 'wheels', name: 'Wheels' }, { id: 'curves', name: 'Curves' }, { id: 'colours', name: 'Single colours' }, { id: 'table', name: 'LUT' }];
+export type GradeTab = 'basic' | 'colours' | 'curves' | 'wheels' | 'table' | 'presets';
+export const GRADE_TABS: { id: GradeTab; name: string }[] = [{ id: 'basic', name: 'Basic' }, { id: 'colours', name: 'HSL' }, { id: 'curves', name: 'Curves' }, { id: 'wheels', name: 'Color wheel' }, { id: 'table', name: 'LUT' }, { id: 'presets', name: 'Presets' }];
 export const GradeTabs = ({ value, onChange }: { value: GradeTab; onChange: (t: GradeTab) => void }) => <Chips items={GRADE_TABS} value={value} onChange={onChange} />;

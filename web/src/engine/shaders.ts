@@ -35,6 +35,8 @@ uniform vec4 u_crop; uniform vec2 u_flip; uniform float u_rot;
 uniform float u_op, u_time;
 uniform vec4 u_a, u_b, u_c; // exposure contrast saturation temp | tint highlights shadows fade | vignette sharpen grain mono
 uniform vec3 u_sh, u_hi;
+uniform vec4 u_d; uniform bool u_ends; // brightness whites blacks brilliance
+uniform sampler2D u_wide; uniform float u_clar; // a soft copy of the picture, for clarity
 uniform bool u_adj, u_soft, u_cutOn, u_keyOn, u_vigCanvas;
 uniform vec4 u_cutBox; uniform vec4 u_key; uniform float u_keyS; // rgb + similarity
 uniform int u_mask; uniform vec4 u_mbox; uniform vec3 u_mopt; uniform float u_asp,u_round,u_slant; // centre+size | rotation feather invert
@@ -73,6 +75,15 @@ vec4 edges(vec2 f,float a,float n){
   if(n<6.5){ float b=e-.02-.1*fbm(q*3.2+4.)*(.5+.8*noise(q*2.+1.))+.012*g,o=smoothstep(.055,-.005,b); vec3 y=mix(vec3(.98,.55,.16),mix(vec3(.45,.13,.03),vec3(.05,.025,.02),smoothstep(.006,-.02,b)),smoothstep(.05,.008,b)); return vec4(y,o*o); }
   float k=min(length(d*vec2(1.,1.1)),e*1.9)-.1-.36*fbm(q*4.+2.),l=abs(noise(q*vec2(26.,9.)+fbm(q*9.)*7.)-.5)*2.; float o=smoothstep(.06,-.12,k); return vec4(vec3(.9,.95,1.),min(1.,o*(.62+.6*smoothstep(.34,.0,l))*(.8+.3*g)));
 }
+/** Brightness bends the middle and leaves black and white where they are. Whites and blacks each move only their own end. Brilliance lifts dull middle tones and their colour and leaves the light parts. */
+vec3 ends(vec3 c){
+  c=clamp(c,0.,1.); float g=exp2(u_d.x*1.3); c=g*c/(1.+(g-1.)*c);
+  float l=luma(c), t=l+u_d.w*.9*l*(1.-l)*(1.-l)+u_d.y*.2*smoothstep(.6,1.,l);
+  c*=t/max(l,1e-4);
+  float dull=1.-smoothstep(0.,.5,max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b)));
+  c=mix(vec3(t),c,1.+u_d.w*.3*dull);
+  return c+u_d.z*.14*(1.-smoothstep(0.,.35,l));
+}
 float sdHeart(vec2 p){ p.x=abs(p.x); p.y=-p.y+.5; if(p.y+p.x>1.) return length(p-vec2(.25,.75))-sqrt(2.)/4.; return sqrt(min(dot(p-vec2(0,1),p-vec2(0,1)),dot(p-.5*max(p.x+p.y,0.),p-.5*max(p.x+p.y,0.))))*sign(p.x-p.y); }
 float sdStar(vec2 p){ const vec2 k1=vec2(.809,-.588),k2=vec2(-.809,-.588); p.x=abs(p.x); p.y=-p.y; p-=2.*max(dot(k1,p),0.)*k1; p-=2.*max(dot(k2,p),0.)*k2; p.x=abs(p.x); p.y-=1.; vec2 ba=.45*vec2(-k1.y,k1.x)-vec2(0,1); float h=clamp(dot(p,ba)/dot(ba,ba),0.,1.); return length(p-ba*h)*sign(p.y*ba.x-p.x*ba.y); }
 void main(){
@@ -86,6 +97,7 @@ void main(){
     vec3 n=texture(u_tex,q+vec2(px.x,0)).rgb+texture(u_tex,q-vec2(px.x,0)).rgb+texture(u_tex,q+vec2(0,px.y)).rgb+texture(u_tex,q-vec2(0,px.y)).rgb;
     c+=(c-n*.25)*u_c.y*2.2*al;
   }
+  if(u_clar!=0.){ float l=luma(c), d=l-luma(texture(u_wide,q).rgb/max(al,1e-3)), m=2.*l-1.; c+=u_clar*(u_clar>0.?1.25:.75)*d/(1.+2.5*abs(d))*(1.-m*m*m*m)*al; }
   if(u_keyOn){
     float d=distance(chroma(c),chroma(u_key.rgb));
     float m=smoothstep(u_key.a*.5,u_key.a*.5+u_keyS*.4+.01,d);
@@ -112,6 +124,7 @@ void main(){
     c=(c-.5)*ct+.5;
     // Roll bright parts off gently so that white stays white and nothing below it clips.
     if(pk>1.01) c=mix(c,1.-.45*pow(max(1.-(c-.55)/(pk-.55),0.),vec3((pk-.55)/.45)),step(.55,c));
+    if(u_ends) c=ends(c);
     l=luma(c);
     c=mix(vec3(l),c,max(0.,1.+u_a.z*(1.-u_c.w)-u_c.w));
     c+=u_sh*(1.-smoothstep(0.,.85,l))*1.2+u_hi*smoothstep(.12,.95,l)*1.2;
