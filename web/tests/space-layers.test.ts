@@ -1,13 +1,14 @@
 // Layers that stand in a scene: where they lie in the picture, how a finger puts and moves them, and what is kept.
 import { describe, expect, it } from 'vitest';
 import { type Asset, type Clip, type Project, newClip, newProject, mainTrack } from '../src/core/model';
-import { type SceneFile, type Shot, footOf, inClip, laid, mapM, mulM, readScene, sheetOf, slipAt, undoM } from '../src/core/space';
+import { type SceneFile, type Shot, footOf, inClip, laid, mapM, mulM, readScene, sheetOf, slipAt, standOf, undoM } from '../src/core/space';
 import { fileOf, partOf, solvedOf } from '../src/ai/space/keep';
 import { seenAt } from '../src/ai/space/surface';
 import { holdFrom, holdOf } from '../src/ai/space/hold';
 import { solve } from '../src/ai/space/solve';
-import { along, farOf, found, lookAt, putFar, standing } from '../src/ui/space/place';
-import { split } from '../src/core/ops';
+import { along, farOf, found, lookAt, moveTo, movedBy, putFar, standing } from '../src/ui/space/place';
+import { layersWith, normalize, restack, split, stack } from '../src/core/ops';
+import { newSurface, placeOn, shareSheet } from '../src/core/surface';
 
 // A camera that walks to the right in front of a wall 4 away and over ground 1.5 below. Exact numbers, so any miss is a slip in the sums.
 const N = 60, F = 0.8, W = 720, H = 1280, L = H, eyeX = (i: number) => i * 0.02;
@@ -45,6 +46,34 @@ describe('things in a scene', () => {
   });
   it('is seen only with its own footage, and both halves of a split clip carry it', () => {
     const { p, foot } = made(); expect(footOf(p, 's', 1)?.id).toBe(foot.id); expect(footOf(p, 'other', 1)).toBeNull(); expect(footOf(p, 's', 2.5)).toBeNull(); split(p, foot.id, 1); expect(footOf(p, 's', 0.5)!.id).not.toBe(footOf(p, 's', 1.5)!.id);
+  });
+});
+
+describe('X, Y and Z', () => {
+  const put = () => { const { p, foot } = made(), l = lookAt(p, file, foot, 0, 0.5, 0.4)!; return { p, foot, s: standing(file, l, found(file, l), 'wall', 's') }; }, mid = (p: Project, foot: Clip, s: typeof put extends () => { s: infer S } ? S : never, m?: [number, number]) => mapM(sheetOf(p, file, s, foot, 0, 0, m)!, ...(m ?? [0.5, 0.5]) as [number, number]);
+  it('move a thing right, up and nearer, and back to where it was', () => {
+    const { p, foot, s } = put(), at = mid(p, foot, s), q = structuredClone(s); expect(movedBy(file, q)!.by.every((v) => Math.abs(v) < 1e-9)).toBe(true);
+    moveTo(file, q, 0, 0.3); expect(mid(p, foot, q)[0]).toBeGreaterThan(at[0] + 0.1); expect(mid(p, foot, q)[1]).toBeCloseTo(at[1], 2); moveTo(file, q, 1, 0.3); expect(mid(p, foot, q)[1]).toBeLessThan(at[1] - 0.05); const far = mid(p, foot, q)[2]; moveTo(file, q, 2, 0.4); expect(mid(p, foot, q)[2]).toBeLessThan(far); expect(movedBy(file, q)!.by.map((v) => +v.toFixed(6))).toEqual([0.3, 0.3, 0.4]);
+    for (const k of [0, 1, 2] as const) moveTo(file, q, k, 0); near(q.at, s.at, 1e-9); moveTo(file, q, 2, movedBy(file, q)!.near); expect(sheetOf(p, file, q, foot, 0)).not.toBeNull(); // as near as the slider lets it come, it is still before the viewer
+  });
+  it('tilt and lift something on a surface about its own middle; without them nothing is different from before', () => {
+    const { p, foot, s } = put(), m: [number, number] = [0.7, 0.42]; expect(standOf(s, W / H, m).at).toBe(s.at); near(sheetOf(p, file, s, foot, 0, 0, m)!, sheetOf(p, file, s, foot, 0, 0)!, 1e-12);
+    const a = mid(p, foot, s, m), b = mid(p, foot, { ...s, tip: [40, -30] }, m), c = mid(p, foot, { ...s, lift: 0.3 }, m); near(b, a, 1e-9); expect(c[2]).toBeLessThan(a[2]);
+  });
+});
+
+describe('what is in front', () => {
+  const T = (o: Partial<Clip> = {}) => newClip('text', { start: 0, dur: 2, ...o }), set = () => { const { p, foot } = made(), over = newClip('image', { solid: '#ff0000', start: 0, dur: 2 }), a = T(), b = T(); p.tracks.push({ id: 'o', kind: 'overlay', muted: false, hidden: false, locked: false, clips: [over] }, { id: 'x', kind: 'text', muted: false, hidden: false, locked: false, clips: [a] }, { id: 'y', kind: 'text', muted: false, hidden: false, locked: false, clips: [b] }); normalize(p); const say = () => layersWith(p, foot).map((l) => (l.clip === over ? 'over' : l.clip === a ? 'a' : l.clip === b ? 'b' : 'video')).join(' '); return { p, foot, over, a, b, say, move: (f: () => boolean) => { const r = f(); normalize(p); return r; } }; };
+  it('any layer goes over or under any other, and stays there', () => {
+    const { p, over, a, b, say, move } = set(); expect(say()).toBe('b a over video'); expect(move(() => restack(p, a.id, 'down'))).toBe(true); expect(say()).toBe('b over a video'); expect(move(() => restack(p, a.id, 'down'))).toBe(false); expect(move(() => restack(p, over.id, 'top'))).toBe(true); expect(say()).toBe('over b a video');
+    const id = (c: Clip) => p.tracks.find((t) => t.clips.includes(c))!.id; expect(move(() => stack(p, b.id, id(a), false))).toBe(true); expect(say()).toBe('over a b video'); move(() => stack(p, over.id, p.tracks.find((t) => t.kind === 'main')!.id, true)); expect(say()).toBe('a b over video'); expect(stack(p, a.id, p.tracks.find((t) => t.kind === 'main')!.id, false)).toBe(false);
+  });
+  it('one of several clips on a track moves alone', () => {
+    const { p, over, a, say, move } = set(), later = T({ start: 2, dur: 1 }); p.tracks.find((t) => t.clips.includes(a))!.clips.push(later); move(() => restack(p, a.id, 'bottom')); expect(say()).toBe('b over a video'); expect(p.tracks.find((t) => t.clips.includes(later))!.clips).toEqual([later]); void over;
+  });
+  it('a surface and what lies on it go together', () => {
+    const { p, foot, over, move } = set(), l = lookAt(p, file, foot, 0, 0.5, 0.4)!, s = newSurface(p, standing(file, l, found(file, l), 'wall', 's'), 0.5, 0.3), w = T({ space: { ...s.space! } }); s.dur = 2; placeOn(p, s); placeOn(p, w); normalize(p); const at = (c: Clip) => layersWith(p, foot).findIndex((q) => q.clip === c); expect(at(w)).toBeLessThan(at(s));
+    move(() => restack(p, s.id, 'top')); expect(at(w)).toBeLessThan(at(s)); expect(at(s)).toBeLessThan(at(over)); move(() => restack(p, w.id, 'bottom')); expect(at(w)).toBeLessThan(at(s)); expect(at(w)).toBeGreaterThan(at(over)); w.space = { ...w.space!, lift: 0.2, tip: [10, 0] }; shareSheet(p, s); expect(w.space).toMatchObject({ lift: 0.2, tip: [10, 0] });
   });
 });
 

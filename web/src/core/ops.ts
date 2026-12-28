@@ -348,24 +348,40 @@ export const toSrt = (p: Project) => {
     .map((c, i) => `${i + 1}\n${f(c.start)} --> ${f(clipEnd(c))}\n${c.text!.text}\n`).join('\n');
 };
 
-/**
- * Moves a clip one layer forwards or backwards, or all the way. A clip that shares its track gets one of its own,
- * unless everything on the track is meant. Returns false when it is already there.
- */
+// ---------- what stands in front of what ----------
+const flat = (t: Track) => t.kind !== 'main' && t.kind !== 'audio';
+const meets = (a: Clip, b: Clip) => a.start < clipEnd(b) - 1e-6 && clipEnd(a) > b.start + 1e-6;
+/** A surface in a scene, and whether two things lie on the same one. */
+const plate = (c: Clip) => !!c.solid && !!c.space?.on;
+const oneSheet = (a: Clip, b: Clip) => !!a.space?.on && a.space.on === b.space?.on;
+export interface Layer { track: Track; clip: Clip }
+/** The layers that are seen together with a clip, the front one first, the clip's own among them. A track of captions counts as one. */
+export const layersWith = (p: Project, c: Clip): Layer[] => [...p.tracks].reverse().filter((t) => t.kind !== 'audio').flatMap((track) => { const clip = track.clips.includes(c) ? c : track.clips.find((d) => meets(d, c)); return clip ? [{ track, clip }] : []; });
+/** Takes a clip's layer out and puts it right over or right under another track. A clip that shares its track gets one of its own, unless everything on it is meant. */
+const beside = (p: Project, c: Clip, past: Track, over: boolean) => {
+  let t = p.tracks.find((k) => k.clips.includes(c))!;
+  if (t.clips.length > 1 && !t.clips.every((d) => d.caption)) { t.clips.splice(t.clips.indexOf(c), 1); t = { ...newTrack(t.kind), muted: t.muted, hidden: t.hidden, clips: [c] }; } else p.tracks.splice(p.tracks.indexOf(t), 1);
+  t.level = heightOf(past); p.tracks.splice(p.tracks.indexOf(past) + (over ? 1 : 0), 0, t);
+};
+/** A sheet has no thickness, so what lies on a surface is drawn after it: whichever of the two was moved takes the other along. */
+const keepSheet = (p: Project, c: Clip) => {
+  if (!c.space?.on) return; const at = (d: Clip) => p.tracks.findIndex((t) => t.clips.includes(d)), all = p.tracks.flatMap((t) => (flat(t) ? t.clips.filter((d) => d !== c && oneSheet(c, d) && meets(c, d)) : []));
+  if (plate(c)) { for (const d of all.filter((q) => at(q) < at(c)).reverse()) beside(p, d, p.tracks[at(c)], true); } else for (const d of all.filter((q) => plate(q) && at(q) > at(c))) beside(p, d, p.tracks[at(c)], false);
+};
+/** Puts a clip's layer right over or right under another layer, or right over the main video. Returns false when it lies there already. */
+export const stack = (p: Project, id: string, by: string, over: boolean): boolean => {
+  const f = findClip(p, id), past = p.tracks.find((t) => t.id === by); if (!f || !flat(f.track) || !past || past.kind === 'audio' || past === f.track || (past.kind === 'main' && !over)) return false;
+  const was = layersWith(p, f.clip).map((l) => l.clip.id).join();
+  if (past.kind === 'main') { const low = p.tracks.find((t) => flat(t) && t !== f.track); if (!low) return false; beside(p, f.clip, low, false); } else beside(p, f.clip, past, over);
+  keepSheet(p, f.clip); return was !== layersWith(p, f.clip).map((l) => l.clip.id).join();
+};
+/** Moves a clip one layer forwards or backwards, or all the way. Returns false when it is already there. */
 export const restack = (p: Project, id: string, to: 'up' | 'down' | 'top' | 'bottom'): boolean => {
-  const f = findClip(p, id);
-  if (!f || f.track.kind === 'main' || f.track.kind === 'audio') return false;
-  const near = (t: Track) => t.clips.some((c) => c.start < clipEnd(f.clip) && clipEnd(c) > f.clip.start); // only layers it meets count
-  const up = to === 'up' || to === 'top', all = p.tracks.filter((t) => t.kind !== 'main' && t.kind !== 'audio'), at = all.indexOf(f.track);
-  const beyond = (up ? all.slice(at + 1) : all.slice(0, at).reverse()).filter(near);
-  if (!beyond.length) return false;
-  const past = to === 'up' || to === 'down' ? beyond[0] : beyond[beyond.length - 1];
-  let t = f.track;
-  if (t.clips.length > 1 && !t.clips.every((c) => c.caption)) { t.clips.splice(f.index, 1); t = { ...newTrack(t.kind), muted: t.muted, hidden: t.hidden, clips: [f.clip] }; } else p.tracks.splice(p.tracks.indexOf(t), 1);
-  const i = p.tracks.indexOf(past);
-  t.level = past.level ?? order[past.kind];
-  p.tracks.splice(up ? i + 1 : i, 0, t);
-  return true;
+  const f = findClip(p, id); if (!f || !flat(f.track)) return false; const up = to === 'up' || to === 'top', all = p.tracks.filter(flat), at = all.indexOf(f.track);
+  // Only layers it meets count, and not what goes along with it.
+  const near = (t: Track) => { const l = t.clips.filter((c) => meets(c, f.clip)); return l.length > 0 && !l.every((c) => oneSheet(c, f.clip) && (up ? plate(f.clip) : plate(c))); };
+  const beyond = (up ? all.slice(at + 1) : all.slice(0, at).reverse()).filter(near); if (!beyond.length) return false;
+  beside(p, f.clip, to === 'up' || to === 'down' ? beyond[0] : beyond[beyond.length - 1], up); keepSheet(p, f.clip); return true;
 };
 
 /** Cuts a clip at several timeline times, for scene changes. Returns how many cuts were made. */

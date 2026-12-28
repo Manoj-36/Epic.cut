@@ -169,7 +169,7 @@ export const putAt = (id: string, x: number, y: number, on?: StandOn) => {
 };
 export const change = (id: string, fn: (s: Space, c: Clip) => void, merge = '') => editClip(id, (c) => {
   if (!c.space) return; const h = half(c), at = c.space.at; fn(c.space, c); const by = (half(c) - h) * c.space.size, up = by && c.space.foot && c.space.at === at ? sceneFor(footNow(get().project))?.shots[c.space.shot]?.up : null;
-  if (up) c.space.at = at.map((v, i) => v + up[i] * by) as typeof at; // what stands on the ground grows from its foot
+  if (up) { c.space.at = at.map((v, i) => v + up[i] * by) as typeof at; const h = c.space.home; if (h) c.space.home = [h[0] + up[0] * by, h[1] + up[1] * by, h[2] + up[2] * by, h[3]]; } // what stands on the ground grows from its foot
 }, merge);
 /** Changes where a sheet is or how it is turned, with everything that lies on it. */
 export const changeSheet = (id: string, fn: (s: Space) => void, merge = '') => { const c = findClip(get().project, id)?.clip; if (!c?.space?.on) { change(id, fn, merge); return; } edit((p) => { const d = findClip(p, id)?.clip; if (!d?.space) return false; fn(d.space); shareSheet(p, d); }, merge && `${merge}:${id}`); };

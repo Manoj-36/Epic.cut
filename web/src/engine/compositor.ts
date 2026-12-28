@@ -7,7 +7,7 @@ import { EFFECTS, effectSets, FILTERS, OWN_LABELS, OWN_TONES, lookOf, TRANSITION
 import { type Pose, fitted, pose } from '../core/geometry.ts';
 import { SIZE, type Table, bake, graded } from '../core/grade.ts';
 import { cook } from '../core/recipes.ts';
-import { type SceneFile, footOf, grown, inClip, sheetOf } from '../core/space.ts';
+import { type M3, type SceneFile, footOf, grown, inClip, sheetOf } from '../core/space.ts';
 import { type Crop, STICKER_PX, type TextLayout, type Way as Onto, drawSticker, drawText, layoutText, needsFrames, roomOf, drawnPart } from './text.ts';
 import { strokeOf } from '../core/strokes.ts';
 import { Cutout } from './cutout.ts';
@@ -17,7 +17,7 @@ import { type Matte, matteAt, placed } from './matte.ts';
 import { cover, fills } from './hidden.ts';
 import { CARE, type Care, SLIDE, SMEAR, SMEAR_V, type Way, shutter, slide, wayOf } from './smear.ts';
 import { nearly, nearness } from './shaders.near.ts';
-import { COPY, DETAIL, DITHER, DOWN, FX, GRAD, QUAD, QUICKSMALL, SMALLER, TRANS, UP, fxSource, stepSource, guided, layerSource, moveSource, transSource } from './shaders.ts';
+import { COPY, DETAIL, DITHER, DOWN, FX, GRAD, QUAD, QUICKSMALL, SMALLER, THROUGH, TRANS, UP, fxSource, stepSource, guided, layerSource, moveSource, transSource } from './shaders.ts';
 import { FLOW_SEE, FLOW_STEP, MOVES } from './shaders.more.ts';
 
 export type Img = VideoFrame | ImageBitmap | OffscreenCanvas | ImageData | null; // null: keep the texture already uploaded
@@ -1135,17 +1135,20 @@ export class Compositor {
       if (to !== screen) { const cp = this.prog('copy', COPY); this.into(screen); gl.useProgram(cp.p); this.bind(0, to.t); gl.uniform1i(cp.u.u_tex, 0); gl.uniform1f(cp.u.u_dim, 1); this.draw(cp, FULL); }
     } else scene(seen(A), screen);
 
-    let front: Clip | null = null; // footage whose people walk in front of what was just drawn
+    let front: Clip | null = null, bare = true, last = !top && !(A && B) ? seen(A)?.id : undefined; // front: footage whose people walk in front of what was just drawn; bare: nothing but that footage lay under it; last: what was drawn last
     for (const tk of p.tracks) {
       if (tk.kind === 'main' || tk.kind === 'audio' || tk.hidden) continue;
       for (let c of tk.clips) {
         if (c === top) on = true;
         if (!on || t < c.start || t >= clipEnd(c) || c.off) continue;
-        const near = c.space && footOf(p, c.space.scene, t), file = c.space && this.scenes.get(c.space.scene);
+        const near = c.space && footOf(p, c.space.scene, t), file = c.space && this.scenes.get(c.space.scene); let m: M3 | null = null;
         if (c.space && file) { // stands in the scene of a footage clip: seen only together with it
-          const m = near && sheetOf(p, file, c.space, near, t, pics(near, t)?.at); if (!m) continue; this.tilt = inClip(m); this.big = grown(m, W / H);
+          m = near ? sheetOf(p, file, c.space, near, t, pics(near, t)?.at, middle(c, t)) : null; if (!m) continue;
         }
-        if (front && (!c.space?.behind || near !== front)) { this.person(front, t, W, H, k, pics, screen); front = null; }
+        // The people come back first, lying as their footage lies: only then does the sheet of the next thing count.
+        const after = !!m && !!c.space!.behind && !(A && B); if (front && (!after || near !== front)) { this.person(front, t, W, H, k, pics, screen, bare); front = null; }
+        if (after && !front) { front = near!; bare = straight || last === near!.id; if (!bare) { const cp = this.prog('copy', COPY); this.into(this.fbo('under', W, H)); gl.disable(gl.BLEND); gl.useProgram(cp.p); this.bind(0, screen.t); gl.uniform1i(cp.u.u_tex, 0); gl.uniform1f(cp.u.u_dim, 1); this.draw(cp, FULL); } }
+        if (m) { this.tilt = inClip(m); this.big = grown(m, W / H); } last = c.id;
         this.target = screen;
         if (c.kind === 'text' || c.kind === 'sticker') this.textLayer(c, t, W, H, k, p);
         else if (c.kind === 'fx') {
@@ -1162,10 +1165,10 @@ export class Compositor {
           const pic = c === top ? high : pics(c, t);
           if (pic) this.media(c, pic, t, W, H, k); else missing.push(c.id);
         }
-        if (this.tilt) { if (c.space!.behind && !(A && B)) front = near!; this.tilt = null; this.big = 1; }
+        this.tilt = null; this.big = 1;
       }
     }
-    if (front) this.person(front, t, W, H, k, pics, screen);
+    if (front) this.person(front, t, W, H, k, pics, screen, bare);
     this.screen = straight ? null : screen.t;
     if (!outW) return missing; // only wanted for read()
     if (!straight) {
@@ -1179,14 +1182,30 @@ export class Compositor {
     return missing;
   }
 
-  /** The people of a footage clip once more, over what stands behind them. */
-  private person(c: Clip, t: number, W: number, H: number, k: number, pics: Pictures, screen: Fbo) {
-    const pic = pics(c, t); if (!pic || !(c.matte ? this.mattes.has(c.matte) : this.cutout)) return;
-    this.target = screen; this.media(c.cutout ? c : { ...c, cutout: true }, pic, t, W, H, k);
+  /**
+   * The people of a footage clip once more, over what stands behind them. Where other layers lay over the footage before (`bare` is false), what was
+   * there comes back in the shape of the people instead: so nothing but the things behind them changes, and nobody is seen twice.
+   */
+  private person(c: Clip, t: number, W: number, H: number, k: number, pics: Pictures, screen: Fbo, bare: boolean) {
+    const pic = pics(c, t); if (!pic || !(c.matte ? this.mattes.has(c.matte) : this.cutout)) return; const gl = this.gl;
+    if (bare) { this.target = screen; this.media(c.cutout ? c : { ...c, cutout: true }, pic, t, W, H, k); return; }
+    const who = this.fbo('who', W, H); this.target = who; this.into(who, [0, 0, 0, 0]); this.media({ ...c, cutout: true, blend: 'normal' }, pic, t, W, H, k);
+    const g = this.prog('through', THROUGH); this.into(screen); this.blend('normal'); gl.useProgram(g.p); this.bind(0, this.fbo('under', W, H).t); this.bind(1, who.t); gl.uniform1i(g.u.u_tex, 0); gl.uniform1i(g.u.u_who, 1); this.draw(g, FULL);
+  }
+
+  /** Whether people have to come back over other layers than their own footage, which needs what is drawn to be read. In the order of drawing, as render() does it. */
+  private mixed(p: Project, t: number) {
+    let front: Clip | null = null, last = mainTrack(p).hidden ? undefined : mainTrack(p).clips.find((c) => t >= c.start && t < clipEnd(c) && !c.off)?.id;
+    for (const tk of p.tracks) if (tk.kind !== 'main' && tk.kind !== 'audio' && !tk.hidden) for (const c of tk.clips) {
+      if (t < c.start || t >= clipEnd(c) || c.off) continue; const near = c.space?.behind && this.scenes.has(c.space.scene) ? footOf(p, c.space.scene, t) : null;
+      if (near && near !== front && last !== near.id) return true; front = near; last = c.id;
+    }
+    return false;
   }
 
   /** Whether every layer can go straight onto the canvas: none of them needs to read what lies under it. */
   private direct(p: Project, t: number) {
+    if (this.mixed(p, t)) return false;
     for (const tk of p.tracks) if (tk.kind !== 'audio' && !tk.hidden) for (const c of tk.clips) if (t >= c.start && t < clipEnd(c) && (c.kind === 'fx' || !OVER.has(c.blend) || c.animIn === 'p-details' || c.animOut === 'p-details')) return false;
     return true;
   }
@@ -1204,6 +1223,8 @@ export class Compositor {
     for (const [k, f] of this.fbos) { const id = k.split(':')[0]; if (k.includes(':') && (!live.has(id) || !this.texs.has(id))) { gl.deleteTexture(f.t); gl.deleteFramebuffer(f.f); this.fbos.delete(k); this.sizes.delete(k); } }
   }
 }
+/** Where the middle of a layer is on its sheet, for what tilts about it. */
+const middle = (c: Clip, t: number): [number, number] | undefined => { if (!c.space?.tip) return; const q = pose(c, t); return [q.cx, q.cy]; };
 /** Blends the graphics chip does by itself. */
 const OVER = new Set<Clip['blend']>(['normal', 'screen', 'add', 'multiply', 'lighten', 'darken']);
 /** The background behind a main clip cannot be seen. */

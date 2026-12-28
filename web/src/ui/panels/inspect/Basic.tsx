@@ -17,7 +17,6 @@ const Cameras = ({ c }: { c: Clip }) => {
 };
 export const Basic = ({ c }: { c: Clip }) => {
   const cropping = useStore((s) => s.mode === 'crop');
-  const layer = useStore((s) => { const k = findClip(s.project, c.id)?.track.kind; return !!k && k !== 'main' && k !== 'audio'; });
   const cropped = c.crop.l + c.crop.t + c.crop.r + c.crop.b > 0.001;
   const shape = c.kind === 'sticker' && /^(shape|draw):/.test(c.sticker!), nth = c.sticker?.startsWith('draw:') ? 1 : 2;
   return (
@@ -39,7 +38,6 @@ export const Basic = ({ c }: { c: Clip }) => {
         <span className="grow" />
         <Btn kind="ghost" onClick={() => once((q) => { for (const k of ['x', 'y', 'scale', 'rotation', 'opacity'] as const) delete q.kf[k]; q.x = q.y = q.rotation = 0; q.scale = q.opacity = 1; q.flipH = q.flipV = false; q.crop = { l: 0, t: 0, r: 0, b: 0 }; q.blend = 'normal'; })}>Reset</Btn>
       </div>
-      {layer && <Section title="Layer"><div className="ed-four"><Btn onClick={() => act.restack('top')}>To front</Btn><Btn onClick={() => act.restack('up')}>Forwards</Btn><Btn onClick={() => act.restack('down')}>Backwards</Btn><Btn onClick={() => act.restack('bottom')}>To back</Btn></div></Section>}
       <Section title="Blend"><div className="px-wrap"><Chips items={BLENDS} value={c.blend} onChange={(v) => once((q) => { q.blend = v; })} /></div></Section>
     </>
   );

@@ -748,7 +748,7 @@ export class TimelineView {
         const rest = same.track.clips.filter((c) => !g.skip.has(c.id)); let i = 0; while (i < rest.length && this.T(pt.x) > rest[i].start + rest[i].dur / 2) i++;
         to = { k: 'main', index: i }; snap = null;
       } else {
-        const mine = this.rows.filter((r) => r.kind === kind);
+        const mine = this.rows.filter((r) => (kind === 'audio' ? r.kind === kind : r.kind !== 'audio' && r.kind !== 'main')); // a picture layer may go between any others
         let before: string | null = null, ly: number;
         if (mine.length) { const n = mine.find((r) => pt.y < this.rowY(r) + r.h / 2); if (n) { before = n.id; ly = this.rowY(n) - GAP / 2; } else { const l = mine[mine.length - 1]; ly = this.rowY(l) + l.h + GAP / 2; } } else { const n = this.rows.find((r) => ORDER[r.kind] > ORDER[kind]); if (n) ly = this.rowY(n) - GAP / 2; else { const l = this.rows[this.rows.length - 1]; ly = this.rowY(l) + l.h + GAP / 2; } }
         to = { k: 'new', start: t, y: ly, before };
@@ -786,11 +786,8 @@ export class TimelineView {
         groups.moveAll(p, g.ids, to.dt);
       } else {
         ops.move(p, g.id, to.start, 'new');
-        const i = p.tracks.findIndex((t) => t.clips.some((c) => c.id === g.id)), [t] = p.tracks.splice(i, 1);
-        // Rows run front to back on screen, tracks back to front in the project; sound runs the same way in both.
-        const b = p.tracks.findIndex((q) => q.id === to.before);
-        const mine = p.tracks.map((q, j) => (q.kind === t.kind ? j : -1)).filter((j) => j >= 0);
-        if (t.kind === 'audio') p.tracks.splice(b >= 0 ? b : p.tracks.length, 0, t); else p.tracks.splice(b >= 0 ? b + 1 : mine.length ? mine[0] : p.tracks.length, 0, t);
+        if (findClip(p, g.id)!.track.kind !== 'audio') { ops.stack(p, g.id, to.before ?? mainTrack(p).id, true); return; } // rows run front to back on screen
+        const i = p.tracks.findIndex((t) => t.clips.some((c) => c.id === g.id)), [t] = p.tracks.splice(i, 1), b = p.tracks.findIndex((q) => q.id === to.before); p.tracks.splice(b >= 0 ? b : p.tracks.length, 0, t);
       }
     });
     settle();

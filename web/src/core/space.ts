@@ -84,6 +84,15 @@ export const laid = (p: Project, c: Clip, w: number, h: number, t: number): M3 =
 const mulQ = ([a, b, c, d]: Quat, [e, f, g, h]: Quat): Quat => [d * e + a * h + b * g - c * f, d * f - a * g + b * h + c * e, d * g + a * f - b * e + c * h, d * h - a * e - b * f - c * g];
 /** The turn of a thing with what was added by hand: around its upright line, around its level line, and in its own plane. */
 export const turned = (s: Space): Quat => { let q = s.turn; for (const [k, by] of [[1, s.swing], [0, s.lean], [2, s.spin]] as const) if (by) { const a = (by * Math.PI) / 360, o: Quat = [0, 0, 0, Math.cos(a)]; o[k] = Math.sin(a); q = mulQ(q, o); } return q; };
+/**
+ * How a sheet stands in the scene. Something on a surface can be lifted off it and tilted by itself, about its own middle (`mid`, 0..1 on the
+ * sheet): then its sheet is no longer that of the surface, but still goes wherever the surface goes.
+ */
+export const standOf = (s: Space, wide: number, [mx, my]: readonly [number, number] = [0.5, 0.5]): Stand => {
+  const turn = turned(s), size = s.size * Math.max(1, 1 / wide), tip = s.tip && (s.tip[0] || s.tip[1]) ? s.tip : null; if (!s.lift && !tip) return { at: s.at, turn, size };
+  const W = size * Math.min(1, wide) * (mx - 0.5), H = size * Math.min(1, 1 / wide) * (my - 0.5), L = (s.lift ?? 0) * s.size, m = rowsOfQuat(turn), to = tip ? turned({ ...s, turn, swing: tip[1], lean: tip[0], spin: 0 }) : turn, n = rowsOfQuat(to);
+  return { at: s.at.map((v, i) => v + (m[i * 3] - n[i * 3]) * W + (m[i * 3 + 1] - n[i * 3 + 1]) * H - m[i * 3 + 2] * L) as V3, turn: to, size };
+};
 /** The slip that is taken out at a time of the file, in shares of the picture's longer side. */
 export const slipAt = (h: number[] | undefined, at: number): [number, number] => {
   if (!h || h.length < 3) return [0, 0]; let lo = 0, hi = h.length / 3 - 1; while (lo < hi - 1) { const m = (lo + hi) >> 1; if (h[m * 3] <= at) lo = m; else hi = m; } const a = lo * 3, b = hi * 3, k = hi > lo ? clamp((at - h[a]) / (h[b] - h[a] || 1), 0, 1) : 0; return [mix(h[a + 1], h[b + 1], k), mix(h[a + 2], h[b + 2], k)];
@@ -92,11 +101,11 @@ export const slipAt = (h: number[] | undefined, at: number): [number, number] =>
 const growAt = ({ hold: h, grow: g }: Space, at: number): [number, number] => { if (!h || !g || g.length * 3 !== h.length * 2) return [0, 0]; const l: number[] = []; for (let k = 0; k < h.length / 3; k++) l.push(h[k * 3], g[k * 2], g[k * 2 + 1]); return slipAt(l, at); };
 /**
  * Where the flat sheet of a layer that stands in a scene comes to lie: from the canvas (0..1), on which the layer lives as ever, to the
- * canvas on which it is seen. `at`: the time in the file of the picture that is shown, when it is known. Null when it cannot be seen.
+ * canvas on which it is seen. `at`: the time in the file of the picture that is shown, when it is known. `mid`: the middle of the layer on its sheet. Null when it cannot be seen.
  */
-export const sheetOf = (p: Project, f: SceneFile, s: Space, foot: Clip, t: number, at = sourceTime(foot, t)): M3 | null => {
+export const sheetOf = (p: Project, f: SceneFile, s: Space, foot: Clip, t: number, at = sourceTime(foot, t), mid?: readonly [number, number]): M3 | null => {
   const shot = f.shots[s.shot]; if (!shot || shotAt(f, at) !== s.shot) return null; const on = stretchAt(shot, at); if (!on || on !== (stretchAt(shot, s.t) ?? on)) return null;
-  const wide = p.width / p.height, m = onPicture(shot, { at: s.at, turn: turned(s), size: s.size * Math.max(1, 1 / wide) }, at, wide); if (!m) return null;
+  const wide = p.width / p.height, m = onPicture(shot, standOf(s, wide, mid), at, wide); if (!m) return null;
   const [dx, dy] = slipAt(s.hold, at), [a, b] = growAt(s, at), long = Math.max(f.w, f.h), kx = long / f.w, ky = long / f.h, all = laid(p, foot, f.w, f.h, t); if (!dx && !dy && !a && !b) return mulM(all, m);
   const [x, y] = mapM(m, 0.5, 0.5); return mulM(all, mulM([1 + a, (b * ky) / kx, 0, (-b * kx) / ky, 1 + a, 0, dx * kx - a * x + (b * kx * y) / ky, dy * ky - (b * ky * x) / kx - a * y, 1], m)); // about its own middle
 };
