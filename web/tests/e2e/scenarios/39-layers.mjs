@@ -69,8 +69,10 @@ export default {
   async drag(t) {
     const F = await figure(t), p = F.make(), over = put(p, F.a, { fit: 'cover', span: 2.8, cutout: true, matte: F.x.id }, 'overlay', 0), word = add(p, 'text', { start: 0, dur: 2.8, text: { ...model.DEFAULT_TEXT, text: 'MOUNTAIN' } }); ops.normalize(p); await load(t, p); await t.ev((id) => { epic.player.seek(0.8); epic.set({ sel: [id] }); }, over.id); await sleep(900);
     const order = () => t.ev((a, b) => { const l = epic.get().project.tracks, i = (id) => l.findIndex((k) => k.clips.some((c) => c.id === id)); return i(a) > i(b) ? 'person over text' : 'text over person'; }, over.id, word.id), where = async (id) => { const [r, h] = await t.ev((i) => { const b = document.querySelector('.tl').getBoundingClientRect(); return [epic.timeline.rect(i), { x: b.x, y: b.y }]; }, id); return { x: h.x + Math.max(20, r.x + Math.min(90, r.w / 2)), y: h.y + r.y + r.h / 2, h: r.h }; };
-    const a = await where(over.id), b = await where(word.id); 
+    /** On a slow phone the rows are still gliding to their places after a drag. */
+    const calm = async () => { let was = ''; for (let i = 0; i < 20; i++) { const now = JSON.stringify([await where(over.id), await where(word.id)]); if (now === was) return JSON.parse(now); was = now; await sleep(250); } return JSON.parse(was); };
+    const [a, b] = await calm();
     t.check('at first the text is over the person', (await order()) === 'text over person'); await t.ui.drag(a.x, a.y, a.x, b.y - b.h * 0.6, { hold: t.d.touch ? 700 : 0, steps: 20 }); await sleep(600); t.check('dragged above the text it stays there', (await order()) === 'person over text');
-    const c = await where(over.id), d = await where(word.id); await t.ui.drag(c.x, c.y, c.x, d.y + d.h * 0.35, { hold: t.d.touch ? 700 : 0, steps: 20 }); await sleep(600); t.check('and back below it', (await order()) === 'text over person'); clean(t);
+    const [c, d] = await calm(); await t.ui.drag(c.x, c.y, c.x, d.y + d.h * 0.2, { hold: t.d.touch ? 700 : 0, steps: 20 }); await sleep(600); t.check('and back below it', (await order()) === 'text over person'); clean(t);
   },
 };
