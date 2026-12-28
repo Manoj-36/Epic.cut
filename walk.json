@@ -1,0 +1,315 @@
+[
+ {
+  "id": "33-space/axes",
+  "device": "iphone-5-17-pro-max-n",
+  "checks": [
+   {
+    "name": "six sliders for a text by itself",
+    "ok": true,
+    "detail": "Move X,Move Y,Move Z,Tilt X,Tilt Y,Tilt Z"
+   },
+   {
+    "name": "X goes right",
+    "ok": true,
+    "detail": [
+     [
+      0.5138122275126248,
+      0.3317754429115223
+     ],
+     [
+      0.6738162468638124,
+      0.3325294142486865
+     ]
+    ]
+   },
+   {
+    "name": "and back",
+    "ok": true,
+    "detail": [
+     0.5138122275126248,
+     0.3317754429115223
+    ]
+   },
+   {
+    "name": "Y goes up",
+    "ok": true,
+    "detail": [
+     0.5153621772686425,
+     0.23872657843658807
+    ]
+   },
+   {
+    "name": "Z comes nearer and goes away",
+    "ok": true,
+    "detail": [
+     107.15172737235302,
+     173.40645378311208,
+     230.3894593381483
+    ]
+   },
+   {
+    "name": "the arrow puts it back",
+    "ok": true,
+    "detail": [
+     0.5138122275126248,
+     0.3317754429115223
+    ]
+   },
+   {
+    "name": "X tilts back, Y to the side, Z round",
+    "ok": true,
+    "detail": [
+     0.7364270294286299,
+     0.6850112305722497,
+     0.0706820097205409
+    ]
+   },
+   {
+    "name": "no tilt again",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "two undos take two moves back",
+    "ok": true,
+    "detail": [
+     0.5138122275126248,
+     0.3317754429115223
+    ]
+   },
+   {
+    "name": "six for a surface",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "six for a text on it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "X along the surface",
+    "ok": true,
+    "detail": [
+     [
+      0.510593420318131,
+      0.8349008005471116
+     ],
+     [
+      0.5906680821953224,
+      0.8353583542577537
+     ]
+    ]
+   },
+   {
+    "name": "Z lifts it off",
+    "ok": true,
+    "detail": [
+     [
+      0.510593420318131,
+      0.8349008005471116
+     ],
+     [
+      0.511812511647699,
+      0.7042724254548034
+     ]
+    ]
+   },
+   {
+    "name": "tilted about its own middle",
+    "ok": true,
+    "detail": [
+     [
+      0.511812511647699,
+      0.7042724254548034
+     ],
+     [
+      0.5118125116476989,
+      0.7042724254548032
+     ],
+     [
+      0.5118125116476989,
+      0.7042724254548032
+     ],
+     2.672835402998834
+    ]
+   },
+   {
+    "name": "the surface and the other text stay",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a finger still puts it where it points",
+    "ok": true,
+    "detail": [
+     [
+      0.5118125116476989,
+      0.7042724254548032
+     ],
+     [
+      0.4343706573868814,
+      0.6852277728445081
+     ]
+    ]
+   },
+   {
+    "name": "the engine draws it there",
+    "ok": true,
+    "detail": [
+     [
+      0.4313707047905694,
+      0.6830946670428893,
+      443
+     ],
+     [
+      0.4343706573868814,
+      0.6852277728445081
+     ]
+    ]
+   },
+   {
+    "name": "large enough for a finger, nothing past the edge",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 70.547
+ },
+ {
+  "id": "39-layers/repeat",
+  "device": "iphone-5-17-pro-max-n",
+  "checks": [
+   {
+    "name": "a further text brings nothing but itself: 24 ways",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "and it is seen",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the person stays in front of the text",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 72.119
+ },
+ {
+  "id": "39-layers/order",
+  "device": "iphone-5-17-pro-max-n",
+  "checks": [
+   {
+    "name": "the text is in front at first",
+    "ok": true,
+    "detail": [
+     379,
+     "heart text person video"
+    ]
+   },
+   {
+    "name": "Layer shows without scrolling",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "four rows, the video last",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Down puts it behind the person",
+    "ok": true,
+    "detail": "heart person text video"
+   },
+   {
+    "name": "the person covers it in the picture",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "to the front of all",
+    "ok": true,
+    "detail": "text heart person video"
+   },
+   {
+    "name": "to the back, over the video",
+    "ok": true,
+    "detail": "heart person text video"
+   },
+   {
+    "name": "its grip drags it one up",
+    "ok": true,
+    "detail": "heart text person video"
+   },
+   {
+    "name": "undo brings the order back",
+    "ok": true,
+    "detail": "heart text person video"
+   },
+   {
+    "name": "large enough for a finger, nothing past the edge",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 42.461
+ },
+ {
+  "id": "39-layers/drag",
+  "device": "iphone-5-17-pro-max-n",
+  "checks": [
+   {
+    "name": "at first the text is over the person",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "dragged above the text it stays there",
+    "ok": false,
+    "detail": ""
+   },
+   {
+    "name": "and back below it",
+    "ok": false,
+    "detail": ""
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "console": [],
+  "seconds": 43.549
+ }
+]
