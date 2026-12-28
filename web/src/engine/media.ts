@@ -413,8 +413,9 @@ export class FrameSource implements Source {
       this.clear(); this.turning = false; this.lastOut = -Infinity;
       this.eof = this.flushed = this.done = false; this.fed = -Infinity; this.fedNo = -1; this.lastStrip = -Infinity;
       this.jump = this.back ? at : -Infinity; // starting early on purpose: do not hop back to the bad keyframe
-      // Chrome on Android: a decoder that is reset before its first picture has come out never gives one again. Another takes its place.
-      if (this.owes) this.letGo();
+      // Chrome on Android: a decoder that is reset before its first picture has come out never gives one again, and one that is reset while it
+      // still works now and then takes the whole page down with it (tests 97-decoder/reset against renewed). Another takes its place.
+      if (this.owes || (drifts() && this.dec && (this.due.length || this.dec.decodeQueueSize))) this.letGo();
       if (this.dec && this.dec.state !== 'closed') this.dec.reset(); else this.open();
       this.owes = false;
       this.dec!.configure(decoderConfig(this.m, this.soft));
