@@ -40,6 +40,35 @@ Files from the npm packages `@fontsource/NAME` and `@fontsource-variable/NAME` 5
 | Rock Salt | Sideshow (Font Diner) | felt pen, Apache 2.0 |
 | Rubik Glitch | The Rubik Filtered Project Authors (https://github.com/NaN-xyz/Rubik-Filtered) | broken letters |
 
+## Added on 28 December 2026
+
+The same packages and rules, Latin letters only, 22 files.
+
+| Font | Maker | Kind |
+|---|---|---|
+| Inter | The Inter Project Authors (https://github.com/rsms/inter) | clean |
+| Space Grotesk | The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk) | clean, technical |
+| Kosugi Maru | MOTOYA | round and clean, Apache 2.0 |
+| Hammersmith One | Sorkin Type Co (www.sorkintype.com) | clean, sturdy |
+| Staatliches | The Staatliches Authors (https://github.com/googlefonts/staatliches) | poster capitals |
+| Secular One | The Secular One Project Authors (https://github.com/googlefonts/secular) | bold |
+| Londrina Solid (weight 900) | The Londrina Solid Authors (https://github.com/marcelommp/Londrina-Typeface) | street signs |
+| Black Ops One | The Black-Ops Project Authors (https://github.com/googlefonts/googlefonts-project-template) | stencil |
+| Germania One | John Vargas Beltrán (www.johnvargasbeltran.com) | bold, angular |
+| Lobster | The Lobster Project Authors (https://github.com/impallari/The-Lobster-Font) | brush script |
+| Caveat Brush | Google Inc. | brush handwriting |
+| Satisfy | Sideshow (Font Diner) | brush script, Apache 2.0 |
+| Shadows Into Light Two | Kimberly Geswein (kimberlygeswein.com) | thin handwriting |
+| Abril Fatface | TypeTogether (www.type-together.com) | fat serif |
+| Atomic Age | Sorkin Type Co (www.sorkintype.com) | fifties |
+| Rubik Scribble | The Rubik Filtered Project Authors (https://github.com/NaN-xyz/Rubik-Filtered) | scribbled |
+| Emilys Candy | Font Diner (www.fontdiner.com) | curly |
+| Creepster | Font Diner, Inc (diner@fontdiner.com) | horror |
+| Frijole | Sideshow (a DBA of Font Diner, Inc) (www.fontdiner.com) | stamped |
+| Mystery Quest | Font Diner (www.fontdiner.com) | crooked |
+| Bungee Hairline | The Bungee Project Authors (https://github.com/djrrb/Bungee) | hair-thin capitals |
+| Zen Tokyo Zoo | The TokyoZoo Project Authors (https://github.com/googlefonts/zen-tokyo-zoo) | striped |
+
 ### Kannada
 
 | Font | Maker | Kind |

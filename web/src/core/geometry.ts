@@ -101,7 +101,11 @@ export const pose = (c: Clip, t: number): Pose => {
   if (c.animIn && l < di) enter(p, c.animIn, l / di, false, isText);
   if (c.animOut && l > c.dur - dout) enter(p, c.animOut, (c.dur - l) / dout, true, isText);
   if (isWarp(c.animLoop)) (p.warp ??= []).unshift({ id: c.animLoop, k: 1, out: false });
-  switch (c.animLoop) {
+  const part = l / c.dur; if (c.animLoop) loops(p, c.animLoop, c.loopSpeed ? l * c.loopSpeed : l, part);
+  return p;
+};
+const loops = (p: Pose, id: string, l: number, part: number) => {
+  switch (id) {
     case 'pulse': { const k = 1 + Math.sin(l * 5) * 0.05; p.sx *= k; p.sy *= k; break; }
     case 'float': p.cy += Math.sin(l * 2.2) * 0.012; break;
     case 'shake': p.cx += Math.sin(l * 47) * 0.006; p.cy += Math.sin(l * 61 + 1) * 0.006; p.rot += Math.sin(l * 39) * 0.8; break;
@@ -109,8 +113,8 @@ export const pose = (c: Clip, t: number): Pose => {
     case 'turn': p.rot += l * 90; break;
     case 'blink': p.opacity *= l % 0.8 < 0.5 ? 1 : 0.1; break;
     case 'heart': { const q = l % 1; const k = 1 + 0.14 * (Math.exp(-Math.pow((q - 0.12) * 16, 2)) + 0.7 * Math.exp(-Math.pow((q - 0.34) * 16, 2))); p.sx *= k; p.sy *= k; break; }
-    case 'driftout': { const k = 1.12 - 0.12 * (l / c.dur); p.sx *= k; p.sy *= k; break; }
-    case 'panL': case 'panR': { const d = (l / c.dur - 0.5) * 0.12 * (c.animLoop === 'panL' ? -1 : 1); p.sx *= 1.13; p.sy *= 1.13; p.cx += d; break; }
+    case 'driftout': { const k = 1.12 - 0.12 * part; p.sx *= k; p.sy *= k; break; }
+    case 'panL': case 'panR': { const d = (part - 0.5) * 0.12 * (id === 'panL' ? -1 : 1); p.sx *= 1.13; p.sy *= 1.13; p.cx += d; break; }
     case 'hop': { const q = Math.abs(Math.sin(l * 4.2)), z = Math.max(0, 0.22 - q) * 0.5; p.cy -= q * 0.045; p.sx *= 1 + z; p.sy *= 1 - z; break; }
     case 'swing': { const a = Math.sin(l * 3) * 0.16; p.rot += a * 57.3; p.cx -= Math.sin(a) * 0.12; p.cy -= (1 - Math.cos(a)) * 0.12; break; }
     case 'wiggle': p.rot += Math.sin(l * 14) * 3.2; break;
@@ -124,9 +128,8 @@ export const pose = (c: Clip, t: number): Pose => {
     case 'beat': { const k = 1 + 0.12 * Math.exp(-(l % 0.5) * 9); p.sx *= k; p.sy *= k; break; }
     case 'glitch': { const q = l % 1.4; if (q < 0.22) p.glitch = Math.max(p.glitch, 0.75); break; }
     case 'soft': p.blur = Math.max(p.blur, Math.pow(0.5 - 0.5 * Math.cos(l * 1.6), 3) * 0.5); break;
-    case 'drift': { const k = 1 + 0.12 * (l / c.dur); p.sx *= k; p.sy *= k; break; }
+    case 'drift': { const k = 1 + 0.12 * part; p.sx *= k; p.sy *= k; break; }
   }
-  return p;
 };
 
 /** Size of a picture fitted to the canvas, in canvas pixels, before the clip's own scale. */
