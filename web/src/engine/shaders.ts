@@ -288,7 +288,7 @@ export const FX: Record<string, string> = {
   strobe: 'float f=step(.5,fract(t*7.)); s.rgb=mix(s.rgb,vec3(s.a),f*k*.85);',
   beatflash: 'float f=exp(-fract(t*2.)*7.); s.rgb=min(s.rgb*(1.+f*k*1.2)+s.a*f*k*.5,vec3(s.a));',
   wave: 's=T(mir(p+vec2(sin(p.y*22./u_sz+t*4.),cos(p.x*18./u_sz+t*3.))*.012*k));',
-  jelly: 'float w=sin(t*5.); vec2 d=vec2(sin(p.y*5.+t*5.)*.035,sin(p.x*4.+t*4.3)*.02)*k; s=T(mir(.5+c*(1.+vec2(w,-w)*.045*k)*(1.-.07*k)+d));',
+  jelly: 'float w=sin(t*5.); vec2 d=vec2(sin(p.y*6.5+t*5.)*.055,sin(p.x*5.+t*4.3)*.035)*k; s=T(mir(.5+c*(1.+vec2(w,-w)*.075*k)*(1.-.1*k)+d));',
   swirl: 'vec2 q=c*vec2(asp,1.); float r=length(q); q=q*rot(k*4.*sin(t*.9)*exp(-r*3.2)); s=T(mir(.5+q/vec2(asp,1.)));',
   slip: 'float q=fract(t*.8); float y=k*.42*pow(1.-q,7.); float v=p.y+y; float g=smoothstep(.02,.012,abs(v-1.))*step(.001,y); s=T(vec2(p.x,fract(min(v,1.9999)))); s.rgb*=1.-g;',
 

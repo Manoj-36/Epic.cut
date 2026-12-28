@@ -1,6 +1,6 @@
 # Filters, colour and effects
 
-124 filters, 219 effects, 107 transitions, all in groups, colour tables from files, wheels, curves and single colours. All names, recipes and shaders are our own; nothing was taken from another app or preset pack, so there is no licence to keep.
+124 filters, 278 effects, 107 transitions, all in groups, colour tables from files, wheels, curves and single colours. All names, recipes and shaders are our own; nothing was taken from another app or preset pack, so there is no licence to keep.
 
 ## Where things are
 
@@ -209,3 +209,15 @@ Smoulder, Fan of copies, Crowd of one and Vanishing line were over a limit at fi
 - **Adding one.** Body and, for earlier pictures, a line in `LIGHT_HEAD`; a line in `EFFECTS`, words in `ALSO`, a line in `LIGHT_6` of `tests/fresh.ts`.
 - **Cost** on the weak device at 1280 by 720, preview / full, in processor milliseconds on a busy machine (limits 640 / 1100): lightburst 314/905, neonscan 464/503, mirrorball 429/395, foilsweep 341/335, camerapops 326/290, smoulder 234/970, inkframes 291/410, burnthrough 221/353, prismsplit 184/348; punch 70/614, spectre 95/819, flare 395/389, tape 570/561, neon 575/541, glints 178/1344 (over the full limit, in exports and stills only; it was 1049 to 1140 before); oil in the same runs up to 1715. Not measured: halation, echo, dream, rainbow, leak, lights, timetrail.
 - **Limits.** Trails show little on a clip in which hardly anything moves. The red halo and the glow of a filter cannot be part of a filter: a filter sees one point at a time. Beats run at two a second and do not listen to the music; Speed sets them.
+
+## The effects people look for by name (28 December)
+
+- **Names.** Every effect now has the short name creators search for (Velocity Zoom, Soul Out, Retro Tape, Color Pop ...), in American spelling and without brands. The ids stay. What an effect was called before, and brands people type (VHS, Polaroid, Super 8, Game Boy), are search words in `ALSO`; `tests/known.test.ts` checks some of them.
+- **Tabs.** `core/shelves.ts`: Trending with sixteen, then Basic, Intro & Outro, Blur, Light, Glitch, Retro, Film, Party, Dreamy, Motion, Split, Mirror, Distort, Nature, Love, Sparkle, Neon, Comic, Art, Color, Texture, Frames, New Year, Design. Body: Trending, Background, Outline, Glow, Clone, Eyes, Face, Graffiti, Power, Body, Cutout. The groups in the catalogue stay as they were and only decide what falls into a tab by itself.
+- **Where.** `engine/shaders.known.ts`: `KNOWN` (49, the whole picture) and `BEHIND` (6, only what is behind a person, `BEHIND_FX` in `core/wear.ts`). `KNOWN` gets `u_seen`, so bars, circles and frames lie along the canvas and not along what is cut off.
+- **In and out.** Fade, Blur, Flash, Iris, Open Up and Close Down, Zoom Out and Zoom Away, TV On and Off, Shutter Open read `t` and `u_left`, the seconds until the end of the clip or the effect layer. They last 0.8 seconds, never more than 45 percent of the length, longer or shorter with Speed. Outside of that they leave the picture untouched to the last bit. Half the strength is already the whole effect: a fade that ends at half black is no fade.
+- **Ways.** Motion Blur, Mirror, Split Screen, Wave and Light Sweep have a direction (`WAYS`); missing means as before.
+- **Drawn again** under their old ids because they were hard to tell at 80 pixels or looked cheap: Chromatic, Thermal Camera, Code Rain, Hologram, Scan Lines, Aurora, Confetti, Falling Petals, TV Static, Impact Shake, Fog, Bubbles, Old Film, Tilt Shift, Stage Lights, Vertigo, LED Screen, Jelly, Aura, Neon Outline, Glow Lines, Running Light. Projects that use them show the new drawing.
+- **Measured** by `tests/e2e/scenarios/39-known.mjs`: each changes the picture by at least 4 of 255 at the usual strength and by at most 4 at a strength of 0.4 percent; a way in or out leaves nothing (0.01 of 255) on clips and layers of 3 and 0.8 seconds, and its last step is under 3; the canvas never shows at an edge; behind a person the person stays within 2 of 255, but for Dream Background and Body Spotlight, which light the person on purpose.
+- **Pictures.** `tools/tiles/before.py` sets the people of the shots before places, for the effects behind somebody. In `tools/tiles.json`, `half` keeps the left half as it was and `from` lets a moving picture begin near the end of a clip.
+COST
