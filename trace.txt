@@ -1,0 +1,9 @@
+14.7 eval 2948 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+24.5 eval 2617 ms slow "(async (at) => { const d = await T.pixels(at ?? epic.player.time, 54, 96); let n = 0, s = 0; for (let i = 0; i < d.length; i += 4) { const v = d[i] +
+53.2 fingers 1628 ms slow [{"pts":[[180,574]],"wait":16},{"pts":[[186.375,574]],"wait":8},{"pts":[[192.75,574]],"wait":8},{"pts":[[199.125,574]],"wait":8},{"pts":[[205.5,574]],
+63.5 fingers 2349 ms slow [{"pts":[[333,598]],"wait":16},{"pts":[[327.9,598]],"wait":8},{"pts":[[322.8,598]],"wait":8},{"pts":[[317.7,598]],"wait":8},{"pts":[[312.6,598]],"wait
+69.0 fingers 2402 ms slow [{"pts":[[42.3,598.09375]],"wait":16},{"pts":[[53.775,598.09375]],"wait":8},{"pts":[[65.25,598.09375]],"wait":8},{"pts":[[76.725,598.09375]],"wait":8}
+83.9 fingers 5870 ms slow [{"pts":[[100.59493670886076,598]],"wait":16},{"pts":[[112.31202531645569,598]],"wait":8},{"pts":[[124.02911392405063,598]],"wait":8},{"pts":[[135.746
+90.6 eval 1885 ms slow "(() => T.flush())(...[])"
+130.3 eval 1627 ms slow "(async (at) => { const d = await T.pixels(at ?? epic.player.time, 54, 96); let n = 0, s = 0; for (let i = 0; i < d.length; i += 4) { const v = d[i] +
+189.6 eval 75108 ms slow "(async (p, opt, disk) => {\n    const E = window.epic, job = E.player.export(p ?? E.get().project, opt, disk, (v) => { globalThis.__prog = v; });\n  
