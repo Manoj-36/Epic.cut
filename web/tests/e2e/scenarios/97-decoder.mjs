@@ -35,7 +35,7 @@ const T = (mode) => async (t) => {
 };
 /** The app itself: one project after another is opened, looked at in several places and played for a moment, as somebody does who cannot decide. */
 const again = async (t) => {
-  const A = await imp(t, 'figure.mp4', 'b_moto.mp4', 'b_bikes.mp4', 'b_cat.mp4'), many = +(process.env.EPIC_AGAIN || 24);
+  const A = await imp(t, 'figure.mp4', 'long.mp4', 'hd.mp4', 'clip.mov'), many = +(process.env.EPIC_AGAIN || 24);
   for (let i = 0; i < many; i++) {
     const p = project(A, 720, 1280); for (let k = 0; k < 3; k++) put(p, A[(i + k) % 4], { fit: 'cover', dur: 1.5 }); await load(t, p);
     for (const at of [3.1, 0.4, 2.2]) { await t.ev((s) => epic.player.seek(s), at); await sleep(120); }
