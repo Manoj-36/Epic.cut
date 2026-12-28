@@ -152,6 +152,11 @@ export const COPY = `#version 300 es
 precision mediump float; in highp vec2 uv; out vec4 o; uniform sampler2D u_tex; uniform float u_dim;
 void main(){ vec4 c=texture(u_tex,uv); o=vec4(c.rgb*u_dim,c.a); }`;
 
+/** A picture through the shape of another one. */
+export const THROUGH = `#version 300 es
+precision mediump float; in highp vec2 uv; out vec4 o; uniform sampler2D u_tex,u_who;
+void main(){ float a=texture(u_who,uv).a; o=vec4(texture(u_tex,uv).rgb*a,a); }`;
+
 /** One detail of a picture, u_box: its corners. */
 export const DETAIL = `#version 300 es
 precision mediump float; in highp vec2 uv; out vec4 o; uniform sampler2D u_tex; uniform highp vec4 u_box; uniform float u_dim;

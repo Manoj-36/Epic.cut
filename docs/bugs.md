@@ -33,6 +33,8 @@ One video edited with every tool, and every button pressed that a finger can rea
 
 - **Opening Export could close the page on a phone with 2 GB.** The window asked the browser 20 things about sizes and kinds at once, and a browser builds a whole encoder for each: 980 MB for a moment. They are asked one at a time now, away from the page, and 2K and 4K WebM are answered by the 1080 one: 140 to 170 MB (`engine/sizes.ts`, guarded by `tests/sizes.test.ts`).
 
+Not the app: with the system images of Android 13 and 14 the whole virtual phone, not only the browser, shut itself down at the end of the 3D text test (`33-space/surface`), six times of six, also with 4 GB of memory. The same two small phones with 2 GB and the image of Android 15 pass, with 740 MB free at worst.
+
 Still open: on the largest virtual Android (Android 16, Chrome 133 of early 2025) the tab was ended twice in some 1500 presses, each time by the same check inside Chrome's own media thread, with 3.5 GB of memory free. The same presses ran through in the next round. Not seen on the other phones.
 
 ## Found by walking through the new parts on 25 December and fixed
@@ -60,6 +62,13 @@ Also in `99-new-parts`, and `tests/ops.test.ts`.
 - **The handles of the first clip over the picture of the second**, seen once on an iPhone 17: exactly at a cut the picture is already the next clip's, but a clip counted as seen until its last edge. Now it has handles there only when nothing follows (`handled` in `ui/stage/shape.ts`).
 
 - **The screens talked about models and technique.** The rule and its place for names are in `brand-and-ui.md`, Words; guarded by `web/tests/plainwords.test.ts` and `98-words`.
+
+## Found on the owner's iPhone on 28 December and fixed
+
+- **A second 3D text repeated the cut-out person**, sheared and cut off, beside the real one. The people who walk in front of the first text were drawn after the sheet of the second had been set, so they were laid on it. See Drawing in `3d-space.md`; guarded by `39-layers/repeat`, which failed in all 36 ways before.
+- In the same mixes a text in front of a person was covered by them as soon as another text stood behind that person. Now everything keeps its place.
+- **An overlay dragged above a text fell back below it**, because a layer could only stand among its own kind. Any order holds now, and there is a Layer button. Guarded by `39-layers/order` and `drag`.
+- **The handles of a text lying flat on the ground lay on top of each other.** They keep apart now, however flat it is seen.
 
 ## What held up
 

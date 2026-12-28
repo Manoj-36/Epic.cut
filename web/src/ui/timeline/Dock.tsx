@@ -35,8 +35,8 @@ const flipSound = () => { edit((p) => { const t = p.tracks.find((q) => q.kind ==
 
 /** What matters most for what is chosen comes first, Delete as the third, then all the rest. */
 const FIRST: Record<string, string[]> = {
-  video: ['split', 'speed', 'audio', 'filter', 'anim'], image: ['split', 'anim', 'filter', 'adjust', 'effect'], text: ['text', 'anim', 'split', 'dup'], sticker: ['anim', 'basic', 'split', 'dup'],
-  audio: ['audio', 'speed', 'split', 'dup'], fx: ['effect', 'filter', 'adjust', 'mask', 'dup'], many: ['more', 'split', 'group', 'ungroup', 'dup'],
+  video: ['split', 'speed', 'audio', 'filter', 'anim'], image: ['split', 'anim', 'filter', 'adjust', 'effect'], text: ['text', 'layer', 'anim', 'split', 'dup'], sticker: ['anim', 'layer', 'basic', 'split', 'dup'],
+  audio: ['audio', 'speed', 'split', 'dup'], fx: ['effect', 'layer', 'filter', 'adjust', 'mask', 'dup'], over: ['split', 'layer', 'speed', 'audio', 'anim', 'filter'], many: ['more', 'split', 'group', 'ungroup', 'dup'],
 };
 /** Effects opens a short row of its own: on the picture, or on the person in it. For the chosen clip, or over everything. */
 const kinds = (own: boolean): Item[] => ([['video', 'effects', 'Video effects', false], ['body', 'body', 'Body effects', true]] as const).map(([id, icon, name, fxBody]) => [id, icon, name, () => { set({ fxBody, ...(own ? { sheet: 'i:effect', inspect: 'effect' } : { sheet: 'effects', panel: 'effects' }) }); }]);
@@ -61,7 +61,7 @@ export const Dock = () => {
     ] : [
       picked > 0 && ['unkey', 'trash', picked > 1 ? 'Delete keys' : 'Delete key', () => deleteChosen(primary()!), true],
       c.kind === 'text' && ['text', 'edit', 'Edit text', tab('text')], c.kind === 'text' && !c.caption && ['texts', 'rows', 'All texts', openTexts],
-      ['split', 'split', 'Split', act.split],
+      ['split', 'split', 'Split', act.split], !main && c.kind !== 'audio' && ['layer', 'raise', 'Layer', tab('layer')],
       c.kind === 'fx' && !!c.effect && ['effect', 'effects', 'Effect', () => { set({ fxBody: forBody(EFFECTS.find((e) => e.id === c.effect) ?? { id: '', group: '' }) }); tab('effect')(); }],
       c.kind === 'fx' && ['filter', 'filters', 'Filter', tab('filter')],
       c.kind === 'fx' && ['adjust', 'adjust', 'Adjust', tab('adjust')], c.kind === 'fx' && ['mask', 'mask', 'Mask', with_('mask', 'mask')],
@@ -84,7 +84,7 @@ export const Dock = () => {
       ['many', 'group', 'Select more', () => { set({ adding: true }); toast('Tap more clips to choose them too.'); }], ['off', c.off ? 'eye' : 'eyeOff', c.off ? 'Switch on' : 'Switch off', act.toggleOff],
       ['type', 'typed', 'Type to edit', () => set({ sheet: 'type' })],
     ];
-    const have = all.filter((x): x is Item => !!x), first = [...(picked ? ['unkey'] : []), ...FIRST[kind]].map((id) => have.find((i) => i[0] === id)).filter((x): x is Item => !!x).slice(0, 4);
+    const have = all.filter((x): x is Item => !!x), first = [...(picked ? ['unkey'] : []), ...FIRST[kind !== 'many' && pic && !main ? 'over' : kind]].map((id) => have.find((i) => i[0] === id)).filter((x): x is Item => !!x).slice(0, 4);
     first.splice(2, 0, have.find((i) => i[0] === 'del')!); /* third: never the half sign beside Add */ items = [...first, ...have.filter((i) => !first.includes(i))];
   }
   const fx = on === 'fx' || on === 'i:fx' || on === 'effects' || (on === 'i:effect' && clip?.kind !== 'fx');

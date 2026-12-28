@@ -11,7 +11,8 @@ What was added on top of cut, trim and move, where it lives, and how to change i
 | Curves, single colours, colour tables | `core/grade.ts`, `ui/edit/Grade.tsx` | Adjust |
 | Overlay, soft light, hard light, dodge, burn, difference | `engine/shaders.ts` | Blend |
 | Moving strengths and masks | `LIVE_PROPS` and `live` in `core/model.ts` | diamonds beside the sliders |
-| Clip on or off, layer order | `Clip.off`, `restack` in `core/ops.ts` | V key, clip menu |
+| Clip on or off | `Clip.off` | V key, clip menu |
+| Layer order | `restack`, `stack`, `layersWith` in `core/ops.ts`, `ui/panels/inspect/Layer.tsx` | **Layer** in the bottom bar, among the settings on a computer and in the 3D text window: a list of what is seen together, the front one first; Up, Down, To front, To back, or drag a row by its grip. On the timeline a layer dropped above or below a row of any kind stays there. The main video lies at the back. A surface and what is on it go together |
 | Split at scene changes | `engine/scenes.ts`, `splitAt` | clip menu |
 | Picture as background | `Background.assetId`, `ui/edit/BackPicture.tsx` | Canvas |
 | Music under speech | `core/duck.ts` | Sound, Lower under speech |

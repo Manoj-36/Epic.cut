@@ -9,19 +9,23 @@ import { get, hold, player, select, settle, subscribe } from '../store.ts';
 import { type Box, flatBox } from '../stage/shape.ts';
 import { tick } from '../phone.ts';
 import { type Dot, dotsAt, inLoop, sheetFor, thin } from './marks.ts';
-import { along, farOf, gridLines, lookAt, putFar, shownAt } from './place.ts';
+import { along, farOf, gridLines, keepHome, lookAt, putFar, shownAt } from './place.ts';
 import { change, changeSheet, footNow, holdAgain, markPoints, sceneFor, spaceState, tapPlace, tapPoint, things, useSpace } from './space.ts';
 
 const NEAR = 24, FAR = 5; // reach of a handle; how far a finger must go to be a drag
 type P2 = [number, number];
-/** The corners pushed outwards, so that the handles do not cover what is small. */
-const spread = (l: P2[], by = 9): P2[] => { const X = l.reduce((a, q) => a + q[0], 0) / 4, Y = l.reduce((a, q) => a + q[1], 0) / 4; return l.map(([x, y]) => { const d = Math.hypot(x - X, y - Y) || 1; return [x + ((x - X) * by) / d, y + ((y - Y) * by) / d]; }); };
+/** The corners pushed outwards, so that the handles do not cover what is small, and so far apart that a finger can tell them from each other, however flat the thing lies. */
+const spread = (l: P2[], by = 9, least = 17): P2[] => {
+  const at = (k: 0 | 1, ...i: number[]) => i.reduce((a, q) => a + l[q][k], 0) / i.length, X = at(0, 0, 1, 2, 3), Y = at(1, 0, 1, 2, 3), a: P2 = [at(0, 1, 2) - X, at(1, 1, 2) - Y], b: P2 = [at(0, 2, 3) - X, at(1, 2, 3) - Y], A = Math.hypot(...a), B = Math.hypot(...b);
+  const u: P2 = A > 1e-3 ? [a[0] / A, a[1] / A] : [1, 0], cross = u[0] * b[1] - u[1] * b[0], turned = B > 1e-3 && Math.abs(cross) > 0.35 * B, v: P2 = turned ? [b[0] / B, b[1] / B] : cross < 0 ? [u[1], -u[0]] : [-u[1], u[0]], da = Math.max(by * 0.7, least - A), db = Math.max(by * 0.7, least - (turned ? B : Math.abs(cross)));
+  return l.map(([x, y], i) => { const s = i === 1 || i === 2 ? da : -da, t = i > 1 ? db : -db; return [x + u[0] * s + v[0] * t, y + u[1] * s + v[1] * t]; });
+};
 /** The box of a thing on its own sheet, in points of the project. */
 const boxOn = (p: Project, c: Clip, t: number): Box | null => { if (!isSurface(c)) return flatBox(p, c, t); const [w, h] = sizeOf(p, c), q = pose(c, t); return { cx: q.cx * p.width, cy: q.cy * p.height, w: w * p.width, h: h * p.width, rot: q.rot }; };
 /** Where a thing lies on the canvas now, with its four corners (0..1), clockwise from its upper left. */
 export const seat = (c: Clip): { m: M3; at: P2[]; mid: P2; box: Box } | null => {
   const p = get().project, t = player.time, foot = footNow(p, t), f = sceneFor(foot); if (!foot || !f || !c.space || foot.scene !== c.space.scene || t < c.start || t > clipEnd(c)) return null;
-  const at = shownAt(foot, assetOf(p, foot)?.fps || 30, t), m = sheetOf(p, f, c.space, foot, t, at), b = m && boxOn(p, c, t); if (!m || !b) return null;
+  const at = shownAt(foot, assetOf(p, foot)?.fps || 30, t), q0 = pose(c, t), m = sheetOf(p, f, c.space, foot, t, at, [q0.cx, q0.cy]), b = m && boxOn(p, c, t); if (!m || !b) return null;
   const a = (b.rot * Math.PI) / 180, co = Math.cos(a), si = Math.sin(a), out = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => mapM(m, (b.cx + (i * b.w * co - j * b.h * si) / 2) / p.width, (b.cy + (i * b.w * si + j * b.h * co) / 2) / p.height)); if (out.some((q) => q[2] <= 0)) return null;
   const mid = mapM(m, b.cx / p.width, b.cy / p.height); return { m, at: out.map((q) => [q[0], q[1]]), mid: [mid[0], mid[1]], box: b };
 };
@@ -104,8 +108,8 @@ export const SpaceStage = () => {
       if (o.how === 'size') grow(c, o, Math.hypot(p[0] - o.mid[0], p[1] - o.mid[1]) / o.d0, 'space-size');
       else {
         const pr = get().project, foot = footNow(pr), file = sceneFor(foot), [a, b] = canvas([p[0] + o.dx, p[1] + o.dy]); if (!foot || !file) return;
-        if (c.space.on && !isSurface(c)) { const y = seat(c), back = y && undoM(y.m), z = back && mapM(back, a, b); if (z && Math.abs(z[0]) < 4 && Math.abs(z[1]) < 4) change(c.id, (_, w) => { w.x = z[0] - 0.5; w.y = z[1] - 0.5; }, 'space-move'); return; }
-        const l = lookAt(pr, file, foot, player.time, a, b); if (l && l.shot === c.space.shot) { const at = along(file, c.space, l); if (at) changeSheet(c.id, (w) => { w.at = at; delete w.hold; delete w.grow; }, 'space-move'); }
+        if (c.space.on && !isSurface(c)) { const { tip: _, ...level } = c.space, y = sheetOf(pr, file, level, foot, player.time, shownAt(foot, assetOf(pr, foot)?.fps || 30, player.time)), back = y && undoM(y), z = back && mapM(back, a, b); if (z && Math.abs(z[0]) < 4 && Math.abs(z[1]) < 4) change(c.id, (_, w) => { w.x = z[0] - 0.5; w.y = z[1] - 0.5; }, 'space-move'); return; }
+        const l = lookAt(pr, file, foot, player.time, a, b); if (l && l.shot === c.space.shot) { const at = along(file, c.space, l); if (at) changeSheet(c.id, (w) => { keepHome(w); w.at = at; delete w.hold; delete w.grow; }, 'space-move'); }
       }
     };
     const up = (q: PointerEvent) => {
@@ -116,7 +120,7 @@ export const SpaceStage = () => {
       const [a, b] = canvas([o.x, o.y]); if (a < 0 || b < 0 || a > 1 || b > 1) return; tick(); if (o.hit) { select(o.hit); return; } if (o.id) { select(null); return; } let best: Dot | null = null, far = q.pointerType === 'mouse' ? 13 : 24; for (const d of s.dots) { const y = Math.hypot((d.x - a) * f.w, (d.y - b) * f.h); if (y < far) { far = y; best = d; } }
       if (best) tapPoint(s.shot, s.i, best.k); else { const l = lookAt(s.p, s.file, s.foot, player.time, a, b); if (l) tapPlace(l); }
     };
-    const wheel = (q: WheelEvent) => { const c = chosen(); q.preventDefault(); q.stopPropagation(); if (!c) return; const p = get().project, foot = footNow(p), file = sceneFor(foot), l = foot && file && lookAt(p, file, foot, player.time, 0.5, 0.5); if (!l || !file || l.shot !== c.space!.shot) return; const d = clamp(-q.deltaY, -60, 60) * 0.004; if (q.ctrlKey || q.shiftKey || (c.space!.on && !isSurface(c)) || file.shots[l.shot].kind !== 'moves') grow(c, { s: c.scale, size: c.space!.size }, Math.exp(d), 'space-wheel'); else changeSheet(c.id, (s) => { s.at = putFar(file, s, l, clamp(farOf(file, s, l) - d, -4, 4)); delete s.hold; delete s.grow; }, 'space-wheel'); };
+    const wheel = (q: WheelEvent) => { const c = chosen(); q.preventDefault(); q.stopPropagation(); if (!c) return; const p = get().project, foot = footNow(p), file = sceneFor(foot), l = foot && file && lookAt(p, file, foot, player.time, 0.5, 0.5); if (!l || !file || l.shot !== c.space!.shot) return; const d = clamp(-q.deltaY, -60, 60) * 0.004; if (q.ctrlKey || q.shiftKey || (c.space!.on && !isSurface(c)) || file.shots[l.shot].kind !== 'moves') grow(c, { s: c.scale, size: c.space!.size }, Math.exp(d), 'space-wheel'); else changeSheet(c.id, (s) => { keepHome(s); s.at = putFar(file, s, l, clamp(farOf(file, s, l) - d, -4, 4)); delete s.hold; delete s.grow; }, 'space-wheel'); };
     const ends = new AbortController(), o1 = { signal: ends.signal }; e.addEventListener('pointerdown', down, o1); e.addEventListener('pointermove', move, o1); e.addEventListener('pointerup', up, o1); e.addEventListener('pointercancel', up, o1); e.addEventListener('wheel', wheel, { ...o1, passive: false });
     const fresh = () => { picture = ''; wake(); }, offs = [subscribe(fresh), player.subscribe(fresh)], o = new ResizeObserver(measure); o.observe(e); const fr = e.parentElement!.querySelector('.st-frame'); if (fr) o.observe(fr); measure(); const late = window.setTimeout(measure, 200);
     return () => { ends.abort(); cancelAnimationFrame(raf); clearTimeout(late); for (const f of offs) f(); o.disconnect(); };

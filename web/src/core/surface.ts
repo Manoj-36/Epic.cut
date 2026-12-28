@@ -14,13 +14,13 @@ export const setSize = (p: Pick<Project, 'width' | 'height'>, c: Clip, w: number
 export const newSurface = (p: Pick<Project, 'width' | 'height'>, space: Space, w: number, h: number): Clip => { const c = newClip('image', { solid: SURFACE, opacity: 0.9, space: { ...space, on: uid('s') } }); c.mask = { shape: 'rect', x: 0, y: 0, w: 1, h: 1, rotation: 0, feather: 0, invert: false, round: 0.12 }; setSize(p, c, w, h); return c; };
 
 /** What things on one sheet share: where it is, how it is turned and how large it is, and whether people walk in front. */
-const SHARED = ['scene', 'shot', 't', 'at', 'turn', 'size', 'stand', 'swing', 'lean', 'spin', 'behind', 'hold', 'grow', 'on'] as const;
+const SHARED = ['scene', 'shot', 't', 'at', 'turn', 'size', 'stand', 'swing', 'lean', 'spin', 'behind', 'hold', 'grow', 'on', 'home'] as const;
 export const sheetOnly = (s: Space): Space => { const o = {} as Record<string, unknown>; for (const k of SHARED) if (s[k] !== undefined) o[k] = structuredClone(s[k]); return o as unknown as Space; };
 /** Everything on the sheet of a thing, itself included. */
 export const onSame = (p: Project, c: Clip): Clip[] => (c.space?.on ? p.tracks.flatMap((k) => k.clips.filter((d) => d.space?.on === c.space!.on)) : [c]);
 export const surfaceOf = (p: Project, c: Clip | null | undefined): Clip | null => (!c?.space?.on ? null : isSurface(c) ? c : onSame(p, c).find((d) => isSurface(d) && d.start < c.start + c.dur && c.start < d.start + d.dur) ?? null);
 /** Gives everything on the sheet of a thing the place it has now. */
-export const shareSheet = (p: Project, c: Clip) => { for (const d of onSame(p, c)) if (d !== c) { const { deep } = d.space!; d.space = { ...sheetOnly(c.space!), ...(deep !== undefined ? { deep } : {}) }; } };
+export const shareSheet = (p: Project, c: Clip) => { for (const d of onSame(p, c)) if (d !== c) { const { deep, lift, tip } = d.space!; d.space = { ...sheetOnly(c.space!), ...(deep !== undefined ? { deep } : {}), ...(lift ? { lift } : {}), ...(tip ? { tip } : {}) }; } };
 /** Copies of a surface are a surface of their own, with the copies of what lies on it. */
 export const resheet = (cs: Clip[]) => { for (const on of new Set(cs.filter(isSurface).map((c) => c.space!.on!))) { const k = uid('s'); for (const c of cs) if (c.space?.on === on) c.space = { ...c.space, on: k }; } };
 /** Puts a layer where layers of its kind go, and in front of the surface it lies on: a sheet has no thickness, so what is on it has to be drawn later. */

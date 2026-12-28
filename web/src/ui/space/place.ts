@@ -1,6 +1,6 @@
 // Putting things into a scene with a finger: from a place on the canvas to a place in space, and moving along a surface. Pure sums.
 import { type Clip, type Project, type Space, assetOf, clamp, sourceTime } from '../../core/model.ts';
-import { type Quat, type SceneFile, type Shot, type V3, laid, mapM, quatOf, rowsOfQuat, shotAt, turned, undoM } from '../../core/space.ts';
+import { type Quat, type SceneFile, type Shot, type V3, cameraAt, laid, mapM, quatOf, rowsOfQuat, shotAt, turned, undoM } from '../../core/space.ts';
 import { solvedOf } from '../../ai/space/keep.ts';
 import { eye } from '../../ai/space/solve.ts';
 import { type Under, under } from '../../ai/space/surface.ts';
@@ -52,6 +52,17 @@ export const along = (f: SceneFile, s: Space, l: Look): V3 | null => {
 const middleFar = (f: SceneFile, l: Look) => { const { e, r } = rayOf(f, l), p = f.shots[l.shot].points, z: number[] = []; for (let k = 0; k < p.length; k += 6) if (p[k + 3] > 1e-6) { const q = dot([p[k] / p[k + 3] - e[0], p[k + 1] / p[k + 3] - e[1], p[k + 2] / p[k + 3] - e[2]], [r[6], r[7], r[8]]); if (q > 0) z.push(q); } z.sort((a, b) => a - b); return z[z.length >> 1] || 1; };
 export const farOf = (f: SceneFile, s: Space, l: Look) => { const { e, r } = rayOf(f, l); return clamp(Math.log2(Math.max(1e-6, dot(less(s.at, e, 1), [r[6], r[7], r[8]])) / middleFar(f, l)), -4, 4); };
 export const putFar = (f: SceneFile, s: Space, l: Look, far: number): V3 => { const { e, r } = rayOf(f, l), z = Math.max(1e-6, dot(less(s.at, e, 1), [r[6], r[7], r[8]])), k = (2 ** far * middleFar(f, l)) / z; return e.map((v, i) => v + (s.at[i] - v) * k) as V3; };
+
+/** The scene's own directions as the one who put a thing down saw them: X to the right, Y up, Z towards the viewer. eye: how far the viewer was, along Z. */
+export const axesOf = (f: SceneFile, s: Space): { x: V3; y: V3; z: V3; eye: V3 } | null => {
+  const c = f.shots[s.shot] && cameraAt(f.shots[s.shot], s.t); if (!c) return null; const { r, t } = c, y = unit(f.shots[s.shot].up); let z = less([-r[6], -r[7], -r[8]], y); if (Math.hypot(...z) < 0.05) z = less([r[3], r[4], r[5]], y); z = unit(z); // straight down: what is below in the picture is nearer
+  let x = unit(cross(y, z)); if (dot(x, [r[0], r[1], r[2]]) < 0) x = x.map((v) => -v) as V3; return { x, y, z: z as V3, eye: [0, 1, 2].map((i) => -(r[i] * t[0] + r[i + 3] * t[1] + r[i + 6] * t[2])) as V3 };
+};
+/** How far a thing was moved from where it was first put, along X, Y and Z, in its own first widths, and how near it may come. */
+export const movedBy = (f: SceneFile, s: Space): { by: V3; near: number } | null => { const a = axesOf(f, s); if (!a) return null; const h = s.home ?? [...s.at, s.size], d = less(s.at, h, 1); return { by: [a.x, a.y, a.z].map((v) => dot(d, v) / h[3]) as V3, near: Math.max(0.1, (0.85 * dot(less(a.eye, h, 1), a.z)) / h[3]) }; };
+/** Moves it to so far from there along one of them. */
+export const moveTo = (f: SceneFile, s: Space, k: 0 | 1 | 2, v: number) => { const a = axesOf(f, s), m = movedBy(f, s); if (!a || !m) return; keepHome(s); const d = (v - m.by[k]) * s.home![3], w = [a.x, a.y, a.z][k]; s.at = s.at.map((q, i) => q + w[i] * d) as V3; delete s.hold; delete s.grow; };
+export const keepHome = (s: Space) => { s.home ??= [...s.at, s.size]; };
 
 /** Lines of a grid on a sheet, around a middle (0..1 on the sheet), as points of the sheet. */
 export const gridLines = (cx: number, cy: number, wide: number, step = 0.12, n = 4): [number, number][][] => {

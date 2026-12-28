@@ -1,6 +1,6 @@
 # Score sheet
 
-The rule for every feature: tested on one of the owner's own videos, **90% is the minimum, 95% the target**. Below 90 it goes back into work and stays marked here. A measure is written down before tuning and is never softened. Weakest first. State of 27 December 2026.
+The rule for every feature: tested on one of the owner's own videos, **90% is the minimum, 95% the target**. Below 90 it goes back into work and stays marked here. A measure is written down before tuning and is never softened. Weakest first. State of 28 December 2026.
 
 "His clip" is the 32 s hiking clip, "reel 1" the 22.5 s one, "reel 2" the 39 s one full of words. All three stay outside this repository. **Nothing here has been measured on a real phone.** Everything ran on the build computer in Chrome, partly dressed as an iPhone.
 
@@ -22,7 +22,7 @@ The rule for every feature: tested on one of the owner's own videos, **90% is th
 | Captions, Hindi | **79** | the same | the same |
 | Template from a video, reel 1: look of the text 80, timing 83, place 87, picture by picture 89 | **80 to 89** | reel 1 | The fastest cuts lose their blur; one cut at 4.0 s is missing |
 
-| 3D text on a surface from marked points, a long clip | **87** within 6 of 720 points, twelve loops (73 from the scan alone). By a single tap: **93**. Weakest: loops around ground that is not one flat surface, 67 | his 32.5 s clip, followed up to 20 s to each side ([how](3d-space.md)) | Loop a piece of the path, put a title on it, walk on |
+| 3D text on a surface from marked points, a long clip | **87** within 6 of 720 points, twelve loops (73 from the scan alone). For a title of up to 3 seconds to each side **94**, up to 5 seconds **92**. By a single tap: **93**. Weakest: loops around ground that is not one flat surface, 67 | his 32.5 s clip, followed up to 20 s to each side ([how](3d-space.md)) | Loop a piece of the path, put a title on it, walk on |
 | Cut out, his 10 s clip, at its weakest moment | **83 to 88** from run to run, once 90: a raised foot, a hand in a jump. All 31 checked moments together: **93.6** | his 10 s clip, overlap with outlines checked by hand, in the app | Look at the shoes while he jumps |
 | Podcast folder edit: where talk starts and ends | **87 to 100** | the same | Look for a cut-off first word |
 
@@ -30,6 +30,9 @@ The rule for every feature: tested on one of the owner's own videos, **90% is th
 
 | Feature | Score | Measured on | Try this |
 | --- | --- | --- | --- |
+| Several 3D texts with people in front (28 December) | **100**: a further text changes nothing but its own place in all ways tried, preview and file (0 before) | a drawn figure with its true outline, 12 mixes of texts by three overlays | Two 3D texts, People walk in front on one of them |
+| Layer order (28 December) | **100**: by button, by grip and on the timeline, the same in the file | the same figure, as an iPhone, a weak phone and a computer | Choose a text, Layer, Down |
+| X, Y, Z for 3D text (28 December) | **100**: every direction goes where its name says, on a surface and without | a made-up film whose camera is known, as an iPhone and a computer | 3D text, Move and Tilt |
 | New phone design: home, projects, editor (25 December) | **15 of 15** simulated sizes from 320 by 568 to 600 by 960 and sideways: nothing sticks out, nothing overlaps, every tool can be reached | the app dressed as an iPhone and as a weak Android phone; **no real phone** | Home, then Projects, then a clip with three layers: tap Layers |
 | 37 more filters (25 December) | **100**: 37 of 37 are drawn, change the picture and keep its shape | public test pictures, as a strong device and an iPhone | Filters, choose on your own clip |
 | 22 more effects (25 December) | **100**: 22 of 22 sit right in the app (Crayon line 94% of the points, all others 99.9 to 100) and are clearly different from their closest relative. The four that were held back are in: two were judged wrongly because one bright glint decided, Crayon line got a darker ground, Drawn cat filled ears and cheeks | drawn figure, public portraits, as a strong device and an iPhone | Effects, Body: Outline, Graffiti, Masks |

@@ -5,7 +5,7 @@ import { Icon } from '../icons.tsx';
 import { usePhone } from '../phone.ts';
 import { groupOf } from '../../core/groups.ts';
 import { act, addAssets, askLook, copiedLook, copy, copyLook, edit, get, importFiles, paste, player, select, set, splitScenes, toast, useStore } from '../store.ts';
-import { addMedia, jump, soundOf, toggleKey, toggleMarker } from './actions.ts';
+import { addMedia, jump, openTab, soundOf, toggleKey, toggleMarker } from './actions.ts';
 import { keySel, setKeySel } from '../keysel.ts';
 import { rowsOf } from './layout.ts';
 import { clipName, secs } from './paint.ts';
@@ -53,7 +53,7 @@ const Menu = ({ at, close }: { at: MenuAt; close: () => void }) => {
     ...(c.kind === 'video' ? [['Freeze this frame', 'freeze', act.freeze], ...(c.still ? [] : [['Split at scene changes', 'wand', () => void splitScenes()]] as Item[]), [c.reverse ? 'Play forwards' : 'Reverse', 'reverse', act.reverse]] as Item[] : []),
     ...(c.kind === 'video' && soundOf(c) && !c.muted ? [['Detach sound', 'detach', act.detach]] as Item[] : []),
     ...(c.kind === 'video' || c.kind === 'image' ? [[f!.track.kind === 'main' ? 'Move to an overlay' : 'Move to main track', 'overlay', act.toOverlay]] as Item[] : []),
-    ...(f!.track.kind !== 'main' && f!.track.kind !== 'audio' ? [['Bring forwards', 'raise', () => act.restack('up')], ['Send backwards', 'down', () => act.restack('down')]] as Item[] : []),
+    ...(f!.track.kind !== 'main' && f!.track.kind !== 'audio' ? [['Layer up', 'raise', () => act.restack('up')], ['Layer down', 'down', () => act.restack('down')], ['All layers', 'rows', () => openTab('layer')]] as Item[] : []),
     null, ['Delete', 'trash', act.remove, 'Del', true],
   ] : [
     ['Paste', 'copy', () => { player.seek(at.t); paste(); }, 'Ctrl V'],
