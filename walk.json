@@ -1,0 +1,40 @@
+[
+ {
+  "id": "97-decoder/again",
+  "device": "android-4-normal-x",
+  "checks": [
+   {
+    "name": "24 projects one after another",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {
+   "projects opened": 24
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 58.946
+ },
+ {
+  "id": "97-decoder/reset",
+  "device": "android-4-normal-x",
+  "checks": [],
+  "measures": {
+   "reset": "{\"rounds\":58,\"came\":846,\"errs\":0,\"end\":true}"
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 52.153
+ },
+ {
+  "id": "97-decoder/idle",
+  "device": "android-4-normal-x",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "the page closed itself: idle",
+  "console": [],
+  "seconds": 72.461
+ }
+]

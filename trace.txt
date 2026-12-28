@@ -1,0 +1,6 @@
+19.7 eval 2827 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+22.9 eval 11088 ms slow "((x) => T.imp(...x))(...[[\"figure.mp4\",\"long.mp4\",\"hd.mp4\",\"clip.mov\"]])"
+65.4 eval 8452 ms slow "(() => T.pixels(1, 180, 320).then((x) => x.length))(...[])"
+75.7 eval 1685 ms slow "(async () => {\n  localStorage.clear(); sessionStorage.clear(); for (const n of ['epic-lists', 'epic-files']) await caches.delete(n).catch(() => {});
+78.5 eval 1948 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+80.6 eval 45445 ms slow "(async (clip, mode, ms) => {\n  const src = `onmessage = async ({ data: [clip, mode, ms] }) => {\n    const un = (s) => Uint8Array.from(atob(s), (c) 
