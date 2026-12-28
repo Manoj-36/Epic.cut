@@ -152,7 +152,7 @@ export const lookOf = (a: Adjust, filter: string, amount: number, own = 1) => {
 /** The id names the shader body in engine/shaders.ts. `blur` asks for a blurred copy of the picture: true follows the amount, a number is a fixed width. */
 export interface Effect { id: string; name: string; group: string; blur?: boolean | number; heavy?: boolean }
 /** The ones that read the picture many times. In the preview of a weaker device they are worked out at part of the size. */
-const HEAVY = new Set('bokeh glints lightburst spectre punch spinblur zoomblur streak anamorphic smoothskin oil rays ridges watercolour facets rainbowecho hatch chrome crumple filmroll eyetrails handlight handsparks crowd copyring copyfan vanishing livewire smoulder paperfigure aura chalkline nightfigure eyefire dragshutter sidemelt upsmear oneafterother quickposes halfworld spraywall doodles scribbled paperstars dashtrail stormeyes pulselines heartback stickeredge fireworks garland'.split(' '));
+const HEAVY = new Set('bokeh glints lightburst spectre punch spinblur zoomblur streak anamorphic smoothskin oil rays ridges watercolour facets rainbowecho hatch chrome crumple filmroll eyetrails handlight handsparks crowd copyring copyfan vanishing livewire smoulder paperfigure aura chalkline nightfigure eyefire dragshutter sidemelt upsmear oneafterother quickposes halfworld spraywall doodles scribbled paperstars dashtrail stormeyes pulselines heartback stickeredge fireworks garland jolt filmburn godrays lightstreaks lightning sparkledust burncracks rainglass comicpages splash paperplane puzzle clouddive petals crosszoom watercolorwash rainbowswirl frost bokehmix liquidmetal eyezoom'.split(' '));
 const E = (id: string, name: string, group: string, blur: boolean | number = false): Effect => ({ id, name, group, blur, heavy: HEAVY.has(id) });
 /** Drawn, but not offered yet: they do not sit right on every person (test 36-worn). */
 export const WAITING = new Set<string>([]);
@@ -250,36 +250,52 @@ export const FX_SPEED = [0.25, 3] as const, FX_SIZE = [0.5, 2] as const;
 
 export interface Transition { id: string; name: string; group: string; heavy: boolean }
 const T = (id: string, name: string, group: string): Transition => ({ id, name, group, heavy: HEAVY.has(id) });
+/** Named and grouped the way people look for them in other editors; what a name was before stands in ALSO. */
 export const TRANSITIONS: Transition[] = [
-  T('mix', 'Mix', 'Basic'), T('black', 'Through black', 'Basic'), T('white', 'Through white', 'Basic'), T('blurmix', 'Soft focus', 'Basic'), T('bright', 'Bright first', 'Basic'),
-  T('grainmix', 'Grain', 'Basic'), T('flashcut', 'Flash cut', 'Basic'),
+  T('mix', 'Dissolve', 'Basic'), T('black', 'Fade to black', 'Basic'), T('white', 'Fade to white', 'Basic'), T('blurmix', 'Blur', 'Basic'), T('bright', 'Luma fade', 'Basic'),
+  T('grainmix', 'Grain', 'Basic'), T('flashcut', 'Flash', 'Basic'),
+  T('whipL', 'Whip pan left', 'Camera'), T('whipR', 'Whip pan right', 'Camera'), T('whipU', 'Whip pan up', 'Camera'), T('whipD', 'Whip pan down', 'Camera'),
+  T('whipdiag', 'Whip pan diagonal', 'Camera'), T('shakecut', 'Impact shake', 'Camera'), T('jolt', 'Camera shake', 'Camera'), T('rgbshake', 'RGB shake', 'Camera'),
+  T('snapshot', 'Photo snap', 'Camera'), T('clapper', 'Clapperboard', 'Camera'), T('countin', 'Film countdown', 'Camera'), T('blinkeye', 'Eye blink', 'Camera'), T('photowall', 'Photo wall', 'Camera'),
+  T('photostack', 'Photo stack', 'Camera'),
+  T('zoomin', 'Zoom in', 'Zoom'), T('zoomout', 'Zoom out', 'Zoom'), T('flashzoom', 'Flash zoom', 'Zoom'), T('crosszoom', 'Cross zoom', 'Zoom'), T('stepzoom', 'Step zoom', 'Zoom'),
+  T('pullin', 'Pull in', 'Zoom'), T('growbox', 'Scale up', 'Zoom'), T('passthrough', 'Zoom through', 'Zoom'), T('starwarp', 'Hyperspace', 'Zoom'), T('lightspeed', 'Warp speed', 'Zoom'),
+  T('eyezoom', 'Eye zoom', 'Zoom'), T('fishpop', 'Fisheye', 'Zoom'),
   T('slideL', 'Slide left', 'Slide'), T('slideR', 'Slide right', 'Slide'), T('slideU', 'Slide up', 'Slide'), T('slideD', 'Slide down', 'Slide'), T('coverL', 'Cover left', 'Slide'),
-  T('coverU', 'Cover up', 'Slide'), T('uncover', 'Uncover', 'Slide'), T('halves', 'Two halves', 'Slide'), T('strips', 'Strips', 'Slide'), T('cornerslide', 'Corner', 'Slide'),
-  T('elastic', 'Elastic push', 'Slide'), T('bouncein', 'Bounce in', 'Slide'),
-  T('whipL', 'Whip left', 'Camera'), T('whipR', 'Whip right', 'Camera'), T('whipU', 'Whip up', 'Camera'), T('whipD', 'Whip down', 'Camera'), T('whipdiag', 'Whip corner', 'Camera'),
-  T('zoomin', 'Punch in', 'Camera'), T('zoomout', 'Pull out', 'Camera'), T('growbox', 'Grow from the middle', 'Camera'), T('passthrough', 'Zoom through', 'Camera'), T('spin', 'Spin', 'Camera'), T('twist', 'Twist zoom', 'Camera'),
-  T('quarter', 'Quarter turn', 'Camera'), T('fishpop', 'Fisheye pop', 'Camera'), T('shakecut', 'Impact', 'Camera'),
-  T('wipe', 'Wipe left', 'Shape'), T('wipeR', 'Wipe right', 'Shape'), T('wipeU', 'Wipe up', 'Shape'), T('wipeD', 'Wipe down', 'Shape'), T('diag', 'Diagonal', 'Shape'),
-  T('clock', 'Clock', 'Shape'), T('fan', 'Fan', 'Shape'), T('iris', 'Iris open', 'Shape'), T('irisclose', 'Iris close', 'Shape'), T('diamond', 'Diamond', 'Shape'),
-  T('star', 'Star', 'Shape'), T('heart', 'Heart', 'Shape'), T('cross', 'Cross', 'Shape'), T('doors', 'Doors', 'Shape'), T('curtain', 'Curtain', 'Shape'),
-  T('blinds', 'Blinds', 'Shape'), T('shutters', 'Shutters', 'Shape'), T('zigzag', 'Zigzag', 'Shape'), T('checker', 'Checkers', 'Shape'), T('honeycomb', 'Honeycomb', 'Shape'),
-  T('spiral', 'Spiral', 'Shape'), T('mosaic', 'Mosaic', 'Shape'),
-  T('glitch', 'Glitch', 'Digital'), T('colourtear', 'Colour tear', 'Digital'), T('signal', 'Signal loss', 'Digital'), T('pixelate', 'Pixel melt', 'Digital'), T('blocks', 'Data blocks', 'Digital'),
-  T('screenoff', 'Screen off', 'Digital'), T('columns', 'Column drop', 'Digital'),
-  T('burn', 'Burn', 'Organic'), T('ink', 'Ink bleed', 'Organic'), T('smoke', 'Smoke', 'Organic'),  T('daydream', 'Daydream', 'Organic'), T('flare', 'Light flash', 'Organic'), T('leak', 'Light leak', 'Organic'), T('brush', 'Brush stroke', 'Organic'),
-  T('shatter', 'Shatter', 'Organic'), T('foil', 'Foil sweep', 'Organic'), T('dustaway', 'Into dust', 'Organic'), T('wetpaint', 'Wet paint', 'Organic'),
-  T('cube', 'Cube', '3D'), T('cubeU', 'Cube up', '3D'), T('flip', 'Flip', '3D'), T('flipU', 'Flip over', '3D'), T('swap', 'Swap', '3D'),
-  T('tunnel', 'Fly through', '3D'), T('carousel', 'Carousel', '3D'), T('slats', 'Turning slats', '3D'),
-  T('morph', 'Morph', 'Morph'), T('matchmelt', 'Melting match', 'Morph'), T('drops', 'Merging drops', 'Morph'),
-  T('pullacross', 'Pulled across', 'Stretch'), T('bow', 'Bowed slide', 'Stretch'), T('lightspeed', 'Light speed', 'Stretch'),
-  T('liquid', 'Liquid', 'Glass and water'), T('ripple', 'Ripple', 'Glass and water'), T('flood', 'Rising water', 'Glass and water'), T('crystalball', 'Crystal ball', 'Glass and water'), T('pane', 'Ribbed pane', 'Glass and water'),
-  T('kaleido', 'Kaleidoscope', 'Glass and water'), T('foldmirror', 'Folding mirrors', 'Glass and water'),
-  T('fold', 'Paper fold', 'Paper and print'), T('curl', 'Page curl', 'Paper and print'), T('torn', 'Torn paper', 'Paper and print'), T('crumple', 'Crumpled paper', 'Paper and print'), T('redrawn', 'Redrawn', 'Paper and print'), T('filmroll', 'Film roll', 'Paper and print'), T('typedover', 'Typed over', 'Paper and print'),
-  T('hardflash', 'Hard flash', 'Flash and colour'), T('negcut', 'Inverted flash', 'Flash and colour'), T('colourblock', 'Colour block', 'Flash and colour'), T('blocksin', 'Block by block', 'Flash and colour'),
-  T('coloursmash', 'Colour smash', 'Flash and colour'), T('groundflip', 'Colour, black, white', 'Flash and colour'),
+  T('coverU', 'Cover up', 'Slide'), T('uncover', 'Uncover', 'Slide'), T('halves', 'Split slide', 'Slide'), T('splitapart', 'Split', 'Slide'), T('sliceslide', 'Slices', 'Slide'),
+  T('strips', 'Strips', 'Slide'), T('cornerslide', 'Corner slide', 'Slide'), T('elastic', 'Elastic push', 'Slide'), T('bouncein', 'Bounce', 'Slide'), T('squeezein', 'Squeeze', 'Slide'),
+  T('pullacross', 'Stretch', 'Slide'), T('bow', 'Bend slide', 'Slide'),
+  T('leak', 'Light leak', 'Light'), T('flare', 'Light flare', 'Light'), T('filmburn', 'Film burn', 'Light'), T('lensflare', 'Lens flare', 'Light'), T('lightstreaks', 'Light streaks', 'Light'),
+  T('lightsweep', 'Light sweep', 'Light'), T('godrays', 'God rays', 'Light'), T('prismflash', 'Prism flash', 'Light'), T('hardflash', 'Camera flash', 'Light'), T('lightning', 'Lightning', 'Light'),
+  T('sparkledust', 'Sparkle', 'Light'), T('bokehmix', 'Bokeh', 'Light'), T('foil', 'Foil', 'Light'), T('negcut', 'Negative flash', 'Light'), T('groundflip', 'Color flash', 'Light'),
+  T('glitch', 'Glitch', 'Glitch'), T('rgbsplit', 'RGB split', 'Glitch'), T('glitchwarp', 'Glitch warp', 'Glitch'), T('colourtear', 'Color glitch', 'Glitch'), T('tapeglitch', 'Tape glitch', 'Glitch'),
+  T('signal', 'TV static', 'Glitch'), T('tvroll', 'TV roll', 'Glitch'), T('screenoff', 'TV off', 'Glitch'), T('datamosh', 'Datamosh', 'Glitch'),
+  T('holocut', 'Hologram', 'Glitch'), T('coderain', 'Code rain', 'Glitch'), T('pixelate', 'Pixelate', 'Glitch'), T('blocks', 'Glitch blocks', 'Glitch'), T('columns', 'Column drop', 'Glitch'),
+  T('blocksin', 'Pixel dissolve', 'Glitch'),
+  T('spin', 'Spin', 'Spin'), T('rollzoom', 'Roll', 'Spin'), T('twist', 'Spin zoom', 'Spin'), T('quarter', 'Rotate', 'Spin'), T('swirl', 'Swirl', 'Spin'), T('rainbowswirl', 'Rainbow swirl', 'Spin'),
+  T('ringspin', 'Spinning rings', 'Spin'), T('swingin', 'Swing', 'Spin'), T('kaleido', 'Kaleidoscope', 'Spin'),
+  T('wavewarp', 'Wave', 'Distort'), T('ripple', 'Ripple', 'Distort'), T('liquid', 'Liquid', 'Distort'), T('liquidwarp', 'Liquid warp', 'Distort'), T('crosswarp', 'Warp', 'Distort'),
+  T('waterdrop', 'Water drop', 'Distort'), T('flood', 'Water rise', 'Distort'), T('blackhole', 'Black hole', 'Distort'), T('liquidmetal', 'Liquid metal', 'Distort'),
+  T('brokenglass', 'Broken glass', 'Distort'), T('rainglass', 'Rain on glass', 'Distort'), T('crystalball', 'Crystal ball', 'Distort'), T('pane', 'Glass', 'Distort'),
+  T('foldmirror', 'Mirror fold', 'Distort'), T('morph', 'Morph', 'Distort'), T('matchmelt', 'Melt', 'Distort'), T('drops', 'Liquid drops', 'Distort'), T('daydream', 'Dreamy', 'Distort'),
+  T('iris', 'Circle open', 'Mask'), T('irisclose', 'Circle close', 'Mask'), T('heart', 'Heart', 'Mask'), T('star', 'Star', 'Mask'), T('diamond', 'Diamond', 'Mask'), T('cross', 'Cross', 'Mask'),
+  T('keyhole', 'Keyhole', 'Mask'), T('aperture', 'Aperture', 'Mask'), T('slash', 'Slash', 'Mask'), T('colorrings', 'Color circles', 'Mask'), T('snowflake', 'Snowflake', 'Mask'),
+  T('honeycomb', 'Honeycomb', 'Mask'), T('puzzle', 'Puzzle', 'Mask'), T('brush', 'Brush', 'Mask'), T('splash', 'Paint splash', 'Mask'), T('colourblock', 'Color block', 'Mask'),
+  T('coloursmash', 'Color smash', 'Mask'),
+  T('wipe', 'Wipe left', 'Wipe'), T('wipeR', 'Wipe right', 'Wipe'), T('wipeU', 'Wipe up', 'Wipe'), T('wipeD', 'Wipe down', 'Wipe'), T('diag', 'Diagonal wipe', 'Wipe'), T('clock', 'Clock wipe', 'Wipe'),
+  T('fan', 'Fan', 'Wipe'), T('doors', 'Doors', 'Wipe'), T('curtain', 'Curtain', 'Wipe'), T('blinds', 'Blinds', 'Wipe'), T('shutters', 'Shutters', 'Wipe'), T('zigzag', 'Zigzag', 'Wipe'),
+  T('checker', 'Checkerboard', 'Wipe'), T('spiral', 'Spiral', 'Wipe'), T('mosaic', 'Mosaic', 'Wipe'),
+  T('cube', 'Cube', '3D'), T('cubeU', 'Cube up', '3D'), T('insidecube', 'Inside cube', '3D'), T('flip', 'Flip', '3D'), T('flipU', 'Flip up', '3D'), T('dooropen', 'Open door', '3D'),
+  T('tunnel', 'Fly through', '3D'), T('swap', 'Swap', '3D'), T('carousel', 'Carousel', '3D'), T('slats', '3D blinds', '3D'), T('puzzlecube', 'Puzzle cube', '3D'),
+  T('curl', 'Page curl', 'Paper'), T('bookpage', 'Book page', 'Paper'), T('torn', 'Torn paper', 'Paper'), T('fold', 'Paper fold', 'Paper'), T('crumple', 'Crumpled paper', 'Paper'),
+  T('shredder', 'Shredder', 'Paper'), T('paperplane', 'Paper plane', 'Paper'), T('comicpages', 'Comic panels', 'Paper'), T('impactframes', 'Impact frames', 'Paper'),
+  T('speedlines', 'Speed lines', 'Paper'), T('redrawn', 'Drawing', 'Paper'), T('watercolorwash', 'Watercolor', 'Paper'), T('filmroll', 'Film roll', 'Paper'), T('typedover', 'Typing', 'Paper'),
+  T('burn', 'Burn', 'Nature'), T('fire', 'Fire', 'Nature'), T('burncracks', 'Burning cracks', 'Nature'), T('smoke', 'Smoke', 'Nature'), T('clouddive', 'Clouds', 'Nature'), T('ink', 'Ink', 'Nature'),
+  T('frost', 'Frost', 'Nature'), T('petals', 'Petals', 'Nature'), T('butterfly', 'Butterfly', 'Nature'), T('dustaway', 'Disintegrate', 'Nature'), T('shatter', 'Shatter', 'Nature'),
+  T('wetpaint', 'Paint drip', 'Nature'),
 ];
 /** What some transitions offer besides their length: the length they are made for, one or two colours, a strength with what it is until it is changed, a size, and ways to do it. */
-export interface TransSet { dur: number; tones?: [string, string]; names?: string[]; amount?: number; size?: string; ways?: string[] }
+export interface TransSet { dur?: number; tones?: [string, string]; names?: string[]; amount?: number; size?: string; ways?: string[] }
 export const TRANS_SETS: Record<string, TransSet> = {
   hardflash: { dur: 0.1, tones: ['#ffffff', '#ffffff'], names: ['Colour'], amount: 0.8, ways: ['Hard', 'Fading'] },
   negcut: { dur: 0.1, amount: 1, ways: ['Old picture', 'New picture', 'Both'] },
@@ -287,6 +303,21 @@ export const TRANS_SETS: Record<string, TransSet> = {
   blocksin: { dur: 0.35, tones: ['#e0301e', '#ffffff'], names: ['Colour'], size: 'Block size' },
   coloursmash: { dur: 0.5, tones: ['#e0301e', '#ffffff'], names: ['Colour'], size: 'Block size', ways: ['Cuts to the next', 'Blocks open again'] },
   groundflip: { dur: 1.2, tones: ['#e0301e', '#f1ebf4'], names: ['First colour', 'Last colour'] },
+  // The rest: strength as it always was where nothing is changed (half way), colours, sizes, and the ways it can go.
+  black: { tones: ['#000000', '#000000'], names: ['Color'] }, white: { tones: ['#ffffff', '#ffffff'], names: ['Color'] },
+  blurmix: { amount: 0.5 }, zoomin: { amount: 0.5 }, zoomout: { amount: 0.5 }, spin: { amount: 0.5 }, twist: { amount: 0.5 }, whipL: { amount: 0.5 }, whipR: { amount: 0.5 }, whipU: { amount: 0.5 }, whipD: { amount: 0.5 }, whipdiag: { amount: 0.5 },
+  shakecut: { amount: 0.5 }, fishpop: { amount: 0.5 }, glitch: { amount: 0.5 }, colourtear: { amount: 0.5 }, ripple: { amount: 0.5 }, liquid: { amount: 0.5 }, daydream: { amount: 0.5 }, leak: { amount: 0.5 }, flare: { amount: 0.5, tones: ['#ffcc85', '#ffffff'], names: ['Light'] },
+  flashzoom: { amount: 0.85, tones: ['#ffffff', '#ffffff'], names: ['Flash'] }, rollzoom: { dur: 0.8, amount: 0.5, ways: ['Right', 'Left'] }, pullin: { amount: 0.8 }, rgbsplit: { amount: 0.5, ways: ['In depth', 'Sideways'] }, wavewarp: { dur: 0.8, amount: 0.5, ways: ['Sideways', 'Up and down'] },
+  squeezein: { amount: 0.7, ways: ['From the sides', 'Top and bottom'] }, splitapart: { amount: 0.8, ways: ['Up and down', 'Left and right', 'Slanted'] }, rgbshake: { amount: 0.5 }, swingin: { dur: 1, amount: 0.7 },
+  jolt: { amount: 0.5 }, snapshot: { dur: 1, tones: ['#f5f0e3', '#ffffff'], names: ['Border'] }, clapper: { dur: 1 }, countin: { dur: 2 }, blinkeye: { dur: 0.8 }, photowall: { dur: 1.4, tones: ['#edebe3', '#ffffff'], names: ['Wall'] }, photostack: { dur: 1.4, tones: ['#f5f2eb', '#ffffff'], names: ['Border'] },
+  crosszoom: { dur: 0.8, amount: 0.5 }, starwarp: { dur: 1, amount: 0.5, tones: ['#c7e0ff', '#ffffff'], names: ['Stars'] }, eyezoom: { dur: 1.4 }, sliceslide: { dur: 0.8, size: 'Slice size', ways: ['Left', 'Right', 'Down', 'Up'] },
+  filmburn: { dur: 0.9 }, lensflare: { dur: 0.8, amount: 0.5, tones: ['#5999ff', '#ffffff'], names: ['Light'] }, lightstreaks: { amount: 0.5, tones: ['#73b3ff', '#ffffff'], names: ['Light'] }, godrays: { dur: 0.8, amount: 0.5, tones: ['#ffd18c', '#ffffff'], names: ['Light'] },
+  lightsweep: { tones: ['#ffdba8', '#ffffff'], names: ['Light'], size: 'Width', ways: ['Right', 'Left', 'Up', 'Down'] }, prismflash: { amount: 0.5 }, lightning: { dur: 0.9, amount: 0.5, tones: ['#bfd9ff', '#ffffff'], names: ['Light'] }, sparkledust: { dur: 0.9, tones: ['#fff2d9', '#ffffff'], names: ['Light'], size: 'Star size' }, bokehmix: { dur: 0.8, size: 'Blur' },
+  tapeglitch: { amount: 0.5 }, tvroll: { dur: 0.8 }, datamosh: { dur: 0.8, amount: 0.5 }, holocut: { dur: 1, tones: ['#33bfff', '#ffffff'], names: ['Color'] }, coderain: { dur: 1.2, tones: ['#33ff66', '#ffffff'], names: ['Color'], size: 'Letter size' }, glitchwarp: { dur: 0.8 },
+  swirl: { dur: 0.8, amount: 0.5 }, rainbowswirl: { dur: 0.8, amount: 0.5 }, ringspin: { dur: 1 }, liquidwarp: { dur: 1, amount: 0.5 }, crosswarp: { ways: ['Left', 'Right', 'Down', 'Up'] }, waterdrop: { dur: 1, amount: 0.5 }, blackhole: { dur: 1.2 }, liquidmetal: { dur: 1.2, size: 'Drop size' }, brokenglass: { dur: 1, amount: 0.5, size: 'Piece size' }, rainglass: { dur: 1.4, size: 'Drop size' },
+  slash: { tones: ['#fff5e0', '#ffffff'], names: ['Flash'] }, colorrings: { dur: 0.9, tones: ['#fcc94a', '#21264d'], names: ['First color', 'Last color'] }, snowflake: { dur: 1 }, puzzle: { dur: 1.4, size: 'Piece size' }, splash: { size: 'Splash size', dur: 0.8 }, aperture: { dur: 0.8 }, keyhole: { dur: 0.8 },
+  insidecube: { dur: 0.8, ways: ['Left', 'Right', 'Down', 'Up'] }, dooropen: { dur: 1 }, puzzlecube: { dur: 1.6 }, bookpage: { dur: 1, ways: ['Left', 'Right', 'Down', 'Up'] }, shredder: { dur: 1 }, paperplane: { dur: 1.6 }, comicpages: { dur: 1.4, tones: ['#ffffff', '#000000'], names: ['Paper', 'Lines'] }, impactframes: { dur: 0.5, tones: ['#f21a29', '#ffffff'], names: ['Color'] }, speedlines: { tones: ['#ffffff', '#ffffff'], names: ['Lines'], size: 'Line size' }, watercolorwash: { dur: 1.2, tones: ['#faf5eb', '#ffffff'], names: ['Paper'] },
+  fire: { dur: 1, tones: ['#ff6614', '#ffffff'], names: ['Flames'], size: 'Flame height', ways: ['Up', 'Down', 'Right', 'Left'] }, burncracks: { dur: 1.2 }, clouddive: { dur: 1.2 }, frost: { dur: 1.2, tones: ['#dbedff', '#ffffff'], names: ['Ice'] }, petals: { dur: 1.2, amount: 0.5, tones: ['#ffc2d6', '#ffffff'], names: ['Petals'], ways: ['Right', 'Left', 'Up', 'Down'] }, butterfly: { dur: 1.4 },
 };
 
 /** Moves that change the picture itself instead of its place start with `m-`; their shaders are in engine/shaders.more.ts. */
@@ -295,30 +326,41 @@ export interface Anim { id: string; name: string; text?: boolean }
 const A = (list: string, text = false): Anim[] => list.split('|').map((x) => { const [id, name] = x.split(':'); return text ? { id, name, text } : { id, name }; });
 /** Ways in; each one played backwards is the matching way out. The moves themselves are in geometry.ts, letters in engine/text.ts. */
 export const ANIM_IN: Anim[] = [
-  ...A('fade:Fade|nudgeU:Soft rise|nudgeD:Soft drop|nudgeL:Soft from right|nudgeR:Soft from left|softgrow:Soft grow|up:Rise|down:Drop|left:From right|right:From left|fromtop:Slide down|rushtop:Rush down|frombottom:Slide up|cornerTL:From top left|cornerTR:From top right|cornerBL:From bottom left|cornerBR:From bottom right'),
-  ...A('grow:Grow|shrink:Shrink|pop:Pop|elastic:Elastic|stomp:Stomp|bounce:Bounce|squash:Squash|stretch:Stretch|tv:Screen on'),
-  ...A('spin:Spin|spinzoom:Spin zoom|roll:Roll in|swing:Swing|pendulum:Pendulum|tilt:Tilt up|flip:Flip|flipv:Flip over|spiral:Spiral'),
-  ...A('wipe:Wipe|wipeR:Wipe right|wipeU:Wipe up|wipeD:Wipe down|unfold:Unfold|unfoldH:Open wide|box:Open box'),
-  ...A('focus:Focus|whip:Whip in|rush:Rush in|glitch:Glitch|flicker:Flicker'),
-  ...A('m-slices:Sliced in|m-tiles:Tile by tile|m-develop:Develops|m-folds:Folds open|m-soak:Soaks in|m-unroll:Unrolls|m-dust:Out of dust|m-pulled:Pulled open|m-door:Swings open|m-drawn:Drawn first'),
+  ...A('fade:Fade in|nudgeU:Fade up|nudgeD:Fade down|nudgeL:Glide left|nudgeR:Glide right|softgrow:Zoom in|up:Rise|down:Drop|left:Slide left|right:Slide right|fromtop:Slide down|rushtop:Rush down|frombottom:Slide up|cornerTL:Slide in top left|cornerTR:Slide in top right|cornerBL:Slide in low left|cornerBR:Slide in low right'),
+  ...A('grow:Grow|shrink:Zoom out|pop:Pop|elastic:Elastic|stomp:Stomp|bounce:Bounce in|squash:Squash|stretch:Stretch|tv:TV on'),
+  ...A('spin:Spin in|spinzoom:Twist|roll:Roll in|swing:Rock in|pendulum:Swing in|tilt:Tilt up|flip:Flip|flipv:Flip up|spiral:Spiral'),
+  ...A('wipe:Wipe|wipeR:Wipe right|wipeU:Wipe up|wipeD:Wipe down|unfold:Unfold|unfoldH:Open wide|box:Box open'),
+  ...A('focus:Blur in|whip:Whip pan|rush:Rush zoom|glitch:Glitch|flicker:Flicker'),
+  ...A('swipe:Swipe in|rotate:Rotate|spring:Spring in|shakein:Shake in|popup:Pop up|wigglein:Wiggle in|floatin:Float in|tumble:Tumble in'),
+  ...A('m-slices:Slices|m-tiles:Tiles|m-develop:Photo develop|m-folds:Unfold paper|m-soak:Ink soak|m-unroll:Unroll|m-dust:Particles in|m-pulled:Stretch open|m-door:Door open|m-drawn:Sketch in'),
   ...A('type:Typewriter|lrise:Letters rise|lpop:Letters pop|lfade:Letters fade|ldrop:Letters fall|lspin:Letters spin|words:Word by word|wfade:Words fade|wrise:Words rise|rows:Line by line', true),
 ];
+/** The same ids are the ways out. What a move is called there, where its name says which way it goes. */
+const OUT_NAMES: Record<string, string> = { fade: 'Fade out', nudgeU: 'Float up', nudgeD: 'Float down', softgrow: 'Zoom out', shrink: 'Zoom in', up: 'Rise away', down: 'Sink', pop: 'Pop out', grow: 'Shrink', elastic: 'Elastic out', bounce: 'Fly up', spin: 'Spin out', spinzoom: 'Twist out', swing: 'Rock out', pendulum: 'Swing out', fromtop: 'Slide up', frombottom: 'Slide down', cornerTL: 'Slide to top left', cornerTR: 'Slide to top right', cornerBL: 'Slide to low left', cornerBR: 'Slide to low right',
+  tv: 'TV off', focus: 'Blur out', roll: 'Roll out', swipe: 'Swipe out', spring: 'Spring out', shakein: 'Shake out', popup: 'Pop down', wigglein: 'Wiggle out', floatin: 'Float out', tumble: 'Tumble out', unfold: 'Fold away', unfoldH: 'Close', box: 'Box close', 'm-develop': 'Photo fade', 'm-folds': 'Fold paper', 'm-unroll': 'Roll up', 'm-dust': 'Particles out', 'm-pulled': 'Stretch shut', 'm-door': 'Door close', 'm-drawn': 'Sketch out' };
+export const outName = (a: Anim) => OUT_NAMES[a.id] ?? a.name;
 export const ANIM_LOOP: Anim[] = [
-  ...A('pulse:Pulse|float:Float|shake:Shake|sway:Sway|turn:Turn|blink:Blink|heart:Heartbeat|drift:Slow zoom in|driftout:Slow zoom out|panL:Slow pan left|panR:Slow pan right'),
-  ...A('hop:Hop|swing:Swing|wiggle:Wiggle|jelly:Jelly|orbit:Orbit|coin:Coin turn|sail:Sail|breathe:Breathe|flicker:Flicker|tada:Ta-da|beat:Beat zoom|glitch:Glitch bursts|soft:In and out of focus'),
-  ...A('m-boil:Hand-drawn wobble|m-cloth:Cloth in the wind|m-card:Tilting card|m-rings:Rings on water|m-shine:Passing shine'),
+  ...A('pulse:Pulse|float:Float|shake:Shake|sway:Tilt|turn:Spin|blink:Blink|heart:Heartbeat|drift:Slow zoom in|driftout:Slow zoom out|panL:Slow pan left|panR:Slow pan right'),
+  ...A('hop:Bouncing|swing:Swing|wiggle:Wobble|jelly:Jelly|orbit:Orbit|coin:Coin flip|sail:Sway|breathe:Breathe|flicker:Flicker|tada:Ta-da|beat:Beat zoom|glitch:Glitch|soft:Blur in and out'),
+  ...A('jump:Jump'),
+  // Once over the whole clip: how it comes, what it does and how it goes in one. Ids that start with c- come and go by themselves (comboGoes in geometry.ts).
+  ...A('c-pulse:Zoom pulse|c-fadezoom:Fade zoom|c-inout:Zoom in and out|c-rushthrough:Slide through|c-rushup:Rise through|c-spin:Spin through|c-flip:Flip through|c-pop:Pop in and out|c-snap:Snap zoom|c-shakezoom:Shake zoom|c-rotate:Rotate zoom|c-tiltpan:Tilt pan|c-tilt:Tilt side to side|c-pendulum:Pendulum'),
+  ...A('m-boil:Hand-drawn|m-cloth:Flag wave|m-card:3D tilt|m-rings:Water rings|m-shine:Shine'),
   ...A('wave:Wave|karaoke:Karaoke|sing:Sing along|wordpop:Word pop|jitter:Jitter|rainbow:Rainbow', true),
 ];
 
 /** The groups of the moves, in the order they are shown; the ids of moves in pieces (core/pieces.ts) are in the same lists. */
 const G = (list: string): [string, string[]][] => list.split('|').map((x) => { const [name, ids] = x.split(':'); return [name, ids.split(' ')]; });
 export const MOVE_GROUPS = {
-  in: G(['Soft:fade nudgeU nudgeD nudgeL nudgeR softgrow focus lfade wfade p-dawn p-haze p-glide p-gather p-tide', 'Slide:up down left right fromtop rushtop frombottom cornerTL cornerTR cornerBL cornerBR whip rush m-slices lrise ldrop wrise rows p-hem p-ledge p-lanes p-lean p-trail p-halves p-shred p-squeeze',
-    'Grow and bounce:grow shrink pop elastic stomp bounce squash stretch lpop p-swell p-land p-spring p-ball p-press p-tall p-wide p-swarm p-pluck p-lens', 'Turn:spin spinzoom roll swing pendulum tilt flip flipv spiral m-tiles m-door lspin p-whirl p-swivel p-tumble p-doors p-lids p-ring p-fan',
-    'Open:wipe wipeR wipeU wipeD unfold unfoldH box m-folds m-unroll m-pulled p-slit p-zip p-rule p-marker', 'Paper and ink:m-develop m-soak m-dust m-drawn p-blot p-fill p-line p-cutout', 'Light and glitch:tv glitch flicker p-sparks p-flash p-meet p-stack p-signal p-details', 'Typed:type words p-cursor p-guess p-reel p-flap'].join('|')),
-  loop: G(['Calm:float sway drift driftout panL panR orbit sail breathe soft wave p-ripple p-rock p-hang p-raft p-lungs p-rope', 'Lively:pulse shake turn heart hop swing wiggle jelly coin tada beat wordpop jitter p-dance p-knock p-tiles p-taffy p-shiver',
-    'Light and colour:blink flicker glitch m-shine karaoke sing rainbow p-shine p-colours p-lights p-outline p-echo p-sundial', 'Material:m-boil m-cloth m-card m-rings p-under'].join('|')),
+  in: G(['Basic:fade nudgeU nudgeD nudgeL nudgeR softgrow shrink up down floatin focus lfade wfade p-dawn p-haze p-glide p-gather p-tide', 'Slide:left right frombottom fromtop swipe spring rushtop cornerTL cornerTR cornerBL cornerBR whip rush m-slices lrise ldrop wrise rows p-hem p-ledge p-lanes p-lean p-trail p-halves p-shred p-squeeze',
+    'Bounce:pop popup bounce elastic grow stomp squash stretch lpop p-swell p-land p-spring p-ball p-press p-tall p-wide p-swarm p-pluck p-lens', 'Spin:spin rotate spinzoom tumble roll swing pendulum tilt flip flipv spiral m-tiles m-door lspin p-whirl p-swivel p-tumble p-doors p-lids p-ring p-fan',
+    'Open:wipe wipeR wipeU wipeD unfold unfoldH box m-folds m-unroll m-pulled p-slit p-zip p-rule p-marker', 'Paper and ink:m-develop m-soak m-dust m-drawn p-blot p-fill p-line p-cutout', 'Shake and glitch:shakein wigglein glitch flicker tv p-sparks p-flash p-meet p-stack p-signal p-details', 'Typed:type words p-cursor p-guess p-reel p-flap'].join('|')),
+  loop: G(['Calm:float sway orbit sail breathe soft wave p-ripple p-rock p-hang p-raft p-lungs p-rope', 'Lively:pulse shake turn heart hop jump swing wiggle jelly coin tada beat wordpop jitter p-dance p-knock p-tiles p-taffy p-shiver',
+    'Light and color:blink flicker glitch m-shine karaoke sing rainbow p-shine p-colours p-lights p-outline p-echo p-sundial', 'Material:m-boil m-cloth m-card m-rings p-under', 'Combo:drift driftout panL panR c-pulse c-fadezoom c-inout c-rushthrough c-rushup c-spin c-flip c-pop c-snap c-shakezoom c-rotate c-tiltpan c-tilt c-pendulum'].join('|')),
 };
+
+/** The moves that run once over the whole clip; the panel gives them a tab of their own. */
+export const COMBOS = new Set(MOVE_GROUPS.loop.find(([n]) => n === 'Combo')![1]);
 
 /** Everyday words the newer looks are also found by, in the search field and in typed edits. */
 export const ALSO: Record<'effect' | 'transition' | 'in' | 'loop', Record<string, string>> = {
@@ -342,11 +384,28 @@ export const ALSO: Record<'effect' | 'transition' | 'in' | 'loop', Record<string
     tintneg: 'teal negative|colour negative|color negative|tinted inverted|inverted tint', filmneg: 'black and white negative|inverted black and white|film negative', boldink: 'red duotone|red black and white|two colour print|red ink', colourband: 'colour stripe|color band|red band|red stripe', backlit: 'silhouette|silhouette shot|dark figure|figure before a light', whitebloom: 'black and white glow|b&w glow|bw glow|high contrast glow',
     plainground: 'cut out subject|cutout on plain background|subject on white|plain background', measured: 'guidelines|crosshairs|guide lines|measuring lines|crop marks', closeupbox: 'image in a box|picture in a box|zoom box', detailboxes: 'tracking boxes|tracking box|blob tracking|tracking effect|red boxes|red box|tracking data', detailloops: 'red box highlights|red box highlight|box highlights|box highlight|dashed circles|dashed circle|callouts|callout|linked boxes|linked box|detail links', whitefigure: 'roto silhouette|white silhouette|silhouette|filled with white',
     halfworld: 'half background|other half|split background|half and half', oneafterother: 'object reveal|one by one|pop in one by one', quickposes: 'object pop|quick swaps|product swap', lightdisc: 'rotoscope|roto|round light|lightbox' },
-  transition: { hardflash: 'white flash|camera flash|flash|hard white flash', negcut: 'negative cut|invert cut|negative flash cut|inverted flash|invert flash|inverted cut', colourblock: 'red block|color block|colour box|color box|red box', blocksin: 'pixel dissolve|block dissolve|pixel block dissolve', coloursmash: 'hard smash|smash|color smash|red smash', groundflip: 'back to white|colour flash|color flash|color black white',
-    morph: 'morphing|transform', matchmelt: 'melt|melting', drops: 'drops|droplets|blobs', pullacross: 'pixel stretch|stretch', bow: 'bend|bent slide', lightspeed: 'warp|warp speed|hyperspace', flood: 'flood|water rise', crystalball: 'glass ball|lens', pane: 'ribbed glass|glass pane', foldmirror: 'mirrors|mirror fold', crumple: 'crumple|crumpled', redrawn: 'drawing|pencil drawing|line drawing',
-    filmroll: 'film strip|filmstrip|film reel', typedover: 'letters|typing', foil: 'foil|holographic|hologram', dustaway: 'dust|disintegrate|blow away|particles', wetpaint: 'paint drip|dripping paint|melting paint' },
-  in: { 'm-slices': 'slices|sliced', 'm-tiles': 'tiles', 'm-develop': 'polaroid develop|develop|instant photo', 'm-folds': 'unfold paper|accordion', 'm-soak': 'ink|soak in', 'm-unroll': 'unroll|poster', 'm-dust': 'from dust|particles in', 'm-pulled': 'stretched open', 'm-door': 'door|swing open', 'm-drawn': 'sketch in|drawn in|outline first' },
-  loop: { 'm-boil': 'hand drawn|wobble|boil', 'm-cloth': 'flag|cloth|fabric', 'm-card': '3d tilt|tilt in depth', 'm-rings': 'water rings|water drops', 'm-shine': 'shine|light sweep|glint' },
+  transition: {
+    mix: 'mix|crossfade|cross dissolve|fade', black: 'through black|dip to black|fade out', white: 'through white|dip to white', blurmix: 'soft focus|blur dissolve|gaussian blur', bright: 'bright first|soft mix|luma', flashcut: 'flash cut', whipL: 'whip left|whip pan|swish pan|fast pan', whipR: 'whip right', whipU: 'whip up',
+    whipD: 'whip down', whipdiag: 'whip corner', shakecut: 'impact|shake', jolt: 'shake|earthquake', rgbshake: 'chromatic shake|shake', snapshot: 'polaroid|photo|picture snap|camera click', clapper: 'movie clapper|action|film slate', countin: 'countdown|film leader|old film|3 2 1', blinkeye: 'blink|eyelids|wake up|open eyes',
+    photowall: 'gallery|picture wall|grid', photostack: 'photo flash|pictures pile|memories', zoomin: 'punch in|zoom blur|snap zoom|push in', zoomout: 'pull out|pull back', flashzoom: 'zoom flash|white zoom', crosszoom: 'zoom blur|radial blur', stepzoom: 'zoom steps|triple zoom|beat zoom',
+    pullin: 'grow with dimming|scale in|card', growbox: 'grow from the middle|pop up', starwarp: 'stars|star warp|space|warp', lightspeed: 'light speed|warp|warp speed|hyperspace', eyezoom: 'eye|into the eye|pupil', fishpop: 'fisheye pop|fish eye|lens', halves: 'two halves|split',
+    splitapart: 'split screen|cut in half|tear apart', sliceslide: 'slice|sliced|parallax', cornerslide: 'corner', elastic: 'elastic', bouncein: 'bounce in|bouncy', squeezein: 'press|compress', pullacross: 'pulled across|pixel stretch|stretch', bow: 'bowed slide|bend|bent slide|curve', leak: 'light leaks|film light',
+    flare: 'light flash|glow', filmburn: 'burn|overexposed film|old film burn', lensflare: 'flare|anamorphic|sun', lightstreaks: 'streaks|glow|anamorphic', lightsweep: 'shine|light wipe|beam', godrays: 'sun rays|light rays|sunlight', prismflash: 'prism|rainbow flash|refraction',
+    hardflash: 'hard flash|white flash|camera flash|flash|hard white flash', lightning: 'thunder|storm|bolt', sparkledust: 'sparkles|glitter|stars|shine', bokehmix: 'lens blur|blur lights|defocus', foil: 'foil sweep|foil|holographic|hologram',
+    negcut: 'negative cut|invert cut|negative flash cut|inverted flash|invert flash|inverted cut', groundflip: 'colour, black, white|back to white|colour flash|color flash|color black white', rgbsplit: 'chromatic aberration|color split|channels|rgb', glitchwarp: 'warp glitch|displace', colourtear: 'colour tear|rgb',
+    tapeglitch: 'vhs|video tape|retro tape|rewind', signal: 'signal loss|no signal|static|noise|white noise|television', tvroll: 'old tv|vertical roll|crt', screenoff: 'screen off|turn off|crt', datamosh: 'data mosh|pixel drift|compression', holocut: 'holographic|scifi|sci-fi|blue screen', coderain: 'matrix|hacker|digital rain|green code',
+    pixelate: 'pixel melt|pixels|8 bit', blocks: 'data blocks|digital blocks', blocksin: 'block by block|pixel dissolve|block dissolve|pixel block dissolve', rollzoom: 'roll with zoom|barrel roll|360', twist: 'twist zoom|twist', quarter: 'quarter turn|90 degrees', swirl: 'twirl|vortex|whirl|whirlpool',
+    rainbowswirl: 'color spin|psychedelic|rgb spin', ringspin: 'rings|circles spin|records', swingin: 'pendulum|hang|swinging picture', wavewarp: 'waves|wavy|water waves', ripple: 'water ripple', liquidwarp: 'wavy|trippy|marble', crosswarp: 'cross warp|directional warp|stretch zoom', waterdrop: 'drop|water ripple|splash',
+    flood: 'rising water|flood|water rise', blackhole: 'gravity|space|hole', liquidmetal: 'mercury|chrome|metal balls|quicksilver', brokenglass: 'cracked glass|glass shards|broken mirror', rainglass: 'rain|raindrops|condensation|wet window', crystalball: 'glass ball|lens', pane: 'ribbed pane|ribbed glass|glass pane',
+    foldmirror: 'folding mirrors|mirrors|mirror fold', morph: 'morphing|transform', matchmelt: 'melting match|melt|melting', drops: 'merging drops|drops|droplets|blobs', daydream: 'daydream|dream', iris: 'iris open|circle|round mask', irisclose: 'iris close', keyhole: 'lock|key', aperture: 'camera shutter|shutter|lens blades',
+    slash: 'sword|cut|slice|katana', colorrings: 'circles|pop art|color burst|rings', snowflake: 'winter|snow|christmas', puzzle: 'jigsaw|pieces', brush: 'brush stroke|paint', splash: 'splatter|ink splash|paint', colourblock: 'colour block|red block|color block|colour box|color box|red box',
+    coloursmash: 'colour smash|hard smash|smash|color smash|red smash', diag: 'diagonal|corner wipe', clock: 'clock|radial wipe|timer', doors: 'split doors', checker: 'checkers|chess', insidecube: 'box|room|cube in', flipU: 'flip over', dooropen: 'doorway|door|open doors', slats: 'turning slats|billboard',
+    puzzlecube: 'magic cube|rubik', bookpage: 'book|page turn|page flip|album', crumple: 'crumple|crumpled', shredder: 'shred|paper strips|cut paper', paperplane: 'plane|airplane|origami', comicpages: 'comic|comic book|manga|panels', impactframes: 'anime|manga|impact|hit', speedlines: 'anime lines|manga lines|focus lines',
+    redrawn: 'redrawn|drawing|pencil drawing|line drawing', watercolorwash: 'watercolour|water color|paint', filmroll: 'film strip|filmstrip|film reel', typedover: 'typed over|letters|typing', burn: 'paper burn', fire: 'flames|flame', burncracks: 'embers|lava|cracks|electric burn', clouddive: 'cloud|sky|fly through clouds',
+    ink: 'ink bleed|ink drop', frost: 'ice|freeze|winter|frozen', petals: 'flowers|cherry blossom|sakura|wedding|rose petals', butterfly: 'butterflies|fly away', dustaway: 'into dust|dust|disintegrate|blow away|particles', shatter: 'break|broken|explode', wetpaint: 'wet paint|paint drip|dripping paint|melting paint',
+  },
+  in: { 'm-slices': 'sliced in|slices|sliced', 'm-tiles': 'tile by tile|tiles', 'm-develop': 'develops|polaroid develop|develop|instant photo', 'm-folds': 'folds open|unfold paper|accordion', 'm-soak': 'soaks in|ink|soak in', 'm-unroll': 'unrolls|unroll|poster', 'm-dust': 'out of dust|from dust|particles in', 'm-pulled': 'pulled open|stretched open', 'm-door': 'swings open|door|swing open', 'm-drawn': 'drawn first|sketch in|drawn in|outline first', fade: 'fade|dissolve in', nudgeU: 'soft rise', nudgeD: 'soft drop', nudgeL: 'soft from right', nudgeR: 'soft from left', softgrow: 'soft grow', left: 'from right', right: 'from left', cornerTL: 'from top left', cornerTR: 'from top right', cornerBL: 'from bottom left', cornerBR: 'from bottom right', shrink: 'shrink', bounce: 'bounce|drop', tv: 'screen on', spin: 'spin', spinzoom: 'spin zoom', swing: 'swing', pendulum: 'pendulum', flipv: 'flip over', box: 'open box', focus: 'focus', whip: 'whip in|swipe blur', rush: 'rush in|zoom blur', swipe: 'tilt in|slide tilt', rotate: 'quarter turn', spring: 'overshoot', shakein: 'shake|shaking in', popup: 'jump up', wigglein: 'wiggle|wobble in', floatin: 'float|drift in', tumble: 'tumbling|two turns', stomp: 'stamp', grow: 'grow in' },
+  loop: { 'm-boil': 'hand-drawn wobble|hand drawn|wobble|boil', 'm-cloth': 'cloth in the wind|flag|cloth|fabric', 'm-card': 'tilting card|3d tilt|tilt in depth', 'm-rings': 'rings on water|water rings|water drops', 'm-shine': 'passing shine|shine|light sweep|glint', sway: 'sway', turn: 'turn', hop: 'hop', wiggle: 'wiggle', coin: 'coin turn', sail: 'sail', glitch: 'glitch bursts', soft: 'in and out of focus', jump: 'jumping|two jumps', drift: 'drift|ken burns|slow zoom', driftout: 'ken burns out', 'c-pulse': 'swell', 'c-fadezoom': 'fade in and out', 'c-inout': 'zoom in and out', 'c-rushthrough': 'pass through|slide in and out', 'c-rushup': 'rise and leave', 'c-spin': 'spin in and out', 'c-flip': 'flip in and out', 'c-pop': 'pop in and out', 'c-snap': 'quick zoom|punch in', 'c-shakezoom': 'handheld zoom', 'c-rotate': 'rotating zoom|turn and zoom', 'c-tiltpan': 'pan and tilt', 'c-tilt': 'lean', 'c-pendulum': 'swinging picture' },
 };
 
 /** The first ten are also what the study of a video looks for (engine/shots.ts), so new ones go after them. */

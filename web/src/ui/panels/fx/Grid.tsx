@@ -21,7 +21,7 @@ const write = (k: string, v: string[]) => { try { localStorage.setItem(k, JSON.s
 const memory = new Map<string, string[]>();
 const watchers = new Set<() => void>(), watch = (f: () => void) => { watchers.add(f); return () => { watchers.delete(f); }; };
 /** The favourites of one kind, the same everywhere: the bookmark beside the settings and the list in the library. */
-export const useStars = (kind: Kind) => {
+export const useStars = (kind: Kind | 'move-in' | 'move-loop') => {
   const k = `epic-stars-${kind}`, v = useSyncExternalStore(watch, () => { let q = memory.get(k); if (!q) memory.set(k, (q = read(k))); return q; });
   return { stars: v, toggle: (id: string) => { const next = v.includes(id) ? v.filter((x) => x !== id) : [id, ...v]; memory.set(k, next); write(k, next); for (const f of watchers) f(); } };
 };

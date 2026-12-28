@@ -8,7 +8,9 @@ import { type Frame, median } from './pixels.ts';
 import { TextPainter, canvas } from './render.ts';
 
 // Moves that change the picture itself are drawn by shaders, which the reader does not run: it looks for the others.
-const ANIM_IN = ALL_IN.filter((a) => !isWarp(a.id)), ANIM_LOOP = ALL_LOOP.filter((a) => !isWarp(a.id));
+/** Moves for clips that came later: what is read from a video keeps to the ones it was measured with. */
+const LATER = new Set(['swipe', 'rotate', 'spring', 'shakein', 'popup', 'wigglein', 'floatin', 'tumble', 'jump']);
+const ANIM_IN = ALL_IN.filter((a) => !isWarp(a.id) && !LATER.has(a.id)), ANIM_LOOP = ALL_LOOP.filter((a) => !isWarp(a.id) && !LATER.has(a.id) && !a.id.startsWith('c-'));
 
 export interface Ink { colours: Yuv[]; tall: number; edge?: Yuv | null } // tall: height of the letters as a share of the frame's width; edge: outline colour, when letters and outline are watched as one
 /** How much each place of the frame shows the letters' colour, 0..1, on a small map. */
