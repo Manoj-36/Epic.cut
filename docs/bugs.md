@@ -65,7 +65,7 @@ Also in `99-new-parts`, and `tests/ops.test.ts`.
 
 ## Found on the owner's iPhone on 28 December and fixed
 
-- **A second 3D text repeated the cut-out person**, sheared and cut off, beside the real one. The people who walk in front of the first text were drawn after the sheet of the second had been set, so they were laid on it. See Drawing in `3d-space.md`; guarded by `39-layers/repeat`, which failed in all 36 ways before.
+- **A second 3D text repeated the cut-out person**, sheared and cut off, beside the real one. The people who walk in front of the first text were drawn after the sheet of the second had been set, so they were laid on it. See Drawing in `3d-space.md`; guarded by `39-layers/repeat`, which failed in all 36 ways before. The first repair passed on the build computer and broke the picture on a virtual iPhone and on Windows: `into()` tells the graphics chip that a drawing may be forgotten, and that one was still needed. Every test now paints such a drawing pink (`tests/e2e/lib.mjs`), so this slip shows everywhere.
 - In the same mixes a text in front of a person was covered by them as soon as another text stood behind that person. Now everything keeps its place.
 - **An overlay dragged above a text fell back below it**, because a layer could only stand among its own kind. Any order holds now, and there is a Layer button. Guarded by `39-layers/order` and `drag`.
 - **The handles of a text lying flat on the ground lay on top of each other.** They keep apart now, however flat it is seen.
