@@ -63,6 +63,13 @@ Also in `99-new-parts`, and `tests/ops.test.ts`.
 
 - **The screens talked about models and technique.** The rule and its place for names are in `brand-and-ui.md`, Words; guarded by `web/tests/plainwords.test.ts` and `98-words`.
 
+## Found on the owner's iPhone on 28 December and fixed
+
+- **A second 3D text repeated the cut-out person**, sheared and cut off, beside the real one. The people who walk in front of the first text were drawn after the sheet of the second had been set, so they were laid on it. See Drawing in `3d-space.md`; guarded by `39-layers/repeat`, which failed in all 36 ways before.
+- In the same mixes a text in front of a person was covered by them as soon as another text stood behind that person. Now everything keeps its place.
+- **An overlay dragged above a text fell back below it**, because a layer could only stand among its own kind. Any order holds now, and there is a Layer button. Guarded by `39-layers/order` and `drag`.
+- **The handles of a text lying flat on the ground lay on top of each other.** They keep apart now, however flat it is seen.
+
 ## What held up
 
 - By hand on both screens: import, trim by finger, keys on the picture, speed curve, Kannada text, stickers, effects, filters, transitions, canvas, music, mask, crop, reverse, freeze, replace, moving to an overlay, following a face, a template from a video and filling it, the way for a reel link, export, 23 steps undone and redone to exactly the same project, turning the phone, a reload in the middle, no room left.
