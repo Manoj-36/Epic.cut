@@ -83,7 +83,7 @@ Every tool of the former bar, timeline, play row and top bar, ticked off. `98-pl
 | Clip: Crop, Close-up, Follow, Replace, Duplicate, To overlay or main | More, Picture | ✓ |
 | Clip: Reverse, Freeze, Split scenes, Mute, Detach audio, Keyframe, Keyframes | More, Time and sound | ✓ |
 | Clip: Select more, Group, Ungroup, Switch off, Type to edit | More, This clip | ✓ |
-| Text: Edit text, Animation, Split, Duplicate, Delete | bar; All texts in More | ✓ |
+| Text: Add text, Style, Animations, Delete, Split, Duplicate, Lasting text, Effects, Fonts, Bubbles, Tracking, Auto split, Layers, Basic | bar; one sheet with six tabs | ✓ |
 | Sound: Volume, Speed, Split, Duplicate, Delete | bar | ✓ |
 | Effect: Effect, Filter, Adjust, Mask, Delete | bar; the rest in More | ✓ |
 

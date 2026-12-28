@@ -126,7 +126,7 @@ export const fontsFor = (text: string) => { const own = HAS.find(([r]) => r.test
 
 /** What each kind of look changes. Its other settings stay as they are. */
 const PAINT = ['color', 'gradient', 'fill', 'bevel', 'stroke', 'strokeColor', 'line2', 'glow', 'cast', 'depth', 'shadow'] as const, PLATE = ['bgOn', 'bg', 'bgRadius', 'bgFull', 'bgOpacity', 'bgW', 'bgH', 'plate'] as const;
-const FRESH: Style = { color: '#ffffff', gradient: '', stroke: 0, shadow: 0, bgOn: false, bgRadius: 0.25 };
+const FRESH: Style = { color: '#ffffff', gradient: '', stroke: 0, strokeColor: '#000000', shadow: 0, bgOn: false, bgRadius: 0.25 };
 /** Puts part of a look on a text: letters, plate, or both; an empty look takes them off. */
 export const dress = (q: TextStyle, look: Style | null, part: 'letters' | 'plate' | 'both') => {
   const o = q as unknown as Record<string, unknown>, s = { ...FRESH, ...look } as Record<string, unknown>;

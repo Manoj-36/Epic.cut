@@ -2,7 +2,7 @@
 
 An app hands its fonts to everybody who opens it, and this repository will be public. "Free to download" or "free for commercial use" is not enough for that. A font is added only when its own licence, read in the maker's files, allows passing it on: SIL Open Font License 1.1, Apache 2.0, MIT or CC0.
 
-`src/engine/fonts.ts` holds the fonts that come with the first load, `src/engine/standins.ts` those for other scripts, and `src/engine/morefonts.ts` the ones below. Their files and licence texts are in `src/fonts/NAME/`. None is fetched before someone picks it or its name in the list comes into sight; the service worker then keeps it. All are woff2 with Latin letters (and Kannada where it says so), 45 files, 1.7 MB together.
+`src/engine/fonts.ts` holds the fonts that come with the first load, `src/engine/standins.ts` those for other scripts, and `src/engine/morefonts.ts` the ones below. Their files and licence texts are in `src/fonts/NAME/`. None is fetched before someone picks it or its name in the list comes into sight; the service worker then keeps it. All are woff2 with Latin letters (and Kannada where it says so), 67 files, 2.4 MB together.
 
 To add one: a folder in `src/fonts` with `more-NAME-latin.woff2` and `LICENSE.txt`, a line in `morefonts.ts`, a line in `FONTS` (`core/catalog.ts`), then `node tools/licences.mjs`. `tests/e2e/scenarios/43-fonts.mjs` picks it up.
 

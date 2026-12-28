@@ -9,13 +9,16 @@ import { isPhone, tick } from '../../phone.ts';
 import { edit, get, player, set, settle, useTime } from '../../store.ts';
 import '../panels.css';
 
+/** While a switch such as "Apply to all captions" is on: the clips that changes go to in place of the chosen ones. */
+export const reach: { of: ((p: Project) => Clip[]) | null } = { of: null };
 /** Changes every selected clip. Calls with the same `merge` in a row are one undo step. */
-export const change = (fn: (c: Clip, p: Project) => void, merge = '', only?: (c: Clip) => boolean) => {
-  const ids = get().sel;
+export const change = (fn: (c: Clip, p: Project) => void, merge = '', only?: (c: Clip) => boolean, own = false /* never wider than what is chosen */) => {
+  const ids = get().sel, wide = own ? null : reach.of;
+  if (wide) { edit((p) => { for (const c of wide(p)) if (!only || only(c)) fn(c, p); }, merge && `${merge}:wide`); return; }
   edit((p) => { for (const id of ids) { const f = findClip(p, id); if (f && !f.track.locked && (!only || only(f.clip))) fn(f.clip, p); } }, merge && `${merge}:${ids.join()}`);
 };
 /** A change that stands alone in the undo list. */
-export const once = (fn: (c: Clip, p: Project) => void, only?: (c: Clip) => boolean) => { change(fn, '', only); settle(); };
+export const once = (fn: (c: Clip, p: Project) => void, only?: (c: Clip) => boolean, own = false) => { change(fn, '', only, own); settle(); };
 
 export const localOf = (c: Clip, t = player.now()) => clamp(t - c.start, 0, c.dur);
 export const useLocal = (c: Clip) => localOf(c, useTime());
@@ -27,10 +30,10 @@ export const secs = (s: number) => (s >= 60 ? `${Math.floor(s / 60)}:${String(Ma
 
 // ---------- keyframes ----------
 
-const Diamond = ({ c, prop, label }: { c: Clip; prop: KfProp; label: string }) => {
+export const Diamond = ({ c, prop, label }: { c: Clip; prop: KfProp; label: string }) => {
   const l = useLocal(c), on = !!keyOf(c, prop, l), some = !!c.kf[prop]?.length;
   const say = on ? `Remove the ${label.toLowerCase()} key here` : `Add a ${label.toLowerCase()} key here`;
-  return <button type="button" className={`px-key${on ? ' on' : some ? ' some' : ''}`} title={say} aria-label={say} aria-pressed={on} onClick={() => { tick(); once((q) => { const at = localOf(q); if (on) dropKey(q, prop, at); else ops.setKey(q, prop, at, keyed(q, prop, at)); }); }}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.800 14.200 8 8 14.200 1.800 8z" /></svg></button>;
+  return <button type="button" className={`px-key${on ? ' on' : some ? ' some' : ''}`} title={say} aria-label={say} aria-pressed={on} onClick={() => { tick(); once((q) => { const at = localOf(q); if (on) dropKey(q, prop, at); else ops.setKey(q, prop, at, keyed(q, prop, at)); }, undefined, true); }}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.800 14.200 8 8 14.200 1.800 8z" /></svg></button>;
 };
 
 /** A slider whose value can change over time. It shows the value at the playhead. Values nearer to 0 than `still` are 0. */
@@ -66,7 +69,7 @@ export const KeyBar = ({ c }: { c: Clip }) => {
       <Btn small icon="next" title="Next key" disabled={next === undefined} onClick={() => player.seek(c.start + next!)} />
       <span className="grow" />
       <Btn small title="All keys and how they move" onClick={() => openTab('kf')}>{e ? EASES.find((q) => q.id === e)!.name : 'All keys'}</Btn>
-      {here && <Btn small icon="trash" title="Remove this key" onClick={() => once((q) => ops.removeKeysAt(q, localOf(q)))} />}
+      {here && <Btn small icon="trash" title="Remove this key" onClick={() => once((q) => ops.removeKeysAt(q, localOf(q)), undefined, true)} />}
     </div>
   );
 };
