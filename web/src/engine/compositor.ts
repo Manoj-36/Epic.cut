@@ -1190,7 +1190,7 @@ export class Compositor {
     const pic = pics(c, t); if (!pic || !(c.matte ? this.mattes.has(c.matte) : this.cutout)) return; const gl = this.gl;
     if (bare) { this.target = screen; this.media(c.cutout ? c : { ...c, cutout: true }, pic, t, W, H, k); return; }
     const who = this.fbo('who', W, H); this.target = who; this.into(who, [0, 0, 0, 0]); this.media({ ...c, cutout: true, blend: 'normal' }, pic, t, W, H, k);
-    const g = this.prog('through', THROUGH); this.into(screen); this.blend('normal'); gl.useProgram(g.p); this.bind(0, this.fbo('under', W, H).t); this.bind(1, who.t); gl.uniform1i(g.u.u_tex, 0); gl.uniform1i(g.u.u_who, 1); this.draw(g, FULL);
+    const g = this.prog('through', THROUGH); this.target = screen; /* what is there has to stay, see into() */ this.into(screen); this.blend('normal'); gl.useProgram(g.p); this.bind(0, this.fbo('under', W, H).t); this.bind(1, who.t); gl.uniform1i(g.u.u_tex, 0); gl.uniform1i(g.u.u_who, 1); this.draw(g, FULL);
   }
 
   /** Whether people have to come back over other layers than their own footage, which needs what is drawn to be read. In the order of drawing, as render() does it. */

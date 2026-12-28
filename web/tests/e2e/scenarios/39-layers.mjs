@@ -19,7 +19,11 @@ const lean = (deg) => { const a = (deg * Math.PI) / 360; return [Math.sin(a), 0,
 const SEATS = [{ at: [0, -0.05, 1.6], turn: [0, 0, 0, 1], size: 1 }, { at: [0.12, 0.62, 1.5], turn: lean(-55), size: 0.9 }, { at: [0, -0.8, 1.7], turn: lean(20), size: 0.8 }];
 const clean = (t) => { const own = t.errors.filter((e) => !/WebSocket.*token=/.test(e)); t.check('no errors', !own.length, own.slice(0, 3)); };
 const text = (F, p, n, behind) => add(p, 'text', { start: 0, dur: 2.8, space: { scene: F.s.id, shot: 0, t: AT, stand: 'free', ...SEATS[n], ...(behind ? { behind: true } : {}) }, text: { ...model.DEFAULT_TEXT, text: ['MOUNTAIN', 'On the ground', 'Above'][n], color: ['#ffffff', '#ffe000', '#00e0ff'][n] } });
-const pixels = async (t, p, at = AT) => { await load(t, p); return t.ev(async (s, w, h) => { await T.pixels(s, w, h); await new Promise((r) => setTimeout(r, 60)); return Array.from(await T.pixels(s, w, h)); }, at, W, H); };
+/** The picture once it no longer changes. Says where it was when a phone gives no answer. */
+const pixels = async (t, p, at = AT, what = '') => {
+  await load(t, p); const r = await Promise.race([t.ev(async (s, w, h) => { let was = ''; for (let k = 0; k < 40; k++) { const d = await T.pixels(s, w, h); let x = ''; for (let i = 0; i < d.length; i += 8192) x += String.fromCharCode(...d.subarray(i, i + 8192)); x = btoa(x); if (x === was) break; was = x; await new Promise((r) => setTimeout(r, 120)); } return was; }, at, W, H), sleep(100000)]);
+  if (!r) throw new Error(`no picture for ${what}`); return Buffer.from(r, 'base64');
+};
 const changed = (a, b, by = 30) => { const out = []; for (let i = 0; i < W * H; i++) if (Math.abs(a[i * 4] - b[i * 4]) + Math.abs(a[i * 4 + 1] - b[i * 4 + 1]) + Math.abs(a[i * 4 + 2] - b[i * 4 + 2]) > by) out.push(i); return out; };
 /** How many of these places lie away from the line of a text on its sheet. */
 const astray = (p, c, l) => { const m = space.undoM(space.sheetOf(p, scene, c.space, model.mainTrack(p).clips[0], AT)); return l.filter((i) => { const q = space.mapM(m, ((i % W) + 0.5) / W, (Math.floor(i / W) + 0.5) / H); return Math.abs(q[1] - 0.5) > 0.09 || Math.abs(q[0] - 0.5) > 0.6; }).length; };
@@ -32,7 +36,7 @@ export default {
     const F = await figure(t), bad = [], few = []; let n = 0;
     for (const over of ['none', 'below', 'above']) for (const how of [[1, 0, 0], [0, 1, 0], [1, 1, 0], [1, 0, 1]]) {
       const build = (k) => { const p = F.make(), cut = () => put(p, F.a, { fit: 'cover', span: 2.8, cutout: true, matte: F.x.id, scale: 0.5, x: -0.2, y: -0.25 }, 'overlay', 0); if (over === 'below') cut(); const cs = how.slice(0, k).map((b, i) => text(F, p, i, b)); if (over === 'above') { const c = cut(); for (let i = 0; i < 9 && ops.restack(p, c.id, 'up'); i++); } ops.normalize(p); return { p, cs }; };
-      let was = await pixels(t, build(1).p); for (let k = 2; k <= how.length; k++) { const { p, cs } = build(k), now = await pixels(t, p), l = changed(was, now), away = astray(p, cs[k - 1], l); n++; if (away > 12) bad.push(`${over} ${how.slice(0, k)}: ${away} of ${l.length}`); if (l.length < 30) few.push(`${over} ${how.slice(0, k)}: ${l.length}`); was = now; }
+      let was = await pixels(t, build(1).p, AT, `${over} ${how} 1`); for (let k = 2; k <= how.length; k++) { const { p, cs } = build(k), now = await pixels(t, p, AT, `${over} ${how} ${k}`), l = changed(was, now), away = astray(p, cs[k - 1], l); n++; if (away > 12) bad.push(`${over} ${how.slice(0, k)}: ${away} of ${l.length}`); if (l.length < 30) few.push(`${over} ${how.slice(0, k)}: ${l.length}`); was = now; }
     }
     t.check(`a further text brings nothing but itself: ${n} ways`, !bad.length, bad); t.check('and it is seen', !few.length, few);
     const q = F.make(); text(F, q, 0, true);
@@ -67,6 +71,6 @@ export default {
     const order = () => t.ev((a, b) => { const l = epic.get().project.tracks, i = (id) => l.findIndex((k) => k.clips.some((c) => c.id === id)); return i(a) > i(b) ? 'person over text' : 'text over person'; }, over.id, word.id), where = async (id) => { const [r, h] = await t.ev((i) => { const b = document.querySelector('.tl').getBoundingClientRect(); return [epic.timeline.rect(i), { x: b.x, y: b.y }]; }, id); return { x: h.x + Math.max(20, r.x + 40), y: h.y + r.y + r.h / 2, h: r.h }; };
     const a = await where(over.id), b = await where(word.id); 
     t.check('at first the text is over the person', (await order()) === 'text over person'); await t.ui.drag(a.x, a.y, a.x, b.y - b.h * 0.6, { hold: t.d.touch ? 700 : 0, steps: 20 }); await sleep(600); t.check('dragged above the text it stays there', (await order()) === 'person over text');
-    const c = await where(over.id), d = await where(word.id); await t.ui.drag(c.x, c.y, c.x, d.y + d.h * 0.7, { hold: t.d.touch ? 700 : 0, steps: 20 }); await sleep(600); t.check('and back below it', (await order()) === 'text over person'); clean(t);
+    const c = await where(over.id), d = await where(word.id); await t.ui.drag(c.x, c.y, c.x, d.y + d.h * 0.35, { hold: t.d.touch ? 700 : 0, steps: 20 }); await sleep(600); t.check('and back below it', (await order()) === 'text over person'); clean(t);
   },
 };

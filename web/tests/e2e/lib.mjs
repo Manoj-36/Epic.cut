@@ -52,6 +52,8 @@ const prelude = (d) => {
   if (g.OffscreenCanvas) { const get = OffscreenCanvas.prototype.getContext; OffscreenCanvas.prototype.getContext = function (t, ...a) { const x = get.call(this, t, ...a); if (x && t === 'webgl2' && !g.__gl) { g.__gl = x; let home = true; const bf = x.bindFramebuffer, fs = x.fenceSync; x.bindFramebuffer = function (k, f) { home = f === null; return bf.call(this, k, f); }; /* one fence follows each finished picture, however many layers went straight onto the canvas */ x.fenceSync = function (...q) { if (home && g.__shown) g.__shown.push(performance.now()); return fs.apply(this, q); }; } return x; }; }
   // Uncompressed pictures still held. Closed or handed-over ones report a width of 0.
   if (g.createImageBitmap) { const mk = g.createImageBitmap.bind(g), refs = []; g.createImageBitmap = async (...a) => { const b = await mk(...a); refs.push(new WeakRef(b)); return b; }; g.__heldMB = () => refs.reduce((s, r) => { const b = r.deref(); return s + (b ? b.width * b.height * 4 : 0); }, 0) / 2 ** 20; }
+  // Whoever says that a drawing may be forgotten must draw all of it anew. Phones and most graphics chips do forget it; this computer keeps it and hides the slip, so here it turns pink.
+  if (g.WebGL2RenderingContext) WebGL2RenderingContext.prototype.invalidateFramebuffer = function () { const was = this.getParameter(this.COLOR_CLEAR_VALUE); this.clearColor(1, 0, 0.6, 1); this.clear(this.COLOR_BUFFER_BIT); this.clearColor(...was); };
   g.__shown = null; // set to [] to note when each finished picture is drawn
 };
 const pageOnly = () => {
