@@ -136,7 +136,7 @@ Have 16, badly placed 5, missing 15.
 | Root | 2 Audio (group) | Extract, Sounds, Sound FX, Record, line, Text to audio | have | Audio > Music, Sounds, Record, Yours. Order in our bar: eighth, should be second |
 | Audio > Extract | Pick a video | Adds only its sound | have | Audio > Yours > From a video |
 | Audio > Sounds > folder tab | Extracted, Device | Sounds taken from videos, or all music on the phone; search, play, drag along the dotted line, bookmark, plus | have | Audio > Yours, and 12 made songs in Music |
-| Audio > Sounds > bookmark tab | Kept sounds | List of bookmarked ones | missing | Build favourites for sounds |
+| Audio > Sounds > bookmark tab | Kept sounds | List of bookmarked ones | have | Favorites, in Music and in Sound FX |
 | Audio > Sound FX | Search; All, Swooshes, Pops, Bells, Booms, Game, Cartoon, Transitions, Nature, Scary, Tech | Tap plays, plus adds at the playhead | have | Audio > Sounds: Movement, Taps, Alerts, Real life, Impact, Build up, Nature, Fun |
 | Audio > Record | Big round button | Records from the playhead while the video plays muted | have | Audio > Record, with a count of three |
 | Audio > Record | Teleprompter | Typed words scroll over the picture while recording | missing | Build |
@@ -171,8 +171,8 @@ Have 36, badly placed 15, missing 33.
 |---|---|---|---|---|
 | Bar | 1 Split | Cuts at the playhead | have | Split |
 | Bar > Volume | 2 Slider | 0 to 1000, middle is 100 | missing | Ours stops at 200 %. Raise to 1000 with 100 in the middle |
-| Volume | Reduce noise (off) | Takes hum and hiss down | missing | Build for any clip; ours only while recording |
-| Volume | Loudness adjustment (off) | Brings the other clips to this clip's loudness | missing | Build |
+| Volume | Reduce noise (off) | Takes hum and hiss down | have | Reduce noise, with a strength |
+| Volume | Loudness adjustment (off) | Brings the other clips to this clip's loudness | have | Loudness: three levels, and all clips at once |
 | Bar > Animations | 3 Search, bookmark, tabs In, Out, Combo | See the lists | missing | In, Out, Loop. Add search, favourites and a Combo tab; button is called Animate |
 | Animations > kinds | All, Basic, Slide, Spin, Bounce, Shake (Combo: Basic, Motion) | Filters the wall | have | All, Soft, Slide, Grow and bounce, Turn, Open, Paper and ink, Light and glitch |
 | Animations | Duration | 0.1 s to the clip's length; In and Out start at 0.5 s, Combo at the whole clip | have | Length 0.1 to 5 s, start 0.5 |
@@ -241,9 +241,9 @@ Have 36, badly placed 15, missing 33.
 | Bar > Camera tracking | 23 Ring on the subject, Zoom 100 to 200 % (130), Track | Picture moves to hold the subject | badly placed | Follow > Keep in the middle: Closer 1 to 3, Calm |
 | Bar | 24 Extract audio, then Recover audio | Sound on its own track, and back | missing | Detach audio is there; build Recover (Undo is the only way back) |
 | Bar > Isolate voice | 25 Switch (off) | Music and noise behind a voice removed by a model | missing | Later; needs a model |
-| Bar | 26 Reduce noise | On or off | missing | Build (same as in Volume) |
-| Bar > Audio effects | 27 Tabs Voice filters, Voice characters; search; Original first; 46 sounds | One a clip | badly placed | Volume > Voice, 5 sounds. Own button, more sounds |
-| Bar | 28 Enhance voice | On or off | missing | Build |
+| Bar | 26 Reduce noise | On or off | have | Reduce noise, with a strength |
+| Bar > Audio effects | 27 Tabs Voice filters, Voice characters; search; Original first; 46 sounds | One a clip | have | Audio effects: 49 sounds in five kinds, search, None first |
+| Bar | 28 Enhance voice | On or off | have | Enhance voice, with a strength |
 | Bar | 29 Freeze | Still picture at the playhead | have | Freeze |
 | Bar | 30 Reverse |  | have | Reverse |
 | Bar > Mask | 31 See the masks list |  | have | Mask |
@@ -375,20 +375,20 @@ Have 2, badly placed 0, missing 8.
 
 Bar there: Record, line, Split, Volume, Duplicate, Delete, Replace, Beats, Speed, Fade, Isolate voice, Audio effects, Enhance voice, Reduce noise, Transcript.
 
-Have 2, badly placed 4, missing 5.
+Built on 28 December: all but Isolate voice, Transcript and Record in this bar (Record is in Audio). Delete stays third in our bar, as everywhere in it.
 
 | Where (tap path) | Option, order | What it sets | Epic Cut | Where it is now, or what to build |
 |---|---|---|---|---|
 | Bar | 1 Record |  | badly placed | Root > Audio > Record |
 | Bar | 2 Split, 4 Duplicate, 5 Delete |  | have | Same |
-| Bar > Volume | 3 0 to 1000 (100) |  | missing | Up to 200 % |
-| Bar | 6 Replace | Other sound, same place and length | missing | Build. Replace works on pictures and videos only |
-| Bar > Beats | 7 As for a video |  | badly placed | Volume > Find beats |
+| Bar > Volume | 3 0 to 1000 (100) |  | have | Same; half of the slider is 0 to 100. Loud peaks are held, not cut |
+| Bar | 6 Replace | Other sound, same place and length | have | Replace opens Audio; what is chosen there takes the place |
+| Bar > Beats | 7 As for a video |  | have | Beats, own button, also in Volume |
 | Bar > Speed | 8 Ruler 0.1x to 16x, pitch switch |  | have | Speed, also with curves |
-| Bar > Fade | 9 Fade in, Fade out | 0 to half the clip, at most 10 s, start 0 | badly placed | Inside Volume. Own button |
+| Bar > Fade | 9 Fade in, Fade out | 0 to half the clip, at most 10 s, start 0 | have | Fade, own button, also in Volume |
 | Bar > Isolate voice | 10 Switch |  | missing | Later |
-| Bar > Audio effects | 11 | As for a video | badly placed | Volume > Voice, 5 sounds |
-| Bar | 12 Enhance voice, 13 Reduce noise | On or off | missing | Build both |
+| Bar > Audio effects | 11 | As for a video | have | Audio effects, 49 sounds |
+| Bar | 12 Enhance voice, 13 Reduce noise | On or off | have | Both with a strength; also Loudness |
 | Bar | 14 Transcript |  | missing | Build |
 
 ## Effect layer
@@ -797,54 +797,54 @@ Emoji there are the phone's own. Ours: 336 emoji in 8 groups and 31 shapes (`STI
 
 ### Sound effects by kind (56)
 
-All made in code there, as ours are. Ours: `SOUNDS` (56). Missing: 21 of 56.
+All made in code there, as ours are. Ours: `SOUNDS` (82), in the kinds Whoosh, Pops, Bells, Booms, Risers, Game, Cartoon, Scary, Tech, Party, Real life and Nature. Missing: none.
 
 | Name | In plain words | Ours |
 |---|---|---|
 | Swooshes: Whoosh, Whip, Swish, Riser, Fall, Wind | air moving past; rising; dropping | whoosh, fastwhoosh, swipe, riser, downer, wind |
-| Swooshes: Swoosh down | air falling in pitch | MISSING |
+| Swooshes: Swoosh down | air falling in pitch | swooshdown |
 | Pops: Pop, Bubble, Click, Tick tock, Snap, Typewriter | small taps | pop, bubbles, click, clock, snap, typewriter |
-| Pops: Water drop | one drip | MISSING |
+| Pops: Water drop | one drip | drop |
 | Bells: Ding, Notify, Sparkle, Success | short bells | ding, notify, sparkle, success |
-| Bells: Chime | three rising bells | MISSING |
-| Bells: Beep | plain tone, for covering words | MISSING |
-| Bells: Doorbell | two notes | MISSING |
+| Bells: Chime | three rising bells | chime |
+| Bells: Beep | plain tone, for covering words | beep |
+| Bells: Doorbell | two notes | doorbell |
 | Booms: Boom, Heartbeat, Shutter, Drum roll, Thud, Impact | low hits | boom, heartbeat, camera, drumroll, slam, braam |
 | Game: Laser, Coin, Error, Glitch, Power up | old games | laser, coin, wrong, glitch, powerup |
-| Game: Jump | short rising tone | MISSING |
+| Game: Jump | short rising tone | jump |
 | Cartoon: Boing, Slide whistle | spring; whistle up and down | boing, slip |
-| Cartoon: Zap | electric crack | MISSING |
-| Cartoon: Honk | two-tone horn | MISSING |
-| Cartoon: Bonk | wooden knock on the head | MISSING |
-| Cartoon: Squeak | rubber toy | MISSING |
-| Cartoon: Cork pop | bottle opened | MISSING |
-| Transitions: Tape stop | music slowing to a halt | MISSING |
-| Transitions: Rewind | tape running back | MISSING |
-| Transitions: Camera flash | whine, then flash | MISSING |
-| Transitions: Reverse swoosh | air sucked back in | MISSING (revcymbal is near) |
+| Cartoon: Zap | electric crack | zap |
+| Cartoon: Honk | two-tone horn | honk |
+| Cartoon: Bonk | wooden knock on the head | bonk |
+| Cartoon: Squeak | rubber toy | squeak |
+| Cartoon: Cork pop | bottle opened | cork |
+| Transitions: Tape stop | music slowing to a halt | tapestop |
+| Transitions: Rewind | tape running back | rewind |
+| Transitions: Camera flash | whine, then flash | flash |
+| Transitions: Reverse swoosh | air sucked back in | revswoosh |
 | Nature: Rain, Birds, Crickets, Thunder | outdoors | rain, birds, crickets, thunder |
 | Scary: Drone | low humming dread | tension |
-| Scary: Stinger | sudden clashing chord | MISSING |
-| Scary: Creak | old door | MISSING |
-| Scary: Ghost | wavering howl | MISSING |
+| Scary: Stinger | sudden clashing chord | stinger |
+| Scary: Creak | old door | creak |
+| Scary: Ghost | wavering howl | ghost |
 | Tech: Keyboard | typing | typing |
-| Tech: Phone buzz | vibration, twice | MISSING |
-| Tech: Scan | two rising beeps | MISSING |
-| Tech: Shutdown | four falling notes | MISSING |
+| Tech: Phone buzz | vibration, twice | buzz |
+| Tech: Scan | two rising beeps | scan |
+| Tech: Shutdown | four falling notes | shutdown |
 
 ### Voice effects, Audio effects (46)
 
-Names from their package list; what each does is read from its name. Which of the two tabs each stands in was not looked up. Ours: Volume > Voice: deep, high, echo, robot, radio. Missing: 41 of 46.
+Names from their package list; what each does is read from its name. Which of the two tabs each stands in was not looked up. Ours: `VOICES` in core/voices.ts (49, with Giant, Android and Bathroom besides), each with a strength, 17 with a second slider. How each is made: engine/voices.ts. Missing: none.
 
 | Name | In plain words | Ours |
 |---|---|---|
 | Deep, Chipmunk, Echo, Robot, Radio | lower; much higher; repeats; metal; thin band | deep, high, echo, robot, radio |
-| Kid, Monster, Alien, Ghost, Whisper, Sweet | characters | MISSING |
-| Telephone, Megaphone, Walkie-talkie, Broadcast, Lofi, Vinyl, Gramophone | old or small speakers | MISSING |
-| Room, Hall, Cathedral, Stadium, Concert, Cave, Tunnel, Plate, Mic echo, Air, Dream | rooms and echoes | MISSING |
-| Muffled, Underwater, Warm, Bright, Crisp, Bass, Sub boost, Treble | dark or bright tone | MISSING |
-| Chorus, Flanger, Phaser, Tremolo, Vibrato, Orbit | moving sounds; Orbit goes round the head | MISSING |
-| Distorted, Arcade, Pitch | broken; game machine; free pitch | MISSING |
+| Kid, Monster, Alien, Ghost, Whisper, Sweet | characters | the same names |
+| Telephone, Megaphone, Walkie-talkie, Broadcast, Lofi, Vinyl, Gramophone | old or small speakers | the same names |
+| Room, Hall, Cathedral, Stadium, Concert, Cave, Tunnel, Plate, Mic echo, Air, Dream | rooms and echoes | the same names |
+| Muffled, Underwater, Warm, Bright, Crisp, Bass, Sub boost, Treble | dark or bright tone | the same names |
+| Chorus, Flanger, Phaser, Tremolo, Vibrato, Orbit | moving sounds; Orbit goes round the head | the same names |
+| Distorted, Arcade, Pitch | broken; game machine; free pitch | the same names |
 
 ### Body effects (10 and None)
 

@@ -6,6 +6,7 @@ import { type Clip, type Project, clipEnd, projectDuration } from '../core/model
 import { Peaks } from './analyze.ts';
 import { type Device, LIMITS, guess } from './device.ts';
 import { type OpenSound, askPage, openSound, tune } from './media.ts';
+import { CEILING } from './loud.ts';
 import { Mixer, RATE, audible } from './mixer.ts';
 import type { FromWorker, ToWorker } from './protocol.ts';
 
@@ -85,7 +86,7 @@ const play = async (t: number, id: number) => {
 };
 
 /** What of a project can be heard. Edits that leave this alone need no new mix. */
-const heard = (p: Project) => JSON.stringify(audible(p).map((c: Clip) => [c.id, c.assetId, c.start, c.dur, c.in, c.span, c.speed, c.curve, c.reverse, c.keepPitch, c.volume, c.fadeIn, c.fadeOut, c.voice, c.kf.volume]));
+const heard = (p: Project) => JSON.stringify(audible(p).map((c: Clip) => [c.id, c.assetId, c.start, c.dur, c.in, c.span, c.speed, c.curve, c.reverse, c.keepPitch, c.volume, c.fadeIn, c.fadeOut, c.voice, c.kf.volume, c.voiceAmount, c.voiceMore, c.clean, c.enhance, c.even]));
 let sounds = '';
 const changed = () => {
   const was = sounds; sounds = project ? heard(project) : '';
@@ -123,6 +124,11 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
       if (performance.now() - last > 400) { last = performance.now(); post({ type: 'progress', id, value: Uint8Array.from(pk.peaks) }); while (playing) await sleep(120); }
     }
     return { peaks: Uint8Array.from(pk.peaks), ...pk.beats() };
+  },
+  /** How loud a clip is with all its effects, and the gain that brings it to `to`. */
+  loudness: async (id, cid: string, to: number) => {
+    const p = project, c = p?.tracks.flatMap((t) => t.clips).find((x) => x.id === cid), f = c && files.get(c.assetId!); if (!p || !c || !f) return null;
+    await open(f); let last = 0; return new Mixer((a) => files.get(a)?.sound?.reader ?? null).loudness(p, c, to, CEILING, (k) => { const t = performance.now(); if (t - last > 200) { last = t; post({ type: 'progress', id, value: k }); } return !gone.has(f); });
   },
   /** A stretch of one file's sound as one channel, for the speech worker. Comes with a little extra at both ends, so its resampler has something to lean on. */
   piece: async (_id, aid: string, from: number, to: number) => {

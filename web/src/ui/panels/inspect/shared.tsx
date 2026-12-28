@@ -34,8 +34,9 @@ const Diamond = ({ c, prop, label }: { c: Clip; prop: KfProp; label: string }) =
 };
 
 /** A slider whose value can change over time. It shows the value at the playhead. Values nearer to 0 than `still` are 0. */
-export const KeySlider = ({ c, prop, label, still = 0, ...o }: { c: Clip; prop: KfProp; label: string; still?: number; min: number; max: number; step?: number; reset: number; fmt?: (v: number) => string; parse?: (s: string) => number }) => {
+export const KeySlider = ({ c, prop, label, still = 0, bend, ...o }: { c: Clip; prop: KfProp; label: string; still?: number; /** From value to place on the slider and back, where even steps would not do. */ bend?: [(v: number) => number, (x: number) => number]; min: number; max: number; step?: number; reset: number; fmt?: (v: number) => string; parse?: (s: string) => number }) => {
   const l = useLocal(c);
+  if (bend) { const [to, from] = bend, { fmt = (v) => String(Math.round(v * 100)), parse = (s) => parseFloat(s) / 100 } = o; return <Slider label={label} value={to(keyed(c, prop, l))} min={to(o.min)} max={to(o.max)} step={0.002} reset={to(o.reset)} fmt={(x) => fmt(from(x))} parse={(s) => to(Math.min(o.max, Math.max(o.min, parse(s))))} extra={<Diamond c={c} prop={prop} label={label} />} onChange={(x) => change((q) => ops.setProp(q, prop, from(x), localOf(q)), prop, (q) => hasProp(q, prop))} />; }
   return <Slider label={label} value={keyed(c, prop, l)} {...o} extra={<Diamond c={c} prop={prop} label={label} />} onChange={(v) => change((q) => ops.setProp(q, prop, Math.abs(v) < still ? 0 : v, localOf(q)), prop, (q) => hasProp(q, prop))} />;
 };
 
