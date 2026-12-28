@@ -1,6 +1,6 @@
 # Score sheet
 
-The rule for every feature: tested on one of the owner's own videos, **90% is the minimum, 95% the target**. Below 90 it goes back into work and stays marked here. A measure is written down before tuning and is never softened. Weakest first. State of 27 December 2026.
+The rule for every feature: tested on one of the owner's own videos, **90% is the minimum, 95% the target**. Below 90 it goes back into work and stays marked here. A measure is written down before tuning and is never softened. Weakest first. State of 28 December 2026.
 
 "His clip" is the 32 s hiking clip, "reel 1" the 22.5 s one, "reel 2" the 39 s one full of words. All three stay outside this repository. **Nothing here has been measured on a real phone.** Everything ran on the build computer in Chrome, partly dressed as an iPhone.
 
@@ -30,6 +30,9 @@ The rule for every feature: tested on one of the owner's own videos, **90% is th
 
 | Feature | Score | Measured on | Try this |
 | --- | --- | --- | --- |
+| Several 3D texts with people in front (28 December) | **100**: a further text changes nothing but its own place in all ways tried, preview and file (0 before) | a drawn figure with its true outline, 12 mixes of texts by three overlays | Two 3D texts, People walk in front on one of them |
+| Layer order (28 December) | **100**: by button, by grip and on the timeline, the same in the file | the same figure, as an iPhone, a weak phone and a computer | Choose a text, Layer, Down |
+| X, Y, Z for 3D text (28 December) | **100**: every direction goes where its name says, on a surface and without | a made-up film whose camera is known, as an iPhone and a computer | 3D text, Move and Tilt |
 | New phone design: home, projects, editor (25 December) | **15 of 15** simulated sizes from 320 by 568 to 600 by 960 and sideways: nothing sticks out, nothing overlaps, every tool can be reached | the app dressed as an iPhone and as a weak Android phone; **no real phone** | Home, then Projects, then a clip with three layers: tap Layers |
 | 37 more filters (25 December) | **100**: 37 of 37 are drawn, change the picture and keep its shape | public test pictures, as a strong device and an iPhone | Filters, choose on your own clip |
 | 22 more effects (25 December) | **100**: 22 of 22 sit right in the app (Crayon line 94% of the points, all others 99.9 to 100) and are clearly different from their closest relative. The four that were held back are in: two were judged wrongly because one bright glint decided, Crayon line got a darker ground, Drawn cat filled ears and cheeks | drawn figure, public portraits, as a strong device and an iPhone | Effects, Body: Outline, Graffiti, Masks |

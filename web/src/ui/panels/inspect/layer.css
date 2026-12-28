@@ -1,0 +1,8 @@
+.ly { display: grid; gap: 12px; }
+.ly-go { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } .ly-go button { display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 54px; border-radius: 10px; background: var(--raised); font-size: var(--f2); } .ly-go button:hover { background: var(--hover); } .ly-go button:disabled { opacity: .35; }
+.ly-list { display: grid; }
+.ly-row { display: flex; align-items: center; height: 52px; border-radius: 10px; transition: transform .16s; } .ly-row.on { background: var(--raised); box-shadow: inset 0 0 0 1.5px var(--hot, #266ff0); } .ly-row.held { position: relative; z-index: 2; background: var(--hover); box-shadow: 0 6px 18px #000a; transition: none; } .ly-row.base { opacity: .6; }
+.ly-name { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; gap: 11px; padding: 0 8px; text-align: start; } .ly-name > span:last-child { min-width: 0; } .ly-name b { display: block; font-weight: 560; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ly-name small { display: block; color: var(--faint); font-size: var(--f2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ly-pic { flex: none; width: 38px; height: 38px; border-radius: 8px; overflow: hidden; display: grid; place-items: center; background: var(--fill); color: var(--dim); } .ly-pic img { width: 100%; height: 100%; object-fit: cover; }
+.ly-grip { flex: none; width: 48px; height: 100%; display: grid; place-items: center; color: var(--faint); touch-action: none; cursor: grab; }
+.ly-name b::first-letter { text-transform: uppercase; }
