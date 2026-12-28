@@ -1,0 +1,25 @@
+108.1 go 4427 ms slow "http://127.0.0.1:5290/__blank"
+118.8 eval 2543 ms slow "((x) => T.imp(...x))(...[[\"space-walk.mp4\"]])"
+127.4 eval 1531 ms slow "(() => !!epic.get().project.tracks.find((k) => k.kind === 'main').clips[0].scene)(...[])"
+129.8 eval 2333 ms slow "(() => !!epic.get().project.tracks.find((k) => k.kind === 'main').clips[0].scene)(...[])"
+132.5 eval 6693 ms slow "(() => !!epic.get().project.tracks.find((k) => k.kind === 'main').clips[0].scene)(...[])"
+146.6 eval 2658 ms slow "(() => T.flush())(...[])"
+149.9 eval 3138 ms slow "(() => epic.get().project)(...[])"
+156.8 eval 1525 ms slow "(() => T.flush())(...[])"
+159.2 eval 178 ms FAILED TypeError: Importing a module script failed. "(async (x) => { const { baseSize } = await import('/src/ui/stage/shape.ts'), p = epic.get().project, c = p.tracks.flatMap((k) => k.clips).find((q) =>
+162.5 eval 3065 ms slow "(() => T.flush())(...[])"
+168.4 eval 29 ms FAILED TypeError: Importing a module script failed. "(async (x) => { const { baseSize } = await import('/src/ui/stage/shape.ts'), p = epic.get().project, c = p.tracks.flatMap((k) => k.clips).find((q) =>
+168.7 eval 1754 ms slow "(async (id, s, w, h) => { const p = epic.get().project; await T.pixels(s, w, h); /* texts are painted again for this size */ const a = await T.pixels
+170.6 eval 2718 ms slow "(async (id, s, w, h) => { const p = epic.get().project; await T.pixels(s, w, h); /* texts are painted again for this size */ const a = await T.pixels
+173.3 eval 1925 ms slow "(async (id, s, w, h) => { const p = epic.get().project; await T.pixels(s, w, h); /* texts are painted again for this size */ const a = await T.pixels
+195.2 picture 14292 ms slow "/Users/runner/work/Epic.cut/Epic.cut/out/edit-01-imported.png"
+265.9 eval 9797 ms slow "(() => epic.player.playing)(...[])"
+287.2 eval 4505 ms slow "((n) => { const b = [...document.querySelectorAll('.dock-row button')].find((x) => x.innerText.trim() === n); if (!b) throw new Error(`no tool ${n}`)
+295.8 picture 6967 ms slow "/Users/runner/work/Epic.cut/Epic.cut/out/edit-02-overlay.png"
+314.7 eval 9999 ms slow "(async (at) => { const d = await T.pixels(at ?? epic.player.time, 54, 96); let n = 0, s = 0; for (let i = 0; i < d.length; i += 4) { const v = d[i] +
+329.3 eval 5837 ms slow "(() => !!document.querySelector('.tk-job,.wk,.wk-chip') || /first, once for this clip/.test(document.body.innerText))(...[])"
+341.7 picture 6518 ms slow "/Users/runner/work/Epic.cut/Epic.cut/out/edit-03-text.png"
+352.2 picture 2059 ms slow "/Users/runner/work/Epic.cut/Epic.cut/out/edit-04-words.png"
+405.3 picture 3830 ms slow "/Users/runner/work/Epic.cut/Epic.cut/out/edit-08-finished.png"
+412.1 eval 13935 ms slow "(async (p, opt, disk) => {\n    const E = window.epic, job = E.player.export(p ?? E.get().project, opt, disk, (v) => { globalThis.__prog = v; });\n  
+431.2 picture 5815 ms slow "/Users/runner/work/Epic.cut/Epic.cut/out/edit-10-home.png"

@@ -1,0 +1,233 @@
+[
+ {
+  "id": "33-space/surface",
+  "device": "iphone-5-17-pro-max-o",
+  "checks": [
+   {
+    "name": "ground: the text stays put, at least 95%",
+    "ok": true,
+    "detail": 100
+   },
+   {
+    "name": "ground: within 5 degrees",
+    "ok": true,
+    "detail": 1.1812633165474506
+   },
+   {
+    "name": "ground: one sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "ground: the text lies over the surface",
+    "ok": true,
+    "detail": [
+     1,
+     2
+    ]
+   },
+   {
+    "name": "wall: the text stays put, at least 95%",
+    "ok": true,
+    "detail": 100
+   },
+   {
+    "name": "wall: within 5 degrees",
+    "ok": true,
+    "detail": 1.8191869666380347
+   },
+   {
+    "name": "wall: one sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "wall: the text lies over the surface",
+    "ok": true,
+    "detail": [
+     2,
+     4
+    ]
+   },
+   {
+    "name": "the engine draws it there",
+    "ok": true,
+    "detail": [
+     0.7248956290146921,
+     0.5270263367350067,
+     1.2450206309109613
+    ]
+   },
+   {
+    "name": "a tap on the text chooses it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a finger moves the text on the surface",
+    "ok": true,
+    "detail": [
+     [
+      0.6121723870043478,
+      0.3566952303456037,
+      5.362001390451763
+     ],
+     [
+      0.5105463118363819,
+      0.3267753701491214,
+      5.331040780521402
+     ]
+    ]
+   },
+   {
+    "name": "the surface stays",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "chosen in the row",
+    "ok": true,
+    "detail": [
+     "cmy7mee85a2kfg",
+     "cmy7mee85a2kfg"
+    ]
+   },
+   {
+    "name": "a finger moves the surface, and the text goes along",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "one undo takes that back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Tilt Z turns both",
+    "ok": true,
+    "detail": [
+     25,
+     25
+    ]
+   },
+   {
+    "name": "Tilt Y turns both",
+    "ok": true,
+    "detail": [
+     20,
+     20
+    ]
+   },
+   {
+    "name": "Tilt X turns both",
+    "ok": true,
+    "detail": [
+     -15,
+     -15
+    ]
+   },
+   {
+    "name": "width and height",
+    "ok": true,
+    "detail": [
+     0.6,
+     0.4
+    ]
+   },
+   {
+    "name": "hidden, only the text is seen",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a second text on the same surface, not over the first",
+    "ok": true,
+    "detail": [
+     0,
+     0.03612614816019322
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ground: surface and text within 6 of 720, degrees off": [
+    100,
+    100,
+    1.2
+   ],
+   "wall: surface and text within 6 of 720, degrees off": [
+    100,
+    100,
+    1.8
+   ],
+   "drawn against worked out": [
+    0.7,
+    0.5,
+    1.2
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 76.663
+ },
+ {
+  "id": "98-edit/reel",
+  "device": "iphone-5-17-pro-max-o",
+  "checks": [
+   {
+    "name": "every step of the edit works",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "what the film holds": {
+    "clips": 12,
+    "tracks": 6,
+    "seconds": 25.81437500000003
+   },
+   "file": {
+    "streams": [
+     {
+      "codec_name": "h264",
+      "codec_type": "video",
+      "width": 360,
+      "height": 640,
+      "avg_frame_rate": "24/1",
+      "start_time": "0.000000",
+      "duration": "25.833333",
+      "nb_read_frames": "620"
+     },
+     {
+      "codec_name": "aac",
+      "codec_type": "audio",
+      "sample_rate": "48000",
+      "channels": 2,
+      "avg_frame_rate": "0/0",
+      "start_time": "0.000000",
+      "duration": "25.840000",
+      "nb_read_frames": "1211"
+     }
+    ],
+    "format": {
+     "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+     "duration": "25.840000",
+     "size": "1800007"
+    }
+   },
+   "steps that work": "50 of 50",
+   "slow here": [
+    "animate 16 s",
+    "body effect 20 s",
+    "the finished file 17 s"
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 255.553
+ }
+]
