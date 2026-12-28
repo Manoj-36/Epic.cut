@@ -1,0 +1,53 @@
+[
+ {
+  "id": "39-layers/repeat",
+  "device": "android-3-cheap-w",
+  "checks": [
+   {
+    "name": "a further text brings nothing but itself: 24 ways",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "and it is seen",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the person stays in front of the text",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 140.177
+ },
+ {
+  "id": "97-decoder/again",
+  "device": "android-3-cheap-w",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "no answer from the phone in 170 s: script",
+  "console": [],
+  "seconds": 198.819
+ },
+ {
+  "id": "97-decoder/renewed",
+  "device": "android-3-cheap-w",
+  "checks": [],
+  "measures": {
+   "renewed": "{\"rounds\":54,\"came\":347,\"errs\":0,\"end\":true}"
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 47.187
+ }
+]

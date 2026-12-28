@@ -1,0 +1,1429 @@
+INFO         | Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+INFO         | Graphics backend: gfxstream
+INFO         | Found systemPath /usr/local/lib/android/sdk/system-images/android-35/google_apis/x86_64/
+INFO         | Saving last run QEMU version for the AVD to 2
+##############################################################################
+##                        WARNING - ACTION REQUIRED                         ##
+##  Consider using the '-metrics-collection' flag to help improve the       ##
+##  emulator by sending anonymized usage data. Or use the '-no-metrics'     ##
+##  flag to bypass this warning and turn off the metrics collection.        ##
+##  In a future release this warning will turn into a one-time blocking     ##
+##  prompt to ask for explicit user input regarding metrics collection.     ##
+##                                                                          ##
+##  Please see '-help-metrics-collection' for more details. You can use     ##
+##  '-metrics-to-file' or '-metrics-to-console' flags to see what type of   ##
+##  data is being collected by emulator as part of usage statistics.        ##
+##############################################################################
+INFO         | Guest GLES Driver: Auto (ext controls)
+INFO         | emuglConfig_init: vulkan_mode_selected:swiftshader gles_mode_selected:swiftshader
+INFO         | Checking system compatibility:
+INFO         |   Checking: hasSufficientDiskSpace
+INFO         |      Ok: Disk space requirements to run avd: `p` are met
+INFO         |   Checking: hasSufficientHwGpu
+INFO         |      Ok: Hardware GPU compatibility checks are not required
+INFO         |   Checking: hasSufficientSystem
+INFO         |      Ok: System requirements to run avd: `p` are met
+WARNING      | Feature QuickbootFileBacked is disabled due to stability issues, if you really want that, the environment variable ANDROID_EMU_FORCE_QUICKBOOT_FILE_BACKED need to set to 1
+WARNING      | Failed to open /home/runner/.android/adbkey
+WARNING      | adbkey generation failed
+INFO         | Storing crashdata in: /tmp/android-runner/emu-crash-37.3.10.db, detection is enabled for process: 3803
+INFO         | Initializing gfxstream backend
+INFO         | startOpenglesRendererImpl: gpu info
+INFO         | 
+INFO         | initIcdPaths: ICD set to 'swiftshader', using Swiftshader ICD
+INFO         | Setting ICD filenames for the loader = /usr/local/lib/android/sdk/emulator/lib64/vulkan/vk_swiftshader_icd.json
+INFO         | SharedLibrary::open for [/usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/lib64/vulkan/libvulkan.so]
+INFO         | SharedLibrary::open for [/usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/lib64/vulkan/libvulkan.so.1]
+INFO         | SharedLibrary::open for [/usr/local/lib/android/sdk/emulator/lib64/vulkan/libvulkan.so]
+INFO         | Added library: /usr/local/lib/android/sdk/emulator/lib64/vulkan/libvulkan.so
+INFO         | Selecting Vulkan device: SwiftShader Device (Subzero), Version: 1.3.0
+INFO         | Using Vulkan externalMemoryMode: OpaqueFd for VkEmulation
+INFO         | Format VK_FORMAT_G10X6_B10X6R10X6_2PLANE_422_UNORM_3PACK16 does not support YCbCr sampler conversion
+INFO         | SharedLibrary::open for [libX11]
+WARNING      | Could not open libX11.so, try libX11.so.6
+INFO         | SharedLibrary::open for [libX11.so.6]
+INFO         | SharedLibrary::open for [libX11-xcb]
+WARNING      | Could not open libX11-xcb.so, try libX11-xcb.so.1
+INFO         | SharedLibrary::open for [libX11-xcb.so.1]
+INFO         | queryConfigs: Host EGL config 0x10 was not added
+INFO         | queryConfigs: Host EGL config 0x11 was not added
+INFO         | queryConfigs: Host EGL config 0x12 was not added
+INFO         | queryConfigs: Host EGL config 0x13 was not added
+INFO         | queryConfigs: Host EGL config 0x14 was not added
+INFO         | queryConfigs: Host EGL config 0x15 was not added
+INFO         | queryConfigs: Host EGL config 0x17 was not added
+INFO         | queryConfigs: Host EGL config 0x18 was not added
+INFO         | queryConfigs: Host EGL config 0x19 was not added
+INFO         | queryConfigs: Host EGL config 0x1a was not added
+INFO         | queryConfigs: Host EGL config 0x1b was not added
+INFO         | queryConfigs: Host EGL config 0x1c was not added
+INFO         | queryConfigs: Host EGL config 0x1d was not added
+INFO         | queryConfigs: Host EGL config 0x1e was not added
+INFO         | queryConfigs: Host EGL config 0x1f was not added
+INFO         | queryConfigs: Host EGL config 0x21 was not added
+INFO         | queryConfigs: Host EGL config 0x22 was not added
+INFO         | queryConfigs: Host EGL config 0x23 was not added
+INFO         | queryConfigs: Host EGL config 0x24 was not added
+INFO         | queryConfigs: Host EGL config 0x25 was not added
+INFO         | queryConfigs: Host EGL config 0x26 was not added
+INFO         | queryConfigs: Host EGL config 0x27 was not added
+INFO         | queryConfigs: Host EGL config 0x28 was not added
+INFO         | queryConfigs: Host EGL config 0x29 was not added
+INFO         | queryConfigs: Host EGL config 0x2a was not added
+INFO         | queryConfigs: Host EGL config 0x2b was not added
+INFO         | queryConfigs: Host EGL config 0x2c was not added
+INFO         | queryConfigs: Host EGL config 0x2d was not added
+INFO         | queryConfigs: Host EGL config 0x2e was not added
+INFO         | queryConfigs: Host EGL config 0x2f was not added
+INFO         | queryConfigs: Host EGL config 0x30 was not added
+INFO         | queryConfigs: Host EGL config 0x31 was not added
+INFO         | queryConfigs: Host EGL config 0x32 was not added
+INFO         | queryConfigs: Host EGL config 0x33 was not added
+INFO         | queryConfigs: Host EGL config 0x35 was not added
+INFO         | queryConfigs: Host EGL config 0x36 was not added
+INFO         | queryConfigs: Host EGL config 0x37 was not added
+INFO         | queryConfigs: Host EGL config 0x38 was not added
+INFO         | queryConfigs: Host EGL config 0x39 was not added
+INFO         | queryConfigs: Host EGL config 0x3a was not added
+INFO         | queryConfigs: Host EGL config 0x3b was not added
+INFO         | queryConfigs: Host EGL config 0x3c was not added
+INFO         | queryConfigs: Host EGL config 0x3d was not added
+INFO         | queryConfigs: Host EGL config 0x3f was not added
+INFO         | queryConfigs: Host EGL config 0x40 was not added
+INFO         | queryConfigs: Host EGL config 0x41 was not added
+INFO         | queryConfigs: Host EGL config 0x42 was not added
+INFO         | queryConfigs: Host EGL config 0x43 was not added
+INFO         | queryConfigs: Host EGL config 0x44 was not added
+INFO         | queryConfigs: Host EGL config 0x45 was not added
+INFO         | queryConfigs: Host EGL config 0x46 was not added
+INFO         | queryConfigs: Host EGL config 0x47 was not added
+INFO         | queryConfigs: Host EGL config 0x48 was not added
+INFO         | queryConfigs: Host EGL config 0x49 was not added
+INFO         | queryConfigs: Host EGL config 0x4a was not added
+INFO         | queryConfigs: Host EGL config 0x4b was not added
+INFO         | queryConfigs: Host EGL config 0x1 was not added
+INFO         | queryConfigs: Host EGL config 0x2 was not added
+INFO         | queryConfigs: Host EGL config 0x3 was not added
+INFO         | queryConfigs: Host EGL config 0x5 was not added
+INFO         | queryConfigs: Host EGL config 0x6 was not added
+INFO         | queryConfigs: Host EGL config 0x7 was not added
+INFO         | queryConfigs: Host EGL config 0x8 was not added
+INFO         | queryConfigs: Host EGL config 0xa was not added
+INFO         | queryConfigs: Host EGL config 0xb was not added
+INFO         | queryConfigs: Host EGL config 0xc was not added
+INFO         | queryConfigs: Host EGL config 0xd was not added
+INFO         | queryConfigs: Host EGL config 0xe was not added
+INFO         | queryConfigs: Host EGL config 0xf was not added
+INFO         | Initializing VkEmulation features:
+INFO         |     glInteropSupported: false
+INFO         |     useDeferredCommands: true
+INFO         |     createResourceWithRequirements: true
+INFO         |     useVulkanComposition: false
+INFO         |     useVulkanNativeSwapchain: false
+INFO         |     enable guestRenderDoc: false
+INFO         |     enable Ycbcr emulation: false
+INFO         |     guestVulkanOnly: false
+INFO         |     useDedicatedAllocations: false
+INFO         |     guestVulkanMaxApiVersion: 1.3.0
+INFO         |     enableProtectedMemoryEmulation: false
+INFO         |     VulkanDisableShaderFloatControls2: disabled ((vk_util::extensionSupported(mDeviceInfo.extensions, VK_KHR_SHADER_FLOAT_CONTROLS_2_EXTENSION_NAME) || mDeviceInfo.physdevProps.apiVersion >= VK_API_VERSION_1_4) && mDeviceInfo.physdevProps.vendorID == 0x1010)
+INFO         | Graphics Adapter Vendor Google (Google Inc.)
+INFO         | Graphics Adapter Android Emulator OpenGL ES Translator (Google SwiftShader)
+INFO         | Graphics API Version OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)
+INFO         | Graphics API Extensions GL_OES_EGL_sync GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_depth24 GL_OES_depth32 GL_OES_element_index_uint GL_OES_texture_float GL_OES_texture_float_linear GL_OES_compressed_paletted_texture GL_OES_compressed_ETC1_RGB8_texture GL_OES_depth_texture GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_packed_depth_stencil GL_OES_vertex_half_float GL_OES_standard_derivatives GL_OES_texture_npot GL_OES_rgb8_rgba8 GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_texture_format_BGRA8888 GL_APPLE_texture_format_BGRA8888 
+INFO         | Graphics Device Extensions N/A
+INFO         | Disabling sparse binding feature support
+INFO         | Sending adb public key [QAAAAAdGbi1JuL+mRVTro0WUekU/8OlI/pJuCQujR8UbJMWcqE1ddC81acjl3PkqdDAFV/714W8Nayjj8SfRpTw1axIBUkYtnhmjQth8FBlE3ravEBax5F1yS4QPg/4+aJKeP8kpSRcyG7whM48Yzd2AahxhpHg9UqJsgwqZgwD7CftRKg8QfDGpBlcGhFEdV+dVwkJ3efqrGu1Ggzy7EnxofiqiGRteVn3N5dYa9uhe4I1b+fQEYsOqSEYYLPxjaHd+lwDP3YJxirMP2KVvqxyQZWX7/mgijvCI73ognePQxq5KM6OlkmiNfv1qF95V9afVC0WzKzY69lB684Y7zhJxhtVf6vPa6tncQu0HAQTHtEEoylAkMEeiLph6xN9p27FmdrMKu5Eo+KmOOwm4ofcOmkvnWiU2BaNrr6yvkpBMgtIqrvhh1p/al3KM1VkrgIFrKEy5b9+Ea1FyTkCE8NjJd+9gj+/VT1UFavw7cPtHF290K1xiDOrBDmEMm16W+18giLwFUSpTMCnUf4kndpgsKmKPdIc1gAabuHe7b9+GHypvTRPouJSJxr06cRLc6lowq5Z1LzorkDh/8QeHi3kqCkhpGcKmG59RrFUupFA/1vWaQW8baRDK91KOURUgWjFltWZNQXQbDSLa9iLWvESED7kv6blczc7Rd31XMoJA3Tjqc/bNkgEAAQA= runner@unknown]
+INFO         | Userspace boot properties:
+INFO         |   androidboot.boot_devices=pci0000:00/0000:00:03.0 pci0000:00/0000:00:06.0
+INFO         |   androidboot.dalvik.vm.heapsize=576m
+INFO         |   androidboot.debug.hwui.renderer=skiagl
+INFO         |   androidboot.debug.sf.nobootanimation=1
+INFO         |   androidboot.hardware=ranchu
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAAdGbi1JuL+mRVTro0WUekU/8OlI/pJuCQujR8UbJMWcqE1ddC81acjl3PkqdDAFV/714W8Nayjj8SfRpTw1axIBUkYtnhmjQth8FBlE3ravEBax5F1yS4QPg/4+aJKeP8kpSRcyG7whM48Yzd2AahxhpHg9UqJsgwqZgwD7CftRKg8QfDGpBlcGhFEdV+dVwkJ3efqrGu1Ggzy7EnxofiqiGRteVn3N5dYa9uhe4I1b+fQEYsOqSEYYLPxjaHd+lwDP3YJxirMP2KVvqxyQZWX7/mgijvCI73ognePQxq5KM6OlkmiNfv1qF95V9afVC0WzKzY69lB684Y7zhJxhtVf6vPa6tncQu0HAQTHtEEoylAkMEeiLph6xN9p27FmdrMKu5Eo+KmOOwm4ofcOmkvnWiU2BaNrr6yvkpBMgtIqrvhh1p/al3KM1VkrgIFrKEy5b9+Ea1FyTkCE8NjJd+9gj+/VT1UFavw7cPtHF290K1xiDOrBDmEMm16W+18giLwFUSpTMCnUf4kndpgsKmKPdIc1gAabuHe7b9+GHypvTRPouJSJxr06cRLc6lowq5Z1LzorkDh/8QeHi3kqCkhpGcKmG59RrFUupFA/1vWaQW8baRDK91KOURUgWjFltWZNQXQbDSLa9iLWvESED7kv6blczc7Rd31XMoJA3Tjqc/bNkgEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=p
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=720x1612
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=b3271ba499104f4631ae3723913d5c12574e01715fce5b82d60beed097ead264
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6720
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f359c401000 as it is in the protected range from 0x7f34dc400000 to 0x7f359c600000
+INFO         | Monitoring duration of emulator setup.
+WARNING      | The emulator now requires a signed jwt token for gRPC access! Use the -grpc flag if you really want an open unprotected grpc port
+INFO         | Using security allow list from: /usr/local/lib/android/sdk/emulator/lib/emulator_access.json
+INFO         | The active JSON Web Key Sets can be found here: /run/user/1001/avd/running/3803/jwks/821535aa-ae3b-4bae-a31f-a743e42bba9f/active.jwk
+INFO         | Scanning /run/user/1001/avd/running/3803/jwks/821535aa-ae3b-4bae-a31f-a743e42bba9f for jwk keys.
+INFO         | Started GRPC server at 127.0.0.1:8554, security: Local, auth: +token
+INFO         | Advertising in: /run/user/1001/avd/running/pid_3803.ini
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 720x1612, dpi: 300x300 
+INFO         | setDisplayActiveConfig: id:0, 720x1612
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 28446 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell am broadcast -a com.android.emulator.multidisplay.START -n com.android.emulator.multidisplay/.MultiDisplayServiceReceiver --user 0 ' failed: 'adb: device 'emulator-5554' not found'
+INFO         | Created VkInstance:0x55c126999800 for application:'Chromium' engine:''.
+../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+INFO         | Destroyed VkInstance:0x55c126999800 for application:'Chromium' engine:''.
+dlopen "libcuda.so" failed!
+dlopen "libcuda.so" failed!
+dlopen "libcuda.so" failed!
+Failed to call cuInit, cannot use nvidia cuvid decoder for h264 stream
+[h264 @ 0x55c13f7b5680] no frame!
+[h264 @ 0x55c13f7b5680] no frame!
+[h264 @ 0x55c1535f3b00] no frame!
+[h264 @ 0x55c1535f3b00] no frame!
+[h264 @ 0x55c143e63600] no frame!
+[h264 @ 0x55c143e63600] no frame!
+[h264 @ 0x55c13376c400] no frame!
+[h264 @ 0x55c13376c400] no frame!
+[h264 @ 0x55c13f7b4d80] no frame!
+[h264 @ 0x55c13f7b4d80] no frame!
+[h264 @ 0x55c143e63600] no frame!
+[h264 @ 0x55c143e63600] no frame!
+[h264 @ 0x55c143e63600] no frame!
+[h264 @ 0x55c143e63600] no frame!
+[h264 @ 0x55c1446ee400] no frame!
+[h264 @ 0x55c1446ee400] no frame!
+[h264 @ 0x55c1337b8880] no frame!
+[h264 @ 0x55c1337b8880] no frame!
+[h264 @ 0x55c143e63600] no frame!
+[h264 @ 0x55c143e63600] no frame!
+[h264 @ 0x55c1533a5f80] no frame!
+[h264 @ 0x55c1533a5f80] no frame!
+[h264 @ 0x55c151bda000] no frame!
+[h264 @ 0x55c151bda000] no frame!
+[h264 @ 0x55c143d85200] no frame!
+[h264 @ 0x55c143d85200] no frame!
+[h264 @ 0x55c1337b8880] no frame!
+[h264 @ 0x55c1337b8880] no frame!
+[h264 @ 0x55c12bc73600] no frame!
+[h264 @ 0x55c12bc73600] no frame!
+[h264 @ 0x55c13f7aa880] no frame!
+[h264 @ 0x55c13f7aa880] no frame!
+[h264 @ 0x55c1337b0400] no frame!
+[h264 @ 0x55c1337b0400] no frame!
+[h264 @ 0x55c151bdbf80] no frame!
+[h264 @ 0x55c151bdbf80] no frame!
+[h264 @ 0x55c151bdbf80] no frame!
+[h264 @ 0x55c151bdbf80] no frame!
+[h264 @ 0x55c1337b8880] no frame!
+[h264 @ 0x55c1337b8880] no frame!
+[h264 @ 0x55c151bdc880] no frame!
+[h264 @ 0x55c151bdc880] no frame!
+[h264 @ 0x55c12bc73180] no frame!
+[h264 @ 0x55c12bc73180] no frame!
+[h264 @ 0x55c14e43d680] no frame!
+[h264 @ 0x55c14e43d680] no frame!
+[h264 @ 0x55c15de55f80] no frame!
+[h264 @ 0x55c15de55f80] no frame!
+[h264 @ 0x55c14e441b00] no frame!
+[h264 @ 0x55c14e441b00] no frame!
+[h264 @ 0x55c13f7a8480] no frame!
+[h264 @ 0x55c13f7a8480] no frame!
+[h264 @ 0x55c13f7aa400] no frame!
+[h264 @ 0x55c13f7aa400] no frame!
+[h264 @ 0x55c13f7dcd00] no frame!
+[h264 @ 0x55c13f7dcd00] no frame!
+[h264 @ 0x55c1337ba480] no frame!
+[h264 @ 0x55c1337ba480] no frame!
+[h264 @ 0x55c1337b7f80] no frame!
+[h264 @ 0x55c1337b7f80] no frame!
+[h264 @ 0x55c126d27a80] no frame!
+[h264 @ 0x55c126d27a80] no frame!
+[h264 @ 0x55c1337abf80] no frame!
+[h264 @ 0x55c1337abf80] no frame!
+[h264 @ 0x55c143d86400] no frame!
+[h264 @ 0x55c143d86400] no frame!
+[h264 @ 0x55c12bc70000] no frame!
+[h264 @ 0x55c12bc70000] no frame!
+[h264 @ 0x55c1446ee880] no frame!
+[h264 @ 0x55c1446ee880] no frame!
+[h264 @ 0x55c15de54000] no frame!
+[h264 @ 0x55c15de54000] no frame!
+[h264 @ 0x55c15de57180] no frame!
+[h264 @ 0x55c15de57180] no frame!
+[h264 @ 0x55c133874900] no frame!
+[h264 @ 0x55c133874900] no frame!
+[h264 @ 0x55c13f7d6480] no frame!
+[h264 @ 0x55c13f7d6480] no frame!
+[h264 @ 0x55c15de55b00] no frame!
+[h264 @ 0x55c15de55b00] no frame!
+[h264 @ 0x55c1337a6d80] no frame!
+[h264 @ 0x55c1337a6d80] no frame!
+[h264 @ 0x55c1337acd00] no frame!
+[h264 @ 0x55c1337acd00] no frame!
+[h264 @ 0x55c13f7ab180] no frame!
+[h264 @ 0x55c13f7ab180] no frame!
+[h264 @ 0x55c1337acd00] no frame!
+[h264 @ 0x55c1337acd00] no frame!
+[h264 @ 0x55c1337acd00] no frame!
+[h264 @ 0x55c1337acd00] no frame!
+[h264 @ 0x55c1337acd00] no frame!
+[h264 @ 0x55c1337acd00] no frame!
+[h264 @ 0x55c12fa5d180] no frame!
+[h264 @ 0x55c12fa5d180] no frame!
+[h264 @ 0x55c133874900] no frame!
+[h264 @ 0x55c133874900] no frame!
+[h264 @ 0x55c14e43cd80] no frame!
+[h264 @ 0x55c14e43cd80] no frame!
+[h264 @ 0x55c13f7a9f80] no frame!
+[h264 @ 0x55c13f7a9f80] no frame!
+[h264 @ 0x55c1337a7680] no frame!
+[h264 @ 0x55c1337a7680] no frame!
+[h264 @ 0x55c12fa5d180] no frame!
+[h264 @ 0x55c12fa5d180] no frame!
+[h264 @ 0x55c14e440d80] no frame!
+[h264 @ 0x55c14e440d80] no frame!
+[h264 @ 0x55c14e440d80] no frame!
+[h264 @ 0x55c14e440d80] no frame!
+[h264 @ 0x55c13f7bc900] no frame!
+[h264 @ 0x55c13f7bc900] no frame!
+[h264 @ 0x55c1337ae480] no frame!
+[h264 @ 0x55c1337ae480] no frame!
+[h264 @ 0x55c14a594d80] no frame!
+[h264 @ 0x55c14a594d80] no frame!
+[h264 @ 0x55c1337b9a80] no frame!
+[h264 @ 0x55c1337b9a80] no frame!
+[h264 @ 0x55c1446ec900] no frame!
+[h264 @ 0x55c1446ec900] no frame!
+[h264 @ 0x55c1337afb00] no frame!
+[h264 @ 0x55c1337afb00] no frame!
+[h264 @ 0x55c1337aa900] no frame!
+[h264 @ 0x55c1337aa900] no frame!
+[h264 @ 0x55c11c2fc400] no frame!
+[h264 @ 0x55c11c2fc400] no frame!
+[h264 @ 0x55c13f7db200] no frame!
+[h264 @ 0x55c13f7db200] no frame!
+[h264 @ 0x55c151bda000] no frame!
+[h264 @ 0x55c151bda000] no frame!
+[h264 @ 0x55c1337bbb00] no frame!
+[h264 @ 0x55c1337bbb00] no frame!
+[h264 @ 0x55c1337bb200] no frame!
+[h264 @ 0x55c1337bb200] no frame!
+[h264 @ 0x55c143dd4d80] no frame!
+[h264 @ 0x55c143dd4d80] no frame!
+[h264 @ 0x55c1337b8400] no frame!
+[h264 @ 0x55c1337b8400] no frame!
+[h264 @ 0x55c14e43f600] no frame!
+[h264 @ 0x55c14e43f600] no frame!
+[h264 @ 0x55c13f7dc880] no frame!
+[h264 @ 0x55c13f7dc880] no frame!
+[h264 @ 0x55c13f7dc880] no frame!
+[h264 @ 0x55c13f7dc880] no frame!
+[h264 @ 0x55c151bda000] no frame!
+[h264 @ 0x55c151bda000] no frame!
+[h264 @ 0x55c14a59d680] no frame!
+[h264 @ 0x55c14a59d680] no frame!
+[h264 @ 0x55c14a599f80] no frame!
+[h264 @ 0x55c14a599f80] no frame!
+[h264 @ 0x55c1446ec000] no frame!
+[h264 @ 0x55c1446ec000] no frame!
+[h264 @ 0x55c14e43e880] no frame!
+[h264 @ 0x55c14e43e880] no frame!
+[h264 @ 0x55c14a599f80] no frame!
+[h264 @ 0x55c14a599f80] no frame!
+[h264 @ 0x55c14a599f80] no frame!
+[h264 @ 0x55c14a599f80] no frame!
+[h264 @ 0x55c14e43d680] no frame!
+[h264 @ 0x55c14e43d680] no frame!
+[h264 @ 0x55c143d86d00] no frame!
+[h264 @ 0x55c143d86d00] no frame!
+[h264 @ 0x55c143d86d00] no frame!
+[h264 @ 0x55c143d86d00] no frame!
+[h264 @ 0x55c13f7a8d80] no frame!
+[h264 @ 0x55c13f7a8d80] no frame!
+[h264 @ 0x55c13f7a8d80] no frame!
+[h264 @ 0x55c13f7a8d80] no frame!
+[h264 @ 0x55c1337ae480] no frame!
+[h264 @ 0x55c1337ae480] no frame!
+[h264 @ 0x55c14a59d680] no frame!
+[h264 @ 0x55c14a59d680] no frame!
+[h264 @ 0x55c14a59df80] no frame!
+[h264 @ 0x55c14a59df80] no frame!
+[h264 @ 0x55c14a599b00] no frame!
+[h264 @ 0x55c14a599b00] no frame!
+[h264 @ 0x55c14a59df80] no frame!
+[h264 @ 0x55c14a59df80] no frame!
+[h264 @ 0x55c12bc73a80] no frame!
+[h264 @ 0x55c12bc73a80] no frame!
+[h264 @ 0x55c1337a9600] no frame!
+[h264 @ 0x55c1337a9600] no frame!
+[h264 @ 0x55c14a59e880] no frame!
+[h264 @ 0x55c14a59e880] no frame!
+[h264 @ 0x55c14a59e880] no frame!
+[h264 @ 0x55c14a59e880] no frame!
+[h264 @ 0x55c13f7a9f80] no frame!
+[h264 @ 0x55c13f7a9f80] no frame!
+[h264 @ 0x55c13f7a9f80] no frame!
+[h264 @ 0x55c13f7a9f80] no frame!
+[h264 @ 0x55c14a59f600] no frame!
+[h264 @ 0x55c14a59f600] no frame!
+[h264 @ 0x55c1337ac400] no frame!
+[h264 @ 0x55c1337ac400] no frame!
+[h264 @ 0x55c152d0c480] no frame!
+[h264 @ 0x55c152d0c480] no frame!
+[h264 @ 0x55c12d82c000] no frame!
+[h264 @ 0x55c12d82c000] no frame!
+[h264 @ 0x55c1337a9180] no frame!
+[h264 @ 0x55c1337a9180] no frame!
+[h264 @ 0x55c1337a8d00] no frame!
+[h264 @ 0x55c1337a8d00] no frame!
+[h264 @ 0x55c143dd5680] no frame!
+[h264 @ 0x55c143dd5680] no frame!
+[h264 @ 0x55c1337a9180] no frame!
+[h264 @ 0x55c1337a9180] no frame!
+[h264 @ 0x55c143dd4000] no frame!
+[h264 @ 0x55c143dd4000] no frame!
+[h264 @ 0x55c143dd4000] no frame!
+[h264 @ 0x55c143dd4000] no frame!
+[h264 @ 0x55c143dd5b00] no frame!
+[h264 @ 0x55c143dd5b00] no frame!
+[h264 @ 0x55c133863180] no frame!
+[h264 @ 0x55c133863180] no frame!
+[h264 @ 0x55c143dd5b00] no frame!
+[h264 @ 0x55c143dd5b00] no frame!
+[h264 @ 0x55c14e441680] no frame!
+[h264 @ 0x55c14e441680] no frame!
+[h264 @ 0x55c143dd5b00] no frame!
+[h264 @ 0x55c143dd5b00] no frame!
+[h264 @ 0x55c133861680] no frame!
+[h264 @ 0x55c133861680] no frame!
+[h264 @ 0x55c133863600] no frame!
+[h264 @ 0x55c133863600] no frame!
+[h264 @ 0x55c1337b8400] no frame!
+[h264 @ 0x55c1337b8400] no frame!
+[h264 @ 0x55c133861680] no frame!
+[h264 @ 0x55c133861680] no frame!
+[h264 @ 0x55c1337b8400] no frame!
+[h264 @ 0x55c1337b8400] no frame!
+[h264 @ 0x55c1337b8400] no frame!
+[h264 @ 0x55c1337b8400] no frame!
+[h264 @ 0x55c143bd1a80] no frame!
+[h264 @ 0x55c143bd1a80] no frame!
+[h264 @ 0x55c1337ad180] no frame!
+[h264 @ 0x55c1337ad180] no frame!
+[h264 @ 0x55c14a599200] no frame!
+[h264 @ 0x55c14a599200] no frame!
+[h264 @ 0x55c133861680] no frame!
+[h264 @ 0x55c133861680] no frame!
+[h264 @ 0x55c1337ad180] no frame!
+[h264 @ 0x55c1337ad180] no frame!
+[h264 @ 0x55c1337ad180] no frame!
+[h264 @ 0x55c1337ad180] no frame!
+[h264 @ 0x55c126d26400] no frame!
+[h264 @ 0x55c126d26400] no frame!
+[h264 @ 0x55c13f7dd600] no frame!
+[h264 @ 0x55c13f7dd600] no frame!
+[h264 @ 0x55c12fa5da80] no frame!
+[h264 @ 0x55c12fa5da80] no frame!
+[h264 @ 0x55c13f7d9600] no frame!
+[h264 @ 0x55c13f7d9600] no frame!
+[h264 @ 0x55c1337ba000] no frame!
+[h264 @ 0x55c1337ba000] no frame!
+[h264 @ 0x55c143bce480] no frame!
+[h264 @ 0x55c143bce480] no frame!
+[h264 @ 0x55c1337bcd00] no frame!
+[h264 @ 0x55c1337bcd00] no frame!
+[h264 @ 0x55c12d768880] no frame!
+[h264 @ 0x55c12d768880] no frame!
+[h264 @ 0x55c126d26400] no frame!
+[h264 @ 0x55c126d26400] no frame!
+[h264 @ 0x55c1337bcd00] no frame!
+[h264 @ 0x55c1337bcd00] no frame!
+[h264 @ 0x55c12bc71f80] no frame!
+[h264 @ 0x55c12bc71f80] no frame!
+[h264 @ 0x55c14e443a80] no frame!
+[h264 @ 0x55c14e443a80] no frame!
+[h264 @ 0x55c143dd4000] no frame!
+[h264 @ 0x55c143dd4000] no frame!
+[h264 @ 0x55c1446edf80] no frame!
+[h264 @ 0x55c1446edf80] no frame!
+[h264 @ 0x55c1446edf80] no frame!
+[h264 @ 0x55c1446edf80] no frame!
+[h264 @ 0x55c143dd4000] no frame!
+[h264 @ 0x55c143dd4000] no frame!
+[h264 @ 0x55c13f7bc000] no frame!
+[h264 @ 0x55c13f7bc000] no frame!
+[h264 @ 0x55c13f7d8880] no frame!
+[h264 @ 0x55c13f7d8880] no frame!
+[h264 @ 0x55c1337aa900] no frame!
+[h264 @ 0x55c1337aa900] no frame!
+[h264 @ 0x55c13f7db200] no frame!
+[h264 @ 0x55c13f7db200] no frame!
+[h264 @ 0x55c1337af200] no frame!
+[h264 @ 0x55c1337af200] no frame!
+[h264 @ 0x55c1337b0400] no frame!
+[h264 @ 0x55c1337b0400] no frame!
+[h264 @ 0x55c1337b6000] no frame!
+[h264 @ 0x55c1337b6000] no frame!
+[h264 @ 0x55c152d0ed00] no frame!
+[h264 @ 0x55c152d0ed00] no frame!
+[h264 @ 0x55c151bdcd00] no frame!
+[h264 @ 0x55c151bdcd00] no frame!
+[h264 @ 0x55c151bdb680] no frame!
+[h264 @ 0x55c151bdb680] no frame!
+[h264 @ 0x55c151bdcd00] no frame!
+[h264 @ 0x55c151bdcd00] no frame!
+[h264 @ 0x55c151bdd180] no frame!
+[h264 @ 0x55c151bdd180] no frame!
+[h264 @ 0x55c14a597a80] no frame!
+[h264 @ 0x55c14a597a80] no frame!
+[h264 @ 0x55c12fa5d180] no frame!
+[h264 @ 0x55c12fa5d180] no frame!
+[h264 @ 0x55c151bdb680] no frame!
+[h264 @ 0x55c151bdb680] no frame!
+[h264 @ 0x55c126d26400] no frame!
+[h264 @ 0x55c126d26400] no frame!
+[h264 @ 0x55c14a59a880] no frame!
+[h264 @ 0x55c14a59a880] no frame!
+[h264 @ 0x55c152d0c480] no frame!
+[h264 @ 0x55c152d0c480] no frame!
+[h264 @ 0x55c1337af200] no frame!
+[h264 @ 0x55c1337af200] no frame!
+[h264 @ 0x55c1446eed00] no frame!
+[h264 @ 0x55c1446eed00] no frame!
+[h264 @ 0x55c1337a6480] no frame!
+[h264 @ 0x55c1337a6480] no frame!
+[h264 @ 0x55c1337a6480] no frame!
+[h264 @ 0x55c1337a6480] no frame!
+[h264 @ 0x55c1446eed00] no frame!
+[h264 @ 0x55c1446eed00] no frame!
+[h264 @ 0x55c1337a6480] no frame!
+[h264 @ 0x55c1337a6480] no frame!
+[h264 @ 0x55c143bcfb00] no frame!
+[h264 @ 0x55c143bcfb00] no frame!
+[h264 @ 0x55c143d87600] no frame!
+[h264 @ 0x55c143d87600] no frame!
+[h264 @ 0x55c14e440d80] no frame!
+[h264 @ 0x55c14e440d80] no frame!
+[h264 @ 0x55c12f9f3f80] no frame!
+[h264 @ 0x55c12f9f3f80] no frame!
+[h264 @ 0x55c143bced80] no frame!
+[h264 @ 0x55c143bced80] no frame!
+[h264 @ 0x55c143d82d00] no frame!
+[h264 @ 0x55c143d82d00] no frame!
+[h264 @ 0x55c143bcff80] no frame!
+[h264 @ 0x55c143bcff80] no frame!
+[h264 @ 0x55c1337a9a80] no frame!
+[h264 @ 0x55c1337a9a80] no frame!
+[h264 @ 0x55c14a594900] no frame!
+[h264 @ 0x55c14a594900] no frame!
+[h264 @ 0x55c14a594900] no frame!
+[h264 @ 0x55c14a594900] no frame!
+[h264 @ 0x55c152d0e400] no frame!
+[h264 @ 0x55c152d0e400] no frame!
+[h264 @ 0x55c1337b7f80] no frame!
+[h264 @ 0x55c1337b7f80] no frame!
+[h264 @ 0x55c1337ae900] no frame!
+[h264 @ 0x55c1337ae900] no frame!
+[h264 @ 0x55c14e442400] no frame!
+[h264 @ 0x55c14e442400] no frame!
+[h264 @ 0x55c1337a6d80] no frame!
+[h264 @ 0x55c1337a6d80] no frame!
+[h264 @ 0x55c143dd4000] no frame!
+[h264 @ 0x55c143dd4000] no frame!
+[h264 @ 0x55c1337ae900] no frame!
+[h264 @ 0x55c1337ae900] no frame!
+[h264 @ 0x55c1337ab200] no frame!
+[h264 @ 0x55c1337ab200] no frame!
+[h264 @ 0x55c133863600] no frame!
+[h264 @ 0x55c133863600] no frame!
+[h264 @ 0x55c1446eed00] no frame!
+[h264 @ 0x55c1446eed00] no frame!
+[h264 @ 0x55c13f7d7680] no frame!
+[h264 @ 0x55c13f7d7680] no frame!
+[h264 @ 0x55c1446eed00] no frame!
+[h264 @ 0x55c1446eed00] no frame!
+[h264 @ 0x55c143dd6400] no frame!
+[h264 @ 0x55c143dd6400] no frame!
+[h264 @ 0x55c133863a80] no frame!
+[h264 @ 0x55c133863a80] no frame!
+[h264 @ 0x55c14e440d80] no frame!
+[h264 @ 0x55c14e440d80] no frame!
+[h264 @ 0x55c12bc71200] no frame!
+[h264 @ 0x55c12bc71200] no frame!
+[h264 @ 0x55c12bc71200] no frame!
+[h264 @ 0x55c12bc71200] no frame!
+[h264 @ 0x55c12bc71200] no frame!
+[h264 @ 0x55c12bc71200] no frame!
+[h264 @ 0x55c12bc73180] no frame!
+[h264 @ 0x55c12bc73180] no frame!
+[h264 @ 0x55c1337b8400] no frame!
+[h264 @ 0x55c1337b8400] no frame!
+[h264 @ 0x55c143dd6880] no frame!
+[h264 @ 0x55c143dd6880] no frame!
+[h264 @ 0x55c1337b6000] no frame!
+[h264 @ 0x55c1337b6000] no frame!
+[h264 @ 0x55c12bc6f600] no frame!
+[h264 @ 0x55c12bc6f600] no frame!
+[h264 @ 0x55c1533bcd80] no frame!
+[h264 @ 0x55c1533bcd80] no frame!
+[h264 @ 0x55c13f7dd600] no frame!
+[h264 @ 0x55c13f7dd600] no frame!
+[h264 @ 0x55c12b434880] no frame!
+[h264 @ 0x55c12b434880] no frame!
+[h264 @ 0x55c178c43200] no frame!
+[h264 @ 0x55c178c43200] no frame!
+[h264 @ 0x55c1515f9200] no frame!
+[h264 @ 0x55c1515f9200] no frame!
+[h264 @ 0x55c1531e7f80] no frame!
+[h264 @ 0x55c1531e7f80] no frame!
+[h264 @ 0x55c178c45180] no frame!
+[h264 @ 0x55c178c45180] no frame!
+[h264 @ 0x55c12b16a000] no frame!
+[h264 @ 0x55c12b16a000] no frame!
+[h264 @ 0x55c12bc6fa80] no frame!
+[h264 @ 0x55c12bc6fa80] no frame!
+[h264 @ 0x55c152cf1600] no frame!
+[h264 @ 0x55c152cf1600] no frame!
+[h264 @ 0x55c14c48db00] no frame!
+[h264 @ 0x55c14c48db00] no frame!
+[h264 @ 0x55c12b435a80] no frame!
+[h264 @ 0x55c12b435a80] no frame!
+[h264 @ 0x55c15371ff80] no frame!
+[h264 @ 0x55c15371ff80] no frame!
+[h264 @ 0x55c1337b9600] no frame!
+[h264 @ 0x55c1337b9600] no frame!
+[h264 @ 0x55c1533bfa80] no frame!
+[h264 @ 0x55c1533bfa80] no frame!
+[h264 @ 0x55c178c42000] no frame!
+[h264 @ 0x55c178c42000] no frame!
+[h264 @ 0x55c152bd5f80] no frame!
+[h264 @ 0x55c152bd5f80] no frame!
+[h264 @ 0x55c13376a000] no frame!
+[h264 @ 0x55c13376a000] no frame!
+[h264 @ 0x55c1531e8400] no frame!
+[h264 @ 0x55c1531e8400] no frame!
+[h264 @ 0x55c1337b8880] no frame!
+[h264 @ 0x55c1337b8880] no frame!
+[h264 @ 0x55c1515f9b00] no frame!
+[h264 @ 0x55c1515f9b00] no frame!
+[h264 @ 0x55c152cf0400] no frame!
+[h264 @ 0x55c152cf0400] no frame!
+[h264 @ 0x55c13376ad80] no frame!
+[h264 @ 0x55c13376ad80] no frame!
+[h264 @ 0x55c126593200] no frame!
+[h264 @ 0x55c126593200] no frame!
+[h264 @ 0x55c13376d180] no frame!
+[h264 @ 0x55c13376d180] no frame!
+[h264 @ 0x55c178c42480] no frame!
+[h264 @ 0x55c178c42480] no frame!
+[h264 @ 0x55c12822b680] no frame!
+[h264 @ 0x55c12822b680] no frame!
+[h264 @ 0x55c11c821b00] no frame!
+[h264 @ 0x55c11c821b00] no frame!
+[h264 @ 0x55c1535ec880] no frame!
+[h264 @ 0x55c1535ec880] no frame!
+[h264 @ 0x55c12bc69680] no frame!
+[h264 @ 0x55c12bc69680] no frame!
+[h264 @ 0x55c1533bfa80] no frame!
+[h264 @ 0x55c1533bfa80] no frame!
+[h264 @ 0x55c1337b9180] no frame!
+[h264 @ 0x55c1337b9180] no frame!
+[h264 @ 0x55c13376a900] no frame!
+[h264 @ 0x55c13376a900] no frame!
+[h264 @ 0x55c152bd5680] no frame!
+[h264 @ 0x55c152bd5680] no frame!
+[h264 @ 0x55c12bc6fa80] no frame!
+[h264 @ 0x55c12bc6fa80] no frame!
+[h264 @ 0x55c178c44880] no frame!
+[h264 @ 0x55c178c44880] no frame!
+[h264 @ 0x55c13376c880] no frame!
+[h264 @ 0x55c13376c880] no frame!
+[h264 @ 0x55c13376c880] no frame!
+[h264 @ 0x55c13376c880] no frame!
+[h264 @ 0x55c12bc6fa80] no frame!
+[h264 @ 0x55c12bc6fa80] no frame!
+[h264 @ 0x55c1535ec880] no frame!
+[h264 @ 0x55c1535ec880] no frame!
+[h264 @ 0x55c1337cff80] no frame!
+[h264 @ 0x55c1337cff80] no frame!
+[h264 @ 0x55c11c821680] no frame!
+[h264 @ 0x55c11c821680] no frame!
+[h264 @ 0x55c12d960900] no frame!
+[h264 @ 0x55c12d960900] no frame!
+[h264 @ 0x55c12d962400] no frame!
+[h264 @ 0x55c12d962400] no frame!
+[h264 @ 0x55c127af7f80] no frame!
+[h264 @ 0x55c127af7f80] no frame!
+[h264 @ 0x55c12b435a80] no frame!
+[h264 @ 0x55c12b435a80] no frame!
+[h264 @ 0x55c1515fa400] no frame!
+[h264 @ 0x55c1515fa400] no frame!
+[h264 @ 0x55c1535eb680] no frame!
+[h264 @ 0x55c1535eb680] no frame!
+[h264 @ 0x55c1515fa400] no frame!
+[h264 @ 0x55c1515fa400] no frame!
+[h264 @ 0x55c14c48d200] no frame!
+[h264 @ 0x55c14c48d200] no frame!
+[h264 @ 0x55c1337d1600] no frame!
+[h264 @ 0x55c1337d1600] no frame!
+[h264 @ 0x55c12bc6df80] no frame!
+[h264 @ 0x55c12bc6df80] no frame!
+[h264 @ 0x55c178c43f80] no frame!
+[h264 @ 0x55c178c43f80] no frame!
+[h264 @ 0x55c14c48ed00] no frame!
+[h264 @ 0x55c14c48ed00] no frame!
+[h264 @ 0x55c1337b8d00] no frame!
+[h264 @ 0x55c1337b8d00] no frame!
+[h264 @ 0x55c1535ed180] no frame!
+[h264 @ 0x55c1535ed180] no frame!
+[h264 @ 0x55c165038d00] no frame!
+[h264 @ 0x55c165038d00] no frame!
+[h264 @ 0x55c1337b9a80] no frame!
+[h264 @ 0x55c1337b9a80] no frame!
+[h264 @ 0x55c165037b00] no frame!
+[h264 @ 0x55c165037b00] no frame!
+[h264 @ 0x55c1337b9600] no frame!
+[h264 @ 0x55c1337b9600] no frame!
+[h264 @ 0x55c15371fb00] no frame!
+[h264 @ 0x55c15371fb00] no frame!
+[h264 @ 0x55c1533bcd80] no frame!
+[h264 @ 0x55c1533bcd80] no frame!
+[h264 @ 0x55c12b5ebf80] no frame!
+[h264 @ 0x55c12b5ebf80] no frame!
+[h264 @ 0x55c1515f8480] no frame!
+[h264 @ 0x55c1515f8480] no frame!
+[h264 @ 0x55c178c47b00] no frame!
+[h264 @ 0x55c178c47b00] no frame!
+[h264 @ 0x55c143d86400] no frame!
+[h264 @ 0x55c143d86400] no frame!
+[h264 @ 0x55c17715b180] no frame!
+[h264 @ 0x55c17715b180] no frame!
+[h264 @ 0x55c150f6d180] no frame!
+[h264 @ 0x55c150f6d180] no frame!
+[h264 @ 0x55c17715b180] no frame!
+[h264 @ 0x55c17715b180] no frame!
+[h264 @ 0x55c177159f80] no frame!
+[h264 @ 0x55c177159f80] no frame!
+[h264 @ 0x55c178c49a80] no frame!
+[h264 @ 0x55c178c49a80] no frame!
+[h264 @ 0x55c178c48880] no frame!
+[h264 @ 0x55c178c48880] no frame!
+[h264 @ 0x55c1533bdf80] no frame!
+[h264 @ 0x55c1533bdf80] no frame!
+[h264 @ 0x55c1533bdf80] no frame!
+[h264 @ 0x55c1533bdf80] no frame!
+[h264 @ 0x55c11c839600] no frame!
+[h264 @ 0x55c11c839600] no frame!
+[h264 @ 0x55c1533bd200] no frame!
+[h264 @ 0x55c1533bd200] no frame!
+[h264 @ 0x55c1533bd200] no frame!
+[h264 @ 0x55c1533bd200] no frame!
+[h264 @ 0x55c12bc6e400] no frame!
+[h264 @ 0x55c12bc6e400] no frame!
+[h264 @ 0x55c17715b600] no frame!
+[h264 @ 0x55c17715b600] no frame!
+[h264 @ 0x55c127af7b00] no frame!
+[h264 @ 0x55c127af7b00] no frame!
+[h264 @ 0x55c178c46d80] no frame!
+[h264 @ 0x55c178c46d80] no frame!
+[h264 @ 0x55c1533bf180] no frame!
+[h264 @ 0x55c1533bf180] no frame!
+[h264 @ 0x55c178c46480] no frame!
+[h264 @ 0x55c178c46480] no frame!
+[h264 @ 0x55c178c46480] no frame!
+[h264 @ 0x55c178c46480] no frame!
+[h264 @ 0x55c1533bf180] no frame!
+[h264 @ 0x55c1533bf180] no frame!
+[h264 @ 0x55c1337b2d80] no frame!
+[h264 @ 0x55c1337b2d80] no frame!
+[h264 @ 0x55c152cf0880] no frame!
+[h264 @ 0x55c152cf0880] no frame!
+[h264 @ 0x55c152cf0880] no frame!
+[h264 @ 0x55c152cf0880] no frame!
+[h264 @ 0x55c143d87600] no frame!
+[h264 @ 0x55c143d87600] no frame!
+[h264 @ 0x55c17715a880] no frame!
+[h264 @ 0x55c17715a880] no frame!
+[h264 @ 0x55c143d81b00] no frame!
+[h264 @ 0x55c143d81b00] no frame!
+[h264 @ 0x55c177158000] no frame!
+[h264 @ 0x55c177158000] no frame!
+[h264 @ 0x55c12b16d180] no frame!
+[h264 @ 0x55c12b16d180] no frame!
+[h264 @ 0x55c143d80900] no frame!
+[h264 @ 0x55c143d80900] no frame!
+[h264 @ 0x55c143d83a80] no frame!
+[h264 @ 0x55c143d83a80] no frame!
+[h264 @ 0x55c143d85f80] no frame!
+[h264 @ 0x55c143d85f80] no frame!
+[h264 @ 0x55c1533be400] no frame!
+[h264 @ 0x55c1533be400] no frame!
+[h264 @ 0x55c12b16d180] no frame!
+[h264 @ 0x55c12b16d180] no frame!
+[h264 @ 0x55c12b16d180] no frame!
+[h264 @ 0x55c12b16d180] no frame!
+[h264 @ 0x55c12b16d180] no frame!
+[h264 @ 0x55c12b16d180] no frame!
+[h264 @ 0x55c1337b5a80] no frame!
+[h264 @ 0x55c1337b5a80] no frame!
+[h264 @ 0x55c152d0db00] no frame!
+[h264 @ 0x55c152d0db00] no frame!
+[h264 @ 0x55c152ceed80] no frame!
+[h264 @ 0x55c152ceed80] no frame!
+[h264 @ 0x55c152d0f600] no frame!
+[h264 @ 0x55c152d0f600] no frame!
+[h264 @ 0x55c152d0f600] no frame!
+[h264 @ 0x55c152d0f600] no frame!
+[h264 @ 0x55c1337b9180] no frame!
+[h264 @ 0x55c1337b9180] no frame!
+[h264 @ 0x55c152d0e400] no frame!
+[h264 @ 0x55c152d0e400] no frame!
+[h264 @ 0x55c152d0e880] no frame!
+[h264 @ 0x55c152d0e880] no frame!
+[h264 @ 0x55c1337b9180] no frame!
+[h264 @ 0x55c1337b9180] no frame!
+[h264 @ 0x55c1337b7b00] no frame!
+[h264 @ 0x55c1337b7b00] no frame!
+[h264 @ 0x55c1533be400] no frame!
+[h264 @ 0x55c1533be400] no frame!
+[h264 @ 0x55c13f7dcd00] no frame!
+[h264 @ 0x55c13f7dcd00] no frame!
+[h264 @ 0x55c1533bdb00] no frame!
+[h264 @ 0x55c1533bdb00] no frame!
+[h264 @ 0x55c150f6a000] no frame!
+[h264 @ 0x55c150f6a000] no frame!
+[h264 @ 0x55c143d84480] no frame!
+[h264 @ 0x55c143d84480] no frame!
+[h264 @ 0x55c1533bd680] no frame!
+[h264 @ 0x55c1533bd680] no frame!
+[h264 @ 0x55c178c46900] no frame!
+[h264 @ 0x55c178c46900] no frame!
+[h264 @ 0x55c1533bdf80] no frame!
+[h264 @ 0x55c1533bdf80] no frame!
+[h264 @ 0x55c143d83a80] no frame!
+[h264 @ 0x55c143d83a80] no frame!
+[h264 @ 0x55c143d83a80] no frame!
+[h264 @ 0x55c143d83a80] no frame!
+[h264 @ 0x55c1337b2d80] no frame!
+[h264 @ 0x55c1337b2d80] no frame!
+[h264 @ 0x55c143d83a80] no frame!
+[h264 @ 0x55c143d83a80] no frame!
+[h264 @ 0x55c13f7dc880] no frame!
+[h264 @ 0x55c13f7dc880] no frame!
+[h264 @ 0x55c178c48400] no frame!
+[h264 @ 0x55c178c48400] no frame!
+[h264 @ 0x55c178c49600] no frame!
+[h264 @ 0x55c178c49600] no frame!
+[h264 @ 0x55c12bc6ed00] no frame!
+[h264 @ 0x55c12bc6ed00] no frame!
+[h264 @ 0x55c143d84000] no frame!
+[h264 @ 0x55c143d84000] no frame!
+[h264 @ 0x55c11c838880] no frame!
+[h264 @ 0x55c11c838880] no frame!
+[h264 @ 0x55c11c838880] no frame!
+[h264 @ 0x55c11c838880] no frame!
+[h264 @ 0x55c150f6a000] no frame!
+[h264 @ 0x55c150f6a000] no frame!
+[h264 @ 0x55c152bd7180] no frame!
+[h264 @ 0x55c152bd7180] no frame!
+[h264 @ 0x55c1337b7680] no frame!
+[h264 @ 0x55c1337b7680] no frame!
+[h264 @ 0x55c1337b9a80] no frame!
+[h264 @ 0x55c1337b9a80] no frame!
+[h264 @ 0x55c143d81b00] no frame!
+[h264 @ 0x55c143d81b00] no frame!
+[h264 @ 0x55c1533bcd80] no frame!
+[h264 @ 0x55c1533bcd80] no frame!
+[h264 @ 0x55c178c49a80] no frame!
+[h264 @ 0x55c178c49a80] no frame!
+[h264 @ 0x55c13f7db200] no frame!
+[h264 @ 0x55c13f7db200] no frame!
+[h264 @ 0x55c11c836900] no frame!
+[h264 @ 0x55c11c836900] no frame!
+[h264 @ 0x55c16503e000] no frame!
+[h264 @ 0x55c16503e000] no frame!
+[h264 @ 0x55c13f7dc400] no frame!
+[h264 @ 0x55c13f7dc400] no frame!
+[h264 @ 0x55c150f6cd00] no frame!
+[h264 @ 0x55c150f6cd00] no frame!
+[h264 @ 0x55c152d0c480] no frame!
+[h264 @ 0x55c152d0c480] no frame!
+[h264 @ 0x55c152d0c480] no frame!
+[h264 @ 0x55c152d0c480] no frame!
+[h264 @ 0x55c165040880] no frame!
+[h264 @ 0x55c165040880] no frame!
+[h264 @ 0x55c1337b7b00] no frame!
+[h264 @ 0x55c1337b7b00] no frame!
+[h264 @ 0x55c1533bf180] no frame!
+[h264 @ 0x55c1533bf180] no frame!
+[h264 @ 0x55c1533bf180] no frame!
+[h264 @ 0x55c1533bf180] no frame!
+[h264 @ 0x55c13f7dbf80] no frame!
+[h264 @ 0x55c13f7dbf80] no frame!
+[h264 @ 0x55c152cf1600] no frame!
+[h264 @ 0x55c152cf1600] no frame!
+[h264 @ 0x55c152d0b180] no frame!
+[h264 @ 0x55c152d0b180] no frame!
+[h264 @ 0x55c150f6d180] no frame!
+[h264 @ 0x55c150f6d180] no frame!
+[h264 @ 0x55c16503ed80] no frame!
+[h264 @ 0x55c16503ed80] no frame!
+[h264 @ 0x55c143d80900] no frame!
+[h264 @ 0x55c143d80900] no frame!
+[h264 @ 0x55c16503ed80] no frame!
+[h264 @ 0x55c16503ed80] no frame!
+[h264 @ 0x55c143d80900] no frame!
+[h264 @ 0x55c143d80900] no frame!
+[h264 @ 0x55c143d85f80] no frame!
+[h264 @ 0x55c143d85f80] no frame!
+[h264 @ 0x55c152d0b180] no frame!
+[h264 @ 0x55c152d0b180] no frame!
+[h264 @ 0x55c1533bed00] no frame!
+[h264 @ 0x55c1533bed00] no frame!
+[h264 @ 0x55c143d84d80] no frame!
+[h264 @ 0x55c143d84d80] no frame!
+[h264 @ 0x55c1533bed00] no frame!
+[h264 @ 0x55c1533bed00] no frame!
+[h264 @ 0x55c152bd5b00] no frame!
+[h264 @ 0x55c152bd5b00] no frame!
+[h264 @ 0x55c1337b2480] no frame!
+[h264 @ 0x55c1337b2480] no frame!
+[h264 @ 0x55c152d0f600] no frame!
+[h264 @ 0x55c152d0f600] no frame!
+[h264 @ 0x55c16503f680] no frame!
+[h264 @ 0x55c16503f680] no frame!
+[h264 @ 0x55c16503f680] no frame!
+[h264 @ 0x55c16503f680] no frame!
+[h264 @ 0x55c143d82400] no frame!
+[h264 @ 0x55c143d82400] no frame!
+[h264 @ 0x55c1533bc480] no frame!
+[h264 @ 0x55c1533bc480] no frame!
+[h264 @ 0x55c16503f680] no frame!
+[h264 @ 0x55c16503f680] no frame!
+[h264 @ 0x55c16503f680] no frame!
+[h264 @ 0x55c16503f680] no frame!
+[h264 @ 0x55c143d81b00] no frame!
+[h264 @ 0x55c143d81b00] no frame!
+[h264 @ 0x55c12bc6e400] no frame!
+[h264 @ 0x55c12bc6e400] no frame!
+[h264 @ 0x55c152d0ba80] no frame!
+[h264 @ 0x55c152d0ba80] no frame!
+[h264 @ 0x55c143d83a80] no frame!
+[h264 @ 0x55c143d83a80] no frame!
+[h264 @ 0x55c143d83a80] no frame!
+[h264 @ 0x55c143d83a80] no frame!
+[h264 @ 0x55c150f6a000] no frame!
+[h264 @ 0x55c150f6a000] no frame!
+[h264 @ 0x55c12b16a000] no frame!
+[h264 @ 0x55c12b16a000] no frame!
+[h264 @ 0x55c152d0ad00] no frame!
+[h264 @ 0x55c152d0ad00] no frame!
+[h264 @ 0x55c143d85f80] no frame!
+[h264 @ 0x55c143d85f80] no frame!
+[h264 @ 0x55c143d85f80] no frame!
+[h264 @ 0x55c143d85f80] no frame!
+[h264 @ 0x55c143d85f80] no frame!
+[h264 @ 0x55c143d85f80] no frame!
+[h264 @ 0x55c143d87180] no frame!
+[h264 @ 0x55c143d87180] no frame!
+[h264 @ 0x55c143d85200] no frame!
+[h264 @ 0x55c143d85200] no frame!
+[h264 @ 0x55c152d0ad00] no frame!
+[h264 @ 0x55c152d0ad00] no frame!
+[h264 @ 0x55c1337b2000] no frame!
+[h264 @ 0x55c1337b2000] no frame!
+[h264 @ 0x55c143d84000] no frame!
+[h264 @ 0x55c143d84000] no frame!
+[h264 @ 0x55c143d84000] no frame!
+[h264 @ 0x55c143d84000] no frame!
+[h264 @ 0x55c127af7b00] no frame!
+[h264 @ 0x55c127af7b00] no frame!
+[h264 @ 0x55c152d0ad00] no frame!
+[h264 @ 0x55c152d0ad00] no frame!
+[h264 @ 0x55c152d0ad00] no frame!
+[h264 @ 0x55c152d0ad00] no frame!
+[h264 @ 0x55c178c46000] no frame!
+[h264 @ 0x55c178c46000] no frame!
+[h264 @ 0x55c178c46000] no frame!
+[h264 @ 0x55c178c46000] no frame!
+[h264 @ 0x55c165041a80] no frame!
+[h264 @ 0x55c165041a80] no frame!
+[h264 @ 0x55c150f6c880] no frame!
+[h264 @ 0x55c150f6c880] no frame!
+[h264 @ 0x55c143d83600] no frame!
+[h264 @ 0x55c143d83600] no frame!
+[h264 @ 0x55c16503ff80] no frame!
+[h264 @ 0x55c16503ff80] no frame!
+[h264 @ 0x55c1337b7680] no frame!
+[h264 @ 0x55c1337b7680] no frame!
+[h264 @ 0x55c1337b7680] no frame!
+[h264 @ 0x55c1337b7680] no frame!
+[h264 @ 0x55c178c49180] no frame!
+[h264 @ 0x55c178c49180] no frame!
+[h264 @ 0x55c178c46480] no frame!
+[h264 @ 0x55c178c46480] no frame!
+[h264 @ 0x55c178c46000] no frame!
+[h264 @ 0x55c178c46000] no frame!
+[h264 @ 0x55c1337b9180] no frame!
+[h264 @ 0x55c1337b9180] no frame!
+[h264 @ 0x55c152d0db00] no frame!
+[h264 @ 0x55c152d0db00] no frame!
+[h264 @ 0x55c165041180] no frame!
+[h264 @ 0x55c165041180] no frame!
+[h264 @ 0x55c152d0c000] no frame!
+[h264 @ 0x55c152d0c000] no frame!
+[h264 @ 0x55c165040400] no frame!
+[h264 @ 0x55c165040400] no frame!
+[h264 @ 0x55c150f6a480] no frame!
+[h264 @ 0x55c150f6a480] no frame!
+[h264 @ 0x55c152cf0880] no frame!
+[h264 @ 0x55c152cf0880] no frame!
+[h264 @ 0x55c150f6a480] no frame!
+[h264 @ 0x55c150f6a480] no frame!
+[h264 @ 0x55c165041a80] no frame!
+[h264 @ 0x55c165041a80] no frame!
+[h264 @ 0x55c178c49a80] no frame!
+[h264 @ 0x55c178c49a80] no frame!
+[h264 @ 0x55c178c46480] no frame!
+[h264 @ 0x55c178c46480] no frame!
+[h264 @ 0x55c12b5ed600] no frame!
+[h264 @ 0x55c12b5ed600] no frame!
+[h264 @ 0x55c143d84480] no frame!
+[h264 @ 0x55c143d84480] no frame!
+[h264 @ 0x55c165041600] no frame!
+[h264 @ 0x55c165041600] no frame!
+[h264 @ 0x55c178c48880] no frame!
+[h264 @ 0x55c178c48880] no frame!
+[h264 @ 0x55c165041600] no frame!
+[h264 @ 0x55c165041600] no frame!
+[h264 @ 0x55c12b16a000] no frame!
+[h264 @ 0x55c12b16a000] no frame!
+[h264 @ 0x55c1337b2000] no frame!
+[h264 @ 0x55c1337b2000] no frame!
+[h264 @ 0x55c150f6a480] no frame!
+[h264 @ 0x55c150f6a480] no frame!
+[h264 @ 0x55c1337b5a80] no frame!
+[h264 @ 0x55c1337b5a80] no frame!
+[h264 @ 0x55c1533bc480] no frame!
+[h264 @ 0x55c1533bc480] no frame!
+[h264 @ 0x55c1533bc480] no frame!
+[h264 @ 0x55c1533bc480] no frame!
+[h264 @ 0x55c178c47b00] no frame!
+[h264 @ 0x55c178c47b00] no frame!
+[h264 @ 0x55c178c47b00] no frame!
+[h264 @ 0x55c178c47b00] no frame!
+[h264 @ 0x55c178c47b00] no frame!
+[h264 @ 0x55c178c47b00] no frame!
+[h264 @ 0x55c1337b9a80] no frame!
+[h264 @ 0x55c1337b9a80] no frame!
+[h264 @ 0x55c13f7dc880] no frame!
+[h264 @ 0x55c13f7dc880] no frame!
+[h264 @ 0x55c13f7dc880] no frame!
+[h264 @ 0x55c13f7dc880] no frame!
+[h264 @ 0x55c152bd5b00] no frame!
+[h264 @ 0x55c152bd5b00] no frame!
+[h264 @ 0x55c16503f680] no frame!
+[h264 @ 0x55c16503f680] no frame!
+[h264 @ 0x55c16503f680] no frame!
+[h264 @ 0x55c16503f680] no frame!
+[h264 @ 0x55c152f79680] no frame!
+[h264 @ 0x55c152f79680] no frame!
+[h264 @ 0x55c16503e000] no frame!
+[h264 @ 0x55c16503e000] no frame!
+[h264 @ 0x55c1533be400] no frame!
+[h264 @ 0x55c1533be400] no frame!
+[h264 @ 0x55c152f7b600] no frame!
+[h264 @ 0x55c152f7b600] no frame!
+[h264 @ 0x55c152f7b600] no frame!
+[h264 @ 0x55c152f7b600] no frame!
+[h264 @ 0x55c152bd5b00] no frame!
+[h264 @ 0x55c152bd5b00] no frame!
+[h264 @ 0x55c152cf1600] no frame!
+[h264 @ 0x55c152cf1600] no frame!
+[h264 @ 0x55c152cf1600] no frame!
+[h264 @ 0x55c152cf1600] no frame!
+[h264 @ 0x55c152f7b600] no frame!
+[h264 @ 0x55c152f7b600] no frame!
+[h264 @ 0x55c178c46d80] no frame!
+[h264 @ 0x55c178c46d80] no frame!
+[h264 @ 0x55c152f78900] no frame!
+[h264 @ 0x55c152f78900] no frame!
+[h264 @ 0x55c178c46d80] no frame!
+[h264 @ 0x55c178c46d80] no frame!
+[h264 @ 0x55c12bc6e400] no frame!
+[h264 @ 0x55c12bc6e400] no frame!
+[h264 @ 0x55c11c836900] no frame!
+[h264 @ 0x55c11c836900] no frame!
+[h264 @ 0x55c143d84480] no frame!
+[h264 @ 0x55c143d84480] no frame!
+[h264 @ 0x55c1533be400] no frame!
+[h264 @ 0x55c1533be400] no frame!
+[h264 @ 0x55c152d0e400] no frame!
+[h264 @ 0x55c152d0e400] no frame!
+[h264 @ 0x55c143d80900] no frame!
+[h264 @ 0x55c143d80900] no frame!
+[h264 @ 0x55c1337b9a80] no frame!
+[h264 @ 0x55c1337b9a80] no frame!
+[h264 @ 0x55c1337b9600] no frame!
+[h264 @ 0x55c1337b9600] no frame!
+[h264 @ 0x55c178c46d80] no frame!
+[h264 @ 0x55c178c46d80] no frame!
+[h264 @ 0x55c152f79f80] no frame!
+[h264 @ 0x55c152f79f80] no frame!
+[h264 @ 0x55c152f79200] no frame!
+[h264 @ 0x55c152f79200] no frame!
+[h264 @ 0x55c152bd7180] no frame!
+[h264 @ 0x55c152bd7180] no frame!
+[h264 @ 0x55c152f7b600] no frame!
+[h264 @ 0x55c152f7b600] no frame!
+[h264 @ 0x55c152f79f80] no frame!
+[h264 @ 0x55c152f79f80] no frame!
+[h264 @ 0x55c127af7b00] no frame!
+[h264 @ 0x55c127af7b00] no frame!
+[h264 @ 0x55c127af7b00] no frame!
+[h264 @ 0x55c127af7b00] no frame!
+[h264 @ 0x55c11c836900] no frame!
+[h264 @ 0x55c11c836900] no frame!
+[h264 @ 0x55c11c836900] no frame!
+[h264 @ 0x55c11c836900] no frame!
+[h264 @ 0x55c11c836900] no frame!
+[h264 @ 0x55c11c836900] no frame!
+[h264 @ 0x55c152cf0880] no frame!
+[h264 @ 0x55c152cf0880] no frame!
+[h264 @ 0x55c11c2fc400] no frame!
+[h264 @ 0x55c11c2fc400] no frame!
+[h264 @ 0x55c11c838880] no frame!
+[h264 @ 0x55c11c838880] no frame!
+[h264 @ 0x55c152f7a880] no frame!
+[h264 @ 0x55c152f7a880] no frame!
+[h264 @ 0x55c1533bd200] no frame!
+[h264 @ 0x55c1533bd200] no frame!
+[h264 @ 0x55c152f79b00] no frame!
+[h264 @ 0x55c152f79b00] no frame!
+[h264 @ 0x55c152ceed80] no frame!
+[h264 @ 0x55c152ceed80] no frame!
+[h264 @ 0x55c152ceed80] no frame!
+[h264 @ 0x55c152ceed80] no frame!
+[h264 @ 0x55c152f79b00] no frame!
+[h264 @ 0x55c152f79b00] no frame!
+[h264 @ 0x55c143d86400] no frame!
+[h264 @ 0x55c143d86400] no frame!
+[h264 @ 0x55c12b5ebf80] no frame!
+[h264 @ 0x55c12b5ebf80] no frame!
+[h264 @ 0x55c126595600] no frame!
+[h264 @ 0x55c126595600] no frame!
+[h264 @ 0x55c126595600] no frame!
+[h264 @ 0x55c126595600] no frame!
+[h264 @ 0x55c126595600] no frame!
+[h264 @ 0x55c126595600] no frame!
+[h264 @ 0x55c143d86400] no frame!
+[h264 @ 0x55c143d86400] no frame!
+[h264 @ 0x55c1533bfa80] no frame!
+[h264 @ 0x55c1533bfa80] no frame!
+[h264 @ 0x55c1337b9600] no frame!
+[h264 @ 0x55c1337b9600] no frame!
+[h264 @ 0x55c126595600] no frame!
+[h264 @ 0x55c126595600] no frame!
+[h264 @ 0x55c152f78d80] no frame!
+[h264 @ 0x55c152f78d80] no frame!
+[h264 @ 0x55c152f78000] no frame!
+[h264 @ 0x55c152f78000] no frame!
+[h264 @ 0x55c178c48d00] no frame!
+[h264 @ 0x55c178c48d00] no frame!
+[h264 @ 0x55c143d83180] no frame!
+[h264 @ 0x55c143d83180] no frame!
+[h264 @ 0x55c152f7a400] no frame!
+[h264 @ 0x55c152f7a400] no frame!
+[h264 @ 0x55c1337b2000] no frame!
+[h264 @ 0x55c1337b2000] no frame!
+[h264 @ 0x55c143d83180] no frame!
+[h264 @ 0x55c143d83180] no frame!
+[h264 @ 0x55c143d83180] no frame!
+[h264 @ 0x55c143d83180] no frame!
+[h264 @ 0x55c143d83180] no frame!
+[h264 @ 0x55c143d83180] no frame!
+[h264 @ 0x55c178c46d80] no frame!
+[h264 @ 0x55c178c46d80] no frame!
+[h264 @ 0x55c1337b5a80] no frame!
+[h264 @ 0x55c1337b5a80] no frame!
+[h264 @ 0x55c1337b9a80] no frame!
+[h264 @ 0x55c1337b9a80] no frame!
+[h264 @ 0x55c1337b7b00] no frame!
+[h264 @ 0x55c1337b7b00] no frame!
+[h264 @ 0x55c178c46900] no frame!
+[h264 @ 0x55c178c46900] no frame!
+[h264 @ 0x55c152bd5b00] no frame!
+[h264 @ 0x55c152bd5b00] no frame!
+[h264 @ 0x55c178c46900] no frame!
+[h264 @ 0x55c178c46900] no frame!
+[h264 @ 0x55c143d83a80] no frame!
+[h264 @ 0x55c143d83a80] no frame!
+[h264 @ 0x55c143d83180] no frame!
+[h264 @ 0x55c143d83180] no frame!
+[h264 @ 0x55c143d80900] no frame!
+[h264 @ 0x55c143d80900] no frame!
+[h264 @ 0x55c1533bd200] no frame!
+[h264 @ 0x55c1533bd200] no frame!
+[h264 @ 0x55c1337b7b00] no frame!
+[h264 @ 0x55c1337b7b00] no frame!
+[h264 @ 0x55c1337b7b00] no frame!
+[h264 @ 0x55c1337b7b00] no frame!
+[h264 @ 0x55c152d0ad00] no frame!
+[h264 @ 0x55c152d0ad00] no frame!
+[h264 @ 0x55c11c2fc400] no frame!
+[h264 @ 0x55c11c2fc400] no frame!
+[h264 @ 0x55c11c2fc400] no frame!
+[h264 @ 0x55c11c2fc400] no frame!
+[h264 @ 0x55c152cf0880] no frame!
+[h264 @ 0x55c152cf0880] no frame!
+[h264 @ 0x55c152cf0880] no frame!
+[h264 @ 0x55c152cf0880] no frame!
+[h264 @ 0x55c11c2fc400] no frame!
+[h264 @ 0x55c11c2fc400] no frame!
+[h264 @ 0x55c143d86d00] no frame!
+[h264 @ 0x55c143d86d00] no frame!
+[h264 @ 0x55c143d80900] no frame!
+[h264 @ 0x55c143d80900] no frame!
+[h264 @ 0x55c152f7ba80] no frame!
+[h264 @ 0x55c152f7ba80] no frame!
+[h264 @ 0x55c152f78d80] no frame!
+[h264 @ 0x55c152f78d80] no frame!
+[h264 @ 0x55c152f79f80] no frame!
+[h264 @ 0x55c152f79f80] no frame!
+[h264 @ 0x55c12bc6ed00] no frame!
+[h264 @ 0x55c12bc6ed00] no frame!
+[h264 @ 0x55c1533bed00] no frame!
+[h264 @ 0x55c1533bed00] no frame!
+[h264 @ 0x55c12b5ed600] no frame!
+[h264 @ 0x55c12b5ed600] no frame!
+[h264 @ 0x55c152f7a400] no frame!
+[h264 @ 0x55c152f7a400] no frame!
+[h264 @ 0x55c143d84480] no frame!
+[h264 @ 0x55c143d84480] no frame!
+[h264 @ 0x55c152bd5b00] no frame!
+[h264 @ 0x55c152bd5b00] no frame!
+[h264 @ 0x55c152f79f80] no frame!
+[h264 @ 0x55c152f79f80] no frame!
+[h264 @ 0x55c143d87600] no frame!
+[h264 @ 0x55c143d87600] no frame!
+[h264 @ 0x55c178c46000] no frame!
+[h264 @ 0x55c178c46000] no frame!
+[h264 @ 0x55c178c47b00] no frame!
+[h264 @ 0x55c178c47b00] no frame!
+[h264 @ 0x55c152f79f80] no frame!
+[h264 @ 0x55c152f79f80] no frame!
+[h264 @ 0x55c178c47b00] no frame!
+[h264 @ 0x55c178c47b00] no frame!
+[h264 @ 0x55c143d86400] no frame!
+[h264 @ 0x55c143d86400] no frame!
+[h264 @ 0x55c12b16a000] no frame!
+[h264 @ 0x55c12b16a000] no frame!
+[h264 @ 0x55c1337b7200] no frame!
+[h264 @ 0x55c1337b7200] no frame!
+[h264 @ 0x55c143d86400] no frame!
+[h264 @ 0x55c143d86400] no frame!
+[h264 @ 0x55c152d0df80] no frame!
+[h264 @ 0x55c152d0df80] no frame!
+[h264 @ 0x55c152d0ed00] no frame!
+[h264 @ 0x55c152d0ed00] no frame!
+[h264 @ 0x55c143d82400] no frame!
+[h264 @ 0x55c143d82400] no frame!
+[h264 @ 0x55c1533bc900] no frame!
+[h264 @ 0x55c1533bc900] no frame!
+[h264 @ 0x55c143d80900] no frame!
+[h264 @ 0x55c143d80900] no frame!
+[h264 @ 0x55c1533bc900] no frame!
+[h264 @ 0x55c1533bc900] no frame!
+[h264 @ 0x55c1533bc900] no frame!
+[h264 @ 0x55c1533bc900] no frame!
+[h264 @ 0x55c1533bf180] no frame!
+[h264 @ 0x55c1533bf180] no frame!
+[h264 @ 0x55c12bc6e400] no frame!
+[h264 @ 0x55c12bc6e400] no frame!
+[h264 @ 0x55c1533bcd80] no frame!
+[h264 @ 0x55c1533bcd80] no frame!
+[h264 @ 0x55c152d0e400] no frame!
+[h264 @ 0x55c152d0e400] no frame!
+[h264 @ 0x55c1533bdb00] no frame!
+[h264 @ 0x55c1533bdb00] no frame!
+[h264 @ 0x55c152d0e880] no frame!
+[h264 @ 0x55c152d0e880] no frame!
+[h264 @ 0x55c1533bc480] no frame!
+[h264 @ 0x55c1533bc480] no frame!
+[h264 @ 0x55c152f79200] no frame!
+[h264 @ 0x55c152f79200] no frame!
+[h264 @ 0x55c11c838880] no frame!
+[h264 @ 0x55c11c838880] no frame!
+[h264 @ 0x55c152f79b00] no frame!
+[h264 @ 0x55c152f79b00] no frame!
+[h264 @ 0x55c11c2fc400] no frame!
+[h264 @ 0x55c11c2fc400] no frame!
+[h264 @ 0x55c152f79b00] no frame!
+[h264 @ 0x55c152f79b00] no frame!
+[h264 @ 0x55c152d0db00] no frame!
+[h264 @ 0x55c152d0db00] no frame!
+[h264 @ 0x55c1337b2480] no frame!
+[h264 @ 0x55c1337b2480] no frame!
+[h264 @ 0x55c1337b2480] no frame!
+[h264 @ 0x55c1337b2480] no frame!
+[h264 @ 0x55c1337b2480] no frame!
+[h264 @ 0x55c1337b2480] no frame!
+[h264 @ 0x55c152d0df80] no frame!
+[h264 @ 0x55c152d0df80] no frame!
+[h264 @ 0x55c150f6a900] no frame!
+[h264 @ 0x55c150f6a900] no frame!
+[h264 @ 0x55c1533bc480] no frame!
+[h264 @ 0x55c1533bc480] no frame!
+[h264 @ 0x55c1533bc480] no frame!
+[h264 @ 0x55c1533bc480] no frame!
+[h264 @ 0x55c143d85200] no frame!
+[h264 @ 0x55c143d85200] no frame!
+[h264 @ 0x55c1337b5a80] no frame!
+[h264 @ 0x55c1337b5a80] no frame!
+[h264 @ 0x55c143d81f80] no frame!
+[h264 @ 0x55c143d81f80] no frame!
+[h264 @ 0x55c13f7dc880] no frame!
+[h264 @ 0x55c13f7dc880] no frame!
+[h264 @ 0x55c12b16d180] no frame!
+[h264 @ 0x55c12b16d180] no frame!
+[h264 @ 0x55c1533bed00] no frame!
+[h264 @ 0x55c1533bed00] no frame!
+[h264 @ 0x55c1533bed00] no frame!
+[h264 @ 0x55c1533bed00] no frame!
+[h264 @ 0x55c143d86880] no frame!
+[h264 @ 0x55c143d86880] no frame!
+[h264 @ 0x55c178c47b00] no frame!
+[h264 @ 0x55c178c47b00] no frame!
+[h264 @ 0x55c12b16a000] no frame!
+[h264 @ 0x55c12b16a000] no frame!
+[h264 @ 0x55c1533bdf80] no frame!
+[h264 @ 0x55c1533bdf80] no frame!
+[h264 @ 0x55c152f79b00] no frame!
+[h264 @ 0x55c152f79b00] no frame!
+[h264 @ 0x55c152f79b00] no frame!
+[h264 @ 0x55c152f79b00] no frame!
+[h264 @ 0x55c178c47b00] no frame!
+[h264 @ 0x55c178c47b00] no frame!
+[h264 @ 0x55c143d85f80] no frame!
+[h264 @ 0x55c143d85f80] no frame!
+[h264 @ 0x55c152f7b600] no frame!
+[h264 @ 0x55c152f7b600] no frame!
+[h264 @ 0x55c143d85200] no frame!
+[h264 @ 0x55c143d85200] no frame!
+[h264 @ 0x55c143d86400] no frame!
+[h264 @ 0x55c143d86400] no frame!
+[h264 @ 0x55c143d83180] no frame!
+[h264 @ 0x55c143d83180] no frame!
+[h264 @ 0x55c143d84900] no frame!
+[h264 @ 0x55c143d84900] no frame!
+[h264 @ 0x55c152f78900] no frame!
+[h264 @ 0x55c152f78900] no frame!
+[h264 @ 0x55c152d0f600] no frame!
+[h264 @ 0x55c152d0f600] no frame!
+[h264 @ 0x55c143d84900] no frame!
+[h264 @ 0x55c143d84900] no frame!
+[h264 @ 0x55c1337b5a80] no frame!
+[h264 @ 0x55c1337b5a80] no frame!
+[h264 @ 0x55c143d83180] no frame!
+[h264 @ 0x55c143d83180] no frame!
+[h264 @ 0x55c1337b5a80] no frame!
+[h264 @ 0x55c143d80900] no frame!
+[h264 @ 0x55c1337b5a80] no frame!
+[h264 @ 0x55c143d80900] no frame!
+[h264 @ 0x55c143d80900] no frame!
+[h264 @ 0x55c143d80900] no frame!
+[h264 @ 0x55c152d0f600] no frame!
+[h264 @ 0x55c152d0f600] no frame!
+[h264 @ 0x55c1533bc480] no frame!
+[h264 @ 0x55c1533bc480] no frame!
+[h264 @ 0x55c152d08000] no frame!
+[h264 @ 0x55c152d08000] no frame!
+[h264 @ 0x55c143d82400] no frame!
+[h264 @ 0x55c143d82400] no frame!
+[h264 @ 0x55c11c836900] no frame!
+[h264 @ 0x55c11c836900] no frame!
+[h264 @ 0x55c143d82400] no frame!
+[h264 @ 0x55c143d82400] no frame!
+[h264 @ 0x55c143d82400] no frame!
+[h264 @ 0x55c143d82400] no frame!
+[h264 @ 0x55c152f7a880] no frame!
+[h264 @ 0x55c152f7a880] no frame!
+[h264 @ 0x55c11c838880] no frame!
+[h264 @ 0x55c11c838880] no frame!
+[h264 @ 0x55c152f79b00] no frame!
+[h264 @ 0x55c152f79b00] no frame!
+[h264 @ 0x55c152bd7180] no frame!
+[h264 @ 0x55c152bd7180] no frame!
+[h264 @ 0x55c150f6bb00] no frame!
+[h264 @ 0x55c150f6bb00] no frame!
+[h264 @ 0x55c143d84480] no frame!
+[h264 @ 0x55c143d84480] no frame!
+[h264 @ 0x55c1533be400] no frame!
+[h264 @ 0x55c1533be400] no frame!
+[h264 @ 0x55c152f7b600] no frame!
+[h264 @ 0x55c152f7b600] no frame!
+[h264 @ 0x55c143d81b00] no frame!
+[h264 @ 0x55c143d81b00] no frame!
+[h264 @ 0x55c143d80900] no frame!
+[h264 @ 0x55c143d80900] no frame!
+[h264 @ 0x55c11c836900] no frame!
+[h264 @ 0x55c11c836900] no frame!
+[h264 @ 0x55c152bd5b00] no frame!
+[h264 @ 0x55c152bd5b00] no frame!
+[h264 @ 0x55c1337b2480] no frame!
+[h264 @ 0x55c1337b2480] no frame!
+[h264 @ 0x55c143d80900] no frame!
+[h264 @ 0x55c143d80900] no frame!
+[h264 @ 0x55c143d80900] no frame!
+[h264 @ 0x55c143d80900] no frame!
+[h264 @ 0x55c126595600] no frame!
+[h264 @ 0x55c126595600] no frame!
+[h264 @ 0x55c143d84900] no frame!
+[h264 @ 0x55c143d84900] no frame!
+[h264 @ 0x55c13f7da900] no frame!
+[h264 @ 0x55c13f7da900] no frame!
+[h264 @ 0x55c11c836900] no frame!
+[h264 @ 0x55c11c836900] no frame!
+[h264 @ 0x55c152d0b180] no frame!
+[h264 @ 0x55c152d0b180] no frame!
+[h264 @ 0x55c152d0b180] no frame!
+[h264 @ 0x55c152d0b180] no frame!
+[h264 @ 0x55c13f7dbf80] no frame!
+[h264 @ 0x55c13f7dbf80] no frame!
+[h264 @ 0x55c150f6c880] no frame!
+[h264 @ 0x55c150f6c880] no frame!
+[h264 @ 0x55c178c46480] no frame!
+[h264 @ 0x55c178c46480] no frame!
+[h264 @ 0x55c1533bc480] no frame!
+[h264 @ 0x55c1533bc480] no frame!
+[h264 @ 0x55c178c47f80] no frame!
+[h264 @ 0x55c178c47f80] no frame!
+[h264 @ 0x55c143d85200] no frame!
+[h264 @ 0x55c143d85200] no frame!
+[h264 @ 0x55c152d0ed00] no frame!
+[h264 @ 0x55c152d0ed00] no frame!
+[h264 @ 0x55c178c49180] no frame!
+[h264 @ 0x55c178c49180] no frame!
+[h264 @ 0x55c178c47b00] no frame!
+[h264 @ 0x55c178c47b00] no frame!
