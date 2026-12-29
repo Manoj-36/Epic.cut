@@ -1,0 +1,20 @@
+15.7 eval 2743 ms slow "(async () => {\n  localStorage.clear(); sessionStorage.clear(); for (const n of ['epic-lists', 'epic-files']) await caches.delete(n).catch(() => {});
+21.6 eval 3005 ms slow "({r:document.readyState,u:location.href})"
+24.8 eval 7434 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+32.7 eval 4939 ms slow "((x) => T.imp(...x))(...[[\"space-walk.mp4\"]])"
+38.1 fingers 1708 ms slow [{"pts":[[224.0572967529297,862]],"wait":50},{}]
+172.1 fingers 5489 ms slow [{"pts":[[300.86000671386716,406.59334167480466]],"wait":16},{"pts":[[297.1063677239362,419.76776651600494]],"wait":16},{"pts":[[286.21288309161844,43
+181.1 eval 226 ms FAILED Failed to fetch dynamically imported module: http://127.0.0.1:5290/src/ui/stage/shape.ts
+TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:5290/src/ui/stage/shape.ts "(async (x) => { const { baseSize } = await import('/src/ui/stage/shape.ts'), p = epic.get().project, c = p.tracks.flatMap((k) => k.clips).find((q) =>
+181.7 fingers 5434 ms slow [{"pts":[[310.44667358398436,197.6900033569336]],"wait":16},{"pts":[[306.22382972031204,214.81675565049395]],"wait":16},{"pts":[[293.9686595089545,230
+190.3 eval 2 ms FAILED Failed to fetch dynamically imported module: http://127.0.0.1:5290/src/ui/stage/shape.ts
+TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:5290/src/ui/stage/shape.ts "(async (x) => { const { baseSize } = await import('/src/ui/stage/shape.ts'), p = epic.get().project, c = p.tracks.flatMap((k) => k.clips).find((q) =>
+190.4 eval 2849 ms slow "(async (id, s, w, h) => { const p = epic.get().project; await T.pixels(s, w, h); /* texts are painted again for this size */ const a = await T.pixels
+193.3 eval 3991 ms slow "(async (id, s, w, h) => { const p = epic.get().project; await T.pixels(s, w, h); /* texts are painted again for this size */ const a = await T.pixels
+197.2 eval 4816 ms slow "(async (id, s, w, h) => { const p = epic.get().project; await T.pixels(s, w, h); /* texts are painted again for this size */ const a = await T.pixels
+202.8 fingers 3394 ms slow [{"pts":[[224.41359931320784,199.5593348988836]],"wait":16},{"pts":[[226.4108215778156,200.62516825764826]],"wait":8},{"pts":[[228.40804384242333,201.
+207.5 fingers 3863 ms slow [{"pts":[[189.7356225358096,185.2439804270079]],"wait":16},{"pts":[[188.73701140350573,188.08620271704694]],"wait":8},{"pts":[[187.73840027120184,190.
+221.0 eval 2202 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+325.1 fingers 6903 ms slow [{"pts":[[296.0666732788086,415.12000854492186]],"wait":16},{"pts":[[292.5476367257483,426.97699090200206]],"wait":16},{"pts":[[282.33499488295035,437
+335.2 fingers 6848 ms slow [{"pts":[[296.0666732788086,415.12000854492186]],"wait":16},{"pts":[[292.5476367257483,426.97699090200206]],"wait":16},{"pts":[[282.33499488295035,437
+345.0 fingers 7201 ms slow [{"pts":[[296.0666732788086,415.12000854492186]],"wait":16},{"pts":[[292.5476367257483,426.97699090200206]],"wait":16},{"pts":[[282.33499488295035,437
