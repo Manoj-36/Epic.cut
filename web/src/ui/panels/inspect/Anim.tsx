@@ -103,6 +103,8 @@ let part = 0; const playPart = (from: number, to: number) => {
 
 type Tab = Slot | 'combo';
 const FAV = '\u2606';
+/** The kinds of the moves over a whole clip. */
+const COMBO_KINDS: [string, string[]][] = [['Basic', 'drift driftout c-pulse c-fadezoom c-inout c-pop panL panR'], ['Motion', 'c-rushthrough c-rushup c-spin c-flip c-snap c-shakezoom c-rotate c-tiltpan c-tilt c-pendulum']].map(([n, l]) => [n, l.split(' ')]);
 /** Combo is a move over the whole clip. It is kept where a loop is, so a clip has one or the other. */
 export const Animate = ({ c }: { c: Clip }) => {
   const combo = COMBOS.has(c.animLoop), [tab, setTab] = useState<Tab>(() => (!c.animIn && !c.animOut && c.animLoop ? (combo ? 'combo' : 'loop') : 'in')), [group, setGroup] = useState('all'), [q, setQ] = useState(''), [looking, setLooking] = useState(false), row = useRef<HTMLDivElement>(null);
@@ -121,14 +123,14 @@ export const Animate = ({ c }: { c: Clip }) => {
     if (id) { const at = slot === 'out' ? Math.max(c.start, c.start + c.dur - c.animOutDur - 0.3) : c.start; playPart(at, Math.min(c.start + c.dur - 0.05, tab === 'combo' ? at + 8 : slot === 'loop' ? at + 2.5 : slot === 'in' ? at + c.animInDur + 0.5 : Infinity)); }
   };
   const ordered = tab === 'combo' ? list : isText ? [...(slot === 'loop' ? PIECE_LOOP : PIECE_IN), ...list.filter((a) => a.text), ...list.filter((a) => !a.text)] : list;
-  const groups = tab === 'combo' ? [] : MOVE_GROUPS[slot === 'loop' ? 'loop' : 'in'].filter(([, ids]) => ordered.some((a) => ids.includes(a.id))), ids = groups.find(([n]) => n === group)?.[1], find = q.trim().toLowerCase();
+  const groups = tab === 'combo' ? COMBO_KINDS : MOVE_GROUPS[slot === 'loop' ? 'loop' : 'in'].filter(([, ids]) => ordered.some((a) => ids.includes(a.id))), ids = groups.find(([n]) => n === group)?.[1], find = q.trim().toLowerCase();
   const nameOf = (a: Anim) => (slot === 'out' ? outName(a) : a.name), other = ALSO[slot === 'loop' ? 'loop' : 'in'], byId = (l: string[]) => l.flatMap((id) => ordered.find((a) => a.id === id) ?? []);
   const shown = find ? ordered.filter((a) => `${nameOf(a)} ${a.name} ${other[a.id] ?? ''}`.toLowerCase().includes(find)) : group === FAV ? byId(stars) : ids ? byId(ids) : ordered, chosen = cur && ordered.find((a) => a.id === cur), kept = stars.includes(cur);
   useEffect(() => { const r = row.current, e = r?.querySelector<HTMLElement>('.on'); if (r && e) r.scrollLeft = e.offsetLeft - (r.clientWidth - e.offsetWidth) / 2; }, [group, tab, looking]);
   const dot = (on: boolean) => (on ? ' ·' : '');
   return (
     <>
-      <div className="px-stick"><Chips items={[{ id: 'in', name: `In${dot(!!c.animIn)}` }, { id: 'out', name: `Out${dot(!!c.animOut)}` }, { id: 'combo', name: `Combo${dot(combo)}` }, { id: 'loop', name: `Loop${dot(!!c.animLoop && !combo)}` }]} value={tab} onChange={(v) => { setTab(v as Tab); setGroup('all'); }} /></div>
+      <div className="px-stick px-four"><Chips items={[{ id: 'in', name: `In${dot(!!c.animIn)}` }, { id: 'out', name: `Out${dot(!!c.animOut)}` }, { id: 'combo', name: `Combo${dot(combo)}` }, { id: 'loop', name: `Loop${dot(!!c.animLoop && !combo)}` }]} value={tab} onChange={(v) => { setTab(v as Tab); setGroup('all'); }} /></div>
       {looking ? <label className="fx-find"><Icon n="search" s={18} /><input type="search" autoFocus placeholder="Search animations" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.stopPropagation()} aria-label="Search animations" /><Btn icon="close" title="Close search" onClick={() => { setLooking(false); setQ(''); }} /></label>
         : <div className="fx-chips">
           <Btn icon="search" title="Search animations" onClick={() => setLooking(true)} />

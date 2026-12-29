@@ -1,6 +1,6 @@
 # Filters, colour and effects
 
-124 filters, 219 effects, 107 transitions, all in groups, colour tables from files, wheels, curves and single colours. All names, recipes and shaders are our own; nothing was taken from another app or preset pack, so there is no licence to keep.
+124 filters, 219 effects, 176 transitions, all in groups, colour tables from files, wheels, curves and single colours. Recipes and shaders are our own, except 58 transitions from gl-transitions (MIT, `web/src/engine/shaders.glt.ts`, whose licence stands in licences.txt). Transitions and clip moves carry the names people know from other editors; ids and old names stay.
 
 ## Where things are
 
@@ -209,3 +209,14 @@ Smoulder, Fan of copies, Crowd of one and Vanishing line were over a limit at fi
 - **Adding one.** Body and, for earlier pictures, a line in `LIGHT_HEAD`; a line in `EFFECTS`, words in `ALSO`, a line in `LIGHT_6` of `tests/fresh.ts`.
 - **Cost** on the weak device at 1280 by 720, preview / full, in processor milliseconds on a busy machine (limits 640 / 1100): lightburst 314/905, neonscan 464/503, mirrorball 429/395, foilsweep 341/335, camerapops 326/290, smoulder 234/970, inkframes 291/410, burnthrough 221/353, prismsplit 184/348; punch 70/614, spectre 95/819, flare 395/389, tape 570/561, neon 575/541, glints 178/1344 (over the full limit, in exports and stills only; it was 1049 to 1140 before); oil in the same runs up to 1715. Not measured: halation, echo, dream, rainbow, leak, lights, timetrail.
 - **Limits.** Trails show little on a clip in which hardly anything moves. The red halo and the glow of a filter cannot be part of a filter: a filter sees one point at a time. Beats run at two a second and do not listen to the music; Speed sets them.
+
+## Transitions and clip moves by their known names (28 December)
+
+- **Names.** `TRANSITIONS` in `core/catalog.ts` has the words people search in other editors, in 13 groups that are also the tabs after Trending (`core/shelves.ts`). What a name was before stands in `ALSO.transition`, and so does every brand (vhs, polaroid, matrix, rubik), which is never shown.
+- **Ours.** `engine/shaders.cuts.ts`: Flash zoom, Roll, Pull in, RGB split, Wave, Squeeze, Split, RGB shake, Swing, Sparkle, Step zoom.
+- **Borrowed.** `engine/shaders.glt.ts`: 58 of the 501 of gl-transitions, chosen by eye from about 200 drawn on the same two pictures; author, name there and licence stand in each entry. `gltSource` hands them the pictures the way they expect and makes the first and last moment the plain pictures. Two were changed to read less often (Film burn, Cross zoom). Not taken: what is close to one of ours, what starts or ends beside the pictures, abstract ones.
+- **Settings.** `TRANS_SETS`: strength, size, colors, ways; `dur` only where one is made for a certain length. An older one with a strength looks as it always did at half way, which is where it starts. A borrowed one that begins with `// turn h` or `// turn v` can go four ways: the measuring is turned, not the pictures.
+- **Clip moves.** New in and out: Swipe, Rotate, Spring, Shake, Pop up, Wiggle, Float, Tumble; new loop: Jump. `OUT_NAMES` holds what a move is called on its way out. **Combo** (`COMBOS`): 18 moves that run once over the whole clip, 14 of them new; kept in `clip.animLoop`, so a clip has a combo or a loop. Those that come and go by themselves (`comboGoes`) take the place of ways in and out.
+- **Adding one.** A transition: also a line in `TRANSITIONS_7` of `tests/fresh.ts`, a line in `tools/tiles.json`, then `node tools/tiles.mjs --kind=transition --only=ID`, and once more with `--loops`.
+- **Measured** by `tests/e2e/scenarios/33-cuts.mjs` (ends, shows, new, settings, the panel, the wall) and `tests/cuts.test.ts`.
+
