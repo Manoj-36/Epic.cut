@@ -1,0 +1,252 @@
+[
+ {
+  "id": "33-space/surface",
+  "device": "iphone-4-17-s",
+  "checks": [
+   {
+    "name": "ground: the text stays put, at least 95%",
+    "ok": true,
+    "detail": 100
+   },
+   {
+    "name": "ground: within 5 degrees",
+    "ok": true,
+    "detail": 3.367192619745454
+   },
+   {
+    "name": "ground: one sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "ground: the text lies over the surface",
+    "ok": true,
+    "detail": [
+     1,
+     2
+    ]
+   },
+   {
+    "name": "wall: the text stays put, at least 95%",
+    "ok": true,
+    "detail": 100
+   },
+   {
+    "name": "wall: within 5 degrees",
+    "ok": true,
+    "detail": 1.2033184916743118
+   },
+   {
+    "name": "wall: one sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "wall: the text lies over the surface",
+    "ok": true,
+    "detail": [
+     2,
+     4
+    ]
+   },
+   {
+    "name": "the engine draws it there",
+    "ok": true,
+    "detail": [
+     0.24162968845170701,
+     1.1311936593830383
+    ]
+   },
+   {
+    "name": "a tap on the text chooses it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a finger moves the text on the surface",
+    "ok": true,
+    "detail": [
+     [
+      0.6017681025242501,
+      0.3642860005508133,
+      5.27859520793522
+     ],
+     [
+      0.5012013245514939,
+      0.33287111374157646,
+      5.24413995749363
+     ]
+    ]
+   },
+   {
+    "name": "the surface stays",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "chosen in the row",
+    "ok": true,
+    "detail": [
+     "cmy8jxvlnam222",
+     "cmy8jxvlnam222"
+    ]
+   },
+   {
+    "name": "a finger moves the surface, and the text goes along",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "one undo takes that back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Tilt Z turns both",
+    "ok": true,
+    "detail": [
+     25,
+     25
+    ]
+   },
+   {
+    "name": "Tilt Y turns both",
+    "ok": true,
+    "detail": [
+     20,
+     20
+    ]
+   },
+   {
+    "name": "Tilt X turns both",
+    "ok": true,
+    "detail": [
+     -15,
+     -15
+    ]
+   },
+   {
+    "name": "width and height",
+    "ok": true,
+    "detail": [
+     0.6,
+     0.4
+    ]
+   },
+   {
+    "name": "hidden, only the text is seen",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a second text on the same surface, not over the first",
+    "ok": true,
+    "detail": [
+     -0.07756440281030444,
+     0.038102661394446624
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ground: surface and text within 6 of 720, degrees off": [
+    98.9,
+    100,
+    3.4
+   ],
+   "wall: surface and text within 6 of 720, degrees off": [
+    100,
+    100,
+    1.2
+   ],
+   "drawn against worked out": [
+    0.2,
+    1.1
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 54.224
+ },
+ {
+  "id": "33-space/again",
+  "device": "iphone-4-17-s",
+  "checks": [
+   {
+    "name": "made at 0.1 s it is there from the first picture to the last",
+    "ok": true,
+    "detail": [
+     0,
+     5
+    ]
+   },
+   {
+    "name": "made at 2.5 s it is there from the first picture to the last",
+    "ok": true,
+    "detail": [
+     0,
+     5
+    ]
+   },
+   {
+    "name": "made at 4.8 s it is there from the first picture to the last",
+    "ok": true,
+    "detail": [
+     0,
+     5
+    ]
+   },
+   {
+    "name": "it asks for one more scan",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the text stands in the new scan",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and lasts for the whole clip",
+    "ok": true,
+    "detail": [
+     0,
+     5
+    ]
+   },
+   {
+    "name": "it looks as before where it was put",
+    "ok": true,
+    "detail": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "not asked again",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "moved by, points of 720": [
+    0,
+    0,
+    0
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 44.421
+ }
+]
