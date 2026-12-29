@@ -97,7 +97,7 @@ void main(){
     vec3 n=texture(u_tex,q+vec2(px.x,0)).rgb+texture(u_tex,q-vec2(px.x,0)).rgb+texture(u_tex,q+vec2(0,px.y)).rgb+texture(u_tex,q-vec2(0,px.y)).rgb;
     c+=(c-n*.25)*u_c.y*2.2*al;
   }
-  if(u_clar!=0.){ float l=luma(c), d=l-luma(texture(u_wide,q).rgb/max(al,1e-3)), m=2.*l-1.; c+=u_clar*(u_clar>0.?1.25:.75)*d/(1.+2.5*abs(d))*(1.-m*m*m*m)*al; }
+  if(u_clar!=0.){ float l=luma(c), d=l-luma(texture(u_wide,q).rgb/max(al,1e-3)), m=2.*l-1.; c+=u_clar*(u_clar>0.?.95:.7)*d/(1.+2.5*abs(d))*(1.-m*m*m*m)*al; }
   if(u_keyOn){
     float d=distance(chroma(c),chroma(u_key.rgb));
     float m=smoothstep(u_key.a*.5,u_key.a*.5+u_keyS*.4+.01,d);

@@ -129,5 +129,5 @@ export const Tables = ({ c }: { c: Clip }) => {
 };
 
 export type GradeTab = 'basic' | 'colours' | 'curves' | 'wheels' | 'table' | 'presets';
-export const GRADE_TABS: { id: GradeTab; name: string }[] = [{ id: 'basic', name: 'Basic' }, { id: 'colours', name: 'HSL' }, { id: 'curves', name: 'Curves' }, { id: 'wheels', name: 'Color wheel' }, { id: 'table', name: 'LUT' }, { id: 'presets', name: 'Presets' }];
+export const GRADE_TABS: { id: GradeTab; name: string }[] = [{ id: 'basic', name: 'Basic' }, { id: 'presets', name: 'Presets' }, { id: 'colours', name: 'HSL' }, { id: 'curves', name: 'Curves' }, { id: 'wheels', name: 'Color wheel' }, { id: 'table', name: 'LUT' }];
 export const GradeTabs = ({ value, onChange }: { value: GradeTab; onChange: (t: GradeTab) => void }) => <Chips items={GRADE_TABS} value={value} onChange={onChange} />;
