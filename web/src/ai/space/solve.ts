@@ -7,6 +7,7 @@
 // All cameras, points and the lens are then put right together (bundle adjustment). 4. The pictures between are placed last.
 // Points are four numbers (x, y, z, w) of length 1, so a hill far away (w near 0) is as easy as a stone at one's feet. What does
 // not fit, such as people walking, loses its vote bit by bit.
+import { type Quat, quatOf, rowsOfQuat } from '../../core/space.ts';
 import type { Trails } from './trails';
 
 /** Pictures are measured from their middle in units of the longer side. A camera takes a point p to turn * p + place * w. */
@@ -163,6 +164,13 @@ const holds = (kind: Kind, poses: Pose[], sure: number[], trails: { from: number
   const n = poses.length, B = 8, link = new Array<number>(n).fill(0), eyes = poses.map(eye), step = (i: number) => (i < B ? 0 : Math.hypot(...[0, 1, 2].map((k) => eyes[i][k] - eyes[i - B][k]))); for (const t of trails) for (let i = t.from + B; i < t.from + t.xy.length / 2; i++) link[i]++;
   const usual = median(link.slice(B)), pace = median(eyes.map((_, i) => step(i)).slice(B)), out: [number, number][] = []; let from = -1;
   for (let i = 0; i <= n; i++) { const ok = i < n && sure[i] > 0.3 && (i < B || (link[i] >= Math.max(8, usual * 0.2) && !(kind === 'moves' && link[i] < usual * 0.6 && step(i) > 4 * pace))); if (ok && from < 0) from = i; else if (!ok && from >= 0) { if (i - from >= 15) out.push([from, i - 1]); from = -1; } }
+  // A moment too shaken or blurred to be sure of, with enough corners seen both before and after it: places go on together. The camera goes evenly over it.
+  for (let k = 0; k + 1 < out.length; ) {
+    const a = out[k][1], b = out[k + 1][0], over = trails.filter((t) => t.from <= a && t.from + t.xy.length / 2 > b).length, way = Math.hypot(...[0, 1, 2].map((m) => eyes[b][m] - eyes[a][m]));
+    if (b - a > 13 || over < Math.max(8, usual * 0.2) || (kind === 'moves' && way > (3 * pace * (b - a)) / B)) { k++; continue; }
+    const p = quatOf(poses[a].r), q = quatOf(poses[b].r), same = p[0] * q[0] + p[1] * q[1] + p[2] * q[2] + p[3] * q[3] < 0 ? -1 : 1; for (let i = a + 1; i < b; i++) if (sure[i] <= 0.3) { const m = (i - a) / (b - a), z = p.map((v, x) => v + (q[x] * same - v) * m), l = Math.hypot(...z), r = rowsOfQuat(z.map((v) => v / l) as Quat), e = eyes[a].map((v, x) => v + (eyes[b][x] - v) * m); poses[i] = { r, t: [0, 1, 2].map((x) => -(r[x * 3] * e[0] + r[x * 3 + 1] * e[1] + r[x * 3 + 2] * e[2])) }; }
+    out.splice(k, 2, [out[k][0], out[k + 1][1]]);
+  }
   return out;
 };
 
@@ -219,10 +227,41 @@ export const solve = (T: Trails, wish: Wish = {}): Solved => {
     for (;;) {
       let to = -1, from = -1, many = 0; for (let k = 0; k < K; k++) if (!cams[k]) { const near = cams[k - 1] ? k - 1 : cams[k + 1] ? k + 1 : -1; if (near < 0) continue; const c = seen[keys[k]].filter((j) => X.has(j)).length; if (c > many) { many = c; to = k; from = near; } }
       if (to < 0 || many < least) return f;
-      const js = seen[keys[to]].filter((j) => X.has(j)), q = place(f, cams[from]!, js.map((j) => X.get(j)!), js.map((j) => at(list[j], keys[to])!), false); cams[to] = q.pose; fill(f, cams, X, to);
+      const js = seen[keys[to]].filter((j) => X.has(j)), P = js.map((j) => X.get(j)!), uv = js.map((j) => at(list[j], keys[to])!); let q = place(f, cams[from]!, P, uv, false);
+      // Begun once more from where the camera would be if it went on as before: beside a walker it can seem to stand still. Of two that explain about as much, the steadier one.
+      const old = cams[from + from - to]; if (old) {
+        const g = eye(old), h = eye(cams[from]!), long = Math.abs(keys[to] - keys[from]) / Math.max(1, Math.abs(keys[from] - keys[from + from - to])), go = [0, 1, 2].map((i) => (h[i] - g[i]) * long), way = Math.hypot(go[0], go[1], go[2]), { r } = cams[from]!, on = [h[0] + go[0], h[1] + go[1], h[2] + go[2]];
+        const q2 = place(f, { r, t: [0, 1, 2].map((i) => -(r[i * 3] * on[0] + r[i * 3 + 1] * on[1] + r[i * 3 + 2] * on[2])) }, P, uv, false), worth = (z: typeof q) => { const e = eye(z.pose), d = Math.hypot(e[0] - h[0], e[1] - h[1], e[2] - h[2]); return z.fit - 0.12 * Math.min(1, Math.abs(Math.log((d + 1e-9) / (way + 1e-9))) / 2); }; if (worth(q2) > worth(q)) q = q2;
+      }
+      cams[to] = q.pose; fill(f, cams, X, to);
       if (rounds) { const way = to - from, o = bundle(f, cams, X, (k) => (to - k) * way >= 0 && (to - k) * way < 9); if (o.c.length > 3) { adjust(o.B, { rounds, enough: 1e-3, hold: (c) => (to - o.c[c]) * way > 5 || o.c.length < 7 && o.c[c] === from - way * 2 }); put(o, cams, X); } }
       if (wish.stop?.()) return f;
     }
+  };
+  /**
+   * How far the camera goes can only be told against places seen before. Where somebody walks along in front of it and little else stays in sight, the sums
+   * can take the camera for standing still, and all that follows is worked out a thousand times too small. So at every picture the places seen on both
+   * sides of it are measured from either side alone: where they lie nearer or farther from one side by the same share, all that follows is stretched by it.
+   */
+  const level = (f: number, cams: (Pose | null)[]): boolean => {
+    const SIDE = 6;
+    const near = (b: number, least: number, wide: number) => {
+      const o = eye(cams[b]!), ask = (k0: number, k1: number, j: number) => {
+        const sees: { q: Pose; u: number; v: number }[] = []; for (let k = k0; k <= k1; k++) { const p = cams[k] && at(list[j], keys[k]); if (p) sees.push({ q: cams[k]!, u: p[0], v: p[1] }); } if (sees.length < least) return 0;
+        const x = meet(f, sees); if (!x || x[3] < 1e-9) return 0; const p = [x[0] / x[3], x[1] / x[3], x[2] / x[3]], way = (q: Pose) => { const c = eye(q), d = [p[0] - c[0], p[1] - c[1], p[2] - c[2]], l = Math.hypot(d[0], d[1], d[2]); return d.map((v) => v / l); }, m = way(sees[0].q), n = way(sees[sees.length - 1].q);
+        return Math.hypot(m[0] - n[0], m[1] - n[1], m[2] - n[2]) < wide ? 0 : Math.hypot(p[0] - o[0], p[1] - o[1], p[2] - o[2]);
+      };
+      const l: number[] = []; for (const j of seen[keys[b]]) { const A = ask(Math.max(0, b - SIDE), b, j); if (!A) continue; const Z = ask(b, Math.min(K - 1, b + SIDE), j); if (Z) l.push(Math.log(A / Z)); }
+      const m = median(l), off = median(l.map((v) => Math.abs(v - m))); return { b, m, off, n: l.length };
+    };
+    let best: { b: number; m: number; off: number; n: number } | null = null, most = 0;
+    for (let b = 2; b < K - 2; b++) {
+      if (!cams[b]) continue; let q = near(b, 3, 0.012); if (q.n < 4) q = near(b, 2, 0.006);
+      if (Math.abs(q.m) < 0.25 || q.n < (Math.abs(q.m) > 0.8 ? 3 : 8) || q.off > Math.max(0.25, Math.abs(q.m) * 0.2)) continue; const good = (Math.min(q.n, 12) * Math.min(3, Math.abs(q.m))) / (0.05 + q.off); if (good > most) { most = good; best = q; }
+    }
+    if (!best) return false; const { b, m } = best, o = eye(cams[b]!), s = Math.exp(m);
+    for (let k = b + 1; k < K; k++) { const q = cams[k]; if (!q) continue; const e = eye(q), g = [0, 1, 2].map((i) => o[i] + (e[i] - o[i]) * s); cams[k] = { r: q.r, t: [0, 1, 2].map((i) => -(q.r[i * 3] * g[0] + q.r[i * 3 + 1] * g[1] + q.r[i * 3 + 2] * g[2])) }; }
+    log(`  after picture ${keys[b]} all is stretched by ${s.toFixed(3)} (${best.n} places, apart by ${best.off.toFixed(2)})`); return true;
   };
   const lenses = wish.f ? [wish.f] : [LENS, 1.1, 0.58, 1.6];
   for (const c of firsts) {
@@ -241,6 +280,7 @@ export const solve = (T: Trails, wish: Wish = {}): Solved => {
 
   // 3. the rest of the clip, then all together
   const { cams, X } = best; let f = best.f; log(`begun after ${clock()}`); f = grow(f, cams, X, K > 40 ? 2 : 4, 12); wish.tell?.(0.7); log(`grown after ${clock()}`);
+  for (let go = 0; go < 6 && level(f, cams); go++) { X.clear(); fill(f, cams, X); const o = bundle(f, cams, X); adjust(o.B, { rounds: 10, enough: 1e-3 }); put(o, cams, X); }
   for (let again = 0; again < 2; again++) {
     fill(f, cams, X); const o = bundle(f, cams, X); adjust(o.B, { rounds: again ? 6 : 12, lens: !wish.f, guess: LENS, enough: 5e-4 }); f = put(o, cams, X);
     const e = offs(o.B), of = o.p.map(() => [] as number[]); o.B.obs.forEach((b, i) => of[b.p].push(e[i])); const lim = Math.max(3 / toPt, 4 * median(Array.from(e))); o.p.forEach((j, i) => { if (!of[i].length || median(of[i]) > lim) X.delete(j); }); wish.tell?.(0.7 + 0.12 * (again + 1)); log(`together after ${clock()}, lens ${f.toFixed(3)}, off ${(median(Array.from(e)) * toPt).toFixed(2)}`); if (wish.stop?.()) return none;

@@ -2,7 +2,7 @@
 import { useSyncExternalStore } from 'react';
 import { type Clip, type Project, type Space, assetOf, clamp, clipEnd, findClip, mainTrack, newClip, timelineTime, DEFAULT_TEXT } from '../../core/model.ts';
 import { isSurface, newSurface, onSame, placeOn, shareSheet, sheetOnly, sizeOf, surfaceOf } from '../../core/surface.ts';
-import { type SceneFile, knows, readScene, stretchAt } from '../../core/space.ts';
+import { type SceneFile, knows, readScene, slipped, stretchAt } from '../../core/space.ts';
 import type { FromSpace, ToSpace } from '../../ai/space/protocol.ts';
 import { solvedOf } from '../../ai/space/keep.ts';
 import { seenAt } from '../../ai/space/surface.ts';
@@ -11,7 +11,7 @@ import { addClip, addExtra, between, edit, editClip, get, landing, player, quiet
 import { baseSize } from '../stage/shape.ts';
 import { canFollow, footage, under } from '../track/track.ts';
 import { type Spot, type Target, dotsAt, grips, settled, sheetFor, targetAt, targetOf } from './marks.ts';
-import { type Look, type StandOn, found, lookAt, standing } from './place.ts';
+import { type Look, type StandOn, carried, found, lookAt, standing } from './place.ts';
 
 interface S {
   foot: string | null; // the clip chosen by hand; else the one under the playhead
@@ -39,7 +39,7 @@ export const sceneFor = (c: Clip | null): SceneFile | null => {
 export const footNow = (p: Project = get().project, t = player.time): Clip | null => { const c = s.foot ? findClip(p, s.foot)?.clip : null; return c && canFollow(c) && t >= c.start - 1e-3 && t < clipEnd(c) + 1e-3 ? c : under(p, t); };
 export const footages = (p: Project): Clip[] => p.tracks.filter((k) => !k.hidden && (k.kind === 'main' || k.kind === 'overlay')).flatMap((k) => k.clips.filter((c) => canFollow(c) && !c.space && !c.off));
 /** Worked out, and for all of what the clip shows. */
-export const ready = (c: Clip | null) => { const f = sceneFor(c); return !!f && !!c && knows(f, c); };
+export const ready = (c: Clip | null) => { const f = sceneFor(c); return !!f && !!c && knows(f, c) && !slipped(f); };
 
 // ---------- the worker ----------
 let w: Worker | null = null, bye = 0, n = 0, wait: { id: number; ok: (m: FromSpace) => void; no: (e: Error) => void; at?: (part: number) => void } | null = null;
@@ -60,14 +60,19 @@ const side = () => (player.device?.tier === 'low' ? 640 : 854);
 const plain = (e: Error) => (/^(This (clip|device|works)|The picture|")/.test(e.message) ? e.message : 'That did not work. Please try again.');
 
 export const workOut = async (c: Clip) => {
-  const a = assetOf(get().project, c); if (!a || s.job) return; player.pause(); const from = performance.now(), home = get().project.id; say({ job: { clip: c.id, at: 0, left: null }, wrong: '' });
+  const a = assetOf(get().project, c); if (!a || s.job) return; if (wait) quit(); /* a place that is still made finer waits for nobody */ player.pause(); const from = performance.now(), home = get().project.id; say({ job: { clip: c.id, at: 0, left: null }, wrong: '' });
   try {
     const r = await ask({ type: 'solve', from: footage(a), a: c.in, b: c.in + c.span, side: side() }, (part) => say({ job: { clip: c.id, at: part, left: part > 0.08 ? ((performance.now() - from) / 1000 / part) * (1 - part) : null } }));
     if (r.type !== 'solved' || get().project.id !== home) return; console.info(`3D text: ${(r.ms / 1000).toFixed(1)} s for ${c.span.toFixed(1)} s`);
     const text = JSON.stringify(r.file), x = await addExtra('scene', new File([text], `Camera of ${a.name}`)); if (!x) return; open.set(x.id, r.file); clearMarks();
     // Kept with every piece of this footage that it covers, whatever is undone later: it is found out about the footage, not a change to it.
-    const old = c.scene; quietly((q) => ({ ...q, tracks: q.tracks.map((k) => ({ ...k, clips: k.clips.map((d) => (d.assetId === c.assetId && d.kind === 'video' && !d.still && (d.id === c.id || (!d.scene && knows(r.file, d))) && (d.id !== c.id || d.scene === old) ? { ...d, scene: x.id } : d)) })) }));
-    say({ n: s.n + 1 }); if (!get().space) toast('Your clip is scanned.', { action: { label: 'Open 3D text', run: openSpace } });
+    // Things that stand in the scan before this one move over to it, and look as they did where they were put.
+    const old = c.scene, before = old ? open.get(old) ?? null : null, over = new Map<string, Partial<Clip>>(), bad = !!before && slipped(before), takes = (d: Clip) => d.assetId === c.assetId && d.kind === 'video' && !d.still && (d.id === c.id ? d.scene === old : knows(r.file, d) && (!d.scene || (bad && d.scene === old))); if (before) for (const d of things(get().project, c)) {
+      const foot = footages(get().project).find((q) => q.scene === old && d.space!.t >= q.in - 0.05 && d.space!.t <= q.in + q.span + 0.05); if (!foot || !takes(foot)) continue; const sp = carried(before, r.file, d.space!, x.id); if (!sp) continue;
+      const [a, b] = seenIn(before, d.space!.shot, d.space!.t, foot), [e, g] = seenIn(r.file, sp.shot, sp.t, foot); over.set(d.id, { space: sp, ...(Math.abs(d.start - a) < 0.1 && Math.abs(clipEnd(d) - b) < 0.1 && g - e > 0.2 ? { start: e, dur: g - e } : {}) });
+    }
+    quietly((q) => ({ ...q, tracks: q.tracks.map((k) => ({ ...k, clips: k.clips.map((d) => (takes(d) ? { ...d, scene: x.id } : over.has(d.id) ? { ...d, ...over.get(d.id) } : d)) })) }));
+    say({ n: s.n + 1 }); for (const id of over.keys()) holdAgain(id); if (!get().space) toast('Your clip is scanned.', { action: { label: 'Open 3D text', run: openSpace } });
   } catch (e) { if ((e as Error).message !== 'cancelled') { console.warn('space', e); say({ wrong: plain(e as Error) }); } } finally { say({ job: null }); }
 };
 export const stopWork = () => quit();

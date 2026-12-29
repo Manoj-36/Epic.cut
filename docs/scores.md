@@ -30,6 +30,8 @@ The rule for every feature: tested on one of the owner's own videos, **90% is th
 
 | Feature | Score | Measured on | Try this |
 | --- | --- | --- | --- |
+| 3D text is there over the whole clip, wherever the line stood when it was made (29 December) | **100**: 47 of 47 pieces of 9 s keep their measure (37 before); in the app at the start, in the middle and at the end, on two clips | a walk with somebody close to the camera, 32.5 s, and a 10 s clip | 3D text, put the line anywhere, add a text. On the ground it still leaves the picture when the camera walks past it, as a real thing would |
+| 3D text does not shake (29 December) | **99.8** of all pictures within half a point of 720 beside the ground it lies on, usually 0.15; in the eight worst pieces **100** (72 before, up to 325 points off) | the same walk, 47 pieces, against followed corners of the ground | Play a clip with a text on the ground |
 | Several 3D texts with people in front (28 December) | **100**: a further text changes nothing but its own place in all ways tried, preview and file (0 before) | a drawn figure with its true outline, 12 mixes of texts by three overlays | Two 3D texts, People walk in front on one of them |
 | Layer order (28 December) | **100**: by button, by grip and on the timeline, the same in the file | the same figure, as an iPhone, a weak phone and a computer | Choose a text, Layer, Down |
 | X, Y, Z for 3D text (28 December) | **100**: every direction goes where its name says, on a surface and without | a made-up film whose camera is known, as an iPhone and a computer | 3D text, Move and Tilt |

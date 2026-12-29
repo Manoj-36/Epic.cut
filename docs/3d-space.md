@@ -127,3 +127,5 @@ A lens that zooms during the clip is not worked out. Things do not hide behind w
 ## Testing
 
 `npx vitest run tests/space` for the sums and the placing. `tests/space/measure.ts` for the table above. For the browser: `npx rolldown tests/space/film.ts --platform node --format esm -o /tmp/film.mjs && node /tmp/film.mjs web/tests/media`, then `node tests/e2e/run.mjs 33-space`.
+
+The measure of a walk (29 December, see `bugs.md`): `tests/space-measure.test.ts` makes one up with a walker close to the camera and little ground in sight for two seconds, in which the older sums lost it. The file of a scan says `by: 2` since then; one without it is looked at with `slipped`.
