@@ -10,6 +10,9 @@ const EDGE = [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 14, 16, 20, 24, 28, 34, 40, 48,
 const fft = new Fft(WIN), window_ = Float64Array.from({ length: WIN }, (_, i) => { const k = i < FRAME ? i : WIN - 1 - i, s = Math.sin((0.5 * Math.PI * (k + 0.5)) / FRAME); return Math.sin(0.5 * Math.PI * s * s); });
 const DCT = Float64Array.from({ length: BANDS * BANDS }, (_, i) => { const j = i % BANDS; return Math.cos(((((i / BANDS) | 0) + 0.5) * j * Math.PI) / BANDS) * (j ? 1 : Math.SQRT1_2) * Math.sqrt(2 / BANDS); });
 
+/** How much the logarithm of a band's power sways by mere chance in an even noise. */
+const CHANCE = Float64Array.from({ length: BANDS }, (_, b) => 0.43 / Math.sqrt(Math.max(1, (EDGE[Math.min(BANDS - 1, b + 1)] - EDGE[Math.max(0, b - 1)]) * 0.5)));
+
 /** Sums over bands that overlap as triangles. */
 const bands = (out: Float64Array, of: (k: number) => number) => {
   out.fill(0);
@@ -79,9 +82,9 @@ export class Cleaner {
     const mr = this.mr, mi = this.mi; for (let k = 0; k < HALF; k++) { const [a, b] = X(k); mr[k] = a / WIN; mi[k] = b / WIN; }
     if (this.judge()) {
       spread(gf, this.g); gf[0] *= 0.05; gf[1] *= 0.12; gf[2] *= 0.8; // no voice is as low as 50 Hz, but every road and every motor is
-      this.open = Math.max(this.said, this.open * 0.97);
+      this.open = Math.max(this.said > 0.1 ? 1 : this.said * 10, this.open * 0.985) * Math.min(1, Math.max(0, (this.restless - 1.9) / 1.3));
       for (let k = 0; k < WIN; k++) { const g = Math.max(this.floor, gf[k < HALF ? k : WIN - k]); re[k] *= g; im[k] *= g; }
-    } else { this.open *= 0.94; for (let k = 0; k < WIN; k++) { re[k] *= this.floor; im[k] *= this.floor; } }
+    } else { this.open *= 0.985; for (let k = 0; k < WIN; k++) { re[k] *= this.floor; im[k] *= this.floor; } }
     fft.run(im, re);
     for (let i = 0; i < FRAME; i++) { const w = window_[i] / WIN / K, v = window_[FRAME + i] / WIN / K; l[i] = re[i] * w + over[0][i]; r[i] = im[i] * w + over[1][i]; over[0][i] = re[FRAME + i] * v; over[1][i] = im[FRAME + i] * v; }
     this.wait(l, r);
@@ -89,10 +92,10 @@ export class Cleaner {
   /** Between words nothing at all has to stay. A pause is only known once it is there, so the sound waits 30 ms, and no word loses its first letter. */
   private wait(l: Float32Array, r: Float32Array) {
     const { late, opens } = this, i = this.turn % LATE, a = late[i * 2], b = late[i * 2 + 1], was = this.shut; opens.push(this.open); if (opens.length > LATE + 1) opens.shift(); this.turn++;
-    const o = Math.max(...opens), k = Math.min(1, Math.max(0, (o - 0.03) / 0.12)); this.shut = Math.max(this.least, k);
+    const o = Math.max(...opens), k = Math.min(1, Math.max(0, (o - 0.1) / 0.5)); this.shut = Math.max(this.least, k);
     for (let q = 0; q < FRAME; q++) { const g = was + ((this.shut - was) * q) / FRAME, x = l[q], y = r[q]; l[q] = a[q] * g; r[q] = b[q] * g; a[q] = x; b[q] = y; }
   }
-  private late = Array.from({ length: LATE * 2 }, () => new Float32Array(FRAME)); private opens: number[] = []; private open = 0; private said = 0; private shut = 1; private turn = 0; private least: number;
+  private late = Array.from({ length: LATE * 2 }, () => new Float32Array(FRAME)); private opens: number[] = []; private open = 0; private said = 0; private shut = 1; private turn = 0; private least: number; private mean = new Float64Array(BANDS); private swingy = new Float64Array(BANDS).fill(0.08); private restless = 9; private up = new Float64Array(BANDS);
   private mr = new Float64Array(HALF); private mi = new Float64Array(HALF);
 
   /** Fills `g`, the share of voice in each band. False when there is nothing to hear. */
@@ -112,6 +115,8 @@ export class Cleaner {
     for (let i = 0; i < DELTA; i++) { feat[i] = c0[i] + c1[i] + c2[i]; feat[BANDS + i] = c0[i] - c2[i]; feat[BANDS + DELTA + i] = c0[i] - 2 * c1[i] + c2[i]; feat[BANDS + 2 * DELTA + i] = dct(exp, i) - (i === 0 ? 1.3 : i === 1 ? 0.9 : 0); }
     feat[40] = 0.01 * (T - 300);
     let v = 0; for (const a of this.ceps) { let m = 1e15; for (const b of this.ceps) if (a !== b) { let d = 0; for (let k = 0; k < BANDS; k++) d += (a[k] - b[k]) ** 2; if (d < m) m = d; } v += m; } feat[41] = v / CEPS - 2.1;
+    // Talk is never even for long. What has the same strength in every band for half a second is a hiss or a motor, even where the network takes it for a voice.
+    const up = this.up; if (this.restless === 9) this.mean.set(ly); for (let b = 0; b < BANDS; b++) { const d = ly[b] - this.mean[b]; this.mean[b] += 0.025 * d; this.swingy[b] += 0.025 * (d * d - this.swingy[b]); up[b] = Math.sqrt(this.swingy[b]) / CHANCE[b]; } up.sort(); this.restless = (up[BANDS - 1] + up[BANDS - 2] + up[BANDS - 3] + up[BANDS - 4]) / 4;
     const { net, ds, ni, gi, sv, sn, sg } = this;
     for (let i = 0; i < 24; i++) ds[i] = Math.tanh(net.dense.b[i] + row(net.dense.w, i * 42, feat, 42));
     gru(net.vad, sv, ds); ni.set(ds); ni.set(sv, 24); ni.set(feat, 48); gru(net.noise, sn, ni); gi.set(sv); gi.set(sn, 24); gi.set(feat, 72); gru(net.gain, sg, gi);
