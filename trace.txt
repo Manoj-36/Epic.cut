@@ -1,0 +1,16 @@
+13.9 eval 4035 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+18.3 eval 6866 ms slow "((x) => T.imp(...x))(...[[\"space-walk.mp4\"]])"
+25.2 eval 1823 ms slow "((x) => { epic.player.seek(x); return T.flush(); })(...[1])"
+27.5 fingers 1746 ms slow [{"pts":[[180.20703125,664]],"wait":50},{}]
+74.6 fingers 2000 ms slow [{"pts":[[235.36,309.15]],"wait":16},{"pts":[[232.6504887420997,318.65227257702963]],"wait":16},{"pts":[[224.7871808085971,327.22439650799356]],"wait"
+79.2 fingers 2153 ms slow [{"pts":[[66.6640625,572.6015625]],"wait":50},{}]
+81.4 eval 1754 ms slow "(() => T.flush())(...[])"
+83.9 eval 777 ms FAILED Failed to fetch dynamically imported module: http://127.0.0.1:5290/src/ui/stage/shape.ts
+TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:5290/src/ui/stage/shape.ts "(async (x) => { const { baseSize } = await import('/src/ui/stage/shape.ts'), p = epic.get().project, c = p.tracks.flatMap((k) => k.clips).find((q) =>
+89.6 eval 7 ms FAILED Failed to fetch dynamically imported module: http://127.0.0.1:5290/src/ui/stage/shape.ts
+TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:5290/src/ui/stage/shape.ts "(async (x) => { const { baseSize } = await import('/src/ui/stage/shape.ts'), p = epic.get().project, c = p.tracks.flatMap((k) => k.clips).find((q) =>
+89.7 eval 4267 ms slow "(async (id, s, w, h) => { const p = epic.get().project; await T.pixels(s, w, h); /* texts are painted again for this size */ const a = await T.pixels
+93.9 eval 3630 ms slow "(async (id, s, w, h) => { const p = epic.get().project; await T.pixels(s, w, h); /* texts are painted again for this size */ const a = await T.pixels
+97.5 eval 6608 ms slow "(async (id, s, w, h) => { const p = epic.get().project; await T.pixels(s, w, h); /* texts are painted again for this size */ const a = await T.pixels
+140.5 fingers 1787 ms slow [{"pts":[[231.9,315.3]],"wait":16},{"pts":[[229.35983319571847,323.85204531932663]],"wait":16},{"pts":[[221.98798200805976,331.5669568571942]],"wait":
+145.5 fingers 1873 ms slow [{"pts":[[231.9,315.3]],"wait":16},{"pts":[[229.35983319571847,323.85204531932663]],"wait":16},{"pts":[[221.98798200805976,331.5669568571942]],"wait":
