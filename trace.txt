@@ -1,0 +1,17 @@
+16.2 eval 1641 ms slow "({r:document.readyState,u:location.href})"
+18.1 eval 1978 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+20.7 eval 3807 ms slow "((x) => T.imp(...x))(...[[\"space-walk.mp4\"]])"
+110.1 fingers 3160 ms slow [{"pts":[[273.8742855834961,365.70666519165036]],"wait":16},{"pts":[[270.55694285944315,377.349248242287]],"wait":16},{"pts":[[260.9296393064004,387.8
+116.4 eval 20 ms FAILED Failed to fetch dynamically imported module: http://127.0.0.1:5290/src/ui/stage/shape.ts
+TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:5290/src/ui/stage/shape.ts "(async (x) => { const { baseSize } = await import('/src/ui/stage/shape.ts'), p = epic.get().project, c = p.tracks.flatMap((k) => k.clips).find((q) =>
+116.8 fingers 2932 ms slow [{"pts":[[282.3466665649414,181.09333328247072]],"wait":16},{"pts":[[278.61465600038184,196.22869124829828]],"wait":16},{"pts":[[267.7839395032088,209
+122.8 eval 13 ms FAILED Failed to fetch dynamically imported module: http://127.0.0.1:5290/src/ui/stage/shape.ts
+TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:5290/src/ui/stage/shape.ts "(async (x) => { const { baseSize } = await import('/src/ui/stage/shape.ts'), p = epic.get().project, c = p.tracks.flatMap((k) => k.clips).find((q) =>
+122.9 eval 3109 ms slow "(async (id, s, w, h) => { const p = epic.get().project; await T.pixels(s, w, h); /* texts are painted again for this size */ const a = await T.pixels
+126.0 eval 2865 ms slow "(async (id, s, w, h) => { const p = epic.get().project; await T.pixels(s, w, h); /* texts are painted again for this size */ const a = await T.pixels
+128.8 eval 3755 ms slow "(async (id, s, w, h) => { const p = epic.get().project; await T.pixels(s, w, h); /* texts are painted again for this size */ const a = await T.pixels
+133.4 fingers 1780 ms slow [{"pts":[[206.31346419101882,182.745310350818]],"wait":16},{"pts":[[208.07854356215327,183.68721510545666]],"wait":8},{"pts":[[209.8436229332877,184.6
+136.1 fingers 2064 ms slow [{"pts":[[175.6662084863633,170.09445801023637]],"wait":16},{"pts":[[174.78366880079608,172.60620402260616]],"wait":8},{"pts":[[173.90112911522885,175
+200.8 fingers 3939 ms slow [{"pts":[[269.6380950927735,373.2419032287598]],"wait":16},{"pts":[[266.5280862889738,383.72022797433266]],"wait":16},{"pts":[[257.50248920799623,393.
+207.8 fingers 4441 ms slow [{"pts":[[269.6380950927735,373.2419032287598]],"wait":16},{"pts":[[266.5280862889738,383.72022797433266]],"wait":16},{"pts":[[257.50248920799623,393.
+215.2 fingers 4671 ms slow [{"pts":[[269.6380950927735,373.2419032287598]],"wait":16},{"pts":[[266.5280862889738,383.72022797433266]],"wait":16},{"pts":[[257.50248920799623,393.
