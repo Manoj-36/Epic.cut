@@ -1,0 +1,285 @@
+[
+ {
+  "id": "33-space/axes",
+  "device": "android-1-small-low-end-t",
+  "checks": [
+   {
+    "name": "six sliders for a text by itself",
+    "ok": true,
+    "detail": "Move X,Move Y,Move Z,Tilt X,Tilt Y,Tilt Z"
+   },
+   {
+    "name": "X goes right",
+    "ok": true,
+    "detail": [
+     [
+      0.5015665499033647,
+      0.33770192927152465
+     ],
+     [
+      0.661532893907161,
+      0.33979539406227993
+     ]
+    ]
+   },
+   {
+    "name": "and back",
+    "ok": true,
+    "detail": [
+     0.5015665499033647,
+     0.33770192927152465
+    ]
+   },
+   {
+    "name": "Y goes up",
+    "ok": true,
+    "detail": [
+     0.5053451077195178,
+     0.24458419927056665
+    ]
+   },
+   {
+    "name": "Z comes nearer and goes away",
+    "ok": true,
+    "detail": [
+     106.08509160020884,
+     174.33330655621083,
+     234.74005601621482
+    ]
+   },
+   {
+    "name": "the arrow puts it back",
+    "ok": true,
+    "detail": [
+     0.5015665499033647,
+     0.3377019292715247
+    ]
+   },
+   {
+    "name": "X tilts back, Y to the side, Z round",
+    "ok": true,
+    "detail": [
+     0.6464531368377263,
+     0.6543158030259851,
+     0.07324859575041065
+    ]
+   },
+   {
+    "name": "no tilt again",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "two undos take two moves back",
+    "ok": true,
+    "detail": [
+     0.5015665499033647,
+     0.3377019292715247
+    ]
+   },
+   {
+    "name": "six for a surface",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "six for a text on it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "X along the surface",
+    "ok": true,
+    "detail": [
+     [
+      0.523918998655198,
+      0.8904168794988507
+     ],
+     [
+      0.6181908193344807,
+      0.8906064671304981
+     ]
+    ]
+   },
+   {
+    "name": "Z lifts it off",
+    "ok": true,
+    "detail": [
+     [
+      0.523918998655198,
+      0.8904168794988507
+     ],
+     [
+      0.522426136380339,
+      0.7362815781691623
+     ]
+    ]
+   },
+   {
+    "name": "tilted about its own middle",
+    "ok": true,
+    "detail": [
+     [
+      0.522426136380339,
+      0.7362815781691623
+     ],
+     [
+      0.522426136380339,
+      0.7362815781691624
+     ],
+     [
+      0.5224261363803389,
+      0.7362815781691624
+     ],
+     2.455179772121062
+    ]
+   },
+   {
+    "name": "the surface and the other text stay",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a finger still puts it where it points",
+    "ok": true,
+    "detail": [
+     [
+      0.5224261363803389,
+      0.7362815781691624
+     ],
+     [
+      0.4424038954749693,
+      0.7162745323051232
+     ]
+    ]
+   },
+   {
+    "name": "the engine draws it there",
+    "ok": true,
+    "detail": [
+     [
+      0.4395328988206083,
+      0.7131328561452513,
+      716
+     ],
+     [
+      0.4424038954749693,
+      0.7162745323051232
+     ]
+    ]
+   },
+   {
+    "name": "large enough for a finger, nothing past the edge",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 78.935
+ },
+ {
+  "id": "39-layers/repeat",
+  "device": "android-1-small-low-end-t",
+  "checks": [
+   {
+    "name": "a further text brings nothing but itself: 24 ways",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "and it is seen",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the person stays in front of the text",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 122.462
+ },
+ {
+  "id": "39-layers/order",
+  "device": "android-1-small-low-end-t",
+  "checks": [
+   {
+    "name": "the text is in front at first",
+    "ok": true,
+    "detail": [
+     349,
+     "heart text person video"
+    ]
+   },
+   {
+    "name": "Layer shows without scrolling",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "four rows, the video last",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Down puts it behind the person",
+    "ok": true,
+    "detail": "heart person text video"
+   },
+   {
+    "name": "the person covers it in the picture",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "to the front of all",
+    "ok": true,
+    "detail": "text heart person video"
+   },
+   {
+    "name": "to the back, over the video",
+    "ok": true,
+    "detail": "heart person text video"
+   },
+   {
+    "name": "its grip drags it one up",
+    "ok": true,
+    "detail": "heart text person video"
+   },
+   {
+    "name": "undo brings the order back",
+    "ok": true,
+    "detail": "heart text person video"
+   },
+   {
+    "name": "large enough for a finger, nothing past the edge",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 17.387
+ }
+]
