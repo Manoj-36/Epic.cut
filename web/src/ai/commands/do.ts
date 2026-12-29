@@ -1,7 +1,7 @@
 // Carries out one order on a project. Plain changes only, so it runs in tests without a browser. What needs the engine,
 // a model or the screen (captions, music, following, export) is in ui/type/run.ts.
 // Every case returns what was done in plain words, or throws `No` with the reason and what to try instead.
-import { type Adjust, type Clip, type Key, type KfProp, type Project, RATIOS, ZERO_ADJUST, assetOf, baseOf, clamp, clipEnd, findClip, isTimed, mainTrack, newClip, retime, DEFAULT_TEXT } from '../../core/model.ts';
+import { type Adjust, type Clip, type Key, type KfProp, type Project, RATIOS, ZERO_ADJUST, assetOf, baseOf, clamp, clipEnd, findClip, isTimed, mainTrack, newClip, retime, DEFAULT_TEXT, bareLook } from '../../core/model.ts';
 import { ANIM_IN, ANIM_LOOP, EFFECTS, FILTERS, HAS_KANNADA, SPEED_CURVES, TEXT_PRESETS, TRANSITIONS, TRANS_SETS } from '../../core/catalog.ts';
 import { fitted } from '../../core/geometry.ts';
 import { duck, speech, voices } from '../../core/duck.ts';
@@ -195,9 +195,9 @@ export const HANDLERS: Handler = {
     const cs = only(pick(p, o.on, e, 'one', (c) => !!c.text), 'There is no text yet.', ['add text "Hello"']), did: string[] = [];
     for (const c of cs) {
       const t = c.text!, on = (s: string) => { if (!did.includes(s)) did.push(s); };
-      if (o.text !== undefined) { t.text = o.text; delete c.words; on('new words'); } if (o.style) { const pre = TEXT_PRESETS.find((x) => x.id === o.style)!; Object.assign(t, { ...DEFAULT_TEXT, ...pre.style, text: t.text, size: t.size }); on(low(pre.name)); }
-      if (o.color) { t.color = o.color; t.gradient = ''; delete c.kf['text.color']; on('new colour'); } if (o.big) { scaleProp(c, 'scale', (v) => clamp(r3(v * o.big!), 0.1, 8)); on(o.big > 1 ? 'larger' : 'smaller'); }
-      if (o.font) { t.font = o.font; on(`font ${o.font}`); } if (o.bold) { t.weight = 800; on('bold'); } if (o.italic) { t.italic = true; on('italic'); } if (o.upper) { t.upper = true; on('capitals'); } if (o.box) { t.bgOn = true; t.bg = o.box; on('a box behind'); } if (o.align) { t.align = o.align; on(`lined up ${o.align}`); }
+      if (o.text !== undefined) { t.text = o.text; delete c.words; on('new words'); } if (o.style) { const pre = TEXT_PRESETS.find((x) => x.id === o.style)!; bareLook(t); Object.assign(t, { ...DEFAULT_TEXT, ...pre.style, text: t.text, size: t.size }); on(low(pre.name)); }
+      if (o.color) { t.color = o.color; t.gradient = ''; delete t.fill; delete t.bevel; delete c.kf['text.color']; on('new colour'); } if (o.big) { scaleProp(c, 'scale', (v) => clamp(r3(v * o.big!), 0.1, 8)); on(o.big > 1 ? 'larger' : 'smaller'); }
+      if (o.font) { t.font = o.font; on(`font ${o.font}`); } if (o.bold) { t.weight = 800; on('bold'); } if (o.italic) { t.italic = true; on('italic'); } if (o.upper) { t.upper = true; on('capitals'); } if (o.box) { t.bgOn = true; t.bg = o.box; delete t.plate; on('a box behind'); } if (o.align) { t.align = o.align; on(`lined up ${o.align}`); }
     }
     return { say: `Text changed: ${did.join(', ')}`, sel: cs.map((c) => c.id) };
   },

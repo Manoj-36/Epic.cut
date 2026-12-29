@@ -14,7 +14,7 @@ import { chosenOf, deleteChosen, useKeySel } from '../keysel.ts';
 import { openTexts } from '../panels/Texts.tsx';
 import { addText } from '../panels/Text.tsx';
 import { openWords } from '../panels/inspect/Words.tsx';
-import { autoSplit, lasting } from '../../core/textedit.ts';
+import { lastingText, splitText } from '../panels/inspect/textacts.ts';
 import { openSpace } from '../space/space.ts';
 import { ProjectSheet } from '../home/ProjectMenu.tsx';
 import { startWith } from '../panels/Audio.tsx';
@@ -46,10 +46,10 @@ const TEXT_ROW = ['addtext', 'text', 'anim', 'del', 'split', 'dup', 'lasting', '
 const textTools = (c: Clip, tab: (id: string) => () => void): Item[] => {
   const on = (f: () => void) => () => { tab('text')(); f(); }, fresh = () => { set({ sel: [] }); addText(); };
   return [['addtext', 'addText', 'Add text', fresh], ['text', 'edit', 'Style', on(() => openWords('styles'))], ['anim', 'anim', 'Animations', on(() => openWords('anims'))],
-    ['lasting', 'lasting', 'Lasting text', () => { let did = false; edit((p) => ((did = lasting(p, c.id)) ? undefined : false)); settle(); toast(did ? 'The text now lasts the whole video' : 'It already lasts the whole video'); }],
+    ['lasting', 'lasting', 'Lasting text', () => lastingText(c.id)],
     ['art', 'effects', 'Effects', on(() => openWords('effects'))], ['fonts', 'text', 'Fonts', on(() => openWords('fonts'))], ['bubbles', 'bubble', 'Bubbles', on(() => openWords('bubbles'))],
     ...(c.caption ? [['caplines', 'captions', 'Edit captions', sheet('captions')] as Item] : [['texts', 'rows', 'All texts', openTexts] as Item]),
-    ['lines', 'lines', 'Auto split', () => { let made: string[] = []; edit((p) => ((made = autoSplit(p, c.id)).length ? undefined : false)); settle(); if (made.length) set({ sel: [made[0]] }); toast(made.length ? `${made.length} texts, one after the other` : 'Write it on two lines or in two sentences first'); }]];
+    ['lines', 'lines', 'Auto split', () => splitText(c.id)]];
 };
 /** Effects opens a short row of its own: on the picture, or on the person in it. For the chosen clip, or over everything. */
 const kinds = (own: boolean): Item[] => ([['video', 'effects', 'Video effects', false], ['body', 'body', 'Body effects', true]] as const).map(([id, icon, name, fxBody]) => [id, icon, name, () => { set({ fxBody, ...(own ? { sheet: 'i:effect', inspect: 'effect' } : { sheet: 'effects', panel: 'effects' }) }); }]);

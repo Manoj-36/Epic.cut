@@ -4,11 +4,13 @@ import { type Clip, type KfProp, type TextStyle, clamp, hasProp, keyed } from '.
 import * as ops from '../../../core/ops.ts';
 import { TEXT_STYLES, dress, wears } from '../../../core/textlooks.ts';
 import { Icon } from '../../icons.tsx';
-import { Slider, Toggle } from '../../kit.tsx';
+import { Btn, Slider, Toggle } from '../../kit.tsx';
+import { usePhone } from '../../phone.ts';
 import { settle } from '../../store.ts';
 import { setText } from './Words.tsx';
 import { Diamond, GBtn, Hint, KeyBar, KeySlider, change, localOf, once, useLocal } from './shared.tsx';
 import { TextPreview } from './TextPreview.tsx';
+import { lastingText, splitText } from './textacts.ts';
 
 const only = (c: Clip) => c.kind === 'text';
 const TONES = ['#ffffff', '#c8ccd2', '#7d838c', '#3a3f47', '#000000', '#ff3b30', '#ff2d6f', '#ff7ab0', '#ffc2d8', '#ff7a1a', '#ffb02e', '#ffd91a', '#fff3a8', '#b7f03a', '#3ddc6b', '#0f9d58', '#0b5d3b', '#5cf2c4', '#22d3ee', '#7cc8ff', '#1f7aff', '#12265e', '#4338ca', '#9a4dff', '#d9b8ff', '#c026d3', '#6d1f2f', '#7a4a21', '#d9a066', '#f4e6c8'];
@@ -40,7 +42,7 @@ type Part = (typeof PARTS)[number];
 let kept: Part = 'Text';
 
 export const Styles = ({ c }: { c: Clip }) => {
-  const t = c.text!, [part, setPart_] = useState<Part>(kept), setPart = (p: Part) => { kept = p; setPart_(p); }, hollow = /^#[0-9a-f]{6}00$/i.test(t.color), sung = ['karaoke', 'wordpop', 'sing'].includes(c.animLoop);
+  const t = c.text!, phone = usePhone(), [part, setPart_] = useState<Part>(kept), setPart = (p: Part) => { kept = p; setPart_(p); }, hollow = /^#[0-9a-f]{6}00$/i.test(t.color), sung = ['karaoke', 'wordpop', 'sing'].includes(c.animLoop);
   const put = <K extends 'glow' | 'cast' | 'depth' | 'line2'>(k: K, base: NonNullable<TextStyle[K]>, o: Partial<NonNullable<TextStyle[K]>> | null, live = false) => { change((q) => { if (!o) delete q.text![k]; else q.text![k] = { ...base, ...q.text![k], ...o } as TextStyle[K]; }, live ? `t-${k}` : '', only); if (!live) settle(); };
   const drop = (q: Clip, ...ks: KfProp[]) => { for (const k of ks) delete q.kf[k]; };
   const glow = { color: '#ff2da0', power: 0.6, range: 0.5 }, cast = { color: '#000000', opacity: 0.8, blur: 0.2, far: 0.2, angle: 45 }, depth = { color: '#1f6bff', far: 0.4, angle: 55 }, line2 = { color: '#ffd91a', wide: 0.05 };
@@ -61,6 +63,7 @@ export const Styles = ({ c }: { c: Clip }) => {
         <Slider label="Opacity" value={t.opacity ?? 1} min={0} max={1} reset={1} fmt={pct} onChange={(v) => setText({ opacity: v > 0.995 ? undefined : v }, 'see')} />
         <Toggle label="Two colors" value={!!t.gradient && !t.fill} onChange={(v) => { change((q) => { solid(q); q.text!.gradient = v ? '#ff6a3d' : ''; }, '', only); settle(); }} />
         {t.gradient && !t.fill && <KeyTones c={c} prop="text.gradient" label="Lower color" />}
+        {!phone && <div className="px-line px-two"><Btn small icon="lasting" onClick={() => lastingText(c.id)}>Lasting text</Btn><Btn small icon="lines" onClick={() => splitText(c.id)}>Auto split</Btn></div>}
       </>}
       {part === 'Stroke' && <>
         <KeyTones c={c} prop="text.strokeColor" label="Stroke" off={!t.stroke && !c.kf['text.stroke']} none={() => once((q) => { q.text!.stroke = 0; drop(q, 'text.stroke', 'text.strokeColor'); }, only)} also={(q) => { if (!q.text!.stroke) q.text!.stroke = 0.08; }} />
