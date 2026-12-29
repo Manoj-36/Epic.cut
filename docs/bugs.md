@@ -63,6 +63,12 @@ Also in `99-new-parts`, and `tests/ops.test.ts`.
 
 - **The screens talked about models and technique.** The rule and its place for names are in `brand-and-ui.md`, Words; guarded by `web/tests/plainwords.test.ts` and `98-words`.
 
+## Found on the owner's iPhone on 29 December and fixed
+
+- **A 3D text was there only from some moment on, however far it was stretched**, and **it shook** after that moment. One cause for both: in a walk with somebody close to the camera and little ground in sight, the scan took the camera for standing still for a moment, and worked everything after it out up to a hundred thousand times too small. So the places before and after no longer belonged together (`Scene.whole` fell in two, and a layer is drawn only in the piece it was made in), and the tiny steps of the later part were lost when the file rounded them to five digits. It hung on which part of the clip was scanned: 10 of 47 pieces of 9 s of one walk. Now `solve.ts` begins every new picture also from where the camera would be if it went on as before, `level` measures places from both sides of every picture and puts the size of what follows right, a few shaken pictures no longer part a clip (`holds`), and the file keeps as many digits as the way of the camera needs (`digits`). Guarded by `tests/space-measure.test.ts` and `33-space/again`.
+- **An older scan with this fault** is noticed when 3D text is opened (`slipped`) and asked for once more. What stood in it moves over to the new scan and looks as it did (`carried`); before, a new scan of a clip left its things behind in the old one.
+- "Scan the video" said that it did not work while the place of a text was still being made finer.
+
 ## Found on the owner's iPhone on 28 December and fixed
 
 - **A second 3D text repeated the cut-out person**, sheared and cut off, beside the real one. The people who walk in front of the first text were drawn after the sheet of the second had been set, so they were laid on it. See Drawing in `3d-space.md`; guarded by `39-layers/repeat`, which failed in all 36 ways before. The first repair passed on the build computer and broke the picture on a virtual iPhone and on Windows: `into()` tells the graphics chip that a drawing may be forgotten, and that one was still needed. Every test now paints such a drawing pink (`tests/e2e/lib.mjs`), so this slip shows everywhere.
