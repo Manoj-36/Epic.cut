@@ -1,0 +1,152 @@
+pass 31-cut-points/auto (high, 6.9s)
+     device: {"tier":"low","draw":33.9,"decode":33}
+pass 31-cut-points/points (high, 6.6s)
+     {"picture, share of the height":"0.49"}
+     device: {"tier":"low","draw":33.8,"decode":12}
+pass 31-cut-points/fingers (high, 3.7s)
+     device: {"tier":"low","draw":33.9,"decode":12}
+pass 31-cut-points/through (high, 20.6s)
+     device: {"tier":"low","draw":33.9,"decode":54}
+pass 31-cut-points/reopen (high, 10.6s)
+     device: {"tier":"low","draw":34,"decode":31}
+pass 31-cut-points/otherProject (high, 7.8s)
+     device: {"tier":"low","draw":34,"decode":14}
+pass 32-cutline/drawn (high, 10.9s)
+     {"time, overlap %, edge error px, arms %":[[0.01,98,0.62,99],[0.41,98.3,0.51,99],[0.68,97.4,0.73,99]],"size when narrower, as it is, wider":[14085,19567,26314],"pixels that differ in the export, %":0.0003264133698916308}
+     device: {"tier":"low","draw":33.9,"decode":77}
+pass 32-cutline/plays (high, 11.9s)
+     {"without":{"fps":30,"worstGap":38,"soundLate":0},"with":{"fps":30.2,"worstGap":49,"soundLate":0}}
+     device: {"tier":"low","draw":34,"decode":0}
+pass 32-cutline/figure (high, 44.1s)
+     {"ms for the first look, for one more point":[4372,197],"cut":{"type":"cut","id":3,"matte":37807,"ms":413.7784687135642,"gone":0,"looked":10,"weak":[],"ran":{"model":"EdgeTAM","size":768,"on":"wasm"},"all":18596,"run":17744},"time, overlap %, edge error px, arms %":[[0.01,98.5,0.48,99],[0.21,98.9,0.34,99],[0.36,97.7,0.67,95],[0.51,98.7,0.37,99],[0.66,95.1,1.43,91],[0.81,95.2,1.4,92],[0.96,98.1,0.53,98],[1.11,96.9,0.84,96],[1.26,97.3,0.73,96],[1.38,97.3,0.7,97]],"mean overlap, edge error":[97.37,0.75]}
+     device: {"tier":"low","draw":33.9,"decode":51}
+pass 32-cutline/corrects (high, 40.3s)
+     {"time, head, body: before, after":[[[0.05,255,255],[0.3,255,255],[0.4,255,255],[0.6,255,255]],[[0.05,0,255],[0.3,0,255],[0.4,0,255],[0.6,0,255]]],"ms":[16445,1300,16755,[],[]]}
+     device: {"tier":"low","draw":34.1,"decode":56}
+pass 33-cuts/known1 (high, 36.8s)
+     {"farthest from a picture at an end":"flashzoom 0.18, shredder 0.18, tvroll 0.01, rgbsplit 0.01","shows least":"keyhole 37.6, rgbsplit 37.7, burncracks 47.5, prismflash 47.8","closest to an older one":"lensflare 30.5, lightsweep 34.8, rainbowswirl 57.9, clouddive 67.4"}
+     device: {"tier":"low","draw":33.7,"decode":0}
+pass 33-cuts/known2 (high, 39.1s)
+     {"farthest from a picture at an end":"rollzoom 0.70, swirl 0.14, wavewarp 0.10, countin 0.06","shows least":"bokehmix 37.9, godrays 40.9, rgbshake 44.6, paperplane 47.3","closest to an older one":"bokehmix 31.3, blinkeye 39.6, lightning 42.3, jolt 44.4"}
+     device: {"tier":"low","draw":34,"decode":0}
+pass 33-cuts/known3 (high, 37.2s)
+     {"farthest from a picture at an end":"swingin 0.34, pullin 0.34, bookpage 0.18, dooropen 0.09","shows least":"butterfly 32.7, sparkledust 34.6, crosszoom 45.5, puzzle 47.8","closest to an older one":"aperture 33.3, filmburn 37.4, crosswarp 41.3, sparkledust 43.8"}
+     device: {"tier":"low","draw":33.6,"decode":0}
+pass 33-cuts/settings1 (high, 59.9s)
+     {"smallest change by a setting":"blocksin color 3.5, coloursmash size 7.1, lightsweep color 9.0, petals strength 9.1"}
+     device: {"tier":"low","draw":33.9,"decode":0}
+pass 33-cuts/settings2 (high, 59.6s)
+     {"smallest change by a setting":"waterdrop strength 2.9, godrays color 5.1, photostack color 8.4, godrays strength 10.8"}
+     device: {"tier":"low","draw":33.5,"decode":0}
+pass 33-cuts/settings3 (high, 51.6s)
+     {"smallest change by a setting":"sparkledust color 1.8, coderain color 3.3, shakecut strength 5.8, lightstreaks color 9.8"}
+     device: {"tier":"low","draw":33.9,"decode":0}
+pass 33-cuts/moves (high, 9.6s)
+     {"shows least":"animLoop c-flip 31.4, animLoop c-pop 32.8, animLoop c-pendulum 33.2, animLoop c-pulse 41.2"}
+     device: {"tier":"low","draw":33.9,"decode":0}
+pass 33-cuts/panel (high, 7.5s)
+     device: {"tier":"low","draw":69.4,"decode":0}
+pass 33-cuts/wall (high, 6.6s)
+     device: {"tier":"low","draw":34.2,"decode":0}
+pass 34-fresh/transitionEnds (high, 33.0s)
+     {"largest step at an end":"0.25","closest to an older transition":"flood 17.0, crystalball 40.7, drops 52.8, morph 57.3"}
+     device: {"tier":"low","draw":33.7,"decode":0}
+pass 34-fresh/effectsApart (high, 8.9s)
+     {"closest to an older effect":"watercolour 33.2, bricks 35.1, pull 36.1, glassblocks 41.5"}
+     device: {"tier":"low","draw":33.9,"decode":0}
+pass 34-fresh/pictureMoves (high, 9.5s)
+     {"closest to an older move":"m-unroll 8.2, m-rings 14.8, m-boil 17.7, m-tiles 18.6"}
+     device: {"tier":"low","draw":34.5,"decode":0}
+pass 34-fresh/textMoves (high, 9.5s)
+     {"share of ink apart from an older move, in percent":"p-under 38.2, p-outline 50.2, p-sundial 52.8, p-halves 54.9"}
+     device: {"tier":"low","draw":33.6,"decode":0}
+pass 34-fresh/exportTransitions1 (high, 13.2s)
+     {"file against preview, worst":"dustaway 4.9, foldmirror 4.2, filmroll 3.0, morph 2.8"}
+     device: {"tier":"low","draw":34,"decode":75}
+pass 34-fresh/exportTransitions2 (high, 13.6s)
+     {"file against preview, worst":"crystalball 4.4, crumple 4.4, typedover 3.8, bow 3.6"}
+     device: {"tier":"low","draw":34,"decode":76}
+pass 34-fresh/exportTransitions3 (high, 11.0s)
+     {"file against preview, worst":"foil 4.0, pane 3.9, lightspeed 3.7, redrawn 3.3"}
+     device: {"tier":"low","draw":33.8,"decode":70}
+pass 34-fresh/exportEffects1 (high, 9.0s)
+     {"file against preview, worst":"facets 4.8, rainbowecho 4.6, contour 3.6, hatch 3.4"}
+     device: {"tier":"low","draw":33.4,"decode":0}
+pass 34-fresh/exportEffects2 (high, 9.2s)
+     {"file against preview, worst":"trimirror 3.6, glassblocks 2.5, watercolour 2.5, corridor 2.3"}
+     device: {"tier":"low","draw":33.4,"decode":0}
+pass 34-fresh/exportEffects3 (high, 9.2s)
+     {"file against preview, worst":"knit 4.0, scandrag 3.8, blueprint 2.9, droste 2.1"}
+     device: {"tier":"low","draw":33.7,"decode":0}
+pass 34-fresh/exportMoves1 (high, 9.3s)
+     {"file against preview, worst":"m-dust 2.4, p-rule 1.9, p-halves 1.9, p-rope 1.9"}
+     device: {"tier":"low","draw":33.9,"decode":0}
+pass 34-fresh/exportMoves2 (high, 9.5s)
+     {"file against preview, worst":"p-meet 2.6, p-shred 2.0, p-outline 1.9, p-ring 1.9"}
+     device: {"tier":"low","draw":33.7,"decode":0}
+pass 34-fresh/exportMoves3 (high, 8.7s)
+     {"file against preview, worst":"p-stack 2.1, p-echo 2.0, p-marker 1.9, p-flap 1.9"}
+     device: {"tier":"low","draw":33.5,"decode":0}
+pass 34-pickers/filters (high, 11.1s)
+     {"film alone":{"fps":29,"p95Gap":43,"worstGap":82,"soundGaps":0,"longTasks":0,"longestTask":0,"load":0},"with the filters open":{"fps":30,"p95Gap":50,"worstGap":89,"soundGaps":0,"longTasks":0,"longestTask":0,"load":0,"pictures":109,"picked":34,"drawn":[3,71,117],"ms":3933,"live":0,"tiles":16}}
+     device: {"tier":"low","draw":33.6,"decode":0}
+pass 34-pickers/effects (high, 11.0s)
+     {"film alone":{"fps":29,"p95Gap":41,"worstGap":81,"soundGaps":0,"longTasks":0,"longestTask":0,"load":0},"with the effects open":{"fps":30.1,"p95Gap":38,"worstGap":58,"soundGaps":0,"longTasks":1,"longestTask":95,"load":0,"pictures":114,"picked":31,"drawn":[4,72,118],"ms":3958,"live":0,"tiles":16}}
+     device: {"tier":"low","draw":33.4,"decode":0}
+skip 34-pickers/swipe (high, 2.2s) touch screens only
+pass 34-pickers/afterHoldUp (high, 11.6s)
+     {"pictures a second before and after":[28.4,30]}
+     device: {"tier":"low","draw":33.9,"decode":0}
+pass 35-adjust/ends (high, 3.1s)
+     {"the light sliders at both ends":{"whites 1":{"ownEnd":0.121,"rest":0},"whites -1":{"ownEnd":0.165,"rest":0},"blacks 1":{"ownEnd":0.11,"rest":0},"blacks -1":{"ownEnd":0.09,"rest":0},"brightness 1":{"middle":0.21},"brightness -1":{"middle":-0.212},"brilliance":{"third":0.132,"light":0.016},"clarity":0.002,"nothing":0}}
+     device: {"tier":"low","draw":33.5,"decode":0}
+pass 35-adjust/exported (high, 4.3s)
+     {"file against preview, of 255":3.2240046296296296}
+     device: {"tier":"low","draw":34.4,"decode":0}
+pass 35-adjust/auto (high, 5.2s)
+     {"Auto adjust: full, half, none":{"full":23.087384259259256,"half":11.665972222222223,"none":0,"got":{"all":1,"by":{"exposure":-0.13,"contrast":0.08,"saturation":-0.15}}}}
+     device: {"tier":"low","draw":33.5,"decode":0}
+pass 35-adjust/presets (high, 5.2s)
+     device: {"tier":"low","draw":33.4,"decode":0}
+pass 35-adjust/found (high, 5.7s)
+     device: {"tier":"low","draw":33.5,"decode":0}
+pass 35-grading/gradients (high, 2.8s)
+     {"strayFromSmooth":{"nothing":{"mean":0.014,"worst":0.071,"flat":3},"daybreak":{"mean":0.032,"worst":0.124,"flat":3},"streetlamp":{"mean":0.048,"worst":0.201,"flat":12},"haldi":{"mean":0.031,"worst":0.119,"flat":3},"exposure":{"mean":0.064,"worst":0.264,"flat":3},"curve":{"mean":0.039,"worst":0.194,"flat":3},"fade":{"mean":0.104,"worst":0.254,"flat":9}}}
+     device: {"tier":"low","draw":34,"decode":0}
+pass 35-grading/wheels (high, 2.2s)
+pass 35-grading/cookedPaths (high, 8.3s)
+     device: {"tier":"low","draw":34,"decode":0}
+pass 35-grading/settings (high, 58.6s)
+     device: {"tier":"low","draw":34.5,"decode":0}
+pass 35-grading/tableKept (high, 8.9s)
+     device: {"tier":"low","draw":33.8,"decode":0}
+pass 35-grading/skin (high, 2.9s)
+pass 35-grading/panels (high, 4.3s)
+     device: {"tier":"low","draw":33.9,"decode":0}
+pass 37-lens/apart (high, 18.8s)
+     {"apart from the closest":"dragshutter 12.1, sidemelt 17.7, openshutter 22.9, upsmear 24.1, backlit 28.6, tintneg 40.9, whitebloom 49.9, filmneg 55.1, colourband 62.8, macrodash 64.2, boldink 79.9"}
+     device: {"tier":"low","draw":33.8,"decode":33}
+pass 37-lens/jump (high, 9.5s)
+     {"played, from later, against none":"0.00 / 0.00 / 6.93"}
+     device: {"tier":"low","draw":33.8,"decode":26}
+pass 37-lens/export1 (high, 12.8s)
+     {"file against preview":"upsmear 0.5, filmneg 0.8, macrodash 0.8, openshutter 1.0, whitebloom 1.1, colourband 1.7"}
+     device: {"tier":"low","draw":33.1,"decode":69}
+pass 37-lens/export2 (high, 10.4s)
+     {"file against preview":"sidemelt 0.5, dragshutter 0.5, backlit 2.2, tintneg 2.8, boldink 3.5"}
+     device: {"tier":"low","draw":66.3,"decode":59}
+pass 38-frames/momentsBetweenShots (high, 5.8s)
+     device: {"tier":"low","draw":33.4,"decode":0}
+pass 38-frames/momentsOfBlocksAndGrounds (high, 5.0s)
+     {"smash covers":"0.528 0.528 0.528 0.528 0.799 0.959 0.989 1 1 1 1 1 1 1 1"}
+     device: {"tier":"low","draw":33.4,"decode":0}
+pass 38-frames/momentsRoundAShot (high, 5.3s)
+     device: {"tier":"low","draw":33.4,"decode":0}
+pass 38-frames/cleanEndsAndApart (high, 16.1s)
+     {"largest step at an end":"0.00","closest to an older one":"hardflash 56, negcut 152, colourblock 119, blocksin 99, coloursmash 115, groundflip 164, colourframe 89, colourbars 54, colourground 205"}
+     device: {"tier":"low","draw":33.3,"decode":0}
+pass 38-frames/inTheFile (high, 16.8s)
+     {"file against preview, worst":"colourframe 0 3.8, negcut 0 3.4, negcut 1 3.4, negcut 2 3.4"}
+     device: {"tier":"low","draw":33.8,"decode":0}
+
+56 passed, 0 failed, 1 skipped on high
