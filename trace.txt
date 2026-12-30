@@ -1,0 +1,13 @@
+9.2 eval 2387 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+12.1 eval 7228 ms slow "((x) => T.imp(...x))(...[[\"b_moto.mp4\"]])"
+19.9 eval 8914 ms slow "(async (at, W, H) => { await T.flush(); return Array.from(await T.pixels(at, W, H)); })(...[1,90,160])"
+30.5 eval 4402 ms slow "(async (at, W, H) => { await T.flush(); return Array.from(await T.pixels(at, W, H)); })(...[1,90,160])"
+40.1 eval 4087 ms slow "((x) => T.imp(...x))(...[[\"b_moto.mp4\",\"b_moto.mp4\"]])"
+45.5 eval 6019 ms slow "(async (at, W, H) => { await T.flush(); return Array.from(await T.pixels(at, W, H)); })(...[1,90,160])"
+53.2 eval 7373 ms slow "(async (at, W, H) => { await T.flush(); return Array.from(await T.pixels(at, W, H)); })(...[1,90,160])"
+74.7 fingers 1913 ms slow [{"pts":[[162.00000190734863,627.2667255401611]],"wait":50},{}]
+99.7 eval 8123 ms slow "(async (p) => { const x = await epic.player.export(p, { height: 360, fps: 15, format: 'mp4', codec: 'avc', quality: 1, bitrate: 12e6, audioOnly: fals
+107.8 eval 3475 ms slow "(async (l, W, H) => { const o = []; for (const x of l) o.push(new Uint8Array(await T.pixels(x, W, H))); globalThis.__l = o; })(...[[0.367333333333333
+111.4 eval 1836 ms slow "(async (l, W, H) => { const o = []; for (const x of l) o.push(new Uint8Array(await T.pixels(x, W, H))); globalThis.__l = o; })(...[[0.367333333333333
+113.3 eval 3413 ms slow "(async (l, W, H) => { const o = []; for (const x of l) o.push(new Uint8Array(await T.pixels(x, W, H))); globalThis.__l = o; })(...[[0.367333333333333
+116.8 eval 6753 ms slow "(async (l, W, H) => { const o = []; for (const x of l) o.push(new Uint8Array(await T.pixels(x, W, H))); globalThis.__l = o; })(...[[0.367333333333333
