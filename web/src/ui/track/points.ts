@@ -18,6 +18,13 @@ const on = (p: Points, t: number, tol: number, fn: (taps: Tap[]) => Tap[], merge
 };
 
 export const addTap = (p: Points, t: number, x: number, y: number, keep: boolean, tol?: number) => on(p, t, tol ?? 1e-3, (l) => [...l, [x, y, keep ? 1 : 0]]);
+/** A stroke of the brush: at most three points (more of them confuse what was kept before) along the way of the finger, evenly apart, as one step. */
+export const alongPath = (path: [number, number][], gap: number, most = 3): [number, number][] => {
+  const at = [0]; for (let i = 1; i < path.length; i++) at.push(at[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]));
+  const all = at[at.length - 1], n = Math.min(most, Math.max(2, Math.round(all / Math.max(1, gap)) + 1)); if (path.length < 2 || all < 1) return path.slice(0, 1);
+  return Array.from({ length: n }, (_, k) => { const d = (all * (k + 0.5)) / n, i = Math.max(1, at.findIndex((v) => v >= d)), u = (d - at[i - 1]) / Math.max(1e-6, at[i] - at[i - 1]); return [path[i - 1][0] + (path[i][0] - path[i - 1][0]) * u, path[i - 1][1] + (path[i][1] - path[i - 1][1]) * u]; });
+};
+export const addTaps = (p: Points, t: number, l: [number, number][], keep: boolean, tol?: number) => on(p, t, tol ?? 1e-3, (q) => [...q, ...l.map(([x, y]): Tap => [x, y, keep ? 1 : 0])]);
 /** A drag is one step: call it with the same `drag` name until the finger is up. */
 export const moveTap = (p: Points, t: number, i: number, x: number, y: number, drag: string, tol?: number) => on(p, t, tol ?? 1e-3, (l) => l.map((q, n) => (n === i ? [x, y, q[2]] : q)), drag);
 export const flipTap = (p: Points, t: number, i: number, tol?: number) => on(p, t, tol ?? 1e-3, (l) => l.map((q, n) => (n === i && q[2] < 2 ? [q[0], q[1], q[2] ? 0 : 1] : q)));

@@ -10,7 +10,7 @@ import { reopen } from '../newer.ts';
 import { get, player, usePlaying, useStore, useTime } from '../store.ts';
 import { byItself, cutState, hereOf, look, say, setPoints, stepPoints, timeIn, tolOf, useCut } from './cutting.ts';
 import { coverOf, lineOf } from './outline.ts';
-import { addTap, closeStep, dropTap, flipTap, frameOf, moveTap, numbered, redoPoints, setFrame, undoPoints } from './points.ts';
+import { addTap, addTaps, alongPath, closeStep, dropTap, flipTap, frameOf, moveTap, numbered, redoPoints, setFrame, undoPoints } from './points.ts';
 import { grab } from './grab.ts';
 import { clipNow, useTrack } from './track.ts';
 import { forgetWish } from './wear.ts';
@@ -64,6 +64,7 @@ const Points = ({ c }: { c: Clip }) => {
     const draw = () => {
       raf = 0; const v = cv.current; if (!v) return; const d = Math.min(isPhone() ? 2 : 3, devicePixelRatio || 1), w = Math.round(m.W * d), h = Math.round(m.H * d); if (v.width !== w || v.height !== h) { v.width = w; v.height = h; }
       scene(v.getContext('2d')!, m.W, m.H, k0() * m.v.z, m.v.cx, m.v.cy, d);
+      if (g?.how === 'brush' && g.way.length > 1) { const x = v.getContext('2d')!; x.setTransform(d, 0, 0, d, 0, 0); x.lineCap = x.lineJoin = 'round'; x.lineWidth = 22; x.strokeStyle = cutState().tool === 'keep' ? '#266ff0a0' : '#ff5a5aa0'; x.beginPath(); g.way.forEach(([X, Y], i) => { const [q, r] = toScreen(X, Y); if (i) x.lineTo(q, r); else x.moveTo(q, r); }); x.stroke(); }
       m.dots(); if (finger) magnify(finger[0], finger[1]);
     };
     const edgeOf = (b: HTMLElement, x0: number, y0: number, x1: number, y1: number) => { Object.assign(b.style, { left: `${Math.min(x0, x1)}px`, top: `${Math.min(y0, y1)}px`, width: `${Math.abs(x1 - x0)}px`, height: `${Math.abs(y1 - y0)}px` }); };
@@ -88,7 +89,7 @@ const Points = ({ c }: { c: Clip }) => {
 
     // ---------- fingers, pen and mouse ----------
     const on = new Map<number, [number, number]>(); let drags = 0;
-    let g: { how: 'tap' | 'frame' | 'move' | 'pan'; x: number; y: number; i: number; far: boolean; name: string; touch: boolean } | null = null, pinch: { d: number; z: number; x: number; y: number } | null = null;
+    let g: { how: 'tap' | 'frame' | 'move' | 'pan' | 'brush'; way: [number, number][]; x: number; y: number; i: number; far: boolean; name: string; touch: boolean } | null = null, pinch: { d: number; z: number; x: number; y: number } | null = null;
     const place = (v: PointerEvent | WheelEvent): [number, number] => { const r = e.getBoundingClientRect(); return [v.clientX - r.left, v.clientY - r.top]; };
     const now = () => clipNow(c.id), inside = ([x, y]: [number, number]) => x >= 0 && y >= 0 && x < a.width && y < a.height;
     const down = (v: PointerEvent) => {
@@ -96,14 +97,15 @@ const Points = ({ c }: { c: Clip }) => {
       v.stopPropagation(); const q = now(), p = place(v), touch = v.pointerType !== 'mouse'; if (!q || on.size > 1) return; (document.activeElement as HTMLElement | null)?.blur?.();
       try { e.setPointerCapture(v.pointerId); } catch { /* the pointer already left */ } on.set(v.pointerId, p);
       if (on.size === 2) { if (g?.how === 'move' && g.far) say({ pts: closeStep(cutState().pts) }); g = null; point(null); if (box.current) box.current.style.display = 'none'; const [A, B] = [...on.values()]; pinch = { d: Math.max(20, Math.hypot(A[0] - B[0], A[1] - B[1])), z: m.v.z, x: (A[0] + B[0]) / 2, y: (A[1] + B[1]) / 2 }; return; }
-      if (v.button === 1 || v.button === 2) { g = { how: 'pan', x: p[0], y: p[1], i: -1, far: false, name: '', touch }; return; } if (v.button) return;
+      if (v.button === 1 || v.button === 2) { g = { how: 'pan', way: [], x: p[0], y: p[1], i: -1, far: false, name: '', touch }; return; } if (v.button) return;
       const reach = touch ? 17 : 12, hit = numbered(hereOf(q)).map((n) => ({ i: n.i, d: Math.hypot(...((s) => [s[0] - p[0], s[1] - p[1]])(toScreen(n.x, n.y))) })).filter((n) => n.d < reach).sort((x, y) => x.d - y.d)[0];
-      g = { how: hit ? 'move' : cutState().tool === 'frame' ? 'frame' : 'tap', x: p[0], y: p[1], i: hit?.i ?? -1, far: false, name: `drag${++drags}`, touch }; if (touch) point(p);
+      g = { how: hit ? 'move' : cutState().tool === 'frame' ? 'frame' : cutState().brush ? 'brush' : 'tap', way: [toPic(...p)], x: p[0], y: p[1], i: hit?.i ?? -1, far: false, name: `drag${++drags}`, touch }; if (touch && g.how !== 'brush') point(p);
     };
     const move = (v: PointerEvent) => {
       const p = place(v); if (!on.has(v.pointerId)) return; v.stopPropagation(); const was = on.get(v.pointerId)!; on.set(v.pointerId, p);
       if (pinch) { if (on.size < 2) return; const [A, B] = [...on.values()], x = (A[0] + B[0]) / 2, y = (A[1] + B[1]) / 2, k = k0() * m.v.z; m.v.cx -= ((x - pinch.x) / k) * fx; m.v.cy -= ((y - pinch.y) / k) * fy; pinch.x = x; pinch.y = y; m.zoom((pinch.z * Math.hypot(A[0] - B[0], A[1] - B[1])) / pinch.d, x, y); return; }
       if (!g) return; const q = now(); if (g.how === 'pan') { const k = k0() * m.v.z; m.v.cx -= ((p[0] - was[0]) / k) * fx; m.v.cy -= ((p[1] - was[1]) / k) * fy; hold(); return; }
+      if (g.how === 'brush') { g.way.push(toPic(...p)); if (Math.hypot(p[0] - g.x, p[1] - g.y) > FAR) g.far = true; m.ask(); return; }
       if (g.touch) point(p); if (!g.far && Math.hypot(p[0] - g.x, p[1] - g.y) > FAR) g.far = true; if (!g.far) return;
       if (g.how === 'frame' && box.current) { box.current.style.display = 'block'; edgeOf(box.current, g.x, g.y, p[0], p[1]); }
       if (g.how === 'move' && q) { const [x, y] = toPic(...p); say({ pts: moveTap(cutState().pts, timeIn(q), g.i, clamp(x, 0, a.width - 1), clamp(y, 0, a.height - 1), g.name, tolOf(q)), sel: g.i }); m.ask(); }
@@ -113,6 +115,7 @@ const Points = ({ c }: { c: Clip }) => {
       const o = g, q = now(), p = place(v); g = null; point(null); if (box.current) box.current.style.display = 'none'; if (!o || !q || o.how === 'pan') return; const s = cutState(), t = timeIn(q), tol = tolOf(q);
       if (o.how === 'move') { if (o.far) { setPoints(closeStep(s.pts), { sel: o.i }); tick(); } else say({ sel: s.sel === o.i ? null : o.i }); return; } if (v.type === 'pointercancel') return;
       const z = toPic(...p); if (o.how === 'frame') { if (o.far) { const f = toPic(o.x, o.y), X = (n: number) => clamp(n, 0, a.width), Y = (n: number) => clamp(n, 0, a.height); if (Math.abs(f[0] - z[0]) > 3 && Math.abs(f[1] - z[1]) > 3) { tick(); setPoints(setFrame(s.pts, t, [X(f[0]), Y(f[1]), X(z[0]), Y(z[1])], tol), { sel: null }); } } return; }
+      if (o.how === 'brush' && o.far) { const l = alongPath(o.way, Math.max(a.width, a.height) * 0.05).filter(inside).map(([x, y]): [number, number] => [Math.round(x * 10) / 10, Math.round(y * 10) / 10]); m.ask(); if (l.length) { tick(); setPoints(addTaps(s.pts, t, l, s.tool === 'keep', tol), { sel: null }); } return; }
       if (inside(z)) { tick(); setPoints(addTap(s.pts, t, Math.round(z[0] * 10) / 10, Math.round(z[1] * 10) / 10, s.tool === 'keep', tol), { sel: null }); }
     };
     const wheel = (v: WheelEvent) => { v.stopPropagation(); v.preventDefault(); const p = place(v); if (v.shiftKey || (Math.abs(v.deltaX) > Math.abs(v.deltaY) && !v.ctrlKey)) { const k = k0() * m.v.z; m.v.cx += ((v.deltaX || v.deltaY) / k) * fx; hold(); return; } m.zoom(m.v.z * Math.exp(-clamp(v.deltaY, -60, 60) * (v.ctrlKey ? 0.012 : 0.004)), p[0], p[1]); };
