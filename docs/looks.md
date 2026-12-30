@@ -1,6 +1,6 @@
 # Filters, colour and effects
 
-124 filters, 278 effects, 107 transitions, all in groups, colour tables from files, wheels, curves and single colours. All names, recipes and shaders are our own; nothing was taken from another app or preset pack, so there is no licence to keep.
+162 filters, 278 effects, 176 transitions, all in groups, colour tables from files, wheels, curves and single colours. Recipes and shaders are our own, except 58 transitions from gl-transitions (MIT, `web/src/engine/shaders.glt.ts`, whose licence stands in licences.txt). Everything carries the names people know from other editors; ids and old names stay.
 
 ## Where things are
 
@@ -220,4 +220,14 @@ Smoulder, Fan of copies, Crowd of one and Vanishing line were over a limit at fi
 - **Drawn again** under their old ids because they were hard to tell at 80 pixels or looked cheap: Chromatic, Thermal Camera, Code Rain, Hologram, Scan Lines, Aurora, Confetti, Falling Petals, TV Static, Impact Shake, Fog, Bubbles, Old Film, Tilt Shift, Stage Lights, Vertigo, LED Screen, Jelly, Aura, Neon Outline, Glow Lines, Running Light. Projects that use them show the new drawing.
 - **Measured** by `tests/e2e/scenarios/39-known.mjs`: each changes the picture by at least 4 of 255 at the usual strength and by at most 4 at a strength of 0.4 percent; a way in or out leaves nothing (0.01 of 255) on clips and layers of 3 and 0.8 seconds, and its last step is under 3; the canvas never shows at an edge; behind a person the person stays within 2 of 255, but for Dream Background and Body Spotlight, which light the person on purpose.
 - **Pictures.** `tools/tiles/before.py` sets the people of the shots before places, for the effects behind somebody. In `tools/tiles.json`, `half` keeps the left half as it was and `from` lets a moving picture begin near the end of a clip.
-COST
+
+## Transitions and clip moves by their known names (28 December)
+
+- **Names.** `TRANSITIONS` in `core/catalog.ts` has the words people search in other editors, in 13 groups that are also the tabs after Trending (`core/shelves.ts`). What a name was before stands in `ALSO.transition`, and so does every brand (vhs, polaroid, matrix, rubik), which is never shown.
+- **Ours.** `engine/shaders.cuts.ts`: Flash zoom, Roll, Pull in, RGB split, Wave, Squeeze, Split, RGB shake, Swing, Sparkle, Step zoom.
+- **Borrowed.** `engine/shaders.glt.ts`: 58 of the 501 of gl-transitions, chosen by eye from about 200 drawn on the same two pictures; author, name there and licence stand in each entry. `gltSource` hands them the pictures the way they expect and makes the first and last moment the plain pictures. Two were changed to read less often (Film burn, Cross zoom). Not taken: what is close to one of ours, what starts or ends beside the pictures, abstract ones.
+- **Settings.** `TRANS_SETS`: strength, size, colors, ways; `dur` only where one is made for a certain length. An older one with a strength looks as it always did at half way, which is where it starts. A borrowed one that begins with `// turn h` or `// turn v` can go four ways: the measuring is turned, not the pictures.
+- **Clip moves.** New in and out: Swipe, Rotate, Spring, Shake, Pop up, Wiggle, Float, Tumble; new loop: Jump. `OUT_NAMES` holds what a move is called on its way out. **Combo** (`COMBOS`): 18 moves that run once over the whole clip, 14 of them new; kept in `clip.animLoop`, so a clip has a combo or a loop. Those that come and go by themselves (`comboGoes`) take the place of ways in and out.
+- **Adding one.** A transition: also a line in `TRANSITIONS_7` of `tests/fresh.ts`, a line in `tools/tiles.json`, then `node tools/tiles.mjs --kind=transition --only=ID`, and once more with `--loops`.
+- **Measured** by `tests/e2e/scenarios/33-cuts.mjs` (ends, shows, new, settings, the panel, the wall) and `tests/cuts.test.ts`.
+

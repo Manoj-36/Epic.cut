@@ -84,10 +84,41 @@ const enter = (p: Pose, id: string, k: number, leaving: boolean, isText: boolean
     case 'box': { const h = ease(k) / 2; p.reveal = [0.5 - h, 0.5 - h, 0.5 + h, 0.5 + h]; break; }
     case 'whip': p.cx += (1 - out5(k)) * 1.3 * dir; p.blur = Math.max(p.blur, Math.pow(1 - k, 2) * 0.7); break;
     case 'rush': { const z = 1 + Math.pow(1 - k, 3) * 4; p.sx *= z; p.sy *= z; p.blur = Math.max(p.blur, Math.pow(1 - k, 2)); p.opacity *= clamp(k * 3, 0, 1); break; }
+    case 'swipe': p.cx -= (1 - out5(k)) * 1.1; p.cy += m * 0.06; p.rot -= m * 16; p.opacity *= op; break;
+    case 'rotate': p.rot -= m * 90 * dir; p.opacity *= ease(k); break;
+    case 'spring': p.cx -= (1 - springy(k)) * 1.05; p.opacity *= clamp(k * 6, 0, 1); break;
+    case 'shakein': p.cx += Math.sin(k * 44) * Math.pow(1 - k, 1.2) * 0.1; p.rot += Math.sin(k * 44) * Math.pow(1 - k, 1.4) * 3; p.opacity *= clamp(k * 2.2, 0, 1); break;
+    case 'popup': { const s = Math.max(0, back(k)); p.cy += (1 - s) * 0.55; p.sx *= 0.35 + 0.65 * s; p.sy *= 0.35 + 0.65 * s; p.opacity *= clamp(k * 4, 0, 1); break; }
+    case 'wigglein': p.rot += Math.sin(k * 34) * (1 - k) * 18; p.sx *= 0.3 + 0.7 * e; p.sy *= 0.3 + 0.7 * e; p.opacity *= op; break;
+    case 'floatin': p.cy += (1 - back(k)) * 0.13 * dir; p.opacity *= ease(clamp(k * 1.6, 0, 1)); break;
+    case 'tumble': p.rot -= m * 720 * dir; p.sx *= e; p.sy *= e; p.opacity *= op; break;
     case 'flicker': p.opacity *= k > 0.8 ? 1 : [0, 0.9, 0.15, 0, 0.7, 0.1, 1, 0.4][Math.floor(k * 10)] ?? 1; break;
     case 'glitch': p.glitch = Math.max(p.glitch, 1 - k); p.opacity *= k > 0.15 && Math.sin(k * 60) > -0.4 ? 1 : 0.5; break;
   }
 };
+
+/** Moves that run once over the whole clip: `l` seconds in, of `dur`. Those that come and go take 0.6 s for it, or a third of a short clip. */
+const combo = (p: Pose, id: string, l: number, dur: number) => {
+  const x = clamp(l / dur, 0, 1), leg = Math.min(0.6, dur / 3), u = clamp(l / leg, 0, 1), v = clamp((dur - l) / leg, 0, 1), size = (k: number) => { p.sx *= k; p.sy *= k; }, both = Math.min(u, v);
+  switch (id) {
+    case 'c-pulse': size(1 + 0.22 * Math.pow(Math.sin(Math.PI * x), 2)); break;
+    case 'c-fadezoom': size(1 + 0.16 * x); p.opacity *= ease(both); break;
+    case 'c-inout': size((0.45 + 0.55 * out3(u)) * (1 + 0.06 * x) * (1 + (1 - out3(v)) * 0.9)); p.opacity *= ease(clamp(both * 1.6, 0, 1)); break;
+    case 'c-rushthrough': p.cx += (1 - out5(u)) * 1.15 - (1 - out5(v)) * 1.15 + 0.05 * (0.5 - x); size(1.06); p.blur = Math.max(p.blur, Math.pow(1 - both, 2) * 0.6); break;
+    case 'c-rushup': p.cy += (1 - out5(u)) * 1.15 - (1 - out5(v)) * 1.15 + 0.05 * (0.5 - x); size(1.06); p.blur = Math.max(p.blur, Math.pow(1 - both, 2) * 0.5); break;
+    case 'c-spin': p.rot += (1 - out3(v)) * 200 - (1 - out3(u)) * 200; size(out3(both) * (1 + 0.06 * x)); p.opacity *= clamp(both * 3, 0, 1); break;
+    case 'c-flip': p.sx *= Math.cos((1 - out3(u)) * Math.PI * 0.5) * Math.cos((1 - out3(v)) * Math.PI * 0.5); size(1 + 0.06 * x); p.opacity *= clamp(both * 4, 0, 1); break;
+    case 'c-pop': size(Math.max(0, back(both)) * (1 + 0.04 * Math.sin(Math.PI * x))); p.opacity *= clamp(both * 4, 0, 1); break;
+    case 'c-snap': { const q = clamp((x - 0.5) * dur / 0.3 + 0.5, 0, 1); size(1 + 0.04 * x + 0.36 * ease(q)); break; }
+    case 'c-shakezoom': size(1.06 + 0.2 * x); p.cx += (Math.sin(l * 9.1) + Math.sin(l * 14.3 + 1)) * 0.006; p.cy += (Math.sin(l * 11.7 + 2) + Math.sin(l * 17.9)) * 0.005; p.rot += Math.sin(l * 7.3) * 0.9; break;
+    case 'c-rotate': p.rot += (2 * ease(x) - 1) * 9; size(1.36 - 0.1 * Math.cos(Math.PI * x)); break;
+    case 'c-tiltpan': p.cx += (0.5 - x) * 0.12; p.rot += (x - 0.5) * 7; size(1.26); break;
+    case 'c-tilt': p.rot += Math.sin(2 * Math.PI * x) * 6; size(1.24); break;
+    case 'c-pendulum': { const a = Math.cos(l * 4.4) * 0.34 * Math.pow(1 - x, 1.5) * clamp(u * 2, 0, 1); p.rot += a * 57.3; p.cx -= Math.sin(a) * 0.45; p.cy -= (1 - Math.cos(a)) * 0.45; break; }
+  }
+};
+/** Whether a move over the whole clip also brings it and takes it away, so that a way in or out beside it would be one too many. */
+export const comboGoes = (id: string) => /^c-(fadezoom|inout|rushthrough|rushup|spin|flip|pop)$/.test(id);
 
 export const pose = (c: Clip, t: number): Pose => {
   const l = clamp(t - c.start, 0, c.dur);
@@ -101,6 +132,7 @@ export const pose = (c: Clip, t: number): Pose => {
   if (c.animIn && l < di) enter(p, c.animIn, l / di, false, isText);
   if (c.animOut && l > c.dur - dout) enter(p, c.animOut, (c.dur - l) / dout, true, isText);
   if (isWarp(c.animLoop)) (p.warp ??= []).unshift({ id: c.animLoop, k: 1, out: false });
+  if (c.animLoop.startsWith('c-')) combo(p, c.animLoop, l, c.dur);
   const part = l / c.dur; if (c.animLoop) loops(p, c.animLoop, c.loopSpeed ? l * c.loopSpeed : l, part);
   return p;
 };
@@ -116,6 +148,7 @@ const loops = (p: Pose, id: string, l: number, part: number) => {
     case 'driftout': { const k = 1.12 - 0.12 * part; p.sx *= k; p.sy *= k; break; }
     case 'panL': case 'panR': { const d = (part - 0.5) * 0.12 * (id === 'panL' ? -1 : 1); p.sx *= 1.13; p.sy *= 1.13; p.cx += d; break; }
     case 'hop': { const q = Math.abs(Math.sin(l * 4.2)), z = Math.max(0, 0.22 - q) * 0.5; p.cy -= q * 0.045; p.sx *= 1 + z; p.sy *= 1 - z; break; }
+    case 'jump': { const q = l % 1.6, z = q < 0.8 ? Math.abs(Math.sin((q / 0.4) * Math.PI)) : 0, n = q < 0.8 ? Math.max(0, 0.2 - z) * 0.5 : 0; p.cy -= z * 0.07 * (q < 0.4 ? 1 : 0.6); p.sx *= 1 + n; p.sy *= 1 - n; break; }
     case 'swing': { const a = Math.sin(l * 3) * 0.16; p.rot += a * 57.3; p.cx -= Math.sin(a) * 0.12; p.cy -= (1 - Math.cos(a)) * 0.12; break; }
     case 'wiggle': p.rot += Math.sin(l * 14) * 3.2; break;
     case 'jelly': { const k = Math.sin(l * 6) * 0.05; p.sx *= 1 + k; p.sy *= 1 - k; break; }

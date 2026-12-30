@@ -11,7 +11,7 @@ How to read it:
 - Paths of ours are written as Button > Page > Option.
 - Our side was read from the code, not tried on a phone.
 
-Not covered: the filters, effects and transitions themselves. CapCraft has about 250 looks (packages) altogether; we have 124 filters, 223 effects and 107 transitions.
+Not covered: the filters, effects and transitions themselves. CapCraft has about 250 looks (packages) altogether; we have 124 filters, 223 effects and 176 transitions.
 
 ## Counts
 
@@ -38,9 +38,9 @@ Not covered: the filters, effects and transitions themselves. CapCraft has about
 
 | List | Entries there | Ours has the same or near | Missing |
 |---|---|---|---|
-| Clip animations: In | 30 | 24 | 6 |
-| Clip animations: Out | 30 | 24 | 6 |
-| Clip animations: Combo | 16 | 15 | 1 |
+| Clip animations: In | 30 | 30 | 0 |
+| Clip animations: Out | 30 | 30 | 0 |
+| Clip animations: Combo | 16 | 16 | 0 |
 | Text animations | 2 | 2 | 0 |
 | Caption animations | 3 | 3 | 0 |
 | Text templates | 48 | 48 | 0 |
@@ -173,7 +173,7 @@ Have 36, badly placed 15, missing 33.
 | Bar > Volume | 2 Slider | 0 to 1000, middle is 100 | missing | Ours stops at 200 %. Raise to 1000 with 100 in the middle |
 | Volume | Reduce noise (off) | Takes hum and hiss down | have | Reduce noise, with a strength |
 | Volume | Loudness adjustment (off) | Brings the other clips to this clip's loudness | have | Loudness: three levels, and all clips at once |
-| Bar > Animations | 3 Search, bookmark, tabs In, Out, Combo | See the lists | missing | In, Out, Loop. Add search, favourites and a Combo tab; button is called Animate |
+| Bar > Animations | 3 Search, bookmark, tabs In, Out, Combo | See the lists | have | In, Out, Combo, Loop, with search and favorites; button is called Animate |
 | Animations > kinds | All, Basic, Slide, Spin, Bounce, Shake (Combo: Basic, Motion) | Filters the wall | have | All, Soft, Slide, Grow and bounce, Turn, Open, Paper and ink, Light and glitch |
 | Animations | Duration | 0.1 s to the clip's length; In and Out start at 0.5 s, Combo at the whole clip | have | Length 0.1 to 5 s, start 0.5 |
 | Bar > Effects | 4 Video effects, Body effects | On this clip only | have | Two buttons side by side |
@@ -510,7 +510,7 @@ The last column gives our id that looks or does the same, or the nearest one, or
 
 ### Clip animations: In (30)
 
-Kinds there: Basic, Slide, Spin, Bounce, Shake. Ours: `ANIM_IN`. All start at 0.5 s. Missing: 6 of 30.
+Kinds there: Basic, Slide, Spin, Bounce, Shake. Ours: `ANIM_IN`. All start at 0.5 s. Missing: 0 of 30 (built 28 December).
 
 | Name | In plain words | Ours |
 |---|---|---|
@@ -523,14 +523,14 @@ Kinds there: Basic, Slide, Spin, Bounce, Shake. Ours: `ANIM_IN`. All start at 0.
 | Slide left | enters from the right edge | left |
 | Slide up | enters from the bottom | frombottom |
 | Slide down | enters from the top | fromtop |
-| Swipe in | enters from the left with a slight tilt | MISSING |
-| Rotate | a quarter turn while fading in | MISSING |
+| Swipe in | enters from the left with a slight tilt | swipe |
+| Rotate | a quarter turn while fading in | rotate |
 | Spin in | one full turn while growing | spin |
 | Twist | small turn while shrinking to size | spinzoom |
 | Bounce in | grows and wobbles in size | elastic |
 | Drop | falls from the top and settles | bounce |
-| Spring | shoots in from the left and overshoots | MISSING |
-| Shake in | side to side shake that dies out | MISSING |
+| Spring | shoots in from the left and overshoots | spring |
+| Shake in | side to side shake that dies out | shakein |
 | Rock in | rocks left and right until still | swing |
 | Fade up | small lift with a fade | nudgeU |
 | Grow | a little growth with a fade | softgrow |
@@ -542,34 +542,34 @@ Kinds there: Basic, Slide, Spin, Bounce, Shake. Ours: `ANIM_IN`. All start at 0.
 | Tumble | two turns out of nothing | spin |
 | Swing in | swings like a door sign, then rests | pendulum |
 | Elastic | strong rubbery growth | elastic |
-| Pop up | jumps up from below while growing | MISSING |
-| Wiggle in | small quick turns while growing | MISSING |
+| Pop up | jumps up from below while growing | popup |
+| Wiggle in | small quick turns while growing | wigglein |
 
 ### Clip animations: Out (30)
 
-Each is an In played backwards; ours do the same with the same ids, so the same six are missing. Missing: 6 of 30.
+Each is an In played backwards; ours do the same with the same ids, so nothing is missing.
 
 | Name | In plain words | Ours |
 |---|---|---|
 | Fade out, Zoom in, Zoom out, Sink, Pop out | clears away; grows away; shrinks away; sinks below; pops to nothing | fade, shrink, softgrow, up, pop |
 | Slide right, Slide left, Slide up, Slide down | leaves by that edge | left, right, fromtop, frombottom |
-| Swipe out | leaves to the left with a tilt | MISSING |
-| Rotate | quarter turn while fading | MISSING |
+| Swipe out | leaves to the left with a tilt | swipe |
+| Rotate | quarter turn while fading | rotate |
 | Spin out, Twist out, Zoom spin out, Tumble out | turns away | spin, spinzoom, spinzoom, spin |
 | Bounce out, Elastic out | wobbles in size to nothing | elastic |
 | Fly up | dips, then leaves by the top | bounce |
-| Spring out | winds up, leaves to the left | MISSING |
-| Shake out | shake that grows while fading | MISSING |
+| Spring out | winds up, leaves to the left | spring |
+| Shake out | shake that grows while fading | shakein |
 | Rock out, Swing out | rocks harder until gone | swing, pendulum |
 | Fade down, Float out, Glide out | small move with a fade | nudgeU, nudgeU, nudgeR |
 | Shrink, Grow out | small change of size with a fade | softgrow, shrink |
 | Slide out corner | leaves by the lower left | cornerBL |
-| Pop down | jumps, then drops away smaller | MISSING |
-| Wiggle out | quick small turns while shrinking | MISSING |
+| Pop down | jumps, then drops away smaller | popup |
+| Wiggle out | quick small turns while shrinking | wigglein |
 
 ### Clip animations: Combo (14) and Loop (15)
 
-Combo is for clips, plays once over the whole clip and replaces In and Out. Loop is for texts and stickers and repeats at its Speed. Ours: `ANIM_LOOP`, for everything, together with In and Out, no speed. Missing: 1 of 16.
+Combo is for clips, plays once over the whole clip and replaces In and Out. Loop is for texts and stickers and repeats at its Speed. Ours: `ANIM_LOOP`, for everything, together with In and Out, no speed; Combo is a tab of its own since 28 December. Missing: 0 of 16.
 
 | Name | In plain words | Ours |
 |---|---|---|
@@ -585,7 +585,7 @@ Combo is for clips, plays once over the whole clip and replaces In and Out. Loop
 | Sway | slides a little left and right | sail |
 | Tilt | leans a little left and right | sway |
 | Orbit | goes round in a small circle | orbit |
-| Zoom pulse | one slow swell and back | MISSING |
+| Zoom pulse | one slow swell and back | c-pulse |
 | Jump | two jumps with a rest between | hop |
 | Blink (Loop only) | dims and comes back | blink |
 | Breathe (Loop only) | shrinks and dims, then back | breathe |
@@ -992,7 +992,7 @@ Most needed first, inside each panel too. "(move)" means we have it and only its
 
 1. Buttons of their own for what is hidden now (move): Transform (Rotate, Mirror, Advanced), Beats, Audio effects, Motion blur, Graphs, Auto reframe, Camera tracking, Retouch.
 2. Root bar: Edit first; Aspect ratio with five more shapes; Background as its own button, per clip, with four blurs and an eyedropper.
-3. Animations: search, favourites, Combo tab; the six missing moves (Swipe, Rotate, Spring, Shake, Pop up, Wiggle) and Zoom pulse.
+3. Animations: done 28 December.
 4. Crop: Straighten, more shapes, time slider.
 5. Close and favourites signs, a tool search on the phone, and corner signs on texts and stickers: delete, edit, duplicate.
 6. Mask: round corners. Chroma key: feather, clean up edge. Remove BG: brush and eraser.

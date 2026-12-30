@@ -114,3 +114,10 @@ export const LIGHT_6 = [
 ];
 /** Drawn again on the same day, with the ids they always had. */
 export const LIGHT_AGAIN = 'glints halation echo dream rainbow flare leak neon tape lights'.split(' ');
+/** Transitions people know by name from other editors, ours (engine/shaders.cuts.ts) and chosen ones of gl-transitions (engine/shaders.glt.ts), each with the closest one there was. */
+export const TRANSITIONS_7: [id: string, near: string][] = `flashzoom:zoomin rollzoom:spin pullin:growbox rgbsplit:colourtear wavewarp:daydream squeezein:doors splitapart:doors rgbshake:shakecut swingin:cornerslide stepzoom:zoomin
+jolt:shakecut snapshot:flashcut clapper:black countin:black crosszoom:zoomin starwarp:lightspeed eyezoom:iris filmburn:flare lensflare:flare godrays:bright lightstreaks:flare lightsweep:wipeR lightning:flashcut sparkledust:mix prismflash:flashcut bokehmix:blurmix fire:burn burncracks:burn
+glitchwarp:glitch tapeglitch:signal tvroll:slideU holocut:signal datamosh:blocks coderain:columns swirl:spin blackhole:iris liquidwarp:liquid waterdrop:ripple crosswarp:wipe liquidmetal:drops brokenglass:shatter rainglass:pane rainbowswirl:spin frost:smoke
+bookpage:curl shredder:strips paperplane:curl watercolorwash:ink comicpages:mosaic splash:ink dooropen:doors insidecube:cube puzzlecube:mosaic ringspin:spin slash:diag sliceslide:strips aperture:iris keyhole:iris blinkeye:black puzzle:mosaic snowflake:star colorrings:iris impactframes:hardflash speedlines:lightspeed photostack:growbox photowall:carousel
+clouddive:smoke petals:dustaway butterfly:growbox`.split(/\s+/).map((x) => x.split(':') as [string, string]);
+export const MOVES_7: [slot: 'in' | 'loop', id: string][] = [...'swipe rotate spring shakein popup wigglein floatin tumble'.split(' ').map((x): ['in', string] => ['in', x]), ...'jump c-pulse c-fadezoom c-inout c-rushthrough c-rushup c-spin c-flip c-pop c-snap c-shakezoom c-rotate c-tiltpan c-tilt c-pendulum'.split(' ').map((x): ['loop', string] => ['loop', x])];
