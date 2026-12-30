@@ -1,0 +1,57 @@
+[
+ {
+  "id": "98-edit/reel",
+  "device": "iphone-5-17-pro-max-a",
+  "checks": [
+   {
+    "name": "every step of the edit works",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "what the film holds": {
+    "clips": 12,
+    "tracks": 6,
+    "seconds": 25.802375
+   },
+   "file": {
+    "streams": [
+     {
+      "codec_name": "h264",
+      "codec_type": "video",
+      "width": 360,
+      "height": 640,
+      "avg_frame_rate": "24/1",
+      "start_time": "0.000000",
+      "duration": "25.791667",
+      "nb_read_frames": "619"
+     },
+     {
+      "codec_name": "aac",
+      "codec_type": "audio",
+      "sample_rate": "48000",
+      "channels": 2,
+      "avg_frame_rate": "0/0",
+      "start_time": "0.000000",
+      "duration": "25.818667",
+      "nb_read_frames": "1210"
+     }
+    ],
+    "format": {
+     "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+     "duration": "25.818667",
+     "size": "2051668"
+    }
+   },
+   "steps that work": "54 of 54",
+   "slow here": [
+    "the finished file 17 s",
+    "close and open again 21 s"
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 322.118
+ }
+]
