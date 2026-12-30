@@ -1,100 +1,24 @@
 {
  "android": [
   {
-   "name": "android-1-small-low-end-c",
+   "name": "android-1-small-low-end-n",
    "api": 35,
    "size": "720x1280",
    "dpi": 320,
    "ram": 2048,
    "cores": 2,
-   "walk": "^(23-overlays/|44-text-looks/(use|bar)|98-places/|34-pickers/swipe|61-soundtools/everythingInTheBar|24-more/(gif|transcript|collage|beatAndLook|filterRow))",
-   "short": "1",
-   "limit": "2220"
-  },
-  {
-   "name": "android-3-cheap-c",
-   "api": 35,
-   "size": "720x1612",
-   "dpi": 300,
-   "ram": 3072,
-   "cores": 4,
-   "walk": "^(23-overlays/|44-text-looks/(use|bar)|98-places/|34-pickers/swipe|61-soundtools/everythingInTheBar|24-more/(gif|transcript|collage|beatAndLook|filterRow))",
-   "short": "1",
-   "limit": "2220"
-  },
-  {
-   "name": "android-5-large-b",
-   "api": 36,
-   "size": "1344x2992",
-   "dpi": 480,
-   "ram": 6144,
-   "cores": 4,
-   "walk": "^(21-format/|22-better/|39-layers/drag|24-more/(find|stickers|cover))",
+   "walk": "^(24-more/(mainOnly|writePage|leadButtons|cameraTracking|filterRow)|50-time/slowmo)",
    "short": "1",
    "limit": "2220"
   }
  ],
  "ios": [
   {
-   "name": "iphone-1-se-b",
-   "mac": "macos-15",
-   "phone": "iPhone SE (3rd generation)",
-   "ios": 18,
-   "walk": "^(21-format/|22-better/|39-layers/drag|24-more/(find|stickers|cover))",
-   "short": "1",
-   "limit": "2220"
-  },
-  {
-   "name": "iphone-1-se-c",
-   "mac": "macos-15",
-   "phone": "iPhone SE (3rd generation)",
-   "ios": 18,
-   "walk": "^(23-overlays/|44-text-looks/(use|bar)|98-places/|34-pickers/swipe|61-soundtools/everythingInTheBar|24-more/(gif|transcript|collage|beatAndLook|filterRow))",
-   "short": "1",
-   "limit": "2220"
-  },
-  {
    "name": "iphone-2-13-mini-b",
    "mac": "macos-15",
    "phone": "iPhone 13 mini",
    "ios": 18,
    "walk": "^(21-format/|22-better/|39-layers/drag|24-more/(find|stickers|cover))",
-   "short": "1",
-   "limit": "2220"
-  },
-  {
-   "name": "iphone-2-13-mini-c",
-   "mac": "macos-15",
-   "phone": "iPhone 13 mini",
-   "ios": 18,
-   "walk": "^(23-overlays/|44-text-looks/(use|bar)|98-places/|34-pickers/swipe|61-soundtools/everythingInTheBar|24-more/(gif|transcript|collage|beatAndLook|filterRow))",
-   "short": "1",
-   "limit": "2220"
-  },
-  {
-   "name": "iphone-3-16-b",
-   "mac": "macos-15",
-   "phone": "iPhone 16",
-   "ios": 18,
-   "walk": "^(21-format/|22-better/|39-layers/drag|24-more/(find|stickers|cover))",
-   "short": "1",
-   "limit": "2220"
-  },
-  {
-   "name": "iphone-3-16-c",
-   "mac": "macos-15",
-   "phone": "iPhone 16",
-   "ios": 18,
-   "walk": "^(23-overlays/|44-text-looks/(use|bar)|98-places/|34-pickers/swipe|61-soundtools/everythingInTheBar|24-more/(gif|transcript|collage|beatAndLook|filterRow))",
-   "short": "1",
-   "limit": "2220"
-  },
-  {
-   "name": "iphone-4-17-a",
-   "mac": "macos-26",
-   "phone": "iPhone 17",
-   "ios": 26,
-   "walk": "^98-edit/reel$",
    "short": "1",
    "limit": "2220"
   },
@@ -108,15 +32,6 @@
    "limit": "2220"
   },
   {
-   "name": "iphone-4-17-c",
-   "mac": "macos-26",
-   "phone": "iPhone 17",
-   "ios": 26,
-   "walk": "^(23-overlays/|44-text-looks/(use|bar)|98-places/|34-pickers/swipe|61-soundtools/everythingInTheBar|24-more/(gif|transcript|collage|beatAndLook|filterRow))",
-   "short": "1",
-   "limit": "2220"
-  },
-  {
    "name": "iphone-5-17-pro-max-a",
    "mac": "macos-26",
    "phone": "iPhone 17 Pro Max",
@@ -126,11 +41,47 @@
    "limit": "2220"
   },
   {
-   "name": "iphone-5-17-pro-max-c",
+   "name": "iphone-1-se-n",
+   "mac": "macos-15",
+   "phone": "iPhone SE (3rd generation)",
+   "ios": 18,
+   "walk": "^(24-more/(mainOnly|writePage|leadButtons|cameraTracking|filterRow)|50-time/slowmo)",
+   "short": "1",
+   "limit": "2220"
+  },
+  {
+   "name": "iphone-2-13-mini-n",
+   "mac": "macos-15",
+   "phone": "iPhone 13 mini",
+   "ios": 18,
+   "walk": "^(24-more/(mainOnly|writePage|leadButtons|cameraTracking|filterRow)|50-time/slowmo)",
+   "short": "1",
+   "limit": "2220"
+  },
+  {
+   "name": "iphone-3-16-n",
+   "mac": "macos-15",
+   "phone": "iPhone 16",
+   "ios": 18,
+   "walk": "^(24-more/(mainOnly|writePage|leadButtons|cameraTracking|filterRow)|50-time/slowmo)",
+   "short": "1",
+   "limit": "2220"
+  },
+  {
+   "name": "iphone-4-17-n",
+   "mac": "macos-26",
+   "phone": "iPhone 17",
+   "ios": 26,
+   "walk": "^(24-more/(mainOnly|writePage|leadButtons|cameraTracking|filterRow)|50-time/slowmo)",
+   "short": "1",
+   "limit": "2220"
+  },
+  {
+   "name": "iphone-5-17-pro-max-n",
    "mac": "macos-26",
    "phone": "iPhone 17 Pro Max",
    "ios": 26,
-   "walk": "^(23-overlays/|44-text-looks/(use|bar)|98-places/|34-pickers/swipe|61-soundtools/everythingInTheBar|24-more/(gif|transcript|collage|beatAndLook|filterRow))",
+   "walk": "^(24-more/(mainOnly|writePage|leadButtons|cameraTracking|filterRow)|50-time/slowmo)",
    "short": "1",
    "limit": "2220"
   }
