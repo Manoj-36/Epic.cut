@@ -2,6 +2,7 @@
 import { ALSO, ANIM_IN, ANIM_LOOP, EFFECTS, FILTERS, FONTS, SHAPES, SPEED_CURVES, STICKERS, TEXT_PRESETS, TRANSITIONS, WAITING } from '../../core/catalog.ts';
 import { MUSIC, SOUNDS } from '../../core/sounds.ts';
 import type { Voice } from '../../core/model.ts';
+import { VOICES as LATER } from '../../core/voices.ts';
 import type { Mood } from './plan.ts';
 import { COLOURS, norm, teach } from './words.ts';
 
@@ -223,8 +224,10 @@ for (const g of STICKERS) for (const [e, words] of g.items) {
 }
 for (const [w, e, name] of [['heart', '❤️', 'heart'], ['hearts', '💕', 'hearts'], ['red heart', '❤️', 'heart'], ['fire', '🔥', 'fire'], ['laughing', '😂', 'laugh'], ['laughing face', '😂', 'laugh'], ['crying', '😭', 'cry'], ['smiley', '😊', 'smile'], ['smiley face', '😊', 'smile'], ['smiling face', '😊', 'smile'], ['thumbs up', '👍', 'thumbs up'], ['thumbs down', '👎', 'thumbs down'], ['like button', '👍', 'thumbs up'], ['subscribe', '🔔', 'bell'], ['tick', '✅', 'tick'], ['check mark', '✅', 'tick'], ['checkmark', '✅', 'tick'], ['crown', '👑', 'crown'], ['rocket', '🚀', 'rocket'], ['diya', '🪔', 'diya'], ['namaste', '🙏', 'namaste'], ['india flag', '🇮🇳', 'india flag'], ['indian flag', '🇮🇳', 'india flag'], ['birthday cake', '🎂', 'cake'], ['party popper', '🎉', 'party popper'], ['question mark', '❓', 'question mark'], ['exclamation mark', '❗', 'exclamation mark'], ['hundred', '💯', 'hundred'], ['location pin', '📍', 'pin'], ['sun', '🌞', 'sun'], ['flower', '🌸', 'flower'], ['arrow', 'shape:arrow:#ffffff', 'arrow'], ['circle', 'shape:ring:#ffffff', 'ring'], ['star', '⭐', 'star']] as const) { const l = index.get(w)?.filter((x) => x.k !== 'sticker') ?? []; index.set(w, [{ k: 'sticker', id: e, name, w: 3 }, ...l]); for (const q of w.split(' ')) teach(q); NAME_LONGEST = Math.max(NAME_LONGEST, w.split(' ').length); }
 const VOICES: [Voice, string, string][] = [
-  ['deep', 'deep', 'deep|deeper|low|monster|villain|giant|heavy|manly|man|male|lower|thick|demon'], ['high', 'high', 'high|higher|chipmunk|squeaky|child|kid|baby|girl|female|woman|mouse|helium|funny|cartoon|squirrel'],
-  ['echo', 'echo', 'echo|hall|cave|stadium|echoey|reverb|echoing'], ['robot', 'robot', 'robot|robotic|machine|cyborg|android|alien'], ['radio', 'radio', 'radio|telephone|phone|walkie talkie|old radio|phone call|megaphone'], ['none', 'natural', 'natural|normal|original|back to normal'],
+  ['deep', 'deep', 'deep|deeper|low|villain|heavy|manly|man|male|lower|thick'], ['high', 'high', 'high|higher|chipmunk|squeaky|girl|female|woman|mouse|helium|funny|cartoon|squirrel'],
+  ['echo', 'echo', 'echo|echoey|echoing'], ['robot', 'robot', 'robot|robotic|machine|cyborg'], ['radio', 'radio', 'radio|old radio'], ['none', 'natural', 'natural|normal|original|back to normal'],
+  ['kid', 'kid', 'kid|child|baby'], ['monster', 'monster', 'monster|demon|beast'], ['alien', 'alien', 'alien'], ['android', 'android', 'android'], ['telephone', 'telephone', 'telephone|phone|phone call'], ['walkie', 'walkie-talkie', 'walkie talkie'], ['hall', 'hall', 'hall|reverb'], ['ghost', 'ghost', 'ghost'], ['giant', 'giant', 'giant'],
+  ...LATER.filter((x) => !['high', 'deep', 'echo', 'robot', 'radio', 'kid', 'monster', 'alien', 'android', 'telephone', 'walkie', 'hall', 'ghost', 'giant', 'warm', 'bright', 'crisp', 'air', 'dream', 'room', 'pitch', 'sweet', 'bass', 'treble', 'vinyl', 'lofi'].includes(x.id)).map((x): [Voice, string, string] => [x.id, x.name.toLowerCase(), x.name.toLowerCase().replace(/-/g, ' ')]),
 ];
 for (const [id, name, words] of VOICES) for (const w of words.split('|')) put(w, { k: 'voice', id, name, w: 3 });
 const MOODS: [Mood, string][] = [

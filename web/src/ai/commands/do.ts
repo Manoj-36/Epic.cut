@@ -1,6 +1,7 @@
 // Carries out one order on a project. Plain changes only, so it runs in tests without a browser. What needs the engine,
 // a model or the screen (captions, music, following, export) is in ui/type/run.ts.
 // Every case returns what was done in plain words, or throws `No` with the reason and what to try instead.
+import { voiceOf } from '../../core/voices.ts';
 import { type Adjust, type Clip, type Key, type KfProp, type Project, RATIOS, ZERO_ADJUST, assetOf, baseOf, clamp, clipEnd, findClip, isTimed, mainTrack, newClip, retime, DEFAULT_TEXT } from '../../core/model.ts';
 import { ANIM_IN, ANIM_LOOP, EFFECTS, FILTERS, HAS_KANNADA, SPEED_CURVES, TEXT_PRESETS, TRANSITIONS, TRANS_SETS } from '../../core/catalog.ts';
 import { fitted } from '../../core/geometry.ts';
@@ -160,7 +161,7 @@ export const HANDLERS: Handler = {
   // ---------- sound ----------
   volume: (p, o, e, part) => {
     const cs = only(targets(p, o.on, e, part, (c) => audible(p, c)), NOSOUND); let v = 1;
-    for (const c of cs) { c.muted = false; if (o.to !== undefined) { delete c.kf.volume; c.volume = clamp(o.to, 0, 4); } else { const k = o.times ?? 1; if (c.volume < 0.01 && k > 1) c.volume = 0.5; scaleProp(c, 'volume', (x) => clamp(r3(x * k), 0, 4)); } v = c.volume; }
+    for (const c of cs) { c.muted = false; if (o.to !== undefined) { delete c.kf.volume; c.volume = clamp(o.to, 0, 10); } else { const k = o.times ?? 1; if (c.volume < 0.01 && k > 1) c.volume = 0.5; scaleProp(c, 'volume', (x) => clamp(r3(x * k), 0, 10)); } v = c.volume; if (v > 2) c.guard = true; }
     return `Volume ${cs.length > 1 && o.to === undefined ? (o.times! > 1 ? 'up' : 'down') : `is now ${pc(v)}`}${where(p, cs)}`;
   },
   mute: (p, o, e) => {
@@ -182,7 +183,7 @@ export const HANDLERS: Handler = {
     for (const c of ms) { if (!p.tracks.some((t) => t.clips.some((q) => q.caption)) && voices(p, c.id).some((q) => !e.peaks(q.assetId!)?.length)) throw new No('Still listening to the voice. Try again in a moment.'); n += duck(p, c.id, speech(p, c.id, e.peaks), to); }
     if (!n) throw new No('No speech was found over the music.', ['set the music to 30%']); return `The music goes down to ${pc(to)} in ${count(n, 'place')} where someone speaks`;
   },
-  voice: (p, o, e, part) => { const cs = only(targets(p, o.on, e, part, (c) => audible(p, c)), NOSOUND); for (const c of cs) c.voice = o.voice; return o.voice === 'none' ? `Natural voice${where(p, cs)}` : `${o.voice[0].toUpperCase()}${o.voice.slice(1)} voice${where(p, cs)}`; },
+  voice: (p, o, e, part) => { const cs = only(targets(p, o.on, e, part, (c) => audible(p, c)), NOSOUND); for (const c of cs) { c.voice = o.voice; delete c.voiceAmount; delete c.voiceMore; } return o.voice === 'none' ? `Natural voice${where(p, cs)}` : `${voiceOf(o.voice)?.name ?? o.voice} on the sound${where(p, cs)}`; },
   detach: (p, o, e) => { const cs = only(pick(p, o.on, e, 'one', (c) => c.kind === 'video' && audible(p, c) && !c.muted), 'This clip has no sound to take off.'), made = cs.map((c) => ops.detachAudio(p, c.id)).filter((x): x is string => !!x); return { say: 'The sound is a clip of its own now', sel: made.slice(-1) }; },
   // ---------- text, stickers ----------
   text: (p, o, e) => {

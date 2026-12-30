@@ -1,15 +1,19 @@
-// Volume, fades, voice effects, and the tools that listen to the clip.
-import { useMemo, useState } from 'react';
-import { type Asset, type Clip, type Voice, assetOf, clamp } from '../../../core/model.ts';
+// Volume, fades, audio effects, noise reduction, loudness, and the tools that listen to the clip.
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { type Asset, type Clip, assetOf, clamp, clipEnd, findClip } from '../../../core/model.ts';
 import * as ops from '../../../core/ops.ts';
+import { VOICES, VOICE_KINDS, type VoiceKind, treated, voiceOf } from '../../../core/voices.ts';
 import { MUSIC } from '../../../core/sounds.ts';
 import { Btn, Chips, Section, Slider, Toggle } from '../../kit.tsx';
-import { act, edit, get, listen, settle, toast, useStore } from '../../store.ts';
+import { Icon } from '../../icons.tsx';
+import { usePhone } from '../../phone.ts';
+import { act, edit, get, listen, player, settle, toast, useStore } from '../../store.ts';
+import { soundOf } from '../../timeline/actions.ts';
+import { WHAT } from './props.ts';
 import { Hint, KeyBar, KeySlider, change, once, secs } from './shared.tsx';
 import { duck, speech, voices } from '../../../core/duck.ts';
 import { beatsOf, silenceIn } from './timing.ts';
 
-const VOICES: { id: Voice; name: string }[] = [{ id: 'none', name: 'Natural' }, { id: 'deep', name: 'Deep' }, { id: 'high', name: 'High' }, { id: 'echo', name: 'Echo' }, { id: 'robot', name: 'Robot' }, { id: 'radio', name: 'Radio' }];
 const loud = (c: Clip) => c.kind === 'audio' || c.kind === 'video';
 
 /** The app's own songs have a known tempo, so their beats need no guessing. */
@@ -68,23 +72,115 @@ const Under = ({ c }: { c: Clip }) => {
   );
 };
 
+/** Lets the change be heard at once: from the playhead, or from the start of the clip when the playhead is elsewhere, for a few seconds. */
+let turn = 0;
+export const hearClip = (id: string) => {
+  const c = findClip(get().project, id)?.clip; if (!c || c.muted) return;
+  const t = player.now(), inside = t >= c.start && t < clipEnd(c) - 0.4; if (player.playing && inside) return;
+  const from = inside ? t : c.start, mine = ++turn; player.play(from);
+  setTimeout(() => { if (mine === turn && player.playing && Math.abs(player.now() - from - 4) < 1.5) { player.pause(); player.seek(from); } }, Math.min(4, clipEnd(c) - from) * 1000);
+};
+const mute = (c: Clip) => (c.muted ? <Hint>This clip is muted.</Hint> : null);
+const evened = (c: Clip) => c.even && void bringTo(c, c.even.to);
+
+/** The shape of each sound, as a row of bars from 0 to 9. */
+const WAVE: Record<string, string> = { none: '24685796424', high: '39393939393', kid: '26482648262', deep: '12469996421', monster: '99599499599', giant: '15999999951', robot: '99119911991', android: '77117711771', alien: '27491749274', ghost: '13575313531', whisper: '21312213121', sweet: '24678876420', pitch: '12345678900', echo: '96030201010', micecho: '97064032010', room: '98643211000', bathroom: '99786543210', hall: '98765443221', cathedral: '99887766554', stadium: '96093062030', concert: '89786756453', cave: '97568453423', tunnel: '95847362514', plate: '99999754320', air: '12345432123', dream: '34565434565',
+  telephone: '00799999700', megaphone: '01689998610', walkie: '30999909993', radio: '01478874110', broadcast: '57899998750', lofi: '45465354645', vinyl: '91456154691', gramophone: '19463964391', arcade: '33996633996', distorted: '99999999999', muffled: '99864210000', underwater: '46764346764', warm: '88776655443', bright: '34455667788', crisp: '22222224999', bass: '99975433222', sub: '99900000000', treble: '11112235799', chorus: '56765567655', flanger: '96321236996', phaser: '59595159595', tremolo: '90909090909', vibrato: '37373737373', orbit: '98642024689' };
+const Bars = ({ id }: { id: string }) => <svg viewBox="0 0 44 24" aria-hidden="true">{[...(WAVE[id] ?? WAVE.none)].map((n, i) => { const h = 2 + +n * 2.1; return <rect key={i} x={i * 4 + 0.75} y={12 - h / 2} width={2.5} height={h} rx={1.25} style={{ animationDelay: `${(i * 67) % 400}ms` }} />; })}</svg>;
+
+/** Audio effects: a tap lays one on and plays the clip. */
+export const VoiceTab = ({ c }: { c: Clip }) => {
+  const [kind, setKind] = useState<VoiceKind | 'All'>(() => voiceOf(c.voice)?.kind ?? 'All'), [q, setQ] = useState(''), words = q.trim().toLowerCase().split(/\s+/).filter(Boolean), now = voiceOf(c.voice);
+  const playing = useSyncExternalStore(player.subscribe, () => player.playing);
+  const list = VOICES.filter((x) => (words.length ? words.every((w) => `${x.name} ${x.kind} ${x.words}`.toLowerCase().includes(w)) : kind === 'All' || x.kind === kind));
+  const put = (id: string) => { once((k) => { k.voice = id; delete k.voiceAmount; delete k.voiceMore; }, loud); evened(c); if (id !== 'none') hearClip(c.id); };
+  const slide = (key: 'voiceAmount' | 'voiceMore', [label, start]: [string, number]) => <Slider key={key} label={label} value={c[key] ?? start} min={0} max={1} reset={start} {...(c.voice === 'pitch' ? { step: 1 / 24, fmt: (v: number) => { const n = Math.round((v - 0.5) * 24); return n > 0 ? `+${n}` : String(n); }, parse: (s: string) => parseFloat(s) / 24 + 0.5 } : {})} onChange={(v) => change((k) => { k[key] = v; }, key, loud)} />;
+  return (
+    <>
+      {mute(c)}
+      {now && <div className="px-voice-now">{slide('voiceAmount', now.a)}{now.b && slide('voiceMore', now.b)}</div>}
+      <label className="px-find"><Icon n="search" s={18} /><input type="search" value={q} placeholder="Find an audio effect" aria-label="Find an audio effect" onChange={(e) => setQ(e.target.value)} /></label>
+      {!words.length && <Chips items={(['All', ...VOICE_KINDS] as const).map((x) => ({ id: x, name: x }))} value={kind} onChange={setKind} />}
+      <div className="px-voices">
+        {!words.length && <button type="button" className={c.voice === 'none' ? 'on' : ''} aria-pressed={c.voice === 'none'} onClick={() => put('none')}><span><Icon n="ban" s={22} /></span>None</button>}
+        {list.map((x) => <button type="button" key={x.id} className={`${c.voice === x.id ? 'on' : ''}${c.voice === x.id && playing ? ' live' : ''}`} aria-pressed={c.voice === x.id} onClick={() => (c.voice === x.id ? hearClip(c.id) : put(x.id))}><span><Bars id={x.id} /></span>{x.name}</button>)}
+      </div>
+      {!list.length && <Hint>Nothing matches. Try another word, such as phone, church or deep.</Hint>}
+    </>
+  );
+};
+
+/** Noise out, voice clearer: a switch and how much. */
+const Treat = ({ c, of }: { c: Clip; of: 'clean' | 'enhance' }) => {
+  const [name, start, hint] = of === 'clean' ? ['Reduce noise', 0.8, 'Takes hiss, hum, fans and traffic out from under a voice. Music would lose its quiet parts.'] as const : ['Enhance voice', 0.6, 'Takes rumble out, brings quiet words nearer to loud ones, softens sharp s sounds and makes speech clearer.'] as const, v = c[of] ?? 0;
+  return (
+    <>
+      <Toggle label={name} hint={v ? undefined : hint} value={v > 0} onChange={(on) => { once((q) => { if (on) q[of] = start; else delete q[of]; }, loud); evened(c); hearClip(c.id); }} />
+      {v > 0 && <Slider label="Strength" value={v} min={0.05} max={1} reset={start} onChange={(x) => change((q) => { q[of] = x; }, of, loud)} />}
+    </>
+  );
+};
+export const CleanTab = ({ c }: { c: Clip }) => <>{mute(c)}<Treat c={c} of="clean" /></>;
+export const EnhanceTab = ({ c }: { c: Clip }) => <>{mute(c)}<Treat c={c} of="enhance" /></>;
+
+const LEVELS = [{ id: '-23', name: 'Quiet' }, { id: '-16', name: 'Medium' }, { id: '-14', name: 'Loud' }];
+const busy = new Set<string>();
+/** Listens to a clip and stores the gain that makes it as loud as wanted. Asked again meanwhile, the last wish counts. */
+const wish = new Map<string, number>();
+const bringTo = async (c: Clip, to: number, tell?: (k: number) => void) => {
+  wish.set(c.id, to); if (busy.has(c.id)) return null; busy.add(c.id);
+  try {
+    for (;;) {
+      const want = wish.get(c.id)!, was = findClip(get().project, c.id)?.clip, key = was && treated({ ...was, even: undefined }), r = await player.loudness(c.id, want, tell), now = findClip(get().project, c.id)?.clip;
+      if (!r || !now) return null;
+      if (wish.get(c.id) !== want || key !== treated({ ...now, even: undefined })) continue; // changed while it listened
+      edit((p) => { const f = findClip(p, c.id); if (f) f.clip.even = { to: want, gain: Math.round(r.gain * 1000) / 1000 }; }, `even:${c.id}`); return r;
+    }
+  } finally { busy.delete(c.id); wish.delete(c.id); }
+};
+const Level = ({ c }: { c: Clip }) => {
+  const [at, setAt] = useState<number | null>(null), others = useStore((s) => s.project.tracks.reduce((n, t) => n + (t.locked ? 0 : t.clips.filter((x) => soundOf(x) && x.id !== c.id && !x.muted).length), 0)), to = c.even?.to ?? -14;
+  const run = async (cs: Clip[], want: number) => { let i = 0; try { for (const x of cs) { setAt(i / cs.length); await bringTo(x, want, (k) => setAt((i + k) / cs.length)); i++; } } catch { toast('This sound could not be measured.', { bad: true }); } settle(); setAt(null); };
+  return (
+    <>
+      <Toggle label="Loudness" hint="Gives the clip an even, usual loudness." value={!!c.even || at !== null} disabled={at !== null} onChange={(on) => { if (on) void run([c], to); else once((q) => { delete q.even; }, loud); }} />
+      {at !== null ? <div className="px-bar px-smooth" role="progressbar" aria-label="Listening to the clip" aria-valuenow={Math.round(at * 100)}><i style={{ transform: `scaleX(${Math.max(0.03, at)})` }} /></div> : c.even && <>
+        <Chips items={LEVELS} value={String(c.even.to)} onChange={(v) => void run([c], +v)} />
+        {others > 0 && <div className="px-stack"><Btn icon="volume" onClick={() => void run(get().project.tracks.flatMap((t) => (t.locked ? [] : t.clips.filter((x) => soundOf(x) && !x.muted))), to)}>Make all clips this loud</Btn></div>}
+        <Hint>Loud suits online videos, Medium suits talk, Quiet is what television uses.</Hint>
+      </>}
+    </>
+  );
+};
+export const LoudTab = ({ c }: { c: Clip }) => <>{mute(c)}<Level c={c} /></>;
+export const FadeTab = ({ c }: { c: Clip }) => {
+  const max = clamp(c.dur / 2, 0.1, 10), s = (v: number) => `${v.toFixed(1)} s`;
+  return (
+    <>
+      <Slider label="Fade in" value={Math.min(c.fadeIn, max)} min={0} max={max} step={0.1} reset={0} fmt={s} parse={parseFloat} onChange={(v) => change((q) => { q.fadeIn = v; }, 'fadein', loud)} />
+      <Slider label="Fade out" value={Math.min(c.fadeOut, max)} min={0} max={max} step={0.1} reset={0} fmt={s} parse={parseFloat} onChange={(v) => change((q) => { q.fadeOut = v; }, 'fadeout', loud)} />
+    </>
+  );
+};
+const VolumeBar = ({ c }: { c: Clip }) => <><KeyBar c={c} /><KeySlider c={c} prop="volume" label="Volume" {...WHAT.volume} /></>;
+export const BeatsTab = ({ c }: { c: Clip }) => { const a = useStore((s) => assetOf(s.project, c)); useEffect(() => { if (a) listen(a); }, [a]); return <Beats c={c} />; };
+
 export const Sound = ({ c }: { c: Clip }) => {
   const a = useStore((s) => assetOf(s.project, c)), [tool, setTool] = useState<'' | 'beats' | 'quiet' | 'under'>('');
-  const max = clamp(c.dur, 0.1, 10), s = (v: number) => `${v.toFixed(1)} s`;
+  const phone = usePhone();
   if (!a?.hasAudio && a?.kind !== 'audio') return <Hint>This clip has no sound.</Hint>;
   if (c.still) return <Hint>A frozen frame is silent.</Hint>;
   const open = (t: 'beats' | 'quiet' | 'under') => { listen(a); if (t === 'under') for (const x of voices(get().project, c.id)) { const f = assetOf(get().project, x); if (f) listen(f); } setTool(tool === t ? '' : t); };
   return (
     <>
-      <KeyBar c={c} />
-      <KeySlider c={c} prop="volume" label="Volume" min={0} max={2} reset={1} fmt={(v) => `${Math.round(v * 100)}%`} />
-      <Slider label="Fade in" value={Math.min(c.fadeIn, max)} min={0} max={max} step={0.1} reset={0} fmt={s} parse={parseFloat} onChange={(v) => change((q) => { q.fadeIn = v; }, 'fadein', loud)} />
-      <Slider label="Fade out" value={Math.min(c.fadeOut, max)} min={0} max={max} step={0.1} reset={0} fmt={s} parse={parseFloat} onChange={(v) => change((q) => { q.fadeOut = v; }, 'fadeout', loud)} />
+      <VolumeBar c={c} />
+      <FadeTab c={c} />
       <Toggle label="Mute" value={c.muted} onChange={(v) => once((q) => { q.muted = v; }, loud)} />
-      <Section title="Voice"><div className="px-wrap"><Chips items={VOICES} value={c.voice} onChange={(v) => once((q) => { q.voice = v; }, loud)} /></div></Section>
+      <Treat c={c} of="enhance" /><Treat c={c} of="clean" /><Level c={c} />
+      {!phone && <Section title="Audio effects"><VoiceTab c={c} /></Section>}
       <Section title="Tools">
         <div className="px-stack">
-          {c.kind === 'video' && <Btn icon="detach" disabled={c.muted} onClick={act.detach}>Separate the sound</Btn>}
+          {c.kind === 'video' && <Btn icon="detach" disabled={c.muted} onClick={act.detach}>Extract audio</Btn>}
           <Btn icon="beats" on={tool === 'beats'} onClick={() => open('beats')}>Find beats</Btn>
           {tool === 'beats' && <div className="px-box"><Beats c={c} /></div>}
           {c.kind === 'audio' && <Btn icon="voice" on={tool === 'under'} onClick={() => open('under')}>Lower under speech</Btn>}

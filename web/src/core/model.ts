@@ -83,7 +83,7 @@ export interface Mask { shape: MaskShape; x: number; y: number; w: number; h: nu
 export interface Chroma { on: boolean; color: string; similarity: number; smooth: number }
 
 export type Blend = 'normal' | 'screen' | 'add' | 'multiply' | 'lighten' | 'darken' | 'overlay' | 'softlight' | 'hardlight' | 'dodge' | 'burn' | 'difference';
-export type Voice = 'none' | 'deep' | 'high' | 'echo' | 'robot' | 'radio';
+export type Voice = string; // 'none', or one of VOICES (core/voices.ts)
 
 export interface TextStyle {
   text: string; font: string; size: number; weight: number; color: string;
@@ -160,6 +160,10 @@ export interface Clip {
   space?: Space; // stands in the scene of the footage under it instead of lying flat on the picture
   effectLabel?: string; // the word written in effects that have one (OWN_LABELS), its own when missing
   effectSpeed?: number; effectSize?: number; // further settings of the effect, as a multiple, 1 when missing
+  voiceAmount?: number; voiceMore?: number; // the two sliders of the audio effect, 0 to 1, as it starts when missing
+  clean?: number; enhance?: number; // noise taken out, voice made clearer, 0 to 1
+  guard?: boolean; // its volume was once put above 200%, from then on loud peaks are held instead of cut off
+  even?: { to: number; gain: number }; // brought to this loudness (LUFS) by this gain, before volume and fades
   effectWay?: number; // which of its ways (WAYS), the first when missing
 }
 

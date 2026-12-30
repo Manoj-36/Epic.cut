@@ -49,6 +49,7 @@ export const removeKeysAt = (c: Clip, at: number) => { for (const p of movingPro
 
 /** Sets a property: a key when it already moves or keys are set by themselves, else the plain value. */
 export const setProp = (c: Clip, prop: KfProp, v: number, local: number) => {
+  if (prop === 'volume' && v > 2) c.guard = true;
   if ((c.kf[prop]?.length || auto.on) && hasProp(c, prop)) setKey(c, prop, clamp(local, 0, c.dur), v); else putBase(c, prop, v);
 };
 

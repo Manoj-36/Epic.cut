@@ -29,7 +29,7 @@ const does: Record<LookPart, (a: Clip, b: Clip) => void> = {
   place: (a, b) => { take(a, b, ['x', 'y', 'scale', 'rotation', 'opacity', 'flipH', 'flipV', 'blend']); if (picture(a) && picture(b)) { take(a, b, ['fit', 'crop']); keys(a, b, of('crop')); } keys(a, b, ['x', 'y', 'scale', 'rotation', 'opacity']); },
   cut: (a, b) => { take(a, b, ['mask', 'chroma', 'cutout']); keys(a, b, [...of('mask'), ...of('chroma.')]); },
   text: (a, b) => { b.text = { ...a.text!, text: b.text!.text }; keys(a, b, of('text.')); },
-  sound: (a, b) => { take(a, b, ['volume', 'fadeIn', 'fadeOut', 'muted', 'voice', 'keepPitch']); keys(a, b, ['volume']); },
+  sound: (a, b) => { take(a, b, ['volume', 'fadeIn', 'fadeOut', 'muted', 'voice', 'voiceAmount', 'voiceMore', 'clean', 'enhance', 'guard', 'keepPitch']); keys(a, b, ['volume']); },
 };
 /** Gives `to` the chosen parts of how `from` looks. Parts that do not fit its kind are left out. True when something was given. */
 export const pasteLook = (from: Clip, to: Clip, parts: LookPart[]): boolean => {

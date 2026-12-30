@@ -12,7 +12,9 @@ const NAMES = /\b(Segment Anything|SAM ?2?|EdgeTAM|MediaPipe|YuNet|VitTrack|Whis
 /** The one place for names and licences. */
 const OWN = /^ui\/home\/(credits\.ts|About\.tsx)$/;
 type W = { file: string; line: number; text: string };
-const bad = (l: W[]) => l.filter((w) => !OWN.test(w.file) && (HOW.test(w.text) || NAMES.test(w.text))).map((w) => `${w.file}:${w.line} ${w.text}`);
+/** A name of a model that is also a plain word: an audio effect. */
+const PLAIN = 'core/voices.ts Whisper';
+const bad = (l: W[]) => l.filter((w) => !OWN.test(w.file) && `${w.file} ${w.text}` !== PLAIN && (HOW.test(w.text) || NAMES.test(w.text))).map((w) => `${w.file}:${w.line} ${w.text}`);
 
 test('no screen talks about models, chips or how it is done', { timeout: 30000 }, () => {
   const all = screenWords(fileURLToPath(new URL('../src', import.meta.url))) as W[];

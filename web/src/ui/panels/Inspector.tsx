@@ -10,7 +10,7 @@ import { Speed } from './inspect/Speed.tsx';
 import { Keys } from './inspect/Keys.tsx';
 import { Animate } from './inspect/Anim.tsx';
 import { AdjustTab, ChromaTab, CutoutTab, MaskTab } from './inspect/Look.tsx';
-import { Sound } from './inspect/Sound.tsx';
+import { BeatsTab, CleanTab, EnhanceTab, FadeTab, LoudTab, Sound, VoiceTab } from './inspect/Sound.tsx';
 import { Words } from './inspect/Words.tsx';
 import { ProjectTab } from './inspect/ProjectTab.tsx';
 import { EffectPicker, FilterPicker } from './inspect/pickers.tsx';
@@ -41,6 +41,11 @@ const FOR: Record<Clip['kind'], string[]> = {
   image: ['basic', 'layer', 'kf', 'anim', 'adjust', 'filter', 'effect', 'track', 'cutout', 'mask', 'chroma'],
   audio: ['audio', 'kf', 'speed'], text: ['text', 'basic', 'layer', 'kf', 'anim', 'effect', 'track'], sticker: ['basic', 'layer', 'kf', 'anim', 'effect', 'track'], fx: ['effect', 'filter', 'adjust', 'layer', 'kf', 'mask', 'track'],
 };
+/** On a phone these have a sheet of their own; on a computer they stand together under Sound. */
+const OWN: typeof TABS = {
+  voice: { name: 'Audio effects', icon: 'voice', view: VoiceTab }, fade: { name: 'Fade', icon: 'fade', view: FadeTab }, clean: { name: 'Reduce noise', icon: 'clean', view: CleanTab }, enhance: { name: 'Enhance voice', icon: 'enhance', view: EnhanceTab }, loud: { name: 'Loudness', icon: 'loud', view: LoudTab }, beats: { name: 'Beats', icon: 'beats', view: BeatsTab },
+};
+export const sheetFor = (c: Clip, id: string | null): { id: string; name: string } | undefined => tabsFor(c).find((t) => t.id === id) ?? (id && Object.hasOwn(OWN, id) && (c.kind === 'audio' || c.kind === 'video') ? { id, name: OWN[id].name } : undefined);
 const lists = new Map<Clip['kind'], { id: string; name: string; icon: string }[]>();
 export const tabsFor = (c: Clip): { id: string; name: string; icon: string }[] => {
   let l = lists.get(c.kind);
@@ -51,7 +56,7 @@ export const tabsFor = (c: Clip): { id: string; name: string; icon: string }[] =
 export const Inspector = ({ only }: { only?: string }) => {
   const c = useClip(), want = useStore((s) => s.inspect), many = useStore((s) => s.sel.length);
   if (!c) return only ? null : <div className="px"><h2>Project</h2><ProjectTab /></div>;
-  const tabs = tabsFor(c), id = only ?? (tabs.some((t) => t.id === want) ? want : tabs[0].id), V = TABS[id]?.view;
+  const tabs = tabsFor(c), id = only ?? (tabs.some((t) => t.id === want) ? want : tabs[0].id), V = (TABS[id] ?? OWN[id])?.view;
   return (
     <div className={only ? 'px' : 'px px-side'}>
       {!only && <div className="px-tabs" role="tablist" aria-orientation="vertical">{tabs.map((t) => <button type="button" key={t.id} role="tab" aria-selected={t.id === id} className={t.id === id ? 'on' : ''} onClick={() => set({ inspect: t.id, mode: 'none' })}><Icon n={t.icon} s={19} /><span>{t.name}</span></button>)}</div>}

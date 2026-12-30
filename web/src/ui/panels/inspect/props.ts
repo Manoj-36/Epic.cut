@@ -1,11 +1,14 @@
 // What each thing with keys is called, and the range of its slider.
 import { type KfProp } from '../../../core/model.ts';
+import { LOUDEST } from '../../../core/voices.ts';
 
-export interface What { name: string; min: number; max: number; step?: number; reset: number; fmt?: (v: number) => string; parse?: (s: string) => number }
+/** Half of the slider for 0 to 100, the other half for 100 to 1000. */
+export const LOUD: [(v: number) => number, (x: number) => number] = [(v) => (v <= 1 ? v / 2 : 0.5 + Math.log10(v) / 2), (x) => (x <= 0.5 ? Math.round(x * 200) / 100 : Math.round(10 ** (x * 2 - 1) * 100) / 100)];
+export interface What { name: string; min: number; max: number; step?: number; reset: number; fmt?: (v: number) => string; parse?: (s: string) => number; bend?: [(v: number) => number, (x: number) => number] }
 const deg = { min: -180, max: 180, step: 1, reset: 0, fmt: (v: number) => `${Math.round(v)}°`, parse: parseFloat }, share = { min: 0, max: 1, reset: 1 }, both = { min: -1, max: 1, reset: 0 }, one = { min: 0, max: 1, reset: 0 }, ink = { min: 0, max: 0xffffff, reset: 0xffffff };
 export const WHAT: Record<KfProp, What> = {
   x: { name: 'Left to right', ...both, step: 0.002 }, y: { name: 'Up and down', ...both, step: 0.002 }, scale: { name: 'Size', min: 0.05, max: 4, reset: 1 }, rotation: { name: 'Rotation', ...deg }, opacity: { name: 'Opacity', ...share },
-  volume: { name: 'Volume', min: 0, max: 2, reset: 1, fmt: (v) => `${Math.round(v * 100)}%` }, filterAmount: { name: 'Filter strength', ...share }, effectAmount: { name: 'Effect strength', ...share, reset: 0.6 }, adjustAmount: { name: 'All adjustments', ...share },
+  volume: { name: 'Volume', min: 0, max: LOUDEST, reset: 1, fmt: (v) => String(Math.round(v * 100)), bend: LOUD }, filterAmount: { name: 'Filter strength', ...share }, effectAmount: { name: 'Effect strength', ...share, reset: 0.6 }, adjustAmount: { name: 'All adjustments', ...share },
   maskX: { name: 'Mask left to right', ...both }, maskY: { name: 'Mask up and down', ...both }, maskW: { name: 'Mask width', min: 0.05, max: 2, reset: 0.6 }, maskH: { name: 'Mask height', min: 0.05, max: 2, reset: 0.6 }, maskR: { name: 'Mask rotation', ...deg }, maskF: { name: 'Mask soft edge', ...one, reset: 0.05 },
   cropL: { name: 'Crop left', ...one, max: 0.9 }, cropT: { name: 'Crop top', ...one, max: 0.9 }, cropR: { name: 'Crop right', ...one, max: 0.9 }, cropB: { name: 'Crop bottom', ...one, max: 0.9 },
   'adjust.exposure': { name: 'Brightness', ...both }, 'adjust.contrast': { name: 'Contrast', ...both }, 'adjust.saturation': { name: 'Colour strength', ...both }, 'adjust.temp': { name: 'Warmth', ...both }, 'adjust.tint': { name: 'Tint', ...both },

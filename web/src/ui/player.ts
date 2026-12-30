@@ -259,6 +259,8 @@ export class Player {
   toggle() { if (this.playing) this.pause(); else this.play(); }
 
   async importFile(id: string, blob: Blob, name: string) { this.blobs.set(id, blob); try { const a = await this.remote.call<Asset>('import', [id, blob, name]); if (a.hasAudio) void this.sound.call('add', [id, blob]); return a; } catch (e) { this.blobs.delete(id); throw e; } }
+  /** How loud a clip is, and what brings it to a loudness (engine/loud.ts). */
+  loudness(id: string, to: number, tell?: (k: number) => void) { return this.sound.call<{ was: number; gain: number } | null>('loudness', [id, to], tell as never); }
   /** Lets go of a file that no project uses any more. */
   forget(id: string) { this.blobs.delete(id); this.light.delete(id); void this.sound.call('forget', [id]); return this.remote.call('forget', [id]); }
   /** Empties the engine before another project is opened. */
