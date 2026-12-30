@@ -19,7 +19,7 @@ export type Tool = 'keep' | 'drop' | 'frame';
 interface S {
   id: string | null; // the clip whose points are being set
   pts: Points; from: Taps[]; // from: the points its present cut-out was made with
-  tool: Tool; ground: Ground; sel: number | null; // sel: the chosen point of the picture in view
+  tool: Tool; brush: boolean; ground: Ground; sel: number | null; // sel: the chosen point of the picture in view
   seen: (Outline & { t: number }) | null;
   way: boolean; // the first question is open: Auto, or Custom with points of one's own
   fresh: string | null; // a clip that was just cut out and waits for the choice where the result goes
@@ -27,7 +27,7 @@ interface S {
   still: boolean; // the picture itself has arrived
   wrong: false | 'failed' | 'old'; // the last look failed, so nothing is known about what is kept; old: because the page is older than its files
 }
-const REST: S = { id: null, pts: noPoints(), from: [], tool: 'keep', ground: 'dim', sel: null, seen: null, busy: false, guess: 'no', fetch: null, still: false, fresh: null, way: false, wrong: false };
+const REST: S = { id: null, pts: noPoints(), from: [], tool: 'keep', brush: false, ground: 'dim', sel: null, seen: null, busy: false, guess: 'no', fetch: null, still: false, fresh: null, way: false, wrong: false };
 let s = REST;
 /** The points the tool set by itself when it opened. They are not shown: somebody who never tapped takes them for leftovers of another project. */
 const own = new Set<string>(); const placeOf = (q: readonly number[]) => `${q[0].toFixed(2)},${q[1].toFixed(2)},${q[2]}`;
@@ -71,19 +71,19 @@ export const startCut = (c: Clip) => {
   if (trackState().job) return; player.pause();
   if (player.time < c.start || player.time >= clipEnd(c)) player.seek(clamp(player.time, c.start + 0.001, clipEnd(c) - 0.02));
   const d = drafts.get(c.id), from = c.matte ? c.cutMarks ?? [] : [];
-  say({ ...REST, ground: s.ground, id: c.id, ...(d && !changed(d.from, from).length ? d : { pts: noPoints(from), from, way: !from.length }) });
+  say({ ...REST, brush: s.brush, ground: s.ground, id: c.id, ...(d && !changed(d.from, from).length ? d : { pts: noPoints(from), from, way: !from.length }) });
   previewAs.f = bare(c.id); showPreview(); void look();
 };
 /** Leaves the points. They wait for the next time unless `forget`. */
 export const stopCut = (forget = false) => {
   if (!s.id) return;
   if (forget) drafts.delete(s.id); else if (s.pts.past.length) drafts.set(s.id, { pts: s.pts, from: s.from });
-  say({ ...REST, ground: s.ground }); previewAs.f = null; showPreview();
+  say({ ...REST, brush: s.brush, ground: s.ground }); previewAs.f = null; showPreview();
 };
 /** Points belong to one clip of one project: with another project all of them are gone, and so is a run that still works on the old one. */
 let mine = get().project.id; subscribe(() => {
   const id = get().project.id; if (id === mine) return; mine = id;
-  drafts.clear(); unsure.clear(); shown = null; open = null; previewAs.f = null; s = { ...REST, ground: s.ground }; for (const f of subs) f();
+  drafts.clear(); unsure.clear(); shown = null; open = null; previewAs.f = null; s = { ...REST, brush: s.brush, ground: s.ground }; for (const f of subs) f();
   const j = trackState().job; if (j) { j.stop(); toast(`${j.name === 'Cutting out' ? 'The cut-out' : j.name} was stopped, because another project was opened.`); }
 });
 export const setPoints = (pts: Points, more: Partial<S> = {}) => { say({ pts, ...more, ...(pts.past.length ? { way: false } : {}) }); void look(); };

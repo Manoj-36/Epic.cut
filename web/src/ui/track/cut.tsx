@@ -66,7 +66,7 @@ const Way = ({ c }: { c: Clip }) => {
 };
 
 const Pick = ({ c }: { c: Clip }) => {
-  const { pts, tool, ground, busy, seen } = useCut((q) => q); useTime(); useStore((q) => q.project);
+  const { pts, tool, brush, ground, busy, seen } = useCut((q) => q); useTime(); useStore((q) => q.project);
   const here = numbered(hereOf(c)).length, n = pts.marks.reduce((k, m) => k + numbered(m).length, 0), p = plan(c), none = !marksIn(c, pts.marks).length, left = guessOf(c, p.part ? p.from! : undefined);
   return (
     <div className="ct-pick">
@@ -74,7 +74,7 @@ const Pick = ({ c }: { c: Clip }) => {
         <Btn icon="undo" title="Undo the last point" disabled={!pts.past.length} onClick={() => stepPoints(c, undoPoints(pts))} /><Btn icon="redo" title="Redo the point" disabled={!pts.future.length} onClick={() => stepPoints(c, redoPoints(pts))} /></div>
       {!isStill(c) && <Strip c={c} />}
       <div className="ct-views"><div role="radiogroup" aria-label="Look at it">{GROUNDS.map((g) => <button type="button" key={g.id} role="radio" aria-checked={ground === g.id} aria-label={g.name} title={g.name} className={`${g.id}${ground === g.id ? ' on' : ''}`} onClick={() => say({ ground: g.id })}><i /></button>)}</div>
-        <span className="grow" /><Btn small kind="ghost" disabled={!pts.marks.length} onClick={() => { setPoints(clearAll(pts), { sel: null, tool: 'keep' }); }}>Clear all</Btn></div>
+        <Btn small icon="brush" on={brush} disabled={tool === 'frame'} title="Brush: paint over what to keep or remove" onClick={() => say({ brush: !brush, sel: null })}>Brush</Btn><span className="grow" /><Btn small kind="ghost" disabled={!pts.marks.length} onClick={() => { setPoints(clearAll(pts), { sel: null, tool: 'keep' }); }}>Clear all</Btn></div>
       <div className="ct-go">
         {p.part ? <><Btn kind="primary" onClick={() => void run(c, p.from!)}>{p.from! < timeIn(c) - tolOf(c) || p.from! > timeIn(c) + tolOf(c) ? `Fix from ${on(c, p.from!)}` : 'Fix from here'}</Btn>{p.whole && <Btn onClick={() => void run(c)}>Fix the whole clip</Btn>}</>
           : <Btn kind="primary" icon="cutout" disabled={none || !p.whole} onClick={() => void run(c)}>{isStill(c) ? (c.matte ? 'Cut out again' : 'Cut out') : c.matte ? 'Track again' : 'Track object'}</Btn>}

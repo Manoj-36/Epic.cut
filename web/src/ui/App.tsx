@@ -79,7 +79,7 @@ const TopBar = () => {
 };
 
 const Sheet = ({ title, children }: { title: string; children: ReactNode }) => (
-  <div className="sheet"><header><h2>{title}</h2><Btn icon="check" title="Done" onClick={() => set({ sheet: null, mode: 'none' })} /></header><div className="sheet-body">{children}</div></div>
+  <div className="sheet"><header><h2>{title}</h2><Btn icon="check" title="Done" onClick={() => set({ sheet: null, mode: 'none' })} /></header><div className="sheet-body" key={title}>{children}</div></div>
 );
 
 const Desktop = () => {

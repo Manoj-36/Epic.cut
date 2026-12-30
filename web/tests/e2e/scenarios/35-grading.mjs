@@ -67,7 +67,7 @@ export default {
     const r = await t.ev(async () => { const d = await T.pixels(1, 512, 512), at = (x0, y0, x1, y1) => { let s = 0, n = 0; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++, n++) s += Math.abs(d[(y * 512 + x) * 4 + 1] - __one[(y * 512 + x) * 4 + 1]); return +(s / n).toFixed(2); }; return { face: at(190, 90, 250, 180), helmet: at(320, 380, 480, 500), flag: at(10, 20, 70, 160) }; });
     t.check('the face changes, the helmet and the flag do not', r.face > 0.8 && r.helmet < 0.4 && r.flag < 0.6, r);
   },
-  /** The panels as a person uses them: pick, compare while holding, more settings, last used, favourites. */
+  /** The panels as a person uses them: pick, compare while holding, more settings, last used, favorites. */
   async panels(t) {
     const [a] = await imp(t, 'pic.jpg'), p = project([a], 360, 640), c = put(p, a, { dur: 3, fit: 'cover' }); await load(t, p); const phone = t.d.w < 700;
     const inspect = (id) => t.ev(({ id, tab, phone }) => epic.set(phone ? { sel: [id], sheet: `i:${tab}`, inspect: tab } : { sel: [id], inspect: tab, onClip: { effect: true, text: false }, ...({ filter: { panel: 'filters' }, effect: { panel: 'effects' } })[tab] }), { id: c.id, tab: id, phone }); // on a computer one chooses on the left
@@ -76,7 +76,7 @@ export default {
     const before = await seen(); await inspect('filter'); await t.page.waitForSelector('.fx-tile'); await press('Mono'); await t.ev(() => T.flush()); t.check('a filter is picked', await press('Noir') && (await clip()).filter === 'noir'); const dark = await seen();
     const cmp = await t.page.$('.fx-compare'), box = await cmp.boundingBox(); await t.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await t.page.mouse.down(); const held = await seen(); await t.page.mouse.up(); const after = await seen();
     t.check('holding Compare shows the picture without it, letting go brings it back', Math.abs(held - before) < 1.5 && Math.abs(after - dark) < 1.5 && Math.abs(dark - before) > 5, { before, dark, held, after }); t.check('comparing changes nothing', (await clip()).filter === 'noir');
-    t.check('the last used are kept', await press('Recent') && await t.ev(() => document.querySelectorAll('.fx-tile').length === 1)); t.check('favourites', await press('Favourite') && await press('Favourites') && await t.ev(() => document.querySelectorAll('.fx-tile').length === 1));
+    t.check('the last used are kept', await press('Recent') && await t.ev(() => document.querySelectorAll('.fx-tile').length === 1)); t.check('favorites', await press('Favorite') && await press('Favorites') && await t.ev(() => document.querySelectorAll('.fx-tile').length === 1));
     await t.page.screenshot({ path: `${OUT}/looks-filter-${t.d.name ?? (phone ? 'phone' : 'desk')}.png` });
     await inspect('effect'); await t.page.waitForSelector('.fx-tabs'); await press('Retro'); await t.page.waitForFunction(() => [...document.querySelectorAll('.fx-tile')].some((x) => x.title === 'Halftone')); await press('Halftone'); await press('More settings'); await t.ev(() => T.flush());
     const labels = await t.ev(() => [...document.querySelectorAll('.fx-sets label')].map((x) => x.textContent.trim())); t.check('an effect shows its own settings', labels.some((x) => /Dot size/.test(x)) && labels.some((x) => /Dark color/.test(x)), labels);

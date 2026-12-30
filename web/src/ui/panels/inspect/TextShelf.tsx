@@ -1,4 +1,4 @@
-// The walls of the text sheet: templates, fonts, word art and bubbles. One line of kinds with search and favourites, and tiles drawn by the engine itself.
+// The walls of the text sheet: templates, fonts, word art and bubbles. One line of kinds with search and favorites, and tiles drawn by the engine itself.
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { type Clip, DEFAULT_TEXT, type TextStyle } from '../../../core/model.ts';
 import { BUBBLES, TEXT_KINDS, TEXT_TEMPLATES, WORD_ART, dress, fontsFor, templateOf, wear, wears } from '../../../core/textlooks.ts';

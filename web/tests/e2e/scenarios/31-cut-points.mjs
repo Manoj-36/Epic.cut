@@ -48,6 +48,15 @@ export default {
     t.check('one layer cut out, over the clip as it was', all.length === 2 && all.filter((q) => q.cut && q.matte).length === 1 && all.filter((q) => !q.cut && !q.matte).length === 1 && Math.abs(all[0].dur - all[1].dur) < 0.02, l);
     await t.ui.press(/^undo/i); await sleep(900); t.check('undo makes it one clip again', (await t.ev(() => epic.get().project.tracks.flatMap((k) => k.clips).filter((q) => q.kind === 'video').length)) === 1); t.check('no errors', !t.errors.length, t.errors.slice(0, 2));
   },
+  /** The brush: a stroke over the thing sets several points at once, one undo takes the stroke away, and with Remove it takes away. */
+  async brush(t) {
+    const { c } = await begin(t, {}); await openTool(t, c.id); await until(t, () => !!document.querySelector('.ct-rim'), 'the suggestion'); await rest(t);
+    await t.ui.press(/^brush/i); await sleep(150); await shot(t, 'brush-on'); const a = await spot(t, 0.25, 0.3), b = await spot(t, 0.7, 0.75); await t.ui.drag(a[0], a[1], b[0], b[1], { steps: 14, wait: 14 }); await rest(t); await sleep(250); await shot(t, 'brush');
+    let d = await dots(t); t.check('a stroke sets points along its way', d.length === 3 && d.every((q) => !q.off) && d.every((q, i) => !i || (q.x > d[i - 1].x && q.y > d[i - 1].y)), d); const n = d.length;
+    await t.ui.press(/^undo the last point/i); await sleep(250); d = await dots(t); t.check('one step back takes the whole stroke', d.length === 0, d); await t.ui.press(/^redo the point/i); await sleep(250); t.check('and one forward brings it back', (await dots(t)).length === n);
+    await t.ev(() => document.querySelector('.ct-tools .drop').click()); const e = await spot(t, 0.8, 0.2), f = await spot(t, 0.8, 0.5); await t.ui.drag(e[0], e[1], f[0], f[1], { steps: 10, wait: 14 }); await rest(t); await sleep(250); d = await dots(t); t.check('with Remove it takes away', d.length > n && d.slice(n).every((q) => q.off), d);
+    await tapAt(t, 0.15, 0.85); await sleep(250); t.check('a tap still sets one point', (await dots(t)).length === d.length + 1); t.check('no errors', !t.errors.length, t.errors.slice(0, 2));
+  },
   async points(t) {
     const { c } = await begin(t, {}); await openTool(t, c.id); await until(t, () => !!document.querySelector('.ct-rim'), 'the suggestion'); await rest(t); await shot(t, '1-open');
     t.check('something is kept without a tap', await t.ev(() => T.asked.map((q) => q.type).join() === 'suggest,peek' && /This is kept/.test(document.querySelector('.ct-stage').textContent)), await t.ev(() => T.asked));
