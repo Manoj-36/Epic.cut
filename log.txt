@@ -1,0 +1,78 @@
+pass 00-smoke/starts (iphone, 4.0s)
+     {"bootMs":2952,"worker":{"decoders":1,"maxDecoders":2,"frames":5,"maxFrames":7,"decodeErrors":0,"heldMB":0,"glErrors":[],"lost":false}}
+     device: {"tier":"low","draw":34,"decode":0}
+pass 01-device/profile (iphone, 2.9s)
+     {"pageBurnMs":119,"workerBurnMs":55,"touch":{"touch":1,"w":390,"h":844}}
+pass 05-keep/reload (iphone, 6.6s)
+     device: {"tier":"low","draw":33.7,"decode":0}
+pass 05-keep/quickChange (iphone, 9.2s)
+     device: {"tier":"low","draw":35.6,"decode":0}
+pass 05-keep/nothingIsSwept (iphone, 13.5s)
+     device: {"tier":"low","draw":34,"decode":0}
+pass 05-keep/chooseAgain (iphone, 17.7s)
+     device: {"tier":"low","draw":34,"decode":0}
+pass 05-keep/oneOfTwo (iphone, 12.8s)
+     device: {"tier":"low","draw":34.3,"decode":0}
+pass 05-keep/secondCopy (iphone, 11.1s)
+     device: {"tier":"low","draw":34.2,"decode":0}
+pass 05-keep/listsComeBack (iphone, 10.3s)
+     device: {"tier":"low","draw":33.7,"decode":0}
+pass 05-keep/pictures (iphone, 19.9s)
+     device: {"tier":"low","draw":34,"decode":0}
+pass 05-keep/fromBefore (iphone, 19.0s)
+     device: {"tier":"low","draw":33.8,"decode":0}
+pass 06-phones/jump (iphone, 4.5s)
+     {"ms":407}
+     device: {"tier":"low","draw":34,"decode":7}
+pass 06-phones/blobsRefused (iphone, 7.3s)
+     device: {"tier":"low","draw":33.7,"decode":0}
+pass 06-phones/nothingKept (iphone, 11.0s)
+     device: {"tier":"low","draw":33.8,"decode":0}
+pass 06-phones/stopsKeeping (iphone, 13.6s)
+     device: {"tier":"low","draw":34,"decode":0}
+pass 06-phones/oldKeeping (iphone, 7.3s)
+     device: {"tier":"low","draw":34.3,"decode":61}
+pass 06-phones/leftWhileOpening (iphone, 11.6s)
+pass 07-projects/firstStart (iphone, 3.5s)
+     device: {"tier":"low","draw":33.9,"decode":0}
+pass 07-projects/openAndOrder (iphone, 10.0s)
+     device: {"tier":"low","draw":34.6,"decode":0}
+pass 07-projects/lostClips (iphone, 9.3s)
+    ✗ no complaints: ["No available adapters."]
+FAIL 07-projects/everyWay (iphone, 71.8s)
+     device: {"tier":"low","draw":33.6,"decode":0}
+     console: No available adapters.
+pass 07-projects/deleteAndUndo (iphone, 20.8s)
+     device: {"tier":"low","draw":34,"decode":0}
+pass 07-projects/holdAndRename (iphone, 7.1s)
+     device: {"tier":"low","draw":33.3,"decode":0}
+pass 07-projects/after30Days (iphone, 12.1s)
+     device: {"tier":"low","draw":34.1,"decode":0}
+pass 07-projects/notMissing (iphone, 11.7s)
+     device: {"tier":"low","draw":33.8,"decode":0}
+skip 08-updated/withItsOwnCopy (iphone, 2.6s) needs the built page
+skip 08-updated/withoutACopy (iphone, 2.5s) needs the built page
+skip 08-updated/exporting (iphone, 2.6s) needs the built page
+pass 09-canvas/intoAFrame (iphone, 2.7s)
+     {"ways":{"webgl canvas":"255,0,0,255","webgl canvas, flushed":"255,0,0,255","flat canvas":"255,0,0,255","webgl canvas, handed over as a picture":"255,0,0,255","webgl canvas drawn on a flat one":"255,0,0,255","read back":"255,0,0,255","webgl canvas, made a picture":"255,0,0,255","can":{"avc1.640028":true,"avc1.42001f":true,"hvc1.1.6.L93.B0":false,"vp09.00.31.08":true},"chip":"ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11)"}}
+pass 09-canvas/smallCopies (iphone, 3.6s)
+     {"spread of the small copy":{"a canvas, low":36.7,"a canvas, medium":8.3,"a canvas, high":8.3,"a canvas, low, read often":36.7,"a canvas, medium, read often":8.3,"a canvas, high, read often":8.3,"a picture, low":36.7,"a picture, medium":8.3,"a picture, high":8.3,"a picture, low, read often":36.7,"a picture, medium, read often":8.3,"a picture, high, read often":8.3,"a drawn video picture, low":13.4,"a drawn video picture, medium":13.4,"a drawn video picture, high":13.4,"a drawn video picture, low, read often":13.4,"a drawn video picture, medium, read often":13.4,"a drawn video picture, high, read often":13.4,"a video picture, low":13.4,"a video picture, medium":13.4,"a video picture, high":13.4,"a video picture, low, read often":13.4,"a video picture, medium, read often":13.4,"a video picture, high, read often":13.4},"takes ordinary memory for that":false}
+     device: {"tier":"low","draw":33.4,"decode":0}
+pass 10-import/everyKind (iphone, 7.1s)
+     {"importMs":{"hd.mp4":72,"code.mp4":156,"rot.mp4":34,"mute.mp4":43,"clip.mov":43,"clip.mkv":41,"vp9.webm":42,"fps1.mp4":35,"fps120.mp4":35,"vfr.mp4":33,"odd.mp4":36,"tiny.mp4":35,"one.mp4":41,"offset.mp4":31,"surround.mp4":35,"longgop.mp4":66,"pic.jpg":75,"alpha.png":97,"pic.webp":40,"anim.gif":46,"big.jpg":152,"tone.mp3":72,"tone.m4a":30,"beat.wav":45}}
+     device: {"tier":"low","draw":34.1,"decode":87}
+pass 10-import/hevcOrClearWords (iphone, 2.5s)
+pass 10-import/brokenFiles (iphone, 2.6s)
+     {"cut.mp4":14,"noise.mp4":12,"empty.mp4":6,"renamed.mp4":11,"bad.jpg":6}
+pass 10-import/noType (iphone, 3.0s)
+pass 10-import/damagedMiddle (iphone, 3.7s)
+     {"at,ms,spread":[[1,42,50],[4.9,170,50],[5.2,145,50],[6.5,34,50],[9,44,51]]}
+     device: {"tier":"low","draw":33.9,"decode":0}
+pass 10-import/manyPhotos (iphone, 6.2s)
+     {"photos":12,"heldMB":94}
+     device: {"tier":"low","draw":34.7,"decode":0}
+pass 12-sharp/wires (iphone, 5.8s)
+     {"unevenness":{"paused":0.027,"playing":0.027}}
+     device: {"tier":"low","draw":33.8,"decode":0}
+
+33 passed, 1 failed, 3 skipped on iphone
