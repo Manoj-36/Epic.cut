@@ -88,12 +88,12 @@ const useKeys = () => useEffect(() => {
 const step = (d: 1 | -1) => { const all = rowsOf(get().project, false).flatMap((r) => r.track.clips), i = all.findIndex((c) => c.id === get().sel.at(-1)), c = all[(i + d + all.length) % all.length]; if (c) { select(c.id); player.seek(c.start + 0.001); } };
 
 export const Timeline = () => {
-  const phone = usePhone(), host = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), head = useRef<HTMLDivElement>(null), tip = useRef<HTMLDivElement>(null), side = useRef<HTMLCanvasElement>(null), heads = useRef<HTMLDivElement>(null), plus = useRef<HTMLButtonElement>(null);
+  const phone = usePhone(), host = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), head = useRef<HTMLDivElement>(null), tip = useRef<HTMLDivElement>(null), side = useRef<HTMLCanvasElement>(null), heads = useRef<HTMLDivElement>(null), plus = useRef<HTMLButtonElement>(null), add = useRef<HTMLDivElement>(null);
   const [menu, setMenu] = useState<MenuAt | null>(null);
   const [close] = useState(() => () => setMenu(null));
   useKeys();
   useEffect(() => {
-    const v = new TimelineView({ host: host.current!, canvas: canvas.current!, head: head.current!, tip: tip.current!, side: side.current, heads: heads.current, plus: plus.current }, phone, { menu: setMenu, addMedia: () => addMedia() });
+    const v = new TimelineView({ host: host.current!, canvas: canvas.current!, head: head.current!, tip: tip.current!, side: side.current, heads: heads.current, plus: plus.current, add: add.current }, phone, { menu: setMenu, addMedia: () => addMedia() });
     v.onFiles = (fs, t, main) => { void importFiles(fs).then((as) => { if (as.length) addAssets(as, main ? undefined : as[0].kind === 'audio' ? 'audio' : 'overlay', t); }); };
     v.onAsset = (id, t, main) => { const a = get().project.assets.find((q) => q.id === id); if (a) addAssets([a], a.kind === 'audio' ? 'audio' : main ? 'main' : 'overlay', t); };
     live.view = v; clipMenu.open = setMenu;
@@ -109,6 +109,7 @@ export const Timeline = () => {
         <div className="tl-head" ref={head}></div>
         <div className="tl-tip" ref={tip} />
         <button type="button" className="tl-plus piece" ref={plus} aria-label="Add clips" title="Add clips" onPointerDown={(e) => e.stopPropagation()} onClick={() => addMedia()}><Icon n="plus" s={24} /></button>
+        {phone && <div className="tl-add" ref={add} hidden><button type="button" data-soft onClick={() => set({ sheet: 'audio', panel: 'audio' })}><Icon n="plus" s={14} />Add audio</button><button type="button" data-soft onClick={() => set({ sheet: 'text', panel: 'text', texts: false })}><Icon n="plus" s={14} />Add text</button></div>}
       </div>
       <Said />
       {menu && <Menu at={menu} close={close} />}

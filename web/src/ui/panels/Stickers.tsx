@@ -16,9 +16,9 @@ const add = (sticker: string) => { addClip(newClip('sticker', { sticker, ...(sti
 const useHold = () => { const h = useRef(0), was = useRef(false); return (id: string, run: () => void) => ({ onPointerDown: () => { was.current = false; h.current = window.setTimeout(() => { was.current = true; flipKept(KEEP + id); navigator.vibrate?.(12); toast(isKept(KEEP + id) ? 'Kept under Favorites.' : 'Taken out of Favorites.'); }, 480); }, onPointerUp: () => clearTimeout(h.current), onPointerLeave: () => clearTimeout(h.current), onPointerCancel: () => clearTimeout(h.current), onContextMenu: (e: React.MouseEvent) => e.preventDefault(), onClick: () => { if (!was.current) run(); } }); };
 const KEEP = 'sticker/';
 const Shape = ({ id, color, full }: { id: string; color?: string; full?: string }) => {
-  const [on, setOn] = useState(false), r = useSeen((v) => v && setOn(true));
-  useEffect(() => { if (!on || !r.current) return; const S = 160, w = document.createElement('canvas'); w.width = w.height = S; drawSticker(w.getContext('2d')!, full ?? `shape:${id}:${color}`, S); const x = r.current.getContext('2d')!; x.clearRect(0, 0, r.current.width, r.current.height); x.drawImage(w, 0, 0, r.current.width, r.current.height); }, [on, id, color, full]);
-  return <canvas ref={r} width={46 * DPR()} height={46 * DPR()} aria-hidden="true" />;
+  const S0 = (full?.startsWith('label:') ? 72 : 46) * DPR(), [on, setOn] = useState(false), r = useSeen((v) => v && setOn(true));
+  useEffect(() => { if (!on || !r.current) return; const S = 220, w = document.createElement('canvas'); w.width = w.height = S; drawSticker(w.getContext('2d')!, full ?? `shape:${id}:${color}`, S); const x = r.current.getContext('2d')!; x.clearRect(0, 0, r.current.width, r.current.height); x.drawImage(w, 0, 0, r.current.width, r.current.height); }, [on, id, color, full]);
+  return <canvas ref={r} width={S0} height={S0} aria-hidden="true" />;
 };
 const COLORS = ['#ffffff', '#141414', '#ff6a3d', '#ffd23f', '#3fcf8e', '#4d8be0', '#c64c84'];
 let lastColor = COLORS[0], lastCat = 'shapes';
