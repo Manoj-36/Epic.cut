@@ -1,5 +1,5 @@
 {
- "round": 24,
+ "round": 25,
  "parts": [
   {
    "name": "chrome-start",
@@ -94,6 +94,38 @@
    "browser": "edge",
    "serve": "dev",
    "filter": "^(90-robust|94|95|96|97-walk|98-(edit|every|places|words)|99)",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "edge-looks",
+   "browser": "edge",
+   "serve": "dev",
+   "filter": "^30-",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "edge-cuts",
+   "browser": "edge",
+   "serve": "dev",
+   "filter": "^(31|32|33-cuts|34|35|37|38)",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "edge-space",
+   "browser": "edge",
+   "serve": "dev",
+   "filter": "^(33-space|36|39)",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "edge-sound",
+   "browser": "edge",
+   "serve": "dev",
+   "filter": "^(5|6|7|80|81)",
    "angle": "",
    "args": ""
   }
