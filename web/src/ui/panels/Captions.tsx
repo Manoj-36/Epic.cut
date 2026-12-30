@@ -3,7 +3,7 @@ import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { type Clip, type Project, clipEnd, findClip, fmtTime } from '../../core/model.ts';
 import { parseSrt, remove } from '../../core/ops.ts';
 import { Btn, Chips, Empty, Section, Slider } from '../kit.tsx';
-import { edit, editClip, get, listen, player, select, settle, toast, usePlaying, useStore, useTime } from '../store.ts';
+import { edit, editClip, get, listen, player, select, set, settle, toast, usePlaying, useStore, useTime } from '../store.ts';
 import { FilePick } from './inspect/FilePick.tsx';
 import { GBtn, Hint } from './inspect/shared.tsx';
 import { TextPreview } from './inspect/TextPreview.tsx';
@@ -182,6 +182,7 @@ export const Captions = () => {
         {one && <p className="px-row" role="status"><i className="px-spin" /><span className="grow">Listening to one caption again</span><Btn small onClick={stopSpeech}>Stop</Btn></p>}
         <div className="px-caps">{caps.map((c, i) => <Row key={c.id} c={c} next={caps[i + 1]?.id ?? null} now={now === c.id} on={sel.at(-1) === c.id} hear={!can ? '' : job ? 'busy' : 'can'} />)}</div>
         <Hint>{timed ? 'Tap a word to correct it. Its time stays. Dotted words may be wrong.' : 'Enter splits a caption where you are typing, or goes to the next one at the end of a line.'}</Hint>
+        <div className="row"><Btn small icon="trim" onClick={() => set({ sheet: 'transcript' })}>Cut the video by its words</Btn></div>
         <div className="row px-save"><span>Save as</span>{(['srt', 'vtt', 'txt'] as const).map((k) => <Btn small key={k} title={`Save the captions as ${k.toUpperCase()}`} onClick={() => save(k)}>{k.toUpperCase()}</Btn>)}<span className="grow" /><Btn small kind="ghost" onClick={() => { edit((q) => remove(q, capsOf(q).map((c) => c.id))); settle(); toast('Removed all captions. Undo brings them back.'); }}><>Remove all</></Btn></div>
       </>}
       {view === 'style' && caps[0] && <Styles caps={caps} />}

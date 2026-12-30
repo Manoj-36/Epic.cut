@@ -1,5 +1,5 @@
 // The phone's bottom bar: one row of tools that follows what is chosen and scrolls sideways to the rest, and the blue piece that adds something.
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { type Clip, findClip } from '../../core/model.ts';
 import { EFFECTS } from '../../core/catalog.ts';
 import { forBody } from '../../core/shelves.ts';
@@ -29,7 +29,7 @@ const cut = () => { const had = get().sel.length; act.split(); if (!had) set({ s
 const TOOLS: Item[] = [
   ['split', 'split', 'Split', () => { set({ sheet: null }); cut(); }],
   ['captions', 'captions', 'Captions', sheet('captions')], ['filters', 'filters', 'Filters', sheet('filters')], ['adjust', 'adjust', 'Adjust', sheet('adjust')], ['canvas', 'ratio', 'Aspect ratio', () => set({ sheet: 'canvas' })],
-  ['effects', 'effects', 'Effects', sheet('fx')], ['text', 'text', 'Text', () => set({ sheet: 'text', panel: 'text', texts: false })], ['audio', 'audio', 'Audio', sheet('audio')], ['transitions', 'transitions', 'Transitions', sheet('transitions')], ['stickers', 'stickers', 'Stickers', sheet('stickers')], ['overlay', 'overlay', 'Overlay', () => { set({ sheet: null }); addMedia('overlay'); }],
+  ['effects', 'effects', 'Effects', sheet('fx')], ['text', 'text', 'Text', () => set({ sheet: 'text', panel: 'text', texts: false })], ['audio', 'audio', 'Audio', sheet('audio')], ['transitions', 'transitions', 'Transitions', sheet('transitions')], ['stickers', 'stickers', 'Stickers', sheet('stickers')], ['overlay', 'overlay', 'Overlay', () => { set({ sheet: null }); addMedia('overlay'); }], ['transcript', 'captions', 'Transcript', () => set({ sheet: 'transcript' })],
   ['background', 'background', 'Background', () => set({ sheet: 'background' })], ['type', 'typed', 'Type to edit', () => set({ sheet: 'type' })], ['space', 'space', '3D text', () => { set({ sheet: null }); openSpace(); }], ['templates', 'templates', 'Templates', sheet('templates')],
   ['quiet', 'mute', 'Mute clips', () => { set({ sheet: null }); flipSound(); }], ['marker', 'marker', 'Marker', () => { set({ sheet: null }); toggleMarker(); }], ['rows', 'rows', 'Hide, lock', () => set({ sheet: 'rows' })], ['edit', 'clip', 'Edit', () => { set({ sheet: null }); selectNear(); }],
   ['cover', 'cover', 'Cover', () => set({ sheet: 'cover' })], ['find', 'search', 'Search', () => set({ sheet: 'find' })], ['project', 'folder', 'Project', () => set({ sheet: 'project' })],
@@ -96,17 +96,17 @@ export const clipTools = (clip: Clip, many = 1, adding = false, picked = 0, look
   ];
   return all.filter((x): x is Item => !!x);
 };
-export const rootTools = () => TOOLS;
+export const rootTools = (): Item[] => (get().project.collage ? [['collage', 'collage', 'Layout', () => set({ sheet: 'collage' })], ...TOOLS] : TOOLS);
 
 export const Dock = () => {
   // Only what the buttons depend on, as one string: dragging a clip edits it every frame and must not redraw this.
-  useStore((s) => { const c = findClip(s.project, s.sel.at(-1))?.clip; return c ? `${c.id}${c.kind}${c.assetId}${+c.still}${+c.reverse}${+c.muted}${c.effect}${+!!c.off}${c.group ?? ''}` : ''; });
+  useStore((s) => { const c = findClip(s.project, s.sel.at(-1))?.clip; return !c ? (s.project.collage ? 'layout' : '') : `${c.id}${c.kind}${c.assetId}${+c.still}${+c.reverse}${+c.muted}${c.effect}${+!!c.off}${c.group ?? ''}`; });
   const clip = primary(), on = useStore((s) => s.sheet), mode = useStore((s) => s.mode), many = useStore((s) => s.sel.length), looks = useStore((s) => s.looks), adding = useStore((s) => s.adding), row = useRef<HTMLDivElement>(null);
   useKeySel(); const picked = chosenOf(clip).length;
   const main = useStore((s) => findClip(s.project, s.sel.at(-1))?.track.kind === 'main');
   const kind = many > 1 || adding ? 'many' : clip?.kind ?? '';
   useEffect(() => { row.current?.scrollTo({ left: 0 }); }, [kind]);
-  let items = TOOLS;
+  let items = rootTools();
   if (clip) {
     const pic = hasPicture(clip), have0 = clipTools(clip, many, adding, picked, looks);
     const have = have0, first = [...(picked ? ['unkey'] : []), ...(FIRST[kind !== 'many' && pic && !main ? 'over' : kind] ?? [])].map((id) => have.find((i) => i[0] === id)).filter((x): x is Item => !!x).slice(0, 4);
@@ -115,6 +115,9 @@ export const Dock = () => {
   }
   const fx = on === 'fx' || on === 'i:fx' || on === 'effects' || (on === 'i:effect' && clip?.kind !== 'fx');
   if (fx) items = kinds(on!.startsWith('i:'));
+  const line = items.map((i) => i[2]).join();
+  // Where a sign happens to end just at the edge, the row would look as if there were no more: a little more room for each cuts one in half.
+  useLayoutEffect(() => { const r = row.current; if (!r) return; const fit = () => { const end = r.getBoundingClientRect().right - r.scrollLeft; for (let k = 0; k <= 16; k += 2) { r.style.setProperty('--more', `${k}px`); if (r.scrollWidth <= r.clientWidth + 1 || [...r.children].some((e) => { const b = e.getBoundingClientRect(); return b.left < end - 12 && b.right > end + 8; })) return; } r.style.setProperty('--more', '0px'); }; fit(); const o = new ResizeObserver(fit); o.observe(r); return () => o.disconnect(); }, [line, mode, on]);
   const back = fx ? 'Back to all tools' : clip ? 'Done' : '';
   return (
     <>

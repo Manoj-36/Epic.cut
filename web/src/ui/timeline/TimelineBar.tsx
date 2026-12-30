@@ -52,6 +52,9 @@ export const TimelineBar = () => {
       <Btn small icon="trash" title="Delete (Del)" disabled={!any} onClick={act.remove} />
       <Btn small icon="more" title="More for this clip (right click)" disabled={!any} onClick={more} />
       <span className="grow" />
+      <Btn small icon="search" title="Search tools, effects and sounds" onClick={() => set({ sheet: 'find' })} />
+      <Btn small icon="captions" title="Transcript: cut the video by its words" onClick={() => set({ sheet: 'transcript' })} />
+      <Btn small icon="cover" title="Cover" onClick={() => set({ sheet: 'cover' })} />
       <Btn small icon="typed" title="Type an edit (Ctrl K)" on={typing} onClick={() => set({ sheet: typing ? null : 'type' })}>Type an edit</Btn>
       <i />
       <ZoomBar />

@@ -1,6 +1,6 @@
 // The transitions and clip moves people know by name: each starts on the first picture and ends on the second, shows clearly in between,
 // is no double of an older one, does what its settings say; and the Animations panel with its four tabs, search and favorites.
-import { sleep } from '../lib.mjs';
+import { skip, sleep } from '../lib.mjs';
 import { catalog, imp, load as put_, project, put } from '../build.mjs';
 import { MOVES_7, TRANSITIONS_7 } from '../../fresh.ts';
 const W = 180, H = 320, S = { dur: 3, fit: 'cover' };
@@ -56,6 +56,7 @@ export default {
   },
   /** The wall of transitions: its tabs, a picture for each, whole names, and old names in the search. */
   async wall(t) {
+    if (t.phone) skip('looks at the page from outside');
     const make = await setup(t); await load(t, make()); await t.ev(() => epic.set({ sheet: 'transitions', panel: 'transitions' })); await sleep(900); await t.page.addStyleTag({ content: '.fx-tile { content-visibility: visible !important; }' }); const tabs = await t.ev(() => [...document.querySelectorAll('.fx-tabs button')].map((b) => b.innerText)), cut = [], live = [], seen = new Set();
     t.check('fourteen tabs, Trending and Basic first', tabs.length === 14 && tabs[0] === 'Trending' && tabs[1] === 'Basic', tabs);
     for (const n of tabs) { await t.ev((n) => [...document.querySelectorAll('.fx-tabs button')].find((b) => b.innerText === n).click(), n); await t.page.waitForFunction((n) => document.querySelector('.fx-tabs .on')?.innerText === n, { timeout: 20000 }, n); await sleep(150); for (const [name, whole, canvas] of await t.ev(() => [...document.querySelectorAll('.fx-tile')].map((e) => { const l = e.querySelector('.tile-name'); return [l.textContent, l.scrollWidth <= l.clientWidth + 1 && l.scrollHeight <= l.clientHeight + 1, !!e.querySelector('canvas')]; }))) { seen.add(name); if (!whole) cut.push(name); if (canvas) live.push(name); } }

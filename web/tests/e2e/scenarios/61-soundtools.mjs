@@ -1,7 +1,7 @@
 // Audio effects, noise reduction, loudness, sound effects and their panels, in the real app: tapped, played, mixed and exported.
 import path from 'node:path';
 import { imp, load, ops, project, put, tool, tools } from '../build.mjs';
-import { OUT, exportTo, sleep, soundOf } from '../lib.mjs';
+import { OUT, exportTo, skip, sleep, soundOf } from '../lib.mjs';
 const mix = (t, at, dur, f, ...a) => t.ev(async (at, d, src, a) => { await T.flush(); const { l, r } = await epic.player.remote.call('mixdown', [at, d]); return (0, eval)(`(${src})`)(l, r, T, ...a); }, at, dur, String(f), a);
 const wait = (t) => t.ev(() => new Promise((r) => setTimeout(r, 500)));
 const keep = async (t, name) => { if (process.env.SHOTS) await t.page.screenshot({ path: path.join(process.env.SHOTS, `${t.d.name ?? (t.d.touch ? (t.d.w < 380 ? 'low' : 'iphone') : 'pc')}-${name}.png`) }); };
@@ -24,6 +24,7 @@ export default {
   },
   /** One tap on an effect: it is on the clip, it is heard at once, its strength can be set, and None takes it off. */
   async tapHearSet(t) {
+    if (t.phone) skip('the sums run on the build computer');
     const { v, s } = await scene(t); await t.ev((x) => { const p = epic.get().project; epic.set({ project: { ...p, tracks: p.tracks.map((k) => ({ ...k, clips: k.clips.filter((c) => c.id !== x) })) } }); }, s.id); await pick(t, v.id); await open(t, 'Audio effects'); await keep(t, 'effects'); // the voice alone
     const n = await t.ev(() => document.querySelectorAll('.px-voices button').length); t.check('more than 45 to choose from', n > 45, n);
     await t.ui.press(/^Telephone$/); await sleep(200); let c = await clip(t), on = false; for (let i = 0; i < 20 && !on; i++) { on = await t.ev(() => epic.player.playing); await sleep(100); } t.check('a tap lays it on and plays it', c.voice === 'telephone' && on, { voice: c.voice, on }); await keep(t, 'effects-on');

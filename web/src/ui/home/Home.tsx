@@ -3,11 +3,12 @@
 import './home.css';
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { RATIOS } from '../../core/model.ts';
+import { collect } from '../../core/collage.ts';
 import { Btn } from '../kit.tsx';
 import { Icon } from '../icons.tsx';
 import { usePhone } from '../phone.ts';
 import { openSpace } from '../space/space.ts';
-import { get, select, set, toast, useStore } from '../store.ts';
+import { edit, get, select, set, settle, toast, useStore } from '../store.ts';
 import { openTab } from '../timeline/actions.ts';
 import { MakerDialog } from '../panels/fx/Maker.tsx';
 import { comeBack, openCopy, openMaker, takeShared } from '../panels/fx/make.ts';
@@ -37,8 +38,8 @@ const SMALL: Way[] = [
   ['effects', 'Effects', () => begin(PICTURE, 'Effects', sheet('effects'))], ['filters', 'Filters', () => begin(PICTURE, 'Filters', sheet('filters'))], ['text', 'Text', () => begin(PICTURE, 'Text', () => set({ sheet: 'text', panel: 'text', texts: false }))],
 ];
 const TOOLS: Way[] = [
-  ...SMALL, ['copy', 'Match edit', openCopy], ['adjust', 'Adjust colors', () => begin(PICTURE, 'Adjust colors', sheet('adjust'))], ['speed', 'Speed', () => begin(VIDEO, 'Speed', clip('speed'))],
-  ['follow', 'Follow something', () => begin(VIDEO, 'Follow something', clip('track'))], ['space', '3D text', () => begin(VIDEO, '3D text', openSpace)],
+  ...SMALL, ['collage', 'Collage', () => openPick({ title: 'Collage, 2 to 9', go: 'Next', ratio: '1:1', photos: true, then: () => { let ok = false; edit((p) => { ok = collect(p); }); settle(); if (ok) set({ sheet: 'collage' }); } }, none())], ['retouch', 'Retouch', () => begin(PICTURE, 'Retouch', clip('retouch'))], ['quality', 'Video quality', () => begin(PICTURE, 'Video quality', clip('quality'))], ['steady', 'Stabilize', () => begin(VIDEO, 'Stabilize', clip('steady'))], ['relight', 'Relight', () => begin(PICTURE, 'Relight', clip('relight'))], ['clean', 'Reduce noise', () => begin(SPOKEN, 'Reduce noise', clip('clean'))], ['cover', 'Cover', () => begin(PICTURE, 'Cover', () => set({ sheet: 'cover' }))], ['captions', 'Transcript', () => begin(SPOKEN, 'Transcript', () => set({ sheet: 'transcript' }))], ['copy', 'Match edit', openCopy], ['adjust', 'Adjust colors', () => begin(PICTURE, 'Adjust colors', sheet('adjust'))], ['speed', 'Speed', () => begin(VIDEO, 'Speed', clip('speed'))],
+  ['follow', 'Tracking', () => begin(VIDEO, 'Tracking', clip('track'))], ['space', '3D text', () => begin(VIDEO, '3D text', openSpace)],
 ];
 const SIZES = [{ id: 'auto', w: 1080, h: 1080, hint: 'Same as clip' }, ...RATIOS];
 
