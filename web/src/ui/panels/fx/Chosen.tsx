@@ -10,6 +10,7 @@ import { act, get, set } from '../../store.ts';
 import { FilterWhere, filterAll } from '../Filters.tsx';
 import { Hint, once } from '../inspect/shared.tsx';
 import { Compare } from './Compare.tsx';
+import { OnMain } from './OnMain.tsx';
 import { Pic, useStars } from './Grid.tsx';
 import { setEffect } from './More.tsx';
 import '../fx.css';
@@ -25,7 +26,7 @@ export const Chosen = ({ kind, c, children }: { kind: 'effect' | 'filter'; c: Cl
       <header><Pic key={id} kind={kind} id={id} /><span><b>{item.name}</b><small>{item.group}</small></span><button type="button" className={`fx-fav${fav ? ' on' : ''}`} aria-pressed={fav} title={fav ? 'Remove from favorites' : 'Add to favorites'} aria-label="Favorite" onClick={() => toggle(id)}><Icon n="bookmark" s={20} /></button><Btn icon="trash" title={`Remove this ${kind}`} onClick={off} /></header>
       <div className="fx-two"><Btn icon="replace" onClick={browse}>Change</Btn><Compare id={c.id} part={kind} /></div>
       {children}
-      {kind === 'filter' && <FilterWhere c={c} />}
+      {kind === 'filter' ? <FilterWhere c={c} /> : layer && <OnMain c={c} />}
       {kind === 'filter' && !layer && <Btn icon="copy" onClick={() => filterAll(c)}>Apply to all</Btn>}
     </div>
   );

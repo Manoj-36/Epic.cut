@@ -2,7 +2,7 @@
 import { FEW } from './shaders.roto.ts';
 import { detailsOf, pairsOf, withWide } from './details.ts';
 import { KEEPS, LIKES_CUT, PASTS, STAGE_FX, TRAIL, type Worn, bodyAt, fileAt, lies, needOf, sparks, wornAt } from '../core/wear.ts';
-import { CUT_EDGE, type Clip, type Grade, type Project, type TextStyle, adjustOf, assetOf, backOf, clamp, clipEnd, keyed, live, mainTrack, newClip, sourceTime } from '../core/model.ts';
+import { CUT_EDGE, type Clip, type Grade, type Project, type TextStyle, adjustOf, assetOf, backOf, clamp, clipEnd, inOrder, keyed, live, mainTrack, newClip, sourceTime } from '../core/model.ts';
 import { EFFECTS, effectSets, FILTERS, OWN_LABELS, OWN_TONES, lookOf, TRANSITIONS, TRANS_SETS } from '../core/catalog.ts';
 import { bendOf, calmAt } from '../core/steady.ts';
 import { LIGHTS, mends, onFace } from '../core/relight.ts';
@@ -1169,37 +1169,34 @@ export class Compositor {
     } else scene(seen(A), screen);
 
     let front: Clip | null = null, bare = true, last = !top && !(A && B) ? seen(A)?.id : undefined; // front: footage whose people walk in front of what was just drawn; bare: nothing but that footage lay under it; last: what was drawn last
-    for (const tk of p.tracks) {
-      if (tk.kind === 'main' || tk.kind === 'audio' || tk.hidden) continue;
-      for (let c of tk.clips) {
-        if (c === top) on = true;
-        if (!on || t < c.start || t >= clipEnd(c) || c.off) continue;
-        const near = c.space && footOf(p, c.space.scene, t), file = c.space && this.scenes.get(c.space.scene); let m: M3 | null = null;
-        if (c.space && file) { // stands in the scene of a footage clip: seen only together with it
-          m = near ? sheetOf(p, file, c.space, near, t, pics(near, t)?.at, middle(c, t)) : null; if (!m) continue;
-        }
-        // The people come back first, lying as their footage lies: only then does the sheet of the next thing count.
-        const after = !!m && !!c.space!.behind && !(A && B); if (front && (!after || near !== front)) { this.person(front, t, W, H, k, pics, screen, bare); front = null; }
-        if (after && !front) { front = near!; bare = straight || last === near!.id; if (!bare) { const cp = this.prog('copy', COPY); this.into(this.fbo('under', W, H)); gl.disable(gl.BLEND); gl.useProgram(cp.p); this.bind(0, screen.t); gl.uniform1i(cp.u.u_tex, 0); gl.uniform1f(cp.u.u_dim, 1); this.draw(cp, FULL); } }
-        if (m) { this.tilt = inClip(m); this.big = grown(m, W / H); } last = c.id;
-        this.target = screen;
-        if (c.kind === 'text' || c.kind === 'sticker') this.textLayer(c, t, W, H, k, p);
-        else if (c.kind === 'fx') {
-          c = live(c, t - c.start);
-          let tex: Tex = screen;
-          if (c.effect) tex = this.effect(c.effect, c.effectAmount * (c.mask.shape === 'none' ? pose(c, t).opacity : 1), tex, t - c.start, 'layer', c)!;
-          const out = this.fbo(screen.key === 'main' ? 'alt' : 'main', W, H), part = c.mask.shape !== 'none';
-          this.into(out); gl.disable(gl.BLEND);
-          // An effect on a part of the picture: first the picture as it is, then the changed one through the mask.
-          if (part) { const cp = this.prog('copy', COPY); gl.useProgram(cp.p); this.bind(0, screen.t); gl.uniform1i(cp.u.u_tex, 0); gl.uniform1f(cp.u.u_dim, 1); this.draw(cp, FULL); this.blend('normal'); }
-          this.layer(tex, c, { ...FLAT, opacity: part ? pose(c, t).opacity : 1 }, W, H, W, H, t, { plain: true, full: true });
-          screen = out;
-        } else {
-          const pic = c === top ? high : pics(c, t);
-          if (pic) this.media(c, pic, t, W, H, k); else missing.push(c.id);
-        }
-        this.tilt = null; this.big = 1;
+    for (let c of inOrder(p)) {
+      if (c === top) on = true;
+      if (!on || t < c.start || t >= clipEnd(c) || c.off) continue;
+      const near = c.space && footOf(p, c.space.scene, t), file = c.space && this.scenes.get(c.space.scene); let m: M3 | null = null;
+      if (c.space && file) { // stands in the scene of a footage clip: seen only together with it
+        m = near ? sheetOf(p, file, c.space, near, t, pics(near, t)?.at, middle(c, t)) : null; if (!m) continue;
       }
+      // The people come back first, lying as their footage lies: only then does the sheet of the next thing count.
+      const after = !!m && !!c.space!.behind && !(A && B); if (front && (!after || near !== front)) { this.person(front, t, W, H, k, pics, screen, bare); front = null; }
+      if (after && !front) { front = near!; bare = straight || last === near!.id; if (!bare) { const cp = this.prog('copy', COPY); this.into(this.fbo('under', W, H)); gl.disable(gl.BLEND); gl.useProgram(cp.p); this.bind(0, screen.t); gl.uniform1i(cp.u.u_tex, 0); gl.uniform1f(cp.u.u_dim, 1); this.draw(cp, FULL); } }
+      if (m) { this.tilt = inClip(m); this.big = grown(m, W / H); } last = c.id;
+      this.target = screen;
+      if (c.kind === 'text' || c.kind === 'sticker') this.textLayer(c, t, W, H, k, p);
+      else if (c.kind === 'fx') {
+        c = live(c, t - c.start);
+        let tex: Tex = screen;
+        if (c.effect) tex = this.effect(c.effect, c.effectAmount * (c.mask.shape === 'none' ? pose(c, t).opacity : 1), tex, t - c.start, 'layer', c)!;
+        const out = this.fbo(screen.key === 'main' ? 'alt' : 'main', W, H), part = c.mask.shape !== 'none';
+        this.into(out); gl.disable(gl.BLEND);
+        // An effect on a part of the picture: first the picture as it is, then the changed one through the mask.
+        if (part) { const cp = this.prog('copy', COPY); gl.useProgram(cp.p); this.bind(0, screen.t); gl.uniform1i(cp.u.u_tex, 0); gl.uniform1f(cp.u.u_dim, 1); this.draw(cp, FULL); this.blend('normal'); }
+        this.layer(tex, c, { ...FLAT, opacity: part ? pose(c, t).opacity : 1 }, W, H, W, H, t, { plain: true, full: true });
+        screen = out;
+      } else {
+        const pic = c === top ? high : pics(c, t);
+        if (pic) this.media(c, pic, t, W, H, k); else missing.push(c.id);
+      }
+      this.tilt = null; this.big = 1;
     }
     if (front) this.person(front, t, W, H, k, pics, screen, bare);
     this.screen = straight ? null : screen.t;
@@ -1229,7 +1226,7 @@ export class Compositor {
   /** Whether people have to come back over other layers than their own footage, which needs what is drawn to be read. In the order of drawing, as render() does it. */
   private mixed(p: Project, t: number) {
     let front: Clip | null = null, last = mainTrack(p).hidden ? undefined : mainTrack(p).clips.find((c) => t >= c.start && t < clipEnd(c) && !c.off)?.id;
-    for (const tk of p.tracks) if (tk.kind !== 'main' && tk.kind !== 'audio' && !tk.hidden) for (const c of tk.clips) {
+    for (const c of inOrder(p)) {
       if (t < c.start || t >= clipEnd(c) || c.off) continue; const near = c.space?.behind && this.scenes.has(c.space.scene) ? footOf(p, c.space.scene, t) : null;
       if (near && near !== front && last !== near.id) return true; front = near; last = c.id;
     }

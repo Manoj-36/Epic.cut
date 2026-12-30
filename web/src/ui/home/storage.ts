@@ -4,7 +4,7 @@
 // are kept as an ArrayBuffer, and files, as a second way, as ArrayBuffers of a few megabytes each.
 import { useSyncExternalStore } from 'react';
 import { type Asset, type Clip, type Extra, type Origin, type Project, RATIOS, newClip, newProject, projectDuration, uid } from '../../core/model.ts';
-import { type Sound, addAssets, get, importFiles, listen, load, takeIn, onAsset, onExtra, onProject, onTheWay, player, select, set, subscribe, toast } from '../store.ts';
+import { edit, type Sound, addAssets, get, importFiles, listen, load, takeIn, onAsset, onExtra, onProject, onTheWay, player, select, set, subscribe, toast } from '../store.ts';
 import { isPhone } from '../phone.ts';
 import { fontId, ownFont } from '../../engine/fonts.ts';
 import { fitOf, pairUp } from './match.ts';
@@ -16,7 +16,7 @@ import { isApple } from './apple.ts';
 export { type Place, cameFrom } from './keep.ts';
 
 /** What Home shows of a project without opening it. */
-export interface Card { id: string; name: string; created: number; modified: number; duration: number; width: number; height: number; clips: number; bytes: number; cover: Blob | null; assets: string[]; deleted?: number; from?: Origin }
+export interface Card { id: string; name: string; created: number; modified: number; duration: number; width: number; height: number; clips: number; bytes: number; cover: Blob | null; assets: string[]; photo?: boolean; deleted?: number; from?: Origin }
 export interface Shelf {
   ready: boolean;
   /** 'device': kept between visits. 'memory': gone when the tab closes. */
@@ -111,7 +111,7 @@ const measure = async () => { try { const e = await navigator.storage.estimate()
 // ---- saving ----
 let dirty: Project | null = null, timer = 0, writing: Promise<void> = Promise.resolve();
 const cardOf = (p: Project, cover: Blob | null): Card => {
-  return { id: p.id, name: p.name, created: p.created, modified: p.modified, duration: projectDuration(p), width: p.width, height: p.height, clips: p.tracks.reduce((n, t) => n + t.clips.length, 0), bytes: p.assets.reduce((n, a) => n + a.size, 0), cover, assets: [...p.assets, ...p.files].map((a) => a.id), from: p.from ?? (p.angles?.length ? 'podcast' : p.template ? 'template' : undefined) };
+  return { id: p.id, name: p.name, created: p.created, modified: p.modified, duration: projectDuration(p), width: p.width, height: p.height, clips: p.tracks.reduce((n, t) => n + t.clips.length, 0), bytes: p.assets.reduce((n, a) => n + a.size, 0), cover, assets: [...p.assets, ...p.files].map((a) => a.id), ...(p.photo ? { photo: true } : {}), from: p.from ?? (p.angles?.length ? 'podcast' : p.template ? 'template' : undefined) };
 };
 /** A card as it is stored: the cover as plain numbers. Older versions stored the picture itself. */
 type Kept = Omit<Card, 'cover'> & { cover: Blob | { type: string; bytes: ArrayBuffer } | null };
@@ -206,6 +206,8 @@ export const createProject = async (ratio: string, files: File[] = [], name = ''
   return p;
 };
 /** The usual shape nearest to that of a video or photo. */
+/** A photo keeps its own shape, its long side at most 1920 while it is edited. */
+export const photoProject = () => { const a = get().project.assets.find((x) => x.kind === 'image'); if (!a) return; const k = Math.min(1, 1920 / Math.max(a.width, a.height)), even = (v: number) => Math.max(2, Math.round((v * k) / 2) * 2); edit((q) => { q.photo = true; q.width = even(a.width); q.height = even(a.height); }); };
 const shapeLike = (v: Asset) => { const r = RATIOS.reduce((x, y) => (Math.abs(Math.log((y.w / y.h) * (v.height / v.width))) < Math.abs(Math.log((x.w / x.h) * (v.height / v.width))) ? y : x)); set({ project: { ...get().project, width: r.w, height: r.h } }); };
 
 /** Every video, photo and sound that some project on this device uses and whose file is here, the last used project first. */
@@ -265,8 +267,8 @@ export const openProject = async (id: string) => {
   for (const a of p.assets) { if (get().project.id !== id) return; if (missing.includes(a) || (!a.hasAudio && a.kind !== 'audio')) continue; const s = await read<Sound>('sounds', a.id).catch(() => undefined); if (s) { sounds = { ...get().sound, [a.id]: s }; set({ sound: sounds }); } else listen(a); }
 };
 
-export const pickFiles = (accept: string, many = true) => new Promise<File[]>((ok) => {
-  const i = document.createElement('input'); i.type = 'file'; i.accept = accept; i.multiple = many; i.style.display = 'none';
+export const pickFiles = (accept: string, many = true, camera = false) => new Promise<File[]>((ok) => {
+  const i = document.createElement('input'); i.type = 'file'; i.accept = accept; i.multiple = many; if (camera) i.capture = 'environment'; i.style.display = 'none';
   // iPhone only reports the choice when the field is part of the page.
   document.body.append(i);
   const end = (f: File[]) => { i.remove(); ok(f); };

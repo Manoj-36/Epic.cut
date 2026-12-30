@@ -1,6 +1,7 @@
 // The first screen and the projects on it: open, order, every way to begin; choosing, renaming, deleting, which can be taken
 // back at once or for 30 days, and gives the space back only when a project is deleted for good.
-import { sleep } from '../lib.mjs';
+import path from 'node:path';
+import { MEDIA, skip, sleep } from '../lib.mjs';
 import { choose, imp } from '../build.mjs';
 const names = (t) => t.ev(() => [...document.querySelectorAll('.rows .row-text strong')].map((x) => x.textContent));
 const kept = (t) => t.ev(async () => { const D = await import('/src/ui/home/db.ts'); return { projects: (await D.keys('projects')).length, cards: (await D.keys('cards')).length, files: (await D.keys('files')).length }; });
@@ -46,6 +47,30 @@ export default {
     await t.ui.press(/^All tools$/); await sleep(300); await pick(() => tap('Extract audio', true), 'talk.mp4'); const own = await t.ev(() => epic.get().project.tracks.flatMap((k) => k.clips).map((c) => [c.kind, !!c.muted])); t.check('Extract audio lays the sound under the video', own.some(([k]) => k === 'audio') && own.some(([k, m]) => k === 'video' && m), own); await home();
     await t.ui.press(/^All tools$/); await sleep(300); await pick(() => tap('Frame capture', true), 'code.mp4'); t.check('Frame capture opens the export', await t.ev(() => epic.get().exportOpen)); await t.ev(() => epic.set({ exportOpen: false }));
     t.check('no complaints', !t.errors.length, t.errors);
+  },
+  /** One photo: the frame takes its shape, Export makes a picture, and the list tells photos from videos. */
+  async editPhoto(t) {
+    const home = async () => { await t.ev(() => epic.set({ view: 'home', sheet: null, sel: [], exportOpen: false })); await sleep(700); }, there = () => until(t, () => t.ev(() => epic.get().view === 'editor' && epic.get().project.tracks.some((k) => k.clips.length)));
+    await home(); await choose(t, () => t.ui.press(/^New video$/), ['code.mp4']); await there(); await sleep(500); await home(); t.check('no choice of kinds with videos alone', !(await t.ev(() => !!document.querySelector('.shelf-kinds'))));
+    await t.ui.press(/^All tools$/); await sleep(300); await choose(t, () => t.ev(() => [...document.querySelectorAll('.tools-list button')].find((b) => b.innerText.trim() === 'Edit photo').click()), ['pic.jpg']); await until(t, () => t.ev(() => !!epic.get().project.photo)); await sleep(700);
+    const p = await t.ev(() => { const q = epic.get().project, a = q.assets.find((x) => x.kind === 'image'); return { w: q.width, h: q.height, a: [a.width, a.height], sel: epic.get().sel.length }; }); t.check('the frame has the shape of the photo', Math.abs(p.w / p.h - p.a[0] / p.a[1]) < 0.01 && Math.max(p.w, p.h) <= 1920, p);
+    if (process.env.SHOTS) await t.page.screenshot({ path: `${process.env.SHOTS}/${t.d.w}-photo.png` });
+    await t.ev(() => epic.set({ exportOpen: true })); await sleep(900); t.check('Export says Photo', await t.ev(() => [...document.querySelectorAll('.xport [aria-checked=true],.xport [aria-pressed=true],.xport .on')].some((b) => b.textContent.trim() === 'Photo')), await text(t, '.xport'));
+    if (process.env.SHOTS) await t.page.screenshot({ path: `${process.env.SHOTS}/${t.d.w}-photo-x.png` });
+    await t.ev(() => [...document.querySelectorAll('button')].filter((b) => b.offsetParent && /^(Make the picture|Export)$/.test(b.textContent.trim())).at(-1).click()); await until(t, () => t.ev(() => !!document.querySelector('.xport.is-done img')?.naturalWidth)); const out = await t.ev(() => { const i = document.querySelector('.xport.is-done img'); return { w: i.naturalWidth, h: i.naturalHeight, name: document.querySelector('.xname').textContent }; });
+    t.check('a picture in its own shape and at least its own size', /\.png$/.test(out.name) && Math.abs(out.w / out.h - p.a[0] / p.a[1]) < 0.01 && Math.min(out.w, out.h) >= Math.min(...p.a, 2160) * 0.99, { out, p });
+    await home(); await until(t, () => t.ev(() => !!document.querySelector('.shelf-kinds'))); const n = () => t.ev(() => document.querySelectorAll('.rows .row').length), only = (w) => t.ev((w) => [...document.querySelectorAll('.shelf-kinds button')].find((b) => b.textContent === w).click(), w); const all = await n(); await only('Photos'); await sleep(200); const ph = await n(), says = await text(t, '.rows'); await only('Videos'); await sleep(200); const vi = await n(); await only('All');
+    t.check('All, Videos and Photos', all === ph + vi && ph === 1 && vi >= 1 && /^\s*[^\n]*\n*\s*Photo · /.test(says), { all, ph, vi, says }); if (process.env.SHOTS) await t.page.screenshot({ path: `${process.env.SHOTS}/${t.d.w}-photo-home.png` });
+    t.check('no complaints', !t.errors.length, t.errors);
+  },
+  /** The phone's own camera, from Home and from the page for choosing clips. */
+  async camera(t) {
+    if (!t.d.touch) return skip('a computer has no camera button'); await t.ev(() => { epic.set({ view: 'home', sheet: null, sel: [] }); window.__cap = []; const f = HTMLInputElement.prototype.click; HTMLInputElement.prototype.click = function () { if (this.type === 'file') window.__cap.push([this.capture, this.accept, this.multiple]); return f.call(this); }; }); await sleep(400);
+    const shot = async (press, file) => { const c = t.page.waitForFileChooser({ timeout: 20000 }); c.catch(() => {}); await press(); await (await c).accept([path.join(MEDIA, file)]); };
+    await t.ui.press(/^All tools$/); await sleep(300); await shot(() => t.ev(() => [...document.querySelectorAll('.tools-list button')].find((b) => b.innerText.trim() === 'Camera').click()), 'code.mp4'); await until(t, () => t.ev(() => !!document.querySelector('.pk-strip button')));
+    t.check('asks for the camera, one video', JSON.stringify((await t.ev(() => window.__cap))[0]) === '["environment","video/*",false]', await t.ev(() => window.__cap)); await shot(() => t.ui.press(/^Camera$/), 'code.mp4'); await until(t, () => t.ev(() => document.querySelectorAll('.pk-strip button').length === 2));
+    if (process.env.SHOTS) await t.page.screenshot({ path: `${process.env.SHOTS}/${t.d.w}-camera.png` });
+    await t.ev(() => document.querySelector('.pk-go .pk-add').click()); await until(t, () => t.ev(() => epic.get().view === 'editor' && epic.get().project.tracks.flatMap((k) => k.clips).length >= 2)); t.check('both takes start a project', true); t.check('no complaints', !t.errors.length, t.errors);
   },
   async deleteAndUndo(t) {
     await fill(t, [['Alpha', 'astro.png'], ['Beta', 'pic.jpg'], ['Gamma', 'pic.jpg']]); t.check('the last edited first', (await names(t)).join() === 'Gamma,Beta,Alpha', await names(t)); const before = await kept(t);
