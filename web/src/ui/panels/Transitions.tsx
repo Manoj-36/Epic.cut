@@ -26,7 +26,7 @@ export const Transitions = () => {
   if (i < 1) { const t = i === 0 ? cs[1].start : player.now(); i = 1; for (let k = 2; k < cs.length; k++) if (Math.abs(cs[k].start - t) < Math.abs(cs[i].start - t)) i = k; }
   const c = cs[i], dur = c.trans?.dur ?? 0.6, max = Math.min(3, Math.min(cs[i - 1].dur, c.dur) * 0.9);
   const set = TRANS_SETS[c.trans?.id ?? ''], change = (o: Partial<NonNullable<typeof c.trans>>, key: string) => editClip(c.id, (x) => { if (x.trans) x.trans = { ...x.trans, ...o }; }, key);
-  const pick = (id: string) => { const dur = id === c.trans?.id ? c.trans.dur : TRANS_SETS[id]?.dur ?? (set ? 0.6 : c.trans?.dur ?? 0.6); /* some are made for a certain length */ editClip(c.id, (x) => { x.trans = id ? { id, dur: Math.min(dur, max), ...(c.trans?.blur ? { blur: c.trans.blur } : {}) } : null; }); if (id) show(c.start, Math.min(dur, max)); };
+  const pick = (id: string) => { const dur = id === c.trans?.id ? c.trans.dur : TRANS_SETS[id]?.dur ?? (set?.dur ? 0.6 : c.trans?.dur ?? 0.6); /* some are made for a certain length */ editClip(c.id, (x) => { x.trans = id ? { id, dur: Math.min(dur, max), ...(c.trans?.blur ? { blur: c.trans.blur } : {}) } : null; }); if (id) show(c.start, Math.min(dur, max)); };
   const go = (d: number) => { const k = Math.min(cs.length - 1, Math.max(1, i + d)); select(cs[k].id); player.seek(cs[k].start); };
   const all = () => { const q = c.trans; edit((p) => { mainTrack(p).clips.forEach((x, k) => { if (k) x.trans = q && { ...q }; }); }); toast(q ? 'Every cut now has this transition.' : 'All transitions removed.'); };
   return (

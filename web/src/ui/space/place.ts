@@ -3,7 +3,7 @@ import { type Clip, type Project, type Space, assetOf, clamp, sourceTime } from 
 import { type Quat, type SceneFile, type Shot, type V3, cameraAt, laid, mapM, quatOf, rowsOfQuat, shotAt, turned, undoM } from '../../core/space.ts';
 import { solvedOf } from '../../ai/space/keep.ts';
 import { eye } from '../../ai/space/solve.ts';
-import { type Under, under } from '../../ai/space/surface.ts';
+import { type Under, seenAt, under } from '../../ai/space/surface.ts';
 
 export type StandOn = Space['stand'];
 export interface Look { shot: number; i: number; u: number; v: number } // a place in a looked-at picture, from its middle in long sides
@@ -67,4 +67,20 @@ export const keepHome = (s: Space) => { s.home ??= [...s.at, s.size]; };
 /** Lines of a grid on a sheet, around a middle (0..1 on the sheet), as points of the sheet. */
 export const gridLines = (cx: number, cy: number, wide: number, step = 0.12, n = 4): [number, number][][] => {
   const out: [number, number][][] = [], S = step * n; for (let k = -n; k <= n; k++) for (const turn of [0, 1]) { const l: [number, number][] = []; for (let j = -n; j <= n; j++) l.push(turn ? [cx + k * step, cy + j * step * wide] : [cx + j * step, cy + k * step * wide]); out.push(l); } return S ? out : [];
+};
+
+/** How much larger the same things are in one scan than in another of the same footage: by how far the corners lie that both see at one place of a picture. */
+const share = (a: ReturnType<typeof solvedOf>, i: number, b: ReturnType<typeof solvedOf>, j: number): number => {
+  const seen = (s: typeof a, i: number) => s.points.flatMap(({ p, from = 0, to = 1e9 }) => { if (i < from || i > to || p[3] < 1e-6) return []; const w = p.slice(0, 3).map((v) => v / p[3]), z = seenAt(s, i, w), { r, t } = s.poses[i]; return z && Math.abs(z[0]) < 0.5 && Math.abs(z[1]) < 0.5 ? [[z[0], z[1], r[6] * w[0] + r[7] * w[1] + r[8] * w[2] + t[2]]] : []; });
+  const A = seen(a, i), l: number[] = []; for (const [u, v, z] of seen(b, j)) { let best: number[] | null = null, near = 0.02; for (const q of A) { const d = Math.hypot(q[0] - u, q[1] - v); if (d < near) { near = d; best = q; } } if (best) l.push(z / best[2]); }
+  l.sort((x, y) => x - y); return l.length > 5 ? l[l.length >> 1] : 0;
+};
+/** The same thing in a new scan of the same footage: where it was put it looks as before. Null when the new scan does not know that moment. */
+export const carried = (from: SceneFile, to: SceneFile, s: Space, scene: string): Space | null => {
+  const A = from.shots[s.shot], n = shotAt(to, s.t), B = to.shots[n]; if (!A || !B || s.t < B.t[0] - 0.1 || s.t > B.t[B.t.length - 1] + 0.1) return null;
+  const a = solvedOf(A), b = solvedOf(B), i = pictureAt(A, s.t), j = pictureAt(B, s.t), k = share(a, i, b, j); if (!k || !holdsAt(to, { shot: n, i: j })) return null;
+  const p = a.poses[i], q = b.poses[j], e = eye(q), lens = a.f / b.f; // the new lens may be a little longer: what is seen stays where it is in the picture
+  const see = (x: number[]) => [0, 1, 2].map((m) => (p.r[m * 3] * x[0] + p.r[m * 3 + 1] * x[1] + p.r[m * 3 + 2] * x[2] + p.t[m]) * k * (m < 2 ? lens : 1)), put = (x: number[]): V3 => { const c = see(x); return [0, 1, 2].map((m) => q.r[m] * c[0] + q.r[3 + m] * c[1] + q.r[6 + m] * c[2] + e[m]) as V3; };
+  const m = rowsOfQuat(s.turn), t = [0, 1, 2].map((y) => [0, 1, 2].map((x) => p.r[y * 3] * m[x] + p.r[y * 3 + 1] * m[3 + x] + p.r[y * 3 + 2] * m[6 + x])), turn = quatOf([0, 1, 2].flatMap((y) => [0, 1, 2].map((x) => q.r[y] * t[0][x] + q.r[3 + y] * t[1][x] + q.r[6 + y] * t[2][x])));
+  const { hold: _, grow: __, ...rest } = s; return { ...rest, scene, shot: n, at: put(s.at), turn, size: s.size * k * lens, ...(s.home ? { home: [...put(s.home), s.home[3] * k * lens] as Space['home'] } : {}) };
 };

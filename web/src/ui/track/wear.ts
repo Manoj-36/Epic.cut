@@ -68,3 +68,13 @@ export const putOn = async (c: Clip, id: string, amount: number, tell?: (why: st
     if (g.say) toast(g.say); return on(g);
   } catch (e) { if ((e as Error).message !== 'cancelled' && wish === mine) { console.error('wear', e); say('That did not work, so nothing was changed. Please try again.'); } return false; } finally { if (wish === mine) put({ wear: null }); }
 };
+/** Learns where the face is, for work on the face that is no effect. True when the clip knows it. */
+export const learnFace = async (c: Clip): Promise<boolean> => {
+  if (c.worn?.face && c.worn.eyes && covers(c, 'face')) return true; if (c.worn?.face && c.worn.eyes && c.in >= c.worn.from - 0.1 && c.in + c.span <= c.worn.to + 0.1) return true;
+  if (!can(c, 'face')) { toast('This needs a video with a face in it.'); return false; } if (trackState().job) { toast('One thing at a time. Wait for the other job or stop it.'); return false; }
+  const mine = ++wish; player.pause(); put({ wear: { id: c.id, say: FINDING.face } });
+  try {
+    const g = await look(c, 'face'); if (wish !== mine || !clipNow(c.id)) return false; if (g.why || !g.worn) { if (g.why === 'nobody') toast('No face was found in this clip.'); return false; }
+    learn(c.id, (q) => { q.worn = { ...(q.worn && Math.abs(q.worn.from - g.worn!.from) < 0.3 && Math.abs(q.worn.to - g.worn!.to) < 0.3 ? q.worn : {}), ...g.worn! }; return true; }); return true;
+  } catch (e) { if ((e as Error).message !== 'cancelled' && wish === mine) { console.error('face', e); toast('That did not work. Please try again.'); } return false; } finally { if (wish === mine) put({ wear: null }); }
+};

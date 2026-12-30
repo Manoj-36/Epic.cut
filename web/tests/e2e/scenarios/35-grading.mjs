@@ -1,4 +1,4 @@
-// Colour work measured: no visible steps in soft gradients, and wheels, filters and tables do what they say on screen.
+// Color work measured: no visible steps in soft gradients, and wheels, filters and tables do what they say on screen.
 import { add, catalog, imp, load, model, project, put } from '../build.mjs';
 import { OUT } from '../lib.mjs';
 import { needOf } from '../../../src/core/wear.ts';
@@ -79,7 +79,7 @@ export default {
     t.check('the last used are kept', await press('Recent') && await t.ev(() => document.querySelectorAll('.fx-tile').length === 1)); t.check('favourites', await press('Favourite') && await press('Favourites') && await t.ev(() => document.querySelectorAll('.fx-tile').length === 1));
     await t.page.screenshot({ path: `${OUT}/looks-filter-${t.d.name ?? (phone ? 'phone' : 'desk')}.png` });
     await inspect('effect'); await t.page.waitForSelector('.fx-tabs'); await press('Retro'); await t.page.waitForFunction(() => [...document.querySelectorAll('.fx-tile')].some((x) => x.title === 'Halftone')); await press('Halftone'); await press('More settings'); await t.ev(() => T.flush());
-    const labels = await t.ev(() => [...document.querySelectorAll('.fx-sets label')].map((x) => x.textContent.trim())); t.check('an effect shows its own settings', labels.some((x) => /Dot size/.test(x)) && labels.some((x) => /Dark colour/.test(x)), labels);
+    const labels = await t.ev(() => [...document.querySelectorAll('.fx-sets label')].map((x) => x.textContent.trim())); t.check('an effect shows its own settings', labels.some((x) => /Dot size/.test(x)) && labels.some((x) => /Dark color/.test(x)), labels);
     await t.page.screenshot({ path: `${OUT}/looks-effect-${phone ? 'phone' : 'desk'}.png` }); for (const tab of ['wheels', 'curves']) { await inspect('adjust'); await t.page.waitForSelector('.px .chips, .sheet .chips'); await t.ev((n) => [...document.querySelectorAll('.chips button')].find((x) => x.textContent.trim().toLowerCase() === n)?.click(), tab); await t.ev(() => T.flush()); await t.page.screenshot({ path: `${OUT}/looks-${tab}-${phone ? 'phone' : 'desk'}.png` }); }
     await t.ev((id) => { epic.editClip(id, (q) => { q.effectSize = 1.7; }); }, c.id); await inspect('effect'); await t.page.waitForSelector('.fx-tabs'); await press('Nature'); await t.page.waitForFunction(() => [...document.querySelectorAll('.fx-tile')].some((x) => x.title === 'Snow')); await press('Snow'); const n = await clip(); t.check('another effect starts with its own settings', n.effect === 'snow' && n.effectSize === undefined, n.effectSize);
   },

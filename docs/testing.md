@@ -141,3 +141,5 @@ Oldest iPhone on iOS 17 that is available, then a current one. Use the published
 6. Turn the phone sideways and back while playing.
 
 Write down phone, system version, browser version, the video's size and frame rate, and what happened. `epic.player.stats` in the console gives the preview's frame rate and size.
+
+**What a virtual Android does that the app cannot help.** Chrome 124 and 133 there close a page now and then when video is started and read back dozens of times within a minute (`39-layers/repeat` on two of five on 28 December, after 4 and 5 of 38 pictures, while the other three went through; memory was free). Where in the test it happens changes from run to run. It is not known whether a real phone can do it too.

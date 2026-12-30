@@ -40,7 +40,7 @@ export const EffectMore = ({ c, all }: { c: Clip; all?: boolean /* every setting
   return (
     <>
       {stray && <p className="fx-say">This one sits on a person, so it only shows on a clip. Choose it again with the playhead on a video.</p>}
-      {c.effect === 'colourground' && <p className="fx-say">This covers the picture with colour, for a title on top.</p>}
+      {c.effect === 'colourground' && <p className="fx-say">This covers the picture with color, for a title on top.</p>}
       {need && <><p className="fx-say">{need === 'cut' ? 'It is not known yet where the person is in this clip.' : need === 'face' ? 'It is not known yet where the face is in this clip.' : 'It is not known yet where the hands are in this clip.'}</p><Btn icon="track" kind="primary" disabled={busy} onClick={() => void putOn(c, c.effect, c.effectAmount)}>{need === 'cut' ? 'Find the person' : need === 'face' ? 'Find the face' : 'Find the hands'}</Btn></>}
       {likes && <><p className="fx-say">Dark things become the figure. For a person in normal light, let the app find them.</p><Btn icon="track" disabled={busy} onClick={() => void putOn(c, c.effect, c.effectAmount, undefined, 'cut')}>Find the person</Btn></>}
       {(some || phone) && !all && <Btn icon="adjust" title={open ? 'Fewer settings' : 'More settings'} on={open} onClick={() => setOpen(!open)} />}
@@ -51,8 +51,8 @@ export const EffectMore = ({ c, all }: { c: Clip; all?: boolean /* every setting
         {s.ways && <Chips items={s.ways.map((name, i) => ({ id: `${i}`, name }))} value={`${c.effectWay ?? 0}`} onChange={(v) => change((q) => { if (v === '0') delete q.effectWay; else q.effectWay = +v; }, '', seen)} />}
         {s.speed && <Slider label="Speed" value={c.effectSpeed ?? 1} min={FX_SPEED[0]} max={FX_SPEED[1]} step={0.05} reset={1} fmt={times} parse={parseFloat} onChange={(v) => set('effectSpeed', v)} />}
         {s.size && <Slider label={s.size} value={c.effectSize ?? 1} min={FX_SIZE[0]} max={FX_SIZE[1]} step={0.05} reset={1} fmt={times} parse={parseFloat} onChange={(v) => set('effectSize', v)} />}
-        {s.tones && <><Swatch label={own ? 'First colour' : 'Dark colour'} value={tones[0]} onChange={(v) => tone(0, v)} /><Swatch label={own ? 'Second colour' : 'Light colour'} value={tones[1]} onChange={(v) => tone(1, v)} /></>}
-        {s.one && <Swatch label="Colour" value={tones[0]} onChange={(v) => tone(0, v)} />}
+        {s.tones && <><Swatch label={own ? 'First color' : 'Dark color'} value={tones[0]} onChange={(v) => tone(0, v)} /><Swatch label={own ? 'Second color' : 'Light color'} value={tones[1]} onChange={(v) => tone(1, v)} /></>}
+        {s.one && <Swatch label="Color" value={tones[0]} onChange={(v) => tone(0, v)} />}
       </div>}
     </>
   );

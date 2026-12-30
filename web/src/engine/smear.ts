@@ -21,13 +21,13 @@ const A = new Float32Array(N * 4), C = new Float32Array(N * 2);
  * Where a layer of w by h pixels is during the open shutter, or null when it moves by less than a pixel.
  * A place is a middle and two edges, so that the point u (0 to 1) of the layer lies at c + a * (u - .5).
  */
-export const wayOf = (clip: Clip, t: number, open: number, w: number, h: number, W: number, H: number, at: (t: number) => Pose = (x) => pose(clip, x)): Way | null => {
+export const wayOf = (clip: Clip, t: number, open: number, w: number, h: number, W: number, H: number, at: (t: number) => Pose = (x) => pose(clip, x), side = 0): Way | null => {
   const mid = N >> 1;
   const put = (i: number, p: Pose) => {
     const r = (p.rot * Math.PI) / 180, co = Math.cos(r), si = Math.sin(r), sx = w * p.sx, sy = h * p.sy;
     A[i * 4] = co * sx; A[i * 4 + 1] = si * sx; A[i * 4 + 2] = -si * sy; A[i * 4 + 3] = co * sy; C[i * 2] = p.cx * W; C[i * 2 + 1] = p.cy * H;
   };
-  for (let i = 0; i < N; i++) put(i, at(t + (i / (N - 1) - 0.5) * open));
+  for (let i = 0; i < N; i++) put(i, at(t + (i / (N - 1) - 0.5 + side) * open));
   const gap = (i: number, j: number) => { // the farthest any corner travels
     let d = 0; const x = C[j * 2] - C[i * 2], y = C[j * 2 + 1] - C[i * 2 + 1];
     for (const u of [-0.5, 0.5]) for (const v of [-0.5, 0.5]) d = Math.max(d, Math.hypot(x + (A[j * 4] - A[i * 4]) * u + (A[j * 4 + 2] - A[i * 4 + 2]) * v, y + (A[j * 4 + 1] - A[i * 4 + 1]) * u + (A[j * 4 + 3] - A[i * 4 + 3]) * v));

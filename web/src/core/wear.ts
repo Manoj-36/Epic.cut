@@ -11,7 +11,9 @@ export const BODY_FX = L('aura chalkline colourechoes dotbody greyworld nightfig
 export const STAGE_FX = L('plainground measured closeupbox whitefigure halfworld oneafterother quickposes lightdisc');
 /** Drawings, lights and masks round somebody, engine/shaders.drawn.ts. */
 export const DRAWN_CUT = L('crayonline dotline stickeredge pulselines runlight heartback spraywall doodles scribbled negaworld paperstars lightwings dashtrail'), DRAWN_FACE = L('stormeyes pixelshades partymask catdoodle'), DRAWN_HAND = L('handorbs');
-const NEED = new Map<string, Need>([...[...FACE_FX, ...DRAWN_FACE].map((x) => [x, 'face'] as const), ...[...HAND_FX, ...DRAWN_HAND].map((x) => [x, 'hands'] as const), ...[...BODY_FX, ...CLONE_FX, ...STAGE_FX, ...DRAWN_CUT].map((x) => [x, 'cut'] as const)]);
+/** What happens only behind somebody, engine/shaders.known.ts. */
+export const BEHIND_FX = L('bodyblur bodydream bodycomic bodyglitch bodytrippy bodyspot');
+const NEED = new Map<string, Need>([...[...FACE_FX, ...DRAWN_FACE].map((x) => [x, 'face'] as const), ...[...HAND_FX, ...DRAWN_HAND].map((x) => [x, 'hands'] as const), ...[...BODY_FX, ...CLONE_FX, ...STAGE_FX, ...DRAWN_CUT, ...BEHIND_FX].map((x) => [x, 'cut'] as const)]);
 /** What an effect has to know, or nothing for all the others. */
 export const needOf = (id: string): Need | undefined => NEED.get(id);
 /** Copies of earlier pictures: seconds between two of them. The four last ones are kept. */
@@ -84,7 +86,10 @@ export const bodyOf = (boxes: number[][], W: number, H: number): [number, number
 
 /** How the picture an effect works on, cropped and mirrored, lies in the file's own picture: file = [0] + x * [2]. */
 export const lies = (c: Pick<Clip, 'crop' | 'flipH' | 'flipV'>): [number, number, number, number] => {
-  const w = Math.max(0.02, 1 - c.crop.l - c.crop.r), h = Math.max(0.02, 1 - c.crop.t - c.crop.b); return [c.flipH ? 1 - c.crop.r : c.crop.l, c.flipV ? 1 - c.crop.b : c.crop.t, c.flipH ? -w : w, c.flipV ? -h : h];
+  const w = Math.max(0.02, 1 - c.crop.l - c.crop.r), h = Math.max(0.02, 1 - c.crop.t - c.crop.b), m = c.crop.m, X = c.crop.l + w / 2, Y = c.crop.t + h / 2;
+  // Held steady or straightened: the small turn is left out, the place and size are not.
+  if (m) { const q = lies({ ...c, crop: { ...c.crop, m: undefined } }); return [m[0] * q[0] + m[1] * Y + m[4], m[2] * X + m[3] * q[1] + m[5], m[0] * q[2], m[3] * q[3]]; }
+  return [c.flipH ? 1 - c.crop.r : c.crop.l, c.flipV ? 1 - c.crop.b : c.crop.t, c.flipH ? -w : w, c.flipV ? -h : h];
 };
 /** A moment of the timeline in the file. A picture has no time of its own: there it is the clip's, which only the little pictures in the picker use. */
 export const fileAt = (c: Clip, t: number) => (c.kind === 'image' ? t - c.start : sourceTime(c, t));

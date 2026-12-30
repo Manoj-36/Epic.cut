@@ -1,6 +1,7 @@
 // What is kept of a clip's scene, and where a thing that stands in it comes to lie in the picture at a moment. No pictures, no screens.
 // The camera of every looked-at picture is seven numbers: its turn (a quaternion x, y, z, w) and its place. Space is measured from the
 // first camera: x to the right, y down, z ahead. How large a step of space is in metres cannot be known, so sizes are the scene's own.
+import { bendOf } from './steady.ts';
 import { type Clip, type Project, type Space, clamp, clipEnd, live, mainTrack, sourceTime } from './model.ts';
 import { fitted, pose } from './geometry.ts';
 
@@ -24,10 +25,16 @@ export const quatOf = (r: number[]): Quat => { // from nine numbers, rows
 };
 export const rowsOfQuat = ([x, y, z, w]: Quat): number[] => [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w), 2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w), 2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)];
 
+/** How far the camera goes from one quarter of a second to the next, for a list of its places. */
+const strides = (n: number, eye: (i: number) => number[], step: number): number[] => { const l: number[] = []; let was = n ? eye(0) : []; for (let i = step; i < n; i += step) { const e = eye(i); l.push(Math.hypot(e[0] - was[0], e[1] - was[1], e[2] - was[2])); was = e; } return l; };
+const eyeOf = (r: number[], t: number[]) => [0, 1, 2].map((k) => -(r[k] * t[0] + r[3 + k] * t[1] + r[6 + k] * t[2]));
+/** Digits after the point that places in a scene need, so that a camera that goes a short way in the measure of the scene does not move in jumps. */
+export const digits = (poses: { r: number[]; t: number[] }[]): number => { const l = strides(poses.length, (i) => eyeOf(poses[i].r, poses[i].t), 8).filter((v) => v > 1e-9).sort((a, b) => a - b), q = l[Math.floor(l.length / 5)]; return q ? Math.max(5, Math.min(9, 4 + Math.ceil(-Math.log10(q)))) : 5; };
+
 /** Makes the saved form of a solve. `t`: the time of each picture in the file. */
 export const sceneOf = (s: { kind: Scene['kind']; f: number; poses: { r: number[]; t: number[] }[]; whole: [number, number][]; err: number }, t: number[], w: number, h: number): Scene => {
-  let last: Quat = [0, 0, 0, 1]; const cam: number[] = [];
-  for (const p of s.poses) { let q = quatOf(p.r); if (q[0] * last[0] + q[1] * last[1] + q[2] * last[2] + q[3] * last[3] < 0) q = q.map((v) => -v) as Quat; last = q; cam.push(...q.map((v) => round(v, 6)), ...p.t.map((v) => round(v, 5))); } // the same sign all along, so that two neighbours can be mixed
+  let last: Quat = [0, 0, 0, 1]; const cam: number[] = [], fine = digits(s.poses);
+  for (const p of s.poses) { let q = quatOf(p.r); if (q[0] * last[0] + q[1] * last[1] + q[2] * last[2] + q[3] * last[3] < 0) q = q.map((v) => -v) as Quat; last = q; cam.push(...q.map((v) => round(v, 7)), ...p.t.map((v) => round(v, fine))); } // the same sign all along, so that two neighbours can be mixed
   return { kind: s.kind, lens: s.f, w, h, t: t.map((v) => round(v, 4)), cam, whole: s.whole.map(([a, b]) => [t[a], t[b]]), left: round(s.err, 2) };
 };
 /** The camera at a time of the file, between two pictures mixed evenly. Null where places do not hold. */
@@ -52,7 +59,10 @@ export const standOn = (at: V3, n: V3, size: number, up: V3 = [0, -1, 0], ahead:
 
 /** One stretch between two cuts. sure: how well each picture is held, 0 to 1. points: a few hundred corners, six numbers each: place (x, y, z and 1, or 0 for endlessly far), in how many pictures it was seen, and how far off it is. span: the first and the last picture each corner was seen in (missing in older files). up: what is up in the scene. */
 export interface Shot extends Scene { sure: number[]; points: number[]; span?: number[]; up: V3 }
-export interface SceneFile { v: 1; w: number; h: number; from: number; to: number; shots: Shot[] }
+/** by: 2 for a scan that keeps its measure all along; missing in older ones. */
+export interface SceneFile { v: 1; by?: number; w: number; h: number; from: number; to: number; shots: Shot[] }
+/** An older scan that lost its measure on the way: from some moment on the camera goes a small share of the way it went before, so things end there or shake. It has to be made anew. */
+export const slipped = (f: SceneFile): boolean => !f.by && f.shots.some((s) => { if (s.kind !== 'moves' || s.t.length < 40) return false; const l = strides(s.t.length, (i) => eyeOf(rowsOfQuat(s.cam.slice(i * 7, i * 7 + 4) as Quat), s.cam.slice(i * 7 + 4, i * 7 + 7)), 15); return Math.max(...l) > 50 * Math.min(...l); });
 export const readScene = (text: string): SceneFile => { const f = JSON.parse(text) as SceneFile; if (f?.v !== 1 || !Array.isArray(f.shots)) throw new Error('The camera of this clip could not be read.'); return f; };
 /** The shot a time of the file belongs to, or the nearest one. */
 export const shotAt = (f: SceneFile, at: number): number => { let best = 0, far = Infinity; f.shots.forEach((s, i) => { const a = s.t[0], b = s.t[s.t.length - 1], d = Math.max(a - at, at - b, 0); if (d < far) { far = d; best = i; } }); return best; };
@@ -79,7 +89,8 @@ export const laid = (p: Project, c: Clip, w: number, h: number, t: number): M3 =
   const q = pose(c, t), k = live(c, clamp(t - c.start, 0, c.dur)), [fw, fh] = fitted(k, w, h, p.width, p.height), sx = fw * q.sx, sy = fh * q.sy, a = (q.rot * Math.PI) / 180, co = Math.cos(a), si = Math.sin(a), W = p.width, H = p.height;
   const box = [(co * sx) / W, (si * sx) / H, 0, (-si * sy) / W, (co * sy) / H, 0, q.cx - (co * sx - si * sy) / 2 / W, q.cy - (si * sx + co * sy) / 2 / H, 1];
   const cw = 1 - k.crop.l - k.crop.r, ch = 1 - k.crop.t - k.crop.b, fx = c.flipH ? -1 : 1, fy = c.flipV ? -1 : 1;
-  return mulM(box, [fx / cw, 0, 0, 0, fy / ch, 0, (c.flipH ? 1 : 0) - (fx * k.crop.l) / cw, (c.flipV ? 1 : 0) - (fy * k.crop.t) / ch, 1]);
+  const v = bendOf(k, w / h, sourceTime(c, t)), straight = v && undoM([v[0], v[2], 0, v[1], v[3], 0, v[4], v[5], 1]), at = (m: M3) => (straight ? mulM(m, straight) : m);
+  return at(mulM(box, [fx / cw, 0, 0, 0, fy / ch, 0, (c.flipH ? 1 : 0) - (fx * k.crop.l) / cw, (c.flipV ? 1 : 0) - (fy * k.crop.t) / ch, 1]));
 };
 const mulQ = ([a, b, c, d]: Quat, [e, f, g, h]: Quat): Quat => [d * e + a * h + b * g - c * f, d * f - a * g + b * h + c * e, d * g + a * f - b * e + c * h, d * h - a * e - b * f - c * g];
 /** The turn of a thing with what was added by hand: around its upright line, around its level line, and in its own plane. */

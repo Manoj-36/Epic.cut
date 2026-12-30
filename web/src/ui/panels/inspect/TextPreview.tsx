@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import { type TextStyle, DEFAULT_TEXT, newClip } from '../../../core/model.ts';
 import { pose } from '../../../core/geometry.ts';
 import { drawText, layoutText } from '../../../engine/text.ts';
-import { loadFonts } from '../../../engine/fonts.ts';
+import { loadFonts, onFonts } from '../../../engine/fonts.ts';
 import { appBase } from '../../player.ts';
 import { DPR, useSeen } from './shared.tsx';
 
@@ -20,10 +20,18 @@ export const paintText = (cv: HTMLCanvasElement, st: TextStyle, loop = '', local
   x.drawImage(work, (w - work.width) / 2, (h - work.height) / 2);
 };
 
+// Tiles are painted a few at a time between two pictures of the screen, so that a wall of them never holds up a finger.
+const line = new Set<() => void>(); let going = false;
+const turn = () => { const t0 = performance.now(); for (const f of line) { line.delete(f); f(); if (performance.now() - t0 > 7) break; } if (line.size) requestAnimationFrame(turn); else going = false; };
+const soon = (f: () => void) => { line.add(f); if (!going) { going = true; requestAnimationFrame(turn); } };
+
 export const TextPreview = ({ style, loop = '', w = 104, h = 64 }: { style: Partial<TextStyle>; loop?: string; w?: number; h?: number }) => {
-  const seen = useRef(false), st = { ...DEFAULT_TEXT, ...style }, key = JSON.stringify(st) + loop;
-  const now = useRef(() => {}); now.current = () => { const cv = r.current; if (cv && seen.current) paintText(cv, st, loop); };
-  const r = useSeen((on) => { if (on && !seen.current) { seen.current = true; now.current(); void loadFonts(appBase()).then(() => now.current()); } });
-  useEffect(() => now.current(), [key]);
+  const seen = useRef(false), had = useRef(''), st = { ...DEFAULT_TEXT, ...style }, key = JSON.stringify(st) + loop, names = [st.font, st.small?.font ?? st.font];
+  /** Which of its fonts are here: it is painted anew only when one of them has come. */
+  const here = () => { try { return names.map((n) => +document.fonts.check(`${st.italic ? 'italic ' : ''}${st.weight} 20px "${n}"`)).join('') + [...document.fonts].filter((f) => f.status === 'loaded' && names.includes(f.family.replace(/"/g, ''))).length; } catch { return ''; } };
+  const now = useRef((_?: boolean) => {}); now.current = (heard) => { const cv = r.current; if (!cv || !seen.current) return; const k = key + here(); if (heard && k === had.current) return; had.current = k; paintText(cv, st, loop); };
+  const paint = useRef(() => now.current()), again = useRef(() => now.current(true));
+  const r = useSeen((on) => { if (on && !seen.current) { seen.current = true; soon(paint.current); void loadFonts(appBase()).then(() => soon(again.current)); } });
+  useEffect(() => { soon(paint.current); }, [key]); useEffect(() => { const off = onFonts(() => soon(again.current)); return () => { off(); line.delete(paint.current); line.delete(again.current); }; }, []);
   return <canvas ref={r} width={w * DPR()} height={h * DPR()} style={{ aspectRatio: `${w}/${h}` }} aria-hidden="true" />;
 };

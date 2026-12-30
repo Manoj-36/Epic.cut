@@ -12,6 +12,9 @@ const LATINS: [string, string, string?][] = [
   ['Syne', 'syne', '400 800'], ['Bricolage Grotesque', 'bricolage-grotesque', '200 800'], ['Dela Gothic One', 'dela-gothic-one'], ['Michroma', 'michroma'], ['Gloock', 'gloock'], ['Bodoni Moda', 'bodoni-moda', '400 900'],
   ['Fraunces', 'fraunces', '100 900'], ['Caprasimo', 'caprasimo'], ['Shrikhand', 'shrikhand'], ['Monoton', 'monoton'], ['Bungee', 'bungee'], ['Silkscreen', 'silkscreen'], ['Pixelify Sans', 'pixelify-sans', '400 700'],
   ['Press Start 2P', 'press-start-2p'], ['Special Elite', 'special-elite'], ['UnifrakturCook', 'unifrakturcook'], ['Mr Dafoe', 'mr-dafoe'], ['Sacramento', 'sacramento'], ['Rock Salt', 'rock-salt'], ['Rubik Glitch', 'rubik-glitch'],
+  ['Inter', 'inter', '100 900'], ['Space Grotesk', 'space-grotesk', '300 700'], ['Kosugi Maru', 'kosugi-maru'], ['Hammersmith One', 'hammersmith-one'], ['Staatliches', 'staatliches'], ['Secular One', 'secular-one'], ['Londrina Solid', 'londrina-solid'], ['Black Ops One', 'black-ops-one'], ['Germania One', 'germania-one'],
+  ['Lobster', 'lobster'], ['Caveat Brush', 'caveat-brush'], ['Satisfy', 'satisfy'], ['Shadows Into Light Two', 'shadows-into-light-two'], ['Abril Fatface', 'abril-fatface'], ['Atomic Age', 'atomic-age'],
+  ['Rubik Scribble', 'rubik-scribble'], ['Emilys Candy', 'emilys-candy'], ['Creepster', 'creepster'], ['Frijole', 'frijole'], ['Mystery Quest', 'mystery-quest'], ['Bungee Hairline', 'bungee-hairline'], ['Zen Tokyo Zoo', 'zen-tokyo-zoo'],
 ];
 const KANNADA: [string, string, string?][] = [
   ['Anek Kannada', 'anek-kannada', '100 800'], ['Anek Kannada Wide', 'anek-kannada-wide', '100 800'], ['Akaya Kanadaka', 'akaya-kanadaka'], ['Padyakke Expanded One', 'padyakke-expanded-one'],

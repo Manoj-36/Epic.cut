@@ -41,7 +41,7 @@ export const table = (all) => {
   add('Texts read without a mistake', pc(mean(hit.map((x) => (x.wrong ? 0 : 1)))));
   add('Place off by (middle value), share of width / height', `${mid(of('dx')).toFixed(3)} / ${mid(of('dy')).toFixed(3)}`); add('Height off by (middle value)', pc(mid(of('size'))));
   add('Start off by (middle value); within 0.1 s', `${mid(hit.map((x) => Math.abs(x.start))).toFixed(3)} s; ${pc(mean(hit.map((x) => (Math.abs(x.start) <= 0.1 ? 1 : 0))))}`); add('End off by (middle value); within 0.1 s', `${mid(hit.map((x) => Math.abs(x.end))).toFixed(3)} s; ${pc(mean(hit.map((x) => (Math.abs(x.end) <= 0.1 ? 1 : 0))))}`);
-  add('Colour off by (middle value, of 255); within 25', `${mid(of('colour')).toFixed(0)}; ${pc(mean(of('colour').map((x) => (x <= 25 ? 1 : 0))))}`);
+  add('Color off by (middle value, of 255); within 25', `${mid(of('colour')).toFixed(0)}; ${pc(mean(of('colour').map((x) => (x <= 25 ? 1 : 0))))}`);
   add('Same font, of ours', pc(mean(of('font')))); add('Same kind of font', pc(mean(of('kind'))));
   for (const [k, n] of [['stroke', 'Outline or none'], ['box', 'Box or none'], ['shadow', 'Shadow or none'], ['gradient', 'Gradient or none']]) add(`${n}, right`, pc(mean(of(k))));
   for (const [k, n] of [['animIn', 'Way in'], ['animOut', 'Way out'], ['animLoop', 'Movement while it stands']]) { const some = hit.filter((x) => x[`${k}Want`]), none = hit.filter((x) => !x[`${k}Want`]); add(`${n}: exactly right / right family, of ${some.length} that have one`, `${pc(mean(some.map((x) => x[k])))} / ${pc(mean(some.map((x) => x[`${k}Kin`])))}`); add(`${n}: left alone, of ${none.length} without`, pc(mean(none.map((x) => x[k])))); }

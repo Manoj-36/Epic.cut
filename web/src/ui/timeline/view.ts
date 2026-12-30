@@ -493,7 +493,7 @@ export class TimelineView {
 
   private up = (e: PointerEvent) => {
     const pt = this.pts.get(e.pointerId); if (!pt) return;
-    const { x, y } = this.at(e); pt.x = x; pt.y = y;
+    const { x, y } = e.clientX || e.clientY ? this.at(e) : pt; pt.x = x; pt.y = y; // Safari may lift a finger without saying where: then it is where it was last
     const g = this.g;
     if (g && g.m !== 'press' && g.m !== 'pinch' && this.pts.size === 1) this.step(16);
     this.pts.delete(e.pointerId);

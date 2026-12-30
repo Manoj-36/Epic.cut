@@ -1,7 +1,8 @@
 // Carries out one order on a project. Plain changes only, so it runs in tests without a browser. What needs the engine,
 // a model or the screen (captions, music, following, export) is in ui/type/run.ts.
 // Every case returns what was done in plain words, or throws `No` with the reason and what to try instead.
-import { type Adjust, type Clip, type Key, type KfProp, type Project, RATIOS, ZERO_ADJUST, assetOf, baseOf, clamp, clipEnd, findClip, isTimed, mainTrack, newClip, retime, DEFAULT_TEXT } from '../../core/model.ts';
+import { voiceOf } from '../../core/voices.ts';
+import { type Adjust, type Clip, type Key, type KfProp, type Project, RATIOS, ZERO_ADJUST, assetOf, baseOf, clamp, clipEnd, findClip, isTimed, mainTrack, newClip, retime, DEFAULT_TEXT, bareLook } from '../../core/model.ts';
 import { ANIM_IN, ANIM_LOOP, EFFECTS, FILTERS, HAS_KANNADA, SPEED_CURVES, TEXT_PRESETS, TRANSITIONS, TRANS_SETS } from '../../core/catalog.ts';
 import { fitted } from '../../core/geometry.ts';
 import { duck, speech, voices } from '../../core/duck.ts';
@@ -29,7 +30,7 @@ const MOODS: Record<Mood, { filter?: string; amount?: number; adjust?: Partial<A
   soft: { filter: 'linen', amount: 0.8, adjust: { fade: 0.1 } }, sad: { filter: 'overcast', amount: 0.9, adjust: { saturation: -0.2 } }, glitchy: { effect: ['glitch', 0.5] }, night: { filter: 'nightdrive', amount: 0.5, adjust: { exposure: -0.35, temp: -0.3, vignette: 0.2 } },
 };
 const RANGE = { fade: [0, 1], vignette: [0, 1], sharpen: [0, 1], grain: [0, 1] } as Partial<Record<keyof Adjust, [number, number]>>;
-const WORD: Record<keyof Adjust, [string, string]> = { exposure: ['brighter', 'darker'], contrast: ['more contrast', 'less contrast'], saturation: ['stronger colours', 'weaker colours'], temp: ['warmer', 'cooler'], tint: ['more pink', 'greener'], highlights: ['brighter highlights', 'darker highlights'], shadows: ['brighter shadows', 'darker shadows'], fade: ['more faded', 'less faded'], vignette: ['darker edges', 'lighter edges'], sharpen: ['sharper', 'softer'], grain: ['more grain', 'less grain'] };
+const WORD: Record<keyof Adjust, [string, string]> = { bright: ['brighter', 'darker'], whites: ['brighter whites', 'softer whites'], blacks: ['softer blacks', 'deeper blacks'], brilliance: ['more brilliance', 'less brilliance'], clarity: ['more clarity', 'less clarity'], exposure: ['brighter', 'darker'], contrast: ['more contrast', 'less contrast'], saturation: ['stronger colors', 'weaker colors'], temp: ['warmer', 'cooler'], tint: ['more pink', 'greener'], highlights: ['brighter highlights', 'darker highlights'], shadows: ['brighter shadows', 'darker shadows'], fade: ['more faded', 'less faded'], vignette: ['darker edges', 'lighter edges'], sharpen: ['sharper', 'softer'], grain: ['more grain', 'less grain'] };
 
 /** Middle of a place on the canvas for something of a size, both as parts of the canvas. */
 const spot = (pl: Place, w: number, h: number): [number, number] => {
@@ -160,7 +161,7 @@ export const HANDLERS: Handler = {
   // ---------- sound ----------
   volume: (p, o, e, part) => {
     const cs = only(targets(p, o.on, e, part, (c) => audible(p, c)), NOSOUND); let v = 1;
-    for (const c of cs) { c.muted = false; if (o.to !== undefined) { delete c.kf.volume; c.volume = clamp(o.to, 0, 4); } else { const k = o.times ?? 1; if (c.volume < 0.01 && k > 1) c.volume = 0.5; scaleProp(c, 'volume', (x) => clamp(r3(x * k), 0, 4)); } v = c.volume; }
+    for (const c of cs) { c.muted = false; if (o.to !== undefined) { delete c.kf.volume; c.volume = clamp(o.to, 0, 10); } else { const k = o.times ?? 1; if (c.volume < 0.01 && k > 1) c.volume = 0.5; scaleProp(c, 'volume', (x) => clamp(r3(x * k), 0, 10)); } v = c.volume; if (v > 2) c.guard = true; }
     return `Volume ${cs.length > 1 && o.to === undefined ? (o.times! > 1 ? 'up' : 'down') : `is now ${pc(v)}`}${where(p, cs)}`;
   },
   mute: (p, o, e) => {
@@ -182,7 +183,7 @@ export const HANDLERS: Handler = {
     for (const c of ms) { if (!p.tracks.some((t) => t.clips.some((q) => q.caption)) && voices(p, c.id).some((q) => !e.peaks(q.assetId!)?.length)) throw new No('Still listening to the voice. Try again in a moment.'); n += duck(p, c.id, speech(p, c.id, e.peaks), to); }
     if (!n) throw new No('No speech was found over the music.', ['set the music to 30%']); return `The music goes down to ${pc(to)} in ${count(n, 'place')} where someone speaks`;
   },
-  voice: (p, o, e, part) => { const cs = only(targets(p, o.on, e, part, (c) => audible(p, c)), NOSOUND); for (const c of cs) c.voice = o.voice; return o.voice === 'none' ? `Natural voice${where(p, cs)}` : `${o.voice[0].toUpperCase()}${o.voice.slice(1)} voice${where(p, cs)}`; },
+  voice: (p, o, e, part) => { const cs = only(targets(p, o.on, e, part, (c) => audible(p, c)), NOSOUND); for (const c of cs) { c.voice = o.voice; delete c.voiceAmount; delete c.voiceMore; } return o.voice === 'none' ? `Natural voice${where(p, cs)}` : `${voiceOf(o.voice)?.name ?? o.voice} on the sound${where(p, cs)}`; },
   detach: (p, o, e) => { const cs = only(pick(p, o.on, e, 'one', (c) => c.kind === 'video' && audible(p, c) && !c.muted), 'This clip has no sound to take off.'), made = cs.map((c) => ops.detachAudio(p, c.id)).filter((x): x is string => !!x); return { say: 'The sound is a clip of its own now', sel: made.slice(-1) }; },
   // ---------- text, stickers ----------
   text: (p, o, e) => {
@@ -195,9 +196,9 @@ export const HANDLERS: Handler = {
     const cs = only(pick(p, o.on, e, 'one', (c) => !!c.text), 'There is no text yet.', ['add text "Hello"']), did: string[] = [];
     for (const c of cs) {
       const t = c.text!, on = (s: string) => { if (!did.includes(s)) did.push(s); };
-      if (o.text !== undefined) { t.text = o.text; delete c.words; on('new words'); } if (o.style) { const pre = TEXT_PRESETS.find((x) => x.id === o.style)!; Object.assign(t, { ...DEFAULT_TEXT, ...pre.style, text: t.text, size: t.size }); on(low(pre.name)); }
-      if (o.color) { t.color = o.color; t.gradient = ''; delete c.kf['text.color']; on('new colour'); } if (o.big) { scaleProp(c, 'scale', (v) => clamp(r3(v * o.big!), 0.1, 8)); on(o.big > 1 ? 'larger' : 'smaller'); }
-      if (o.font) { t.font = o.font; on(`font ${o.font}`); } if (o.bold) { t.weight = 800; on('bold'); } if (o.italic) { t.italic = true; on('italic'); } if (o.upper) { t.upper = true; on('capitals'); } if (o.box) { t.bgOn = true; t.bg = o.box; on('a box behind'); } if (o.align) { t.align = o.align; on(`lined up ${o.align}`); }
+      if (o.text !== undefined) { t.text = o.text; delete c.words; on('new words'); } if (o.style) { const pre = TEXT_PRESETS.find((x) => x.id === o.style)!; bareLook(t); Object.assign(t, { ...DEFAULT_TEXT, ...pre.style, text: t.text, size: t.size }); on(low(pre.name)); }
+      if (o.color) { t.color = o.color; t.gradient = ''; delete t.fill; delete t.bevel; delete c.kf['text.color']; on('new color'); } if (o.big) { scaleProp(c, 'scale', (v) => clamp(r3(v * o.big!), 0.1, 8)); on(o.big > 1 ? 'larger' : 'smaller'); }
+      if (o.font) { t.font = o.font; on(`font ${o.font}`); } if (o.bold) { t.weight = 800; on('bold'); } if (o.italic) { t.italic = true; on('italic'); } if (o.upper) { t.upper = true; on('capitals'); } if (o.box) { t.bgOn = true; t.bg = o.box; delete t.plate; on('a box behind'); } if (o.align) { t.align = o.align; on(`lined up ${o.align}`); }
     }
     return { say: `Text changed: ${did.join(', ')}`, sel: cs.map((c) => c.id) };
   },
@@ -220,9 +221,9 @@ export const HANDLERS: Handler = {
   adjust: (p, o, e, part) => {
     const cs = only(targets(p, o.on, e, part, (c) => pic(c) || (c.kind === 'fx' && !c.effect)), NOPIC), did: string[] = [], last = new Set<string>();
     for (const c of cs) for (const [k, v] of Object.entries(o.to ?? o.by ?? {}) as [keyof Adjust, number][]) {
-      const [lo, hi] = RANGE[k] ?? [-1, 1], old = c.adjust[k], now = clamp(r3(o.to ? v : old + v), lo, hi); if (now === old && !o.to) last.add(WORD[k][v > 0 ? 0 : 1]);
+      const [lo, hi] = RANGE[k] ?? [-1, 1], old = c.adjust[k] ?? 0, now = clamp(r3(o.to ? v : old + v), lo, hi); if (now === old && !o.to) last.add(WORD[k][v > 0 ? 0 : 1]);
       if (o.slowly) keysOver(c, `adjust.${k}`, old, now); else { if (c.kf[`adjust.${k}`]) delete c.kf[`adjust.${k}`]; c.adjust[k] = now; }
-      const w = o.to ? `${{ exposure: 'brightness', saturation: 'colour strength', temp: 'warmth', sharpen: 'sharpness' }[k as string] ?? k} ${Math.round(now * 100)}` : WORD[k][v > 0 ? 0 : 1]; if (!did.includes(w)) did.push(w);
+      const w = o.to ? `${{ exposure: 'brightness', saturation: 'color strength', temp: 'warmth', sharpen: 'sharpness' }[k as string] ?? k} ${Math.round(now * 100)}` : WORD[k][v > 0 ? 0 : 1]; if (!did.includes(w)) did.push(w);
     }
     if (last.size && !o.slowly && cs.length === 1) throw new No('It is already as far as it goes.'); return `${o.slowly ? 'Slowly ' : ''}${o.slowly ? did.join(' and ') : did.join(' and ').replace(/^./, (x) => x.toUpperCase())}${where(p, cs)}${during(p, part, e)}`;
   },
@@ -236,10 +237,10 @@ export const HANDLERS: Handler = {
   motionBlur: (p, o, e, part) => { const cs = only(targets(p, o.on, e, part, seen), NOPIC); for (const c of cs) if (o.amount > 0.01) c.motion = o.amount; else delete c.motion; return o.amount ? `Motion blur ${pc(o.amount)}${where(p, cs)}. It shows where something moves` : `No motion blur${where(p, cs)}`; },
   cutout: (p, o, e, part) => {
     const cs = only(targets(p, o.on, e, part, pic), NOPIC); for (const c of cs) c.cutout = true; if (o.behind === 'blur') p.bg = { ...p.bg, type: 'blur' }; else if (o.behind) p.bg = { ...p.bg, type: 'color', color: o.behind };
-    return o.behind === 'blur' ? `Blurred what is behind the person${where(p, cs)}` : `Took out the background${where(p, cs)}${o.behind ? ' and put a colour there' : ''}`;
+    return o.behind === 'blur' ? `Blurred what is behind the person${where(p, cs)}` : `Took out the background${where(p, cs)}${o.behind ? ' and put a color there' : ''}`;
   },
   chroma: (p, o, e, part) => { const cs = only(targets(p, o.on, e, part, pic, 'one'), NOPIC); for (const c of cs) c.chroma = { ...c.chroma, on: true, color: o.color === 'blue' ? '#0000ff' : '#00ff00' }; return `Took out the ${o.color === 'blue' ? 'blue' : 'green'} screen${where(p, cs)}`; },
-  canvas: (p, o) => { p.bg = { ...p.bg, type: o.type, ...(o.color ? { color: o.color } : {}) }; if (o.type === 'gradient' && p.bg.color === '#000000') p.bg.color = '#1b2735'; return o.type === 'blur' ? 'The empty space shows a soft copy of the video' : o.type === 'gradient' ? 'A gradient fills the empty space' : 'The empty space has a new colour'; },
+  canvas: (p, o) => { p.bg = { ...p.bg, type: o.type, ...(o.color ? { color: o.color } : {}) }; if (o.type === 'gradient' && p.bg.color === '#000000') p.bg.color = '#1b2735'; return o.type === 'blur' ? 'The empty space shows a soft copy of the video' : o.type === 'gradient' ? 'A gradient fills the empty space' : 'The empty space has a new color'; },
   // ---------- taking things off ----------
   clear: (p, o, e) => {
     const many = (k: Kind) => { const cs = ofKind(p, k); if (!cs.length) pick(p, { who: 'all', kind: k }, e); ops.remove(p, cs.map((c) => c.id)); return cs.length; };
@@ -253,14 +254,14 @@ export const HANDLERS: Handler = {
     for (const c of cs) switch (o.what) {
       case 'effects': hit(!!c.effect && (!o.id || c.effect === o.id), () => { c.effect = ''; }); break; case 'filters': hit(!!c.filter && (!o.id || c.filter === o.id), () => { c.filter = ''; }); break;
       case 'animations': hit(!!(c.animIn || c.animOut || c.animLoop), () => { c.animIn = c.animOut = c.animLoop = ''; }); break; case 'keyframes': hit(Object.keys(c.kf).length > 0, () => { c.kf = {}; }); break;
-      case 'colours': hit(Object.values(c.adjust).some(Boolean) || !!c.grade, () => { c.adjust = { ...ZERO_ADJUST }; delete c.grade; }); break; case 'cutout': hit(c.cutout || c.chroma.on, () => { c.cutout = false; if (needOf(c.effect) !== 'cut' && !LIKES_CUT.has(c.effect)) delete c.matte; c.chroma.on = false; }); break;
+      case 'colours': hit(Object.values(c.adjust).some(Boolean) || !!c.auto || !!c.grade, () => { c.adjust = { ...ZERO_ADJUST }; delete c.auto; delete c.grade; }); break; case 'cutout': hit(c.cutout || c.chroma.on, () => { c.cutout = false; if (needOf(c.effect) !== 'cut' && !LIKES_CUT.has(c.effect)) delete c.matte; c.chroma.on = false; }); break;
       case 'voice': hit(c.voice !== 'none', () => { c.voice = 'none'; }); break; case 'speed': hit(isTimed(c) && (c.speed !== 1 || !!c.curve), () => ops.setSpeed(p, c.id, 1)); break; case 'crop': hit(Object.values(c.crop).some(Boolean), () => { c.crop = { l: 0, t: 0, r: 0, b: 0 }; }); break;
       case 'fades': hit(!!(c.fadeIn || c.fadeOut || c.animIn === 'fade' || c.animOut === 'fade'), () => { c.fadeIn = c.fadeOut = 0; if (c.animIn === 'fade') c.animIn = ''; if (c.animOut === 'fade') c.animOut = ''; }); break; case 'motionblur': hit(!!c.motion, () => { delete c.motion; }); break;
-      case 'look': hit(!!(c.filter || c.effect || c.grade || c.cutout) || Object.values(c.adjust).some(Boolean), () => { c.filter = c.effect = ''; c.adjust = { ...ZERO_ADJUST }; delete c.grade; c.cutout = false; }); break; default:
+      case 'look': hit(!!(c.filter || c.effect || c.grade || c.auto || c.cutout) || Object.values(c.adjust).some(Boolean), () => { c.filter = c.effect = ''; c.adjust = { ...ZERO_ADJUST }; delete c.auto; delete c.grade; c.cutout = false; }); break; default:
     }
     if (o.what === 'effects' && all) { const fx = ofKind(p, 'effect').filter((c) => c.effect && !c.follow && (!o.id || c.effect === o.id)); ops.remove(p, fx.map((c) => c.id)); n += fx.length; }
     if (o.what === 'animations' && !o.on.kind && all) for (const c of [...ofKind(p, 'text'), ...ofKind(p, 'sticker')]) hit(!!(c.animIn || c.animOut || c.animLoop), () => { c.animIn = c.animOut = c.animLoop = ''; });
-    const NAME: Record<string, string> = { effects: 'effect', filters: 'filter', animations: 'animation', keyframes: 'movement', colours: 'colour change', cutout: 'cut-out', voice: 'voice effect', speed: 'speed change', crop: 'crop', fades: 'fade', look: 'look', motionblur: 'motion blur' };
+    const NAME: Record<string, string> = { effects: 'effect', filters: 'filter', animations: 'animation', keyframes: 'movement', colours: 'color change', cutout: 'cut-out', voice: 'voice effect', speed: 'speed change', crop: 'crop', fades: 'fade', look: 'look', motionblur: 'motion blur' };
     if (!n) throw new No(`There is no ${NAME[o.what]} here to take off.`); return `Took off ${count(n, NAME[o.what])}`;
   },
   // ---------- frame and place ----------

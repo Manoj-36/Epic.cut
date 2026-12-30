@@ -1,8 +1,9 @@
 // Plays library sounds when tapped, and turns them into project files once.
 import { useSyncExternalStore } from 'react';
-import type { Asset } from '../../../core/model.ts';
+import { type Asset, findClip } from '../../../core/model.ts';
 import { type SoundInfo, render, wav } from '../../../core/sounds.ts';
-import { addAssets, get, importFiles, player, toast } from '../../store.ts';
+import { addAssets, get, importFiles, player, set, toast } from '../../store.ts';
+import { swapSound } from '../../timeline/actions.ts';
 import { here } from '../../home/where.ts';
 
 interface Now { id: string; state: 'making' | 'playing' | 'adding'; dur: number }
@@ -48,12 +49,19 @@ export const hearFile = (a: Asset) => {
 };
 export const quiet = () => { hush(); el?.pause(); };
 
+/** The clip whose sound is being replaced: the next sound chosen goes there instead of to the playhead. */
+let swap: string | null = null;
+export const swapFor = (id: string | null) => { swap = id; for (const f of subs) f(); };
+export const useSwap = () => useSyncExternalStore((f) => { subs.add(f); return () => { subs.delete(f); }; }, () => swap);
+/** Puts a sound at the playhead, or into the clip that waits for one. */
+export const putSound = (a: Asset, at?: number) => { const id = swap; if (id && findClip(get().project, id)) { swapFor(null); swapSound(id, a); set({ sheet: null }); toast('The sound was replaced'); } else addAssets([a], 'audio', at); };
+
 /** Adds a sound to the timeline. The same sound is only ever stored once in a project. */
 export const placeSound = async (s: SoundInfo) => {
   quiet();
   const name = `${s.name}.wav`, have = get().project.assets.find((a) => a.builtin && a.name === name && player.blobs.has(a.id)), at = player.now();
-  if (have) { addAssets([have], 'audio', at); return; }
+  if (have) { putSound(have, at); return; }
   put({ id: s.id, state: 'adding', dur: s.dur });
-  try { const as = await importFiles([{ blob: wav(await render(s.id)), name, builtin: true }]); if (as.length) addAssets(as, 'audio', at); } catch { toast('That sound could not be made on this device.', { bad: true }); }
+  try { const as = await importFiles([{ blob: wav(await render(s.id)), name, builtin: true }]); if (as.length) putSound(as[0], at); } catch { toast('That sound could not be made on this device.', { bad: true }); }
   if (now?.id === s.id) put(null);
 };

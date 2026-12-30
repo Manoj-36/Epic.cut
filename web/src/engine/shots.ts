@@ -665,6 +665,11 @@ export const gradePixel = (rgb: [number, number, number], k: ReturnType<typeof l
   c = c.map((v) => v + (k.shadows > 0 ? (0.3 + v) * 0.5 : v) * k.shadows * 0.8 * (1 - ss(0, 0.55, l)));
   const ct = k.contrast > 0 ? 1 + k.contrast * 1.3 : 1 + k.contrast * 0.8, pk = (ex * (1 + Math.max(0, k.highlights) * 0.22) - 0.5) * ct + 0.5;
   c = c.map((v) => { const q = (v - 0.5) * ct + 0.5; return pk > 1.01 && q > 0.55 ? 1 - 0.45 * Math.pow(Math.max(0, 1 - (q - 0.55) / (pk - 0.55)), (pk - 0.55) / 0.45) : q; });
+  if (k.bright || k.whites || k.blacks || k.brilliance) {
+    const g = 2 ** (k.bright * 1.3); c = c.map((v) => { const x = clamp(v, 0, 1); return (g * x) / (1 + (g - 1) * x); }); l = Y(c);
+    const t = l + k.brilliance * 0.9 * l * (1 - l) ** 2 + k.whites * 0.2 * ss(0.6, 1, l); c = c.map((v) => (v * t) / Math.max(l, 1e-4));
+    const dull = 1 - ss(0, 0.5, Math.max(...c) - Math.min(...c)); c = c.map((v) => t + (v - t) * (1 + k.brilliance * 0.3 * dull) + k.blacks * 0.14 * (1 - ss(0, 0.35, l)));
+  }
   l = Y(c);
   const sat = Math.max(0, 1 + k.saturation * (1 - k.mono) - k.mono);
   c = c.map((v, i) => clamp((l + (v - l) * sat + k.sh[i] * (1 - ss(0, 0.85, l)) * 1.2 + k.hi[i] * ss(0.12, 0.95, l) * 1.2) * (1 - k.fade * 0.28) + k.fade * 0.11, 0, 1));

@@ -3,7 +3,7 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { type Clip, type Space, assetOf, clipEnd, DEFAULT_TEXT } from '../../core/model.ts';
 import { clipFromAsset } from '../../core/ops.ts';
-import type { SceneFile } from '../../core/space.ts';
+import { type SceneFile, slipped } from '../../core/space.ts';
 import { isSurface, onSame, setSize, sizeOf, surfaceOf } from '../../core/surface.ts';
 import { Icon } from '../icons.tsx';
 import { WorkFace } from '../work.tsx';
@@ -94,7 +94,7 @@ const Surface = ({ c, f, foot }: { c: Clip; f: SceneFile; foot: Clip }) => {
   const p = useStore((s) => s.project), [w, h] = sizeOf(p, c), on = onSame(p, c).length - 1, size = (W: number, H: number, k: string) => editClip(c.id, (q) => setSize(p, q, W, H), k);
   return <Parts key={c.id} c={c} f={f} foot={foot} name="Surface" own={<>
     <Adding on />
-    <div className="px-colors sp-colors" role="group" aria-label="Colour of the surface">{COLORS.map((k) => <button type="button" key={k} className={`px-dot${k === c.solid ? ' on' : ''}`} style={{ background: k }} aria-label={`Colour ${k}`} aria-pressed={k === c.solid} onClick={() => { editClip(c.id, (q) => { q.solid = k; }); settle(); }} />)}<Swatch label="" value={c.solid!} onChange={(v) => editClip(c.id, (q) => { q.solid = v; }, 'space-colour')} /></div>
+    <div className="px-colors sp-colors" role="group" aria-label="Color of the surface">{COLORS.map((k) => <button type="button" key={k} className={`px-dot${k === c.solid ? ' on' : ''}`} style={{ background: k }} aria-label={`Color ${k}`} aria-pressed={k === c.solid} onClick={() => { editClip(c.id, (q) => { q.solid = k; }); settle(); }} />)}<Swatch label="" value={c.solid!} onChange={(v) => editClip(c.id, (q) => { q.solid = v; }, 'space-colour')} /></div>
     <Toggle label="Show the surface" hint={on ? 'Off, only what lies on it is seen.' : undefined} value={!c.off} onChange={(v) => { settle(); editClip(c.id, (q) => { if (v) delete q.off; else q.off = true; }); settle(); }} />
     <Slider label="See-through" value={1 - c.opacity} min={0} max={1} reset={0.1} onChange={(v) => editClip(c.id, (q) => { q.opacity = 1 - v; }, 'space-op')} />
     <Slider label="Round corners" value={c.mask.round ?? 0} min={0} max={1} reset={0.12} onChange={(v) => editClip(c.id, (q) => { q.mask = { ...q.mask, round: v }; }, 'space-round')} />
@@ -123,7 +123,7 @@ const Tools = () => {
   const pick = all.length > 1 && !job && <div className="sp-clips" role="group" aria-label="Clip">{all.map((q, i) => <button type="button" key={q.id} className={foot?.id === q.id ? 'on' : ''} aria-pressed={foot?.id === q.id} onClick={() => { say({ foot: hand === q.id ? null : q.id, wrong: '' }); if (player.time < q.start || player.time >= clipEnd(q)) player.seek(q.start + 1e-3); }}>{ready(q) && <Icon n="check" s={15} />}Clip {i + 1}</button>)}</div>;
   if (job) return <div className="sp-work"><WorkFace say="Scanning your video" at={job.at} note={`${job.left !== null ? `${sec(job.left)}. ` : ''}Only once for this clip.`} /><Btn onClick={stopWork}>Cancel</Btn></div>;
   if (!foot) return <>{pick}<p className="sp-hint">There is no video at this moment. Choose a clip, or move to one.</p></>;
-  if (!f || !ready(foot)) return <>{pick}<div className="sp-work"><h3>{f ? 'This clip shows more than before' : 'Text that stays in the scene'}</h3><p>{wrong || (f ? 'The new part has to be scanned too.' : 'The scan finds points on the things in your video. You mark some, and your text lies there while the camera moves.')}</p><button type="button" className="sp-make" onClick={() => void workOut(foot)}><Icon n="points" />{wrong ? 'Try again' : 'Scan the video'}</button></div></>;
+  if (!f || !ready(foot)) return <>{pick}<div className="sp-work"><h3>{f ? (slipped(f) ? 'Scan this clip once more' : 'This clip shows more than before') : 'Text that stays in the scene'}</h3><p>{wrong || (f ? (slipped(f) ? 'The scan got better: your text then stays for the whole clip and does not shake. What you made stays.' : 'The new part has to be scanned too.') : 'The scan finds points on the things in your video. You mark some, and your text lies there while the camera moves.')}</p><button type="button" className="sp-make" onClick={() => void workOut(foot)}><Icon n="points" />{wrong ? 'Try again' : 'Scan the video'}</button></div></>;
   const lost = l && !holdsAt(f, l), kind = l ? f.shots[l.shot]?.kind : 'moves';
   return <><span ref={top} hidden />
     {pick}

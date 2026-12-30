@@ -61,6 +61,9 @@ export const takeSample = async () => {
 };
 const frameOf = (p: Project, c: Clip) => { const a = assetOf(p, c); return a ? player.remote.call<ImageBitmap | null>('frame', [a.id, c.kind === 'video' ? c.in + c.span * 0.35 : 0, 360]).catch(() => null) : null; };
 
+/** A small picture of one clip, for tiles that show a move of it. */
+export const pictureOf = (c: Clip) => frameOf(get().project, c);
+
 /** Moments that show an effect at work, for those that come and go. */
 const MOMENT: Record<string, number> = { lightning: 1.93, strobe: 0.09, slip: 0.06, quake: 0.03, beatflash: 0.05, pulsezoom: 0.03, vertigo: 1, swirl: 1.4, tear: 0.4, snow: 3, rain: 3, confetti: 3 };
 const LOOP = 1.6;

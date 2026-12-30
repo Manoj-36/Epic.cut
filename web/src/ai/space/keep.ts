@@ -1,5 +1,5 @@
 // From what the sums give to what is kept with a project, and back. No pictures, no browser.
-import { type SceneFile, type Shot, type V3, sceneOf } from '../../core/space.ts';
+import { type SceneFile, type Shot, type V3, digits, sceneOf } from '../../core/space.ts';
 import type { Solved } from './solve.ts';
 import { under } from './surface.ts';
 import type { Trails } from './trails.ts';
@@ -27,7 +27,7 @@ const best = (s: Solved, part: Trails, limit: number): { points: number[]; span:
     for (const o of here) if (took.has(o)) full.set(cell(o), (full.get(cell(o)) ?? 0) + 1); for (const o of here) { const c = cell(o); if (took.has(o) || (full.get(c) ?? 0) >= round || took.size >= limit) continue; took.add(o); full.set(c, (full.get(c) ?? 0) + 1); }
   }
   for (const o of all) { if (took.size >= limit) break; took.add(o); }
-  const l = [...took].sort((a, b) => a.from - b.from); return { points: l.flatMap(({ q }) => [...q.p.slice(0, 3).map((v) => round(v, 5)), round(q.p[3] ?? 1, 6), Math.min(999, q.n), round(q.err, 2)]), span: l.flatMap((o) => [o.from, o.to]) };
+  const l = [...took].sort((a, b) => a.from - b.from), fine = digits(s.poses); return { points: l.flatMap(({ q }) => [...q.p.slice(0, 3).map((v) => round(v, fine)), round(q.p[3] ?? 1, 6), Math.min(999, q.n), round(q.err, 2)]), span: l.flatMap((o) => [o.from, o.to]) };
 };
 export const shotOf = (s: Solved, t: number[], w: number, h: number, part: Trails): Shot => ({ ...sceneOf(s, t, w, h), sure: s.sure.map((v) => round(v, 2)), ...best(s, part, most(t[t.length - 1] - t[0])), up: upOf(s).map((v) => round(v, 5)) as V3 });
 
@@ -47,5 +47,5 @@ export const SHORT = 12; // pictures; a shorter stretch is left alone
 export const fileOf = (T: Trails, t: number[], w: number, h: number, from: number, to: number, each: (part: Trails, done: number, share: number) => Solved): SceneFile => {
   const edges = [0, ...T.cuts, T.n], shots: Shot[] = [];
   for (let k = 0; k + 1 < edges.length; k++) { const a = edges[k], b = edges[k + 1]; if (b - a < SHORT) { shots.push({ kind: 'still', lens: 0.8, w, h, t: t.slice(a, b), cam: t.slice(a, b).flatMap(() => [0, 0, 0, 1, 0, 0, 0]), whole: [], left: 0, sure: new Array(b - a).fill(0), points: [], up: [0, -1, 0] }); continue; } const part = partOf(T, a, b); shots.push(shotOf(each(part, a / T.n, (b - a) / T.n), t.slice(a, b), w, h, part)); }
-  return { v: 1, w, h, from, to, shots };
+  return { v: 1, by: 2, w, h, from, to, shots };
 };

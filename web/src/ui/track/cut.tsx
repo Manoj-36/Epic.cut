@@ -94,7 +94,7 @@ const Edges = ({ c }: { c: Clip }) => {
     <Section title="Edges" right={c.cutEdge && <Btn small kind="ghost" onClick={() => once((q) => { delete q.cutEdge; })}>Reset</Btn>}>
       <Slider label="Soft" value={e.soft} min={0} max={1} reset={CUT_EDGE.soft} onChange={to('soft')} />
       <Slider label="Tighter or wider" value={e.grow} min={-1} max={1} reset={0} onChange={to('grow')} />
-      <Slider label="Clean colour edges" value={e.clean} min={0} max={1} reset={CUT_EDGE.clean} onChange={to('clean')} />
+      <Slider label="Clean color edges" value={e.clean} min={0} max={1} reset={CUT_EDGE.clean} onChange={to('clean')} />
     </Section>
   );
 };

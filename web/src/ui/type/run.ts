@@ -179,7 +179,7 @@ const takeOut = async (o: Extract<Op, { do: 'cutout' }>, part: Step['part']): Pr
   return change((p) => {
     const say = doOp(p, o, env(), part), r: Done = typeof say === 'string' ? { say } : say; let rough = 0;
     for (const c of p.tracks.flatMap((t) => t.clips)) if (c.cutout && !c.matte && c.assetId && todo.some((q) => key(q) === key(c))) { const m = got.get(key(c)); if (m) { c.matte = m.id; c.cutMarks = m.marks; } else rough++; }
-    return { ...r, say: `${r.say}${rough ? '. It was done with the quick finder for people. For cleaner edges choose with points under Cut out' : got.size ? '. Under Cut out you can correct it with points' : ''}` };
+    return { ...r, say: `${r.say}${rough ? '. It was done with the quick finder for people. For cleaner edges choose with points under Remove BG' : got.size ? '. Under Remove BG you can correct it with points' : ''}` };
   });
 };
 const TABS = new Set(['adjust', 'cutout', 'crop', 'mask']);
@@ -203,7 +203,7 @@ const step = async (x: Step): Promise<Done> => {
     case 'effect': if (needOf(o.id)) return dress(o); break;
     case 'markBeats': await ears(ofKind(p, 'music'), true); break;
     case 'duck': case 'reduceNoise': await ears(p.tracks.flatMap((t) => t.clips).filter((c) => audible(p, c) && !isMusic(p, c))); break;
-    case 'fixColour': { const cs = pick(p, o.on, env(), 'all', (c) => c.kind === 'video' || c.kind === 'image'); busy('Looking at the colours'); const n = await autoColour(cs.map((c) => c.id)); if (!n) throw new No('Add a video first.', ['open media']); return { say: `Balanced light and colour${where(get().project, cs.map((c) => live(get().project, c.id)))}` }; }
+    case 'fixColour': { const cs = pick(p, o.on, env(), 'all', (c) => c.kind === 'video' || c.kind === 'image'); busy('Looking at the colors'); const n = await autoColour(cs.map((c) => c.id)); if (!n) throw new No('Add a video first.', ['open media']); return { say: `Balanced light and color${where(get().project, cs.map((c) => live(get().project, c.id)))}` }; }
     case 'captionStyle': if (o.style) { if (!CAP_STYLES.some((q) => q.id === o.style)) break; return change((q) => { doOp(q, { do: 'captionStyle' }, env()); styleCaps(q, o.style!); return doOp(q, { ...o, style: undefined }, env()); }); } break;
     case 'template': { busy('Making the template'); const [{ saveEdit }, { saveTemplate }] = await Promise.all([import('../panels/Templates.tsx'), import('../panels/fx/saved.ts')]); if (!mainTrack(p).clips.length) throw new No('Add some clips first.', ['open media']); const r = saveTemplate(await saveEdit()); return { say: r.kept ? `“${r.t.name}” is saved in Templates, under Mine` : 'This browser will not keep the template after the page closes. Save it as a file in Templates' }; }
     case 'export': if (!p.tracks.some((t) => t.clips.length)) throw new No('There is nothing to export yet.', ['open media']); if (o.height) keepExport({ height: o.height }); nextExport.what = o.what ?? 'video'; set({ exportOpen: true, sheet: null }); return { say: '' };

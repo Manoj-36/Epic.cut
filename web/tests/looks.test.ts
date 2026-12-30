@@ -21,7 +21,7 @@ const shift = (a: RGB, b: RGB) => { const [L, x, y] = toLab(...a), [M, u, v] = t
 export const skinOf = (f: Filter) => { const all = SKIN.flatMap((s) => LIGHT.map((k) => { const c = s.map((v) => Math.min(0.97, v * k)) as RGB; return shift(c, through(f, c)); })), seen = all.filter((x) => x.off > 0.006), h = [0, ...seen.map((x) => x.hue)], s = [1, ...seen.map((x) => x.strength)]; return { hue: [Math.min(...h), Math.max(...h)], strength: [Math.min(...s), Math.max(...s)], light: [Math.min(...all.map((x) => x.light)), Math.max(...all.map((x) => x.light))] }; };
 
 const env = ((globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {});
-const KIND = ['Portrait', 'Soft', 'Food', 'Travel'];
+const KIND = ['Portrait', 'Food', 'Scenery']; // Soft went into Portrait, Travel is Scenery now
 describe('filters', () => {
   it('keeps skin natural from light to deep brown, in shade and sun', () => {
     const rows: string[] = [], bad: string[] = [];
@@ -68,7 +68,7 @@ describe('colour tables from files', () => {
   });
   it('refuses what is not a table, in words', () => {
     const rows = file(17).split('\n');
-    for (const bad of ['', 'hello', 'LUT_3D_SIZE 17', rows.slice(0, 900).join('\n'), file(17).replace('LUT_3D_SIZE 17', 'LUT_3D_SIZE 1'), file(17).replace('LUT_3D_SIZE 17', 'LUT_3D_SIZE many'), 'LUT_3D_SIZE 100000\n0 0 0', 'LUT_1D_SIZE 3\n0 0 0\n1 1 1', '\u0000\u0001PNG\u0000'.repeat(50)]) expect(() => readCube(bad), bad.slice(0, 40)).toThrow(/colour table/);
+    for (const bad of ['', 'hello', 'LUT_3D_SIZE 17', rows.slice(0, 900).join('\n'), file(17).replace('LUT_3D_SIZE 17', 'LUT_3D_SIZE 1'), file(17).replace('LUT_3D_SIZE 17', 'LUT_3D_SIZE many'), 'LUT_3D_SIZE 100000\n0 0 0', 'LUT_1D_SIZE 3\n0 0 0\n1 1 1', '\u0000\u0001PNG\u0000'.repeat(50)]) expect(() => readCube(bad), bad.slice(0, 40)).toThrow(/color table/);
   });
 });
 
@@ -93,13 +93,15 @@ describe('colour wheels', () => {
 /** Every effect and filter up to now. Add new ones at the end, never take one out. */
 const IDS = 'blur glow dream tiltshift focusring bokeh zoomblur spinblur streak fisheye fringe double loupe crisp smoothskin halation anamorphic glints split glitch pixel datamosh tear static bits drip crt code hologram letters splitshake tape oldfilm super8 grain halftone news riso pocket poster scan filmburn bars digicam viewfinder printframe torn blackout riser shake handheld quake pulsezoom beatflash strobe vertigo wave jelly swirl echo slip negflash flicker eyelids focuslines mirror quadmirror water tiles wall tri duo kaleido nested shards leak rainbow rays flare lights sparkle dust beams aurora fireflies embers spotlight disco snow rain drops fog lightning petals bubbles confetti hearts undersea neon comic sketch engrave oil glasspanes ribbed frost leds relief duotone thermal infra night solar invert onecolour daybreak clean monsoon meadow freshair kindlight lampglow studioday duskface bronze skin linen cotton powder paleshore lullaby tadka fresh bakery mango ghatroad harbour laterite clearsky backwater nightdrive ultraviolet neonrain streetlamp hush afterglow marigold rosewater haldi silk diya mandap golden ember tealfire silver forest dune slate duskblue thriller coppersea overcast oldgold chai sandal terracotta film90 polaroid cassette sepia postcard attic expired reelone lantern matinee contact ink mist noir charcoal platinum bluenote highsun softlead lagoon ice candy volt citrus bleach firecracker facets pull scandrag rainbowecho trimirror droste planet corridor photocopy hatch watercolour blueprint contour ridges knit bricks glassblocks chrome eyeglow eyetrails eyestars eyefire bigeyes eyedive eyeband facelock facelight facefocus aura chalkline livewire colourechoes dotbody greyworld nightfigure bodyscan paperfigure smoulder handlight handsparks sidebyside mirrortwin copyring vanishing crowd copyfan strobecopies leftbehind' +
   ' openshutter dragshutter macrodash sidemelt upsmear tintneg filmneg boldink colourband backlit whitebloom' +
-  ' punch timetrail spectre camerapops lightburst mirrorball neonscan foilsweep prismsplit burnthrough inkframes goldenhaze tealnight peachfilm jadestock silverbath sorbet rustsea roseneon blackvelvet';
+  ' punch timetrail spectre camerapops lightburst mirrorball neonscan foilsweep prismsplit burnthrough inkframes goldenhaze tealnight peachfilm jadestock silverbath sorbet rustsea roseneon blackvelvet' +
+  ' warm cool vibrant pop picnic latte berry landscape tropical sunsetglow summer autumn sakura citylights moonlight neonnight lowlight western coldfuture sage coolblue greenorange chromefilm vintage mono goldennoir matcha coffee daydream pinkfuzz pastel lavender wine lofi overexposed cyberpunk vaporwave spooky' +
+  ' fadein fadeout blurin blurout flashin flashout irisin irisout openup closedown zoomout zoomaway tvon tvoff bladesopen slowzoom pullback swing heartbeat soulout blurshake dizzy ripple waterring diamondzoom blink colourflash lightsweep bloompulse corona vignette discolights softleak edgeglow electric xray camfocus dvcam datestamp filmframe blurframe paper huewave comicburst edgefire heartbokeh butterflies meteors leaves bodyblur bodydream bodycomic bodyglitch bodytrippy bodyspot';
 describe('effects', () => {
   it('offers a setting exactly where the shader uses it', () => {
     const uses = (b: string, n: string) => new RegExp(`\\b${n}\\b`).test(b);
     for (const e of EFFECTS) {
       const b = FX[e.id], s = effectSets(e.id); expect(b, e.id).toBeTruthy();
-      expect(s.speed, `${e.id}: speed`).toBe(uses(b, 't') || uses(b, 'u_sp') || uses(b, 'u_cell')); expect(!!s.size, `${e.id}: size`).toBe(uses(b, 'u_sz') || s.size === 'Width'); expect(s.tones || s.one, `${e.id}: colours`).toBe(uses(b, 'u_two') || uses(b, 'u_c1')); if (OWN_TONES[e.id]) expect(uses(b, 'u_c2'), e.id).toBe(s.tones); else if (needOf(e.id)) expect(uses(b, 'u_c1'), e.id).toBe(false);
+      expect(s.speed, `${e.id}: speed`).toBe(uses(b, 't') || uses(b, 'u_left') || uses(b, 'u_sp') || uses(b, 'u_cell')); expect(!!s.size, `${e.id}: size`).toBe(uses(b, 'u_sz') || s.size === 'Width'); expect(s.tones || s.one, `${e.id}: colours`).toBe(uses(b, 'u_two') || uses(b, 'u_c1')); if (OWN_TONES[e.id]) expect(uses(b, 'u_c2'), e.id).toBe(s.tones); else if (needOf(e.id)) expect(uses(b, 'u_c1'), e.id).toBe(false);
       expect(!!e.blur, `${e.id}: blurred copy`).toBe(uses(b, 'B') || uses(b, 'Q'));
     }
     expect(Object.keys(FX).sort()).toEqual([...EFFECTS.map((e) => e.id), ...WAITING].sort());

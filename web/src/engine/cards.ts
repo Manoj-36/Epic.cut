@@ -1,4 +1,4 @@
-// Plain coloured cards. A shot that is one colour all over, with no more than a light texture and some writing on it, needs no
+// Plain colored cards. A shot that is one colour all over, with no more than a light texture and some writing on it, needs no
 // footage: it comes back as that colour, so the words have the ground they were set on.
 import type { FoundText } from '../ai/text/types.ts';
 import type { StudyShot } from '../core/template.ts';
