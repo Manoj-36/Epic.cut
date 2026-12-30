@@ -1,0 +1,287 @@
+[
+ {
+  "id": "24-more/filterRow",
+  "device": "android-4-normal-n",
+  "checks": [
+   {
+    "name": "the filter lies in a row of its own, as long as the clip",
+    "ok": true,
+    "detail": [
+     [
+      "video",
+      "",
+      0,
+      3
+     ],
+     [
+      "fx",
+      "noir",
+      0,
+      3
+     ]
+    ]
+   },
+   {
+    "name": "the picture stays the same",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "and back on the clip",
+    "ok": true,
+    "detail": [
+     [
+      "video",
+      "noir",
+      0,
+      3
+     ]
+    ]
+   },
+   {
+    "name": "still the same picture",
+    "ok": true,
+    "detail": 0
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 35.136
+ },
+ {
+  "id": "24-more/mainOnly",
+  "device": "android-4-normal-n",
+  "checks": [
+   {
+    "name": "the filter lies in a row of its own, on the main video",
+    "ok": true,
+    "detail": [
+     [
+      "noir",
+      true
+     ]
+    ]
+   },
+   {
+    "name": "the main video changes",
+    "ok": true,
+    "detail": 28.477948717948717
+   },
+   {
+    "name": "the overlay stays as it was",
+    "ok": true,
+    "detail": 0.0673076923076923
+   },
+   {
+    "name": "over everything the overlay changes too",
+    "ok": true,
+    "detail": [
+     [
+      [
+       "noir",
+       false
+      ]
+     ],
+     53.31303418803419
+    ]
+   },
+   {
+    "name": "and back",
+    "ok": true,
+    "detail": 0.0673076923076923
+   },
+   {
+    "name": "every word has its room",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 31.92
+ },
+ {
+  "id": "24-more/writePage",
+  "device": "android-4-normal-n",
+  "checks": [
+   {
+    "name": "opens with the words",
+    "ok": true,
+    "detail": "Hello"
+   },
+   {
+    "name": "the whole screen",
+    "ok": true,
+    "detail": [
+     1.000462356122952,
+     1.0000587021231504
+    ]
+   },
+   {
+    "name": "Undo",
+    "ok": true,
+    "detail": "Hello world"
+   },
+   {
+    "name": "Redo",
+    "ok": true,
+    "detail": "Hello world\nsecond line"
+   },
+   {
+    "name": "the clip has them",
+    "ok": true,
+    "detail": "Hello world\nsecond line"
+   },
+   {
+    "name": "one caption a line, one after the other",
+    "ok": true,
+    "detail": [
+     [
+      0,
+      2.2,
+      "This is my first caption"
+     ],
+     [
+      2.2,
+      1.8600000000000003,
+      "Every line becomes one"
+     ],
+     [
+      4.0600000000000005,
+      1.8600000000000003,
+      "They follow one another"
+     ]
+    ]
+   },
+   {
+    "name": "no complaints",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 25.314
+ },
+ {
+  "id": "24-more/leadButtons",
+  "device": "android-4-normal-n",
+  "checks": [
+   {
+    "name": "left of the first clip",
+    "ok": true,
+    "detail": [
+     106,
+     198,
+     206
+    ]
+   },
+   {
+    "name": "Mute silences the clips",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Unmute",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Cover opens",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "gone once it has moved away",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 10.192
+ },
+ {
+  "id": "24-more/cameraTracking",
+  "device": "android-4-normal-n",
+  "checks": [
+   {
+    "name": "asks what stays in the middle",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the picture moves with it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no complaints",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 55.577
+ },
+ {
+  "id": "50-time/slowmo",
+  "device": "android-4-normal-n",
+  "checks": [
+   {
+    "name": "a film with half the pictures",
+    "ok": true,
+    "detail": 15
+   },
+   {
+    "name": "Faster is nearer than off",
+    "ok": true,
+    "detail": {
+     "off": 37.808907508258805,
+     "blend": 40.5174466600525,
+     "flow": 44.02614898074192
+    }
+   },
+   {
+    "name": "Better quality is nearer still",
+    "ok": true,
+    "detail": {
+     "off": 37.808907508258805,
+     "blend": 40.5174466600525,
+     "flow": 44.02614898074192
+    }
+   },
+   {
+    "name": "the choice is kept",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and it plays",
+    "ok": true,
+    "detail": 0.6341000000000058
+   },
+   {
+    "name": "no complaints",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "nearness to the real pictures, dB": {
+    "off": 37.8,
+    "blend": 40.5,
+    "flow": 44
+   }
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 27.621
+ }
+]
