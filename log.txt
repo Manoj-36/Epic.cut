@@ -1,0 +1,148 @@
+pass 50-time/speeds (iphone, 6.3s)
+     device: {"tier":"low","draw":34.3,"decode":152}
+pass 50-time/curves (iphone, 12.1s)
+     device: {"tier":"low","draw":33.9,"decode":64}
+pass 50-time/reverse (iphone, 6.3s)
+     device: {"tier":"low","draw":33.5,"decode":246}
+pass 50-time/firstReversedFrame (iphone, 4.2s)
+     device: {"tier":"mid","draw":0,"decode":147}
+pass 50-time/splitReversed (iphone, 4.4s)
+     device: {"tier":"low","draw":34.5,"decode":245}
+pass 50-time/freeze (iphone, 3.5s)
+     device: {"tier":"low","draw":34.2,"decode":83}
+pass 50-time/tinyClips (iphone, 3.6s)
+     device: {"tier":"low","draw":33.9,"decode":122}
+pass 50-time/sameFileThreeTimes (iphone, 2.9s)
+     device: {"tier":"mid","draw":0,"decode":88}
+pass 50-time/sequential (iphone, 4.3s)
+     device: {"tier":"low","draw":34.4,"decode":136}
+pass 50-time/oddRates (iphone, 5.1s)
+     {"fps1.mp4":213,"fps120.mp4":244,"vfr.mp4":190,"offset.mp4":145,"longgop.mp4":1110}
+     device: {"tier":"low","draw":34.1,"decode":153}
+pass 50-time/keyframes (iphone, 3.7s)
+     device: {"tier":"low","draw":34.2,"decode":0}
+pass 60-sound/levelsAndFades (iphone, 4.8s)
+     device: {"tier":"low","draw":34,"decode":0}
+pass 60-sound/pitchAndSpeed (iphone, 18.3s)
+     device: {"tier":"low","draw":33.9,"decode":230}
+pass 60-sound/voices (iphone, 9.2s)
+     {"plainRms":0.29088683442419827}
+     device: {"tier":"low","draw":33.7,"decode":0}
+pass 60-sound/cutsDoNotClick (iphone, 4.9s)
+     {"dipAtSplit":0.99}
+     device: {"tier":"low","draw":34,"decode":0}
+pass 60-sound/surroundSpeech (iphone, 4.9s)
+     device: {"tier":"low","draw":34.3,"decode":0}
+pass 60-sound/sameFileManyTracks (iphone, 5.9s)
+     {"loudness4":3.99,"loudness8":8,"loudness10":10}
+     device: {"tier":"low","draw":34.3,"decode":0}
+pass 60-sound/beatsAndWaveform (iphone, 4.6s)
+     device: {"tier":"low","draw":33.3,"decode":0}
+pass 60-sound/waveformOfVideo (iphone, 5.4s)
+     device: {"tier":"low","draw":33.7,"decode":0}
+pass 60-sound/silence (iphone, 3.6s)
+     device: {"tier":"low","draw":33.8,"decode":0}
+pass 60-sound/soundWithoutWorkerDecoder (iphone, 3.2s)
+     {"bytesDecodedWhole":"whole file"}
+     device: {"tier":"low","draw":33.4,"decode":0}
+pass 61-soundtools/everythingInTheBar (iphone, 4.8s)
+     device: {"tier":"low","draw":33.4,"decode":0}
+pass 61-soundtools/tapHearSet (iphone, 10.7s)
+     device: {"tier":"low","draw":33.9,"decode":0}
+pass 61-soundtools/noiseOut (iphone, 5.7s)
+     device: {"tier":"low","draw":33.8,"decode":0}
+pass 61-soundtools/loudnessAndVolume (iphone, 6.7s)
+     device: {"tier":"low","draw":33.8,"decode":0}
+pass 61-soundtools/soundEffects (iphone, 8.4s)
+     device: {"tier":"low","draw":33.6,"decode":0}
+pass 61-soundtools/exportIsPreview (iphone, 6.5s)
+     device: {"tier":"low","draw":34.1,"decode":0}
+pass 70-play/oneClipHd (iphone, 8.1s)
+     {"1080p":{"startMs":75,"fps":30.1,"medianGap":33,"p95Gap":36,"worstGap":55,"over50ms":1,"undecoded":1,"scale":1,"soundGaps":0,"soundLate":0,"longTasks":0,"longestTask":0,"load":0}}
+     device: {"tier":"low","draw":34.4,"decode":0}
+pass 70-play/typicalEdit (iphone, 8.9s)
+     {"typical":{"startMs":121,"fps":28.9,"medianGap":33,"p95Gap":40,"worstGap":97,"over50ms":3,"undecoded":10,"scale":0.65,"soundGaps":0,"soundLate":0,"longTasks":0,"longestTask":0,"load":0}}
+     device: {"tier":"low","draw":34,"decode":0}
+pass 70-play/tenOverlays (iphone, 7.1s)
+     {"tenOverlays":{"startMs":121,"fps":21.8,"medianGap":46,"p95Gap":61,"worstGap":166,"over50ms":10,"undecoded":191,"scale":0.4,"soundGaps":0,"soundLate":0,"longTasks":0,"longestTask":0,"load":0},"decodersAtOnce":12,"picturesHeld":57}
+     device: {"tier":"low","draw":34.3,"decode":13}
+pass 70-play/sixtyClips (iphone, 9.5s)
+     {"sixtyCuts":{"startMs":109,"fps":29.8,"medianGap":33,"p95Gap":50,"worstGap":56,"over50ms":9,"undecoded":0,"scale":1,"soundGaps":0,"soundLate":0,"longTasks":0,"longestTask":0,"load":0},"decodersAtOnce":3}
+     device: {"tier":"low","draw":33.9,"decode":298}
+pass 70-play/uhd (iphone, 6.8s)
+     {"4K":{"startMs":130,"fps":12.2,"medianGap":71,"p95Gap":137,"worstGap":299,"over50ms":28,"undecoded":59,"scale":0.4,"soundGaps":0,"soundLate":0,"longTasks":0,"longestTask":0,"load":0},"picturesHeld":6,"MBinPictures":71}
+     device: {"tier":"low","draw":67,"decode":0}
+pass 70-play/fps120 (iphone, 6.3s)
+     {"120fps":{"startMs":110,"fps":30.1,"medianGap":33,"p95Gap":35,"worstGap":44,"over50ms":0,"undecoded":2,"scale":1,"soundGaps":0,"soundLate":0,"longTasks":0,"longestTask":0,"load":0}}
+     device: {"tier":"low","draw":33.9,"decode":0}
+pass 70-play/reversedAndFast (iphone, 7.9s)
+     {"reverse then 3x":{"startMs":110,"fps":25.6,"medianGap":34,"p95Gap":67,"worstGap":153,"over50ms":15,"undecoded":30,"scale":0.55,"soundGaps":0,"soundLate":0,"longTasks":0,"longestTask":0,"load":0}}
+     device: {"tier":"low","draw":33.8,"decode":161}
+pass 70-play/cutoutPlaying (iphone, 7.9s)
+     {"cutout":{"startMs":100,"fps":13.8,"medianGap":71,"p95Gap":94,"worstGap":143,"over50ms":44,"undecoded":89,"scale":0.4,"soundGaps":0,"soundLate":0,"longTasks":0,"longestTask":0,"load":0}}
+     device: {"tier":"low","draw":69.6,"decode":0}
+pass 70-play/editWhilePlaying (iphone, 6.2s)
+     {"editing":{"startMs":115,"fps":30.4,"medianGap":33,"p95Gap":37,"worstGap":67,"over50ms":2,"undecoded":0,"scale":1,"soundGaps":0,"soundLate":0,"longTasks":1,"longestTask":51,"load":0}}
+     device: {"tier":"low","draw":34,"decode":0}
+pass 70-play/seekWhilePlaying (iphone, 4.7s)
+     {"msToCarryOn":[127,99,99,99,100,99]}
+     device: {"tier":"low","draw":34,"decode":153}
+pass 70-play/playPauseHammer (iphone, 4.4s)
+     device: {"tier":"low","draw":34.3,"decode":0}
+    ✗ hd.mp4: settles within half a second: {"ms":2311,"settleMs":530,"picturesPerSecond":12.1,"worstWait":181}
+    ✗ longgop.mp4: settles within half a second: {"ms":2045,"settleMs":537,"picturesPerSecond":9.3,"worstWait":661}
+FAIL 70-play/scrub (iphone, 19.6s)
+     {"hd.mp4":{"jumpMedian":445,"jumpWorst":588,"ms":2311,"settleMs":530,"picturesPerSecond":12.1,"worstWait":181},"longgop.mp4":{"jumpMedian":891,"jumpWorst":1715,"ms":2045,"settleMs":537,"picturesPerSecond":9.3,"worstWait":661}}
+     device: {"tier":"low","draw":34.6,"decode":112}
+     console: No available adapters.
+pass 80-export/mp4 (iphone, 5.2s)
+     {"speed":{"seconds":0.9,"framesPerSecond":158,"codec":"avc","audio":"aac","kB":528}}
+     device: {"tier":"low","draw":75.5,"decode":0}
+pass 80-export/toDisk (iphone, 4.3s)
+     {"usedDisk":true}
+     device: {"tier":"low","draw":34.4,"decode":0}
+pass 80-export/webm (iphone, 4.4s)
+     {"webm: sound minus picture, s":[-0.001,-0.001,0]}
+     device: {"tier":"low","draw":33.8,"decode":0}
+pass 80-export/wav (iphone, 3.7s)
+     device: {"tier":"low","draw":33.7,"decode":0}
+pass 80-export/syncA (iphone, 6.8s)
+     {"plain: sound minus picture, s":[-0.001,-0.001,0,-0.001,0.001,-0.001,-0.001],"trimmed: sound minus picture, s":[-0.017,-0.017,-0.017,-0.017,-0.017]}
+     device: {"tier":"low","draw":34,"decode":0}
+pass 80-export/syncB (iphone, 6.4s)
+     {"2x: sound minus picture, s":[0.017,0.009,0.018,0.011,0.015,0.013,0.013],"half: sound minus picture, s":[-0.007,-0.005]}
+     device: {"tier":"low","draw":34,"decode":0}
+pass 80-export/syncCurve (iphone, 5.0s)
+     {"curve: sound minus picture, s":[0.001,-0.005,-0.009,-0.018,0,0.001,-0.003]}
+     device: {"tier":"low","draw":34.3,"decode":0}
+pass 80-export/syncBackwards (iphone, 4.7s)
+     device: {"tier":"low","draw":33.4,"decode":114}
+pass 80-export/syncAcrossCuts (iphone, 4.4s)
+     {"five cuts: sound minus picture, s":[-0.001,0,-0.001,-0.001,0]}
+     device: {"tier":"low","draw":33.9,"decode":113}
+pass 80-export/lateTracks (iphone, 5.2s)
+     device: {"tier":"low","draw":33.8,"decode":0}
+pass 80-export/higherFrameRate (iphone, 4.4s)
+     device: {"tier":"low","draw":34,"decode":0}
+pass 80-export/range (iphone, 4.2s)
+     device: {"tier":"low","draw":33.9,"decode":0}
+pass 80-export/portraitWithEverything (iphone, 12.1s)
+     {"speed":{"framesPerSecond":9.6}}
+     device: {"tier":"low","draw":34.1,"decode":0}
+pass 80-export/rightAfterImport (iphone, 5.7s)
+     device: {"tier":"low","draw":34.2,"decode":0}
+pass 80-export/longFileKeepsSound (iphone, 10.1s)
+     device: {"tier":"low","draw":34.2,"decode":0}
+pass 80-export/cancelMid (iphone, 5.1s)
+     {"cancelMs":138}
+     device: {"tier":"low","draw":34.1,"decode":0}
+pass 80-export/cancelEarly (iphone, 2.9s)
+pass 80-export/workerDies (iphone, 3.8s)
+     device: {"tier":"low","draw":33.9,"decode":0}
+pass 80-export/twiceInARow (iphone, 5.1s)
+     device: {"tier":"low","draw":33.6,"decode":0}
+skip 81-export-sheet/stopsReachTheFile (iphone, 2.6s) b_gravel.mp4 is not among the clips here
+skip 81-export-sheet/startsAtOnce (iphone, 2.6s) b_gravel.mp4 is not among the clips here
+skip 81-export-sheet/onlyWhatTheDeviceCan (iphone, 2.6s) b_gravel.mp4 is not among the clips here
+
+57 passed, 1 failed, 3 skipped on iphone
