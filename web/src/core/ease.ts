@@ -19,11 +19,11 @@ const SHAPES: Record<Exclude<EaseId, 'curve'>, (x: number) => number> = {
   bounceIn: (x) => 1 - bounce(1 - x), bounceOut: bounce, elasticIn: (x) => 1 - elastic(1 - x), elasticOut: elastic, spring,
 };
 export const EASES: { id: EaseId; name: string; hint: string }[] = [
-  { id: 'ease', name: 'Smooth', hint: 'Starts and stops gently' }, { id: 'linear', name: 'Even', hint: 'The same speed all the way' }, { id: 'in', name: 'Speed up', hint: 'Starts gently, arrives fast' }, { id: 'out', name: 'Slow down', hint: 'Starts fast, arrives gently' },
-  { id: 'strong', name: 'Snappy', hint: 'Rests, darts across, rests' }, { id: 'inS', name: 'Late dash', hint: 'Hardly moves, then shoots off' }, { id: 'outS', name: 'Soft landing', hint: 'Shoots off and glides in' },
-  { id: 'backIn', name: 'Wind up', hint: 'Pulls back first' }, { id: 'backOut', name: 'Overshoot', hint: 'Goes a little too far and comes back' }, { id: 'back', name: 'Swing over', hint: 'Pulls back and goes too far' },
+  { id: 'ease', name: 'Ease in-out', hint: 'Starts and stops gently' }, { id: 'linear', name: 'Linear', hint: 'The same speed all the way' }, { id: 'in', name: 'Ease in', hint: 'Starts gently, arrives fast' }, { id: 'out', name: 'Ease out', hint: 'Starts fast, arrives gently' },
+  { id: 'strong', name: 'Rush', hint: 'Rests, darts across, rests' }, { id: 'inS', name: 'Late dash', hint: 'Hardly moves, then shoots off' }, { id: 'outS', name: 'Glide', hint: 'Shoots off and glides in' },
+  { id: 'backIn', name: 'Wind-up', hint: 'Pulls back first' }, { id: 'backOut', name: 'Overshoot', hint: 'Goes a little too far and comes back' }, { id: 'back', name: 'Elastic', hint: 'Pulls back and goes too far' },
   { id: 'bounceOut', name: 'Bounce', hint: 'Lands and bounces' }, { id: 'bounceIn', name: 'Bounce away', hint: 'Bounces before it leaves' }, { id: 'elasticOut', name: 'Rubber band', hint: 'Snaps over and wobbles' }, { id: 'elasticIn', name: 'Rubber pull', hint: 'Wobbles, then snaps' },
-  { id: 'spring', name: 'Spring', hint: 'Swings until it rests' }, { id: 'hold', name: 'Hold', hint: 'Waits, then jumps' }, { id: 'curve', name: 'Own curve', hint: 'Drag the two handles' },
+  { id: 'spring', name: 'Spring', hint: 'Swings until it rests' }, { id: 'hold', name: 'Hold', hint: 'Waits, then jumps' }, { id: 'curve', name: 'Custom', hint: 'Drag the two handles' },
 ];
 export const isEase = (v: unknown): v is EaseId => typeof v === 'string' && (v === 'curve' || Object.hasOwn(SHAPES, v));
 export const PLAIN_CURVE: Handles = [0.4, 0, 0.2, 1];

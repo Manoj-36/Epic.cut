@@ -3,6 +3,9 @@
 
 import type { PieceSets } from './pieces.ts';
 import type { Follow } from './follow.ts';
+import type { CoverPic } from './cover.ts';
+import type { Mend } from './relight.ts';
+import type { Steady } from './steady.ts';
 import type { Worn } from './wear.ts';
 import type { Template } from './template.ts';
 import type { Word } from './words.ts';
@@ -50,6 +53,7 @@ export const PROPS: Record<KfProp, Prop> = {
   cropL: P('crop', 'l', 0, 0.98), cropT: P('crop', 't', 0, 0.98), cropR: P('crop', 'r', 0, 0.98), cropB: P('crop', 'b', 0, 0.98),
   'adjust.exposure': P('adjust', 'exposure', -1, 1), 'adjust.contrast': P('adjust', 'contrast', -1, 1), 'adjust.saturation': P('adjust', 'saturation', -1, 1), 'adjust.temp': P('adjust', 'temp', -1, 1), 'adjust.tint': P('adjust', 'tint', -1, 1),
   'adjust.highlights': P('adjust', 'highlights', -1, 1), 'adjust.shadows': P('adjust', 'shadows', -1, 1), 'adjust.fade': P('adjust', 'fade', 0, 1), 'adjust.vignette': P('adjust', 'vignette', 0, 1), 'adjust.sharpen': P('adjust', 'sharpen', 0, 1), 'adjust.grain': P('adjust', 'grain', 0, 1),
+  'adjust.bright': P('adjust', 'bright', -1, 1), 'adjust.whites': P('adjust', 'whites', -1, 1), 'adjust.blacks': P('adjust', 'blacks', -1, 1), 'adjust.brilliance': P('adjust', 'brilliance', -1, 1), 'adjust.clarity': P('adjust', 'clarity', -1, 1),
   'chroma.similarity': P('chroma', 'similarity', 0, 1), 'chroma.smooth': P('chroma', 'smooth', 0, 1),
   'text.size': P('text', 'size', 4, 1000), 'text.spacing': P('text', 'spacing', -0.5, 3), 'text.lineHeight': P('text', 'lineHeight', 0.3, 5), 'text.stroke': P('text', 'stroke', 0, 1), 'text.shadow': P('text', 'shadow', 0, 1),
   'text.color': INK('color'), 'text.gradient': INK('gradient'), 'text.strokeColor': INK('strokeColor'), 'text.bg': INK('bg'),
@@ -61,10 +65,22 @@ const POSED = new Set<string>(['x', 'y', 'scale', 'rotation', 'opacity', 'volume
 export interface Adjust {
   exposure: number; contrast: number; saturation: number; temp: number; tint: number;
   highlights: number; shadows: number; fade: number; vignette: number; sharpen: number; grain: number;
+  bright?: number; whites?: number; blacks?: number; brilliance?: number; clarity?: number; // newer: missing in older projects, which means 0
 }
+/** Light and colour worked out from the clip itself, kept apart from the sliders so that each can be made weaker or taken off. */
+export interface Auto { by: Partial<Adjust>; all?: number /* strength of Auto adjust, 0 to 1 */; color?: number /* strength of Color correction: only warmth, hue and saturation */ }
+const TONES = new Set(['temp', 'tint', 'saturation']);
+/** The person's own settings and the automatic ones together. */
+export const adjustOf = (c: Pick<Clip, 'adjust' | 'auto'>): Adjust => {
+  if (!c.auto) return c.adjust;
+  const o: Adjust = { ...c.adjust }, { by, all = 0, color = 0 } = c.auto;
+  for (const [k, v] of Object.entries(by ?? {}) as [keyof Adjust, number][]) o[k] = (o[k] ?? 0) + v * (TONES.has(k) ? Math.max(all, color) : all);
+  return o;
+};
 export const ZERO_ADJUST: Adjust = {
   exposure: 0, contrast: 0, saturation: 0, temp: 0, tint: 0,
   highlights: 0, shadows: 0, fade: 0, vignette: 0, sharpen: 0, grain: 0,
+  bright: 0, whites: 0, blacks: 0, brilliance: 0, clarity: 0,
 };
 
 /** Finer colour work. Every part may be missing. The engine turns all of it into one lookup table (core/grade.ts). */
@@ -80,10 +96,10 @@ export type WheelId = 'lo' | 'mid' | 'hi';
 export type MaskShape = 'none' | 'linear' | 'mirror' | 'circle' | 'rect' | 'heart' | 'star';
 export interface Mask { shape: MaskShape; x: number; y: number; w: number; h: number; rotation: number; feather: number; invert: boolean; round?: number } // round: corners of `rect`, 0 to 1
 
-export interface Chroma { on: boolean; color: string; similarity: number; smooth: number }
+export interface Chroma { on: boolean; color: string; similarity: number; smooth: number; feather?: number; clean?: number } // feather: how far the edge is softened; clean: how much of the colour is taken out of the edge, 0.5 when missing
 
-export type Blend = 'normal' | 'screen' | 'add' | 'multiply' | 'lighten' | 'darken' | 'overlay' | 'softlight' | 'hardlight' | 'dodge' | 'burn' | 'difference';
-export type Voice = 'none' | 'deep' | 'high' | 'echo' | 'robot' | 'radio';
+export type Blend = 'normal' | 'screen' | 'add' | 'multiply' | 'lighten' | 'darken' | 'overlay' | 'softlight' | 'hardlight' | 'dodge' | 'burn' | 'difference' | 'linearburn' | 'exclusion';
+export type Voice = string; // 'none', or one of VOICES (core/voices.ts)
 
 export interface TextStyle {
   text: string; font: string; size: number; weight: number; color: string;
@@ -95,7 +111,25 @@ export interface TextStyle {
   highlight: string; // colour of the spoken word in karaoke animation
   upper: boolean; italic: boolean;
   keep?: string; // the words it had in its template: other words get smaller rather than wider or on more lines than these; '' or missing: free
+  // All that follows may be missing: the text is then drawn as it always was. Lengths are shares of the size.
+  opacity?: number; // of the letters, 0 to 1
+  underline?: boolean;
+  letters?: 'lower' | 'title'; // small letters, or a capital at the start of each word; all capitals is `upper`
+  fill?: [number, string][]; // colours down each line, from its top (0) to its foot (1), in place of `color` and `gradient`
+  bevel?: [string, string]; // a light edge at the upper left and a dark one at the lower right
+  glow?: { color: string; power: number; range: number }; // 0 to 1 each
+  line2?: { color: string; wide: number }; // a second outline round the first
+  cast?: { color: string; opacity: number; blur: number; far: number; angle: number }; // a shadow set off from the letters; 0 to 1, angle in degrees, 45 is down to the right
+  depth?: { color: string; far: number; angle: number }; // a solid side, as of cut-out letters
+  bgOpacity?: number; bgW?: number; bgH?: number; // of the box: see-through, and the air beside, above and below the words
+  plate?: { id: string; line?: string; wide?: number }; // a shape in place of the box (engine/plates.ts), with the colour and width of its line
+  bend?: number; // on an arc: 1 nearly a full circle with the letters outside, -1 the same hanging down
+  upright?: boolean; // letters under each other
+  small?: { size: number; first?: boolean; font?: string; weight?: number; italic?: boolean; color?: string; spacing?: number; upper?: boolean }; // another look for all paragraphs but the first (or for the first): size is a share of the text's
 }
+/** What a new look clears before it is put on, so that nothing of the last one stays. */
+export const LOOK_KEYS = ['fill', 'bevel', 'glow', 'line2', 'cast', 'depth', 'bgOpacity', 'bgW', 'bgH', 'plate', 'small'] as const satisfies readonly (keyof TextStyle)[];
+export const bareLook = (t: TextStyle, more: readonly (keyof TextStyle)[] = []) => { for (const k of [...LOOK_KEYS, ...more]) delete t[k]; };
 
 /** A place a template left open. Clips with the same number show the same file. */
 export interface Place { n: number; dur: number; aspect?: number; curve?: [number, number][] | null } // aspect: width over height of the place, when it is not the whole picture
@@ -107,6 +141,8 @@ export interface Taps { t: number; taps: Tap[] }
 export interface CutEdge { soft: number; grow: number; clean: number }
 export const CUT_EDGE: CutEdge = { soft: 0.15, grow: 0, clean: 0.7 };
 
+/** What is cut off each side, as shares, and how far the picture is turned to stand straight (degrees). It is made larger with it, so no corner shows. */
+export interface Crop { l: number; t: number; r: number; b: number; a?: number; m?: readonly number[] } // m: only while a picture is drawn, how it lies then (Bend)
 export interface Clip {
   id: string;
   kind: ClipKind;
@@ -124,7 +160,10 @@ export interface Clip {
   x: number; y: number; scale: number; rotation: number; opacity: number;
   flipH: boolean; flipV: boolean;
   fit: 'contain' | 'cover';
-  crop: { l: number; t: number; r: number; b: number };
+  crop: Crop;
+  steady?: Steady; // held steady, and its light evened, from what was measured in the footage (core/steady.ts)
+  mend?: Mend; // less noise, retouched face, other light: made better before anything is laid on it
+  bg?: Background; // what shows around it, where that differs from the whole edit
   adjust: Adjust;
   filter: string; filterAmount: number;
   effect: string; effectAmount: number;
@@ -136,6 +175,7 @@ export interface Clip {
   cutEdge?: CutEdge; // how the edge of that outline is drawn, CUT_EDGE when missing
   cutMarks?: Taps[]; // the points it was made from, so that they can be corrected later
   animIn: string; animInDur: number; animOut: string; animOutDur: number; animLoop: string;
+  loopSpeed?: number; // how fast its loop runs, 1 when missing
   pieces?: PieceSets; // how a text's moves run through its lines, words or letters, where it differs from how they were made
   trans: { id: string; dur: number; blur?: number; tones?: [string, string]; amount?: number; size?: number; way?: number } | null; // transition from the previous main-track clip; blur: motion blur of the change itself, 0 to 1; the rest: see TRANS_SETS
   kf: Partial<Record<KfProp, Key[]>>;
@@ -147,9 +187,11 @@ export interface Clip {
   // Left out when not used, so big projects stay small.
   group?: string; // clips with the same mark are chosen, moved, trimmed and deleted together
   off?: boolean; // stays on the timeline but is neither seen nor heard
+  auto?: Auto; // what Auto adjust found, on top of the person's own settings
   adjustAmount?: number; // strength of all adjustments together, 1 when missing
   grade?: Grade; // curves, single colours and a colour table
   motion?: number; // motion blur, 0 to 1, for everything that makes the clip move
+  motionWay?: 'after' | 'before'; motionTwice?: boolean; // on which side of the thing the blur lies, both when missing; and twice as long
   place?: Place; // from a template; without assetId it is still waiting for a file
   solid?: string; // a plain colour instead of a file
   worn?: Worn; // where eyes, face or hands are over time, for effects that sit on them
@@ -160,6 +202,10 @@ export interface Clip {
   space?: Space; // stands in the scene of the footage under it instead of lying flat on the picture
   effectLabel?: string; // the word written in effects that have one (OWN_LABELS), its own when missing
   effectSpeed?: number; effectSize?: number; // further settings of the effect, as a multiple, 1 when missing
+  voiceAmount?: number; voiceMore?: number; // the two sliders of the audio effect, 0 to 1, as it starts when missing
+  clean?: number; enhance?: number; // noise taken out, voice made clearer, 0 to 1
+  guard?: boolean; // its volume was once put above 200%, from then on loud peaks are held instead of cut off
+  even?: { to: number; gain: number }; // brought to this loudness (LUFS) by this gain, before volume and fades
   effectWay?: number; // which of its ways (WAYS), the first when missing
 }
 
@@ -172,13 +218,17 @@ export interface Space { scene: string; shot: number; t: number; at: [number, nu
 /** `level`: where a picture track stands among the others when it was moved up or down; its kind decides when missing. */
 export interface Track { id: string; kind: TrackKind; level?: number; muted: boolean; hidden: boolean; locked: boolean; clips: Clip[] }
 
-export interface Background { type: 'color' | 'blur' | 'gradient' | 'image'; color: string; color2: string; assetId?: string }
+export interface Background { type: 'color' | 'blur' | 'gradient' | 'image'; color: string; color2: string; assetId?: string; soft?: number } // soft: how strong the blur is, 1 to 4, 3 when missing
+/** What shows around a clip: its own background, or the one of the whole edit. */
+export const backOf = (p: Pick<Project, 'bg'>, c?: Pick<Clip, 'bg'> | null): Background => c?.bg ?? p.bg;
+/** Every picture used as a background. */
+export const backPics = (p: Project): string[] => [...new Set([...(p.cover?.assetId ? [{ type: 'image' as const, assetId: p.cover.assetId }] : []), p.bg, ...mainTrack(p).clips.map((c) => c.bg)].flatMap((b) => (b?.type === 'image' && b.assetId ? [b.assetId] : [])))];
 
 /** A camera or microphone that recorded the same talk as the others: project-wide second = at + file second * k. Files with the same `source` come from one device. */
 export interface Angle { assetId: string; source: string; name: string; at: number; k: number; dur: number }
 
 /** Small files that are not footage: colour tables, fonts, outlines of things that were cut out, and how the camera moved. Kept next to the media, by id. */
-export interface Extra { id: string; kind: 'lut' | 'font' | 'matte' | 'scene'; name: string; size: number }
+export interface Extra { id: string; kind: 'lut' | 'font' | 'matte' | 'scene' | 'steady'; name: string; size: number }
 
 export type Origin = 'template' | 'copy' | 'podcast';
 export interface Project {
@@ -189,6 +239,7 @@ export interface Project {
   modified: number;
   width: number; height: number; fps: number;
   bg: Background;
+  cover?: CoverPic; // the picture the video is known by (core/cover.ts)
   assets: Asset[];
   files: Extra[];
   tracks: Track[]; // back to front for visual tracks; audio tracks after them
@@ -208,10 +259,15 @@ export const RATIOS: { id: string; w: number; h: number; hint: string }[] = [
   { id: '9:16', w: 1080, h: 1920, hint: 'Reels, Shorts' },
   { id: '16:9', w: 1920, h: 1080, hint: 'YouTube' },
   { id: '1:1', w: 1080, h: 1080, hint: 'Square' },
-  { id: '4:5', w: 1080, h: 1350, hint: 'Feed' },
-  { id: '3:4', w: 1080, h: 1440, hint: 'Portrait' },
   { id: '4:3', w: 1440, h: 1080, hint: 'Classic' },
+  { id: '3:4', w: 1080, h: 1440, hint: 'Portrait' },
+  { id: '5.8"', w: 1080, h: 2340, hint: 'Phone' },
+  { id: '4:5', w: 1080, h: 1350, hint: 'Feed' },
+  { id: '2:1', w: 2160, h: 1080, hint: 'Wide' },
+  { id: '2.35:1', w: 2538, h: 1080, hint: 'Film' },
+  { id: '1.85:1', w: 1998, h: 1080, hint: 'Movie' },
   { id: '21:9', w: 2520, h: 1080, hint: 'Cinema' },
+  { id: '1:2', w: 1080, h: 2160, hint: 'Tall' },
 ];
 
 export const newTrack = (kind: TrackKind): Track => ({ id: uid('t'), kind, muted: false, hidden: false, locked: false, clips: [] });

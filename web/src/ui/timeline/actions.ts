@@ -4,6 +4,7 @@ import * as ops from '../../core/ops.ts';
 import { NEAR, movingProps } from '../../core/keys.ts';
 import { clearKeys } from '../keysel.ts';
 import { openPick } from '../media/pick.ts';
+import { swapFor } from '../panels/inspect/preview.ts';
 import { isPhone } from '../phone.ts';
 import { addAssets, edit, editClip, get, player, primary, select, set, settle, toast } from '../store.ts';
 
@@ -22,13 +23,19 @@ export const toTools = () => { if (isPhone()) select(null); };
 /** Opens the page for choosing clips. What is chosen goes in at the playhead, `overlay`: on top of the video. */
 export const addMedia = (to?: 'overlay') => openPick({ title: to ? 'Add on top' : 'Add clips', go: 'Add', to, at: player.now(), then: to ? undefined : toTools }, !get().project.assets.length);
 export const replaceClip = (c: Clip) => openPick({ title: 'Replace the clip', go: 'Replace', one: true, take: (a) => swapMedia(c.id, a) });
+/** Opens the sounds to choose another one for this clip. */
+export const replaceSound = (c: Clip) => { swapFor(c.id); set({ sheet: 'audio', panel: 'audio' }); };
+/** Another sound in the same place, as long as before where it can be, with all that was set. */
+export const swapSound = (id: string, a: Asset) => {
+  edit((p) => { const f = findClip(p, id); if (!f) return; const c = f.clip, was = c.dur; c.assetId = a.id; c.in = 0; c.span = Math.min(a.duration, was * (c.curve ? 1 : c.speed)); delete c.even; retime(c); if (c.dur > was + 1e-3) c.dur = was; }); settle();
+};
 /** Puts other media into a clip and keeps its place, length and look. */
 export const swapMedia = (id: string, a: Asset) => {
   if (a.kind === 'audio') return toast('Choose a video or a photo to replace this clip.');
   edit((p) => {
     const f = findClip(p, id); if (!f) return;
     const c = f.clip, dur = c.dur;
-    c.assetId = a.id; delete c.matte; delete c.scene; delete c.worn; delete c.quickCut; c.kind = a.kind; c.still = false; c.in = 0; c.crop = { l: 0, t: 0, r: 0, b: 0 };
+    c.assetId = a.id; delete c.matte; delete c.scene; delete c.steady; delete c.worn; delete c.quickCut; c.kind = a.kind; c.still = false; c.in = 0; c.crop = { l: 0, t: 0, r: 0, b: 0 };
     if (a.kind === 'image') { c.span = 0; c.speed = 1; c.curve = null; c.reverse = false; c.dur = dur; } else { c.span = c.curve ? Math.min(a.duration, c.span || dur) : Math.min(a.duration, dur * c.speed); retime(c); }
   });
 };

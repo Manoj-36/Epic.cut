@@ -10,6 +10,7 @@ import { beside, probe } from './probe.ts';
 import type { FromSpace, ToSpace } from './protocol.ts';
 import { PointTracker } from '../track/point.ts';
 import { solve } from './solve.ts';
+import { Light, wayOf } from './steady.ts';
 import { TrailMaker } from './trails.ts';
 
 const post = (m: FromSpace) => self.postMessage(m);
@@ -25,6 +26,13 @@ const work = async (q: Extract<ToSpace, { type: 'solve' }>) => {
   const file = fileOf(trails.out, t, m.info.width, m.info.height, q.a, q.b, (part, done, share) => solve(part, { tell: (v) => say(READ + (1 - READ) * (done + share * v)) }));
   if (!file.shots.some((x) => x.whole.length)) throw new Error('The picture shakes or blurs too much here. Try another clip, or a calmer part of this one.');
   post({ type: 'solved', id: q.id, file, ms: performance.now() - begun });
+};
+/** How the picture moved and how bright it was, for a calmer camera and even light. */
+const steady = async (q: Extract<ToSpace, { type: 'steady' }>) => {
+  const begun = performance.now(), m = await media(q.from), s = await plan(m, q.a, q.b, 1), src = new Reader(m, s, q.side), trails = new TrailMaker(src.w, src.h, 200), cuts = new CutFinder(), light = new Light(), n = s.t.length, t: number[] = []; if (n < 4) throw new Error('This clip is too short for that.');
+  let said = 0; for await (const p of src.forward(0, n - 1)) { const pic = { w: p.width, h: p.height, d: p.data }; trails.add(pic); cuts.add(pic, s.t[p.i]); light.add(pic); t.push(s.t[p.i]); const now = performance.now(); if (now - said > 120) { said = now; post({ type: 'at', id: q.id, part: t.length / n }); } }
+  trails.out.cuts = cuts.done(m.info.width / m.info.height, trails.out.cuts); const r = (v: number) => Math.round(v * 1e6) / 1e6;
+  post({ type: 'steadied', id: q.id, file: { v: 1, w: m.info.width, h: m.info.height, from: q.a, to: q.b, t: t.map((v) => Math.round(v * 1e5) / 1e5), way: wayOf(trails.out).map(r), light: light.out.map(r), cuts: trails.out.cuts }, ms: performance.now() - begun });
 };
 const NEAR = 64; // pictures to each side; farther ones cost more to read than they add
 const spot = async (q: Extract<ToSpace, { type: 'spot' }>) => {
@@ -45,5 +53,5 @@ const hold = async (q: Extract<ToSpace, { type: 'hold' }>) => {
 };
 self.onmessage = async (e: MessageEvent<ToSpace>) => {
   const q = e.data;
-  try { await (q.type === 'solve' ? work(q) : q.type === 'spot' ? spot(q) : hold(q)); } catch (x) { console.warn('space', x); post({ type: 'failed', id: q.id, message: /out of memory|allocat/i.test(String(x)) ? 'This device ran out of memory. Close other apps and tabs, then try again.' : String((x as Error)?.message ?? x) }); }
+  try { await (q.type === 'solve' ? work(q) : q.type === 'steady' ? steady(q) : q.type === 'spot' ? spot(q) : hold(q)); } catch (x) { console.warn('space', x); post({ type: 'failed', id: q.id, message: /out of memory|allocat/i.test(String(x)) ? 'This device ran out of memory. Close other apps and tabs, then try again.' : String((x as Error)?.message ?? x) }); }
 };

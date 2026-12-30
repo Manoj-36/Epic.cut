@@ -1,5 +1,5 @@
 // The page's side of the engine: starts its two workers, one for pictures and one for sound, and keeps both on one clock.
-import type { Asset, Clip, Extra, Project } from '../core/model.ts';
+import { type Asset, type Clip, type Extra, type Project, backPics } from '../core/model.ts';
 import { loadOwnFont } from '../engine/fonts.ts';
 import type { ExportOptions, FromWorker, Stats, ToWorker } from '../engine/protocol.ts';
 import type { ExportResult } from '../engine/export.ts';
@@ -259,6 +259,8 @@ export class Player {
   toggle() { if (this.playing) this.pause(); else this.play(); }
 
   async importFile(id: string, blob: Blob, name: string) { this.blobs.set(id, blob); try { const a = await this.remote.call<Asset>('import', [id, blob, name]); if (a.hasAudio) void this.sound.call('add', [id, blob]); return a; } catch (e) { this.blobs.delete(id); throw e; } }
+  /** How loud a clip is, and what brings it to a loudness (engine/loud.ts). */
+  loudness(id: string, to: number, tell?: (k: number) => void) { return this.sound.call<{ was: number; gain: number } | null>('loudness', [id, to], tell as never); }
   /** Lets go of a file that no project uses any more. */
   forget(id: string) { this.blobs.delete(id); this.light.delete(id); void this.sound.call('forget', [id]); return this.remote.call('forget', [id]); }
   /** Empties the engine before another project is opened. */
@@ -282,7 +284,7 @@ export class Player {
       if (this.device?.tier !== 'high') await this.remote.call('rest');
       const cv = new OffscreenCanvas(16, 16);
       r.send({ type: 'init', canvas: cv, base: appBase(), role: 'export', device: this.device, without: without() }, [cv]);
-      const used = new Set([project.bg.assetId, ...project.tracks.flatMap((t) => t.clips.map((c) => c.assetId))]);
+      const used = new Set([...backPics(project), ...project.tracks.flatMap((t) => t.clips.map((c) => c.assetId))]);
       for (const a of project.assets) { const b = this.blobs.get(a.id); if (b && used.has(a.id)) await r.call('restore', [a.id, b, a.name, a]); }
       for (const x of project.files ?? []) { const b = this.blobs.get(x.id); if (b) await r.call('extra', [x, b]).catch(() => {}); }
       r.send({ type: 'project', project });

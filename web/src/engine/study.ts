@@ -133,7 +133,7 @@ const studied = async (m: Media, base: string, progress: (v: number) => void, ca
   // Each word by itself in the sharpest pictures: its own weight, font, colour and size, and the picture at which it comes and goes.
   if (texts?.length) { const had = texts, { relook } = await import('../ai/text/relook.ts'); texts = await relook(had, { width, height, more, fps: m.info.fps, duration: dur, brief: (navigator.hardwareConcurrency || 4) <= 2, cancelled }).catch((e: Error) => { if (e.message === 'cancelled') throw e; return had; }); }
   if (texts?.length && o.layers) o.layers = wordLayers(o.layers, texts);
-  if (text && texts) { const n = cards(o.shots, f, z, texts); o.notes = [...(o.notes ?? []), ...(n ? [`${n === 1 ? 'A coloured card' : `${n} coloured cards`} came back in one plain colour, without the texture.`] : []), ...text.notes]; }
+  if (text && texts) { const n = cards(o.shots, f, z, texts); o.notes = [...(o.notes ?? []), ...(n ? [`${n === 1 ? 'A colored card' : `${n} colored cards`} came back in one plain color, without the texture.`] : []), ...text.notes]; }
   const came = ink.find(joins.map((j) => j.at), texts ?? [], dur); if (ink.tips.size) texts = texts?.filter((q) => !ink.tips.has(q));
   const [thick, thin] = pens.map(({ pen }) => pen.find(joins.map((j) => j.at), texts ?? [], dur)), strokes = bothWays(came, joinStrokes(thick, thin).filter((q) => ink.backs(q)));
   const all = { ...o, ...(strokes.length ? { strokes } : {}), full: duration, bpm, beats, ...(texts ? { texts } : { words: wordsOf(ds, joins, width / height) }) };

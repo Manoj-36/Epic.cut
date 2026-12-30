@@ -171,7 +171,7 @@ export const describe = (s: Seen, trace?: (...x: unknown[]) => void): Omit<Study
   if (inn) spans.push({ start: 0, dur: f[inn.b].t, effect: 'blackout', amount: 1, keys: [{ t: 0, v: 1 }, ...(inn.a > 1 ? [{ t: f[inn.a].t, v: 1 }] : []), { t: f[inn.b].t, v: 0 }] });
   if (out) { const a = f[out.a].t, b = f[out.b].t; spans.push({ start: a, dur: s.duration - a, effect: 'blackout', amount: 1, keys: [{ t: 0, v: 0 }, { t: b - a, v: 1 }, ...(s.duration - b > 0.05 ? [{ t: s.duration - a, v: 1 }] : [])] }); }
   if (vague) notes.push(`${vague === 1 ? 'One transition was' : `${vague} transitions were`} not quite like any of ours. The closest one was used.`);
-  if (light) notes.push(`${light === 1 ? 'Light over a cut has' : `Light over ${light} cuts has`} a colour and shape of its own. Our own light is used instead.`);
+  if (light) notes.push(`${light === 1 ? 'Light over a cut has' : `Light over ${light} cuts has`} a color and shape of its own. Our own light is used instead.`);
   // Boxes were measured inside the bars; put them back into the whole picture.
   if (bars.kind === 'color' && (bars.top > 0 || bars.left > 0)) for (const l of layers) for (const b of [l.box, ...(l.keys ?? []).map((k) => k.box)]) { const kx = 1 - 2 * bars.left, ky = 1 - 2 * bars.top; b.x = bars.left + b.x * kx; b.w *= kx; b.y = bars.top + b.y * ky; b.h *= ky; }
   return { duration: s.duration, width: s.width, height: s.height, shots, layers, spans, bars, look: grade, notes };

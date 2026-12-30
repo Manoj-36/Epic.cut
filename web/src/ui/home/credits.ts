@@ -4,9 +4,9 @@ export interface Credit { name: string; by?: string; use: string; licence: strin
 const APACHE = 'Apache 2.0', OFL = 'SIL Open Font License 1.1';
 export const CREDITS: { title: string; items: Credit[] }[] = [
   { title: 'Models', items: [
-    { name: 'EdgeTAM', by: 'Meta', use: 'Cut out', licence: APACHE },
+    { name: 'EdgeTAM', by: 'Meta', use: 'Remove BG', licence: APACHE },
     { name: 'Selfie segmenter', by: 'Google MediaPipe', use: 'Remove background, quick', licence: APACHE },
-    { name: 'Face, body and hand landmarks', by: 'Google MediaPipe', use: 'Follow', licence: APACHE },
+    { name: 'Face, body and hand landmarks', by: 'Google MediaPipe', use: 'Tracking', licence: APACHE },
     { name: 'YuNet', by: 'Shiqi Yu', use: 'Follow, faces', licence: 'MIT' },
     { name: 'VitTrack', by: 'OpenCV', use: 'Follow, objects', licence: APACHE },
     { name: 'Omnilingual ASR CTC 300M', by: 'Meta', use: 'Captions in Indian languages', licence: APACHE },
@@ -18,6 +18,7 @@ export const CREDITS: { title: string; items: Credit[] }[] = [
     { name: 'MILE Kannada speech corpus', by: 'MILE Lab, IISc Bangalore, with the Department of Kannada and Culture', use: 'Recorded reading that taught the Kannada captions', licence: 'CC BY 2.0' },
     { name: 'Simple Voice Questions', by: 'Google', use: 'Recorded questions that taught the Kannada captions', licence: 'CC BY 4.0' },
     { name: 'Aksharantar', by: 'AI4Bharat', use: 'English words in Kannada letters', licence: 'CC0 and CC BY' },
+    { name: 'RNNoise', by: 'Jean-Marc Valin, Mozilla and the Xiph.Org Foundation', use: 'Reduce noise', licence: 'BSD 3-Clause' },
     { name: 'PP-OCRv4 and PP-OCRv5', by: 'PaddleOCR', use: 'Texts in a video', licence: `${APACHE}, package MIT`, packs: ['@gutenye/ocr-models'] },
     { name: 'Tesseract language data', by: 'Tesseract OCR', use: 'Texts in a video, Indian scripts', licence: `${APACHE}, package MIT`, packs: ['@tesseract.js-data/*'] },
   ] },

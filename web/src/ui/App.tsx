@@ -16,7 +16,7 @@ import { TimelineBar } from './timeline/TimelineBar.tsx';
 import { useLayers } from './timeline/layers.ts';
 import { Dock } from './timeline/Dock.tsx';
 import { LIBRARY, Library } from './panels/Library.tsx';
-import { Inspector, tabsFor } from './panels/Inspector.tsx';
+import { Inspector, sheetFor } from './panels/Inspector.tsx';
 import { SpaceSwitch, SpaceWindow } from './space/SpaceWindow.tsx';
 import { closeSpace } from './space/space.ts';
 import { CopyEdit } from './copy/CopyEdit.tsx';
@@ -133,7 +133,7 @@ const Phone = () => {
   const tall = useStore((s) => s.project.width < s.project.height * 0.9) && !land;
   // Some ids name both a library and an inspector tab ("text", "audio", "adjust"); "i:text" always means the inspector.
   const own = sheet?.startsWith('i:'), id = own ? sheet!.slice(2) : sheet;
-  const lib = !own && LIBRARY.find((t) => t.id === id), tab = clip && tabsFor(clip).find((t) => t.id === id);
+  const lib = !own && LIBRARY.find((t) => t.id === id), tab = clip && sheetFor(clip, id ?? null);
   const open = lib || tab;
   const roomy = layers && !open; // a panel needs the picture large more than the rows
   useGlide(box, `${roomy}${tall}${!!open}`);

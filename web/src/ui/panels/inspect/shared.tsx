@@ -1,21 +1,24 @@
 // Pieces shared by the inspector tabs and the library panels in this folder.
 import { type ReactNode, useEffect, useRef } from 'react';
-import { type Clip, type KfProp, type Project, clamp, findClip, hasProp, keyed } from '../../../core/model.ts';
+import { type Clip, type KfProp, type Project, clamp, findClip, hasProp, keyed, putBase } from '../../../core/model.ts';
 import * as ops from '../../../core/ops.ts';
 import { NEAR, dropKey, keyOf } from '../../../core/keys.ts';
 import { EASES } from '../../../core/ease.ts';
-import { Btn, Slider, Swatch } from '../../kit.tsx';
+import { Chips, Btn, Slider, Swatch } from '../../kit.tsx';
 import { isPhone, tick } from '../../phone.ts';
 import { edit, get, player, set, settle, useTime } from '../../store.ts';
 import '../panels.css';
 
+/** While a switch such as "Apply to all captions" is on: the clips that changes go to in place of the chosen ones. */
+export const reach: { of: ((p: Project) => Clip[]) | null } = { of: null };
 /** Changes every selected clip. Calls with the same `merge` in a row are one undo step. */
-export const change = (fn: (c: Clip, p: Project) => void, merge = '', only?: (c: Clip) => boolean) => {
-  const ids = get().sel;
+export const change = (fn: (c: Clip, p: Project) => void, merge = '', only?: (c: Clip) => boolean, own = false /* never wider than what is chosen */) => {
+  const ids = get().sel, wide = own ? null : reach.of;
+  if (wide) { edit((p) => { for (const c of wide(p)) if (!only || only(c)) fn(c, p); }, merge && `${merge}:wide`); return; }
   edit((p) => { for (const id of ids) { const f = findClip(p, id); if (f && !f.track.locked && (!only || only(f.clip))) fn(f.clip, p); } }, merge && `${merge}:${ids.join()}`);
 };
 /** A change that stands alone in the undo list. */
-export const once = (fn: (c: Clip, p: Project) => void, only?: (c: Clip) => boolean) => { change(fn, '', only); settle(); };
+export const once = (fn: (c: Clip, p: Project) => void, only?: (c: Clip) => boolean, own = false) => { change(fn, '', only, own); settle(); };
 
 export const localOf = (c: Clip, t = player.now()) => clamp(t - c.start, 0, c.dur);
 export const useLocal = (c: Clip) => localOf(c, useTime());
@@ -27,16 +30,17 @@ export const secs = (s: number) => (s >= 60 ? `${Math.floor(s / 60)}:${String(Ma
 
 // ---------- keyframes ----------
 
-const Diamond = ({ c, prop, label }: { c: Clip; prop: KfProp; label: string }) => {
+export const Diamond = ({ c, prop, label }: { c: Clip; prop: KfProp; label: string }) => {
   const l = useLocal(c), on = !!keyOf(c, prop, l), some = !!c.kf[prop]?.length;
   const say = on ? `Remove the ${label.toLowerCase()} key here` : `Add a ${label.toLowerCase()} key here`;
-  return <button type="button" className={`px-key${on ? ' on' : some ? ' some' : ''}`} title={say} aria-label={say} aria-pressed={on} onClick={() => { tick(); once((q) => { const at = localOf(q); if (on) dropKey(q, prop, at); else ops.setKey(q, prop, at, keyed(q, prop, at)); }); }}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.800 14.200 8 8 14.200 1.800 8z" /></svg></button>;
+  return <button type="button" className={`px-key${on ? ' on' : some ? ' some' : ''}`} title={say} aria-label={say} aria-pressed={on} onClick={() => { tick(); once((q) => { const at = localOf(q); if (on) dropKey(q, prop, at); else ops.setKey(q, prop, at, keyed(q, prop, at)); }, undefined, true); }}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.800 14.200 8 8 14.200 1.800 8z" /></svg></button>;
 };
 
 /** A slider whose value can change over time. It shows the value at the playhead. Values nearer to 0 than `still` are 0. */
-export const KeySlider = ({ c, prop, label, still = 0, ...o }: { c: Clip; prop: KfProp; label: string; still?: number; min: number; max: number; step?: number; reset: number; fmt?: (v: number) => string; parse?: (s: string) => number }) => {
-  const l = useLocal(c);
-  return <Slider label={label} value={keyed(c, prop, l)} {...o} extra={<Diamond c={c} prop={prop} label={label} />} onChange={(v) => change((q) => ops.setProp(q, prop, Math.abs(v) < still ? 0 : v, localOf(q)), prop, (q) => hasProp(q, prop))} />;
+export const KeySlider = ({ c, prop, label, still = 0, bend, back, ...o }: { c: Clip; prop: KfProp; label: string; still?: number; back?: boolean /* a sign that puts this one back */; /** From value to place on the slider and back, where even steps would not do. */ bend?: [(v: number) => number, (x: number) => number]; min: number; max: number; step?: number; reset: number; fmt?: (v: number) => string; parse?: (s: string) => number }) => {
+  const l = useLocal(c), changed = back && (keyed(c, prop, l) !== o.reset || !!c.kf[prop]?.length);
+  if (bend) { const [to, from] = bend, { fmt = (v) => String(Math.round(v * 100)), parse = (s) => parseFloat(s) / 100 } = o; return <Slider label={label} value={to(keyed(c, prop, l))} min={to(o.min)} max={to(o.max)} step={0.002} reset={to(o.reset)} fmt={(x) => fmt(from(x))} parse={(s) => to(Math.min(o.max, Math.max(o.min, parse(s))))} extra={<Diamond c={c} prop={prop} label={label} />} onChange={(x) => change((q) => ops.setProp(q, prop, from(x), localOf(q)), prop, (q) => hasProp(q, prop))} />; }
+  return <Slider label={label} value={keyed(c, prop, l)} {...o} extra={<>{changed && <button type="button" className="px-key px-back" title={`Reset ${label.toLowerCase()}`} aria-label={`Reset ${label.toLowerCase()}`} onClick={() => once((q) => { delete q.kf[prop]; putBase(q, prop, o.reset); }, (q) => hasProp(q, prop))}><Glyph n="again" s={16} /></button>}<Diamond c={c} prop={prop} label={label} /></>} onChange={(v) => change((q) => ops.setProp(q, prop, Math.abs(v) < still ? 0 : v, localOf(q)), prop, (q) => hasProp(q, prop))} />;
 };
 
 /** A colour that can change over time. */
@@ -46,12 +50,19 @@ export const KeySwatch = ({ c, prop, label }: { c: Clip; prop: KfProp; label: st
 };
 
 /** Motion blur of everything that makes the clip move. */
-export const Blur = ({ c }: { c: Clip }) => (
-  <>
-    <Slider label="Motion blur" value={c.motion ?? 0} min={0} max={1} reset={0} onChange={(v) => change((q) => { if (v < 0.01) delete q.motion; else q.motion = v; }, 'motion', (q) => q.kind !== 'audio' && q.kind !== 'fx')} />
-    <Hint>Softens fast movement, as a camera does.</Hint>
-  </>
-);
+export const Blur = ({ c }: { c: Clip }) => {
+  const moves = (q: Clip) => q.kind !== 'audio' && q.kind !== 'fx';
+  return (
+    <>
+      <Slider label="Motion blur" value={c.motion ?? 0} min={0} max={1} reset={0} onChange={(v) => change((q) => { if (v < 0.01) { delete q.motion; delete q.motionWay; delete q.motionTwice; } else q.motion = v; }, 'motion', moves)} />
+      {!!c.motion && <>
+        <div className="px-line px-pair"><span>Direction</span><Chips items={[{ id: 'both', name: 'Both' }, { id: 'before', name: 'Forward' }, { id: 'after', name: 'Backward' }]} value={c.motionWay ?? 'both'} onChange={(v) => once((q) => { if (v === 'both') delete q.motionWay; else q.motionWay = v as 'before' | 'after'; }, moves)} /></div>
+        <div className="px-line px-pair"><span>Times</span><Chips items={[{ id: '1', name: 'Once' }, { id: '2', name: 'Twice' }]} value={c.motionTwice ? '2' : '1'} onChange={(v) => once((q) => { if (v === '2') q.motionTwice = true; else delete q.motionTwice; }, moves)} /></div>
+      </>}
+      <Hint>Softens fast movement, as a camera does.</Hint>
+    </>
+  );
+};
 
 /** Steps between keys, and how the picture moves on from the key under the playhead. */
 export const KeyBar = ({ c }: { c: Clip }) => {
@@ -66,7 +77,7 @@ export const KeyBar = ({ c }: { c: Clip }) => {
       <Btn small icon="next" title="Next key" disabled={next === undefined} onClick={() => player.seek(c.start + next!)} />
       <span className="grow" />
       <Btn small title="All keys and how they move" onClick={() => openTab('kf')}>{e ? EASES.find((q) => q.id === e)!.name : 'All keys'}</Btn>
-      {here && <Btn small icon="trash" title="Remove this key" onClick={() => once((q) => ops.removeKeysAt(q, localOf(q)))} />}
+      {here && <Btn small icon="trash" title="Remove this key" onClick={() => once((q) => ops.removeKeysAt(q, localOf(q)), undefined, true)} />}
     </div>
   );
 };

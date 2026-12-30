@@ -74,6 +74,15 @@ mk scenes.mp4 -f lavfi -i "mandelbrot=s=640x360:r=30:start_scale=2" -loop 1 -i p
 [ -s renamed.mp4 ] || echo "hello, this is a text file" > renamed.mp4
 # Index is fine but a stretch of the picture data in the middle is overwritten.
 [ -s damaged.mp4 ] || { ffmpeg -v error -y -i code.mp4 -c copy -movflags +faststart damaged.mp4; s=$(stat -c %s damaged.mp4); dd if=/dev/urandom of=damaged.mp4 bs=1 seek=$((s/2)) count=20000 conv=notrunc 2>/dev/null; }
+# A picture filmed by a hand that shakes while it pans slowly to the right, and one under lamps that flicker. The moves are known: tests/e2e/scenarios/22-better.mjs.
+SX="9*sin(2*PI*2.3*t)+6*sin(2*PI*4.1*t+1)+3*sin(2*PI*7.7*t+2)"; SY="8*sin(2*PI*1.9*t+.5)+5*sin(2*PI*5.3*t)"; SA="(0.7*sin(2*PI*1.7*t)+0.35*sin(2*PI*4.7*t+1))*PI/180"
+if [ -e b_moto.mp4 ]; then
+  mk scene.png -ss 1 -i b_moto.mp4 -frames:v 1
+  mk shaky.mp4 -loop 1 -framerate 30 -t 6 -i scene.png -vf "scale=2160:3840:flags=lanczos,format=gbrp,crop=1440:2560:'2*(180+(t-3)*30-($SX))':'2*(320-($SY))':exact=1,rotate='$SA':ow=iw:oh=ih:c=gray,scale=720:1280:flags=area,format=yuv420p" -c:v libx264 -crf 14 -preset fast
+  mk flicker.mp4 -loop 1 -framerate 30 -t 4 -i scene.png -vf "format=yuv444p,geq=lum='16+(lum(X,Y)-16)*(0.72+0.14*sin(2*PI*11.1*T)+0.06*sin(2*PI*6.3*T+1))':cb='128+(cb(X,Y)-128)*(0.72+0.14*sin(2*PI*11.1*T)+0.06*sin(2*PI*6.3*T+1))':cr='128+(cr(X,Y)-128)*(0.72+0.14*sin(2*PI*11.1*T)+0.06*sin(2*PI*6.3*T+1))',format=yuv420p" -c:v libx264 -crf 14 -preset fast
+  mk dark.png -i scene.png -vf "eq=brightness=-0.18:contrast=.6" -frames:v 1
+  mk noisy.png -i dark.png -vf "noise=alls=22:allf=t" -frames:v 1
+fi
 ls -la | awk '{print $5, $9}'
 # A small finished reel with known edits, for the template tests: a shot, two panels that come in one after the other, a picture in the picture, a shot that fades out.
 C="scale=540:960:force_original_aspect_ratio=increase,crop=540:960,setsar=1,fps=30"

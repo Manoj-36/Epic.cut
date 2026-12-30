@@ -50,7 +50,7 @@ export const Curves = ({ c }: { c: Clip }) => {
   return (
     <>
       <div className="ed-cv">
-      <div className="ed-ch" role="group" aria-label="Which colour">{CH.map((x) => <button type="button" key={x.id} className={ch === x.id ? 'on' : ''} aria-pressed={ch === x.id} onClick={() => { setCh(x.id); setAt(-1); }}><i style={{ background: x.color }} />{x.name}{all[x.id] ? <b aria-label="changed" /> : null}</button>)}</div>
+      <div className="ed-ch" role="group" aria-label="Which color">{CH.map((x) => <button type="button" key={x.id} className={ch === x.id ? 'on' : ''} aria-pressed={ch === x.id} onClick={() => { setCh(x.id); setAt(-1); }}><i style={{ background: x.color }} />{x.name}{all[x.id] ? <b aria-label="changed" /> : null}</button>)}</div>
       <svg ref={box} className="ed-curve" viewBox={`0 0 ${S} ${S}`} role="group" aria-label={`${CH.find((x) => x.id === ch)!.name} curve. Tap the line to add a point.`} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
         <path className="grid" d={[1, 2, 3].map((i) => `M${(i * S) / 4} 0V${S}M0 ${(i * S) / 4}H${S}`).join('')} /><path className="grid" d={`M0 ${S}L${S} 0`} />
         {CH.filter((x) => x.id !== ch && all[x.id]).map((x) => <path key={x.id} d={path(all[x.id]!)} stroke={x.color} opacity={0.35} />)}
@@ -65,7 +65,7 @@ export const Curves = ({ c }: { c: Clip }) => {
 };
 
 // ---------- colour wheels ----------
-const WHEELS: { id: WheelId; name: string }[] = [{ id: 'lo', name: 'Shadows' }, { id: 'mid', name: 'Middle' }, { id: 'hi', name: 'Highlights' }];
+const WHEELS: { id: WheelId; name: string }[] = [{ id: 'lo', name: 'Shadows' }, { id: 'mid', name: 'Midtones' }, { id: 'hi', name: 'Highlights' }];
 let lastWheel: WheelId = 'mid';
 export const Wheels = ({ c }: { c: Clip }) => {
   const [on, setOn] = useState(lastWheel), all = c.grade?.wheels ?? {}, now = all[on] ?? [0, 0, 0], name = WHEELS.find((w) => w.id === on)!.name;
@@ -90,7 +90,7 @@ export const Wheels = ({ c }: { c: Clip }) => {
         </div>); })}</div>
       <Slider label={`${name}: brightness`} value={now[2]} min={-1} max={1} reset={0} onChange={(v) => put(on, [now[0], now[1], v])} />
       <div className="px-line"><Btn small disabled={!now.some(Boolean)} onClick={() => once(write((g) => { if (g.wheels) delete g.wheels[on]; }), seen)}>Reset {name.toLowerCase()}</Btn><span className="grow" /><Btn small disabled={!hasWheels(c.grade)} onClick={() => once(write((g) => { delete g.wheels; }), seen)}>Reset all</Btn></div>
-      <Hint>Drag from the middle towards a colour. The further out, the stronger.</Hint>
+      <Hint>Drag from the middle towards a color. The further out, the stronger.</Hint>
     </>
   );
 };
@@ -102,9 +102,9 @@ export const Colours = ({ c }: { c: Clip }) => {
   const put = (k: 0 | 1 | 2, v: number) => change(write((g) => { const r = g.hsl ?? HUES.map((): [number, number, number] => [0, 0, 0]); r[i][k] = Math.abs(v) < 0.015 ? 0 : v; g.hsl = r; }), `hsl${i}${k}`, seen);
   return (
     <>
-      <div className="ed-hues" role="group" aria-label="Which colour">{HUES.map((x, j) => <button type="button" key={x.id} className={j === i ? 'on' : ''} aria-pressed={j === i} aria-label={`${x.name}${rows?.[j].some(Boolean) ? ', changed' : ''}`} title={x.name} onClick={() => { lastHue = j; setI(j); }}><i style={{ background: x.dot }} />{rows?.[j].some(Boolean) && <b />}</button>)}</div>
-      <Slider label={`${h.name}: tone`} value={row[0]} min={-1} max={1} reset={0} onChange={(v) => put(0, v)} />
-      <Slider label={`${h.name}: strength`} value={row[1]} min={-1} max={1} reset={0} onChange={(v) => put(1, v)} />
+      <div className="ed-hues" role="group" aria-label="Which color">{HUES.map((x, j) => <button type="button" key={x.id} className={j === i ? 'on' : ''} aria-pressed={j === i} aria-label={`${x.name}${rows?.[j].some(Boolean) ? ', changed' : ''}`} title={x.name} onClick={() => { lastHue = j; setI(j); }}><i style={{ background: x.dot }} />{rows?.[j].some(Boolean) && <b />}</button>)}</div>
+      <Slider label={`${h.name}: hue`} value={row[0]} min={-1} max={1} reset={0} onChange={(v) => put(0, v)} />
+      <Slider label={`${h.name}: saturation`} value={row[1]} min={-1} max={1} reset={0} onChange={(v) => put(1, v)} />
       <Slider label={`${h.name}: brightness`} value={row[2]} min={-1} max={1} reset={0} onChange={(v) => put(2, v)} />
       <div className="px-line"><Btn small disabled={!row.some(Boolean)} onClick={() => once(write((g) => { if (g.hsl) g.hsl[i] = [0, 0, 0]; }), seen)}>Reset {h.name.toLowerCase()}</Btn><span className="grow" /><Btn small disabled={!hasHsl(c.grade)} onClick={() => once(write((g) => { delete g.hsl; }), seen)}>Reset all</Btn></div>
     </>
@@ -119,15 +119,15 @@ export const Tables = ({ c }: { c: Clip }) => {
   return (
     <>
       <div className="px-line"><FilePick icon="plus" accept=".cube,.CUBE,application/octet-stream,text/plain" multiple onFiles={(f) => void bring(f)}>{busy ? 'Reading' : 'Add a .cube file'}</FilePick></div>
-      {list.length > 0 && <div className="ed-list" role="radiogroup" aria-label="Colour table">
+      {list.length > 0 && <div className="ed-list" role="radiogroup" aria-label="Color table">
         {[{ id: '', name: 'None' }, ...list].map((x) => <button type="button" key={x.id} role="radio" aria-checked={(now?.id ?? '') === x.id} className={(now?.id ?? '') === x.id ? 'on' : ''} onClick={() => use(x.id)}><span>{x.name}</span>{x.id && !player.blobs.has(x.id) ? <small>file missing</small> : null}</button>)}
       </div>}
       {now && <Slider label="Strength" value={now.amount} min={0} max={1} reset={1} onChange={(v) => change(write((g) => { if (g.lut) g.lut.amount = v; }), 'lut', seen)} />}
-      <Hint>A colour table (LUT) is a look made in another program. The file stays on this device.</Hint>
+      <Hint>A color table (LUT) is a look made in another program. The file stays on this device.</Hint>
     </>
   );
 };
 
-export type GradeTab = 'basic' | 'wheels' | 'curves' | 'colours' | 'table';
-export const GRADE_TABS: { id: GradeTab; name: string }[] = [{ id: 'basic', name: 'Basic' }, { id: 'wheels', name: 'Wheels' }, { id: 'curves', name: 'Curves' }, { id: 'colours', name: 'Single colours' }, { id: 'table', name: 'LUT' }];
+export type GradeTab = 'basic' | 'colours' | 'curves' | 'wheels' | 'table' | 'presets';
+export const GRADE_TABS: { id: GradeTab; name: string }[] = [{ id: 'basic', name: 'Basic' }, { id: 'presets', name: 'Presets' }, { id: 'colours', name: 'HSL' }, { id: 'curves', name: 'Curves' }, { id: 'wheels', name: 'Color wheel' }, { id: 'table', name: 'LUT' }];
 export const GradeTabs = ({ value, onChange }: { value: GradeTab; onChange: (t: GradeTab) => void }) => <Chips items={GRADE_TABS} value={value} onChange={onChange} />;

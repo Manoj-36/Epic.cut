@@ -122,7 +122,7 @@ export const readCube = (s: string): Table => {
     else if (/^LUT_\dD_INPUT_RANGE/i.test(l)) { const n = l.split(/\s+/).slice(1).map(Number); if (n.length > 1 && n.every(Number.isFinite)) { min.fill(n[0]); max.fill(n[1]); } }
     else if (/^[-+.\d]/.test(l)) { const n = l.split(/\s+/); if (n.length >= 3) v.push(+n[0], +n[1], +n[2]); }
   }
-  const bad = () => new Error('This is not a colour table (.cube) that Epic Cut can read.');
+  const bad = () => new Error('This is not a color table (.cube) that Epic Cut can read.');
   if (v.some((x) => !Number.isFinite(x))) throw bad();
   if (size >= 2 && size <= 129 && v.length >= size ** 3 * 3) return { size, data: Float32Array.from(v.slice(v.length - size ** 3 * 3)), min, max };
   if (flat >= 2 && flat <= 65536 && v.length >= flat * 3) {

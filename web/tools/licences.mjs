@@ -8,7 +8,9 @@ const add = (name, text) => { const own = text.split('\n').filter((l) => /^\s*co
 const none = [];
 for (const d of deps) { const f = fs.readdirSync(`node_modules/${d}`).find((x) => /^licen[cs]e/i.test(x) && fs.statSync(`node_modules/${d}/${x}`).isFile()); if (f) add(d, read(`node_modules/${d}/${f}`)); else none.push(d); }
 for (const d of fs.readdirSync('src/fonts')) add(`Font ${d}`, read(`src/fonts/${d}/LICENSE.txt`));
-const l = 'public/models/tracking/licenses'; add('YuNet', read(`${l}/YuNet-MIT.txt`)); add('EdgeTAM, MediaPipe, VitTrack, Omnilingual ASR, Whisper, PaddleOCR and Tesseract models', read(`${l}/Apache-2.0.txt`)); add('SCOWL word list', read('src/ai/text/english.LICENCE.txt'));
+const l = 'public/models/tracking/licenses'; add('YuNet', read(`${l}/YuNet-MIT.txt`)); add('EdgeTAM, MediaPipe, VitTrack, Omnilingual ASR, Whisper, PaddleOCR and Tesseract models', read(`${l}/Apache-2.0.txt`)); add('SCOWL word list', read('src/ai/text/english.LICENCE.txt')); add('RNNoise', read('src/engine/clean.LICENCE.txt'));
 add('ONNX Runtime Web', `MIT License\n\nCopyright (c) Microsoft Corporation\n\n${read('node_modules/react/LICENSE').split('\n').slice(4).join('\n')}`);
+const { GLT } = await import('../src/engine/shaders.glt.ts');
+add(`Transitions from gl-transitions, changed: ${Object.values(GLT).map((g) => `${g.of} by ${g.by}`).join(', ')}`, `MIT License\n\nCopyright (c) 2017-present gl-transitions contributors\n\n${read('node_modules/react/LICENSE').split('\n').slice(4).join('\n')}`);
 const out = [...texts.values()].map(({ body, who }) => `${who.map(([n, own]) => [n, ...own.map((o) => `  ${o}`)].join('\n')).join('\n')}\n\n${body}`).join(`\n\n${'='.repeat(60)}\n\n`);
 fs.writeFileSync('public/licences.txt', `${out}\n`); console.log(texts.size, 'texts,', Math.round(out.length / 1024), 'KB; no text in the package:', none.join(', '));

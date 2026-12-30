@@ -1,6 +1,6 @@
 # Score sheet
 
-The rule for every feature: tested on one of the owner's own videos, **90% is the minimum, 95% the target**. Below 90 it goes back into work and stays marked here. A measure is written down before tuning and is never softened. Weakest first. State of 28 December 2026.
+The rule for every feature: tested on one of the owner's own videos, **90% is the minimum, 95% the target**. Below 90 it goes back into work and stays marked here. A measure is written down before tuning and is never softened. Weakest first. State of 30 December 2026.
 
 "His clip" is the 32 s hiking clip, "reel 1" the 22.5 s one, "reel 2" the 39 s one full of words. All three stay outside this repository. **Nothing here has been measured on a real phone.** Everything ran on the build computer in Chrome, partly dressed as an iPhone.
 
@@ -30,6 +30,19 @@ The rule for every feature: tested on one of the owner's own videos, **90% is th
 
 | Feature | Score | Measured on | Try this |
 | --- | --- | --- | --- |
+| Effects (30 December): 278 | **100**: 278 of 278 are drawn, change the picture, keep its shape and look the same in the file | made-up projects with public pictures, as an iPhone, a weak Android phone and a computer (`30-looks`, `36-worn`, `39-known`); every picture looked at once by eye | Effects, search a name you know from CapCut |
+| Transitions (30 December): 176 | **100**: 176 of 176 begin on the first picture, end on the second and differ from each other | the same (`33-cuts`, `39-known`) | Tap a cut |
+| Filters (30 December): 162, each with a strength | **100**: 162 of 162 change the picture, at half strength about half as much | the same (`30-looks`, `35-adjust`) | Filters, Strength |
+| Text panel in six tabs, 82 fonts | **100** of its steps: every tab, every ready style, animations and bubbles, at 320 to 600 points wide; what is seen is what the file holds | as an iPhone, a weak phone and a computer (`43-fonts`, `44-text-looks`) | Choose a text |
+| 49 audio effects, 26 new sounds | **100** of the checks: pitch, echo and tone as each name says, heard and in the file | made-up tones and public speech (`61-soundtools`) | Choose a clip with speech, Audio effects |
+| Noise reduction | takes 4.4, 4.2, 3.1 and 1.5 dB out at four strengths of noise; the best free one we know 4.1, 3.3, 1.2 and makes the loudest worse by 1.7 | public speech with street noise | Turn it on over a clip recorded outside |
+| Stabilize | **98.5**: of the shaking 1.5% is left on Recommended, 1.6% on Most stable, 26% on Minimal cropping, never an empty edge | a public photo shaken by a known path, 6 s (`22-better`) | A clip filmed while walking |
+| Remove flickers | **99**: the light jumps by 0.21 of 255 instead of 19.19 | the same photo with a known flicker | A clip under lamps that flicker |
+| Video quality: noise | gains 2.2, 6.2 and 7.8 dB at 25, 50 and 100, and leaves a clean picture alone (42.9 dB) | a public photo with known noise | A clip filmed at night |
+| Relight, 15 lamps; Retouch | **100**: every lamp is clearly another one; Retouch changes the face (13.8 of 255) and nothing beside it (0.02) | public portraits | A face near the camera |
+| Aspect ratio, a background for each clip, crop with a straighten ruler | **100**: 12 shapes, 53 colors and 4 blurs; a picture turned by the ruler is the one worked out by hand (0.4 to 2 of 255 off) and shows no empty corner | public pictures, preview and file (`21-format`) | Aspect ratio, then Background |
+| 14 ways to blend, round corners, softer green screen edges, motion blur before or behind | **100**: each blend is what its sum says | plain colors (`23-overlays`) | Overlay, Blend |
+| Cover, search over everything, GIF, 20 word stickers, outline shapes | **100**: the cover is the first picture of the file; a GIF's pictures are the video at their moment (1.9 of 255 off); every name is found and opens where it belongs | public clips (`24-more`) | Search, then type glitch |
 | 3D text is there over the whole clip, wherever the line stood when it was made (29 December) | **100**: 47 of 47 pieces of 9 s keep their measure (37 before); in the app at the start, in the middle and at the end, on two clips | a walk with somebody close to the camera, 32.5 s, and a 10 s clip | 3D text, put the line anywhere, add a text. On the ground it still leaves the picture when the camera walks past it, as a real thing would |
 | 3D text does not shake (29 December) | **99.8** of all pictures within half a point of 720 beside the ground it lies on, usually 0.15; in the eight worst pieces **100** (72 before, up to 325 points off) | the same walk, 47 pieces, against followed corners of the ground | Play a clip with a text on the ground |
 | Several 3D texts with people in front (28 December) | **100**: a further text changes nothing but its own place in all ways tried, preview and file (0 before) | a drawn figure with its true outline, 12 mixes of texts by three overlays | Two 3D texts, People walk in front on one of them |

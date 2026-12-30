@@ -44,9 +44,9 @@ export default {
     await t.ui.press(/^delete the chosen/i); await sleep(100); t.check('and deleted again', !Object.keys((await clip(t, 1)).kf).length); await t.ui.press(/^undo/i); await t.ui.press(/^undo/i); t.check('undone twice', !Object.keys((await clip(t, 1)).kf).length);
   },
   async shapes(t) {
-    const [c] = await ready(t, MOVE); await seek(t, 1); await open(t, c.id); await part(t, 'Movement'); await sleep(200); await shot(t, '6-movement');
+    const [c] = await ready(t, MOVE); await seek(t, 1); await open(t, c.id); await part(t, 'Graphs'); await sleep(200); await shot(t, '6-movement');
     await t.ui.press(/^Bounce$/); let k = await clip(t); t.check('a shape goes to the movements under the playhead', k.kf.x[0].e === 'bounceOut' && k.kf.scale[0].e === 'bounceOut' && k.kf.x[1].e === 'linear', k.kf);
-    await t.ui.press(/^use on all/i); k = await clip(t); t.check('or to all', k.kf.x.every((q) => q.e === 'bounceOut'), k.kf); await t.ui.press(/^Smooth$/);
+    await t.ui.press(/^use on all/i); k = await clip(t); t.check('or to all', k.kf.x.every((q) => q.e === 'bounceOut'), k.kf); await t.ui.press(/^Ease in-out$/);
     const h = await t.ui.need(/^start handle/i, 'circle'), past = await t.ev(() => epic.get().past.length); await t.ui.drag(h.x, h.y, h.x - 20, h.y - 60); await sleep(150); k = await clip(t); const n = await t.ev(() => epic.get().past.length);
     t.check('dragging a handle makes a curve of its own', k.kf.x[0].e === 'curve' && k.kf.x[0].b[0] < 0.6 && k.kf.x[0].b[1] > 0.3, k.kf.x[0]); t.check('in one undo step', n === past + 1, [past, n]); await shot(t, '7-curve');
     if (phone(t)) { await part(t, 'Motion blur'); await shot(t, '8-blur'); } const b = await t.ui.need(/^motion blur$/i, 'slider'); await t.ui.tap(b.left + b.w * 0.6, b.y); await sleep(150); k = await clip(t); t.check('motion blur slider', k.motion > 0.4 && k.motion < 0.8, k.motion);

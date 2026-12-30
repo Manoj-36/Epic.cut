@@ -1,6 +1,7 @@
 // Export: draws every frame, encodes with the device's own encoder, writes MP4 or WebM.
 import { AudioSample, AudioSampleSource, BufferTarget, Mp4OutputFormat, Output, StreamTarget, type StreamTargetChunk, VideoSample, VideoSampleSource, WavOutputFormat, WebMOutputFormat, canEncodeAudio, canEncodeVideo, type AudioCodec, type VideoCodec } from 'mediabunny';
 import { projectDuration } from '../core/model.ts';
+import { coverOf } from '../core/cover.ts';
 import { allFonts } from './fonts.ts';
 import { askAgain, wantFont } from './morefonts.ts';
 import { standInsFor } from './standins.ts';
@@ -80,10 +81,11 @@ export const exportProject = async (eng: Engine, o: ExportOptions, toDisk: boole
     for (let i = 0; i < total; i++) {
       if (cancelled()) throw new Error('cancelled');
       const t = from + (i + 0.02) / o.fps; // just inside the frame, so rounding never shows the one before
-      eng.warm(p, t, true);
-      await eng.exact(p, t, undefined, false, W, H);
+      const cover = i === 0 && from < 1e-3 ? coverOf(p) : null, q = cover?.p ?? p, at = cover?.t ?? t; // the first picture of the file is the cover
+      eng.warm(q, at, true);
+      await eng.exact(q, at, undefined, false, W, H);
       await audioTo(i / o.fps + 0.6);
-      eng.comp.render(p, t, eng.pics, W, H, W, H, false);
+      eng.comp.render(q, at, eng.pics, W, H, W, H, false);
       const s = new VideoSample(eng.comp.canvas, { timestamp: i / o.fps, duration: 1 / o.fps });
       await vs!.add(s); s.close();
       const n = performance.now();

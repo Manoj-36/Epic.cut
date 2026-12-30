@@ -44,7 +44,7 @@ const Shape = () => {
     addEventListener('pointerdown', off, true); addEventListener('keydown', off as EventListener, true);
     return () => { removeEventListener('pointerdown', off, true); removeEventListener('keydown', off as EventListener, true); };
   }, [open]);
-  return <div className="tp-shape" ref={ref}><button type="button" className="btn ghost" aria-expanded={open} title={`Shape and background, ${name}`} onClick={() => setOpen(!open)}><Icon n="ratio" s={18} /><span>{name}</span></button>{open && <div className="tp-pop" role="dialog" aria-label="Canvas"><CanvasPanel /></div>}</div>;
+  return <div className="tp-shape" ref={ref}><button type="button" className="btn ghost" aria-expanded={open} title={`Shape and background, ${name}`} onClick={() => setOpen(!open)}><Icon n="ratio" s={18} /><span>{name}</span></button>{open && <div className="tp-pop" role="dialog" aria-label="Aspect ratio and background"><CanvasPanel back /></div>}</div>;
 };
 
 /** Says so when the device could not keep up and the preview was made smaller. The export is not affected. */
@@ -70,7 +70,7 @@ export const Transport = () => {
   if (phone) return (
     <div className="transport"><div className="tp-side"><Btn icon="undo" title="Undo" disabled={!(can & 1)} onClick={undo} /><Btn icon="redo" title="Redo" disabled={!(can & 2)} onClick={redo} /><PhoneKeys /></div>{play}<div className="tp-side end"><Quality /><Time phone /><Btn icon="full" title="Full-screen preview" disabled={empty} onClick={() => openFull(true)} /><Layers /></div></div>
   );
-  if (mode !== 'none') return <div className={`transport mode${mode === 'detail' || mode === 'match' ? ' fr' : ''}`}><ModeBar /></div>;
+  if (mode !== 'none') return <div className={`transport mode${mode === 'detail' || mode === 'match' || mode === 'crop' ? ' fr' : ''}`}><ModeBar /></div>;
   return (
     <div className="transport">
       <div className="tp-side"><Time phone={false} /><Quality /></div>

@@ -17,7 +17,7 @@ import { canShare, saveFile, shareFile } from './save.ts';
 import { sizeText } from './storage.ts';
 import { here, inShell } from './where.ts';
 
-type What = 'video' | 'sound' | 'picture';
+type What = 'video' | 'sound' | 'picture' | 'gif';
 type Kind = 'avc' | 'hevc' | 'av1' | 'vp9';
 const KINDS: { id: Kind; name: string; hint: string }[] = [
   { id: 'avc', name: 'MP4', hint: 'Plays everywhere: WhatsApp, Instagram, YouTube, any phone or TV.' },
@@ -69,6 +69,7 @@ const stayAwake = () => {
   return () => { over = true; document.removeEventListener('visibilitychange', ask); void lock?.release().catch(() => {}); };
 };
 
+const GIF_MOST = 20; // seconds
 export const ExportDialog = () => {
   const [p, setP] = useState<Project>(() => get().project), total = projectDuration(p), was = useMemo(saved, []);
   const [what, setWhat] = useState<What>(() => { const w = nextExport.what; nextExport.what = 'video'; return w; });
@@ -78,6 +79,7 @@ export const ExportDialog = () => {
   const [can, setCan] = useState<Record<string, boolean> | null>(null);
   const [run, setRun] = useState<{ at: number; fps: number; began: number; now: number } | null>(() => (go ? { at: 0, fps: 0, began: performance.now(), now: performance.now() } : null)), job = useRef<{ cancel: () => void } | null>(null);
   const [done, setDone] = useState<{ file: File; url: string; r: ExportResult | null } | null>(null), [error, setError] = useState(''), [saving, setSaving] = useState(''), [slept, setSlept] = useState(false);
+  const [gif, setGif] = useState({ side: 320, fps: 10 });
   const [cover, setCover] = useState(''), box = useRef<HTMLDivElement>(null);
 
   useEffect(() => { set({ toasts: get().toasts.filter((x) => x.bad) }); /* an older message must not lie on the buttons here */ player.pause(); let u = '', gone = false; player.remote.call<Blob>('snapshot', [player.time, 360]).then((b) => { if (gone) return; u = URL.createObjectURL(b); setCover(u); }, () => {}); return () => { gone = true; if (u) URL.revokeObjectURL(u); }; }, []);
@@ -106,6 +108,16 @@ export const ExportDialog = () => {
       setRun({ at: 0, fps: 0, began: performance.now(), now: performance.now() });
       try { const b = await player.remote.call<Blob>('snapshot', [player.time, Math.max(480, height)]), f = new File([b], `${p.name.replace(/[^\p{L}\p{N} _-]+/gu, '').trim() || 'Epic Cut'} ${fmtTime(player.time, p.fps).replace(/[:.]/g, '-')}.png`, { type: 'image/png' }); setDone({ file: f, url: URL.createObjectURL(f), r: null }); } catch (e) { setError((e as Error).message); }
       setRun(null); return;
+    }
+    if (what === 'gif') {
+      const began = performance.now(); let off = false; setRun({ at: 0, fps: 0, began, now: began }); job.current = { cancel: () => { off = true; } };
+      try {
+        const [gw, gh] = frameSize(p.width, p.height, gif.side), a = part ? from : 0, long = Math.min(GIF_MOST, secs), n = Math.max(1, Math.round(long * gif.fps)), at = (i: number) => a + (i + 0.02) / gif.fps, shot = async (t: number) => new Uint8ClampedArray((await player.remote.call<Uint8Array>('pixels', [t, gw, gh])).buffer as ArrayBuffer), sample: Uint8ClampedArray[] = []; for (let i = 0; i < Math.min(8, n); i++) sample.push(await shot(at(Math.floor(((i + 0.5) * n) / Math.min(8, n))))); if (off) throw new Error('cancelled');
+        const { GifMaker } = await import('../../engine/gif.ts'), g = new GifMaker(gw, gh, sample); let said = 0;
+        for (let i = 0; i < n; i++) { g.add(await shot(at(i)), Math.round(((i + 1) * 100) / gif.fps) - Math.round((i * 100) / gif.fps)); if (off) throw new Error('cancelled'); if (performance.now() - said > 100) { said = performance.now(); setRun({ at: (i + 1) / n, fps: 0, began, now: said }); } }
+        const file = new File([g.end()], `${p.name.replace(/[^\p{L}\p{N} _-]+/gu, '').trim() || 'Epic Cut'}.gif`, { type: 'image/gif' }); setDone({ file, url: URL.createObjectURL(file), r: null });
+      } catch (e) { if ((e as Error).message !== 'cancelled') setError((e as Error).message); } finally { job.current = null; setRun(null); }
+      return;
     }
     const o: ExportOptions = { height, fps, format: kind === 'vp9' ? 'webm' : 'mp4', codec: kind, quality: 0.5, bitrate: bits * 1e6, audioOnly: what === 'sound', ...(part ? { from, to } : {}) };
     const began = performance.now(), sleep = stayAwake(), hid = () => { if (document.hidden) setSlept(true); };
@@ -161,16 +173,18 @@ export const ExportDialog = () => {
         ) : (
           <div className="xside">
             <div className="xopts">
-              {what !== 'sound' && <Stops label="Resolution" note={big > 0 && height > big * 1.4 ? 'Larger than your clips, so not sharper' : SIZE_HINT[height]} items={sizes.map((s) => ({ v: s.v, name: s.name }))} value={height} onChange={setHeight} />}
+              {what === 'gif' && <><Stops label="Resolution" note="Short side of the GIF" items={[240, 320, 480].map((v) => ({ v, name: `${v}p` }))} value={gif.side} onChange={(side) => setGif({ ...gif, side })} /><Stops label="Frame rate" note="More frames move smoother and need more room" items={[8, 10, 15].map((v) => ({ v, name: String(v) }))} value={gif.fps} onChange={(fps) => setGif({ ...gif, fps })} /></>}
+              {what !== 'sound' && what !== 'gif' && <Stops label="Resolution" note={big > 0 && height > big * 1.4 ? 'Larger than your clips, so not sharper' : SIZE_HINT[height]} items={sizes.map((s) => ({ v: s.v, name: s.name }))} value={height} onChange={setHeight} />}
               {what === 'video' && <>
                 <Stops label="Frame rate" note={RATE_HINT[fps] ?? ''} items={(fine.fps.length ? fine.fps : [fps]).map((v) => ({ v, name: String(v) }))} value={fps} onChange={setFps} />
                 <Stops label="Bitrate (Mbps)" note={`Recommended for this video (${good})`} items={(fine.mbps.length ? fine.mbps : [good]).map((v) => ({ v, name: String(v) }))} value={bits} onChange={(v) => setMbps(v === good ? undefined : v)} />
               </>}
-              <p className="xsize">{total <= 0 ? 'Add a clip first.' : what === 'video' && can && !kinds.length ? inShell() ? 'This phone cannot make videos yet. Update "Android System WebView" in the Play Store, then try again.' : 'This browser cannot make videos. Try Chrome, Edge or Safari.' : what === 'picture' ? `A picture of ${w} by ${h}` : <>Estimated file size: {sizeText(bytes)}</>}</p>
+              <p className="xsize">{total <= 0 ? 'Add a clip first.' : what === 'video' && can && !kinds.length ? inShell() ? 'This phone cannot make videos yet. Update "Android System WebView" in the Play Store, then try again.' : 'This browser cannot make videos. Try Chrome, Edge or Safari.' : what === 'picture' ? `A picture of ${w} by ${h}` : what === 'gif' ? (secs > GIF_MOST ? `The first ${GIF_MOST} seconds become the GIF. Use Only a part for another stretch.` : `${secs.toFixed(1)} seconds as a GIF that plays round and round, without sound`) : <>Estimated file size: {sizeText(bytes)}</>}</p>
               <div className="xmore"><h3>More settings</h3>
-                <div className="xrow"><h4>Save as</h4><Chips items={[{ id: 'video', name: 'Video' }, { id: 'sound', name: 'Sound only' }, { id: 'picture', name: 'This frame' }]} value={what} onChange={(v) => { setWhat(v as What); setError(''); }} /></div>
+                <div className="xrow"><h4>Save as</h4><Chips items={[{ id: 'video', name: 'Video' }, { id: 'sound', name: 'Sound only' }, { id: 'picture', name: 'This frame' }, { id: 'gif', name: 'GIF' }]} value={what} onChange={(v) => { setWhat(v as What); setError(''); }} /></div>
                 {what === 'video' && <><div className="xrow"><h4>File type</h4><Chips items={kinds} value={kind} onChange={(v) => setKind(v as Kind)} /></div><p className="xnote">{KINDS.find((k) => k.id === kind)!.hint}</p></>}
                 {what === 'sound' && <p className="xnote">A WAV file with everything you hear: clips, music, fades and voice effects.</p>}
+                {what === 'gif' && <p className="xnote">For chats and pages that take no video.</p>}
                 {what === 'picture' && <p className="xnote">A PNG picture of the frame at {fmtTime(player.time, p.fps)}.</p>}
                 {what !== 'picture' && total > 0.3 && <Toggle label="Only a part" value={part} onChange={(v) => { setPart(v); if (!v) { setFrom(0); setTo(total); } }} />}
                 {what !== 'picture' && part && <>
