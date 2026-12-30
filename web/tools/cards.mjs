@@ -19,7 +19,7 @@ const MARK = Buffer.from('EPICTILE');
 const files = [], pack = (name, list) => {
   const at = {}; let parts = [MARK], size = MARK.length, n = 1;
   const close = () => { if (parts.length < 2) return; const b = Buffer.concat(parts), f = `${name}${n++}-${createHash('sha256').update(b).digest('hex').slice(0, 8)}.bin`; write(f, b); files.push(f); parts = [MARK]; size = MARK.length; };
-  for (const [key, file] of list) { const b = fs.readFileSync(file); if (parts.length > 1 && size + b.length > MOST) close(); at[key] = [files.length, size, b.length]; parts.push(b); size += b.length; }
+  for (const [key, file] of list) { const b = fs.readFileSync(file); if (parts.length > 1 && size + b.length > (name.startsWith('loop') ? 520 * 1024 : MOST)) close(); /* the test page holds 256 files */ at[key] = [files.length, size, b.length]; parts.push(b); size += b.length; }
   close(); return at;
 };
 const tiles = {}, loops = {}, sheets = {}, missing = {};
