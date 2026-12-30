@@ -1,0 +1,125 @@
+pass 90-robust/memory (high, 14.6s)
+     {"rounds":[{"round":1,"pageMB":18.9,"workerMB":19.2,"decoders":0,"pictures":0},{"round":5,"pageMB":19.6,"workerMB":19.8,"decoders":0,"pictures":0},{"round":9,"pageMB":19.8,"workerMB":22.2,"decoders":0,"pictures":0}]}
+     device: {"tier":"low","draw":42.8,"decode":0}
+skip 90-robust/offline (high, 1.9s) the dev server has no service worker: give --url of the built app
+pass 90-robust/graphicsLost (high, 5.2s)
+     device: {"tier":"low","draw":42.4,"decode":0}
+pass 90-robust/startup (high, 4.3s)
+     {"bootMs":1495,"longTasks":[{"at":753,"ms":93},{"at":1498,"ms":100}]}
+     device: {"tier":"low","draw":43.3,"decode":0}
+pass 90-robust/pageStaysFreeOnImport (high, 5.4s)
+     {"longTasks":[]}
+     device: {"tier":"low","draw":42.6,"decode":0}
+pass 90-robust/thumbnails (high, 4.6s)
+     {"hd.mp4":{"firstMs":109,"lastMs":647,"arrived":20},"code.mp4":{"firstMs":5,"lastMs":102,"arrived":20},"longgop.mp4":{"firstMs":16,"lastMs":960,"arrived":20}}
+     device: {"tier":"low","draw":42.6,"decode":0}
+pass 94-panels/onceOnly (high, 34.4s)
+     device: {"tier":"low","draw":43,"decode":0}
+pass 94-panels/chooseAndChange (high, 9.6s)
+     device: {"tier":"low","draw":43.1,"decode":0}
+pass 94-panels/trackHeads (high, 2.9s)
+     device: {"tier":"low","draw":42.9,"decode":0}
+pass 95-screen/firstScreen (high, 3.9s)
+     device: {"tier":"low","draw":43.3,"decode":0}
+pass 95-screen/everythingHasAName (high, 2.3s)
+     device: {"tier":"low","draw":42.6,"decode":0}
+skip 95-screen/touchTargets (high, 1.9s) touch screens only
+pass 95-screen/playButton (high, 4.0s)
+     device: {"tier":"low","draw":43.1,"decode":378}
+pass 95-screen/undoRedoButtons (high, 2.7s)
+     device: {"tier":"low","draw":43,"decode":0}
+pass 95-screen/splitButton (high, 2.7s)
+     device: {"tier":"low","draw":42.3,"decode":0}
+pass 95-screen/deleteButton (high, 2.6s)
+     device: {"tier":"low","draw":43,"decode":0}
+pass 95-screen/tapSelects (high, 3.8s)
+     device: {"tier":"low","draw":43.2,"decode":0}
+pass 95-screen/nothingSelectedTools (high, 2.5s)
+     device: {"tier":"low","draw":43.4,"decode":0}
+pass 95-screen/dragTimelineScrubs (high, 3.2s)
+     device: {"tier":"low","draw":42.9,"decode":0}
+skip 95-screen/pinchZooms (high, 1.8s) touch screens only
+pass 95-screen/dragEdgeTrims (high, 4.6s)
+     device: {"tier":"low","draw":43.1,"decode":59}
+pass 95-screen/holdAndDragReorders (high, 5.2s)
+     device: {"tier":"low","draw":43,"decode":59}
+pass 95-screen/panelsOpen (high, 8.9s)
+     device: {"tier":"low","draw":43.2,"decode":0}
+pass 95-screen/addTextByTapping (high, 3.5s)
+     device: {"tier":"low","draw":42.8,"decode":0}
+pass 95-screen/speedSlider (high, 3.5s)
+     device: {"tier":"low","draw":43.3,"decode":0}
+pass 95-screen/exportDialog (high, 3.1s)
+     device: {"tier":"low","draw":42.8,"decode":0}
+pass 95-screen/keyboard (high, 4.6s)
+     device: {"tier":"low","draw":43.2,"decode":61}
+pass 95-screen/keepsWorkAfterReload (high, 4.2s)
+     device: {"tier":"low","draw":43.6,"decode":0}
+skip 95-screen/sideways (high, 1.9s) phones only
+pass 95-screen/timelineStaysLight (high, 6.3s)
+     {"pageFrames":{"paints":104,"paintMedian":0.6,"paintP95":0.8,"idleP95":18,"median":17,"p95":17,"worst":18,"longTasks":0,"longest":0}}
+     device: {"tier":"low","draw":43.2,"decode":0}
+skip 96-reach/found (high, 1.7s) touch screens only
+skip 96-reach/inEditor (high, 1.8s) touch screens only
+skip 96-reach/sheets (high, 1.8s) touch screens only
+skip 96-reach/texts (high, 1.8s) touch screens only
+skip 96-reach/cutout (high, 1.8s) touch screens only
+skip 96-reach/exportDialog (high, 1.8s) touch screens only
+pass 97-walk/addedIsSeen (high, 6.7s)
+     device: {"tier":"low","draw":43,"decode":72}
+pass 97-walk/edgeUnderCutButton (high, 3.7s)
+     device: {"tier":"low","draw":42.7,"decode":0}
+skip 97-walk/sidewaysBar (high, 2.3s) phones only
+skip 97-walk/leavingClosesThePanel (high, 1.9s) phones only
+pass 97-walk/noRoomLeft (high, 3.1s)
+     device: {"tier":"low","draw":42.5,"decode":0}
+pass 98-edit/reel (high, 1.9s)
+pass 98-every/none (high, 1.9s)
+pass 98-every/noneMore (high, 1.9s)
+pass 98-every/video (high, 1.9s)
+pass 98-every/videoMore (high, 2.0s)
+pass 98-every/overlay (high, 2.4s)
+pass 98-every/overlayMore (high, 2.7s)
+pass 98-every/photo (high, 2.2s)
+pass 98-every/text (high, 1.9s)
+pass 98-every/sticker (high, 1.9s)
+pass 98-every/sound (high, 1.8s)
+skip 98-places/tools (high, 1.9s) phones only
+skip 98-places/cornersAreFree (high, 2.0s) phones only
+skip 98-places/handlesJoin (high, 1.8s) phones only
+skip 98-places/layers (high, 1.9s) phones only
+skip 98-places/split (high, 2.0s) phones only
+skip 98-places/restAndAdd (high, 1.8s) phones only
+skip 98-places/quietAdds (high, 1.8s) phones only
+pass 98-words/about (high, 4.2s)
+     device: {"tier":"low","draw":43,"decode":0}
+pass 98-words/tools (high, 9.0s)
+     device: {"tier":"low","draw":44.4,"decode":0}
+skip 99-new-parts/effectBar (high, 1.9s) phones only
+pass 99-new-parts/stopFits (high, 2.7s)
+     device: {"tier":"low","draw":43.5,"decode":26}
+pass 99-new-parts/closeUpNumber (high, 3.9s)
+     device: {"tier":"low","draw":43.4,"decode":26}
+skip 99-new-parts/transitionsInSight (high, 1.8s) phones only
+skip 99-new-parts/nameFits (high, 1.7s) phones only
+skip 99-new-parts/settingsMakeWay (high, 1.8s) phones only
+skip 99-new-parts/effectMoves (high, 1.8s) phones only
+skip 99-new-parts/showsWhatIsEdited (high, 1.8s) phones only
+skip 99-new-parts/allToolsAfterImport (high, 1.7s) phones only
+pass 99-new-parts/handlesOnlyWhereSeen (high, 4.5s)
+     device: {"tier":"low","draw":43.8,"decode":55}
+pass 99-new-parts/songLongerThanFilm (high, 4.9s)
+     device: {"tier":"low","draw":43.2,"decode":32}
+pass 99-new-parts/tileWhilePlaying (high, 3.0s)
+     device: {"tier":"low","draw":43.7,"decode":28}
+pass 99-new-parts/pictureIsComing (high, 3.5s)
+     device: {"tier":"low","draw":43,"decode":29}
+pass 99-new-parts/quickFileAndWholeEdit (high, 6.6s)
+     device: {"tier":"low","draw":43.3,"decode":0}
+pass 99-new-parts/exportOpensAtOnce (high, 8.6s)
+     {"longest standstill, ms":55}
+     device: {"tier":"low","draw":43,"decode":0}
+pass 99-new-parts/undoKeepsTheTool (high, 4.1s)
+     device: {"tier":"low","draw":43.1,"decode":24}
+
+51 passed, 0 failed, 26 skipped on high
