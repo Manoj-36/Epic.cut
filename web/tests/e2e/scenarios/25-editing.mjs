@@ -63,7 +63,7 @@ export default {
     await t.ev((id) => { epic.editClip(id, (q) => { q.grade.lut.amount = 1; }); epic.edit((q) => { q.tracks.flatMap((z) => z.clips).find((z) => z.id === id).dur = 0.5; }); }, c.id);
     const f = await exportTo(t, null, { ...O, format: 'mp4' }, 'table.mp4'), { execFileSync } = await import('node:child_process'), b = execFileSync('ffmpeg', ['-v', 'error', '-i', f.file, '-frames:v', '1', '-vf', 'scale=1:1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-']);
     t.check('the finished file has it too', Math.abs(b[0] - 64) < 12 && Math.abs(b[2] - 192) < 12, [...b]);
-    const bad = await t.ev(async () => { const y = await epic.addExtra('lut', new File(['hello'], 'x.cube')); return { y, said: T.toasts() }; }); t.check('a wrong file is refused in words', bad.y === null && bad.said.some((s) => /colour table/.test(s)), bad);
+    const bad = await t.ev(async () => { const y = await epic.addExtra('lut', new File(['hello'], 'x.cube')); return { y, said: T.toasts() }; }); t.check('a wrong file is refused in words', bad.y === null && bad.said.some((s) => /colou?r table/.test(s)), bad);
   },
   /** The six blends that read what is under them, against the usual formulas. */
   async deepBlends(t) {

@@ -15,8 +15,11 @@ const Row = ({ icon, name, about, open, onClick, busy }: { icon: string; name: s
   </button>
 );
 
+let first = '';
+/** Which row stands open the next time this is shown. */
+export const startAuto = (id: 'beat' | 'reel' | 'frame') => { first = id; };
 export const AutoTools = () => {
-  const [open, setOpen] = useState(''), [job, setJob] = useState<Job>(null), [every, setEvery] = useState<'1' | '2' | '4'>('2'), [secs, setSecs] = useState<'10' | '15' | '30'>('15');
+  const [open, setOpen] = useState(() => { const o = first; first = ''; return o; }), [job, setJob] = useState<Job>(null), [every, setEvery] = useState<'1' | '2' | '4'>('2'), [secs, setSecs] = useState<'10' | '15' | '30'>('15');
   const [picked, setPicked] = useState<Asset[]>([]), [song, setSong] = useState('');
   const songs = useStore((s) => s.project.assets).filter((a) => a.kind === 'audio'), ratio = useStore((s) => RATIOS.find((r) => r.w === s.project.width && r.h === s.project.height)?.id ?? '');
   const run = async (name: string, f: (on: (v: number) => void) => Promise<string>) => {
@@ -40,7 +43,7 @@ export const AutoTools = () => {
         <p className="fx-small">This replaces the clips on the main track. You can undo it.</p>
       </div>}
       <Row icon="adjust" name="Fix the colors" about="Balances light and color, clip by clip" busy={busy('colour')} onClick={() => void run('colour', async () => { const c = primary(), ids = c && c.assetId ? [c.id] : mainTrack(get().project).clips.map((x) => x.id); if (!ids.length) throw new Error('Add a clip first.'); const n = await autoColour(ids); return `Colors fixed on ${n} ${n === 1 ? 'clip' : 'clips'}. Fine-tune them under Adjust.`; })} />
-      <Row icon="ratio" name="Change shape, follow the person" about="Keeps people in view in a new shape" open={open === 'frame'} busy={busy('frame')} onClick={() => flip('frame')} />
+      <Row icon="ratio" name="Auto reframe" about="Keeps people in view in a new shape" open={open === 'frame'} busy={busy('frame')} onClick={() => flip('frame')} />
       {open === 'frame' && !job && <div className="fx-open"><div className="fx-shapes">{RATIOS.map((r) => <button type="button" key={r.id} className={r.id === ratio ? 'on' : ''} onClick={() => void run('frame', async (on) => { if (!mainTrack(get().project).clips.length) throw new Error('Add a clip first.'); const n = await autoReframe(r.id, on); return n ? `Now ${r.id}, following the person in ${n} ${n === 1 ? 'clip' : 'clips'}.` : `Now ${r.id}. No person was found, so the middle is kept.`; })}><i style={{ aspectRatio: `${r.w}/${r.h}` }} />{r.id}</button>)}</div></div>}
     </Section>
   );

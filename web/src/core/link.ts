@@ -53,8 +53,13 @@ export const attached = (p: Project, ids: string[]): string[] => {
   if (!p.linked) return [];
   const all = mainTrack(p).clips, gone = all.filter((c) => ids.includes(c.id));
   if (!gone.length || gone.length === all.length) return [];
-  return p.tracks.flatMap((t) => (t.kind === 'main' || t.locked ? [] : t.clips.filter((c) => !ids.includes(c.id) && gone.some((g) => c.start >= g.start - 0.02 && c.start < clipEnd(g) - 0.02) && all.every((m) => gone.includes(m) || Math.min(clipEnd(m), clipEnd(c)) - Math.max(m.start, c.start) < 0.05)).map((c) => c.id)));
+  return p.tracks.flatMap((t) => (t.kind === 'main' || t.locked ? [] : t.clips.filter((c) => !c.free && !ids.includes(c.id) && gone.some((g) => c.start >= g.start - 0.02 && c.start < clipEnd(g) - 0.02) && all.every((m) => gone.includes(m) || Math.min(clipEnd(m), clipEnd(c)) - Math.max(m.start, c.start) < 0.05)).map((c) => c.id)));
 };
+
+/** The clips that follow this one, when it is on the main track, else the clip itself. */
+export const followers = (p: Project, id: string): Clip[] => { const m = mainTrack(p).clips.find((c) => c.id === id), l = p.tracks.flatMap((t) => (t.kind === 'main' ? [] : t.clips)); return m ? l.filter((c) => c.start >= m.start - 0.02 && c.start < clipEnd(m) - 0.02) : l.filter((c) => c.id === id); };
+/** Unlinks them all, or links them again when none was linked. Returns whether they are linked now. */
+export const flipLink = (p: Project, id: string): boolean => { const l = followers(p, id), on = l.every((c) => c.free); for (const c of l) if (on) delete c.free; else c.free = true; return on; };
 
 /**
  * Moves what lies over the main track after an edit. `base` is the project before the gesture, `cur` the one before
@@ -75,6 +80,7 @@ export const relink = (base: Project, cur: Project, next: Project): boolean => {
   for (const bt of base.tracks) {
     if (bt.kind === 'main' || bt.locked) continue;
     for (const b of bt.clips) {
+      if (b.free) { plan.set(b.id, { t: b.start, dur: b.dur }); continue; }
       const i = at(was, b.start + 1e-6); if (i < 0) { plan.set(b.id, { t: b.start, dur: b.dur }); continue; }
       // Most clips cover no whole main clip, which is quickly seen.
       const w = !(b.start > was[i].start + 0.05 && (i + 1 >= was.length || clipEnd(b) < clipEnd(was[i + 1]) - 0.05)) && wide(b, was);

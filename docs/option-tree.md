@@ -15,6 +15,8 @@ Not covered: the filters, effects and transitions themselves. CapCraft has about
 
 ## Counts
 
+On 30 December: 229 have, 29 badly placed, 32 missing. Rows marked "have (30 Dec)" were built or moved that day; the note beside them says what was missing before. The table below is the state of 28 December.
+
 | Table | Rows | Have | Badly placed | Missing |
 |---|---|---|---|---|
 | Home | 27 | 13 | 5 | 9 |
@@ -75,19 +77,19 @@ Have 13, badly placed 5, missing 9.
 | Edit > cards | 2 Edit photo | Picks one photo; the frame takes the photo's shape (long side 1920), Export opens on Photo. The picker has a Collage tab | missing | Build: photo project (frame = photo, export = picture) |
 | Edit > strip | Latest 12 projects, arrow for all | Opens one | have | Home > Projects list |
 | Edit > grid, 3 in a row | 1 AutoCut | Up to 20 files: 2 s and 1.6 s taken in turn from the middle of videos, 1.5 s of photos, a changing 0.4 s transition into each | badly placed | Templates > Do it for me > Make a reel (10, 15, 30 s, song). Put it on Home as AutoCut |
-| grid | 2 Retouch | Pick a clip, Retouch panel opens | missing | Needs the Retouch panel (see Video clip) |
-| grid | 3 Photo tools > Collage | 2 to 9 photos or videos laid out together on a square | missing | Build with the Layout panel |
+| grid | 2 Retouch | Pick a clip, Retouch panel opens | have (30 Dec) | Needs the Retouch panel (see Video clip) |
+| grid | 3 Photo tools > Collage | 2 to 9 photos or videos laid out together on a square | have (30 Dec) | Build with the Layout panel |
 | grid | 3 Photo tools > Smart lighting | Sets brightness, contrast, highlights, shadows of a dark photo by itself | badly placed | Templates > Do it for me > Fix the colours |
 | grid | 3 Photo tools > Frame capture | Opens a video with Export on Photo | badly placed | Export > More settings > This frame |
 | grid | 4 Shoot and record | Phone camera records; the take starts a project | missing | Build: camera input of the browser |
-| grid | 5 Auto enhance | Pick a clip, Video quality opens | missing | Needs Video quality (see Video clip) |
-| grid | 6 Cover maker | Pick a video, Cover opens | missing | Needs Cover |
+| grid | 5 Auto enhance | Pick a clip, Video quality opens | have (30 Dec) | Needs Video quality (see Video clip) |
+| grid | 6 Cover maker | Pick a video, Cover opens | have (30 Dec) | Needs Cover |
 | grid | 7 Auto captions | Pick a video, caption sheet opens | have | Home > Captions |
 | grid | 8 Remove background | Pick a clip, cut out starts | have | Home > Cut out |
 | grid | 9 Adjust speed | Pick a video, Speed opens | have | Home > All tools > Speed |
 | grid | 10 Audio tools > Record | Pick a video, Record opens | badly placed | Only inside the editor: Audio > Record |
-| grid | 10 Audio tools > Reduce noise | Pick a video, hiss and hum are taken down | missing | Needs Reduce noise |
-| grid | 10 Audio tools > Enhance voice | Pick a video, voice made clearer | missing | Needs Enhance voice |
+| grid | 10 Audio tools > Reduce noise | Pick a video, hiss and hum are taken down | have (30 Dec) | Needs Reduce noise |
+| grid | 10 Audio tools > Enhance voice | Pick a video, voice made clearer | have (30 Dec) | Needs Enhance voice |
 | grid | 10 Audio tools > Extract audio | Pick a video, its sound becomes a clip | badly placed | Only inside: Audio > Yours > From a video |
 | Projects > tabs | Local, Trash | Trash keeps 30 days | have | Home > Recently deleted (30 days) |
 | Projects > chips | All, Video, Photo | Filters the list | missing | Only useful once photo projects exist |
@@ -108,8 +110,8 @@ Have 7, badly placed 0, missing 3.
 | Picker > tabs | 1 Videos, 2 Photos, 3 Collage (from Edit photo only) | What is listed | have | All, Videos, Photos. Collage: see Home |
 | Picker > Albums | Recents first, then each album with its count | Which album is listed | missing | A browser cannot list phone albums; the phone's own picker does. Build in the phone apps |
 | Picker > tile | Tap the ring | Picks; the number shows the order | have | Same |
-| Picker > tile | Tap the picture | Full screen look at the clip, with Add | missing | Build: hold or second tap plays it large, with Add |
-| Picker > tile | "Imported" mark | Shows what this project already has | missing | Build: small mark on tiles in use |
+| Picker > tile | Tap the picture | Full screen look at the clip, with Add | have (30 Dec) | Build: hold or second tap plays it large, with Add |
+| Picker > tile | "Imported" mark | Shows what this project already has | have (30 Dec) | Build: small mark on tiles in use |
 | Picker > strip | Chosen ones, minus sign | Takes one out | have | Strip with a cross on each |
 | Picker | Add (n) | Puts them on the main track in order | have | Add n |
 | New project | Name | Month and day plus a count, such as 1016-02 | have | Project 1, Project 2; rename in the row |
@@ -124,12 +126,12 @@ Have 16, badly placed 5, missing 15.
 
 | Where (tap path) | Option, order | What it sets | Epic Cut | Where it is now, or what to build |
 |---|---|---|---|---|
-| Top bar | 1 Close, 2 Find a tool, 3 size, 4 Export | Search opens over the editor (see Tool search) | missing | Have back, project, Export. No tool search on the phone |
-| Preview | Corner signs on text, sticker, overlay: delete, edit (text) or animation (sticker), duplicate, turn and size | Acts at once | missing | Ours has corner handles and turn only. Build delete, edit and duplicate signs |
+| Top bar | 1 Close, 2 Find a tool, 3 size, 4 Export | Search opens over the editor (see Tool search) | have (30 Dec) | Have back, project, Export. No tool search on the phone |
+| Preview | Corner signs on text, sticker, overlay: delete, edit (text) or animation (sticker), duplicate, turn and size | Acts at once | have (30 Dec) | Ours has corner handles and turn only. Build delete, edit and duplicate signs |
 | Preview | Guides | Middle lines and a small shake when caught | have | Same on our stage |
 | Play line | Full screen, Play, link switch ON/OFF, Keyframe, Undo, Redo | Link: things above follow the main clip | have | Play line; the link switch is under Hide, lock > Linked clips |
 | Timeline, left of clips | Mute clip | Silences the whole main track | badly placed | Root bar, far right: Mute clips. Put it left of the first clip |
-| Timeline, left of clips | Cover | Opens the cover page | missing | See Cover |
+| Timeline, left of clips | Cover | Opens the cover page | have (30 Dec) | See Cover |
 | Timeline, empty rows | Add audio, Add text | Opens that group | missing | Build two quiet rows under the clips |
 | Timeline, on a cut | Small square | Opens Transitions for that cut | have | Same |
 | Root | 1 Edit | Selects the main clip under the playhead | badly placed | "Edit clip", second from the end. Move to the front, call it Edit |
@@ -151,15 +153,15 @@ Have 16, badly placed 5, missing 15.
 | Root | 6 Captions (group) | Auto captions sheet opens at once; Enter captions, Auto Captions, Caption templates, Auto lyrics, Import, Export | have | Captions > Make, Lines, Style. See Captions |
 | Root | 7 Filters, 8 Adjust | One sheet, opens with a row of its own on the first change | have | Same, two sides of one sheet |
 | Root > 9 Stickers | See Sticker |  | have | Stickers |
-| Root > 10 Transcript | Speech as lines: tap goes there, bin cuts that part out of the video, Again | Cuts everything above too and closes the gap | missing | We have the words from captions. Build: cut the video by deleting lines |
-| Transcript | Remove pauses | Cuts quiet of 0.4 s and longer | badly placed | Clip > Volume > Remove silences (level 1 to 30 %, length 0.1 to 1.5 s) |
-| Root > 11 Aspect ratio | Original, 9:16, 16:9, 1:1, 4:3, 3:4, 5.8", 4:5, 2:1, 2.35:1, 1.85:1, 21:9, 1:2 | Frame shape, short side 1080 | missing | Format has Original, 9:16, 16:9, 1:1, 4:5, 3:4, 4:3, 21:9. Add 5.8", 2:1, 2.35:1, 1.85:1, 1:2; call the button Aspect ratio |
-| Root > 12 Background (group) | Color, Image, Blur | What fills the frame round a clip | badly placed | Inside Format. Give it its own button |
-| Background > Color | None, eyedropper, 53 colours | On the clip under the playhead | missing | 13 colours, any colour, 6 gradients, whole project only. Build per clip and the eyedropper |
+| Root > 10 Transcript | Speech as lines: tap goes there, bin cuts that part out of the video, Again | Cuts everything above too and closes the gap | have (30 Dec) | We have the words from captions. Build: cut the video by deleting lines |
+| Transcript | Remove pauses | Cuts quiet of 0.4 s and longer | have (30 Dec) | Clip > Volume > Remove silences (level 1 to 30 %, length 0.1 to 1.5 s) |
+| Root > 11 Aspect ratio | Original, 9:16, 16:9, 1:1, 4:3, 3:4, 5.8", 4:5, 2:1, 2.35:1, 1.85:1, 21:9, 1:2 | Frame shape, short side 1080 | have (30 Dec) | Format has Original, 9:16, 16:9, 1:1, 4:5, 3:4, 4:3, 21:9. Add 5.8", 2:1, 2.35:1, 1.85:1, 1:2; call the button Aspect ratio |
+| Root > 12 Background (group) | Color, Image, Blur | What fills the frame round a clip | have (30 Dec) | Inside Format. Give it its own button |
+| Background > Color | None, eyedropper, 53 colours | On the clip under the playhead | have (30 Dec) | 13 colours, any colour, 6 gradients, whole project only. Build per clip and the eyedropper |
 | Background > Image | None, plus | A picture behind the clip | have | Format > Background > Picture (whole project) |
-| Background > Blur | None, 4 strengths | Blurred copy of the clip | missing | One strength. Build four |
+| Background > Blur | None, 4 strengths | Blurred copy of the clip | have (30 Dec) | One strength. Build four |
 | Background | Apply to all | One background for the project | have | Ours is always for all |
-| Root, collage only > Layout | Row of small layouts, see the list | Places and crops all pictures | missing | Build |
+| Root, collage only > Layout | Row of small layouts, see the list | Places and crops all pictures | have (30 Dec) | Build |
 
 ## Video clip on the main track
 
@@ -170,7 +172,7 @@ Have 36, badly placed 15, missing 33.
 | Where (tap path) | Option, order | What it sets | Epic Cut | Where it is now, or what to build |
 |---|---|---|---|---|
 | Bar | 1 Split | Cuts at the playhead | have | Split |
-| Bar > Volume | 2 Slider | 0 to 1000, middle is 100 | missing | Ours stops at 200 %. Raise to 1000 with 100 in the middle |
+| Bar > Volume | 2 Slider | 0 to 1000, middle is 100 | have (30 Dec) | Ours stops at 200 %. Raise to 1000 with 100 in the middle |
 | Volume | Reduce noise (off) | Takes hum and hiss down | have | Reduce noise, with a strength |
 | Volume | Loudness adjustment (off) | Brings the other clips to this clip's loudness | have | Loudness: three levels, and all clips at once |
 | Bar > Animations | 3 Search, bookmark, tabs In, Out, Combo | See the lists | have | In, Out, Combo, Loop, with search and favorites; button is called Animate |
@@ -188,58 +190,58 @@ Have 36, badly placed 15, missing 33.
 | Speed > Curve > Edit | Points 0.1x to 10x, Add beat, Delete beat, Back |  | have | Same: tap to add, Remove point, up to 10 points |
 | Bar > Beats | 7 Sound strip with playhead, Add beat or Delete beat | One mark at the playhead | badly placed | Root bar > Marker. Put it in a Beats panel |
 | Beats | Auto-generate (off), Light or Intense | Marks found beats | badly placed | Volume > Find beats: All, 2nd, 4th, and Cut clips to the beat. Give Beats its own button |
-| Bar > Crop | 8 Page with frame, corners and sides | Custom, 9:16, 16:9, 1:1, 4:3, 2:1, 5.8", 2.35:1, 3:4, 1.85:1 | missing | Crop: Free, Original, 9:16, 4:5, 1:1, 4:3, 16:9, 21:9. Add 2:1, 5.8", 2.35:1, 3:4, 1.85:1 |
-| Crop | Rotate ruler | -45 to 45 degrees, start 0, picture grows so no corner shows | missing | Build: straighten |
-| Crop | Time slider, Reset | Look at another moment while cropping | missing | Reset is there. Build the time slider |
+| Bar > Crop | 8 Page with frame, corners and sides | Custom, 9:16, 16:9, 1:1, 4:3, 2:1, 5.8", 2.35:1, 3:4, 1.85:1 | have (30 Dec) | Crop: Free, Original, 9:16, 4:5, 1:1, 4:3, 16:9, 21:9. Add 2:1, 5.8", 2.35:1, 3:4, 1.85:1 |
+| Crop | Rotate ruler | -45 to 45 degrees, start 0, picture grows so no corner shows | have (30 Dec) | Build: straighten |
+| Crop | Time slider, Reset | Look at another moment while cropping | have (30 Dec) | Reset is there. Build the time slider |
 | Bar | 9 Duplicate |  | have | Duplicate |
 | Bar | 10 Replace | Other clip, same place and length | have | Replace |
 | Bar | 11 Overlay | Moves the clip above the main track | have | To overlay |
-| Bar > Adjust | 12 Tabs Presets, Filters, Adjust, Video quality |  | missing | Ours has Filters and Adjust. Add Presets and Video quality |
-| Presets | List: name, what it changes, bin | Puts saved settings on the clip | missing | Build. Copy look covers one look only |
+| Bar > Adjust | 12 Tabs Presets, Filters, Adjust, Video quality |  | have (30 Dec) | Ours has Filters and Adjust. Add Presets and Video quality |
+| Presets | List: name, what it changes, bin | Puts saved settings on the clip | have (30 Dec) | Build. Copy look covers one look only |
 | Adjust > Smart | Auto adjust | Reads the picture, sets light and colour; slider 0 to 100, starts at 100 | badly placed | Templates > Do it for me > Fix the colours. Put it first in Adjust, with the slider |
 | Adjust > Smart | Color correction | Only warmth, hue, saturation; slider 0 to 100 | missing | Build beside it |
 | Adjust > Customize | Brightness, Contrast, Saturation | -100 to 100, start 0 | have | Brightness, Contrast, Colour strength (call it Saturation) |
-| Customize | Brilliance | -100 to 100 | missing | Build: lifts dull middle tones |
+| Customize | Brilliance | -100 to 100 | have (30 Dec) | Build: lifts dull middle tones |
 | Customize | Sharpen | 0 to 100 | have | Sharpen |
-| Customize | Clarity | -100 to 100 | missing | Build: contrast of edges |
+| Customize | Clarity | -100 to 100 | have (30 Dec) | Build: contrast of edges |
 | Customize > HSL | Red, orange, yellow, green, cyan, blue, purple, magenta | Hue, Saturation, Lightness, each -100 to 100; Reset | have | Adjust > Single colours. Call it HSL |
 | Customize > Graphs | White, red, green, blue line | Up to 8 points; drag past a neighbour removes one | have | Adjust > Curves, 12 points, 5 ready shapes |
 | Customize > Color wheel | Shadows, Midtones, Highlights | Dot for colour, slider for light | have | Adjust > Wheels |
 | Customize | Highlights, Shadows | -100 to 100 | have | Same |
-| Customize | Whites, Blacks | -100 to 100 | missing | Build both |
+| Customize | Whites, Blacks | -100 to 100 | have (30 Dec) | Build both |
 | Customize | Temp, Hue | 2000 to 11000, start 6500; -100 to 100 | have | Warmth, Tint. Call them Temp and Hue |
 | Customize | Fade, Vignette, Grain | 0 to 100, start 0 | have | Fade, Dark edges, Grain. Call it Vignette |
 | Adjust | Reset, Apply to all |  | have | Same |
-| Adjust | Save preset | Kept as Preset 1, 2 and so on | missing | Build with Presets |
+| Adjust | Save preset | Kept as Preset 1, 2 and so on | have (30 Dec) | Build with Presets |
 | Bar > Filters | 13 Search, import, bookmark, All and kinds, None | One filter a clip; tile wears a band in its own colour | have | Same |
 | Filters | Import a .cube look | Kept under Imported for every project; hold to remove | badly placed | Adjust > LUT. Add an upload sign beside the search |
 | Filters | Intensity, Apply to all | 0 to 100, starts at 100 | have | Strength, Use on all clips |
 | Bar > Retouch | 14 Smooth | 0 to 100, start 0 | badly placed | Effects > Classic > Smooth skin |
-| Retouch | Brighten, Reset | 0 to 100, start 0 | missing | Build a Retouch button with both; face only, we know the face |
-| Bar > Video quality | 15 Auto enhance | Light, colour, a little sharpness and cleaning; slider 0 to 100, starts at 100 | missing | Build on Fix the colours |
+| Retouch | Brighten, Reset | 0 to 100, start 0 | have (30 Dec) | Build a Retouch button with both; face only, we know the face |
+| Bar > Video quality | 15 Auto enhance | Light, colour, a little sharpness and cleaning; slider 0 to 100, starts at 100 | have (30 Dec) | Build on Fix the colours |
 | Video quality | Enhance quality | Sharper picture, slider 0 to 100, starts at 50 | badly placed | Adjust > Sharpen, Effects > Crisp detail |
-| Video quality | Reduce image noise | 0 to 100, starts at 50 | missing | Build |
+| Video quality | Reduce image noise | 0 to 100, starts at 50 | have (30 Dec) | Build |
 | Video quality | Auto adjust | As in Smart | badly placed | As above |
-| Video quality | Stabilize | None, Minimal cropping, Recommended, Most stable; start None | missing | Build. We already follow points, so the base is there |
+| Video quality | Stabilize | None, Minimal cropping, Recommended, Most stable; start None | have (30 Dec) | Build. We already follow points, so the base is there |
 | Video quality | Optical flow | Draws in-between pictures for slowed clips | missing | Heavy on phones; later |
 | Video quality | Super resolution (off) | Model makes the picture larger and clearer | missing | Heavy; later or never |
-| Video quality | Remove flickers | Evens the light from picture to picture | missing | Build |
+| Video quality | Remove flickers | Evens the light from picture to picture | have (30 Dec) | Build |
 | Bar > Remove BG > Auto removal | 16 Runs at once, second tap brings it back | Person cut out | have | Cutout > Quick, people only |
 | Remove BG > Custom removal | Smart brush, Brush, Smart eraser, Eraser, Size 1 to 30 (start 6) | Paint what stays | missing | Ours works with points and a frame, edges Soft, Tighter, Clean colour. Build a brush |
 | Remove BG > Chroma key | Ring on the picture, Intensity 1 to 60 (30), Shadow 0 to 50 (10) | One colour becomes clear | have | Green screen: pick, Strength, Soft edge. Put it inside Remove BG |
-| Chroma key | Feather edge 0 to 100 (0), Clean up edge 0 to 100 (50) | Softer edge, green rim removed | missing | Build both |
+| Chroma key | Feather edge 0 to 100 (0), Clean up edge 0 to 100 (50) | Softer edge, green rim removed | have (30 Dec) | Build both |
 | Remove BG > Change BG |  | Opens Background once cut out | have | Cutout > Behind it: blur, picture or video, colour |
-| Bar > Relight | 17 None, tabs Facial, Ambient, Creative; five lights each | Strength 0 to 100 | missing | Build. See the list |
+| Bar > Relight | 17 None, tabs Facial, Ambient, Creative; five lights each | Strength 0 to 100 | have (30 Dec) | Build. See the list |
 | Bar > Opacity | 18 Slider | 0 to 100, start 100 | have | Opacity, fifth slider down in a page called Basic. Put it first when opened by this button |
 | Bar > Motion blur | 19 Blur, Blend | 0 to 100, both start at 0, both needed | badly placed | One slider at the foot of Animation, and Keyframes > Motion blur. Give it its own button |
-| Motion blur | Direction: Both, Forward, Backward; Times: Once, Twice |  | missing | Build the two choices |
+| Motion blur | Direction: Both, Forward, Backward; Times: Once, Twice |  | have (30 Dec) | Build the two choices |
 | Bar > Transform | 20 Rotate | A quarter turn | badly placed | Hidden in Opacity |
 | Transform | Mirror | Flips left to right | badly placed | Hidden in Opacity, also top to bottom |
 | Transform > Advanced | Position X, Y -300 to 300; Zoom 5 to 800 %; Rotate -180 to 180; Reset |  | badly placed | Opacity > Size, Left to right, Up and down, Rotation. Make a Transform button |
 | Bar > Auto reframe | 21 9:16, 16:9, 1:1, 4:5, 4:3, 3:4, Reframe | New shape, person kept in view | badly placed | Templates > Do it for me > Change shape |
-| Bar > Stabilize | 22 As above |  | missing | Build |
+| Bar > Stabilize | 22 As above |  | have (30 Dec) | Build |
 | Bar > Camera tracking | 23 Ring on the subject, Zoom 100 to 200 % (130), Track | Picture moves to hold the subject | badly placed | Follow > Keep in the middle: Closer 1 to 3, Calm |
-| Bar | 24 Extract audio, then Recover audio | Sound on its own track, and back | missing | Detach audio is there; build Recover (Undo is the only way back) |
+| Bar | 24 Extract audio, then Recover audio | Sound on its own track, and back | have (30 Dec) | Detach audio is there; build Recover (Undo is the only way back) |
 | Bar > Isolate voice | 25 Switch (off) | Music and noise behind a voice removed by a model | missing | Later; needs a model |
 | Bar | 26 Reduce noise | On or off | have | Reduce noise, with a strength |
 | Bar > Audio effects | 27 Tabs Voice filters, Voice characters; search; Original first; 46 sounds | One a clip | have | Audio effects: 49 sounds in five kinds, search, None first |
@@ -249,9 +251,9 @@ Have 36, badly placed 15, missing 33.
 | Bar > Mask | 31 See the masks list |  | have | Mask |
 | Mask | Invert (off) | Hides the inside | have | Invert |
 | Mask > Adjust | Position, Size, Rotate -180 to 180, Feather 0 to 100 | Also by hand on the picture | have | Same, with keyframes |
-| Mask > Adjust | Round (rectangle) | 0 to 100, start 0 | missing | Build: round corners |
-| Bar | 32 Unlink, Link | Things above this clip stay when it moves | missing | Only for the whole project: Hide, lock > Linked clips |
-| Bar | 33 Transcript | As in the root bar | missing | Build |
+| Mask > Adjust | Round (rectangle) | 0 to 100, start 0 | have (30 Dec) | Build: round corners |
+| Bar | 32 Unlink, Link | Things above this clip stay when it moves | have (30 Dec) | Only for the whole project: Hide, lock > Linked clips |
+| Bar | 33 Transcript | As in the root bar | have (30 Dec) | Build |
 | Bar > Graphs | 34 Grey until there are two keyframes | See Graphs | badly placed | Keyframes > Movement. Show a Graphs button once two keys exist |
 
 ## Photo
@@ -263,7 +265,7 @@ Have 3, badly placed 1, missing 1.
 | Where (tap path) | Option, order | What it sets | Epic Cut | Where it is now, or what to build |
 |---|---|---|---|---|
 | Bar | Split, Animations, Effects, Delete, Crop, Duplicate, Replace, Overlay | As for a video | have | Split, Animation, Delete, Filters, Adjust first, then the rest |
-| Bar | Adjust, Filters, Retouch, Video quality, Remove BG, Relight, Opacity | As for a video | missing | Retouch, Video quality, Relight missing here too |
+| Bar | Adjust, Filters, Retouch, Video quality, Remove BG, Relight, Opacity | As for a video | have (30 Dec) | Retouch, Video quality, Relight missing here too |
 | Bar | Transform, Auto reframe | As for a video | badly placed | As for a video |
 | Bar | Mask, Unlink, Graphs | As for a video | have | Mask, Keyframes |
 | Combo animation | Drift | Slow zoom over the whole photo | have | Animation > Loop > Slow zoom in |
@@ -276,11 +278,11 @@ Have 6, badly placed 1, missing 2.
 
 | Where (tap path) | Option, order | What it sets | Epic Cut | Where it is now, or what to build |
 |---|---|---|---|---|
-| Bar | 1 Add overlay | Another one without going back | missing | Build: first button, set apart by a line |
+| Bar | 1 Add overlay | Another one without going back | have (30 Dec) | Build: first button, set apart by a line |
 | Bar > Splice (blend) | 4 Modes with a small sample | See below; under them Opacity 0 to 100 (100) | badly placed | Opacity > Blend, at the very end of the page. Own button for overlays, with a picture for each mode |
 | Splice | Normal, Darken, Overlay, Lighten, Difference |  | have | Same names |
 | Splice | "Filter", "Slide", "Hard", "Soft", "Color burn", "Dodge", "Add" | They do screen, multiply, hard light, soft light, colour burn, colour dodge, add | have | Screen, Multiply, Hard light, Soft light, Colour burn, Colour dodge, Add |
-| Splice | Burn (linear), Exclusion |  | missing | Build two modes |
+| Splice | Burn (linear), Exclusion |  | have (30 Dec) | Build two modes |
 | Bar | Maintrack | Moves it down to the main track | have | To main |
 | Bar > Layer | Pictures side by side, front one left; hold and drag; To front, To back; filter: All, Text and stickers | Who covers whom | have | Layer: list with grip, Up, Down, To front, To back |
 | Bar > Tracking | Ring on the picture, Start | The overlay follows that spot | have | Follow: face, body, hands, object, point; asks more, does more. Call it Tracking |
@@ -330,7 +332,7 @@ Have 37, badly placed 0, missing 3.
 | Styles > Bold italic | U | Underline | have | Same |
 | Styles > Case | TT | All capitals | have | AA |
 | Styles > Case | tt, Tt | Small letters, first letters large | have | aa, Aa |
-| Effects (word art) | Search, bookmark, Trending, Glow, Outline, Gradient, Comic; None | Fill or gradient, outline, second outer line, glow, shadow at once | missing | Build the tab; needs glow and a second outline first |
+| Effects (word art) | Search, bookmark, Trending, Glow, Outline, Gradient, Comic; None | Fill or gradient, outline, second outer line, glow, shadow at once | have (30 Dec) | Build the tab; needs glow and a second outline first |
 | Animations | Search, bookmark, In, Out, Loop | In and Out 0.5 s; Loop has Speed 0.2 to 3 s a round (1) | have | Same, and Fine-tune by letter, word, line |
 | Animations > Loop | Speed | Length of one round | have | 0.25x to 3x |
 | Bubbles | None, 16 plates of 7 shapes | Plate, its line and the word colour together | have | 11 shapes, 21 looks |
@@ -343,13 +345,13 @@ Have 3, badly placed 2, missing 3.
 
 | Where (tap path) | Option, order | What it sets | Epic Cut | Where it is now, or what to build |
 |---|---|---|---|---|
-| Bar | 1 Stickers | Another one without going back | missing | Build: first button, set apart |
+| Bar | 1 Stickers | Another one without going back | have (30 Dec) | Build: first button, set apart |
 | Bar | Split, Animations, Duplicate, Delete, Multi-select, Layers, Tracking |  | have | Same; Follow = Tracking |
 | Bar | Mirror | Flips it | badly placed | Under Opacity |
 | Bar | Basic | Position, Zoom, Rotate | badly placed | Under Opacity |
 | Sheet | Search | Over all shelves | have | Find a sticker |
-| Sheet | 1 Own photo | A picture from the phone as a sticker | missing | Overlay does it; build the sign in the first place |
-| Sheet | 2 Bookmark | Kept by holding one | missing | Build |
+| Sheet | 1 Own photo | A picture from the phone as a sticker | have (30 Dec) | Overlay does it; build the sign in the first place |
+| Sheet | 2 Bookmark | Kept by holding one | have (30 Dec) | Build |
 | Sheet | 3 Shapes, Labels, Doodles, Smileys, Hands, Love, Party, Nature, Food, Travel, Things | See the list | have | Shapes, Faces, Hands and people, Hearts and sparks, Places, Nature, Food, Things, Signs. Labels are missing, see the list |
 
 ## Shape and drawing
@@ -360,9 +362,9 @@ Have 2, badly placed 0, missing 8.
 
 | Where (tap path) | Option, order | What it sets | Epic Cut | Where it is now, or what to build |
 |---|---|---|---|---|
-| Stickers > Shapes | Rectangle, circle, triangle, line, arrow, star, heart, hexagon, diamond | Real shapes whose colours can be changed | missing | All but diamond. Build it |
+| Stickers > Shapes | Rectangle, circle, triangle, line, arrow, star, heart, hexagon, diamond | Real shapes whose colours can be changed | have (30 Dec) | All but diamond. Build it |
 | Shape bar > Style > Fill | None, colours, eyedropper | Not for line and arrow | have | Opacity > Colour. No "none" |
-| Style > Outline | None, colour, Thickness 0 to 100 (15 when switched on) |  | missing | Build: fill none plus outline |
+| Style > Outline | None, colour, Thickness 0 to 100 (15 when switched on) |  | have (30 Dec) | Build: fill none plus outline |
 | Shape bar | The rest is the text bar | Text to speech, Effects, Auto split are grey | have | Sticker bar |
 | Draw > Basic | Pen, Marker, Glow, Outline, Dashed, Dotted, Chalk, Arrow | Line by finger | missing | Build. Our drawn lines (d-loop and others) already know how to be drawn point by point |
 | Draw > Pattern | Hearts, Stars, Bubbles, Rainbow | Little pictures along the line | missing | Build |
@@ -389,7 +391,7 @@ Built on 28 December: all but Isolate voice, Transcript and Record in this bar (
 | Bar > Isolate voice | 10 Switch |  | missing | Later |
 | Bar > Audio effects | 11 | As for a video | have | Audio effects, 49 sounds |
 | Bar | 12 Enhance voice, 13 Reduce noise | On or off | have | Both with a strength; also Loudness |
-| Bar | 14 Transcript |  | missing | Build |
+| Bar | 14 Transcript |  | have (30 Dec) | Build |
 
 ## Effect layer
 
@@ -473,7 +475,7 @@ Have 9, badly placed 0, missing 1.
 | Video | 2 Frame rate | 24, 25, 30, 50, 60; start 30 | have | Same |
 | Video | 3 Bitrate (Mbps) | 5 to 100, anything between; suggested value sticks | have | Steps, recommended one named |
 | Video | Estimated file size |  | have | Same |
-| GIF | Resolution 240, 320, 480 (p); Frame rate 8, 10, 15 | Looping picture without sound | missing | Build |
+| GIF | Resolution 240, 320, 480 (p); Frame rate 8, 10, 15 | Looping picture without sound | have (30 Dec) | Build |
 | Photo | Resolution | The picture at the playhead | have | This frame, a PNG |
 | While it works | Percent on the picture, cancel; app may be left |  | have | Percent, time left, Stop |
 | Ready | Share, Open, Done, New project |  | have | Save, Share, Export again |
@@ -487,9 +489,9 @@ Have 0, badly placed 0, missing 3.
 
 | Where (tap path) | Option, order | What it sets | Epic Cut | Where it is now, or what to build |
 |---|---|---|---|---|
-| Tab 1 Video frame | Slider through the video, time | Chooses the picture | missing | Our cover is taken by itself. Build the page |
-| Tab 2 Add from album |  | Picks a photo, cut to the video's shape; Choose another picture | missing | Build |
-| Top | Close, Reset, Save | Used on Home only; it is not put into the exported video | missing | Build, and offer to save it as a picture for Instagram and YouTube |
+| Tab 1 Video frame | Slider through the video, time | Chooses the picture | have (30 Dec) | Our cover is taken by itself. Build the page |
+| Tab 2 Add from album |  | Picks a photo, cut to the video's shape; Choose another picture | have (30 Dec) | Build |
+| Top | Close, Reset, Save | Used on Home only; it is not put into the exported video | have (30 Dec) | Build, and offer to save it as a picture for Instagram and YouTube |
 
 ## Tool search
 
@@ -499,10 +501,10 @@ Have 0, badly placed 0, missing 4.
 
 | Where (tap path) | Option, order | What it sets | Epic Cut | Where it is now, or what to build |
 |---|---|---|---|---|
-| Field | "Describe what you want to do", Done | Finds tools of the chosen clip, the root bar, all groups, and up to 8 effects by name | missing | Type to edit does edits from a sentence but does not list tools. Build one field that does both |
+| Field | "Describe what you want to do", Done | Finds tools of the chosen clip, the root bar, all groups, and up to 8 effects by name | have (30 Dec) | Type to edit does edits from a sentence but does not list tools. Build one field that does both |
 | Empty > Recommended | Flip video horizontally, Add auto captions, Reduce video noise | One tap does it | missing | Type to edit shows examples; make them tappable |
 | Empty > Trending | 4 effects, 4 sounds (Whoosh, Pop, Ding, Boom), More | Adds at the playhead | missing | Build from our Trending shelf |
-| Results | Tools in rows of four, then Effects with pictures |  | missing | Search in effects, filters, transitions, sounds, stickers is separate today |
+| Results | Tools in rows of four, then Effects with pictures |  | have (30 Dec) | Search in effects, filters, transitions, sounds, stickers is separate today |
 
 # Part 2: the lists
 
