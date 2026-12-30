@@ -141,7 +141,7 @@ heart: heartbeat|heart beat
 wave: wavy|waving
 rainbow: rainbow colours|rainbow colors
 swing: swinging`);
-for (const [k, all] of [['effect', EFFECTS], ['transition', TRANSITIONS], ['in', ANIM_IN], ['loop', ANIM_LOOP]] as const) nick(k, all, Object.entries(ALSO[k]).map(([id, w]) => `${id}: ${w}`).join('\n'));
+for (const [k, all] of [['filter', FILTERS], ['effect', EFFECTS], ['transition', TRANSITIONS], ['in', ANIM_IN], ['loop', ANIM_LOOP]] as const) nick(k, all, Object.entries(ALSO[k]).map(([id, w]) => `${id}: ${w}`).join('\n'));
 nick('sfx', SOUNDS, `
 whoosh: whoosh|swoosh|woosh
 camera: camera click|shutter|camera sound|camera shutter

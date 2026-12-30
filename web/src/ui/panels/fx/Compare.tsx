@@ -5,7 +5,7 @@ import { Icon } from '../../icons.tsx';
 import { previewAs, settle, showPreview } from '../../store.ts';
 
 export type Part = 'filter' | 'effect' | 'colour';
-const without: Record<Part, (c: Clip) => Clip> = { filter: (c) => ({ ...c, filter: '' }), effect: (c) => ({ ...c, effect: '' }), colour: (c) => ({ ...c, adjust: { ...ZERO_ADJUST }, grade: undefined }) };
+const without: Record<Part, (c: Clip) => Clip> = { filter: (c) => ({ ...c, filter: '' }), effect: (c) => ({ ...c, effect: '' }), colour: (c) => ({ ...c, adjust: { ...ZERO_ADJUST }, auto: undefined, grade: undefined }) };
 
 export const Compare = ({ id, part }: { id: string; part: Part }) => {
   const mine = useRef<((p: Project) => Project) | null>(null);

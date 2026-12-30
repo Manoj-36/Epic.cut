@@ -127,7 +127,8 @@ export const colourFor = (px: ArrayLike<number>): Partial<Adjust> => {
   const s = sat / n; if (s > 0.02) out.saturation = round((0.24 - s) * 0.5, 0.15);
   return out;
 };
-export const autoColour = async (ids: string[]) => {
+/** Puts what a clip's own picture asks for on it, apart from the sliders (`Clip.auto`): all of it, or only the colours. */
+export const autoColour = async (ids: string[], only: 'all' | 'color' = 'all') => {
   const p = get().project, found = new Map<string, Partial<Adjust>>();
   for (const id of ids) {
     const c = findClip(p, id)?.clip;
@@ -141,7 +142,7 @@ export const autoColour = async (ids: string[]) => {
     }
     if (parts.length) found.set(id, colourFor(parts));
   }
-  if (found.size) edit((q) => { for (const [id, a] of found) { const c = findClip(q, id)?.clip; if (c) Object.assign(c.adjust, a); } });
+  if (found.size) edit((q) => { for (const [id, a] of found) { const c = findClip(q, id)?.clip; if (c) c.auto = { all: c.auto?.all, color: c.auto?.color, by: a, [only]: 1 }; } });
   return found.size;
 };
 

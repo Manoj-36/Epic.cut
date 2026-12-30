@@ -5,7 +5,7 @@ import { Btn } from '../../kit.tsx';
 import { Icon } from '../../icons.tsx';
 import { usePhone } from '../../phone.ts';
 import { useSwipe } from '../../swipe.ts';
-import { ALSO } from '../../../core/catalog.ts';
+import { ALSO, GROUP_WORDS } from '../../../core/catalog.ts';
 import { mainTrack } from '../../../core/model.ts';
 import { SHELVES, type ShelfSet } from '../../../core/shelves.ts';
 import { guess } from '../../../engine/device.ts';
@@ -37,7 +37,7 @@ const Open = createContext<[boolean, (v: boolean) => void] | null>(null);
 export const useOpen = (first: () => boolean) => { const own = useState(first); return useContext(Open) ?? own; };
 
 /** The colour under a filter's picture where none was made for it. */
-const BAND: Record<string, string> = { Everyday: '#4f7fa3', Portrait: '#9a6250', Soft: '#a98f86', Food: '#a8642a', Travel: '#2f7a78', Night: '#3a3a78', Festival: '#a3541f', Cinema: '#1f5a5c', Film: '#7a5a34', 'Black and white': '#565656', Bold: '#8a2f6a' };
+const BAND: Record<string, string> = { Life: '#4f7fa3', Portrait: '#9a6250', Food: '#a8642a', Scenery: '#2f7a78', Night: '#3a3a78', Festival: '#a3541f', Movies: '#1f5a5c', Film: '#7a5a34', 'Black & white': '#565656', Stylized: '#8a2f6a' };
 
 /** A look without a finished picture is shown on the person's own clip. Only then is a frame of it read: that takes a decoder away from the film. */
 const Live = ({ kind, id, on }: { kind: Kind; id: string; on: boolean }) => {
@@ -73,8 +73,15 @@ const FxTile = ({ kind, item, on, kept, band, wall, onPick }: { kind: Kind; item
   );
 };
 
+/** What a word finds: names first, then other words, then whole groups. */
+const search = (kind: Kind, items: Item[], find: string) => {
+  const also = ALSO[kind as keyof typeof ALSO] ?? {}, rank = (i: Item) => { const n = i.name.toLowerCase(), w = `|${(also[i.id] ?? '').toLowerCase()}`; return n.startsWith(find) ? 0 : n.includes(find) ? 1 : w.includes(`|${find}`) ? 2 : w.includes(find) ? 3 : `${i.group} ${kind === 'filter' ? GROUP_WORDS[i.group] ?? '' : ''}`.toLowerCase().includes(find) ? 4 : 9; };
+  return items.map((i): [Item, number] => [i, rank(i)]).filter((x) => x[1] < 9).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
+};
+
 const FAV = '\u2606', RECENT = 'Recent';
-export const Grid = ({ kind, set = kind as ShelfSet, items, value, onPick, none, bare, head, lead, children }: {
+export const Grid = ({ kind, set = kind as ShelfSet, items, value, onPick, none, bare, head, lead, tool, children }: {
+  tool?: ReactNode /* a button beside the search */;
   bare?: boolean /* what is chosen has its settings elsewhere */; kind: Kind; set?: ShelfSet /* which tabs */; items: Item[]; value: string; onPick: (id: string) => void; none?: boolean;
   head?: ReactNode /* the top line, in place of the search field */; lead?: ReactNode /* above the pictures, scrolls with them */; children?: ReactNode;
 }) => {
@@ -94,7 +101,7 @@ export const Grid = ({ kind, set = kind as ShelfSet, items, value, onPick, none,
   useEffect(() => { const r = row.current; if (!r) return; const f = (e: WheelEvent) => { if (!e.deltaX && r.scrollWidth > r.clientWidth) { e.preventDefault(); r.scrollLeft += e.deltaY; } }; r.addEventListener('wheel', f, { passive: false }); return () => r.removeEventListener('wheel', f); }, [looking, !q.trim()]);
   const go = (name: string) => { setTab(name); setShown(recent); const b = grid.current?.closest('.sheet-body, .lib'); if (b && top.current) { const gap = grid.current!.getBoundingClientRect().top - top.current.getBoundingClientRect().bottom; if (gap < 0) b.scrollTop += gap - 4; } };
   const byId = (ids: string[]) => ids.map((s) => items.find((i) => i.id === s)).filter((i): i is Item => !!i), find = q.trim().toLowerCase();
-  const list = find ? items.filter((i) => `${i.name} ${i.group} ${kind in ALSO ? ALSO[kind as 'effect' | 'transition'][i.id] ?? '' : ''}`.toLowerCase().includes(find)) : byId(tab === FAV ? stars : tab === RECENT ? shown : shelves.find((s) => s.name === tab)?.ids ?? shelves[0].ids);
+  const list = find ? search(kind, items, find) : byId(tab === FAV ? stars : tab === RECENT ? shown : shelves.find((s) => s.name === tab)?.ids ?? shelves[0].ids);
   const names = shelves.map((s) => s.name); if (again) names.splice(1, 0, RECENT); const all = [FAV, ...names], beside = (way: 1 | -1) => (find || looking ? undefined : all[all.indexOf(tab) + way]);
   useSwipe(wall, (way) => beside(way) !== undefined, (way) => { const n = beside(way); if (n) go(n); });
   const what = kind === 'effect' ? 'effects' : kind === 'filter' ? 'filters' : 'transitions', fold = phone && !!head /* the search field takes the place of the tabs */;
@@ -105,9 +112,9 @@ export const Grid = ({ kind, set = kind as ShelfSet, items, value, onPick, none,
       <div className="fx">
         <div className="fx-top" ref={top}>
           {head && <div className="fx-line1">{head}</div>}
-          {!fold && <div className="fx-line1">{field}</div>}
+          {!fold && <div className="fx-line1">{field}{tool}</div>}
           {fold && looking ? field : !find && <div className="fx-chips">
-            {fold && <Btn icon="search" title="Search" onClick={() => setLooking(true)} />}
+            {fold && <Btn icon="search" title="Search" onClick={() => setLooking(true)} />}{fold && tool}
             <button type="button" className={`fx-mark${tab === FAV ? ' on' : ''}`} aria-pressed={tab === FAV} title="Favourites" aria-label="Favourites" onClick={() => go(FAV)}><Icon n="bookmark" s={20} /></button>
             <div className="fx-tabs" ref={row}>{names.map((n) => <button type="button" key={n} className={n === tab ? 'on' : ''} aria-pressed={n === tab} onClick={() => go(n)}>{n}</button>)}</div>
           </div>}

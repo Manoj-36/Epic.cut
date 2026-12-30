@@ -25,7 +25,7 @@ export const Chosen = ({ kind, c, children }: { kind: 'effect' | 'filter'; c: Cl
       <header><Pic key={id} kind={kind} id={id} /><span><b>{item.name}</b><small>{item.group}</small></span><button type="button" className={`fx-fav${fav ? ' on' : ''}`} aria-pressed={fav} title={fav ? 'Remove from favourites' : 'Add to favourites'} aria-label="Favourite" onClick={() => toggle(id)}><Icon n="bookmark" s={20} /></button><Btn icon="trash" title={`Remove this ${kind}`} onClick={off} /></header>
       <div className="fx-two"><Btn icon="replace" onClick={browse}>Change</Btn><Compare id={c.id} part={kind} /></div>
       {children}
-      {kind === 'filter' && !layer && <Btn icon="copy" onClick={() => filterAll(c)}>Use on all clips</Btn>}
+      {kind === 'filter' && !layer && <Btn icon="copy" onClick={() => filterAll(c)}>Apply to all</Btn>}
     </div>
   );
 };

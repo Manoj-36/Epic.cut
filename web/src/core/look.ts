@@ -23,7 +23,7 @@ const keys = (from: Clip, to: Clip, props: KfProp[]) => { const kf = sliceKeys(f
 const of = (part: string) => KF_PROPS.filter((k) => k.startsWith(part));
 
 const does: Record<LookPart, (a: Clip, b: Clip) => void> = {
-  colour: (a, b) => { take(a, b, ['adjust', 'adjustAmount', 'grade', 'filter', 'filterAmount']); keys(a, b, ['filterAmount', 'adjustAmount', ...of('adjust.')]); },
+  colour: (a, b) => { take(a, b, ['adjust', 'auto', 'adjustAmount', 'grade', 'filter', 'filterAmount']); keys(a, b, ['filterAmount', 'adjustAmount', ...of('adjust.')]); },
   effect: (a, b) => { take(a, b, ['effect', 'effectAmount', 'effectSpeed', 'effectSize', 'effectWay', 'effectLabel', 'tones']); keys(a, b, ['effectAmount']); },
   motion: (a, b) => take(a, b, ['animIn', 'animInDur', 'animOut', 'animOutDur', 'animLoop', 'loopSpeed', 'pieces', 'motion']),
   place: (a, b) => { take(a, b, ['x', 'y', 'scale', 'rotation', 'opacity', 'flipH', 'flipV', 'blend']); if (picture(a) && picture(b)) { take(a, b, ['fit', 'crop']); keys(a, b, of('crop')); } keys(a, b, ['x', 'y', 'scale', 'rotation', 'opacity']); },
