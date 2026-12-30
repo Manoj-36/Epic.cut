@@ -18,7 +18,7 @@ import { Thumbs } from './thumbs.ts';
 import { picksAt } from '../../core/keys.ts';
 import { type KeyDrag, chooseKeys, chosenOf, clearKeys, dragKeys, dropKeys, grabKeys, keySel, onKeySel } from '../keysel.ts';
 
-export interface Parts { host: HTMLElement; canvas: HTMLCanvasElement; head: HTMLElement; tip: HTMLElement; side: HTMLCanvasElement | null; heads: HTMLElement | null; plus?: HTMLButtonElement | null; add?: HTMLElement | null }
+export interface Parts { host: HTMLElement; canvas: HTMLCanvasElement; head: HTMLElement; tip: HTMLElement; side: HTMLCanvasElement | null; heads: HTMLElement | null; plus?: HTMLButtonElement | null; add?: HTMLElement | null; lead?: HTMLElement | null }
 export interface MenuAt { x: number; y: number; id: string | null; marker: number | null; t: number }
 interface Hooks { menu: (m: MenuAt) => void; addMedia: () => void }
 
@@ -292,12 +292,17 @@ export class TimelineView {
     if (!live) this.thumbs.end(g ? 60 : 90); else this.thumbs.end(160);
     this.signs();
   }
-  private headFor = ''; private plusFor = '-'; private addFor = '-';
+  private headFor = ''; private plusFor = '-'; private addFor = '-'; private leadFor = '-';
   /** The quiet "Add audio" and "Add text" under the clips: only while a kind is missing, nothing is chosen and there is room. */
   private adds() {
-    const e = this.el.add; if (!e) return; const p = get().project, has = (k: string) => p.tracks.some((t) => t.kind === k && t.clips.length), low = Math.max(...this.rows.filter((r) => r.track.clips.length).map((r) => this.rowY(r) + r.h), 0) + 5;
+    this.leads(); const e = this.el.add; if (!e) return; const p = get().project, has = (k: string) => p.tracks.some((t) => t.kind === k && t.clips.length), low = Math.max(...this.rows.filter((r) => r.track.clips.length).map((r) => this.rowY(r) + r.h), 0) + 5;
     const a = !has('audio'), x = !has('text'), show = has('main') && (a || x) && !get().sel.length && this.packed < 0.5 && low + 36 <= this.H, key = show ? `${Math.round(Math.max(48, this.X(0)))},${Math.round(low)},${+a}${+x}` : ''; if (key === this.addFor) return;
     this.addFor = key; e.hidden = !show; if (!show) return; const [l, y] = key.split(','); e.style.transform = `translate(${l}px, ${y}px)`; (e.children[0] as HTMLElement).hidden = !a; (e.children[1] as HTMLElement).hidden = !x;
+  }
+  /** Before the first clip: the sound of all clips, and the cover. */
+  private leads() {
+    const e = this.el.lead; if (!e) return; const m = this.rows.find((r) => r.kind === 'main'), x = Math.round(this.X(0)) - 100, show = !!m?.track.clips.length && this.packed < 0.5 && x >= 44 && !get().sel.length, key = show ? `${x},${Math.round(this.rowY(m!) + m!.h / 2 - 22)}` : ''; if (key === this.leadFor) return;
+    this.leadFor = key; e.hidden = !show; if (show) { const [l, y] = key.split(','); e.style.transform = `translate(${l}px, ${y}px)`; }
   }
   /** The small signs at the left, which stand still while the time runs past under them. */
   private signs() {

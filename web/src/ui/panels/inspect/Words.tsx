@@ -2,6 +2,8 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { type Clip, DEFAULT_TEXT, type TextStyle } from '../../../core/model.ts';
 import { Toggle } from '../../kit.tsx';
+import { Icon } from '../../icons.tsx';
+import { openWrite } from '../../type/WritePage.tsx';
 import { addExtra, edit, editClip, player, settle, toast } from '../../store.ts';
 import { fontId, onFonts, ownFont } from '../../../engine/fonts.ts';
 import { forgetLetters, lacking } from '../../../engine/fontfile.ts';
@@ -42,7 +44,7 @@ export const Words = ({ c }: { c: Clip }) => {
   return (
     <div className="tx">
       <div className="fx-top">
-        <div className="fx-line1 tx-words"><textarea className="px-area" rows={Math.max(rows, Math.min(2, t.text.split('\n').length))} aria-label="Text" value={t.text} placeholder="Type your words" dir="auto" onChange={(e) => editClip(c.id, (q) => { q.text!.text = e.target.value; }, 'words')} onBlur={() => { setRows(1); settle(); }} onFocus={(e) => { setRows(2); if (t.text === DEFAULT_TEXT.text) e.currentTarget.select(); }} /></div>
+        <div className="fx-line1 tx-words"><textarea className="px-area" rows={Math.max(rows, Math.min(2, t.text.split('\n').length))} aria-label="Text" value={t.text} placeholder="Type your words" dir="auto" onChange={(e) => editClip(c.id, (q) => { q.text!.text = e.target.value; }, 'words')} onBlur={() => { setRows(1); settle(); }} onFocus={(e) => { setRows(2); if (t.text === DEFAULT_TEXT.text) e.currentTarget.select(); }} /><button type="button" className="tx-whole" aria-label="Write on a full page" title="Write on a full page" onClick={() => openWrite({ title: 'Text', text: t.text === DEFAULT_TEXT.text ? '' : t.text, done: (v) => { if (v.trim()) { editClip(c.id, (q) => { q.text!.text = v; }); settle(); } } })}><Icon n="full" s={17} /></button></div>
         <div className="tx-tabs" role="tablist" aria-label="Text">{TABS.map((x) => <button type="button" role="tab" key={x.id} aria-selected={x.id === tab} className={x.id === tab ? 'on' : ''} onClick={(e) => { put({ tab: x.id }); for (const q of ['.sheet-body', '.px-in-side', '.insp']) e.currentTarget.closest(q)?.scrollTo(0, 0); const r = e.currentTarget.parentElement!; r.scrollTo({ left: e.currentTarget.offsetLeft - (r.clientWidth - e.currentTarget.offsetWidth) / 2, behavior: 'smooth' }); }} ref={(e) => { if (e && x.id === tab) { const r = e.parentElement!; if (e.offsetLeft < r.scrollLeft || e.offsetLeft + e.offsetWidth > r.scrollLeft + r.clientWidth) r.scrollLeft = e.offsetLeft - (r.clientWidth - e.offsetWidth) / 2; } }}>{x.name}</button>)}</div>
       </div>
       {c.caption && <Toggle label="Apply to all captions" value={all} onChange={(v) => put({ all: v })} />}
