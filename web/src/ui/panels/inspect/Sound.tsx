@@ -7,8 +7,8 @@ import { MUSIC } from '../../../core/sounds.ts';
 import { Btn, Chips, Section, Slider, Toggle } from '../../kit.tsx';
 import { Icon } from '../../icons.tsx';
 import { usePhone } from '../../phone.ts';
-import { act, edit, get, listen, player, settle, toast, useStore } from '../../store.ts';
-import { soundOf } from '../../timeline/actions.ts';
+import { act, edit, get, listen, player, settle, toast, useStore, useTime } from '../../store.ts';
+import { soundOf, toggleMarker } from '../../timeline/actions.ts';
 import { WHAT } from './props.ts';
 import { Hint, KeyBar, KeySlider, change, once, secs } from './shared.tsx';
 import { duck, speech, voices } from '../../../core/duck.ts';
@@ -25,11 +25,13 @@ const known = (a?: Asset) => {
 const Beats = ({ c }: { c: Clip }) => {
   const heard = useStore((s) => s.sound[c.assetId!]), file = useStore((s) => assetOf(s.project, c)), snd = useMemo(() => known(file) ?? heard, [file, heard]), marks = useStore((s) => s.project.markers.length), many = useStore((s) => (s.project.tracks.find((t) => t.kind === 'main')?.clips.length ?? 0) > 1);
   const [every, setEvery] = useState('4');
+  const t = useTime(), here = useStore((s) => s.project.markers.some((m) => Math.abs(m - t) < 0.05)), own = <div className="px-stack"><Btn icon={here ? 'minus' : 'plus'} onClick={toggleMarker}>{here ? 'Delete beat' : 'Add beat'}</Btn></div>;
   const on = beatsOf(c, snd?.beats ?? []), n = +every;
-  if (!snd || (!snd.beats.length && !snd.peaks.length)) return <Hint>Still listening to this file.</Hint>;
-  if (!snd.beats.length) return <Hint>No steady beat was found in this sound.</Hint>;
+  if (!snd || (!snd.beats.length && !snd.peaks.length)) return <>{own}<Hint>Still listening to this file.</Hint></>;
+  if (!snd.beats.length) return <>{own}<Hint>No steady beat was found in this sound. Move to a beat and tap Add beat.</Hint></>;
   return (
     <>
+      {own}
       <div className="px-line"><span className="px-dim">{snd.bpm} BPM</span><span className="grow" /><Chips items={[{ id: '1', name: 'All' }, { id: '2', name: '2nd' }, { id: '4', name: '4th' }]} value={every} onChange={setEvery} /></div>
       <div className="px-stack">
         <Btn icon="beats" onClick={() => { const add = on.filter((_, i) => i % n === 0); edit((p) => { p.markers = add; }); settle(); toast(`Marked ${add.length} beats on the timeline`); }}>Mark beats</Btn>

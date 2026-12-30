@@ -36,6 +36,7 @@ export const Transitions = () => {
       <div className="fx-match"><Btn icon="overlay" onClick={() => startMatch(c, many)}>Match the two shots</Btn>{cs.length > 2 && <Btn icon="overlay" onClick={() => startMatch(c, many, true)}>Match several shots</Btn>}</div>
       </>}>
         {c.trans && <Slider label="Length" value={dur} min={0.1} max={Math.max(0.2, max)} step={0.05} reset={set?.dur ?? 0.6} fmt={(v) => `${v.toFixed(2)}s`} parse={parseFloat} onChange={(v) => editClip(c.id, (x) => { if (x.trans) x.trans.dur = v; }, 'trans')} />}
+        {c.trans && cs.length > 2 && <Btn icon="copy" onClick={all}>Apply to all</Btn>}
         {c.trans && <Rest>{set && <div className="fx-own">
           {set.ways && <Chips items={set.ways.map((name, k) => ({ id: `${k}`, name }))} value={`${c.trans.way ?? 0}`} onChange={(v) => { change({ way: +v }, ''); show(c.start, dur); }} />}
           {set.amount !== undefined && <Slider label="Strength" value={c.trans.amount ?? set.amount} min={0} max={1} reset={set.amount} onChange={(v) => change({ amount: v }, 'transamount')} />}
@@ -43,7 +44,6 @@ export const Transitions = () => {
           {set.names?.map((name, k) => { const two = c.trans!.tones ?? set.tones!; return <Swatch key={name} label={name} value={two[k]} onChange={(v) => change({ tones: k ? [two[0], v] : [v, two[1]] }, `transtone${k}`)} />; })}
         </div>}
         <Slider label="Motion blur" value={c.trans.blur ?? 0} min={0} max={1} reset={0} onChange={(v) => editClip(c.id, (x) => { if (x.trans) { if (v < 0.01) delete x.trans.blur; else x.trans.blur = v; } }, 'transblur')} />
-          <Btn icon="copy" onClick={all}>Use on all cuts</Btn>
         </Rest>}
       </Grid>
       {!c.trans && cs.some((x, k) => k && x.trans) && <div className="fx-acts"><Btn icon="copy" onClick={all}>Remove from all cuts</Btn></div>}

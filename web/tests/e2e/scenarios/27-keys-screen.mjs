@@ -57,7 +57,7 @@ export default {
   },
   async speedGraph(t) {
     const [a] = await imp(t, 'code.mp4'), p = project([a], 1080, 1920), c = put(p, a, { span: 4 }); c.kf = { x: [{ t: 1, v: 0, e: 'linear' }, { t: 3, v: 0.3, e: 'linear' }] }; await load(t, p); await sel(t, c.id); const src = [1, 3].map((x) => model.sourceTime(c, x));
-    await t.ev((ph) => { epic.set(ph ? { sheet: 'i:speed' } : { inspect: 'speed' }); return T.flush(); }, phone(t)); await sleep(600); await t.ui.press(/^curve$/i); await sleep(500); await t.ui.press(/^big moment/i); await sleep(200); await shot(t, '9-speed');
+    await t.ev((ph) => { epic.set(ph ? { sheet: 'i:speed' } : { inspect: 'speed' }); return T.flush(); }, phone(t)); await sleep(600); await t.ui.press(/^curve$/i); await sleep(500); await t.ui.press(/^hero/i); await sleep(200); await shot(t, '9-speed');
     let k = await clip(t); const near = (k) => k.kf.x.every((q, i) => Math.abs(model.sourceTime(k, k.start + q.t) - src[i]) < 0.02); t.check('keys stay with their picture', k.curve && near(k), k.kf.x); const n = k.curve.length;
     const g = await t.ev(() => { const e = document.querySelector('.px-curve'); e.scrollIntoView({ block: 'center' }); const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; }), X = (u) => g.x + ((10 + u * 260) / 280) * g.w, Y = (s) => g.y + ((122 - ((Math.log2(s) - Math.log2(0.1)) / Math.log2(100)) * 112) / 132) * g.h;
     await t.ui.drag(X(0.5), Y(0.35), X(0.44), Y(1.6)); await sleep(150); k = await clip(t); t.check('a point follows the finger', k.curve.length === n && Math.abs(k.curve[2][0] - 0.44) < 0.03 && Math.abs(k.curve[2][1] - 1.6) < 0.25, k.curve); t.check('keys still with their picture', near(k), k.kf.x);

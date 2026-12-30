@@ -4,7 +4,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { imp, load, ops, project, put, text, tool } from '../build.mjs';
 import * as collageCore from '../../../src/core/collage.ts';
-import { MEDIA, OUT, exportTo, probeFile, sleep } from '../lib.mjs';
+import { MEDIA, OUT, exportTo, probeFile, skip, sleep } from '../lib.mjs';
 const keep = async (t, name) => { if (process.env.SHOTS) await t.page.screenshot({ path: `${process.env.SHOTS}/${t.d.w}-${name}.png` }); };
 const raw = (f, w, h, more = []) => execFileSync('ffmpeg', ['-v', 'error', '-i', f, ...more, '-vf', `scale=${w}:${h}:flags=area`, '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-'], { maxBuffer: 1e9 });
 const rgb = (d) => { const o = new Uint8Array((d.length / 4) * 3); for (let i = 0, j = 0; i < d.length; i += 4) { o[j++] = d[i]; o[j++] = d[i + 1]; o[j++] = d[i + 2]; } return o; };
@@ -99,5 +99,26 @@ export default {
     if (!t.d.touch) return; await t.ev(() => document.querySelector('[aria-label="Add clips"]').click()); await sleep(700); if (!(await t.ev(() => !!document.querySelector('.pk')))) { await t.ui.press(/^Video or photo$|^Clips$|^Media$/).catch(() => {}); await sleep(700); }
     await t.page.waitForFunction(() => document.querySelector('.pk-look'), { timeout: 15000 }); await sleep(900); await keep(t, 'picker'); t.check('it says what is in use', await t.ev(() => [...document.querySelectorAll('.pk-tile em')].some((e) => e.textContent === 'In use'))); await t.ev(() => document.querySelector('.pk-look').click()); await t.page.waitForFunction(() => document.querySelector('.pk-big video, .pk-big img'), { timeout: 15000 }); await sleep(900); await keep(t, 'look');
     t.check('the clip plays large', await t.ev(() => { const v = document.querySelector('.pk-big video'); return !!v && v.getBoundingClientRect().width > innerWidth * 0.5; })); await t.ui.press(/^Choose$/); await sleep(400); t.check('and is chosen from there', await t.ev(() => !document.querySelector('.pk-big') && document.querySelectorAll('.pk-strip button').length === 1)); t.check('no script errors', !t.errors.length, t.errors.slice(0, 3));
+  },
+  /** A beat marked by hand, and a caption look chosen before there is a caption. */
+  async beatAndLook(t) {
+    const [a] = await imp(t, 'say.mp4'), p = project([a], 720, 1280), c = put(p, a, { dur: 3, span: 3 }); await load(t, p); await sleep(500);
+    const marks = () => t.ev(() => epic.get().project.markers.length), caps = () => t.ev(() => epic.get().project.tracks.flatMap((q) => q.clips).filter((q) => q.caption).map((q) => q.text.color));
+    await t.ev((i) => epic.set({ sel: [i], sheet: innerWidth < 700 ? 'i:beats' : null, inspect: 'beats' }), c.id); await sleep(900);
+    await t.ui.press(/^add beat$/i); await sleep(300); t.check('a beat is marked where the line stands', (await marks()) === 1); await t.ui.press(/^delete beat$/i); await sleep(300); t.check('and taken away again', (await marks()) === 0);
+    await t.ev(() => epic.set({ sel: [], sheet: innerWidth < 700 ? 'captions' : null, panel: 'captions' })); await sleep(900);
+    await t.ui.press(/^yellow captions$/i); await sleep(200); await t.ui.press(/^new caption here/i); await sleep(400); t.check('the first caption has the chosen look', (await caps()).join() === '#ffe14d', await caps());
+  },
+  /** Words roll over the picture while a take is recorded, and the take comes in with the voice that was picked. The microphone is a made-up tone. */
+  async teleprompter(t) {
+    if (t.phone) skip('needs a made-up microphone');
+    const [a] = await imp(t, 'b_moto.mp4'), p = project([a], 720, 1280); put(p, a, { fit: 'cover', dur: 5, span: 5 }); await load(t, p); await sleep(500);
+    await t.ev(() => { navigator.mediaDevices.getUserMedia = async () => { const c = new AudioContext(), o = c.createOscillator(), d = c.createMediaStreamDestination(); o.connect(d); o.start(); return d.stream; }; epic.set({ sel: [], sheet: innerWidth < 700 ? 'audio' : null, panel: 'audio' }); }); await sleep(700);
+    await t.ui.press(/^record$/i); await sleep(300); await t.ui.press(/^teleprompter/i, 'switch'); await sleep(300);
+    await t.ev(() => { const e = document.querySelector('.px-say'); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(e, Array.from({ length: 60 }, (_, i) => `word${i}`).join(' ')); e.dispatchEvent(new Event('input', { bubbles: true })); }); await sleep(200); await keep(t, 'prompter1');
+    await t.ui.press(/^deep$/i); await sleep(200); await t.ui.press(/^start recording/i); await sleep(4200);
+    const y = () => t.ev(() => { const e = document.querySelector('.px-prompter p'); return e && new DOMMatrix(getComputedStyle(e).transform).f; }), y1 = await y(); await keep(t, 'prompter2'); await sleep(1200); const y2 = await y(); t.check('the words roll upwards', y1 !== null && y2 < y1 - 2, [y1, y2]);
+    await t.ui.press(/^stop recording/i); await t.page.waitForFunction(() => epic.get().project.tracks.some((q) => q.clips.some((c) => c.kind === 'audio')), { timeout: 8000 }); await sleep(300);
+    t.check('the take speaks with the picked voice', (await t.ev(() => epic.get().project.tracks.flatMap((q) => q.clips).find((c) => c.kind === 'audio').voice)) === 'deep'); t.check('the words are gone afterwards', (await y()) === null); await t.ev(() => localStorage.removeItem('epic.prompter'));
   },
 };

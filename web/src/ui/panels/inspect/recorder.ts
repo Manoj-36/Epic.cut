@@ -25,7 +25,7 @@ const WHY: Record<string, string> = {
 };
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export const startTake = async (o: { hear: boolean; clean: boolean }) => {
+export const startTake = async (o: { hear: boolean; clean: boolean; voice?: string }) => {
   if (state.step !== 'idle') return;
   if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') { toast(inShell() ? 'This phone cannot record.' : 'This browser cannot record. Open Epic Cut over a secure address in Safari or Chrome.', { bad: true }); return; }
   stopped = false; player.pause(); const c = player.unlock();
@@ -64,6 +64,7 @@ export const startTake = async (o: { hear: boolean; clean: boolean }) => {
   if (made.length) {
     const id = addAssets(made, 'audio', from), cut = clamp(lead, 0, Math.max(0, made[0].duration - 0.2));
     if (id && cut > 0.01) edit((p) => { const f = findClip(p, id); if (f) { f.clip.in = cut; f.clip.span -= cut; f.clip.dur = f.clip.span; } });
+    if (id && o.voice && o.voice !== 'none') edit((p) => { const f = findClip(p, id); if (f) f.clip.voice = o.voice!; });
     settle();
   } else toast('Nothing was recorded. Try again and speak a little longer.', { bad: true });
   put({ step: 'idle' });
