@@ -4,6 +4,7 @@
 import type { PieceSets } from './pieces.ts';
 import type { Follow } from './follow.ts';
 import type { CoverPic } from './cover.ts';
+import type { Collage } from './collage.ts';
 import type { Mend } from './relight.ts';
 import type { Steady } from './steady.ts';
 import type { Worn } from './wear.ts';
@@ -239,6 +240,7 @@ export interface Project {
   modified: number;
   width: number; height: number; fps: number;
   bg: Background;
+  collage?: Collage; // several pictures at once in one frame (core/collage.ts)
   cover?: CoverPic; // the picture the video is known by (core/cover.ts)
   assets: Asset[];
   files: Extra[];

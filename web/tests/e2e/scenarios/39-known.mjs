@@ -14,6 +14,7 @@ const bare = (t, a) => t.ev((x) => __k[x].map((d) => { let g = 0, k = 0; for (le
 const low = (l, n = 4) => Object.entries(l).sort((a, b) => a[1] - b[1]).slice(0, n).map(([k, v]) => `${k} ${v.toFixed(1)}`).join(', '), high = (l) => low(Object.fromEntries(Object.entries(l).map(([k, v]) => [k, -v]))).replaceAll('-', '');
 const setup = async (t) => { const [a] = await imp(t, 'astro.png'); await t.ev(() => epic.player.resize(100, 100)); return (o) => { const p = project([a], 720, 1280); p.bg.color = '#00ff00'; const c = put(p, a, { dur: 3, fit: 'cover', ...o }); c.scale = 1; return p; }; };
 const seen = (ids, name) => async (t) => {
+  if (t.phone) skip('compares pictures inside the engine');
   const make = await setup(t), diff = {}, faint = {}, holes = [], dark = [], at = [0.35, 0.8, 1.33, 2.1]; await keep(t, 'rest', make({}), at);
   for (const id of ids) {
     await keep(t, 'on', make({ effect: id, effectAmount: 0.6 }), at); diff[id] = Math.max(...await off(t, 'on', 'rest')); const b = await bare(t, 'on'); if (b.some((x) => x[0] > 0.0005)) holes.push(id); if (b.every((x) => x[1] > 0.6)) dark.push(id);

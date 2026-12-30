@@ -10,6 +10,7 @@ import { applyLook, copiedLook, edit, lookTargets, set, useStore } from '../stor
 import { flipProject } from './switches.ts';
 import { KEYS } from './keys.ts';
 import { Transcript } from './Transcript.tsx';
+import { CollagePanel } from './CollageSheet.tsx';
 import { CoverPanel } from './CoverSheet.tsx';
 import { FindPanel } from './FindSheet.tsx';
 import './edit.css';
@@ -77,5 +78,5 @@ const KeysSheet = () => (
 const Work = () => {
   const w = useStore((s) => s.work); useEffect(() => { if (w) showWork({ id: 'job', say: w.name, at: w.at, stop: w.stop, hide: true }); else endWork('job'); }, [w]); useEffect(() => () => endWork('job'), []); return null;
 };
-const Sheet = () => { const s = useStore((q) => q.sheet); return s === 'look' ? <LookSheet /> : s === 'rows' ? <RowsSheet /> : s === 'keys' ? <KeysSheet /> : s === 'transcript' ? <Panel title="Transcript"><Transcript /></Panel> : s === 'cover' ? <Panel title="Cover"><CoverPanel /></Panel> : s === 'find' ? <Panel title="Search"><FindPanel /></Panel> : s === 'type' ? <Suspense fallback={<Coming />}><TypeEdit /></Suspense> : null; };
+const Sheet = () => { const s = useStore((q) => q.sheet); return s === 'look' ? <LookSheet /> : s === 'rows' ? <RowsSheet /> : s === 'keys' ? <KeysSheet /> : s === 'collage' ? <Panel title="Layout"><CollagePanel /></Panel> : s === 'transcript' ? <Panel title="Transcript"><Transcript /></Panel> : s === 'cover' ? <Panel title="Cover"><CoverPanel /></Panel> : s === 'find' ? <Panel title="Search"><FindPanel /></Panel> : s === 'type' ? <Suspense fallback={<Coming />}><TypeEdit /></Suspense> : null; };
 export const EditSheets = () => <><Sheet /><Work /></>;

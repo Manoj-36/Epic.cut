@@ -318,6 +318,13 @@ const at = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const u = (i *
   }
 
   private colour(x: number, y: number) { const q = this.pix; if (!q) return null; const i = clamp(Math.floor(((x - this.fx) / this.fw) * q.w), 1, q.w - 2), j = clamp(Math.floor(((y - this.fy) / this.fh) * q.h), 1, q.h - 2); let r = 0, g = 0, b = 0; for (let v = -1; v < 2; v++) for (let u = -1; u < 2; u++) { const o = ((j + v) * q.w + i + u) * 4; r += q.d[o]; g += q.d[o + 1]; b += q.d[o + 2]; } return `#${[r, g, b].map((n) => Math.round(n / 9).toString(16).padStart(2, '0')).join('')}`; }
+  /** The colour that was tapped. A slow phone may still be reading the picture: the tap waits for it. */
+  private async picked(x: number, y: number) {
+    for (let i = 0; i < 100 && !this.pix && get().mode === 'pick'; i++) { if (!this.pixKey) void this.grab(); await new Promise((r) => setTimeout(r, 60)); }
+    const c = get().mode === 'pick' ? this.colour(x, y) : null, k = primary(); if (!c) return;
+    if (stageUi().pick) { tick(); endPick(c); return; }
+    if (k) { tick(); editClip(k.id, (q) => { q.chroma.on = true; q.chroma.color = c; }); settle(); set({ mode: 'none' }); }
+  }
   private aim(x: number, y: number) {
     const e = this.el.loupe, c = this.colour(x, y), ok = x >= this.fx && x <= this.fx + this.fw && y >= this.fy && y <= this.fy + this.fh;
     e.classList.toggle('show', !!c && ok); if (c) e.style.setProperty('--c', c); this.spot(e, x, y);
@@ -330,7 +337,7 @@ const at = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const u = (i *
     const g = this.g; if (!g) return;
     if (g.m === 'pinch') { if (this.pts.size) return; this.end(); return; }
     if (this.pts.size) return;
-    if (g.m === 'pick') { const { x, y } = this.at(e), c = this.colour(x, y), k = primary(); this.g = null; this.el.loupe.classList.remove('show'); if (stageUi().pick) { if (c) { tick(); endPick(c); } return; } if (c && k) { tick(); editClip(k.id, (q) => { q.chroma.on = true; q.chroma.color = c; }); settle(); set({ mode: 'none' }); } return; }
+    if (g.m === 'pick') { const { x, y } = e.clientX || e.clientY ? this.at(e) : pt; this.g = null; this.el.loupe.classList.remove('show'); void this.picked(x, y); return; }
     if ((g.m === 'scale' || g.m === 'rotate') && g.sign) { const { sign, id } = g; this.end(); this.sign(sign, id); return; }
     if (g.m !== 'press') { this.end(); return; }
     this.g = null;

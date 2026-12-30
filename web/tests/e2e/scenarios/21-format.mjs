@@ -32,8 +32,8 @@ export default {
   },
   /** The sign of the dropper takes the color under the finger, and the sheet comes back. */
   async dropper(t) {
-    if (!t.d.touch) return void t.check('a phone has the sheet', true); await two(t); await t.ev(() => epic.player.seek(1)); await open(t, 'Background'); await t.ui.press(/^Pick a color from the picture$/); await sleep(1500); await keep(t, 'dropper');
-    const f = await t.ev(() => { const r = document.querySelector('.st-frame').getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }); await t.ui.tap(f[0] + f[2] * 0.5, f[1] + f[3] * 0.5); await sleep(500);
+    if (!t.d.touch) return void t.check('a phone has the sheet', true); await two(t); await t.ev(() => epic.player.seek(1)); await open(t, 'Background'); await t.ui.press(/^Pick a color from the picture$/); await sleep(2500); await keep(t, 'dropper');
+    const f = await t.ev(() => { const r = document.querySelector('.st-frame').getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }); await t.ui.tap(f[0] + f[2] * 0.5, f[1] + f[3] * 0.5); for (let i = 0; i < 40 && (await t.ev(() => epic.get().sheet !== 'background')); i++) await sleep(150);
     const W = 180, H = 320, d = await px(t, 1, W, H), want = at(d, W, 90, 160), got = (await first(t))[0].bg; t.check('the color of that place', got?.type === 'color' && near(rgb(got.color), want, 28), [got, want]); t.check('the sheet is back', await t.ev(() => epic.get().sheet === 'background' && epic.get().mode === 'none'));
   },
   /** Straighten: the picture turns by just that angle, no empty corner shows, and the file is the same. */
@@ -53,7 +53,7 @@ export default {
   async page(t) {
     if (!t.d.touch) return void t.check('a phone has the page', true); await two(t); await t.ev(() => { const c = epic.get().project.tracks.find((k) => k.kind === 'main').clips[0]; epic.set({ sel: [c.id] }); }); await sleep(300); await tool(t, 'Crop'); await sleep(700); await keep(t, 'crop');
     const n = await t.ev(() => [...document.querySelectorAll('.crop-bar .chips button')].map((b) => b.textContent)); t.check('every shape', ['Custom', 'Original', '9:16', '16:9', '1:1', '4:3', '2:1', '5.8"', '2.35:1', '3:4', '1.85:1'].every((x) => n.includes(x)), n);
-    const r = await t.ev(() => { const b = document.querySelector('.lean-rule').getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; }); const f = await t.page.touchscreen.touchStart(r[0], r[1]); for (let i = 1; i <= 10; i++) { await t.page.touchscreen.touchMove(r[0] - i * 6, r[1]); await sleep(16); } await t.page.touchscreen.touchEnd(); void f; await sleep(400);
+    const r = await t.ev(() => { const b = document.querySelector('.lean-rule').getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; }); await t.ui.drag(r[0], r[1], r[0] - 60, r[1], { steps: 10, wait: 16 }); await sleep(400);
     let c = (await first(t))[0]; t.check('the ruler turns it', Math.abs(c.crop.a - 10) < 0.6, c.crop); await keep(t, 'crop-turned'); await t.ui.press(/^1:1$/); await sleep(200); await keep(t, 'crop-square'); c = (await first(t))[0]; t.check('a square, still turned', c.crop.l + c.crop.t > 0 && Math.abs(c.crop.a - 10) < 0.6, c.crop);
     await t.ui.press(/^Turned/); c = (await first(t))[0]; t.check('a tap on the number sets it straight', c.crop.a === undefined, c.crop); await t.ui.press(/^Reset$|^Reset the crop$/); c = (await first(t))[0]; t.check('Reset takes it all back', c.crop.l + c.crop.r + c.crop.t + c.crop.b === 0, c.crop); await t.ui.press(/^Done$/); t.check('Done closes the page', (await t.ev(() => epic.get().mode)) === 'none'); t.check('no script errors', !t.errors.length, t.errors.slice(0, 3));
   },
