@@ -1,0 +1,2730 @@
+[
+ {
+  "id": "28-follow/face",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "the sunglasses stay on the eyes",
+    "ok": true,
+    "detail": {
+     "typical": 1,
+     "worst": 2.5,
+     "on": [
+      226,
+      103
+     ]
+    }
+   },
+   {
+    "name": "as few ordinary keys",
+    "ok": true,
+    "detail": 58
+   },
+   {
+    "name": "they sit between the eyes",
+    "ok": true,
+    "detail": [
+     226,
+     103
+    ]
+   },
+   {
+    "name": "one undo takes them away",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "nothing went out",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the spotlight darkens what is around",
+    "ok": true,
+    "detail": [
+     {
+      "top": 52.39791666666667,
+      "fx": {
+       "asset": "amy9x6obi2oiol",
+       "what": "face",
+       "part": "face",
+       "size": true,
+       "turn": true,
+       "hide": true,
+       "off": [
+        0,
+        0,
+        1.7,
+        0
+       ],
+       "shape": [
+        0.9240466000485014,
+        1.0821965038857477
+       ]
+      }
+     },
+     120.38361111111111
+    ]
+   },
+   {
+    "name": "the clip itself gets keys",
+    "ok": true,
+    "detail": 2
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms for 5 s of video, all in": 2874,
+   "sunglasses": {
+    "typical": 1,
+    "worst": 2.5,
+    "on": [
+     226,
+     103
+    ],
+    "keys": 58
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 27.1,
+   "decode": 60
+  },
+  "console": [],
+  "seconds": 11.023
+ },
+ {
+  "id": "28-follow/several",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "it is on the face that was tapped",
+    "ok": true,
+    "detail": {
+     "typical": 0.8,
+     "worst": 1.6,
+     "on": [
+      226,
+      103
+     ]
+    }
+   },
+   {
+    "name": "and on the one after the cut",
+    "ok": true,
+    "detail": {
+     "typical": 0.9,
+     "worst": 13.6,
+     "on": [
+      225,
+      103
+     ]
+    }
+   },
+   {
+    "name": "hidden while nobody is there",
+    "ok": true,
+    "detail": [
+     {
+      "t": 0,
+      "v": 1,
+      "e": "hold"
+     },
+     {
+      "t": 2.96667,
+      "v": 0,
+      "e": "hold"
+     },
+     {
+      "t": 4.13333,
+      "v": 1,
+      "e": "hold"
+     }
+    ]
+   },
+   {
+    "name": "a patch for each person",
+    "ok": true,
+    "detail": 3
+   },
+   {
+    "name": "every face is covered in every part",
+    "ok": true,
+    "detail": [
+     [
+      0.4,
+      2.3
+     ],
+     [
+      1.3,
+      2.1
+     ],
+     [
+      2.3,
+      3.9
+     ],
+     [
+      2.7,
+      3
+     ],
+     [
+      4.6,
+      1.4
+     ]
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "the tapped face, then after the cut": {
+    "d": {
+     "typical": 0.8,
+     "worst": 1.6,
+     "on": [
+      226,
+      103
+     ]
+    },
+    "e": {
+     "typical": 0.9,
+     "worst": 13.6,
+     "on": [
+      225,
+      103
+     ]
+    },
+    "keys": 27
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 26.4,
+   "decode": 70
+  },
+  "console": [],
+  "seconds": 10.595
+ },
+ {
+  "id": "28-follow/point",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "nothing to follow yet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the target stands where the finger left it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "it stays on the spot",
+    "ok": true,
+    "detail": {
+     "typical": 0.7,
+     "worst": 1.7,
+     "on": [
+      269,
+      264
+     ]
+    }
+   },
+   {
+    "name": "one point sets place only",
+    "ok": true,
+    "detail": [
+     "x",
+     "y",
+     "opacity"
+    ]
+   },
+   {
+    "name": "both targets show",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "two points stay on as well",
+    "ok": true,
+    "detail": {
+     "typical": 0.7,
+     "worst": 1.7,
+     "on": [
+      255,
+      262
+     ]
+    }
+   },
+   {
+    "name": "and tell the size",
+    "ok": true,
+    "detail": [
+     0.6921207848042252,
+     0.6968989507254745
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "nothing went out",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms for the clip": 1004,
+   "star on the point": {
+    "typical": 0.7,
+    "worst": 1.7,
+    "on": [
+     269,
+     264
+    ],
+    "keys": 17
+   },
+   "two points": {
+    "typical": 0.7,
+    "worst": 1.7,
+    "on": [
+     255,
+     262
+    ],
+    "grows": 0.692,
+    "want": 0.697
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 24.8,
+   "decode": 82
+  },
+  "console": [],
+  "seconds": 9.66
+ },
+ {
+  "id": "28-follow/object",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "Stop ends it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the star stays on the car",
+    "ok": true,
+    "detail": {
+     "typical": 2.1,
+     "worst": 4.9,
+     "on": [
+      256,
+      261
+     ]
+    }
+   },
+   {
+    "name": "hidden after the cut, where it was not marked",
+    "ok": true,
+    "detail": [
+     {
+      "t": 0,
+      "v": 1,
+      "e": "hold"
+     },
+     {
+      "t": 2.5,
+      "v": 0,
+      "e": "hold"
+     }
+    ]
+   },
+   {
+    "name": "keys before stay",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and it still stays on",
+    "ok": true,
+    "detail": {
+     "typical": 1.7,
+     "worst": 5.1,
+     "on": [
+      257,
+      261
+     ]
+    }
+   },
+   {
+    "name": "seen in both parts",
+    "ok": true,
+    "detail": [
+     {
+      "typical": 1.6,
+      "worst": 8.6,
+      "on": [
+       257,
+       259
+      ]
+     },
+     [
+      {
+       "t": 0,
+       "v": 1,
+       "e": "hold"
+      },
+      {
+       "t": 3.96667,
+       "v": 0,
+       "e": "hold"
+      }
+     ]
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "cuts in it": [
+    2.5
+   ],
+   "star on the car": {
+    "typical": 2.1,
+    "worst": 4.9,
+    "on": [
+     256,
+     261
+    ],
+    "keys": 18
+   },
+   "told": [],
+   "after following again from 2 s": {
+    "typical": 1.7,
+    "worst": 5.1,
+    "on": [
+     257,
+     261
+    ]
+   },
+   "after the cut": {
+    "typical": 1.6,
+    "worst": 8.6,
+    "on": [
+     257,
+     259
+    ]
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 24.8,
+   "decode": 103
+  },
+  "console": [],
+  "seconds": 12.173
+ },
+ {
+  "id": "28-follow/hands",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "it tells that the hand was away",
+    "ok": true,
+    "detail": "Hand followed Follow another Not seen from 4.2 s to 5.1 s. Tap a grey part to go there. Wrong or lost? Mark again Left hand Right hand Whole hand Between two fingers Thumb First finger Middle finger Ring finger Little finger Put on it A picture A text A star Hide or stress it Blur Pixels Spotlight O"
+   },
+   {
+    "name": "the star stays on the hand while the hands cross",
+    "ok": true,
+    "detail": {
+     "typical": 0.8,
+     "worst": 13.7,
+     "on": [
+      242,
+      213
+     ]
+    }
+   },
+   {
+    "name": "and is on it again after it was away",
+    "ok": true,
+    "detail": {
+     "typical": 0.3,
+     "worst": 1,
+     "on": [
+      242,
+      212
+     ]
+    }
+   },
+   {
+    "name": "hidden while the hand is away",
+    "ok": true,
+    "detail": [
+     {
+      "t": 0,
+      "v": 1,
+      "e": "hold"
+     },
+     {
+      "t": 4.16667,
+      "v": 0,
+      "e": "hold"
+     },
+     {
+      "t": 5.13333,
+      "v": 1,
+      "e": "hold"
+     }
+    ]
+   },
+   {
+    "name": "it stays on the fingertip",
+    "ok": true,
+    "detail": [
+     {
+      "typical": 0.8,
+      "worst": 14.9,
+      "on": [
+       180,
+       112
+      ]
+     },
+     [
+      176,
+      112
+     ]
+    ]
+   },
+   {
+    "name": "the other hand needs no new run",
+    "ok": true,
+    "detail": {
+     "typical": 0.9,
+     "worst": 14.3,
+     "on": [
+      270,
+      215
+     ]
+    }
+   },
+   {
+    "name": "a blur follows it too",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "nothing went out",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "star on the left hand, and when it is back": {
+    "d": {
+     "typical": 0.8,
+     "worst": 13.7,
+     "on": [
+      242,
+      213
+     ]
+    },
+    "e": {
+     "typical": 0.3,
+     "worst": 1,
+     "on": [
+      242,
+      212
+     ]
+    },
+    "keys": 36
+   },
+   "seen and not seen": [
+    [
+     0,
+     1
+    ],
+    [
+     4.17,
+     0
+    ],
+    [
+     5.13,
+     1
+    ]
+   ],
+   "star on the first finger": {
+    "typical": 0.8,
+    "worst": 14.9,
+    "on": [
+     180,
+     112
+    ]
+   },
+   "the other hand": {
+    "typical": 0.9,
+    "worst": 14.3,
+    "on": [
+     270,
+     215
+    ]
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 24.8,
+   "decode": 381
+  },
+  "console": [],
+  "seconds": 23.458
+ },
+ {
+  "id": "28-follow/textFollows",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "the text stays above the face",
+    "ok": true,
+    "detail": {
+     "typical": 2.2,
+     "worst": 7.4,
+     "on": [
+      134,
+      -39
+     ]
+    }
+   },
+   {
+    "name": "it stands where it was put",
+    "ok": true,
+    "detail": [
+     -0.0016241161029025807,
+     -0.2996797029925748
+    ]
+   },
+   {
+    "name": "Stop following leaves it in place",
+    "ok": true,
+    "detail": {}
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "text": {
+    "typical": 2.2,
+    "worst": 7.4,
+    "on": [
+     134,
+     -39
+    ],
+    "keys": 39
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 24.7,
+   "decode": 103
+  },
+  "console": [],
+  "seconds": 5.231
+ },
+ {
+  "id": "29-cutout/object",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "the kept part is shown on the car",
+    "ok": true,
+    "detail": [
+     [
+      0.5172105672105671,
+      0.7560314685314685,
+      0.004965277777777778
+     ],
+     0.017235040880375682,
+     0.24553857928440462
+    ]
+   },
+   {
+    "name": "the clip has an outline of its own",
+    "ok": true,
+    "detail": {
+     "c": {
+      "id": "cmy9x87qxm2buj",
+      "kind": "video",
+      "start": 0,
+      "dur": 1.2,
+      "in": 1.9,
+      "span": 1.2,
+      "speed": 1,
+      "curve": null,
+      "reverse": false,
+      "still": false,
+      "keepPitch": true,
+      "volume": 1,
+      "fadeIn": 0,
+      "fadeOut": 0,
+      "muted": false,
+      "voice": "none",
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "rotation": 0,
+      "opacity": 1,
+      "flipH": false,
+      "flipV": false,
+      "fit": "cover",
+      "crop": {
+       "l": 0,
+       "t": 0,
+       "r": 0,
+       "b": 0
+      },
+      "adjust": {
+       "exposure": 0,
+       "contrast": 0,
+       "saturation": 0,
+       "temp": 0,
+       "tint": 0,
+       "highlights": 0,
+       "shadows": 0,
+       "fade": 0,
+       "vignette": 0,
+       "sharpen": 0,
+       "grain": 0,
+       "bright": 0,
+       "whites": 0,
+       "blacks": 0,
+       "brilliance": 0,
+       "clarity": 0
+      },
+      "filter": "",
+      "filterAmount": 1,
+      "effect": "",
+      "effectAmount": 0.6,
+      "blend": "normal",
+      "mask": {
+       "shape": "none",
+       "x": 0,
+       "y": 0,
+       "w": 0.6,
+       "h": 0.6,
+       "rotation": 0,
+       "feather": 0.05,
+       "invert": false
+      },
+      "chroma": {
+       "on": false,
+       "color": "#00ff00",
+       "similarity": 0.35,
+       "smooth": 0.1
+      },
+      "cutout": true,
+      "animIn": "",
+      "animInDur": 0.5,
+      "animOut": "",
+      "animOutDur": 0.5,
+      "animLoop": "",
+      "trans": null,
+      "kf": {},
+      "assetId": "amy9x87ps2ao8b",
+      "matte": "xmy9x8nvr38gfu",
+      "cutMarks": [
+       {
+        "t": 2.1999999999999997,
+        "taps": [
+         [
+          324.70588235294116,
+          922.3529411764706,
+          2
+         ],
+         [
+          418.8235294117647,
+          990.5882352941177,
+          3
+         ],
+         [
+          371.8,
+          957.6,
+          1
+         ]
+        ]
+       }
+      ]
+     },
+     "files": [
+      {
+       "id": "xmy9x8nvr38gfu",
+       "kind": "matte",
+       "name": "Cut-out of track-thing",
+       "size": 20082
+      }
+     ],
+     "pace": "{\"cut3\":432.8}"
+    }
+   },
+   {
+    "name": "undo brings the ground back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the car stays and the ground goes, also before the tap and after the cut",
+    "ok": true,
+    "detail": [
+     [
+      0.03,
+      100,
+      42
+     ],
+     [
+      0.1,
+      100,
+      45
+     ],
+     [
+      0.18,
+      99,
+      43
+     ],
+     [
+      0.3,
+      96,
+      41
+     ],
+     [
+      0.5,
+      100,
+      37
+     ],
+     [
+      0.75,
+      99,
+      44
+     ],
+     [
+      1.1,
+      99,
+      41
+     ]
+    ]
+   },
+   {
+    "name": "it exports",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "nothing went out, no errors",
+    "ok": true,
+    "detail": [
+     [],
+     []
+    ]
+   }
+  ],
+  "measures": {
+   "ms to the first suggestion, tool included": 419,
+   "ms to the outline": 1555,
+   "ms for a frame as well": 1,
+   "ms for 1.2 s of video": 15777,
+   "file": {
+    "bytes": 20082,
+    "pace": "{\"cut3\":432.8}"
+   },
+   "red kept, else kept (% of the car)": [
+    [
+     0.03,
+     100,
+     42
+    ],
+    [
+     0.1,
+     100,
+     45
+    ],
+    [
+     0.18,
+     99,
+     43
+    ],
+    [
+     0.3,
+     96,
+     41
+    ],
+    [
+     0.5,
+     100,
+     37
+    ],
+    [
+     0.75,
+     99,
+     44
+    ],
+    [
+     1.1,
+     99,
+     41
+    ]
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 25,
+   "decode": 70
+  },
+  "console": [],
+  "seconds": 28.298
+ },
+ {
+  "id": "29-cutout/picture",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "the person is kept without a tap",
+    "ok": true,
+    "detail": [
+     0.6358776325021989,
+     0.6169898770345993,
+     0.3903819444444444
+    ]
+   },
+   {
+    "name": "the face is solid",
+    "ok": true,
+    "detail": 1
+   },
+   {
+    "name": "the whole person stays, the wall, the flag and the rocket go",
+    "ok": true,
+    "detail": {
+     "lost": [],
+     "left": []
+    }
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "kept without a tap: middle and share": [
+    "0.64",
+    "0.62",
+    "0.39"
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 27.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.625
+ },
+ {
+  "id": "29-cutout/closed",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "it says that the phone closed it, and where",
+    "ok": true,
+    "detail": {
+     "toast": "Your phone closed Epic Cut at 52% of the cut-out. Nothing is lost.\nCarry on",
+     "list": "[{\"doing\":\"Cut out, at 52%\",\"when\":1798622264728}]"
+    }
+   },
+   {
+    "name": "it goes on, not from the start",
+    "ok": true,
+    "detail": 27
+   },
+   {
+    "name": "the car stays and the ground goes, before and after the place where it stopped",
+    "ok": true,
+    "detail": [
+     [
+      0.03,
+      100,
+      73
+     ],
+     [
+      0.4,
+      100,
+      70
+     ],
+     [
+      0.7,
+      100,
+      71
+     ],
+     [
+      1,
+      100,
+      72
+     ],
+     [
+      1.45,
+      98,
+      68
+     ]
+    ]
+   },
+   {
+    "name": "the note is gone",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms to half of it": 5594,
+   "ms for the rest": 12244,
+   "red kept, else kept (% of the car)": [
+    [
+     0.03,
+     100,
+     73
+    ],
+    [
+     0.4,
+     100,
+     70
+    ],
+    [
+     0.7,
+     100,
+     71
+    ],
+    [
+     1,
+     100,
+     72
+    ],
+    [
+     1.45,
+     98,
+     68
+    ]
+   ]
+  },
+  "state": "pass",
+  "tier": null,
+  "console": [],
+  "seconds": 33.77
+ },
+ {
+  "id": "29-cutout/alone",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "the clip has its outline",
+    "ok": true,
+    "detail": [
+     "Cut out in 9 s. Play it once to check the edges."
+    ]
+   },
+   {
+    "name": "it was tried first",
+    "ok": true,
+    "detail": [
+     "/src/engine/worker.ts?worker_file=&type=module&entry=1",
+     "/src/engine/sound.worker.ts?worker_file=&type=module&entry=1",
+     "/src/engine/files.worker.ts?worker_file=&type=module&entry=1",
+     "/src/ai/track/worker.ts?worker_file=&type=module&entry=1",
+     "/src/ai/track/net/half.worker.ts?worker_file&type=module",
+     "/src/ai/track/net/brush.worker.ts?worker_file&type=module"
+    ]
+   },
+   {
+    "name": "nothing else goes wrong",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 25.4,
+   "decode": 21
+  },
+  "console": [],
+  "seconds": 15.031
+ },
+ {
+  "id": "29-cutout/troubles",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "it says so once, in plain words, and claims nothing",
+    "ok": true,
+    "detail": "Saved on this device\nExport\n1\nThe outline could not be worked out.\nTry again\nKeep\nRemove\nFrame\nBrush\nClear all\nCut out\nCancel\n\n1 point, 1 on this picture.\n\nTwo fingers zoom. Drag a dot to move it."
+   },
+   {
+    "name": "Try again works",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "with the point set before",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the lost outline is made again from its points",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 24.6,
+   "decode": 0
+  },
+  "console": [
+   "track SyntaxError: Unexpected token 'h', \"https://no\"... is not valid JSON",
+   "look Error: Unexpected token 'h', \"https://no\"... is not valid JSON\n    at w.onmessage (http://127.0.0.1:64582/src/ui/track/track.ts:129:33)"
+  ],
+  "seconds": 11.946
+ },
+ {
+  "id": "31-cut-points/auto",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "both ways are offered",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "one layer cut out, over the clip as it was",
+    "ok": true,
+    "detail": [
+     [
+      {
+       "cut": false,
+       "matte": false,
+       "start": 0,
+       "dur": 2
+      }
+     ],
+     [
+      {
+       "cut": true,
+       "matte": true,
+       "start": 0,
+       "dur": 2
+      }
+     ]
+    ]
+   },
+   {
+    "name": "undo makes it one clip again",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 24.6,
+   "decode": 38
+  },
+  "console": [],
+  "seconds": 5.293
+ },
+ {
+  "id": "31-cut-points/brush",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "a stroke sets points along its way",
+    "ok": true,
+    "detail": [
+     {
+      "n": "1",
+      "off": false,
+      "x": 141.39999389648438,
+      "y": 262.1000061035156
+     },
+     {
+      "n": "2",
+      "off": false,
+      "x": 186.89999389648438,
+      "y": 343.79998779296875
+     },
+     {
+      "n": "3",
+      "off": false,
+      "x": 233.5,
+      "y": 425
+     }
+    ]
+   },
+   {
+    "name": "one step back takes the whole stroke",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "and one forward brings it back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "with Remove it takes away",
+    "ok": true,
+    "detail": [
+     {
+      "n": "1",
+      "off": false,
+      "x": 141.39999389648438,
+      "y": 262.1000061035156
+     },
+     {
+      "n": "2",
+      "off": false,
+      "x": 186.89999389648438,
+      "y": 343.79998779296875
+     },
+     {
+      "n": "3",
+      "off": false,
+      "x": 233.5,
+      "y": 425
+     },
+     {
+      "n": "4",
+      "off": true,
+      "x": 287,
+      "y": 194.1999969482422
+     },
+     {
+      "n": "5",
+      "off": true,
+      "x": 287,
+      "y": 248.5
+     },
+     {
+      "n": "6",
+      "off": true,
+      "x": 287,
+      "y": 302.79998779296875
+     }
+    ]
+   },
+   {
+    "name": "a tap still sets one point",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 25,
+   "decode": 14
+  },
+  "console": [],
+  "seconds": 5.012
+ },
+ {
+  "id": "31-cut-points/points",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "something is kept without a tap",
+    "ok": true,
+    "detail": [
+     {
+      "type": "suggest",
+      "t": 0.3,
+      "id": 1
+     },
+     {
+      "type": "peek",
+      "at": {
+       "t": 0.3,
+       "taps": [
+        [
+         251.99999999999997,
+         384,
+         2
+        ],
+        [
+         468,
+         1024,
+         3
+        ]
+       ]
+      },
+      "size": 0,
+      "id": 2
+     }
+    ]
+   },
+   {
+    "name": "the picture has most of the screen and all buttons are in sight",
+    "ok": true,
+    "detail": {
+     "share": 0.6587677725118484,
+     "g": [
+      [
+       "Keep",
+       77,
+       40,
+       true
+      ],
+      [
+       "Remove",
+       91,
+       40,
+       true
+      ],
+      [
+       "Frame",
+       84,
+       40,
+       true
+      ],
+      [
+       "Undo the last point",
+       44,
+       44,
+       true
+      ],
+      [
+       "Redo the point",
+       44,
+       44,
+       true
+      ],
+      [
+       "Previous picture with points",
+       40,
+       44,
+       true
+      ],
+      [
+       "Next picture with points",
+       40,
+       44,
+       true
+      ],
+      [
+       "Darken the rest",
+       44,
+       44,
+       true
+      ],
+      [
+       "Show on a checker",
+       44,
+       44,
+       true
+      ],
+      [
+       "Show on black",
+       44,
+       44,
+       true
+      ],
+      [
+       "Show on white",
+       44,
+       44,
+       true
+      ],
+      [
+       "Brush",
+       81,
+       40,
+       true
+      ],
+      [
+       "Clear all",
+       71,
+       40,
+       true
+      ],
+      [
+       "Track object",
+       284,
+       44,
+       true
+      ],
+      [
+       "Cancel",
+       66,
+       44,
+       true
+      ]
+     ]
+    }
+   },
+   {
+    "name": "buttons are large enough for a finger",
+    "ok": true,
+    "detail": [
+     [
+      "Keep",
+      77,
+      40,
+      true
+     ],
+     [
+      "Remove",
+      91,
+      40,
+      true
+     ],
+     [
+      "Frame",
+      84,
+      40,
+      true
+     ],
+     [
+      "Undo the last point",
+      44,
+      44,
+      true
+     ],
+     [
+      "Redo the point",
+      44,
+      44,
+      true
+     ],
+     [
+      "Previous picture with points",
+      40,
+      44,
+      true
+     ],
+     [
+      "Next picture with points",
+      40,
+      44,
+      true
+     ],
+     [
+      "Darken the rest",
+      44,
+      44,
+      true
+     ],
+     [
+      "Show on a checker",
+      44,
+      44,
+      true
+     ],
+     [
+      "Show on black",
+      44,
+      44,
+      true
+     ],
+     [
+      "Show on white",
+      44,
+      44,
+      true
+     ],
+     [
+      "Brush",
+      81,
+      40,
+      true
+     ],
+     [
+      "Clear all",
+      71,
+      40,
+      true
+     ],
+     [
+      "Track object",
+      284,
+      44,
+      true
+     ],
+     [
+      "Cancel",
+      66,
+      44,
+      true
+     ]
+    ]
+   },
+   {
+    "name": "three numbered points, the last removes",
+    "ok": true,
+    "detail": [
+     {
+      "n": "1",
+      "off": false,
+      "x": 103,
+      "y": 221
+     },
+     {
+      "n": "2",
+      "off": false,
+      "x": 119,
+      "y": 439
+     },
+     {
+      "n": "3",
+      "off": true,
+      "x": 195,
+      "y": 330
+     }
+    ]
+   },
+   {
+    "name": "the last question holds all of them",
+    "ok": true,
+    "detail": [
+     {
+      "type": "peek",
+      "at": {
+       "t": 0.3,
+       "taps": [
+        [
+         251.99999999999997,
+         384,
+         2
+        ],
+        [
+         468,
+         1024,
+         3
+        ],
+        [
+         143.5,
+         383.5,
+         1
+        ]
+       ]
+      },
+      "size": 0,
+      "id": 3
+     },
+     {
+      "type": "peek",
+      "at": {
+       "t": 0.3,
+       "taps": [
+        [
+         251.99999999999997,
+         384,
+         2
+        ],
+        [
+         468,
+         1024,
+         3
+        ],
+        [
+         143.5,
+         383.5,
+         1
+        ],
+        [
+         181.2,
+         896.5,
+         1
+        ]
+       ]
+      },
+      "size": 0,
+      "id": 4
+     },
+     {
+      "type": "peek",
+      "at": {
+       "t": 0.3,
+       "taps": [
+        [
+         251.99999999999997,
+         384,
+         2
+        ],
+        [
+         468,
+         1024,
+         3
+        ],
+        [
+         143.5,
+         383.5,
+         1
+        ],
+        [
+         181.2,
+         896.5,
+         1
+        ],
+        [
+         360,
+         640,
+         0
+        ]
+       ]
+      },
+      "size": 0,
+      "id": 5
+     }
+    ]
+   },
+   {
+    "name": "four ways to look at the edge",
+    "ok": true,
+    "detail": [
+     38,
+     136,
+     16,
+     176
+    ]
+   },
+   {
+    "name": "undo takes one back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "redo brings them back",
+    "ok": true,
+    "detail": [
+     {
+      "n": "1",
+      "off": false,
+      "x": 103,
+      "y": 221
+     },
+     {
+      "n": "2",
+      "off": false,
+      "x": 119,
+      "y": 439
+     },
+     {
+      "n": "3",
+      "off": true,
+      "x": 195,
+      "y": 330
+     }
+    ]
+   },
+   {
+    "name": "a dragged dot moves",
+    "ok": true,
+    "detail": [
+     {
+      "n": "1",
+      "off": false,
+      "x": 103,
+      "y": 221
+     },
+     {
+      "n": "1",
+      "off": false,
+      "x": 143,
+      "y": 251
+     }
+    ]
+   },
+   {
+    "name": "a dot can be turned round",
+    "ok": true,
+    "detail": [
+     {
+      "n": "1",
+      "off": false,
+      "x": 143,
+      "y": 251
+     },
+     {
+      "n": "2",
+      "off": true,
+      "x": 119,
+      "y": 439
+     },
+     {
+      "n": "3",
+      "off": true,
+      "x": 195,
+      "y": 330
+     }
+    ]
+   },
+   {
+    "name": "and deleted",
+    "ok": true,
+    "detail": [
+     {
+      "n": "1",
+      "off": false,
+      "x": 143,
+      "y": 251
+     },
+     {
+      "n": "2",
+      "off": true,
+      "x": 195,
+      "y": 330
+     }
+    ]
+   },
+   {
+    "name": "clear takes everything",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and undo brings it back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a frame can be drawn",
+    "ok": true,
+    "detail": {
+     "type": "peek",
+     "at": {
+      "t": 0.3,
+      "taps": [
+       [
+        72.94117647058823,
+        127.05882352941171,
+        2
+       ],
+       [
+        432.94117647058823,
+        767.0588235294117,
+        3
+       ],
+       [
+        237.6470588235294,
+        454.11764705882354,
+        1
+       ],
+       [
+        360,
+        640,
+        0
+       ]
+      ]
+     },
+     "size": 0,
+     "id": 12
+    }
+   },
+   {
+    "name": "no errors, nothing went out",
+    "ok": true,
+    "detail": [
+     [],
+     []
+    ]
+   }
+  ],
+  "measures": {
+   "picture, share of the height": "0.66"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 24.9,
+   "decode": 13
+  },
+  "console": [],
+  "seconds": 6.257
+ },
+ {
+  "id": "31-cut-points/fingers",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "a loupe shows above the finger",
+    "ok": true,
+    "detail": [
+     {
+      "on": true,
+      "x": 195,
+      "y": 340.3999938964844
+     },
+     195,
+     384.4
+    ]
+   },
+   {
+    "name": "the point goes where the finger left",
+    "ok": true,
+    "detail": [
+     {
+      "n": "1",
+      "off": false,
+      "x": 215,
+      "y": 374.3999938964844
+     }
+    ]
+   },
+   {
+    "name": "two fingers zoom and leave no point",
+    "ok": true,
+    "detail": [
+     {
+      "n": "1",
+      "off": false,
+      "x": 253.29999542236328,
+      "y": 353.1000061035156
+     }
+    ]
+   },
+   {
+    "name": "a tap while zoomed lands under the finger",
+    "ok": true,
+    "detail": [
+     {
+      "n": "1",
+      "off": false,
+      "x": 253.29999542236328,
+      "y": 353.1000061035156
+     },
+     {
+      "n": "2",
+      "off": false,
+      "x": 135,
+      "y": 344.1000061035156
+     }
+    ]
+   },
+   {
+    "name": "the page itself was not zoomed or moved",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 25,
+   "decode": 14
+  },
+  "console": [],
+  "seconds": 3.151
+ },
+ {
+  "id": "31-cut-points/through",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "it says how far it is and that editing goes on",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "stopping leaves the clip alone",
+    "ok": true,
+    "detail": {
+     "cutout": false,
+     "id": "cmy9xaoul1d47s1",
+     "past": 0
+    }
+   },
+   {
+    "name": "and the points are still there",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "made small, a small sign stays",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the finished part already shows",
+    "ok": true,
+    "detail": [
+     [
+      0,
+      255,
+      0
+     ],
+     [
+      "Cutting out56%",
+      0.3,
+      "cut"
+     ]
+    ]
+   },
+   {
+    "name": "the points are kept in the clip",
+    "ok": true,
+    "detail": {
+     "cutout": true,
+     "matte": "xmy9xauwd3r9op",
+     "marks": [
+      {
+       "t": 0.3,
+       "taps": [
+        [
+         251.99999999999997,
+         384,
+         2
+        ],
+        [
+         468,
+         1024,
+         3
+        ],
+        [
+         143.5,
+         383.5,
+         1
+        ]
+       ]
+      }
+     ],
+     "id": "cmy9xaoul1d47s1",
+     "past": 2
+    }
+   },
+   {
+    "name": "it offers the unsure moment and the edges",
+    "ok": true,
+    "detail": [
+     "Saved on this deviceExport0:000:02Add audioAdd textb_astro, Main video clip 1 of 1, 2.0sSplitSpeedDeleteFiltersAnimationsEffectsBody effectsAdjustRetouchVideo qualityRemove BGRelightStabilizeDuplicateTrackingCropClose-upMaskChroma keyOpacityTransformAuto reframeMotion blurReplaceReverseFreezeSplit scenesOverlayKeyframeKeyframesCopy lookSelectOffType to editRemove BGPlay it and look at the edges.Do",
+     3
+    ]
+   },
+   {
+    "name": "one press goes there",
+    "ok": true,
+    "detail": 1.5001
+   },
+   {
+    "name": "the edge is part of the clip",
+    "ok": true,
+    "detail": {
+     "soft": 0.62,
+     "grow": 0,
+     "clean": 0.7
+    }
+   },
+   {
+    "name": "no points here yet, but the outline there is shown",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "one tap corrects what is kept there",
+    "ok": true,
+    "detail": {
+     "type": "peek",
+     "at": {
+      "t": 1.5001,
+      "taps": [
+       [
+        360,
+        640,
+        0
+       ]
+      ]
+     },
+     "size": 0,
+     "prior": [
+      "matte"
+     ],
+     "id": 7
+    }
+   },
+   {
+    "name": "both ways to go on are offered",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "it jumps to the other picture with points",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "only the rest is done again",
+    "ok": true,
+    "detail": [
+     {
+      "type": "cut",
+      "a": 0,
+      "b": 2,
+      "marks": [
+       {
+        "t": 0.3,
+        "taps": [
+         [
+          251.99999999999997,
+          384,
+          2
+         ],
+         [
+          468,
+          1024,
+          3
+         ],
+         [
+          143.5,
+          383.5,
+          1
+         ]
+        ]
+       },
+       {
+        "t": 1.5001,
+        "taps": [
+         [
+          360,
+          640,
+          0
+         ]
+        ]
+       }
+      ],
+      "size": 0,
+      "every": 0,
+      "keepBefore": {
+       "t": 1.5001
+      },
+      "id": 10
+     },
+     {
+      "cutout": true,
+      "matte": "xmy9xb2ir4xups",
+      "marks": [
+       {
+        "t": 0.3,
+        "taps": [
+         [
+          251.99999999999997,
+          384,
+          2
+         ],
+         [
+          468,
+          1024,
+          3
+         ],
+         [
+          143.5,
+          383.5,
+          1
+         ]
+        ]
+       },
+       {
+        "t": 1.5001,
+        "taps": [
+         [
+          360,
+          640,
+          0
+         ]
+        ]
+       }
+      ],
+      "edge": {
+       "soft": 0.62,
+       "grow": 0,
+       "clean": 0.7
+      },
+      "id": "cmy9xaoul1d47s1",
+      "past": 4
+     }
+    ]
+   },
+   {
+    "name": "the points are saved with the project",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "one undo takes the correction back",
+    "ok": true,
+    "detail": {
+     "cutout": true,
+     "matte": "xmy9xauwd3r9op",
+     "marks": [
+      {
+       "t": 0.3,
+       "taps": [
+        [
+         251.99999999999997,
+         384,
+         2
+        ],
+        [
+         468,
+         1024,
+         3
+        ],
+        [
+         143.5,
+         383.5,
+         1
+        ]
+       ]
+      }
+     ],
+     "edge": {
+      "soft": 0.62,
+      "grow": 0,
+      "clean": 0.7
+     },
+     "id": "cmy9xaoul1d47s1",
+     "past": 3
+    }
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 24.6,
+   "decode": 184
+  },
+  "console": [],
+  "seconds": 20.708
+ },
+ {
+  "id": "31-cut-points/reopen",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "the project can be opened again",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the project opens with its cut-out",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and with its points",
+    "ok": true,
+    "detail": [
+     {
+      "n": "1",
+      "off": false,
+      "x": 103,
+      "y": 221
+     }
+    ]
+   },
+   {
+    "name": "no question who is meant this time",
+    "ok": true,
+    "detail": [
+     {
+      "type": "peek",
+      "at": {
+       "t": 0.3,
+       "taps": [
+        [
+         251.99999999999997,
+         384,
+         2
+        ],
+        [
+         468,
+         1024,
+         3
+        ],
+        [
+         143.5,
+         383.5,
+         1
+        ]
+       ]
+      },
+      "size": 0,
+      "id": 1
+     }
+    ]
+   },
+   {
+    "name": "cancel leaves the cut-out as it is",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 25.2,
+   "decode": 34
+  },
+  "console": [],
+  "seconds": 10.496
+ },
+ {
+  "id": "31-cut-points/otherProject",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "a point is set",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the picture begins under the back arrow and Export, without a gap",
+    "ok": true,
+    "detail": {
+     "stage": {
+      "x": 0,
+      "y": 52,
+      "r": 390,
+      "b": 608
+     },
+     "back": {
+      "x": 6,
+      "y": 4,
+      "r": 50,
+      "b": 48
+     },
+     "go": {
+      "x": 303.140625,
+      "y": 6,
+      "r": 374,
+      "b": 46
+     },
+     "hint": {
+      "x": 16,
+      "y": 826,
+      "r": 374,
+      "b": 844
+     },
+     "h": 844
+    }
+   },
+   {
+    "name": "the hint is whole",
+    "ok": true,
+    "detail": {
+     "x": 16,
+     "y": 826,
+     "r": 374,
+     "b": 844
+    }
+   },
+   {
+    "name": "the new project starts without points",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "and so does the first one when it is opened again",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 24.7,
+   "decode": 14
+  },
+  "console": [],
+  "seconds": 7.037
+ },
+ {
+  "id": "32-cutline/drawn",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "finer than its cells of 9 pixels",
+    "ok": true,
+    "detail": [
+     [
+      0.01,
+      98,
+      0.62,
+      99
+     ],
+     [
+      0.41,
+      98.3,
+      0.51,
+      99
+     ],
+     [
+      0.68,
+      97.4,
+      0.73,
+      99
+     ]
+    ]
+   },
+   {
+    "name": "narrower and wider do what they say",
+    "ok": true,
+    "detail": [
+     14085,
+     19567,
+     26314
+    ]
+   },
+   {
+    "name": "the export looks like the preview",
+    "ok": true,
+    "detail": 0.000003264133698916308
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "time, overlap %, edge error px, arms %": [
+    [
+     0.01,
+     98,
+     0.62,
+     99
+    ],
+    [
+     0.41,
+     98.3,
+     0.51,
+     99
+    ],
+    [
+     0.68,
+     97.4,
+     0.73,
+     99
+    ]
+   ],
+   "size when narrower, as it is, wider": [
+    14085,
+    19567,
+    26314
+   ],
+   "pixels that differ in the export, %": 0.0003264133698916308
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 25.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 7.307
+ },
+ {
+  "id": "32-cutline/plays",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "without": {
+    "fps": 29.3,
+    "worstGap": 50,
+    "soundLate": 0
+   },
+   "with": {
+    "fps": 30,
+    "worstGap": 48,
+    "soundLate": 0
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 25,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 10.853
+ },
+ {
+  "id": "32-cutline/figure",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "the figure and nothing else, all the way",
+    "ok": true,
+    "detail": [
+     [
+      0.01,
+      98.4,
+      0.49,
+      99
+     ],
+     [
+      0.21,
+      98.7,
+      0.38,
+      99
+     ],
+     [
+      0.36,
+      97.5,
+      0.73,
+      95
+     ],
+     [
+      0.51,
+      98.1,
+      0.55,
+      98
+     ],
+     [
+      0.66,
+      97.3,
+      0.78,
+      97
+     ],
+     [
+      0.81,
+      95.3,
+      1.38,
+      93
+     ],
+     [
+      0.96,
+      97.1,
+      0.81,
+      98
+     ],
+     [
+      1.11,
+      96.2,
+      1.05,
+      96
+     ],
+     [
+      1.26,
+      97.1,
+      0.78,
+      97
+     ],
+     [
+      1.38,
+      97.5,
+      0.66,
+      98
+     ]
+    ]
+   },
+   {
+    "name": "small on disk",
+    "ok": true,
+    "detail": 28928.57142857143
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": [
+     [],
+     []
+    ]
+   },
+   {
+    "name": "it exports",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {
+   "ms for the first look, for one more point": [
+    1761,
+    48
+   ],
+   "cut": {
+    "type": "cut",
+    "id": 3,
+    "matte": 40500,
+    "ms": 166.29537504858115,
+    "gone": 0,
+    "looked": 13,
+    "weak": [],
+    "ran": {
+     "model": "EdgeTAM",
+     "size": 512,
+     "on": "wasm"
+    },
+    "all": 7516,
+    "run": 7129
+   },
+   "time, overlap %, edge error px, arms %": [
+    [
+     0.01,
+     98.4,
+     0.49,
+     99
+    ],
+    [
+     0.21,
+     98.7,
+     0.38,
+     99
+    ],
+    [
+     0.36,
+     97.5,
+     0.73,
+     95
+    ],
+    [
+     0.51,
+     98.1,
+     0.55,
+     98
+    ],
+    [
+     0.66,
+     97.3,
+     0.78,
+     97
+    ],
+    [
+     0.81,
+     95.3,
+     1.38,
+     93
+    ],
+    [
+     0.96,
+     97.1,
+     0.81,
+     98
+    ],
+    [
+     1.11,
+     96.2,
+     1.05,
+     96
+    ],
+    [
+     1.26,
+     97.1,
+     0.78,
+     97
+    ],
+    [
+     1.38,
+     97.5,
+     0.66,
+     98
+    ]
+   ],
+   "mean overlap, edge error": [
+    97.32,
+    0.76
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 24.6,
+   "decode": 74
+  },
+  "console": [],
+  "seconds": 22.505
+ },
+ {
+  "id": "32-cutline/corrects",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "the head was there",
+    "ok": true,
+    "detail": [
+     [
+      0.05,
+      255,
+      255
+     ],
+     [
+      0.3,
+      255,
+      255
+     ],
+     [
+      0.4,
+      255,
+      255
+     ],
+     [
+      0.6,
+      255,
+      255
+     ]
+    ]
+   },
+   {
+    "name": "one point takes it away, the body stays",
+    "ok": true,
+    "detail": [
+     [
+      0.05,
+      0,
+      255
+     ],
+     [
+      0.3,
+      0,
+      255
+     ],
+     [
+      0.4,
+      0,
+      255
+     ],
+     [
+      0.6,
+      0,
+      255
+     ]
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "time, head, body: before, after": [
+    [
+     [
+      0.05,
+      255,
+      255
+     ],
+     [
+      0.3,
+      255,
+      255
+     ],
+     [
+      0.4,
+      255,
+      255
+     ],
+     [
+      0.6,
+      255,
+      255
+     ]
+    ],
+    [
+     [
+      0.05,
+      0,
+      255
+     ],
+     [
+      0.3,
+      0,
+      255
+     ],
+     [
+      0.4,
+      0,
+      255
+     ],
+     [
+      0.6,
+      0,
+      255
+     ]
+    ]
+   ],
+   "ms": [
+    5802,
+    431,
+    5067,
+    [],
+    []
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 24.8,
+   "decode": 66
+  },
+  "console": [],
+  "seconds": 15.372
+ }
+]
