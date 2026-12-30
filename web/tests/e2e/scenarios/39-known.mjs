@@ -3,6 +3,7 @@
 import { KNOWN, BEHIND } from '../../../src/engine/shaders.known.ts';
 import { outline } from '../../track/figure.mjs';
 import { add, catalog, imp, load, project, put } from '../build.mjs';
+import { skip } from '../lib.mjs';
 const W = 144, H = 256, INS = 'fadein blurin flashin irisin openup zoomout tvon bladesopen'.split(' '), OUTS = 'fadeout blurout flashout irisout closedown zoomaway tvoff'.split(' '), REST = Object.keys(KNOWN).filter((x) => !INS.includes(x) && !OUTS.includes(x));
 /** Drawn again on 28 December under their old names. */
 const AGAIN = 'fringe thermal code hologram scan aurora confetti petals static quake fog bubbles oldfilm tiltshift beams vertigo leds'.split(' ');
