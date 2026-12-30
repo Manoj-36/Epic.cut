@@ -1,0 +1,32 @@
+20.3 go 2818 ms slow "http://127.0.0.1:5290/__blank"
+28.2 eval 3690 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+33.1 eval 3617 ms slow "((x) => T.imp(...x))(...[[\"b_moto.mp4\"]])"
+37.6 eval 10412 ms slow "(async (at, W, H) => { await T.flush(); return Array.from(await T.pixels(at, W, H)); })(...[1,90,160])"
+50.1 eval 3754 ms slow "(async (at, W, H) => { await T.flush(); return Array.from(await T.pixels(at, W, H)); })(...[1,90,160])"
+54.9 eval 3006 ms slow "(async (at, W, H) => { await T.flush(); return Array.from(await T.pixels(at, W, H)); })(...[1,90,160])"
+61.7 eval 1620 ms slow "(async () => {\n  localStorage.clear(); sessionStorage.clear(); for (const n of ['epic-lists', 'epic-files']) await caches.delete(n).catch(() => {});
+65.7 eval 2899 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+69.0 eval 4972 ms slow "((x) => T.imp(...x))(...[[\"b_moto.mp4\",\"b_moto.mp4\"]])"
+75.3 eval 11672 ms slow "(async (at, W, H) => { await T.flush(); return Array.from(await T.pixels(at, W, H)); })(...[1,90,160])"
+89.0 eval 4639 ms slow "(async (at, W, H) => { await T.flush(); return Array.from(await T.pixels(at, W, H)); })(...[1,90,160])"
+94.3 eval 3132 ms slow "(async (at, W, H) => { await T.flush(); return Array.from(await T.pixels(at, W, H)); })(...[1,90,160])"
+106.0 eval 2393 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+108.5 eval 1944 ms slow "((x) => T.imp(...x))(...[[\"code.mp4\"]])"
+112.2 fingers 1703 ms slow [{"pts":[[366,509.34375]],"wait":50},{}]
+121.8 fingers 2165 ms slow [{"pts":[[88.72396087646484,584]],"wait":50},{}]
+125.5 eval 16 ms FAILED Cannot read properties of undefined (reading 'click')
+TypeError: Cannot read properties of undefined (reading 'click')
+    at <anonymous>:1:197
+    at <anonymous>:1:206
+    at <anonymous>:1:373 "((n) => [...document.querySelectorAll('.wr button')].find((b) => (b.getAttribute('aria-label') ?? b.title ?? b.textContent).trim() === n || b.textCon
+125.5 picture 1711 ms slow "/home/runner/work/Epic.cut/Epic.cut/out/fail-24-more-writePage.png"
+133.3 eval 3098 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+137.0 eval 3535 ms slow "((x) => T.imp(...x))(...[[\"code.mp4\"]])"
+148.0 eval 2326 ms slow "(async () => {\n  localStorage.clear(); sessionStorage.clear(); for (const n of ['epic-lists', 'epic-files']) await caches.delete(n).catch(() => {});
+152.3 eval 3416 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+235.4 eval 1976 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+237.8 eval 11169 ms slow "(async (p) => { const x = await epic.player.export(p, { height: 360, fps: 15, format: 'mp4', codec: 'avc', quality: 1, bitrate: 12e6, audioOnly: fals
+249.0 eval 6677 ms slow "(async (l, W, H) => { const o = []; for (const x of l) o.push(new Uint8Array(await T.pixels(x, W, H))); globalThis.__l = o; })(...[[0.367333333333333
+255.7 eval 2380 ms slow "(async (l, W, H) => { const o = []; for (const x of l) o.push(new Uint8Array(await T.pixels(x, W, H))); globalThis.__l = o; })(...[[0.367333333333333
+258.2 eval 2474 ms slow "(async (l, W, H) => { const o = []; for (const x of l) o.push(new Uint8Array(await T.pixels(x, W, H))); globalThis.__l = o; })(...[[0.367333333333333
+260.8 eval 4254 ms slow "(async (l, W, H) => { const o = []; for (const x of l) o.push(new Uint8Array(await T.pixels(x, W, H))); globalThis.__l = o; })(...[[0.367333333333333
