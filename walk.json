@@ -1,0 +1,58 @@
+[
+ {
+  "id": "98-edit/reel",
+  "device": "android-2-tall-low-end-a",
+  "checks": [
+   {
+    "name": "every step of the edit works",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "what the film holds": {
+    "clips": 12,
+    "tracks": 6,
+    "seconds": 26.199369558706625
+   },
+   "file": {
+    "programs": [],
+    "streams": [
+     {
+      "codec_name": "vp9",
+      "codec_type": "video",
+      "width": 360,
+      "height": 640,
+      "avg_frame_rate": "24/1",
+      "start_time": "0.000000",
+      "duration": "26.208333",
+      "nb_read_frames": "629"
+     },
+     {
+      "codec_name": "aac",
+      "codec_type": "audio",
+      "sample_rate": "48000",
+      "channels": 2,
+      "avg_frame_rate": "0/0",
+      "start_time": "0.000000",
+      "duration": "26.176000",
+      "nb_read_frames": "1227"
+     }
+    ],
+    "format": {
+     "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+     "duration": "26.208333",
+     "size": "1945516"
+    }
+   },
+   "steps that work": "54 of 54",
+   "slow here": [
+    "body effect 16 s",
+    "the finished file 68 s"
+   ]
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 269.794
+ }
+]
