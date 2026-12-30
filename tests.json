@@ -1,0 +1,3191 @@
+[
+ {
+  "id": "24-more/cover",
+  "device": "mid",
+  "checks": [
+   {
+    "name": "the slider sets the moment",
+    "ok": true,
+    "detail": {
+     "t": 2
+    }
+   },
+   {
+    "name": "the panel shows that moment",
+    "ok": true,
+    "detail": {
+     "near": 5.088287037037037,
+     "far": 46.09134259259259
+    }
+   },
+   {
+    "name": "it is the first picture of the file",
+    "ok": true,
+    "detail": {
+     "first": 4.870648148148148,
+     "start": 45.773657407407406,
+     "later": 4.708194444444445
+    }
+   },
+   {
+    "name": "and the video goes on as it was",
+    "ok": true,
+    "detail": {
+     "first": 4.870648148148148,
+     "start": 45.773657407407406,
+     "later": 4.708194444444445
+    }
+   },
+   {
+    "name": "no picture more, none less",
+    "ok": true,
+    "detail": {
+     "codec_name": "h264",
+     "codec_type": "video",
+     "width": 640,
+     "height": 1138,
+     "avg_frame_rate": "30/1",
+     "start_time": "0.000000",
+     "duration": "3.000000",
+     "nb_read_frames": "90"
+    }
+   },
+   {
+    "name": "Reset takes it away",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "cover in the file": {
+    "first": 4.870648148148148,
+    "start": 45.773657407407406,
+    "later": 4.708194444444445
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 45.7,
+   "decode": 202
+  },
+  "console": [],
+  "seconds": 31.629
+ },
+ {
+  "id": "24-more/find",
+  "device": "mid",
+  "checks": [
+   {
+    "name": "all are found and open their place",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "says so when nothing matches",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 44.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 23.575
+ },
+ {
+  "id": "24-more/gif",
+  "device": "mid",
+  "checks": [
+   {
+    "name": "320 wide, 20 pictures, two seconds",
+    "ok": true,
+    "detail": [
+     {
+      "codec_name": "gif",
+      "codec_type": "video",
+      "width": 320,
+      "height": 568,
+      "avg_frame_rate": "10/1",
+      "start_time": "0.000000",
+      "duration": "2.000000",
+      "nb_read_frames": "20"
+     },
+     "2.000000"
+    ]
+   },
+   {
+    "name": "each picture is the video at that moment",
+    "ok": true,
+    "detail": [
+     1.9281018518518518,
+     1.9562962962962962,
+     1.955138888888889,
+     1.916412037037037
+    ]
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "gif": {
+    "mb": 2.87,
+    "secs": 3.378,
+    "off": [
+     1.93,
+     1.96,
+     1.96,
+     1.92
+    ]
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 44,
+   "decode": 95
+  },
+  "console": [],
+  "seconds": 14.134
+ },
+ {
+  "id": "24-more/stickers",
+  "device": "mid",
+  "checks": [
+   {
+    "name": "twenty words",
+    "ok": true,
+    "detail": 20
+   },
+   {
+    "name": "each has its badge and its word",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "a tap puts it on the video",
+    "ok": true,
+    "detail": {
+     "id": "cmy9x8vai324sr",
+     "kind": "sticker",
+     "sticker": "label:tag:#ff2d6f:SALE"
+    }
+   },
+   {
+    "name": "diamond is there",
+    "ok": true,
+    "detail": [
+     "stickers",
+     "Add Curved arrow,Add Arrow,Add Line,Add Scribble,Add Circle,Add Hand ring,Add Square,Add Frame,Add Corners,Add Bar,Add Diamond,Add Triangle,Add Hexagon,Add Heart,Add Star,Add Burst,Add Spark,Add Speech,Add Tick,Add Cross,Add Plus,Add Rays,Add Bolt,Add Drop,Add Kolam,Add Ring, drawn,Add Rings, drawn,Add Underline, drawn,Add Line, drawn,Add Wave, drawn,Add Curve, drawn,Add Arrow, drawn"
+    ]
+   },
+   {
+    "name": "a diamond",
+    "ok": true,
+    "detail": {
+     "id": "cmy9x8x9o5dcwp",
+     "kind": "sticker",
+     "sticker": "shape:diamond:#ffffff"
+    }
+   },
+   {
+    "name": "as an outline only its edge is left",
+    "ok": true,
+    "detail": {
+     "has": true,
+     "full": 928,
+     "line": 144
+    }
+   },
+   {
+    "name": "your own photo lies over the video",
+    "ok": true,
+    "detail": {
+     "id": "cmy9x8zq4846hx",
+     "kind": "image"
+    }
+   },
+   {
+    "name": "held, it is kept and not added",
+    "ok": true,
+    "detail": 4
+   },
+   {
+    "name": "and lies under Favorites",
+    "ok": true,
+    "detail": [
+     "Add #ffffff"
+    ]
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 44,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 20.09
+ },
+ {
+  "id": "24-more/transcript",
+  "device": "mid",
+  "checks": [
+   {
+    "name": "every word is there",
+    "ok": true,
+    "detail": "Hello um all of you This one goes And this stays"
+   },
+   {
+    "name": "three words go with their second of video",
+    "ok": true,
+    "detail": [
+     "Hello um This one goes And this stays",
+     1.200000000000001
+    ]
+   },
+   {
+    "name": "the others keep their moments",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "um goes",
+    "ok": true,
+    "detail": [
+     "Hello This one goes And this stays",
+     0.5
+    ]
+   },
+   {
+    "name": "a whole line goes",
+    "ok": true,
+    "detail": [
+     "Hello And this stays",
+     1.4000000000000004
+    ]
+   },
+   {
+    "name": "the pauses go",
+    "ok": true,
+    "detail": [
+     "Remove one pause, 2.0 s",
+     8.899999999999999,
+     6.919999999999998
+    ]
+   },
+   {
+    "name": "still each word at its moment",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "main clips lie end to end",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 44.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 7.552
+ },
+ {
+  "id": "24-more/collage",
+  "device": "mid",
+  "checks": [
+   {
+    "name": "three pictures at once",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "every layout fills its cells and nothing else",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "Swap places",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "one more finds its cell",
+    "ok": true,
+    "detail": {
+     "ids": [
+      "cmy9x9btbloegg",
+      "cmy9x9btbm25kr",
+      "cmy9x9btak9yoi",
+      "cmy9x9joy9tryo"
+     ],
+     "layout": "r:2,2",
+     "gap": 0.25,
+     "round": 0
+    }
+   },
+   {
+    "name": "all four are in place",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 43.9,
+   "decode": 136
+  },
+  "console": [],
+  "seconds": 14.62
+ },
+ {
+  "id": "24-more/recoverAndLook",
+  "device": "mid",
+  "checks": [
+   {
+    "name": "the sound is a clip of its own",
+    "ok": true,
+    "detail": [
+     {
+      "id": "cmy9x9mwxrssbk",
+      "kind": "video",
+      "muted": true,
+      "start": 0
+     },
+     {
+      "id": "cmy9x9mwxsalav",
+      "kind": "video",
+      "muted": false,
+      "start": 3
+     },
+     {
+      "id": "cmy9x9mwxt0t7b",
+      "kind": "text",
+      "muted": false,
+      "start": 3.5
+     },
+     {
+      "id": "cmy9x9npp3kaj9",
+      "kind": "audio",
+      "muted": false,
+      "start": 0
+     }
+    ]
+   },
+   {
+    "name": "and back it goes",
+    "ok": true,
+    "detail": [
+     {
+      "id": "cmy9x9mwxrssbk",
+      "kind": "video",
+      "muted": false,
+      "start": 0
+     },
+     {
+      "id": "cmy9x9mwxsalav",
+      "kind": "video",
+      "muted": false,
+      "start": 3
+     },
+     {
+      "id": "cmy9x9mwxt0t7b",
+      "kind": "text",
+      "muted": false,
+      "start": 3.5
+     }
+    ]
+   },
+   {
+    "name": "unlinked, the text stays where it was",
+    "ok": true,
+    "detail": [
+     {
+      "id": "cmy9x9mwxsalav",
+      "kind": "video",
+      "muted": false,
+      "start": 0
+     },
+     {
+      "id": "cmy9x9mwxt0t7b",
+      "kind": "text",
+      "muted": false,
+      "start": 3.5
+     }
+    ]
+   },
+   {
+    "name": "it says what is in use",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the clip plays large",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and is chosen from there",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 43.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 9.895
+ },
+ {
+  "id": "24-more/beatAndLook",
+  "device": "mid",
+  "checks": [
+   {
+    "name": "a beat is marked where the line stands",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and taken away again",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the first caption has the chosen look",
+    "ok": true,
+    "detail": [
+     "#ffe14d"
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 43.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 7.162
+ },
+ {
+  "id": "24-more/teleprompter",
+  "device": "mid",
+  "checks": [
+   {
+    "name": "the words roll upwards",
+    "ok": true,
+    "detail": [
+     -66.205,
+     -110.762
+    ]
+   },
+   {
+    "name": "the take speaks with the picked voice",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the words are gone afterwards",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 43.3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 11.472
+ },
+ {
+  "id": "24-more/filterRow",
+  "device": "mid",
+  "checks": [
+   {
+    "name": "the filter lies in a row of its own, as long as the clip",
+    "ok": true,
+    "detail": [
+     [
+      "video",
+      "",
+      0,
+      3
+     ],
+     [
+      "fx",
+      "noir",
+      0,
+      3
+     ]
+    ]
+   },
+   {
+    "name": "the picture stays the same",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "and back on the clip",
+    "ok": true,
+    "detail": [
+     [
+      "video",
+      "noir",
+      0,
+      3
+     ]
+    ]
+   },
+   {
+    "name": "still the same picture",
+    "ok": true,
+    "detail": 0
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 43.3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.099
+ },
+ {
+  "id": "34-pickers/filters",
+  "device": "mid",
+  "checks": [
+   {
+    "name": "the film goes on",
+    "ok": true,
+    "detail": true
+   },
+   {
+    "name": "no gaps in the sound",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "pictures come at least half as often as without the sheet",
+    "ok": true,
+    "detail": [
+     29.7,
+     29
+    ]
+   },
+   {
+    "name": "the page never stands still for long",
+    "ok": true,
+    "detail": 87
+   },
+   {
+    "name": "no complaints",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "film alone": {
+    "fps": 29.7,
+    "p95Gap": 43,
+    "worstGap": 57,
+    "soundGaps": 0,
+    "longTasks": 0,
+    "longestTask": 0,
+    "load": 0
+   },
+   "with the filters open": {
+    "fps": 29,
+    "p95Gap": 46,
+    "worstGap": 81,
+    "soundGaps": 0,
+    "longTasks": 1,
+    "longestTask": 87,
+    "load": 0,
+    "pictures": 220,
+    "picked": 49,
+    "drawn": [
+     3,
+     73,
+     116
+    ],
+    "ms": 4143,
+    "live": 0,
+    "tiles": 16
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 44,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 11.919
+ },
+ {
+  "id": "34-pickers/effects",
+  "device": "mid",
+  "checks": [
+   {
+    "name": "the film goes on",
+    "ok": true,
+    "detail": true
+   },
+   {
+    "name": "no gaps in the sound",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "pictures come at least half as often as without the sheet",
+    "ok": true,
+    "detail": [
+     29.7,
+     26.2
+    ]
+   },
+   {
+    "name": "the page never stands still for long",
+    "ok": true,
+    "detail": 89
+   },
+   {
+    "name": "no complaints",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "film alone": {
+    "fps": 29.7,
+    "p95Gap": 42,
+    "worstGap": 66,
+    "soundGaps": 0,
+    "longTasks": 0,
+    "longestTask": 0,
+    "load": 0
+   },
+   "with the effects open": {
+    "fps": 26.2,
+    "p95Gap": 55,
+    "worstGap": 89,
+    "soundGaps": 0,
+    "longTasks": 2,
+    "longestTask": 89,
+    "load": 0,
+    "pictures": 208,
+    "picked": 80,
+    "drawn": [
+     3,
+     74,
+     108
+    ],
+    "ms": 4239,
+    "live": 0,
+    "tiles": 16
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 44.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 12.617
+ },
+ {
+  "id": "34-pickers/swipe",
+  "device": "mid",
+  "checks": [
+   {
+    "name": "effects: a swipe to the left goes on, to the right goes back",
+    "ok": true,
+    "detail": [
+     [
+      "Trending",
+      "Basic",
+      "Intro & Outro",
+      "Blur"
+     ],
+     "Basic",
+     "Intro & Outro",
+     "Basic"
+    ]
+   },
+   {
+    "name": "effects: the pictures stand still afterwards",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "effects: nothing was chosen by it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "effects: up and down still scrolls",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "effects: every name is whole",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "filters: a swipe to the left goes on, to the right goes back",
+    "ok": true,
+    "detail": [
+     [
+      "Trending",
+      "Portrait",
+      "Life",
+      "Movies"
+     ],
+     "Portrait",
+     "Life",
+     "Portrait"
+    ]
+   },
+   {
+    "name": "filters: the pictures stand still afterwards",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "filters: nothing was chosen by it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "filters: up and down still scrolls",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "filters: every name is whole",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 44.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 11.285
+ },
+ {
+  "id": "34-pickers/afterHoldUp",
+  "device": "mid",
+  "checks": [
+   {
+    "name": "back to its pace after a hold-up",
+    "ok": true,
+    "detail": [
+     29.3,
+     29.964043148223528,
+     0.4242640687119285
+    ]
+   }
+  ],
+  "measures": {
+   "pictures a second before and after": [
+    29.3,
+    30
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 44.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 13.122
+ },
+ {
+  "id": "44-text-looks/art",
+  "device": "mid",
+  "checks": [
+   {
+    "name": "37 effects, 22 styles and 21 bubbles show, in Latin and Kannada",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 43.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 13.463
+ },
+ {
+  "id": "44-text-looks/templates",
+  "device": "mid",
+  "checks": [
+   {
+    "name": "every template shows and stays inside the picture",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 80.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 7.986
+ },
+ {
+  "id": "44-text-looks/curve",
+  "device": "mid",
+  "checks": [
+   {
+    "name": "letters sit on the curve, within 1.5% of their size",
+    "ok": true,
+    "detail": [
+     [
+      7,
+      0.44
+     ],
+     [
+      7,
+      0.21
+     ],
+     [
+      7,
+      0.31
+     ],
+     [
+      7,
+      0.09
+     ]
+    ]
+   }
+  ],
+  "measures": {
+   "off by, % of the size": [
+    0.44,
+    0.21,
+    0.31,
+    0.09
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 44,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.838
+ },
+ {
+  "id": "44-text-looks/bubblesLatin",
+  "device": "mid",
+  "checks": [
+   {
+    "name": "33 bubbles hold their words",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 44,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 30.966
+ },
+ {
+  "id": "44-text-looks/bubblesKannada",
+  "device": "mid",
+  "checks": [
+   {
+    "name": "33 bubbles hold their words",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 43.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 30.728
+ },
+ {
+  "id": "44-text-looks/file",
+  "device": "mid",
+  "checks": [
+   {
+    "name": "the file has the same letters",
+    "ok": true,
+    "detail": [
+     0.46,
+     0.16,
+     0.3,
+     0.62,
+     0.29,
+     0.12
+    ]
+   }
+  ],
+  "measures": {
+   "off, of 255": [
+    0.46,
+    0.16,
+    0.3,
+    0.62,
+    0.29,
+    0.12
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 44,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 8.245
+ },
+ {
+  "id": "44-text-looks/use",
+  "device": "mid",
+  "checks": [
+   {
+    "name": "six tabs in their order",
+    "ok": true,
+    "detail": [
+     "Templates",
+     "Fonts",
+     "Styles",
+     "Effects",
+     "Animations",
+     "Bubbles"
+    ]
+   },
+   {
+    "name": "a template keeps the words that were typed",
+    "ok": true,
+    "detail": {
+     "text": "My own words",
+     "font": "DM Serif Display",
+     "size": 118,
+     "weight": 400,
+     "color": "#fbf3e2",
+     "align": "center",
+     "lineHeight": 1.12,
+     "spacing": 0,
+     "strokeColor": "#000000",
+     "stroke": 0,
+     "bg": "#000000",
+     "bgOn": false,
+     "bgRadius": 0.25,
+     "shadow": 0,
+     "shadowColor": "#000000",
+     "gradient": "",
+     "highlight": "#ffd23f",
+     "upper": false,
+     "italic": false,
+     "small": {
+      "first": true,
+      "size": 0.3,
+      "font": "Montserrat",
+      "weight": 600,
+      "spacing": 0.34,
+      "color": "#e9c98a"
+     },
+     "cast": {
+      "color": "#000000",
+      "opacity": 0.6,
+      "blur": 0.25,
+      "far": 0.14,
+      "angle": 60
+     }
+    }
+   },
+   {
+    "name": "an effect keeps the font",
+    "ok": true,
+    "detail": {
+     "text": "My own words",
+     "font": "DM Serif Display",
+     "size": 118,
+     "weight": 400,
+     "color": "#ffffff",
+     "align": "center",
+     "lineHeight": 1.12,
+     "spacing": 0,
+     "strokeColor": "#4e2a05",
+     "stroke": 0.045,
+     "bg": "#000000",
+     "bgOn": false,
+     "bgRadius": 0.25,
+     "shadow": 0,
+     "shadowColor": "#000000",
+     "gradient": "",
+     "highlight": "#ffd23f",
+     "upper": false,
+     "italic": false,
+     "small": {
+      "first": true,
+      "size": 0.3,
+      "font": "Montserrat",
+      "weight": 600,
+      "spacing": 0.34,
+      "color": "#e9c98a"
+     },
+     "cast": {
+      "color": "#000000",
+      "opacity": 0.55,
+      "blur": 0.16,
+      "far": 0.22,
+      "angle": 62
+     },
+     "fill": [
+      [
+       0,
+       "#fff8d2"
+      ],
+      [
+       0.3,
+       "#f8d25f"
+      ],
+      [
+       0.5,
+       "#c58317"
+      ],
+      [
+       0.53,
+       "#ffeaa0"
+      ],
+      [
+       0.78,
+       "#e2a62d"
+      ],
+      [
+       1,
+       "#8b5310"
+      ]
+     ],
+     "bevel": [
+      "#fffbe6",
+      "#7a4508"
+     ]
+    }
+   },
+   {
+    "name": "a bubble",
+    "ok": true,
+    "detail": {
+     "text": "My own words",
+     "font": "DM Serif Display",
+     "size": 118,
+     "weight": 400,
+     "color": "#111111",
+     "align": "center",
+     "lineHeight": 1.12,
+     "spacing": 0,
+     "strokeColor": "#4e2a05",
+     "stroke": 0.045,
+     "bg": "#ffffff",
+     "bgOn": true,
+     "bgRadius": 0.25,
+     "shadow": 0,
+     "shadowColor": "#000000",
+     "gradient": "",
+     "highlight": "#ffd23f",
+     "upper": false,
+     "italic": false,
+     "small": {
+      "first": true,
+      "size": 0.3,
+      "font": "Montserrat",
+      "weight": 600,
+      "spacing": 0.34,
+      "color": "#e9c98a"
+     },
+     "cast": {
+      "color": "#000000",
+      "opacity": 0.55,
+      "blur": 0.16,
+      "far": 0.22,
+      "angle": 62
+     },
+     "plate": {
+      "id": "speech",
+      "line": "#111111",
+      "wide": 0.045
+     }
+    }
+   },
+   {
+    "name": "None takes the bubble off",
+    "ok": true,
+    "detail": {
+     "text": "My own words",
+     "font": "DM Serif Display",
+     "size": 118,
+     "weight": 400,
+     "color": "#111111",
+     "align": "center",
+     "lineHeight": 1.12,
+     "spacing": 0,
+     "strokeColor": "#4e2a05",
+     "stroke": 0.045,
+     "bg": "#ffffff",
+     "bgOn": false,
+     "bgRadius": 0.25,
+     "shadow": 0,
+     "shadowColor": "#000000",
+     "gradient": "",
+     "highlight": "#ffd23f",
+     "upper": false,
+     "italic": false,
+     "small": {
+      "first": true,
+      "size": 0.3,
+      "font": "Montserrat",
+      "weight": 600,
+      "spacing": 0.34,
+      "color": "#e9c98a"
+     },
+     "cast": {
+      "color": "#000000",
+      "opacity": 0.55,
+      "blur": 0.16,
+      "far": 0.22,
+      "angle": 62
+     }
+    }
+   },
+   {
+    "name": "a ready style takes the effect off",
+    "ok": true,
+    "detail": {
+     "text": "My own words",
+     "font": "DM Serif Display",
+     "size": 118,
+     "weight": 400,
+     "color": "#ffe03a",
+     "align": "center",
+     "lineHeight": 1.12,
+     "spacing": 0,
+     "strokeColor": "#000000",
+     "stroke": 0.075,
+     "bg": "#ffffff",
+     "bgOn": false,
+     "bgRadius": 0.25,
+     "shadow": 0,
+     "shadowColor": "#000000",
+     "gradient": "",
+     "highlight": "#ffd23f",
+     "upper": false,
+     "italic": false,
+     "small": {
+      "first": true,
+      "size": 0.3,
+      "font": "Montserrat",
+      "weight": 600,
+      "spacing": 0.34,
+      "color": "#e9c98a"
+     }
+    }
+   },
+   {
+    "name": "Glow",
+    "ok": true,
+    "detail": {
+     "text": "My own words",
+     "font": "DM Serif Display",
+     "size": 118,
+     "weight": 400,
+     "color": "#ffe03a",
+     "align": "center",
+     "lineHeight": 1.12,
+     "spacing": 0,
+     "strokeColor": "#000000",
+     "stroke": 0.075,
+     "bg": "#ffffff",
+     "bgOn": false,
+     "bgRadius": 0.25,
+     "shadow": 0,
+     "shadowColor": "#000000",
+     "gradient": "",
+     "highlight": "#ffd23f",
+     "upper": false,
+     "italic": false,
+     "small": {
+      "first": true,
+      "size": 0.3,
+      "font": "Montserrat",
+      "weight": 600,
+      "spacing": 0.34,
+      "color": "#e9c98a"
+     },
+     "glow": {
+      "color": "#ff2d6f",
+      "power": 0.6,
+      "range": 0.5
+     }
+    }
+   },
+   {
+    "name": "Stroke",
+    "ok": true,
+    "detail": {
+     "text": "My own words",
+     "font": "DM Serif Display",
+     "size": 118,
+     "weight": 400,
+     "color": "#ffe03a",
+     "align": "center",
+     "lineHeight": 1.12,
+     "spacing": 0,
+     "strokeColor": "#000000",
+     "stroke": 0.075,
+     "bg": "#ffffff",
+     "bgOn": false,
+     "bgRadius": 0.25,
+     "shadow": 0,
+     "shadowColor": "#000000",
+     "gradient": "",
+     "highlight": "#ffd23f",
+     "upper": false,
+     "italic": false,
+     "small": {
+      "first": true,
+      "size": 0.3,
+      "font": "Montserrat",
+      "weight": 600,
+      "spacing": 0.34,
+      "color": "#e9c98a"
+     },
+     "glow": {
+      "color": "#ff2d6f",
+      "power": 0.6,
+      "range": 0.5
+     },
+     "line2": {
+      "color": "#ffd91a",
+      "wide": 0.05
+     }
+    }
+   },
+   {
+    "name": "Background",
+    "ok": true,
+    "detail": {
+     "text": "My own words",
+     "font": "DM Serif Display",
+     "size": 118,
+     "weight": 400,
+     "color": "#ffe03a",
+     "align": "center",
+     "lineHeight": 1.12,
+     "spacing": 0,
+     "strokeColor": "#000000",
+     "stroke": 0.075,
+     "bg": "#1f7aff",
+     "bgOn": true,
+     "bgRadius": 0.25,
+     "shadow": 0,
+     "shadowColor": "#000000",
+     "gradient": "",
+     "highlight": "#ffd23f",
+     "upper": false,
+     "italic": false,
+     "small": {
+      "first": true,
+      "size": 0.3,
+      "font": "Montserrat",
+      "weight": 600,
+      "spacing": 0.34,
+      "color": "#e9c98a"
+     },
+     "glow": {
+      "color": "#ff2d6f",
+      "power": 0.6,
+      "range": 0.5
+     },
+     "line2": {
+      "color": "#ffd91a",
+      "wide": 0.05
+     }
+    }
+   },
+   {
+    "name": "Shadow",
+    "ok": true,
+    "detail": {
+     "text": "My own words",
+     "font": "DM Serif Display",
+     "size": 118,
+     "weight": 400,
+     "color": "#ffe03a",
+     "align": "center",
+     "lineHeight": 1.12,
+     "spacing": 0,
+     "strokeColor": "#000000",
+     "stroke": 0.075,
+     "bg": "#1f7aff",
+     "bgOn": true,
+     "bgRadius": 0.25,
+     "shadow": 0,
+     "shadowColor": "#000000",
+     "gradient": "",
+     "highlight": "#ffd23f",
+     "upper": false,
+     "italic": false,
+     "small": {
+      "first": true,
+      "size": 0.3,
+      "font": "Montserrat",
+      "weight": 600,
+      "spacing": 0.34,
+      "color": "#e9c98a"
+     },
+     "glow": {
+      "color": "#ff2d6f",
+      "power": 0.6,
+      "range": 0.5
+     },
+     "line2": {
+      "color": "#ffd91a",
+      "wide": 0.05
+     },
+     "cast": {
+      "color": "#000000",
+      "opacity": 0.8,
+      "blur": 0.2,
+      "far": 0.2,
+      "angle": 45
+     }
+    }
+   },
+   {
+    "name": "Bold italic",
+    "ok": true,
+    "detail": {
+     "text": "My own words",
+     "font": "DM Serif Display",
+     "size": 118,
+     "weight": 400,
+     "color": "#ffe03a",
+     "align": "center",
+     "lineHeight": 1.12,
+     "spacing": 0,
+     "strokeColor": "#000000",
+     "stroke": 0.075,
+     "bg": "#1f7aff",
+     "bgOn": true,
+     "bgRadius": 0.25,
+     "shadow": 0,
+     "shadowColor": "#000000",
+     "gradient": "",
+     "highlight": "#ffd23f",
+     "upper": false,
+     "italic": false,
+     "small": {
+      "first": true,
+      "size": 0.3,
+      "font": "Montserrat",
+      "weight": 600,
+      "spacing": 0.34,
+      "color": "#e9c98a"
+     },
+     "glow": {
+      "color": "#ff2d6f",
+      "power": 0.6,
+      "range": 0.5
+     },
+     "line2": {
+      "color": "#ffd91a",
+      "wide": 0.05
+     },
+     "cast": {
+      "color": "#000000",
+      "opacity": 0.8,
+      "blur": 0.2,
+      "far": 0.2,
+      "angle": 45
+     },
+     "underline": true
+    }
+   },
+   {
+    "name": "Case",
+    "ok": true,
+    "detail": {
+     "text": "My own words",
+     "font": "DM Serif Display",
+     "size": 118,
+     "weight": 400,
+     "color": "#ffe03a",
+     "align": "center",
+     "lineHeight": 1.12,
+     "spacing": 0,
+     "strokeColor": "#000000",
+     "stroke": 0.075,
+     "bg": "#1f7aff",
+     "bgOn": true,
+     "bgRadius": 0.25,
+     "shadow": 0,
+     "shadowColor": "#000000",
+     "gradient": "",
+     "highlight": "#ffd23f",
+     "upper": true,
+     "italic": false,
+     "small": {
+      "first": true,
+      "size": 0.3,
+      "font": "Montserrat",
+      "weight": 600,
+      "spacing": 0.34,
+      "color": "#e9c98a"
+     },
+     "glow": {
+      "color": "#ff2d6f",
+      "power": 0.6,
+      "range": 0.5
+     },
+     "line2": {
+      "color": "#ffd91a",
+      "wide": 0.05
+     },
+     "cast": {
+      "color": "#000000",
+      "opacity": 0.8,
+      "blur": 0.2,
+      "far": 0.2,
+      "angle": 45
+     },
+     "underline": true
+    }
+   },
+   {
+    "name": "Text",
+    "ok": true,
+    "detail": {
+     "text": "My own words",
+     "font": "DM Serif Display",
+     "size": 118,
+     "weight": 400,
+     "color": "#ff3b30",
+     "align": "center",
+     "lineHeight": 1.12,
+     "spacing": 0,
+     "strokeColor": "#000000",
+     "stroke": 0.075,
+     "bg": "#1f7aff",
+     "bgOn": true,
+     "bgRadius": 0.25,
+     "shadow": 0,
+     "shadowColor": "#000000",
+     "gradient": "",
+     "highlight": "#ffd23f",
+     "upper": true,
+     "italic": false,
+     "small": {
+      "first": true,
+      "size": 0.3,
+      "font": "Montserrat",
+      "weight": 600,
+      "spacing": 0.34,
+      "color": "#e9c98a"
+     },
+     "glow": {
+      "color": "#ff2d6f",
+      "power": 0.6,
+      "range": 0.5
+     },
+     "line2": {
+      "color": "#ffd91a",
+      "wide": 0.05
+     },
+     "cast": {
+      "color": "#000000",
+      "opacity": 0.8,
+      "blur": 0.2,
+      "far": 0.2,
+      "angle": 45
+     },
+     "underline": true
+    }
+   },
+   {
+    "name": "the curve",
+    "ok": true,
+    "detail": {
+     "text": "My own words",
+     "font": "DM Serif Display",
+     "size": 118,
+     "weight": 400,
+     "color": "#ff3b30",
+     "align": "center",
+     "lineHeight": 1.12,
+     "spacing": 0,
+     "strokeColor": "#000000",
+     "stroke": 0.075,
+     "bg": "#1f7aff",
+     "bgOn": true,
+     "bgRadius": 0.25,
+     "shadow": 0,
+     "shadowColor": "#000000",
+     "gradient": "",
+     "highlight": "#ffd23f",
+     "upper": true,
+     "italic": false,
+     "small": {
+      "first": true,
+      "size": 0.3,
+      "font": "Montserrat",
+      "weight": 600,
+      "spacing": 0.34,
+      "color": "#e9c98a"
+     },
+     "glow": {
+      "color": "#ff2d6f",
+      "power": 0.6,
+      "range": 0.5
+     },
+     "line2": {
+      "color": "#ffd91a",
+      "wide": 0.05
+     },
+     "cast": {
+      "color": "#000000",
+      "opacity": 0.8,
+      "blur": 0.2,
+      "far": 0.2,
+      "angle": 45
+     },
+     "underline": true,
+     "bend": 0.5
+    }
+   },
+   {
+    "name": "sliders have their diamonds for keys",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a font by its name",
+    "ok": true,
+    "detail": "Lobster"
+   },
+   {
+    "name": "an animation",
+    "ok": true,
+    "detail": "type"
+   },
+   {
+    "name": "a loop and its speed",
+    "ok": true,
+    "detail": [
+     "wave",
+     2
+    ]
+   },
+   {
+    "name": "the words are still the same",
+    "ok": true,
+    "detail": "My own words"
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 43.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 23.689
+ },
+ {
+  "id": "44-text-looks/bar",
+  "device": "mid",
+  "checks": [
+   {
+    "name": "the row of a text",
+    "ok": true,
+    "detail": [
+     "Add text",
+     "Style",
+     "Animations",
+     "Delete",
+     "Split",
+     "Duplicate",
+     "Lasting text",
+     "Effects",
+     "Fonts",
+     "Bubbles",
+     "Tracking",
+     "Auto split",
+     "Layers",
+     "Basic",
+     "Select",
+     "All texts",
+     "Keyframe",
+     "Keyframes",
+     "Motion blur",
+     "Unlink",
+     "Copy look",
+     "Off",
+     "Type to edit"
+    ]
+   },
+   {
+    "name": "one text for each line, sharing the time",
+    "ok": true,
+    "detail": [
+     [
+      "First line",
+      0.5,
+      0.97
+     ],
+     [
+      "Second line",
+      1.47,
+      1.03
+     ]
+    ]
+   },
+   {
+    "name": "it lasts the whole video",
+    "ok": true,
+    "detail": [
+     0,
+     2.5,
+     2
+    ]
+   },
+   {
+    "name": "a new text opens its sheet on the templates",
+    "ok": true,
+    "detail": {
+     "sheet": "i:text",
+     "tab": "Templates",
+     "n": 3
+    }
+   },
+   {
+    "name": "an untouched text gets the sample words",
+    "ok": true,
+    "detail": "50% OFF\nTHIS WEEKEND ONLY"
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 43.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.646
+ },
+ {
+  "id": "44-text-looks/allCaptions",
+  "device": "mid",
+  "checks": [
+   {
+    "name": "goes to all captions, not to other texts",
+    "ok": true,
+    "detail": [
+     {
+      "text": "first caption",
+      "font": "Geist",
+      "size": 88,
+      "weight": 700,
+      "color": "#ffffff",
+      "align": "center",
+      "lineHeight": 1.15,
+      "spacing": 0,
+      "strokeColor": "#5a0d02",
+      "stroke": 0.05,
+      "bg": "#000000",
+      "bgOn": false,
+      "bgRadius": 0.25,
+      "shadow": 0,
+      "shadowColor": "#000000",
+      "gradient": "",
+      "highlight": "#ffd23f",
+      "upper": false,
+      "italic": false,
+      "fill": [
+       [
+        0,
+        "#fffbd0"
+       ],
+       [
+        0.28,
+        "#ffd937"
+       ],
+       [
+        0.62,
+        "#ff7a12"
+       ],
+       [
+        1,
+        "#d3180a"
+       ]
+      ],
+      "glow": {
+       "color": "#ff5a0a",
+       "power": 0.75,
+       "range": 0.6
+      }
+     },
+     {
+      "text": "second caption",
+      "font": "Geist",
+      "size": 88,
+      "weight": 700,
+      "color": "#ffffff",
+      "align": "center",
+      "lineHeight": 1.15,
+      "spacing": 0,
+      "strokeColor": "#5a0d02",
+      "stroke": 0.05,
+      "bg": "#000000",
+      "bgOn": false,
+      "bgRadius": 0.25,
+      "shadow": 0,
+      "shadowColor": "#000000",
+      "gradient": "",
+      "highlight": "#ffd23f",
+      "upper": false,
+      "italic": false,
+      "fill": [
+       [
+        0,
+        "#fffbd0"
+       ],
+       [
+        0.28,
+        "#ffd937"
+       ],
+       [
+        0.62,
+        "#ff7a12"
+       ],
+       [
+        1,
+        "#d3180a"
+       ]
+      ],
+      "glow": {
+       "color": "#ff5a0a",
+       "power": 0.75,
+       "range": 0.6
+      }
+     },
+     {
+      "text": "a title",
+      "font": "Geist",
+      "size": 88,
+      "weight": 700,
+      "color": "#ffffff",
+      "align": "center",
+      "lineHeight": 1.15,
+      "spacing": 0,
+      "strokeColor": "#000000",
+      "stroke": 0,
+      "bg": "#000000",
+      "bgOn": false,
+      "bgRadius": 0.25,
+      "shadow": 0,
+      "shadowColor": "#000000",
+      "gradient": "",
+      "highlight": "#ffd23f",
+      "upper": false,
+      "italic": false
+     }
+    ]
+   },
+   {
+    "name": "switched off, only to this one",
+    "ok": true,
+    "detail": [
+     [
+      [
+       0,
+       "#ffffff"
+      ],
+      [
+       0.4,
+       "#d3f3ff"
+      ],
+      [
+       0.55,
+       "#7fd0f7"
+      ],
+      [
+       0.6,
+       "#e6faff"
+      ],
+      [
+       1,
+       "#4aa7e8"
+      ]
+     ],
+     [
+      [
+       0,
+       "#fffbd0"
+      ],
+      [
+       0.28,
+       "#ffd937"
+      ],
+      [
+       0.62,
+       "#ff7a12"
+      ],
+      [
+       1,
+       "#d3180a"
+      ]
+     ]
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 43.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.814
+ },
+ {
+  "id": "44-text-looks/widths",
+  "device": "mid",
+  "checks": [
+   {
+    "name": "all tabs fit and can be tapped at 320, 360, 390, 430 and 600",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 44.3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 36.546
+ },
+ {
+  "id": "98-edit/reel",
+  "device": "mid",
+  "checks": [
+   {
+    "name": "every step of the edit works",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "what the film holds": {
+    "clips": 12,
+    "tracks": 6,
+    "seconds": 25.796041666666678
+   },
+   "file": {
+    "streams": [
+     {
+      "codec_name": "h264",
+      "codec_type": "video",
+      "width": 360,
+      "height": 640,
+      "avg_frame_rate": "24/1",
+      "start_time": "0.000000",
+      "duration": "25.791667",
+      "nb_read_frames": "619"
+     },
+     {
+      "codec_name": "aac",
+      "codec_type": "audio",
+      "sample_rate": "48000",
+      "channels": 2,
+      "avg_frame_rate": "0/0",
+      "start_time": "0.000000",
+      "duration": "25.813333",
+      "nb_read_frames": "1210"
+     }
+    ],
+    "format": {
+     "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+     "duration": "25.813333",
+     "size": "2604868"
+    }
+   },
+   "steps that work": "54 of 54",
+   "slow here": [
+    "the finished file 36 s"
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 44.3,
+   "decode": 93
+  },
+  "console": [],
+  "seconds": 161.306
+ },
+ {
+  "id": "98-places/tools",
+  "device": "mid",
+  "checks": [
+   {
+    "name": "the most used first while nothing is chosen",
+    "ok": true,
+    "detail": [
+     "Split",
+     "Captions",
+     "Filters",
+     "Adjust",
+     "Aspect ratio",
+     "Effects",
+     "Text",
+     "Audio",
+     "Transitions",
+     "Stickers",
+     "Overlay",
+     "Transcript",
+     "Background",
+     "Type to edit",
+     "3D text",
+     "Templates",
+     "Mute clips",
+     "Marker",
+     "Hide, lock",
+     "Edit",
+     "Cover",
+     "Search",
+     "Project"
+    ]
+   },
+   {
+    "name": "the next sign is half in sight, so the row shows that it scrolls",
+    "ok": true,
+    "detail": {
+     "all": [
+      "Split",
+      "Captions",
+      "Filters",
+      "Adjust",
+      "Aspect ratio",
+      "Effects",
+      "Text",
+      "Audio",
+      "Transitions",
+      "Stickers",
+      "Overlay",
+      "Transcript",
+      "Background",
+      "Type to edit",
+      "3D text",
+      "Templates",
+      "Mute clips",
+      "Marker",
+      "Hide, lock",
+      "Edit",
+      "Cover",
+      "Search",
+      "Project"
+     ],
+     "row": [
+      "Split",
+      "Captions",
+      "Filters",
+      "Adjust",
+      "Aspect ratio",
+      "Effects"
+     ],
+     "half": [
+      "Text"
+     ]
+    }
+   },
+   {
+    "name": "every tool is there once",
+    "ok": true,
+    "detail": [
+     "Split",
+     "Captions",
+     "Filters",
+     "Adjust",
+     "Aspect ratio",
+     "Effects",
+     "Text",
+     "Audio",
+     "Transitions",
+     "Stickers",
+     "Overlay",
+     "Transcript",
+     "Background",
+     "Type to edit",
+     "3D text",
+     "Templates",
+     "Mute clips",
+     "Marker",
+     "Hide, lock",
+     "Edit",
+     "Cover",
+     "Search",
+     "Project"
+    ]
+   },
+   {
+    "name": "the row follows a clip without sound",
+    "ok": true,
+    "detail": [
+     "Split",
+     "Speed",
+     "Delete",
+     "Filters",
+     "Animations",
+     "Effects",
+     "Body effects",
+     "Adjust",
+     "Retouch",
+     "Video quality",
+     "Remove BG",
+     "Relight",
+     "Stabilize",
+     "Duplicate",
+     "Tracking",
+     "Crop",
+     "Close-up",
+     "Mask",
+     "Chroma key",
+     "Opacity",
+     "Transform",
+     "Auto reframe",
+     "Motion blur",
+     "Replace",
+     "Reverse",
+     "Freeze",
+     "Split scenes",
+     "Unlink",
+     "Overlay",
+     "Keyframe",
+     "Keyframes",
+     "Copy look",
+     "Select",
+     "Off",
+     "Type to edit"
+    ]
+   },
+   {
+    "name": "the row of a clip without sound shows that it scrolls",
+    "ok": true,
+    "detail": {
+     "all": [
+      "Split",
+      "Speed",
+      "Delete",
+      "Filters",
+      "Animations",
+      "Effects",
+      "Body effects",
+      "Adjust",
+      "Retouch",
+      "Video quality",
+      "Remove BG",
+      "Relight",
+      "Stabilize",
+      "Duplicate",
+      "Tracking",
+      "Crop",
+      "Close-up",
+      "Mask",
+      "Chroma key",
+      "Opacity",
+      "Transform",
+      "Auto reframe",
+      "Motion blur",
+      "Replace",
+      "Reverse",
+      "Freeze",
+      "Split scenes",
+      "Unlink",
+      "Overlay",
+      "Keyframe",
+      "Keyframes",
+      "Copy look",
+      "Select",
+      "Off",
+      "Type to edit"
+     ],
+     "row": [
+      "Split",
+      "Speed",
+      "Delete",
+      "Filters",
+      "Animations"
+     ],
+     "half": [
+      "Effects"
+     ]
+    }
+   },
+   {
+    "name": "Delete of a clip without sound is whole",
+    "ok": true,
+    "detail": [
+     "Split",
+     "Speed",
+     "Delete",
+     "Filters",
+     "Animations"
+    ]
+   },
+   {
+    "name": "every tool of a clip without sound is there once",
+    "ok": true,
+    "detail": [
+     "Split",
+     "Speed",
+     "Delete",
+     "Filters",
+     "Animations",
+     "Effects",
+     "Body effects",
+     "Adjust",
+     "Retouch",
+     "Video quality",
+     "Remove BG",
+     "Relight",
+     "Stabilize",
+     "Duplicate",
+     "Tracking",
+     "Crop",
+     "Close-up",
+     "Mask",
+     "Chroma key",
+     "Opacity",
+     "Transform",
+     "Auto reframe",
+     "Motion blur",
+     "Replace",
+     "Reverse",
+     "Freeze",
+     "Split scenes",
+     "Unlink",
+     "Overlay",
+     "Keyframe",
+     "Keyframes",
+     "Copy look",
+     "Select",
+     "Off",
+     "Type to edit"
+    ]
+   },
+   {
+    "name": "every name has room",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the last sign comes into sight whole",
+    "ok": true,
+    "detail": [
+     401.78125,
+     412
+    ]
+   },
+   {
+    "name": "the row follows a text",
+    "ok": true,
+    "detail": [
+     "Add text",
+     "Style",
+     "Animations",
+     "Delete",
+     "Split",
+     "Duplicate",
+     "Lasting text",
+     "Effects",
+     "Fonts",
+     "Bubbles",
+     "Tracking",
+     "Auto split",
+     "Layers",
+     "Basic",
+     "Select",
+     "All texts",
+     "Keyframe",
+     "Keyframes",
+     "Motion blur",
+     "Unlink",
+     "Copy look",
+     "Off",
+     "Type to edit"
+    ]
+   },
+   {
+    "name": "the row of a text shows that it scrolls",
+    "ok": true,
+    "detail": {
+     "all": [
+      "Add text",
+      "Style",
+      "Animations",
+      "Delete",
+      "Split",
+      "Duplicate",
+      "Lasting text",
+      "Effects",
+      "Fonts",
+      "Bubbles",
+      "Tracking",
+      "Auto split",
+      "Layers",
+      "Basic",
+      "Select",
+      "All texts",
+      "Keyframe",
+      "Keyframes",
+      "Motion blur",
+      "Unlink",
+      "Copy look",
+      "Off",
+      "Type to edit"
+     ],
+     "row": [
+      "Add text",
+      "Style",
+      "Animations",
+      "Delete",
+      "Split"
+     ],
+     "half": [
+      "Duplicate"
+     ]
+    }
+   },
+   {
+    "name": "Delete of a text is whole",
+    "ok": true,
+    "detail": [
+     "Add text",
+     "Style",
+     "Animations",
+     "Delete",
+     "Split"
+    ]
+   },
+   {
+    "name": "every tool of a text is there once",
+    "ok": true,
+    "detail": [
+     "Add text",
+     "Style",
+     "Animations",
+     "Delete",
+     "Split",
+     "Duplicate",
+     "Lasting text",
+     "Effects",
+     "Fonts",
+     "Bubbles",
+     "Tracking",
+     "Auto split",
+     "Layers",
+     "Basic",
+     "Select",
+     "All texts",
+     "Keyframe",
+     "Keyframes",
+     "Motion blur",
+     "Unlink",
+     "Copy look",
+     "Off",
+     "Type to edit"
+    ]
+   },
+   {
+    "name": "every name has room",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the last sign comes into sight whole",
+    "ok": true,
+    "detail": [
+     402.234375,
+     412
+    ]
+   },
+   {
+    "name": "the row follows a sound",
+    "ok": true,
+    "detail": [
+     "Volume",
+     "Fade",
+     "Delete",
+     "Split",
+     "Speed",
+     "Audio effects",
+     "Reduce noise",
+     "Enhance voice",
+     "Loudness",
+     "Beats",
+     "Replace",
+     "Duplicate",
+     "Unlink",
+     "Keyframe",
+     "Keyframes",
+     "Copy look",
+     "Select",
+     "Off",
+     "Type to edit"
+    ]
+   },
+   {
+    "name": "the row of a sound shows that it scrolls",
+    "ok": true,
+    "detail": {
+     "all": [
+      "Volume",
+      "Fade",
+      "Delete",
+      "Split",
+      "Speed",
+      "Audio effects",
+      "Reduce noise",
+      "Enhance voice",
+      "Loudness",
+      "Beats",
+      "Replace",
+      "Duplicate",
+      "Unlink",
+      "Keyframe",
+      "Keyframes",
+      "Copy look",
+      "Select",
+      "Off",
+      "Type to edit"
+     ],
+     "row": [
+      "Volume",
+      "Fade",
+      "Delete",
+      "Split",
+      "Speed"
+     ],
+     "half": [
+      "Audio effects"
+     ]
+    }
+   },
+   {
+    "name": "Delete of a sound is whole",
+    "ok": true,
+    "detail": [
+     "Volume",
+     "Fade",
+     "Delete",
+     "Split",
+     "Speed"
+    ]
+   },
+   {
+    "name": "every tool of a sound is there once",
+    "ok": true,
+    "detail": [
+     "Volume",
+     "Fade",
+     "Delete",
+     "Split",
+     "Speed",
+     "Audio effects",
+     "Reduce noise",
+     "Enhance voice",
+     "Loudness",
+     "Beats",
+     "Replace",
+     "Duplicate",
+     "Unlink",
+     "Keyframe",
+     "Keyframes",
+     "Copy look",
+     "Select",
+     "Off",
+     "Type to edit"
+    ]
+   },
+   {
+    "name": "every name has room",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the last sign comes into sight whole",
+    "ok": true,
+    "detail": [
+     402.28125,
+     412
+    ]
+   },
+   {
+    "name": "the row follows a effect",
+    "ok": true,
+    "detail": [
+     "Effect",
+     "Layers",
+     "Delete",
+     "Filter",
+     "Adjust",
+     "Split",
+     "Mask",
+     "Duplicate",
+     "Tracking",
+     "Unlink",
+     "Keyframe",
+     "Keyframes",
+     "Copy look",
+     "Select",
+     "Off",
+     "Type to edit"
+    ]
+   },
+   {
+    "name": "the row of a effect shows that it scrolls",
+    "ok": true,
+    "detail": {
+     "all": [
+      "Effect",
+      "Layers",
+      "Delete",
+      "Filter",
+      "Adjust",
+      "Split",
+      "Mask",
+      "Duplicate",
+      "Tracking",
+      "Unlink",
+      "Keyframe",
+      "Keyframes",
+      "Copy look",
+      "Select",
+      "Off",
+      "Type to edit"
+     ],
+     "row": [
+      "Effect",
+      "Layers",
+      "Delete",
+      "Filter",
+      "Adjust"
+     ],
+     "half": [
+      "Split"
+     ]
+    }
+   },
+   {
+    "name": "Delete of a effect is whole",
+    "ok": true,
+    "detail": [
+     "Effect",
+     "Layers",
+     "Delete",
+     "Filter",
+     "Adjust"
+    ]
+   },
+   {
+    "name": "every tool of a effect is there once",
+    "ok": true,
+    "detail": [
+     "Effect",
+     "Layers",
+     "Delete",
+     "Filter",
+     "Adjust",
+     "Split",
+     "Mask",
+     "Duplicate",
+     "Tracking",
+     "Unlink",
+     "Keyframe",
+     "Keyframes",
+     "Copy look",
+     "Select",
+     "Off",
+     "Type to edit"
+    ]
+   },
+   {
+    "name": "every name has room",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the last sign comes into sight whole",
+    "ok": true,
+    "detail": [
+     401.75,
+     412
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 44.2,
+   "decode": 33
+  },
+  "console": [],
+  "seconds": 5.987
+ },
+ {
+  "id": "98-places/cornersAreFree",
+  "device": "mid",
+  "checks": [
+   {
+    "name": "at 1.05 no handle lies on a button",
+    "ok": true,
+    "detail": {
+     "n": 4,
+     "hits": [],
+     "dots": [
+      [
+       15.900001525878906,
+       52,
+       55.900001525878906,
+       92
+      ],
+      [
+       356.1000061035156,
+       52,
+       396.1000061035156,
+       92
+      ],
+      [
+       347.5,
+       606,
+       387.5,
+       646
+      ],
+      [
+       24.5,
+       606,
+       64.5,
+       646
+      ]
+     ],
+     "tops": [
+      [
+       4,
+       4,
+       48,
+       48
+      ],
+      [
+       348,
+       7,
+       402,
+       45
+      ]
+     ]
+    }
+   },
+   {
+    "name": "at 1.25 no handle lies on a button",
+    "ok": true,
+    "detail": {
+     "n": 4,
+     "hits": [],
+     "dots": [
+      [
+       2,
+       52,
+       42,
+       92
+      ],
+      [
+       370,
+       52,
+       410,
+       92
+      ],
+      [
+       347.5,
+       606,
+       387.5,
+       646
+      ],
+      [
+       24.5,
+       606,
+       64.5,
+       646
+      ]
+     ],
+     "tops": [
+      [
+       4,
+       4,
+       48,
+       48
+      ],
+      [
+       348,
+       7,
+       402,
+       45
+      ]
+     ]
+    }
+   },
+   {
+    "name": "at 2 no handle lies on a button",
+    "ok": true,
+    "detail": {
+     "n": 4,
+     "hits": [],
+     "dots": [
+      [
+       2,
+       52,
+       42,
+       92
+      ],
+      [
+       370,
+       52,
+       410,
+       92
+      ],
+      [
+       347.5,
+       606,
+       387.5,
+       646
+      ],
+      [
+       24.5,
+       606,
+       64.5,
+       646
+      ]
+     ],
+     "tops": [
+      [
+       4,
+       4,
+       48,
+       48
+      ],
+      [
+       348,
+       7,
+       402,
+       45
+      ]
+     ]
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 44.2,
+   "decode": 32
+  },
+  "console": [],
+  "seconds": 4.674
+ },
+ {
+  "id": "98-places/handlesJoin",
+  "device": "mid",
+  "checks": [
+   {
+    "name": "no gap between the handles and the clip",
+    "ok": true,
+    "detail": [
+     {
+      "n": 0,
+      "some": []
+     },
+     {
+      "x": 146,
+      "y": 761,
+      "w": 160,
+      "h": 48
+     }
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 44.5,
+   "decode": 35
+  },
+  "console": [
+   "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  "seconds": 5.055
+ },
+ {
+  "id": "98-places/layers",
+  "device": "mid",
+  "checks": [
+   {
+    "name": "starts folded",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a text is a thin line",
+    "ok": true,
+    "detail": {
+     "x": 146,
+     "y": 731,
+     "w": 120,
+     "h": 6
+    }
+   },
+   {
+    "name": "Layers opens the rows",
+    "ok": true,
+    "detail": {
+     "x": 146,
+     "y": 617,
+     "w": 120,
+     "h": 36
+    }
+   },
+   {
+    "name": "the picture makes room",
+    "ok": true,
+    "detail": [
+     578,
+     477
+    ]
+   },
+   {
+    "name": "and folds them again",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap on the line opens it and chooses the text",
+    "ok": true,
+    "detail": [
+     "cmy9xiwa111kwhcn"
+    ]
+   },
+   {
+    "name": "its edge trims it there",
+    "ok": true,
+    "detail": 1.3333333333333335
+   },
+   {
+    "name": "one undo brings it back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap beside the clips chooses nothing",
+    "ok": true,
+    "detail": [
+     [],
+     123.6,
+     845,
+     "tl"
+    ]
+   },
+   {
+    "name": "the project remembers its open layers",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "choosing a text opens the rows",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and they fold when it is left",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 80.3,
+   "decode": 48
+  },
+  "console": [],
+  "seconds": 8.64
+ },
+ {
+  "id": "98-places/split",
+  "device": "mid",
+  "checks": [
+   {
+    "name": "no row and no scissors between the timeline and the tools",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Split is there with nothing chosen",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "with nothing chosen the clip is cut",
+    "ok": true,
+    "detail": [
+     1.5,
+     2.5
+    ]
+   },
+   {
+    "name": "and nothing is chosen after it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "one undo",
+    "ok": true,
+    "detail": [
+     4
+    ]
+   },
+   {
+    "name": "a chosen text is cut, the clip is not",
+    "ok": true,
+    "detail": [
+     [
+      "main",
+      [
+       4
+      ]
+     ],
+     [
+      "fx",
+      [
+       2
+      ]
+     ],
+     [
+      "text",
+      [
+       1,
+       1
+      ]
+     ],
+     [
+      "audio",
+      [
+       4
+      ]
+     ]
+    ]
+   },
+   {
+    "name": "one undo",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the arrow beside the tools leaves the clip",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 45,
+   "decode": 38
+  },
+  "console": [],
+  "seconds": 9.311
+ },
+ {
+  "id": "98-places/restAndAdd",
+  "device": "mid",
+  "checks": [
+   {
+    "name": "Mute clips takes the sound off the main clips",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "undo gives it back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a track can be locked",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "what is chosen stands in the strip and is numbered",
+    "ok": true,
+    "detail": {
+     "strip": 2,
+     "ticks": "1,2",
+     "all": 4,
+     "fits": true
+    }
+   },
+   {
+    "name": "Videos shows no photos",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap in the strip takes one out",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Add puts it on the timeline",
+    "ok": true,
+    "detail": [
+     10,
+     4
+    ]
+   },
+   {
+    "name": "and the page is gone",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 44.4,
+   "decode": 56
+  },
+  "console": [],
+  "seconds": 9.394
+ },
+ {
+  "id": "98-places/quietAdds",
+  "device": "mid",
+  "checks": [
+   {
+    "name": "both are there",
+    "ok": true,
+    "detail": [
+     254.6796875,
+     821
+    ]
+   },
+   {
+    "name": "a drag there moves the time",
+    "ok": true,
+    "detail": [
+     null,
+     1
+    ]
+   },
+   {
+    "name": "Add audio opens the sounds",
+    "ok": true,
+    "detail": [
+     "audio",
+     1
+    ]
+   },
+   {
+    "name": "Add text opens the texts, and nothing more",
+    "ok": true,
+    "detail": [
+     "text",
+     1
+    ]
+   },
+   {
+    "name": "with a sound that one is gone",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 44.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 8.417
+ },
+ {
+  "id": "98-words/about",
+  "device": "mid",
+  "checks": [
+   {
+    "name": "Home names nothing technical",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "lists models, libraries and fonts with their licences",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "fits the screen and scrolls",
+    "ok": true,
+    "detail": {
+     "in": true,
+     "wide": 0,
+     "more": true
+    }
+   },
+   {
+    "name": "the full texts open",
+    "ok": true,
+    "detail": "@fontsource-variable/geist\n  Copyright 2024 The Geist Project Authors (https://g"
+   },
+   {
+    "name": "Escape closes it",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 44.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.347
+ },
+ {
+  "id": "98-words/tools",
+  "device": "mid",
+  "checks": [
+   {
+    "name": "no tool talks about how it works",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 44.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 10.461
+ }
+]
