@@ -1,0 +1,350 @@
+[
+ {
+  "id": "33-cuts/known1",
+  "device": "iphone-3-16-d",
+  "checks": [
+   {
+    "name": "23 transitions begin and end on the pictures, show, and are new",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "farthest from a picture at an end": "flashzoom 0.18, shredder 0.18, tvroll 0.01, rgbsplit 0.01",
+   "shows least": "keyhole 37.6, rgbsplit 37.7, burncracks 47.5, prismflash 47.8",
+   "closest to an older one": "lensflare 30.5, lightsweep 34.8, rainbowswirl 57.9, clouddive 67.5"
+  },
+  "state": "skip",
+  "why": "looking into the engine: not on a virtual phone",
+  "console": [],
+  "seconds": 72.013
+ },
+ {
+  "id": "33-cuts/known2",
+  "device": "iphone-3-16-d",
+  "checks": [
+   {
+    "name": "23 transitions begin and end on the pictures, show, and are new",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "farthest from a picture at an end": "rollzoom 0.70, swirl 0.14, wavewarp 0.10, countin 0.06",
+   "shows least": "bokehmix 37.9, godrays 40.9, rgbshake 44.6, paperplane 47.3",
+   "closest to an older one": "bokehmix 31.4, blinkeye 39.6, lightning 42.3, jolt 44.3"
+  },
+  "state": "skip",
+  "why": "looking into the engine: not on a virtual phone",
+  "console": [],
+  "seconds": 59.096
+ },
+ {
+  "id": "33-cuts/known3",
+  "device": "iphone-3-16-d",
+  "checks": [
+   {
+    "name": "23 transitions begin and end on the pictures, show, and are new",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "farthest from a picture at an end": "swingin 0.34, pullin 0.34, dooropen 0.09, filmburn 0.03",
+   "shows least": "butterfly 32.7, sparkledust 34.6, crosszoom 45.5, puzzle 47.8",
+   "closest to an older one": "filmburn 31.1, aperture 33.3, crosswarp 41.3, sparkledust 43.8"
+  },
+  "state": "skip",
+  "why": "looking into the engine: not on a virtual phone",
+  "console": [],
+  "seconds": 60.627
+ },
+ {
+  "id": "33-cuts/settings1",
+  "device": "iphone-3-16-d",
+  "checks": [
+   {
+    "name": "43 settings do something and leave the ends alone",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "smallest change by a setting": "blocksin color 3.5, coloursmash size 7.1, lightsweep color 9.0, petals strength 9.1"
+  },
+  "state": "skip",
+  "why": "looking into the engine: not on a virtual phone",
+  "console": [],
+  "seconds": 190.442
+ },
+ {
+  "id": "33-cuts/settings2",
+  "device": "iphone-3-16-d",
+  "checks": [
+   {
+    "name": "43 settings do something and leave the ends alone",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "smallest change by a setting": "waterdrop strength 2.9, godrays color 5.1, photostack color 8.4, godrays strength 10.8"
+  },
+  "state": "skip",
+  "why": "looking into the engine: not on a virtual phone",
+  "console": [],
+  "seconds": 191.966
+ },
+ {
+  "id": "33-cuts/settings3",
+  "device": "iphone-3-16-d",
+  "checks": [
+   {
+    "name": "38 settings do something and leave the ends alone",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "smallest change by a setting": "sparkledust color 1.8, coderain color 3.3, shakecut strength 5.8, lightstreaks color 9.8"
+  },
+  "state": "skip",
+  "why": "looking into the engine: not on a virtual phone",
+  "console": [],
+  "seconds": 146.809
+ },
+ {
+  "id": "33-cuts/moves",
+  "device": "iphone-3-16-d",
+  "checks": [
+   {
+    "name": "31 clip moves show and come to rest",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "shows least": "animLoop c-flip 31.4, animLoop c-pop 32.8, animLoop c-pendulum 33.2, animLoop c-pulse 41.2"
+  },
+  "state": "skip",
+  "why": "looking into the engine: not on a virtual phone",
+  "console": [],
+  "seconds": 45.789
+ },
+ {
+  "id": "33-cuts/panel",
+  "device": "iphone-3-16-d",
+  "checks": [
+   {
+    "name": "four tabs: In, Out, Combo, Loop",
+    "ok": true,
+    "detail": [
+     "In ·",
+     "Out ·",
+     "Combo",
+     "Loop"
+    ]
+   },
+   {
+    "name": "all four are in sight",
+    "ok": true,
+    "detail": [
+     281.4375,
+     378,
+     393
+    ]
+   },
+   {
+    "name": "kinds: All and Basic first",
+    "ok": true,
+    "detail": [
+     "All",
+     "Basic",
+     "Slide",
+     "Bounce",
+     "Spin",
+     "Open",
+     "Paper and ink",
+     "Shake and glitch"
+    ]
+   },
+   {
+    "name": "a tap puts the way in on",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the favorite is kept on its own page",
+    "ok": true,
+    "detail": [
+     "Swipe in"
+    ]
+   },
+   {
+    "name": "ways out have names of their own",
+    "ok": true,
+    "detail": [
+     "None",
+     "Fade out",
+     "Float up",
+     "Float down",
+     "Glide left",
+     "Glide right"
+    ]
+   },
+   {
+    "name": "an old name finds the new one",
+    "ok": true,
+    "detail": [
+     "Float down"
+    ]
+   },
+   {
+    "name": "combos have a page of their own",
+    "ok": true,
+    "detail": [
+     "None",
+     "Slow zoom in",
+     "Slow zoom out",
+     "Slow pan left",
+     "Slow pan right",
+     "Zoom pulse",
+     "Fade zoom",
+     "Zoom in and out",
+     "Slide through",
+     "Rise through",
+     "Spin through",
+     "Flip through",
+     "Pop in and out",
+     "Snap zoom",
+     "Shake zoom",
+     "Rotate zoom",
+     "Tilt pan",
+     "Tilt side to side",
+     "Pendulum"
+    ]
+   },
+   {
+    "name": "a combo that comes and goes takes the place of both",
+    "ok": true,
+    "detail": [
+     "",
+     "",
+     "c-spin"
+    ]
+   },
+   {
+    "name": "and a way in takes its place again",
+    "ok": true,
+    "detail": [
+     "pop",
+     ""
+    ]
+   },
+   {
+    "name": "every name is whole",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "skip",
+  "why": "looking into the engine: not on a virtual phone",
+  "console": [],
+  "seconds": 8.57
+ },
+ {
+  "id": "33-cuts/wall",
+  "device": "iphone-3-16-d",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "looks at the page from outside",
+  "console": [],
+  "seconds": 1.664
+ },
+ {
+  "id": "39-known/knownSeen1",
+  "device": "iphone-3-16-d",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "compares pictures inside the engine",
+  "console": [],
+  "seconds": 1.452
+ },
+ {
+  "id": "39-known/knownSeen2",
+  "device": "iphone-3-16-d",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "compares pictures inside the engine",
+  "console": [],
+  "seconds": 1.234
+ },
+ {
+  "id": "39-known/knownAgain",
+  "device": "iphone-3-16-d",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "compares pictures inside the engine",
+  "console": [],
+  "seconds": 1.587
+ },
+ {
+  "id": "39-known/knownInOut",
+  "device": "iphone-3-16-d",
+  "checks": [
+   {
+    "name": "15 ways end on the untouched picture, on clips and layers of 3 and 0.8 seconds",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "each begins or ends far from the picture",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the last step is a small one",
+    "ok": true,
+    "detail": "zoomout 0.6, zoomaway 0.6, flashin 0.5, flashout 0.5"
+   }
+  ],
+  "measures": {
+   "largest rest once a way in is done or before a way out begins": "0.000",
+   "last step before the picture itself": "zoomout 0.6, zoomaway 0.6, flashin 0.5, flashout 0.5"
+  },
+  "state": "skip",
+  "why": "looking into the engine: not on a virtual phone",
+  "console": [],
+  "seconds": 129.417
+ },
+ {
+  "id": "39-known/knownBehind",
+  "device": "iphone-3-16-d",
+  "checks": [],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 3.09
+ },
+ {
+  "id": "39-known/knownWays",
+  "device": "iphone-3-16-d",
+  "checks": [
+   {
+    "name": "every way of an effect looks different",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "skip",
+  "why": "looking into the engine: not on a virtual phone",
+  "console": [],
+  "seconds": 10.226
+ }
+]
