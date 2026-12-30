@@ -1,7 +1,7 @@
 /* Effects, filters, transitions, templates. */
 .fx { display: flex; flex-direction: column; gap: 10px; }
 /* The top stays, everything else scrolls under it: a line for the search or the sides of the sheet, then the tabs. */
-.fx-top { position: sticky; top: -12px; z-index: 3; display: grid; gap: 4px; margin: -12px -14px 0; padding: 10px 14px 4px; background: var(--panel); }
+.fx-top { position: sticky; top: -12px; z-index: 4; display: grid; gap: 4px; margin: -12px -14px 0; padding: 10px 14px 4px; background: var(--panel); }
 .fx-line1 { display: flex; align-items: center; min-height: 40px; } .fx-line1 > .fx-find { flex: 1; min-width: 0; }
 .fx-cubes { display: grid; gap: 4px; padding: 2px 0 6px; } .fx-cubes .chips button { max-width: 210px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fx-find { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; border-radius: 9px; background: var(--raised); color: var(--dim); }
@@ -37,7 +37,7 @@
 .fx-where .btn.square { width: 44px; height: 44px; }
 .fx-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; padding: 3px; margin-bottom: 10px; border-radius: 10px; background: var(--raised); } .fx-seg button { min-height: 36px; border-radius: 8px; color: var(--dim); font-weight: 540; } .fx-seg button.on { background: #ffffff1c; color: var(--ink); } .fx-seg button:disabled { opacity: .4; }
 /* A sheet with such a top has no title line: the tick stands at the end of the top line, and the sheet is a little taller. */
-.sheet:has(.fx-top) { grid-template-rows: minmax(0, 1fr); } .sheet:has(.fx-top) > header { position: absolute; top: 6px; right: 4px; z-index: 4; padding: 0; } .sheet:has(.fx-top) > header h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.sheet:has(.fx-top) { grid-template-rows: minmax(0, 1fr); } .sheet:has(.fx-top) > header { position: absolute; top: 6px; right: 4px; z-index: 5; padding: 0; } .sheet:has(.fx-top) > header h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .sheet .fx-top { top: 0; margin: 0 -16px; padding: 6px 16px 2px; gap: 0; border-radius: var(--r4) var(--r4) 0 0; } .sheet .fx-line1 { min-height: 44px; padding-right: 46px; } .sheet .fx-sides button { min-height: 44px; } .sheet .fx-tabs { margin-right: -16px; padding-right: 16px; } .sheet .px > .fx-top { margin-bottom: 4px; }
 @media (min-height: 760px) { .sheet:has(.fx-top) { height: calc(39% + 64px + var(--sab)); } .phone:has(> .sheet .fx-top) { --th: 39%; } }
 @media (max-width: 860px) {
