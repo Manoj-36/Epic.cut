@@ -5,6 +5,8 @@ import { EFFECTS } from '../../core/catalog.ts';
 import { forBody } from '../../core/shelves.ts';
 import { Icon } from '../icons.tsx';
 import { groupOf } from '../../core/groups.ts';
+import { followers } from '../../core/link.ts';
+import { soundsOff } from '../../core/ops.ts';
 import { act, askLook, copyLook, edit, editClip, get, primary, set, settle, splitScenes, toast, useStore } from '../store.ts';
 import { BackSheet, CanvasSheet } from '../stage/CanvasSheet.tsx';
 import { startDetail } from '../stage/framing.ts';
@@ -59,7 +61,7 @@ const kinds = (own: boolean): Item[] => ([['video', 'effects', 'Video effects', 
 /** Everything a clip can be given, in the order of the row. */
 export const clipTools = (clip: Clip, many = 1, adding = false, picked = 0, looks = get().looks): Item[] => {
   const main = findClip(get().project, clip.id)?.track.kind === 'main';
-  const c = clip, pic = hasPicture(c), video = c.kind === 'video', moves = video && !c.still, snd = soundOf(c), tab = (id: string) => () => { if (c.kind !== 'audio' && !['audio', 'voice', 'clean', 'enhance', 'loud', 'fade', 'beats'].includes(id)) seekInto(primary() ?? c); /* what is changed has to be in the picture */ openTab(id); };
+  const links = followers(get().project, clip.id), c = clip, pic = hasPicture(c), video = c.kind === 'video', moves = video && !c.still, snd = soundOf(c), tab = (id: string) => () => { if (c.kind !== 'audio' && !['audio', 'voice', 'clean', 'enhance', 'loud', 'fade', 'beats'].includes(id)) seekInto(primary() ?? c); /* what is changed has to be in the picture */ openTab(id); };
   const with_ = (m: 'crop' | 'mask', id?: string) => () => { seekInto(primary() ?? c); set({ mode: m, sheet: id ? `i:${id}` : null, ...(id ? { inspect: id } : {}) }); };
   const all: (Item | false)[] = many > 1 || adding ? [
     ['more', adding ? 'check' : 'plus', adding ? `Done, ${many}` : 'Select more', () => set({ adding: !adding })],
@@ -86,7 +88,7 @@ export const clipTools = (clip: Clip, many = 1, adding = false, picked = 0, look
     pic && ['replace', 'replace', 'Replace', () => replaceClip(c)],
     moves && ['reverse', 'reverse', c.reverse ? 'Forwards' : 'Reverse', act.reverse], video && ['freeze', 'freeze', 'Freeze', act.freeze],
     moves && ['scenes', 'wand', 'Split scenes', () => void splitScenes()],
-    video && snd && !c.muted && ['detach', 'detach', 'Extract audio', act.detach], ...(video && snd ? sounds(tab) : []), video && snd && ['fade', 'fade', 'Fade', tab('fade')], video && snd && ['beats', 'beats', 'Beats', tab('beats')],
+    video && snd && !c.muted && ['detach', 'detach', 'Extract audio', act.detach], video && soundsOff(get().project, c.id).length > 0 && ['recover', 'detach', 'Recover audio', act.recover], get().project.linked && links.length > 0 && ['link', 'link', links.every((q) => q.free) ? 'Link' : 'Unlink', act.link], ...(video && snd ? sounds(tab) : []), video && snd && ['fade', 'fade', 'Fade', tab('fade')], video && snd && ['beats', 'beats', 'Beats', tab('beats')],
     video && snd && ['mute', c.muted ? 'mute' : 'volume', c.muted ? 'Unmute' : 'Mute', () => editClip(c.id, (q) => { q.muted = !q.muted; })],
     pic && ['over', 'overlay', main ? 'Overlay' : 'Main track', act.toOverlay],
     canKey(c) && ['key', 'keyAdd', 'Keyframe', toggleKey], canKey(c) && ['kf', 'key', 'Keyframes', tab('kf')],
@@ -100,7 +102,7 @@ export const rootTools = (): Item[] => (get().project.collage ? [['collage', 'co
 
 export const Dock = () => {
   // Only what the buttons depend on, as one string: dragging a clip edits it every frame and must not redraw this.
-  useStore((s) => { const c = findClip(s.project, s.sel.at(-1))?.clip; return !c ? (s.project.collage ? 'layout' : '') : `${c.id}${c.kind}${c.assetId}${+c.still}${+c.reverse}${+c.muted}${c.effect}${+!!c.off}${c.group ?? ''}`; });
+  useStore((s) => { const c = findClip(s.project, s.sel.at(-1))?.clip; return !c ? (s.project.collage ? 'layout' : '') : `${c.id}${c.kind}${c.assetId}${+c.still}${+c.reverse}${+c.muted}${c.effect}${+!!c.off}${c.group ?? ''}${s.project.linked && c.kind !== 'audio' ? followers(s.project, c.id).map((x) => +!!x.free).join('') : ''}${c.muted ? soundsOff(s.project, c.id).length : ''}`; });
   const clip = primary(), on = useStore((s) => s.sheet), mode = useStore((s) => s.mode), many = useStore((s) => s.sel.length), looks = useStore((s) => s.looks), adding = useStore((s) => s.adding), row = useRef<HTMLDivElement>(null);
   useKeySel(); const picked = chosenOf(clip).length;
   const main = useStore((s) => findClip(s.project, s.sel.at(-1))?.track.kind === 'main');

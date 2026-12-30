@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from 'react';
 import { type Asset, type Clip, type Extra, type Project, assetOf, clipEnd, findClip, mainTrack, newProject, projectDuration, sourceTime, timelineTime, twin, uid } from '../core/model.ts';
 import * as ops from '../core/ops.ts';
-import { attached, relink } from '../core/link.ts';
+import { attached, relink, flipLink } from '../core/link.ts';
 import * as groups from '../core/groups.ts';
 import { resheet } from '../core/surface.ts';
 import { type LookPart, partsFor, pasteLook } from '../core/look.ts';
@@ -258,6 +258,9 @@ export const act = {
   freeze: () => { const c = primary() ?? findClip(state.project, targets()[0])?.clip; if (!c || c.kind !== 'video') return toast('Select a video clip to freeze a frame.'); const t = Math.min(Math.max(player.now(), c.start), clipEnd(c) - 0.01), a = assetOf(state.project, c); let n: string | null = null; edit((p) => { n = ops.freeze(p, c.id, t, Math.min(sourceTime(c, t), (a?.duration ?? 1e9) - 0.02)); }); if (n) select(n); },
   reverse: () => { const ids = targets(); if (ids.length) edit((p) => { for (const id of ids) ops.reverse(p, id); }); },
   detach: () => { const c = primary(); let n: string | null = null; if (c) edit((p) => { n = ops.detachAudio(p, c.id); }); if (n) select(n); },
+  recover: () => { const c = primary(); if (c) edit((p) => (ops.recoverAudio(p, c.id) ? undefined : false)); },
+  /** Lets go of what lies over the main track, or ties it again. */
+  link: () => { const c = primary(); if (!c) return; let on = false; edit((p) => { on = flipLink(p, c.id); }); const main = findClip(state.project, c.id)?.track.kind === 'main'; toast(main ? (on ? 'What lies over this clip follows it again.' : 'What lies over this clip now stays where it is.') : on ? 'It follows the main clip under it again.' : 'It now stays where it is when the main clips change.'); },
   toOverlay: () => { const c = primary(); if (c) edit((p) => { const f = findClip(p, c.id)!; if (f.track.kind === 'main') ops.move(p, c.id, c.start, 'new'); else ops.move(p, c.id, c.start, 'main'); }); },
 };
 // ---------- longer jobs of the engine ----------

@@ -285,10 +285,19 @@ const fixOverlap = (t: Track, c: Clip) => {
 export const detachAudio = (p: Project, id: string) => {
   const f = findClip(p, id);
   if (!f || f.clip.kind !== 'video') return null;
-  const c: Clip = { ...structuredClone(f.clip), id: uid(), kind: 'audio', trans: null, effect: '', filter: '', kf: f.clip.kf.volume ? { volume: structuredClone(f.clip.kf.volume) } : {} };
+  const c: Clip = { ...structuredClone(f.clip), id: uid(), kind: 'audio', from: f.clip.id, trans: null, effect: '', filter: '', kf: f.clip.kf.volume ? { volume: structuredClone(f.clip.kf.volume) } : {} };
   f.clip.muted = true;
   place(p, c);
   return c.id;
+};
+
+/** The sound that was taken off a video clip, or what is left of it. */
+export const soundsOff = (p: Project, id: string): Clip[] => p.tracks.flatMap((t) => (t.kind === 'audio' && !t.locked ? t.clips.filter((c) => c.from === id) : []));
+/** Puts it back: the clip sounds again as loud as its sound was, and the clip of its own goes. */
+export const recoverAudio = (p: Project, id: string): boolean => {
+  const f = findClip(p, id), l = soundsOff(p, id); if (!f || !l.length) return false;
+  f.clip.muted = false; f.clip.volume = l[0].volume; if (l[0].kf.volume) f.clip.kf.volume = structuredClone(l[0].kf.volume); else delete f.clip.kf.volume;
+  for (const t of p.tracks) t.clips = t.clips.filter((c) => !l.includes(c)); return true;
 };
 
 /** Cuts main-track clips so every cut lands on a beat. */

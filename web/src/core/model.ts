@@ -187,6 +187,8 @@ export interface Clip {
   sticker?: string; // emoji, or "shape:<name>:<colour>"
   // Left out when not used, so big projects stay small.
   group?: string; // clips with the same mark are chosen, moved, trimmed and deleted together
+  free?: boolean; // stays where it is when the main track changes, though the project links the two (core/link.ts)
+  from?: string; // a sound taken off this video clip, so it can go back
   off?: boolean; // stays on the timeline but is neither seen nor heard
   auto?: Auto; // what Auto adjust found, on top of the person's own settings
   adjustAmount?: number; // strength of all adjustments together, 1 when missing
