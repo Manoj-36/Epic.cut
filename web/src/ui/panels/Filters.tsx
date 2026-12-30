@@ -2,10 +2,10 @@
 import { type ReactNode, useRef } from 'react';
 import { Icon } from '../icons.tsx';
 import { FILTERS } from '../../core/catalog.ts';
-import { type Clip, mainTrack } from '../../core/model.ts';
+import { type Clip, clipEnd, findClip, mainTrack, newClip } from '../../core/model.ts';
 import { Btn, Empty, Slider } from '../kit.tsx';
-import { usePhone } from '../phone.ts';
-import { addExtra, edit, editClip, get, player, set, settle, toast, useClip, useStore, useTime } from '../store.ts';
+import { isPhone, usePhone } from '../phone.ts';
+import { act, addClip, addExtra, asOne, edit, editClip, get, player, set, settle, toast, useClip, useStore, useTime } from '../store.ts';
 import { Grid } from './fx/Grid.tsx';
 import { Compare } from './fx/Compare.tsx';
 import { LookTabs, wears } from './fx/LookTabs.tsx';
@@ -33,6 +33,19 @@ export const FilterPicker = ({ value, amount, onChange, strength, more, bare }: 
 /** Gives every video and picture the filter of this clip. */
 export const filterAll = (c: Clip) => { edit((p) => { for (const k of p.tracks) if (k.kind === 'main' || k.kind === 'overlay') for (const x of k.clips) { x.filter = c.filter; x.filterAmount = c.filterAmount; } }); toast(c.filter ? 'This filter is now on every clip.' : 'Filters removed from every clip.'); };
 
+/** Moves a filter between the clip and a row of its own, which lies over everything for as long as it is long. One step to undo. */
+const moveFilter = (c: Clip, own: boolean) => {
+  const { filter, filterAmount } = c;
+  if (own) { void asOne(async () => { player.seek(Math.min(Math.max(player.now(), c.start), clipEnd(c) - 0.01)); editClip(c.id, (q) => { q.filter = ''; delete q.kf.filterAmount; }); const id = addClip(newClip('fx', { filter, filterAmount })); edit((p) => { const f = findClip(p, id); if (f && f.track.clips.length === 1) { f.clip.start = c.start; f.clip.dur = f.clip.span = c.dur; } }); set({ sel: [id], sheet: isPhone() ? 'i:filter' : null, inspect: 'filter' }); }); return; }
+  const t = Math.min(Math.max(player.now(), c.start), clipEnd(c) - 0.01), on = mainTrack(get().project).clips.find((x) => t >= x.start && t < clipEnd(x)); if (!on) { toast('There is no clip under this filter.'); return; }
+  void asOne(async () => { if (c.effect || c.grade || Object.values(c.adjust).some(Boolean)) editClip(c.id, (q) => { q.filter = ''; }); else act.remove(); editClip(on.id, (q) => { q.filter = filter; q.filterAmount = filterAmount; }); set({ sel: [on.id], sheet: isPhone() ? 'i:filter' : null, inspect: 'filter' }); });
+};
+export const FilterWhere = ({ c }: { c: Clip }) => { const own = c.kind === 'fx'; return (
+  <div className="fx-seg" role="group" aria-label="Where the filter goes">
+    <button type="button" className={own ? 'on' : ''} aria-pressed={own} onClick={() => { if (!own) moveFilter(c, true); }}>Over everything</button>
+    <button type="button" className={own ? '' : 'on'} aria-pressed={!own} onClick={() => { if (own) moveFilter(c, false); }}>This clip</button>
+  </div>); };
+
 export const AllClips = ({ c }: { c: Clip }) => <Btn icon="copy" title="Apply to all" onClick={() => filterAll(c)} />;
 
 export const Filters = () => {
@@ -42,7 +55,7 @@ export const Filters = () => {
   if (!c) return <Empty icon="filters">Add a video or a picture first, then give it a look here.</Empty>;
   return (
     <>
-      <FilterPicker bare={!phone} value={c.filter} amount={c.filterAmount} more={<><Compare id={c.id} part="filter" /><AllClips c={c} /></>} onChange={(id, k) => { editClip(c.id, (x) => { x.filter = id; x.filterAmount = k; }, id === c.filter ? 'filter' : ''); if (!phone) set({ inspect: 'filter', ...(get().sel.includes(c.id) ? {} : { sel: [c.id] }) }); }} />
+      <FilterPicker bare={!phone} value={c.filter} amount={c.filterAmount} more={<><Compare id={c.id} part="filter" /><AllClips c={c} /><FilterWhere c={c} /></>} onChange={(id, k) => { editClip(c.id, (x) => { x.filter = id; x.filterAmount = k; }, id === c.filter ? 'filter' : ''); if (!phone) set({ inspect: 'filter', ...(get().sel.includes(c.id) ? {} : { sel: [c.id] }) }); }} />
       {phone && !c.filter && cs.some((x) => x.filter) && <div className="fx-acts"><Btn icon="copy" onClick={() => filterAll(c)}>Remove from all clips</Btn></div>}
     </>
   );

@@ -30,7 +30,7 @@ const edit = (files, o = {}) => async (t) => {
   await step('voice', async () => { await sel(v); await open('Audio effects'); await tap(/^Deep$/); await ok(); });
   await step('filter', async () => { await sel(v); await open('Filters'); await tap(/^Golden hour$/); await ok(); });
   await step('adjust', async () => { await sel(v); await open('Adjust'); const n = await t.ev(() => [...E.topOr().querySelectorAll('input[type=range]')].map((e) => e.getAttribute('aria-label') || e.title)[0]); await slide(new RegExp(`^${n}$`), 0.75); await ok(); });
-  await step('effect', async () => { await sel(v); await open('Effects'); await tap(/^Light$/); const g = await t.ev(() => E.list().map((x) => x.id).filter((x) => /^BUTTON/.test(x) && !/Done|Search|None|Favourites|Close/.test(x)).at(-1)); const w = await t.ev((x) => E.where(x), g); await t.ui.tap(w.x, w.y); await sleep(600); await ok(); });
+  await step('effect', async () => { await sel(v); await open('Effects'); await tap(/^Light$/); const g = await t.ev(() => E.list().map((x) => x.id).filter((x) => /^BUTTON/.test(x) && !/Done|Search|None|Favorites|Close/.test(x)).at(-1)); const w = await t.ev((x) => E.where(x), g); await t.ui.tap(w.x, w.y); await sleep(600); await ok(); });
   await step('crop', async () => { await sel(v); await open('Crop'); await tap(/^(1:1|Square)/).catch(async () => { await shot('crop'); const l = await t.ev(() => E.list().map((x) => x.id)); throw new Error(l.join(', ')); }); await ok(); });
   await step('opacity', async () => { await sel(v); await open('Opacity'); await slide(/^Opacity$/, 0.8); await tap(/^Flip left to right$/); await ok(); });
   await step('mask', async () => { await sel(v); await open('Mask'); await tap(/^Circle$/); await slide(/^Soft edge$/, 0.5); await ok(); });
@@ -44,7 +44,7 @@ const edit = (files, o = {}) => async (t) => {
   await step('copy look', async () => { await sel(v); await open('Copy look'); }, { same: true });
   await step('freeze', async () => { await sel(v); await open('Freeze'); await rest(); });
   await step('reverse', async () => { await sel(v); await open('Reverse'); await rest(); });
-  await step('transition', async () => { await none(); await open('Transitions'); const g = await t.ev(() => E.list().map((x) => x.id).filter((x) => /^BUTTON/.test(x) && !/Done|Search|None|Favourites|Close|Apply|all/i.test(x)).at(-1)); const w = await t.ev((x) => E.where(x), g); await t.ui.tap(w.x, w.y); await sleep(600); await ok(); });
+  await step('transition', async () => { await none(); await open('Transitions'); const g = await t.ev(() => E.list().map((x) => x.id).filter((x) => /^BUTTON/.test(x) && !/Done|Search|None|Favorites|Close|Apply|all/i.test(x)).at(-1)); const w = await t.ev((x) => E.where(x), g); await t.ui.tap(w.x, w.y); await sleep(600); await ok(); });
   await step('overlay from the library', async () => { await none(); await open('Overlay'); await shot('overlay'); await tap(/^pic/); await sleep(300); await tap(/^Add/); });
   await step('body effect', async () => { await sel("c.kind === 'video' && c.assetId === epic.get().project.assets.find((a) => /figure/.test(a.name))?.id"); await open('Body effects'); await tap(/^Aura$/); await sleep(1000); await rest(); });
   await step('quick cut out', async () => { await sel("c.kind === 'video' && c.assetId === epic.get().project.assets.find((a) => /figure/.test(a.name))?.id"); await open('Remove BG'); await tap(/^Quick, people only$/); await sleep(1000); await rest(); });

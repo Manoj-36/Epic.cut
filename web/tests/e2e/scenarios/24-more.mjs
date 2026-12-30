@@ -121,4 +121,12 @@ export default {
     await t.ui.press(/^stop recording/i); await t.page.waitForFunction(() => epic.get().project.tracks.some((q) => q.clips.some((c) => c.kind === 'audio')), { timeout: 8000 }); await sleep(300);
     t.check('the take speaks with the picked voice', (await t.ev(() => epic.get().project.tracks.flatMap((q) => q.clips).find((c) => c.kind === 'audio').voice)) === 'deep'); t.check('the words are gone afterwards', (await y()) === null); await t.ev(() => localStorage.removeItem('epic.prompter'));
   },
+  /** A filter moves to a row of its own over everything and back, and the picture stays the same all the while. */
+  async filterRow(t) {
+    const [a] = await imp(t, 'b_moto.mp4'), p = project([a], 360, 640), c = put(p, a, { fit: 'cover', dur: 3, span: 3, filter: 'noir', filterAmount: 0.8 }); await load(t, p); await sleep(500); await t.ev(() => epic.player.seek(1));
+    const look = async () => rgb(await px(t, 1, 90, 160)), all = () => t.ev(() => epic.get().project.tracks.flatMap((q) => q.clips).map((q) => [q.kind, q.filter, q.start, q.dur])), was = await look();
+    await t.ev((i) => epic.set({ sel: [i], sheet: innerWidth < 700 ? 'i:filter' : null, inspect: 'filter' }), c.id); await sleep(900); const press = async (n) => { await t.ev((n) => [...document.querySelectorAll('.fx-seg button')].filter((b) => b.offsetParent).find((b) => b.textContent === n).click(), n); await sleep(600); };
+    await press('Over everything'); let k = await all(); t.check('the filter lies in a row of its own, as long as the clip', JSON.stringify(k.find((q) => q[0] === 'fx')) === '["fx","noir",0,3]' && !k.find((q) => q[0] === 'video')[1], k); let d = off(await look(), was); t.check('the picture stays the same', d < 1.5, d); await keep(t, 'filter-row');
+    await press('This clip'); k = await all(); t.check('and back on the clip', k.length === 1 && k[0][1] === 'noir', k); d = off(await look(), was); t.check('still the same picture', d < 0.5, d); await t.ev(() => epic.act?.undo?.());
+  },
 };
