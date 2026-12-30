@@ -1,6 +1,7 @@
 // Turns what the tracking worker saw into ordinary keyframes. A place on a face, a body or an object is known for each
 // picture of the file; here it is carried onto the canvas, through trims, speed, zoom and turns of the clip, and written
 // down as a few keys that anybody can move afterwards. Nothing in here knows about models or screens.
+import { bendOf, unbend } from './steady.ts';
 import { type Clip, type Key, type KfProp, type Project, type Asset, assetOf, clamp, clipEnd, isTimed, keyed, newClip, sourceTime, uid } from './model.ts';
 import { fitted, pose } from './geometry.ts';
 import * as ops from './ops.ts';
@@ -86,14 +87,16 @@ const RAD = Math.PI / 180;
 export const onCanvas = (p: Project, c: Clip, [x, y, w, h, r]: Spot, t: number, f = fitOf(p, c)): Spot | null => {
   if (!f) return null;
   const q = pose(c, t), fx = c.flipH ? -1 : 1, fy = c.flipV ? -1 : 1;
-  const u = ((x / f.a.width - c.crop.l) / (1 - c.crop.l - c.crop.r) - 0.5) * f.w * q.sx * fx, v = ((y / f.a.height - c.crop.t) / (1 - c.crop.t - c.crop.b) - 0.5) * f.h * q.sy * fy, a = q.rot * RAD, co = Math.cos(a), si = Math.sin(a);
+  const bend = bendOf(c, f.a.width / f.a.height, sourceTime(c, t)), [X, Y] = bend ? unbend(bend, x / f.a.width, y / f.a.height) : [x / f.a.width, y / f.a.height], big = bend ? 1 / Math.sqrt(Math.abs(bend[0] * bend[3] - bend[1] * bend[2])) : 1; if (bend) { r -= Math.atan2((bend[2] * f.a.height) / f.a.width, bend[0]); w *= big; h *= big; }
+  const u = ((X - c.crop.l) / (1 - c.crop.l - c.crop.r) - 0.5) * f.w * q.sx * fx, v = ((Y - c.crop.t) / (1 - c.crop.t - c.crop.b) - 0.5) * f.h * q.sy * fy, a = q.rot * RAD, co = Math.cos(a), si = Math.sin(a);
   return [q.cx * p.width + u * co - v * si, q.cy * p.height + u * si + v * co, w * f.kx * Math.abs(q.sx), h * f.ky * Math.abs(q.sy), (r / RAD) * fx * fy + (c.flipV ? 180 : 0) + q.rot];
 };
 /** The other way round: where on the picture a place of the canvas lies. */
 export const inPicture = (p: Project, c: Clip, [X, Y, w, h, r]: Spot, t: number): Spot | null => {
   const f = fitOf(p, c); if (!f) return null;
   const q = pose(c, t), a = -q.rot * RAD, dx = X - q.cx * p.width, dy = Y - q.cy * p.height, u = (dx * Math.cos(a) - dy * Math.sin(a)) / (f.w * (q.sx || 1)), v = (dx * Math.sin(a) + dy * Math.cos(a)) / (f.h * (q.sy || 1)), fx = c.flipH ? -1 : 1, fy = c.flipV ? -1 : 1;
-  return [((u * fx + 0.5) * (1 - c.crop.l - c.crop.r) + c.crop.l) * f.a.width, ((v * fy + 0.5) * (1 - c.crop.t - c.crop.b) + c.crop.t) * f.a.height, w / f.kx / Math.abs(q.sx || 1), h / f.ky / Math.abs(q.sy || 1), (r - q.rot - (c.flipV ? 180 : 0)) * RAD * fx * fy];
+  const bend = bendOf(c, f.a.width / f.a.height, sourceTime(c, t)), x = (u * fx + 0.5) * (1 - c.crop.l - c.crop.r) + c.crop.l, y = (v * fy + 0.5) * (1 - c.crop.t - c.crop.b) + c.crop.t; if (bend) { const big = Math.sqrt(Math.abs(bend[0] * bend[3] - bend[1] * bend[2])); w *= big; h *= big; }
+  return [(bend ? bend[0] * x + bend[1] * y + bend[4] : x) * f.a.width, (bend ? bend[2] * x + bend[3] * y + bend[5] : y) * f.a.height, w / f.kx / Math.abs(q.sx || 1), h / f.ky / Math.abs(q.sy || 1), (r - q.rot - (c.flipV ? 180 : 0)) * RAD * fx * fy];
 };
 
 /** One picture of the project: where the thing is, or null. `cut` when the shot changes right before it. */

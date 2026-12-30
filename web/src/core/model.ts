@@ -3,6 +3,8 @@
 
 import type { PieceSets } from './pieces.ts';
 import type { Follow } from './follow.ts';
+import type { Mend } from './relight.ts';
+import type { Steady } from './steady.ts';
 import type { Worn } from './wear.ts';
 import type { Template } from './template.ts';
 import type { Word } from './words.ts';
@@ -139,7 +141,7 @@ export interface CutEdge { soft: number; grow: number; clean: number }
 export const CUT_EDGE: CutEdge = { soft: 0.15, grow: 0, clean: 0.7 };
 
 /** What is cut off each side, as shares, and how far the picture is turned to stand straight (degrees). It is made larger with it, so no corner shows. */
-export interface Crop { l: number; t: number; r: number; b: number; a?: number }
+export interface Crop { l: number; t: number; r: number; b: number; a?: number; m?: readonly number[] } // m: only while a picture is drawn, how it lies then (Bend)
 export interface Clip {
   id: string;
   kind: ClipKind;
@@ -158,6 +160,8 @@ export interface Clip {
   flipH: boolean; flipV: boolean;
   fit: 'contain' | 'cover';
   crop: Crop;
+  steady?: Steady; // held steady, and its light evened, from what was measured in the footage (core/steady.ts)
+  mend?: Mend; // less noise, retouched face, other light: made better before anything is laid on it
   bg?: Background; // what shows around it, where that differs from the whole edit
   adjust: Adjust;
   filter: string; filterAmount: number;
@@ -222,7 +226,7 @@ export const backPics = (p: Project): string[] => [...new Set([p.bg, ...mainTrac
 export interface Angle { assetId: string; source: string; name: string; at: number; k: number; dur: number }
 
 /** Small files that are not footage: colour tables, fonts, outlines of things that were cut out, and how the camera moved. Kept next to the media, by id. */
-export interface Extra { id: string; kind: 'lut' | 'font' | 'matte' | 'scene'; name: string; size: number }
+export interface Extra { id: string; kind: 'lut' | 'font' | 'matte' | 'scene' | 'steady'; name: string; size: number }
 
 export type Origin = 'template' | 'copy' | 'podcast';
 export interface Project {

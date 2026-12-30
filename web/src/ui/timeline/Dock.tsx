@@ -86,7 +86,7 @@ export const Dock = () => {
       ...(c.kind === 'audio' ? sounds(tab) : []), c.kind === 'audio' && ['beats', 'beats', 'Beats', tab('beats')], c.kind === 'audio' && ['replace', 'replace', 'Replace', () => replaceSound(c)],
       ['del', 'trash', 'Delete', act.remove, true],
       pic && ['effect', 'effects', 'Effects', () => { seekInto(primary() ?? c); set({ fxBody: false, sheet: 'i:effect', inspect: 'effect' }); }], pic && ['body', 'body', 'Body effects', () => { seekInto(primary() ?? c); set({ fxBody: true, sheet: 'i:effect', inspect: 'effect' }); }], pic && ['filter', 'filters', 'Filters', tab('filter')], pic && ['adjust', 'adjust', 'Adjust', tab('adjust')],
-      pic && ['cutout', 'cutout', 'Cutout', tab('cutout')], ['dup', 'duplicate', 'Duplicate', act.duplicate],
+      moves && ['retouch', 'retouch', 'Retouch', tab('retouch')], pic && ['quality', 'quality', 'Video quality', tab('quality')], pic && ['cutout', 'cutout', 'Cutout', tab('cutout')], pic && ['relight', 'relight', 'Relight', tab('relight')], moves && ['steady', 'steady', 'Stabilize', tab('steady')], ['dup', 'duplicate', 'Duplicate', act.duplicate],
       c.kind !== 'audio' && ['track', 'follow', c.kind === 'text' ? 'Tracking' : 'Follow', tab('track')], pic && ['crop', 'crop', 'Crop', with_('crop')], pic && ['detail', 'zoomIn', 'Close-up', () => startDetail(primary() ?? c)], pic && ['mask', 'mask', 'Mask', with_('mask', 'mask')], pic && ['chroma', 'chroma', 'Green screen', tab('chroma')],
       c.kind !== 'audio' && c.kind !== 'fx' && ['basic', c.kind === 'text' ? 'canvas' : 'opacity', c.kind === 'text' ? 'Basic' : 'Opacity', tab('basic')],
       pic && ['replace', 'replace', 'Replace', () => replaceClip(c)],

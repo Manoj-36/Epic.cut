@@ -23,6 +23,7 @@ import { Chosen } from './fx/Chosen.tsx';
 import { Btn } from '../kit.tsx';
 import { LookTop } from './fx/LookTabs.tsx';
 import { AllClips } from './Filters.tsx';
+import { QualityTab, RelightTab, RetouchTab, SteadyTab } from './inspect/Better.tsx';
 
 const seen = (c: Clip) => c.kind !== 'audio';
 // On a computer the library on the left is the place to choose; here are only the settings of what was chosen. A phone shows one at a time.
@@ -35,14 +36,16 @@ const TABS: Record<string, { name: string; icon: string; view: (p: { c: Clip }) 
   text: { name: 'Text', icon: 'text', view: Words }, basic: { name: 'Basic', icon: 'canvas', view: Basic }, layer: { name: 'Layer', icon: 'raise', view: LayerTab }, speed: { name: 'Speed', icon: 'speed', view: Speed }, anim: { name: 'Animate', icon: 'anim', view: Animate },
   audio: { name: 'Sound', icon: 'volume', view: Sound }, adjust: { name: 'Adjust', icon: 'adjust', view: AdjustSide }, filter: { name: 'Filter', icon: 'filters', view: FilterTab }, effect: { name: 'Effect', icon: 'effects', view: EffectTab },
   kf: { name: 'Keyframes', icon: 'key', view: Keys }, track: { name: 'Follow', icon: 'follow', view: TrackTab }, cutout: { name: 'Cut out', icon: 'cutout', view: CutoutTab }, mask: { name: 'Mask', icon: 'mask', view: MaskTab }, chroma: { name: 'Green screen', icon: 'chroma', view: ChromaTab },
+  retouch: { name: 'Retouch', icon: 'retouch', view: RetouchTab }, quality: { name: 'Video quality', icon: 'quality', view: QualityTab }, relight: { name: 'Relight', icon: 'relight', view: RelightTab },
 };
 const FOR: Record<Clip['kind'], string[]> = {
-  video: ['basic', 'layer', 'kf', 'speed', 'anim', 'audio', 'adjust', 'filter', 'effect', 'track', 'cutout', 'mask', 'chroma'],
-  image: ['basic', 'layer', 'kf', 'anim', 'adjust', 'filter', 'effect', 'track', 'cutout', 'mask', 'chroma'],
+  video: ['basic', 'layer', 'kf', 'speed', 'anim', 'audio', 'adjust', 'filter', 'effect', 'retouch', 'quality', 'relight', 'track', 'cutout', 'mask', 'chroma'],
+  image: ['basic', 'layer', 'kf', 'anim', 'adjust', 'filter', 'effect', 'quality', 'relight', 'track', 'cutout', 'mask', 'chroma'],
   audio: ['audio', 'kf', 'speed'], text: ['text', 'basic', 'layer', 'kf', 'anim', 'effect', 'track'], sticker: ['basic', 'layer', 'kf', 'anim', 'effect', 'track'], fx: ['effect', 'filter', 'adjust', 'layer', 'kf', 'mask', 'track'],
 };
 /** On a phone these have a sheet of their own; on a computer they stand together under Sound. */
 const OWN: typeof TABS = {
+  steady: { name: 'Stabilize', icon: 'steady', view: SteadyTab },
   voice: { name: 'Audio effects', icon: 'voice', view: VoiceTab }, fade: { name: 'Fade', icon: 'fade', view: FadeTab }, clean: { name: 'Reduce noise', icon: 'clean', view: CleanTab }, enhance: { name: 'Enhance voice', icon: 'enhance', view: EnhanceTab }, loud: { name: 'Loudness', icon: 'loud', view: LoudTab }, beats: { name: 'Beats', icon: 'beats', view: BeatsTab },
 };
 export const sheetFor = (c: Clip, id: string | null): { id: string; name: string } | undefined => tabsFor(c).find((t) => t.id === id) ?? (id && Object.hasOwn(OWN, id) && (c.kind === 'audio' || c.kind === 'video') ? { id, name: OWN[id].name } : undefined);

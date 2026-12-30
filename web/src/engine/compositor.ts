@@ -2,9 +2,12 @@
 import { FEW } from './shaders.roto.ts';
 import { detailsOf, pairsOf, withWide } from './details.ts';
 import { KEEPS, LIKES_CUT, PASTS, STAGE_FX, TRAIL, type Worn, bodyAt, fileAt, lies, needOf, sparks, wornAt } from '../core/wear.ts';
-import { CUT_EDGE, type Clip, type Crop as Cut4, type Grade, type Project, type TextStyle, adjustOf, assetOf, backOf, clamp, clipEnd, keyed, live, mainTrack, newClip, sourceTime } from '../core/model.ts';
+import { CUT_EDGE, type Clip, type Grade, type Project, type TextStyle, adjustOf, assetOf, backOf, clamp, clipEnd, keyed, live, mainTrack, newClip, sourceTime } from '../core/model.ts';
 import { EFFECTS, effectSets, FILTERS, OWN_LABELS, OWN_TONES, lookOf, TRANSITIONS, TRANS_SETS } from '../core/catalog.ts';
-import { type Pose, fitted, leaning, pose } from '../core/geometry.ts';
+import { bendOf, calmAt } from '../core/steady.ts';
+import { LIGHTS, mends, onFace } from '../core/relight.ts';
+import { MEND } from './shaders.mend.ts';
+import { type Pose, fitted, pose } from '../core/geometry.ts';
 import { SIZE, type Table, bake, graded } from '../core/grade.ts';
 import { cook } from '../core/recipes.ts';
 import { type M3, type SceneFile, footOf, grown, inClip, sheetOf } from '../core/space.ts';
@@ -47,8 +50,8 @@ const F = new Float32Array(9), T = new Float32Array(9); // a matrix turned over,
 /** For layers without colour work, key, mask or cut-out: one texture read, places worked out per corner. Most pictures
  *  of most projects are only this, and on a weak graphics chip it costs a fraction of the full layer shader. */
 const PLAIN_V = `#version 300 es
-in vec2 a; uniform mat3 u_m; uniform vec4 u_crop; uniform vec4 u_lean; uniform vec2 u_flip; uniform float u_rot; out vec2 q;
-void main(){ vec2 c=mix(a,1.-a,u_flip); c=vec2(mix(u_crop.x,u_crop.z,c.x),mix(u_crop.y,u_crop.w,c.y)); vec2 d=c-(u_crop.xy+u_crop.zw)*.5; c+=vec2(dot(u_lean.xy,d),dot(u_lean.zw,d));
+in vec2 a; uniform mat3 u_m; uniform vec4 u_crop; uniform vec4 u_lean; uniform vec2 u_shift; uniform vec2 u_flip; uniform float u_rot; out vec2 q;
+void main(){ vec2 c=mix(a,1.-a,u_flip); c=vec2(mix(u_crop.x,u_crop.z,c.x),mix(u_crop.y,u_crop.w,c.y)); c+=vec2(dot(u_lean.xy,c),dot(u_lean.zw,c))+u_shift;
  q=u_rot<.5?c:u_rot<1.5?vec2(c.y,1.-c.x):u_rot<2.5?1.-c:vec2(1.-c.y,c.x); vec3 p=u_m*vec3(a,1.); gl_Position=vec4(p.xy,0.,p.z); }`;
 const PLAIN = `#version 300 es
 precision highp float; in vec2 q; out vec4 o; uniform sampler2D u_tex; uniform float u_op;
@@ -671,6 +674,10 @@ export class Compositor {
     }
   }
 
+  /** Straightened, or held steady: where in the picture each point comes from. */
+  private bend(u: Prog['u'], m?: readonly number[]) { const gl = this.gl; if (m) { gl.uniform4f(u.u_lean, m[0] - 1, m[1], m[2], m[3] - 1); gl.uniform2f(u.u_shift, m[4], m[5]); } else { gl.uniform4f(u.u_lean, 0, 0, 0, 0); gl.uniform2f(u.u_shift, 0, 0); } }
+  private gain: [number, number, number] | null = null; // keeps the light of the clip being drawn even
+
   /** Draws one quad with the layer shader. Sizes and centre in target pixels. */
   private layer(tex: Tex, c: Clip, po: Pose, w: number, h: number, W: number, H: number, time: number, o: { rotation?: number; cut?: Cut | null; plain?: boolean; full?: boolean; lift?: boolean; mix?: boolean; near?: number }) {
     const gl = this.gl;
@@ -690,12 +697,13 @@ export class Compositor {
     gl.useProgram(p.p); if (near) gl.uniform1f(u.u_near, near);
     if (tab) this.bindTable(p, c);
     if (look) this.bindLook(p, c);
+    gl.uniform3f(u.u_even, ...(this.gain && !o.plain ? this.gain.map((v) => v - 1) as [number, number, number] : [0, 0, 0] as [number, number, number]));
     if (deep >= 0) { this.bind(3, this.fbos.get('back')!.t); gl.uniform1i(u.u_back, 3); gl.uniform1i(u.u_mode, deep); }
     this.bind(0, tex.t);
     gl.uniform1i(u.u_tex, 0);
     this.bind(1, o.cut?.t ?? tex.t); gl.uniform1i(u.u_cut, 1); gl.uniform1i(u.u_cutOn, o.cut ? 1 : 0); if (o.cut) gl.uniform4f(u.u_cutBox, ...o.cut.box);
     const cr = o.plain ? { l: 0, t: 0, r: 0, b: 0 } : c.crop;
-    gl.uniform4f(u.u_crop, cr.l, cr.t, 1 - cr.r, 1 - cr.b); gl.uniform4fv(u.u_lean, lean(cr, tex, o.rotation));
+    gl.uniform4f(u.u_crop, cr.l, cr.t, 1 - cr.r, 1 - cr.b); this.bend(u, o.plain ? undefined : cr.m);
     gl.uniform2f(u.u_flip, c.flipH && !o.full ? 1 : 0, c.flipV && !o.full ? 1 : 0);
     gl.uniform1f(u.u_rot, (o.rotation ?? 0) / 90);
     gl.uniform1f(u.u_op, po.opacity); gl.uniform1f(u.u_time, time);
@@ -748,7 +756,7 @@ export class Compositor {
     if (o.cut || (c.filter && c.filterAmount > 0 && !(looked(c) && !Object.keys(looked(c)!.look).length)) || (c.chroma.on && !o.plain) || c.mask.shape !== 'none') return false;
     if (po.reveal[0] || po.reveal[1] || po.reveal[2] < 1 || po.reveal[3] < 1) return false;
     for (const k in c.adjust) if (c.adjust[k as keyof typeof c.adjust]) return false;
-    if (c.auto && (c.auto.all || c.auto.color)) return false;
+    if (this.gain || (c.auto && (c.auto.all || c.auto.color))) return false;
     return true;
   }
   private plain(tex: Tex, c: Clip, po: Pose, w: number, h: number, W: number, H: number, o: { rotation?: number; cut?: Cut | null; plain?: boolean; full?: boolean; mix?: boolean; near?: number }) {
@@ -759,7 +767,7 @@ export class Compositor {
     if (look) this.bindLook(p, c);
     this.bind(0, tex.t);
     gl.uniform1i(u.u_tex, 0);
-    if (o.plain) gl.uniform4f(u.u_crop, 0, 0, 1, 1); else gl.uniform4f(u.u_crop, c.crop.l, c.crop.t, 1 - c.crop.r, 1 - c.crop.b); gl.uniform4fv(u.u_lean, o.plain ? NOLEAN : lean(c.crop, tex, o.rotation));
+    if (o.plain) gl.uniform4f(u.u_crop, 0, 0, 1, 1); else gl.uniform4f(u.u_crop, c.crop.l, c.crop.t, 1 - c.crop.r, 1 - c.crop.b); this.bend(u, o.plain ? undefined : c.crop.m);
     gl.uniform2f(u.u_flip, c.flipH && !o.full ? 1 : 0, c.flipV && !o.full ? 1 : 0);
     gl.uniform1f(u.u_rot, (o.rotation ?? 0) / 90);
     gl.uniform1f(u.u_op, po.opacity);
@@ -769,7 +777,7 @@ export class Compositor {
   /** Draws a layer smeared along its way. `tex` holds what the layer shows, upright, unless `raw` says how to get there. */
   private smear(tex: Tex, c: Clip, po: Pose, g: Way, w: number, h: number, W: number, H: number, time: number, o: { rotation?: number; cut?: Cut | null; plain?: boolean; near?: number }) {
     const gl = this.gl, q = CARE[this.care], cw = Math.abs(w * po.sx), ch = Math.abs(h * po.sy), s = Math.min(1, Math.max(1920, W, H) / Math.max(cw, ch)), fw = Math.max(2, cw * s), fh = Math.max(2, ch * s);
-    const bare = !o.near && !o.rotation && !c.flipH && !c.flipV && !graded(c.grade) && (o.plain || !(c.crop.l || c.crop.t || c.crop.r || c.crop.b || c.crop.a)) && this.simple({ ...c, blend: 'normal' }, po, o);
+    const bare = !o.near && !o.rotation && !c.flipH && !c.flipV && !graded(c.grade) && (o.plain || !(c.crop.l || c.crop.t || c.crop.r || c.crop.b || c.crop.m)) && this.simple({ ...c, blend: 'normal' }, po, o);
     // Few long steps look like copies side by side. A first short smear between two steps joins them.
     const taps = Math.round(clamp(g.length / 3 / q.fine, 3, q.taps)), first = g.length / taps > 1.5;
     if (!bare) {
@@ -886,7 +894,24 @@ export class Compositor {
   }
 
   private media(c: Clip, pic: Picture, t: number, W: number, H: number, k: number, forcePose?: Pose, only = false) { // only: just to remember the copy of an earlier moment
-    c = live(c, clamp(t - c.start, 0, c.dur));
+    const had = this.gain, at = pic.at ?? sourceTime(c, t); this.gain = c.kind === 'video' ? calmAt(c.steady, at) : null;
+    if (c.crop.a || c.steady?.level) { c = live(c, clamp(t - c.start, 0, c.dur)); const m = bendOf(c, pic.rotation % 180 ? pic.h / pic.w : pic.w / pic.h, at); if (m) c = { ...c, crop: { ...c.crop, m } }; }
+    try { this.media_(c, pic, t, W, H, k, forcePose, only); } finally { this.gain = had; }
+  }
+  /** The whole picture, upright, made better: see core/relight.ts. */
+  private mended(c: Clip, tex: Tex, rotation: number, at: number): Tex {
+    const gl = this.gl, m = c.mend!, turned = rotation % 180 !== 0, W = turned ? tex.h : tex.w, H = turned ? tex.w : tex.h, asp = W / H, soft = this.blur(tex.t, tex.w, tex.h, 0.45, 'mend'), f = this.fbo(`${c.id}:mend`, W, H), p = this.prog('mend', MEND), u = p.u, eyes = onFace(m) || m.light ? wornAt(c.worn?.eyes, at) : null, face = eyes && wornAt(c.worn?.face, at), light = m.light && m.lit ? LIGHTS.find((x) => x.id === m.light) : undefined;
+    this.into(f, [0, 0, 0, 0]); gl.disable(gl.BLEND); gl.useProgram(p.p); this.bind(0, tex.t); this.bind(1, soft.t); gl.uniform1i(u.u_tex, 0); gl.uniform1i(u.u_soft, 1);
+    gl.uniform1f(u.u_rot, rotation / 90); gl.uniform1f(u.u_asp, asp); gl.uniform1f(u.u_fast, this.care && !this.rough ? 0 : 1); gl.uniform2f(u.u_px, 1 / W, 1 / H);
+    gl.uniform1f(u.u_on, face && eyes ? Math.min(face.on, eyes.on) : 0);
+    if (face && eyes) { const d = (eyes.w / 1.35) * 0.34, dx = Math.cos(eyes.r) * d, dy = Math.sin(eyes.r) * d * asp; gl.uniform4f(u.u_face, face.x, face.y, face.w * asp, face.h * asp); gl.uniform4f(u.u_eye, eyes.x - dx, eyes.y - dy, eyes.x + dx, eyes.y + dy); gl.uniform1f(u.u_er, (eyes.w / 1.35) * 0.15 * asp); gl.uniform1f(u.u_turn, eyes.r); }
+    for (const k of ['noise', 'auto', 'smooth', 'glow', 'eyes', 'slim'] as const) gl.uniform1f(u[`u_${k}`], m[k] ?? 0);
+    gl.uniform1f(u.u_lit, light ? m.lit! : 0);
+    if (light) { const [a, b] = light.lamps, on = light.group === 'Facial' && face ? face.on : 0, z = light.group === 'Facial' ? 0.34 : 0.45, near = face && on ? Math.min(1, Math.max(0.45, face.h * asp * 2.2)) : 1; gl.uniform3fv(u.u_shade, light.shade); gl.uniform3fv(u.u_c1, a.color); gl.uniform3fv(u.u_c2, b.color); gl.uniform4f(u.u_l1, a.at[0] * near, a.at[1] * near, a.power, z * near); gl.uniform4f(u.u_l2, b.at[0] * near, b.at[1] * near, b.power, z * near); gl.uniform2f(u.u_mid, 0.5 + (face ? (face.x - 0.5) * on : 0), 0.5 + (face ? (face.y - 0.5) * on : 0)); }
+    this.draw(p, FULL); return { t: f.t, w: W, h: H, key: `${tex.key}|mend` };
+  }
+  private media_(c: Clip, pic: Picture, t: number, W: number, H: number, k: number, forcePose?: Pose, only = false) {
+    if (!c.crop.m) c = live(c, clamp(t - c.start, 0, c.dur));
     const po = forcePose ?? pose(c, t);
     if (!only && (po.opacity <= 0 || !po.sx || !po.sy)) return;
     let tex: Tex = this.upload(c.id, pic.img, pic.key, pic.w, pic.h);
@@ -905,6 +930,7 @@ export class Compositor {
       const more = pic.more, base = tex, s = Math.min(1, Math.max(1920, W, H) / Math.max(pic.w, pic.h), Math.max(Math.abs(w * po.sx), Math.abs(h * po.sy)) / (Math.max(pic.w, pic.h) * Math.max(0.05, 1 - Math.max(c.crop.l + c.crop.r, c.crop.t + c.crop.b))));
       tex = this.average(c.id + ':mix', more.length + 1, Math.max(2, pic.w * s), Math.max(2, pic.h * s), (i) => (i ? this.upload(`${c.id}~${i}`, more[i - 1].img, more[i - 1].key, pic.w, pic.h).t : base.t));
     }
+    if (mends(c.mend) && !only) { tex = this.mended(c, tex, rotation, pic.at ?? sourceTime(c, t)); rotation = 0; }
     const way = c.motion && !forcePose && !this.tilt ? wayOf(c, t, shutter(c.motion, this.fps), w, h, W, H) : null;
     const fx = c.effect && c.effectAmount > 0, extra = po.blur > 0 || po.glitch > 0 || !!po.warp;
     let clip = c, usedCut = cut;
@@ -914,7 +940,7 @@ export class Compositor {
       const pw = Math.max(2, Math.round(Math.abs(w * po.sx * s))), ph = Math.max(2, Math.round(Math.abs(h * po.sy * s))), low = STAGED.has(c.effect) || NOTES.has(c.effect) || c.effect === 'dragshutter';
       const bare = { ...c, adjust: ZERO, grade: undefined, blend: 'normal' as const, filter: '', mask: { ...c.mask, shape: 'none' as const } };
       // Some effects cover the clip altogether, and some clips lie as they are already: neither needs a copy made ready first. What fills its place point for point with nothing left to do is drawn onto the canvas at once.
-      const asis = low && !cut && !rotation && !pic.more?.length && !c.flipH && !c.flipV && !c.chroma.on && !c.crop.l && !c.crop.t && !c.crop.r && !c.crop.b && !c.crop.a && tex.w === pw && tex.h === ph, under = COVERS.has(c.effect) && c.effectAmount >= 0.5 && !!line;
+      const asis = low && !cut && !rotation && !pic.more?.length && !c.flipH && !c.flipV && !c.chroma.on && !c.crop.l && !c.crop.t && !c.crop.r && !c.crop.b && !c.crop.m && tex.w === pw && tex.h === ph, under = COVERS.has(c.effect) && c.effectAmount >= 0.5 && !!line;
       const alone = low && !extra && !way && !this.tilt && s === 1 && po.sx > 0 && po.sy > 0 && !po.rot && po.opacity === 1 && c.blend === 'normal' && !graded(c.grade) && !looked(c) && this.simple({ ...c, chroma: { ...c.chroma, on: false } }, po, {});
       const f = asis || under ? { t: tex.t, w: pw, h: ph, key: tex.key } : this.fbo(c.id + ':pre', pw, ph);
       if (!asis && !under) {
@@ -935,12 +961,12 @@ export class Compositor {
           if (KEEPS[c.effect]) { Object.assign(on, this.ring(c, man, t)); if (only) return; }
         } else if (PASTS[c.effect] && c.kind === 'video' && !c.still) on = this.lately(c, tex, t);
         else if (need && c.worn) on = this.spots(c, c.worn, c.effect, t, at, f.w, f.h);
-        if (only) return;
+        if (only) return; this.gain = null;
         const notes = NOTES.has(c.effect), v = alone && (notes || (under && !!on?.bb) || (c.effect === 'closeupbox' || c.effect === 'whitefigure' ? c.effectAmount >= 0.5 && !!on?.bb : c.effect === 'halfworld' && !!on?.bb && this.lite() === 1)) ? { m: this.box(po, w, h, W, H).slice(), at: [po.cx * W - pw / 2, po.cy * H - ph / 2, pw, ph] } : null;
         if (v && notes) { this.into(this.target!); this.blend('normal'); this.layer(tex, { ...this.empty, id: c.id }, { ...po }, w, h, W, H, time, { mix: true }); }
         this.seen = seenOf(c, po, w, h, W, H); const done = this.effect(c.effect, c.effectAmount, tex, time, c.id + ':a', c, on, v); this.seen = [0, 0, 1, 1]; if (!done) return; tex = done;
       }
-      if (po.blur > 0) tex = this.effect('blur', po.blur, tex, time, c.id + ':b')!;
+      this.gain = null; if (po.blur > 0) tex = this.effect('blur', po.blur, tex, time, c.id + ':b')!;
       if (po.glitch > 0) tex = this.effect('glitch', po.glitch, tex, time, c.id + ':c')!;
       if (po.warp) tex = this.warp(po.warp, tex, time, c.id);
       clip = { ...c, crop: { l: 0, t: 0, r: 0, b: 0 }, flipH: false, flipV: false, chroma: { ...c.chroma, on: false } };
@@ -1235,13 +1261,6 @@ const middle = (c: Clip, t: number): [number, number] | undefined => { if (!c.sp
 /** Blends the graphics chip does by itself. */
 const OVER = new Set<Clip['blend']>(['normal', 'screen', 'add', 'multiply', 'lighten', 'darken']);
 /** The background behind a main clip cannot be seen. */
-const NOLEAN = [0, 0, 0, 0];
-/** How the shown part is turned inside the picture so that it stands straight, less the identity. It is made as much smaller as it takes to stay inside itself. */
-const lean = (c: Cut4, t: { w: number; h: number }, rotation = 0) => {
-  if (!c.a) return NOLEAN;
-  const aspect = rotation % 180 ? t.h / t.w : t.w / t.h, [k, s] = leaning(c, aspect);
-  return [k - 1, s / aspect, -s * aspect, k - 1];
-};
 const calmFill = (p: Project, c: Clip, t: number) => t >= c.start + (c.animIn ? c.animInDur : 0) && t < clipEnd(c) - (c.animOut ? c.animOutDur : 0) && fills(p, c);
 const FLAT: Pose = { cx: 0.5, cy: 0.5, sx: 1, sy: 1, rot: 0, opacity: 1, blur: 0, glitch: 0, reveal: [0, 0, 1, 1], letters: null };
 const ZERO = { exposure: 0, contrast: 0, saturation: 0, temp: 0, tint: 0, highlights: 0, shadows: 0, fade: 0, vignette: 0, sharpen: 0, grain: 0, bright: 0, whites: 0, blacks: 0, brilliance: 0, clarity: 0 };

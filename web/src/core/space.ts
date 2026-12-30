@@ -1,6 +1,7 @@
 // What is kept of a clip's scene, and where a thing that stands in it comes to lie in the picture at a moment. No pictures, no screens.
 // The camera of every looked-at picture is seven numbers: its turn (a quaternion x, y, z, w) and its place. Space is measured from the
 // first camera: x to the right, y down, z ahead. How large a step of space is in metres cannot be known, so sizes are the scene's own.
+import { bendOf } from './steady.ts';
 import { type Clip, type Project, type Space, clamp, clipEnd, live, mainTrack, sourceTime } from './model.ts';
 import { fitted, pose } from './geometry.ts';
 
@@ -88,7 +89,8 @@ export const laid = (p: Project, c: Clip, w: number, h: number, t: number): M3 =
   const q = pose(c, t), k = live(c, clamp(t - c.start, 0, c.dur)), [fw, fh] = fitted(k, w, h, p.width, p.height), sx = fw * q.sx, sy = fh * q.sy, a = (q.rot * Math.PI) / 180, co = Math.cos(a), si = Math.sin(a), W = p.width, H = p.height;
   const box = [(co * sx) / W, (si * sx) / H, 0, (-si * sy) / W, (co * sy) / H, 0, q.cx - (co * sx - si * sy) / 2 / W, q.cy - (si * sx + co * sy) / 2 / H, 1];
   const cw = 1 - k.crop.l - k.crop.r, ch = 1 - k.crop.t - k.crop.b, fx = c.flipH ? -1 : 1, fy = c.flipV ? -1 : 1;
-  return mulM(box, [fx / cw, 0, 0, 0, fy / ch, 0, (c.flipH ? 1 : 0) - (fx * k.crop.l) / cw, (c.flipV ? 1 : 0) - (fy * k.crop.t) / ch, 1]);
+  const v = bendOf(k, w / h, sourceTime(c, t)), straight = v && undoM([v[0], v[2], 0, v[1], v[3], 0, v[4], v[5], 1]), at = (m: M3) => (straight ? mulM(m, straight) : m);
+  return at(mulM(box, [fx / cw, 0, 0, 0, fy / ch, 0, (c.flipH ? 1 : 0) - (fx * k.crop.l) / cw, (c.flipV ? 1 : 0) - (fy * k.crop.t) / ch, 1]));
 };
 const mulQ = ([a, b, c, d]: Quat, [e, f, g, h]: Quat): Quat => [d * e + a * h + b * g - c * f, d * f - a * g + b * h + c * e, d * g + a * f - b * e + c * h, d * h - a * e - b * f - c * g];
 /** The turn of a thing with what was added by hand: around its upright line, around its level line, and in its own plane. */

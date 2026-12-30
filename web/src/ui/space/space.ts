@@ -45,7 +45,7 @@ export const ready = (c: Clip | null) => { const f = sceneFor(c); return !!f && 
 let w: Worker | null = null, bye = 0, n = 0, wait: { id: number; ok: (m: FromSpace) => void; no: (e: Error) => void; at?: (part: number) => void } | null = null;
 const quit = () => { clearTimeout(bye); w?.terminate(); w = null; const q = wait; wait = null; q?.no(new Error('cancelled')); };
 type Ask = ToSpace extends infer A ? (A extends ToSpace ? Omit<A, 'id'> : never) : never;
-const ask = (m: Ask, at?: (part: number) => void) => new Promise<FromSpace>((ok, no) => {
+export const ask = (m: Ask, at?: (part: number) => void) => new Promise<FromSpace>((ok, no) => {
   if (wait) { no(new Error('busy')); return; } clearTimeout(bye);
   if (!w) {
     w = new Worker(new URL('../../ai/space/worker.ts', import.meta.url), { type: 'module' });
@@ -55,9 +55,9 @@ const ask = (m: Ask, at?: (part: number) => void) => new Promise<FromSpace>((ok,
   wait = { id: ++n, ok, no, at }; w.postMessage({ ...m, id: n });
 });
 /** Longer side of the copies that are looked at. */
-const side = () => (player.device?.tier === 'low' ? 640 : 854);
+export const side = () => (player.device?.tier === 'low' ? 640 : 854);
 /** What may be told as it is; anything else is an inside matter. */
-const plain = (e: Error) => (/^(This (clip|device|works)|The picture|")/.test(e.message) ? e.message : 'That did not work. Please try again.');
+export const plain = (e: Error) => (/^(This (clip|device|works)|The picture|")/.test(e.message) ? e.message : 'That did not work. Please try again.');
 
 export const workOut = async (c: Clip) => {
   const a = assetOf(get().project, c); if (!a || s.job) return; if (wait) quit(); /* a place that is still made finer waits for nobody */ player.pause(); const from = performance.now(), home = get().project.id; say({ job: { clip: c.id, at: 0, left: null }, wrong: '' });
