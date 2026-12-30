@@ -24,7 +24,7 @@ export default {
   },
   /** One tap on an effect: it is on the clip, it is heard at once, its strength can be set, and None takes it off. */
   async tapHearSet(t) {
-    const { v } = await scene(t); await pick(t, v.id); await open(t, 'Audio effects'); await keep(t, 'effects');
+    const { v, s } = await scene(t); await t.ev((x) => { const p = epic.get().project; epic.set({ project: { ...p, tracks: p.tracks.map((k) => ({ ...k, clips: k.clips.filter((c) => c.id !== x) })) } }); }, s.id); await pick(t, v.id); await open(t, 'Audio effects'); await keep(t, 'effects'); // the voice alone
     const n = await t.ev(() => document.querySelectorAll('.px-voices button').length); t.check('more than 45 to choose from', n > 45, n);
     await t.ui.press(/^Telephone$/); await sleep(200); let c = await clip(t), on = false; for (let i = 0; i < 20 && !on; i++) { on = await t.ev(() => epic.player.playing); await sleep(100); } t.check('a tap lays it on and plays it', c.voice === 'telephone' && on, { voice: c.voice, on }); await keep(t, 'effects-on');
     for (let i = 0; i < 60 && (await t.ev(() => epic.player.playing)); i++) await sleep(150); t.check('it stops again by itself', !(await t.ev(() => epic.player.playing)));
@@ -50,7 +50,7 @@ export default {
   async soundEffects(t) {
     const { s } = await scene(t); await t.ev(() => { epic.player.seek(1.5); epic.set({ sel: [], sheet: 'audio', panel: 'audio' }); }); await sleep(500); await t.ui.press(/^Sound FX$/); await sleep(300); await keep(t, 'fx');
     const n = await t.ev(() => document.querySelectorAll('.px-snd').length); t.check('more than 75 of them', n > 75, n);
-    await t.ui.press(/^Doorbell: add to favorites$/); await t.ui.press(/^Favorites$/); await sleep(150); t.check('kept ones have a place', (await t.ev(() => document.querySelectorAll('.px-snd').length)) === 1);
+    await t.ui.press(/^Doorbell: add to favorites$/); await sleep(300); await keep(t, 'fx-mark'); await t.ui.press(/^Favorites$/); await sleep(150); t.check('kept ones have a place', (await t.ev(() => document.querySelectorAll('.px-snd').length)) === 1);
     await t.ui.press(/^Play Doorbell$/); let on = false; for (let i = 0; i < 40 && !on; i++) { on = await t.ev(() => !!document.querySelector('.px-run')); await sleep(100); } t.check('a tap plays it', on); await keep(t, 'fx-kept');
     await t.ui.press(/^Add Doorbell to the timeline$/); let c; for (let i = 0; i < 60 && !/Doorbell/.test(await t.ev(() => { const { project: p, sel } = epic.get(), c = p.tracks.flatMap((k) => k.clips).find((c) => c.id === sel.at(-1)); return p.assets.find((a) => a.id === c?.assetId)?.name ?? ''; })); i++) await sleep(150); c = await clip(t); t.check('the plus adds it at the playhead', !!c && Math.abs(c.start - 1.5) < 0.02, c?.start);
     if (t.d.touch) { await pick(t, s.id); await tool(t, 'Replace'); await sleep(500); await keep(t, 'replace'); await t.ui.press(/^Use Doorbell$/).catch(async () => { await t.ui.press(/^Sound FX$/); await t.ui.press(/^Favorites$/).catch(() => {}); await t.ui.press(/^Use Doorbell$/); }); await sleep(600); const r = await t.ev((x) => { const p = epic.get().project, c = p.tracks.flatMap((k) => k.clips).find((c) => c.id === x); return [p.assets.find((a) => a.id === c.assetId)?.name, c.start]; }, s.id); t.check('Replace puts another sound in the same place', /Doorbell/.test(r[0]) && Math.abs(r[1] - 0.5) < 0.01, r); }
@@ -59,7 +59,7 @@ export default {
   /** What is exported is what was heard, with every kind of work on the sound. */
   async exportIsPreview(t) {
     const { p, v, s } = await scene(t); Object.assign(v, { clean: 0.7, enhance: 0.5, voice: 'hall', even: { to: -14, gain: 1.6 } }); Object.assign(s, { voice: 'chorus', volume: 0.4 }); ops.split(p, v.id, 2); await load(t, p); await sleep(300);
-    const x = await mix(t, 0, 4, (l) => Array.from(l.filter((_, i) => i % 7 === 0), (q) => Math.round(q * 32768))), f = await exportTo(t, null, { width: 360, height: 640, fps: 30, format: 'mp4', codec: 'auto', quality: 'low', audioOnly: true }, `soundtools-${t.d.w}.wav`), y = await soundOf(typeof f === 'string' ? f : f.file ?? path.join(OUT, `soundtools-${t.d.w}.wav`));
-    let worst = 0; for (let i = 40; i < x.length - 10; i++) worst = Math.max(worst, Math.abs(x[i] / 32768 - y[i * 7])); t.check('sample for sample', worst < 0.002, worst); // one channel of the file is the middle of both, as say.mp4 and the tone are
+    const x = await mix(t, 0, 4, (l, r) => Array.from(l.map((v, i) => (v + r[i]) / Math.SQRT2).filter((_, i) => i % 7 === 0), (q) => Math.round(q * 32768))), f = await exportTo(t, null, { width: 360, height: 640, fps: 30, format: 'mp4', codec: 'auto', quality: 'low', audioOnly: true }, `soundtools-${t.d.w}.wav`), y = await soundOf(typeof f === 'string' ? f : f.file ?? path.join(OUT, `soundtools-${t.d.w}.wav`));
+    let worst = 0; for (let i = 40; i < x.length - 10; i++) worst = Math.max(worst, Math.abs(x[i] / 32768 - y[i * 7])); if (process.env.DUMP) { const fs = await import('node:fs'); fs.writeFileSync('/tmp/ex.json', JSON.stringify([x.map((v) => v / 32768), Array.from(y).filter((_, i) => i % 7 === 0)])); } t.check('sample for sample', worst < 0.002, worst); // ffmpeg sums both sides at 0.707 each
   },
 };

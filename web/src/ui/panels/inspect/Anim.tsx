@@ -11,18 +11,20 @@ import { Icon } from '../../icons.tsx';
 import { Btn, Chips, Slider } from '../../kit.tsx';
 import { player } from '../../store.ts';
 import { useStars } from '../fx/Grid.tsx';
-import { strip } from '../fx/preview.ts';
+import { pictureOf, strip } from '../fx/preview.ts';
 import { Blur, DPR, calm, change, onTick, once, useSeen } from './shared.tsx';
 
 type Slot = 'in' | 'out' | 'loop';
 const S = 68;
+/** The clip's own picture, once it is there; until then a drawn one. */
+let own: { id: string; img: ImageBitmap } | null = null;
 let shared: HTMLCanvasElement | null = null;
 
 const paint = (cv: HTMLCanvasElement, c: Clip, t: number) => {
   const x = cv.getContext('2d')!, D = cv.width, p = pose(c, t);
   x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, D, D);
   if (p.opacity <= 0.01) return;
-  let w = D * 0.62, h = w * 0.72, pic: HTMLCanvasElement | null = null;
+  const mine = c.kind !== 'text' ? own?.img : null, r0 = mine ? clamp(mine.width / mine.height, 0.56, 1.6) : 0; let w = mine ? D * (r0 < 1 ? 0.78 * r0 : 0.78) : D * 0.62, h = mine ? w / r0 : w * 0.72, pic: HTMLCanvasElement | null = null;
   if (c.kind === 'text') {
     const L = layoutText({ ...c.text!, size: D * 0.27 }, D * 1.1);
     const [rx, ry] = roomOf(c, L); pic = shared ??= document.createElement('canvas'); pic.width = Math.ceil(L.w + (L.pad + rx) * 2); pic.height = Math.ceil(L.h + (L.pad + ry) * 2);
@@ -39,6 +41,7 @@ const paint = (cv: HTMLCanvasElement, c: Clip, t: number) => {
     if (pic) x.drawImage(pic, -w / 2, -h / 2);
     else {
       x.beginPath(); x.roundRect(-w / 2, -h / 2, w, h, D * 0.05); x.clip();
+      if (mine) { const k = Math.max(w / mine.width, h / mine.height); x.drawImage(mine, (-mine.width * k) / 2, (-mine.height * k) / 2, mine.width * k, mine.height * k); x.restore(); continue; }
       x.fillStyle = '#dcdcdc'; x.fillRect(-w / 2, -h / 2, w, h);
       x.fillStyle = '#8c8c8c'; x.beginPath(); x.arc(w * 0.2, -h * 0.16, h * 0.15, 0, 7); x.fill();
       x.fillStyle = '#757575'; x.beginPath(); x.moveTo(-w / 2, h / 2); x.lineTo(-w * 0.14, -h * 0.1); x.lineTo(w * 0.16, h / 2); x.fill();
@@ -110,6 +113,8 @@ const COMBO_KINDS: [string, string[]][] = [['Basic', 'drift driftout c-pulse c-f
 export const Animate = ({ c }: { c: Clip }) => {
   const combo = COMBOS.has(c.animLoop), [tab, setTab] = useState<Tab>(() => (!c.animIn && !c.animOut && c.animLoop ? (combo ? 'combo' : 'loop') : 'in')), [group, setGroup] = useState('all'), [q, setQ] = useState(''), [looking, setLooking] = useState(false), row = useRef<HTMLDivElement>(null);
   const slot: Slot = tab === 'combo' ? 'loop' : tab, { stars, toggle } = useStars(`move-${slot === 'loop' ? 'loop' : 'in'}`);
+  const [shot, setShot] = useState(own?.id === c.id ? c.id : '');
+  useEffect(() => { if (c.kind !== 'video' && c.kind !== 'image') { own = null; return; } if (own?.id === c.id) return; own = null; let on = true; void pictureOf(c)?.then((img) => { if (!on || !img) return; own = { id: c.id, img }; setShot(c.id); }); return () => { on = false; }; }, [c.id, c.kind]);
   const isText = c.kind === 'text', list: Anim[] = (slot === 'loop' ? ANIM_LOOP.filter((a) => COMBOS.has(a.id) === (tab === 'combo')) : ANIM_IN).filter((a) => isText || !a.text);
   if (slot !== 'loop' && c.kind === 'sticker' && strokeOf(c.sticker!)) list.unshift({ id: 'draw', name: 'Draws itself' } as Anim);
   const cur = tab === 'in' ? c.animIn : tab === 'out' ? c.animOut : combo === (tab === 'combo') ? c.animLoop : '';
@@ -142,7 +147,7 @@ export const Animate = ({ c }: { c: Clip }) => {
       {cur && slot !== 'loop' && <Slider label={isText ? 'Duration' : 'Length'} value={slot === 'in' ? c.animInDur : c.animOutDur} min={0.1} max={max} step={0.05} reset={0.5} fmt={(v) => `${v.toFixed(2)} s`} parse={parseFloat} onChange={(v) => change((q) => { if (slot === 'in') q.animInDur = v; else q.animOutDur = v; }, 'animdur')} />}
       {isText && cur && slot === 'loop' && !/^(karaoke|sing|wordpop|drift|driftout|panL|panR|c-\w+)$/.test(cur) && !isWarp(cur) && <Slider label="Speed" value={c.loopSpeed ?? 1} min={0.25} max={3} step={0.05} reset={1} fmt={(v) => `${v.toFixed(2)}x`} parse={parseFloat} onChange={(v) => change((q) => { if (Math.abs(v - 1) < 0.01) delete q.loopSpeed; else q.loopSpeed = v; }, 'loopspeed')} />}
       {isText && cur && inPieces(cur) && <Pieces c={c} slot={slot} id={cur} />}
-      <div className="grid px-anims" key={`${tab}${isText}${group}`}>
+      <div className="grid px-anims" key={`${tab}${isText}${group}${shot}`}>
         {!find && group !== FAV && <AnimTile a={null} slot={slot} kind={c.kind} on={!cur} onClick={() => pick('')} />}
         {shown.map((a) => <AnimTile key={a.id} a={a} name={nameOf(a)} slot={slot} kind={c.kind} on={cur === a.id} kept={stars.includes(a.id)} onClick={() => pick(a.id)} />)}
       </div>

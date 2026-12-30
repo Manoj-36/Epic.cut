@@ -31,7 +31,7 @@ const Shelf = ({ list, find }: { list: SoundInfo[]; find: string }) => {
   return (
     <>
       <label className="px-find"><Icon n="search" s={18} /><input type="search" value={q} placeholder={find} aria-label={find} onChange={(e) => setQ(e.target.value)} /></label>
-      {!words.length && <Chips items={groups.map((x) => ({ id: x, name: x }))} value={g} onChange={setG} />}
+      {!words.length && <div className="px-kinds"><Chips items={groups.map((x) => ({ id: x, name: x }))} value={g} onChange={setG} /></div>}
       <div className="px-list">{show.map((s) => <Row keep key={s.id} id={s.id} name={s.name} sub={`${s.group}, ${secs(s.dur)}${s.bpm ? `, ${s.bpm} BPM` : ''}`} onHear={() => void hear(s)} onAdd={() => void placeSound(s)} />)}</div>
       {!show.length && (g === 'Favorites' && !words.length ? <Empty icon="bookmark">Tap the bookmark beside a sound to keep it here.</Empty> : <Empty icon="search">Nothing matches. Try another word, such as rain, click or drums.</Empty>)}
     </>
