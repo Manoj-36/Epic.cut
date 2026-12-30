@@ -6,7 +6,7 @@ const tool = async (t, n) => { await t.ev(() => epic.set({ sel: [], sheet: null 
 export default {
   /** A sticker or a title that flies in was not to be seen right after it was added, only its handles in one heap. */
   async addedIsSeen(t) {
-    for (const [n, re] of [['Stickers', /^add curved arrow/i], ['Text', /^add headline/i]]) {
+    for (const [n, re] of [['Stickers', /^add curved arrow/i], ['Text', /^add text$/i]]) {
       await ready(t); const before = await t.ev(() => T.pixels(epic.player.now(), 90, 160).then((d) => [...d]));
       await tool(t, n); await t.ui.press(re); await sleep(700);
       const r = await t.ev(async (was) => { const c = epic.get().project.tracks.flatMap((k) => k.clips).find((x) => x.kind !== 'video'), d = await T.pixels(epic.player.now(), 90, 160); return { diff: T.diff(d, was), now: epic.player.now(), start: c.start, end: c.start + c.dur }; }, before);
