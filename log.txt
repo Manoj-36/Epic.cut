@@ -1,0 +1,59 @@
+pass 28-follow/face (low, 14.9s)
+     {"ms for 5 s of video, all in":2823,"sunglasses":{"typical":1,"worst":2.5,"on":[226,103],"keys":58}}
+     device: {"tier":"low","draw":28.4,"decode":56}
+pass 28-follow/several (low, 14.7s)
+     {"the tapped face, then after the cut":{"d":{"typical":0.8,"worst":1.6,"on":[226,103]},"e":{"typical":0.9,"worst":13.6,"on":[225,103]},"keys":27}}
+     device: {"tier":"low","draw":28.8,"decode":63}
+pass 28-follow/point (low, 14.4s)
+     {"ms for the clip":1543,"star on the point":{"typical":0.7,"worst":2.7,"on":[269,267],"keys":17},"two points":{"typical":0.6,"worst":1.4,"on":[255,263],"grows":0.699,"want":0.697}}
+     device: {"tier":"low","draw":28.3,"decode":42}
+pass 28-follow/object (low, 19.6s)
+     {"cuts in it":[2.5],"star on the car":{"typical":2.5,"worst":6,"on":[256,264],"keys":19},"told":["cut-out: its files are here"],"after following again from 2 s":{"typical":1.9,"worst":5.5,"on":[258,264]},"after the cut":{"typical":2,"worst":8.4,"on":[257,259]}}
+     device: {"tier":"low","draw":28.3,"decode":65}
+pass 28-follow/hands (low, 34.2s)
+     {"star on the left hand, and when it is back":{"d":{"typical":0.8,"worst":13.7,"on":[242,213]},"e":{"typical":0.3,"worst":1,"on":[242,212]},"keys":36},"seen and not seen":[[0,1],[4.17,0],[5.13,1]],"star on the first finger":{"typical":0.8,"worst":14.9,"on":[180,112]},"the other hand":{"typical":0.9,"worst":14.3,"on":[270,215]}}
+     device: {"tier":"low","draw":28.4,"decode":68}
+pass 28-follow/textFollows (low, 9.4s)
+     {"text":{"typical":2.2,"worst":7.4,"on":[134,-39],"keys":39}}
+     device: {"tier":"low","draw":28.6,"decode":83}
+pass 29-cutout/object (low, 46.1s)
+     {"ms to the first suggestion, tool included":1340,"ms to the outline":2606,"ms for a frame as well":394,"ms for 1.2 s of video":26698,"file":{"bytes":18765,"pace":"{\"cut3\":728.7}"},"red kept, else kept (% of the car)":[[0.03,100,71],[0.1,100,73],[0.18,100,76],[0.3,100,83],[0.5,96,66],[0.75,100,74],[1.1,100,74]]}
+     device: {"tier":"low","draw":28.3,"decode":60}
+pass 29-cutout/picture (low, 10.3s)
+     {"kept without a tap: middle and share":["0.64","0.62","0.39"]}
+     device: {"tier":"low","draw":28.7,"decode":0}
+pass 29-cutout/closed (low, 49.4s)
+     {"ms to half of it":9197,"ms for the rest":20537,"red kept, else kept (% of the car)":[[0.03,100,73],[0.4,100,71],[0.7,100,70],[1,100,70],[1.45,100,72]]}
+pass 29-cutout/alone (low, 28.9s)
+     device: {"tier":"low","draw":29,"decode":0}
+pass 29-cutout/troubles (low, 20.2s)
+     device: {"tier":"low","draw":28.4,"decode":0}
+pass 31-cut-points/auto (low, 7.9s)
+     device: {"tier":"low","draw":28.5,"decode":81}
+pass 31-cut-points/brush (low, 8.4s)
+     device: {"tier":"low","draw":28.5,"decode":7}
+pass 31-cut-points/points (low, 11.2s)
+     {"picture, share of the height":"0.55"}
+     device: {"tier":"low","draw":28.4,"decode":7}
+pass 31-cut-points/fingers (low, 5.8s)
+     device: {"tier":"low","draw":28.3,"decode":6}
+pass 31-cut-points/through (low, 24.5s)
+     device: {"tier":"low","draw":28.6,"decode":94}
+pass 31-cut-points/reopen (low, 17.3s)
+     device: {"tier":"low","draw":28.7,"decode":21}
+pass 31-cut-points/otherProject (low, 9.9s)
+     device: {"tier":"low","draw":28.7,"decode":7}
+pass 32-cutline/drawn (low, 11.4s)
+     {"time, overlap %, edge error px, arms %":[[0.01,98,0.62,99],[0.41,98.3,0.51,99],[0.68,97.4,0.73,99]],"size when narrower, as it is, wider":[14085,19567,26314],"pixels that differ in the export, %":0.0003264133698916308}
+     device: {"tier":"low","draw":28.9,"decode":0}
+pass 32-cutline/plays (low, 12.4s)
+     {"without":{"fps":30,"worstGap":39,"soundLate":0},"with":{"fps":30,"worstGap":44,"soundLate":0}}
+     device: {"tier":"low","draw":28.5,"decode":0}
+pass 32-cutline/figure (low, 46.8s)
+     {"ms for the first look, for one more point":[3327,130],"cut":{"type":"cut","id":3,"matte":38042,"ms":529.8795180722892,"gone":0,"looked":10,"weak":[],"ran":{"model":"EdgeTAM","size":768,"on":"wasm"},"all":23410,"run":22723},"time, overlap %, edge error px, arms %":[[0.01,98.5,0.48,99],[0.21,98.9,0.34,99],[0.36,96.2,1.12,94],[0.51,97.3,0.79,96],[0.66,96.1,1.12,94],[0.81,95.7,1.23,89],[0.96,97.1,0.78,97],[1.11,98.1,0.52,98],[1.26,96.6,0.9,96],[1.38,97.8,0.58,98]],"mean overlap, edge error":[97.23,0.79]}
+     device: {"tier":"low","draw":28.9,"decode":96}
+pass 32-cutline/corrects (low, 24.6s)
+     {"time, head, body: before, after":[[[0.05,255,255],[0.3,255,255],[0.4,255,255],[0.6,255,255]],[[0.05,0,255],[0.3,0,255],[0.4,0,255],[0.6,0,255]]],"ms":[9835,537,8051,[],[]]}
+     device: {"tier":"low","draw":28.8,"decode":0}
+
+22 passed, 0 failed, 0 skipped on low
