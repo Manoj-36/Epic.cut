@@ -32,7 +32,7 @@ html, body, #root { height: 100%; margin: 0; background: var(--bg); color: var(-
 body { -webkit-user-select: none; user-select: none; -webkit-text-size-adjust: 100%; }
 h1, h2, h3, p { margin: 0; } h2 { font-size: var(--f4); font-weight: 620; } h3 { font-size: var(--f3); font-weight: 600; }
 button, input, textarea, select { font: inherit; color: inherit; }
-button { background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+button { background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; -webkit-touch-callout: none; } button img { -webkit-touch-callout: none; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .i { flex: none; display: block; } .grow { flex: 1; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
