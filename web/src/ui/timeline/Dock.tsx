@@ -13,6 +13,8 @@ import { startDetail } from '../stage/framing.ts';
 import { ModeBar } from '../stage/ModeBar.tsx';
 import { addMedia, canKey, hasPicture, openTab, replaceClip, replaceSound, seekInto, selectNear, soundOf, toggleKey, toggleMarker } from './actions.ts';
 import { chosenOf, deleteChosen, useKeySel } from '../keysel.ts';
+import { showPart } from '../panels/inspect/Keys.tsx';
+import { startAuto } from '../panels/fx/AutoTools.tsx';
 import { openTexts } from '../panels/Texts.tsx';
 import { addText } from '../panels/Text.tsx';
 import { openWords } from '../panels/inspect/Words.tsx';
@@ -59,6 +61,8 @@ const textTools = (c: Clip, tab: (id: string) => () => void): Item[] => {
 const kinds = (own: boolean): Item[] => ([['video', 'effects', 'Video effects', false], ['body', 'body', 'Body effects', true]] as const).map(([id, icon, name, fxBody]) => [id, icon, name, () => { set({ fxBody, ...(own ? { sheet: 'i:effect', inspect: 'effect' } : { sheet: 'effects', panel: 'effects' }) }); }]);
 
 /** Everything a clip can be given, in the order of the row. */
+/** Two keys or more: there is a way between them to shape. */
+const KEYED = (c: Clip) => Object.values(c.kf).some((l) => (l?.length ?? 0) > 1);
 export const clipTools = (clip: Clip, many = 1, adding = false, picked = 0, looks = get().looks): Item[] => {
   const main = findClip(get().project, clip.id)?.track.kind === 'main';
   const links = followers(get().project, clip.id), c = clip, pic = hasPicture(c), video = c.kind === 'video', moves = video && !c.still, snd = soundOf(c), tab = (id: string) => () => { if (c.kind !== 'audio' && !['audio', 'voice', 'clean', 'enhance', 'loud', 'fade', 'beats'].includes(id)) seekInto(primary() ?? c); /* what is changed has to be in the picture */ openTab(id); };
@@ -84,14 +88,15 @@ export const clipTools = (clip: Clip, many = 1, adding = false, picked = 0, look
     pic && ['effect', 'effects', 'Effects', () => { seekInto(primary() ?? c); set({ fxBody: false, sheet: 'i:effect', inspect: 'effect' }); }], pic && ['body', 'body', 'Body effects', () => { seekInto(primary() ?? c); set({ fxBody: true, sheet: 'i:effect', inspect: 'effect' }); }], pic && ['filter', 'filters', 'Filters', tab('filter')], pic && ['adjust', 'adjust', 'Adjust', tab('adjust')],
     moves && ['retouch', 'retouch', 'Retouch', tab('retouch')], pic && ['quality', 'quality', 'Video quality', tab('quality')], pic && ['cutout', 'cutout', 'Remove BG', tab('cutout')], pic && ['relight', 'relight', 'Relight', tab('relight')], moves && ['steady', 'steady', 'Stabilize', tab('steady')], ['dup', 'duplicate', 'Duplicate', act.duplicate],
     c.kind !== 'audio' && ['track', 'follow', 'Tracking', tab('track')], pic && ['crop', 'crop', 'Crop', with_('crop')], pic && ['detail', 'zoomIn', 'Close-up', () => startDetail(primary() ?? c)], pic && ['mask', 'mask', 'Mask', with_('mask', 'mask')], pic && ['chroma', 'chroma', 'Chroma key', tab('chroma')],
-    c.kind !== 'audio' && c.kind !== 'fx' && ['basic', c.kind === 'text' ? 'canvas' : 'opacity', c.kind === 'text' ? 'Basic' : 'Opacity', tab('basic')],
+    c.kind !== 'audio' && c.kind !== 'fx' && ['basic', c.kind === 'text' ? 'canvas' : 'opacity', c.kind === 'text' ? 'Basic' : 'Opacity', tab('basic')], (pic || c.kind === 'sticker') && ['move', 'move', 'Transform', tab('basic')], pic && ['reframe', 'ratio', 'Auto reframe', () => { startAuto('frame'); set({ sheet: 'templates', panel: 'templates' }); }],
+    c.kind !== 'audio' && c.kind !== 'fx' && ['blur', 'motion', 'Motion blur', () => { showPart('blur'); tab('kf')(); }], canKey(c) && KEYED(c) && ['graphs', 'curve', 'Graphs', () => { showPart('shape'); tab('kf')(); }],
     pic && ['replace', 'replace', 'Replace', () => replaceClip(c)],
     moves && ['reverse', 'reverse', c.reverse ? 'Forwards' : 'Reverse', act.reverse], video && ['freeze', 'freeze', 'Freeze', act.freeze],
     moves && ['scenes', 'wand', 'Split scenes', () => void splitScenes()],
     video && snd && !c.muted && ['detach', 'detach', 'Extract audio', act.detach], video && soundsOff(get().project, c.id).length > 0 && ['recover', 'detach', 'Recover audio', act.recover], get().project.linked && links.length > 0 && ['link', 'link', links.every((q) => q.free) ? 'Link' : 'Unlink', act.link], ...(video && snd ? sounds(tab) : []), video && snd && ['fade', 'fade', 'Fade', tab('fade')], video && snd && ['beats', 'beats', 'Beats', tab('beats')],
     video && snd && ['mute', c.muted ? 'mute' : 'volume', c.muted ? 'Unmute' : 'Mute', () => editClip(c.id, (q) => { q.muted = !q.muted; })],
     pic && ['over', 'overlay', main ? 'Overlay' : 'Main track', act.toOverlay],
-    canKey(c) && ['key', 'keyAdd', 'Keyframe', toggleKey], canKey(c) && ['kf', 'key', 'Keyframes', tab('kf')],
+    canKey(c) && ['key', 'keyAdd', 'Keyframe', toggleKey], canKey(c) && ['kf', 'key', 'Keyframes', () => { showPart('keys'); tab('kf')(); }],
     ['look', 'brush', 'Copy look', copyLook], looks > 0 && ['paste', 'lookOn', 'Paste look', askLook],
     ['many', 'group', 'Select more', () => { set({ adding: true }); toast('Tap more clips to choose them too.'); }], ['off', c.off ? 'eye' : 'eyeOff', c.off ? 'Switch on' : 'Switch off', act.toggleOff],
     ['type', 'typed', 'Type to edit', () => set({ sheet: 'type' })],
@@ -102,7 +107,7 @@ export const rootTools = (): Item[] => (get().project.collage ? [['collage', 'co
 
 export const Dock = () => {
   // Only what the buttons depend on, as one string: dragging a clip edits it every frame and must not redraw this.
-  useStore((s) => { const c = findClip(s.project, s.sel.at(-1))?.clip; return !c ? (s.project.collage ? 'layout' : '') : `${c.id}${c.kind}${c.assetId}${+c.still}${+c.reverse}${+c.muted}${c.effect}${+!!c.off}${c.group ?? ''}${s.project.linked && c.kind !== 'audio' ? followers(s.project, c.id).map((x) => +!!x.free).join('') : ''}${c.muted ? soundsOff(s.project, c.id).length : ''}`; });
+  useStore((s) => { const c = findClip(s.project, s.sel.at(-1))?.clip; return !c ? (s.project.collage ? 'layout' : '') : `${c.id}${c.kind}${c.assetId}${+c.still}${+c.reverse}${+c.muted}${c.effect}${+!!c.off}${c.group ?? ''}${s.project.linked && c.kind !== 'audio' ? followers(s.project, c.id).map((x) => +!!x.free).join('') : ''}${KEYED(c)}${c.muted ? soundsOff(s.project, c.id).length : ''}`; });
   const clip = primary(), on = useStore((s) => s.sheet), mode = useStore((s) => s.mode), many = useStore((s) => s.sel.length), looks = useStore((s) => s.looks), adding = useStore((s) => s.adding), row = useRef<HTMLDivElement>(null);
   useKeySel(); const picked = chosenOf(clip).length;
   const main = useStore((s) => findClip(s.project, s.sel.at(-1))?.track.kind === 'main');
