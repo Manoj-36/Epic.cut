@@ -1,19 +1,99 @@
 {
- "round": 23,
+ "round": 24,
  "parts": [
   {
-   "name": "chrome-space",
+   "name": "chrome-start",
    "browser": "chrome",
    "serve": "dev",
-   "filter": "^(33-|39-)",
+   "filter": "^(0|1)",
    "angle": "",
    "args": ""
   },
   {
-   "name": "edge-space",
+   "name": "chrome-new",
+   "browser": "chrome",
+   "serve": "dev",
+   "filter": "^2",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "chrome-looks",
+   "browser": "chrome",
+   "serve": "dev",
+   "filter": "^30-",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "chrome-cuts",
+   "browser": "chrome",
+   "serve": "dev",
+   "filter": "^(31|32|33-cuts|34|35|37|38)",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "chrome-space",
+   "browser": "chrome",
+   "serve": "dev",
+   "filter": "^(33-space|36|39)",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "chrome-words",
+   "browser": "chrome",
+   "serve": "dev",
+   "filter": "^4",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "chrome-sound",
+   "browser": "chrome",
+   "serve": "dev",
+   "filter": "^(5|6|7|80|81)",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "chrome-whole",
+   "browser": "chrome",
+   "serve": "dev",
+   "filter": "^(90-robust|94|95|96|97-walk|98-(edit|every|places|words)|99)",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "edge-start",
    "browser": "edge",
    "serve": "dev",
-   "filter": "^(33-|39-)",
+   "filter": "^(0|1)",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "edge-new",
+   "browser": "edge",
+   "serve": "dev",
+   "filter": "^2",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "edge-words",
+   "browser": "edge",
+   "serve": "dev",
+   "filter": "^4",
+   "angle": "",
+   "args": ""
+  },
+  {
+   "name": "edge-whole",
+   "browser": "edge",
+   "serve": "dev",
+   "filter": "^(90-robust|94|95|96|97-walk|98-(edit|every|places|words)|99)",
    "angle": "",
    "args": ""
   }
