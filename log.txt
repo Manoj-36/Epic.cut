@@ -1,0 +1,74 @@
+pass 00-smoke/starts (high, 3.1s)
+     {"bootMs":2131,"worker":{"decoders":1,"maxDecoders":1,"frames":6,"maxFrames":6,"decodeErrors":0,"heldMB":0,"glErrors":[],"lost":false}}
+pass 01-device/profile (high, 1.8s)
+     {"pageBurnMs":49,"workerBurnMs":49,"touch":{"touch":0,"w":1366,"h":860}}
+pass 05-keep/reload (high, 4.7s)
+     device: {"tier":"low","draw":28.4,"decode":0}
+pass 05-keep/quickChange (high, 7.0s)
+     device: {"tier":"low","draw":27.8,"decode":0}
+pass 05-keep/nothingIsSwept (high, 11.6s)
+     device: {"tier":"low","draw":28.1,"decode":0}
+pass 05-keep/chooseAgain (high, 15.1s)
+     device: {"tier":"low","draw":29.4,"decode":0}
+pass 05-keep/oneOfTwo (high, 10.0s)
+     device: {"tier":"low","draw":28.9,"decode":0}
+skip 05-keep/secondCopy (high, 1.5s) phones by Apple only
+pass 05-keep/listsComeBack (high, 8.1s)
+     device: {"tier":"low","draw":27.9,"decode":0}
+pass 05-keep/pictures (high, 18.2s)
+     device: {"tier":"low","draw":28.2,"decode":0}
+pass 05-keep/fromBefore (high, 21.1s)
+     device: {"tier":"low","draw":28,"decode":0}
+pass 06-phones/jump (high, 3.2s)
+     {"ms":370}
+     device: {"tier":"low","draw":28.4,"decode":7}
+pass 06-phones/blobsRefused (high, 5.2s)
+     device: {"tier":"low","draw":28.2,"decode":0}
+pass 06-phones/nothingKept (high, 9.7s)
+     device: {"tier":"low","draw":28.3,"decode":0}
+pass 06-phones/stopsKeeping (high, 12.5s)
+     device: {"tier":"low","draw":28,"decode":0}
+pass 06-phones/oldKeeping (high, 5.3s)
+     device: {"tier":"low","draw":28.1,"decode":92}
+pass 06-phones/leftWhileOpening (high, 8.3s)
+pass 07-projects/firstStart (high, 2.2s)
+     device: {"tier":"low","draw":28.6,"decode":0}
+pass 07-projects/openAndOrder (high, 6.0s)
+     device: {"tier":"low","draw":28.4,"decode":0}
+pass 07-projects/lostClips (high, 7.0s)
+pass 07-projects/everyWay (high, 64.0s)
+     device: {"tier":"low","draw":28.4,"decode":0}
+pass 07-projects/deleteAndUndo (high, 18.8s)
+     device: {"tier":"low","draw":28.1,"decode":0}
+pass 07-projects/holdAndRename (high, 5.7s)
+     device: {"tier":"low","draw":27.9,"decode":0}
+pass 07-projects/after30Days (high, 10.0s)
+     device: {"tier":"low","draw":28.1,"decode":0}
+pass 07-projects/notMissing (high, 10.7s)
+     device: {"tier":"low","draw":28.1,"decode":0}
+skip 08-updated/withItsOwnCopy (high, 1.6s) needs the built page
+skip 08-updated/withoutACopy (high, 1.6s) needs the built page
+skip 08-updated/exporting (high, 1.5s) needs the built page
+pass 09-canvas/intoAFrame (high, 1.6s)
+     {"ways":{"webgl canvas":"255,0,0,255","webgl canvas, flushed":"255,0,0,255","flat canvas":"255,0,0,255","webgl canvas, handed over as a picture":"255,0,0,255","webgl canvas drawn on a flat one":"255,0,0,255","read back":"255,0,0,255","webgl canvas, made a picture":"255,0,0,255","can":{"avc1.640028":true,"avc1.42001f":true,"hvc1.1.6.L93.B0":false,"vp09.00.31.08":true},"chip":"ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11)"}}
+pass 09-canvas/smallCopies (high, 2.2s)
+     {"spread of the small copy":{"a canvas, low":36.7,"a canvas, medium":8.3,"a canvas, high":8.3,"a canvas, low, read often":36.7,"a canvas, medium, read often":8.3,"a canvas, high, read often":8.3,"a picture, low":36.7,"a picture, medium":8.3,"a picture, high":8.3,"a picture, low, read often":36.7,"a picture, medium, read often":8.3,"a picture, high, read often":8.3,"a drawn video picture, low":13.4,"a drawn video picture, medium":13.4,"a drawn video picture, high":13.4,"a drawn video picture, low, read often":13.4,"a drawn video picture, medium, read often":13.4,"a drawn video picture, high, read often":13.4,"a video picture, low":13.4,"a video picture, medium":13.4,"a video picture, high":13.4,"a video picture, low, read often":13.4,"a video picture, medium, read often":13.4,"a video picture, high, read often":13.4},"takes ordinary memory for that":false}
+     device: {"tier":"low","draw":28.1,"decode":0}
+pass 10-import/everyKind (high, 5.5s)
+     {"importMs":{"hd.mp4":56,"code.mp4":168,"rot.mp4":27,"mute.mp4":36,"clip.mov":36,"clip.mkv":30,"vp9.webm":27,"fps1.mp4":37,"fps120.mp4":40,"vfr.mp4":36,"odd.mp4":31,"tiny.mp4":26,"one.mp4":27,"offset.mp4":30,"surround.mp4":37,"longgop.mp4":40,"pic.jpg":32,"alpha.png":75,"pic.webp":40,"anim.gif":59,"big.jpg":133,"tone.mp3":69,"tone.m4a":33,"beat.wav":41}}
+     device: {"tier":"low","draw":28.4,"decode":114}
+pass 10-import/hevcOrClearWords (high, 1.6s)
+pass 10-import/brokenFiles (high, 1.5s)
+     {"cut.mp4":9,"noise.mp4":12,"empty.mp4":4,"renamed.mp4":7,"bad.jpg":6}
+pass 10-import/noType (high, 1.6s)
+pass 10-import/damagedMiddle (high, 1.9s)
+     {"at,ms,spread":[[1,23,50],[4.9,75,50],[5.2,105,50],[6.5,30,50],[9,74,51]]}
+     device: {"tier":"low","draw":28,"decode":0}
+pass 10-import/manyPhotos (high, 3.9s)
+     {"photos":12,"heldMB":150}
+     device: {"tier":"low","draw":28.2,"decode":0}
+pass 12-sharp/wires (high, 3.5s)
+     {"unevenness":{"paused":0.012,"playing":0.012}}
+     device: {"tier":"low","draw":28.2,"decode":0}
+
+33 passed, 0 failed, 4 skipped on high
