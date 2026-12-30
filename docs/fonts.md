@@ -2,7 +2,7 @@
 
 An app hands its fonts to everybody who opens it, and this repository will be public. "Free to download" or "free for commercial use" is not enough for that. A font is added only when its own licence, read in the maker's files, allows passing it on: SIL Open Font License 1.1, Apache 2.0, MIT or CC0.
 
-`src/engine/fonts.ts` holds the fonts that come with the first load, `src/engine/standins.ts` those for other scripts, and `src/engine/morefonts.ts` the ones below. Their files and licence texts are in `src/fonts/NAME/`. None is fetched before someone picks it or its name in the list comes into sight; the service worker then keeps it. All are woff2 with Latin letters (and Kannada where it says so), 45 files, 1.7 MB together.
+`src/engine/fonts.ts` holds the fonts that come with the first load, `src/engine/standins.ts` those for other scripts, and `src/engine/morefonts.ts` the ones below. Their files and licence texts are in `src/fonts/NAME/`. None is fetched before someone picks it or its name in the list comes into sight; the service worker then keeps it. All are woff2 with Latin letters (and Kannada where it says so), 67 files, 2.4 MB together.
 
 To add one: a folder in `src/fonts` with `more-NAME-latin.woff2` and `LICENSE.txt`, a line in `morefonts.ts`, a line in `FONTS` (`core/catalog.ts`), then `node tools/licences.mjs`. `tests/e2e/scenarios/43-fonts.mjs` picks it up.
 
@@ -39,6 +39,35 @@ Files from the npm packages `@fontsource/NAME` and `@fontsource-variable/NAME` 5
 | Sacramento | Astigmatic | thin script, for Hendycroft and Pinkypie Signature |
 | Rock Salt | Sideshow (Font Diner) | felt pen, Apache 2.0 |
 | Rubik Glitch | The Rubik Filtered Project Authors (https://github.com/NaN-xyz/Rubik-Filtered) | broken letters |
+
+## Added on 28 December 2026
+
+The same packages and rules, Latin letters only, 22 files.
+
+| Font | Maker | Kind |
+|---|---|---|
+| Inter | The Inter Project Authors (https://github.com/rsms/inter) | clean |
+| Space Grotesk | The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk) | clean, technical |
+| Kosugi Maru | MOTOYA | round and clean, Apache 2.0 |
+| Hammersmith One | Sorkin Type Co (www.sorkintype.com) | clean, sturdy |
+| Staatliches | The Staatliches Authors (https://github.com/googlefonts/staatliches) | poster capitals |
+| Secular One | The Secular One Project Authors (https://github.com/googlefonts/secular) | bold |
+| Londrina Solid (weight 900) | The Londrina Solid Authors (https://github.com/marcelommp/Londrina-Typeface) | street signs |
+| Black Ops One | The Black-Ops Project Authors (https://github.com/googlefonts/googlefonts-project-template) | stencil |
+| Germania One | John Vargas Beltrán (www.johnvargasbeltran.com) | bold, angular |
+| Lobster | The Lobster Project Authors (https://github.com/impallari/The-Lobster-Font) | brush script |
+| Caveat Brush | Google Inc. | brush handwriting |
+| Satisfy | Sideshow (Font Diner) | brush script, Apache 2.0 |
+| Shadows Into Light Two | Kimberly Geswein (kimberlygeswein.com) | thin handwriting |
+| Abril Fatface | TypeTogether (www.type-together.com) | fat serif |
+| Atomic Age | Sorkin Type Co (www.sorkintype.com) | fifties |
+| Rubik Scribble | The Rubik Filtered Project Authors (https://github.com/NaN-xyz/Rubik-Filtered) | scribbled |
+| Emilys Candy | Font Diner (www.fontdiner.com) | curly |
+| Creepster | Font Diner, Inc (diner@fontdiner.com) | horror |
+| Frijole | Sideshow (a DBA of Font Diner, Inc) (www.fontdiner.com) | stamped |
+| Mystery Quest | Font Diner (www.fontdiner.com) | crooked |
+| Bungee Hairline | The Bungee Project Authors (https://github.com/djrrb/Bungee) | hair-thin capitals |
+| Zen Tokyo Zoo | The TokyoZoo Project Authors (https://github.com/googlefonts/zen-tokyo-zoo) | striped |
 
 ### Kannada
 

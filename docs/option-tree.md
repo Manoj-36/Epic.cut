@@ -23,18 +23,18 @@ Not covered: the filters, effects and transitions themselves. CapCraft has about
 | Video clip on the main track | 84 | 36 | 15 | 33 |
 | Photo | 5 | 3 | 1 | 1 |
 | Overlay | 9 | 6 | 1 | 2 |
-| Text | 40 | 16 | 2 | 22 |
+| Text | 40 | 37 | 0 | 3 |
 | Sticker | 8 | 3 | 2 | 3 |
 | Shape and drawing | 10 | 2 | 0 | 8 |
 | Sound | 11 | 2 | 4 | 5 |
 | Effect layer | 6 | 5 | 0 | 1 |
 | Filter or adjust layer | 6 | 5 | 0 | 1 |
 | Transition | 6 | 5 | 1 | 0 |
-| Captions | 15 | 8 | 2 | 5 |
+| Captions | 15 | 10 | 1 | 4 |
 | Export | 10 | 9 | 0 | 1 |
 | Cover | 3 | 0 | 0 | 3 |
 | Tool search | 4 | 0 | 0 | 4 |
-| **Together** | **290** | **136** | **38** | **116** |
+| **Together** | **290** | **159** | **35** | **96** |
 
 | List | Entries there | Ours has the same or near | Missing |
 |---|---|---|---|
@@ -43,11 +43,11 @@ Not covered: the filters, effects and transitions themselves. CapCraft has about
 | Clip animations: Combo | 16 | 15 | 1 |
 | Text animations | 2 | 2 | 0 |
 | Caption animations | 3 | 3 | 0 |
-| Text templates | 48 | 25 | 23 |
-| Word art, the Effects tab | 26 | 6 | 20 |
-| Text styles, the row on top of Styles | 22 | 11 | 11 |
-| Text bubbles | 16 | 0 | 16 |
-| Fonts by kind | 30 | 10 | 20 |
+| Text templates | 48 | 48 | 0 |
+| Word art, the Effects tab | 26 | 26 | 0 |
+| Text styles, the row on top of Styles | 22 | 22 | 0 |
+| Text bubbles | 16 | 16 | 0 |
+| Fonts by kind | 30 | 30 | 0 |
 | Stickers by kind | 195 | 149 | 46 |
 | Sound effects by kind | 56 | 35 | 21 |
 | Voice effects, Audio effects | 46 | 5 | 41 |
@@ -290,50 +290,50 @@ Have 6, badly placed 1, missing 2.
 
 Bar there: Add text, line, Split, Style, Animations, Delete, Duplicate, line, Text to speech, Lasting text, Effects, Tracking, Auto split, Layers, Basic, Multi-select. The sheet: field on top with expand and tick, then Templates, Fonts, Styles, Effects, Animations, Bubbles.
 
-Have 16, badly placed 2, missing 22.
+Have 37, badly placed 0, missing 3.
 
 | Where (tap path) | Option, order | What it sets | Epic Cut | Where it is now, or what to build |
 |---|---|---|---|---|
-| Bar | 1 Add text | A new one without going back | missing | Build: first button, set apart |
+| Bar | 1 Add text | A new one without going back | have | Same, first in the bar |
 | Bar | 2 Split, 5 Delete, 6 Duplicate |  | have | Same |
-| Bar | 3 Style | Opens the sheet on Styles | have | Edit text |
-| Bar | 4 Animations | In, Out, Loop | have | Animation |
+| Bar | 3 Style | Opens the sheet on Styles | have | Style |
+| Bar | 4 Animations | In, Out, Loop | have | Animations |
 | Bar | 7 Text to speech | Reads this text aloud: voice model, voice | missing | Build with Text to audio |
-| Bar | 8 Lasting text | Stretches the text over the whole video | missing | Build, one line of work |
-| Bar | 9 Effects | Opens the sheet on Effects (word art) | missing | Needs that tab |
-| Bar | 10 Tracking |  | have | Follow |
-| Bar | 11 Auto split | One text for each line or sentence, sharing the time | missing | Build. Text > Many lines at once does it for new texts |
-| Bar | 12 Layers |  | have | Layer |
-| Bar | 13 Basic | Position, Zoom, Rotate | badly placed | Under Opacity; call it Basic |
+| Bar | 8 Lasting text | Stretches the text over the whole video | have | Same |
+| Bar | 9 Effects | Opens the sheet on Effects (word art) | have | 37 looks of our own |
+| Bar | 10 Tracking |  | have | Tracking |
+| Bar | 11 Auto split | One text for each line or sentence, sharing the time | have | Same: by lines, else by sentences |
+| Bar | 12 Layers |  | have | Layers |
+| Bar | 13 Basic | Position, Zoom, Rotate | have | Same |
 | Bar | 14 Multi-select | Then Add text, Delete, Deselect all | have | Select more, with more tools |
-| Sheet, top | Field, expand sign, tick | Expand opens a full page with Undo, Redo, Done | missing | Field is there. Build the full page |
-| Sheet | Tabs | A new text opens on Templates, a chosen one on Styles | missing | Ours: Styles, Font, Colour, Layout. Re-order to the six tabs |
-| Templates | Search, bookmark, Trending, Bold, Script, Labels, Fun, Classic | Font, weight, slant, colour, outline, plate, shadow; empty text gets the sample word | missing | 39 styles in one wall, no kinds, search or favourites |
-| Fonts | Search, bookmark, All, Clean, Bold, Script, Serif, Fun | Names in their own letters, 4 in a row | missing | 60 fonts in one wall. Add kinds (and Kannada first), search, favourites |
-| Fonts | Import (first tile) | A font file joins the project | have | Font > Add a font file, at the bottom. Make it the first tile |
-| Styles, top row | None, then 22 ready looks | Colour with outline, plate or shadow | missing | Build a small row "Aa" on top of the colour page; see the list |
-| Styles > Text | Eyedropper, 53 colours, own mix |  | missing | Any colour is there. Add the row of colours and the eyedropper everywhere a colour is set |
-| Styles > Text | Size 20 to 200 (60) |  | have | Font > Size 16 to 400 (88) |
-| Styles > Text | Opacity 0 to 100 (100) |  | badly placed | Only under Opacity; add it here |
-| Styles > Stroke | None, colour, Thickness 0 to 100 (33 when switched on) |  | have | Colour > Outline, Outline colour |
-| Styles > Glow | Off or on, colour, Intensity 0 to 100 (60), Range 0 to 100 (50) | Light round the letters | missing | Build. Our strong shadow in a colour comes near |
-| Styles > Background | None, colour, Opacity 0 to 100 (100) |  | missing | Box and Box colour are there. Build the opacity |
+| Sheet, top | Field, expand sign, tick | Expand opens a full page with Undo, Redo, Done | missing | Field and tick are there; the full page is not |
+| Sheet | Tabs | A new text opens on Templates, a chosen one on Styles | have | Same six tabs, same order |
+| Templates | Search, bookmark, Trending, Bold, Script, Labels, Fun, Classic | Font, weight, slant, colour, outline, plate, shadow; empty text gets the sample word | have | Same kinds, search and favourites; 39 looks from before and 37 of ours, animated, some with a second small line |
+| Fonts | Search, bookmark, All, Clean, Bold, Script, Serif, Fun | Names in their own letters, 4 in a row | have | Same kinds, 82 fonts; Indian ones first when the words need them |
+| Fonts | Import (first tile) | A font file joins the project | have | First line of Fonts |
+| Styles, top row | None, then 22 ready looks | Colour with outline, plate or shadow | have | Same row, 22 of our own mixes |
+| Styles > Text | Eyedropper, 53 colours, own mix |  | have | None, own colour, eyedropper where the browser has one, 30 colours |
+| Styles > Text | Size 20 to 200 (60) |  | have | Styles > Text > Size 16 to 400 |
+| Styles > Text | Opacity 0 to 100 (100) |  | have | Same |
+| Styles > Stroke | None, colour, Thickness 0 to 100 (33 when switched on) |  | have | Same, and a second stroke |
+| Styles > Glow | Off or on, colour, Intensity 0 to 100 (60), Range 0 to 100 (50) | Light round the letters | have | Same |
+| Styles > Background | None, colour, Opacity 0 to 100 (100) |  | have | Same |
 | Styles > Background | Round 0 to 100 (27) |  | have | Round corners |
-| Styles > Background | Width 0 to 100 (31), Height 0 to 100 (30) | Air round the words | missing | Build |
-| Styles > Shadow | None, colour, Opacity (80) |  | have | Shadow, Shadow colour |
-| Styles > Shadow | Blur (20), Distance (20), each 0 to 100; Angle -180 to 180 (45) |  | missing | Build |
-| Styles > Curve | Off or on, Intensity -100 to 100 (50) | Words on an arc | missing | Build |
-| Styles > Spacing | Left, middle, right |  | have | In Font |
-| Styles > Spacing | Same three, top to bottom | Letters under each other | missing | Build |
-| Styles > Spacing | Character -10 to 50 (0), Line 0.6 to 3.0 (1.2) |  | have | Layout > Letter spacing, Line height |
-| Styles > Bold italic | B, I | Bold starts on | have | Font > Weight, Italic. Add a B button |
-| Styles > Bold italic | U | Underline | missing | Build |
-| Styles > Case | TT | All capitals | have | Capitals |
-| Styles > Case | tt, Tt | Small letters, first letters large | missing | Build |
+| Styles > Background | Width 0 to 100 (31), Height 0 to 100 (30) | Air round the words | have | Same |
+| Styles > Shadow | None, colour, Opacity (80) |  | have | Same |
+| Styles > Shadow | Blur (20), Distance (20), each 0 to 100; Angle -180 to 180 (45) |  | have | Same, and a solid 3D side |
+| Styles > Curve | Off or on, Intensity -100 to 100 (50) | Words on an arc | have | Same; Kannada syllables stay whole, Hindi and Arabic bend along their line |
+| Styles > Spacing | Left, middle, right |  | have | Same |
+| Styles > Spacing | Same three, top to bottom | Letters under each other | have | One way: letters under each other |
+| Styles > Spacing | Character -10 to 50 (0), Line 0.6 to 3.0 (1.2) |  | have | Same |
+| Styles > Bold italic | B, I | Bold starts on | have | Same, with Weight |
+| Styles > Bold italic | U | Underline | have | Same |
+| Styles > Case | TT | All capitals | have | AA |
+| Styles > Case | tt, Tt | Small letters, first letters large | have | aa, Aa |
 | Effects (word art) | Search, bookmark, Trending, Glow, Outline, Gradient, Comic; None | Fill or gradient, outline, second outer line, glow, shadow at once | missing | Build the tab; needs glow and a second outline first |
-| Animations | Search, bookmark, In, Out, Loop | In and Out 0.5 s; Loop has Speed 0.2 to 3 s a round (1) | have | Animation: more moves, and Fine-tune by letter, word, line |
-| Animations > Loop | Speed | Length of one round | missing | Ours has no speed for loops. Build |
-| Bubbles | None, 16 plates of 7 shapes | Plate, its line and the word colour together | missing | Build: shapes that grow with the words |
+| Animations | Search, bookmark, In, Out, Loop | In and Out 0.5 s; Loop has Speed 0.2 to 3 s a round (1) | have | Same, and Fine-tune by letter, word, line |
+| Animations > Loop | Speed | Length of one round | have | 0.25x to 3x |
+| Bubbles | None, 16 plates of 7 shapes | Plate, its line and the word colour together | have | 11 shapes, 21 looks |
 
 ## Sticker
 
@@ -440,7 +440,7 @@ Have 5, badly placed 1, missing 0.
 
 Group: Enter captions, Auto Captions, Caption templates, Auto lyrics, Import captions, Export captions.
 
-Have 8, badly placed 2, missing 5.
+Have 10, badly placed 1, missing 4.
 
 | Where (tap path) | Option, order | What it sets | Epic Cut | Where it is now, or what to build |
 |---|---|---|---|---|
@@ -456,8 +456,8 @@ Have 8, badly placed 2, missing 5.
 | Import captions | File: .srt, .vtt |  | have | Make > Subtitle file > Open a file |
 | Export captions | .srt |  | have | Lines > Save as SRT, VTT, TXT |
 | Caption bar | 1 Split, 2 Style, 4 Duplicate, 5 Delete, 7 Basic, 8 Layers |  | have | Text bar |
-| Caption bar > Style | Text sheet with "Apply to all captions" (on) | Also for templates, fonts, bubbles | missing | A change goes to one caption only; Captions > Style changes all looks and size. Build the tick (on) in the text sheet |
-| Caption bar > Edit captions | 3 All lines with time and play; Select, Delete (n) | One undo step | badly placed | Captions > Lines (does more). Add the button to the caption's bar |
+| Caption bar > Style | Text sheet with "Apply to all captions" (on) | Also for templates, fonts, bubbles | have | Same |
+| Caption bar > Edit captions | 3 All lines with time and play; Select, Delete (n) | One undo step | have | Same button; opens Captions |
 | Caption bar | 6 Text to speech |  | missing | With Text to audio |
 
 ## Export
@@ -611,6 +611,8 @@ There is no Animations button on a caption; its text sheet has the tab, for that
 
 ### Text templates (47 and Default)
 
+Built on 28 December 2026 in `core/textlooks.ts` (`TEXT_TEMPLATES`), as our own looks for the same uses, not one for one. The table shows how it was before.
+
 Shown four in a row; the sample word goes in when the text is empty. "Kinds" in brackets. Ours: `TEXT_PRESETS`. The same id twice means we have one of that build, not each colour and font. Missing: 23 of 48.
 
 | Name | In plain words | Ours |
@@ -666,6 +668,8 @@ Shown four in a row; the sample word goes in when the text is empty. "Kinds" in 
 
 ### Word art, the Effects tab (26)
 
+Built: `WORD_ART`, 37 looks. The table shows how it was before.
+
 Kinds: Trending (all), Glow, Outline, Gradient, Comic. "Two lines" means a second, wider outline. We have no glow and no second outline, so most cannot be made yet. Missing: 20 of 26.
 
 | Name | In plain words | Ours |
@@ -695,6 +699,8 @@ Kinds: Trending (all), Glow, Outline, Gradient, Comic. "Two lines" means a secon
 
 ### Text styles, the row on top of Styles (22 and None)
 
+Built: `TEXT_STYLES`. The table shows how it was before.
+
 Small "Aa" tiles. Ours in brackets come from captions only. Missing: 11 of 22.
 
 | Name | In plain words | Ours |
@@ -719,6 +725,8 @@ Small "Aa" tiles. Ours in brackets come from captions only. Missing: 11 of 22.
 
 ### Text bubbles (16 in 7 shapes)
 
+Built: `BUBBLES`, 21 looks of 11 shapes (`engine/plates.ts`). The table shows how it was before.
+
 Plate grows with the words. We only have the shapes `bubble`, `burst`, `pill` as stickers, which do not grow with a text. Missing: 16 of 16.
 
 | Name | In plain words | Ours |
@@ -732,6 +740,8 @@ Plate grows with the words. We only have the shapes `bubble`, `burst`, `pill` as
 | tag | price tag with a point left; black, cream | MISSING |
 
 ### Fonts by kind (30)
+
+All built, with Satisfy and Creepster on top (docs/fonts.md). The table shows how it was before.
 
 Licence file as named in their list. All but a few are Google Fonts, so take them from Fontsource, as we do now, and read the licence there. Ours: `FONTS` (60). Missing: 20 of 30.
 

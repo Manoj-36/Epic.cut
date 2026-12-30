@@ -95,7 +95,25 @@ export interface TextStyle {
   highlight: string; // colour of the spoken word in karaoke animation
   upper: boolean; italic: boolean;
   keep?: string; // the words it had in its template: other words get smaller rather than wider or on more lines than these; '' or missing: free
+  // All that follows may be missing: the text is then drawn as it always was. Lengths are shares of the size.
+  opacity?: number; // of the letters, 0 to 1
+  underline?: boolean;
+  letters?: 'lower' | 'title'; // small letters, or a capital at the start of each word; all capitals is `upper`
+  fill?: [number, string][]; // colours down each line, from its top (0) to its foot (1), in place of `color` and `gradient`
+  bevel?: [string, string]; // a light edge at the upper left and a dark one at the lower right
+  glow?: { color: string; power: number; range: number }; // 0 to 1 each
+  line2?: { color: string; wide: number }; // a second outline round the first
+  cast?: { color: string; opacity: number; blur: number; far: number; angle: number }; // a shadow set off from the letters; 0 to 1, angle in degrees, 45 is down to the right
+  depth?: { color: string; far: number; angle: number }; // a solid side, as of cut-out letters
+  bgOpacity?: number; bgW?: number; bgH?: number; // of the box: see-through, and the air beside, above and below the words
+  plate?: { id: string; line?: string; wide?: number }; // a shape in place of the box (engine/plates.ts), with the colour and width of its line
+  bend?: number; // on an arc: 1 nearly a full circle with the letters outside, -1 the same hanging down
+  upright?: boolean; // letters under each other
+  small?: { size: number; first?: boolean; font?: string; weight?: number; italic?: boolean; color?: string; spacing?: number; upper?: boolean }; // another look for all paragraphs but the first (or for the first): size is a share of the text's
 }
+/** What a new look clears before it is put on, so that nothing of the last one stays. */
+export const LOOK_KEYS = ['fill', 'bevel', 'glow', 'line2', 'cast', 'depth', 'bgOpacity', 'bgW', 'bgH', 'plate', 'small'] as const satisfies readonly (keyof TextStyle)[];
+export const bareLook = (t: TextStyle, more: readonly (keyof TextStyle)[] = []) => { for (const k of [...LOOK_KEYS, ...more]) delete t[k]; };
 
 /** A place a template left open. Clips with the same number show the same file. */
 export interface Place { n: number; dur: number; aspect?: number; curve?: [number, number][] | null } // aspect: width over height of the place, when it is not the whole picture
@@ -136,6 +154,7 @@ export interface Clip {
   cutEdge?: CutEdge; // how the edge of that outline is drawn, CUT_EDGE when missing
   cutMarks?: Taps[]; // the points it was made from, so that they can be corrected later
   animIn: string; animInDur: number; animOut: string; animOutDur: number; animLoop: string;
+  loopSpeed?: number; // how fast its loop runs, 1 when missing
   pieces?: PieceSets; // how a text's moves run through its lines, words or letters, where it differs from how they were made
   trans: { id: string; dur: number; blur?: number; tones?: [string, string]; amount?: number; size?: number; way?: number } | null; // transition from the previous main-track clip; blur: motion blur of the change itself, 0 to 1; the rest: see TRANS_SETS
   kf: Partial<Record<KfProp, Key[]>>;

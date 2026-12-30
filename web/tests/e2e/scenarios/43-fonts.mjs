@@ -22,7 +22,7 @@ const own = (list) => async (t) => {
 };
 const LATIN = ALL.filter((n) => !KN.includes(n));
 export default {
-  latin1: own(() => LATIN.slice(0, 9)), latin2: own(() => LATIN.slice(9, 18)), latin3: own(() => LATIN.slice(18)), kannada: own(() => KN),
+  latin1: own(() => LATIN.slice(0, 9)), latin2: own(() => LATIN.slice(9, 18)), latin3: own(() => LATIN.slice(18, 32)), latin4: own(() => LATIN.slice(32)), kannada: own(() => KN),
   async wanted(t) {
     t.check('every folder of fonts is in the list', dirs.length === ALL.length, [dirs.length, ALL.length]);
     const [p] = scene('Geist', 'Hello'); await load(t, p); await sleep(500); t.check('nothing is fetched before it is wanted', (await asked(t)) === 0, await asked(t));

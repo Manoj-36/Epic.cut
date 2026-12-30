@@ -386,6 +386,9 @@ export const FONTS = [
   { id: 'Syne', name: 'Syne' }, { id: 'Dela Gothic One', name: 'Dela' }, { id: 'Michroma', name: 'Michroma' }, { id: 'Instrument Serif', name: 'Instrument' }, { id: 'Gloock', name: 'Gloock' }, { id: 'Bodoni Moda', name: 'Bodoni' }, { id: 'Fraunces', name: 'Fraunces' },
   { id: 'Caprasimo', name: 'Caprasimo' }, { id: 'Shrikhand', name: 'Shrikhand' }, { id: 'Monoton', name: 'Monoton' }, { id: 'Bungee', name: 'Bungee' }, { id: 'Silkscreen', name: 'Silkscreen' }, { id: 'Pixelify Sans', name: 'Pixelify' }, { id: 'Press Start 2P', name: 'Arcade' },
   { id: 'Space Mono', name: 'Space Mono' }, { id: 'Special Elite', name: 'Typewriter' }, { id: 'UnifrakturCook', name: 'Fraktur' }, { id: 'Mr Dafoe', name: 'Dafoe' }, { id: 'Sacramento', name: 'Sacramento' }, { id: 'Rock Salt', name: 'Rock Salt' }, { id: 'Rubik Glitch', name: 'Glitched' },
+  { id: 'Inter', name: 'Inter' }, { id: 'Space Grotesk', name: 'Grotesk' }, { id: 'Kosugi Maru', name: 'Kosugi' }, { id: 'Hammersmith One', name: 'Hammersmith' }, { id: 'Staatliches', name: 'Staatliches' }, { id: 'Secular One', name: 'Secular' }, { id: 'Londrina Solid', name: 'Londrina' }, { id: 'Black Ops One', name: 'Black Ops' }, { id: 'Germania One', name: 'Germania' },
+  { id: 'Lobster', name: 'Lobster' }, { id: 'Caveat Brush', name: 'Caveat Brush' }, { id: 'Satisfy', name: 'Satisfy' }, { id: 'Shadows Into Light Two', name: 'Shadows' }, { id: 'Abril Fatface', name: 'Abril' }, { id: 'Atomic Age', name: 'Atomic Age' },
+  { id: 'Rubik Scribble', name: 'Scribble' }, { id: 'Emilys Candy', name: 'Candy' }, { id: 'Creepster', name: 'Creepster' }, { id: 'Frijole', name: 'Frijole' }, { id: 'Mystery Quest', name: 'Mystery' }, { id: 'Bungee Hairline', name: 'Hairline' }, { id: 'Zen Tokyo Zoo', name: 'Tokyo Zoo' },
   { id: 'Noto Sans Tamil', name: 'Noto தமிழ்' }, { id: 'Noto Sans Telugu', name: 'Noto తెలుగు' }, { id: 'Noto Sans Malayalam', name: 'Noto മലയാളം' },
 ];
 

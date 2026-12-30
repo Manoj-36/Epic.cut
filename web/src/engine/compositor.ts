@@ -989,7 +989,7 @@ export class Compositor {
       }
       if (!e || e.canvas.width !== cw || e.canvas.height !== ch) e = { L, canvas: new OffscreenCanvas(cw, ch), used: 0 };
       e.L = L; e.used = this.frame; e.style = style; e.size = size;
-      key = `${style}|${at.map((v) => v.toFixed(3))}|${cw}x${ch}`; if (moving) key += `|${t.toFixed(3)}|${c.animLoop}|${c.animIn}${c.animInDur}|${c.animOut}${c.animOutDur}|${c.pieces ? JSON.stringify(c.pieces) : ''}`;
+      key = `${style}|${at.map((v) => v.toFixed(3))}|${cw}x${ch}`; if (moving) key += `|${t.toFixed(3)}|${c.animLoop}${c.loopSpeed ?? ''}|${c.animIn}${c.animInDur}|${c.animOut}${c.animOutDur}|${c.pieces ? JSON.stringify(c.pieces) : ''}`;
       const ink = e.canvas.getContext('2d')!, m = e, way = at, words = c;
       // Letters that fly in by themselves are drawn at several moments of the open shutter and mixed.
       const n = c.motion && po.letters && !/^(type|lfade|wfade|p-(cursor|guess|sparks|slit|fill|line|flash|haze|marker|rule|flap|details))$/.test(po.letters.mode) ? CARE[this.care].letters : 0, cv = e.canvas;
