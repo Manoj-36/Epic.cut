@@ -104,7 +104,7 @@ export default {
   async beatAndLook(t) {
     const [a] = await imp(t, 'say.mp4'), p = project([a], 720, 1280), c = put(p, a, { dur: 3, span: 3 }); await load(t, p); await sleep(500);
     const marks = () => t.ev(() => epic.get().project.markers.length), caps = () => t.ev(() => epic.get().project.tracks.flatMap((q) => q.clips).filter((q) => q.caption).map((q) => q.text.color));
-    await t.ev((i) => epic.set({ sel: [i], sheet: innerWidth < 700 ? 'i:beats' : null, inspect: 'beats' }), c.id); await sleep(900);
+    await t.ev((i) => epic.set({ sel: [i], sheet: innerWidth < 700 ? 'i:beats' : null, inspect: innerWidth < 700 ? 'beats' : 'audio' }), c.id); await sleep(900); if (!t.d.touch) { await t.ui.press(/^find beats/i); await sleep(300); }
     await t.ui.press(/^add beat$/i); await sleep(300); t.check('a beat is marked where the line stands', (await marks()) === 1); await t.ui.press(/^delete beat$/i); await sleep(300); t.check('and taken away again', (await marks()) === 0);
     await t.ev(() => epic.set({ sel: [], sheet: innerWidth < 700 ? 'captions' : null, panel: 'captions' })); await sleep(900);
     await t.ui.press(/^yellow captions$/i); await sleep(200); await t.ui.press(/^new caption here/i); await sleep(400); t.check('the first caption has the chosen look', (await caps()).join() === '#ffe14d', await caps());
