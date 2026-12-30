@@ -21,7 +21,7 @@ export const FindPanel = () => {
   const [q, setQ] = useState(''), box = useRef<HTMLInputElement>(null); useEffect(() => { const h = setTimeout(() => box.current?.focus(), 60); return () => clearTimeout(h); }, []);
   const all = useMemo<Hit[]>(() => {
     const c = clipHere(), out: Hit[] = []; const seen = new Set<string>();
-    const own = c ? clipTools(c) : []; for (const x of [...own, ...rootTools()]) { const [id, icon, name, run] = x; if (id === 'find' || seen.has(name)) continue; seen.add(name); out.push({ id: `tool/${id}`, name, what: 'Tool', icon, words: WORDS[id] ?? '', run, clip: own.includes(x) }); }
+    const own = c ? clipTools(c) : []; for (const x of [...own, ...rootTools()]) { const [id, icon, name, run] = x; if (id === 'find' || seen.has(name)) continue; seen.add(name); out.push({ id: `tool/${id}/${name}`, name, what: 'Tool', icon, words: WORDS[id] ?? '', run, clip: own.includes(x) }); }
     for (const e of EFFECTS) out.push({ id: `fx/${e.id}`, name: e.name, what: 'Effect', icon: 'effects', words: `${e.group} ${also('effect', e.id)}`, run: look('effects', 'effect', e.name) });
     for (const e of FILTERS) if (e.id) out.push({ id: `fi/${e.id}`, name: e.name, what: 'Filter', icon: 'filters', words: `${e.group} ${also('filter', e.id)}`, run: look('filters', 'filter', e.name) });
     for (const e of TRANSITIONS) out.push({ id: `tr/${e.id}`, name: e.name, what: 'Transition', icon: 'transitions', words: `${e.group} ${also('transition', e.id)}`, run: look('transitions', 'transition', e.name) });

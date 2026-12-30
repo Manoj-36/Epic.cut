@@ -11,7 +11,8 @@ import { FilePick } from '../panels/inspect/FilePick.tsx';
 export const CoverPanel = () => {
   const cover = useStore((s) => s.project.cover), total = useStore((s) => projectDuration(s.project)), photos = useStore((s) => s.project.assets).filter((a) => a.kind === 'image'), [tab, setTab] = useState<'video' | 'photo'>(cover?.assetId ? 'photo' : 'video'), [pic, setPic] = useState(''), [busy, setBusy] = useState(false);
   const put = (c?: CoverPic, merge = '') => { edit((p) => { if (c) p.cover = c; else delete p.cover; }, merge); if (!merge) settle(); };
-  useEffect(() => { let off = false, u = ''; const h = setTimeout(() => void player.remote.call<Blob>('coverAs', [320]).then((b) => { if (off) return; u = URL.createObjectURL(b); setPic(u); }, () => {}), 120); return () => { off = true; clearTimeout(h); if (u) URL.revokeObjectURL(u); }; }, [cover?.t, cover?.assetId]);
+  useEffect(() => { let off = false; const h = setTimeout(() => void player.remote.call<Blob>('coverAs', [320]).then((b) => { if (!off) setPic(URL.createObjectURL(b)); }, () => {}), 120); return () => { off = true; clearTimeout(h); }; }, [cover?.t, cover?.assetId]);
+  useEffect(() => () => { if (pic) setTimeout(() => URL.revokeObjectURL(pic), 1000); }, [pic]); // only once the next one stands there
   const save = async () => { setBusy(true); try { const p = get().project, b = await player.remote.call<Blob>('coverAs', [Math.min(p.width, p.height)]); await saveFile(b, `${p.name.replace(/[^\p{L}\p{N} _-]+/gu, '').trim() || 'Epic Cut'} cover.png`); toast('The cover is saved as a picture.'); } catch (e) { toast((e as Error).message, { bad: true }); } finally { setBusy(false); } };
   if (total <= 0) return <p className="hint">Add a clip first.</p>;
   return (
