@@ -48,13 +48,15 @@ const Curve = ({ c }: { c: Clip }) => {
   );
 };
 
+/** The names people know first, then ours. */
+const KNOWN = ['montage', 'hero', 'bullet', 'jumpcut', 'dashstart', 'dashend'], SHOWN = [...KNOWN.map((id) => SPEED_CURVES.find((c) => c.id === id)!), ...SPEED_CURVES.filter((c) => !KNOWN.includes(c.id))];
 export const Speed = ({ c }: { c: Clip }) => {
   const setAll = (s: number, merge = 'speed') => change((q, p) => ops.setSpeed(p, q.id, s), merge, isTimed);
   const custom = !!c.curve && !SPEED_CURVES.some((k) => same(c.curve, k.pts));
   if (!isTimed(c)) return <Hint>A frozen frame has no speed. Drag its edge on the timeline to make it longer.</Hint>;
   return (
     <>
-      <div className="px-line"><Chips items={[{ id: 'even', name: 'Even' }, { id: 'curve', name: 'Curve' }]} value={c.curve ? 'curve' : 'even'} onChange={(v) => { if (v === 'even') setAll(1, ''); else if (!c.curve) change((q, p) => ops.setSpeed(p, q.id, 1, SPEED_CURVES[0].pts.map(([a, b]) => [a, b])), '', isTimed); }} /><span className="grow" /><span className="px-dim px-num">{secs(c.span)} to {secs(c.dur)}</span></div>
+      <div className="px-line"><Chips items={[{ id: 'even', name: 'Normal' }, { id: 'curve', name: 'Curve' }]} value={c.curve ? 'curve' : 'even'} onChange={(v) => { if (v === 'even') setAll(1, ''); else if (!c.curve) change((q, p) => ops.setSpeed(p, q.id, 1, SPEED_CURVES[0].pts.map(([a, b]) => [a, b])), '', isTimed); }} /><span className="grow" /><span className="px-dim px-num">{secs(c.span)} to {secs(c.dur)}</span></div>
       {!c.curve ? (
         <>
           <Slider label="Speed" value={Math.log2(c.speed)} min={Math.log2(0.1)} max={4} step={0.01} reset={0} fmt={(v) => x2(2 ** v)} parse={(s) => Math.log2(parseFloat(s))} onChange={(v) => setAll(Math.abs(v) < 0.04 ? 1 : 2 ** v)} />
@@ -64,7 +66,7 @@ export const Speed = ({ c }: { c: Clip }) => {
         <>
           <Curve c={c} />
           <div className="px-strip">
-            {SPEED_CURVES.map((k) => <button type="button" key={k.id} className={same(c.curve, k.pts) ? 'on' : ''} aria-pressed={same(c.curve, k.pts)} onClick={() => once((q, p) => ops.setSpeed(p, q.id, 1, k.pts.map(([a, b]) => [a, b])), isTimed)}><svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true"><path className="curve" d={line(k.pts)} /></svg>{k.name}</button>)}
+            {SHOWN.map((k) => <button type="button" key={k.id} className={same(c.curve, k.pts) ? 'on' : ''} aria-pressed={same(c.curve, k.pts)} onClick={() => once((q, p) => ops.setSpeed(p, q.id, 1, k.pts.map(([a, b]) => [a, b])), isTimed)}><svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true"><path className="curve" d={line(k.pts)} /></svg>{k.name}</button>)}
             {custom && <button type="button" className="on" aria-pressed><svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true"><path className="curve" d={line(c.curve)} /></svg>Yours</button>}
           </div>
         </>

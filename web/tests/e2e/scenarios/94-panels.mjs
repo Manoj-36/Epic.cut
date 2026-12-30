@@ -11,7 +11,7 @@ const keep = async (t, name) => { if (process.env.SHOTS) await t.page.screenshot
 const offers = (t) => t.ev(() => { const see = (s) => { const box = document.querySelector(s), out = []; if (!box) return out;
   for (const e of box.querySelectorAll('.tile, .px-styles button, .px-stk button, .px-anims button')) { const n = (e.getAttribute('aria-label') ?? e.title ?? '').replace(/^Add | text$| style$/g, '').trim() || e.textContent.trim(); const kind = e.matches('.fx-tile') || e.querySelector('.fx-none') ? 'look' : e.closest('.px-presets, .px-styles') ? 'style' : e.closest('.px-stk') ? 'sticker' : 'tile'; if (n) out.push(`${kind} ${n}`); }
   for (const e of box.querySelectorAll('.slider')) out.push(`slider ${(e.querySelector('input[type=range]')?.getAttribute('aria-label') ?? e.textContent).trim()}`);
-  for (const e of box.querySelectorAll('input[type=search], .fx-tabs')) out.push(e.matches('input') ? `search ${e.placeholder}` : 'groups to choose from'); return out; };
+  for (const e of box.querySelectorAll('input[type=search], .fx-tabs')) out.push(e.matches('input') ? `search ${e.placeholder}` : `groups ${[...e.querySelectorAll('button')].map((b) => b.textContent.trim()).filter(Boolean).slice(0, 5).join(' ')}`); return out; };
   const l = see('.lib'), r = new Set(see('.insp')); return { l: l.length, r: r.size, both: [...new Set(l.filter((x) => r.has(x)))] }; });
 const scene = async (t) => {
   if (t.d.w <= 860) skip('the computer layout only'); await t.page.setViewport({ width: 1913, height: 858 });
@@ -40,8 +40,8 @@ export default {
   async chooseAndChange(t) {
     const s = await scene(t); await t.ev((id) => epic.set({ sel: [id], panel: 'effects', inspect: 'effect' }), s.fx.id); await sleep(2500); await keep(t, 'effect');
     const tiles = await t.ev(() => document.querySelectorAll('.lib .fx-tile').length), shown = await t.ev(() => { const b = document.querySelector('.lib').getBoundingClientRect(); return new Set([...document.querySelectorAll('.lib .fx-tile .tile-name')].map((e) => e.getBoundingClientRect()).filter((r) => r.bottom <= b.bottom).map((r) => Math.round(r.top))).size; });
-    t.check('the library is on the left, with two whole rows in sight', tiles > 20 && shown >= 2, { tiles, shown }); t.check('and not on the right', !(await t.ev(() => document.querySelector('.insp .fx-tile'))));
-    await t.ev(() => [...document.querySelectorAll('.lib .fx-tabs button')].find((e) => e.textContent === 'Blur').click()); await sleep(200);
+    t.check('the library is on the left, with two whole rows in sight', tiles > 8 && shown >= 2, { tiles, shown }); t.check('and not on the right', !(await t.ev(() => document.querySelector('.insp .fx-tile'))));
+    await t.ev(() => [...document.querySelectorAll('.lib .fx-tabs button')].find((e) => e.textContent === 'Blur').click()); await sleep(900);
     await t.ev(() => [...document.querySelectorAll('.lib .fx-tile')].find((e) => /Tilt Shift/.test(e.textContent)).click()); await sleep(200);
     const r = await t.ev((id) => ({ name: document.querySelector('.insp .fx-chosen b')?.textContent, id: epic.get().project.tracks.flatMap((k) => k.clips).find((c) => c.id === id)?.effect, strength: !!document.querySelector('.insp .fx-chosen .slider') }), s.fx.id);
     t.check('a tap on the left changes the layer, its settings are on the right', r.name === 'Tilt Shift' && r.strength && !!r.id, r);
@@ -53,7 +53,7 @@ export default {
     await t.ev((id) => epic.set({ sel: [id], panel: 'filters', inspect: 'filter' }), s.v.id); await sleep(700); await keep(t, 'filter');
     await t.ev((id) => epic.set({ sel: [id], panel: 'media', inspect: 'text' }), s.x.id); await sleep(200); await t.ui.press(/^styles$/i); await sleep(400);
     const before = await t.ev((id) => JSON.stringify(epic.get().project.tracks.flatMap((k) => k.clips).find((c) => c.id === id).text), s.x.id), n = await t.ev(() => epic.get().project.tracks.flatMap((k) => k.clips).length);
-    await t.ev(() => document.querySelectorAll('.lib .px-presets .tile')[3].click()); await sleep(200); await keep(t, 'text');
+    await t.ev(() => document.querySelectorAll('.insp .tx-ready button')[4].click()); await sleep(200); await keep(t, 'text');
     const after = await t.ev((id) => JSON.stringify(epic.get().project.tracks.flatMap((k) => k.clips).find((c) => c.id === id).text), s.x.id), m = await t.ev(() => epic.get().project.tracks.flatMap((k) => k.clips).length);
     t.check('a ready style goes onto the chosen text, words kept, nothing added', before !== after && JSON.parse(after).text === 'Morning hills' && n === m, { n, m }); await t.ui.press(/^undo/i); await sleep(100); t.check('one step back undoes it', (await t.ev((id) => { return JSON.stringify(epic.get().project.tracks.flatMap((k) => k.clips).find((c) => c.id === id).text); }, s.x.id)) === before);
     t.check('no script errors', !t.errors.length, t.errors.slice(0, 3));

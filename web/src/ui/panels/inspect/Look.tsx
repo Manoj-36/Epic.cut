@@ -54,7 +54,7 @@ export const AdjustTab = ({ c }: { c: Clip }) => {
   );
 };
 
-const SHAPES: { id: MaskShape; name: string }[] = [{ id: 'none', name: 'None' }, { id: 'linear', name: 'Split' }, { id: 'mirror', name: 'Band' }, { id: 'circle', name: 'Circle' }, { id: 'rect', name: 'Box' }, { id: 'heart', name: 'Heart' }, { id: 'star', name: 'Star' }];
+const SHAPES: { id: MaskShape; name: string }[] = [{ id: 'none', name: 'None' }, { id: 'linear', name: 'Split' }, { id: 'mirror', name: 'Filmstrip' }, { id: 'circle', name: 'Circle' }, { id: 'rect', name: 'Rectangle' }, { id: 'heart', name: 'Heart' }, { id: 'star', name: 'Star' }];
 export const MaskTab = ({ c }: { c: Clip }) => {
   const editing = useStore((s) => s.mode === 'mask'), m = c.mask, on = m.shape !== 'none', box = !['none', 'linear'].includes(m.shape), at = useLocal(c), mw = keyed(c, 'maskW', at), mh = keyed(c, 'maskH', at);
   return (

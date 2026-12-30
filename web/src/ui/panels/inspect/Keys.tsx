@@ -81,7 +81,7 @@ const Lanes = ({ c, props, high, zoom, said }: { c: Clip; props: KfProp[]; high:
   );
 };
 
-const PARTS = [{ id: 'keys', name: 'Keys' }, { id: 'shape', name: 'Movement' }, { id: 'blur', name: 'Motion blur' }];
+const PARTS = [{ id: 'keys', name: 'Keys' }, { id: 'shape', name: 'Graphs' }, { id: 'blur', name: 'Motion blur' }];
 let part0 = 'keys';
 export const showPart = (id: string) => { part0 = id; };
 export const Keys = ({ c }: { c: Clip }) => {
@@ -112,7 +112,7 @@ export const Keys = ({ c }: { c: Clip }) => {
         {left.length > 0 && <label className="kf-more"><span>Add a lane for</span><select value="" disabled={!inside || many} onChange={(e) => { const p = e.target.value as KfProp; if (!p) return; addKey(c, p); setKeySel({ lane: p }); }}><option value="">Choose</option>{left.map((p) => <option key={p} value={p}>{WHAT[p].name}</option>)}</select></label>}
         <Toggle label="Set keys by themselves" hint="Every change of a value adds a key at the playhead." value={sel.auto} onChange={(v) => setKeySel({ auto: v })} />
       </>}
-      {show('shape') && <Section title={phone ? undefined : 'Movement'}>
+      {show('shape') && <Section title={phone ? undefined : 'Graphs'}>
         {ks.length > 0 ? <>
           <Ease e={one ? one.e : null} b={one?.b} onChange={(e, b, merge) => { shapeKeys(c, lead, e, b, merge); }} />
           <div className="kf-say"><span>{picks.length ? `After ${picks.length > 1 ? `the ${picks.length} chosen keys` : 'the chosen key'}` : `After the key at ${secs(Math.max(0, ks[0].t))}`}, <b>{one ? EASES.find((q) => q.id === one.e)!.name : 'mixed'}</b></span><Btn small disabled={!one || !props.length} onClick={() => { shapeKeys(c, allOf(c, lane), one!.e, one!.b); tick(); }}>{lane ? 'Use on this lane' : 'Use on all'}</Btn></div>
