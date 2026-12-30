@@ -1,0 +1,712 @@
+[
+ {
+  "id": "21-format/shapes",
+  "device": "iphone-5-17-pro-max-b",
+  "checks": [
+   {
+    "name": "twelve shapes and the clip’s own",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "nothing sticks out at the side",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 67.076
+ },
+ {
+  "id": "21-format/around",
+  "device": "iphone-5-17-pro-max-b",
+  "checks": [
+   {
+    "name": "53 colors",
+    "ok": true,
+    "detail": 53
+   },
+   {
+    "name": "the color is around this clip",
+    "ok": true,
+    "detail": [
+     [
+      174,
+      242,
+      125
+     ],
+     "#aef27d"
+    ]
+   },
+   {
+    "name": "and not around the next",
+    "ok": true,
+    "detail": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "four strengths, each softer than the one before",
+    "ok": true,
+    "detail": [
+     [
+      90109,
+      77735,
+      63901,
+      51677
+     ],
+     [
+      1,
+      2,
+      3,
+      4
+     ]
+    ]
+   },
+   {
+    "name": "two colors, one above and one below",
+    "ok": true,
+    "detail": [
+     [
+      33,
+      48,
+      64
+     ],
+     [
+      63,
+      97,
+      123
+     ]
+    ]
+   },
+   {
+    "name": "Apply to all",
+    "ok": true,
+    "detail": [
+     [
+      33,
+      48,
+      64
+     ],
+     [
+      33,
+      48,
+      64
+     ]
+    ]
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 98.555
+ },
+ {
+  "id": "21-format/dropper",
+  "device": "iphone-5-17-pro-max-b",
+  "checks": [
+   {
+    "name": "the color of that place",
+    "ok": true,
+    "detail": [
+     {
+      "type": "color",
+      "color": "#463d38",
+      "color2": "#30343c"
+     },
+     [
+      85,
+      76,
+      71
+     ]
+    ]
+   },
+   {
+    "name": "the sheet is back",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 13.408
+ },
+ {
+  "id": "21-format/straight",
+  "device": "iphone-5-17-pro-max-b",
+  "checks": [
+   {
+    "name": "turned by just that, and filled to the corners",
+    "ok": true,
+    "detail": [
+     [
+      1.73,
+      1.99,
+      0.42,
+      0.72
+     ],
+     []
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 16.11
+ },
+ {
+  "id": "21-format/page",
+  "device": "iphone-5-17-pro-max-b",
+  "checks": [
+   {
+    "name": "every shape",
+    "ok": true,
+    "detail": [
+     "Custom",
+     "Original",
+     "9:16",
+     "16:9",
+     "1:1",
+     "4:3",
+     "2:1",
+     "5.8\"",
+     "2.35:1",
+     "3:4",
+     "1.85:1",
+     "4:5",
+     "21:9"
+    ]
+   },
+   {
+    "name": "the ruler turns it",
+    "ok": true,
+    "detail": {
+     "l": 0,
+     "t": 0,
+     "r": 0,
+     "b": 0,
+     "a": 10
+    }
+   },
+   {
+    "name": "a square, still turned",
+    "ok": true,
+    "detail": {
+     "l": 0,
+     "t": 0.21875,
+     "r": 0,
+     "b": 0.21875,
+     "a": 10
+    }
+   },
+   {
+    "name": "a tap on the number sets it straight",
+    "ok": true,
+    "detail": {
+     "l": 0,
+     "t": 0.21875,
+     "r": 0,
+     "b": 0.21875
+    }
+   },
+   {
+    "name": "Reset takes it all back",
+    "ok": true,
+    "detail": {
+     "l": 0,
+     "t": 0,
+     "r": 0,
+     "b": 0
+    }
+   },
+   {
+    "name": "Done closes the page",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 9.28
+ },
+ {
+  "id": "22-better/steady",
+  "device": "iphone-5-17-pro-max-b",
+  "checks": [
+   {
+    "name": "minimal cropping takes most of it away",
+    "ok": true,
+    "detail": {
+     "Recommended": {
+      "left": 1.4,
+      "edge": 0
+     },
+     "Minimal cropping": {
+      "left": 26.3,
+      "edge": 0
+     },
+     "Most stable": {
+      "left": 1.5,
+      "edge": 0
+     }
+    }
+   },
+   {
+    "name": "recommended takes nine tenths away",
+    "ok": true,
+    "detail": {
+     "Recommended": {
+      "left": 1.4,
+      "edge": 0
+     },
+     "Minimal cropping": {
+      "left": 26.3,
+      "edge": 0
+     },
+     "Most stable": {
+      "left": 1.5,
+      "edge": 0
+     }
+    }
+   },
+   {
+    "name": "most stable even more",
+    "ok": true,
+    "detail": {
+     "Recommended": {
+      "left": 1.4,
+      "edge": 0
+     },
+     "Minimal cropping": {
+      "left": 26.3,
+      "edge": 0
+     },
+     "Most stable": {
+      "left": 1.5,
+      "edge": 0
+     }
+    }
+   },
+   {
+    "name": "no edge comes into sight",
+    "ok": true,
+    "detail": {
+     "Recommended": {
+      "left": 1.4,
+      "edge": 0
+     },
+     "Minimal cropping": {
+      "left": 26.3,
+      "edge": 0
+     },
+     "Most stable": {
+      "left": 1.5,
+      "edge": 0
+     }
+    }
+   },
+   {
+    "name": "measured as it was",
+    "ok": true,
+    "detail": 0.2526721388965977
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 260.773
+ },
+ {
+  "id": "22-better/flicker",
+  "device": "iphone-5-17-pro-max-b",
+  "checks": [
+   {
+    "name": "the light stays even",
+    "ok": true,
+    "detail": [
+     19.60275430783985,
+     0.09599492086838643
+    ]
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 88.216
+ },
+ {
+  "id": "22-better/noise",
+  "device": "iphone-5-17-pro-max-b",
+  "checks": [
+   {
+    "name": "closer to the clean picture",
+    "ok": true,
+    "detail": {
+     "1": 34.5,
+     "none": 26.7,
+     "0.25": 28.9,
+     "0.5": 32.9,
+     "clean": 42.9
+    }
+   },
+   {
+    "name": "a clean picture stays itself",
+    "ok": true,
+    "detail": {
+     "1": 34.5,
+     "none": 26.7,
+     "0.25": 28.9,
+     "0.5": 32.9,
+     "clean": 42.9
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 30.88
+ },
+ {
+  "id": "22-better/relight",
+  "device": "iphone-5-17-pro-max-b",
+  "checks": [
+   {
+    "name": "fifteen",
+    "ok": true,
+    "detail": [
+     "Warm glow",
+     "Soft light",
+     "Window",
+     "Morning sun",
+     "Studio",
+     "Golden hour",
+     "Blue hour",
+     "Candle",
+     "Overcast",
+     "Moonlight",
+     "Neon duo",
+     "Sunset duo",
+     "Teal and orange",
+     "Club",
+     "Lime and violet"
+    ]
+   },
+   {
+    "name": "each shows",
+    "ok": true,
+    "detail": [
+     2.424837962962963,
+     "Overcast"
+    ]
+   },
+   {
+    "name": "no two alike",
+    "ok": true,
+    "detail": [
+     5.2,
+     "Warm glow, Overcast"
+    ]
+   },
+   {
+    "name": "None is the picture as it was",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 22.548
+ },
+ {
+  "id": "22-better/retouch",
+  "device": "iphone-5-17-pro-max-b",
+  "checks": [
+   {
+    "name": "the face changes",
+    "ok": true,
+    "detail": 13.531249999999998
+   },
+   {
+    "name": "the rest does not",
+    "ok": true,
+    "detail": 0.011230567332929542
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 20.581
+ },
+ {
+  "id": "24-more/cover",
+  "device": "iphone-5-17-pro-max-b",
+  "checks": [
+   {
+    "name": "the slider sets the moment",
+    "ok": true,
+    "detail": {
+     "t": 2
+    }
+   },
+   {
+    "name": "the panel shows that moment",
+    "ok": true,
+    "detail": {
+     "near": 6.398078703703704,
+     "far": 46.34319444444444
+    }
+   },
+   {
+    "name": "Reset takes it away",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 27.673
+ },
+ {
+  "id": "24-more/find",
+  "device": "iphone-5-17-pro-max-b",
+  "checks": [
+   {
+    "name": "all are found and open their place",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "says so when nothing matches",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 34.808
+ },
+ {
+  "id": "24-more/stickers",
+  "device": "iphone-5-17-pro-max-b",
+  "checks": [
+   {
+    "name": "twenty words",
+    "ok": true,
+    "detail": 20
+   },
+   {
+    "name": "each has its badge and its word",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "a tap puts it on the video",
+    "ok": true,
+    "detail": {
+     "id": "cmy9x82du3qkpd",
+     "kind": "sticker",
+     "sticker": "label:tag:#ff2d6f:SALE"
+    }
+   },
+   {
+    "name": "diamond is there",
+    "ok": true,
+    "detail": [
+     "stickers",
+     "Add Curved arrow,Add Arrow,Add Line,Add Scribble,Add Circle,Add Hand ring,Add Square,Add Frame,Add Corners,Add Bar,Add Diamond,Add Triangle,Add Hexagon,Add Heart,Add Star,Add Burst,Add Spark,Add Speech,Add Tick,Add Cross,Add Plus,Add Rays,Add Bolt,Add Drop,Add Kolam,Add Ring, drawn,Add Rings, drawn,Add Underline, drawn,Add Line, drawn,Add Wave, drawn,Add Curve, drawn,Add Arrow, drawn"
+    ]
+   },
+   {
+    "name": "a diamond",
+    "ok": true,
+    "detail": {
+     "id": "cmy9x85tm5y2yb",
+     "kind": "sticker",
+     "sticker": "shape:diamond:#ffffff"
+    }
+   },
+   {
+    "name": "as an outline only its edge is left",
+    "ok": true,
+    "detail": {
+     "has": true,
+     "full": 932,
+     "line": 144
+    }
+   },
+   {
+    "name": "your own photo lies over the video",
+    "ok": true,
+    "detail": null
+   },
+   {
+    "name": "held, it is kept and not added",
+    "ok": true,
+    "detail": 3
+   },
+   {
+    "name": "and lies under Favorites",
+    "ok": true,
+    "detail": [
+     "Add #ffffff"
+    ]
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 29.916
+ },
+ {
+  "id": "39-layers/drag",
+  "device": "iphone-5-17-pro-max-b",
+  "checks": [
+   {
+    "name": "at first the text is over the person",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "dragged above the text it stays there",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and back below it",
+    "ok": true,
+    "detail": {
+     "from": {
+      "x": 256,
+      "y": 552.7265625,
+      "h": 36
+     },
+     "text": {
+      "x": 256,
+      "y": 594.7265625,
+      "h": 36
+     },
+     "aim": 606.2465625,
+     "way": [
+      22,
+      [
+       "down",
+       256,
+       553,
+       6939
+      ],
+      [
+       "move",
+       256,
+       555,
+       7641
+      ],
+      [
+       "move",
+       256,
+       558,
+       7649
+      ],
+      [
+       "move",
+       256,
+       604,
+       7837
+      ],
+      [
+       "move",
+       256,
+       606,
+       7849
+      ],
+      [
+       "up",
+       256,
+       606,
+       7861
+      ]
+     ],
+     "now": [
+      {
+       "x": 256,
+       "y": 594.7265625,
+       "h": 36
+      },
+      {
+       "x": 256,
+       "y": 552.7265625,
+       "h": 36
+      }
+     ]
+    }
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 11.116
+ }
+]

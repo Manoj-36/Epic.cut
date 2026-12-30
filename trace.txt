@@ -1,0 +1,47 @@
+21.5 go 8533 ms slow "http://127.0.0.1:5290/__blank"
+34.3 eval 1927 ms slow "(()=>(!!(window.epic || window.player)))(...[])"
+36.5 eval 2531 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+39.5 eval 12841 ms slow "(() => { window.epic?.set({ view: 'editor' }); })(...[])"
+53.8 eval 11946 ms slow "((x) => T.imp(...x))(...[[\"b_moto.mp4\",\"b_cat.mp4\"]])"
+68.9 eval 1785 ms slow "(([q, f]) => { const e = [...document.querySelectorAll('.dock-row button')].find((x) => new RegExp(q, f).test(x.innerText.trim())); if (!e) return 0;
+88.6 go 8010 ms slow "http://127.0.0.1:5290/__blank"
+99.7 go 12495 ms slow "http://127.0.0.1:5290/"
+115.1 eval 17007 ms slow "(()=>(!!(window.epic || window.player)))(...[])"
+132.2 eval 5846 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+138.2 eval 2246 ms slow "(() => { window.epic?.set({ view: 'editor' }); })(...[])"
+141.6 eval 23537 ms slow "((x) => T.imp(...x))(...[[\"b_moto.mp4\",\"b_cat.mp4\"]])"
+165.6 eval 3112 ms slow "((q) => T.load(q))(...[{\"v\":1,\"id\":\"pmy9ww3w640uzv\",\"name\":\"Test\",\"created\":1798621650870,\"modified\":1798621650870,\"width\":720,\"heig
+171.4 eval 2145 ms slow "(async (time, W, H) => { await T.flush(); return Array.from(await T.pixels(time, W, H)); })(...[1,180,320])"
+173.7 eval 1794 ms slow "(async (time, W, H) => { await T.flush(); return Array.from(await T.pixels(time, W, H)); })(...[3,180,320])"
+185.6 eval 1549 ms slow "(async (time, W, H) => { await T.flush(); return Array.from(await T.pixels(time, W, H)); })(...[3,180,320])"
+197.2 eval 3324 ms slow "(async (time, W, H) => { await T.flush(); return Array.from(await T.pixels(time, W, H)); })(...[1,180,320])"
+200.6 go 1735 ms slow "http://127.0.0.1:5290/__blank"
+202.8 go 1637 ms slow "http://127.0.0.1:5290/"
+205.2 eval 2088 ms slow "((x) => T.imp(...x))(...[[\"big.jpg\"]])"
+207.3 eval 1563 ms slow "((q) => T.load(q))(...[{\"v\":1,\"id\":\"pmy9wx03dckcjl\",\"name\":\"Test\",\"created\":1798621692601,\"modified\":1798621692601,\"width\":480,\"heig
+226.0 go 1680 ms slow "http://127.0.0.1:5290/__blank"
+232.1 eval 53064 ms slow "(async (from, n) => {\n  await T.flush(); const W = 180, H = 320, out = []; let was = null;\n  for (let i = 0; i < n; i++) {\n    const d = await T.p
+288.4 eval 5207 ms slow "(() => T.flush())(...[])"
+293.6 eval 3380 ms slow "(()=>(epic.get().project.tracks.find((k) => k.kind === 'main').clips[0].steady?.level === 2))(...[])"
+297.5 eval 67663 ms slow "(async (from, n) => {\n  await T.flush(); const W = 180, H = 320, out = []; let was = null;\n  for (let i = 0; i < n; i++) {\n    const d = await T.p
+366.5 eval 65919 ms slow "(async (from, n) => {\n  await T.flush(); const W = 180, H = 320, out = []; let was = null;\n  for (let i = 0; i < n; i++) {\n    const d = await T.p
+433.3 eval 53414 ms slow "(async (from, n) => {\n  await T.flush(); const W = 180, H = 320, out = []; let was = null;\n  for (let i = 0; i < n; i++) {\n    const d = await T.p
+486.8 go 3856 ms slow "http://127.0.0.1:5290/__blank"
+494.2 eval 3479 ms slow "((q) => T.load(q))(...[{\"v\":1,\"id\":\"pmy9x35h4v8747\",\"name\":\"Test\",\"created\":1798621979513,\"modified\":1798621979513,\"width\":360,\"heig
+498.8 eval 38992 ms slow "(async (from, n) => {\n  await T.flush(); const W = 180, H = 320, out = []; let was = null;\n  for (let i = 0; i < n; i++) {\n    const d = await T.p
+543.6 eval 1763 ms slow "(()=>(!!epic.get().project.tracks.find((k) => k.kind === 'main').clips[0].steady?.calm))(...[])"
+546.4 eval 28643 ms slow "(async (from, n) => {\n  await T.flush(); const W = 180, H = 320, out = []; let was = null;\n  for (let i = 0; i < n; i++) {\n    const d = await T.p
+581.1 eval 2950 ms slow "(async () => { await T.flush(); return Array.from(await T.pixels(0.5, 720, 1280)); })(...[])"
+585.5 eval 3236 ms slow "(async () => { await T.flush(); return Array.from(await T.pixels(0.5, 720, 1280)); })(...[])"
+590.8 eval 3292 ms slow "(async () => { await T.flush(); return Array.from(await T.pixels(0.5, 720, 1280)); })(...[])"
+595.7 eval 2516 ms slow "(async () => { await T.flush(); return Array.from(await T.pixels(0.5, 720, 1280)); })(...[])"
+600.0 eval 2102 ms slow "(async () => { await T.flush(); return Array.from(await T.pixels(0.5, 720, 1280)); })(...[])"
+603.5 eval 2280 ms slow "(async () => { await T.flush(); return Array.from(await T.pixels(0.5, 720, 1280)); })(...[])"
+605.9 go 1745 ms slow "http://127.0.0.1:5290/__blank"
+628.5 go 2097 ms slow "http://127.0.0.1:5290/__blank"
+647.0 eval 2002 ms slow "(async () => { await T.flush(); return Array.from(await T.pixels(0.5, 360, 640)); })(...[])"
+649.1 go 1501 ms slow "http://127.0.0.1:5290/__blank"
+653.5 eval 3898 ms slow "((x) => T.imp(...x))(...[[\"b_moto.mp4\",\"pic.jpg\"]])"
+718.9 eval 3627 ms slow "(async () => { for (const b of document.querySelectorAll('.px-stk.labels button')) { b.scrollIntoView({ block: 'center' }); await new Promise((r) => 
+731.1 eval 2690 ms slow "(async () => { const q = structuredClone(epic.get().project); q.tracks = q.tracks.map((k) => ({ ...k, clips: k.clips.filter((c) => c.kind === 'sticke
+741.5 go 2036 ms slow "http://127.0.0.1:5290/__blank"
