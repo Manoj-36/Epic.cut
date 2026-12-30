@@ -41,10 +41,10 @@ export default {
     const s = await scene(t); await t.ev((id) => epic.set({ sel: [id], panel: 'effects', inspect: 'effect' }), s.fx.id); await sleep(2500); await keep(t, 'effect');
     const tiles = await t.ev(() => document.querySelectorAll('.lib .fx-tile').length), shown = await t.ev(() => { const b = document.querySelector('.lib').getBoundingClientRect(); return new Set([...document.querySelectorAll('.lib .fx-tile .tile-name')].map((e) => e.getBoundingClientRect()).filter((r) => r.bottom <= b.bottom).map((r) => Math.round(r.top))).size; });
     t.check('the library is on the left, with two whole rows in sight', tiles > 20 && shown >= 2, { tiles, shown }); t.check('and not on the right', !(await t.ev(() => document.querySelector('.insp .fx-tile'))));
-    await t.ev(() => [...document.querySelectorAll('.lib .fx-tabs button')].find((e) => e.textContent === 'Classic').click()); await sleep(200);
-    await t.ev(() => [...document.querySelectorAll('.lib .fx-tile')].find((e) => /Tilt shift/.test(e.textContent)).click()); await sleep(200);
+    await t.ev(() => [...document.querySelectorAll('.lib .fx-tabs button')].find((e) => e.textContent === 'Blur').click()); await sleep(200);
+    await t.ev(() => [...document.querySelectorAll('.lib .fx-tile')].find((e) => /Tilt Shift/.test(e.textContent)).click()); await sleep(200);
     const r = await t.ev((id) => ({ name: document.querySelector('.insp .fx-chosen b')?.textContent, id: epic.get().project.tracks.flatMap((k) => k.clips).find((c) => c.id === id)?.effect, strength: !!document.querySelector('.insp .fx-chosen .slider') }), s.fx.id);
-    t.check('a tap on the left changes the layer, its settings are on the right', r.name === 'Tilt shift' && r.strength && !!r.id, r);
+    t.check('a tap on the left changes the layer, its settings are on the right', r.name === 'Tilt Shift' && r.strength && !!r.id, r);
     await t.ev((id) => epic.set({ sel: [id], panel: 'media', inspect: 'effect' }), s.w.id); await sleep(100); await t.ui.press(/^choose an effect/i); await sleep(200);
     await t.ev(() => document.querySelectorAll('.lib .fx-tile')[4].click()); await sleep(150);
     const w = await t.ev((id) => { const q = epic.get(); return { on: !!q.project.tracks.flatMap((k) => k.clips).find((c) => c.id === id)?.effect, layers: q.project.tracks.flatMap((k) => k.clips).filter((c) => c.kind === 'fx').length, sel: q.sel }; }, s.w.id);
