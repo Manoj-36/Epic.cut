@@ -15,7 +15,7 @@ Not covered: the filters, effects and transitions themselves. CapCraft has about
 
 ## Counts
 
-On 30 December: 229 have, 29 badly placed, 32 missing. Rows marked "have (30 Dec)" were built or moved that day; the note beside them says what was missing before. The table below is the state of 28 December.
+On 30 December: 247 have, 16 badly placed, 27 missing. Rows marked "have (30 Dec)" were built or moved that day; the note beside them says what was missing before. The table below is the state of 28 December.
 
 | Table | Rows | Have | Badly placed | Missing |
 |---|---|---|---|---|
@@ -80,17 +80,17 @@ Have 13, badly placed 5, missing 9.
 | grid | 2 Retouch | Pick a clip, Retouch panel opens | have (30 Dec) | Needs the Retouch panel (see Video clip) |
 | grid | 3 Photo tools > Collage | 2 to 9 photos or videos laid out together on a square | have (30 Dec) | Build with the Layout panel |
 | grid | 3 Photo tools > Smart lighting | Sets brightness, contrast, highlights, shadows of a dark photo by itself | badly placed | Templates > Do it for me > Fix the colours |
-| grid | 3 Photo tools > Frame capture | Opens a video with Export on Photo | badly placed | Export > More settings > This frame |
+| grid | 3 Photo tools > Frame capture | Opens a video with Export on Photo | have (30 Dec) | Export > More settings > This frame |
 | grid | 4 Shoot and record | Phone camera records; the take starts a project | missing | Build: camera input of the browser |
 | grid | 5 Auto enhance | Pick a clip, Video quality opens | have (30 Dec) | Needs Video quality (see Video clip) |
 | grid | 6 Cover maker | Pick a video, Cover opens | have (30 Dec) | Needs Cover |
 | grid | 7 Auto captions | Pick a video, caption sheet opens | have | Home > Captions |
 | grid | 8 Remove background | Pick a clip, cut out starts | have | Home > Cut out |
 | grid | 9 Adjust speed | Pick a video, Speed opens | have | Home > All tools > Speed |
-| grid | 10 Audio tools > Record | Pick a video, Record opens | badly placed | Only inside the editor: Audio > Record |
+| grid | 10 Audio tools > Record | Pick a video, Record opens | have (30 Dec) | Only inside the editor: Audio > Record |
 | grid | 10 Audio tools > Reduce noise | Pick a video, hiss and hum are taken down | have (30 Dec) | Needs Reduce noise |
 | grid | 10 Audio tools > Enhance voice | Pick a video, voice made clearer | have (30 Dec) | Needs Enhance voice |
-| grid | 10 Audio tools > Extract audio | Pick a video, its sound becomes a clip | badly placed | Only inside: Audio > Yours > From a video |
+| grid | 10 Audio tools > Extract audio | Pick a video, its sound becomes a clip | have (30 Dec) | Only inside: Audio > Yours > From a video |
 | Projects > tabs | Local, Trash | Trash keeps 30 days | have | Home > Recently deleted (30 days) |
 | Projects > chips | All, Video, Photo | Filters the list | missing | Only useful once photo projects exist |
 | Projects > row menu | Rename, Duplicate, Delete | The project | have | Row > More: Rename, Duplicate, Select, Save a backup file, Delete |
@@ -132,7 +132,7 @@ Have 16, badly placed 5, missing 15.
 | Play line | Full screen, Play, link switch ON/OFF, Keyframe, Undo, Redo | Link: things above follow the main clip | have | Play line; the link switch is under Hide, lock > Linked clips |
 | Timeline, left of clips | Mute clip | Silences the whole main track | badly placed | Root bar, far right: Mute clips. Put it left of the first clip |
 | Timeline, left of clips | Cover | Opens the cover page | have (30 Dec) | See Cover |
-| Timeline, empty rows | Add audio, Add text | Opens that group | missing | Build two quiet rows under the clips |
+| Timeline, empty rows | Add audio, Add text | Opens that group | have (30 Dec) | Build two quiet rows under the clips |
 | Timeline, on a cut | Small square | Opens Transitions for that cut | have | Same |
 | Root | 1 Edit | Selects the main clip under the playhead | badly placed | "Edit clip", second from the end. Move to the front, call it Edit |
 | Root | 2 Audio (group) | Extract, Sounds, Sound FX, Record, line, Text to audio | have | Audio > Music, Sounds, Record, Yours. Order in our bar: eighth, should be second |
@@ -141,9 +141,9 @@ Have 16, badly placed 5, missing 15.
 | Audio > Sounds > bookmark tab | Kept sounds | List of bookmarked ones | have | Favorites, in Music and in Sound FX |
 | Audio > Sound FX | Search; All, Swooshes, Pops, Bells, Booms, Game, Cartoon, Transitions, Nature, Scary, Tech | Tap plays, plus adds at the playhead | have | Audio > Sounds: Movement, Taps, Alerts, Real life, Impact, Build up, Nature, Fun |
 | Audio > Record | Big round button | Records from the playhead while the video plays muted | have | Audio > Record, with a count of three |
-| Audio > Record | Teleprompter | Typed words scroll over the picture while recording | missing | Build |
+| Audio > Record | Teleprompter | Typed words scroll over the picture while recording | have (30 Dec) | Build |
 | Audio > Record | Enhance voice (off) | Cleaner voice on the take | have | Toggle Reduce background noise (on) |
-| Audio > Record | Voice changer (None) | A voice effect on the take | badly placed | Afterwards in Volume > Voice |
+| Audio > Record | Voice changer (None) | A voice effect on the take | have (30 Dec) | Afterwards in Volume > Voice |
 | Audio > Text to audio | Words up to 600 letters, voice model, voice, Generate | Spoken clip at the playhead | missing | Build with a small free voice model (check Kannada first) |
 | Root | 3 Text (group) | Add text, Auto Captions, Stickers, Draw, line, Text template, Text to audio, Auto lyrics | missing | Ours opens one page. Build the short row, then the text sheet |
 | Text > Draw | See Shape and drawing | Freehand lines | missing | See there |
@@ -188,7 +188,7 @@ Have 36, badly placed 15, missing 33.
 | Speed > Normal | Change audio pitch (off) | Sound gets higher when faster | have | Keep the voice natural (on), the same thing said the other way |
 | Speed > Curve | None, Custom, Montage, Hero, Bullet, Jump cut, Flash in, Flash out | See Graphs and curves | have | Speed > Curve, 18 shapes under our own names. Use these names |
 | Speed > Curve > Edit | Points 0.1x to 10x, Add beat, Delete beat, Back |  | have | Same: tap to add, Remove point, up to 10 points |
-| Bar > Beats | 7 Sound strip with playhead, Add beat or Delete beat | One mark at the playhead | badly placed | Root bar > Marker. Put it in a Beats panel |
+| Bar > Beats | 7 Sound strip with playhead, Add beat or Delete beat | One mark at the playhead | have (30 Dec) | Root bar > Marker. Put it in a Beats panel |
 | Beats | Auto-generate (off), Light or Intense | Marks found beats | badly placed | Volume > Find beats: All, 2nd, 4th, and Cut clips to the beat. Give Beats its own button |
 | Bar > Crop | 8 Page with frame, corners and sides | Custom, 9:16, 16:9, 1:1, 4:3, 2:1, 5.8", 2.35:1, 3:4, 1.85:1 | have (30 Dec) | Crop: Free, Original, 9:16, 4:5, 1:1, 4:3, 16:9, 21:9. Add 2:1, 5.8", 2.35:1, 3:4, 1.85:1 |
 | Crop | Rotate ruler | -45 to 45 degrees, start 0, picture grows so no corner shows | have (30 Dec) | Build: straighten |
@@ -214,7 +214,7 @@ Have 36, badly placed 15, missing 33.
 | Adjust | Reset, Apply to all |  | have | Same |
 | Adjust | Save preset | Kept as Preset 1, 2 and so on | have (30 Dec) | Build with Presets |
 | Bar > Filters | 13 Search, import, bookmark, All and kinds, None | One filter a clip; tile wears a band in its own colour | have | Same |
-| Filters | Import a .cube look | Kept under Imported for every project; hold to remove | badly placed | Adjust > LUT. Add an upload sign beside the search |
+| Filters | Import a .cube look | Kept under Imported for every project; hold to remove | have (30 Dec) | Adjust > LUT. Add an upload sign beside the search |
 | Filters | Intensity, Apply to all | 0 to 100, starts at 100 | have | Strength, Use on all clips |
 | Bar > Retouch | 14 Smooth | 0 to 100, start 0 | badly placed | Effects > Classic > Smooth skin |
 | Retouch | Brighten, Reset | 0 to 100, start 0 | have (30 Dec) | Build a Retouch button with both; face only, we know the face |
@@ -227,18 +227,18 @@ Have 36, badly placed 15, missing 33.
 | Video quality | Super resolution (off) | Model makes the picture larger and clearer | missing | Heavy; later or never |
 | Video quality | Remove flickers | Evens the light from picture to picture | have (30 Dec) | Build |
 | Bar > Remove BG > Auto removal | 16 Runs at once, second tap brings it back | Person cut out | have | Cutout > Quick, people only |
-| Remove BG > Custom removal | Smart brush, Brush, Smart eraser, Eraser, Size 1 to 30 (start 6) | Paint what stays | missing | Ours works with points and a frame, edges Soft, Tighter, Clean colour. Build a brush |
+| Remove BG > Custom removal | Smart brush, Brush, Smart eraser, Eraser, Size 1 to 30 (start 6) | Paint what stays | have (30 Dec) | Ours works with points and a frame, edges Soft, Tighter, Clean colour. Build a brush |
 | Remove BG > Chroma key | Ring on the picture, Intensity 1 to 60 (30), Shadow 0 to 50 (10) | One colour becomes clear | have | Green screen: pick, Strength, Soft edge. Put it inside Remove BG |
 | Chroma key | Feather edge 0 to 100 (0), Clean up edge 0 to 100 (50) | Softer edge, green rim removed | have (30 Dec) | Build both |
 | Remove BG > Change BG |  | Opens Background once cut out | have | Cutout > Behind it: blur, picture or video, colour |
 | Bar > Relight | 17 None, tabs Facial, Ambient, Creative; five lights each | Strength 0 to 100 | have (30 Dec) | Build. See the list |
 | Bar > Opacity | 18 Slider | 0 to 100, start 100 | have | Opacity, fifth slider down in a page called Basic. Put it first when opened by this button |
-| Bar > Motion blur | 19 Blur, Blend | 0 to 100, both start at 0, both needed | badly placed | One slider at the foot of Animation, and Keyframes > Motion blur. Give it its own button |
+| Bar > Motion blur | 19 Blur, Blend | 0 to 100, both start at 0, both needed | have (30 Dec) | One slider at the foot of Animation, and Keyframes > Motion blur. Give it its own button |
 | Motion blur | Direction: Both, Forward, Backward; Times: Once, Twice |  | have (30 Dec) | Build the two choices |
-| Bar > Transform | 20 Rotate | A quarter turn | badly placed | Hidden in Opacity |
+| Bar > Transform | 20 Rotate | A quarter turn | have (30 Dec) | Hidden in Opacity |
 | Transform | Mirror | Flips left to right | badly placed | Hidden in Opacity, also top to bottom |
-| Transform > Advanced | Position X, Y -300 to 300; Zoom 5 to 800 %; Rotate -180 to 180; Reset |  | badly placed | Opacity > Size, Left to right, Up and down, Rotation. Make a Transform button |
-| Bar > Auto reframe | 21 9:16, 16:9, 1:1, 4:5, 4:3, 3:4, Reframe | New shape, person kept in view | badly placed | Templates > Do it for me > Change shape |
+| Transform > Advanced | Position X, Y -300 to 300; Zoom 5 to 800 %; Rotate -180 to 180; Reset |  | have (30 Dec) | Opacity > Size, Left to right, Up and down, Rotation. Make a Transform button |
+| Bar > Auto reframe | 21 9:16, 16:9, 1:1, 4:5, 4:3, 3:4, Reframe | New shape, person kept in view | have (30 Dec) | Templates > Do it for me > Change shape |
 | Bar > Stabilize | 22 As above |  | have (30 Dec) | Build |
 | Bar > Camera tracking | 23 Ring on the subject, Zoom 100 to 200 % (130), Track | Picture moves to hold the subject | badly placed | Follow > Keep in the middle: Closer 1 to 3, Calm |
 | Bar | 24 Extract audio, then Recover audio | Sound on its own track, and back | have (30 Dec) | Detach audio is there; build Recover (Undo is the only way back) |
@@ -254,7 +254,7 @@ Have 36, badly placed 15, missing 33.
 | Mask > Adjust | Round (rectangle) | 0 to 100, start 0 | have (30 Dec) | Build: round corners |
 | Bar | 32 Unlink, Link | Things above this clip stay when it moves | have (30 Dec) | Only for the whole project: Hide, lock > Linked clips |
 | Bar | 33 Transcript | As in the root bar | have (30 Dec) | Build |
-| Bar > Graphs | 34 Grey until there are two keyframes | See Graphs | badly placed | Keyframes > Movement. Show a Graphs button once two keys exist |
+| Bar > Graphs | 34 Grey until there are two keyframes | See Graphs | have (30 Dec) | Keyframes > Movement. Show a Graphs button once two keys exist |
 
 ## Photo
 
@@ -266,7 +266,7 @@ Have 3, badly placed 1, missing 1.
 |---|---|---|---|---|
 | Bar | Split, Animations, Effects, Delete, Crop, Duplicate, Replace, Overlay | As for a video | have | Split, Animation, Delete, Filters, Adjust first, then the rest |
 | Bar | Adjust, Filters, Retouch, Video quality, Remove BG, Relight, Opacity | As for a video | have (30 Dec) | Retouch, Video quality, Relight missing here too |
-| Bar | Transform, Auto reframe | As for a video | badly placed | As for a video |
+| Bar | Transform, Auto reframe | As for a video | have (30 Dec) | As for a video |
 | Bar | Mask, Unlink, Graphs | As for a video | have | Mask, Keyframes |
 | Combo animation | Drift | Slow zoom over the whole photo | have | Animation > Loop > Slow zoom in |
 
@@ -420,7 +420,7 @@ Have 5, badly placed 0, missing 1.
 | Bar > Adjust (adjust layer) | 1 The Adjust page | All sliders as for a clip | have | Adjust |
 | Bar | 2 Duplicate, 3 Split, 5 Delete |  | have | Same |
 | Bar > Layer | 4 |  | have | Layer |
-| Root > Filters | With nothing chosen | Makes a filter row of its own at the playhead | missing | Ours puts the filter on the clip in the picture. A filter row can only be made through Adjust > layer > Filter. Build |
+| Root > Filters | With nothing chosen | Makes a filter row of its own at the playhead | have (30 Dec) | Ours puts the filter on the clip in the picture. A filter row can only be made through Adjust > layer > Filter. Build |
 | Root > Adjust | First slider moved makes the row |  | have | Adjust > Add adjustment layer, eight starts |
 
 ## Transition
@@ -436,7 +436,7 @@ Have 5, badly placed 1, missing 0.
 | Sheet | None, tiles moving with the two real clips |  | have | Moving tiles with our own pictures |
 | Sheet | Hold a tile | Favourite | have | Bookmark in the settings line |
 | Sheet | Duration | 0.1 s to half the shorter clip, at most 3 s, start 0.5 | have | Length 0.1 to 3 s, start 0.6 |
-| Sheet | Apply to all | Every cut | badly placed | Behind "More settings". Put it in the first line as Apply to all |
+| Sheet | Apply to all | Every cut | have (30 Dec) | Behind "More settings". Put it in the first line as Apply to all |
 
 ## Captions
 
@@ -448,7 +448,7 @@ Have 10, badly placed 1, missing 4.
 |---|---|---|---|---|
 | Auto captions | 1 Generate from: All sound | Fixed | have | Selected clip, Main track, Everything |
 | Auto captions | 2 Spoken language: Auto detect (fast), Auto detect, English | Each a download | have | Kannada and other Indian languages, English; no download words |
-| Auto captions | 3 Style | 8 looks, start Default | missing | Style comes after making. Show the row before Generate too |
+| Auto captions | 3 Style | 8 looks, start Default | have (30 Dec) | Style comes after making. Show the row before Generate too |
 | Auto captions | 4 Replace current captions (on) | Only when there are some | have | Same |
 | Auto captions | 5 Generate, progress inside the button, cross stops |  | have | Generate captions, one bar |
 | Auto lyrics | Same sheet | Voice parted from the music first | missing | Needs voice parting |
