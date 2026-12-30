@@ -1,6 +1,6 @@
 // Epic Cut's own icon set, drawn for this app: 24-unit grid, one line weight, round ends, square frames, nothing filled but Play.
 const P: Record<string, string> = {
-  media: 'M4 5h16v14H4zM10 9.300v5.400l4.600-2.700z',
+  photo: 'M4 5h16v14H4zM4 16.500l4.800-5 4.200 4.200 2.400-2.400L20 17M15 8.200a1.300 1.300 0 1 1 0 2.600 1.300 1.300 0 0 1 0-2.600z', media: 'M4 5h16v14H4zM10 9.300v5.400l4.600-2.700z',
   audio: 'M9 17.5V6.6l9-2v10.6M9 17.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM18 15.2a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z',
   text: 'M5 7.5V5h14v2.5M12 5v14M9 19h6',
   stickers: 'M20 12.5A8 8 0 1 0 11.5 20c0-4.7 3.8-7.5 8.5-7.5zM20 12.5c-1 4-4.500 7-8.500 7.500M8.700 10.200v.1M14.300 9.200v.1M8.500 13.500c.8.9 1.700 1.300 2.700 1.300',

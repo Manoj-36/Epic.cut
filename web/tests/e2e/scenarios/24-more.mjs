@@ -129,4 +129,15 @@ export default {
     await press('Over everything'); let k = await all(); t.check('the filter lies in a row of its own, as long as the clip', JSON.stringify(k.find((q) => q[0] === 'fx')) === '["fx","noir",0,3]' && !k.find((q) => q[0] === 'video')[1], k); let d = off(await look(), was); t.check('the picture stays the same', d < 1.5, d); await keep(t, 'filter-row');
     await press('This clip'); k = await all(); t.check('and back on the clip', k.length === 1 && k[0][1] === 'noir', k); d = off(await look(), was); t.check('still the same picture', d < 0.5, d); await t.ev(() => epic.act?.undo?.());
   },
+  /** A filter or an effect in a row of its own changes everything under it, or the main video alone. */
+  async mainOnly(t) {
+    const [a, b] = await imp(t, 'b_moto.mp4', 'b_moto.mp4'), p = project([a, b], 360, 640), c = put(p, a, { fit: 'cover', dur: 3, span: 3 }); put(p, b, { x: 0, y: 0.25, scale: 0.5, dur: 3, span: 3 }, 'overlay'); await load(t, p); await sleep(500); await t.ev(() => epic.player.seek(1));
+    const part = (v, y0, y1, x0 = 32, x1 = 58) => { const o = []; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) for (let k = 0; k < 3; k++) o.push(v[(y * 90 + x) * 3 + k]); return o; }, at = async () => { const v = rgb(await px(t, 1, 90, 160)); return [part(v, 10, 60), part(v, 114, 126)]; }, was = await at(), rows = () => t.ev(() => epic.get().project.tracks.filter((q) => q.kind === 'fx').flatMap((q) => q.clips).map((q) => [q.filter || q.effect, !!q.mainOnly]));
+    const press = async (n) => { await t.ev((n) => [...document.querySelectorAll('.fx-seg button')].filter((b) => b.offsetParent).find((b) => b.textContent === n).click(), n); await sleep(600); };
+    await t.ev((i) => { epic.editClip(i, (q) => { q.filter = 'noir'; q.filterAmount = 1; }); epic.set({ sel: [i], sheet: innerWidth < 700 ? 'i:filter' : null, inspect: 'filter' }); }, c.id); await sleep(900);
+    await press('Main video'); let k = await rows(), n = await at(); t.check('the filter lies in a row of its own, on the main video', JSON.stringify(k) === '[["noir",true]]', k); t.check('the main video changes', off(n[0], was[0]) > 4, off(n[0], was[0])); t.check('the overlay stays as it was', off(n[1], was[1]) < 1.5, off(n[1], was[1])); await keep(t, 'main-only');
+    await press('Over everything'); k = await rows(); n = await at(); t.check('over everything the overlay changes too', JSON.stringify(k) === '[["noir",false]]' && off(n[1], was[1]) > 4, [k, off(n[1], was[1])]);
+    await press('Main video'); n = await at(); t.check('and back', off(n[1], was[1]) < 1.5, off(n[1], was[1]));
+    const wide = await t.ev(() => [...document.querySelectorAll('.fx-seg button')].filter((b) => b.offsetParent && b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent)); t.check('every word has its room', !wide.length, wide);
+  },
 };

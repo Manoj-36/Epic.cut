@@ -23,12 +23,13 @@ import { Chosen } from './fx/Chosen.tsx';
 import { Btn } from '../kit.tsx';
 import { LookTop } from './fx/LookTabs.tsx';
 import { AllClips, FilterWhere } from './Filters.tsx';
+import { OnMain } from './fx/OnMain.tsx';
 import { BlendTab, QualityTab, RelightTab, RetouchTab, SteadyTab } from './inspect/Better.tsx';
 
 const seen = (c: Clip) => c.kind !== 'audio';
 // On a computer the library on the left is the place to choose; here are only the settings of what was chosen. A phone shows one at a time.
 /** Phone: the other side of the filter sheet, with the way to a layer that covers several clips. */
-const AdjustSide = ({ c }: { c: Clip }) => (usePhone() ? <><LookTop at="adjust" /><AdjustTab c={c} />{c.kind !== 'fx' && <Btn icon="adjust" onClick={() => set({ sel: [], sheet: 'adjust' })}>Adjust everything under a layer</Btn>}</> : <AdjustTab c={c} />);
+const AdjustSide = ({ c }: { c: Clip }) => (usePhone() ? <><LookTop at="adjust" /><AdjustTab c={c} />{c.kind === 'fx' && !c.effect && !c.filter && <OnMain c={c} />}{c.kind !== 'fx' && <Btn icon="adjust" onClick={() => set({ sel: [], sheet: 'adjust' })}>Adjust everything under a layer</Btn>}</> : <AdjustTab c={c} />);
 const FilterTab = ({ c }: { c: Clip }) => (usePhone() ? <FilterPicker strength={<KeySlider c={c} prop="filterAmount" label="Strength" min={0} max={1} reset={1} />} more={<><Compare id={c.id} part="filter" />{c.kind !== 'fx' && <AllClips c={c} />}<FilterWhere c={c} /></>} value={c.filter} amount={c.filterAmount} onChange={(id, k) => { const f = (q: Clip) => { q.filter = id; q.filterAmount = k; }; if (id === c.filter) change(f, 'filter', seen); else once(f, seen); }} /> : <Chosen kind="filter" c={c}><KeySlider c={c} prop="filterAmount" label="Strength" min={0} max={1} reset={1} /></Chosen>);
 const EffectTab = ({ c }: { c: Clip }) => (usePhone() ? <EffectPicker strength={<KeySlider c={c} prop="effectAmount" label="Strength" min={0} max={1} reset={0.6} />} more={<EffectMore c={c} />} value={c.effect} amount={c.effectAmount} onChange={(id, k) => { if (needOf(id) && id !== c.effect) { if (wearer(id, c)?.id === c.id) void putOn(c, id, k); else toast(wantsClip(id)); return; } forgetWish(); const f = (q: Clip) => setEffect(q, id, k); if (id === c.effect) change(f, 'effect', seen); else once(f, seen); }} /> : <Chosen kind="effect" c={c}><KeySlider c={c} prop="effectAmount" label="Strength" min={0} max={1} reset={0.6} /><EffectMore c={c} all /></Chosen>);
 

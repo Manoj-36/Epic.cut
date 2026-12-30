@@ -1,5 +1,6 @@
 // Does the picture shown at a moment come from the right frame of the file?
 import { catalog, imp, load, model, ops, project, put } from '../build.mjs';
+import { sleep } from '../lib.mjs';
 const start = async (t, o) => { const [a] = await imp(t, 'code.mp4'); const p = project([a]); const c = put(p, a, o); await load(t, p); return { p, a, c }; };
 const read = (t, times) => t.ev(async (ts) => { const o = []; for (const x of ts) o.push(T.code(await T.pixels(x, 640, 360))); return o; }, times);
 /** Compares against the model's own mapping; `slack` frames of difference are allowed. */
@@ -18,4 +19,17 @@ export default {
   async sequential(t) { const { p } = await start(t, {}); const ts = Array.from({ length: 45 }, (_, i) => (i + 95 + 0.5) / 30); await agree(t, '45 frames in a row across a keyframe', p, ts); },
   async oddRates(t) { for (const [n, d] of [['fps1.mp4', 8], ['fps120.mp4', 4], ['vfr.mp4', 6], ['offset.mp4', 3], ['longgop.mp4', 20]]) { const [a] = await imp(t, n); const p = project([a]); put(p, a); await load(t, p); const r = await t.ev(async (len) => { const t0 = performance.now(); const o = []; let l = null; for (const k of [0, 0.31, 0.62, 0.97]) { const x = await T.pixels(k * len, 160, 90); o.push([Math.round(T.stat(x, 160, 90).sd), l ? +T.diff(x, l).toFixed(1) : null]); l = x; } return { o, ms: Math.round(performance.now() - t0) }; }, d); t.check(`${n}: length about right`, Math.abs(a.duration - d) < 1.01, a.duration); t.check(`${n}: shows and changes`, r.o.every(([s, q]) => s > 4 && (q === null || q > 0.2)), r); t.measure(n, r.ms); } },
   async keyframes(t) { const [a] = await imp(t, 'pic.jpg'); const p = project([a]); const c = put(p, a, { dur: 4, scale: 0.25 }); c.kf = { x: [{ t: 0, v: -0.35, e: 'linear' }, { t: 4, v: 0.35, e: 'linear' }], opacity: [{ t: 0, v: 1, e: 'hold' }, { t: 3, v: 0.2, e: 'linear' }] }; await load(t, p); const s = []; for (const x of [0.1, 2, 3.9]) s.push((await t.ev((q) => T.look(q, 180, 90), x)).cell); const l = (c, i) => c[i * 3] + c[i * 3 + 1] + c[i * 3 + 2]; t.check('moves from left to right', l(s[0], 3) > l(s[0], 5) + 50 && l(s[1], 4) > l(s[1], 3) + 50 && l(s[2], 5) > l(s[2], 3), s.map((c) => [l(c, 3), l(c, 4), l(c, 5)])); t.check('fades by its keys', l(s[2], 5) < l(s[0], 3) * 0.4, [l(s[0], 3), l(s[2], 5)]); },
+  /** A slowed clip with its missing pictures filled in: against the same film taken with twice as many pictures. */
+  async slowmo(t) {
+    const [a] = await imp(t, 'track-hands.mp4'), W = 360, H = 640, whole = project([a], W, H, 30); put(whole, a, { dur: 2, span: 2 });
+    const r = await t.ev(async (p) => { const x = await epic.player.export(p, { height: 360, fps: 15, format: 'mp4', codec: 'avc', quality: 1, bitrate: 12e6, audioOnly: false }, false, () => {}).done, l = await epic.importFiles([new File([x.blob], 'half.mp4', { type: 'video/mp4' })]); return l[0]; }, { ...whole, fps: 15 });
+    t.check('a film with half the pictures', Math.abs(r.fps - 15) < 0.6, r.fps); const o = {};
+    const at = [0.3, 0.7, 1.1, 1.5].map((x) => (2 * Math.round(x * 15) + 1.02) / 30), take = async (p) => { await load(t, p); return t.ev(async (l, W, H) => { const o = []; for (const x of l) o.push(new Uint8Array(await T.pixels(x, W, H))); globalThis.__l = o; }, at, W, H); };
+    await take(whole); await t.ev(() => { globalThis.__true = __l; });
+    for (const how of ['', 'blend', 'flow']) { const p = project([r], W, H, 30); put(p, r, { dur: 1.95, span: 1.95, ...(how ? { slowmo: how } : {}) }); await take(p); o[how || 'off'] = await t.ev(() => { let s = 0, n = 0; __l.forEach((d, k) => { const w = __true[k]; for (let i = 0; i < d.length; i++) if (i % 4 < 3) { s += (d[i] - w[i]) ** 2; n++; } }); return 10 * Math.log10(65025 / (s / n)); }); }
+    t.measure('nearness to the real pictures, dB', Object.fromEntries(Object.entries(o).map(([k, v]) => [k, +v.toFixed(1)]))); t.check('Faster is nearer than off', o.blend > o.off + 1, o); t.check('Better quality is nearer still', o.flow > o.blend + 1.5, o);
+    const p = project([r], W, H, 30), c = put(p, r, { dur: 2, span: 1, speed: 0.5 }); await load(t, p); await t.ev((i) => epic.set({ sel: [i], sheet: innerWidth < 700 ? 'i:speed' : null, inspect: 'speed' }), c.id); await sleep(500);
+    await t.ev(() => [...document.querySelectorAll('.chips button, [role=radio]')].find((b) => b.offsetParent && b.textContent.trim() === 'Better').click()); await sleep(300); t.check('the choice is kept', (await t.ev((i) => epic.get().project.tracks.flatMap((k) => k.clips).find((q) => q.id === i).slowmo, c.id)) === 'flow'); if (process.env.SHOTS) await t.page.screenshot({ path: `${process.env.SHOTS}/${t.d.w}-slowmo.png` });
+    await t.ev(() => epic.player.play()); let m = 0; for (let i = 0; i < 60 && m < 0.6; i++) { await sleep(150); m = await t.ev(() => epic.player.now()); } t.check('and it plays', m >= 0.6, m); await t.ev(() => epic.player.pause()); t.check('no complaints', !t.errors.length, t.errors);
+  },
 };

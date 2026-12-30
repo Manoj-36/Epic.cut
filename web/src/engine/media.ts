@@ -191,6 +191,8 @@ export interface Source {
   best(t: number): Shot | null;
   /** Pictures between two moments that are ready, without the one shown at the first of them: at most `n`, spread evenly. */
   between(from: number, to: number, n: number): Shot[];
+  /** The picture that comes after best(t) in the file, if it is ready. */
+  after(t: number): Shot | null;
   /** Waits, after exact(), until the pictures up to `to` are there, or as many of them as are ever kept. */
   ahead(to: number, stop?: () => boolean): Promise<void>;
   /** Waits for the exact picture. */
@@ -297,6 +299,9 @@ export class FrameSource implements Source {
   between(from: number, to: number, n: number): Shot[] {
     const a = this.at(from), b = this.at(to), base = this.pick(a);
     return spread(this.frames.filter((f) => f !== base && f.timestamp / 1e6 > a + EPS && f.timestamp / 1e6 <= b + EPS), n).map((f) => ({ img: f, ts: f.timestamp / 1e6 - this.m.base, key: `${this.m.info.id}${this.m.base}:${f.timestamp}` }));
+  }
+  after(t: number): Shot | null {
+    const f = this.frames[this.frames.indexOf(this.pick(this.at(t))!) + 1]; return f && this.pick(this.at(t)) ? { img: f, ts: f.timestamp / 1e6 - this.m.base, key: `${this.m.info.id}${this.m.base}:${f.timestamp}` } : null;
   }
   async ahead(to: number, stop?: () => boolean) {
     const x = this.target, end = this.at(to), t0 = performance.now();
@@ -557,6 +562,11 @@ export class ReverseSource implements Source {
     const base = this.best(from), out: Shot[] = [];
     for (let i = this.idx(to); i <= this.idx(from); i++) { const w = this.wins.get(i); if (Array.isArray(w)) for (const o of w) if (o !== base && o.ts >= to - EPS && o.ts < from + EPS) out.push(o); }
     return spread(out.reverse(), n);
+  }
+  after(t: number): Shot | null {
+    const base = this.best(t); if (!base) return null; let hit: Shot | null = null;
+    for (let i = this.idx(base.ts); i <= this.idx(base.ts) + 1; i++) { const w = this.wins.get(i); if (Array.isArray(w)) for (const o of w) if (o.ts > base.ts + EPS && (!hit || o.ts < hit.ts)) hit = o; }
+    return hit;
   }
   async ahead(to: number, stop?: () => boolean) { if (this.idx(to) >= 0 && !stop?.()) await this.load(this.idx(to)); }
   late(t: number) { return !Array.isArray(this.wins.get(this.idx(t))); }

@@ -6,7 +6,7 @@ import { Btn } from '../kit.tsx';
 import { Icon } from '../icons.tsx';
 import { useSwipe } from '../swipe.ts';
 import { Turning } from '../work.tsx';
-import { type Item, bringIn, closePick, finish, itemsOf, picOf, takeFiles, toggle, usePick, wantPic } from './pick.ts';
+import { type Item, bringIn, closePick, finish, itemsOf, picOf, shoot, takeFiles, toggle, usePick, wantPic } from './pick.ts';
 import { fileFor } from '../home/storage.ts';
 import { useStore } from '../store.ts';
 import './pick.css';
@@ -33,9 +33,9 @@ const Look = ({ x, on, shut }: { x: Item; on: boolean; shut: () => void }) => {
 };
 
 export const PickPage = () => {
-  const s = usePick(), [tab, setTab] = useState<Tab>('all'), box = useRef<HTMLDivElement>(null), wall = useRef<HTMLDivElement>(null), strip = useRef<HTMLDivElement>(null), n = s.picked.length, tabs = TABS.filter((t) => t[0] !== 'image' || s.ask?.photos !== false);
-  const to = (w: 1 | -1) => tabs[tabs.findIndex((t) => t[0] === tab) + w]?.[0], open = !!s.ask, from = matchMedia('(pointer: coarse)').matches ? 'From your phone' : 'From this computer';
-  useEffect(() => { if (!open) return; setTab('all'); const was = document.activeElement as HTMLElement | null; box.current?.focus({ preventScroll: true }); const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); if (document.querySelector('.pk-big')) setBig(null); else closePick(); } }; addEventListener('keydown', k, true); return () => { removeEventListener('keydown', k, true); was?.focus?.({ preventScroll: true }); }; }, [open]);
+  const s = usePick(), [tab, setTab] = useState<Tab>('all'), box = useRef<HTMLDivElement>(null), wall = useRef<HTMLDivElement>(null), strip = useRef<HTMLDivElement>(null), n = s.picked.length, tabs = s.ask?.videos === false ? TABS.filter((t) => t[0] === 'image') : TABS.filter((t) => t[0] !== 'image' || s.ask?.photos !== false);
+  const to = (w: 1 | -1) => tabs[tabs.findIndex((t) => t[0] === tab) + w]?.[0], open = !!s.ask, touch = matchMedia('(pointer: coarse)').matches, from = touch ? 'From your phone' : 'From this computer';
+  useEffect(() => { if (!open) return; setTab(tabs[0][0]); const was = document.activeElement as HTMLElement | null; box.current?.focus({ preventScroll: true }); const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); if (document.querySelector('.pk-big')) setBig(null); else closePick(); } }; addEventListener('keydown', k, true); return () => { removeEventListener('keydown', k, true); was?.focus?.({ preventScroll: true }); }; }, [open]);
   useEffect(() => { const e = strip.current; if (e) e.scrollTo({ left: e.scrollWidth, behavior: 'smooth' }); }, [n]);
   const [big, setBig] = useState<string | null>(null), used = useStore((q) => (s.ask && s.ask.ratio === undefined ? [...new Set(q.project.tracks.flatMap((t) => t.clips.map((c) => c.assetId)))].join() : '')); useEffect(() => setBig(null), [open]);
   if (!s.ask) return null;
@@ -47,6 +47,7 @@ export const PickPage = () => {
         <header><Btn icon="close" title="Close" onClick={closePick} /><h2 id="pk-h" className="sr">{s.ask.title}</h2><div className="pk-tabs" role="tablist">{tabs.map(([id, name]) => <button type="button" key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>{name}</button>)}</div><i /></header>
         <Wall box={wall} to={to} set={setTab}>
           <button type="button" className={empty ? 'pk-first' : 'pk-tile pk-more'} aria-label={from} onClick={() => void bringIn()}><span className="pk-plus"><Icon n="plus" s={20} /></span><span>{from}</span>{empty && <small>Clips you bring in stay here for your next video.</small>}</button>
+          {touch && !empty && <button type="button" className="pk-tile pk-more pk-cam" aria-label="Camera" onClick={() => void shoot()}><Icon n="camera" s={24} /><span>Camera</span></button>}
           {s.waiting > 0 && Array.from({ length: Math.min(6, s.waiting) }, (_, i) => <div key={`w${i}`} className="pk-tile pk-wait"><Turning at={0} s={40} /></div>)}
           {list.map((x) => <Tile key={x.a.id} x={x} n={s.picked.indexOf(x.a.id) + 1} one={!!s.ask!.one} used={used.split(',').includes(x.a.id)} look={() => setBig(x.a.id)} />)}
           {s.gone.length > 0 && !s.waiting && <p className="pk-gone">{s.gone.length === 1 ? 'One clip of an earlier video is' : `${s.gone.length} clips of earlier videos are`} not kept here any more. The originals should still be {matchMedia('(pointer: coarse)').matches ? 'in your Photos' : 'where you took them from'}: open the video and choose them again.</p>}

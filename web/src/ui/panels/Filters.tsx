@@ -8,6 +8,7 @@ import { isPhone, usePhone } from '../phone.ts';
 import { act, addClip, addExtra, asOne, edit, editClip, get, player, set, settle, toast, useClip, useStore, useTime } from '../store.ts';
 import { Grid } from './fx/Grid.tsx';
 import { Compare } from './fx/Compare.tsx';
+import { onMain } from './fx/OnMain.tsx';
 import { LookTabs, wears } from './fx/LookTabs.tsx';
 
 /** Looks from .cube files: a button beside the search brings one in, and those of this project stand above the filters. */
@@ -34,15 +35,16 @@ export const FilterPicker = ({ value, amount, onChange, strength, more, bare }: 
 export const filterAll = (c: Clip) => { edit((p) => { for (const k of p.tracks) if (k.kind === 'main' || k.kind === 'overlay') for (const x of k.clips) { x.filter = c.filter; x.filterAmount = c.filterAmount; } }); toast(c.filter ? 'This filter is now on every clip.' : 'Filters removed from every clip.'); };
 
 /** Moves a filter between the clip and a row of its own, which lies over everything for as long as it is long. One step to undo. */
-const moveFilter = (c: Clip, own: boolean) => {
+const moveFilter = (c: Clip, own: boolean, mainOnly?: boolean) => {
   const { filter, filterAmount } = c;
-  if (own) { void asOne(async () => { player.seek(Math.min(Math.max(player.now(), c.start), clipEnd(c) - 0.01)); editClip(c.id, (q) => { q.filter = ''; delete q.kf.filterAmount; }); const id = addClip(newClip('fx', { filter, filterAmount })); edit((p) => { const f = findClip(p, id); if (f && f.track.clips.length === 1) { f.clip.start = c.start; f.clip.dur = f.clip.span = c.dur; } }); set({ sel: [id], sheet: isPhone() ? 'i:filter' : null, inspect: 'filter' }); }); return; }
+  if (own) { void asOne(async () => { player.seek(Math.min(Math.max(player.now(), c.start), clipEnd(c) - 0.01)); editClip(c.id, (q) => { q.filter = ''; delete q.kf.filterAmount; }); const id = addClip(newClip('fx', { filter, filterAmount, ...(mainOnly ? { mainOnly } : {}) })); edit((p) => { const f = findClip(p, id); if (f && f.track.clips.length === 1) { f.clip.start = c.start; f.clip.dur = f.clip.span = c.dur; } }); set({ sel: [id], sheet: isPhone() ? 'i:filter' : null, inspect: 'filter' }); }); return; }
   const t = Math.min(Math.max(player.now(), c.start), clipEnd(c) - 0.01), on = mainTrack(get().project).clips.find((x) => t >= x.start && t < clipEnd(x)); if (!on) { toast('There is no clip under this filter.'); return; }
   void asOne(async () => { if (c.effect || c.grade || Object.values(c.adjust).some(Boolean)) editClip(c.id, (q) => { q.filter = ''; }); else act.remove(); editClip(on.id, (q) => { q.filter = filter; q.filterAmount = filterAmount; }); set({ sel: [on.id], sheet: isPhone() ? 'i:filter' : null, inspect: 'filter' }); });
 };
 export const FilterWhere = ({ c }: { c: Clip }) => { const own = c.kind === 'fx'; return (
   <div className="fx-seg" role="group" aria-label="Where the filter goes">
-    <button type="button" className={own ? 'on' : ''} aria-pressed={own} onClick={() => { if (!own) moveFilter(c, true); }}>Over everything</button>
+    <button type="button" className={own && !c.mainOnly ? 'on' : ''} aria-pressed={own && !c.mainOnly} onClick={() => { if (own) onMain(c, false); else moveFilter(c, true); }}>Over everything</button>
+    <button type="button" className={own && c.mainOnly ? 'on' : ''} aria-pressed={!!(own && c.mainOnly)} onClick={() => { if (own) onMain(c, true); else moveFilter(c, true, true); }}>Main video</button>
     <button type="button" className={own ? '' : 'on'} aria-pressed={!own} onClick={() => { if (own) moveFilter(c, false); }}>This clip</button>
   </div>); };
 

@@ -15,7 +15,7 @@ Not covered: the filters, effects and transitions themselves. CapCraft has about
 
 ## Counts
 
-On 30 December: 247 have, 16 badly placed, 27 missing. Rows marked "have (30 Dec)" were built or moved that day; the note beside them says what was missing before. The table below is the state of 28 December.
+On 30 December: 252 have, 16 badly placed, 22 missing. Rows marked "have (30 Dec)" were built or moved that day; the note beside them says what was missing before. The table below is the state of 28 December.
 
 | Table | Rows | Have | Badly placed | Missing |
 |---|---|---|---|---|
@@ -74,14 +74,14 @@ Have 13, badly placed 5, missing 9.
 | Bottom bar | 1 Edit, 2 Projects, 3 Me | Which page shows; Projects wears the cover of the project just edited | have | One page: tools on top, projects under them, More menu for the rest. No tabs to build |
 | Edit > top | Search sign | Opens Projects with the search field ready | have | Home > Projects > search sign |
 | Edit > cards | 1 New video | Opens the picker for videos and photos, several at once | have | Home > New video |
-| Edit > cards | 2 Edit photo | Picks one photo; the frame takes the photo's shape (long side 1920), Export opens on Photo. The picker has a Collage tab | missing | Build: photo project (frame = photo, export = picture) |
+| Edit > cards | 2 Edit photo | Picks one photo; the frame takes the photo's shape (long side 1920), Export opens on Photo. The picker has a Collage tab | have (30 Dec) | Home > All tools > Edit photo: the frame takes the photo's shape, Export opens on Photo |
 | Edit > strip | Latest 12 projects, arrow for all | Opens one | have | Home > Projects list |
 | Edit > grid, 3 in a row | 1 AutoCut | Up to 20 files: 2 s and 1.6 s taken in turn from the middle of videos, 1.5 s of photos, a changing 0.4 s transition into each | badly placed | Templates > Do it for me > Make a reel (10, 15, 30 s, song). Put it on Home as AutoCut |
 | grid | 2 Retouch | Pick a clip, Retouch panel opens | have (30 Dec) | Needs the Retouch panel (see Video clip) |
 | grid | 3 Photo tools > Collage | 2 to 9 photos or videos laid out together on a square | have (30 Dec) | Build with the Layout panel |
 | grid | 3 Photo tools > Smart lighting | Sets brightness, contrast, highlights, shadows of a dark photo by itself | badly placed | Templates > Do it for me > Fix the colours |
 | grid | 3 Photo tools > Frame capture | Opens a video with Export on Photo | have (30 Dec) | Export > More settings > This frame |
-| grid | 4 Shoot and record | Phone camera records; the take starts a project | missing | Build: camera input of the browser |
+| grid | 4 Shoot and record | Phone camera records; the take starts a project | have (30 Dec) | Home > All tools > Camera, and Camera beside From your phone, on phones |
 | grid | 5 Auto enhance | Pick a clip, Video quality opens | have (30 Dec) | Needs Video quality (see Video clip) |
 | grid | 6 Cover maker | Pick a video, Cover opens | have (30 Dec) | Needs Cover |
 | grid | 7 Auto captions | Pick a video, caption sheet opens | have | Home > Captions |
@@ -92,7 +92,7 @@ Have 13, badly placed 5, missing 9.
 | grid | 10 Audio tools > Enhance voice | Pick a video, voice made clearer | have (30 Dec) | Needs Enhance voice |
 | grid | 10 Audio tools > Extract audio | Pick a video, its sound becomes a clip | have (30 Dec) | Only inside: Audio > Yours > From a video |
 | Projects > tabs | Local, Trash | Trash keeps 30 days | have | Home > Recently deleted (30 days) |
-| Projects > chips | All, Video, Photo | Filters the list | missing | Only useful once photo projects exist |
+| Projects > chips | All, Video, Photo | Filters the list | have (30 Dec) | All, Videos, Photos above the projects, once there are both |
 | Projects > row menu | Rename, Duplicate, Delete | The project | have | Row > More: Rename, Duplicate, Select, Save a backup file, Delete |
 | Projects > Select | Select all, Delete (n) | Several to the Trash, one question first | have | Hold a row: All, Rename, Copy, Export, Save file, Delete |
 | Trash > row | Restore, Delete for good | The project | have | Bring back, Delete for good |
@@ -223,7 +223,7 @@ Have 36, badly placed 15, missing 33.
 | Video quality | Reduce image noise | 0 to 100, starts at 50 | have (30 Dec) | Build |
 | Video quality | Auto adjust | As in Smart | badly placed | As above |
 | Video quality | Stabilize | None, Minimal cropping, Recommended, Most stable; start None | have (30 Dec) | Build. We already follow points, so the base is there |
-| Video quality | Optical flow | Draws in-between pictures for slowed clips | missing | Heavy on phones; later |
+| Video quality | Optical flow | Draws in-between pictures for slowed clips | have (30 Dec) | Speed > Smooth slow-mo: Off, Faster, Better, for slowed clips; search finds it as optical flow and frame blending |
 | Video quality | Super resolution (off) | Model makes the picture larger and clearer | missing | Heavy; later or never |
 | Video quality | Remove flickers | Evens the light from picture to picture | have (30 Dec) | Build |
 | Bar > Remove BG > Auto removal | 16 Runs at once, second tap brings it back | Person cut out | have | Cutout > Quick, people only |
@@ -404,7 +404,7 @@ Have 5, badly placed 0, missing 1.
 | Bar > Adjust | 1 Up to four sliders of the effect, Reset | Names, ranges and starts come with each effect | have | Effect: Strength, Speed, Size, colours |
 | Bar > Replace | 2 The effects wall | Other effect, same length | have | Effect opens the wall |
 | Bar | 3 Duplicate, 5 Delete |  | have | Same |
-| Bar > Object | 4 All videos, Main video | Also on overlays, or only on the main track; the row says which | missing | Ours: Over everything, or This clip. Build Main video only |
+| Bar > Object | 4 All videos, Main video | Also on overlays, or only on the main track; the row says which | have (30 Dec) | Over everything, Main video, This clip, for effects, filters and Adjust layers; the row says Main video |
 | Bar > Layer | 6 To back, Backward, Forward, To front | Among effects of its kind | have | Layer |
 | New layer | Length | Starts at the playhead | have | 3 s |
 

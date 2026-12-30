@@ -2,7 +2,7 @@
 import { FEW } from './shaders.roto.ts';
 import { detailsOf, pairsOf, withWide } from './details.ts';
 import { KEEPS, LIKES_CUT, PASTS, STAGE_FX, TRAIL, type Worn, bodyAt, fileAt, lies, needOf, sparks, wornAt } from '../core/wear.ts';
-import { CUT_EDGE, type Clip, type Grade, type Project, type TextStyle, adjustOf, assetOf, backOf, clamp, clipEnd, keyed, live, mainTrack, newClip, sourceTime } from '../core/model.ts';
+import { CUT_EDGE, type Clip, type Grade, type Project, type TextStyle, adjustOf, assetOf, backOf, clamp, clipEnd, inOrder, keyed, live, mainTrack, newClip, sourceTime } from '../core/model.ts';
 import { EFFECTS, effectSets, FILTERS, OWN_LABELS, OWN_TONES, lookOf, TRANSITIONS, TRANS_SETS } from '../core/catalog.ts';
 import { bendOf, calmAt } from '../core/steady.ts';
 import { LIGHTS, mends, onFace } from '../core/relight.ts';
@@ -21,10 +21,10 @@ import { cover, fills } from './hidden.ts';
 import { CARE, type Care, SLIDE, SMEAR, SMEAR_V, type Way, shutter, slide, wayOf } from './smear.ts';
 import { nearly, nearness } from './shaders.near.ts';
 import { COPY, DETAIL, DITHER, DOWN, FX, GRAD, QUAD, QUICKSMALL, SMALLER, THROUGH, TRANS, UP, fxSource, stepSource, guided, layerSource, moveSource, transSource } from './shaders.ts';
-import { FLOW_SEE, FLOW_STEP, MOVES } from './shaders.more.ts';
+import { FLOW_FINE, FLOW_SEE, FLOW_STEP, MOVES, TWEEN } from './shaders.more.ts';
 
 export type Img = VideoFrame | ImageBitmap | OffscreenCanvas | ImageData | null; // null: keep the texture already uploaded
-export interface Picture { img: Img; w: number; h: number; rotation: number; key: string; at?: number; more?: { img: NonNullable<Img>; key: string }[] } // at: its time in the file. more: the next pictures of a sped-up clip, to be blended in
+export interface Picture { img: Img; w: number; h: number; rotation: number; key: string; at?: number; more?: { img: NonNullable<Img>; key: string }[]; next?: { img: NonNullable<Img>; key: string; k: number; way: boolean } } // next: the picture filmed after it and how far this moment is on the way there, for slowed clips. at: its time in the file. more: the next pictures of a sped-up clip, to be blended in
 export type Pictures = (c: Clip, t: number) => Picture | null;
 
 interface Tex { t: WebGLTexture; w: number; h: number; key: string }
@@ -42,6 +42,8 @@ const hex = (s: string): [number, number, number] => { const v = parseInt(s.slic
 const MASKS = ['none', 'linear', 'mirror', 'circle', 'rect', 'heart', 'star'];
 /** Blends that need to read the picture underneath, in the order the shader numbers them. */
 const DEEP: Clip['blend'][] = ['overlay', 'softlight', 'hardlight', 'dodge', 'burn', 'difference', 'linearburn', 'exclusion'];
+/** For slowed footage: the sizes it is compared at, and at each size how often the way is corrected. */
+const FINE = [256, 128, 64, 32, 16, 8], FINER = [[0, 3, 0], [1, 3, 0], [2, 3, 0], [3, 3, 0], [4, 2, 0], [5, 2, 0]];
 const FULL = new Float32Array([2, 0, 0, 0, 2, 0, -1, -1, 1]);
 /** Effects an animation borrows. */
 const needs = (c: Clip) => { const s = c.animIn + c.animOut + c.animLoop; return [...(/focus|whip|rush|soft/.test(s) ? ['blur'] : []), ...(/glitch/.test(s) ? ['glitch'] : [])]; };
@@ -180,6 +182,7 @@ export class Compositor {
     for (const [n, s] of [['down', DOWN], ['up', UP]] as const) if (!this.progs.has(n)) yield () => this.prog(n, s);
     if (p) for (const t of p.tracks) for (const c of t.clips) {
       if (c.cutout && !this.progs.has('cutedge')) { yield () => this.prog('cutfit', CUT_FIT); yield () => this.prog('cutseed', CUT_SEED); yield () => this.prog('cutmend', CUT_MEND); yield () => this.prog('cutedge', CUT_FINE); }
+      if (c.slowmo && !this.progs.has('tween')) { yield () => this.prog('tween', TWEEN); if (c.slowmo === 'flow') { yield () => this.prog('flowsee', FLOW_SEE); yield () => this.prog('flowfine', FLOW_FINE); } }
       if (c.motion && !this.progs.has('smear')) { yield () => this.prog('smear', SMEAR, SMEAR_V); yield () => this.prog('slide', SLIDE); }
       const g = graded(c.grade), l = !!cooked.get(c.filter);
       if ((g || l) && !this.progs.has(layerName(g, false, l))) yield () => this.layerProg(g, false, l);
@@ -592,25 +595,42 @@ export class Compositor {
    * Where each part of picture `a` goes in picture `b`, for a morph. Found on tiny grey copies, 16, 32 and 64 points long, so it costs
    * about the same on every device and gives the same answer in the preview and in the export.
    */
-  private flow(a: Fbo, b: Fbo): Tex {
-    const gl = this.gl, see = this.prog('flowsee', FLOW_SEE), step = this.prog('flowstep', FLOW_STEP), long = Math.max(a.w, a.h);
+  private flow(a: Tex, b: Tex, fine = ''): Tex {
+    const gl = this.gl, see = this.prog('flowsee', FLOW_SEE), step = fine ? this.prog('flowfine', FLOW_FINE) : this.prog('flowstep', FLOW_STEP), long = Math.max(a.w, a.h);
     const size = (n: number) => [Math.max(6, Math.round((a.w / long) * n)), Math.max(6, Math.round((a.h / long) * n))] as const;
     gl.disable(gl.BLEND);
     const pics: Fbo[] = [], down = this.prog('down', DOWN);
-    for (const n of [64, 32, 16, 8]) {
-      const f = this.fbo(`flow${n}`, ...size(n)), p = pics.length ? down : see; gl.useProgram(p.p); this.into(f);
+    if (fine && this.known?.key === fine && this.known.f === this.fbos.get(this.known.slot)) return this.known.f; // several moments between the same two pictures
+    const F = fine ? 'fine' : 'flow', S = fine ? (this.lightly ? FINE.slice(1) : FINE) : [64, 32, 16, 8];
+    for (const n of S) {
+      const f = this.fbo(`${F}${n}`, ...size(n)), p = pics.length ? down : see; gl.useProgram(p.p); this.into(f);
       if (pics.length) { this.bind(0, pics[0].t); gl.uniform1i(p.u.u_tex, 0); gl.uniform2f(p.u.u_px, 0.5 / f.w, 0.5 / f.h); }
       else { this.bind(0, a.t); this.bind(1, b.t); gl.uniform1i(p.u.A, 0); gl.uniform1i(p.u.B, 1); gl.uniform2f(p.u.u_px, 1 / f.w, 1 / f.h); }
       this.draw(p, FULL); pics.unshift(f);
     }
     let way: Fbo | null = null;
-    for (const [i, turns, stiff] of [[1, 12, 0.002], [2, 8, 0.006], [3, 5, 0.02]]) for (let j = 0; j < turns; j++) {
-      const s = pics[i], f: Fbo = this.fbo(`way${i}${j % 2}`, s.w, s.h);
+    let slot = '';
+    for (const [i, turns, stiff] of fine ? (this.lightly ? FINER.slice(0, -1) : FINER) : [[1, 12, 0.002], [2, 8, 0.006], [3, 5, 0.02]]) for (let j = 0; j < turns; j++) {
+      const s = pics[i]; slot = `${F}way${i}${j % 2}`; const f: Fbo = this.fbo(slot, s.w, s.h);
       gl.useProgram(step.p); this.into(f); this.bind(0, s.t); this.bind(1, pics[0].t); this.bind(2, way?.t ?? s.t);
       gl.uniform1i(step.u.u_see, 0); gl.uniform1i(step.u.u_mean, 1); gl.uniform1i(step.u.u_flow, 2); gl.uniform2f(step.u.u_px, 1 / s.w, 1 / s.h);
       gl.uniform1f(step.u.u_first, way ? 0 : 1); gl.uniform1f(step.u.u_stiff, stiff); this.draw(step, FULL); way = f;
     }
+    if (fine) this.known = { key: fine, slot, f: way! };
     return way!;
+  }
+  /** A weak device looks at a slowed clip more roughly while it is edited; the finished file gets all of it. */
+  lightly = false;
+  private known: { key: string; slot: string; f: Fbo } | null = null;
+
+  /** The picture that was the next one becomes the one before: it is on the graphics chip already. */
+  private swap(id: string, key: string) { const n = this.texs.get(`${id}~n`); if (n?.key !== key) return; const o = this.texs.get(id); this.texs.set(id, n); if (o) this.texs.set(`${id}~n`, o); else this.texs.delete(`${id}~n`); }
+  /** The picture between two filmed ones: every part moved on along its way, or both laid over each other. */
+  private tween(id: string, a: Tex, n: NonNullable<Picture['next']>, w: number, h: number): Tex {
+    const gl = this.gl, b = this.upload(`${id}~n`, n.img, n.key, w, h), out = this.fbo(`${id}:tween`, a.w, a.h), way = n.way ? this.flow(a, b, `${this.lightly ? 'l' : ''}${a.key}>${n.key}`) : null, p = this.prog('tween', TWEEN);
+    gl.disable(gl.BLEND); gl.useProgram(p.p); this.into(out); this.bind(0, a.t); this.bind(1, b.t); this.bind(2, (way ?? a).t);
+    gl.uniform1i(p.u.A, 0); gl.uniform1i(p.u.B, 1); gl.uniform1i(p.u.u_way, 2); gl.uniform1f(p.u.k, n.k); gl.uniform1f(p.u.u_on, way ? 1 : 0); this.draw(p, FULL);
+    return { t: out.t, w: a.w, h: a.h, key: `${a.key}>${n.key}@${n.k}${n.way}` };
   }
 
   /** The baked colour table of a grade. Clips with the same grade share one, and nothing is made anew while it stays the same. */
@@ -914,7 +934,9 @@ export class Compositor {
     if (!c.crop.m) c = live(c, clamp(t - c.start, 0, c.dur));
     const po = forcePose ?? pose(c, t);
     if (!only && (po.opacity <= 0 || !po.sx || !po.sy)) return;
+    if (pic.next) this.swap(c.id, pic.key);
     let tex: Tex = this.upload(c.id, pic.img, pic.key, pic.w, pic.h);
+    if (pic.next) tex = this.tween(c.id, tex, pic.next, pic.w, pic.h);
     let rotation = pic.rotation;
     const turned = rotation % 180 !== 0;
     const dw = turned ? pic.h : pic.w, dh = turned ? pic.w : pic.h;
@@ -925,7 +947,7 @@ export class Compositor {
     const need = c.effectAmount > 0 ? needOf(c.effect) : undefined, likes = c.effectAmount > 0 && LIKES_CUT.has(c.effect) && !!(c.matte || c.cutout || c.quickCut), wears = need === 'cut' || likes, mine = c.matte ? this.mattes.get(c.matte) : undefined;
     const line = matte || (wears && mine) ? this.outline(c, mine!, tex, pic, t, dw, dh, shown) : (c.cutout || (wears && c.quickCut)) && !c.matte && this.cutout ? this.segment(c, tex, pic, t, dw, dh, shown) : null, cut = c.cutout ? line : null;
     const time = t - c.start; let near = this.care ? nearness(Math.min(shownX, shownY)) : 0; // a weak phone draws plainly while it plays, finely when it stands and in the file
-    if (!pic.more?.length) tex = this.smaller(c.id, tex, pic.key, turned ? shownY : shownX, turned ? shownX : shownY);
+    if (!pic.more?.length) tex = this.smaller(c.id, tex, tex.key, turned ? shownY : shownX, turned ? shownX : shownY);
     if (pic.more?.length) {
       const more = pic.more, base = tex, s = Math.min(1, Math.max(1920, W, H) / Math.max(pic.w, pic.h), Math.max(Math.abs(w * po.sx), Math.abs(h * po.sy)) / (Math.max(pic.w, pic.h) * Math.max(0.05, 1 - Math.max(c.crop.l + c.crop.r, c.crop.t + c.crop.b))));
       tex = this.average(c.id + ':mix', more.length + 1, Math.max(2, pic.w * s), Math.max(2, pic.h * s), (i) => (i ? this.upload(`${c.id}~${i}`, more[i - 1].img, more[i - 1].key, pic.w, pic.h).t : base.t));
@@ -1169,37 +1191,34 @@ export class Compositor {
     } else scene(seen(A), screen);
 
     let front: Clip | null = null, bare = true, last = !top && !(A && B) ? seen(A)?.id : undefined; // front: footage whose people walk in front of what was just drawn; bare: nothing but that footage lay under it; last: what was drawn last
-    for (const tk of p.tracks) {
-      if (tk.kind === 'main' || tk.kind === 'audio' || tk.hidden) continue;
-      for (let c of tk.clips) {
-        if (c === top) on = true;
-        if (!on || t < c.start || t >= clipEnd(c) || c.off) continue;
-        const near = c.space && footOf(p, c.space.scene, t), file = c.space && this.scenes.get(c.space.scene); let m: M3 | null = null;
-        if (c.space && file) { // stands in the scene of a footage clip: seen only together with it
-          m = near ? sheetOf(p, file, c.space, near, t, pics(near, t)?.at, middle(c, t)) : null; if (!m) continue;
-        }
-        // The people come back first, lying as their footage lies: only then does the sheet of the next thing count.
-        const after = !!m && !!c.space!.behind && !(A && B); if (front && (!after || near !== front)) { this.person(front, t, W, H, k, pics, screen, bare); front = null; }
-        if (after && !front) { front = near!; bare = straight || last === near!.id; if (!bare) { const cp = this.prog('copy', COPY); this.into(this.fbo('under', W, H)); gl.disable(gl.BLEND); gl.useProgram(cp.p); this.bind(0, screen.t); gl.uniform1i(cp.u.u_tex, 0); gl.uniform1f(cp.u.u_dim, 1); this.draw(cp, FULL); } }
-        if (m) { this.tilt = inClip(m); this.big = grown(m, W / H); } last = c.id;
-        this.target = screen;
-        if (c.kind === 'text' || c.kind === 'sticker') this.textLayer(c, t, W, H, k, p);
-        else if (c.kind === 'fx') {
-          c = live(c, t - c.start);
-          let tex: Tex = screen;
-          if (c.effect) tex = this.effect(c.effect, c.effectAmount * (c.mask.shape === 'none' ? pose(c, t).opacity : 1), tex, t - c.start, 'layer', c)!;
-          const out = this.fbo(screen.key === 'main' ? 'alt' : 'main', W, H), part = c.mask.shape !== 'none';
-          this.into(out); gl.disable(gl.BLEND);
-          // An effect on a part of the picture: first the picture as it is, then the changed one through the mask.
-          if (part) { const cp = this.prog('copy', COPY); gl.useProgram(cp.p); this.bind(0, screen.t); gl.uniform1i(cp.u.u_tex, 0); gl.uniform1f(cp.u.u_dim, 1); this.draw(cp, FULL); this.blend('normal'); }
-          this.layer(tex, c, { ...FLAT, opacity: part ? pose(c, t).opacity : 1 }, W, H, W, H, t, { plain: true, full: true });
-          screen = out;
-        } else {
-          const pic = c === top ? high : pics(c, t);
-          if (pic) this.media(c, pic, t, W, H, k); else missing.push(c.id);
-        }
-        this.tilt = null; this.big = 1;
+    for (let c of inOrder(p)) {
+      if (c === top) on = true;
+      if (!on || t < c.start || t >= clipEnd(c) || c.off) continue;
+      const near = c.space && footOf(p, c.space.scene, t), file = c.space && this.scenes.get(c.space.scene); let m: M3 | null = null;
+      if (c.space && file) { // stands in the scene of a footage clip: seen only together with it
+        m = near ? sheetOf(p, file, c.space, near, t, pics(near, t)?.at, middle(c, t)) : null; if (!m) continue;
       }
+      // The people come back first, lying as their footage lies: only then does the sheet of the next thing count.
+      const after = !!m && !!c.space!.behind && !(A && B); if (front && (!after || near !== front)) { this.person(front, t, W, H, k, pics, screen, bare); front = null; }
+      if (after && !front) { front = near!; bare = straight || last === near!.id; if (!bare) { const cp = this.prog('copy', COPY); this.into(this.fbo('under', W, H)); gl.disable(gl.BLEND); gl.useProgram(cp.p); this.bind(0, screen.t); gl.uniform1i(cp.u.u_tex, 0); gl.uniform1f(cp.u.u_dim, 1); this.draw(cp, FULL); } }
+      if (m) { this.tilt = inClip(m); this.big = grown(m, W / H); } last = c.id;
+      this.target = screen;
+      if (c.kind === 'text' || c.kind === 'sticker') this.textLayer(c, t, W, H, k, p);
+      else if (c.kind === 'fx') {
+        c = live(c, t - c.start);
+        let tex: Tex = screen;
+        if (c.effect) tex = this.effect(c.effect, c.effectAmount * (c.mask.shape === 'none' ? pose(c, t).opacity : 1), tex, t - c.start, 'layer', c)!;
+        const out = this.fbo(screen.key === 'main' ? 'alt' : 'main', W, H), part = c.mask.shape !== 'none';
+        this.into(out); gl.disable(gl.BLEND);
+        // An effect on a part of the picture: first the picture as it is, then the changed one through the mask.
+        if (part) { const cp = this.prog('copy', COPY); gl.useProgram(cp.p); this.bind(0, screen.t); gl.uniform1i(cp.u.u_tex, 0); gl.uniform1f(cp.u.u_dim, 1); this.draw(cp, FULL); this.blend('normal'); }
+        this.layer(tex, c, { ...FLAT, opacity: part ? pose(c, t).opacity : 1 }, W, H, W, H, t, { plain: true, full: true });
+        screen = out;
+      } else {
+        const pic = c === top ? high : pics(c, t);
+        if (pic) this.media(c, pic, t, W, H, k); else missing.push(c.id);
+      }
+      this.tilt = null; this.big = 1;
     }
     if (front) this.person(front, t, W, H, k, pics, screen, bare);
     this.screen = straight ? null : screen.t;
@@ -1229,7 +1248,7 @@ export class Compositor {
   /** Whether people have to come back over other layers than their own footage, which needs what is drawn to be read. In the order of drawing, as render() does it. */
   private mixed(p: Project, t: number) {
     let front: Clip | null = null, last = mainTrack(p).hidden ? undefined : mainTrack(p).clips.find((c) => t >= c.start && t < clipEnd(c) && !c.off)?.id;
-    for (const tk of p.tracks) if (tk.kind !== 'main' && tk.kind !== 'audio' && !tk.hidden) for (const c of tk.clips) {
+    for (const c of inOrder(p)) {
       if (t < c.start || t >= clipEnd(c) || c.off) continue; const near = c.space?.behind && this.scenes.has(c.space.scene) ? footOf(p, c.space.scene, t) : null;
       if (near && near !== front && last !== near.id) return true; front = near; last = c.id;
     }
