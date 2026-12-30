@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { imp, load, project, put, tool } from '../build.mjs';
+import { imp, load, project, put, text, tool } from '../build.mjs';
 import { MEDIA, OUT, exportTo, probeFile, sleep } from '../lib.mjs';
 const keep = async (t, name) => { if (process.env.SHOTS) await t.page.screenshot({ path: `${process.env.SHOTS}/${t.d.w}-${name}.png` }); };
 const raw = (f, w, h, more = []) => execFileSync('ffmpeg', ['-v', 'error', '-i', f, ...more, '-vf', `scale=${w}:${h}:flags=area`, '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-'], { maxBuffer: 1e9 });
@@ -10,7 +10,7 @@ const rgb = (d) => { const o = new Uint8Array((d.length / 4) * 3); for (let i = 
 const off = (a, b) => { let s = 0; const n = Math.min(a.length, b.length); for (let i = 0; i < n; i++) s += Math.abs(a[i] - b[i]); return s / n; };
 const px = (t, at, W, H) => t.ev(async (at, W, H) => { await T.flush(); return Array.from(await T.pixels(at, W, H)); }, at, W, H);
 const fileOf = async (t, sel, name) => { const d = await t.ev(async (q) => { const v = document.querySelector(q); if (!v) throw new Error(document.querySelector('.xport')?.innerText ?? 'no file'); const b = new Uint8Array(await (await fetch(v.src)).arrayBuffer()); let s = ''; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768)); return btoa(s); }, sel); fs.mkdirSync(OUT, { recursive: true }); const f = path.join(OUT, name); fs.writeFileSync(f, Buffer.from(d, 'base64')); return f; };
-const open = async (t, name) => { if (t.d.touch) { await t.ev(() => epic.set({ sel: [], sheet: null })); await sleep(250); await tool(t, name); } else await t.ev((n) => epic.set({ sheet: { Cover: 'cover', Search: 'find', Stickers: 'stickers' }[n], ...(n === 'Stickers' ? { panel: 'stickers' } : {}) }), name); await sleep(1100); };
+const open = async (t, name) => { if (t.d.touch) { await t.ev(() => epic.set({ sel: [], sheet: null })); await sleep(250); await tool(t, name); } else await t.ev((n) => epic.set({ sheet: { Cover: 'cover', Search: 'find', Stickers: 'stickers', Transcript: 'transcript' }[n], ...(n === 'Stickers' ? { panel: 'stickers' } : {}) }), name); await sleep(1100); };
 
 export default {
   /** A moment or a photo becomes the cover: the picture shown, the saved project's picture and the first picture of the file. */
@@ -63,5 +63,21 @@ export default {
     await open(t, 'Stickers'); await (await t.page.$('.px-cats input[type=file]')).uploadFile(path.join(MEDIA, 'pic.jpg')); await sleep(1500); const o = await last(); t.check('your own photo lies over the video', o?.kind === 'image', o);
     await open(t, 'Stickers'); await t.ui.press(/^Shapes$/); await sleep(400); const at = await t.ev(() => { const b = document.querySelector('[aria-label="Add Heart"]'); b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }), count = () => t.ev(() => epic.get().project.tracks.flatMap((k) => k.clips).length), before = await count();
     if (t.d.touch) { await t.page.touchscreen.touchStart(...at); await sleep(700); await t.page.touchscreen.touchEnd(); } else { await t.page.mouse.move(...at); await t.page.mouse.down(); await sleep(700); await t.page.mouse.up(); } await sleep(400); t.check('held, it is kept and not added', (await count()) === before, before); await t.ui.press(/^Favorites$/); await sleep(400); await keep(t, 'kept'); const k = await t.ev(() => [...document.querySelectorAll('.px-stk button')].map((b) => b.getAttribute('aria-label'))); t.check('and lies under Favorites', k.length === 1, k); t.check('no script errors', !t.errors.length, t.errors.slice(0, 3));
+  },
+  /** The video is cut by its words: one, several, a whole line, the pauses and the ums. What is left still says each word at its moment. */
+  async transcript(t) {
+    const [a] = await imp(t, 'talks.mp4'), p = project([a], 360, 640), D = Math.min(12, a.duration); put(p, a, { fit: 'cover', dur: D, span: D });
+    const tr = { ...structuredClone(p.tracks[0]), id: 'caps', kind: 'text', clips: [] }; p.tracks.push(tr); const W = [['Hello', 0.5, 0.9], ['um', 1, 1.3], ['all', 1.4, 1.8], ['of', 1.9, 2], ['you', 2.05, 2.4], ['This', 4, 4.3], ['one', 4.35, 4.7], ['goes', 4.8, 5.1], ['And', 7, 7.3], ['this', 7.4, 7.7], ['stays', 7.8, 8.3]];
+    for (const [i, from, to] of [['c1', 0, 5], ['c2', 5, 8], ['c3', 8, 11]]) { const ws = W.slice(from, to), c = text(p, ws.map((w) => w[0]).join(' '), { start: ws[0][1], dur: ws.at(-1)[2] - ws[0][1] }); for (const k of p.tracks) k.clips = k.clips.filter((x) => x !== c); c.id = i; c.caption = true; c.words = ws.map(([text, s, e]) => ({ text, start: +(s - ws[0][1]).toFixed(3), end: +(e - ws[0][1]).toFixed(3) })); tr.clips.push(c); }
+    p.tracks = p.tracks.filter((k) => k.clips.length); await load(t, p); await open(t, 'Transcript'); await keep(t, 'said');
+    const len = () => t.ev(() => Math.max(...epic.get().project.tracks.flatMap((k) => k.clips).map((c) => c.start + c.dur))), words = () => t.ev(() => [...document.querySelectorAll('.ed-line p button')].map((b) => b.textContent).join(' ')), hit = (n) => t.ev((n) => { const b = [...document.querySelectorAll('.ed-line p button')].find((x) => x.textContent === n); b.scrollIntoView({ block: 'center' }); b.click(); }, n);
+    t.check('every word is there', (await words()) === W.map((w) => w[0]).join(' '), await words()); let l0 = await len();
+    /** What is said now lies in the main clips where it was in the file. */
+    const true_ = async () => { const bad = await t.ev((W) => { const p = epic.get().project, m = p.tracks.find((k) => k.kind === 'main').clips, out = []; for (const c of p.tracks.flatMap((k) => k.clips).filter((c) => c.caption)) for (const w of c.words) { const at = c.start + w.start + 0.02, k = m.find((x) => at >= x.start && at < x.start + x.dur), f = k && k.in + at - k.start, o = W.find((x) => x[0] === w.text); if (!k || Math.abs(f - 0.02 - o[1]) > 0.03) out.push([w.text, f, o[1]]); } return out; }, W); return bad; };
+    await hit('all'); await hit('you'); await sleep(200); await keep(t, 'said-pick'); await t.ui.press(/^Delete$/); await sleep(400); let l = await len(); t.check('three words go with their second of video', (await words()) === 'Hello um This one goes And this stays' && l0 - l > 0.9 && l0 - l < 1.6, [await words(), l0 - l]); t.check('the others keep their moments', !(await true_()).length, await true_()); l0 = l;
+    await t.ui.press(/^Remove "um"/); await sleep(400); l = await len(); t.check('um goes', !/um/.test(await words()) && l0 - l > 0.25, [await words(), l0 - l]); l0 = l;
+    await t.ev(() => document.querySelectorAll('.ed-line .ed-bin')[1].click()); await sleep(400); l = await len(); t.check('a whole line goes', (await words()) === 'Hello And this stays' && l0 - l > 1, [await words(), l0 - l]); l0 = l;
+    await t.ui.press(/^Pauses$/); await sleep(500); await keep(t, 'said-pauses'); const say = await t.ev(() => document.querySelector('.ed-pauses .btn.accent').textContent); if (/^Remove/.test(say)) { await t.ui.press(/^Remove (one|\d+) pause/); await sleep(400); l = await len(); t.check('the pauses go', l < l0 - 0.2, [say, l0, l]); } else t.measure('no pause', say); t.check('still each word at its moment', !(await true_()).length, await true_());
+    await t.ui.press(/^undo/i).catch(() => {}); await sleep(200); t.check('main clips lie end to end', await t.ev(() => epic.get().project.tracks.find((k) => k.kind === 'main').clips.every((c, i, l) => !i || Math.abs(c.start - l[i - 1].start - l[i - 1].dur) < 1e-3))); t.check('no script errors', !t.errors.length, t.errors.slice(0, 3));
   },
 };
