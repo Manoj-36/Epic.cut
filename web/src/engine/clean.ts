@@ -82,7 +82,7 @@ export class Cleaner {
     const mr = this.mr, mi = this.mi; for (let k = 0; k < HALF; k++) { const [a, b] = X(k); mr[k] = a / WIN; mi[k] = b / WIN; }
     if (this.judge()) {
       spread(gf, this.g); gf[0] *= 0.05; gf[1] *= 0.12; gf[2] *= 0.8; // no voice is as low as 50 Hz, but every road and every motor is
-      this.open = Math.max(this.said > 0.1 ? 1 : this.said * 10, this.open * 0.985) * Math.min(1, Math.max(0, (this.restless - 1.9) / 1.3));
+      this.open = Math.max(this.said > 0.1 ? 1 : this.said * 10, this.open * 0.985) * Math.min(1, Math.max(0, (this.restless - 1.3) / 0.3));
       for (let k = 0; k < WIN; k++) { const g = Math.max(this.floor, gf[k < HALF ? k : WIN - k]); re[k] *= g; im[k] *= g; }
     } else { this.open *= 0.985; for (let k = 0; k < WIN; k++) { re[k] *= this.floor; im[k] *= this.floor; } }
     fft.run(im, re);
@@ -92,10 +92,10 @@ export class Cleaner {
   /** Between words nothing at all has to stay. A pause is only known once it is there, so the sound waits 30 ms, and no word loses its first letter. */
   private wait(l: Float32Array, r: Float32Array) {
     const { late, opens } = this, i = this.turn % LATE, a = late[i * 2], b = late[i * 2 + 1], was = this.shut; opens.push(this.open); if (opens.length > LATE + 1) opens.shift(); this.turn++;
-    const o = Math.max(...opens), k = Math.min(1, Math.max(0, (o - 0.1) / 0.5)); this.shut = Math.max(this.least, k);
+    const o = Math.max(...opens), k = Math.min(1, Math.max(0, (o - 0.1) / 0.5)); this.calm = k > 0 ? 0 : this.calm + 1; /* where nobody has said a word for half a second, what is left goes further down */ this.shut = Math.max(this.least * Math.max(this.least, Math.min(1, 0.94 ** (this.calm - 50))), k);
     for (let q = 0; q < FRAME; q++) { const g = was + ((this.shut - was) * q) / FRAME, x = l[q], y = r[q]; l[q] = a[q] * g; r[q] = b[q] * g; a[q] = x; b[q] = y; }
   }
-  private late = Array.from({ length: LATE * 2 }, () => new Float32Array(FRAME)); private opens: number[] = []; private open = 0; private said = 0; private shut = 1; private turn = 0; private least: number; private mean = new Float64Array(BANDS); private swingy = new Float64Array(BANDS).fill(0.08); private restless = 9; private up = new Float64Array(BANDS);
+  private late = Array.from({ length: LATE * 2 }, () => new Float32Array(FRAME)); private opens: number[] = []; private open = 0; private said = 0; private calm = 0; private shut = 1; private turn = 0; private least: number; private mean = new Float64Array(BANDS); private swingy = new Float64Array(BANDS).fill(0.015); private restless = 9; private heard = 0; private up = new Float64Array(BANDS);
   private mr = new Float64Array(HALF); private mi = new Float64Array(HALF);
 
   /** Fills `g`, the share of voice in each band. False when there is nothing to hear. */
@@ -116,7 +116,7 @@ export class Cleaner {
     feat[40] = 0.01 * (T - 300);
     let v = 0; for (const a of this.ceps) { let m = 1e15; for (const b of this.ceps) if (a !== b) { let d = 0; for (let k = 0; k < BANDS; k++) d += (a[k] - b[k]) ** 2; if (d < m) m = d; } v += m; } feat[41] = v / CEPS - 2.1;
     // Talk is never even for long. What has the same strength in every band for half a second is a hiss or a motor, even where the network takes it for a voice.
-    const up = this.up; if (this.restless === 9) this.mean.set(ly); for (let b = 0; b < BANDS; b++) { const d = ly[b] - this.mean[b]; this.mean[b] += 0.025 * d; this.swingy[b] += 0.025 * (d * d - this.swingy[b]); up[b] = Math.sqrt(this.swingy[b]) / CHANCE[b]; } up.sort(); this.restless = (up[BANDS - 1] + up[BANDS - 2] + up[BANDS - 3] + up[BANDS - 4]) / 4;
+    const up = this.up, soon = Math.max(0.025, 1 / ++this.heard); /* quick at first, then half a second */ for (let b = 0; b < BANDS; b++) { const d = ly[b] - this.mean[b]; this.mean[b] += soon * d; if (this.heard > 6) this.swingy[b] += Math.min(0.1, soon) * (d * d - this.swingy[b]); up[b] = Math.sqrt(this.swingy[b]) / CHANCE[b]; } up.sort(); this.restless = (up[BANDS - 1] + up[BANDS - 2] + up[BANDS - 3] + up[BANDS - 4]) / 4;
     const { net, ds, ni, gi, sv, sn, sg } = this;
     for (let i = 0; i < 24; i++) ds[i] = Math.tanh(net.dense.b[i] + row(net.dense.w, i * 42, feat, 42));
     gru(net.vad, sv, ds); ni.set(ds); ni.set(sv, 24); ni.set(feat, 48); gru(net.noise, sn, ni); gi.set(sv); gi.set(sn, 24); gi.set(feat, 72); gru(net.gain, sg, gi);

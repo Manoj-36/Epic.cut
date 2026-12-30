@@ -78,7 +78,7 @@ describe('loudness', () => {
   });
   it('brings quiet and loud clips to the wish within half a unit, with nothing over the top', { timeout: 60000 }, async () => {
     const y = talk(6), off: string[] = [];
-    for (const k of [0.02, 0.2, 1.5]) for (const to of [-23, -16, -14]) for (const o of [{}, { voice: 'telephone' }, { enhance: 0.6 }] as Partial<Clip>[]) { const x = y.map((v) => v * k), [p, c] = project(x, o), r = (await new Mixer(() => reader(x) as never).loudness(p, c, to, CEILING))!; c.even = { to, gain: r.gain }; const z = await play(x, p), got = loud(z); if (Math.abs(got - to) > 0.5 || top(z) > 0.9) off.push(`${k} ${to} ${JSON.stringify(o)}: ${got.toFixed(2)} top ${top(z).toFixed(2)}`); }
+    for (const k of [0.02, 0.2, 1.5]) for (const to of [-23, -16, -14]) for (const o of [{}, { voice: 'telephone' }, { enhance: 0.6 }] as Partial<Clip>[]) { const x = y.map((v) => v * k), [p, c] = project(x, o), r = (await new Mixer(() => reader(x) as never).loudness(p, c, to, CEILING))!; c.even = { to, gain: r.gain }; const z = await play(x, p), got = loud(z); if (Math.abs(got - to) > 0.5 || top(z) > 0.9) off.push(`${k} ${to} ${JSON.stringify(o)}: ${got.toFixed(2)} top ${top(z).toFixed(2)} gain ${r.gain.toFixed(1)}`); }
     expect(off).toEqual([]);
   });
   it('ten times as loud does not crackle', async () => {

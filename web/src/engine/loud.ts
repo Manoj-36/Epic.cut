@@ -23,8 +23,8 @@ export class Loudness {
     if (!loud.length) return -70;
     const gate = lufs(mean(loud)) - 10; return lufs(mean(loud.filter((v) => lufs(v) > gate)));
   }
-  /** The gain that brings it to a loudness once the limiter has done its part. At most 40 dB up. */
-  gainFor(to: number, top: number) { let a = 1e-3, b = 100; if (this.value() <= -69) return 1; for (let i = 0; i < 24; i++) { const m = Math.sqrt(a * b); if (this.value(m, top) < to) a = m; else b = m; } return Math.sqrt(a * b); }
+  /** The gain that brings it to a loudness once the limiter has done its part. At most 46 dB up. */
+  gainFor(to: number, top: number) { let a = 1e-3, b = 200; if (this.value() <= -69) return 1; for (let i = 0; i < 24; i++) { const m = Math.sqrt(a * b); if (this.value(m, top) < to) a = m; else b = m; } return Math.sqrt(a * b); }
 }
 const sample = (x: number[]) => { let m = 0; for (const v of x) if (v > m) m = v; return [m]; };
 
