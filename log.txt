@@ -1,0 +1,91 @@
+pass 90-robust/memory (low, 19.4s)
+     {"rounds":[{"round":1,"pageMB":18.3,"workerMB":19.2,"decoders":0,"pictures":0},{"round":5,"pageMB":18.9,"workerMB":23.5,"decoders":0,"pictures":0},{"round":9,"pageMB":19,"workerMB":20.5,"decoders":0,"pictures":0}]}
+     device: {"tier":"low","draw":44.6,"decode":0}
+skip 90-robust/offline (low, 4.0s) the dev server has no service worker: give --url of the built app
+pass 90-robust/graphicsLost (low, 7.5s)
+     device: {"tier":"low","draw":44.6,"decode":0}
+    ✗ no page freeze over 400 ms while starting: [{"at":1495,"ms":704},{"at":2250,"ms":235},{"at":3240,"ms":301},{"at":3542,"ms":99}]
+FAIL 90-robust/startup (low, 6.5s)
+     {"bootMs":3234,"longTasks":[{"at":1495,"ms":704},{"at":2250,"ms":235},{"at":3240,"ms":301},{"at":3542,"ms":99}]}
+     device: {"tier":"low","draw":45.4,"decode":0}
+pass 90-robust/pageStaysFreeOnImport (low, 8.0s)
+     {"longTasks":[]}
+     device: {"tier":"low","draw":45,"decode":0}
+pass 90-robust/thumbnails (low, 7.7s)
+     {"hd.mp4":{"firstMs":35,"lastMs":806,"arrived":20},"code.mp4":{"firstMs":44,"lastMs":211,"arrived":20},"longgop.mp4":{"firstMs":118,"lastMs":1211,"arrived":20}}
+     device: {"tier":"low","draw":44.6,"decode":278}
+skip 94-panels/onceOnly (low, 3.8s) the computer layout only
+skip 94-panels/chooseAndChange (low, 3.9s) the computer layout only
+     device: {"tier":"low","draw":44.7,"decode":0}
+skip 94-panels/trackHeads (low, 3.7s) the computer layout only
+pass 95-screen/firstScreen (low, 6.1s)
+     device: {"tier":"low","draw":44.4,"decode":0}
+pass 95-screen/everythingHasAName (low, 4.4s)
+     device: {"tier":"low","draw":44.3,"decode":0}
+pass 95-screen/touchTargets (low, 4.8s)
+     device: {"tier":"low","draw":44.5,"decode":0}
+pass 95-screen/playButton (low, 6.0s)
+     device: {"tier":"low","draw":46.8,"decode":356}
+pass 95-screen/undoRedoButtons (low, 5.3s)
+     device: {"tier":"low","draw":45.1,"decode":0}
+pass 95-screen/splitButton (low, 5.2s)
+     device: {"tier":"low","draw":44.6,"decode":0}
+pass 95-screen/deleteButton (low, 5.2s)
+     device: {"tier":"low","draw":45,"decode":0}
+pass 95-screen/tapSelects (low, 6.0s)
+     device: {"tier":"low","draw":45.1,"decode":0}
+pass 95-screen/nothingSelectedTools (low, 4.6s)
+     device: {"tier":"low","draw":45.3,"decode":0}
+pass 95-screen/dragTimelineScrubs (low, 5.6s)
+     device: {"tier":"low","draw":44.9,"decode":0}
+pass 95-screen/pinchZooms (low, 5.3s)
+     device: {"tier":"low","draw":45.8,"decode":0}
+pass 95-screen/dragEdgeTrims (low, 8.3s)
+     device: {"tier":"low","draw":44.3,"decode":22}
+pass 95-screen/holdAndDragReorders (low, 8.7s)
+     device: {"tier":"low","draw":45.9,"decode":0}
+pass 95-screen/panelsOpen (low, 15.2s)
+     device: {"tier":"low","draw":45.4,"decode":0}
+pass 95-screen/addTextByTapping (low, 6.5s)
+     device: {"tier":"low","draw":44.4,"decode":0}
+pass 95-screen/speedSlider (low, 7.4s)
+     device: {"tier":"low","draw":45.2,"decode":0}
+pass 95-screen/exportDialog (low, 5.7s)
+     device: {"tier":"low","draw":44.4,"decode":0}
+skip 95-screen/keyboard (low, 3.7s) keyboards only
+    ✗ opens where the person left off
+FAIL 95-screen/keepsWorkAfterReload (low, 25.7s)
+     device: {"tier":"low","draw":44.4,"decode":0}
+pass 95-screen/sideways (low, 5.6s)
+     device: {"tier":"low","draw":44.3,"decode":0}
+pass 95-screen/timelineStaysLight (low, 11.4s)
+     {"pageFrames":{"paints":10,"paintMedian":4.1,"paintP95":10.9,"idleP95":18,"median":16,"p95":33,"worst":75,"longTasks":3,"longest":68}}
+     device: {"tier":"low","draw":44.5,"decode":51}
+pass 96-reach/found (low, 49.9s)
+     device: {"tier":"low","draw":44.8,"decode":0}
+pass 96-reach/inEditor (low, 70.8s)
+     device: {"tier":"low","draw":45.2,"decode":0}
+pass 96-reach/sheets (low, 205.1s)
+     {"looked at":["Captions","Filters","Adjust","Aspect ratio","Text","Audio","Transitions","Stickers","Transcript","Background","Type to edit","Templates","Hide, lock","Cover","Search","Project","Speed","Volume","Filters","Animations","Effects","Body effects","Adjust","Retouch","Video quality","Remove BG","Relight","Stabilize","Tracking","Mask","Chroma key","Opacity","Transform","Auto reframe","Motion blur","Audio effects","Reduce noise","Enhance voice","Loudness","Fade","Beats","Keyframes","Type to edit"]}
+     device: {"tier":"low","draw":44.8,"decode":231}
+pass 96-reach/texts (low, 21.4s)
+     device: {"tier":"low","draw":45.2,"decode":0}
+pass 96-reach/cutout (low, 45.7s)
+     device: {"tier":"low","draw":44.9,"decode":0}
+pass 96-reach/exportDialog (low, 17.4s)
+     device: {"tier":"low","draw":44.7,"decode":0}
+pass 97-walk/addedIsSeen (low, 11.5s)
+     device: {"tier":"low","draw":44.2,"decode":43}
+skip 97-walk/edgeUnderCutButton (low, 3.5s) on phones the button makes way for the chosen clip
+pass 97-walk/sidewaysBar (low, 5.5s)
+     device: {"tier":"low","draw":44.9,"decode":32}
+pass 97-walk/leavingClosesThePanel (low, 6.2s)
+     device: {"tier":"low","draw":44.2,"decode":34}
+pass 97-walk/noRoomLeft (low, 5.1s)
+     device: {"tier":"low","draw":45,"decode":0}
+pass 98-edit/reel (low, 186.3s)
+     {"what the film holds":{"clips":12,"tracks":6,"seconds":25.857375},"file":{"streams":[{"codec_name":"h264","codec_type":"video","width":360,"height":640,"avg_frame_rate":"24/1","start_time":"0.000000","duration":"25.875000","nb_read_frames":"621"},{"codec_name":"aac","codec_type":"audio","sample_rate":"48000","channels":2,"avg_frame_rate":"0/0","start_time":"0.000000","duration":"25.877333","nb_read_frames":"1213"}],"format":{"format_name":"mov,mp4,m4a,3gp,3g2,mj2","duration":"25.877333","size":"2578515"}},"steps that work":"54 of 54","slow here":["the finished file 37 s"]}
+     device: {"tier":"low","draw":45.3,"decode":20}
+pass 98-every/none (low, 182.7s)
+     {"opens nothing":["Split","Mute clips"],"nothing chosen":{"tools":["Split","Filters","Aspect ratio","Text","Transitions","Overlay","Background","3D text","Mute clips","Hide, lock","Cover","Project"],"pressed":183,"seconds":178}}
+     device: {"tier":"low","draw":49.1,"decode":59}
