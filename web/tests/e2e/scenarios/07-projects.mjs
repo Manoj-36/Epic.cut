@@ -37,7 +37,7 @@ export default {
     const home = async () => { await t.ev(() => epic.set({ view: 'home', sheet: null, sel: [] })); await sleep(400); }, now = () => t.ev(() => { const s = epic.get(); return { panel: s.panel, sheet: s.sheet, inspect: s.inspect }; });
     await home(); await pick(() => t.ui.press(/^New video$/), 'code.mp4'); t.check('New video', (await t.ev(() => epic.get().view)) === 'editor'); await home();
     const tap = (name, inAll) => (inAll ? t.ev((n) => [...document.querySelectorAll('.tools-list button')].find((b) => b.innerText.trim() === n).click(), name) : t.ui.press(new RegExp(`^${name}$`)));
-    const ways = [['Captions', 'captions'], ['Cut out', 'cutout'], ['Effects', 'effects'], ['Filters', 'filters'], ['Text', 'text']], more = [...ways, ['Adjust colours', 'adjust'], ['Speed', 'speed'], ['Follow something', 'track'], ['3D text', 'space']];
+    const ways = [['Captions', 'captions'], ['Remove BG', 'cutout'], ['Effects', 'effects'], ['Filters', 'filters'], ['Text', 'text']], more = [...ways, ['Adjust colors', 'adjust'], ['Speed', 'speed'], ['Follow something', 'track'], ['3D text', 'space']];
     for (const [list, inAll] of [[ways, false], [more, true]]) {
       const open = async () => { if (inAll) { await t.ui.press(/^All tools$/); await sleep(300); } };
       for (const [name, look] of [['Match edit', () => text(t, '.ce')], ['Podcast', async () => (/Podcast/.test(await text(t, '[aria-modal=true]')) ? 'yes' : '')], ['Templates', async () => (/Templates/.test(await text(t, '[aria-modal=true]')) ? 'yes' : '')]]) { await open(); await tap(name, inAll); await sleep(500); t.check(`${name}${inAll ? ', under All tools' : ''}`, !!(await look())); await t.page.keyboard.press('Escape'); await sleep(300); }

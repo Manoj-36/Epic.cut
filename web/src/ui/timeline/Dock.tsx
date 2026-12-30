@@ -32,7 +32,7 @@ const TOOLS: Item[] = [
   ['effects', 'effects', 'Effects', sheet('fx')], ['text', 'text', 'Text', () => set({ sheet: 'text', panel: 'text', texts: false })], ['audio', 'audio', 'Audio', sheet('audio')], ['transitions', 'transitions', 'Transitions', sheet('transitions')], ['stickers', 'stickers', 'Stickers', sheet('stickers')], ['overlay', 'overlay', 'Overlay', () => { set({ sheet: null }); addMedia('overlay'); }],
   ['background', 'background', 'Background', () => set({ sheet: 'background' })], ['type', 'typed', 'Type to edit', () => set({ sheet: 'type' })], ['space', 'space', '3D text', () => { set({ sheet: null }); openSpace(); }], ['templates', 'templates', 'Templates', sheet('templates')],
   ['quiet', 'mute', 'Mute clips', () => { set({ sheet: null }); flipSound(); }], ['marker', 'marker', 'Marker', () => { set({ sheet: null }); toggleMarker(); }], ['rows', 'rows', 'Hide, lock', () => set({ sheet: 'rows' })], ['edit', 'clip', 'Edit clip', () => { set({ sheet: null }); selectNear(); }],
-  ['project', 'folder', 'Project', () => set({ sheet: 'project' })],
+  ['cover', 'cover', 'Cover', () => set({ sheet: 'cover' })], ['find', 'search', 'Search', () => set({ sheet: 'find' })], ['project', 'folder', 'Project', () => set({ sheet: 'project' })],
 ];
 const flipSound = () => { edit((p) => { const t = p.tracks.find((q) => q.kind === 'main')!; t.muted = !t.muted; }); settle(); };
 
@@ -56,6 +56,48 @@ const textTools = (c: Clip, tab: (id: string) => () => void): Item[] => {
 /** Effects opens a short row of its own: on the picture, or on the person in it. For the chosen clip, or over everything. */
 const kinds = (own: boolean): Item[] => ([['video', 'effects', 'Video effects', false], ['body', 'body', 'Body effects', true]] as const).map(([id, icon, name, fxBody]) => [id, icon, name, () => { set({ fxBody, ...(own ? { sheet: 'i:effect', inspect: 'effect' } : { sheet: 'effects', panel: 'effects' }) }); }]);
 
+/** Everything a clip can be given, in the order of the row. */
+export const clipTools = (clip: Clip, many = 1, adding = false, picked = 0, looks = get().looks): Item[] => {
+  const main = findClip(get().project, clip.id)?.track.kind === 'main';
+  const c = clip, pic = hasPicture(c), video = c.kind === 'video', moves = video && !c.still, snd = soundOf(c), tab = (id: string) => () => { if (c.kind !== 'audio' && !['audio', 'voice', 'clean', 'enhance', 'loud', 'fade', 'beats'].includes(id)) seekInto(primary() ?? c); /* what is changed has to be in the picture */ openTab(id); };
+  const with_ = (m: 'crop' | 'mask', id?: string) => () => { seekInto(primary() ?? c); set({ mode: m, sheet: id ? `i:${id}` : null, ...(id ? { inspect: id } : {}) }); };
+  const all: (Item | false)[] = many > 1 || adding ? [
+    ['more', adding ? 'check' : 'plus', adding ? `Done, ${many}` : 'Select more', () => set({ adding: !adding })],
+    ['split', 'split', 'Split', act.split], groupOf(get().project, get().sel) ? ['ungroup', 'ungroup', 'Ungroup', act.ungroup] : ['group', 'group', 'Group', act.group],
+    looks > 0 && ['paste', 'lookOn', 'Paste look', askLook], c.kind === 'video' || c.kind === 'image' || c.kind === 'fx' ? ['adjust', 'adjust', 'Adjust', tab('adjust')] : false, c.kind === 'text' && ['text', 'edit', 'Text style', tab('text')],
+    ['off', c.off ? 'eye' : 'eyeOff', c.off ? 'Switch on' : 'Switch off', act.toggleOff], ['dup', 'duplicate', 'Duplicate', act.duplicate], ['del', 'trash', 'Delete', act.remove, true],
+  ] : [
+    picked > 0 && ['unkey', 'trash', picked > 1 ? 'Delete keys' : 'Delete key', () => deleteChosen(primary()!), true],
+    ...(c.kind === 'text' ? textTools(c, tab) : []),
+    !main && pic && ['addover', 'plus', 'Add overlay', () => { set({ sel: [], sheet: null }); addMedia('overlay'); }], c.kind === 'sticker' && ['addsticker', 'plus', 'Add sticker', () => set({ sel: [], sheet: 'stickers', panel: 'stickers' })],
+    ['split', 'split', 'Split', act.split], !main && pic && ['blend', 'blend', 'Blend', tab('blend')], !main && c.kind !== 'audio' && ['layer', 'raise', c.kind === 'text' ? 'Layers' : 'Layer', tab('layer')],
+    c.kind === 'fx' && !!c.effect && ['effect', 'effects', 'Effect', () => { set({ fxBody: forBody(EFFECTS.find((e) => e.id === c.effect) ?? { id: '', group: '' }) }); tab('effect')(); }],
+    c.kind === 'fx' && ['filter', 'filters', 'Filter', tab('filter')],
+    c.kind === 'fx' && ['adjust', 'adjust', 'Adjust', tab('adjust')], c.kind === 'fx' && ['mask', 'mask', 'Mask', with_('mask', 'mask')],
+    (moves || c.kind === 'audio') && ['speed', 'speed', 'Speed', tab('speed')],
+    (pic || c.kind === 'sticker') && ['anim', 'anim', 'Animations', tab('anim')],
+    snd && ['audio', 'volume', 'Volume', tab('audio')], c.kind === 'audio' && ['fade', 'fade', 'Fade', tab('fade')],
+    ...(c.kind === 'audio' ? sounds(tab) : []), c.kind === 'audio' && ['beats', 'beats', 'Beats', tab('beats')], c.kind === 'audio' && ['replace', 'replace', 'Replace', () => replaceSound(c)],
+    ['del', 'trash', 'Delete', act.remove, true],
+    pic && ['effect', 'effects', 'Effects', () => { seekInto(primary() ?? c); set({ fxBody: false, sheet: 'i:effect', inspect: 'effect' }); }], pic && ['body', 'body', 'Body effects', () => { seekInto(primary() ?? c); set({ fxBody: true, sheet: 'i:effect', inspect: 'effect' }); }], pic && ['filter', 'filters', 'Filters', tab('filter')], pic && ['adjust', 'adjust', 'Adjust', tab('adjust')],
+    moves && ['retouch', 'retouch', 'Retouch', tab('retouch')], pic && ['quality', 'quality', 'Video quality', tab('quality')], pic && ['cutout', 'cutout', 'Remove BG', tab('cutout')], pic && ['relight', 'relight', 'Relight', tab('relight')], moves && ['steady', 'steady', 'Stabilize', tab('steady')], ['dup', 'duplicate', 'Duplicate', act.duplicate],
+    c.kind !== 'audio' && ['track', 'follow', 'Tracking', tab('track')], pic && ['crop', 'crop', 'Crop', with_('crop')], pic && ['detail', 'zoomIn', 'Close-up', () => startDetail(primary() ?? c)], pic && ['mask', 'mask', 'Mask', with_('mask', 'mask')], pic && ['chroma', 'chroma', 'Chroma key', tab('chroma')],
+    c.kind !== 'audio' && c.kind !== 'fx' && ['basic', c.kind === 'text' ? 'canvas' : 'opacity', c.kind === 'text' ? 'Basic' : 'Opacity', tab('basic')],
+    pic && ['replace', 'replace', 'Replace', () => replaceClip(c)],
+    moves && ['reverse', 'reverse', c.reverse ? 'Forwards' : 'Reverse', act.reverse], video && ['freeze', 'freeze', 'Freeze', act.freeze],
+    moves && ['scenes', 'wand', 'Split scenes', () => void splitScenes()],
+    video && snd && !c.muted && ['detach', 'detach', 'Extract audio', act.detach], ...(video && snd ? sounds(tab) : []), video && snd && ['fade', 'fade', 'Fade', tab('fade')], video && snd && ['beats', 'beats', 'Beats', tab('beats')],
+    video && snd && ['mute', c.muted ? 'mute' : 'volume', c.muted ? 'Unmute' : 'Mute', () => editClip(c.id, (q) => { q.muted = !q.muted; })],
+    pic && ['over', 'overlay', main ? 'To overlay' : 'To main', act.toOverlay],
+    canKey(c) && ['key', 'keyAdd', 'Keyframe', toggleKey], canKey(c) && ['kf', 'key', 'Keyframes', tab('kf')],
+    ['look', 'brush', 'Copy look', copyLook], looks > 0 && ['paste', 'lookOn', 'Paste look', askLook],
+    ['many', 'group', 'Select more', () => { set({ adding: true }); toast('Tap more clips to choose them too.'); }], ['off', c.off ? 'eye' : 'eyeOff', c.off ? 'Switch on' : 'Switch off', act.toggleOff],
+    ['type', 'typed', 'Type to edit', () => set({ sheet: 'type' })],
+  ];
+  return all.filter((x): x is Item => !!x);
+};
+export const rootTools = () => TOOLS;
+
 export const Dock = () => {
   // Only what the buttons depend on, as one string: dragging a clip edits it every frame and must not redraw this.
   useStore((s) => { const c = findClip(s.project, s.sel.at(-1))?.clip; return c ? `${c.id}${c.kind}${c.assetId}${+c.still}${+c.reverse}${+c.muted}${c.effect}${+!!c.off}${c.group ?? ''}` : ''; });
@@ -66,42 +108,8 @@ export const Dock = () => {
   useEffect(() => { row.current?.scrollTo({ left: 0 }); }, [kind]);
   let items = TOOLS;
   if (clip) {
-    const c = clip, pic = hasPicture(c), video = c.kind === 'video', moves = video && !c.still, snd = soundOf(c), tab = (id: string) => () => { if (c.kind !== 'audio' && !['audio', 'voice', 'clean', 'enhance', 'loud', 'fade', 'beats'].includes(id)) seekInto(primary() ?? c); /* what is changed has to be in the picture */ openTab(id); };
-    const with_ = (m: 'crop' | 'mask', id?: string) => () => { seekInto(primary() ?? c); set({ mode: m, sheet: id ? `i:${id}` : null, ...(id ? { inspect: id } : {}) }); };
-    const all: (Item | false)[] = many > 1 || adding ? [
-      ['more', adding ? 'check' : 'plus', adding ? `Done, ${many}` : 'Select more', () => set({ adding: !adding })],
-      ['split', 'split', 'Split', act.split], groupOf(get().project, get().sel) ? ['ungroup', 'ungroup', 'Ungroup', act.ungroup] : ['group', 'group', 'Group', act.group],
-      looks > 0 && ['paste', 'lookOn', 'Paste look', askLook], c.kind === 'video' || c.kind === 'image' || c.kind === 'fx' ? ['adjust', 'adjust', 'Adjust', tab('adjust')] : false, c.kind === 'text' && ['text', 'edit', 'Text style', tab('text')],
-      ['off', c.off ? 'eye' : 'eyeOff', c.off ? 'Switch on' : 'Switch off', act.toggleOff], ['dup', 'duplicate', 'Duplicate', act.duplicate], ['del', 'trash', 'Delete', act.remove, true],
-    ] : [
-      picked > 0 && ['unkey', 'trash', picked > 1 ? 'Delete keys' : 'Delete key', () => deleteChosen(primary()!), true],
-      ...(c.kind === 'text' ? textTools(c, tab) : []),
-      !main && pic && ['addover', 'plus', 'Add overlay', () => { set({ sel: [], sheet: null }); addMedia('overlay'); }], c.kind === 'sticker' && ['addsticker', 'plus', 'Add sticker', () => set({ sel: [], sheet: 'stickers', panel: 'stickers' })],
-      ['split', 'split', 'Split', act.split], !main && pic && ['blend', 'blend', 'Blend', tab('blend')], !main && c.kind !== 'audio' && ['layer', 'raise', c.kind === 'text' ? 'Layers' : 'Layer', tab('layer')],
-      c.kind === 'fx' && !!c.effect && ['effect', 'effects', 'Effect', () => { set({ fxBody: forBody(EFFECTS.find((e) => e.id === c.effect) ?? { id: '', group: '' }) }); tab('effect')(); }],
-      c.kind === 'fx' && ['filter', 'filters', 'Filter', tab('filter')],
-      c.kind === 'fx' && ['adjust', 'adjust', 'Adjust', tab('adjust')], c.kind === 'fx' && ['mask', 'mask', 'Mask', with_('mask', 'mask')],
-      (moves || c.kind === 'audio') && ['speed', 'speed', 'Speed', tab('speed')],
-      (pic || c.kind === 'sticker') && ['anim', 'anim', 'Animation', tab('anim')],
-      snd && ['audio', 'volume', 'Volume', tab('audio')], c.kind === 'audio' && ['fade', 'fade', 'Fade', tab('fade')],
-      ...(c.kind === 'audio' ? sounds(tab) : []), c.kind === 'audio' && ['beats', 'beats', 'Beats', tab('beats')], c.kind === 'audio' && ['replace', 'replace', 'Replace', () => replaceSound(c)],
-      ['del', 'trash', 'Delete', act.remove, true],
-      pic && ['effect', 'effects', 'Effects', () => { seekInto(primary() ?? c); set({ fxBody: false, sheet: 'i:effect', inspect: 'effect' }); }], pic && ['body', 'body', 'Body effects', () => { seekInto(primary() ?? c); set({ fxBody: true, sheet: 'i:effect', inspect: 'effect' }); }], pic && ['filter', 'filters', 'Filters', tab('filter')], pic && ['adjust', 'adjust', 'Adjust', tab('adjust')],
-      moves && ['retouch', 'retouch', 'Retouch', tab('retouch')], pic && ['quality', 'quality', 'Video quality', tab('quality')], pic && ['cutout', 'cutout', 'Cutout', tab('cutout')], pic && ['relight', 'relight', 'Relight', tab('relight')], moves && ['steady', 'steady', 'Stabilize', tab('steady')], ['dup', 'duplicate', 'Duplicate', act.duplicate],
-      c.kind !== 'audio' && ['track', 'follow', c.kind === 'text' ? 'Tracking' : 'Follow', tab('track')], pic && ['crop', 'crop', 'Crop', with_('crop')], pic && ['detail', 'zoomIn', 'Close-up', () => startDetail(primary() ?? c)], pic && ['mask', 'mask', 'Mask', with_('mask', 'mask')], pic && ['chroma', 'chroma', 'Green screen', tab('chroma')],
-      c.kind !== 'audio' && c.kind !== 'fx' && ['basic', c.kind === 'text' ? 'canvas' : 'opacity', c.kind === 'text' ? 'Basic' : 'Opacity', tab('basic')],
-      pic && ['replace', 'replace', 'Replace', () => replaceClip(c)],
-      moves && ['reverse', 'reverse', c.reverse ? 'Forwards' : 'Reverse', act.reverse], video && ['freeze', 'freeze', 'Freeze', act.freeze],
-      moves && ['scenes', 'wand', 'Split scenes', () => void splitScenes()],
-      video && snd && !c.muted && ['detach', 'detach', 'Extract audio', act.detach], ...(video && snd ? sounds(tab) : []), video && snd && ['fade', 'fade', 'Fade', tab('fade')], video && snd && ['beats', 'beats', 'Beats', tab('beats')],
-      video && snd && ['mute', c.muted ? 'mute' : 'volume', c.muted ? 'Unmute' : 'Mute', () => editClip(c.id, (q) => { q.muted = !q.muted; })],
-      pic && ['over', 'overlay', main ? 'To overlay' : 'To main', act.toOverlay],
-      canKey(c) && ['key', 'keyAdd', 'Keyframe', toggleKey], canKey(c) && ['kf', 'key', 'Keyframes', tab('kf')],
-      ['look', 'brush', 'Copy look', copyLook], looks > 0 && ['paste', 'lookOn', 'Paste look', askLook],
-      ['many', 'group', 'Select more', () => { set({ adding: true }); toast('Tap more clips to choose them too.'); }], ['off', c.off ? 'eye' : 'eyeOff', c.off ? 'Switch on' : 'Switch off', act.toggleOff],
-      ['type', 'typed', 'Type to edit', () => set({ sheet: 'type' })],
-    ];
-    const have = all.filter((x): x is Item => !!x), first = [...(picked ? ['unkey'] : []), ...(FIRST[kind !== 'many' && pic && !main ? 'over' : kind] ?? [])].map((id) => have.find((i) => i[0] === id)).filter((x): x is Item => !!x).slice(0, 4);
+    const pic = hasPicture(clip), have0 = clipTools(clip, many, adding, picked, looks);
+    const have = have0, first = [...(picked ? ['unkey'] : []), ...(FIRST[kind !== 'many' && pic && !main ? 'over' : kind] ?? [])].map((id) => have.find((i) => i[0] === id)).filter((x): x is Item => !!x).slice(0, 4);
     first.splice(2, 0, have.find((i) => i[0] === 'del')!); /* third: never the half sign beside Add */ items = [...first, ...have.filter((i) => !first.includes(i))];
     if (kind === 'text') { const o = [...(picked ? ['unkey'] : []), ...TEXT_ROW], at = (i: Item) => (o.includes(i[0]) ? o.indexOf(i[0]) : 99); items = [...have].sort((a, b) => at(a) - at(b)); }
   }
@@ -125,4 +133,4 @@ export const Dock = () => {
   );
 };
 /** Names that would not fit under a sign in the row. */
-const SHORT: Record<string, string> = { Animation: 'Animate', 'Switch off': 'Off', 'Switch on': 'On', 'Select more': 'Select' };
+const SHORT: Record<string, string> = { 'Switch off': 'Off', 'Switch on': 'On', 'Select more': 'Select' };

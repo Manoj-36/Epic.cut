@@ -5,3 +5,4 @@ let kept: string[] = (() => { try { const v = JSON.parse(localStorage.getItem(KE
 const subs = new Set<() => void>();
 export const useKept = () => useSyncExternalStore((f) => { subs.add(f); return () => { subs.delete(f); }; }, () => kept);
 export const flipKept = (id: string) => { kept = kept.includes(id) ? kept.filter((x) => x !== id) : [id, ...kept]; for (const f of subs) f(); try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch { /* lasts until the page closes */ } };
+export const isKept = (id: string) => kept.includes(id);

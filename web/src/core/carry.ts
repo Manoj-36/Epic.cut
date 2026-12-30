@@ -69,7 +69,7 @@ export const cleanMore = (m: unknown): More | undefined => {
   }
   return Object.keys(o).length ? (o as More) : undefined;
 };
-export const cleanTables = (v: unknown): Packed[] => (Array.isArray(v) ? v : []).slice(0, 20).filter((x) => x && word(x.id) && typeof x.rgb === 'string' && x.rgb.length === SIZE ** 3 * 4 && /^[A-Za-z0-9+/]+$/.test(x.rgb)).map((x) => ({ id: x.id, name: String(x.name ?? 'Colour table').slice(0, 60), rgb: x.rgb }));
+export const cleanTables = (v: unknown): Packed[] => (Array.isArray(v) ? v : []).slice(0, 20).filter((x) => x && word(x.id) && typeof x.rgb === 'string' && x.rgb.length === SIZE ** 3 * 4 && /^[A-Za-z0-9+/]+$/.test(x.rgb)).map((x) => ({ id: x.id, name: String(x.name ?? 'Color table').slice(0, 60), rgb: x.rgb }));
 
 // ---------- colour tables ----------
 export const packTable = (id: string, name: string, t: Table): Packed => {

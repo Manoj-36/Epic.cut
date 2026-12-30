@@ -3,6 +3,7 @@
 
 import type { PieceSets } from './pieces.ts';
 import type { Follow } from './follow.ts';
+import type { CoverPic } from './cover.ts';
 import type { Mend } from './relight.ts';
 import type { Steady } from './steady.ts';
 import type { Worn } from './wear.ts';
@@ -221,7 +222,7 @@ export interface Background { type: 'color' | 'blur' | 'gradient' | 'image'; col
 /** What shows around a clip: its own background, or the one of the whole edit. */
 export const backOf = (p: Pick<Project, 'bg'>, c?: Pick<Clip, 'bg'> | null): Background => c?.bg ?? p.bg;
 /** Every picture used as a background. */
-export const backPics = (p: Project): string[] => [...new Set([p.bg, ...mainTrack(p).clips.map((c) => c.bg)].flatMap((b) => (b?.type === 'image' && b.assetId ? [b.assetId] : [])))];
+export const backPics = (p: Project): string[] => [...new Set([...(p.cover?.assetId ? [{ type: 'image' as const, assetId: p.cover.assetId }] : []), p.bg, ...mainTrack(p).clips.map((c) => c.bg)].flatMap((b) => (b?.type === 'image' && b.assetId ? [b.assetId] : [])))];
 
 /** A camera or microphone that recorded the same talk as the others: project-wide second = at + file second * k. Files with the same `source` come from one device. */
 export interface Angle { assetId: string; source: string; name: string; at: number; k: number; dur: number }
@@ -238,6 +239,7 @@ export interface Project {
   modified: number;
   width: number; height: number; fps: number;
   bg: Background;
+  cover?: CoverPic; // the picture the video is known by (core/cover.ts)
   assets: Asset[];
   files: Extra[];
   tracks: Track[]; // back to front for visual tracks; audio tracks after them

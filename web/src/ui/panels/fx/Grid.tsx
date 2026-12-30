@@ -1,5 +1,6 @@
 // The picker used for effects, filters and transitions: tabs by theme, search, favourites and a wall of pictures.
 // On a phone its top line stands in the line of the sheet's tick (fx.css), and everything else scrolls under it.
+import { plain, wanted } from '../../edit/find.ts';
 import { type CSSProperties, type ReactNode, createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Btn } from '../../kit.tsx';
 import { Icon } from '../../icons.tsx';
@@ -75,7 +76,7 @@ const FxTile = ({ kind, item, on, kept, band, wall, onPick }: { kind: Kind; item
 
 /** What a word finds: names first, then other words, then whole groups. */
 const search = (kind: Kind, items: Item[], find: string) => {
-  const also = ALSO[kind as keyof typeof ALSO] ?? {}, rank = (i: Item) => { const n = i.name.toLowerCase(), w = `|${(also[i.id] ?? '').toLowerCase()}`; return n.startsWith(find) ? 0 : n.includes(find) ? 1 : w.includes(`|${find}`) ? 2 : w.includes(find) ? 3 : `${i.group} ${kind === 'filter' ? GROUP_WORDS[i.group] ?? '' : ''}`.toLowerCase().includes(find) ? 4 : 9; };
+  const also = ALSO[kind as keyof typeof ALSO] ?? {}, rank = (i: Item) => { const n = plain(i.name), w = `|${plain(also[i.id] ?? '')}`; return n.startsWith(find) ? 0 : n.includes(find) ? 1 : w.includes(`|${find}`) ? 2 : w.includes(find) ? 3 : `${i.group} ${kind === 'filter' ? GROUP_WORDS[i.group] ?? '' : ''}`.toLowerCase().includes(find) ? 4 : 9; };
   return items.map((i): [Item, number] => [i, rank(i)]).filter((x) => x[1] < 9).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
 };
 
@@ -86,7 +87,7 @@ export const Grid = ({ kind, set = kind as ShelfSet, items, value, onPick, none,
   head?: ReactNode /* the top line, in place of the search field */; lead?: ReactNode /* above the pictures, scrolls with them */; children?: ReactNode;
 }) => {
   const shelves = SHELVES[set], phone = usePhone(), { stars, toggle } = useStars(kind), { recent, used } = useRecent(kind), bands = useTiles()?.bands, moving = useWall();
-  const [tab, setTab] = useState(() => (shelves.find((s) => !value || s.ids.includes(value)) ?? shelves[0]).name), [q, setQ] = useState(''), [looking, setLooking] = useState(false), [shown, setShown] = useState(recent) /* stands still while choosing from it */, [open, setOpen] = useState(false);
+  const [tab, setTab] = useState(() => (shelves.find((s) => !value || s.ids.includes(value)) ?? shelves[0]).name), [from] = useState(() => wanted(kind)), [q, setQ] = useState(from), [looking, setLooking] = useState(!!from), [shown, setShown] = useState(recent) /* stands still while choosing from it */, [open, setOpen] = useState(false);
   const top = useRef<HTMLDivElement>(null), row = useRef<HTMLDivElement>(null), grid = useRef<HTMLDivElement>(null), wall = useRef<HTMLDivElement>(null), again = recent.length > 0;
   useEffect(() => { if (value) grid.current?.querySelector('.tile.on')?.scrollIntoView({ block: phone ? 'center' : 'nearest' }); }, []);
   // The bar with the settings must not lie over what they belong to.
@@ -100,7 +101,7 @@ export const Grid = ({ kind, set = kind as ShelfSet, items, value, onPick, none,
   // A mouse wheel turns the row too.
   useEffect(() => { const r = row.current; if (!r) return; const f = (e: WheelEvent) => { if (!e.deltaX && r.scrollWidth > r.clientWidth) { e.preventDefault(); r.scrollLeft += e.deltaY; } }; r.addEventListener('wheel', f, { passive: false }); return () => r.removeEventListener('wheel', f); }, [looking, !q.trim()]);
   const go = (name: string) => { setTab(name); setShown(recent); const b = grid.current?.closest('.sheet-body, .lib'); if (b && top.current) { const gap = grid.current!.getBoundingClientRect().top - top.current.getBoundingClientRect().bottom; if (gap < 0) b.scrollTop += gap - 4; } };
-  const byId = (ids: string[]) => ids.map((s) => items.find((i) => i.id === s)).filter((i): i is Item => !!i), find = q.trim().toLowerCase();
+  const byId = (ids: string[]) => ids.map((s) => items.find((i) => i.id === s)).filter((i): i is Item => !!i), find = plain(q.trim());
   const list = find ? search(kind, items, find) : byId(tab === FAV ? stars : tab === RECENT ? shown : shelves.find((s) => s.name === tab)?.ids ?? shelves[0].ids);
   const names = shelves.map((s) => s.name); if (again) names.splice(1, 0, RECENT); const all = [FAV, ...names], beside = (way: 1 | -1) => (find || looking ? undefined : all[all.indexOf(tab) + way]);
   useSwipe(wall, (way) => beside(way) !== undefined, (way) => { const n = beside(way); if (n) go(n); });

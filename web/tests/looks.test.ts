@@ -68,7 +68,7 @@ describe('colour tables from files', () => {
   });
   it('refuses what is not a table, in words', () => {
     const rows = file(17).split('\n');
-    for (const bad of ['', 'hello', 'LUT_3D_SIZE 17', rows.slice(0, 900).join('\n'), file(17).replace('LUT_3D_SIZE 17', 'LUT_3D_SIZE 1'), file(17).replace('LUT_3D_SIZE 17', 'LUT_3D_SIZE many'), 'LUT_3D_SIZE 100000\n0 0 0', 'LUT_1D_SIZE 3\n0 0 0\n1 1 1', '\u0000\u0001PNG\u0000'.repeat(50)]) expect(() => readCube(bad), bad.slice(0, 40)).toThrow(/colour table/);
+    for (const bad of ['', 'hello', 'LUT_3D_SIZE 17', rows.slice(0, 900).join('\n'), file(17).replace('LUT_3D_SIZE 17', 'LUT_3D_SIZE 1'), file(17).replace('LUT_3D_SIZE 17', 'LUT_3D_SIZE many'), 'LUT_3D_SIZE 100000\n0 0 0', 'LUT_1D_SIZE 3\n0 0 0\n1 1 1', '\u0000\u0001PNG\u0000'.repeat(50)]) expect(() => readCube(bad), bad.slice(0, 40)).toThrow(/color table/);
   });
 });
 

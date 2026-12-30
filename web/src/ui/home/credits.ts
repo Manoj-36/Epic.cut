@@ -4,9 +4,9 @@ export interface Credit { name: string; by?: string; use: string; licence: strin
 const APACHE = 'Apache 2.0', OFL = 'SIL Open Font License 1.1';
 export const CREDITS: { title: string; items: Credit[] }[] = [
   { title: 'Models', items: [
-    { name: 'EdgeTAM', by: 'Meta', use: 'Cut out', licence: APACHE },
+    { name: 'EdgeTAM', by: 'Meta', use: 'Remove BG', licence: APACHE },
     { name: 'Selfie segmenter', by: 'Google MediaPipe', use: 'Remove background, quick', licence: APACHE },
-    { name: 'Face, body and hand landmarks', by: 'Google MediaPipe', use: 'Follow', licence: APACHE },
+    { name: 'Face, body and hand landmarks', by: 'Google MediaPipe', use: 'Tracking', licence: APACHE },
     { name: 'YuNet', by: 'Shiqi Yu', use: 'Follow, faces', licence: 'MIT' },
     { name: 'VitTrack', by: 'OpenCV', use: 'Follow, objects', licence: APACHE },
     { name: 'Omnilingual ASR CTC 300M', by: 'Meta', use: 'Captions in Indian languages', licence: APACHE },

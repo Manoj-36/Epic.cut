@@ -4,9 +4,9 @@ import { sliceKeys } from './keys.ts';
 
 export type LookPart = 'colour' | 'effect' | 'motion' | 'place' | 'cut' | 'text' | 'sound';
 export const LOOK_PARTS: { id: LookPart; name: string; hint: string }[] = [
-  { id: 'colour', name: 'Colour', hint: 'Filter, adjustments, curves and colour table' }, { id: 'effect', name: 'Effect', hint: 'The effect on the clip and its settings' },
-  { id: 'motion', name: 'Animation', hint: 'In, out, looping and motion blur' }, { id: 'place', name: 'Size and place', hint: 'Position, size, turn, crop, opacity, blend and their keyframes' },
-  { id: 'cut', name: 'Mask and cut-out', hint: 'Mask, removed background, removed colour' }, { id: 'text', name: 'Text style', hint: 'Font, colours and outline, not the words' }, { id: 'sound', name: 'Sound', hint: 'Volume, fades and voice' },
+  { id: 'colour', name: 'Color', hint: 'Filter, adjustments, curves and color table' }, { id: 'effect', name: 'Effect', hint: 'The effect on the clip and its settings' },
+  { id: 'motion', name: 'Animations', hint: 'In, out, looping and motion blur' }, { id: 'place', name: 'Size and place', hint: 'Position, size, turn, crop, opacity, blend and their keyframes' },
+  { id: 'cut', name: 'Mask and cut-out', hint: 'Mask, removed background, removed color' }, { id: 'text', name: 'Text style', hint: 'Font, colors and outline, not the words' }, { id: 'sound', name: 'Sound', hint: 'Volume, fades and voice' },
 ];
 
 const picture = (c: Clip) => c.kind === 'video' || c.kind === 'image', heard = (c: Clip) => c.kind === 'video' || c.kind === 'audio';

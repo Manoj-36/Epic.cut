@@ -85,7 +85,7 @@ export const ChromaTab = ({ c }: { c: Clip }) => {
       <Toggle label="Remove a colour" hint="For green screens and flat backgrounds." value={k.on} onChange={(v) => { once((q) => { q.chroma.on = v; }); if (!v) set({ mode: 'none' }); }} />
       {k.on && <>
         <div className="px-line"><Btn icon="chroma" on={picking} onClick={() => set({ mode: picking ? 'none' : 'pick' })}>{picking ? 'Tap the picture' : 'Pick from picture'}</Btn><span className="grow" />{[['#00ff00', 'Green'], ['#0047ff', 'Blue']].map(([v, n]) => <button type="button" key={v} className={`px-dot${k.color === v ? ' on' : ''}`} style={{ background: v }} aria-label={n} title={n} aria-pressed={k.color === v} onClick={() => once((q) => { q.chroma.color = v; })} />)}</div>
-        <Swatch label="Colour to remove" value={k.color} onChange={(v) => change((q) => { q.chroma.color = v; }, 'key')} />
+        <Swatch label="Color to remove" value={k.color} onChange={(v) => change((q) => { q.chroma.color = v; }, 'key')} />
         <KeySlider c={c} prop="chroma.similarity" label="Strength" min={0.02} max={1} reset={0.35} />
         <KeySlider c={c} prop="chroma.smooth" label="Shadow" min={0} max={1} reset={0.1} />
         <Slider label="Feather edge" value={k.feather ?? 0} min={0} max={1} reset={0} onChange={(v) => change((q) => { if (v) q.chroma.feather = v; else delete q.chroma.feather; }, 'keyf')} />

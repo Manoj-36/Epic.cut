@@ -17,6 +17,7 @@ import { wantFonts } from './standins.ts';
 import { readMatte } from './matte.ts';
 import { needsPeople, readScene } from '../core/space.ts';
 import { readSteady, steadyFiles } from '../core/steady.ts';
+import { coverOf } from '../core/cover.ts';
 import { livecut } from '../core/wear.ts';
 import { readCube } from '../core/grade.ts';
 import { standIn } from './standin.ts';
@@ -290,7 +291,8 @@ const draw = (t: number, q = 1, keep = true, quick = !!playing) => { eng.comp.po
 // ---- paused and scrubbing ----
 let busy = false, again = false;
 const still = async () => {
-  if (hidden && !eng.exporting) { again = false; return; }
+  if (eng.exporting) return; // nobody sees it, and it would pull the decoder away from the picture being written
+  if (hidden) { again = false; return; }
   if (busy) { again = true; eng.poke(); return; }
   busy = true;
   try {
@@ -492,6 +494,7 @@ const stillAt = async (t: number, height: number) => {
  */
 const coverStill = async () => {
   const p = eng.project!, all = projectDuration(p), draw = async (t: number, side: number) => { const [w, h] = frameSize(p.width, p.height, side); await eng.exact(p, t, undefined, false, w, h); eng.comp.render(p, t, eng.pics, w, h, 0, 0); return { w, h, d: eng.comp.read(w, h) }; };
+  const own = coverOf(p); if (own) { const [w, h] = frameSize(p.width, p.height, 720); await eng.exact(own.p, own.t, undefined, false, w, h); eng.comp.render(own.p, own.t, eng.pics, w, h, 0, 0); const c = new OffscreenCanvas(w, h); c.getContext('2d')!.putImageData(new ImageData(eng.comp.read(w, h), w, h), 0, 0); return c.convertToBlob({ type: 'image/jpeg', quality: 0.82 }); }
   let best = 0, top = -1;
   for (const t of [Math.min(now, all - 0.05), all * 0.08, all * 0.2, all * 0.35, all * 0.55].map((x) => Math.max(0, x))) {
     const { d } = await draw(t, 72); let sum = 0, two = 0, n = 0; for (let i = 0; i < d.length; i += 16) { const y = 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2]; sum += y; two += y * y; n++; }
@@ -508,7 +511,7 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
   import: async (_id, aid: string, blob: Blob, name: string) => { const i = await eng.add(aid, blob, name); void eng.medias.get(aid)?.measure().then(() => proxies.consider(eng.medias.get(aid)!)); return i; },
   restore: async (_id, aid: string, blob: Blob, name: string, info: Media['info']) => { await eng.add(aid, blob, name, info); if (!eng.exporting) { void still(); void eng.medias.get(aid)?.measure().then(() => proxies.consider(eng.medias.get(aid)!)); } return true; },
   /** A colour table or a font from the device. */
-  extra: async (_id, x: Extra, b: Blob) => { if (x.kind === 'lut' && b.size > 9e7) throw new Error('This file is too big for a colour table.'); if (x.kind === 'lut') eng.comp.tables.set(x.id, readCube(await b.text())); else if (x.kind === 'matte') eng.comp.mattes.set(x.id, await readMatte(b)); else if (x.kind === 'steady') steadyFiles.set(x.id, readSteady(await b.text())); else if (x.kind === 'scene') eng.comp.scenes.set(x.id, readScene(await b.text())); else { await loadOwnFont(x.id, b); eng.comp.fontEpoch++; } if (!playing && !eng.exporting) void still(); return true; },
+  extra: async (_id, x: Extra, b: Blob) => { if (x.kind === 'lut' && b.size > 9e7) throw new Error('This file is too big for a color table.'); if (x.kind === 'lut') eng.comp.tables.set(x.id, readCube(await b.text())); else if (x.kind === 'matte') eng.comp.mattes.set(x.id, await readMatte(b)); else if (x.kind === 'steady') steadyFiles.set(x.id, readSteady(await b.text())); else if (x.kind === 'scene') eng.comp.scenes.set(x.id, readScene(await b.text())); else { await loadOwnFont(x.id, b); eng.comp.fontEpoch++; } if (!playing && !eng.exporting) void still(); return true; },
   forget: async (_id, aid: string) => { const m = eng.medias.get(aid); eng.forget(aid); if (m) await proxies.drop(m); return true; },
   /** Lets go of every file, when another project is opened. Light copies on disk stay. */
   clear: async () => { eng.project = null; for (const id of [...eng.medias.keys()]) eng.forget(id); wanted = []; return true; },
@@ -537,6 +540,8 @@ const calls: Record<string, (id: number, ...a: never[]) => Promise<unknown>> = {
   },
   /** A still of any moment and size: PNG when large, JPEG when small. The picture on screen is not touched. */
   snapshot: (_id, t: number, height: number) => alone(() => stillAt(t, height)),
+  /** The cover as it will be, as large as asked. */
+  coverAs: (_id, height: number) => alone(async () => { const p = eng.project!, own = coverOf(p) ?? { p, t: 0 }, [w, h] = frameSize(p.width, p.height, height); await eng.exact(own.p, own.t, undefined, false, w, h); eng.comp.render(own.p, own.t, eng.pics, w, h, 0, 0); const c = new OffscreenCanvas(w, h); c.getContext('2d')!.putImageData(new ImageData(eng.comp.read(w, h), w, h), 0, 0); return c.convertToBlob({ type: height > 400 ? 'image/png' : 'image/jpeg', quality: 0.85 }); }),
   /** Small JPEG of the moment the playhead is at, for the project list. */
   cover: () => alone(coverStill),
   /** The picture at a moment as RGBA, for tests and for the colour picker. */

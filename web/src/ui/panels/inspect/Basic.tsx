@@ -1,12 +1,14 @@
 // Position, size, turn, see-through, fit, blend.
 import { type Clip, findClip } from '../../../core/model.ts';
 import { anglesFor, setAngle } from '../../../core/podcast/angles.ts';
-import { Btn, Chips, Section, Swatch } from '../../kit.tsx';
+import { Btn, Chips, Section, Slider, Swatch, Toggle } from '../../kit.tsx';
 import { act, edit, set, settle, useStore } from '../../store.ts';
 import { startDetail } from '../../stage/framing.ts';
 import { BlendTab } from './Better.tsx';
 import { KeyBar, KeySlider, change, once } from './shared.tsx';
 
+/** Shapes that are filled, and so can be only an outline too. */
+const LINED = /^shape:(circle|square|heart|star|burst|bubble|pill|diamond|triangle|hexagon|spark|bolt|drop):/;
 const media = (c: Clip) => c.kind === 'video' || c.kind === 'image';
 const deg = (v: number) => `${Math.round(v)}°`;
 
@@ -18,14 +20,15 @@ const Cameras = ({ c }: { c: Clip }) => {
 export const Basic = ({ c }: { c: Clip }) => {
   const cropping = useStore((s) => s.mode === 'crop');
   const cropped = c.crop.l + c.crop.t + c.crop.r + c.crop.b > 0.001;
-  const shape = c.kind === 'sticker' && /^(shape|draw):/.test(c.sticker!), nth = c.sticker?.startsWith('draw:') ? 1 : 2;
+  const shape = c.kind === 'sticker' && /^(shape|draw|label):/.test(c.sticker!), nth = c.sticker?.startsWith('draw:') ? 1 : 2;
   return (
     <>
       <Cameras c={c} />
       <KeyBar c={c} />
       {media(c) && <div className="px-line"><Chips items={[{ id: 'contain', name: 'Fit' }, { id: 'cover', name: 'Fill' }]} value={c.fit} onChange={(v) => once((q) => { q.fit = v; }, media)} /></div>}
       {media(c) && <div className="px-line px-two"><Btn icon="crop" on={cropping || cropped} onClick={() => set({ mode: cropping ? 'none' : 'crop' })}>{cropping ? 'Done' : 'Crop'}</Btn><Btn icon="zoomIn" onClick={() => startDetail(c)}>Close-up</Btn></div>}
-      {shape && <Swatch label="Colour" value={c.sticker!.split(':')[nth] ?? '#ffffff'} onChange={(v) => change((q) => { const s = q.sticker!.split(':'); s[s[0] === 'draw' ? 1 : 2] = v; q.sticker = s.join(':'); }, 'shape', (q) => /^(shape|draw):/.test(q.sticker ?? ''))} />}
+      {shape && <Swatch label="Color" value={c.sticker!.split(':')[nth] ?? '#ffffff'} onChange={(v) => change((q) => { const s = q.sticker!.split(':'); s[s[0] === 'draw' ? 1 : 2] = v; q.sticker = s.join(':'); }, 'shape', (q) => /^(shape|draw|label):/.test(q.sticker ?? ''))} />}
+      {shape && LINED.test(c.sticker!) && <><Toggle label="Only the outline" value={!!c.sticker!.split(':')[3]} onChange={(v) => once((q) => { const s = q.sticker!.split(':'); q.sticker = v ? [...s.slice(0, 3), '15'].join(':') : s.slice(0, 3).join(':'); }, (q) => LINED.test(q.sticker ?? ''))} />{!!c.sticker!.split(':')[3] && <Slider label="Thickness" value={+c.sticker!.split(':')[3]} min={1} max={100} step={1} reset={15} fmt={(v) => String(Math.round(v))} parse={parseFloat} onChange={(v) => change((q) => { const s = q.sticker!.split(':'); q.sticker = [...s.slice(0, 3), String(Math.round(v))].join(':'); }, 'shapeline', (q) => LINED.test(q.sticker ?? ''))} />}</>}
       <KeySlider c={c} prop="scale" label="Size" min={0.05} max={4} reset={1} />
       <KeySlider c={c} prop="x" label="Left to right" min={-1} max={1} step={0.002} reset={0} />
       <KeySlider c={c} prop="y" label="Up and down" min={-1} max={1} step={0.002} reset={0} />

@@ -14,9 +14,9 @@ export const WHAT: Record<KfProp, What> = {
   'adjust.bright': { name: 'Brightness', ...both }, 'adjust.whites': { name: 'Whites', ...both }, 'adjust.blacks': { name: 'Blacks', ...both }, 'adjust.brilliance': { name: 'Brilliance', ...both }, 'adjust.clarity': { name: 'Clarity', ...both },
   'adjust.exposure': { name: 'Exposure', ...both }, 'adjust.contrast': { name: 'Contrast', ...both }, 'adjust.saturation': { name: 'Saturation', ...both }, 'adjust.temp': { name: 'Temp', ...both }, 'adjust.tint': { name: 'Hue', ...both },
   'adjust.highlights': { name: 'Highlights', ...both }, 'adjust.shadows': { name: 'Shadows', ...both }, 'adjust.fade': { name: 'Fade', ...one }, 'adjust.vignette': { name: 'Vignette', ...one }, 'adjust.sharpen': { name: 'Sharpen', ...one }, 'adjust.grain': { name: 'Grain', ...one },
-  'chroma.similarity': { name: 'Colour removal', min: 0.02, max: 1, reset: 0.35 }, 'chroma.smooth': { name: 'Removal soft edge', ...one, reset: 0.1 },
+  'chroma.similarity': { name: 'Color removal', min: 0.02, max: 1, reset: 0.35 }, 'chroma.smooth': { name: 'Removal soft edge', ...one, reset: 0.1 },
   'text.size': { name: 'Text size', min: 16, max: 400, step: 1, reset: 88, fmt: (v) => String(Math.round(v)), parse: parseFloat }, 'text.spacing': { name: 'Letter spacing', min: -0.1, max: 0.6, step: 0.005, reset: 0 }, 'text.lineHeight': { name: 'Line height', min: 0.7, max: 2.2, reset: 1.15, fmt: (v) => v.toFixed(2), parse: parseFloat },
   'text.stroke': { name: 'Outline', min: 0, max: 0.4, step: 0.005, reset: 0, fmt: (v) => String(Math.round(v * 250)), parse: (s) => parseFloat(s) / 250 }, 'text.shadow': { name: 'Shadow', ...one, reset: 0.35 },
-  'text.color': { name: 'Text colour', ...ink }, 'text.gradient': { name: 'Lower colour', ...ink }, 'text.strokeColor': { name: 'Outline colour', ...ink }, 'text.bg': { name: 'Box colour', ...ink },
+  'text.color': { name: 'Text color', ...ink }, 'text.gradient': { name: 'Lower color', ...ink }, 'text.strokeColor': { name: 'Outline color', ...ink }, 'text.bg': { name: 'Box color', ...ink },
 };
 export const hex = (v: number) => `#${Math.round(v).toString(16).padStart(6, '0')}`;
