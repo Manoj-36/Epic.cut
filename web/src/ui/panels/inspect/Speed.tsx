@@ -71,6 +71,10 @@ export const Speed = ({ c }: { c: Clip }) => {
           </div>
         </>
       )}
+      {(c.curve ? c.curve.some((p) => p[1] < 0.97) : c.speed < 0.97) && <Section title="Smooth slow-mo">
+        <Chips items={[{ id: '', name: 'Off' }, { id: 'blend', name: 'Faster' }, { id: 'flow', name: 'Better' }]} value={c.slowmo ?? ''} onChange={(v) => once((q) => { if (v) q.slowmo = v as 'blend' | 'flow'; else delete q.slowmo; }, isTimed)} />
+        <Hint>{!c.slowmo ? 'Fills in the pictures the camera did not take, so slow parts do not stutter.' : c.slowmo === 'blend' ? 'Softens the steps between pictures.' : 'Moves everything on between two pictures. Exporting takes a little longer.'}</Hint>
+      </Section>}
       <Section>
         <Toggle label="Keep the voice natural" hint="Off, faster sound gets higher." value={c.keepPitch} onChange={(v) => once((q) => { q.keepPitch = v; }, isTimed)} />
         <Toggle label="Play backwards" value={c.reverse} onChange={(v) => { once((q, p) => { if (q.reverse !== v) ops.reverse(p, q.id); }, isTimed); player.seek(player.now()); }} />
