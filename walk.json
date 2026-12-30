@@ -1,0 +1,210 @@
+[
+ {
+  "id": "21-format/around",
+  "device": "iphone-1-se-b2",
+  "checks": [
+   {
+    "name": "53 colors",
+    "ok": true,
+    "detail": 53
+   },
+   {
+    "name": "the color is around this clip",
+    "ok": true,
+    "detail": [
+     [
+      174,
+      242,
+      125
+     ],
+     "#aef27d"
+    ]
+   },
+   {
+    "name": "and not around the next",
+    "ok": true,
+    "detail": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "four strengths, each softer than the one before",
+    "ok": true,
+    "detail": [
+     [
+      90109,
+      77735,
+      63901,
+      51677
+     ],
+     [
+      1,
+      2,
+      3,
+      4
+     ]
+    ]
+   },
+   {
+    "name": "two colors, one above and one below",
+    "ok": true,
+    "detail": [
+     [
+      33,
+      48,
+      64
+     ],
+     [
+      63,
+      97,
+      123
+     ]
+    ]
+   },
+   {
+    "name": "Apply to all",
+    "ok": true,
+    "detail": [
+     [
+      33,
+      48,
+      64
+     ],
+     [
+      33,
+      48,
+      64
+     ]
+    ]
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 32.441
+ },
+ {
+  "id": "24-more/beatAndLook",
+  "device": "iphone-1-se-b2",
+  "checks": [
+   {
+    "name": "a beat is marked where the line stands",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and taken away again",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the first caption has the chosen look",
+    "ok": true,
+    "detail": [
+     "#ffe14d"
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 7.917
+ },
+ {
+  "id": "24-more/filterRow",
+  "device": "iphone-1-se-b2",
+  "checks": [
+   {
+    "name": "the filter lies in a row of its own, as long as the clip",
+    "ok": true,
+    "detail": [
+     [
+      "video",
+      "",
+      0,
+      3
+     ],
+     [
+      "fx",
+      "noir",
+      0,
+      3
+     ]
+    ]
+   },
+   {
+    "name": "the picture stays the same",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "and back on the clip",
+    "ok": true,
+    "detail": [
+     [
+      "video",
+      "noir",
+      0,
+      3
+     ]
+    ]
+   },
+   {
+    "name": "still the same picture",
+    "ok": true,
+    "detail": 0
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 7.218
+ },
+ {
+  "id": "34-pickers/filters",
+  "device": "iphone-1-se-b2",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "counting pictures: not on a virtual phone",
+  "console": [],
+  "seconds": 3.032
+ },
+ {
+  "id": "34-pickers/effects",
+  "device": "iphone-1-se-b2",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "counting pictures: not on a virtual phone",
+  "console": [],
+  "seconds": 3.016
+ },
+ {
+  "id": "34-pickers/swipe",
+  "device": "iphone-1-se-b2",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "fetch failed",
+  "console": [],
+  "seconds": 613.698
+ },
+ {
+  "id": "34-pickers/afterHoldUp",
+  "device": "iphone-1-se-b2",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": ": session not created Could not create a session: The Safari instance is already paired with another WebDriver session.",
+  "console": [],
+  "seconds": 946.471
+ }
+]
