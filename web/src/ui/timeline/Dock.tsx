@@ -1,6 +1,6 @@
 // The phone's bottom bar: one row of tools that follows what is chosen and scrolls sideways to the rest, and the blue piece that adds something.
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import { type Clip, findClip } from '../../core/model.ts';
+import { type Clip, clipEnd, findClip } from '../../core/model.ts';
 import { EFFECTS } from '../../core/catalog.ts';
 import { forBody } from '../../core/shelves.ts';
 import { Icon } from '../icons.tsx';
@@ -118,7 +118,8 @@ export const Dock = () => {
     const pic = hasPicture(clip), have0 = clipTools(clip, many, adding, picked, looks);
     const have = have0, first = [...(picked ? ['unkey'] : []), ...(FIRST[kind !== 'many' && pic && !main ? 'over' : kind] ?? [])].map((id) => have.find((i) => i[0] === id)).filter((x): x is Item => !!x).slice(0, 4);
     first.splice(2, 0, have.find((i) => i[0] === 'del')!); /* third: never the half sign beside Add */ items = [...first, ...have.filter((i) => !first.includes(i))];
-    if (kind === 'text') { const o = [...(picked ? ['unkey'] : []), ...TEXT_ROW], at = (i: Item) => (o.includes(i[0]) ? o.indexOf(i[0]) : 99); items = [...have].sort((a, b) => at(a) - at(b)); }
+    if (kind === 'text') { const layered = !!clip.space || get().project.tracks.some((k) => k.kind === 'overlay' && k.clips.some((x) => x.start < clipEnd(clip) && clipEnd(x) > clip.start)); // with something it can go behind, Layers stands in sight
+      const o = [...(picked ? ['unkey'] : []), ...(layered ? [...TEXT_ROW.slice(0, 4), 'layer', ...TEXT_ROW.slice(4).filter((x) => x !== 'layer')] : TEXT_ROW)], at = (i: Item) => (o.includes(i[0]) ? o.indexOf(i[0]) : 99); items = [...have].sort((a, b) => at(a) - at(b)); }
   }
   const fx = on === 'fx' || on === 'i:fx' || on === 'effects' || (on === 'i:effect' && clip?.kind !== 'fx');
   if (fx) items = kinds(on!.startsWith('i:'));
