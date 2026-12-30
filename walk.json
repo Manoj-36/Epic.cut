@@ -1,0 +1,437 @@
+[
+ {
+  "id": "33-cuts/known1",
+  "device": "android-3-cheap-d",
+  "checks": [
+   {
+    "name": "23 transitions begin and end on the pictures, show, and are new",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "farthest from a picture at an end": "flashzoom 0.18, shredder 0.18, tvroll 0.01, lensflare 0.01",
+   "shows least": "keyhole 37.6, rgbsplit 37.7, burncracks 47.5, prismflash 47.8",
+   "closest to an older one": "lensflare 30.5, lightsweep 34.8, rainbowswirl 57.9, clouddive 67.4"
+  },
+  "state": "skip",
+  "why": "looking into the engine: not on a virtual phone",
+  "console": [],
+  "seconds": 70.367
+ },
+ {
+  "id": "33-cuts/known2",
+  "device": "android-3-cheap-d",
+  "checks": [
+   {
+    "name": "23 transitions begin and end on the pictures, show, and are new",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "farthest from a picture at an end": "rollzoom 0.70, swirl 0.14, wavewarp 0.10, countin 0.06",
+   "shows least": "bokehmix 37.9, godrays 40.9, rgbshake 44.6, paperplane 47.3",
+   "closest to an older one": "bokehmix 31.3, blinkeye 39.6, lightning 42.3, jolt 44.3"
+  },
+  "state": "skip",
+  "why": "looking into the engine: not on a virtual phone",
+  "console": [],
+  "seconds": 52.359
+ },
+ {
+  "id": "33-cuts/known3",
+  "device": "android-3-cheap-d",
+  "checks": [
+   {
+    "name": "23 transitions begin and end on the pictures, show, and are new",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "farthest from a picture at an end": "swingin 0.34, pullin 0.34, dooropen 0.09, filmburn 0.02",
+   "shows least": "butterfly 32.7, sparkledust 34.6, crosszoom 45.5, puzzle 47.8",
+   "closest to an older one": "aperture 33.4, filmburn 37.6, crosswarp 41.3, sparkledust 43.8"
+  },
+  "state": "skip",
+  "why": "looking into the engine: not on a virtual phone",
+  "console": [],
+  "seconds": 46.869
+ },
+ {
+  "id": "33-cuts/settings1",
+  "device": "android-3-cheap-d",
+  "checks": [
+   {
+    "name": "43 settings do something and leave the ends alone",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "smallest change by a setting": "blocksin color 3.5, coloursmash size 7.1, lightsweep color 9.0, petals strength 9.1"
+  },
+  "state": "skip",
+  "why": "looking into the engine: not on a virtual phone",
+  "console": [],
+  "seconds": 62.507
+ },
+ {
+  "id": "33-cuts/settings2",
+  "device": "android-3-cheap-d",
+  "checks": [
+   {
+    "name": "43 settings do something and leave the ends alone",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "smallest change by a setting": "waterdrop strength 2.9, godrays color 5.1, photostack color 8.4, godrays strength 10.8"
+  },
+  "state": "skip",
+  "why": "looking into the engine: not on a virtual phone",
+  "console": [],
+  "seconds": 69.19
+ },
+ {
+  "id": "33-cuts/settings3",
+  "device": "android-3-cheap-d",
+  "checks": [
+   {
+    "name": "38 settings do something and leave the ends alone",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "smallest change by a setting": "sparkledust color 1.8, coderain color 3.3, shakecut strength 5.8, lightstreaks color 9.8"
+  },
+  "state": "skip",
+  "why": "looking into the engine: not on a virtual phone",
+  "console": [],
+  "seconds": 55.459
+ },
+ {
+  "id": "33-cuts/moves",
+  "device": "android-3-cheap-d",
+  "checks": [
+   {
+    "name": "31 clip moves show and come to rest",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "shows least": "animLoop c-flip 31.4, animLoop c-pop 32.8, animLoop c-pendulum 33.1, animLoop c-pulse 41.2"
+  },
+  "state": "skip",
+  "why": "looking into the engine: not on a virtual phone",
+  "console": [],
+  "seconds": 12.976
+ },
+ {
+  "id": "33-cuts/panel",
+  "device": "android-3-cheap-d",
+  "checks": [
+   {
+    "name": "four tabs: In, Out, Combo, Loop",
+    "ok": true,
+    "detail": [
+     "In ·",
+     "Out ·",
+     "Combo",
+     "Loop"
+    ]
+   },
+   {
+    "name": "all four are in sight",
+    "ok": true,
+    "detail": [
+     276.09167861938477,
+     369.0000305175781,
+     384
+    ]
+   },
+   {
+    "name": "kinds: All and Basic first",
+    "ok": true,
+    "detail": [
+     "All",
+     "Basic",
+     "Slide",
+     "Bounce",
+     "Spin",
+     "Open",
+     "Paper and ink",
+     "Shake and glitch"
+    ]
+   },
+   {
+    "name": "a tap puts the way in on",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the favorite is kept on its own page",
+    "ok": true,
+    "detail": [
+     "Swipe in"
+    ]
+   },
+   {
+    "name": "ways out have names of their own",
+    "ok": true,
+    "detail": [
+     "None",
+     "Fade out",
+     "Float up",
+     "Float down",
+     "Glide left",
+     "Glide right"
+    ]
+   },
+   {
+    "name": "an old name finds the new one",
+    "ok": true,
+    "detail": [
+     "Float down"
+    ]
+   },
+   {
+    "name": "combos have a page of their own",
+    "ok": true,
+    "detail": [
+     "None",
+     "Slow zoom in",
+     "Slow zoom out",
+     "Slow pan left",
+     "Slow pan right",
+     "Zoom pulse",
+     "Fade zoom",
+     "Zoom in and out",
+     "Slide through",
+     "Rise through",
+     "Spin through",
+     "Flip through",
+     "Pop in and out",
+     "Snap zoom",
+     "Shake zoom",
+     "Rotate zoom",
+     "Tilt pan",
+     "Tilt side to side",
+     "Pendulum"
+    ]
+   },
+   {
+    "name": "a combo that comes and goes takes the place of both",
+    "ok": true,
+    "detail": [
+     "",
+     "",
+     "c-spin"
+    ]
+   },
+   {
+    "name": "and a way in takes its place again",
+    "ok": true,
+    "detail": [
+     "pop",
+     ""
+    ]
+   },
+   {
+    "name": "every name is whole",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "skip",
+  "why": "looking into the engine: not on a virtual phone",
+  "console": [],
+  "seconds": 5.633
+ },
+ {
+  "id": "33-cuts/wall",
+  "device": "android-3-cheap-d",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "t.page.addStyleTag is not a function",
+  "console": [],
+  "seconds": 5.114
+ },
+ {
+  "id": "39-known/knownSeen1",
+  "device": "android-3-cheap-d",
+  "checks": [
+   {
+    "name": "strength 0 is the picture itself",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "17 effects are plain to see",
+    "ok": false,
+    "detail": "dvcam 3.2, paper 18.7, waterring 19.0, soulout 21.0"
+   },
+   {
+    "name": "hardly anything is left at almost no strength",
+    "ok": true,
+    "detail": "dvcam 3.2, swing 2.2, dizzy 1.8, xray 1.0"
+   },
+   {
+    "name": "nothing of the canvas shows",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "none is all black",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "new, first half: least change at the usual strength": "dvcam 3.2, paper 18.7, waterring 19.0, soulout 21.0",
+   "new, first half: most change at a strength of 0.4 percent": "dvcam 3.2, swing 2.2, dizzy 1.8, xray 1.0"
+  },
+  "state": "FAIL",
+  "why": "looking into the engine: not on a virtual phone",
+  "console": [],
+  "seconds": 12.61
+ },
+ {
+  "id": "39-known/knownSeen2",
+  "device": "android-3-cheap-d",
+  "checks": [
+   {
+    "name": "strength 0 is the picture itself",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "17 effects are plain to see",
+    "ok": true,
+    "detail": "camfocus 16.1, ripple 19.1, butterflies 22.3, leaves 22.4"
+   },
+   {
+    "name": "hardly anything is left at almost no strength",
+    "ok": true,
+    "detail": "diamondzoom 1.2, pullback 0.7, blurshake 0.6, electric 0.5"
+   },
+   {
+    "name": "nothing of the canvas shows",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "none is all black",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "new, second half: least change at the usual strength": "camfocus 16.1, ripple 19.1, butterflies 22.3, leaves 22.4",
+   "new, second half: most change at a strength of 0.4 percent": "diamondzoom 1.2, pullback 0.7, blurshake 0.6, electric 0.5"
+  },
+  "state": "skip",
+  "why": "looking into the engine: not on a virtual phone",
+  "console": [],
+  "seconds": 12.193
+ },
+ {
+  "id": "39-known/knownAgain",
+  "device": "android-3-cheap-d",
+  "checks": [
+   {
+    "name": "strength 0 is the picture itself",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "17 effects are plain to see",
+    "ok": true,
+    "detail": "confetti 5.1, petals 7.7, fringe 10.3, bubbles 10.4"
+   },
+   {
+    "name": "hardly anything is left at almost no strength",
+    "ok": true,
+    "detail": "vertigo 1.0, leds 0.8, code 0.6, thermal 0.6"
+   },
+   {
+    "name": "nothing of the canvas shows",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "none is all black",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "drawn again: least change at the usual strength": "confetti 5.1, petals 7.7, fringe 10.3, bubbles 10.4",
+   "drawn again: most change at a strength of 0.4 percent": "vertigo 1.0, leds 0.8, code 0.6, thermal 0.6"
+  },
+  "state": "skip",
+  "why": "looking into the engine: not on a virtual phone",
+  "console": [],
+  "seconds": 12.183
+ },
+ {
+  "id": "39-known/knownInOut",
+  "device": "android-3-cheap-d",
+  "checks": [
+   {
+    "name": "15 ways end on the untouched picture, on clips and layers of 3 and 0.8 seconds",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "each begins or ends far from the picture",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the last step is a small one",
+    "ok": true,
+    "detail": "zoomout 0.6, zoomaway 0.6, flashin 0.5, flashout 0.5"
+   }
+  ],
+  "measures": {
+   "largest rest once a way in is done or before a way out begins": "0.010",
+   "last step before the picture itself": "zoomout 0.6, zoomaway 0.6, flashin 0.5, flashout 0.5"
+  },
+  "state": "skip",
+  "why": "looking into the engine: not on a virtual phone",
+  "console": [],
+  "seconds": 33.285
+ },
+ {
+  "id": "39-known/knownBehind",
+  "device": "android-3-cheap-d",
+  "checks": [],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 0.996
+ },
+ {
+  "id": "39-known/knownWays",
+  "device": "android-3-cheap-d",
+  "checks": [
+   {
+    "name": "every way of an effect looks different",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "skip",
+  "why": "looking into the engine: not on a virtual phone",
+  "console": [],
+  "seconds": 6.27
+ }
+]
