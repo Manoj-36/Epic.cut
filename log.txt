@@ -1,0 +1,91 @@
+pass 90-robust/memory (iphone, 16.2s)
+     {"rounds":[{"round":1,"pageMB":18.3,"workerMB":17.2,"decoders":0,"pictures":0},{"round":5,"pageMB":18.9,"workerMB":19.4,"decoders":0,"pictures":0},{"round":9,"pageMB":19,"workerMB":20.1,"decoders":0,"pictures":0}]}
+     device: {"tier":"low","draw":34.1,"decode":0}
+skip 90-robust/offline (iphone, 2.8s) the dev server has no service worker: give --url of the built app
+pass 90-robust/graphicsLost (iphone, 6.1s)
+     device: {"tier":"low","draw":34.2,"decode":0}
+pass 90-robust/startup (iphone, 5.2s)
+     {"bootMs":2345,"longTasks":[{"at":1163,"ms":223},{"at":1418,"ms":63},{"at":2350,"ms":101}]}
+     device: {"tier":"low","draw":34.4,"decode":0}
+pass 90-robust/pageStaysFreeOnImport (iphone, 6.6s)
+     {"longTasks":[]}
+     device: {"tier":"low","draw":33.9,"decode":0}
+pass 90-robust/thumbnails (iphone, 6.0s)
+     {"hd.mp4":{"firstMs":33,"lastMs":655,"arrived":20},"code.mp4":{"firstMs":7,"lastMs":133,"arrived":20},"longgop.mp4":{"firstMs":47,"lastMs":1026,"arrived":20}}
+     device: {"tier":"low","draw":34.1,"decode":0}
+skip 94-panels/onceOnly (iphone, 2.6s) the computer layout only
+skip 94-panels/chooseAndChange (iphone, 2.6s) the computer layout only
+skip 94-panels/trackHeads (iphone, 2.5s) the computer layout only
+pass 95-screen/firstScreen (iphone, 4.7s)
+     device: {"tier":"low","draw":34,"decode":0}
+pass 95-screen/everythingHasAName (iphone, 3.1s)
+     device: {"tier":"low","draw":33.7,"decode":0}
+pass 95-screen/touchTargets (iphone, 3.5s)
+     device: {"tier":"low","draw":33.9,"decode":0}
+pass 95-screen/playButton (iphone, 4.8s)
+     device: {"tier":"low","draw":33.6,"decode":317}
+pass 95-screen/undoRedoButtons (iphone, 3.7s)
+     device: {"tier":"low","draw":34.2,"decode":0}
+pass 95-screen/splitButton (iphone, 3.5s)
+     device: {"tier":"low","draw":33.9,"decode":0}
+pass 95-screen/deleteButton (iphone, 3.6s)
+     device: {"tier":"low","draw":33.3,"decode":0}
+pass 95-screen/tapSelects (iphone, 4.7s)
+     device: {"tier":"low","draw":34,"decode":0}
+pass 95-screen/nothingSelectedTools (iphone, 3.4s)
+     device: {"tier":"low","draw":33.8,"decode":0}
+pass 95-screen/dragTimelineScrubs (iphone, 4.1s)
+     device: {"tier":"low","draw":33.7,"decode":0}
+pass 95-screen/pinchZooms (iphone, 3.6s)
+     device: {"tier":"low","draw":33.9,"decode":0}
+pass 95-screen/dragEdgeTrims (iphone, 5.9s)
+     device: {"tier":"low","draw":34.2,"decode":33}
+pass 95-screen/holdAndDragReorders (iphone, 6.8s)
+     device: {"tier":"low","draw":33.7,"decode":0}
+pass 95-screen/panelsOpen (iphone, 11.7s)
+     device: {"tier":"low","draw":34.4,"decode":0}
+pass 95-screen/addTextByTapping (iphone, 4.7s)
+     device: {"tier":"low","draw":34.2,"decode":0}
+pass 95-screen/speedSlider (iphone, 5.0s)
+     device: {"tier":"low","draw":33.9,"decode":0}
+pass 95-screen/exportDialog (iphone, 4.0s)
+     device: {"tier":"low","draw":34.2,"decode":0}
+skip 95-screen/keyboard (iphone, 2.6s) keyboards only
+pass 95-screen/keepsWorkAfterReload (iphone, 5.5s)
+     device: {"tier":"low","draw":34.7,"decode":0}
+pass 95-screen/sideways (iphone, 3.8s)
+     device: {"tier":"low","draw":33.9,"decode":0}
+pass 95-screen/timelineStaysLight (iphone, 9.5s)
+     {"pageFrames":{"paints":10,"paintMedian":3.9,"paintP95":14.7,"idleP95":17,"median":17,"p95":24,"worst":104,"longTasks":1,"longest":93}}
+     device: {"tier":"low","draw":33.7,"decode":65}
+pass 96-reach/found (iphone, 46.0s)
+     device: {"tier":"low","draw":34.1,"decode":0}
+pass 96-reach/inEditor (iphone, 64.4s)
+     device: {"tier":"low","draw":34.1,"decode":0}
+pass 96-reach/sheets (iphone, 178.3s)
+     {"looked at":["Captions","Filters","Adjust","Aspect ratio","Text","Audio","Transitions","Stickers","Transcript","Background","Type to edit","Templates","Hide, lock","Cover","Search","Project","Speed","Volume","Filters","Animations","Effects","Body effects","Adjust","Retouch","Video quality","Remove BG","Relight","Stabilize","Tracking","Mask","Chroma key","Opacity","Transform","Auto reframe","Motion blur","Audio effects","Reduce noise","Enhance voice","Loudness","Fade","Beats","Keyframes","Type to edit"]}
+     device: {"tier":"low","draw":34.8,"decode":291}
+pass 96-reach/texts (iphone, 20.0s)
+     device: {"tier":"low","draw":34,"decode":0}
+pass 96-reach/cutout (iphone, 37.0s)
+     device: {"tier":"low","draw":34.3,"decode":0}
+pass 96-reach/exportDialog (iphone, 12.9s)
+     device: {"tier":"low","draw":33.6,"decode":0}
+pass 97-walk/addedIsSeen (iphone, 8.3s)
+     device: {"tier":"low","draw":33.9,"decode":51}
+skip 97-walk/edgeUnderCutButton (iphone, 2.6s) on phones the button makes way for the chosen clip
+pass 97-walk/sidewaysBar (iphone, 4.0s)
+     device: {"tier":"low","draw":33.5,"decode":50}
+pass 97-walk/leavingClosesThePanel (iphone, 4.6s)
+     device: {"tier":"low","draw":34.2,"decode":42}
+pass 97-walk/noRoomLeft (iphone, 3.7s)
+     device: {"tier":"low","draw":34,"decode":0}
+pass 98-edit/reel (iphone, 155.3s)
+     {"what the film holds":{"clips":12,"tracks":6,"seconds":25.796041666666678},"file":{"streams":[{"codec_name":"h264","codec_type":"video","width":360,"height":640,"avg_frame_rate":"24/1","start_time":"0.000000","duration":"25.791667","nb_read_frames":"619"},{"codec_name":"aac","codec_type":"audio","sample_rate":"48000","channels":2,"avg_frame_rate":"0/0","start_time":"0.000000","duration":"25.813333","nb_read_frames":"1210"}],"format":{"format_name":"mov,mp4,m4a,3gp,3g2,mj2","duration":"25.813333","size":"2572392"}},"steps that work":"54 of 54","slow here":["the finished file 30 s"]}
+     device: {"tier":"low","draw":33.8,"decode":100}
+pass 98-every/none (iphone, 145.8s)
+     {"opens nothing":["Split","Mute clips"],"nothing chosen":{"tools":["Split","Filters","Aspect ratio","Text","Transitions","Overlay","Background","3D text","Mute clips","Hide, lock","Cover","Project"],"pressed":183,"seconds":143}}
+     device: {"tier":"low","draw":34,"decode":41}
+pass 98-every/noneMore (iphone, 516.6s)
+     {"opens nothing":["Effects","Marker","Edit"],"nothing chosen":{"tools":["Captions","Adjust","Effects","Audio","Stickers","Transcript","Type to edit","Templates","Marker","Edit","Search"],"pressed":412,"seconds":514},"nothing happened":["Audio / Sound FX / Play Pop","Audio / Sound FX / Play Switch","Search / Find a tool, an effect, a sound"]}
+     device: {"tier":"low","draw":33.8,"decode":66}

@@ -1,0 +1,1755 @@
+[
+ {
+  "id": "90-robust/memory",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "memory levels off",
+    "ok": true,
+    "detail": [
+     {
+      "round": 1,
+      "pageMB": 18.3,
+      "workerMB": 17.2,
+      "decoders": 0,
+      "pictures": 0
+     },
+     {
+      "round": 9,
+      "pageMB": 19,
+      "workerMB": 20.1,
+      "decoders": 0,
+      "pictures": 0
+     }
+    ]
+   },
+   {
+    "name": "no decoders left open",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "no pictures left open",
+    "ok": true,
+    "detail": 0
+   }
+  ],
+  "measures": {
+   "rounds": [
+    {
+     "round": 1,
+     "pageMB": 18.3,
+     "workerMB": 17.2,
+     "decoders": 0,
+     "pictures": 0
+    },
+    {
+     "round": 5,
+     "pageMB": 18.9,
+     "workerMB": 19.4,
+     "decoders": 0,
+     "pictures": 0
+    },
+    {
+     "round": 9,
+     "pageMB": 19,
+     "workerMB": 20.1,
+     "decoders": 0,
+     "pictures": 0
+    }
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 16.195
+ },
+ {
+  "id": "90-robust/offline",
+  "device": "iphone",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "the dev server has no service worker: give --url of the built app",
+  "tier": null,
+  "console": [],
+  "seconds": 2.784
+ },
+ {
+  "id": "90-robust/graphicsLost",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "context came back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "draws the same picture again",
+    "ok": true,
+    "detail": {
+     "before": [
+      31.406944444444594,
+      61.23641657518121
+     ],
+     "after": [
+      31.406944444444594,
+      61.23641657518121
+     ]
+    }
+   },
+   {
+    "name": "no WebGL errors after it",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no trouble in the console",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.108
+ },
+ {
+  "id": "90-robust/startup",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "no page freeze over 400 ms while starting",
+    "ok": true,
+    "detail": [
+     {
+      "at": 1163,
+      "ms": 223
+     },
+     {
+      "at": 1418,
+      "ms": 63
+     },
+     {
+      "at": 2350,
+      "ms": 101
+     }
+    ]
+   }
+  ],
+  "measures": {
+   "bootMs": 2345,
+   "longTasks": [
+    {
+     "at": 1163,
+     "ms": 223
+    },
+    {
+     "at": 1418,
+     "ms": 63
+    },
+    {
+     "at": 2350,
+     "ms": 101
+    }
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.187
+ },
+ {
+  "id": "90-robust/pageStaysFreeOnImport",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "no page freeze over 100 ms while importing",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "longTasks": []
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.603
+ },
+ {
+  "id": "90-robust/thumbnails",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "hd.mp4: all 20 arrive within 8 s",
+    "ok": true,
+    "detail": 20
+   },
+   {
+    "name": "hd.mp4: right shape",
+    "ok": true,
+    "detail": [
+     0,
+     114,
+     64,
+     33
+    ]
+   },
+   {
+    "name": "code.mp4: all 20 arrive within 8 s",
+    "ok": true,
+    "detail": 20
+   },
+   {
+    "name": "code.mp4: right shape",
+    "ok": true,
+    "detail": [
+     0,
+     114,
+     64,
+     7
+    ]
+   },
+   {
+    "name": "longgop.mp4: all 20 arrive within 8 s",
+    "ok": true,
+    "detail": 20
+   },
+   {
+    "name": "longgop.mp4: right shape",
+    "ok": true,
+    "detail": [
+     0,
+     114,
+     64,
+     47
+    ]
+   }
+  ],
+  "measures": {
+   "hd.mp4": {
+    "firstMs": 33,
+    "lastMs": 655,
+    "arrived": 20
+   },
+   "code.mp4": {
+    "firstMs": 7,
+    "lastMs": 133,
+    "arrived": 20
+   },
+   "longgop.mp4": {
+    "firstMs": 47,
+    "lastMs": 1026,
+    "arrived": 20
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.042
+ },
+ {
+  "id": "94-panels/onceOnly",
+  "device": "iphone",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "the computer layout only",
+  "tier": null,
+  "console": [],
+  "seconds": 2.57
+ },
+ {
+  "id": "94-panels/chooseAndChange",
+  "device": "iphone",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "the computer layout only",
+  "tier": null,
+  "console": [],
+  "seconds": 2.603
+ },
+ {
+  "id": "94-panels/trackHeads",
+  "device": "iphone",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "the computer layout only",
+  "tier": null,
+  "console": [],
+  "seconds": 2.486
+ },
+ {
+  "id": "95-screen/firstScreen",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "opens on the project list",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap on Start empty opens the editor",
+    "ok": true,
+    "detail": [
+     "All projects",
+     "Export",
+     "Undo",
+     "Redo",
+     "Play",
+     "Full-screen preview",
+     "Split",
+     "Captions",
+     "Filters",
+     "Adjust",
+     "Aspect ratio",
+     "Effects",
+     "Text",
+     "Audio",
+     "Transitions",
+     "Stickers",
+     "Overlay",
+     "Transcript",
+     "Background",
+     "Type to edit",
+     "3D text",
+     "Templates",
+     "Mute clips",
+     "Marker",
+     "Hide, lock",
+     "Edit",
+     "Cover",
+     "Search",
+     "Project"
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.656
+ },
+ {
+  "id": "95-screen/everythingHasAName",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "every control on the first editor screen has a name",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.089
+ },
+ {
+  "id": "95-screen/touchTargets",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "buttons are at least 36 px both ways",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the page does not scroll sideways",
+    "ok": true,
+    "detail": 0
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.459
+ },
+ {
+  "id": "95-screen/playButton",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "plays",
+    "ok": true,
+    "detail": {
+     "view": "editor",
+     "sel": [],
+     "sheet": null,
+     "panel": "media",
+     "playing": true,
+     "now": 0.8486666666666666,
+     "zoom": 60,
+     "past": 0,
+     "clips": [
+      [
+       "main",
+       3
+      ]
+     ],
+     "main": [
+      [
+       "cmy9x8dc1izwxg",
+       0,
+       2
+      ],
+      [
+       "cmy9x8dc1jsmyg",
+       2,
+       2
+      ],
+      [
+       "cmy9x8dc1knq12",
+       4,
+       2
+      ]
+     ]
+    }
+   },
+   {
+    "name": "stops",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "stays put",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.6,
+   "decode": 317
+  },
+  "console": [],
+  "seconds": 4.848
+ },
+ {
+  "id": "95-screen/undoRedoButtons",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "undo",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "redo",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.735
+ },
+ {
+  "id": "95-screen/splitButton",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "cuts at the playhead",
+    "ok": true,
+    "detail": [
+     [
+      "cmy9x8jxdsvgki",
+      0,
+      1
+     ],
+     [
+      "cmy9x8kla3lxtp",
+      1,
+      1
+     ],
+     [
+      "cmy9x8jxdtq7mt",
+      2,
+      2
+     ],
+     [
+      "cmy9x8jxdudx41",
+      4,
+      2
+     ]
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.532
+ },
+ {
+  "id": "95-screen/deleteButton",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "removes the clip and closes the gap",
+    "ok": true,
+    "detail": [
+     [
+      "cmy9x8mq5xbg28",
+      0,
+      2
+     ],
+     [
+      "cmy9x8mq5zu3hl",
+      2,
+      2
+     ]
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.618
+ },
+ {
+  "id": "95-screen/tapSelects",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "toolbar offers Split",
+    "ok": true,
+    "detail": "Split, Speed, Delete, Volume, Filters, Animations, Effects, Body effects, Adjust, Retouch, Video quality, Remove BG, Relight, Stabilize, Duplicate, Tracking, Crop, Close-up, Mask, Chroma key, Opacity, Transform, Auto reframe, Motion blur, Replace, Reverse, Freeze, Split scenes, Extract audio, Audio effects, Reduce noise, Enhance voice, Loudness, Fade, Beats, Mute, Overlay, Keyframe, Keyframes, Copy look, Select, Off, Type to edit"
+   },
+   {
+    "name": "toolbar offers Speed",
+    "ok": true,
+    "detail": "Split, Speed, Delete, Volume, Filters, Animations, Effects, Body effects, Adjust, Retouch, Video quality, Remove BG, Relight, Stabilize, Duplicate, Tracking, Crop, Close-up, Mask, Chroma key, Opacity, Transform, Auto reframe, Motion blur, Replace, Reverse, Freeze, Split scenes, Extract audio, Audio effects, Reduce noise, Enhance voice, Loudness, Fade, Beats, Mute, Overlay, Keyframe, Keyframes, Copy look, Select, Off, Type to edit"
+   },
+   {
+    "name": "toolbar offers Volume",
+    "ok": true,
+    "detail": "Split, Speed, Delete, Volume, Filters, Animations, Effects, Body effects, Adjust, Retouch, Video quality, Remove BG, Relight, Stabilize, Duplicate, Tracking, Crop, Close-up, Mask, Chroma key, Opacity, Transform, Auto reframe, Motion blur, Replace, Reverse, Freeze, Split scenes, Extract audio, Audio effects, Reduce noise, Enhance voice, Loudness, Fade, Beats, Mute, Overlay, Keyframe, Keyframes, Copy look, Select, Off, Type to edit"
+   },
+   {
+    "name": "toolbar offers Anim",
+    "ok": true,
+    "detail": "Split, Speed, Delete, Volume, Filters, Animations, Effects, Body effects, Adjust, Retouch, Video quality, Remove BG, Relight, Stabilize, Duplicate, Tracking, Crop, Close-up, Mask, Chroma key, Opacity, Transform, Auto reframe, Motion blur, Replace, Reverse, Freeze, Split scenes, Extract audio, Audio effects, Reduce noise, Enhance voice, Loudness, Fade, Beats, Mute, Overlay, Keyframe, Keyframes, Copy look, Select, Off, Type to edit"
+   },
+   {
+    "name": "toolbar offers Effects",
+    "ok": true,
+    "detail": "Split, Speed, Delete, Volume, Filters, Animations, Effects, Body effects, Adjust, Retouch, Video quality, Remove BG, Relight, Stabilize, Duplicate, Tracking, Crop, Close-up, Mask, Chroma key, Opacity, Transform, Auto reframe, Motion blur, Replace, Reverse, Freeze, Split scenes, Extract audio, Audio effects, Reduce noise, Enhance voice, Loudness, Fade, Beats, Mute, Overlay, Keyframe, Keyframes, Copy look, Select, Off, Type to edit"
+   },
+   {
+    "name": "toolbar offers Delete",
+    "ok": true,
+    "detail": "Split, Speed, Delete, Volume, Filters, Animations, Effects, Body effects, Adjust, Retouch, Video quality, Remove BG, Relight, Stabilize, Duplicate, Tracking, Crop, Close-up, Mask, Chroma key, Opacity, Transform, Auto reframe, Motion blur, Replace, Reverse, Freeze, Split scenes, Extract audio, Audio effects, Reduce noise, Enhance voice, Loudness, Fade, Beats, Mute, Overlay, Keyframe, Keyframes, Copy look, Select, Off, Type to edit"
+   },
+   {
+    "name": "toolbar offers Duplicate",
+    "ok": true,
+    "detail": "Split, Speed, Delete, Volume, Filters, Animations, Effects, Body effects, Adjust, Retouch, Video quality, Remove BG, Relight, Stabilize, Duplicate, Tracking, Crop, Close-up, Mask, Chroma key, Opacity, Transform, Auto reframe, Motion blur, Replace, Reverse, Freeze, Split scenes, Extract audio, Audio effects, Reduce noise, Enhance voice, Loudness, Fade, Beats, Mute, Overlay, Keyframe, Keyframes, Copy look, Select, Off, Type to edit"
+   },
+   {
+    "name": "toolbar offers Replace",
+    "ok": true,
+    "detail": "Split, Speed, Delete, Volume, Filters, Animations, Effects, Body effects, Adjust, Retouch, Video quality, Remove BG, Relight, Stabilize, Duplicate, Tracking, Crop, Close-up, Mask, Chroma key, Opacity, Transform, Auto reframe, Motion blur, Replace, Reverse, Freeze, Split scenes, Extract audio, Audio effects, Reduce noise, Enhance voice, Loudness, Fade, Beats, Mute, Overlay, Keyframe, Keyframes, Copy look, Select, Off, Type to edit"
+   },
+   {
+    "name": "toolbar offers Reverse",
+    "ok": true,
+    "detail": "Split, Speed, Delete, Volume, Filters, Animations, Effects, Body effects, Adjust, Retouch, Video quality, Remove BG, Relight, Stabilize, Duplicate, Tracking, Crop, Close-up, Mask, Chroma key, Opacity, Transform, Auto reframe, Motion blur, Replace, Reverse, Freeze, Split scenes, Extract audio, Audio effects, Reduce noise, Enhance voice, Loudness, Fade, Beats, Mute, Overlay, Keyframe, Keyframes, Copy look, Select, Off, Type to edit"
+   },
+   {
+    "name": "toolbar offers Freeze",
+    "ok": true,
+    "detail": "Split, Speed, Delete, Volume, Filters, Animations, Effects, Body effects, Adjust, Retouch, Video quality, Remove BG, Relight, Stabilize, Duplicate, Tracking, Crop, Close-up, Mask, Chroma key, Opacity, Transform, Auto reframe, Motion blur, Replace, Reverse, Freeze, Split scenes, Extract audio, Audio effects, Reduce noise, Enhance voice, Loudness, Fade, Beats, Mute, Overlay, Keyframe, Keyframes, Copy look, Select, Off, Type to edit"
+   },
+   {
+    "name": "toolbar offers Mask",
+    "ok": true,
+    "detail": "Split, Speed, Delete, Volume, Filters, Animations, Effects, Body effects, Adjust, Retouch, Video quality, Remove BG, Relight, Stabilize, Duplicate, Tracking, Crop, Close-up, Mask, Chroma key, Opacity, Transform, Auto reframe, Motion blur, Replace, Reverse, Freeze, Split scenes, Extract audio, Audio effects, Reduce noise, Enhance voice, Loudness, Fade, Beats, Mute, Overlay, Keyframe, Keyframes, Copy look, Select, Off, Type to edit"
+   },
+   {
+    "name": "toolbar offers Crop",
+    "ok": true,
+    "detail": "Split, Speed, Delete, Volume, Filters, Animations, Effects, Body effects, Adjust, Retouch, Video quality, Remove BG, Relight, Stabilize, Duplicate, Tracking, Crop, Close-up, Mask, Chroma key, Opacity, Transform, Auto reframe, Motion blur, Replace, Reverse, Freeze, Split scenes, Extract audio, Audio effects, Reduce noise, Enhance voice, Loudness, Fade, Beats, Mute, Overlay, Keyframe, Keyframes, Copy look, Select, Off, Type to edit"
+   },
+   {
+    "name": "toolbar offers Remove BG",
+    "ok": true,
+    "detail": "Split, Speed, Delete, Volume, Filters, Animations, Effects, Body effects, Adjust, Retouch, Video quality, Remove BG, Relight, Stabilize, Duplicate, Tracking, Crop, Close-up, Mask, Chroma key, Opacity, Transform, Auto reframe, Motion blur, Replace, Reverse, Freeze, Split scenes, Extract audio, Audio effects, Reduce noise, Enhance voice, Loudness, Fade, Beats, Mute, Overlay, Keyframe, Keyframes, Copy look, Select, Off, Type to edit"
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.652
+ },
+ {
+  "id": "95-screen/nothingSelectedTools",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "offers Edit",
+    "ok": true,
+    "detail": "Split, Captions, Filters, Adjust, Aspect ratio, Effects, Text, Audio, Transitions, Stickers, Overlay, Transcript, Background, Type to edit, 3D text, Templates, Mute clips, Marker, Hide, lock, Edit, Cover, Search, Project"
+   },
+   {
+    "name": "offers Audio",
+    "ok": true,
+    "detail": "Split, Captions, Filters, Adjust, Aspect ratio, Effects, Text, Audio, Transitions, Stickers, Overlay, Transcript, Background, Type to edit, 3D text, Templates, Mute clips, Marker, Hide, lock, Edit, Cover, Search, Project"
+   },
+   {
+    "name": "offers Text",
+    "ok": true,
+    "detail": "Split, Captions, Filters, Adjust, Aspect ratio, Effects, Text, Audio, Transitions, Stickers, Overlay, Transcript, Background, Type to edit, 3D text, Templates, Mute clips, Marker, Hide, lock, Edit, Cover, Search, Project"
+   },
+   {
+    "name": "offers Overlay",
+    "ok": true,
+    "detail": "Split, Captions, Filters, Adjust, Aspect ratio, Effects, Text, Audio, Transitions, Stickers, Overlay, Transcript, Background, Type to edit, 3D text, Templates, Mute clips, Marker, Hide, lock, Edit, Cover, Search, Project"
+   },
+   {
+    "name": "offers Stickers",
+    "ok": true,
+    "detail": "Split, Captions, Filters, Adjust, Aspect ratio, Effects, Text, Audio, Transitions, Stickers, Overlay, Transcript, Background, Type to edit, 3D text, Templates, Mute clips, Marker, Hide, lock, Edit, Cover, Search, Project"
+   },
+   {
+    "name": "offers Effects",
+    "ok": true,
+    "detail": "Split, Captions, Filters, Adjust, Aspect ratio, Effects, Text, Audio, Transitions, Stickers, Overlay, Transcript, Background, Type to edit, 3D text, Templates, Mute clips, Marker, Hide, lock, Edit, Cover, Search, Project"
+   },
+   {
+    "name": "offers Filters",
+    "ok": true,
+    "detail": "Split, Captions, Filters, Adjust, Aspect ratio, Effects, Text, Audio, Transitions, Stickers, Overlay, Transcript, Background, Type to edit, 3D text, Templates, Mute clips, Marker, Hide, lock, Edit, Cover, Search, Project"
+   },
+   {
+    "name": "offers Transitions",
+    "ok": true,
+    "detail": "Split, Captions, Filters, Adjust, Aspect ratio, Effects, Text, Audio, Transitions, Stickers, Overlay, Transcript, Background, Type to edit, 3D text, Templates, Mute clips, Marker, Hide, lock, Edit, Cover, Search, Project"
+   },
+   {
+    "name": "offers Captions",
+    "ok": true,
+    "detail": "Split, Captions, Filters, Adjust, Aspect ratio, Effects, Text, Audio, Transitions, Stickers, Overlay, Transcript, Background, Type to edit, 3D text, Templates, Mute clips, Marker, Hide, lock, Edit, Cover, Search, Project"
+   },
+   {
+    "name": "offers Adjust",
+    "ok": true,
+    "detail": "Split, Captions, Filters, Adjust, Aspect ratio, Effects, Text, Audio, Transitions, Stickers, Overlay, Transcript, Background, Type to edit, 3D text, Templates, Mute clips, Marker, Hide, lock, Edit, Cover, Search, Project"
+   },
+   {
+    "name": "offers Aspect ratio",
+    "ok": true,
+    "detail": "Split, Captions, Filters, Adjust, Aspect ratio, Effects, Text, Audio, Transitions, Stickers, Overlay, Transcript, Background, Type to edit, 3D text, Templates, Mute clips, Marker, Hide, lock, Edit, Cover, Search, Project"
+   },
+   {
+    "name": "offers Templates",
+    "ok": true,
+    "detail": "Split, Captions, Filters, Adjust, Aspect ratio, Effects, Text, Audio, Transitions, Stickers, Overlay, Transcript, Background, Type to edit, 3D text, Templates, Mute clips, Marker, Hide, lock, Edit, Cover, Search, Project"
+   },
+   {
+    "name": "offers Type to edit",
+    "ok": true,
+    "detail": "Split, Captions, Filters, Adjust, Aspect ratio, Effects, Text, Audio, Transitions, Stickers, Overlay, Transcript, Background, Type to edit, 3D text, Templates, Mute clips, Marker, Hide, lock, Edit, Cover, Search, Project"
+   },
+   {
+    "name": "offers Marker",
+    "ok": true,
+    "detail": "Split, Captions, Filters, Adjust, Aspect ratio, Effects, Text, Audio, Transitions, Stickers, Overlay, Transcript, Background, Type to edit, 3D text, Templates, Mute clips, Marker, Hide, lock, Edit, Cover, Search, Project"
+   },
+   {
+    "name": "offers Mute clips",
+    "ok": true,
+    "detail": "Split, Captions, Filters, Adjust, Aspect ratio, Effects, Text, Audio, Transitions, Stickers, Overlay, Transcript, Background, Type to edit, 3D text, Templates, Mute clips, Marker, Hide, lock, Edit, Cover, Search, Project"
+   },
+   {
+    "name": "offers Hide, lock",
+    "ok": true,
+    "detail": "Split, Captions, Filters, Adjust, Aspect ratio, Effects, Text, Audio, Transitions, Stickers, Overlay, Transcript, Background, Type to edit, 3D text, Templates, Mute clips, Marker, Hide, lock, Edit, Cover, Search, Project"
+   },
+   {
+    "name": "offers 3D text",
+    "ok": true,
+    "detail": "Split, Captions, Filters, Adjust, Aspect ratio, Effects, Text, Audio, Transitions, Stickers, Overlay, Transcript, Background, Type to edit, 3D text, Templates, Mute clips, Marker, Hide, lock, Edit, Cover, Search, Project"
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.8,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.364
+ },
+ {
+  "id": "95-screen/dragTimelineScrubs",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "the playhead follows the finger",
+    "ok": true,
+    "detail": 4.312219577722167
+   },
+   {
+    "name": "it does not start playing",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.12
+ },
+ {
+  "id": "95-screen/pinchZooms",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "two fingers apart zoom in",
+    "ok": true,
+    "detail": [
+     60,
+     220
+    ]
+   },
+   {
+    "name": "and change nothing in the project",
+    "ok": true,
+    "detail": {
+     "view": "editor",
+     "sel": [],
+     "sheet": null,
+     "panel": "media",
+     "playing": false,
+     "now": 0,
+     "zoom": 220,
+     "past": 0,
+     "clips": [
+      [
+       "main",
+       3
+      ]
+     ],
+     "main": [
+      [
+       "cmy9x8yxa1hxahs",
+       0,
+       2
+      ],
+      [
+       "cmy9x8yxa1i6xwk",
+       2,
+       2
+      ],
+      [
+       "cmy9x8yxa1j4usp",
+       4,
+       2
+      ]
+     ]
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.643
+ },
+ {
+  "id": "95-screen/dragEdgeTrims",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "the right clip is chosen",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "it got shorter by what was dragged",
+    "ok": true,
+    "detail": [
+     [
+      "cmy9x91qo1ma55e",
+      0,
+      1.4
+     ],
+     [
+      "cmy9x91qo1n7fo1",
+      1.4,
+      2
+     ],
+     [
+      "cmy9x91qo1oj249",
+      3.4,
+      2
+     ]
+    ]
+   },
+   {
+    "name": "the next clip closed up",
+    "ok": true,
+    "detail": [
+     [
+      "cmy9x91qo1ma55e",
+      0,
+      1.4
+     ],
+     [
+      "cmy9x91qo1n7fo1",
+      1.4,
+      2
+     ],
+     [
+      "cmy9x91qo1oj249",
+      3.4,
+      2
+     ]
+    ]
+   },
+   {
+    "name": "one undo step",
+    "ok": true,
+    "detail": 1
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.2,
+   "decode": 33
+  },
+  "console": [],
+  "seconds": 5.903
+ },
+ {
+  "id": "95-screen/holdAndDragReorders",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "the first clip moved later",
+    "ok": true,
+    "detail": [
+     [
+      "cmy9x96bb1spau6",
+      0,
+      2
+     ],
+     [
+      "cmy9x96bb1tezd7",
+      2,
+      2
+     ],
+     [
+      "cmy9x96bb1rc3nw",
+      4,
+      2
+     ]
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.817
+ },
+ {
+  "id": "95-screen/panelsOpen",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "all library panels open and hold something",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 11.744
+ },
+ {
+  "id": "95-screen/addTextByTapping",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "a text clip appears",
+    "ok": true,
+    "detail": [
+     [
+      "main",
+      3
+     ],
+     [
+      "text",
+      1
+     ]
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.676
+ },
+ {
+  "id": "95-screen/speedSlider",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "speed and length change together",
+    "ok": true,
+    "detail": [
+     6.355791970797039,
+     0.31467360939272415,
+     1
+    ]
+   },
+   {
+    "name": "the drag is one undo step",
+    "ok": true,
+    "detail": 1
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.997
+ },
+ {
+  "id": "95-screen/exportDialog",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "offers sizes and frame rates",
+    "ok": true,
+    "detail": [
+     "Back to the timeline",
+     "Export",
+     "Undo",
+     "Redo",
+     "Play",
+     "Full-screen preview",
+     "Add clips",
+     "Add audio",
+     "Add text",
+     "Split",
+     "Captions",
+     "Filters",
+     "Adjust",
+     "Aspect ratio",
+     "Effects",
+     "Text",
+     "Audio",
+     "Transitions",
+     "Stickers",
+     "Overlay",
+     "Transcript",
+     "Background",
+     "Type to edit",
+     "3D text",
+     "Templates",
+     "Mute clips",
+     "Marker",
+     "Hide, lock",
+     "Edit",
+     "Cover",
+     "Search",
+     "Project",
+     "480P",
+     "720P",
+     "1080P",
+     "2K",
+     "4K",
+     "24",
+     "25",
+     "30",
+     "50",
+     "60",
+     "5",
+     "10",
+     "20",
+     "50",
+     "100",
+     "Video",
+     "Sound only",
+     "This frame",
+     "GIF",
+     "MP4",
+     "MP4 AV1",
+     "WebM"
+    ]
+   },
+   {
+    "name": "says nothing is uploaded or shows a file size",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.2,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 4.038
+ },
+ {
+  "id": "95-screen/keyboard",
+  "device": "iphone",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "keyboards only",
+  "tier": null,
+  "console": [],
+  "seconds": 2.578
+ },
+ {
+  "id": "95-screen/keepsWorkAfterReload",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "opens where the person left off",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the project and its clip are back",
+    "ok": true,
+    "detail": {
+     "id": "pmy9x9we90blwi",
+     "n": 1,
+     "files": 1
+    }
+   },
+   {
+    "name": "and its picture",
+    "ok": true,
+    "detail": 255
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 5.511
+ },
+ {
+  "id": "95-screen/sideways",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "the picture stays usable when the phone is turned",
+    "ok": true,
+    "detail": {
+     "view": [
+      133,
+      236
+     ],
+     "playSeen": true,
+     "over": 0
+    }
+   },
+   {
+    "name": "Play stays on the screen",
+    "ok": true,
+    "detail": {
+     "view": [
+      133,
+      236
+     ],
+     "playSeen": true,
+     "over": 0
+    }
+   },
+   {
+    "name": "no sideways scrolling",
+    "ok": true,
+    "detail": 0
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.9,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.825
+ },
+ {
+  "id": "95-screen/timelineStaysLight",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "the page itself needs under 8 ms for a repaint",
+    "ok": true,
+    "detail": 3.8999999999068677
+   },
+   {
+    "name": "no freeze over 200 ms",
+    "ok": true,
+    "detail": [
+     {
+      "at": 9122,
+      "ms": 93
+     }
+    ]
+   }
+  ],
+  "measures": {
+   "pageFrames": {
+    "paints": 10,
+    "paintMedian": 3.9,
+    "paintP95": 14.7,
+    "idleP95": 17,
+    "median": 17,
+    "p95": 24,
+    "worst": 104,
+    "longTasks": 1,
+    "longest": 93
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.7,
+   "decode": 65
+  },
+  "console": [],
+  "seconds": 9.496
+ },
+ {
+  "id": "96-reach/found",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "the first screen",
+    "ok": true,
+    "detail": {}
+   },
+   {
+    "name": "the result, with Use it now in sight",
+    "ok": true,
+    "detail": {}
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 45.986
+ },
+ {
+  "id": "96-reach/inEditor",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "the result in the Templates sheet",
+    "ok": true,
+    "detail": {}
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.1,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 64.376
+ },
+ {
+  "id": "96-reach/sheets",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "every sheet can be scrolled to its end",
+    "ok": true,
+    "detail": {}
+   }
+  ],
+  "measures": {
+   "looked at": [
+    "Captions",
+    "Filters",
+    "Adjust",
+    "Aspect ratio",
+    "Text",
+    "Audio",
+    "Transitions",
+    "Stickers",
+    "Transcript",
+    "Background",
+    "Type to edit",
+    "Templates",
+    "Hide, lock",
+    "Cover",
+    "Search",
+    "Project",
+    "Speed",
+    "Volume",
+    "Filters",
+    "Animations",
+    "Effects",
+    "Body effects",
+    "Adjust",
+    "Retouch",
+    "Video quality",
+    "Remove BG",
+    "Relight",
+    "Stabilize",
+    "Tracking",
+    "Mask",
+    "Chroma key",
+    "Opacity",
+    "Transform",
+    "Auto reframe",
+    "Motion blur",
+    "Audio effects",
+    "Reduce noise",
+    "Enhance voice",
+    "Loudness",
+    "Fade",
+    "Beats",
+    "Keyframes",
+    "Type to edit"
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.8,
+   "decode": 291
+  },
+  "console": [],
+  "seconds": 178.283
+ },
+ {
+  "id": "96-reach/texts",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "the list of all texts",
+    "ok": true,
+    "detail": {}
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 19.992
+ },
+ {
+  "id": "96-reach/cutout",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "the first question",
+    "ok": true,
+    "detail": {}
+   },
+   {
+    "name": "setting points",
+    "ok": true,
+    "detail": {}
+   },
+   {
+    "name": "nothing scrolls under the picture",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "after the cut-out",
+    "ok": true,
+    "detail": {}
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 37.031
+ },
+ {
+  "id": "96-reach/exportDialog",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "the export dialog",
+    "ok": true,
+    "detail": {}
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 12.867
+ },
+ {
+  "id": "97-walk/addedIsSeen",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "Stickers: what was added is on the picture",
+    "ok": true,
+    "detail": {
+     "diff": 0.909976851851852,
+     "now": 2,
+     "start": 2,
+     "end": 5,
+     "still": 0.909976851851852
+    }
+   },
+   {
+    "name": "Stickers: the playhead is still on it",
+    "ok": true,
+    "detail": {
+     "diff": 0.909976851851852,
+     "now": 2,
+     "start": 2,
+     "end": 5
+    }
+   },
+   {
+    "name": "Text: what was added is on the picture",
+    "ok": true,
+    "detail": {
+     "diff": 2.005949074074074,
+     "now": 2,
+     "start": 2,
+     "end": 5,
+     "still": 2.005949074074074
+    }
+   },
+   {
+    "name": "Text: the playhead is still on it",
+    "ok": true,
+    "detail": {
+     "diff": 2.005949074074074,
+     "now": 2,
+     "start": 2,
+     "end": 5
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.9,
+   "decode": 51
+  },
+  "console": [],
+  "seconds": 8.34
+ },
+ {
+  "id": "97-walk/edgeUnderCutButton",
+  "device": "iphone",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "on phones the button makes way for the chosen clip",
+  "tier": null,
+  "console": [],
+  "seconds": 2.628
+ },
+ {
+  "id": "97-walk/sidewaysBar",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "the time stays clear of the play button",
+    "ok": true,
+    "detail": -52.203125
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.5,
+   "decode": 50
+  },
+  "console": [],
+  "seconds": 4.002
+ },
+ {
+  "id": "97-walk/leavingClosesThePanel",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "no panel waits for the next visit",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34.2,
+   "decode": 42
+  },
+  "console": [],
+  "seconds": 4.597
+ },
+ {
+  "id": "97-walk/noRoomLeft",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "says so and offers to make room",
+    "ok": true,
+    "detail": [
+     [
+      "Not enough space to keep \"hd.mp4\". You can edit with it now, but it will be missing next time.",
+      "Free up space"
+     ]
+    ]
+   },
+   {
+    "name": "the sign does not claim everything is kept",
+    "ok": true,
+    "detail": "Saved, but a file could not be kept on this device"
+   },
+   {
+    "name": "the clip can still be edited",
+    "ok": true,
+    "detail": {
+     "mean": 40.958932291666684,
+     "sd": 70.59324493379991,
+     "cell": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      120,
+      123,
+      1,
+      120,
+      123,
+      122,
+      116,
+      128,
+      235,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.724
+ },
+ {
+  "id": "98-edit/reel",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "every step of the edit works",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "what the film holds": {
+    "clips": 12,
+    "tracks": 6,
+    "seconds": 25.796041666666678
+   },
+   "file": {
+    "streams": [
+     {
+      "codec_name": "h264",
+      "codec_type": "video",
+      "width": 360,
+      "height": 640,
+      "avg_frame_rate": "24/1",
+      "start_time": "0.000000",
+      "duration": "25.791667",
+      "nb_read_frames": "619"
+     },
+     {
+      "codec_name": "aac",
+      "codec_type": "audio",
+      "sample_rate": "48000",
+      "channels": 2,
+      "avg_frame_rate": "0/0",
+      "start_time": "0.000000",
+      "duration": "25.813333",
+      "nb_read_frames": "1210"
+     }
+    ],
+    "format": {
+     "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+     "duration": "25.813333",
+     "size": "2572392"
+    }
+   },
+   "steps that work": "54 of 54",
+   "slow here": [
+    "the finished file 30 s"
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.8,
+   "decode": 100
+  },
+  "console": [],
+  "seconds": 155.305
+ },
+ {
+  "id": "98-every/none",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "the preview still shows the film",
+    "ok": true,
+    "detail": 5681
+   },
+   {
+    "name": "everything shown can be pressed",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "nothing went wrong",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "opens nothing": [
+    "Split",
+    "Mute clips"
+   ],
+   "nothing chosen": {
+    "tools": [
+     "Split",
+     "Filters",
+     "Aspect ratio",
+     "Text",
+     "Transitions",
+     "Overlay",
+     "Background",
+     "3D text",
+     "Mute clips",
+     "Hide, lock",
+     "Cover",
+     "Project"
+    ],
+    "pressed": 183,
+    "seconds": 143
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 34,
+   "decode": 41
+  },
+  "console": [],
+  "seconds": 145.78
+ },
+ {
+  "id": "98-every/noneMore",
+  "device": "iphone",
+  "checks": [
+   {
+    "name": "the preview still shows the film",
+    "ok": true,
+    "detail": 5681
+   },
+   {
+    "name": "everything shown can be pressed",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "nothing went wrong",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "opens nothing": [
+    "Effects",
+    "Marker",
+    "Edit"
+   ],
+   "nothing chosen": {
+    "tools": [
+     "Captions",
+     "Adjust",
+     "Effects",
+     "Audio",
+     "Stickers",
+     "Transcript",
+     "Type to edit",
+     "Templates",
+     "Marker",
+     "Edit",
+     "Search"
+    ],
+    "pressed": 412,
+    "seconds": 514
+   },
+   "nothing happened": [
+    "Audio / Sound FX / Play Pop",
+    "Audio / Sound FX / Play Switch",
+    "Search / Find a tool, an effect, a sound"
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 33.8,
+   "decode": 66
+  },
+  "console": [
+   "WebSocket connection to 'ws://127.0.0.1:54501/?token=0WItfLk4vOd5' failed: WebSocket opening handshake timed out"
+  ],
+  "seconds": 516.554
+ }
+]
