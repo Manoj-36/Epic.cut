@@ -41,7 +41,7 @@ interface Coming { p: WebGLProgram; parts: WebGLShader[] }
 const hex = (s: string): [number, number, number] => { const v = parseInt(s.slice(1, 7), 16) || 0; return [(v >> 16) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255]; };
 const MASKS = ['none', 'linear', 'mirror', 'circle', 'rect', 'heart', 'star'];
 /** Blends that need to read the picture underneath, in the order the shader numbers them. */
-const DEEP: Clip['blend'][] = ['overlay', 'softlight', 'hardlight', 'dodge', 'burn', 'difference'];
+const DEEP: Clip['blend'][] = ['overlay', 'softlight', 'hardlight', 'dodge', 'burn', 'difference', 'linearburn', 'exclusion'];
 const FULL = new Float32Array([2, 0, 0, 0, 2, 0, -1, -1, 1]);
 /** Effects an animation borrows. */
 const needs = (c: Clip) => { const s = c.animIn + c.animOut + c.animLoop; return [...(/focus|whip|rush|soft/.test(s) ? ['blur'] : []), ...(/glitch/.test(s) ? ['glitch'] : [])]; };
@@ -721,7 +721,7 @@ export class Compositor {
     gl.uniform1f(u.u_edgeK, k.frame ? k.frame + clamp(c.filterAmount, 0, 0.99) : 0);
     gl.uniform1i(u.u_vigCanvas, 0); gl.uniform1f(u.u_lift, o.lift ? 1 : 0);
     gl.uniform1i(u.u_keyOn, c.chroma.on && !o.plain ? 1 : 0);
-    if (c.chroma.on) { gl.uniform4f(u.u_key, ...hex(c.chroma.color), c.chroma.similarity); gl.uniform1f(u.u_keyS, c.chroma.smooth); }
+    if (c.chroma.on) { gl.uniform4f(u.u_key, ...hex(c.chroma.color), c.chroma.similarity); gl.uniform1f(u.u_keyS, c.chroma.smooth); gl.uniform2f(u.u_keyX, c.chroma.feather ?? 0, c.chroma.clean ?? 0.5); }
     const m = MASKS.indexOf(c.mask.shape);
     gl.uniform1i(u.u_mask, m);
     if (m > 0) { gl.uniform4f(u.u_mbox, c.mask.x, c.mask.y, c.mask.w, c.mask.h); gl.uniform3f(u.u_mopt, c.mask.rotation, c.mask.feather, c.mask.invert ? 1 : 0); gl.uniform1f(u.u_asp, w / h); gl.uniform1f(u.u_round, c.mask.round ?? 0); gl.uniform1f(u.u_slant, this.tilt && o.mix ? 1 : 0); }
@@ -931,7 +931,7 @@ export class Compositor {
       tex = this.average(c.id + ':mix', more.length + 1, Math.max(2, pic.w * s), Math.max(2, pic.h * s), (i) => (i ? this.upload(`${c.id}~${i}`, more[i - 1].img, more[i - 1].key, pic.w, pic.h).t : base.t));
     }
     if (mends(c.mend) && !only) { tex = this.mended(c, tex, rotation, pic.at ?? sourceTime(c, t)); rotation = 0; }
-    const way = c.motion && !forcePose && !this.tilt ? wayOf(c, t, shutter(c.motion, this.fps), w, h, W, H) : null;
+    const way = c.motion && !forcePose && !this.tilt ? wayOf(c, t, shutter(c.motion, this.fps) * (c.motionTwice ? 2 : 1), w, h, W, H, undefined, c.motionWay === 'after' ? -0.5 : c.motionWay === 'before' ? 0.5 : 0) : null;
     const fx = c.effect && c.effectAmount > 0, extra = po.blur > 0 || po.glitch > 0 || !!po.warp;
     let clip = c, usedCut = cut;
     if (fx || extra) {
@@ -1035,7 +1035,7 @@ export class Compositor {
     }
     const pic: Picture = { img: canvas, w: canvas.width, h: canvas.height, rotation: 0, key };
     let tex: Tex = letters ?? this.upload(c.id, pic.img, key, pic.w, pic.h);
-    const time = t - c.start, way = c.motion && !this.tilt ? wayOf(c, t, shutter(c.motion, this.fps), w, h, W, H) : null;
+    const time = t - c.start, way = c.motion && !this.tilt ? wayOf(c, t, shutter(c.motion, this.fps) * (c.motionTwice ? 2 : 1), w, h, W, H, undefined, c.motionWay === 'after' ? -0.5 : c.motionWay === 'before' ? 0.5 : 0) : null;
     if (c.effect && c.effectAmount > 0) tex = this.effect(c.effect, c.effectAmount, tex, time, c.id + ':a', c)!;
     if (po.blur > 0) tex = this.effect('blur', po.blur, tex, time, c.id + ':b')!;
     if (po.glitch > 0) tex = this.effect('glitch', po.glitch, tex, time, c.id + ':c')!;

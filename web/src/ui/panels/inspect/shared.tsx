@@ -4,7 +4,7 @@ import { type Clip, type KfProp, type Project, clamp, findClip, hasProp, keyed, 
 import * as ops from '../../../core/ops.ts';
 import { NEAR, dropKey, keyOf } from '../../../core/keys.ts';
 import { EASES } from '../../../core/ease.ts';
-import { Btn, Slider, Swatch } from '../../kit.tsx';
+import { Chips, Btn, Slider, Swatch } from '../../kit.tsx';
 import { isPhone, tick } from '../../phone.ts';
 import { edit, get, player, set, settle, useTime } from '../../store.ts';
 import '../panels.css';
@@ -50,12 +50,19 @@ export const KeySwatch = ({ c, prop, label }: { c: Clip; prop: KfProp; label: st
 };
 
 /** Motion blur of everything that makes the clip move. */
-export const Blur = ({ c }: { c: Clip }) => (
-  <>
-    <Slider label="Motion blur" value={c.motion ?? 0} min={0} max={1} reset={0} onChange={(v) => change((q) => { if (v < 0.01) delete q.motion; else q.motion = v; }, 'motion', (q) => q.kind !== 'audio' && q.kind !== 'fx')} />
-    <Hint>Softens fast movement, as a camera does.</Hint>
-  </>
-);
+export const Blur = ({ c }: { c: Clip }) => {
+  const moves = (q: Clip) => q.kind !== 'audio' && q.kind !== 'fx';
+  return (
+    <>
+      <Slider label="Motion blur" value={c.motion ?? 0} min={0} max={1} reset={0} onChange={(v) => change((q) => { if (v < 0.01) { delete q.motion; delete q.motionWay; delete q.motionTwice; } else q.motion = v; }, 'motion', moves)} />
+      {!!c.motion && <>
+        <div className="px-line px-pair"><span>Direction</span><Chips items={[{ id: 'both', name: 'Both' }, { id: 'before', name: 'Forward' }, { id: 'after', name: 'Backward' }]} value={c.motionWay ?? 'both'} onChange={(v) => once((q) => { if (v === 'both') delete q.motionWay; else q.motionWay = v as 'before' | 'after'; }, moves)} /></div>
+        <div className="px-line px-pair"><span>Times</span><Chips items={[{ id: '1', name: 'Once' }, { id: '2', name: 'Twice' }]} value={c.motionTwice ? '2' : '1'} onChange={(v) => once((q) => { if (v === '2') q.motionTwice = true; else delete q.motionTwice; }, moves)} /></div>
+      </>}
+      <Hint>Softens fast movement, as a camera does.</Hint>
+    </>
+  );
+};
 
 /** Steps between keys, and how the picture moves on from the key under the playhead. */
 export const KeyBar = ({ c }: { c: Clip }) => {

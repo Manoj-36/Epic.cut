@@ -6,7 +6,7 @@ import { fitted, leaning } from '../../core/geometry.ts';
 import { groupOf } from '../../core/groups.ts';
 import { assetOf } from '../../core/model.ts';
 import { show as showFraming } from './framing.ts';
-import { edit, editClip, get, hold, player, previewAs, primary, select, set, settle, showPreview, subscribe, tapSelect } from '../store.ts';
+import { act, edit, editClip, get, hold, player, previewAs, primary, select, set, settle, showPreview, subscribe, tapSelect } from '../store.ts';
 import { isPhone, tick } from '../phone.ts';
 import { onFonts } from '../../engine/fonts.ts';
 import { type Box, boxAt, handled, extent, forgetText, inside, pickAt } from './shape.ts';
@@ -19,7 +19,7 @@ interface Pt { x: number; y: number; x0: number; y0: number; touch: boolean }
 type G =
   | { m: 'press'; hit: string | null; ed: string | null; time: number }
   | { m: 'drag'; id: string; mates: { id: string; x: number; y: number }[]; b: Box; x: number; y: number; ax: number; ay: number; sx: number | null; sy: number | null }
-  | { m: 'scale' | 'rotate'; id: string; b: Box; v: number; d0: number; a0: number; stuck: boolean }
+  | { m: 'scale' | 'rotate'; id: string; b: Box; v: number; d0: number; a0: number; stuck: boolean; sign?: string }
   | { m: 'pinch'; id: string; b: Box; x: number; y: number; s: number; r: number; d0: number; a0: number; mx: number; my: number; stuck: boolean }
   | { m: 'mask'; id: string; how: string; k: Mask; b: Box; sx: number; sy: number }
   | { m: 'crop'; id: string; how: string; r: [number, number, number, number] }
@@ -97,6 +97,9 @@ export class StageView {
     const low = 72, [x, y] = p; if (y >= low || (x > 64 && x < this.W - 76) || to[1] <= low) return p;
     const k = (low - y) / (to[1] - y); return [x + (to[0] - x) * k, low];
   }
+  private signs = '';
+  /** A tap on a corner that carries a sign. */
+  private sign(what: string | undefined, id: string) { const c = findClip(get().project, id)?.clip; if (!c) return; tick(); if (what === 'close') act.remove(); else if (what === 'duplicate') act.duplicate(); else if (what === 'edit') this.editText(id); else if (what === 'anim') set({ sheet: 'i:anim', inspect: 'anim' }); }
   private target() {
     const s = get(); if (s.sel.length !== 1 || stageUi().full) return null;
     const f = findClip(s.project, s.sel[0]);
@@ -110,12 +113,12 @@ export class StageView {
     const show = !!q && (mode === 'none' || mode === 'mask');
     el.box.classList.toggle('show', show); el.box.classList.toggle('soft', mode === 'mask');
     const free = show && mode === 'none' && !q!.locked;
-    for (const d of el.dots) d.classList.toggle('show', free); el.rot.classList.toggle('show', free);
+    for (const d of el.dots) d.classList.toggle('show', free); const signs = free && isPhone() ? signsFor(p, q!.c) : ''; if (signs !== this.signs) { this.signs = signs; el.dots.forEach((d, i) => { const s = signs ? signs.split(' ')[i] : 'none'; d.dataset.sign = s === 'none' ? '' : s; }); } el.rot.classList.toggle('show', free);
     if (show) {
       const { b } = q!, x = this.fx + this.px(b.cx), y = this.fy + this.px(b.cy), w = this.px(b.w), h = this.px(b.h), a = (b.rot * Math.PI) / 180, co = Math.cos(a), si = Math.sin(a);
       this.put(el.box, x, y, w, h, b.rot);
       if (free) {
-const at = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const u = (i * w) / 2, v = (j * h) / 2; return this.reach(x, y, u * co - v * si, u * si + v * co, 7); });
+const at = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const u = (i * (this.signs ? Math.max(w, 60) : w)) / 2, v = (j * (this.signs ? Math.max(h, 54) : h)) / 2; return this.reach(x, y, u * co - v * si, u * si + v * co, 7); });
         at.forEach((z, n) => this.spot(el.dots[n], ...this.clear(z, at[3 - n])));
         const d = h / 2 + 30, z = this.reach(x, y, -si * d, co * d, 22); this.spot(el.rot, z[0], z[1]);
       }
@@ -218,7 +221,7 @@ const at = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const u = (i *
     }
     if (h && now && !now.locked) {
       const l = player.time - now.c.start, m = h === 'rot' ? 'rotate' : 'scale'; hold();
-      this.g = { m, id: now.c.id, b: now.b, v: keyed(now.c, m === 'scale' ? 'scale' : 'rotation', l), d0: Math.max(4, this.dist(now.b, x, y)), a0: this.angle(now.b, x, y), stuck: false };
+      this.g = { m, id: now.c.id, b: now.b, v: keyed(now.c, m === 'scale' ? 'scale' : 'rotation', l), d0: Math.max(4, this.dist(now.b, x, y)), a0: this.angle(now.b, x, y), stuck: false, sign: (e.target as HTMLElement).closest<HTMLElement>('[data-sign]')?.dataset.sign || undefined };
       return;
     }
     const [u, v] = this.inProject(x, y), k = get().project.width / this.fw;
@@ -231,6 +234,7 @@ const at = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const u = (i *
     if (!pt) { if (get().mode === 'pick') this.aim(x, y); return; }
     pt.x = x; pt.y = y;
     const g = this.g; if (!g) return;
+    if ((g.m === 'scale' || g.m === 'rotate') && g.sign) { if (Math.hypot(x - pt.x0, y - pt.y0) < 7) return; g.sign = undefined; }
     if (g.m === 'press') {
       if (Math.hypot(x - pt.x0, y - pt.y0) < (pt.touch ? 6 : 3) || player.playing || stageUi().full) return;
       let id = g.ed; // a finger anywhere moves the selected clip
@@ -327,6 +331,7 @@ const at = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const u = (i *
     if (g.m === 'pinch') { if (this.pts.size) return; this.end(); return; }
     if (this.pts.size) return;
     if (g.m === 'pick') { const { x, y } = this.at(e), c = this.colour(x, y), k = primary(); this.g = null; this.el.loupe.classList.remove('show'); if (stageUi().pick) { if (c) { tick(); endPick(c); } return; } if (c && k) { tick(); editClip(k.id, (q) => { q.chroma.on = true; q.chroma.color = c; }); settle(); set({ mode: 'none' }); } return; }
+    if ((g.m === 'scale' || g.m === 'rotate') && g.sign) { const { sign, id } = g; this.end(); this.sign(sign, id); return; }
     if (g.m !== 'press') { this.end(); return; }
     this.g = null;
     if (Math.hypot(pt.x - pt.x0, pt.y - pt.y0) > 12) return;
@@ -346,6 +351,9 @@ const at = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const u = (i *
   };
   relayout() { this.layout(); }
 }
+
+/** What the corners of a layer do when they are tapped, from the upper left round: as people know it from other editors. Dragged, they still change its size. */
+const signsFor = (p: Project, c: Clip) => (mainTrack(p).clips.some((x) => x.id === c.id) || c.kind === 'fx' || c.kind === 'audio' ? '' : `close ${c.kind === 'text' ? 'edit' : 'anim'} none duplicate`);
 
 /** Sets the crop from the rectangle as seen on screen, which a mirrored clip stores the other way round. */
 export const setCrop = (id: string, [l, t, r, b]: [number, number, number, number]) => editClip(id, (c) => { const at = player.time - c.start; for (const [k, v] of [['cropL', c.flipH ? 1 - r : l], ['cropR', c.flipH ? l : 1 - r], ['cropT', c.flipV ? 1 - b : t], ['cropB', c.flipV ? t : 1 - b]] as const) ops.setProp(c, k, v, at); }, 'crop');

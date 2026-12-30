@@ -23,7 +23,7 @@ import { Chosen } from './fx/Chosen.tsx';
 import { Btn } from '../kit.tsx';
 import { LookTop } from './fx/LookTabs.tsx';
 import { AllClips } from './Filters.tsx';
-import { QualityTab, RelightTab, RetouchTab, SteadyTab } from './inspect/Better.tsx';
+import { BlendTab, QualityTab, RelightTab, RetouchTab, SteadyTab } from './inspect/Better.tsx';
 
 const seen = (c: Clip) => c.kind !== 'audio';
 // On a computer the library on the left is the place to choose; here are only the settings of what was chosen. A phone shows one at a time.
@@ -45,10 +45,10 @@ const FOR: Record<Clip['kind'], string[]> = {
 };
 /** On a phone these have a sheet of their own; on a computer they stand together under Sound. */
 const OWN: typeof TABS = {
-  steady: { name: 'Stabilize', icon: 'steady', view: SteadyTab },
+  blend: { name: 'Blend', icon: 'blend', view: BlendTab }, steady: { name: 'Stabilize', icon: 'steady', view: SteadyTab },
   voice: { name: 'Audio effects', icon: 'voice', view: VoiceTab }, fade: { name: 'Fade', icon: 'fade', view: FadeTab }, clean: { name: 'Reduce noise', icon: 'clean', view: CleanTab }, enhance: { name: 'Enhance voice', icon: 'enhance', view: EnhanceTab }, loud: { name: 'Loudness', icon: 'loud', view: LoudTab }, beats: { name: 'Beats', icon: 'beats', view: BeatsTab },
 };
-export const sheetFor = (c: Clip, id: string | null): { id: string; name: string } | undefined => tabsFor(c).find((t) => t.id === id) ?? (id && Object.hasOwn(OWN, id) && (c.kind === 'audio' || c.kind === 'video') ? { id, name: OWN[id].name } : undefined);
+export const sheetFor = (c: Clip, id: string | null): { id: string; name: string } | undefined => tabsFor(c).find((t) => t.id === id) ?? (id && Object.hasOwn(OWN, id) && (c.kind === 'audio' || c.kind === 'video' || id === 'blend') ? { id, name: OWN[id].name } : undefined);
 const lists = new Map<Clip['kind'], { id: string; name: string; icon: string }[]>();
 export const tabsFor = (c: Clip): { id: string; name: string; icon: string }[] => {
   let l = lists.get(c.kind);

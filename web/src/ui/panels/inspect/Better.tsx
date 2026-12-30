@@ -1,7 +1,7 @@
 // Makes the picture itself better: Video quality, Stabilize, Retouch and Relight.
 import { useState } from 'react';
 import { LIGHTS, type Mend } from '../../../core/relight.ts';
-import { type Clip, assetOf } from '../../../core/model.ts';
+import { type Blend, type Clip, assetOf, mainTrack } from '../../../core/model.ts';
 import { LEVELS } from '../../../core/steady.ts';
 import { Btn, Chips, Section, Slider, Toggle } from '../../kit.tsx';
 import { Icon } from '../../icons.tsx';
@@ -68,4 +68,10 @@ export const RelightTab = ({ c }: { c: Clip }) => {
       {now && <Slider label="Strength" value={m.lit ?? now.start} min={0} max={1} reset={now.start} onChange={(v) => change(put({ lit: v || 0.001 }), 'mlit', pic)} />}
     </>
   );
+};
+const BLENDS: { id: Blend; name: string; css: string }[] = [['normal', 'Normal', 'normal'], ['multiply', 'Multiply', 'multiply'], ['screen', 'Screen', 'screen'], ['overlay', 'Overlay', 'overlay'], ['darken', 'Darken', 'darken'], ['lighten', 'Lighten', 'lighten'], ['dodge', 'Color dodge', 'color-dodge'], ['burn', 'Color burn', 'color-burn'], ['linearburn', 'Linear burn', 'color-burn'], ['add', 'Add', 'plus-lighter'], ['hardlight', 'Hard light', 'hard-light'], ['softlight', 'Soft light', 'soft-light'], ['difference', 'Difference', 'difference'], ['exclusion', 'Exclusion', 'exclusion']].map(([id, name, css]) => ({ id: id as Blend, name, css }));
+/** How a layer goes together with what is under it, each way shown with the layer's own picture on the main video. */
+export const BlendTab = ({ c }: { c: Clip }) => {
+  const own = useStore((s) => assetOf(s.project, c)), under = useStore((s) => { const t = c.start + c.dur / 2, m = mainTrack(s.project).clips.find((x) => t >= x.start && t < x.start + x.dur && x.id !== c.id); return m && assetOf(s.project, m); });
+  return <div className="px-lights px-blends">{BLENDS.map((b) => <button type="button" key={b.id} className={c.blend === b.id ? 'on' : ''} aria-pressed={c.blend === b.id} onClick={() => once((q) => { q.blend = b.id; }, (q) => q.kind !== 'audio' && q.kind !== 'fx')}><span className="px-lamp">{under ? <AssetPic a={under} /> : <i className="px-under" />}<em style={{ mixBlendMode: b.css as 'multiply' }}>{own ? <AssetPic a={own} /> : <i className="px-over-it" />}</em></span><b>{b.name}</b></button>)}</div>;
 };

@@ -95,9 +95,9 @@ export type WheelId = 'lo' | 'mid' | 'hi';
 export type MaskShape = 'none' | 'linear' | 'mirror' | 'circle' | 'rect' | 'heart' | 'star';
 export interface Mask { shape: MaskShape; x: number; y: number; w: number; h: number; rotation: number; feather: number; invert: boolean; round?: number } // round: corners of `rect`, 0 to 1
 
-export interface Chroma { on: boolean; color: string; similarity: number; smooth: number }
+export interface Chroma { on: boolean; color: string; similarity: number; smooth: number; feather?: number; clean?: number } // feather: how far the edge is softened; clean: how much of the colour is taken out of the edge, 0.5 when missing
 
-export type Blend = 'normal' | 'screen' | 'add' | 'multiply' | 'lighten' | 'darken' | 'overlay' | 'softlight' | 'hardlight' | 'dodge' | 'burn' | 'difference';
+export type Blend = 'normal' | 'screen' | 'add' | 'multiply' | 'lighten' | 'darken' | 'overlay' | 'softlight' | 'hardlight' | 'dodge' | 'burn' | 'difference' | 'linearburn' | 'exclusion';
 export type Voice = string; // 'none', or one of VOICES (core/voices.ts)
 
 export interface TextStyle {
@@ -190,6 +190,7 @@ export interface Clip {
   adjustAmount?: number; // strength of all adjustments together, 1 when missing
   grade?: Grade; // curves, single colours and a colour table
   motion?: number; // motion blur, 0 to 1, for everything that makes the clip move
+  motionWay?: 'after' | 'before'; motionTwice?: boolean; // on which side of the thing the blur lies, both when missing; and twice as long
   place?: Place; // from a template; without assetId it is still waiting for a file
   solid?: string; // a plain colour instead of a file
   worn?: Worn; // where eyes, face or hands are over time, for effects that sit on them

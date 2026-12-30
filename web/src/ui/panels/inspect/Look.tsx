@@ -70,6 +70,7 @@ export const MaskTab = ({ c }: { c: Clip }) => {
         {box && <Slider label="Size" value={m.shape === 'mirror' ? mh : Math.max(mw, mh)} min={0.05} max={2} reset={0.6} onChange={(v) => change((q) => { const l = localOf(q), w = keyed(q, 'maskW', l), h = keyed(q, 'maskH', l), k = v / Math.max(0.01, q.mask.shape === 'mirror' ? h : Math.max(w, h)); setProp(q, 'maskW', clamp(w * k, 0.02, 3), l); setProp(q, 'maskH', clamp(h * k, 0.02, 3), l); }, 'msize')} />}
         {box && m.shape !== 'mirror' && <KeySlider c={c} prop="maskW" label="Width" min={0.05} max={2} reset={0.6} />}
         {box && m.shape !== 'mirror' && <KeySlider c={c} prop="maskH" label="Height" min={0.05} max={2} reset={0.6} />}
+        {m.shape === 'rect' && <Slider label="Round corners" value={m.round ?? 0} min={0} max={1} reset={0} onChange={(v) => change((q) => { if (v) q.mask.round = v; else delete q.mask.round; }, 'mround')} />}
         <KeySlider c={c} prop="maskR" label="Rotation" min={-180} max={180} step={1} reset={0} fmt={(v) => `${Math.round(v)}°`} parse={parseFloat} />
         <Toggle label="Invert" hint="Hide the inside instead." value={m.invert} onChange={(v) => once((q) => { q.mask.invert = v; })} />
       </>}
@@ -86,7 +87,9 @@ export const ChromaTab = ({ c }: { c: Clip }) => {
         <div className="px-line"><Btn icon="chroma" on={picking} onClick={() => set({ mode: picking ? 'none' : 'pick' })}>{picking ? 'Tap the picture' : 'Pick from picture'}</Btn><span className="grow" />{[['#00ff00', 'Green'], ['#0047ff', 'Blue']].map(([v, n]) => <button type="button" key={v} className={`px-dot${k.color === v ? ' on' : ''}`} style={{ background: v }} aria-label={n} title={n} aria-pressed={k.color === v} onClick={() => once((q) => { q.chroma.color = v; })} />)}</div>
         <Swatch label="Colour to remove" value={k.color} onChange={(v) => change((q) => { q.chroma.color = v; }, 'key')} />
         <KeySlider c={c} prop="chroma.similarity" label="Strength" min={0.02} max={1} reset={0.35} />
-        <KeySlider c={c} prop="chroma.smooth" label="Soft edge" min={0} max={1} reset={0.1} />
+        <KeySlider c={c} prop="chroma.smooth" label="Shadow" min={0} max={1} reset={0.1} />
+        <Slider label="Feather edge" value={k.feather ?? 0} min={0} max={1} reset={0} onChange={(v) => change((q) => { if (v) q.chroma.feather = v; else delete q.chroma.feather; }, 'keyf')} />
+        <Slider label="Clean up edge" value={k.clean ?? 0.5} min={0} max={1} reset={0.5} onChange={(v) => change((q) => { q.chroma.clean = v; }, 'keyc')} />
         <Hint>Put this clip over another one to see through it.</Hint>
       </>}
     </>

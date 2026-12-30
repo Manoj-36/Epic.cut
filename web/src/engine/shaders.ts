@@ -41,7 +41,7 @@ uniform vec3 u_sh, u_hi;
 uniform vec4 u_d; uniform bool u_ends; // brightness whites blacks brilliance
 uniform sampler2D u_wide; uniform float u_clar; // a soft copy of the picture, for clarity
 uniform bool u_adj, u_soft, u_cutOn, u_keyOn, u_vigCanvas;
-uniform vec4 u_cutBox; uniform vec4 u_key; uniform float u_keyS; // rgb + similarity
+uniform vec4 u_cutBox; uniform vec4 u_key; uniform float u_keyS; uniform vec2 u_keyX; // rgb + similarity
 uniform int u_mask; uniform vec4 u_mbox; uniform vec3 u_mopt; uniform float u_asp,u_round,u_slant; // centre+size | rotation feather invert
 uniform vec4 u_reveal; uniform vec4 u_edge; uniform float u_edgeK,u_edgeA; // the edges of a look: the part of the clip they stand in | which one with how strong, width to height
 uniform float u_lift; // 1 for the darken blend, where clear must act as white
@@ -59,7 +59,9 @@ vec3 over(vec3 b,vec3 s){
   if(u_mode==2) return mix(2.*b*s,1.-2.*(1.-b)*(1.-s),step(.5,s));
   if(u_mode==3) return min(vec3(1),b/max(1.-s,1e-3));
   if(u_mode==4) return 1.-min(vec3(1),(1.-b)/max(s,1e-3));
-  return abs(b-s);
+  if(u_mode==5) return abs(b-s);
+  if(u_mode==6) return max(b+s-1.,0.);
+  return b+s-2.*b*s;
 }
 #endif
 ${NOISE}
@@ -104,9 +106,10 @@ void main(){
   if(u_keyOn){
     float d=distance(chroma(c),chroma(u_key.rgb));
     float m=smoothstep(u_key.a*.5,u_key.a*.5+u_keyS*.4+.01,d);
+    if(u_keyX.x>0.){ vec2 px=u_keyX.x*vec2(6.,6.)/vec2(textureSize(u_tex,0))*max(1.,float(textureSize(u_tex,0).y)/720.); float a=m*2.; for(int i=0;i<12;i++){ float f=float(i); vec4 t=texture(u_tex,q+vec2(cos(f*2.4),sin(f*2.4))*sqrt((f+.5)/12.)*px); a+=smoothstep(u_key.a*.5,u_key.a*.5+u_keyS*.4+.01,distance(chroma(t.rgb/max(t.a,1e-3)),chroma(u_key.rgb))); } m=min(m,smoothstep(.0,1.,a/14.)); }
     // pull the key colour out of the edges
     vec3 k=normalize(u_key.rgb+1e-3); float sp=max(0.,dot(normalize(c+1e-3),k)-.72)*(1.-smoothstep(u_key.a*.5,u_key.a*.5+.35,d));
-    c=mix(c,vec3(luma(c)),clamp(sp*3.,0.,1.));
+    c=mix(c,vec3(luma(c)),clamp(sp*6.*u_keyX.y,0.,1.));
     al*=m;
   }
   if(u_cutOn){

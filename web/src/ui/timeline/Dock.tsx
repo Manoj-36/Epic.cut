@@ -38,8 +38,8 @@ const flipSound = () => { edit((p) => { const t = p.tracks.find((q) => q.kind ==
 
 /** What matters most for what is chosen comes first, Delete as the third, then all the rest. */
 const FIRST: Record<string, string[]> = {
-  video: ['split', 'speed', 'audio', 'filter', 'anim'], image: ['split', 'anim', 'filter', 'adjust', 'effect'], sticker: ['anim', 'layer', 'basic', 'split', 'dup'],
-  audio: ['audio', 'fade', 'split', 'speed'], fx: ['effect', 'layer', 'filter', 'adjust', 'mask', 'dup'], over: ['split', 'layer', 'speed', 'audio', 'anim', 'filter'], many: ['more', 'split', 'group', 'ungroup', 'dup'],
+  video: ['split', 'speed', 'audio', 'filter', 'anim'], image: ['split', 'anim', 'filter', 'adjust', 'effect'], sticker: ['addsticker', 'anim', 'layer', 'basic', 'split'],
+  audio: ['audio', 'fade', 'split', 'speed'], fx: ['effect', 'layer', 'filter', 'adjust', 'mask', 'dup'], over: ['addover', 'split', 'blend', 'layer', 'audio', 'anim'], many: ['more', 'split', 'group', 'ungroup', 'dup'],
 };
 /** What a sound can be given, on its own or in a video. */
 const sounds = (tab: (id: string) => () => void): Item[] => [['voice', 'voice', 'Audio effects', tab('voice')], ['clean', 'clean', 'Reduce noise', tab('clean')], ['enhance', 'enhance', 'Enhance voice', tab('enhance')], ['loud', 'loud', 'Loudness', tab('loud')]];
@@ -76,7 +76,8 @@ export const Dock = () => {
     ] : [
       picked > 0 && ['unkey', 'trash', picked > 1 ? 'Delete keys' : 'Delete key', () => deleteChosen(primary()!), true],
       ...(c.kind === 'text' ? textTools(c, tab) : []),
-      ['split', 'split', 'Split', act.split], !main && c.kind !== 'audio' && ['layer', 'raise', c.kind === 'text' ? 'Layers' : 'Layer', tab('layer')],
+      !main && pic && ['addover', 'plus', 'Add overlay', () => { set({ sel: [], sheet: null }); addMedia('overlay'); }], c.kind === 'sticker' && ['addsticker', 'plus', 'Add sticker', () => set({ sel: [], sheet: 'stickers', panel: 'stickers' })],
+      ['split', 'split', 'Split', act.split], !main && pic && ['blend', 'blend', 'Blend', tab('blend')], !main && c.kind !== 'audio' && ['layer', 'raise', c.kind === 'text' ? 'Layers' : 'Layer', tab('layer')],
       c.kind === 'fx' && !!c.effect && ['effect', 'effects', 'Effect', () => { set({ fxBody: forBody(EFFECTS.find((e) => e.id === c.effect) ?? { id: '', group: '' }) }); tab('effect')(); }],
       c.kind === 'fx' && ['filter', 'filters', 'Filter', tab('filter')],
       c.kind === 'fx' && ['adjust', 'adjust', 'Adjust', tab('adjust')], c.kind === 'fx' && ['mask', 'mask', 'Mask', with_('mask', 'mask')],

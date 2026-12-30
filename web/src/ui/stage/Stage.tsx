@@ -58,7 +58,7 @@ export const Stage = () => {
       <div className="st-frame"><i className="st-gx" /><i className="st-gy" /></div>
       <div className="st-layer">
         <div className="st-box"><div className="st-mask"><i className="st-mdot" data-h="msize" /><i className="st-mdot rot" data-h="mrot"><Icon n="rotate" s={15} /></i></div></div>
-        {CORNERS.map((c) => <i key={c} className={`st-dot d-${c}`} data-h={c} />)}
+        {CORNERS.map((c) => <i key={c} className={`st-dot d-${c}`} data-h={c}><Icon n="close" s={15} /><Icon n="edit" s={15} /><Icon n="anim" s={15} /><Icon n="duplicate" s={15} /></i>)}
         <i className="st-rot" data-h="rot"><Icon n="rotate" s={17} /></i>
         <div className="st-crop"><div className="st-cropbox" data-h="cmove"><b /><b />{EDGES.map((c) => <i key={c} className={c} data-h={c} />)}</div></div>
         <i className="st-loupe" />
