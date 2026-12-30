@@ -27,3 +27,4 @@
 .tx .fx-top ~ * :is(button, input, label, a) { scroll-margin-top: 112px; }
 @media (max-height: 600px) { .sheet .tx { gap: 4px; } .tx-ready button { height: 44px; } .tx-ready canvas { height: auto; } }
 /* On a phone the room is kept by what scrolls, so that it also counts for a button inside a row that scrolls sideways. */ .sheet-body:has(.tx .fx-top) { scroll-padding-top: 112px; } .sheet .tx .fx-top ~ * :is(button, input, label, a) { scroll-margin-top: 0; }
+.tx-whole { flex: none; width: 40px; height: 44px; display: grid; place-items: center; color: var(--dim); border-radius: 10px; } .tx-whole:hover { color: var(--ink); }

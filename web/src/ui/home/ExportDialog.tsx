@@ -72,8 +72,8 @@ const stayAwake = () => {
 const GIF_MOST = 20; // seconds
 export const ExportDialog = () => {
   const [p, setP] = useState<Project>(() => get().project), total = projectDuration(p), was = useMemo(saved, []);
-  const [what, setWhat] = useState<What>(() => { const w = nextExport.what; nextExport.what = 'video'; return w; });
-  const [height, setHeight] = useState(was.height ?? 1080), [fps, setFps] = useState(was.fps ?? p.fps), [mbps, setMbps] = useState<number | undefined>(was.mbps), [kind, setKind] = useState<Kind>(was.kind ?? 'avc');
+  const [what, setWhat] = useState<What>(() => { const w = nextExport.what; nextExport.what = 'video'; return p.photo && w === 'video' ? 'picture' : w; });
+  const [height, setHeight] = useState(() => { if (!p.photo) return was.height ?? 1080; const a = p.assets.find((x) => x.kind === 'image'), m = a ? Math.min(a.width, a.height) : 1080; return (SHORT.find((x) => x.v >= m) ?? SHORT.at(-1)!).v; }), [fps, setFps] = useState(was.fps ?? p.fps), [mbps, setMbps] = useState<number | undefined>(was.mbps), [kind, setKind] = useState<Kind>(was.kind ?? 'avc');
   const [go, setGo] = useState(() => { const g = nextExport.go; nextExport.go = false; return g && total > 0; });
   const [part, setPart] = useState(false), [from, setFrom] = useState(0), [to, setTo] = useState(total);
   const [can, setCan] = useState<Record<string, boolean> | null>(null);
@@ -92,7 +92,7 @@ export const ExportDialog = () => {
   const [w, h] = frameSize(p.width, p.height, height), good = goodMbps(w, h, fps, kind), [fine, setFine] = useState({ fps: RATES, mbps: MBPS });
   useEffect(() => { let off = false; const all = async (l: number[], f: (v: number) => Promise<boolean>) => { const o = await Promise.all(l.map(f)); return l.filter((_, i) => o[i]); }; void Promise.all([all(RATES, (r) => askEncode(kind, w, h, r)), all(MBPS, (m) => askEncode(kind, w, h, fps, m * 1e6))]).then(([a, b]) => { if (!off) setFine({ fps: a, mbps: b }); }); return () => { off = true; }; }, [kind, w, h, fps]);
   const bits = !fine.mbps.length || fine.mbps.includes(mbps ?? good) ? mbps ?? good : fine.mbps.filter((m) => m <= (mbps ?? good)).at(-1) ?? fine.mbps[0];
-  useEffect(() => { if (!run && !done) keep({ height, fps, kind, mbps }); }, [height, fps, kind, mbps]); // eslint-disable-line
+  useEffect(() => { if (!run && !done && !p.photo) keep({ height, fps, kind, mbps }); }, [height, fps, kind, mbps]); // eslint-disable-line
 
   const secs = Math.max(0, (part ? to - from : total));
   const bytes = what === 'sound' ? secs * 48000 * 4 : ((bits * 1e6 + (p.assets.some((a) => a.hasAudio || a.kind === 'audio') ? AUDIO_RATE : 0)) / 8) * secs;
@@ -106,7 +106,7 @@ export const ExportDialog = () => {
     setError(''); setSlept(false);
     if (what === 'picture') {
       setRun({ at: 0, fps: 0, began: performance.now(), now: performance.now() });
-      try { const b = await player.remote.call<Blob>('snapshot', [player.time, Math.max(480, height)]), f = new File([b], `${p.name.replace(/[^\p{L}\p{N} _-]+/gu, '').trim() || 'Epic Cut'} ${fmtTime(player.time, p.fps).replace(/[:.]/g, '-')}.png`, { type: 'image/png' }); setDone({ file: f, url: URL.createObjectURL(f), r: null }); } catch (e) { setError((e as Error).message); }
+      try { const b = await player.remote.call<Blob>('snapshot', [player.time, Math.max(480, height)]), f = new File([b], `${p.name.replace(/[^\p{L}\p{N} _-]+/gu, '').trim() || 'Epic Cut'}${p.photo ? '' : ` ${fmtTime(player.time, p.fps).replace(/[:.]/g, '-')}`}.png`, { type: 'image/png' }); setDone({ file: f, url: URL.createObjectURL(f), r: null }); } catch (e) { setError((e as Error).message); }
       setRun(null); return;
     }
     if (what === 'gif') {
@@ -181,11 +181,11 @@ export const ExportDialog = () => {
               </>}
               <p className="xsize">{total <= 0 ? 'Add a clip first.' : what === 'video' && can && !kinds.length ? inShell() ? 'This phone cannot make videos yet. Update "Android System WebView" in the Play Store, then try again.' : 'This browser cannot make videos. Try Chrome, Edge or Safari.' : what === 'picture' ? `A picture of ${w} by ${h}` : what === 'gif' ? (secs > GIF_MOST ? `The first ${GIF_MOST} seconds become the GIF. Use Only a part for another stretch.` : `${secs.toFixed(1)} seconds as a GIF that plays round and round, without sound`) : <>Estimated file size: {sizeText(bytes)}</>}</p>
               <div className="xmore"><h3>More settings</h3>
-                <div className="xrow"><h4>Save as</h4><Chips items={[{ id: 'video', name: 'Video' }, { id: 'sound', name: 'Sound only' }, { id: 'picture', name: 'This frame' }, { id: 'gif', name: 'GIF' }]} value={what} onChange={(v) => { setWhat(v as What); setError(''); }} /></div>
+                <div className="xrow"><h4>Save as</h4><Chips items={[{ id: 'video', name: 'Video' }, { id: 'sound', name: 'Sound only' }, { id: 'picture', name: p.photo ? 'Photo' : 'This frame' }, { id: 'gif', name: 'GIF' }]} value={what} onChange={(v) => { setWhat(v as What); setError(''); }} /></div>
                 {what === 'video' && <><div className="xrow"><h4>File type</h4><Chips items={kinds} value={kind} onChange={(v) => setKind(v as Kind)} /></div><p className="xnote">{KINDS.find((k) => k.id === kind)!.hint}</p></>}
                 {what === 'sound' && <p className="xnote">A WAV file with everything you hear: clips, music, fades and voice effects.</p>}
                 {what === 'gif' && <p className="xnote">For chats and pages that take no video.</p>}
-                {what === 'picture' && <p className="xnote">A PNG picture of the frame at {fmtTime(player.time, p.fps)}.</p>}
+                {what === 'picture' && <p className="xnote">{p.photo ? 'A PNG picture, with everything you put on it.' : `A PNG picture of the frame at ${fmtTime(player.time, p.fps)}.`}</p>}
                 {what !== 'picture' && total > 0.3 && <Toggle label="Only a part" value={part} onChange={(v) => { setPart(v); if (!v) { setFrom(0); setTo(total); } }} />}
                 {what !== 'picture' && part && <>
                   <Slider label="From" value={from} min={0} max={total} step={0.05} fmt={(v) => fmtTime(v, p.fps)} parse={parseTime(p.fps)} onChange={(v) => { setFrom(Math.min(v, total - 0.1)); if (v > to - 0.1) setTo(Math.min(total, v + 0.1)); }} />

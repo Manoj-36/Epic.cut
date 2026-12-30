@@ -19,8 +19,8 @@ let first = '';
 /** Which row stands open the next time this is shown. */
 export const startAuto = (id: 'beat' | 'reel' | 'frame') => { first = id; };
 export const AutoTools = () => {
-  const [open, setOpen] = useState(() => { const o = first; first = ''; return o; }), [job, setJob] = useState<Job>(null), [every, setEvery] = useState<'1' | '2' | '4'>('2'), [secs, setSecs] = useState<'10' | '15' | '30'>('15');
-  const [picked, setPicked] = useState<Asset[]>([]), [song, setSong] = useState('');
+  const [open, setOpen] = useState(() => first), [job, setJob] = useState<Job>(null), [every, setEvery] = useState<'1' | '2' | '4'>('2'), [secs, setSecs] = useState<'10' | '15' | '30'>('15');
+  const [picked, setPicked] = useState<Asset[]>(() => { const o = first; first = ''; return o === 'reel' ? get().project.assets.filter((a) => a.kind !== 'audio' && !a.builtin) : []; }), [song, setSong] = useState('');
   const songs = useStore((s) => s.project.assets).filter((a) => a.kind === 'audio'), ratio = useStore((s) => RATIOS.find((r) => r.w === s.project.width && r.h === s.project.height)?.id ?? '');
   const run = async (name: string, f: (on: (v: number) => void) => Promise<string>) => {
     if (job) return;

@@ -15,6 +15,7 @@ import { addMedia, canKey, hasPicture, openTab, replaceClip, replaceSound, seekI
 import { chosenOf, deleteChosen, useKeySel } from '../keysel.ts';
 import { showPart } from '../panels/inspect/Keys.tsx';
 import { startAuto } from '../panels/fx/AutoTools.tsx';
+import { holdMiddle } from '../track/hold.ts';
 import { openTexts } from '../panels/Texts.tsx';
 import { addText } from '../panels/Text.tsx';
 import { openWords } from '../panels/inspect/Words.tsx';
@@ -38,7 +39,7 @@ const TOOLS: Item[] = [
   ['quiet', 'mute', 'Mute clips', () => { set({ sheet: null }); flipSound(); }], ['marker', 'marker', 'Marker', () => { set({ sheet: null }); toggleMarker(); }], ['rows', 'rows', 'Hide, lock', () => set({ sheet: 'rows' })], ['edit', 'clip', 'Edit', () => { set({ sheet: null }); selectNear(); }],
   ['cover', 'cover', 'Cover', () => set({ sheet: 'cover' })], ['find', 'search', 'Search', () => set({ sheet: 'find' })], ['project', 'folder', 'Project', () => set({ sheet: 'project' })],
 ];
-const flipSound = () => { edit((p) => { const t = p.tracks.find((q) => q.kind === 'main')!; t.muted = !t.muted; }); settle(); };
+export const flipSound = () => { edit((p) => { const t = p.tracks.find((q) => q.kind === 'main')!; t.muted = !t.muted; }); settle(); };
 
 /** What matters most for what is chosen comes first, Delete as the third, then all the rest. */
 const FIRST: Record<string, string[]> = {
@@ -87,7 +88,7 @@ export const clipTools = (clip: Clip, many = 1, adding = false, picked = 0, look
     ['del', 'trash', 'Delete', act.remove, true],
     pic && ['effect', 'effects', 'Effects', () => { seekInto(primary() ?? c); set({ fxBody: false, sheet: 'i:effect', inspect: 'effect' }); }], pic && ['body', 'body', 'Body effects', () => { seekInto(primary() ?? c); set({ fxBody: true, sheet: 'i:effect', inspect: 'effect' }); }], pic && ['filter', 'filters', 'Filters', tab('filter')], pic && ['adjust', 'adjust', 'Adjust', tab('adjust')],
     moves && ['retouch', 'retouch', 'Retouch', tab('retouch')], pic && ['quality', 'quality', 'Video quality', tab('quality')], pic && ['cutout', 'cutout', 'Remove BG', tab('cutout')], pic && ['relight', 'relight', 'Relight', tab('relight')], moves && ['steady', 'steady', 'Stabilize', tab('steady')], ['dup', 'duplicate', 'Duplicate', act.duplicate],
-    c.kind !== 'audio' && ['track', 'follow', 'Tracking', tab('track')], pic && ['crop', 'crop', 'Crop', with_('crop')], pic && ['detail', 'zoomIn', 'Close-up', () => startDetail(primary() ?? c)], pic && ['mask', 'mask', 'Mask', with_('mask', 'mask')], pic && ['chroma', 'chroma', 'Chroma key', tab('chroma')],
+    c.kind !== 'audio' && ['track', 'follow', 'Tracking', tab('track')], moves && ['camera', 'camera', 'Camera tracking', () => { holdMiddle.want = true; tab('track')(); }], pic && ['crop', 'crop', 'Crop', with_('crop')], pic && ['detail', 'zoomIn', 'Close-up', () => startDetail(primary() ?? c)], pic && ['mask', 'mask', 'Mask', with_('mask', 'mask')], pic && ['chroma', 'chroma', 'Chroma key', tab('chroma')],
     c.kind !== 'audio' && c.kind !== 'fx' && ['basic', c.kind === 'text' ? 'canvas' : 'opacity', c.kind === 'text' ? 'Basic' : 'Opacity', tab('basic')], (pic || c.kind === 'sticker') && ['move', 'move', 'Transform', tab('basic')], pic && ['reframe', 'ratio', 'Auto reframe', () => { startAuto('frame'); set({ sheet: 'templates', panel: 'templates' }); }],
     c.kind !== 'audio' && c.kind !== 'fx' && ['blur', 'motion', 'Motion blur', () => { showPart('blur'); tab('kf')(); }], canKey(c) && KEYED(c) && ['graphs', 'curve', 'Graphs', () => { showPart('shape'); tab('kf')(); }],
     pic && ['replace', 'replace', 'Replace', () => replaceClip(c)],

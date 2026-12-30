@@ -209,6 +209,8 @@ export interface Clip {
   clean?: number; enhance?: number; // noise taken out, voice made clearer, 0 to 1
   guard?: boolean; // its volume was once put above 200%, from then on loud peaks are held instead of cut off
   even?: { to: number; gain: number }; // brought to this loudness (LUFS) by this gain, before volume and fades
+  slowmo?: 'blend' | 'flow'; // where it runs slower than it was filmed: the pictures between two filmed ones laid over each other, or moved on along the way things go
+  mainOnly?: boolean; // a layer of an effect, a filter or a correction that changes the main video alone, not what lies over it
   effectWay?: number; // which of its ways (WAYS), the first when missing
 }
 
@@ -252,6 +254,7 @@ export interface Project {
   linked: boolean; // texts, sounds and overlays follow the main clip under them (core/link.ts)
   gaps: boolean; // the main track may have empty stretches, which show the background
   angles?: Angle[]; // cameras that show the same moments, so that a clip can change to another one (core/podcast/angles.ts)
+  photo?: boolean; // one photo to be edited: saved as a picture, not as a video
   from?: Origin; // how it was begun, for the list of projects
   template?: Template; // what the open places came from, so it can be fitted to other music
 }
@@ -323,6 +326,8 @@ export const projectDuration = (p: Project) => {
   for (const t of p.tracks) for (const c of t.clips) d = Math.max(d, clipEnd(c));
   return d;
 };
+/** Everything over the main video in the order it is drawn: first what changes the main video alone. */
+export const inOrder = (p: Project): Clip[] => { const own: Clip[] = [], rest: Clip[] = []; for (const t of p.tracks) if (t.kind !== 'main' && t.kind !== 'audio' && !t.hidden) for (const c of t.clips) (c.mainOnly && c.kind === 'fx' ? own : rest).push(c); return own.length ? [...own, ...rest] : rest; };
 export const mainTrack = (p: Project) => p.tracks.find((t) => t.kind === 'main')!;
 export const assetOf = (p: Project, c: Clip) => (c.assetId ? p.assets.find((a) => a.id === c.assetId) : undefined);
 export const findClip = (p: Project, id: string | null | undefined): { clip: Clip; track: Track; index: number } | null => {

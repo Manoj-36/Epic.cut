@@ -13,6 +13,7 @@ import { openTab } from '../timeline/actions.ts';
 import { MakerDialog } from '../panels/fx/Maker.tsx';
 import { comeBack, openCopy, openMaker, takeShared } from '../panels/fx/make.ts';
 import { startWith } from '../panels/Audio.tsx';
+import { startAuto } from '../panels/fx/AutoTools.tsx';
 import { nextExport } from './ExportDialog.tsx';
 import { openPodcast } from '../podcast/open.ts';
 import { About } from './About.tsx';
@@ -20,8 +21,8 @@ import { Mark } from '../Brand.tsx';
 import { type Item, Menu } from './Menu.tsx';
 import { applyUpdate, install, installed, isApple, startOffline, useInstall, useOfflineReady, useUpdate } from './offline.ts';
 import { ORDERS, type Order, Projects, bringBackup } from './Projects.tsx';
-import { openPick } from '../media/pick.ts';
-import { createProject, flush, freeSpace, getShelf, openBackup, openSample, sizeText, useShelf } from './storage.ts';
+import { openPick, shoot } from '../media/pick.ts';
+import { createProject, flush, freeSpace, getShelf, openBackup, openSample, photoProject, sizeText, useShelf } from './storage.ts';
 import { beforeReload, watchNewer } from '../newer.ts';
 
 void startOffline(); beforeReload(() => flush()); watchNewer();
@@ -40,8 +41,9 @@ const SMALL: Way[] = [
   ['effects', 'Effects', () => begin(PICTURE, 'Effects', sheet('effects'))], ['filters', 'Filters', () => begin(PICTURE, 'Filters', sheet('filters'))], ['text', 'Text', () => begin(PICTURE, 'Text', () => set({ sheet: 'text', panel: 'text', texts: false }))],
 ];
 const TOOLS: Way[] = [
-  ...SMALL, ['collage', 'Collage', () => openPick({ title: 'Collage, 2 to 9', go: 'Next', ratio: '1:1', photos: true, then: () => { let ok = false; edit((p) => { ok = collect(p); }); settle(); if (ok) set({ sheet: 'collage' }); } }, none())], ['retouch', 'Retouch', () => begin(PICTURE, 'Retouch', clip('retouch'))], ['quality', 'Video quality', () => begin(PICTURE, 'Video quality', clip('quality'))], ['steady', 'Stabilize', () => begin(VIDEO, 'Stabilize', clip('steady'))], ['relight', 'Relight', () => begin(PICTURE, 'Relight', clip('relight'))], ['clean', 'Reduce noise', () => begin(SPOKEN, 'Reduce noise', clip('clean'))], ['mic', 'Voiceover', () => begin(PICTURE, 'Voiceover', () => { startWith('record'); sheet('audio')(); })], ['detach', 'Extract audio', () => begin(VIDEO, 'Extract audio', () => { clip('audio')(); act.detach(); set({ sheet: null }); })], ['camera', 'Frame capture', () => begin(VIDEO, 'Frame capture', () => { nextExport.what = 'picture'; set({ exportOpen: true }); })], ['cover', 'Cover', () => begin(PICTURE, 'Cover', () => set({ sheet: 'cover' }))], ['captions', 'Transcript', () => begin(SPOKEN, 'Transcript', () => set({ sheet: 'transcript' }))], ['copy', 'Match edit', openCopy], ['adjust', 'Adjust colors', () => begin(PICTURE, 'Adjust colors', sheet('adjust'))], ['speed', 'Speed', () => begin(VIDEO, 'Speed', clip('speed'))],
-  ['follow', 'Tracking', () => begin(VIDEO, 'Tracking', clip('track'))], ['space', '3D text', () => begin(VIDEO, '3D text', openSpace)],
+  ...SMALL, ['photo', 'Edit photo', () => openPick({ title: 'Edit photo', go: 'Next', one: true, ratio: 'auto', videos: false, then: () => { photoProject(); settle(); clip('basic')(); set({ sheet: null }); } }, none())],
+  ...(matchMedia('(pointer: coarse)').matches ? [['camera', 'Camera', () => { openPick({ title: 'New video', go: 'Add', ratio: 'auto' }); void shoot(); }] as Way] : []), ['collage', 'Collage', () => openPick({ title: 'Collage, 2 to 9', go: 'Next', ratio: '1:1', photos: true, then: () => { let ok = false; edit((p) => { ok = collect(p); }); settle(); if (ok) set({ sheet: 'collage' }); } }, none())], ['retouch', 'Retouch', () => begin(PICTURE, 'Retouch', clip('retouch'))], ['quality', 'Video quality', () => begin(PICTURE, 'Video quality', clip('quality'))], ['steady', 'Stabilize', () => begin(VIDEO, 'Stabilize', clip('steady'))], ['relight', 'Relight', () => begin(PICTURE, 'Relight', clip('relight'))], ['clean', 'Reduce noise', () => begin(SPOKEN, 'Reduce noise', clip('clean'))], ['mic', 'Voiceover', () => begin(PICTURE, 'Voiceover', () => { startWith('record'); sheet('audio')(); })], ['detach', 'Extract audio', () => begin(VIDEO, 'Extract audio', () => { clip('audio')(); act.detach(); set({ sheet: null }); })], ['camera', 'Frame capture', () => begin(VIDEO, 'Frame capture', () => { nextExport.what = 'picture'; set({ exportOpen: true }); })], ['cover', 'Cover', () => begin(PICTURE, 'Cover', () => set({ sheet: 'cover' }))], ['captions', 'Transcript', () => begin(SPOKEN, 'Transcript', () => set({ sheet: 'transcript' }))], ['copy', 'Match edit', openCopy], ['adjust', 'Adjust colors', () => begin(PICTURE, 'Adjust colors', sheet('adjust'))], ['speed', 'Speed', () => begin(VIDEO, 'Speed', clip('speed'))],
+  ['templates', 'AutoCut', () => openPick({ title: 'AutoCut', go: 'Next', ratio: '9:16', photos: true, sounds: true, then: () => { startAuto('reel'); set({ sheet: 'templates', panel: 'templates' }); } }, none())], ['follow', 'Tracking', () => begin(VIDEO, 'Tracking', clip('track'))], ['space', '3D text', () => begin(VIDEO, '3D text', openSpace)],
 ];
 const SIZES = [{ id: 'auto', w: 1080, h: 1080, hint: 'Same as clip' }, ...RATIOS];
 

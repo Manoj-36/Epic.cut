@@ -2,6 +2,7 @@
 // use that for as many things as wanted. On a text, sticker, picture or patch: make it follow what is in the video under it.
 // Everything it makes is ordinary keys and layers, changed and undone like any other.
 import { useEffect, useState } from 'react';
+import { holdMiddle } from './hold.ts';
 import { type Clip, type Project, assetOf, clamp, clipEnd, findClip, newClip, twin } from '../../core/model.ts';
 import { DEFAULT_TEXT } from '../../core/model.ts';
 import { byHand, type Follow, type How, type Patch, type Path, type What, attach, attachMask, attachRegion, everyone, gaps, keepMiddle, patch, pathOf, placeFrom, rowsOf } from '../../core/follow.ts';
@@ -96,8 +97,9 @@ const OnVideo = ({ c }: { c: Clip }) => {
   const { job, what, part } = useTrack((s) => s); useTrack((s) => s.n);
   const [fresh, setFresh] = useState(false), [fix, setFix] = useState(false), [pics, setPics] = useState(false), [all, setAll] = useState(false), [mid, setMid] = useState({ on: false, zoom: 1, calm: 0.5 }), t = useTime();
   const r = resultOf(c), ok = !!r && covers(c), others = useStore((s) => s.project).tracks.filter((k) => k.kind !== 'main' && k.kind !== 'audio' && k.kind !== 'fx' && !k.locked).flatMap((k) => k.clips).filter((q) => q.id !== c.id && q.kind !== 'video' && t >= q.start && t < clipEnd(q));
+  useEffect(() => { if (!holdMiddle.want || !ok || job) return; const path = pathFor(c); if (!path) return; holdMiddle.want = false; setMid({ on: true, zoom: 1.3, calm: 0.5 }); edit((p) => { keepMiddle(p, live(p, c.id), path, 1.3, 0.5); }); settle(); toast('The picture now moves to keep it in the middle.'); }); // eslint-disable-line
   if (job) return <Running />;
-  if (!ok || fresh) return <><Hint>Make a sticker, a text or a blur stay on something that moves.</Hint><Point key={c.id} v={c} done={() => setFresh(false)} />{ok && <Btn kind="ghost" onClick={() => setFresh(false)}>Back</Btn>}</>;
+  if (!ok || fresh) return <><Hint>{holdMiddle.want ? 'Point at what should stay in the middle. The picture then moves with it, as if a camera followed.' : 'Make a sticker, a text or a blur stay on something that moves.'}</Hint><Point key={c.id} v={c} done={() => setFresh(false)} />{ok && <Btn kind="ghost" onClick={() => setFresh(false)}>Back</Btn>}</>;
   if (fix) return <><Hint>Move to the first picture where it is wrong, then point at the right one.</Hint><Point key="fix" v={c} again done={() => { setFix(false); toast('Corrected from here on. Use the tools below again to place things on it.'); }} /><Btn kind="ghost" onClick={() => setFix(false)}>Back</Btn></>;
   const middle = (o: typeof mid) => { setMid(o); const path = pathFor(c); if (!path) return; edit((p) => { keepMiddle(p, live(p, c.id), path, o.zoom, o.calm); }, 'middle'); };
   const several = what === 'face' && everyone(r.found).length > r.found.shots.length;

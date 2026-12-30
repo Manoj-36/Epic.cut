@@ -33,7 +33,7 @@ const Row = ({ c, lost, picking, on, naming, bin, pick, hold, name, startName }:
   const opening = useShelf((s) => s.opening === c.id), timer = useRef(0), held = useRef(false), from = useRef([0, 0]), kept = usePic(lost || !c.cover ? c.assets : NONE);
   const stop = () => { clearTimeout(timer.current); timer.current = 0; };
   useEffect(() => stop, []);
-  const facts = bin ? daysLeft(c) : `${long(c.duration)} · ${lost ? `${lost} ${lost === 1 ? 'clip' : 'clips'} missing` : when(c.modified)}`;
+  const facts = bin ? daysLeft(c) : `${c.photo ? 'Photo' : long(c.duration)} · ${lost ? `${lost} ${lost === 1 ? 'clip' : 'clips'} missing` : when(c.modified)}`;
   return (
     <li className={`row${opening ? ' busy' : ''}${on ? ' on' : ''}`}>
       <button type="button" className="row-open" tabIndex={naming ? -1 : 0} aria-pressed={picking ? on : undefined} aria-label={picking ? `Choose ${c.name}` : bin ? `${c.name}, deleted, ${daysLeft(c)}` : `Open ${c.name}, ${facts}`}
@@ -56,9 +56,9 @@ const Row = ({ c, lost, picking, on, naming, bin, pick, hold, name, startName }:
 /** `alone`: tells the page around it that only the deleted ones are shown now, so the tools step aside. */
 export const Projects = ({ order, alone, start, demo, sample, busy, phone }: { order: Order; alone: (on: boolean) => void; start: () => void; demo: () => void; sample: number; busy: boolean; phone: boolean }) => {
   const all = useShelf((s) => s.cards), ready = useShelf((s) => s.ready), box = useRef<HTMLElement>(null), mark = useRef<HTMLSpanElement>(null), [stuck, setStuck] = useState(false), [lost, setLost] = useState<Set<string>>(new Set());
-  const [bin, setBin] = useState(false), [find, setFind] = useState<string | null>(null), [picked, setPicked] = useState<Set<string> | null>(null), [naming, setNaming] = useState(''), [ask, setAsk] = useState<Card[] | null>(null);
+  const [bin, setBin] = useState(false), [only, setOnly] = useState<'all' | 'video' | 'photo'>('all'), [find, setFind] = useState<string | null>(null), [picked, setPicked] = useState<Set<string> | null>(null), [naming, setNaming] = useState(''), [ask, setAsk] = useState<Card[] | null>(null);
   const gone = useMemo(() => all.filter((c) => c.deleted && c.clips).sort((a, b) => b.deleted! - a.deleted!), [all]), here = useMemo(() => all.filter((c) => !c.deleted), [all]);
-  const word = (find ?? '').trim().toLowerCase(), list = useMemo(() => { const l = (bin ? gone : here).filter((c) => !word || c.name.toLowerCase().includes(word)); return bin ? l : [...l].sort(ORDERS[order][1]); }, [bin, gone, here, word, order]);
+  const word = (find ?? '').trim().toLowerCase(), both = here.some((c) => c.photo) && here.some((c) => !c.photo), kind = both ? only : 'all', list = useMemo(() => { const l = (bin ? gone : here).filter((c) => bin || kind === 'all' || (kind === 'photo') === !!c.photo).filter((c) => !word || c.name.toLowerCase().includes(word)); return bin ? l : [...l].sort(ORDERS[order][1]); }, [bin, gone, here, word, order, kind]);
   const chosen = list.filter((c) => picked?.has(c.id)), one = chosen.length === 1 ? chosen[0] : null;
   const pick = (id: string) => setPicked((s) => { const n = new Set(s); if (!n.delete(id)) n.add(id); return n; }), up = () => box.current?.closest('.home')?.scrollTo(0, 0);
   const leave = () => { if (picked) setPicked(null); else if (find !== null) setFind(null); else if (bin) setBin(false); };
@@ -82,6 +82,7 @@ export const Projects = ({ order, alone, start, demo, sample, busy, phone }: { o
           {!bin && <button type="button" className="shelf-plus" hidden={!stuck} disabled={busy} aria-label="Start a new video" title="New video" onClick={start}><Icon n="plus" s={18} /></button>}</>}
       </header>
       {find !== null && !picked && <label className="shelf-find"><Icon n="search" s={18} /><input autoFocus type="search" value={find} placeholder="Name of a project" aria-label="Name of a project" onChange={(e) => setFind(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setFind(null); } }} /></label>}
+      {both && !bin && !picked && <div className="shelf-kinds" role="radiogroup" aria-label="Which projects">{([['all', 'All'], ['video', 'Videos'], ['photo', 'Photos']] as const).map(([id, name]) => <button type="button" key={id} role="radio" aria-checked={kind === id} className={kind === id ? 'on' : ''} onClick={() => setOnly(id)}>{name}</button>)}</div>}
       {bin && <p className="shelf-say">Kept for {KEPT_DAYS} days. {spaceOf(gone, all) > 0 && `They take ${sizeText(spaceOf(gone, all))}.`}</p>}
       {list.length > 0 && <ul className="rows">{list.map((c) => <Row key={c.id} c={c} lost={c.assets.filter((a) => lost.has(a)).length} picking={!!picked} on={!!picked?.has(c.id)} naming={naming === c.id} bin={bin} pick={() => pick(c.id)} hold={() => setPicked(new Set([c.id]))} startName={() => setNaming(c.id)} name={(v) => { setNaming(''); if (v?.trim() && v !== c.name) void renameProject(c.id, v); }} />)}</ul>}
       {!list.length && ready && (word ? <p className="shelf-say">No project with this name.</p> : <div className="shelf-none"><strong>No projects yet</strong><p>What you make is kept here, on this {phone ? 'phone' : 'computer'}.</p><button type="button" disabled={sample >= 0 || busy} onClick={demo}>{sample >= 0 ? `Drawing the clips ${Math.round(sample * 100)}%` : 'Try a sample'}</button></div>)}

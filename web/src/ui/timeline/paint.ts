@@ -139,7 +139,8 @@ const stickerPic = (id: string) => {
   return e;
 };
 export const fxName = (k: Clip) => (k.effect && EFFECTS.find((e) => e.id === k.effect)?.name) || (k.filter && FILTERS.find((e) => e.id === k.filter)?.name) || 'Adjustment';
-export const clipName = (p: Project, k: Clip) => (k.kind === 'text' ? k.text!.text.replace(/\s+/g, ' ') : k.kind === 'fx' ? fxName(k) : k.kind === 'sticker' ? (k.sticker!.startsWith('shape:') ? k.sticker!.split(':')[1].replace(/^d-/, '') : k.sticker!.startsWith('label:') ? k.sticker!.split(':')[3] : k.sticker!.startsWith('draw:') ? 'Drawn line' : 'Sticker') : k.place && !k.assetId ? `Place ${k.place.n}` : k.solid ? (k.space ? 'Surface' : 'Color') : p.assets.find((a) => a.id === k.assetId)?.name.replace(/(?<=.)\.\w{2,4}$/, '') ?? 'Missing file');
+const fxRow = (k: Clip) => fxName(k) + (k.mainOnly ? ' · Main video' : '');
+export const clipName = (p: Project, k: Clip) => (k.kind === 'text' ? k.text!.text.replace(/\s+/g, ' ') : k.kind === 'fx' ? fxRow(k) : k.kind === 'sticker' ? (k.sticker!.startsWith('shape:') ? k.sticker!.split(':')[1].replace(/^d-/, '') : k.sticker!.startsWith('label:') ? k.sticker!.split(':')[3] : k.sticker!.startsWith('draw:') ? 'Drawn line' : 'Sticker') : k.place && !k.assetId ? `Place ${k.place.n}` : k.solid ? (k.space ? 'Surface' : 'Color') : p.assets.find((a) => a.id === k.assetId)?.name.replace(/(?<=.)\.\w{2,4}$/, '') ?? 'Missing file');
 
 const GROUPS = ['#7fd4ff', '#c3f07a', '#ffb3d1', '#ffd05c', '#b9a5ff', '#7ff0c8'], marks = new Map<string, string>();
 const groupColor = (g: string) => { let v = marks.get(g); if (!v) { if (marks.size > 200) marks.clear(); marks.set(g, (v = GROUPS[marks.size % GROUPS.length])); } return v; };
@@ -206,7 +207,7 @@ export const clip = (p: Paint, k: Clip, x: number, y: number, w: number, h: numb
       c.textBaseline = 'middle'; c.textAlign = 'left';
       if (k.kind === 'text') { c.font = F12; c.fillStyle = C.textInk; c.fillText(clipName(p.project, k), tx + 3, y + h / 2 + 0.5); }
       else if (k.kind === 'sticker') { c.drawImage(stickerPic(k.sticker!), tx - 2, y + (h - 24) / 2, 24, 24); }
-      else if (k.kind === 'fx') { c.font = F12; c.fillStyle = '#fff'; c.fillText(fxName(k), tx + 3, y + h / 2 + 0.5); }
+      else if (k.kind === 'fx') { c.font = F12; c.fillStyle = '#fff'; c.fillText(fxRow(k), tx + 3, y + h / 2 + 0.5); }
       else if (k.kind === 'audio') { c.font = F11; c.fillStyle = '#dcf5f0'; c.fillText(clipName(p.project, k), tx, y + 9); }
       if (picture && w > 34) {
         let bx = tx - 3; const by = y + 4;

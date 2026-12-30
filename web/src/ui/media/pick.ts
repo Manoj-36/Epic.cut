@@ -11,6 +11,7 @@ export interface Ask {
   title: string; go: string; // the heading, and what the button says
   one?: boolean; // exactly one
   photos?: boolean; // false: only videos
+  videos?: boolean; // false: only photos
   sounds?: boolean; // also what has only sound
   ratio?: string; // begins a new project in this shape
   to?: 'main' | 'overlay' | 'audio'; at?: number;
@@ -23,7 +24,7 @@ const REST: S = { ask: null, known: null, gone: [], fresh: [], waiting: 0, picke
 let s = REST, turn = 0; const subs = new Set<() => void>(), say = (p: Partial<S>) => { s = { ...s, ...p }; for (const f of subs) f(); };
 export const usePick = () => useSyncExternalStore((f) => { subs.add(f); return () => { subs.delete(f); }; }, () => s);
 
-const fits = (a: Asset) => a.kind === 'video' || (a.kind === 'image' && s.ask?.photos !== false) || (a.kind === 'audio' && !!s.ask?.sounds);
+const fits = (a: Asset) => (a.kind === 'video' && s.ask?.videos !== false) || (a.kind === 'image' && s.ask?.photos !== false) || (a.kind === 'audio' && !!s.ask?.sounds);
 export const itemsOf = (q: S): Item[] => { const seen = new Set(q.fresh.map((x) => x.a.id)); return [...q.fresh, ...(q.known ?? []).filter((k) => !seen.has(k.a.id)).map((k) => ({ a: k.a, blob: null, fresh: false }))].filter((x) => fits(x.a)); };
 /** Opens the page. With nothing on this device yet, the phone's own chooser opens over it at once: it has to come from the same tap. */
 export const openPick = (ask: Ask, empty = false) => { player.pause(); const mine = ++turn; for (const [id, u] of pics) if (!u) { pics.delete(id); tries.delete(id); } /* one that failed is tried again */ s = { ...REST, ask }; say({}); void knownFiles().then(({ here, gone }) => { if (mine === turn) say({ known: here, gone }); }, () => { if (mine === turn) say({ known: [] }); }); if (empty) void bringIn(); };
@@ -32,14 +33,16 @@ export const toggle = (id: string) => { const on = s.picked.includes(id); say({ 
 
 /** The phone's own chooser. What comes back is chosen right away, in the order it came. */
 export const bringIn = async () => {
-  const mine = turn, ask = s.ask!, l = await pickFiles(ask.sounds ? MEDIA : ask.photos === false ? 'video/*,.mp4,.mov,.webm,.mkv,.m4v' : 'video/*,image/*,.mov,.heic,.mkv', !ask.one); if (mine === turn) await takeFiles(l);
+  const mine = turn, ask = s.ask!, l = await pickFiles(ask.sounds ? MEDIA : ask.photos === false ? 'video/*,.mp4,.mov,.webm,.mkv,.m4v' : ask.videos === false ? 'image/*,.heic' : 'video/*,image/*,.mov,.heic,.mkv', !ask.one); if (mine === turn) await takeFiles(l);
 };
+/** The phone's own camera: a video, or a photo where only photos are asked for. */
+export const shoot = async () => { const mine = turn, l = await pickFiles(s.ask!.videos === false ? 'image/*' : 'video/*', false, true); if (mine === turn) await takeFiles(l); };
 export const takeFiles = async (l: File[]) => {
   const mine = turn; if (!l.length) return; say({ waiting: s.waiting + l.length }); const way = onTheWay(l);
   try { for (const [i, f] of l.entries()) {
     let x: Item | null = null; try { const a = await player.importFile(uid('a'), f, f.name); x = { a, blob: f, fresh: true }; } catch (e) { toast((e as Error).message, { bad: true }); }
     if (mine !== turn) { if (x) void player.forget(x.a.id).catch(() => {}); continue; }
-    if (x && !fits(x.a)) { toast(x.a.kind === 'audio' ? 'Sound goes in with Audio, in the bar below.' : 'Choose a video here.'); void player.forget(x.a.id).catch(() => {}); x = null; }
+    if (x && !fits(x.a)) { toast(x.a.kind === 'audio' ? 'Sound goes in with Audio, in the bar below.' : x.a.kind === 'video' ? 'Choose a photo here.' : 'Choose a video here.'); void player.forget(x.a.id).catch(() => {}); x = null; }
     say({ waiting: Math.max(0, s.waiting - 1), ...(x ? { fresh: [x, ...s.fresh], picked: s.ask?.one ? [x.a.id] : [...s.picked, x.a.id] } : {}) }); way.step(i);
   } } finally { way.end(); }
 };

@@ -102,3 +102,41 @@ export const FLOW_READ = `uniform sampler2D u_way;
 vec2 wayAt(ivec2 i){ ivec2 n=textureSize(u_way,0); vec4 c=texelFetch(u_way,clamp(i,ivec2(0),n-1),0); return vec2(c.r+c.g/255.,c.b+c.a/255.)-.5; }
 vec2 G(vec2 q){ vec2 p=q*vec2(textureSize(u_way,0)),i=floor(p),f=p-i; vec2 a=.5*(1.-f)*(1.-f),b=.5+f*(1.-f),c=.5*f*f; ivec2 k=ivec2(i);
  return a.y*(a.x*wayAt(k+ivec2(-1,-1))+b.x*wayAt(k+ivec2(0,-1))+c.x*wayAt(k+ivec2(1,-1)))+b.y*(a.x*wayAt(k+ivec2(-1,0))+b.x*wayAt(k)+c.x*wayAt(k+ivec2(1,0)))+c.y*(a.x*wayAt(k+ivec2(-1,1))+b.x*wayAt(k+ivec2(0,1))+c.x*wayAt(k+ivec2(1,1))); }`;
+
+/** One step of finding the way between two filmed pictures, finer than FLOW_STEP: in a small window around every point, the shift under which both agree best. */
+export const FLOW_FINE = `#version 300 es
+precision highp float; in vec2 uv; out vec4 o; uniform sampler2D u_see,u_flow; uniform vec2 u_px; uniform float u_first;
+${PACK}
+vec2 F(vec2 q){ ivec2 n=textureSize(u_flow,0); vec2 p=q*vec2(n)-.5,f=fract(p); ivec2 i=ivec2(floor(p)),m=n-1,z=ivec2(0);
+ return mix(mix(open(texelFetch(u_flow,clamp(i,z,m),0)),open(texelFetch(u_flow,clamp(i+ivec2(1,0),z,m),0)),f.x),mix(open(texelFetch(u_flow,clamp(i+ivec2(0,1),z,m),0)),open(texelFetch(u_flow,clamp(i+ivec2(1,1),z,m),0)),f.x),f.y); }
+void main(){
+  vec2 f=u_first>.5?vec2(0):F(uv),p=uv-f*.5,q=uv+f*.5; float P[49],Q[49];
+  for(int y=0;y<7;y++)for(int x=0;x<7;x++){ vec2 g=vec2(x-3,y-3)*u_px; P[y*7+x]=texture(u_see,p+g).r; Q[y*7+x]=texture(u_see,q+g).g; }
+  float xx=0.,xy=0.,yy=0.,xt=0.,yt=0.,n=0.;
+  for(int y=1;y<6;y++)for(int x=1;x<6;x++){
+    int i=y*7+x; float a=float(x-3),b=float(y-3),w=exp(-(a*a+b*b)/4.5),gx=(P[i+1]-P[i-1]+Q[i+1]-Q[i-1])*.25,gy=(P[i+7]-P[i-7]+Q[i+7]-Q[i-7])*.25,d=Q[i]-P[i];
+    xx+=w*gx*gx; xy+=w*gx*gy; yy+=w*gy*gy; xt+=w*gx*d; yt+=w*gy*d; n+=w;
+  }
+  xx=xx/n+1e-3; yy=yy/n+1e-3; xy/=n; xt/=n; yt/=n; float det=xx*yy-xy*xy;
+  vec2 s=-vec2(yy*xt-xy*yt,xx*yt-xy*xt)/det; s*=min(1.,1.5/max(length(s),1e-5));
+  o=pack(clamp(f+s*u_px,-.32,.32));
+}`;
+
+/** The picture between two filmed ones, `k` of the way from A to B. Where the two do not meet, as behind something that moves, the nearer one is taken; where nothing meets, as at a cut, the nearer one altogether. */
+export const TWEEN = `#version 300 es
+precision highp float; in vec2 uv; out vec4 o; uniform sampler2D A,B; uniform float k,u_on;
+${FLOW_READ}
+/** Reads between points without softening, from nine places. */
+vec4 sharp(sampler2D s,vec2 q){ vec2 n=vec2(textureSize(s,0)),p=q*n,c=floor(p-.5)+.5,f=p-c; vec2 w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w=w1+w2,m=(c+w2/w)/n,l=(c-1.)/n,h=(c+2.)/n;
+ vec4 r=(texture(s,vec2(l.x,l.y))*w0.x+texture(s,vec2(m.x,l.y))*w.x+texture(s,vec2(h.x,l.y))*w3.x)*w0.y+(texture(s,vec2(l.x,m.y))*w0.x+texture(s,m)*w.x+texture(s,vec2(h.x,m.y))*w3.x)*w.y+(texture(s,vec2(l.x,h.y))*w0.x+texture(s,vec2(m.x,h.y))*w.x+texture(s,h)*w3.x)*w3.y; return clamp(r,0.,1.); }
+float miss(vec2 p,vec2 f){ vec3 d=abs(texture(A,clamp(p-f*k,0.,1.)).rgb-texture(B,clamp(p+f*(1.-k),0.,1.)).rgb); return max(d.r,max(d.g,d.b)); }
+void main(){
+  vec4 a=texture(A,uv),b=texture(B,uv);
+  if(u_on<.5){ o=mix(a,b,k); return; }
+  vec2 f=G(uv); f=G(clamp(uv+(.5-k)*f,0.,1.));
+  vec2 p=uv-f*k,q=uv+f*(1.-k); a=sharp(A,clamp(p,0.,1.)); b=sharp(B,clamp(q,0.,1.));
+  float m=0.; for(int i=0;i<12;i++){ vec2 g=vec2(fract(float(i)*.618+.1),(float(i)+.5)/12.); m+=min(.4,miss(g,G(g))); } m=smoothstep(.13,.2,m/12.);
+  vec2 r=max(max(-p,p-1.),max(-q,q-1.)); float e=smoothstep(.12,.32,miss(uv,f)),n=smoothstep(.35,.65,k);
+  float w=mix(k,n,e); if(any(lessThan(p,vec2(-.001)))||any(greaterThan(p,vec2(1.001)))) w=1.; if(any(lessThan(q,vec2(-.001)))||any(greaterThan(q,vec2(1.001)))) w=0.;
+  vec4 z=mix(a,b,w); o=m>0.?mix(z,k<.5?texture(A,uv):texture(B,uv),m):z;
+}`;

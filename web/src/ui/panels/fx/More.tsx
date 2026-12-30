@@ -12,15 +12,16 @@ import { useTrack } from '../../track/track.ts';
 import { putOn } from '../../track/wear.ts';
 import { change } from '../inspect/shared.tsx';
 import { Compare } from './Compare.tsx';
+import { onMain } from './OnMain.tsx';
 
 const seen = (c: Clip) => c.kind !== 'audio';
 const times = (v: number) => `${v.toFixed(2).replace(/\.?0+$/, '')}×`;
 export { setEffect } from './set.ts';
 
 /** Moves an effect between a layer over everything and the clip in the picture, as one step to undo. */
-const move = (c: Clip, over: boolean) => {
+const move = (c: Clip, over: boolean, mainOnly?: boolean) => {
   const wear: Partial<Clip> = {}; for (const k of ['effect', 'effectAmount', 'effectSpeed', 'effectSize', 'effectWay', 'effectLabel', 'tones'] as const) if (c[k] !== undefined) (wear as Record<string, unknown>)[k] = structuredClone(c[k]);
-  if (over) void asOne(async () => { editClip(c.id, (q) => setEffect(q, '', q.effectAmount)); addClip(newClip('fx', { dur: Math.min(3, c.dur), ...wear })); put({ sheet: 'effects', panel: 'effects', onClip: { ...get().onClip, effect: false } }); });
+  if (over) void asOne(async () => { editClip(c.id, (q) => setEffect(q, '', q.effectAmount)); addClip(newClip('fx', { dur: Math.min(3, c.dur), ...wear, ...(mainOnly ? { mainOnly } : {}) })); put({ sheet: 'effects', panel: 'effects', onClip: { ...get().onClip, effect: false } }); });
   else {
     const t = Math.min(Math.max(player.now(), c.start), clipEnd(c) - 0.01), on = mainTrack(get().project).clips.find((x) => t >= x.start && t < clipEnd(x)); if (!on) { toast('There is no clip under this effect.'); return; }
     void asOne(async () => { if (c.filter || c.grade || Object.values(c.adjust).some(Boolean)) editClip(c.id, (q) => setEffect(q, '', q.effectAmount)); else act.remove(); editClip(on.id, (q) => { setEffect(q, c.effect, c.effectAmount); Object.assign(q, wear); }); put({ sel: [on.id], sheet: 'i:effect', inspect: 'effect', onClip: { ...get().onClip, effect: true } }); });
@@ -28,7 +29,8 @@ const move = (c: Clip, over: boolean) => {
 };
 const Where = ({ c }: { c: Clip }) => { const layer = c.kind === 'fx'; return (
   <div className="fx-seg" role="group" aria-label="Where the effect goes">
-    <button type="button" className={layer ? 'on' : ''} aria-pressed={layer} onClick={() => { if (!layer) move(c, true); }}>Over everything</button>
+    <button type="button" className={layer && !c.mainOnly ? 'on' : ''} aria-pressed={layer && !c.mainOnly} onClick={() => { if (layer) onMain(c, false); else move(c, true); }}>Over everything</button>
+    <button type="button" className={layer && c.mainOnly ? 'on' : ''} aria-pressed={!!(layer && c.mainOnly)} onClick={() => { if (layer) onMain(c, true); else move(c, true, true); }}>Main video</button>
     <button type="button" className={layer ? '' : 'on'} aria-pressed={!layer} onClick={() => { if (layer) move(c, false); }}>This clip</button>
   </div>); };
 

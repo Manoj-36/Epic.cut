@@ -115,6 +115,7 @@ export class Engine {
     const p = (e.pic ??= { img: null, w: 0, h: 0, rotation: 0, key: '' });
     const to = this.loose ? null : this.rushTo(c, t, st);
     p.more = to === null ? undefined : e.s.between(st, to, CARE[this.comp.care].pictures);
+    p.next = this.loose || p.more?.length ? undefined : this.tween(c, t, st, e, b);
     p.img = b.img; p.key = b.key; p.rotation = m.info.rotation; p.at = e.shown = b.ts;
     if (b.img instanceof ImageBitmap) { p.w = b.img.width; p.h = b.img.height; } else { p.w = b.img.displayWidth; p.h = b.img.displayHeight; }
     return p;
@@ -125,6 +126,12 @@ export class Engine {
     if (!c.motion || !this.project || c.still) return null;
     const fps = this.medias.get(c.assetId!)?.info.fps || 30, d = speedAt(c, clamp(t - c.start, 0, c.dur)) * shutter(c.motion, this.project.fps);
     return d * fps < (this.comp.care === 2 ? 1.2 : 2.2) ? null : c.reverse ? Math.max(0, st - d) : st + d;
+  }
+  /** Slowed footage that should run smoothly: the next filmed picture, and how far on the way to it this moment lies. */
+  private tween(c: Clip, t: number, st: number, e: Entry, b: Shot): Picture['next'] {
+    if (!slowed(c, t, e.m.info.fps, this.project?.fps ?? 30) || (this.comp.care === 0 && playing)) return undefined;
+    const n = e.s.after(st), gap = n ? n.ts - b.ts : 0; if (!n || gap < 1e-4 || gap > 0.25) return undefined;
+    const k = Math.round(clamp((st - b.ts) / gap, 0, 1) * 64) / 64; return k > 0 && k < 1 ? { img: n.img, key: n.key, k, way: c.slowmo === 'flow' } : undefined;
   }
   private photos = new WeakMap<Media, Picture>();
   private photo(m: Media, t: number) {
@@ -217,6 +224,7 @@ export class Engine {
     const e = this.source(c), st = this.srcAt(c, t), to = this.rushTo(c, t, st);
     await e?.s.exact(st, stop);
     if (to !== null && this.comp.care === 2) await e?.s.ahead(to, stop);
+    else if (e && slowed(c, t, e.m.info.fps, this.project?.fps ?? 30) && !c.reverse) await e.s.ahead((e.s.best(st)?.ts ?? st) + 0.9 / (e.m.info.fps || 30), stop);
   }
   last = ''; // what the canvas shows, empty when that is not known
   private lastOf: Project | null = null;
@@ -227,7 +235,7 @@ export class Engine {
     let k = still ? `${q}|${this.comp.fontEpoch}` : '';
     if (still) for (const c of still) {
       k += `|${c.id}`;
-      if (c.kind === 'video' || c.kind === 'image') { const x = this.pics(c, t); if (!x) { k = ''; break; } k += x.key; }
+      if (c.kind === 'video' || c.kind === 'image') { const x = this.pics(c, t); if (!x) { k = ''; break; } k += x.key; if (x.next) k += `>${x.next.key}@${x.next.k}`; }
     }
     const r = !!k && k === this.last && p === this.lastOf;
     this.last = k; this.lastOf = p;
@@ -264,6 +272,9 @@ export class Engine {
   }
 }
 
+/** Whether a clip asks for pictures in between, and runs slowly enough here to need them. */
+const slowed = (c: Clip, t: number, fps: number, out: number) => !!c.slowmo && !c.still && speedAt(c, clamp(t - c.start, 0, c.dur)) * (fps || 30) < out * 0.97;
+
 const eng = new Engine();
 let device: Device = guess();
 tune.limits = LIMITS[device.tier];
@@ -286,7 +297,7 @@ const outSize = (p: Project): [number, number] => {
   const top = Math.min(1, tune.limits.side / Math.min(p.width, p.height)), fits = Math.abs(view.w * p.height - view.h * p.width) <= 2 * Math.max(p.width, p.height); if (fits && view.w <= p.width * top + 1) return [Math.max(2, view.w), Math.max(2, view.h)];
   const s = Math.min(top, view.w / p.width, view.h / p.height); return [Math.max(2, Math.round(p.width * s)), Math.max(2, Math.round(p.height * s))];
 };
-const draw = (t: number, q = 1, keep = true, quick = !!playing) => { eng.comp.posed = !quick; eng.comp.care = !quick && q === 1 && !eng.loose ? 2 : device.tier === 'low' || q < 0.95 ? 0 : 1; eng.comp.rough = quick && q < 0.95; eng.comp.fine = eng.comp.rough ? 8 : eng.comp.care === 2 || device.tier === 'high' ? 1.03 : device.tier === 'mid' ? 1.25 : 2.5; const p = eng.project!, [w, h] = outSize(p); return eng.comp.render(p, t, eng.pics, q === 1 ? w : Math.max(2, Math.round((w * q) / 2) * 2), q === 1 ? h : Math.max(2, Math.round((h * q) / 2) * 2), w, h, keep); };
+const draw = (t: number, q = 1, keep = true, quick = !!playing) => { eng.comp.posed = !quick; eng.comp.lightly = !eng.exporting && (device.tier === 'low' || (quick && device.tier !== 'high')); eng.comp.care = !quick && q === 1 && !eng.loose ? 2 : device.tier === 'low' || q < 0.95 ? 0 : 1; eng.comp.rough = quick && q < 0.95; eng.comp.fine = eng.comp.rough ? 8 : eng.comp.care === 2 || device.tier === 'high' ? 1.03 : device.tier === 'mid' ? 1.25 : 2.5; const p = eng.project!, [w, h] = outSize(p); return eng.comp.render(p, t, eng.pics, q === 1 ? w : Math.max(2, Math.round((w * q) / 2) * 2), q === 1 ? h : Math.max(2, Math.round((h * q) / 2) * 2), w, h, keep); };
 
 // ---- paused and scrubbing ----
 let busy = false, again = false;
@@ -476,7 +487,7 @@ const thumbs = async () => {
 /** Runs a one-off drawing job when the preview is not drawing, so the two never pull the decoders apart. */
 const alone = async <T>(f: () => Promise<T>): Promise<T> => {
   while (busy) await sleep(4);
-  busy = true; eng.full = true; eng.comp.care = 2; eng.comp.posed = true;
+  busy = true; eng.full = true; eng.comp.care = 2; eng.comp.posed = true; eng.comp.lightly = false;
   try { return await f(); } finally { eng.full = false; busy = false; if (again) void still(); else if (!playing) void thumbs(); }
 };
 
