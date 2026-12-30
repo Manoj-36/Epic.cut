@@ -1,0 +1,2294 @@
+[
+ {
+  "id": "33-space/points",
+  "device": "high",
+  "checks": [
+   {
+    "name": "one shot that moves",
+    "ok": true,
+    "detail": 1
+   },
+   {
+    "name": "at least 95% of all points lie on their things",
+    "ok": true,
+    "detail": 96.2
+   },
+   {
+    "name": "always enough to take",
+    "ok": true,
+    "detail": [
+     170,
+     184,
+     185,
+     193,
+     193,
+     209,
+     210,
+     212,
+     210,
+     218,
+     216,
+     224,
+     214,
+     220,
+     210,
+     216,
+     207,
+     212,
+     208,
+     213,
+     206,
+     207,
+     202,
+     211,
+     209,
+     213,
+     208,
+     210,
+     207,
+     219,
+     215,
+     226,
+     217,
+     228,
+     220,
+     227,
+     216,
+     223,
+     217,
+     220,
+     215,
+     218,
+     217,
+     227,
+     219,
+     241,
+     237,
+     237,
+     231,
+     225
+    ]
+   },
+   {
+    "name": "points are shown in picture 0",
+    "ok": true,
+    "detail": 172
+   },
+   {
+    "name": "points are shown in picture 40",
+    "ok": true,
+    "detail": 217
+   },
+   {
+    "name": "points are shown in picture 90",
+    "ok": true,
+    "detail": 214
+   },
+   {
+    "name": "points are shown in picture 140",
+    "ok": true,
+    "detail": 237
+   },
+   {
+    "name": "they are painted there",
+    "ok": true,
+    "detail": [
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   {
+    "name": "they stay while it plays",
+    "ok": true,
+    "detail": [
+     true,
+     213
+    ]
+   },
+   {
+    "name": "nothing went out",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms to scan 5 s": 2576,
+   "scene": {
+    "kind": "moves",
+    "lens": "0.72",
+    "left": 0.26,
+    "points": 563,
+    "kb": 41
+   },
+   "points within 6 of 720": 96.2,
+   "points to be seen, least and most": [
+    170,
+    241
+   ],
+   "painted where the sums say": [
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.2,
+   "decode": 67
+  },
+  "console": [],
+  "seconds": 9.09
+ },
+ {
+  "id": "33-space/marks",
+  "device": "high",
+  "checks": [
+   {
+    "name": "points on the ground",
+    "ok": true,
+    "detail": 49
+   },
+   {
+    "name": "a tap marks one",
+    "ok": true,
+    "detail": 1
+   },
+   {
+    "name": "a second tap takes it back",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "several",
+    "ok": true,
+    "detail": 4
+   },
+   {
+    "name": "undo takes one mark back",
+    "ok": true,
+    "detail": 3
+   },
+   {
+    "name": "redo brings it again",
+    "ok": true,
+    "detail": 4
+   },
+   {
+    "name": "a surface",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "undo: no surface, the marks are back",
+    "ok": true,
+    "detail": 4
+   },
+   {
+    "name": "redo: the surface again",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "cleared",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a loop marks what is in it",
+    "ok": true,
+    "detail": 24
+   },
+   {
+    "name": "with the mouse a new loop begins anew, with Shift it adds",
+    "ok": true,
+    "detail": [
+     14,
+     33
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "points in the loop": 24,
+   "a loop over ground and wall says": "101 points marked /  / Clear / "
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.3,
+   "decode": 33
+  },
+  "console": [],
+  "seconds": 12.416
+ },
+ {
+  "id": "33-space/surface",
+  "device": "high",
+  "checks": [
+   {
+    "name": "ground: the text stays put, at least 95%",
+    "ok": true,
+    "detail": 99.7
+   },
+   {
+    "name": "ground: within 5 degrees",
+    "ok": true,
+    "detail": 1.925368011696537
+   },
+   {
+    "name": "ground: one sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "ground: the text lies over the surface",
+    "ok": true,
+    "detail": [
+     1,
+     2
+    ]
+   },
+   {
+    "name": "wall: the text stays put, at least 95%",
+    "ok": true,
+    "detail": 100
+   },
+   {
+    "name": "wall: within 5 degrees",
+    "ok": true,
+    "detail": 1.631199396544533
+   },
+   {
+    "name": "wall: one sheet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "wall: the text lies over the surface",
+    "ok": true,
+    "detail": [
+     2,
+     4
+    ]
+   },
+   {
+    "name": "the engine draws it there",
+    "ok": true,
+    "detail": [
+     0.5420541674585524,
+     0.7554826964831889,
+     0.6989378164169283
+    ]
+   },
+   {
+    "name": "a tap on the text chooses it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a finger moves the text on the surface",
+    "ok": true,
+    "detail": [
+     [
+      0.6015142179420621,
+      0.36346176885027415,
+      5.313364088141418
+     ],
+     [
+      0.5015062509246802,
+      0.33346119003061964,
+      5.27784929307475
+     ]
+    ]
+   },
+   {
+    "name": "the surface stays",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "chosen in the row",
+    "ok": true,
+    "detail": [
+     "cmy9ufeeiabiqz",
+     "cmy9ufeeiabiqz"
+    ]
+   },
+   {
+    "name": "a finger moves the surface, and the text goes along",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "one undo takes that back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Tilt Z turns both",
+    "ok": true,
+    "detail": [
+     25,
+     25
+    ]
+   },
+   {
+    "name": "Tilt Y turns both",
+    "ok": true,
+    "detail": [
+     20,
+     20
+    ]
+   },
+   {
+    "name": "Tilt X turns both",
+    "ok": true,
+    "detail": [
+     -15,
+     -15
+    ]
+   },
+   {
+    "name": "width and height",
+    "ok": true,
+    "detail": [
+     0.6,
+     0.4
+    ]
+   },
+   {
+    "name": "hidden, only the text is seen",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a second text on the same surface, not over the first",
+    "ok": true,
+    "detail": [
+     0,
+     0.035482636325451344
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ground: surface and text within 6 of 720, degrees off": [
+    91.6,
+    99.7,
+    1.9
+   ],
+   "wall: surface and text within 6 of 720, degrees off": [
+    100,
+    100,
+    1.6
+   ],
+   "drawn against worked out": [
+    0.5,
+    0.8,
+    0.7
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.4,
+   "decode": 58
+  },
+  "console": [],
+  "seconds": 17.965
+ },
+ {
+  "id": "33-space/walk",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it stands in the scene",
+    "ok": true,
+    "detail": [
+     0,
+     5
+    ]
+   },
+   {
+    "name": "it stands in the scene",
+    "ok": true,
+    "detail": [
+     0,
+     5
+    ]
+   },
+   {
+    "name": "it stands in the scene",
+    "ok": true,
+    "detail": [
+     0,
+     5
+    ]
+   },
+   {
+    "name": "it stands in the scene",
+    "ok": true,
+    "detail": [
+     0,
+     5
+    ]
+   },
+   {
+    "name": "at least 95% within 6",
+    "ok": true,
+    "detail": {
+     "all": 100,
+     "each": [
+      [
+       100,
+       0.7,
+       "wall",
+       3,
+       [
+        0.49,
+        0.3
+       ],
+       [
+        0.5,
+        0.3
+       ]
+      ],
+      [
+       100,
+       0.4,
+       "wall",
+       3,
+       [
+        0.5,
+        0.45
+       ],
+       [
+        0.5,
+        0.45
+       ]
+      ],
+      [
+       100,
+       0.9,
+       "ground",
+       0,
+       [
+        0.5,
+        0.6
+       ],
+       [
+        0.5,
+        0.6
+       ]
+      ],
+      [
+       100,
+       2.6,
+       "ground",
+       0,
+       [
+        0.51,
+        0.76
+       ],
+       [
+        0.5,
+        0.75
+       ]
+      ]
+     ]
+    }
+   },
+   {
+    "name": "the engine draws it there",
+    "ok": true,
+    "detail": [
+     0.9668971835151352,
+     1.851171357032574
+    ]
+   },
+   {
+    "name": "nothing went out",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "within 6 of 720": 100,
+   "drawn against worked out": [
+    1,
+    1.9
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.8,
+   "decode": 75
+  },
+  "console": [],
+  "seconds": 22.241
+ },
+ {
+  "id": "33-space/things",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it lies on the ground, without a surface",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "it stands on the ground",
+    "ok": true,
+    "detail": {
+     "scene": "xmy9ug6a33wtfo",
+     "shot": 0,
+     "t": 1.2,
+     "at": [
+      0.038476671090645,
+      0.4691170098532308,
+      1.4946776988274426
+     ],
+     "turn": [
+      0.046188920088223215,
+      0.019581497033171115,
+      0.006663011754407184,
+      0.9987185554045664
+     ],
+     "size": 0.7176333626545655,
+     "stand": "wall",
+     "foot": true,
+     "swing": 0,
+     "hold": [
+      0,
+      -0.00049,
+      -0.00028,
+      0.244,
+      -0.00039,
+      -0.00031,
+      0.489,
+      -0.00021,
+      -0.00026,
+      0.733,
+      -0.00012,
+      -0.00016,
+      0.978,
+      -0.00005,
+      -0.00011,
+      1.222,
+      -0.00001,
+      -0.00005,
+      1.467,
+      -0.00009,
+      0,
+      1.711,
+      -0.00032,
+      0.00011,
+      1.956,
+      -0.0006,
+      0.0002,
+      2.2,
+      -0.00089,
+      0.00021
+     ]
+    }
+   },
+   {
+    "name": "a finger moves it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "to where the finger went",
+    "ok": true,
+    "detail": [
+     0.6464207502910808,
+     0.741129032282321
+    ]
+   },
+   {
+    "name": "one undo takes the move back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the scan stays known after undo",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "back in the editor",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the export shows the same",
+    "ok": true,
+    "detail": [
+     2.4,
+     2.6,
+     2.7,
+     2.5
+    ]
+   },
+   {
+    "name": "they are still layers of the scene",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "export against preview, steps of 255": [
+    2.4,
+    2.6,
+    2.7,
+    2.5
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.4,
+   "decode": 44
+  },
+  "console": [],
+  "seconds": 27.204
+ },
+ {
+  "id": "33-space/axes",
+  "device": "high",
+  "checks": [
+   {
+    "name": "six sliders for a text by itself",
+    "ok": true,
+    "detail": "Move X,Move Y,Move Z,Tilt X,Tilt Y,Tilt Z"
+   },
+   {
+    "name": "X goes right",
+    "ok": true,
+    "detail": [
+     [
+      0.5035073323960944,
+      0.33670446126169307
+     ],
+     [
+      0.6634888489983796,
+      0.33838932413424744
+     ]
+    ]
+   },
+   {
+    "name": "and back",
+    "ok": true,
+    "detail": [
+     0.5035073323960944,
+     0.33670446126169307
+    ]
+   },
+   {
+    "name": "Y goes up",
+    "ok": true,
+    "detail": [
+     0.5065786785772954,
+     0.2437171528509403
+    ]
+   },
+   {
+    "name": "Z comes nearer and goes away",
+    "ok": true,
+    "detail": [
+     106.70648869042269,
+     173.7390643622638,
+     232.04808561597454
+    ]
+   },
+   {
+    "name": "the arrow puts it back",
+    "ok": true,
+    "detail": [
+     0.5035073323960944,
+     0.33670446126169307
+    ]
+   },
+   {
+    "name": "X tilts back, Y to the side, Z round",
+    "ok": true,
+    "detail": [
+     0.7062792249480757,
+     0.666585487643973,
+     0.072152763976367
+    ]
+   },
+   {
+    "name": "no tilt again",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "two undos take two moves back",
+    "ok": true,
+    "detail": [
+     0.5035073323960944,
+     0.33670446126169307
+    ]
+   },
+   {
+    "name": "six for a surface",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "six for a text on it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "X along the surface",
+    "ok": true,
+    "detail": [
+     [
+      0.5278988115539929,
+      0.8904724898403683
+     ],
+     [
+      0.6218576308754655,
+      0.8897160691012858
+     ]
+    ]
+   },
+   {
+    "name": "Z lifts it off",
+    "ok": true,
+    "detail": [
+     [
+      0.5278988115539929,
+      0.8904724898403683
+     ],
+     [
+      0.522369292007654,
+      0.7371473357696647
+     ]
+    ]
+   },
+   {
+    "name": "tilted about its own middle",
+    "ok": true,
+    "detail": [
+     [
+      0.522369292007654,
+      0.7371473357696647
+     ],
+     [
+      0.522369292007654,
+      0.7371473357696646
+     ],
+     [
+      0.5223692920076539,
+      0.7371473357696648
+     ],
+     2.448847886721073
+    ]
+   },
+   {
+    "name": "the surface and the other text stay",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a finger still puts it where it points",
+    "ok": true,
+    "detail": [
+     [
+      0.5223692920076539,
+      0.7371473357696648
+     ],
+     [
+      0.44234769147640135,
+      0.7171402587015175
+     ]
+    ]
+   },
+   {
+    "name": "the engine draws it there",
+    "ok": true,
+    "detail": [
+     [
+      0.44239130434782614,
+      0.71329523657289,
+      782
+     ],
+     [
+      0.44234769147640135,
+      0.7171402587015175
+     ]
+    ]
+   },
+   {
+    "name": "the export shows the same",
+    "ok": true,
+    "detail": [
+     2.8,
+     2.8,
+     2.6
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "export against preview, steps of 255": [
+    2.8,
+    2.8,
+    2.6
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 29,
+   "decode": 49
+  },
+  "console": [],
+  "seconds": 27.706
+ },
+ {
+  "id": "33-space/old",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it looks as before",
+    "ok": true,
+    "detail": 0.013385416666666667
+   },
+   {
+    "name": "nothing has to be scanned again",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "its points show",
+    "ok": true,
+    "detail": 277
+   },
+   {
+    "name": "and can be marked",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "looks as before, steps of 255": 0.01
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.3,
+   "decode": 37
+  },
+  "console": [],
+  "seconds": 11.038
+ },
+ {
+  "id": "33-space/again",
+  "device": "high",
+  "checks": [
+   {
+    "name": "made at 0.1 s it is there from the first picture to the last",
+    "ok": true,
+    "detail": [
+     0,
+     5
+    ]
+   },
+   {
+    "name": "made at 2.5 s it is there from the first picture to the last",
+    "ok": true,
+    "detail": [
+     0,
+     5
+    ]
+   },
+   {
+    "name": "made at 4.8 s it is there from the first picture to the last",
+    "ok": true,
+    "detail": [
+     0,
+     5
+    ]
+   },
+   {
+    "name": "it asks for one more scan",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the text stands in the new scan",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and lasts for the whole clip",
+    "ok": true,
+    "detail": [
+     0,
+     5
+    ]
+   },
+   {
+    "name": "it looks as before where it was put",
+    "ok": true,
+    "detail": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "not asked again",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "moved by, points of 720": [
+    0,
+    0,
+    0
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.4,
+   "decode": 33
+  },
+  "console": [],
+  "seconds": 20.57
+ },
+ {
+  "id": "33-space/play",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it plays",
+    "ok": true,
+    "detail": {
+     "startMs": 113,
+     "fps": 30,
+     "medianGap": 33,
+     "p95Gap": 48,
+     "worstGap": 54,
+     "over50ms": 2,
+     "undecoded": 0,
+     "scale": 1,
+     "soundGaps": 0,
+     "soundLate": 0,
+     "longTasks": 0,
+     "longestTask": 0,
+     "playing": true,
+     "at": 4.01,
+     "load": 0
+    }
+   }
+  ],
+  "measures": {
+   "a surface and three texts in the scene": {
+    "startMs": 113,
+    "fps": 30,
+    "medianGap": 33,
+    "p95Gap": 48,
+    "worstGap": 54,
+    "over50ms": 2,
+    "undecoded": 0,
+    "scale": 1,
+    "soundGaps": 0,
+    "soundLate": 0,
+    "longTasks": 0,
+    "longestTask": 0,
+    "playing": true,
+    "at": 4.01,
+    "load": 0
+   },
+   "the same with all points showing": {
+    "startMs": 165,
+    "fps": 30,
+    "medianGap": 34,
+    "p95Gap": 39,
+    "worstGap": 44,
+    "over50ms": 0,
+    "undecoded": 0,
+    "scale": 1,
+    "soundGaps": 0,
+    "soundLate": 0,
+    "longTasks": 0,
+    "longestTask": 0,
+    "playing": true,
+    "at": 4.04,
+    "load": 0
+   },
+   "the same things flat": {
+    "startMs": 360,
+    "fps": 30,
+    "medianGap": 34,
+    "p95Gap": 47,
+    "worstGap": 51,
+    "over50ms": 4,
+    "undecoded": 0,
+    "scale": 1,
+    "soundGaps": 0,
+    "soundLate": 0,
+    "longTasks": 0,
+    "longestTask": 0,
+    "playing": true,
+    "at": 4.02,
+    "load": 0
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28,
+   "decode": 34
+  },
+  "console": [],
+  "seconds": 23.058
+ },
+ {
+  "id": "33-space/cut",
+  "device": "high",
+  "checks": [
+   {
+    "name": "two shots",
+    "ok": true,
+    "detail": [
+     75,
+     75
+    ]
+   },
+   {
+    "name": "it lives in the second shot only",
+    "ok": true,
+    "detail": [
+     2.5,
+     1
+    ]
+   },
+   {
+    "name": "at least 95% within 6",
+    "ok": true,
+    "detail": 100
+   },
+   {
+    "name": "the first shot has other points",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {
+   "within 6 of 720": 100
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 27.8,
+   "decode": 33
+  },
+  "console": [],
+  "seconds": 9.307
+ },
+ {
+  "id": "33-space/stops",
+  "device": "high",
+  "checks": [
+   {
+    "name": "cancelled without a word",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "nothing was kept",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "says why in plain words",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.4,
+   "decode": 33
+  },
+  "console": [
+   "space Error: This clip is too short for 3D text.\n    at work (http://127.0.0.1:55045/src/ai/space/worker.ts?worker_file=&type=module&entry=1:30:19)\n    at async self.onmessage (http://127.0.0.1:55045/src/ai/space/worker.ts?worker_file=&type=module&entry=1:185:3)",
+   "space Error: This clip is too short for 3D text.\n    at w.onmessage (http://127.0.0.1:55045/src/ui/space/space.ts:102:34)"
+  ],
+  "seconds": 4.46
+ },
+ {
+  "id": "36-worn/body1",
+  "device": "high",
+  "checks": [
+   {
+    "name": "sits on the outline: 6",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "apart from the closest: 6",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "sits on the outline": "nightfigure 93.4, smoulder 96.0, colourechoes 99.8, copyring 100.0, copyfan 100.0, aura 100.0",
+   "apart from the closest": "copyfan 32.7, nightfigure 37.6, colourechoes 46.8, copyring 47.1, smoulder 49.5, aura 90.3"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.3,
+   "decode": 89
+  },
+  "console": [],
+  "seconds": 13.747
+ },
+ {
+  "id": "36-worn/body2",
+  "device": "high",
+  "checks": [
+   {
+    "name": "sits on the outline: 6",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "apart from the closest: 6",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "sits on the outline": "bodyscan 92.1, dotbody 94.5, strobecopies 100.0, vanishing 100.0, sidebyside 100.0, chalkline 100.0",
+   "apart from the closest": "vanishing 23.7, bodyscan 28.4, sidebyside 34.5, strobecopies 66.6, chalkline 71.1, dotbody 82.6"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.4,
+   "decode": 89
+  },
+  "console": [],
+  "seconds": 14.833
+ },
+ {
+  "id": "36-worn/body3",
+  "device": "high",
+  "checks": [
+   {
+    "name": "sits on the outline: 6",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "apart from the closest: 6",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "sits on the outline": "greyworld 97.6, paperfigure 99.0, leftbehind 100.0, crowd 100.0, mirrortwin 100.0, livewire 100.0",
+   "apart from the closest": "greyworld 12.6, mirrortwin 27.8, livewire 35.3, paperfigure 55.6, leftbehind 63.5, crowd 64.4"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.1,
+   "decode": 88
+  },
+  "console": [],
+  "seconds": 12.743
+ },
+ {
+  "id": "36-worn/face",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it is on",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "within 5% of the face at 95% of the moments",
+    "ok": true,
+    "detail": 0.0316793918163416
+   },
+   {
+    "name": "apart from the closest: 10",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the next one needs no new look",
+    "ok": true,
+    "detail": 11
+   },
+   {
+    "name": "one undo takes effect and places away",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms to find the face in 5 s": 3503,
+   "letters it adds to the project": 6511,
+   "eyes off, share of the face, typical / 95% / worst": [
+    "2.3%",
+    "3.2%",
+    "4.1%"
+   ],
+   "apart from the closest": "eyestars 8.5, facefocus 15.7, eyefire 15.9, eyeglow 29.2, eyetrails 39.5, bigeyes 45.7"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.4,
+   "decode": 57
+  },
+  "console": [],
+  "seconds": 17.642
+ },
+ {
+  "id": "36-worn/hands",
+  "device": "high",
+  "checks": [
+   {
+    "name": "it is on",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "on the hand",
+    "ok": true,
+    "detail": [
+     0.044370333272956995,
+     0.00782494482713915
+    ]
+   },
+   {
+    "name": "apart from the closest: 2",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms to find the hands": 17336,
+   "distance to the middle of the drawn hand, typical / 95%": [
+    "3.7%",
+    "4.4%"
+   ],
+   "trembling about that": "0.8%",
+   "apart from the closest": "handsparks 10.8, handlight 60.5"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.5,
+   "decode": 56
+  },
+  "console": [],
+  "seconds": 21.635
+ },
+ {
+  "id": "36-worn/flow",
+  "device": "high",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "b_grass.mp4 is not among the clips here",
+  "tier": null,
+  "console": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "seconds": 1.542
+ },
+ {
+  "id": "36-worn/jump",
+  "device": "high",
+  "checks": [
+   {
+    "name": "jumped to against played up to: 4",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "jumped to against played up to": "strobecopies 0.0, leftbehind 0.0, colourechoes 0.0, livewire 0.0"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.5,
+   "decode": 101
+  },
+  "console": [],
+  "seconds": 17.973
+ },
+ {
+  "id": "36-worn/copies",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the copies show the person",
+    "ok": true,
+    "detail": [
+     6895,
+     6906
+    ]
+   },
+   {
+    "name": "as fine as when drawn at once",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "share of the copies that shows the person": "99.8% of 6906 points",
+   "after a small drawing, off by": "{\"strobecopies\":0,\"leftbehind\":0.08355486834490741}"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.3,
+   "decode": 92
+  },
+  "console": [],
+  "seconds": 8.823
+ },
+ {
+  "id": "36-worn/drawn1",
+  "device": "high",
+  "checks": [
+   {
+    "name": "sits right, per cent: 8",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "apart from the closest: 8",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "jumped to against played up to: 8",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "sits right, per cent": "crayonline 93.7, pulselines 100.0, spraywall 100.0, negaworld 100.0, dashtrail 100.0, pixelshades 100.0",
+   "apart from the closest": "crayonline 34.0, fireworks 40.3, negaworld 41.6, spraywall 45.3, dashtrail 53.6, pulselines 56.1",
+   "jumped to against played up to": "crayonline 0.0, pulselines 0.0, spraywall 0.0, negaworld 0.0, dashtrail 0.0, pixelshades 0.0"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.4,
+   "decode": 92
+  },
+  "console": [],
+  "seconds": 20.511
+ },
+ {
+  "id": "36-worn/drawn2",
+  "device": "high",
+  "checks": [
+   {
+    "name": "sits right, per cent: 7",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "apart from the closest: 7",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "jumped to against played up to: 7",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "sits right, per cent": "runlight 99.9, paperstars 100.0, dotline 100.0, doodles 100.0, stormeyes 100.0, partymask 100.0",
+   "apart from the closest": "goldrain 19.0, dotline 35.6, stormeyes 44.6, doodles 58.9, runlight 61.5, partymask 73.3",
+   "jumped to against played up to": "dotline 0.0, runlight 0.0, doodles 0.0, paperstars 0.0, stormeyes 0.0, partymask 0.0"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.9,
+   "decode": 102
+  },
+  "console": [],
+  "seconds": 18.717
+ },
+ {
+  "id": "36-worn/drawn3",
+  "device": "high",
+  "checks": [
+   {
+    "name": "sits right, per cent: 7",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "apart from the closest: 7",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "jumped to against played up to: 7",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "sits right, per cent": "stickeredge 100.0, heartback 100.0, scribbled 100.0, lightwings 100.0, handorbs 100.0, catdoodle 100.0",
+   "apart from the closest": "catdoodle 12.0, handorbs 38.0, countdown 42.6, stickeredge 45.5, lightwings 50.6, scribbled 62.0",
+   "jumped to against played up to": "stickeredge 0.0, heartback 0.0, scribbled 0.0, lightwings 0.0, handorbs 0.0, catdoodle 0.0"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.8,
+   "decode": 86
+  },
+  "console": [],
+  "seconds": 18.475
+ },
+ {
+  "id": "36-worn/drawnFile1",
+  "device": "high",
+  "checks": [
+   {
+    "name": "11 are the same in the file",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "file against preview, worst": "scribbled 4.1, dashtrail 1.8, fireworks 1.6, paperstars 1.0"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.4,
+   "decode": 47
+  },
+  "console": [],
+  "seconds": 21.927
+ },
+ {
+  "id": "36-worn/drawnFile2",
+  "device": "high",
+  "checks": [
+   {
+    "name": "11 are the same in the file",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "file against preview, worst": "pulselines 1.2, goldrain 1.1, heartback 1.1, doodles 1.0"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28,
+   "decode": 65
+  },
+  "console": [],
+  "seconds": 18.356
+ },
+ {
+  "id": "36-worn/export1",
+  "device": "high",
+  "checks": [
+   {
+    "name": "6 are the same in the file",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "file against preview, worst": "colourechoes 1.3, copyring 0.8, smoulder 0.8, copyfan 0.8"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28,
+   "decode": 101
+  },
+  "console": [],
+  "seconds": 18.805
+ },
+ {
+  "id": "36-worn/export2",
+  "device": "high",
+  "checks": [
+   {
+    "name": "6 are the same in the file",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "file against preview, worst": "dotbody 1.3, bodyscan 0.8, sidebyside 0.7, vanishing 0.6"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.1,
+   "decode": 109
+  },
+  "console": [],
+  "seconds": 17.913
+ },
+ {
+  "id": "36-worn/export3",
+  "device": "high",
+  "checks": [
+   {
+    "name": "6 are the same in the file",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "file against preview, worst": "paperfigure 3.6, greyworld 2.0, crowd 0.8, livewire 0.7"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.7,
+   "decode": 105
+  },
+  "console": [],
+  "seconds": 19.699
+ },
+ {
+  "id": "36-worn/exportFace",
+  "device": "high",
+  "checks": [
+   {
+    "name": "10 are the same in the file",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "file against preview, worst": "bigeyes 1.8, eyefire 1.7, eyestars 1.6, eyetrails 1.6"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.2,
+   "decode": 64
+  },
+  "console": [],
+  "seconds": 12.54
+ },
+ {
+  "id": "39-known/knownSeen1",
+  "device": "high",
+  "checks": [
+   {
+    "name": "strength 0 is the picture itself",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "17 effects are plain to see",
+    "ok": true,
+    "detail": "dvcam 15.7, paper 18.7, waterring 19.0, soulout 21.0"
+   },
+   {
+    "name": "hardly anything is left at almost no strength",
+    "ok": true,
+    "detail": "swing 2.2, dizzy 1.8, xray 1.0, blink 0.7"
+   },
+   {
+    "name": "nothing of the canvas shows",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "none is all black",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "new, first half: least change at the usual strength": "dvcam 15.7, paper 18.7, waterring 19.0, soulout 21.0",
+   "new, first half: most change at a strength of 0.4 percent": "swing 2.2, dizzy 1.8, xray 1.0, blink 0.7"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.3,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.606
+ },
+ {
+  "id": "39-known/knownSeen2",
+  "device": "high",
+  "checks": [
+   {
+    "name": "strength 0 is the picture itself",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "17 effects are plain to see",
+    "ok": true,
+    "detail": "camfocus 16.0, ripple 19.1, leaves 22.3, butterflies 22.8"
+   },
+   {
+    "name": "hardly anything is left at almost no strength",
+    "ok": true,
+    "detail": "diamondzoom 1.2, pullback 0.7, blurshake 0.6, electric 0.5"
+   },
+   {
+    "name": "nothing of the canvas shows",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "none is all black",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "new, second half: least change at the usual strength": "camfocus 16.0, ripple 19.1, leaves 22.3, butterflies 22.8",
+   "new, second half: most change at a strength of 0.4 percent": "diamondzoom 1.2, pullback 0.7, blurshake 0.6, electric 0.5"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.4,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.553
+ },
+ {
+  "id": "39-known/knownAgain",
+  "device": "high",
+  "checks": [
+   {
+    "name": "strength 0 is the picture itself",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "17 effects are plain to see",
+    "ok": true,
+    "detail": "confetti 5.1, petals 7.7, fringe 10.3, bubbles 10.4"
+   },
+   {
+    "name": "hardly anything is left at almost no strength",
+    "ok": true,
+    "detail": "vertigo 1.0, leds 0.8, code 0.6, thermal 0.6"
+   },
+   {
+    "name": "nothing of the canvas shows",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "none is all black",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "drawn again: least change at the usual strength": "confetti 5.1, petals 7.7, fringe 10.3, bubbles 10.4",
+   "drawn again: most change at a strength of 0.4 percent": "vertigo 1.0, leds 0.8, code 0.6, thermal 0.6"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 6.604
+ },
+ {
+  "id": "39-known/knownInOut",
+  "device": "high",
+  "checks": [
+   {
+    "name": "15 ways end on the untouched picture, on clips and layers of 3 and 0.8 seconds",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "each begins or ends far from the picture",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the last step is a small one",
+    "ok": true,
+    "detail": "zoomout 0.6, zoomaway 0.6, flashin 0.5, flashout 0.5"
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "largest rest once a way in is done or before a way out begins": "0.000",
+   "last step before the picture itself": "zoomout 0.6, zoomaway 0.6, flashin 0.5, flashout 0.5"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 24.856
+ },
+ {
+  "id": "39-known/knownBehind",
+  "device": "high",
+  "checks": [
+   {
+    "name": "what is behind changes",
+    "ok": true,
+    "detail": "bodyblur 30.3, bodyspot 49.4, bodyglitch 53.3, bodydream 77.6, bodytrippy 83.1, bodycomic 95.5"
+   },
+   {
+    "name": "the person stays",
+    "ok": true,
+    "detail": "bodydream 30.9, bodyspot 6.7, bodyblur 0.0, bodycomic 0.0"
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "change behind the person": "bodyblur 30.3, bodyspot 49.4, bodyglitch 53.3, bodydream 77.6, bodytrippy 83.1, bodycomic 95.5",
+   "change of the person": "bodydream 30.9, bodyspot 6.7, bodyblur 0.0, bodycomic 0.0"
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.2,
+   "decode": 59
+  },
+  "console": [],
+  "seconds": 4.336
+ },
+ {
+  "id": "39-known/knownWays",
+  "device": "high",
+  "checks": [
+   {
+    "name": "every way of an effect looks different",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no WebGL errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 3.372
+ },
+ {
+  "id": "39-layers/repeat",
+  "device": "high",
+  "checks": [
+   {
+    "name": "a further text brings nothing but itself: 24 ways",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "and it is seen",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the exported file has no second person",
+    "ok": true,
+    "detail": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "name": "the person stays in front of the text",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "exported: places changed away from the second text": [
+    0,
+    0,
+    0
+   ]
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.7,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 50.883
+ },
+ {
+  "id": "39-layers/order",
+  "device": "high",
+  "checks": [
+   {
+    "name": "the text is in front at first",
+    "ok": true,
+    "detail": [
+     382,
+     "heart text person video"
+    ]
+   },
+   {
+    "name": "four rows, the video last",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Down puts it behind the person",
+    "ok": true,
+    "detail": "heart person text video"
+   },
+   {
+    "name": "the person covers it in the picture",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "and in the exported file",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "to the front of all",
+    "ok": true,
+    "detail": "text heart person video"
+   },
+   {
+    "name": "to the back, over the video",
+    "ok": true,
+    "detail": "heart person text video"
+   },
+   {
+    "name": "its grip drags it one up",
+    "ok": true,
+    "detail": "heart text person video"
+   },
+   {
+    "name": "undo brings the order back",
+    "ok": true,
+    "detail": "heart text person video"
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "export against preview, steps of 255": 3.1
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.6,
+   "decode": 0
+  },
+  "console": [],
+  "seconds": 24.54
+ },
+ {
+  "id": "39-layers/drag",
+  "device": "high",
+  "checks": [
+   {
+    "name": "at first the text is over the person",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "dragged above the text it stays there",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and back below it",
+    "ok": true,
+    "detail": {
+     "from": {
+      "x": 284,
+      "y": 648.25,
+      "h": 32
+     },
+     "text": {
+      "x": 284,
+      "y": 685.25,
+      "h": 30
+     },
+     "aim": 694.85,
+     "way": [
+      23,
+      [
+       "move",
+       284,
+       648,
+       4317
+      ],
+      [
+       "down",
+       284,
+       648,
+       4318
+      ],
+      [
+       "move",
+       284,
+       651,
+       4335
+      ],
+      [
+       "move",
+       284,
+       693,
+       4634
+      ],
+      [
+       "move",
+       284,
+       695,
+       4650
+      ],
+      [
+       "up",
+       284,
+       695,
+       4659
+      ]
+     ],
+     "now": [
+      {
+       "x": 284,
+       "y": 684.25,
+       "h": 32
+      },
+      {
+       "x": 284,
+       "y": 647.25,
+       "h": 30
+      }
+     ]
+    }
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 28.6,
+   "decode": 46
+  },
+  "console": [],
+  "seconds": 5.43
+ }
+]
