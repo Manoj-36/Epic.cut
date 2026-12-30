@@ -18,7 +18,7 @@ import { Thumbs } from './thumbs.ts';
 import { picksAt } from '../../core/keys.ts';
 import { type KeyDrag, chooseKeys, chosenOf, clearKeys, dragKeys, dropKeys, grabKeys, keySel, onKeySel } from '../keysel.ts';
 
-export interface Parts { host: HTMLElement; canvas: HTMLCanvasElement; head: HTMLElement; tip: HTMLElement; side: HTMLCanvasElement | null; heads: HTMLElement | null; plus?: HTMLButtonElement | null }
+export interface Parts { host: HTMLElement; canvas: HTMLCanvasElement; head: HTMLElement; tip: HTMLElement; side: HTMLCanvasElement | null; heads: HTMLElement | null; plus?: HTMLButtonElement | null; add?: HTMLElement | null }
 export interface MenuAt { x: number; y: number; id: string | null; marker: number | null; t: number }
 interface Hooks { menu: (m: MenuAt) => void; addMedia: () => void }
 
@@ -33,7 +33,7 @@ interface Trim { m: 'trim'; id: string; ids: string[]; bases: Clip[]; from: numb
 interface Move { m: 'move'; id: string; ids: string[]; skip: Set<string>; clip: Clip; main: boolean; grab: number; gy: number; w0: number; pts: number[]; to: Target; at: number; y: number; snap: number | null }
 interface Sort { m: 'sort'; id: string; from: number; to: number; scroll: number; x: number }
 interface Pan { m: 'pan'; x0: number; y0: number; t0: number; sx0: number; sy0: number; axis: 'x' | 'y' }
-interface Press { m: 'press'; hit: Hit; timer: number; stopped: boolean; add: boolean; was: boolean }
+interface Press { m: 'press'; soft?: HTMLButtonElement | null; hit: Hit; timer: number; stopped: boolean; add: boolean; was: boolean }
 interface Pinch { m: 'pinch'; d0: number; z0: number }
 interface Keys { m: 'keys'; k: KeyDrag; x0: number; sx0: number; clip: Clip }
 interface Marquee { m: 'marquee'; t0: number; y0: number; keep: string[] }
@@ -208,7 +208,7 @@ export class TimelineView {
 
   private place(t: number) {
     const d = this.dpr, off = Math.round((this.sx - this.ox) * d) / d;
-    this.el.canvas.style.transform = `translate3d(${-SPARE - off}px,0,0)`;
+    this.el.canvas.style.transform = `translate3d(${-SPARE - off}px,0,0)`; this.adds();
     if (!this.phone) { const x = this.X(t); this.el.head.style.transform = `translate3d(${Math.round(x * d) / d}px,0,0)`; this.el.head.style.visibility = x < -8 || x > this.W + 8 ? 'hidden' : ''; }
   }
 
@@ -292,7 +292,13 @@ export class TimelineView {
     if (!live) this.thumbs.end(g ? 60 : 90); else this.thumbs.end(160);
     this.signs();
   }
-  private headFor = ''; private plusFor = '-';
+  private headFor = ''; private plusFor = '-'; private addFor = '-';
+  /** The quiet "Add audio" and "Add text" under the clips: only while a kind is missing, nothing is chosen and there is room. */
+  private adds() {
+    const e = this.el.add; if (!e) return; const p = get().project, has = (k: string) => p.tracks.some((t) => t.kind === k && t.clips.length), low = Math.max(...this.rows.filter((r) => r.track.clips.length).map((r) => this.rowY(r) + r.h), 0) + 5;
+    const a = !has('audio'), x = !has('text'), show = has('main') && (a || x) && !get().sel.length && this.packed < 0.5 && low + 36 <= this.H, key = show ? `${Math.round(Math.max(48, this.X(0)))},${Math.round(low)},${+a}${+x}` : ''; if (key === this.addFor) return;
+    this.addFor = key; e.hidden = !show; if (!show) return; const [l, y] = key.split(','); e.style.transform = `translate(${l}px, ${y}px)`; (e.children[0] as HTMLElement).hidden = !a; (e.children[1] as HTMLElement).hidden = !x;
+  }
   /** The small signs at the left, which stand still while the time runs past under them. */
   private signs() {
     const { heads, side, plus } = this.el, dy = this.top - this.sy;
@@ -428,9 +434,10 @@ export class TimelineView {
   private seek(t: number) { this.ours = true; player.seek(t); this.ours = false; }
 
   private down = (e: PointerEvent) => {
-    if (e.button === 2 || (e.target as HTMLElement).closest('button')) return;
+    if (e.button === 2 || (e.target as HTMLElement).closest('button:not([data-soft])')) return;
     const { x, y } = this.at(e), touch = e.pointerType === 'touch', coarse = touch || this.phone;
-    try { this.el.host.setPointerCapture(e.pointerId); } catch { /* the pointer already left */ }
+    const soft = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-soft]');
+    if (!soft) try { this.el.host.setPointerCapture(e.pointerId); } catch { /* the pointer already left */ }
     this.pts.set(e.pointerId, { x, y, x0: x, y0: y, t0: performance.now(), touch });
     if (!touch) this.el.host.focus({ preventScroll: true });
     if (this.pts.size === 2) {
@@ -450,7 +457,7 @@ export class TimelineView {
     if (!coarse && hit.k === 'ruler') { if (player.playing) player.pause(); this.g = { m: 'scrub' }; this.wake(); return; }
     const add = e.shiftKey || e.metaKey || e.ctrlKey;
     if (!coarse && hit.k === 'clip' && !was && !add) select(hit.id);
-    const press: Press = { m: 'press', hit, timer: 0, stopped, add, was };
+    const press: Press = { m: 'press', soft, hit, timer: 0, stopped, add, was };
     if (coarse && (hit.k === 'clip' || hit.k === 'key')) press.timer = window.setTimeout(() => requestAnimationFrame(() => setTimeout(() => { if (this.g === press) this.lift(); })), this.pressMs); // the extra turn lets a late move cancel it
     this.g = press;
   };
@@ -525,6 +532,7 @@ export class TimelineView {
   }
 
   private tap(g: Press, x: number, y: number, coarse: boolean, mouse: boolean) {
+    if (g.soft) return; // the quiet buttons under the clips: a tap is their own click, a drag moves the time as anywhere else
     const h = g.hit, now = performance.now();
     const twice = h.k === 'clip' && this.lastTap.id === h.id && now - this.lastTap.t < 330;
     this.lastTap = { t: now, id: h.k === 'clip' ? h.id : '' };

@@ -7,7 +7,7 @@ import { forBody } from '../../../core/shelves.ts';
 import { Icon } from '../../icons.tsx';
 import { Btn } from '../../kit.tsx';
 import { act, get, set } from '../../store.ts';
-import { filterAll } from '../Filters.tsx';
+import { FilterWhere, filterAll } from '../Filters.tsx';
 import { Hint, once } from '../inspect/shared.tsx';
 import { Compare } from './Compare.tsx';
 import { Pic, useStars } from './Grid.tsx';
@@ -22,9 +22,10 @@ export const Chosen = ({ kind, c, children }: { kind: 'effect' | 'filter'; c: Cl
   const fav = stars.includes(id);
   return (
     <div className="fx-chosen">
-      <header><Pic key={id} kind={kind} id={id} /><span><b>{item.name}</b><small>{item.group}</small></span><button type="button" className={`fx-fav${fav ? ' on' : ''}`} aria-pressed={fav} title={fav ? 'Remove from favourites' : 'Add to favourites'} aria-label="Favourite" onClick={() => toggle(id)}><Icon n="bookmark" s={20} /></button><Btn icon="trash" title={`Remove this ${kind}`} onClick={off} /></header>
+      <header><Pic key={id} kind={kind} id={id} /><span><b>{item.name}</b><small>{item.group}</small></span><button type="button" className={`fx-fav${fav ? ' on' : ''}`} aria-pressed={fav} title={fav ? 'Remove from favorites' : 'Add to favorites'} aria-label="Favorite" onClick={() => toggle(id)}><Icon n="bookmark" s={20} /></button><Btn icon="trash" title={`Remove this ${kind}`} onClick={off} /></header>
       <div className="fx-two"><Btn icon="replace" onClick={browse}>Change</Btn><Compare id={c.id} part={kind} /></div>
       {children}
+      {kind === 'filter' && <FilterWhere c={c} />}
       {kind === 'filter' && !layer && <Btn icon="copy" onClick={() => filterAll(c)}>Apply to all</Btn>}
     </div>
   );

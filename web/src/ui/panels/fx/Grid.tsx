@@ -1,4 +1,4 @@
-// The picker used for effects, filters and transitions: tabs by theme, search, favourites and a wall of pictures.
+// The picker used for effects, filters and transitions: tabs by theme, search, favorites and a wall of pictures.
 // On a phone its top line stands in the line of the sheet's tick (fx.css), and everything else scrolls under it.
 import { plain, wanted } from '../../edit/find.ts';
 import { type CSSProperties, type ReactNode, createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
@@ -21,7 +21,7 @@ const read = (k: string): string[] => { try { const v = JSON.parse(localStorage.
 const write = (k: string, v: string[]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage is off: kept until the page closes */ } };
 const memory = new Map<string, string[]>();
 const watchers = new Set<() => void>(), watch = (f: () => void) => { watchers.add(f); return () => { watchers.delete(f); }; };
-/** The favourites of one kind, the same everywhere: the bookmark beside the settings and the list in the library. */
+/** The favorites of one kind, the same everywhere: the bookmark beside the settings and the list in the library. */
 export const useStars = (kind: Kind | 'move-in' | 'move-loop') => {
   const k = `epic-stars-${kind}`, v = useSyncExternalStore(watch, () => { let q = memory.get(k); if (!q) memory.set(k, (q = read(k))); return q; });
   return { stars: v, toggle: (id: string) => { const next = v.includes(id) ? v.filter((x) => x !== id) : [id, ...v]; memory.set(k, next); write(k, next); for (const f of watchers) f(); } };
@@ -116,7 +116,7 @@ export const Grid = ({ kind, set = kind as ShelfSet, items, value, onPick, none,
           {!fold && <div className="fx-line1">{field}{tool}</div>}
           {fold && looking ? field : !find && <div className="fx-chips">
             {fold && <Btn icon="search" title="Search" onClick={() => setLooking(true)} />}{fold && tool}
-            <button type="button" className={`fx-mark${tab === FAV ? ' on' : ''}`} aria-pressed={tab === FAV} title="Favourites" aria-label="Favourites" onClick={() => go(FAV)}><Icon n="bookmark" s={20} /></button>
+            <button type="button" className={`fx-mark${tab === FAV ? ' on' : ''}`} aria-pressed={tab === FAV} title="Favorites" aria-label="Favorites" onClick={() => go(FAV)}><Icon n="bookmark" s={20} /></button>
             <div className="fx-tabs" ref={row}>{names.map((n) => <button type="button" key={n} className={n === tab ? 'on' : ''} aria-pressed={n === tab} onClick={() => go(n)}>{n}</button>)}</div>
           </div>}
         </div>
@@ -128,7 +128,7 @@ export const Grid = ({ kind, set = kind as ShelfSet, items, value, onPick, none,
         </div>
         {!list.length && <p className="fx-note">{find ? 'Nothing by that name.' : 'Choose one you like, then tap the bookmark to keep it here.'}</p>}
         </div>
-        {!bare && value && <div className={`fx-bar${open ? ' open' : ''}`}><div className="fx-bar-top"><b>{items.find((i) => i.id === value)?.name ?? ''}</b><button type="button" className={`fx-fav${kept ? ' on' : ''}`} aria-pressed={kept} title={kept ? 'Remove from favourites' : 'Add to favourites'} aria-label="Favourite" onClick={() => toggle(value)}><Icon n="bookmark" s={20} /></button></div>{children}</div>}
+        {!bare && value && <div className={`fx-bar${open ? ' open' : ''}`}><div className="fx-bar-top"><b>{items.find((i) => i.id === value)?.name ?? ''}</b><button type="button" className={`fx-fav${kept ? ' on' : ''}`} aria-pressed={kept} title={kept ? 'Remove from favorites' : 'Add to favorites'} aria-label="Favorite" onClick={() => toggle(value)}><Icon n="bookmark" s={20} /></button></div>{children}</div>}
       </div>
     </Open.Provider>
   );

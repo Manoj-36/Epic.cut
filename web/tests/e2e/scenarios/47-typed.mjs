@@ -35,7 +35,7 @@ const speech = async (t) => {
 
 export default {
   async background(t) { // with a stand-in for the model; without one that finds anything, the quick finder does it
-    await standIn(t, {}); await base(t); await open(t); await order(t, 'remove the background', 60000); const c = await t.ev(() => epic.get().project.tracks.flatMap((k) => k.clips).filter((k) => k.cutout).map((k) => ({ matte: !!k.matte, marks: k.cutMarks?.length }))); t.check('the good tool did it, points included', c.length > 0 && c.every((k) => k.matte && k.marks === 1), c); t.check('and says where to correct it', await t.ev(() => /Cut out you can correct/.test(document.body.textContent)));
+    await standIn(t, {}); await base(t); await open(t); await order(t, 'remove the background', 60000); const c = await t.ev(() => epic.get().project.tracks.flatMap((k) => k.clips).filter((k) => k.cutout).map((k) => ({ matte: !!k.matte, marks: k.cutMarks?.length }))); t.check('the good tool did it, points included', c.length > 0 && c.every((k) => k.matte && k.marks === 1), c); t.check('and says where to correct it', await t.ev(() => /Remove BG you can correct/.test(document.body.textContent)));
     await undo(t); t.check('one undo takes it back', await t.ev(() => !epic.get().project.tracks.flatMap((k) => k.clips).some((k) => k.cutout || k.matte)));
   },
   async backgroundQuick(t) {

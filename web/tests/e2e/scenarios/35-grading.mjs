@@ -44,8 +44,8 @@ export default {
   /** Speed, size and colours of an effect, each compared with the untouched one. */
   async settings(t) {
     const [a] = await imp(t, 'pic.jpg'), p = project([a], 640, 360), c = put(p, a, { dur: 3, fit: 'cover' }), bad = [];
-    const draw = async (o) => { for (const k of ['effectSpeed', 'effectSize', 'tones']) delete c[k]; Object.assign(c, o); await load(t, p); return t.ev(async (first) => { const d = await T.pixels(1.3, 320, 180); if (first) { globalThis.__one = d; return 0; } return T.diff(d, __one); }, !o); };
-    const few = new Set('fireworks goldrain countdown garland detailboxes'.split(' ')); // these draw small things and leave the rest of the picture alone: their colours are a small part of it
+    const draw = async (o) => { for (const k of ['effectSpeed', 'effectSize', 'tones']) delete c[k]; Object.assign(c, o); await load(t, p); return t.ev(async (first) => { const d = [await T.pixels(1.3, 320, 180), await T.pixels(0.2, 320, 180)]; if (first) { globalThis.__one = d; return 0; } return Math.max(...d.map((q, i) => T.diff(q, __one[i]))); }, !o); }; /* two moments: the frame of Camera Focus is gone at the second */
+    const few = new Set('fireworks goldrain countdown garland detailboxes edgeglow'.split(' ')); // these draw small things and leave the rest of the picture alone: their colours are a small part of it
     for (const e of catalog.EFFECTS) { const s = catalog.effectSets(e.id); if ((!s.size && !s.tones) || needOf(e.id) || e.id === 'detailloops') continue; /* these need a person who was found: 36-worn, 41-staged */ Object.assign(c, { effect: e.id, effectAmount: 0.7 }); await draw(null); if (s.size && e.id !== 'smoothskin' /* no face in this picture */ && await draw({ effectSize: 2 }) < 0.25) bad.push(`${e.id}: size`); if (s.tones && await draw({ tones: ['#ff0000', '#00ff00'] }) < (few.has(e.id) ? 1.5 : 5)) bad.push(`${e.id}: colours`); }
     c.effect = 'wave'; await draw(null); if (await draw({ effectSpeed: 2 }) < 1) bad.push('speed');
     t.check('every size and colour setting shows', !bad.length, bad); const q = await t.probe(); t.check('no WebGL errors', !q.glErrors.length, q.glErrors);
@@ -67,7 +67,7 @@ export default {
     const r = await t.ev(async () => { const d = await T.pixels(1, 512, 512), at = (x0, y0, x1, y1) => { let s = 0, n = 0; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++, n++) s += Math.abs(d[(y * 512 + x) * 4 + 1] - __one[(y * 512 + x) * 4 + 1]); return +(s / n).toFixed(2); }; return { face: at(190, 90, 250, 180), helmet: at(320, 380, 480, 500), flag: at(10, 20, 70, 160) }; });
     t.check('the face changes, the helmet and the flag do not', r.face > 0.8 && r.helmet < 0.4 && r.flag < 0.6, r);
   },
-  /** The panels as a person uses them: pick, compare while holding, more settings, last used, favourites. */
+  /** The panels as a person uses them: pick, compare while holding, more settings, last used, favorites. */
   async panels(t) {
     const [a] = await imp(t, 'pic.jpg'), p = project([a], 360, 640), c = put(p, a, { dur: 3, fit: 'cover' }); await load(t, p); const phone = t.d.w < 700;
     const inspect = (id) => t.ev(({ id, tab, phone }) => epic.set(phone ? { sel: [id], sheet: `i:${tab}`, inspect: tab } : { sel: [id], inspect: tab, onClip: { effect: true, text: false }, ...({ filter: { panel: 'filters' }, effect: { panel: 'effects' } })[tab] }), { id: c.id, tab: id, phone }); // on a computer one chooses on the left
@@ -76,7 +76,7 @@ export default {
     const before = await seen(); await inspect('filter'); await t.page.waitForSelector('.fx-tile'); await press('Mono'); await t.ev(() => T.flush()); t.check('a filter is picked', await press('Noir') && (await clip()).filter === 'noir'); const dark = await seen();
     const cmp = await t.page.$('.fx-compare'), box = await cmp.boundingBox(); await t.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await t.page.mouse.down(); const held = await seen(); await t.page.mouse.up(); const after = await seen();
     t.check('holding Compare shows the picture without it, letting go brings it back', Math.abs(held - before) < 1.5 && Math.abs(after - dark) < 1.5 && Math.abs(dark - before) > 5, { before, dark, held, after }); t.check('comparing changes nothing', (await clip()).filter === 'noir');
-    t.check('the last used are kept', await press('Recent') && await t.ev(() => document.querySelectorAll('.fx-tile').length === 1)); t.check('favourites', await press('Favourite') && await press('Favourites') && await t.ev(() => document.querySelectorAll('.fx-tile').length === 1));
+    t.check('the last used are kept', await press('Recent') && await t.ev(() => document.querySelectorAll('.fx-tile').length === 1)); t.check('favorites', await press('Favorite') && await press('Favorites') && await t.ev(() => document.querySelectorAll('.fx-tile').length === 1));
     await t.page.screenshot({ path: `${OUT}/looks-filter-${t.d.name ?? (phone ? 'phone' : 'desk')}.png` });
     await inspect('effect'); await t.page.waitForSelector('.fx-tabs'); await press('Retro'); await t.page.waitForFunction(() => [...document.querySelectorAll('.fx-tile')].some((x) => x.title === 'Halftone')); await press('Halftone'); await press('More settings'); await t.ev(() => T.flush());
     const labels = await t.ev(() => [...document.querySelectorAll('.fx-sets label')].map((x) => x.textContent.trim())); t.check('an effect shows its own settings', labels.some((x) => /Dot size/.test(x)) && labels.some((x) => /Dark color/.test(x)), labels);
