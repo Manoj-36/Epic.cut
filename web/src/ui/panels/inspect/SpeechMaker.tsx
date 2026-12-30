@@ -7,7 +7,8 @@ import { fmtTime } from '../../../core/model.ts';
 import { Icon } from '../../icons.tsx';
 import { Btn, Chips, Section, Toggle } from '../../kit.tsx';
 import { get, toast, undo, useStore } from '../../store.ts';
-import { capsOf } from './captions.ts';
+import { CapLooks } from './CapLooks.tsx';
+import { capsOf, lookFirst } from './captions.ts';
 import { Hint } from './shared.tsx';
 import { type Scope, generate, lookUp, stopSpeech, talking, useSpeech, wholeNow } from './speech.ts';
 
@@ -34,7 +35,7 @@ const trust = (s: LangState) => {
 
 export const SpeechMaker = ({ made }: { made: () => void }) => {
   const { langs, job } = useSpeech(), sel = useStore((s) => s.sel), p = useStore((s) => s.project);
-  const [lang, setLang] = useState(lastLang), [want, setScope] = useState<Scope>('sel'), [fit, setFit] = useState('normal'), [replace, setReplace] = useState(true), [wrong, setWrong] = useState('');
+  const [lang, setLang] = useState(lastLang), [want, setScope] = useState<Scope>('sel'), [fit, setFit] = useState('normal'), [replace, setReplace] = useState(true), [wrong, setWrong] = useState(''), [look, setLook] = useState(() => lookFirst());
   useEffect(lookUp, []);
   const count = { sel: talking(p, 'sel', sel).length, main: talking(p, 'main', sel).length, all: talking(p, 'all', sel).length };
   const scopes = ([['sel', count.sel === 1 ? 'Selected clip' : 'Selected clips'], ['main', 'Main track'], ['all', 'Everything']] as [Scope, string][]).filter(([id]) => count[id] && !(id === 'all' && count.all === count.main));
@@ -62,6 +63,7 @@ export const SpeechMaker = ({ made }: { made: () => void }) => {
           </button>
         ); })}
       </div>
+      {!caps && <CapLooks row value={look} onPick={(id) => setLook(lookFirst(id))} />}
       {state && !state.model && <p className="px-note" role="status"><Icon n="info" s={18} /><span>{whyNot(state, L.name)} You can type along below, or open a subtitle file.</span></p>}
       {state?.model && <>
         {scopes.length > 1 && <div className="px-wrap px-gap"><Chips items={scopes.map(([id, name]) => ({ id, name }))} value={scope!} onChange={setScope} /></div>}

@@ -23,6 +23,10 @@ export const CAP_STYLES: { id: string; name: string; style: Partial<TextStyle>; 
   { id: 'c-kannada', name: 'ಕನ್ನಡ', style: from('kn-karaoke', { size: 68 }), animLoop: 'karaoke' },
 ];
 
+/** The look the first captions of a project get, chosen before they are made. */
+let firstLook = CAP_STYLES[0].id;
+export const lookFirst = (id?: string) => { if (id) firstLook = id; return firstLook; };
+
 export const capsOf = (p: Project): Clip[] => p.tracks.flatMap((t) => (t.kind === 'text' ? t.clips.filter((c) => c.caption) : [])).sort((a, b) => a.start - b.start);
 
 const styled = (p: Project, like?: Clip): Clip => {
@@ -50,6 +54,7 @@ export const addCaps = (p: Project, lines: Line[]): string[] => {
     c.animInDur = Math.min(c.animInDur, c.dur / 2); c.animOutDur = Math.min(c.animOutDur, c.dur / 2);
     t.clips.push(c); ids.push(c.id);
   });
+  if (!like && firstLook !== CAP_STYLES[0].id) styleCaps(p, firstLook);
   return ids;
 };
 

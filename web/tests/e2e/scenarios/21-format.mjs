@@ -14,7 +14,7 @@ export default {
   /** All thirteen shapes and the clip's own, by tap: short side 1080 and exactly that shape. */
   async shapes(t) {
     if (!t.d.touch) return void t.check('a phone has the sheet', true); await two(t); await open(t, 'Aspect ratio'); await keep(t, 'ratio'); const bad = [];
-    for (const r of model.RATIOS) { await t.ui.press(new RegExp(`^${r.id.replace('.', '\\.')}`)); const [w, h] = await t.ev(() => { const p = epic.get().project; return [p.width, p.height]; }), [x, y] = r.id === '5.8"' ? [6, 13] : r.id.split(':').map(Number); if (Math.abs(w / h - x / y) > 0.01 || Math.min(w, h) !== 1080 || w % 2 || h % 2) bad.push([r.id, w, h]); }
+    for (const r of model.RATIOS) { await t.ui.press(new RegExp(`^${r.id.replace('.', '\\.')}`)); await sleep(t.phone ? 250 : 0); const [w, h] = await t.ev(() => { const p = epic.get().project; return [p.width, p.height]; }), [x, y] = r.id === '5.8"' ? [6, 13] : r.id.split(':').map(Number); if (Math.abs(w / h - x / y) > 0.01 || Math.min(w, h) !== 1080 || w % 2 || h % 2) bad.push([r.id, w, h]); }
     t.check('twelve shapes and the clip’s own', model.RATIOS.length === 12 && !bad.length, bad);
     const over = await t.ev(() => document.documentElement.scrollWidth > innerWidth); t.check('nothing sticks out at the side', !over); t.check('no script errors', !t.errors.length, t.errors.slice(0, 3));
   },
@@ -24,8 +24,8 @@ export default {
     const W = 180, H = 320, top = (d) => at(d, W, 90, 12); const n = await t.ev(() => document.querySelectorAll('.back-dabs button[style]').length); t.check('53 colors', n === 53, n);
     const tone = await t.ev(() => { const b = document.querySelectorAll('.back-dabs button[style]')[24]; const l = b.getAttribute('aria-label').split(' ')[1]; b.click(); return l; }); await sleep(250);
     let a = await px(t, 1, W, H), b = await px(t, 3, W, H); t.check('the color is around this clip', near(top(a), rgb(tone)), [top(a), tone]); t.check('and not around the next', near(top(b), [0, 0, 0]), top(b));
-    await t.ui.press(/^Blur$/); await sleep(300); await keep(t, 'back-blur'); const soft = []; for (const k of [1, 2, 3, 4]) { await t.ui.press(new RegExp(`^Blur ${k} of 4$`)); await sleep(150); const d = await px(t, 1, W, H); let e = 0; for (let y = 4; y < 80; y++) for (let x = 4; x < W - 5; x++) e += Math.abs(d[(y * W + x) * 4] - d[(y * W + x + 1) * 4]); soft.push(e); }
-    t.check('four strengths, each softer than the one before', soft.every((v, i) => !i || v < soft[i - 1] * 0.97), soft.map(Math.round));
+    await t.ui.press(/^Blur$/); await sleep(300); await keep(t, 'back-blur'); const soft = [], took = []; for (const k of [1, 2, 3, 4]) { await t.ui.press(new RegExp(`^Blur ${k} of 4$`)); await sleep(250); took.push((await first(t))[0].bg?.soft); const d = await px(t, 1, W, H); let e = 0; for (let y = 4; y < 80; y++) for (let x = 4; x < W - 5; x++) e += Math.abs(d[(y * W + x) * 4] - d[(y * W + x + 1) * 4]); soft.push(e); }
+    t.check('four strengths, each softer than the one before', soft.every((v, i) => !i || v < soft[i - 1] * 0.97), [soft.map(Math.round), took]);
     await t.ui.press(/^Gradient$/); await sleep(150); await t.ev(() => document.querySelector('.back-dabs button').click()); a = await px(t, 1, W, H); const lo = at(a, W, 90, 308); t.check('two colors, one above and one below', !near(top(a), lo, 20) && lo.some((v) => v > 30), [top(a), lo]);
     await t.ui.press(/^Apply to all$/); await sleep(200); b = await px(t, 3, W, H); t.check('Apply to all', near(top(a), top(b), 3) && (await first(t)).every((c) => !c.bg), [top(a), top(b)]);
     t.check('no script errors', !t.errors.length, t.errors.slice(0, 3));

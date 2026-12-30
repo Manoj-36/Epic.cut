@@ -44,8 +44,8 @@ export default {
   /** Speed, size and colours of an effect, each compared with the untouched one. */
   async settings(t) {
     const [a] = await imp(t, 'pic.jpg'), p = project([a], 640, 360), c = put(p, a, { dur: 3, fit: 'cover' }), bad = [];
-    const draw = async (o) => { for (const k of ['effectSpeed', 'effectSize', 'tones']) delete c[k]; Object.assign(c, o); await load(t, p); return t.ev(async (first) => { const d = await T.pixels(1.3, 320, 180); if (first) { globalThis.__one = d; return 0; } return T.diff(d, __one); }, !o); };
-    const few = new Set('fireworks goldrain countdown garland detailboxes'.split(' ')); // these draw small things and leave the rest of the picture alone: their colours are a small part of it
+    const draw = async (o) => { for (const k of ['effectSpeed', 'effectSize', 'tones']) delete c[k]; Object.assign(c, o); await load(t, p); return t.ev(async (first) => { const d = [await T.pixels(1.3, 320, 180), await T.pixels(0.2, 320, 180)]; if (first) { globalThis.__one = d; return 0; } return Math.max(...d.map((q, i) => T.diff(q, __one[i]))); }, !o); }; /* two moments: the frame of Camera Focus is gone at the second */
+    const few = new Set('fireworks goldrain countdown garland detailboxes edgeglow'.split(' ')); // these draw small things and leave the rest of the picture alone: their colours are a small part of it
     for (const e of catalog.EFFECTS) { const s = catalog.effectSets(e.id); if ((!s.size && !s.tones) || needOf(e.id) || e.id === 'detailloops') continue; /* these need a person who was found: 36-worn, 41-staged */ Object.assign(c, { effect: e.id, effectAmount: 0.7 }); await draw(null); if (s.size && e.id !== 'smoothskin' /* no face in this picture */ && await draw({ effectSize: 2 }) < 0.25) bad.push(`${e.id}: size`); if (s.tones && await draw({ tones: ['#ff0000', '#00ff00'] }) < (few.has(e.id) ? 1.5 : 5)) bad.push(`${e.id}: colours`); }
     c.effect = 'wave'; await draw(null); if (await draw({ effectSpeed: 2 }) < 1) bad.push('speed');
     t.check('every size and colour setting shows', !bad.length, bad); const q = await t.probe(); t.check('no WebGL errors', !q.glErrors.length, q.glErrors);

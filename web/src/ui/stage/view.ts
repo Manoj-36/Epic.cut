@@ -94,7 +94,7 @@ export class StageView {
   /** Beside an upright picture the way back and Export stand in the upper corners: a handle that would lie there slides down along its side. */
   private clear(p: [number, number], to: [number, number]): [number, number] {
     if (!this.el.host.closest('.phone.tall') || stageUi().full) return p;
-    const low = 72, [x, y] = p; if (y >= low || (x > 64 && x < this.W - 76) || to[1] <= low) return p;
+    const low = 72, [x, y] = p; if (y >= low || (x > 68 && x < this.W - 84) || to[1] <= low) return p;
     const k = (low - y) / (to[1] - y); return [x + (to[0] - x) * k, low];
   }
   private signs = '';
