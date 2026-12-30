@@ -1,94 +1,73 @@
 {
- "round": 28,
+ "round": 29,
  "parts": [
   {
-   "name": "iphone-cut",
    "browser": "chrome",
    "serve": "dev",
-   "filter": "^(28|29|31|32)",
-   "size": "iphone",
    "angle": "",
-   "args": ""
+   "args": "",
+   "name": "chrome-a",
+   "filter": "^(07|24|50)"
   },
   {
-   "name": "iphone-new",
    "browser": "chrome",
    "serve": "dev",
-   "filter": "^(20|21|22|23|24|25|26|27)",
-   "size": "iphone",
    "angle": "",
-   "args": ""
+   "args": "",
+   "name": "chrome-b",
+   "filter": "^(70|33-cuts|46|23|25|98-places|80)"
   },
   {
-   "name": "iphone-cuts",
-   "browser": "chrome",
+   "browser": "edge",
    "serve": "dev",
-   "filter": "^(33-cuts|34|35|37|38)",
-   "size": "iphone",
    "angle": "",
-   "args": ""
+   "args": "",
+   "name": "edge-a",
+   "filter": "^(07|24|50)"
   },
   {
-   "name": "iphone-space",
-   "browser": "chrome",
+   "browser": "edge",
    "serve": "dev",
-   "filter": "^(33-space|36|39)",
-   "size": "iphone",
    "angle": "",
-   "args": ""
+   "args": "",
+   "name": "edge-b",
+   "filter": "^(70|33-cuts|46|23|25|98-places|80)"
   },
   {
-   "name": "iphone-whole",
    "browser": "chrome",
    "serve": "dev",
-   "filter": "^(90-robust|94|95|96|97-walk|98-(edit|every|places|words)|99)",
-   "size": "iphone",
    "angle": "",
-   "args": ""
+   "args": "",
+   "name": "iphone-a",
+   "filter": "^(07|24|50)",
+   "size": "iphone"
   },
   {
-   "name": "low-new",
    "browser": "chrome",
    "serve": "dev",
-   "filter": "^(20|21|22|23|24|25|26|27)",
-   "size": "low",
    "angle": "",
-   "args": ""
+   "args": "",
+   "name": "iphone-b",
+   "filter": "^(70|33-cuts|46|23|25|98-places|80)",
+   "size": "iphone"
   },
   {
-   "name": "low-whole",
    "browser": "chrome",
    "serve": "dev",
-   "filter": "^(90-robust|94|95|96|97-walk|98-(edit|every|places|words)|99)",
-   "size": "low",
    "angle": "",
-   "args": ""
+   "args": "",
+   "name": "low-a",
+   "filter": "^(07|24|50)",
+   "size": "low"
   },
   {
-   "name": "low-space",
    "browser": "chrome",
    "serve": "dev",
-   "filter": "^(33-space|36|39)",
-   "size": "low",
    "angle": "",
-   "args": ""
-  },
-  {
-   "name": "mid-new",
-   "browser": "chrome",
-   "serve": "dev",
-   "filter": "^(24|44|98-(places|edit|words)|34-pickers)",
-   "size": "mid",
-   "angle": "",
-   "args": ""
-  },
-  {
-   "name": "chrome-new",
-   "browser": "chrome",
-   "serve": "dev",
-   "filter": "^(24|27|28|29|31|44|45|46|94|97-walk)",
-   "angle": "",
-   "args": ""
+   "args": "",
+   "name": "low-b",
+   "filter": "^(70|33-cuts|46|23|25|98-places|80)",
+   "size": "low"
   }
  ]
 }
