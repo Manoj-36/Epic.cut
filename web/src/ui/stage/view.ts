@@ -2,7 +2,7 @@
 // turns fingers into edits (one per frame at most) and shows guides. No React in here.
 import { type Clip, type Mask, type Project, clamp, clipEnd, findClip, keyed, live, mainTrack } from '../../core/model.ts';
 import * as ops from '../../core/ops.ts';
-import { fitted } from '../../core/geometry.ts';
+import { fitted, leaning } from '../../core/geometry.ts';
 import { groupOf } from '../../core/groups.ts';
 import { assetOf } from '../../core/model.ts';
 import { show as showFraming } from './framing.ts';
@@ -10,7 +10,7 @@ import { edit, editClip, get, hold, player, previewAs, primary, select, set, set
 import { isPhone, tick } from '../phone.ts';
 import { onFonts } from '../../engine/fonts.ts';
 import { type Box, boxAt, handled, extent, forgetText, inside, pickAt } from './shape.ts';
-import { setStageUi, stageUi } from './ui.ts';
+import { endPick, setStageUi, stageUi } from './ui.ts';
 
 /** What the way back and Export take at the top of a phone. */
 const HEAD = 50;
@@ -123,7 +123,7 @@ const at = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const u = (i *
     }
     el.mask.classList.toggle('show', show && mode === 'mask' && q!.c.mask.shape !== 'none');
     const c = mode === 'crop' ? this.target()?.clip : null;
-    el.crop.classList.toggle('show', !!c);
+    el.crop.classList.toggle('show', !!c); el.crop.classList.toggle('lean', !!c?.crop.a);
     if (c) {
       const [x, y, w, h] = this.picture(p, c), [l, t, r, b] = this.cropRect(live(c, player.time - c.start));
       this.put(el.crop, x + w / 2, y + h / 2, w, h);
@@ -140,12 +140,14 @@ const at = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const u = (i *
   private enter() {
     const { mode } = get(), c = primary(), pic = c && (c.kind === 'video' || c.kind === 'image');
     this.el.host.dataset.mode = mode; this.pix = null; this.pixKey = '';
+    if (mode === 'pick' && stageUi().pick) { if (player.playing) player.pause(); if (previewAs.f) { previewAs.f = null; showPreview(); } this.mode = mode; this.el.loupe.classList.remove('show'); requestAnimationFrame(() => requestAnimationFrame(() => void this.grab())); this.wake(); return; }
+    if (this.mode === 'pick' && stageUi().pick) setStageUi({ pick: null });
     if (mode !== 'none' && !pic && !(mode === 'mask' && c?.kind === 'fx')) { set({ mode: 'none' }); return; }
     if (c && mode !== 'none' && (player.time < c.start || player.time >= clipEnd(c))) player.seek(clamp(player.time, c.start + 0.001, clipEnd(c) - 0.02));
     if (mode !== 'none' && player.playing) player.pause();
     if (mode === 'detail' || mode === 'match') { this.mode = mode; showFraming(); this.wake(); return; }
     // Cropping shows the whole picture; colour picking shows it before anything was keyed out.
-    const id = c?.id, f = mode === 'crop' ? (p: Project) => { const k = findClip(p, id)?.clip; return k ? solo(p, k, { kf: {}, x: 0, y: 0, scale: CROP_SCALE, rotation: 0, opacity: 1, blend: 'normal', fit: 'contain', crop: { l: 0, t: 0, r: 0, b: 0 }, mask: { ...k.mask, shape: 'none' } }) : p; }
+    const id = c?.id, f = mode === 'crop' ? (p: Project) => { const k = findClip(p, id)?.clip; return k ? solo(p, k, { kf: {}, ...this.leaned(p, live(k, player.time - k.start)), opacity: 1, blend: 'normal', fit: 'contain', crop: { l: 0, t: 0, r: 0, b: 0 }, mask: { ...k.mask, shape: 'none' } }) : p; }
       : mode === 'pick' ? (p: Project) => { const k = findClip(p, id)?.clip; return k ? solo(p, k, { blend: 'normal', chroma: { ...k.chroma, on: false }, cutout: false }) : p; } : null;
     if (f || previewAs.f) { previewAs.f = f; showPreview(); }
     if (mode === 'crop' && this.mode !== 'crop') setStageUi({ ratio: 0 });
@@ -160,6 +162,13 @@ const at = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const u = (i *
     try { const d = await player.remote.call<Uint8Array>('pixels', [player.time, w, h]); if (get().mode === 'pick' && this.pixKey === key) this.pix = { d, w, h }; } catch { this.pixKey = ''; }
   }
 
+  /** How the whole picture lies while cropping: turned under the frame as far as it is to be straightened. */
+  private leaned(p: Project, c: Clip) {
+    if (!c.crop.a) return { x: 0, y: 0, scale: CROP_SCALE, rotation: 0 };
+    const a = assetOf(p, c), aw = a?.width || 16, ah = a?.height || 9, [w, h] = fitted({ ...c, fit: 'contain', crop: { l: 0, t: 0, r: 0, b: 0 } }, aw, ah, p.width, p.height), [co, si] = leaning(c.crop, aw / ah), z = Math.hypot(co, si), way = c.flipH !== c.flipV ? -1 : 1;
+    const [l, t, r, b] = this.cropRect(c), X = ((l + r) / 2 - 0.5) * w * CROP_SCALE, Y = ((t + b) / 2 - 0.5) * h * CROP_SCALE, C = co / z / z, S = (way * si) / z / z;
+    return { x: (X - (C * X - S * Y)) / p.width, y: (Y - (S * X + C * Y)) / p.height, scale: CROP_SCALE / z, rotation: way * c.crop.a };
+  }
   /** Where the whole picture sits while cropping, on screen. */
   private picture(p: Project, c: Clip): [number, number, number, number] {
     const a = assetOf(p, c), [w, h] = fitted({ ...c, fit: 'contain', crop: { l: 0, t: 0, r: 0, b: 0 } }, a?.width || 16, a?.height || 9, p.width, p.height);
@@ -317,7 +326,7 @@ const at = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const u = (i *
     const g = this.g; if (!g) return;
     if (g.m === 'pinch') { if (this.pts.size) return; this.end(); return; }
     if (this.pts.size) return;
-    if (g.m === 'pick') { const { x, y } = this.at(e), c = this.colour(x, y), k = primary(); this.g = null; this.el.loupe.classList.remove('show'); if (c && k) { tick(); editClip(k.id, (q) => { q.chroma.on = true; q.chroma.color = c; }); settle(); set({ mode: 'none' }); } return; }
+    if (g.m === 'pick') { const { x, y } = this.at(e), c = this.colour(x, y), k = primary(); this.g = null; this.el.loupe.classList.remove('show'); if (stageUi().pick) { if (c) { tick(); endPick(c); } return; } if (c && k) { tick(); editClip(k.id, (q) => { q.chroma.on = true; q.chroma.color = c; }); settle(); set({ mode: 'none' }); } return; }
     if (g.m !== 'press') { this.end(); return; }
     this.g = null;
     if (Math.hypot(pt.x - pt.x0, pt.y - pt.y0) > 12) return;

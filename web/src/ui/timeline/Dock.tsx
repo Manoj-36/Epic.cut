@@ -6,7 +6,7 @@ import { forBody } from '../../core/shelves.ts';
 import { Icon } from '../icons.tsx';
 import { groupOf } from '../../core/groups.ts';
 import { act, askLook, copyLook, edit, editClip, get, primary, set, settle, splitScenes, toast, useStore } from '../store.ts';
-import { CanvasSheet } from '../stage/CanvasSheet.tsx';
+import { BackSheet, CanvasSheet } from '../stage/CanvasSheet.tsx';
 import { startDetail } from '../stage/framing.ts';
 import { ModeBar } from '../stage/ModeBar.tsx';
 import { addMedia, canKey, hasPicture, openTab, replaceClip, replaceSound, seekInto, selectNear, soundOf, toggleKey, toggleMarker } from './actions.ts';
@@ -28,9 +28,9 @@ const cut = () => { const had = get().sel.length; act.split(); if (!had) set({ s
 /** Everything there is while nothing is chosen, the most used first. */
 const TOOLS: Item[] = [
   ['split', 'split', 'Split', () => { set({ sheet: null }); cut(); }],
-  ['captions', 'captions', 'Captions', sheet('captions')], ['filters', 'filters', 'Filters', sheet('filters')], ['adjust', 'adjust', 'Adjust', sheet('adjust')], ['canvas', 'ratio', 'Format', () => set({ sheet: 'canvas' })],
+  ['captions', 'captions', 'Captions', sheet('captions')], ['filters', 'filters', 'Filters', sheet('filters')], ['adjust', 'adjust', 'Adjust', sheet('adjust')], ['canvas', 'ratio', 'Aspect ratio', () => set({ sheet: 'canvas' })],
   ['effects', 'effects', 'Effects', sheet('fx')], ['text', 'text', 'Text', () => set({ sheet: 'text', panel: 'text', texts: false })], ['audio', 'audio', 'Audio', sheet('audio')], ['transitions', 'transitions', 'Transitions', sheet('transitions')], ['stickers', 'stickers', 'Stickers', sheet('stickers')], ['overlay', 'overlay', 'Overlay', () => { set({ sheet: null }); addMedia('overlay'); }],
-  ['type', 'typed', 'Type to edit', () => set({ sheet: 'type' })], ['space', 'space', '3D text', () => { set({ sheet: null }); openSpace(); }], ['templates', 'templates', 'Templates', sheet('templates')],
+  ['background', 'background', 'Background', () => set({ sheet: 'background' })], ['type', 'typed', 'Type to edit', () => set({ sheet: 'type' })], ['space', 'space', '3D text', () => { set({ sheet: null }); openSpace(); }], ['templates', 'templates', 'Templates', sheet('templates')],
   ['quiet', 'mute', 'Mute clips', () => { set({ sheet: null }); flipSound(); }], ['marker', 'marker', 'Marker', () => { set({ sheet: null }); toggleMarker(); }], ['rows', 'rows', 'Hide, lock', () => set({ sheet: 'rows' })], ['edit', 'clip', 'Edit clip', () => { set({ sheet: null }); selectNear(); }],
   ['project', 'folder', 'Project', () => set({ sheet: 'project' })],
 ];
@@ -109,7 +109,7 @@ export const Dock = () => {
   const back = fx ? 'Back to all tools' : clip ? 'Done' : '';
   return (
     <>
-      {mode !== 'none' && !on ? <div className={`dock${mode === 'detail' || mode === 'match' ? ' fr' : ''}`}><ModeBar /></div> : (
+      {mode !== 'none' && !on ? <div className={`dock${mode === 'detail' || mode === 'match' || mode === 'crop' ? ' fr' : ''}`}><ModeBar /></div> : (
         <nav className={`dock${back ? ' has' : ''}${fx ? ' few' : ''}`} aria-label={fx ? 'Kinds of effects' : clip ? 'Clip tools' : 'Tools'}>
           {back && <button type="button" className="dock-back" aria-label={back} title={back} onClick={() => set(fx ? { sheet: null } : { sel: [], sheet: null, mode: 'none', adding: false })}><Icon n="back" s={22} /></button>}
           <div className="dock-row" ref={row} onWheel={(e) => { if (!e.deltaX) e.currentTarget.scrollLeft += e.deltaY; }}>
@@ -118,6 +118,7 @@ export const Dock = () => {
         </nav>
       )}
       {on === 'canvas' && <CanvasSheet />}
+      {on === 'background' && <BackSheet />}
       {on === 'project' && <ProjectSheet />}
     </>
   );

@@ -18,7 +18,7 @@ const edit = (files, o = {}) => async (t) => {
 
   await t.ev(() => epic.set({ view: 'home' })); await sleep(800); await choose(t, () => t.ui.press(/New video/), files); await sleep(1500); await t.ev(KIT); await t.ev(() => { const a = document.querySelector('.sheet'); E.topOr = () => { const l = [...document.querySelectorAll('[role=alertdialog],[role=dialog],[role=menu],.menu-list,.sheet,.pk,.fx-over,.sp')].filter((e) => e.getBoundingClientRect().height > 3); return l.at(-1) ?? document.body; }; }); await shot('imported');
   await step('clips are in', async () => { if ((await clips()).length < files.length) throw new Error(`${(await clips()).length} clips`); }, { same: true });
-  await step('upright', async () => { await none(); await open('Format'); await tap(/^9:16/); await ok(); });
+  await step('upright', async () => { await none(); await open('Aspect ratio'); await tap(/^9:16/); await ok(); });
   const v = "c.kind === 'video' && !c.track";
   await step('split', async () => { await t.ev(() => epic.player.seek(1.5)); await none(); await open('Split'); });
   await step('delete', async () => { await t.ev(() => { const c = epic.get().project.tracks.flatMap((k) => k.clips).filter((c) => c.kind === 'video'); epic.set({ sel: [c.at(-1).id] }); }); await open('Delete'); });
@@ -55,7 +55,7 @@ const edit = (files, o = {}) => async (t) => {
   await step('sticker', async () => { await none(); await open('Stickers'); await shot('stickers'); const g = await t.ev(() => E.list().map((x) => x.id).filter((x) => /^BUTTON/.test(x) && !/Done|Search|None|Close|Favou|From|Your/i.test(x)).at(-1)); const w = await t.ev((x) => E.where(x), g); await t.ui.tap(w.x, w.y); await sleep(600); });
   await step('sound', async () => { await none(); await open('Audio'); await shot('audio'); const g = await t.ev(() => E.list().map((x) => x.id).filter((x) => /^BUTTON/.test(x) && /:Add .* to the timeline/i.test(x))[0]); if (!g) throw new Error((await t.ev(() => E.list().map((x) => x.id))).join(', ')); const w = await t.ev((x) => E.where(x), g); await t.ui.tap(w.x, w.y); for (let i = 0; i < 60 && !(await clips('audio')).length; i++) await sleep(400); });
   await step('caption by hand', async () => { await none(); await open('Captions'); await tap(/^New caption here$/); });
-  await step('format', async () => { await none(); await open('Format'); await tap(/^(4:5|1:1)/); await ok(); }); await step('format back', () => tap(/^Undo/));
+  await step('format', async () => { await none(); await open('Aspect ratio'); await tap(/^(4:5|1:1)/); await ok(); }); await step('format back', () => tap(/^Undo/));
   await step('marker', async () => { await none(); await open('Marker'); });
   await step('type to edit', async () => { await none(); await open('Type to edit'); await t.ev(() => { const a = document.querySelector('.ty-sheet textarea, .ty-sheet input'); const s = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(a), 'value').set; s.call(a, 'make it warmer'); a.dispatchEvent(new Event('input', { bubbles: true })); }); await sleep(700); await tap(/^Do it$/); await sleep(1200); });
   await step('mute, hide and lock', async () => { await none(); await open('Hide, lock'); await tap(/^Lock text track/); await ok(); }); await step('unlock', async () => { await none(); await open('Hide, lock'); await tap(/^(Unlock|Lock) text track/); await ok(); });

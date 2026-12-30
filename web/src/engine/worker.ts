@@ -2,7 +2,7 @@
 // The engine. Everything heavy happens here, off the page's own thread: reading files, decoding,
 // drawing, mixing sound, thumbnails, analysis and export. The page only sends the project and the playhead.
 import { frameAt } from './moving.ts';
-import { type Clip, type Extra, type Project, clamp, clipEnd, mainTrack, projectDuration, sourceTime, spanFraction, speedAt } from '../core/model.ts';
+import { type Clip, type Extra, type Project, backPics, clamp, clipEnd, mainTrack, projectDuration, sourceTime, spanFraction, speedAt } from '../core/model.ts';
 import { FrameSource, Media, ReverseSource, type Shot, type Source, askPage, tune } from './media.ts';
 import { Compositor, type Picture } from './compositor.ts';
 import { type Device, EXPORT_LIMITS, LIMITS, guess, measureDraw, update } from './device.ts';
@@ -206,7 +206,7 @@ export class Engine {
   async exact(p: Project, t: number, stop?: () => boolean, sure = false, W = 0, H = 0) {
     if (W) { this.comp.W = W; this.comp.H = H; } // copies of earlier moments are taken as finely as the picture they are for
     for (const k of p.tracks) if (k.clips.some((c) => needsPeople(c) || livecut(c))) { await this.needCutout(); break; }
-    if (p.bg.type === 'image' && p.bg.assetId) await this.medias.get(p.bg.assetId)?.picture();
+    for (const id of backPics(p)) await this.medias.get(id)?.picture();
     // After a jump the copies an effect leaves behind are made up for, the oldest first. Not under a moving finger.
     if (sure || this.exporting || performance.now() - touched > 200) for (const c of [...this.visible(p, t)]) for (const m of this.comp.owes(c, t)) { await this.close(c, m, stop); if (stop?.()) break; this.comp.remember(p, c, m + 1e-4, this.pics); }
     await Promise.all(this.visible(p, t).map((c) => (c.kind === 'image' ? this.medias.get(c.assetId!)?.picture() : this.close(c, t, stop))));

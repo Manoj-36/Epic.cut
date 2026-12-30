@@ -1,6 +1,6 @@
 // Where a layer sits on the canvas at a moment, including keyframes and animations.
 // Used by the renderer and by the handles drawn over the preview, so they always agree.
-import { type Clip, clamp, ease, keyed } from './model.ts';
+import { type Clip, type Crop, clamp, ease, keyed } from './model.ts';
 import { inPieces } from './pieces.ts';
 import { isWarp } from './catalog.ts';
 
@@ -166,6 +166,11 @@ const loops = (p: Pose, id: string, l: number, part: number) => {
 };
 
 /** Size of a picture fitted to the canvas, in canvas pixels, before the clip's own scale. */
+/** Cosine and sine of the turn that sets a picture straight, times how much of the shown part is left so that no corner of nothing shows. aspect: width per height of the whole picture. */
+export const leaning = (c: Crop, aspect: number): [number, number] => {
+  const a = ((c.a ?? 0) * Math.PI) / 180, co = Math.cos(a), si = Math.sin(a), w = Math.max(0.02, 1 - c.l - c.r) * aspect, h = Math.max(0.02, 1 - c.t - c.b), z = Math.min(w / (w * co + h * Math.abs(si)), h / (w * Math.abs(si) + h * co));
+  return [co * z, si * z];
+};
 export const fitted = (c: Clip, w: number, h: number, W: number, H: number): [number, number] => {
   const cw = w * Math.max(0.02, 1 - c.crop.l - c.crop.r), ch = h * Math.max(0.02, 1 - c.crop.t - c.crop.b);
   const k = c.fit === 'cover' ? Math.max(W / cw, H / ch) : Math.min(W / cw, H / ch);

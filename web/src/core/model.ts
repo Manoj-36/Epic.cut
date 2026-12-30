@@ -138,6 +138,8 @@ export interface Taps { t: number; taps: Tap[] }
 export interface CutEdge { soft: number; grow: number; clean: number }
 export const CUT_EDGE: CutEdge = { soft: 0.15, grow: 0, clean: 0.7 };
 
+/** What is cut off each side, as shares, and how far the picture is turned to stand straight (degrees). It is made larger with it, so no corner shows. */
+export interface Crop { l: number; t: number; r: number; b: number; a?: number }
 export interface Clip {
   id: string;
   kind: ClipKind;
@@ -155,7 +157,8 @@ export interface Clip {
   x: number; y: number; scale: number; rotation: number; opacity: number;
   flipH: boolean; flipV: boolean;
   fit: 'contain' | 'cover';
-  crop: { l: number; t: number; r: number; b: number };
+  crop: Crop;
+  bg?: Background; // what shows around it, where that differs from the whole edit
   adjust: Adjust;
   filter: string; filterAmount: number;
   effect: string; effectAmount: number;
@@ -209,7 +212,11 @@ export interface Space { scene: string; shot: number; t: number; at: [number, nu
 /** `level`: where a picture track stands among the others when it was moved up or down; its kind decides when missing. */
 export interface Track { id: string; kind: TrackKind; level?: number; muted: boolean; hidden: boolean; locked: boolean; clips: Clip[] }
 
-export interface Background { type: 'color' | 'blur' | 'gradient' | 'image'; color: string; color2: string; assetId?: string }
+export interface Background { type: 'color' | 'blur' | 'gradient' | 'image'; color: string; color2: string; assetId?: string; soft?: number } // soft: how strong the blur is, 1 to 4, 3 when missing
+/** What shows around a clip: its own background, or the one of the whole edit. */
+export const backOf = (p: Pick<Project, 'bg'>, c?: Pick<Clip, 'bg'> | null): Background => c?.bg ?? p.bg;
+/** Every picture used as a background. */
+export const backPics = (p: Project): string[] => [...new Set([p.bg, ...mainTrack(p).clips.map((c) => c.bg)].flatMap((b) => (b?.type === 'image' && b.assetId ? [b.assetId] : [])))];
 
 /** A camera or microphone that recorded the same talk as the others: project-wide second = at + file second * k. Files with the same `source` come from one device. */
 export interface Angle { assetId: string; source: string; name: string; at: number; k: number; dur: number }
@@ -245,10 +252,15 @@ export const RATIOS: { id: string; w: number; h: number; hint: string }[] = [
   { id: '9:16', w: 1080, h: 1920, hint: 'Reels, Shorts' },
   { id: '16:9', w: 1920, h: 1080, hint: 'YouTube' },
   { id: '1:1', w: 1080, h: 1080, hint: 'Square' },
-  { id: '4:5', w: 1080, h: 1350, hint: 'Feed' },
-  { id: '3:4', w: 1080, h: 1440, hint: 'Portrait' },
   { id: '4:3', w: 1440, h: 1080, hint: 'Classic' },
+  { id: '3:4', w: 1080, h: 1440, hint: 'Portrait' },
+  { id: '5.8"', w: 1080, h: 2340, hint: 'Phone' },
+  { id: '4:5', w: 1080, h: 1350, hint: 'Feed' },
+  { id: '2:1', w: 2160, h: 1080, hint: 'Wide' },
+  { id: '2.35:1', w: 2538, h: 1080, hint: 'Film' },
+  { id: '1.85:1', w: 1998, h: 1080, hint: 'Movie' },
   { id: '21:9', w: 2520, h: 1080, hint: 'Cinema' },
+  { id: '1:2', w: 1080, h: 2160, hint: 'Tall' },
 ];
 
 export const newTrack = (kind: TrackKind): Track => ({ id: uid('t'), kind, muted: false, hidden: false, locked: false, clips: [] });

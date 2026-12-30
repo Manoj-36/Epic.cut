@@ -2,9 +2,9 @@
 import { FEW } from './shaders.roto.ts';
 import { detailsOf, pairsOf, withWide } from './details.ts';
 import { KEEPS, LIKES_CUT, PASTS, STAGE_FX, TRAIL, type Worn, bodyAt, fileAt, lies, needOf, sparks, wornAt } from '../core/wear.ts';
-import { CUT_EDGE, type Clip, type Grade, type Project, type TextStyle, adjustOf, assetOf, clamp, clipEnd, keyed, live, mainTrack, newClip, sourceTime } from '../core/model.ts';
+import { CUT_EDGE, type Clip, type Crop as Cut4, type Grade, type Project, type TextStyle, adjustOf, assetOf, backOf, clamp, clipEnd, keyed, live, mainTrack, newClip, sourceTime } from '../core/model.ts';
 import { EFFECTS, effectSets, FILTERS, OWN_LABELS, OWN_TONES, lookOf, TRANSITIONS, TRANS_SETS } from '../core/catalog.ts';
-import { type Pose, fitted, pose } from '../core/geometry.ts';
+import { type Pose, fitted, leaning, pose } from '../core/geometry.ts';
 import { SIZE, type Table, bake, graded } from '../core/grade.ts';
 import { cook } from '../core/recipes.ts';
 import { type M3, type SceneFile, footOf, grown, inClip, sheetOf } from '../core/space.ts';
@@ -47,8 +47,8 @@ const F = new Float32Array(9), T = new Float32Array(9); // a matrix turned over,
 /** For layers without colour work, key, mask or cut-out: one texture read, places worked out per corner. Most pictures
  *  of most projects are only this, and on a weak graphics chip it costs a fraction of the full layer shader. */
 const PLAIN_V = `#version 300 es
-in vec2 a; uniform mat3 u_m; uniform vec4 u_crop; uniform vec2 u_flip; uniform float u_rot; out vec2 q;
-void main(){ vec2 c=mix(a,1.-a,u_flip); c=vec2(mix(u_crop.x,u_crop.z,c.x),mix(u_crop.y,u_crop.w,c.y));
+in vec2 a; uniform mat3 u_m; uniform vec4 u_crop; uniform vec4 u_lean; uniform vec2 u_flip; uniform float u_rot; out vec2 q;
+void main(){ vec2 c=mix(a,1.-a,u_flip); c=vec2(mix(u_crop.x,u_crop.z,c.x),mix(u_crop.y,u_crop.w,c.y)); vec2 d=c-(u_crop.xy+u_crop.zw)*.5; c+=vec2(dot(u_lean.xy,d),dot(u_lean.zw,d));
  q=u_rot<.5?c:u_rot<1.5?vec2(c.y,1.-c.x):u_rot<2.5?1.-c:vec2(1.-c.y,c.x); vec3 p=u_m*vec3(a,1.); gl_Position=vec4(p.xy,0.,p.z); }`;
 const PLAIN = `#version 300 es
 precision highp float; in vec2 q; out vec4 o; uniform sampler2D u_tex; uniform float u_op;
@@ -695,7 +695,7 @@ export class Compositor {
     gl.uniform1i(u.u_tex, 0);
     this.bind(1, o.cut?.t ?? tex.t); gl.uniform1i(u.u_cut, 1); gl.uniform1i(u.u_cutOn, o.cut ? 1 : 0); if (o.cut) gl.uniform4f(u.u_cutBox, ...o.cut.box);
     const cr = o.plain ? { l: 0, t: 0, r: 0, b: 0 } : c.crop;
-    gl.uniform4f(u.u_crop, cr.l, cr.t, 1 - cr.r, 1 - cr.b);
+    gl.uniform4f(u.u_crop, cr.l, cr.t, 1 - cr.r, 1 - cr.b); gl.uniform4fv(u.u_lean, lean(cr, tex, o.rotation));
     gl.uniform2f(u.u_flip, c.flipH && !o.full ? 1 : 0, c.flipV && !o.full ? 1 : 0);
     gl.uniform1f(u.u_rot, (o.rotation ?? 0) / 90);
     gl.uniform1f(u.u_op, po.opacity); gl.uniform1f(u.u_time, time);
@@ -759,7 +759,7 @@ export class Compositor {
     if (look) this.bindLook(p, c);
     this.bind(0, tex.t);
     gl.uniform1i(u.u_tex, 0);
-    if (o.plain) gl.uniform4f(u.u_crop, 0, 0, 1, 1); else gl.uniform4f(u.u_crop, c.crop.l, c.crop.t, 1 - c.crop.r, 1 - c.crop.b);
+    if (o.plain) gl.uniform4f(u.u_crop, 0, 0, 1, 1); else gl.uniform4f(u.u_crop, c.crop.l, c.crop.t, 1 - c.crop.r, 1 - c.crop.b); gl.uniform4fv(u.u_lean, o.plain ? NOLEAN : lean(c.crop, tex, o.rotation));
     gl.uniform2f(u.u_flip, c.flipH && !o.full ? 1 : 0, c.flipV && !o.full ? 1 : 0);
     gl.uniform1f(u.u_rot, (o.rotation ?? 0) / 90);
     gl.uniform1f(u.u_op, po.opacity);
@@ -769,7 +769,7 @@ export class Compositor {
   /** Draws a layer smeared along its way. `tex` holds what the layer shows, upright, unless `raw` says how to get there. */
   private smear(tex: Tex, c: Clip, po: Pose, g: Way, w: number, h: number, W: number, H: number, time: number, o: { rotation?: number; cut?: Cut | null; plain?: boolean; near?: number }) {
     const gl = this.gl, q = CARE[this.care], cw = Math.abs(w * po.sx), ch = Math.abs(h * po.sy), s = Math.min(1, Math.max(1920, W, H) / Math.max(cw, ch)), fw = Math.max(2, cw * s), fh = Math.max(2, ch * s);
-    const bare = !o.near && !o.rotation && !c.flipH && !c.flipV && !graded(c.grade) && (o.plain || !(c.crop.l || c.crop.t || c.crop.r || c.crop.b)) && this.simple({ ...c, blend: 'normal' }, po, o);
+    const bare = !o.near && !o.rotation && !c.flipH && !c.flipV && !graded(c.grade) && (o.plain || !(c.crop.l || c.crop.t || c.crop.r || c.crop.b || c.crop.a)) && this.simple({ ...c, blend: 'normal' }, po, o);
     // Few long steps look like copies side by side. A first short smear between two steps joins them.
     const taps = Math.round(clamp(g.length / 3 / q.fine, 3, q.taps)), first = g.length / taps > 1.5;
     if (!bare) {
@@ -914,7 +914,7 @@ export class Compositor {
       const pw = Math.max(2, Math.round(Math.abs(w * po.sx * s))), ph = Math.max(2, Math.round(Math.abs(h * po.sy * s))), low = STAGED.has(c.effect) || NOTES.has(c.effect) || c.effect === 'dragshutter';
       const bare = { ...c, adjust: ZERO, grade: undefined, blend: 'normal' as const, filter: '', mask: { ...c.mask, shape: 'none' as const } };
       // Some effects cover the clip altogether, and some clips lie as they are already: neither needs a copy made ready first. What fills its place point for point with nothing left to do is drawn onto the canvas at once.
-      const asis = low && !cut && !rotation && !pic.more?.length && !c.flipH && !c.flipV && !c.chroma.on && !c.crop.l && !c.crop.t && !c.crop.r && !c.crop.b && tex.w === pw && tex.h === ph, under = COVERS.has(c.effect) && c.effectAmount >= 0.5 && !!line;
+      const asis = low && !cut && !rotation && !pic.more?.length && !c.flipH && !c.flipV && !c.chroma.on && !c.crop.l && !c.crop.t && !c.crop.r && !c.crop.b && !c.crop.a && tex.w === pw && tex.h === ph, under = COVERS.has(c.effect) && c.effectAmount >= 0.5 && !!line;
       const alone = low && !extra && !way && !this.tilt && s === 1 && po.sx > 0 && po.sy > 0 && !po.rot && po.opacity === 1 && c.blend === 'normal' && !graded(c.grade) && !looked(c) && this.simple({ ...c, chroma: { ...c.chroma, on: false } }, po, {});
       const f = asis || under ? { t: tex.t, w: pw, h: ph, key: tex.key } : this.fbo(c.id + ':pre', pw, ph);
       if (!asis && !under) {
@@ -1098,7 +1098,7 @@ export class Compositor {
     const straight = !keep && !!outW && W === outW && H === outH && !(A && B && !top) && this.direct(p, t);
     let screen: Fbo = straight ? { f: null, t: null as never, w: W, h: H, key: 'canvas' } : this.fbo('main', W, H);
     const scene = (c: Clip | null, f: Fbo) => {
-      this.target = f;
+      const bg = backOf(p, c), base = hex(bg.color); this.target = f;
       this.into(f, [...base, 1]);
       const pic = c && pics(c, t);
       if (c && !pic) missing.push(c.id);
@@ -1118,7 +1118,7 @@ export class Compositor {
         const cov: Clip = { ...c, fit: 'cover', effect: '', blend: 'normal', mask: { ...c.mask, shape: 'none' }, chroma: { ...c.chroma, on: false } };
         const [w, h] = fitted(cov, turned ? pic.h : pic.w, turned ? pic.w : pic.h, small.w, small.h);
         this.layer(src, cov, { cx: 0.5, cy: 0.5, sx: 1.1, sy: 1.1, rot: 0, opacity: 1, blur: 0, glitch: 0, reveal: [0, 0, 1, 1], letters: null }, w, h, small.w, small.h, 0, { rotation: pic.rotation });
-        const b = this.blur(small.t, small.w, small.h, 0.7, 'bg');
+        const b = this.blur(small.t, small.w, small.h, [0.25, 0.5, 0.7, 1][(bg.soft ?? 3) - 1] ?? 0.7, 'bg');
         const cp = this.prog('copy', COPY);
         this.into(f); gl.disable(gl.BLEND); gl.useProgram(cp.p); this.bind(0, b.t); gl.uniform1i(cp.u.u_tex, 0); gl.uniform1f(cp.u.u_dim, 0.72); this.draw(cp, FULL);
       }
@@ -1235,6 +1235,13 @@ const middle = (c: Clip, t: number): [number, number] | undefined => { if (!c.sp
 /** Blends the graphics chip does by itself. */
 const OVER = new Set<Clip['blend']>(['normal', 'screen', 'add', 'multiply', 'lighten', 'darken']);
 /** The background behind a main clip cannot be seen. */
+const NOLEAN = [0, 0, 0, 0];
+/** How the shown part is turned inside the picture so that it stands straight, less the identity. It is made as much smaller as it takes to stay inside itself. */
+const lean = (c: Cut4, t: { w: number; h: number }, rotation = 0) => {
+  if (!c.a) return NOLEAN;
+  const aspect = rotation % 180 ? t.h / t.w : t.w / t.h, [k, s] = leaning(c, aspect);
+  return [k - 1, s / aspect, -s * aspect, k - 1];
+};
 const calmFill = (p: Project, c: Clip, t: number) => t >= c.start + (c.animIn ? c.animInDur : 0) && t < clipEnd(c) - (c.animOut ? c.animOutDur : 0) && fills(p, c);
 const FLAT: Pose = { cx: 0.5, cy: 0.5, sx: 1, sy: 1, rot: 0, opacity: 1, blur: 0, glitch: 0, reveal: [0, 0, 1, 1], letters: null };
 const ZERO = { exposure: 0, contrast: 0, saturation: 0, temp: 0, tint: 0, highlights: 0, shadows: 0, fade: 0, vignette: 0, sharpen: 0, grain: 0, bright: 0, whites: 0, blacks: 0, brilliance: 0, clarity: 0 };

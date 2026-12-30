@@ -34,7 +34,7 @@ export const LAYER = `#version 300 es
 precision highp float;
 in vec2 uv; out vec4 o;
 uniform sampler2D u_tex, u_cut;
-uniform vec4 u_crop; uniform vec2 u_flip; uniform float u_rot;
+uniform vec4 u_crop; uniform vec4 u_lean; uniform vec2 u_flip; uniform float u_rot;
 uniform float u_op, u_time;
 uniform vec4 u_a, u_b, u_c; // exposure contrast saturation temp | tint highlights shadows fade | vignette sharpen grain mono
 uniform vec3 u_sh, u_hi;
@@ -91,7 +91,7 @@ float sdHeart(vec2 p){ p.x=abs(p.x); p.y=-p.y+.5; if(p.y+p.x>1.) return length(p
 float sdStar(vec2 p){ const vec2 k1=vec2(.809,-.588),k2=vec2(-.809,-.588); p.x=abs(p.x); p.y=-p.y; p-=2.*max(dot(k1,p),0.)*k1; p-=2.*max(dot(k2,p),0.)*k2; p.x=abs(p.x); p.y-=1.; vec2 ba=.45*vec2(-k1.y,k1.x)-vec2(0,1); float h=clamp(dot(p,ba)/dot(ba,ba),0.,1.); return length(p-ba*h)*sign(p.y*ba.x-p.x*ba.y); }
 void main(){
   vec2 q=mix(uv,1.-uv,u_flip);
-  q=vec2(mix(u_crop.x,u_crop.z,q.x),mix(u_crop.y,u_crop.w,q.y));
+  q=vec2(mix(u_crop.x,u_crop.z,q.x),mix(u_crop.y,u_crop.w,q.y)); { vec2 d=q-(u_crop.xy+u_crop.zw)*.5; q+=vec2(dot(u_lean.xy,d),dot(u_lean.zw,d)); }
   vec2 up=q; q=R(q);
   vec4 s=texture(u_tex,q);
   float al=s.a; vec3 c=al>0.?s.rgb/al:vec3(0);
