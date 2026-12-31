@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { choose, imp, load, model, project, put, tool, tools } from '../build.mjs';
-import { OUT, exportTo, probeFile, skip, sleep } from '../lib.mjs';
+import { MEDIA, OUT, exportTo, probeFile, skip, sleep } from '../lib.mjs';
 import { custom } from './31-cut-points.mjs';
 import { H, W, paths, toPicture } from '../../track/known.mjs';
 import { inside, pose } from '../../track/figure.mjs';
@@ -160,6 +160,12 @@ export default {
     const [a] = await imp(t, 'say.mp4'); await t.ev((x) => epic.addAssets([x]), a); await t.ev(() => epic.set({ sel: [], panel: 'captions', sheet: 'captions' })); await sleep(1500); await shot(t, 'captions-open'); await until(t, () => document.querySelector('.px-langs')?.dataset.known === 'true', 20000, 'the languages');
     await t.ui.press(/English/, '[role=radio]'); await sleep(500); await t.ui.press(/generate/i); await sleep(1500); await shot(t, 'captions-running'); t.measure('ms for English, 79 MB of files included', await until(t, () => !document.querySelector('.px-live, .tk-job, .wk, .wk-chip'), 300000, 'the captions')); await shot(t, 'captions-done');
     const said = await t.ev(() => epic.get().project.tracks.flatMap((x) => x.clips).filter((c) => c.caption).sort((x, y) => x.start - y.start).map((c) => c.text.text).join(' ')); t.measure('heard', said); t.check('it wrote what was said', /palace/i.test(said) && /market/i.test(said), said); t.check('no errors', !t.errors.length, [...new Set(t.errors)].slice(0, 5));
+  },
+  /** Making a template from a finished video of 17 seconds: how long it takes here, and whether the app goes on after it. */
+  async study(t) { only(t);
+    await t.ev(() => epic.set({ view: 'home' })); await sleep(500); await t.ui.press(/^Templates/); await sleep(600); const t0 = Date.now(), [c] = await Promise.all([t.page.waitForFileChooser({ timeout: 20000 }), t.ui.press(/^Choose a video/)]); await c.accept([path.join(MEDIA, 'zoom17.mp4')]); await sleep(6000); await shot(t, 'study-running');
+    await until(t, () => !!document.querySelector('.fx-found, .fx-stopped') && !document.querySelector('.fx-work'), 900000, 'the template'); t.measure('ms for 17 s of video here, not a phone\'s speed', Date.now() - t0); await shot(t, 'study-found'); const said = await t.ev(() => document.querySelector('.fx-found, .fx-stopped').innerText); t.measure('found', said.split('\n').filter(Boolean).slice(0, 8)); if (!t.check('it was read', await t.ev(() => !!document.querySelector('.fx-found')), said)) return;
+    await t.ui.press(/^Use it now/); await until(t, () => epic.get().view === 'editor' && epic.get().project.tracks.some((k) => k.clips.some((c) => c.place)), 30000, 'the places'); await sleep(1500); await shot(t, 'study-places'); const n = await t.ev(() => epic.get().project.tracks.flatMap((k) => k.clips).filter((c) => c.place).length); t.measure('places', n); t.check('about one place for each picture', n >= 4 && n <= 11, n); t.check('no errors', !t.errors.length, [...new Set(t.errors)].slice(0, 5));
   },
   async exportIt(t) { only(t);
     const [a, m] = await imp(t, 'hd.mp4', 'tone.m4a'), p = project([a, m], 1080, 1920); put(p, a, { span: 2 }); put(p, m, { span: 2 }, 'audio', 0); await load(t, p); await t.ui.press(/^export$/i); await sleep(900); await shot(t, 'export'); await t.ev(() => epic.set({ exportOpen: false })); const t0 = Date.now(), e = await exportTo(t, null, { height: 720, fps: 30, format: 'mp4', codec: 'avc', quality: 0.6 }, 'phone.mp4'); t.measure('told about the format', { format: e.format, codec: e.codec, note: e.note ?? e.warning, toasts: await t.ev(() => T.toasts()) }); t.measure('ms for 2 s', Date.now() - t0);

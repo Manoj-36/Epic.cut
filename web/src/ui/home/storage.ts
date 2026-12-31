@@ -135,6 +135,19 @@ const writeCard = async (c: Card) => {
   try { await write('cards', c.id, { ...c, cover } satisfies Kept); } catch (e) { if (!cover) throw e; await write('cards', c.id, { ...c, cover: null } satisfies Kept); }
 };
 const readCards = async (): Promise<Card[]> => (await readAll<Kept>('cards')).map((c) => ({ ...c, cover: c.cover && !(c.cover instanceof Blob) ? new Blob([c.cover.bytes], { type: c.cover.type }) : c.cover ?? null }));
+/** The page is going away and may not live to see its last write end. That project is noted in the one place that is written at once. */
+const LAST = 'epic.last-edit'; let landing: Project | null = null;
+const noteLast = () => {
+  const p = dirty ?? landing; if (!p || shelf.mode !== 'device') return;
+  try { const text = JSON.stringify({ p, open: get().view === 'editor' }, (_, v: unknown) => { if (v instanceof ArrayBuffer || ArrayBuffer.isView(v) || v instanceof Blob) throw new Error('not as text'); return v; }); if (text.length < 1.5e6) local.set(LAST, text); } catch { /* the ordinary write is all there is */ }
+};
+/** The next visit: what was noted is written properly, unless something as new is there already. */
+const bringLast = async () => {
+  const text = local.get(LAST); if (!text) return; local.set(LAST, null);
+  const { p, open } = JSON.parse(text) as { p: Project; open: boolean }, had = await read<Project>('projects', p.id), card = (await readCards()).find((c) => c.id === p.id);
+  if (!p.id || (had && had.modified >= p.modified) || card?.deleted) return;
+  await write('projects', p.id, p); await writeCard(cardOf(p, card?.cover ?? null)); if (open) now = { ...now, open: p.id };
+};
 let saidUnsaved = false; // once until saving works again; the sign at the top stays
 /** Writes the latest state now. Edits in between are gathered for a moment so dragging a slider is one save. */
 export const flush = () => {
@@ -144,8 +157,9 @@ export const flush = () => {
   const card = cardOf(p, shelf.cards.find((c) => c.id === p.id)?.cover ?? null);
   put({ cards: [card, ...shelf.cards.filter((c) => c.id !== p.id)] });
   if (shelf.mode !== 'device') { memory.set(p.id, p); put({ saved: 'yes' }); return writing; }
+  landing = p;
   writing = writing.then(async () => {
-    try { await write('projects', p.id, p); await writeCard(card); saidUnsaved = false; if (!dirty) put({ saved: 'yes' }); mirror(); }
+    try { await write('projects', p.id, p); await writeCard(card); if (landing === p) { landing = null; local.set(LAST, null); } saidUnsaved = false; if (!dirty) put({ saved: 'yes' }); mirror(); }
     catch (e) { put({ saved: 'no' }); if (!saidUnsaved) { saidUnsaved = true; toast(isFull(e) ? 'This device is out of space, so the last changes are not saved.' : `The last changes could not be saved. ${TAB}`, { bad: true }); } dirty ??= p; timer = window.setTimeout(flush, 5000); }
   });
   return writing;
@@ -509,6 +523,7 @@ const start = async () => {
   void noteVisit().catch(() => {});
   void navigator.storage?.persist?.().catch(() => false);
   hook();
+  await bringLast().catch(() => {});
   const cards = await readCards().catch(() => [] as Card[]);
   put({ cards: cards.sort((a, b) => b.modified - a.modified) });
   const last = now.open, tried = now.opening;
@@ -539,7 +554,7 @@ const hook = () => {
   });
   // Phones may close a hidden tab without warning, so everything is written the moment it is left.
   // Leaving in the middle of opening is not a crash: the next visit goes on with the same project.
-  const left = () => { place({ opening: null }); void flush().then(mirrorNow); };
+  const left = () => { noteLast(); place({ opening: null }); void flush().then(mirrorNow); };
   document.addEventListener('visibilitychange', () => { if (document.hidden) left(); else if (shelf.opening && now.open === shelf.opening) place({ opening: shelf.opening }); });
   addEventListener('pagehide', left);
   setInterval(() => { if (get().view === 'editor' && !player.playing && shelf.cards.find((c) => c.id === get().project.id)?.cover === null) void saveCover(); }, 8000);
