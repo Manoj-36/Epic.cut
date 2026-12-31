@@ -1,0 +1,43 @@
+pass 23-overlays/signs (android-1-small-low-end-l32, 40.7s)
+pass 23-overlays/blends (android-1-small-low-end-l32, 15.9s)
+pass 23-overlays/edges (android-1-small-low-end-l32, 12.6s)
+{"middle and width":{"both":[319.54785731522094,48],"ahead":[338.6123592318384,49],"behind":[300.28661016467106,49],"twice":[319.8089216485583,76]}}
+pass 23-overlays/blurSides (android-1-small-low-end-l32, 4.9s)
+pass 24-more/cover (android-1-small-low-end-l32, 21.1s)
+pass 24-more/find (android-1-small-low-end-l32, 21.7s)
+pass 24-more/transcript (android-1-small-low-end-l32, 8.8s)
+pass 24-more/beatAndLook (android-1-small-low-end-l32, 6.0s)
+pass 61-soundtools/everythingInTheBar (android-1-small-low-end-l32, 5.6s)
+skip 61-soundtools/tapHearSet (android-1-small-low-end-l32, 1.1s) the sums run on the build computer
+FAIL 61-soundtools/noiseOut (android-1-small-low-end-l32, 5.4s) Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm-unsafe-eval' blob:".
+
+EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm-unsafe-eval' blob:".
+
+    at eval (<anonymous>)
+    at <anonymous>:1:159
+    at async <anonymous>:1:24
+FAIL 61-soundtools/loudnessAndVolume (android-1-small-low-end-l32, 7.1s) Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm-unsafe-eval' blob:".
+
+EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm-unsafe-eval' blob:".
+
+    at eval (<anonymous>)
+    at <anonymous>:1:159
+    at async <anonymous>:1:24
+pass 61-soundtools/soundEffects (android-1-small-low-end-l32, 9.6s)
+FAIL 61-soundtools/exportIsPreview (android-1-small-low-end-l32, 5.9s) Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm-unsafe-eval' blob:".
+
+EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm-unsafe-eval' blob:".
+
+    at eval (<anonymous>)
+    at <anonymous>:1:159
+    at async <anonymous>:1:24
+pass 98-places/tools (android-1-small-low-end-l32, 6.2s)
+pass 98-places/cornersAreFree (android-1-small-low-end-l32, 5.3s)
+pass 98-places/handlesJoin (android-1-small-low-end-l32, 4.3s)
+pass 98-places/layers (android-1-small-low-end-l32, 10.5s)
+pass 98-places/split (android-1-small-low-end-l32, 8.2s)
+pass 98-places/restAndAdd (android-1-small-low-end-l32, 12.6s)
+pass 98-places/quietAdds (android-1-small-low-end-l32, 10.0s)
+pass 98-places/textRow (android-1-small-low-end-l32, 5.5s)
+
+18 passed, 3 failed, 1 skipped on android-1-small-low-end-l32

@@ -1,0 +1,25 @@
+11.6 eval 2091 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+14.0 eval 6603 ms slow "((x) => T.imp(...x))(...[[\"b_moto.mp4\",\"b_cat.mp4\"]])"
+47.4 fingers 2334 ms slow [{"pts":[[149.89999389648438,91.4000015258789]],"wait":16},{"pts":[[145.89999389648438,87.4000015258789]],"wait":16},{"pts":[[141.89999389648438,83.40
+54.8 eval 2675 ms slow "(async (at, W, H) => { await T.flush(); return Array.from(await T.pixels(at, W, H)); })(...[1,40,40])"
+58.7 eval 1748 ms slow "(async (at, W, H) => { await T.flush(); return Array.from(await T.pixels(at, W, H)); })(...[1,40,40])"
+60.5 eval 3541 ms slow "(async (at, W, H) => { await T.flush(); return Array.from(await T.pixels(at, W, H)); })(...[1,40,40])"
+68.7 eval 1726 ms slow "(async (at, W, H) => { await T.flush(); return Array.from(await T.pixels(at, W, H)); })(...[1,200,200])"
+73.4 eval 3770 ms slow "(async (at, W, H) => { await T.flush(); return Array.from(await T.pixels(at, W, H)); })(...[0.5,640,360])"
+81.1 eval 1761 ms slow "(async (at, W, H) => { await T.flush(); return Array.from(await T.pixels(at, W, H)); })(...[0.5,640,200])"
+84.7 eval 1607 ms slow "((q) => T.load(q))(...[{\"v\":1,\"id\":\"pmyb67sqtoloqb\",\"name\":\"Test\",\"created\":1798697779013,\"modified\":1798697779013,\"width\":360,\"heig
+87.7 eval 1591 ms slow "(async (at, W, H) => { await T.flush(); return Array.from(await T.pixels(at, W, H)); })(...[2,90,160])"
+143.1 eval 1681 ms slow "((x) => T.imp(...x))(...[[\"say.mp4\",\"tone.mp3\"]])"
+148.9 eval 1658 ms slow "((x) => T.imp(...x))(...[[\"noisy.mp4\",\"tone.mp3\"]])"
+151.8 eval 1104 ms FAILED Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm-unsafe-eval' blob:".
+
+E "(async (at, d, src, a) => { await T.flush(); const { l, r } = await epic.player.remote.call('mixdown', [at, d]); return (0, eval)(`(${src})`)(l, r, T
+159.7 eval 457 ms FAILED Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm-unsafe-eval' blob:".
+
+E "(async (at, d, src, a) => { await T.flush(); const { l, r } = await epic.player.remote.call('mixdown', [at, d]); return (0, eval)(`(${src})`)(l, r, T
+161.6 eval 2128 ms slow "((x) => T.imp(...x))(...[[\"say.mp4\",\"tone.mp3\"]])"
+173.8 eval 1840 ms FAILED Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' 'wasm-unsafe-eval' blob:".
+
+E "(async (at, d, src, a) => { await T.flush(); const { l, r } = await epic.player.remote.call('mixdown', [at, d]); return (0, eval)(`(${src})`)(l, r, T
+193.3 eval 2214 ms slow "((q) => T.load(q))(...[{\"v\":1,\"id\":\"pmyb6a4jg2kdk7u\",\"name\":\"Test\",\"created\":1798697887612,\"modified\":1798697887612,\"width\":1080,\"he
+224.7 eval 2203 ms slow "((q) => T.load(q))(...[{\"v\":1,\"id\":\"pmyb6asqj3bto3a\",\"name\":\"Test\",\"created\":1798697918971,\"modified\":1798697918971,\"width\":1080,\"he
