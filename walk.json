@@ -1,0 +1,303 @@
+[
+ {
+  "id": "06-stays/closedAtOnce",
+  "device": "android-2-tall-low-end-ib",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited too long for the editor",
+  "console": [],
+  "seconds": 35.557
+ },
+ {
+  "id": "06-stays/boxToPicture",
+  "device": "android-2-tall-low-end-ib",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited too long for the picture without the box",
+  "console": [],
+  "seconds": 96.246
+ },
+ {
+  "id": "85-template/fill",
+  "device": "android-2-tall-low-end-ib",
+  "checks": [
+   {
+    "name": "says what was found",
+    "ok": true,
+    "detail": "3 shots in 00:06, 1.5 seconds each on average\n3 plain cuts\nSplit screen with 2 panels and 1 picture on top of the main one\nMusic at 120 beats a minute. The cuts do not follow the beat\n3 shots with a zoom or pan\nLooks: Darken\nNatural colors\n\nThe template holds only the edit, not the video. Grain, glow and dark corners are left out.\n\nUse it now\nSave for later"
+   },
+   {
+    "name": "nothing of the video is stored after the study",
+    "ok": false,
+    "detail": {
+     "before": {
+      "files": [],
+      "bytes": 0,
+      "caches": [
+       "epic-cutout-2",
+       "epic-cutout-chip",
+       "epic-lists"
+      ],
+      "records": {
+       "epic-cut/blobs": [],
+       "epic-cut/cards": [],
+       "epic-cut/files": [],
+       "epic-cut/projects": [],
+       "epic-cut/sounds": [
+        "~visits"
+       ]
+      },
+      "local": [
+       "epic.visits",
+       "epic.stops.look",
+       "epic.now"
+      ]
+     },
+     "now": {
+      "files": [],
+      "bytes": 0,
+      "caches": [
+       "epic-cutout-2",
+       "epic-cutout-chip",
+       "epic-lists"
+      ],
+      "records": {
+       "epic-cut/blobs": [],
+       "epic-cut/cards": [],
+       "epic-cut/files": [],
+       "epic-cut/projects": [],
+       "epic-cut/sounds": [
+        "~visits"
+       ]
+      },
+      "local": [
+       "epic.stops.look",
+       "epic.visits",
+       "epic.now"
+      ]
+     }
+    }
+   },
+   {
+    "name": "the project has no such file",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "six places",
+    "ok": true,
+    "detail": 6
+   },
+   {
+    "name": "open places are drawn",
+    "ok": true,
+    "detail": [
+     21.2884834579699,
+     31.097174292007313,
+     23.936264921182428
+    ]
+   },
+   {
+    "name": "the template holds numbers and names only",
+    "ok": true,
+    "detail": 3209
+   },
+   {
+    "name": "one file goes into the first place",
+    "ok": true,
+    "detail": [
+     {
+      "n": 1,
+      "dur": 1.2,
+      "start": 0,
+      "ids": [
+       "cmyc2tttk6qqbt"
+      ],
+      "assetId": "amyc2tw61nkln7",
+      "box": false
+     },
+     {
+      "n": 2,
+      "dur": 1.5000000000000002,
+      "start": 1.2,
+      "ids": [
+       "cmyc2tttkardxp"
+      ],
+      "box": true
+     },
+     {
+      "n": 3,
+      "dur": 1.2000000000000002,
+      "start": 1.5,
+      "ids": [
+       "cmyc2tttkcjoqf"
+      ],
+      "box": true
+     },
+     {
+      "n": 4,
+      "dur": 1.7999999999999998,
+      "start": 2.7,
+      "ids": [
+       "cmyc2tttk8vimg"
+      ],
+      "box": false
+     },
+     {
+      "n": 5,
+      "dur": 0.9999999999999996,
+      "start": 3.1,
+      "ids": [
+       "cmyc2tttkezeil"
+      ],
+      "box": true
+     },
+     {
+      "n": 6,
+      "dur": 1.5,
+      "start": 4.5,
+      "ids": [
+       "cmyc2tttk9larq"
+      ],
+      "box": false
+     }
+    ]
+   },
+   {
+    "name": "repeat fills the rest",
+    "ok": true,
+    "detail": [
+     {
+      "n": 1,
+      "dur": 1.2,
+      "start": 0,
+      "ids": [
+       "cmyc2tttk6qqbt"
+      ],
+      "assetId": "amyc2tw61nkln7",
+      "box": false
+     },
+     {
+      "n": 2,
+      "dur": 1.5000000000000002,
+      "start": 1.2,
+      "ids": [
+       "cmyc2tttkardxp"
+      ],
+      "assetId": "amyc2tw61nkln7",
+      "box": true
+     },
+     {
+      "n": 3,
+      "dur": 1.2000000000000002,
+      "start": 1.5,
+      "ids": [
+       "cmyc2tttkcjoqf"
+      ],
+      "assetId": "amyc2tw61nkln7",
+      "box": true
+     },
+     {
+      "n": 4,
+      "dur": 1.7999999999999998,
+      "start": 2.7,
+      "ids": [
+       "cmyc2tttk8vimg"
+      ],
+      "assetId": "amyc2tw61nkln7",
+      "box": false
+     },
+     {
+      "n": 5,
+      "dur": 0.9999999999999996,
+      "start": 3.1,
+      "ids": [
+       "cmyc2tttkezeil"
+      ],
+      "assetId": "amyc2tw61nkln7",
+      "box": true
+     },
+     {
+      "n": 6,
+      "dur": 1.5,
+      "start": 4.5,
+      "ids": [
+       "cmyc2tttk9larq"
+      ],
+      "assetId": "amyc2tw61nkln7",
+      "box": false
+     }
+    ]
+   },
+   {
+    "name": "the file is cropped to the shape of its place",
+    "ok": true,
+    "detail": [
+     1.125,
+     1.125
+    ]
+   },
+   {
+    "name": "it keeps its time",
+    "ok": true,
+    "detail": 1.2000000000000002
+   },
+   {
+    "name": "no complaints",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "found": [
+    "3 shots in 00:06, 1.5 seconds each on average",
+    "3 plain cuts",
+    "Split screen with 2 panels and 1 picture on top of the main one",
+    "Music at 120 beats a minute. The cuts do not follow the beat",
+    "3 shots with a zoom or pan",
+    "Looks: Darken",
+    "Natural colors",
+    "The template holds only the edit, not the video. Grain, glow and dark corners are left out.",
+    "Use it now",
+    "Save for later"
+   ],
+   "places": [
+    [
+     1,
+     1.2,
+     false
+    ],
+    [
+     2,
+     1.5,
+     true
+    ],
+    [
+     3,
+     1.2,
+     true
+    ],
+    [
+     4,
+     1.8,
+     false
+    ],
+    [
+     5,
+     1,
+     true
+    ],
+    [
+     6,
+     1.5,
+     false
+    ]
+   ]
+  },
+  "state": "FAIL",
+  "console": [],
+  "seconds": 58.89
+ }
+]
