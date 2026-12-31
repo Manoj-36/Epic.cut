@@ -304,10 +304,7 @@ export class Player {
   /** Exports in a second engine, so the preview stays free and a crash cannot take the edit with it. */
   export(project: Project, o: ExportOptions, toDisk: boolean, progress: (v: { done: number; fps: number }) => void) {
     this.pause();
-    const r: Remote = new Remote(spawn(), (m) => { if (m.type === 'needPcm') void decodePiece(r, m); else if (m.type === 'fatal') stop(new Error(m.message)); });
-    let job = 0, stop!: (e: Error) => void;
-    const stopped = new Promise<never>((_, no) => { stop = no; });
-    r.w.addEventListener('error', (e) => stop(new Error(e.message || 'The export stopped.')));
+    let r!: Remote, job = 0, stop!: (e: Error) => void, over = false;
     const run = async () => {
       if (this.device?.tier !== 'high') await this.remote.call('rest');
       const cv = new OffscreenCanvas(16, 16);
@@ -320,8 +317,15 @@ export class Player {
       job = q.id;
       return q;
     };
-    const done = Promise.race([run(), stopped]).finally(() => setTimeout(() => r.w.terminate(), 200));
+    const once = () => {
+      let heard = false; job = 0; const w = spawn(), stopped = new Promise<never>((_, no) => { stop = no; }); w.addEventListener('message', () => { heard = true; }, { once: true });
+      const mine: Remote = new Remote(w, (m) => { if (m.type === 'needPcm') void decodePiece(mine, m); else if (m.type === 'fatal') stop(new Error(m.message)); }); r = mine;
+      w.addEventListener('error', (e) => stop(Object.assign(new Error(e.message || 'The export stopped.'), { unborn: !heard && !e.message })));
+      return Promise.race([run(), stopped]).finally(() => setTimeout(() => w.terminate(), 200));
+    };
+    // An engine that never got to say a word was not loaded, as when the connection drops for a moment: it gets a second start.
+    const done = once().catch((e: Error & { unborn?: boolean }) => (e.unborn && !over ? once() : Promise.reject(e)));
     done.catch(() => {});
-    return { done, cancel: () => { if (job) { void r.call('cancel', [job]); setTimeout(() => stop(new Error('cancelled')), 1500); } else stop(new Error('cancelled')); } };
+    return { done, cancel: () => { over = true; if (job) { void r.call('cancel', [job]); setTimeout(() => stop(new Error('cancelled')), 1500); } else stop(new Error('cancelled')); } };
   }
 }
