@@ -1,0 +1,157 @@
+[
+ {
+  "id": "28-follow/point",
+  "device": "android-5-mod46",
+  "checks": [
+   {
+    "name": "nothing to follow yet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the target stands where the finger left it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "it stays on the spot",
+    "ok": true,
+    "detail": {
+     "typical": 0.7,
+     "worst": 2.3,
+     "on": [
+      270,
+      266
+     ]
+    }
+   },
+   {
+    "name": "one point sets place only",
+    "ok": true,
+    "detail": [
+     "x",
+     "y",
+     "opacity"
+    ]
+   },
+   {
+    "name": "both targets show",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "two points stay on as well",
+    "ok": true,
+    "detail": {
+     "typical": 0.6,
+     "worst": 1.6,
+     "on": [
+      255,
+      262
+     ]
+    }
+   },
+   {
+    "name": "and tell the size",
+    "ok": true,
+    "detail": [
+     0.6920793132022545,
+     0.6968989507254745
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "nothing went out",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms for the clip": 60189,
+   "star on the point": {
+    "typical": 0.7,
+    "worst": 2.3,
+    "on": [
+     270,
+     266
+    ],
+    "keys": 17
+   },
+   "two points": {
+    "typical": 0.6,
+    "worst": 1.6,
+    "on": [
+     255,
+     262
+    ],
+    "grows": 0.692,
+    "want": 0.697
+   }
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 124.091
+ },
+ {
+  "id": "30-looks/cutout",
+  "device": "android-5-mod46",
+  "checks": [
+   {
+    "name": "part of the picture became background",
+    "ok": true,
+    "detail": {
+     "px": 0.5724906921386719,
+     "toasts": []
+    }
+   },
+   {
+    "name": "the person is still there",
+    "ok": true,
+    "detail": [
+     [
+      97,
+      91,
+      40
+     ],
+     [
+      129,
+      85,
+      70
+     ]
+    ]
+   }
+  ],
+  "measures": {
+   "backgroundShare": 0.572,
+   "firstMs": 3374
+  },
+  "state": "skip",
+  "why": "looking into the engine: not on a virtual phone",
+  "console": [],
+  "seconds": 19.531
+ },
+ {
+  "id": "80-export/twiceInARow",
+  "device": "android-5-mod46",
+  "checks": [
+   {
+    "name": "one.mp4 has 30 frames",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "two.mp4 has 30 frames",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 22.796
+ }
+]
