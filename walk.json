@@ -1,0 +1,568 @@
+[
+ {
+  "id": "24-more/writePage",
+  "device": "iphone-1-se-ten",
+  "checks": [
+   {
+    "name": "opens with the words",
+    "ok": true,
+    "detail": "Hello"
+   },
+   {
+    "name": "the whole screen",
+    "ok": true,
+    "detail": [
+     1,
+     1
+    ]
+   },
+   {
+    "name": "Undo",
+    "ok": true,
+    "detail": "Hello world"
+   },
+   {
+    "name": "Redo",
+    "ok": true,
+    "detail": "Hello world\nsecond line"
+   },
+   {
+    "name": "the clip has them",
+    "ok": true,
+    "detail": "Hello world\nsecond line"
+   },
+   {
+    "name": "one caption a line, one after the other",
+    "ok": true,
+    "detail": [
+     [
+      0,
+      2.2,
+      "This is my first caption"
+     ],
+     [
+      2.2,
+      1.8600000000000003,
+      "Every line becomes one"
+     ],
+     [
+      4.0600000000000005,
+      1.8600000000000003,
+      "They follow one another"
+     ]
+    ]
+   },
+   {
+    "name": "no complaints",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 16.126
+ },
+ {
+  "id": "45-captions/withoutModel",
+  "device": "iphone-1-se-ten",
+  "checks": [
+   {
+    "name": "nothing for captions is loaded before they are opened",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "Kannada comes first, then its neighbours, Hindi and English",
+    "ok": true,
+    "detail": [
+     "kn",
+     "ta",
+     "te",
+     "ml",
+     "hi",
+     "en"
+    ]
+   },
+   {
+    "name": "says plainly that it cannot and offers no button",
+    "ok": true,
+    "detail": {
+     "langs": [
+      "kn",
+      "ta",
+      "te",
+      "ml",
+      "hi",
+      "en"
+     ],
+     "note": "Epic Cut cannot write Kannada captions by itself yet. You can type along below, or open a subtitle file.",
+     "go": false
+    }
+   },
+   {
+    "name": "the runtime stays away",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 2.495
+ },
+ {
+  "id": "45-captions/makeAndCorrect",
+  "device": "iphone-1-se-ten",
+  "checks": [
+   {
+    "name": "writes what was said",
+    "ok": true,
+    "detail": [
+     {
+      "id": "cmyazq4wwambff",
+      "start": 0.51,
+      "dur": 2.84,
+      "text": "ನಮಸ್ಕಾರ ಮೈಸೂರು ನೀರು",
+      "words": [
+       {
+        "text": "ನಮಸ್ಕಾರ",
+        "at": 0.51,
+        "p": 0.999999999328697
+       },
+       {
+        "text": "ಮೈಸೂರು",
+        "at": 1.51,
+        "p": 0.9999999991092352
+       },
+       {
+        "text": "ನೀರು",
+        "at": 2.51,
+        "p": 0.9999999991175006
+       }
+      ]
+     },
+     {
+      "id": "cmyazq4wwc1npw",
+      "start": 4.21,
+      "dur": 1.1400000000000006,
+      "text": "ಕನ್ನಡ",
+      "words": [
+       {
+        "text": "ಕನ್ನಡ",
+        "at": 4.21,
+        "p": 0.9999999991139686
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "each word at its moment",
+    "ok": true,
+    "detail": [
+     {
+      "text": "ನಮಸ್ಕಾರ",
+      "at": 0.51,
+      "p": 0.999999999328697
+     },
+     {
+      "text": "ಮೈಸೂರು",
+      "at": 1.51,
+      "p": 0.9999999991092352
+     },
+     {
+      "text": "ನೀರು",
+      "at": 2.51,
+      "p": 0.9999999991175006
+     },
+     {
+      "text": "ಕನ್ನಡ",
+      "at": 4.21,
+      "p": 0.9999999991139686
+     }
+    ]
+   },
+   {
+    "name": "asks no other site",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "a tapped word is corrected and keeps its time",
+    "ok": true,
+    "detail": [
+     {
+      "text": "ನಮಸ್ಕಾರ",
+      "at": 0.51,
+      "p": 0.999999999328697
+     },
+     {
+      "text": "ಬೆಂಗಳೂರು",
+      "at": 1.51
+     },
+     {
+      "text": "ನೀರು",
+      "at": 2.51,
+      "p": 0.9999999991175006
+     },
+     {
+      "text": "ಕನ್ನಡ",
+      "at": 4.21,
+      "p": 0.9999999991139686
+     }
+    ]
+   },
+   {
+    "name": "and the next word is open",
+    "ok": true,
+    "detail": "<input class=\"px-word\" dir=\"auto\" size=\"5\" aria-label=\"Correct the word ನೀರು\" enterkeyhint=\"next\" autocapitalize=\"off\" value=\"ನೀರು\">"
+   },
+   {
+    "name": "undo brings the word back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "undo once more takes all captions away",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "works again without downloading anything",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "seconds": 2.627
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 17.003
+ },
+ {
+  "id": "45-captions/offlineBuilt",
+  "device": "iphone-1-se-ten",
+  "checks": [
+   {
+    "name": "makes captions behind the policy",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "why": "waited 30 s for () => window.epic",
+  "console": [],
+  "seconds": 43.436
+ },
+ {
+  "id": "45-captions/speedAndCuts",
+  "device": "iphone-1-se-ten",
+  "checks": [
+   {
+    "name": "only what is left of the video is written, where it plays now",
+    "ok": true,
+    "detail": {
+     "c": [
+      {
+       "id": "cmyazrgrtbbvod",
+       "start": 0.81,
+       "dur": 1.14,
+       "text": "ಕನ್ನಡ",
+       "words": [
+        {
+         "text": "ಕನ್ನಡ",
+         "at": 0.81,
+         "p": 0.9999999991139686
+        }
+       ]
+      }
+     ],
+     "start": 3.4
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 8.451
+ },
+ {
+  "id": "45-captions/oneBar",
+  "device": "iphone-1-se-ten",
+  "checks": [
+   {
+    "name": "nothing about files before",
+    "ok": true,
+    "detail": "Captions from speechಕನ್ನಡKannadaதமிழ்Tamil · Not yetతెలుగుTelugu · Not yetമലയാളംMalayalam · Not yetहिन्दीHindi · Not yetEnglishNot yetFew wordsTwo linesLong linesGenerate captionsRead every line before you export."
+   },
+   {
+    "name": "starts at the left end",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "never goes back",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "keeps moving",
+    "ok": true,
+    "detail": 75
+   },
+   {
+    "name": "it says that it prepares, and moves meanwhile",
+    "ok": true,
+    "detail": 336
+   },
+   {
+    "name": "nothing about files on the way",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and the captions are there",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the second time brings nothing in",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the captions come in the end",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "steps": 464,
+   "longest without moving, ms": 75,
+   "where the first part ends": 1
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 15.657
+ },
+ {
+  "id": "45-captions/longAndStop",
+  "device": "iphone-1-se-ten",
+  "checks": [
+   {
+    "name": "lines arrive while it listens",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "what was heard before Stop is kept",
+    "ok": true,
+    "detail": {
+     "n": 16,
+     "at": "Writing Kannada captions34%"
+    }
+   },
+   {
+    "name": "nothing is lost or doubled in two and a half minutes",
+    "ok": true,
+    "detail": {
+     "n": 96,
+     "off": -1
+    }
+   }
+  ],
+  "measures": {
+   "secondsFor144": 5.996,
+   "longestTaskMs": 0
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 13.801
+ },
+ {
+  "id": "45-captions/whisperKind",
+  "device": "iphone-1-se-ten",
+  "checks": [
+   {
+    "name": "words with times from where it listened",
+    "ok": true,
+    "detail": [
+     {
+      "text": "ಕನ್ನಡ",
+      "at": 0.48,
+      "p": 0.9999999790593063
+     },
+     {
+      "text": "ನಮಸ್ಕಾರ",
+      "at": 1.33,
+      "p": 0.9999998765816264
+     },
+     {
+      "text": "ನೀರು",
+      "at": 2.09,
+      "p": 0.9999998750738335
+     },
+     {
+      "text": "ran",
+      "at": 2.33,
+      "p": 0.9999987229614559
+     },
+     {
+      "text": "the",
+      "at": 4.180000000000001,
+      "p": 0.999999960991233
+     },
+     {
+      "text": "big",
+      "at": 4.430000000000001,
+      "p": 0.9999999184079476
+     },
+     {
+      "text": "house",
+      "at": 4.790000000000001,
+      "p": 0.999999795657835
+     }
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 7.099
+ },
+ {
+  "id": "45-captions/oneLineAgain",
+  "device": "iphone-1-se-ten",
+  "checks": [
+   {
+    "name": "the line is heard anew and stays where it was",
+    "ok": true,
+    "detail": {
+     "id": "cmyazsdk7aphv0",
+     "start": 0.51,
+     "dur": 2.84,
+     "text": "ನಮಸ್ಕಾರ ಮೈಸೂರು ನೀರು",
+     "words": [
+      {
+       "text": "ನಮಸ್ಕಾರ",
+       "at": 0.51,
+       "p": 0.999999999328697
+      },
+      {
+       "text": "ಮೈಸೂರು",
+       "at": 1.5099999999999998,
+       "p": 0.9999999991092352
+      },
+      {
+       "text": "ನೀರು",
+       "at": 2.51,
+       "p": 0.9999999991175006
+      }
+     ]
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 6.767
+ },
+ {
+  "id": "45-captions/badDownloads",
+  "device": "iphone-1-se-ten",
+  "checks": [
+   {
+    "name": "a damaged part is refused",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a cut connection is said plainly",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the next try works",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 19.317
+ },
+ {
+  "id": "45-captions/realModel",
+  "device": "iphone-1-se-ten",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "set EPIC_MODELS to try real models",
+  "console": [],
+  "seconds": 1.981
+ },
+ {
+  "id": "45-captions/realPeople",
+  "device": "iphone-1-se-ten",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "no answer from the phone in 170 s: script",
+  "console": [],
+  "seconds": 177.197
+ },
+ {
+  "id": "45-captions/pictures",
+  "device": "iphone-1-se-ten",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "no answer from the phone in 170 s: script",
+  "console": [],
+  "seconds": 174.24
+ },
+ {
+  "id": "50-time/slowmo",
+  "device": "iphone-1-se-ten",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "no answer from the phone in 170 s: script",
+  "console": [],
+  "seconds": 173.239
+ },
+ {
+  "id": "97-way/knownStep",
+  "device": "iphone-1-se-ten",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "no answer from the phone in 170 s: script",
+  "console": [],
+  "seconds": 172.18
+ },
+ {
+  "id": "97-way/between",
+  "device": "iphone-1-se-ten",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "no answer from the phone in 170 s: script",
+  "console": [],
+  "seconds": 172.091
+ },
+ {
+  "id": "97-way/inARow",
+  "device": "iphone-1-se-ten",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "no answer from the phone in 170 s: script",
+  "console": [],
+  "seconds": 172.689
+ }
+]
