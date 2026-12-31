@@ -1,0 +1,9 @@
+15.8 go 3014 ms slow "http://127.0.0.1:5290/"
+22.3 eval 5310 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+28.4 eval 2138 ms slow "((x) => T.imp(...x))(...[[\"noisy.mp4\"]])"
+30.5 eval 3216 ms slow "((q) => T.load(q))(...[{\"v\":1,\"id\":\"pmyb45czz0zdzd\",\"name\":\"Test\",\"created\":1798694306063,\"modified\":1798694306063,\"width\":720,\"heig
+34.2 eval 2399 ms slow "(async (at, d, k) => { await T.flush(); const { l, r } = await epic.player.remote.call('mixdown', [at, d]); return k ? Array.from(l.map((v, i) => (v 
+36.6 eval 7952 ms slow "(async (at, d, k) => { await T.flush(); const { l, r } = await epic.player.remote.call('mixdown', [at, d]); return k ? Array.from(l.map((v, i) => (v 
+100.7 eval 1627 ms slow "(async (at, d, k) => { await T.flush(); const { l, r } = await epic.player.remote.call('mixdown', [at, d]); return k ? Array.from(l.map((v, i) => (v 
+146.6 eval 1715 ms slow "(async (at, d, k) => { await T.flush(); const { l, r } = await epic.player.remote.call('mixdown', [at, d]); return k ? Array.from(l.map((v, i) => (v 
+151.2 eval 7246 ms slow "(async (p, opt, disk) => {\n    const E = window.epic, job = E.player.export(p ?? E.get().project, opt, disk, (v) => { globalThis.__prog = v; });\n  
