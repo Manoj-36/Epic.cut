@@ -10,6 +10,7 @@ import { FilePick } from './inspect/FilePick.tsx';
 import { Glyph, Hint, secs } from './inspect/shared.tsx';
 import { flipKept, useKept } from './inspect/favs.ts';
 import { hear, hearFile, placeSound, putSound, quiet, swapFor, usePreview, useSwap } from './inspect/preview.ts';
+import { Aloud } from './inspect/Aloud.tsx';
 import { Prompter, keepPrompter, prompterStart } from './inspect/Prompter.tsx';
 import { level, recording, startTake, stopTake } from './inspect/recorder.ts';
 
@@ -87,7 +88,7 @@ const Mine = () => {
   );
 };
 
-type Part = 'music' | 'sounds' | 'record' | 'files';
+type Part = 'music' | 'sounds' | 'say' | 'record' | 'files';
 let lastPart: Part = 'music';
 /** Which part of the sounds opens next. */
 export const startWith = (p: Part) => { lastPart = p; };
@@ -98,9 +99,9 @@ export const Audio = () => {
   return (
     <div className="px">
       {swap && <div className="px-line px-swap"><Icon n="replace" s={18} /><span className="grow">Choose the new sound</span><Btn small onClick={() => swapFor(null)}>Cancel</Btn></div>}
-      <div className="px-top"><Tabs items={[{ id: 'music', name: 'Music' }, { id: 'sounds', name: 'Sound FX' }, { id: 'record', name: 'Record' }, { id: 'files', name: 'Yours' }]} value={part} onChange={(v) => { quiet(); lastPart = v; setPart(v); }} /></div>
-      {part === 'music' ? <Shelf key="m" list={MUSIC} find="Find music" /> : part === 'sounds' ? <Shelf key="s" list={SOUNDS} find="Find a sound effect" /> : part === 'record' ? <Record /> : <Mine />}
-      {part !== 'record' && part !== 'files' && <Hint>Made by Epic Cut on this device, free to use in any video.</Hint>}
+      <div className="px-top"><Tabs items={[{ id: 'music', name: 'Music' }, { id: 'sounds', name: 'Sound FX' }, { id: 'say', name: 'Text to speech' }, { id: 'record', name: 'Record' }, { id: 'files', name: 'Yours' }]} value={part} onChange={(v) => { quiet(); lastPart = v; setPart(v); }} /></div>
+      {part === 'music' ? <Shelf key="m" list={MUSIC} find="Find music" /> : part === 'sounds' ? <Shelf key="s" list={SOUNDS} find="Find a sound effect" /> : part === 'say' ? <Aloud /> : part === 'record' ? <Record /> : <Mine />}
+      {part !== 'record' && part !== 'say' && part !== 'files' && <Hint>Made by Epic Cut on this device, free to use in any video.</Hint>}
     </div>
   );
 };

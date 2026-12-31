@@ -15,7 +15,7 @@ Not covered: the filters, effects and transitions themselves. CapCraft has about
 
 ## Counts
 
-On 31 December: 269 have, 2 badly placed, 19 missing (8 of these are Draw, which waits; 6 need a voice or a picture model). Rows marked "have (30 Dec)" were built or moved that day; the note beside them says what was missing before. The table below is the state of 28 December.
+On 31 December: 272 have, 2 badly placed, 16 missing (8 of these are Draw, which waits). Rows marked "have (30 Dec)" were built or moved that day; the note beside them says what was missing before. The table below is the state of 28 December.
 
 | Table | Rows | Have | Badly placed | Missing |
 |---|---|---|---|---|
@@ -144,7 +144,7 @@ Have 16, badly placed 5, missing 15.
 | Audio > Record | Teleprompter | Typed words scroll over the picture while recording | have (30 Dec) | Build |
 | Audio > Record | Enhance voice (off) | Cleaner voice on the take | have | Toggle Reduce background noise (on) |
 | Audio > Record | Voice changer (None) | A voice effect on the take | have (30 Dec) | Afterwards in Volume > Voice |
-| Audio > Text to audio | Words up to 600 letters, voice model, voice, Generate | Spoken clip at the playhead | missing | Build with a small free voice model (check Kannada first) |
+| Audio > Text to audio | Words up to 600 letters, voice model, voice, Generate | Spoken clip at the playhead | have (31 Dec) | Audio > Text to speech: six languages, two voices, speed, words as captions |
 | Root | 3 Text (group) | Add text, Auto Captions, Stickers, Draw, line, Text template, Text to audio, Auto lyrics | have (31 Dec) | A short row: Add text, Captions, Stickers, Text templates, All texts, 3D text. Draw waits; text to audio and auto lyrics need a voice model |
 | Text > Draw | See Shape and drawing | Freehand lines | missing | See there |
 | Text > Auto lyrics | Same sheet as captions | Parts the voice from the music first, then writes it down | missing | Captions already hear songs partly; voice parting is missing |
@@ -300,7 +300,7 @@ Have 37, badly placed 0, missing 3.
 | Bar | 2 Split, 5 Delete, 6 Duplicate |  | have | Same |
 | Bar | 3 Style | Opens the sheet on Styles | have | Style |
 | Bar | 4 Animations | In, Out, Loop | have | Animations |
-| Bar | 7 Text to speech | Reads this text aloud: voice model, voice | missing | Build with Text to audio |
+| Bar | 7 Text to speech | Reads this text aloud: voice model, voice | have (31 Dec) | At the place of the text |
 | Bar | 8 Lasting text | Stretches the text over the whole video | have | Same |
 | Bar | 9 Effects | Opens the sheet on Effects (word art) | have | 37 looks of our own |
 | Bar | 10 Tracking |  | have | Tracking |
@@ -460,7 +460,7 @@ Have 10, badly placed 1, missing 4.
 | Caption bar | 1 Split, 2 Style, 4 Duplicate, 5 Delete, 7 Basic, 8 Layers |  | have | Text bar |
 | Caption bar > Style | Text sheet with "Apply to all captions" (on) | Also for templates, fonts, bubbles | have | Same |
 | Caption bar > Edit captions | 3 All lines with time and play; Select, Delete (n) | One undo step | have | Same button; opens Captions |
-| Caption bar | 6 Text to speech |  | missing | With Text to audio |
+| Caption bar | 6 Text to speech |  | have (31 Dec) | One caption, or all of them, each in time for the next |
 
 ## Export
 

@@ -12,7 +12,7 @@ import { seekInto, soundOf, underHead } from './actions.ts';
 
 interface One { id: string; icon: string; name: string; tip?: string; run: () => void; off?: boolean; on?: boolean; bad?: boolean }
 /** What is reached for most stands first. */
-const ORDER = ['text', 'basic', 'effect', 'filter', 'speed', 'track', 'cutout', 'anim', 'audio', 'adjust', 'mask', 'chroma', 'retouch', 'quality', 'relight', 'kf', 'layer'];
+const ORDER = ['text', 'basic', 'effect', 'filter', 'speed', 'track', 'cutout', 'anim', 'say', 'audio', 'adjust', 'mask', 'chroma', 'retouch', 'quality', 'relight', 'kf', 'layer'];
 const FX = new Set(['effect', 'filter']), SHORT: Record<string, string> = { quality: 'Quality' };
 /** The clip a button works on: the chosen one, else the one under the playhead, which is chosen then. */
 const aim = (): Clip | null => { const c = primary() ?? underHead(); if (!c) { toast('Add a clip first.'); return null; } if (!get().sel.length) select(c.id); return c; };

@@ -49,11 +49,11 @@ const FIRST: Record<string, string[]> = {
 /** What a sound can be given, on its own or in a video. */
 const sounds = (tab: (id: string) => () => void): Item[] => [['isolate', 'isolate', 'Isolate voice', tab('isolate')], ['voice', 'voice', 'Audio effects', tab('voice')], ['clean', 'clean', 'Reduce noise', tab('clean')], ['enhance', 'enhance', 'Enhance voice', tab('enhance')], ['loud', 'loud', 'Loudness', tab('loud')]];
 /** The row of a text, in the order people know it. */
-const TEXT_ROW = ['addtext', 'text', 'anim', 'del', 'split', 'dup', 'lasting', 'art', 'fonts', 'bubbles', 'track', 'lines', 'layer', 'basic', 'many', 'texts', 'caplines', 'key', 'kf'];
+const TEXT_ROW = ['addtext', 'text', 'anim', 'del', 'split', 'dup', 'say', 'lasting', 'art', 'fonts', 'bubbles', 'track', 'lines', 'layer', 'basic', 'many', 'texts', 'caplines', 'key', 'kf'];
 const textTools = (c: Clip, tab: (id: string) => () => void): Item[] => {
   const on = (f: () => void) => () => { tab('text')(); f(); }, fresh = () => { set({ sel: [] }); addText(); };
   return [['addtext', 'addText', 'Add text', fresh], ['text', 'edit', 'Style', on(() => openWords('styles'))], ['anim', 'anim', 'Animations', on(() => openWords('anims'))],
-    ['lasting', 'lasting', 'Lasting text', () => lastingText(c.id)],
+    ['say', 'say', 'Text to speech', tab('say')], ['lasting', 'lasting', 'Lasting text', () => lastingText(c.id)],
     ['art', 'effects', 'Effects', on(() => openWords('effects'))], ['fonts', 'text', 'Fonts', on(() => openWords('fonts'))], ['bubbles', 'bubble', 'Bubbles', on(() => openWords('bubbles'))],
     ...(c.caption ? [['caplines', 'captions', 'Edit captions', sheet('captions')] as Item] : [['texts', 'rows', 'All texts', openTexts] as Item]),
     ['lines', 'lines', 'Auto split', () => splitText(c.id)]];
