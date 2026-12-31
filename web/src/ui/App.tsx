@@ -8,7 +8,7 @@ import { Grip, usePanes } from './Grip.tsx';
 import { Icon } from './icons.tsx';
 import { usePhone, useSideways } from './phone.ts';
 import { flipProject } from './edit/switches.ts';
-import { act, askLook, copy, copyLook, cutOut, get, hasCopy, paste, player, redo, select, set, undo, useClip, useStore } from './store.ts';
+import { act, askLook, copy, copyLook, cutOut, get, hasCopy, paste, player, redo, select, set, undo, useClip, useStore, primary } from './store.ts';
 import { Stage, shown } from './stage/Stage.tsx';
 import { Transport } from './stage/Transport.tsx';
 import { Timeline } from './timeline/Timeline.tsx';
@@ -72,6 +72,7 @@ const TopBar = () => {
       <Btn icon="undo" title="Undo" disabled={!(can & 1)} onClick={undo} /><Btn icon="redo" title="Redo" disabled={!(can & 2)} onClick={redo} />
       <span className="grow" />
       <SpaceSwitch on={false} /><span className="grow" />
+      <Btn icon="search" title="Search tools, effects and sounds" onClick={() => set({ sheet: 'find' })} />
       <span className="onlyhere" title="Your videos stay on this device. Nothing is uploaded."><Icon n="shield" s={17} />On this device only</span>
       <SizeButton />
       <button type="button" className="go" onClick={() => set({ exportOpen: true })}>Export</button>
@@ -83,13 +84,16 @@ const Sheet = ({ title, children }: { title: string; children: ReactNode }) => (
   <div className="sheet"><header><h2>{title}</h2><Btn icon="check" title="Done" onClick={() => set({ sheet: null, mode: 'none' })} /></header><div className="sheet-body" key={title}>{children}</div></div>
 );
 
+/** Effects and filters are chosen on the left; the one the clip wears already shows its strength on the right then. */
+const goTo = (panel: string) => { const c = primary(), id = panel === 'effects' ? 'effect' : panel === 'filters' ? 'filter' : null; set({ panel, ...(id && c?.[id] ? { inspect: id } : {}) }); };
+
 const Desktop = () => {
   const panel = useStore((s) => s.panel), box = useRef<HTMLDivElement>(null), layers = useLayers();
   usePanes(box); useGlide(box, `${layers}`);
   return (
     <div className={`desk${layers ? '' : ' thin'}`} ref={box}>
       <TopBar />
-      <nav className="rail">{LIBRARY.map((t) => <button type="button" key={t.id} className={t.id === panel ? 'on' : ''} aria-pressed={t.id === panel} onClick={() => set({ panel: t.id })}><Icon n={t.icon} /><span>{t.name}</span></button>)}</nav>
+      <nav className="rail">{LIBRARY.map((t) => <button type="button" key={t.id} className={t.id === panel ? 'on' : ''} aria-pressed={t.id === panel} onClick={() => goTo(t.id)}><Icon n={t.icon} /><span>{t.name}</span></button>)}</nav>
       <aside className="lib"><Library id={panel} /></aside>
       <main className="mid"><Stage /><Transport /></main>
       <aside className="insp"><Inspector /></aside>

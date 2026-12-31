@@ -1,5 +1,6 @@
 // Controls for the selected clip. A column on desktop; on the phone each tab opens as its own sheet.
 import type { Clip } from '../../core/model.ts';
+import { EFFECTS, FILTERS } from '../../core/catalog.ts';
 import { Icon } from '../icons.tsx';
 import { needOf } from '../../core/wear.ts';
 import { usePhone } from '../phone.ts';
@@ -10,7 +11,7 @@ import { Speed } from './inspect/Speed.tsx';
 import { Keys } from './inspect/Keys.tsx';
 import { Animate } from './inspect/Anim.tsx';
 import { AdjustTab, ChromaTab, CutoutTab, MaskTab } from './inspect/Look.tsx';
-import { BeatsTab, CleanTab, EnhanceTab, FadeTab, LoudTab, Sound, VoiceTab } from './inspect/Sound.tsx';
+import { BeatsTab, CleanTab, IsolateTab, EnhanceTab, FadeTab, LoudTab, Sound, VoiceTab } from './inspect/Sound.tsx';
 import { Words } from './inspect/Words.tsx';
 import { ProjectTab } from './inspect/ProjectTab.tsx';
 import { EffectPicker, FilterPicker } from './inspect/pickers.tsx';
@@ -47,27 +48,38 @@ const FOR: Record<Clip['kind'], string[]> = {
 /** On a phone these have a sheet of their own; on a computer they stand together under Sound. */
 const OWN: typeof TABS = {
   blend: { name: 'Blend', icon: 'blend', view: BlendTab }, steady: { name: 'Stabilize', icon: 'steady', view: SteadyTab },
-  voice: { name: 'Audio effects', icon: 'voice', view: VoiceTab }, fade: { name: 'Fade', icon: 'fade', view: FadeTab }, clean: { name: 'Reduce noise', icon: 'clean', view: CleanTab }, enhance: { name: 'Enhance voice', icon: 'enhance', view: EnhanceTab }, loud: { name: 'Loudness', icon: 'loud', view: LoudTab }, beats: { name: 'Beats', icon: 'beats', view: BeatsTab },
+  voice: { name: 'Audio effects', icon: 'voice', view: VoiceTab }, fade: { name: 'Fade', icon: 'fade', view: FadeTab }, isolate: { name: 'Isolate voice', icon: 'isolate', view: IsolateTab }, clean: { name: 'Reduce noise', icon: 'clean', view: CleanTab }, enhance: { name: 'Enhance voice', icon: 'enhance', view: EnhanceTab }, loud: { name: 'Loudness', icon: 'loud', view: LoudTab }, beats: { name: 'Beats', icon: 'beats', view: BeatsTab },
 };
 export const sheetFor = (c: Clip, id: string | null): { id: string; name: string } | undefined => tabsFor(c).find((t) => t.id === id) ?? (id && Object.hasOwn(OWN, id) && (c.kind === 'audio' || c.kind === 'video' || id === 'blend') ? { id, name: OWN[id].name } : undefined);
 const lists = new Map<Clip['kind'], { id: string; name: string; icon: string }[]>();
-export const tabsFor = (c: Clip): { id: string; name: string; icon: string }[] => {
-  let l = lists.get(c.kind);
-  if (!l) lists.set(c.kind, (l = FOR[c.kind].map((id) => ({ id, name: TABS[id].name, icon: TABS[id].icon }))));
+export const tabsFor = (c: Clip | Clip['kind']): { id: string; name: string; icon: string }[] => {
+  const kind = typeof c === 'string' ? c : c.kind; let l = lists.get(kind);
+  if (!l) lists.set(kind, (l = FOR[kind].map((id) => ({ id, name: TABS[id].name, icon: TABS[id].icon }))));
   return l;
+};
+
+/** On a computer: which settings are open for a clip. Those of an effect or a filter only while it wears one; a layer opens on what it is there for. */
+export const showing = (c: Clip | null, want: string): string => {
+  if (!c) return ''; const bare = (id: string) => (id === 'effect' && !c.effect) || (id === 'filter' && !c.filter);
+  if (Object.hasOwn(OWN, want) && sheetFor(c, want)) return want; if (tabsFor(c).some((t) => t.id === want) && !bare(want)) return want;
+  return c.kind === 'fx' ? (c.effect ? 'effect' : c.filter ? 'filter' : 'adjust') : tabsFor(c)[0].id;
+};
+/** What the clip wears stands above its first settings, one tap from its strength. Choosing another one happens in the library on the left. */
+const Worn = ({ c }: { c: Clip }) => {
+  const l = (['effect', 'filter'] as const).flatMap((k) => { const x = c[k] && (k === 'effect' ? EFFECTS : FILTERS).find((q) => q.id === c[k]); return x ? [{ k, name: x.name }] : []; });
+  return l.length ? <div className="px-worn">{l.map(({ k, name }) => <button type="button" key={k} onClick={() => set({ inspect: k, panel: k === 'effect' ? 'effects' : 'filters' })}><Icon n={k === 'effect' ? 'effects' : 'filters'} s={17} /><span><small>{k === 'effect' ? 'Effect' : 'Filter'}</small>{name}</span><Icon n="next" s={16} /></button>)}</div> : null;
 };
 
 export const Inspector = ({ only }: { only?: string }) => {
   const c = useClip(), want = useStore((s) => s.inspect), many = useStore((s) => s.sel.length);
   if (!c) return only ? null : <div className="px"><h2>Project</h2><ProjectTab /></div>;
-  const tabs = tabsFor(c), id = only ?? (tabs.some((t) => t.id === want) ? want : tabs[0].id), V = (TABS[id] ?? OWN[id])?.view;
+  const id = only ?? showing(c, want), T = TABS[id] ?? OWN[id], V = T?.view;
   return (
-    <div className={only ? 'px' : 'px px-side'}>
-      {!only && <div className="px-tabs" role="tablist" aria-orientation="vertical">{tabs.map((t) => <button type="button" key={t.id} role="tab" aria-selected={t.id === id} className={t.id === id ? 'on' : ''} onClick={() => set({ inspect: t.id, mode: 'none' })}><Icon n={t.icon} s={19} /><span>{t.name}</span></button>)}</div>}
-      <div className="px-in-side">
+    <div className="px">
+      {!only && <h2 className="px-head"><Icon n={T?.icon ?? 'canvas'} s={18} />{T?.name}</h2>}
       {many > 1 && <p className="px-many">{many} clips selected. Changes go to all of them.</p>}
+      {!only && c.kind !== 'fx' && id === tabsFor(c)[0].id && <Worn c={c} />}
       {V && <V key={c.id} c={c} />}
-      </div>
     </div>
   );
 };

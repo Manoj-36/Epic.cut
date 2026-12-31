@@ -27,7 +27,7 @@ export const replaceClip = (c: Clip) => openPick({ title: 'Replace the clip', go
 export const replaceSound = (c: Clip) => { swapFor(c.id); set({ sheet: 'audio', panel: 'audio' }); };
 /** Another sound in the same place, as long as before where it can be, with all that was set. */
 export const swapSound = (id: string, a: Asset) => {
-  edit((p) => { const f = findClip(p, id); if (!f) return; const c = f.clip, was = c.dur; c.assetId = a.id; c.in = 0; c.span = Math.min(a.duration, was * (c.curve ? 1 : c.speed)); delete c.even; retime(c); if (c.dur > was + 1e-3) c.dur = was; }); settle();
+  edit((p) => { const f = findClip(p, id); if (!f) return; const c = f.clip, was = c.dur; c.assetId = a.id; c.in = 0; c.span = Math.min(a.duration, was * (c.curve ? 1 : c.speed)); delete c.even; delete c.parts; retime(c); if (c.dur > was + 1e-3) c.dur = was; }); settle();
 };
 /** Puts other media into a clip and keeps its place, length and look. */
 export const swapMedia = (id: string, a: Asset) => {
@@ -35,7 +35,7 @@ export const swapMedia = (id: string, a: Asset) => {
   edit((p) => {
     const f = findClip(p, id); if (!f) return;
     const c = f.clip, dur = c.dur;
-    c.assetId = a.id; delete c.matte; delete c.scene; delete c.steady; delete c.worn; delete c.quickCut; c.kind = a.kind; c.still = false; c.in = 0; c.crop = { l: 0, t: 0, r: 0, b: 0 };
+    c.assetId = a.id; delete c.matte; delete c.scene; delete c.steady; delete c.parts; delete c.worn; delete c.quickCut; c.kind = a.kind; c.still = false; c.in = 0; c.crop = { l: 0, t: 0, r: 0, b: 0 };
     if (a.kind === 'image') { c.span = 0; c.speed = 1; c.curve = null; c.reverse = false; c.dur = dur; } else { c.span = c.curve ? Math.min(a.duration, c.span || dur) : Math.min(a.duration, dur * c.speed); retime(c); }
   });
 };
