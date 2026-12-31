@@ -30,7 +30,7 @@ const sits = (id, on, off, at) => {
   }
   for (let i = 0; i < d.length; i++) {
     const v = ch(i); if (d[i] < -2) { inn++; a += id === 'greenbody' ? green(i) : id === 'greenback' || id === 'motiontail' || id === 'highlight' ? v <= 36 : id === 'censor' ? on[4 * i] + on[4 * i + 1] + on[4 * i + 2] < 45 : id === 'toonbody' ? v > 4 /* flat colours of a drawn figure hardly change; that the rest stays is what counts here */ : v > 24; }
-    else if (d[i] > 0.035 * H) { out++; b += id === 'greenback' ? green(i) : id === 'greenbody' || id === 'toonbody' || id === 'censor' ? v <= 24 : id === 'highlight' ? v > 24 || (on[4 * i] + on[4 * i + 1] + on[4 * i + 2]) * 1.6 < off[4 * i] + off[4 * i + 1] + off[4 * i + 2] /* dark ground cannot fall by much */ : id === 'heatbody' ? v > 24 : id === 'motiontail' ? v > 24 : 1; }
+    else if (d[i] > (id === 'highlight' ? 0.12 /* the light round the person reaches out */ : 0.035) * H) { out++; b += id === 'greenback' ? green(i) : id === 'greenbody' || id === 'toonbody' || id === 'censor' ? v <= 24 : id === 'highlight' ? v > 24 || (on[4 * i] + on[4 * i + 1] + on[4 * i + 2]) * 1.6 < off[4 * i] + off[4 * i + 1] + off[4 * i + 2] /* dark ground cannot fall by much */ : id === 'heatbody' ? v > 24 : id === 'motiontail' ? v > 24 : 1; }
   }
   if (id === 'motiontail') return part(b, out) > 0.4 ? part(a, inn) : 0;
   return Math.min(part(a, inn), id === 'colormask' ? 100 : part(b, out));
