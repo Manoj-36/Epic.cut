@@ -1,7 +1,7 @@
 // Voice and background apart, in the real app: separated, heard, set, kept, given a clip of its own, and exported.
 import path from 'node:path';
 import { imp, load, project, put, tool, tools } from '../build.mjs';
-import { OUT, exportTo, sleep, soundOf } from '../lib.mjs';
+import { OUT, exportTo, skip, sleep, soundOf } from '../lib.mjs';
 const mix = (t, at, dur, step = 1) => t.ev(async (at, d, k) => { /* the kit of the page is gone after a reload */ await (globalThis.T ? T.flush() : new Promise((ok) => setTimeout(ok, 300))); const { l, r } = await epic.player.remote.call('mixdown', [at, d]); return k ? Array.from(l.map((v, i) => (v + r[i]) / Math.SQRT2).filter((_, i) => i % k === 0), (q) => Math.round(q * 32768)) : Math.sqrt(l.reduce((s, v) => s + v * v, 0) / l.length); }, at, dur, step);
 const rms = (t, at, dur) => mix(t, at, dur, 0), db = (a, b) => 20 * Math.log10((a + 1e-9) / (b + 1e-9));
 const clips = (t) => t.ev(() => epic.get().project.tracks.flatMap((k) => k.clips.map((c) => ({ ...c, on: k.kind }))));
@@ -39,5 +39,12 @@ export default {
     await press(t, 'Voice only'); await sleep(300); await t.ev(() => document.querySelector('.wk-min')?.click()); t.check('made small it goes on', await until(t, async () => (await clips(t))[0].parts, 240)); await t.ev(() => epic.player.pause()); const was = await rms(t, ...NOISE), id = (await clips(t))[0].parts.id; await sleep(2500);
     await t.page.reload({ waitUntil: 'load' }); await t.page.waitForFunction('!!window.epic', { timeout: 40000 }); const back = await until(t, () => t.ev((x) => epic.get().view === 'editor' && epic.player.blobs.has(x) && epic.get().project.assets.every((a) => epic.player.blobs.has(a.id)) && epic.get().project.tracks[0].clips[0]?.parts?.id === x, id), 30); await t.ev(() => epic.player.ready); t.check('opened again, it is there', back, await t.ev(() => [epic.get().view, epic.get().project.files.map((x) => x.kind)])); let now = 0; for (let i = 0; i < 20 && !now; i++) { await sleep(800); now = await rms(t, ...NOISE); } /* a slow phone still opens the file */ t.check('and sounds the same', back && Math.abs(db(now, was)) < 0.5, [was, now]);
     t.check('no script errors', !t.errors.length, t.errors.slice(0, 3));
+  },
+  /** Five minutes of talk in noise. Only where the clip was made for it: ffmpeg, say.mp4 and pink noise, again and again. */
+  async longClip(t) {
+    if (!process.env.EPIC_LONG) skip('takes many minutes'); const [a] = await imp(t, 'street-long.mp4'); const p = project([a], 720, 1280), v = put(p, a); await load(t, p); await sleep(1500); const was = await rms(t, 200, 5); await open(t, v.id); const t0 = Date.now(); await press(t, 'Voice only'); let last = '', at = Date.now();
+    const done = await until(t, async () => { const [c, w] = await t.ev(() => [!!epic.get().project.tracks[0].clips[0].parts, document.querySelector('.wk')?.innerText.replace(/\s+/g, ' ') ?? '']); if (Date.now() - at > 30000) { at = Date.now(); last = w; console.log(`    ${Math.round((at - t0) / 1000)} s: ${w}`); } return c; }, 1500);
+    t.check('done', done, last); t.measure('clip, seconds', Math.round(a.duration)); t.measure('took, seconds', Math.round((Date.now() - t0) / 1000)); await t.ev(() => epic.player.pause()); t.measure('kept, MB', await t.ev(() => Math.round(epic.get().project.files.reduce((s, x) => s + x.size, 0) / 1e5) / 10));
+    const now = await rms(t, 200, 5); t.check('a different sound in the middle', now > 0 && Math.abs(db(now, was)) > 0.05, [was, now]); await t.ev(() => epic.player.play(150)); await sleep(6000); const at1 = await t.ev(() => epic.player.now()); t.check('it plays on', at1 > 152, at1); await t.ev(() => epic.player.pause()); t.check('no script errors', !t.errors.length, t.errors.slice(0, 3));
   },
 };

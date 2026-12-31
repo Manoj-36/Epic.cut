@@ -80,6 +80,7 @@ Points and text count as right within 6 points of 720.
 - **(a)** text 98 to 100% on the made-up clips.
 - **(b)** as an iPhone and as a weak Android phone: points 100%, text on a surface made with a loop 99.7 to 100%.
 - **(c)** the 10 s clip, nine loops: 98.8% within 6 of 720 (97.9% from the scan alone). The 32.5 s clip, twelve loops, followed up to 20 s to each side: 87% (73% from the scan alone; 84% when surfaces were only moved, not sized and turned). By a single tap, nine places: 93%. The weakest are a field with few points (67%) and a far hill marked with four points of different distance (67%): there the ground is not one flat surface.
+- **31 December, the same clips and measure:** the 32.5 s clip 91.1% (was 87), up to 5 s to each side 95 (92), up to 3 s 97 (94); the 10 s clip 98.9%. Weakest: far hill 72%, field 76%. What changed: the twelve marked points nearest to the middle are followed (was eight, wide apart, and the middle itself), up to 30 s to each side (was 20), and a point the scan placed badly (more than 0.8 points off on average) is also followed where the scan saw it. Tried and dropped: 4, 5, 8 or 14 points (89.6 to 90.4), wide apart (89.8), with the middle (88.9).
 
 ## Results, 24 December, first round
 

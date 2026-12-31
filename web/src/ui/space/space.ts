@@ -139,8 +139,8 @@ const finer = async (id: string, q: Target, m: Marked) => {
       const r = await ask({ type: 'spot', ...rest, ...(one ? {} : { known: { p: [...q.at], n: q.n, sure: 1 } }) }).catch(() => null); if (r?.type !== 'spot' || !same()) return;
       if (!one) to = settled(f, q, r.at); else if (r.at.sure >= 0.3) to = targetAt(f, look, r.at); const { at, turn, size, stand } = sheetFor(f, to, ''); if (to !== q) put((x) => ({ ...x, at, turn, size, stand }));
     }
-    // what is followed: some of the marked points that lie on the surface, wide apart, and its middle
-    const h = await hold(rest, [...grips(f, q, m.marks), { ...q.look, at: [...to.at] }], to.at); if (h && same()) put((x) => ({ ...x, ...h }));
+    // what is followed: the marked points on the surface nearest to its middle; with few of them the middle too
+    const held = grips(f, q, m.marks), h = await hold(rest, held.length > 2 ? held : [...held, { ...q.look, at: [...to.at] }], to.at); if (h && same()) put((x) => ({ ...x, ...h }));
   });
 };
 type Rest = { from: ReturnType<typeof footage>; file: SceneFile; shot: number; i: number; u: number; v: number; side: number };
