@@ -1,0 +1,7 @@
+16.8 go 3863 ms slow "http://127.0.0.1:5290/__blank"
+21.0 eval 2037 ms slow "({r:document.readyState,u:location.href})"
+23.2 go 1504 ms slow "http://127.0.0.1:5290/"
+26.0 eval 2640 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+28.7 eval 5910 ms slow "((x) => T.imp(...x))(...[[\"track-thing.mp4\"]])"
+59.3 eval 4673 ms slow "(async () => { const t0 = performance.now(); const s = await T.look(1, 180, 180); const first = performance.now() - t0; return { s, first, toasts: T.
+67.1 eval 1893 ms slow "(async (p, opt, disk) => {\n    const E = window.epic, job = E.player.export(p ?? E.get().project, opt, disk, (v) => { globalThis.__prog = v; });\n  
