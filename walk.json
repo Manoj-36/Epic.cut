@@ -1,0 +1,941 @@
+[
+ {
+  "id": "24-more/writePage",
+  "device": "android-1-small-low-end-ten",
+  "checks": [
+   {
+    "name": "opens with the words",
+    "ok": true,
+    "detail": "Hello"
+   },
+   {
+    "name": "the whole screen",
+    "ok": true,
+    "detail": [
+     1,
+     1
+    ]
+   },
+   {
+    "name": "Undo",
+    "ok": true,
+    "detail": "Hello world"
+   },
+   {
+    "name": "Redo",
+    "ok": true,
+    "detail": "Hello world\nsecond line"
+   },
+   {
+    "name": "the clip has them",
+    "ok": true,
+    "detail": "Hello world\nsecond line"
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "why": "no button Try an example on the writing page",
+  "console": [],
+  "seconds": 37.257
+ },
+ {
+  "id": "45-captions/withoutModel",
+  "device": "android-1-small-low-end-ten",
+  "checks": [
+   {
+    "name": "nothing for captions is loaded before they are opened",
+    "ok": true,
+    "detail": [
+     "/assets/ort-wasm-simd-threaded-CHmimNmt.bin"
+    ]
+   },
+   {
+    "name": "Kannada comes first, then its neighbours, Hindi and English",
+    "ok": true,
+    "detail": [
+     "kn",
+     "ta",
+     "te",
+     "ml",
+     "hi",
+     "en"
+    ]
+   },
+   {
+    "name": "says plainly that it cannot and offers no button",
+    "ok": true,
+    "detail": {
+     "langs": [
+      "kn",
+      "ta",
+      "te",
+      "ml",
+      "hi",
+      "en"
+     ],
+     "note": "Epic Cut cannot write Kannada captions by itself yet. You can type along below, or open a subtitle file.",
+     "go": false
+    }
+   },
+   {
+    "name": "the runtime stays away",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 8.269
+ },
+ {
+  "id": "45-captions/makeAndCorrect",
+  "device": "android-1-small-low-end-ten",
+  "checks": [
+   {
+    "name": "writes what was said",
+    "ok": true,
+    "detail": [
+     {
+      "id": "cmyazhcgmadaix",
+      "start": 0.51,
+      "dur": 2.84,
+      "text": "ನಮಸ್ಕಾರ ಮೈಸೂರು ನೀರು",
+      "words": [
+       {
+        "text": "ನಮಸ್ಕಾರ",
+        "at": 0.51,
+        "p": 0.999999999328697
+       },
+       {
+        "text": "ಮೈಸೂರು",
+        "at": 1.51,
+        "p": 0.9999999991092317
+       },
+       {
+        "text": "ನೀರು",
+        "at": 2.51,
+        "p": 0.9999999991175024
+       }
+      ]
+     },
+     {
+      "id": "cmyazhcgmcsp0w",
+      "start": 4.21,
+      "dur": 1.1400000000000006,
+      "text": "ಕನ್ನಡ",
+      "words": [
+       {
+        "text": "ಕನ್ನಡ",
+        "at": 4.21,
+        "p": 0.9999999991139674
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "each word at its moment",
+    "ok": true,
+    "detail": [
+     {
+      "text": "ನಮಸ್ಕಾರ",
+      "at": 0.51,
+      "p": 0.999999999328697
+     },
+     {
+      "text": "ಮೈಸೂರು",
+      "at": 1.51,
+      "p": 0.9999999991092317
+     },
+     {
+      "text": "ನೀರು",
+      "at": 2.51,
+      "p": 0.9999999991175024
+     },
+     {
+      "text": "ಕನ್ನಡ",
+      "at": 4.21,
+      "p": 0.9999999991139674
+     }
+    ]
+   },
+   {
+    "name": "asks no other site",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "a tapped word is corrected and keeps its time",
+    "ok": true,
+    "detail": [
+     {
+      "text": "ನಮಸ್ಕಾರ",
+      "at": 0.51,
+      "p": 0.999999999328697
+     },
+     {
+      "text": "ಬೆಂಗಳೂರು",
+      "at": 1.51
+     },
+     {
+      "text": "ನೀರು",
+      "at": 2.51,
+      "p": 0.9999999991175024
+     },
+     {
+      "text": "ಕನ್ನಡ",
+      "at": 4.21,
+      "p": 0.9999999991139674
+     }
+    ]
+   },
+   {
+    "name": "and the next word is open",
+    "ok": true,
+    "detail": "<input class=\"px-word\" dir=\"auto\" size=\"5\" aria-label=\"Correct the word ನೀರು\" enterkeyhint=\"next\" autocapitalize=\"off\" value=\"ನೀರು\">"
+   },
+   {
+    "name": "undo brings the word back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "undo once more takes all captions away",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "works again without downloading anything",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "seconds": 6.416
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 33.381
+ },
+ {
+  "id": "45-captions/offlineBuilt",
+  "device": "android-1-small-low-end-ten",
+  "checks": [
+   {
+    "name": "makes captions behind the policy",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and again after a restart without a network",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 22.323
+ },
+ {
+  "id": "45-captions/speedAndCuts",
+  "device": "android-1-small-low-end-ten",
+  "checks": [
+   {
+    "name": "only what is left of the video is written, where it plays now",
+    "ok": true,
+    "detail": {
+     "c": [
+      {
+       "id": "cmyazi8hhbheu0",
+       "start": 0.81,
+       "dur": 1.14,
+       "text": "ಕನ್ನಡ",
+       "words": [
+        {
+         "text": "ಕನ್ನಡ",
+         "at": 0.81,
+         "p": 0.9999999991139674
+        }
+       ]
+      }
+     ],
+     "start": 3.4
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 6.196
+ },
+ {
+  "id": "45-captions/oneBar",
+  "device": "android-1-small-low-end-ten",
+  "checks": [
+   {
+    "name": "nothing about files before",
+    "ok": true,
+    "detail": "Captions from speechಕನ್ನಡKannadaதமிழ்Tamil · Not yetతెలుగుTelugu · Not yetമലയാളംMalayalam · Not yetहिन्दीHindi · Not yetEnglishNot yetFew wordsTwo linesLong linesGenerate captionsRead every line before you export."
+   },
+   {
+    "name": "starts at the left end",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "never goes back",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "keeps moving",
+    "ok": false,
+    "detail": 2266.7000000000116
+   },
+   {
+    "name": "it says that it prepares, and moves meanwhile",
+    "ok": true,
+    "detail": 66
+   },
+   {
+    "name": "nothing about files on the way",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and the captions are there",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the second time brings nothing in",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "steps": 86,
+   "longest without moving, ms": 2267,
+   "where the first part ends": 1
+  },
+  "state": "FAIL",
+  "why": "waited 60 s for () => globalThis.__bar.end",
+  "console": [],
+  "seconds": 76.607
+ },
+ {
+  "id": "45-captions/longAndStop",
+  "device": "android-1-small-low-end-ten",
+  "checks": [
+   {
+    "name": "lines arrive while it listens",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "what was heard before Stop is kept",
+    "ok": true,
+    "detail": {
+     "n": 4,
+     "at": "Writing Kannada captions34%"
+    }
+   },
+   {
+    "name": "nothing is lost or doubled in two and a half minutes",
+    "ok": true,
+    "detail": {
+     "n": 96,
+     "off": -1
+    }
+   }
+  ],
+  "measures": {
+   "secondsFor144": 13.225,
+   "longestTaskMs": 0
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 26.672
+ },
+ {
+  "id": "45-captions/whisperKind",
+  "device": "android-1-small-low-end-ten",
+  "checks": [
+   {
+    "name": "words with times from where it listened",
+    "ok": true,
+    "detail": [
+     {
+      "text": "ಕನ್ನಡ",
+      "at": 0.48,
+      "p": 0.9999999790593063
+     },
+     {
+      "text": "ನಮಸ್ಕಾರ",
+      "at": 1.33,
+      "p": 0.9999998765816264
+     },
+     {
+      "text": "ನೀರು",
+      "at": 2.09,
+      "p": 0.9999998750738335
+     },
+     {
+      "text": "ran",
+      "at": 2.33,
+      "p": 0.9999987229614559
+     },
+     {
+      "text": "the",
+      "at": 4.180000000000001,
+      "p": 0.999999960991233
+     },
+     {
+      "text": "big",
+      "at": 4.430000000000001,
+      "p": 0.9999999184081039
+     },
+     {
+      "text": "house",
+      "at": 4.790000000000001,
+      "p": 0.999999795657835
+     }
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 13.799
+ },
+ {
+  "id": "45-captions/oneLineAgain",
+  "device": "android-1-small-low-end-ten",
+  "checks": [
+   {
+    "name": "the line is heard anew and stays where it was",
+    "ok": true,
+    "detail": {
+     "id": "cmyazkygxatjf5",
+     "start": 0.51,
+     "dur": 2.84,
+     "text": "ನಮಸ್ಕಾರ ಮೈಸೂರು ನೀರು",
+     "words": [
+      {
+       "text": "ನಮಸ್ಕಾರ",
+       "at": 0.51,
+       "p": 0.999999999328697
+      },
+      {
+       "text": "ಮೈಸೂರು",
+       "at": 1.5099999999999998,
+       "p": 0.9999999991092317
+      },
+      {
+       "text": "ನೀರು",
+       "at": 2.51,
+       "p": 0.9999999991175024
+      }
+     ]
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 11.221
+ },
+ {
+  "id": "45-captions/badDownloads",
+  "device": "android-1-small-low-end-ten",
+  "checks": [
+   {
+    "name": "a damaged part is refused",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a cut connection is said plainly",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the next try works",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 23.174
+ },
+ {
+  "id": "45-captions/realModel",
+  "device": "android-1-small-low-end-ten",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "set EPIC_MODELS to try real models",
+  "console": [],
+  "seconds": 1.952
+ },
+ {
+  "id": "45-captions/realPeople",
+  "device": "android-1-small-low-end-ten",
+  "checks": [
+   {
+    "name": "kn: most words are right",
+    "ok": true,
+    "detail": "ಪಿರಮಿಡ್ ಧ್ವನಿ ಮತ್ತು ಬೆಳಕಿನ ಪ್ರದರ್ಶನವು ಈ ಭಾಗದ ಮಕ್ಕಳಿಗೆ ಅತ್ಯಂತ ಆಸಕ್ತಿದಾಯಕ ವಿಷಯವಾಗಿದೆ ಸಹ ಕುಸ್ತಿಪಟುಗಳು ಸಹ ಲೂನಾ ಅವರಿಗೆ ಗೌರವ ಸಲ್ಲಿಸಿದರು ಮಹಿಳೆ ಮಹಿಳಾ ಪ್ರವಾಸಿಗರು ತಮ್ಮ ನಿಜವಾದ ವೈವಾಹಿಕ ಸ್ಥಾನಮಾನ ಏನೇ ಇದ್ದರೂ ತಾ ವಿವಾಹಿತರು ಎಂದು ಹೇಳಿಕೊಳ್ಳುವುದು ಸೂಕ್ತವಾಗಿದೆ"
+   },
+   {
+    "name": "kn: in order and inside the video",
+    "ok": true,
+    "detail": [
+     {
+      "text": "ಪಿರಮಿಡ್",
+      "at": 1.8400000000000003,
+      "p": 1
+     },
+     {
+      "text": "ಧ್ವನಿ",
+      "at": 2.2800000000000002,
+      "p": 1
+     },
+     {
+      "text": "ಮತ್ತು",
+      "at": 2.8400000000000003,
+      "p": 1
+     },
+     {
+      "text": "ಬೆಳಕಿನ",
+      "at": 3.16,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "name": "ta: most words are right",
+    "ok": true,
+    "detail": "இது வேதியியல் பிகேச் என அழைக்கப்படுகிறது நீங்கள் சிவப்பு முட்டைக்கோஸ் ஆற்றைப் பயன்படுத்தி ஒரு குறிகாட்டியை உருவாக்கலாம் லக்கா சிங் பஜனியை வழங்கினார் பாடகர் ராஜு கண்டல்வளும் அவருடன் வந்திருந்தார் ரோம் நகரில் பல இடங்களில் ஏராளமான பெரிய தொலைக்காட்சி திரைகள் அமைக்கப்பட்டு மக்கள் இந்த விழாவை காண முடிந்தது"
+   },
+   {
+    "name": "ta: in order and inside the video",
+    "ok": true,
+    "detail": [
+     {
+      "text": "இது",
+      "at": 0.8500000000000001,
+      "p": 1
+     },
+     {
+      "text": "வேதியியல்",
+      "at": 1.01,
+      "p": 1
+     },
+     {
+      "text": "பிகேச்",
+      "at": 1.73,
+      "p": 1
+     },
+     {
+      "text": "என",
+      "at": 2.21,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "name": "te: most words are right",
+    "ok": true,
+    "detail": "చిన్న ద్వీపాలలో చాలా వరకు స్వతంత్ర దేశాలు లేదా ఫ్రాన్స్తో సంబంధం కలిగి ఉన్నాయి ఇంకా వీటిని luxury beach రిజార్ట్స్ అని పిలుస్తారు కొన్ని క్రియలు objects మధ్య తేడాను గుర్తించడానికి ఇది ఒక ముఖ్యమైన మార్గం మీరు మీ సొంతం ఆలోచనలతో కాకుండా ప్రభుత్వాల సలహా కూడా తీసుకోవాలని అనుకోవచ్చు అయితే వారి సలహా వారి పౌరుల కోసం రూపొందించబడింది"
+   },
+   {
+    "name": "te: in order and inside the video",
+    "ok": true,
+    "detail": [
+     {
+      "text": "చిన్న",
+      "at": 0,
+      "p": 1
+     },
+     {
+      "text": "ద్వీపాలలో",
+      "at": 0.24,
+      "p": 1
+     },
+     {
+      "text": "చాలా",
+      "at": 0.96,
+      "p": 1
+     },
+     {
+      "text": "వరకు",
+      "at": 1.12,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "name": "ml: most words are right",
+    "ok": true,
+    "detail": "ഈ നഗരം രാജ്യത്തെ മറ്റു നഗരങ്ങളിൽ നിന്ന് പൂർണ്ണമായും വ്യത്യസ്തമാണ് കാരണം ഇതിന് ആഫ്രിക്കൻ വാസനയെക്കാൾ അറബി വാസനയാണ് കൂടുതൽ സഹഗുസ്തിക്കാരും ലൂണയ്ക്ക് ആദരാഞ്ജലികൾ അർപ്പിച്ചു മുറിവുകൾക്കായി അദ്ദേഹം ഒരു ചിത്രം സജ്ജമാക്കിയിട്ടില്ല ചൈനയുടെ സാമ്പത്തിക ഉൽപാദനത്തെ അടിസ്ഥാനമാക്കിയാണ് അവ നിർമ്മിക്കുക എന്ന് പറഞ്ഞു"
+   },
+   {
+    "name": "ml: in order and inside the video",
+    "ok": true,
+    "detail": [
+     {
+      "text": "ഈ",
+      "at": 0.51,
+      "p": 1
+     },
+     {
+      "text": "നഗരം",
+      "at": 0.8300000000000001,
+      "p": 1
+     },
+     {
+      "text": "രാജ്യത്തെ",
+      "at": 1.91,
+      "p": 1
+     },
+     {
+      "text": "മറ്റു",
+      "at": 2.4299999999999997,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "name": "hi: most words are right",
+    "ok": true,
+    "detail": "कुछ अणुओं में अस्थिर केंद्रक होता है जिसका मतलब यह है कि उनमें थोड़े या बिना किसी झटके से टूटने की प्रवृत्ति होती है ग्रीनलैंड को बहुत कम जगह बसाया गया था नॉर्स्स सगासमय वे कहते हैं कि एरिक रेड हत्या के लिए आइसलैंड से निर्वासित किया गया था और आगे पश्चिम की यात्रा करते समय greenland मिला जिसे ग्रीनलैंड नाम दिया गया इंटरनेट पर ये खोज शत्रुतापूर्ण पर्यावरण पाठ्यक्रम के लिए अक्सर आपको एक स्थानीय कंपनी का पता प्रदान करेगी"
+   },
+   {
+    "name": "hi: in order and inside the video",
+    "ok": true,
+    "detail": [
+     {
+      "text": "कुछ",
+      "at": 0.63,
+      "p": 1
+     },
+     {
+      "text": "अणुओं",
+      "at": 0.95,
+      "p": 1
+     },
+     {
+      "text": "में",
+      "at": 1.5899999999999999,
+      "p": 1
+     },
+     {
+      "text": "अस्थिर",
+      "at": 1.75,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "name": "en: most words are right",
+    "ok": true,
+    "detail": "all nouns alongside the world safe for you always begin with a capital letter even in the middle of a sentence the hospital has followed protocol for infection control including separating the patient from others to prevent possible infection of others"
+   },
+   {
+    "name": "en: in order and inside the video",
+    "ok": true,
+    "detail": [
+     {
+      "text": "All",
+      "at": 0.48,
+      "p": 1
+     },
+     {
+      "text": "nouns",
+      "at": 0.8,
+      "p": 1
+     },
+     {
+      "text": "alongside",
+      "at": 1.3199999999999998,
+      "p": 1
+     },
+     {
+      "text": "the",
+      "at": 1.92,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "name": "asks no other site",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "kn words right": 93.8,
+   "kn ready, listening, s": [
+    6.264,
+    18.576
+   ],
+   "kn text": "ಪಿರಮಿಡ್ ಧ್ವನಿ ಮತ್ತು ಬೆಳಕಿನ ಪ್ರದರ್ಶನವು ಈ ಭಾಗದ | ಮಕ್ಕಳಿಗೆ ಅತ್ಯಂತ ಆಸಕ್ತಿದಾಯಕ ವಿಷಯವಾಗಿದೆ. | ಸಹ ಕುಸ್ತಿಪಟುಗಳು ಸಹ | ಲೂನಾ ಅವರಿಗೆ ಗೌರವ ಸಲ್ಲಿಸಿದರು. | ಮಹಿಳೆ ಮಹಿಳಾ ಪ್ರವಾಸಿಗರು ತಮ್ಮ ನಿಜವಾದ | ವೈವಾಹಿಕ ಸ್ಥಾನಮಾನ ಏನೇ ಇದ್ದರೂ ತಾ ವಿವಾಹಿತರು ಎಂದು | ಹೇಳಿಕೊಳ್ಳುವುದು ಸೂಕ್ತವಾಗಿದೆ.",
+   "ta words right": 83.3,
+   "ta ready, listening, s": [
+    1.513,
+    16.474
+   ],
+   "ta text": "இது வேதியியல் பிகேச் என அழைக்கப்படுகிறது | நீங்கள் சிவப்பு முட்டைக்கோஸ் ஆற்றைப் | பயன்படுத்தி ஒரு குறிகாட்டியை உருவாக்கலாம். | லக்கா சிங் பஜனியை வழங்கினார் பாடகர் ராஜு | கண்டல்வளும் அவருடன் வந்திருந்தார். | ரோம் நகரில் பல இடங்களில் ஏராளமான பெரிய | தொலைக்காட்சி திரைகள் அமைக்கப்பட்டு | மக்கள் இந்த விழாவை காண முடிந்தது.",
+   "te words right": 83,
+   "te ready, listening, s": [
+    1.528,
+    18.117
+   ],
+   "te text": "చిన్న ద్వీపాలలో చాలా వరకు | స్వతంత్ర దేశాలు లేదా ఫ్రాన్స్తో సంబంధం కలిగి ఉన్నాయి | ఇంకా వీటిని luxury beach రిజార్ట్స్ అని పిలుస్తారు. | కొన్ని క్రియలు objects మధ్య తేడాను | గుర్తించడానికి ఇది ఒక ముఖ్యమైన మార్గం. | మీరు మీ సొంతం ఆలోచనలతో కాకుండా | ప్రభుత్వాల సలహా కూడా తీసుకోవాలని అనుకోవచ్చు | అయితే వారి సలహా వారి పౌరుల కోసం | రూపొందించబడింది.",
+   "ml words right": 81.3,
+   "ml ready, listening, s": [
+    1.496,
+    18.835
+   ],
+   "ml text": "ഈ നഗരം രാജ്യത്തെ മറ്റു നഗരങ്ങളിൽ | നിന്ന് പൂർണ്ണമായും വ്യത്യസ്തമാണ് കാരണം ഇതിന് | ആഫ്രിക്കൻ വാസനയെക്കാൾ അറബി വാസനയാണ് കൂടുതൽ. | സഹഗുസ്തിക്കാരും ലൂണയ്ക്ക് ആദരാഞ്ജലികൾ അർപ്പിച്ചു. | മുറിവുകൾക്കായി അദ്ദേഹം ഒരു ചിത്രം സജ്ജമാക്കിയിട്ടില്ല. | ചൈനയുടെ സാമ്പത്തിക ഉൽപാദനത്തെ അടിസ്ഥാനമാക്കിയാണ് അവ | നിർമ്മിക്കുക എന്ന് പറഞ്ഞു.",
+   "hi words right": 93.9,
+   "hi ready, listening, s": [
+    2.405,
+    14.932
+   ],
+   "hi text": "कुछ अणुओं में अस्थिर केंद्रक होता है | जिसका मतलब यह है कि उनमें थोड़े या बिना | किसी झटके से टूटने की प्रवृत्ति होती है. | ग्रीनलैंड को बहुत कम जगह बसाया गया था, | नॉर्स्स सगासमय वे कहते हैं कि | एरिक रेड हत्या के लिए आइसलैंड से निर्वासित | किया गया था और आगे पश्चिम की यात्रा करते समय | Greenland मिला जिसे ग्रीनलैंड नाम दिया गया. | इंटरनेट पर ये खोज शत्रुतापूर्ण पर्यावरण पाठ्यक्रम | के लिए अक्सर आपको एक स्थानीय | कंपनी का पता प्रदान करेगी.",
+   "en words right": 95.1,
+   "en ready, listening, s": [
+    2.364,
+    5.014
+   ],
+   "en text": "All nouns alongside the world safe for you | always begin with a capital letter | even in the middle of a sentence. | The hospital has followed protocol for | infection control, | including separating the patient from | others to prevent possible infection | of others."
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 122.895
+ },
+ {
+  "id": "45-captions/pictures",
+  "device": "android-1-small-low-end-ten",
+  "checks": [],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 1.819
+ },
+ {
+  "id": "50-time/slowmo",
+  "device": "android-1-small-low-end-ten",
+  "checks": [
+   {
+    "name": "a film with half the pictures",
+    "ok": true,
+    "detail": 15
+   },
+   {
+    "name": "Faster is nearer than off",
+    "ok": true,
+    "detail": {
+     "off": 37.81055908343635,
+     "blend": 40.519926520601985,
+     "flow": 44.02839970861935
+    }
+   },
+   {
+    "name": "Better quality is nearer still",
+    "ok": true,
+    "detail": {
+     "off": 37.81055908343635,
+     "blend": 40.519926520601985,
+     "flow": 44.02839970861935
+    }
+   },
+   {
+    "name": "the choice is kept",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and it plays",
+    "ok": true,
+    "detail": 0.6576000000000349
+   },
+   {
+    "name": "no complaints",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "nearness to the real pictures, dB": {
+    "off": 37.8,
+    "blend": 40.5,
+    "flow": 44
+   }
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 39.079
+ },
+ {
+  "id": "97-way/knownStep",
+  "device": "android-1-small-low-end-ten",
+  "checks": [
+   {
+    "name": "finds the step to a tenth of a point",
+    "ok": true,
+    "detail": {
+     "chip": "WebGL 2.0 (OpenGL ES 3.0 Chromium) ANGLE (Google (Google Inc.), Android Emulator OpenGL ES Translator (Google SwiftShader), OpenGL ES 3.0)",
+     "now": 0.024,
+     "now, ms": 817,
+     "arrays": 0.024,
+     "arrays, ms": 2384
+    }
+   }
+  ],
+  "measures": {
+   "off by, points": {
+    "chip": "WebGL 2.0 (OpenGL ES 3.0 Chromium) ANGLE (Google (Google Inc.), Android Emulator OpenGL ES Translator (Google SwiftShader), OpenGL ES 3.0)",
+    "now": 0.024,
+    "now, ms": 817,
+    "arrays": 0.024,
+    "arrays, ms": 2384
+   }
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 5.846
+ },
+ {
+  "id": "97-way/between",
+  "device": "android-1-small-low-end-ten",
+  "checks": [
+   {
+    "name": "the grey copy",
+    "ok": true,
+    "detail": {
+     "grey": 52.6,
+     "grey, ms": 6181,
+     "tween": 68.1,
+     "tween, ms": 3848,
+     "tween, size of A": 68.1,
+     "tween, size of A, ms": 3792,
+     "tween, size handed in": 68.1,
+     "tween, size handed in, ms": 3642,
+     "tween, fixed size": 68.1,
+     "tween, fixed size, ms": 3625,
+     "tween, other names": 14.9,
+     "tween, other names, ms": 3530
+    }
+   },
+   {
+    "name": "the picture between",
+    "ok": true,
+    "detail": {
+     "grey": 52.6,
+     "grey, ms": 6181,
+     "tween": 68.1,
+     "tween, ms": 3848,
+     "tween, size of A": 68.1,
+     "tween, size of A, ms": 3792,
+     "tween, size handed in": 68.1,
+     "tween, size handed in, ms": 3642,
+     "tween, fixed size": 68.1,
+     "tween, fixed size, ms": 3625,
+     "tween, other names": 14.9,
+     "tween, other names, ms": 3530
+    }
+   }
+  ],
+  "measures": {
+   "nearness, dB": {
+    "grey": 52.6,
+    "grey, ms": 6181,
+    "tween": 68.1,
+    "tween, ms": 3848,
+    "tween, size of A": 68.1,
+    "tween, size of A, ms": 3792,
+    "tween, size handed in": 68.1,
+    "tween, size handed in, ms": 3642,
+    "tween, fixed size": 68.1,
+    "tween, fixed size, ms": 3625,
+    "tween, other names": 14.9,
+    "tween, other names, ms": 3530
+   }
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 29.029
+ },
+ {
+  "id": "97-way/inARow",
+  "device": "android-1-small-low-end-ten",
+  "checks": [
+   {
+    "name": "near the real one",
+    "ok": true,
+    "detail": {
+     "full, the way in the middle, coarse to fine": [
+      "0.1 0",
+      "0.6 0.1",
+      "1.4 -0.2",
+      "1.4 -0.3",
+      "1.3 -0.3"
+     ],
+     "full, tween": 44.6,
+     "full, tween, size of A": 44.6,
+     "full, tween, size handed in": 44.6,
+     "full, tween, fixed size": 44.6,
+     "full, tween, other names": 14.5,
+     "light, the way in the middle, coarse to fine": [
+      "0.1 -0.1",
+      "0.5 0",
+      "1.4 -0.4",
+      "1.5 -0.5"
+     ],
+     "light, tween": 44.6,
+     "light, tween, size of A": 44.6,
+     "light, tween, size handed in": 44.6,
+     "light, tween, fixed size": 44.6,
+     "light, tween, other names": 14.5
+    }
+   }
+  ],
+  "measures": {
+   "step 9 -6": {
+    "full, the way in the middle, coarse to fine": [
+     "0.1 0",
+     "0.6 0.1",
+     "1.4 -0.2",
+     "1.4 -0.3",
+     "1.3 -0.3"
+    ],
+    "full, tween": 44.6,
+    "full, tween, size of A": 44.6,
+    "full, tween, size handed in": 44.6,
+    "full, tween, fixed size": 44.6,
+    "full, tween, other names": 14.5,
+    "light, the way in the middle, coarse to fine": [
+     "0.1 -0.1",
+     "0.5 0",
+     "1.4 -0.4",
+     "1.5 -0.5"
+    ],
+    "light, tween": 44.6,
+    "light, tween, size of A": 44.6,
+    "light, tween, size handed in": 44.6,
+    "light, tween, fixed size": 44.6,
+    "light, tween, other names": 14.5
+   }
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 36.121
+ }
+]
