@@ -1,0 +1,104 @@
+[
+ {
+  "id": "28-follow/point",
+  "device": "high",
+  "checks": [
+   {
+    "name": "nothing to follow yet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the target stands where the finger left it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "it stays on the spot",
+    "ok": true,
+    "detail": {
+     "typical": 0.6,
+     "worst": 2,
+     "on": [
+      269,
+      267
+     ]
+    }
+   },
+   {
+    "name": "one point sets place only",
+    "ok": true,
+    "detail": [
+     "x",
+     "y",
+     "opacity"
+    ]
+   },
+   {
+    "name": "both targets show",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "two points stay on as well",
+    "ok": true,
+    "detail": {
+     "typical": 0.6,
+     "worst": 1.2,
+     "on": [
+      255,
+      264
+     ]
+    }
+   },
+   {
+    "name": "and tell the size",
+    "ok": true,
+    "detail": [
+     0.7028535940463623,
+     0.6968989507254745
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "nothing went out",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms for the clip": 37264,
+   "star on the point": {
+    "typical": 0.6,
+    "worst": 2,
+    "on": [
+     269,
+     267
+    ],
+    "keys": 25
+   },
+   "two points": {
+    "typical": 0.6,
+    "worst": 1.2,
+    "on": [
+     255,
+     264
+    ],
+    "grows": 0.703,
+    "want": 0.697
+   }
+  },
+  "state": "pass",
+  "tier": {
+   "tier": "low",
+   "draw": 3,
+   "decode": 2
+  },
+  "console": [],
+  "seconds": 61.135
+ }
+]
