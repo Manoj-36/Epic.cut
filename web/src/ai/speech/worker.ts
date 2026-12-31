@@ -11,6 +11,7 @@ import { type Manifest, RUNTIME, type SpeechModel, partsOf, pick, readManifest, 
 import type { FromSpeech, LangState, ToSpeech } from './protocol.ts';
 import { makeRoom } from '../room.ts';
 import { NoNetwork, NoRoom, Shelf } from './shelf.ts';
+import type { Hearing } from './whisper.ts';
 declare const self: DedicatedWorkerGlobalScope;
 
 const FILES = { cpu: cpuFile, gpu: gpuFile };
@@ -22,7 +23,7 @@ const noChip = new Set<string>();
 /** Models that this device could not hold after all. The next best one takes over. */
 const tooBig = new Set<string>();
 const best = (lang: string) => pick({ ...list, models: list.models.filter((m) => !tooBig.has(m.id)) }, lang, reach);
-let kept: { key: string; graphs: Graphs } | null = null;
+let kept: { key: string; graphs: Graphs } | null = null, tiny: { key: string; h: Hearing } | null = null;
 
 const useGpu = (m: SpeechModel) => reach.webgpu && m.webgpu !== 'no';
 const state = async (lang: string): Promise<LangState> => {
@@ -94,7 +95,8 @@ const start = async (m: Extract<ToSpeech, { type: 'start' }>) => {
   const hear = async (chip: boolean) => {
     const key = `${model.id}|${chip}`;
     if (ort && kept?.key !== key) { await kept?.graphs.close(); kept = { key, graphs: new Graphs(ort, model, read, chip, tight) }; }
-    const h = await hearing(model, ort ? kept!.graphs : null, read, m.lang);
+    if (!ort && tiny && tiny.key !== `${model.id}|${m.lang}`) { tiny.h.close?.(); tiny = null; }
+    const h = tiny && !ort ? tiny.h : await hearing(model, ort ? kept!.graphs : null, read, m.lang); tiny = null; // kept only when it ends well
     let done = 0;
     post({ type: 'stage', id: m.id, stage: 'hear', done, total });
     for (const [i, s] of m.stretches.entries()) {
@@ -104,6 +106,7 @@ const start = async (m: Extract<ToSpeech, { type: 'start' }>) => {
       }
       done += s.to - s.from;
     }
+    if (!ort) tiny = { key: `${model.id}|${m.lang}`, h };
   };
   try { await hear(gpu && !noChip.has(model.id)); } catch (e) {
     // Some graphics chips open a model and then fail in the middle of it. The processor is slower and always works.

@@ -32,15 +32,15 @@ const TAIL = /^(.*?)([.,!?;:…"'”’)]*)$/su;
 
 export class TinyAsr implements Hearing {
   readonly batch = 1;
-  private x: Engine; private models: number; private lang: string; private beam: number; private english?: English;
-  private constructor(x: Engine, models: number, lang: string, beam: number, english?: English) { this.x = x; this.models = models; this.lang = lang; this.beam = beam; this.english = english; }
+  private x: Engine; private id: string; private models: number; private lang: string; private beam: number; private english?: English;
+  private constructor(x: Engine, id: string, models: number, lang: string, beam: number, english?: English) { this.x = x; this.id = id; this.models = models; this.lang = lang; this.beam = beam; this.english = english; }
 
   /** Opens the engine and the language file of a model. */
   static async open(m: TinyModel, read: Fetcher, lang: string, english?: English): Promise<TinyAsr> {
     const engine = relaxed() && m.files.engine ? 'engine' : 'engine.simd';
     if (!m.files[engine]) throw new Error('Captions could not be loaded on this browser.');
-    const x = (await WebAssembly.instantiate(await read(engine), { env: { now: () => performance.now() / 1000 } })).instance.exports as unknown as Engine;
-    const [asr, vad] = await Promise.all([read('model').then(unzip), read('vad').then(unzip)]);
+    const [asr, vad] = await Promise.all([read('model').then(unzip), read('vad').then(unzip)]), id = m.files[engine].parts.map((p) => p.sha256).join(), had = TinyAsr.spare?.id === id ? TinyAsr.spare.x : null; TinyAsr.spare = null;
+    const x = had ?? ((await WebAssembly.instantiate(await read(engine), { env: { now: () => performance.now() / 1000 } })).instance.exports as unknown as Engine);
     const a = put(x, asr), v = put(x, vad), err = x.tinyasr_alloc(512);
     new Uint8Array(x.memory.buffer)[err] = 0;
     const models = x.tinyasr_load(a[0], a[1], v[0], v[1], err, 512);
@@ -49,7 +49,7 @@ export class TinyAsr implements Hearing {
     if (!models) throw new Error(`Captions could not be loaded: ${why || 'the language file is damaged'}. Try again.`);
     const code = m.tiny?.codes?.[lang] ?? lang, has = Array.from({ length: x.tinyasr_lang_count(models) }, (_, i) => text(x, x.tinyasr_lang(models, i)).toLowerCase());
     if (!has.includes(code.toLowerCase())) { x.tinyasr_free(models); throw new Error('Captions for this language are not in this version of Epic Cut.'); }
-    return new TinyAsr(x, models, code, m.tiny?.beam ?? 1, english);
+    return new TinyAsr(x, id, models, code, m.tiny?.beam ?? 1, english);
   }
 
   async hear(ps: Piece[], _lang: string, o: { stop?: () => boolean }): Promise<Heard[]> {
@@ -84,7 +84,9 @@ export class TinyAsr implements Hearing {
     return this.english.tidy(ws.map(({ mark: _, ...w }) => w)).map((w) => ({ ...w, text: w.text + (marks.get(w.end) ?? '') }));
   }
 
-  close() { this.x.tinyasr_free(this.models); }
+  /** An engine without its language: the next language moves in, so that two never take memory side by side. */
+  private static spare: { x: Engine; id: string } | null = null;
+  close() { this.x.tinyasr_free(this.models); TinyAsr.spare = { x: this.x, id: this.id }; }
 }
 
 const put = (x: Engine, b: Uint8Array): [number, number] => { const p = x.tinyasr_alloc(b.length); new Uint8Array(x.memory.buffer).set(b, p); return [p, b.length]; };
