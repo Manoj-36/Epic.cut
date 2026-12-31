@@ -34,7 +34,7 @@ interface Cut { t: WebGLTexture; box: [number, number, number, number] } // box:
 /** Where a clip lies on the canvas: the matrix, and left, top, width and height in points. */
 interface Onto2 { m: Float32Array; at: number[] }
 const STAGED = new Set(STAGE_FX), NOTES = new Set(['detailboxes', 'detailloops']), ease = (v: number) => { const x = clamp(v, 0, 1); return x * x * (3 - 2 * x); };
-interface Rider { man?: Tex; fig?: number; was?: Tex; wc?: number[]; past?: Tex; ring?: Tex; cells?: number[]; eye?: number[]; er?: number; face?: number[]; turn?: number; on?: number; who?: number[]; side?: number; bb?: Box; trail?: Float32Array; box?: number[]; sparks?: ReturnType<typeof sparks>; reach?: number[]; faces?: Float32Array; turns?: Float32Array }
+interface Rider { man?: Tex; fig?: number; was?: Tex; wc?: number[]; past?: Tex; ring?: Tex; cells?: number[]; eye?: number[]; er?: number; face?: number[]; turn?: number; on?: number; who?: number[]; side?: number; bb?: Box; trail?: Float32Array; box?: number[]; sparks?: ReturnType<typeof sparks>; mid?: number; reach?: number[]; faces?: Float32Array; turns?: Float32Array }
 interface Prog { p: WebGLProgram; u: Record<string, WebGLUniformLocation | null> }
 interface Coming { p: WebGLProgram; parts: WebGLShader[] }
 
@@ -499,7 +499,7 @@ export class Compositor {
   private ride(p: Prog, o: Rider, tones?: [string, string]) {
     const gl = this.gl, u = p.u, four = (n: string, v?: number[]) => { if (u[n] && v) gl.uniform4f(u[n], v[0], v[1], v[2], v[3]); }, one = (n: string, v = 0) => { if (u[n]) gl.uniform1f(u[n], v); };
     [[o.man, 'u_man', 3], [o.past, 'u_past', 5], [o.ring, 'u_ring', 6], [o.was, 'u_was', 7]].forEach((x) => { const [t, n, i] = x as [Tex | undefined, string, number]; if (t && u[n]) { this.bind(i, t.t); gl.uniform1i(u[n], i); } });
-    four('u_eye', o.eye); four('u_face', o.face); four('u_who', o.who); four('u_box', o.reach ?? [2, 2, 2, 2]); if (u['u_fs[0]'] && o.faces) { gl.uniform4fv(u['u_fs[0]'], o.faces); gl.uniform1fv(u['u_ft[0]'], o.turns!); } one('u_er', o.er); one('u_turn', o.turn); one('u_on', o.on); one('u_side', o.side ?? 1); one('u_fig', o.fig); one('u_wk', o.wc ? 1 : 0); if (u['u_wc[0]'] && o.wc) gl.uniform3fv(u['u_wc[0]'], o.wc);
+    four('u_eye', o.eye); four('u_face', o.face); four('u_who', o.who); four('u_box', o.reach ?? [2, 2, 2, 2]); if (u['u_fs[0]'] && o.faces) { gl.uniform4fv(u['u_fs[0]'], o.faces); gl.uniform1fv(u['u_ft[0]'], o.turns!); } one('u_er', o.er); one('u_turn', o.turn); one('u_on', o.on); one('u_side', o.side ?? 1); one('u_mid', o.mid ?? o.who?.[0]); one('u_fig', o.fig); one('u_wk', o.wc ? 1 : 0); if (u['u_wc[0]'] && o.wc) gl.uniform3fv(u['u_wc[0]'], o.wc);
     if (u['u_sp[0]'] && o.sparks) { gl.uniform4fv(u['u_sp[0]'], o.sparks.at); gl.uniform1fv(u['u_sl[0]'], o.sparks.light); } if (u['u_tr[0]'] && o.trail) gl.uniform3fv(u['u_tr[0]'], o.trail); if (u['u_bb[0]'] && o.box) gl.uniform4fv(u['u_bb[0]'], o.box); if (u['u_cell[0]'] && o.cells) gl.uniform3fv(u['u_cell[0]'], o.cells);
     if (tones && u.u_c1) gl.uniform3fv(u.u_c1, hex(tones[0])); if (tones && u.u_c2) gl.uniform3fv(u.u_c2, hex(tones[1]));
   }
@@ -534,18 +534,18 @@ export class Compositor {
   private reaches = new WeakMap<Matte, Map<number, number[] | null>>();
   /** How far the outline reaches at a moment of the file (left, top, right, bottom of the picture an effect works on), or null when nobody is there. With the quick finder it is the box around the people, evened out a little. */
   private reach(c: Clip, m: Matte | undefined, at: number): number[] | null {
-    const [ox, oy, sx, sy] = lies(c), turn = (q: number[]) => { const x = [(q[0] - ox) / sx, (q[2] - ox) / sx], y = [(q[1] - oy) / sy, (q[3] - oy) / sy]; return [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)]; };
-    if (!m?.t.length) { const q = bodyAt(c.worn?.body, at, 0.3); return q && turn([q[0] - q[2] / 2, q[1] - q[3], q[0] + q[2] / 2, q[1]]); }
-    let kept = this.reaches.get(m); if (!kept) this.reaches.set(m, (kept = new Map())); const of = (i: number) => { let q = kept.get(i); if (q === undefined) { const r = m.rect.subarray(4 * i, 4 * i + 4), w = m.size[2 * i], h = m.size[2 * i + 1], b = r[2] * r[3] > 1e-6 ? reachOf(m.get(i), w, h) : null; q = b && [r[0] + (b[0] / w) * r[2], r[1] + (b[1] / h) * r[3], r[0] + (b[2] / w) * r[2], r[1] + (b[3] / h) * r[3]]; kept.set(i, q); } return q; };
+    const [ox, oy, sx, sy] = lies(c), turn = (q: number[]) => { const x = [(q[0] - ox) / sx, (q[2] - ox) / sx], y = [(q[1] - oy) / sy, (q[3] - oy) / sy]; return [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y), (q[4] - ox) / sx]; };
+    if (!m?.t.length) { const q = bodyAt(c.worn?.body, at, 0.3); return q && turn([q[0] - q[2] / 2, q[1] - q[3], q[0] + q[2] / 2, q[1], q[0]]); }
+    let kept = this.reaches.get(m); if (!kept) this.reaches.set(m, (kept = new Map())); const of = (i: number) => { let q = kept.get(i); if (q === undefined) { const r = m.rect.subarray(4 * i, 4 * i + 4), w = m.size[2 * i], h = m.size[2 * i + 1], b = r[2] * r[3] > 1e-6 ? reachOf(m.get(i), w, h) : null; q = b && [r[0] + (b[0] / w) * r[2], r[1] + (b[1] / h) * r[3], r[0] + (b[2] / w) * r[2], r[1] + (b[3] / h) * r[3], r[0] + (b[4] / w) * r[2]]; kept.set(i, q); } return q; };
     // The looks next to it even out the last trembling of the edge.
-    const p = matteAt(m, at), i = p.i, sum = [0, 0, 0, 0]; if (!of(i)) return null; let w = 0; for (let j = Math.max(0, i - 2); j <= Math.min(m.t.length - 1, i + 2); j++) { const q = of(j), g = Math.exp(-900 * (m.t[j] - at) ** 2) + (j === i ? 1 - p.u : 0) + (j === p.j ? p.u : 0) + 1e-6; if (q) { q.forEach((v, k) => { sum[k] += v * g; }); w += g; } } return turn(sum.map((v) => v / w));
+    const p = matteAt(m, at), i = p.i, sum = [0, 0, 0, 0, 0]; if (!of(i)) return null; let w = 0; for (let j = Math.max(0, i - 2); j <= Math.min(m.t.length - 1, i + 2); j++) { const q = of(j), g = Math.exp(-900 * (m.t[j] - at) ** 2) + (j === i ? 1 - p.u : 0) + (j === p.j ? p.u : 0) + 1e-6; if (q) { q.forEach((v, k) => { sum[k] += v * g; }); w += g; } } return turn(sum.map((v) => v / w));
   }
-  /** The way the middle of somebody took over the last moments, 16 points, the newest first. */
+  /** The way the middle of somebody took over the last moments, 11 points, the newest first. */
   private wake(c: Clip, m: Matte | undefined, t: number): Rider {
     const dt = PICKED_TRAIL * (c.effectSize ?? 1), l = t - c.start, tr = new Float32Array(96), b = [2, 2, -1, -1], way: ([number, number] | null)[] = [];
-    for (let j = 0; j < 20; j++) { const z = l - j * dt, q = z < -1e-6 ? null : this.reach(c, m, fileAt(c, c.start + z)); way.push(q && [(q[0] + q[2]) / 2, (q[1] + q[3]) / 2]); }
+    for (let j = 0; j < 14; j++) { const z = l - j * dt, q = z < -1e-6 ? null : this.reach(c, m, fileAt(c, c.start + z)); way.push(q && [q[4], (q[1] + q[3]) / 2]); }
     // Steps make somebody bob; the way itself is what is left when a few points are taken together. The newest stays where they are.
-    let last: number[] | null = null; for (let j = 0; j < 16; j++) { const q = way[j]; if (q) { const n = [0, 0]; let w = 0; for (let i = Math.max(0, j - 4); i <= Math.min(19, j + 4); i++) { const v = way[i], g = Math.exp(-((i - j) ** 2) / 7) * (Math.abs(i - j) <= j + 1 ? 1 : 0); if (v) { n[0] += v[0] * g; n[1] += v[1] * g; w += g; } } last = n.map((v) => v / w); b[0] = Math.min(b[0], last[0]); b[1] = Math.min(b[1], last[1]); b[2] = Math.max(b[2], last[0]); b[3] = Math.max(b[3], last[1]); } if (last) tr.set([last[0], last[1], q ? 1 : 0], j * 3); }
+    let last: number[] | null = null; for (let j = 0; j < 11; j++) { const q = way[j]; if (q) { const n = [0, 0]; let w = 0; for (let i = Math.max(0, j - 2); i <= Math.min(13, j + 2); i++) { const v = way[i], g = Math.exp(-((i - j) ** 2) / 2) * (Math.abs(i - j) <= j ? 1 : 0); if (v) { n[0] += v[0] * g; n[1] += v[1] * g; w += g; } } last = n.map((v) => v / w); b[0] = Math.min(b[0], last[0]); b[1] = Math.min(b[1], last[1]); b[2] = Math.max(b[2], last[0]); b[3] = Math.max(b[3], last[1]); } if (last) tr.set([last[0], last[1], q ? 1 : 0], j * 3); }
     return { trail: tr, box: [...b, 2, 2, -1, -1] };
   }
   /** The outline at four earlier moments, small, one in each channel. Straight from the outline file, so any moment looks the same however one got there. */
@@ -999,8 +999,9 @@ export class Compositor {
           this.gl.disable(this.gl.SCISSOR_TEST); on = { man, who, bb, side: first[0] < 0.5 ? 1 : -1, fig: 1 };
           if (c.effect === 'colourechoes') on.past = this.before(c, mine, man, t, f.w, f.h);
           if (need === 'face') { const spots = c.worn && this.spots(c, c.worn, c.effect, t, at, f.w, f.h); on = spots ? { ...on, ...spots } : null; }
+          if (on && (c.effect === 'autozoom' || c.effect === 'keepcentre')) { let x = 0, w = 0; for (let j = -5; j <= 5; j++) { const q = this.reach(c, mine, (c.kind === 'image' ? 0 : at) + j * 0.09), g = Math.exp(-(j * j) / 9); if (q) { x += q[4] * g; w += g; } } on.mid = w ? x / w : who[0]; }
           if (on && c.effect === 'motiontail') Object.assign(on, this.wake(c, mine, t));
-          if (on && c.effect === 'bodybox') on.reach = this.reach(c, mine, c.kind === 'image' ? 0 : at) ?? undefined;
+          if (on && (c.effect === 'bodybox' || c.effect === 'censor')) on.reach = this.reach(c, mine, c.kind === 'image' ? 0 : at) ?? undefined;
           if (on && KEEPS[c.effect]) { Object.assign(on, this.ring(c, man, t)); if (only) return; }
         } else if (PASTS[c.effect] && c.kind === 'video' && !c.still) on = this.lately(c, tex, t);
         else if (need && c.worn) on = this.spots(c, c.worn, c.effect, t, at, f.w, f.h);

@@ -15,8 +15,8 @@ export const DRAWN_CUT = L('crayonline dotline stickeredge pulselines runlight h
 export const BEHIND_FX = L('bodyblur bodydream bodycomic bodyglitch bodytrippy bodyspot');
 /** What is done with somebody, or with whatever was cut out, once it is picked: engine/shaders.picked.ts. */
 export const PICKED_CUT = L('motiontail bodybox autozoom keepcentre colormask greenback greenbody heatbody toonbody highlight censor'), PICKED_FACE = L('bobblehead faceblur');
-/** Seconds between two of the 16 points of a motion trail. */
-export const PICKED_TRAIL = 0.065;
+/** Seconds between two of the 11 points of a motion trail. */
+export const PICKED_TRAIL = 0.13;
 const NEED = new Map<string, Need>([...[...FACE_FX, ...DRAWN_FACE, ...PICKED_FACE].map((x) => [x, 'face'] as const), ...[...HAND_FX, ...DRAWN_HAND].map((x) => [x, 'hands'] as const), ...[...BODY_FX, ...CLONE_FX, ...STAGE_FX, ...DRAWN_CUT, ...BEHIND_FX, ...PICKED_CUT].map((x) => [x, 'cut'] as const)]);
 /** What an effect has to know, or nothing for all the others. */
 export const needOf = (id: string): Need | undefined => NEED.get(id);
@@ -80,10 +80,10 @@ export const wornAt = (l: Stretch[] | undefined, t: number): At | null => {
 
 /** All faces at a moment, the largest first. */
 export const facesAt = (l: Stretch[] | undefined, t: number): At[] => (l ?? []).map((s) => wornAt([s], t)).filter((a): a is At => !!a).sort((a, b) => b.w - a.w).slice(0, 8);
-/** How far the outline reaches in a look, in cells: left, top, right, bottom. Null when nobody is in it. */
-export const reachOf = (m: Uint8Array, w: number, h: number): [number, number, number, number] | null => {
-  let x0 = w, y0 = h, x1 = -1, y1 = -1; for (let y = 0; y < h; y++) for (let x = 0, o = y * w; x < w; x++) if (m[o + x] > 127) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y; }
-  return x1 < 0 ? null : [x0, y0, x1 + 1, y1 + 1];
+/** How far the outline reaches in a look, in cells: left, top, right, bottom, and the middle of its weight across. Null when nobody is in it. */
+export const reachOf = (m: Uint8Array, w: number, h: number): number[] | null => {
+  let x0 = w, y0 = h, x1 = -1, y1 = -1, n = 0, all = 0; for (let y = 0; y < h; y++) for (let x = 0, o = y * w; x < w; x++) if (m[o + x] > 127) { n++; all += x; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y; }
+  return x1 < 0 ? null : [x0, y0, x1 + 1, y1 + 1, all / n + 0.5];
 };
 
 /** Where the people are at a moment, from single looks at the clip: evened out over about a second, so that nothing set beside them trembles. */
