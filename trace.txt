@@ -1,0 +1,10 @@
+12.7 eval 4573 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+17.8 eval 6803 ms slow "(() => { const f = T.flush; T.flush = () => Promise.race([f(), new Promise((ok) => setTimeout(ok, 2500))]); })(...[])"
+24.7 eval 3219 ms slow "(async (n) => { const fs = []; for (const x of n) fs.push(await T.file(x)); globalThis.__made = await epic.createProject('9:16', fs); })(...[[\"hd.mp
+32.2 eval 1599 ms slow "({r:document.readyState,u:location.href})"
+67.8 eval 3402 ms slow "({r:document.readyState,u:location.href})"
+87.5 eval 1927 ms slow "({r:document.readyState,u:location.href})"
+92.2 eval 3123 ms slow "(async (n) => { const fs = []; for (const x of n) fs.push(await T.file(x)); globalThis.__made = await epic.createProject('9:16', fs); })(...[[\"hd.mp
+126.8 picture 2529 ms slow "/home/runner/work/Epic.cut/Epic.cut/out/look.png"
+141.0 again 6410 ms slow ""
+150.6 picture 1782 ms slow "/home/runner/work/Epic.cut/Epic.cut/out/look.png"
