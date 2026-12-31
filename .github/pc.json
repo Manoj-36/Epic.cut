@@ -1,48 +1,22 @@
 {
- "round": 35,
+ "round": 36,
  "parts": [
   {
-   "browser": "chrome",
-   "serve": "dev",
+   "browser": "safari",
+   "serve": "built",
    "angle": "",
    "args": "",
-   "name": "chrome-say",
-   "filter": "^(63-say|39-layers|95-screen|62-isolate)"
-  },
-  {
-   "browser": "edge",
-   "serve": "dev",
-   "angle": "",
-   "args": "",
-   "name": "edge-say",
-   "filter": "^(63-say|39-layers|95-screen|62-isolate)"
+   "name": "safari-lay",
+   "filter": "^39-layers-all/",
+   "on": "macos-15"
   },
   {
    "browser": "chrome",
    "serve": "dev",
    "angle": "",
    "args": "",
-   "name": "low-say",
-   "filter": "^(63-say|39-layers-all|95-screen|06-phones|07-projects)",
-   "size": "low"
-  },
-  {
-   "browser": "safari",
-   "serve": "built",
-   "angle": "",
-   "args": "",
-   "name": "safari-keep",
-   "filter": "^05-keep/",
-   "on": "macos-15"
-  },
-  {
-   "browser": "safari",
-   "serve": "built",
-   "angle": "",
-   "args": "",
-   "name": "safari-say",
-   "filter": "^(63-say|39-layers-all)",
-   "on": "macos-15"
+   "name": "chrome-find",
+   "filter": "^(24-more|34-pickers|07-projects|85-template)"
   }
  ]
 }
