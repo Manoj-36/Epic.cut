@@ -41,7 +41,7 @@ const spot = async (q: Extract<ToSpace, { type: 'spot' }>) => {
   const here = got.get(q.i); if (!here) throw new Error('This picture could not be read.');
   post({ type: 'spot', id: q.id, at: probe(s, q.i, q.u, q.v, here, want.filter((k) => got.has(k)).map((i) => ({ i, s: got.get(i)! })), q.known) });
 };
-const LONG = 20; // seconds to each side of the spot that are looked through once more
+const LONG = 30; // seconds to each side of the spot that are looked through once more
 const hold = async (q: Extract<ToSpace, { type: 'hold' }>) => {
   const m = await media(q.from), shot = q.file.shots[q.shot], { t } = shot, src = new Reader(m, { t, use: t.map((_, i) => i) }, q.side), L = Math.max(src.w, src.h), out: Held[][] = q.spots.map(() => []), to = (v: number, w: number) => v * L + w / 2;
   let a = q.i, b = q.i; while (a > 0 && t[q.i] - t[a - 1] <= LONG) a--; while (b < t.length - 1 && t[b + 1] - t[q.i] <= LONG) b++;

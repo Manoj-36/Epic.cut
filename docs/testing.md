@@ -110,6 +110,8 @@ Two helpers for looking by eye: `node tests/e2e/sheet.mjs effects` (or `filters`
 
 Numbers from runs with other work on the machine are not comparable. `70-play` prints the machine's load beside each result and allows that much more time.
 
+**Safari and workers without a network** (found 31 December, iOS 18 and 26): when the installed app is opened with no network, the second worker made while the page loads never runs. No error, no answer; the same file runs in a worker made a moment later. The sound worker is therefore started again when it has not said `ready` after 2.5 seconds (`Sure` in `ui/player.ts`, `tests/sure.test.ts`); `45-captions/offlineBuilt` walks through it on the virtual iPhones.
+
 `90-robust/offline` needs the built app (`--url` of `vite preview`), because the dev server has no service worker. `tests/browser/page.mjs` checks the page build inside a sandboxed frame.
 
 ## By hand on a real iPhone (Safari)

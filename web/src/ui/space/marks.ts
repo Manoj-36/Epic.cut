@@ -75,12 +75,10 @@ export const onSheet = (back: M3, x: number, y: number): [number, number] | null
 
 /** Something of the scan that is followed through the clip once more: where it is in the picture, and in space. from, to: the pictures the scan saw it in. */
 export interface Spot { u: number; v: number; at: number[]; from?: number; to?: number }
-const GRIPS = 8; // so many are followed; together they tell how a surface moves, grows and turns
+const GRIPS = 12, ROUGH = 0.8; // so many are followed; together they tell how a surface moves, grows and turns. A point that lies further off than this on average, in points of the picture, was not placed well by the scan either
 const placed = (p: number[]) => p.slice(0, 3).map((x) => x / Math.max(p[3], 1e-6));
-/** The points by which a surface is held: the best one near its middle, then always the one farthest from those there are, good ones first. */
+/** The points by which a surface is held: those nearest to its middle, where the text stands. Whose place the scan itself was unsure of is followed all the way, also where the scan saw it. */
 export const grips = (f: SceneFile, q: Pick<Target, 'shot' | 'i' | 'look'> & { off?: ReadonlySet<number> }, marks: readonly number[], most = GRIPS): Spot[] => {
-  const v = solvedOf(f.shots[q.shot]), l = marks.flatMap((k) => { if (q.off?.has(k)) return []; const { p, err, n, from, to } = v.points[k], at = placed(p), z = seenAt(v, q.i, at); return z && Math.abs(z[0]) < 0.5 && Math.abs(z[1]) < 0.5 ? [{ bad: 0.05 * err + 0.5 / n, u: z[0], v: z[1], at, from, to }] : []; });
-  const out: typeof l = [], away = (o: (typeof l)[number]) => Math.min(...out.map((x) => Math.hypot(x.u - o.u, x.v - o.v)));
-  while (out.length < most && l.length) { let best = 0, top = -Infinity; l.forEach((o, k) => { const w = out.length ? away(o) - o.bad : -Math.hypot(o.u - q.look.u, o.v - q.look.v) - o.bad; if (w > top) { top = w; best = k; } }); out.push(l.splice(best, 1)[0]); if (!l.some((o) => away(o) > 0.004)) break; }
-  return out.map(({ bad: _, ...o }) => o);
+  const v = solvedOf(f.shots[q.shot]), l = marks.flatMap((k) => { if (q.off?.has(k)) return []; const { p, err, from, to } = v.points[k], at = placed(p), z = seenAt(v, q.i, at); return z && Math.abs(z[0]) < 0.5 && Math.abs(z[1]) < 0.5 ? [{ d: Math.hypot(z[0] - q.look.u, z[1] - q.look.v), u: z[0], v: z[1], at, ...(err > ROUGH ? {} : { from, to }) }] : []; });
+  return l.sort((a, b) => a.d - b.d).slice(0, most).map(({ d: _, ...o }) => o);
 };
