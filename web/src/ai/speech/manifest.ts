@@ -22,6 +22,7 @@ interface Base {
   memoryMB: number; // most memory in use while working, measured
   maxSeconds?: number; // longest piece of sound to give at once, by default 28 (whisper) or 20 (ctc)
   scores: Record<string, Score>; // measured on this very file set, by language
+  first?: boolean; // chosen for its languages before the measured models, whatever their scores
 }
 export interface WhisperModel extends Base {
   type: 'whisper';
@@ -54,7 +55,16 @@ export interface CtcModel extends Base {
     drop?: string[]; // tokens that are not text, such as "<unk>"
   };
 }
-export type SpeechModel = WhisperModel | CtcModel;
+/** TinyASR (tinyasr.ts): its WebAssembly engine ("engine" with relaxed SIMD, "engine.simd" without), the file of its
+ * family of languages ("model", .tzf, may be gzipped), the speech finder ("vad", Silero), and "english.kn" as for ctc. */
+export interface TinyModel extends Base {
+  type: 'tinyasr';
+  tiny?: {
+    beam?: number; // 1: greedy, the engine's own page uses it; 4 was better on read speech and lost words in everyday talk
+    codes?: Record<string, string>; // when the file names a language otherwise than the app
+  };
+}
+export type SpeechModel = WhisperModel | CtcModel | TinyModel;
 export interface Manifest { v: 1; models: SpeechModel[] }
 
 /** Every part of a model, or only what one language of it needs: what belongs to other languages is left out. */
@@ -68,11 +78,11 @@ export const readManifest = (raw: unknown): Manifest => {
   for (const x of m.models) {
     const bad = (why: string) => new Error(`Captions "${x?.id ?? '?'}": ${why}`);
     if (!x.id || !Array.isArray(x.languages) || !x.languages.length) throw bad('needs an id and languages');
-    if (x.type !== 'whisper' && x.type !== 'ctc') throw bad('unknown type');
-    const need = x.type === 'whisper' ? ['encoder', 'decoder', 'tokenizer'] : x.files?.model ? ['model', 'vocab'] : ['encoder', 'head', 'vocab'];
+    if (x.type !== 'whisper' && x.type !== 'ctc' && x.type !== 'tinyasr') throw bad('unknown type');
+    const need = x.type === 'whisper' ? ['encoder', 'decoder', 'tokenizer'] : x.type === 'tinyasr' ? ['engine.simd', 'model', 'vad'] : x.files?.model ? ['model', 'vocab'] : ['encoder', 'head', 'vocab'];
     for (const f of need) if (!x.files?.[f]?.parts?.length) throw bad(`the file "${f}" is missing`);
     for (const p of partsOf(x)) if (!/^[\w./-]+$/.test(p.path) || p.path.includes('..') || !(p.size > 0) || !/^[0-9a-f]{64}$/.test(p.sha256) || (p.wrapped && (!/^\/[\w-][\w./-]*$/.test(p.wrapped.url) || !(p.wrapped.size > 0)))) throw bad(`a part is not described properly: ${p.path}`);
-    if (x.type === 'whisper' ? !x.mel : typeof x.ctc?.blank !== 'number' || !(x.ctc.frame > 0) || typeof x.ctc.space !== 'string' || !x.ctc.space) throw bad('its settings are not complete');
+    if (x.type === 'tinyasr' ? false : x.type === 'whisper' ? !x.mel : typeof x.ctc?.blank !== 'number' || !(x.ctc.frame > 0) || typeof x.ctc.space !== 'string' || !x.ctc.space) throw bad('its settings are not complete');
     if (x.sampleRate !== 16000) throw bad('only 16 kHz sound works');
   }
   return m;
@@ -89,7 +99,7 @@ export const pick = (m: Manifest, lang: string, dev: Reach): Choice => {
   const fit = chip.filter((x) => x.memoryMB <= dev.memoryMB);
   if (!fit.length) return { model: null, why: 'memory' };
   const err = (x: SpeechModel) => { const s = x.scores?.[lang]; return s ? (s.cer ?? s.wer / 4) : 9; };
-  return { model: fit.sort((a, b) => err(a) - err(b) || sizeOf(a, lang) - sizeOf(b, lang))[0] };
+  return { model: fit.sort((a, b) => Number(!!b.first) - Number(!!a.first) || err(a) - err(b) || sizeOf(a, lang) - sizeOf(b, lang))[0] };
 };
 
 /** Bytes of the runtime, processor and graphics chip kind, to say what is still to be downloaded. A test compares them with the installed package. */

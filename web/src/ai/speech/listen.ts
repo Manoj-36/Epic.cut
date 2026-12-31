@@ -11,17 +11,21 @@ import { Pieces, Sense } from './sense.ts';
 import { Spelling } from './spelling.ts';
 import { stitch } from './stitch.ts';
 import { ByteText, readVocab } from './text.ts';
+import { TinyAsr } from './tinyasr.ts';
 import { type Heard, type Hearing, Whisper } from './whisper.ts';
 
 const DENSE = /^(kn|ta|te|ml|si|bn|or|gu|pa)$/;
 /** Whisper spends several tokens on one letter of these scripts and has room for 448, so its pieces must be shorter. */
 export const longest = (m: SpeechModel, lang: string) => m.maxSeconds ?? (m.type === 'ctc' ? 20 : DENSE.test(lang) ? 14 : 28);
 
-export const hearing = async (m: SpeechModel, g: Graphs, read: Fetcher, lang: string): Promise<Hearing> => {
+export const hearing = async (m: SpeechModel, g: Graphs | null, read: Fetcher, lang: string): Promise<Hearing> => {
+  const english = async () => m.files[`english.${lang}`] && new English(JSON.parse(new TextDecoder().decode(await read(`english.${lang}`))));
+  if (m.type === 'tinyasr') return TinyAsr.open(m, read, lang, await english());
+  if (!g) throw new Error('Captions could not be loaded. Try again.');
   const text = new TextDecoder().decode(await read(m.type === 'whisper' ? 'tokenizer' : 'vocab'));
   if (m.type === 'whisper') return new Whisper(g, m, new ByteText(readVocab(text)));
   const spelling = m.files[`spelling.${lang}`] && new Spelling(await read(`spelling.${lang}`)), sense = m.files[`sense.${lang}`] && new Sense(g, `sense.${lang}`, new Pieces(new TextDecoder().decode(await read(`sense.${lang}.words`))));
-  return new Ctc(g, m, readVocab(text, lang), lang, spelling, sense, m.files[`english.${lang}`] && new English(JSON.parse(new TextDecoder().decode(await read(`english.${lang}`)))));
+  return new Ctc(g, m, readVocab(text, lang), lang, spelling, sense, await english());
 };
 
 /** Cuts a piece that held too many words into two at its quietest place near the middle. */
