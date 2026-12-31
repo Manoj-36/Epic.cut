@@ -1,0 +1,640 @@
+[
+ {
+  "id": "07-projects/everyWay",
+  "device": "android-3-cheap-add",
+  "checks": [
+   {
+    "name": "New video",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Match edit",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Podcast",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Templates",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Captions",
+    "ok": true,
+    "detail": {
+     "panel": "captions",
+     "sheet": "captions",
+     "inspect": "basic"
+    }
+   },
+   {
+    "name": "Remove BG",
+    "ok": true,
+    "detail": {
+     "panel": "captions",
+     "sheet": "i:cutout",
+     "inspect": "cutout"
+    }
+   },
+   {
+    "name": "Effects",
+    "ok": true,
+    "detail": {
+     "panel": "effects",
+     "sheet": "effects",
+     "inspect": "cutout"
+    }
+   },
+   {
+    "name": "Filters",
+    "ok": true,
+    "detail": {
+     "panel": "filters",
+     "sheet": "filters",
+     "inspect": "cutout"
+    }
+   },
+   {
+    "name": "Text",
+    "ok": true,
+    "detail": {
+     "panel": "text",
+     "sheet": "text",
+     "inspect": "cutout"
+    }
+   },
+   {
+    "name": "Match edit, under All tools",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Podcast, under All tools",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Templates, under All tools",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Captions, under All tools",
+    "ok": true,
+    "detail": {
+     "panel": "captions",
+     "sheet": "captions",
+     "inspect": "cutout"
+    }
+   },
+   {
+    "name": "Remove BG, under All tools",
+    "ok": true,
+    "detail": {
+     "panel": "captions",
+     "sheet": "i:cutout",
+     "inspect": "cutout"
+    }
+   },
+   {
+    "name": "Effects, under All tools",
+    "ok": true,
+    "detail": {
+     "panel": "effects",
+     "sheet": "effects",
+     "inspect": "cutout"
+    }
+   },
+   {
+    "name": "Filters, under All tools",
+    "ok": true,
+    "detail": {
+     "panel": "filters",
+     "sheet": "filters",
+     "inspect": "cutout"
+    }
+   },
+   {
+    "name": "Text, under All tools",
+    "ok": true,
+    "detail": {
+     "panel": "text",
+     "sheet": "text",
+     "inspect": "cutout"
+    }
+   },
+   {
+    "name": "Adjust colors, under All tools",
+    "ok": true,
+    "detail": {
+     "panel": "adjust",
+     "sheet": "adjust",
+     "inspect": "cutout"
+    }
+   },
+   {
+    "name": "Speed, under All tools",
+    "ok": true,
+    "detail": {
+     "panel": "adjust",
+     "sheet": "i:speed",
+     "inspect": "speed"
+    }
+   },
+   {
+    "name": "Tracking, under All tools",
+    "ok": true,
+    "detail": {
+     "panel": "adjust",
+     "sheet": "i:track",
+     "inspect": "track"
+    }
+   },
+   {
+    "name": "Retouch, under All tools",
+    "ok": true,
+    "detail": {
+     "panel": "adjust",
+     "sheet": "i:retouch",
+     "inspect": "retouch"
+    }
+   },
+   {
+    "name": "Stabilize, under All tools",
+    "ok": true,
+    "detail": {
+     "panel": "adjust",
+     "sheet": "i:steady",
+     "inspect": "steady"
+    }
+   },
+   {
+    "name": "Relight, under All tools",
+    "ok": true,
+    "detail": {
+     "panel": "adjust",
+     "sheet": "i:relight",
+     "inspect": "relight"
+    }
+   },
+   {
+    "name": "Voiceover, under All tools",
+    "ok": true,
+    "detail": {
+     "panel": "audio",
+     "sheet": "audio",
+     "inspect": "relight"
+    }
+   },
+   {
+    "name": "3D text, under All tools",
+    "ok": true,
+    "detail": {
+     "panel": "audio",
+     "sheet": null,
+     "inspect": "relight"
+    }
+   },
+   {
+    "name": "Extract audio lays the sound under the video",
+    "ok": true,
+    "detail": [
+     [
+      "video",
+      true
+     ],
+     [
+      "audio",
+      false
+     ]
+    ]
+   },
+   {
+    "name": "AutoCut opens Make a reel with the clips chosen",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Frame capture opens the export",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no complaints",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 117.495
+ },
+ {
+  "id": "07-projects/editPhoto",
+  "device": "android-3-cheap-add",
+  "checks": [
+   {
+    "name": "no choice of kinds with videos alone",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the frame has the shape of the photo",
+    "ok": true,
+    "detail": {
+     "w": 1600,
+     "h": 1200,
+     "a": [
+      1600,
+      1200
+     ],
+     "sel": 1
+    }
+   },
+   {
+    "name": "Export says Photo",
+    "ok": true,
+    "detail": "Resolution\nBest for phones and social\n480P\n720P\n1080P\n\nA picture of 1440 by 1080\n\nMore settings\nSave as\nVideo\nSound only\nPhoto\nGIF\n\nA PNG picture, with everything you put on it."
+   },
+   {
+    "name": "a picture in its own shape and at least its own size",
+    "ok": false,
+    "detail": {
+     "out": {
+      "w": 1440,
+      "h": 1080,
+      "name": "Project 2.png"
+     },
+     "p": {
+      "w": 1600,
+      "h": 1200,
+      "a": [
+       1600,
+       1200
+      ],
+      "sel": 1
+     }
+    }
+   },
+   {
+    "name": "All, Videos and Photos",
+    "ok": true,
+    "detail": {
+     "all": 2,
+     "ph": 1,
+     "vi": 1,
+     "says": "Project 2\nPhoto · Today, 4:24 AM"
+    }
+   },
+   {
+    "name": "no complaints",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "console": [],
+  "seconds": 12.873
+ },
+ {
+  "id": "07-projects/camera",
+  "device": "android-3-cheap-add",
+  "checks": [
+   {
+    "name": "asks for the camera, one video",
+    "ok": true,
+    "detail": [
+     [
+      "environment",
+      "video/*",
+      false
+     ]
+    ]
+   },
+   {
+    "name": "both takes start a project",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no complaints",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 5.795
+ },
+ {
+  "id": "24-more/filterRow",
+  "device": "android-3-cheap-add",
+  "checks": [
+   {
+    "name": "the filter lies in a row of its own, as long as the clip",
+    "ok": true,
+    "detail": [
+     [
+      "video",
+      "",
+      0,
+      3
+     ],
+     [
+      "fx",
+      "noir",
+      0,
+      3
+     ]
+    ]
+   },
+   {
+    "name": "the picture stays the same",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "and back on the clip",
+    "ok": true,
+    "detail": [
+     [
+      "video",
+      "noir",
+      0,
+      3
+     ]
+    ]
+   },
+   {
+    "name": "still the same picture",
+    "ok": true,
+    "detail": 0
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 12.878
+ },
+ {
+  "id": "24-more/mainOnly",
+  "device": "android-3-cheap-add",
+  "checks": [
+   {
+    "name": "the filter lies in a row of its own, on the main video",
+    "ok": true,
+    "detail": [
+     [
+      "noir",
+      true
+     ]
+    ]
+   },
+   {
+    "name": "the main video changes",
+    "ok": true,
+    "detail": 28.48025641025641
+   },
+   {
+    "name": "the overlay stays as it was",
+    "ok": true,
+    "detail": 0.04700854700854701
+   },
+   {
+    "name": "over everything the overlay changes too",
+    "ok": true,
+    "detail": [
+     [
+      [
+       "noir",
+       false
+      ]
+     ],
+     53.30448717948718
+    ]
+   },
+   {
+    "name": "and back",
+    "ok": true,
+    "detail": 0.04700854700854701
+   },
+   {
+    "name": "every word has its room",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 19.194
+ },
+ {
+  "id": "24-more/writePage",
+  "device": "android-3-cheap-add",
+  "checks": [
+   {
+    "name": "opens with the words",
+    "ok": true,
+    "detail": "Hello"
+   },
+   {
+    "name": "the whole screen",
+    "ok": true,
+    "detail": [
+     1.0000000794728596,
+     1.0003528090381117
+    ]
+   },
+   {
+    "name": "Undo",
+    "ok": true,
+    "detail": "Hello world"
+   },
+   {
+    "name": "Redo",
+    "ok": true,
+    "detail": "Hello world\nsecond line"
+   },
+   {
+    "name": "the clip has them",
+    "ok": true,
+    "detail": "Hello world\nsecond line"
+   },
+   {
+    "name": "one caption a line, one after the other",
+    "ok": true,
+    "detail": [
+     [
+      0,
+      2.2,
+      "This is my first caption"
+     ],
+     [
+      2.2,
+      1.8600000000000003,
+      "Every line becomes one"
+     ],
+     [
+      4.0600000000000005,
+      1.8600000000000003,
+      "They follow one another"
+     ]
+    ]
+   },
+   {
+    "name": "no complaints",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 8.313
+ },
+ {
+  "id": "24-more/leadButtons",
+  "device": "android-3-cheap-add",
+  "checks": [
+   {
+    "name": "left of the first clip",
+    "ok": true,
+    "detail": [
+     92.00000762939453,
+     184.00001525878906,
+     192
+    ]
+   },
+   {
+    "name": "Mute silences the clips",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Unmute",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Cover opens",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "gone once it has moved away",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 7.096
+ },
+ {
+  "id": "24-more/cameraTracking",
+  "device": "android-3-cheap-add",
+  "checks": [
+   {
+    "name": "asks what stays in the middle",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the picture moves with it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no complaints",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 22.548
+ },
+ {
+  "id": "98-places/textRow",
+  "device": "android-3-cheap-add",
+  "checks": [
+   {
+    "name": "the row",
+    "ok": true,
+    "detail": [
+     "Add text",
+     "Captions",
+     "Stickers",
+     "Text templates",
+     "3D text"
+    ]
+   },
+   {
+    "name": "Add text puts one on the timeline",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "All texts, once there is one",
+    "ok": true,
+    "detail": [
+     "Add text",
+     "Captions",
+     "Stickers",
+     "Text templates",
+     "All texts",
+     "3D text"
+    ]
+   },
+   {
+    "name": "templates open",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and back",
+    "ok": true,
+    "detail": [
+     "Split",
+     "Captions",
+     "Filters",
+     "Adjust",
+     "Aspect ratio",
+     "Effects",
+     "Text",
+     "Audio",
+     "Transitions",
+     "Stickers",
+     "Overlay",
+     "Transcript",
+     "Background",
+     "Type to edit",
+     "3D text",
+     "Templates",
+     "Mute clips",
+     "Marker",
+     "Hide, lock",
+     "Edit",
+     "Cover",
+     "Search",
+     "Project"
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 9.197
+ }
+]
