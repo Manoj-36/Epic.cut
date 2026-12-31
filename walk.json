@@ -1,0 +1,87 @@
+[
+ {
+  "id": "06-stays/closedAtOnce",
+  "device": "android-1-small-low-end-ic",
+  "checks": [
+   {
+    "name": "closed 0 ms after Add: project and clip are there",
+    "ok": true,
+    "detail": {
+     "view": "editor",
+     "assets": 2,
+     "clips": 2,
+     "here": true,
+     "says": ""
+    }
+   },
+   {
+    "name": "closed 60 ms after Add: project and clip are there",
+    "ok": true,
+    "detail": {
+     "view": "editor",
+     "assets": 1,
+     "clips": 1,
+     "here": true,
+     "says": ""
+    }
+   },
+   {
+    "name": "closed 250 ms after Add: project and clip are there",
+    "ok": true,
+    "detail": {
+     "view": "editor",
+     "assets": 1,
+     "clips": 1,
+     "here": true,
+     "says": ""
+    }
+   }
+  ],
+  "measures": {
+   "ms until the clip is there, closed after 0 ms": 3046,
+   "ms until the clip is there, closed after 60 ms": 527,
+   "ms until the clip is there, closed after 250 ms": 503
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 73.509
+ },
+ {
+  "id": "06-stays/boxToPicture",
+  "device": "android-1-small-low-end-ic",
+  "checks": [
+   {
+    "name": "no moment without a word",
+    "ok": false,
+    "detail": [
+     {
+      "t": 652.1000000000058,
+      "box": "",
+      "waits": 0,
+      "ed": false
+     },
+     {
+      "t": 862.3999999999942,
+      "box": "",
+      "waits": 0,
+      "ed": false
+     }
+    ]
+   },
+   {
+    "name": "says what and how far",
+    "ok": false,
+    "detail": "Importing 91% uhd.mp4 Minimize"
+   }
+  ],
+  "measures": {
+   "ms to the box, to the picture": [
+    0,
+    2708
+   ]
+  },
+  "state": "FAIL",
+  "console": [],
+  "seconds": 16.139
+ }
+]
