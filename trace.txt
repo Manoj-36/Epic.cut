@@ -1,0 +1,10 @@
+14.6 eval 5814 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+21.0 eval 5246 ms slow "((x) => T.imp(...x))(...[[\"noisy.mp4\"]])"
+27.1 eval 7430 ms slow "(async (at, d, k) => { /* the kit of the page is gone after a reload */ await (globalThis.T ? T.flush() : new Promise((ok) => setTimeout(ok, 300))); 
+101.8 eval 2975 ms slow "(async (at, d, k) => { /* the kit of the page is gone after a reload */ await (globalThis.T ? T.flush() : new Promise((ok) => setTimeout(ok, 300))); 
+147.4 eval 1549 ms slow "(async (at, d, k) => { /* the kit of the page is gone after a reload */ await (globalThis.T ? T.flush() : new Promise((ok) => setTimeout(ok, 300))); 
+152.2 eval 5449 ms slow "(async (p, opt, disk) => {\n    const E = window.epic, job = E.player.export(p ?? E.get().project, opt, disk, (v) => { globalThis.__prog = v; });\n  
+166.2 eval 3157 ms slow "(async () => { await epic.createProject('9:16', [await T.file('noisy.mp4')]); })(...[])"
+178.1 eval 1885 ms slow "(() => epic.get().project.tracks.flatMap((k) => k.clips.map((c) => ({ ...c, on: k.kind }))))(...[])"
+212.8 eval 1676 ms slow "((x) => epic.get().view === 'editor' && epic.player.blobs.has(x) && epic.get().project.assets.every((a) => epic.player.blobs.has(a.id)) && epic.get()
+215.8 eval 4659 ms slow "(async (at, d, k) => { /* the kit of the page is gone after a reload */ await (globalThis.T ? T.flush() : new Promise((ok) => setTimeout(ok, 300))); 
