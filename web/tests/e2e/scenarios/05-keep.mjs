@@ -16,7 +16,7 @@ const files = (t) => t.ev(async () => { const l = []; for await (const [n, h] of
 /** The next file field that opens gets this file under another name and with another size, as phones hand them out. */
 const choose = (t, name, as) => t.ev(async ([n, a]) => { const b = await (await fetch(`/__media/${n}`)).blob(), f = new File([b, new Uint8Array([0, 0, 0, 16, 102, 114, 101, 101, 0, 0, 0, 0, 0, 0, 0, 0])], a, { type: b.type || 'video/mp4' }); HTMLInputElement.prototype.click = function () { if (this.type !== 'file') return; const d = new DataTransfer(); d.items.add(f); this.files = d.files; this.dispatchEvent(new Event('change')); }; }, [name, as]);
 
-export default {
+const all = {
   async reload(t) {
     await make(t, 'hd.mp4', 'big.jpg'); await again(t);
     const r = await t.ev(() => ({ have: epic.get().project.assets.map((a) => epic.player.blobs.has(a.id)), gone: !!document.querySelector('.st-gone') }));
@@ -78,5 +78,12 @@ export default {
       await new Promise((ok) => { const x = d.transaction(['files', 'blobs', 'sounds'], 'readwrite'); for (const r of all) { x.objectStore('files').put({ id: r.id, name: r.name, type: r.type, size: r.size, where: 'opfs' }, r.id); x.objectStore('blobs').delete(`${r.id}~2`); } x.objectStore('sounds').delete('~visits'); x.oncomplete = ok; }); d.close(); });
     await t.page.goto(new URL('/', t.page.url()).href, { waitUntil: 'load' }); await t.page.waitForFunction(() => window.epic, { timeout: 30000 }); await until(t, () => epic.get().view === 'editor' && epic.get().project.assets.length === 2, 'the project'); await sleep(900); await until(t, () => epic.get().project.assets.every((a) => epic.player.blobs.has(a.id)), 'the clips').catch(() => {});
     t.check('all clips are there', await t.ev(() => !document.querySelector('.st-gone') && epic.get().project.assets.every((a) => epic.player.blobs.has(a.id)))); for (let i = 0; i < 25; i++) { await sleep(1000); if (i > 8 && (t.env.device !== 'iphone' || (await db(t, 'files')).every((r) => r.twin))) break; } const l = await db(t, 'files'), f = await files(t); t.check('and still kept after the clean-up', l.length === 2 && l.every((r) => f.some((x) => x[0] === (r.path ?? r.id) && x[1] === r.size)), [l, f]); if (t.env.device === 'iphone') t.check('with a second copy now', l.every((r) => r.twin), l);
+  },  /** A video picked before a slow device has opened its store. It was edited and saved with its project, but never kept itself. */
+  async early(t) {
+    await t.ev(() => epic.set({ view: 'home' })); await t.ev(async () => { await epic.createProject('9:16', [await T.file('hd.mp4')]); }); await sleep(4500); await t.ev(() => epic.edit((p) => { p.name = 'Picked early'; })); await sleep(2000);
+    const kept = (await db(t, 'files')).map((f) => f.name); await again(t); await sleep(3500);
+    t.check('the video was kept', kept.includes('hd.mp4'), kept); t.check('and is there after a reload', await t.ev(() => epic.get().project.name === 'Picked early' && !document.querySelector('.st-gone') && epic.get().project.assets.length === 1 && epic.get().project.assets.every((a) => epic.player.blobs.has(a.id))), await t.ev(() => [epic.get().project.name, epic.get().project.assets.length, document.querySelector('.st-gone')?.innerText.slice(0, 50) ?? '']));
   },
 };
+all.early.open = { before: () => { if (typeof document === 'undefined') return; const S = StorageManager.prototype, was = S.getDirectory, t0 = performance.now(); S.getDirectory = async function () { const left = 3000 - (performance.now() - t0); if (left > 0) await new Promise((ok) => setTimeout(ok, left)); return was.call(this); }; } };
+export default all;
