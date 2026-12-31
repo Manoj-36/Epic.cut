@@ -6,6 +6,7 @@ import { Slider } from '../kit.tsx';
 import { usePhone } from '../phone.ts';
 import { act, addClip, editClip, get, player, set, toast, useClip, useStore } from '../store.ts';
 import { needOf } from '../../core/wear.ts';
+import { HIDER, hideThing } from '../track/hide.ts';
 import { forgetWish, putOn, wantsClip, wearer } from '../track/wear.ts';
 import { Grid } from './fx/Grid.tsx';
 import { Sides } from './fx/LookTabs.tsx';
@@ -26,6 +27,7 @@ export const Effects = () => {
       const t = player.now(), here = own && t >= c.start && t < clipEnd(c), on = wearer(id, here ? c : null) ?? wearer(id, own ? c : null); /* the one in the picture: that is where the person is seen */ if (!on) { toast(wantsClip(id)); return; }
       setOnClip(true); set({ inspect: 'effect', ...(on.id !== c?.id ? { sel: [on.id] } : {}) }); void putOn(on, id, amount); return;
     }
+    if (id === HIDER && !layer) { hideThing(own ? c : null); return; }
     forgetWish();
     if (target) { if (layer && !id) act.remove(); else editClip(target.id, (x) => setEffect(x, id, amount), id === target.effect ? 'effect' : ''); } else if (id) addClip(newClip('fx', { dur: 3, effect: id, effectAmount: amount }));
     if (id) set({ inspect: 'effect' }); // on a computer its settings are on the right

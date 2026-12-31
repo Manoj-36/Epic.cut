@@ -47,7 +47,7 @@ const putPatch = (c: Clip, kind: Patch, all: boolean, effect?: string) => {
   const st = trackState(), made: string[] = [];
   edit((p) => { for (const l of lines(c, st.part, all && kind !== 'spot')) { const v = live(p, c.id), fx = patch(p, v, l, how(), kind); if (!fx) continue; if (effect) Object.assign(fx, { effect, effectAmount: 0.8 }); if (all) { const ts = fx.kf.maskX!, a = ts[0].t, e = ts[ts.length - 1].t; ops.trim(p, fx.id, 'l', Math.max(0, a - 0.5)); ops.trim(p, fx.id, 'r', Math.min(0, e + 0.5 - v.dur)); } made.push(fx.id); } return made.length ? undefined : false; });
   settle(); if (!made.length) return toast('It is not seen in this clip.');
-  select(made[0]); if (effect) openTab('effect'); else toast(made.length > 1 ? `${made.length} patches placed. Play it once and check every face.` : kind === 'spot' ? 'Spotlight placed.' : 'Placed. Play it once to check that nothing shows.');
+  select(made[0]); if (effect || kind === 'object') openTab('effect'); else toast(made.length > 1 ? `${made.length} patches placed. Play it once and check every face.` : kind === 'spot' ? 'Spotlight placed.' : 'Placed. Play it once to check that nothing shows.');
 };
 
 const Running = () => {
@@ -94,11 +94,12 @@ const Pictures = ({ c, done }: { c: Clip; done: () => void }) => {
 };
 
 const OnVideo = ({ c }: { c: Clip }) => {
-  const { job, what, part } = useTrack((s) => s); useTrack((s) => s.n);
+  const { job, what, part, hide } = useTrack((s) => s); useTrack((s) => s.n);
   const [fresh, setFresh] = useState(false), [fix, setFix] = useState(false), [pics, setPics] = useState(false), [all, setAll] = useState(false), [mid, setMid] = useState({ on: false, zoom: 1, calm: 0.5 }), t = useTime();
   const r = resultOf(c), ok = !!r && covers(c), others = useStore((s) => s.project).tracks.filter((k) => k.kind !== 'main' && k.kind !== 'audio' && k.kind !== 'fx' && !k.locked).flatMap((k) => k.clips).filter((q) => q.id !== c.id && q.kind !== 'video' && t >= q.start && t < clipEnd(q));
   useEffect(() => { if (!holdMiddle.want || !ok || job) return; const path = pathFor(c); if (!path) return; holdMiddle.want = false; setMid({ on: true, zoom: 1.3, calm: 0.5 }); edit((p) => { keepMiddle(p, live(p, c.id), path, 1.3, 0.5); }); settle(); toast('The picture now moves to keep it in the middle.'); }); // eslint-disable-line
   if (job) return <Running />;
+  if (hide) return <><Hint>What should be hidden? The blur then stays on it through the clip.</Hint><Point key={`h${c.id}`} v={c} done={() => { put({ hide: false }); putPatch(clipNow(c.id) ?? c, 'object', false); }} /><Btn kind="ghost" onClick={() => put({ hide: false })}>Back</Btn></>;
   if (!ok || fresh) return <><Hint>{holdMiddle.want ? 'Point at what should stay in the middle. The picture then moves with it, as if a camera followed.' : 'Make a sticker, a text or a blur stay on something that moves.'}</Hint><Point key={c.id} v={c} done={() => setFresh(false)} />{ok && <Btn kind="ghost" onClick={() => setFresh(false)}>Back</Btn>}</>;
   if (fix) return <><Hint>Move to the first picture where it is wrong, then point at the right one.</Hint><Point key="fix" v={c} again done={() => { setFix(false); toast('Corrected from here on. Use the tools below again to place things on it.'); }} /><Btn kind="ghost" onClick={() => setFix(false)}>Back</Btn></>;
   const middle = (o: typeof mid) => { setMid(o); const path = pathFor(c); if (!path) return; edit((p) => { keepMiddle(p, live(p, c.id), path, o.zoom, o.calm); }, 'middle'); };

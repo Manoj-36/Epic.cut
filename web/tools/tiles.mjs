@@ -5,11 +5,12 @@
 // The shots are not in git: previews/sources.json says which photos they are and where they come from. NAME.jpg (or .mp4) is the
 // picture, NAME.cells its outline (512 by 512, one byte each; with NAME.path.json, [second, left, top, right, bottom] in pixels of the picture, beside it the outline moves along that path),
 // NAME.face.json where eyes and face or hands are. What is drawn on which shot, how strongly and at which moment `t`: tools/tiles.json.
+// `area`: only in this part of the picture, [middle x, middle y, width, height] from -0.5 to 0.5 round the middle, for effects that lie on one thing.
 // `mix`: laid over the moments that much later, so a movement shows. `bands`: upright strips of these moments side by side. `half`: the left half without the effect, for those that are only seen beside the picture as it was. `by`: go there in steps of so many seconds, for effects that keep copies of earlier moments. `look`: tries 24 moments so far apart and takes one of the strongest. `sharp`: more contrast in the small picture.
 import fs from 'node:fs';
 import path from 'node:path';
 import { MEDIA, open, start } from '../tests/e2e/lib.mjs';
-import { imp, project, put } from '../tests/e2e/build.mjs';
+import { add, imp, project, put } from '../tests/e2e/build.mjs';
 import { packCells, packMatte } from '../src/engine/matte.ts';
 import { effectSets } from '../src/core/catalog.ts';
 import { LIKES_CUT, needOf } from '../src/core/wear.ts';
@@ -33,9 +34,10 @@ const shot = async (name) => {
   shots.set(name, s); return s;
 };
 for (const [k, id, a, ...rest] of jobs) {
-  const o = rest.at(-1) && typeof rest.at(-1) === 'object' ? rest.at(-1) : {}, { t: when, sharp, by, look, mix, bands, half, loop, from, ...set } = o, one = await shot(a), two = k === 'transition' ? await shot(rest[0]) : null;
+  const o = rest.at(-1) && typeof rest.at(-1) === 'object' ? rest.at(-1) : {}, { t: when, sharp, by, look, mix, bands, half, area, loop, from, ...set } = o, one = await shot(a), two = k === 'transition' ? await shot(rest[0]) : null;
   const p = project([one.asset, ...(two && two !== one ? [two.asset] : [])], 720, 720), long = one.asset.kind === 'video' ? {} : { dur: loops && from === undefined ? 12 : 6 };
   const c = put(p, one.asset, { fit: 'cover', ...long, ...(two ? { dur: 3 } : { effect: id, effectAmount: 0.8, ...set }) });
+  if (area) { c.effect = ''; add(p, 'fx', { start: 0, dur: c.dur, effect: id, effectAmount: 0.8, ...set, mask: { shape: 'rect', x: area[0], y: area[1], w: area[2], h: area[3], rotation: 0, feather: 0.03, invert: false, round: 0.2 } }); }
   if (!two && one.matte && (needOf(id) === 'cut' || LIKES_CUT.has(id))) { p.files = [one.matte]; c.matte = one.matte.id; }
   if (!two && one.worn && needOf(id) && needOf(id) !== 'cut') c.worn = one.worn;
   if (two) put(p, two.asset, { fit: 'cover', dur: 3, trans: { id, dur: 1, ...set } });

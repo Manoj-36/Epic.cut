@@ -63,7 +63,7 @@ const ROWS: Record<ShelfSet, Row[]> = {
     ['Trending', 'bobblehead motiontail aura bodyblur greyworld lightwings pulselines bodytrippy stickeredge copyfan livewire eyeglow bodyglitch paperstars colourechoes mirrortwin'],
     ['Background', 'greenback bodyblur greyworld bodydream bodyspot bodycomic bodytrippy bodyglitch heartback spraywall scribbled negaworld halfworld plainground backlit', ['Behind']],
     ['Outline', 'stickeredge chalkline livewire crayonline dotline paperfigure whitefigure', ['Outlines']],
-    ['Tracking', 'motiontail bodybox autozoom keepcentre colormask faceblur censor', ['Tracking']],
+    ['Tracking', 'motiontail bodybox autozoom keepcentre colormask faceblur blurobject censor', ['Tracking']],
     ['Glow', 'aura livewire pulselines runlight eyeglow lightwings handlight handorbs handsparks eyetrails bodyscan lightdisc'],
     ['Clone', 'mirrortwin copyfan crowd copyring sidebyside strobecopies colourechoes oneafterother quickposes', ['Clones']],
     ['Eyes', 'eyeglow eyefire eyestars eyetrails stormeyes bigeyes eyedive eyeband'],
