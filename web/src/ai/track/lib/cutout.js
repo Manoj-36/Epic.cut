@@ -48,8 +48,8 @@ export class Cutout {
   /** `after`: the picture before is still to be found (`next`); only counts where two are at work. */
   /** The oldest picture that still waits its turn is needed now. */
   hurry() { this.own?.hurry?.(); }
-  async see(px, ch = 4, after = 0) {
-    if (this.own) { const r = await this.own.see(px, after); return Object.fromEntries(Object.entries(r).map(([k, v]) => [k, this.#t(v.data, v.dims)])); }
+  async see(px, ch = 4, after = 0, part = null) {
+    if (this.own) { const r = await this.own.see(px, after, part); return Object.fromEntries(Object.entries(r).map(([k, v]) => [k, this.#t(v.data, v.dims)]).concat(part ? [['part', part]] : [])); }
     return this.encoder.run({ pixels: this.#t(numbers(px, this.size, ch), [1, 3, this.size, this.size]) });
   }
   /** WebGPU keeps results on the graphics card: hand them back when a picture is done with. */
@@ -61,12 +61,12 @@ export class Cutout {
     const feats2 = thing?.marked.length ? await this.#recall(seen, thing) : await this.#fresh(seen);
     return this.#decode(seen, feats2, points.flat(), labels, prior, labels.filter((l) => l >= 0).length <= 1);
   }
-  async next(seen, thing) { return this.#decode(seen, await this.#recall(seen, thing), [0, 0], [-1], null, true); }
+  async next(seen, thing, near = null) { return this.#decode(seen, await this.#recall(seen, thing, near), [0, 0], [-1], null, true); }
 
   /** Remember a picture. t = its number in the order of following; byHand = it was marked by a person. */
-  async keep(seen, thing, r, t, byHand = false) {
+  async keep(seen, thing, r, t, byHand = false, near = null) {
     const g = this.side; let m;
-    if (this.own) m = { t, ...this.own.keep(seen.feats2.data, r.mask, byHand), pointer: r.pointer };
+    if (this.own) { const { tokens, pos } = await this.own.keep(seen.feats2.data, r.mask, byHand, near); m = this.#few({ t, tokens, pos, pointer: r.pointer }, near); }
     else {
       const feed = { feats2: seen.feats2, mask: this.#t(r.mask, [1, 1, g, g]), from_click: this.#t(Float32Array.of(byHand ? 1 : 0), [1]) };
       if (this.remember.inputNames.includes('score')) feed.score = this.#t(Float32Array.of(r.score), [1]); // SAM 2.1 only
@@ -76,26 +76,32 @@ export class Cutout {
     else { thing.past.push(m); if (thing.past.length >= PTRS) thing.past.shift(); }
   }
 
+  /** Of a picture's 512 places 256 stand for a window each: those where the thing was not say nothing later. */
+  #few(m, near) {
+    if (!near) return m; const s = Math.sqrt(near.length), k = s / 16, on = []; for (let i = 0; i < 256; i++) on.push(i);
+    for (let i = 0; i < 256; i++) { let any = 0; for (let y = 0; y < k; y++) for (let x = 0; x < k; x++) any |= near[((i >> 4) * k + y) * s + (i & 15) * k + x]; if (any) on.push(256 + i); }
+    const pick = (a) => { const b = new Float32Array(on.length * 64); on.forEach((i, j) => b.set(a.subarray(i * 64, i * 64 + 64), j * 64)); return b; }; return { ...m, tokens: pick(m.tokens), pos: pick(m.pos), on };
+  }
   async #fresh(seen) {
     const d = Float32Array.from(await seen.feats2.getData()), n = d.length / 256;
     for (let c = 0; c < 256; c++) { const v = this.k.noMem[c]; for (let i = c * n; i < (c + 1) * n; i++) d[i] += v; }
     return this.#t(d, seen.feats2.dims);
   }
-  async #recall(seen, thing) {
+  async #recall(seen, thing, near = null) {
     const { tokens: S, tpos, ptrpos, places, none } = this.k, { marked, past } = thing, n = past.length;
     const pictures = marked.map((m) => [0, m]);
     for (let o = Math.min(this.memory - 1, n); o >= 1; o--) pictures.push([o, past[n - o]]);
     const pointers = marked.map((m) => [Math.min(n + 1, PTRS - 1), m]);
     for (let o = 1; o <= n && o < PTRS; o++) pointers.push([o, past[n - o]]);
-    const M = pictures.length * S + pointers.length * 4, mem = new Float32Array(M * 64), pos = new Float32Array(M * 64), at = new Int32Array(M).fill(none);
+    const M = pictures.reduce((n, [, m]) => n + (m.on?.length ?? S), 0) + pointers.length * 4, mem = new Float32Array(M * 64), pos = new Float32Array(M * 64), at = new Int32Array(M).fill(none);
     let k = 0;
     for (const [o, m] of pictures) {
-      const tp = tpos[(o + 6) % 7]; mem.set(m.tokens, k * 64); at.set(places, k);
-      for (let i = 0, p = k * 64; i < S * 64; i++) pos[p + i] = m.pos[i] + tp[i & 63];
-      k += S;
+      const tp = tpos[(o + 6) % 7]; mem.set(m.tokens, k * 64); if (m.on) m.on.forEach((i, j) => { at[k + j] = places[i]; }); else at.set(places, k); const n = m.on?.length ?? S;
+      for (let i = 0, p = k * 64; i < n * 64; i++) pos[p + i] = m.pos[i] + tp[i & 63];
+      k += n;
     }
     for (const [o, m] of pointers) { mem.set(m.pointer, k * 64); for (let i = 0; i < 4; i++) pos.set(ptrpos[o], (k + i) * 64); k += 4; }
-    if (this.own) return this.#t(await this.own.recall(seen.feats2.data, mem, pos, at), [1, 256, this.size / 16, this.size / 16]);
+    if (this.own) return this.#t(await this.own.recall(seen.feats2.data, mem, pos, at, near), [1, 256, this.size / 16, this.size / 16]);
     const r = await this.attend.run({ feats2: seen.feats2, memory: this.#t(mem, [1, M, 64]), memory_pos: this.#t(pos, [1, M, 64]), memory_index: this.#t(at, [M], 'int32') });
     return r.conditioned;
   }
