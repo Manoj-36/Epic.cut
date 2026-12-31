@@ -1,43 +1,15 @@
 {
- "round": 103,
+ "round": 104,
  "parts": [
   {
-   "name": "models-chrome",
-   "browser": "chrome",
-   "serve": "dev",
-   "filter": "^28-follow/point|^32-cutline/people|^30-looks/cutout",
-   "angle": "",
-   "args": "",
-   "tier": "high"
-  },
-  {
-   "name": "models-low",
-   "browser": "chrome",
-   "serve": "dev",
-   "filter": "^28-follow/point|^32-cutline/people|^30-looks/cutout",
-   "angle": "",
-   "args": "",
-   "tier": "low"
-  },
-  {
-   "name": "models-safari",
+   "name": "models-old-safari",
    "browser": "safari",
    "serve": "dev",
-   "filter": "^28-follow/point|^32-cutline/people|^30-looks/cutout",
+   "filter": "^28-follow/point|^30-looks/cutout",
    "angle": "",
    "args": "",
    "tier": "high",
    "on": "macos-15"
-  },
-  {
-   "name": "models-safari-b",
-   "browser": "safari",
-   "serve": "dev",
-   "filter": "^28-follow/point|^32-cutline/people|^30-looks/cutout",
-   "angle": "",
-   "args": "",
-   "tier": "low",
-   "on": "macos-14"
   }
  ]
 }

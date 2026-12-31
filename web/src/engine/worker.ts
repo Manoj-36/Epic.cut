@@ -248,7 +248,7 @@ export class Engine {
   trail(on: boolean) { for (const e of this.sources.values()) if (e.s instanceof FrameSource) e.s.trail = on && !e.m.info.id.startsWith('light-') && e.m.gop > 0.7; }
 
   needCutout() {
-    return (this.cutoutLoad ??= Cutout.load(this.comp.gl, new URL('models/people.bin', this.base).href).then((c) => { this.comp.cutout = c; }, (e) => post({ type: 'note', key: 'cutout', message: String(e.message ?? e) })));
+    return (this.cutoutLoad ??= Cutout.load(this.comp.gl, new URL('models/segmenter.bin', this.base).href).then((c) => { this.comp.cutout = c; }, (e) => post({ type: 'note', key: 'cutout', message: String(e.message ?? e) })));
   }
   /** The graphics chip was reset (common on phones after a while in the background): everything on it is gone. */
   restored() { this.cutoutLoad = null; this.comp.cutout = null; }

@@ -13,7 +13,7 @@ import { cook } from '../core/recipes.ts';
 import { type M3, type SceneFile, footOf, grown, inClip, sheetOf } from '../core/space.ts';
 import { type Crop, STICKER_PX, type TextLayout, type Way as Onto, drawSticker, drawText, layoutText, needsFrames, roomOf, drawnPart } from './text.ts';
 import { strokeOf } from '../core/strokes.ts';
-import { Cutout, viewFor } from './cutout.ts';
+import { Cutout } from './cutout.ts';
 import { CUT_FINE, CUT_FIT, CUT_MEND, CUT_SEED } from './cutedge.ts';
 import { COVERS, type Box, manSize, notesOf, stageOf } from './stage.ts';
 import { type Matte, matteAt, placed } from './matte.ts';
@@ -920,13 +920,14 @@ export class Compositor {
   }
   /** Person mask for the picture now in `tex`, in upright coordinates. */
   private segment(c: Clip, tex: Tex, pic: Picture, t: number, dw: number, dh: number, shown: number): Cut {
-    // Somebody small is looked at from near: the finder sees little more than its own few cells, and all of them should be spent on the person.
-    const at = pic.at ?? fileAt(c, t), q = bodyAt(c.worn?.body, at, 0.4), b = this.around(q, dw, dh), one = [0, 0, 1, 1];
-    const gl = this.gl, [w, h] = viewFor(b[2] * dw, b[3] * dh, this.lite() < 1), f = this.fbo('seg', w, h);
+    const gl = this.gl, [w, h] = this.cutout!.size;
+    const f = this.fbo('seg', w, h);
     this.into(f, [0, 0, 0, 1]); gl.disable(gl.BLEND);
     const bare: Clip = { ...c, adjust: ZERO, grade: undefined, blend: 'normal', filter: '', flipH: false, flipV: false, mask: { ...c.mask, shape: 'none' }, chroma: { ...c.chroma, on: false } };
+    // Somebody small is looked at from near: the finder sees little more than its own few cells, and all of them should be spent on the person.
+    const at = pic.at ?? fileAt(c, t), q = bodyAt(c.worn?.body, at, 0.4), b = this.around(q, dw, dh), one = [0, 0, 1, 1];
     this.layer(tex, bare, { cx: (0.5 - b[0]) / b[2], cy: (0.5 - b[1]) / b[3], sx: 1 / b[2], sy: 1 / b[3], rot: 0, opacity: 1, blur: 0, glitch: 0, reveal: [0, 0, 1, 1], letters: null }, w, h, w, h, 0, { rotation: pic.rotation, plain: true });
-    const m = this.cutout!.mask(c.id, pic.key, t, f.t, w, h);
+    const m = this.cutout!.mask(c.id, pic.key, t, f.t);
     return this.edge(c, tex, pic, m, m, one, one, 0, w, h, b, dw, dh, shown, `people|${b}`, q && [(q[0] - q[2] * 0.62 - b[0]) / b[2], (q[1] - q[3] * 1.08 - b[1]) / b[3], (q[0] + q[2] * 0.62 - b[0]) / b[2], (q[1] + q[3] * 0.06 - b[1]) / b[3]] || undefined);
   }
 
