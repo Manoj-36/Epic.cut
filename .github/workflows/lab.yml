@@ -1,0 +1,35 @@
+# Draws and measures the new effects of the branch samfx in Chrome on GitHub's free standard runner. Not for main.
+name: Lab
+on:
+  push:
+    branches: [samfx-lab]
+permissions:
+  contents: write
+concurrency: { group: lab, cancel-in-progress: true }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { jobs: "${{ steps.p.outputs.jobs }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: echo "jobs=$(jq -c . lab/jobs.json)" >> "$GITHUB_OUTPUT"
+  draw:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy: { fail-fast: false, matrix: { j: "${{ fromJSON(needs.plan.outputs.jobs) }}" } }
+    env: { EPIC_DRIVER: own, EPIC_CHROME: /usr/bin/google-chrome, EPIC_OUT: "${{ github.workspace }}/out" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: phones-site, path: site }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - if: matrix.j.ff
+        run: (sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg) > /dev/null 2>&1; ffmpeg -version | head -1
+      - run: mkdir -p out && mv site/media web/tests/media && cp -r site/site/models/. web/public/models/ && cp lab/media/* web/tests/media/ && cd web && npm ci --silent && (node node_modules/vite/bin/vite.js --port 5211 --strictPort > ../out/server.txt 2>&1 &) ; for i in $(seq 60); do curl -s -o /dev/null http://127.0.0.1:5211/ && break; sleep 1; done
+      - run: cd web && node tests/e2e/run.mjs '^00-smoke' --url=http://127.0.0.1:5211/ > /dev/null 2>&1; U=http://127.0.0.1:5211/; ( ${{ matrix.j.run }} ) 2>&1 | tee ../out/log.txt
+      - if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: cd out && find . -name '*.mp4' -delete; find . -size +12M -delete; git init -q -b r && git add -A && git -c user.name=lab -c user.email=noreply@anthropic.com commit -qm "Run $GITHUB_RUN_ID" && git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" "r:refs/heads/samfx-results-${{ matrix.j.name }}"
