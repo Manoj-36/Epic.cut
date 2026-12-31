@@ -86,6 +86,7 @@ input.px-word { border: 0; max-width: 100%; background: var(--bg); box-shadow: 0
 .px-text textarea { width: 100%; min-height: 44px; padding: 11px 6px; border: 0; background: none; color: inherit; font-size: 16px; line-height: 1.35; resize: none; field-sizing: content; }
 
 /* On a computer the settings of a clip mirror the library: their tools stand down the right edge. */
+.insp { scroll-padding-top: 54px; }
 .insp .px-head { position: sticky; top: -12px; z-index: 2; display: flex; align-items: center; gap: 8px; margin: -12px -14px 10px; padding: 12px 14px 10px; background: var(--panel); }
 .px-worn { display: grid; gap: 6px; margin-bottom: 12px; } .px-worn button { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 6px 10px; border-radius: 10px; background: var(--raised); text-align: start; } .px-worn button:hover { background: var(--hover); } .px-worn span { flex: 1; } .px-worn small { display: block; color: var(--dim); font-size: 11px; line-height: 13px; }
 .px-two > * { flex: 1 1 0; min-width: 0; justify-content: center; padding-inline: 8px; }
