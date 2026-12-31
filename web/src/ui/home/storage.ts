@@ -202,6 +202,7 @@ const enter = async (p: Project, my = ++turn): Promise<boolean> => {
 };
 
 export const createProject = async (ratio: string, files: File[] = [], name = '', from?: Origin) => {
+  await Promise.race([started, nap(4000)]); // on a slow phone the list may still be on its way when the first video is picked
   await flush();
   const n = 1 + Math.max(0, ...shelf.cards.filter((c) => !c.deleted).map((c) => +(/^Project (\d+)$/.exec(c.name)?.[1] ?? 0))), p = newProject(name || `Project ${n}`, ratio);
   if (from) p.from = from;
@@ -509,6 +510,10 @@ const protect = async () => {
   for (const r of await readAll<FileRecord>('files')) { if (((r.twin || !worth.database) && (r.cached || !worth.cache)) || r.where === 'folder' || !live.has(r.id)) continue; while (player.playing || copying || document.hidden) await nap(1500); const got = await readBack(r); if (!got.file || copying || (await read<FileRecord>('files', r.id))?.at !== r.at) continue; copying = true; try { if (await further(r, got.file)) await write('files', r.id, r); } catch { return; } finally { copying = false; } }
 };
 const hook = () => {
+  // What came in before anyone listened. Without this such a video was edited, saved with its project, and never kept itself.
+  const p = get().project, early = [...p.assets, ...p.files].filter((a) => player.blobs.has(a.id));
+  for (const a of early) queue.push({ a, b: player.blobs.get(a.id)! });
+  if (early.length) { changed(p); void keepNext(); }
   onProject.add(changed);
   onAsset.add((a, b) => { queue.push({ a, b }); void keepNext(); });
   onExtra.add((a, b) => { queue.push({ a, b }); void keepNext(); });
