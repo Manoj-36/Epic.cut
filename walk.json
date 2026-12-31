@@ -1,0 +1,461 @@
+[
+ {
+  "id": "22-better/steady",
+  "device": "voice7-small-control-a",
+  "checks": [
+   {
+    "name": "minimal cropping takes most of it away",
+    "ok": true,
+    "detail": {
+     "Recommended": {
+      "left": 1.5,
+      "edge": 0
+     },
+     "Minimal cropping": {
+      "left": 26.3,
+      "edge": 0
+     },
+     "Most stable": {
+      "left": 1.6,
+      "edge": 0
+     }
+    }
+   },
+   {
+    "name": "recommended takes nine tenths away",
+    "ok": true,
+    "detail": {
+     "Recommended": {
+      "left": 1.5,
+      "edge": 0
+     },
+     "Minimal cropping": {
+      "left": 26.3,
+      "edge": 0
+     },
+     "Most stable": {
+      "left": 1.6,
+      "edge": 0
+     }
+    }
+   },
+   {
+    "name": "most stable even more",
+    "ok": true,
+    "detail": {
+     "Recommended": {
+      "left": 1.5,
+      "edge": 0
+     },
+     "Minimal cropping": {
+      "left": 26.3,
+      "edge": 0
+     },
+     "Most stable": {
+      "left": 1.6,
+      "edge": 0
+     }
+    }
+   },
+   {
+    "name": "no edge comes into sight",
+    "ok": true,
+    "detail": {
+     "Recommended": {
+      "left": 1.5,
+      "edge": 0
+     },
+     "Minimal cropping": {
+      "left": 26.3,
+      "edge": 0
+     },
+     "Most stable": {
+      "left": 1.6,
+      "edge": 0
+     }
+    }
+   },
+   {
+    "name": "measured as it was",
+    "ok": true,
+    "detail": 0.25259042820704874
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 207.196
+ },
+ {
+  "id": "40-text/presets",
+  "device": "voice7-small-control-a",
+  "checks": [
+   {
+    "name": "39 presets show",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "skip",
+  "why": "looking into the engine: not on a virtual phone",
+  "console": [],
+  "seconds": 13.431
+ },
+ {
+  "id": "40-text/animations",
+  "device": "voice7-small-control-a",
+  "checks": [
+   {
+    "name": "all text animations move and settle",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 40.254
+ },
+ {
+  "id": "40-text/longWords",
+  "device": "voice7-small-control-a",
+  "checks": [
+   {
+    "name": "a web address wraps inside the frame",
+    "ok": true,
+    "detail": {
+     "n": 3193,
+     "x0": 0.05555555555555555,
+     "x1": 0.9444444444444444,
+     "y0": 0.403125,
+     "y1": 0.596875
+    }
+   },
+   {
+    "name": "Japanese wraps inside the frame",
+    "ok": true,
+    "detail": {
+     "n": 3679,
+     "x0": 0.05,
+     "x1": 0.95,
+     "y0": 0.390625,
+     "y1": 0.59375
+    }
+   },
+   {
+    "name": "Thai wraps inside the frame",
+    "ok": true,
+    "detail": {
+     "n": 2396,
+     "x0": 0.07222222222222222,
+     "x1": 0.9222222222222223,
+     "y0": 0.4125,
+     "y1": 0.565625
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 4.99
+ },
+ {
+  "id": "40-text/hugeText",
+  "device": "voice7-small-control-a",
+  "checks": [
+   {
+    "name": "draws",
+    "ok": true,
+    "detail": {
+     "sd": 94.21839337098677,
+     "ms": 602,
+     "toasts": []
+    }
+   },
+   {
+    "name": "80 lines are all there when shrunk to fit",
+    "ok": true,
+    "detail": {
+     "shown": 1,
+     "want": 0.506
+    }
+   }
+  ],
+  "measures": {
+   "ms": 602
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 4.519
+ },
+ {
+  "id": "40-text/scripts",
+  "device": "voice7-small-control-a",
+  "checks": [
+   {
+    "name": "Kannada",
+    "ok": true,
+    "detail": {
+     "n": 5117,
+     "x0": 0.05555555555555555,
+     "x1": 0.9444444444444444,
+     "y0": 0.34375,
+     "y1": 0.634375
+    }
+   },
+   {
+    "name": "Kannada with wave",
+    "ok": true,
+    "detail": {
+     "n": 5117,
+     "x0": 0.05555555555555555,
+     "x1": 0.9444444444444444,
+     "y0": 0.334375,
+     "y1": 0.640625
+    }
+   },
+   {
+    "name": "Kannada with karaoke",
+    "ok": true,
+    "detail": {
+     "n": 5070,
+     "x0": 0.05555555555555555,
+     "x1": 0.9444444444444444,
+     "y0": 0.34375,
+     "y1": 0.634375
+    }
+   },
+   {
+    "name": "Kannada in a Latin font",
+    "ok": true,
+    "detail": {
+     "n": 1137,
+     "x0": 0.28888888888888886,
+     "x1": 0.7166666666666667,
+     "y0": 0.45,
+     "y1": 0.559375
+    }
+   },
+   {
+    "name": "Kannada in a Latin font with wave",
+    "ok": true,
+    "detail": {
+     "n": 1137,
+     "x0": 0.28888888888888886,
+     "x1": 0.7166666666666667,
+     "y0": 0.440625,
+     "y1": 0.55625
+    }
+   },
+   {
+    "name": "Kannada in a Latin font with karaoke",
+    "ok": true,
+    "detail": {
+     "n": 1080,
+     "x0": 0.28888888888888886,
+     "x1": 0.7166666666666667,
+     "y0": 0.45,
+     "y1": 0.559375
+    }
+   },
+   {
+    "name": "emoji",
+    "ok": true,
+    "detail": {
+     "n": 2256,
+     "x0": 0.20555555555555555,
+     "x1": 0.7888888888888889,
+     "y0": 0.44375,
+     "y1": 0.54375
+    }
+   },
+   {
+    "name": "emoji with wave",
+    "ok": true,
+    "detail": {
+     "n": 2253,
+     "x0": 0.20555555555555555,
+     "x1": 0.7888888888888889,
+     "y0": 0.434375,
+     "y1": 0.540625
+    }
+   },
+   {
+    "name": "emoji with karaoke",
+    "ok": true,
+    "detail": {
+     "n": 2256,
+     "x0": 0.20555555555555555,
+     "x1": 0.7888888888888889,
+     "y0": 0.44375,
+     "y1": 0.54375
+    }
+   },
+   {
+    "name": "Arabic",
+    "ok": true,
+    "detail": {
+     "n": 1600,
+     "x0": 0.06666666666666667,
+     "x1": 0.9277777777777778,
+     "y0": 0.459375,
+     "y1": 0.5625
+    }
+   },
+   {
+    "name": "Arabic with wave",
+    "ok": true,
+    "detail": {
+     "n": 1614,
+     "x0": 0.06666666666666667,
+     "x1": 0.9277777777777778,
+     "y0": 0.453125,
+     "y1": 0.5625
+    }
+   },
+   {
+    "name": "Arabic with karaoke",
+    "ok": true,
+    "detail": {
+     "n": 1562,
+     "x0": 0.06666666666666667,
+     "x1": 0.9277777777777778,
+     "y0": 0.459375,
+     "y1": 0.5625
+    }
+   },
+   {
+    "name": "only spaces",
+    "ok": true,
+    "detail": {
+     "n": 0,
+     "x0": 1,
+     "x1": 0,
+     "y0": 1,
+     "y1": 0
+    }
+   },
+   {
+    "name": "only spaces with wave",
+    "ok": true,
+    "detail": {
+     "n": 0,
+     "x0": 1,
+     "x1": 0,
+     "y0": 1,
+     "y1": 0
+    }
+   },
+   {
+    "name": "only spaces with karaoke",
+    "ok": true,
+    "detail": {
+     "n": 0,
+     "x0": 1,
+     "x1": 0,
+     "y0": 1,
+     "y1": 0
+    }
+   },
+   {
+    "name": "empty",
+    "ok": true,
+    "detail": {
+     "n": 0,
+     "x0": 1,
+     "x1": 0,
+     "y0": 1,
+     "y1": 0
+    }
+   },
+   {
+    "name": "empty with wave",
+    "ok": true,
+    "detail": {
+     "n": 0,
+     "x0": 1,
+     "x1": 0,
+     "y0": 1,
+     "y1": 0
+    }
+   },
+   {
+    "name": "empty with karaoke",
+    "ok": true,
+    "detail": {
+     "n": 0,
+     "x0": 1,
+     "x1": 0,
+     "y0": 1,
+     "y1": 0
+    }
+   },
+   {
+    "name": "mixed",
+    "ok": true,
+    "detail": {
+     "n": 4263,
+     "x0": 0.05,
+     "x1": 0.9388888888888889,
+     "y0": 0.39375,
+     "y1": 0.625
+    }
+   },
+   {
+    "name": "mixed with wave",
+    "ok": true,
+    "detail": {
+     "n": 4264,
+     "x0": 0.05,
+     "x1": 0.9388888888888889,
+     "y0": 0.390625,
+     "y1": 0.63125
+    }
+   },
+   {
+    "name": "mixed with karaoke",
+    "ok": true,
+    "detail": {
+     "n": 4190,
+     "x0": 0.05,
+     "x1": 0.9388888888888889,
+     "y0": 0.39375,
+     "y1": 0.625
+    }
+   },
+   {
+    "name": "Kannada keeps its joined shapes when animated",
+    "ok": true,
+    "detail": [
+     0.4277777777777778,
+     0.4277777777777778
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 7.836
+ },
+ {
+  "id": "40-text/stickers",
+  "device": "voice7-small-control-a",
+  "checks": [
+   {
+    "name": "all stickers and shapes show",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 47.924
+ }
+]
