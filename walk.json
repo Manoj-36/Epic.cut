@@ -1,0 +1,1678 @@
+[
+ {
+  "id": "23-overlays/signs",
+  "device": "android-5-large-l32",
+  "checks": [
+   {
+    "name": "each sign does its work",
+    "ok": false,
+    "detail": [
+     [
+      "overlay",
+      "duplicate",
+      4,
+      4
+     ]
+    ]
+   },
+   {
+    "name": "dragged, it makes the layer larger",
+    "ok": true,
+    "detail": [
+     0.5,
+     0.66807,
+     [
+      159.8000087738037,
+      187.5
+     ],
+     [
+      [
+       "cmyb68hws3eiq6"
+      ],
+      null,
+      "none",
+      "<div class=\"st-layer\"><div class=\"st-box show\" style=\"width: 171.5px; height: 30",
+      {
+       "x": 118.30000305175781,
+       "y": 129.20001220703125,
+       "width": 40,
+       "height": 40,
+       "top": 129.20001220703125,
+       "right": 158.3000030517578,
+       "bottom": 169.20001220703125,
+       "left": 118.30000305175781
+      }
+     ]
+    ]
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "console": [],
+  "seconds": 76.874
+ },
+ {
+  "id": "23-overlays/blends",
+  "device": "android-5-large-l32",
+  "checks": [
+   {
+    "name": "fourteen ways",
+    "ok": true,
+    "detail": [
+     [
+      "Normal",
+      "Multiply",
+      "Screen",
+      "Overlay",
+      "Darken",
+      "Lighten",
+      "Color dodge",
+      "Color burn",
+      "Linear burn",
+      "Add",
+      "Hard light",
+      "Soft light",
+      "Difference",
+      "Exclusion"
+     ],
+     [
+      [
+       "main",
+       0
+      ],
+      [
+       "overlay",
+       1
+      ]
+     ]
+    ]
+   },
+   {
+    "name": "each is what its name says",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 38.802
+ },
+ {
+  "id": "23-overlays/edges",
+  "device": "android-5-large-l32",
+  "checks": [
+   {
+    "name": "a frame, then rounder, then a circle",
+    "ok": true,
+    "detail": [
+     1,
+     0.9467178649237464,
+     0.7855446623093675
+    ]
+   },
+   {
+    "name": "a feathered edge is wider",
+    "ok": true,
+    "detail": [
+     2,
+     1384
+    ]
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 18.515
+ },
+ {
+  "id": "23-overlays/blurSides",
+  "device": "android-5-large-l32",
+  "checks": [
+   {
+    "name": "ahead and behind",
+    "ok": true,
+    "detail": [
+     [
+      319.4865716576863,
+      49
+     ],
+     [
+      338.68050394144143,
+      48
+     ],
+     [
+      300.30142462976517,
+      48
+     ]
+    ]
+   },
+   {
+    "name": "twice is longer",
+    "ok": true,
+    "detail": [
+     [
+      319.4865716576863,
+      49
+     ],
+     [
+      319.6410157365265,
+      77
+     ]
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 8.448
+ },
+ {
+  "id": "24-more/cover",
+  "device": "android-5-large-l32",
+  "checks": [
+   {
+    "name": "the slider sets the moment",
+    "ok": true,
+    "detail": {
+     "t": 2
+    }
+   },
+   {
+    "name": "the panel shows that moment",
+    "ok": true,
+    "detail": {
+     "near": 4.730578703703704,
+     "far": 45.313101851851854
+    }
+   },
+   {
+    "name": "Reset takes it away",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 22.351
+ },
+ {
+  "id": "24-more/find",
+  "device": "android-5-large-l32",
+  "checks": [
+   {
+    "name": "all are found and open their place",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "says so when nothing matches",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 30.125
+ },
+ {
+  "id": "24-more/transcript",
+  "device": "android-5-large-l32",
+  "checks": [
+   {
+    "name": "every word is there",
+    "ok": true,
+    "detail": "Hello um all of you This one goes And this stays"
+   },
+   {
+    "name": "three words go with their second of video",
+    "ok": true,
+    "detail": [
+     "Hello um This one goes And this stays",
+     1.200000000000001
+    ]
+   },
+   {
+    "name": "the others keep their moments",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "um goes",
+    "ok": true,
+    "detail": [
+     "Hello This one goes And this stays",
+     0.5
+    ]
+   },
+   {
+    "name": "a whole line goes",
+    "ok": true,
+    "detail": [
+     "Hello And this stays",
+     1.4000000000000004
+    ]
+   },
+   {
+    "name": "the pauses go",
+    "ok": true,
+    "detail": [
+     "Remove one pause, 2.0 s",
+     8.899999999999999,
+     6.919999999999998
+    ]
+   },
+   {
+    "name": "still each word at its moment",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "main clips lie end to end",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 16.475
+ },
+ {
+  "id": "24-more/beatAndLook",
+  "device": "android-5-large-l32",
+  "checks": [
+   {
+    "name": "a beat is marked where the line stands",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and taken away again",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the first caption has the chosen look",
+    "ok": true,
+    "detail": [
+     "#ffe14d"
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 11.943
+ },
+ {
+  "id": "61-soundtools/everythingInTheBar",
+  "device": "android-5-large-l32",
+  "checks": [
+   {
+    "name": "a sound: all there and in order",
+    "ok": true,
+    "detail": [
+     "Volume",
+     "Fade",
+     "Delete",
+     "Split",
+     "Speed",
+     "Isolate voice",
+     "Audio effects",
+     "Reduce noise",
+     "Enhance voice",
+     "Loudness",
+     "Beats",
+     "Replace",
+     "Duplicate",
+     "Unlink",
+     "Keyframe",
+     "Keyframes",
+     "Copy look",
+     "Select",
+     "Off",
+     "Type to edit"
+    ]
+   },
+   {
+    "name": "a video has them for its own sound",
+    "ok": true,
+    "detail": [
+     "Split",
+     "Speed",
+     "Delete",
+     "Volume",
+     "Filters",
+     "Animations",
+     "Effects",
+     "Body effects",
+     "Adjust",
+     "Retouch",
+     "Video quality",
+     "Remove BG",
+     "Relight",
+     "Stabilize",
+     "Duplicate",
+     "Tracking",
+     "Camera tracking",
+     "Crop",
+     "Close-up",
+     "Mask",
+     "Chroma key",
+     "Opacity",
+     "Transform",
+     "Auto reframe",
+     "Motion blur",
+     "Replace",
+     "Reverse",
+     "Freeze",
+     "Split scenes",
+     "Extract audio",
+     "Unlink",
+     "Isolate voice",
+     "Audio effects",
+     "Reduce noise",
+     "Enhance voice",
+     "Loudness",
+     "Fade",
+     "Beats",
+     "Mute",
+     "Overlay",
+     "Keyframe",
+     "Keyframes",
+     "Copy look",
+     "Select",
+     "Off",
+     "Type to edit"
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 17.114
+ },
+ {
+  "id": "61-soundtools/tapHearSet",
+  "device": "android-5-large-l32",
+  "checks": [],
+  "measures": {},
+  "state": "skip",
+  "why": "the sums run on the build computer",
+  "console": [],
+  "seconds": 4.807
+ },
+ {
+  "id": "61-soundtools/noiseOut",
+  "device": "android-5-large-l32",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' blob:\".\n\nEvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' blob:\".\n\n    at eval (<anonymous>)\n    at <anonymous>:1:159\n    at async <anonymous>:1:24",
+  "console": [],
+  "seconds": 8.041
+ },
+ {
+  "id": "61-soundtools/loudnessAndVolume",
+  "device": "android-5-large-l32",
+  "checks": [
+   {
+    "name": "measured and set",
+    "ok": true,
+    "detail": {
+     "to": -14,
+     "gain": 0.886
+    }
+   },
+   {
+    "name": "the other clips follow",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "up to 1000",
+    "ok": true,
+    "detail": [
+     10,
+     true
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' blob:\".\n\nEvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' blob:\".\n\n    at eval (<anonymous>)\n    at <anonymous>:1:159\n    at async <anonymous>:1:24",
+  "console": [],
+  "seconds": 16.151
+ },
+ {
+  "id": "61-soundtools/soundEffects",
+  "device": "android-5-large-l32",
+  "checks": [
+   {
+    "name": "more than 75 of them",
+    "ok": true,
+    "detail": 82
+   },
+   {
+    "name": "kept ones have a place",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap plays it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the plus adds it at the playhead",
+    "ok": true,
+    "detail": 1.5
+   },
+   {
+    "name": "Replace puts another sound in the same place",
+    "ok": true,
+    "detail": [
+     "Doorbell.wav",
+     0.5
+    ]
+   },
+   {
+    "name": "no script errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 17.926
+ },
+ {
+  "id": "61-soundtools/exportIsPreview",
+  "device": "android-5-large-l32",
+  "checks": [],
+  "measures": {},
+  "state": "FAIL",
+  "why": "Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' blob:\".\n\nEvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' 'wasm-unsafe-eval' blob:\".\n\n    at eval (<anonymous>)\n    at <anonymous>:1:159\n    at async <anonymous>:1:24",
+  "console": [],
+  "seconds": 11.718
+ },
+ {
+  "id": "98-places/tools",
+  "device": "android-5-large-l32",
+  "checks": [
+   {
+    "name": "the most used first while nothing is chosen",
+    "ok": true,
+    "detail": [
+     "Split",
+     "Captions",
+     "Filters",
+     "Adjust",
+     "Aspect ratio",
+     "Effects",
+     "Text",
+     "Audio",
+     "Transitions",
+     "Stickers",
+     "Overlay",
+     "Transcript",
+     "Background",
+     "Type to edit",
+     "3D text",
+     "Templates",
+     "Mute clips",
+     "Marker",
+     "Hide, lock",
+     "Edit",
+     "Cover",
+     "Search",
+     "Project"
+    ]
+   },
+   {
+    "name": "the next sign is half in sight, so the row shows that it scrolls",
+    "ok": true,
+    "detail": {
+     "all": [
+      "Split",
+      "Captions",
+      "Filters",
+      "Adjust",
+      "Aspect ratio",
+      "Effects",
+      "Text",
+      "Audio",
+      "Transitions",
+      "Stickers",
+      "Overlay",
+      "Transcript",
+      "Background",
+      "Type to edit",
+      "3D text",
+      "Templates",
+      "Mute clips",
+      "Marker",
+      "Hide, lock",
+      "Edit",
+      "Cover",
+      "Search",
+      "Project"
+     ],
+     "row": [
+      "Split",
+      "Captions",
+      "Filters",
+      "Adjust",
+      "Aspect ratio",
+      "Effects"
+     ],
+     "half": [
+      "Text"
+     ]
+    }
+   },
+   {
+    "name": "every tool is there once",
+    "ok": true,
+    "detail": [
+     "Split",
+     "Captions",
+     "Filters",
+     "Adjust",
+     "Aspect ratio",
+     "Effects",
+     "Text",
+     "Audio",
+     "Transitions",
+     "Stickers",
+     "Overlay",
+     "Transcript",
+     "Background",
+     "Type to edit",
+     "3D text",
+     "Templates",
+     "Mute clips",
+     "Marker",
+     "Hide, lock",
+     "Edit",
+     "Cover",
+     "Search",
+     "Project"
+    ]
+   },
+   {
+    "name": "the row follows a clip without sound",
+    "ok": true,
+    "detail": [
+     "Split",
+     "Speed",
+     "Delete",
+     "Filters",
+     "Animations",
+     "Effects",
+     "Body effects",
+     "Adjust",
+     "Retouch",
+     "Video quality",
+     "Remove BG",
+     "Relight",
+     "Stabilize",
+     "Duplicate",
+     "Tracking",
+     "Camera tracking",
+     "Crop",
+     "Close-up",
+     "Mask",
+     "Chroma key",
+     "Opacity",
+     "Transform",
+     "Auto reframe",
+     "Motion blur",
+     "Replace",
+     "Reverse",
+     "Freeze",
+     "Split scenes",
+     "Unlink",
+     "Overlay",
+     "Keyframe",
+     "Keyframes",
+     "Copy look",
+     "Select",
+     "Off",
+     "Type to edit"
+    ]
+   },
+   {
+    "name": "the row of a clip without sound shows that it scrolls",
+    "ok": true,
+    "detail": {
+     "all": [
+      "Split",
+      "Speed",
+      "Delete",
+      "Filters",
+      "Animations",
+      "Effects",
+      "Body effects",
+      "Adjust",
+      "Retouch",
+      "Video quality",
+      "Remove BG",
+      "Relight",
+      "Stabilize",
+      "Duplicate",
+      "Tracking",
+      "Camera tracking",
+      "Crop",
+      "Close-up",
+      "Mask",
+      "Chroma key",
+      "Opacity",
+      "Transform",
+      "Auto reframe",
+      "Motion blur",
+      "Replace",
+      "Reverse",
+      "Freeze",
+      "Split scenes",
+      "Unlink",
+      "Overlay",
+      "Keyframe",
+      "Keyframes",
+      "Copy look",
+      "Select",
+      "Off",
+      "Type to edit"
+     ],
+     "row": [
+      "Split",
+      "Speed",
+      "Delete",
+      "Filters",
+      "Animations",
+      "Effects"
+     ],
+     "half": [
+      "Body effects"
+     ]
+    }
+   },
+   {
+    "name": "Delete of a clip without sound is whole",
+    "ok": true,
+    "detail": [
+     "Split",
+     "Speed",
+     "Delete",
+     "Filters",
+     "Animations",
+     "Effects"
+    ]
+   },
+   {
+    "name": "every tool of a clip without sound is there once",
+    "ok": true,
+    "detail": [
+     "Split",
+     "Speed",
+     "Delete",
+     "Filters",
+     "Animations",
+     "Effects",
+     "Body effects",
+     "Adjust",
+     "Retouch",
+     "Video quality",
+     "Remove BG",
+     "Relight",
+     "Stabilize",
+     "Duplicate",
+     "Tracking",
+     "Camera tracking",
+     "Crop",
+     "Close-up",
+     "Mask",
+     "Chroma key",
+     "Opacity",
+     "Transform",
+     "Auto reframe",
+     "Motion blur",
+     "Replace",
+     "Reverse",
+     "Freeze",
+     "Split scenes",
+     "Unlink",
+     "Overlay",
+     "Keyframe",
+     "Keyframes",
+     "Copy look",
+     "Select",
+     "Off",
+     "Type to edit"
+    ]
+   },
+   {
+    "name": "every name has room",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the last sign comes into sight whole",
+    "ok": true,
+    "detail": [
+     437.96875,
+     448
+    ]
+   },
+   {
+    "name": "the row follows a text",
+    "ok": true,
+    "detail": [
+     "Add text",
+     "Style",
+     "Animations",
+     "Delete",
+     "Split",
+     "Duplicate",
+     "Lasting text",
+     "Effects",
+     "Fonts",
+     "Bubbles",
+     "Tracking",
+     "Auto split",
+     "Layers",
+     "Basic",
+     "Select",
+     "All texts",
+     "Keyframe",
+     "Keyframes",
+     "Motion blur",
+     "Unlink",
+     "Copy look",
+     "Off",
+     "Type to edit"
+    ]
+   },
+   {
+    "name": "the row of a text shows that it scrolls",
+    "ok": true,
+    "detail": {
+     "all": [
+      "Add text",
+      "Style",
+      "Animations",
+      "Delete",
+      "Split",
+      "Duplicate",
+      "Lasting text",
+      "Effects",
+      "Fonts",
+      "Bubbles",
+      "Tracking",
+      "Auto split",
+      "Layers",
+      "Basic",
+      "Select",
+      "All texts",
+      "Keyframe",
+      "Keyframes",
+      "Motion blur",
+      "Unlink",
+      "Copy look",
+      "Off",
+      "Type to edit"
+     ],
+     "row": [
+      "Add text",
+      "Style",
+      "Animations",
+      "Delete",
+      "Split",
+      "Duplicate"
+     ],
+     "half": [
+      "Lasting text"
+     ]
+    }
+   },
+   {
+    "name": "Delete of a text is whole",
+    "ok": true,
+    "detail": [
+     "Add text",
+     "Style",
+     "Animations",
+     "Delete",
+     "Split",
+     "Duplicate"
+    ]
+   },
+   {
+    "name": "every tool of a text is there once",
+    "ok": true,
+    "detail": [
+     "Add text",
+     "Style",
+     "Animations",
+     "Delete",
+     "Split",
+     "Duplicate",
+     "Lasting text",
+     "Effects",
+     "Fonts",
+     "Bubbles",
+     "Tracking",
+     "Auto split",
+     "Layers",
+     "Basic",
+     "Select",
+     "All texts",
+     "Keyframe",
+     "Keyframes",
+     "Motion blur",
+     "Unlink",
+     "Copy look",
+     "Off",
+     "Type to edit"
+    ]
+   },
+   {
+    "name": "every name has room",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the last sign comes into sight whole",
+    "ok": true,
+    "detail": [
+     438.1458435058594,
+     448
+    ]
+   },
+   {
+    "name": "the row follows a sound",
+    "ok": true,
+    "detail": [
+     "Volume",
+     "Fade",
+     "Delete",
+     "Split",
+     "Speed",
+     "Isolate voice",
+     "Audio effects",
+     "Reduce noise",
+     "Enhance voice",
+     "Loudness",
+     "Beats",
+     "Replace",
+     "Duplicate",
+     "Unlink",
+     "Keyframe",
+     "Keyframes",
+     "Copy look",
+     "Select",
+     "Off",
+     "Type to edit"
+    ]
+   },
+   {
+    "name": "the row of a sound shows that it scrolls",
+    "ok": true,
+    "detail": {
+     "all": [
+      "Volume",
+      "Fade",
+      "Delete",
+      "Split",
+      "Speed",
+      "Isolate voice",
+      "Audio effects",
+      "Reduce noise",
+      "Enhance voice",
+      "Loudness",
+      "Beats",
+      "Replace",
+      "Duplicate",
+      "Unlink",
+      "Keyframe",
+      "Keyframes",
+      "Copy look",
+      "Select",
+      "Off",
+      "Type to edit"
+     ],
+     "row": [
+      "Volume",
+      "Fade",
+      "Delete",
+      "Split",
+      "Speed"
+     ],
+     "half": [
+      "Isolate voice"
+     ]
+    }
+   },
+   {
+    "name": "Delete of a sound is whole",
+    "ok": true,
+    "detail": [
+     "Volume",
+     "Fade",
+     "Delete",
+     "Split",
+     "Speed"
+    ]
+   },
+   {
+    "name": "every tool of a sound is there once",
+    "ok": true,
+    "detail": [
+     "Volume",
+     "Fade",
+     "Delete",
+     "Split",
+     "Speed",
+     "Isolate voice",
+     "Audio effects",
+     "Reduce noise",
+     "Enhance voice",
+     "Loudness",
+     "Beats",
+     "Replace",
+     "Duplicate",
+     "Unlink",
+     "Keyframe",
+     "Keyframes",
+     "Copy look",
+     "Select",
+     "Off",
+     "Type to edit"
+    ]
+   },
+   {
+    "name": "every name has room",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the last sign comes into sight whole",
+    "ok": true,
+    "detail": [
+     437.921875,
+     448
+    ]
+   },
+   {
+    "name": "the row follows a effect",
+    "ok": true,
+    "detail": [
+     "Effect",
+     "Layers",
+     "Delete",
+     "Filter",
+     "Adjust",
+     "Split",
+     "Mask",
+     "Duplicate",
+     "Tracking",
+     "Unlink",
+     "Keyframe",
+     "Keyframes",
+     "Copy look",
+     "Select",
+     "Off",
+     "Type to edit"
+    ]
+   },
+   {
+    "name": "the row of a effect shows that it scrolls",
+    "ok": true,
+    "detail": {
+     "all": [
+      "Effect",
+      "Layers",
+      "Delete",
+      "Filter",
+      "Adjust",
+      "Split",
+      "Mask",
+      "Duplicate",
+      "Tracking",
+      "Unlink",
+      "Keyframe",
+      "Keyframes",
+      "Copy look",
+      "Select",
+      "Off",
+      "Type to edit"
+     ],
+     "row": [
+      "Effect",
+      "Layers",
+      "Delete",
+      "Filter",
+      "Adjust",
+      "Split"
+     ],
+     "half": [
+      "Mask"
+     ]
+    }
+   },
+   {
+    "name": "Delete of a effect is whole",
+    "ok": true,
+    "detail": [
+     "Effect",
+     "Layers",
+     "Delete",
+     "Filter",
+     "Adjust",
+     "Split"
+    ]
+   },
+   {
+    "name": "every tool of a effect is there once",
+    "ok": true,
+    "detail": [
+     "Effect",
+     "Layers",
+     "Delete",
+     "Filter",
+     "Adjust",
+     "Split",
+     "Mask",
+     "Duplicate",
+     "Tracking",
+     "Unlink",
+     "Keyframe",
+     "Keyframes",
+     "Copy look",
+     "Select",
+     "Off",
+     "Type to edit"
+    ]
+   },
+   {
+    "name": "every name has room",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the last sign comes into sight whole",
+    "ok": true,
+    "detail": [
+     438.1302185058594,
+     448
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 9.399
+ },
+ {
+  "id": "98-places/cornersAreFree",
+  "device": "android-5-large-l32",
+  "checks": [
+   {
+    "name": "at 1.05 no handle lies on a button",
+    "ok": true,
+    "detail": {
+     "n": 4,
+     "hits": [],
+     "dots": [
+      [
+       35.70000457763672,
+       52,
+       75.70000457763672,
+       92
+      ],
+      [
+       372.3000183105469,
+       52,
+       412.3000183105469,
+       92
+      ],
+      [
+       372.10003662109375,
+       585,
+       412.10003662109375,
+       625
+      ],
+      [
+       35.900001525878906,
+       585,
+       75.9000015258789,
+       625
+      ]
+     ],
+     "tops": [
+      [
+       4,
+       4,
+       48,
+       48
+      ],
+      [
+       384,
+       7,
+       438,
+       45
+      ]
+     ]
+    }
+   },
+   {
+    "name": "at 1.25 no handle lies on a button",
+    "ok": true,
+    "detail": {
+     "n": 4,
+     "hits": [],
+     "dots": [
+      [
+       35.70000457763672,
+       52,
+       75.70000457763672,
+       92
+      ],
+      [
+       372.3000183105469,
+       52,
+       412.3000183105469,
+       92
+      ],
+      [
+       372.10003662109375,
+       585,
+       412.10003662109375,
+       625
+      ],
+      [
+       35.900001525878906,
+       585,
+       75.9000015258789,
+       625
+      ]
+     ],
+     "tops": [
+      [
+       4,
+       4,
+       48,
+       48
+      ],
+      [
+       384,
+       7,
+       438,
+       45
+      ]
+     ]
+    }
+   },
+   {
+    "name": "at 2 no handle lies on a button",
+    "ok": true,
+    "detail": {
+     "n": 4,
+     "hits": [],
+     "dots": [
+      [
+       35.70000457763672,
+       52,
+       75.70000457763672,
+       92
+      ],
+      [
+       372.3000183105469,
+       52,
+       412.3000183105469,
+       92
+      ],
+      [
+       372.10003662109375,
+       585,
+       412.10003662109375,
+       625
+      ],
+      [
+       35.900001525878906,
+       585,
+       75.9000015258789,
+       625
+      ]
+     ],
+     "tops": [
+      [
+       4,
+       4,
+       48,
+       48
+      ],
+      [
+       384,
+       7,
+       438,
+       45
+      ]
+     ]
+    }
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 9.614
+ },
+ {
+  "id": "98-places/handlesJoin",
+  "device": "android-5-large-l32",
+  "checks": [
+   {
+    "name": "no gap between the handles and the clip",
+    "ok": true,
+    "detail": [
+     {
+      "n": 0,
+      "some": []
+     },
+     {
+      "x": 164,
+      "y": 740,
+      "w": 160,
+      "h": 48
+     }
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 8.378
+ },
+ {
+  "id": "98-places/layers",
+  "device": "android-5-large-l32",
+  "checks": [
+   {
+    "name": "starts folded",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a text is a thin line",
+    "ok": true,
+    "detail": {
+     "x": 164,
+     "y": 710,
+     "w": 120,
+     "h": 6
+    }
+   },
+   {
+    "name": "Layers opens the rows",
+    "ok": true,
+    "detail": {
+     "x": 164,
+     "y": 596,
+     "w": 120,
+     "h": 36
+    }
+   },
+   {
+    "name": "the picture makes room",
+    "ok": true,
+    "detail": [
+     583,
+     456
+    ]
+   },
+   {
+    "name": "and folds them again",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap on the line opens it and chooses the text",
+    "ok": true,
+    "detail": [
+     "cmyb6f45i2pvtnm"
+    ]
+   },
+   {
+    "name": "its edge trims it there",
+    "ok": true,
+    "detail": 1.3333333333333335
+   },
+   {
+    "name": "one undo brings it back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap beside the clips chooses nothing",
+    "ok": true,
+    "detail": [
+     [],
+     134.4,
+     824,
+     "tl"
+    ]
+   },
+   {
+    "name": "the project remembers its open layers",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "choosing a text opens the rows",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and they fold when it is left",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 22.91
+ },
+ {
+  "id": "98-places/split",
+  "device": "android-5-large-l32",
+  "checks": [
+   {
+    "name": "no row and no scissors between the timeline and the tools",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Split is there with nothing chosen",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "with nothing chosen the clip is cut",
+    "ok": true,
+    "detail": [
+     1.5,
+     2.5
+    ]
+   },
+   {
+    "name": "and nothing is chosen after it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "one undo",
+    "ok": true,
+    "detail": [
+     4
+    ]
+   },
+   {
+    "name": "a chosen text is cut, the clip is not",
+    "ok": true,
+    "detail": [
+     [
+      "main",
+      [
+       4
+      ]
+     ],
+     [
+      "fx",
+      [
+       2
+      ]
+     ],
+     [
+      "text",
+      [
+       1,
+       1
+      ]
+     ],
+     [
+      "audio",
+      [
+       4
+      ]
+     ]
+    ]
+   },
+   {
+    "name": "one undo",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the arrow beside the tools leaves the clip",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 15.794
+ },
+ {
+  "id": "98-places/restAndAdd",
+  "device": "android-5-large-l32",
+  "checks": [
+   {
+    "name": "Mute clips takes the sound off the main clips",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "undo gives it back",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a track can be locked",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "what is chosen stands in the strip and is numbered",
+    "ok": true,
+    "detail": {
+     "strip": 2,
+     "ticks": "1,2",
+     "all": 5,
+     "fits": true
+    }
+   },
+   {
+    "name": "Videos shows no photos",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "a tap in the strip takes one out",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Add puts it on the timeline",
+    "ok": true,
+    "detail": [
+     10,
+     4
+    ]
+   },
+   {
+    "name": "and the page is gone",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 16.745
+ },
+ {
+  "id": "98-places/quietAdds",
+  "device": "android-5-large-l32",
+  "checks": [
+   {
+    "name": "both are there",
+    "ok": true,
+    "detail": [
+     272.1328125,
+     800
+    ]
+   },
+   {
+    "name": "a drag there moves the time",
+    "ok": true,
+    "detail": [
+     null,
+     1
+    ]
+   },
+   {
+    "name": "Add audio opens the sounds",
+    "ok": true,
+    "detail": [
+     "audio",
+     1
+    ]
+   },
+   {
+    "name": "Add text opens the texts, and nothing more",
+    "ok": true,
+    "detail": [
+     "text",
+     1
+    ]
+   },
+   {
+    "name": "with a sound that one is gone",
+    "ok": true,
+    "detail": ""
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 14.657
+ },
+ {
+  "id": "98-places/textRow",
+  "device": "android-5-large-l32",
+  "checks": [
+   {
+    "name": "the row",
+    "ok": true,
+    "detail": [
+     "Add text",
+     "Captions",
+     "Stickers",
+     "Text templates",
+     "3D text"
+    ]
+   },
+   {
+    "name": "Add text puts one on the timeline",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "All texts, once there is one",
+    "ok": true,
+    "detail": [
+     "Add text",
+     "Captions",
+     "Stickers",
+     "Text templates",
+     "All texts",
+     "3D text"
+    ]
+   },
+   {
+    "name": "templates open",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and back",
+    "ok": true,
+    "detail": [
+     "Split",
+     "Captions",
+     "Filters",
+     "Adjust",
+     "Aspect ratio",
+     "Effects",
+     "Text",
+     "Audio",
+     "Transitions",
+     "Stickers",
+     "Overlay",
+     "Transcript",
+     "Background",
+     "Type to edit",
+     "3D text",
+     "Templates",
+     "Mute clips",
+     "Marker",
+     "Hide, lock",
+     "Edit",
+     "Cover",
+     "Search",
+     "Project"
+    ]
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 11.544
+ }
+]
