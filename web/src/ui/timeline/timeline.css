@@ -25,7 +25,15 @@
 
 .tbar { display: flex; align-items: center; gap: 2px; height: 42px; padding: 0 10px; border-bottom: 1px solid var(--line); overflow: hidden; } .tbar > i { flex: none; width: 1px; height: 18px; margin: 0 7px; background: var(--line2); }
 .tbar .btn.small.square { height: 32px; width: 34px; } .tbar .btn.square.on { background: var(--hover); color: var(--ink); }
-.tbar-zoom { display: flex; align-items: center; gap: 4px; width: 250px; } .tbar-zoom input { flex: 1; }
+.tbar.names { height: 52px; } .tbar.names > i, .tbar.names .cbar i { height: 26px; }
+/* The clip tools: they take the room there is; what does not fit is reached by scrolling, with a soft edge and an arrow on that side. */
+.cbar { position: relative; flex: 1 1 0; align-self: stretch; min-width: 0; display: flex; } .cbar-row { flex: 1; display: flex; align-items: center; overflow-x: auto; scrollbar-width: none; } .cbar-row::-webkit-scrollbar { display: none; }
+.cbar i { flex: none; width: 1px; height: 18px; margin: 0 7px; background: var(--line2); }
+.cbar-b { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; color: var(--dim); transition: background var(--quick), color var(--quick); } .cbar-b:hover { background: var(--raised); color: var(--ink); } .cbar-b.on { background: var(--hover); color: var(--ink); } .cbar-b:disabled { opacity: .38; pointer-events: none; }
+.cbar-b.named { width: auto; min-width: 52px; padding: 0 4px; height: 44px; align-content: center; gap: 3px; color: var(--ink); font-size: 11px; line-height: 13px; white-space: nowrap; }
+.cbar.l .cbar-row { mask-image: linear-gradient(90deg, #0000 22px, #000 48px); } .cbar.r .cbar-row { mask-image: linear-gradient(270deg, #0000 22px, #000 48px); } .cbar.l.r .cbar-row { mask-image: linear-gradient(90deg, #0000 22px, #000 48px, #000 calc(100% - 48px), #0000 calc(100% - 22px)); }
+.cbar-go { position: absolute; z-index: 1; inset-block: 0; inset-inline-start: 0; width: 24px; display: grid; place-items: center; color: var(--ink); } .cbar-go.end { inset-inline: auto 0; }
+.tbar-zoom { display: flex; align-items: center; gap: 4px; width: 200px; } .tbar.slim .tbar-zoom { width: auto; gap: 0; } .tbar.slim .tbar-zoom input { display: none; } .tbar.slim .under-btn { min-width: 34px; padding: 0 8px; } .tbar-zoom input { flex: 1; }
 
 .dock { grid-area: dock; display: flex; align-items: stretch; height: calc(var(--dock) + var(--sab)); padding-bottom: var(--sab); background: var(--bg); }
 .dock-row { flex: 1; min-width: 0; display: flex; padding-right: 10px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x; --row: 6.45; } .dock-row::-webkit-scrollbar { display: none; } .dock.has .dock-row { --row: 5.45; }
@@ -44,7 +52,7 @@
 .tbar .under-btn { height: 32px; font-size: 13px; padding: 0 10px; min-width: 112px; }
 @media (max-width: 379px) { .dock .dock-add { width: 76px; } .dock-row button { font-size: 11px; letter-spacing: -.03em; } .add-sheet button { font-size: 15px; gap: 10px; padding: 0 10px; } }
 @media (max-height: 520px) and (orientation: landscape) { .phone { --dock: 56px; } .phone.open { --under: 44px; } .add-sheet { grid-template-columns: repeat(4, 1fr); } .add-sheet button { height: 44px; font-size: 14px; } }
-@media (pointer: coarse) { .timeline:not(.fixed) { grid-template-columns: 146px minmax(0, 1fr); } .tl-headrow button { width: 36px; height: 100%; } .tbar .btn.small.square { width: 40px; height: 38px; } }
+@media (pointer: coarse) { .timeline:not(.fixed) { grid-template-columns: 146px minmax(0, 1fr); } .tl-headrow button { width: 36px; height: 100%; } .tbar .btn.small.square, .cbar-b:not(.named) { width: 40px; height: 38px; } }
 
 .proj-sheet { height: auto; min-height: 0; } .proj-sheet .sheet-body > button { display: flex; align-items: center; gap: 14px; width: 100%; height: 50px; font-size: 16px; font-weight: 500; text-align: start; } .proj-sheet .bad { color: var(--bad); } .proj-sheet .px-in { width: 100%; margin-bottom: 8px; }
 
