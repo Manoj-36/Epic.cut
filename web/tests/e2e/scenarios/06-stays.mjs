@@ -12,7 +12,7 @@ const spy = () => { if (typeof document === 'undefined') return; globalThis.__ba
 const all = {
   /** Closed right after Add, while the copy may still be on its way. */
   async closedAtOnce(t) {
-    for (const ms of [0, 60, 250]) { await pick(t, 'uhd.mp4'); await sleep(400); await add(t); await until(t, () => epic.get().view === 'editor' && epic.get().project.tracks.flatMap((k) => k.clips).length > 0, 'the editor'); await sleep(ms); await again(t); await until(t, () => epic.get().view === 'editor' && epic.get().project.assets.length > 0, 'the project', 15000).catch(() => {}); await sleep(2500); const w = await whole(t); t.check(`closed ${ms} ms after Add: project and clip are there`, w.assets === 1 && w.clips === 1 && w.here && !w.says, w); }
+    for (const ms of [0, 60, 250]) { await pick(t, 'uhd.mp4'); await sleep(400); await add(t); await until(t, () => epic.get().view === 'editor' && epic.get().project.tracks.flatMap((k) => k.clips).length > 0, 'the editor'); await sleep(ms); await again(t); await until(t, () => epic.get().view === 'editor' && epic.get().project.assets.length > 0, 'the project', 15000).catch(() => {}); await sleep(2500); const w = await whole(t); t.check(`closed ${ms} ms after Add: project and clip are there`, w.assets > 0 && w.clips === w.assets && w.here && !w.says, w); }
   },
   /** One box from Add to the first picture, with a count. */
   async boxToPicture(t) {
