@@ -1,0 +1,30 @@
+    ✗ the kept part is shown on the car: [[0.49720736561897083,0.49824626575206976,0.9478472222222223],0.017235040880375682,0.24553857928440462]
+FAIL 29-cutout/object (android-5-large-cut49, 195.8s)
+     {"ms to the first suggestion, tool included":13620,"ms to the outline":4844,"ms for a frame as well":9,"ms for 1.2 s of video":98268,"file":{"bytes":21165,"pace":"{\"cut3\":2427.3}"},"red kept, else kept (% of the car)":[[0.03,100,42],[0.1,100,48],[0.18,100,46],[0.3,89,40],[0.5,99,38],[0.75,99,43],[1.1,100,41]]}
+pass 29-cutout/picture (android-5-large-cut49, 47.1s)
+     {"kept without a tap: middle and share":["0.63","0.59","0.41"]}
+FAIL 29-cutout/closed (android-5-large-cut49, 102.7s) t.crash is not a function
+     {"ms to half of it":61780}
+pass 29-cutout/alone (android-5-large-cut49, 120.1s)
+FAIL 29-cutout/troubles (android-5-large-cut49, 77.9s) waited too long for word that it failed: [[],null,[],1]
+FAIL 31-cut-points/auto (android-5-large-cut49, 51.9s) waited too long for the cut-out: [[],null]
+FAIL 31-cut-points/alone (android-5-large-cut49, 57.2s) waited too long for the cut-out: [[],null]
+pass 31-cut-points/brush (android-5-large-cut49, 53.4s)
+    ✗ something is kept without a tap: []
+FAIL 31-cut-points/points (android-5-large-cut49, 38.9s) Cannot read properties of undefined (reading 'type')
+TypeError: Cannot read properties of undefined (reading 'type')
+    at <anonymous>:1:74
+    at <anonymous>:1:193
+    at <anonymous>:1:344
+     {"picture, share of the height":"0.68"}
+FAIL 31-cut-points/fingers (android-5-large-cut49, 36.5s) waited too long for the question: [[],"KeepRemoveFrameBrushClear allTrack objectCancel3 points, 3 on this picture. 53% of the picture is kept. Two fingers zoom. Drag a dot to move it.Quick, people onlyAt once, but rougher around hands and hair."]
+    ✗ and the points are still there
+FAIL 31-cut-points/through (android-5-large-cut49, 35.5s) Cannot read properties of undefined (reading 'getBoundingClientRect')
+TypeError: Cannot read properties of undefined (reading 'getBoundingClientRect')
+    at <anonymous>:1:161
+    at <anonymous>:1:237
+    at <anonymous>:1:388
+FAIL 31-cut-points/reopen (android-5-large-cut49, 56.8s) waited too long for the cut-out: [[],null]
+FAIL 31-cut-points/otherProject (android-5-large-cut49, 36.3s) waited too long for the question: [[],"KeepRemoveFrameBrushClear allTrack objectCancel3 points, 3 on this picture. 53% of the picture is kept. Two fingers zoom. Drag a dot to move it.Quick, people onlyAt once, but rougher around hands and hair."]
+
+3 passed, 10 failed, 0 skipped on android-5-large-cut49

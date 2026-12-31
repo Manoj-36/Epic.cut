@@ -1,0 +1,67 @@
+19.9 go 3076 ms slow "http://127.0.0.1:5290/__blank"
+23.6 go 3102 ms slow "http://127.0.0.1:5290/"
+29.4 eval 5638 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+35.7 eval 3944 ms slow "((x) => T.imp(...x))(...[[\"track-thing.mp4\"]])"
+61.5 fingers 6867 ms slow [{"pts":[[207.91038902338818,486.28440342109144]],"wait":16},{"pts":[[211.5517671918494,488.9008010680599]],"wait":8},{"pts":[[215.19314536031064,491.
+171.3 eval 34542 ms slow "(async (was, times) => { const now = epic.get().project, out = [], w = 360, h = 640; for (const at of times) { T.load(was); const a = await T.pixels(
+205.8 eval 9496 ms slow "(async (p, opt, disk) => {\n    const E = window.epic, job = E.player.export(p ?? E.get().project, opt, disk, (v) => { globalThis.__prog = v; });\n  
+215.7 go 3012 ms slow "http://127.0.0.1:5290/__blank"
+219.6 go 3032 ms slow "http://127.0.0.1:5290/"
+223.4 eval 4331 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+243.1 fingers 13059 ms slow [{"pts":[[416.453125,143.8125]],"wait":16},{"pts":[[388.4225260416667,179.29427083333334]],"wait":8},{"pts":[[360.3919270833333,214.77604166666669]],"
+262.8 go 3130 ms slow "http://127.0.0.1:5290/__blank"
+266.2 eval 1739 ms slow "({r:document.readyState,u:location.href})"
+268.2 eval 1524 ms slow "(() => Promise.race([new Promise((ok) => setTimeout(ok, 15000)), (async () => {\n  localStorage.clear(); sessionStorage.clear(); for (const n of ['ep
+269.7 go 3022 ms slow "http://127.0.0.1:5290/"
+273.7 eval 3970 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+277.9 eval 2659 ms slow "(async () => { void epic.createProject('9:16', [await T.file('track-thing.mp4')]); for (let i = 0; i < 100 && !epic.get().project.assets.length; i++)
+362.5 picture 2957 ms slow "/home/runner/work/Epic.cut/Epic.cut/out/fail-29-cutout-closed.png"
+365.5 go 3069 ms slow "http://127.0.0.1:5290/__blank"
+370.4 eval 2159 ms slow "(() => Promise.race([new Promise((ok) => setTimeout(ok, 15000)), (async () => {\n  localStorage.clear(); sessionStorage.clear(); for (const n of ['ep
+372.6 go 3025 ms slow "http://127.0.0.1:5290/"
+376.5 eval 4143 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+485.6 go 3013 ms slow "http://127.0.0.1:5290/__blank"
+490.5 go 3032 ms slow "http://127.0.0.1:5290/"
+494.8 eval 4147 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+500.8 fingers 1792 ms slow [{"pts":[[202.20000000000002,398.59999999999997]],"wait":50},{}]
+563.6 go 3017 ms slow "http://127.0.0.1:5290/__blank"
+568.1 go 3052 ms slow "http://127.0.0.1:5290/"
+571.7 eval 4361 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+613.1 picture 2385 ms slow "/home/runner/work/Epic.cut/Epic.cut/out/fail-31-cut-points-auto.png"
+615.4 go 3210 ms slow "http://127.0.0.1:5290/__blank"
+619.5 eval 2380 ms slow "(() => Promise.race([new Promise((ok) => setTimeout(ok, 15000)), (async () => {\n  localStorage.clear(); sessionStorage.clear(); for (const n of ['ep
+621.9 go 3090 ms slow "http://127.0.0.1:5290/"
+626.5 eval 4436 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+669.3 picture 3420 ms slow "/home/runner/work/Epic.cut/Epic.cut/out/fail-31-cut-points-alone.png"
+672.7 go 3052 ms slow "http://127.0.0.1:5290/__blank"
+678.2 go 3024 ms slow "http://127.0.0.1:5290/"
+682.7 eval 3069 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+704.0 fingers 8724 ms slow [{"pts":[[140.46875,236.2]],"wait":16},{"pts":[[151.20848214285715,255.29285714285714]],"wait":14},{"pts":[[161.94821428571427,274.3857142857143]],"wa
+719.4 fingers 4380 ms slow [{"pts":[[324.2375,176.8]],"wait":16},{"pts":[[324.2375,194.62]],"wait":14},{"pts":[[324.2375,212.44]],"wait":14},{"pts":[[324.2375,230.26]],"wait":14
+726.1 go 3022 ms slow "http://127.0.0.1:5290/__blank"
+731.7 go 3026 ms slow "http://127.0.0.1:5290/"
+735.8 eval 4397 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+762.2 eval 3 ms FAILED Cannot read properties of undefined (reading 'type')
+TypeError: Cannot read properties of undefined (reading 'type')
+    at <anonymous>:1:74
+    at <anonymous>:1:193
+    at <anonymous>:1:344 "(() => { const l = T.asked.at(-1); return l.type === 'peek' && l.at.taps.filter((q) => q[2] < 2).length === 3 && l.at.taps.filter((q) => q[2] > 1).le
+762.2 picture 2864 ms slow "/home/runner/work/Epic.cut/Epic.cut/out/fail-31-cut-points-points.png"
+765.0 go 3089 ms slow "http://127.0.0.1:5290/__blank"
+770.5 go 3031 ms slow "http://127.0.0.1:5290/"
+773.9 eval 4274 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+801.6 go 3014 ms slow "http://127.0.0.1:5290/__blank"
+806.5 go 3036 ms slow "http://127.0.0.1:5290/"
+810.7 eval 3570 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+834.8 eval 9 ms FAILED Cannot read properties of undefined (reading 'getBoundingClientRect')
+TypeError: Cannot read properties of undefined (reading 'getBoundingClientRect')
+    at <anonymous>:1:161
+    at <anonymous>:1:237 "(() => { const r = [...document.querySelectorAll('.ct-go .btn')].find((e) => /^(Track object|Cut out)$/.test(e.textContent.trim())).getBoundingClient
+834.8 picture 2227 ms slow "/home/runner/work/Epic.cut/Epic.cut/out/fail-31-cut-points-through.png"
+837.0 go 3049 ms slow "http://127.0.0.1:5290/__blank"
+842.2 go 3023 ms slow "http://127.0.0.1:5290/"
+845.7 eval 5512 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+891.3 picture 2546 ms slow "/home/runner/work/Epic.cut/Epic.cut/out/fail-31-cut-points-reopen.png"
+893.8 go 3126 ms slow "http://127.0.0.1:5290/__blank"
+899.2 go 3027 ms slow "http://127.0.0.1:5290/"
+903.5 eval 4231 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
