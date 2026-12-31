@@ -1,0 +1,343 @@
+[
+ {
+  "id": "28-follow/point",
+  "device": "iphone-4-17-kn48",
+  "checks": [
+   {
+    "name": "nothing to follow yet",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "the target stands where the finger left it",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "it stays on the spot",
+    "ok": true,
+    "detail": {
+     "typical": 0.6,
+     "worst": 2.4,
+     "on": [
+      269,
+      265
+     ]
+    }
+   },
+   {
+    "name": "one point sets place only",
+    "ok": true,
+    "detail": [
+     "x",
+     "y",
+     "opacity"
+    ]
+   },
+   {
+    "name": "both targets show",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "two points stay on as well",
+    "ok": true,
+    "detail": {
+     "typical": 0.6,
+     "worst": 1.8,
+     "on": [
+      255,
+      262
+     ]
+    }
+   },
+   {
+    "name": "and tell the size",
+    "ok": true,
+    "detail": [
+     0.6934720678985775,
+     0.6968989507254745
+    ]
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "nothing went out",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "ms for the clip": 33071,
+   "star on the point": {
+    "typical": 0.6,
+    "worst": 2.4,
+    "on": [
+     269,
+     265
+    ],
+    "keys": 17
+   },
+   "two points": {
+    "typical": 0.6,
+    "worst": 1.8,
+    "on": [
+     255,
+     262
+    ],
+    "grows": 0.693,
+    "want": 0.697
+   }
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 102.377
+ },
+ {
+  "id": "39-layers/repeat",
+  "device": "iphone-4-17-kn48",
+  "checks": [
+   {
+    "name": "a further text brings nothing but itself: 24 ways",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "and it is seen",
+    "ok": true,
+    "detail": []
+   },
+   {
+    "name": "the person stays in front of the text",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 118.675
+ },
+ {
+  "id": "39-layers/order",
+  "device": "iphone-4-17-kn48",
+  "checks": [
+   {
+    "name": "the text is in front at first",
+    "ok": true,
+    "detail": [
+     379,
+     "heart text person video"
+    ]
+   },
+   {
+    "name": "Layer shows without scrolling",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "four rows, the video last",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "Down puts it behind the person",
+    "ok": true,
+    "detail": "heart person text video"
+   },
+   {
+    "name": "the person covers it in the picture",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "to the front of all",
+    "ok": true,
+    "detail": "text heart person video"
+   },
+   {
+    "name": "to the back, over the video",
+    "ok": true,
+    "detail": "heart person text video"
+   },
+   {
+    "name": "its grip drags it one up",
+    "ok": true,
+    "detail": "heart text person video"
+   },
+   {
+    "name": "undo brings the order back",
+    "ok": true,
+    "detail": "heart text person video"
+   },
+   {
+    "name": "large enough for a finger, nothing past the edge",
+    "ok": true,
+    "detail": 0
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 20.247
+ },
+ {
+  "id": "39-layers/drag",
+  "device": "iphone-4-17-kn48",
+  "checks": [
+   {
+    "name": "at first the text is over the person",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "dragged above the text it stays there",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "and back below it",
+    "ok": true,
+    "detail": {
+     "from": {
+      "x": 237,
+      "y": 485.484375,
+      "h": 36
+     },
+     "text": {
+      "x": 237,
+      "y": 527.484375,
+      "h": 36
+     },
+     "aim": 539.004375,
+     "way": [
+      22,
+      [
+       "down",
+       237,
+       485,
+       7934
+      ],
+      [
+       "move",
+       237,
+       488,
+       8635
+      ],
+      [
+       "move",
+       237,
+       491,
+       8645
+      ],
+      [
+       "move",
+       237,
+       536,
+       8830
+      ],
+      [
+       "move",
+       237,
+       539,
+       8843
+      ],
+      [
+       "up",
+       237,
+       539,
+       8854
+      ]
+     ],
+     "now": [
+      {
+       "x": 237,
+       "y": 527.484375,
+       "h": 36
+      },
+      {
+       "x": 237,
+       "y": 485.484375,
+       "h": 36
+      }
+     ]
+    }
+   },
+   {
+    "name": "no errors",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {},
+  "state": "pass",
+  "console": [],
+  "seconds": 13.107
+ },
+ {
+  "id": "45-captions/people_kn",
+  "device": "iphone-4-17-kn48",
+  "checks": [
+   {
+    "name": "kn: most words are right",
+    "ok": true,
+    "detail": "ಪಿರಮಿಡ್ ಧ್ವನಿ ಮತ್ತು ಬೆಳಕಿನ ಪ್ರದರ್ಶನವು ಈ ಭಾಗದ ಮಕ್ಕಳಿಗೆ ಅತ್ಯಂತ ಆಸಕ್ತಿದಾಯಕ ವಿಷಯವಾಗಿದೆ ಸಹ ಕುಸ್ತಿಪಟುಗಳು ಸಹ ಲೂನಾ ಅವರಿಗೆ ಗೌರವ ಸಲ್ಲಿಸಿದರು ಮಹಿಳೆ ಮಹಿಳಾ ಪ್ರವಾಸಿಗರು ತಮ್ಮ ನಿಜವಾದ ವೈವಾಹಿಕ ಸ್ಥಾನಮಾನ ಏನೇ ಇದ್ದರೂ ತಾ ವಿವಾಹಿತರು ಎಂದು ಹೇಳಿಕೊಳ್ಳುವುದು ಸೂಕ್ತವಾಗಿದೆ"
+   },
+   {
+    "name": "kn: in order and inside the video",
+    "ok": true,
+    "detail": [
+     {
+      "text": "ಪಿರಮಿಡ್",
+      "at": 1.8400000000000003,
+      "p": 1
+     },
+     {
+      "text": "ಧ್ವನಿ",
+      "at": 2.2800000000000002,
+      "p": 1
+     },
+     {
+      "text": "ಮತ್ತು",
+      "at": 2.8400000000000003,
+      "p": 1
+     },
+     {
+      "text": "ಬೆಳಕಿನ",
+      "at": 3.16,
+      "p": 1
+     }
+    ]
+   },
+   {
+    "name": "asks no other site",
+    "ok": true,
+    "detail": []
+   }
+  ],
+  "measures": {
+   "kn words right": 93.8,
+   "kn ready, listening, s": [
+    10.795,
+    16.334
+   ],
+   "kn text": "ಪಿರಮಿಡ್ ಧ್ವನಿ ಮತ್ತು ಬೆಳಕಿನ ಪ್ರದರ್ಶನವು ಈ ಭಾಗದ | ಮಕ್ಕಳಿಗೆ ಅತ್ಯಂತ ಆಸಕ್ತಿದಾಯಕ ವಿಷಯವಾಗಿದೆ. | ಸಹ ಕುಸ್ತಿಪಟುಗಳು ಸಹ | ಲೂನಾ ಅವರಿಗೆ ಗೌರವ ಸಲ್ಲಿಸಿದರು. | ಮಹಿಳೆ ಮಹಿಳಾ ಪ್ರವಾಸಿಗರು ತಮ್ಮ ನಿಜವಾದ | ವೈವಾಹಿಕ ಸ್ಥಾನಮಾನ ಏನೇ ಇದ್ದರೂ ತಾ ವಿವಾಹಿತರು ಎಂದು | ಹೇಳಿಕೊಳ್ಳುವುದು ಸೂಕ್ತವಾಗಿದೆ."
+  },
+  "state": "pass",
+  "console": [],
+  "seconds": 36.694
+ }
+]
