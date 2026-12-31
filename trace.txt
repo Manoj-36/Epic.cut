@@ -1,0 +1,13 @@
+17.1 go 3168 ms slow "http://127.0.0.1:5290/__blank"
+20.6 go 3042 ms slow "http://127.0.0.1:5290/"
+25.3 eval 1687 ms slow "({r:document.readyState,u:location.href})"
+27.5 eval 15870 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+44.5 eval 2433 ms slow "(async (n) => { const b = await (await fetch(`/__media/${n}`)).blob(); HTMLInputElement.prototype.click = function () { if (this.type !== 'file') ret
+47.8 fingers 11688 ms slow [{"pts":[[138.82552337646484,101]],"wait":50},{}]
+65.4 eval 3186 ms slow "globalThis.__old??0"
+98.7 eval 3069 ms slow "globalThis.__old??0"
+112.6 eval 3091 ms slow "globalThis.__old??0"
+122.7 go 3024 ms slow "http://127.0.0.1:5290/__blank"
+126.8 eval 1531 ms slow "(() => Promise.race([new Promise((ok) => setTimeout(ok, 15000)), (async () => {\n  localStorage.clear(); sessionStorage.clear(); for (const n of ['ep
+128.4 go 3027 ms slow "http://127.0.0.1:5290/"
+132.4 eval 3501 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
