@@ -83,7 +83,12 @@ const find = async (m: Extract<ToTrack, { type: 'find' }>) => {
     if (t instanceof HandTracker) out.push(...await hands(t, p, m.id, m.side >= 960));
     if (t instanceof FaceTracker) for (const f of await t.find(p, { side: 640 })) out.push(f.box);
     // A body is found by its hips and its height; the frame shown is a standing person's.
-    if (t instanceof BodyTracker) for (const b of (await t.find(p)).slice(0, 8)) { const h = b.roi.size / 2.5; out.push([b.roi.cx - h * 0.45, b.roi.cy - h, b.roi.cx + h * 0.45, b.roi.cy + h]); }
+    if (t instanceof BodyTracker) for (const b of (await t.find(p, m.near ? { at: { cx: m.near[0] * r.k, cy: m.near[1] * r.k, size: Math.max(m.near[2] * 2.6, 60) * r.k } } : {})).slice(0, m.sure ? 4 : 8)) {
+      if (!m.sure) { const h = b.roi.size / 2.5; out.push([b.roi.cx - h * 0.45, b.roi.cy - h, b.roi.cx + h * 0.45, b.roi.cy + h]); continue; }
+      t.reset(); t.roi = b.roi; const q = await t.next(p, { smooth: false }); t.reset(); if (!q || q.score < 0.7) continue; const X: number[] = [], Y: number[] = []; for (let i = 0; i < 33; i++) if (q.seen[i] > 0.4) { X.push(q.points[3 * i]); Y.push(q.points[3 * i + 1]); } if (X.length < 9) continue;
+      const x0 = Math.min(...X), x1 = Math.max(...X), y0 = Math.min(...Y), y1 = Math.max(...Y), h = Math.max(y1 - y0, (x1 - x0) * 0.6), box: Box = [x0 - h * 0.08, y0 - h * 0.1, x1 + h * 0.08, y1 + h * 0.03]; /* the joints end at the eyes and the ankles */
+      if (!out.some((o) => Math.abs(o[0] + o[2] - box[0] - box[2]) < h * 0.4 && Math.abs(o[1] + o[3] - box[1] - box[3]) < h * 0.4)) out.push(box);
+    }
   }
   return out.map((b) => b.map((x) => x / r.k) as Box);
 };

@@ -4,7 +4,7 @@ export class BodyTracker {
   static create(ort: unknown, load: Load, o?: object): Promise<BodyTracker>;
   reset(): void;
   start(box: Box): void;
-  find(f: Frame, o?: { min?: number }): Promise<{ score: number; roi: Roi }[]>;
+  find(f: Frame, o?: { min?: number; at?: { cx: number; cy: number; size: number } }): Promise<{ score: number; roi: Roi }[]>;
   next(f: Frame, o?: { dt?: number; smooth?: 'live' | false }): Promise<Body | null>;
   roi: Roi | null; last: Roi | null;
   det: { release(): Promise<void> }; net: { release(): Promise<void> };

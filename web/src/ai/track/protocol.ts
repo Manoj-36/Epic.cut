@@ -17,7 +17,7 @@ export interface Prior { matte?: Blob; marks?: Taps[] }
 export interface Held { key: string; way: 1 | -1; at: number; size: CutSize; rest: unknown; lines: unknown[] }
 export type ToTrack =
   | { type: 'look'; base: string; careful?: boolean; alone?: boolean; two?: boolean; plain?: boolean } // two: there are cores and memory for a second worker. careful: a phone whose browser closes the page when it takes too much memory. alone: this worker opens the graphics chip and nothing else, so only one engine is ever in memory
-  | { type: 'find'; id: number; from: Footage; what: What; t: number; side: number }
+  | { type: 'find'; id: number; from: Footage; what: What; t: number; side: number; /** Bodies only: looks from near around this middle (x, y) at somebody this tall, in pixels of the file. */ near?: [number, number, number]; /** Bodies only: whoever is found is read once more by their joints, which says how tall they are and drops what is nobody. */ sure?: boolean }
   | { type: 'track'; id: number; from: Footage; what: What; a: number; b: number; cuts: number[]; marks: Mark[]; effort: Effort }
   | { type: 'suggest'; id: number; from: Footage; t: number }
   | { type: 'spot'; id: number; from: Footage; t: number; x: number; y: number }
