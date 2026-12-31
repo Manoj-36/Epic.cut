@@ -1,0 +1,13 @@
+18.7 eval 1920 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+22.1 eval 5963 ms slow "((x) => T.imp(...x))(...[[\"noisy.mp4\"]])"
+29.1 eval 4456 ms slow "(async (at, d, k) => { /* the kit of the page is gone after a reload */ await (globalThis.T ? T.flush() : new Promise((ok) => setTimeout(ok, 300))); 
+33.6 eval 2768 ms slow "(async (at, d, k) => { /* the kit of the page is gone after a reload */ await (globalThis.T ? T.flush() : new Promise((ok) => setTimeout(ok, 300))); 
+58.5 eval 8785 ms slow "(async (at, d, k) => { /* the kit of the page is gone after a reload */ await (globalThis.T ? T.flush() : new Promise((ok) => setTimeout(ok, 300))); 
+85.9 eval 7227 ms slow "(async (p, opt, disk) => {\n    const E = window.epic, job = E.player.export(p ?? E.get().project, opt, disk, (v) => { globalThis.__prog = v; });\n  
+98.8 eval 2419 ms slow "(async () => {\n  localStorage.clear(); sessionStorage.clear(); for (const n of ['epic-lists', 'epic-files']) await caches.delete(n).catch(() => {});
+102.9 eval 3073 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+106.7 eval 4262 ms slow "(async () => { await epic.createProject('9:16', [await T.file('noisy.mp4')]); })(...[])"
+139.1 eval 2009 ms slow "(async (at, d, k) => { /* the kit of the page is gone after a reload */ await (globalThis.T ? T.flush() : new Promise((ok) => setTimeout(ok, 300))); 
+148.4 eval 3740 ms slow "(async (at, d, k) => { /* the kit of the page is gone after a reload */ await (globalThis.T ? T.flush() : new Promise((ok) => setTimeout(ok, 300))); 
+155.3 eval 3752 ms slow "(async () => { await epic.createProject('9:16', [await T.file('noisy.mp4')]); })(...[])"
+173.7 eval 1561 ms slow "({r:document.readyState,u:location.href})"
