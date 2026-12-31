@@ -1,0 +1,30 @@
+12.9 eval 3080 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+16.8 eval 9332 ms slow "((x) => T.imp(...x))(...[[\"b_moto.mp4\",\"b_cat.mp4\"]])"
+58.2 fingers 2351 ms slow [{"pts":[[134.3000030517578,135.10000610351562]],"wait":16},{"pts":[[130.3000030517578,131.10000610351562]],"wait":16},{"pts":[[126.30000305175781,127
+66.1 eval 8388 ms slow "(async (s, w, h) => { await T.flush(); await T.pixels(s, w, h); await new Promise((r) => setTimeout(r, 120)); return Array.from(await T.pixels(s, w, 
+74.6 fingers 5680 ms slow [{"pts":[[320,525]],"wait":16},{"pts":[[320,532.4285714285714]],"wait":16},{"pts":[[320,539.8571428571429]],"wait":16},{"pts":[[320,547.2857142857143]
+80.8 eval 5138 ms slow "(async (s, w, h) => { await T.flush(); await T.pixels(s, w, h); await new Promise((r) => setTimeout(r, 120)); return Array.from(await T.pixels(s, w, 
+86.9 fingers 2864 ms slow [{"pts":[[320,629]],"wait":16},{"pts":[[320,621.7857142857143]],"wait":16},{"pts":[[320,614.5714285714286]],"wait":16},{"pts":[[320,607.3571428571429]
+90.4 eval 4203 ms slow "(async (s, w, h) => { await T.flush(); await T.pixels(s, w, h); await new Promise((r) => setTimeout(r, 120)); return Array.from(await T.pixels(s, w, 
+94.6 fingers 2475 ms slow [{"pts":[[320,499]],"wait":16},{"pts":[[320,508.2857142857143]],"wait":16},{"pts":[[320,517.5714285714286]],"wait":16},{"pts":[[320,526.8571428571429]
+97.7 eval 4149 ms slow "(async (s, w, h) => { await T.flush(); await T.pixels(s, w, h); await new Promise((r) => setTimeout(r, 120)); return Array.from(await T.pixels(s, w, 
+116.9 eval 2169 ms slow "(async (m, s) => [await epic.addExtra('matte', new File([Uint8Array.from(atob(m), (c) => c.charCodeAt(0))], 'true')), await epic.addExtra('scene', ne
+120.7 fingers 5067 ms slow [{"pts":[[216,512.72265625]],"wait":700},{"pts":[[216,509.54265625]],"wait":8},{"pts":[[216,506.36265625]],"wait":8},{"pts":[[216,503.18265625]],"wait
+126.7 fingers 2401 ms slow [{"pts":[[216,470.72265625]],"wait":700},{"pts":[[216,473.39865625]],"wait":8},{"pts":[[216,476.07465625]],"wait":8},{"pts":[[216,478.75065625]],"wait
+132.7 eval 1551 ms slow "(async (s) => { return epic.addExtra('matte', new File([Uint8Array.from(atob(s), (c) => c.charCodeAt(0))], 'true')); })(...[\"RUNNMtACAAAABQAAWwAAAAA
+134.3 eval 6382 ms slow "(async (at, w, h) => { const out = []; for (const x of at) { const d = await T.pixels(x, w, h); let s = ''; for (let i = 0; i < d.length; i += 8192) 
+140.7 eval 6943 ms slow "(async (at, w, h) => { const out = []; for (const x of at) { const d = await T.pixels(x, w, h); let s = ''; for (let i = 0; i < d.length; i += 8192) 
+148.3 eval 4142 ms slow "(async (at, w, h) => { const out = []; for (const x of at) { const d = await T.pixels(x, w, h); let s = ''; for (let i = 0; i < d.length; i += 8192) 
+152.5 eval 5073 ms slow "(async (at, w, h) => { const out = []; for (const x of at) { const d = await T.pixels(x, w, h); let s = ''; for (let i = 0; i < d.length; i += 8192) 
+157.7 eval 6204 ms slow "(async (at, w, h) => { const out = []; for (const x of at) { const d = await T.pixels(x, w, h); let s = ''; for (let i = 0; i < d.length; i += 8192) 
+166.5 eval 2404 ms slow "(async (s) => { return epic.addExtra('matte', new File([Uint8Array.from(atob(s), (c) => c.charCodeAt(0))], 'true')); })(...[\"RUNNMtACAAAABQAAWwAAAAA
+168.9 eval 6534 ms slow "(async (at, w, h) => { const out = []; for (const x of at) { const d = await T.pixels(x, w, h); let s = ''; for (let i = 0; i < d.length; i += 8192) 
+175.5 eval 6814 ms slow "(async (at, w, h) => { const out = []; for (const x of at) { const d = await T.pixels(x, w, h); let s = ''; for (let i = 0; i < d.length; i += 8192) 
+185.2 eval 6122 ms slow "(async (at, w, h) => { const out = []; for (const x of at) { const d = await T.pixels(x, w, h); let s = ''; for (let i = 0; i < d.length; i += 8192) 
+206.6 eval 8723 ms slow "(async (at, w, h) => { epic.player.pause(); const out = []; for (const x of at) { const d = await T.pixels(x, w, h); let s = ''; for (let i = 0; i < 
+216.0 eval 3399 ms slow "(async (at, w, h) => { epic.player.pause(); const out = []; for (const x of at) { const d = await T.pixels(x, w, h); let s = ''; for (let i = 0; i < 
+220.3 eval 3050 ms slow "(async (at, w, h) => { epic.player.pause(); const out = []; for (const x of at) { const d = await T.pixels(x, w, h); let s = ''; for (let i = 0; i < 
+225.8 eval 2680 ms slow "(async (at, w, h) => { epic.player.pause(); const out = []; for (const x of at) { const d = await T.pixels(x, w, h); let s = ''; for (let i = 0; i < 
+229.9 eval 3571 ms slow "(async (at, w, h) => { const out = []; for (const x of at) { const d = await T.pixels(x, w, h); let s = ''; for (let i = 0; i < d.length; i += 8192) 
+249.6 eval 2630 ms slow "(async (at, w, h) => { epic.player.pause(); const out = []; for (const x of at) { const d = await T.pixels(x, w, h); let s = ''; for (let i = 0; i < 
+253.4 eval 2266 ms slow "(async (at, w, h) => { epic.player.pause(); const out = []; for (const x of at) { const d = await T.pixels(x, w, h); let s = ''; for (let i = 0; i < 
