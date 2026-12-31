@@ -1,0 +1,1239 @@
+12-31 06:08:51.537   126   126 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-31 06:08:51.537   126   126 I lowmemorykiller: Process polling is supported
+12-31 06:08:51.538   126   126 I lowmemorykiller: Process reaper initialized with 2 threads in the pool
+12-31 06:08:56.762     0     0 I init    : starting service 'android-hardware-media-c2-goldfish-hal-1-0'...
+12-31 06:08:57.031   305   305 W android.hardware.media.c2@1.0-service-goldfish: Could not read additional policy file '/vendor/etc/seccomp_policy/codec2.vendor.ext.policy'
+12-31 06:09:00.855   483   483 D SystemServerTiming: StartPackageManagerService
+12-31 06:09:00.855   483   483 I Watchdog: Pausing HandlerChecker: main thread for reason: packagemanagermain. Pause count: 1
+12-31 06:09:00.858   483   483 D PackageManagerTiming: create package manager
+12-31 06:09:00.866   483   483 D PackageManagerTiming: createSubComponents
+12-31 06:09:00.880   483   483 V PackageManagerTiming: createSubComponents took to complete: 14ms
+12-31 06:09:00.880   483   483 D PackageManagerTiming: addSharedUsers
+12-31 06:09:00.880   483   483 V PackageManagerTiming: addSharedUsers took to complete: 0ms
+12-31 06:09:00.881   483   483 D PackageManagerTiming: get system config
+12-31 06:09:00.881   483   483 V PackageManagerTiming: get system config took to complete: 0ms
+12-31 06:09:00.884   483   483 D PackageManagerTiming: loadFallbacks
+12-31 06:09:00.885   483   483 V PackageManagerTiming: loadFallbacks took to complete: 1ms
+12-31 06:09:00.885   483   483 D PackageManagerTiming: read user settings
+12-31 06:09:00.886   483   483 I PackageManager: No settings file; creating initial state
+12-31 06:09:00.886   483   483 V PackageManagerTiming: read user settings took to complete: 1ms
+12-31 06:09:00.886   483   483 D PackageManagerTiming: setFirstBoot: 
+12-31 06:09:00.887   483   483 V PackageManagerTiming: setFirstBoot:  took to complete: 1ms
+12-31 06:09:00.887   483   483 D PackageManager: Directories scanned as system partitions: [/system:0, /vendor:524288, /odm:4194304, /oem:262144, /product:1048576, /system_ext:2097152, /apex/com.android.resolv:25165824, /apex/com.android.ipsec:25165824, /apex/com.android.appsearch:25165824, /apex/com.android.adbd:25165824, /apex/com.android.i18n:8388608, /apex/com.android.art:25165824, /apex/com.android.os.statsd:25165824, /apex/com.android.neuralnetworks:25165824, /apex/com.android.wifi:25165824, /apex/com.android.uwb:25165824, /apex/com.android.adservices:25165824, /apex/com.android.vndk.v33:8388608, /apex/com.android.sdkext:25165824, /apex/com.android.ondevicepersonalization:25165824, /apex/com.google.mainline.primary.libs:8388608, /apex/com.android.tzdata:8388608, /apex/com.android.extservices:25165824, /apex/com.android.cellbroadcast:25165824, /apex/com.android.mediaprovider:25165824, /apex/com.android.runtime:8388608, /apex/com.android.btservices:8388608, /apex/com.android.apex.cts.shim:8388608, /apex/com.android.conscrypt:25165824, /apex/com.android.scheduling:25165824, /apex/com.android.media:25165824, /apex/com.android.permission:25165824, /apex/com.android.tethering:25165824, /apex/com.android.media.swcodec:25165824]
+12-31 06:09:02.777   483   483 D PackageManager: No files in app dir /system_ext/overlay
+12-31 06:09:02.779   483   483 I PackageManager: /product/overlay/SystemUIGoogle__auto_generated_rro_product.apk changed; collecting certs
+12-31 06:09:02.791   483   483 I PackageManager: /product/overlay/EmulationPixel4a changed; collecting certs
+12-31 06:09:02.792   483   483 I PackageManager: /product/overlay/PixelConfigOverlayCommon.apk changed; collecting certs
+12-31 06:09:02.793   483   483 I PackageManager: /product/overlay/NavigationBarModeGestural changed; collecting certs
+12-31 06:09:02.798   483   483 I PackageManager: /product/overlay/SystemUIEmulationPixel7Pro changed; collecting certs
+12-31 06:09:02.799   483   483 I PackageManager: /product/overlay/ManagedProvisioning__auto_generated_rro_product.apk changed; collecting certs
+12-31 06:09:02.800   483   483 I PackageManager: /product/overlay/NavigationBarModeGesturalWideBack changed; collecting certs
+12-31 06:09:02.800   483   483 I PackageManager: /product/overlay/SystemUIEmulationPixel3a changed; collecting certs
+12-31 06:09:02.801   483   483 I PackageManager: /product/overlay/NfcNci__auto_generated_rro_product.apk changed; collecting certs
+12-31 06:09:02.802   483   483 I PackageManager: /product/overlay/EmulationPixel4 changed; collecting certs
+12-31 06:09:02.803   483   483 I PackageManager: /product/overlay/EmulationPixel5 changed; collecting certs
+12-31 06:09:02.804   483   483 I PackageManager: /product/overlay/EmulationPixel3a changed; collecting certs
+12-31 06:09:02.805   483   483 I PackageManager: /product/overlay/Traceur__auto_generated_rro_product.apk changed; collecting certs
+12-31 06:09:02.819   483   483 I PackageManager: /product/overlay/SystemUIEmulationPixel6a changed; collecting certs
+12-31 06:09:02.824   483   483 I PackageManager: /product/overlay/EmulationPixel3aXL changed; collecting certs
+12-31 06:09:02.826   483   483 I PackageManager: /product/overlay/EmulationPixel6Pro changed; collecting certs
+12-31 06:09:02.829   483   483 I PackageManager: /product/overlay/DisplayCutoutEmulationTall changed; collecting certs
+12-31 06:09:02.832   483   483 I PackageManager: /product/overlay/NavigationBarModeGesturalExtraWideBack changed; collecting certs
+12-31 06:09:02.834   483   483 I PackageManager: /product/overlay/EmulationPixel4XL changed; collecting certs
+12-31 06:09:02.836   483   483 I PackageManager: /product/overlay/EmulatorTetheringGoogleConfigOverlay.apk changed; collecting certs
+12-31 06:09:02.838   483   483 I PackageManager: /product/overlay/framework-res__auto_generated_rro_product.apk changed; collecting certs
+12-31 06:09:02.839   483   483 I PackageManager: /product/overlay/NavigationBarMode2Button changed; collecting certs
+12-31 06:09:02.841   483   483 I PackageManager: /product/overlay/DisplayCutoutEmulationHole changed; collecting certs
+12-31 06:09:02.843   483   483 I PackageManager: /product/overlay/NavigationBarMode3Button changed; collecting certs
+12-31 06:09:02.845   483   483 I PackageManager: /product/overlay/SystemUIEmulationPixel6 changed; collecting certs
+12-31 06:09:02.847   483   483 I PackageManager: /product/overlay/CarrierConfig__auto_generated_rro_product.apk changed; collecting certs
+12-31 06:09:02.848   483   483 I PackageManager: /product/overlay/TeleService__auto_generated_rro_product.apk changed; collecting certs
+12-31 06:09:02.850   483   483 I PackageManager: /product/overlay/DisplayCutoutEmulationEmu01 changed; collecting certs
+12-31 06:09:02.851   483   483 I PackageManager: /product/overlay/DisplayCutoutEmulationWaterfall changed; collecting certs
+12-31 06:09:02.852   483   483 I PackageManager: /product/overlay/EmulationPixel6a changed; collecting certs
+12-31 06:09:02.853   483   483 I PackageManager: /product/overlay/BuiltInPrintService__auto_generated_rro_product.apk changed; collecting certs
+12-31 06:09:02.854   483   483 I PackageManager: /product/overlay/TelephonyProvider__auto_generated_rro_product.apk changed; collecting certs
+12-31 06:09:02.854   483   483 I PackageManager: /product/overlay/SystemUIEmulationPixel3aXL changed; collecting certs
+12-31 06:09:02.855   483   483 I PackageManager: /product/overlay/SystemUIEmulationPixel6Pro changed; collecting certs
+12-31 06:09:02.856   483   483 I PackageManager: /product/overlay/SystemUIEmulationPixel4 changed; collecting certs
+12-31 06:09:02.857   483   483 I PackageManager: /product/overlay/ContactsProvider__auto_generated_rro_product.apk changed; collecting certs
+12-31 06:09:02.858   483   483 I PackageManager: /product/overlay/DisplayCutoutEmulationCorner changed; collecting certs
+12-31 06:09:02.859   483   483 I PackageManager: /product/overlay/Telecom__auto_generated_rro_product.apk changed; collecting certs
+12-31 06:09:02.860   483   483 I PackageManager: /product/overlay/SimAppDialog__auto_generated_rro_product.apk changed; collecting certs
+12-31 06:09:02.861   483   483 I PackageManager: /product/overlay/SystemUIEmulationPixel3 changed; collecting certs
+12-31 06:09:02.862   483   483 I PackageManager: /product/overlay/EmergencyInfo__auto_generated_rro_product.apk changed; collecting certs
+12-31 06:09:02.863   483   483 I PackageManager: /product/overlay/EmulationPixel3XL changed; collecting certs
+12-31 06:09:02.864   483   483 I PackageManager: /product/overlay/EmulationPixel7 changed; collecting certs
+12-31 06:09:02.865   483   483 I PackageManager: /product/overlay/GoogleConfigOverlay.apk changed; collecting certs
+12-31 06:09:02.866   483   483 I PackageManager: /product/overlay/SettingsGoogle__auto_generated_rro_product.apk changed; collecting certs
+12-31 06:09:02.867   483   483 I PackageManager: /product/overlay/GoogleWebViewOverlay.apk changed; collecting certs
+12-31 06:09:02.868   483   483 I PackageManager: /product/overlay/SystemUIEmulationPixel5 changed; collecting certs
+12-31 06:09:02.871   483   483 I PackageManager: /product/overlay/StorageManager__auto_generated_rro_product.apk changed; collecting certs
+12-31 06:09:02.872   483   483 I PackageManager: /product/overlay/EmulationPixel2XL changed; collecting certs
+12-31 06:09:02.873   483   483 I PackageManager: /product/overlay/NavigationBarModeGesturalNarrowBack changed; collecting certs
+12-31 06:09:02.874   483   483 I PackageManager: /product/overlay/FontNotoSerifSource changed; collecting certs
+12-31 06:09:02.875   483   483 I PackageManager: /product/overlay/EmulationPixel6 changed; collecting certs
+12-31 06:09:02.876   483   483 I PackageManager: /product/overlay/DisplayCutoutEmulationDouble changed; collecting certs
+12-31 06:09:02.877   483   483 I PackageManager: /product/overlay/SystemUIEmulationPixel4a changed; collecting certs
+12-31 06:09:02.878   483   483 I PackageManager: /product/overlay/SettingsProvider__auto_generated_rro_product.apk changed; collecting certs
+12-31 06:09:02.878   483   483 I PackageManager: /product/overlay/EmulationPixel7Pro changed; collecting certs
+12-31 06:09:02.879   483   483 I PackageManager: /product/overlay/SystemUIGXOverlay.apk changed; collecting certs
+12-31 06:09:02.880   483   483 I PackageManager: /product/overlay/SystemUIEmulationPixel3XL changed; collecting certs
+12-31 06:09:02.881   483   483 I PackageManager: /product/overlay/SystemUIEmulationPixel4XL changed; collecting certs
+12-31 06:09:02.882   483   483 I PackageManager: /product/overlay/SystemUIEmulationPixel7 changed; collecting certs
+12-31 06:09:02.883   483   483 I PackageManager: /product/overlay/GooglePermissionControllerOverlay.apk changed; collecting certs
+12-31 06:09:02.884   483   483 I PackageManager: /product/overlay/EmulationPixel3 changed; collecting certs
+12-31 06:09:02.885   483   483 D PackageManager: No files in app dir /oem/overlay
+12-31 06:09:02.885   483   483 D PackageManager: No files in app dir /odm/overlay
+12-31 06:09:02.891   483   483 I PackageManager: /vendor/overlay/TeleService__auto_generated_rro_vendor.apk changed; collecting certs
+12-31 06:09:02.892   483   483 I PackageManager: /vendor/overlay/SettingsProvider__auto_generated_rro_vendor.apk changed; collecting certs
+12-31 06:09:02.893   483   483 I PackageManager: /vendor/overlay/SystemUIGoogle__auto_generated_rro_vendor.apk changed; collecting certs
+12-31 06:09:02.894   483   483 I PackageManager: /vendor/overlay/EmulatorTalkBackOverlay changed; collecting certs
+12-31 06:09:02.895   483   483 W PackageManager: System overlay com.google.android.marvin.talkbackoverlay targets an SDK below the required SDK level of vendor overlays (33). This will become an install error in a future release
+12-31 06:09:02.895   483   483 I PackageManager: /vendor/overlay/framework-res__auto_generated_rro_vendor.apk changed; collecting certs
+12-31 06:09:02.896   483   483 I PackageManager: /vendor/overlay/CarrierConfig__auto_generated_rro_vendor.apk changed; collecting certs
+12-31 06:09:02.897   483   483 I PackageManager: /vendor/overlay/goldfish_overlay_connectivity_google.apk changed; collecting certs
+12-31 06:09:02.909   483   483 W PackageManager: Failed to parse /system/framework/x86_64: Missing base APK in /system/framework/x86_64
+12-31 06:09:02.909   483   483 W PackageManager: Failed to parse /system/framework/oat: Missing base APK in /system/framework/oat/x86_64
+12-31 06:09:02.918   483   483 I PackageManager: /system/framework/framework-res.apk changed; collecting certs
+12-31 06:09:02.922   483   483 W PackageManager: Adding duplicate shared id: 1000 name=android
+12-31 06:09:02.933   483   483 I PackageManager: /system/priv-app/BackupRestoreConfirmation changed; collecting certs
+12-31 06:09:02.940   483   483 I PackageManager: /system/priv-app/CellBroadcastLegacyApp changed; collecting certs
+12-31 06:09:02.941   483   483 I PackageManager: /system/priv-app/Shell changed; collecting certs
+12-31 06:09:02.942   483   483 W PackageManager: Adding duplicate shared id: 2000 name=com.android.shell
+12-31 06:09:02.943   483   483 I PackageManager: New shared user android.uid.shared: id=10071
+12-31 06:09:02.944   483   483 I PackageManager: /system/priv-app/CallLogBackup changed; collecting certs
+12-31 06:09:02.945   483   483 W PackageManager: Adding duplicate app id: 10071 name=com.android.calllogbackup
+12-31 06:09:02.945   483   483 I PackageManager: /system/priv-app/ONS changed; collecting certs
+12-31 06:09:02.947   483   483 W PackageManager: Adding duplicate shared id: 1001 name=com.android.ons
+12-31 06:09:02.947   483   483 I PackageManager: /system/priv-app/ProxyHandler changed; collecting certs
+12-31 06:09:02.949   483   483 I PackageManager: /system/priv-app/ExternalStorageProvider changed; collecting certs
+12-31 06:09:02.950   483   483 I PackageManager: /system/priv-app/UserDictionaryProvider changed; collecting certs
+12-31 06:09:02.951   483   483 W PackageManager: Adding duplicate app id: 10071 name=com.android.providers.userdictionary
+12-31 06:09:02.952   483   483 I PackageManager: /system/priv-app/IntentResolver changed; collecting certs
+12-31 06:09:02.953   483   483 I PackageManager: /system/priv-app/Telecom changed; collecting certs
+12-31 06:09:02.955   483   483 W PackageManager: Adding duplicate shared id: 1000 name=com.android.server.telecom
+12-31 06:09:02.958   483   483 I PackageManager: /system/priv-app/NetworkStackGoogle changed; collecting certs
+12-31 06:09:02.977   483   483 W PackageManager: Adding duplicate shared id: 1073 name=com.google.android.networkstack
+12-31 06:09:03.001   483   483 I PackageManager: /system/priv-app/InputDevices changed; collecting certs
+12-31 06:09:03.004   483   483 W PackageManager: Adding duplicate shared id: 1000 name=com.android.inputdevices
+12-31 06:09:03.004   483   483 I PackageManager: /system/priv-app/MusicFX changed; collecting certs
+12-31 06:09:03.005   483   483 I PackageManager: /system/priv-app/ManagedProvisioning changed; collecting certs
+12-31 06:09:03.009   483   483 I PackageManager: /system/priv-app/MmsService changed; collecting certs
+12-31 06:09:03.011   483   483 W PackageManager: Adding duplicate shared id: 1001 name=com.android.mms.service
+12-31 06:09:03.019   483   483 I PackageManager: /system/priv-app/ContactsProvider changed; collecting certs
+12-31 06:09:03.032   483   483 W PackageManager: Adding duplicate app id: 10071 name=com.android.providers.contacts
+12-31 06:09:03.033   483   483 I PackageManager: /system/priv-app/FusedLocation changed; collecting certs
+12-31 06:09:03.057   483   483 W PackageManager: Adding duplicate shared id: 1000 name=com.android.location.fused
+12-31 06:09:03.060   483   483 I PackageManager: /system/priv-app/SharedStorageBackup changed; collecting certs
+12-31 06:09:03.062   483   483 I PackageManager: New shared user android.media: id=10078
+12-31 06:09:03.062   483   483 I PackageManager: /system/priv-app/DownloadProvider changed; collecting certs
+12-31 06:09:03.064   483   483 W PackageManager: Adding duplicate app id: 10078 name=com.android.providers.downloads
+12-31 06:09:03.065   483   483 I PackageManager: /system/priv-app/GooglePackageInstaller changed; collecting certs
+12-31 06:09:03.069   483   483 I PackageManager: /system/priv-app/TagGoogle changed; collecting certs
+12-31 06:09:03.073   483   483 I PackageManager: /system/priv-app/SoundPicker changed; collecting certs
+12-31 06:09:03.075   483   483 W PackageManager: Adding duplicate app id: 10078 name=com.android.soundpicker
+12-31 06:09:03.075   483   483 I PackageManager: /system/priv-app/TelephonyProvider changed; collecting certs
+12-31 06:09:03.078   483   483 W PackageManager: Adding duplicate shared id: 1001 name=com.android.providers.telephony
+12-31 06:09:03.079   483   483 I PackageManager: /system/priv-app/LiveWallpapersPicker changed; collecting certs
+12-31 06:09:03.082   483   483 I PackageManager: /system/priv-app/BlockedNumberProvider changed; collecting certs
+12-31 06:09:03.083   483   483 W PackageManager: Adding duplicate app id: 10071 name=com.android.providers.blockednumber
+12-31 06:09:03.083   483   483 I PackageManager: /system/priv-app/SettingsProvider changed; collecting certs
+12-31 06:09:03.084   483   483 W PackageManager: Adding duplicate shared id: 1000 name=com.android.providers.settings
+12-31 06:09:03.085   483   483 I PackageManager: /system/priv-app/MtpService changed; collecting certs
+12-31 06:09:03.085   483   483 W PackageManager: Adding duplicate app id: 10078 name=com.android.mtp
+12-31 06:09:03.086   483   483 I PackageManager: /system/priv-app/VpnDialogs changed; collecting certs
+12-31 06:09:03.087   483   483 I PackageManager: /system/priv-app/MediaProviderLegacy changed; collecting certs
+12-31 06:09:03.088   483   483 W PackageManager: Adding duplicate app id: 10078 name=com.android.providers.media
+12-31 06:09:03.089   483   483 I PackageManager: New shared user android.uid.calendar: id=10083
+12-31 06:09:03.089   483   483 I PackageManager: /system/priv-app/CalendarProvider changed; collecting certs
+12-31 06:09:03.090   483   483 W PackageManager: Adding duplicate app id: 10083 name=com.android.providers.calendar
+12-31 06:09:03.091   483   483 I PackageManager: /system/priv-app/DownloadProviderUi changed; collecting certs
+12-31 06:09:03.092   483   483 W PackageManager: Adding duplicate app id: 10078 name=com.android.providers.downloads.ui
+12-31 06:09:03.093   483   483 I PackageManager: /system/priv-app/DynamicSystemInstallationService changed; collecting certs
+12-31 06:09:03.094   483   483 W PackageManager: Adding duplicate shared id: 1000 name=com.android.dynsystem
+12-31 06:09:03.094   483   483 I PackageManager: /system/priv-app/LocalTransport changed; collecting certs
+12-31 06:09:03.096   483   483 W PackageManager: Adding duplicate shared id: 1000 name=com.android.localtransport
+12-31 06:09:03.096   483   483 I PackageManager: /system/priv-app/BuiltInPrintService changed; collecting certs
+12-31 06:09:03.098   483   483 I PackageManager: /system/priv-app/DocumentsUIGoogle changed; collecting certs
+12-31 06:09:03.100   483   483 I PackageManager: /system/priv-app/TeleService changed; collecting certs
+12-31 06:09:03.101   483   483 W PackageManager: Adding duplicate shared id: 1001 name=com.android.phone
+12-31 06:09:03.117   483   483 I PackageManager: /system/app/EasterEgg changed; collecting certs
+12-31 06:09:03.125   483   483 I PackageManager: /system/app/CarrierDefaultApp changed; collecting certs
+12-31 06:09:03.126   483   483 I PackageManager: /system/app/CaptivePortalLoginGoogle changed; collecting certs
+12-31 06:09:03.127   483   483 I PackageManager: /system/app/GoogleExtShared changed; collecting certs
+12-31 06:09:03.129   483   483 I PackageManager: /system/app/CompanionDeviceManager changed; collecting certs
+12-31 06:09:03.130   483   483 I PackageManager: /system/app/HTMLViewer changed; collecting certs
+12-31 06:09:03.131   483   483 I PackageManager: /system/app/PrintSpooler changed; collecting certs
+12-31 06:09:03.135   483   483 I PackageManager: /system/app/GooglePrintRecommendationService changed; collecting certs
+12-31 06:09:03.139   483   483 I PackageManager: /system/app/BasicDreams changed; collecting certs
+12-31 06:09:03.140   483   483 I PackageManager: /system/app/BluetoothMidiService changed; collecting certs
+12-31 06:09:03.142   483   483 I PackageManager: /system/app/BookmarkProvider changed; collecting certs
+12-31 06:09:03.143   483   483 I PackageManager: /system/app/CameraExtensionsProxy changed; collecting certs
+12-31 06:09:03.145   483   483 I PackageManager: /system/app/PacProcessor changed; collecting certs
+12-31 06:09:03.148   483   483 I PackageManager: /system/app/SecureElement changed; collecting certs
+12-31 06:09:03.149   483   483 W PackageManager: Adding duplicate shared id: 1068 name=com.android.se
+12-31 06:09:03.150   483   483 I PackageManager: /system/app/GoogleBluetoothLegacyMigration changed; collecting certs
+12-31 06:09:03.151   483   483 W PackageManager: Adding duplicate shared id: 1002 name=com.android.bluetooth
+12-31 06:09:03.151   483   483 I PackageManager: /system/app/KeyChain changed; collecting certs
+12-31 06:09:03.153   483   483 W PackageManager: Adding duplicate shared id: 1000 name=com.android.keychain
+12-31 06:09:03.155   483   483 I PackageManager: /system/app/SimAppDialog changed; collecting certs
+12-31 06:09:03.158   483   483 I PackageManager: /system/app/CertInstaller changed; collecting certs
+12-31 06:09:03.159   483   483 I PackageManager: /system/app/WallpaperBackup changed; collecting certs
+12-31 06:09:03.163   483   483 W PackageManager: Adding duplicate shared id: 1000 name=com.android.wallpaperbackup
+12-31 06:09:03.163   483   483 I PackageManager: /system/app/PartnerBookmarksProvider changed; collecting certs
+12-31 06:09:03.166   483   483 I PackageManager: /system/app/Stk changed; collecting certs
+12-31 06:09:03.184   483   483 W PackageManager: Adding duplicate shared id: 1001 name=com.android.stk
+12-31 06:09:03.184   483   483 I PackageManager: /system/app/Traceur changed; collecting certs
+12-31 06:09:03.186   483   483 I PackageManager: /system/app/NfcNci changed; collecting certs
+12-31 06:09:03.187   483   483 W PackageManager: Adding duplicate shared id: 1027 name=com.android.nfc
+12-31 06:09:03.187   483   483 D PackageManager: No files in app dir /vendor/priv-app
+12-31 06:09:03.187   483   483 D PackageManager: No files in app dir /vendor/app
+12-31 06:09:03.187   483   483 D PackageManager: No files in app dir /odm/priv-app
+12-31 06:09:03.187   483   483 D PackageManager: No files in app dir /odm/app
+12-31 06:09:03.187   483   483 D PackageManager: No files in app dir /oem/app
+12-31 06:09:03.194   483   483 I PackageManager: /product/priv-app/KidsSupervisionStub changed; collecting certs
+12-31 06:09:03.205   483   483 I PackageManager: /product/priv-app/PartnerSetupPrebuilt changed; collecting certs
+12-31 06:09:03.240   483   483 I PackageManager: /product/priv-app/ConfigUpdater changed; collecting certs
+12-31 06:09:03.247   483   483 I PackageManager: /product/priv-app/ImsServiceEntitlement changed; collecting certs
+12-31 06:09:03.306   483   483 I PackageManager: /product/priv-app/SettingsIntelligenceGooglePrebuilt changed; collecting certs
+12-31 06:09:03.309   483   483 W PackageManager: Skipping provider name com.google.android.settings.intelligence (in package com.google.android.settings.intelligence): name already used by com.google.android.settings.intelligence
+12-31 06:09:03.317   483   483 I PackageManager: New shared user com.google.android.projection.gearhead: id=10108
+12-31 06:09:03.317   483   483 I PackageManager: /product/priv-app/AndroidAutoStubPrebuilt changed; collecting certs
+12-31 06:09:03.318   483   483 W PackageManager: Adding duplicate app id: 10108 name=com.google.android.projection.gearhead
+12-31 06:09:03.320   483   483 I PackageManager: /product/priv-app/GoogleOneTimeInitializer changed; collecting certs
+12-31 06:09:03.322   483   483 I PackageManager: /product/priv-app/GoogleDialer changed; collecting certs
+12-31 06:09:03.333   483   483 I PackageManager: /product/priv-app/PrebuiltBugle changed; collecting certs
+12-31 06:09:03.351   483   483 I PackageManager: /product/priv-app/OdadPrebuilt changed; collecting certs
+12-31 06:09:03.358   483   483 I PackageManager: /product/priv-app/WellbeingPrebuilt changed; collecting certs
+12-31 06:09:03.369   483   483 I PackageManager: /product/priv-app/CarrierServices changed; collecting certs
+12-31 06:09:03.379   483   483 I PackageManager: /product/priv-app/DeviceIntelligenceNetworkPrebuilt changed; collecting certs
+12-31 06:09:03.384   483   483 I PackageManager: /product/priv-app/Velvet changed; collecting certs
+12-31 06:09:03.400   483   483 I PackageManager: /product/priv-app/DevicePersonalizationPrebuiltPixel2021 changed; collecting certs
+12-31 06:09:03.409   483   483 I PackageManager: /product/priv-app/SetupWizardPrebuilt changed; collecting certs
+12-31 06:09:03.411   483   483 I PackageManager: /product/priv-app/GoogleRestorePrebuilt changed; collecting certs
+12-31 06:09:03.416   483   483 I PackageManager: New shared user com.google.uid.shared: id=10120
+12-31 06:09:03.416   483   483 I PackageManager: /product/priv-app/PrebuiltGmsCore changed; collecting certs
+12-31 06:09:03.421   483   483 W PackageManager: Adding duplicate app id: 10120 name=com.google.android.gms
+12-31 06:09:03.457   483   483 I PackageManager: /product/app/GoogleContacts changed; collecting certs
+12-31 06:09:03.470   483   483 I PackageManager: New shared user com.google.android.calendar.uid.shared: id=10122
+12-31 06:09:03.470   483   483 I PackageManager: /product/app/CalendarGooglePrebuilt changed; collecting certs
+12-31 06:09:03.486   483   483 W PackageManager: Adding duplicate app id: 10122 name=com.google.android.calendar
+12-31 06:09:03.497   483   483 W PackageManager: Failed to parse /product/app/Chrome: Missing base APK in /product/app/Chrome
+12-31 06:09:03.497   483   483 I PackageManager: /product/app/WebViewGoogle-Stub changed; collecting certs
+12-31 06:09:03.507   483   483 I PackageManager: getCompressedFiles[/product/app/WebViewGoogle-Stub]: [/product/app/WebViewGoogle/WebViewGoogle.apk.gz]
+12-31 06:09:03.512   483   483 I PackageManager: /product/app/Drive changed; collecting certs
+12-31 06:09:03.530   483   483 I PackageManager: /product/app/YouTubeMusicPrebuilt changed; collecting certs
+12-31 06:09:03.554   483   483 W PackageManager: Failed to parse /product/app/TrichromeLibrary: Missing base APK in /product/app/TrichromeLibrary
+12-31 06:09:03.554   483   483 I PackageManager: /product/app/Chrome-Stub changed; collecting certs
+12-31 06:09:03.562   483   483 I PackageManager: getCompressedFiles[/product/app/Chrome-Stub]: [/product/app/Chrome/Chrome.apk.gz]
+12-31 06:09:03.577   483   483 W PackageManager: Failed to parse /product/app/WebViewGoogle: Missing base APK in /product/app/WebViewGoogle
+12-31 06:09:03.577   483   483 I PackageManager: /product/app/LicenseChecker changed; collecting certs
+12-31 06:09:03.602   483   483 I PackageManager: /product/app/SoundPickerPrebuilt changed; collecting certs
+12-31 06:09:03.607   483   483 I PackageManager: /product/app/MarkupGoogle changed; collecting certs
+12-31 06:09:03.628   483   483 I PackageManager: /product/app/TrichromeLibrary-Stub changed; collecting certs
+12-31 06:09:03.630   483   483 I PackageManager: getCompressedFiles[/product/app/TrichromeLibrary-Stub]: [/product/app/TrichromeLibrary/TrichromeLibrary.apk.gz]
+12-31 06:09:03.633   483   483 I PackageManager: /product/app/LatinIMEGooglePrebuilt changed; collecting certs
+12-31 06:09:03.639   483   483 I PackageManager: /product/app/ModuleMetadataGoogle changed; collecting certs
+12-31 06:09:03.641   483   483 I PackageManager: /product/app/PixelThemesStub changed; collecting certs
+12-31 06:09:03.641   483   483 I PackageManager: /product/app/PrebuiltGoogleTelemetryTvp changed; collecting certs
+12-31 06:09:03.642   483   483 I PackageManager: /product/app/GoogleTTS changed; collecting certs
+12-31 06:09:03.644   483   483 I PackageManager: /product/app/PrebuiltGoogleAdservicesTvp changed; collecting certs
+12-31 06:09:03.645   483   483 I PackageManager: /product/app/PrebuiltDeskClockGoogle changed; collecting certs
+12-31 06:09:03.646   483   483 I PackageManager: /product/app/YouTube changed; collecting certs
+12-31 06:09:03.657   483   483 I PackageManager: /product/app/Photos changed; collecting certs
+12-31 06:09:03.664   483   483 I PackageManager: New shared user com.google.android.apps.maps: id=10140
+12-31 06:09:03.664   483   483 I PackageManager: /product/app/Maps changed; collecting certs
+12-31 06:09:03.666   483   483 W PackageManager: Adding duplicate app id: 10140 name=com.google.android.apps.maps
+12-31 06:09:03.670   483   483 I PackageManager: /product/app/NexusWallpapersStubPrebuilt2018 changed; collecting certs
+12-31 06:09:03.671   483   483 I PackageManager: /product/app/WallpapersBReel2018 changed; collecting certs
+12-31 06:09:03.673   483   483 I PackageManager: /product/app/Camera2 changed; collecting certs
+12-31 06:09:03.674   483   483 I PackageManager: /product/app/talkback changed; collecting certs
+12-31 06:09:03.677   483   483 I PackageManager: /product/app/PrebuiltGmail changed; collecting certs
+12-31 06:09:03.703   483   483 I PackageManager: /system_ext/priv-app/CarrierConfig changed; collecting certs
+12-31 06:09:03.712   483   483 I PackageManager: /system_ext/priv-app/WallpaperCropper changed; collecting certs
+12-31 06:09:03.716   483   483 I PackageManager: /system_ext/priv-app/EmulatorRadioConfig changed; collecting certs
+12-31 06:09:03.721   483   483 I PackageManager: /system_ext/priv-app/GoogleSdkSetup changed; collecting certs
+12-31 06:09:03.725   483   483 I PackageManager: /system_ext/priv-app/MultiDisplayProvider changed; collecting certs
+12-31 06:09:03.734   483   483 W PackageManager: Adding duplicate shared id: 1000 name=com.android.emulator.multidisplay
+12-31 06:09:03.735   483   483 I PackageManager: /system_ext/priv-app/RemoteProvisioner changed; collecting certs
+12-31 06:09:03.737   483   483 I PackageManager: /system_ext/priv-app/QuickAccessWallet changed; collecting certs
+12-31 06:09:03.739   483   483 I PackageManager: /system_ext/priv-app/WallpaperPickerGoogleRelease changed; collecting certs
+12-31 06:09:03.743   483   483 I PackageManager: /system_ext/priv-app/GoogleServicesFramework changed; collecting certs
+12-31 06:09:03.745   483   483 W PackageManager: Adding duplicate app id: 10120 name=com.google.android.gsf
+12-31 06:09:03.748   483   483 I PackageManager: /system_ext/priv-app/NexusLauncherRelease changed; collecting certs
+12-31 06:09:03.755   483   483 I PackageManager: /system_ext/priv-app/StorageManager changed; collecting certs
+12-31 06:09:03.758   483   483 I PackageManager: /system_ext/priv-app/GoogleFeedback changed; collecting certs
+12-31 06:09:03.762   483   483 I PackageManager: New shared user com.android.emergency.uid: id=10156
+12-31 06:09:03.763   483   483 I PackageManager: /system_ext/priv-app/EmergencyInfo changed; collecting certs
+12-31 06:09:03.766   483   483 W PackageManager: Adding duplicate app id: 10156 name=com.android.emergency
+12-31 06:09:03.769   483   483 I PackageManager: New shared user android.uid.systemui: id=10157
+12-31 06:09:03.769   483   483 I PackageManager: /system_ext/priv-app/SystemUIGoogle changed; collecting certs
+12-31 06:09:03.773   483   483 W PackageManager: Adding duplicate app id: 10157 name=com.android.systemui
+12-31 06:09:03.774   483   483 I PackageManager: /system_ext/priv-app/SettingsGoogle changed; collecting certs
+12-31 06:09:03.775   483   483 W PackageManager: Adding duplicate shared id: 1000 name=com.android.settings
+12-31 06:09:03.777   483   483 D PackageManager: No files in app dir /system_ext/app
+12-31 06:09:03.777   483   483 D PackageManager: No files in app dir /apex/com.android.resolv/priv-app
+12-31 06:09:03.777   483   483 D PackageManager: No files in app dir /apex/com.android.resolv/app
+12-31 06:09:03.777   483   483 D PackageManager: No files in app dir /apex/com.android.ipsec/priv-app
+12-31 06:09:03.777   483   483 D PackageManager: No files in app dir /apex/com.android.ipsec/app
+12-31 06:09:03.778   483   483 D PackageManager: No files in app dir /apex/com.android.appsearch/priv-app
+12-31 06:09:03.778   483   483 D PackageManager: No files in app dir /apex/com.android.appsearch/app
+12-31 06:09:03.778   483   483 D PackageManager: No files in app dir /apex/com.android.adbd/priv-app
+12-31 06:09:03.778   483   483 D PackageManager: No files in app dir /apex/com.android.adbd/app
+12-31 06:09:03.778   483   483 D PackageManager: No files in app dir /apex/com.android.i18n/priv-app
+12-31 06:09:03.778   483   483 D PackageManager: No files in app dir /apex/com.android.i18n/app
+12-31 06:09:03.778   483   483 D PackageManager: No files in app dir /apex/com.android.art/priv-app
+12-31 06:09:03.778   483   483 D PackageManager: No files in app dir /apex/com.android.art/app
+12-31 06:09:03.778   483   483 D PackageManager: No files in app dir /apex/com.android.os.statsd/priv-app
+12-31 06:09:03.778   483   483 D PackageManager: No files in app dir /apex/com.android.os.statsd/app
+12-31 06:09:03.778   483   483 D PackageManager: No files in app dir /apex/com.android.neuralnetworks/priv-app
+12-31 06:09:03.779   483   483 D PackageManager: No files in app dir /apex/com.android.neuralnetworks/app
+12-31 06:09:03.779   483   483 W PackageManager: Dropping cache of /apex/com.android.wifi/priv-app/ServiceWifiResourcesGoogle@331710030
+12-31 06:09:03.785   483   483 I PackageManager: /apex/com.android.wifi/priv-app/ServiceWifiResourcesGoogle@331710030 changed; collecting certs
+12-31 06:09:03.787   483   483 W PackageManager: Dropping cache of /apex/com.android.wifi/app/WifiDialogGoogle@331710030
+12-31 06:09:03.790   483   483 W PackageManager: Dropping cache of /apex/com.android.wifi/app/OsuLoginGoogle@331710030
+12-31 06:09:03.793   483   483 I PackageManager: /apex/com.android.wifi/app/WifiDialogGoogle@331710030 changed; collecting certs
+12-31 06:09:03.794   483   483 I PackageManager: /apex/com.android.wifi/app/OsuLoginGoogle@331710030 changed; collecting certs
+12-31 06:09:03.795   483   483 W PackageManager: Dropping cache of /apex/com.android.uwb/priv-app/ServiceUwbResourcesGoogle@331613010
+12-31 06:09:03.796   483   483 I PackageManager: /apex/com.android.uwb/priv-app/ServiceUwbResourcesGoogle@331613010 changed; collecting certs
+12-31 06:09:03.797   483   483 D PackageManager: No files in app dir /apex/com.android.uwb/app
+12-31 06:09:03.797   483   483 W PackageManager: Dropping cache of /apex/com.android.adservices/priv-app/AdServicesApkGoogle@331710270
+12-31 06:09:03.880   483   483 I PackageManager: /apex/com.android.adservices/priv-app/AdServicesApkGoogle@331710270 changed; collecting certs
+12-31 06:09:03.882   483   483 W PackageManager: Dropping cache of /apex/com.android.adservices/app/SdkSandboxGoogle@331710270
+12-31 06:09:03.886   483   483 I PackageManager: /apex/com.android.adservices/app/SdkSandboxGoogle@331710270 changed; collecting certs
+12-31 06:09:03.887   483   483 D PackageManager: No files in app dir /apex/com.android.vndk.v33/priv-app
+12-31 06:09:03.887   483   483 D PackageManager: No files in app dir /apex/com.android.vndk.v33/app
+12-31 06:09:03.887   483   483 D PackageManager: No files in app dir /apex/com.android.sdkext/priv-app
+12-31 06:09:03.887   483   483 D PackageManager: No files in app dir /apex/com.android.sdkext/app
+12-31 06:09:03.887   483   483 D PackageManager: No files in app dir /apex/com.android.ondevicepersonalization/priv-app
+12-31 06:09:03.887   483   483 W PackageManager: Dropping cache of /apex/com.android.ondevicepersonalization/app/OnDevicePersonalizationGoogle@330442040
+12-31 06:09:03.888   483   483 I PackageManager: /apex/com.android.ondevicepersonalization/app/OnDevicePersonalizationGoogle@330442040 changed; collecting certs
+12-31 06:09:03.890   483   483 D PackageManager: No files in app dir /apex/com.google.mainline.primary.libs/priv-app
+12-31 06:09:03.890   483   483 D PackageManager: No files in app dir /apex/com.google.mainline.primary.libs/app
+12-31 06:09:03.890   483   483 D PackageManager: No files in app dir /apex/com.android.tzdata/priv-app
+12-31 06:09:03.890   483   483 D PackageManager: No files in app dir /apex/com.android.tzdata/app
+12-31 06:09:03.890   483   483 W PackageManager: Dropping cache of /apex/com.android.extservices/priv-app/GoogleExtServices@331412000
+12-31 06:09:03.892   483   483 I PackageManager: /apex/com.android.extservices/priv-app/GoogleExtServices@331412000 changed; collecting certs
+12-31 06:09:03.894   483   483 D PackageManager: No files in app dir /apex/com.android.extservices/app
+12-31 06:09:03.894   483   483 W PackageManager: Dropping cache of /apex/com.android.cellbroadcast/priv-app/GoogleCellBroadcastApp@331710020
+12-31 06:09:03.894   483   483 W PackageManager: Dropping cache of /apex/com.android.cellbroadcast/priv-app/GoogleCellBroadcastServiceModule@331710020
+12-31 06:09:03.896   483   483 I PackageManager: /apex/com.android.cellbroadcast/priv-app/GoogleCellBroadcastServiceModule@331710020 changed; collecting certs
+12-31 06:09:03.897   483   483 W PackageManager: Adding duplicate shared id: 1073 name=com.google.android.cellbroadcastservice
+12-31 06:09:03.968   483   483 I PackageManager: /apex/com.android.cellbroadcast/priv-app/GoogleCellBroadcastApp@331710020 changed; collecting certs
+12-31 06:09:03.970   483   483 D PackageManager: No files in app dir /apex/com.android.cellbroadcast/app
+12-31 06:09:03.970   483   483 W PackageManager: Dropping cache of /apex/com.android.mediaprovider/priv-app/MediaProviderGoogle@331711020
+12-31 06:09:03.980   483   483 I PackageManager: /apex/com.android.mediaprovider/priv-app/MediaProviderGoogle@331711020 changed; collecting certs
+12-31 06:09:03.982   483   483 D PackageManager: No files in app dir /apex/com.android.mediaprovider/app
+12-31 06:09:03.982   483   483 D PackageManager: No files in app dir /apex/com.android.runtime/priv-app
+12-31 06:09:03.982   483   483 D PackageManager: No files in app dir /apex/com.android.runtime/app
+12-31 06:09:03.982   483   483 D PackageManager: No files in app dir /apex/com.android.btservices/priv-app
+12-31 06:09:03.993   483   483 I PackageManager: /apex/com.android.btservices/app/BluetoothGoogle@331911000 changed; collecting certs
+12-31 06:09:03.994   483   483 W PackageManager: Adding duplicate shared id: 1002 name=com.google.android.bluetooth
+12-31 06:09:03.997   483   483 I PackageManager: /apex/com.android.apex.cts.shim/priv-app/CtsShimPriv@1 changed; collecting certs
+12-31 06:09:04.000   483   483 I PackageManager: New shared user com.android.cts.ctsshim: id=10169
+12-31 06:09:04.000   483   483 I PackageManager: /apex/com.android.apex.cts.shim/app/CtsShim@1 changed; collecting certs
+12-31 06:09:04.000   483   483 W PackageManager: Adding duplicate app id: 10169 name=com.android.cts.ctsshim
+12-31 06:09:04.002   483   483 D PackageManager: No files in app dir /apex/com.android.conscrypt/priv-app
+12-31 06:09:04.002   483   483 D PackageManager: No files in app dir /apex/com.android.conscrypt/app
+12-31 06:09:04.002   483   483 D PackageManager: No files in app dir /apex/com.android.scheduling/priv-app
+12-31 06:09:04.002   483   483 D PackageManager: No files in app dir /apex/com.android.scheduling/app
+12-31 06:09:04.002   483   483 D PackageManager: No files in app dir /apex/com.android.media/priv-app
+12-31 06:09:04.002   483   483 D PackageManager: No files in app dir /apex/com.android.media/app
+12-31 06:09:04.002   483   483 W PackageManager: Dropping cache of /apex/com.android.permission/priv-app/GoogleSafetyCenterResources@331710050
+12-31 06:09:04.005   483   483 W PackageManager: Dropping cache of /apex/com.android.permission/priv-app/GooglePermissionController@331710050
+12-31 06:09:04.028   483   483 I PackageManager: /apex/com.android.permission/priv-app/GoogleSafetyCenterResources@331710050 changed; collecting certs
+12-31 06:09:04.029   483   483 I PackageManager: /apex/com.android.permission/priv-app/GooglePermissionController@331710050 changed; collecting certs
+12-31 06:09:04.031   483   483 D PackageManager: No files in app dir /apex/com.android.permission/app
+12-31 06:09:04.031   483   483 W PackageManager: Dropping cache of /apex/com.android.tethering/priv-app/TetheringGoogle@331711040
+12-31 06:09:04.031   483   483 W PackageManager: Dropping cache of /apex/com.android.tethering/priv-app/ServiceConnectivityResourcesGoogle@331711040
+12-31 06:09:04.036   483   483 I PackageManager: /apex/com.android.tethering/priv-app/ServiceConnectivityResourcesGoogle@331711040 changed; collecting certs
+12-31 06:09:04.037   483   483 I PackageManager: /apex/com.android.tethering/priv-app/TetheringGoogle@331711040 changed; collecting certs
+12-31 06:09:04.038   483   483 W PackageManager: Adding duplicate shared id: 1073 name=com.google.android.networkstack.tethering
+12-31 06:09:04.039   483   483 W PackageManager: Dropping cache of /apex/com.android.tethering/app/HalfSheetUXGoogle@331711040
+12-31 06:09:04.046   483   483 I PackageManager: /apex/com.android.tethering/app/HalfSheetUXGoogle@331711040 changed; collecting certs
+12-31 06:09:04.048   483   483 D PackageManager: No files in app dir /apex/com.android.media.swcodec/priv-app
+12-31 06:09:04.048   483   483 D PackageManager: No files in app dir /apex/com.android.media.swcodec/app
+12-31 06:09:04.051   483   483 I PackageManager: Finished scanning system apps. Time: 3163 ms, packageCount: 206 , timePerPackage: 15 , cached: 0
+12-31 06:09:04.051   483   483 D PackageManager: No files in app dir /data/app
+12-31 06:09:04.051   483   483 I PackageManager: Uncompressing system stub; pkg: com.google.android.trichromelibrary_541412337
+12-31 06:09:04.051   483   483 I PackageManager: getCompressedFiles[/product/app/TrichromeLibrary-Stub]: [/product/app/TrichromeLibrary/TrichromeLibrary.apk.gz]
+12-31 06:09:04.051   483   483 I PackageManager: getCompressedFiles[/product/app/TrichromeLibrary-Stub]: [/product/app/TrichromeLibrary/TrichromeLibrary.apk.gz]
+12-31 06:09:04.051   483   483 I PackageManager: Decompress file; src: /product/app/TrichromeLibrary/TrichromeLibrary.apk.gz, dst: /data/app/~~9rUHtGG-HILhvXM-JRffpw==/com.google.android.trichromelibrary_541412337-c0qqG9YSb-Mld7_CYbfgLA==/TrichromeLibrary.apk
+12-31 06:09:05.407   483   483 I PackageManager: /data/app/~~9rUHtGG-HILhvXM-JRffpw==/com.google.android.trichromelibrary_541412337-c0qqG9YSb-Mld7_CYbfgLA== changed; collecting certs
+12-31 06:09:05.685   483   483 I PackageManager: Update system package com.google.android.trichromelibrary_541412337 code path from /product/app/TrichromeLibrary-Stub to /data/app/~~9rUHtGG-HILhvXM-JRffpw==/com.google.android.trichromelibrary_541412337-c0qqG9YSb-Mld7_CYbfgLA==; Retain data and using new
+12-31 06:09:05.686   483   483 I PackageManager: Uncompressing system stub; pkg: com.android.chrome
+12-31 06:09:05.686   483   483 I PackageManager: getCompressedFiles[/product/app/Chrome-Stub]: [/product/app/Chrome/Chrome.apk.gz]
+12-31 06:09:05.687   483   483 I PackageManager: getCompressedFiles[/product/app/Chrome-Stub]: [/product/app/Chrome/Chrome.apk.gz]
+12-31 06:09:05.687   483   483 I PackageManager: Decompress file; src: /product/app/Chrome/Chrome.apk.gz, dst: /data/app/~~x1K151oNyzjrBDhe1A-g_Q==/com.android.chrome-VMwLty8kBl0CDYSMLOhqJg==/Chrome.apk
+12-31 06:09:05.932   483   483 I PackageManager: /data/app/~~x1K151oNyzjrBDhe1A-g_Q==/com.android.chrome-VMwLty8kBl0CDYSMLOhqJg== changed; collecting certs
+12-31 06:09:06.015   483   483 I PackageManager: Update system package com.android.chrome code path from /product/app/Chrome-Stub to /data/app/~~x1K151oNyzjrBDhe1A-g_Q==/com.android.chrome-VMwLty8kBl0CDYSMLOhqJg==; Retain data and using new
+12-31 06:09:06.025   483   483 I PackageManager: Uncompressing system stub; pkg: com.google.android.webview
+12-31 06:09:06.025   483   483 I PackageManager: getCompressedFiles[/product/app/WebViewGoogle-Stub]: [/product/app/WebViewGoogle/WebViewGoogle.apk.gz]
+12-31 06:09:06.026   483   483 I PackageManager: getCompressedFiles[/product/app/WebViewGoogle-Stub]: [/product/app/WebViewGoogle/WebViewGoogle.apk.gz]
+12-31 06:09:06.026   483   483 I PackageManager: Decompress file; src: /product/app/WebViewGoogle/WebViewGoogle.apk.gz, dst: /data/app/~~vx6qeeVS29TBKI7ceu4ECQ==/com.google.android.webview-ZNnMZUgBxr8Iu6Y8WY8oRA==/WebViewGoogle.apk
+12-31 06:09:06.938   483   483 I PackageManager: /data/app/~~vx6qeeVS29TBKI7ceu4ECQ==/com.google.android.webview-ZNnMZUgBxr8Iu6Y8WY8oRA== changed; collecting certs
+12-31 06:09:07.178   483   483 I PackageManager: Update system package com.google.android.webview code path from /product/app/WebViewGoogle-Stub to /data/app/~~vx6qeeVS29TBKI7ceu4ECQ==/com.google.android.webview-ZNnMZUgBxr8Iu6Y8WY8oRA==; Retain data and using new
+12-31 06:09:07.179   483   483 I PackageManager: Finished scanning non-system apps. Time: 3129 ms, packageCount: 0 , timePerPackage: 0 , cached: 0
+12-31 06:09:07.182   483   483 I PackageManager: Time to scan packages: 6.295 seconds
+12-31 06:09:07.182   483   483 I PackageManager: Permission ownership changed. Updating all permissions.
+12-31 06:09:07.194   483   483 V PackageManager: reconcileAppsData for null u0 0x1 migrateAppData=true
+12-31 06:09:07.216   483   483 V PackageManager: reconcileAppsData finished 25 packages
+12-31 06:09:07.216   483   483 D PackageManagerTiming: write settings
+12-31 06:09:07.228   483   483 V PackageManagerTiming: write settings took to complete: 12ms
+12-31 06:09:07.228   483   483 W PackageManager: There should probably be a verifier, but, none were found
+12-31 06:09:07.229   483   483 V PackageManager: Ephemeral resolver found; pkg: com.google.android.gms, info:ResolveInfo{db8ced com.google.android.gms/.chimera.PersistentBoundBrokerService m=0x108000}
+12-31 06:09:07.229   483   483 D PackageManager: Set ephemeral resolver: ComponentInfo{com.google.android.gms/com.google.android.gms.chimera.PersistentBoundBrokerService}
+12-31 06:09:07.229   483   483 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:07.229   483   483 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:07.230   483   483 D PackageManagerTiming: GC
+12-31 06:09:07.230   483   552 W PackageManager: Skipping preparing app data for com.google.android.sdksandbox
+12-31 06:09:07.236   483   483 V PackageManagerTiming: GC took to complete: 6ms
+12-31 06:09:07.236   483   483 I PackageManager: Fix for b/169414761 is applied
+12-31 06:09:07.236   483   483 V PackageManagerTiming: create package manager took to complete: 6378ms
+12-31 06:09:07.236   483   483 V UserSystemPackageInstaller: Checking that all system packages are whitelisted.
+12-31 06:09:07.237   483   483 W UserSystemPackageInstaller: checkWhitelistedSystemPackages(mode=d) has 51 warnings:
+12-31 06:09:07.243   483   483 W UserSystemPackageInstaller: com.android.theme.color.amethyst is allowlisted but not present.
+12-31 06:09:07.243   483   483 W UserSystemPackageInstaller: com.android.theme.icon.pebble is allowlisted but not present.
+12-31 06:09:07.243   483   483 W UserSystemPackageInstaller: com.android.theme.color.sand is allowlisted but not present.
+12-31 06:09:07.243   483   483 W UserSystemPackageInstaller: com.android.theme.icon.vessel is allowlisted but not present.
+12-31 06:09:07.243   483   483 W UserSystemPackageInstaller: com.android.theme.color.cinnamon is allowlisted but not present.
+12-31 06:09:07.243   483   483 W UserSystemPackageInstaller: com.android.theme.icon_pack.victor.settings is allowlisted but not present.
+12-31 06:09:07.243   483   483 W UserSystemPackageInstaller: com.android.theme.icon_pack.rounded.systemui is allowlisted but not present.
+12-31 06:09:07.243   483   483 W UserSystemPackageInstaller: com.android.theme.icon.taperedrect is allowlisted but not present.
+12-31 06:09:07.243   483   483 W UserSystemPackageInstaller: com.android.theme.icon_pack.rounded.android is allowlisted but not present.
+12-31 06:09:07.243   483   483 W UserSystemPackageInstaller: com.android.internal.systemui.onehanded.gestural is allowlisted but not present.
+12-31 06:09:07.243   483   483 W UserSystemPackageInstaller: com.android.theme.icon_pack.victor.systemui is allowlisted but not present.
+12-31 06:09:07.243   483   483 W UserSystemPackageInstaller: com.android.theme.icon_pack.circular.themepicker is allowlisted but not present.
+12-31 06:09:07.244   483   483 W UserSystemPackageInstaller: com.android.theme.color.tangerine is allowlisted but not present.
+12-31 06:09:07.244   483   483 W UserSystemPackageInstaller: com.android.theme.color.aquamarine is allowlisted but not present.
+12-31 06:09:07.244   483   483 W UserSystemPackageInstaller: com.android.theme.color.black is allowlisted but not present.
+12-31 06:09:07.244   483   483 W UserSystemPackageInstaller: com.android.theme.color.green is allowlisted but not present.
+12-31 06:09:07.244   483   483 W UserSystemPackageInstaller: com.android.theme.color.ocean is allowlisted but not present.
+12-31 06:09:07.244   483   483 W UserSystemPackageInstaller: com.android.theme.color.space is allowlisted but not present.
+12-31 06:09:07.244   483   483 W UserSystemPackageInstaller: com.android.theme.icon_pack.rounded.launcher is allowlisted but not present.
+12-31 06:09:07.244   483   483 W UserSystemPackageInstaller: com.android.theme.icon_pack.kai.settings is allowlisted but not present.
+12-31 06:09:07.244   483   483 W UserSystemPackageInstaller: com.android.theme.icon_pack.sam.settings is allowlisted but not present.
+12-31 06:09:07.244   483   483 W UserSystemPackageInstaller: com.android.theme.icon_pack.kai.themepicker is allowlisted but not present.
+12-31 06:09:07.244   483   483 W UserSystemPackageInstaller: com.android.theme.icon_pack.victor.launcher is allowlisted but not present.
+12-31 06:09:07.244   483   483 W UserSystemPackageInstaller: com.android.theme.icon_pack.filled.settings is allowlisted but not present.
+12-31 06:09:07.244   483   483 W UserSystemPackageInstaller: com.android.theme.icon_pack.kai.systemui is allowlisted but not present.
+12-31 06:09:07.244   483   483 W UserSystemPackageInstaller: com.android.theme.icon_pack.circular.settings is allowlisted but not present.
+12-31 06:09:07.244   483   483 W UserSystemPackageInstaller: com.android.theme.icon_pack.sam.systemui is allowlisted but not present.
+12-31 06:09:07.244   483   483 W UserSystemPackageInstaller: com.android.theme.icon.teardrop is allowlisted but not present.
+12-31 06:09:07.244   483   483 W UserSystemPackageInstaller: com.android.theme.icon_pack.rounded.themepicker is allowlisted but not present.
+12-31 06:09:07.244   483   483 W UserSystemPackageInstaller: com.android.theme.icon_pack.filled.systemui is allowlisted but not present.
+12-31 06:09:07.244   483   483 W UserSystemPackageInstaller: com.android.theme.icon_pack.sam.android is allowlisted but not present.
+12-31 06:09:07.244   483   483 W UserSystemPackageInstaller: com.android.theme.icon_pack.filled.android is allowlisted but not present.
+12-31 06:09:07.244   483   483 W UserSystemPackageInstaller: com.android.theme.icon_pack.circular.systemui is allowlisted but not present.
+12-31 06:09:07.244   483   483 W UserSystemPackageInstaller: com.android.theme.icon_pack.kai.android is allowlisted but not present.
+12-31 06:09:07.244   483   483 W UserSystemPackageInstaller: com.android.theme.icon_pack.kai.launcher is allowlisted but not present.
+12-31 06:09:07.244   483   483 W UserSystemPackageInstaller: com.android.theme.icon_pack.sam.launcher is allowlisted but not present.
+12-31 06:09:07.244   483   483 W UserSystemPackageInstaller: com.android.theme.icon.squircle is allowlisted but not present.
+12-31 06:09:07.244   483   483 W UserSystemPackageInstaller: com.android.theme.icon_pack.victor.android is allowlisted but not present.
+12-31 06:09:07.244   483   483 W UserSystemPackageInstaller: com.android.theme.color.palette is allowlisted but not present.
+12-31 06:09:07.244   483   483 W UserSystemPackageInstaller: com.android.theme.icon_pack.filled.launcher is allowlisted but not present.
+12-31 06:09:07.244   483   483 W UserSystemPackageInstaller: com.android.theme.color.carbon is allowlisted but not present.
+12-31 06:09:07.244   483   483 W UserSystemPackageInstaller: com.android.theme.icon_pack.circular.launcher is allowlisted but not present.
+12-31 06:09:07.244   483   483 W UserSystemPackageInstaller: com.android.theme.icon_pack.filled.themepicker is allowlisted but not present.
+12-31 06:09:07.244   483   483 W UserSystemPackageInstaller: com.android.theme.icon_pack.victor.themepicker is allowlisted but not present.
+12-31 06:09:07.244   483   483 W UserSystemPackageInstaller: com.android.theme.color.orchid is allowlisted but not present.
+12-31 06:09:07.244   483   483 W UserSystemPackageInstaller: com.android.theme.color.purple is allowlisted but not present.
+12-31 06:09:07.244   483   483 W UserSystemPackageInstaller: com.android.theme.icon_pack.sam.themepicker is allowlisted but not present.
+12-31 06:09:07.244   483   483 W UserSystemPackageInstaller: com.android.wallpaperpicker is allowlisted but not present.
+12-31 06:09:07.244   483   483 W UserSystemPackageInstaller: com.android.theme.icon.roundedrect is allowlisted but not present.
+12-31 06:09:07.244   483   483 W UserSystemPackageInstaller: com.android.theme.icon_pack.rounded.settings is allowlisted but not present.
+12-31 06:09:07.244   483   483 W UserSystemPackageInstaller: com.android.theme.icon_pack.circular.android is allowlisted but not present.
+12-31 06:09:07.244   483   483 I UserSystemPackageInstaller: Reviewing whitelisted packages due to [firstBoot]
+12-31 06:09:07.246   483   483 I Watchdog: Resuming HandlerChecker: main thread for reason: packagemanagermain. Pause count: 0
+12-31 06:09:07.256   483   483 V SystemServerTiming: StartPackageManagerService took to complete: 6401ms
+12-31 06:09:07.259   126   126 I lowmemorykiller: lmkd data connection established
+12-31 06:09:07.392   483   552 I PackageManager: Deferred reconcileAppsData finished 181 packages
+12-31 06:09:07.491   483   483 D SystemServerTiming: OnBootPhase_200_com.android.server.pm.PackageInstallerService$Lifecycle
+12-31 06:09:07.491   483   483 V SystemServerTiming: OnBootPhase_200_com.android.server.pm.PackageInstallerService$Lifecycle took to complete: 0ms
+12-31 06:09:14.376   483   483 W PackageManager: No disk maintenance in 1798697354376; running immediately
+12-31 06:09:15.203   483   483 D SystemServerTiming: OnBootPhase_480_com.android.server.pm.PackageInstallerService$Lifecycle
+12-31 06:09:15.203   483   483 V SystemServerTiming: OnBootPhase_480_com.android.server.pm.PackageInstallerService$Lifecycle took to complete: 0ms
+12-31 06:09:15.235   483   483 D SystemServerTiming: OnBootPhase_500_com.android.server.pm.PackageInstallerService$Lifecycle
+12-31 06:09:15.235   483   483 V SystemServerTiming: OnBootPhase_500_com.android.server.pm.PackageInstallerService$Lifecycle took to complete: 0ms
+12-31 06:09:15.308   483   483 D SystemServerTiming: MakePackageManagerServiceReady
+12-31 06:09:15.315   483   483 I PackageManager: Permission ownership changed. Updating all permissions.
+12-31 06:09:15.454   483   483 V SystemServerTiming: MakePackageManagerServiceReady took to complete: 146ms
+12-31 06:09:15.487   483   483 D SystemServerTiming: OnBootPhase_520_com.android.server.pm.PackageInstallerService$Lifecycle
+12-31 06:09:15.487   483   483 V SystemServerTiming: OnBootPhase_520_com.android.server.pm.PackageInstallerService$Lifecycle took to complete: 0ms
+12-31 06:09:15.528   483   483 D SystemServerTiming: OnBootPhase_550_com.android.server.pm.PackageInstallerService$Lifecycle
+12-31 06:09:15.528   483   483 V SystemServerTiming: OnBootPhase_550_com.android.server.pm.PackageInstallerService$Lifecycle took to complete: 0ms
+12-31 06:09:15.538   483   483 W InputMethodUtils: android.content.pm.PackageManager$NameNotFoundException: com.google.android.apps.inputmethod.hindi
+12-31 06:09:15.538   483   483 W InputMethodUtils: 	at android.app.ApplicationPackageManager.getApplicationInfoAsUser(ApplicationPackageManager.java:504)
+12-31 06:09:15.538   483   483 W InputMethodUtils: 	at android.app.ApplicationPackageManager.getApplicationInfo(ApplicationPackageManager.java:487)
+12-31 06:09:15.538   483   483 W InputMethodUtils: android.content.pm.PackageManager$NameNotFoundException: com.google.android.inputmethod.japanese
+12-31 06:09:15.538   483   483 W InputMethodUtils: 	at android.app.ApplicationPackageManager.getApplicationInfoAsUser(ApplicationPackageManager.java:504)
+12-31 06:09:15.538   483   483 W InputMethodUtils: 	at android.app.ApplicationPackageManager.getApplicationInfo(ApplicationPackageManager.java:487)
+12-31 06:09:15.538   483   483 W InputMethodUtils: android.content.pm.PackageManager$NameNotFoundException: com.google.android.inputmethod.korean
+12-31 06:09:15.538   483   483 W InputMethodUtils: 	at android.app.ApplicationPackageManager.getApplicationInfoAsUser(ApplicationPackageManager.java:504)
+12-31 06:09:15.538   483   483 W InputMethodUtils: 	at android.app.ApplicationPackageManager.getApplicationInfo(ApplicationPackageManager.java:487)
+12-31 06:09:15.538   483   483 W InputMethodUtils: android.content.pm.PackageManager$NameNotFoundException: com.google.android.inputmethod.pinyin
+12-31 06:09:15.538   483   483 W InputMethodUtils: 	at android.app.ApplicationPackageManager.getApplicationInfoAsUser(ApplicationPackageManager.java:504)
+12-31 06:09:15.538   483   483 W InputMethodUtils: 	at android.app.ApplicationPackageManager.getApplicationInfo(ApplicationPackageManager.java:487)
+12-31 06:09:15.538   483   483 W InputMethodUtils: android.content.pm.PackageManager$NameNotFoundException: jp.co.omronsoft.iwnnime.ml
+12-31 06:09:15.538   483   483 W InputMethodUtils: 	at android.app.ApplicationPackageManager.getApplicationInfoAsUser(ApplicationPackageManager.java:504)
+12-31 06:09:15.538   483   483 W InputMethodUtils: 	at android.app.ApplicationPackageManager.getApplicationInfo(ApplicationPackageManager.java:487)
+12-31 06:09:15.538   483   483 W InputMethodUtils: android.content.pm.PackageManager$NameNotFoundException: com.nuance.xt9.input
+12-31 06:09:15.538   483   483 W InputMethodUtils: 	at android.app.ApplicationPackageManager.getApplicationInfoAsUser(ApplicationPackageManager.java:504)
+12-31 06:09:15.538   483   483 W InputMethodUtils: 	at android.app.ApplicationPackageManager.getApplicationInfo(ApplicationPackageManager.java:487)
+12-31 06:09:15.620   430   468 D MediaCodecList: Allowing only non-surface-encoder OMX codecs
+12-31 06:09:15.621   430   468 D MediaCodecList: ignored failed builder
+12-31 06:09:15.625   305   372 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+12-31 06:09:15.630   305   372 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_hevcdec.so
+12-31 06:09:15.631   305   372 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_vp8dec.so
+12-31 06:09:15.632   305   372 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_vp9dec.so
+12-31 06:09:15.752   430   468 D MediaCodecsXmlParser: parsing /apex/com.android.media.swcodec/etc/media_codecs.xml...
+12-31 06:09:15.753   430   468 D MediaCodecsXmlParser: disabling c2.android.gsm.decoder
+12-31 06:09:15.753   430   468 D MediaCodecsXmlParser: disabling c2.android.mpeg2.decoder
+12-31 06:09:15.754   430   468 I MediaCodecsXmlParser: Did not find media_codecs_performance.xml in search path
+12-31 06:09:15.755   430   468 I MediaCodecsXmlParser: Did not find media_codecs_c2.xml in search path
+12-31 06:09:15.755   430   468 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs_performance_c2.xml...
+12-31 06:09:15.755   430   468 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs.xml...
+12-31 06:09:15.757   430   468 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 85 of /vendor/etc/media_codecs.xml
+12-31 06:09:15.757   430   468 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 88 of /vendor/etc/media_codecs.xml
+12-31 06:09:15.757   430   468 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 91 of /vendor/etc/media_codecs.xml
+12-31 06:09:15.757   430   468 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 95 of /vendor/etc/media_codecs.xml
+12-31 06:09:15.757   430   468 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 98 of /vendor/etc/media_codecs.xml
+12-31 06:09:15.757   430   468 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 101 of /vendor/etc/media_codecs.xml
+12-31 06:09:15.757   430   468 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 104 of /vendor/etc/media_codecs.xml
+12-31 06:09:15.757   430   468 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs_google_audio.xml...
+12-31 06:09:15.758   430   468 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs_google_telephony.xml...
+12-31 06:09:15.758   430   468 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs_google_video.xml...
+12-31 06:09:15.759   430   468 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs_performance.xml...
+12-31 06:09:15.762   430   468 I MediaCodecsXmlParser: Did not find media_codecs_shaping.xml in search path
+12-31 06:09:15.763   430   468 I MediaCodecsXmlParser: Did not find media_codecs_shaping.xml in search path
+12-31 06:09:15.764   305   372 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+12-31 06:09:15.767   305   372 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_hevcdec.so
+12-31 06:09:15.768   305   372 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_vp8dec.so
+12-31 06:09:15.769   305   372 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_vp9dec.so
+12-31 06:09:15.780   483   740 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:15.780   483   740 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:15.798   483   750 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 06:09:15.819   483   769 D MediaCodec: flushMediametrics
+12-31 06:09:15.861   483   750 D MediaCodec: flushMediametrics
+12-31 06:09:15.867   483   750 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 06:09:15.876   483   812 D MediaCodec: flushMediametrics
+12-31 06:09:15.892   483   750 D MediaCodec: flushMediametrics
+12-31 06:09:15.898   483   750 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 06:09:15.921   483   817 D MediaCodec: flushMediametrics
+12-31 06:09:15.933   483   750 D MediaCodec: flushMediametrics
+12-31 06:09:15.939   483   750 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 06:09:15.947   483   826 D MediaCodec: flushMediametrics
+12-31 06:09:15.962   483   826 D MediaCodec: flushMediametrics
+12-31 06:09:15.964   483   750 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 06:09:15.967   483   835 D MediaCodec: flushMediametrics
+12-31 06:09:15.985   483   835 D MediaCodec: flushMediametrics
+12-31 06:09:15.988   483   750 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 06:09:15.992   483   840 D MediaCodec: flushMediametrics
+12-31 06:09:16.012   483   555 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:16.012   483   555 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:16.024   483   840 D MediaCodec: flushMediametrics
+12-31 06:09:16.070   483   483 I PackageManager: Permission ownership changed. Updating all permissions.
+12-31 06:09:16.180   483   483 D SystemServerTiming: OnBootPhase_600_com.android.server.pm.PackageInstallerService$Lifecycle
+12-31 06:09:16.180   483   483 V SystemServerTiming: OnBootPhase_600_com.android.server.pm.PackageInstallerService$Lifecycle took to complete: 0ms
+12-31 06:09:16.187   483   498 W PackageManager: Loading a package that does not exist for the calling user. package=null, user=0
+12-31 06:09:16.276   483   897 E StatsCompanionService: android.content.pm.PackageManager$NameNotFoundException: com.google.android.trichromelibrary
+12-31 06:09:16.276   483   897 E StatsCompanionService: 	at android.app.ApplicationPackageManager.getInstallSourceInfo(ApplicationPackageManager.java:2541)
+12-31 06:09:16.287   483   483 D SystemServerTiming: ssm.onStartUser-0_com.android.server.pm.PackageInstallerService$Lifecycle
+12-31 06:09:16.287   483   483 V SystemServerTiming: ssm.onStartUser-0_com.android.server.pm.PackageInstallerService$Lifecycle took to complete: 0ms
+12-31 06:09:16.307   483   898 I ActivityManager: Process WebViewLoader-x86_64 (pid 865) has died: psvc PER 
+12-31 06:09:16.481   483   483 V StorageManagerService: Package com.google.android.packageinstaller does not have legacy storage
+12-31 06:09:16.796   483   498 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:16.796   483   498 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:16.824   483   673 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:16.824   483   673 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:17.175   745  1128 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 06:09:17.343   745  1177 D MediaCodec: flushMediametrics
+12-31 06:09:17.366   745  1128 D MediaCodec: flushMediametrics
+12-31 06:09:17.369   745  1128 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 06:09:17.398   745  1193 D MediaCodec: flushMediametrics
+12-31 06:09:17.447   745  1128 D MediaCodec: flushMediametrics
+12-31 06:09:17.450   745  1128 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 06:09:17.478   745  1218 D MediaCodec: flushMediametrics
+12-31 06:09:17.497   745  1128 D MediaCodec: flushMediametrics
+12-31 06:09:17.541   483   483 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:17.541   483   483 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:17.548   483   483 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:17.548   483   483 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:17.548   483   483 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:17.548   483   483 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:17.548   483   483 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:17.548   483   483 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:17.786   483  1191 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:17.786   483  1191 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:17.812   483  1191 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:17.812   483  1191 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:17.815   483  1191 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:17.815   483  1191 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:17.826   483  1191 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:17.826   483  1191 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:17.828   483  1191 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:17.828   483  1191 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:17.829   483  1191 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:17.829   483  1191 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:17.831   483  1191 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:17.831   483  1191 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:17.843   483  1191 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:17.843   483  1191 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:17.848   483   740 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:17.848   483   740 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:17.851   483   740 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:17.851   483   740 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:17.885   483   740 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:17.885   483   740 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:18.094   483  1191 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:18.094   483  1191 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:18.103   483  1191 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:18.103   483  1191 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:19.160   483   499 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:19.160   483   499 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:19.434   483   506 D ActivityManagerTiming: OnBootPhase_1000_com.android.server.pm.PackageInstallerService$Lifecycle
+12-31 06:09:19.434   483   506 V ActivityManagerTiming: OnBootPhase_1000_com.android.server.pm.PackageInstallerService$Lifecycle took to complete: 0ms
+12-31 06:09:20.134   483   503 V PackageManager: reconcileAppsData for null u0 0x2 migrateAppData=true
+12-31 06:09:20.135   483   503 W PackageManager: Skipping preparing app data for com.google.android.sdksandbox
+12-31 06:09:20.427   483   503 V PackageManager: reconcileAppsData finished 206 packages
+12-31 06:09:20.429   483   514 D SystemServerTimingAsync: ssm.onUnlockingUser-0_com.android.server.pm.PackageInstallerService$Lifecycle
+12-31 06:09:20.429   483   514 V SystemServerTimingAsync: ssm.onUnlockingUser-0_com.android.server.pm.PackageInstallerService$Lifecycle took to complete: 0ms
+12-31 06:09:20.758   483   740 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:20.760   483   740 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:20.972   483   555 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:20.972   483   555 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:21.044   483  1552 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:21.045   483  1552 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:21.513   483  1552 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:21.513   483  1552 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:21.773   483  1053 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:21.773   483  1053 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:21.968   483  1198 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:21.968   483  1198 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:22.228  1592  1592 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 06:09:22.228  1592  1592 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 06:09:22.389   305   372 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_hevcdec.so
+12-31 06:09:22.484   483  1053 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:22.485   483  1053 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:22.487  1592  1965 D MediaCodec: flushMediametrics
+12-31 06:09:22.561   483   499 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:22.561   483   499 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:22.565  1592  1965 D MediaCodec: flushMediametrics
+12-31 06:09:22.565  1592  1965 D MediaCodec: flushMediametrics
+12-31 06:09:22.609   483  1537 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:22.609   483  1537 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:22.609   483  1537 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:22.609   483  1537 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:22.614   483   498 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:22.614   483   498 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:22.620   483   498 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:22.620   483   498 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:22.755   483  1198 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:22.755   483  1198 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:22.757   483   537 I ActivityManager: Killing 1679:com.google.android.sdksetup/u0a149 (adj 0): change com.google.android.sdksetup
+12-31 06:09:23.037   483  1198 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:23.037   483  1198 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:23.762   483  1537 W PackageManager: Default package for ROLE_HOME is not set in RoleManager
+12-31 06:09:23.777   483  1198 W PackageManager: Default package for ROLE_HOME is not set in RoleManager
+12-31 06:09:23.975   483  1955 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:23.975   483  1955 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:24.326  1764  2267 W chromium: [1231/060924.325249:WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+12-31 06:09:24.422   483  2314 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:24.422   483  2314 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:24.439   483  1722 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:24.444   483  1722 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:24.477   483   740 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:24.477   483   740 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:24.482   483   740 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:24.482   483   740 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:24.489   483   499 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:24.489   483   499 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:24.492   483  1737 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:24.492   483  1737 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:25.004   483  1736 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:25.004   483  1736 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:25.031   483  1736 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:25.031   483  1736 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:25.035   483  1552 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:25.035   483  1552 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:25.097   483  1736 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:25.097   483  1736 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:25.166   483  1552 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:25.166   483  1552 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:25.185   483  1552 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:25.185   483  1552 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:25.197   483   800 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:25.197   483   800 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:25.205   483  1552 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:25.205   483  1552 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:25.215   483  1736 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:25.215   483  1736 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:25.265   483  1736 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:25.265   483  1736 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:25.428   483  1736 W system_server: Long monitor contention with owner NetworkPolicy (677) at com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer()(PackageManagerService.java:1111) waiters=12 in com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer() for 123ms
+12-31 06:09:25.570   483  1737 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:25.570   483  1737 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:25.571   483  1737 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:25.571   483  1737 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:25.571   483  1737 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:25.571   483  1737 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:25.571   483  1737 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:25.571   483  1737 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:25.674   483   513 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-31 06:09:25.674   483   513 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-31 06:09:25.674   483   513 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-31 06:09:26.369   483   515 I ActivityManager: Start proc 2537:com.android.chrome/u0a126 for service {com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService}
+12-31 06:09:27.190  2357  2514 W WPCategoryProvider: android.content.pm.PackageManager$NameNotFoundException: com.google.pixel.livewallpaper
+12-31 06:09:27.190  2357  2514 W WPCategoryProvider: 	at android.app.ApplicationPackageManager.getApplicationInfoAsUser(ApplicationPackageManager.java:504)
+12-31 06:09:27.190  2357  2514 W WPCategoryProvider: 	at android.app.ApplicationPackageManager.getApplicationInfo(ApplicationPackageManager.java:487)
+12-31 06:09:27.190  2357  2514 W WPCategoryProvider: 	at android.app.ApplicationPackageManager.getApplicationInfo(ApplicationPackageManager.java:481)
+12-31 06:09:27.198   483  2197 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:27.198   483  2197 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:27.233   483   555 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:27.238   483   555 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:27.454   483  2623 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:27.455   483  2623 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:27.612   483  1551 I ActivityManager: Force stopping com.android.chrome appid=10126 user=-1: set debug app
+12-31 06:09:27.630   483  1551 I ActivityManager: Killing 2537:com.android.chrome/u0a126 (adj 0): stop com.android.chrome due to set debug app
+12-31 06:09:27.729   483  1191 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:27.730   483  1191 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:27.730   483  1955 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:27.730   483  1955 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:27.758   483   515 I ActivityManager: Start proc 2670:com.google.android.webview:webview_service/u0a123 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-31 06:09:27.852   483  1722 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:27.853   483  1722 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:27.888   483  1726 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:27.888   483  1726 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:27.889   483   537 I ActivityManager: Killing 1035:com.google.android.gms.persistent/u0a120 (adj 0): change com.google.android.gms
+12-31 06:09:27.892   483   537 I ActivityManager: Killing 1757:com.google.android.googlequicksearchbox:search/u0a116 (adj 0): depends on provider com.google.android.gms/.auth.account.be.legacy.AccountContentProvider in dying proc com.google.android.gms.persistent (adj -10000)
+12-31 06:09:27.894   483   537 I ActivityManager: Killing 1494:com.google.android.inputmethod.latin/u0a131 (adj 200): depends on provider com.google.android.gms/.auth.account.be.legacy.AccountContentProvider in dying proc com.google.android.gms.persistent (adj -10000)
+12-31 06:09:27.895   483   537 I ActivityManager: Killing 1500:com.google.android.apps.wellbeing/u0a113 (adj 0): depends on provider com.google.android.gms/.auth.account.be.legacy.AccountContentProvider in dying proc com.google.android.gms.persistent (adj -10000)
+12-31 06:09:27.959   483   537 I ActivityManager: Killing 1314:com.google.android.gms/u0a120 (adj 0): change com.google.android.gms
+12-31 06:09:27.979   483   537 W ActivityManager: 	at com.android.server.pm.PackageManagerService.lambda$sendPackageChangedBroadcast$49(PackageManagerService.java:4006)
+12-31 06:09:27.979   483   537 W ActivityManager: 	at com.android.server.pm.PackageManagerService.$r8$lambda$MopaOxYLEec2muZhI_SyhYWx-7Q(Unknown Source:0)
+12-31 06:09:27.979   483   537 W ActivityManager: 	at com.android.server.pm.PackageManagerService$$ExternalSyntheticLambda7.run(Unknown Source:18)
+12-31 06:09:27.998   483   537 W ActivityManager: 	at com.android.server.pm.PackageManagerService.lambda$sendPackageChangedBroadcast$49(PackageManagerService.java:4006)
+12-31 06:09:27.998   483   537 W ActivityManager: 	at com.android.server.pm.PackageManagerService.$r8$lambda$MopaOxYLEec2muZhI_SyhYWx-7Q(Unknown Source:0)
+12-31 06:09:27.998   483   537 W ActivityManager: 	at com.android.server.pm.PackageManagerService$$ExternalSyntheticLambda7.run(Unknown Source:18)
+12-31 06:09:28.050   483   537 W ActivityManager: 	at com.android.server.pm.PackageManagerService.lambda$sendPackageChangedBroadcast$49(PackageManagerService.java:4006)
+12-31 06:09:28.050   483   537 W ActivityManager: 	at com.android.server.pm.PackageManagerService.$r8$lambda$MopaOxYLEec2muZhI_SyhYWx-7Q(Unknown Source:0)
+12-31 06:09:28.050   483   537 W ActivityManager: 	at com.android.server.pm.PackageManagerService$$ExternalSyntheticLambda7.run(Unknown Source:18)
+12-31 06:09:28.059   483   555 W system_server: Long monitor contention with owner PackageManager (537) at android.util.Pair com.android.server.am.ProcessList.getNumForegroundServices()(ProcessList.java:5159) waiters=3 in boolean com.android.server.am.ActivityManagerService$LocalService.isProfileOwner(int) for 168ms
+12-31 06:09:28.060   483   499 W system_server: Long monitor contention with owner PackageManager (537) at android.util.Pair com.android.server.am.ProcessList.getNumForegroundServices()(ProcessList.java:5159) waiters=4 in android.app.ContentProviderHolder com.android.server.am.ContentProviderHelper.getContentProviderImpl(android.app.IApplicationThread, java.lang.String, android.os.IBinder, int, java.lang.String, java.lang.String, boolean, int) for 169ms
+12-31 06:09:28.068   483  2314 W system_server: Long monitor contention with owner PackageManager (537) at android.util.Pair com.android.server.am.ProcessList.getNumForegroundServices()(ProcessList.java:5159) waiters=6 in void com.android.server.am.ActivityManagerService$AppDeathRecipient.binderDied() for 148ms
+12-31 06:09:28.117   483  2613 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:28.117   483  2613 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:28.130   483   800 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:28.130   483   800 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:28.182   483  2613 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:28.182   483  2613 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:29.245   483  1537 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:29.245   483  1537 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:29.915   483  2668 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:29.916   483  2668 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:30.662   483  1549 W PackageManager: Cannot suspend the platform package: android
+12-31 06:09:30.664   483  1549 W PackageManager: Cannot suspend package "com.google.android.permissioncontroller": required for permissions management
+12-31 06:09:30.664   483  1549 W PackageManager: Cannot suspend package "com.google.android.dialer": is the default dialer
+12-31 06:09:30.665   483  1549 W PackageManager: Cannot suspend package "com.google.android.packageinstaller": required for package installation
+12-31 06:09:30.667   483  1549 W PackageManager: Cannot suspend package "com.google.android.apps.nexuslauncher": contains the active launcher
+12-31 06:09:30.907   483  1191 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:30.907   483  1191 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:31.071   483  1549 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:31.071   483  1549 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:31.430   483  2613 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:31.430   483  2613 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:31.430   483  2613 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:31.430   483  2613 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:31.430   483  2613 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:31.430   483  2613 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:31.430   483  2613 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:31.430   483  2613 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:31.431   483  2613 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:31.431   483  2613 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:31.438   483  2613 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:31.438   483  2613 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:31.438   483  2613 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:31.438   483  2613 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:31.438   483  2613 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:31.438   483  2613 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:31.438   483  2613 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:31.438   483  2613 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:31.439   483  2613 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:31.439   483  2613 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:31.439   483  2613 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:31.439   483  2613 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:31.439   483  2613 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:31.439   483  2613 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:31.439   483  2613 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:31.439   483  2613 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:32.301   483  1551 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:32.301   483  1551 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:32.430   483   898 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:32.448   483   898 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:33.063   483  1537 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:33.064   483  1537 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:33.294  3068  3068 W Bugle   : Caused by: android.content.pm.PackageManager$NameNotFoundException: No package found for authority: com.google.android.gms.fonts
+12-31 06:09:33.786   483   673 I ActivityManager: Force stopping com.android.chrome appid=10126 user=0: from pid 3367
+12-31 06:09:34.064   483  1551 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:34.064   483  1551 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:36.065  3440  3484 E GoogleCertificates: 	at Or0.i(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:378)
+12-31 06:09:36.065  3440  3484 E GoogleCertificates: 	at TV0.a(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:19)
+12-31 06:09:36.065  3440  3484 E GoogleCertificates: 	at eX0.c(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:30)
+12-31 06:09:36.065  3440  3484 E GoogleCertificates: 	at JB0.g(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:29)
+12-31 06:09:36.065  3440  3484 E GoogleCertificates: 	at JB0.f(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:7)
+12-31 06:09:36.065  3440  3484 E GoogleCertificates: 	at mU0.a(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:3)
+12-31 06:09:36.065  3440  3484 E GoogleCertificates: 	at C2.b(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:5)
+12-31 06:09:36.065  3440  3484 E GoogleCertificates: 	at an.call(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:10)
+12-31 06:09:36.065  3440  3484 E GoogleCertificates: 	at bn.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:26)
+12-31 06:09:36.065  3440  3484 E GoogleCertificates: 	at hK2.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:5)
+12-31 06:09:36.065  3440  3484 E GoogleCertificates: 	at ki3.g(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:54)
+12-31 06:09:36.065  3440  3484 E GoogleCertificates: 	at ii3.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:3)
+12-31 06:09:36.065  3440  3484 E GoogleCertificates: 	at nQ.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:8)
+12-31 06:09:36.066  3440  3484 E GoogleCertificates: 	at Or0.i(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:378)
+12-31 06:09:36.066  3440  3484 E GoogleCertificates: 	at TV0.a(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:19)
+12-31 06:09:36.066  3440  3484 E GoogleCertificates: 	at TV0.b(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:5)
+12-31 06:09:36.066  3440  3484 E GoogleCertificates: 	at eX0.c(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:139)
+12-31 06:09:36.066  3440  3484 E GoogleCertificates: 	at JB0.g(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:29)
+12-31 06:09:36.066  3440  3484 E GoogleCertificates: 	at JB0.f(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:7)
+12-31 06:09:36.066  3440  3484 E GoogleCertificates: 	at mU0.a(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:3)
+12-31 06:09:36.066  3440  3484 E GoogleCertificates: 	at C2.b(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:5)
+12-31 06:09:36.066  3440  3484 E GoogleCertificates: 	at an.call(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:10)
+12-31 06:09:36.066  3440  3484 E GoogleCertificates: 	at bn.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:26)
+12-31 06:09:36.066  3440  3484 E GoogleCertificates: 	at hK2.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:5)
+12-31 06:09:36.066  3440  3484 E GoogleCertificates: 	at ki3.g(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:54)
+12-31 06:09:36.066  3440  3484 E GoogleCertificates: 	at ii3.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:3)
+12-31 06:09:36.066  3440  3484 E GoogleCertificates: 	at nQ.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:8)
+12-31 06:09:36.193  3440  3531 W GoogleApiAvailability: 	at NU0.l(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:18)
+12-31 06:09:36.193  3440  3531 W GoogleApiAvailability: 	at BV0.g(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:112)
+12-31 06:09:36.193  3440  3531 W GoogleApiAvailability: 	at yV0.m(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:144)
+12-31 06:09:36.193  3440  3531 W GoogleApiAvailability: 	at yV0.d(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:81)
+12-31 06:09:36.193  3440  3531 W GoogleApiAvailability: 	at yV0.e(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:51)
+12-31 06:09:36.193  3440  3531 W GoogleApiAvailability: 	at BV0.handleMessage(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:959)
+12-31 06:09:36.193  3440  3531 W GoogleApiAvailability: 	at fv3.dispatchMessage(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:1)
+12-31 06:09:38.040   483   515 I ActivityManager: Start proc 3582:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai0 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:0}
+12-31 06:09:38.185  3440  3482 E PhenotypeFlagCommitter: 	at si3.b(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:57)
+12-31 06:09:38.185  3440  3482 E PhenotypeFlagCommitter: 	at xe2.a(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:57)
+12-31 06:09:38.185  3440  3482 E PhenotypeFlagCommitter: 	at ie2.a(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:18)
+12-31 06:09:38.185  3440  3482 E PhenotypeFlagCommitter: 	at Jc0.<init>(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:11)
+12-31 06:09:38.185  3440  3482 E PhenotypeFlagCommitter: 	at l62.b(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:28)
+12-31 06:09:38.185  3440  3482 E PhenotypeFlagCommitter: 	at an.call(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:10)
+12-31 06:09:38.185  3440  3482 E PhenotypeFlagCommitter: 	at bn.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:26)
+12-31 06:09:38.185  3440  3482 E PhenotypeFlagCommitter: 	at ki3.g(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:54)
+12-31 06:09:38.185  3440  3482 E PhenotypeFlagCommitter: 	at ii3.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:3)
+12-31 06:09:38.185  3440  3482 E PhenotypeFlagCommitter: 	at nQ.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:8)
+12-31 06:09:38.417  3582  3582 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 isIsolated=true
+12-31 06:09:38.457   483   515 I ActivityManager: Start proc 3633:com.android.chrome:privileged_process0/u0a126 for service {com.android.chrome/org.chromium.content.app.PrivilegedProcessService0}
+12-31 06:09:38.645   483  1191 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:38.646   483  1191 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:38.648   483   555 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:38.649   483   555 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:39.129  3005  3070 W A       : android.content.pm.PackageManager$NameNotFoundException: com.google.android.apps.tv.dreamx
+12-31 06:09:39.129  3005  3070 W A       : 	at android.app.ApplicationPackageManager.getPackageInfoAsUser(ApplicationPackageManager.java:253)
+12-31 06:09:39.129  3005  3070 W A       : 	at android.app.ApplicationPackageManager.getPackageInfo(ApplicationPackageManager.java:213)
+12-31 06:09:39.129  3005  3070 W A       : 	at android.app.ApplicationPackageManager.getPackageInfo(ApplicationPackageManager.java:207)
+12-31 06:09:39.194  3005  3070 W A       : android.content.pm.PackageManager$NameNotFoundException: com.google.android.apps.tv.launcherx
+12-31 06:09:39.194  3005  3070 W A       : 	at android.app.ApplicationPackageManager.getPackageInfoAsUser(ApplicationPackageManager.java:253)
+12-31 06:09:39.194  3005  3070 W A       : 	at android.app.ApplicationPackageManager.getPackageInfo(ApplicationPackageManager.java:213)
+12-31 06:09:39.194  3005  3070 W A       : 	at android.app.ApplicationPackageManager.getPackageInfo(ApplicationPackageManager.java:207)
+12-31 06:09:39.829  3440  3531 W GoogleApiAvailability: 	at NU0.l(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:18)
+12-31 06:09:39.829  3440  3531 W GoogleApiAvailability: 	at BV0.g(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:112)
+12-31 06:09:39.829  3440  3531 W GoogleApiAvailability: 	at yV0.m(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:144)
+12-31 06:09:39.829  3440  3531 W GoogleApiAvailability: 	at yV0.d(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:81)
+12-31 06:09:39.829  3440  3531 W GoogleApiAvailability: 	at yV0.e(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:51)
+12-31 06:09:39.829  3440  3531 W GoogleApiAvailability: 	at BV0.handleMessage(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:959)
+12-31 06:09:39.829  3440  3531 W GoogleApiAvailability: 	at fv3.dispatchMessage(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:1)
+12-31 06:09:40.018  3440  3440 W GoogleApiAvailability: 	at NU0.l(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:18)
+12-31 06:09:40.018  3440  3440 W GoogleApiAvailability: 	at NU0.k(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:20)
+12-31 06:09:40.018  3440  3440 W GoogleApiAvailability: 	at org.chromium.components.media_router.BrowserMediaRouter.create(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:21)
+12-31 06:09:40.018  3440  3440 W GoogleApiAvailability: 	at sG1.h(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:22)
+12-31 06:09:40.018  3440  3440 W GoogleApiAvailability: 	at sG1.<init>(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:48)
+12-31 06:09:40.018  3440  3440 W GoogleApiAvailability: 	at CG1.a(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:31)
+12-31 06:09:40.018  3440  3440 W GoogleApiAvailability: 	at BG1.m0(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:3)
+12-31 06:09:40.018  3440  3440 W GoogleApiAvailability: 	at org.chromium.chrome.browser.tab.TabImpl.Y(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:22)
+12-31 06:09:40.018  3440  3440 W GoogleApiAvailability: 	at org.chromium.chrome.browser.tab.TabImpl.V(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:141)
+12-31 06:09:40.018  3440  3440 W GoogleApiAvailability: 	at n83.a(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:299)
+12-31 06:09:40.018  3440  3440 W GoogleApiAvailability: 	at KP.i(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:462)
+12-31 06:09:40.018  3440  3440 W GoogleApiAvailability: 	at KP.j(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:18)
+12-31 06:09:40.018  3440  3440 W GoogleApiAvailability: 	at org.chromium.chrome.browser.ChromeTabbedActivity.W1(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:412)
+12-31 06:09:40.018  3440  3440 W GoogleApiAvailability: 	at kQ.d(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:579)
+12-31 06:09:40.018  3440  3440 W GoogleApiAvailability: 	at lg1.w(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:8)
+12-31 06:09:40.018  3440  3440 W GoogleApiAvailability: 	at lg1.v(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:648)
+12-31 06:09:40.018  3440  3440 W GoogleApiAvailability: 	at org.chromium.chrome.browser.ChromeTabbedActivity.y(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:99)
+12-31 06:09:40.018  3440  3440 W GoogleApiAvailability: 	at YM.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:16)
+12-31 06:09:40.018  3440  3440 W GoogleApiAvailability: 	at tJ.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:45)
+12-31 06:09:40.578  3440  3440 E GoogleCertificates: 	at Or0.i(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:378)
+12-31 06:09:40.578  3440  3440 E GoogleCertificates: 	at TV0.a(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:19)
+12-31 06:09:40.578  3440  3440 E GoogleCertificates: 	at eX0.c(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:30)
+12-31 06:09:40.578  3440  3440 E GoogleCertificates: 	at JB0.g(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:29)
+12-31 06:09:40.578  3440  3440 E GoogleCertificates: 	at Fq1.a(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:266)
+12-31 06:09:40.578  3440  3440 E GoogleCertificates: 	at org.chromium.chrome.browser.omnibox.f.N(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:22)
+12-31 06:09:40.578  3440  3440 E GoogleCertificates: 	at Te3.t(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:157)
+12-31 06:09:40.578  3440  3440 E GoogleCertificates: 	at mp1.x(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:60)
+12-31 06:09:40.578  3440  3440 E GoogleCertificates: 	at op1.x(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:16)
+12-31 06:09:40.578  3440  3440 E GoogleCertificates: 	at org.chromium.chrome.browser.app.ChromeActivity.F1(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:195)
+12-31 06:09:40.578  3440  3440 E GoogleCertificates: 	at org.chromium.chrome.browser.ChromeTabbedActivity.g2(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:21)
+12-31 06:09:40.578  3440  3440 E GoogleCertificates: 	at org.chromium.chrome.browser.ChromeTabbedActivity.w(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:90)
+12-31 06:09:40.578  3440  3440 E GoogleCertificates: 	at YM.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:38)
+12-31 06:09:40.578  3440  3440 E GoogleCertificates: 	at tJ.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:45)
+12-31 06:09:40.582  3440  3440 E GoogleCertificates: 	at Or0.i(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:378)
+12-31 06:09:40.582  3440  3440 E GoogleCertificates: 	at TV0.a(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:19)
+12-31 06:09:40.582  3440  3440 E GoogleCertificates: 	at TV0.b(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:5)
+12-31 06:09:40.582  3440  3440 E GoogleCertificates: 	at eX0.c(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:139)
+12-31 06:09:40.582  3440  3440 E GoogleCertificates: 	at JB0.g(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:29)
+12-31 06:09:40.582  3440  3440 E GoogleCertificates: 	at Fq1.a(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:266)
+12-31 06:09:40.582  3440  3440 E GoogleCertificates: 	at org.chromium.chrome.browser.omnibox.f.N(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:22)
+12-31 06:09:40.582  3440  3440 E GoogleCertificates: 	at Te3.t(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:157)
+12-31 06:09:40.582  3440  3440 E GoogleCertificates: 	at mp1.x(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:60)
+12-31 06:09:40.582  3440  3440 E GoogleCertificates: 	at op1.x(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:16)
+12-31 06:09:40.582  3440  3440 E GoogleCertificates: 	at org.chromium.chrome.browser.app.ChromeActivity.F1(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:195)
+12-31 06:09:40.582  3440  3440 E GoogleCertificates: 	at org.chromium.chrome.browser.ChromeTabbedActivity.g2(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:21)
+12-31 06:09:40.582  3440  3440 E GoogleCertificates: 	at org.chromium.chrome.browser.ChromeTabbedActivity.w(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:90)
+12-31 06:09:40.582  3440  3440 E GoogleCertificates: 	at YM.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:38)
+12-31 06:09:40.582  3440  3440 E GoogleCertificates: 	at tJ.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:45)
+12-31 06:09:41.312   483  1551 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:41.312   483  1551 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:41.329   483  2197 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:41.329   483  2197 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:41.340   483  1191 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:41.340   483  1191 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:42.125   483  1537 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:42.139   483  1537 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:42.163   483  2667 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:42.163   483  2667 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:42.164   483  2667 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:42.164   483  2667 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:42.164   483  2667 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:42.164   483  2667 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:42.165   483  2667 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:42.165   483  2667 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:42.192   483  2667 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:42.192   483  2667 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:42.193   483  2667 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:42.193   483  2667 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:42.194   483  2667 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:42.194   483  2667 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:42.206   483  2667 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:42.206   483  2667 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:42.251   483  2664 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:42.251   483  2664 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:42.506   483   514 D SystemServerTimingAsync: ssm.onUnlockedUser-0_com.android.server.pm.PackageInstallerService$Lifecycle
+12-31 06:09:42.506   483   514 V SystemServerTimingAsync: ssm.onUnlockedUser-0_com.android.server.pm.PackageInstallerService$Lifecycle took to complete: 0ms
+12-31 06:09:42.811   483   800 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:42.811   483   800 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:43.059   483   800 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:43.059   483   800 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:43.403  3440  3531 W GoogleApiAvailability: 	at NU0.l(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:18)
+12-31 06:09:43.403  3440  3531 W GoogleApiAvailability: 	at BV0.g(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:112)
+12-31 06:09:43.403  3440  3531 W GoogleApiAvailability: 	at yV0.m(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:144)
+12-31 06:09:43.403  3440  3531 W GoogleApiAvailability: 	at yV0.d(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:81)
+12-31 06:09:43.403  3440  3531 W GoogleApiAvailability: 	at yV0.e(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:51)
+12-31 06:09:43.403  3440  3531 W GoogleApiAvailability: 	at BV0.handleMessage(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:959)
+12-31 06:09:43.403  3440  3531 W GoogleApiAvailability: 	at fv3.dispatchMessage(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:1)
+12-31 06:09:43.437   483  2640 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:43.437   483  2640 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:43.462  3440  3531 W GoogleApiAvailability: 	at NU0.l(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:18)
+12-31 06:09:43.462  3440  3531 W GoogleApiAvailability: 	at BV0.g(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:112)
+12-31 06:09:43.462  3440  3531 W GoogleApiAvailability: 	at yV0.m(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:144)
+12-31 06:09:43.462  3440  3531 W GoogleApiAvailability: 	at yV0.d(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:81)
+12-31 06:09:43.462  3440  3531 W GoogleApiAvailability: 	at yV0.e(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:51)
+12-31 06:09:43.462  3440  3531 W GoogleApiAvailability: 	at BV0.handleMessage(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:959)
+12-31 06:09:43.462  3440  3531 W GoogleApiAvailability: 	at fv3.dispatchMessage(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:1)
+12-31 06:09:43.693  3440  3440 E GoogleCertificates: 	at Or0.i(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:378)
+12-31 06:09:43.693  3440  3440 E GoogleCertificates: 	at TV0.a(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:19)
+12-31 06:09:43.693  3440  3440 E GoogleCertificates: 	at eX0.c(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:30)
+12-31 06:09:43.693  3440  3440 E GoogleCertificates: 	at JB0.g(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:29)
+12-31 06:09:43.693  3440  3440 E GoogleCertificates: 	at JB0.f(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:7)
+12-31 06:09:43.693  3440  3440 E GoogleCertificates: 	at pm.b(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:129)
+12-31 06:09:43.693  3440  3440 E GoogleCertificates: 	at pm.c(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:7)
+12-31 06:09:43.693  3440  3440 E GoogleCertificates: 	at Qk2.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:660)
+12-31 06:09:43.693  3440  3440 E GoogleCertificates: 	at Kh0.queueIdle(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:13)
+12-31 06:09:43.720  3440  3440 E GoogleCertificates: 	at Or0.i(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:378)
+12-31 06:09:43.720  3440  3440 E GoogleCertificates: 	at TV0.a(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:19)
+12-31 06:09:43.720  3440  3440 E GoogleCertificates: 	at TV0.b(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:5)
+12-31 06:09:43.720  3440  3440 E GoogleCertificates: 	at eX0.c(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:139)
+12-31 06:09:43.720  3440  3440 E GoogleCertificates: 	at JB0.g(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:29)
+12-31 06:09:43.720  3440  3440 E GoogleCertificates: 	at JB0.f(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:7)
+12-31 06:09:43.720  3440  3440 E GoogleCertificates: 	at pm.b(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:129)
+12-31 06:09:43.720  3440  3440 E GoogleCertificates: 	at pm.c(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:7)
+12-31 06:09:43.720  3440  3440 E GoogleCertificates: 	at Qk2.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:660)
+12-31 06:09:43.720  3440  3440 E GoogleCertificates: 	at Kh0.queueIdle(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:13)
+12-31 06:09:43.720  3440  3440 E GoogleCertificates: 	at Or0.i(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:378)
+12-31 06:09:43.720  3440  3440 E GoogleCertificates: 	at TV0.a(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:19)
+12-31 06:09:43.720  3440  3440 E GoogleCertificates: 	at eX0.c(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:30)
+12-31 06:09:43.720  3440  3440 E GoogleCertificates: 	at JB0.g(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:29)
+12-31 06:09:43.720  3440  3440 E GoogleCertificates: 	at pm.b(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:146)
+12-31 06:09:43.720  3440  3440 E GoogleCertificates: 	at pm.c(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:7)
+12-31 06:09:43.720  3440  3440 E GoogleCertificates: 	at Qk2.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:660)
+12-31 06:09:43.720  3440  3440 E GoogleCertificates: 	at Kh0.queueIdle(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:13)
+12-31 06:09:43.753   483  2640 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:43.753   483  2640 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:43.766  3440  3440 E GoogleCertificates: 	at Or0.i(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:378)
+12-31 06:09:43.766  3440  3440 E GoogleCertificates: 	at TV0.a(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:19)
+12-31 06:09:43.766  3440  3440 E GoogleCertificates: 	at TV0.b(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:5)
+12-31 06:09:43.766  3440  3440 E GoogleCertificates: 	at eX0.c(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:139)
+12-31 06:09:43.766  3440  3440 E GoogleCertificates: 	at JB0.g(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:29)
+12-31 06:09:43.766  3440  3440 E GoogleCertificates: 	at pm.b(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:146)
+12-31 06:09:43.766  3440  3440 E GoogleCertificates: 	at pm.c(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:7)
+12-31 06:09:43.766  3440  3440 E GoogleCertificates: 	at Qk2.run(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:660)
+12-31 06:09:43.766  3440  3440 E GoogleCertificates: 	at Kh0.queueIdle(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:13)
+12-31 06:09:43.948   483  2613 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:43.948   483  2613 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:44.043   483   740 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:44.044   483   740 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:44.051   483   740 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:44.051   483   740 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:44.675  3440  3531 W GoogleApiAvailability: 	at NU0.l(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:18)
+12-31 06:09:44.675  3440  3531 W GoogleApiAvailability: 	at BV0.g(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:112)
+12-31 06:09:44.675  3440  3531 W GoogleApiAvailability: 	at yV0.m(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:144)
+12-31 06:09:44.675  3440  3531 W GoogleApiAvailability: 	at yV0.d(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:81)
+12-31 06:09:44.675  3440  3531 W GoogleApiAvailability: 	at yV0.e(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:51)
+12-31 06:09:44.675  3440  3531 W GoogleApiAvailability: 	at BV0.handleMessage(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:959)
+12-31 06:09:44.675  3440  3531 W GoogleApiAvailability: 	at fv3.dispatchMessage(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:1)
+12-31 06:09:47.385   483  2668 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:47.385   483  2668 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:47.497  3440  3531 W GoogleApiAvailability: 	at NU0.l(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:18)
+12-31 06:09:47.497  3440  3531 W GoogleApiAvailability: 	at BV0.g(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:112)
+12-31 06:09:47.497  3440  3531 W GoogleApiAvailability: 	at yV0.m(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:144)
+12-31 06:09:47.497  3440  3531 W GoogleApiAvailability: 	at yV0.d(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:81)
+12-31 06:09:47.497  3440  3531 W GoogleApiAvailability: 	at BV0.e(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:34)
+12-31 06:09:47.497  3440  3531 W GoogleApiAvailability: 	at BV0.handleMessage(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:687)
+12-31 06:09:47.497  3440  3531 W GoogleApiAvailability: 	at fv3.dispatchMessage(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:1)
+12-31 06:09:47.543   483  2668 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:47.544   483  2668 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:47.681   483  4207 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.pm.PackageInstallerService$Lifecycle
+12-31 06:09:47.681   483  4207 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.pm.PackageInstallerService$Lifecycle took to complete: 0ms
+12-31 06:09:47.739   483   898 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:47.739   483   898 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:47.751   483   898 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:47.751   483   898 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:47.785   483  2668 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:47.785   483  2668 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:47.792  3440  3531 W GoogleApiAvailability: 	at NU0.l(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:18)
+12-31 06:09:47.792  3440  3531 W GoogleApiAvailability: 	at BV0.g(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:112)
+12-31 06:09:47.792  3440  3531 W GoogleApiAvailability: 	at yV0.m(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:144)
+12-31 06:09:47.792  3440  3531 W GoogleApiAvailability: 	at yV0.d(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:81)
+12-31 06:09:47.792  3440  3531 W GoogleApiAvailability: 	at yV0.e(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:51)
+12-31 06:09:47.792  3440  3531 W GoogleApiAvailability: 	at BV0.handleMessage(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:959)
+12-31 06:09:47.792  3440  3531 W GoogleApiAvailability: 	at fv3.dispatchMessage(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:1)
+12-31 06:09:47.792   483  1198 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:47.792   483  1198 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:48.521   483   740 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:48.521   483   740 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:48.525   483   740 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:48.525   483   740 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:49.161   483   513 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-31 06:09:49.161   483   513 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-31 06:09:49.161   483   513 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-31 06:09:49.589   483   513 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-31 06:09:49.589   483   513 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-31 06:09:49.589   483   513 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-31 06:09:50.223  3440  3440 W chromium: [WARNING:controller_impl.cc(1190)] Background download complete, client: 6, completion type: 0, file size:5398
+12-31 06:09:50.252   483   515 I ActivityManager: Start proc 4293:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0ai1 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:1}
+12-31 06:09:50.421   483   513 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-31 06:09:50.421   483   513 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-31 06:09:50.421   483   513 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-31 06:09:50.477  3440  3440 W chromium: [WARNING:controller_impl.cc(1190)] Background download complete, client: 6, completion type: 0, file size:265059
+12-31 06:09:50.501   483   513 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch} won't be persisted.
+12-31 06:09:50.501   483   513 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino} won't be persisted.
+12-31 06:09:50.501   483   513 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider} won't be persisted.
+12-31 06:09:50.603   483   515 I ActivityManager: Start proc 4318:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2/u0ai2 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:2}
+12-31 06:09:50.689  3440  3440 W chromium: [WARNING:controller_impl.cc(1190)] Background download complete, client: 6, completion type: 0, file size:5225
+12-31 06:09:50.694  4293  4293 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1 isIsolated=true
+12-31 06:09:50.822  3440  3440 W chromium: [WARNING:controller_impl.cc(1190)] Background download complete, client: 6, completion type: 0, file size:5112
+12-31 06:09:50.863   483   515 I ActivityManager: Start proc 4326:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3/u0ai3 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:3}
+12-31 06:09:50.939  3440  3440 W chromium: [WARNING:controller_impl.cc(1190)] Background download complete, client: 6, completion type: 0, file size:5154
+12-31 06:09:50.951   483   515 I ActivityManager: Start proc 4332:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4/u0ai4 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:4}
+12-31 06:09:51.145  3440  3440 W chromium: [WARNING:controller_impl.cc(1190)] Background download complete, client: 6, completion type: 0, file size:45147
+12-31 06:09:51.158   483   515 I ActivityManager: Start proc 4368:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5/u0ai5 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:5}
+12-31 06:09:51.187   483  2640 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:51.187   483  2640 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:51.196   483  2613 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:51.196   483  2613 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:51.215  4318  4318 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2 isIsolated=true
+12-31 06:09:51.390   483   515 I ActivityManager: Start proc 4406:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:6/u0ai6 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:6}
+12-31 06:09:51.536   483  2668 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:51.536   483  2668 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:51.583  4368  4368 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5 isIsolated=true
+12-31 06:09:51.595  4326  4326 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3 isIsolated=true
+12-31 06:09:51.621  4318  4385 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-31 06:09:51.652   483  2613 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:51.652   483  2613 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:51.665   483  1551 I ActivityManager: Killing 4318:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2/u0a126i-8998 (adj 0): isolated not needed
+12-31 06:09:51.693  4406  4406 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:6 isIsolated=true
+12-31 06:09:51.726  4293  4340 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-31 06:09:51.793  3440  3440 W chromium: [WARNING:compositor_view.cc(342)] Child process died (type=6) pid=4318)
+12-31 06:09:51.946  3440  3440 W chromium: [WARNING:compositor_view.cc(342)] Child process died (type=6) pid=4293)
+12-31 06:09:52.125  4326  4447 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-31 06:09:52.140   483   740 W ActivityManager: Exception when unbinding service com.android.chrome/org.chromium.content.app.SandboxedProcessService0:1
+12-31 06:09:52.140   126   126 W lowmemorykiller: Failed to open /proc/4293/oom_score_adj; errno=2: process 4293 might have been killed
+12-31 06:09:52.149   483   740 I ActivityManager: Killing 4293:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0a126i-8999 (adj 905): isolated not needed
+12-31 06:09:52.152  3440  3440 W chromium: [WARNING:compositor_view.cc(342)] Child process died (type=6) pid=4326)
+12-31 06:09:52.161   483   513 V PackageManager: [Optimistic Bind] Binding to instant app resolver
+12-31 06:09:52.161   483   513 W PackageManager: [Optimistic Bind] Failed to bind to: Intent { act=android.intent.action.RESOLVE_INSTANT_APP_PACKAGE cmp=com.google.android.gms/.chimera.PersistentBoundBrokerService }
+12-31 06:09:52.167   483   513 E PackageManager: Optimistic bind failed.
+12-31 06:09:52.167   483   513 E PackageManager: com.android.server.pm.InstantAppResolverConnection$ConnectionException
+12-31 06:09:52.167   483   513 E PackageManager: 	at com.android.server.pm.InstantAppResolverConnection.bind(InstantAppResolverConnection.java:231)
+12-31 06:09:52.167   483   513 E PackageManager: 	at com.android.server.pm.InstantAppResolverConnection.lambda$optimisticBind$0(InstantAppResolverConnection.java:255)
+12-31 06:09:52.167   483   513 E PackageManager: 	at com.android.server.pm.InstantAppResolverConnection.$r8$lambda$JBm5_EVTrfafQJpmYxi5cuBdFsA(Unknown Source:0)
+12-31 06:09:52.167   483   513 E PackageManager: 	at com.android.server.pm.InstantAppResolverConnection$$ExternalSyntheticLambda0.run(Unknown Source:2)
+12-31 06:09:52.167   483   513 E PackageManager: 	at android.os.Handler.handleCallback(Handler.java:942)
+12-31 06:09:52.167   483   513 E PackageManager: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-31 06:09:52.167   483   513 E PackageManager: 	at android.os.Looper.loopOnce(Looper.java:201)
+12-31 06:09:52.167   483   513 E PackageManager: 	at android.os.Looper.loop(Looper.java:288)
+12-31 06:09:52.167   483   513 E PackageManager: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-31 06:09:52.171   483  1191 W ActivityManager: Exception when unbinding service com.android.chrome/org.chromium.content.app.SandboxedProcessService0:3
+12-31 06:09:52.171   126   126 W lowmemorykiller: Failed to open /proc/4326/oom_score_adj; errno=2: process 4326 might have been killed
+12-31 06:09:52.181   483  1191 I ActivityManager: Killing 4326:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3/u0a126i-8997 (adj 905): isolated not needed
+12-31 06:09:52.187  4332  4332 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4 isIsolated=true
+12-31 06:09:52.222   483  2613 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:52.222   483  2613 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:52.479  4406  4479 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-31 06:09:52.500   483  2613 I ActivityManager: Killing 4406:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:6/u0a126i-8994 (adj 0): isolated not needed
+12-31 06:09:52.589  3440  3440 W chromium: [WARNING:compositor_view.cc(342)] Child process died (type=6) pid=4406)
+12-31 06:09:52.642  4368  4453 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-31 06:09:52.659  3440  3440 W chromium: [WARNING:compositor_view.cc(342)] Child process died (type=6) pid=4368)
+12-31 06:09:52.661   483  1191 I ActivityManager: Process com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5 (pid 4368) has died: vis BTOP
+12-31 06:09:52.661   483  1191 W ActivityManager: Scheduling restart of crashed service com.android.chrome/org.chromium.content.app.SandboxedProcessService0:5 in 1000ms for connection
+12-31 06:09:52.899  4332  4524 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-31 06:09:52.926   483  2613 E ProcessStats: Executing service ServiceState{f6c1d9b org.chromium.content.app.SandboxedProcessService0 pkg=com.android.chrome proc=a514a3d} without owner
+12-31 06:09:52.933   483  2613 E ProcessStats: Binding service ServiceState{f6c1d9b org.chromium.content.app.SandboxedProcessService0 pkg=com.android.chrome proc=a514a3d} without owner
+12-31 06:09:52.936   483  2613 E ProcessStats: Starting service ServiceState{f6c1d9b org.chromium.content.app.SandboxedProcessService0 pkg=com.android.chrome proc=a514a3d} without owner
+12-31 06:09:52.936   483  2613 E ProcessStats: Binding service ServiceState{f6c1d9b org.chromium.content.app.SandboxedProcessService0 pkg=com.android.chrome proc=a514a3d} without owner
+12-31 06:09:52.937   483  2613 I ActivityManager: Killing 4332:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4/u0a126i-8996 (adj 0): isolated not needed
+12-31 06:09:53.045   483  1191 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:53.045   483  1191 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:53.049   483   537 I ActivityManager: Killing 4545:com.android.nfc/1027 (adj 0): change com.android.nfc
+12-31 06:09:53.133  3440  3440 W chromium: [WARNING:compositor_view.cc(342)] Child process died (type=6) pid=4332)
+12-31 06:09:53.730   483  1736 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:53.730   483  1736 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:53.824   483  2640 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:53.824   483  2640 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:55.136  3068  3176 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 06:09:55.576   483  2613 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:55.576   483  2613 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:55.767   483  2623 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:55.767   483  2623 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:55.769   483  2623 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:55.769   483  2623 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:57.131  3068  3176 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 06:09:57.635  3068  3206 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 06:09:57.882  3633  4698 E cr_MediaCodecUtil: Decoder for type video/av01 is not supported on this device [requireSoftware=false, requireHardware=true].
+12-31 06:09:57.953  3633  3720 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-31 06:09:57.965  3633  3720 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 06:09:57.966  3633  3720 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 06:09:58.042   305   305 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+12-31 06:09:58.093  3633  4702 I MediaCodec: MediaCodec will operate in async mode
+12-31 06:09:58.096  3633  4702 D MediaCodec: flushMediametrics
+12-31 06:09:58.110  3633  4702 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3720193
+12-31 06:09:58.125  3633  3720 D MediaCodec: keep callback message for reclaim
+12-31 06:09:58.318  3068  3177 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-31 06:09:58.895  3633  3720 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-31 06:09:58.896  3633  3720 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 06:09:58.897  3633  3720 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 06:09:59.058  3633  4723 I MediaCodec: MediaCodec will operate in async mode
+12-31 06:09:59.059  3633  4723 D MediaCodec: flushMediametrics
+12-31 06:09:59.060  3633  4723 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3720194
+12-31 06:09:59.068  3633  3720 D MediaCodec: keep callback message for reclaim
+12-31 06:09:59.361   483  1537 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:59.361   483  1537 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:59.413   483  1537 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:59.415   483  1537 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:59.428   483  1537 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:59.428   483  1537 D PackageManager: Clear ephemeral installer activity
+12-31 06:09:59.493   483  1551 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-31 06:09:59.493   483  1551 D PackageManager: Clear ephemeral installer activity
+12-31 06:10:03.086  3633  3720 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-31 06:10:03.086  3633  4702 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3720195
+12-31 06:10:03.185  3633  3720 W cr_MediaCodecBridge: Codec released
+12-31 06:10:03.210  3633  4702 D MediaCodec: flushMediametrics
+12-31 06:10:03.216  3633  4702 D MediaCodec: flushMediametrics
+12-31 06:10:03.254  3633  3720 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-31 06:10:03.254  3633  3720 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 06:10:03.254  3633  3720 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 06:10:03.273  3633  4783 I MediaCodec: MediaCodec will operate in async mode
+12-31 06:10:03.274  3633  4783 D MediaCodec: flushMediametrics
+12-31 06:10:03.274  3633  4783 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3720196
+12-31 06:10:03.275  3633  3720 D MediaCodec: keep callback message for reclaim
+12-31 06:10:04.260  3633  3720 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-31 06:10:04.260  3633  4723 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3720197
+12-31 06:10:04.264  3633  3720 W cr_MediaCodecBridge: Codec released
+12-31 06:10:04.268  3633  4723 D MediaCodec: flushMediametrics
+12-31 06:10:04.269  3633  4723 D MediaCodec: flushMediametrics
+12-31 06:10:05.923  3633  3720 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-31 06:10:05.923  3633  4783 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3720198
+12-31 06:10:05.932  3633  3720 W cr_MediaCodecBridge: Codec released
+12-31 06:10:05.933  3633  3720 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-31 06:10:05.934  3633  3720 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 06:10:05.934  3633  3720 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 06:10:05.934  3633  3720 D MediaCodec: MediaCodec::reclaim(0x7409a5233280) c2.goldfish.h264.decoder
+12-31 06:10:05.946  3633  4783 D MediaCodec: flushMediametrics
+12-31 06:10:05.947  3633  3720 D MediaCodec: MediaCodec looper is gone, skip reclaim
+12-31 06:10:05.947  3633  3720 D MediaCodec: flushMediametrics
+12-31 06:10:05.952   305  4800 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+12-31 06:10:05.963  3633  4798 I MediaCodec: MediaCodec will operate in async mode
+12-31 06:10:05.964  3633  4798 D MediaCodec: flushMediametrics
+12-31 06:10:05.964  3633  4798 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3720199
+12-31 06:10:05.976  3633  3720 D MediaCodec: keep callback message for reclaim
+12-31 06:10:05.984  3633  3720 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-31 06:10:05.984  3633  3720 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 06:10:05.984  3633  3720 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 06:10:06.130  3633  4803 I MediaCodec: MediaCodec will operate in async mode
+12-31 06:10:06.130  3633  4803 D MediaCodec: flushMediametrics
+12-31 06:10:06.131  3633  4803 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3720200
+12-31 06:10:06.134  3633  3720 D MediaCodec: keep callback message for reclaim
+12-31 06:10:06.696  3633  3721 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-31 06:10:06.697  3633  4798 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3720201
+12-31 06:10:06.709  3633  3721 W cr_MediaCodecBridge: Codec released
+12-31 06:10:06.809  3633  4798 D MediaCodec: flushMediametrics
+12-31 06:10:06.810  3633  4798 D MediaCodec: flushMediametrics
+12-31 06:10:09.995  3633  3721 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-31 06:10:09.995  3633  4803 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3720202
+12-31 06:10:10.004  3633  3721 W cr_MediaCodecBridge: Codec released
+12-31 06:10:10.006  3633  3721 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-31 06:10:10.007  3633  4803 D MediaCodec: flushMediametrics
+12-31 06:10:10.008  3633  4803 D MediaCodec: flushMediametrics
+12-31 06:10:10.008  3633  3721 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 06:10:10.008  3633  3721 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 06:10:10.019   305  4795 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+12-31 06:10:10.024  3633  4821 I MediaCodec: MediaCodec will operate in async mode
+12-31 06:10:10.024  3633  4821 D MediaCodec: flushMediametrics
+12-31 06:10:10.025  3633  4821 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3720203
+12-31 06:10:10.028  3633  3721 D MediaCodec: keep callback message for reclaim
+12-31 06:10:11.855  3633  3721 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-31 06:10:11.855  3633  3721 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 06:10:11.856  3633  3721 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 06:10:11.872  3633  4831 I MediaCodec: MediaCodec will operate in async mode
+12-31 06:10:11.873  3633  4831 D MediaCodec: flushMediametrics
+12-31 06:10:11.873  3633  4831 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3720204
+12-31 06:10:11.881  3633  3721 D MediaCodec: keep callback message for reclaim
+12-31 06:10:14.737  3633  3721 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-31 06:10:14.738  3633  4831 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3720205
+12-31 06:10:14.791  3633  3721 W cr_MediaCodecBridge: Codec released
+12-31 06:10:14.794  3633  4831 D MediaCodec: flushMediametrics
+12-31 06:10:14.797  3633  4831 D MediaCodec: flushMediametrics
+12-31 06:10:16.805  3582  3668 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 2116
+12-31 06:10:19.791  3633  3721 W cr_MediaCodecBridge: Releasing: c2.goldfish.h264.decoder
+12-31 06:10:19.791  3633  4821 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3720206
+12-31 06:10:19.802  3633  3721 W cr_MediaCodecBridge: Codec released
+12-31 06:10:19.817  3633  4821 D MediaCodec: flushMediametrics
+12-31 06:10:19.818  3633  4821 D MediaCodec: flushMediametrics
+12-31 06:10:20.324  3440  3531 W GoogleApiAvailability: 	at NU0.l(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:18)
+12-31 06:10:20.324  3440  3531 W GoogleApiAvailability: 	at BV0.g(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:112)
+12-31 06:10:20.324  3440  3531 W GoogleApiAvailability: 	at yV0.m(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:144)
+12-31 06:10:20.324  3440  3531 W GoogleApiAvailability: 	at yV0.d(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:81)
+12-31 06:10:20.324  3440  3531 W GoogleApiAvailability: 	at yV0.e(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:51)
+12-31 06:10:20.324  3440  3531 W GoogleApiAvailability: 	at BV0.handleMessage(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:959)
+12-31 06:10:20.324  3440  3531 W GoogleApiAvailability: 	at fv3.dispatchMessage(chromium-TrichromeChromeGoogle6432.aab-stable-541412337:1)
+12-31 06:10:21.307   430  4880 D MediaCodec: flushMediametrics
+12-31 06:10:21.310   430  4880 I MediaCodec: MediaCodec will operate in async mode
+12-31 06:10:21.310   430  4879 D MediaCodec: keep callback message for reclaim
+12-31 06:10:23.155   430  4879 D MediaCodec: flushMediametrics
+12-31 06:10:23.315  3633  3721 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/avc
+12-31 06:10:23.316  3633  3721 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 06:10:23.316  3633  3721 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 06:10:23.347   305  4795 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_avcdec.so
+12-31 06:10:23.354  3633  4898 I MediaCodec: MediaCodec will operate in async mode
+12-31 06:10:23.355  3633  4898 D MediaCodec: flushMediametrics
+12-31 06:10:23.355  3633  4898 I MediaCodec: [c2.goldfish.h264.decoder] setting surface generation to 3720207
+12-31 06:10:23.362  3633  3721 D MediaCodec: keep callback message for reclaim
