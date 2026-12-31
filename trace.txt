@@ -1,0 +1,15 @@
+17.2 eval 3478 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+20.8 eval 1792 ms slow "(() => { window.epic?.set({ view: 'editor' }); })(...[])"
+24.3 fingers 1772 ms slow [{"pts":[[111.6171875,101]],"wait":50},{}]
+32.4 eval 2376 ms slow "((n) => document.querySelectorAll('.pk-strip button').length >= n && !document.querySelector('.pk-wait'))(...[1])"
+48.7 fingers 4453 ms slow [{"pts":[[138,195]],"wait":50},{}]
+57.3 fingers 3124 ms slow [{"pts":[[54,273]],"wait":50},{}]
+105.3 fingers 2067 ms slow [{"pts":[[306,273]],"wait":50},{}]
+119.0 fingers 1651 ms slow [{"pts":[[306,273]],"wait":50},{}]
+132.1 fingers 2011 ms slow [{"pts":[[306,273]],"wait":50},{}]
+143.0 eval 2512 ms slow "(() => T.flush())(...[])"
+161.8 fingers 1521 ms slow [{"pts":[[306,273]],"wait":50},{}]
+170.6 eval 1593 ms slow "(() => T.flush())(...[])"
+184.4 eval 3119 ms slow "(() => { const s = epic.get(); return { panel: s.panel, sheet: s.sheet, inspect: s.inspect }; })(...[])"
+194.8 eval 1751 ms slow "(() => T.flush())(...[])"
+224.7 eval 3537 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
