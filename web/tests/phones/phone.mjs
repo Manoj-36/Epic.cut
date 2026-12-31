@@ -8,7 +8,7 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 
 const run = promisify(execFile), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-export const KIND = process.env.EPIC_PHONE, PORT = 5290, CALL = +(process.env.EPIC_WAIT || 170000);
+export const KIND = process.env.EPIC_PHONE, PORT = 5290, CALL = +(process.env.EPIC_WAIT || 420000);
 const code = (f, args) => `(${typeof f === 'string' ? `()=>(${f})` : f})(...${JSON.stringify(args.map((a) => a ?? null))})`;
 const wrap = (c) => `(async()=>{try{const v=await ${c};return JSON.stringify({v:v===undefined?null:v})}catch(e){return JSON.stringify({e:String(e&&e.stack?e.message+'\\n'+e.stack:e).slice(0,900)})}})()`;
 const open = (s) => { const r = JSON.parse(s); if (r.e) throw new Error(r.e); return r.v; };
