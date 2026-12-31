@@ -1,29 +1,13 @@
 {
- "round": 37,
+ "round": 38,
  "parts": [
-  {
-   "browser": "chrome",
-   "serve": "dev",
-   "angle": "",
-   "args": "",
-   "name": "chrome-cut",
-   "filter": "^(29-cutout|31-cut-points|32-cutline)/"
-  },
-  {
-   "browser": "edge",
-   "serve": "dev",
-   "angle": "",
-   "args": "",
-   "name": "edge-cut",
-   "filter": "^(29-cutout|31-cut-points|32-cutline)/"
-  },
   {
    "browser": "safari",
    "serve": "built",
    "angle": "",
    "args": "",
-   "name": "safari-cut",
-   "filter": "^(29-cutout|31-cut-points)/",
+   "name": "safari-cut2",
+   "filter": "^29-cutout/(object|picture|alone)",
    "on": "macos-15"
   }
  ]
