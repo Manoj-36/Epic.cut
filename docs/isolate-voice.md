@@ -48,3 +48,7 @@ Passes in Chrome, Edge and Safari, on virtual iPhone SE and 17 and on three virt
 **Long clips** on the same phone: 5 minutes of sound take 2 minutes, 20 minutes take 9. The page holds 430 to 490 MB all the way, no more at the end than at the start. A voice from one microphone is kept once: 29 MB for 5 minutes, 115 MB for 20; a true stereo one takes twice that.
 
 **A reopened project without its video**, twice on that phone, has nothing to do with this feature. Very likely the reason, and shown on a PC with a slowed store: on a slow device a video could be picked before the app had opened its store. It was edited and saved with its project, but the file itself was never kept, so it was missing on the next visit. Now making a project waits for the store, and what came in earlier is kept as well (`tests/e2e/scenarios/05-keep.mjs`, `early`). Also new: a file that is here but cannot be opened is tried four times, and if that fails the app says that it is still here and offers to try again.
+
+## Captions with music under the voice
+
+Tried on 31 December: is a sound easier to write down when the voice is taken out of the music first? No. 14 Kannada sentences with our own songs under them, words wrong as they are and with the voice taken out: 22.3 and 22.8 % (music 5 dB below the voice), 24.2 and 23.3 % (as loud as the voice); without music 19.5 %. English, 5 dB: 11.3 and 19.0 %. So captions listen to the sound as it is, and there is no "Auto lyrics" of its own.

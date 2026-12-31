@@ -19,13 +19,16 @@ export const useAloud = () => useSyncExternalStore((f) => { subs.add(f); return 
 const KEEP = 'epic.say'; export const keptWay = (): { voice: string; speed: number; caps: boolean } => { try { const k = JSON.parse(localStorage.getItem(KEEP) ?? '{}'); return { voice: SPEAKERS.some((s) => s.id === k.voice) ? k.voice : SPEAKERS[0].id, speed: k.speed >= 0.6 && k.speed <= 1.6 ? k.speed : 1, caps: !!k.caps }; } catch { return { voice: SPEAKERS[0].id, speed: 1, caps: false }; } }, keepWay = (v: ReturnType<typeof keptWay>) => { try { localStorage.setItem(KEEP, JSON.stringify(v)); } catch { /* private window */ } };
 
 const close = () => { w?.terminate(); w = null; ready = null; }, send = (m: ToSay) => w!.postMessage(m);
+const wake = () => { if (w) return; const n = (w = new Worker(new URL('../../ai/say/worker.ts', import.meta.url), { type: 'module' })); ready = new Promise<void>((y, bad) => { n.addEventListener('message', (e: MessageEvent<FromSay>) => { if (e.data.type === 'ready') y(); else if (e.data.type === 'failed') bad(new Error(e.data.message)); }); n.addEventListener('error', () => { void askNewer(); bad(new Error('stopped')); }); }); ready.catch(() => { if (w === n) close(); }); send({ type: 'begin', base: appBase() }); };
+/** While somebody types, the voice gets ready, so that Listen answers sooner. */
+export const warmAloud = () => { if (w || player.device?.tier === 'low') return; wake(); clearTimeout(rest); rest = window.setTimeout(close, 60e3); };
 /** Everything after a text was read; the voice itself stays a minute, because the next try mostly follows soon. */
 const read = (text: string, voice: string, speed: number, tell: (part: number) => void): Promise<Said> => {
   const key = JSON.stringify([text, voice, speed]); if (last?.key === key) return Promise.resolve(last); halt?.(new Error('cancelled')); clearTimeout(rest); const id = ++turn;
   return new Promise<Said>((ok, no) => {
     const over = (f: () => void) => { if (halt === stop) halt = null; clearTimeout(rest); rest = window.setTimeout(close, player.device?.tier === 'low' ? 15e3 : 60e3); f(); }, stop = (e: Error) => over(() => { if (e.message === 'cancelled' && turn === id) close(); no(e); }); halt = stop;
-    if (!w) { const n = (w = new Worker(new URL('../../ai/say/worker.ts', import.meta.url), { type: 'module' })); ready = new Promise<void>((y, bad) => { n.addEventListener('message', (e: MessageEvent<FromSay>) => { if (e.data.type === 'ready') y(); else if (e.data.type === 'failed') bad(new Error(e.data.message)); }); n.addEventListener('error', () => { void askNewer(); bad(new Error('stopped')); }); }); ready.catch(() => { if (w === n) close(); }); send({ type: 'begin', base: appBase() }); }
-    const mine = w; mine.onmessage = (e: MessageEvent<FromSay>) => { const m = e.data; if (m.type === 'part' && m.id === id) tell(m.at); else if (m.type === 'failed' && m.id === id) stop(new Error(m.message)); else if (m.type === 'said' && m.id === id) over(() => ok((last = { key, sound: m.sound, rate: m.rate, words: m.words }))); }; mine.onerror = () => stop(new Error('stopped'));
+    wake();
+    const mine = w!; mine.onmessage = (e: MessageEvent<FromSay>) => { const m = e.data; if (m.type === 'part' && m.id === id) tell(m.at); else if (m.type === 'failed' && m.id === id) stop(new Error(m.message)); else if (m.type === 'said' && m.id === id) over(() => ok((last = { key, sound: m.sound, rate: m.rate, words: m.words }))); }; mine.onerror = () => stop(new Error('stopped'));
     ready!.then(() => { if (turn === id && w === mine) send({ type: 'say', id, text, voice, speed }); }, (e) => stop(e as Error));
   });
 };
