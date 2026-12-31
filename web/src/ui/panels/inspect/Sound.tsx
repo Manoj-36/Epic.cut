@@ -10,7 +10,8 @@ import { usePhone } from '../../phone.ts';
 import { act, edit, get, listen, player, settle, toast, useStore, useTime } from '../../store.ts';
 import { soundOf, toggleMarker } from '../../timeline/actions.ts';
 import { WHAT } from './props.ts';
-import { Hint, KeyBar, KeySlider, change, once, secs } from './shared.tsx';
+import { Hint, KeyBar, KeySlider, change, once, openTab, secs } from './shared.tsx';
+import { heardAll, setParts, twoClips } from '../../voice/part.ts';
 import { duck, speech, voices } from '../../../core/duck.ts';
 import { beatsOf, silenceIn } from './timing.ts';
 
@@ -117,12 +118,32 @@ const Treat = ({ c, of }: { c: Clip; of: 'clean' | 'enhance' }) => {
   const [name, start, hint] = of === 'clean' ? ['Reduce noise', 0.8, 'Takes hiss, hum, fans and traffic out from under a voice. Music would lose its quiet parts.'] as const : ['Enhance voice', 0.6, 'Takes rumble out, brings quiet words nearer to loud ones, softens sharp s sounds and makes speech clearer.'] as const, v = c[of] ?? 0;
   return (
     <>
-      <Toggle label={name} hint={v ? undefined : hint} value={v > 0} onChange={(on) => { once((q) => { if (on) q[of] = start; else delete q[of]; }, loud); evened(c); hearClip(c.id); }} />
+      <Toggle label={name} hint={v ? undefined : hint} value={v > 0} onChange={(on) => { once((q) => { if (on) q[of] = start; else delete q[of]; if (on && of === 'clean') delete q.parts; /* one of the two takes the noise out */ }, loud); evened(c); hearClip(c.id); }} />
       {v > 0 && <Slider label="Strength" value={v} min={0.05} max={1} reset={start} onChange={(x) => change((q) => { q[of] = x; }, of, loud)} />}
     </>
   );
 };
-export const CleanTab = ({ c }: { c: Clip }) => <>{mute(c)}<Treat c={c} of="clean" /></>;
+export const CleanTab = ({ c }: { c: Clip }) => <>{mute(c)}<Treat c={c} of="clean" />{!!c.clean && <><Hint>Still noisy? Isolate voice takes out far more, such as a busy street.</Hint><div className="px-stack"><Btn icon="isolate" onClick={() => openTab('isolate')}>Isolate voice</Btn></div></>}</>;
+
+const APART = [{ id: 'all', name: 'Original', icon: 'ban' }, { id: 'voice', name: 'Voice only', icon: 'voice' }, { id: 'back', name: 'Background only', icon: 'crowd' }] as const;
+/** Voice and background apart: only one of them, or both as loud as wanted, or each in a clip of its own. */
+const Isolate = ({ c }: { c: Clip }) => {
+  const p = c.parts, all = useStore((s) => { const k = c.parts?.id; return !k || (s.project.files.some((x) => x.id === k) && heardAll(c)); });
+  const now = !p ? 'all' : !p.back && p.voice ? 'voice' : !p.voice && p.back ? 'back' : '';
+  const put = async (id: string) => { if (!(await setParts([...get().sel], id === 'all' ? null : id === 'voice' ? { voice: 1, back: 0 } : { voice: 0, back: 1 }))) return; const d = findClip(get().project, c.id)?.clip; if (d) { evened(d); hearClip(d.id); } };
+  const slide = (label: string, key: 'voice' | 'back') => <Slider label={label} value={p![key]} min={0} max={2} step={0.01} reset={1} fmt={(v) => `${Math.round(v * 100)}%`} parse={(s) => parseFloat(s) / 100} onChange={(v) => void setParts([...get().sel], { [key]: v }, `parts-${key}`)} />;
+  return (
+    <>
+      <div className="px-levels" role="radiogroup" aria-label="Isolate voice">{APART.map((l) => <button type="button" key={l.id} role="radio" aria-checked={now === l.id} className={now === l.id ? 'on' : ''} onClick={() => void put(l.id)}><Icon n={l.icon} s={22} /><span>{l.name}</span></button>)}</div>
+      {!p ? <Hint>Sets a voice apart from traffic, wind, crowds and other noise. You can then turn the background down or take it out.</Hint> : <>
+        {!all && <><Hint>The clip is longer now than what was separated.</Hint><div className="px-stack"><Btn icon="voice" onClick={() => void setParts([c.id], {})}>Separate the rest too</Btn></div></>}
+        {slide('Voice', 'voice')}{slide('Background', 'back')}
+        <div className="px-stack"><Btn icon="detach" onClick={() => void twoClips(c.id)}>Background as its own clip</Btn></div>
+      </>}
+    </>
+  );
+};
+export const IsolateTab = ({ c }: { c: Clip }) => <>{mute(c)}<Isolate c={c} />{!!c.parts && <Treat c={c} of="enhance" />}</>;
 export const EnhanceTab = ({ c }: { c: Clip }) => <>{mute(c)}<Treat c={c} of="enhance" /></>;
 
 const LEVELS = [{ id: '-23', name: 'Quiet' }, { id: '-16', name: 'Medium' }, { id: '-14', name: 'Loud' }];
@@ -179,6 +200,7 @@ export const Sound = ({ c }: { c: Clip }) => {
       <FadeTab c={c} />
       <Toggle label="Mute" value={c.muted} onChange={(v) => once((q) => { q.muted = v; }, loud)} />
       <Treat c={c} of="enhance" /><Treat c={c} of="clean" /><Level c={c} />
+      {!phone && <Section title="Isolate voice"><Isolate c={c} /></Section>}
       {!phone && <Section title="Audio effects"><VoiceTab c={c} /></Section>}
       <Section title="Tools">
         <div className="px-stack">

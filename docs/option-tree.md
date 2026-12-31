@@ -242,7 +242,7 @@ Have 36, badly placed 15, missing 33.
 | Bar > Stabilize | 22 As above |  | have (30 Dec) | Build |
 | Bar > Camera tracking | 23 Ring on the subject, Zoom 100 to 200 % (130), Track | Picture moves to hold the subject | have (30 Dec) | Camera tracking has its own button: point at something, and it stays in the middle; Closer and Calm after that |
 | Bar | 24 Extract audio, then Recover audio | Sound on its own track, and back | have (30 Dec) | Detach audio is there; build Recover (Undo is the only way back) |
-| Bar > Isolate voice | 25 Switch (off) | Music and noise behind a voice removed by a model | missing | Later; needs a model |
+| Bar > Isolate voice | 25 Switch (off) | Music and noise behind a voice removed by a model | have (31 Dec) | Isolate voice: Original, Voice only, Background only; a slider for each of the two; the background as a clip of its own |
 | Bar | 26 Reduce noise | On or off | have | Reduce noise, with a strength |
 | Bar > Audio effects | 27 Tabs Voice filters, Voice characters; search; Original first; 46 sounds | One a clip | have | Audio effects: 49 sounds in five kinds, search, None first |
 | Bar | 28 Enhance voice | On or off | have | Enhance voice, with a strength |
