@@ -1,0 +1,8 @@
+// Puts the reading voice (Mithi Tiny by Oomni, Apache 2.0) into one file: node tools/say/pack.mjs FOLDER_WITH_ITS_ONNX_FILES WORDS OUT (WORDS from words.mjs)
+// SAY1, length of the list, the list (what is where), then the parts one after the other. All of it zipped.
+import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib';
+const [dir, words, out] = process.argv.slice(2), raw = (n) => { const f = path.join(dir, `${n}.gz`); return zlib.gunzipSync(fs.readFileSync(f)); }, json = (n) => JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8'));
+const m = json('mithi.json'), nets = { words: 'word_encoder.onnx', reader: 'reader.onnx', memory: 'writer_mem.onnx', writer: 'writer_kv.onnx', sound: 'decoder.onnx', heads: 'depth.bin' }, parts = Object.entries(nets).map(([k, f]) => [k, raw(f)]); parts.push(['english', fs.readFileSync(words)]);
+let at = 0; const list = { v: 1, langs: m.writer_langs, voices: Object.fromEntries(Object.entries(json('voices.json')).map(([k, v]) => [k, v.slice(0, 128)])), order: m.voices, chars: m.word_encoder.chars.join(''), heads: json('depth.json').tensors.map((t) => [t.name, t.part, t.shape, t.offset]), parts: Object.fromEntries(parts.map(([k, b]) => { const r = [at, b.length]; at += Math.ceil(b.length / 8) * 8; return [k, r]; })) };
+const head = Buffer.from(JSON.stringify(list)), pad = Buffer.alloc((8 - ((8 + head.length) % 8)) % 8, 32), n = Buffer.alloc(4); n.writeUInt32LE(head.length + pad.length);
+const all = Buffer.concat([Buffer.from('SAY1'), n, head, pad, ...parts.flatMap(([, b]) => [b, Buffer.alloc((8 - (b.length % 8)) % 8)])]), z = zlib.gzipSync(all, { level: 9 }); fs.writeFileSync(out, z); console.log(`${(z.length / 1e6).toFixed(1)} MB, unpacked ${(all.length / 1e6).toFixed(1)}`);
