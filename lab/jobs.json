@@ -1,1 +1,1 @@
-[{"name":"sheet","run":"node tests/e2e/picked.mjs --figure --ids=motiontail,bodybox --url=$U --out=$EPIC_OUT/picked.png"}]
+[{"name":"sheet","run":"node tests/e2e/picked.mjs --ids=motiontail --url=$U --out=$EPIC_OUT/picked.png"},{"name":"high1","run":"node tests/e2e/run.mjs '^43-picked/(picked.$|pickedTrail)' --url=$U"}]
