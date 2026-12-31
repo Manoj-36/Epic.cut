@@ -22,7 +22,7 @@ const fromHome = async (t) => {
   const before = await settled(t); await shot(t, '1-home');
   await t.ui.press(/^Templates/); await sleep(400);
   await choose(t, () => t.ui.press(/^Choose a video/), 'reel.mp4');
-  await until(t, () => document.querySelector('.fx-found, .fx-stopped')); await sleep(600);
+  await until(t, () => !!document.querySelector('.fx-found, .fx-stopped')); await sleep(600);
   const said = await t.ev(() => document.querySelector('.fx-found, .fx-stopped').innerText); t.measure('found', said.split('\n').filter(Boolean).slice(0, 12)); await shot(t, '2-found');
   t.check('says what was found', /4 shots|3 shots/.test(said) && /2 panels/.test(said) && /1 picture on top/.test(said), said);
   t.check('nothing of the video is stored after the study', JSON.stringify(await settled(t)) === JSON.stringify(before), { before, now: await stored(t) });
@@ -61,13 +61,13 @@ export default {
   },
   async stopAndErrors(t) {
     await t.ev(() => epic.set({ view: 'editor', panel: 'templates', sheet: 'templates' })); await sleep(500); const before = await settled(t);
-    await choose(t, () => t.ui.press(/^Choose a video/), 'long.mp4'); await until(t, () => document.querySelector('.fx-work')); await sleep(700); await t.ui.press(/^Stop$/); await sleep(1500);
+    await choose(t, () => t.ui.press(/^Choose a video/), 'long.mp4'); await until(t, () => !!document.querySelector('.fx-work')); await sleep(700); await t.ui.press(/^Stop$/); await sleep(1500);
     t.check('stops', !(await t.ev(() => !!document.querySelector('.fx-work')))); t.check('nothing left after stopping', JSON.stringify(await settled(t)) === JSON.stringify(before));
-    await choose(t, () => t.ui.press(/^Choose a video/), 'noise.mp4'); await until(t, () => document.querySelector('.fx-stopped')); t.measure('broken file', await t.ev(() => document.querySelector('.fx-stopped').innerText)); t.check('nothing left after an error', JSON.stringify(await settled(t)) === JSON.stringify(before));
+    await choose(t, () => t.ui.press(/^Choose a video/), 'noise.mp4'); await until(t, () => !!document.querySelector('.fx-stopped')); t.measure('broken file', await t.ev(() => document.querySelector('.fx-stopped').innerText)); t.check('nothing left after an error', JSON.stringify(await settled(t)) === JSON.stringify(before));
   },
   async ownVideoStays(t) {
     const [a] = await imp(t, 'reel.mp4'); await t.ev(() => epic.set({ view: 'editor', panel: 'templates', sheet: 'templates' })); await sleep(2500); const before = await settled(t);
-    await t.ui.press(/^Study reel/); await until(t, () => document.querySelector('.fx-found')); await t.ui.press(/^Discard/); const now = await settled(t); for (const x of [before, now]) x.caches = x.caches.filter((c) => !/^epic-speech/.test(c)) /* a tool that was fetched, not a clip */;
+    await t.ui.press(/^Study reel/); await until(t, () => !!document.querySelector('.fx-found')); await t.ui.press(/^Discard/); const now = await settled(t); for (const x of [before, now]) x.caches = x.caches.filter((c) => !/^epic-speech/.test(c)) /* a tool that was fetched, not a clip */;
     t.check('the person\'s own copy is untouched', JSON.stringify(now) === JSON.stringify(before) && (await t.ev((id) => epic.get().project.assets.some((x) => x.id === id), a.id)), { before, now });
   },
   async links(t) {
@@ -75,18 +75,18 @@ export default {
     await t.ev(() => epic.set({ view: 'editor', panel: 'templates', sheet: 'templates' })); await sleep(400);
     const paste = async (u) => { await t.ev((v) => { const i = document.querySelector('.fx-link input'), set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, v); i.dispatchEvent(new Event('input', { bubbles: true })); }, u); await sleep(150); await t.ui.press(/^Read it/); };
     const n = t.outside.length, seen = t.front.log.length;
-    await paste('https://www.instagram.com/reels/abc123/?igsh=who_shared_it'); await until(t, () => document.querySelector('.fx-away')); const ig = await t.ev(() => ({ text: document.querySelector('.fx-away').innerText, href: document.querySelector('.fx-away a').href, rel: document.querySelector('.fx-away a').rel, tall: [...document.querySelectorAll('.fx-away .btn')].map((x) => x.offsetHeight) })); if (process.env.SHOTS) await t.page.screenshot({ path: `${process.env.SHOTS}-${t.env.device}-reel.png` });
+    await paste('https://www.instagram.com/reels/abc123/?igsh=who_shared_it'); await until(t, () => !!document.querySelector('.fx-away')); const ig = await t.ev(() => ({ text: document.querySelector('.fx-away').innerText, href: document.querySelector('.fx-away a').href, rel: document.querySelector('.fx-away a').rel, tall: [...document.querySelectorAll('.fx-away .btn')].map((x) => x.offsetHeight) })); if (process.env.SHOTS) await t.page.screenshot({ path: `${process.env.SHOTS}-${t.env.device}-reel.png` });
     t.check('opens the reel in its own app, without who shared it', ig.href === 'https://www.instagram.com/reel/abc123/' && /noreferrer/.test(ig.rel) && /Share, then Download/.test(ig.text) && ig.tall.every((h) => h >= 44), ig); t.check('asks the network for nothing', t.outside.length === n && !t.front.log.slice(seen).some((x) => /link\.html/.test(x)));
     await t.ui.press(/^Back$/); await sleep(200);
-    await paste('https://youtu.be/abc12345'); await until(t, () => document.querySelector('.fx-stopped')); t.check('other sites say to save it first', (t.d.touch ? /Save the video to your phone first/ : /Save the video to your computer first/).test(await t.ev(() => document.querySelector('.fx-stopped').innerText)));
+    await paste('https://youtu.be/abc12345'); await until(t, () => !!document.querySelector('.fx-stopped')); t.check('other sites say to save it first', (t.d.touch ? /Save the video to your phone first/ : /Save the video to your computer first/).test(await t.ev(() => document.querySelector('.fx-stopped').innerText)));
     await paste(`${t.front.url}__media/reel.mp4`); await until(t, () => document.querySelector('.fx-found, .fx-stopped') && !document.querySelector('.fx-work')); t.check('a link to a video file is read and studied', await t.ev(() => !!document.querySelector('.fx-found')), await t.ev(() => document.querySelector('.fx-stopped')?.innerText)); await t.ui.press(/^Discard/);
-    await paste(`${t.front.url}index.html`); await until(t, () => document.querySelector('.fx-stopped')); t.measure('page link', await t.ev(() => document.querySelector('.fx-stopped').innerText));
+    await paste(`${t.front.url}index.html`); await until(t, () => !!document.querySelector('.fx-stopped')); t.measure('page link', await t.ev(() => document.querySelector('.fx-stopped').innerText));
     t.check('the frame is gone', !(await t.ev(() => !!document.querySelector('iframe'))));
   },
   async reloadWhileAway(t) { // phones may drop the page while the person is in the other app
     await t.ev(() => epic.set({ view: 'editor', panel: 'templates', sheet: 'templates' })); await sleep(400);
-    await t.ev(() => { const i = document.querySelector('.fx-link input'), set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, 'https://www.instagram.com/reel/abc123/'); i.dispatchEvent(new Event('input', { bubbles: true })); }); await sleep(150); await t.ui.press(/^Read it/); await until(t, () => document.querySelector('.fx-away'));
-    await t.ev(() => { const a = document.querySelector('.fx-away a'); a.addEventListener('click', (e) => e.preventDefault()); a.click(); }); await t.page.reload({ waitUntil: 'load' }); await until(t, () => document.querySelector('.fx-over .fx-away')); await sleep(500);
+    await t.ev(() => { const i = document.querySelector('.fx-link input'), set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, 'https://www.instagram.com/reel/abc123/'); i.dispatchEvent(new Event('input', { bubbles: true })); }); await sleep(150); await t.ui.press(/^Read it/); await until(t, () => !!document.querySelector('.fx-away'));
+    await t.ev(() => { const a = document.querySelector('.fx-away a'); a.addEventListener('click', (e) => e.preventDefault()); a.click(); }); await t.page.reload({ waitUntil: 'load' }); await until(t, () => !!document.querySelector('.fx-over .fx-away')); await sleep(500);
     if (process.env.SHOTS) await t.page.screenshot({ path: `${process.env.SHOTS}-${t.env.device}-back.png` });
     t.check('the same screen is back, one tap from choosing', await t.ev(() => /^Saved it/.test(document.querySelector('.fx-away h3').innerText) && document.querySelector('.fx-away .btn.primary').innerText.trim() === 'Choose the saved video'));
     await t.ev(() => document.querySelector('.fx-away .btn.ghost').click()); await sleep(200); await t.page.reload({ waitUntil: 'load' }); await sleep(1200); t.check('and it does not come back again', !(await t.ev(() => !!document.querySelector('.fx-away'))));
@@ -95,8 +95,8 @@ export default {
     // The service worker only runs in the built app, so what it leaves is put there by hand (tests/browser/offline.mjs covers the worker).
     const before = await settled(t);
     await t.ev(async () => { const b = await (await fetch('/__media/reel.mp4')).blob(), c = await caches.open('epic-share'); await c.put(new URL('shared-video', document.baseURI).href, new Response(b, { headers: { 'content-type': 'video/mp4', 'x-name': 'my%20reel.mp4', 'x-text': '' } })); });
-    await t.page.goto(`${t.front.url}?shared`, { waitUntil: 'load' }); await until(t, () => document.querySelector('.fx-work, .fx-found')); t.check('the shared copy is gone as soon as the study starts', !(await t.ev(() => caches.has('epic-share'))));
-    await until(t, () => document.querySelector('.fx-found')); await t.page.keyboard.press('Escape'); t.check('nothing left', JSON.stringify(await settled(t)) === JSON.stringify(before), await stored(t));
+    await t.page.goto(`${t.front.url}?shared`, { waitUntil: 'load' }); await until(t, () => !!document.querySelector('.fx-work, .fx-found')); t.check('the shared copy is gone as soon as the study starts', !(await t.ev(() => caches.has('epic-share'))));
+    await until(t, () => !!document.querySelector('.fx-found')); await t.page.keyboard.press('Escape'); t.check('nothing left', JSON.stringify(await settled(t)) === JSON.stringify(before), await stored(t));
     // A page closed in between leaves the copy behind; the next start clears it.
     await t.ev(async () => { const c = await caches.open('epic-share'); await c.put(new URL('shared-video', document.baseURI).href, new Response('x')); }); await t.page.goto(t.front.url, { waitUntil: 'load' }); await sleep(1500); t.check('the next start clears a left copy', !(await t.ev(() => caches.has('epic-share'))));
   }, { open: { editor: false } }),
