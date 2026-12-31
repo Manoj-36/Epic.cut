@@ -99,6 +99,20 @@ Where there are three cores or more, a second worker (`net/half.worker.ts`) take
 
 **Sixty pictures a second.** Only every second picture had an outline of its own, and the mean of two neighbours is wrong in a jump or when the camera shakes. Now the others get one too, from their two neighbours, where these are less than 90% alike; elsewhere they are left out of the file (`Cutter.left`), and after a calm look they are not even kept.
 
+**Only where the person can be (Dec 31).** The shape of a person is known before the look at a picture begins, so most of the background is left out:
+
+- **The look** (`Part` in `net.ts`, `part` in `cut.ts`) goes only through the part of the picture around the person, in steps of 32 pixels; the maps around it are those of plain grey. On the 10 second clip that part is about half. Where the outline reaches the rim of the part the whole picture is looked at once more (`cutOff`).
+- **Remembering and learning** (`net/few.ts`) work out every place within two cells of the shape, and one in nine of the others; the eight around it change as that one did, and in what others take from it, it counts for all nine. What an earlier picture says about windows where the person was not is left out of memory. An outline found outside of there is worked out once more in full (`astray`).
+- **Learning** is done by the second worker while the first goes on. In a calm stretch the next look does not wait for it.
+- The first five looks always come close together, so that the speed of the moment does not change which pictures are looked at.
+
+| 10 s clip, 31 checked moments, build computer, processor only, iPhone profile | Seconds | Score |
+|---|---|---|
+| Before | 63.6, 63.8 | 93.6, 94.6 |
+| Now | 50.3, 54.0, 55.1 | 93.8, 94.2, 94.5 |
+
+With the same looks and one worker (no luck in it) the score went from 92.7 to 93.0.
+
 How often it looks: about 4 times a second at a person who moves calmly, up to 12 times a second where two looks differ a lot (`torn`).
 
 | Build computer, processor only, iPhone profile | On the page before | Now |

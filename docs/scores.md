@@ -23,7 +23,7 @@ The rule for every feature: tested on one of the owner's own videos, **90% is th
 | Template from a video, reel 1: look of the text 80, timing 83, place 87, picture by picture 89 | **80 to 89** | reel 1 | The fastest cuts lose their blur; one cut at 4.0 s is missing |
 
 | 3D text on a surface from marked points, a long clip | **91** within 6 of 720 points, twelve loops (87 until 31 December, 73 from the scan alone). For a title of up to 3 seconds to each side **97**, up to 5 seconds **95**. By a single tap: **93**. Weakest: a far hill 72, a field that is not one flat surface 76 | his 32.5 s clip, followed up to 30 s to each side ([how](3d-space.md)) | Loop a piece of the path, put a title on it, walk on |
-| Cut out, his 10 s clip, at its weakest moment | **83 to 88** from run to run, once 90: a raised foot, a hand in a jump. All 31 checked moments together: **93.6** | his 10 s clip, overlap with outlines checked by hand, in the app | Look at the shoes while he jumps |
+| Cut out, his 10 s clip, at its weakest moment | **83 to 88** from run to run, once 90: a raised foot, a hand in a jump. All 31 checked moments together: **94.2** (three runs, 93.8 to 94.5), in 53 s instead of 64 | his 10 s clip, overlap with outlines checked by hand, in the app | Look at the shoes while he jumps |
 | Podcast folder edit: where talk starts and ends | **87 to 100** | the same | Look for a cut-off first word |
 
 ## 90 and above

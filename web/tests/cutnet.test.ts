@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { unpack } from '../src/ai/pack.ts';
 import { Desk, eyesOf, keepOf, mindOf, readNet } from '../src/ai/track/net/net.ts';
+import { fewOf } from '../src/ai/track/net/few.ts';
 import { graphOf } from '../src/ai/track/net/graph.ts';
 import { program } from '../src/ai/track/net/program.ts';
 import { numbers } from '../src/ai/track/lib/cutout.js';
@@ -20,6 +21,15 @@ describe('sums of the cut-out', () => {
   });
 });
 
+describe('places far from the thing', () => {
+  it('works out one in nine of them and lets the eight around follow it', () => {
+    const S = 32, near = new Uint8Array(S * S); for (let y = 4; y < 28; y++) near.fill(1, y * S + 12, y * S + 20); const few = fewOf(near)!, x = some(S * S * 256), rows = [...few.rows];
+    expect(rows.length).toBeLessThan(330); for (let i = 0; i < near.length; i++) if (near[i]) expect(rows).toContain(i); expect(few.worth.reduce((a, w) => a + Math.exp(w), 0)).toBeCloseTo(S * S, 2);
+    const got = new Float32Array(rows.length * 256); rows.forEach((k, i) => { for (let c = 0; c < 256; c++) got[i * 256 + c] = x[k * 256 + c] + 2; }); expect(off(few.fill(x, got), x.map((v) => v + 2))).toBeLessThan(1e-5);
+    expect(fewOf(near.map(() => 1))).toBeNull();
+  });
+});
+
 const M = new URL('../public/models/cutout/', import.meta.url).pathname, here = fs.existsSync(`${M}shared/encoder.bin`);
 describe.runIf(here)('networks of the cut-out', () => {
   const size = 512, s = 32, files = new Map<string, Uint8Array>(), read = (n: string) => files.get(n)!, runtime = async () => { const ort = await import('onnxruntime-web/wasm'); ort.env.wasm.numThreads = 1; ort.env.logLevel = 'error'; return ort; }, open = async (n: string, more = {}) => (await runtime()).InferenceSession.create(read(n), { executionProviders: ['wasm'], extra: { session: { disable_quant_qdq: '1' } }, ...more });
@@ -27,6 +37,10 @@ describe.runIf(here)('networks of the cut-out', () => {
   it('see the same in a picture', async () => {
     const ort = await runtime(), px = new Uint8ClampedArray(size * size * 4).map((_, i) => 127 + 90 * Math.sin(i / 71) * Math.cos(i / 9001)), r = await (await open('shared/encoder.bin', { freeDimensionOverrides: { size } })).run({ pixels: new ort.Tensor('float32', numbers(px, size), [1, 3, size, size]) }), o = eyesOf(await Desk.open(program() as BufferSource), readNet(read('shared/encoder.bin')), size)(px);
     for (const k of ['feats0', 'feats1', 'feats2']) { expect(o[k].dims).toEqual([...r[k].dims]); expect(off(o[k].data, r[k].data as Float32Array)).toBeLessThan(1e-3); }
+  }, 60000);
+  it('see the same in a part of a picture whose rest is plain grey', async () => {
+    const px = new Uint8ClampedArray(size * size * 4).map((_, i) => { const x = (i >> 2) % size, y = (i >> 2) / size | 0; return x >= 160 && x < 352 && y >= 32 && y < 480 ? 127 + 90 * Math.sin(i / 71) * Math.cos(i / 9001) : [124, 116, 104, 255][i & 3]; }), see = eyesOf(await Desk.open(program() as BufferSource), readNet(read('shared/encoder.bin')), size), a = see(px).feats2.data.slice(), b = see(px, [128, 0, 384, 512]).feats2.data;
+    let top = 0, far = 0; for (let c = 0; c < 256; c++) for (let y = 4; y < 28; y++) for (let x = 12; x < 20; x++) { const i = (c * s + y) * s + x; far += (a[i] - b[i]) ** 2; top += a[i] ** 2; } expect(Math.sqrt(far / top)).toBeLessThan(0.35); expect(b.length).toBe(a.length);
   }, 60000);
   it('remember the same, and in two halves as in one', async () => {
     const ort = await runtime(), g = 128, f = some(256 * s * s), mask = Float32Array.from({ length: g * g }, (_, i) => 8 * Math.sin((i % g) / 9) * Math.cos(Math.floor(i / g) / 11)), keep = keepOf(await Desk.open(program() as BufferSource), readNet(read('512/memory-encoder.bin')), s), S = await open('512/memory-encoder.bin'), T = (d: Float32Array, dims: number[]) => new ort.Tensor('float32', d, dims);
