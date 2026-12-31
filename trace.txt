@@ -1,0 +1,27 @@
+17.9 go 4709 ms slow "http://127.0.0.1:5290/__blank"
+23.2 eval 1558 ms slow "({r:document.readyState,u:location.href})"
+24.9 go 3169 ms slow "http://127.0.0.1:5290/"
+31.4 eval 6905 ms slow "((x) => T.imp(...x))(...[[\"b_moto.mp4\",\"b_cat.mp4\"]])"
+55.9 fingers 1695 ms slow [{"pts":[[231.125,589]],"wait":50},{}]
+69.8 eval 1582 ms slow "(() => T.flush())(...[])"
+72.7 eval 2318 ms slow "(async (time, W, H) => { await T.flush(); return Array.from(await T.pixels(time, W, H)); })(...[1,180,320])"
+81.5 fingers 1939 ms slow [{"pts":[[257.6953125,523.1015625]],"wait":50},{}]
+100.7 go 2451 ms slow "http://127.0.0.1:5290/__blank"
+126.6 eval 23727 ms slow "(async (from, n) => {\n  await T.flush(); const W = 180, H = 320, out = []; let was = null;\n  for (let i = 0; i < n; i++) {\n    const d = await T.p
+157.4 eval 26054 ms slow "(async (from, n) => {\n  await T.flush(); const W = 180, H = 320, out = []; let was = null;\n  for (let i = 0; i < n; i++) {\n    const d = await T.p
+184.5 eval 25931 ms slow "(async (from, n) => {\n  await T.flush(); const W = 180, H = 320, out = []; let was = null;\n  for (let i = 0; i < n; i++) {\n    const d = await T.p
+211.6 eval 22692 ms slow "(async (from, n) => {\n  await T.flush(); const W = 180, H = 320, out = []; let was = null;\n  for (let i = 0; i < n; i++) {\n    const d = await T.p
+234.4 go 1643 ms slow "http://127.0.0.1:5290/__blank"
+240.7 eval 16782 ms slow "(async (from, n) => {\n  await T.flush(); const W = 180, H = 320, out = []; let was = null;\n  for (let i = 0; i < n; i++) {\n    const d = await T.p
+263.3 eval 16698 ms slow "(async (from, n) => {\n  await T.flush(); const W = 180, H = 320, out = []; let was = null;\n  for (let i = 0; i < n; i++) {\n    const d = await T.p
+283.4 eval 1791 ms slow "(async () => { await T.flush(); return Array.from(await T.pixels(0.5, 720, 1280)); })(...[])"
+286.3 eval 2441 ms slow "(async () => { await T.flush(); return Array.from(await T.pixels(0.5, 720, 1280)); })(...[])"
+290.1 eval 2534 ms slow "(async () => { await T.flush(); return Array.from(await T.pixels(0.5, 720, 1280)); })(...[])"
+293.8 eval 2282 ms slow "(async () => { await T.flush(); return Array.from(await T.pixels(0.5, 720, 1280)); })(...[])"
+297.5 eval 2807 ms slow "(async () => { await T.flush(); return Array.from(await T.pixels(0.5, 720, 1280)); })(...[])"
+301.7 eval 1633 ms slow "(async () => { await T.flush(); return Array.from(await T.pixels(0.5, 720, 1280)); })(...[])"
+337.0 go 1534 ms slow "http://127.0.0.1:5290/__blank"
+393.7 eval 3229 ms slow "(async () => { for (const b of document.querySelectorAll('.px-stk.labels button')) { b.scrollIntoView({ block: 'center' }); await new Promise((r) => 
+411.8 fingers 2346 ms slow [{"pts":[[100.7421875,511.6015625]],"wait":750},{"pts":[[100.7421875,512.6015625]],"wait":8},{}]
+420.6 fingers 2651 ms slow [{"pts":[[223.5,456.9609375]],"wait":700},{"pts":[[223.5,453.7809375]],"wait":8},{"pts":[[223.5,450.6009375]],"wait":8},{"pts":[[223.5,447.4209375]],"
+424.2 fingers 2535 ms slow [{"pts":[[223.5,414.9609375]],"wait":700},{"pts":[[223.5,417.6369375]],"wait":8},{"pts":[[223.5,420.3129375]],"wait":8},{"pts":[[223.5,422.9889375]],"
