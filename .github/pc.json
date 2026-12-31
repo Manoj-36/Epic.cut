@@ -1,19 +1,11 @@
 {
- "round": 6,
+ "round": 7,
  "parts": [
   {
-   "name": "voice14-chrome",
-   "browser": "chrome",
-   "serve": "built",
-   "filter": "^05-keep|^06|^62-isolate",
-   "angle": "",
-   "args": ""
-  },
-  {
-   "name": "voice14-safari",
+   "name": "voice16-safari",
    "browser": "safari",
    "serve": "built",
-   "filter": "^05-keep|^06|^62-isolate",
+   "filter": "^05-keep/(early|reload|chooseAgain|oneOfTwo|secondCopy|listsComeBack|nothingIsSwept)",
    "angle": "",
    "args": "",
    "on": "macos-15"
