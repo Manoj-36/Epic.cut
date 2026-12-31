@@ -76,8 +76,11 @@ globalThis.__sound=[];globalThis.__long=[];globalThis.__count={};setInterval(()=
 const TYPES = { mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', mkv: 'video/x-matroska', wav: 'audio/wav', mp3: 'audio/mpeg', m4a: 'audio/mp4', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif' };
 let the;
 const TRACE = process.env.EPIC_OUT && KIND ? path.join(process.env.EPIC_OUT, 'trace.txt') : null, T0 = Date.now();
+/** What Safari is doing when it does not answer: where its programs stand, three seconds long. */
+let taken = 0;
+const samples = (t) => { if (taken++ > 1) return; execFile('sh', ['-c', `ps -axo pid,pcpu,rss,comm | grep -iE 'WebContent|WebKit.GPU|MobileSafari|safaridriver' | grep -v grep; for p in $(pgrep -f 'WebKit.WebContent|WebKit.GPU' | head -6); do echo "== $p"; sample $p 3 -mayDie 2>/dev/null | head -160 | cut -c1-200; done`], { timeout: 60000, maxBuffer: 2e7 }, (_, o) => fs.writeFileSync(path.join(process.env.EPIC_OUT, `stuck-${((t - T0) / 1000).toFixed(0)}.txt`), String(o))); };
 /** Writes down what was asked of the phone and how long it took. */
-const traced = (p) => { if (!TRACE) return p; for (const k of ['eval', 'go', 'reload', 'fingers', 'type', 'key', 'again', 'picture']) { const f = p[k].bind(p); p[k] = async (...a) => { const t = Date.now(), note = (s) => fs.appendFileSync(TRACE, `${((t - T0) / 1000).toFixed(1)} ${k} ${Date.now() - t} ms ${s} ${JSON.stringify(a[0] ?? '').slice(0, 150)}\n`); try { const r = await f(...a); if (Date.now() - t > 1500) note('slow'); return r; } catch (e) { note(`FAILED ${e.message.slice(0, 200)}`); throw e; } }; } return p; };
+const traced = (p) => { if (!TRACE) return p; for (const k of ['eval', 'go', 'reload', 'fingers', 'type', 'key', 'again', 'picture']) { const f = p[k].bind(p); p[k] = async (...a) => { const t = Date.now(), note = (s) => fs.appendFileSync(TRACE, `${((t - T0) / 1000).toFixed(1)} ${k} ${Date.now() - t} ms ${s} ${JSON.stringify(a[0] ?? '').slice(0, 150)}\n`); const stuck = process.platform === 'darwin' && k !== 'picture' ? setTimeout(() => samples(t), 50000) : 0; try { const r = await f(...a); if (Date.now() - t > 1500) note('slow'); return r; } catch (e) { note(`FAILED ${e.message.slice(0, 200)}`); throw e; } finally { clearTimeout(stuck); } }; } return p; };
 /** The phone, started once. */
 export const phone = async () => (the ??= traced(await (KIND === 'android' ? android() : ios())));
 /** A page that looks to the tests like the one they know from the computer. */
