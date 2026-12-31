@@ -24,7 +24,7 @@ export interface StudyShot {
 export interface StudyLayer extends StudyShot { start: number; box: Box; round: number; keys?: { t: number; box: Box }[] }
 export interface Study {
   duration: number; full?: number; width: number; height: number; shots: StudyShot[]; bpm: number; beats: number[];
-  bars?: { kind: 'none' | 'color' | 'blur'; top: number; left: number };
+  bars?: { kind: 'none' | 'color' | 'blur'; top: number; left: number; box?: { x0: number; y0: number; x1: number; y1: number }; color?: string };
   words?: { start: number; end: number; x: number; y: number; w: number; h: number }[];
   texts?: FoundText[]; // read words; they take the place of `words`
   learned?: string[]; // which of the person's own corrections were used (core/learned.ts)
@@ -49,11 +49,14 @@ export interface LayerSlot extends Slot { start: number; box: Box; layer?: numbe
 export interface TextSlot { start: number; end: number; x: number; y: number; text: string; rot?: number; style?: Partial<TextStyle>; animIn?: string; animInDur?: number; animOut?: string; animOutDur?: number; animLoop?: string; kf?: Clip['kf']; read?: FoundText['read']; more?: More; layer?: number }
 /** keys: strength over time, as shares of `amount`. */
 export interface FxSlot { start: number; dur: number; effect: string; amount: number; keys?: { t: number; v: number }[]; tones?: [string, string]; kf?: Clip['kf']; more?: More; layer?: number }
+/** The part of the screen that the main track fills, as a middle and a size, and what is round it. */
+export interface Frame { box: Box; color?: string } // color: missing when the surroundings are the picture itself, blurred
 export interface Template {
   v: 1; id: string; name: string; ratio: string; duration: number; bpm: number; filter: string; adjust: typeof ZERO_ADJUST; slots: Slot[]; clipCount: number;
   // Added later; templates saved before simply lack them.
   filterAmount?: number; texts?: TextSlot[]; fx?: FxSlot[]; bg?: Background; fit?: 'cover' | 'contain'; group?: string; about?: string; made?: number;
   from?: string; // the study it was made by, while its author still has it: corrections are told apart by it
+  frame?: Frame; // the main pictures stand in a part of the screen, with a plain colour or their own blurred copy round them
   gaps?: boolean; tables?: Packed[]; levels?: Record<number, number>; // empty stretches allowed; colour tables that travel along; layers moved by hand
   strokes?: StrokeSlot[];
   layers?: LayerSlot[]; beats?: number[]; notes?: string[]; // beats: kept only when the cuts follow them
@@ -147,6 +150,13 @@ export const beatShare = (s: Pick<Study, 'shots' | 'beats'>) => {
   return on / cuts.length;
 };
 
+const frameIn = (s: Study): Frame | null => {
+  const b = s.bars; if (!b || b.kind === 'none') return null;
+  const r = b.box ?? { x0: b.left, y0: b.top, x1: 1 - b.left, y1: 1 - b.top }, black = !b.color || b.color === '#000000', even = Math.abs(r.y0 - (1 - r.y1)) < 0.012 && r.x0 < 0.01 && r.x1 > 0.99;
+  if (b.kind === 'color' && black && even && r.y0 <= 0.17) return null;
+  return { box: { x: (r.x0 + r.x1) / 2, y: (r.y0 + r.y1) / 2, w: r.x1 - r.x0, h: r.y1 - r.y0 }, ...(b.kind === 'color' ? { color: b.color ?? '#000000' } : {}) };
+};
+
 /** Turns what the study saw into something that can be filled with new clips. */
 export const templateFrom = (s: Study, name: string, id: string): Template => {
   const ratio = near(s.width, s.height), fx: FxSlot[] = [], locked = (s.beatLock ?? beatShare(s)) >= 0.6;
@@ -168,8 +178,9 @@ export const templateFrom = (s: Study, name: string, id: string): Template => {
   // The same picture seen twice is one place to fill.
   const list: [StudyShot, Slot][] = [...s.shots.map((q, i): [StudyShot, Slot] => [q, slots[i]]), ...(s.layers ?? []).map((q, i): [StudyShot, Slot] => [q, layers[i]])];
   for (const [q, o] of list) if (q.same !== undefined) { const f = list.find(([p]) => p.id === q.same); if (f && !f[1].solid) { f[1].pic ??= q.same; o.pic = f[1].pic; } }
-  const duration = at, bars = s.bars;
-  if (bars?.kind === 'color' && bars.top > 0.02) fx.push({ start: 0, dur: duration, effect: 'bars', amount: clamp(bars.top / 0.17, 0.05, 1) });
+  const duration = at, bars = s.bars, frame = frameIn(s);
+  // Slim black bars are laid over the footage. Anything wider, brighter or on all sides is a window the footage stands in.
+  if (bars?.kind === 'color' && !frame && bars.top > 0.02) fx.push({ start: 0, dur: duration, effect: 'bars', amount: clamp(bars.top / 0.17, 0.05, 1) });
   fx.push(...(s.spans ?? []));
   const texts = s.texts ? s.texts.slice(0, 200).map((w): TextSlot => ({ ...(w.path ? { kf: pathKeys(w.path, w.start) } : {}), start: w.start, end: Math.min(duration, w.end), x: w.x, y: w.y, text: w.text, rot: w.rot, style: w.style, animIn: w.animIn, animInDur: w.animInDur, animOut: w.animOut, animOutDur: w.animOutDur, animLoop: w.animLoop, ...(w.read ? { read: w.read } : {}) }))
     : (s.words ?? []).slice(0, 24).map((w): TextSlot => ({
@@ -178,7 +189,7 @@ export const templateFrom = (s: Study, name: string, id: string): Template => {
     }));
   let t: Template = {
     v: 1, id, name, ...(s.shots.some((q) => q.read !== undefined) || s.texts?.some((x) => x.read) ? { from: uid('s') } : {}), ratio: ratio.id, duration, bpm: s.bpm, filter: s.look?.filter ?? '', adjust: { ...ZERO_ADJUST, ...s.look?.adjust }, slots, clipCount: 0, filterAmount: s.look?.amount ?? 0.85,
-    ...(layers.length ? { layers } : {}), ...(texts.length ? { texts } : {}), ...(s.strokes?.length ? { strokes: s.strokes.map((k) => ({ ...k, end: Math.min(duration, k.end) })).filter((k) => k.end > k.start + 0.05) } : {}), ...(fx.length ? { fx } : {}), ...(bars?.kind === 'blur' ? { bg: { type: 'blur', color: '#000000', color2: '#30343c' } as Background, fit: 'contain' as const } : {}),
+    ...(layers.length ? { layers } : {}), ...(texts.length ? { texts } : {}), ...(s.strokes?.length ? { strokes: s.strokes.map((k) => ({ ...k, end: Math.min(duration, k.end) })).filter((k) => k.end > k.start + 0.05) } : {}), ...(fx.length ? { fx } : {}), ...(frame ? { frame, bg: { type: frame.color ? 'color' : 'blur', color: frame.color ?? '#000000', color2: '#30343c' } as Background } : {}),
     ...(locked ? { beats: s.beats.filter((b) => b < duration + 1) } : {}), ...(s.notes?.length ? { notes: s.notes } : {}), made: Date.now(),
   };
   t.clipCount = numberPlaces(t).count;
@@ -293,12 +304,22 @@ export const applyTemplate = (p: Project, was: Template, assets: Asset[], o: { m
     if (t.from && s.read !== undefined) c.read = { of: t.from, id: c.id, trans: s.read };
     return c;
   };
-  const main = mainTrack(p);
+  const main = mainTrack(p), F = t.frame;
+  /** Puts a clip into its part of the screen. Its moves are steps from there. */
+  const seat = (c: Clip, box: Box) => {
+    const aspect = (box.w * W) / (box.h * H), s = (box.w * W) / Math.max(W, H * aspect), x = box.x - 0.5, y = box.y - 0.5;
+    Object.assign(c, { fit: 'cover', x, y, scale: s }); if (c.place) c.place.aspect = aspect;
+    if (c.kf.scale) c.kf.scale = c.kf.scale.map((k) => ({ ...k, v: k.v * s }));
+    if (c.kf.x) c.kf.x = c.kf.x.map((k) => ({ ...k, v: k.v + x }));
+    if (c.kf.y) c.kf.y = c.kf.y.map((k) => ({ ...k, v: k.v + y }));
+  };
   let at = 0;
-  main.clips = t.slots.flatMap((s) => {
+  main.clips = t.slots.flatMap((s0) => {
+    // In a window the moves are shares of the window. Round a blurred copy nothing can hide what reaches past the window, so there the picture stands still.
+    const s: Slot = F && !s0.solid ? { ...s0, kf: F.color ? { ...s0.kf, ...(s0.kf.x ? { x: s0.kf.x.map((k) => ({ ...k, v: k.v * F.box.w })) } : {}), ...(s0.kf.y ? { y: s0.kf.y.map((k) => ({ ...k, v: k.v * F.box.h })) } : {}) } : {} } : s0; if (s !== s0) of.set(s, of.get(s0)!);
     at += t.gaps ? s.gap ?? 0 : 0;
-    if (!s.freeze || s.solid) { const c = clip(s, s.dur); c.start = at; at += c.dur; return [c]; }
-    const a = clip(s, s.dur - s.freeze), b = clip({ ...s, trans: null, kf: {}, animIn: '', read: undefined }, s.freeze); b.still = true; a.animOut = ''; b.place = a.place;
+    if (!s.freeze || s.solid) { const c = clip(s, s.dur); if (F && !s.solid) seat(c, F.box); c.start = at; at += c.dur; return [c]; }
+    const a = clip(s, s.dur - s.freeze), b = clip({ ...s, trans: null, kf: {}, animIn: '', read: undefined }, s.freeze); b.still = true; a.animOut = ''; b.place = a.place; if (F) { seat(a, F.box); seat(b, F.box); }
     a.start = at; b.start = at + a.dur; at = clipEnd(b);
     return [a, b];
   });
@@ -313,15 +334,13 @@ export const applyTemplate = (p: Project, was: Template, assets: Asset[], o: { m
     if (k) k.clips.push(c); else { const n = newTrack(c.kind === 'image' ? 'overlay' : c.kind === 'fx' ? 'fx' : 'text'); if (t.levels?.[layer] !== undefined) n.level = t.levels[layer]; n.clips.push(c); p.tracks.push(n); kept.set(layer, n); }
   };
   for (const l of [...(t.layers ?? [])].sort((a, b) => (a.layer ?? 0) - (b.layer ?? 0) || a.start - b.start)) if (l.start < end - 0.02) {
-    const c = clip(l, Math.max(1 / 30, Math.min(l.dur, end - l.start))), aspect = (l.box.w * W) / (l.box.h * H), s = (l.box.w * W) / Math.max(W, H * aspect), x = l.box.x - 0.5, y = l.box.y - 0.5;
-    Object.assign(c, { start: l.start, fit: 'cover', x, y, scale: s, trans: null, rotation: l.rot ?? 0, opacity: l.opacity ?? 1 });
-    if (c.place) c.place.aspect = aspect;
+    const c = clip(l, Math.max(1 / 30, Math.min(l.dur, end - l.start)));
+    seat(c, l.box); Object.assign(c, { start: l.start, trans: null, rotation: l.rot ?? 0, opacity: l.opacity ?? 1 });
     if (l.mask) c.mask = { ...l.mask }; else if (l.round) c.mask = { ...c.mask, shape: 'rect', x: 0, y: 0, w: 1, h: 1, feather: 0, round: l.round };
-    if (c.kf.scale) c.kf.scale = c.kf.scale.map((k) => ({ ...k, v: k.v * s }));
-    if (c.kf.x) c.kf.x = c.kf.x.map((k) => ({ ...k, v: k.v + x }));
-    if (c.kf.y) c.kf.y = c.kf.y.map((k) => ({ ...k, v: k.v + y }));
     put(c, l.layer);
   }
+  // What moves in the window may reach past it. A plain cover with a hole of the window's size lies over everything but the words.
+  if (F?.color && spills(t, F.box)) put(newClip('image', { solid: F.color, start: 0, dur: end, mask: { shape: 'rect', x: F.box.x - 0.5, y: F.box.y - 0.5, w: F.box.w, h: F.box.h, rotation: 0, feather: 0, invert: true } }));
   const old = main.clips.filter((_, i) => t.slots[i]?.flash).map((c): FxSlot => ({ start: c.start, dur: Math.min(0.42, c.dur), effect: 'beatflash', amount: 0.7 })); // templates saved by the first version
   for (const f of [...(t.fx ?? []), ...old]) if (f.start < end - 0.05) put(newClip('fx', { start: f.start, dur: Math.max(1 / 30, Math.min(f.dur, end - f.start)), effect: f.effect, effectAmount: f.amount, kf: { ...structuredClone(f.kf ?? {}), ...(f.keys?.length ? { opacity: f.keys.map((k) => ({ t: k.t, v: k.v, e: 'linear' as const })) } : {}) }, ...(f.tones ? { tones: f.tones } : {}), ...structuredClone(f.more ?? {}) }), f.layer);
   for (const w of t.texts ?? []) if (w.start < end - 0.05) { const c = newClip('text', { start: w.start, dur: Math.max(1 / 15, Math.min(w.end, end) - w.start), x: w.x - 0.5, y: w.y - 0.5, rotation: w.rot ?? 0, text: { ...DEFAULT_TEXT, keep: w.text, ...w.style, text: w.text }, animIn: w.animIn ?? '', animInDur: w.animInDur || 0.5, animOut: w.animOut ?? '', animOutDur: w.animOutDur || 0.5, animLoop: w.animLoop ?? '', kf: structuredClone(w.kf ?? {}), ...structuredClone(w.more ?? {}) }); if (t.from && w.read) c.read = { of: t.from, id: c.id, ...w.read }; put(c, w.layer); }
@@ -339,6 +358,11 @@ export const applyTemplate = (p: Project, was: Template, assets: Asset[], o: { m
   normalize(p);
   if (assets.length) fillPlaces(p, assets, o.repeat ?? true);
 };
+const spills = (t: Template, b: Box) => {
+  const side = (x: number, w: number, X: number, W: number) => x - w / 2 < X - W / 2 - 0.01 || x + w / 2 > X + W / 2 + 0.01;
+  return t.slots.some((s) => !s.solid && (s.trans || s.animIn || s.animOut || s.animLoop || Object.values(s.kf).some((k) => k?.length)))
+    || (t.layers ?? []).some((l) => l.animIn || l.animOut || side(l.box.x, l.box.w, b.x, b.w) || side(l.box.y, l.box.h, b.y, b.h) || Object.values(l.kf).some((k) => k?.length));
+};
 /** Later layers go above every layer they meet, so a picture that came last is seen. */
 const over = (p: Project, c: Clip) => {
   const ts = p.tracks.filter((k) => k.kind === 'overlay' && !k.locked), meets = (k: { clips: Clip[] }) => k.clips.some((q) => q.start < clipEnd(c) - 1e-4 && clipEnd(q) > c.start + 1e-4);
@@ -346,6 +370,7 @@ const over = (p: Project, c: Clip) => {
   if (i < ts.length) ts[i].clips.push(c); else { const n = newTrack('overlay'); n.clips.push(c); p.tracks.push(n); }
 };
 
+const cleanFrame = (f?: Frame): { frame?: Frame } => (f?.box && num(f.box.x, 0, 1) && num(f.box.y, 0, 1) && num(f.box.w, 0.05, 1) && num(f.box.h, 0.05, 1) ? { frame: { box: { x: f.box.x, y: f.box.y, w: f.box.w, h: f.box.h }, ...(/^#[0-9a-f]{6}$/i.test(f.color ?? '') ? { color: f.color } : {}) } } : {});
 /** Reads a template from a file someone shared. Unknown or broken parts are refused rather than guessed. */
 export const readTemplate = (s: string): Template => {
   let t: Template;
@@ -355,6 +380,7 @@ export const readTemplate = (s: string): Template => {
     v: 1, id: '', name: String(t.name ?? 'Template').slice(0, 60), ratio: RATIOS.some((r) => r.id === t.ratio) ? t.ratio : '9:16', duration: t.slots.reduce((a, q) => a + q.dur + (t.gaps === true && num(q.gap, 0, 3600) ? q.gap : 0), 0), bpm: num(t.bpm, 0, 400) ? t.bpm : 0,
     filter: String(t.filter ?? ''), filterAmount: num(t.filterAmount, 0, 1) ? t.filterAmount : 1, adjust: { ...ZERO_ADJUST, ...Object.fromEntries(Object.entries(t.adjust ?? {}).filter(([k, v]) => k in ZERO_ADJUST && num(v, -1, 1))) }, clipCount: 0,
     slots: t.slots.map((q) => ({ ...cleanSlot(q), ...(t.gaps === true && num(q.gap, 0, 3600) ? { gap: q.gap } : {}) })),
+    ...(cleanFrame(t.frame)),
     ...(cleanStrokes(t.strokes).length ? { strokes: cleanStrokes(t.strokes) } : {}),
     ...(Array.isArray(t.layers) && t.layers.length ? { layers: t.layers.slice(0, 400).filter((l) => l && num(l.dur, 0.01, 600) && num(l.start, 0, 7200) && l.box && num(l.box.x, -2, 3) && num(l.box.y, -2, 3) && num(l.box.w, 0.01, 6) && num(l.box.h, 0.01, 6)).map((l): LayerSlot => ({ ...cleanSlot(l), start: l.start, box: { x: l.box.x, y: l.box.y, w: l.box.w, h: l.box.h }, ...(num(l.layer, 0, 400) ? { layer: l.layer } : {}), ...(num(l.round, 0, 1) ? { round: l.round } : {}), ...(num(l.rot, -360, 360) ? { rot: l.rot } : {}), ...(num(l.opacity, 0, 1) ? { opacity: l.opacity } : {}), ...(l.mask && Object.entries(l.mask).every(([k, v]) => (k === 'shape' ? typeof v === 'string' : k === 'invert' ? typeof v === 'boolean' : Number.isFinite(v))) ? { mask: l.mask } : {}) })) } : {}),
     ...(Array.isArray(t.beats) && t.beats.length < 5000 && t.beats.every((b) => num(b, 0, 7200)) ? { beats: t.beats } : {}),

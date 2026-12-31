@@ -11,7 +11,7 @@ export const family = (id) => FAMILY[id] ?? (/^(slide|cover|uncover|halves|strip
 const iou = (a, b) => { const x0 = Math.max(a.x - a.w / 2, b.x - b.w / 2), x1 = Math.min(a.x + a.w / 2, b.x + b.w / 2), y0 = Math.max(a.y - a.h / 2, b.y - b.h / 2), y1 = Math.min(a.y + a.h / 2, b.y + b.h / 2), o = Math.max(0, x1 - x0) * Math.max(0, y1 - y0); return o / (a.w * a.h + b.w * b.h - o); };
 const lap = (a, b) => Math.max(0, Math.min(a[1], b[1]) - Math.max(a[0], b[0])) / (Math.max(a[1], b[1]) - Math.min(a[0], b[0]) || 1);
 
-export const studyFile = async (file) => { const r = read(file), s = describe({ f: r.fs, big: r.big, z: r.z, width: r.i.width, height: r.i.height, duration: Math.min(r.i.duration, r.fs.at(-1).t + 1 / r.i.fps), bars: { kind: 'none', top: 0, left: 0 } }), b = r.i.sound ? await beatsOf(file) : { bpm: 0, beats: [] }; return { ...s, ...b, beatLock: beatShare({ ...s, ...b }) }; };
+export const studyFile = async (file) => { const r = read(file), s = describe({ f: r.fs, big: r.big, z: r.z, width: r.i.width, height: r.i.height, duration: Math.min(r.i.duration, r.fs.at(-1).t + 1 / r.i.fps), bars: r.bars ?? { kind: 'none', top: 0, left: 0 } }), b = r.i.sound ? await beatsOf(file) : { bpm: 0, beats: [] }; return { ...s, ...b, beatLock: beatShare({ ...s, ...b }) }; };
 
 export const compare = (t, s, n, say = () => {}, own = { cuts: [], grey: [] }) => {
   const add = (k, v = 1) => { n[k] = (n[k] ?? 0) + v; }, list = (k, v) => { (n[k] ??= []).push(v); };

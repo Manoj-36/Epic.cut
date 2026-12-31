@@ -4,6 +4,7 @@ import type { Grading, Study, StudyLayer, StudyShot, FxSlot } from '../core/temp
 import type { Big, Moment, Size } from './frames.ts';
 import { type Layer, type Rect, areaOf, boxOf, findLayers, overlap } from './layers.ts';
 import { type Tone, crispOf, dotsIn, fadeOf, sameShapes, toneOf } from './looks.ts';
+import { innerOf } from './surround.ts';
 import { type Bars, type Cut, type Move, align, dist, findShots, gradeOf, motionOf, nearestLook } from './shots.ts';
 
 export interface Seen { f: Moment[]; big: Big[]; z: Size; width: number; height: number; duration: number; bars: Bars; soft?: number } // soft: below this a picture counts as blurred, worked out here
@@ -173,7 +174,7 @@ export const describe = (s: Seen, trace?: (...x: unknown[]) => void): Omit<Study
   if (vague) notes.push(`${vague === 1 ? 'One transition was' : `${vague} transitions were`} not quite like any of ours. The closest one was used.`);
   if (light) notes.push(`${light === 1 ? 'Light over a cut has' : `Light over ${light} cuts has`} a color and shape of its own. Our own light is used instead.`);
   // Boxes were measured inside the bars; put them back into the whole picture.
-  if (bars.kind === 'color' && (bars.top > 0 || bars.left > 0)) for (const l of layers) for (const b of [l.box, ...(l.keys ?? []).map((k) => k.box)]) { const kx = 1 - 2 * bars.left, ky = 1 - 2 * bars.top; b.x = bars.left + b.x * kx; b.w *= kx; b.y = bars.top + b.y * ky; b.h *= ky; }
+  if (bars.kind !== 'none') { const r = innerOf(bars), kx = r.x1 - r.x0, ky = r.y1 - r.y0; for (const l of layers) for (const b of [l.box, ...(l.keys ?? []).map((k) => k.box)]) { b.x = r.x0 + b.x * kx; b.w *= kx; b.y = r.y0 + b.y * ky; b.h *= ky; } }
   return { duration: s.duration, width: s.width, height: s.height, shots, layers, spans, bars, look: grade, notes };
 };
 
