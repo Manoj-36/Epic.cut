@@ -1,0 +1,30 @@
+    Safari did not start: fetch failed
+    Safari did not start: fetch failed
+    Safari did not start: fetch failed
+    Safari did not start: fetch failed
+    Safari did not start: fetch failed
+    Safari did not start: fetch failed
+node:internal/deps/undici/undici:15503
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15503:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async call (file:///Users/runner/work/Epic.cut/Epic.cut/web/tests/phones/phone.mjs:46:47)
+    at async begin (file:///Users/runner/work/Epic.cut/Epic.cut/web/tests/phones/phone.mjs:48:86)
+    at async ios (file:///Users/runner/work/Epic.cut/Epic.cut/web/tests/phones/phone.mjs:49:3)
+    at async Module.phone (file:///Users/runner/work/Epic.cut/Epic.cut/web/tests/phones/phone.mjs:82:50)
+    at async start (file:///Users/runner/work/Epic.cut/Epic.cut/web/tests/e2e/lib.mjs:110:63)
+    at async file:///Users/runner/work/Epic.cut/Epic.cut/web/tests/e2e/run.mjs:19:13 {
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:4455
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1638:16) {
+    errno: -61,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 4455
+  }
+}
+
+Node.js v22.24.0
