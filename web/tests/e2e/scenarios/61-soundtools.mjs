@@ -18,9 +18,9 @@ export default {
   async everythingInTheBar(t) {
     if (!t.d.touch) return void t.check('a phone has the bar', true);
     const { v, s } = await scene(t); await pick(t, s.id); const a = (await tools(t)).all; await keep(t, 'bar-sound');
-    const want = ['Volume', 'Fade', 'Split', 'Speed', 'Audio effects', 'Reduce noise', 'Enhance voice', 'Loudness', 'Beats', 'Replace', 'Duplicate'], at = want.map((n) => a.indexOf(n));
+    const want = ['Volume', 'Fade', 'Split', 'Speed', 'Isolate voice', 'Audio effects', 'Reduce noise', 'Enhance voice', 'Loudness', 'Beats', 'Replace', 'Duplicate'], at = want.map((n) => a.indexOf(n));
     t.check('a sound: all there and in order', at.every((x, i) => x >= 0 && (!i || x > at[i - 1])), a);
-    await pick(t, v.id); const b = (await tools(t)).all; t.check('a video has them for its own sound', ['Volume', 'Extract audio', 'Audio effects', 'Reduce noise', 'Enhance voice', 'Loudness', 'Fade', 'Beats'].every((n) => b.includes(n)), b);
+    await pick(t, v.id); const b = (await tools(t)).all; t.check('a video has them for its own sound', ['Volume', 'Extract audio', 'Isolate voice', 'Audio effects', 'Reduce noise', 'Enhance voice', 'Loudness', 'Fade', 'Beats'].every((n) => b.includes(n)), b);
   },
   /** One tap on an effect: it is on the clip, it is heard at once, its strength can be set, and None takes it off. */
   async tapHearSet(t) {

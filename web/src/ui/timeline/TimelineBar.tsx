@@ -1,13 +1,13 @@
 // Desktop toolbar over the timeline.
-import { type CSSProperties } from 'react';
+import { type CSSProperties, useLayoutEffect, useRef, useState } from 'react';
 import { Menu } from '../home/Menu.tsx';
 import { Btn } from '../kit.tsx';
-import { act, get, player, set, useStore } from '../store.ts';
+import { get, set, useStore } from '../store.ts';
 import { flipProject } from '../edit/switches.ts';
 import { toggleMarker } from './actions.ts';
 import { setLayers, useLayers, wanted } from './layers.ts';
 import { Icon } from '../icons.tsx';
-import { clipMenu } from './Timeline.tsx';
+import { ClipBar } from './ClipBar.tsx';
 import { live } from './view.ts';
 import './timeline.css';
 
@@ -37,26 +37,22 @@ const Ways = () => {
   ]}><Icon n="adjust" s={18} /></Menu>;
 };
 
+/** What the parts take, in points: a video's fourteen quick signs, its fourteen tools with their names and without, and what stands beside them, with the slider for the zoom and without it. Counted for a video whatever is chosen, so that the bar keeps its height. */
+const QUICK = 14 * 32 + 15, NAMED = 800, PLAIN = 14 * 32, WIDE = 520, SLIM = 300;
 export const TimelineBar = () => {
-  const any = useStore((s) => s.sel.length > 0), open = useLayers(), typing = useStore((s) => s.sheet === 'type');
-  // Everything else a clip can do stands in its menu: a right click on it, or this button.
-  const more = () => { const r = document.querySelector('.tbar [title^="More for this clip"]')!.getBoundingClientRect(), id = get().sel.at(-1); if (id) clipMenu.open?.({ x: r.left, y: r.bottom + 6, id, marker: null, t: player.time }); };
+  const open = useLayers(), typing = useStore((s) => s.sheet === 'type'), box = useRef<HTMLDivElement>(null), [room, setRoom] = useState(2000);
+  useLayoutEffect(() => { const fit = () => { if (box.current?.clientWidth) setRoom(box.current.clientWidth); }; fit(); const o = new ResizeObserver(fit); o.observe(box.current!); return () => o.disconnect(); }, []);
+  // Names while there is room, else signs alone: never a menu that hides them.
+  const names = room >= QUICK + NAMED + SLIM, slim = room < QUICK + (names ? NAMED : PLAIN) + WIDE;
   return (
-    <div className="tbar" role="toolbar" aria-label="Edit">
-      <button type="button" className="under-btn" aria-expanded={open} onClick={() => setLayers(!wanted())}><Icon n="rows" s={18} />{open ? 'Fold layers' : 'Layers'}</button>
+    <div className={`tbar${names ? ' names' : ''}${slim ? ' slim' : ''}`} role="toolbar" aria-label="Edit" ref={box}>
+      <button type="button" className="under-btn" aria-expanded={open} title={open ? 'Fold layers' : 'Layers'} aria-label={open ? 'Fold layers' : 'Layers'} onClick={() => setLayers(!wanted())}><Icon n="rows" s={18} />{!slim && (open ? 'Fold layers' : 'Layers')}</button>
       <i />
-      <Btn small icon="split" title="Split at the playhead (S)" onClick={act.split}>Split</Btn>
-      <Btn small icon="trimL" title="Delete left of the playhead (Q)" onClick={() => act.trimToHead('l')} />
-      <Btn small icon="trimR" title="Delete right of the playhead (W)" onClick={() => act.trimToHead('r')} />
-      <Btn small icon="duplicate" title="Duplicate (Ctrl D)" disabled={!any} onClick={act.duplicate} />
-      <Btn small icon="trash" title="Delete (Del)" disabled={!any} onClick={act.remove} />
-      <Btn small icon="more" title="More for this clip (right click)" disabled={!any} onClick={more} />
-      <span className="grow" />
-      <Btn small icon="search" title="Search tools, effects and sounds" onClick={() => set({ sheet: 'find' })} />
+      <ClipBar names={names} />
+      <i />
       <Btn small icon="captions" title="Transcript: cut the video by its words" onClick={() => set({ sheet: 'transcript' })} />
       <Btn small icon="cover" title="Cover" onClick={() => set({ sheet: 'cover' })} />
-      <Btn small icon="typed" title="Type an edit (Ctrl K)" on={typing} onClick={() => set({ sheet: typing ? null : 'type' })}>Type an edit</Btn>
-      <i />
+      <Btn small icon="typed" title="Type an edit (Ctrl K)" on={typing} onClick={() => set({ sheet: typing ? null : 'type' })} />
       <ZoomBar />
       <Ways />
     </div>

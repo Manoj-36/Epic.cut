@@ -28,9 +28,9 @@ export default {
   async onceOnly(t) {
     const s = await scene(t), bad = []; let most = 0;
     for (const [name, c] of [['nothing', null], ['video', s.v], ['second video', s.w], ['text', s.x], ['caption', s.y], ['effect layer', s.fx], ['sticker', s.st], ['sound', s.au]]) {
-      await t.ev((id) => epic.set({ sel: id ? [id] : [] }), c?.id); const tabs = await t.ev(() => Math.max(1, document.querySelectorAll('.insp .px-tabs button').length));
+      await t.ev((id) => epic.set({ sel: id ? [id] : [] }), c?.id); const tabs = await t.ev(() => Math.max(1, document.querySelectorAll('.cbar [data-tool].named, .cbar i ~ [data-tool]').length));
       for (let i = 0; i < tabs; i++) {
-        const tab = await t.ev((n) => { const b = document.querySelectorAll('.insp .px-tabs button')[n]; b?.click(); return b?.textContent.trim() ?? ''; }, i);
+        const tab = await t.ev((n) => { const b = document.querySelectorAll('.cbar i ~ [data-tool]')[n]; b?.click(); return b?.getAttribute('aria-label') ?? ''; }, i);
         for (const panel of PANELS) { await t.ev((x) => epic.set({ panel: x }), panel); await sleep(30); const o = await offers(t); most = Math.max(most, Math.min(o.l, o.r)); if (o.both.length) bad.push(`${name}/${tab} beside ${panel}: ${o.both.slice(0, 3).join(', ')} (${o.both.length})`); }
       }
     }
@@ -45,7 +45,7 @@ export default {
     await t.ev(() => [...document.querySelectorAll('.lib .fx-tile')].find((e) => /Tilt Shift/.test(e.textContent)).click()); await sleep(200);
     const r = await t.ev((id) => ({ name: document.querySelector('.insp .fx-chosen b')?.textContent, id: epic.get().project.tracks.flatMap((k) => k.clips).find((c) => c.id === id)?.effect, strength: !!document.querySelector('.insp .fx-chosen .slider') }), s.fx.id);
     t.check('a tap on the left changes the layer, its settings are on the right', r.name === 'Tilt Shift' && r.strength && !!r.id, r);
-    await t.ev((id) => epic.set({ sel: [id], panel: 'media', inspect: 'effect' }), s.w.id); await sleep(100); await t.ui.press(/^choose an effect/i); await sleep(200);
+    await t.ev((id) => epic.set({ sel: [id], panel: 'effects', inspect: 'basic' }), s.w.id); await sleep(300); await t.ui.press(/^selected clip$/i); await sleep(200);
     await t.ev(() => document.querySelectorAll('.lib .fx-tile')[4].click()); await sleep(150);
     const w = await t.ev((id) => { const q = epic.get(); return { on: !!q.project.tracks.flatMap((k) => k.clips).find((c) => c.id === id)?.effect, layers: q.project.tracks.flatMap((k) => k.clips).filter((c) => c.kind === 'fx').length, sel: q.sel }; }, s.w.id);
     t.check('asked for on a clip, it goes onto that clip', w.on && w.layers === 1 && w.sel[0] === s.w.id, w); await keep(t, 'clip');

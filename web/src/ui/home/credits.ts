@@ -19,6 +19,7 @@ export const CREDITS: { title: string; items: Credit[] }[] = [
     { name: 'Simple Voice Questions', by: 'Google', use: 'Recorded questions that taught the Kannada captions', licence: 'CC BY 4.0' },
     { name: 'Aksharantar', by: 'AI4Bharat', use: 'English words in Kannada letters', licence: 'CC0 and CC BY' },
     { name: 'RNNoise', by: 'Jean-Marc Valin, Mozilla and the Xiph.Org Foundation', use: 'Reduce noise', licence: 'BSD 3-Clause' },
+    { name: 'DPDFNet', by: 'Ceva', use: 'Isolate voice', licence: APACHE },
     { name: 'PP-OCRv4 and PP-OCRv5', by: 'PaddleOCR', use: 'Texts in a video', licence: `${APACHE}, package MIT`, packs: ['@gutenye/ocr-models'] },
     { name: 'Tesseract language data', by: 'Tesseract OCR', use: 'Texts in a video, Indian scripts', licence: `${APACHE}, package MIT`, packs: ['@tesseract.js-data/*'] },
   ] },

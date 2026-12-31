@@ -87,11 +87,15 @@ Every tool of the former bar, timeline, play row and top bar, ticked off. `98-pl
 | Sound: Volume, Speed, Split, Duplicate, Delete | bar | ✓ |
 | Effect: Effect, Filter, Adjust, Mask, Delete | bar; the rest in More | ✓ |
 
-**Computer and tablet:** tools down the left edge, library, picture, settings, timeline across the bottom. The same scissors stand on the playhead, the same piece Add in the corner of the timeline, and Fold layers at the left of its tools; the rows start open there and carry their names. The gaps between panes can be dragged (`Grip.tsx`), or focused and moved with the arrow keys; a double click resets. Sizes are kept on the device; the picture keeps at least 340 px.
+**Computer and tablet:** tools down the left edge, library, picture, settings, timeline across the bottom. The same piece Add stands in the corner of the timeline, and Fold layers at the left of its tools; the rows start open there and carry their names. The gaps between panes can be dragged (`Grip.tsx`), or focused and moved with the arrow keys; a double click resets. Sizes are kept on the device; the picture keeps at least 340 px.
 
 **Fingers:** `--tap` is 44 px on touch screens. Chips and small buttons look 40 px and answer to 44 px through an unseen edge.
 
 **Icons** (`icons.tsx`): 24-unit grid, one line weight, round ends, square frames, nothing filled but Play. The line is a little heavier in its own grid at small sizes, so it looks the same everywhere. One icon, one meaning: a diamond is always a keyframe, a pin is always a marker.
+
+### The tools over the timeline (computer)
+
+Manoj, 31 December: the clip's tools stand next to each other over the timeline, as people know it from CapCut on a computer, not in a strip at the right edge, and nothing hides behind three dots. `timeline/ClipBar.tsx`: first the quick ones as signs (split, delete left and right, delete, duplicate, copy, freeze, reverse, split scenes, detach, overlay, group, look, off), then the tools with settings: Basic, Speed, Tracking, Remove BG, Animations, Sound, Adjust, Mask, Chroma key, Retouch, Quality, Relight, Keyframes, Layers. Names stand under the signs where the window has room for them (about 1600 and wider), below that a sign tells its name under the mouse; under about 1100 the row scrolls sideways with an arrow at that end. With nothing chosen a tool takes the clip under the playhead. The settings open at the right, without a strip of their own. Effects and filters are only in the bar at the left; what a clip wears stands over its Basic settings, one tap from its strength. `tests/e2e/scenarios/98-desk.mjs` holds this at seven window widths.
 
 ### One place to choose, one place to change (computer)
 
