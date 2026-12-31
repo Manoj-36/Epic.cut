@@ -1,0 +1,4 @@
+14.7 eval 2548 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+17.5 eval 5442 ms slow "(async (n) => { const fs = []; for (const x of n) fs.push(await T.file(x)); globalThis.__made = await epic.createProject('9:16', fs); })(...[[\"hd.mp
+59.6 eval 2138 ms slow "(() => epic.get().project.tracks.flatMap((k) => k.clips.map((c) => ({ ...c, on: k.kind }))))(...[])"
+86.7 eval 4209 ms slow "(async (at, d, k) => { /* the kit of the page is gone after a reload */ await (globalThis.T ? T.flush() : new Promise((ok) => setTimeout(ok, 300))); 
