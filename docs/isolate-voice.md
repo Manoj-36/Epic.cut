@@ -35,8 +35,10 @@ It is made for talk. Singing over music is not what it learnt, and a second pers
 
 ## Speed
 
-One second of sound takes 0.45 to 0.55 s in one worker on the build computer.
+One second of sound takes 0.45 to 0.55 s in one worker on the build computer. In the app, 13 s of sound: 3 to 4 s in Chrome and Edge on Windows, 16 s in Safari on a Mac, 10 to 26 s on virtual iPhones, 15 to 27 s on virtual Androids.
 
 ## Tests
 
 `tests/isolate.test.ts`: the way through the spectrum and back, stretches against one run, the mix with cut, slowed and reversed clips, two clips from one, and the network itself. `tests/e2e/scenarios/62-isolate.mjs`: the same in the real app, with stopping, closing and opening, and the exported file.
+
+Passes in Chrome, Edge and Safari, on virtual iPhone SE and 17 and on three virtual Androids. On the weakest one (Android 13, 2 GB) the browser closed in 3 of 11 runs, 2 of 9 since a weak device takes smaller pieces. Each time Google's own services on that phone restarted within the same second; they do so without this feature too, and then the browser often stays. Whether that is the cause is not proven. Not tried yet: a real phone, clips of many minutes.
