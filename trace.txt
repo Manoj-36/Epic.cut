@@ -1,0 +1,9 @@
+16.8 eval 2009 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+19.6 eval 3909 ms slow "(() => { globalThis.T = tools(); function tools() {\n    const E = window.epic, P = E.player;\n    const file = async (n) => { const r = await fetch(
+24.5 eval 8647 ms slow "(async (n) => { const fs = []; for (const x of n) fs.push(await T.file(x)); globalThis.__made = await epic.createProject('9:16', fs); })(...[[\"hd.mp
+36.3 eval 2616 ms slow "(() => epic.player.ready)(...[])"
+40.2 eval 1557 ms slow "({r:document.readyState,u:location.href})"
+43.4 eval 2549 ms slow "(() => (window.epic?.player ?? window.player).ready.then(() => 0))(...[])"
+110.5 eval 4216 ms slow "(async (at, d, k) => { /* the kit of the page is gone after a reload */ await (globalThis.T ? T.flush() : new Promise((ok) => setTimeout(ok, 300))); 
+138.4 eval 1893 ms slow "({r:document.readyState,u:location.href})"
+149.8 eval 2102 ms slow "({r:document.readyState,u:location.href})"
