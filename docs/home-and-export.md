@@ -10,6 +10,12 @@
 
 `ui/importing.tsx` shows nothing before something was chosen: the box comes when the window has its focus back, at the first touch after the chooser, or with the files.
 
+**From Add to the first picture** (`ui/media/opening.ts`) one box says that the video is being imported, with the percentage. It ends when the preview has drawn.
+
+**What a page cannot do on an iPhone.** After the tick, Apple's own chooser copies the video, and often converts it, before it hands it over. For a 32 second 4K clip that took about as long as the clip runs. The chooser covers the page meanwhile and tells it nothing, so there is nothing to count and nothing to shorten. The page says so before the chooser opens. Ways round it: choose the video through Files, or record with Camera, Formats, Most Compatible. The phone app can read the library itself.
+
+**A clip is called missing only when its copy is really gone.** The file is kept the moment it arrives, before Add. While a project is opening, or a phone hands a file out late, the clip counts as being opened, and it is asked for again for a minute and whenever the page comes back. The project is written right after Add, and when the page goes away its last state is noted in `localStorage`, which is written at once (`noteLast`, `bringLast`). When a copy is gone, the note says why and Choose again puts the same video back. Safari may empty a site's storage after seven days without a visit. The page asks to be spared and cannot do more; the phone app is not touched by it.
+
 The picture of a project (`coverStill` in `engine/worker.ts`, 720 px on the short side) is the moment where it was left; when that is dark, white or empty, the best of four early ones. Projects made before have their small picture until they are left again.
 
 Deleting says so in a message with Undo. The project then stays under **Recently deleted**, the last line of the list, for 30 days (`KEPT_DAYS`): bring back, or delete for good, which frees the files nothing else uses. After 30 days it goes at the next start. A project with nothing in it goes after 9 seconds. The mark is `Card.deleted`, so older projects need nothing.
